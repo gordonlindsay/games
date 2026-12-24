@@ -2685,7 +2685,24 @@ LANG_WORDS.fr = {
   "Winning##a battle on the pitch":"Domine",
   "Even##a battle on the pitch":"Égalité",
   "Losing##a battle on the pitch":"Dominé",
-  "Key Moments":"Temps forts",
+  "Key Moments":"Moments clés",
+  "Highlights":"Temps forts",
+  "Quick tap · {0}":"Jouée rapide · {0}",
+  "Penalty · {0} m out":"Pénalité · à {0} m",
+  "Posts##a penalty call":"Poteaux",
+  "Corner##a penalty call":"Coin",
+  "Tap##a penalty call":"À la main",
+  "Full Auto":"Tout auto",
+  "Every Moment":"Chaque moment",
+  "Decisions":"Décisions",
+  "Your Call":"À toi de choisir",
+  "Assistant##the assistant coach’s choice":"Adjoint",
+  "3 points · {0}% chance":"3 points · {0} % de chances",
+  "{0} m gained":"{0} m gagnés",
+  "5 m from the line":"À 5 m de la ligne",
+  "{0}, then a lineout##metres gained":"{0}, puis une touche",
+  "{0}, then the whistle##metres gained":"{0}, puis le sifflet",
+  "Run it from here":"Jouer d’ici",
   "Normal##speed":"Normale",
   "Fast##speed":"Rapide",
   "Kick-off · {0}":"Coup d’envoi · {0}",
@@ -5393,6 +5410,23 @@ LANG_WORDS.es = {
   "Even##a battle on the pitch":"Igualado",
   "Losing##a battle on the pitch":"Pierde",
   "Key Moments":"Momentos clave",
+  "Highlights":"Resumen",
+  "Quick tap · {0}":"Saque rápido · {0}",
+  "Penalty · {0} m out":"Penal · a {0} m",
+  "Posts##a penalty call":"Palos",
+  "Corner##a penalty call":"Rincón",
+  "Tap##a penalty call":"A la mano",
+  "Full Auto":"Todo automático",
+  "Every Moment":"Cada momento",
+  "Decisions":"Decisiones",
+  "Your Call":"Tú decides",
+  "Assistant##the assistant coach’s choice":"Asistente",
+  "3 points · {0}% chance":"3 puntos · {0} % de acierto",
+  "{0} m gained":"{0} m ganados",
+  "5 m from the line":"A 5 m de la línea",
+  "{0}, then a lineout##metres gained":"{0} y touch",
+  "{0}, then the whistle##metres gained":"{0} y pitido final",
+  "Run it from here":"Jugar desde aquí",
   "Normal##speed":"Normal",
   "Fast##speed":"Rápida",
   "Kick-off · {0}":"Saque inicial · {0}",
@@ -8100,6 +8134,23 @@ LANG_WORDS.it = {
   "Even##a battle on the pitch":"Pari",
   "Losing##a battle on the pitch":"Perde",
   "Key Moments":"Momenti chiave",
+  "Highlights":"Momenti salienti",
+  "Quick tap · {0}":"Battuta veloce · {0}",
+  "Penalty · {0} m out":"Punizione · a {0} m",
+  "Posts##a penalty call":"Pali",
+  "Corner##a penalty call":"Angolo",
+  "Tap##a penalty call":"Alla mano",
+  "Full Auto":"Tutto automatico",
+  "Every Moment":"Ogni momento",
+  "Decisions":"Decisioni",
+  "Your Call":"Decidi tu",
+  "Assistant##the assistant coach’s choice":"Vice",
+  "3 points · {0}% chance":"3 punti · {0}% di riuscita",
+  "{0} m gained":"{0} m guadagnati",
+  "5 m from the line":"A 5 m dalla linea",
+  "{0}, then a lineout##metres gained":"{0}, poi una touche",
+  "{0}, then the whistle##metres gained":"{0}, poi il fischio",
+  "Run it from here":"Giocare da qui",
   "Normal##speed":"Normale",
   "Fast##speed":"Veloce",
   "Kick-off · {0}":"Calcio d’inizio · {0}",
@@ -10807,6 +10858,23 @@ LANG_WORDS.ja = {
   "Even##a battle on the pitch":"互角",
   "Losing##a battle on the pitch":"劣勢",
   "Key Moments":"見どころ",
+  "Highlights":"ハイライト",
+  "Quick tap · {0}":"クイックタップ · {0}",
+  "Penalty · {0} m out":"ペナルティ · 残り{0}m",
+  "Posts##a penalty call":"ショット",
+  "Corner##a penalty call":"コーナー",
+  "Tap##a penalty call":"タップ",
+  "Full Auto":"すべて自動",
+  "Every Moment":"毎回",
+  "Decisions":"決断",
+  "Your Call":"あなたの判断",
+  "Assistant##the assistant coach’s choice":"アシスタント",
+  "3 points · {0}% chance":"3点 · 成功率{0}%",
+  "{0} m gained":"{0}m前進",
+  "5 m from the line":"ゴール前5m",
+  "{0}, then a lineout##metres gained":"{0}、ラインアウトへ",
+  "{0}, then the whistle##metres gained":"{0}、そこで笛",
+  "Run it from here":"ここから攻める",
   "Normal##speed":"標準",
   "Fast##speed":"速い",
   "Kick-off · {0}":"キックオフ · {0}",
@@ -13396,7 +13464,7 @@ const PICK_RECENT = 3, PICK_FAV = 12;   // Recent: a side's last three picks; Fa
 // Keep the saved-value readers usable on their own in season migrations.
 const CPU_PLAN_KEYS = ['standard', 'team', 'wide', 'direct', 'territory'];
 const cpuPlan = key => CPU_PLAN_KEYS.includes(key) ? key : 'standard';
-let settings = { half:0, diff:1, international:false, sound:true, commentary:false, weather:'auto', venue:'auto', duels:true, hints:true, twoHints:[true, true], tut:[], coach:true, tips:[], pool:'int', cat:'men', twoDiff:[1, 1], played:0, kids:false, kidsR:0, kidsTop:0, last:null, myClub:null, myClubLegacy:false, myNat:null, drillSeen:[], camPick:false, finished:0, pick:[null, null], recent:[[], []], fav:[], sduel:null };   // sduel: the last Skills Duel's two names and its length, { names:[a, b], len:3|5 }, or null (src/duel.js); pool: the team screen's list (TEAM_LISTS); cat: Men | Women | Minis (TEAM_CATS); twoDiff: each player's Difficulty in two player; played: one-player matches started, for the gentler start; finished: one-player matches played to full time, for the Your Ball sign under the clock (ui-match.js); kids: the Kids level, a flag on Easy, and kidsR its hidden rating, 0 to 1 (kids.js); last: what the home's Continue picks up where a championship and a career are both under way, the one played last (HOME_LAST, ui-menus.js); myClub and myNat: My Team, a club's key and a nation's code, myClub null for no club (myClubTeam, ui-menus.js); myClubLegacy: a save from before 1.10, whose My Team with no club picked stays Farnham (cleanSettings); drillSeen: the games whose Watch How has played (drill-demo.js); camPick: the camera row has been used (cleanSettings)
+let settings = { half:0, diff:1, international:false, sound:true, commentary:false, weather:'auto', venue:'auto', duels:true, hints:true, twoHints:[true, true], tut:[], coach:true, tips:[], pool:'int', cat:'men', twoDiff:[1, 1], played:0, kids:false, kidsR:0, kidsTop:0, last:null, myClub:null, myClubLegacy:false, myNat:null, drillSeen:[], camPick:false, finished:0, pick:[null, null], recent:[[], []], fav:[], sduel:null, calls:1 };   // calls: Watch's Decisions, 0 Full Auto, 1 Key Moments, 2 Every Moment (src/coach-watch.js); sduel: the last Skills Duel's two names and its length, { names:[a, b], len:3|5 }, or null (src/duel.js); pool: the team screen's list (TEAM_LISTS); cat: Men | Women | Minis (TEAM_CATS); twoDiff: each player's Difficulty in two player; played: one-player matches started, for the gentler start; finished: one-player matches played to full time, for the Your Ball sign under the clock (ui-match.js); kids: the Kids level, a flag on Easy, and kidsR its hidden rating, 0 to 1 (kids.js); last: what the home's Continue picks up where a championship and a career are both under way, the one played last (HOME_LAST, ui-menus.js); myClub and myNat: My Team, a club's key and a nation's code, myClub null for no club (myClubTeam, ui-menus.js); myClubLegacy: a save from before 1.10, whose My Team with no club picked stays Farnham (cleanSettings); drillSeen: the games whose Watch How has played (drill-demo.js); camPick: the camera row has been used (cleanSettings)
 // These switches let headless fixtures isolate open play. Never expose them
 // as preferences or copy them into a save, including a drill's snapshot.
 Object.defineProperties(settings, {
@@ -13578,6 +13646,7 @@ function cleanSettings(g) {
   if (typeof g.kids === 'boolean') settings.kids = g.kids;
   if (typeof g.kidsR === 'number' && Number.isFinite(g.kidsR) && g.kidsR >= 0 && g.kidsR <= 1) settings.kidsR = Math.round(g.kidsR*1000)/1000;   // a save from before the rating has none, and starts at 0
   if (Number.isInteger(g.kidsTop) && g.kidsTop >= 0 && g.kidsTop <= 99) settings.kidsTop = g.kidsTop;   // the run of big wins at the top of Kids (Move Up to Easy)
+  if ([0, 1, 2].includes(g.calls)) settings.calls = g.calls;
   if (HOME_LAST.includes(g.last)) settings.last = g.last;   // a championship or a career, whichever was played last, for the home's Continue; a save from before it has none (a championship first). A save's old hl (the headline last chosen) is dropped: the home opens on its five boxes
   if (typeof g.myClub === 'string' && /^[A-Za-z0-9-]{1,24}$/.test(g.myClub)) settings.myClub = g.myClub;   // My Team's club, by its key (a built-in club's code, a made or imported team's key, a My League side's); one no longer there reads as no club (myClubTeam)
   /* 1.10 (the owner, 2026-11-16: "Don't start with Farnham unless directed to it via a specific team sign-up link"): no club picked is no club,
@@ -21378,6 +21447,12 @@ function driftRow(row, o = {}) {
    None at all is the Instant match. Watch logs its levers by e instead of t ({ e, h, side, plan } and { e, side, row }): due from the
    first phase after e events, so every event already shown stands as it was, and counted in h, the half it was made in.
 
+   ask: a penalty side a wins is its coach's to call (the owner, 24 Dec 2026; src/coach-watch.js): ask(e, call, now) with e the events so far (the penalty
+   the last) and call what is offered, { a, g, m, z }: a the call the side makes itself ('posts' or 'corner', drawn as ever), g a kick at
+   goal's odds in hundredths (0 out of range), m the metres a kick to touch gains, z true when any kick is the half's last play; now: { x, d (ahead by), t }. It answers
+   'posts', 'corner' or 'tap' (run from there: HCM.tap), or nothing for the side's own. The same call rides on the penalty's event. With
+   none asked, or a's every time, the match is Instant's, draw for draw.
+
    It returns { score, tries, events, deeds, pom, golden, seed }:
    - score and tries by side (a first);
    - events: the whole match in order, one for each phase and moment, each { t, h, k, s, n, x } and sometimes d: t the share of the match
@@ -21428,6 +21503,7 @@ const HCM = {
   gain:{ base:3, spread:5, per:0.1, min:-2, max:12 },    // a tackle's metres
   to:{ base:-2.85, crunch:0.35 },                      // a turnover at the breakdown: logit; Crunch on the tackler
   pen:{ base:-2.8, range:52, shot:0.85, goal:0.65, per:0.55, far:0.035, boot:0.1, touch:18 },   // a penalty either way: logit; a shot at goal from here (metres), its chance taken; a goal's logit, a pip of Kicking's, a metre's cost, Long Boot's; a kick to touch's metres
+  tap:{ lb:1.4, lost:0.1, dt:0.0155 },                    // a penalty run from the mark (only ever a coach's call): the next phase's line break (logit), lost at once this often, its clock
   conv:{ base:0.5, per:0.06, boot:0.02 },              // a conversion: simMatch's own odds (0.5 + 0.06 a pip of Kicking) and Long Boot's
   brk:{ pack:0.5, hands:0.5 },                         // the breakdown and the set pieces: the packs' Power and the sides' Handling, each a share of a pip
   lineout:0.86, scrum:0.9,                             // the throwing side keeps a lineout, the feeding side a scrum, this often (shaded by the packs' Power)
@@ -21437,7 +21513,7 @@ const HCM = {
   gap:[0.77, 0.85, 1.68, 0.92, 0.5],                    // each ability's gap between the sides as it counts (hcmFit), in HC_KEYS order
   levers:2,                                            // tactics changes a half for each side (Stage 5)
 };
-const HCM_KINDS = ['ko', 'tackle', 'break', 'error', 'turnover', 'kick', 'scrum', 'lineout', 'penalty', 'touch', 'try', 'conv', 'miss', 'goal', 'wide', 'out', 'half', 'full', 'golden'];
+const HCM_KINDS = ['ko', 'tackle', 'break', 'error', 'turnover', 'kick', 'scrum', 'lineout', 'penalty', 'tap', 'touch', 'try', 'conv', 'miss', 'goal', 'wide', 'out', 'half', 'full', 'golden'];
 /* The plans Stage 5's Tactics offers (CPU_PLANS' own names, src/opposition.js), each a trade-off that nets out (G4: held all match by one
    of two equal sides, each wins within half a point of Balanced at 4 a pip and within a point at 3 and 5, tools/coach-model.mjs): a lift
    and its cost, in logits on the contests above (lb a line break, err a knock-on, to a turnover), kick the chance of a kick for territory
@@ -21520,7 +21596,7 @@ function modelMatch(a, b, o = {}) {
   const score = pts0(o.score), tries = pts0(o.tries);   // a Test finished from a checkpoint starts from its score
   for (const s of [0, 1]) for (let n = 1; n <= HC.xi; n++) deeds[s + '-' + n] = { team:s, n, tries:0, tackles:0, goals:0, breaks:0, turnovers:0, carries:0, metres:0, errors:0 };
   const D = (s, n) => deeds[s + '-' + n];
-  let h = 1, c = 0, att = 0, x = 0, li = 0;   // x: metres from the side on the ball's own line
+  let h = 1, c = 0, att = 0, x = 0, li = 0, hoot = 1, tapped = 0;   // x: metres from the side on the ball's own line
   const absX = () => Math.round(att === 0 ? x : 100 - x);
   const ev = (k, s, n, more) => { const e = { t:Math.round(hcmShare(h, c, gold)*10000)/10000, h, k, s, n, x:absX() }; if (more) Object.assign(e, more); events.push(e); return e; };
   const pick = (w, extra) => { let sum = 0; for (let i = 0; i < HC.xi; i++) sum += w[i]*(extra && i < 3 ? extra : 1); let r = R()*sum; for (let i = 0; i < HC.xi; i++) { r -= w[i]*(extra && i < 3 ? extra : 1); if (r < 0) return i; } return HC.xi - 1; };
@@ -21548,13 +21624,13 @@ function modelMatch(a, b, o = {}) {
     c += HCM.dt.set;
   };
   const turnOver = () => { att = 1 - att; x = clamp(100 - x, 5, 95); };
-  // a goal kick by side s's kicker from x metres out (x from his own line); true when it goes over
-  const goalKick = (s, conv, at) => {
+  // a goal kick by side s's kicker from x metres out (x from his own line): its odds, and true when it goes over
+  const goalOdds = (s, conv, at) => {
     const S = sides[s], kick = S.ab[3][S.k - 1] - fat(S, S.k - 1)*0.5, boot = S.boot[S.k - 1];
-    const p = conv ? clamp(HCM.conv.base + HCM.conv.per*kick + (boot ? HCM.conv.boot : 0), 0.05, 0.97)
+    return conv ? clamp(HCM.conv.base + HCM.conv.per*kick + (boot ? HCM.conv.boot : 0), 0.05, 0.97)
       : HCM_SIG(HCM.pen.goal + HCM.pen.per*(kick - 3) - HCM.pen.far*Math.max(0, 100 - at - 22) + (boot ? HCM.pen.boot : 0));
-    return R() < p;
   };
+  const goalKick = (s, conv, at) => R() < goalOdds(s, conv, at);
   const tryScored = (n, golden) => {
     const s = att; score3(s, n, 'try', 5); ev('try', s, n + 1, { p:5 });
     if (golden) return true;
@@ -21563,11 +21639,31 @@ function modelMatch(a, b, o = {}) {
     c += HCM.dt.score;
     return false;
   };
+  // a penalty won by side s, on the ball at x: what it does (a, the assistant's own), or what you say when it is yours: what is offered rides on the event
+  const callOf = (s, pe, a) => {
+    if (s !== 0) return a;
+    const near = x >= HCM.pen.range;
+    pe.call = { a, g:near ? Math.round(100*goalOdds(s, false, x)) : 0, m:Math.round(Math.min(95, x + HCM.pen.touch) - x), z:c >= hoot };
+    const said = o.ask ? o.ask(events.length, pe.call, { x, d:score[0] - score[1], t:pe.t }) : null;
+    return said === 'corner' || said === 'tap' || (said === 'posts' && near) ? said : a;
+  };
+  // the call played, given at c1 on the clock (by: their man on the spot): what it leads to, or null for the kick to touch
+  const called = (s, call, c1, by) => {
+    if (call === 'tap') {                                                    // run from the mark: the next phase with the other side still getting back
+      c = c1 + HCM.tap.dt; ev('tap', s, 4, null);
+      if (R() < HCM.tap.lost) { D(1 - s, by + 1).turnovers++; ev('turnover', 1 - s, by + 1, { d:4 }); turnOver(); return 'dead'; }
+      tapped = HCM.tap.lb; return 'on';
+    }
+    if (call !== 'posts') return null;
+    const at = x, k = sides[s].k;
+    if (goalKick(s, false, at)) { score3(s, k - 1, 'pen', 3); ev('goal', s, k, { p:3 }); return 'score'; }
+    ev('wide', s, k, null); turnOver(); x = 22; return 'dead';
+  };
   // one phase for the side on the ball: 'on' to go on, 'dead' for a dead ball (it may end a half past its hooter), 'score' for a score
   const phase = () => {
     const s = att, A = sides[s], B = sides[1 - s], P = A.plan;
-    const zone = P.zone || HCM.kick.zone;
-    if (x < zone && R() < HCM.kick.p*(P.kick || 1)) {                       // a kick for territory: the ball to the other side
+    const zone = P.zone || HCM.kick.zone, run = tapped; tapped = 0;
+    if (!run && x < zone && R() < HCM.kick.p*(P.kick || 1)) {                       // a kick for territory: the ball to the other side
       const f = HCM.kick.by - 1, kick = A.ab[3][f] - fat(A, f)*0.5;
       const edge = P.cover ? P.cover*(HCM.kick.per*(kick - (B.ab[3][f] - fat(B, f)*0.5)) + HCM.kick.boot*((A.boot[f] ? 1 : 0) - (B.boot[f] ? 1 : 0))) : 0;   // the other side's cover against a better boot
       const gain = HCM.kick.gain + HCM.kick.per*(kick - 3) + (A.boot[f] ? HCM.kick.boot : 0) + (P.gain || 0) - edge + (R() - 0.5)*HCM.kick.spread;
@@ -21583,7 +21679,7 @@ function modelMatch(a, b, o = {}) {
     const d = 0.5*(W[2]*dPace + W[3]*dPower + W[4]*dHands) + 0.5*(W[2]*B.mean[0] + W[3]*B.mean[1] + W[4]*B.mean[2] - ftb);
     D(s, ci + 1).carries++;
     c += HCM.dt.phase;
-    if (R() < HCM_SIG(HCM.lb.base + HCM.k*(q - d + home) + (A.burst[ci] ? HCM.lb.burst : 0) + (A.handoff[ci] ? HCM.lb.handoff : 0) + (P.lb || 0))) {   // a line break
+    if (R() < HCM_SIG(HCM.lb.base + HCM.k*(q - d + home) + (A.burst[ci] ? HCM.lb.burst : 0) + (A.handoff[ci] ? HCM.lb.handoff : 0) + (P.lb || 0) + run)) {   // a line break
       const gain = Math.max(8, HCM.lb.gain + R()*HCM.lb.spread + HCM.lb.per*(pace - dPace));
       D(s, ci + 1).breaks++;
       if (x + gain >= 100) {
@@ -21618,12 +21714,8 @@ function modelMatch(a, b, o = {}) {
     const pFor = HCM_SIG(HCM.pen.base + 0.5*HCM.k*packs), pAgainst = HCM_SIG(HCM.pen.base - 0.5*HCM.k*packs);
     if (r < pTo) { D(1 - s, di + 1).turnovers++; ev('turnover', 1 - s, di + 1, { d:ci + 1 }); turnOver(); return 'dead'; }
     if (r < pTo + pFor) {                                                    // their penalty: a shot at goal, else to touch
-      ev('penalty', s, ci + 1, null); c += HCM.dt.pen;
-      if (x >= HCM.pen.range && R() < HCM.pen.shot) {
-        const at = x;
-        if (goalKick(s, false, at)) { score3(s, A.k - 1, 'pen', 3); ev('goal', s, A.k, { p:3 }); return 'score'; }
-        ev('wide', s, A.k, null); turnOver(); x = 22; return 'dead';
-      }
+      const pe = ev('penalty', s, ci + 1, null), c1 = c; c += HCM.dt.pen;
+      const call = callOf(s, pe, x >= HCM.pen.range && R() < HCM.pen.shot ? 'posts' : 'corner'), done = called(s, call, c1, di); if (done) return done;
       x = Math.min(95, x + HCM.pen.touch); ev('touch', s, A.k, null);
       const keep = HCM_SIG(Math.log(HCM.lineout/(1 - HCM.lineout)) + HCM.k*packs);
       ev('lineout', s, 2, null);
@@ -21631,8 +21723,9 @@ function modelMatch(a, b, o = {}) {
       return 'dead';
     }
     if (r < pTo + pFor + pAgainst) {                                         // a penalty against them: the other side kicks to touch
-      ev('penalty', 1 - s, di + 1, null); c += HCM.dt.pen;
-      turnOver(); x = Math.min(95, x + HCM.pen.touch); ev('touch', att, sides[att].k, null);
+      const pe = ev('penalty', 1 - s, di + 1, null), c1 = c; c += HCM.dt.pen; turnOver();
+      const done = called(att, callOf(att, pe, 'corner'), c1, ci); if (done) return done;
+      x = Math.min(95, x + HCM.pen.touch); ev('touch', att, sides[att].k, null);
       ev('lineout', att, 2, null);
       return 'dead';
     }
@@ -21640,7 +21733,7 @@ function modelMatch(a, b, o = {}) {
   };
   // a period: kicked off by side ko, played to its hooter (end, in the clock) and on until the ball is dead
   const period = (ko, end, c0 = 0) => {
-    c = c0; kickOff(ko);
+    c = c0; hoot = end; tapped = 0; kickOff(ko);
     for (let guard = 0; guard < 400; guard++) {
       pull();
       if (c >= end && score[att] > score[1 - att] && h < 3) { ev('out', att, sides[att].k, null); return; }   // ahead at the hooter: kicked out
@@ -23217,8 +23310,13 @@ function cleanCoach(c) {
      dots: with no input it is the Instant match, event for event and result for result (G1, tools/coach-watch.mjs).
    - Stepping in: up to HCM.levers (2) tactics changes a half through the model's plans (Balanced, Keep It Tight, Play Wide, Kick for
      Territory), and the half-time talk (Play's own, the same draw), whose mood is the second half's row. No substitutions, ever.
+   - Penalty calls (the owner, 24 Dec 2026): Decisions, a slider of three stops, says how much plays itself: Full Auto (never asked), Key
+     Moments (the default: your penalties near enough to kick at goal with HC_CALL.close points or fewer between the sides, about 25 a season)
+     and Every Moment (each one you win, about 40). Asked, the match waits for Posts (in range), Corner or Tap; the assistant's is marked, and
+     it is what the match would have done, so calling it every time, or never being asked, is Instant exactly. A call is no tactics change.
+     Kids: never asked, no slider. The best calls there are win about 6 more in 100 (tools/coach-calls.mjs).
    - The lever log: hc.live.w holds the kick-off mood (m0), each change ({ e, h, plan }: from the e-th event shown, in half h) and the
-     half-time talk ({ e, id, out, fit, twice, m1 }). The whole match is the model's from the log, so leaving, closing the app or Finish
+     half-time talk ({ e, id, out, fit, twice, m1 }) and each penalty called against the assistant ({ e, c }: cl, none where there is none). The whole match is the model's from the log, so leaving, closing the app or Finish
      Now from any moment is exactly watching on from there (hcWatchResolve, through hcResolveLive and hcLiveLoad).
    - Growth: a start under Watch is counted (sw, x1.05, hcGrowth), never on Kids. Kids: Watch with the talks, no tactics.
    - A club's league game (Club 2) is watched the same way: the job is hcJob()'s, the club's while its screens are up. With both jobs held
@@ -23228,6 +23326,7 @@ function cleanCoach(c) {
    ========================================================= */
 const HC_WATCH_PLANS = { standard:K_('Balanced'), direct:K_('Keep It Tight'), wide:K_('Play Wide'), territory:K_('Kick for Territory') };
 const HC_WATCH_UNITS = [{ id:'front', name:K_('Up Front'), n:[1, 2, 3] }, { id:'halves', name:K_('Halves##the scrum-half and fly-half'), n:[4, 5] }, { id:'wide', name:K_('Out Wide'), n:[6, 7] }];
+const HC_CALL = { names:{ posts:K_('Posts##a penalty call'), corner:K_('Corner##a penalty call'), tap:K_('Tap##a penalty call') }, modes:[K_('Full Auto'), K_('Key Moments'), K_('Every Moment')], close:7 };
 const HC_WATCH_STATES = { up:K_('Winning##a battle on the pitch'), even:K_('Even##a battle on the pitch'), down:K_('Losing##a battle on the pitch') };
 /* The live Watch: its lever log as saved, or null. */
 const hcWatchLive = (hc = hcJob()) => (hc && hc.live && hc.live.w ? hc.live : null);
@@ -23257,7 +23356,7 @@ function hcWatchMatch(hc = hcJob()) {
   const L = hcWatchLive(hc), f = hc && hcAhead(hc);
   if (!L || !f || f.kind !== L.kind || f.round !== L.round) return null;
   const s = L.s && hcSheetOk(hc, L.s) ? L.s : hcSheet(hc);
-  return modelMatch(hcModelUs(hc, f, s, L.w.m0), hcModelThem(f), { seed:hcSeedFor(hc, f.kind, f.round), knockout:hcKO(f), levers:hcWatchLevers(hc, f, s, L.w) });
+  return modelMatch(hcModelUs(hc, f, s, L.w.m0), hcModelThem(f), { seed:hcSeedFor(hc, f.kind, f.round), knockout:hcKO(f), levers:hcWatchLevers(hc, f, s, L.w), ask:e => { const x = (L.w.cl || []).find(q => q.e === e); return x ? x.c : null; } });
 }
 /* The plan your side plays now, and the changes left in a half. */
 const hcWatchPlanNow = (W, at = Infinity) => { let p = 'standard'; for (const x of (W && W.lv) || []) if (x.e <= at) p = x.plan; return p; };
@@ -23280,6 +23379,23 @@ function hcWatchPlan(plan, at) {
   save();
   return { ok:true, plan, left:hcWatchLeft(W, h) };
 }
+/* Is the coach asked about the at-th event shown, a penalty of yours: by the Decisions setting, never on Kids. */
+function hcWatchAsks(m, at) {
+  const e = at ? m.events[at - 1] : null;
+  if (!e || e.k !== 'penalty' || !e.call || hcKidsOn() || !settings.calls) return false;
+  if (settings.calls === 2) return true;
+  const v = hcWatchView(m.events, at).score; return e.call.g > 0 && Math.abs(v[0] - v[1]) <= HC_CALL.close;
+}
+/* The call made ('posts', 'corner' or 'tap') at the at-th event shown, a penalty of yours: logged where it is not what the side does anyway. */
+function hcWatchCall(c, at) {
+  const hc = hcJob(), L = hcWatchLive(hc), m = L && hcWatchMatch(hc), e = m && at ? m.events[at - 1] : null, W = L && L.w;
+  if (!e || !e.call || !HC_CALL.names[c] || hcKidsOn() || (c === 'posts' && !e.call.g) || at < W.at || (W.cl || []).some(q => q.e >= at)) return false;
+  if (c !== e.call.a) W.cl = [...(W.cl || []), { e:at, c }];
+  W.at = Math.max(W.at, at);
+  save();
+  return true;
+}
+function hcCallsSet(n) { if (![0, 1, 2].includes(n)) return false; settings.calls = n; save(); return true; }
 /* The half-time talk in Watch (id: HC_HALF's), at the half-time whistle shown and not yet given: Play's own, judged on the score at half
    time and drawn from the fixture's seed the same way; its mood is the second half's row. { id, out, fit, twice, d }, or null. */
 function hcWatchTalkOn(at) {
@@ -23344,7 +23460,9 @@ function hcWatchClean(w) {
   const H = w.ht && typeof w.ht === 'object' ? w.ht : null;
   const ht = H && Number.isInteger(H.e) && H.e > 0 && H.e <= 5000 && HC_HALF[H.id] && [-1, 0, 1].includes(H.out) && Number.isFinite(H.m1)
     ? { e:H.e, id:H.id, out:H.out, fit:['right', 'even', 'wrong'].includes(H.fit) ? H.fit : 'even', twice:H.twice === true, m1:clamp(H.m1, -1, 1) } : null;
-  return { m0:Number.isFinite(w.m0) ? clamp(w.m0, -1, 1) : null, lv, ht, at:Number.isInteger(w.at) ? clamp(w.at, 0, 5000) : 0 };
+  const cl = [];
+  for (const x of Array.isArray(w.cl) ? w.cl.slice(0, 60) : []) if (x && Number.isInteger(x.e) && x.e > (cl.length ? cl[cl.length - 1].e : 0) && x.e <= 5000 && Object.keys(HC_CALL.names).includes(x.c)) cl.push({ e:x.e, c:x.c });
+  return { ...(cl.length ? { cl } : null), m0:Number.isFinite(w.m0) ? clamp(w.m0, -1, 1) : null, lv, ht, at:Number.isInteger(w.at) ? clamp(w.at, 0, 5000) : 0 };
 }
 
 /* ---------- what the screen shows, from the events shown ---------- */
@@ -23357,7 +23475,7 @@ function hcWatchClock(e) {
   return { h:e.h, mins:(e.h - 1)*40 + 40*c };
 }
 const hcWatchClockText = mins => { const mm = Math.floor(mins), ss = Math.floor((mins - mm)*60); return String(mm).padStart(2, '0') + ':' + String(ss).padStart(2, '0'); };
-const HC_WATCH_KEY = { try:1, break:1, turnover:1 };   // what slows Key Moments to Normal: a try, a long line break, a turnover in a 22 (hcWatchKey)
+const HC_WATCH_KEY = { try:1, break:1, turnover:1 };   // what slows Highlights to Normal: a try, a long line break, a turnover in a 22 (hcWatchKey)
 /* A moment worth slowing for: every try, a line break of 25 metres or more (or one that scored), a turnover won inside a 22. */
 function hcWatchKey(e, next) {
   if (!e || !HC_WATCH_KEY[e.k]) return false;
@@ -34595,7 +34713,7 @@ function navLayer() {                                      // the top layer: the
 }
 function navCands(layer) {
   const out = [];
-  for (const el of layer.querySelectorAll('.btn, .team, .seg button, .sw, .ck-tile, .step, summary, .app-action, .fl-r, .my-box[role="button"], .hq-row, .hq-tick, .hz-pl, .hz-lead, .hz-who, .hr-player, .hy-player, .wk-price, .cb-cash, [data-scroll], .pad-field')) {   // [data-scroll]: a list that scrolls in its own box (club mode's table and its page's lists), so a controller can land on it and scroll it; .pad-field: a name field (Create Team's, Create Your Own Club's), which A opens for typing   // Head Coach's men (src/ui-coach.js): Squad Day's rows and tick boxes, the match-day sheet's players, leaders and the tray's two names, the player of the match and the close season's names, so a man's sheet opens with a controller too; .fl-r: the team screen's Filter's rows; the home's My Team box, one button (src/ui-menus.js); .ck-tile: Your Look's portraits, locks and faces (src/ui-career.js)
+  for (const el of layer.querySelectorAll('.btn, .team, .seg button, .sw, .ck-tile, .step, summary, .app-action, .fl-r, .my-box[role="button"], .hq-row, .hq-tick, .hz-pl, .hz-lead, .hz-who, .hr-player, .hy-player, .wk-price, .cb-cash, .hw-range, [data-scroll], .pad-field')) {   // [data-scroll]: a list that scrolls in its own box (club mode's table and its page's lists), so a controller can land on it and scroll it; .pad-field: a name field (Create Team's, Create Your Own Club's), which A opens for typing   // Head Coach's men (src/ui-coach.js): Squad Day's rows and tick boxes, the match-day sheet's players, leaders and the tray's two names, the player of the match and the close season's names, so a man's sheet opens with a controller too; .fl-r: the team screen's Filter's rows; the home's My Team box, one button (src/ui-menus.js); .ck-tile: Your Look's portraits, locks and faces (src/ui-career.js)
     if (el.disabled || el.hidden || el.getAttribute('aria-disabled') === 'true' || (el.closest && el.closest('[hidden]'))) continue;
     const r = el.getBoundingClientRect(); if (!r.width || !r.height) continue;
     if (el.hasAttribute && el.hasAttribute('data-scroll') && !navScrolls(el) && r.top >= 0 && r.bottom <= (typeof innerHeight === "number" ? innerHeight : Infinity)) continue;   // a short list all in view: nothing to scroll or bring into view, so never a stop
@@ -34721,6 +34839,7 @@ function navMove(seat, dx, dy) {                           // the nearest candid
   if (layer.id === 's-home' && typeof homeNavTo === 'function') { const to = homeNavTo(focusEl, dx, dy, cands); if (to !== undefined) { if (to) setFocus(to); return to; } }   // the home's boxes (src/ui-menus.js)
   if (layer.id === 'm-import' && typeof importNav === 'function') { const to = importNav(focusEl, dx, dy); if (to && cands.includes(to)) { setFocus(to); return to; } }   // Add Your Team's link step: Paste and Import (src/import.js)
   if (layer.id === 'm-filter' && typeof pickFilterNav === 'function') { const to = pickFilterNav(focusEl, dx, dy); if (to !== undefined) { if (to) setFocus(to); return to; } }   // the team screen's Filter: its rows and columns, the field passed over (src/ui-menus.js)
+  if (layer.id === 's-coach-watch' && typeof hwNav === 'function') { const to = hwNav(focusEl, dx, dy); if (to) return to; }   // Watch's Decisions slider (src/ui-coach-watch.js)
   if (layer.id === 's-club-works' && typeof wkNav === 'function') { const to = wkNav(focusEl, dx, dy, cands); if (to) { setFocus(to); return to; } }   // staff and the ground, the same way (src/ui-club-works.js)
   if (layer.id === 's-club-market' && typeof mkNav === 'function') { const to = mkNav(focusEl, dx, dy, cands); if (to) { setFocus(to); return to; } }   // the transfer market: a row across to Sign, and back (src/ui-club-market.js)
   { const to = navTabStep(focusEl, dx, dy); if (to && cands.includes(to)) { setFocus(to); return to; } }   // along Your Look's tabs
@@ -46185,41 +46304,43 @@ DEFAULT_FOCUS['m-hswap'] = () => ($('hs-list').querySelector ? $('hs-list').quer
    Head Coach's Watch screen (s-coach-watch; Stage 5, the owner's decisions of 21 Dec 2026; the rules in src/coach-watch.js). You look down
    on the whole pitch from the stand: the fourteen as numbered dots in their kit colours (the game's own pitch, no flags or crests), the
    match model's events played out at the speed you pick. Phone first, landscape: nothing covers the pitch, even at 568x320.
-   - The top strip: the score, the clock, a momentum bar that swings to the side on top, Pause, the speed (Key Moments to start with, then
+   - The top strip: the score, the clock, a momentum bar that swings to the side on top, Pause, the speed (Highlights to start with, then
      Normal and Fast: a tap moves it on) and Finish Now, which records the match as watching on would.
    - Beside the pitch: the three battles (Up Front, Halves, Out Wide), each Winning, Even or Losing and a button to its players with a match
      rating each; tackles made of attempted, possession and territory; Tactics (never on Kids): the four plans, at most two changes a half,
      a third refused in words. Under the pitch, a one-line ticker.
-   - Key Moments: Fast between the big moments, Normal for about four seconds around a try, a long line break or a turnover in a 22.
+   - Highlights: Fast between the big moments, Normal for about four seconds around a try, a long line break or a turnover in a 22.
+   - Decisions (never on Kids; the rules in src/coach-watch.js): the slider over Tactics, Full Auto to Every Moment, moved at any time and
+     remembered. At a penalty of yours it asks about, the match waits and the panel is the call: Posts, Corner and Tap, the assistant's marked.
    - Half time: the momentum line so far and the half-time talk (Play's own three, the same draw), then Second Half. The break holds until
      Second Half is pressed, whatever panel is open (Tactics at half time included); the break is itself a stop, so Pause goes and Second
      Half always plays on. Full time: the whole line, and Result, the result's Full-Time Talk as after Play.
    - Every button is held for a moment as its panel comes up (careerTapEarly). A controller's ring reaches every button; Escape and B pause,
      or close the open panel, or at full time go on to the result; on the half-time card they do nothing (the talk or Second Half is chosen). With reduced motion asked for (the phone's setting), the dots jump.
    ========================================================= */
-const HW = { normal:1/210, fast:4, slow:[0.012, 0.006], step:0.05, gap:5.2 };   // Normal: the whole 80 in 210s; Fast and Key Moments' fast: x4; the slow window around a key moment (share before, after); a checkpoint every 5% of the match; gap: a dot's width in metres till the pitch is drawn (hwDraw)
+const HW = { normal:1/210, fast:4, slow:[0.012, 0.006], step:0.05, gap:5.2 };   // Normal: the whole 80 in 210s; Fast and Highlights' fast: x4; the slow window around a key moment (share before, after); a checkpoint every 5% of the match; gap: a dot's width in metres till the pitch is drawn (hwDraw)
 /* A scene held before what comes at its moment (hwHold): the model gives a try and its conversion one moment (and a penalty goal and the
    kick-off after it, a penalty missed and the kick that clears it, golden point's call and its kick-off, the last play and the whistle), and
    the frame took them all before drawing, so the ticker went straight to the conversion and the dots to the kicker (the review). Seconds on
-   the screen at Normal (Key Moments is Normal there) and at Fast; the line break that scored, the last play before the whistle and a kick to
+   the screen at Normal (Highlights is Normal there) and at Fast; the line break that scored, the last play before the whistle and a kick to
    touch before its lineout, half as long (0.8s, and 0.5s at Fast: every kick to touch has its lineout at its moment, so Kick to touch was
    never on the screen, 1,618 of 1,618 in the third review). Not held: a carry before the turnover or penalty at its breakdown, a set piece
    before what it gave (the later line says the same play, and a beat at each would add minutes at Fast). Past a half's hooter the model's clock stops at
    the half's end (its last play fitted in, hcmShare), so every phase played on comes at that one moment: each is held half a beat there,
    or eight carries and the try they made went by in one frame (the second review: 29 of 200 Tests showed a phase there for no time at
    all). Display only: the events, and so the result, are the model's. */
-const HW_BEAT = { normal:1.6, fast:1 }, HW_HELD = { try:1, goal:1, wide:1, golden:1, break:0.5, touch:0.5, whistle:0.5 };
+const HW_BEAT = { normal:1.6, fast:1 }, HW_HELD = { try:1, goal:1, wide:1, golden:1, break:0.5, touch:0.5, tap:0.5, whistle:0.5 };
 const HW_HELD_BEFORE = { break:'try', touch:'lineout' };   // held only before this
-const HW_SPEEDS = { key:K_('Key Moments'), normal:K_('Normal##speed'), fast:K_('Fast##speed') };
+const HW_SPEEDS = { key:K_('Highlights'), normal:K_('Normal##speed'), fast:K_('Fast##speed') };
 const HW_LINES = { ko:K_('Kick-off · {0}'), tackle:K_('Carry · {0}'), break:K_('Line break · {0}'), error:K_('Knock-on · {0}'), turnover:K_('Turnover · {0}'),
-  kick:K_('Kick for territory · {0}'), scrum:K_('Scrum · {0}'), lineout:K_('Lineout · {0}'), penalty:K_('Penalty · {0}'), touch:K_('Kick to touch · {0}'),
+  kick:K_('Kick for territory · {0}'), scrum:K_('Scrum · {0}'), lineout:K_('Lineout · {0}'), penalty:K_('Penalty · {0}'), touch:K_('Kick to touch · {0}'), tap:K_('Quick tap · {0}'),
   try:K_('Try · {0}'), conv:K_('Conversion · {0}'), miss:K_('Conversion missed · {0}'), goal:K_('Penalty goal · {0}'), wide:K_('Penalty missed · {0}'), out:K_('Ball kicked dead · {0}') };
 const HW_SIDE_LINES = { scrum:1, lineout:1, penalty:1 };   // the side's name, not a player's
 let hkW = null, hkWatchAt = -Infinity, hkWPanelAt = -Infinity;
 const hwCalm = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
 const hwShown = () => !!hkW && !$('s-coach-watch').hidden;
 /* The crowd under Watch (boot.js matchBedWanted): while the match runs, never paused or at a break. */
-const hcWatchBed = () => hwShown() && !hkW.paused && !hkW.brk && ['stats', 'tactics', 'unit'].includes(hkW.mode);
+const hcWatchBed = () => hwShown() && !hkW.paused && !hkW.brk && ['stats', 'tactics', 'unit', 'call'].includes(hkW.mode);
 
 /* The two sides' colours for the bars and the charts, which lie on the dark panel: the kit where it shows there (HW_INK.see, a contrast);
    a dark colour (navy, maroon, bottle green) brightened till it does, so it is still the side's own; black or grey by its trim, else
@@ -46276,7 +46397,8 @@ function hwView() { hkW.view = hcWatchView(hkW.m.events, hkW.at); return hkW.vie
 function hcWatchFrame(dt) {
   const W = hkW; if (!W) return;
   const ev = W.m.events, n = ev.length;
-  if (W.beat > 0 && !W.paused && !W.brk && W.mode !== 'full') W.beat -= dt;   // a scene held (hwHold): the clock and the cursor wait, the dots and the crowd go on
+  if (W.call) {}                                         // the match waits for the call
+  else if (W.beat > 0 && !W.paused && !W.brk && W.mode !== 'full') W.beat -= dt;   // a scene held (hwHold): the clock and the cursor wait, the dots and the crowd go on
   else if (!W.paused && !W.brk && W.mode !== 'full' && W.at < n) {   // the half-time break (brk) holds until Second Half, whatever panel is open
     W.p += dt*HW.normal*hwRate(W);
     let changed = false;
@@ -46284,12 +46406,13 @@ function hcWatchFrame(dt) {
       const e = ev[W.at++]; changed = true;
       hwSay(e);
       if (e.k === 'half') { W.mode = 'half'; W.brk = true; W.p = e.t; hkWPanelAt = performance.now(); hcWatchMark(W.at); W.mark = e.t; break; }
+      if (hcWatchLive() && hcWatchAsks(W.m, W.at)) { W.call = e.call; W.from = W.mode; W.mode = 'call'; W.p = e.t; W.said = T_('Penalty · {0} m out', 100 - e.x); hkWPanelAt = performance.now(); hcWatchMark(W.at); W.mark = e.t; menuSound('message'); break; }
       if (e.p || e.t - W.mark >= HW.step) { hcWatchMark(W.at); W.mark = e.t; }   // a score, or another twentieth of the match
       const hold = hwHold(e, ev[W.at]);
       if (hold) { W.beat = hold*(W.speed === 'fast' ? HW_BEAT.fast : HW_BEAT.normal); W.p = e.t; break; }
     }
     if (W.at >= n) { hwWhistle(); changed = true; }
-    if (changed) { hwView(); hwRender(); }
+    if (changed) { hwView(); hwRender(); if (W.call && focusEl) setFocus(DEFAULT_FOCUS['s-coach-watch']()); }
   }
   hwStep(dt);
   hwDraw();
@@ -46305,7 +46428,7 @@ function hwHold(e, next) {
 }
 /* An event at its period's last moment: the model's clock past the hooter (the half's end, or golden point's), as it rounds it. */
 const hwCapped = e => e.t >= Math.round(hcmShare(e.h, Infinity, GOLD_SHARE())*10000)/10000 - 1e-9;
-/* The speed now: Fast, Normal, or in Key Moments Fast but for the slow window round a key moment. */
+/* The speed now: Fast, Normal, or in Highlights Fast but for the slow window round a key moment. */
 function hwRate(W) {
   if (W.speed === 'normal') return 1;
   if (W.speed === 'fast') return HW.fast;
@@ -46481,6 +46604,7 @@ function hwDraw() {
     const [cx, cy] = P(W.pos[car[0]][car[1]][0], W.pos[car[0]][car[1]][1]); let dx = bx - cx, dy = by - cy, d = Math.hypot(dx, dy);
     if (d < rad*1.05) { if (d < 1e-6) { dx = car[0] === 0 ? 1 : -1; dy = 0; d = 1; } bx = cx + dx/d*rad*1.05; by = cy + dy/d*rad*1.05; }
   }
+  if (W.call && W.call.g) { const a = P(W.ball[0], W.ball[1]), b = P(110, 35); g.strokeStyle = C.line; g.lineWidth = Math.max(1.5, 0.35*s); g.setLineDash([1.6*s, 1.2*s]); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); g.setLineDash([]); }   // the kick on offer
   g.beginPath(); g.ellipse(bx, by, rad*0.55, rad*0.36, 0.5, 0, Math.PI*2); g.fillStyle = '#f2e6c8'; g.fill(); g.lineWidth = Math.max(1, rad*0.12); g.strokeStyle = C.outline; g.stroke();
 }
 /* The momentum line, at half time and full time: your side's above the middle, theirs below, the half marked. */
@@ -46521,7 +46645,7 @@ function hwRender() {
   $('hw-finish').hidden = W.mode === 'full';
   $('hw-tick').textContent = W.said;
   // Escape and B: the open panel's Back, else Pause (Result at full time; nothing on the half-time card, the break already a stop)
-  if (W.mode === 'stats') pz.dataset.back = ''; else delete pz.dataset.back;
+  if (W.mode === 'stats' || W.mode === 'call') pz.dataset.back = ''; else delete pz.dataset.back;
   // the panel moved on in place when only its words, numbers and bars changed (hwMorph: every button stays the one pressed); drawn afresh
   // for a new shape, wired, and a controller's ring kept on the same button
   const side = $('hw-side'), html = hwPanel(W, v);
@@ -46555,6 +46679,11 @@ function hwPanel(W, v) {
     return `<p class="lbl hw-ph" data-fit>${T_('Half Time')} · ${T_('Team Talk')}</p><canvas class="hw-chart" id="hw-chart" aria-hidden="true"></canvas>${talk}
       <div class="hw-foot">${tac}<button class="btn primary hw-go" id="hw-go"><span data-fit>${T_('Second Half')}</span></button></div>`;
   }
+  if (W.mode === 'call') {
+    const c = W.call, gain = c.m > 2 ? T_('{0} m gained', c.m) : T_('5 m from the line');
+    const row = (k, says) => `<button class="btn hw-call" data-call="${k}"${k === c.a ? ' data-own' : ''}><span class="hw-ct"><b data-fit>${T_(HC_CALL.names[k])}</b>${k === c.a ? `<span class="lbl" data-fit>${T_('Assistant##the assistant coach’s choice')}</span>` : ''}</span><span class="hw-cs" data-fit="wrap">${says}</span></button>`;
+    return `<p class="lbl hw-ph" role="status" data-fit>${T_('Your Call')}</p><div class="hw-calls">${c.g ? row('posts', T_('3 points · {0}% chance', c.g)) : ''}${row('corner', c.z ? T_('{0}, then the whistle##metres gained', gain) : T_('{0}, then a lineout##metres gained', gain))}${row('tap', T_('Run it from here'))}</div>`;
+  }
   if (W.mode === 'full') {
     return `<p class="lbl hw-ph" data-fit>${T_('Full Time')}</p><canvas class="hw-chart big" id="hw-chart" aria-hidden="true"></canvas>
       <div class="hw-foot"><button class="btn primary hw-go" id="hw-go" data-back><span data-fit>${T_('Result')}</span></button></div>`;
@@ -46562,9 +46691,10 @@ function hwPanel(W, v) {
   const bat = HC_WATCH_UNITS.map((u, i) => { const b = v.battles[i]; return `<button class="btn hw-bat ${b.state}" data-unit="${i}"><span class="hw-bt"><span class="lbl" data-fit>${T_(u.name)}</span><b data-fit>${T_(HC_WATCH_STATES[b.state])}</b></span><span class="hw-bb" aria-hidden="true"><i style="width:${Math.round(100*b.share)}%;background:${W.ink[0]}"></i><i style="background:${W.ink[1]}"></i></span></button>`; }).join('');
   const t = v.tackles, pair = (a, b) => `<b>${a}</b><span>${b}</span>`;
   return `<div class="hw-bats">${bat}</div>
-    <dl class="hw-stats"><div><dt data-fit>${T_('Tackles')}</dt><dd>${pair(`${t[0].made}/${t[0].att}`, `${t[1].made}/${t[1].att}`)}</dd></div>
+    <dl class="hw-stats${W.kids ? '' : ' few'}"><div><dt data-fit>${T_('Tackles')}</dt><dd>${pair(`${t[0].made}/${t[0].att}`, `${t[1].made}/${t[1].att}`)}</dd></div>
     <div><dt data-fit>${T_('Possession')}</dt><dd>${pair(v.possession[0] + '%', v.possession[1] + '%')}</dd></div>
     <div><dt data-fit>${T_('Territory')}</dt><dd>${pair(v.territory[0] + '%', v.territory[1] + '%')}</dd></div></dl>
+    ${W.kids ? '' : `<label class="hw-dec"><span class="hw-bt"><span class="lbl" data-fit>${T_('Decisions')}</span><b data-fit>${T_(HC_CALL.modes[settings.calls])}</b></span><input type="range" id="hw-dec" class="hw-range" min="0" max="2" step="1" value="${settings.calls}" aria-label="${T_('Decisions')}" aria-valuetext="${T_(HC_CALL.modes[settings.calls])}"><span class="hw-ends" aria-hidden="true"><span data-fit>${T_(HC_CALL.modes[0])}</span><span data-fit>${T_(HC_CALL.modes[2])}</span></span></label>`}
     <div class="hw-foot">${tac}</div>`;
 }
 /* The panel brought up to date in place. Drawn afresh with innerHTML at nearly every event (the tackle counts and the bars change), a mouse
@@ -46592,7 +46722,7 @@ function hwMorph(box, html) {
   return false;
 }
 const hwQ = sel => (typeof document.querySelector === 'function' ? document.querySelector('#hw-side ' + sel) : null);
-const hwRingKey = el => (el.id ? '#' + el.id : ['plan', 'talk', 'unit'].map(k => (el.dataset[k] != null ? `[data-${k}="${el.dataset[k]}"]` : '')).join('') || null);
+const hwRingKey = el => (el.id ? '#' + el.id : ['plan', 'talk', 'unit', 'call'].map(k => (el.dataset[k] != null ? `[data-${k}="${el.dataset[k]}"]` : '')).join('') || null);
 const hwHeld = e => careerTapEarly(e, Math.max(hkWatchAt, hkWPanelAt));
 function hwWire() {
   const side = $('hw-side'), each = (sel, f) => { for (const b of side.querySelectorAll ? side.querySelectorAll(sel) : []) b.addEventListener('click', e => { if (!hwHeld(e)) f(b); }); };
@@ -46601,11 +46731,15 @@ function hwWire() {
   each('#hw-back', () => hwPanelSet(hkW.brk ? 'half' : 'stats'));
   each('[data-plan]', b => hwPlan(b.dataset.plan));
   each('[data-talk]', b => hwTalk(b.dataset.talk));
+  each('[data-call]', b => hwCall(b.dataset.call));
+  const dec = hwQ('#hw-dec');
+  if (dec && dec.addEventListener) { dec.addEventListener('input', () => hwDecide(+dec.value)); dec.addEventListener('click', () => { if (navPressing) hwDecide((settings.calls + 1) % 3); }); }   // a controller's A moves it on, its Left and Right step it (hwNav)
   each('#hw-go', () => { if (hkW.mode === 'full') hwFinish(); else hwSecondHalf(); });
 }
 function hwPanelSet(mode, unit) {
   const W = hkW; if (!W) return;
   if (mode === 'tactics' && (W.kids || !hcWatchLive())) return;
+  if (W.call) mode = 'call';                             // the call waits, whatever is pressed
   if (W.brk ? mode !== 'half' && mode !== 'tactics' : mode === 'half') mode = W.brk ? 'half' : 'stats';   // at half time only its card or Tactics, till Second Half
   W.mode = mode; if (unit != null) W.unit = unit;
   if (mode !== 'tactics') W.tacSaid = '';
@@ -46624,6 +46758,23 @@ function hwPlan(plan) {
   else W.tacSaid = '';
   hwRender();
 }
+/* The call made: the match recomputed from the penalty (what was shown stands), and on at once, paused or not, as Second Half does; back in
+   Tactics if it was open. */
+function hwCall(c) {
+  const W = hkW; if (!W || !W.call || !hcWatchCall(c, W.at)) return false;
+  W.call = null; W.m = hcWatchMatch(); W.mode = W.from === 'tactics' ? 'tactics' : 'stats'; W.paused = false; W.said = T_(HC_CALL.names[c]);
+  hkWPanelAt = performance.now(); menuSound('magnet'); hwView(); hwRender();
+  if (focusEl) setFocus(DEFAULT_FOCUS['s-coach-watch']());
+  return true;
+}
+/* The Decisions slider moved. */
+function hwDecide(n) {
+  if (n === settings.calls || !hkW || hkW.kids || !hcCallsSet(n)) return false;
+  menuSound('press'); hwRender(); const r = hwQ('#hw-dec'); if (r) r.value = String(n);
+  return true;
+}
+/* A controller's Left and Right on the slider: a stop at a time, never off it sideways. */
+function hwNav(el, dx, dy) { if (!el || el.id !== 'hw-dec' || !dx || dy) return null; hwDecide(clamp(settings.calls + dx, 0, 2)); return el; }
 function hwTalk(id) {
   const W = hkW; if (!W || W.mode !== 'half' || W.talk) return;
   const said = hcWatchTalk(id, W.at);
@@ -46641,8 +46792,8 @@ function hwSecondHalf() {
   if (focusEl) setFocus(DEFAULT_FOCUS['s-coach-watch']());
 }
 /* The game's pause (ui-menus.js pause: the window losing the focus, the page hidden or left, the phone turned upright under Turn Your Phone
-   Sideways) stops Watch as its own Pause does, Resume on the button, and it stays stopped till Resume is pressed, as Play's pause card
-   does; the half-time break and full time are stops already. True when Watch is the screen (the game's pause then has nothing else to
+   Sideways) stops Watch as its own Pause does, Resume on the button, and it stays stopped till Resume is pressed (or a call is made), as Play's
+   pause card does; the half-time break and full time are stops already. True when Watch is the screen (the game's pause then has nothing else to
    stop). */
 function hcWatchHold() {
   const W = hkW; if (!hwShown()) return false;
@@ -46663,7 +46814,7 @@ function hwEscape() {
   const W = hkW; if (!W) return false;
   if (W.mode === 'tactics' || W.mode === 'unit') hwPanelSet(W.brk ? 'half' : 'stats');
   else if (W.mode === 'full') hwFinish();
-  else if (W.mode === 'stats') hwPauseTap();
+  else if (W.mode === 'stats' || W.mode === 'call') hwPauseTap();
   else return false;                                     // half time: the talk or Second Half, chosen
   return true;
 }
@@ -46675,7 +46826,7 @@ $('hw-pause').addEventListener('click', e => { if (!careerTapEarly(e, hkWatchAt)
 $('hw-speed').addEventListener('click', e => { if (!careerTapEarly(e, hkWatchAt)) hwSpeedTap(); });
 $('hw-finish').addEventListener('click', e => { if (!careerTapEarly(e, hkWatchAt)) hwFinish(); });
 $('hz-watch').addEventListener('click', e => { if (!careerTapEarly(e, hkSheetAt)) hcWatchGo(); });   // a double tap on Pick Team never kicks off the Test
-DEFAULT_FOCUS['s-coach-watch'] = () => (hkW && hkW.mode === 'half' ? $('hw-go') : hkW && hkW.mode === 'full' ? $('hw-go') : $('hw-tac') || $('hw-speed'));
+DEFAULT_FOCUS['s-coach-watch'] = () => (hkW && hkW.mode === 'call' ? hwQ('[data-own]') || $('hw-speed') : hkW && hkW.mode === 'half' ? $('hw-go') : hkW && hkW.mode === 'full' ? $('hw-go') : $('hw-tac') || $('hw-speed'));
 /* =========================================================
    Club mode's screens (Club 2, src/club.js): Manage's choice of job, a new club, the club's hub, the season's end, the club's own page,
    the club's money and contracts (Club 4, src/club-money.js), and after the sack the three clubs that ask you. The team sheet, the squad, a man's sheet, a game's result and its talks, the close
@@ -48463,7 +48614,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     HALF:HC_HALF, SAY:HC_SAY, TALK:HC_TALK, TALK_LINES:HC_TALK_LINES, talkClean:hcTalkClean, talkV:hcTalkV, talkFit:hcTalkFit, talkDraw:hcTalkDraw, halfTalkOn:hcHalfTalkOn, halfTalk:hcHalfTalk, halfTalkShow, commentOn:hcCommentOn, comment:hcComment, talkLines:hcTalkLines,
     model:modelMatch, modelUs:hcModelUs, modelThem:hcModelThem, modelTally, modelSide:hcmSide, modelPom:hcmPom, HCM, PLANS:HCM_PLANS, KINDS:HCM_KINDS, modelShare:hcmShare, goldShare:GOLD_SHARE,
     WATCH_PLANS:HC_WATCH_PLANS, WATCH_UNITS:HC_WATCH_UNITS, WATCH_STATES:HC_WATCH_STATES, watchStart:hcWatchStart, watchMatch:hcWatchMatch, watchLevers:hcWatchLevers, watchPlan:hcWatchPlan, watchPlanNow:hcWatchPlanNow, watchLeft:hcWatchLeft, watchHalfOf:hcWatchHalfOf,
-    watchTalk:hcWatchTalk, watchTalkOn:hcWatchTalkOn, watchMark:hcWatchMark, watchResolve:hcWatchResolve, watchFinish:hcWatchFinish, watchClean:hcWatchClean, watchView:hcWatchView, watchRating:hcWatchRating, watchClock:hcWatchClock, watchKey:hcWatchKey, watchLive:hcWatchLive,
+    watchTalk:hcWatchTalk, watchTalkOn:hcWatchTalkOn, watchMark:hcWatchMark, watchResolve:hcWatchResolve, watchFinish:hcWatchFinish, watchClean:hcWatchClean, watchView:hcWatchView, watchRating:hcWatchRating, watchClock:hcWatchClock, watchKey:hcWatchKey, watchLive:hcWatchLive, watchAsks:hcWatchAsks, watchCall:hcWatchCall, watchCallTap:hwCall, watchDecide:hwDecide, CALL:HC_CALL,
     watchGo:hcWatchGo, watchState:() => hkW, watchFrame:hcWatchFrame, watchShown:hwShown, watchBed:hcWatchBed, watchPanel:hwPanelSet, watchPlanTap:hwPlan, watchTalkTap:hwTalk, watchSecond:hwSecondHalf, watchPause:hwPauseTap, watchSpeed:hwSpeedTap, watchFinishTap:hwFinish, watchPlace:hwPlace, HW, HW_SPEEDS, HW_LINES, HW_INK, watchInks:hwInks, watchLine:hwLine,
     growth:hcGrowth, grow:hcGrow, deeds:hcDeeds, moodNow:hcMoodNow, manNew:hcManNew, manClean:hcManClean, talkTap:hcTalkTap, talkWord:hcTalkWord, talkWordClose:hcTalkWordClose, talkRender:renderHcTalk, talkWordOpen:() => hkWord, yearChange:hkYearChange, coaching:hkCoaching, delta:hkDelta,
     youthIntake, youthPromote, retireRoll, retireOdds:hcRetireOdds, peakOf:hcPeakOf, yearSeed:hcYearSeed, youthStars:hcYouthStars, youthMan:hcYouthMan, youthCan:hcYouthCan, youthPick:hcYouthPick, youthAuto:hcYouthAuto, youthOn:hcYouthOn, youthSeason:hcYouthSeason, youthStart:hcYouthStart, U20_GAMES:HC_U20_GAMES, promoteTap:hcPromoteTap, closeRender:renderHcClose, potOf:hkPotOf,
