@@ -197,6 +197,7 @@ function clubHubOpen(advanced = false) {
     if (advanced === true && job.report?.retired?.length) menuSound('applause', 1);
     return;
   }
+  if (clubAskOpen()) { if (advanced === true) menuSound('message'); return; }   // a dilemma before the next game (src/ui-club-ask.js)
   renderClubHub(); careerShow('s-club'); cbAt = performance.now();
   if (advanced === true) menuSound('message');
 }
@@ -415,14 +416,21 @@ function clubShutsSay(job, cost) {
   if (clubMarketWhy(job) || clubMoneyBand(job) !== 'full' || job.funds - cost >= 0) return '';
   return ' · ' + (clubBids(job).length ? T_('Shuts the Market and Ends the Bids') : T_('Shuts the Market'));
 }
+/* What a sale or a release would end (clubPairLost, src/club-pairs.js): ['Ends a Trusted Pair', 'Half-backs, with Norbury']. */
+function clubPairLostSay(L) {
+  const names = L.with.map(hcName);
+  return L.k === 'h' ? [L.step > 1 ? T_('Ends a Trusted Pair') : T_('Ends a Settled Pair'), T_('Half-backs, with {0}', names[0])]
+    : [L.step > 1 ? T_('Ends a Trusted Front Row') : T_('Ends a Settled Front Row'), T_('With {0} and {1}', names[0], names[1])];
+}
+const clubPairLostLine = (job, m) => { const L = clubPairLost(job, m); return L ? T_('{0}: {1}##a label and what it holds', ...clubPairLostSay(L)) : ''; };
 function clubManDeal(job, m) {                         // a contract's line, as HTML (its amounts carry the coin): its wage, and the seasons left (or what a run-out one asks)
   const ovr = esc(T_('Overall') + ' ' + hcOverall(m)) + ' · ';   // who to keep is chosen here, so how good each one is says so here (the review of Club 4)
-  if (m.c === 0) return ovr + clubCoinIn(q => T_('Asks {0}', q), m.ask) + ' · ' + esc((m.rn > 0 ? TN_(m.rn, 'Renew {0} Year', 'Renew {0} Years') : T_('Let Go')) + (cmOver === m.id ? ' · ' + (cmWhy === 'squad' ? T_('Squad Full ({0})', HC.max) : T_('Over the Wage Limit')) : ''));
+  if (m.c === 0) return ovr + clubCoinIn(q => T_('Asks {0}', q), m.ask) + ' · ' + esc((m.rn > 0 ? TN_(m.rn, 'Renew {0} Year', 'Renew {0} Years') : T_('Let Go') + (cmOver !== m.id && clubPairLost(job, m) ? ' · ' + clubPairLostLine(job, m) : '')) + (cmOver === m.id ? ' · ' + (cmWhy === 'squad' ? T_('Squad Full ({0})', HC.max) : T_('Over the Wage Limit')) : ''));
   if (cmArmed === m.id) {
     const why = clubReleaseWhy(job, m), cost = clubReleaseCost(job, m), release = clubCoinIn(q => T_('Release for {0}', q), cost);
     if (why === 'squad') return esc(T_('The squad needs at least {0} players.', CLUBM.min));
     if (why === 'money') return release + ' · ' + esc(T_('Not enough money.'));
-    return release + ' · ' + clubCoinIn(q => T_('Money After: {0}', q), job.funds - cost) + (job.funds - cost < 0 ? ' · ' + clubCoinIn(q => T_('Saves {0} by the Season’s End##wages', q), clubReleaseSaves(job, m)) : '') + esc(clubShutsSay(job, cost)) + ' · ' + esc(T_('Tap Again to Release'));
+    return release + ' · ' + clubCoinIn(q => T_('Money After: {0}', q), job.funds - cost) + (job.funds - cost < 0 ? ' · ' + clubCoinIn(q => T_('Saves {0} by the Season’s End##wages', q), clubReleaseSaves(job, m)) : '') + esc(clubShutsSay(job, cost)) + ' · ' + (clubPairLost(job, m) ? esc(clubPairLostLine(job, m)) + ' · ' : '') + esc(T_('Tap Again to Release'));
   }
   return (clubMarketDid(job).gone.some(g => g[1] === m.id) ? esc(T_('New Signing')) + ' · ' : '') + ovr + clubCoinIn(q => T_('Wage {0}##a season', q), m.w) + ' · ' + esc(TN_(m.c, '{0} Year Left', '{0} Years Left'));
 }
