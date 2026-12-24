@@ -27,6 +27,7 @@ const r3Box = (w, h, n, f) => [1/w, 0, 0, 0, 0, 1/h, 0, 0, 0, 0, -2/(f - n), 0, 
 const R3_PATHS = [2.30, 2.65, 1.95, 1.60, 1.25].flatMap(r => [[1, r], [-1, r]]);   // the side, and how far round it finishes
 const R3_LINE = [0.86, 0.80];                               // the most of the replay the film takes: a tackle's, a try's. The rest is what follows it: the fall, or the dive over the line
 const R3_EDGE = 2.6;                                        // metres past the pitch's lines a camera can stand: the boards are at 4
+const R3_DEEP = [0.25, 420];                                // the nearest and the farthest a lens sees, metres
 const r3Ease = t => { t = clamp(t, 0, 1); return t*t*t*(t*(6*t - 15) + 10); };
 function r3Shot(shot) {
   let s = R3.shots.get(shot);
@@ -183,6 +184,10 @@ void main(){
  o=vec4(tone(haze(c,vW)),1.);}`],
   blob:[R3_HEAD_GLSL + 'layout(location=0) in vec2 aP;uniform mat4 uView;uniform vec4 uAt;uniform vec2 uWay;out vec2 vP;void main(){vP=aP;vec2 q=aP*uAt.zw;gl_Position=uView*vec4(uAt.x+q.x*uWay.x-q.y*uWay.y,.012,uAt.y+q.x*uWay.y+q.y*uWay.x,1.);}',
   R3_HEAD_GLSL + 'in vec2 vP;out vec4 o;uniform float uDark;void main(){float d=length(vP);o=vec4(0.,.012,.008,uDark*pow(max(0.,1.-d),1.4));}'],
+  cue:[R3_HEAD_GLSL + 'layout(location=0) in vec2 aP;uniform mat4 uAt;void main(){vec2 q=aP*.5+.5;gl_Position=mix(mix(uAt[0],uAt[1],q.x),mix(uAt[3],uAt[2],q.x),q.y);}',
+  R3_HEAD_GLSL + `out vec4 o;uniform vec4 uRing,uFill,uInk;uniform float uWide;
+void main(){float a=uFill.a,b=0.;if(uRing.z>0.){vec2 q=(gl_FragCoord.xy-uRing.xy)/uRing.zw;float l=max(length(q),1e-4),d=(l-1.)*l/max(length(q/uRing.zw),1e-6);a*=clamp(.5-d,0.,1.);b=uInk.a*clamp(uWide+.5-abs(d),0.,1.);}
+ float t=a*(1.-b)+b;if(t<.002)discard;o=vec4((uFill.rgb*a*(1.-b)+uInk.rgb*b)/t,t);}`],
   sky:[R3_HEAD_GLSL + 'layout(location=0) in vec2 aP;out vec2 vP;void main(){vP=aP;gl_Position=vec4(aP,.99999,1.);}',
   R3_HEAD_GLSL + R3_NOISE + `in vec2 vP;out vec4 o;uniform vec3 uF,uR,uU,uTop,uLow;uniform float uCloud;
 void main(){vec3 d=normalize(uF+vP.x*uR+vP.y*uU);float h=max(0.,d.y);vec3 c=mix(uLow,uTop,pow(min(1.,h*1.7),.62));
@@ -505,6 +510,8 @@ function r3Scene(shot, progress) {
   const sign = r3Dot(right, tumble) < 0 ? -1 : 1, axis = r3Unit([0, 1, 2].map(i => right[i]*held + sign*tumble[i]*(1 - held) + 1e-4));
   return { s, now, men, ball, axis, spin:spiral ? now.t*16*(1 - held) : 0, held };
 }
+// How solid a man is drawn. One about to walk into the lens is faded out: all but the men the picture is of (m.solid) and the scorer (keep). m.show is a scene's own say
+const r3Near = (m, eye, keep) => m.solid || m.track.i === keep ? 1 : (m.show ?? 1)*r3Smooth((hyp(m.chest[0] - eye[0], m.chest[1] - eye[1], m.chest[2] - eye[2]) - 1.3)/1.5);
 function r3BallModel(p, x, spin) {
   const up = Math.abs(x[1]) > 0.95 ? [1, 0, 0] : [0, 1, 0], z = r3Unit(r3Cross(x, up)), y = r3Cross(z, x), c = Math.cos(spin), s = Math.sin(spin);
   return [...x, 0, ...y.map((v, i) => v*c + z[i]*s), 0, ...z.map((v, i) => v*c - y[i]*s), 0, ...p, 1];
@@ -526,13 +533,23 @@ function r3Paint(shot, progress) {
   const scene = r3Scene(shot, progress), { s, now } = scene;
   return r3PaintFrame(shot, { ...scene, cam:r3Camera(s, progress, now), way:[s.dir, s.path[0]], keep:s.scorer, time:now.t + now.after, cheer:shot.tackle ? 0.25 : r3Smooth((progress - 0.62)/0.2) });
 }
+/* The ring and the open lane of a close-up (duelCues, src/render-duels.js), pixel for pixel where the 2D one draws them, but at the depth of the turf
+   behind each pixel: so they lie on the grass, and whoever stands nearer covers them. The square is bound, and so is blending. A plane's depth on
+   the screen is a straight line from top to bottom: 1/z = -(f.y + up.y*Y)/height, then through the lens (r3Lens) */
+function r3Cue(gl, pr, set, { lane, ring }, cam, look, W, H) {
+  const [n, f] = R3_DEEP, tan = Math.tan(cam.fov/2), y0 = cam.shift ? cam.shift[1] : 0, k = W/V.W, up = 0.012, rgba = c => c ? [c[0]/255, c[1]/255, c[2]/255, c[3]] : [0, 0, 0, 0];
+  const at = (sx, sy) => { const y = 1 - 2*sy/V.H; return [2*sx/V.W - 1, y, (f + n)/(f - n) + 2*f*n/(f - n)*(look.f[1] + look.u[1]*(y - y0)*tan)/(cam.eye[1] - up), 1]; };
+  const lay = (pts, fill, ink, wide, on) => { set(pr, 'uAt', 'uniformMatrix4fv', false, pts.flat()); set(pr, 'uFill', 'uniform4fv', rgba(fill)); set(pr, 'uInk', 'uniform4fv', rgba(ink)); set(pr, 'uWide', 'uniform1f', wide*k/2); set(pr, 'uRing', 'uniform4fv', on); gl.drawArrays(gl.TRIANGLES, 0, 6); };
+  if (lane) lay(lane.pts.map(p => at(p.sx, p.sy)), lane.fill, null, 0, [0, 0, 0, 0]);
+  if (ring) { const { x, y, rx, ry } = ring, a = rx + ring.wide, b = ry + ring.wide; lay([at(x - a, y + b), at(x + a, y + b), at(x + a, y - b), at(x - a, y - b)], ring.fill, ring.ink, ring.wide, [x*k, (V.H - y)*H/V.H, rx*k, ry*H/V.H]); }
+}
 /* One picture of any moment: the men and the ball (as r3Scene gives them), cam (its shift, if any, slides the picture over the lens, in half screens), way (up the pitch, and the camera's side: where the sun is), keep
    (the man who is never faded out; m.solid is another), time and cheer for the crowd. A replay's frame, or a close-up's (src/scenes-3d.js) */
 function r3PaintFrame(shot, scene) {
   const gl = R3.gl, stage = r3Stage(shot), P = stage.programs, sky = R3_SKIES[shot.weather] || R3_SKIES.day, { men, cam } = scene;
   const size = R3_SCALES[R3.scale]*Math.min(2, V.dpr), W = Math.max(2, Math.round(V.W*size)), H = Math.max(2, Math.round(V.H*size));
   if (R3.canvas.width !== W || R3.canvas.height !== H) { R3.canvas.width = W; R3.canvas.height = H; }
-  const look = r3Look(cam.eye, cam.at), view = r3Times(r3Lens(cam.fov, W/H, 0.25, 420, cam.shift), look.m), tan = Math.tan(cam.fov/2);
+  const look = r3Look(cam.eye, cam.at), view = r3Times(r3Lens(cam.fov, W/H, ...R3_DEEP, cam.shift), look.m), tan = Math.tan(cam.fov/2);
   // the sun is over the lens's shoulder and ahead of the attack, as a director picks his side: the scorer comes in with the light on his face
   const [dir, side] = scene.way, sun = r3Unit(stage.night ? [0.42*dir, 1, 0.36*side] : [0.52*dir, 0.86, 0.46*side]), mid = [scene.ball[0]*0.7 + cam.at[0]*0.3, 0, scene.ball[2]*0.7 + cam.at[2]*0.3], reach = 15;
   const sunView = r3Look([mid[0] + sun[0]*40, sun[1]*40, mid[2] + sun[2]*40], mid), sunM = r3Times(r3Box(reach, reach, 5, 80), sunView.m), cheer = scene.cheer;
@@ -570,7 +587,7 @@ function r3PaintFrame(shot, scene) {
     man(pr, m);
   };
   for (const m of men) {                                    // a man about to walk into the lens is faded out, last of all (below)
-    m.near = m.solid || m.track.i === scene.keep ? 1 : r3Smooth((hyp(m.chest[0] - cam.eye[0], m.chest[1] - cam.eye[1], m.chest[2] - cam.eye[2]) - 1.3)/1.5);
+    m.near = r3Near(m, cam.eye, scene.keep);
     if (m.near >= 1) person(m); else if (m.near > 0.02) ghosts.push(m);
   }
   pr = use(P.set, view); light(pr); set(pr, 'uSet', 'uniform1i', 1); set(pr, 'uStand', 'uniform3fv', sky.stand); set(pr, 'uTime', 'uniform1f', RM ? 0 : scene.time); set(pr, 'uCheer', 'uniform1f', RM ? 0 : cheer);
@@ -588,6 +605,7 @@ function r3PaintFrame(shot, scene) {
   const dark = (x, y, a, b, yaw, k) => { set(pr, 'uAt', 'uniform4f', x, y, a, b); set(pr, 'uWay', 'uniform2f', Math.cos(yaw), Math.sin(yaw)); set(pr, 'uDark', 'uniform1f', k); gl.drawArrays(gl.TRIANGLES, 0, 6); };
   for (const m of men) dark(m.x, m.y, 0.62 + 0.55*m.down, 0.52, m.yaw, 0.44*m.near);
   if (scene.held < 0.5) dark(scene.ball[0], scene.ball[2], 0.3, 0.24, 0, 0.5*clamp(1 - scene.ball[1]/7, 0.15, 1));
+  if (scene.cue) r3Cue(gl, use(P.cue, view), set, scene.cue, cam, look, W, H);
   if (stage.night) {
     gl.blendFunc(gl.ONE, gl.ONE); pr = use(P.glow, view); set(pr, 'uR', 'uniform3fv', look.s); set(pr, 'uU', 'uniform3fv', look.u);
     for (const [x, y, z, r] of stage.lights) { set(pr, 'uAt', 'uniform3f', x, y, z); set(pr, 'uSize', 'uniform1f', r); set(pr, 'uPower', 'uniform1f', 0.8); gl.drawArrays(gl.TRIANGLES, 0, 6); }

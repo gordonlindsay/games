@@ -1,5 +1,5 @@
 // The close-ups in 3D and the jackal (src/scenes-3d.js). node tools/scenes-3d.mjs (NO_BROWSER=1 leaves Chrome out, and so does GAME). In Node, as numbers: the ring where and as big as the 2D one, every outcome shown as the
-// engine decided it, nobody jumping from frame to frame, the camera inside the boards, when a ruck is shown, and a match the same with it on and off. In Chrome, where there is one: every scene drawn with WebGL 2, and a match the same while it draws.
+// engine decided it, nobody jumping from frame to frame, the camera inside the boards, nobody seen through in front of it, when a ruck is shown, and a match the same with it on and off. In Chrome, where there is one: every scene drawn with WebGL 2, the ring on the grass and under the men, and a match the same while it draws.
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import fs from 'node:fs';
@@ -27,8 +27,9 @@ function judge(c, out, res) {                                // as judgeDuel and
   return t => { if (t >= at && !c.out) Object.assign(c, { judged:at, res, act, out, good:['break', 'drawn', 'sold', 'bighit', 'intercept', 'knock'].includes(out) }); };
 }
 const frame = (c, t) => { const cam = D.duelCam(c), P = D.duelPose(c, t), Pl = D.duelPose(c, Math.max(0, t - 0.12)); return { cam, P, Pl, F:X.frame(c, t, P, Pl, cam) }; };
-const flat = (c, cam, P, Pl) => { const { camX, camY } = D.camAt(c, cam, P, Pl); return (x, y, h) => { const z = x - camX; return { sx:cam.cx + cam.F*(y - camY)/z, sy:cam.hz + cam.F*(cam.h - h)/z, k:cam.F/z }; }; };
-let worst = { px:0, k:0, jump:0 }; const pictures = new Set();
+const flat = (c, cam, P, Pl) => { const { camX, camY } = D.camAt(c, cam, P, Pl); return (x, y, h) => { const z = x - camX; return { sx:cam.cx + cam.F*(y - camY)/z, sy:cam.hz + cam.F*(cam.h - h)/z, k:cam.F/z, z }; }; };
+const apart = (a, b) => (!a && !b ? 0 : !a || !b || JSON.stringify([a.live, a.fill, a.ink, a.wide]) !== JSON.stringify([b.live, b.fill, b.ink, b.wide]) ? 1e9 : Math.max(...(a.pts ? a.pts.flatMap((p, i) => [p.sx - b.pts[i].sx, p.sy - b.pts[i].sy]) : ['x', 'y', 'rx', 'ry'].map(k => a[k] - b[k])).map(Math.abs)));   // two rings, or two lanes: the furthest any part of one is from the other, in pixels
+let worst = { px:0, k:0, jump:0, cue:0 }; const pictures = new Set();
 for (const own of [0, 1]) for (const kind of Object.keys(OUT)) for (const [out, res] of OUT[kind]) for (const n of [1, 2, 3]) {
   const m = open(own), c = cutOf(kind, own, n), set = judge(c, out, res), name = `${kind}, ${out} (${res}), side ${own}, deal ${n}`, calls = rndCalls(), was = JSON.stringify([m.score, m.stepN, m.players.map(p => [p.x, p.y, p.vx, p.vy, p.down])]);
   const end = Math.max(c.tk + 0.35, 1.3) + 0.1; let last = null, spots = [], F = null, P = null;
@@ -40,9 +41,11 @@ for (const own of [0, 1]) for (const kind of Object.keys(OUT)) for (const [out, 
       const two = flat(c, f.cam, P, f.Pl), three = X.project(F.lens);
       for (const a of [P.o, P.u, P.r].filter(Boolean)) { const p = two(a.x, a.y, 0), q = three(a.x, a.y, 0); worst.px = Math.max(worst.px, Math.hypot(p.sx - q.sx, p.sy - q.sy)); }
       const L = kind === 'block' ? c.L : P.o, p = two(L.x, L.y, 0), q = three(L.x, L.y, 0); worst.k = Math.max(worst.k, 1 - q.k/p.k);
+      const own2 = X.cues(c, P, t, two, f.cam.h); worst.cue = Math.max(worst.cue, apart(F.cue.ring, own2.ring), apart(F.cue.lane, own2.lane));
     }
-    if (last) F.men.slice(0, 3).forEach((q, i) => { const e = [P.u, P.o, P.r][i], x = e && [e.x, e.y + (e.shift || 0)*0.76], ran = x && spots[i] ? Math.hypot(x[0] - spots[i][0], x[1] - spots[i][1]) : 0, j = Math.hypot(...q.head.map((v, a) => v - last[i][a])) - ran; if (j > worst.jump) worst = { ...worst, jump:j, at:`${name} at ${t.toFixed(2)}, man ${i}` }; });
-    last = F.men.slice(0, 3).map(q => q.head); spots = [P.u, P.o, P.r].map(e => e && [e.x, e.y + (e.shift || 0)*0.76]);
+    assert(!!F.cue.ring === (!c.out && !(kind === 'block' && t < c.rel)) && (!F.cue.ring || F.cue.ring.live === (t >= c.win[0] && t <= c.win[1])), `${name} at ${t.toFixed(2)}: the ring shows until the press is judged, and is lit while it is open`);
+    if (last) F.men.forEach((q, i) => { const was = last.get(q.track.p), e = [P.u, P.o, P.r][i], x = e && [e.x, e.y + (e.shift || 0)*0.76], ran = x && spots[i] ? Math.hypot(x[0] - spots[i][0], x[1] - spots[i][1]) : 0, j = was ? Math.hypot(...q.head.map((v, a) => v - was[a])) - ran : 0; if (j > worst.jump) worst = { ...worst, jump:j, at:`${name} at ${t.toFixed(2)}, man ${i}` }; });
+    last = new Map(F.men.map(q => [q.track.p, q.head])); spots = [P.u, P.o, P.r].map(e => e && [e.x, e.y + (e.shift || 0)*0.76]);
   }
   if (out === 'tackled' || out === 'bighit') { const [a, b] = frame(c, c.tk + 0.06).F.men, d = Math.hypot(a.chest[0] - b.chest[0], a.chest[2] - b.chest[2]); ok(d < 1.0, `${name}: a tackle that was made has the two men together (${d.toFixed(2)} m apart)`); }
   // how it ends: on the ground whoever the engine put there, on his feet whoever it did not, and the ball where it says
@@ -60,6 +63,11 @@ for (const own of [0, 1]) for (const kind of Object.keys(OUT)) for (const [out, 
   pictures.add([kind, out, res, own].join() + F.cam.eye.map(v => v.toFixed(2)));
 }
 ok(worst.px < 1, `the men and the ring are where the 2D close-up has them (${worst.px.toFixed(1)} px away at most)`); ok(worst.k < 0.002, `the ring is as big as the 2D one (${(worst.k*100).toFixed(1)}% smaller at most)`);
+ok(worst.cue < 1, `and the same ring: its place, both its radii, its colour and its line (${worst.cue.toFixed(2)} px at most)`);
+{ // the open lane on Easy, and Player 2's pink
+  open(0, { diff:0 }); const c = cutOf('past', 0, 1), t = c.win[0] - 0.1, { cam, P, Pl, F } = frame(c, t), two = X.cues(c, P, t, flat(c, cam, P, Pl), cam.h); ok(F.cue.lane && apart(F.cue.lane, two.lane) < 1, `Easy's open lane is where the 2D one is (${apart(F.cue.lane, two.lane).toFixed(2)} px)`);
+  open(0, { humans:[true, true] }); D.setTwo(true); const d = cutOf('tackle', 1, 1), e = frame(d, d.centre).F.cue; D.setTwo(false); ok(!e.lane && e.ring?.live && e.ring.ink.join() === '255,95,210,1' && e.ring.fill.join() === '255,95,210,0.3', `Player 2's ring is pink (${JSON.stringify(e.ring)})`);
+}
 ok(worst.jump < 0.36, `a head jumps ${worst.jump.toFixed(2)} m in a frame, past what the engine moved him: ${worst.at}`);
 
 /* ---------- 2. repeats differ, and nothing in the run-in tells ---------- */
@@ -75,6 +83,32 @@ ok(worst.jump < 0.36, `a head jumps ${worst.jump.toFixed(2)} m in a frame, past 
 {
   const fall = kids => { open(0, kids ? { kids:true, diff:0 } : {}); if (kids) ok(T.contact.matchMild(), 'a Kids match is a gentle one'); const c = cutOf('tackle', 0, 5); judge(c, 'bighit', 'perfect')(9); const a = frame(c, c.tk + 0.6).F.men, b = frame(c, c.tk).F.men; return Math.abs(Math.sin(a[1].yaw - b[1].yaw)); };
   const kid = fall(true), big = fall(false); ok(kid > 0.45 && big < 0.25, `a Kids stop is a wrap that turns him down (${kid.toFixed(2)}); a Big Hit drives him straight back (${big.toFixed(2)})`);
+}
+
+/* ---------- 3b. the men who are not in it: never seen through in front of the lens ----------
+   Every outcome with the others stood all round it, as near as a scene has them. A man fades out where he is in the lens's way: only from the press, in a
+   tenth of a second, and before he is large; one the run-in passes was never there. Nobody comes back, and most of them are in the picture to the end. */
+{
+  const T0 = { tall:0, frames:0, close:0, pop:0, back:0, stay:0, all:0, went:0 }; let at = '';
+  for (const own of [0, 1]) for (const kind of Object.keys(OUT)) for (const [out, res] of OUT[kind]) for (const n of [0, 1, 2]) {
+    const m = open(own), c = cutOf(kind, own, n + 1), set = judge(c, out, res), K = T.kick.toWorld(own, c.K.x, c.K.y), others = m.players.filter(p => ![c.U, c.O, c.R].includes(p));
+    others.forEach((p, i) => { const a = 2*Math.PI*(i + n/3)/others.length, r = 7.6 + 1.1*((i*2 + n)%4); Object.assign(p, { x:Math.max(1, Math.min(119, K.x + r*Math.cos(a))), y:Math.max(1, Math.min(69, K.y + r*Math.sin(a))), vx:3*Math.sin(i), vy:3*Math.cos(i*2), down:0 }); });
+    const far = others.filter(p => Math.hypot(p.x - K.x, p.y - K.y) >= 7.5), seen = new Map(), faded = new Map(), gone = new Set(), inPic = new Set(), end = Math.max(c.tk + 0.35, 1.3) + 0.1; let first = true;
+    for (let t = 0; t <= end; t += 1/60) {
+      set(t); const { F } = frame(c, t), eye = F.cam.eye, pj = X.project(F.cam), way = [F.cam.at[0] - eye[0], F.cam.at[2] - eye[2]], here = new Map(F.men.filter(q => !q.solid).map(q => [q.track.p, q]));
+      for (const p of far) {
+        const q = here.get(p), was = seen.get(p); if (!q) { if (was > 0.1 && inPic.has(p)) { T0.pop++; at ||= `${kind} ${out} ${own} ${n} at ${t.toFixed(2)}`; } gone.add(p); seen.delete(p); continue; }
+        if (gone.has(p)) T0.back++; const how = R.near(q, eye, -1), dx = q.x - eye[0], dy = q.y - eye[2]; seen.set(p, how);
+        if (Math.hypot(dx, dy) < 3.2 && dx*way[0] + dy*way[1] > 0 && how > 0.95) T0.close++;
+        const chest = pj(q.chest[0], q.chest[2], q.chest[1]); if (!chest || chest.sx < -0.45*chest.k || chest.sx > W + 0.45*chest.k) { inPic.delete(p); continue; } inPic.add(p); if (!(how > 0.05 && how < 0.95)) continue;
+        T0.tall = Math.max(T0.tall, 1.8*q.sc*chest.k/H); faded.set(p, (faded.get(p) || 0) + 1); if (c.judged == null || t < c.judged) T0.close++;
+      }
+      if (first) { first = false; for (const p of far) if (!here.has(p)) T0.went++; }
+    }
+    T0.frames = Math.max(T0.frames, 0, ...faded.values()); T0.all += far.length; T0.stay += far.filter(p => seen.get(p) > 0.95).length;
+  }
+  ok(T0.tall < 0.8 && T0.frames <= 6, `a man seen through is ${(T0.tall*100).toFixed(0)}% of the picture tall at most, for ${T0.frames} frames at most`); ok(!T0.close, `nobody whole within 3.2 m of the lens, and nobody fading before the press (${T0.close})`);
+  ok(!T0.pop && !T0.back, `nobody gone at a blow, and nobody back again (${T0.pop}, ${T0.back}: ${at})`); ok(T0.stay > T0.all*0.6, `${T0.stay} of ${T0.all} are there to the end`); ok(T0.went > 0, `${T0.went} were in the run-in's way, and never there`);
 }
 
 /* ---------- 4. the ruck ---------- */
@@ -156,6 +190,14 @@ try {
     const draw = () => { R.state.last = 0; const v = cv.width/innerWidth; g.setTransform(v, 0, 0, v, 0, 0); D.drawCut(); return sum(); };
     const OUT = ${JSON.stringify(OUT)};
     for (const kind in OUT) for (const [o, res] of OUT[kind]) { open(); const c = T.forceDuel(kind); T.M.tut = null; c.t = c.win[0] + 0.02; const a = draw(); Object.assign(c, { judged:c.centre, res, out:o, act:kind === 'past' ? c.open : kind === 'pass' ? 'pass' : 1 }); c.t = c.tk + 0.3; const b = draw(); out.scenes[kind + ' ' + o + ' ' + res] = { flat:!!c.flat, why:R.state.why, colours:Math.min(a.colours, b.colours), moved:a.sum !== b.sum, error:R.state.gl?.getError() }; }
+    // the ring and the lane on the grass. all: where they are with nobody there, against the 2D ones over the same bare picture. seen: where they are with the men there, who cover the rest. feet: of the man in the ring, how many of his boots are in it, and how many it is drawn over
+    out.grass = {}; { const v = cv.width/innerWidth, take = () => g.getImageData(0, 0, cv.width, cv.height).data, grab = (shot, F) => { R.state.last = 0; R.state.scale = 0; X.paint(shot, F); g.setTransform(v, 0, 0, v, 0, 0); g.globalAlpha = 1; g.drawImage(R.state.canvas, 0, 0, innerWidth, innerHeight); return take(); };
+      const by = (a, b, i) => Math.abs(a[i] - b[i]) + Math.abs(a[i+1] - b[i+1]) + Math.abs(a[i+2] - b[i+2]), differ = (a, b) => { const s = new Set(); for (let i = 0; i < a.length; i += 4) if (by(a, b, i) > 24) s.add(i/4); return s; };
+      for (const [kind, diff] of [['tackle', 1], ['past', 1], ['pass', 1], ['block', 1], ['past', 0]]) { A.end(); T.newMatch(0, 3, { halfLen:240, diff, duels:'live', headless:false }); D.setMode('match'); D.setTwo(false); A.begin(); T.M.tut = null; const c = T.forceDuel(kind); T.M.tut = null; const t = c.centre, P = D.duelPose(c, t), F = X.frame(c, t, P, D.duelPose(c, t - 0.12), D.duelCam(c)), shot = c.s3.shot, bare = { ...F, men:[] };
+        const none = grab(shot, { ...bare, cue:null }), alone = grab(shot, bare); grab(shot, { ...bare, cue:null }); X.cue(c, P, t, X.project(F.lens), F.lens.eye[1]); const flat = take(), men = grab(shot, { ...F, cue:null }), full = grab(shot, F);
+        const all = differ(none, alone), two = differ(none, flat), seen = differ(men, full); let both = 0, off = 0, stray = 0; for (const i of all) if (two.has(i)) both++; for (const i of new Set([...all, ...two])) off += by(alone, flat, 4*i)/3; for (const i of seen) if (!all.has(i)) stray++;
+        let feet = 0, over = 0; if (kind !== 'block') { const m = F.men[1], b = m.bones, w = m.model, pj = X.project(F.cam); for (const [k, s] of [['footL', -1], ['footR', 1]]) for (const y of [0, 0.06]) { const o = R.bones[k]*12, q = [s*m.body.hx, y, 0.06], p = [0, 1, 2].map(i => b[o+4*i]*q[0] + b[o+4*i+1]*q[1] + b[o+4*i+2]*q[2] + b[o+4*i+3]), at = pj(w[0]*p[0] + w[4]*p[1] + w[8]*p[2] + w[12], w[2]*p[0] + w[6]*p[1] + w[10]*p[2] + w[14], w[1]*p[0] + w[5]*p[1] + w[9]*p[2] + w[13]), i = Math.round(at.sy*v)*cv.width + Math.round(at.sx*v); if (all.has(i)) { feet++; if (seen.has(i)) over++; } } }
+        out.grass[kind + (diff ? '' : ' on Easy')] = { all:all.size, two:two.size, both, off:+(off/(all.size + two.size - both)).toFixed(1), seen:seen.size, stray, feet, over, lane:!!F.cue.lane, error:R.state.gl.getError() }; } }
     { open(); const c = T.forceDuel('tackle'); T.M.tut = null; c.t = 0.9; const a = draw(); X.cfg.on = false; const b = draw(); X.cfg.on = true; c.flat = true; const d = draw(); out.off = b.sum === d.sum && a.sum !== b.sum; }
     const play = on => { X.cfg.on = on; __z = 99; __n = 0; const m = open(), log = []; let shown = 0, drawn = 0, t3 = 0;
       for (let i = 0; i < 9000 && !m.over && m.phase !== 'break'; i++) { const inp = T.sides.inputOf(0); inp.jx = Math.sin(i/90) > -0.7 ? 1 : -0.4; inp.jy = Math.sin(i/37); if (i%97 === 0) inp.aPressed = true; T.update(T.STEP); A.tick(T.STEP); if (m.tut) m.tut = null; if (m.phase === 'play' && i%2500 === 0 && !m.cut) T.forceDuel(['tackle', 'past', 'pass', 'block'][i/2500|0]); if (m.cut && i%9 === 0) { draw(); drawn++; if (m.cut.s3) t3++; }
@@ -182,6 +224,8 @@ try {
   if (r.none) console.log('3D close-ups in a browser: skipped, this Chrome has no WebGL 2');
   else {
     for (const [k, v] of Object.entries(r.scenes)) ok(!v.flat && v.colours > 40 && v.moved && !v.error, `Chrome, ${k}: drawn in 3D (${JSON.stringify(v)})`);
+    for (const [k, v] of Object.entries(r.grass)) { const say = `Chrome, ${k} (${JSON.stringify(v)})`; ok(!v.error && v.all > 700 && v.both > 0.97*Math.max(v.all, v.two) && v.off < 6, `${say}: the ring on the grass is the 2D one, place, size and colour`); ok(v.lane === k.endsWith('Easy') && !v.over && v.stray < 0.01*v.all && v.seen < 0.985*v.all && v.seen > 0.45*v.all, `${say}: it is under the men, and most of it is seen`); }
+    ok(Object.values(r.grass).reduce((n, v) => n + v.feet, 0) >= 6, `Chrome: and there were boots standing in it (${Object.values(r.grass).map(v => v.feet)})`);
     ok(r.off, 'Chrome: with the switch off it is the 2D close-up'); ok(r.control && r.draws > 500, `Chrome: the same seed is the same match in 2D (${r.draws} draws)`); ok(r.same, 'Chrome: a match is the same, step for step and draw for draw, while it is drawn in 3D'); ok(r.t3 > 5 && !r.never, `Chrome: and it was (${r.t3} pictures, ${r.never} with it off)`);
     ok(r.ruck?.colours > 40 && r.still, 'Chrome: the jackal is drawn, and no step of the match is taken'); ok(r.held > 1.9 && r.held < 2.6, `Chrome: the world holds ${r.held.toFixed(2)} s for it`); ok(r.skip < 1 && !r.press, `Chrome: a press skips it (${r.skip.toFixed(2)} s) and is not a pass`); { const [none, part, all] = r.warm, say = JSON.stringify(r.warm); ok(!none.early && !part.early && !all.early, `Chrome: nothing is made on a match's first frame (${say})`); ok(!none.ready && part.half && !part.ready && all.ready && !all.left && all.n > 15 && all.n < 90, `Chrome: made ahead a piece a frame (${say})`); ok(all.colours > 40 && none.sum === all.sum && part.sum === all.sum && !part.making && !part.why && !all.why, `Chrome: the same picture made at once, half ahead or all ahead (${say})`); }
     ok(thumbs[0][0] < 60 && thumbs[0][1] > 0.9 && !thumbs[0][3] && !thumbs[0][4], `Chrome: a thumb back on the stick in the scene skips it, and steers when it ends (${JSON.stringify(thumbs[0])})`); ok(thumbs[1][0] < 60 && thumbs[1][1] === 0 && !thumbs[1][3], `Chrome: one on the other side skips it, and is nothing after (${JSON.stringify(thumbs[1])})`); ok(r.taps?.length === 3 && r.taps.every(([s, held]) => s < 1 && !held), `Chrome: so does a tap anywhere, and no button hears it (${JSON.stringify(r.taps)})`);
