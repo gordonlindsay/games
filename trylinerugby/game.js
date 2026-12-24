@@ -25741,7 +25741,7 @@ function clubSackOffers(job) {
 function clubTake(id) {
   const job = clubJob;
   if (practice || !job || job.stage !== 'sacked' || !(job.offers || []).includes(id)) return false;
-  job.id = id; job.offers = null; job.from = job.year; job.hist = clubHistNew();   // the new club's own history
+  job.id = id; job.offers = null; job.from = job.year; job.hist = clubHistNew(); delete job.ask;   // the new club's own history, and no question of the last one's
   job.board = { target:null, strikes:0, since:0 };
   clubSquadNew(job);
   clubMoneyNew(job);                                   // the new club's own money
