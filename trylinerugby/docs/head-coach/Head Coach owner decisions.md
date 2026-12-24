@@ -74,6 +74,7 @@ Gordon's answers of 21 December 2026. They override "Club mode plan.md" and "Hea
 
 - Rival nations can dip a few points below 78 (72 at the lowest), so the weaker ones fall as well as rise. This replaces the plan's "never below 78".
 - Club money is called Ovals: a made-up coin, never real currency.
+- Its symbol is a gold coin with a rugby ball on it, shown before the amount (23 December 2026).
 - On the team sheet, where two or more of two players' skills match, the comparison shows their age and potential instead.
 
 After Club 3, the Call (all 23 December 2026):
@@ -88,3 +89,10 @@ After Club 4, club money (23 December 2026):
 - **Club money goes live before signings:** the money, contracts and the board's money target ship as soon as they are green; signings follow.
 - **The assistant's renewals:** your best seven come first, as far as the wage limit allows; others are let go before them.
 - **Wage Limit:** one line on the Money screen says no renewal can take wages over it.
+
+After Club 5, signings (23 December 2026):
+
+- **First market:** in your first summer at a club, the wage limit always leaves room for one signing, a free agent.
+- **The board:** when the target is promotion, a warning for your place needs five places short, not three. Other targets are unchanged.
+- **Waiting bids:** Start Season mentions them, as it does players leaving, on the nation's screen too with both jobs.
+- **Money warning:** Sign says when the season will probably end in the red.

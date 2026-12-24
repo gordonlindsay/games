@@ -28,6 +28,7 @@ const PAR = +(process.env.TAPS_PAR || 4), ONLY = process.env.TAPS_ONLY || '';
 // a player past the first match's teaching, on Easy, in England
 const SAVE = { settings:{ union:'ENG', tut:['past', 'pass', 'tackle', 'block', 'scrum', 'lineout', 'goal', 'drop'], coach:false, played:5, drillSeen:['tag', 'egg', 'circle', 'cones', 'pass', 'kick', 'defend', 'tackle', 'scrum', 'back'] } };
 const START = "{ name:'Sam', pos:'B', num:10, league:'sur', cat:'men', proMode:false, club:T.teams.CLUBS[3] }";
+const CLUB_SUMMER = "const C = T.club, H = T.coach; H.set(null); C.job = null; T.profile.get().age = 'adult'; const j = C.start({ union:'ENG', county:'SUR', seed:5, id:C.offersAt(C.floorFor({ union:'ENG', county:'SUR' }), 5)[0] }); C.mode = true; while (j.stage === 'tests') H.sim(); j.board.strikes = 0; C.advance();";
 // where the map starts: each set up by the game's own calls, which press nothing, so no hold is waiting on any of them
 const SEEDS = {
   home:'T.debug.goHome()',
@@ -63,6 +64,9 @@ const SEEDS = {
   coachClose:"const H = T.coach; H.start({ nat:'ENG', cat:'men', seed:1 }); H.announce(H.squadPick(H.get())); while (H.get().stage === 'tests') H.sim(); H.advance(); H.announce(); while (H.get().stage === 'tests') H.sim(); H.advance(); H.hub()",
   // (the swap, 22 Dec 2026) the same close season with the squad full: Promote brings up Make Room, whose rows a double tap must not press
   coachFull:"const H = T.coach; H.start({ nat:'ENG', cat:'men', seed:1 }); H.announce(H.squadPick(H.get())); while (H.get().stage === 'tests') H.sim(); H.advance(); H.announce(); while (H.get().stage === 'tests') H.sim(); H.advance(); const j = H.get(); H.academy(j, H.nation(j), H.HC.max - j.pool.length); H.hub()",
+  // (Club 5, 23 Dec 2026) a club's close season, and its transfer market; mapped one press deep, the hub beyond is club-call's
+  clubClose:`${CLUB_SUMMER} C.hubOpen()`,
+  clubMarket:`${CLUB_SUMMER} C.marketOpen()`,
   half:"T.debug.openTeams('quick'); document.getElementById('t-go').click(); await new Promise(r => setTimeout(r, 1500)); document.getElementById('md-skip').click(); T.debug.showBreak('half')",   // the intro over, as it is 40 minutes in (its Skip intro, 3.8s long, was still up)
 };
 const SIZES = [[844, 390], [667, 375], [568, 320]], DELAYS = [30, 120, 210, 300];
@@ -77,7 +81,7 @@ const LOG = () => {
   addEventListener('click', e => { const c = e.tapsOn; if (c) window.__taps.push(['click', performance.now(), c.id || c.className || c.tagName]); });
 };
 const FP = `(() => { if (!window.__tryline || window.__tapsMark !== 1) return 'reloaded'; const T = window.__tryline, scr = [...document.querySelectorAll('.screen')].find(s => !s.hidden), mods = [...document.querySelectorAll('.modal')].filter(m => !m.hidden).map(m => m.id);
-  const step = scr && scr.id === 's-home' ? (T.home.step() || 'modes') + (T.home.step() === 'settings' ? ':' + T.home.tab() : '') : scr && scr.id === 's-career' && !document.getElementById('cr-ask').hidden ? 'card' : scr && scr.id === 's-coach' ? T.coach.get().stage : scr && scr.id === 's-coach-close' && T.coach.get().pool.length >= T.coach.HC.max ? 'full' : scr && scr.id === 's-coach-squad' ? (document.getElementById('hq-go').hidden ? 'view' : 'pick') : scr && scr.id === 's-setup' && T.profile.run() ? 'step' + T.profile.run().step : '';   // the card over the hub; Head Coach's hub at each stage (Pick Squad, then Pick Team), its close season with the squad full (the swap's Make Room), its squad to pick or to look at; the setup's step
+  const step = scr && scr.id === 's-home' ? (T.home.step() || 'modes') + (T.home.step() === 'settings' ? ':' + T.home.tab() : '') : scr && scr.id === 's-career' && !document.getElementById('cr-ask').hidden ? 'card' : scr && scr.id === 's-coach' ? T.coach.get().stage : scr && scr.id === 's-coach-close' && T.club.mode ? 'club' : scr && scr.id === 's-coach-close' && T.coach.get().pool.length >= T.coach.HC.max ? 'full' : scr && scr.id === 's-coach-squad' ? (document.getElementById('hq-go').hidden ? 'view' : 'pick') : scr && scr.id === 's-setup' && T.profile.run() ? 'step' + T.profile.run().step : '';   // the card over the hub; Head Coach's hub at each stage (Pick Squad, then Pick Team), its close season with the squad full (the swap's Make Room), its squad to pick or to look at; the setup's step
   return [scr ? scr.id : '-', step, mods.join('+'), T.M && !T.M.demo ? 'match' : ''].join('|'); })()`;
 const VIS = `const vis = e => !e.hidden && !e.closest('[hidden]') && !e.disabled && e.getBoundingClientRect().width > 0 && getComputedStyle(e).visibility !== 'hidden';
   const CTRL = 'button, a[href], [role=button], [role=tab], summary, label, input[type=checkbox], input[type=radio], [data-id], [data-o], [data-v]';
@@ -115,7 +119,7 @@ const MAP = '844x390 mouse';
 
 try {
   // 1. the map: each screen reached, each control on it pressed once, where it went
-  const t0 = Date.now(), seen = new Map(), map = [], queue = Object.keys(SEEDS).map(seed => ({ seed, path:[], depth:0 }));
+  const t0 = Date.now(), seen = new Map(), map = [], queue = Object.keys(SEEDS).map(seed => ({ seed, path:[], depth:seed.startsWith('club') ? 1 : 0 }));
   let active = 0;
   await Promise.all(Array.from({ length:PAR }, async () => {
     const page = await contexts[MAP].newPage();
@@ -129,7 +133,9 @@ try {
         seen.set(from, st);
         for (const [sel, name] of await page.evaluate(CANDS)) {
           if (LEAVE.test(name)) continue;
-          if (!await at(page, st.seed, st.path)) break;
+          let up = false;   // the pages of a context share one storage, so a page can load as another has just saved its club: only the screen first seen counts
+          for (let n = 0; n < 5 && !up; n++) up = await at(page, st.seed, st.path) && await page.evaluate(FP) === from;
+          if (!up) continue;
           const u0 = page.url();
           if (!await page.evaluate(s => { const e = document.querySelector(s); if (!e) return false; e.click(); return true; }, sel).catch(() => false)) continue;
           await wait(250);

@@ -172,7 +172,7 @@ This plan merges the three designs and the judges' notes, and it follows every d
   A newly promoted club always gets "Stay Up".
 - **Money target:** "Stay Out of the Red" at the season's end.
 - **A strike** is any of these:
-  - finishing 3 or more places below the target;
+  - finishing 3 or more places below the target (5 for Win Promotion: a near miss is forgiven, the owner, 23 Dec 2026);
   - relegation when it wasn't expected;
   - ending the season in the red.
 - **Warnings and the sack:**
@@ -545,7 +545,7 @@ Each item below is one pull request. I merge each one only after its checks are 
   - a spend-everything bot is sacked within 5 seasons in 60% of seeds;
   - identical men, seed and choices with different finances give identical scores.
 - **As built (22 Dec 2026), where it differs:**
-  - The coin is the Ovals (the owner, 2026-12-22: a made-up coin, never £), written only by `clubMoney()` (950, 12.5k, 1.2m Ovals); funds are whole Ovals.
+  - The coin is the Ovals (the owner, 2026-12-22: a made-up coin, never £), written only by `clubMoney()` (950, 12.5k, 1.2m Ovals); funds are whole Ovals. Its symbol is a gold coin with a rugby ball on it (the owner, 2026-12-23), drawn by `clubCoin()` before every amount shown on its own; the season's lines keep plain figures, with the coin on their Total, and sentences keep the word.
   - W is a fourteenth (`CLUBM.ref` 13.6) of the wage bill of a squad made for the division's median club, read at run time. A squad stronger than its division's middle costs more; a new club's money covers any bill over 14 W for its first season.
   - The wage limit is 85% of last season's income, not 80%: at 80% a squad at its level's usual wages left the assistant no room to renew anyone.
   - The crowd's fifth more or sixth less is the top or bottom three, or a quarter of a smaller league.
@@ -587,6 +587,34 @@ Each item below is one pull request. I merge each one only after its checks are 
   - a buy-and-sell bot's median profit ≤ 0;
   - youth-farm bot sales ≤ 20% of income;
   - the market is shut in the red.
+- **As built, the rules (23 Dec 2026), where it differs or the plan was silent:**
+  - A signed player keeps the years left on the contract the fee was worked out on; a free agent signs for one year. So a fee is never made worth more by the signing itself.
+  - "The division's norm" is its norm at the player's own shirt, on the 40 to 99 rating. A bid needs a player over it.
+  - The other clubs list about 24 players between them, one or more each; a list shows the best 12, of everyone or of a group. Clubs with the best academy list a youngster half the time.
+  - The wage limit is 85% of last season's income, as built in Club 4, and sales count as income in it.
+  - In the red no bids come either: the market is shut. Four signings is the most a summer, those to keep 14 included; past that, or past the wage limit, the academy makes up the 14 as before.
+  - A club just taken that waits in its close season (both jobs) has no market until its own first close season, as one taken without the nation has none.
+  - Players you let go or release are never listed, nor is anyone with the surname of one of the last ten to leave you (`ex`, below) while the country's names allow. The name pools are small (38 to 128 surnames a country), so the same surnames come round: each listed player has an initial, a different one each summer.
+  - What a move does to the clubs' strength is put on as the season starts, so the summer's lists and prices never move under the coach. It wears off with each year's drift.
+  - Save: `market {season, gone:[[listing, player]], done, off:[surnames gone], dr:{club: pips}}`, in the close season only, once something is done.
+  - The spend-everything bot is sacked within 5 seasons in about half the seeds (43% of 400 in one form of it, 55 of 100 in tools/club-market.mjs), and in nearly all if a signing could take the money below nothing. The guard stays.
+- **After the reviews of Club 5 (23 Dec 2026):**
+  - The season's end takes nobody of 28 to 31 who is under contract, or who started more than half the games, to make room for the academy. With 24 in the squad and nobody else to go, fewer come from the academy. Before, a first choice of 29 just paid for could be gone as "retired".
+  - In the red, those you let go but could still renew count towards the 14, so letting players go, signing and renewing them again no longer walks round the shut market. The row says "Renew Your Own First".
+  - The bids still end when the club goes into the red (the plan: the market shuts). A release that would do it now says so before the second tap, and with a bid waiting the market's advice is to accept it or let someone go.
+  - Save: `ex`, the surnames of the last ten to leave the club, beside `market`.
+
+- **As built, the screen (23 Dec 2026):**
+  - Market is a button beside Contracts on the close season, saying how many bids wait, and one on the Money screen. The hub has no tile for it: its row of four has no room for a fifth in French or Italian. Out of the close season the Market says when it opens.
+  - One screen: the money, the wages against the limit and the signings left; Free Agents, Other Clubs (All, Front, Halves, Backs) and Bids. A row picked is shown beside your best at the shirt, with the team sheet's numbers.
+  - Sign and Accept take two taps, the first saying the money after (and, for a signing, the wages after). Decline takes one. A refusal is said on the row and where Sign would be.
+  - A listed youngster's stars are kept when signed (`pz`), so they never change with the signing.
+  - The season's books show Players Signed and Players Sold as totals, not by name; a player signed this summer is marked New Signing in Contracts until the season starts. Skip Ahead's summary names those it signed.
+- **The owner's answers after the market's review (23 Dec 2026):**
+  - In your first summer at a club a free agent may be your first signing over the wage limit (`clubFirstFree`), so nobody opens a first market where everyone is refused for it. Not another club's player: with those let in too, a coach who took the dearest ended in the red twice as often (the review).
+  - Win Promotion missed by fewer than 5 places is no strike (`CLUBJ.missUp`). A coach who signs well: 0.43 sacks in 10 seasons, from 0.57; one who never signs 0.23, from 0.33.
+  - Start Season says how many unanswered bids end.
+  - Sign says "Season Likely to End in the Red" where the money, guessed at the place halfway between the seven's rank and mid-table, ends a quarter of W or more below nothing (`clubRedAhead`). Over 3,088 second seasons across every starting club of eight leagues it was said of 16, all 16 rightly, and 179 of the rest (6%) ended in the red, nearly all by finishing low.
 
 ### PR 11: Club 6, staff and ground
 - **Effects in club.js and club-money.js:**

@@ -350,7 +350,7 @@ function playTest(real, kicker) {
 
 // 7. the engine reads Head Coach only behind M.hc; the copy keeps the iPhone build's rules
 {
-  const files = JSON.parse(read('src/manifest.json')).filter(f => !/^coach|^club(-call|-money)?\.js$|^ui-|^boot\.js$|^lang/.test(f));   // club.js: club mode's job, Head Coach's own family (Club 2); club-call.js: its Call and both jobs (Club 3); club-money.js: its money (Club 4)
+  const files = JSON.parse(read('src/manifest.json')).filter(f => !/^coach|^club(-call|-money|-market)?\.js$|^ui-|^boot\.js$|^lang/.test(f));   // club.js: club mode's job, Head Coach's own family (Club 2); club-call.js: its Call and both jobs (Club 3); club-money.js: its money (Club 4); club-market.js: its transfer market (Club 5)
   const lines = files.flatMap(f => read('src/' + f).split('\n').filter(l => /headCoach|\bhc[A-Z]\w*\(/.test(l) && !/^\s*(\/\*|\*|\/\/)/.test(l)).map(l => f + ': ' + l.trim()));
   ok(lines.every(l => /M\.hc|typeof hc|cleanCoach|headCoach = null|headCoach \|\| undefined|storeCoachFree|let headCoach/.test(l)), `every read of Head Coach outside its files is behind M.hc or the save${lines.length ? '' : ''}`);
   const own = ['src/coach.js', 'src/coach-squad.js', 'src/coach-names.js', 'src/ui-coach.js'].map(read).join('\n');
@@ -435,7 +435,7 @@ function playTest(real, kicker) {
 {
   const BANNED = /\b(sponsors?|sponsorship|purchases?|purchased|buy|buying|bought|in-app|app store|real money|top(ped)? up|coins?|gems?|credits?|premium|rewards?|rewarded|unlock(s|ed)?|watch an ad|adverts?|advertisements?|bonus(es)?|pounds?|dollars?|euros?|yen|pesos?|rand|cents?|pence|quid)\b|[£$€¥₩₹]|\d\s*(k|m)\b/i;
   const html = read('index.html'), screens = [...html.matchAll(/<section class="screen" id="s-(?:club|manage)[\s\S]*?<\/section>/g)].map(m => m[0]).join('\n');
-  const files = fs.readdirSync(new URL('../src/', import.meta.url)).filter(f => /^club[a-z-]*\.js$/.test(f) && f !== 'clubs-local.js').concat('ui-club.js', 'ui-club-call.js');
+  const files = fs.readdirSync(new URL('../src/', import.meta.url)).filter(f => /^club[a-z-]*\.js$/.test(f) && f !== 'clubs-local.js').concat('ui-club.js', 'ui-club-call.js', 'ui-club-market.js');
   const src = files.map(f => read('src/' + f)).join('\n');
   const said = [...src.matchAll(/\b(?:K_|T_|TN_)\(\s*(['"])((?:\\.|(?!\1).)*)\1/g)].map(m => m[2].replace(/##.*/, ''));
   const shown = screens.replace(/<[^>]*>/g, ' ');

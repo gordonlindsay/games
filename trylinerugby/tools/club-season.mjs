@@ -31,7 +31,7 @@ let now = Date.UTC(2026, 11, 22); Date.now = () => (now += 997);
 const canon = v => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map(q => [q, x[q]])) : x));
 const K = ['pace', 'power', 'handling', 'kicking', 'stamina'], rate = t => K.reduce((a, k) => a + (+t[k] || 0), 0);
 const settings = D.settings(); settings.played = 99; settings.half = 0; settings.diff = 1; settings.kids = false;
-const OFF = { move:false, star:false, youth:false, deal:false };
+const OFF = { move:false, star:false, youth:false, deal:false, market:false };
 const fresh = (o = {}) => { C.job = null; H.set(null); const j = C.start({ union:'ENG', county:'SUR', seed:5, ...o }); C.mode = true; return j; };
 const bottomOffer = (union, seed, county) => C.offersAt(C.floorFor({ union, county }), seed)[0];
 const lose = job => { let g = 0; while (job.stage === 'tests' && g < 60) { H.recordAs(job, H.ahead(job), { us:0, them:40, ut:0, tt:6 }, { s:H.sheet(job), stats:null, layer:'instant' }); g++; } return g; };   // every game left lost 40-0, so a side is last by its results, never by a seed's luck: skills of 1 alone finished 8th of 11 at seed 6 as this was written and 3rd once the nation's fitness rule moved the draws (23 Dec 2026)
@@ -94,6 +94,9 @@ let oneSeason = null;
   ok(uo.place <= C.CLUB.up && uo.up && up.history[0].move > 0 && C.your(up) === ui + 1, `a side of 99s wins promotion: ${uo.place}${uo.champion ? ', champions' : ''}, a level up`);
   ok(up.trophies.length === 1 || !uo.champion, 'a league won is a trophy in the cabinet');
   C.newSeason(); ok(up.board.target.id === 'stay', `just promoted: the board asks to Stay Up (${up.board.target.id})`);
+  { let d = null; for (let q = 60; q < 120 && !d; q++) { const t = fresh({ seed:q, id:bottomOffer('ENG', q, 'SUR') }); season(t); t.funds = 1e6; const o = C.outcome(t); if (o.place >= 6 && !o.down && !o.low) d = t; }
+    const at = (id, short) => { d.board.target = { id, place:C.outcome(d).place - short }; return C.outcome(d).strike; };
+    const r = d && [at('up', 3), at('up', 4), at('up', 5), at('half', 2), at('half', 3), at('title', 3)]; ok(r && r.join() === 'false,false,true,false,true,true', `a strike: five places short of Win Promotion, three short of any other target (${r})`); }
   const down = fresh({ seed:6, id:bottomOffer('ENG', 6, 'SUR') });
   down.board.target = { id:'up', place:2 };
   lose(down); let o = C.outcome(down);
@@ -298,12 +301,12 @@ const botRuns = {};
   const html = read('index.html'), hub = (html.match(/<section class="screen" id="s-club"[\s\S]*?<\/section>/) || [''])[0];
   const tiles = [...hub.matchAll(/<button[^>]*id="(cb-[a-z0-9-]+)"/g)].map(m => m[1]).filter(id => !['cb-back', 'cb-reset', 'cb-play'].includes(id));
   ok(hub && tiles.length <= 5 && /id="cb-play"/.test(hub), `the hub: Next and ${tiles.length} tiles (${tiles.join(' ')}), at most 5`);
-  const ui = read('src/ui-club.js'), ids = [...new Set([...html.matchAll(/<section class="screen" id="s-(?:club|manage)[\s\S]*?<\/section>/g)].flatMap(m => [...m[0].matchAll(/<button[^>]*id="([a-z0-9-]+)"/g)].map(x => x[1])))];
+  const ui = read('src/ui-club.js') + read('src/ui-club-market.js'), ids = [...new Set([...html.matchAll(/<section class="screen" id="s-(?:club|manage)[\s\S]*?<\/section>/g)].flatMap(m => [...m[0].matchAll(/<button[^>]*id="([a-z0-9-]+)"/g)].map(x => x[1])))];
   const held = ids.filter(id => ui.includes(`clubTap('${id}'`) || (ui.indexOf(`$('${id}').addEventListener('click', e =>`) >= 0 && ui.slice(ui.indexOf(`$('${id}').addEventListener('click', e =>`), ui.indexOf(`$('${id}').addEventListener('click', e =>`) + 220).includes('careerTapEarly')));
   const loose = ids.filter(id => !held.includes(id) && !['mg-back'].includes(id));
   ok(ids.length >= 14 && !loose.length, `every new button is held as its screen comes up (careerTapEarly): ${held.length} of ${ids.length}${loose.length ? '; not: ' + loose.join(' ') : ''} (Manage's Back is the home's, as every screen's Back to Menu)`);
   const backs = [...html.matchAll(/<section class="screen" id="(s-(?:club|manage)[a-z-]*)"[\s\S]*?<\/section>/g)].map(m => [m[1], /data-back/.test(m[0])]);
-  ok(backs.length === 6 && backs.every(b => b[1]), `every screen has a Back that Escape and a controller's B reach: ${backs.map(b => b[0] + (b[1] ? '' : ' (none)')).join(' ')}`);
+  ok(backs.length === 7 && backs.every(b => b[1]), `every screen has a Back that Escape and a controller's B reach: ${backs.map(b => b[0] + (b[1] ? '' : ' (none)')).join(' ')}`);
   const css = read('styles.css');
   ok(/\.cb-tbl[^{]*\{[^}]*max-height/.test(css) && /\.ci-hist[^{]*\{[^}]*max-height/.test(css) && /\.cw-clubs|#cw-clubs|\.cn-clubs/.test(css), 'lists capped at about 12 rows, the rest a scroll away: the table, the seasons and the trophies');
   // the iPhone: six free league games in season 1, then the Full Game with the club kept
@@ -424,7 +427,7 @@ await (async () => {
       const ctx = await browser.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:1, isMobile:true, hasTouch:true, serviceWorkers:'block' });
       const page = await ctx.newPage(); await page.addInitScript(s => { try { localStorage.setItem('tryline.v1', JSON.stringify(s)); } catch (e) { /* blocked */ } }, SAVE);
       await page.goto(base + 'index.html', { waitUntil:'load' }); await page.evaluate(() => document.fonts.ready);
-      await page.evaluate(() => { const C = window.__tryline.club; window.__tryline.debug.goHome(); C.start({ union:'ENG', county:'SUR', seed:5, made:{ name:'Ashgrove Vale', id:'AGV', kit:'#2050b0', trim:'#f2efe6', design:'plain' } }); const H = window.__tryline.coach; H.set(H.create({ nat:'WAL', cat:'men', seed:1 })); /* a nation coached: no Call stops the skip (Club 3) */ const off = { move:false, star:false, youth:false, deal:false }; C.skip(5, off); C.skip(4, off); C.hubOpen(); });
+      await page.evaluate(() => { const C = window.__tryline.club; window.__tryline.debug.goHome(); C.start({ union:'ENG', county:'SUR', seed:5, made:{ name:'Ashgrove Vale', id:'AGV', kit:'#2050b0', trim:'#f2efe6', design:'plain' } }); const H = window.__tryline.coach; H.set(H.create({ nat:'WAL', cat:'men', seed:1 })); /* a nation coached: no Call stops the skip (Club 3) */ const off = { move:false, star:false, youth:false, deal:false, market:false }; C.skip(5, off); C.skip(4, off); C.hubOpen(); });
       await tap(page, 'cb-info'); await wait(650);
       const list = () => page.evaluate(() => { const b = document.querySelector('#ci-body .ci-hist'); return { n:b.children.length, over:b.scrollHeight > b.clientHeight + 1, end:b.scrollTop >= b.scrollHeight - b.clientHeight - 1 }; });
       let L = await list(), presses = 0; const L0 = L;
