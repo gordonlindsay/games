@@ -414,7 +414,8 @@ function hcKeyHtml() {
     row(`<span class="hz-k">${hkBoot}</span>`, T_('Goal Kicker'), T_('Takes the conversions and penalties.')),
     row(`<svg class="hk-form up" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1 9.5 8.5H.5z"/></svg><svg class="hk-form dn" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 9 9.5 1.5H.5z"/></svg>`, T_('Form'), T_('In form, a little better; out of form, a little worse.')),
     row(hkStar, T_('Special Skill'), T_('Earned with {0} in the skill it needs, in a shirt that has it.', HC.star)),
-    row(`<span class="hk-pot"><i class="on">★</i><i class="on">★</i><i>★</i></span>`, T_('Potential'), T_('How good a young player could become.'))].join('');
+    row(`<span class="hk-pot"><i class="on">★</i><i class="on">★</i><i>★</i></span>`, T_('Potential'), T_('How good a young player could become.')),
+    hcIsClub(hcJob()) ? row(`<span class="hz-bond b2 key"><span>${T_('Trusted##a partnership')}</span></span>`, T_('Partnerships'), T_('Half-backs, or a front row: Settled after {0} starts together, Trusted after {1}.', CLUBP.at[0], CLUBP.at[1]) + (hkKids() || clubMoneyBand(hcJob()) === 'none' ? '' : ' ' + T_('It lifts the side a little.##a partnership'))) : ''].join('');
 }
 function hcKeyOpen(from) {
   hkKeyBack = from || null; hkKeyAt = performance.now();
@@ -593,6 +594,11 @@ function hzCard(m, n, S, me) {
     : `${careerShirt(me, n)}<span class="hz-nm" data-hfit>${esc(hcName(m))}</span><span class="hz-rt">${hcRating(m, n)}</span><span class="hz-marks">${hzFit(m)}${hkForm(m)}${star}${kick}</span>${S.s.c === m.id ? `<span class="hk-arm hz-armb" aria-hidden="true">${T_('Captain')}</span>` : ''}`;
   return `<button class="${cls}" data-id="${m.id}" data-n="${n}" aria-label="${esc(hzSay0(m, n, S))}"${m.knock || hkKids() ? '' : ' aria-pressed="false"'}>${inner}</button>`;   // a knocked player cannot come on, but is no disabled button: their name says the Knock, and a tap, Enter or a controller's A opens their sheet (the review of 22 Dec 2026: aria-disabled kept the ring off them, so a controller never reached their sheet)
 }
+/* A club's partnerships (src/club-pairs.js), a link under the cards of the front row and of the half-backs with its word on it. None yet, none drawn. */
+function hzBonds(S) {
+  if (!hcIsClub(S.hc)) return '';
+  return ['f', 'h'].map(k => { const step = clubPairStep(clubPairStarts(S.hc, k, S.s.xi)); return step ? `<div class="hz-bond b${step}" data-k="${k}" role="img" aria-label="${esc((k === 'h' ? T_('Half-backs') : T_('Front Row')) + ': ' + T_(CLUBP_NAMES[step - 1]))}"><span>${esc(T_(CLUBP_NAMES[step - 1]))}</span></div>` : ''; }).join('');
+}
 function renderHcSheet() {
   const hc = hcJob(), f = hcAhead(hc), S = hzState(), me = f.teams[f.user], kids = hkKids();
   const eb = $('hz-eyebrow');                         // the window and the round; where even 10px is too wide (568x320 in English and French, the review of 22 Dec 2026), the round alone (hzFitAll)
@@ -603,7 +609,7 @@ function renderHcSheet() {
   $('hz-auto').hidden = kids;
   const own = !kids && !hc.sheet;                     // Pick For Me picks the seven for every Test (no seven of your own set): its button pressed
   $('hz-auto').setAttribute('aria-pressed', String(own)); $('hz-auto').classList.toggle('on', own);
-  $('hz-pitch').innerHTML = S.men.xi.map((m, i) => (m ? hzCard(m, i + 1, S, me) : '')).join('') + `<div class="hz-note" id="hz-note">${hzNoteHtml(S)}</div>`;
+  $('hz-pitch').innerHTML = S.men.xi.map((m, i) => (m ? hzCard(m, i + 1, S, me) : '')).join('') + hzBonds(S) + `<div class="hz-note" id="hz-note">${hzNoteHtml(S)}</div>`;
   $('hz-pitch').setAttribute('aria-label', T_('Your Seven'));
   $('hz-bname').textContent = T_('Bench'); $('hz-bench').setAttribute('aria-label', T_('Bench'));
   hzBenchDraw(S, me, true);
@@ -633,6 +639,7 @@ const hzPlaces = () => (hkPick && !hkKids() && !hkLead ? hcSheetPlaces(hkPick) :
 function hzMarks(S) {
   S = S || hzState();
   hzBenchDraw(S);
+  $('hz-pitch').classList.toggle('picking', !!(hkPick || hkDrag || hkLead));   // the links make way for the places' badges
   const P = hzPlaces(), by = new Map(P.map(p => [p.id, p]));
   for (const el of hzCards()) {
     const id = +el.dataset.id, p = by.get(id), pick = id === hkPick && !hkLead;
@@ -763,18 +770,24 @@ function hzFitAll(root) {
 function hzLayout() {
   const P = $('hz-pitch'); if (!P || $('s-coach-sheet').hidden || !P.getBoundingClientRect) return;
   const w = P.clientWidth, h = P.clientHeight; if (!w || !h) return;
-  const g = 6, pad = 8, small = h < 160, step = small ? 3 : 4;
-  const c = Math.max(60, Math.min(132, Math.floor((w - 2*pad - 3.6*g)/4.56))), hh = Math.max(40, Math.min(84, Math.floor((h - 2*pad - g - 3*step - 2)/2)));
+  const g = 6, pad = 8, small = h < 160, step = P.querySelector('.hz-bond') && h < 130 ? 2 : small ? 3 : 4;
+  const bonds = [...P.querySelectorAll('.hz-bond')], link = bonds.length ? 13 : 0;   // a club's partnerships: room for the front row's link between the rows, and for the half-backs' under theirs
+  const c = Math.max(60, Math.min(132, Math.floor((w - 2*pad - 3.6*g)/4.56))), hh = Math.max(40, Math.min(84, Math.floor((link ? h - pad - link - 1 - Math.max(step + link, 3*step + 4) : h - 2*pad - g - 3*step - 2)/2)));
   const st = $('s-coach-sheet').style, sm = hh < 66;
   for (const [k, v] of [['--c', c], ['--h', hh], ['--sh', sm ? 20 : 28], ['--nm', sm ? 16 : 20], ['--rt', sm ? 18 : 23], ['--pd', sm ? 3 : 5]]) st.setProperty(k, v + 'px');
   P.classList.toggle('short', sm);
   const span = Math.round(0.5*(c + g)) + 3*Math.round(1.02*(c + g)) + c, off = Math.max(0, Math.floor((w - 2*pad - span)/2));
-  const y2 = pad + hh + g + 2, x4 = off + Math.round(0.5*(c + g));
+  const y2 = pad + hh + (link ? link + 1 : g + 2), x4 = off + Math.round(0.5*(c + g));
   for (const el of P.querySelectorAll('.hz-pl')) {
     const n = +el.dataset.n, x = n <= 3 ? off + (n - 1)*(c + g) : x4 + (n - 4)*Math.round(1.02*(c + g)), y = n <= 3 ? pad : y2 + (n - 4)*step;
     el.style.left = pad + x + 'px'; el.style.top = y + 'px';
   }
-  P.style.setProperty('--line', (pad + hh + 2) + 'px');
+  for (const el of bonds) {                            // from the middle of its first card to the middle of its last
+    const f = el.dataset.k === 'f', a = pad + (f ? off : x4) + c/2, b = a + (f ? 2*(c + g) : Math.round(1.02*(c + g)));
+    el.style.left = a + 'px'; el.style.width = b - a + 'px'; el.style.top = (f ? pad + hh : y2 + hh + step) + 'px';
+    if (f) el.classList.toggle('aside', !!P.querySelector('.hz-pl[data-n="5"] .hz-armb'));   // the captain at 5: the armband's word is where this one would be, so this one makes way
+  }
+  P.style.setProperty('--line', (pad + hh + 2) + 'px'); P.classList.toggle('linked', bonds.some(e => e.dataset.k === 'f'));
   const N = $('hz-note'); if (N) { N.style.left = pad + off + 3*(c + g) + 4 + 'px'; N.style.right = pad + 'px'; N.style.top = pad + 'px'; N.style.height = hh + 'px'; }
   hzFitAll($('s-coach-sheet'));
 }

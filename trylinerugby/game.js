@@ -2985,6 +2985,20 @@ LANG_WORDS.fr = {
   "Free##costs nothing":"Gratuit",
   "A Good Pitch":"Un bon terrain",
   "Before Round {0}":"Avant la journée {0}",
+  "Settled##a partnership":"Rodée",
+  "Trusted##a partnership":"Soudée",
+  "Partnerships":"Associations",
+  "Half-backs, or a front row: Settled after {0} starts together, Trusted after {1}.":"Une charnière ou une première ligne : rodée après {0} matchs débutés ensemble, soudée après {1}.",
+  "It lifts the side a little.##a partnership":"Elle renforce un peu l’équipe.",
+  "Half-backs":"Charnière",
+  "Front Row":"Première ligne",
+  "Ends a Trusted Pair":"Fin d’un duo soudé",
+  "Ends a Settled Pair":"Fin d’un duo rodé",
+  "Half-backs, with {0}":"Charnière, avec {0}",
+  "Ends a Trusted Front Row":"Fin d’une première ligne soudée",
+  "Ends a Settled Front Row":"Fin d’une première ligne rodée",
+  "With {0} and {1}":"Avec {0} et {1}",
+  "{0}: {1}##a label and what it holds":"{0} : {1}",
 };
 /* Spanish. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -5748,6 +5762,20 @@ LANG_WORDS.es = {
   "Free##costs nothing":"Gratis",
   "A Good Pitch":"Un buen campo",
   "Before Round {0}":"Antes de la jornada {0}",
+  "Settled##a partnership":"Asentada",
+  "Trusted##a partnership":"Unida",
+  "Partnerships":"Parejas y líneas",
+  "Half-backs, or a front row: Settled after {0} starts together, Trusted after {1}.":"Una pareja de medios o una primera línea: asentada tras {0} partidos de inicio juntos, unida tras {1}.",
+  "It lifts the side a little.##a partnership":"Mejora un poco al equipo.",
+  "Half-backs":"Medios",
+  "Front Row":"Primera línea",
+  "Ends a Trusted Pair":"Rompe una pareja unida",
+  "Ends a Settled Pair":"Rompe una pareja asentada",
+  "Half-backs, with {0}":"Medios, con {0}",
+  "Ends a Trusted Front Row":"Rompe una primera línea unida",
+  "Ends a Settled Front Row":"Rompe una primera línea asentada",
+  "With {0} and {1}":"Con {0} y {1}",
+  "{0}: {1}##a label and what it holds":"{0}: {1}",
 };
 /* Italian. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -8511,6 +8539,20 @@ LANG_WORDS.it = {
   "Free##costs nothing":"Gratis",
   "A Good Pitch":"Un buon campo",
   "Before Round {0}":"Prima della giornata {0}",
+  "Settled##a partnership":"Rodata",
+  "Trusted##a partnership":"Affiatata",
+  "Partnerships":"Intese",
+  "Half-backs, or a front row: Settled after {0} starts together, Trusted after {1}.":"Una mediana o una prima linea: rodata dopo {0} partite iniziate insieme, affiatata dopo {1}.",
+  "It lifts the side a little.##a partnership":"Dà una piccola spinta alla squadra.",
+  "Half-backs":"Mediana",
+  "Front Row":"Prima linea",
+  "Ends a Trusted Pair":"Fine di una coppia affiatata",
+  "Ends a Settled Pair":"Fine di una coppia rodata",
+  "Half-backs, with {0}":"Mediana, con {0}",
+  "Ends a Trusted Front Row":"Fine di una prima linea affiatata",
+  "Ends a Settled Front Row":"Fine di una prima linea rodata",
+  "With {0} and {1}":"Con {0} e {1}",
+  "{0}: {1}##a label and what it holds":"{0}: {1}",
 };
 /* Japanese. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -11274,6 +11316,20 @@ LANG_WORDS.ja = {
   "Free##costs nothing":"無料",
   "A Good Pitch":"良いグラウンド",
   "Before Round {0}":"第{0}節の前",
+  "Settled##a partnership":"安定",
+  "Trusted##a partnership":"信頼",
+  "Partnerships":"連係",
+  "Half-backs, or a front row: Settled after {0} starts together, Trusted after {1}.":"ハーフ団とフロントロー。いっしょに{0}試合先発で安定、{1}試合で信頼。",
+  "It lifts the side a little.##a partnership":"チームが少し強くなる。",
+  "Half-backs":"ハーフ団",
+  "Front Row":"フロントロー",
+  "Ends a Trusted Pair":"信頼のコンビを解消",
+  "Ends a Settled Pair":"安定のコンビを解消",
+  "Half-backs, with {0}":"{0}とのハーフ団",
+  "Ends a Trusted Front Row":"信頼のフロントローを解消",
+  "Ends a Settled Front Row":"安定のフロントローを解消",
+  "With {0} and {1}":"{0}、{1}との列",
+  "{0}: {1}##a label and what it holds":"{0}：{1}",
 };
 /* ---------- each union's For Grown-Ups ----------
    The union (Settings, src/lang.js) shows its own rules on For Grown-Ups: when contact starts, the heading over the contact Skill Games and
@@ -22450,9 +22506,9 @@ function hcMood(hc, s) {
   return men.length ? (men.reduce((a, m) => a + m.form, 0) + (c ? c.form : 0))/(men.length + (c ? 1 : 0)) : 0;
 }
 /* The mood a Test kicks off with: the squad's (hcMood), the carry from your last full-time words (hc.talk.v) and, at a club, what the ticket
-   price does to a home crowd (clubTixMood, src/club-works.js) and the last dilemma's answer (clubAskMood, src/club-ask.js), one sum held to -1 to 1,
+   price does to a home crowd (clubTixMood, src/club-works.js) the last dilemma's answer (clubAskMood, src/club-ask.js) and its partnerships (clubPairMood, src/club-pairs.js), one sum held to -1 to 1,
    so its part in every ability stays within HC.mood. */
-const hcMoodNow = (hc, s) => clamp(hcMood(hc, s) + hcTalkV(hc) + (hcIsClub(hc) ? clubTixMood(hc) + clubAskMood(hc) : 0), -1, 1);
+const hcMoodNow = (hc, s) => clamp(hcMood(hc, s) + hcTalkV(hc) + (hcIsClub(hc) ? clubTixMood(hc) + clubAskMood(hc) + clubPairMood(hc, s) : 0), -1, 1);
 /* The seven's abilities with the mood they kick off with, or with mood (-1 to 1) where one is given: a half-time talk's, for what is left
    of a Test left after it (hcResolveLive). */
 function hcBlend(hc, s, mood = null) { hc = hc || hcJob(); s = s || hcSheet(hc); const men = hcSheetMen(hc, s), b = hcBlendOf(men.xi, men.c, Number.isFinite(mood) ? clamp(mood, -1, 1) : hcMoodNow(hc, s)), up = hcIsClub(hc) ? clubAskStam(hc) : 0; if (up) b.stamina = clamp(b.stamina + up, 1, 5); return b; }   // up: a club dilemma's rest (src/club-ask.js)
@@ -22879,6 +22935,7 @@ function hcRecord(hc, f, r, o) {
   // the result, is gone); the tallies too
   if (stats) hcFormPlayed(men.xi, stats, res);
   if (stats) men.xi.forEach((m, i) => { const row = m && stats['0-' + (i + 1)]; if (row) hcTally(m, [row.tries, row.tackles, row.goals, 0]); });
+  if (club) clubPairGame(hc, o.s.xi);                  // one more start together (src/club-pairs.js)
   if (club) clubHistGame(hc, r, men.xi, stats);        // the club's records (src/club-history.js)
   for (const m of xi) if (m.form === 1 && !upBefore.has(m)) lines.form.push(pressLine(HC_NEWS_LINES.form, hcName(m)));
   for (const m of club ? clubFitness(hc.pool, xi, !!hcAhead(hc), clubCare(hc, home, clubAskBog(hc, f.round))) : hcFitness(hcSquadMen(hc), xi, !!hcAhead(hc))) lines.knock.push(pressLine(NL.knock, hcName(m)));   // a club's whole pool: a man called up still mends (Club 3)   // a club: a knock, never Tired from a start (its season's tiredness is the match model's, src/club.js)   // no knock in the window's last Test: the break serves it
@@ -24914,6 +24971,7 @@ function clubHistGame(job, r, men, stats) {
 /* A player leaving, however he goes, just before he does: the records keep his name, and the Hall of Fame weighs him up. */
 function clubHistLeft(job, m) {
   const H = clubHist(job), s = hcName(m), g = m.g | 0;
+  clubPairLeft(job, m.id);                              // his partnerships end (src/club-pairs.js)
   for (const k of CLUB_REC) if (H.p[k] && H.p[k].id === m.id) { H.p[k].s = s; H.p[k].id = 0; }
   if (g && (!H.left || g > H.left.g)) H.left = { s, g };
   if (g >= HALL.games) H.hall = clubHallKeep([...H.hall, { s, pos:m.pos, g, v:clubWorth(m.t || []) }]);
@@ -25345,6 +25403,75 @@ function clubAskClean(job, c) {
   job.ask = out;
 }
 /* =========================================================
+   Partnerships (the owner, 24 Dec 2026: clubs only; docs/head-coach/Club mode plan.md, "Partnerships"): a club's half-backs (4 and 5) and its front row (1, 2, 3)
+   play better the more games they start together. Its team sheet shows each with a link under the cards (hzBonds, src/ui-coach.js).
+
+   The rules, all of them here (the numbers are in CLUBP):
+   - A game started counts for the players in those shirts together, whichever of the shirts each wears: played, watched, Instant or skipped alike. Under
+     CLUBP.at[0] starts nothing; from there Settled; from CLUBP.at[1] Trusted.
+   - Settled lifts the mood by CLUBP.lift[0] of the most it can be and Trusted by CLUBP.lift[1], inside the mood's own limit (hcMoodNow, src/coach.js).
+   - Kept through games missed, summers and all; over when one of them leaves the club. A club that is left starts none of them.
+   - Kids and Minis: counted and shown, and nothing comes of it: there is no mood on Kids, and none is given at Minis.
+
+   The save, job.pairs: { h:[[ids, starts]], f:[[ids, starts]] }, the ids lowest first, the most starts first, CLUBP.keep of each at most. None until
+   the first game.
+   ========================================================= */
+const CLUBP = { at:[8, 20], lift:[0.15, 0.3], keep:24, shirts:{ h:[4, 5], f:[1, 2, 3] } };
+const CLUBP_NAMES = [K_('Settled##a partnership'), K_('Trusted##a partnership')];
+const clubPairIds = (k, xi) => CLUBP.shirts[k].map(n => xi[n - 1]).filter(Number.isInteger).sort((a, b) => a - b);
+const clubPairStep = n => (n >= CLUBP.at[1] ? 2 : n >= CLUBP.at[0] ? 1 : 0);   // 0 none yet, 1 Settled, 2 Trusted
+/* Starts together of the players in k's shirts ('h' the half-backs, 'f' the front row) in a seven (xi: ids by shirt). */
+function clubPairStarts(job, k, xi) {
+  const ids = clubPairIds(k, xi).join(), row = ((job.pairs || {})[k] || []).find(p => p[0].join() === ids);
+  return row ? row[1] : 0;
+}
+/* The mood a seven's partnerships bring, 0 to twice CLUBP.lift[1]. */
+function clubPairMood(job, s) {
+  if (!s || hcKidsOn() || clubMoneyBand(job) === 'none') return 0;
+  return ['h', 'f'].reduce((a, k) => a + [0, ...CLUBP.lift][clubPairStep(clubPairStarts(job, k, s.xi))], 0);
+}
+/* A game done: one more start together for each (hcRecord, src/coach.js). */
+function clubPairGame(job, xi) {
+  const P = job.pairs || (job.pairs = { h:[], f:[] });
+  for (const k of ['h', 'f']) {
+    const ids = clubPairIds(k, xi); if (ids.length < CLUBP.shirts[k].length) continue;
+    const at = P[k].findIndex(p => p[0].join() === ids.join()), row = at < 0 ? [ids, 0] : P[k].splice(at, 1)[0];
+    row[1] = Math.min(999, row[1] + 1);
+    P[k] = clubPairKeep(job, [row, ...clubPairKeep(job, P[k]).slice(0, CLUBP.keep - 1)]);   // the one just played is never the one dropped
+  }
+}
+const clubPairKeep = (job, list) => { const here = new Set(job.pool.map(m => m.id)); return list.filter(p => p[0].every(id => here.has(id))).sort((a, b) => b[1] - a[1]).slice(0, CLUBP.keep); };
+/* One leaving the club, however he goes (clubHistLeft, src/club-history.js): each of his partnerships over. */
+function clubPairLeft(job, id) {
+  if (!job.pairs) return;
+  for (const k of ['h', 'f']) job.pairs[k] = job.pairs[k].filter(p => !p[0].includes(id));
+  if (!job.pairs.h.length && !job.pairs.f.length) delete job.pairs;   // none left: nothing in the save, as a reload has it
+}
+/* What ends if he leaves: his best partnership that means anything, { k, step, with:[players] }, or null. For a sale and a release. */
+function clubPairLost(job, m) {
+  let best = null;
+  for (const k of ['h', 'f']) for (const [ids, n] of (job.pairs || {})[k] || []) {
+    if (!ids.includes(m.id) || !clubPairStep(n) || (best && best.n >= n)) continue;
+    const men = ids.filter(id => id !== m.id).map(id => hcMan(job, id)); if (men.every(Boolean)) best = { k, n, step:clubPairStep(n), with:men };
+  }
+  return best;
+}
+/* The save's, put right: anything broken dropped. */
+function clubPairClean(job, c) {
+  const P = c && c.pairs; if (!P || typeof P !== 'object' || Array.isArray(P)) return;
+  const out = {};
+  for (const k of ['h', 'f']) {
+    const seen = new Set(), rows = [];
+    for (const p of Array.isArray(P[k]) ? P[k].slice(0, 99) : []) {
+      if (!Array.isArray(p) || !Array.isArray(p[0]) || p[0].length !== CLUBP.shirts[k].length || !p[0].every(Number.isInteger) || !Number.isInteger(p[1]) || p[1] < 1) continue;
+      const ids = [...new Set(p[0])].sort((a, b) => a - b), key = ids.join(); if (ids.length !== CLUBP.shirts[k].length || seen.has(key)) continue;
+      seen.add(key); rows.push([ids, Math.min(999, p[1])]);
+    }
+    out[k] = clubPairKeep(job, rows);
+  }
+  if (out.h.length || out.f.length) job.pairs = out;
+}
+/* =========================================================
    The picture of a club's ground (Club 6; the owner, 24 Dec 2026: "For stadium and facility upgrades we need a representative picture to show
    progress / status. Players like to see their world evolve with trophy cabinets etc"). One drawing, flat shapes only, from what the club has:
    clubGroundArt(o) is the whole of it, clubGroundPart(o, k) a close look at one part (CLUB_ART_VIEW), so now and next can stand side by side.
@@ -25745,7 +25872,7 @@ function clubSackOffers(job) {
 function clubTake(id) {
   const job = clubJob;
   if (practice || !job || job.stage !== 'sacked' || !(job.offers || []).includes(id)) return false;
-  job.id = id; job.offers = null; job.from = job.year; job.hist = clubHistNew(); delete job.ask;   // the new club's own history, and no question of the last one's
+  job.id = id; job.offers = null; job.from = job.year; job.hist = clubHistNew(); delete job.ask; delete job.pairs;   // the new club's own history, and no question or partnership of the last one's
   job.board = { target:null, strikes:0, since:0 };
   clubSquadNew(job);
   clubMoneyNew(job);                                   // the new club's own money
@@ -26016,6 +26143,7 @@ function cleanClub(c) {
     }
     clubLeft(job, (Array.isArray(c.ex) ? c.ex : []).filter(s => typeof s === 'string' && s && s.length <= 24));   // the names of those who left lately (Club 5)
     clubHistClean(job, c);                             // the records, the Hall of Fame and the paper (src/club-history.js)
+    clubPairClean(job, c);                             // the partnerships (src/club-pairs.js)
     clubAskClean(job, c);                              // the dilemmas (src/club-ask.js)
     clubMoneyClean(job, c, c.pool);                    // the money and each player's contract (Club 4; a save from before it: a new club's)
     if (stage === 'tests' || stage === 'done') {
@@ -45615,7 +45743,8 @@ function hcKeyHtml() {
     row(`<span class="hz-k">${hkBoot}</span>`, T_('Goal Kicker'), T_('Takes the conversions and penalties.')),
     row(`<svg class="hk-form up" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1 9.5 8.5H.5z"/></svg><svg class="hk-form dn" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 9 9.5 1.5H.5z"/></svg>`, T_('Form'), T_('In form, a little better; out of form, a little worse.')),
     row(hkStar, T_('Special Skill'), T_('Earned with {0} in the skill it needs, in a shirt that has it.', HC.star)),
-    row(`<span class="hk-pot"><i class="on">★</i><i class="on">★</i><i>★</i></span>`, T_('Potential'), T_('How good a young player could become.'))].join('');
+    row(`<span class="hk-pot"><i class="on">★</i><i class="on">★</i><i>★</i></span>`, T_('Potential'), T_('How good a young player could become.')),
+    hcIsClub(hcJob()) ? row(`<span class="hz-bond b2 key"><span>${T_('Trusted##a partnership')}</span></span>`, T_('Partnerships'), T_('Half-backs, or a front row: Settled after {0} starts together, Trusted after {1}.', CLUBP.at[0], CLUBP.at[1]) + (hkKids() || clubMoneyBand(hcJob()) === 'none' ? '' : ' ' + T_('It lifts the side a little.##a partnership'))) : ''].join('');
 }
 function hcKeyOpen(from) {
   hkKeyBack = from || null; hkKeyAt = performance.now();
@@ -45794,6 +45923,11 @@ function hzCard(m, n, S, me) {
     : `${careerShirt(me, n)}<span class="hz-nm" data-hfit>${esc(hcName(m))}</span><span class="hz-rt">${hcRating(m, n)}</span><span class="hz-marks">${hzFit(m)}${hkForm(m)}${star}${kick}</span>${S.s.c === m.id ? `<span class="hk-arm hz-armb" aria-hidden="true">${T_('Captain')}</span>` : ''}`;
   return `<button class="${cls}" data-id="${m.id}" data-n="${n}" aria-label="${esc(hzSay0(m, n, S))}"${m.knock || hkKids() ? '' : ' aria-pressed="false"'}>${inner}</button>`;   // a knocked player cannot come on, but is no disabled button: their name says the Knock, and a tap, Enter or a controller's A opens their sheet (the review of 22 Dec 2026: aria-disabled kept the ring off them, so a controller never reached their sheet)
 }
+/* A club's partnerships (src/club-pairs.js), a link under the cards of the front row and of the half-backs with its word on it. None yet, none drawn. */
+function hzBonds(S) {
+  if (!hcIsClub(S.hc)) return '';
+  return ['f', 'h'].map(k => { const step = clubPairStep(clubPairStarts(S.hc, k, S.s.xi)); return step ? `<div class="hz-bond b${step}" data-k="${k}" role="img" aria-label="${esc((k === 'h' ? T_('Half-backs') : T_('Front Row')) + ': ' + T_(CLUBP_NAMES[step - 1]))}"><span>${esc(T_(CLUBP_NAMES[step - 1]))}</span></div>` : ''; }).join('');
+}
 function renderHcSheet() {
   const hc = hcJob(), f = hcAhead(hc), S = hzState(), me = f.teams[f.user], kids = hkKids();
   const eb = $('hz-eyebrow');                         // the window and the round; where even 10px is too wide (568x320 in English and French, the review of 22 Dec 2026), the round alone (hzFitAll)
@@ -45804,7 +45938,7 @@ function renderHcSheet() {
   $('hz-auto').hidden = kids;
   const own = !kids && !hc.sheet;                     // Pick For Me picks the seven for every Test (no seven of your own set): its button pressed
   $('hz-auto').setAttribute('aria-pressed', String(own)); $('hz-auto').classList.toggle('on', own);
-  $('hz-pitch').innerHTML = S.men.xi.map((m, i) => (m ? hzCard(m, i + 1, S, me) : '')).join('') + `<div class="hz-note" id="hz-note">${hzNoteHtml(S)}</div>`;
+  $('hz-pitch').innerHTML = S.men.xi.map((m, i) => (m ? hzCard(m, i + 1, S, me) : '')).join('') + hzBonds(S) + `<div class="hz-note" id="hz-note">${hzNoteHtml(S)}</div>`;
   $('hz-pitch').setAttribute('aria-label', T_('Your Seven'));
   $('hz-bname').textContent = T_('Bench'); $('hz-bench').setAttribute('aria-label', T_('Bench'));
   hzBenchDraw(S, me, true);
@@ -45834,6 +45968,7 @@ const hzPlaces = () => (hkPick && !hkKids() && !hkLead ? hcSheetPlaces(hkPick) :
 function hzMarks(S) {
   S = S || hzState();
   hzBenchDraw(S);
+  $('hz-pitch').classList.toggle('picking', !!(hkPick || hkDrag || hkLead));   // the links make way for the places' badges
   const P = hzPlaces(), by = new Map(P.map(p => [p.id, p]));
   for (const el of hzCards()) {
     const id = +el.dataset.id, p = by.get(id), pick = id === hkPick && !hkLead;
@@ -45964,18 +46099,24 @@ function hzFitAll(root) {
 function hzLayout() {
   const P = $('hz-pitch'); if (!P || $('s-coach-sheet').hidden || !P.getBoundingClientRect) return;
   const w = P.clientWidth, h = P.clientHeight; if (!w || !h) return;
-  const g = 6, pad = 8, small = h < 160, step = small ? 3 : 4;
-  const c = Math.max(60, Math.min(132, Math.floor((w - 2*pad - 3.6*g)/4.56))), hh = Math.max(40, Math.min(84, Math.floor((h - 2*pad - g - 3*step - 2)/2)));
+  const g = 6, pad = 8, small = h < 160, step = P.querySelector('.hz-bond') && h < 130 ? 2 : small ? 3 : 4;
+  const bonds = [...P.querySelectorAll('.hz-bond')], link = bonds.length ? 13 : 0;   // a club's partnerships: room for the front row's link between the rows, and for the half-backs' under theirs
+  const c = Math.max(60, Math.min(132, Math.floor((w - 2*pad - 3.6*g)/4.56))), hh = Math.max(40, Math.min(84, Math.floor((link ? h - pad - link - 1 - Math.max(step + link, 3*step + 4) : h - 2*pad - g - 3*step - 2)/2)));
   const st = $('s-coach-sheet').style, sm = hh < 66;
   for (const [k, v] of [['--c', c], ['--h', hh], ['--sh', sm ? 20 : 28], ['--nm', sm ? 16 : 20], ['--rt', sm ? 18 : 23], ['--pd', sm ? 3 : 5]]) st.setProperty(k, v + 'px');
   P.classList.toggle('short', sm);
   const span = Math.round(0.5*(c + g)) + 3*Math.round(1.02*(c + g)) + c, off = Math.max(0, Math.floor((w - 2*pad - span)/2));
-  const y2 = pad + hh + g + 2, x4 = off + Math.round(0.5*(c + g));
+  const y2 = pad + hh + (link ? link + 1 : g + 2), x4 = off + Math.round(0.5*(c + g));
   for (const el of P.querySelectorAll('.hz-pl')) {
     const n = +el.dataset.n, x = n <= 3 ? off + (n - 1)*(c + g) : x4 + (n - 4)*Math.round(1.02*(c + g)), y = n <= 3 ? pad : y2 + (n - 4)*step;
     el.style.left = pad + x + 'px'; el.style.top = y + 'px';
   }
-  P.style.setProperty('--line', (pad + hh + 2) + 'px');
+  for (const el of bonds) {                            // from the middle of its first card to the middle of its last
+    const f = el.dataset.k === 'f', a = pad + (f ? off : x4) + c/2, b = a + (f ? 2*(c + g) : Math.round(1.02*(c + g)));
+    el.style.left = a + 'px'; el.style.width = b - a + 'px'; el.style.top = (f ? pad + hh : y2 + hh + step) + 'px';
+    if (f) el.classList.toggle('aside', !!P.querySelector('.hz-pl[data-n="5"] .hz-armb'));   // the captain at 5: the armband's word is where this one would be, so this one makes way
+  }
+  P.style.setProperty('--line', (pad + hh + 2) + 'px'); P.classList.toggle('linked', bonds.some(e => e.dataset.k === 'f'));
   const N = $('hz-note'); if (N) { N.style.left = pad + off + 3*(c + g) + 4 + 'px'; N.style.right = pad + 'px'; N.style.top = pad + 'px'; N.style.height = hh + 'px'; }
   hzFitAll($('s-coach-sheet'));
 }
@@ -47569,14 +47710,21 @@ function clubShutsSay(job, cost) {
   if (clubMarketWhy(job) || clubMoneyBand(job) !== 'full' || job.funds - cost >= 0) return '';
   return ' · ' + (clubBids(job).length ? T_('Shuts the Market and Ends the Bids') : T_('Shuts the Market'));
 }
+/* What a sale or a release would end (clubPairLost, src/club-pairs.js): ['Ends a Trusted Pair', 'Half-backs, with Norbury']. */
+function clubPairLostSay(L) {
+  const names = L.with.map(hcName);
+  return L.k === 'h' ? [L.step > 1 ? T_('Ends a Trusted Pair') : T_('Ends a Settled Pair'), T_('Half-backs, with {0}', names[0])]
+    : [L.step > 1 ? T_('Ends a Trusted Front Row') : T_('Ends a Settled Front Row'), T_('With {0} and {1}', names[0], names[1])];
+}
+const clubPairLostLine = (job, m) => { const L = clubPairLost(job, m); return L ? T_('{0}: {1}##a label and what it holds', ...clubPairLostSay(L)) : ''; };
 function clubManDeal(job, m) {                         // a contract's line, as HTML (its amounts carry the coin): its wage, and the seasons left (or what a run-out one asks)
   const ovr = esc(T_('Overall') + ' ' + hcOverall(m)) + ' · ';   // who to keep is chosen here, so how good each one is says so here (the review of Club 4)
-  if (m.c === 0) return ovr + clubCoinIn(q => T_('Asks {0}', q), m.ask) + ' · ' + esc((m.rn > 0 ? TN_(m.rn, 'Renew {0} Year', 'Renew {0} Years') : T_('Let Go')) + (cmOver === m.id ? ' · ' + (cmWhy === 'squad' ? T_('Squad Full ({0})', HC.max) : T_('Over the Wage Limit')) : ''));
+  if (m.c === 0) return ovr + clubCoinIn(q => T_('Asks {0}', q), m.ask) + ' · ' + esc((m.rn > 0 ? TN_(m.rn, 'Renew {0} Year', 'Renew {0} Years') : T_('Let Go') + (cmOver !== m.id && clubPairLost(job, m) ? ' · ' + clubPairLostLine(job, m) : '')) + (cmOver === m.id ? ' · ' + (cmWhy === 'squad' ? T_('Squad Full ({0})', HC.max) : T_('Over the Wage Limit')) : ''));
   if (cmArmed === m.id) {
     const why = clubReleaseWhy(job, m), cost = clubReleaseCost(job, m), release = clubCoinIn(q => T_('Release for {0}', q), cost);
     if (why === 'squad') return esc(T_('The squad needs at least {0} players.', CLUBM.min));
     if (why === 'money') return release + ' · ' + esc(T_('Not enough money.'));
-    return release + ' · ' + clubCoinIn(q => T_('Money After: {0}', q), job.funds - cost) + (job.funds - cost < 0 ? ' · ' + clubCoinIn(q => T_('Saves {0} by the Season’s End##wages', q), clubReleaseSaves(job, m)) : '') + esc(clubShutsSay(job, cost)) + ' · ' + esc(T_('Tap Again to Release'));
+    return release + ' · ' + clubCoinIn(q => T_('Money After: {0}', q), job.funds - cost) + (job.funds - cost < 0 ? ' · ' + clubCoinIn(q => T_('Saves {0} by the Season’s End##wages', q), clubReleaseSaves(job, m)) : '') + esc(clubShutsSay(job, cost)) + ' · ' + (clubPairLost(job, m) ? esc(clubPairLostLine(job, m)) + ' · ' : '') + esc(T_('Tap Again to Release'));
   }
   return (clubMarketDid(job).gone.some(g => g[1] === m.id) ? esc(T_('New Signing')) + ' · ' : '') + ovr + clubCoinIn(q => T_('Wage {0}##a season', q), m.w) + ' · ' + esc(TN_(m.c, '{0} Year Left', '{0} Years Left'));
 }
@@ -47872,11 +48020,12 @@ function mkSide(V, list) {
   const names = `<div class="mk-vs"><span class="lbl" data-hfit>${B ? (bid ? T_('Next Best##at the same shirt') : T_('Your Best##at the same shirt')) : ''}</span><b data-hfit>${esc(mkName(x))}</b>${B ? `<b data-hfit>${esc(hcName(B))}</b>` : ''}</div>`;
   const about = bid ? '' : (x.club ? mkClub(job, x.club) + ' · ' : '') + TN_(x.years, 'Contract: {0} Year', 'Contract: {0} Years');
   const left = bid ? (men.length ? T_('Left at No. {0}: {1}', A.pos, men.map(m => hcName(m) + '\u00a0' + hcOverall(m)).join(', ')) : T_('Nobody left at No. {0}.', A.pos)) : men.length ? '' : T_('You have nobody at No. {0}.', A.pos);
+  const ends = bid ? clubPairLostLine(job, x.m) : '';   // a partnership it would end, in the place of who is left there (the best of them is named beside him above; nobody is still said): both, and Accept is off the panel
   const go = bid ? (mkArmed ? T_('Tap Again to Accept') : T_('Accept##a bid')) : mkArmed ? T_('Tap Again to Sign') : T_('Sign##a player');
   const risk = !bid && !x.why && clubRedAhead(job, x);   // the warning (the owner, 23 Dec 2026): on Sign, and again before the second tap. There it has a line, so of the two sums the one a signing moves most is kept: the money for a fee, the wages for a free agent
   const wages = bid ? '' : clubCoinIn(q => T_('Wages After: {0}', q), V.bill + x.wage);
   const under = (mkArmed ? (bid ? [after] : risk ? [x.fee ? after : wages] : [after, wages]) : bid ? [clubCoin(x.amount)] : x.drop ? [esc(T_('Wants More to Drop a Level'))] : []).map(q => `<span>${q}</span>`).join(' ') + (risk ? `<b class="mk-risk">${esc(T_('Season Likely to End in the Red'))}</b>` : '');
-  side.innerHTML = `${about ? `<p class="mk-about" data-fit="wrap">${esc(about)}</p>` : ''}${names}${hzStats(A, B, A.pos)}${left ? `<p class="mk-left" data-fit="wrap">${esc(left)}</p>` : ''}
+  side.innerHTML = `${about ? `<p class="mk-about" data-fit="wrap">${esc(about)}</p>` : ''}${names}${hzStats(A, B, A.pos)}${ends ? `<p class="mk-left mk-pair" data-fit="wrap">${esc(men.length ? ends : left + ' ' + ends)}</p>` : left ? `<p class="mk-left" data-fit="wrap">${esc(left)}</p>` : ''}
     <div class="mk-btns">${x.why ? `<p class="mk-off">${esc(mkWhySay(x.why, bid))}${x.why === 'limit' ? ` <span>${V.bids.some(b => !b.why) ? T_('Accept a bid, or let someone go in Contracts, to make room.') : T_('Let someone go in Contracts to make room.')}</span>` : ''}</p>` : `<button class="btn primary${mkArmed ? ' armed' : ''}" id="mk-go"><span class="mk-go" data-hfit>${go}</span>${under ? `<span class="hsub">${under}</span>` : ''}</button>`}${bid && !mkArmed ? `<button class="btn" id="mk-no">${T_('Decline##a bid')}</button>` : ''}</div>`;   // armed, Accept has the width: its words are long in French
   if (!x.why) $('mk-go').addEventListener('click', e => { if (!careerTapEarly(e, mkAt) && !(mkArmed && careerTapEarly(e, mkArmAt))) mkGo(); });
   if (bid && !mkArmed) $('mk-no').addEventListener('click', e => { if (!careerTapEarly(e, mkAt)) mkNo(); });
@@ -49009,7 +49158,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     HALL, hist:clubHist, histLeft:clubHistLeft, histOpen:clubHistOpen, histTab:clubHistTab, paperOpen:clubPaperOpen, paperGo:clubPaperGo,   // the club's history (src/club-history.js, src/ui-club-history.js)
     W:CLUBW, STAFF:CLUB_STAFF, GROUND:CLUB_GROUND, works:clubWorks, worksWhy:clubWorksWhy, worksNew:clubWorksNew, worksRed:clubWorksRed, staffMove:clubStaffMove, staffWhy:clubStaffWhy, staffPay:clubStaffPay, build:clubBuild, buildWhy:clubBuildWhy, buildPrice:clubBuildPrice, groundNew:clubGroundNew,
     upkeep:clubUpkeep, ads:clubAds, holds:clubHolds, gate:clubGate, full:clubFull, boardsNow:clubBoardsNow, usualCrowd:clubUsualCrowd, care:clubCare, train:clubTrain, fade:clubFade, talkSoft:clubTalkSoft, rep:clubRep, scout:clubScout, scoutSure:clubScoutSure, shown:clubMarketShown, lv:clubLv,   // staff and the ground (src/club-works.js; Club 6)
-    tickets:clubTickets, tixSet:clubTixSet, tixTake:clubTixTake, tixCrowd:clubTixCrowd, tixMood:clubTixMood, tixLift:clubTixLift, askNow:clubAskNow, askPick:clubAskPick, askOpen:clubAskOpen, askTap:cqPick, askRounds:clubAskRounds, askFits:clubAskFits, askMoney:clubAskMoney, askMood:clubAskMood, askStam:clubAskStam, askBog:clubAskBog, askOff:clubAskOff, askGrow:clubAskGrow, askClean:clubAskClean, askChips:cqChips, askOrder:clubAskOrder, ASKS:CLUB_ASKS, Q:CLUBQ, tixPick:wkTix, tixOpen:() => clubWorksOpen('hub'),   // ticket prices (src/club-works.js)
+    tickets:clubTickets, tixSet:clubTixSet, tixTake:clubTixTake, tixCrowd:clubTixCrowd, tixMood:clubTixMood, tixLift:clubTixLift, P:CLUBP, pairStarts:clubPairStarts, pairStep:clubPairStep, pairMood:clubPairMood, pairGame:clubPairGame, pairLost:clubPairLost, pairSay:clubPairLostSay, pairClean:clubPairClean, askNow:clubAskNow, askPick:clubAskPick, askOpen:clubAskOpen, askTap:cqPick, askRounds:clubAskRounds, askFits:clubAskFits, askMoney:clubAskMoney, askMood:clubAskMood, askStam:clubAskStam, askBog:clubAskBog, askOff:clubAskOff, askGrow:clubAskGrow, askClean:clubAskClean, askChips:cqChips, askOrder:clubAskOrder, ASKS:CLUB_ASKS, Q:CLUBQ, tixPick:wkTix, tixOpen:() => clubWorksOpen('hub'),   // ticket prices (src/club-works.js)
     worksOpen:clubWorksOpen, worksTab:wkTab, worksPick:wkPickTap, worksUp:wkUp, worksDown:wkDown, worksBuild:wkBuild, groundArt:clubGroundArt, cabinetArt:clubCabinetArt, worksArt:wkArt, worksState:() => ({ tab:wkView, pick:wkPick, armed:wkArmed }),   // its screen (src/ui-club-works.js)
     moneyOpen:clubMoneyOpen, moneyShow:clubMoneyShow, crowd:clubCrowd, moneyTap:clubMoneyTap, ledgerNet:clubLedgerNet, closeHtml:clubCloseHtml, infoRender:renderClubInfo,
     manageOpen, renderManage, newOpen:clubNewOpen, newGo:clubNewGo, draft:() => cnDraft, union:cnUnion, league:cnLeague, hubOpen:clubHubOpen, tableOpen:clubTableOpen, infoOpen:clubInfoOpen, onGo:clubOnGo, seasonGo:clubSeasonGo, skipGo:clubSkipGo,

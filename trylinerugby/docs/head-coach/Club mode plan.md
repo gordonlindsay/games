@@ -729,6 +729,14 @@ Each item below is one pull request. I merge each one only after its checks are 
 - A question left unanswered does nothing. Skip Ahead is never asked, so it neither spends money nor changes anyone's form.
 - Save: `job.ask`. A player given the game off reads Rested, not Knock, and has the shirt back after it.
 
+### Partnerships (24 Dec 2026)
+- Clubs only. The half-backs (4 and 5) and the front row (1, 2, 3) are counted by who starts together, whichever of those shirts each one wears.
+- Settled from 8 starts together, Trusted from 20. Settled adds 15% of the most the mood can be, Trusted 30%, all inside the mood's own limit.
+- Kept if someone misses a game and over the summer. Over when one of them leaves the club; a sale or a release says so before the second tap, and Let Go says so on the contract's row.
+- The team sheet links the cards with the word on the link. The Key explains it. No link is drawn before 8.
+- Kids and Minis: the links show and nothing comes of them.
+- Save: `job.pairs`, at most 24 of each. A club from before this starts from nothing.
+
 ### Key paths
 - Repo (read only for this plan): /Users/gordon/Claude Files/games-hc2/trylinerugby
 - iPhone rewrite and its check: /Users/gordon/Claude Files/games-hc2/app/scripts/standalone.mjs and check-standalone.mjs
