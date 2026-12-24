@@ -57,6 +57,7 @@ const jobs = [
   ['try-replay', ['tools/try-replay.mjs']],
   ['replay-3d', ['tools/replay-3d.mjs']],                   // the 3D replay: the models, the poses, a planted foot, the camera, the scorer over the line, the match untouched, and the 2D replay where there is no WebGL 2 (its browser part runs where Chrome is)
   ['scenes-3d', ['tools/scenes-3d.mjs']],                   // the duels and the jackal in 3D: the ring where the 2D one is, every outcome shown as it was decided, a match the same with it on and off (its browser part runs where Chrome is)
+  ['ground-3d', ['tools/ground-3d.mjs']],                   // the club's ground in 3D: every step of every part seen, flags in the club's two colours, the camera clear of the stands, and the flat picture wherever 3D cannot be drawn (its browser part needs TRYLINE_PLAYWRIGHT=1)
   ['voice-pack', ['tools/voice-pack.mjs']],
   ['conditions', ['tools/conditions.mjs']],
   ['tactics', ['tools/tactics.mjs']],
