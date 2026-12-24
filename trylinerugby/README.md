@@ -318,7 +318,7 @@ A few men with something special, as FIFA's players have traits. A team's 5s bri
 
 - **Burst** (Pace, the wing, No. 7). Sprinting, 8% more top speed at full burst and 40% more acceleration.
 - **Crunch** (Power, a forward). His made tackles: 15 points more chance of a Big Hit and 5 more of jolting the ball loose.
-- **Hand-Off** (Power, the centre, No. 6). A tackle on him holds 80% as often (an ankle tap from behind as ever), and every one he breaks is a Fend: he keeps his speed.
+- **Hand-Off** (Power, the centre, No. 6). A tackle on him holds 80% as often (an ankle tap from behind as ever), and every one he breaks is a Fend: he keeps his speed. Not in Minis, which is tag rugby (Gordon, 24 Dec 2026: "lose it from minis"): no side has it there, on the pitch or on its card, and a tackle broken clear, which still keeps his speed, has no Fend over it and no arm out.
 - **Safe Hands** (Handling, the scrum-half, No. 4). A knock-on at the catch a tenth as likely, and his offloads go astray 40% as often.
 - **Long Boot** (Kicking, the fly-half, No. 5). His tactical kick lands where the cross says, then runs on twice as far; his side's penalty kick to touch goes 10m further; he takes his side's conversions and penalty goals, with a band 35% wider.
 - **Engine** (Stamina, a forward). He feels 15% of the Power and pace his side loses over a half, and his sprint drains the meter half as fast.
@@ -1876,18 +1876,73 @@ The ladder would have gone backwards at County, so that is what moved, and only 
 
 | | With the ball | Without it |
 |---|---|---|
-| Stick | Run. Flick sideways near a tackler to Side Step. Pull back and push on for a Dummy: the nearest defender drifts to the man in the pass ring | Run. In a ruck, place the teammate who will pick the ball up. Pass, Kick and Tackle stay dead until it is out |
+| Stick | Run. Two quick pushes make a runner's move (below) | Run. In a ruck, place the teammate who will pick the ball up. Pass, Kick and Tackle stay dead until it is out |
 | Big button | Pass to the ringed teammate. A tap is a short pass to the nearest man on your side; the ring is white when he is free and tints when a defender is on him. Hold for a longer pass: the length fills round your man and the ring steps out man by man, gold once it is past the nearest (it throws itself at 0.75s), with the tint inside the gold when that man is marked. Tilt to pick a side. Held in a tackle it reads Offload on the press, when a man is within 9m, and pulses. At a goal kick, hold to power and let go in the gold | Tackle: a dive at a carrier within 2.8m, an Ankle Tap from behind, a join on a carrier already held. It is dim when a press would do nothing |
 | Small button | Hold to power a kick, release to kick. A tap is a chip. In range it reads Drop Goal: hold it 0.2s for the close-up | Switch to the man in the dashed ring: the defender nearest the ball, or the next one if that is already you. If your man is behind the ball, the nearest teammate still in front. It pulses when he can still meet the ball |
 | Sprint | Hold for a burst of speed (x1.03 to x1.06 with the ball, by level). The ring is the meter: it drains while you hold (and through the ease-out after you let go) and refills when you let go | Hold to run a man down (x1.25, x1.20 on Hard). A press moves the ring to the man best placed to chase if yours is down or over 4m further off. It is dim when a press would do nothing, and then it does nothing |
 
-Keyboard: arrows or WASD, J, K, L (Sprint), P to pause. Tap across near a tackler to Side Step; tap back (the key toward your own line, with forward held or let go) for a Dummy. J tapped is a short pass; held longer, a longer pass. At a goal kick the arrows steer and J is Kick; K held is Drop Goal.
+Keyboard: arrows or WASD, J, K, L (Sprint), P to pause. Two quick presses make a runner's move. J tapped is a short pass; held longer, a longer pass. At a goal kick the arrows steer and J is Kick; K held is Drop Goal.
 
-Controller (any computer browser with the Gamepad API): stick or d-pad to run (flick across near a tackler to Side Step, pull back and push on for a Dummy), bottom button Pass, right button Kick, a shoulder or trigger Sprint, Start pauses. Press any button to connect it; it also drives the menus.
+Controller (any computer browser with the Gamepad API): stick or d-pad to run (two quick pushes make a runner's move), bottom button Pass, right button Kick, a shoulder or trigger Sprint, Start pauses. Press any button to connect it; it also drives the menus.
 
 Two player on one keyboard: Player 1 W A S D with F G H (Pass, Kick, Sprint), Player 2 the arrows with / . , (or Numpad 1 2 3). A controller takes a seat with one press on the join screen, and the other seat keeps the solo map. The Pass key (F or /) is also Tackle, Push at a scrum, Jump at a lineout and the goal kick (hold it, let go in the gold); it holds for a longer pass. The Kick key (G or .) is also Switch, Drop Goal (hold it in range) and Dummy. Sprint (H or ,) is a hold on that side's own meter. P, Escape or Start pauses from either seat. In a duel the other player guards, drifts or steps with his run keys or stick before the ring opens, or presses Kick for a Dummy as the passer. On the menus and cards in two player W A S D and the arrows move the ring, F and / press, G, . and Escape go back; a pad's stick, bottom and right buttons do the same. The join screen's legend lights each key while it is held: a laptop keyboard that can't hold both players' keys at once shows it there, and a second USB keyboard fixes the rollover (the browser can't tell keyboards apart, so nothing needs setting).
 
 Controllers need HTTPS or localhost (the Gamepad API is off on an insecure page), and a pad shows up only after a press. A pad press can't start the sound; any key or click does. Steam's desktop layout can turn a pad into arrow keys and Escape, which would drive Player 2's half and pause the match: turn Steam Input off for the browser.
+
+**The runner's moves (2026-12-24).** The owner: "Up twice goose step, down twice hand off, right left side step left, left right side step right, left twice dummy left, right twice dummy right". Directions are the runner's own whichever camera is on: up is toward the line he attacks, right is his right. On Top and in Two Player he runs across the screen, so his up is across it; the hint cards name the way the stick goes on the screen.
+
+| Push | Move | What it does | What it costs |
+|---|---|---|---|
+| Up, up | Goose Step | A stutter, then a burst (x1.10 for 0.9s). A defender chasing or coming across may be left at half pace for 0.6s, more often with more Pace | A tackler square in front is not fooled, and holds x1.25 in the stutter |
+| Down, down | Hand-Off | For half a second a tackle from the front or side holds x0.6, less 0.06 for each point of Power over theirs. One he breaks is a Hand-Off and he keeps his pace | Nothing from behind (x1.2). A little slower with the arm out, and x1.2 for 0.4s if nobody came |
+| Right, left | Side Step, left | A dart to that side: tackles hold x0.65 for 0.35s, and a man committed on his line may be left standing | Slower for half a second. Into a man on that side it is worth much less |
+| Left, right | Side Step, right | The same, the other way | |
+| Left, left | Dummy, left | Shows a pass to the nearest team-mate on that side. The nearest defender ahead may go with it | Nobody on that side, or he isn't fooled: slower and x1.15 to tackle for half a second |
+| Right, right | Dummy, right | The same, the other way | |
+
+- **How it is read.** A push is the stick past 0.65 within about 37 degrees of a direction. The first may last 0.22s at most and the second must start within 0.25s of it, with the stick eased between them. The thumb may lift between the two. A key or d-pad button is a push while it is down. A direction held, a swerve through forward and a slow weave are steering. The same side again by way of forward (left, on, left) is still two pushes.
+- **A thumb on the glass** is read from two places at once: where it is held, and the ring's middle, as it was before these flicks dragged it (`runThumb`, `MOVES.run.thumb`). Read from the ring alone, which follows a long flick, one 95px flick left made a Side Step to the right; read only from where the thumb was held, a thumb eased back to the middle made the wrong move or none (the two reviews of 24 Dec 2026). Going from one place to the other is easing off or running on, never a push, unless the thumb goes 8px beyond. A thumb that stops in the middle for 0.12s holds it there, so two pushes toward where it had been count, whether he then runs on, lifts or comes back. A flick counts only from a thumb at rest. Steering is as it was.
+
+  Measured over 13,392 thumbs (held forward, right, left, diagonally, after a drift or just down; pushes of 45 to 110px, 50 to 110ms a leg, at 30 to 120Hz; Adults and Kids), next to the ring alone (01ba4c3):
+
+  | | Ring alone | Now |
+  |---|---|---|
+  | From the middle, 45 to 85px: right / wrong / nothing | 96.9 / 0 / 3.1% | 96.5 / 0 / 3.5% |
+  | From the middle, 110px | 46.6 / 26.7 / 26.7% | 98.9 / 0 / 1.1% |
+  | From where it is held, 45 to 85px | 28.3 / 12.6 / 59.1% | 86.3 / 0 / 13.7% |
+  | From where it is held, 110px | 29.6 / 36.8 / 33.6% | 99.2 / 0 / 0.8% |
+
+  Most of what does nothing is a short pull that ends just in the middle, which could be either. Steering by thumb sets off at most 0.2 moves a match, 0.7 weaving hard (2.5 and 3.7 on the ring alone).
+- **One at a time.** 1.5s between moves, whichever they are. He runs on with the pace he had before the pushes.
+- **Who has them.** Every level and every mode you carry the ball in (the owner, the same day: "Implement those controls for all"). Minis is tag rugby, so it has no Hand-Off ("Ok yes minis no handoff"): down twice does nothing there, at no cost, and How to Play and the hints leave it out. The Skill Games the youngest play with tags have none either. On Kids and Minis the first push may last 0.30s and the gap 0.40s, and every cost is halved (`mild`). Under rules with no fend (Junior in `src/data.js`, which no match plays yet) the Hand-Off is a gentle one: it keeps the nearest man off for 0.6s and nobody falls. The CPU makes none of them; its own step, its Hard dummy and the fend that happens by itself are as they were. In Two Player no draw ever wrong-foots the man the other player runs.
+- **A steadier runner.** The old flick went off by itself about 20 times a match whenever a runner swerved near a tackler. Without it a player who makes no move would lose more often, so a computer-run defender's tackle on your ringed carrier now holds x0.87 as often (`feet`; x0.95 on Kids and Minis, whose thumbs rarely set the old flick off).
+- **The levers** are `MOVES.run` in `src/duels.js`; the reading and the rules are `src/running-moves.js`. `MOVES='{"run":{"on":false}}'` is the old inputs for everyone, draw for draw. `RUN_MOVES=0.6 PROFILE=casual node tools/bot.mjs` plays a casual adult who uses them.
+
+Measured with a casual adult (`PROFILE=casual`, 2-minute halves, 300 matches a cell, SEED 7). Used well is about 20 moves a match on Juniors and Adults and 15 on Professional:
+
+| | Before | No moves | Used well |
+|---|---|---|---|
+| Juniors, won | 91 ± 2% | 90 ± 2% | 94 ± 1% |
+| Juniors, tries | 2.54-0.25 | 2.67-0.27 | 3.33-0.22 |
+| Adults, won | 69 ± 3% | 64 ± 3% | 77 ± 2% |
+| Adults, tries | 1.70-0.74 | 1.78-0.80 | 2.28-0.71 |
+| Professional, won | 16 ± 2% | 19 ± 2% | 23 ± 2% |
+| Professional, tries | 0.51-1.94 | 0.69-1.90 | 0.81-1.83 |
+
+The tackles made on his side fall with `feet`: 54 to 49% on Juniors, 62 to 55% on Adults, 70 to 62% on Professional. On Kids at the top of its scale, making no moves (`kidbots.mjs at 1 150`), the 6 year old wins 69 ± 4% (61 ± 4% before), the 7 to 8 year old 84 ± 3% (81 ± 3%) and the 10 year old 99 ± 1% (97 ± 1%). The table under this one has children who use the moves well. Pressed at random (120 Adults matches on an earlier tuning) the moves cost him tries.
+
+Children who use the moves well (the children of `kidbots.mjs` making them as the casual adult does, 14 to 24 a match; 2-minute halves, 200 matches a cell). The ceiling is the top of the Kids scale. Minis is measured without the Hand-Off star:
+
+| At the ceiling, won, and tries | Before | No moves | Used well |
+|---|---|---|---|
+| Kids, 6 year old | 62 ± 3%, 2.96-1.78 | 65 ± 3%, 3.10-1.76 | 65 ± 3%, 3.42-1.63 |
+| Kids, 7 to 8 year old | 83 ± 3%, 3.33-0.68 | 86 ± 2%, 3.32-0.71 | 89 ± 2%, 4.04-0.62 |
+| Kids, 10 year old | 98 ± 1%, 4.87-0.17 | 99 ± 1%, 3.93-0.13 | 100%, 5.08-0.12 |
+| Minis, 6 year old | 67 ± 3%, 3.20-1.68 | 67 ± 3%, 3.03-1.84 | 75 ± 3%, 3.46-1.67 |
+| Minis, 7 to 8 year old | 90 ± 2%, 3.42-0.70 | 87 ± 2%, 3.31-0.81 | 94 ± 2%, 3.94-0.78 |
+| Minis, 10 year old | 99 ± 1%, 4.76-0.17 | 98 ± 1%, 3.94-0.14 | 100%, 4.97-0.12 |
+
+Where every child starts (the bottom of the scale) each wins 97 to 100% with or without the moves, as before them.
 
 **Pass length (2026-12-19).** The owner, after a game: "Pass mechanics - huge long passes happening at a tap. Tap should be near pass and longer hold longer pass to avoid unrealistic physics". A tap used to go to the teammate with the most space within 22m, so half the scripted player's taps on Adults went 14m or more and the longest 22m. Now how long you hold Pass sets how far it goes (`PASS_LEN` in `src/passing.js`):
 

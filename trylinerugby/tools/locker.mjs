@@ -14,7 +14,8 @@
 // node tools/locker.mjs            (SEED=37 unless set; VERBOSE=1 lists every check)
 // node tools/locker.mjs --pins     prints this build's fingerprints; GAME=<d6192ad>/index.html node tools/locker.mjs --pins re-pins BASE
 process.env.SEED ??= '37';
-const { T, reseed, rndCalls, bot, kickBot, LOCAL_ON, RERATE, LOCAL_CHILD, rerateProofs, ruckpickProof, withoutSpace, historicalOpposition } = await import('./harness.mjs');
+const { T, flickInputs, reseed, rndCalls, bot, kickBot, LOCAL_ON, RERATE, LOCAL_CHILD, rerateProofs, ruckpickProof, withoutSpace, historicalOpposition } = await import('./harness.mjs');
+flickInputs();   // its pins are older than the runner's moves (MOVES.run, 24 Dec 2026)
 const { readGameSource } = await import('./source.mjs');
 import fs from 'node:fs';
 import path from 'node:path';

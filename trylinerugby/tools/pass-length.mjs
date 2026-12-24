@@ -17,7 +17,8 @@
 // node tools/pass-length.mjs           (VERBOSE=1 lists every check)
 // node tools/pass-length.mjs --pins    prints this build's fingerprints with PASS_LEN on (ON) and off; GAME=<32643fa>/index.html node tools/pass-length.mjs --pins gives OFF
 process.env.SEED ??= '31';
-const { T, reseed, rndCalls, bot, ruckBeforeUseIt, getPastBefore } = await import('./harness.mjs');
+const { T, flickInputs, reseed, rndCalls, bot, ruckBeforeUseIt, getPastBefore } = await import('./harness.mjs');
+flickInputs();   // its pins are older than the runner's moves (MOVES.run, 24 Dec 2026)
 const before = fn => ruckBeforeUseIt(getPastBefore(fn));   // the ruck as it was before Use It and a won Get Past's old exit (MOVES.past off), both 19 Dec 2026
 const C = T.contact, S = T.sides, X = T.teams, D = T.debug, STEP = T.STEP, M = () => T.M, P = C.PASS_LEN;
 let passed = 0, failed = 0;

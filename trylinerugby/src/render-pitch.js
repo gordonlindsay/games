@@ -122,8 +122,9 @@ function drawPlayer(p, r) {
     ctx.fillStyle = C.head; ctx.beginPath(); ctx.arc(r*0.1 + lean*r*1.4, 0, r*0.4, 0, 7); ctx.fill();
   }
   ctx.restore();
-  if (p.fend > 0) {                                          // the fend: an arm out at the man he has just beaten, in his trim colour
-    const a = p.fendA, l = r*(0.9 + 0.5*(1 - p.fend/0.2));
+  const arm = runHand(p);
+  if (arm) {                                                 // the fend: an arm out at the man he has just beaten, or a Hand-Off held out, in his trim colour
+    const a = arm.a, l = r*(0.9 + 0.5*(1 - arm.u));
     ctx.strokeStyle = kit.trim; ctx.lineWidth = Math.max(2, r*0.22); ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(sx + Math.cos(a)*r*0.4, sy + Math.sin(a)*r*0.4); ctx.lineTo(sx + Math.cos(a)*l, sy + Math.sin(a)*l); ctx.stroke();
   }
@@ -228,6 +229,10 @@ function passArmsTrack() {                                 // once a frame: note
   if (b.state === 'held') { A.last = b.carrier; return; }
   if (A.last && b.state === 'air' && b.f && b.f.kind === 'pass') { A.p = A.last; A.at = M.rt; A.x1 = b.f.x1; A.y1 = b.f.y1; }
   A.last = null;
+}
+function artDummied(c, to, sy) {                           // a Dummy: the arms swing the pass out to that side and the ball stays (src/running-moves.js)
+  artStepped(c, sy, 'dummy');
+  const A = ART_ARMS; A.p = c; A.at = M.rt; A.x1 = to ? to.x : c.x - dirOf(c.team)*3; A.y1 = to ? to.y : c.y + sy*8;
 }
 function passArms(p, sx, sy, r, kit) {
   const A = ART_ARMS, u = (M.rt - A.at)/A.t;

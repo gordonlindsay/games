@@ -108,13 +108,22 @@ ok(STEP === 1/60, 'a step is still 1/60 of a simulated second');
       for (let i = 1; i <= 40 && m.phase === 'play'; i++) { inp.jy = 0.65*Math.min(1, i*(1000/60)/ramp); tick(1); if ((m.stats.steps || 0) > s0) return true; }
       return false;
     };
+    const K = T.contact.MOVES.run; K.on = false;           // the flick is the old input since 24 Dec 2026
     tick(1); out.t = {};
     for (const pace of [1, 0.88, 0.75]) { out.t[pace] = {}; for (const ramp of [60, 80, 100, 110, 120, 140]) { let n = 0; for (let ph = 0; ph < 8; ph++) if (fired(pace, ramp, ph)) n++; out.t[pace][ramp] = n; } }
+    K.on = true;                                           // the runner's moves (src/running-moves.js): the first push's longest, in frames of a real thumb
+    const pair = (pace, on, phase) => {
+      fired(pace, 1e9, phase);                             // the same carry, the stick held up the run
+      const c = T.M.players[3], hold = (x, y, n) => { for (let i = 0; i < n; i++) { inp.jx = x; inp.jy = y; tick(1); c.x = 40; c.y = 35; } };
+      hold(0, 0, 4); hold(0, 1, on); hold(0, 0, 4); hold(0, -1, 5); return !!T.M.stats.run_stepL;
+    };
+    out.p = {}; for (const pace of [1, 0.88, 0.75]) { out.p[pace] = {}; for (const on of [5, 10, 17, 22]) { let n = 0; for (let ph = 0; ph < 8; ph++) if (pair(pace, on, ph)) n++; out.p[pace][on] = n; } }
     X.MATCH_PACE.match = 0.88;
   `);
   for (const pace of [0.88, 0.75]) {
     ok(JSON.stringify(flick.t[pace]) === JSON.stringify(flick.t[1]), `at ${pace} the same thumb speeds fire a Side Step as at full pace (${JSON.stringify(flick.t[pace])}, ${JSON.stringify(flick.t[1])})`);
     ok(flick.t[pace][60] === 8 && flick.t[pace][110] === 0, `at ${pace} a real flick fires and a 110ms steer doesn't (${flick.t[pace][60]}, ${flick.t[pace][110]})`);
+    ok(flick.p[pace][5] === 8 && flick.p[pace][10] === 8 && flick.p[pace][17] === 0 && flick.p[pace][22] === 0 && flick.p[1][10] === 8 && flick.p[1][17] === 0, `and a runner's move at ${pace} takes the thumb it takes at full pace: a tap of 0.08 or 0.17s, never 0.28s or more (${JSON.stringify(flick.p[pace])}, ${JSON.stringify(flick.p[1])})`);
   }
   // a close-up moves on every frame, as open play does, and what is judged keeps the sim's own numbers
   const cut = (setup, read) => run(`

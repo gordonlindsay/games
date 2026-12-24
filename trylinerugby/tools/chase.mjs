@@ -19,7 +19,8 @@ process.env.SEED ??= process.argv.includes('--balance') ? '7' : '29';   // the b
 import { spawn } from 'node:child_process';
 import os from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-const { T, reseed, rndCalls, bot, LOCAL_ON, RERATE, LOCAL_CHILD, rerateProofs } = await import('./harness.mjs');
+const { T, flickInputs, reseed, rndCalls, bot, LOCAL_ON, RERATE, LOCAL_CHILD, rerateProofs } = await import('./harness.mjs');
+flickInputs();   // its pins are older than the runner's moves (MOVES.run, 24 Dec 2026)
 const STEP = T.STEP, M = () => T.M, X = T.teams, CH = T.chase;
 const args = process.argv.slice(2);
 let passed = 0, failed = 0, group = '';
@@ -314,7 +315,7 @@ const GP = T.contact.MOVES.past, GP0 = !!GP.on; GP.on = false;   // a won Get Pa
     let s = '', e = ''; p.stdout.on('data', d => { s += d; }); p.stderr.on('data', d => { e += d; });
     p.on('close', code => good(code ? 'failed: ' + e.trim().split('\n').pop() : s.trim()));
   });
-  const NEW_OFF = { SPACE:'{"on":false}', PASS_LEN:'{"on":false}' }, RUCK_OFF = { RUCKPICK:'{"on":false}', MOVES:'{"past":{"on":false}}', ...NEW_OFF };            // the ruck picker (1.10.1): off for every build before it (b4a25d5, wt/chase, 98e11c8), as in the children (offRun), and so is a won Get Past's old exit (MOVES.past, 2026-12-19); the 'ships' child keeps it on, as the game ships
+  const NEW_OFF = { SPACE:'{"on":false}', PASS_LEN:'{"on":false}' }, RUCK_OFF = { RUCKPICK:'{"on":false}', MOVES:'{"past":{"on":false},"run":{"on":false}}', ...NEW_OFF };            // the ruck picker (1.10.1): off for every build before it (b4a25d5, wt/chase, 98e11c8), as in the children (offRun), and so is a won Get Past's old exit (MOVES.past, 2026-12-19); the 'ships' child keeps it on, as the game ships
   const cut = LOCAL_CHILD ? null : Promise.all([child({ CHASE_LATE:'off', ...RUCK_OFF }), child({ CHASE_LATE:'off', CHASE:'{"react":0.2}', ...RUCK_OFF }), child({ CHASE_LATE:'off', ...NEW_OFF }, 'ships')]);
   const RP = T.contact.RUCKPICK, RP0 = !!(RP && RP.on); if (RP) RP.on = false;
   if (CLS) CLS.on = false;                                // the chase's own proof with the possession calls off: b4a25d5 with both off, wt/chase's pins with the chase alone

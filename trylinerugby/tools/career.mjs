@@ -14,7 +14,8 @@ import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { resultsServe } from './results-serve.mjs';
-const { T, reseed, rndCalls, bot, offRun, ruckpickProof, LOCAL_CHILD, withoutSpace, MORE_ON } = await import('./harness.mjs');
+const { T, flickInputs, reseed, rndCalls, bot, offRun, ruckpickProof, LOCAL_CHILD, withoutSpace, MORE_ON } = await import('./harness.mjs');
+flickInputs();   // its pins are older than the runner's moves (MOVES.run, 24 Dec 2026)
 const { readGameSource } = await import('./source.mjs');
 const C = T.career, X = T.teams, D = T.debug, L = T.careerLife, $ = id => document.getElementById(id);
 let passed = 0, failed = 0;

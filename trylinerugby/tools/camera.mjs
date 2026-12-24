@@ -201,8 +201,10 @@ const RING = 0.6, WHITE = 'rgba(244,241,232,.95)', frameLog = () => capture(() =
     clearInput();
     return stepped;
   };
+  const RUN = T.contact.MOVES.run; RUN.on = false;         // the flick is the old input since 24 Dec 2026; the runner's moves on every camera are tools/running-moves.mjs section 1
   fresh(3); ok(!gesture(false), 'behind: a forward push fires no Side Step');
   fresh(3); ok(gesture(true), 'behind: a sideways flick does');
+  RUN.on = true;
   S.cam = 0;
 }
 
@@ -688,7 +690,7 @@ D.view(844, 390);
   T.newMatch(0, 1, { halfLen:240, diff:1, headless:true, duels:'off', humans:[true, true], levels:[1, 1] }); D.setMode('match'); D.setTwo(true); D.pause(); ok($('pz-cam').hidden === true, 'Two Player: hidden'); D.resume(); D.setTwo(false);
   S.cam = 0; T.practice.start('pass'); D.renderHintSwitches(); ok($('pz-cam').hidden === true, 'Practice: hidden'); T.practice.leave();
   // a card already up redraws when the camera changes under it: its keys have moved
-  for (const [cur, topKeys, behindKeys] of [['step', />W<.*>S</, />A<.*>D</], ['dummy', />A</, />S</]]) {
+  for (const [cur, topKeys, behindKeys] of [['step', />W<.*>S</, />A<.*>D</], ['dummy', />S</, />D</], ['goose', />D</, />W</], ['hand', />A</, />S</]]) {
     const card = () => { D.updateHud(); return $('hc0-b').innerHTML; };
     fresh(0); inPlay(); D.setDev('kb'); const H = D.hintOpen()[0]; H.cur = cur; H.until = T.M.dclock + 3;
     ok(topKeys.test(card()), `${cur} on Top shows its keys`);

@@ -160,6 +160,7 @@ function maxSpeed(p) {
   if (sp > 0) f = Math.max(f, 1 + ((M.ball.carrier === p ? (M.kids ? SPRINT.kidsBall : (isHuman(p.team) ? SPRINT.mulBall : SPRINT.cpuBall)[levelOf(p.team)]) : SPRINT.mul[levelOf(p.team)]) - 1)*sp)*traitBurst(p, sp);   // a Burst sprints a little quicker. Kids keeps its own with-ball burst (kidsBall), and a CPU carrier the old table (cpuBall, 20 Dec 2026)
   if (p.stumble > 0) f *= p.stumbleMul || CONTACT.stumble[1];
   if (p.wf > 0) f *= RUCK.wf.mul;
+  f *= runPace(p);                                          // a runner's move: the goose step's burst, a mistimed one's cost (src/running-moves.js)
   if (M.career) f *= careerFade(p);                         // a career match: your player's stamina, late in the half
   return s*f;
 }

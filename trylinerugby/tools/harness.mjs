@@ -111,7 +111,7 @@ if (process.env.SEED) { seedState = +process.env.SEED >>> 0; Math.random = mulbe
    unless env says otherwise. */
 export async function offRun(fileUrl, env = {}) {
   const { spawnSync } = await import('node:child_process'), { fileURLToPath } = await import('node:url');
-  const out = spawnSync(process.execPath, [fileURLToPath(fileUrl)], { env:{ ...process.env, LOCAL:'{"on":false}', RUCKPICK:'{"on":false}', NAT_MORE:'{"on":false}', PASS_LEN:'{"on":false}', MOVES:'{"past":{"on":false}}', WORLD:'{"on":false}', LOCAL_CHILD:'1', ...env }, encoding:'utf8', maxBuffer:64*1024*1024 });
+  const out = spawnSync(process.execPath, [fileURLToPath(fileUrl)], { env:{ ...process.env, LOCAL:'{"on":false}', RUCKPICK:'{"on":false}', NAT_MORE:'{"on":false}', PASS_LEN:'{"on":false}', MOVES:'{"past":{"on":false},"run":{"on":false}}', WORLD:'{"on":false}', LOCAL_CHILD:'1', ...env }, encoding:'utf8', maxBuffer:64*1024*1024 });
   const lines = ((out.stdout || '') + (out.stderr || '')).trim().split('\n').filter(Boolean);
   return { last:(out.stdout || '').trim().split('\n').filter(Boolean).pop() || '', fails:lines.filter(l => /^FAIL|Error/.test(l)), status:out.status };
 }
@@ -203,6 +203,11 @@ export const ruckBeforeUseIt = fn => (...a) => { const R = T.contact && T.contac
    build and claimed draw for draw holds only with the old exit: getPastBefore(fn) is fn, run with MOVES.past off, what MOVES='{"past":{"on":false}}'
    gives. Pins of the game as it ships are re-pinned. */
 export const getPastBefore = fn => (...a) => { const X = T.contact && T.contact.MOVES && T.contact.MOVES.past, was = X && X.on; if (X) X.on = false; try { return fn(...a); } finally { if (X) X.on = was; } };
+/* The runner's moves (24 Dec 2026, MOVES.run in src/duels.js) took the place of the flick and the pull back at every level, so
+   every match the bot plays moves: its swerves no longer make Side Steps. flickInputs() turns MOVES.run off for the rest of the process, what
+   MOVES='{"run":{"on":false}}' gives, which is c23dc3a draw for draw (tools/running-moves.mjs section 8). A tool whose pins are older calls
+   it first, so each pin holds as it was taken and none was re-pinned. The game as it ships is pinned in tools/running-moves.mjs. */
+export const flickInputs = () => { const X = T.contact && T.contact.MOVES && T.contact.MOVES.run, H = T.traits && T.traits.TRAIT && T.traits.TRAIT.handoff; if (X) X.on = false; if (H && 'minis' in H) H.minis = true; };   // and the Hand-Off star back in Minis, with its Fend: the same pins are older than its going too
 // The old one-player fingerprints predate team tactics and adaptive cover. Restore those
 // match options after the UI starts a pinned match, before the first tick. Each new match sets its own options.
 export function historicalOpposition() {
