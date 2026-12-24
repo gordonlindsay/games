@@ -500,9 +500,10 @@ function hcMood(hc, s) {
   const men = hcSquadMen(hc), c = s ? hcMan(hc, s.c) : null;
   return men.length ? (men.reduce((a, m) => a + m.form, 0) + (c ? c.form : 0))/(men.length + (c ? 1 : 0)) : 0;
 }
-/* The mood a Test kicks off with: the squad's (hcMood) and the carry from your last full-time words (hc.talk.v), one sum held to -1 to 1,
+/* The mood a Test kicks off with: the squad's (hcMood), the carry from your last full-time words (hc.talk.v) and, at a club, what the ticket
+   price does to a home crowd (clubTixMood, src/club-works.js), one sum held to -1 to 1,
    so its part in every ability stays within HC.mood. */
-const hcMoodNow = (hc, s) => clamp(hcMood(hc, s) + hcTalkV(hc), -1, 1);
+const hcMoodNow = (hc, s) => clamp(hcMood(hc, s) + hcTalkV(hc) + (hcIsClub(hc) ? clubTixMood(hc) : 0), -1, 1);
 /* The seven's abilities with the mood they kick off with, or with mood (-1 to 1) where one is given: a half-time talk's, for what is left
    of a Test left after it (hcResolveLive). */
 function hcBlend(hc, s, mood = null) { hc = hc || hcJob(); s = s || hcSheet(hc); const men = hcSheetMen(hc, s); return hcBlendOf(men.xi, men.c, Number.isFinite(mood) ? clamp(mood, -1, 1) : hcMoodNow(hc, s)); }

@@ -215,7 +215,7 @@ function clubCardHtml(job) {
 function clubCashHtml(job) {
   if (!clubHasMoney(job)) return '';
   const moved = clubLedgerNet(job.ledger);
-  return `<button class="hk-target cb-cash${job.funds < 0 ? ' red' : ''}" id="cb-money"><span class="lbl">${T_('Money')}</span><b data-fit>${clubCoin(job.funds)}</b>${moved ? `<span class="cb-moved${moved < 0 ? ' down' : ''}" aria-label="${esc(T_('This Season') + ' ' + clubMoneySigned(moved))}">${esc(clubMoneySigned(moved))}</span>` : ''}</button>`;   // no change yet, no figure
+  return `<button class="hk-target cb-cash${job.funds < 0 ? ' red' : ''}" id="cb-money"><span class="lbl">${T_('Money')}</span><b data-fit>${clubCoin(job.funds)}</b>${moved ? `<span class="cb-moved${moved < 0 ? ' down' : ''}" aria-label="${esc(T_('This Season') + ' ' + clubMoneySigned(moved))}">${esc(clubMoneySigned(moved))}</span>` : ''}</button>${clubMoneyBand(job) === 'full' ? `<button class="hk-target cb-cash cb-tix" id="cb-tix"><span class="lbl" data-fit>${T_('Tickets')}</span><b data-fit>${T_(WK_PRICES[clubTix(job)])}</b></button>` : ''}`;   // no change yet, no figure; beside it the ticket price (src/ui-club-works.js)
 }
 /* This season's record: your games in the results so far. */
 function clubTotals(job) {
@@ -239,7 +239,7 @@ clubTap('cb-play', () => cbAt, () => clubNextGo());
 clubTap('cb-squad', () => cbAt, () => hcSquadOpen('view'));
 clubTap('cb-table', () => cbAt, () => clubTableOpen());
 clubTap('cb-info', () => cbAt, () => clubInfoOpen());
-$('cb-card').addEventListener('click', e => { if (e.target.closest('#cb-money') && !careerTapEarly(e, cbAt)) clubMoneyShow('hub'); });   // the card's money (drawn with it)
+$('cb-card').addEventListener('click', e => { if (e.target.closest('#cb-money') && !careerTapEarly(e, cbAt)) clubMoneyShow('hub'); else if (e.target.closest('#cb-tix') && !careerTapEarly(e, cbAt)) clubWorksOpen('hub'); });   // the card's money and tickets (drawn with it)
 clubTap('cb-skip', () => cbAt, () => hcSkipOpen());
 clubTap('cb-back', () => cbAt, () => manageOpen('club'));
 $('cb-reset').addEventListener('click', e => {          // a second tap ends the club, as Head Coach's Start Fresh
