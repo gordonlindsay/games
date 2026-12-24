@@ -17147,7 +17147,7 @@ const DUMMY = { drift:[0.35, 0.40, 0.45], fake:[0, 0.15, 0.30] };               
 const MOVES = {
   step:{ win:4, rise:0.45, L:0.45, mag:0.6, rearm:0.3, range:4, since:0.10, side:0.35, push:5, odds:0.65, cpuPush:4 },
   dummy:{ fwd:0.7, hold:0.20, back:0.3, drop:0.15, ret:0.30, on:0.6, range:[1.5, 9], cd:2.5, bite:[0.9, 0.75, 0.6], drift:0.6, wf:0.5, tcd:0.4, shove:3, cpu:[0, 0, 0.04], cpuRange:[2.5, 7] },
-  run:{ on:true, push:0.65, cone:0.8, ease:0.35, tap:0.22, gap:0.25, since:0.10, look:0.6, cd:1.5, thumb:{ still:14, settle:0.08, stop:0.12, past:8, keep:1 }, feet:0.87, mild:{ tap:0.30, gap:0.40, cost:0.5, feet:0.95 },
+  run:{ on:true, push:0.65, cone:0.8, ease:0.35, tap:0.22, gap:0.25, since:0.10, look:0.6, cd:1.5, thumb:{ still:14, settle:0.08, stop:0.12, past:8 }, feet:0.87, mild:{ tap:0.30, gap:0.40, cost:0.5, feet:0.95 },
     goose:{ range:8, cos:0.6, moving:3, beat:[0.8, 0.65, 0.5], pace:0.05, wf:0.6, tcd:0.5, stutter:0.16, slow:0.75, risk:1.25, burst:1.10, secs:0.9 },
     hand:{ reach:3, hold:0.6, secs:0.5, late:0.4, odds:0.6, pow:0.06, slow:0.92, risk:1.2 },
     step:{ push:5, line:[1.2, 4.5], wide:1.4, beat:[0.7, 0.55, 0.4], wf:0.4, tcd:0.25, into:0.4, risk:1.4, slow:0.88, secs:0.6 },
@@ -17158,7 +17158,7 @@ const MOVES = {
 /* MOVES.run: the runner's moves, two quick pushes each (src/running-moves.js, 24 Dec 2026). push, cone, ease, tap, gap: how a push and a
    pair are read. since: his first moments on the ball. look: how far back the pace he keeps is taken from. cd: seconds between moves.
    thumb: on the glass a push is read from where the thumb is held and from the ring's middle (runThumb): still, px it may drift and be at
-   rest; settle, seconds at rest before a first push counts; stop, seconds in the middle before it is held there; past, px beyond the one that going to it from the other is a push; keep, seconds the old hold is remembered.
+   rest; settle, seconds at rest before a first push counts; stop, seconds in the middle before it is held there; past, px beyond the one that going to it from the other is a push.
    feet: a computer-run defender's tackle on your carrier holds this much as often. The old flick went off by itself about 20 times a match
    whenever a runner swerved near a tackler, so without it a player who makes no move would lose more than he does today.
    mild: the youngest's own tap, gap and feet, and the share of every cost they pay. hand.reach, hold: the gentle one, where the rules have no fend.
@@ -19125,7 +19125,7 @@ function runDummyTo(c, sy) {                               // the nearest team-m
 function runDummy(c, r) {
   const to = runDummyTo(c, r.s), k = 'sold' + c.team, was = M.stats[k] || 0, shown = dummyPass(c, to, r.e);
   r.lost = (M.stats[k] || 0) === was; c.dumAt = M.dclock;  // the try replay and the booth read a Dummy from this
-  if (!shown) { sfx('whoosh'); if (pressure(c) < MOVES.dummy.range[1]) tag(K_('Not Fooled'), c.x, c.y); }   // nobody there to pass to: nobody believes it
+  if (!shown) { sfx('whoosh'); if (to && !runMen(c, MOVES.dummy.range[1], o => !ringed(o)).length) tag(K_('Dummy'), c.x, c.y); else if (pressure(c) < MOVES.dummy.range[1]) tag(K_('Not Fooled'), c.x, c.y); }   // nobody there to pass to: nobody believes it
   sfx('pass', 0.6); artDummied(c, to, r.s);
 }
 function runGentle(c) {                                    // rules with no fend (Junior, src/data.js; no match plays them yet): the open hand keeps the nearest man in front off for a moment. Nobody is knocked or falls
@@ -19194,9 +19194,9 @@ function runThumb(inp, G, fresh, pk, dirs) {
     A = G.thumb = { no:inp.grabs, H, R, S:{ ...H }, st:0, atH:0, atR:0, off:fresh && far(H, R) > K.still ? 9 : 0, h:reader(!fresh), r:reader(!fresh) };
     A.h.last = A.r.last = was;
   }
-  const P = { x, y }, ring = { x:inp.ox, y:inp.oy }, left = () => { A.old = A.H; A.oldT = G.t; };
+  const P = { x, y }, ring = { x:inp.ox, y:inp.oy };
   if (far(P, A.S) > K.still) { A.S = P; A.st = 0; } else A.st += stepGap;
-  if (A.st > tap && far(A.S, A.H) > K.still) { left(); A.H = P; A.h = reader(false); A.r = reader(false); A.atH = 0; }      // held here now, and what the middle read of the way here was no push
+  if (A.st > tap && far(A.S, A.H) > K.still) { A.H = P; A.h = reader(false); A.r = reader(false); A.atH = 0; }      // held here now, and what the middle read of the way here was no push
   if (far(P, A.H) <= K.still) { A.atH += stepGap; A.offH = 0; } else { A.atH = 0; A.offH = (A.offH || 0) + stepGap; }
   if (A.atH >= K.settle) A.h.arm = true; else if (A.offH > tap) A.h.arm = false;
   A.away = A.atH || A.atR ? 0 : (A.away || 0) + stepGap;
@@ -19204,13 +19204,15 @@ function runThumb(inp, G, fresh, pk, dirs) {
   if (far(P, A.R) <= K.still) {
     A.atR += stepGap;
     if (A.off > tap || A.atR >= K.settle) A.r.arm = true;
-    if (A.atR >= K.stop) { A.off = 0; if (far(A.H, A.R) > K.still) { left(); A.H = { ...A.R }; A.h = reader(true); } }
+    if (A.atR >= K.stop) { A.off = 0; if (far(A.H, A.R) > K.still) { A.H = { ...A.R }; A.h = reader(true); } }
   } else { if (A.atR) A.off = 0; A.atR = 0; A.off += stepGap; if (A.off > tap) A.r.arm = false; }
   inp.bx = A.H.x; inp.by = A.H.y;
   const read = (g, O, Q, p) => {                           // where p is from O, as the stick would have it; nothing on the way to Q
     const dx = p.x - O.x, dy = p.y - O.y, m = hyp(dx, dy), q = far(O, Q); g.t = G.t;
-    g.out = Math.max(g.out, m); if (m <= Math.max(K.still, g.out*0.35)) { g.home = true; g.out = m; }   // back where these pushes start from, near enough for how far out it went
-    if (q > K.still && m > 0) { const a = (dx*(Q.x - O.x) + dy*(Q.y - O.y))/q; if (a >= MOVES.run.cone*m && a < q + K.past) { if (g === A.r && a > q - K.still && !A.over) A.to = { t0:A.to ? A.to.t0 : G.t, t1:G.t, x:dx/m, y:dy/m, arm:A.to ? A.to.arm : g.arm }; return runFeed(g, 0, 0); } }
+    // back where these pushes start from, near enough for how far out it went: judged on the way from the last sample, as one fast sweep jumps the middle between two frames
+    const w0 = g.at || { x:dx, y:dy }, sx = dx - w0.x, sy = dy - w0.y, l2 = sx*sx + sy*sy, k = l2 ? clamp(-(w0.x*sx + w0.y*sy)/l2, 0, 1) : 0, near = hyp(w0.x + sx*k, w0.y + sy*k);
+    g.at = { x:dx, y:dy }; g.out = Math.max(g.out, m); if (near <= Math.max(K.still, g.out*0.35)) { g.home = true; g.out = m; }
+    if (q > K.still && m > 0) { const a = (dx*(Q.x - O.x) + dy*(Q.y - O.y))/q; if (a >= MOVES.run.cone*m && a < q + K.past) { if (g === A.r && a > q - K.still && !A.over && q >= MOVES.run.push*STICK_R) A.to = { t0:A.to ? A.to.t0 : G.t, t1:G.t, x:dx/m, y:dy/m, arm:A.to ? A.to.arm : g.arm }; return runFeed(g, 0, 0); } }
     if (g === A.r && m > K.still) { A.to = A.wait = null; A.over = true; }   // further, or another way: a push of its own, all the way back
     const w = dirs({ x:dx/Math.max(STICK_R, m), y:dy/Math.max(STICK_R, m) }); return runFeed(g, w.x, w.y);
   };
@@ -19222,11 +19224,10 @@ function runThumb(inp, G, fresh, pk, dirs) {
     if (was) { if (RUN_PAIR[was.dir + dir] && was.t1 - was.t0 <= tap && to.t0 - was.t1 <= runTime('gap')) A.wait = was.dir + dir; g.last = null; }
     else if (to.arm) { g.last = { dir, t0:to.t0, t1:to.t1, key:false }; g.arm = false; }
   };
-  // resting in the middle: only the middle is read, and where he held it until a second ago is still the other place (a phone that stalls makes a pull back to the middle look like a rest there)
-  const mid = far(A.H, A.R) <= K.still, Q = mid && A.old && G.t - A.oldT < K.keep ? A.old : A.H;
+  const mid = far(A.H, A.R) <= K.still;                    // he rests it in the middle: that is where he holds it now, and only the middle is read
   let a = null, b = null;
-  if (pk && pk.at && far(pk.at, P) > 0.15*STICK_R) { a = mid ? null : read(A.h, A.H, A.R, pk.at); b = read(A.r, A.R, Q, pk.at); }   // a flick over between two steps: its furthest point first
-  a = (mid ? null : read(A.h, A.H, A.R, P)) || a; b = read(A.r, A.R, Q, P) || b; there();
+  if (pk && pk.at && far(pk.at, P) > 0.15*STICK_R) { a = mid ? null : read(A.h, A.H, A.R, pk.at); b = read(A.r, A.R, A.H, pk.at); }   // a flick over between two steps: its furthest point first
+  a = (mid ? null : read(A.h, A.H, A.R, P)) || a; b = read(A.r, A.R, A.H, P) || b; there();
   if (!a && !b && A.wait && A.atR >= K.settle) { b = A.wait; A.wait = null; }
   if (!a && !b) return null;
   for (const g of [A.h, A.r]) { g.last = null; if (g.cur) g.cur.used = true; }
@@ -19241,11 +19242,11 @@ function runGesture(t) {                                   // one human side, on
   const carrying = M.phase === 'play' && !!c && b.state === 'held' && b.carrier === c && !c.bind && !inp.aDown && !inp.bDown && !S.charging;
   if (!carrying) { G.who = null; return; }
   const d = dirOf(t), fresh = G.who !== c || G.n !== M.stepN - 1, tn = stickTurn(inp.seat), turn = p => (tn ? { x:-p.y*tn, y:p.x*tn } : p);
-  G.touch = inp.stickId != null && !inp.keys.size;
+  G.touch = !inp.keys.size && (inp.stickId != null || !!(pk && pk.at && G.thumb && G.thumb.no === inp.grabs));   // a thumb lifted since the last step still made its last movement
   const j = inp.world(), stick = !inp.keys.size && !G.touch;
-  if (G.thumb && inp.stickId == null) runLift(G);
+  if (G.thumb && inp.stickId == null && !G.touch) runLift(G);
   if (fresh) {                                             // a new carry: whatever is already pushed or held is where he starts from, never a tap
-    G.who = c; pk = null; G.last = null; G.cur = null; G.V.length = 0; G.keys = new Set(inp.keys);
+    G.who = c; pk = null; G.last = G.cur = G.via = G.past = null; G.V.length = 0; G.keys = new Set(inp.keys);
     if (stick) runFeed(G, j.x*d, j.y*d);
     if (G.cur) G.cur.used = true;
   }
@@ -34754,7 +34755,7 @@ function r3Man(track, at, after, ball, line = null, loose = null) {
    Drawing only: no random number, no player, clock or camera of the match is touched. REPLAY3D={"on":false} draws every replay as before. */
 const REPLAY3D = { on:true, drop:42, slow:75, rest:20000 };  // drop: milliseconds a frame past which the picture is made smaller. Low Power Mode holds an iPhone to 33, and that is not slow. slow: milliseconds a frame, at the smallest size, past which this phone keeps the 2D replay. rest: how long an unwatched replay keeps its memory
 // REPLAY3D_TUNE
-const R3 = { gl:null, canvas:null, off:false, lost:0, shots:new WeakMap(), scale:0, pace:0, last:0, gaps:[], rest:0, why:'' };
+const R3 = { gl:null, canvas:null, off:false, lost:0, shots:new WeakMap(), scale:0, pace:0, last:0, gaps:[], rest:0, making:null, why:'' };
 const R3_SCALES = [1, 0.8, 0.62, 0.5];
 
 /* ---------- small sums ---------- */
@@ -35103,7 +35104,7 @@ function r3Close() {
   const gl = R3.gl;
   clearTimeout(R3.rest); R3.rest = 0;
   if (!gl) return;
-  R3.gl = null; R3.stage = null;
+  R3.gl = null; R3.stage = null; R3.making = null;
   try { gl.getExtension('WEBGL_lose_context')?.loseContext(); } catch (e) { /* it has gone already */ }
   if (R3.canvas) R3.canvas.width = R3.canvas.height = 1;
   R3.canvas = null;
@@ -35177,16 +35178,28 @@ const R3_SKIES = {
   night:{ top:'#040d1d', low:'#1d3350', cloud:0, sun:[1.55, 1.64, 1.76], sky:[0.27, 0.35, 0.50], bounce:[0.07, 0.13, 0.09], fog:0.0009, shade:0.8, stand:[0.30, 0.36, 0.48], rim:1.0 },
 };
 const R3_SHADOW = 1536;
-function r3Stage(shot) {                                    // everything that stands still for a match in one weather: made once
+/* everything that stands still for a match in one weather: made once. All at once when a picture needs it now; or, as a match begins, a piece a
+   frame (s3Warm, src/scenes-3d.js), so that no frame waits for the whole of it. One begun that way is finished by whoever needs it first. */
+function r3Stage(shot) { const steps = r3StageSteps(shot); let s; do s = steps.next(); while (!s.done); return s.value; }
+function* r3StageSteps(shot) {
+  const begun = R3.making;
+  if (begun) { R3.making = null; if (begun.gl === R3.gl) { let s; do s = begun.steps.next(); while (!s.done); } }
   const gl = R3.gl, venue = turfVenue(), key = [shot.weather, venue, M.kit[0].fill, M.kit[1].fill, lockerBall()?.id].join();
   let s = R3.stage;
   if (s && s.match === M && s.key === key) return s;
-  const programs = s ? s.programs : Object.fromEntries(Object.entries(R3_SHADERS).map(([k, v]) => [k, r3Program(gl, v)]));
+  let programs = s && s.programs;
+  if (!programs) { programs = {}; for (const [k, v] of Object.entries(R3_SHADERS)) { programs[k] = r3Program(gl, v); yield; } }
   if (s) { for (const t of [s.kit, s.num, s.set, s.turf]) if (t) gl.deleteTexture(t); for (const b of [s.ground, s.ball]) { gl.deleteVertexArray(b.vao); gl.deleteBuffer(b.buf); } }
-  const night = shot.weather === 'night', G = r3Ground(venue, night), turf = turfImage(shot.weather);
+  const night = shot.weather === 'night', G = r3Ground(venue, night); yield;
+  const ground = r3Buffer(gl, G.data, [3, 3, 3, 3]), ball = r3Buffer(gl, r3BallMesh(), [3, 3, 3, 3]); yield;
+  const turf = turfImage(shot.weather); yield;
+  const grass = turf ? r3Texture(gl, turf) : null; yield;
+  const shirts = r3KitPicture(); yield;
+  const kit = r3Texture(gl, shirts), num = r3Texture(gl, r3NumberPicture()); yield;
+  const sheet = r3SetPicture(night); yield;
+  const set = r3Texture(gl, sheet, { wrap:true }); yield;
   const next = { match:M, key, programs, venue, night, lights:G.lights, stand:G.stand, meshes:s ? s.meshes : new Map(),
-    ground:r3Buffer(gl, G.data, [3, 3, 3, 3]), ball:r3Buffer(gl, r3BallMesh(), [3, 3, 3, 3]),
-    kit:r3Texture(gl, r3KitPicture()), num:r3Texture(gl, r3NumberPicture()), set:r3Texture(gl, r3SetPicture(night), { wrap:true }), turf:turf ? r3Texture(gl, turf) : null };
+    ground, ball, kit, num, set, turf:grass };
   next.sheet = s ? s.sheet : r3Buffer(gl, new Float32Array([-140, -140, 260, -140, 260, 210, -140, -140, 260, 210, -140, 210]), [2]);
   next.square = s ? s.square : r3Buffer(gl, new Float32Array([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1]), [2]);
   if (s) { next.shadow = s.shadow; next.shadowTo = s.shadowTo; }
@@ -35366,7 +35379,7 @@ function r3Draw(progress, shot) {
    Without WebGL 2, on a slow phone, in Train Skills: the 2D close-up, and no ruck shown. SCENE3D.on = false is the game before this file. */
 const SCENE3D = { on:true, ruck:true, gap:45, kept:1, steal:1.95, clear:1.75 };   // gap: match seconds between two rucks shown. kept: how many held rucks a half are shown (every steal is, the gap allowing). steal, clear: seconds each is on the screen
 // SCENE3D_TUNE
-const S3 = { ruck:null, last:-1e9, half:0, kept:0, match:null, warm:null, at:0, cut:null };
+const S3 = { ruck:null, last:-1e9, half:0, kept:0, match:null, warm:null, steps:null, from:0, gl:null, at:0, cut:null };
 const s3Can = () => SCENE3D.on && REPLAY3D.on && !R3.off && !!M && !!dayCurrent() && M.players.length <= 16;
 const s3Keeps = () => SCENE3D.on && !!dayCurrent();         // a match being played keeps the 3D ground in memory between its close-ups
 const s3Busy = () => !!S3.ruck || !!M?.cut?.duel;
@@ -35641,16 +35654,30 @@ function s3Duel(c, t, P, Pl, cam) {
   ctx.restore();
   return true;
 }
-/* The first 3D picture of a match makes its shaders and its ground, which takes a moment: at the first quiet one, never as a ring closes */
-function s3Warm() {
-  if (S3.warm === M || !s3Can() || M.phase === 'play' || M.cut || M.paused) return;
-  S3.warm = M;
+/* The first 3D picture of a match makes its shaders, its ground and its men, which takes a moment. It is done ahead, in the quiet before play: a
+   little after the match comes up and a piece a frame, so neither the press that starts it nor any frame after waits for the whole (24 Dec 2026: it
+   was all done on a match's first frame, about 0.15 s of it on the checks' software graphics). Play begun before it is done: it goes on at the next
+   quiet moment, and a scene wanted sooner makes what is left at once (r3Stage). */
+function* s3WarmSteps() {
   if (!r3Open()) return;
-  try {
-    const shot = { weather:matchConditions(), art:M.players.map(() => ({ wearShot:0 })) }, men = M.players.map(p => s3Man(p, { x:p.x, y:p.y, yaw:0, v:0 })), ball = [60, 1, 35];
-    for (const p of M.players) { const l = lookOf(p); s3Clips(r3Body(artBuild(l.b), l.g)); }
-    r3PaintFrame(shot, { men, ball, axis:[1, 0, 0], spin:0, held:1, cam:{ eye:[52, 3, 35], at:[60, 1, 35], fov:0.8 }, way:[1, 1], keep:-1, time:0, cheer:0 });
-  } catch (e) { const off = ++R3.lost > 2; r3Fail(e); R3.off = off; }
+  yield;
+  const shot = { weather:matchConditions(), art:M.players.map(() => ({ wearShot:0 })) }, stage = r3StageSteps(shot), first = stage.next();
+  if (!first.done) { const mine = R3.making = { gl:R3.gl, steps:stage }; yield; while (R3.making === mine) { if (stage.next().done) { if (R3.making === mine) R3.making = null; } yield; } }
+  const gl = R3.gl, men = [];
+  for (const p of M.players) { men.push(s3Man(p, { x:p.x, y:p.y, yaw:0, v:0 })); const l = lookOf(p); s3Clips(r3Body(artBuild(l.b), l.g)); if (men.length%2 === 0) yield; }
+  const S = r3Stage(shot);                                  // done already, unless something else was drawn in between
+  for (const m of men) if (!S.meshes.has(m.body.key)) { r3Mesh3(gl, S, m.body.key, () => r3BodyMesh(m.body)); yield; }
+  for (const { hair } of S.men) if (!S.meshes.has('hair.' + hair)) { r3Mesh3(gl, S, 'hair.' + hair, () => r3HairMesh(hair)); yield; }
+  r3PaintFrame(shot, { men, ball:[60, 1, 35], axis:[1, 0, 0], spin:0, held:1, cam:{ eye:[52, 3, 35], at:[60, 1, 35], fov:0.8 }, way:[1, 1], keep:-1, time:0, cheer:0 });
+}
+const S3_WARM = 450;                                        // milliseconds after a match comes up before it begins: past the press that started it, and a double tap's second
+function s3Warm() {
+  if (S3.warm === M && !S3.steps) return;
+  if (!s3Can() || M.phase === 'play' || M.cut || M.paused) return;
+  if (S3.warm !== M) { S3.warm = M; S3.steps = s3WarmSteps(); S3.from = performance.now() + S3_WARM; S3.gl = null; }
+  if (performance.now() < S3.from) return;
+  if (S3.gl && S3.gl !== R3.gl) { S3.steps = null; return; }   // the phone took the memory back part of the way: made when it is wanted
+  try { if (S3.steps.next().done) S3.steps = null; S3.gl = R3.gl; } catch (e) { S3.steps = null; const off = ++R3.lost > 2; r3Fail(e); R3.off = off; }
 }
 
 /* ---------- a stolen ruck ----------
@@ -35701,11 +35728,14 @@ function s3RuckFrame(S, t) {
 }
 function s3End() { if (!S3.ruck) return; S3.ruck = null; document.body?.classList?.remove('md-watching'); for (const inp of inputs) { inp.aPressed = inp.bPressed = inp.cPressed = false; inp.flick = 0; inp.pk = inp.gest = null; } }   // a tap that skipped it is not a pass
 /* A frame of it, from the game's own loop: true while the world holds. A press skips it; a pause, or a phone that can't draw it, ends it */
-/* The buttons are out of sight while it shows, so a tap or a click anywhere is the press that skips it. No control hears that one: it is not a pass, a kick or a sprint held down. */
-if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('pointerdown', e => {
+/* The buttons are out of sight while it shows, so a tap or a click anywhere is the press that skips it. No control hears that one: it is not a pass, a kick or a sprint held down.
+   A thumb put down on the stick's side still takes the stick (as zone's own pointerdown does, src/input-touch.js): it is steering when the scene ends, not dead until it lifts. */
+if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('pointerdown', e => {   // the document's, so after the window's own (a finger the page lost, src/input-touch.js), which would take this one for a stale hold
   const S = S3.ruck; if (!S || !S.t) return;
   if (S.t > 0.35) S.press = true;                           // one already on its way as the scene came up is not a skip
   if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation();
+  const z = zone.getBoundingClientRect(); if (e.clientX < z.left || e.clientX > z.right || e.clientY < z.top || e.clientY > z.bottom) return;
+  if (input.stickId === null) grabStick(e); else input.stickNo = fingerOf(e);   // a second finger there, the first still down: turned away, as ever
 }, true);
 function s3Hold(dt) {
   s3Warm();

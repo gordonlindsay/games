@@ -92,7 +92,7 @@ section('4 what each move does', () => {
   const odds = (s, q = s.q) => C.tackleChance(q, s.c, 'contact'), base = o => { const s = stage(0, o); return odds(s); };   // 'contact': feet (below) is an AI tackler's alone
   { const b0 = K.goose.beat, pace = C.maxSpeed(stage().c), was = base({ gap:5 }); K.goose.beat = [1, 1, 1];
     const s = stage(0, { gap:1, dy:6, qv:[6, -3] }); push(s, 'uu'); ok(s.q.wf > K.goose.wf - 0.1 && s.m.tags.some(t => t.text === 'Goose Step'), `Goose Step: a man coming across is wrong-footed and it says so (wf ${s.q.wf.toFixed(2)})`);
-    ok(C.maxSpeed(s.c) < pace, 'he stutters first'); s.step(1, 0, 12); ok(near(C.maxSpeed(s.c)/pace, K.goose.burst, 1e-6), `then bursts x${K.goose.burst}`);
+    ok(C.maxSpeed(s.c) < pace, 'he stutters first'); s.step(1, 0, 12); ok(near(C.maxSpeed(s.c)/pace, K.goose.burst, 1e-3), `then bursts x${K.goose.burst} (a hair less, this far into the match)`);
     const f = stage(0, { gap:5, qv:[-5, 0] }); push(f, 'uu', 5, 3); ok(f.q.wf <= 0 && !f.m.tags.some(t => t.text === 'Goose Step'), 'a man square in front is not fooled by it, and it has no name to call');
     ok(near(odds(f)/was, K.goose.risk, 1e-6), `and tackles him x${K.goose.risk} in the stutter`); K.goose.beat = b0; }
   { const was = base({ gap:2 }), behind = base({ gap:-2 }), s = stage(0, { gap:2 }); push(s, 'dd'); ok(odds(s) < was*0.8, `Hand-Off: a tackle from the front holds less (${was.toFixed(2)} to ${odds(s).toFixed(2)})`);
@@ -177,8 +177,9 @@ section('8 the switch and the CPU', () => {
    start (where it is held, or the ring's middle after 0 to 0.3s there) x every pair x 45 to 110px x 50 to 110ms a leg x 30 to 120Hz x Adults
    and Kids, 13,392 in all; THUMB=1 does the lot, about two minutes, and without it every 11th */
 const SV = { u:[0, -1], d:[0, 1], l:[-1, 0], r:[1, 0] }, ZONE = document.getElementById('zone'); let finger = 5000;
-const HIST = { 'just down':[[0, 0]], 'forward 45':[[0, -45]], 'forward 90':[[0, -90]], 'right 45':[[45, 0]], 'left 45':[[-45, 0]], diagonal:[[34, -34]], 'a long drift':[[60, -60], [-70, -50], [20, -45]] };
-function thumb({ kids, hist, from, px, leg, hz, pair, stall = 0 }) {
+const SWEEP = 0.99;
+const HIST = { 'just down':[[0, 0]], 'forward 45':[[0, -45]], 'forward 60':[[0, -60]], 'forward 90':[[0, -90]], 'back 45':[[0, 45]], 'right 45':[[45, 0]], 'left 45':[[-45, 0]], diagonal:[[34, -34]], 'a long drift':[[60, -60], [-70, -50], [20, -45]] };
+function thumb({ kids, hist, from, px, leg, hz, pair, stall = 0, end = 'back', sweep = false }) {
   const s = stage(0, kids ? { kids:true } : {}), inp = s.inp, id = ++finger; let x = 120, y = 250, clock = 0, sent = 0;
   inp.jx = inp.jy = 0; inp.gest = null;
   const path = pts => {                                    // [x, y, secs] each, on one clock, so a leg is never rounded up to a step
@@ -190,20 +191,43 @@ function thumb({ kids, hist, from, px, leg, hz, pair, stall = 0 }) {
   for (const [a, b] of HIST[hist]) path([[120 + a, 250 + b, HIST[hist].length > 1 ? 0.4 : 0.15]]);
   path([[x, y, 0.45]]);
   let c = [x, y]; const pts = []; if (from >= 0) { c = [inp.ox, inp.oy]; pts.push([...c, 0.07]); if (from) pts.push([...c, from]); }
-  for (const p of pair) pts.push([c[0] + SV[p][0]*px, c[1] + SV[p][1]*px, leg], ...(stall ? [[c[0] + SV[p][0]*px, c[1] + SV[p][1]*px, stall]] : []), [...c, leg]);
-  path([...pts, [...c, 0.4]]); ZONE.fire('pointerup', { pointerId:id }); return s.fired();
+  if (sweep) { const [p, q] = pair, at = v => [c[0] + SV[v][0]*px, c[1] + SV[v][1]*px]; pts.push([...at(p), leg], [...at(q), 2*leg], [...c, leg]); } else for (const p of pair) pts.push([c[0] + SV[p][0]*px, c[1] + SV[p][1]*px, leg], ...(stall ? [[c[0] + SV[p][0]*px, c[1] + SV[p][1]*px, stall]] : []), [...c, leg]);
+  if (end !== 'back') pts.pop();                           // the second push is held, to run on, or lifted from there
+  if (end === 'on') { const p = pts.at(-1); path([...pts, [p[0], p[1], 0.4]]); } else if (end === 'back') path([...pts, [...c, 0.4]]); else { path(pts); ZONE.fire('pointermove', { pointerId:id, clientX:x, clientY:y }); }
+  ZONE.fire('pointerup', { pointerId:id }); if (end === 'lift') for (let i = 0; i < 20; i++) { s.put(); T.update(STEP); } return s.fired();
+}
+function rest({ kids, off, shake, a, hold }) {             // run forward, ease off to `off` px from the ring's middle, and leave it there 2s, shaking
+  const s = stage(0, kids ? { kids:true } : {}), inp = s.inp, id = ++finger, go = (x, y) => { ZONE.fire('pointermove', { pointerId:id, clientX:x, clientY:y }); s.put(); T.update(STEP); }; inp.jx = inp.jy = 0; inp.gest = null;
+  ZONE.fire('pointerdown', { pointerId:id, clientX:120, clientY:250 }); for (let i = 1; i <= 8; i++) go(120, 250 - hold*i/8); for (let i = 0; i < 30; i++) go(120, 250 - hold);
+  const X = inp.ox + off*Math.cos(a), Y = inp.oy + off*Math.sin(a); for (let i = 1; i <= 5; i++) go(120 + (X - 120)*i/5, 250 - hold + (Y - 250 + hold)*i/5);
+  reseed(700 + off*10 + shake); for (let i = 0; i < 120; i++) go(X + (Math.random() - 0.5)*2*shake, Y + (Math.random() - 0.5)*2*shake); ZONE.fire('pointerup', { pointerId:id }); return s.fired();
 }
 section('9 a real thumb', () => {
   const cam = D.settings().cam; D.settings().cam = 1;      // Mid: up the screen is up the run
   const N = {}, wrong = [], every = process.env.THUMB ? 1 : 11; let k = 0;
-  for (const kids of [false, true]) for (const hist of Object.keys(HIST)) for (const from of [-1, 0, 0.03, 0.1, 0.3]) { if (hist === 'just down' && from >= 0) continue;
+  for (const kids of [false, true]) for (const hist of Object.keys(HIST)) for (const from of [-1, 0, 0.03, 0.1, 0.3]) { if ((hist === 'just down' && from >= 0) || hist === 'forward 60' || hist === 'back 45') continue;
     for (const px of [45, 60, 85, 110]) for (const leg of [0.05, 0.07, 0.11]) for (const hz of [30, 60, 120]) for (const [name, pair] of Object.entries(PAIR)) { if (k++ % every) continue;
       const got = thumb({ kids, hist, from, px, leg, hz, pair }), o = N[from < 0 ? 'held' : 'middle'] ??= { n:0, right:0, none:0 }; o.n++; if (got === name) o.right++; else if (!got) o.none++; else wrong.push(`${hist}, ${from < 0 ? 'held' : `middle ${from}s`}, ${pair} ${px}px ${leg}s ${hz}Hz made ${got}`); } }
   const pc = o => `${(100*o.right/o.n).toFixed(1)}% of ${o.n}, ${o.none} did nothing`;
   ok(!wrong.length, `no thumb makes another move than the one it pushed (${wrong.length}${wrong.length ? ': ' + wrong.slice(0, 4).join('; ') : ''})`);
   ok(N.middle.right >= N.middle.n*0.95, `from the ring's middle, as How to Play draws it, the right move: ${pc(N.middle)}`);
   ok(N.held.right >= N.held.n*0.84, `and from where the thumb is held: ${pc(N.held)} (a short pull that ends just in the middle could be either, so it is neither)`);
-  { const got = []; for (const stall of [0.05, 0.1, 0.14, 0.18]) for (const px of [44, 46, 48]) for (const hz of [30, 60, 120]) { const g = thumb({ hist:'forward 45', from:-1, px, leg:0.07, hz, pair:'dd', stall }); if (g && g !== 'hand') got.push(`${px}px ${stall}s ${hz}Hz made ${g}`); } ok(!got.length, `a thumb held forward and pulled back just to the middle twice, with a phone that stalls there, is never two pushes up (${got.length}${got.length ? ': ' + got.slice(0, 3).join('; ') : ''})`); }
+  // (the third review, 24 Dec 2026) from a hold back to the middle, a rest there, two pushes toward the old hold, and then: run on, lift, or back to the middle
+  { const bad = [], none = []; let n = 0;
+    for (const kids of [false, true]) for (const [hist, pair] of [['forward 45', 'uu'], ['forward 60', 'uu'], ['forward 90', 'uu'], ['right 45', 'rr'], ['left 45', 'll'], ['back 45', 'dd']]) for (const from of [0, 0.03, 0.1, 0.3, 0.6]) for (const px of [40, 50, 60, 85]) for (const end of ['on', 'lift', 'back']) { n++; const got = thumb({ kids, hist, from, px, leg:0.07, hz:60, pair, end }), want = Object.keys(PAIR).find(k => PAIR[k] === pair);
+      if (got && got !== want) bad.push(`${hist} ${from}s ${pair} ${px}px ${end} made ${got}`); else if (!got && from >= 0.1) none.push(`${hist} ${from}s ${pair} ${px}px ${end}${kids ? ' Kids' : ''}`); }
+    ok(!bad.length, `two pushes toward where he had held it, then on, lifted or back: never another move (${bad.length} of ${n}${bad.length ? ': ' + bad.slice(0, 3).join('; ') : ''})`);
+    ok(!none.length, `and after a rest of 0.1s or more in the middle, always the move (${none.length} did nothing${none.length ? ': ' + none.slice(0, 4).join('; ') : ''})`); }
+  { // one sweep: right, then left through the middle without stopping; a frame can jump the middle, so it starts at five points between two
+    let right = 0, n = 0; const bad = []; for (const kids of [false, true]) for (const hist of ['just down', 'forward 45']) for (const px of [60, 85, 110]) for (const leg of [0.04, 0.05, 0.06, 0.08]) for (const hz of [30, 60]) for (const beat of [0, 0.007, 0.013, 0.02, 0.027]) for (const [name, pair] of [['stepL', 'rl'], ['stepR', 'lr']]) { n++; const got = thumb({ kids, hist, from:0.2 + beat, px, leg, hz, pair, end:'on', sweep:true }); if (got === name) right++; else if (got) bad.push(`${hist} ${pair} ${px}px ${leg}s ${hz}Hz made ${got}`); }
+    ok(!bad.length, `a Side Step in one sweep is never another move (${bad.length} of ${n}${bad.length ? ': ' + bad.slice(0, 3).join('; ') : ''})`); ok(right >= n*SWEEP, `and it goes off ${(100*right/n).toFixed(1)}% of ${n} times, at 30 and 60 frames a second`); }
+  { // a gentle lean and back is no push; and one real push after a gentle hold is one
+    const lean = [], one = []; let n = 0; for (const kids of [false, true]) for (const px of [12, 15, 18, 22, 26, 32, 40, 50]) for (const [a, b] of [[0, -1], [1, 0], [0, 1], [-1, 0], [0.7, -0.7]]) { HIST.lean = [[a*px, b*px]]; for (const from of [0, 0.1, 0.4]) { n++; const got = thumb({ kids, hist:'lean', from, px, leg:0.07, hz:60, pair:'' }); if (got) lean.push(`${px}px made ${got}`); for (const p of ['u', 'l', 'r', 'd']) { const g = thumb({ kids, hist:'lean', from, px:60, leg:0.07, hz:60, pair:p }); if (g) one.push(`${p} after ${px}px made ${g}`); } } } delete HIST.lean;
+    ok(!lean.length, `a thumb that leans 12 to 50px and eases off makes no move (${lean.length} of ${n}${lean.length ? ': ' + lean.slice(0, 3).join('; ') : ''})`); ok(!one.length, `nor does one push after it (${one.length} of ${n*4}${one.length ? ': ' + one.slice(0, 3).join('; ') : ''})`); }
+  { let k = 0, n = 0; const what = {};                     // a thumb that only rests, near the middle, with a tremor
+    for (const kids of [false, true]) for (const off of [12, 13, 14, 15, 16, 18]) for (const shake of [1, 2, 3]) for (const a of [0, 1.6, 3.1, 4.7]) for (const hold of [45, 60]) { n++; const got = rest({ kids, off, shake, a, hold }); if (got) { k++; what[got] = (what[got] || 0) + 1; } }
+    ok(k === 0, `a thumb resting 12 to 18px from the middle, with 1 to 3px of tremor, makes no move (${k} of ${n}${k ? ' ' + JSON.stringify(what) : ''})`); }
+  { const got = []; for (const px of [44, 46, 48]) for (const hz of [30, 60, 120]) { const g = thumb({ hist:'forward 45', from:-1, px, leg:0.07, hz, pair:'dd', stall:0.05 }); if (g && g !== 'hand') got.push(`${px}px ${hz}Hz made ${g}`); } ok(!got.length, `held forward and pulled back just to the middle twice, with a short stop there, is never two pushes up (${got.length}${got.length ? ': ' + got.slice(0, 3).join('; ') : ''}). A real rest there is: that is where he holds it now`); }
   { const one = []; for (const fwd of ['just down', 'forward 45', 'right 45']) for (const px of [45, 85, 95, 120]) for (const hz of [30, 60, 120]) for (const p of ['l', 'r', 'u', 'd']) for (const from of [-1, 0]) { const got = thumb({ hist:fwd, from, px, leg:0.07, hz, pair:p }); if (got) one.push(`${p} ${px}px ${hz}Hz ${fwd} made ${got}`); } ok(!one.length, `one flick out and back is never a move (${one.length}${one.length ? ': ' + one.slice(0, 3).join('; ') : ''})`); }
   // steering by thumb: the bot's stick made a thumb's path, 110px out at 500 and 1500px/s
   const steer = (hand, v) => { let k = 0; for (let i = 0; i < 6; i++) { reseed(4000 + i); T.newMatch(i, (i + 1) % 6, { halfLen:120, diff:i % 3, headless:true, duels:'live', arcade:true }); clear(); D.settings().cam = i % 4; const q = { wobT:0, defT:0, lag:0 }, inp = T.input; let x = 0, y = 0, on = 0, left = 30000;
@@ -217,6 +241,8 @@ section('9 a real thumb', () => {
 
 section('10 the review\'s others', () => {
   { const s = stage(); s.step(0, 1, 5); s.step(1, 0, 6); s.step(0, 1, 5); ok(s.fired() === 'dummyR', `a stick: right, on, right is a Dummy to the right (${s.fired() || 'nothing'})`); const o = stage(); o.step(0, 1, 5); o.step(1, 0, 6); o.step(0, -1, 5); ok(o.fired() === '', `right, on, left is still a swerve (${o.fired()})`); }
+  { const s = stage(0, { two:true, gap:5, qv:[-5, 0] }); S.setCtrl(1, s.q); push(s, 'rr'); ok(s.m.tags.map(t => t.text).join() === 'Dummy', `Two Player: a Dummy with only the other player's man near has its name (${s.m.tags.map(t => t.text)})`); }
+  for (const [what, cut] of [['a close-up', s => { s.inp.gest.n -= 1; }], ['a new carrier', s => { s.inp.gest.who = null; }]]) { const s = stage(); s.step(0, 1, 5); s.step(1, 0, 3); cut(s); s.step(0, 0, 3); s.step(0, 1, 5); ok(s.fired() === '', `right, on, then ${what}: one push right after it is no Dummy (${s.fired()})`); }
   { const s = stage(0, { gap:5, qv:[-5, 0] }); push(s, 'uu'); ok(s.m.tags.map(t => t.text).join() === 'Not Fooled', `a Goose Step at a man who waits for it says so (${s.m.tags.map(t => t.text)})`); const f = stage(0, { gap:40 }); push(f, 'uu'); ok(f.m.tags.some(t => t.text === 'Goose Step'), 'and with nobody near it has its name'); }
   { const s = stage(0, { two:true, gap:5, qv:[-5, 0] }); S.setCtrl(1, s.q); push(s, 'uu'); ok(s.m.tags.map(t => t.text).join() === 'Goose Step', `Two Player: only the man the other player runs is near, whom no draw fools: it has its name (${s.m.tags.map(t => t.text)})`); }
   { // the try replay's column for a side step: a Goose Step and a Dummy are not one
@@ -229,6 +255,32 @@ section('10 the review\'s others', () => {
   { // Create a Gap: its two sides are men's whoever plays, so the drill's own tags say who is tagged
     const P = T.practice, st = D.settings(), was = JSON.parse(JSON.stringify(st)), hand = o => { Object.assign(st, was, o); P.start('pass'); const m = M(), c = S.ctrlOf(0) || m.players[0]; c.hold = 1; c.side = -1; const h = R.fire(0, c, 'dd', { V:[] }), arm = !!R.hand(c), tag = P.state().tagOnly, g = R.fire(0, c, 'uu', { V:[] }); P.leave(); Object.assign(st, was); return { h, arm, tag, g }; };
     const mini = hand({ cat:'minis' }), man = hand({ cat:'men', kids:false, diff:1 }); ok(mini.tag && !mini.h && !mini.arm && mini.g, `Create a Gap for Minis has no Hand-Off, and keeps the other moves (${JSON.stringify(mini)})`); ok(!man.tag && man.h && man.arm, `an adult's has one (${JSON.stringify(man)})`); }
+});
+/* 11. Gordon, 24 Dec 2026: "All skill moves should have slightly decreasing effectiveness over time during the match", and "Goose step yes fall
+   but depending on difficulty" */
+section('11 tired, and wise to it', () => {
+  const at = (half, share, o = {}) => { const s = stage(0, o); s.m.half = half; s.m.clock = s.m.halfLen*share; return s; }, left = s => { R.fire(0, s.c, 'uu', { V:[] }); return R.now(s.c).e; }, near3 = (a, b) => near(a, b, 1e-9);
+  for (const diff of [0, 1, 2]) { const f = K.fade[diff], got = [[1, 0], [1, 1], [2, 0], [2, 1], [3, 0.5]].map(([h, u]) => left(at(h, u, { diff }))); ok(near3(got[0], 1) && near3(got[1], 1 - f/2) && near3(got[2], got[1]) && near3(got[3], 1 - f) && near3(got[4], 1 - f), `level ${diff}: full at kick-off, ${(100*(1 - f/2)).toFixed(1)}% either side of half time, ${(100*(1 - f)).toFixed(0)}% at full time and in extra time (${got.map(v => v.toFixed(3))})`); }
+  ok(K.fade[0] <= 0.05 && K.fade[0] < K.fade[1] && K.fade[1] < K.fade[2] && K.fade[2] <= 0.2, `hardly on Juniors, slightly above it (${K.fade})`);
+  { const a = left(at(2, 0.5)), l = at(2, 0.5); l.m.halfLen *= 3; l.m.clock = l.m.halfLen*0.5; ok(near3(a, left(l)) && a < 1, 'by the share of the match, so a long half is as a short one'); }
+  for (const [who, o] of [['Kids', { kids:true }], ['Minis', { minis:true }]]) ok(near3(left(at(2, 1, o)), 1), `${who}: nothing fades`);
+  { // each gain is smaller at the end, and still a gain; no cost is bigger
+    const F = K.fade; K.fade = [0.5, 0.5, 0.5]; const S0 = K.step.beat; K.step.beat = [0, 0, 0];
+    const odds = (sec, pair, gap = 2, prep) => { const s = at(sec ? 2 : 1, sec ? 1 : 0, { gap }), b = C.tackleChance(s.q, s.c, 'contact'); R.fire(0, s.c, pair, { V:[] }); if (prep) prep(s); return C.tackleChance(s.q, s.c, 'contact')/b; };
+    for (const [name, pair, prep] of [['Hand-Off', 'dd'], ['Side Step', 'rl']]) { const a = odds(0, pair, 2, prep), b = odds(1, pair, 2, prep); ok(a < b && b < 1, `${name}: a tackle holds x${a.toFixed(2)} at the start, x${b.toFixed(2)} at the end with half the gain gone`); }
+    const back = s => { s.q.x = s.c.x - 2*s.d; }, base = (() => { const s = at(1, 0, { gap:2 }); back(s); return C.tackleChance(s.q, s.c, 'contact'); })(), cost = sec => { const s = at(sec ? 2 : 1, sec ? 1 : 0, { gap:2 }); R.fire(0, s.c, 'dd', { V:[] }); back(s); return C.tackleChance(s.q, s.c, 'contact')/base; }; ok(near(cost(0), K.hand.risk, 1e-6) && near(cost(1), cost(0), 1e-6), `a Hand-Off's cost from behind is x${cost(0).toFixed(2)} all match`);
+    { const v = sec => { const s = at(sec ? 2 : 1, sec ? 1 : 0, { gap:3 }); s.c.vy = 0; R.fire(0, s.c, 'rl', { V:[] }); return Math.abs(s.c.vy); }; ok(v(1) < v(0) && v(1) > 0, `the Side Step's dart is shorter (${v(0).toFixed(1)} to ${v(1).toFixed(1)} m/s)`); }
+    { const sold = sec => { let n = 0; for (let i = 0; i < 300; i++) { reseed(50 + i); const s = at(sec ? 2 : 1, sec ? 1 : 0); R.fire(0, s.c, 'rr', { V:[] }); if (s.q.biteTo) n++; } return n/300; }, a = sold(0), b = sold(1); ok(b < a - 0.2 && b > 0, `a Dummy is bought less (${(100*a).toFixed(0)} to ${(100*b).toFixed(0)}%)`); }
+    K.fade = F; K.step.beat = S0; }
+  { // the Goose Step again: he has seen it
+    const W = K.wary, k0 = W.keep, b0 = K.goose.beat, u0 = W.burst; W.keep = [0, 0, 0]; W.burst = [0, 0, 0]; K.goose.beat = [1, 1, 1];
+    const twice = (wait, o = {}, mid) => { const s = stage(0, { gap:1, dy:6, qv:[6, -3], ...o }); R.fire(0, s.c, 'uu', { V:[] }); const first = s.q.wf > 0; s.q.wf = 0; s.q.vx = 6; s.q.vy = -3; s.m.dclock += wait; if (mid) mid(s); const n = rndCalls(); const fired = R.fire(0, s.c, 'uu', { V:[] }); return { first, again:s.q.wf > 0, b:R.now(s.c).b, fired, draws:rndCalls() - n }; };
+    const soon = twice(2), late = twice(W.secs + 0.1), half = twice(2, {}, s => { s.m.half = 2; }), kids = twice(2, { kids:true });
+    ok(soon.first && soon.fired && !soon.again && soon.b === 0, `a defender who saw one 2s ago does not fall for the next, and he gets less of a start (${JSON.stringify(soon)})`); ok(late.again && late.b === 1, `${W.secs}s later he does`); ok(half.again && half.b === 1, 'and after half time'); ok(kids.again && kids.b === 1, 'and on Kids always');
+    ok(soon.draws === late.draws, 'it reads no extra random number');
+    { const s = stage(0, { gap:3 }); R.fire(0, s.c, 'uu', { V:[] }); s.m.dclock += 2; K.step.beat = [1, 1, 1]; const B = [0.7, 0.55, 0.4]; s.q.wf = 0; R.fire(0, s.c, 'rl', { V:[] }); ok(s.q.wf > 0, 'and it is the Goose Step alone he is wise to: a Side Step after one leaves him standing'); K.step.beat = B; }
+    { const s = stage(0, { gap:1, dy:6, qv:[6, -3] }); ok(!s.q.wf && (R.fire(0, s.c, 'uu', { V:[] }), s.q.wf > 0), 'a new match starts fresh'); }
+    W.keep = k0; W.burst = u0; K.goose.beat = b0; ok(k0[0] >= 0.85 && k0[0] > k0[1] && k0[1] > k0[2], `less on each level up (${k0})`); }
 });
 console.log(`Running moves: ${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

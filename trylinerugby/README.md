@@ -1899,14 +1899,14 @@ Controllers need HTTPS or localhost (the Gamepad API is off on an insecure page)
 | Right, right | Dummy, right | The same, the other way | |
 
 - **How it is read.** A push is the stick past 0.65 within about 37 degrees of a direction. The first may last 0.22s at most and the second must start within 0.25s of it, with the stick eased between them. The thumb may lift between the two. A key or d-pad button is a push while it is down. A direction held, a swerve through forward and a slow weave are steering. The same side again by way of forward (left, on, left) is still two pushes.
-- **A thumb on the glass** is read from two places at once: where it is held, and the ring's middle, as it was before these flicks dragged it (`runThumb`, `MOVES.run.thumb`). Read from the ring alone, which follows a long flick, one 95px flick left made a Side Step to the right; read only from where the thumb was held, a thumb eased back to the middle made the wrong move or none (the two reviews of 24 Dec 2026). Going from one place to the other is easing off or running on, never a push, unless the thumb goes 8px beyond. A flick counts only from a thumb at rest. Steering is as it was.
+- **A thumb on the glass** is read from two places at once: where it is held, and the ring's middle, as it was before these flicks dragged it (`runThumb`, `MOVES.run.thumb`). Read from the ring alone, which follows a long flick, one 95px flick left made a Side Step to the right; read only from where the thumb was held, a thumb eased back to the middle made the wrong move or none (the two reviews of 24 Dec 2026). Going from one place to the other is easing off or running on, never a push, unless the thumb goes 8px beyond. A thumb that stops in the middle for 0.12s holds it there, so two pushes toward where it had been count, whether he then runs on, lifts or comes back. A flick counts only from a thumb at rest. Steering is as it was.
 
   Measured over 13,392 thumbs (held forward, right, left, diagonally, after a drift or just down; pushes of 45 to 110px, 50 to 110ms a leg, at 30 to 120Hz; Adults and Kids), next to the ring alone (01ba4c3):
 
   | | Ring alone | Now |
   |---|---|---|
-  | From the middle, 45 to 85px: right / wrong / nothing | 96.9 / 0 / 3.1% | 96.6 / 0 / 3.4% |
-  | From the middle, 110px | 46.6 / 26.7 / 26.7% | 99.1 / 0 / 0.9% |
+  | From the middle, 45 to 85px: right / wrong / nothing | 96.9 / 0 / 3.1% | 96.5 / 0 / 3.5% |
+  | From the middle, 110px | 46.6 / 26.7 / 26.7% | 98.9 / 0 / 1.1% |
   | From where it is held, 45 to 85px | 28.3 / 12.6 / 59.1% | 86.3 / 0 / 13.7% |
   | From where it is held, 110px | 29.6 / 36.8 / 33.6% | 99.2 / 0 / 0.8% |
 
