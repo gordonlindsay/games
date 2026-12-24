@@ -201,7 +201,7 @@ const RING = 0.6, WHITE = 'rgba(244,241,232,.95)', frameLog = () => capture(() =
     clearInput();
     return stepped;
   };
-  const RUN = T.contact.MOVES.run; RUN.on = false;         // the flick is Kids' and Minis' since 24 Dec 2026; the runner's moves on every camera are tools/running-moves.mjs section 1
+  const RUN = T.contact.MOVES.run; RUN.on = false;         // the flick is the old input since 24 Dec 2026; the runner's moves on every camera are tools/running-moves.mjs section 1
   fresh(3); ok(!gesture(false), 'behind: a forward push fires no Side Step');
   fresh(3); ok(gesture(true), 'behind: a sideways flick does');
   RUN.on = true;

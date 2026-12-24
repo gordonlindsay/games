@@ -34,25 +34,25 @@ const titled = s => s.split(/\s+/).filter(Boolean).every((w, i) => (i && SMALL.h
   ok(faces.join() === 'c:Sprint,b:Kick,a:Pass', `the three buttons wear their words in play, in the HUD's order (${faces.join(', ')})`);
   const hud = html.slice(html.indexOf('<div id="controls"'), html.indexOf('</div>', html.indexOf('id="btnA"')));
   ok(/<span id="lc">Sprint<\/span>/.test(hud) && /<span id="lb">Kick<\/span>/.test(hud) && /<span id="la">Pass<\/span>/.test(hud) && /<div id="stick"><div id="knob"><\/div><\/div>/.test(hud), 'and they are the HUD\'s: the stick, Sprint, Kick and Pass');
-  // 24 Dec 2026: the stick's jobs are the runner's moves (src/running-moves.js), and Kids and Minis see the flick and the pull back they keep.
-  // x is Run under the ring, moves the six beside it, flick the youngest's three
+  // 24 Dec 2026: the stick's jobs are the runner's moves (src/running-moves.js), and the flick and the pull back show only with MOVES.run off.
+  // x is Run under the ring, moves the six beside it, flick the old three
   const block = { x:/<div class="ctl-js x run">([\s\S]*?)<\/div>/, moves:/<div class="ctl-js x moves">([\s\S]*?)<\/div>/, flick:/<div class="ctl-js x" id="h-flick" hidden>([\s\S]*?)<\/div>/ };
-  const group = (k, dev) => [...((help.match(block[k] || new RegExp(`<div class="ctl-js ${k}">([\\s\\S]*?)<\\/div>`)) || [])[1] || '').matchAll(/<b class="ctl-j [a-z]+">([\s\S]*?)<\/b>/g)].map(m => text(m[1], dev));
+  const group = (k, dev) => [...((help.match(block[k] || new RegExp(`<div class="ctl-js ${k}">([\\s\\S]*?)<\\/div>`)) || [])[1] || '').matchAll(/<b class="ctl-j [a-z]+"(?: id="h-hand")?>([\s\S]*?)<\/b>/g)].map(m => text(m[1], dev));
   const want = { x:['Drag: Run'], moves:['Up Twice: Goose Step', 'Right, Left: Step Left', 'Left Twice: Dummy Left', 'Down Twice: Hand-Off', 'Left, Right: Step Right', 'Right Twice: Dummy Right'], flick:['Drag: Run', 'Flick Across: Side Step', 'Pull Back: Dummy'], b:['Tap: Chip', 'Switch', 'Drop Goal'], a:['Scrum: Push', 'Lineout: Jump', 'Hold: Long Pass', 'Tackle', 'Offload'], p:['Pause'] };
-  for (const [k, list] of Object.entries(want)) ok(JSON.stringify(group(k)) === JSON.stringify(list), `${{ x:'the stick', moves:'the stick twice', flick:'the stick for Kids and Minis', b:'Kick', a:'Pass', p:'the pause button' }[k]} is labelled ${list.join(', ')} (${group(k).join(', ')})`);
+  for (const [k, list] of Object.entries(want)) ok(JSON.stringify(group(k)) === JSON.stringify(list), `${{ x:'the stick', moves:'the stick twice', flick:'the stick with MOVES.run off', b:'Kick', a:'Pass', p:'the pause button' }[k]} is labelled ${list.join(', ')} (${group(k).join(', ')})`);
   // the stick's how, for the device in use: a computer's keys tap (the hint card's Tap Across and Tap Back, and Run's keys are in the row
   // under the picture); a controller's stick flicks and pulls back as a thumb does. 2026-11-09 review: it said Flick Across on a keyboard
   const words = { kb:['Run', 'Tap Across: Side Step', 'Tap Back: Dummy'], pad:['Run', 'Flick Across: Side Step', 'Pull Back: Dummy'] };
-  for (const [dev, list] of Object.entries(words)) ok(JSON.stringify(group('flick', dev)) === JSON.stringify(list), `on ${dev === 'kb' ? 'a computer\'s keys' : 'a controller'} the youngest's stick reads ${list.join(', ')} (${group('flick', dev).join(', ')})`);
+  for (const [dev, list] of Object.entries(words)) ok(JSON.stringify(group('flick', dev)) === JSON.stringify(list), `on ${dev === 'kb' ? 'a computer\'s keys' : 'a controller'} the old stick reads ${list.join(', ')} (${group('flick', dev).join(', ')})`);
   for (const dev of ['kb', 'pad']) ok(JSON.stringify(group('moves', dev)) === JSON.stringify(want.moves), `and the runner's moves read the same on ${dev}: two presses or two pushes`);
   ok(/<span class="ctl-up">Up Is the Way You Run<\/span>/.test(help), 'and it says which way is up, since the Top camera runs across the screen');
   ok(/card\('Side Step', [^\n]*kb \? 'Tap Across' : 'Flick Across'/.test(js) && /card\('Dummy', [^\n]*kb \? 'Tap Back' : 'Pull Back, Push On'/.test(js), 'the keyboard\'s words are the hint card\'s: Tap Across, Tap Back');
   ok(/\.ctl-j small\.k,body\.desk \.ctl-j small\.t,body\.desk:not\(\.dev-pad\) \.ctl-j small\.tp\{display:none\}body\.desk:not\(\.dev-pad\) \.ctl-j small\.k\{display:block\}/.test(css) && /b\.classList\.toggle\('dev-pad', d === 'pad'\)/.test(js), 'CSS shows each device its words, following setDev\'s dev-pad as it changes (a computer\'s keys unless a controller acted last)');
   ok(/<b class="ctl-j x">/.test(help) && [...help.matchAll(/<div class="ctl-js ([abpx])">([\s\S]*?)<\/div>/g)].every(m => [...m[2].matchAll(/class="ctl-j ([a-z])"/g)].every(c => c[1] === m[1])), 'each job wears its control\'s colour: the stick\'s chalk, Kick\'s dark ring, Pass\'s gold');
-  const shown = help.replace(block.flick, ''), all = [...shown.matchAll(/<b class="ctl-j [a-z]+">([\s\S]*?)<\/b>/g)].flatMap(m => text(m[1]).split(': ')).concat(faces.map(f => f.slice(2)));
+  const shown = help.replace(block.flick, ''), all = [...shown.matchAll(/<b class="ctl-j [a-z]+"(?: id="h-hand")?>([\s\S]*?)<\/b>/g)].flatMap(m => text(m[1]).split(': ')).concat(faces.map(f => f.slice(2)));
   const jobs = ['Run', 'Goose Step', 'Hand-Off', 'Step Left', 'Step Right', 'Dummy Left', 'Dummy Right', 'Pass', 'Long Pass', 'Tackle', 'Offload', 'Push', 'Jump', 'Kick', 'Chip', 'Switch', 'Drop Goal', 'Sprint', 'Pause'];
   ok(jobs.every(j => all.includes(j)) && jobs.every(j => all.filter(x => x === j).length === 1), `the picture names each job in open play, at a scrum and at a lineout, once: ${jobs.join(', ')} (a duel's Block, and Dummy on Kick in a Key Pass, are its own card's)`);
-  const every = Object.keys(SHOW).flatMap(dev => [...help.matchAll(/<b class="ctl-j [a-z]+">([\s\S]*?)<\/b>/g)].flatMap(m => text(m[1], dev).split(': ')));
+  const every = Object.keys(SHOW).flatMap(dev => [...help.matchAll(/<b class="ctl-j [a-z]+"(?: id="h-hand")?>([\s\S]*?)<\/b>/g)].flatMap(m => text(m[1], dev).split(': ')));
   ok(every.every(titled) && all.every(titled) && !/[.!?]\s|[.!?]<|—|–/.test(help.replace(/<[^>]+>/g, ' ')), `every label on every device is Title Case, and none is a sentence or carries a dash (${every.concat(all).filter(s => !titled(s)).join(', ') || 'all'})`);
   ok(!/[←→↑↓⇐⇒➜»›]/.test(help) && !/[←→↑↓⇐⇒➜»›]/.test(js.slice(js.indexOf('function renderHowTo'), js.indexOf('function renderHowTo') + 1600)), 'no arrow glyph on the screen or in its rows (the arrow keys are CSS triangles)');
   // the jobs are the words the HUD really writes on those buttons
@@ -171,15 +171,16 @@ async function browserChecks() {
         ok(desk ? m.rows.length === 2 && m.rows.every(r => r <= 30) : !m.rows.length, `${kind}: ${desk ? 'the two rows, each on one line' : 'no keys or pad rows on a phone'} (${m.rows.join(', ') || 'none'})`);
       }
       ok(!m.small.length, `${kind}: nothing under 12px (${m.small.join(', ') || 'none'})`);
-      // the runner's moves for everyone but Kids and Minis, whose flick and pull back stand in their place (24 Dec 2026)
+      // the runner's moves (24 Dec 2026); Minis has no Hand-Off; with the switch off, the flick and the pull back in their place
       const moves = `${desk ? '' : 'Drag '}Run, Up Twice Goose Step, Right, Left Step Left, Left Twice Dummy Left, Down Twice Hand-Off, Left, Right Step Right, Right Twice Dummy Right`;
       ok(m.stick === moves, `${kind}: the stick reads ${moves} (${m.stick})`);
-      await page.evaluate(() => { const T = window.__tryline; T.debug.settings().kids = true; document.getElementById('h-back').click(); document.getElementById('b-help').click(); }); await page.waitForTimeout(450);
+      ok(await page.evaluate(() => { const S = window.__tryline.debug.settings(), was = S.cat, b = document.getElementById('b-help'), h = document.getElementById('h-hand'), see = () => getComputedStyle(h).visibility; S.cat = 'minis'; b.click(); const gone = see(); S.cat = was; b.click(); return gone === 'hidden' && see() === 'visible'; }), `${kind}: Minis' picture has no Hand-Off, and the others' does`);
+      await page.evaluate(() => { const T = window.__tryline; T.contact.MOVES.run.on = false; document.getElementById('h-back').click(); document.getElementById('b-help').click(); }); await page.waitForTimeout(450);
       if (await page.evaluate(() => document.getElementById('s-help').hidden)) await page.evaluate(() => document.getElementById('b-help').click());
       const y = await page.evaluate(measure);
-      ok(!y.over.length && !y.out.length && (w === 568 || y.scroll <= 0), `${kind}, Kids: nothing over anything there either (${[...y.over, ...y.out].join('; ') || 'clear'})`);
+      ok(!y.over.length && !y.out.length && (w === 568 || y.scroll <= 0), `${kind}, the switch off: nothing over anything there either (${[...y.over, ...y.out].join('; ') || 'clear'})`);
       const said = desk ? 'Run, Tap Across Side Step, Tap Back Dummy' : 'Drag Run, Flick Across Side Step, Pull Back Dummy';
-      ok(y.stick === said, `${kind}, Kids: the stick reads ${said} (${y.stick})`);
+      ok(y.stick === said, `${kind}, the switch off: the stick reads ${said} (${y.stick})`);
       if (w === 844 && !insets) {   // the keyboard's Tab and a controller reach Back to Menu, and it goes home; the hint switches render with no Replay Tutorial
         await page.keyboard.press('Tab');
         const tab = await page.evaluate(() => document.activeElement && document.activeElement.id);

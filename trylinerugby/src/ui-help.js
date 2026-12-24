@@ -98,7 +98,7 @@ function hintOpenPick(s, t, la, lb) {                       // which open-play c
     if (runMoves()) {                                       // the runner's moves: a team-mate on one side for the Dummy, a man coming across or chasing for the Goose Step, one close in front for the Hand-Off
       if (ai >= 4 && ai <= 9 && (runDummyTo(c, 1) || runDummyTo(c, -1))) cands.push('dummy');
       const K = MOVES.run.goose; if (front > 9 && runMen(c, K.range, q => !ringed(q) && hyp(q.vx, q.vy) > K.moving).length) cands.push('goose');
-      if (front >= 4 && front <= 8) cands.push('hand');
+      if (front >= 4 && front <= 8 && !runNoHand()) cands.push('hand');
     } else if (ai >= 3 && ai <= 7 && dummyTo(c)) cands.push('dummy');   // the man the Dummy would show it to (dummyTo, src/passing.js)
   }
   for (const id of OPEN_HINTS) if (cands.includes(id) && !H.shown.has(id)) return id;
@@ -234,7 +234,8 @@ $('tu-play').addEventListener('click', tutPlay);
 /* How to Play's two rows on a computer or with a controller (.desk-only): the solo map's first key for each job, as the buttons' corner
    keycaps show them (the arrows as CSS triangles, never a glyph), and the pad's glyphs by position, as the hint chips draw them */
 function renderHowTo() {
-  const old = !MOVES.run.on || settings.kids || settings.cat === 'minis'; $('h-moves').hidden = old; $('h-flick').hidden = !old;   // Kids and Minis keep the flick and the pull back (src/running-moves.js)
+  $('h-moves').hidden = !MOVES.run.on; $('h-flick').hidden = MOVES.run.on;   // the flick and the pull back only with the switch off (src/running-moves.js)
+  $('h-hand').hidden = settings.cat === 'minis';           // tag rugby has no Hand-Off
   const kc = code => (ARROW_KEY[code] ? `<kbd class="kc ar ${ARROW_KEY[code]}"></kbd>` : `<kbd class="kc">${esc(keyCap(code) || code.replace(/^Key/, ''))}</kbd>`);
   const caps = (codes, alt) => `<span class="ctl-kk${alt ? ' alt' : ''}">${codes.map(kc).join('')}</span>`, glyph = g => `<span class="ctl-kk">${g}</span>`;
   const cell = (badge, label) => `<span class="ctl-k">${badge}${esc(label)}</span>`, K = KB.solo;

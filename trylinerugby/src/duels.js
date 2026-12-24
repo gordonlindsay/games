@@ -95,9 +95,9 @@ const DUMMY = { drift:[0.35, 0.40, 0.45], fake:[0, 0.15, 0.30] };               
 const MOVES = {
   step:{ win:4, rise:0.45, L:0.45, mag:0.6, rearm:0.3, range:4, since:0.10, side:0.35, push:5, odds:0.65, cpuPush:4 },
   dummy:{ fwd:0.7, hold:0.20, back:0.3, drop:0.15, ret:0.30, on:0.6, range:[1.5, 9], cd:2.5, bite:[0.9, 0.75, 0.6], drift:0.6, wf:0.5, tcd:0.4, shove:3, cpu:[0, 0, 0.04], cpuRange:[2.5, 7] },
-  run:{ on:true, push:0.65, cone:0.8, ease:0.35, tap:0.22, gap:0.25, since:0.10, look:0.6, cd:1.5, feet:0.87,
+  run:{ on:true, push:0.65, cone:0.8, ease:0.35, tap:0.22, gap:0.25, since:0.10, look:0.6, cd:1.5, feet:0.87, mild:{ tap:0.30, gap:0.40, cost:0.5, feet:0.87 },
     goose:{ range:8, cos:0.6, moving:3, beat:[0.9, 0.8, 0.65], pace:0.05, wf:0.8, tcd:0.6, stutter:0.16, slow:0.75, risk:1.25, burst:1.13, secs:1.0 },
-    hand:{ secs:0.5, late:0.4, odds:0.6, pow:0.06, slow:0.92, risk:1.2 },
+    hand:{ reach:3, hold:0.6, secs:0.5, late:0.4, odds:0.6, pow:0.06, slow:0.92, risk:1.2 },
     step:{ push:5, line:[1.2, 4.5], wide:1.4, beat:[0.7, 0.55, 0.4], wf:0.4, tcd:0.25, into:0.4, risk:1.4, slow:0.88, secs:0.6 },
     dummy:{ slow:0.85, risk:1.15, secs:0.5 } },
   past:{ on:true, ahead:0.5, sep:1.0, ramp:0.5, fwd:true },
@@ -106,6 +106,7 @@ const MOVES = {
    pair are read. since: his first moments on the ball. look: how far back the pace he keeps is taken from. cd: seconds between moves.
    feet: a computer-run defender's tackle on your carrier holds this much as often. The old flick went off by itself about 20 times a match
    whenever a runner swerved near a tackler, so without it a player who makes no move would lose more than he does today.
+   mild: the youngest's own tap, gap and feet, and the share of every cost they pay. hand.reach, hold: the gentle one, where the rules have no fend.
    beat: the chance, by the runner's level, that a man the move is made for is wrong-footed (wf s at half pace, no tackle for tcd s).
    Goose step: men within `range` who are moving and not square in front (cos); `stutter` s at x`slow`, tackled x`risk` head on in it,
    then x`burst` for `secs`. Hand-Off: for `secs` a tackle from the front or side is x`odds`, less `pow` a point of Power; from behind, or

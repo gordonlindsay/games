@@ -6,7 +6,7 @@ process.env.SEED ??= '5';
 import fs from 'fs';
 const { T, inputs, padStub, fire, rndCalls, reseed } = await import('./harness.mjs');
 const C = T.contact, S = T.sides, D = T.debug, STEP = T.STEP, M = () => T.M, K = C.MOVES;
-K.run.on = false;   // since 24 Dec 2026 these are Kids' and Minis' inputs, and everyone's with MOVES.run off; the runner's moves that took their place are tools/running-moves.mjs's
+K.run.on = false;   // since 24 Dec 2026 these are the inputs with MOVES.run off; the runner's moves that took their place are tools/running-moves.mjs's
 const hyp = Math.hypot, near = (a, b, e) => Math.abs(a - b) <= e;
 let failed = 0, passed = 0, group = '';
 const ok = (cond, msg) => { if (cond) passed++; else { failed++; console.log('FAIL', group + ':', msg); } };

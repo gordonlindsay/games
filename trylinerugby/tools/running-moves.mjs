@@ -1,15 +1,16 @@
 // The runner's moves (src/running-moves.js, MOVES.run; 24 Dec 2026): "Up twice goose step, down twice hand off, right left side step left,
 // left right side step right, left twice dummy left, right twice dummy right". Two quick pushes in the runner's own directions, read from
 // touch, keys, a pad's stick and its d-pad, for either team, both seats and every camera; what each move does and costs; how rarely
-// steering sets one off; Kids, Minis and the CPU as they were; and the switch, which gives main's build before them (c23dc3a) draw for draw.
+// steering sets one off; the youngest's gentler terms and Minis with no Hand-Off; the CPU as it was; and the switch, which gives main's build before them (c23dc3a) draw for draw.
 //   node tools/running-moves.mjs     (SEED=5 unless set, about half a minute). Exits 1 on any failure.
 process.env.SEED ??= '5';
 const { T, inputs, padStub, fire, rndCalls, reseed, bot } = await import('./harness.mjs');
-const { casualStep, PROFILES } = await import('./bot.mjs');
+const { casualStep, PROFILES } = await import('./bot.mjs'), { kidStep, KID_BOTS } = await import('./kidbots.mjs');
 const C = T.contact, S = T.sides, D = T.debug, STEP = T.STEP, M = () => T.M, K = C.MOVES.run, R = T.running;
 let failed = 0, passed = 0;
 const ok = (cond, msg) => { if (cond) passed++; else { failed++; console.log('FAIL', msg); } };
 const BEFORE = { set:'1ktwarv 1t31i64 1cy7xuc quf78l', mild:'yjz6yq 1qjiijp', ai:'jw2g7r' };   // taken from c23dc3a, main before the moves, with this file's own match()
+const SHIPS = '';   // the game as it ships, on this file's own match()
 const near = (a, b, e) => Math.abs(a - b) <= e;
 const section = (name, fn) => { const f = failed; try { fn(); } catch (e) { ok(false, `${name} threw ${e && e.stack}`); } console.log(`${name.padEnd(26)} ${failed > f ? 'FAIL' : 'ok'}`); };
 const clear = () => { for (const inp of inputs) { inp.keys.clear(); inp.held.clear(); inp.src.a = inp.src.b = inp.src.c = 0; inp.aDown = inp.bDown = inp.cDown = false; inp.aPressed = inp.bPressed = inp.cPressed = false; inp.flick = 0; inp.jx = inp.jy = 0; inp.pk = null; inp.latch = inp.padStick = false; inp.gest = null; } };
@@ -17,7 +18,8 @@ const PAIR = { goose:'uu', hand:'dd', stepL:'rl', stepR:'lr', dummyL:'ll', dummy
 /* a staged carry: `team`'s man on the ball at (60, 35) running at 8 m/s, one defender `gap` m ahead and `dy` to his right who can't tackle
    (tcd), a team-mate 6m back on each side, everyone else far off. Half a second of a straight run first, everyone held in place */
 function stage(team = 0, o = {}) {
-  T.newMatch(0, 1, { halfLen:240, diff:o.diff ?? 1, headless:true, duels:'off', humans:o.two ? [true, true] : team ? [false, true] : [true, false], ...(o.kids ? { kids:true, diff:0 } : {}) });
+  const mn = o.minis ? T.teams.natList('minis') : [0, 1];
+  T.newMatch(mn[0], mn[1], { halfLen:240, diff:o.diff ?? 1, headless:true, duels:'off', humans:o.two ? [true, true] : team ? [false, true] : [true, false], ...(o.kids ? { kids:true, diff:0 } : {}) });
   D.setMode('match'); D.setTwo(!!o.two); clear();
   const m = M(), d = team ? -1 : 1, off = team ? 0 : 7, at = team ? 7 : 0, c = m.players[at + 3], q = m.players[off + 3], a = m.players[at + 4], b = m.players[at + 2], gap = o.gap ?? 5, dy = o.dy ?? 0;
   for (const p of m.players) { p.x = team ? 110 : 10; p.y = 5 + (p.n*7) % 60; p.vx = p.vy = 0; p.down = 0; p.tcd = 9; p.side = -1; p.wf = 0; p.bite = 0; p.biteTo = null; p.hold = 2; }
@@ -132,24 +134,35 @@ section('5 none is always right', () => {
 
 /* 6. steering: a casual adult's thumb over matches, and a hard weaver's, set off next to none */
 section('6 by accident', () => {
-  const play = (n, hand) => { let k = 0; for (let i = 0; i < n; i++) { reseed(4000 + i); T.newMatch(i % 6, (i + 1) % 6, { halfLen:120, diff:i % 3, headless:true, duels:'live', arcade:true }); clear(); const s = { wobT:0, defT:0, lag:0 }; while (!M().over) { hand(s); T.update(STEP); } k += M().stats.run0 || 0; } return k/n; };
+  const play = (n, hand, o = {}) => { let k = 0; for (let i = 0; i < n; i++) { reseed(4000 + i); T.newMatch(i % 6, (i + 1) % 6, { halfLen:120, diff:i % 3, headless:true, duels:'live', arcade:true, ...o }); clear(); const s = { wobT:0, defT:0, lag:0 }; while (!M().over) { hand(s); T.update(STEP); } k += M().stats.run0 || 0; } return k/n; };
   const casual = play(9, s => casualStep(PROFILES.casual, s));
   const weave = play(9, s => { casualStep({ ...PROFILES.casual, dummy:0 }, s); const b = M().ball, inp = T.input; s.w = (s.w || 0) + STEP*2*Math.PI/(s.p || 0.8); if (M().phase === 'play' && b.state === 'held' && b.carrier.team === 0) { if (Math.random() < STEP*2) s.p = 0.5 + Math.random()*0.8; const a = Math.sin(s.w)*1.3; inp.jx = Math.cos(a); inp.jy = Math.sin(a); } });   // side to side, 75 degrees each way, every 0.5 to 1.3s
+  const kid = k => play(6, s => kidStep(KID_BOTS[k], s), { diff:0, kids:true }), six = kid('six'), eight = kid('eight');
+  ok(six <= 0.35 && eight <= 0.35, `on the youngest's longer window, a 6 year old's steering makes ${six.toFixed(2)} a match and an 8 year old's ${eight.toFixed(2)}`);
   ok(casual <= 0.25, `a casual adult's steering makes ${casual.toFixed(2)} moves a match by accident`); ok(weave <= 0.5, `a thumb weaving hard all match makes ${weave.toFixed(2)}`);
 });
 
 const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return (h >>> 0).toString(36); };
 const match = (o, hand) => { reseed(o.seed); const r = rndCalls(); T.newMatch(o.a ?? 0, o.b ?? 1, { halfLen:90, headless:true, duels:'live', ...o }); clear(); const s = { wobT:0, defT:0, lag:0 }, m = M(); let n = 0, out = ''; while (!m.over && n++ < 100000) { if (hand) hand(s); T.update(STEP); if (n % 200 === 0) out += m.players.map(p => p.x.toFixed(6) + p.y.toFixed(6)).join(); } return hash(out + JSON.stringify([m.score, m.stats.tackles, m.stats.steps || 0, m.stats.dummies0 || 0, rndCalls() - r])); };
-section('7 the switch, Kids and CPU', () => {
+section('7 the youngest', () => {
+  for (const [who, o] of [['Kids', { kids:true }], ['Minis', { minis:true }]]) {
+    for (const [name, pair] of Object.entries(PAIR)) { const want = who === 'Minis' && name === 'hand' ? '' : name, s = stage(0, o); push(s, pair); ok(s.fired() === want, `${who}: ${pair} is ${want || 'nothing'} (${s.fired() || 'nothing'})`); }
+    const s = stage(0, o); push(s, 'rl', 16, 10); ok(s.fired() === 'stepL', `${who}: slower pushes, 0.27s with 0.17s between, still count (${s.fired() || 'nothing'})`);
+    const a = stage(); push(a, 'rl', 16, 10); ok(a.fired() === '', 'and on Adults they do not'); }
+  { const s = stage(0, { minis:true }), p = C.maxSpeed(s.c); push(s, 'dd'); ok(C.maxSpeed(s.c) === p && !T.running.now(s.c), 'Minis: down twice costs nothing'); push(s, 'rr'); ok(s.fired() === 'dummyR', 'and holds up no other move'); }
+  { const cost = o => { const s = stage(0, { ...o, alone:'r' }), p = C.maxSpeed(s.c); push(s, 'rr'); return 1 - C.maxSpeed(s.c)/p; }; const k = cost({ kids:true }), a = cost({}); ok(near(k, a*K.mild.cost, 1e-6), `a Dummy nobody buys slows a child ${(100*k).toFixed(1)}%, an adult ${(100*a).toFixed(1)}%`); }
+  { const s = stage(0, { gap:2, }); s.m.rules = { ...s.m.rules, fend:false }; push(s, 'dd'); ok(s.m.tags.some(t => t.text === 'Hand-Off') && s.q.wf > 0.4 && s.q.down <= 0, `rules with no fend (Junior): the hand keeps him off for a moment and nobody falls (wf ${s.q.wf.toFixed(2)}, down ${s.q.down})`); }
+});
+
+section('8 the switch and the CPU', () => {
   const hand = s => casualStep(PROFILES.casual, s), minis = T.teams.natList('minis');
   const set = () => [0, 1, 2].map(diff => match({ seed:61 + diff, diff, arcade:true }, hand)).concat(match({ seed:71, diff:1 }, () => bot(0)));
   const mild = () => [match({ seed:81, diff:0, kids:true }, hand), match({ seed:82, diff:1, a:minis[0], b:minis[1] }, hand)], ai = () => match({ seed:91, diff:2, auto:true });
-  const kids1 = mild().join(' '), ai1 = ai(), now = set().join(' ');
-  K.on = false; const off = set().join(' '), kids0 = mild().join(' '), ai0 = ai(); K.on = true;
-  ok(off === BEFORE.set, `MOVES='{"run":{"on":false}}' is c23dc3a draw for draw (${off})`); ok(now !== off, 'and on, a match you play moves');
-  ok(kids1 === BEFORE.mild && kids0 === BEFORE.mild, `Kids and Minis play as c23dc3a, on or off (${kids1})`); ok(ai1 === BEFORE.ai && ai0 === BEFORE.ai, `and so does the CPU against itself (${ai1})`);
-  { const s = stage(0, { gap:3, kids:true }); push(s, 'rl'); ok(s.fired() === '', 'Kids: two pushes are no move'); const t = stage(0, { gap:3, kids:true }); for (let i = 1; i <= 4; i++) t.step(Math.sqrt(1 - (0.16*i)**2), 0.16*i); ok(t.m.stats.steps0 === 1, `and one flick is still a Side Step (${t.m.stats.steps0 || 0})`); }
-  { let n = 0; for (const seed of [5, 6]) { match({ seed, diff:2, arcade:true }, hand); n += M().stats.run1 || 0; } ok(n === 0, 'the CPU never makes one'); }
+  const ai1 = ai(), now = set().concat(mild()).join(' ');
+  K.on = false; const off = set().join(' '), m0 = mild().join(' '), ai0 = ai(); K.on = true;
+  ok(off === BEFORE.set && m0 === BEFORE.mild, `MOVES='{"run":{"on":false}}' is c23dc3a draw for draw, Kids and Minis too (${off} ${m0})`); ok(now === SHIPS, `and the game as it ships plays as pinned (${now})`);
+  ok(ai1 === BEFORE.ai && ai0 === BEFORE.ai, `the CPU against itself plays as c23dc3a, on or off (${ai1})`);
+  let n = 0; for (const seed of [5, 6]) { match({ seed, diff:2, arcade:true }, hand); n += M().stats.run1 || 0; } ok(n === 0, 'the CPU never makes a move');
 });
 console.log(`Running moves: ${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

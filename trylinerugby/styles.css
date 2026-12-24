@@ -2280,7 +2280,7 @@ summary::-webkit-details-marker{display:none}
 .ctl-p::before{content:"";width:calc(var(--s)*14px);height:calc(var(--s)*16px);border-left:3px solid var(--chalk);border-right:3px solid var(--chalk)}
 .ctl-js{position:absolute;display:flex;align-items:center;gap:6px}
 .ctl-js.x{left:calc(var(--s)*158px + 10px);bottom:max(calc(var(--s)*118px),96px);transform:translateY(50%);flex-direction:column;align-items:flex-start}   /* beside the ring, on its middle, or as near it as clears the row of Pass's jobs under it */
-.ctl-js[hidden],#h-moves[hidden]{display:none}
+.ctl-js[hidden],#h-moves[hidden]{display:none}#h-hand[hidden]{display:inline-flex;visibility:hidden}   /* Minis: its place stays empty, so each pair keeps its column */
 .ctl-js.run{left:calc(var(--s)*96px);bottom:5px;transform:translateX(-50%)}   /* under the ring, on its middle */
 .ctl-js.moves{display:grid;grid-template-columns:repeat(4,auto);gap:4px 6px;left:calc(var(--s)*158px + 4px);top:7px;bottom:auto;transform:none;justify-items:stretch;align-items:stretch}   /* the runner's moves in three pairs, above Kick's jobs and Pass's: Up over Down, each left over its right, and which way is up beside them */
 .ctl-up{grid-area:1/4/3/5;align-self:center;max-width:78px;font:700 12px/1.15 var(--body);color:var(--chalk);text-shadow:0 1px 2px rgba(0,0,0,.7)}

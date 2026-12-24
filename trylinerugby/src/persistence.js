@@ -22,7 +22,7 @@ const COACH_IDS = ['offload', 'step', 'tackle', 'duel', 'kick', 'pass', 'sprint'
 const COACH_LINE = {
   offload: K_('Tap Pass \u2014 offload!'),
   step: K_('Flick one way, then the other: side step'),
-  flick: K_('Flick across \u2014 side step'),              // Kids and Minis: the step's own line there (coachShow)
+  flick: K_('Flick across \u2014 side step'),              // the old input's line, with MOVES.run off (coachShow)
   tackle: K_('Tap Tackle \u2014 they\u2019re in reach'),
   duel: K_('Wait for gold, then go'),
   kick: K_('Hold it, let go in the gold'),

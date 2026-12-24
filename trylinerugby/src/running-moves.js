@@ -2,8 +2,9 @@
    Gordon, 24 Dec 2026: "Up twice goose step / Down twice hand off / Right left side step left / Left right side step right / Left twice
    dummy left / Right twice dummy right". Directions are the runner's own whichever camera is on: up is toward the line he attacks, right
    is his right. They take the place of the Side Step's single flick and the Dummy's pull back and push on (gestureStep, src/movement.js)
-   for everyone but Kids and Minis (matchMild), who keep those. The levers are MOVES.run (src/duels.js); MOVES='{"run":{"on":false}}' is
-   the old inputs for everyone, draw for draw.
+   at every level, Kids and Minis too (Gordon, the same day: "Implement those controls for all"). Minis is tag rugby, so it has no Hand-Off
+   ("Ok yes minis no handoff"): down twice does nothing there. The levers are MOVES.run (src/duels.js); MOVES='{"run":{"on":false}}' is
+   the old inputs for everyone, draw for draw. The youngest (matchMild) have longer to make the two pushes and smaller costs (MOVES.run.mild).
    A push is the stick going past `push` within about 37 degrees of a direction, and it ends when the stick comes back under `ease` that
    way. A move is two pushes: the first no longer than `tap` s, the second begun within `gap` s of its end, with nothing pushed between
    them. So a direction held, a swerve through forward and a slow weave are steering. The thumb may lift between the two (endStick keeps
@@ -13,7 +14,10 @@
    the CPU and AI v AI draw and play as they did. */
 const RUN_LIVE = new WeakMap();                            // runner -> { id, at, s, d, lost, won }: his latest move
 const RUN_PAIR = { uu:'goose', dd:'hand', rl:'stepL', lr:'stepR', ll:'dummyL', rr:'dummyR' };
-const runMoves = () => MOVES.run.on && !matchMild();
+const runMoves = () => MOVES.run.on;
+const runNoHand = () => !!M && (M.rules.id === 'minis' || catOf(M.nat[0]) === 'minis');   // tag rugby: no Hand-Off
+const runCost = k => (matchMild() ? 1 + (k - 1)*MOVES.run.mild.cost : k);   // a cost, nearer to none for the youngest
+const runTime = k => (matchMild() ? MOVES.run.mild[k] : MOVES.run[k]);      // tap and gap, longer for them
 function runNow(p) {                                       // the move p is still in, with how long ago it began, or null
   const r = RUN_LIVE.get(p);
   if (!r || M.ball.carrier !== p) return null;
@@ -23,25 +27,25 @@ function runNow(p) {                                       // the move p is stil
 function runPace(p) {                                      // his pace while the move lasts (maxSpeed, src/match.js): exactly 1 for everyone else
   const r = runNow(p); if (!r) return 1;
   const K = MOVES.run[r.id], u = r.u;
-  if (r.id === 'goose') return u < K.stutter ? K.slow : u < K.stutter + K.secs ? K.burst : 1;
-  if (r.id === 'hand') return r.won == null && u < K.secs ? K.slow : 1;
-  if (r.id === 'step') return u > MOVES.step.side*0.5 && u < K.secs ? K.slow : 1;
-  return r.lost && u < K.secs ? K.slow : 1;
+  if (r.id === 'goose') return u < K.stutter ? runCost(K.slow) : u < K.stutter + K.secs ? K.burst : 1;
+  if (r.id === 'hand') return r.won == null && u < K.secs ? runCost(K.slow) : 1;
+  if (r.id === 'step') return u > MOVES.step.side*0.5 && u < K.secs ? runCost(K.slow) : 1;
+  return r.lost && u < K.secs ? runCost(K.slow) : 1;
 }
 function runTackle(q, c, mode) {                           // what the move does to one tackle's odds (tackleChance, src/duels.js): 1 for everyone but a person's carrier
-  const feet = mode === 'ai' && ringed(c) && !practice && runMoves() ? MOVES.run.feet : 1, r = runNow(c);
+  const feet = mode === 'ai' && ringed(c) && !practice && runMoves() ? runTime('feet') : 1, r = runNow(c);
   return !r || mode === 'ankle' ? feet : feet*runOdds(q, c, r);
 }
 function runOdds(q, c, r) {
   const K = MOVES.run[r.id], u = r.u, rx = q.x - c.x, ry = q.y - c.y, ahead = rx*dirOf(c.team);
-  if (r.id === 'goose') return u < K.stutter && ahead > Math.abs(ry) ? K.risk : 1;              // caught head on in the stutter
+  if (r.id === 'goose') return u < K.stutter && ahead > Math.abs(ry) ? runCost(K.risk) : 1;              // caught head on in the stutter
   if (r.id === 'hand') {
     if (r.won != null) return 1;
-    if (u < K.secs) return ahead < -0.3 ? K.risk : clamp(K.odds - runPower(c, q)*K.pow, 0.3, 0.9);   // front or side; never from behind
-    return u < K.secs + K.late ? K.risk : 1;                                                        // the arm came out too soon
+    if (u < K.secs) return ahead < -0.3 ? runCost(K.risk) : clamp(K.odds - runPower(c, q)*K.pow, 0.3, 0.9);   // front or side; never from behind
+    return u < K.secs + K.late ? runCost(K.risk) : 1;                                                        // the arm came out too soon
   }
-  if (r.id === 'step') return c.side > 0 && ry*r.s > K.into ? K.risk : 1;                         // he stepped into this man
-  return r.lost && u < K.secs ? K.risk : 1;
+  if (r.id === 'step') return c.side > 0 && ry*r.s > K.into ? runCost(K.risk) : 1;                         // he stepped into this man
+  return r.lost && u < K.secs ? runCost(K.risk) : 1;
 }
 const runPower = (c, q) => (M.career ? careerAbility(c, 'power') - careerAbility(q, 'power') : powerOf(c.team) - powerOf(q.team));
 function runBroke(c, k) {                                  // a tackle broken with the arm out (resolveContact, src/contact.js): the Hand-Off came off, and he keeps his pace
@@ -97,9 +101,14 @@ function runDummy(c, r) {
   if (!shown) { sfx('whoosh'); if (pressure(c) < MOVES.dummy.range[1]) tag(K_('Not Fooled'), c.x, c.y); }   // nobody there to pass to: nobody believes it
   sfx('pass', 0.6); artDummied(c, to, r.s);
 }
+function runGentle(c) {                                    // rules with no fend (Junior, src/data.js; no match plays them yet): the open hand keeps the nearest man in front off for a moment. Nobody is knocked or falls
+  const K = MOVES.run.hand; let q = null, bd = K.reach;
+  for (const o of runMen(c, K.reach, o => !ringed(o) && (o.x - c.x)*dirOf(c.team) > -0.3)) { const dd = dist(o, c); if (dd < bd) { bd = dd; q = o; } }
+  if (q) { runBeat(q, K.hold, K.hold); st('handOff' + c.team); tag(K_('Hand-Off'), c.x, c.y); }
+}
 function runFire(t, c, pair, G) {                          // two pushes made a move. False when he can't make one now
   const K = MOVES.run, name = RUN_PAIR[pair], last = RUN_LIVE.get(c), d = dirOf(t);
-  if (!name || c.hold < K.since || c.side > -0.9 || (last && M.dclock - last.at < K.cd && M.dclock >= last.at)) return false;
+  if (!name || (name === 'hand' && runNoHand()) || c.hold < K.since || c.side > -0.9 || (last && M.dclock - last.at < K.cd && M.dclock >= last.at)) return false;
   let v = null;                                            // the pushes are a shape, not a stop: he goes on with the pace he had before them, as the old Dummy did
   for (const h of G.V) if (!v || h.x*d > v.x*d) v = h;
   if (v && v.x*d > c.vx*d) { c.vx = v.x; c.vy = v.y; }
@@ -107,7 +116,7 @@ function runFire(t, c, pair, G) {                          // two pushes made a 
   const r = { id, at:M.dclock, s:side*d, u:0, lost:false, won:null };   // s: the side across the pitch. A runner's right is +y going up the pitch (team 0) and -y coming down it
   RUN_LIVE.set(c, r); st('run_' + name); st('run' + t);
   if (id === 'goose') runGoose(c, r); else if (id === 'step') runStep(c, r); else if (id === 'dummy') runDummy(c, r);
-  else { sfx('whiff', 0.6); buzz(15, c.team); }            // the Hand-Off: the arm goes out, and its name comes up with the tackle it breaks
+  else { sfx('whiff', 0.6); buzz(15, c.team); if (!M.rules.fend) runGentle(c); }   // the Hand-Off: the arm goes out, and its name comes up with the tackle it breaks
   return true;
 }
 
@@ -120,7 +129,7 @@ function runKeyDir(inp, code, d) {                         // a direction key in
 }
 function runStart(G, dir, key) {                           // a push begins: the second of a pair, or a new first one. Returns the pair
   if (G.cur) runEnd(G);
-  const K = MOVES.run, a = G.last, hit = a && a.key === !!key && a.t1 - a.t0 <= K.tap && G.t - a.t1 <= K.gap ? a.dir + dir : null;
+  const a = G.last, hit = a && a.key === !!key && a.t1 - a.t0 <= runTime('tap') && G.t - a.t1 <= runTime('gap') ? a.dir + dir : null;
   const pair = hit && RUN_PAIR[hit] ? hit : null;
   G.cur = { dir, t0:G.t, t1:0, key:!!key, code:key || null, used:!!pair }; G.last = null;
   return pair;
