@@ -114,13 +114,17 @@ async function pool(jobs, run, contexts) {   // jobs run PAR at a time, each wor
     for (const p of pages.values()) await p.close();
   }));
 }
+/* A page is made in a context of its own (24 Dec 2026). They shared one, so one storage: each load clears it (below), the game loads again when another
+   tab changes who is playing (playersStorage, src/ui-players.js), and two pages could set each other off without end. Every screen still to be mapped by
+   a page caught in it was then left out without a word, Head Coach's among them. */
 const contexts = {};
-for (const [w, h] of SIZES) for (const touch of [true, false]) {
+for (const [w, h] of SIZES) for (const touch of [true, false]) contexts[`${w}x${h} ${touch ? 'touch' : 'mouse'}`] = { async newPage() {
   const c = await browser.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:1, isMobile:touch, hasTouch:touch, serviceWorkers:'block' });
   await c.addInitScript(s => { try { localStorage.clear(); localStorage.setItem('tryline.v1', JSON.stringify(s)); } catch (e) { /* blocked */ } }, SAVE);
   await c.addInitScript(LOG);
-  contexts[`${w}x${h} ${touch ? 'touch' : 'mouse'}`] = c;
-}
+  const p = await c.newPage(), close = p.close.bind(p); p.close = async () => { await close(); await c.close(); };
+  return p;
+} };
 const MAP = '844x390 mouse';
 
 try {
