@@ -1,0 +1,244 @@
+// Club mode, Club 6: staff and the ground (24 Dec 2026; docs/head-coach/Club mode plan.md, PR 11 and section 2). Headless, seeded, through the
+// game's own calls (the last part in Chromium):
+//   1. nothing changed changes nothing: level 1 and the ground a club comes with cost and earn what they did before Club 6
+//   2. each level moves its own number the right way and no further than the plan: knocks, crowds, ad boards, growth, the academy, the lists
+//   3. training never raises a ceiling or a potential; all of growth's gains together stay within x1.25
+//   4. prices: no pitch, training or medical room pays for itself inside a season at any level of any pyramid, nor staff with the boards a club
+//      starts with; holding more pays back in 1 to 3 seasons where the crowd has outgrown the ground
+//   5. every refusal: the season, a waiting club, no money, the red, one level a summer, the top; a level put back is nothing done
+//   6. the money: a step books its price and 5% a season; never below nothing by building; the season's lines exact; the staff by their levels
+//   7. mid-table breaks even as it did with level 1; the crowd capped by the ground; the usual ground fits every level
+//   8. Minis and Kids: idle, nothing paid; Juniors' staff and ground never come across; the club's own come back
+//   9. the save: round trips to the byte, one from before Club 6, damaged ones put right; the sack; Skip Ahead never hires or builds
+//  10. building and hiring over 50 clubs of ten seasons, by a careful coach and by one who spends to nothing: sacks, the red, never below nothing by it
+//  11. money never wins: a match never reads the staff or the ground (the same seven, the same score)
+//  12. the screen: headless, then by touch, a controller and the keyboard at 844x390 and 568x320 (TRYLINE_PLAYWRIGHT=1; NO_BROWSER=1 skips it)
+// node tools/club-works.mjs       (VERBOSE=1 lists every check)
+import fs from 'node:fs';
+process.env.SEED ??= '7';
+const { T } = await import('./harness.mjs');
+const C = T.club, H = T.coach, D = T.debug, X = T.teams, M = C.M, W = C.W;
+let failed = 0, passed = 0;
+const ok = (cond, msg) => { if (cond) passed++; else failed++; if (!cond || process.env.VERBOSE) console.log(cond ? 'ok  ' : 'FAIL', msg); };
+const memory = {};
+globalThis.localStorage = { getItem:k => memory[k] ?? null, setItem(k, v) { memory[k] = v; }, removeItem(k) { delete memory[k]; } };
+let now = Date.UTC(2026, 11, 24); Date.now = () => (now += 997);
+const canon = v => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map(q => [q, x[q]])) : x)), copy = v => JSON.parse(JSON.stringify(v));
+const settings = D.settings(); settings.played = 99; settings.half = 0; settings.diff = 1; settings.kids = false;
+const setAge = v => { T.profile.get().age = v; }; setAge('adult');
+const near = (a, b, d = 1e-6) => Math.abs(a - b) <= d, OFF = { move:false, star:false, youth:false, deal:false, market:false };
+const fresh = (seed, o = {}) => { C.job = null; H.set(null); const j = C.start({ union:'ENG', county:'SUR', seed, id:C.offersAt(o.floor || C.floorFor({ union:o.union || 'ENG', county:'SUR' }), seed)[0], ...o }); C.mode = true; return j; };
+const season = j => { for (let g = 0; j.stage === 'tests' && g < 60; g++) H.sim(); };
+const summer = (seed, o) => { const j = fresh(seed, o); season(j); j.board.strikes = 0; C.advance(); return j; };
+const reload = () => { X.save(); const age = T.profile.get().age; X.restore(JSON.parse(memory['tryline.v1'])); setAge(age); C.mode = true; return C.job; };
+const net = L => C.LEDGER_IN.reduce((a, k) => a + (L[k] | 0), 0) - C.LEDGER_OUT.reduce((a, k) => a + (L[k] | 0), 0);
+const S = o => ({ sc:1, md:1, me:1, co:1, ...o }), G = (j, o) => ({ ...C.groundNew(j), ...o });
+const chains = [['ENG'], ['FRA'], ['ESP'], ['ITA'], ['JPN'], ['ARG'], ['RSA']].map(([union]) => fresh(5, { union }));
+
+// 1. as before
+{
+  const j = fresh(5), U = C.unit(j), care = C.care(j, true);
+  ok(near(C.staffPay(j), M.staff*U) && near(C.upkeep(j), M.upkeep*U) && near(C.ads(j), M.ads*U) && C.train(j) === 1 && care.knock === H.HC.knock && !care.back && !care.fresh, 'four at level 1 and nothing built: the staff, upkeep, ad boards, knocks and growth as before Club 6');
+  ok([M.top, 1, M.low].every(c => near(C.gate(j, c), c)), 'and the crowds, a top-three season\'s too');
+  for (const q of chains) for (let i = 0; i < q.chain.length; i++) if (W.holds[C.groundNew(q, i).cap] < C.usualCrowd(i)*M.top) ok(false, `a ground too small for level ${i}`);
+  ok(C.groundNew(j, 0).cap === 0 && C.groundNew(j, 3).cap === 2 && C.groundNew(j, 6).cap === 4, 'a club comes with the ground its level fills: 300 at the floor, 900 three up, 3.3k at the top');
+}
+
+// 2. each level
+{
+  const j = fresh(6), base = copy({ staff:j.staff, ground:j.ground }), at = (s, g) => { j.staff = S(s); j.ground = G(j, g); };
+  const row = f => [1, 2, 3].map(f), five = f => [1, 2, 3, 4, 5].map(f), up = a => a.every((v, i) => !i || v > a[i - 1]), down = a => a.every((v, i) => !i || v < a[i - 1]);
+  const pay = row(n => { at({ sc:n }); return C.staffPay(j)/C.unit(j); }); ok(near(pay[1] - pay[0], 1) && near(pay[2] - pay[1], 1.5), `one role: ${pay.map(v => v - 1.5)} W a season`);
+  const kn = row(n => { at({ md:n }); return C.care(j, false).knock; }); ok(down(kn) && near(kn[2], H.HC.knock/2), `the physio: a knock ${kn.map(v => (100*v).toFixed(1) + '%').join(', ')}`);
+  const home = five(n => { at({}, { pitch:n }); return C.care(j, true).knock; }), away = five(n => { at({}, { pitch:n }); return C.care(j, false).knock; }); ok(down(home) && new Set(away).size === 1, 'the pitch: fewer knocks at home, none fewer away');
+  ok(up(row(n => { at({ me:n }); return C.gate(j); })) && up(five(n => { at({}, { pitch:n }); return C.gate(j); })), 'media and the pitch: bigger crowds, every one of the five steps');
+  { const tr = five(n => { at({}, { train:n }); return [C.train(j), C.fade(j), C.care(j, false).knock]; }), md = five(n => { at({}, { med:n }); const c = C.care(j, false); return [c.back, c.fresh, c.knock]; });
+    ok(up(tr.map(v => v[0])) && down(tr.map(v => v[1])) && down(tr.map(v => v[2])), 'training, all five steps: faster growth, slower fading, fewer knocks'); ok(up(md.map(v => v[0])) && up(md.map(v => v[1])) && new Set(md.map(v => v[2])).size === 1, 'medical, all five steps: more fit for the next game and more back Fresh, no fewer knocks');
+    at({ md:3 }, { med:5 }); ok(near(C.care(j, false).fresh, 0.7), 'the best physio and medical room together: 70% of those who miss a game come back Fresh'); at({ md:3 }, { pitch:5, train:5, med:5 }); const c = C.care(j, true); ok(c.knock > 0.3*H.HC.knock && c.knock < 0.4*H.HC.knock, `everything at its best: a knock at home ${(100*c.knock).toFixed(1)}%, from ${100*H.HC.knock}%, never none`); }
+  at({ me:3 }, { pitch:5 }); ok(near(C.gate(j), 1.21), 'both at their best: a fifth more');
+  ok(up(row(n => { at({ co:n }); return C.ads(j); })), 'commercial: more from the ad boards'); at({}, { cap:2 }); ok(C.boardsNow(j) === 8 && C.boardsOf(j).length === 8 && C.ads(j) > M.ads*C.unit(j), 'two steps built: two more ad boards, up round the ground');
+  const soft = row(n => { at({ me:n }); return C.talkSoft(j, -0.5); }); ok(soft.join() === '-0.5,-0.375,-0.25' && C.talkSoft(j, 0.5) === 0.5, 'media: a talk that goes wrong costs less, one that goes right gives no more');
+  // knocks as the game rolls them
+  const roll = c => { let out = 0, tired = 0, freshBack = 0; for (let g = 0; g < 1500; g++) { const xi = j.pool.slice(0, 7); for (const m of j.pool) { m.knock = false; m.fit = 0; } const k = C.fitness(j.pool, xi, true, c); out += k.length; tired += xi.filter(m => !m.knock && m.fit === 1).length; freshBack += k.filter(m => m.fit === 1).length; } return { out, tired, freshBack }; };
+  at({}); const a = roll(C.care(j, false)); at({ md:3 }, { med:5 }); const b = roll(C.care(j, false));
+  ok(b.out < 0.4*a.out && b.tired > 0 && !a.tired && !a.freshBack && b.freshBack > 0.5*b.out && b.freshBack < 0.9*b.out, `1,500 games: ${a.out} out of the next one with level 1, ${b.out} with the best physio and medical room (${b.tired} back at once, ${b.freshBack} of the rest back Fresh)`);
+  Object.assign(j, base); for (const m of j.pool) { m.knock = false; m.fit = 0; }
+  // the scout: the academy, their potential, the lists and the stars
+  const year = n => { let come = 0, pot = 0, few = 9; for (let s = 1; s <= 30; s++) { const q = fresh(s); season(q); q.board.strikes = 0; q.staff = S({ sc:n }); C.advance(); if (q.stage !== 'close') continue; const kids = q.report.academy.map(id => H.man(q, id)); come += kids.length; few = Math.min(few, q.pool.length >= H.HC.max ? 9 : kids.length); pot += kids.reduce((x, m) => x + m.pot, 0); } return { come, few, pot:pot/come }; };
+  const y1 = year(1), y3 = year(3); ok(y3.come > y1.come && y3.few >= 3 && y3.pot > y1.pot + 10, `the scout, 30 summers: ${y1.come} from the academy at potential ${y1.pot.toFixed(0)}, against ${y3.come} at ${y3.pot.toFixed(0)}`);
+  const q = summer(12), len = row(n => { q.staff = S({ sc:n }); return C.marketRivals(q).length; }); ok(len.join() === '6,9,12', `players listed: ${len}`);
+  q.staff = S({ sc:3 }); C.mode = true; const kid = q.pool.find(m => m.age < H.HC.peak) || q.pool[0]; ok(C.scoutSure(kid), 'the best scout knows your youngsters for certain'); q.staff = S({ sc:2 }); ok(q.pool.every(m => C.scoutSure(m) === m.age >= 21), 'the middling one from 21'); q.staff = S({}); ok(!q.pool.some(C.scoutSure), 'and the first only guesses');
+  // hired this summer: the lists do not change until the season
+  const l0 = canon(C.marketLists(q)); q.funds = 1e6; ok(C.staffMove('sc', 1) && C.shown(q) === 6 && canon(C.marketLists(q)) === l0 && C.newSeason() && C.shown(q) === 9 && !q.works, 'a scout hired in the summer starts with the season: its lists stay as they were');
+}
+
+// 3. growth
+{
+  const j = fresh(8), row = C.devRow(j), grow = f => j.pool.map(m => { const q = copy(m); q.st = 20; q.sp = 20; q.caps = 30; H.develop(q, row, f); return q; });
+  const a = grow(1), b = grow(W.train[4]), sum = q => q.sk.reduce((x, y) => x + y, 0);
+  ok(b.reduce((x, m, i) => x + sum(m) - sum(a[i]), 0) > 0 && j.pool.every((m, i) => sum(b[i]) - sum(m) <= m.pot + 1e-9 && b[i].pot >= 0), 'the best training: players grow faster, never past their potential');
+  const top = f => j.pool.map(m => { const q = copy(m); q.pot = 5000; q.age = 19; for (let y = 0; y < 60; y++) { q.st = 20; q.caps = 30; q.age = 19; H.develop(q, row, f); } return q.sk.join(); });
+  ok(canon(top(1)) === canon(top(W.train[4])), 'and end at the same ceiling'); ok((1 + H.HC.grow.play)*W.train[4] <= 1.25, `Play and the best training together: x${((1 + H.HC.grow.play)*W.train[4]).toFixed(3)}, within x1.25`);
+  { const old = f => { let lost = 0; for (let n = 0; n < 40; n++) for (const m of j.pool.slice(0, 7)) { const q = copy(m); q.age = 32; H.develop(q, row, 1, f); lost += sum(m) - sum(q); } return lost; }, full = old(1), slow = old(W.fade[4]); ok(slow > 0.5*full && slow < 0.7*full, `those of 32 with the best training lose ${(100*slow/full).toFixed(0)}% of what they did`); ok(canon(grow(1)) === canon(j.pool.map(m => { const q = copy(m); q.st = 20; q.sp = 20; q.caps = 30; H.develop(q, row); return q; })), 'and with none, exactly as before'); }
+  const y = tr => { const q = fresh(9); season(q); q.board.strikes = 0; q.ground.train = tr; C.advance(); return q.pool.reduce((x, m) => x + sum(m), 0); }; ok(y(5) > y(1), 'a close season with it: the squad better for it');
+}
+
+// 4. prices against what they bring
+{
+  const bad = [], back = [];
+  for (const q of chains) for (let i = 0; i < q.chain.length; i++) {
+    const j = { ...q, id:q.chain[i].ids[0], band:'full', staff:S({}) }; j.ground = C.groundNew(j); const U = C.unit(j), top = M.top, name = q.p + ' ' + i;
+    const worth = (s, g) => { const a = M.gate*U*C.gate(j, top) + C.ads(j) - C.staffPay(j) - C.upkeep(j), k = { ...j, staff:S(s), ground:{ ...j.ground, ...g } }; return M.gate*U*C.gate(k, top) + C.ads(k) - C.staffPay(k) - C.upkeep(k) - a; };
+    for (const n of [2, 3]) for (const r of ['sc', 'md', 'me', 'co']) if (worth({ [r]:n }) > 0) bad.push(`${name} ${r} ${n}`);
+    for (const n of [2, 3, 4, 5]) {
+      const prev = n - 1, k = { ...j, ground:{ ...j.ground, pitch:prev, train:prev, med:prev } }, gain = M.gate*U*(C.gate({ ...k, ground:{ ...k.ground, pitch:n, cap:4 } }, top) - C.gate({ ...k, ground:{ ...k.ground, cap:4 } }, top)); if (gain >= C.buildPrice(k, 'pitch')) bad.push(`${name} pitch ${n}`); for (const f of ['train', 'med']) if (!(C.buildPrice(k, f) >= U*0.94)) bad.push(`${name} ${f} ${n}`); }
+    if (j.ground.cap > 0 && j.ground.cap < 4) { const k = { ...j, ground:{ ...j.ground, cap:j.ground.cap - 1, had:j.ground.cap - 1 } }, m = { ...k, ground:{ ...k.ground, cap:k.ground.cap + 1 } }, g = M.gate*U*(C.gate(m, top) + C.gate(m) - C.gate(k, top) - C.gate(k))/2 + C.ads(m) - C.ads(k); back.push(C.buildPrice(k, 'cap')/g); }
+  }
+  ok(!bad.length, `nothing pays for itself inside a season, at any level of any pyramid${bad.length ? ': ' + bad.join(', ') : ''}`);
+  ok(back.length >= 5 && back.every(v => v >= 0.95 && v <= 3.2), `holding more pays back in 1 to 3 seasons once the crowd has outgrown the ground (between a mid-table and a top-three season): ${back.map(v => v.toFixed(1)).join(', ')}`);
+  const j = { ...fresh(5), ground:G(chains[0], { cap:4 }) }; j.band = 'full'; const ads = n => C.ads({ ...j, staff:S({ co:n }) }) - C.staffPay({ ...j, staff:S({ co:n }) }); ok(ads(2) > ads(1) && ads(3) > ads(1), 'commercial staff pay their way once the ground has its boards');
+}
+
+// 5. refusals
+{
+  const j = fresh(14); ok(C.staffWhy(j, 'sc', 1) === 'stage' && C.buildWhy(j, 'cap') === 'stage' && !C.staffMove('sc', 1) && !C.build('cap'), 'in the season nothing changes');
+  season(j); j.board.strikes = 0; C.advance(); j.funds = 1e6; const was = canon(j);
+  ok(C.staffWhy(j, 'md', -1) === 'end' && C.staffMove('md', 1) && C.staffWhy(j, 'md', 1) === 'once' && !C.staffMove('md', 1) && C.staffMove('md', -1) && canon(j) === was, 'a level up, not two, and back down: nothing done, nothing left in the save');
+  j.staff.md = 3; ok(C.staffWhy(j, 'md', 1) === 'end' && C.staffMove('md', -1) && !C.staffMove('md', -1) && C.staffMove('md', 1), 'from the top: down one, not two, and back');
+  const p = C.buildPrice(j, 'pitch'); ok(C.build('pitch') && j.funds === 1e6 - p && j.ground.pitch === 2 && j.ground.paid === p && C.buildWhy(j, 'pitch') === 'once' && !C.build('pitch') && C.build('med'), 'one step of each a summer, paid at once');
+  j.funds = C.buildPrice(j, 'train') - 1; ok(C.buildWhy(j, 'train') === 'money' && !C.build('train'), 'never past the money there is'); j.funds = -10; ok(C.buildWhy(j, 'train') === 'red' && C.staffWhy(j, 'co', 1) === 'red' && !C.staffMove('co', 1), 'in the red: no building, nobody moved up'); j.staff.co = 2; delete j.works; ok(C.staffMove('co', -1), 'but down, always');
+  j.ground.cap = 4; j.funds = 1e6; ok(C.buildWhy(j, 'cap') === 'end' && C.buildPrice(j, 'cap') === 0, 'nothing past the biggest ground');
+  j.from = j.year; ok(C.worksWhy(j) === 'new', 'nor at a club just taken that waits');
+}
+
+// 6. the money, to the Oval
+{
+  const bad = []; let seen = 0;
+  for (const seed of [21, 22, 23, 24]) { const j = summer(seed); if (j.stage !== 'close') continue; j.funds = 60000; C.staffMove('sc', 1); C.staffMove('co', 1); C.build('cap'); C.build('med'); const paid = j.ground.paid, f0 = j.funds, b0 = copy(j.ledger), rise = C.staffPay(j)/C.unit(j);
+    if (b0.build !== paid) bad.push('booked'); C.newSeason(); const pay = C.staffPay(j), keep = C.upkeep(j); if (!near(keep, M.upkeep*C.unit(j) + 0.05*paid)) bad.push('upkeep'); season(j); const L = j.ledger;
+    if (Math.abs(L.staff - pay) > 1 || Math.abs(L.upkeep - keep) > 1 || !near(rise, 4)) bad.push('lines ' + L.staff + ' ' + pay); if (j.funds - f0 !== net(L) - net(b0)) bad.push('sum'); seen++; }
+  ok(seen >= 3 && !bad.length, `a season with two moved up and two steps built: every line and the money exact${bad.length ? ': ' + bad.join(', ') : ''}`);
+  const j = summer(25); j.funds = 50; for (const m of j.pool) m.w *= 3; const was = canon(j); ok(C.worksRed(j, 'sc') && canon(j) === was, 'the warning asks without changing anything');
+}
+
+// 7. the crowd held to the ground
+{
+  const j = fresh(5); j.ground = { ...j.ground, cap:0, had:0 }; const up = { ...j, id:j.chain[3].ids[0] }; ok(near(C.gate(up), 0.5) && C.full(up) && !C.full(j), 'three levels up with the floor\'s ground: half the crowd turned away, and the screen says it fills');
+}
+
+// 8. by age group
+{
+  const j = summer(31); j.funds = 1e6; C.staffMove('md', 1); C.build('train'); const own = canon([j.staff, j.ground]); setAge('mini'); C.newSeason();
+  ok(j.band === 'none' && C.lv(j, 'md') === 1 && C.train(j) === 1, 'a season opened on Minis: everyone at level 1, as nothing is paid'); const f = j.funds; season(j); ok(j.funds === f && !C.worksOpen(), 'nothing booked, and no such screen'); setAge('adult');
+  j.board.strikes = 0; C.advance(); ok(canon([j.staff, j.ground]) === own, 'and what the club has is there after it');
+  setAge('junior'); C.newSeason(); season(j); j.board.strikes = 0; C.advance(); for (const k of C.STAFF) C.staffMove(k, 1); for (const k of C.GROUND) C.build(k); ok(canon([j.staff, j.ground]) !== own && canon([j.keptW.staff, j.keptW.ground]) === own, 'on Juniors\' money anything goes, the club\'s own put by');
+  const r = reload(); ok(canon([r.keptW.staff, r.keptW.ground]) === own, 'a reload keeps both'); setAge('adult'); C.newSeason(); ok(canon([r.staff, r.ground]) === own && !r.keptW, 'off it: the club\'s own staff and ground back as they were');
+  setAge('junior'); const q = summer(32); for (const k of C.GROUND) C.build(k); setAge('adult'); C.newSeason(); ok(q.ground.paid === 0 && q.ground.pitch === 1 && Object.values(q.staff).every(v => v === 1), 'a club that only had Juniors\' money starts the full game with a new club\'s'); setAge('adult');
+}
+
+// 8a. the review of Club 6 (24 Dec 2026)
+{
+  setAge('adult'); let low = 0; const N = 24;
+  for (let s = 1; s <= N; s++) { const j = summer(300 + s); if (j.stage !== 'close') continue; j.funds = Math.min(j.funds, 3000); setAge('mini'); C.newSeason(); season(j); C.advance();
+    const up = 3, id = j.chain[up].ids[0], from = j.id; j.chain[up].ids[0] = from; for (const c of j.chain.slice(0, up)) { const k = c.ids.indexOf(from); if (k >= 0) c.ids[k] = id; } setAge('adult'); if (j.stage !== 'close') continue; C.newSeason();
+    if (C.your(j) !== up || W.holds[j.ground.cap] < C.usualCrowd(up)*M.top || C.boardsNow(j) !== Math.min(M.boards[1], M.boards[0] + up)) low++; }
+  ok(!low, 'a club that climbs three levels on Minis comes back to the full game with the ground its level fills, and no boards it never built');
+  setAge('junior'); const q = summer(5); for (const k of C.GROUND) C.build(k); const built = q.ledger.build; setAge('adult'); C.newSeason(); const f = q.funds; ok(built > 0 && !q.ledger.build && net(q.ledger) === 0, 'what Juniors\' money built is not in the books of the full game\'s season'); season(q); ok(q.funds - f === net(q.ledger), 'whose lines are its own, to the Oval');
+}
+
+// 8b. reputation (the owner, 24 Dec 2026): from what is built and the leagues won here; signings ask less, never the lists of a summer under way
+{
+  const q = summer(12), g0 = q.ground, lift = n => { q.ground = { ...g0, pitch:1 + Math.min(4, n), train:1 + clamp(n - 4), med:1 + clamp(n - 8), cap:g0.had + clamp(n - 12) }; return C.rep(q); }, clamp = v => Math.max(0, Math.min(4, v));
+  const by = Array.from({ length:17 }, (_, n) => lift(n)); ok(by[0] === 1 && by.every((v, i) => !i || v >= by[i - 1]) && by[5] === 2 && by[16] === 4, `reputation by steps built, 0 to 16: ${by.join('')}`);
+  const cup = (n, year = 1) => Array.from({ length:n }, () => ({ kind:'league', year, name:'Counties 1' })); q.trophies = cup(1); ok(C.rep(q) === 5, 'all of it and a league won: the top'); q.ground = g0; q.trophies = cup(2); ok(C.rep(q) === 2, 'two leagues alone: the second'); q.from = 2; ok(C.rep(q) === 1, 'none for what you won at another club'); q.from = 1; q.trophies = [];
+  const at = n => { lift(n); return copy(C.marketLists(q)); }, a = at(0), b = at(16), own = x => x.rivals.map(r => [r.id, r.m.s, r.m.sk.join(), r.fee].join()).join();
+  const less = b.rivals.map((r, i) => r.wage/a.rivals[i].wage), top = b.rivals.filter((r, i) => r.wage > a.rivals[i].wage).length;
+  ok(own(a) === own(b) && !top && Math.min(...less) < 0.8 && b.rivals.every(r => r.drop || r.wage < clubW(q, r)), `the same players at the same fees, for less a season: ${(100*avg(less)).toFixed(0)}% on average, ${(100*Math.min(...less)).toFixed(0)}% for one who drops a level`);
+  ok(a.free.every((x, i) => H.overall(b.free[i].m) >= H.overall(x.m) - 1) && b.free.reduce((t, x) => t + H.overall(x.m), 0) >= a.free.reduce((t, x) => t + H.overall(x.m), 0), 'and free agents no worse');
+  { const c = at(5), off = [...c.free, ...c.rivals.filter(r => !r.drop)].filter(r => r.wage < clubW(q, r)).length, all = c.free.length + c.rivals.filter(r => !r.drop).length; ok(C.rep(q) === 2 && off > 0.9*all, `at a starting club the second level is felt: ${off} of ${all} ask for less`); }
+  lift(4); const was = canon(C.marketLists(q)), r0 = C.rep(q); q.funds = 1e6; C.build('train'); C.build('med'); ok(C.rep(q) === r0 && C.rep(q, true) === 2 && canon(C.marketLists(q)) === was && (C.worksOpen(), C.worksTab('look'), /From next summer, signings ask for 3% less/.test(document.getElementById('wk-look').innerHTML)), 'what is built this summer counts from the next: the lists and prices stay as they were');
+  q.band = 'none'; ok(C.rep(q) === 1, 'nothing on Minis or Kids');
+  function avg(v) { return v.reduce((x, y) => x + y, 0)/v.length; } function clubW(j, r) { return C.wageOf(j, r.m); }
+}
+
+// 9. the save, the sack, Skip Ahead
+{
+  const j = summer(41); j.funds = 1e6; C.staffMove('co', 1); C.build('cap'); C.build('pitch'); const was = canon(j); ok(canon(reload()) === was, 'mid-summer: to the byte'); ok(C.staffWhy(C.job, 'co', 1) === 'once' && C.buildWhy(C.job, 'cap') === 'once', 'and still one level a summer after it');
+  C.newSeason(); const mid = canon(C.job); ok(canon(reload()) === mid, 'in the season: to the byte');
+  const raw = copy(C.job), old = copy(raw); delete old.staff; delete old.ground; const o = C.cleanJob(old); ok(o && canon(o.staff) === canon(S({})) && canon(o.ground) === canon(C.groundNew(o)), 'a save from before Club 6: four at level 1 and the ground its level fills');
+  const junk = [null, 7, [], 'x', { sc:99, md:-4, me:'2', co:NaN }, { cap:77, had:-3, pitch:1e9, train:null, med:2.4, paid:-5 }]; ok(junk.every(v => { const q = C.cleanJob({ ...copy(raw), staff:v, ground:v, works:v, keptW:v }); return q && C.STAFF.every(k => [1, 2, 3].includes(q.staff[k])) && q.ground.cap >= q.ground.had && q.ground.cap <= 4 && [1, 2, 3, 4, 5].includes(q.ground.pitch) && q.ground.paid >= 0; }), 'damaged ones put right, never thrown');
+  const s = C.job, st = canon([s.staff, s.ground]); C.skip(3, OFF); ok(s.stage === 'sacked' || canon([s.staff, s.ground]) === st, 'Skip Ahead keeps what there is: nobody hired, nothing built');
+  let took = false; for (let seed = 50; seed < 70 && !took; seed++) { const q = summer(seed); q.board = { ...q.board, strikes:1, since:q.year }; q.staff = S({ sc:3 }); q.ground = { ...q.ground, pitch:5 }; C.newSeason(); q.funds = -1e6; season(q); C.advance(); if (q.stage === 'sacked') { C.take(q.offers[0]); took = canon([q.staff, q.ground]) === canon([S({}), C.groundNew(q)]) && !q.works; } } ok(took, 'the sack: the new club\'s own ground, and its staff at level 1');
+}
+
+// 10. ten seasons of building and hiring: a careful coach, who keeps 3 W back, and one who heeds only the warning and spends to nothing (24 Dec 2026:
+// with five steps, so cheaper ones, the second ended 5 to 6% of seasons in the red over 100 clubs, the first 3%, with as much built)
+for (const [who, keep, most] of [['careful', 3, 0.05], ['spends to nothing', 0, 0.09]]) {
+  let reds = 0, played = 0, sacks = 0, spent = 0, below = 0, warned = 0; const N = process.env.QUICK ? 12 : 50;
+  for (let s = 1; s <= N; s++) { const j = fresh(600 + s); for (let y = 0; y < 10; y++) { season(j); const o = C.outcome(j); played++; if (o.red) reds++; C.advance(); if (j.stage === 'sacked') { sacks++; C.take(j.offers[0]); continue; }
+    for (const k of C.full(j) ? ['cap', 'train', 'pitch', 'med'] : ['train', 'pitch', 'med']) { const p = C.buildPrice(j, k); if (C.buildWhy(j, k)) continue; if (C.worksRed(j, k)) { warned++; continue; } if (p > 0.6*j.funds || j.funds - p < keep*C.unit(j)) continue; spent += p; C.build(k); if (j.funds < 0) below++; }
+    for (const k of ['md', 'sc']) if (j.funds > 8*C.unit(j) && !C.worksRed(j, k)) C.staffMove(k, 1); C.newSeason(); } }
+  console.log(`Club works: a coach who ${who === 'careful' ? 'keeps 3 W back' : who}: ${sacks} sacks in ${N} clubs of ten seasons, in the red ${reds} of ${played} seasons, ${Math.round(spent/N)} Ovals built a club, ${warned} warned off`);
+  ok(!below && spent > 0 && sacks/N <= 0.6 && reds/played <= most, `${who}: sacked ${(sacks/N).toFixed(2)} times in ten seasons, in the red ${(100*reds/played).toFixed(1)}%, never below nothing by building`);
+}
+
+// 11. money never wins
+{
+  const j = fresh(71), a = copy(j), play = o => { C.job = C.cleanJob(copy(a)); Object.assign(C.job, o); C.mode = true; H.sim(); return canon([H.last().us, H.last().them, H.last().ut, H.last().tt]); };
+  ok(play({}) === play({ staff:S({ sc:3, md:3, me:3, co:3 }), ground:{ cap:4, had:0, pitch:5, train:5, med:5, paid:1e5 } }), 'the same seven against the same side: the same score whatever the staff and the ground');
+  const model = fs.readFileSync(new URL('../src/coach-model.js', import.meta.url), 'utf8') + fs.readFileSync(new URL('../src/match.js', import.meta.url), 'utf8'); ok(!/clubStaff|clubLv|clubCare|CLUBW|\.ground\.(cap|pitch|train|med)|job\.staff|funds|ledger/.test(model), 'neither the match model nor the match reads them');
+}
+
+// 12. the screen
+const $ = id => document.getElementById(id), text = id => $(id).innerHTML.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+{
+  const j = summer(81); j.funds = 1e6; C.hubOpen(); ok(/id="hy-works"/.test($('hy-body').innerHTML), 'the close season has Staff & Ground'); C.worksOpen(); ok(!$('s-club-works').hidden && $('wk-shut').hidden && (text('wk-list').match(/a Season/g) || []).length === 4, 'four staff, each with a season\'s cost');
+  C.worksUp(); ok(j.staff.sc === 2 && /From Next Season/.test(text('wk-list')) && /One Level a Summer/.test(text('wk-side')) && /Down to 1/.test(text('wk-side')), 'one tap up; said on its row, with the way back'); C.worksDown(); ok(j.staff.sc === 1 && !/From Next Season/.test(text('wk-list')), 'and down again');
+  C.worksTab('ground'); now += 5000; C.worksPick('pitch'); const p = C.buildPrice(j, 'pitch'); ok(C.worksBuild() === false && text('wk-side').includes('Money After: ' + C.moneyNum(j.funds - p).slice(0, 2)) && j.ground.pitch === 1, 'Build asks again, with the money after');
+  j.funds = 5; C.worksPick('train'); ok(/Not Enough Money/.test(text('wk-side')) && !/id="wk-go"/.test($('wk-side').innerHTML), 'refused: why, in the button\'s place');
+  settings.kids = true; settings.diff = 0; C.hubOpen(); ok(!/hy-works/.test($('hy-body').innerHTML) && C.worksOpen() === false, 'none of it on Kids'); settings.kids = false; settings.diff = 1;
+  // the picture (the owner, 24 Dec 2026): every step seen, the summer's scaffolding, the club's colours, a cup a league won
+  { const q = summer(83), base = { cap:0, pitch:1, train:1, med:1, boards:6, fill:0.6, kit:'#112233', trim:'#aabbcc' }, all = []; for (let c = 0; c < 5; c++) for (let p = 1; p < 6; p++) for (let t = 1; t < 6; t++) for (let m = 1; m < 6; m++) all.push(C.groundArt({ ...base, cap:c, pitch:p, train:t, med:m }));
+    ok(new Set(all).size === 625 && all.every(a => a.includes('#112233') && !/NaN|undefined|Infinity/.test(a)), 'the ground\'s picture: all 625 grounds look different, in the club\'s colours');
+    ok(C.groundArt(base) === C.groundArt(base) && C.groundArt({ ...base, works:['med'] }) !== C.groundArt(base) && C.groundArt({ ...base, fill:0.2 }).length < C.groundArt({ ...base, fill:0.9 }).length && !C.groundArt({ ...base, kit:'"><b>' }).includes('<b>'), 'the same each time; scaffolding on what is being built; fuller stands for a bigger crowd; only a colour is ever a colour');
+    const cups = n => (C.cabinetArt(Array.from({ length:n }, (_, i) => i + 1)).match(/<text/g) || []).length; ok([0, 1, 5, 8, 12].map(cups).join() === '0,1,5,8,8' && />12<\/text>/.test(C.cabinetArt([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])), 'the cabinet: a cup a league, the latest eight');
+    q.funds = 1e6; C.build('train'); q.trophies = [{ kind:'league', year:1, name:'Counties 1' }]; C.worksOpen(); C.worksTab('look'); ok(!$('wk-look').hidden && $('wk-main').hidden && /1 League Won/.test(text('wk-look')) && /Reputation/.test(text('wk-look')) && C.worksArt(q).works.join() === 'train', 'Your Ground: the picture and the cabinet, the training centre in scaffolding');
+    C.worksTab('ground'); ok(($('wk-side').innerHTML.match(/class="wk-art"/g) || []).length === 2 && $('wk-look').hidden, 'and in Facilities now and next side by side'); }
+  fresh(82); C.worksOpen(); ok(C.worksState().tab === 'look', 'in the season the picture comes first'); C.worksTab('staff'); ok(!$('wk-shut').hidden && /season.s end/.test($('wk-shut').textContent) && !/id="wk-(go|down)"/.test($('wk-side').innerHTML), 'in the season: what there is, and when it can change');
+}
+await (async () => {
+  const { createRequire } = await import('node:module'), http = (await import('node:http')).default, path = (await import('node:path')).default, { fileURLToPath } = await import('node:url');
+  if (process.env.TRYLINE_PLAYWRIGHT !== '1' || process.env.NO_BROWSER) { console.log('skip the browser checks (TRYLINE_PLAYWRIGHT=1 runs them)'); return; }
+  let chrome = null; try { chrome = createRequire(import.meta.url)('playwright').chromium; } catch (e) { console.log('skip the browser checks: Playwright is not installed'); return; }
+  const dir = fileURLToPath(new URL('../', import.meta.url)), wait = ms => new Promise(r => setTimeout(r, ms)), TYPES = { '.html':'text/html; charset=utf-8', '.js':'text/javascript', '.css':'text/css', '.woff2':'font/woff2', '.svg':'image/svg+xml', '.png':'image/png', '.webp':'image/webp', '.json':'application/json' };
+  const server = http.createServer((req, res) => { const file = path.resolve(dir, decodeURIComponent(new URL(req.url, 'http://x').pathname).replace(/^\/+/, '') || 'index.html'); if (!file.startsWith(dir) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end(); return; } res.writeHead(200, { 'content-type':TYPES[path.extname(file)] || 'application/octet-stream' }); fs.createReadStream(file).pipe(res); });
+  await new Promise(r => server.listen(0, '127.0.0.1', r)); const browser = await chrome.launch(), base = `http://127.0.0.1:${server.address().port}/`;
+  const SUMMER = `const T = window.__tryline, C = T.club, H = T.coach; T.debug.goHome(); H.set(null); C.job = null; T.profile.get().age = 'adult'; const j = C.start({ union:'ENG', county:'SUR', seed:5, id:C.offersAt(C.floorFor({ union:'ENG', county:'SUR' }), 5)[0] }); C.mode = true; while (j.stage === 'tests') H.sim(); j.board.strikes = 0; C.advance(); j.funds = 60000; T.teams.save(); C.hubOpen();`;
+  for (const [w, h] of [[844, 390], [568, 320]]) {
+    const ctx = await browser.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:1, isMobile:true, hasTouch:true, serviceWorkers:'block' }), page = await ctx.newPage(), errors = [], at = `${w}x${h}: `; page.on('pageerror', e => errors.push(e.message));
+    await page.addInitScript(s => { if (!localStorage.getItem('tryline.v1')) localStorage.setItem('tryline.v1', JSON.stringify(s)); }, { settings:{ union:'ENG', tut:['past', 'pass', 'tackle', 'block', 'scrum', 'lineout', 'goal', 'drop'], coach:false, played:9 } });
+    const load = async () => { await page.goto(base + 'index.html', { waitUntil:'load' }); await page.evaluate(() => document.fonts.ready); await wait(300); }, go = s => page.evaluate(x => new Function(x)(), s);
+    const on = () => page.evaluate(() => { const s = [...document.querySelectorAll('.screen')].find(x => !x.hidden); return s ? s.id : ''; }), job = () => page.evaluate(() => { const j = window.__tryline.club.job; return { staff:j.staff, ground:j.ground, funds:j.funds }; });
+    const tap = async sel => { await wait(650); const el = page.locator(sel).first(); await el.scrollIntoViewIfNeeded(); await el.tap(); await wait(150); return on(); };
+    const twice = async sel => { await wait(650); const b = await page.locator(sel).first().boundingBox(), x = b.x + b.width/2, y = b.y + b.height/2; await page.touchscreen.tap(x, y); await wait(120); await page.touchscreen.tap(x, y); await wait(200); };
+    const seen = sel => page.evaluate(q => { const b = document.querySelector(q); if (!b) return false; const r = b.getBoundingClientRect(); return r.height >= 43.5 && r.top >= 0 && r.bottom <= innerHeight + 0.5 && document.elementFromPoint(r.left + r.width/2, r.top + r.height/2)?.closest(q) === b; }, sel);
+    await load(); await go(SUMMER); await wait(100); ok(await seen('#hy-works') && await seen('#hy-go'), at + 'Staff & Ground and Start Season both on the close season\'s screen');
+    await twice('#hy-works'); let a = await job(); ok(await on() === 's-club-works' && a.staff.sc === 1, at + 'a double tap opens it and hires nobody');
+    ok(await seen('#wk-go'), at + 'Up to Level 2 on the screen'); await twice('#wk-go'); a = await job(); ok(a.staff.sc === 2 && await seen('#wk-down'), at + 'a double tap moves one level, and Down to 1 is there'); await tap('#wk-down'); a = await job(); ok(a.staff.sc === 1, at + 'and back');
+    await tap('[data-view="ground"]'); await tap('.wk-row[data-id="med"]'); await twice('#wk-go'); let b = await job(); ok(b.funds === a.funds && b.ground.med === 1 && /Tap Again to Build/.test(await page.locator('#wk-side').textContent()), at + 'a double tap on Build only asks'); await tap('#wk-go'); b = await job(); ok(b.ground.med === 2 && b.funds < a.funds && /From Next Season/.test(await page.locator('.wk-row[data-id="med"]').textContent()), at + 'the next builds it');
+    await load(); await go('window.__tryline.club.mode = true; window.__tryline.club.hubOpen();'); await tap('#hy-works'); const c = await job(); ok(canon(c) === canon(b), at + 'after a reload: as it was'); ok(await tap('#wk-back') === 's-coach-close' && await tap('#hy-money') === 's-club-money' && /Building/.test(await page.locator('#cm-body').textContent()) && await tap('#cm-works') === 's-club-works' && await tap('#wk-back') === 's-club-money', at + 'Back is where it was opened from; Contracts has the building in its books');
+    // a controller and the keyboard
+    await go(SUMMER + ' C.worksOpen();'); await wait(700); const ring = () => page.evaluate(() => { const x = document.querySelector('.padfocus'); return x ? x.dataset.id || x.id || x.dataset.view : null; }), move = (x, y) => page.evaluate(([x, y]) => { window.__tryline.navMove(0, x, y); }, [x, y]), press = async () => { await wait(700); await page.evaluate(() => window.__tryline.navPress(0)); await wait(60); };
+    await go(`const T = window.__tryline; T.setFocus(document.querySelector('.wk-row[data-id="sc"]'));`); await move(0, 1); const r1 = await ring(); await press(); await move(1, 0); const r2 = await ring(); await press(); a = await job(); const r3 = await ring(); await move(-1, 0); const r4 = await ring(); ok(r1 === 'md' && r2 === 'wk-go' && a.staff.md === 2 && r3 === 'wk-down' && r4 === 'md', at + `a controller: down, picked, right to Up, pressed, on to Down to 1, left to the row (${[r1, r2, r3, r4]})`);
+    await go(SUMMER + ' C.worksOpen();'); await wait(700); await page.locator('#wk-go').focus(); await page.keyboard.down('Enter'); for (let i = 0; i < 9; i++) await page.keyboard.down('Enter'); await page.keyboard.up('Enter'); a = await job(); ok(a.staff.sc === 2, at + 'Enter held down moves one level, once');
+    ok(/Scout, Level 2: From Next Season/.test(await page.locator('#wk-live').textContent()), at + 'a screen reader hears the level and when'); await tap('#wk-down'); ok(await page.locator('#wk-live').textContent() === 'Scout, Level 1', at + 'and nothing of next season once put back');
+    { const seenTabs = []; await go(`window.__tryline.setFocus(document.querySelector('[data-view="staff"]'))`); for (let i = 0; i < 2; i++) { await move(1, 0); seenTabs.push(await ring()); } await move(-1, 0); seenTabs.push(await ring()); await go('window.__tryline.club.marketOpen(); window.__tryline.setFocus(document.querySelector(\'#mk-bar [data-view="free"]\'))'); await move(1, 0); seenTabs.push(await ring()); ok(seenTabs.join() === 'ground,look,ground,clubs', at + `a controller along the views, here and on the market: ${seenTabs}`); await go('window.__tryline.club.worksOpen();'); }
+    await wait(700); await page.keyboard.press('Escape'); await wait(120); ok(await on() === 's-coach-close', at + 'Escape is Back');
+    // the smallest phone, five languages: the button always on the screen, nothing cut in two
+    await go(SUMMER); for (const [l, u] of [['fr', 'FRA'], ['es', 'ESP'], ['it', 'ITA'], ['ja', 'JPN']]) { await page.evaluate(q => window.__tryline.lang.set(q), l); await go('window.__tryline.club.worksOpen();'); const bad = []; for (const id of ['sc', 'md', 'me', 'co']) { await go(`window.__tryline.club.worksPick('${id}')`); await wait(20); if (!await seen('#wk-go')) bad.push(id); } await go("window.__tryline.club.worksTab('ground')"); for (const id of ['cap', 'pitch', 'train', 'med']) { await go(`window.__tryline.club.worksPick('${id}')`); await wait(20); if (!await seen('#wk-go')) bad.push(id); } await go('window.__tryline.club.hubOpen();'); await wait(50); if (!await seen('#hy-go') || !await seen('#hy-works')) bad.push('close'); ok(!bad.length, at + `${l}: every button on the screen${bad.length ? ': not ' + bad : ''}`); void u; } await page.evaluate(() => window.__tryline.lang.set('en'));
+    ok(!errors.length, at + 'no page errors' + (errors.length ? ': ' + errors[0] : '')); await ctx.close();
+  }
+  await browser.close(); server.close();
+})();
+console.log(`Club works: ${passed} passed, ${failed} failed`);
+process.exit(failed ? 1 : 0);

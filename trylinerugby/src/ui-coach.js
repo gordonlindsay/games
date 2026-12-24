@@ -65,7 +65,7 @@ function hkForm(m) {
 }
 /* An uncapped man's potential: one to three stars, fuzzy (his id shifts it), as a scout would guess it. None from HC.peak on, when nobody grows
    (the review of Club 5: a free agent of 32 had no stars in the market and one in the squad). */
-const hkPotOf = m => { if (Number.isFinite(m.pz)) return hcYouthStars(m); const x = m.pot + ((m.id*37) % 21) - 10; return x >= 90 ? 3 : x >= 70 ? 2 : 1; };   // the young come in at 60 to 100 (coach-squad.js): a scout's three bands of them; one from the Under-20s keeps his scout's stars (Stage 6a)
+const hkPotOf = m => { if (typeof clubScoutSure === 'function' && clubScoutSure(m)) return clubPotStars(m.pot); if (Number.isFinite(m.pz)) return hcYouthStars(m); const x = m.pot + ((m.id*37) % 21) - 10; return x >= 90 ? 3 : x >= 70 ? 2 : 1; };   // the young come in at 60 to 100 (coach-squad.js): a scout's three bands of them; one from the Under-20s keeps his scout's stars (Stage 6a)
 function hkPot(m) {
   if (!m || m.caps || m.age >= HC.peak) return '';
   const n = hkPotOf(m);
