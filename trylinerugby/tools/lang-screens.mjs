@@ -771,7 +771,7 @@ function pageScenes(T, H) {
        sheet and a game's result, the league table, the club's page, a man's sheet, Skip Ahead to the season's end and its summary, the
        season's end, the close season, season 2's hub, the sack's three clubs, and the club locked past season 1's six free games */
     'club': async () => {
-      const CL = T.club, HC = T.coach;
+      const CL = T.club, HC = T.coach; CL.Q.n = CL.Q.kids = 0;   // no dilemma before the hub: 'club-ask' has them
       CL.job = null; HC.set(null); home(); click('b-manage'); await cap('manage', 's-manage');
       click('mg-club'); await cap('new', 's-club-new');
       click('cw-unext'); await cap('new-union', 's-club-new'); click('cw-uprev');
@@ -873,7 +873,8 @@ function pageScenes(T, H) {
        end with its money, the close season's money and its contracts (a run-out one tapped through Renew and Let Go, one the wage limit refuses), the club's page
        with the money target, a season ended in the red, Skip Ahead's stops with the contract stop, and Juniors' near-endless money */
     'club-money': async () => {
-      const CL = T.club, HC = T.coach, P = T.profile.get(), age = P.age;
+      const CL = T.club, HC = T.coach, P = T.profile.get(), age = P.age; CL.Q.n = CL.Q.kids = 0;   // no dilemma before the hub: 'club-ask' has them
+     
       P.age = 'adult'; CL.job = null; HC.set(null);
       CL.start({ union:'ENG', county:'SUR', seed:9, id:CL.offersAt(CL.floorFor({ union:'ENG', county:'SUR' }), 9)[0] }); CL.mode = true;
       for (let g = 0; g < 3; g++) HC.sim();
@@ -934,6 +935,15 @@ function pageScenes(T, H) {
       for (const k of ['games', 'tries', 'tackles', 'goals']) await paper('paper-' + k, 'place', 'tries', { k, n:1204 });
       const kids = S.kids, diff = S.diff; S.kids = true; S.diff = 0; CL.job = null; CL.start({ union:'ENG', county:'SUR', seed:10, id:CL.offersAt(CL.floorFor({ union:'ENG', county:'SUR' }), 10)[0] }); CL.mode = true; HC.sim(); CL.histOpen(); CL.histTab('rec'); await cap('kids', 's-club-history');
       S.kids = kids; S.diff = diff; P.age = age; CL.job = null;
+    },
+    /* The dilemmas (24 Dec 2026): each of the eight with the longest names it can hold, a star given the game off on the team sheet, and the books */
+    'club-ask': async () => {
+      const CL = T.club, HC = T.coach, P = T.profile.get(), age = P.age; P.age = 'adult'; CL.job = null; HC.set(null);
+      const j = CL.start({ union:'ENG', county:'SUR', seed:5, id:CL.offersAt(CL.floorFor({ union:'ENG', county:'SUR' }), 5)[0] }); CL.mode = true; for (let g = 0; g < 8; g++) HC.sim();
+      j.funds = 9000; const xi = HC.sheet(j).xi, who = HC.man(j, xi[5]), kid = j.pool.find(m => !xi.includes(m.id)), r = HC.ahead(j).round, was = [who.s, kid.s]; who.s = 'Featherstonehaugh'; kid.s = 'Weatherburn-Smith';
+      for (const d of CL.ASKS) { j.ask = { y:j.year, used:[], at:-1, now:{ r, id:d.id, who:d.who ? who.id : null, young:d.id === 'mentor' ? kid.id : null } }; CL.hubOpen(); await cap(d.id, 's-club-ask'); }
+      j.ask = { y:j.year, used:[], at:-1, now:{ r, id:'rest', who:who.id, young:null } }; CL.askPick(0); CL.hubOpen(); click('cb-play'); await cap('rested', 's-coach-sheet');
+      Object.assign(j.ledger, { photo:1240, extras:1240 }); CL.moneyShow('hub'); await cap('books', 's-club-money'); [who.s, kid.s] = was; P.age = age; CL.job = null;
     },
     /* Staff and the ground (Club 6, 24 Dec 2026): shut in the season, each of the eight picked, a level up and down, a step asked, built and
        refused, the red's warning, the ground full, Juniors */
