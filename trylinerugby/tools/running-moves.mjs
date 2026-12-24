@@ -177,8 +177,8 @@ section('8 the switch and the CPU', () => {
    start (where it is held, or the ring's middle after 0 to 0.3s there) x every pair x 45 to 110px x 50 to 110ms a leg x 30 to 120Hz x Adults
    and Kids, 13,392 in all; THUMB=1 does the lot, about two minutes, and without it every 11th */
 const SV = { u:[0, -1], d:[0, 1], l:[-1, 0], r:[1, 0] }, ZONE = document.getElementById('zone'); let finger = 5000;
-const HIST = { 'just down':[[0, 0]], 'forward 45':[[0, -45]], 'forward 90':[[0, -90]], 'right 45':[[45, 0]], 'left 45':[[-45, 0]], diagonal:[[34, -34]], 'a long drift':[[60, -60], [-70, -50], [20, -45]] };
-function thumb({ kids, hist, from, px, leg, hz, pair, stall = 0 }) {
+const HIST = { 'just down':[[0, 0]], 'forward 45':[[0, -45]], 'forward 60':[[0, -60]], 'forward 90':[[0, -90]], 'back 45':[[0, 45]], 'right 45':[[45, 0]], 'left 45':[[-45, 0]], diagonal:[[34, -34]], 'a long drift':[[60, -60], [-70, -50], [20, -45]] };
+function thumb({ kids, hist, from, px, leg, hz, pair, stall = 0, end = 'back' }) {
   const s = stage(0, kids ? { kids:true } : {}), inp = s.inp, id = ++finger; let x = 120, y = 250, clock = 0, sent = 0;
   inp.jx = inp.jy = 0; inp.gest = null;
   const path = pts => {                                    // [x, y, secs] each, on one clock, so a leg is never rounded up to a step
@@ -191,19 +191,36 @@ function thumb({ kids, hist, from, px, leg, hz, pair, stall = 0 }) {
   path([[x, y, 0.45]]);
   let c = [x, y]; const pts = []; if (from >= 0) { c = [inp.ox, inp.oy]; pts.push([...c, 0.07]); if (from) pts.push([...c, from]); }
   for (const p of pair) pts.push([c[0] + SV[p][0]*px, c[1] + SV[p][1]*px, leg], ...(stall ? [[c[0] + SV[p][0]*px, c[1] + SV[p][1]*px, stall]] : []), [...c, leg]);
-  path([...pts, [...c, 0.4]]); ZONE.fire('pointerup', { pointerId:id }); return s.fired();
+  if (end !== 'back') pts.pop();                           // the second push is held, to run on, or lifted from there
+  if (end === 'on') { const p = pts.at(-1); path([...pts, [p[0], p[1], 0.4]]); } else if (end === 'back') path([...pts, [...c, 0.4]]); else { path(pts); ZONE.fire('pointermove', { pointerId:id, clientX:x, clientY:y }); }
+  ZONE.fire('pointerup', { pointerId:id }); if (end === 'lift') for (let i = 0; i < 20; i++) { s.put(); T.update(STEP); } return s.fired();
+}
+function rest({ kids, off, shake, a, hold }) {             // run forward, ease off to `off` px from the ring's middle, and leave it there 2s, shaking
+  const s = stage(0, kids ? { kids:true } : {}), inp = s.inp, id = ++finger, go = (x, y) => { ZONE.fire('pointermove', { pointerId:id, clientX:x, clientY:y }); s.put(); T.update(STEP); }; inp.jx = inp.jy = 0; inp.gest = null;
+  ZONE.fire('pointerdown', { pointerId:id, clientX:120, clientY:250 }); for (let i = 1; i <= 8; i++) go(120, 250 - hold*i/8); for (let i = 0; i < 30; i++) go(120, 250 - hold);
+  const X = inp.ox + off*Math.cos(a), Y = inp.oy + off*Math.sin(a); for (let i = 1; i <= 5; i++) go(120 + (X - 120)*i/5, 250 - hold + (Y - 250 + hold)*i/5);
+  reseed(700 + off*10 + shake); for (let i = 0; i < 120; i++) go(X + (Math.random() - 0.5)*2*shake, Y + (Math.random() - 0.5)*2*shake); ZONE.fire('pointerup', { pointerId:id }); return s.fired();
 }
 section('9 a real thumb', () => {
   const cam = D.settings().cam; D.settings().cam = 1;      // Mid: up the screen is up the run
   const N = {}, wrong = [], every = process.env.THUMB ? 1 : 11; let k = 0;
-  for (const kids of [false, true]) for (const hist of Object.keys(HIST)) for (const from of [-1, 0, 0.03, 0.1, 0.3]) { if (hist === 'just down' && from >= 0) continue;
+  for (const kids of [false, true]) for (const hist of Object.keys(HIST)) for (const from of [-1, 0, 0.03, 0.1, 0.3]) { if ((hist === 'just down' && from >= 0) || hist === 'forward 60' || hist === 'back 45') continue;
     for (const px of [45, 60, 85, 110]) for (const leg of [0.05, 0.07, 0.11]) for (const hz of [30, 60, 120]) for (const [name, pair] of Object.entries(PAIR)) { if (k++ % every) continue;
       const got = thumb({ kids, hist, from, px, leg, hz, pair }), o = N[from < 0 ? 'held' : 'middle'] ??= { n:0, right:0, none:0 }; o.n++; if (got === name) o.right++; else if (!got) o.none++; else wrong.push(`${hist}, ${from < 0 ? 'held' : `middle ${from}s`}, ${pair} ${px}px ${leg}s ${hz}Hz made ${got}`); } }
   const pc = o => `${(100*o.right/o.n).toFixed(1)}% of ${o.n}, ${o.none} did nothing`;
   ok(!wrong.length, `no thumb makes another move than the one it pushed (${wrong.length}${wrong.length ? ': ' + wrong.slice(0, 4).join('; ') : ''})`);
   ok(N.middle.right >= N.middle.n*0.95, `from the ring's middle, as How to Play draws it, the right move: ${pc(N.middle)}`);
   ok(N.held.right >= N.held.n*0.84, `and from where the thumb is held: ${pc(N.held)} (a short pull that ends just in the middle could be either, so it is neither)`);
-  { const got = []; for (const stall of [0.05, 0.1, 0.14, 0.18]) for (const px of [44, 46, 48]) for (const hz of [30, 60, 120]) { const g = thumb({ hist:'forward 45', from:-1, px, leg:0.07, hz, pair:'dd', stall }); if (g && g !== 'hand') got.push(`${px}px ${stall}s ${hz}Hz made ${g}`); } ok(!got.length, `a thumb held forward and pulled back just to the middle twice, with a phone that stalls there, is never two pushes up (${got.length}${got.length ? ': ' + got.slice(0, 3).join('; ') : ''})`); }
+  // (the third review, 24 Dec 2026) from a hold back to the middle, a rest there, two pushes toward the old hold, and then: run on, lift, or back to the middle
+  { const bad = [], none = []; let n = 0;
+    for (const kids of [false, true]) for (const [hist, pair] of [['forward 45', 'uu'], ['forward 60', 'uu'], ['forward 90', 'uu'], ['right 45', 'rr'], ['left 45', 'll'], ['back 45', 'dd']]) for (const from of [0, 0.03, 0.1, 0.3, 0.6]) for (const px of [40, 50, 60, 85]) for (const end of ['on', 'lift', 'back']) { n++; const got = thumb({ kids, hist, from, px, leg:0.07, hz:60, pair, end }), want = Object.keys(PAIR).find(k => PAIR[k] === pair);
+      if (got && got !== want) bad.push(`${hist} ${from}s ${pair} ${px}px ${end} made ${got}`); else if (!got && from >= 0.1) none.push(`${hist} ${from}s ${pair} ${px}px ${end}${kids ? ' Kids' : ''}`); }
+    ok(!bad.length, `two pushes toward where he had held it, then on, lifted or back: never another move (${bad.length} of ${n}${bad.length ? ': ' + bad.slice(0, 3).join('; ') : ''})`);
+    ok(!none.length, `and after a rest of 0.1s or more in the middle, always the move (${none.length} did nothing${none.length ? ': ' + none.slice(0, 4).join('; ') : ''})`); }
+  { let k = 0, n = 0; const what = {};                     // a thumb that only rests, near the middle, with a tremor
+    for (const kids of [false, true]) for (const off of [12, 13, 14, 15, 16, 18]) for (const shake of [1, 2, 3]) for (const a of [0, 1.6, 3.1, 4.7]) for (const hold of [45, 60]) { n++; const got = rest({ kids, off, shake, a, hold }); if (got) { k++; what[got] = (what[got] || 0) + 1; } }
+    ok(k === 0, `a thumb resting 12 to 18px from the middle, with 1 to 3px of tremor, makes no move (${k} of ${n}${k ? ' ' + JSON.stringify(what) : ''})`); }
+  { const got = []; for (const px of [44, 46, 48]) for (const hz of [30, 60, 120]) { const g = thumb({ hist:'forward 45', from:-1, px, leg:0.07, hz, pair:'dd', stall:0.05 }); if (g && g !== 'hand') got.push(`${px}px ${hz}Hz made ${g}`); } ok(!got.length, `held forward and pulled back just to the middle twice, with a short stop there, is never two pushes up (${got.length}${got.length ? ': ' + got.slice(0, 3).join('; ') : ''}). A real rest there is: that is where he holds it now`); }
   { const one = []; for (const fwd of ['just down', 'forward 45', 'right 45']) for (const px of [45, 85, 95, 120]) for (const hz of [30, 60, 120]) for (const p of ['l', 'r', 'u', 'd']) for (const from of [-1, 0]) { const got = thumb({ hist:fwd, from, px, leg:0.07, hz, pair:p }); if (got) one.push(`${p} ${px}px ${hz}Hz ${fwd} made ${got}`); } ok(!one.length, `one flick out and back is never a move (${one.length}${one.length ? ': ' + one.slice(0, 3).join('; ') : ''})`); }
   // steering by thumb: the bot's stick made a thumb's path, 110px out at 500 and 1500px/s
   const steer = (hand, v) => { let k = 0; for (let i = 0; i < 6; i++) { reseed(4000 + i); T.newMatch(i, (i + 1) % 6, { halfLen:120, diff:i % 3, headless:true, duels:'live', arcade:true }); clear(); D.settings().cam = i % 4; const q = { wobT:0, defT:0, lag:0 }, inp = T.input; let x = 0, y = 0, on = 0, left = 30000;

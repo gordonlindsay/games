@@ -17147,7 +17147,7 @@ const DUMMY = { drift:[0.35, 0.40, 0.45], fake:[0, 0.15, 0.30] };               
 const MOVES = {
   step:{ win:4, rise:0.45, L:0.45, mag:0.6, rearm:0.3, range:4, since:0.10, side:0.35, push:5, odds:0.65, cpuPush:4 },
   dummy:{ fwd:0.7, hold:0.20, back:0.3, drop:0.15, ret:0.30, on:0.6, range:[1.5, 9], cd:2.5, bite:[0.9, 0.75, 0.6], drift:0.6, wf:0.5, tcd:0.4, shove:3, cpu:[0, 0, 0.04], cpuRange:[2.5, 7] },
-  run:{ on:true, push:0.65, cone:0.8, ease:0.35, tap:0.22, gap:0.25, since:0.10, look:0.6, cd:1.5, thumb:{ still:14, settle:0.08, stop:0.12, past:8, keep:1 }, feet:0.87, mild:{ tap:0.30, gap:0.40, cost:0.5, feet:0.95 },
+  run:{ on:true, push:0.65, cone:0.8, ease:0.35, tap:0.22, gap:0.25, since:0.10, look:0.6, cd:1.5, thumb:{ still:14, settle:0.08, stop:0.12, past:8 }, feet:0.87, mild:{ tap:0.30, gap:0.40, cost:0.5, feet:0.95 },
     goose:{ range:8, cos:0.6, moving:3, beat:[0.8, 0.65, 0.5], pace:0.05, wf:0.6, tcd:0.5, stutter:0.16, slow:0.75, risk:1.25, burst:1.10, secs:0.9 },
     hand:{ reach:3, hold:0.6, secs:0.5, late:0.4, odds:0.6, pow:0.06, slow:0.92, risk:1.2 },
     step:{ push:5, line:[1.2, 4.5], wide:1.4, beat:[0.7, 0.55, 0.4], wf:0.4, tcd:0.25, into:0.4, risk:1.4, slow:0.88, secs:0.6 },
@@ -17157,7 +17157,7 @@ const MOVES = {
 /* MOVES.run: the runner's moves, two quick pushes each (src/running-moves.js, 24 Dec 2026). push, cone, ease, tap, gap: how a push and a
    pair are read. since: his first moments on the ball. look: how far back the pace he keeps is taken from. cd: seconds between moves.
    thumb: on the glass a push is read from where the thumb is held and from the ring's middle (runThumb): still, px it may drift and be at
-   rest; settle, seconds at rest before a first push counts; stop, seconds in the middle before it is held there; past, px beyond the one that going to it from the other is a push; keep, seconds the old hold is remembered.
+   rest; settle, seconds at rest before a first push counts; stop, seconds in the middle before it is held there; past, px beyond the one that going to it from the other is a push.
    feet: a computer-run defender's tackle on your carrier holds this much as often. The old flick went off by itself about 20 times a match
    whenever a runner swerved near a tackler, so without it a player who makes no move would lose more than he does today.
    mild: the youngest's own tap, gap and feet, and the share of every cost they pay. hand.reach, hold: the gentle one, where the rules have no fend.
@@ -19182,9 +19182,9 @@ function runThumb(inp, G, fresh, pk, dirs) {
     A = G.thumb = { no:inp.grabs, H, R, S:{ ...H }, st:0, atH:0, atR:0, off:fresh && far(H, R) > K.still ? 9 : 0, h:reader(!fresh), r:reader(!fresh) };
     A.h.last = A.r.last = was;
   }
-  const P = { x, y }, ring = { x:inp.ox, y:inp.oy }, left = () => { A.old = A.H; A.oldT = G.t; };
+  const P = { x, y }, ring = { x:inp.ox, y:inp.oy };
   if (far(P, A.S) > K.still) { A.S = P; A.st = 0; } else A.st += stepGap;
-  if (A.st > tap && far(A.S, A.H) > K.still) { left(); A.H = P; A.h = reader(false); A.r = reader(false); A.atH = 0; }      // held here now, and what the middle read of the way here was no push
+  if (A.st > tap && far(A.S, A.H) > K.still) { A.H = P; A.h = reader(false); A.r = reader(false); A.atH = 0; }      // held here now, and what the middle read of the way here was no push
   if (far(P, A.H) <= K.still) { A.atH += stepGap; A.offH = 0; } else { A.atH = 0; A.offH = (A.offH || 0) + stepGap; }
   if (A.atH >= K.settle) A.h.arm = true; else if (A.offH > tap) A.h.arm = false;
   A.away = A.atH || A.atR ? 0 : (A.away || 0) + stepGap;
@@ -19192,13 +19192,13 @@ function runThumb(inp, G, fresh, pk, dirs) {
   if (far(P, A.R) <= K.still) {
     A.atR += stepGap;
     if (A.off > tap || A.atR >= K.settle) A.r.arm = true;
-    if (A.atR >= K.stop) { A.off = 0; if (far(A.H, A.R) > K.still) { left(); A.H = { ...A.R }; A.h = reader(true); } }
+    if (A.atR >= K.stop) { A.off = 0; if (far(A.H, A.R) > K.still) { A.H = { ...A.R }; A.h = reader(true); } }
   } else { if (A.atR) A.off = 0; A.atR = 0; A.off += stepGap; if (A.off > tap) A.r.arm = false; }
   inp.bx = A.H.x; inp.by = A.H.y;
   const read = (g, O, Q, p) => {                           // where p is from O, as the stick would have it; nothing on the way to Q
     const dx = p.x - O.x, dy = p.y - O.y, m = hyp(dx, dy), q = far(O, Q); g.t = G.t;
     g.out = Math.max(g.out, m); if (m <= Math.max(K.still, g.out*0.35)) { g.home = true; g.out = m; }   // back where these pushes start from, near enough for how far out it went
-    if (q > K.still && m > 0) { const a = (dx*(Q.x - O.x) + dy*(Q.y - O.y))/q; if (a >= MOVES.run.cone*m && a < q + K.past) { if (g === A.r && a > q - K.still && !A.over) A.to = { t0:A.to ? A.to.t0 : G.t, t1:G.t, x:dx/m, y:dy/m, arm:A.to ? A.to.arm : g.arm }; return runFeed(g, 0, 0); } }
+    if (q > K.still && m > 0) { const a = (dx*(Q.x - O.x) + dy*(Q.y - O.y))/q; if (a >= MOVES.run.cone*m && a < q + K.past) { if (g === A.r && a > q - K.still && !A.over && q >= MOVES.run.push*STICK_R) A.to = { t0:A.to ? A.to.t0 : G.t, t1:G.t, x:dx/m, y:dy/m, arm:A.to ? A.to.arm : g.arm }; return runFeed(g, 0, 0); } }
     if (g === A.r && m > K.still) { A.to = A.wait = null; A.over = true; }   // further, or another way: a push of its own, all the way back
     const w = dirs({ x:dx/Math.max(STICK_R, m), y:dy/Math.max(STICK_R, m) }); return runFeed(g, w.x, w.y);
   };
@@ -19210,11 +19210,10 @@ function runThumb(inp, G, fresh, pk, dirs) {
     if (was) { if (RUN_PAIR[was.dir + dir] && was.t1 - was.t0 <= tap && to.t0 - was.t1 <= runTime('gap')) A.wait = was.dir + dir; g.last = null; }
     else if (to.arm) { g.last = { dir, t0:to.t0, t1:to.t1, key:false }; g.arm = false; }
   };
-  // resting in the middle: only the middle is read, and where he held it until a second ago is still the other place (a phone that stalls makes a pull back to the middle look like a rest there)
-  const mid = far(A.H, A.R) <= K.still, Q = mid && A.old && G.t - A.oldT < K.keep ? A.old : A.H;
+  const mid = far(A.H, A.R) <= K.still;                    // he rests it in the middle: that is where he holds it now, and only the middle is read
   let a = null, b = null;
-  if (pk && pk.at && far(pk.at, P) > 0.15*STICK_R) { a = mid ? null : read(A.h, A.H, A.R, pk.at); b = read(A.r, A.R, Q, pk.at); }   // a flick over between two steps: its furthest point first
-  a = (mid ? null : read(A.h, A.H, A.R, P)) || a; b = read(A.r, A.R, Q, P) || b; there();
+  if (pk && pk.at && far(pk.at, P) > 0.15*STICK_R) { a = mid ? null : read(A.h, A.H, A.R, pk.at); b = read(A.r, A.R, A.H, pk.at); }   // a flick over between two steps: its furthest point first
+  a = (mid ? null : read(A.h, A.H, A.R, P)) || a; b = read(A.r, A.R, A.H, P) || b; there();
   if (!a && !b && A.wait && A.atR >= K.settle) { b = A.wait; A.wait = null; }
   if (!a && !b) return null;
   for (const g of [A.h, A.r]) { g.last = null; if (g.cur) g.cur.used = true; }
@@ -19229,9 +19228,9 @@ function runGesture(t) {                                   // one human side, on
   const carrying = M.phase === 'play' && !!c && b.state === 'held' && b.carrier === c && !c.bind && !inp.aDown && !inp.bDown && !S.charging;
   if (!carrying) { G.who = null; return; }
   const d = dirOf(t), fresh = G.who !== c || G.n !== M.stepN - 1, tn = stickTurn(inp.seat), turn = p => (tn ? { x:-p.y*tn, y:p.x*tn } : p);
-  G.touch = inp.stickId != null && !inp.keys.size;
+  G.touch = !inp.keys.size && (inp.stickId != null || !!(pk && pk.at && G.thumb && G.thumb.no === inp.grabs));   // a thumb lifted since the last step still made its last movement
   const j = inp.world(), stick = !inp.keys.size && !G.touch;
-  if (G.thumb && inp.stickId == null) runLift(G);
+  if (G.thumb && inp.stickId == null && !G.touch) runLift(G);
   if (fresh) {                                             // a new carry: whatever is already pushed or held is where he starts from, never a tap
     G.who = c; pk = null; G.last = G.cur = G.via = G.past = null; G.V.length = 0; G.keys = new Set(inp.keys);
     if (stick) runFeed(G, j.x*d, j.y*d);
