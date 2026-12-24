@@ -284,5 +284,16 @@ section('11 tired, and wise to it', () => {
     { const s = stage(0, { gap:1, dy:6, qv:[6, -3] }); ok(!s.q.wf && (R.fire(0, s.c, 'uu', { V:[] }), s.q.wf > 0), 'a new match starts fresh'); }
     W.keep = k0; W.burst = u0; K.goose.beat = b0; ok(k0[0] >= 0.85 && k0[0] > k0[1] && k0[1] > k0[2], `less on each level up (${k0})`); }
 });
+/* 12. his own word stands where a possession call's plate would, over his pointer and the ball's marker, and never on such a plate (drawTags): he runs
+   up the screen as fast as it rises, and "Not Fooled" read NOT [ball] OOLED on the camera behind him (24 Dec 2026) */
+section('12 his word is clear', () => {
+  const cam = D.settings().cam, see = (s, tags) => { s.m.tags = tags; const at = {}; globalThis.__ctxSpy = (k, a) => { if (k === 'fillText' && /^(NOT FOOLED|PICKED UP)$/.test(a[0])) at[a[0]] = a[2]; }; D.render(1/60); globalThis.__ctxSpy = null; return at; };
+  for (const two of [false, true]) for (const c of two ? [0] : [0, 1, 2, 3]) for (const team of two ? [0, 1] : [0]) { D.settings().cam = c; const s = stage(team, { two, gap:20 }), m = s.m; for (let i = 0; i < 30; i++) { s.step(1, 0); D.render(1/60); }
+    m.tags = []; C.tag('Not Fooled', s.c.x, s.c.y); const w = m.tags[0], call = () => ({ text:'Picked Up', x:s.c.x, y:s.c.y, t:0, k:'#fff', call:true, p:s.c, n:m.stepN }), name = two ? `Two Player, seat ${team}` : `camera ${c}`;
+    const a = see(s, [call()])['PICKED UP'], b = see(s, [{ ...w }])['NOT FOOLED'], both = see(s, [call(), { ...w }]);
+    ok(w.who === s.c && a != null && Math.abs(b - a) <= 8, `${name}: his word is where a call's plate stands, over his marker (${b && b.toFixed(0)} and ${a && a.toFixed(0)})`); ok(Math.abs(both['NOT FOOLED'] - both['PICKED UP']) > 24, `${name}: and clear of a call over him (${JSON.stringify(both)})`); }
+  { const s = stage(); s.m.tags = []; C.tag('Big Hit', s.q.x, s.q.y); ok(!s.m.tags[0].who, 'a word at another man stays where it happened, as before'); }
+  D.settings().cam = cam;
+});
 console.log(`Running moves: ${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

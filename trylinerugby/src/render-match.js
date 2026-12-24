@@ -117,7 +117,11 @@ function render(dt) {
     ctx.beginPath(); ctx.arc(lx, ly, 13, 0, 7); ctx.stroke();
   }
   drawBall(r);
-  drawTags(dt, r);
+  const over = t => {                                      // a possession call, or his own word, stands over his pointer, or hangs under his ring (src/calls.js)
+    const [wx, wy] = t.p ? drawPos(t.p) : [t.x, t.y], [x, y] = toS(wx, wy);
+    return x < 0 || x > V.W || y < 0 || y > V.H ? null : { x, top:y - r*2.4 - (M.two ? 18 : 5), foot:y + (M.two ? r*2.1 + 13 : r*1.75 + 6), half:r*1.55 + (M.two ? 5 : 0) };   // Two Player: over his seat mark, under his cue, outside his Sprint arc
+  };
+  drawTags(dt, r, over);
   for (const t of [0, 1]) if (ctrls[t]) {
     let [cx, cy] = toS(ctrls[t].x, ctrls[t].y);
     const off = cx < 0 || cx > V.W || cy < 0 || cy > V.H;
@@ -127,10 +131,7 @@ function render(dt) {
     if (off) { ctx.beginPath(); ctx.arc(cx, cy, 7, 0, 7); ctx.fill(); }
     else { ctx.beginPath(); ctx.moveTo(cx-6, cy-r*2.4); ctx.lineTo(cx+6, cy-r*2.4); ctx.lineTo(cx, cy-r*1.75); ctx.closePath(); ctx.fill(); }
   }
-  drawCalls(dt, t => {                                     // a possession call stands over his pointer, or hangs under his ring (src/calls.js)
-    const [wx, wy] = t.p ? drawPos(t.p) : [t.x, t.y], [x, y] = toS(wx, wy);
-    return x < 0 || x > V.W || y < 0 || y > V.H ? null : { x, top:y - r*2.4 - (M.two ? 18 : 5), foot:y + (M.two ? r*2.1 + 13 : r*1.75 + 6), half:r*1.55 + (M.two ? 5 : 0) };   // Two Player: over his seat mark, under his cue, outside his Sprint arc
-  });
+  drawCalls(dt, over);
   const g = ctx.createRadialGradient(V.W/2, V.H/2, Math.min(V.W, V.H)*0.35, V.W/2, V.H/2, Math.max(V.W, V.H)*0.75);
   g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.42)');
   ctx.fillStyle = g; ctx.fillRect(0, 0, V.W, V.H);

@@ -15565,7 +15565,8 @@ const matchMild = () => !!(M && (M.kids || catOf(M.nat[0]) === 'minis'));   // a
 function tag(text, x, y, o) {                              // o: a possession call's extras (src/calls.js): k its side's colour, call, p the man it follows
   if (M.auto) return;
   if (!(o && o.call)) st('tag_' + text);                  // a possession call is counted as a call (call_*, src/calls.js), not as a tag
-  M.tags.push(o ? { text, x, y, t:0, ...o } : { text, x, y, t:0 });
+  const c = M.ball.carrier, who = !o && c && c.x === x && c.y === y && ringed(c) ? c : null;   // the word of the man a person runs goes with him, clear of his marker (drawTags)
+  M.tags.push(o ? { text, x, y, t:0, ...o } : { text, x, y, t:0, who });
   while (M.tags.length > 2) { const i = M.tags.findIndex(t => !callFresh(t)); M.tags.splice(i < 0 ? 0 : i, 1); }   // at most two: the oldest goes, but a call in its time never makes way for a tag (src/calls.js)
 }
 function impact(x, y) { M.fx.push({ x, y, t:0 }); }
@@ -28009,7 +28010,7 @@ function drawPlayer(p, r) {
   }
   if (ART_ARMS.p === p) passArms(p, sx, sy, r, kit);        // the follow-through after a pass (PASS_LEN)
 }
-function drawTags(dt, r) {                                 // on-pitch tags: chalk, outlined, rising 14px over 0.7s, fading over the last 0.25s, at most two
+function drawTags(dt, r, at) {                                 // on-pitch tags: chalk, outlined, rising 14px over 0.7s, fading over the last 0.25s, at most two
   if (M.fx.length) {                                       // the Big Hit's impact ring grows from 0.3m to 1.6m over 0.22s
     for (const f of M.fx) { const u = clamp(f.t/0.22, 0, 1), [x, y] = toS(f.x, f.y); ctx.strokeStyle = `rgba(255,255,255,${(0.8*(1 - u)).toFixed(3)})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, (0.3 + 1.3*u)*V.s, 0, 7); ctx.stroke(); f.t += dt; }
     M.fx = M.fx.filter(f => f.t < 0.22);
@@ -28023,6 +28024,15 @@ function drawTags(dt, r) {                                 // on-pitch tags: cha
     let [x, y] = toS(t.x, t.y);
     const edge = tagBox();                                          // insets 0: 76 / 60 / W-200, as before. A right inset walks the clamp in with the buttons
     y = Math.max(edge.top, y - 2.2*r - 14*u); x = clamp(x, edge.left, V.W - edge.right);
+    /* The word of the man a person runs (24 Dec 2026): he runs up the screen as fast as it rises, so his pointer and the ball's marker sat on
+       it. It goes with him, over that stack, or under or beside him where the banner, the scorebug or the other person's man is in the way,
+       by the possession call's own rules (callPlace, callSpot), and on the other side of him from such a call. */
+    const pt = at && t.who ? at({ p:t.who, x:t.x, y:t.y }) : null;
+    if (pt) {
+      const w = ((ctx.measureText(T_(t.text).toUpperCase()) || {}).width || 8*t.text.length) + 8, call = M.tags.find(o => o.call && o.p === t.who);
+      if (call && t.place !== 'under' && (call.place || 'over') !== 'under') t.place = 'under'; else if (!t.place) t.place = call ? 'over' : callPlace({ p:t.who }, pt, w, edge, at);
+      const c = callSpot(t.place, pt, w, RM ? 0 : CALL_RISE*u, edge); x = c.x; y = c.y + 6;
+    }
     ctx.globalAlpha = a; ctx.strokeText(T_(t.text).toUpperCase(), x, y); ctx.fillText(T_(t.text).toUpperCase(), x, y);
     t.t += dt;
   }
@@ -31497,7 +31507,7 @@ function renderBehind(dt) {
     ctx.beginPath(); ctx.moveTo(q.sx - hw, q.sy - hh); ctx.lineTo(q.sx + hw, q.sy + hh); ctx.moveTo(q.sx + hw, q.sy - hh); ctx.lineTo(q.sx - hw, q.sy + hh); ctx.stroke();
   }
   if (drill) { if (dd && dd.after) dd.after(cam, dt); dvBall(cam); } else if (BV.fade >= 1) bvBall(cam);
-  drawTags(dt, 0.95*cam.F/cam.back);                         // its clocks must run; its impact ring stays a circle on the screen in this slice
+  drawTags(dt, 0.95*cam.F/cam.back, t => bvCallAt(cam, t, plain));                         // its clocks must run; its impact ring stays a circle on the screen in this slice
   bvOverheads(cam, ctrls, plain);                            // the pointer, the ball's marker and the star, stacked over a man's head
   drawCalls(dt, t => bvCallAt(cam, t, plain));                // a possession call over that stack (src/calls.js)
   if (plain && cam.sideOn && M.phase === 'play' && b.state === 'held' && b.carrier) bvAttackMark(cam, b.carrier);
@@ -32091,7 +32101,11 @@ function render(dt) {
     ctx.beginPath(); ctx.arc(lx, ly, 13, 0, 7); ctx.stroke();
   }
   drawBall(r);
-  drawTags(dt, r);
+  const over = t => {                                      // a possession call, or his own word, stands over his pointer, or hangs under his ring (src/calls.js)
+    const [wx, wy] = t.p ? drawPos(t.p) : [t.x, t.y], [x, y] = toS(wx, wy);
+    return x < 0 || x > V.W || y < 0 || y > V.H ? null : { x, top:y - r*2.4 - (M.two ? 18 : 5), foot:y + (M.two ? r*2.1 + 13 : r*1.75 + 6), half:r*1.55 + (M.two ? 5 : 0) };   // Two Player: over his seat mark, under his cue, outside his Sprint arc
+  };
+  drawTags(dt, r, over);
   for (const t of [0, 1]) if (ctrls[t]) {
     let [cx, cy] = toS(ctrls[t].x, ctrls[t].y);
     const off = cx < 0 || cx > V.W || cy < 0 || cy > V.H;
@@ -32101,10 +32115,7 @@ function render(dt) {
     if (off) { ctx.beginPath(); ctx.arc(cx, cy, 7, 0, 7); ctx.fill(); }
     else { ctx.beginPath(); ctx.moveTo(cx-6, cy-r*2.4); ctx.lineTo(cx+6, cy-r*2.4); ctx.lineTo(cx, cy-r*1.75); ctx.closePath(); ctx.fill(); }
   }
-  drawCalls(dt, t => {                                     // a possession call stands over his pointer, or hangs under his ring (src/calls.js)
-    const [wx, wy] = t.p ? drawPos(t.p) : [t.x, t.y], [x, y] = toS(wx, wy);
-    return x < 0 || x > V.W || y < 0 || y > V.H ? null : { x, top:y - r*2.4 - (M.two ? 18 : 5), foot:y + (M.two ? r*2.1 + 13 : r*1.75 + 6), half:r*1.55 + (M.two ? 5 : 0) };   // Two Player: over his seat mark, under his cue, outside his Sprint arc
-  });
+  drawCalls(dt, over);
   const g = ctx.createRadialGradient(V.W/2, V.H/2, Math.min(V.W, V.H)*0.35, V.W/2, V.H/2, Math.max(V.W, V.H)*0.75);
   g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.42)');
   ctx.fillStyle = g; ctx.fillRect(0, 0, V.W, V.H);
