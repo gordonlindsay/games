@@ -19,7 +19,7 @@ function r3Look(eye, to) {                                  // a camera's view: 
   return { f, s, u, m:[s[0], u[0], -f[0], 0, s[1], u[1], -f[1], 0, s[2], u[2], -f[2], 0, -r3Dot(s, eye), -r3Dot(u, eye), r3Dot(f, eye), 1] };
 }
 function r3Times(a, b) { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k*4 + r]*b[c*4 + k]; o[c*4 + r] = s; } return o; }
-const r3Lens = (fov, aspect, n, f) => { const t = 1/Math.tan(fov/2); return [t/aspect, 0, 0, 0, 0, t, 0, 0, 0, 0, (f + n)/(n - f), -1, 0, 0, 2*f*n/(n - f), 0]; };
+const r3Lens = (fov, aspect, n, f, [x, y] = [0, 0]) => { const t = 1/Math.tan(fov/2); return [t/aspect, 0, 0, 0, 0, t, 0, 0, -x, -y, (f + n)/(n - f), -1, 0, 0, 2*f*n/(n - f), 0]; };
 const r3Box = (w, h, n, f) => [1/w, 0, 0, 0, 0, 1/h, 0, 0, 0, 0, -2/(f - n), 0, 0, 0, -(f + n)/(f - n), 1];
 
 /* ---------- the clip's clock and its camera ----------
@@ -366,14 +366,14 @@ function r3Rest() {                                         // the watcher has g
   clearTimeout(R3.rest);
   R3.last = 0;
   if (R3.gl) R3.lost = 0;                                   // it saw a clip out, so it is no failing one
-  if (R3.gl) R3.rest = setTimeout(() => { if (!dayWatching()) r3Close(); }, REPLAY3D.rest);
+  if (R3.gl) R3.rest = setTimeout(() => { if (!dayWatching() && !s3Keeps()) r3Close(); }, REPLAY3D.rest);
 }
 function r3Open() {
   if (R3.gl) return true;
   if (R3.off || typeof WebGL2RenderingContext === 'undefined') return false;
   const canvas = document.createElement('canvas'), gl = canvas.getContext('webgl2', { alpha:false, antialias:true, depth:true, stencil:false, powerPreference:'high-performance' });
   if (!gl) return r3Fail('no WebGL 2');
-  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); if (R3.gl !== gl) return; R3.gl = null; R3.canvas = null; R3.stage = null; if (dayWatching() && ++R3.lost > 2) R3.off = true; });   // a phone takes it back from an app in the background: only one lost under a clip counts
+  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); if (R3.gl !== gl) return; R3.gl = null; R3.canvas = null; R3.stage = null; if ((dayWatching() || s3Busy()) && ++R3.lost > 2) R3.off = true; });   // a phone takes it back from an app in the background: only one lost under a clip counts
   R3.gl = gl; R3.canvas = canvas; R3.scale = R3.scale || 0;
   return true;
 }
@@ -468,15 +468,19 @@ const r3ModelOf = m => {                                    // the man's own spa
   return [-s*b*w, -k*w, c*b*w, 0, c*h, 0, s*h, 0, -s*k*h, b*h, c*k*h, 0, m.x, 0, m.y, 1];
 };
 const r3Point = (m, p) => [m[0]*p[0] + m[4]*p[1] + m[8]*p[2] + m[12], m[1]*p[0] + m[5]*p[1] + m[9]*p[2] + m[13], m[2]*p[0] + m[6]*p[1] + m[10]*p[2] + m[14]];
+function r3Stand(m) {                                       // a man's pose made into joints, and the places on him the ball and the camera ask for. lift: how far off the turf he is, on top of another man
+  const J = r3Solve(m.q, m.body, { bones:new Float32Array(R3_BONES.length*12), ball:null, head:null, chest:null });
+  m.q = null; m.bones = J.bones; m.model = r3ModelOf(m); if (m.lift) m.model[13] += m.lift;
+  m.hold = r3Point(m.model, J.ball); m.hold[1] = Math.max(0.105, m.hold[1]); m.head = r3Point(m.model, J.head); m.chest = r3Point(m.model, J.chest);
+  return m;
+}
 /* Everyone and the ball at one moment of a clip: numbers only, so the checks can read it. */
 function r3Scene(shot, progress) {
   const s = r3Shot(shot), now = r3Clock(shot, s, progress), F = shot.frames, k = Math.min(s.n, Math.floor(now.at)), u = now.at - k, a = F[k], b = F[Math.min(s.n, k + 1)], ha = s.held[k], hb = s.held[Math.min(s.n, k + 1)];
   const eyes = [a.x + (b.x - a.x)*u, a.y + (b.y - a.y)*u], men = [];
   for (const T of s.tracks) {
     const line = T.i === s.scorer && T.state[s.n] === 0 ? now.t - s.end + now.after : null;
-    const m = r3Man(T, now.at, now.after, eyes, line, s.loose), J = r3Solve(m.q, m.body, { bones:new Float32Array(R3_BONES.length*12), ball:null, head:null, chest:null });
-    m.q = null; m.bones = J.bones; m.model = r3ModelOf(m); m.hold = r3Point(m.model, J.ball); m.hold[1] = Math.max(0.105, m.hold[1]); m.head = r3Point(m.model, J.head); m.chest = r3Point(m.model, J.chest);
-    men.push(m);
+    men.push(r3Stand(r3Man(T, now.at, now.after, eyes, line, s.loose)));
   }
   // the ball: in the hands of whoever has it, on its recorded line when nobody does, and from one to the other in between
   const from = (f, h) => (h >= 0 ? men[h].hold : [f.x, Math.max(0.105, f.z), f.y]), p = from(a, ha), q = from(b, hb), held = r3Smooth((ha >= 0 ? 1 - u : 0) + (hb >= 0 ? u : 0)), who = men[hb >= 0 ? hb : ha >= 0 ? ha : 0];
@@ -507,13 +511,19 @@ function r3Pace() {                                         // a slow phone gets
   return true;
 }
 function r3Paint(shot, progress) {
-  const gl = R3.gl, stage = r3Stage(shot), P = stage.programs, scene = r3Scene(shot, progress), sky = R3_SKIES[shot.weather] || R3_SKIES.day, { s, now, men } = scene;
+  const scene = r3Scene(shot, progress), { s, now } = scene;
+  return r3PaintFrame(shot, { ...scene, cam:r3Camera(s, progress, now), way:[s.dir, s.path[0]], keep:s.scorer, time:now.t + now.after, cheer:shot.tackle ? 0.25 : r3Smooth((progress - 0.62)/0.2) });
+}
+/* One picture of any moment: the men and the ball (as r3Scene gives them), cam (its shift, if any, slides the picture over the lens, in half screens), way (up the pitch, and the camera's side: where the sun is), keep
+   (the man who is never faded out; m.solid is another), time and cheer for the crowd. A replay's frame, or a close-up's (src/scenes-3d.js) */
+function r3PaintFrame(shot, scene) {
+  const gl = R3.gl, stage = r3Stage(shot), P = stage.programs, sky = R3_SKIES[shot.weather] || R3_SKIES.day, { men, cam } = scene;
   const size = R3_SCALES[R3.scale]*Math.min(2, V.dpr), W = Math.max(2, Math.round(V.W*size)), H = Math.max(2, Math.round(V.H*size));
   if (R3.canvas.width !== W || R3.canvas.height !== H) { R3.canvas.width = W; R3.canvas.height = H; }
-  const cam = r3Camera(s, progress, now), look = r3Look(cam.eye, cam.at), view = r3Times(r3Lens(cam.fov, W/H, 0.25, 420), look.m), tan = Math.tan(cam.fov/2);
+  const look = r3Look(cam.eye, cam.at), view = r3Times(r3Lens(cam.fov, W/H, 0.25, 420, cam.shift), look.m), tan = Math.tan(cam.fov/2);
   // the sun is over the lens's shoulder and ahead of the attack, as a director picks his side: the scorer comes in with the light on his face
-  const side = s.path[0], sun = r3Unit(stage.night ? [0.42*s.dir, 1, 0.36*side] : [0.52*s.dir, 0.86, 0.46*side]), mid = [scene.ball[0]*0.7 + cam.at[0]*0.3, 0, scene.ball[2]*0.7 + cam.at[2]*0.3], reach = 15;
-  const sunView = r3Look([mid[0] + sun[0]*40, sun[1]*40, mid[2] + sun[2]*40], mid), sunM = r3Times(r3Box(reach, reach, 5, 80), sunView.m), cheer = shot.tackle ? 0.25 : r3Smooth((progress - 0.62)/0.2);
+  const [dir, side] = scene.way, sun = r3Unit(stage.night ? [0.42*dir, 1, 0.36*side] : [0.52*dir, 0.86, 0.46*side]), mid = [scene.ball[0]*0.7 + cam.at[0]*0.3, 0, scene.ball[2]*0.7 + cam.at[2]*0.3], reach = 15;
+  const sunView = r3Look([mid[0] + sun[0]*40, sun[1]*40, mid[2] + sun[2]*40], mid), sunM = r3Times(r3Box(reach, reach, 5, 80), sunView.m), cheer = scene.cheer;
   const set = (pr, name, kind, ...v) => { const at = pr.at[name]; if (at !== undefined && at !== null) gl[kind](at, ...v); };
   const light = pr => {
     set(pr, 'uEye', 'uniform3fv', cam.eye); set(pr, 'uSun', 'uniform3fv', sun); set(pr, 'uSunC', 'uniform3fv', sky.sun); set(pr, 'uSky', 'uniform3fv', sky.sky); set(pr, 'uBounce', 'uniform3fv', sky.bounce);
@@ -548,17 +558,17 @@ function r3Paint(shot, progress) {
     man(pr, m);
   };
   for (const m of men) {                                    // a man about to walk into the lens is faded out, last of all (below)
-    m.near = m.track.i === s.scorer ? 1 : r3Smooth((hyp(m.chest[0] - cam.eye[0], m.chest[1] - cam.eye[1], m.chest[2] - cam.eye[2]) - 1.3)/1.5);
+    m.near = m.solid || m.track.i === scene.keep ? 1 : r3Smooth((hyp(m.chest[0] - cam.eye[0], m.chest[1] - cam.eye[1], m.chest[2] - cam.eye[2]) - 1.3)/1.5);
     if (m.near >= 1) person(m); else if (m.near > 0.02) ghosts.push(m);
   }
-  pr = use(P.set, view); light(pr); set(pr, 'uSet', 'uniform1i', 1); set(pr, 'uStand', 'uniform3fv', sky.stand); set(pr, 'uTime', 'uniform1f', RM ? 0 : now.t + now.after); set(pr, 'uCheer', 'uniform1f', RM ? 0 : cheer);
+  pr = use(P.set, view); light(pr); set(pr, 'uSet', 'uniform1i', 1); set(pr, 'uStand', 'uniform3fv', sky.stand); set(pr, 'uTime', 'uniform1f', RM ? 0 : scene.time); set(pr, 'uCheer', 'uniform1f', RM ? 0 : cheer);
   set(pr, 'uGloss', 'uniform1f', 0.22); set(pr, 'uModel', 'uniformMatrix4fv', false, ballM); gl.bindVertexArray(stage.ball.vao); gl.drawArrays(gl.TRIANGLES, 0, stage.ball.n);
   set(pr, 'uGloss', 'uniform1f', 0.04); set(pr, 'uModel', 'uniformMatrix4fv', false, one); gl.bindVertexArray(stage.ground.vao); gl.drawArrays(gl.TRIANGLES, 0, stage.ground.n);
   pr = use(P.turf, view); light(pr); set(pr, 'uTurf', 'uniform1i', 2); set(pr, 'uHas', 'uniform1f', stage.turf ? 1 : 0); set(pr, 'uRain', 'uniform1f', shot.weather === 'rain' ? 1 : 0); set(pr, 'uNight', 'uniform1f', stage.night ? 1 : 0); set(pr, 'uClub', 'uniform1f', stage.venue === 'club' ? 1 : 0);
   set(pr, 'uEnd0', 'uniform3fv', r3Hex(M.kit[0].fill)); set(pr, 'uEnd1', 'uniform3fv', r3Hex(M.kit[1].fill));
   gl.bindVertexArray(stage.sheet.vao); gl.drawArrays(gl.TRIANGLES, 0, 6);
   pr = use(P.sky, view); gl.depthMask(false);
-  set(pr, 'uF', 'uniform3fv', look.f); set(pr, 'uR', 'uniform3fv', look.s.map(v => v*tan*W/H)); set(pr, 'uU', 'uniform3fv', look.u.map(v => v*tan)); set(pr, 'uTop', 'uniform3fv', hexRgb(sky.top).map(v => v/255)); set(pr, 'uLow', 'uniform3fv', hexRgb(sky.low).map(v => v/255)); set(pr, 'uCloud', 'uniform1f', sky.cloud);
+  { const [x, y] = cam.shift || [0, 0]; set(pr, 'uF', 'uniform3fv', look.f.map((v, i) => v - look.s[i]*x*tan*W/H - look.u[i]*y*tan)); } set(pr, 'uR', 'uniform3fv', look.s.map(v => v*tan*W/H)); set(pr, 'uU', 'uniform3fv', look.u.map(v => v*tan)); set(pr, 'uTop', 'uniform3fv', hexRgb(sky.top).map(v => v/255)); set(pr, 'uLow', 'uniform3fv', hexRgb(sky.low).map(v => v/255)); set(pr, 'uCloud', 'uniform1f', sky.cloud);
   gl.bindVertexArray(stage.square.vao); gl.drawArrays(gl.TRIANGLES, 0, 6);
   // soft dark under every man, near or far, and the glow of the lights
   gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
