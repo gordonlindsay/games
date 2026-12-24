@@ -236,6 +236,7 @@ $('tu-play').addEventListener('click', tutPlay);
 function renderHowTo() {
   $('h-moves').hidden = !MOVES.run.on; $('h-flick').hidden = MOVES.run.on;   // the flick and the pull back only with the switch off (src/running-moves.js)
   $('h-hand').hidden = settings.cat === 'minis';           // tag rugby has no Hand-Off
+  $('h-stepl').textContent = T_('Step Left##side step'); $('h-stepr').textContent = T_('Step Right##side step');   // the move: the close-up's Step Left is only "Left" in some languages
   const kc = code => (ARROW_KEY[code] ? `<kbd class="kc ar ${ARROW_KEY[code]}"></kbd>` : `<kbd class="kc">${esc(keyCap(code) || code.replace(/^Key/, ''))}</kbd>`);
   const caps = (codes, alt) => `<span class="ctl-kk${alt ? ' alt' : ''}">${codes.map(kc).join('')}</span>`, glyph = g => `<span class="ctl-kk">${g}</span>`;
   const cell = (badge, label) => `<span class="ctl-k">${badge}${esc(label)}</span>`, K = KB.solo;

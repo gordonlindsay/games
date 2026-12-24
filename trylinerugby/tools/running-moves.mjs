@@ -171,5 +171,46 @@ section('8 the switch and the CPU', () => {
   ok(ai1 === BEFORE.ai && ai0 === BEFORE.ai, `the CPU against itself plays as c23dc3a, on or off (${ai1})`);
   let n = 0; for (const seed of [5, 6]) { match({ seed, diff:2, arcade:true }, hand); n += M().stats.run1 || 0; } ok(n === 0, 'the CPU never makes a move');
 });
+/* 9. a real thumb, through the zone's own listeners (the review of 24 Dec 2026): the ring follows a flick longer than its 52px, so the thumb back
+   where it began read as pushed the other way. Left twice made a Side Step to the right, and one long flick left did too. The checks above
+   set the stick itself, which never moves the ring */
+const SV = { u:[0, -1], d:[0, 1], l:[-1, 0], r:[1, 0] }, ZONE = document.getElementById('zone'); let finger = 5000;
+function thumb(pair, px, hz, fwd, leg = 0.07) {            // out px and back for each push, `leg` s a leg, reported hz times a second, from a thumb held fwd px up the run
+  const s = stage(), x0 = 100, y0 = 250, base = [x0, y0 - fwd], pts = [base], id = ++finger, put = n => { for (let i = 0; i < n; i++) { s.put(); T.update(STEP); } }; let t = 0, sent = 0;
+  s.inp.jx = s.inp.jy = 0; s.inp.gest = null; for (const p of pair) pts.push([base[0] + SV[p][0]*px, base[1] + SV[p][1]*px], base);
+  const at = u => { const k = Math.max(0, Math.min(pts.length - 1.000001, u/leg)), n = Math.floor(k), f = k - n; return { pointerId:id, clientX:pts[n][0] + (pts[n + 1][0] - pts[n][0])*f, clientY:pts[n][1] + (pts[n + 1][1] - pts[n][1])*f }; };
+  ZONE.fire('pointerdown', { pointerId:id, clientX:x0, clientY:y0 }); if (fwd) ZONE.fire('pointermove', at(0)); put(20);
+  for (const end = leg*(pts.length - 1) + 0.4; t < end;) { t += STEP; for (; sent < t; sent += 1/hz) ZONE.fire('pointermove', at(sent)); put(1); }
+  ZONE.fire('pointerup', { pointerId:id }); return s.fired();
+}
+section('9 a real thumb', () => {
+  const cam = D.settings().cam; D.settings().cam = 1;      // Mid: up the screen is up the run
+  const wrong = [], none = []; let n = 0;
+  for (const fwd of [0, 20, 45]) for (const px of [45, 60, 85, 95, 120]) for (const hz of [30, 60, 120]) {
+    for (const [name, pair] of Object.entries(PAIR)) { const got = thumb(pair, px, hz, fwd); n++; if (!got) none.push(`${pair} ${px}px ${hz}Hz from ${fwd}`); else if (got !== name) wrong.push(`${pair} ${px}px ${hz}Hz from ${fwd} made ${got}`); }
+    for (const one of ['l', 'r', 'u', 'd']) { const got = thumb(one, px, hz, fwd); n++; if (got) wrong.push(`one flick ${one} ${px}px ${hz}Hz from ${fwd} made ${got}`); } }
+  ok(!wrong.length, `45 to 120px, at 30, 60 and 120Hz, from the middle and from a thumb held forward: never another move (${wrong.length} of ${n}${wrong.length ? ': ' + wrong.slice(0, 4).join('; ') : ''})`);
+  ok(none.length <= n*0.05, `and the right one goes off (${none.length} of ${n} did nothing${none.length ? ': ' + none.slice(0, 3).join('; ') : ''})`);
+  // steering by thumb: the bot's stick made a thumb's path, 110px out at 500 and 1500px/s
+  const steer = (hand, v) => { let k = 0; for (let i = 0; i < 6; i++) { reseed(4000 + i); T.newMatch(i, (i + 1) % 6, { halfLen:120, diff:i % 3, headless:true, duels:'live', arcade:true }); clear(); D.settings().cam = i % 4; const q = { wobT:0, defT:0, lag:0 }, inp = T.input; let x = 0, y = 0, on = 0, left = 30000;
+    while (!M().over && left-- > 0) { hand(q); const tx = inp.jx*110, ty = inp.jy*110, d = Math.hypot(tx - x, ty - y), g = Math.min(d, v*STEP), live = d > 1 || Math.hypot(tx, ty) > 1; if (d) { x += (tx - x)/d*g; y += (ty - y)/d*g; }
+      const e = { clientX:120 + (i % 4 ? y : x), clientY:250 + (i % 4 ? -x : y) }; if (live && !on) { on = ++finger; ZONE.fire('pointerdown', { pointerId:on, clientX:120, clientY:250 }); } if (on) ZONE.fire('pointermove', { pointerId:on, ...e }); if (!live && on) { ZONE.fire('pointerup', { pointerId:on }); on = 0; } T.update(STEP); }
+    if (on) ZONE.fire('pointerup', { pointerId:on }); k += M().stats.run0 || 0; } return k/6; };
+  const plain = q => casualStep({ ...PROFILES.casual, dummy:0 }, q), weave = q => { plain(q); const b = M().ball, inp = T.input; q.w = (q.w || 0) + STEP*2*Math.PI/(q.p || 0.8); if (M().phase === 'play' && b.state === 'held' && b.carrier.team === 0) { if (Math.random() < STEP*2) q.p = 0.5 + Math.random()*0.8; const a = Math.sin(q.w)*1.3; inp.jx = Math.cos(a); inp.jy = Math.sin(a); } };
+  const a = steer(plain, 1500), b = steer(weave, 500); ok(a <= 1 && b <= 0.5, `long steering by thumb sets off ${a.toFixed(2)} moves a match, weaving hard ${b.toFixed(2)}`);
+  D.settings().cam = cam;
+});
+
+section('10 the review\'s others', () => {
+  { const s = stage(); s.step(0, 1, 5); s.step(1, 0, 6); s.step(0, 1, 5); ok(s.fired() === 'dummyR', `a stick: right, on, right is a Dummy to the right (${s.fired() || 'nothing'})`); const o = stage(); o.step(0, 1, 5); o.step(1, 0, 6); o.step(0, -1, 5); ok(o.fired() === '', `right, on, left is still a swerve (${o.fired()})`); }
+  { const s = stage(0, { gap:5, qv:[-5, 0] }); push(s, 'uu'); ok(s.m.tags.map(t => t.text).join() === 'Not Fooled', `a Goose Step at a man who waits for it says so (${s.m.tags.map(t => t.text)})`); const f = stage(0, { gap:40 }); push(f, 'uu'); ok(f.m.tags.some(t => t.text === 'Goose Step'), 'and with nobody near it has its name'); }
+  { // the try replay's column for a side step: a Goose Step and a Dummy are not one
+    const A = T.matchday, steps = pair => { reseed(3); T.newMatch(0, 1, { halfLen:240, diff:1, duels:'off', humans:[true, false] }); D.setMode('match'); const m = M(); A.begin(); if (A.state()) A.state().intro = 0; const c = m.players[3]; m.phase = 'play'; m.set = m.cut = null; Object.assign(m.ball, { state:'held', carrier:c, f:null }); c.hold = 1; c.side = -1; c.vx = 8; S.setCtrl(0, c); A.record(STEP);
+      const fired = R.fire(0, c, pair, { V:[] }); let col = 0; for (let i = 0; i < 12; i++) { m.stepN++; m.dclock += STEP; m.rt += STEP; A.record(STEP); } const r = A.state() && A.state().rolling; if (!fired || !r || r.frames.length < 3) return 'no take'; for (const f of r.frames) col = Math.max(col, Math.abs(f.poses[3*(f.poses.length/m.players.length) + 7])); return col; };
+    const got = ['rl', 'uu', 'rr'].map(steps); ok(got[0] > 0 && got[1] === 0 && got[2] === 0, `the replay films a Side Step as one, and a Goose Step or a Dummy as none (${got.join(', ')})`); }
+  { // Create a Gap: its two sides are men's whoever plays, so the drill's own tags say who is tagged
+    const P = T.practice, st = D.settings(), was = JSON.parse(JSON.stringify(st)), hand = o => { Object.assign(st, was, o); P.start('pass'); const m = M(), c = S.ctrlOf(0) || m.players[0]; c.hold = 1; c.side = -1; const h = R.fire(0, c, 'dd', { V:[] }), arm = !!R.hand(c), tag = P.state().tagOnly, g = R.fire(0, c, 'uu', { V:[] }); P.leave(); Object.assign(st, was); return { h, arm, tag, g }; };
+    const mini = hand({ cat:'minis' }), man = hand({ cat:'men', kids:false, diff:1 }); ok(mini.tag && !mini.h && !mini.arm && mini.g, `Create a Gap for Minis has no Hand-Off, and keeps the other moves (${JSON.stringify(mini)})`); ok(!man.tag && man.h && man.arm, `an adult's has one (${JSON.stringify(man)})`); }
+});
 console.log(`Running moves: ${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

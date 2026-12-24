@@ -658,13 +658,13 @@ LANG_WORDS.fr = {
   "Flick one way, then the other: side step":"Un coup d’un côté, puis de l’autre : crochet !",
   "Goose Step":"Pas de l’oie",
   "Up##stick":"Haut",
-  "Up Twice":"Deux fois haut",
+  "Up Twice":"Haut ×2",
   "Down##stick":"Bas",
-  "Down Twice":"Deux fois bas",
+  "Down Twice":"Bas ×2",
   "Left##stick":"Gauche",
-  "Left Twice":"Deux fois gauche",
+  "Left Twice":"Gauche ×2",
   "Right##stick":"Droite",
-  "Right Twice":"Deux fois droite",
+  "Right Twice":"Droite ×2",
   "Beats a Chaser":"Sème un poursuivant",
   "As They Come In":"Quand il arrive",
   "Toward a Teammate":"Vers un coéquipier",
@@ -675,6 +675,8 @@ LANG_WORDS.fr = {
   "Left, Right":"Gauche, droite",
   "Dummy Left":"Feinte gauche",
   "Dummy Right":"Feinte droite",
+  "Step Left##side step":"Crochet gauche",
+  "Step Right##side step":"Crochet droit",
   "Offload##move":"Offload",
   "As You’re Tackled":"Quand on te plaque",
   "In Range":"À portée",
@@ -3385,13 +3387,13 @@ LANG_WORDS.es = {
   "Flick one way, then the other: side step":"A un lado y luego al otro: esquive",
   "Goose Step":"Paso de ganso",
   "Up##stick":"Arriba",
-  "Up Twice":"Dos veces arriba",
+  "Up Twice":"Arriba ×2",
   "Down##stick":"Abajo",
-  "Down Twice":"Dos veces abajo",
+  "Down Twice":"Abajo ×2",
   "Left##stick":"Izquierda",
-  "Left Twice":"Dos veces izquierda",
+  "Left Twice":"Izquierda ×2",
   "Right##stick":"Derecha",
-  "Right Twice":"Dos veces derecha",
+  "Right Twice":"Derecha ×2",
   "Beats a Chaser":"Deja atrás al que persigue",
   "As They Come In":"Cuando llega el rival",
   "Toward a Teammate":"Hacia un compañero",
@@ -3400,8 +3402,10 @@ LANG_WORDS.es = {
   "Up Is the Way You Run":"Arriba es hacia donde corres",
   "Right, Left":"Derecha, izquierda",
   "Left, Right":"Izquierda, derecha",
-  "Dummy Left":"Amague izquierda",
-  "Dummy Right":"Amague derecha",
+  "Dummy Left":"Amague izq.",
+  "Dummy Right":"Amague der.",
+  "Step Left##side step":"Esquive izq.",
+  "Step Right##side step":"Esquive der.",
   "Offload##move":"Offload",
   "As You’re Tackled":"En pleno tackle",
   "In Range":"A tiro de los palos",
@@ -6112,13 +6116,13 @@ LANG_WORDS.it = {
   "Flick one way, then the other: side step":"Da un lato, poi dall’altro: side step",
   "Goose Step":"Passo dell’oca",
   "Up##stick":"Su",
-  "Up Twice":"Due volte su",
+  "Up Twice":"Su ×2",
   "Down##stick":"Giù",
-  "Down Twice":"Due volte giù",
+  "Down Twice":"Giù ×2",
   "Left##stick":"Sinistra",
-  "Left Twice":"Due volte sinistra",
+  "Left Twice":"Sinistra ×2",
   "Right##stick":"Destra",
-  "Right Twice":"Due volte destra",
+  "Right Twice":"Destra ×2",
   "Beats a Chaser":"Stacca chi insegue",
   "As They Come In":"Quando arriva",
   "Toward a Teammate":"Verso un compagno",
@@ -6129,6 +6133,8 @@ LANG_WORDS.it = {
   "Left, Right":"Sinistra, destra",
   "Dummy Left":"Finta sinistra",
   "Dummy Right":"Finta destra",
+  "Step Left##side step":"Step sinistro",
+  "Step Right##side step":"Step destro",
   "Offload##move":"Offload",
   "As You’re Tackled":"Mentre ti placcano",
   "In Range":"A tiro",
@@ -8856,6 +8862,8 @@ LANG_WORDS.ja = {
   "Left, Right":"左、右",
   "Dummy Left":"左へダミー",
   "Dummy Right":"右へダミー",
+  "Step Left##side step":"左へステップ",
+  "Step Right##side step":"右へステップ",
   "Offload##move":"オフロード",
   "As You’re Tackled":"タックルされながら",
   "In Range":"ねらえる距離",
@@ -16856,7 +16864,7 @@ const DUMMY = { drift:[0.35, 0.40, 0.45], fake:[0, 0.15, 0.30] };               
 const MOVES = {
   step:{ win:4, rise:0.45, L:0.45, mag:0.6, rearm:0.3, range:4, since:0.10, side:0.35, push:5, odds:0.65, cpuPush:4 },
   dummy:{ fwd:0.7, hold:0.20, back:0.3, drop:0.15, ret:0.30, on:0.6, range:[1.5, 9], cd:2.5, bite:[0.9, 0.75, 0.6], drift:0.6, wf:0.5, tcd:0.4, shove:3, cpu:[0, 0, 0.04], cpuRange:[2.5, 7] },
-  run:{ on:true, push:0.65, cone:0.8, ease:0.35, tap:0.22, gap:0.25, since:0.10, look:0.6, cd:1.5, feet:0.87, mild:{ tap:0.30, gap:0.40, cost:0.5, feet:0.95 },
+  run:{ on:true, push:0.65, cone:0.8, ease:0.35, tap:0.22, gap:0.25, since:0.10, look:0.6, cd:1.5, thumb:{ still:14, settle:0.08 }, feet:0.87, mild:{ tap:0.30, gap:0.40, cost:0.5, feet:0.95 },
     goose:{ range:8, cos:0.6, moving:3, beat:[0.8, 0.65, 0.5], pace:0.05, wf:0.6, tcd:0.5, stutter:0.16, slow:0.75, risk:1.25, burst:1.10, secs:0.9 },
     hand:{ reach:3, hold:0.6, secs:0.5, late:0.4, odds:0.6, pow:0.06, slow:0.92, risk:1.2 },
     step:{ push:5, line:[1.2, 4.5], wide:1.4, beat:[0.7, 0.55, 0.4], wf:0.4, tcd:0.25, into:0.4, risk:1.4, slow:0.88, secs:0.6 },
@@ -16865,6 +16873,8 @@ const MOVES = {
 };
 /* MOVES.run: the runner's moves, two quick pushes each (src/running-moves.js, 24 Dec 2026). push, cone, ease, tap, gap: how a push and a
    pair are read. since: his first moments on the ball. look: how far back the pace he keeps is taken from. cd: seconds between moves.
+   thumb: on the glass a push is read from where the thumb last rested: within `still` px of a point for longer than `tap`, and for `settle`
+   seconds before a first push counts (runThumb).
    feet: a computer-run defender's tackle on your carrier holds this much as often. The old flick went off by itself about 20 times a match
    whenever a runner swerved near a tackler, so without it a player who makes no move would lose more than he does today.
    mild: the youngest's own tap, gap and feet, and the share of every cost they pay. hand.reach, hold: the gentle one, where the rules have no fend.
@@ -18735,7 +18745,7 @@ function secondHalf() { lockerHalf(); M.half = 2; M.clock = 0; M.hooter = false;
 const RUN_LIVE = new WeakMap();                            // runner -> { id, at, s, d, lost, won }: his latest move
 const RUN_PAIR = { uu:'goose', dd:'hand', rl:'stepL', lr:'stepR', ll:'dummyL', rr:'dummyR' };
 const runMoves = () => MOVES.run.on;
-const runNoHand = () => !!M && (M.rules.id === 'minis' || catOf(M.nat[0]) === 'minis');   // tag rugby: no Hand-Off
+const runNoHand = () => !!M && (M.rules.id === 'minis' || catOf(M.nat[0]) === 'minis' || !!(practice && practice.tagOnly));   // tag rugby: no Hand-Off, in a match or in a Skill Game the youngest play with tags (its sides are always men's)
 const runCost = k => (matchMild() ? 1 + (k - 1)*MOVES.run.mild.cost : k);   // a cost, nearer to none for the youngest
 const runTime = k => (matchMild() ? MOVES.run.mild[k] : MOVES.run[k]);      // tap and gap, longer for them
 function runNow(p) {                                       // the move p is still in, with how long ago it began, or null
@@ -18797,7 +18807,8 @@ function runGoose(c, r) {
     if (rnd() < clamp(K.beat[lv] + edge, 0.1, 0.95)) { runBeat(q, K.wf, K.tcd); n++; }
   }
   sfx('trip', 0.6); artStepped(c, 1, 'goose'); buzz(15, c.team);
-  if (n) { st('gooseWon' + c.team); tag(K_('Goose Step'), c.x, c.y); }
+  if (n) st('gooseWon' + c.team);
+  if (n || pressure(c) >= MOVES.dummy.range[1]) tag(K_('Goose Step'), c.x, c.y); else tag(K_('Not Fooled'), c.x, c.y);   // always a word: the Top camera's men have no leg to see it by
 }
 const paceOf = t => M.nat[t].pace;
 function runStep(c, r) {
@@ -18851,8 +18862,8 @@ function runKeyDir(inp, code, d) {                         // a direction key in
 function runStart(G, dir, key) {                           // a push begins: the second of a pair, or a new first one. Returns the pair
   if (G.cur) runEnd(G);
   const a = G.last, hit = a && a.key === !!key && a.t1 - a.t0 <= runTime('tap') && G.t - a.t1 <= runTime('gap') ? a.dir + dir : null;
-  const pair = hit && RUN_PAIR[hit] ? hit : null;
-  G.cur = { dir, t0:G.t, t1:0, key:!!key, code:key || null, used:!!pair }; G.last = null;
+  const pair = hit && RUN_PAIR[hit] ? hit : null; G.past = a;
+  G.cur = { dir, t0:G.t, t1:0, key:!!key, code:key || null, used:!!pair || (G.touch && !G.arm) }; G.last = null; G.arm = false;
   return pair;
 }
 function runEnd(G) { const c = G.cur; if (!c) return; c.t1 = G.t; G.last = c.used ? null : c; G.cur = null; }
@@ -18864,10 +18875,26 @@ function runFeed(G, F, R) {                                // one stick sample, 
   if (m < K.push) return null;
   const dir = F >= K.cone*m ? 'u' : F <= -K.cone*m ? 'd' : R >= K.cone*m ? 'r' : R <= -K.cone*m ? 'l' : null;
   if (!dir || (G.cur && (G.cur.key || G.cur.dir === dir))) return null;
+  const via = !G.touch && dir !== 'u' && G.via && G.via.dir === dir ? G.via : null;   // the same side again, by way of forward: two pushes that way (left, on, left), as a thumb running on makes them
+  if (via) { runEnd(G); G.last = via; } G.via = null;
   const pair = runStart(G, dir);
-  if (dir === 'u' && !G.rest) G.cur.used = true;           // swung back to forward from a swerve: he is running on, not tapping up
+  if (dir === 'u' && !G.rest) { G.cur.used = true; if (G.past) G.via = G.past; }   // swung back to forward from a swerve: he is running on, not tapping up
   G.rest = false;
   return pair;
+}
+/* The thumb on the glass, read from where it was last at rest and not from the ring: the ring follows a long flick (onStickMove), so the
+   thumb back where it began read as pushed the other way, and one long flick was a Side Step to the wrong side (24 Dec 2026). bx, by is the
+   rest: where the thumb came down, where it was as the carry began, or where it has since stayed within `still` px for longer than a push may
+   last. A first push counts only from a thumb that had settled there (arm), so a weave, which never settles, is steering. */
+function runThumb(inp, G, fresh) {
+  const K = MOVES.run.thumb, x = inp.px, y = inp.py;
+  if (fresh || G.no !== inp.grabs) { G.no = inp.grabs; if (fresh) { inp.bx = x; inp.by = y; } G.sx = inp.bx; G.sy = inp.by; G.st = 0; G.near = 0; G.arm = !fresh; }
+  if (hyp(x - G.sx, y - G.sy) > K.still) { G.sx = x; G.sy = y; G.st = 0; } else G.st += stepGap;
+  if (G.st > runTime('tap') && hyp(G.sx - inp.bx, G.sy - inp.by) > K.still) { inp.bx = G.sx; inp.by = G.sy; G.cur = G.last = null; }   // held there: that is where he rests it now
+  G.near = hyp(x - inp.bx, y - inp.by) <= K.still ? G.near + stepGap : 0;
+  if (G.near >= K.settle) G.arm = true;
+  const dx = x - inp.bx, dy = y - inp.by, m = Math.max(STICK_R, hyp(dx, dy));
+  return { x:dx/m, y:dy/m };
 }
 function runGesture(t) {                                   // one human side, once a step, in gestureStep's place
   const inp = inputOf(t), c = ctrlOf(t), b = M.ball, S = sideOf(t); let pk = inp.pk;
@@ -18876,8 +18903,10 @@ function runGesture(t) {                                   // one human side, on
   G.t += stepGap;                                          // the thumb's own time, whatever the match's pace
   const carrying = M.phase === 'play' && !!c && b.state === 'held' && b.carrier === c && !c.bind && !inp.aDown && !inp.bDown && !S.charging;
   if (!carrying) { G.who = null; return; }
-  const j = inp.world(), d = dirOf(t);
-  if (G.who !== c || G.n !== M.stepN - 1) {                // a new carry: whatever is already pushed or held is where he starts from, never a tap
+  const d = dirOf(t), fresh = G.who !== c || G.n !== M.stepN - 1, tn = stickTurn(inp.seat), turn = p => (tn ? { x:-p.y*tn, y:p.x*tn } : p);
+  G.touch = inp.stickId != null && !inp.keys.size;
+  const j = G.touch ? turn(runThumb(inp, G, fresh)) : inp.world();
+  if (fresh) {                // a new carry: whatever is already pushed or held is where he starts from, never a tap
     G.who = c; pk = null; G.last = null; G.cur = null; G.V.length = 0; G.keys = new Set(inp.keys);
     if (!inp.keys.size) runFeed(G, j.x*d, j.y*d);
     if (G.cur) G.cur.used = true;
@@ -18888,10 +18917,7 @@ function runGesture(t) {                                   // one human side, on
   for (const code of G.keys) if (!inp.keys.has(code)) { G.keys.delete(code); if (G.cur && G.cur.code === code) runEnd(G); }
   for (const code of inp.keys) if (!G.keys.has(code)) { G.keys.add(code); const dir = runKeyDir(inp, code, d); if (dir) pair = runStart(G, dir, code) || pair; }
   if (!inp.keys.size) {
-    if (pk && hyp(pk.x, pk.y) > j.mag + 0.15) {            // a flick over between two steps: its furthest point first, then where the thumb is now
-      const tn = stickTurn(inp.seat), x = tn ? -pk.y*tn : pk.x, y = tn ? pk.x*tn : pk.y;
-      pair = runFeed(G, x*d, y*d);
-    }
+    if (pk && hyp(pk.x, pk.y) > hyp(j.x, j.y) + 0.15) { const q = turn(pk); pair = runFeed(G, q.x*d, q.y*d); }   // a flick over between two steps: its furthest point first, then where the thumb is now
     pair = runFeed(G, j.x*d, j.y*d) || pair;
   }
   if (pair) runFire(t, c, pair, G);
@@ -33553,7 +33579,8 @@ function daySample(take, t) {
     const u = tackler && k.T ? k.t/k.T : 1;
     // Negative means grounded. Positive values are the atlas tackle frames plus one.
     poses[j+6] = p.down > 0 ? -1 : !tackler ? 0 : tackle ? (u < 0.2 ? 2 : 3) : (u < 0.3 ? 1 : 2);
-    const step = c === p && ART_STEP.get(p), age = step ? M.rt-step.at : -1;
+    const made = c === p && ART_STEP.get(p), step = made && !made.kind ? made : null, age = step ? M.rt-step.at : -1;
+    // a Side Step alone: a Goose Step and a Dummy (kind, src/running-moves.js) are no side step to draw, name or rank
     poses[j+7] = age >= 0 && age < ART_STEP_T ? Math.sign(step.s)*(1 + Math.floor(age*6/ART_STEP_T)) : 0;
   }
   frames.push({ t, step:M.stepN, x, y, z, held:M.players.indexOf(c), pass:b.f?.kind === 'pass', poses, sold });
@@ -34312,7 +34339,7 @@ function makeInput(seat) {
       return kx || (!this.latch && Math.abs(this.jx) >= 0.5 ? Math.sign(this.jx) : 0);
     },
   };
-  if (seat === 0) Object.assign(inp, { stickId:null, ox:0, oy:0, px:0, py:0, stickType:'', stickAt:0, stickTid:null, stickNo:null, retook:false });   // the touch stick feeds seat 0 only; who holds it (src/input-touch.js, a finger the page lost)
+  if (seat === 0) Object.assign(inp, { stickId:null, ox:0, oy:0, px:0, py:0, bx:0, by:0, grabs:0, stickType:'', stickAt:0, stickTid:null, stickNo:null, retook:false });   // the touch stick feeds seat 0 only; who holds it (src/input-touch.js, a finger the page lost)
   return inp;
 }
 const inputs = [makeInput(0), makeInput(1)];
@@ -34386,7 +34413,7 @@ const fingerOf = e => ({ pointerId:e.pointerId, pointerType:e.pointerType, clien
 const freed = { by:null, keys:new Set() };                // the buttons the latest press let go of, stale, before it reached its own target
 function grabStick(e) {                                    // a finger takes the stick: the ring under it, the pointer captured by the zone
   input.stickId = e.pointerId; input.stickType = e.pointerType || ''; input.stickAt = touchGen; input.stickTid = tidOf(e); input.stickNo = null; input.retook = false;
-  input.ox = input.px = e.clientX; input.oy = input.py = e.clientY; input.latPeak = null;
+  input.ox = input.px = input.bx = e.clientX; input.oy = input.py = input.by = e.clientY; input.grabs++; input.latPeak = null;
   try { zone.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
   placeStick(e.clientX, e.clientY); stick.classList.add('on');
 }
@@ -34411,10 +34438,10 @@ function notePeak(samples) {                               // the largest sidewa
   }
   if (Math.abs(best) >= 0.12) input.latPeak = best;
 }
-function notePush(e) {                                     // the furthest the thumb has been since the last step, either way: a flick out and back, or out and off the glass, inside one step is still a push (src/running-moves.js)
+function notePush(e) {                                     // the furthest the thumb has been from where it rests (bx, by: src/running-moves.js, runThumb) since the last step, either way: a flick out and back, or out and off the glass, inside one step is still a push (src/running-moves.js)
   let all = e.getCoalescedEvents ? e.getCoalescedEvents() : null; if (!all || !all.length) all = [e];
   for (const p of all) {
-    const dx = p.clientX - input.ox, dy = p.clientY - input.oy, m = hyp(dx, dy), k = Math.min(1, m/STICK_R);
+    const dx = p.clientX - input.bx, dy = p.clientY - input.by, m = hyp(dx, dy), k = Math.min(1, m/STICK_R);
     if (k >= 0.12 && (!input.pk || k > hyp(input.pk.x, input.pk.y))) input.pk = { x:dx/m*k, y:dy/m*k };
   }
 }
@@ -35538,6 +35565,7 @@ $('tu-play').addEventListener('click', tutPlay);
 function renderHowTo() {
   $('h-moves').hidden = !MOVES.run.on; $('h-flick').hidden = MOVES.run.on;   // the flick and the pull back only with the switch off (src/running-moves.js)
   $('h-hand').hidden = settings.cat === 'minis';           // tag rugby has no Hand-Off
+  $('h-stepl').textContent = T_('Step Left##side step'); $('h-stepr').textContent = T_('Step Right##side step');   // the move: the close-up's Step Left is only "Left" in some languages
   const kc = code => (ARROW_KEY[code] ? `<kbd class="kc ar ${ARROW_KEY[code]}"></kbd>` : `<kbd class="kc">${esc(keyCap(code) || code.replace(/^Key/, ''))}</kbd>`);
   const caps = (codes, alt) => `<span class="ctl-kk${alt ? ' alt' : ''}">${codes.map(kc).join('')}</span>`, glyph = g => `<span class="ctl-kk">${g}</span>`;
   const cell = (badge, label) => `<span class="ctl-k">${badge}${esc(label)}</span>`, K = KB.solo;

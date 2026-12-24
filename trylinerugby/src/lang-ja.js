@@ -450,6 +450,8 @@ LANG_WORDS.ja = {
   "Left, Right":"左、右",
   "Dummy Left":"左へダミー",
   "Dummy Right":"右へダミー",
+  "Step Left##side step":"左へステップ",
+  "Step Right##side step":"右へステップ",
   "Offload##move":"オフロード",
   "As You’re Tackled":"タックルされながら",
   "In Range":"ねらえる距離",

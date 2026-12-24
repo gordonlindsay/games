@@ -15,7 +15,7 @@
 const RUN_LIVE = new WeakMap();                            // runner -> { id, at, s, d, lost, won }: his latest move
 const RUN_PAIR = { uu:'goose', dd:'hand', rl:'stepL', lr:'stepR', ll:'dummyL', rr:'dummyR' };
 const runMoves = () => MOVES.run.on;
-const runNoHand = () => !!M && (M.rules.id === 'minis' || catOf(M.nat[0]) === 'minis');   // tag rugby: no Hand-Off
+const runNoHand = () => !!M && (M.rules.id === 'minis' || catOf(M.nat[0]) === 'minis' || !!(practice && practice.tagOnly));   // tag rugby: no Hand-Off, in a match or in a Skill Game the youngest play with tags (its sides are always men's)
 const runCost = k => (matchMild() ? 1 + (k - 1)*MOVES.run.mild.cost : k);   // a cost, nearer to none for the youngest
 const runTime = k => (matchMild() ? MOVES.run.mild[k] : MOVES.run[k]);      // tap and gap, longer for them
 function runNow(p) {                                       // the move p is still in, with how long ago it began, or null
@@ -77,7 +77,8 @@ function runGoose(c, r) {
     if (rnd() < clamp(K.beat[lv] + edge, 0.1, 0.95)) { runBeat(q, K.wf, K.tcd); n++; }
   }
   sfx('trip', 0.6); artStepped(c, 1, 'goose'); buzz(15, c.team);
-  if (n) { st('gooseWon' + c.team); tag(K_('Goose Step'), c.x, c.y); }
+  if (n) st('gooseWon' + c.team);
+  if (n || pressure(c) >= MOVES.dummy.range[1]) tag(K_('Goose Step'), c.x, c.y); else tag(K_('Not Fooled'), c.x, c.y);   // always a word: the Top camera's men have no leg to see it by
 }
 const paceOf = t => M.nat[t].pace;
 function runStep(c, r) {
@@ -131,8 +132,8 @@ function runKeyDir(inp, code, d) {                         // a direction key in
 function runStart(G, dir, key) {                           // a push begins: the second of a pair, or a new first one. Returns the pair
   if (G.cur) runEnd(G);
   const a = G.last, hit = a && a.key === !!key && a.t1 - a.t0 <= runTime('tap') && G.t - a.t1 <= runTime('gap') ? a.dir + dir : null;
-  const pair = hit && RUN_PAIR[hit] ? hit : null;
-  G.cur = { dir, t0:G.t, t1:0, key:!!key, code:key || null, used:!!pair }; G.last = null;
+  const pair = hit && RUN_PAIR[hit] ? hit : null; G.past = a;
+  G.cur = { dir, t0:G.t, t1:0, key:!!key, code:key || null, used:!!pair || (G.touch && !G.arm) }; G.last = null; G.arm = false;
   return pair;
 }
 function runEnd(G) { const c = G.cur; if (!c) return; c.t1 = G.t; G.last = c.used ? null : c; G.cur = null; }
@@ -144,10 +145,26 @@ function runFeed(G, F, R) {                                // one stick sample, 
   if (m < K.push) return null;
   const dir = F >= K.cone*m ? 'u' : F <= -K.cone*m ? 'd' : R >= K.cone*m ? 'r' : R <= -K.cone*m ? 'l' : null;
   if (!dir || (G.cur && (G.cur.key || G.cur.dir === dir))) return null;
+  const via = !G.touch && dir !== 'u' && G.via && G.via.dir === dir ? G.via : null;   // the same side again, by way of forward: two pushes that way (left, on, left), as a thumb running on makes them
+  if (via) { runEnd(G); G.last = via; } G.via = null;
   const pair = runStart(G, dir);
-  if (dir === 'u' && !G.rest) G.cur.used = true;           // swung back to forward from a swerve: he is running on, not tapping up
+  if (dir === 'u' && !G.rest) { G.cur.used = true; if (G.past) G.via = G.past; }   // swung back to forward from a swerve: he is running on, not tapping up
   G.rest = false;
   return pair;
+}
+/* The thumb on the glass, read from where it was last at rest and not from the ring: the ring follows a long flick (onStickMove), so the
+   thumb back where it began read as pushed the other way, and one long flick was a Side Step to the wrong side (24 Dec 2026). bx, by is the
+   rest: where the thumb came down, where it was as the carry began, or where it has since stayed within `still` px for longer than a push may
+   last. A first push counts only from a thumb that had settled there (arm), so a weave, which never settles, is steering. */
+function runThumb(inp, G, fresh) {
+  const K = MOVES.run.thumb, x = inp.px, y = inp.py;
+  if (fresh || G.no !== inp.grabs) { G.no = inp.grabs; if (fresh) { inp.bx = x; inp.by = y; } G.sx = inp.bx; G.sy = inp.by; G.st = 0; G.near = 0; G.arm = !fresh; }
+  if (hyp(x - G.sx, y - G.sy) > K.still) { G.sx = x; G.sy = y; G.st = 0; } else G.st += stepGap;
+  if (G.st > runTime('tap') && hyp(G.sx - inp.bx, G.sy - inp.by) > K.still) { inp.bx = G.sx; inp.by = G.sy; G.cur = G.last = null; }   // held there: that is where he rests it now
+  G.near = hyp(x - inp.bx, y - inp.by) <= K.still ? G.near + stepGap : 0;
+  if (G.near >= K.settle) G.arm = true;
+  const dx = x - inp.bx, dy = y - inp.by, m = Math.max(STICK_R, hyp(dx, dy));
+  return { x:dx/m, y:dy/m };
 }
 function runGesture(t) {                                   // one human side, once a step, in gestureStep's place
   const inp = inputOf(t), c = ctrlOf(t), b = M.ball, S = sideOf(t); let pk = inp.pk;
@@ -156,8 +173,10 @@ function runGesture(t) {                                   // one human side, on
   G.t += stepGap;                                          // the thumb's own time, whatever the match's pace
   const carrying = M.phase === 'play' && !!c && b.state === 'held' && b.carrier === c && !c.bind && !inp.aDown && !inp.bDown && !S.charging;
   if (!carrying) { G.who = null; return; }
-  const j = inp.world(), d = dirOf(t);
-  if (G.who !== c || G.n !== M.stepN - 1) {                // a new carry: whatever is already pushed or held is where he starts from, never a tap
+  const d = dirOf(t), fresh = G.who !== c || G.n !== M.stepN - 1, tn = stickTurn(inp.seat), turn = p => (tn ? { x:-p.y*tn, y:p.x*tn } : p);
+  G.touch = inp.stickId != null && !inp.keys.size;
+  const j = G.touch ? turn(runThumb(inp, G, fresh)) : inp.world();
+  if (fresh) {                // a new carry: whatever is already pushed or held is where he starts from, never a tap
     G.who = c; pk = null; G.last = null; G.cur = null; G.V.length = 0; G.keys = new Set(inp.keys);
     if (!inp.keys.size) runFeed(G, j.x*d, j.y*d);
     if (G.cur) G.cur.used = true;
@@ -168,10 +187,7 @@ function runGesture(t) {                                   // one human side, on
   for (const code of G.keys) if (!inp.keys.has(code)) { G.keys.delete(code); if (G.cur && G.cur.code === code) runEnd(G); }
   for (const code of inp.keys) if (!G.keys.has(code)) { G.keys.add(code); const dir = runKeyDir(inp, code, d); if (dir) pair = runStart(G, dir, code) || pair; }
   if (!inp.keys.size) {
-    if (pk && hyp(pk.x, pk.y) > j.mag + 0.15) {            // a flick over between two steps: its furthest point first, then where the thumb is now
-      const tn = stickTurn(inp.seat), x = tn ? -pk.y*tn : pk.x, y = tn ? pk.x*tn : pk.y;
-      pair = runFeed(G, x*d, y*d);
-    }
+    if (pk && hyp(pk.x, pk.y) > hyp(j.x, j.y) + 0.15) { const q = turn(pk); pair = runFeed(G, q.x*d, q.y*d); }   // a flick over between two steps: its furthest point first, then where the thumb is now
     pair = runFeed(G, j.x*d, j.y*d) || pair;
   }
   if (pair) runFire(t, c, pair, G);

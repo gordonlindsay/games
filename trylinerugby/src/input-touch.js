@@ -50,7 +50,7 @@ function makeInput(seat) {
       return kx || (!this.latch && Math.abs(this.jx) >= 0.5 ? Math.sign(this.jx) : 0);
     },
   };
-  if (seat === 0) Object.assign(inp, { stickId:null, ox:0, oy:0, px:0, py:0, stickType:'', stickAt:0, stickTid:null, stickNo:null, retook:false });   // the touch stick feeds seat 0 only; who holds it (src/input-touch.js, a finger the page lost)
+  if (seat === 0) Object.assign(inp, { stickId:null, ox:0, oy:0, px:0, py:0, bx:0, by:0, grabs:0, stickType:'', stickAt:0, stickTid:null, stickNo:null, retook:false });   // the touch stick feeds seat 0 only; who holds it (src/input-touch.js, a finger the page lost)
   return inp;
 }
 const inputs = [makeInput(0), makeInput(1)];
@@ -124,7 +124,7 @@ const fingerOf = e => ({ pointerId:e.pointerId, pointerType:e.pointerType, clien
 const freed = { by:null, keys:new Set() };                // the buttons the latest press let go of, stale, before it reached its own target
 function grabStick(e) {                                    // a finger takes the stick: the ring under it, the pointer captured by the zone
   input.stickId = e.pointerId; input.stickType = e.pointerType || ''; input.stickAt = touchGen; input.stickTid = tidOf(e); input.stickNo = null; input.retook = false;
-  input.ox = input.px = e.clientX; input.oy = input.py = e.clientY; input.latPeak = null;
+  input.ox = input.px = input.bx = e.clientX; input.oy = input.py = input.by = e.clientY; input.grabs++; input.latPeak = null;
   try { zone.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
   placeStick(e.clientX, e.clientY); stick.classList.add('on');
 }
@@ -149,10 +149,10 @@ function notePeak(samples) {                               // the largest sidewa
   }
   if (Math.abs(best) >= 0.12) input.latPeak = best;
 }
-function notePush(e) {                                     // the furthest the thumb has been since the last step, either way: a flick out and back, or out and off the glass, inside one step is still a push (src/running-moves.js)
+function notePush(e) {                                     // the furthest the thumb has been from where it rests (bx, by: src/running-moves.js, runThumb) since the last step, either way: a flick out and back, or out and off the glass, inside one step is still a push (src/running-moves.js)
   let all = e.getCoalescedEvents ? e.getCoalescedEvents() : null; if (!all || !all.length) all = [e];
   for (const p of all) {
-    const dx = p.clientX - input.ox, dy = p.clientY - input.oy, m = hyp(dx, dy), k = Math.min(1, m/STICK_R);
+    const dx = p.clientX - input.bx, dy = p.clientY - input.by, m = hyp(dx, dy), k = Math.min(1, m/STICK_R);
     if (k >= 0.12 && (!input.pk || k > hyp(input.pk.x, input.pk.y))) input.pk = { x:dx/m*k, y:dy/m*k };
   }
 }

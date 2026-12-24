@@ -138,7 +138,7 @@ async function browserChecks() {
   const base = `http://127.0.0.1:${server.address().port}/`;
   const measure = () => {
     const $ = id => document.getElementById(id), s = $('s-help'), pic = $('h-pic'), R = el => el.getBoundingClientRect();
-    const parts = [...pic.querySelectorAll('.ctl-ring, .ctl-b, .ctl-p, .ctl-j')].filter(e => R(e).width > 0).map(e => { const r = R(e); return { n:e.innerText.replace(/\s+/g, ' ').trim() || e.className, l:r.left, t:r.top, r:r.right, b:r.bottom, round:/ctl-ring|ctl-b/.test(e.className) }; });
+    const parts = [...pic.querySelectorAll('.ctl-ring, .ctl-b, .ctl-p, .ctl-j, .ctl-up')].filter(e => R(e).width > 0).map(e => { const r = R(e); return { n:e.innerText.replace(/\s+/g, ' ').trim() || e.className, l:r.left, t:r.top, r:r.right, b:r.bottom, round:/ctl-ring|ctl-b/.test(e.className) }; });
     const hit = (a, b) => {
       if (!(a.l < b.r - 0.5 && b.l < a.r - 0.5 && a.t < b.b - 0.5 && b.t < a.b - 0.5)) return false;
       if (a.round && b.round) { const ra = (a.r - a.l)/2, rb = (b.r - b.l)/2; return Math.hypot((a.l + a.r)/2 - (b.l + b.r)/2, (a.t + a.b)/2 - (b.t + b.b)/2) < ra + rb - 0.5; }
@@ -154,6 +154,16 @@ async function browserChecks() {
     return { scroll:s.scrollHeight - s.clientHeight, wide:document.documentElement.scrollWidth - innerWidth, over, out, small, back:[Math.round(back.width), Math.round(back.height), Math.round(wrap.width)], pic:[Math.round(P.width), Math.round(P.height)], rows:keys && R(keys).height > 0 ? rows : [], backIn:back.bottom <= innerHeight + 0.5, stick };
   };
   try {
+    // the other four languages, whose words are longer (24 Dec 2026: only English was measured, and Spanish ran under Sprint and Pause)
+    await Promise.all([['fr', 'FRA'], ['es', 'ESP'], ['it', 'ITA'], ['ja', 'JPN']].map(async ([lang, union]) => { for (const [w, h] of [[844, 390], [667, 375], [568, 320]]) for (const desk of [false, true]) {
+      const ctx = await browser.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:1, hasTouch:!desk, isMobile:!desk, serviceWorkers:'block' }), page = await ctx.newPage();
+      await page.addInitScript(u => { try { localStorage.setItem('tryline.v1', JSON.stringify({ settings:{ union:u } })); } catch (e) { /* no storage */ } }, union);
+      await page.goto(base + 'index.html'); await page.waitForFunction(() => window.__tryline && window.__tryline.debug, null, { timeout:10000 }); await page.evaluate(() => document.fonts.ready);
+      await page.evaluate(d => { document.body.classList.toggle('desk', d); document.getElementById('b-help').click(); }, desk); await page.waitForTimeout(150);
+      const m = await page.evaluate(measure), on = await page.evaluate(() => [document.documentElement.lang, document.getElementById('h-stepl').textContent]);
+      ok(on[0] === lang && on[1] !== { es:'Izquierda', it:'Sinistra', ja:'左へ' }[lang], `${lang} ${w}x${h}: the page is in it, and a step left is named a side step (${on.join(', ')})`);
+      ok(!m.over.length && !m.out.length && (w === 568 || m.scroll <= 0), `${lang} ${w}x${h} ${desk ? 'desk' : 'touch'}: nothing over anything, all in the frame (${[...m.over, ...m.out].join('; ') || 'clear'}; ${m.scroll}px over)`);
+      await ctx.close(); } }));
     for (const [w, h, insets] of [[844, 390, null], [667, 375, null], [844, 390, { top:0, left:47, bottom:21, right:47 }], [640, 360, null], [740, 360, null], [812, 375, { top:0, left:44, bottom:21, right:44 }], [926, 428, { top:0, left:47, bottom:21, right:47 }], [568, 320, null]]) for (const desk of [false, true]) {
       const ctx = await browser.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:2, hasTouch:!desk, isMobile:!desk });
       const page = await ctx.newPage(), errors = [];

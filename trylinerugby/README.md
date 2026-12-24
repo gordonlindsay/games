@@ -1869,9 +1869,10 @@ Controllers need HTTPS or localhost (the Gamepad API is off on an insecure page)
 | Left, left | Dummy, left | Shows a pass to the nearest team-mate on that side. The nearest defender ahead may go with it | Nobody on that side, or he isn't fooled: slower and x1.15 to tackle for half a second |
 | Right, right | Dummy, right | The same, the other way | |
 
-- **How it is read.** A push is the stick past 0.65 within about 37 degrees of a direction. The first may last 0.22s at most and the second must start within 0.25s of it, with the stick eased between them. The thumb may lift between the two. A key or d-pad button is a push while it is down. A direction held, a swerve through forward and a slow weave are steering.
+- **How it is read.** A push is the stick past 0.65 within about 37 degrees of a direction. The first may last 0.22s at most and the second must start within 0.25s of it, with the stick eased between them. The thumb may lift between the two. A key or d-pad button is a push while it is down. A direction held, a swerve through forward and a slow weave are steering. The same side again by way of forward (left, on, left) is still two pushes.
+- **A thumb on the glass** is read from where it last rested, not from the ring: the ring follows a long flick, so the thumb back where it began read as pushed the other way, and one 95px flick left made a Side Step to the right. A flick counts only from a thumb that had settled (0.08s within 14px, `thumb`). From 45 to 120px, starting in the middle or held forward, 2,520 flicks made no wrong move, where 450 did before; about 2 in 100 do nothing. Steering is as it was.
 - **One at a time.** 1.5s between moves, whichever they are. He runs on with the pace he had before the pushes.
-- **Who has them.** Every level and every mode you carry the ball in (the owner, the same day: "Implement those controls for all"). Minis is tag rugby, so it has no Hand-Off ("Ok yes minis no handoff"): down twice does nothing there, at no cost, and How to Play and the hints leave it out. On Kids and Minis the first push may last 0.30s and the gap 0.40s, and every cost is halved (`mild`). Under rules with no fend (Junior in `src/data.js`, which no match plays yet) the Hand-Off is a gentle one: it keeps the nearest man off for 0.6s and nobody falls. The CPU makes none of them; its own step, its Hard dummy and the fend that happens by itself are as they were. In Two Player no draw ever wrong-foots the man the other player runs.
+- **Who has them.** Every level and every mode you carry the ball in (the owner, the same day: "Implement those controls for all"). Minis is tag rugby, so it has no Hand-Off ("Ok yes minis no handoff"): down twice does nothing there, at no cost, and How to Play and the hints leave it out. The Skill Games the youngest play with tags have none either. On Kids and Minis the first push may last 0.30s and the gap 0.40s, and every cost is halved (`mild`). Under rules with no fend (Junior in `src/data.js`, which no match plays yet) the Hand-Off is a gentle one: it keeps the nearest man off for 0.6s and nobody falls. The CPU makes none of them; its own step, its Hard dummy and the fend that happens by itself are as they were. In Two Player no draw ever wrong-foots the man the other player runs.
 - **A steadier runner.** The old flick went off by itself about 20 times a match whenever a runner swerved near a tackler. Without it a player who makes no move would lose more often, so a computer-run defender's tackle on your ringed carrier now holds x0.87 as often (`feet`; x0.95 on Kids and Minis, whose thumbs rarely set the old flick off).
 - **The levers** are `MOVES.run` in `src/duels.js`; the reading and the rules are `src/running-moves.js`. `MOVES='{"run":{"on":false}}'` is the old inputs for everyone, draw for draw. `RUN_MOVES=0.6 PROFILE=casual node tools/bot.mjs` plays a casual adult who uses them.
 
@@ -1886,7 +1887,20 @@ Measured with a casual adult (`PROFILE=casual`, 2-minute halves, 300 matches a c
 | Professional, won | 16 ± 2% | 19 ± 2% | 23 ± 2% |
 | Professional, tries | 0.51-1.94 | 0.69-1.90 | 0.81-1.83 |
 
-The tackles made on his side fall with `feet`: 54 to 49% on Juniors, 62 to 55% on Adults, 70 to 62% on Professional. On Kids at the top of its scale, making no moves (`kidbots.mjs at 1 150`), the 6 year old wins 69 ± 4% (61 ± 4% before), the 7 to 8 year old 84 ± 3% (81 ± 3%) and the 10 year old 99 ± 1% (97 ± 1%). A child who uses the moves well has not been measured. Pressed at random (120 Adults matches on an earlier tuning) the moves cost him tries.
+The tackles made on his side fall with `feet`: 54 to 49% on Juniors, 62 to 55% on Adults, 70 to 62% on Professional. On Kids at the top of its scale, making no moves (`kidbots.mjs at 1 150`), the 6 year old wins 69 ± 4% (61 ± 4% before), the 7 to 8 year old 84 ± 3% (81 ± 3%) and the 10 year old 99 ± 1% (97 ± 1%). The table under this one has children who use the moves well. Pressed at random (120 Adults matches on an earlier tuning) the moves cost him tries.
+
+Children who use the moves well (the children of `kidbots.mjs` making them as the casual adult does, 14 to 24 a match; 2-minute halves, 200 matches a cell). The ceiling is the top of the Kids scale. Minis is measured without the Hand-Off star:
+
+| At the ceiling, won, and tries | Before | No moves | Used well |
+|---|---|---|---|
+| Kids, 6 year old | 62 ± 3%, 2.96-1.78 | 65 ± 3%, 3.10-1.76 | 65 ± 3%, 3.42-1.63 |
+| Kids, 7 to 8 year old | 83 ± 3%, 3.33-0.68 | 86 ± 2%, 3.32-0.71 | 89 ± 2%, 4.04-0.62 |
+| Kids, 10 year old | 98 ± 1%, 4.87-0.17 | 99 ± 1%, 3.93-0.13 | 100%, 5.08-0.12 |
+| Minis, 6 year old | 67 ± 3%, 3.20-1.68 | 67 ± 3%, 3.03-1.84 | 75 ± 3%, 3.46-1.67 |
+| Minis, 7 to 8 year old | 90 ± 2%, 3.42-0.70 | 87 ± 2%, 3.31-0.81 | 94 ± 2%, 3.94-0.78 |
+| Minis, 10 year old | 99 ± 1%, 4.76-0.17 | 98 ± 1%, 3.94-0.14 | 100%, 4.97-0.12 |
+
+Where every child starts (the bottom of the scale) each wins 97 to 100% with or without the moves, as before them.
 
 **Pass length (2026-12-19).** The owner, after a game: "Pass mechanics - huge long passes happening at a tap. Tap should be near pass and longer hold longer pass to avoid unrealistic physics". A tap used to go to the teammate with the most space within 22m, so half the scripted player's taps on Adults went 14m or more and the longest 22m. Now how long you hold Pass sets how far it goes (`PASS_LEN` in `src/passing.js`):
 
