@@ -3,7 +3,7 @@
    The four duels (Tackle, Get Past, Key Pass, Block) are drawn here with the 3D replay's men, ground and lights
    (src/replay-3d-men.js, src/replay-3d.js), and a ruck that is stolen shows the man who stole it.
    Drawing only. Where everyone is comes from duelPose, the 2D close-up's own rule, so what is seen is what the engine decided; the ring and the
-   open lane are drawn by the same code (duelCue). Until the press is judged the lens is the 2D one, so the ring is the size and in the place it
+   open lane are the same shapes (duelCues), laid on the 3D grass. Until the press is judged the lens is the 2D one, so the ring is the size and in the place it
    always was; after it the camera goes round to the hit. No random number is read: what makes one tackle unlike the next is where the two men
    were (s3Seed), how the press was judged, and the side stepped.
    The steal at a ruck is not a contest and takes no input: the engine has already turned the ball over. The world holds for it in real time, as for the
@@ -220,7 +220,32 @@ function s3Project(L, W = V.W, H = V.H) {                   // a camera to a rul
   const { f, s, u } = r3Look(L.eye, L.at), k = H/2/Math.tan(L.fov/2), [x0, y0] = L.shift || [0, 0];
   return (x, y, h) => { const d = [x - L.eye[0], h - L.eye[1], y - L.eye[2]], z = r3Dot(d, f); return z < 0.05 ? null : { sx:W/2*(1 + x0) + k*r3Dot(d, s)/z, sy:H/2*(1 - y0) - k*r3Dot(d, u)/z, k:k/z, z }; };
 }
+/* A man who is not in it can still stand where the lens is going. Faded out as it reached him he was seen through, and taller than the screen (24 Dec
+   2026). The lens is known ahead, so he goes before it is near: one the run-in passes is not there at all, and one the look round comes up to goes at
+   the press: in S3_GO seconds if he is in the picture then, while he is still small, and at once if he is not. s3InWay answers who they are between two
+   moments, and of each whether he is in the picture at the first of them */
+const S3_NEAR = 3.4, S3_GO = 0.10;                          // metres from the lens
+const s3Still = (p, t) => [p.x + p.vx*0.35*t, p.y + p.vy*0.35*t];   // where a man who is not in it is at second t: the match is held, and he drifts on
+function s3InWay(c, cam, from, to, step, behind) {          // step: seconds between looks, short for the look round, which is quick. behind: how far behind the lens a man still counts
+  const out = new Map(), seen = new Set();
+  for (let t = from; t < to + step; t += step) {
+    const P = duelPose(c, t), { men, ball:b } = s3Cast(c, t, P), at = i => [men[i][1].x, 0.95, men[i][1].y];
+    let ball = at(b.by); if (b.fly) ball = s3Mix(s3Mix(ball, b.fly, b.out), at(b.to), b.in);   // near enough: in his hands is within a stride of him
+    const L = s3Cam(c.own, s3Lens(c, t, P, duelPose(c, RM ? t : Math.max(0, t - 0.12)), cam, ball)), wx = L.at[0] - L.eye[0], wy = L.at[2] - L.eye[2], proj = s3Project(L);
+    for (const [p] of c.s3.rest) {
+      const [x, y] = s3Still(p, t), dx = x - L.eye[0], dy = y - L.eye[2];
+      if (t === from) { const q = proj(x, y, 1); if (q && q.sx > -0.6*q.k && q.sx < V.W + 0.6*q.k) seen.add(p); }
+      if (hyp(dx, dy) < S3_NEAR && dx*wx + dy*wy > -behind*hyp(wx, wy)) out.set(p, seen.has(p));
+    }
+  }
+  return out;
+}
 const s3World = own => ({ p:([x, h, y]) => { const w = toWorld(own, x, y); return [w.x, h, w.y]; }, yaw:own ? Math.PI : 0 });
+function s3Cam(own, L) {                                    // a duel's lens, in the world and inside the boards
+  const { p } = s3World(own), eye = p(L.eye);
+  eye[0] = clamp(eye[0], -R3_EDGE, 120 + R3_EDGE); eye[2] = clamp(eye[2], -R3_EDGE, 70 + R3_EDGE);
+  return { eye, at:p(L.at), fov:L.fov, shift:L.shift };
+}
 function s3Rest(cx, cy, busy, out) {                        // the men who are not in it, well clear of it, where the match has them
   for (const p of M.players) if (!busy.includes(p) && !(p.down > 0)) {
     const d = hyp(p.x - cx, p.y - cy); if (d < 7.5) continue;
@@ -241,10 +266,14 @@ function s3Frame(c, t, P, Pl, cam) {
   const b = cast.ball, hold = men[b.by].hold.slice(); let ball = hold, held = 1, who = men[b.by];
   if (b.fly) { ball = s3Mix(hold, W.p(b.fly), b.out); if (b.in > 0) { ball = s3Mix(ball, men[b.to].hold, b.in); who = men[b.to]; } held = Math.max(1 - b.out, b.in); }
   const inFrame = [ball[0], ball[1], ball[2]]; { const f = toFrame(c.own, ball[0], ball[2]); inFrame[0] = f.x; inFrame[2] = f.y; }
-  const lens = s3Lens(c, t, P, Pl, cam, inFrame), wide = { eye:W.p(lens.eye), at:W.p(lens.at), fov:lens.fov, shift:lens.shift };
-  wide.eye[0] = clamp(wide.eye[0], -R3_EDGE, 120 + R3_EDGE); wide.eye[2] = clamp(wide.eye[2], -R3_EDGE, 70 + R3_EDGE);
-  for (const [p, v] of c.s3.rest) men.push(s3Man(p, { x:p.x + p.vx*0.35*t, y:p.y + p.vy*0.35*t, yaw:Math.atan2(p.fy, p.fx), v:Math.min(v, 5), dist:v*0.35*t, look:[ball[0], ball[2]] }));
-  return { men, ball, ...s3Axis(who, ball, held, t, b.fly ? r3Unit([c.P1 ? c.P1.x - c.P0.x : 0.1, 0, c.side || Math.sign(c.r0 ? c.r0.y - c.o0.y : 1) || 1]) : null), held, cam:wide, way:[dirOf(c.own), s3Side(wide)], keep:-1, time:t, cheer:c.good && t > c.judged ? r3Smooth((t - c.judged)/0.3) : 0.12, lens };
+  const lens = s3Lens(c, t, P, Pl, cam, inFrame), wide = s3Cam(c.own, lens), S = c.s3;
+  S.past ??= s3InWay({ ...c, out:null, judged:null, act:null }, cam, 0, Math.max(c.win[1], c.tk) + (M.two ? 0.5 : 0.2), 0.07, 0.3);   // two player: a step or a dummy can still put the hit back
+  if (c.out != null) S.look ??= s3InWay(c, cam, c.judged, c.judged + (c.hold ?? DUEL_OUTRO + 0.1) + CUT_OUT, 0.035, S3_NEAR);
+  for (const [p, v] of S.rest) {
+    const show = S.past.has(p) ? 0 : S.look?.has(p) ? (S.look.get(p) ? 1 - r3Smooth((t - c.judged)/S3_GO) : 0) : 1, [x, y] = s3Still(p, t); if (show <= 0) continue;
+    const m = s3Man(p, { x, y, yaw:Math.atan2(p.fy, p.fx), v:Math.min(v, 5), dist:v*0.35*t, look:[ball[0], ball[2]] }); m.show = show; men.push(m);
+  }
+  return { men, ball, ...s3Axis(who, ball, held, t, b.fly ? r3Unit([c.P1 ? c.P1.x - c.P0.x : 0.1, 0, c.side || Math.sign(c.r0 ? c.r0.y - c.o0.y : 1) || 1]) : null), held, cam:wide, way:[dirOf(c.own), s3Side(wide)], keep:-1, time:t, cheer:c.good && t > c.judged ? r3Smooth((t - c.judged)/0.3) : 0.12, lens, cue:duelCues(c, P, t, s3Project(lens), lens.eye[1]) };
 }
 const s3Side = cam => (cam.eye[2] > cam.at[2] ? 1 : -1);
 function s3Axis(who, ball, held, t, fly) {                  // which way the ball points: across the man who has it, along its line in the air
@@ -278,12 +307,13 @@ function s3Duel(c, t, P, Pl, cam) {
   if (c.flat || !s3Can()) return false;
   if (S3.cut !== c) { S3.cut = c; R3.last = 0; }
   const F = s3Frame(c, t, P, Pl, cam);
-  if (!s3Show(c.s3.shot, F)) { c.flat = true; return false; }
-  const proj = s3Project(F.lens);
-  ctx.save();
-  duelCue(c, P, t, proj, F.lens.eye[1]);
-  if (M.two && c.out == null) for (const [a, p] of [[P.u, c.U], [P.o, c.O]]) { const at = proj(a.x, a.y, 2.25); if (at) cutSeatTag(seatOfTeam(p.team), at.sx, at.sy, 0.4*at.k); }
-  ctx.restore();
+  if (!s3Show(c.s3.shot, F)) { c.flat = true; return false; }   // the ring and the lane are in the picture, under whoever stands on them
+  if (M.two && c.out == null) {
+    const proj = s3Project(F.lens);
+    ctx.save();
+    for (const [a, p] of [[P.u, c.U], [P.o, c.O]]) { const at = proj(a.x, a.y, 2.25); if (at) cutSeatTag(seatOfTeam(p.team), at.sx, at.sy, 0.4*at.k); }
+    ctx.restore();
+  }
   return true;
 }
 /* The first 3D picture of a match makes its shaders, its ground and its men, which takes a moment. It is done ahead, in the quiet before play: a
@@ -300,7 +330,7 @@ function* s3WarmSteps() {
   const S = r3Stage(shot);                                  // done already, unless something else was drawn in between
   for (const m of men) if (!S.meshes.has(m.body.key)) { r3Mesh3(gl, S, m.body.key, () => r3BodyMesh(m.body)); yield; }
   for (const { hair } of S.men) if (!S.meshes.has('hair.' + hair)) { r3Mesh3(gl, S, 'hair.' + hair, () => r3HairMesh(hair)); yield; }
-  r3PaintFrame(shot, { men, ball:[60, 1, 35], axis:[1, 0, 0], spin:0, held:1, cam:{ eye:[52, 3, 35], at:[60, 1, 35], fov:0.8 }, way:[1, 1], keep:-1, time:0, cheer:0 });
+  r3PaintFrame(shot, { men, ball:[60, 1, 35], axis:[1, 0, 0], spin:0, held:1, cam:{ eye:[52, 3, 35], at:[60, 1, 35], fov:0.8 }, way:[1, 1], keep:-1, time:0, cheer:0, cue:{ lane:null, ring:{ x:V.W/2, y:V.H*0.6, rx:40, ry:12, fill:null, ink:[255, 255, 255, 1], wide:2 } } });
 }
 const S3_WARM = 450;                                        // milliseconds after a match comes up before it begins: past the press that started it, and a double tap's second
 function s3Warm() {
