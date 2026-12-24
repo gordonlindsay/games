@@ -95,7 +95,7 @@ const DUMMY = { drift:[0.35, 0.40, 0.45], fake:[0, 0.15, 0.30] };               
 const MOVES = {
   step:{ win:4, rise:0.45, L:0.45, mag:0.6, rearm:0.3, range:4, since:0.10, side:0.35, push:5, odds:0.65, cpuPush:4 },
   dummy:{ fwd:0.7, hold:0.20, back:0.3, drop:0.15, ret:0.30, on:0.6, range:[1.5, 9], cd:2.5, bite:[0.9, 0.75, 0.6], drift:0.6, wf:0.5, tcd:0.4, shove:3, cpu:[0, 0, 0.04], cpuRange:[2.5, 7] },
-  run:{ on:true, push:0.65, cone:0.8, ease:0.35, tap:0.22, gap:0.25, since:0.10, look:0.6, cd:1.5, thumb:{ still:14, settle:0.08, stop:0.12, past:8 }, feet:0.87, mild:{ tap:0.30, gap:0.40, cost:0.5, feet:0.95 },
+  run:{ on:true, push:0.65, cone:0.8, ease:0.35, tap:0.22, gap:0.25, since:0.10, look:1.2, cd:1.5, thumb:{ still:14, settle:0.08, stop:0.12, past:8 }, words:true, feet:0.87, mild:{ tap:0.30, gap:0.40, cost:0.5, feet:0.95 },
     goose:{ range:8, cos:0.6, moving:3, beat:[0.8, 0.65, 0.5], pace:0.05, wf:0.6, tcd:0.5, stutter:0.16, slow:0.75, risk:1.25, burst:1.10, secs:0.9 },
     hand:{ reach:3, hold:0.6, secs:0.5, late:0.4, odds:0.6, pow:0.06, slow:0.92, risk:1.2 },
     step:{ push:5, tire:0.6, line:[1.2, 4.5], wide:1.4, beat:[0.7, 0.55, 0.4], wf:0.4, tcd:0.25, into:0.4, risk:1.4, slow:0.88, secs:0.6 },
@@ -104,9 +104,11 @@ const MOVES = {
   past:{ on:true, ahead:0.5, sep:1.0, ramp:0.5, fwd:true },
 };
 /* MOVES.run: the runner's moves, two quick pushes each (src/running-moves.js, 24 Dec 2026). push, cone, ease, tap, gap: how a push and a
-   pair are read. since: his first moments on the ball. look: how far back the pace he keeps is taken from. cd: seconds between moves.
+   pair are read. since: his first moments on the ball. look: how long his pace is remembered, longer than
+   the youngest's slowest pair; he keeps his best from 0.1s before he began (runFire). cd: seconds between moves.
    thumb: on the glass a push is read from where the thumb is held and from the ring's middle (runThumb): still, px it may drift and be at
    rest; settle, seconds at rest before a first push counts; stop, seconds in the middle before it is held there; past, px beyond the one that going to it from the other is a push.
+   words: the word of the man a person runs stands clear of his marker (drawTags); false leaves it where it was said, the drawing before 24 Dec 2026.
    feet: a computer-run defender's tackle on your carrier holds this much as often. The old flick went off by itself about 20 times a match
    whenever a runner swerved near a tackler, so without it a player who makes no move would lose more than he does today.
    mild: the youngest's own tap, gap and feet, and the share of every cost they pay. hand.reach, hold: the gentle one, where the rules have no fend.

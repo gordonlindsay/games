@@ -648,10 +648,10 @@ function bvOverheads(cam, ctrls, plain) {                   // plain: a match yo
     if (no) bvNoSign(x, S.no, no - 3, Math.min(1, 4*(1 - (M.dclock - N.at)/PRO.noT)));
   }
 }
-function bvCallAt(cam, t, plain) {                          // where a possession call stands in a behind view: over his stack (bvOverheads), as high as it reaches
-  const p = t.p, [wx, wy] = p ? drawPos(p) : [t.x, t.y], q = pr(cam, wx, wy, 0);
+function bvCallAt(cam, t, plain) {                          // where a possession call stands in a behind view: over his stack (bvOverheads), as high as it reaches. t.word: his own word (drawTags), at the spot given and clear of the ball's marker all its life, so it never drops as the ball leaves him
+  const p = t.p, [wx, wy] = p && !t.word ? drawPos(p) : [t.x, t.y], q = pr(cam, wx, wy, 0);
   if (!q || q.sx < 0 || q.sx > V.W || q.sy < 0 || q.sy > V.H) return null;
-  const star = plain && M.career && p === M.careerP ? Math.max(8, 0.34*q.k) : 0, carry = plain && M.phase === 'play' && M.ball.state === 'held' && M.ball.carrier === p;
+  const star = plain && M.career && p === M.careerP ? Math.max(8, 0.34*q.k) : 0, carry = plain && (t.word || (M.phase === 'play' && M.ball.state === 'held' && M.ball.carrier === p));
   const S = bvStack(q.sy - ((p ? lookOf(p).h : 1.8) + 0.2)*bvShirtK(cam, q.k), { pointer:true, carry, star, floor:plain && Math.abs(q.sx - V.W/2) < 130 ? BV_STACK_HUD : 0 });
   const top = star ? S.star - star : carry ? S.carry - BV_CARRY.tail - BV_CARRY.h : S.pointer - 8;
   return { x:q.sx, top:top - BV_CARRY.gap, foot:q.sy + Math.max(6, BV_RING*1.55*bvShirtK(cam, q.k))*bvFlat(cam, q.z) + 8, half:Math.max(6, BV_RING*1.55*bvShirtK(cam, q.k)) };   // over the stack, or under his ring on the grass

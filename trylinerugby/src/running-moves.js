@@ -111,7 +111,7 @@ function runDummyTo(c, sy) {                               // the nearest team-m
 function runDummy(c, r) {
   const to = runDummyTo(c, r.s), k = 'sold' + c.team, was = M.stats[k] || 0, shown = dummyPass(c, to, r.e);
   r.lost = (M.stats[k] || 0) === was; c.dumAt = M.dclock;  // the try replay and the booth read a Dummy from this
-  if (!shown) { sfx('whoosh'); if (to && !runMen(c, MOVES.dummy.range[1], o => !ringed(o)).length) tag(K_('Dummy'), c.x, c.y); else if (pressure(c) < MOVES.dummy.range[1]) tag(K_('Not Fooled'), c.x, c.y); }   // nobody there to pass to: nobody believes it
+  if (!shown) { const near = runMen(c, MOVES.dummy.range[1], () => true); sfx('whoosh'); if (to && near.length && near.every(q => ringed(q))) tag(K_('Dummy'), c.x, c.y); else if (pressure(c) < MOVES.dummy.range[1]) tag(K_('Not Fooled'), c.x, c.y); }   // nobody there to pass to: nobody believes it. Two Player, only the other person's man near: no draw fools him, so he is no failure
   sfx('pass', 0.6); artDummied(c, to, r.s);
 }
 function runGentle(c) {                                    // rules with no fend (Junior, src/data.js; no match plays them yet): the open hand keeps the nearest man in front off for a moment. Nobody is knocked or falls
@@ -122,9 +122,13 @@ function runGentle(c) {                                    // rules with no fend
 function runFire(t, c, pair, G) {                          // two pushes made a move. False when he can't make one now
   const K = MOVES.run, name = RUN_PAIR[pair], last = RUN_LIVE.get(c), d = dirOf(t);
   if (!name || (name === 'hand' && runNoHand()) || c.hold < K.since || c.side > -0.9 || (last && M.dclock - last.at < K.cd && M.dclock >= last.at)) return false;
-  /* The pushes are a shape, not a stop: he goes on with the pace he had just before them. Not his best of the last 0.6s (24 Dec 2026): that
-     gave back what a swerve or a knock had cost him, so any move, bought or not, was a free burst, and whoever made the most gained the most */
-  let v = null; for (const h of G.V) if ((G.first == null || h.t >= G.first - 0.1) && (!v || h.x*d > v.x*d)) v = h;   // his best from a tenth before the first, as he eases the stick to begin
+  /* The pushes are a shape, not a stop: he goes on with the pace he had just before them, or before he eased the stick to begin them (a thumb
+     that comes back to the middle first, for as long as a gap may last). Not his best of the last 0.6s (24 Dec 2026): that gave back what a
+     swerve or a knock had cost him, so any move, bought or not, was a free burst, and whoever made the most gained the most */
+  let v = null, from = G.first == null ? -9 : G.first, i = G.V.length - 1;
+  while (i >= 0 && G.V[i].t >= from) i--;
+  while (i >= 0 && G.V[i].m < K.push && G.first - G.V[i].t <= runTime('gap')) from = G.V[i--].t;
+  for (const h of G.V) if (h.t >= from - 0.1 && (!v || h.x*d > v.x*d)) v = h;                // his best from a tenth before that
   if (v && v.x*d > c.vx*d) { c.vx = v.x; c.vy = v.y; }
   const id = name.replace(/[LR]$/, ''), side = name.endsWith('L') ? -1 : name.endsWith('R') ? 1 : 0;
   const r = { id, at:M.dclock, s:side*d, u:0, lost:false, won:null, e:1 - runFade(c), b:1 };   // s: the side across the pitch. A runner's right is +y going up the pitch (team 0) and -y coming down it
@@ -212,7 +216,7 @@ function runThumb(inp, G, fresh, pk, dirs) {
     if (was) { if (RUN_PAIR[was.dir + dir] && was.t1 - was.t0 <= tap && to.t0 - was.t1 <= runTime('gap')) { A.wait = was.dir + dir; A.first = was.t0; } g.last = null; }
     else if (to.arm) { g.last = { dir, t0:to.t0, t1:to.t1, key:false }; g.arm = false; }
   };
-  const mid = far(A.H, A.R) <= K.still;                    // he rests it in the middle: that is where he holds it now, and only the middle is read
+  const mid = far(A.H, A.R) <= K.still; if (mid) A.h.at = { x:P.x - A.H.x, y:P.y - A.H.y };   // he rests it in the middle: that is where he holds it now, and only the middle is read. Where he is from the hold is kept up all the same, for the next leg to be judged from
   let a = null, b = null;
   if (pk && pk.at && far(pk.at, P) > 0.15*STICK_R) { a = mid ? null : read(A.h, A.H, A.R, pk.at); b = read(A.r, A.R, A.H, pk.at); }   // a flick over between two steps: its furthest point first
   a = (mid ? null : read(A.h, A.H, A.R, P)) || a; b = read(A.r, A.R, A.H, P) || b; there();
@@ -240,7 +244,7 @@ function runGesture(t) {                                   // one human side, on
     if (G.cur) G.cur.used = true;
   }
   G.n = M.stepN;
-  G.V.push({ t:G.t, x:c.vx, y:c.vy }); while (G.t - G.V[0].t > MOVES.run.look) G.V.shift();
+  G.V.push({ t:G.t, x:c.vx, y:c.vy, m:hyp(j.x, j.y) }); while (G.t - G.V[0].t > MOVES.run.look) G.V.shift();
   let pair = null;
   for (const code of G.keys) if (!inp.keys.has(code)) { G.keys.delete(code); if (G.cur && G.cur.code === code) runEnd(G); }
   for (const code of inp.keys) if (!G.keys.has(code)) { G.keys.add(code); const dir = runKeyDir(inp, code, d); if (dir) pair = runStart(G, dir, code) || pair; }

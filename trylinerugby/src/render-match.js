@@ -118,7 +118,7 @@ function render(dt) {
   }
   drawBall(r);
   const over = t => {                                      // a possession call, or his own word, stands over his pointer, or hangs under his ring (src/calls.js)
-    const [wx, wy] = t.p ? drawPos(t.p) : [t.x, t.y], [x, y] = toS(wx, wy);
+    const [wx, wy] = t.p && !t.word ? drawPos(t.p) : [t.x, t.y], [x, y] = toS(wx, wy);
     return x < 0 || x > V.W || y < 0 || y > V.H ? null : { x, top:y - r*2.4 - (M.two ? 18 : 5), foot:y + (M.two ? r*2.1 + 13 : r*1.75 + 6), half:r*1.55 + (M.two ? 5 : 0) };   // Two Player: over his seat mark, under his cue, outside his Sprint arc
   };
   drawTags(dt, r, over);

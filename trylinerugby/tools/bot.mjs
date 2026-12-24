@@ -53,12 +53,13 @@ const gauss = () => { let u = 0, v = 0; while (!u) u = R(); while (!v) v = R(); 
    across or chasing 3 to 8m off with nobody square in front. The others are judged by when the man in front gets to him, 0.35 to
    0.8s off: the Side step when he is on his line, away from the next man; the Dummy with a team-mate out on one side; the Hand-off. RUN_WILD=1
    makes any of the seven at any time he has the ball, a masher's use. Unset he draws and plays as he did. */
-const RUN_MOVES = +process.env.RUN_MOVES || 0, RUN_WILD = !!process.env.RUN_WILD, RUN_ONLY = process.env.RUN_ONLY || '', RUN_WISE = !!process.env.RUN_WISE; let wise = { m:null, at:-9 };   // RUN_ONLY=goose: that move every time it is ready. RUN_WISE=1: no Goose Step within 6s of his last, as a player who knows MOVES.run.wary
+const RUN_MOVES = +process.env.RUN_MOVES || 0, RUN_WILD = !!process.env.RUN_WILD, RUN_ONLY = process.env.RUN_ONLY || '', RUN_WISE = !!process.env.RUN_WISE; let wise = { m:null, at:-9 };   // RUN_ONLY=goose: that move every time it is ready. RUN_WISE=1: no Goose Step within 6s of his last, as a player who knows MOVES.run.wary, with either of the others too
 const PAIRS = { goose:['u', 'u'], hand:['d', 'd'], stepL:['r', 'l'], stepR:['l', 'r'], dummyL:['l', 'l'], dummyR:['r', 'r'] }, VEC = { u:[1, 0], d:[-1, 0], r:[0, 1], l:[0, -1] };
 function runChoose(c) {                                    // side 0 attacks +x, so his right is +y
   const M = T.M;
-  if (RUN_ONLY) return RUN_ONLY;
-  if (RUN_WILD) return Object.keys(PAIRS)[Math.floor(R()*6)];
+  const early = RUN_WISE && wise.m === M && M.dclock - wise.at < 6, may = k => (k === 'goose' && early ? null : k);
+  if (RUN_ONLY) return may(RUN_ONLY);
+  if (RUN_WILD) return may(Object.keys(PAIRS)[Math.floor(R()*6)]);
   let front = null, fd = 99, across = null, ad = 99, left = 99, right = 99;
   for (const q of M.players) {
     if (q.team !== 1 || q.down > 0) continue;
@@ -74,7 +75,7 @@ function runChoose(c) {                                    // side 0 attacks +x,
   if (front && ft >= 0.35 && ft <= 0.8 && (mL || mR)) can.push(mR && (!mL || R() < 0.5) ? 'dummyR' : 'dummyL');
   if (front && ft >= 0.35 && ft <= 0.65) can.push('hand');
   if (front && ft >= 0.4 && ft <= 0.8 && Math.abs(front.y - c.y) < 1.6) can.push(left > right ? 'stepL' : 'stepR');
-  if (across && ft > 1.2 && ad >= 3 && ad <= 8 && !(RUN_WISE && wise.m === M && M.dclock - wise.at < 6)) can.push('goose');
+  if (across && ft > 1.2 && ad >= 3 && ad <= 8 && !early) can.push('goose');
   return can.length ? can[Math.floor(R()*can.length)] : null;
 }
 export function runHabit(S, c) {                           // called once the carrier's stick is set: writes over it while a move is under way

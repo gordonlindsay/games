@@ -15585,7 +15585,7 @@ const matchMild = () => !!(M && (M.kids || catOf(M.nat[0]) === 'minis'));   // a
 function tag(text, x, y, o) {                              // o: a possession call's extras (src/calls.js): k its side's colour, call, p the man it follows
   if (M.auto) return;
   if (!(o && o.call)) st('tag_' + text);                  // a possession call is counted as a call (call_*, src/calls.js), not as a tag
-  const c = M.ball.carrier, man = !o && c && c.x === x && c.y === y && ringed(c) ? c : null;   // the word of the man a person runs goes with him, clear of his marker (drawTags)
+  const c = M.ball.carrier, man = MOVES.run.words && !o && c && c.x === x && c.y === y && ringed(c) ? c : null;   // the word of the man a person runs goes with him, clear of his marker (drawTags)
   M.tags.push(o ? { text, x, y, t:0, ...o } : { text, x, y, t:0, man });
   while (M.tags.length > 2) { const i = M.tags.findIndex(t => !callFresh(t)); M.tags.splice(i < 0 ? 0 : i, 1); }   // at most two: the oldest goes, but a call in its time never makes way for a tag (src/calls.js)
 }
@@ -17168,7 +17168,7 @@ const DUMMY = { drift:[0.35, 0.40, 0.45], fake:[0, 0.15, 0.30] };               
 const MOVES = {
   step:{ win:4, rise:0.45, L:0.45, mag:0.6, rearm:0.3, range:4, since:0.10, side:0.35, push:5, odds:0.65, cpuPush:4 },
   dummy:{ fwd:0.7, hold:0.20, back:0.3, drop:0.15, ret:0.30, on:0.6, range:[1.5, 9], cd:2.5, bite:[0.9, 0.75, 0.6], drift:0.6, wf:0.5, tcd:0.4, shove:3, cpu:[0, 0, 0.04], cpuRange:[2.5, 7] },
-  run:{ on:true, push:0.65, cone:0.8, ease:0.35, tap:0.22, gap:0.25, since:0.10, look:0.6, cd:1.5, thumb:{ still:14, settle:0.08, stop:0.12, past:8 }, feet:0.87, mild:{ tap:0.30, gap:0.40, cost:0.5, feet:0.95 },
+  run:{ on:true, push:0.65, cone:0.8, ease:0.35, tap:0.22, gap:0.25, since:0.10, look:1.2, cd:1.5, thumb:{ still:14, settle:0.08, stop:0.12, past:8 }, words:true, feet:0.87, mild:{ tap:0.30, gap:0.40, cost:0.5, feet:0.95 },
     goose:{ range:8, cos:0.6, moving:3, beat:[0.8, 0.65, 0.5], pace:0.05, wf:0.6, tcd:0.5, stutter:0.16, slow:0.75, risk:1.25, burst:1.10, secs:0.9 },
     hand:{ reach:3, hold:0.6, secs:0.5, late:0.4, odds:0.6, pow:0.06, slow:0.92, risk:1.2 },
     step:{ push:5, tire:0.6, line:[1.2, 4.5], wide:1.4, beat:[0.7, 0.55, 0.4], wf:0.4, tcd:0.25, into:0.4, risk:1.4, slow:0.88, secs:0.6 },
@@ -17177,9 +17177,11 @@ const MOVES = {
   past:{ on:true, ahead:0.5, sep:1.0, ramp:0.5, fwd:true },
 };
 /* MOVES.run: the runner's moves, two quick pushes each (src/running-moves.js, 24 Dec 2026). push, cone, ease, tap, gap: how a push and a
-   pair are read. since: his first moments on the ball. look: how far back the pace he keeps is taken from. cd: seconds between moves.
+   pair are read. since: his first moments on the ball. look: how long his pace is remembered, longer than
+   the youngest's slowest pair; he keeps his best from 0.1s before he began (runFire). cd: seconds between moves.
    thumb: on the glass a push is read from where the thumb is held and from the ring's middle (runThumb): still, px it may drift and be at
    rest; settle, seconds at rest before a first push counts; stop, seconds in the middle before it is held there; past, px beyond the one that going to it from the other is a push.
+   words: the word of the man a person runs stands clear of his marker (drawTags); false leaves it where it was said, the drawing before 24 Dec 2026.
    feet: a computer-run defender's tackle on your carrier holds this much as often. The old flick went off by itself about 20 times a match
    whenever a runner swerved near a tackler, so without it a player who makes no move would lose more than he does today.
    mild: the youngest's own tap, gap and feet, and the share of every cost they pay. hand.reach, hold: the gentle one, where the rules have no fend.
@@ -19151,7 +19153,7 @@ function runDummyTo(c, sy) {                               // the nearest team-m
 function runDummy(c, r) {
   const to = runDummyTo(c, r.s), k = 'sold' + c.team, was = M.stats[k] || 0, shown = dummyPass(c, to, r.e);
   r.lost = (M.stats[k] || 0) === was; c.dumAt = M.dclock;  // the try replay and the booth read a Dummy from this
-  if (!shown) { sfx('whoosh'); if (to && !runMen(c, MOVES.dummy.range[1], o => !ringed(o)).length) tag(K_('Dummy'), c.x, c.y); else if (pressure(c) < MOVES.dummy.range[1]) tag(K_('Not Fooled'), c.x, c.y); }   // nobody there to pass to: nobody believes it
+  if (!shown) { const near = runMen(c, MOVES.dummy.range[1], () => true); sfx('whoosh'); if (to && near.length && near.every(q => ringed(q))) tag(K_('Dummy'), c.x, c.y); else if (pressure(c) < MOVES.dummy.range[1]) tag(K_('Not Fooled'), c.x, c.y); }   // nobody there to pass to: nobody believes it. Two Player, only the other person's man near: no draw fools him, so he is no failure
   sfx('pass', 0.6); artDummied(c, to, r.s);
 }
 function runGentle(c) {                                    // rules with no fend (Junior, src/data.js; no match plays them yet): the open hand keeps the nearest man in front off for a moment. Nobody is knocked or falls
@@ -19162,9 +19164,13 @@ function runGentle(c) {                                    // rules with no fend
 function runFire(t, c, pair, G) {                          // two pushes made a move. False when he can't make one now
   const K = MOVES.run, name = RUN_PAIR[pair], last = RUN_LIVE.get(c), d = dirOf(t);
   if (!name || (name === 'hand' && runNoHand()) || c.hold < K.since || c.side > -0.9 || (last && M.dclock - last.at < K.cd && M.dclock >= last.at)) return false;
-  /* The pushes are a shape, not a stop: he goes on with the pace he had just before them. Not his best of the last 0.6s (24 Dec 2026): that
-     gave back what a swerve or a knock had cost him, so any move, bought or not, was a free burst, and whoever made the most gained the most */
-  let v = null; for (const h of G.V) if ((G.first == null || h.t >= G.first - 0.1) && (!v || h.x*d > v.x*d)) v = h;   // his best from a tenth before the first, as he eases the stick to begin
+  /* The pushes are a shape, not a stop: he goes on with the pace he had just before them, or before he eased the stick to begin them (a thumb
+     that comes back to the middle first, for as long as a gap may last). Not his best of the last 0.6s (24 Dec 2026): that gave back what a
+     swerve or a knock had cost him, so any move, bought or not, was a free burst, and whoever made the most gained the most */
+  let v = null, from = G.first == null ? -9 : G.first, i = G.V.length - 1;
+  while (i >= 0 && G.V[i].t >= from) i--;
+  while (i >= 0 && G.V[i].m < K.push && G.first - G.V[i].t <= runTime('gap')) from = G.V[i--].t;
+  for (const h of G.V) if (h.t >= from - 0.1 && (!v || h.x*d > v.x*d)) v = h;                // his best from a tenth before that
   if (v && v.x*d > c.vx*d) { c.vx = v.x; c.vy = v.y; }
   const id = name.replace(/[LR]$/, ''), side = name.endsWith('L') ? -1 : name.endsWith('R') ? 1 : 0;
   const r = { id, at:M.dclock, s:side*d, u:0, lost:false, won:null, e:1 - runFade(c), b:1 };   // s: the side across the pitch. A runner's right is +y going up the pitch (team 0) and -y coming down it
@@ -19252,7 +19258,7 @@ function runThumb(inp, G, fresh, pk, dirs) {
     if (was) { if (RUN_PAIR[was.dir + dir] && was.t1 - was.t0 <= tap && to.t0 - was.t1 <= runTime('gap')) { A.wait = was.dir + dir; A.first = was.t0; } g.last = null; }
     else if (to.arm) { g.last = { dir, t0:to.t0, t1:to.t1, key:false }; g.arm = false; }
   };
-  const mid = far(A.H, A.R) <= K.still;                    // he rests it in the middle: that is where he holds it now, and only the middle is read
+  const mid = far(A.H, A.R) <= K.still; if (mid) A.h.at = { x:P.x - A.H.x, y:P.y - A.H.y };   // he rests it in the middle: that is where he holds it now, and only the middle is read. Where he is from the hold is kept up all the same, for the next leg to be judged from
   let a = null, b = null;
   if (pk && pk.at && far(pk.at, P) > 0.15*STICK_R) { a = mid ? null : read(A.h, A.H, A.R, pk.at); b = read(A.r, A.R, A.H, pk.at); }   // a flick over between two steps: its furthest point first
   a = (mid ? null : read(A.h, A.H, A.R, P)) || a; b = read(A.r, A.R, A.H, P) || b; there();
@@ -19280,7 +19286,7 @@ function runGesture(t) {                                   // one human side, on
     if (G.cur) G.cur.used = true;
   }
   G.n = M.stepN;
-  G.V.push({ t:G.t, x:c.vx, y:c.vy }); while (G.t - G.V[0].t > MOVES.run.look) G.V.shift();
+  G.V.push({ t:G.t, x:c.vx, y:c.vy, m:hyp(j.x, j.y) }); while (G.t - G.V[0].t > MOVES.run.look) G.V.shift();
   let pair = null;
   for (const code of G.keys) if (!inp.keys.has(code)) { G.keys.delete(code); if (G.cur && G.cur.code === code) runEnd(G); }
   for (const code of inp.keys) if (!G.keys.has(code)) { G.keys.add(code); const dir = runKeyDir(inp, code, d); if (dir) pair = runStart(G, dir, code) || pair; }
@@ -28050,14 +28056,16 @@ function drawTags(dt, r, at) {                             // on-pitch tags: cha
     const edge = tagBox();                                          // insets 0: 76 / 60 / W-200, as before. A right inset walks the clamp in with the buttons
     y = Math.max(edge.top, y - 2.2*r - 14*u); x = clamp(x, edge.left, V.W - edge.right);
     /* The word of the man a person runs (24 Dec 2026): he runs up the screen as fast as it rises, so his pointer and the ball's marker sat on
-       it. It goes with him, over that stack, or under or beside him where the banner, the scorebug or the other person's man is in the way,
-       by the possession call's own rules (callPlace, callSpot). Two at once stand either side of him: a call keeps its place, then the older word. */
-    const pt = at && t.man ? at({ p:t.man, x:t.x, y:t.y }) : null;
+       it. In open play it goes with him, over that stack, or under or beside him where the banner, the top of the frame or the other person's
+       man is in the way, by the possession call's own rules (callPlace, callSpot). Once play stops it stays where he was: a restart moves him.
+       Two at once never share a place: a call keeps its own, then the older word. */
+    if (at && t.man && M.phase === 'play') [t.x, t.y] = drawPos(t.man);
+    const pt = at && t.man ? at({ p:t.man, x:t.x, y:t.y, word:true }) : null;
     if (pt) {
-      const w = ((ctx.measureText(T_(t.text).toUpperCase()) || {}).width || 8*t.text.length) + 8, first = M.tags.find((o, i) => (o.call ? o.p === t.man : o.man === t.man && i < M.tags.indexOf(t)));
-      if (!t.place) t.place = callPlace({ p:t.man }, pt, w, edge, at);
-      if (first && t.place === (first.place || 'over')) t.place = t.place === 'under' ? 'over' : 'under';
-      const c = callSpot(t.place, pt, w, RM ? 0 : CALL_RISE*u, edge); x = c.x; y = c.y + 6;
+      const w = ((ctx.measureText(T_(t.text).toUpperCase()) || {}).width || 8*t.text.length) + 8, lift = RM ? 0 : CALL_RISE*u, first = M.tags.find((o, i) => (o.call ? o.p === t.man : o.man === t.man && i < M.tags.indexOf(t)));
+      if (first && first.call && !first.place && !t.place) continue;   // a call of this very step finds its place after the words are drawn (drawCalls): the word comes up a frame later, clear of it
+      if (!t.place || (first && t.place === first.place)) t.place = callPlace({ p:t.man }, pt, w, edge, at, first && first.place);
+      const c = callSpot(t.place, pt, w, lift, edge); x = c.x; y = t.place === 'over' ? Math.max(edge.top, pt.top - CALL_H/2 - lift + 6) : c.y + 6;   // a word is shorter than a plate, so it may go as high as every other word
     }
     ctx.globalAlpha = a; ctx.strokeText(T_(t.text).toUpperCase(), x, y); ctx.fillText(T_(t.text).toUpperCase(), x, y);
     t.t += dt;
@@ -28091,7 +28099,7 @@ function callSpot(place, pt, w, lift, edge) {               // the plate's centr
   if (place === 'under') return { x:cx, y:Math.min(V.H - h/2 - 4, pt.foot + h/2 - lift) };
   return { x:cx, y:Math.max(edge.top + h/2, pt.top - h/2 - lift) };
 }
-function callPlace(t, pt, w, edge, at) {                   // over him, under him, or beside him: the first clear of the banner and of the other person's man, all the way up its rise
+function callPlace(t, pt, w, edge, at, not) {              // over him, under him, or beside him: the first clear of the banner and of the other person's man, all the way up its rise. not: a place already taken (drawTags)
   const ban = bannerBox(), h = CALL_H, rise = RM ? 0 : CALL_RISE;
   const others = [0, 1].filter(s => t.p && s !== t.p.team && isHuman(s) && ctrlOf(s) && ctrlOf(s) !== t.p).map(s => at({ p:ctrlOf(s) })).filter(Boolean)
     .map(o => ({ left:o.x - (o.half || 12), right:o.x + (o.half || 12), top:o.top, bottom:o.foot }));
@@ -28103,7 +28111,7 @@ function callPlace(t, pt, w, edge, at) {                   // over him, under hi
     return [others.reduce((a, o) => a + boxOn(plate, o, 2), 0), him, boxOn(reach, ban, 6)];
   };
   const side = others.length ? (others[0].left + others[0].right > 2*pt.x ? 'left' : 'right') : pt.x > V.W/2 ? 'left' : 'right';   // away from the other person's man, or towards the middle
-  const ways = ['over', 'under', side, side === 'left' ? 'right' : 'left'].map(place => ({ place, c:cost(place) }));
+  const ways = ['over', 'under', side, side === 'left' ? 'right' : 'left'].filter(place => place !== not).map(place => ({ place, c:cost(place) }));
   const less = (a, b) => a.c[0] - b.c[0] || a.c[1] - b.c[1] || a.c[2] - b.c[2];
   return ways.reduce((best, x) => (less(x, best) < 0 ? x : best)).place;   // the first clear one; where none is, the least on the other person's man, then on his own, then under the banner (in that order on a tie)
 }
@@ -31417,10 +31425,10 @@ function bvOverheads(cam, ctrls, plain) {                   // plain: a match yo
     if (no) bvNoSign(x, S.no, no - 3, Math.min(1, 4*(1 - (M.dclock - N.at)/PRO.noT)));
   }
 }
-function bvCallAt(cam, t, plain) {                          // where a possession call stands in a behind view: over his stack (bvOverheads), as high as it reaches
-  const p = t.p, [wx, wy] = p ? drawPos(p) : [t.x, t.y], q = pr(cam, wx, wy, 0);
+function bvCallAt(cam, t, plain) {                          // where a possession call stands in a behind view: over his stack (bvOverheads), as high as it reaches. t.word: his own word (drawTags), at the spot given and clear of the ball's marker all its life, so it never drops as the ball leaves him
+  const p = t.p, [wx, wy] = p && !t.word ? drawPos(p) : [t.x, t.y], q = pr(cam, wx, wy, 0);
   if (!q || q.sx < 0 || q.sx > V.W || q.sy < 0 || q.sy > V.H) return null;
-  const star = plain && M.career && p === M.careerP ? Math.max(8, 0.34*q.k) : 0, carry = plain && M.phase === 'play' && M.ball.state === 'held' && M.ball.carrier === p;
+  const star = plain && M.career && p === M.careerP ? Math.max(8, 0.34*q.k) : 0, carry = plain && (t.word || (M.phase === 'play' && M.ball.state === 'held' && M.ball.carrier === p));
   const S = bvStack(q.sy - ((p ? lookOf(p).h : 1.8) + 0.2)*bvShirtK(cam, q.k), { pointer:true, carry, star, floor:plain && Math.abs(q.sx - V.W/2) < 130 ? BV_STACK_HUD : 0 });
   const top = star ? S.star - star : carry ? S.carry - BV_CARRY.tail - BV_CARRY.h : S.pointer - 8;
   return { x:q.sx, top:top - BV_CARRY.gap, foot:q.sy + Math.max(6, BV_RING*1.55*bvShirtK(cam, q.k))*bvFlat(cam, q.z) + 8, half:Math.max(6, BV_RING*1.55*bvShirtK(cam, q.k)) };   // over the stack, or under his ring on the grass
@@ -32136,7 +32144,7 @@ function render(dt) {
   }
   drawBall(r);
   const over = t => {                                      // a possession call, or his own word, stands over his pointer, or hangs under his ring (src/calls.js)
-    const [wx, wy] = t.p ? drawPos(t.p) : [t.x, t.y], [x, y] = toS(wx, wy);
+    const [wx, wy] = t.p && !t.word ? drawPos(t.p) : [t.x, t.y], [x, y] = toS(wx, wy);
     return x < 0 || x > V.W || y < 0 || y > V.H ? null : { x, top:y - r*2.4 - (M.two ? 18 : 5), foot:y + (M.two ? r*2.1 + 13 : r*1.75 + 6), half:r*1.55 + (M.two ? 5 : 0) };   // Two Player: over his seat mark, under his cue, outside his Sprint arc
   };
   drawTags(dt, r, over);

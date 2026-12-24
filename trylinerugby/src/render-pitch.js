@@ -145,14 +145,16 @@ function drawTags(dt, r, at) {                             // on-pitch tags: cha
     const edge = tagBox();                                          // insets 0: 76 / 60 / W-200, as before. A right inset walks the clamp in with the buttons
     y = Math.max(edge.top, y - 2.2*r - 14*u); x = clamp(x, edge.left, V.W - edge.right);
     /* The word of the man a person runs (24 Dec 2026): he runs up the screen as fast as it rises, so his pointer and the ball's marker sat on
-       it. It goes with him, over that stack, or under or beside him where the banner, the scorebug or the other person's man is in the way,
-       by the possession call's own rules (callPlace, callSpot). Two at once stand either side of him: a call keeps its place, then the older word. */
-    const pt = at && t.man ? at({ p:t.man, x:t.x, y:t.y }) : null;
+       it. In open play it goes with him, over that stack, or under or beside him where the banner, the top of the frame or the other person's
+       man is in the way, by the possession call's own rules (callPlace, callSpot). Once play stops it stays where he was: a restart moves him.
+       Two at once never share a place: a call keeps its own, then the older word. */
+    if (at && t.man && M.phase === 'play') [t.x, t.y] = drawPos(t.man);
+    const pt = at && t.man ? at({ p:t.man, x:t.x, y:t.y, word:true }) : null;
     if (pt) {
-      const w = ((ctx.measureText(T_(t.text).toUpperCase()) || {}).width || 8*t.text.length) + 8, first = M.tags.find((o, i) => (o.call ? o.p === t.man : o.man === t.man && i < M.tags.indexOf(t)));
-      if (!t.place) t.place = callPlace({ p:t.man }, pt, w, edge, at);
-      if (first && t.place === (first.place || 'over')) t.place = t.place === 'under' ? 'over' : 'under';
-      const c = callSpot(t.place, pt, w, RM ? 0 : CALL_RISE*u, edge); x = c.x; y = c.y + 6;
+      const w = ((ctx.measureText(T_(t.text).toUpperCase()) || {}).width || 8*t.text.length) + 8, lift = RM ? 0 : CALL_RISE*u, first = M.tags.find((o, i) => (o.call ? o.p === t.man : o.man === t.man && i < M.tags.indexOf(t)));
+      if (first && first.call && !first.place && !t.place) continue;   // a call of this very step finds its place after the words are drawn (drawCalls): the word comes up a frame later, clear of it
+      if (!t.place || (first && t.place === first.place)) t.place = callPlace({ p:t.man }, pt, w, edge, at, first && first.place);
+      const c = callSpot(t.place, pt, w, lift, edge); x = c.x; y = t.place === 'over' ? Math.max(edge.top, pt.top - CALL_H/2 - lift + 6) : c.y + 6;   // a word is shorter than a plate, so it may go as high as every other word
     }
     ctx.globalAlpha = a; ctx.strokeText(T_(t.text).toUpperCase(), x, y); ctx.fillText(T_(t.text).toUpperCase(), x, y);
     t.t += dt;
@@ -186,7 +188,7 @@ function callSpot(place, pt, w, lift, edge) {               // the plate's centr
   if (place === 'under') return { x:cx, y:Math.min(V.H - h/2 - 4, pt.foot + h/2 - lift) };
   return { x:cx, y:Math.max(edge.top + h/2, pt.top - h/2 - lift) };
 }
-function callPlace(t, pt, w, edge, at) {                   // over him, under him, or beside him: the first clear of the banner and of the other person's man, all the way up its rise
+function callPlace(t, pt, w, edge, at, not) {              // over him, under him, or beside him: the first clear of the banner and of the other person's man, all the way up its rise. not: a place already taken (drawTags)
   const ban = bannerBox(), h = CALL_H, rise = RM ? 0 : CALL_RISE;
   const others = [0, 1].filter(s => t.p && s !== t.p.team && isHuman(s) && ctrlOf(s) && ctrlOf(s) !== t.p).map(s => at({ p:ctrlOf(s) })).filter(Boolean)
     .map(o => ({ left:o.x - (o.half || 12), right:o.x + (o.half || 12), top:o.top, bottom:o.foot }));
@@ -198,7 +200,7 @@ function callPlace(t, pt, w, edge, at) {                   // over him, under hi
     return [others.reduce((a, o) => a + boxOn(plate, o, 2), 0), him, boxOn(reach, ban, 6)];
   };
   const side = others.length ? (others[0].left + others[0].right > 2*pt.x ? 'left' : 'right') : pt.x > V.W/2 ? 'left' : 'right';   // away from the other person's man, or towards the middle
-  const ways = ['over', 'under', side, side === 'left' ? 'right' : 'left'].map(place => ({ place, c:cost(place) }));
+  const ways = ['over', 'under', side, side === 'left' ? 'right' : 'left'].filter(place => place !== not).map(place => ({ place, c:cost(place) }));
   const less = (a, b) => a.c[0] - b.c[0] || a.c[1] - b.c[1] || a.c[2] - b.c[2];
   return ways.reduce((best, x) => (less(x, best) < 0 ? x : best)).place;   // the first clear one; where none is, the least on the other person's man, then on his own, then under the banner (in that order on a tie)
 }
