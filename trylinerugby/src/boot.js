@@ -71,7 +71,7 @@ function frame(now) {
   let sized = false;
   if (window.innerWidth !== V.W || window.innerHeight !== V.H || Math.min(dprMax(), window.devicePixelRatio || 1) !== V.dpr) { resize(); sized = true; if (input.stickId === null) restStick(); }
   if (dayWatching()) { dayWatchFrame(dt); requestAnimationFrame(frame); return; }
-  if (s3Hold(dt)) { acc = 0; updateHud(); requestAnimationFrame(frame); return; }   // a jackal at the ruck (src/scenes-3d.js): the world holds, in real time, as it does for the Big Hit below
+  if (s3Hold(dt)) { acc = 0; updateHud(); requestAnimationFrame(frame); return; }   // a stolen ruck shown (src/scenes-3d.js): the world holds, in real time, as it does for the Big Hit below
   if (hwShown()) { hcWatchFrame(dt); requestAnimationFrame(frame); return; }   // Head Coach's Watch (src/ui-coach-watch.js): its own pitch, its own clock
   if (M && M.demo && uprightPhone.matches) { acc = 0; updateHud(); requestAnimationFrame(frame); return; }   // under Turn Your Phone Sideways nobody can see the demo: it waits
   if (dayIntroOn()) acc = 0;

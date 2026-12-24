@@ -1,14 +1,14 @@
 /* ---------- the close-ups in 3D (24 Dec 2026) ----------
-   The owner: "Use the new 3d render ability to build out multiple scenarios with the tackle / create a space / jackal elements that are cut
-   scenes throughout the game". The four duels (Tackle, Get Past, Key Pass, Block) are drawn here with the 3D replay's men, ground and lights
+   The owner asked for the 3D drawing to be used for cut scenes through the match: the tackle, making space, and the ball won on the ground.
+   The four duels (Tackle, Get Past, Key Pass, Block) are drawn here with the 3D replay's men, ground and lights
    (src/replay-3d-men.js, src/replay-3d.js), and a ruck that is stolen shows the man who stole it.
    Drawing only. Where everyone is comes from duelPose, the 2D close-up's own rule, so what is seen is what the engine decided; the ring and the
    open lane are drawn by the same code (duelCue). Until the press is judged the lens is the 2D one, so the ring is the size and in the place it
    always was; after it the camera goes round to the hit. No random number is read: what makes one tackle unlike the next is where the two men
    were (s3Seed), how the press was judged, and the side stepped.
-   The jackal is not a contest and takes no input: the engine has already turned the ball over. The world holds for it in real time, as for the
+   The steal at a ruck is not a contest and takes no input: the engine has already turned the ball over. The world holds for it in real time, as for the
    Big Hit's hit-stop, with no step of the match taken. Not in Kids or Minis, whose rucks stay as they were.
-   Without WebGL 2, on a slow phone, in Train Skills: the 2D close-up, and no jackal. SCENE3D.on = false is the game before this file. */
+   Without WebGL 2, on a slow phone, in Train Skills: the 2D close-up, and no ruck shown. SCENE3D.on = false is the game before this file. */
 const SCENE3D = { on:true, ruck:true, gap:45, kept:1, steal:1.95, clear:1.75 };   // gap: match seconds between two rucks shown. kept: how many held rucks a half are shown (every steal is, the gap allowing). steal, clear: seconds each is on the screen
 // SCENE3D_TUNE
 const S3 = { ruck:null, last:-1e9, half:0, kept:0, match:null, warm:null, at:0, cut:null };
@@ -42,7 +42,7 @@ function s3Clips(B) {
     // the block: up on his toes, both hands in the lane
     reach:[{ hip:[0, 0.02, hz - 0.03], lean:0.10, bend:-0.04, head:[0.10, 0, 0], foot:[[hx*1.3, 0.18, A + 0.03, -0.3], [-hx*1.3, -0.24, A + 0.05, -0.5]], hand:both([0.15, 0.40, z0 + 0.30]), elbow:both([0.8, -0.1, -0.7]) }],
     // over the ball: feet wide and past it, hips high, back flat, hands on it; then he rips it up into his chest
-    jackal:[
+    over:[
       { hip:[0, -0.30, hz - 0.18], lean:1.12, bend:0.24, head:[-0.52, 0, 0], foot:[[hx*2.5, 0.12, A, 0], [-hx*2.5, -0.16, A, -0.1]], hand:[[0.13, 0.40, 0.17, 'w'], [-0.10, 0.43, 0.15, 'w']], elbow:both([0.9, -0.3, 0.1]) },
       { hip:[0, -0.38, hz - 0.24], lean:1.02, bend:0.20, head:[-0.42, 0, 0.15], foot:[[hx*2.6, 0.14, A, 0], [-hx*2.6, -0.12, A, 0]], hand:[[0.13, 0.32, 0.30, 'w'], [-0.10, 0.35, 0.28, 'w']], elbow:both([0.9, -0.4, 0.1]) },
       { hip:[0, -0.12, hz - 0.12], lean:0.34, bend:0.10, head:[-0.10, 0, 0.2], foot:[[hx*2.2, 0.16, A, 0], [-hx*2.2, -0.20, A, -0.1]], ...hug },
@@ -295,7 +295,7 @@ function s3Warm() {
   } catch (e) { const off = ++R3.lost > 2; r3Fail(e); R3.off = off; }
 }
 
-/* ---------- the jackal ----------
+/* ---------- a stolen ruck ----------
    Called by resolveRuck after it has given the ball to whoever won it. won: the defence stole it; or the attack kept it, and that is shown only
    after a dominant tackle, when the ball really was there to be won. */
 function s3Ruck(s, won) {
@@ -326,7 +326,7 @@ function s3RuckFrame(S, t) {
   const come = r3Smooth(t/0.40), tug = r3Smooth((t - 0.55)/0.2)*(1 - up), rock = Math.sin(t*15)*0.035*tug;
   const hitAt = won ? 0.72 : 0.62, driven = won ? 0 : s3Fall(t - hitAt, 0.55), a0 = -2.6*(1 - come) - 0.50 + rock - 0.14*tug - 1.45*r3Smooth(driven) - 1.5*gone;
   const J = put(S.thief, a0, 0.02 + 0.35*gone, 0.25*(1 - come) + (won ? 2.3*gone : 0), { v:t < 0.4 ? 5.4*(1 - come) + 0.2 : 6*gone, dist:2.6*come + 1.9*gone, carry:won ? r3Smooth((t - 1.15)/0.15) : 0, down:r3Smooth((driven - 0.4)/0.6),
-    acts:driven > 0 ? [[[SJ.jackal[1], SJ.sprawl[0], SJ.sprawl[1], SJ.sprawl[2]], driven*3]] : [[[null, SJ.jackal[0], SJ.jackal[1], SJ.jackal[0], SJ.jackal[1], SJ.jackal[2]], come < 1 ? come : 1 + clamp((t - 0.45)/0.6, 0, 1)*3 + up*0.99, 1 - gone]] });
+    acts:driven > 0 ? [[[SJ.over[1], SJ.sprawl[0], SJ.sprawl[1], SJ.sprawl[2]], driven*3]] : [[[null, SJ.over[0], SJ.over[1], SJ.over[0], SJ.over[1], SJ.over[2]], come < 1 ? come : 1 + clamp((t - 0.45)/0.6, 0, 1)*3 + up*0.99, 1 - gone]] });
   // the men who come to clear him out: too late, or just in time
   S.clear.forEach((p, n) => {
     const C = r3Clips(B(p)), Sx = s3Clips(B(p)), late = n*0.22 + (won ? 0.10 : 0), k = r3Smooth((t - late)/(hitAt + 0.02)), off = n ? -0.95 : 0.12 + 0.2*(v[3] - 0.5), stop = won ? 1.02 + n*0.25 : (n ? 1.15 : 0.62 - 1.5*r3Smooth(driven)), a = 5.4*(1 - k) + stop*k, low = r3Smooth((k - 0.55)/0.4), after = r3Smooth((t - 1.25)/0.4);
