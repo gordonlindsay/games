@@ -266,6 +266,7 @@ section('11 tired, and wise to it', () => {
   ok(K.fade[0] <= 0.05 && K.fade[0] < K.fade[1] && K.fade[1] < K.fade[2] && K.fade[2] <= 0.2, `hardly on Juniors, slightly above it (${K.fade})`);
   { const a = left(at(2, 0.5)), l = at(2, 0.5); l.m.halfLen *= 3; l.m.clock = l.m.halfLen*0.5; ok(near3(a, left(l)) && a < 1, 'by the share of the match, so a long half is as a short one'); }
   for (const [who, o] of [['Kids', { kids:true }], ['Minis', { minis:true }]]) ok(near3(left(at(2, 1, o)), 1), `${who}: nothing fades`);
+  { const seat = team => { const s = stage(team, { two:true }); s.m.half = 2; s.m.clock = s.m.halfLen; R.fire(team, s.c, 'uu', { V:[] }); return R.now(s.c).e; }; ok(near3(seat(0), seat(1)) && seat(1) < 1, `Two Player: both seats fade alike (${seat(0)} and ${seat(1)})`); }
   { // each gain is smaller at the end, and still a gain; no cost is bigger
     const F = K.fade; K.fade = [0.5, 0.5, 0.5]; const S0 = K.step.beat; K.step.beat = [0, 0, 0];
     const odds = (sec, pair, gap = 2, prep) => { const s = at(sec ? 2 : 1, sec ? 1 : 0, { gap }), b = C.tackleChance(s.q, s.c, 'contact'); R.fire(0, s.c, pair, { V:[] }); if (prep) prep(s); return C.tackleChance(s.q, s.c, 'contact')/b; };

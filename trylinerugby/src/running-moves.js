@@ -18,7 +18,7 @@ const runMoves = () => MOVES.run.on;
 const runNoHand = () => !!M && (M.rules.id === 'minis' || catOf(M.nat[0]) === 'minis' || !!(practice && practice.tagOnly));   // tag rugby: no Hand-Off, in a match or in a Skill Game the youngest play with tags (its sides are always men's)
 const runCost = k => (matchMild() ? 1 + (k - 1)*MOVES.run.mild.cost : k);   // a cost, nearer to none for the youngest
 const runTime = k => (matchMild() ? MOVES.run.mild[k] : MOVES.run[k]);      // tap and gap, longer for them
-/* (24 Dec 2026, Gordon) "All skill moves should have slightly decreasing effectiveness over time during the match": what a move gains, never what
+/* (24 Dec 2026, the owner) "All skill moves should have slightly decreasing effectiveness over time during the match": what a move gains, never what
    it costs, is worth a little less as the match goes on, by the share of it played, so short and long halves are alike; extra time holds at full
    time's. And "goose step yes fall but depending on difficulty": a defender who has seen a Goose Step in the last `wary.secs` falls for the
    next `wary.keep` as often, by level; forgotten at half time. Neither on Kids and Minis or in a Skill Game, and hardly on Juniors. */
