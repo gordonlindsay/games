@@ -35330,11 +35330,14 @@ function s3RuckFrame(S, t) {
 }
 function s3End() { if (!S3.ruck) return; S3.ruck = null; document.body?.classList?.remove('md-watching'); for (const inp of inputs) { inp.aPressed = inp.bPressed = inp.cPressed = false; inp.flick = 0; } }   // a tap that skipped it is not a pass
 /* A frame of it, from the game's own loop: true while the world holds. A press skips it; a pause, or a phone that can't draw it, ends it */
-/* The buttons are out of sight while it shows, so a tap or a click anywhere is the press that skips it. No control hears that one: it is not a pass, a kick or a sprint held down. */
-if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('pointerdown', e => {
+/* The buttons are out of sight while it shows, so a tap or a click anywhere is the press that skips it. No control hears that one: it is not a pass, a kick or a sprint held down.
+   A thumb put down on the stick's side still takes the stick (as zone's own pointerdown does, src/input-touch.js): it is steering when the scene ends, not dead until it lifts. */
+if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('pointerdown', e => {   // the document's, so after the window's own (a finger the page lost, src/input-touch.js), which would take this one for a stale hold
   const S = S3.ruck; if (!S || !S.t) return;
   if (S.t > 0.35) S.press = true;                           // one already on its way as the scene came up is not a skip
   if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation();
+  const z = zone.getBoundingClientRect(); if (e.clientX < z.left || e.clientX > z.right || e.clientY < z.top || e.clientY > z.bottom) return;
+  if (input.stickId === null) grabStick(e); else input.stickNo = fingerOf(e);   // a second finger there, the first still down: turned away, as ever
 }, true);
 function s3Hold(dt) {
   s3Warm();
