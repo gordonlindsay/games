@@ -4,7 +4,8 @@
 // node tools/career-life.mjs   Exits 1 on any failure.
 // GAME=/path/to/an/older/index.html node tools/career-life.mjs --pins   prints that build's fingerprints, to re-pin BASE below
 process.env.SEED ??= '41';
-const { T, reseed, rndCalls, bot, offRun, ruckpickProof, LOCAL_CHILD, withoutSpace, fireDoc, fire } = await import('./harness.mjs');
+const { T, flickInputs, reseed, rndCalls, bot, offRun, ruckpickProof, LOCAL_CHILD, withoutSpace, fireDoc, fire } = await import('./harness.mjs');
+flickInputs();   // its pins are older than the runner's moves (MOVES.run, 24 Dec 2026)
 const { readGameSource } = await import('./source.mjs');
 const C = T.career, X = T.teams, D = T.debug, L = T.careerLife, $ = id => document.getElementById(id);
 let passed = 0, failed = 0;

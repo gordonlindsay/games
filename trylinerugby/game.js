@@ -18499,7 +18499,7 @@ function runFeed(G, F, R) {                                // one stick sample, 
   return pair;
 }
 function runGesture(t) {                                   // one human side, once a step, in gestureStep's place
-  const inp = inputOf(t), c = ctrlOf(t), b = M.ball, S = sideOf(t), pk = inp.pk;
+  const inp = inputOf(t), c = ctrlOf(t), b = M.ball, S = sideOf(t); let pk = inp.pk;
   inp.pk = null; inp.latPeak = null;
   let G = inp.gest; if (!G || !G.pairs) G = inp.gest = { pairs:true, rest:true, who:null, n:-9, t:0, cur:null, last:null, keys:new Set(), V:[] };
   G.t += stepGap;                                          // the thumb's own time, whatever the match's pace
@@ -18507,7 +18507,7 @@ function runGesture(t) {                                   // one human side, on
   if (!carrying) { G.who = null; return; }
   const j = inp.world(), d = dirOf(t);
   if (G.who !== c || G.n !== M.stepN - 1) {                // a new carry: whatever is already pushed or held is where he starts from, never a tap
-    G.who = c; G.last = null; G.cur = null; G.V.length = 0; G.keys = new Set(inp.keys);
+    G.who = c; pk = null; G.last = null; G.cur = null; G.V.length = 0; G.keys = new Set(inp.keys);
     if (!inp.keys.size) runFeed(G, j.x*d, j.y*d);
     if (G.cur) G.cur.used = true;
   }
