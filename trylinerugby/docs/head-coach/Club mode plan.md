@@ -706,6 +706,29 @@ Each item below is one pull request. I merge each one only after its checks are 
 - Kids: never asked, no slider. Watch's Key Moments speed is now Highlights.
 - Save: `live.w.cl`, only the calls that differ from the assistant's; `settings.calls`.
 
+### Club dilemmas (24 Dec 2026)
+- Before some league games a question comes up on its own screen, laid out as Career's: two answers, each with its picture and what it does. Six a season for adults and Juniors, three on Kids and at Minis.
+- Never before the first game, never two rounds running, no card twice in a season. The rounds follow from the club's seed, so a reload shows the same one. A round the club sits out is no game, so it never takes a question. A league of under 12 games has fewer.
+
+  | Card | One answer | The other |
+  |---|---|---|
+  | A star due a rest wants one | Misses one game, back fresh | Plays, mood down |
+  | Photo day or training | Earns about 150 | Mood up |
+  | The bus breaks down (away) | Costs about 100 | Free, mood down |
+  | A school asks for a coach | Mood up, that player Tired | Stamina up |
+  | The pitch is a bog (home) | Costs about 150 | Twice the knocks that game |
+  | Dinner or early night | Costs about 100, mood up | Stamina up |
+  | A senior offers to help a youngster | The youngster grows a quarter faster this season, the senior's form drops a step | The senior's form goes up a step |
+  | Extra session or rest | One player's form up a step | Stamina up |
+
+- Money is the bottom level's and grows with the level. A card whose price the club cannot pay does not come up.
+- Mood moves by a quarter of the most it can, inside its limit, and Stamina by a twentieth of a pip. Both are for the next game only. Each is worth well under one win in 100 even games.
+- "The seven fresher" in the design became Stamina up for one game: a run of starts only tells after several games, so clearing it did nothing you could see.
+- Kids and Minis: photo day, the school and dinner only, no money, both answers good.
+- With both jobs, a club game that plays itself in a Test week is not asked about.
+- A question left unanswered does nothing. Skip Ahead is never asked, so it neither spends money nor changes anyone's form.
+- Save: `job.ask`. A player given the game off reads Rested, not Knock, and has the shirt back after it.
+
 ### Key paths
 - Repo (read only for this plan): /Users/gordon/Claude Files/games-hc2/trylinerugby
 - iPhone rewrite and its check: /Users/gordon/Claude Files/games-hc2/app/scripts/standalone.mjs and check-standalone.mjs

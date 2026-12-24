@@ -243,7 +243,7 @@ function renderHcSquad() {
     const men = hc.pool.filter(m => m.pos === s).sort((a, b) => hcOverall(b) - hcOverall(a) || a.id - b.id);
     cols.push(`<div class="hq-col"><p class="hq-head"><b>${s}</b><span class="lbl" data-fit>${hkShirtName(s)}</span></p>${men.map(m => {
       const on = pick ? hkSel.has(m.id) : squad.has(m.id), called = !pick && hcIsClub(hc) && hc.stage === 'tests' && !on, tired = !pick && (m.fit > 0 || m.knock || called), name = esc(hcName(m));   // called: away with the nation this week (Club 3), the word in place of form and potential, which a small phone has no room for beside it
-      const row = `<span class="nm" data-fit>${name}</span><span class="hq-meta"><b>${hcOverall(m)}</b>${called ? '' : hkForm(m) + hkPot(m)}${tired ? `<em>${called ? T_('Called Up##a club player away with the national side this week') : m.knock ? T_('Knock') : hkFitWord(m)}</em>` : ''}</span>`;
+      const row = `<span class="nm" data-fit>${name}</span><span class="hq-meta"><b>${hcOverall(m)}</b>${called ? '' : hkForm(m) + hkPot(m)}${tired ? `<em>${called ? T_('Called Up##a club player away with the national side this week') : m.knock ? hkKnock(m) : hkFitWord(m)}</em>` : ''}</span>`;
       if (!pick) return `<button class="hq-man hq-row${on ? ' in' : ''}${tired ? ' amber' : ''}" data-id="${m.id}">${row}</button>`;
       return `<div class="hq-man hq-pick${on ? ' in' : ''}${hkSquadFlash.includes(m.id) ? ' flash' : ''}"><button class="hq-row" data-id="${m.id}">${row}</button><button class="hq-tick" data-tick="${m.id}" aria-pressed="${on}" aria-label="${esc(T_('Pick {0}', hcName(m)))}"${kids ? ' disabled' : ''}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5"/></svg></button></div>`;
     }).join('')}</div>`);
@@ -324,7 +324,7 @@ function renderHcMan(m) {
   // the left column: his Overall, today's number and why, the counts (his fitness among them unless it is already a reason, with its
   // points), his stage, the armband. Everything else goes to the middle, so the column fits 568x320 with three reasons (the review, 21 Dec 2026)
   const why = !retired && ovr != null ? hcReasons(m, shirt) : null, fitWhy = !!why && why.parts.some(p => p.id === 'fit');
-  const reason = p => `<li><span data-fit>${esc(p.id === 'out' ? T_(HK_REASON.out) : p.id === 'form' ? (m.form > 0 ? T_('In Form') : T_('Out of Form')) : m.knock ? T_('Knock') : hkFitWord(m))}</span><b>${hkSign(p.d)}</b></li>`;
+  const reason = p => `<li><span data-fit>${esc(p.id === 'out' ? T_(HK_REASON.out) : p.id === 'form' ? (m.form > 0 ? T_('In Form') : T_('Out of Form')) : m.knock ? hkKnock(m) : hkFitWord(m))}</span><b>${hkSign(p.d)}</b></li>`;
   const years = Math.max(1, hc.year - (m.yr || 1) + (hc.stage === 'close' ? 0 : 1));
   const stage = hcStageOf(m), s = !retired && hc.stage === 'tests' && hcAhead(hc) ? hcSheet(hc) : null, inXi = !!s && s.xi.includes(m.id), cap = !!s && s.c === m.id;
   const capBtn = inXi && !hkKids() ? (cap ? `<span class="hk-arm hn-arm">${T_('Captain')}</span>` : `<button class="btn hn-cap" id="hn-cap">${T_('Make Captain')}</button>`) : '';
@@ -503,6 +503,7 @@ function hzOpenNote(hc, s) {
   const gone = hcIsClub(hc) ? hc.pool.filter(m => !hc.squad.includes(m.id)).map(hcName) : [];
   if (C && C.up.length) extra.push(T_('Called up: {0}.', C.up.map(pair).join(', '))); else if (gone.length) extra.push(T_('Called up: {0}.', gone.join(', ')));
   if (C && C.back.length) extra.push(T_('Back: {0}.', C.back.map(pair).join(', ')));
+  if (C && C.rest.length) extra.push(T_('Rested: {0}', C.rest.map(pair).join(', ')));   // given the game off (src/club-ask.js)
   say.push(...extra);
   if (!hc.sheet) { const r = hcRested(hc, s); if (r.length) say.push(T_('Rested: {0}', r.map(hcName).join(', '))); }
   // short: the knocks alone in the fewest words, where even the whole corner has no room for all of it (four in one game at 568x320, the review of 23 Dec 2026)
@@ -512,7 +513,7 @@ function hzOpenNote(hc, s) {
 /* The fitness chip: bars, a word and a colour (Fresh, Tired, Spent, Knock). */
 function hzFit(m) {
   const f = m.knock ? 3 : hkKids() ? 0 : clamp(m.fit, 0, 2);
-  return `<span class="hz-fit f${f}"><i aria-hidden="true"><b></b><b></b><b></b></i><span data-hfit>${m.knock ? T_('Knock') : T_(HC_FIT_NAMES[f])}</span></span>`;
+  return `<span class="hz-fit f${f}"><i aria-hidden="true"><b></b><b></b><b></b></i><span data-hfit>${m.knock ? hkKnock(m) : T_(HC_FIT_NAMES[f])}</span></span>`;
 }
 const hzInfo = '<svg class="hz-i" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="3.6" r="1.6"/><path d="M6 6.6h3v6.2h1.6V15H5.4v-2.2H7V8.8H6z"/></svg>';
 /* The sheet as it stands: the seven, the bench, the leaders, the stars. */
@@ -520,6 +521,7 @@ function hzState() {
   const hc = hcJob(), s = hcSheet(hc), men = hcSheetMen(hc, s);
   return { hc, s, men, bench:hcBench(hc, s), stars:hcStarsOf(men.xi), rested:new Set(hcRested(hc, s).map(m => m.id)) };
 }
+const hkKnock = m => (clubAskOff(hcIsClub(hcJob()) ? hcJob() : null, m.id) ? T_('Rested##given a game off') : T_('Knock'));   // given the game off by a club's dilemma, or a knock
 const hzKnockSay = hc => (hcIsClub(hc) ? T_('A Knock misses the next game.') : T_('A Knock misses the next Test.'));   // a club plays games, never Tests
 /* The bench as shown: { list, page, pages }, five at a time where there are more. See the rules above; hkFit is the starter it is in order for,
    kept as it is through any drag: drawing the cards again would take a bench card from under the finger that holds it, and move the one a
@@ -578,7 +580,7 @@ function hzPage(step) {
 function hzSay0(m, n, S) {
   const stars = n ? (S.stars.get(n) || []).map(id => T_(TRAIT_BY[id].name)) : [];
   const who = n ? T_('No. {0}##shirt', n) + ' ' + hkShirtName(n) + ': ' + hcName(m) : T_('Bench: {0}', hcName(m)) + ', ' + hkShirtName(m.pos);
-  return [who, String(hcRating(m, n || m.pos)), m.knock ? hzKnockSay(S.hc) : T_(HC_FIT_NAMES[hkKids() ? 0 : clamp(m.fit, 0, 2)]),
+  return [who, String(hcRating(m, n || m.pos)), m.knock ? (clubAskOff(hcIsClub(S.hc) ? S.hc : null, m.id) ? T_('Rested##given a game off') : hzKnockSay(S.hc)) : T_(HC_FIT_NAMES[hkKids() ? 0 : clamp(m.fit, 0, 2)]),
     m.form ? (m.form > 0 ? T_('In Form') : T_('Out of Form')) : '', stars.length ? T_('Special Skill: {0}', stars.join(', ')) : '',
     !n && S.rested.has(m.id) ? T_('Rested') : '', S.s.c === m.id ? T_('Captain') : '', S.s.k === m.id ? T_('Goal Kicker') : ''].filter(Boolean).join(', ');
 }

@@ -387,11 +387,11 @@ function hcAuto() {
    to Pick For Me's for the rest of the season). */
 const hcCarriedBy = new WeakMap(), hcCarried = (hc = hcJob()) => { const r = hc && hc.sheet && hcCarriedBy.get(hc); return r && r.xi === hc.sheet.xi.join() ? r : null; };
 function hcCarry(hc) {
+  const s = hc.sheet, f = hcAhead(hc), was = hc.away || [], last = hcCarried(hc), had = f && last && last.at === f.kind + ':' + f.round ? last : null;   // had: carried once already for this game, then a player given it off
   hcCarriedBy.delete(hc);
-  const s = hc.sheet, f = hcAhead(hc), was = hc.away || [];
   hc.sheet = null; delete hc.away;
   if (!s || !f || hcKidsOn()) return;
-  const xi = s.xi.slice(), ko = [], up = [], back = [], in12 = id => (hc.squad || []).includes(id), away = [];
+  const xi = s.xi.slice(), ko = had ? had.ko.slice() : [], up = had ? had.up.slice() : [], back = had ? had.back.slice() : [], rest = [], in12 = id => (hc.squad || []).includes(id), away = [];
   // a club's (Club 3): one called up who is back takes the shirt from whoever covered for them, while the cover still has it
   for (const [off, on] of was) {
     const i = xi.indexOf(on); if (i < 0 || xi.includes(off) || !hcMan(hc, off)) continue;
@@ -402,15 +402,17 @@ function hcCarry(hc) {
     const b = hcSquadMen(hc).filter(m => hcFree(m) && !xi.includes(m.id)).sort((x, y) => hcRating(y, i + 1) - hcRating(x, i + 1) || x.id - y.id)[0];
     if (!b) continue;
     const p = away.find(q => q[1] === xi[i]);          // the cover hurt or called up as well: the shirt is still the first one's to come back to
-    if (p) p[1] = b.id; else if (!in12(xi[i])) away.push([xi[i], b.id]);
-    (in12(xi[i]) ? ko : up).push([xi[i], b.id]); xi[i] = b.id;
+    const off = hcIsClub(hc) && clubAskOff(hc, xi[i]);   // given the game off (src/club-ask.js): covered, and the shirt back after it
+    if (p) p[1] = b.id; else if (off || !in12(xi[i])) away.push([xi[i], b.id]);
+    (off ? rest : in12(xi[i]) ? ko : up).push([xi[i], b.id]);
+    xi[i] = b.id;
   }
   const men = xi.map(id => hcMan(hc, id)), p = hc.pref || {};
   const next = { xi, c:p.c != null && xi.includes(p.c) ? p.c : xi.includes(s.c) ? s.c : hcPickCaptain(men).id, k:p.k != null && xi.includes(p.k) ? p.k : hcPickKicker(men).id };
   if (!hcSheetOk(hc, next)) return;
   hc.sheet = next;
   if (away.length) hc.away = away;
-  hcCarriedBy.set(hc, { at:f.kind + ':' + f.round, xi:xi.join(), ko, up, back });
+  hcCarriedBy.set(hc, { at:f.kind + ':' + f.round, xi:xi.join(), ko, up, back, rest });
 }
 function hcSheetMen(hc, s) { return { xi:s.xi.map(id => hcMan(hc, id)), c:hcMan(hc, s.c), k:hcMan(hc, s.k) }; }
 function hcSheetSet(s) {
@@ -501,12 +503,12 @@ function hcMood(hc, s) {
   return men.length ? (men.reduce((a, m) => a + m.form, 0) + (c ? c.form : 0))/(men.length + (c ? 1 : 0)) : 0;
 }
 /* The mood a Test kicks off with: the squad's (hcMood), the carry from your last full-time words (hc.talk.v) and, at a club, what the ticket
-   price does to a home crowd (clubTixMood, src/club-works.js), one sum held to -1 to 1,
+   price does to a home crowd (clubTixMood, src/club-works.js) and the last dilemma's answer (clubAskMood, src/club-ask.js), one sum held to -1 to 1,
    so its part in every ability stays within HC.mood. */
-const hcMoodNow = (hc, s) => clamp(hcMood(hc, s) + hcTalkV(hc) + (hcIsClub(hc) ? clubTixMood(hc) : 0), -1, 1);
+const hcMoodNow = (hc, s) => clamp(hcMood(hc, s) + hcTalkV(hc) + (hcIsClub(hc) ? clubTixMood(hc) + clubAskMood(hc) : 0), -1, 1);
 /* The seven's abilities with the mood they kick off with, or with mood (-1 to 1) where one is given: a half-time talk's, for what is left
    of a Test left after it (hcResolveLive). */
-function hcBlend(hc, s, mood = null) { hc = hc || hcJob(); s = s || hcSheet(hc); const men = hcSheetMen(hc, s); return hcBlendOf(men.xi, men.c, Number.isFinite(mood) ? clamp(mood, -1, 1) : hcMoodNow(hc, s)); }
+function hcBlend(hc, s, mood = null) { hc = hc || hcJob(); s = s || hcSheet(hc); const men = hcSheetMen(hc, s), b = hcBlendOf(men.xi, men.c, Number.isFinite(mood) ? clamp(mood, -1, 1) : hcMoodNow(hc, s)), up = hcIsClub(hc) ? clubAskStam(hc) : 0; if (up) b.stamina = clamp(b.stamina + up, 1, 5); return b; }   // up: a club dilemma's rest (src/club-ask.js)
 /* Your side for this Test: the window's copy (its name, kit and code) with the seven's abilities. hc marks it, so this week's real Form
    (realSide, src/results.js) never moves a squad of made-up men. */
 const hcSideFor = (hc, f, s, mood = null) => ({ ...f.teams[f.user], ...hcBlend(hc, s, mood), hc:true });
@@ -932,7 +934,7 @@ function hcRecord(hc, f, r, o) {
   if (stats) men.xi.forEach((m, i) => { const row = m && stats['0-' + (i + 1)]; if (row) hcTally(m, [row.tries, row.tackles, row.goals, 0]); });
   if (club) clubHistGame(hc, r, men.xi, stats);        // the club's records (src/club-history.js)
   for (const m of xi) if (m.form === 1 && !upBefore.has(m)) lines.form.push(pressLine(HC_NEWS_LINES.form, hcName(m)));
-  for (const m of club ? clubFitness(hc.pool, xi, !!hcAhead(hc), clubCare(hc, home)) : hcFitness(hcSquadMen(hc), xi, !!hcAhead(hc))) lines.knock.push(pressLine(NL.knock, hcName(m)));   // a club's whole pool: a man called up still mends (Club 3)   // a club: a knock, never Tired from a start (its season's tiredness is the match model's, src/club.js)   // no knock in the window's last Test: the break serves it
+  for (const m of club ? clubFitness(hc.pool, xi, !!hcAhead(hc), clubCare(hc, home, clubAskBog(hc, f.round))) : hcFitness(hcSquadMen(hc), xi, !!hcAhead(hc))) lines.knock.push(pressLine(NL.knock, hcName(m)));   // a club's whole pool: a man called up still mends (Club 3)   // a club: a knock, never Tired from a start (its season's tiredness is the match model's, src/club.js)   // no knock in the window's last Test: the break serves it
   if (club) clubSquadSync(hc);                         // the next game's call-ups, now the knocks are known: the squad a save reads back
   const T = hc.totals; T.tests++; T[res > 0 ? 'won' : res < 0 ? 'lost' : 'drawn']++;
   hcCarry(hc);                                         // a seven of your own carries to the next Test, a knock covered; Pick For Me's is picked afresh

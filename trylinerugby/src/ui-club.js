@@ -197,6 +197,7 @@ function clubHubOpen(advanced = false) {
     if (advanced === true && job.report?.retired?.length) menuSound('applause', 1);
     return;
   }
+  if (clubAskOpen()) { if (advanced === true) menuSound('message'); return; }   // a dilemma before the next game (src/ui-club-ask.js)
   renderClubHub(); careerShow('s-club'); cbAt = performance.now();
   if (advanced === true) menuSound('message');
 }
