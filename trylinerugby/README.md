@@ -1875,7 +1875,18 @@ Controllers need HTTPS or localhost (the Gamepad API is off on an insecure page)
 - **A steadier runner.** The old flick went off by itself about 20 times a match whenever a runner swerved near a tackler. Without it a player who makes no move would lose more often, so a computer-run defender's tackle on your ringed carrier now holds x0.87 as often (`feet`; x0.95 on Kids and Minis, whose thumbs rarely set the old flick off).
 - **The levers** are `MOVES.run` in `src/duels.js`; the reading and the rules are `src/running-moves.js`. `MOVES='{"run":{"on":false}}'` is the old inputs for everyone, draw for draw. `RUN_MOVES=0.6 PROFILE=casual node tools/bot.mjs` plays a casual adult who uses them.
 
-BALANCE_TABLE
+Measured with a casual adult (`PROFILE=casual`, 2-minute halves, 300 matches a cell, SEED 7). Used well is about 20 moves a match on Juniors and Adults and 15 on Professional:
+
+| | Before | No moves | Used well |
+|---|---|---|---|
+| Juniors, won | 91 ± 2% | 90 ± 2% | 94 ± 1% |
+| Juniors, tries | 2.54-0.25 | 2.67-0.27 | 3.33-0.22 |
+| Adults, won | 69 ± 3% | 64 ± 3% | 77 ± 2% |
+| Adults, tries | 1.70-0.74 | 1.78-0.80 | 2.28-0.71 |
+| Professional, won | 16 ± 2% | 19 ± 2% | 23 ± 2% |
+| Professional, tries | 0.51-1.94 | 0.69-1.90 | 0.81-1.83 |
+
+The tackles made on his side fall with `feet`: 54 to 49% on Juniors, 62 to 55% on Adults, 70 to 62% on Professional. On Kids at the top of its scale, making no moves (`kidbots.mjs at 1 150`), the 6 year old wins 69 ± 4% (61 ± 4% before), the 7 to 8 year old 84 ± 3% (81 ± 3%) and the 10 year old 99 ± 1% (97 ± 1%). A child who uses the moves well has not been measured. Pressed at random (120 Adults matches on an earlier tuning) the moves cost him tries.
 
 **Pass length (2026-12-19).** The owner, after a game: "Pass mechanics - huge long passes happening at a tap. Tap should be near pass and longer hold longer pass to avoid unrealistic physics". A tap used to go to the teammate with the most space within 22m, so half the scripted player's taps on Adults went 14m or more and the longest 22m. Now how long you hold Pass sets how far it goes (`PASS_LEN` in `src/passing.js`):
 

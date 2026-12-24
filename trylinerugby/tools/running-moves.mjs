@@ -10,7 +10,7 @@ const C = T.contact, S = T.sides, D = T.debug, STEP = T.STEP, M = () => T.M, K =
 let failed = 0, passed = 0;
 const ok = (cond, msg) => { if (cond) passed++; else { failed++; console.log('FAIL', msg); } };
 const BEFORE = { set:'1ktwarv 1t31i64 1cy7xuc quf78l', mild:'yjz6yq 1qjiijp', ai:'jw2g7r' };   // taken from c23dc3a, main before the moves, with this file's own match()
-const SHIPS = '';   // the game as it ships, on this file's own match()
+const SHIPS = '1liuzj8 182fn2y 1nenym8 fall8b e0g2ml yca9xv';   // the game as it ships, on this file's own match()
 const near = (a, b, e) => Math.abs(a - b) <= e;
 const section = (name, fn) => { const f = failed; try { fn(); } catch (e) { ok(false, `${name} threw ${e && e.stack}`); } console.log(`${name.padEnd(26)} ${failed > f ? 'FAIL' : 'ok'}`); };
 const clear = () => { for (const inp of inputs) { inp.keys.clear(); inp.held.clear(); inp.src.a = inp.src.b = inp.src.c = 0; inp.aDown = inp.bDown = inp.cDown = false; inp.aPressed = inp.bPressed = inp.cPressed = false; inp.flick = 0; inp.jx = inp.jy = 0; inp.pk = null; inp.latch = inp.padStick = false; inp.gest = null; } };
