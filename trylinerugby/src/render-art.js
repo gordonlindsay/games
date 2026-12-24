@@ -107,7 +107,7 @@ function artHairOf(look, kit, skin) {                       // a long style lies
   }
   return best;
 }
-function artPaletteOf(kit, look) {
+function artColoursOf(kit, look) {                         // every part's plain colour, by the rules below: the pictures' tables and the 3D replay's men (src/replay-3d.js) both start here
   const skin = LOOK_SKIN[look.skin], hair = artHairOf(look, kit, skin);
   const grassy = c => colorDist(c, C.grassA) < 60 || colorDist(c, C.grassB) < 60, cap = grassy(kit.trim) ? '#f1eee4' : kit.trim;
   // the collar and cuffs sit between shirt and skin: if the trim is as dark as the skin, they lift, so the arm never melts into the shirt
@@ -116,8 +116,10 @@ function artPaletteOf(kit, look) {
   const lock = luma(hair) < 0.16 ? artMix(hair, '#8a6548', 0.24) : artMix(hair, '#17120e', 0.3);
   const design = kit.design || (kit.hoops ? 'hoops' : 'plain');
   if (kit.third && KIT_TRIM_HALF[design]) trim = colorDist(kit.third, skin) < 70 && colorDist(kit.shirt, skin) < 90 ? '#f1eee4' : kit.third;   // the trim is half the shirt: collar, cuffs and sock tops take the third, as the icon's collar does
-  const table = { shirt:kit.shirt, hoop:design === 'hoops' ? kit.trim : kit.shirt, trim, shorts:kit.shorts, socks:kit.shirt, skin, hair, boots:kit.boots || '#22252b', shaved:artMix(skin, hair, 0.45), eye:'#120e0c', cap, line:'#0a120d', lock };
-  const out = [null];
+  return { shirt:kit.shirt, hoop:design === 'hoops' ? kit.trim : kit.shirt, trim, shorts:kit.shorts, socks:kit.shirt, skin, hair, boots:kit.boots || '#22252b', shaved:artMix(skin, hair, 0.45), eye:'#120e0c', cap, line:'#0a120d', lock };
+}
+function artPaletteOf(kit, look) {
+  const table = artColoursOf(kit, look), design = kit.design || (kit.hoops ? 'hoops' : 'plain'), out = [null];
   for (const name of ART.parts) out.push(artLut(table[name]));
   // a design past plain and two-colour hoops (src/kit-design.js) is painted per pixel at bake (artDesignFrame): its three colours' tables ride on the palette
   out.design = design === 'plain' || (design === 'hoops' && !kit.third) ? null : design;
