@@ -2318,6 +2318,10 @@ summary::-webkit-details-marker{display:none}
 .ctl-p::before{content:"";width:calc(var(--s)*14px);height:calc(var(--s)*16px);border-left:3px solid var(--chalk);border-right:3px solid var(--chalk)}
 .ctl-js{position:absolute;display:flex;align-items:center;gap:6px}
 .ctl-js.x{left:calc(var(--s)*158px + 10px);bottom:max(calc(var(--s)*118px),96px);transform:translateY(50%);flex-direction:column;align-items:flex-start}   /* beside the ring, on its middle, or as near it as clears the row of Pass's jobs under it */
+.ctl-js[hidden],#h-moves[hidden]{display:none}#h-hand[hidden]{display:inline-flex;visibility:hidden}   /* Minis: its place stays empty, so each pair keeps its column */
+.ctl-js.run{left:calc(var(--s)*96px);bottom:5px;transform:translateX(-50%)}   /* under the ring, on its middle */
+.ctl-js.moves{display:grid;grid-template-columns:repeat(3,auto);gap:4px 6px;left:calc(var(--s)*158px + 4px);top:7px;bottom:auto;transform:none;justify-items:stretch;align-items:stretch}   /* the runner's moves in three pairs, above Kick's jobs and Pass's: Up over Down, each left over its right; which way is up is under them, left of Kick's jobs */
+.ctl-up{grid-area:3/1/4/3;justify-self:start;max-width:92px;font:700 12px/1.15 var(--body);color:var(--chalk);text-shadow:0 1px 2px rgba(0,0,0,.7)}
 .ctl-js.b{right:calc(var(--s)*192px + 8px);bottom:calc(var(--s)*104px);transform:translateY(50%)}   /* left of Kick, on its middle */
 .ctl-js.a{right:calc(var(--s)*108px + 8px);bottom:4px;align-items:flex-end}   /* left of Pass, under Kick */
 .ctl-js.p{right:calc(var(--s)*54px + 8px);top:calc(var(--s)*28px);transform:translateY(-50%)}
@@ -2340,11 +2344,12 @@ summary::-webkit-details-marker{display:none}
 #s-help .scoring b{font:900 26px/1 var(--display)}
 #s-help .scoring span{font:700 13px/1.1 var(--body);color:var(--chalk-dim);text-transform:uppercase;letter-spacing:.06em}
 @media (orientation:landscape) and (max-height:560px){#s-help h2.title{font-size:40px}#s-help{padding-bottom:max(12px,env(safe-area-inset-bottom,0px))}}   /* an iPhone's home bar: Back to Menu sits on its inset, not 12px over it */
-@media (max-height:460px){body.desk #s-help .wrap{gap:8px}body.desk .ctl{--s:.68;min-height:140px}body.desk .ctl-js.p{display:none}body.desk .ctl-js.x{bottom:calc(var(--s)*118px)}}   /* a phone with a controller, a Pro Max's 428-440 too: the rows fit under a smaller picture and name Pause for it; the stick's jobs keep the ring's middle, Pass's clearing them sideways */
+@media (max-height:460px){body.desk #s-help .wrap{gap:8px}body.desk .ctl{--s:.68;min-height:140px}body.desk .ctl-js.p{display:none}body.desk #h-flick{bottom:calc(var(--s)*118px)}body.desk .ctl-js.moves{gap:2px 6px;top:3px}body.desk .moves .ctl-j{padding:1px 8px;font-size:13px}body.desk .ctl-js.b{bottom:48px}body.desk .ctl-js.b .ctl-j{flex-direction:row;gap:4px}}   /* a phone with a controller, a Pro Max's 428-440 too: the rows fit under a smaller picture and name Pause for it; the stick's jobs keep the ring's middle, Pass's clearing them sideways */
 @media (max-height:380px){.ctl{--s:.68}body.desk .ctl{--s:.6;min-height:126px}}   /* 360 tall (Android's common height) and an iPhone X's 375 with its home bar: a smaller picture, and a computer's smaller still for its rows */
-@media (max-height:340px){body.desk .ctl{min-height:134px}body.desk .ctl-js.x{bottom:max(calc(var(--s)*118px),84px)}}   /* 568x320 scrolls anyway: a computer's picture tall enough for the stick's jobs to clear Pass's */
+@media (max-height:340px){body.desk .ctl{min-height:134px}body.desk #h-flick{bottom:max(calc(var(--s)*118px),84px)}}   /* 568x320 scrolls anyway: a computer's picture tall enough for the stick's jobs to clear Pass's */
 @media (max-width:700px){.ctl-kk.alt{display:none}}   /* the arrows: W A S D only, where the row would wrap */
-@media (max-width:700px){.ctl-j{min-height:24px;padding:2px 7px;font-size:13px}.ctl-js.x{left:calc(var(--s)*158px + 4px)}}   /* up to 700 wide: Pass's five jobs and Kick's clear the stick's */
+@media (max-width:700px){.ctl-j{min-height:24px;padding:2px 7px;font-size:13px}.ctl-js.x{left:calc(var(--s)*158px + 4px)}.ctl-js.x.run{left:calc(var(--s)*96px)}}   /* up to 700 wide: Pass's five jobs and Kick's clear the stick's */
+@media (max-width:600px){.ctl-js.x.run{left:4px;transform:none}.run .ctl-j{padding-left:5px;padding-right:5px}body.desk .ctl{min-height:164px}.ctl-js.x.moves{column-gap:4px;left:calc(var(--s)*158px + 1px)}html[lang=ja] .run small{display:none}.moves .ctl-j{padding-left:5px;padding-right:5px}.ctl-up{grid-area:auto;align-self:start;position:absolute;left:calc(var(--s)*-158px + 6px);top:0;max-width:calc(var(--s)*158px - 12px)}}   /* 568 wide (it scrolls anyway): Run clear of Push, and which way is up over the ring, where the longest language has no room beside Kick's jobs */
 @media (max-width:420px){#s-help .scoring{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* The profile (src/profile.js). The first launch's setup, a step a screen: Back (none on the first step, its slot kept) at the top left, Skip at the
    top right, the step's name as the title with a bar a step over it; Age Group as three big cards, each a picture on its own

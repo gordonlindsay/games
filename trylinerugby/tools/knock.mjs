@@ -11,7 +11,8 @@ process.env.SEED ??= process.argv.includes('--balance') ? '7' : '19';   // the b
 import { spawn } from 'node:child_process';
 import os from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-const { T, reseed, rndCalls, bot, LOCAL_ON, RERATE, LOCAL_CHILD, rerateProofs } = await import('./harness.mjs');
+const { T, flickInputs, reseed, rndCalls, bot, LOCAL_ON, RERATE, LOCAL_CHILD, rerateProofs } = await import('./harness.mjs');
+flickInputs();   // its pins are older than the runner's moves (MOVES.run, 24 Dec 2026)
 const STEP = T.STEP, M = () => T.M, X = T.teams, K = T.knock, $ = id => document.getElementById(id);
 const args = process.argv.slice(2);
 let passed = 0, failed = 0, group = '';

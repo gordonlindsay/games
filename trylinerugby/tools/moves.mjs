@@ -6,6 +6,7 @@ process.env.SEED ??= '5';
 import fs from 'fs';
 const { T, inputs, padStub, fire, rndCalls, reseed } = await import('./harness.mjs');
 const C = T.contact, S = T.sides, D = T.debug, STEP = T.STEP, M = () => T.M, K = C.MOVES;
+K.run.on = false;   // since 24 Dec 2026 these are the inputs with MOVES.run off; the runner's moves that took their place are tools/running-moves.mjs's
 const hyp = Math.hypot, near = (a, b, e) => Math.abs(a - b) <= e;
 let failed = 0, passed = 0, group = '';
 const ok = (cond, msg) => { if (cond) passed++; else { failed++; console.log('FAIL', group + ':', msg); } };
@@ -253,7 +254,7 @@ guard(() => {
   ok(texts.length >= 3 && ['Side Step', 'Dummy', 'Not Fooled'].every(t => texts.includes(t)) && texts.every(title), `every on-pitch tag is Title Case and the three moves are among them (${[...new Set(texts)].join(', ')})`);
   // re-pinned 2026-11-09: How to Play's Stick, Keyboard and Controller prose rows became the picture, whose stick names both moves with how
   // (a pad's stick moves the same), and the hint card names them for the device in use: Tap Across and Tap Back on a keyboard
-  const stick = (html.match(/<div class="ctl-js x">([\s\S]*?)<\/div>/) || [])[1] || '';
+  const stick = (html.match(/<div class="ctl-js x" id="h-flick" hidden>([\s\S]*?)<\/div>/) || [])[1] || '';
   // re-pinned again 2026-11-09 (review): the picture said Flick Across and Pull Back on a computer too; each pill now carries a touch
   // screen's or a controller's how (.tp) and a computer's keys' (.k), the hint card's Tap Across and Tap Back, CSS showing the device's
   ok(/<small class="tp" data-note="stick">Flick Across<\/small><small class="k" data-note="key">Tap Across<\/small> Side Step/.test(stick) && /<small class="tp">Pull Back<\/small><small class="k" data-note="key">Tap Back<\/small> Dummy/.test(stick) && /card\('Side Step', [^\n]*kb \? 'Tap Across' : 'Flick Across'/.test(js) && /card\('Dummy', [^\n]*kb \? 'Tap Back' : 'Pull Back, Push On'/.test(js), 'How to Play\'s stick names Side Step and Dummy with how, on a touch screen or a controller and on a computer\'s keys, as the hint card does');

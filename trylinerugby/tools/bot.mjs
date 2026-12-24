@@ -48,6 +48,51 @@ const NOSPRINT = !!process.env.NOSPRINT, NOSPRINTBALL = !!process.env.NOSPRINTBA
 // fends"); without it he lets go once a defender ahead is within 6m. It changes no draw: unset he plays as he did
 const HOLDSPRINT = !!process.env.HOLDSPRINT;
 const gauss = () => { let u = 0, v = 0; while (!u) u = R(); while (!v) v = R(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); };
+/* RUN_MOVES=0.5: the runner's moves (src/running-moves.js), through the real stick: he sees half his chances and makes the two pushes a
+   thumb would (0.08s each, 0.05s between, a third of a step either way), 0.1 to 0.25s after he sees it. Goose step: a man coming
+   across or chasing 3 to 8m off with nobody square in front. The others are judged by when the man in front gets to him, 0.35 to
+   0.8s off: the Side step when he is on his line, away from the next man; the Dummy with a team-mate out on one side; the Hand-off. RUN_WILD=1
+   makes any of the seven at any time he has the ball, a masher's use. Unset he draws and plays as he did. */
+const RUN_MOVES = +process.env.RUN_MOVES || 0, RUN_WILD = !!process.env.RUN_WILD;
+const PAIRS = { goose:['u', 'u'], hand:['d', 'd'], stepL:['r', 'l'], stepR:['l', 'r'], dummyL:['l', 'l'], dummyR:['r', 'r'] }, VEC = { u:[1, 0], d:[-1, 0], r:[0, 1], l:[0, -1] };
+function runChoose(c) {                                    // side 0 attacks +x, so his right is +y
+  const M = T.M;
+  if (RUN_WILD) return Object.keys(PAIRS)[Math.floor(R()*6)];
+  let front = null, fd = 99, across = null, ad = 99, left = 99, right = 99;
+  for (const q of M.players) {
+    if (q.team !== 1 || q.down > 0) continue;
+    const dx = q.x - c.x, dy = q.y - c.y, d = Math.hypot(dx, dy);
+    if (dx > 0.5 && Math.abs(dy) < Math.max(1.4, dx*0.6)) { if (d < fd) { fd = d; front = q; } }
+    else if (dx > -6 && d < ad && Math.hypot(q.vx, q.vy) > 3) { ad = d; across = q; }
+    if (dx > -1 && q !== front) { if (dy < 0) left = Math.min(left, d); else right = Math.min(right, d); }
+  }
+  let mL = false, mR = false;
+  for (const q of M.players) if (q.team === 0 && q !== c && q.down <= 0 && q.x <= c.x + 0.3) { const dy = q.y - c.y, d = Math.hypot(q.x - c.x, dy); if (d < 14 && dy < -3) mL = true; if (d < 14 && dy > 3) mR = true; }
+  const can = [], tti = q => { const dx = q.x - c.x, dy = q.y - c.y, d = Math.hypot(dx, dy) || 1, v = ((c.vx - q.vx)*dx + (c.vy - q.vy)*dy)/d; return v > 1 ? (d - 1.4)/v : 9; };   // seconds until he is on you
+  const ft = front ? tti(front) : 9;
+  if (front && ft >= 0.35 && ft <= 0.8 && (mL || mR)) can.push(mR && (!mL || R() < 0.5) ? 'dummyR' : 'dummyL');
+  if (front && ft >= 0.35 && ft <= 0.65) can.push('hand');
+  if (front && ft >= 0.4 && ft <= 0.8 && Math.abs(front.y - c.y) < 1.6) can.push(left > right ? 'stepL' : 'stepR');
+  if (across && ft > 1.2 && ad >= 3 && ad <= 8) can.push('goose');
+  return can.length ? can[Math.floor(R()*can.length)] : null;
+}
+export function runHabit(S, c) {                           // called once the carrier's stick is set: writes over it while a move is under way
+  const M = T.M, inp = T.input;
+  if (S.rm && S.rm.c !== c) S.rm = null;
+  if (!S.rm) {
+    if (M.dclock < (S.rmNext || 0) || c.hold < 0.3) return false;
+    const k = runChoose(c); if (!k) return false;
+    S.rmNext = M.dclock + 1.6;
+    if (R() >= RUN_MOVES) return false;
+    S.rm = { c, k, t:-(0.1 + 0.15*R()), a:0.07 + 0.03*R(), g:0.04 + 0.03*R() };
+  }
+  const g = S.rm; g.t += T.STEP;
+  if (g.t < 0) return false;
+  const [p, q] = PAIRS[g.k], v = g.t < g.g ? null : g.t < g.g + g.a ? VEC[p] : g.t < 2*g.g + g.a ? null : g.t < 2*(g.g + g.a) ? VEC[q] : (S.rm = null);
+  if (!S.rm) return false;
+  inp.jx = v ? v[0]*0.95 : 0; inp.jy = v ? v[1]*0.95 : 0;
+  return true;
+}
 function adultDuel(c, P) {
   const inp = T.input, D = P.duel;
   if (!c.adult) { const centre = (c.win[0] + c.win[1])/2; c.adult = { press:R() < D.press, at:centre + gauss()*D.sd, flick:R() < D.flick, right:R() < D.right, done:false }; }
@@ -102,6 +147,7 @@ export function casualStep(P, S) {
   const m = Math.hypot(jx, jy);
   if (m > 1) { jx /= m; jy /= m; }
   inp.jx = S.jx = jx; inp.jy = S.jy = jy;
+  if (RUN_MOVES && b.state === 'held' && b.carrier === c && !c.bind && !S.g && runHabit(S, c)) inp.aPressed = false;
   if (sprint && !inp.cDown) inp.cPressed = true;
   inp.cDown = sprint;
 }
@@ -169,7 +215,7 @@ export function profileMatch(who, diff, half, seed, arc) {
   for (const inp of T.inputs) { inp.jx = inp.jy = 0; inp.aPressed = inp.bPressed = inp.cPressed = false; inp.aDown = inp.bDown = inp.cDown = false; inp.flick = 0; }
   const M = T.M, s = M.stats;
   return { score:M.score.slice(), tries:M.tries.slice(), lb:W.n, lbGame:s.lineBreak0 == null ? null : s.lineBreak0, broken:s.broken0 || 0, brokenThem:s.broken1 || 0, fend:s.fend0 || 0, fire:s.fire0 || 0, fireThem:s.fire1 || 0,
-    steps:s.steps0 || 0, dum:s.dummies0 || 0, sold:s.sold0 || 0, gain:s.gain[0], done:M.over, X:{ ...X, open:[] } };
+    steps:s.steps0 || 0, dum:s.dummies0 || 0, sold:s.sold0 || 0, tk:M.stats.tk ? [M.stats.tk.made[1], M.stats.tk.att[1]] : [0, 0], run:Object.fromEntries(Object.entries(s).filter(([k]) => /^(run|handOff|gooseWon|stepWon)/.test(k))), gain:s.gain[0], done:M.over, X:{ ...X, open:[] } };
 }
 
 const self = fileURLToPath(import.meta.url), run = !!process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url;   // run, not imported (an analysis can import the casual adult)
@@ -189,6 +235,8 @@ function report(label, res) {
   const seW = Math.sqrt((w/n)*(1 - w/n)/n), game = res[0].lbGame == null ? '' : ` (the game's own ${f(m => m.lbGame).toFixed(2)})`;
   console.log(`${label.padEnd(30)} won ${pc(w/n)} ± ${pc(seW)}% (W${w} D${n - w - l} L${l})  ${f(m => m.score[0]).toFixed(1)}-${f(m => m.score[1]).toFixed(1)}  tries ${f(m => m.tries[0]).toFixed(2)}-${f(m => m.tries[1]).toFixed(2)}  margin ${mm.toFixed(2)} ± ${(sd/Math.sqrt(n)).toFixed(2)}`);
   console.log(`${''.padEnd(30)} Line Breaks ${f(m => m.lb).toFixed(2)}${game}  broken tackles ${f(m => m.broken).toFixed(2)} (theirs ${f(m => m.brokenThem).toFixed(2)})  Fends ${f(m => m.fend).toFixed(2)}  On Fire ${f(m => m.fire).toFixed(2)} (theirs ${f(m => m.fireThem).toFixed(2)})  Side Steps ${f(m => m.steps).toFixed(2)}  Dummies ${f(m => m.dum).toFixed(2)} sold ${f(m => m.sold).toFixed(2)}  metres ${f(m => m.gain).toFixed(0)}  n=${n}`);
+  const rk = [...new Set(res.flatMap(m => Object.keys(m.run)))].sort();
+  console.log(`${''.padEnd(30)} their tackles made ${pc(res.reduce((a, m) => a + m.tk[0], 0)/Math.max(1, res.reduce((a, m) => a + m.tk[1], 0)))}% of ${f(m => m.tk[1]).toFixed(1)}  moves: ${rk.map(k => k + ' ' + f(m => m.run[k] || 0).toFixed(2)).join(', ') || 'none'}`);
   const g = k => res.reduce((a, m) => a + m.X[k], 0), X1 = k => Math.max(1, g(k));   // tackles broken at a sprint (sprWatch)
   console.log(`${''.padEnd(30)} at a sprint: broken ${(g('spr')/n).toFixed(2)}, Fends ${(g('sprFend')/n).toFixed(2)}, carry on ${(g('sprDist')/X1('sprN')).toFixed(1)}m, a try from it ${pc(g('sprTry')/X1('sprN'))}%; not sprinting, carry on ${(g('oDist')/X1('oN')).toFixed(1)}m`);
 }

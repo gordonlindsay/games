@@ -3,7 +3,8 @@
 // node tools/space.mjs           (VERBOSE=1 lists every check)
 // node tools/space.mjs --pins    prints this build's fingerprints with SPACE off; GAME=<32a8e74>/index.html node tools/space.mjs --pins pinned OFF
 process.env.SEED ??= '17';
-const { T, reseed, rndCalls, bot, ruckBeforeUseIt, getPastBefore } = await import('./harness.mjs');
+const { T, flickInputs, reseed, rndCalls, bot, ruckBeforeUseIt, getPastBefore } = await import('./harness.mjs');
+flickInputs();   // its pins are older than the runner's moves (MOVES.run, 24 Dec 2026)
 const before = fn => ruckBeforeUseIt(getPastBefore(fn));   // the ruck as it was before Use It and a won Get Past's old exit (MOVES.past off), both 19 Dec 2026
 const X = T.teams, S = T.space, STEP = T.STEP, M = () => T.M;
 let passed = 0, failed = 0;

@@ -109,7 +109,7 @@ function s3Cast(c, t, P) {
     else { T.acts.push([[null, ST.sprawl[0], ST.sprawl[1], ST.sprawl[2]], f*3]); T.yaw -= side*0.5*r3Smooth(f); }
     T.down = r3Smooth((f - 0.2)/0.8); T.dist = Math.min(T.dist, T.held + 0.3);
   };
-  const fend = (K, SK, side) => { const w = r3Smooth((hit + 0.16)/0.12)*r3Smooth((0.44 - hit)/0.14); K.acts.push([[(side > 0 ? SK.fend : SK.fendFlip)[0], (side > 0 ? SK.fend : SK.fendFlip)[0]], 0, w, w*0.25]); if (w > 0.4) K.tuck = side > 0 ? 'L' : 'R'; };
+  const fend = (K, SK, side) => { if (runNoHand()) return; const w = r3Smooth((hit + 0.16)/0.12)*r3Smooth((0.44 - hit)/0.14); K.acts.push([[(side > 0 ? SK.fend : SK.fendFlip)[0], (side > 0 ? SK.fend : SK.fendFlip)[0]], 0, w, w*0.25]); if (w > 0.4) K.tuck = side > 0 ? 'L' : 'R'; };
   const men = [[c.U, U], [c.O, O]], ball = { by:c.kind === 'tackle' || c.kind === 'block' ? 1 : 0 };
   let R = null;
   if (P.r) { R = { x:P.r.x, y:P.r.y, yaw:c.kind === 'block' ? A + Math.PI : A, acts:[], dist:run(P.r, from.r), solid:true }; if (c.kind === 'block') R.yaw = Math.PI; men.push([c.R, R]); }
@@ -358,7 +358,7 @@ function s3RuckFrame(S, t) {
   const cam = { eye, at:[ox, 0.62 + 0.25*gone, oy], fov:0.74 };
   return { men, ball, ...s3Axis(who, ball, 1, t, null), held:1, cam, way:[d, side], keep:-1, time:t, cheer:won ? 0.15 + 0.85*r3Smooth((t - 1.0)/0.3) : 0.3*r3Smooth((t - 0.6)/0.3), who:{ T, J } };
 }
-function s3End() { if (!S3.ruck) return; S3.ruck = null; document.body?.classList?.remove('md-watching'); for (const inp of inputs) { inp.aPressed = inp.bPressed = inp.cPressed = false; inp.flick = 0; } }   // a tap that skipped it is not a pass
+function s3End() { if (!S3.ruck) return; S3.ruck = null; document.body?.classList?.remove('md-watching'); for (const inp of inputs) { inp.aPressed = inp.bPressed = inp.cPressed = false; inp.flick = 0; inp.pk = inp.gest = null; } }   // a tap that skipped it is not a pass
 /* A frame of it, from the game's own loop: true while the world holds. A press skips it; a pause, or a phone that can't draw it, ends it */
 /* The buttons are out of sight while it shows, so a tap or a click anywhere is the press that skips it. No control hears that one: it is not a pass, a kick or a sprint held down.
    A thumb put down on the stick's side still takes the stick (as zone's own pointerdown does, src/input-touch.js): it is steering when the scene ends, not dead until it lifts. */

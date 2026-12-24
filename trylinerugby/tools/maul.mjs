@@ -17,7 +17,8 @@ import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { resultsServe } from './results-serve.mjs';
-const { T, inputs, rndCalls, reseed, bot, maulBot, fire, padStub } = await import('./harness.mjs');
+const { T, flickInputs, inputs, rndCalls, reseed, bot, maulBot, fire, padStub } = await import('./harness.mjs');
+flickInputs();   // its pins are older than the runner's moves (MOVES.run, 24 Dec 2026)
 const D = T.debug, X = T.teams, C = T.contact, K = T.kick, STEP = T.STEP, M = () => T.M, inp = inputs[0], $ = id => document.getElementById(id);
 const L = T.maul, MAUL = L ? L.MAUL : null;
 const hyp = Math.hypot, clamp = (v, a, b) => v < a ? a : v > b ? b : v, dirOf = t => t === 0 ? 1 : -1, near = (a, b, e) => Math.abs(a - b) <= e;
@@ -489,7 +490,7 @@ done('8 cards');
 begin('off');
 {
   const child = env => spawnSync(process.execPath, [fileURLToPath(import.meta.url), '--pins'], { env:{ ...process.env, ...env }, encoding:'utf8', maxBuffer:8 << 20 });
-  const K = { KNOCK:'{"on":false}', CALLS:'{"on":false}', CHASE:'{"on":false}', RUCKPICK:'{"on":false}', SPACE:'{"on":false}', PASS_LEN:'{"on":false}', MOVES:'{"past":{"on":false}}' };   // and the hold setting the pass's length (PASS_LEN, 2026-12-19) and a won Get Past's hand-back (MOVES.past, 2026-12-19): every pin here is older   // the knock-ons (src/knock.js, 2026-11-11), the possession calls (src/calls.js, 2026-11-13), the kick chase (src/chase.js, 2026-11-13) and the ruck picker (1.10.1, RUCKPICK in src/duels.js) off in all three: 20cbcaf exactly, so the maul's own proof stands as it was pinned
+  const K = { KNOCK:'{"on":false}', CALLS:'{"on":false}', CHASE:'{"on":false}', RUCKPICK:'{"on":false}', SPACE:'{"on":false}', PASS_LEN:'{"on":false}', MOVES:'{"past":{"on":false},"run":{"on":false}}' };   // and the hold setting the pass's length (PASS_LEN, 2026-12-19) and a won Get Past's hand-back (MOVES.past, 2026-12-19): every pin here is older   // the knock-ons (src/knock.js, 2026-11-11), the possession calls (src/calls.js, 2026-11-13), the kick chase (src/chase.js, 2026-11-13) and the ruck picker (1.10.1, RUCKPICK in src/duels.js) off in all three: 20cbcaf exactly, so the maul's own proof stands as it was pinned
   // Replay the historical fingerprints with their original set-piece balance.
   const DIFF = JSON.stringify({
     1: { scrumCpu:0.72, lineSigma:0.12, lineContest:0.65 },

@@ -11,7 +11,7 @@ const ART_BAKES = 6;                                        // pictures tinted i
 const ART_CLIPS = ['idle', 'carryidle', 'run', 'sprint', 'carry', 'pass', 'sidestep', 'tackle', 'fall', 'lying', 'getup', 'crouch', 'catch', 'reach', 'bind', 'land', 'place', 'kick'];
 const ART_STEP_T = 0.36;                                    // the Side Step's six pictures play over this long. The move itself is unchanged: its push has already landed
 const ART_STEP = new WeakMap();                             // who stepped, when and which way across the pitch: render-only, off the player object
-const artStepped = (p, side) => { ART_STEP.set(p, { at:M.rt, s:side }); };
+const artStepped = (p, side, kind) => { ART_STEP.set(p, { at:M.rt, s:side, kind }); };   // kind: a goose step or a dummy (src/running-moves.js); nothing for the Side Step
 const ART = { state:'idle', gen:0, man:null, pages:[], classes:{}, map:new Map(), sheets:0, tick:0, next:1, epoch:0, baked:0, bakeMs:0, scratch:null, sg:null, img:null, luts:new Map(), frames:new WeakMap(), dmaps:new Map(), emaps:new Map(), last:null, promise:null };
 const artReady = () => ART.state === 'ready';
 function artInstall(man, pages) {                           // a parsed players.json and its decoded pages: [{ w, h, data }]
@@ -508,7 +508,9 @@ function artPose(cam, p, s, k, tackler, carrier, sp, spr) { // the clip and fram
       const u = M.rt - s.passAt; clip = 'pass'; side = s.passSide; frame = u < 0.05 ? 0 : u < 0.14 ? 1 : 2;
       artTrack(s, sp, p, man.stride.run);
     } else if (stepU >= 0 && stepU < ART_STEP_T) {            // the feint, the plant and the step: its own clock, because a stride can't tell the story in 0.36s
-      clip = 'sidestep'; side = step.s; frame = Math.floor(stepU/ART_STEP_T*6);
+      if (step.kind === 'goose') { clip = 'kick'; frame = [1, 2, 2, 1, 0, 0][Math.floor(stepU/ART_STEP_T*6)]; }   // the goose step: a straight leg flung out in front (src/running-moves.js)
+      else if (step.kind === 'dummy') { clip = 'pass'; side = step.s*(cam.r.y*(fx*cam.u.x + fy*cam.u.y) - cam.u.y*(fx*cam.r.x + fy*cam.r.y)) > 0 ? 1 : -1; frame = [0, 1, 1, 1, 0, 0][Math.floor(stepU/ART_STEP_T*6)]; }   // the pass shown to that side, then the ball brought back
+      else { clip = 'sidestep'; side = step.s; frame = Math.floor(stepU/ART_STEP_T*6); }
       artTrack(s, sp, p, man.stride.run);
     } else if (carrier) {
       if (k || sp >= 0.6) { clip = 'carry'; frame = artTrack(s, sp, p, man.stride.run*sc); }

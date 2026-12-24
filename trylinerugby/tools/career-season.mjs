@@ -12,7 +12,8 @@
 // measured at 844x390 and 667x375 (SHOTS=<dir> also writes them as PNGs).
 // node tools/career-season.mjs   Exits 1 on any failure. NO_BROWSER=1 skips the screens.
 process.env.SEED ??= '41';
-const { T, reseed, bot, duelBot, kickBot, dropBot, scrumBot, lineBot } = await import('./harness.mjs');
+const { T, flickInputs, reseed, bot, duelBot, kickBot, dropBot, scrumBot, lineBot } = await import('./harness.mjs');
+flickInputs();   // its careers were tuned on the bot's matches with the old flick (MOVES.run, 24 Dec 2026)
 const { readGameSource } = await import('./source.mjs');
 const fs = await import('node:fs'), path = await import('node:path'), http = await import('node:http');
 const { createRequire } = await import('node:module'), { execFileSync } = await import('node:child_process'), { fileURLToPath } = await import('node:url');
