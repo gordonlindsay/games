@@ -52,6 +52,7 @@
   "club-boards.js",
   "club-money.js",
   "club-market.js",
+  "club-history.js",
   "club.js",
   "club-call.js",
   "traits.js",
@@ -107,6 +108,7 @@
   "ui-club.js",
   "ui-club-call.js",
   "ui-club-market.js",
+  "ui-club-history.js",
   "native.js",
   "offline-client.js",
   "boot.js"

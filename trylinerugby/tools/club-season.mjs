@@ -301,12 +301,12 @@ const botRuns = {};
   const html = read('index.html'), hub = (html.match(/<section class="screen" id="s-club"[\s\S]*?<\/section>/) || [''])[0];
   const tiles = [...hub.matchAll(/<button[^>]*id="(cb-[a-z0-9-]+)"/g)].map(m => m[1]).filter(id => !['cb-back', 'cb-reset', 'cb-play'].includes(id));
   ok(hub && tiles.length <= 5 && /id="cb-play"/.test(hub), `the hub: Next and ${tiles.length} tiles (${tiles.join(' ')}), at most 5`);
-  const ui = read('src/ui-club.js') + read('src/ui-club-market.js'), ids = [...new Set([...html.matchAll(/<section class="screen" id="s-(?:club|manage)[\s\S]*?<\/section>/g)].flatMap(m => [...m[0].matchAll(/<button[^>]*id="([a-z0-9-]+)"/g)].map(x => x[1])))];
+  const ui = read('src/ui-club.js') + read('src/ui-club-market.js') + read('src/ui-club-history.js'), ids = [...new Set([...html.matchAll(/<section class="screen" id="s-(?:club|manage)[\s\S]*?<\/section>/g)].flatMap(m => [...m[0].matchAll(/<button[^>]*id="([a-z0-9-]+)"/g)].map(x => x[1])))];
   const held = ids.filter(id => ui.includes(`clubTap('${id}'`) || (ui.indexOf(`$('${id}').addEventListener('click', e =>`) >= 0 && ui.slice(ui.indexOf(`$('${id}').addEventListener('click', e =>`), ui.indexOf(`$('${id}').addEventListener('click', e =>`) + 220).includes('careerTapEarly')));
   const loose = ids.filter(id => !held.includes(id) && !['mg-back'].includes(id));
   ok(ids.length >= 14 && !loose.length, `every new button is held as its screen comes up (careerTapEarly): ${held.length} of ${ids.length}${loose.length ? '; not: ' + loose.join(' ') : ''} (Manage's Back is the home's, as every screen's Back to Menu)`);
   const backs = [...html.matchAll(/<section class="screen" id="(s-(?:club|manage)[a-z-]*)"[\s\S]*?<\/section>/g)].map(m => [m[1], /data-back/.test(m[0])]);
-  ok(backs.length === 7 && backs.every(b => b[1]), `every screen has a Back that Escape and a controller's B reach: ${backs.map(b => b[0] + (b[1] ? '' : ' (none)')).join(' ')}`);
+  ok(backs.length === 9 && backs.every(b => b[1]), `every screen has a Back that Escape and a controller's B reach: ${backs.map(b => b[0] + (b[1] ? '' : ' (none)')).join(' ')}`);
   const css = read('styles.css');
   ok(/\.cb-tbl[^{]*\{[^}]*max-height/.test(css) && /\.ci-hist[^{]*\{[^}]*max-height/.test(css) && /\.cw-clubs|#cw-clubs|\.cn-clubs/.test(css), 'lists capped at about 12 rows, the rest a scroll away: the table, the seasons and the trophies');
   // the iPhone: six free league games in season 1, then the Full Game with the club kept
@@ -404,7 +404,7 @@ await (async () => {
       ok(await page.evaluate(() => document.querySelector('#hf-to [data-to="season"]').getAttribute('aria-pressed') === 'true'), `${kind}: Skip Ahead's End of Season, tapped, is picked`);
       await step('hf-go', 's-coach-skipped');
       await step('hg-go', 's-club-end');
-      await step('cv-go', 's-coach-close');
+      await step('cv-go', 's-club-paper'); await step('cp-go', 's-coach-close');
       const youth = await page.evaluate(() => ({ list:document.querySelectorAll('#s-coach-close .hy-u20s, #s-coach-close .hy-up').length, labels:[...document.querySelectorAll('#hy-body .lbl')].map(e => e.textContent) }));
       ok(!youth.list && youth.labels.join() === 'Retired,Academy', `${kind}: a club's close season has its own retirements and academy, not the nation's Under-20s (${youth.labels.join(', ')})`);
       await step('hy-go', 's-club');
@@ -449,7 +449,7 @@ await (async () => {
       await tap(page, 'cb-back'); await tap(page, 'mg-nation'); const from = await shown(page); went.push(`${from}>${await esc()}`);
       ok(!went.includes('!') && went[went.length - 1] === 's-coach-new>s-manage', `Escape on Head Coach's screens goes Back: ${went.join(' ')}`);
       // the close season's Back is Back to Manage, the club's card in focus (the review of Club 2: it went to the home)
-      await page.evaluate(() => { const C = window.__tryline.club; C.mode = true; let g = 0; while (C.job.stage === 'tests' && g++ < 80) window.__tryline.coach.sim(); C.advance(); C.hubOpen(); });
+      await page.evaluate(() => { const C = window.__tryline.club; C.mode = true; let g = 0; while (C.job.stage === 'tests' && g++ < 80) window.__tryline.coach.sim(); C.advance(); C.paperGo(); });
       const close = await shown(page), label = await page.evaluate(() => document.getElementById('hy-back').textContent); await tap(page, 'hy-back');
       const back = await shown(page), on = await page.evaluate(() => (document.querySelector('.padfocus') || {}).id);   // the ring, where a controller's next press lands
       ok(close === 's-coach-close' && label === 'Back to Manage' && back === 's-manage' && on === 'mg-club', `the close season's "${label}" goes to ${back}, on ${on}`);

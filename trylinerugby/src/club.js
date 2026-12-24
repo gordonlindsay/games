@@ -122,7 +122,7 @@ function clubNew(o = {}) {
   if (Number.isInteger(o.year)) w.year = clamp(o.year, 1, 999);
   const job = { ...w, county:typeof o.county === 'string' ? o.county.slice(0, 8) : null, stage:'tests', round:0, pool:[], nid:0, squad:[], sheet:null, pref:{ c:null, k:null },
     layer:'play', live:null, skip:clubSkipClean(null), talk:hcTalkClean(null), board:{ target:null, strikes:0, since:0 }, report:null, offers:null,
-    totals:{ tests:0, won:0, drawn:0, lost:0, debuts:0 }, trophies:[], jobs:[], from:w.year, uw:0, offered:false };   // uw, offered: Union Watch and the Call (Club 3, src/club-call.js)
+    totals:{ tests:0, won:0, drawn:0, lost:0, debuts:0 }, trophies:[], jobs:[], from:w.year, uw:0, offered:false, hist:clubHistNew() };   // uw, offered: Union Watch and the Call (Club 3, src/club-call.js)
   clubSquadNew(job);
   clubMoneyNew(job);                                   // a new club's money, waiting for its season or not
   if (o.wait) clubSeasonWait(job); else clubSeasonOpen(job);
@@ -140,9 +140,10 @@ function clubStart(o) {                                // Take the Job (or Found
   return job;
 }
 function clubEnd() { if (practice) return; clubJob = null; hcLast = null; save(); }   // Start Fresh: a national job the Call gave plays on, still joined, and the next club shares its season (the owner, 23 Dec 2026; clubJoinAt, src/club-call.js)
+const clubSquadSeed = (seed, year) => (seed ^ Math.imul(year + 7, 0x9E3779B1)) >>> 0;   // a new squad's own seed: the year you took over
 /* A new squad for the club the job now has: 21 men about its row, from the seed and the year (a new club after the sack, new men). */
 function clubSquadNew(job) {
-  const { men, nid } = hcPoolNew(clubNat(job, clubRowOf(job, job.id)), (job.seed ^ Math.imul(job.year + 7, 0x9E3779B1)) >>> 0);
+  const { men, nid } = hcPoolNew(clubNat(job, clubRowOf(job, job.id)), clubSquadSeed(job.seed, job.year));
   job.pool = men; job.nid = nid; job.squad = men.map(m => m.id); job.sheet = null; delete job.away; job.pref = { c:null, k:null }; job.live = null;
 }
 /* The squad is the whole pool, less the men called up for the next game (a Test week at the top two levels, clubCalledUp, src/club-call.js):
@@ -277,6 +278,7 @@ function clubAdvance() {
   if (out.champion) { job.trophies = [...job.trophies, { kind:'league', year:job.year, name:String(clubDiv(out.k).name).slice(0, 24).trim() }].slice(-CLUBJ.trophies); hcLocker('champ'); }
   const was = job.id;
   if (typeof clubUwOn === 'function') clubUwOn(job, out);   // Union Watch (src/club-call.js)
+  if (out.verdict !== 'sack') clubHistSeason(job, out);   // the finish and the season-end paper (src/club-history.js)
   clubMoneyClose(job, out);                            // the prize money in, the season's ledger kept as last season's (src/club-money.js)
   if (out.verdict !== 'sack') clubContractsRun(job);   // a year off every contract
   clubSeasonEnd(job);                                  // the world: the year on, the chain moved, your line in the history
@@ -284,7 +286,7 @@ function clubAdvance() {
     job.jobs = [...(job.jobs || []), { id:was, name:clubTeam(job, was).name, from:job.from || 1, to:out.year, why:'sack' }].slice(-CLUBJ.jobs);
     job.offers = clubSackOffers(job); job.stage = 'sacked'; job.report = { year:out.year, retired:[], academy:[] };
   } else {                                             // the players' year, then the contracts that have run out, the assistant's choices ready
-    clubYearEnd(job); clubContractsOpen(job);
+    clubYearEnd(job); clubHistPaper(job); clubContractsOpen(job);
     if (typeof clubCallCheck === 'function') clubCallCheck(job, out);   // the Call, at 100 (src/club-call.js)
   }
   hcLast = null;
@@ -305,7 +307,7 @@ function clubSackOffers(job) {
 function clubTake(id) {
   const job = clubJob;
   if (practice || !job || job.stage !== 'sacked' || !(job.offers || []).includes(id)) return false;
-  job.id = id; job.offers = null; job.from = job.year;
+  job.id = id; job.offers = null; job.from = job.year; job.hist = clubHistNew();   // the new club's own history
   job.board = { target:null, strikes:0, since:0 };
   clubSquadNew(job);
   clubMoneyNew(job);                                   // the new club's own money
@@ -328,13 +330,13 @@ function clubYearEnd(job) {
     const crowded = () => job.pool.length > HC.pool;
     for (const m of job.pool.slice()) {
       const age = m.age + 1, go = rnd() < (age >= 34 ? 1 : HC.retire[age] || 0) || (age >= HC.old && m.st === 0 && !(m.c > 0) && crowded() && rnd() < 0.5);
-      if (go && job.pool.length > HC.xi) { retired.push(hcRetiredOf(m)); job.pool.splice(job.pool.indexOf(m), 1); }
+      if (go && job.pool.length > HC.xi) { clubHistLeft(job, m); retired.push(hcRetiredOf(m)); job.pool.splice(job.pool.indexOf(m), 1); }
     }
     let n = Math.max(HC.academy[0] + (rnd() < 0.5 ? 1 : 0), HC.pool - job.pool.length);
     while (job.pool.length + n > HC.max) {
       const m = job.pool.filter(x => x.age + 1 >= HC.peak + 5 && !(x.c > 0) && !x.hf).sort((a, b) => a.st - b.st || b.age - a.age || hcOverall(a) - hcOverall(b))[0];
       if (!m) { n = Math.max(0, HC.max - job.pool.length); break; }
-      retired.push(hcRetiredOf(m)); job.pool.splice(job.pool.indexOf(m), 1);
+      clubHistLeft(job, m); retired.push(hcRetiredOf(m)); job.pool.splice(job.pool.indexOf(m), 1);
     }
     for (const m of job.pool) hcDevelop(m, row);
     if (job.talk) job.talk.v = 0;
@@ -350,7 +352,9 @@ function clubNewSeason() {                             // Start Season N on the 
   if (practice || !job || job.stage !== 'close' || !clubOpen() || (typeof clubSeasonReady === 'function' && !clubSeasonReady(job))) return false;
   const both = typeof clubLinked === 'function' && clubLinked() && headCoach.stage === 'close';   // both jobs: the nation's year starts with it (Club 3)
   if (both && typeof storeHas === 'function' && !storeHas('coach')) return false;   // never the club's season without the nation's year
+  clubHistRead(job);                                   // a paper never opened goes with the summer
   clubContractsDone(job);                              // renewed, or gone
+  clubHist(job).left = null;                           // the paper tells who left in the season or retired at its end, never last summer's
   clubMarketShut(job);                                 // the summer's signings and sales on the other clubs' strength (Club 5)
   clubSeasonOpen(job); job.offered = false;
   if (both) hcNewYearOwn();
@@ -478,6 +482,7 @@ function clubSkip(to, stops) {
         mine = { w:0, d:0, l:0 };
         if ((to === 'game' || to === 'season') && steps) break;   // stopped on the season's end screen, its verdict to see
         if (!clubAdvance()) { stopAt('locked'); break; }
+        clubHistRead(job);                             // the summary tells the seasons a skip plays, not the paper
         if (o.verdict === 'sack') { stopAt('sack'); break; }
         if (job.offered) stopAt('call');                // the Call: always (Club 3)
         if (o.verdict === 'warn') stopAt('warn');
@@ -570,6 +575,7 @@ function cleanClub(c) {
       job.jobs.push({ id:j.id, name, from:hcIntOf(j.from, 1, 9999) ?? 1, to:hcIntOf(j.to, 1, 9999) ?? 1, why:j.why === 'sack' ? 'sack' : 'left' });
     }
     clubLeft(job, (Array.isArray(c.ex) ? c.ex : []).filter(s => typeof s === 'string' && s && s.length <= 24));   // the names of those who left lately (Club 5)
+    clubHistClean(job, c);                             // the records, the Hall of Fame and the paper (src/club-history.js)
     clubMoneyClean(job, c, c.pool);                    // the money and each player's contract (Club 4; a save from before it: a new club's)
     if (stage === 'tests' || stage === 'done') {
       // the round worked out again from the results: the first game of yours with none, so a save out of step never replays or skips one

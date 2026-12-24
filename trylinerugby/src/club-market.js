@@ -205,7 +205,7 @@ function clubSignNow(job, x) {                         // the signing itself, on
   const M = clubMarketMine(job), id = ++job.nid;
   const m = { ...x.m, id, sk:x.m.sk.slice(), ...hcManNew(), pk:hcPeakOf(job.seed, id), c:x.years, w:x.wage, jn:job.year, yr:job.year };   // yr: his first season here is the one about to start (Seasons at the Club)
   job.pool.push(m); M.gone.push([x.id, id]);
-  if (x.fee) clubBook(job, 'buys', x.fee);
+  if (x.fee) { clubBook(job, 'buys', x.fee); clubHistFee(job, 'paid', x.fee); }
   if (x.club) clubMarketMove(M, x.club, -x.share);
   clubSquadSync(job);
   return m;
@@ -245,7 +245,7 @@ function clubBidAccept(id) {
   if (!b || clubBidWhy(job)) return false;
   const M = clubMarketMine(job), row = clubRowOf(job, b.club), its = { pos:b.m.pos, sk:HC_KEYS.map((k, i) => hcPts(abilityOf(row, k) + HC_PROFILE[b.m.pos][i])) };
   clubMarketFreed(job, b.m); clubMarketMove(M, b.club, clubShareOf(b.m.pos, clubManVal(b.m) - clubManVal(its)));
-  clubBook(job, 'sales', b.amount);
+  clubBook(job, 'sales', b.amount); clubHistFee(job, 'got', b.amount); clubHistLeft(job, b.m);
   job.pool.splice(job.pool.indexOf(b.m), 1);
   if (job.pref) for (const k of ['c', 'k']) if (job.pref[k] === id) job.pref[k] = null;
   clubSquadSync(job);

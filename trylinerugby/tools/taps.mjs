@@ -65,7 +65,9 @@ const SEEDS = {
   // (the swap, 22 Dec 2026) the same close season with the squad full: Promote brings up Make Room, whose rows a double tap must not press
   coachFull:"const H = T.coach; H.start({ nat:'ENG', cat:'men', seed:1 }); H.announce(H.squadPick(H.get())); while (H.get().stage === 'tests') H.sim(); H.advance(); H.announce(); while (H.get().stage === 'tests') H.sim(); H.advance(); const j = H.get(); H.academy(j, H.nation(j), H.HC.max - j.pool.length); H.hub()",
   // (Club 5, 23 Dec 2026) a club's close season, and its transfer market; mapped one press deep, the hub beyond is club-call's
-  clubClose:`${CLUB_SUMMER} C.hubOpen()`,
+  clubClose:`${CLUB_SUMMER} C.paperGo()`,
+  clubPaper:`${CLUB_SUMMER} C.hubOpen()`,   // the season's paper and the club's history (24 Dec 2026)
+  clubHistory:`${CLUB_SUMMER} C.histOpen()`,
   clubMarket:`${CLUB_SUMMER} C.marketOpen()`,
   half:"T.debug.openTeams('quick'); document.getElementById('t-go').click(); await new Promise(r => setTimeout(r, 1500)); document.getElementById('md-skip').click(); T.debug.showBreak('half')",   // the intro over, as it is 40 minutes in (its Skip intro, 3.8s long, was still up)
 };

@@ -96,3 +96,9 @@ After Club 5, signings (23 December 2026):
 - **The board:** when the target is promotion, a warning for your place needs five places short, not three. Other targets are unchanged.
 - **Waiting bids:** Start Season mentions them, as it does players leaving, on the nation's screen too with both jobs.
 - **Money warning:** Sign says when the season will probably end in the red.
+
+## Answers of 24 December 2026
+
+- **Club history first:** the records, the Hall of Fame and the season-end paper come before Club 6. The wireframes were approved as drawn.
+- **Watch, later:** a Decisions setting for how much plays itself (full auto, key moments, or moments as decisions). Watch's "Key Moments" speed becomes "Highlights" with it. Layout approved, to be built after club history and Club 6.
+- **Lineouts from a corner kick** stay at 86%.

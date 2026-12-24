@@ -616,6 +616,16 @@ Each item below is one pull request. I merge each one only after its checks are 
   - Start Season says how many unanswered bids end.
   - Sign says "Season Likely to End in the Red" where the money, guessed at the place halfway between the seven's rank and mid-table, ends a quarter of W or more below nothing (`clubRedAhead`). Over 3,088 second seasons across every starting club of eight leagues it was said of 16, all 16 rightly, and 179 of the rest (6%) ended in the red, nearly all by finishing low.
 
+### Club history (between Club 5 and Club 6, the owner's decision of 24 December 2026)
+
+- **Where:** a History button on the club's page (Records and Hall of Fame), and a season-end paper after the board's verdict. The rules are `src/club-history.js`, the screens `src/ui-club-history.js`, the check `tools/club-history.mjs`.
+- **Records:** most games, tries, tackles and goals for you; biggest win, longest unbeaten run, highest finish (the level first, then the place), highest fee paid and received. The first to a mark keeps it.
+- **Only games for you count.** A new squad's players arrive with games already behind them, so theirs under you are counted apart.
+- **Hall of Fame:** the best three at each shirt of those who left after 40 games or more, by five a try, two a goal, one a tackle.
+- **The paper:** once a season, kept until Continue, none after the sack and none for a season Skip Ahead plays on past. It names who left during the season or retired at its end.
+- **It changes nothing:** no random draw, and nothing in the match, the money, the market or the board reads it. A new club after the sack starts afresh.
+- **Older saves:** filled in from what they hold. Past fees, past results and players already gone were never saved, so they stay blank.
+
 ### PR 11: Club 6, staff and ground
 - **Effects in club.js and club-money.js:**
   - `staff {sc, md, me, co}` 1 to 3, one step per close season;
