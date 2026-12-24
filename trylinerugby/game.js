@@ -15565,8 +15565,8 @@ const matchMild = () => !!(M && (M.kids || catOf(M.nat[0]) === 'minis'));   // a
 function tag(text, x, y, o) {                              // o: a possession call's extras (src/calls.js): k its side's colour, call, p the man it follows
   if (M.auto) return;
   if (!(o && o.call)) st('tag_' + text);                  // a possession call is counted as a call (call_*, src/calls.js), not as a tag
-  const c = M.ball.carrier, who = !o && c && c.x === x && c.y === y && ringed(c) ? c : null;   // the word of the man a person runs goes with him, clear of his marker (drawTags)
-  M.tags.push(o ? { text, x, y, t:0, ...o } : { text, x, y, t:0, who });
+  const c = M.ball.carrier, man = !o && c && c.x === x && c.y === y && ringed(c) ? c : null;   // the word of the man a person runs goes with him, clear of his marker (drawTags)
+  M.tags.push(o ? { text, x, y, t:0, ...o } : { text, x, y, t:0, man });
   while (M.tags.length > 2) { const i = M.tags.findIndex(t => !callFresh(t)); M.tags.splice(i < 0 ? 0 : i, 1); }   // at most two: the oldest goes, but a call in its time never makes way for a tag (src/calls.js)
 }
 function impact(x, y) { M.fx.push({ x, y, t:0 }); }
@@ -17151,7 +17151,7 @@ const MOVES = {
   run:{ on:true, push:0.65, cone:0.8, ease:0.35, tap:0.22, gap:0.25, since:0.10, look:0.6, cd:1.5, thumb:{ still:14, settle:0.08, stop:0.12, past:8 }, feet:0.87, mild:{ tap:0.30, gap:0.40, cost:0.5, feet:0.95 },
     goose:{ range:8, cos:0.6, moving:3, beat:[0.8, 0.65, 0.5], pace:0.05, wf:0.6, tcd:0.5, stutter:0.16, slow:0.75, risk:1.25, burst:1.10, secs:0.9 },
     hand:{ reach:3, hold:0.6, secs:0.5, late:0.4, odds:0.6, pow:0.06, slow:0.92, risk:1.2 },
-    step:{ push:5, line:[1.2, 4.5], wide:1.4, beat:[0.7, 0.55, 0.4], wf:0.4, tcd:0.25, into:0.4, risk:1.4, slow:0.88, secs:0.6 },
+    step:{ push:5, tire:0.75, line:[1.2, 4.5], wide:1.4, beat:[0.7, 0.55, 0.4], wf:0.4, tcd:0.25, into:0.4, risk:1.4, slow:0.88, secs:0.6 },
     dummy:{ slow:0.85, risk:1.15, secs:0.5 },
     fade:[0.03, 0.12, 0.18], wary:{ secs:6, see:20, keep:[0.9, 0.25, 0.1], burst:[1, 0.25, 0] } },
   past:{ on:true, ahead:0.5, sep:1.0, ramp:0.5, fwd:true },
@@ -17168,7 +17168,12 @@ const MOVES = {
    then x`burst` for `secs`. Hand-Off: for `secs` a tackle from the front or side is x`odds`, less `pow` a point of Power; from behind, or
    for `late` s after it with nobody beaten, x`risk`. Side Step: MOVES.step's odds and time, a `push` m/s dart; the man on his line may
    be beaten, and one more than `into` m to the side he steps to tackles at x`risk`. Dummy: MOVES.dummy's sale, to a man on that side;
-   unsold, x`slow` and x`risk`. MOVES='{"run":{"on":false}}' is the old inputs above for everyone, draw for draw. */
+   unsold, x`slow` and x`risk`.
+   fade: what a move gains, never what it costs, shrinks by up to this much, by the runner's level, over the match (runFade). The Side
+   Step's dart does most of its work, so it loses `tire` of that; losing it all, the whole move lost twice what the others do.
+   wary: a computer-run defender within `see` m of a Goose Step falls for the next inside `secs` s `keep` as often, and the runner has
+   `burst` of its burst, by the runner's level. Neither on Kids, Minis or in a Skill Game.
+   MOVES='{"run":{"on":false}}' is the old inputs above for everyone, draw for draw. */
 /* MOVES.past: how a won Get Past hands back (19 Dec 2026, the owner, build 14: "Line breaks jolt the player too far forward from the
    line"; his fix, "put him back just past the tackler and build the burst of speed up over about half a second, instead of placing him
    well ahead and snapping his speed"). The tackler goes down where the close-up met him, as before; the runner comes back on his own
@@ -18760,7 +18765,7 @@ function sideStep(c, j, s) {                               // the carrier steps 
   sfx('whoosh'); buzz(15, c.team);
   artStepped(c, s);                                        // the art's feint: render-only, nothing else reads it
 }
-function dummyPass(c, r, e = 1) {                                 // c shows a pass to r and keeps the ball: the nearest standing AI defender ahead may buy it. False when there is nobody to sell
+function dummyPass(c, r, e = 1) {                          // c shows a pass to r and keeps the ball: the nearest standing AI defender ahead may buy it, e of the time he would (runFade). False when there is nobody to sell
   const K = MOVES.dummy, t = c.team, d = dirOf(t);
   if (!r) return false;
   let q = null, bd = K.range[1];
@@ -19038,7 +19043,7 @@ const runTime = k => (matchMild() ? MOVES.run.mild[k] : MOVES.run[k]);      // t
    time's. And "goose step yes fall but depending on difficulty": a defender who has seen a Goose Step in the last `wary.secs` falls for the
    next `wary.keep` as often, by level; forgotten at half time. Neither on Kids and Minis or in a Skill Game, and hardly on Juniors. */
 const RUN_SAW = new WeakMap();                              // a defender: when he last saw a Goose Step, and in which half
-const runFade = c => (practice || matchMild() ? 0 : MOVES.run.fade[levelOf(c.team)]*clamp((M.half - 1 + M.clock/M.halfLen)/2, 0, 1));
+const runFade = c => (practice || matchMild() ? 0 : MOVES.run.fade[levelOf(c.team)]*clamp((M.half - 1 + Math.min(1, M.clock/M.halfLen))/2, 0, 1));   // a half's Last Play is still that half's end
 const runGain = (k, e) => 1 + (k - 1)*e;                    // odds or a pace, with e of its gain left
 const runStepWorth = c => { const r = runNow(c); return r && r.id === 'step' ? r.e : 1; };
 const runSaw = q => { const w = RUN_SAW.get(q); return !!w && w.half === M.half && M.dclock >= w.at && M.dclock - w.at < MOVES.run.wary.secs; };
@@ -19109,7 +19114,7 @@ function runGoose(c, r) {
 const paceOf = t => M.nat[t].pace;
 function runStep(c, r) {
   const K = MOVES.run.step, d = dirOf(c.team);
-  c.side = MOVES.step.side; c.vy += r.s*K.push*r.e;
+  c.side = MOVES.step.side; c.vy += r.s*K.push*runGain(r.e, K.tire);
   M.stats.steps = (M.stats.steps || 0) + 1; st('steps' + c.team);
   let q = null, bd = K.line[1];                            // the man committed on his line
   for (const o of runMen(c, K.line[1], o => (o.x - c.x)*d > 0 && Math.abs(o.y - c.y) < K.wide)) { const dd = dist(o, c); if (dd >= K.line[0] && dd < bd) { bd = dd; q = o; } }
@@ -28010,7 +28015,7 @@ function drawPlayer(p, r) {
   }
   if (ART_ARMS.p === p) passArms(p, sx, sy, r, kit);        // the follow-through after a pass (PASS_LEN)
 }
-function drawTags(dt, r, at) {                                 // on-pitch tags: chalk, outlined, rising 14px over 0.7s, fading over the last 0.25s, at most two
+function drawTags(dt, r, at) {                             // on-pitch tags: chalk, outlined, rising 14px over 0.7s, fading over the last 0.25s, at most two
   if (M.fx.length) {                                       // the Big Hit's impact ring grows from 0.3m to 1.6m over 0.22s
     for (const f of M.fx) { const u = clamp(f.t/0.22, 0, 1), [x, y] = toS(f.x, f.y); ctx.strokeStyle = `rgba(255,255,255,${(0.8*(1 - u)).toFixed(3)})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, (0.3 + 1.3*u)*V.s, 0, 7); ctx.stroke(); f.t += dt; }
     M.fx = M.fx.filter(f => f.t < 0.22);
@@ -28026,11 +28031,12 @@ function drawTags(dt, r, at) {                                 // on-pitch tags:
     y = Math.max(edge.top, y - 2.2*r - 14*u); x = clamp(x, edge.left, V.W - edge.right);
     /* The word of the man a person runs (24 Dec 2026): he runs up the screen as fast as it rises, so his pointer and the ball's marker sat on
        it. It goes with him, over that stack, or under or beside him where the banner, the scorebug or the other person's man is in the way,
-       by the possession call's own rules (callPlace, callSpot), and on the other side of him from such a call. */
-    const pt = at && t.who ? at({ p:t.who, x:t.x, y:t.y }) : null;
+       by the possession call's own rules (callPlace, callSpot). Two at once stand either side of him: a call keeps its place, then the older word. */
+    const pt = at && t.man ? at({ p:t.man, x:t.x, y:t.y }) : null;
     if (pt) {
-      const w = ((ctx.measureText(T_(t.text).toUpperCase()) || {}).width || 8*t.text.length) + 8, call = M.tags.find(o => o.call && o.p === t.who);
-      if (call && t.place !== 'under' && (call.place || 'over') !== 'under') t.place = 'under'; else if (!t.place) t.place = call ? 'over' : callPlace({ p:t.who }, pt, w, edge, at);
+      const w = ((ctx.measureText(T_(t.text).toUpperCase()) || {}).width || 8*t.text.length) + 8, first = M.tags.find((o, i) => (o.call ? o.p === t.man : o.man === t.man && i < M.tags.indexOf(t)));
+      if (!t.place) t.place = callPlace({ p:t.man }, pt, w, edge, at);
+      if (first && t.place === (first.place || 'over')) t.place = t.place === 'under' ? 'over' : 'under';
       const c = callSpot(t.place, pt, w, RM ? 0 : CALL_RISE*u, edge); x = c.x; y = c.y + 6;
     }
     ctx.globalAlpha = a; ctx.strokeText(T_(t.text).toUpperCase(), x, y); ctx.fillText(T_(t.text).toUpperCase(), x, y);
@@ -31515,7 +31521,7 @@ function renderBehind(dt) {
     ctx.beginPath(); ctx.moveTo(q.sx - hw, q.sy - hh); ctx.lineTo(q.sx + hw, q.sy + hh); ctx.moveTo(q.sx + hw, q.sy - hh); ctx.lineTo(q.sx - hw, q.sy + hh); ctx.stroke();
   }
   if (drill) { if (dd && dd.after) dd.after(cam, dt); dvBall(cam); } else if (BV.fade >= 1) bvBall(cam);
-  drawTags(dt, 0.95*cam.F/cam.back, t => bvCallAt(cam, t, plain));                         // its clocks must run; its impact ring stays a circle on the screen in this slice
+  drawTags(dt, 0.95*cam.F/cam.back, t => bvCallAt(cam, t, plain));   // its clocks must run; its impact ring stays a circle on the screen in this slice
   bvOverheads(cam, ctrls, plain);                            // the pointer, the ball's marker and the star, stacked over a man's head
   drawCalls(dt, t => bvCallAt(cam, t, plain));                // a possession call over that stack (src/calls.js)
   if (plain && cam.sideOn && M.phase === 'play' && b.state === 'held' && b.carrier) bvAttackMark(cam, b.carrier);

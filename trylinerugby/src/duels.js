@@ -98,7 +98,7 @@ const MOVES = {
   run:{ on:true, push:0.65, cone:0.8, ease:0.35, tap:0.22, gap:0.25, since:0.10, look:0.6, cd:1.5, thumb:{ still:14, settle:0.08, stop:0.12, past:8 }, feet:0.87, mild:{ tap:0.30, gap:0.40, cost:0.5, feet:0.95 },
     goose:{ range:8, cos:0.6, moving:3, beat:[0.8, 0.65, 0.5], pace:0.05, wf:0.6, tcd:0.5, stutter:0.16, slow:0.75, risk:1.25, burst:1.10, secs:0.9 },
     hand:{ reach:3, hold:0.6, secs:0.5, late:0.4, odds:0.6, pow:0.06, slow:0.92, risk:1.2 },
-    step:{ push:5, line:[1.2, 4.5], wide:1.4, beat:[0.7, 0.55, 0.4], wf:0.4, tcd:0.25, into:0.4, risk:1.4, slow:0.88, secs:0.6 },
+    step:{ push:5, tire:0.75, line:[1.2, 4.5], wide:1.4, beat:[0.7, 0.55, 0.4], wf:0.4, tcd:0.25, into:0.4, risk:1.4, slow:0.88, secs:0.6 },
     dummy:{ slow:0.85, risk:1.15, secs:0.5 },
     fade:[0.03, 0.12, 0.18], wary:{ secs:6, see:20, keep:[0.9, 0.25, 0.1], burst:[1, 0.25, 0] } },
   past:{ on:true, ahead:0.5, sep:1.0, ramp:0.5, fwd:true },
@@ -115,7 +115,12 @@ const MOVES = {
    then x`burst` for `secs`. Hand-Off: for `secs` a tackle from the front or side is x`odds`, less `pow` a point of Power; from behind, or
    for `late` s after it with nobody beaten, x`risk`. Side Step: MOVES.step's odds and time, a `push` m/s dart; the man on his line may
    be beaten, and one more than `into` m to the side he steps to tackles at x`risk`. Dummy: MOVES.dummy's sale, to a man on that side;
-   unsold, x`slow` and x`risk`. MOVES='{"run":{"on":false}}' is the old inputs above for everyone, draw for draw. */
+   unsold, x`slow` and x`risk`.
+   fade: what a move gains, never what it costs, shrinks by up to this much, by the runner's level, over the match (runFade). The Side
+   Step's dart does most of its work, so it loses `tire` of that; losing it all, the whole move lost twice what the others do.
+   wary: a computer-run defender within `see` m of a Goose Step falls for the next inside `secs` s `keep` as often, and the runner has
+   `burst` of its burst, by the runner's level. Neither on Kids, Minis or in a Skill Game.
+   MOVES='{"run":{"on":false}}' is the old inputs above for everyone, draw for draw. */
 /* MOVES.past: how a won Get Past hands back (19 Dec 2026, the owner, build 14: "Line breaks jolt the player too far forward from the
    line"; his fix, "put him back just past the tackler and build the burst of speed up over about half a second, instead of placing him
    well ahead and snapping his speed"). The tackler goes down where the close-up met him, as before; the runner comes back on his own

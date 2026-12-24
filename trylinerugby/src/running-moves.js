@@ -23,7 +23,7 @@ const runTime = k => (matchMild() ? MOVES.run.mild[k] : MOVES.run[k]);      // t
    time's. And "goose step yes fall but depending on difficulty": a defender who has seen a Goose Step in the last `wary.secs` falls for the
    next `wary.keep` as often, by level; forgotten at half time. Neither on Kids and Minis or in a Skill Game, and hardly on Juniors. */
 const RUN_SAW = new WeakMap();                              // a defender: when he last saw a Goose Step, and in which half
-const runFade = c => (practice || matchMild() ? 0 : MOVES.run.fade[levelOf(c.team)]*clamp((M.half - 1 + M.clock/M.halfLen)/2, 0, 1));
+const runFade = c => (practice || matchMild() ? 0 : MOVES.run.fade[levelOf(c.team)]*clamp((M.half - 1 + Math.min(1, M.clock/M.halfLen))/2, 0, 1));   // a half's Last Play is still that half's end
 const runGain = (k, e) => 1 + (k - 1)*e;                    // odds or a pace, with e of its gain left
 const runStepWorth = c => { const r = runNow(c); return r && r.id === 'step' ? r.e : 1; };
 const runSaw = q => { const w = RUN_SAW.get(q); return !!w && w.half === M.half && M.dclock >= w.at && M.dclock - w.at < MOVES.run.wary.secs; };
@@ -94,7 +94,7 @@ function runGoose(c, r) {
 const paceOf = t => M.nat[t].pace;
 function runStep(c, r) {
   const K = MOVES.run.step, d = dirOf(c.team);
-  c.side = MOVES.step.side; c.vy += r.s*K.push*r.e;
+  c.side = MOVES.step.side; c.vy += r.s*K.push*runGain(r.e, K.tire);
   M.stats.steps = (M.stats.steps || 0) + 1; st('steps' + c.team);
   let q = null, bd = K.line[1];                            // the man committed on his line
   for (const o of runMen(c, K.line[1], o => (o.x - c.x)*d > 0 && Math.abs(o.y - c.y) < K.wide)) { const dd = dist(o, c); if (dd >= K.line[0] && dd < bd) { bd = dd; q = o; } }

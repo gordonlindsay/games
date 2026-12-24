@@ -14,8 +14,8 @@ const matchMild = () => !!(M && (M.kids || catOf(M.nat[0]) === 'minis'));   // a
 function tag(text, x, y, o) {                              // o: a possession call's extras (src/calls.js): k its side's colour, call, p the man it follows
   if (M.auto) return;
   if (!(o && o.call)) st('tag_' + text);                  // a possession call is counted as a call (call_*, src/calls.js), not as a tag
-  const c = M.ball.carrier, who = !o && c && c.x === x && c.y === y && ringed(c) ? c : null;   // the word of the man a person runs goes with him, clear of his marker (drawTags)
-  M.tags.push(o ? { text, x, y, t:0, ...o } : { text, x, y, t:0, who });
+  const c = M.ball.carrier, man = !o && c && c.x === x && c.y === y && ringed(c) ? c : null;   // the word of the man a person runs goes with him, clear of his marker (drawTags)
+  M.tags.push(o ? { text, x, y, t:0, ...o } : { text, x, y, t:0, man });
   while (M.tags.length > 2) { const i = M.tags.findIndex(t => !callFresh(t)); M.tags.splice(i < 0 ? 0 : i, 1); }   // at most two: the oldest goes, but a call in its time never makes way for a tag (src/calls.js)
 }
 function impact(x, y) { M.fx.push({ x, y, t:0 }); }
