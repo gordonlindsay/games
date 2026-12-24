@@ -1862,7 +1862,7 @@ Controllers need HTTPS or localhost (the Gamepad API is off on an insecure page)
 
 | Push | Move | What it does | What it costs |
 |---|---|---|---|
-| Up, up | Goose Step | A stutter, then a burst (x1.13 for a second). A defender chasing or coming across may be left at half pace for 0.8s, more often with more Pace | A tackler square in front is not fooled, and holds x1.25 in the stutter |
+| Up, up | Goose Step | A stutter, then a burst (x1.10 for 0.9s). A defender chasing or coming across may be left at half pace for 0.6s, more often with more Pace | A tackler square in front is not fooled, and holds x1.25 in the stutter |
 | Down, down | Hand-Off | For half a second a tackle from the front or side holds x0.6, less 0.06 for each point of Power over theirs. One he breaks is a Hand-Off and he keeps his pace | Nothing from behind (x1.2). A little slower with the arm out, and x1.2 for 0.4s if nobody came |
 | Right, left | Side Step, left | A dart to that side: tackles hold x0.65 for 0.35s, and a man committed on his line may be left standing | Slower for half a second. Into a man on that side it is worth much less |
 | Left, right | Side Step, right | The same, the other way | |
@@ -1872,7 +1872,7 @@ Controllers need HTTPS or localhost (the Gamepad API is off on an insecure page)
 - **How it is read.** A push is the stick past 0.65 within about 37 degrees of a direction. The first may last 0.22s at most and the second must start within 0.25s of it, with the stick eased between them. The thumb may lift between the two. A key or d-pad button is a push while it is down. A direction held, a swerve through forward and a slow weave are steering.
 - **One at a time.** 1.5s between moves, whichever they are. He runs on with the pace he had before the pushes.
 - **Who has them.** Every level and every mode you carry the ball in (the owner, the same day: "Implement those controls for all"). Minis is tag rugby, so it has no Hand-Off ("Ok yes minis no handoff"): down twice does nothing there, at no cost, and How to Play and the hints leave it out. On Kids and Minis the first push may last 0.30s and the gap 0.40s, and every cost is halved (`mild`). Under rules with no fend (Junior in `src/data.js`, which no match plays yet) the Hand-Off is a gentle one: it keeps the nearest man off for 0.6s and nobody falls. The CPU makes none of them; its own step, its Hard dummy and the fend that happens by itself are as they were. In Two Player no draw ever wrong-foots the man the other player runs.
-- **A steadier runner.** The old flick went off by itself about 20 times a match whenever a runner swerved near a tackler. Without it a player who makes no move would lose more often, so a computer-run defender's tackle on your ringed carrier now holds x0.87 as often (`feet`).
+- **A steadier runner.** The old flick went off by itself about 20 times a match whenever a runner swerved near a tackler. Without it a player who makes no move would lose more often, so a computer-run defender's tackle on your ringed carrier now holds x0.87 as often (`feet`; x0.95 on Kids and Minis, whose thumbs rarely set the old flick off).
 - **The levers** are `MOVES.run` in `src/duels.js`; the reading and the rules are `src/running-moves.js`. `MOVES='{"run":{"on":false}}'` is the old inputs for everyone, draw for draw. `RUN_MOVES=0.6 PROFILE=casual node tools/bot.mjs` plays a casual adult who uses them.
 
 BALANCE_TABLE
