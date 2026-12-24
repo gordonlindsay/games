@@ -255,11 +255,13 @@ function resolveRuck(s) {                                  // the ruck is automa
     if (M.ball.carrier) { callWon(M.ball.carrier); possCall(M.ball.carrier, K_('Turnover'), true); }   // called over the man the ring goes to (src/calls.js)
     if (s.tier) wrongFoot(def, s.x, s.y);
     if (s.dom) surge(def, LINE_SPEED);                     // Line Speed for the side that made the Big Hit
+    s3Ruck(s, true);                                       // drawing only: the man who stole it is shown (src/scenes-3d.js)
     return;
   }
   releaseTo(att, s.x, s.y, 'ruck', s.picker, s);
   selectedRuckOut(s);
   if (s.dom) surge(def, LINE_SPEED);
+  s3Ruck(s, false);
 }
 // a Drop Goal press: the 0.20s to the close-up is the kicker's, and a man close enough to stop it is judged as a charger in the cut
 const dropHolding = c => !!c && !!M.dropArmed[c.team] && !!sideOf(c.team).charging && M.ball.carrier === c;

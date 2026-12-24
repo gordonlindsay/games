@@ -1011,7 +1011,7 @@ body:has(#m-pause.cam-preview:not([hidden])) :is(#controls,#b-pause,#banner,.hc,
 .hz-marks .hk-star{width:12px;height:12px;flex:none}
 .hz-boot{display:inline-grid;place-items:center;flex:none;width:15px;height:15px;border-radius:50%;background:var(--chalk)}
 .hz-boot svg{width:9px;height:9px;fill:var(--night)}
-.hz-fit{display:inline-flex;align-items:center;gap:3px;min-width:0;font:800 10px/1 var(--body);letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.hz-fit{display:inline-flex;align-items:center;gap:3px;min-width:0;font:800 11px/1 var(--body);letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
 .hz-fit > span{min-width:0;overflow:hidden}
 .hz-fit i{display:inline-flex;flex:none;gap:1px;align-items:flex-end;height:9px}
 .hz-fit i b{display:block;width:2.5px;border-radius:1px;background:currentColor;opacity:.28}
@@ -1069,6 +1069,7 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
 .hz-pitch.short .hz-marks .hk-star{width:10px;height:10px}
 .hz-pitch.short .hz-marks .hz-boot{width:13px;height:13px}
 .hz-pitch.short .hz-marks .hz-boot svg{width:8px;height:8px}
+.hz-marks.hz-marks:has(.hk-star):has(.hz-boot){gap:2px;margin-right:-4px}   /* the star and the boot on one card, with or without the arrow: set close, so the fitness word keeps its 11px (Cansado went to 9 at 568x320 and 667x375) */
 /* the bench: the touchline band under the pitch */
 .hz-bench{position:relative;flex:none;padding:10px 0 0;border-top:1.5px solid var(--rule-hi)}
 .hz-bname{position:absolute;top:-8px;left:10px;padding:0 6px;background:var(--night);color:var(--chalk-dim);font:800 10px/14px var(--body);letter-spacing:.14em;text-transform:uppercase}
@@ -1375,6 +1376,7 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
   .hz-onb .hz-no{grid-row:1;width:18px;height:18px;font-size:12px}   /* the bench's number beside the name, the fitness and the rating the card's width under both (the review, 22 Dec 2026: Fatigué over the rating at 667x375) */
   .hz-onb .hz-marks{grid-column:1/3}
   .hz-onb .hz-fit,.hz-who .hz-fit{letter-spacing:0;text-transform:none}   /* and the tray's: FATIGUÉ went to 9px in the comparison at 568x320 */
+  .hz-who .sub{padding-inline:0;letter-spacing:0}   /* and their form arrow whole beside Cansado at 11px */
   .hz-tray{grid-template-columns:minmax(0,1.15fr) minmax(0,3.7fr) minmax(0,1.15fr) auto}   /* and the six a little more of the width */
 }
 @media (orientation:landscape) and (max-height:340px){
@@ -1384,7 +1386,7 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
   #s-coach-sheet .wrap.hz-wrap{gap:5px}
   #s-coach-sheet .hz-head .hz-vs{gap:4px}
   #s-coach-sheet .hz-vs .jersey{width:24px;height:24px}
-  .hz-pl.hz-onb{height:44px;padding-inline:6px}
+  .hz-pl.hz-onb{height:44px;padding-inline:4px}   /* Cansado and Acciaccato at 11px, clear of the rating */
   .hz-note-only .hz-say > span{padding-bottom:2px}   /* the last line's tails, which stood 1px out of a close-set note, so its words stepped down with room to spare */
   .hz-onb .hz-no{align-self:end;width:auto;height:auto;min-width:7px;border:0;font-size:12px}   /* 568x320: the number of their own shirt before the name, with no box (the review of 23 Dec 2026: it was hidden, so a club's bench of 17, in order of shirt, never said which) */
   .hz-pl.hz-onb{column-gap:4px}
@@ -1399,7 +1401,7 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
   #s-coach-sheet.hz-paged .hz-note-only{margin-top:-4px;min-height:calc(var(--h) + 10px)}   /* a long note (two knocks covered, in French, Spanish or Italian) into the grass round it, still clear of the armband on the 6 */
   #s-coach-sheet.hz-paged .hz-note-only .hz-say{line-height:1.05}
   .hz-bench.paged .hz-rest{left:2px;letter-spacing:0;text-transform:none}   /* Au repos, Descansa: clear of the button over the 5th card */
-  .hz-paged .hz-who .tag{letter-spacing:0;text-transform:none}   /* Meilleur choix inside its card, clear of the × */
+  .hz-who .tag{left:4px;letter-spacing:0;text-transform:none}   /* Meilleur choix, Scelta migliore inside their card, clear of the × */
   .hz-tray{height:46px;grid-template-columns:minmax(0,1fr) minmax(0,3.6fr) minmax(0,1fr) auto;gap:3px}   /* the two players' cards room for Cansado and the star (the review, 22 Dec 2026) */
   .hz-who{padding:3px 6px}
   .hz-who .n{font-size:13px}
@@ -1423,10 +1425,10 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
 @media (max-width:620px){
   .hk-newtop,.hn-grid,.hy-lists{grid-template-columns:1fr}
   .hq-cols{grid-template-columns:1fr}
-  .hq-col{display:grid;grid-template-columns:64px repeat(auto-fill,minmax(86px,1fr));align-items:stretch}
+  .hq-col{display:grid;grid-template-columns:72px repeat(auto-fill,minmax(86px,1fr));align-items:stretch}   /* 72px: the longest shirt name, Tallonatore, whole and clear of the first card */
   .hq-head{flex-direction:column;align-items:flex-start;justify-content:center}
   .btn.hn-cap{font-size:14px}   /* Nommer capitaine on one line in the sheet's narrow column */
-  .hq-col:has(.hq-pick){grid-template-columns:64px repeat(auto-fit,minmax(118px,1fr))}   /* Squad Day: a shirt's three across the width, each wide enough for his name and his tick box beside it */
+  .hq-col:has(.hq-pick){grid-template-columns:72px repeat(auto-fit,minmax(118px,1fr))}   /* Squad Day: a shirt's three across the width, each wide enough for his name and his tick box beside it */
   .hq-man.hq-pick{display:flex;flex-direction:row;align-items:stretch}
   .hq-pick .hq-row{flex:1 1 auto;width:auto;min-height:44px;justify-content:center;padding:4px 0 4px 6px}
   .hq-pick .hq-row .hq-meta{padding-right:0}
@@ -3622,6 +3624,9 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 .wk-look[hidden]{display:none}
 .wk-pic{background:#9fc6d8;min-width:0;min-height:0;overflow:hidden;border:1.5px solid var(--rule);border-radius:8px}
 .wk-pic .wk-art{display:block;width:100%;height:100%}
+.wk-pic{position:relative}
+.wk-3d{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab;transition:opacity .35s}
+@media (prefers-reduced-motion:reduce){ .wk-3d{transition:none} }
 .wk-case{display:flex;flex-direction:column;justify-content:center;gap:8px;min-width:0;padding:10px 12px;border:1.5px solid var(--rule);border-radius:8px;background:var(--panel)}
 .wk-case p{margin:0}
 .wk-cab{display:block;width:100%;height:auto;min-height:0}

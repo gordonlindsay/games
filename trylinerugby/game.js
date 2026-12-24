@@ -15716,11 +15716,13 @@ function resolveRuck(s) {                                  // the ruck is automa
     if (M.ball.carrier) { callWon(M.ball.carrier); possCall(M.ball.carrier, K_('Turnover'), true); }   // called over the man the ring goes to (src/calls.js)
     if (s.tier) wrongFoot(def, s.x, s.y);
     if (s.dom) surge(def, LINE_SPEED);                     // Line Speed for the side that made the Big Hit
+    s3Ruck(s, true);                                       // drawing only: the man who stole it is shown (src/scenes-3d.js)
     return;
   }
   releaseTo(att, s.x, s.y, 'ruck', s.picker, s);
   selectedRuckOut(s);
   if (s.dom) surge(def, LINE_SPEED);
+  s3Ruck(s, false);
 }
 // a Drop Goal press: the 0.20s to the close-up is the kicker's, and a man close enough to stop it is judged as a charger in the cut
 const dropHolding = c => !!c && !!M.dropArmed[c.team] && !!sideOf(c.team).charging && M.ball.carrier === c;
@@ -28610,6 +28612,27 @@ function drawDuelFigure({ at, man, shot }) {
   if (held) cutBall(grip.x, grip.y, k*0.9, spin + angle);
   return { held, release, grip };
 }
+/* What a player times his press by, over the 2D picture and the 3D one (src/scenes-3d.js) alike: the open lane on Easy, and the ring. proj: a place on the pitch to the screen */
+function duelCue(c, P, t, proj, ch) {
+  // Easy only: the open lane
+  if (c.kind === 'past' && levelOf(c.own) === 0 && c.out == null) {
+    const o = c.open, path = (k, lat) => proj(c.K.x + c.D.x*k, c.K.y + c.D.y*k + lat*o, 0);
+    const pts = [path(-1, 0.7), path(3, 0.7), path(3, 1.9), path(-1, 1.9)].filter(Boolean);
+    if (pts.length === 4) { ctx.fillStyle = 'rgba(255,207,61,.22)'; ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p.sx, p.sy) : ctx.moveTo(p.sx, p.sy)); ctx.closePath(); ctx.fill(); }
+  }
+  // the ring: the one timing cue
+  if (c.out == null && !(c.kind === 'block' && t < c.rel)) {
+    const A = c.kind === 'block' ? { x:c.L.x, y:c.L.y } : P.o, pa = proj(A.x, A.y, 0);
+    if (pa) {
+      const r = c.kind === 'block' ? 0.9 : lerp(2.6, 0.9, clamp((t - CUT_IN)/(c.win[0] - CUT_IN), 0, 1));
+      const rx = r*pa.k, ry = rx*clamp(ch/pa.z, 0.18, 0.6), live = t >= c.win[0] && t <= c.win[1];
+      ctx.beginPath(); ctx.ellipse(pa.sx, pa.sy, rx, ry, 0, 0, Math.PI*2);
+      if (live) { ctx.fillStyle = seatOfTeam(c.own) === 1 ? 'rgba(255,95,210,.30)' : 'rgba(255,207,61,.30)'; ctx.fill(); ctx.strokeStyle = ringCol(c.own); ctx.lineWidth = 4; }   // the ring in the owner's colour: pink for Player 2
+      else { ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 2; }
+      ctx.stroke();
+    }
+  }
+}
 function drawDuel(c, g) {
   const { W, H } = g;
   const cam = duelCam(c);
@@ -28620,6 +28643,7 @@ function drawDuel(c, g) {
   const P = duelPose(c, t);
   const lagT = RM ? t : Math.max(0, t - 0.12);
   const Pl = duelPose(c, lagT);
+  if (s3Duel(c, t, P, Pl, cam)) return;                    // in 3D where the phone can (src/scenes-3d.js); from here on, the 2D close-up
   const { camX, camY } = camAt(c, cam, P, Pl), F = cam.F, hz = cam.hz, cx = cam.cx, ch = cam.h;
   const proj = (x, y, h) => { const z = x - camX; return z < 0.05 ? null : { sx:cx + F*(y - camY)/z, sy:hz + F*(ch - h)/z, k:F/z, z }; };
   ctx.save();
@@ -28671,24 +28695,7 @@ function drawDuel(c, g) {
     const l = proj(110, 32.2, 3), r = proj(110, 37.8, 3);
     ctx.strokeStyle = '#f7f5ee'; ctx.beginPath(); ctx.moveTo(l.sx, l.sy); ctx.lineTo(r.sx, r.sy); ctx.stroke();
   }
-  // Easy only: the open lane
-  if (c.kind === 'past' && levelOf(c.own) === 0 && c.out == null) {
-    const o = c.open, path = (k, lat) => proj(c.K.x + c.D.x*k, c.K.y + c.D.y*k + lat*o, 0);
-    const pts = [path(-1, 0.7), path(3, 0.7), path(3, 1.9), path(-1, 1.9)].filter(Boolean);
-    if (pts.length === 4) { ctx.fillStyle = 'rgba(255,207,61,.22)'; ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p.sx, p.sy) : ctx.moveTo(p.sx, p.sy)); ctx.closePath(); ctx.fill(); }
-  }
-  // the ring: the one timing cue
-  if (c.out == null && !(c.kind === 'block' && t < c.rel)) {
-    const A = c.kind === 'block' ? { x:c.L.x, y:c.L.y } : P.o, pa = proj(A.x, A.y, 0);
-    if (pa) {
-      const r = c.kind === 'block' ? 0.9 : lerp(2.6, 0.9, clamp((t - CUT_IN)/(c.win[0] - CUT_IN), 0, 1));
-      const rx = r*pa.k, ry = rx*clamp(ch/pa.z, 0.18, 0.6), live = t >= c.win[0] && t <= c.win[1];
-      ctx.beginPath(); ctx.ellipse(pa.sx, pa.sy, rx, ry, 0, 0, Math.PI*2);
-      if (live) { ctx.fillStyle = seatOfTeam(c.own) === 1 ? 'rgba(255,95,210,.30)' : 'rgba(255,207,61,.30)'; ctx.fill(); ctx.strokeStyle = ringCol(c.own); ctx.lineWidth = 4; }   // the ring in the owner's colour: pink for Player 2
-      else { ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 2; }
-      ctx.stroke();
-    }
-  }
+  duelCue(c, P, t, proj, ch);
   // figures, far to near
   const actors = [], rendered = dayCurrent() && artReady();
   const add = (a, man, back, o) => {
@@ -33315,6 +33322,7 @@ function matchdayPause() {
 function matchdayEnd() {
   if (!dayState) return;
   dayStopReplay(); daySkipIntro(); daySilence(); dayState = null;
+  s3End(); r3Rest();
 }
 function matchdayBegin() {
   matchdayEnd();
@@ -34375,7 +34383,7 @@ function r3Man(track, at, after, ball, line = null, loose = null) {
    Drawing only: no random number, no player, clock or camera of the match is touched. REPLAY3D={"on":false} draws every replay as before. */
 const REPLAY3D = { on:true, drop:42, slow:75, rest:20000 };  // drop: milliseconds a frame past which the picture is made smaller. Low Power Mode holds an iPhone to 33, and that is not slow. slow: milliseconds a frame, at the smallest size, past which this phone keeps the 2D replay. rest: how long an unwatched replay keeps its memory
 // REPLAY3D_TUNE
-const R3 = { gl:null, canvas:null, off:false, lost:0, shots:new WeakMap(), scale:0, pace:0, last:0, gaps:[], rest:0, why:'' };
+const R3 = { gl:null, canvas:null, off:false, lost:0, shots:new WeakMap(), scale:0, pace:0, last:0, gaps:[], rest:0, making:null, why:'' };
 const R3_SCALES = [1, 0.8, 0.62, 0.5];
 
 /* ---------- small sums ---------- */
@@ -34386,7 +34394,7 @@ function r3Look(eye, to) {                                  // a camera's view: 
   return { f, s, u, m:[s[0], u[0], -f[0], 0, s[1], u[1], -f[1], 0, s[2], u[2], -f[2], 0, -r3Dot(s, eye), -r3Dot(u, eye), r3Dot(f, eye), 1] };
 }
 function r3Times(a, b) { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k*4 + r]*b[c*4 + k]; o[c*4 + r] = s; } return o; }
-const r3Lens = (fov, aspect, n, f) => { const t = 1/Math.tan(fov/2); return [t/aspect, 0, 0, 0, 0, t, 0, 0, 0, 0, (f + n)/(n - f), -1, 0, 0, 2*f*n/(n - f), 0]; };
+const r3Lens = (fov, aspect, n, f, [x, y] = [0, 0]) => { const t = 1/Math.tan(fov/2); return [t/aspect, 0, 0, 0, 0, t, 0, 0, -x, -y, (f + n)/(n - f), -1, 0, 0, 2*f*n/(n - f), 0]; };
 const r3Box = (w, h, n, f) => [1/w, 0, 0, 0, 0, 1/h, 0, 0, 0, 0, -2/(f - n), 0, 0, 0, -(f + n)/(f - n), 1];
 
 /* ---------- the clip's clock and its camera ----------
@@ -34724,7 +34732,7 @@ function r3Close() {
   const gl = R3.gl;
   clearTimeout(R3.rest); R3.rest = 0;
   if (!gl) return;
-  R3.gl = null; R3.stage = null;
+  R3.gl = null; R3.stage = null; R3.making = null;
   try { gl.getExtension('WEBGL_lose_context')?.loseContext(); } catch (e) { /* it has gone already */ }
   if (R3.canvas) R3.canvas.width = R3.canvas.height = 1;
   R3.canvas = null;
@@ -34733,14 +34741,14 @@ function r3Rest() {                                         // the watcher has g
   clearTimeout(R3.rest);
   R3.last = 0;
   if (R3.gl) R3.lost = 0;                                   // it saw a clip out, so it is no failing one
-  if (R3.gl) R3.rest = setTimeout(() => { if (!dayWatching()) r3Close(); }, REPLAY3D.rest);
+  if (R3.gl) R3.rest = setTimeout(() => { if (!dayWatching() && !s3Keeps()) r3Close(); }, REPLAY3D.rest);
 }
 function r3Open() {
   if (R3.gl) return true;
   if (R3.off || typeof WebGL2RenderingContext === 'undefined') return false;
   const canvas = document.createElement('canvas'), gl = canvas.getContext('webgl2', { alpha:false, antialias:true, depth:true, stencil:false, powerPreference:'high-performance' });
   if (!gl) return r3Fail('no WebGL 2');
-  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); if (R3.gl !== gl) return; R3.gl = null; R3.canvas = null; R3.stage = null; if (dayWatching() && ++R3.lost > 2) R3.off = true; });   // a phone takes it back from an app in the background: only one lost under a clip counts
+  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); if (R3.gl !== gl) return; R3.gl = null; R3.canvas = null; R3.stage = null; if ((dayWatching() || s3Busy()) && ++R3.lost > 2) R3.off = true; });   // a phone takes it back from an app in the background: only one lost under a clip counts
   R3.gl = gl; R3.canvas = canvas; R3.scale = R3.scale || 0;
   return true;
 }
@@ -34798,16 +34806,28 @@ const R3_SKIES = {
   night:{ top:'#040d1d', low:'#1d3350', cloud:0, sun:[1.55, 1.64, 1.76], sky:[0.27, 0.35, 0.50], bounce:[0.07, 0.13, 0.09], fog:0.0009, shade:0.8, stand:[0.30, 0.36, 0.48], rim:1.0 },
 };
 const R3_SHADOW = 1536;
-function r3Stage(shot) {                                    // everything that stands still for a match in one weather: made once
+/* everything that stands still for a match in one weather: made once. All at once when a picture needs it now; or, as a match begins, a piece a
+   frame (s3Warm, src/scenes-3d.js), so that no frame waits for the whole of it. One begun that way is finished by whoever needs it first. */
+function r3Stage(shot) { const steps = r3StageSteps(shot); let s; do s = steps.next(); while (!s.done); return s.value; }
+function* r3StageSteps(shot) {
+  const begun = R3.making;
+  if (begun) { R3.making = null; if (begun.gl === R3.gl) { let s; do s = begun.steps.next(); while (!s.done); } }
   const gl = R3.gl, venue = turfVenue(), key = [shot.weather, venue, M.kit[0].fill, M.kit[1].fill, lockerBall()?.id].join();
   let s = R3.stage;
   if (s && s.match === M && s.key === key) return s;
-  const programs = s ? s.programs : Object.fromEntries(Object.entries(R3_SHADERS).map(([k, v]) => [k, r3Program(gl, v)]));
+  let programs = s && s.programs;
+  if (!programs) { programs = {}; for (const [k, v] of Object.entries(R3_SHADERS)) { programs[k] = r3Program(gl, v); yield; } }
   if (s) { for (const t of [s.kit, s.num, s.set, s.turf]) if (t) gl.deleteTexture(t); for (const b of [s.ground, s.ball]) { gl.deleteVertexArray(b.vao); gl.deleteBuffer(b.buf); } }
-  const night = shot.weather === 'night', G = r3Ground(venue, night), turf = turfImage(shot.weather);
+  const night = shot.weather === 'night', G = r3Ground(venue, night); yield;
+  const ground = r3Buffer(gl, G.data, [3, 3, 3, 3]), ball = r3Buffer(gl, r3BallMesh(), [3, 3, 3, 3]); yield;
+  const turf = turfImage(shot.weather); yield;
+  const grass = turf ? r3Texture(gl, turf) : null; yield;
+  const shirts = r3KitPicture(); yield;
+  const kit = r3Texture(gl, shirts), num = r3Texture(gl, r3NumberPicture()); yield;
+  const sheet = r3SetPicture(night); yield;
+  const set = r3Texture(gl, sheet, { wrap:true }); yield;
   const next = { match:M, key, programs, venue, night, lights:G.lights, stand:G.stand, meshes:s ? s.meshes : new Map(),
-    ground:r3Buffer(gl, G.data, [3, 3, 3, 3]), ball:r3Buffer(gl, r3BallMesh(), [3, 3, 3, 3]),
-    kit:r3Texture(gl, r3KitPicture()), num:r3Texture(gl, r3NumberPicture()), set:r3Texture(gl, r3SetPicture(night), { wrap:true }), turf:turf ? r3Texture(gl, turf) : null };
+    ground, ball, kit, num, set, turf:grass };
   next.sheet = s ? s.sheet : r3Buffer(gl, new Float32Array([-140, -140, 260, -140, 260, 210, -140, -140, 260, 210, -140, 210]), [2]);
   next.square = s ? s.square : r3Buffer(gl, new Float32Array([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1]), [2]);
   if (s) { next.shadow = s.shadow; next.shadowTo = s.shadowTo; }
@@ -34835,15 +34855,19 @@ const r3ModelOf = m => {                                    // the man's own spa
   return [-s*b*w, -k*w, c*b*w, 0, c*h, 0, s*h, 0, -s*k*h, b*h, c*k*h, 0, m.x, 0, m.y, 1];
 };
 const r3Point = (m, p) => [m[0]*p[0] + m[4]*p[1] + m[8]*p[2] + m[12], m[1]*p[0] + m[5]*p[1] + m[9]*p[2] + m[13], m[2]*p[0] + m[6]*p[1] + m[10]*p[2] + m[14]];
+function r3Stand(m) {                                       // a man's pose made into joints, and the places on him the ball and the camera ask for. lift: how far off the turf he is, on top of another man
+  const J = r3Solve(m.q, m.body, { bones:new Float32Array(R3_BONES.length*12), ball:null, head:null, chest:null });
+  m.q = null; m.bones = J.bones; m.model = r3ModelOf(m); if (m.lift) m.model[13] += m.lift;
+  m.hold = r3Point(m.model, J.ball); m.hold[1] = Math.max(0.105, m.hold[1]); m.head = r3Point(m.model, J.head); m.chest = r3Point(m.model, J.chest);
+  return m;
+}
 /* Everyone and the ball at one moment of a clip: numbers only, so the checks can read it. */
 function r3Scene(shot, progress) {
   const s = r3Shot(shot), now = r3Clock(shot, s, progress), F = shot.frames, k = Math.min(s.n, Math.floor(now.at)), u = now.at - k, a = F[k], b = F[Math.min(s.n, k + 1)], ha = s.held[k], hb = s.held[Math.min(s.n, k + 1)];
   const eyes = [a.x + (b.x - a.x)*u, a.y + (b.y - a.y)*u], men = [];
   for (const T of s.tracks) {
     const line = T.i === s.scorer && T.state[s.n] === 0 ? now.t - s.end + now.after : null;
-    const m = r3Man(T, now.at, now.after, eyes, line, s.loose), J = r3Solve(m.q, m.body, { bones:new Float32Array(R3_BONES.length*12), ball:null, head:null, chest:null });
-    m.q = null; m.bones = J.bones; m.model = r3ModelOf(m); m.hold = r3Point(m.model, J.ball); m.hold[1] = Math.max(0.105, m.hold[1]); m.head = r3Point(m.model, J.head); m.chest = r3Point(m.model, J.chest);
-    men.push(m);
+    men.push(r3Stand(r3Man(T, now.at, now.after, eyes, line, s.loose)));
   }
   // the ball: in the hands of whoever has it, on its recorded line when nobody does, and from one to the other in between
   const from = (f, h) => (h >= 0 ? men[h].hold : [f.x, Math.max(0.105, f.z), f.y]), p = from(a, ha), q = from(b, hb), held = r3Smooth((ha >= 0 ? 1 - u : 0) + (hb >= 0 ? u : 0)), who = men[hb >= 0 ? hb : ha >= 0 ? ha : 0];
@@ -34874,13 +34898,19 @@ function r3Pace() {                                         // a slow phone gets
   return true;
 }
 function r3Paint(shot, progress) {
-  const gl = R3.gl, stage = r3Stage(shot), P = stage.programs, scene = r3Scene(shot, progress), sky = R3_SKIES[shot.weather] || R3_SKIES.day, { s, now, men } = scene;
+  const scene = r3Scene(shot, progress), { s, now } = scene;
+  return r3PaintFrame(shot, { ...scene, cam:r3Camera(s, progress, now), way:[s.dir, s.path[0]], keep:s.scorer, time:now.t + now.after, cheer:shot.tackle ? 0.25 : r3Smooth((progress - 0.62)/0.2) });
+}
+/* One picture of any moment: the men and the ball (as r3Scene gives them), cam (its shift, if any, slides the picture over the lens, in half screens), way (up the pitch, and the camera's side: where the sun is), keep
+   (the man who is never faded out; m.solid is another), time and cheer for the crowd. A replay's frame, or a close-up's (src/scenes-3d.js) */
+function r3PaintFrame(shot, scene) {
+  const gl = R3.gl, stage = r3Stage(shot), P = stage.programs, sky = R3_SKIES[shot.weather] || R3_SKIES.day, { men, cam } = scene;
   const size = R3_SCALES[R3.scale]*Math.min(2, V.dpr), W = Math.max(2, Math.round(V.W*size)), H = Math.max(2, Math.round(V.H*size));
   if (R3.canvas.width !== W || R3.canvas.height !== H) { R3.canvas.width = W; R3.canvas.height = H; }
-  const cam = r3Camera(s, progress, now), look = r3Look(cam.eye, cam.at), view = r3Times(r3Lens(cam.fov, W/H, 0.25, 420), look.m), tan = Math.tan(cam.fov/2);
+  const look = r3Look(cam.eye, cam.at), view = r3Times(r3Lens(cam.fov, W/H, 0.25, 420, cam.shift), look.m), tan = Math.tan(cam.fov/2);
   // the sun is over the lens's shoulder and ahead of the attack, as a director picks his side: the scorer comes in with the light on his face
-  const side = s.path[0], sun = r3Unit(stage.night ? [0.42*s.dir, 1, 0.36*side] : [0.52*s.dir, 0.86, 0.46*side]), mid = [scene.ball[0]*0.7 + cam.at[0]*0.3, 0, scene.ball[2]*0.7 + cam.at[2]*0.3], reach = 15;
-  const sunView = r3Look([mid[0] + sun[0]*40, sun[1]*40, mid[2] + sun[2]*40], mid), sunM = r3Times(r3Box(reach, reach, 5, 80), sunView.m), cheer = shot.tackle ? 0.25 : r3Smooth((progress - 0.62)/0.2);
+  const [dir, side] = scene.way, sun = r3Unit(stage.night ? [0.42*dir, 1, 0.36*side] : [0.52*dir, 0.86, 0.46*side]), mid = [scene.ball[0]*0.7 + cam.at[0]*0.3, 0, scene.ball[2]*0.7 + cam.at[2]*0.3], reach = 15;
+  const sunView = r3Look([mid[0] + sun[0]*40, sun[1]*40, mid[2] + sun[2]*40], mid), sunM = r3Times(r3Box(reach, reach, 5, 80), sunView.m), cheer = scene.cheer;
   const set = (pr, name, kind, ...v) => { const at = pr.at[name]; if (at !== undefined && at !== null) gl[kind](at, ...v); };
   const light = pr => {
     set(pr, 'uEye', 'uniform3fv', cam.eye); set(pr, 'uSun', 'uniform3fv', sun); set(pr, 'uSunC', 'uniform3fv', sky.sun); set(pr, 'uSky', 'uniform3fv', sky.sky); set(pr, 'uBounce', 'uniform3fv', sky.bounce);
@@ -34915,17 +34945,17 @@ function r3Paint(shot, progress) {
     man(pr, m);
   };
   for (const m of men) {                                    // a man about to walk into the lens is faded out, last of all (below)
-    m.near = m.track.i === s.scorer ? 1 : r3Smooth((hyp(m.chest[0] - cam.eye[0], m.chest[1] - cam.eye[1], m.chest[2] - cam.eye[2]) - 1.3)/1.5);
+    m.near = m.solid || m.track.i === scene.keep ? 1 : r3Smooth((hyp(m.chest[0] - cam.eye[0], m.chest[1] - cam.eye[1], m.chest[2] - cam.eye[2]) - 1.3)/1.5);
     if (m.near >= 1) person(m); else if (m.near > 0.02) ghosts.push(m);
   }
-  pr = use(P.set, view); light(pr); set(pr, 'uSet', 'uniform1i', 1); set(pr, 'uStand', 'uniform3fv', sky.stand); set(pr, 'uTime', 'uniform1f', RM ? 0 : now.t + now.after); set(pr, 'uCheer', 'uniform1f', RM ? 0 : cheer);
+  pr = use(P.set, view); light(pr); set(pr, 'uSet', 'uniform1i', 1); set(pr, 'uStand', 'uniform3fv', sky.stand); set(pr, 'uTime', 'uniform1f', RM ? 0 : scene.time); set(pr, 'uCheer', 'uniform1f', RM ? 0 : cheer);
   set(pr, 'uGloss', 'uniform1f', 0.22); set(pr, 'uModel', 'uniformMatrix4fv', false, ballM); gl.bindVertexArray(stage.ball.vao); gl.drawArrays(gl.TRIANGLES, 0, stage.ball.n);
   set(pr, 'uGloss', 'uniform1f', 0.04); set(pr, 'uModel', 'uniformMatrix4fv', false, one); gl.bindVertexArray(stage.ground.vao); gl.drawArrays(gl.TRIANGLES, 0, stage.ground.n);
   pr = use(P.turf, view); light(pr); set(pr, 'uTurf', 'uniform1i', 2); set(pr, 'uHas', 'uniform1f', stage.turf ? 1 : 0); set(pr, 'uRain', 'uniform1f', shot.weather === 'rain' ? 1 : 0); set(pr, 'uNight', 'uniform1f', stage.night ? 1 : 0); set(pr, 'uClub', 'uniform1f', stage.venue === 'club' ? 1 : 0);
   set(pr, 'uEnd0', 'uniform3fv', r3Hex(M.kit[0].fill)); set(pr, 'uEnd1', 'uniform3fv', r3Hex(M.kit[1].fill));
   gl.bindVertexArray(stage.sheet.vao); gl.drawArrays(gl.TRIANGLES, 0, 6);
   pr = use(P.sky, view); gl.depthMask(false);
-  set(pr, 'uF', 'uniform3fv', look.f); set(pr, 'uR', 'uniform3fv', look.s.map(v => v*tan*W/H)); set(pr, 'uU', 'uniform3fv', look.u.map(v => v*tan)); set(pr, 'uTop', 'uniform3fv', hexRgb(sky.top).map(v => v/255)); set(pr, 'uLow', 'uniform3fv', hexRgb(sky.low).map(v => v/255)); set(pr, 'uCloud', 'uniform1f', sky.cloud);
+  { const [x, y] = cam.shift || [0, 0]; set(pr, 'uF', 'uniform3fv', look.f.map((v, i) => v - look.s[i]*x*tan*W/H - look.u[i]*y*tan)); } set(pr, 'uR', 'uniform3fv', look.s.map(v => v*tan*W/H)); set(pr, 'uU', 'uniform3fv', look.u.map(v => v*tan)); set(pr, 'uTop', 'uniform3fv', hexRgb(sky.top).map(v => v/255)); set(pr, 'uLow', 'uniform3fv', hexRgb(sky.low).map(v => v/255)); set(pr, 'uCloud', 'uniform1f', sky.cloud);
   gl.bindVertexArray(stage.square.vao); gl.drawArrays(gl.TRIANGLES, 0, 6);
   // soft dark under every man, near or far, and the glow of the lights
   gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
@@ -34963,6 +34993,685 @@ function r3Draw(progress, shot) {
     } finally { ctx.restore(); }
     return true;
   } catch (e) { const off = ++R3.lost > 2; r3Fail(e); R3.off = off; return false; }   // a context lost while the ground is being built throws here: it counts as one loss, and the third is the last
+}
+/* ---------- the close-ups in 3D (24 Dec 2026) ----------
+   The owner asked for the 3D drawing to be used for cut scenes through the match: the tackle, making space, and the ball won on the ground.
+   The four duels (Tackle, Get Past, Key Pass, Block) are drawn here with the 3D replay's men, ground and lights
+   (src/replay-3d-men.js, src/replay-3d.js), and a ruck that is stolen shows the man who stole it.
+   Drawing only. Where everyone is comes from duelPose, the 2D close-up's own rule, so what is seen is what the engine decided; the ring and the
+   open lane are drawn by the same code (duelCue). Until the press is judged the lens is the 2D one, so the ring is the size and in the place it
+   always was; after it the camera goes round to the hit. No random number is read: what makes one tackle unlike the next is where the two men
+   were (s3Seed), how the press was judged, and the side stepped.
+   The steal at a ruck is not a contest and takes no input: the engine has already turned the ball over. The world holds for it in real time, as for the
+   Big Hit's hit-stop, with no step of the match taken. Not in Kids or Minis, whose rucks stay as they were.
+   Without WebGL 2, on a slow phone, in Train Skills: the 2D close-up, and no ruck shown. SCENE3D.on = false is the game before this file. */
+const SCENE3D = { on:true, ruck:true, gap:45, kept:1, steal:1.95, clear:1.75 };   // gap: match seconds between two rucks shown. kept: how many held rucks a half are shown (every steal is, the gap allowing). steal, clear: seconds each is on the screen
+// SCENE3D_TUNE
+const S3 = { ruck:null, last:-1e9, half:0, kept:0, match:null, warm:null, steps:null, from:0, gl:null, at:0, cut:null };
+const s3Can = () => SCENE3D.on && REPLAY3D.on && !R3.off && !!M && !!dayCurrent() && M.players.length <= 16;
+const s3Keeps = () => SCENE3D.on && !!dayCurrent();         // a match being played keeps the 3D ground in memory between its close-ups
+const s3Busy = () => !!S3.ruck || !!M?.cut?.duel;
+
+/* ---------- the poses the replay has no need of ---------- */
+const s3ClipCache = new Map();
+function s3Clips(B) {
+  let c = s3ClipCache.get(B.key);
+  if (c) return c;
+  const { hx, sx } = B, hz = B.pivot, A = R3_ANKLE, z0 = R3_SHOULDER - 1.18, hug = { hand:r3Hug, elbow:R3_HUG_ELBOW };
+  const both = (f, l = f) => [f, [-l[0], ...l.slice(1)]], loose = { hand:both([sx + 0.22, 0.10, z0 - 0.12]), elbow:both([0.8, -0.6, -0.2]) };
+  // knocked back: off his heels, sitting into it, down on his back with his knees bent
+  const back = arms => [
+    { hip:[0, -0.12, hz - 0.12], lean:-0.32, bend:0.30, head:[0.02, 0, 0], foot:[[hx*1.2, 0.34, A + 0.05, 0.35], [-hx*1.3, 0.12, A, 0.1]], ...arms },
+    { hip:[0, -0.26, 0.48], lean:-0.88, bend:0.36, head:[0.34, 0, 0], foot:[[hx*1.4, 0.44, A + 0.26, 0.7], [-hx*1.5, 0.36, A + 0.08, 0.5]], ...arms },
+    { hip:[0, -0.30, 0.17], lean:-1.46, bend:0.20, head:[1.02, 0, 0.12], foot:[[hx*1.5, 0.42, A, 0.05], [-hx*1.9, 0.52, A + 0.02, 0.2]], ...arms },
+  ];
+  const poses = {
+    guard:[{ hip:[0, -0.03, hz - 0.17], lean:0.46, bend:0.14, head:[-0.16, 0, 0], foot:[[hx*2.1, 0.10, A, 0], [-hx*2.1, -0.10, A, -0.1]], hand:both([0.40, 0.34, z0 - 0.30]), elbow:both([0.9, -0.6, -0.4]) }],
+    back:back(hug), sprawl:back(loose),
+    // the wrap: his shoulder in the ribs, both arms round, driving through
+    wrap:[
+      { hip:[0, -0.10, hz - 0.22], lean:0.62, bend:0.18, head:[-0.24, 0.10, 0.25], foot:[[hx*1.2, 0.26, A, 0], [-hx*1.2, -0.50, A + 0.04, -0.7]], hand:both([0.27, 0.46, z0 - 0.06]), elbow:both([1, 0, -0.5]) },
+      { hip:[0, -0.06, hz - 0.30], lean:0.80, bend:0.16, head:[-0.30, 0.14, 0.35], foot:[[hx*1.2, -0.34, A + 0.02, -0.7], [-hx*1.2, 0.22, A, 0]], hand:both([0.15, 0.52, z0 - 0.02]), elbow:both([1, 0, -0.5]) },
+    ],
+    // the hand-off: the ball in the left arm, the right one straight into the tackler
+    fend:[{ hip:[0, 0.02, hz - 0.08], lean:0.20, roll:-0.05, twist:0.36, head:[-0.10, 0, -0.10], foot:[[hx*1.2, 0.20, A, 0], [-hx*1.2, -0.30, A + 0.05, -0.5]], hand:[[0.16, 0.60, z0 - 0.10], [-0.10, 0.24, z0 - 0.30]], elbow:[[0.7, -0.2, -0.7], [-0.9, -0.5, -0.3]] }],
+    // the block: up on his toes, both hands in the lane
+    reach:[{ hip:[0, 0.02, hz - 0.03], lean:0.10, bend:-0.04, head:[0.10, 0, 0], foot:[[hx*1.3, 0.18, A + 0.03, -0.3], [-hx*1.3, -0.24, A + 0.05, -0.5]], hand:both([0.15, 0.40, z0 + 0.30]), elbow:both([0.8, -0.1, -0.7]) }],
+    // over the ball: feet wide and past it, hips high, back flat, hands on it; then he rips it up into his chest
+    over:[
+      { hip:[0, -0.30, hz - 0.18], lean:1.12, bend:0.24, head:[-0.52, 0, 0], foot:[[hx*2.5, 0.12, A, 0], [-hx*2.5, -0.16, A, -0.1]], hand:[[0.13, 0.40, 0.17, 'w'], [-0.10, 0.43, 0.15, 'w']], elbow:both([0.9, -0.3, 0.1]) },
+      { hip:[0, -0.38, hz - 0.24], lean:1.02, bend:0.20, head:[-0.42, 0, 0.15], foot:[[hx*2.6, 0.14, A, 0], [-hx*2.6, -0.12, A, 0]], hand:[[0.13, 0.32, 0.30, 'w'], [-0.10, 0.35, 0.28, 'w']], elbow:both([0.9, -0.4, 0.1]) },
+      { hip:[0, -0.12, hz - 0.12], lean:0.34, bend:0.10, head:[-0.10, 0, 0.2], foot:[[hx*2.2, 0.16, A, 0], [-hx*2.2, -0.20, A, -0.1]], ...hug },
+    ],
+  };
+  c = {};
+  for (const k in poses) c[k] = poses[k].map(r3Pose);
+  for (const k of ['back', 'sprawl']) for (const q of c[k]) r3Settle(q, B);
+  c.fendFlip = c.fend.map(r3Mirror);
+  s3ClipCache.set(B.key, c);
+  return c;
+}
+
+/* ---------- a man ----------
+   o: x, y, yaw, dist (metres run since the scene began), v (the gait), carry (0 to 1), bank, down, lift, look ([x, y] for his eyes), and
+   acts: [keys, u, w, legs] each laid over the last, u running along the keys (null is the stride again), w its weight, legs how much its legs count */
+function s3Man(p, o) {
+  const look = lookOf(p), sc = look.h/1.8, B = r3Body(artBuild(look.b), look.g), C = r3Clips(B), g = r3Gait(o.v ?? 5.4), carry = o.carry || 0;
+  let q = r3Stride(new Float32Array(R3_POSE), B, artStrideStart(p) + (o.dist || 0)/(sc*g.length), g, carry, 0);
+  const still = 1 - r3Smooth(((o.v ?? 5.4) - 0.25)/0.7);
+  if (still > 0) q = r3Mix(new Float32Array(R3_POSE), q, C.idle[0], still);
+  for (const [keys, u, w = 1, legs = w] of o.acts || []) if (w > 0) q = r3Mix(new Float32Array(R3_POSE), q, r3Keys(new Float32Array(R3_POSE), q, keys, clamp(u, 0, keys.length - 1.001)), w, legs);
+  if (o.look && !(o.down > 0.4)) { const a = r3Wrap(Math.atan2(o.look[1] - o.y, o.look[0] - o.x) - o.yaw); q[11] += (-clamp(a, -1.1, 1.1)*0.7 - q[11])*(1 - carry)*r3Smooth((2.7 - Math.abs(a))/0.5); }
+  return r3Stand({ x:o.x, y:o.y, yaw:o.yaw, bank:(o.bank || 0)*(1 - (o.down || 0)), speed:o.v ?? 5.4, carry, down:o.down || 0, lift:o.lift || 0, solid:!!o.solid, q, body:B, sc, wide:look.b/B.b, track:{ i:M.players.indexOf(p), p, look, sc } });
+}
+const s3Seed = (x, y, k) => r3Hash(Math.round(x*37) + k*101, Math.round(y*41) + k*17);   // from where the moment happened: the same moment is the same picture
+const s3Way = c => (c.kind === 'past' && c.act) || (c.s3.v[1] < 0.5 ? -1 : 1);   // the side a runner goes to get by
+const s3Mix = (a, b, u) => a.map((v, i) => v + (b[i] - v)*u);
+
+/* ---------- who does what in a duel ----------
+   In the owner's frame, where he runs up +x. A is his way at the other man. Each entry of the scene is a man and his o above */
+const s3Fall = (h, s) => clamp(h/s, 0, 1);
+function s3Cast(c, t, P) {
+  const A = Math.atan2(c.D.y, c.D.x), hit = t - c.tk, after = c.judged != null && t >= c.judged ? t - c.judged : -1, from = c.s3.start, mild = matchMild();
+  const run = (a, b) => hyp(a.x - b.x, (a.y - b.y)*0.6), v = c.s3.v, U = { x:P.u.x, y:P.u.y, yaw:A, acts:[], solid:true }, O = { x:P.o.x, y:P.o.y + (P.o.shift || 0)*0.76, yaw:A + Math.PI, acts:[], solid:true };
+  U.dist = run(P.u, from.u); O.dist = run(P.o, from.o); O.bank = -(P.o.shift || 0)*0.34;
+  const B = p => { const l = lookOf(p); return r3Body(artBuild(l.b), l.g); }, cu = r3Clips(B(c.U)), co = r3Clips(B(c.O)), su = s3Clips(B(c.U)), so = s3Clips(B(c.O)), out = c.out;
+  const step = (m, C, at, right) => { if (at >= 0 && at < 0.42) m.acts.push([right ? C.sidestep : C.sidestepFlip, at/0.36*5, r3Smooth(at/0.05)*r3Smooth((0.42 - at)/0.08)]); };
+  const guard = (m, S, w) => m.acts.push([[S.guard[0], S.guard[0]], 0, w, w*0.45]);
+  /* the two men of a made tackle. T goes in, K has the ball. how: 'drive' knocks him on to his back, 'wrap' takes him down on the spot, 'low' takes his legs */
+  const made = (T, K, CT, ST, CK, SK, how, turn) => {
+    T.y += (K.y - T.y)*0.92*r3Smooth((t - Math.max(c.judged, c.tk - 0.20))/0.22);   // K has stepped, and the tackle was made all the same: T goes with him
+    const into = r3Smooth((t - Math.max(c.judged, c.tk - 0.16))/0.14), f = s3Fall(hit, how === 'drive' ? 0.36 : 0.40);
+    if (how === 'low') T.acts.push([[null, CT.tackle[0], CT.tackle[2], CT.fall[2], CT.lying[0]], hit < 0 ? into*1.6 : 1.6 + f*2.4]);
+    else T.acts.push([[null, ST.wrap[0], ST.wrap[1], CT.tackle[1], CT.fall[2], CT.lying[0]], hit < 0 ? into : 1 + r3Smooth(f)*4]);
+    if (hit > 0) {
+      if (how === 'low') { K.acts.push([[null, CK.ball.fall[0], CK.ball.fall[1], CK.ball.fall[2], CK.hold[0]], f*4]); K.yaw += turn*0.95*r3Smooth(f); }
+      else { K.acts.push([[null, SK.back[0], SK.back[1], SK.back[2]], f*3]); K.yaw += turn*(how === 'drive' ? 0.18 : 0.62)*r3Smooth(f); }
+      const way = Math.cos(K.yaw - A) > 0 ? 1 : -1;          // apart by what two men on the ground need: K's legs under T's chest, not K's chest in T's
+      const more = (how === 'low' ? -0.05 : how === 'drive' ? 0.10 : 0.35)*r3Smooth(f);
+      K.x -= Math.cos(A)*way*more; K.y -= Math.sin(A)*way*more; T.lift = (how === 'low' ? 0 : 0.07)*r3Smooth((f - 0.35)/0.6);
+      if (how !== 'low') { const on = how === 'drive' ? 0.46*r3Smooth(hit/0.09) : 0.42*r3Smooth((f - 0.2)/0.8); T.x += Math.cos(A)*way*-on; T.y += Math.sin(A)*way*-on; }   // he lands across his legs
+      K.lift = how === 'low' ? 0.12*r3Smooth(f) : 0;
+      K.down = r3Smooth(f); T.down = r3Smooth((f - 0.2)/0.8); T.dist = T.held; K.dist = K.held;
+    }
+  };
+  const go = (m, a, b) => { m.held = run(b, a); };           // where a stride stopped, so the feet of a man on the ground do not run on
+  const K0 = duelPose({ ...c, out:null, judged:null, act:null }, c.tk); go(U, from.u, K0.u); go(O, from.o, K0.o);
+  // a man who misses: he dives at where the runner was, or is left sitting by the step
+  const miss = (T, CT, ST, side, dive) => {
+    const f = s3Fall(hit + 0.10, 0.44);
+    if (f <= 0) return;
+    if (dive) { T.acts.push([[null, CT.tackle[0], CT.tackle[1], CT.tackle[2], CT.fall[2], CT.lying[0]], f*5]); T.yaw += side*0.55*r3Smooth(f); }
+    else { T.acts.push([[null, ST.sprawl[0], ST.sprawl[1], ST.sprawl[2]], f*3]); T.yaw -= side*0.5*r3Smooth(f); }
+    T.down = r3Smooth((f - 0.2)/0.8); T.dist = Math.min(T.dist, T.held + 0.3);
+  };
+  const fend = (K, SK, side) => { const w = r3Smooth((hit + 0.16)/0.12)*r3Smooth((0.44 - hit)/0.14); K.acts.push([[(side > 0 ? SK.fend : SK.fendFlip)[0], (side > 0 ? SK.fend : SK.fendFlip)[0]], 0, w, w*0.25]); if (w > 0.4) K.tuck = side > 0 ? 'L' : 'R'; };
+  const men = [[c.U, U], [c.O, O]], ball = { by:c.kind === 'tackle' || c.kind === 'block' ? 1 : 0 };
+  let R = null;
+  if (P.r) { R = { x:P.r.x, y:P.r.y, yaw:c.kind === 'block' ? A + Math.PI : A, acts:[], dist:run(P.r, from.r), solid:true }; if (c.kind === 'block') R.yaw = Math.PI; men.push([c.R, R]); }
+  if (c.kind === 'past' || c.kind === 'pass') {
+    U.carry = 1; O.look = [U.x, U.y];
+    guard(O, so, 0.35 + 0.65*Math.max(P.o.commit || 0, r3Smooth((t - 0.45)/0.25)));
+    if (c.kind === 'past' && c.act && after >= 0) { step(U, cu, after, c.act > 0); U.bank = 0.16*c.act*Math.sin(Math.PI*clamp(after/0.4, 0, 1)); }
+    const side = s3Way(c);
+    if (out === 'break') { miss(O, co, so, side, c.res !== 'perfect'); U.v = 5.4 + 2.4*r3Smooth(hit/0.25); }   // a perfect step sits him down; a good one leaves him diving at air
+    else if (out === 'tackled') {
+      const how = mild ? 'wrap' : c.res === 'late' ? 'low' : c.res === 'early' ? 'wrap' : 'drive';   // held on too long: his legs go. Too soon: wrapped up. The wrong way: straight into the shoulder
+      made(O, U, co, so, cu, su, how, -side);
+    } else if (out === 'broken') {
+      const pass = r3Smooth((hit + 0.18)/0.24)*(c.kind === 'past' && c.act && c.res === 'early' ? 0 : 0.62);
+      U.y += side*pass; O.y -= side*0.25*r3Smooth(hit/0.2);
+      fend(U, su, -side); miss(O, co, so, side, false); U.v = 6.6;
+    }
+    if (c.kind === 'pass') {
+      const keys = c.side > 0 ? cu.passFlip : cu.pass;
+      if (P.u.fake) U.acts.push([[null, keys[0], keys[1], keys[0], null], after/0.2*4, 1, 0.2]);
+      else if (P.ball) {
+        const fl = clamp(after/0.35, 0, 1);
+        U.acts.push([[keys[0], keys[1], keys[2]], after/0.12*2, r3Smooth((after + 0.02)/0.04)*r3Smooth((0.42 - after)/0.16), 0.2]); U.carry = 1 - r3Smooth(after/0.05);
+        R.acts.push([[r3Clips(B(c.R)).catch[0], r3Clips(B(c.R)).catch[0]], 0, r3Smooth(after/0.12)*(1 - r3Smooth((after - 0.35)/0.12)), 0.15]); R.carry = r3Smooth((after - 0.35)/0.10); R.look = [U.x, U.y];
+        ball.fly = [P.ball.x, P.ball.h, P.ball.y]; ball.out = r3Smooth(after/0.09); ball.in = r3Smooth((fl - 0.72)/0.28); ball.to = 2; ball.free = 1 - clamp(fl*fl*fl, 0, 1);
+        if (out === 'drawn') { const f = s3Fall(hit + 0.04, 0.42); O.acts.push([[null, so.wrap[0], co.tackle[1], co.fall[2], co.lying[0]], f*4]); O.down = r3Smooth(f); O.y += -c.side*0.45*r3Smooth(f); U.y += c.side*0.35*r3Smooth(f); }   // he has hit a man without the ball, and slides off him
+        else O.yaw += r3Wrap(Math.atan2(R.y - O.y, R.x - O.x) - O.yaw)*r3Smooth(after/0.3);   // early or covered: he is on to the runner
+      }
+      if (out === 'sold') { const f = r3Smooth(hit/0.3); O.yaw += r3Wrap(c.side*Math.PI/2 - O.yaw)*0.7*r3Smooth((after)/0.25); O.acts.push([[null, so.sprawl[0]], Math.min(0.9, f)]); U.v = 7.4; }
+    }
+  } else if (c.kind === 'tackle') {
+    O.carry = 1; ball.by = 1; U.look = [O.x, O.y];
+    guard(U, su, 0.3 + 0.7*r3Smooth((t - 0.40)/0.25));
+    if (c.stepAt != null) step(O, co, t - c.stepAt, !(c.stepDir > 0));
+    if (c.lean) O.bank = -(c.lean)*0.2;
+    const side = c.stepDir || (v[1] < 0.5 ? -1 : 1);
+    if (out === 'bighit') made(U, O, cu, su, co, so, mild ? 'wrap' : 'drive', side);
+    else if (out === 'tackled') made(U, O, cu, su, co, so, c.res === 'early' && !mild ? 'low' : 'wrap', side);
+    else if (out === 'missed') {
+      const w = r3Smooth((hit + 0.20)/0.24);
+      if (!c.stepDir) O.y += side*0.72*w; else O.y += side*0.15*w;
+      U.y -= side*0.12*w; miss(U, cu, su, side, c.res === 'early' || v[2] < 0.5); U.yaw += side*0.25*w; O.v = 6.8;
+      if (c.res !== 'early') fend(O, so, side);
+      else O.lift = 0.10*Math.sin(Math.PI*clamp((hit + 0.05)/0.3, 0, 1));   // over the top of a dive that went in too soon
+    }
+    if (hit > -0.02 && U.acts.length > 1 && P.u.dive) U.dist = Math.min(U.dist, U.held + 0.4);
+  } else {                                                  // Block: he goes for the lane; the passer throws across it, facing him
+    const side = Math.sign(c.r0.y - c.o0.y) || 1, s = t - c.rel, keys = side > 0 ? co.pass : co.passFlip, got = out === 'intercept' && after >= 0, lane = Math.atan2(c.L.y - from.u.y, c.L.x - from.u.x);
+    U.yaw = lane*0.6*(1 - r3Smooth((t - c.rel)/0.2)); O.yaw = Math.PI; O.v = 3.4; R.v = 3.8; U.look = [O.x, O.y];
+    const up = r3Smooth((t - c.rel + 0.22)/0.2)*(got ? 1 - r3Smooth(after/0.12) : 1 - r3Smooth((t - c.tk - 0.25)/0.2));
+    U.acts.push([[su.reach[0], su.reach[0]], 0, up, up*0.3]); U.carry = got ? r3Smooth(after/0.10) : 0; if (got) U.v = 7.2;
+    const wind = P.o.wind || 0, pump = P.o.pump || 0;
+    O.carry = s < 0 ? 1 - wind : 0;
+    O.acts.push([keys, s < 0 ? (pump ? 1.1*Math.sin(Math.PI*clamp((t - 0.75)/0.3, 0, 1)) : r3Smooth((s + 0.1)/0.1)) : 1 + clamp(s/0.10, 0, 0.99), wind*r3Smooth((0.45 - s)/0.2), 0.3]);
+    const len = hyp(c.P1.x - c.P0.x, c.P1.y - c.P0.y), lane0 = hyp(c.L.x - c.P0.x, c.L.y - c.P0.y) || 1, arrive = c.rel + 0.30*len/lane0, blocked = out === 'intercept' || out === 'knock', catchW = r3Smooth(s/0.12)*(blocked ? 1 - r3Smooth((after - 0.1)/0.2) : 1);
+    R.acts.push([[r3Clips(B(c.R)).catch[0], r3Clips(B(c.R)).catch[0]], 0, catchW*(1 - r3Smooth((t - arrive)/0.12)*(blocked ? 0 : 1)), 0.2]); R.look = [O.x, O.y];
+    if (P.ball) {
+      ball.fly = [P.ball.x, P.ball.h, P.ball.y]; ball.out = r3Smooth(s/0.07); ball.to = got ? 0 : 2; ball.free = 1;
+      ball.in = got ? r3Smooth(after/0.08) : blocked ? 0 : r3Smooth((t - arrive + 0.09)/0.09);
+      if (!got && !blocked) R.carry = r3Smooth((t - arrive)/0.1);
+    }
+  }
+  return { men, ball };
+}
+
+/* ---------- the lens ----------
+   s3Aim is the 2D close-up's own projection as a real camera: from the same place, level, with the picture slid over the lens (shift) as the 2D one
+   slides its horizon, so every place on the pitch falls on the same pixel. */
+function s3Aim(c, cam, P, Pl) {
+  const { camX, camY } = camAt(c, cam, P, Pl), z = Math.max(3, c.K.x - camX);
+  return { eye:[camX, cam.h, camY], at:[camX + z, cam.h, camY], fov:2*Math.atan(V.H/2/cam.F), shift:[cam.cx/(V.W/2) - 1, 1 - cam.hz/(V.H/2)] };
+}
+const s3Orbit = (on, turn, back, high) => [on[0] - Math.cos(turn)*back, high, on[2] + Math.sin(turn)*back];   // turn 0 is behind the owner, a quarter turn is out to his right
+const S3_END = {                                            // where the camera goes once it is judged: how far round, how near, how high, and what it watches: the owner, the ball, where they met, m, the owner and the man he has left, or p, the ball and the owner it has gone past
+  'past:break':[1.25, 6.0, 1.15, 'm'], 'past:tackled':[1.28, 4.3, 0.95, 'k'], 'past:broken':[1.30, 4.7, 1.05, 'm'],
+  'pass:drawn':[0.42, 7.4, 1.7, 'b'], 'pass:sold':[0.70, 5.4, 1.1, 'u'], 'pass:covered':[0.36, 7.8, 1.9, 'b'], 'pass:early':[0.36, 7.8, 1.9, 'b'], 'pass:tackled':[1.20, 4.8, 1.0, 'k'], 'pass:broken':[1.30, 5.0, 1.1, 'm'],
+  'tackle:bighit':[1.36, 4.2, 0.80, 'k'], 'tackle:tackled':[1.16, 4.4, 0.95, 'k'], 'tackle:missed':[0.95, 4.9, 1.15, 'k'],
+  'block:intercept':[1.95, 4.4, 1.15, 'u'], 'block:knock':[0.80, 4.8, 1.1, 'b'], 'block:pass':[0.50, 6.4, 1.4, 'p'],
+};
+function s3Lens(c, t, P, Pl, cam, ball) {
+  const L = s3Aim(c, cam, P, Pl), v = c.s3.v;
+  if (RM) return L;                                         // Reduced Motion: the one steady view
+  const to = (E, w) => { L.eye = s3Mix(L.eye, E.eye, w); L.at = s3Mix(L.at, E.at, w); };
+  // in: from lower, higher or wider, and still well before any tell. The end of it is the window's, which the 2D run-in shows as well: nothing here hints at a feint or a drift
+  const settle = c.win[0] - 0.40, open = 1 - r3Ease((t - CUT_IN*0.5)/Math.max(0.1, settle - CUT_IN*0.5));
+  if (open > 0 && c.judged == null) {
+    const n = Math.floor(v[0]*4), d = [[0.2, -1.1, 0.5], [-1.4, 1.5, 0], [-0.6, 0.1, 2.0], [-0.6, 0.1, -2.0]][n];
+    to({ eye:[L.eye[0] + d[0], L.eye[1] + d[1], L.eye[2] + d[2]], at:L.at }, open);
+  }
+  const E = c.out && S3_END[c.kind + ':' + c.out];
+  if (E) {
+    const soon = c.kind === 'block' || c.out === 'broken', start = soon ? c.judged : Math.max(c.judged, c.tk - 0.12), w = r3Ease((t - start)/(soon ? 0.36 : 0.46));
+    if (w > 0) {
+      const on = E[3] === 'u' ? [P.u.x, 0.9, P.u.y] : E[3] === 'b' ? [ball[0], 0.95, ball[2]] : E[3] === 'p' ? [ball[0]*0.55 + P.u.x*0.45, 0.95, ball[2]*0.55 + P.u.y*0.45] : E[3] === 'm' ? [(P.u.x + P.o.x)/2, 0.8, (P.u.y + P.o.y)/2] : [c.K.x + (c.out === 'bighit' ? 0.7 : 0), 0.62, c.K.y];
+      let side = c.kind === 'pass' || c.kind === 'block' ? -cam.s : v[3] < 0.5 ? -1 : 1;                             // a pass is seen from the side it leaves; the rest from either
+      if (c.out === 'broken') side = s3Way(c);              // the side he goes, so the hand-off is in front of him and not behind
+      if (c.out === 'intercept') { const clear = s => { const e = s3Orbit([c.L.x + 2.5, 0, c.L.y], s*E[0], E[1], 0); return Math.min(hyp(e[0] - P.o.x, e[2] - P.o.y), hyp(e[0] - P.r.x, e[2] - P.r.y)); }; side = clear(1) > clear(-1) ? 1 : -1; }   // round to his face, by the side with room
+      if (c.K.y > 64) side = -1; else if (c.K.y < 6) side = 1;                          // room for the camera inside the boards
+      const turn = side*E[0]*(0.86 + 0.28*v[2]), back = E[1]*(0.94 + 0.14*v[1]), base = [L.at[0], L.at[1], L.at[2]], from = Math.atan2(L.eye[2] - on[2], on[0] - L.eye[0]), far = hyp(L.eye[0] - on[0], L.eye[2] - on[2]);
+      L.eye = s3Orbit(on, from + (turn - from)*w, far + (back - far)*w, L.eye[1] + (E[2] - L.eye[1])*w); L.at = s3Mix(base, on, w); L.fov += (0.72 - L.fov)*w; L.shift = L.shift.map(v => v*(1 - w));
+    }
+    const dt = t - c.tk;
+    if (!matchMild() && dt > 0 && dt < 0.25 && ['tackled', 'bighit'].includes(c.out)) { const a = (c.out === 'bighit' ? 0.030 : 0.014)*Math.exp(-dt/0.08); L.at = [L.at[0], L.at[1] + a*4*Math.sin(97*dt), L.at[2] + a*4*Math.cos(83*dt)]; }
+  }
+  return L;
+}
+function s3Project(L, W = V.W, H = V.H) {                   // a camera to a rule for the screen, the 2D close-up's: x, y and height to a place, the pixels a metre has there, and how deep it is
+  const { f, s, u } = r3Look(L.eye, L.at), k = H/2/Math.tan(L.fov/2), [x0, y0] = L.shift || [0, 0];
+  return (x, y, h) => { const d = [x - L.eye[0], h - L.eye[1], y - L.eye[2]], z = r3Dot(d, f); return z < 0.05 ? null : { sx:W/2*(1 + x0) + k*r3Dot(d, s)/z, sy:H/2*(1 - y0) - k*r3Dot(d, u)/z, k:k/z, z }; };
+}
+const s3World = own => ({ p:([x, h, y]) => { const w = toWorld(own, x, y); return [w.x, h, w.y]; }, yaw:own ? Math.PI : 0 });
+function s3Rest(cx, cy, busy, out) {                        // the men who are not in it, well clear of it, where the match has them
+  for (const p of M.players) if (!busy.includes(p) && !(p.down > 0)) {
+    const d = hyp(p.x - cx, p.y - cy); if (d < 7.5) continue;
+    const v = hyp(p.vx, p.vy); out.push([p, v]);
+  }
+  return out;
+}
+/* Everything in one frame of a duel, as numbers in the world: the checks read this */
+function s3Frame(c, t, P, Pl, cam) {
+  if (!c.s3) {
+    const k = [0, 1, 2, 3].map(i => s3Seed(c.u0.x + c.o0.y, c.u0.y + c.o0.x, i + 1)), w = toWorld(c.own, c.K.x, c.K.y);
+    c.s3 = { v:k, start:duelPose({ ...c, out:null, judged:null, act:null }, CUT_IN), rest:s3Rest(w.x, w.y, [c.U, c.O, c.R], []), shot:{ weather:matchConditions(), wind:windNow(0), art:M.players.map(p => ({ wearShot:kitWear(p) })) } };
+  }
+  const cast = s3Cast(c, t, P), W = s3World(c.own), men = cast.men.map(([p, o]) => {
+    const w = toWorld(c.own, o.x, o.y), l = o.look && toWorld(c.own, o.look[0], o.look[1]);
+    const m = s3Man(p, { ...o, x:w.x, y:w.y, yaw:o.yaw + W.yaw, look:l && [l.x, l.y] }); if (o.tuck) s3Tuck(m, o.tuck); return m;
+  });
+  const b = cast.ball, hold = men[b.by].hold.slice(); let ball = hold, held = 1, who = men[b.by];
+  if (b.fly) { ball = s3Mix(hold, W.p(b.fly), b.out); if (b.in > 0) { ball = s3Mix(ball, men[b.to].hold, b.in); who = men[b.to]; } held = Math.max(1 - b.out, b.in); }
+  const inFrame = [ball[0], ball[1], ball[2]]; { const f = toFrame(c.own, ball[0], ball[2]); inFrame[0] = f.x; inFrame[2] = f.y; }
+  const lens = s3Lens(c, t, P, Pl, cam, inFrame), wide = { eye:W.p(lens.eye), at:W.p(lens.at), fov:lens.fov, shift:lens.shift };
+  wide.eye[0] = clamp(wide.eye[0], -R3_EDGE, 120 + R3_EDGE); wide.eye[2] = clamp(wide.eye[2], -R3_EDGE, 70 + R3_EDGE);
+  for (const [p, v] of c.s3.rest) men.push(s3Man(p, { x:p.x + p.vx*0.35*t, y:p.y + p.vy*0.35*t, yaw:Math.atan2(p.fy, p.fx), v:Math.min(v, 5), dist:v*0.35*t, look:[ball[0], ball[2]] }));
+  return { men, ball, ...s3Axis(who, ball, held, t, b.fly ? r3Unit([c.P1 ? c.P1.x - c.P0.x : 0.1, 0, c.side || Math.sign(c.r0 ? c.r0.y - c.o0.y : 1) || 1]) : null), held, cam:wide, way:[dirOf(c.own), s3Side(wide)], keep:-1, time:t, cheer:c.good && t > c.judged ? r3Smooth((t - c.judged)/0.3) : 0.12, lens };
+}
+const s3Side = cam => (cam.eye[2] > cam.at[2] ? 1 : -1);
+function s3Axis(who, ball, held, t, fly) {                  // which way the ball points: across the man who has it, along its line in the air
+  const m = who.model, right = r3Unit([m[0], m[1] + 0.12, m[2]]);
+  if (!fly || held >= 1) return { axis:right, spin:0 };
+  const s = r3Dot(right, fly) < 0 ? -1 : 1;
+  return { axis:r3Unit(right.map((v, i) => v*held + s*fly[i]*(1 - held) + 1e-4)), spin:t*16*(1 - held) };
+}
+function s3Tuck(m, side) {                                  // one hand off the ball: it is in the crook of the other arm, not halfway between the two
+  const at = R3_B['hand' + side]*12, x = (side === 'R' ? 1 : -1)*m.body.sx, r = [x*0.85, 0.05, R3_WRIST + 0.04], b = m.bones, p = [0, 1, 2].map(i => b[at + 4*i]*r[0] + b[at + 4*i + 1]*r[1] + b[at + 4*i + 2]*r[2] + b[at + 4*i + 3]);
+  m.hold = r3Point(m.model, p);
+}
+
+/* ---------- on to the screen ---------- */
+function s3Show(shot, F) {                                  // answers false, having drawn nothing, when this phone can't
+  if (!r3Open()) return false;
+  try {
+    if (!r3Pace()) return false;
+    const { look } = r3PaintFrame(shot, F), gl = R3.gl;
+    if (!gl || gl.isContextLost()) return false;
+    ctx.save();
+    try {
+      ctx.drawImage(R3.canvas, 0, 0, V.W, V.H);
+      if (shot.weather === 'rain' && !RM) { const l = hyp(look.s[0], look.s[2]) || 1; ctx.setLineDash([]); dayReplayRain({ W:V.W, H:V.H, r:{ x:look.s[0]/l, y:look.s[2]/l } }, F.time, shot.wind); }
+    } finally { ctx.restore(); }
+    return true;
+  } catch (e) { const off = ++R3.lost > 2; r3Fail(e); R3.off = off; return false; }
+}
+/* The one door for a duel: draws it and answers true, or answers false for the 2D close-up. One that has begun in 2D stays in 2D */
+function s3Duel(c, t, P, Pl, cam) {
+  if (c.flat || !s3Can()) return false;
+  if (S3.cut !== c) { S3.cut = c; R3.last = 0; }
+  const F = s3Frame(c, t, P, Pl, cam);
+  if (!s3Show(c.s3.shot, F)) { c.flat = true; return false; }
+  const proj = s3Project(F.lens);
+  ctx.save();
+  duelCue(c, P, t, proj, F.lens.eye[1]);
+  if (M.two && c.out == null) for (const [a, p] of [[P.u, c.U], [P.o, c.O]]) { const at = proj(a.x, a.y, 2.25); if (at) cutSeatTag(seatOfTeam(p.team), at.sx, at.sy, 0.4*at.k); }
+  ctx.restore();
+  return true;
+}
+/* The first 3D picture of a match makes its shaders, its ground and its men, which takes a moment. It is done ahead, in the quiet before play: a
+   little after the match comes up and a piece a frame, so neither the press that starts it nor any frame after waits for the whole (24 Dec 2026: it
+   was all done on a match's first frame, about 0.15 s of it on the checks' software graphics). Play begun before it is done: it goes on at the next
+   quiet moment, and a scene wanted sooner makes what is left at once (r3Stage). */
+function* s3WarmSteps() {
+  if (!r3Open()) return;
+  yield;
+  const shot = { weather:matchConditions(), art:M.players.map(() => ({ wearShot:0 })) }, stage = r3StageSteps(shot), first = stage.next();
+  if (!first.done) { const mine = R3.making = { gl:R3.gl, steps:stage }; yield; while (R3.making === mine) { if (stage.next().done) { if (R3.making === mine) R3.making = null; } yield; } }
+  const gl = R3.gl, men = [];
+  for (const p of M.players) { men.push(s3Man(p, { x:p.x, y:p.y, yaw:0, v:0 })); const l = lookOf(p); s3Clips(r3Body(artBuild(l.b), l.g)); if (men.length%2 === 0) yield; }
+  const S = r3Stage(shot);                                  // done already, unless something else was drawn in between
+  for (const m of men) if (!S.meshes.has(m.body.key)) { r3Mesh3(gl, S, m.body.key, () => r3BodyMesh(m.body)); yield; }
+  for (const { hair } of S.men) if (!S.meshes.has('hair.' + hair)) { r3Mesh3(gl, S, 'hair.' + hair, () => r3HairMesh(hair)); yield; }
+  r3PaintFrame(shot, { men, ball:[60, 1, 35], axis:[1, 0, 0], spin:0, held:1, cam:{ eye:[52, 3, 35], at:[60, 1, 35], fov:0.8 }, way:[1, 1], keep:-1, time:0, cheer:0 });
+}
+const S3_WARM = 450;                                        // milliseconds after a match comes up before it begins: past the press that started it, and a double tap's second
+function s3Warm() {
+  if (S3.warm === M && !S3.steps) return;
+  if (!s3Can() || M.phase === 'play' || M.cut || M.paused) return;
+  if (S3.warm !== M) { S3.warm = M; S3.steps = s3WarmSteps(); S3.from = performance.now() + S3_WARM; S3.gl = null; }
+  if (performance.now() < S3.from) return;
+  if (S3.gl && S3.gl !== R3.gl) { S3.steps = null; return; }   // the phone took the memory back part of the way: made when it is wanted
+  try { if (S3.steps.next().done) S3.steps = null; S3.gl = R3.gl; } catch (e) { S3.steps = null; const off = ++R3.lost > 2; r3Fail(e); R3.off = off; }
+}
+
+/* ---------- a stolen ruck ----------
+   Called by resolveRuck after it has given the ball to whoever won it. won: the defence stole it; or the attack kept it, and that is shown only
+   after a dominant tackle, when the ball really was there to be won. */
+function s3Ruck(s, won) {
+  if (S3.match !== M) { S3.match = M; S3.last = -1e9; S3.half = 0; S3.kept = 0; }
+  if (S3.half !== M.half) { S3.half = M.half; S3.kept = 0; }
+  if (!SCENE3D.ruck || !s3Can() || !interactive() || matchMild() || M.phase !== 'play' || M.cut || S3.ruck || M.dclock - S3.last < SCENE3D.gap) return null;
+  if (!won && (!(s.dom || s.tier === 'dom') || S3.kept >= SCENE3D.kept)) return null;
+  const att = s.team, def = 1 - att, near = (team, not, down) => M.players.filter(p => p.team === team && !not.includes(p) && p.down > 0 === down).sort((a, b) => hyp(a.x - s.x, a.y - s.y) - hyp(b.x - s.x, b.y - s.y));
+  const T = near(att, [], true)[0] || near(att, [M.ball.carrier], false)[0], thief = won && M.ball.carrier?.team === def ? M.ball.carrier : near(def, [s.tackler], false)[0], tackler = s.tackler || near(def, [thief], true)[0];
+  if (!T || !thief || hyp(T.x - s.x, T.y - s.y) > 6) return null;
+  const clear = near(att, [T], false).slice(0, 2), v = [0, 1, 2, 3].map(i => s3Seed(s.x, s.y, i + 9));
+  if (!clear.length) return null;
+  S3.last = M.dclock; if (!won) S3.kept++;
+  let side = v[0] < 0.5 ? -1 : 1; if (s.y > 62) side = -1; else if (s.y < 8) side = 1;
+  R3.last = 0;
+  return S3.ruck = { M, t:0, exit:-1, won, x:s.x, y:s.y, d:dirOf(def), side, v, T, thief, tackler:tackler === thief ? null : tackler, clear, len:won ? SCENE3D.steal : SCENE3D.clear, press:false,
+    rest:s3Rest(s.x, s.y, [T, thief, tackler, ...clear], []), shot:{ weather:matchConditions(), wind:windNow(0), art:M.players.map(p => ({ wearShot:kitWear(p) })) } };
+}
+/* Its men at second t. Up the thief's way is ahead; side is the camera's */
+function s3RuckFrame(S, t) {
+  const { d, side, v, won } = S, base = d > 0 ? 0 : Math.PI, at = (a, b) => [S.x + d*a, S.y + side*b], yaw = a => base + d*side*a;   // a: a turn towards the camera's side
+  const B = p => { const l = lookOf(p); return r3Body(artBuild(l.b), l.g); }, men = [], put = (p, a, b, turn, o) => { const [x, y] = at(a, b); const m = s3Man(p, { x, y, yaw:yaw(turn), solid:true, ...o }); men.push(m); return m; };
+  const CT = r3Clips(B(S.T)), CJ = r3Clips(B(S.thief)), SJ = s3Clips(B(S.thief)), lie = Math.PI/2 + 0.45*(v[1] - 0.5), up = r3Smooth((t - 1.05)/0.28), gone = won ? r3Smooth((t - 1.25)/0.6) : 0;
+  // the man tackled: on his front across the ruck, the ball held out in both hands on the mark
+  const reach = 0.86*lookOf(S.T).h/1.8, T = put(S.T, -Math.cos(lie)*reach + 0.06, -Math.sin(lie)*reach, lie, { v:0, down:1, acts:[[[CT.hold[0], CT.hold[0]], 0]] });
+  if (S.tackler) { const C = r3Clips(B(S.tackler)); put(S.tackler, -1.5 - 0.5*v[2], -2.2 - 0.4*v[3], -2.2, { v:0, down:1 - r3Smooth((t - 0.7)/0.8), acts:[[[C.lying[0], C.getup[0], C.getup[1], C.getup[2], null], clamp((t - 0.35)/1.1, 0, 1)*4]] }); }
+  // the thief: in low, feet past the ball, pulling against the men who come to shift him
+  const come = r3Smooth(t/0.40), tug = r3Smooth((t - 0.55)/0.2)*(1 - up), rock = Math.sin(t*15)*0.035*tug;
+  const hitAt = won ? 0.72 : 0.62, driven = won ? 0 : s3Fall(t - hitAt, 0.55), a0 = -2.6*(1 - come) - 0.50 + rock - 0.14*tug - 1.45*r3Smooth(driven) - 1.5*gone;
+  const J = put(S.thief, a0, 0.02 + 0.35*gone, 0.25*(1 - come) + (won ? 2.3*gone : 0), { v:t < 0.4 ? 5.4*(1 - come) + 0.2 : 6*gone, dist:2.6*come + 1.9*gone, carry:won ? r3Smooth((t - 1.15)/0.15) : 0, down:r3Smooth((driven - 0.4)/0.6),
+    acts:driven > 0 ? [[[SJ.over[1], SJ.sprawl[0], SJ.sprawl[1], SJ.sprawl[2]], driven*3]] : [[[null, SJ.over[0], SJ.over[1], SJ.over[0], SJ.over[1], SJ.over[2]], come < 1 ? come : 1 + clamp((t - 0.45)/0.6, 0, 1)*3 + up*0.99, 1 - gone]] });
+  // the men who come to clear him out: too late, or just in time
+  S.clear.forEach((p, n) => {
+    const C = r3Clips(B(p)), Sx = s3Clips(B(p)), late = n*0.22 + (won ? 0.10 : 0), k = r3Smooth((t - late)/(hitAt + 0.02)), off = n ? -0.95 : 0.12 + 0.2*(v[3] - 0.5), stop = won ? 1.02 + n*0.25 : (n ? 1.15 : 0.62 - 1.5*r3Smooth(driven)), a = 5.4*(1 - k) + stop*k, low = r3Smooth((k - 0.55)/0.4), after = r3Smooth((t - 1.25)/0.4);
+    put(p, a, off, Math.PI + (n ? 0.25 : 0), { v:5.6*(1 - k) + 0.15 + (won || n ? 0 : 3*driven*(1 - driven)), dist:5.4 - a, down:!won && !n ? 0.8*r3Smooth((driven - 0.5)/0.5) : 0, lift:!won && !n ? 0.14*r3Smooth((driven - 0.5)/0.5) : 0,
+      acts:[[!won && !n ? [null, Sx.wrap[0], Sx.wrap[1], C.tackle[1], C.fall[2], C.lying[0]] : [null, Sx.wrap[0], Sx.wrap[1]], !won && !n ? low + driven*3.9 : low + 0.9*clamp((t - hitAt)/0.4, 0, 1), n ? low*(1 - 0.7*after) : low]] });
+  });
+  const ball = won ? s3Mix(T.hold, J.hold, r3Smooth((t - 0.92)/0.26)) : T.hold.slice(), who = won && t > 1.05 ? J : T;
+  for (const [p, w] of S.rest) men.push(s3Man(p, { x:p.x, y:p.y, yaw:Math.atan2(p.fy, p.fx), v:Math.min(w, 1), dist:Math.min(w, 1)*t, look:[S.x, S.y] }));
+  // the camera: low on the side the ball is held out to, coming round and in
+  const w = RM ? 0.6 : r3Ease(t/(S.len*0.95)), from = 1.02 + 0.36*v[2], turn = from + (won ? 0.34 : -0.30)*w, far = 5.4 - 1.35*w + 0.5*v[1], [ox, oy] = at(-0.25 - (won ? 0.75*gone : 0.75*r3Smooth(driven)), 0.05);
+  const eye = [clamp(ox + d*Math.cos(turn)*far, -R3_EDGE, 120 + R3_EDGE), 1.75 - 0.75*w + 0.5*v[3]*(1 - w), clamp(oy + side*Math.sin(turn)*far, -R3_EDGE, 70 + R3_EDGE)];
+  const cam = { eye, at:[ox, 0.62 + 0.25*gone, oy], fov:0.74 };
+  return { men, ball, ...s3Axis(who, ball, 1, t, null), held:1, cam, way:[d, side], keep:-1, time:t, cheer:won ? 0.15 + 0.85*r3Smooth((t - 1.0)/0.3) : 0.3*r3Smooth((t - 0.6)/0.3), who:{ T, J } };
+}
+function s3End() { if (!S3.ruck) return; S3.ruck = null; document.body?.classList?.remove('md-watching'); for (const inp of inputs) { inp.aPressed = inp.bPressed = inp.cPressed = false; inp.flick = 0; } }   // a tap that skipped it is not a pass
+/* A frame of it, from the game's own loop: true while the world holds. A press skips it; a pause, or a phone that can't draw it, ends it */
+/* The buttons are out of sight while it shows, so a tap or a click anywhere is the press that skips it. No control hears that one: it is not a pass, a kick or a sprint held down.
+   A thumb put down on the stick's side still takes the stick (as zone's own pointerdown does, src/input-touch.js): it is steering when the scene ends, not dead until it lifts. */
+if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('pointerdown', e => {   // the document's, so after the window's own (a finger the page lost, src/input-touch.js), which would take this one for a stale hold
+  const S = S3.ruck; if (!S || !S.t) return;
+  if (S.t > 0.35) S.press = true;                           // one already on its way as the scene came up is not a skip
+  if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation();
+  const z = zone.getBoundingClientRect(); if (e.clientX < z.left || e.clientX > z.right || e.clientY < z.top || e.clientY > z.bottom) return;
+  if (input.stickId === null) grabStick(e); else input.stickNo = fingerOf(e);   // a second finger there, the first still down: turned away, as ever
+}, true);
+function s3Hold(dt) {
+  s3Warm();
+  const S = S3.ruck;
+  if (!S) return false;
+  if (S.M !== M || M.paused || M.phase !== 'play' || M.cut || document.hidden || !s3Can()) { s3End(); return false; }
+  if (!S.t) document.body?.classList?.add('md-watching');
+  S.t += dt;
+  if (S.exit < 0 && (S.t >= S.len || (S.t > 0.35 && (S.press || humanSlots().some(i => i.aPressed || i.bPressed || i.cPressed || i.flick))))) S.exit = 0;
+  else if (S.exit >= 0) S.exit += dt;
+  if (S.exit >= CUT_OUT) { s3End(); return false; }
+  const ease = u => 1 - Math.pow(1 - clamp(u, 0, 1), 3), into = ease(S.t/CUT_IN), out = S.exit > 0 ? ease(S.exit/CUT_OUT) : 0, W = V.W, H = V.H;
+  if (into < 1 || out > 0) render(0);                        // the match as it stands, behind the wipe
+  const F = s3RuckFrame(S, Math.min(S.t, S.len + CUT_OUT));
+  ctx.save();
+  ctx.setTransform(V.dpr, 0, 0, V.dpr, 0, 0);
+  if (RM) ctx.globalAlpha = Math.min(into, 1 - out);
+  const left = RM ? 0 : out*W, right = RM ? W : into*W;
+  ctx.beginPath(); ctx.rect(left, 0, Math.max(0, right - left), H); ctx.clip();
+  const shown = s3Show(S.shot, F);
+  if (shown) { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H*0.07); ctx.fillRect(0, H*0.93, W, H*0.07); }
+  ctx.restore();
+  if (!shown) { s3End(); return false; }
+  if (!RM) { ctx.save(); ctx.setTransform(V.dpr, 0, 0, V.dpr, 0, 0); ctx.fillStyle = C.ctrl; if (into < 1) ctx.fillRect(right - 3, 0, 6, H); if (out > 0) ctx.fillRect(left - 3, 0, 6, H); ctx.restore(); }
+  return true;
+}
+/* ---------- the club's ground in 3D (24 Dec 2026) ----------
+   The owner: "Render in 3d one the mechanics are set. Obviously flags etc will be in appropriate colours." The big picture on Your Ground
+   (src/ui-club-works.js) as a model of the ground that the camera goes slowly round; a finger turns it. It is made from the very object the flat
+   picture is made from (wkArt), so the two always show the same ground: { cap 0 to 4, pitch, train, med 1 to 5, boards, fill, kit, trim, works }.
+   The flat picture (src/club-ground-art.js) is always there underneath. It is what is seen with no WebGL 2, on a phone too slow, after a lost context,
+   and until the first 3D frame is drawn; the small now-and-next pictures are always flat. Reduced Motion: a still, which a finger can still turn.
+   - A canvas and a context of its own, given back when the screen is left. The shaders' light, sky and sums are the replay's (src/replay-3d.js).
+   - No crest, no country's flag, no words, no real place: flags are plain halves of the club's two colours. Drawing only: no chance of the game's
+     is drawn, nothing is saved. GROUND3D.on = false is the flat picture as before.
+   Units are the model's own: the pitch is 80 by 48 with its in-goals, the middle at 0, x along it, y up, the main stand on the far side (z below 0). */
+const GROUND3D = { on:true, lap:0.085, fps:30, wait:2.4, start:-0.38 };   // lap: how fast the camera goes round, radians a second (74 s a lap). fps: the most frames a second. wait: seconds after a finger lets go before it goes on. start: where it begins, round from the near side
+// GROUND3D_TUNE
+const G3 = { gl:null, canvas:null, box:null, key:'', off:false, why:'', at:GROUND3D.start, spin:0, held:null, still:0, last:0, drawn:0, raf:0, watch:0, gaps:[], scale:0, stage:null, lost:0, frames:0, size:'' };
+const G3_X = 40, G3_Z = 24;                                 // half the pitch, each way
+
+/* ---------- the model ---------- */
+function g3Model(o) {
+  const m = r3Set(), folk = [], hex = (c, d) => r3Hex(/^#[0-9a-f]{6}$/i.test(c) ? c : d), kit = hex(o.kit, '#2050b0'), trim = hex(o.trim, '#f2efe6'), works = o.works || [], fill = clamp(o.fill ?? 0.6, 0, 1), H = c => r3Hex(c);
+  const wood = H('#a4784c'), brown = H('#5e4630'), dark = H('#39443f'), steel = H('#8d9a96'), pale = H('#dfe4e0'), wall = H('#e7ebe6'), glass = H('#5f97ad'), concrete = H('#a3aaa6'), step = H('#77827e'), green = H('#2f9e6a'), yellow = H('#ffcf3d'), white = H('#f6f5ee');
+  const quad = (p, col, uv = null, kind = 0) => r3Quad(m, p, r3Unit(r3Cross(p[1].map((v, i) => v - p[0][i]), p[2].map((v, i) => v - p[0][i]))), col, uv, kind);
+  const box = (x0, y0, z0, x1, y1, z1, col, top = col, kind = 0) => {
+    quad([[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], top, null, kind);
+    for (const z of [z0, z1]) quad([[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]], col, null, kind);
+    for (const x of [x0, x1]) quad([[x, y0, z0], [x, y0, z1], [x, y1, z1], [x, y1, z0]], col, null, kind);
+  };
+  const bar = (a, b, r, col) => {                           // a thin square bar between any two points
+    const d = r3Unit(b.map((v, i) => v - a[i])), s = r3Unit(r3Cross(d, Math.abs(d[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0])), u = r3Cross(s, d), at = (p, i, j) => p.map((v, k) => v + s[k]*i*r + u[k]*j*r);
+    for (const [i, j, k, l] of [[-1, -1, 1, -1], [1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1]]) quad([at(a, i, j), at(a, k, l), at(b, k, l), at(b, i, j)], col);
+  };
+  const pitched = (x0, x1, z0, z1, y, up, col, end) => {    // a roof with its ridge along x, and its two gables
+    const z = (z0 + z1)/2, e = 0.7;
+    quad([[x0 - e, y - 0.2, z0 - e], [x1 + e, y - 0.2, z0 - e], [x1 + e, y + up, z], [x0 - e, y + up, z]], col); quad([[x0 - e, y - 0.2, z1 + e], [x1 + e, y - 0.2, z1 + e], [x1 + e, y + up, z], [x0 - e, y + up, z]], col);
+    for (const x of [x0, x1]) quad([[x, y, z0], [x, y, z1], [x, y + up - 0.1, z], [x, y + up - 0.1, z]], end);
+  };
+  const cone = (x, z, r, h, col, y = 0, n = 7) => { for (let i = 0; i < n; i++) { const a = 6.2832*i/n, b = 6.2832*(i + 1)/n; quad([[x + r*Math.cos(a), y, z + r*Math.sin(a)], [x + r*Math.cos(b), y, z + r*Math.sin(b)], [x, y + h, z], [x, y + h, z]], col); } };
+  const ball = (x, y, z, r, col, nu = 8, nv = 5) => { const p = (i, j) => { const a = Math.PI*i/nv, b = 6.2832*j/nu; return [x + r*Math.sin(a)*Math.cos(b), y + r*Math.cos(a), z + r*Math.sin(a)*Math.sin(b)]; }; for (let i = 0; i < nv; i++) for (let j = 0; j < nu; j++) { const q = i ? [p(i, j), p(i, j + 1), p(i + 1, j + 1), p(i + 1, j)] : [p(1, j), p(1, j + 1), p(0, 0), p(0, 0)]; quad(q, col); } };
+  const tree = (x, z, s) => { r3Pole(m, x, z, 0, 3*s, 0.35*s, H('#4d3b2a'), 6); ball(x, 5.4*s, z, 2.9*s, H('#2e5a3a')); ball(x + 1.5*s, 4.3*s, z + 1.1*s, 2*s, H('#3d7049')); };
+  const lamp = (x, z, h) => {                               // a floodlight, its lamps turned to the middle
+    r3Pole(m, x, z, 0, h, 0.32, steel, 6); const l = hyp(x, z) || 1, f = [-x/l, 0, -z/l], r = [f[2], 0, -f[0]], at = (a, y, d) => [x + r[0]*a + f[0]*d, h + y, z + r[2]*a + f[2]*d];
+    quad([at(-2.5, -0.3, 0.3), at(2.5, -0.3, 0.3), at(2.5, 3, 0.1), at(-2.5, 3, 0.1)], dark);
+    for (let j = 0; j < 2; j++) for (let i = 0; i < 4; i++) quad([at(-2.2 + i*1.13, 0.05 + j*1.45, 0.45), at(-1.25 + i*1.13, 0.05 + j*1.45, 0.45), at(-1.25 + i*1.13, 1.2 + j*1.45, 0.4), at(-2.2 + i*1.13, 1.2 + j*1.45, 0.4)], H('#fff6cf'), null, 2);
+  };
+  const flag = (x, y, z, s = 1) => {                        // plain halves of the club's two colours, one over the other: never a crest or a country's
+    r3Pole(m, x, z, y, y + 5.4*s, 0.09, pale, 5); const w = 3.9*s, h = 1.15*s;
+    [kit, trim].forEach((c, k) => { for (let i = 0; i < 6; i++) { const a = x + 0.08 + w*i/6, b = x + 0.08 + w*(i + 1)/6, t = y + 5.3*s - k*h; quad([[a, t - h, z], [b, t - h, z], [b, t, z], [a, t, z]], c, [i/6, 0, (i + 1)/6, 0, (i + 1)/6, 1, i/6, 1], 1); } });
+  };
+  const frame = (x0, y0, z0, x1, y1, z1) => {               // scaffolding, up the summer it is built
+    const n = v => Math.max(1, Math.round(v)), nx = n((x1 - x0)/5), nz = n((z1 - z0)/5), ny = n((y1 - y0)/3), X = i => x0 + (x1 - x0)*i/nx, Z = i => z0 + (z1 - z0)*i/nz, r = 0.13;
+    for (let i = 0; i <= nx; i++) for (const z of [z0, z1]) bar([X(i), y0, z], [X(i), y1 + 0.8, z], r, yellow);
+    for (let i = 1; i < nz; i++) for (const x of [x0, x1]) bar([x, y0, Z(i)], [x, y1 + 0.8, Z(i)], r, yellow);
+    for (let j = 1; j <= ny; j++) { const y = y0 + (y1 - y0)*j/ny; for (const z of [z0, z1]) { bar([x0, y, z], [x1, y, z], r, yellow); box(x0, y - 0.55, z - 0.5, x1, y - 0.4, z + 0.5, wood); } for (const x of [x0, x1]) bar([x, y, z0], [x, y, z1], r, yellow); }
+    for (const z of [z0, z1]) bar([x0, y0, z], [X(1), y0 + (y1 - y0)/ny, z], r*0.8, yellow);
+  };
+  const cross = (x, y, z, s) => { box(x - s, y - s*3, z, x + s, y + s*3, z + 0.12, green); box(x - s*3, y - s, z, x + s*3, y + s, z + 0.12, green); };   // green, the usual sign for first aid
+  const crossUp = (x, y, z, s) => { box(x - s, y, z - s*3, x + s, y + 0.12, z + s*3, green); box(x - s*3, y, z - s, x + s*3, y + 0.12, z + s, green); };
+  const panes = (x0, x1, y, h, z, n) => { const w = (x1 - x0)/n; for (let i = 0; i < n; i++) box(x0 + w*(i + 0.16), y, z, x0 + w*(i + 0.84), y + h, z + 0.1, glass); };
+
+  /* the stands: a side of the ground is a place along it and a distance out from the boards */
+  const sides = { far:[(a, d, h) => [a, h, -27 - d], 0], near:[(a, d, h) => [a, h, 27 + d], Math.PI], left:[(a, d, h) => [-43 - d, h, a], Math.PI/2], right:[(a, d, h) => [43 + d, h, a], -Math.PI/2] };
+  const person = (p, yaw, i, j, share) => {                 // in the club's colours among others: the same places filled each time
+    const q = clubArtN(i + 3, j + 5); if (q >= share) return;
+    const c = clubArtN(i + 71, j + 13), s = Math.floor(clubArtN(i + 7, j + 41)*4);
+    folk.push(...p, yaw, ...(c < 0.42 ? kit : c < 0.62 ? trim : c < 0.80 ? H('#6c7b8a') : c < 0.92 ? H('#a34b3c') : H('#d9cfae')), clubArtN(i + 29, j + 3), ...H(['#f0c8a0', '#c98f62', '#8a5a3a', '#e2b088'][s]));
+  };
+  const D = 1.5, U = 0.85;                                  // a row's depth and its rise
+  const tier = (side, w, d0, h0, rows, salt, under = 0) => {
+    const [at, yaw] = sides[side], a = w/2;
+    quad([at(-a, d0, under), at(a, d0, under), at(a, d0, h0), at(-a, d0, h0)], under ? kit : concrete);
+    for (let i = 0; i < rows; i++) {
+      const d = d0 + i*D, h = h0 + i*U; quad([at(-a, d, h), at(a, d, h), at(a, d + D, h), at(-a, d + D, h)], step); quad([at(-a, d + D, h), at(a, d + D, h), at(a, d + D, h + U), at(-a, d + D, h + U)], concrete);
+      for (const s of [-a, a]) quad([at(s, d, under), at(s, d + D, under), at(s, d + D, h + U), at(s, d, h)], concrete);
+      const n = Math.floor((w - 1.4)/1.25); for (let k = 0; k < n; k++) { if (n > 24 && k%14 === 7) continue; person(at(-a + 1.3 + k*1.25, d + 0.85, h), yaw, k + salt*97, i + salt*7, fill); }
+    }
+    return [d0 + rows*D, h0 + rows*U];
+  };
+  const roof = (side, w, d0, d1, h, posts, back) => {       // the club's colour on top, its other along the front
+    const [at] = sides[side], a = w/2 + 0.8;
+    quad([at(-a, d0, h + 1), at(a, d0, h + 1), at(a, d1, h), at(-a, d1, h)], kit); quad([at(-a, d0, h + 0.7), at(a, d0, h + 0.7), at(a, d1, h - 0.3), at(-a, d1, h - 0.3)], dark);
+    quad([at(-a, d0 - 0.02, h + 0.2), at(a, d0 - 0.02, h + 0.2), at(a, d0 - 0.02, h + 1.1), at(-a, d0 - 0.02, h + 1.1)], trim);
+    for (const s of [-a, a]) quad([at(s, d0, h + 0.2), at(s, d1, h - 0.6), at(s, d1, h + 0.1), at(s, d0, h + 1.1)], trim);
+    quad([at(-w/2, d1, 0), at(w/2, d1, 0), at(w/2, d1, h), at(-w/2, d1, h)], back);
+    for (let i = 0; i <= posts; i++) { const s = -w/2 + 0.4 + (w - 0.8)*i/posts; bar(at(s, d1 - 0.4, 0), at(s, d1 - 0.4, h), 0.16, pale); bar(at(s, d1 - 0.5, h - 3), at(s, d0 + 1, h + 0.5), 0.11, pale); }
+  };
+  const cap = o.cap, big = cap === 4;
+  let high = 0;                                             // how tall the main stand is: the camera goes over it
+  if (cap === 0) {                                          // a bank and a rope
+    const at = (a, d) => [a, 4.2*Math.max(0, Math.sin(Math.PI*clamp(d/13, 0, 1)))*Math.sqrt(Math.max(0, 1 - (a/37)**2)), -28.5 - d], bank = H('#5f9a50');
+    for (let i = 0; i < 24; i++) for (let j = 0; j < 8; j++) { const a = -37 + 74*i/24, b = -37 + 74*(i + 1)/24, d = 13*j/8, e = 13*(j + 1)/8; quad([at(a, d), at(b, d), at(b, e), at(a, e)], bank.map(v => v*(0.93 + 0.12*clubArtN(i, j)))); }
+    for (let i = 0; i < 18; i++) for (let j = 0; j < 3; j++) person(at(-32 + i*3.7 + 1.6*clubArtN(i, j + 60), 1.6 + j*1.7), 0, i + 5, j, fill);
+    for (let i = 0; i <= 20; i++) { const x = -40 + i*4; r3Pole(m, x, -27.2, 0, 1.5, 0.12, wood, 5); if (i < 20) { bar([x, 1.35, -27.2], [x + 2, 1.1, -27.2], 0.05, white); bar([x + 2, 1.1, -27.2], [x + 4, 1.35, -27.2], 0.05, white); } }
+    flag(-39, 0, -30); flag(39, 0, -30);
+  } else if (cap === 1) { const [d, h] = tier('far', 30, 1.6, 0.9, 5, 1); roof('far', 30, 0.6, d + 0.2, high = h + 3.4, 4, brown); flag(-18.5, 0, -30, 1.2); flag(18.5, 0, -30, 1.2);
+    for (let i = 0; i < 26; i++) { const x = (i%2 ? 1 : -1)*(19.5 + (i >> 1)*1.6); person([x, 0, -28.3 - 0.8*clubArtN(i, 9)], 0, i + 300, 2, fill*0.8); }
+  } else if (cap === 2) { const [d, h] = tier('far', 58, 1.6, 0.9, 8, 2); roof('far', 58, 1, d + 0.2, high = h + 3.6, 7, dark); for (const x of [-21, -7, 7, 21]) flag(x, high, -35, 0.8); lamp(-36, -31, 15); lamp(36, -31, 15);
+  } else {
+    const low = big ? 6 : 5, up = big ? 7 : 5, stand = (side, w, two) => { let [d, h] = tier(side, w, 1.6, 0.9, two ? low : big ? 8 : 6, side.length*3 + (two ? 1 : 0)); if (two) [d, h] = tier(side, w, d - 1.6, h + 1.6, up, side.length*5 + 2, h + 0.1); if (side === 'near') { const at = sides.near[0], a = w/2; quad([at(-a, d + 0.05, 0), at(a, d + 0.05, 0), at(a, d + 0.05, h + 1.2), at(-a, d + 0.05, h + 1.2)], pale); for (const [y0, y1, c] of [[h - 0.6, h + 0.9, kit], [h + 0.9, h + 1.2, trim]]) quad([at(-a, d + 0.12, y0), at(a, d + 0.12, y0), at(a, d + 0.12, y1), at(-a, d + 0.12, y1)], c);
+      for (let i = 0; i < 8; i++) { const x = -a + w*(i + 0.5)/8; quad([at(x - 1.7, d + 0.12, 0), at(x + 1.7, d + 0.12, 0), at(x + 1.7, d + 0.12, 3.6), at(x - 1.7, d + 0.12, 3.6)], dark); } return h; }   // the near one has no roof: the pitch is seen over it
+      roof(side, w, two ? 5 : 2, d + 0.2, h + 3.4, Math.round(w/9), concrete); return h + 3.4; };
+    high = stand('far', 76, true); stand('left', 44, false); stand('right', 44, false); if (big) stand('near', 76, false);
+    for (const x of [-30, -11, 11, 30]) flag(x, high, -40, 0.8);
+    for (const x of [-49, 49]) for (const z of [-33, 33]) lamp(x, z, big ? 21 : 17);
+    if (big) { const y = high + 1.6, z = -36; box(-8, y, z - 0.8, 8, y + 7.6, z, dark); box(-7.4, y + 0.6, z, -0.6, y + 7, z + 0.1, kit, kit, 2); box(0.6, y + 0.6, z, 7.4, y + 7, z + 0.1, trim, trim, 2); box(-0.6, y + 0.6, z, 0.6, y + 7, z + 0.1, H('#0f3a2a')); for (const x of [-6, 6]) bar([x, high - 1, z - 0.4], [x, y, z - 0.4], 0.3, steel); }
+  }
+  // the ad boards along the far touchline: one for each the club has, no words on them
+  const n = clamp(o.boards || 6, 1, 16); for (let i = 0; i < n; i++) { const x = (i - n/2)*5, c = [kit, white, H('#d2433a'), H('#2b6cb0'), yellow, H('#2f855a')][i%6], ink = i%6 === 1 || i%6 === 4 ? dark : white; box(x + 0.12, 0, -26, x + 4.88, 1.6, -25.7, c); box(x + 1.3, 0.6, -25.7, x + 3.7, 1, -25.62, ink); }
+  // the posts, padded in the club's colour, and a small flag at each corner
+  for (const x of [-30, 30]) { for (const z of [-2.2, 2.2]) { r3Pole(m, x, z, 0, 9.5, 0.17, white, 8); r3Pole(m, x, z, 0, 2, 0.5, kit, 10); } bar([x, 3.3, -2.2], [x, 3.3, 2.2], 0.14, white); }
+  for (const x of [-40, 40]) for (const z of [-24.3, 24.3]) { r3Pole(m, x, z, 0, 2.1, 0.08, white, 5); quad([[x, 1.3, z], [x + 1.1, 1.3, z], [x + 1.1, 2.1, z], [x, 2.1, z]], kit, [0, 0, 0.3, 0, 0.3, 1, 0, 1], 1); }
+  if (o.pitch === 5) for (const [x, z, s, t] of [[-36, -23, 1, 1], [36, -23, -1, 1], [-36, 23, 1, -1], [36, 23, -1, -1], [0, -23, 1, 1], [0, 23, -1, -1]]) {   // watered
+    r3Pole(m, x, z, 0, 0.7, 0.16, dark, 6); for (let k = 0; k < 5; k++) { const a = 0.35 + 0.22*k, l = 7 + (k%2)*2.5, P = u => [x + s*l*u*Math.cos(a), 0.7 + 9.5*u*(1 - u) - 0.6*u, z + t*l*u*Math.sin(a)]; for (let i = 0; i < 7; i++) { const p = P(i/7), q = P((i + 1)/7); quad([p, q, [q[0], q[1] + 0.26, q[2]], [p[0], p[1] + 0.26, p[2]]], H('#e4f4fb'), [i/7, k, (i + 1)/7, k, (i + 1)/7, k, i/7, k], 5); } }
+  }
+  if (works.includes('pitch')) { box(6, 0.8, 5, 11, 2.2, 8, yellow); box(8.6, 2.2, 5.2, 10.8, 4.4, 7.8, glass, yellow); bar([6, 1.1, 6.5], [3, 1.1, 6.5], 0.15, dark); for (const [x, r, z0, z1] of [[2.6, 1.15, 4.6, 8.4], [7, 0.95, 4.7, 5.3], [7, 0.95, 7.7, 8.3], [10, 0.95, 4.7, 5.3], [10, 0.95, 7.7, 8.3]]) { r3Pole(m, x, z0, r, r, r, x < 5 ? steel : dark, 12, z1); for (const z of [z0, z1]) for (let i = 0; i < 12; i++) { const a = 6.2832*i/12, b = 6.2832*(i + 1)/12; quad([[x, r, z], [x + r*Math.cos(a), r + r*Math.sin(a), z], [x + r*Math.cos(b), r + r*Math.sin(b), z], [x, r, z]], x < 5 ? pale : steel); } } }   // the roller
+
+  /* training, front left */
+  const tx = -58, tz = 35, cones = (x, z, k) => { for (let i = 0; i < k; i++) cone(x + i*2.4, z, 0.6, 1.5, H('#ef7d32')); };
+  if (o.train === 1) { box(tx - 4, 0, tz - 3, tx + 4, 3.4, tz + 3, wood); pitched(tx - 4, tx + 4, tz - 3, tz + 3, 3.4, 2, brown, wood); box(tx - 1, 0, tz + 3, tx + 1, 2.5, tz + 3.1, dark); cones(tx + 7, tz + 1, 3); }
+  else if (o.train === 2) { box(tx - 7, 0, tz - 4, tx + 7, 4, tz + 4, wood); pitched(tx - 7, tx + 7, tz - 4, tz + 4, 4, 2.4, brown, wood); panes(tx - 6, tx + 2, 1.5, 1.5, tz + 4, 3); box(tx + 3, 0, tz + 4, tx + 5, 3, tz + 4.1, dark); for (let i = 0; i < 4; i++) r3Pole(m, tx + 9.5 + i*2, tz + 1, 0, 2.7, 0.7, i%2 ? trim : kit, 10); }   // tackle bags
+  else if (o.train === 3) { const w = 9, d = 5.5, y = 4.6, A = i => { const a = Math.PI*i/10; return [tz - (d + 0.4)*Math.cos(a), y + 3.4*Math.sin(a)]; }; box(tx - w, 0, tz - d, tx + w, y, tz + d, pale); for (let i = 0; i < 10; i++) { const p = A(i), q = A(i + 1); quad([[tx - w - 0.5, p[1], p[0]], [tx + w + 0.5, p[1], p[0]], [tx + w + 0.5, q[1], q[0]], [tx - w - 0.5, q[1], q[0]]], kit); for (const x of [tx - w, tx + w]) quad([[x, y, tz], [x, p[1], p[0]], [x, q[1], q[0]], [x, y, tz]], pale); } panes(tx - 8, tx + 3, 1.6, 1.9, tz + d, 4); box(tx + 4.5, 0, tz + d, tx + 7.5, 3.4, tz + d + 0.1, dark); cones(tx + 11.5, tz + 2, 2); }
+  else { box(tx - 11, 0, tz - 6, tx + 9, 8, tz + 6, wall, concrete); box(tx - 11.3, 7.2, tz - 6.3, tx + 9.3, 8.4, tz + 6.3, kit, concrete); box(tx - 11.3, 8.4, tz - 6.3, tx + 9.3, 8.7, tz + 6.3, trim, concrete); box(tx - 8, 8.7, tz - 3, tx - 4, 9.7, tz, steel); for (const y of [1.3, 4.6]) panes(tx - 10.3, tx + 4, y, 1.9, tz + 6, 6); box(tx + 5, 0, tz + 6, tx + 8, 3.6, tz + 6.1, dark); box(tx + 4.4, 3.7, tz + 6, tx + 8.6, 4.1, tz + 8, trim);
+    if (o.train === 5) { const x0 = tx - 11, x1 = tx + 9, z0 = tz + 8, z1 = tz + 18, y = 0.06; box(x0, 0, z0, x1, y, z1, H('#58b04a')); for (const z of [z0 + 0.4, z1 - 0.7]) box(x0 + 0.4, y, z, x1 - 0.4, y + 0.03, z + 0.3, white); for (const x of [x0 + 0.4, tx, x1 - 0.7]) box(x, y, z0 + 0.4, x + 0.3, y + 0.03, z1 - 0.4, white); lamp(x0 - 1, z1 + 1, 9); lamp(x1 + 1, z0 - 1, 9); for (const z of [z0 + 4, z0 + 7]) r3Pole(m, x0 + 2, z, 0, 5, 0.12, white, 6); bar([x0 + 2, 2, z0 + 4], [x0 + 2, 2, z0 + 7], 0.1, white); }   // its own lit pitch
+    else cones(tx + 11.5, tz + 5, 2); }
+  if (works.includes('train')) { const w = [0, 4.8, 7.8, 9.8, 12][Math.min(4, o.train)], d = [0, 3.8, 4.8, 6.3, 7.2][Math.min(4, o.train)]; frame(tx - w, 0, tz - d, tx + (o.train > 3 ? 10 : w), [0, 5, 6, 8, 9][Math.min(4, o.train)], tz + d); }
+
+  /* medical, front right */
+  const mx = 57, mz = 35;
+  if (o.med === 1) { for (const z of [mz - 3, mz + 3]) quad([[mx - 3.6, 0, z], [mx + 3.6, 0, z], [mx, 4.6, z], [mx, 4.6, z]], white); for (const s of [-1, 1]) quad([[mx + 3.6*s, 0, mz - 3], [mx + 3.6*s, 0, mz + 3], [mx, 4.6, mz + 3], [mx, 4.6, mz - 3]], white); quad([[mx - 0.9, 0, mz + 3.05], [mx + 0.9, 0, mz + 3.05], [mx, 2.3, mz + 3.05], [mx, 2.3, mz + 3.05]], dark); cross(mx, 3.1, mz + 3.02, 0.2); r3Pole(m, mx + 5.4, mz + 2, 0, 3.4, 0.1, pale, 6); box(mx + 4.4, 2.2, mz + 1.9, mx + 6.4, 4.2, mz + 2.1, white); cross(mx + 5.4, 3.2, mz + 2.1, 0.24); }
+  else if (o.med === 2) { box(mx - 4.4, 0, mz - 3, mx + 4.4, 3.8, mz + 3, H('#e3ddcb')); pitched(mx - 4.4, mx + 4.4, mz - 3, mz + 3, 3.8, 1.9, H('#5f7d6c'), H('#e3ddcb')); panes(mx - 3.8, mx - 1, 1.4, 1.5, mz + 3, 1); box(mx + 1.9, 0, mz + 3, mx + 3.7, 2.8, mz + 3.1, dark); cross(mx + 0.5, 2.3, mz + 3, 0.3); }
+  else if (o.med === 3) { box(mx - 7, 0, mz - 4, mx + 7, 4.6, mz + 4, H('#f2efe6')); box(mx - 7.6, 4.6, mz - 4.6, mx + 7.6, 5.3, mz + 4.6, steel); panes(mx - 6.4, mx - 1.6, 1.6, 1.7, mz + 4, 2); box(mx + 3.4, 0, mz + 4, mx + 5.8, 3.2, mz + 4.1, dark); cross(mx + 1, 2.6, mz + 4, 0.42); crossUp(mx, 5.3, mz, 0.7); }
+  else if (o.med >= 4) { box(mx - 9, 0, mz - 5.5, mx + 9, 7.6, mz + 5.5, H('#f2f4f0')); box(mx - 9.3, 7.2, mz - 5.8, mx + 9.3, 8.1, mz + 5.8, green, concrete); for (const y of [1.3, 4.5]) { panes(mx - 8.4, mx - 3, y, 1.7, mz + 5.5, 2); panes(mx + 3, mx + 8.4, y, 1.7, mz + 5.5, 2); } box(mx - 1.8, 0, mz + 5.5, mx + 1.8, 3.2, mz + 5.6, dark); box(mx - 2.6, 3.3, mz + 5.5, mx + 2.6, 3.7, mz + 7.5, steel); cross(mx, 5.4, mz + 5.5, 0.5); crossUp(mx, 8.1, mz, 1);
+    if (o.med === 5) { box(mx + 9, 0, mz - 4.5, mx + 16, 5.2, mz + 4, H('#dfe6e1')); box(mx + 8.8, 5, mz - 4.8, mx + 16.3, 5.8, mz + 4.3, green, concrete); panes(mx + 10, mx + 15.4, 1.5, 1.8, mz + 4, 2);   // a wing, and an ambulance
+      const x = mx + 4, z = mz + 9; box(x, 0.8, z - 1.6, x + 5.4, 4.1, z + 1.6, white); box(x + 5.4, 0.8, z - 1.6, x + 7.6, 2.9, z + 1.6, white); box(x + 5.5, 2, z - 1.5, x + 7.3, 3.5, z + 1.5, glass, white); box(x, 1.6, z + 1.6, x + 7.6, 2, z + 1.66, green); box(x, 1.6, z - 1.66, x + 7.6, 2, z - 1.6, green); cross(x + 2.7, 3, z + 1.6, 0.24); crossUp(x + 2.7, 4.1, z, 0.35); box(x + 4.2, 4.1, z - 1.1, x + 5, 4.6, z + 1.1, H('#2b6cb0'), H('#6aa8ea'), 2); for (const a of [x + 1.3, x + 6.2]) r3Pole(m, a, z - 1.7, 0.8, 0.8, 0.8, dark, 10, z + 1.7); } }
+  if (works.includes('med')) { const w = [0, 4.6, 5.4, 8.4, 10.2, 10.2][o.med], d = [0, 4, 4.2, 5.4, 6.8, 6.8][o.med]; frame(mx - w, 0, mz - d, o.med === 5 ? mx + 17.2 : mx + w, [0, 5, 5.5, 5.8, 8.6, 8.6][o.med], mz + d); }
+  if (works.includes('cap')) { if (cap === 0) frame(-14, 0, -40, 14, 6, -29); else { const w = cap === 1 ? 17 : cap === 2 ? 31 : 40; frame(-w, 0, cap === 1 ? -38.5 : cap === 2 ? -43 : big ? -48 : -44.5, w, high + 1.6, cap === 1 ? -36.8 : cap === 2 ? -41.3 : big ? -46.4 : -43); for (const s of [-1, 1]) frame(s > 0 ? w : -w - 2, 0, cap === 1 ? -36 : -40, s > 0 ? w + 2 : -w, high + 1, -28.5); } }
+
+  /* what is round it: trees where the stands leave room, and low hills */
+  const round = []; for (let i = 0; i < 64; i++) { const a = 6.2832*(i + 0.7*clubArtN(i, 3))/64, r = 138 + 40*clubArtN(i, 8), x = r*Math.cos(a), z = r*Math.sin(a); round.push([x, z, 1.5 + 0.9*clubArtN(i, 21)]); }
+  if (cap < 3) for (const [x, z] of [[-52, -30], [-60, -22], [-56, -6], [-63, 8], [52, -30], [61, -20], [56, -5], [64, 9]]) round.push([x, z, 1.05]);
+  if (cap < 2) for (const x of [-34, -25, -12, 3, 15, 27, 37]) round.push([x + 2*clubArtN(x + 50, 4), -49 - 5*clubArtN(x + 50, 6), 1.3]);
+  for (const [x, z, s] of round) tree(x, z, s);
+  for (let i = 0; i < 48; i++) { const h = k => 9 + 13*clubArtN(k%48, 77) + 5*Math.sin(k%48*0.52), p = (k, y, r) => [r*Math.cos(6.2832*k/48), y, r*Math.sin(6.2832*k/48)], c = H(i%3 ? '#6d9a72' : '#7ba57c'); quad([p(i, -1, 235), p(i + 1, -1, 235), p(i + 1, h(i + 1), 285), p(i, h(i), 285)], c); }
+  return { data:new Float32Array(m.d), folk:new Float32Array(folk), people:folk.length/11, high };
+}
+function g3Man() {                                          // one of the crowd: a round-shouldered body and a head. u: 0 the coat, 1 the skin
+  const m = r3Set(), n = 6, ring = (y, r, d) => Array.from({ length:n + 1 }, (_, i) => [r*Math.cos(6.2832*i/n), y, d*Math.sin(6.2832*i/n)]), rows = [[[0, 0.42, 0.3], [1.05, 0.5, 0.34], 0], [[1.05, 0.5, 0.34], [1.35, 0.2, 0.18], 0], [[1.3, 0.2, 0.2], [1.58, 0.33, 0.33], 1], [[1.58, 0.33, 0.33], [1.86, 0.28, 0.28], 1], [[1.86, 0.28, 0.28], [2, 0, 0], 1]];
+  for (const [a, b, k] of rows) { const p = ring(...a), q = ring(...b); for (let i = 0; i < n; i++) { const c = 6.2832*(i + 0.5)/n; r3Quad(m, [p[i], p[i + 1], q[i + 1], q[i]], r3Unit([Math.cos(c), (a[1] - b[1])*0.9 + (k && a[0] > 1.8 ? 0.8 : 0), Math.sin(c)]), [k, 0, 0]); } }
+  return new Float32Array(m.d);
+}
+
+/* ---------- the shaders: the replay's light and sky, and a pitch of five kinds ---------- */
+const G3_LIGHT = R3_LIGHT.replace('n*.025', 'n*.17');       // the model is bigger than a man: its shadows start further off
+const G3_FOLK = `layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;layout(location=2) in vec3 aC;layout(location=4) in vec4 iAt;layout(location=5) in vec4 iCoat;layout(location=6) in vec3 iSkin;
+uniform mat4 uView;uniform float uTime;vec3 place(out vec3 n){float c=cos(iAt.w),s=sin(iAt.w),k=.92+.16*iCoat.w;n=vec3(aN.x*c+aN.z*s,aN.y,aN.z*c-aN.x*s);vec3 p=aP*k;p.y+=max(0.,sin(uTime*(1.4+iCoat.w)+iCoat.w*50.)-.72)*.7;return iAt.xyz+vec3(p.x*c+p.z*s,p.y,p.z*c-p.x*s);}`;
+const G3_SHADERS = {
+  set:[R3_HEAD_GLSL + `layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;layout(location=2) in vec3 aC;layout(location=3) in vec3 aU;uniform mat4 uView;uniform float uTime;out vec3 vW,vN,vC,vU;
+void main(){vW=aP;vN=aN;vC=aC;vU=aU;if(aU.z>.5&&aU.z<1.5){float a=aU.x*5.-uTime*3.4+aP.x*.7;vW.z+=sin(a)*.42*aU.x;vW.y+=sin(a*.7+1.)*.12*aU.x;vN=normalize(vec3(-cos(a)*.55,.12,1.));}gl_Position=uView*vec4(vW,1.);}`,
+  R3_HEAD_GLSL + G3_LIGHT + `in vec3 vW,vN,vC,vU;out vec4 o;uniform float uTime;
+void main(){vec3 V=normalize(uEye-vW),n=normalize(vN);if(dot(n,V)<0.)n=-n;
+ if(vU.z>1.5&&vU.z<2.5){o=vec4(tone(vC*1.25),1.);return;}
+ if(vU.z>4.5&&fract(vU.x*4.-uTime*1.5+vU.y*.37)>.55)discard;
+ float s=mix(1.,lit(vW,n),uShade),d=max(0.,dot(n,uSun))*s;vec3 c=vC*(mix(uBounce,uSky,n.y*.5+.5)*.80+uSunC*.60*d);o=vec4(tone(haze(c,vW)),1.);}`],
+  folk:[R3_HEAD_GLSL + G3_FOLK + 'out vec3 vW,vN,vC;void main(){vW=place(vN);vC=mix(iCoat.rgb,iSkin,aC.x);gl_Position=uView*vec4(vW,1.);}',
+  R3_HEAD_GLSL + G3_LIGHT + 'in vec3 vW,vN,vC;out vec4 o;void main(){vec3 n=normalize(vN);float s=mix(1.,lit(vW,n),uShade);o=vec4(tone(haze(vC*(mix(uBounce,uSky,n.y*.5+.5)*.95+uSunC*.70*max(0.,dot(n,uSun)*.8+.2)*s),vW)),1.);}'],
+  folkShade:[R3_HEAD_GLSL + G3_FOLK + 'void main(){vec3 n;gl_Position=uView*vec4(place(n),1.);}', R3_HEAD_GLSL + 'out vec4 o;void main(){o=vec4(1.);}'],
+  setShade:R3_SHADERS.setShade, sky:R3_SHADERS.sky,
+  turf:[R3_SHADERS.turf[0], R3_HEAD_GLSL + R3_NOISE + G3_LIGHT + `in vec3 vW;out vec4 o;uniform float uPitch,uCap;
+float ln(float d,float w,float f){return clamp((w-abs(d))/f+.5,0.,1.)*min(1.,3.*w/f);}
+void main(){vec2 p=vW.xz,f=max(fwidth(p),vec2(1e-4)),q=abs(p);bool on=q.x<40.&&q.y<24.;vec3 c=vec3(.085,.195,.052)*(.86+.28*n2(p*.09)+.12*n2(p*.7));
+ float n=n2(p*.13+3.)*.62+n2(p*.42)*.38,fine=n2(p*2.6);
+ if(on){c=uPitch<1.5?vec3(.150,.185,.052):uPitch<2.5?vec3(.088,.200,.050):vec3(.052,.205,.045);c*=.92+.16*fine;
+  if(uPitch<2.5){float mid=1.-smoothstep(6.,24.,q.y),k=uPitch<1.5?smoothstep(.50,.60,n+.17*mid):smoothstep(.64,.72,n+.10*mid);c=mix(c,vec3(.165,.098,.043)*(.75+.5*fine),k*.92);}
+  if(uPitch>3.5)c*=mod(floor((p.x+40.)/5.),2.)<.5?1.34:.86;
+  if(uPitch>4.5)c*=mod(floor((p.y+24.)/6.),2.)<.5?1.36:.74;
+  float w=max(ln(q.x-39.8,.15,f.x),ln(q.y-23.8,.15,f.y));w=max(w,max(ln(q.x-30.,.15,f.x),ln(p.x,.15,f.x)));w=max(w,ln(q.x-16.,.13,f.x));w=max(w,ln(q.x-7.,.12,f.x)*step(mod(p.y+24.,4.),2.));w=max(w,ln(q.y-19.,.12,f.y)*step(mod(p.x+40.,5.),1.6)*step(q.x,30.));
+  c=mix(c,vec3(.86,.87,.82),w*(uPitch<1.5?.55:.95));}
+ else if(uCap>2.5&&q.x<63.&&q.y<47.)c=mix(vec3(.30,.32,.32),vec3(.36,.38,.37),fine)*(q.x<43.&&q.y<27.?.8:1.);
+ else if(q.y>28.&&p.y>0.){float road=min(abs(p.y-59.-2.*sin(p.x*.05)),min(length(vec2(max(0.,abs(q.x-57.5)-1.6),max(0.,abs(p.y-50.)-8.)))+1.2,99.));if(uCap<2.5||q.y>=47.)c=mix(vec3(.42,.36,.25)*(.85+.3*fine),c,smoothstep(1.9,2.4,road));}
+ float s=mix(1.,lit(vW,vec3(0.,1.,0.)),uShade);c*=uSky*.95+uSunC*.52*s;o=vec4(tone(haze(c,vW)),1.);}`],
+};
+
+/* ---------- the camera ---------- */
+function g3Camera(at, high, cap, aspect, train = 1) {                  // at: how far round from the near side. train: it stands back as the training centre grows. It rises to look over a stand that is in the way
+  const behind = Math.max(0, -Math.cos(at)), side = Math.abs(Math.sin(at)), lift = (cap === 4 ? 0.44 : 0.35 + (cap === 3 ? 0.07*side : 0)) + 0.012*high*r3Smooth(behind), fov = 0.56, tan = Math.tan(fov/2), wide = 74 - 10*side, far = Math.max([114, 114, 116, 124, 125, 127][train], wide/(tan*aspect)*0.98 + [16, 16, 18, 27, 28, 31][train]), on = [0, 3, (train === 5 ? 8 : 5) + 3*Math.cos(at)];
+  return { eye:[on[0] + Math.sin(at)*Math.cos(lift)*far, on[1] + Math.sin(lift)*far, on[2] + Math.cos(at)*Math.cos(lift)*far], at:on, fov };
+}
+
+/* ---------- the stage and a frame ---------- */
+const G3_SUN = r3Unit([-0.52, 0.80, 0.50]), G3_SHADOW = 2048;
+function g3Stage(o) {                                       // the ground as it stands: made once, its shadows too, as nothing in it moves but flags, water and a few of the crowd
+  const gl = G3.gl, s = G3.stage || { P:Object.fromEntries(Object.entries(G3_SHADERS).map(([k, v]) => [k, r3Program(gl, v)])) }, model = g3Model(o);
+  for (const b of [s.set, s.folk]) if (b) { gl.deleteVertexArray(b.vao); gl.deleteBuffer(b.buf); if (b.who) gl.deleteBuffer(b.who); }
+  s.set = r3Buffer(gl, model.data, [3, 3, 3, 3]); s.folk = r3Buffer(gl, g3Man(), [3, 3, 3, 3]); s.people = model.people; s.high = model.high; s.o = o;
+  s.folk.who = gl.createBuffer(); gl.bindVertexArray(s.folk.vao); gl.bindBuffer(gl.ARRAY_BUFFER, s.folk.who); gl.bufferData(gl.ARRAY_BUFFER, model.folk, gl.STATIC_DRAW);
+  [[4, 4, 0], [5, 4, 16], [6, 3, 32]].forEach(([i, n, at]) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 44, at); gl.vertexAttribDivisor(i, 1); }); gl.bindVertexArray(null);
+  s.sheet ||= r3Buffer(gl, new Float32Array([-300, -300, 300, -300, 300, 300, -300, -300, 300, 300, -300, 300]), [2]); s.square ||= r3Buffer(gl, new Float32Array([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1]), [2]);
+  if (!s.shadow) {
+    const t = s.shadow = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, G3_SHADOW, G3_SHADOW);
+    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE], [gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+    s.to = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, s.to); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, t, 0); gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE);
+    if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error('no shadow buffer');
+  }
+  s.sunM = r3Times(r3Box(92, 74, 20, 330), r3Look(G3_SUN.map((v, i) => v*170 + (i === 2 ? 6 : 0)), [0, 0, 6]).m);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, null); gl.bindFramebuffer(gl.FRAMEBUFFER, s.to); gl.viewport(0, 0, G3_SHADOW, G3_SHADOW); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LEQUAL); gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 3);
+  gl.useProgram(s.P.setShade.p); gl.uniformMatrix4fv(s.P.setShade.at.uView, false, s.sunM); gl.uniformMatrix4fv(s.P.setShade.at.uModel, false, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]); gl.bindVertexArray(s.set.vao); gl.drawArrays(gl.TRIANGLES, 0, s.set.n);
+  gl.useProgram(s.P.folkShade.p); gl.uniformMatrix4fv(s.P.folkShade.at.uView, false, s.sunM); gl.uniform1f(s.P.folkShade.at.uTime, 0); gl.bindVertexArray(s.folk.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, s.folk.n, s.people);
+  gl.disable(gl.POLYGON_OFFSET_FILL); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindVertexArray(null);
+  return G3.stage = s;
+}
+const g3Size = r => Math.round(r.width) + 'x' + Math.round(r.height);
+function g3Paint(time) {
+  const gl = G3.gl, s = G3.stage, c = G3.canvas, r = c.getBoundingClientRect(), size = R3_SCALES[G3.scale]*Math.min(2, window.devicePixelRatio || 1), W = Math.max(2, Math.round(r.width*size)), H = Math.max(2, Math.round(r.height*size)), sky = R3_SKIES.day;
+  if (r.width < 2 || r.height < 2) return false;
+  G3.size = g3Size(r);
+  if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
+  const cam = g3Camera(G3.at, s.high, s.o.cap, W/H, s.o.train), look = r3Look(cam.eye, cam.at), tan = Math.tan(cam.fov/2), view = r3Times(r3Lens(cam.fov, W/H, 2, 620), look.m);
+  const use = pr => { const set = (k, kind, ...v) => { if (pr.at[k]) gl[kind](pr.at[k], ...v); }; gl.useProgram(pr.p); set('uView', 'uniformMatrix4fv', false, view); set('uSunM', 'uniformMatrix4fv', false, s.sunM); set('uEye', 'uniform3fv', cam.eye); set('uSun', 'uniform3fv', G3_SUN); set('uSunC', 'uniform3fv', sky.sun); set('uSky', 'uniform3fv', sky.sky); set('uBounce', 'uniform3fv', sky.bounce); set('uFogC', 'uniform3fv', r3Hex(sky.low)); set('uFog', 'uniform1f', 0.0006); set('uShade', 'uniform1f', 1); set('uShadow', 'uniform1i', 0); set('uTime', 'uniform1f', time); return set; };
+  gl.viewport(0, 0, W, H); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LEQUAL); gl.clearColor(0.6, 0.78, 0.85, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, s.shadow);
+  use(s.P.set); gl.bindVertexArray(s.set.vao); gl.drawArrays(gl.TRIANGLES, 0, s.set.n);
+  use(s.P.folk); gl.bindVertexArray(s.folk.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, s.folk.n, s.people);
+  let set = use(s.P.turf); set('uPitch', 'uniform1f', s.o.pitch); set('uCap', 'uniform1f', s.o.cap); gl.bindVertexArray(s.sheet.vao); gl.drawArrays(gl.TRIANGLES, 0, 6);
+  set = use(s.P.sky); const flat = k => hexRgb(k).map(v => v/255); set('uF', 'uniform3fv', look.f); set('uR', 'uniform3fv', look.s.map(v => v*tan*W/H)); set('uU', 'uniform3fv', look.u.map(v => v*tan)); set('uTop', 'uniform3fv', flat(sky.top)); set('uLow', 'uniform3fv', flat(sky.low)); set('uCloud', 'uniform1f', sky.cloud);
+  gl.depthMask(false); gl.bindVertexArray(s.square.vao); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.depthMask(true); gl.bindVertexArray(null);
+  return !gl.isContextLost();
+}
+
+/* ---------- on the screen ---------- */
+function g3Close() {                                        // the memory given back; the flat picture is there underneath
+  const gl = G3.gl, c = G3.canvas;
+  cancelAnimationFrame(G3.raf); clearInterval(G3.watch); Object.assign(G3, { gl:null, canvas:null, box:null, stage:null, key:'', raf:0, watch:0, held:null, spin:0, still:0, last:0, frames:0 }); G3.gaps.length = 0;
+  if (c) c.remove();
+  if (gl) try { gl.getExtension('WEBGL_lose_context')?.loseContext(); } catch (e) { /* it has gone already */ }
+}
+const g3Fail = why => { G3.why = String(why && why.message || why); G3.off = true; g3Close(); return false; };
+const g3Seen = () => !!(G3.box && G3.box.isConnected && !G3.box.closest('[hidden]'));
+function g3Slow(gap) {                                      // the replay's rule: a slow phone gets a smaller picture, and one slow even then the flat one
+  const G = G3.gaps; if (G.push(gap) < 15 && (G.length < 5 || G.reduce((a, b) => a + b, 0) < 1500)) return false;
+  const pace = G.sort((a, b) => a - b)[G.length >> 1]; G.length = 0;
+  if (pace <= REPLAY3D.drop + 8) return false;              // it is held to 30 a second here
+  if (pace > REPLAY3D.slow*3 || (G3.scale === R3_SCALES.length - 1 && pace > REPLAY3D.slow)) return true;
+  if (G3.scale < R3_SCALES.length - 1) G3.scale++;
+  return false;
+}
+function g3Frame(now) {
+  G3.raf = 0;
+  if (!G3.gl) return;
+  if (!g3Seen()) { g3Close(); return; }
+  if (document.hidden || uprightPhone.matches) { G3.last = 0; G3.raf = requestAnimationFrame(g3Frame); return; }
+  if (G3.last && now - G3.last < 1000/GROUND3D.fps - 4) { G3.raf = requestAnimationFrame(g3Frame); return; }
+  const gap = G3.last ? now - G3.last : 0, dt = Math.min(0.1, gap/1000); G3.last = now;
+  if (!RM && G3.frames > 2 && g3Slow(gap)) { g3Fail('too slow'); return; }
+  if (!G3.held) { if (Math.abs(G3.spin) > 0.01 && !RM) { G3.at += G3.spin*dt; G3.spin *= Math.exp(-3*dt); } else if (!RM) { G3.still = Math.max(0, G3.still - dt); G3.at += GROUND3D.lap*dt*(1 - Math.min(1, G3.still)); } }
+  try { if (g3Paint(RM ? 1.3 : now/1000)) { G3.frames++; G3.canvas.style.opacity = '1'; } } catch (e) { g3Fail(e); return; }
+  if (!RM) G3.raf = requestAnimationFrame(g3Frame);
+}
+const g3Ask = () => { if (!G3.raf && G3.gl) G3.raf = requestAnimationFrame(g3Frame); };
+const g3Drop = () => { if (!G3.held) return; G3.held = null; G3.spin = 0; G3.still = GROUND3D.wait; g3Ask(); };   // the finger has gone without a word: another app, or the page put away
+if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('blur', g3Drop);
+if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('visibilitychange', () => { if (document.hidden) g3Drop(); });
+function g3Canvas() {
+  const c = document.createElement('canvas'), gl = c.getContext('webgl2', { alpha:false, antialias:true, depth:true, stencil:false });
+  if (!gl) return g3Fail('no WebGL 2');
+  c.className = 'wk-3d'; c.setAttribute('aria-hidden', 'true'); c.style.opacity = '0';
+  c.addEventListener('webglcontextlost', e => { e.preventDefault(); if (G3.gl !== gl) return; const box = G3.box, o = G3.stage?.o; if (++G3.lost > 2) G3.off = true; g3Close(); if (!G3.off && o) setTimeout(() => { if (box.isConnected && !G3.gl) g3Show(box, o); }, 400); });   // a phone may take it back: the flat picture, then once more
+  // a finger, or the mouse, turns it; a swipe up or down still scrolls the page (touch-action, .wk-3d)
+  c.addEventListener('pointerdown', e => { if (G3.held && !e.isPrimary) return; G3.held = { id:e.pointerId, x:e.clientX, t:e.timeStamp }; G3.spin = 0; try { c.setPointerCapture(e.pointerId); } catch (x) { /* a pointer that has gone */ } });
+  c.addEventListener('pointermove', e => { const h = G3.held; if (!h || h.id !== e.pointerId) return; const d = -(e.clientX - h.x)/Math.max(200, c.clientWidth)*3.2, t = Math.max(8, e.timeStamp - h.t); G3.at += d; G3.spin = clamp(0.6*G3.spin + 0.4*d/t*1000, -3, 3); h.x = e.clientX; h.t = e.timeStamp; g3Ask(); });
+  const up = e => { const h = G3.held; if (!h || h.id !== e.pointerId) return; if (e.timeStamp - h.t > 90) G3.spin = 0; G3.held = null; G3.still = GROUND3D.wait; g3Ask(); };
+  c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up); c.addEventListener('lostpointercapture', up);
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => { if (G3.canvas === c && G3.frames && g3Size(c.getBoundingClientRect()) !== G3.size) g3Ask(); }).observe(c);   // a still has no next frame to fit a new size
+  G3.gl = gl; G3.canvas = c; G3.watch = setInterval(() => { if (!g3Seen()) g3Close(); }, 500);   // left: a still has no next frame to notice it
+  return true;
+}
+/* The one door: box is the picture's place with the flat one in it. True if the 3D one is on its way over it. */
+function g3Show(box, o) {
+  if (!GROUND3D.on || !REPLAY3D.on || G3.off || !box || !box.appendChild || !box.closest || typeof WebGL2RenderingContext === 'undefined') return false;
+  try {
+    if (!G3.gl && !g3Canvas()) return false;
+    const key = JSON.stringify(o); G3.box = box; box.appendChild(G3.canvas);
+    if (key !== G3.key) { g3Stage(o); G3.key = key; }
+    G3.last = 0; G3.gaps.length = 0; g3Ask();
+    return true;
+  } catch (e) { return g3Fail(e); }
 }
 /* Highlights. Keep four seconds of open play and at most four finishes on the matchday
    director. No screen recording, sound, save data or simulation rewind. A frame contains
@@ -39183,12 +39892,20 @@ function flEmbedTop() {
    read twice) would otherwise land on whatever is beneath, Kick Off, the Opponent's Next, Minis, the Unlock card, the hub's Play, Your Look
    or the field (and the phone's keyboard). On the document, before anything else hears it, so it covers the screen that comes next too.
    Only a press near the first (FL_TAP.near px), as a double tap's second is: one aimed somewhere else is meant. A pointer's click only
-   (detail above 0): a key's, a controller's A and a screen reader's are never doubled. */
+   (detail above 0): a key's, a controller's A and a screen reader's are never doubled.
+   (24 Dec 2026) A slow phone took so long to put the team on the screen that the moment had gone by the time it was drawn, so a second
+   tap just after pressed Kick Off. So the moment starts again once the new screen has been drawn (flTapDrawn), and a press is judged by when the finger
+   landed (the event's own time), not by when the phone got round to it. */
 const FL_TAP = { gap:400, near:48, until:0, eat:0, x:0, y:0 };
 function flTapGuard(e) { if (e && e.detail > 0) { FL_TAP.until = performance.now() + FL_TAP.gap; FL_TAP.x = +e.clientX || 0; FL_TAP.y = +e.clientY || 0; } }
+function flTapDrawn(e) {                                     // the pick or the close is done: the moment again from now, and again once the frame that shows it is drawn
+  flTapGuard(e); if (!(e && e.detail > 0) || typeof requestAnimationFrame !== 'function') return;
+  const mine = FL_TAP.until;
+  requestAnimationFrame(() => setTimeout(() => { if (FL_TAP.until === mine) FL_TAP.until = performance.now() + FL_TAP.gap; }, 0));   // the timer comes after that frame's drawing; a newer guard keeps its own
+}
 function flTapEat(e) {
-  const now = performance.now();
-  if (e.type === 'pointerdown') FL_TAP.eat = now < FL_TAP.until && Math.hypot((+e.clientX || 0) - FL_TAP.x, (+e.clientY || 0) - FL_TAP.y) <= FL_TAP.near ? now + 1000 : 0;   // a press that starts in the gap, by the first, is eaten to its end (at most a second)
+  const now = performance.now(), at = e.timeStamp > 0 && e.timeStamp <= now ? e.timeStamp : now;   // when the finger landed; no time of its own (a tool's event): now
+  if (e.type === 'pointerdown') FL_TAP.eat = at < FL_TAP.until && Math.hypot((+e.clientX || 0) - FL_TAP.x, (+e.clientY || 0) - FL_TAP.y) <= FL_TAP.near ? now + 1000 : 0;   // a press that starts in the gap, by the first, is eaten to its end (at most a second)
   if (!(now < FL_TAP.eat) || (e.type === 'click' && !(e.detail > 0))) return;
   if (e.type === 'click') FL_TAP.eat = 0;
   if (e.cancelable && e.preventDefault) e.preventDefault();   // the touch's end: no click and no focus follow it; the mouse's down: no focus
@@ -39309,17 +40026,18 @@ function filterVv(on) {
   pickFilterKb();
 }
 $('m-filter').hidden = true;                                 // shut until the icon, a group's button or a letter opens it
-$('fl-close').addEventListener('click', e => { flTapGuard(e); pickFilterClose(); });
+$('fl-close').addEventListener('click', e => { flTapGuard(e); pickFilterClose(); flTapDrawn(e); });
 $('fl-q').addEventListener('input', () => pickFilterType($('fl-q').value));
 $('fl-q').addEventListener('focus', () => filterVv(true));
 $('fl-q').addEventListener('blur', () => filterVv(false));
 $('m-filter').addEventListener('click', e => {
   const b = e.target && e.target.closest ? e.target.closest('.fl-r') : null; if (!b || !b.dataset) return;
-  if (b.dataset.r != null) { const h = FL.hits[+b.dataset.r]; if (h) { flTapGuard(e); pickFilterPick(h.gi, h.i); } return; }
+  if (b.dataset.r != null) { const h = FL.hits[+b.dataset.r]; if (h) { flTapGuard(e); pickFilterPick(h.gi, h.i); flTapDrawn(e); } return; }
   const c = +b.dataset.col, col = FL.cols[c]; if (!col) return;
   const ring = focusEl === b, typed = e.detail === 0 && document.activeElement === b;
   if (col.kind === 'team') flTapGuard(e);
   pickFilterTap(c, +b.dataset.i);
+  if (col.kind === 'team') flTapDrawn(e);
   if (col.kind !== 'team' && (ring || typed)) { const el = flNext(c, 1); if (ring) setFocus(el); if (typed) flFocus(el); }   // A or Enter opens it: on into the next column
 });
 $('m-filter').addEventListener('focusin', e => {             // one row a column takes Tab's stop: the one last focused there
@@ -49458,6 +50176,7 @@ function wkLook(job) {
   const won = (job.trophies || []).filter(t => t.kind === 'league').map(t => t.year), say = won.length ? TN_(won.length, '{0} League Won', '{0} Leagues Won') : T_('None yet.##trophies');
   const rep = clubRep(job, true);
   $('wk-look').innerHTML = `<div class="wk-pic" role="img" aria-label="${esc(T_('Your Ground') + ', ' + CLUB_GROUND.map(k => T_(WK_NAMES[k]) + ' ' + T_('Level {0}', k === 'cap' ? job.ground.cap + 1 : job.ground[k])).join(', '))}">${clubGroundArt(wkArt(job))}</div><div class="wk-case"><p class="lbl">${T_('Trophy Cabinet')}</p>${clubCabinetArt(won)}<p class="wk-won" data-fit="wrap">${esc(say)}</p><p class="wk-rep"><span class="lbl" data-fit>${T_('Reputation')}</span>${wkPips(rep, 5)}</p><p class="wk-ask" data-fit="wrap">${esc(wkRepSay(rep, rep > clubRep(job)))}</p></div>`;
+  if ($('wk-look').querySelector) g3Show($('wk-look').querySelector('.wk-pic'), wkArt(job));   // the same ground in 3D over it, where the phone can (src/ground-3d.js)
 }
 const wkPips = (n, max) => `<span class="wk-pips" role="img" aria-label="${T_('Level {0} of {1}', n, max)}">${'<i class="on"></i>'.repeat(n)}${'<i></i>'.repeat(max - n)}</span>`;
 const wkWhySay = why => (why === 'once' ? T_('One Level a Summer') : why === 'money' ? T_('Not Enough Money') : why === 'red' ? T_('Club in the Red') : '');
@@ -50249,6 +50968,7 @@ function frame(now) {
   let sized = false;
   if (window.innerWidth !== V.W || window.innerHeight !== V.H || Math.min(dprMax(), window.devicePixelRatio || 1) !== V.dpr) { resize(); sized = true; if (input.stickId === null) restStick(); }
   if (dayWatching()) { dayWatchFrame(dt); requestAnimationFrame(frame); return; }
+  if (s3Hold(dt)) { acc = 0; updateHud(); requestAnimationFrame(frame); return; }   // a stolen ruck shown (src/scenes-3d.js): the world holds, in real time, as it does for the Big Hit below
   if (hwShown()) { hcWatchFrame(dt); requestAnimationFrame(frame); return; }   // Head Coach's Watch (src/ui-coach-watch.js): its own pitch, its own clock
   if (M && M.demo && uprightPhone.matches) { acc = 0; updateHud(); requestAnimationFrame(frame); return; }   // under Turn Your Phone Sideways nobody can see the demo: it waits
   if (dayIntroOn()) acc = 0;
@@ -50344,6 +51064,8 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     profileOpen, render:profileRender, age:profileAge, gender:profileGender, settings:profileSettings, decides:profileDecides, catFixed:() => pickCatFixed(), homePic:profileHomePic, draw:profileDraw, artIn:profileArtIn, lookFor:() => lookFor, lookDraft, lookOpen:careerLookOpen, lookSet:careerLookSet },
   lang:{ LANGS, UNIONS, ADVICE:UNION_ADVICE, says:unionSays, union:() => unionId, setUnion:unionSet, unionDevice, mph:windMph, WORDS:LANG_WORDS, set:langSet, get:() => langCode, device:langDevice, page:langPage, T:T_, TN:TN_, side:sideName, num:langNum, listen:v => { langMissed = v; }, missed:() => langMissed, open:langOpen, close:langClose, choose:langChoose, card:() => langCard, setReload:f => { langReload = f; }, watching:() => !!langWatching },   // src/lang.js
   opposition:{ plan:cpuPlan, identity:cpuIdentity, choice:cpuPlanChoice, styles:CPU_PLANS },
+  ground3d:{ cfg:GROUND3D, state:G3, model:g3Model, camera:g3Camera, show:g3Show, frame:g3Frame, close:g3Close, slow:g3Slow, paint:g3Paint },
+  scenes3d:{ cfg:SCENE3D, state:S3, frame:s3Frame, clips:s3Clips, ruck:s3Ruck, ruckFrame:s3RuckFrame, hold:s3Hold, warm:s3Warm, project:s3Project, paint:r3PaintFrame },
   replay3d:{ cfg:REPLAY3D, state:R3, draw:r3Draw, scene:r3Scene, shot:r3Shot, clock:r3Clock, camera:r3Camera, pace:r3Pace, body:r3Body, bodyMesh:r3BodyMesh, hairMesh:r3HairMesh, clips:r3Clips, gait:r3Gait, stride:r3Stride, solve:r3Solve, builds:R3_BUILDS, styles:R3_STYLES, bones:R3_B, stride0:R3_STRIDE, pose:R3_POSE, close:r3Close },
   matchday:{ state:() => dayState, begin:matchdayBegin, end:matchdayEnd,
     venue:dayVenue, groundFor:dayGroundFor, mood:dayGroundMood,
