@@ -25442,7 +25442,11 @@ function clubPairGame(job, xi) {
 }
 const clubPairKeep = (job, list) => { const here = new Set(job.pool.map(m => m.id)); return list.filter(p => p[0].every(id => here.has(id))).sort((a, b) => b[1] - a[1]).slice(0, CLUBP.keep); };
 /* One leaving the club, however he goes (clubHistLeft, src/club-history.js): each of his partnerships over. */
-function clubPairLeft(job, id) { if (job.pairs) for (const k of ['h', 'f']) job.pairs[k] = job.pairs[k].filter(p => !p[0].includes(id)); }
+function clubPairLeft(job, id) {
+  if (!job.pairs) return;
+  for (const k of ['h', 'f']) job.pairs[k] = job.pairs[k].filter(p => !p[0].includes(id));
+  if (!job.pairs.h.length && !job.pairs.f.length) delete job.pairs;   // none left: nothing in the save, as a reload has it
+}
 /* What ends if he leaves: his best partnership that means anything, { k, step, with:[players] }, or null. For a sale and a release. */
 function clubPairLost(job, m) {
   let best = null;
@@ -47715,7 +47719,7 @@ function clubPairLostSay(L) {
 const clubPairLostLine = (job, m) => { const L = clubPairLost(job, m); return L ? T_('{0}: {1}##a label and what it holds', ...clubPairLostSay(L)) : ''; };
 function clubManDeal(job, m) {                         // a contract's line, as HTML (its amounts carry the coin): its wage, and the seasons left (or what a run-out one asks)
   const ovr = esc(T_('Overall') + ' ' + hcOverall(m)) + ' · ';   // who to keep is chosen here, so how good each one is says so here (the review of Club 4)
-  if (m.c === 0) return ovr + clubCoinIn(q => T_('Asks {0}', q), m.ask) + ' · ' + esc((m.rn > 0 ? TN_(m.rn, 'Renew {0} Year', 'Renew {0} Years') : T_('Let Go') + (clubPairLost(job, m) ? ' · ' + clubPairLostLine(job, m) : '')) + (cmOver === m.id ? ' · ' + (cmWhy === 'squad' ? T_('Squad Full ({0})', HC.max) : T_('Over the Wage Limit')) : ''));
+  if (m.c === 0) return ovr + clubCoinIn(q => T_('Asks {0}', q), m.ask) + ' · ' + esc((m.rn > 0 ? TN_(m.rn, 'Renew {0} Year', 'Renew {0} Years') : T_('Let Go') + (cmOver !== m.id && clubPairLost(job, m) ? ' · ' + clubPairLostLine(job, m) : '')) + (cmOver === m.id ? ' · ' + (cmWhy === 'squad' ? T_('Squad Full ({0})', HC.max) : T_('Over the Wage Limit')) : ''));
   if (cmArmed === m.id) {
     const why = clubReleaseWhy(job, m), cost = clubReleaseCost(job, m), release = clubCoinIn(q => T_('Release for {0}', q), cost);
     if (why === 'squad') return esc(T_('The squad needs at least {0} players.', CLUBM.min));

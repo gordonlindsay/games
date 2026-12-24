@@ -38,7 +38,11 @@ function clubPairGame(job, xi) {
 }
 const clubPairKeep = (job, list) => { const here = new Set(job.pool.map(m => m.id)); return list.filter(p => p[0].every(id => here.has(id))).sort((a, b) => b[1] - a[1]).slice(0, CLUBP.keep); };
 /* One leaving the club, however he goes (clubHistLeft, src/club-history.js): each of his partnerships over. */
-function clubPairLeft(job, id) { if (job.pairs) for (const k of ['h', 'f']) job.pairs[k] = job.pairs[k].filter(p => !p[0].includes(id)); }
+function clubPairLeft(job, id) {
+  if (!job.pairs) return;
+  for (const k of ['h', 'f']) job.pairs[k] = job.pairs[k].filter(p => !p[0].includes(id));
+  if (!job.pairs.h.length && !job.pairs.f.length) delete job.pairs;   // none left: nothing in the save, as a reload has it
+}
 /* What ends if he leaves: his best partnership that means anything, { k, step, with:[players] }, or null. For a sale and a release. */
 function clubPairLost(job, m) {
   let best = null;
