@@ -15416,7 +15416,7 @@ function resolveContact(k) {                               // the end of the bin
     let tripped = false;
     if (k.mode === 'ankle' && rnd() < CONTACT.trip.p) { c.stumble = CONTACT.trip.t; c.stumbleMul = CONTACT.trip.mul; st('trip'); tripped = true; }
     else if (!fend) { const sb = k.cSprint && ez ? CONTACT.fend.easy : CONTACT.stumble; c.stumble = sb[0]; c.stumbleMul = sb[1]; }   // beaten at a sprint on Easy with no Fend: the harder stumble
-    if (fend) { st('fends'); st('fend' + c.team); if (hand) tag(K_('Hand-Off'), c.x, c.y); else if (!traitBroke(c, k, fend0) && ringed(c)) tag(K_('Fend'), c.x, c.y); }   // a Hand-Off says so instead, when he decided it
+    if (fend) { st('fends'); st('fend' + c.team); if (hand) tag(K_('Hand-Off'), c.x, c.y); else if (!traitBroke(c, k, fend0) && ringed(c) && !runNoHand()) tag(K_('Fend'), c.x, c.y); }   // Minis: he runs on, with no word for it; a Hand-Off says so instead, when he decided it
     if (tripped) { sfx('trip'); if (ringed(q)) { tag(K_('Tripped'), c.x, c.y); buzz(20, q.team); } } else sfx('whiff');
     st('broken' + c.team); M.stats.broken++; heat(c.team, 'break');
     return;
@@ -18775,6 +18775,7 @@ function runBroke(c, k) {                                  // a tackle broken wi
   return true;
 }
 function runHand(p) {                                      // the arm to draw: the fend of a tackle just broken, or a Hand-Off held out at the nearest man in front. { a, u } or null
+  if (runNoHand()) return null;                            // Minis: no arm out, for a move or a tackle broken
   if (p.fend > 0) return { a:p.fendA, u:p.fend/0.2 };
   const r = runNow(p);
   if (!r || r.id !== 'hand' || r.won != null || r.u >= MOVES.run.hand.secs || p.down > 0 || p.bind) return null;
@@ -26162,6 +26163,8 @@ function clubNationGone() { if (clubJob) { clubJob.uw = 0; clubJob.offered = fal
      small gold star sits on each star's shoulder in the top view (traitMarks, from render-match.js). A moment it decides is
      one that would have gone the other way without him, read off the draw already made (no new draw): a Big Hit or a jolt in
      the band Crunch adds, a tackle Hand-Off broke or made a Fend, a catch or an offload Safe Hands kept from going astray.
+   - Minis is tag rugby: no Minis side has a Hand-Off (Gordon, 24 Dec 2026: "lose it from minis"), in a match or on its card. The word
+     Fend and the arm go too (src/contact.js, src/running-moves.js). handoff.minis true gives it back, for a check against older builds.
    ========================================================= */
 const TRAITS = [   // in ABILITIES order; name is the label everywhere (cards, call-outs, the career hub)
   { id:'burst',   name:K_('Burst'),      skill:'pace',     unlock:80, shirts:[7] },        // the wing
@@ -26175,7 +26178,7 @@ const TRAIT = {
   star:5,                                   // the ability a team needs for that ability's star(s)
   burst:{ top:0.08, acc:1.4 },              // sprinting: top speed 8% more at full burst, acceleration 40% more
   crunch:{ dom:0.15, jolt:0.05 },           // his made tackles: 15 points more chance of a Big Hit (dominant tackle), 5 more of the ball jolting loose
-  handoff:{ hold:0.8 },                     // his carries: a tackle on him (not an ankle tap) holds 80% as often, and every one he breaks is a Fend (he keeps his speed)
+  handoff:{ hold:0.8, minis:false },                     // his carries: a tackle on him (not an ankle tap) holds 80% as often, and every one he breaks is a Fend (he keeps his speed)
   safe:{ hands:0.1, offload:0.4 },          // a knock-on at the catch a tenth as likely; his offloads go astray 40% as often
   boot:{ roll:2.0, touch:10, band:1.35 },   // his tactical kick lands where the cross says and runs on twice as far; his side's kick to touch 10m further; his goal kicks' band 35% wider (he takes his side's place kicks)
   engine:{ fade:0.15, drain:0.5, late:0.5 },    // he feels 15% of what the half takes from his side's Power and pace, and his sprint drains the meter half as fast. The call-out: a sprint started in the second half of a period
@@ -26193,7 +26196,7 @@ function teamStars(t, taken) {
   if (!t || typeof t !== 'object') return out;
   const h = traitHash(t.name);
   TRAITS.forEach((tr, i) => {
-    if (abilityOf(t, tr.skill) < TRAIT.star) return;
+    if (abilityOf(t, tr.skill) < TRAIT.star || (tr.id === 'handoff' && !TRAIT.handoff.minis && catOf(t) === 'minis')) return;
     const k = h >>> (i*4), unit = tr.shirts[0] <= 3 ? TRAIT_FWD : TRAIT_BACKS;
     const n = [...traitRot(tr.shirts, k % tr.shirts.length), ...traitRot(unit, k % unit.length), ...TRAIT_ALL].find(s => !used.has(s));
     if (n == null) return;

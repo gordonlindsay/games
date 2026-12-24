@@ -151,6 +151,13 @@ section('7 the youngest', () => {
     const a = stage(); push(a, 'rl', 16, 10); ok(a.fired() === '', 'and on Adults they do not'); }
   { const s = stage(0, { minis:true }), p = C.maxSpeed(s.c); push(s, 'dd'); ok(C.maxSpeed(s.c) === p && !T.running.now(s.c), 'Minis: down twice costs nothing'); push(s, 'rr'); ok(s.fired() === 'dummyR', 'and holds up no other move'); }
   { const cost = o => { const s = stage(0, { ...o, alone:'r' }), p = C.maxSpeed(s.c); push(s, 'rr'); return 1 - C.maxSpeed(s.c)/p; }; const k = cost({ kids:true }), a = cost({}); ok(near(k, a*K.mild.cost, 1e-6), `a Dummy nobody buys slows a child ${(100*k).toFixed(1)}%, an adult ${(100*a).toFixed(1)}%`); }
+  { // Minis loses the older Hand-Off too, the star skill, with the word Fend and the arm (Gordon, 24 Dec 2026)
+    const X = T.traits, has = t => [...X.teamStars(t).values()].flat().includes('handoff'), mn = T.teams.natList('minis').map(t => ({ ...t, power:5 }));
+    ok(!mn.some(has) && !mn.some(t => /Hand-Off/.test(X.teamTraitNames(t).join())) && mn.every(t => has({ ...t, cat:'men' })), 'no Minis side has the Hand-Off star, in a match or on its card; the same side as Men has it');
+    ok(mn.every(t => [...X.teamStars(t).values()].flat().includes('crunch')), 'and it keeps its other stars');
+    const beat = o => { const s = stage(0, { gap:1.3, ...o }); C.resolveContact({ c:s.c, q:s.q, q2:null, mode:'ai', tier:'broken', t:0, T:0, margin:0.6, margin0:0.6, dp:-3, cSprint:false }); s.arm = !!R.hand(s.c); return s; }, words = s => s.m.tags.map(t => t.text).join(), a = beat({}), b = beat({ minis:true });
+    ok(words(a) === 'Fend' && a.arm, `Adults: a tackle broken clear is a Fend, with the arm out (${words(a)})`);
+    ok(words(b) === '' && !b.arm && b.m.stats.fend0 === 1 && b.c.stumble <= 0, `Minis: he runs on as fast, with no word and no arm (${words(b) || 'nothing'})`); }
   { const s = stage(0, { gap:2, }); s.m.rules = { ...s.m.rules, fend:false }; push(s, 'dd'); ok(s.m.tags.some(t => t.text === 'Hand-Off') && s.q.wf > 0.4 && s.q.down <= 0, `rules with no fend (Junior): the hand keeps him off for a moment and nobody falls (wf ${s.q.wf.toFixed(2)}, down ${s.q.down})`); }
 });
 

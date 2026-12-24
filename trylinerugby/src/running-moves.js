@@ -55,6 +55,7 @@ function runBroke(c, k) {                                  // a tackle broken wi
   return true;
 }
 function runHand(p) {                                      // the arm to draw: the fend of a tackle just broken, or a Hand-Off held out at the nearest man in front. { a, u } or null
+  if (runNoHand()) return null;                            // Minis: no arm out, for a move or a tackle broken
   if (p.fend > 0) return { a:p.fendA, u:p.fend/0.2 };
   const r = runNow(p);
   if (!r || r.id !== 'hand' || r.won != null || r.u >= MOVES.run.hand.secs || p.down > 0 || p.bind) return null;
