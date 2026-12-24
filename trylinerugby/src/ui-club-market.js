@@ -11,11 +11,12 @@
    button of its own: its row of four has no room for a fifth in French or Italian (Club 4), and its Money is one tap from here. Nothing on
    Minis or Kids, and never for the national job. Back is the close season, or the hub.
    ========================================================= */
-let mkAt = -Infinity, mkArmAt = -Infinity, mkView = 'free', mkGroup = null, mkPick = null, mkArmed = false, mkSaid = '';   // mkPick: a listing's id, or in Bids your player's; mkSaid: what has just been done
+let mkFrom = 'close', mkAt = -Infinity, mkArmAt = -Infinity, mkView = 'free', mkGroup = null, mkPick = null, mkArmed = false, mkSaid = '';   // mkPick: a listing's id, or in Bids your player's; mkSaid: what has just been done
 const MK_VIEWS = { free:K_('Free Agents'), clubs:K_('Other Clubs'), bids:K_('Bids##for your players') };
 const MK_GROUPS = [[null, K_('All##the players')], ['front', K_('Front##the front row, a filter')], ['halves', K_('Halves##the scrum-half and fly-half')], ['backs', K_('Backs##the centre and wing, a filter')]];
 
-function clubMarketOpen() {
+function clubMarketOpen(from = 'close') {
+  mkFrom = from === 'money' ? 'money' : 'close';
   if (!clubJob || !clubHasMoney(clubJob)) { clubHubOpen(); return false; }
   mkView = 'free'; mkGroup = null; mkPick = null; mkArmed = false; mkSaid = ''; mkAt = performance.now();
   $('mk-list').innerHTML = '';                         // opened afresh: the list from its top
@@ -154,7 +155,7 @@ function mkNo() {                                      // Decline: nothing else 
   mkSay(T_('Bid declined: {0} stays.', hcName(x.m)), 'message');
   return true;
 }
-clubTap('mk-back', () => mkAt, () => clubHubOpen());   // the close season, or the hub (clubHubOpen opens whichever it is)
+clubTap('mk-back', () => mkAt, () => (mkFrom === 'money' ? clubMoneyShow(clubJob && clubJob.stage === 'close' ? 'close' : 'hub') : clubHubOpen()));   // the close season, or the hub (clubHubOpen opens whichever it is); Money when opened from there, as Staff & Ground's
 clubTap('mk-deals', () => mkAt, () => clubMoneyShow(clubJob && clubJob.stage === 'close' ? 'close' : 'hub'));
 CLUB_SCREENS.push('s-club-market');                    // Escape is its Back (src/ui-club.js)
 if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => mkFit());

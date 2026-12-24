@@ -17,7 +17,7 @@ const WK_VIEWS = { staff:K_('Staff'), ground:K_('Facilities'), tix:K_('Tickets')
 const WK_PRICES = [K_('Low##ticket price'), K_('Normal##ticket price'), K_('High##ticket price')];
 const wkViews = () => Object.entries(WK_VIEWS).filter(([k]) => k !== 'tix' || clubMoneyBand(clubJob) === 'full');
 const WK_NAMES = { sc:K_('Scout##a club’s staff'), md:K_('Physio'), me:K_('Media##a club’s staff'), co:K_('Commercial##a club’s staff'), cap:K_('Capacity'), pitch:K_('Pitch##the ground'), train:K_('Training Centre'), med:K_('Medical Room') };
-const WK_FOR = { sc:K_('Youngsters and the market'), md:K_('Fewer knocks'), me:K_('Crowds and mood'), co:K_('Ad boards'), cap:K_('Room for the crowd'), pitch:K_('Crowds, and fewer knocks at home'), train:K_('Growth, and fewer knocks'), med:K_('Back sooner from a knock') };
+const WK_FOR = { sc:K_('Youngsters and the market'), md:K_('Fewer knocks'), me:K_('Crowds and morale'), co:K_('Ad boards'), cap:K_('Room for the crowd'), pitch:K_('Crowds, and fewer knocks at home'), train:K_('Growth, and fewer knocks'), med:K_('Back sooner from a knock') };
 
 function clubWorksOpen(from = 'close') {
   if (!clubJob || !clubHasMoney(clubJob)) { clubHubOpen(); return false; }

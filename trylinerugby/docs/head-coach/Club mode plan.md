@@ -737,6 +737,15 @@ Each item below is one pull request. I merge each one only after its checks are 
 - Kids and Minis: the links show and nothing comes of them.
 - Save: `job.pairs`, at most 24 of each. A club from before this starts from nothing.
 
+### What the testers saw (24 Dec 2026)
+- Three clubs and nations were played through by taps. Each fault below was seen again before it was fixed, and tools/club-seen.mjs holds it.
+- Names and leagues stay inside their boxes and clear of the ratings: Pick Your Club, Three Clubs Ask You, the hub, the nations. Accents are whole on the team sheet, and the captain and the kicker are side by side on a short phone, each big enough to tap.
+- A club's rating on its card is the seven you would get, so the hub shows the same number.
+- Words: the table says who goes up and down; champions are told they are promoted; an empty Hall of Fame says who gets in; Contracts says what a tap does, and a row says Staying or Leaving; Union Watch says a national team asks you to coach it; the players' mood is Morale everywhere, and Mood is the board's.
+- Skip Ahead's summary gives the whole season's record. The season-end paper says a leaver's games are for the club.
+- Watch: a battle's bar matches its word from the first minute.
+- Both jobs: Continue after a Championship names the club game it brings, and a coach sacked by the club sees Find a New Club on the nation's page. Market's Back goes to Money when it was opened there.
+
 ### Key paths
 - Repo (read only for this plan): /Users/gordon/Claude Files/games-hc2/trylinerugby
 - iPhone rewrite and its check: /Users/gordon/Claude Files/games-hc2/app/scripts/standalone.mjs and check-standalone.mjs

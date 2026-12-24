@@ -29,7 +29,7 @@ function careerFit(root) {
 }
 function careerFitEach(root) {
   for (const el of root.querySelectorAll('[data-fit]')) {
-    el.style.fontSize = ''; el.style.letterSpacing = ''; el.style.whiteSpace = '';
+    el.style.fontSize = ''; el.style.letterSpacing = ''; el.style.whiteSpace = ''; el.style.overflowWrap = '';
     const whole = el.getAttribute('data-fit') === 'whole', lbl = el.classList.contains('lbl') || el.classList.contains('eyebrow');
     const over = () => (whole ? fitOver(el) : el.scrollWidth > el.clientWidth + 0.5);
     if (lbl && over()) el.style.letterSpacing = '.04em';
@@ -40,6 +40,7 @@ function careerFitEach(root) {
     if (over() && el.getAttribute('data-fit') === 'wrap') {
       el.style.whiteSpace = 'normal'; el.style.fontSize = ''; el.style.letterSpacing = ''; px = parseFloat(getComputedStyle(el).fontSize) || 20;
       while (over() && px > floor) { px -= 1; el.style.fontSize = px + 'px'; }
+      if (over()) el.style.overflowWrap = 'anywhere';   // one word too wide even at its smallest (a club named by you): broken, never over its neighbour
     }
     if (el.parentNode && el.parentNode.classList && el.parentNode.classList.contains('fx-team')) while (careerLines(el) > 2 && px > 16) { px -= 1; el.style.fontSize = px + 'px'; }
   }

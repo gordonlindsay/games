@@ -198,7 +198,7 @@ function renderHc() {
   $('hk-line').textContent = line; $('hk-line').hidden = !line;
   $('hk-next').innerHTML = f ? careerFixtureHtml(f).replace(/data-fit>([^<]*)</g, (x, n) => `data-fit="wrap">${hkWbr(n)}<`) : '';   // smaller on one line first, イングランド whole, then two lines (at 女子 only, hkWbr)
   const wait = hkWaits();                               // both jobs (Club 3): the club's game comes first in the calendar
-  $('hk-play').textContent = wait ? T_('Club Game First') : squad ? T_('Pick Squad') : T_('Pick Team');
+  $('hk-play').textContent = wait ? (clubJob.stage === 'sacked' ? T_('Find a New Club') : clubJob.stage === 'tests' ? T_('Club Game First') : T_('Back to Club##the club’s hub')) : squad ? T_('Pick Squad') : T_('Pick Team');
   $('hk-back').textContent = clubLinked() ? T_('Back') : T_('Back to Manage');
   $('hk-table').textContent = hcTableName(hc);
   $('hk-reset').textContent = T_('Start Fresh'); hkResetArmed = false;
@@ -1141,7 +1141,7 @@ function renderHcEnd() {
   const tiles = (out.place ? careerTile(T_('Place##table'), ordinal(out.place)) : '') + careerTile(T_('Won'), out.w) + careerTile(T_('Drawn'), out.d) + careerTile(T_('Lost'), out.l);
   $('hv-body').innerHTML = `<div class="cr-tiles" style="--n:${out.place ? 4 : 3}">${tiles}</div>${out.press[1] ? `<p class="hv-press">${esc(pressSay(out.press[1]))}</p>` : ''}`;
   const cal = hcCalendar(hc.year), at = cal.indexOf(hc.win), next = at >= 0 && at < cal.length - 1 ? T_(HC_WINDOWS[cal[at + 1]]) : T_('Close Season');
-  $('hv-go').innerHTML = `${T_('Continue')}<span class="hsub">${esc(next)}</span>`;
+  $('hv-go').innerHTML = `${T_('Continue')}<span class="hsub">${esc(clubLinked() && clubJob.stage === 'tests' ? clubFix(clubJob) : next)}</span>`;   // both jobs: the club's games still to play come first
   storeMark($('hv-go'), 'coach');
   $('hv-table').textContent = hcTableName(hc);
 }
@@ -1414,7 +1414,7 @@ function renderHcTable() {
   const hc = hcJob(), K = careerCups(), body = $('hkt-body');
   $('hkt-eyebrow').textContent = hcEyebrow(hc);
   $('hkt-title').textContent = hcTableName(hc);
-  const line = hc.cup ? careerCupLine({ cup:hc.cup }) : ''; $('hkt-line').textContent = line; $('hkt-line').hidden = !line;
+  const line = hc.cup ? careerCupLine({ cup:hc.cup }) : ''; $('hkt-line').textContent = line; $('hkt-line').hidden = !line; $('hkt-line').classList.remove('keep');
   if (hc.season) {
     const c = hc.season, T = c.teams;
     body.innerHTML = `<div class="tbl"><table><thead><tr><th class="rk">#</th><th class="t">${T_('Team')}</th><th>${T_('P##played')}</th><th>${T_('W##won')}</th><th>${T_('D##drawn')}</th><th>${T_('L##lost')}</th><th>${T_('PD')}</th><th>${T_('BP')}</th><th>${T_('Pts')}</th></tr></thead><tbody>${careerTableRows({ season:c })}</tbody></table></div>
