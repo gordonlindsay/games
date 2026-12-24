@@ -39863,12 +39863,20 @@ function flEmbedTop() {
    read twice) would otherwise land on whatever is beneath, Kick Off, the Opponent's Next, Minis, the Unlock card, the hub's Play, Your Look
    or the field (and the phone's keyboard). On the document, before anything else hears it, so it covers the screen that comes next too.
    Only a press near the first (FL_TAP.near px), as a double tap's second is: one aimed somewhere else is meant. A pointer's click only
-   (detail above 0): a key's, a controller's A and a screen reader's are never doubled. */
+   (detail above 0): a key's, a controller's A and a screen reader's are never doubled.
+   (24 Dec 2026) A slow phone took so long to put the team on the screen that the moment had gone by the time it was drawn, so a second
+   tap just after pressed Kick Off. So the moment starts again once the new screen has been drawn (flTapDrawn), and a press is judged by when the finger
+   landed (the event's own time), not by when the phone got round to it. */
 const FL_TAP = { gap:400, near:48, until:0, eat:0, x:0, y:0 };
 function flTapGuard(e) { if (e && e.detail > 0) { FL_TAP.until = performance.now() + FL_TAP.gap; FL_TAP.x = +e.clientX || 0; FL_TAP.y = +e.clientY || 0; } }
+function flTapDrawn(e) {                                     // the pick or the close is done: the moment again from now, and again once the frame that shows it is drawn
+  flTapGuard(e); if (!(e && e.detail > 0) || typeof requestAnimationFrame !== 'function') return;
+  const mine = FL_TAP.until;
+  requestAnimationFrame(() => setTimeout(() => { if (FL_TAP.until === mine) FL_TAP.until = performance.now() + FL_TAP.gap; }, 0));   // the timer comes after that frame's drawing; a newer guard keeps its own
+}
 function flTapEat(e) {
-  const now = performance.now();
-  if (e.type === 'pointerdown') FL_TAP.eat = now < FL_TAP.until && Math.hypot((+e.clientX || 0) - FL_TAP.x, (+e.clientY || 0) - FL_TAP.y) <= FL_TAP.near ? now + 1000 : 0;   // a press that starts in the gap, by the first, is eaten to its end (at most a second)
+  const now = performance.now(), at = e.timeStamp > 0 && e.timeStamp <= now ? e.timeStamp : now;   // when the finger landed; no time of its own (a tool's event): now
+  if (e.type === 'pointerdown') FL_TAP.eat = at < FL_TAP.until && Math.hypot((+e.clientX || 0) - FL_TAP.x, (+e.clientY || 0) - FL_TAP.y) <= FL_TAP.near ? now + 1000 : 0;   // a press that starts in the gap, by the first, is eaten to its end (at most a second)
   if (!(now < FL_TAP.eat) || (e.type === 'click' && !(e.detail > 0))) return;
   if (e.type === 'click') FL_TAP.eat = 0;
   if (e.cancelable && e.preventDefault) e.preventDefault();   // the touch's end: no click and no focus follow it; the mouse's down: no focus
@@ -39989,17 +39997,18 @@ function filterVv(on) {
   pickFilterKb();
 }
 $('m-filter').hidden = true;                                 // shut until the icon, a group's button or a letter opens it
-$('fl-close').addEventListener('click', e => { flTapGuard(e); pickFilterClose(); });
+$('fl-close').addEventListener('click', e => { flTapGuard(e); pickFilterClose(); flTapDrawn(e); });
 $('fl-q').addEventListener('input', () => pickFilterType($('fl-q').value));
 $('fl-q').addEventListener('focus', () => filterVv(true));
 $('fl-q').addEventListener('blur', () => filterVv(false));
 $('m-filter').addEventListener('click', e => {
   const b = e.target && e.target.closest ? e.target.closest('.fl-r') : null; if (!b || !b.dataset) return;
-  if (b.dataset.r != null) { const h = FL.hits[+b.dataset.r]; if (h) { flTapGuard(e); pickFilterPick(h.gi, h.i); } return; }
+  if (b.dataset.r != null) { const h = FL.hits[+b.dataset.r]; if (h) { flTapGuard(e); pickFilterPick(h.gi, h.i); flTapDrawn(e); } return; }
   const c = +b.dataset.col, col = FL.cols[c]; if (!col) return;
   const ring = focusEl === b, typed = e.detail === 0 && document.activeElement === b;
   if (col.kind === 'team') flTapGuard(e);
   pickFilterTap(c, +b.dataset.i);
+  if (col.kind === 'team') flTapDrawn(e);
   if (col.kind !== 'team' && (ring || typed)) { const el = flNext(c, 1); if (ring) setFocus(el); if (typed) flFocus(el); }   // A or Enter opens it: on into the next column
 });
 $('m-filter').addEventListener('focusin', e => {             // one row a column takes Tab's stop: the one last focused there
