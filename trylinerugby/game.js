@@ -2620,7 +2620,7 @@ LANG_WORDS.fr = {
   "Board":"Dirigeants",
   "Played":"Joués",
   "{0} up, {1} down":"{0} montent, {1} descendent",
-  "On Kids the board only cheers.":"En mode Enfants, les dirigeants ne font qu’encourager.",
+  "On Minis the board only cheers.":"En Minis, les dirigeants ne font qu’encourager.",
   "Your own club: the board never sacks you.":"Ton propre club : les dirigeants ne te limogent jamais.",
   "A warning stands: miss badly again and you are out.":"Un avertissement court : encore un gros échec et c’est fini.",
   "Miss the target badly twice and you are out.":"Rate largement l’objectif deux fois et c’est fini.",
@@ -2657,7 +2657,7 @@ LANG_WORDS.fr = {
   "Nation":"Nation",
   "Union Watch":"Suivi fédéral",
   "Union Watch {0} of 100":"Suivi fédéral {0} sur 100",
-  "Promotion, titles and targets met fill it. At 100, the Call.":"Montées, titres et objectifs atteints le remplissent. À 100, l’appel.",
+  "Promotion, titles and targets met fill it. At 100 a national team asks you to coach it.":"Montées, titres et objectifs atteints le remplissent. À 100, une équipe nationale te propose de l’entraîner.",
   "The Call":"L’appel",
   "{0} want you as Head Coach.":"{0} te veut comme sélectionneur.",
   "Take the job alongside {0}?":"Prendre le poste en plus de {0} ?",
@@ -2791,6 +2791,11 @@ LANG_WORDS.fr = {
   "Top Player":"Star de la saison",
   "New Record":"Nouveau record",
   "Left the Club##a player who has gone":"Départ du club",
+  "Tap a player to renew, let go or release.":"Appuie sur un nom pour prolonger, laisser partir ou résilier.",
+  "Tap a player to see what a release costs.":"Appuie sur un nom pour voir le coût d’une résiliation.",
+  "The best three at each shirt, from players who leave with {0} games or more.":"Les trois meilleurs à chaque poste, parmi ceux qui partent avec {0} matchs ou plus.",
+  "{0} game for you":"{0} match avec toi",
+  "{0} games for you":"{0} matchs avec toi",
   "Wages":"Salaires",
   "Released Early":"Contrats résiliés",
   "Staff":"Staff",
@@ -2812,9 +2817,9 @@ LANG_WORDS.fr = {
   "Always stops for the Call, a warning, the sack, a season in the red or the Full Game.":"S’arrête toujours pour l’appel, un avertissement, un limogeage, une saison dans le rouge ou le Jeu complet.",
   "Total":"Total",
   "Asks {0}":"Demande {0}",
-  "Renew {0} Year":"Prolonger {0} an",
-  "Renew {0} Years":"Prolonger {0} ans",
-  "Let Go":"Laisser partir",
+  "Staying {0} Year":"Reste {0} an",
+  "Staying {0} Years":"Reste {0} ans",
+  "Leaving##a contract":"Départ",
   "The squad needs at least {0} players.":"L’effectif doit compter au moins {0} joueurs.",
   "Release for {0}":"Résilier pour {0}",
   "Not enough money.":"Pas assez d’argent.",
@@ -2913,7 +2918,7 @@ LANG_WORDS.fr = {
   "Medical Room":"Salle médicale",
   "Youngsters and the market":"Les jeunes et le mercato",
   "Fewer knocks":"Moins de joueurs touchés",
-  "Crowds and mood":"Le public et le moral",
+  "Crowds and morale":"Le public et le moral",
   "Ad boards":"Panneaux publicitaires",
   "Room for the crowd":"De la place pour le public",
   "Crowds, and fewer knocks at home":"Du public, moins de touchés à domicile",
@@ -2993,9 +2998,9 @@ LANG_WORDS.fr = {
   "Rested##given a game off":"Au repos",
   "Costs {0}##a dilemma":"Coûte {0}",
   "Earns {0}##a dilemma":"Rapporte {0}",
-  "Mood Up":"Moral en hausse",
-  "Mood Down":"Moral en baisse",
-  "Mood Holds":"Moral stable",
+  "Morale Up":"Moral en hausse",
+  "Morale Down":"Moral en baisse",
+  "Morale Holds":"Moral stable",
   "Stamina Up":"Endurance en hausse",
   "{0} in Form":"{0} en forme",
   "{0} Off Form":"{0} perd la forme",
@@ -5419,7 +5424,7 @@ LANG_WORDS.es = {
   "Board":"Directiva",
   "Played":"Jugados",
   "{0} up, {1} down":"{0} suben, {1} bajan",
-  "On Kids the board only cheers.":"En Niños, la directiva solo anima.",
+  "On Minis the board only cheers.":"En Infantil, la directiva solo anima.",
   "Your own club: the board never sacks you.":"Tu propio club: la directiva nunca te destituye.",
   "A warning stands: miss badly again and you are out.":"Hay un aviso: otro gran fallo y estás fuera.",
   "Miss the target badly twice and you are out.":"Falla mucho el objetivo dos veces y estás fuera.",
@@ -5456,7 +5461,7 @@ LANG_WORDS.es = {
   "Nation":"Selección",
   "Union Watch":"Seguimiento federal",
   "Union Watch {0} of 100":"Seguimiento federal {0} de 100",
-  "Promotion, titles and targets met fill it. At 100, the Call.":"Ascensos, títulos y objetivos cumplidos lo llenan. En 100, la llamada.",
+  "Promotion, titles and targets met fill it. At 100 a national team asks you to coach it.":"Ascensos, títulos y objetivos cumplidos lo llenan. En 100, una selección nacional te pide que la dirijas.",
   "The Call":"La llamada",
   "{0} want you as Head Coach.":"{0} te quiere como seleccionador.",
   "Take the job alongside {0}?":"¿Aceptas el puesto junto a {0}?",
@@ -5590,6 +5595,11 @@ LANG_WORDS.es = {
   "Top Player":"Figura del año",
   "New Record":"Nuevo récord",
   "Left the Club##a player who has gone":"Deja el club",
+  "Tap a player to renew, let go or release.":"Toca un nombre para renovar, dejar marchar o rescindir.",
+  "Tap a player to see what a release costs.":"Toca un nombre para ver cuánto cuesta rescindir.",
+  "The best three at each shirt, from players who leave with {0} games or more.":"Los tres mejores de cada puesto, entre quienes se van con {0} partidos o más.",
+  "{0} game for you":"{0} partido contigo",
+  "{0} games for you":"{0} partidos contigo",
   "Wages":"Salarios",
   "Released Early":"Rescisiones",
   "Staff":"Cuerpo técnico",
@@ -5611,9 +5621,9 @@ LANG_WORDS.es = {
   "Always stops for the Call, a warning, the sack, a season in the red or the Full Game.":"Siempre para por la llamada, un aviso, una destitución, números rojos o el Juego completo.",
   "Total":"Total",
   "Asks {0}":"Pide {0}",
-  "Renew {0} Year":"Renovar {0} año",
-  "Renew {0} Years":"Renovar {0} años",
-  "Let Go":"Dejar marchar",
+  "Staying {0} Year":"Se queda {0} año",
+  "Staying {0} Years":"Se queda {0} años",
+  "Leaving##a contract":"Se va",
   "The squad needs at least {0} players.":"La plantilla necesita al menos {0} jugadores.",
   "Release for {0}":"Rescindir por {0}",
   "Not enough money.":"No hay dinero suficiente.",
@@ -5712,7 +5722,7 @@ LANG_WORDS.es = {
   "Medical Room":"Sala médica",
   "Youngsters and the market":"Juveniles y mercado",
   "Fewer knocks":"Menos golpes",
-  "Crowds and mood":"Público y ánimo",
+  "Crowds and morale":"Público y ánimo",
   "Ad boards":"Vallas publicitarias",
   "Room for the crowd":"Lugar para el público",
   "Crowds, and fewer knocks at home":"Más público y menos golpes en casa",
@@ -5792,9 +5802,9 @@ LANG_WORDS.es = {
   "Rested##given a game off":"Descansa",
   "Costs {0}##a dilemma":"Cuesta {0}",
   "Earns {0}##a dilemma":"Aporta {0}",
-  "Mood Up":"Sube el ánimo",
-  "Mood Down":"Baja el ánimo",
-  "Mood Holds":"Ánimo estable",
+  "Morale Up":"Sube el ánimo",
+  "Morale Down":"Baja el ánimo",
+  "Morale Holds":"Ánimo estable",
   "Stamina Up":"Sube la resistencia",
   "{0} in Form":"{0} en forma",
   "{0} Off Form":"{0} pierde forma",
@@ -8218,7 +8228,7 @@ LANG_WORDS.it = {
   "Board":"Consiglio",
   "Played":"Giocate",
   "{0} up, {1} down":"{0} salgono, {1} scendono",
-  "On Kids the board only cheers.":"In Bambini il consiglio fa solo il tifo.",
+  "On Minis the board only cheers.":"Con i Mini il consiglio fa solo il tifo.",
   "Your own club: the board never sacks you.":"Il tuo club: il consiglio non ti esonera mai.",
   "A warning stands: miss badly again and you are out.":"C’è un avvertimento: un altro grave fallimento e sei fuori.",
   "Miss the target badly twice and you are out.":"Manca di molto l’obiettivo due volte e sei fuori.",
@@ -8255,7 +8265,7 @@ LANG_WORDS.it = {
   "Nation":"Nazionale",
   "Union Watch":"Attenzione federale",
   "Union Watch {0} of 100":"Attenzione federale {0} su 100",
-  "Promotion, titles and targets met fill it. At 100, the Call.":"Promozioni, titoli e obiettivi centrati lo riempiono. A 100, la chiamata.",
+  "Promotion, titles and targets met fill it. At 100 a national team asks you to coach it.":"Promozioni, titoli e obiettivi centrati lo riempiono. A 100 una nazionale ti chiede di allenarla.",
   "The Call":"La chiamata",
   "{0} want you as Head Coach.":"{0} ti vuole come commissario tecnico.",
   "Take the job alongside {0}?":"Accetti l’incarico insieme a {0}?",
@@ -8389,6 +8399,11 @@ LANG_WORDS.it = {
   "Top Player":"Migliore in stagione",
   "New Record":"Nuovo record",
   "Left the Club##a player who has gone":"Lascia il club",
+  "Tap a player to renew, let go or release.":"Tocca un nome per rinnovare, lasciare andare o svincolare.",
+  "Tap a player to see what a release costs.":"Tocca un nome per vedere quanto costa svincolare.",
+  "The best three at each shirt, from players who leave with {0} games or more.":"I tre migliori per ogni ruolo, tra chi lascia il club con {0} partite o più.",
+  "{0} game for you":"{0} partita con te",
+  "{0} games for you":"{0} partite con te",
   "Wages":"Stipendi",
   "Released Early":"Rescissioni",
   "Staff":"Staff",
@@ -8410,9 +8425,9 @@ LANG_WORDS.it = {
   "Always stops for the Call, a warning, the sack, a season in the red or the Full Game.":"Si ferma sempre per la chiamata, un avvertimento, un esonero, una stagione in passivo o il Gioco completo.",
   "Total":"Totale",
   "Asks {0}":"Chiede {0}",
-  "Renew {0} Year":"Rinnova {0} anno",
-  "Renew {0} Years":"Rinnova {0} anni",
-  "Let Go":"Lascia andare",
+  "Staying {0} Year":"Resta {0} anno",
+  "Staying {0} Years":"Resta {0} anni",
+  "Leaving##a contract":"Parte",
   "The squad needs at least {0} players.":"La rosa deve avere almeno {0} giocatori.",
   "Release for {0}":"Svincola per {0}",
   "Not enough money.":"Soldi insufficienti.",
@@ -8511,7 +8526,7 @@ LANG_WORDS.it = {
   "Medical Room":"Sala medica",
   "Youngsters and the market":"Giovani e mercato",
   "Fewer knocks":"Meno acciacchi",
-  "Crowds and mood":"Pubblico e morale",
+  "Crowds and morale":"Pubblico e morale",
   "Ad boards":"Cartelloni",
   "Room for the crowd":"Posto per il pubblico",
   "Crowds, and fewer knocks at home":"Più pubblico e meno acciacchi in casa",
@@ -8591,9 +8606,9 @@ LANG_WORDS.it = {
   "Rested##given a game off":"A riposo",
   "Costs {0}##a dilemma":"Costa {0}",
   "Earns {0}##a dilemma":"Porta {0}",
-  "Mood Up":"Morale su",
-  "Mood Down":"Morale giù",
-  "Mood Holds":"Morale stabile",
+  "Morale Up":"Morale su",
+  "Morale Down":"Morale giù",
+  "Morale Holds":"Morale stabile",
   "Stamina Up":"Resistenza su",
   "{0} in Form":"{0} in forma",
   "{0} Off Form":"{0} perde forma",
@@ -11017,7 +11032,7 @@ LANG_WORDS.ja = {
   "Board":"理事会",
   "Played":"試合",
   "{0} up, {1} down":"昇格{0}、降格{1}",
-  "On Kids the board only cheers.":"キッズでは理事会は応援だけします。",
+  "On Minis the board only cheers.":"ミニでは理事会は応援だけします。",
   "Your own club: the board never sacks you.":"自分のクラブなので解任はありません。",
   "A warning stands: miss badly again and you are out.":"警告中：もう一度大きく外すと解任です。",
   "Miss the target badly twice and you are out.":"目標を2回大きく外すと解任です。",
@@ -11054,7 +11069,7 @@ LANG_WORDS.ja = {
   "Nation":"代表",
   "Union Watch":"協会の注目度",
   "Union Watch {0} of 100":"協会の注目度 {0}/100",
-  "Promotion, titles and targets met fill it. At 100, the Call.":"昇格、優勝、目標達成でたまる。100で代表からの打診。",
+  "Promotion, titles and targets met fill it. At 100 a national team asks you to coach it.":"昇格、優勝、目標達成でたまる。100になると、代表チームからヘッドコーチの打診が来る。",
   "The Call":"代表からの打診",
   "{0} want you as Head Coach.":"{0}があなたをヘッドコーチに望んでいます。",
   "Take the job alongside {0}?":"{0}と兼任しますか？",
@@ -11188,6 +11203,11 @@ LANG_WORDS.ja = {
   "Top Player":"最優秀選手",
   "New Record":"新記録",
   "Left the Club##a player who has gone":"退団",
+  "Tap a player to renew, let go or release.":"名前をタップして、延長、契約終了、解除を選ぶ。",
+  "Tap a player to see what a release costs.":"名前をタップすると解除の費用がわかる。",
+  "The best three at each shirt, from players who leave with {0} games or more.":"{0}試合以上出場して退団した選手から、各ポジションの上位3人。",
+  "{0} game for you":"あなたのもとで{0}試合",
+  "{0} games for you":"あなたのもとで{0}試合",
   "Wages":"年俸",
   "Released Early":"契約解除",
   "Staff":"スタッフ",
@@ -11209,9 +11229,9 @@ LANG_WORDS.ja = {
   "Always stops for the Call, a warning, the sack, a season in the red or the Full Game.":"打診、警告、解任、赤字のシーズン、フルゲームでは必ず停止します。",
   "Total":"合計",
   "Asks {0}":"要求 {0}",
-  "Renew {0} Year":"{0}年延長",
-  "Renew {0} Years":"{0}年延長",
-  "Let Go":"契約終了",
+  "Staying {0} Year":"{0}年残留",
+  "Staying {0} Years":"{0}年残留",
+  "Leaving##a contract":"退団予定",
   "The squad needs at least {0} players.":"選手は最低{0}人必要です。",
   "Release for {0}":"解除費用 {0}",
   "Not enough money.":"資金が足りません。",
@@ -11310,7 +11330,7 @@ LANG_WORDS.ja = {
   "Medical Room":"医務室",
   "Youngsters and the market":"若手と移籍市場",
   "Fewer knocks":"負傷が減る",
-  "Crowds and mood":"観客と士気",
+  "Crowds and morale":"観客と士気",
   "Ad boards":"広告看板",
   "Room for the crowd":"観客席を増やす",
   "Crowds, and fewer knocks at home":"観客が増え、ホームの負傷が減る",
@@ -11390,9 +11410,9 @@ LANG_WORDS.ja = {
   "Rested##given a game off":"休養",
   "Costs {0}##a dilemma":"費用 {0}",
   "Earns {0}##a dilemma":"収入 {0}",
-  "Mood Up":"士気アップ",
-  "Mood Down":"士気ダウン",
-  "Mood Holds":"士気そのまま",
+  "Morale Up":"士気アップ",
+  "Morale Down":"士気ダウン",
+  "Morale Holds":"士気そのまま",
   "Stamina Up":"スタミナアップ",
   "{0} in Form":"{0}が好調に",
   "{0} Off Form":"{0}の調子が低下",
@@ -24100,7 +24120,7 @@ function hcWatchView(events, at) {
   const cs = v.carries[0] + v.carries[1], ts = v.ahead[0] + v.ahead[1];
   v.possession = cs ? [Math.round(100*v.carries[0]/cs), 100 - Math.round(100*v.carries[0]/cs)] : [50, 50];
   v.territory = ts ? [Math.round(100*v.ahead[0]/ts), 100 - Math.round(100*v.ahead[0]/ts)] : [50, 50];
-  v.battles = v.unit.map(([a, b]) => { const r = (a - b)/Math.max(4, a + b); return { us:a, them:b, share:a + b > 0 ? a/(a + b) : 0.5, state:r > 0.12 ? 'up' : r < -0.12 ? 'down' : 'even' }; });
+  v.battles = v.unit.map(([a, b]) => { const r = (a - b)/Math.max(4, a + b); return { us:a, them:b, share:clamp(0.5 + r/2, 0, 1), state:r > 0.12 ? 'up' : r < -0.12 ? 'down' : 'even' }; });
   v.deeds = modelTally(events.slice(0, at), [[[-1, 99]], [[-1, 99]]]).deeds;
   return v;
 }
@@ -26416,7 +26436,7 @@ function clubSkip(to, stops) {
       } else if (job.stage === 'done') {
         const o = clubOutcome(job), played = mine.w + mine.d + mine.l > 0;
         if (played) {
-          out.seasons.push({ year:o.year, league:o.league, place:o.place, n:o.n, w:mine.w, d:mine.d, l:mine.l, up:o.up, down:o.down, champion:o.champion, met:o.met });
+          out.seasons.push({ year:o.year, league:o.league, place:o.place, n:o.n, w:o.w, d:o.d, l:o.l, up:o.up, down:o.down, champion:o.champion, met:o.met });
           if (o.champion) out.trophies.push({ kind:'league', year:o.year });
         }
         mine = { w:0, d:0, l:0 };
@@ -46491,7 +46511,7 @@ function careerFit(root) {
 }
 function careerFitEach(root) {
   for (const el of root.querySelectorAll('[data-fit]')) {
-    el.style.fontSize = ''; el.style.letterSpacing = ''; el.style.whiteSpace = '';
+    el.style.fontSize = ''; el.style.letterSpacing = ''; el.style.whiteSpace = ''; el.style.overflowWrap = '';
     const whole = el.getAttribute('data-fit') === 'whole', lbl = el.classList.contains('lbl') || el.classList.contains('eyebrow');
     const over = () => (whole ? fitOver(el) : el.scrollWidth > el.clientWidth + 0.5);
     if (lbl && over()) el.style.letterSpacing = '.04em';
@@ -46502,6 +46522,7 @@ function careerFitEach(root) {
     if (over() && el.getAttribute('data-fit') === 'wrap') {
       el.style.whiteSpace = 'normal'; el.style.fontSize = ''; el.style.letterSpacing = ''; px = parseFloat(getComputedStyle(el).fontSize) || 20;
       while (over() && px > floor) { px -= 1; el.style.fontSize = px + 'px'; }
+      if (over() && el.closest && el.closest('#s-club, .hk-nat')) el.style.overflowWrap = 'anywhere';   // one word too wide even at its smallest, on the club's hub (a club named by you) and the nations (Japanese): broken, never over its neighbour
     }
     if (el.parentNode && el.parentNode.classList && el.parentNode.classList.contains('fx-team')) while (careerLines(el) > 2 && px > 16) { px -= 1; el.style.fontSize = px + 'px'; }
   }
@@ -47955,7 +47976,7 @@ function renderHc() {
   $('hk-line').textContent = line; $('hk-line').hidden = !line;
   $('hk-next').innerHTML = f ? careerFixtureHtml(f).replace(/data-fit>([^<]*)</g, (x, n) => `data-fit="wrap">${hkWbr(n)}<`) : '';   // smaller on one line first, イングランド whole, then two lines (at 女子 only, hkWbr)
   const wait = hkWaits();                               // both jobs (Club 3): the club's game comes first in the calendar
-  $('hk-play').textContent = wait ? T_('Club Game First') : squad ? T_('Pick Squad') : T_('Pick Team');
+  $('hk-play').textContent = wait ? (clubJob.stage === 'sacked' ? T_('Find a New Club') : clubJob.stage === 'tests' ? T_('Club Game First') : T_('Back to Club##the club’s hub')) : squad ? T_('Pick Squad') : T_('Pick Team');
   $('hk-back').textContent = clubLinked() ? T_('Back') : T_('Back to Manage');
   $('hk-table').textContent = hcTableName(hc);
   $('hk-reset').textContent = T_('Start Fresh'); hkResetArmed = false;
@@ -48898,7 +48919,7 @@ function renderHcEnd() {
   const tiles = (out.place ? careerTile(T_('Place##table'), ordinal(out.place)) : '') + careerTile(T_('Won'), out.w) + careerTile(T_('Drawn'), out.d) + careerTile(T_('Lost'), out.l);
   $('hv-body').innerHTML = `<div class="cr-tiles" style="--n:${out.place ? 4 : 3}">${tiles}</div>${out.press[1] ? `<p class="hv-press">${esc(pressSay(out.press[1]))}</p>` : ''}`;
   const cal = hcCalendar(hc.year), at = cal.indexOf(hc.win), next = at >= 0 && at < cal.length - 1 ? T_(HC_WINDOWS[cal[at + 1]]) : T_('Close Season');
-  $('hv-go').innerHTML = `${T_('Continue')}<span class="hsub">${esc(next)}</span>`;
+  $('hv-go').innerHTML = `${T_('Continue')}<span class="hsub">${esc(clubLinked() && clubJob.stage === 'tests' ? clubFix(clubJob) : next)}</span>`;   // both jobs: the club's games still to play come first
   storeMark($('hv-go'), 'coach');
   $('hv-table').textContent = hcTableName(hc);
 }
@@ -49171,7 +49192,7 @@ function renderHcTable() {
   const hc = hcJob(), K = careerCups(), body = $('hkt-body');
   $('hkt-eyebrow').textContent = hcEyebrow(hc);
   $('hkt-title').textContent = hcTableName(hc);
-  const line = hc.cup ? careerCupLine({ cup:hc.cup }) : ''; $('hkt-line').textContent = line; $('hkt-line').hidden = !line;
+  const line = hc.cup ? careerCupLine({ cup:hc.cup }) : ''; $('hkt-line').textContent = line; $('hkt-line').hidden = !line; $('hkt-line').classList.remove('keep');
   if (hc.season) {
     const c = hc.season, T = c.teams;
     body.innerHTML = `<div class="tbl"><table><thead><tr><th class="rk">#</th><th class="t">${T_('Team')}</th><th>${T_('P##played')}</th><th>${T_('W##won')}</th><th>${T_('D##drawn')}</th><th>${T_('L##lost')}</th><th>${T_('PD')}</th><th>${T_('BP')}</th><th>${T_('Pts')}</th></tr></thead><tbody>${careerTableRows({ season:c })}</tbody></table></div>
@@ -49781,12 +49802,21 @@ function cnSackedDown() {
   return !h || at < 0 || at < h.i;
 }
 const cnOffers = () => (cnDraft.mode === 'sacked' ? clubJob.offers || [] : clubOffersAt(cnDraft.floor, cnDraft.seed));
-/* A club as the start screen shows it: its shirt and rating, name, league, and the target its board would set (Win Promotion, Top Half,
-   Stay Up), ranked against its own division as it stands now. */
+/* A club as the start screen shows it: its shirt, name, and rating, and the target its board would set (Win Promotion, Top Half, Stay Up),
+   ranked against its own division as it stands now. The rating is the seven you would get, the same squad from the same seed, as the hub
+   then shows it: from the club's row it was often one lower on the card (the testers, 24 Dec 2026). */
+let cnSevens = { key:'', by:new Map() };
 function cnClubSide(id) {
-  if (cnDraft.mode === 'sacked') return clubTeam(clubJob, id);
-  const t = clubWorld().byId.get(id);
-  return catSide({ ...t, ...Object.fromEntries(ABILITIES.map(([k]) => [k, abilityOf(clubBaseOf(clubWorld(), id), k)])), hc:true }, cnDraft.cat);
+  const d = cnDraft, sacked = d.mode === 'sacked', at = !sacked && typeof clubJoinAt === 'function' ? clubJoinAt() : null;
+  const key = JSON.stringify(sacked ? [clubJob.seed, clubJob.year, clubJob.cat] : [d.union, d.county, d.cat, d.floor, d.seed, at, hcKidsOn()]);
+  if (cnSevens.key !== key) cnSevens = { key, by:new Map() };
+  if (!cnSevens.by.has(id)) {
+    let job;
+    if (sacked) { job = { ...clubJob, id, stage:'close' }; clubSquadNew(job); }   // a copy: yours is as it was
+    else job = clubNew({ union:d.union, county:d.county, cat:d.cat, floor:d.floor, seed:d.seed, id, ...at });
+    cnSevens.by.set(id, job ? clubSevenSide(job) : catSide(clubWorld().byId.get(id), d.cat));
+  }
+  return cnSevens.by.get(id);
 }
 function cnTarget(id) {
   const sacked = cnDraft.mode === 'sacked', ids = sacked ? clubJob.chain.find(c => c.ids.includes(id)).ids : clubDiv(cnDraft.floor).ids;
@@ -49810,7 +49840,7 @@ function renderClubNew() {
     const one = cnFloors(d.union).length < 2; $('cw-lprev').disabled = $('cw-lnext').disabled = one;
   }
   const ids = cnOffers(), at = id => { const c = sacked ? clubJob.chain.find(x => x.ids.includes(id)) : null; return clubDivName(c ? c.k : d.floor); };
-  $('cw-clubs').innerHTML = ids.map(id => { const s = cnClubSide(id); return `<button class="team cn-club" data-id="${id}" aria-pressed="${!d.own && d.pick === id}">${jerseyRated(s)}<span class="tname" data-fit="wrap">${esc(sideName(s))}</span><span class="cn-sub" data-fit>${esc(at(id))}</span><span class="cn-sub cn-tgt" data-fit="wrap">${esc(T_('Target') + ': ' + T_(cnTarget(id)))}</span></button>`; }).join('')
+  $('cw-clubs').innerHTML = ids.map(id => { const s = cnClubSide(id); return `<button class="team cn-club" data-id="${id}" aria-pressed="${!d.own && d.pick === id}">${jerseyRated(s)}<span class="tname" data-fit="wrap">${esc(sideName(s))}</span>${sacked ? `<span class="cn-sub" data-fit="wrap">${esc(at(id))}</span>` : ''}<span class="cn-sub cn-tgt" data-fit="wrap">${esc(T_('Target') + ': ' + T_(cnTarget(id)))}</span></button>`; }).join('')
     + (sacked ? '' : `<button class="team cn-club cn-make" data-id="own" aria-pressed="false">${jersey(d.made)}<span class="tname" data-fit="wrap">${T_('Create Your Own Club')}</span><span class="cn-sub" data-fit="wrap">${T_('Starts at the very bottom')}</span></button>`);
   for (const b of $('cw-clubs').querySelectorAll ? $('cw-clubs').querySelectorAll('[data-id]') : []) b.addEventListener('click', e => {
     if (careerTapEarly(e, cnAt)) return;
@@ -49952,7 +49982,7 @@ function renderClubHub() {
   $('cb-title').textContent = f ? f.label : T_('Season {0}', job.year);
   const place = clubGames(job) ? clubPlaceNow(job) : 0;
   $('cb-line').textContent = place ? ordinal(place) : ''; $('cb-line').hidden = !place;
-  $('cb-next').innerHTML = f ? careerFixtureHtml(f) : '';
+  $('cb-next').innerHTML = f ? careerFixtureHtml(f).replace(/data-fit>/g, 'data-fit="wrap">') : '';   // a long name on two lines, never over the next (Old Caterhamians Women)
   $('cb-reset').textContent = clubLinked() ? T_('Start Fresh: Club') : T_('Start Fresh'); cbResetArmed = false;
   clubHubCall(job);                                    // Club 3: the two cards, Union Watch, and Next across both jobs (src/ui-club-call.js)
   storeMark($('cb-play'), 'coach', storeClubFree());
@@ -49980,7 +50010,7 @@ function renderClubTable() {
   const job = clubJob, i = clubYour(job), last = clubLastRound(job), rows = clubTable(job, i, last), n = rows.length, top = i === job.chain.length - 1;
   $('hkt-eyebrow').textContent = sideName(clubSide(job)) + ' · ' + T_('Season {0}', job.year);
   $('hkt-title').textContent = clubLeague(job);
-  const line = T_('{0} up, {1} down', top ? 0 : CLUB.up, CLUB.down); $('hkt-line').textContent = line; $('hkt-line').hidden = false;
+  const line = T_('{0} up, {1} down', top ? 0 : CLUB.up, CLUB.down); $('hkt-line').textContent = line; $('hkt-line').hidden = false; $('hkt-line').classList.add('keep');   // in words at every height, not by the rows' colour alone
   const mark = k => (!top && k < CLUB.up ? ' up' : k >= n - CLUB.down ? ' down' : '');
   const team = id => clubTeam(job, id);
   const body = rows.map((r, k) => { const t = team(r.id); return `<tr class="${r.id === job.id ? 'me' : ''}${last ? mark(k) : ''}"><td class="rk">${last ? k + 1 : '–'}</td><td class="t"><span class="chip" style="--k:${HEX.test(t.kit) ? t.kit : '#888888'}"></span>${esc(sideName(t))}</td><td>${r.P}</td><td>${r.W}</td><td>${r.D}</td><td>${r.L}</td><td>${r.PD > 0 ? '+' : ''}${r.PD}</td><td>${r.BP}</td><td class="pts">${r.Pts}</td></tr>`; }).join('');
@@ -50007,8 +50037,8 @@ function renderClubInfo() {
   // Club 3: the nation you coach as well, or Union Watch and its rule
   const nat = headCoach && hcNation(headCoach) ? sideName(catSide(hcNation(headCoach), hcCat(headCoach))) : '';
   const uw = nat ? `<li><span data-fit>${T_('Nation')}</span><b data-fit>${esc(nat)}</b></li>` : `<li><span data-fit>${T_('Union Watch')}</span><b data-fit>${clamp(job.uw | 0, 0, CLUB_UW.max)}/${CLUB_UW.max}</b></li>`;
-  const uwRule = nat ? '' : `<p class="ci-rule" data-fit="wrap">${esc(T_('Promotion, titles and targets met fill it. At 100, the Call.'))}</p>`;
-  const rule = kids ? T_('On Kids the board only cheers.') : own ? T_('Your own club: the board never sacks you.') : warn ? T_('A warning stands: miss badly again and you are out.') : clubMoneyBand(job) === 'full' ? T_('Miss a target badly, or end a season in the red, twice and you are out.') : T_('Miss the target badly twice and you are out.');
+  const uwRule = nat ? '' : `<p class="ci-rule" data-fit="wrap">${esc(T_('Promotion, titles and targets met fill it. At 100 a national team asks you to coach it.'))}</p>`;
+  const rule = kids ? T_('On Minis the board only cheers.') : own ? T_('Your own club: the board never sacks you.') : warn ? T_('A warning stands: miss badly again and you are out.') : clubMoneyBand(job) === 'full' ? T_('Miss a target badly, or end a season in the red, twice and you are out.') : T_('Miss the target badly twice and you are out.');
   const board = `<div class="hy-list"><p class="lbl">${T_('Board')}</p><ul class="ci-rows">
       <li><span data-fit>${T_('Target')}</span><b data-fit>${esc(clubTargetText(b.target) || '–')}</b></li>
       <li><span data-fit>${T_('Mood')}</span><b data-fit>${T_(CLUB_MOOD[clubMood(job)])}</b></li>${!kids && clubMoneyBand(job) === 'full' ? `<li><span data-fit>${T_('Money')}</span><b data-fit>${T_(CLUB_MONEY_TARGET)}</b></li>` : ''}${uw}</ul><p class="ci-rule${warn ? ' warn' : ''}" data-fit="wrap">${esc(rule)}</p>${uwRule}</div>`;
@@ -50036,7 +50066,7 @@ function renderClubEnd() {
   $('cv-line').classList.toggle('warn', out.verdict === 'warn' || out.verdict === 'sack');
   const tiles = careerTile(T_('Place##table'), ordinal(out.place)) + careerTile(T_('Won'), out.w) + careerTile(T_('Drawn'), out.d) + careerTile(T_('Lost'), out.l);
   const cash = out.money == null ? '' : `<p class="hv-press cv-cash${out.red ? ' warn' : ''}">${clubCoinIn(q => T_('Money: {0} · This Season {1}', q, clubMoneySigned(clubLedgerNet(job.ledger) + clubPrize(job, out.i, out.place, out.n))), out.money)}</p>`;
-  $('cv-body').innerHTML = `<p class="hv-press">${esc(out.league)}</p><div class="cr-tiles" style="--n:4">${tiles}</div><p class="hv-press">${esc(out.press.map(p => pressSay(p)).join(' · '))}</p>${cash}`;   // the place and the money targets on one line, so Continue stays in view
+  $('cv-body').innerHTML = `<p class="hv-press">${esc(out.league + (out.up && clubOutcomeWord(out) !== T_('Promoted') ? ' · ' + T_('Promoted') : out.down && clubOutcomeWord(out) !== T_('Relegated') ? ' · ' + T_('Relegated') : ''))}</p><div class="cr-tiles" style="--n:4">${tiles}</div><p class="hv-press">${esc(out.press.map(p => pressSay(p)).join(' · '))}</p>${cash}`;   // the place and the money targets on one line, so Continue stays in view
   $('cv-go').innerHTML = `${T_('Continue')}<span class="hsub">${esc(out.verdict === 'sack' ? T_('Find a New Club') : clubNatBeforeClose(job) ? T_('Squad Day') : T_('Close Season'))}</span>`;
   storeMark($('cv-go'), 'coach', clubOpen());
   careerFit($('s-club-end'));
@@ -50147,7 +50177,7 @@ function clubPairLostSay(L) {
 const clubPairLostLine = (job, m) => { const L = clubPairLost(job, m); return L ? T_('{0}: {1}##a label and what it holds', ...clubPairLostSay(L)) : ''; };
 function clubManDeal(job, m) {                         // a contract's line, as HTML (its amounts carry the coin): its wage, and the seasons left (or what a run-out one asks)
   const ovr = esc(T_('Overall') + ' ' + hcOverall(m)) + ' · ';   // who to keep is chosen here, so how good each one is says so here (the review of Club 4)
-  if (m.c === 0) return ovr + clubCoinIn(q => T_('Asks {0}', q), m.ask) + ' · ' + esc((m.rn > 0 ? TN_(m.rn, 'Renew {0} Year', 'Renew {0} Years') : T_('Let Go') + (cmOver !== m.id && clubPairLost(job, m) ? ' · ' + clubPairLostLine(job, m) : '')) + (cmOver === m.id ? ' · ' + (cmWhy === 'squad' ? T_('Squad Full ({0})', HC.max) : T_('Over the Wage Limit')) : ''));
+  if (m.c === 0) return ovr + clubCoinIn(q => T_('Asks {0}', q), m.ask) + ' · ' + esc((m.rn > 0 ? TN_(m.rn, 'Staying {0} Year', 'Staying {0} Years') : T_('Leaving##a contract') + (cmOver !== m.id && clubPairLost(job, m) ? ' · ' + clubPairLostLine(job, m) : '')) + (cmOver === m.id ? ' · ' + (cmWhy === 'squad' ? T_('Squad Full ({0})', HC.max) : T_('Over the Wage Limit')) : ''));
   if (cmArmed === m.id) {
     const why = clubReleaseWhy(job, m), cost = clubReleaseCost(job, m), release = clubCoinIn(q => T_('Release for {0}', q), cost);
     if (why === 'squad') return esc(T_('The squad needs at least {0} players.', CLUBM.min));
@@ -50175,7 +50205,7 @@ function renderClubMoney() {
   // press must find the row its first one armed
   const rows = was ? [...was.querySelectorAll('.cm-pl')] : [], put = el => { const i = el ? rows.indexOf(el) : -1; return i < 0 ? null : { id:el.dataset.id, i }; }, key = put(document.activeElement), ring = put(typeof focusEl !== 'undefined' ? focusEl : null);
   $('cm-body').innerHTML = `<div class="hy-list"><p class="lbl">${T_('Money')}</p>${top}<p class="lbl ci-h2">${T_('This Season')}</p>${now}</div>
-    <div class="hy-list"><p class="lbl cm-count">${T_('Contracts')}${ending ? ' · ' + esc(TN_(ending, '{0} Ending', '{0} Ending##contracts')) : ''}${going ? ' · ' + esc(TN_(going, '{0} Leaving', '{0} Leaving##players')) : ''}</p><ul class="ci-rows cm-deals" data-scroll tabindex="0" aria-label="${T_('Contracts')}">${deals}</ul></div>
+    <div class="hy-list"><p class="lbl cm-count">${T_('Contracts')}${ending ? ' · ' + esc(TN_(ending, '{0} Ending', '{0} Ending##contracts')) : ''}${going ? ' · ' + esc(TN_(going, '{0} Leaving', '{0} Leaving##players')) : ''}</p><p class="ci-rule cm-how" data-fit="wrap">${esc(ending ? T_('Tap a player to renew, let go or release.') : T_('Tap a player to see what a release costs.'))}</p><ul class="ci-rows cm-deals" data-scroll tabindex="0" aria-label="${T_('Contracts')}">${deals}</ul></div>
     <div class="hy-list"><p class="lbl">${T_('Previous Season')}</p>${last}<p class="lbl ci-h2">${T_('Ad Boards')}</p><ul class="ci-rows cm-boards">${boards}</ul></div>`;
   for (const b of $('cm-body').querySelectorAll ? $('cm-body').querySelectorAll('.cm-pl') : []) b.addEventListener('click', e => { if (!careerTapEarly(e, cmAt)) clubMoneyTap(+b.dataset.id); });
   careerFit($('s-club-money'));
@@ -50199,7 +50229,7 @@ function clubMoneyTap(id) {
   renderClubMoney();
   return ok;
 }
-clubTap('cm-market', () => cmAt, () => { cmArmed = null; clubMarketOpen(); });
+clubTap('cm-market', () => cmAt, () => { cmArmed = null; clubMarketOpen('money'); });
 clubTap('cm-works', () => cmAt, () => { cmArmed = null; clubWorksOpen('money'); });   // staff and the ground (Club 6)
 clubTap('cm-back', () => cmAt, () => { cmArmed = null; clubHubOpen(); });   // the hub, or at the close season its screen (clubHubOpen opens it)
 /* The close season's money (Head Coach's screen, renderHcClose, src/ui-coach.js): the money, last season's result, the contracts that have
@@ -50384,11 +50414,12 @@ Object.assign(DEFAULT_FOCUS, { 's-club-call':() => $('cc-take') });
    button of its own: its row of four has no room for a fifth in French or Italian (Club 4), and its Money is one tap from here. Nothing on
    Minis or Kids, and never for the national job. Back is the close season, or the hub.
    ========================================================= */
-let mkAt = -Infinity, mkArmAt = -Infinity, mkView = 'free', mkGroup = null, mkPick = null, mkArmed = false, mkSaid = '';   // mkPick: a listing's id, or in Bids your player's; mkSaid: what has just been done
+let mkFrom = 'close', mkAt = -Infinity, mkArmAt = -Infinity, mkView = 'free', mkGroup = null, mkPick = null, mkArmed = false, mkSaid = '';   // mkPick: a listing's id, or in Bids your player's; mkSaid: what has just been done
 const MK_VIEWS = { free:K_('Free Agents'), clubs:K_('Other Clubs'), bids:K_('Bids##for your players') };
 const MK_GROUPS = [[null, K_('All##the players')], ['front', K_('Front##the front row, a filter')], ['halves', K_('Halves##the scrum-half and fly-half')], ['backs', K_('Backs##the centre and wing, a filter')]];
 
-function clubMarketOpen() {
+function clubMarketOpen(from = 'close') {
+  mkFrom = from === 'money' ? 'money' : 'close';
   if (!clubJob || !clubHasMoney(clubJob)) { clubHubOpen(); return false; }
   mkView = 'free'; mkGroup = null; mkPick = null; mkArmed = false; mkSaid = ''; mkAt = performance.now();
   $('mk-list').innerHTML = '';                         // opened afresh: the list from its top
@@ -50527,7 +50558,7 @@ function mkNo() {                                      // Decline: nothing else 
   mkSay(T_('Bid declined: {0} stays.', hcName(x.m)), 'message');
   return true;
 }
-clubTap('mk-back', () => mkAt, () => clubHubOpen());   // the close season, or the hub (clubHubOpen opens whichever it is)
+clubTap('mk-back', () => mkAt, () => (mkFrom === 'money' ? clubMoneyShow(clubJob && clubJob.stage === 'close' ? 'close' : 'hub') : clubHubOpen()));   // the close season, or the hub (clubHubOpen opens whichever it is); Money when opened from there, as Staff & Ground's
 clubTap('mk-deals', () => mkAt, () => clubMoneyShow(clubJob && clubJob.stage === 'close' ? 'close' : 'hub'));
 CLUB_SCREENS.push('s-club-market');                    // Escape is its Back (src/ui-club.js)
 if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => mkFit());
@@ -50551,6 +50582,7 @@ function renderClubHist() {
   const job = clubJob;
   $('hl-eyebrow').textContent = clubLeague(job) + ' · ' + T_('Season {0}', job.year);
   $('hl-rec').setAttribute('aria-pressed', String(hlView === 'rec')); $('hl-hall').setAttribute('aria-pressed', String(hlView === 'hall'));
+  $('hl-line').hidden = hlView !== 'hall' || clubHist(job).hall.length > 0; $('hl-line').textContent = T_('The best three at each shirt, from players who leave with {0} games or more.', HALL.games);
   $('hl-body').className = hlView === 'rec' ? 'hy-lists hl-recs' : 'hl-hall';
   $('hl-body').innerHTML = hlView === 'rec' ? hlRecords(job) : hlHall(job);
 }
@@ -50593,7 +50625,7 @@ function renderClubPaper() {
   const rows = hlRow(T_('Finished##a place in the table'), esc(T_('{0} of {1}##a place in the table', ordinal(N.place), N.n)))
     + (N.top ? hlRow(T_('Top Player'), esc(N.top.s), esc(hlCount(N.top.of, N.top.n))) : '')
     + (rec ? hlRow(T_('New Record'), rec, num) : '')
-    + (N.left ? hlRow(T_('Left the Club##a player who has gone'), esc(N.left.s), esc(TN_(N.left.g, '{0} game', '{0} games'))) : '');
+    + (N.left ? hlRow(T_('Left the Club##a player who has gone'), esc(N.left.s), esc(TN_(N.left.g, '{0} game for you', '{0} games for you'))) : '');
   $('cp-paper').innerHTML = `<p class="cp-mast">The Touchline Gazette</p><div class="cp-photo" style="--club:${P.kit};--stripe:${P.trim}"><canvas class="press-model" width="380" height="252" aria-hidden="true"></canvas>${N.top ? `<span>${esc(N.top.s)} · #${N.top.pos}</span>` : ''}</div>`
     + `<div class="cp-story"><h2 id="cp-title">${esc(T_(CLUB_PAPER[N.say], side, ordinal(N.place)))}</h2><ul>${rows}</ul></div>`;
 }
@@ -50625,7 +50657,7 @@ const WK_VIEWS = { staff:K_('Staff'), ground:K_('Facilities'), tix:K_('Tickets')
 const WK_PRICES = [K_('Low##ticket price'), K_('Normal##ticket price'), K_('High##ticket price')];
 const wkViews = () => Object.entries(WK_VIEWS).filter(([k]) => k !== 'tix' || clubMoneyBand(clubJob) === 'full');
 const WK_NAMES = { sc:K_('Scout##a club’s staff'), md:K_('Physio'), me:K_('Media##a club’s staff'), co:K_('Commercial##a club’s staff'), cap:K_('Capacity'), pitch:K_('Pitch##the ground'), train:K_('Training Centre'), med:K_('Medical Room') };
-const WK_FOR = { sc:K_('Youngsters and the market'), md:K_('Fewer knocks'), me:K_('Crowds and mood'), co:K_('Ad boards'), cap:K_('Room for the crowd'), pitch:K_('Crowds, and fewer knocks at home'), train:K_('Growth, and fewer knocks'), med:K_('Back sooner from a knock') };
+const WK_FOR = { sc:K_('Youngsters and the market'), md:K_('Fewer knocks'), me:K_('Crowds and morale'), co:K_('Ad boards'), cap:K_('Room for the crowd'), pitch:K_('Crowds, and fewer knocks at home'), train:K_('Growth, and fewer knocks'), med:K_('Back sooner from a knock') };
 
 function clubWorksOpen(from = 'close') {
   if (!clubJob || !clubHasMoney(clubJob)) { clubHubOpen(); return false; }
@@ -50780,8 +50812,8 @@ function cqChips(job, q, o) {
   const fx = clubAskFx(job, o), who = q.who == null ? '' : hcName(hcMan(job, q.who)), young = q.young == null ? '' : hcName(hcMan(job, q.young)), out = [];
   if (fx.cost) out.push(['money', clubCoinIn(v => T_('Costs {0}##a dilemma', v), clubAskMoney(job, fx.cost))]);
   if (fx.gain) out.push(['money', clubCoinIn(v => T_('Earns {0}##a dilemma', v), clubAskMoney(job, fx.gain))]);
-  if (fx.mood) out.push(fx.mood > 0 ? ['up', T_('Mood Up')] : ['down', T_('Mood Down')]);
-  if (fx.mood === 0) out.push(['plain', T_('Mood Holds')]);
+  if (fx.mood) out.push(fx.mood > 0 ? ['up', T_('Morale Up')] : ['down', T_('Morale Down')]);
+  if (fx.mood === 0) out.push(['plain', T_('Morale Holds')]);
   if (fx.stam) out.push(['up', T_('Stamina Up')]);
   if (fx.form) out.push(fx.form[1] > 0 ? ['up', esc(T_('{0} in Form', who))] : ['down', esc(T_('{0} Off Form', who))]);
   if (fx.fit) out.push(['down', esc(T_('{0} Tired', who))]);
