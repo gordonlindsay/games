@@ -10,7 +10,8 @@
 // five sizes) runs where Playwright is installed.
 // node tools/kits.mjs   Exits 1 on any failure.
 process.env.SEED ??= '41';
-const { T, bot, reseed, rndCalls, LOCAL_CHILD } = await import('./harness.mjs');
+const { T, flickInputs, bot, reseed, rndCalls, LOCAL_CHILD } = await import('./harness.mjs');
+flickInputs();   // its pins are older than the runner's moves (MOVES.run, 24 Dec 2026)
 import fs from 'node:fs';
 import path from 'node:path';
 import http from 'node:http';

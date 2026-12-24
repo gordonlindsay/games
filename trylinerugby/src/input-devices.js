@@ -386,6 +386,7 @@ function navMove(seat, dx, dy) {                           // the nearest candid
   if (layer.id === 's-home' && typeof homeNavTo === 'function') { const to = homeNavTo(focusEl, dx, dy, cands); if (to !== undefined) { if (to) setFocus(to); return to; } }   // the home's boxes (src/ui-menus.js)
   if (layer.id === 'm-import' && typeof importNav === 'function') { const to = importNav(focusEl, dx, dy); if (to && cands.includes(to)) { setFocus(to); return to; } }   // Add Your Team's link step: Paste and Import (src/import.js)
   if (layer.id === 'm-filter' && typeof pickFilterNav === 'function') { const to = pickFilterNav(focusEl, dx, dy); if (to !== undefined) { if (to) setFocus(to); return to; } }   // the team screen's Filter: its rows and columns, the field passed over (src/ui-menus.js)
+  if (layer.id === 's-club-works' && typeof wkNav === 'function') { const to = wkNav(focusEl, dx, dy, cands); if (to) { setFocus(to); return to; } }   // staff and the ground, the same way (src/ui-club-works.js)
   if (layer.id === 's-club-market' && typeof mkNav === 'function') { const to = mkNav(focusEl, dx, dy, cands); if (to) { setFocus(to); return to; } }   // the transfer market: a row across to Sign, and back (src/ui-club-market.js)
   { const to = navTabStep(focusEl, dx, dy); if (to && cands.includes(to)) { setFocus(to); return to; } }   // along Your Look's tabs
   const skip = layer.id === 's-teams' && typeof pickSkip === 'function' ? pickSkip : null;   // the team screen: a ring lifted off a card passes over the cards (src/ui-menus.js)
