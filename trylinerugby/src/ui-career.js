@@ -40,7 +40,7 @@ function careerFitEach(root) {
     if (over() && el.getAttribute('data-fit') === 'wrap') {
       el.style.whiteSpace = 'normal'; el.style.fontSize = ''; el.style.letterSpacing = ''; px = parseFloat(getComputedStyle(el).fontSize) || 20;
       while (over() && px > floor) { px -= 1; el.style.fontSize = px + 'px'; }
-      if (over()) el.style.overflowWrap = 'anywhere';   // one word too wide even at its smallest (a club named by you): broken, never over its neighbour
+      if (over() && el.closest && el.closest('#s-club, .hk-nat')) el.style.overflowWrap = 'anywhere';   // one word too wide even at its smallest, on the club's hub (a club named by you) and the nations (Japanese): broken, never over its neighbour
     }
     if (el.parentNode && el.parentNode.classList && el.parentNode.classList.contains('fx-team')) while (careerLines(el) > 2 && px > 16) { px -= 1; el.style.fontSize = px + 'px'; }
   }
