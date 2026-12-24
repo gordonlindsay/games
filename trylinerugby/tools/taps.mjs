@@ -9,7 +9,8 @@
 //      must press nothing (no click reaches any control) and leave the screen as the first tap brought it;
 //   3. the same control tapped 500ms after that second tap must be pressed (a click reaches it), so a deliberate tap still works;
 //   4. a controller's A mashed on Pick Team, Pick Squad, Take the Job and My Career presses nothing on what comes up, until a pause;
-//   5. Two Player's one button (Pick Farnham, Pick Wimbledon, Kick Off) tapped three times quickly sets only the first side.
+//   5. Two Player's one button (Pick Farnham, Pick Wimbledon, Kick Off) tapped three times quickly sets only the first side;
+//   6. on a slow phone (the processor slowed six times), a second tap as the team picked in the Filter comes up never starts the match under it.
 // Needs Playwright and Chromium, and says so and passes where there are none. TAPS_ONLY=<text> tests the buttons whose screen, name or
 // selector contains it; TAPS_PAR sets how many pages work at once (4).
 import { serve } from './listing-shots.mjs';
@@ -289,6 +290,38 @@ try {
       if (c2.length !== 1) bad.push(`${gap}ms: "${l1}" tapped after a pause pressed ${c2.length}`);
     }
     ok(!bad.length, `Two Player's team screen at ${k}: Pick, Pick and Kick Off tapped 100 to 350ms apart sets only the first side, a tap after a pause the second (${bad.join('; ') || 'all'})`);
+    await page.close();
+  }
+
+  // 6. a slow phone (24 Dec 2026): a team in the Filter lies over Kick Off. Putting the team on the screen took so long that the Filter's
+  //    moment for a second tap (FL_TAP, src/ui-menus.js) had gone by the time it was drawn, and a second tap then started the match. The
+  //    second tap lands within 320ms of the screen being drawn (a try that lands later is tried again); one after a pause does start it.
+  if (!ONLY || 'slow phone Filter'.includes(ONLY) || 's-teams||m-filter'.includes(ONLY)) {
+    const page = await contexts['667x375 touch'].newPage(), cdp = await page.context().newCDPSession(page), bad = [];
+    const slow = rate => cdp.send('Emulation.setCPUThrottlingRate', { rate });
+    for (const gap of [20, 120]) for (let attempt = 0; attempt < 5; attempt++) {
+      await slow(1); await at(page, 'quick', ['#t-find'], true);
+      const p = await page.evaluate(() => {   // a team's row, at a point that has Kick Off under it; and when the screen after it is drawn, and when each finger lands
+        window.__drawn = 0; window.__landed = [];
+        addEventListener('click', () => { if (!window.__drawn) { window.__drawn = Infinity; requestAnimationFrame(() => setTimeout(() => { window.__drawn = performance.now(); }, 0)); } });
+        addEventListener('pointerdown', e => window.__landed.push(e.timeStamp), true); window.__taps.length = 0;
+        const g = document.getElementById('t-go').getBoundingClientRect();
+        for (const e of document.querySelectorAll('#m-filter .fl-r.fl-t')) { const r = e.getBoundingClientRect(), x = (Math.max(r.left, g.left) + Math.min(r.right, g.right))/2, y = (Math.max(r.top, g.top) + Math.min(r.bottom, g.bottom))/2, h = document.elementFromPoint(x, y);
+          if (r.left < g.right && r.right > g.left && r.top < g.bottom && r.bottom > g.top && h && e.contains(h)) return { x, y }; }
+        return null; });
+      if (!p) { bad.push(`${gap}ms: no team lies over Kick Off`); break; }
+      await slow(6); await page.touchscreen.tap(p.x, p.y);
+      await page.waitForFunction(() => window.__drawn > 0 && window.__drawn < Infinity, null, { polling:10, timeout:10000 });
+      await wait(gap); await page.touchscreen.tap(p.x, p.y);
+      await wait(700); await slow(1); await wait(200);
+      const late = await page.evaluate(() => window.__landed[1] - window.__drawn);
+      if (!(late <= 320)) { if (attempt === 4) bad.push(`${gap}ms: too slow five times`); continue; }
+      const fp = await page.evaluate(FP), c = await page.evaluate(() => window.__taps.filter(e => e[0] === 'click').map(e => e[2]));
+      if (fp !== 's-teams|||' || c.length !== 1) bad.push(`${Math.round(late)}ms after it was drawn: pressed ${c.join(', ')}, now ${fp.replace(/\|+$/, '')}`);
+      else { await page.touchscreen.tap(p.x, p.y); await wait(400); const f2 = await page.evaluate(FP); if (!f2.endsWith('match')) bad.push(`Kick Off after a pause did nothing (${f2})`); }
+      break;
+    }
+    ok(!bad.length, `a slow phone's Filter: a second tap as the picked team comes up starts nothing, Kick Off after a pause does (${bad.join('; ') || 'all'})`);
     await page.close();
   }
 } finally { await browser.close(); server.close(); }

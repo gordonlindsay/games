@@ -3227,7 +3227,8 @@ a charger.
     such button mapped from the home and each mode's first screen, each double-tapped 30 to 300ms apart at 844x390, 667x375
     and 568x320 by touch and by mouse, and the tap 500ms after the second pressed; a controller's A mashed on Pick Team, Pick
     Squad, Take the Job and My Career presses nothing until a pause; and Two Player's Pick, Pick, Kick Off button tapped
-    three times quickly sets only the first side (tools/CHECKS.md has the whole of it).
+    three times quickly sets only the first side; and on a phone slowed six times, a second tap as the team picked in
+    the Filter comes up never starts the match under it (24 Dec 2026) (tools/CHECKS.md has the whole of it).
   - **`node tools/hints.mjs`:** 145 asserts over the hints card (SEED 3 unless set): the settings (defaults, cleaning, the save
     round-trip, one player's switch, each player's by half and following Swap Players, the card ticks, every switch saving the
     moment it is pressed: the card tick, the pause rows, a join tick and the home row, which stores a boolean); the words for
