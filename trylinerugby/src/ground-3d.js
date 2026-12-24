@@ -10,7 +10,7 @@
    Units are the model's own: the pitch is 80 by 48 with its in-goals, the middle at 0, x along it, y up, the main stand on the far side (z below 0). */
 const GROUND3D = { on:true, lap:0.085, fps:30, wait:2.4, start:-0.38 };   // lap: how fast the camera goes round, radians a second (74 s a lap). fps: the most frames a second. wait: seconds after a finger lets go before it goes on. start: where it begins, round from the near side
 // GROUND3D_TUNE
-const G3 = { gl:null, canvas:null, box:null, key:'', off:false, why:'', at:GROUND3D.start, spin:0, held:null, still:0, last:0, drawn:0, raf:0, watch:0, gaps:[], scale:0, stage:null, lost:0, frames:0 };
+const G3 = { gl:null, canvas:null, box:null, key:'', off:false, why:'', at:GROUND3D.start, spin:0, held:null, still:0, last:0, drawn:0, raf:0, watch:0, gaps:[], scale:0, stage:null, lost:0, frames:0, size:'' };
 const G3_X = 40, G3_Z = 24;                                 // half the pitch, each way
 
 /* ---------- the model ---------- */
@@ -205,9 +205,11 @@ function g3Stage(o) {                                       // the ground as it 
   gl.disable(gl.POLYGON_OFFSET_FILL); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindVertexArray(null);
   return G3.stage = s;
 }
+const g3Size = r => Math.round(r.width) + 'x' + Math.round(r.height);
 function g3Paint(time) {
   const gl = G3.gl, s = G3.stage, c = G3.canvas, r = c.getBoundingClientRect(), size = R3_SCALES[G3.scale]*Math.min(2, window.devicePixelRatio || 1), W = Math.max(2, Math.round(r.width*size)), H = Math.max(2, Math.round(r.height*size)), sky = R3_SKIES.day;
   if (r.width < 2 || r.height < 2) return false;
+  G3.size = g3Size(r);
   if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
   const cam = g3Camera(G3.at, s.high, s.o.cap, W/H, s.o.train), look = r3Look(cam.eye, cam.at), tan = Math.tan(cam.fov/2), view = r3Times(r3Lens(cam.fov, W/H, 2, 620), look.m);
   const use = pr => { const set = (k, kind, ...v) => { if (pr.at[k]) gl[kind](pr.at[k], ...v); }; gl.useProgram(pr.p); set('uView', 'uniformMatrix4fv', false, view); set('uSunM', 'uniformMatrix4fv', false, s.sunM); set('uEye', 'uniform3fv', cam.eye); set('uSun', 'uniform3fv', G3_SUN); set('uSunC', 'uniform3fv', sky.sun); set('uSky', 'uniform3fv', sky.sky); set('uBounce', 'uniform3fv', sky.bounce); set('uFogC', 'uniform3fv', r3Hex(sky.low)); set('uFog', 'uniform1f', 0.0006); set('uShade', 'uniform1f', 1); set('uShadow', 'uniform1i', 0); set('uTime', 'uniform1f', time); return set; };
@@ -251,16 +253,20 @@ function g3Frame(now) {
   if (!RM) G3.raf = requestAnimationFrame(g3Frame);
 }
 const g3Ask = () => { if (!G3.raf && G3.gl) G3.raf = requestAnimationFrame(g3Frame); };
+const g3Drop = () => { if (!G3.held) return; G3.held = null; G3.spin = 0; G3.still = GROUND3D.wait; g3Ask(); };   // the finger has gone without a word: another app, or the page put away
+if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('blur', g3Drop);
+if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('visibilitychange', () => { if (document.hidden) g3Drop(); });
 function g3Canvas() {
   const c = document.createElement('canvas'), gl = c.getContext('webgl2', { alpha:false, antialias:true, depth:true, stencil:false });
   if (!gl) return g3Fail('no WebGL 2');
   c.className = 'wk-3d'; c.setAttribute('aria-hidden', 'true'); c.style.opacity = '0';
   c.addEventListener('webglcontextlost', e => { e.preventDefault(); if (G3.gl !== gl) return; const box = G3.box, o = G3.stage?.o; if (++G3.lost > 2) G3.off = true; g3Close(); if (!G3.off && o) setTimeout(() => { if (box.isConnected && !G3.gl) g3Show(box, o); }, 400); });   // a phone may take it back: the flat picture, then once more
   // a finger, or the mouse, turns it; a swipe up or down still scrolls the page (touch-action, .wk-3d)
-  c.addEventListener('pointerdown', e => { if (G3.held) return; G3.held = { id:e.pointerId, x:e.clientX, t:e.timeStamp }; G3.spin = 0; try { c.setPointerCapture(e.pointerId); } catch (x) { /* a pointer that has gone */ } });
+  c.addEventListener('pointerdown', e => { if (G3.held && !e.isPrimary) return; G3.held = { id:e.pointerId, x:e.clientX, t:e.timeStamp }; G3.spin = 0; try { c.setPointerCapture(e.pointerId); } catch (x) { /* a pointer that has gone */ } });
   c.addEventListener('pointermove', e => { const h = G3.held; if (!h || h.id !== e.pointerId) return; const d = -(e.clientX - h.x)/Math.max(200, c.clientWidth)*3.2, t = Math.max(8, e.timeStamp - h.t); G3.at += d; G3.spin = clamp(0.6*G3.spin + 0.4*d/t*1000, -3, 3); h.x = e.clientX; h.t = e.timeStamp; g3Ask(); });
   const up = e => { const h = G3.held; if (!h || h.id !== e.pointerId) return; if (e.timeStamp - h.t > 90) G3.spin = 0; G3.held = null; G3.still = GROUND3D.wait; g3Ask(); };
-  c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
+  c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up); c.addEventListener('lostpointercapture', up);
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => { if (G3.canvas === c && G3.frames && g3Size(c.getBoundingClientRect()) !== G3.size) g3Ask(); }).observe(c);   // a still has no next frame to fit a new size
   G3.gl = gl; G3.canvas = c; G3.watch = setInterval(() => { if (!g3Seen()) g3Close(); }, 500);   // left: a still has no next frame to notice it
   return true;
 }
