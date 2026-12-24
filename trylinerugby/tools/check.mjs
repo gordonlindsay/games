@@ -54,6 +54,7 @@ const jobs = [
   ['half-review', ['tools/half-review.mjs']],
   ['coach-board', ['tools/coach-board.mjs']],
   ['try-replay', ['tools/try-replay.mjs']],
+  ['replay-3d', ['tools/replay-3d.mjs']],                   // the 3D replay: the models, the poses, a planted foot, the camera, the scorer over the line, the match untouched, and the 2D replay where there is no WebGL 2 (its browser part runs where Chrome is)
   ['voice-pack', ['tools/voice-pack.mjs']],
   ['conditions', ['tools/conditions.mjs']],
   ['tactics', ['tools/tactics.mjs']],

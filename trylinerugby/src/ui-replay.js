@@ -39,6 +39,7 @@ function dayStopReplay() {
   if (!shot) return;
   boothClipEnd(shot);
   dayState.watch = null;
+  r3Rest();
   document.body?.classList?.remove('md-watching');
   $('md-replay-close').hidden = true;
   $('m-break').inert = false;

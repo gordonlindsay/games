@@ -76,6 +76,8 @@
   "booth-scores.js",
   "booth-replays.js",
   "matchday.js",
+  "replay-3d-men.js",
+  "replay-3d.js",
   "try-replay.js",
   "ui-replay.js",
   "ui-broadcast.js",
