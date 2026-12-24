@@ -69,6 +69,7 @@ const SEEDS = {
   clubPaper:`${CLUB_SUMMER} C.hubOpen()`,   // the season's paper and the club's history (24 Dec 2026)
   clubHistory:`${CLUB_SUMMER} C.histOpen()`,
   clubMarket:`${CLUB_SUMMER} C.marketOpen()`,
+  clubAsk:`${CLUB_SUMMER} C.newSeason(); H.sim(); H.sim(); j.funds = 9000; j.ask = { y:j.year, used:[], at:-1, now:{ r:H.ahead(j).round, id:'dinner', who:null, young:null } }; C.hubOpen()`,   // a club dilemma (24 Dec 2026)
   clubWorks:`${CLUB_SUMMER} C.worksOpen()`,           // staff and the ground (Club 6, 24 Dec 2026)
   clubTickets:`${CLUB_SUMMER} C.tixOpen()`,   // ticket prices (24 Dec 2026)
   half:"T.debug.openTeams('quick'); document.getElementById('t-go').click(); await new Promise(r => setTimeout(r, 1500)); document.getElementById('md-skip').click(); T.debug.showBreak('half')",   // the intro over, as it is 40 minutes in (its Skip intro, 3.8s long, was still up)
