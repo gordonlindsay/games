@@ -52,6 +52,10 @@ for (const own of [0, 1]) for (const kind of Object.keys(OUT)) for (const [out, 
   const has = { drawn:r, covered:r, early:r, intercept:u, pass:r }[out] || (out === 'knock' ? null : kind === 'tackle' ? o : u), far = q => Math.hypot(...q.hold.map((v, a) => v - F.ball[a]));
   if (has) ok(far(has) < 0.05, `${name}: the ball is ${far(has).toFixed(2)} m from the man who has it`); else ok(Math.min(far(u), far(o), far(r)) > 0.4, `${name}: knocked down, and nobody has it`);
   const see = X.project(F.cam)(F.ball[0], F.ball[2], F.ball[1]); ok(see && see.sx > 0 && see.sx < W && see.sy > H*0.05 && see.sy < H*0.95, `${name}: the ball is in the picture at the end (${see && [see.sx | 0, see.sy | 0]})`);
+  const spot = (q, v = q.chest) => { const p = X.project(F.cam)(v[0], v[2], v[1]); return p && p.sx > 20 && p.sx < W - 20 && p.sy > H*0.08 && p.sy < H*0.92 ? p : null; }, front = q => Math.cos(q.yaw)*(F.cam.eye[0] - q.x) + Math.sin(q.yaw)*(F.cam.eye[2] - q.y);
+  if (kind === 'past' && (out === 'break' || out === 'broken')) ok(spot(u) && spot(o), `${name}: the runner and the man he has left are both in the picture`);
+  if (out === 'intercept') ok(front(u) > 0.8 && spot(u, u.hold), `${name}: the camera ends in front of him (${front(u).toFixed(1)} m), the ball in sight`);
+  if (kind === 'block') { const q = out === 'pass' ? r : u; ok(spot(u) && spot(q)?.k > 60, `${name}: the blocker is in the picture, and the man it came down to near enough to see (${spot(q)?.k.toFixed(0)} pixels a metre)`); }
   ok(rndCalls() === calls && JSON.stringify([m.score, m.stepN, m.players.map(p => [p.x, p.y, p.vx, p.vy, p.down])]) === was, `${name}: no random number read, and nobody moved`);
   pictures.add([kind, out, res, own].join() + F.cam.eye.map(v => v.toFixed(2)));
 }

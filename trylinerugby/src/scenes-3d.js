@@ -69,6 +69,7 @@ function s3Man(p, o) {
   return r3Stand({ x:o.x, y:o.y, yaw:o.yaw, bank:(o.bank || 0)*(1 - (o.down || 0)), speed:o.v ?? 5.4, carry, down:o.down || 0, lift:o.lift || 0, solid:!!o.solid, q, body:B, sc, wide:look.b/B.b, track:{ i:M.players.indexOf(p), p, look, sc } });
 }
 const s3Seed = (x, y, k) => r3Hash(Math.round(x*37) + k*101, Math.round(y*41) + k*17);   // from where the moment happened: the same moment is the same picture
+const s3Way = c => (c.kind === 'past' && c.act) || (c.s3.v[1] < 0.5 ? -1 : 1);   // the side a runner goes to get by
 const s3Mix = (a, b, u) => a.map((v, i) => v + (b[i] - v)*u);
 
 /* ---------- who does what in a duel ----------
@@ -108,7 +109,7 @@ function s3Cast(c, t, P) {
     else { T.acts.push([[null, ST.sprawl[0], ST.sprawl[1], ST.sprawl[2]], f*3]); T.yaw -= side*0.5*r3Smooth(f); }
     T.down = r3Smooth((f - 0.2)/0.8); T.dist = Math.min(T.dist, T.held + 0.3);
   };
-  const fend = (K, SK, side) => { const w = r3Smooth((hit + 0.16)/0.12)*r3Smooth((0.34 - hit)/0.14); K.acts.push([[(side > 0 ? SK.fend : SK.fendFlip)[0], (side > 0 ? SK.fend : SK.fendFlip)[0]], 0, w, w*0.25]); if (w > 0.4) K.tuck = side > 0 ? 'L' : 'R'; };
+  const fend = (K, SK, side) => { const w = r3Smooth((hit + 0.16)/0.12)*r3Smooth((0.44 - hit)/0.14); K.acts.push([[(side > 0 ? SK.fend : SK.fendFlip)[0], (side > 0 ? SK.fend : SK.fendFlip)[0]], 0, w, w*0.25]); if (w > 0.4) K.tuck = side > 0 ? 'L' : 'R'; };
   const men = [[c.U, U], [c.O, O]], ball = { by:c.kind === 'tackle' || c.kind === 'block' ? 1 : 0 };
   let R = null;
   if (P.r) { R = { x:P.r.x, y:P.r.y, yaw:c.kind === 'block' ? A + Math.PI : A, acts:[], dist:run(P.r, from.r), solid:true }; if (c.kind === 'block') R.yaw = Math.PI; men.push([c.R, R]); }
@@ -116,7 +117,7 @@ function s3Cast(c, t, P) {
     U.carry = 1; O.look = [U.x, U.y];
     guard(O, so, 0.35 + 0.65*Math.max(P.o.commit || 0, r3Smooth((t - 0.45)/0.25)));
     if (c.kind === 'past' && c.act && after >= 0) { step(U, cu, after, c.act > 0); U.bank = 0.16*c.act*Math.sin(Math.PI*clamp(after/0.4, 0, 1)); }
-    const side = (c.kind === 'past' && c.act) || (v[1] < 0.5 ? -1 : 1);
+    const side = s3Way(c);
     if (out === 'break') { miss(O, co, so, side, c.res !== 'perfect'); U.v = 5.4 + 2.4*r3Smooth(hit/0.25); }   // a perfect step sits him down; a good one leaves him diving at air
     else if (out === 'tackled') {
       const how = mild ? 'wrap' : c.res === 'late' ? 'low' : c.res === 'early' ? 'wrap' : 'drive';   // held on too long: his legs go. Too soon: wrapped up. The wrong way: straight into the shoulder
@@ -182,11 +183,11 @@ function s3Aim(c, cam, P, Pl) {
   return { eye:[camX, cam.h, camY], at:[camX + z, cam.h, camY], fov:2*Math.atan(V.H/2/cam.F), shift:[cam.cx/(V.W/2) - 1, 1 - cam.hz/(V.H/2)] };
 }
 const s3Orbit = (on, turn, back, high) => [on[0] - Math.cos(turn)*back, high, on[2] + Math.sin(turn)*back];   // turn 0 is behind the owner, a quarter turn is out to his right
-const S3_END = {                                            // where the camera goes once it is judged: how far round, how near, how high, and what it watches
-  'past:break':[0.62, 4.9, 1.05, 'u'], 'past:tackled':[1.28, 4.3, 0.95, 'k'], 'past:broken':[0.85, 4.8, 1.05, 'u'],
-  'pass:drawn':[0.42, 7.4, 1.7, 'b'], 'pass:sold':[0.70, 5.4, 1.1, 'u'], 'pass:covered':[0.36, 7.8, 1.9, 'b'], 'pass:early':[0.36, 7.8, 1.9, 'b'], 'pass:tackled':[1.20, 4.8, 1.0, 'k'], 'pass:broken':[0.80, 5.2, 1.1, 'u'],
+const S3_END = {                                            // where the camera goes once it is judged: how far round, how near, how high, and what it watches: the owner, the ball, where they met, m, the owner and the man he has left, or p, the ball and the owner it has gone past
+  'past:break':[1.25, 6.0, 1.15, 'm'], 'past:tackled':[1.28, 4.3, 0.95, 'k'], 'past:broken':[1.30, 4.7, 1.05, 'm'],
+  'pass:drawn':[0.42, 7.4, 1.7, 'b'], 'pass:sold':[0.70, 5.4, 1.1, 'u'], 'pass:covered':[0.36, 7.8, 1.9, 'b'], 'pass:early':[0.36, 7.8, 1.9, 'b'], 'pass:tackled':[1.20, 4.8, 1.0, 'k'], 'pass:broken':[1.30, 5.0, 1.1, 'm'],
   'tackle:bighit':[1.36, 4.2, 0.80, 'k'], 'tackle:tackled':[1.16, 4.4, 0.95, 'k'], 'tackle:missed':[0.95, 4.9, 1.15, 'k'],
-  'block:intercept':[0.75, 5.2, 1.2, 'u'], 'block:knock':[0.70, 5.6, 1.2, 'b'], 'block:pass':[0.40, 6.6, 1.7, 'b'],
+  'block:intercept':[1.95, 4.4, 1.15, 'u'], 'block:knock':[0.80, 4.8, 1.1, 'b'], 'block:pass':[0.50, 6.4, 1.4, 'p'],
 };
 function s3Lens(c, t, P, Pl, cam, ball) {
   const L = s3Aim(c, cam, P, Pl), v = c.s3.v;
@@ -200,10 +201,12 @@ function s3Lens(c, t, P, Pl, cam, ball) {
   }
   const E = c.out && S3_END[c.kind + ':' + c.out];
   if (E) {
-    const start = c.kind === 'block' ? c.judged : Math.max(c.judged, c.tk - 0.12), w = r3Ease((t - start)/0.46);
+    const soon = c.kind === 'block' || c.out === 'broken', start = soon ? c.judged : Math.max(c.judged, c.tk - 0.12), w = r3Ease((t - start)/(soon ? 0.36 : 0.46));
     if (w > 0) {
-      const on = E[3] === 'u' ? [P.u.x, 0.9, P.u.y] : E[3] === 'b' ? [ball[0], 0.95, ball[2]] : [c.K.x + (c.out === 'bighit' ? 0.7 : 0), 0.62, c.K.y];
+      const on = E[3] === 'u' ? [P.u.x, 0.9, P.u.y] : E[3] === 'b' ? [ball[0], 0.95, ball[2]] : E[3] === 'p' ? [ball[0]*0.55 + P.u.x*0.45, 0.95, ball[2]*0.55 + P.u.y*0.45] : E[3] === 'm' ? [(P.u.x + P.o.x)/2, 0.8, (P.u.y + P.o.y)/2] : [c.K.x + (c.out === 'bighit' ? 0.7 : 0), 0.62, c.K.y];
       let side = c.kind === 'pass' || c.kind === 'block' ? -cam.s : v[3] < 0.5 ? -1 : 1;                             // a pass is seen from the side it leaves; the rest from either
+      if (c.out === 'broken') side = s3Way(c);              // the side he goes, so the hand-off is in front of him and not behind
+      if (c.out === 'intercept') { const clear = s => { const e = s3Orbit([c.L.x + 2.5, 0, c.L.y], s*E[0], E[1], 0); return Math.min(hyp(e[0] - P.o.x, e[2] - P.o.y), hyp(e[0] - P.r.x, e[2] - P.r.y)); }; side = clear(1) > clear(-1) ? 1 : -1; }   // round to his face, by the side with room
       if (c.K.y > 64) side = -1; else if (c.K.y < 6) side = 1;                          // room for the camera inside the boards
       const turn = side*E[0]*(0.86 + 0.28*v[2]), back = E[1]*(0.94 + 0.14*v[1]), base = [L.at[0], L.at[1], L.at[2]], from = Math.atan2(L.eye[2] - on[2], on[0] - L.eye[0]), far = hyp(L.eye[0] - on[0], L.eye[2] - on[2]);
       L.eye = s3Orbit(on, from + (turn - from)*w, far + (back - far)*w, L.eye[1] + (E[2] - L.eye[1])*w); L.at = s3Mix(base, on, w); L.fov += (0.72 - L.fov)*w; L.shift = L.shift.map(v => v*(1 - w));
