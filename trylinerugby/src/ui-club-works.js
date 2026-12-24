@@ -1,9 +1,11 @@
 /* =========================================================
    Staff and the ground's screen (Club 6; the rules: src/club-works.js). One screen, s-club-works, laid out as the market's (its .mk- styles):
-   - Across the top the money, what the staff cost a season, and the usual crowd against what the ground holds; Back beside them.
+   - Across the top the money, what the staff cost a season, and the next home crowd against what the ground holds; Back beside them.
    - Three views. Staff and Facilities: a row each of the four, with its level and what it costs. A tap shows what it does now and a level up, and for the
      ground a picture of each, side by side. Your Ground: the whole picture as it stands (src/club-ground-art.js; the owner, 24 Dec 2026: players like
      to see their world evolve), scaffolding on what is being built this summer, and the trophy cabinet, a cup for each league won, with the club's reputation under it.
+   - Tickets (the full money game's only; the owner, 24 Dec 2026): Low, Normal and High for the next home game, each with the crowd, the tickets'
+     money and what it does to morale. One tap picks, at any time up to kick-off; also from the hub's card (clubCashHtml, src/ui-club.js).
    - Staff: Level 2 (what it adds to a season's cost) and Level 1 beside it. One tap: nothing is spent until the season's games, and it can
      be put back until the season starts. The ground: Build, two taps, the first saying the money after. Both warn, as Sign does, when the season
      would likely end in the red.
@@ -11,13 +13,15 @@
    change. Nothing on Minis or Kids, and never for the national job. Back is where it was opened from.
    ========================================================= */
 let wkAt = -Infinity, wkArmAt = -Infinity, wkFrom = 'close', wkView = 'staff', wkPick = 'sc', wkArmed = false;
-const WK_VIEWS = { staff:K_('Staff'), ground:K_('Facilities'), look:K_('Your Ground') };
+const WK_VIEWS = { staff:K_('Staff'), ground:K_('Facilities'), tix:K_('Tickets'), look:K_('Your Ground') };
+const WK_PRICES = [K_('Low##ticket price'), K_('Normal##ticket price'), K_('High##ticket price')];
+const wkViews = () => Object.entries(WK_VIEWS).filter(([k]) => k !== 'tix' || clubMoneyBand(clubJob) === 'full');
 const WK_NAMES = { sc:K_('Scout##a club’s staff'), md:K_('Physio'), me:K_('Media##a club’s staff'), co:K_('Commercial##a club’s staff'), cap:K_('Capacity'), pitch:K_('Pitch##the ground'), train:K_('Training Centre'), med:K_('Medical Room') };
 const WK_FOR = { sc:K_('Youngsters and the market'), md:K_('Fewer knocks'), me:K_('Crowds and mood'), co:K_('Ad boards'), cap:K_('Room for the crowd'), pitch:K_('Crowds, and fewer knocks at home'), train:K_('Growth, and fewer knocks'), med:K_('Back sooner from a knock') };
 
 function clubWorksOpen(from = 'close') {
   if (!clubJob || !clubHasMoney(clubJob)) { clubHubOpen(); return false; }
-  wkFrom = from === 'money' ? 'money' : 'close'; wkView = clubWorksWhy(clubJob) ? 'look' : 'staff'; wkPick = 'sc'; wkArmed = false; wkAt = performance.now();   // in the season nothing can change: the picture first
+  wkFrom = ['money', 'hub'].includes(from) ? from : 'close'; wkView = from === 'hub' ? 'tix' : clubWorksWhy(clubJob) ? 'look' : 'staff'; wkPick = 'sc'; wkArmed = false; wkAt = performance.now();   // in the season nothing can change: the picture first
   $('wk-list').innerHTML = '';
   renderClubWorks(); careerShow('s-club-works'); wkFit();
   return true;
@@ -55,11 +59,14 @@ function renderClubWorks() {
   const job = clubJob, V = clubWorks(job), rows = V[wkView], on = !V.why;
   const sum = (lbl, v, cls = '') => `<li class="${cls}"><span class="lbl" data-fit>${lbl}</span><b data-fit>${v}</b></li>`;
   $('wk-eyebrow').textContent = sideName(clubSide(job));
-  $('wk-sums').innerHTML = sum(T_('Money'), clubCoin(V.money), V.money < 0 ? 'red' : '') + sum(T_('Staff a Season'), clubCoin(V.pay)) + sum(T_('Crowd / Holds'), esc(clubMoneyNum(V.crowd) + ' / ' + clubMoneyNum(V.holds)));
-  $('wk-shut').textContent = V.why === 'new' ? T_('These can change at the end of your first season here.') : on ? '' : T_('These can change at the season’s end.'); $('wk-shut').hidden = on;
+  $('wk-sums').innerHTML = sum(T_('Money'), clubCoin(V.money), V.money < 0 ? 'red' : '') + sum(T_('Staff a Season'), clubCoin(V.pay)) + sum(T_('Capacity'), esc(clubMoneyNum(V.crowd) + ' / ' + clubMoneyNum(V.holds)));
+  $('wk-shut').textContent = V.why === 'new' ? T_('These can change at the end of your first season here.') : on ? '' : T_('These can change at the season’s end.');
   const keep = wkPlace();
-  $('wk-bar').innerHTML = `<div class="seg mk-tabs" role="group" aria-label="${T_('Staff & Ground')}">${Object.entries(WK_VIEWS).map(([k, l]) => `<button data-view="${k}" aria-pressed="${wkView === k}"><span data-hfit>${T_(l)}</span></button>`).join('')}</div>`;
-  const look = wkView === 'look'; $('wk-look').hidden = !look; $('wk-main').hidden = look; if (!look) $('wk-look').innerHTML = '';
+  if (!wkViews().some(([k]) => k === wkView)) wkView = 'staff';
+  $('wk-shut').hidden = on || wkView === 'tix';         // the tickets change all season
+  $('wk-bar').innerHTML = `<div class="seg mk-tabs" role="group" aria-label="${T_('Staff & Ground')}">${wkViews().map(([k, l]) => `<button data-view="${k}" aria-pressed="${wkView === k}"><span data-hfit>${T_(l)}</span></button>`).join('')}</div>`;
+  const look = wkView === 'look', tix = wkView === 'tix'; $('wk-look').hidden = !look; $('wk-tix').hidden = !tix; $('wk-main').hidden = look || tix; if (!look) $('wk-look').innerHTML = '';
+  if (tix) { wkTickets(job); wkTaps(); wkFit(); wkPut(keep); return; }
   if (look) { wkLook(job); wkTaps(); wkFit(); wkPut(keep); return; }
   $('wk-list').innerHTML = rows.map(x => {
     const staff = wkView === 'staff', now = staff ? x.level !== x.was : x.built;
@@ -69,9 +76,15 @@ function renderClubWorks() {
   }).join('');
   wkTaps(); wkSide(V, rows.find(x => x.id === wkPick) || rows[0]); wkFit(); wkPut(keep);
 }
+/* The three prices, a button each. */
+const WK_MORALE = { 1:K_('Up##morale'), 0:K_('No Change'), '-1':K_('Down##morale') };
+function wkTickets(job) {
+  const V = clubTickets(job), line = (l, v, c = '') => `<span class="wk-tl"><span data-fit="wrap">${l}</span><b class="${c}" data-fit>${v}</b></span>`;
+  $('wk-tix').innerHTML = `<p class="lbl wk-for" data-fit>${V.opp ? esc(T_('Next Home Game: {0}', sideName(V.opp))) : T_('Next Home Game')}</p>` + V.prices.map(p => `<button class="wk-price" data-tix="${p.tix}" aria-pressed="${p.on}"><b class="wk-pn" data-hfit>${T_(WK_PRICES[p.tix])}</b>${line(T_('Crowd'), esc(clubMoneyNum(p.crowd)))}${line(T_('Tickets'), clubCoin(p.take))}${line(T_('Morale'), T_(WK_MORALE[p.mood]), p.mood > 0 ? 'up' : p.mood < 0 ? 'down' : '')}</button>`).join('');
+}
 function wkTaps() {
   const tap = (el, sel, f) => { for (const b of $(el).querySelectorAll ? $(el).querySelectorAll(sel) : []) b.addEventListener('click', e => { if (!careerTapEarly(e, wkAt)) f(b); }); };
-  tap('wk-bar', '[data-view]', b => wkTab(b.dataset.view)); if (wkView !== 'look') tap('wk-list', '.wk-row', b => wkPickTap(b.dataset.id));
+  tap('wk-bar', '[data-view]', b => wkTab(b.dataset.view)); if (wkView === 'tix') tap('wk-tix', '.wk-price', b => wkTix(+b.dataset.tix)); else if (wkView !== 'look') tap('wk-list', '.wk-row', b => wkPickTap(b.dataset.id));
 }
 /* The one picked: what it does now and a level up, and the buttons (or, in their place, why not). */
 function wkSide(V, x) {
@@ -93,7 +106,7 @@ function wkFit() { if ($('s-club-works').hidden) return; careerFit($('s-club-wor
 /* Where the keyboard and the ring are, put back once it is drawn again: on the other button where one has gone, else on the row picked. */
 function wkPlace() {
   const s = $('s-club-works'); if (!s.querySelector) return null;
-  const at = el => (!el || !el.closest || !s.contains(el) ? null : el.id === 'wk-go' || el.id === 'wk-down' ? '#' + el.id : el.dataset.view ? `[data-view="${el.dataset.view}"]` : el.dataset.id ? `[data-id="${el.dataset.id}"]` : null);
+  const at = el => (!el || !el.closest || !s.contains(el) ? null : el.id === 'wk-go' || el.id === 'wk-down' ? '#' + el.id : el.dataset.view ? `[data-view="${el.dataset.view}"]` : el.dataset.tix ? `[data-tix="${el.dataset.tix}"]` : el.dataset.id ? `[data-id="${el.dataset.id}"]` : null);
   return { y:$('wk-list').scrollTop, key:at(document.activeElement), ring:at(typeof focusEl !== 'undefined' ? focusEl : null) };
 }
 function wkPut(p) {
@@ -107,6 +120,7 @@ function wkNav(el, dx, dy, cands) {
   if (!el || !el.classList) return null;
   if (dx && !dy && el.dataset.view) return tabStep(el, dx, $('wk-bar'), cands);
   if (wkView === 'look') return null;
+  if (wkView === 'tix') return dy > 0 && !dx && el.closest('#wk-bar') ? cands.find(c => c.classList.contains('wk-price') && c.getAttribute('aria-pressed') === 'true') || null : null;
   if (dy > 0 && !dx && el.closest('#wk-bar')) return cands.find(c => c.classList.contains('wk-row')) || null;
   if (dy || !dx) return null;
   if (dx < 0 && el.classList.contains('wk-row')) return el;   // nothing further left: never up to the views
@@ -134,9 +148,15 @@ function wkBuild() {
   menuSound('magnet'); wkAt = performance.now(); wkSaid();
   return true;
 }
+/* A price picked: said to a screen reader too. */
+function wkTix(tix) {
+  if (clubTix(clubJob) === tix || !clubTixSet(tix)) return false;
+  menuSound('magnet'); $('wk-live').textContent = T_('Tickets') + ', ' + T_(WK_PRICES[tix]) + ': ' + T_('Next Home Game'); renderClubWorks();
+  return true;
+}
 /* A held Enter or Space presses once: it moved a role up and down for as long as it was down, and armed and built in one go (the review of Club 6). */
 for (const id of ['s-club-works', 's-club-market']) $(id).addEventListener('keydown', e => { if (e.repeat && (e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('.mk-btns')) e.preventDefault(); });
-clubTap('wk-back', () => wkAt, () => (wkFrom === 'money' ? clubMoneyShow(clubJob && clubJob.stage === 'close' ? 'close' : 'hub') : clubHubOpen()));
+clubTap('wk-back', () => wkAt, () => (wkFrom === 'hub' ? clubHubOpen() : wkFrom === 'money' ? clubMoneyShow(clubJob && clubJob.stage === 'close' ? 'close' : 'hub') : clubHubOpen()));
 CLUB_SCREENS.push('s-club-works');                     // Escape is its Back (src/ui-club.js)
 if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => wkFit());
-Object.assign(DEFAULT_FOCUS, { 's-club-works':() => (wkView === 'look' ? $('s-club-works').querySelector('[data-view][aria-pressed="true"]') : $('s-club-works').querySelector('.wk-row[aria-pressed="true"]')) || $('wk-back') });
+Object.assign(DEFAULT_FOCUS, { 's-club-works':() => (wkView === 'look' ? $('s-club-works').querySelector('[data-view][aria-pressed="true"]') : $('s-club-works').querySelector(wkView === 'tix' ? '.wk-price[aria-pressed="true"]' : '.wk-row[aria-pressed="true"]')) || $('wk-back') });

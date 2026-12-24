@@ -672,6 +672,40 @@ Each item below is one pull request. I merge each one only after its checks are 
   - Juniors: the club's own staff and ground are put by with its money, and come back with it. Minis and Kids: idle and unpaid.
   - Save: `staff`, `ground {cap, had, pitch, train, med, paid}`, `works {season, staff, built}` in the close season, `keptW` on Juniors.
 
+### Ticket prices (24 Dec 2026)
+- Low, Normal or High, for the next home game. It can change at any time up to kick-off, and stays until it is changed. Skip Ahead keeps it.
+- First built as a season's price that moved the next season's crowd; the owner changed it the same day: "Ticket prices should change the next match rather than season eg a boost to attendance lifts morale".
+
+  | Price | Crowd | Tickets | Morale for that game |
+  |---|---|---|---|
+  | Low | +15% | 94% | up, as much as a good talk |
+  | Normal | as it was | as they were | no change |
+  | High | -15% | 104% | down, as much as a bad talk |
+
+- What moves morale is the crowd that comes. A full ground gains nothing from Low; one with far more wanting in than it holds stays full at High, for 22% more.
+- Morale is the squad mood there was (`hcMoodNow`), inside its limit of 0.04 on an ability. In an even game at home a price is worth about half a win in 100 either way. This is the one place the club's money choices reach a match, by the owner's decision.
+- The board's target never reads the price.
+- The full money game only: Juniors are always on Normal, Minis and Kids have no tickets.
+- In a Tickets tab in Staff & Ground, and a Tickets button beside Money on the club's card. The header's "Crowd / Holds" is now "Capacity".
+- Save: `tix` (0 or 2; none is Normal).
+
+### Penalty calls (24 Dec 2026)
+- In Watch, for a club and a nation: at a penalty you win the match can wait for Posts (in range, with its chance), Corner or Tap. The assistant's call is marked.
+- Decisions, a slider over Tactics, moved at any time and remembered:
+
+  | Setting | Asks |
+  |---|---|
+  | Full Auto | never |
+  | Key Moments (the default) | penalties in kicking range with seven points or fewer in it, about 25 a season |
+  | Every Moment | every penalty you win, attacking or defending, about 80 a season |
+
+- The assistant's call is what the side does anyway, so taking it every time, never being asked, or Finish Now is exactly Instant. A call is not a tactics change.
+- Tap: a line break is likelier on the next phase, and one in ten is lost at once.
+- What it is worth between equal sides, over the assistant, in 100 matches: the best calls found about 6, always Corner about 5, always Tap about 2 fewer, always Posts about 5 fewer. A weaker club gains more, about 8, as the assistant kicks at goal 85% of the time in range however long the odds; the strongest about 5. The owner kept lineouts at 86%, which is what makes Corner strong.
+- On a half's last play a kick is the end of it, and the button says so. Tap plays on.
+- Kids: never asked, no slider. Watch's Key Moments speed is now Highlights.
+- Save: `live.w.cl`, only the calls that differ from the assistant's; `settings.calls`.
+
 ### Key paths
 - Repo (read only for this plan): /Users/gordon/Claude Files/games-hc2/trylinerugby
 - iPhone rewrite and its check: /Users/gordon/Claude Files/games-hc2/app/scripts/standalone.mjs and check-standalone.mjs
