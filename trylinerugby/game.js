@@ -34775,7 +34775,7 @@ function s3Hold(dt) {
    - No crest, no country's flag, no words, no real place: flags are plain halves of the club's two colours. Drawing only: no chance of the game's
      is drawn, nothing is saved. GROUND3D.on = false is the flat picture as before.
    Units are the model's own: the pitch is 80 by 48 with its in-goals, the middle at 0, x along it, y up, the main stand on the far side (z below 0). */
-const GROUND3D = { on:true, turn:0.085, fps:30, wait:2.4, start:-0.38 };   // turn: how fast the camera goes round, radians a second (74 s a lap). fps: the most frames a second. wait: seconds after a finger lets go before it goes on. start: where it begins, round from the near side
+const GROUND3D = { on:true, lap:0.085, fps:30, wait:2.4, start:-0.38 };   // lap: how fast the camera goes round, radians a second (74 s a lap). fps: the most frames a second. wait: seconds after a finger lets go before it goes on. start: where it begins, round from the near side
 // GROUND3D_TUNE
 const G3 = { gl:null, canvas:null, box:null, key:'', off:false, why:'', at:GROUND3D.start, spin:0, held:null, still:0, last:0, drawn:0, raf:0, watch:0, gaps:[], scale:0, stage:null, lost:0, frames:0 };
 const G3_X = 40, G3_Z = 24;                                 // half the pitch, each way
@@ -35013,7 +35013,7 @@ function g3Frame(now) {
   if (G3.last && now - G3.last < 1000/GROUND3D.fps - 4) { G3.raf = requestAnimationFrame(g3Frame); return; }
   const gap = G3.last ? now - G3.last : 0, dt = Math.min(0.1, gap/1000); G3.last = now;
   if (!RM && G3.frames > 2 && g3Slow(gap)) { g3Fail('too slow'); return; }
-  if (!G3.held) { if (Math.abs(G3.spin) > 0.01 && !RM) { G3.at += G3.spin*dt; G3.spin *= Math.exp(-3*dt); } else if (!RM) { G3.still = Math.max(0, G3.still - dt); G3.at += GROUND3D.turn*dt*(1 - Math.min(1, G3.still)); } }
+  if (!G3.held) { if (Math.abs(G3.spin) > 0.01 && !RM) { G3.at += G3.spin*dt; G3.spin *= Math.exp(-3*dt); } else if (!RM) { G3.still = Math.max(0, G3.still - dt); G3.at += GROUND3D.lap*dt*(1 - Math.min(1, G3.still)); } }
   try { if (g3Paint(RM ? 1.3 : now/1000)) { G3.frames++; G3.canvas.style.opacity = '1'; } } catch (e) { g3Fail(e); return; }
   if (!RM) G3.raf = requestAnimationFrame(g3Frame);
 }
