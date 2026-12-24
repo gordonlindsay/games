@@ -22334,11 +22334,11 @@ function hcAuto() {
    to Pick For Me's for the rest of the season). */
 const hcCarriedBy = new WeakMap(), hcCarried = (hc = hcJob()) => { const r = hc && hc.sheet && hcCarriedBy.get(hc); return r && r.xi === hc.sheet.xi.join() ? r : null; };
 function hcCarry(hc) {
+  const s = hc.sheet, f = hcAhead(hc), was = hc.away || [], last = hcCarried(hc), had = f && last && last.at === f.kind + ':' + f.round ? last : null;   // had: carried once already for this game, then a player given it off
   hcCarriedBy.delete(hc);
-  const s = hc.sheet, f = hcAhead(hc), was = hc.away || [];
   hc.sheet = null; delete hc.away;
   if (!s || !f || hcKidsOn()) return;
-  const xi = s.xi.slice(), ko = [], up = [], back = [], in12 = id => (hc.squad || []).includes(id), away = [];
+  const xi = s.xi.slice(), ko = had ? had.ko.slice() : [], up = had ? had.up.slice() : [], back = had ? had.back.slice() : [], rest = [], in12 = id => (hc.squad || []).includes(id), away = [];
   // a club's (Club 3): one called up who is back takes the shirt from whoever covered for them, while the cover still has it
   for (const [off, on] of was) {
     const i = xi.indexOf(on); if (i < 0 || xi.includes(off) || !hcMan(hc, off)) continue;
@@ -22351,7 +22351,7 @@ function hcCarry(hc) {
     const p = away.find(q => q[1] === xi[i]);          // the cover hurt or called up as well: the shirt is still the first one's to come back to
     const off = hcIsClub(hc) && clubAskOff(hc, xi[i]);   // given the game off (src/club-ask.js): covered, and the shirt back after it
     if (p) p[1] = b.id; else if (off || !in12(xi[i])) away.push([xi[i], b.id]);
-    if (!off) (in12(xi[i]) ? ko : up).push([xi[i], b.id]);
+    (off ? rest : in12(xi[i]) ? ko : up).push([xi[i], b.id]);
     xi[i] = b.id;
   }
   const men = xi.map(id => hcMan(hc, id)), p = hc.pref || {};
@@ -22359,7 +22359,7 @@ function hcCarry(hc) {
   if (!hcSheetOk(hc, next)) return;
   hc.sheet = next;
   if (away.length) hc.away = away;
-  hcCarriedBy.set(hc, { at:f.kind + ':' + f.round, xi:xi.join(), ko, up, back });
+  hcCarriedBy.set(hc, { at:f.kind + ':' + f.round, xi:xi.join(), ko, up, back, rest });
 }
 function hcSheetMen(hc, s) { return { xi:s.xi.map(id => hcMan(hc, id)), c:hcMan(hc, s.c), k:hcMan(hc, s.k) }; }
 function hcSheetSet(s) {
@@ -25261,14 +25261,15 @@ const clubAskOf = id => CLUB_ASKS.find(d => d.id === id) || null;
 const clubAskKind = job => clubMoneyBand(job) === 'none' || !clubBooks(job) || hcKidsOn();   // Kids and Minis: no money, only good results
 /* A price or a photo day's money, in Ovals: the level's, to a round figure. */
 const clubAskMoney = (job, k) => { const v = (k === 'photo' ? CLUBQ.photo : CLUBQ.cost[k])*clubUnit(job), step = v < 400 ? 10 : Math.pow(10, Math.floor(Math.log10(v)) - 1); return Math.max(step, Math.round(v/step)*step); };
-/* A season's rounds with a question, of n: the season after its first game cut into even parts, one in each, never two running. */
-function clubAskRounds(job, n) {
-  const k = clubAskKind(job) ? CLUBQ.kids : CLUBQ.n, out = [];
+/* A season's rounds with a question, of the club's own games (rs, their rounds: a round it sits out is no game): the season after its first game cut into
+   even parts, one in each, never two games running. */
+function clubAskRounds(job, rs = clubYourGames(job).map(g => g.r)) {
+  const n = rs.length, k = clubAskKind(job) ? CLUBQ.kids : CLUBQ.n, out = [];
   for (let i = 0; i < k; i++) {
     const a = 1 + Math.floor(i*(n - 1)/k), b = Math.max(a, Math.floor((i + 1)*(n - 1)/k)), r = Math.max(a + clubIdHash(`${job.seed}/${job.year}/ask/${i}`) % (b - a + 1), i ? out[i - 1] + 2 : 1);
     if (r < n) out.push(r);
   }
-  return out;
+  return out.map(r => rs[r]);
 }
 const clubAskOrder = job => CLUB_ASKS.map(d => [clubIdHash(`${job.seed}/${job.year}/card/${d.id}`), d]).sort((a, b) => a[0] - b[0]).map(p => p[1]);
 /* Whether a card fits the next game, and who it is about: { who, young } (ids or null), or null when it does not. */
@@ -25279,13 +25280,13 @@ function clubAskFits(job, d, f, kids) {
   const best = men.slice().sort((a, b) => hcOverall(b) - hcOverall(a) || a.id - b.id), pay = k => job.funds >= clubAskMoney(job, k);
   if (d.id === 'rest') { const m = best.slice(0, 3).find(x => (x.rs | 0) >= CLUBQ.rest); return m && hcFreeCount(job) > HC.xi + 1 ? { who:m.id, young:null } : null; }
   if (d.id === 'bus' && (home || !pay('bus'))) return null;
-  if (d.id === 'bog' && (!home || !pay('bog') || !hcAhead(job))) return null;
+  if (d.id === 'bog' && (!home || !pay('bog') || !clubYourGames(job).some(g => g.r > f.round))) return null;   // the season's last game brings no knocks
   if (d.id === 'dinner' && !kids && !pay('dinner')) return null;
   if (d.id === 'mentor') {
     const old = men.filter(m => m.age >= CLUBQ.senior && m.form === 0), kid = job.pool.filter(m => m.age <= CLUBQ.young && m.pot > 0 && !men.includes(m));
     return old.length && kid.length ? { who:old[h % old.length].id, young:kid[(h >>> 8) % kid.length].id } : null;
   }
-  if (d.who) { const ok = men.filter(m => (d.id === 'extra' || kids ? m.form < 1 : true) && !(m.fit | 0)); return ok.length ? { who:ok[h % ok.length].id, young:null } : null; }
+  if (d.who) { const ok = men.filter(m => (d.id === 'extra' || kids ? m.form === 0 : true) && !(m.fit | 0)); return ok.length ? { who:ok[h % ok.length].id, young:null } : null; }
   return { who:null, young:null };
 }
 /* The question waiting before the next game, drawn once and kept in the save: { r, id, who, young }, or null. */
@@ -25293,11 +25294,13 @@ function clubAskNow(job) {
   if (practice || !job || job.stage !== 'tests' || job.live) return null;
   const f = clubAhead(job); if (!f) return null;
   const A = job.ask && job.ask.y === job.year ? job.ask : { used:[], at:-1 }, kids = clubAskKind(job);
-  if (A.now && A.now.r === f.round) { const d = clubAskOf(A.now.id); if (d && (!kids || d.kids) && (A.now.who == null || hcMan(job, A.now.who)) && (A.now.young == null || hcMan(job, A.now.young)) && clubAskPays(job, d, kids)) return A.now; }
-  else if (A.at >= f.round || !clubAskRounds(job, clubFixtures(job, clubYour(job)).length).includes(f.round)) return null;
+  let keep = false;                                    // an adults' card waiting while on Kids: another is shown in its place, and it stays for later
+  if (A.now && A.now.r === f.round) { const d = clubAskOf(A.now.id); keep = !!d && kids && !d.kids; if (d && !keep && (A.now.who == null || hcMan(job, A.now.who)) && (A.now.young == null || hcMan(job, A.now.young)) && clubAskPays(job, d, kids)) return A.now; }
+  else if (A.at >= f.round || !clubAskRounds(job).includes(f.round)) return null;
   for (const d of clubAskOrder(job)) {
     if (A.used.includes(d.id)) continue;
     const w = clubAskFits(job, d, f, kids); if (!w) continue;
+    if (keep) return { r:f.round, id:d.id, ...w };
     job.ask = { ...(job.ask && job.ask.grow ? { grow:job.ask.grow } : null), y:job.year, used:A.used.slice(), at:A.at, now:{ r:f.round, id:d.id, ...w } };
     return job.ask.now;
   }
@@ -25324,7 +25327,8 @@ function clubAskPick(i) {
   return true;
 }
 /* ---------- what the rest of the game reads ---------- */
-const clubAskOn = (job, k) => (job && job.ask && job.ask.y === job.year && job.ask.r === job.round && job.stage === 'tests' ? job.ask[k] || 0 : 0);   // an effect for the game coming up, 0 for none
+/* An effect for the game coming up, 0 for none (by the game's own round: a round the club sits out comes between). */
+function clubAskOn(job, k) { const a = job && job.ask, f = a && a[k] && a.y === job.year ? clubAhead(job) : null; return f && f.round === a.r ? a[k] : 0; }
 const clubAskMood = job => CLUBQ.mood*clubAskOn(job, 'mood');   // into the mood it kicks off with (hcMoodNow)
 const clubAskStam = job => CLUBQ.stam*clubAskOn(job, 'stam');   // onto the seven's Stamina (hcBlend)
 const clubAskBog = (job, r) => (job && job.ask && job.ask.y === job.year && job.ask.r === r && job.ask.bog ? CLUBQ.bog : 1);   // the chance of a knock in that round's game (clubCare)
@@ -45700,6 +45704,7 @@ function hzOpenNote(hc, s) {
   const gone = hcIsClub(hc) ? hc.pool.filter(m => !hc.squad.includes(m.id)).map(hcName) : [];
   if (C && C.up.length) extra.push(T_('Called up: {0}.', C.up.map(pair).join(', '))); else if (gone.length) extra.push(T_('Called up: {0}.', gone.join(', ')));
   if (C && C.back.length) extra.push(T_('Back: {0}.', C.back.map(pair).join(', ')));
+  if (C && C.rest.length) extra.push(T_('Rested: {0}', C.rest.map(pair).join(', ')));   // given the game off (src/club-ask.js)
   say.push(...extra);
   if (!hc.sheet) { const r = hcRested(hc, s); if (r.length) say.push(T_('Rested: {0}', r.map(hcName).join(', '))); }
   // short: the knocks alone in the fewest words, where even the whole corner has no room for all of it (four in one game at 568x320, the review of 23 Dec 2026)

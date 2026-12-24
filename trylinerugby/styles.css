@@ -902,6 +902,7 @@ body:has(#m-pause.cam-preview:not([hidden])) :is(#controls,#b-pause,#banner,.hc,
 .cr-opt .cr-chips{flex:none;justify-content:center;gap:4px}
 :root:lang(ja) .cr-q,:root:lang(ja) .cr-opt .nm{word-break:keep-all;overflow-wrap:normal}   /* (20 Dec 2026) never broken mid-word (全員にポテ / トをおごる at 568x320): kept whole, broken only after a phrase's particle (careerWbr, src/career-life.js), and made smaller when a phrase is too long for the line */
 .cr-opt .cr-chip{padding:3px 6px;letter-spacing:.04em;white-space:nowrap}
+.cq-card .cr-opt .cr-chip{white-space:normal}   /* a chip with a long name in it (Moengangongo progresse plus vite) wraps inside its button */
 @media (orientation:landscape) and (max-height:560px){
   #s-career-new .wrap,#s-career-end .wrap,#s-career-train .wrap,#s-career-table .wrap{gap:12px}
   .cr-hub{gap:12px 20px}

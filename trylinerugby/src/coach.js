@@ -387,11 +387,11 @@ function hcAuto() {
    to Pick For Me's for the rest of the season). */
 const hcCarriedBy = new WeakMap(), hcCarried = (hc = hcJob()) => { const r = hc && hc.sheet && hcCarriedBy.get(hc); return r && r.xi === hc.sheet.xi.join() ? r : null; };
 function hcCarry(hc) {
+  const s = hc.sheet, f = hcAhead(hc), was = hc.away || [], last = hcCarried(hc), had = f && last && last.at === f.kind + ':' + f.round ? last : null;   // had: carried once already for this game, then a player given it off
   hcCarriedBy.delete(hc);
-  const s = hc.sheet, f = hcAhead(hc), was = hc.away || [];
   hc.sheet = null; delete hc.away;
   if (!s || !f || hcKidsOn()) return;
-  const xi = s.xi.slice(), ko = [], up = [], back = [], in12 = id => (hc.squad || []).includes(id), away = [];
+  const xi = s.xi.slice(), ko = had ? had.ko.slice() : [], up = had ? had.up.slice() : [], back = had ? had.back.slice() : [], rest = [], in12 = id => (hc.squad || []).includes(id), away = [];
   // a club's (Club 3): one called up who is back takes the shirt from whoever covered for them, while the cover still has it
   for (const [off, on] of was) {
     const i = xi.indexOf(on); if (i < 0 || xi.includes(off) || !hcMan(hc, off)) continue;
@@ -404,7 +404,7 @@ function hcCarry(hc) {
     const p = away.find(q => q[1] === xi[i]);          // the cover hurt or called up as well: the shirt is still the first one's to come back to
     const off = hcIsClub(hc) && clubAskOff(hc, xi[i]);   // given the game off (src/club-ask.js): covered, and the shirt back after it
     if (p) p[1] = b.id; else if (off || !in12(xi[i])) away.push([xi[i], b.id]);
-    if (!off) (in12(xi[i]) ? ko : up).push([xi[i], b.id]);
+    (off ? rest : in12(xi[i]) ? ko : up).push([xi[i], b.id]);
     xi[i] = b.id;
   }
   const men = xi.map(id => hcMan(hc, id)), p = hc.pref || {};
@@ -412,7 +412,7 @@ function hcCarry(hc) {
   if (!hcSheetOk(hc, next)) return;
   hc.sheet = next;
   if (away.length) hc.away = away;
-  hcCarriedBy.set(hc, { at:f.kind + ':' + f.round, xi:xi.join(), ko, up, back });
+  hcCarriedBy.set(hc, { at:f.kind + ':' + f.round, xi:xi.join(), ko, up, back, rest });
 }
 function hcSheetMen(hc, s) { return { xi:s.xi.map(id => hcMan(hc, id)), c:hcMan(hc, s.c), k:hcMan(hc, s.k) }; }
 function hcSheetSet(s) {

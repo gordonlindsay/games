@@ -708,7 +708,7 @@ Each item below is one pull request. I merge each one only after its checks are 
 
 ### Club dilemmas (24 Dec 2026)
 - Before some league games a question comes up on its own screen, laid out as Career's: two answers, each with its picture and what it does. Six a season for adults and Juniors, three on Kids and at Minis.
-- Never before the first game, never two rounds running, no card twice in a season. The rounds follow from the club's seed, so a reload shows the same one.
+- Never before the first game, never two rounds running, no card twice in a season. The rounds follow from the club's seed, so a reload shows the same one. A round the club sits out is no game, so it never takes a question. A league of under 12 games has fewer.
 
   | Card | One answer | The other |
   |---|---|---|
@@ -725,6 +725,7 @@ Each item below is one pull request. I merge each one only after its checks are 
 - Mood moves by a quarter of the most it can, inside its limit, and Stamina by a twentieth of a pip. Both are for the next game only. Each is worth well under one win in 100 even games.
 - "The seven fresher" in the design became Stamina up for one game: a run of starts only tells after several games, so clearing it did nothing you could see.
 - Kids and Minis: photo day, the school and dinner only, no money, both answers good.
+- With both jobs, a club game that plays itself in a Test week is not asked about.
 - A question left unanswered does nothing. Skip Ahead is never asked, so it neither spends money nor changes anyone's form.
 - Save: `job.ask`. A player given the game off reads Rested, not Knock, and has the shirt back after it.
 
