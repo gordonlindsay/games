@@ -96,3 +96,13 @@ After Club 5, signings (23 December 2026):
 - **The board:** when the target is promotion, a warning for your place needs five places short, not three. Other targets are unchanged.
 - **Waiting bids:** Start Season mentions them, as it does players leaving, on the nation's screen too with both jobs.
 - **Money warning:** Sign says when the season will probably end in the red.
+
+After signings went live (24 December 2026):
+
+- **Money warning:** stays as it is; it does not name the place needed.
+- **The two starting clubs with squads too dear for their league** (one French, one Japanese): left as they are.
+- **Staff and ground (Club 6):** build to the plan. Screenshots before it merges.
+- **Five steps:** every part of the ground has five, each with its own worked-out benefit to earnings, injuries, recovery or development (the table is in the plan, PR 11). Staff keep levels 1 to 3.
+- **Reputation:** better facilities add to the club's reputation and make signings easier.
+- **The ground in 3D:** once the mechanics are set, with flags in the club's own colours (never a country's, never a crest).
+- **A picture of the ground:** stadium and facility upgrades have a picture that shows progress, with a trophy cabinet, as players like to see their world evolve.

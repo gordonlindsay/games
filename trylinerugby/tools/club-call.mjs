@@ -469,8 +469,8 @@ const away = { weeks:0, wrong:[], back:0, up:0, notes:0 };
 {
   const F = JSON.parse(fs.readFileSync(new URL('./fixtures/club3-main-saves.json', import.meta.url), 'utf8'));
   const load = s => { C.job = null; H.set(null); X.restore({ ...copy(s) }); };
-  const clubSame = (now, was, but = []) => { const a = copy(now), b = copy(was); for (const m of a.pool) { delete m.c; delete m.w; delete m.jn; } delete a.skip.stops.deal; delete a.skip.stops.market;   // Club 5's switch, and Club 4's money and contracts, new to such a save: tools/club-money.mjs section 9
-    for (const k of ['uw', 'offered', 'funds', 'ledger', 'last', 'band', 'part', ...but]) { delete a[k]; delete b[k]; } return canon(a) === canon(b); };
+  const clubSame = (now, was, but = []) => { const a = copy(now), b = copy(was); for (const m of a.pool) { delete m.c; delete m.w; delete m.jn; } delete a.skip.stops.deal; delete a.skip.stops.market;   // Club 5's switch, and Club 4's money and contracts, and Club 6's staff and ground (below), new to such a save: tools/club-money.mjs section 9, tools/club-works.mjs
+    for (const k of ['uw', 'offered', 'funds', 'ledger', 'last', 'band', 'part', 'staff', 'ground', ...but]) { delete a[k]; delete b[k]; } return canon(a) === canon(b); };
   const natSame = (now, was) => { const a = copy(now), b = copy(was); delete a.world; if (a.report) delete a.report.world; for (const x of [a, b]) for (const m of x.pool) m.fit = 0; return canon(a) === canon(b); };   // moving rivals (Stage 6b) and fitness by starts in a row (the match-day sheet) came after main's save, and are those stages' own to check
   load(F.club); ok(C.job && !H.get() && clubSame(C.job, F.club.club) && C.job.uw === 0 && !C.job.offered && !C.linked(), 'a club alone loads as it was, its Union Watch at 0');
   load(F.nation); ok(!C.job && H.get() && natSame(H.get(), F.nation.coach) && !C.linked() && H.get().report.up.length === 2, 'a nation alone loads as it was, its two promotions still picked');
