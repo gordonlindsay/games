@@ -427,7 +427,7 @@ function sideStep(c, j, s) {                               // the carrier steps 
   sfx('whoosh'); buzz(15, c.team);
   artStepped(c, s);                                        // the art's feint: render-only, nothing else reads it
 }
-function dummyPass(c, r) {                                 // c shows a pass to r and keeps the ball: the nearest standing AI defender ahead may buy it. False when there is nobody to sell
+function dummyPass(c, r, e = 1) {                                 // c shows a pass to r and keeps the ball: the nearest standing AI defender ahead may buy it. False when there is nobody to sell
   const K = MOVES.dummy, t = c.team, d = dirOf(t);
   if (!r) return false;
   let q = null, bd = K.range[1];
@@ -435,7 +435,7 @@ function dummyPass(c, r) {                                 // c shows a pass to 
   if (!q) return false;
   st('dummies' + t);
   sfx('whoosh');
-  if (rnd() < K.bite[levelOf(t)] + (edgeMan(c) ? EDGE.bite : 0)) {   // he bites: wrong-footed, drifting onto the runner, no tackle for a moment. Easy: yours sells more often (src/edge.js)
+  if (rnd() < (K.bite[levelOf(t)] + (edgeMan(c) ? EDGE.bite : 0))*e) {   // he bites: wrong-footed, drifting onto the runner, no tackle for a moment. Easy: yours sells more often (src/edge.js)
     q.wf = Math.max(q.wf, K.wf); q.tcd = Math.max(q.tcd, K.tcd);
     q.vy += (Math.sign(r.y - q.y) || 1)*K.shove;
     q.bite = K.drift; q.biteTo = r;

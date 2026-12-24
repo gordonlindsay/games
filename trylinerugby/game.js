@@ -17151,7 +17151,8 @@ const MOVES = {
     goose:{ range:8, cos:0.6, moving:3, beat:[0.8, 0.65, 0.5], pace:0.05, wf:0.6, tcd:0.5, stutter:0.16, slow:0.75, risk:1.25, burst:1.10, secs:0.9 },
     hand:{ reach:3, hold:0.6, secs:0.5, late:0.4, odds:0.6, pow:0.06, slow:0.92, risk:1.2 },
     step:{ push:5, line:[1.2, 4.5], wide:1.4, beat:[0.7, 0.55, 0.4], wf:0.4, tcd:0.25, into:0.4, risk:1.4, slow:0.88, secs:0.6 },
-    dummy:{ slow:0.85, risk:1.15, secs:0.5 } },
+    dummy:{ slow:0.85, risk:1.15, secs:0.5 },
+    fade:[0.03, 0.12, 0.18], wary:{ secs:6, keep:[0.9, 0.5, 0.25], burst:[1, 1, 1] } },
   past:{ on:true, ahead:0.5, sep:1.0, ramp:0.5, fwd:true },
 };
 /* MOVES.run: the runner's moves, two quick pushes each (src/running-moves.js, 24 Dec 2026). push, cone, ease, tap, gap: how a push and a
@@ -17191,7 +17192,7 @@ function tackleChance(q, c, mode, stepped) {
   p += ((M.career ? careerAbility(q, 'power') - careerAbility(c, 'power') : powerOf(q.team) - powerOf(c.team)) + traitEdge(q, c))*0.05;   // a career match: your player's own power. An Engine keeps most of his (src/traits.js)
   if (M.kids && isHuman(q.team) && mode !== 'ai') p += KIDS.tackle;   // Kids: your ringed man's contact tackle and dive
   const edge = mode === 'ai' && cpuSide(q.team) && edgeMan(c);   // Easy: the CPU's tackle on your carrier (src/edge.js)
-  if (stepped) p *= MOVES.step.odds*(edge ? EDGE.step : 1);
+  if (stepped) p *= runGain(MOVES.step.odds, runStepWorth(c))*(edge ? EDGE.step : 1);
   if ((q.x - c.x)*dirOf(c.team) < -0.3) p *= 0.75;
   if (edge) p *= EDGE.hold;
   p *= runTackle(q, c, mode);                              // the runner's own move (src/running-moves.js)
@@ -18758,7 +18759,7 @@ function sideStep(c, j, s) {                               // the carrier steps 
   sfx('whoosh'); buzz(15, c.team);
   artStepped(c, s);                                        // the art's feint: render-only, nothing else reads it
 }
-function dummyPass(c, r) {                                 // c shows a pass to r and keeps the ball: the nearest standing AI defender ahead may buy it. False when there is nobody to sell
+function dummyPass(c, r, e = 1) {                                 // c shows a pass to r and keeps the ball: the nearest standing AI defender ahead may buy it. False when there is nobody to sell
   const K = MOVES.dummy, t = c.team, d = dirOf(t);
   if (!r) return false;
   let q = null, bd = K.range[1];
@@ -18766,7 +18767,7 @@ function dummyPass(c, r) {                                 // c shows a pass to 
   if (!q) return false;
   st('dummies' + t);
   sfx('whoosh');
-  if (rnd() < K.bite[levelOf(t)] + (edgeMan(c) ? EDGE.bite : 0)) {   // he bites: wrong-footed, drifting onto the runner, no tackle for a moment. Easy: yours sells more often (src/edge.js)
+  if (rnd() < (K.bite[levelOf(t)] + (edgeMan(c) ? EDGE.bite : 0))*e) {   // he bites: wrong-footed, drifting onto the runner, no tackle for a moment. Easy: yours sells more often (src/edge.js)
     q.wf = Math.max(q.wf, K.wf); q.tcd = Math.max(q.tcd, K.tcd);
     q.vy += (Math.sign(r.y - q.y) || 1)*K.shove;
     q.bite = K.drift; q.biteTo = r;
@@ -19031,6 +19032,15 @@ const runMoves = () => MOVES.run.on;
 const runNoHand = () => !!M && (M.rules.id === 'minis' || catOf(M.nat[0]) === 'minis' || !!(practice && practice.tagOnly));   // tag rugby: no Hand-Off, in a match or in a Skill Game the youngest play with tags (its sides are always men's)
 const runCost = k => (matchMild() ? 1 + (k - 1)*MOVES.run.mild.cost : k);   // a cost, nearer to none for the youngest
 const runTime = k => (matchMild() ? MOVES.run.mild[k] : MOVES.run[k]);      // tap and gap, longer for them
+/* (24 Dec 2026, Gordon) "All skill moves should have slightly decreasing effectiveness over time during the match": what a move gains, never what
+   it costs, is worth a little less as the match goes on, by the share of it played, so short and long halves are alike; extra time holds at full
+   time's. And "goose step yes fall but depending on difficulty": a defender who has seen a Goose Step in the last `wary.secs` falls for the
+   next `wary.keep` as often, by level; forgotten at half time. Neither on Kids and Minis or in a Skill Game, and hardly on Juniors. */
+const RUN_SAW = new WeakMap();                              // a defender: when he last saw a Goose Step, and in which half
+const runFade = c => (practice || matchMild() ? 0 : MOVES.run.fade[levelOf(c.team)]*clamp((M.half - 1 + M.clock/M.halfLen)/2, 0, 1));
+const runGain = (k, e) => 1 + (k - 1)*e;                    // odds or a pace, with e of its gain left
+const runStepWorth = c => { const r = runNow(c); return r && r.id === 'step' ? r.e : 1; };
+const runSaw = q => { const w = RUN_SAW.get(q); return !!w && w.half === M.half && M.dclock >= w.at && M.dclock - w.at < MOVES.run.wary.secs; };
 function runNow(p) {                                       // the move p is still in, with how long ago it began, or null
   const r = RUN_LIVE.get(p);
   if (!r || M.ball.carrier !== p) return null;
@@ -19040,7 +19050,7 @@ function runNow(p) {                                       // the move p is stil
 function runPace(p) {                                      // his pace while the move lasts (maxSpeed, src/match.js): exactly 1 for everyone else
   const r = runNow(p); if (!r) return 1;
   const K = MOVES.run[r.id], u = r.u;
-  if (r.id === 'goose') return u < K.stutter ? runCost(K.slow) : u < K.stutter + K.secs ? K.burst : 1;
+  if (r.id === 'goose') return u < K.stutter ? runCost(K.slow) : u < K.stutter + K.secs ? runGain(K.burst, r.e*r.b) : 1;
   if (r.id === 'hand') return r.won == null && u < K.secs ? runCost(K.slow) : 1;
   if (r.id === 'step') return u > MOVES.step.side*0.5 && u < K.secs ? runCost(K.slow) : 1;
   return r.lost && u < K.secs ? runCost(K.slow) : 1;
@@ -19054,7 +19064,7 @@ function runOdds(q, c, r) {
   if (r.id === 'goose') return u < K.stutter && ahead > Math.abs(ry) ? runCost(K.risk) : 1;              // caught head on in the stutter
   if (r.id === 'hand') {
     if (r.won != null) return 1;
-    if (u < K.secs) return ahead < -0.3 ? runCost(K.risk) : clamp(K.odds - runPower(c, q)*K.pow, 0.3, 0.9);   // front or side; never from behind
+    if (u < K.secs) return ahead < -0.3 ? runCost(K.risk) : runGain(clamp(K.odds - runPower(c, q)*K.pow, 0.3, 0.9), r.e);   // front or side; never from behind
     return u < K.secs + K.late ? runCost(K.risk) : 1;                                                        // the arm came out too soon
   }
   if (r.id === 'step') return c.side > 0 && ry*r.s > K.into ? runCost(K.risk) : 1;                         // he stepped into this man
@@ -19082,13 +19092,15 @@ function runHand(p) {                                      // the arm to draw: t
 const runMen = (c, far, f) => M.players.filter(q => q.team !== c.team && onFeet(q) && !(q.offside > 0) && dist(q, c) <= far && f(q));
 function runBeat(q, wf, tcd) { q.wf = Math.max(q.wf, wf); q.tcd = Math.max(q.tcd, tcd); }   // wrong-footed: half pace, and no tackle for a moment. Never a man under a ring: a person is beaten by the move itself
 function runGoose(c, r) {
-  const K = MOVES.run.goose, lv = levelOf(c.team), v = hyp(c.vx, c.vy) || 1, edge = (paceOf(c.team) - paceOf(1 - c.team))*K.pace;
+  const K = MOVES.run.goose, lv = levelOf(c.team), v = hyp(c.vx, c.vy) || 1, edge = (paceOf(c.team) - paceOf(1 - c.team))*K.pace, W = MOVES.run.wary, mild = !!practice || matchMild();
   let n = 0;
+  if (!mild && runMen(c, K.range, o => !ringed(o) && runSaw(o)).length) r.b = W.burst[lv];   // they have just seen it: nobody checks, so he gets less of a start on them
   for (const q of runMen(c, K.range, o => !ringed(o) && hyp(o.vx, o.vy) > K.moving)) {
     const dd = dist(q, c) || 1, cos = ((q.x - c.x)*c.vx + (q.y - c.y)*c.vy)/(dd*v);
     if (cos >= K.cos) continue;                            // square in front of him: he just waits for it
-    if (rnd() < clamp(K.beat[lv] + edge, 0.1, 0.95)) { runBeat(q, K.wf, K.tcd); n++; }
+    if (rnd() < clamp(K.beat[lv] + edge, 0.1, 0.95)*r.e*(mild || !runSaw(q) ? 1 : W.keep[lv])) { runBeat(q, K.wf, K.tcd); n++; }
   }
+  for (const q of runMen(c, K.range, o => !ringed(o))) RUN_SAW.set(q, { at:M.dclock, half:M.half });
   sfx('trip', 0.6); artStepped(c, 1, 'goose'); buzz(15, c.team);
   if (n) st('gooseWon' + c.team);
   if (n || !runMen(c, MOVES.dummy.range[1], o => !ringed(o)).length) tag(K_('Goose Step'), c.x, c.y); else tag(K_('Not Fooled'), c.x, c.y);   // always a word: the Top camera's men have no leg to see it by. A man the other player runs is never fooled by a draw, so he is no failure
@@ -19096,11 +19108,11 @@ function runGoose(c, r) {
 const paceOf = t => M.nat[t].pace;
 function runStep(c, r) {
   const K = MOVES.run.step, d = dirOf(c.team);
-  c.side = MOVES.step.side; c.vy += r.s*K.push;
+  c.side = MOVES.step.side; c.vy += r.s*K.push*r.e;
   M.stats.steps = (M.stats.steps || 0) + 1; st('steps' + c.team);
   let q = null, bd = K.line[1];                            // the man committed on his line
   for (const o of runMen(c, K.line[1], o => (o.x - c.x)*d > 0 && Math.abs(o.y - c.y) < K.wide)) { const dd = dist(o, c); if (dd >= K.line[0] && dd < bd) { bd = dd; q = o; } }
-  const won = !!q && !ringed(q) && rnd() < K.beat[levelOf(c.team)];
+  const won = !!q && !ringed(q) && rnd() < K.beat[levelOf(c.team)]*r.e;
   if (won) { runBeat(q, K.wf, K.tcd); st('stepWon' + c.team); }
   if (won || pressure(c) < MOVES.step.range) tag(K_('Side Step'), c.x, c.y);
   sfx('whoosh'); buzz(15, c.team); artStepped(c, r.s);
@@ -19111,7 +19123,7 @@ function runDummyTo(c, sy) {                               // the nearest team-m
   return best;
 }
 function runDummy(c, r) {
-  const to = runDummyTo(c, r.s), k = 'sold' + c.team, was = M.stats[k] || 0, shown = dummyPass(c, to);
+  const to = runDummyTo(c, r.s), k = 'sold' + c.team, was = M.stats[k] || 0, shown = dummyPass(c, to, r.e);
   r.lost = (M.stats[k] || 0) === was; c.dumAt = M.dclock;  // the try replay and the booth read a Dummy from this
   if (!shown) { sfx('whoosh'); if (pressure(c) < MOVES.dummy.range[1]) tag(K_('Not Fooled'), c.x, c.y); }   // nobody there to pass to: nobody believes it
   sfx('pass', 0.6); artDummied(c, to, r.s);
@@ -19128,7 +19140,7 @@ function runFire(t, c, pair, G) {                          // two pushes made a 
   for (const h of G.V) if (!v || h.x*d > v.x*d) v = h;
   if (v && v.x*d > c.vx*d) { c.vx = v.x; c.vy = v.y; }
   const id = name.replace(/[LR]$/, ''), side = name.endsWith('L') ? -1 : name.endsWith('R') ? 1 : 0;
-  const r = { id, at:M.dclock, s:side*d, u:0, lost:false, won:null };   // s: the side across the pitch. A runner's right is +y going up the pitch (team 0) and -y coming down it
+  const r = { id, at:M.dclock, s:side*d, u:0, lost:false, won:null, e:1 - runFade(c), b:1 };   // s: the side across the pitch. A runner's right is +y going up the pitch (team 0) and -y coming down it
   RUN_LIVE.set(c, r); st('run_' + name); st('run' + t);
   if (id === 'goose') runGoose(c, r); else if (id === 'step') runStep(c, r); else if (id === 'dummy') runDummy(c, r);
   else { sfx('whiff', 0.6); buzz(15, c.team); if (!M.rules.fend) runGentle(c); }   // the Hand-Off: the arm goes out, and its name comes up with the tackle it breaks

@@ -99,7 +99,8 @@ const MOVES = {
     goose:{ range:8, cos:0.6, moving:3, beat:[0.8, 0.65, 0.5], pace:0.05, wf:0.6, tcd:0.5, stutter:0.16, slow:0.75, risk:1.25, burst:1.10, secs:0.9 },
     hand:{ reach:3, hold:0.6, secs:0.5, late:0.4, odds:0.6, pow:0.06, slow:0.92, risk:1.2 },
     step:{ push:5, line:[1.2, 4.5], wide:1.4, beat:[0.7, 0.55, 0.4], wf:0.4, tcd:0.25, into:0.4, risk:1.4, slow:0.88, secs:0.6 },
-    dummy:{ slow:0.85, risk:1.15, secs:0.5 } },
+    dummy:{ slow:0.85, risk:1.15, secs:0.5 },
+    fade:[0.03, 0.12, 0.18], wary:{ secs:6, keep:[0.9, 0.5, 0.25], burst:[1, 1, 1] } },
   past:{ on:true, ahead:0.5, sep:1.0, ramp:0.5, fwd:true },
 };
 /* MOVES.run: the runner's moves, two quick pushes each (src/running-moves.js, 24 Dec 2026). push, cone, ease, tap, gap: how a push and a
@@ -139,7 +140,7 @@ function tackleChance(q, c, mode, stepped) {
   p += ((M.career ? careerAbility(q, 'power') - careerAbility(c, 'power') : powerOf(q.team) - powerOf(c.team)) + traitEdge(q, c))*0.05;   // a career match: your player's own power. An Engine keeps most of his (src/traits.js)
   if (M.kids && isHuman(q.team) && mode !== 'ai') p += KIDS.tackle;   // Kids: your ringed man's contact tackle and dive
   const edge = mode === 'ai' && cpuSide(q.team) && edgeMan(c);   // Easy: the CPU's tackle on your carrier (src/edge.js)
-  if (stepped) p *= MOVES.step.odds*(edge ? EDGE.step : 1);
+  if (stepped) p *= runGain(MOVES.step.odds, runStepWorth(c))*(edge ? EDGE.step : 1);
   if ((q.x - c.x)*dirOf(c.team) < -0.3) p *= 0.75;
   if (edge) p *= EDGE.hold;
   p *= runTackle(q, c, mode);                              // the runner's own move (src/running-moves.js)
