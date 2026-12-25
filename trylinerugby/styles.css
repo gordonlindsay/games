@@ -3585,7 +3585,9 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 .cp-paper{display:grid;grid-template-columns:42% minmax(0,1fr);grid-template-rows:auto 1fr;gap:10px 16px;padding:10px 16px 14px;background:linear-gradient(112deg,#e1dac6,#f8f5e8 49%,#eae5d5 51%,#f0ebdc);color:#1c1b19;font:16px/1.2 Georgia,serif}
 .cp-mast{grid-column:1 / -1;margin:0;padding-bottom:5px;border-bottom:3px double;font:bold clamp(22px,3.6vw,36px)/1 Georgia,serif;letter-spacing:-.045em;text-align:center}
 .cp-photo{position:relative;min-height:170px;overflow:hidden;background:url(assets/press-grounds.jpg) center top / auto 204% no-repeat;filter:contrast(1.08) sepia(.1)}
-.cp-photo span{position:absolute;inset:auto 0 0;padding:5px 6px;border-left:5px solid var(--club);background:#04101ae6;box-shadow:inset 3px 0 var(--stripe);color:#fff;font:700 13px/1.1 var(--body)}
+.cp-kit{position:absolute;inset:0 0 28px;display:grid;place-items:center}
+.cp-kit .cr-shirt .jersey{width:120px;height:120px}.cp-kit .cr-shirt b{font-size:52px}
+.cp-photo>span{position:absolute;inset:auto 0 0;padding:5px 6px;border-left:5px solid var(--club);background:#04101ae6;box-shadow:inset 3px 0 var(--stripe);color:#fff;font:700 13px/1.1 var(--body)}
 .cp-story{min-width:0}
 .cp-story h2{margin:0 0 6px;font:bold clamp(22px,3.5vw,36px)/1.05 Georgia,serif;letter-spacing:-.03em;text-transform:none;overflow-wrap:anywhere}
 .cp-story ul{margin:0;padding:0;list-style:none}

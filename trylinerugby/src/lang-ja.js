@@ -2747,7 +2747,7 @@ LANG_WORDS.ja = {
   "Likely at Season’s End":"シーズン終了時の見込み",
   "Likely after Next Season":"来シーズン後の見込み",
   "Sponsors and events":"スポンサーとイベント",
-  "Sponsors and Events":"スポンサーとイベント",
+  "New Sponsors and Events":"新しい契約とイベント",
   "Work finished: {0}.":"工事完了：{0}",
   "Finished: {0}":"完成：{0}",
   "Building##under way":"工事中",

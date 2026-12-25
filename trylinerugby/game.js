@@ -2972,7 +2972,7 @@ LANG_WORDS.fr = {
   "Likely at Season’s End":"Prévu en fin de saison",
   "Likely after Next Season":"Prévu dans un an",
   "Sponsors and events":"Sponsors et événements",
-  "Sponsors and Events":"Sponsors et événements",
+  "New Sponsors and Events":"Nouveaux sponsors et événements",
   "Work finished: {0}.":"Travaux terminés : {0}.",
   "Finished: {0}":"Terminé : {0}",
   "Building##under way":"En travaux",
@@ -6003,7 +6003,7 @@ LANG_WORDS.es = {
   "Likely at Season’s End":"Previsto al final",
   "Likely after Next Season":"Previsto en un año",
   "Sponsors and events":"Patrocinio y eventos",
-  "Sponsors and Events":"Patrocinadores y eventos",
+  "New Sponsors and Events":"Patrocinadores nuevos y eventos",
   "Work finished: {0}.":"Obra terminada: {0}.",
   "Finished: {0}":"Terminado: {0}",
   "Building##under way":"En obras",
@@ -9034,7 +9034,7 @@ LANG_WORDS.it = {
   "Likely at Season’s End":"Previsto a fine stagione",
   "Likely after Next Season":"Previsto tra un anno",
   "Sponsors and events":"Sponsor ed eventi",
-  "Sponsors and Events":"Sponsor ed eventi",
+  "New Sponsors and Events":"Nuovi sponsor ed eventi",
   "Work finished: {0}.":"Lavori finiti: {0}.",
   "Finished: {0}":"Finito: {0}",
   "Building##under way":"Lavori in corso",
@@ -12065,7 +12065,7 @@ LANG_WORDS.ja = {
   "Likely at Season’s End":"シーズン終了時の見込み",
   "Likely after Next Season":"来シーズン後の見込み",
   "Sponsors and events":"スポンサーとイベント",
-  "Sponsors and Events":"スポンサーとイベント",
+  "New Sponsors and Events":"新しい契約とイベント",
   "Work finished: {0}.":"工事完了：{0}",
   "Finished: {0}":"完成：{0}",
   "Building##under way":"工事中",
@@ -22118,7 +22118,7 @@ function drawPressPortrait(root,r){
   }
   const draw=()=>{
     if(!cv.isConnected)return;
-    const g=cv.getContext('2d'),n=pressFace(p.look);
+    const g=cv.getContext('2d'),n=Number.isInteger(p.cell)?p.cell:pressFace(p.look);   // cell: a club's player, his own photo (src/squad-face.js)
     const w=pressSheet.naturalWidth/4,h=pressSheet.naturalHeight/3;
     g.drawImage(pressSheet,n%4*w+2,Math.floor(n/4)*h+2,w-4,h-4,0,0,cv.width,cv.height);
     const pixels=g.getImageData(0,0,cv.width,cv.height);
@@ -26720,7 +26720,7 @@ function clubHistSeason(job, out) {
   const best = H.late === out.year ? null : job.pool.map(m => ({ m, t:H.yr[m.id] || [0, 0, 0] })).filter(x => clubWorth(x.t)).sort((a, b) => clubWorth(b.t) - clubWorth(a.t) || a.m.id - b.m.id)[0];
   const by = best ? best.t.map((n, i) => n*HALL.worth[i]) : [], of = by.indexOf(Math.max(...by));   // what he is named for: whichever of the three counts most for him
   H.news = { year:out.year, place:out.place, n:out.n, say:out.champion ? 'champ' : out.up ? 'up' : out.down ? 'down' : 'place',
-    top:best ? { s:hcName(best.m), pos:best.m.pos, of:CLUB_REC[of + 1], n:best.t[of] } : null, rec:clubHistNewRec(H, out.year, clubHasMoney(job)), left:null };
+    top:best ? { id:best.m.id, s:hcName(best.m), pos:best.m.pos, of:CLUB_REC[of + 1], n:best.t[of] } : null, rec:clubHistNewRec(H, out.year, clubHasMoney(job)), left:null };
   H.yr = {}; delete H.late;
 }
 /* The record of the season for the paper: one set or beaten in it, the first of these that was. */
@@ -26762,7 +26762,7 @@ function clubHistClean(job, c) {
   const N = job.stage === 'close' ? obj(S.news) : null, year = N && int(N.year, 1, 9999), np = N && int(N.place, 1, CLUB.max), nn = N && int(N.n, 1, CLUB.max);
   if (year && np && nn && Object.hasOwn(CLUB_PAPER, N.say)) {
     const T = obj(N.top), tn = T && int(T.n, 1, 9999), ts = tn && name(T.s), pos = ts && int(T.pos, 1, 7), Q = obj(N.rec), qn = Q && int(Q.n, 1, CLUBM.most);
-    H.news = { year, place:np, n:nn, say:N.say, top:pos && CLUB_REC.slice(1).includes(T.of) ? { s:ts, pos, of:T.of, n:tn } : null,
+    H.news = { year, place:np, n:nn, say:N.say, top:pos && CLUB_REC.slice(1).includes(T.of) ? { ...(int(T.id, 1, 1e6) ? { id:T.id } : null), s:ts, pos, of:T.of, n:tn } : null,
       rec:qn && Object.hasOwn(CLUB_REC_NAMES, Q.k) ? { k:Q.k, n:qn, ...(Q.k === 'win' ? { m:int(Q.m, 0, 999) ?? 0 } : null) } : null, left:gone(N.left) };
   }
 }
@@ -51972,7 +51972,8 @@ function renderClubEnd() {
   $('cv-line').textContent = T_(CLUB_VERDICT[out.verdict]);
   $('cv-line').classList.toggle('warn', out.verdict === 'warn' || out.verdict === 'sack');
   const tiles = careerTile(T_('Place##table'), ordinal(out.place)) + careerTile(T_('Won'), out.w) + careerTile(T_('Drawn'), out.d) + careerTile(T_('Lost'), out.l);
-  const cash = out.money == null ? '' : `<p class="hv-press cv-cash${out.red ? ' warn' : ''}">${clubCoinIn(q => T_('Money: {0} · This Season {1}', q, clubMoneySigned(clubLedgerNet(job.ledger) + clubPrize(job, out.i, out.place, out.n))), out.money)}</p>`;
+  /* out.money - job.funds: what Continue will book, the prize money and the sponsors' finish bonuses, so this and the close season's tile say the same. */
+  const cash = out.money == null ? '' : `<p class="hv-press cv-cash${out.red ? ' warn' : ''}">${clubCoinIn(q => T_('Money: {0} · This Season {1}', q, clubMoneySigned(clubLedgerNet(job.ledger) + out.money - job.funds)), out.money)}</p>`;
   $('cv-body').innerHTML = `<p class="hv-press">${esc(out.league + (out.up && clubOutcomeWord(out) !== T_('Promoted') ? ' · ' + T_('Promoted') : out.down && clubOutcomeWord(out) !== T_('Relegated') ? ' · ' + T_('Relegated') : ''))}</p><div class="cr-tiles" style="--n:4">${tiles}</div><p class="hv-press">${esc(out.press.map(p => pressSay(p)).join(' · '))}</p>${cash}`;   // the place and the money targets on one line, so Continue stays in view
   $('cv-go').innerHTML = `${T_('Continue')}<span class="hsub">${esc(out.verdict === 'sack' ? T_('Find a New Club') : clubNatBeforeClose(job) ? T_('Squad Day') : T_('Close Season'))}</span>`;
   storeMark($('cv-go'), 'coach', clubOpen());
@@ -52640,12 +52641,16 @@ function hlHall(job) {
 const clubPaperWaiting = job => job.stage === 'close' && !!(job.hist && job.hist.news);
 function clubPaperOpen(sound = false) {
   cpAt = performance.now(); renderClubPaper(); careerShow('s-club-paper');
-  drawPressPortrait($('cp-paper'), { photo:clubPaperPhoto(clubJob) });
+  if (squadFacesOn()) drawPressPortrait($('cp-paper'), { photo:clubPaperPhoto(clubJob) });
   if (sound) menuSound('press');
 }
-/* The picture: the season's top player in the club's kit, with the skin and hair that shirt has on the pitch (lookOf, src/looks.js). */
+/* The picture: the season's top player, with the face his team sheet has (squadFaceOf, src/squad-face.js); a paper saved before it kept his id, the
+   skin and hair that shirt has on the pitch (lookOf, src/looks.js). An adult's photo: on Juniors, Minis and the Kids level the club's shirt stands
+   there, as on the team sheet (squadFacesOn). */
 function clubPaperPhoto(job) {
   const N = clubHist(job).news, me = clubSide(job), n = N.top ? N.top.pos : 7, name = String(me.key || me.name || me.id), h = lookHash(name), deal = tag => (Math.floor(lookDeal(name, tag, n)*6/7) + h) % 6;
+  const id = N.top && N.top.id, f = id ? squadFaceOf(hcMan(job, id) || { id }, job) : null;
+  if (f) return { ...pressPortrait(me, { g:job.cat === 'women' ? 1 : 0, skin:0, hair:f.hair }, n, N.top.s), cell:f.cell };
   return pressPortrait(me, { g:job.cat === 'women' ? 1 : 0, skin:deal('skin'), hair:deal('hair') }, n, N.top ? N.top.s : '');
 }
 function renderClubPaper() {
@@ -52656,7 +52661,7 @@ function renderClubPaper() {
     + (N.top ? hlRow(T_('Top Player'), esc(N.top.s), esc(hlCount(N.top.of, N.top.n))) : '')
     + (rec ? hlRow(T_('New Record'), rec, num) : '')
     + (N.left ? hlRow(T_('Left the Club##a player who has gone'), esc(N.left.s), esc(TN_(N.left.g, '{0} game for you', '{0} games for you'))) : '');
-  $('cp-paper').innerHTML = `<p class="cp-mast">The Touchline Gazette</p><div class="cp-photo" style="--club:${P.kit};--stripe:${P.trim}"><canvas class="press-model" width="380" height="252" aria-hidden="true"></canvas>${N.top ? `<span>${esc(N.top.s)} · #${N.top.pos}</span>` : ''}</div>`
+  $('cp-paper').innerHTML = `<p class="cp-mast">The Touchline Gazette</p><div class="cp-photo" style="--club:${P.kit};--stripe:${P.trim}">${squadFacesOn() ? '<canvas class="press-model" width="380" height="252" aria-hidden="true"></canvas>' : `<div class="cp-kit">${careerShirt(me, N.top ? N.top.pos : null, 'big')}</div>`}${N.top ? `<span>${esc(N.top.s)} · #${N.top.pos}</span>` : ''}</div>`
     + `<div class="cp-story"><h2 id="cp-title">${esc(T_(CLUB_PAPER[N.say], side, ordinal(N.place)))}</h2><ul>${rows}</ul></div>`;
 }
 function clubPaperGo() { if (!clubJob) return; clubHistRead(clubJob); save(); clubHubOpen(true); }
@@ -52707,7 +52712,7 @@ function wkDoes(job, id, n) {
   if (id === 'sc') return [[T_('Academy a Year'), CLUBW.academy[i] < 3 ? '2–3' : '3'], [T_('Their Potential'), CLUBW.pot[i] ? '+' + CLUBW.pot[i] : '–'], [T_('Potential Stars'), i === 0 ? T_('A Guess') : i === 4 ? T_('Exact') : T_('Exact from {0}##an age', CLUBW.sure[i])], [T_('Players Listed'), String(CLUBW.shown[i])]];
   if (id === 'md') return [[T_('Knocks'), pc(CLUBW.knock[i])], [T_('Back Fresh after a Knock'), odds(CLUBW.fresh[i])]];
   if (id === 'me') return [[T_('Crowd'), pc(CLUBW.crowd[i])], [T_('Harm from a Bad Talk'), pc(CLUBW.talk[i])]];
-  if (id === 'co') return [[T_('Sponsors and Events'), pc(CLUBW.ads[i])]];
+  if (id === 'co') return [[T_('New Sponsors and Events'), pc(CLUBW.ads[i])]];
   if (id === 'cap') return [[T_('Holds##a ground’s crowd'), clubMoneyNum(CLUBW.holds[i])], [T_('Ad Boards'), String(clubBoardsN(clubLevel(job)) + Math.max(0, i - job.ground.had))]];
   if (id === 'pitch') return [[T_('Crowd'), pc(CLUBW.pitch[i])], [T_('Knocks at Home'), pc(CLUBW.home[i])]];
   if (id === 'train') return [[T_('Growth'), pc(CLUBW.train[i])], [T_('Fading from Age 30'), pc(CLUBW.fade[i])], [T_('Knocks'), pc(CLUBW.fitter[i])]];
@@ -52964,7 +52969,7 @@ function spGo() {
   if (!spArmed) { spArmed = true; spArmAt = performance.now(); confirmArm(); renderClubSponsors(); return false; }
   if (confirmSoon()) return false;
   spArmed = false; if (!clubSponsorSign(o.id)) { renderClubSponsors(); return false; }
-  menuSound('magnet'); spAt = performance.now(); spSaid = ''; $('sp-live').textContent = T_('{0} has signed.', o.n);
+  menuSound('magnet'); spAt = performance.now(); spSaid = T_('{0} has signed.', o.n); $('sp-live').textContent = spSaid;   // said on the card too: a deal done looked like nothing had happened
   renderClubSponsors();
   return true;
 }
@@ -53832,7 +53837,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     T:CLUBT, GROUPS:CLUB_GROUPS, market:clubMarket, marketWhy:clubMarketWhy, marketLists:clubMarketLists, marketFree:clubMarketFree, marketRivals:clubMarketRivals, marketFind:clubMarketFind, marketMan:clubMarketMan, marketKeep:clubMarketKeep, marketShut:clubMarketShut, marketClean:clubMarketClean, window:clubWindow, midAt:clubMidAt, midRounds:clubMidRounds, signings:clubSignings, endGuess:clubEndGuess, wageNow:clubWageNow, hired:clubHired, site:clubSite, scoutYear:clubScoutYear, S:CLUBSP, SLOTS:CLUB_SLOTS, sponsorOffers:clubSponsorOffers, haggle:clubHaggle, dealSign:clubSponsorSign, sponsorOf:clubSponsorOf, sponsorsWhy:clubSponsorsWhy, E:CLUBE, IDEAS:CLUB_IDEAS, FUNDS:CLUB_FUNDS, ideaPick:clubIdeaPick, ideaOn:clubIdeaOn, ideaRest:clubIdeaRest, ideaMood:clubIdeaMood, fundGo:clubFundGo, fundWait:clubFundWait, fundRange:clubFundRange, eventsWhy:clubEventsWhy, ideaTap:evIdeaTap, fundTap:evFundTap, eventMoney:clubEventMoney, homesPlayed:clubHomesPlayed, sponsorsOpen:clubSponsorsOpen, sponsorsTab:spTab, sponsorsAsk:spAsk, sponsorsGo:spGo, sponsorsPick:id => { spPick = id; spArmed = false; renderClubSponsors(); }, sponsorSure:clubSponsorSure, sponsorBase:clubSponsorBase, sponsorGuess:clubSponsorGuess, sponsorEnd:clubSponsorEnd, marketShown:clubMarketShown,
     signWhy:clubSignWhy, firstFree:clubFirstFree, redAhead:clubRedAhead, sign:clubSign, bids:clubBids, bidFor:clubBidFor, bidWhy:clubBidWhy, bidAccept:clubBidAccept, bidDecline:clubBidDecline, fee:clubFee, staying:clubStaying, couldStay:clubCouldStay, normRating:clubNormRating, shareOf:clubShareOf,   // the market (src/club-market.js; Club 5)
     marketOpen:clubMarketOpen, marketTab:mkTab, marketPick:mkPickTap, marketSign:mkGo, marketState:() => ({ tab:mkView, group:mkGroup, pick:mkPick, armed:mkArmed, said:mkSaid }),   // its screen (src/ui-club-market.js)
-    HALL, hist:clubHist, histLeft:clubHistLeft, histOpen:clubHistOpen, histTab:clubHistTab, paperOpen:clubPaperOpen, paperGo:clubPaperGo,   // the club's history (src/club-history.js, src/ui-club-history.js)
+    HALL, hist:clubHist, histLeft:clubHistLeft, histOpen:clubHistOpen, histTab:clubHistTab, paperOpen:clubPaperOpen, paperPhoto:clubPaperPhoto, paperGo:clubPaperGo,   // the club's history (src/club-history.js, src/ui-club-history.js)
     W:CLUBW, STAFF:CLUB_STAFF, GROUND:CLUB_GROUND, works:clubWorks, worksWhy:clubWorksWhy, worksNew:clubWorksNew, worksRed:clubWorksRed, staffMove:clubStaffMove, staffWhy:clubStaffWhy, staffPay:clubStaffPay, build:clubBuild, buildWhy:clubBuildWhy, buildPrice:clubBuildPrice, groundNew:clubGroundNew,
     upkeep:clubUpkeep, holds:clubHolds, gate:clubGate, full:clubFull, boardsNow:clubBoardsNow, usualCrowd:clubUsualCrowd, care:clubCare, train:clubTrain, fade:clubFade, talkSoft:clubTalkSoft, rep:clubRep, scout:clubScout, scoutSure:clubScoutSure, shown:clubMarketShown, lv:clubLv,   // staff and the ground (src/club-works.js; Club 6)
     tickets:clubTickets, tixSet:clubTixSet, tixTake:clubTixTake, tixCrowd:clubTixCrowd, tixMood:clubTixMood, tixLift:clubTixLift, P:CLUBP, pairStarts:clubPairStarts, pairStep:clubPairStep, pairMood:clubPairMood, pairGame:clubPairGame, pairLost:clubPairLost, pairSay:clubPairLostSay, pairClean:clubPairClean, askNow:clubAskNow, askPick:clubAskPick, askOpen:clubAskOpen, askTap:cqPick, askRounds:clubAskRounds, askFits:clubAskFits, askMoney:clubAskMoney, askMood:clubAskMood, askStam:clubAskStam, askBog:clubAskBog, askOff:clubAskOff, askGrow:clubAskGrow, askClean:clubAskClean, askChips:cqChips, askOrder:clubAskOrder, ASKS:CLUB_ASKS, Q:CLUBQ, tixPick:wkTix, tixOpen:() => { const r = clubWorksOpen('tix'); wkTab('tix'); return r; },   // ticket prices (src/club-works.js)

@@ -37,7 +37,7 @@ function wkDoes(job, id, n) {
   if (id === 'sc') return [[T_('Academy a Year'), CLUBW.academy[i] < 3 ? '2–3' : '3'], [T_('Their Potential'), CLUBW.pot[i] ? '+' + CLUBW.pot[i] : '–'], [T_('Potential Stars'), i === 0 ? T_('A Guess') : i === 4 ? T_('Exact') : T_('Exact from {0}##an age', CLUBW.sure[i])], [T_('Players Listed'), String(CLUBW.shown[i])]];
   if (id === 'md') return [[T_('Knocks'), pc(CLUBW.knock[i])], [T_('Back Fresh after a Knock'), odds(CLUBW.fresh[i])]];
   if (id === 'me') return [[T_('Crowd'), pc(CLUBW.crowd[i])], [T_('Harm from a Bad Talk'), pc(CLUBW.talk[i])]];
-  if (id === 'co') return [[T_('Sponsors and Events'), pc(CLUBW.ads[i])]];
+  if (id === 'co') return [[T_('New Sponsors and Events'), pc(CLUBW.ads[i])]];
   if (id === 'cap') return [[T_('Holds##a ground’s crowd'), clubMoneyNum(CLUBW.holds[i])], [T_('Ad Boards'), String(clubBoardsN(clubLevel(job)) + Math.max(0, i - job.ground.had))]];
   if (id === 'pitch') return [[T_('Crowd'), pc(CLUBW.pitch[i])], [T_('Knocks at Home'), pc(CLUBW.home[i])]];
   if (id === 'train') return [[T_('Growth'), pc(CLUBW.train[i])], [T_('Fading from Age 30'), pc(CLUBW.fade[i])], [T_('Knocks'), pc(CLUBW.fitter[i])]];

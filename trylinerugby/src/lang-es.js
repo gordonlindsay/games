@@ -2747,7 +2747,7 @@ LANG_WORDS.es = {
   "Likely at Season’s End":"Previsto al final",
   "Likely after Next Season":"Previsto en un año",
   "Sponsors and events":"Patrocinio y eventos",
-  "Sponsors and Events":"Patrocinadores y eventos",
+  "New Sponsors and Events":"Patrocinadores nuevos y eventos",
   "Work finished: {0}.":"Obra terminada: {0}.",
   "Finished: {0}":"Terminado: {0}",
   "Building##under way":"En obras",

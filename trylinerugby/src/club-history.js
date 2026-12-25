@@ -79,7 +79,7 @@ function clubHistSeason(job, out) {
   const best = H.late === out.year ? null : job.pool.map(m => ({ m, t:H.yr[m.id] || [0, 0, 0] })).filter(x => clubWorth(x.t)).sort((a, b) => clubWorth(b.t) - clubWorth(a.t) || a.m.id - b.m.id)[0];
   const by = best ? best.t.map((n, i) => n*HALL.worth[i]) : [], of = by.indexOf(Math.max(...by));   // what he is named for: whichever of the three counts most for him
   H.news = { year:out.year, place:out.place, n:out.n, say:out.champion ? 'champ' : out.up ? 'up' : out.down ? 'down' : 'place',
-    top:best ? { s:hcName(best.m), pos:best.m.pos, of:CLUB_REC[of + 1], n:best.t[of] } : null, rec:clubHistNewRec(H, out.year, clubHasMoney(job)), left:null };
+    top:best ? { id:best.m.id, s:hcName(best.m), pos:best.m.pos, of:CLUB_REC[of + 1], n:best.t[of] } : null, rec:clubHistNewRec(H, out.year, clubHasMoney(job)), left:null };
   H.yr = {}; delete H.late;
 }
 /* The record of the season for the paper: one set or beaten in it, the first of these that was. */
@@ -121,7 +121,7 @@ function clubHistClean(job, c) {
   const N = job.stage === 'close' ? obj(S.news) : null, year = N && int(N.year, 1, 9999), np = N && int(N.place, 1, CLUB.max), nn = N && int(N.n, 1, CLUB.max);
   if (year && np && nn && Object.hasOwn(CLUB_PAPER, N.say)) {
     const T = obj(N.top), tn = T && int(T.n, 1, 9999), ts = tn && name(T.s), pos = ts && int(T.pos, 1, 7), Q = obj(N.rec), qn = Q && int(Q.n, 1, CLUBM.most);
-    H.news = { year, place:np, n:nn, say:N.say, top:pos && CLUB_REC.slice(1).includes(T.of) ? { s:ts, pos, of:T.of, n:tn } : null,
+    H.news = { year, place:np, n:nn, say:N.say, top:pos && CLUB_REC.slice(1).includes(T.of) ? { ...(int(T.id, 1, 1e6) ? { id:T.id } : null), s:ts, pos, of:T.of, n:tn } : null,
       rec:qn && Object.hasOwn(CLUB_REC_NAMES, Q.k) ? { k:Q.k, n:qn, ...(Q.k === 'win' ? { m:int(Q.m, 0, 999) ?? 0 } : null) } : null, left:gone(N.left) };
   }
 }

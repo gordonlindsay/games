@@ -2747,7 +2747,7 @@ LANG_WORDS.fr = {
   "Likely at Season’s End":"Prévu en fin de saison",
   "Likely after Next Season":"Prévu dans un an",
   "Sponsors and events":"Sponsors et événements",
-  "Sponsors and Events":"Sponsors et événements",
+  "New Sponsors and Events":"Nouveaux sponsors et événements",
   "Work finished: {0}.":"Travaux terminés : {0}.",
   "Finished: {0}":"Terminé : {0}",
   "Building##under way":"En travaux",

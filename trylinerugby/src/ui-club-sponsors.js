@@ -72,7 +72,7 @@ function spGo() {
   if (!spArmed) { spArmed = true; spArmAt = performance.now(); confirmArm(); renderClubSponsors(); return false; }
   if (confirmSoon()) return false;
   spArmed = false; if (!clubSponsorSign(o.id)) { renderClubSponsors(); return false; }
-  menuSound('magnet'); spAt = performance.now(); spSaid = ''; $('sp-live').textContent = T_('{0} has signed.', o.n);
+  menuSound('magnet'); spAt = performance.now(); spSaid = T_('{0} has signed.', o.n); $('sp-live').textContent = spSaid;   // said on the card too: a deal done looked like nothing had happened
   renderClubSponsors();
   return true;
 }

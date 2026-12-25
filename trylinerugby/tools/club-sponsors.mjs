@@ -79,6 +79,17 @@ const offers = j => C.SLOTS.flatMap(s => C.sponsorOffers(j, s));
   ok(fills === 12 && !bad.includes('open in the season'), 'a place left free goes to its steady offer for a season as the first game is played; nothing is signed after it');
 }
 
+// 3b. the season's end screen and the close season's tile say the same: the prize money and the sponsors' finish bonuses, both (the review of 25 Dec 2026: the end screen left the bonus out)
+{
+  const bad = []; let paid = 0;
+  for (let s = 1; s <= 12; s++) {
+    const j = fresh(s); for (const slot of C.SLOTS) C.dealSign(C.sponsorOffers(j, slot)[2].id);
+    for (const m of j.pool) m.sk = m.sk.map(x => Math.min(99, x + 25)); play(j); j.board.strikes = 0; C.hubOpen(); const said = (text('cv-body').match(/This Season ([+-]?[\d.]+[km]?)/) || [])[1], o = C.outcome(j); if (C.sponsorEnd(j, o.place, o.n)) paid++;
+    C.advance(); const want = (net(j.last) > 0 ? '+' : '') + C.moneyNum(net(j.last)); if (said !== want) bad.push(`${s}: ${said} against ${want}`);
+  }
+  ok(!bad.length && paid > 3, `the season's end says the season's money as it is booked, ${paid} finish bonuses in it${bad.length ? ': ' + bad.join('; ') : ''}`);
+}
+
 // 4. match-day ideas
 {
   const bad = new Set(); let used = 0, away = 0, crowd = 0;
@@ -171,7 +182,7 @@ const offers = j => C.SLOTS.flatMap(s => C.sponsorOffers(j, s));
   let j = fresh(81); C.hubOpen(); ok(/id="cb-sponsors"[\s\S]*?>3 to Sign</.test($('cb-card').innerHTML) && /id="cb-tix"[\s\S]*?>Pick an Idea</.test($('cb-card').innerHTML), 'the club\'s page: 3 to Sign, and Pick an Idea');
   C.sponsorsOpen(); ok(!$('s-club-sponsors').hidden && ($('sp-list').innerHTML.match(/sp-row/g) || []).length === 3 && ($('sp-side').innerHTML.match(/data-ask=/g) || []).length === 3 && /75% chance/.test(text('sp-side')), 'three offers, and Ask for More with its odds');
   C.sponsorsPick('shirt1'); const r = C.sponsorsAsk(0), y = C.sponsorOffers(j, 'shirt').find(o => o.id === 'shirt1').hag; ok(r && new RegExp(y === 1 ? 'They said yes: \\+10%' : 'They said no').test(text('sp-side')) && !/data-ask=/.test($('sp-side').innerHTML), 'the answer in the asks\' place');
-  now += 5000; ok(C.sponsorsGo() === false && /Tap Again to Sign/.test(text('sp-side')) && !C.sponsorOf(j, 'shirt') && C.sponsorsGo() === true && C.sponsorOf(j, 'shirt') && !/sp-go/.test($('sp-side').innerHTML), 'Sign asks again, then it is done');
+  now += 5000; ok(C.sponsorsGo() === false && /Tap Again to Sign/.test(text('sp-side')) && !C.sponsorOf(j, 'shirt') && C.sponsorsGo() === true && C.sponsorOf(j, 'shirt') && !/sp-go/.test($('sp-side').innerHTML), 'Sign asks again, then it is done'); ok(/has signed\./.test(text('sp-side')), 'and said on the card');
   C.hubOpen(); ok(/2 to Sign/.test($('cb-card').innerHTML), 'two left'); H.sim(); C.hubOpen(); ok(/a Season</.test($('cb-card').innerHTML.replace(/<svg[\s\S]*?<\/svg>/g, '')), 'then what they bring a season'); C.sponsorsOpen(); ok(!/data-ask=|sp-go/.test($('sp-side').innerHTML), 'nothing to sign in the season');
   C.worksOpen('tix'); ok($('wk-title').textContent === 'Match Day' && C.worksState().tab === 'ideas' && ($('wk-tix').innerHTML.match(/data-idea=/g) || []).length === 5 && $('wk-shut').hidden, 'Match Day opens on the ideas while there is one to pick'); C.ideaTap('barbecue'); ok(/data-idea="barbecue" aria-pressed="true"/.test($('wk-tix').innerHTML) && /Barbecue: Next Home Game/.test($('wk-live').textContent), 'picked, and said');
   C.worksOpen('tix'); ok(C.worksState().tab === 'tix', 'then on the tickets'); C.worksTab('funds'); ok(C.fundTap('quiz') === false && /Tap Again to Hold It/.test(text('wk-tix')) && !j.funded && C.fundTap('quiz') === true && /Quiz Night raised/.test(text('wk-tix')) && /Done This Season/.test(text('wk-tix')), 'an event asks again, is held, and says what it raised');

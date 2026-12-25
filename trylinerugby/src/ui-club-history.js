@@ -45,12 +45,16 @@ function hlHall(job) {
 const clubPaperWaiting = job => job.stage === 'close' && !!(job.hist && job.hist.news);
 function clubPaperOpen(sound = false) {
   cpAt = performance.now(); renderClubPaper(); careerShow('s-club-paper');
-  drawPressPortrait($('cp-paper'), { photo:clubPaperPhoto(clubJob) });
+  if (squadFacesOn()) drawPressPortrait($('cp-paper'), { photo:clubPaperPhoto(clubJob) });
   if (sound) menuSound('press');
 }
-/* The picture: the season's top player in the club's kit, with the skin and hair that shirt has on the pitch (lookOf, src/looks.js). */
+/* The picture: the season's top player, with the face his team sheet has (squadFaceOf, src/squad-face.js); a paper saved before it kept his id, the
+   skin and hair that shirt has on the pitch (lookOf, src/looks.js). An adult's photo: on Juniors, Minis and the Kids level the club's shirt stands
+   there, as on the team sheet (squadFacesOn). */
 function clubPaperPhoto(job) {
   const N = clubHist(job).news, me = clubSide(job), n = N.top ? N.top.pos : 7, name = String(me.key || me.name || me.id), h = lookHash(name), deal = tag => (Math.floor(lookDeal(name, tag, n)*6/7) + h) % 6;
+  const id = N.top && N.top.id, f = id ? squadFaceOf(hcMan(job, id) || { id }, job) : null;
+  if (f) return { ...pressPortrait(me, { g:job.cat === 'women' ? 1 : 0, skin:0, hair:f.hair }, n, N.top.s), cell:f.cell };
   return pressPortrait(me, { g:job.cat === 'women' ? 1 : 0, skin:deal('skin'), hair:deal('hair') }, n, N.top ? N.top.s : '');
 }
 function renderClubPaper() {
@@ -61,7 +65,7 @@ function renderClubPaper() {
     + (N.top ? hlRow(T_('Top Player'), esc(N.top.s), esc(hlCount(N.top.of, N.top.n))) : '')
     + (rec ? hlRow(T_('New Record'), rec, num) : '')
     + (N.left ? hlRow(T_('Left the Club##a player who has gone'), esc(N.left.s), esc(TN_(N.left.g, '{0} game for you', '{0} games for you'))) : '');
-  $('cp-paper').innerHTML = `<p class="cp-mast">The Touchline Gazette</p><div class="cp-photo" style="--club:${P.kit};--stripe:${P.trim}"><canvas class="press-model" width="380" height="252" aria-hidden="true"></canvas>${N.top ? `<span>${esc(N.top.s)} · #${N.top.pos}</span>` : ''}</div>`
+  $('cp-paper').innerHTML = `<p class="cp-mast">The Touchline Gazette</p><div class="cp-photo" style="--club:${P.kit};--stripe:${P.trim}">${squadFacesOn() ? '<canvas class="press-model" width="380" height="252" aria-hidden="true"></canvas>' : `<div class="cp-kit">${careerShirt(me, N.top ? N.top.pos : null, 'big')}</div>`}${N.top ? `<span>${esc(N.top.s)} · #${N.top.pos}</span>` : ''}</div>`
     + `<div class="cp-story"><h2 id="cp-title">${esc(T_(CLUB_PAPER[N.say], side, ordinal(N.place)))}</h2><ul>${rows}</ul></div>`;
 }
 function clubPaperGo() { if (!clubJob) return; clubHistRead(clubJob); save(); clubHubOpen(true); }
