@@ -1,5 +1,7 @@
-# The browser halves of the checks and the walk through every screen in five languages. tryline-ios.yml's gameplay job runs every suite
-# without a browser; one machine would take over an hour for these, so they are dealt out and run side by side.
+# The browser halves of the checks, dealt out to nine machines side by side. tryline-ios.yml's gameplay jobs run every suite without a browser.
+# On a pull request they draw the game in English alone (the owner, 25 Dec 2026: "focus on English. We can run heavy rebuild for other languages
+# once the game is fully ready"). Run by hand (Actions, Tryline browser checks, Run workflow) they draw it in all five languages, every phrase
+# must have its French, Spanish, Italian and Japanese lines, and every screen is walked in each: do that before a release.
 name: Tryline browser checks
 
 on:
@@ -26,6 +28,8 @@ jobs:
     name: ${{ matrix.name }}
     runs-on: ubuntu-24.04
     timeout-minutes: 40
+    env:
+      ALL_LANGS: ${{ github.event_name == 'workflow_dispatch' && '1' || '' }}   # tools/langs.mjs
     strategy:
       fail-fast: false
       matrix:
@@ -64,6 +68,7 @@ jobs:
           exit $failed
 
   languages:
+    if: github.event_name == 'workflow_dispatch'   # about 25 minutes each
     name: 'every screen: ${{ matrix.lang }}'
     runs-on: ubuntu-24.04
     timeout-minutes: 40
@@ -80,6 +85,8 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/shots" --no-audit --no-fund playwright@1.59.1
           "$RUNNER_TEMP/shots/node_modules/.bin/playwright" install --with-deps chromium
-      - name: Walk every screen in it, against English
+      - name: Every phrase has its lines, and every screen walked in it, against English
         working-directory: trylinerugby
-        run: NODE_PATH="$RUNNER_TEMP/shots/node_modules" node tools/lang-screens.mjs --lang ${{ matrix.lang }}
+        run: |
+          ALL_LANGS=1 node tools/lang.mjs
+          NODE_PATH="$RUNNER_TEMP/shots/node_modules" node tools/lang-screens.mjs --lang ${{ matrix.lang }}

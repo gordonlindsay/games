@@ -3,7 +3,9 @@
 //   node tools/lang.mjs              the checks
 //   node tools/lang.mjs --list       every phrase as JSON, with where it is used, for a translator
 //   node tools/lang.mjs --missing    the phrases each language still needs
+//   ALL_LANGS=1 node tools/lang.mjs  a phrase with no line is a failure, as before a release (English first until then: tools/langs.mjs)
 import fs from 'node:fs';
+import { ALL_LANGS } from './langs.mjs';
 import { LEAGUE_NAMES } from '../../app/scripts/standalone.mjs';
 const at = f => new URL('../' + f, import.meta.url), read = f => fs.readFileSync(at(f), 'utf8');
 export const CODES = ['fr', 'es', 'it', 'ja'];
@@ -60,6 +62,7 @@ async function main() {
   const T = await scanGame(), W = T.lang.WORDS, args = process.argv.slice(2);
   if (args.includes('--list')) { console.log(JSON.stringify([...phrases].map(([k, w]) => [k, [...w]]), null, 0).replace(/\],\[/g, '],\n[')); return; }
   if (args.includes('--missing')) { for (const c of CODES) { const miss = [...phrases.keys()].filter(k => !Object.hasOwn(W[c] || {}, k)); console.log(c + ' ' + miss.length); if (args.includes(c)) console.log(miss.join('\n')); } if (problems.length) console.log(problems.join('\n')); return; }
+  const waiting = new Set(), old = new Set();              // English first (tools/langs.mjs): a new phrase may wait for its lines, and a line outlive its phrase, until ALL_LANGS=1
   let n = 0; const ok = (c, m) => { n++; if (!c) { console.error('FAIL: ' + m); process.exitCode = 1; } };
   for (const p of problems) ok(false, p);
   ok(phrases.size > 1200, 'the phrases were found: ' + phrases.size);
@@ -67,9 +70,9 @@ async function main() {
   for (const [l] of T.lang.LANGS) if (l !== 'en') { const all = [...read(`src/lang-${l}.js`).matchAll(/^\s*("(?:\\.|[^"\\])*"):/gm)].map(m => m[1]), twice = all.filter((k, i) => all.indexOf(k) !== i); ok(all.length > 1200 && !twice.length, `${l}: no phrase has two lines${twice.length ? ': ' + twice.slice(0, 4).join(', ') : ''}`); }
   for (const c of CODES) {
     const w = W[c] || {};
-    for (const k of phrases.keys()) ok(Object.hasOwn(w, k), c + ' has no line for: ' + k);
+    for (const k of phrases.keys()) if (ALL_LANGS || Object.hasOwn(w, k)) ok(Object.hasOwn(w, k), c + ' has no line for: ' + k); else waiting.add(k);
     for (const [k, v] of Object.entries(w)) {
-      ok(phrases.has(k), c + ' has a line nothing shows: ' + k);
+      if (ALL_LANGS || phrases.has(k)) ok(phrases.has(k), c + ' has a line nothing shows: ' + k); else old.add(k);
       ok(typeof v === 'string' && v.trim() === v && v !== '', c + ' is empty or has loose spaces: ' + k);
       ok(holes(k) === holes(v), c + ' changes the places of: ' + k);
       ok(!/[<>"]|##|—|&[a-z]+;/.test(v), c + ' has something a screen cannot show: ' + k);
@@ -79,7 +82,7 @@ async function main() {
   }
   await behaviour(T, ok);
   sideLines(T, ok);
-  console.log(`Languages: ${n} checks, ${process.exitCode ? 'FAILED' : 'all checks passed'}. ${phrases.size} phrases in ${CODES.length} languages.`);
+  console.log(`Languages: ${n} checks, ${process.exitCode ? 'FAILED' : 'all checks passed'}. ${phrases.size} phrases in ${CODES.length} languages${waiting.size ? `; ${waiting.size} wait for their lines (--missing)` : ''}${old.size ? `; ${old.size} with lines are no longer shown` : ''}.`);
 }
 /* What the languages must never do: move a match, or get into a save, a side's data or a name someone typed. */
 async function behaviour(T, ok) {

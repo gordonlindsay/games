@@ -6,6 +6,7 @@
 // professional sides, the ladder and its group keys, Championship and Career, and the game with WORLD off exactly as before them.
 // The screens are tools/lang-screens.mjs's (team picker scenes); the iPhone names app/scripts/check-standalone.mjs's.
 // node tools/world.mjs   Exits 1 on any failure.
+import { langs } from './langs.mjs';
 process.env.SEED ??= '41';
 const { T } = await import('./harness.mjs');
 import fs from 'node:fs';
@@ -157,7 +158,7 @@ async function browserChecks() {
   const base = `http://127.0.0.1:${server.address().port}/index.html`;
   const UNION = { en:'ENG', fr:'FRA', es:'ESP', it:'ITA', ja:'JPN' };
   try {
-    for (build of iphone ? ['web', 'iphone'] : ['web']) for (const lang of ['en', 'fr', 'es', 'it', 'ja']) for (const [w, h] of [[844, 390], [667, 375], [568, 320]]) {
+    for (build of iphone ? ['web', 'iphone'] : ['web']) for (const lang of langs(['en', 'fr', 'es', 'it', 'ja'])) for (const [w, h] of [[844, 390], [667, 375], [568, 320]]) {
       const at = `${build === 'iphone' ? 'iPhone ' : ''}${lang} ${w}x${h}`;
       const SAVE = { settings:{ tut:['past', 'pass', 'tackle', 'block', 'scrum', 'lineout', 'goal', 'drop', 'maul'], coach:false, played:5, myClub:'BEZ', myNat:'FRA', ...(lang === 'en' ? {} : { lang }), union:UNION[lang] }, profile:{ age:'adult', gender:'male', look:null } };
       const ctx = await browser.newContext({ viewport:{ width:w, height:h }, hasTouch:true });

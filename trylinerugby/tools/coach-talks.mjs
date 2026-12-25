@@ -22,6 +22,7 @@
 //  11. (25 Dec 2026) the talks as scenes: at least three for each state at half time, the reasons a full time is worth a talk, about one match in
 //      three for a nation and a club, and a talk owed asked once after a reload
 // node tools/coach-talks.mjs        (SEED=11 unless set; VERBOSE=1 lists every check; NO_BROWSER=1 skips part 10). Exits 1 on any failure.
+import { langs } from './langs.mjs';
 process.env.SEED ??= '11';
 import fs from 'node:fs';
 const { T, reseed, bot } = await import('./harness.mjs');
@@ -374,7 +375,7 @@ const maxGap = (a, b) => Math.max(...KEYS.map(k => Math.abs(a[k] - b[k])));
   ok(!plain.some(p => GENDER.test(p)), `nothing gendered${plain.filter(p => GENDER.test(p)).map(p => ': ' + p).join('')}`);
   ok(!plain.some(p => /\u2014/.test(p)), 'no em dash');
   ok(plain.includes('From Your Coaching: {0}') && !plain.some(p => /coaching bonus/i.test(p)), 'the line is "From Your Coaching", never a bonus');
-  for (const code of ['fr', 'es', 'it', 'ja']) {
+  for (const code of langs(['fr', 'es', 'it', 'ja'])) {
     const src = read(`src/lang-${code}.js`), miss = NEW.filter(p => !src.includes(JSON.stringify(p) + ':'));
     ok(!miss.length, `${code}: every new phrase translated${miss.length ? ' (missing ' + miss.join(', ') + ')' : ''}`);
   }
@@ -579,7 +580,7 @@ await (async () => {
         const top = pool.filter(m => m.dc.some(Boolean)).sort((a, b) => b.dc.filter(Boolean).length - a.dc.filter(Boolean).length)[0];
         const syn = pool.find(m => m.age > 21 && m.age < 27 && m !== top && !m.alt) || pool[1];
         syn.dl = [3, 2, 4, 1, 2]; syn.dc = [1, 1, 1, 1, 0]; syn.alt = syn.pos === 7 ? 6 : 7;
-        for (const lang of ['en', 'fr', 'es', 'ja']) {
+        for (const lang of langs(['en', 'fr', 'es', 'ja'])) {
           T.lang.set(lang); T.lang.page && T.lang.page();
           for (const m of [top, syn]) {
             HC.manOpen(m.id, { to:'close' });

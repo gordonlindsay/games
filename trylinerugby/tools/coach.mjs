@@ -15,6 +15,7 @@
 // section 9a is the national job's, unchanged (no money anywhere in it); section 9b is club mode's (its money words allowed, everything
 // that would sell it, reward it or show a real currency refused, and club money kept away from the store).
 // node tools/coach.mjs            (SEED=11 unless set; VERBOSE=1 lists every check)
+import { langs } from './langs.mjs';
 process.env.SEED ??= '11';
 import fs from 'node:fs';
 const { T, reseed, bot } = await import('./harness.mjs');
@@ -804,7 +805,7 @@ function playTest(real, kicker) {
     const ui = read('src/ui-coach.js');
     ok(!/>C<\/button>|data-c="/.test(ui) && /K_\('Growing'\)/.test(ui) && /K_\('Prime'\)/.test(ui) && /K_\('Declining'\)/.test(ui) && /T_\('\{0\} \{1\}, needs \{2\}'/.test(ui), 'the sheet\'s words: no C, the stage Growing, Prime or Declining, a close skill "Kicking 92, needs 95"');
     ok(!/\b(his|him|man)\b/i.test([...ui.matchAll(/\b(?:K_|T_|TN_)\(\s*'((?:\\.|[^'])*)'/g)].map(m => m[1].replace(/##.*/, '')).filter(p => /Key|Captain|sheet|skill|young|Made/.test(p)).join('\n')), 'the Key and the sheet in words for a men\'s side and a women\'s alike');
-    const LANGS = ['fr', 'es', 'it', 'ja'].map(l => read(`src/lang-${l}.js`));
+    const LANGS = langs(['fr', 'es', 'it', 'ja']).map(l => read(`src/lang-${l}.js`));
     const mine = ['Make Captain', 'Today {0}', 'How the {0} Is Made', 'Special Skills', '{0} {1}, needs {2}', 'Growing', 'Prime', 'Declining', 'Key', 'Rename', 'Player Sheet: {0}'];
     ok(mine.every(p => LANGS.every(f => f.includes(JSON.stringify(p) + ':'))), 'each of them in French, Spanish, Italian and Japanese (tools/lang.mjs checks every phrase)');
   }
@@ -1330,7 +1331,7 @@ await (async () => {
     }
     // (21 Dec 2026, the review of Head Coach v2) a man's sheet with the most on it, a tighthead at hooker, out of form, Tired and with a second
     // shirt, scrolled at 568x320 in every language (Make Captain below the fold in English) and at 667x375 in Spanish: now it fits, in all five
-    for (const lang of ['en', 'fr', 'es', 'it', 'ja']) for (const [w, h] of [[568, 320], [667, 375]]) {
+    for (const lang of langs(['en', 'fr', 'es', 'it', 'ja'])) for (const [w, h] of [[568, 320], [667, 375]]) {
       const ctx = await browser.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:1, isMobile:true, hasTouch:true, serviceWorkers:'block' });
       const page = await ctx.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message));
       const save = { settings:{ ...SAVE.settings, ...(lang === 'en' ? null : { lang, union:{ fr:'FRA', es:'ESP', it:'ITA', ja:'JPN' }[lang] }) } };
@@ -1352,7 +1353,7 @@ await (async () => {
     // (21 Dec 2026, the review of Head Coach v2) small text: the Captain armband was 9px everywhere; the hub's VICTORIA and DERROTA (Spanish)
     // and Squad Day's TALLONATORE (Italian) went to 9px at 667x375; and the shirt's star was read out as "Atout: Plaquage" with an English
     // colon. Now nothing in Head Coach is under 10px, and the star's name is read in the language's own way (Atout : ...)
-    for (const lang of ['en', 'fr', 'es', 'it', 'ja']) for (const [w, h] of [[667, 375], [568, 320]]) {
+    for (const lang of langs(['en', 'fr', 'es', 'it', 'ja'])) for (const [w, h] of [[667, 375], [568, 320]]) {
       const ctx = await browser.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:1, isMobile:true, hasTouch:true, serviceWorkers:'block' });
       const page = await ctx.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message));
       const save = { settings:{ ...SAVE.settings, ...(lang === 'en' ? null : { lang, union:{ fr:'FRA', es:'ESP', it:'ITA', ja:'JPN' }[lang] }) } };
@@ -1382,7 +1383,7 @@ await (async () => {
     // (21 Dec 2026, the review of Head Coach v2) Quit in a played Test armed as "Tap Again to Quit", though a second tap does not throw the
     // Test away: it is finished without you from the score as it stands. Now the armed button says so, fits 568x320 in every language, and
     // the second tap brings the result, Finished without you, with the Test counted
-    for (const lang of ['en', 'fr', 'es', 'it', 'ja']) {
+    for (const lang of langs(['en', 'fr', 'es', 'it', 'ja'])) {
       const ctx = await browser.newContext({ viewport:{ width:568, height:320 }, deviceScaleFactor:1, isMobile:true, hasTouch:true, serviceWorkers:'block' });
       const page = await ctx.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message));
       const save = { settings:{ ...SAVE.settings, ...(lang === 'en' ? null : { lang, union:{ fr:'FRA', es:'ESP', it:'ITA', ja:'JPN' }[lang] }) } };
@@ -1407,7 +1408,7 @@ await (async () => {
     // (21 Dec 2026, the review of Head Coach v2) Skip Ahead's summary over five years showed only the last six windows (Year 1 and 2 left
     // out), a World Cup's place blank, trophies as "Championship 5", and its records cut to 9px in French at 568x320. Now a year a row: every
     // year of the skip, how the World Cup ended, "Championship (Years 2, 5)", 12px or more and no scroll, in all five languages
-    for (const lang of ['en', 'fr', 'es', 'it', 'ja']) for (const [w, h] of [[568, 320], [667, 375], [844, 390]]) {
+    for (const lang of langs(['en', 'fr', 'es', 'it', 'ja'])) for (const [w, h] of [[568, 320], [667, 375], [844, 390]]) {
       const ctx = await browser.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:1, isMobile:true, hasTouch:true, serviceWorkers:'block' });
       const page = await ctx.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message));
       const save = { settings:{ ...SAVE.settings, ...(lang === 'en' ? null : { lang, union:{ fr:'FRA', es:'ESP', it:'ITA', ja:'JPN' }[lang] }) } };
@@ -1434,7 +1435,7 @@ await (async () => {
     // the French one 5px over at 568x320, and more than half of the seeds there scrolled, up to 52px, before that. Eight nations by eight
     // seeds, long names, trophies and all; the fullest there can be (six years, every trophy, twelve-letter names, every line, no stop, one,
     // and all four at once); and a club's; at 12px or more, every trophy and year there, every name shown or counted
-    for (const lang of ['en', 'fr', 'es', 'it', 'ja']) for (const [w, h] of [[568, 320], [667, 375]]) {
+    for (const lang of langs(['en', 'fr', 'es', 'it', 'ja'])) for (const [w, h] of [[568, 320], [667, 375]]) {
       const ctx = await browser.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:1, isMobile:true, hasTouch:true, serviceWorkers:'block' });
       const page = await ctx.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message));
       const save = { settings:{ ...SAVE.settings, ...(lang === 'en' ? null : { lang, union:{ fr:'FRA', es:'ESP', it:'ITA', ja:'JPN' }[lang] }) } };

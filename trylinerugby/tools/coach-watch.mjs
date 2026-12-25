@@ -36,6 +36,7 @@
 //      the dots and the momentum bar jump with reduced motion; the phone turned upright, the focus lost or the page hidden stops it till
 //      Resume; no page errors
 // node tools/coach-watch.mjs        (SEED=11 unless set; VERBOSE=1 lists every check; NO_BROWSER=1 skips part 11). Exits 1 on any failure.
+import { langs } from './langs.mjs';
 process.env.SEED ??= '11';
 import fs from 'node:fs';
 const { T, reseed, fire, fireDoc } = await import('./harness.mjs');
@@ -521,7 +522,7 @@ const until = (f, max = 20000) => { for (let i = 0; i < max && U.watchState() &&
   ok(!plain.some(p => MONEY.test(p)), `no money word${plain.filter(p => MONEY.test(p)).map(p => ': ' + p).join('')}`);
   ok(!plain.some(p => GENDER.test(p)), `nothing gendered${plain.filter(p => GENDER.test(p)).map(p => ': ' + p).join('')}`);
   ok(!words.some(p => /\u2014/.test(p)), 'no em dash');
-  for (const code of ['fr', 'es', 'it', 'ja']) {
+  for (const code of langs(['fr', 'es', 'it', 'ja'])) {
     const W = T.lang.WORDS[code] || {}, miss = words.filter(p => !Object.hasOwn(W, p));
     ok(!miss.length, `${code}: every phrase translated${miss.length ? ' (missing ' + miss.join(', ') + ')' : ''}`);
     ok(!Object.entries(W).some(([k, v]) => words.includes(k) && /\u2014/.test(v)), `${code}: no em dash in them`);

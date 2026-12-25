@@ -7,6 +7,7 @@
 // of every state at 844x390, 667x375, 844x340, 667x320 and 568x320.   node tools/home.mjs   Exits 1 on any failure.
 // GAME=/path/to/index.html HOME_PRINT=1 node tools/home.mjs prints section 0's fingerprint for that build and stops: how BASE was pinned.
 // CLUB_RATED=off HOME_PRINT=1 node tools/home.mjs prints it with no club rated from PR #14's tables: the proof behind the last re-pin.
+import { langs } from './langs.mjs';
 process.env.SEED ??= '61';
 // Home navigation's historical fingerprints use the original set-piece balance.
 if (!process.env.HOME_PRINT) process.env.DIFF ??= JSON.stringify({
@@ -1166,7 +1167,7 @@ async function browserChecks() {
       // row Commentary's switch was out of its button at 568x320 in four languages and Comentarios ran under the badge at 667x375, and this
       // pass had only measured one player, whose badge is hidden). From 660px down with the badge the switch sits under its word
       const foot = [];
-      for (const two of [false, true]) for (const lang of ['en', 'fr', 'es', 'it', 'ja']) {
+      for (const two of [false, true]) for (const lang of langs(['en', 'fr', 'es', 'it', 'ja'])) {
         const lp = await ctx.newPage(); lp.on('pageerror', e => errors.push(lang + ': ' + e.message));
         await lp.addInitScript(([s, two]) => { try {
           localStorage.setItem('tryline.v1', JSON.stringify(two ? { ...s, who:'p1', profile:{ age:'adult', gender:null, look:null, name:'Alexandra-Lo' } } : s));

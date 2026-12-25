@@ -17,6 +17,7 @@
 //     write its game over the new one's); 18. a long name (twelve wide letters, twelve kana) whole on Who's Playing? in every language
 // Each launch of the game it needs runs in a Node process of its own (--page), as a reload gives a page of its own: nothing of one
 // player's can be left in the next one's globals there. node tools/players.mjs   Exits 1 on any failure.
+import { langs } from './langs.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -893,7 +894,7 @@ await (async () => {
       const t = g.getBoundingClientRect(), pad = n => parseFloat(k[n]) || 0;
       return { t:e.textContent, cut:t.width > r.width - pad('paddingLeft') - pad('paddingRight') + 0.01, low:t.top < r.top - 0.01 || t.bottom > r.bottom + 0.01, px, lines:Math.round((r.height - pad('paddingTop') - pad('paddingBottom'))/(parseFloat(k.lineHeight) || px)), w:+t.width.toFixed(2), room:+(r.width - pad('paddingLeft') - pad('paddingRight')).toFixed(2) };
     });
-    for (const lang of ['en', 'fr', 'es', 'it', 'ja']) for (const [w, h, n] of [[568, 320, 3], [667, 320, 3], [667, 375, 3], [736, 414, 3], [844, 340, 3], [844, 390, 3], [568, 320, 6], [667, 375, 6], [736, 414, 6]]) {
+    for (const lang of langs(['en', 'fr', 'es', 'it', 'ja'])) for (const [w, h, n] of [[568, 320, 3], [667, 320, 3], [667, 375, 3], [736, 414, 3], [844, 340, 3], [844, 390, 3], [568, 320, 6], [667, 375, 6], [736, 414, 6]]) {
       const c = await browser.newContext({ viewport:{ width:w, height:h } }); await c.addInitScript(PERSON);
       const p = await c.newPage(); await p.goto(base, { waitUntil:'load' });
       const more = lang === 'en' ? {} : { lang, union:{ fr:'FRA', es:'ESP', it:'ITA', ja:'JPN' }[lang] }, m = {}, list = [];
@@ -941,7 +942,7 @@ await (async () => {
     }
     // every width a phone in landscape may be, 568 to 932 in 4s, at six heights, the page turned and fitted again as it goes (resize): the
     // widest names in English and in Japanese, three players and six, none drawn wider than its box, none under 12px
-    for (const [lang, n] of [['en', 3], ['en', 6], ['ja', 3], ['ja', 6]]) for (const h of [320, 340, 375, 390, 414, 430]) {
+    for (const [lang, n] of langs([['en', 3], ['en', 6], ['ja', 3], ['ja', 6]])) for (const h of [320, 340, 375, 390, 414, 430]) {
       const c = await browser.newContext({ viewport:{ width:568, height:h } }); await c.addInitScript(PERSON);
       const p = await c.newPage(); await p.goto(base, { waitUntil:'load' });
       const more = lang === 'en' ? {} : { lang, union:'JPN' }, m = {}, list = [];

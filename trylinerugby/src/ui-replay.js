@@ -57,7 +57,7 @@ function dayShowReplay(watch) {                            // list: the clips to
 function dayReelPlay() {                                   // half time or full time has just come up (endHalf, finishMatch)
   const d = dayCurrent();
   if (!d || dayWatching() || !settings.presentation || M.phase !== 'break' || $('m-break').hidden || document.hidden) return false;
-  const list = (d.reel || []).flatMap((c,i) => dayIsTry(c) && !(M.golden && c === d.shown) ? [i] : []);   // a Golden Try of yours was replayed the moment before: not the same clip twice running
+  const list = (d.reel || []).flatMap((c,i) => dayIsTry(c) && !(c === d.shown && c.period === 'ET') ? [i] : []);   // a Golden Try of yours was replayed the moment before: not the same clip twice running (your last try in normal time, their Golden Try after it, is still in)
   if (!list.length) return false;
   daySilence();                                            // the half's own call waits for the screen (dayStopReplay)
   dayShowReplay({ list, all:true, auto:true });

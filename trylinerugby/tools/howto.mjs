@@ -6,6 +6,7 @@
 // scroll at 844x390 and 667x375, touch and desk, with an iPhone's insets too, and at 640x360, 740x360, an iPhone X's 812x375 and a
 // controller on a Pro Max's 926x428; nothing over anything; the keyboard and a controller reach Back to Menu.
 //   node tools/howto.mjs   Exits 1 on any failure.
+import { langs } from './langs.mjs';
 process.env.SEED ??= '5';
 const { T } = await import('./harness.mjs');
 import fs from 'node:fs';
@@ -155,7 +156,7 @@ async function browserChecks() {
   };
   try {
     // the other four languages, whose words are longer (24 Dec 2026: only English was measured, and Spanish ran under Sprint and Pause)
-    await Promise.all([['fr', 'FRA'], ['es', 'ESP'], ['it', 'ITA'], ['ja', 'JPN']].map(async ([lang, union]) => { for (const [w, h] of [[844, 390], [667, 375], [568, 320]]) for (const desk of [false, true]) {
+    await Promise.all(langs([['fr', 'FRA'], ['es', 'ESP'], ['it', 'ITA'], ['ja', 'JPN']]).map(async ([lang, union]) => { for (const [w, h] of [[844, 390], [667, 375], [568, 320]]) for (const desk of [false, true]) {
       const ctx = await browser.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:1, hasTouch:!desk, isMobile:!desk, serviceWorkers:'block' }), page = await ctx.newPage();
       await page.addInitScript(u => { try { localStorage.setItem('tryline.v1', JSON.stringify({ settings:{ union:u } })); } catch (e) { /* no storage */ } }, union);
       await page.goto(base + 'index.html'); await page.waitForFunction(() => window.__tryline && window.__tryline.debug, null, { timeout:10000 }); await page.evaluate(() => document.fonts.ready);

@@ -11,6 +11,7 @@
 //   7. a damaged save's card is put right or dropped, never thrown on; nothing of it in the save of a match played, simmed or watched through
 //   in Chromium (TRYLINE_PLAYWRIGHT=1), at 844x390 and 667x375, by taps: a match kicked off, the page closed, opened, loaded again; in French opened once
 // node tools/left-card.mjs       (VERBOSE=1 lists every check)
+import { langs } from './langs.mjs';
 import fs from 'node:fs';
 process.env.SEED ??= '7';
 const { T } = await import('./harness.mjs');
@@ -91,7 +92,7 @@ club(); walk('a club, two seasons', true, j => (j.stage === 'done' ? C.advance()
 // 5. another language in between
 {
   const was = T.lang.get(), bad = [], j = nation({ seed:3 }), at = canon(j);
-  for (const l of ['fr', 'es', 'it', 'ja', 'en']) {
+  for (const l of langs(['fr', 'es', 'it', 'ja', 'en'])) {
     H.set(H.clean(JSON.parse(at))); T.lang.set(l); const want = H.ahead(H.get()).label; T.lang.set(l === 'en' ? 'fr' : 'en'); leave(H.get()); load(); T.lang.set(l); load(); H.hub();
     if (!H.last() || H.last().label !== want || !$('hr-eyebrow').textContent.includes(want)) bad.push(`${l}: ${H.last() && H.last().label} for ${want}`); $('hr-go').click();
   }

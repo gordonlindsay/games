@@ -2721,7 +2721,7 @@ LANG_WORDS.fr = {
   "Quiz Night":"Soirée quiz",
   "Sponsored Run":"Course solidaire",
   "Shirt Auction":"Enchères de maillots",
-  "Pick an Idea":"Choisis une idée",
+  "Pick an Idea":"Idée à choisir",
   "No home game left this season.":"Plus de match à domicile cette saison.",
   "Bigger Crowd":"Plus de public",
   "Again in {0} Home Game":"De nouveau dans {0} match à domicile",
