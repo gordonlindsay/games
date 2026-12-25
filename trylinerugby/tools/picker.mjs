@@ -7,6 +7,7 @@
 // 844x390, 667x375, 844x340, 667x320 and 568x320 with no scroll and every target 44px or more, each place's form of the areas' names, the
 // keyboard, a controller and the lift's hint, a finger's swipe, and reduced motion.
 // node tools/picker.mjs
+import { mine, firstPart } from './langs.mjs';
 import { unwrapped } from './source.mjs';
 import fs from 'node:fs';
 import http from 'node:http';
@@ -914,7 +915,7 @@ async function browserChecks() {
     return out;
   };
   try {
-    for (const [w, h] of SIZES) {
+    for (const [w, h] of mine(SIZES)) {
       const at = `${w}x${h}`;
       for (const reduce of [false, true]) {
         if (reduce && w !== 667) continue;
@@ -1713,7 +1714,7 @@ async function browserChecks() {
     // when selecting teams unless I press keyboard as it smothers the screen". Neither the icon nor either group button puts the focus in the
     // field, whether tapped, tapped as iOS reports it (a touch pointerdown, then a click whose pointerType is "mouse", "" or a plain
     // MouseEvent's none), or clicked with a mouse (an iPad's trackpad); a tap on the field does, and a key (a tablet's keyboard) still does
-    {
+    if (firstPart) {
       const ctx = await browser.newContext({ viewport:{ width:844, height:390 }, hasTouch:true, isMobile:true });
       await ctx.addInitScript(s => { try { localStorage.setItem('tryline.v1', s); } catch (e) { /* none */ } }, JSON.stringify(SAVE));
       const page = await ctx.newPage();
@@ -1759,7 +1760,7 @@ async function browserChecks() {
     // the arrows between and beside the five sizes (a computer's small window): at 620 wide and under, at any height, the card's chevrons
     // hidden as at 568x320 (with the sides framed, 600x400 say, their targets ran 4px off the screen and onto the other side's across the
     // V); just over it, framed and unframed, shown, every point of each target its own and on the screen
-    for (const [w, h] of [[600, 400], [620, 400], [640, 400], [640, 340]]) {
+    if (firstPart) for (const [w, h] of [[600, 400], [620, 400], [640, 400], [640, 340]]) {
       const at = `${w}x${h}`, narrow = w <= 620;
       const ctx = await browser.newContext({ viewport:{ width:w, height:h }, hasTouch:true });
       await ctx.addInitScript(s => { try { localStorage.setItem('tryline.v1', s); } catch (e) { /* none */ } }, JSON.stringify(SAVE));
@@ -1773,7 +1774,7 @@ async function browserChecks() {
       await ctx.close();
     }
     // a computer (a mouse, no touch): a click on the icon opens the Filter with the field focused, to type at once
-    {
+    if (firstPart) {
       const ctx = await browser.newContext({ viewport:{ width:844, height:390 } });
       await ctx.addInitScript(s => { try { localStorage.setItem('tryline.v1', s); } catch (e) { /* none */ } }, JSON.stringify(SAVE));
       const page = await ctx.newPage();
