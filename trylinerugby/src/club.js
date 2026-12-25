@@ -165,7 +165,7 @@ function clubSheetCover(job, s) {
 function clubSeasonOpen(job) {
   hcRest(job.pool); clubSquadSync(job);
   job.kids = hcKidsOn(); job.sheet = null; delete job.away; job.round = 0; job.mine = {}; job.live = null; job.report = null; job.offers = null;
-  job.stage = 'tests'; job.eg = 1;                     // this season's other results by the gap as your own games have it (clubResult)
+  job.stage = 'tests'; job.eg = 2;                     // this season's other results by the gap as your own games have it (clubResult)
   clubMoneyOpen(job);
   job.board = { ...(job.board || { strikes:0, since:0 }), target:clubTargetFor(job) };
   if (!clubAhead(job)) job.stage = 'done';

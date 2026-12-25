@@ -20333,7 +20333,7 @@ function poisson(l) { const L = Math.exp(-l); let k = 0, p = 1; do { k++; p *= r
 function simMatch(c, h, a, share = 1, shareA = share, edge = null) {   // pace, power, handling and kicking only: Stamina is left out on purpose, so simulated fixtures read as they always have
   const H = c.teams[h], A = c.teams[a];
   const atk = n => (n.pace + n.handling)/2, def = n => (n.power + n.handling)/2;
-  const g = edge ? (rateOf(H) - rateOf(A))/ABILITIES.length : 0, up = edge ? edge(g)*g : 0;   // the overall gap's extra on each side's tries: the better side's up, the other's down
+  const up = edge ? edge(H, A) : 0;                     // the gap's extra on each side's tries: the better side's up, the other's down
   const ht = poisson(clamp(2.5 + (atk(H)-def(A) + up)*0.6 + 0.25, 0.5, 5)*share);
   const at = poisson(clamp(2.5 + (atk(A)-def(H) - up)*0.6, 0.5, 5)*shareA);
   const pts = (n, t, sh) => { let s = t*5; for (let i = 0; i < t; i++) if (rnd() < 0.5 + n.kicking*0.06) s += 2; return s + poisson((1.2 + n.kicking*0.2)*sh)*3; };
@@ -23155,6 +23155,8 @@ const HCM = {
   load:{ from:3, per:0.1, max:0.3, side:0.1 },         // a season's tiredness: from the 4th start in a row, 10% more a start, at most 30% more; side: a side with no men named, whose season has been as long
   gap:[0.77, 0.85, 1.68, 0.92, 0.5],                    // each ability's gap between the sides as it counts (hcmFit), in HC_KEYS order
   edge:{ by:1.75, soft:1 },                            // and what the overall gap counts for on top (hcmEdge): by times itself for a small gap, less as it (pips an ability) nears soft and passes it
+  card:[0.03, -0.016, 0.208, -0.116, -0.104],           // what a pip of each ability wins here over an average one, as a share of a pip of all five (HC_KEYS order): taken back (hcmFit), so squads level on the cards are level in the match
+  sim:[0.03, 0.03, 0.25, -0.1, -0.2],                   // the same for simMatch, which plays the round's other fixtures (hcmUp)
   levers:2,                                            // tactics changes a half for each side (Stage 5)
 };
 const HCM_KINDS = ['ko', 'tackle', 'break', 'error', 'turnover', 'kick', 'scrum', 'lineout', 'penalty', 'tap', 'touch', 'try', 'conv', 'miss', 'goal', 'wide', 'out', 'half', 'full', 'golden'];
@@ -23212,9 +23214,15 @@ function hcmSide(S) {
    difference, the two sides' sum the rows'; and the overall gap on top (hcmEdge), shared over the five. Then what each side plays with: its means, its pack's Power, how fast each man tires (Stamina,
    Engine, the season's load). */
 const hcmEdge = g => HCM.edge.by*HCM.edge.soft/(HCM.edge.soft + Math.abs(g));   // what a gap between two sides counts for on top of itself (g: in pips an ability, over all five, as the cards' overall has it)
+/* What the gap between two sides is worth on top in simMatch (its `edge`: the round's other fixtures in a coach's season), on side h's tries and off
+   side a's: the overall gap's (hcmEdge), and what their abilities win there over the average taken back (HCM.sim). hcmUp1 has the first alone: a
+   club season begun on 25 Dec 2026 keeps the results it had (job.eg, src/club-world.js). */
+const hcmGaps = (H, A) => HC_KEYS.map(k => abilityOf(H, k) - abilityOf(A, k));
+const hcmUp1 = (H, A) => { const g = hcmGaps(H, A).reduce((a, v) => a + v, 0)/HC_KEYS.length; return hcmEdge(g)*g; };
+const hcmUp = (H, A) => hcmUp1(H, A) - hcmGaps(H, A).reduce((a, g, ki) => a + HCM.sim[ki]*g, 0);
 function hcmFit(A, B) {
   const G = HCM.gap, gaps = HC_KEYS.map((key, ki) => { const w = HC_W[key], m = S => S.ab0[ki].reduce((a, v, i) => a + w[i]*v, 0); return m(A) - m(B); });
-  const all = gaps.reduce((a, g) => a + g, 0)/gaps.length, more = hcmEdge(all)*all;
+  const all = gaps.reduce((a, g) => a + g, 0)/gaps.length, more = hcmEdge(all)*all - gaps.reduce((a, g, ki) => a + HCM.card[ki]*g, 0);
   for (let ki = 0; ki < HC_KEYS.length; ki++) {
     const sh = ((G[ki] - 1)*gaps[ki] + G[ki]*more)/2;
     A.ab = A.ab || []; B.ab = B.ab || [];
@@ -24390,7 +24398,7 @@ function hcRecord(hc, f, r, o) {
   if (f.kind === 'club') clubRecordGame(hc, f, { hs, as, ht, at });   // a club's league game: its table and its next round (src/club.js)
   else if (f.kind === 'champ') {
     const c = hc.season, { pair } = userFixture(c), rd = [{ h:pair[0], a:pair[1], hs, as, ht, at }];
-    for (const p of c.fixtures[c.round]) if (p !== pair) rd.push(simMatch(c, p[0], p[1], 1, 1, hcmEdge));   // a gap counts there as it does in yours (hcmEdge)
+    for (const p of c.fixtures[c.round]) if (p !== pair) rd.push(simMatch(c, p[0], p[1], 1, 1, hcmUp));   // a gap counts there as it does in yours (hcmUp)
     c.results.push(rd); c.round++;
   } else if (f.kind === 'summer') {
     const t = hc.tests; t.results.push({ h:f.home, a:f.away, hs, as, ht, at }); t.round++;
@@ -25643,7 +25651,7 @@ function clubWorldNew({ union = 'ENG', county = null, id = null, made = null, se
     ids.sort();   // as every division is kept (and read back), so year 1's fixtures are the same before and after a reload
     made = { id:mine, name:clubMadeName(made.name, mine), row, ...clubMadeKit(made) };
   } else made = null;
-  return { union, p:clubDiv(floor).p, cat:cat === 'women' ? 'women' : 'men', kids:!!kids, seed:seed >>> 0, year:1, id:mine, made, chain, drift:{}, mine:{}, history:[], eg:1 };
+  return { union, p:clubDiv(floor).p, cat:cat === 'women' ? 'women' : 'men', kids:!!kids, seed:seed >>> 0, year:1, id:mine, made, chain, drift:{}, mine:{}, history:[], eg:2 };
 }
 const clubMadeName = (name, id) => String(name || '').replace(/\s+/g, ' ').trim().slice(0, 24) || id;   // as cleanSide keeps a side's name
 /* A club of your own's colours (Club 2: Create Your Own Club's pieces, Create Team's): its shirt, trim and design, as kitClean keeps a team's. */
@@ -25713,7 +25721,7 @@ function clubResult(job, i, r, f, fx = clubFixtures(job, i)) {
   const [h, a] = fx[r][f];
   if (i === clubYour(job) && (h === job.id || a === job.id) && job.mine && job.mine[r]) return { h, a, ...job.mine[r] };
   const H = clubRowOf(job, h), A = clubRowOf(job, a);
-  const m = clubSeeded(clubSeedFor(job.seed, job.year, i, r, f), () => simMatch({ teams:[H, A] }, 0, 1, 1, 1, job.eg ? hcmEdge : null));
+  const m = clubSeeded(clubSeedFor(job.seed, job.year, i, r, f), () => simMatch({ teams:[H, A] }, 0, 1, 1, 1, job.eg === 2 ? hcmUp : job.eg ? hcmUp1 : null));
   return { h, a, hs:m.hs, as:m.as, ht:m.ht, at:m.at };
 }
 /* Record your own result for a round (Club 2's Play, Watch or Instant): { hs, as, ht, at } as the fixture stands, home first. */
@@ -25826,7 +25834,7 @@ function clubWorldClean(w) {
   const history = (Array.isArray(w.history) ? w.history : []).filter(h => h && typeof h === 'object').slice(-CLUB.history)
     .map(h => ({ year:Math.max(1, h.year | 0), k:W.divs.has(h.k) ? h.k : chain[0].k, i:h.i | 0, place:Math.max(0, h.place | 0), n:Math.max(0, h.n | 0), move:clamp(h.move | 0, -1, 1) }));
   const union = typeof w.union === 'string' ? w.union.slice(0, 3) : 'ENG';
-  return { union, p:clubDiv(chain[0].k).p, cat:w.cat === 'women' ? 'women' : 'men', kids:!!w.kids, seed:(+w.seed >>> 0), year:clamp(w.year | 0, 1, 999), id, made, chain, drift, mine, history, ...(w.eg === 1 ? { eg:1 } : null) };
+  return { union, p:clubDiv(chain[0].k).p, cat:w.cat === 'women' ? 'women' : 'men', kids:!!w.kids, seed:(+w.seed >>> 0), year:clamp(w.year | 0, 1, 999), id, made, chain, drift, mine, history, ...(w.eg === 1 || w.eg === 2 ? { eg:w.eg } : null) };
 }
 /* =========================================================
    Club mode, Club 4: the ad boards round a club's ground (the plan's PR 9 in docs/head-coach/, as the owner's answers of 21 and 22 Dec
@@ -27703,7 +27711,7 @@ function clubSheetCover(job, s) {
 function clubSeasonOpen(job) {
   hcRest(job.pool); clubSquadSync(job);
   job.kids = hcKidsOn(); job.sheet = null; delete job.away; job.round = 0; job.mine = {}; job.live = null; job.report = null; job.offers = null;
-  job.stage = 'tests'; job.eg = 1;                     // this season's other results by the gap as your own games have it (clubResult)
+  job.stage = 'tests'; job.eg = 2;                     // this season's other results by the gap as your own games have it (clubResult)
   clubMoneyOpen(job);
   job.board = { ...(job.board || { strikes:0, since:0 }), target:clubTargetFor(job) };
   if (!clubAhead(job)) job.stage = 'done';
@@ -53992,7 +54000,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     afterMatch:hcAfterMatch, on:hcOn, yearGo:hcYearGo, tableOpen:hcTableOpen, setLast:v => { hcLast = v; },
     breakdown:hcBreakdown, reasons:hcReasons, traitsOf:hcTraitsOf, stageOf:hcStageOf, shirtLean:hcShirtLean, sevenSide:hcSevenSide, manBack:hcManBack, manCaptain:hcManCaptain, renameShow:hcRenameShow, keyOpen:hcKeyOpen, keyClose:hcKeyClose, manFrom:() => hkManFrom,
     HALF:HC_HALF, SAY:HC_SAY, TALK:HC_TALK, TALK_LINES:HC_TALK_LINES, talkClean:hcTalkClean, talkV:hcTalkV, talkFit:hcTalkFit, talkDraw:hcTalkDraw, halfTalkOn:hcHalfTalkOn, halfTalk:hcHalfTalk, talkUp:() => tkUp, talkAsk:hcTalkAsk, talkHalf:hcTalkHalf, talkDone:hcTalkDone, talkShut:hcTalkShut, talkDraw:() => { tkDraw(); careerFit($('m-talk')); }, talkPass:hcTalkPass, talkWhy:hcTalkWhy, talkStake:hcTalkStake, talkScene:hcTalkScene, talkState:hcTalkState, HALF_SCENES:HC_HALF_SCENES, FULL_SCENES:HC_FULL_SCENES, TALK_ROOM:HC_TALK_ROOM, TALK_ONE:HC_TALK_ONE, TALK_SAY:HC_TALK_SAY, WHY:HC_WHY, commentOn:hcCommentOn, comment:hcComment, talkLines:hcTalkLines,
-    model:modelMatch, edge:hcmEdge, modelUs:hcModelUs, modelThem:hcModelThem, modelTally, modelSide:hcmSide, modelPom:hcmPom, HCM, PLANS:HCM_PLANS, KINDS:HCM_KINDS, modelShare:hcmShare, goldShare:GOLD_SHARE,
+    model:modelMatch, edge:hcmUp, edge1:hcmUp1, modelUs:hcModelUs, modelThem:hcModelThem, modelTally, modelSide:hcmSide, modelPom:hcmPom, HCM, PLANS:HCM_PLANS, KINDS:HCM_KINDS, modelShare:hcmShare, goldShare:GOLD_SHARE,
     WATCH_PLANS:HC_WATCH_PLANS, WATCH_UNITS:HC_WATCH_UNITS, WATCH_STATES:HC_WATCH_STATES, watchStart:hcWatchStart, watchMatch:hcWatchMatch, watchLevers:hcWatchLevers, watchPlan:hcWatchPlan, watchPlanNow:hcWatchPlanNow, watchLeft:hcWatchLeft, watchHalfOf:hcWatchHalfOf,
     watchTalk:hcWatchTalk, watchTalkOn:hcWatchTalkOn, watchMark:hcWatchMark, watchResolve:hcWatchResolve, watchFinish:hcWatchFinish, watchClean:hcWatchClean, watchView:hcWatchView, watchRating:hcWatchRating, watchClock:hcWatchClock, watchKey:hcWatchKey, watchLive:hcWatchLive, watchAsks:hcWatchAsks, watchCall:hcWatchCall, watchCallTap:hwCall, watchDecide:hwDecide, CALL:HC_CALL,
     watchGo:hcWatchGo, watchState:() => hkW, watchFrame:hcWatchFrame, watchShown:hwShown, watchBed:hcWatchBed, watchPanel:hwPanelSet, watchPlanTap:hwPlan, watchTalkTap:hwTalk, watchSecond:hwSecondHalf, watchPause:hwPauseTap, watchSpeed:hwSpeedTap, watchFinishTap:hwFinish, watchPlace:hwPlace, HW, HW_SPEEDS, HW_LIVE, LIVE:HC_LIVE, HINTS:HC_HINTS, LIVE_AT:HC_LIVE_AT, liveKind:hcLiveKind, liveHints:hcLiveHints, liveTire:hcLiveTire, HW_INK, watchInks:hwInks, watchLines:e => { const k = hcLiveKind(e); return e.k === 'golden' ? [T_('Golden Try')] : k ? HC_LIVE[k].map(p => T_(p, hwLineOf(e, k))) : []; }, watchHints:hwHints,
