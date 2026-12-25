@@ -167,7 +167,7 @@ function drawPressPortrait(root,r){
   }
   const draw=()=>{
     if(!cv.isConnected)return;
-    const g=cv.getContext('2d'),n=pressFace(p.look);
+    const g=cv.getContext('2d'),n=Number.isInteger(p.cell)?p.cell:pressFace(p.look);   // cell: a club's player, his own photo (src/squad-face.js)
     const w=pressSheet.naturalWidth/4,h=pressSheet.naturalHeight/3;
     g.drawImage(pressSheet,n%4*w+2,Math.floor(n/4)*h+2,w-4,h-4,0,0,cv.width,cv.height);
     const pixels=g.getImageData(0,0,cv.width,cv.height);
