@@ -1232,7 +1232,8 @@ begin('render');
       ok(log.texts.some(([t, f]) => t === '1' && f === '#1c1500') && log.texts.some(([t, f]) => t === '2' && f === '#2a0a22'), `${at}: ${kind}, owner ${own}: the tags over U and O`);
       n = 0; while (!(c.t >= c.win[0] && c.t <= c.win[1]) && n++ < 200) T.update(STEP);
       log = spy(); D.drawCut(); off();
-      ok(log.strokes.includes(col), `${at}: ${kind}, owner ${own}: the live ring is stroked in the owner's colour`);
+      const rgb = v => { const m = /^#(..)(..)(..)$/.exec(v); if (m) return [m[1], m[2], m[3]].map(h => parseInt(h, 16)).join() + ',1'; const r = /^rgba\(([^)]*)\)$/.exec(v); return r ? r[1].split(',').map(Number).join() : v; };   // the colour, not how it is written: since 24 Dec 2026 the ring's is rgba(255,95,210,1), not #ff5fd2
+      ok(log.strokes.some(v => rgb(v) === rgb(col)), `${at}: ${kind}, owner ${own}: the live ring is stroked in the owner's colour`);
     }
     // both teams' goal kicks and a drop goal: the kicker's cue and tag
     for (const team of [0, 1]) {

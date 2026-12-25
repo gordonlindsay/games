@@ -3,7 +3,8 @@
 // Call for Ball, Team Spirit's pull on who gets the ball, set pieces, the screens, and Pro Mode matches played to full time.
 // node tools/career-pro.mjs   Exits 1 on any failure.
 process.env.SEED ??= '29';
-const { T, reseed, bot, duelBot, kickBot, dropBot, scrumBot, lineBot, offRun, LOCAL_CHILD, spreadProof, ruckpickProof, withoutSpace, historicalOpposition } = await import('./harness.mjs');
+const { T, flickInputs, reseed, bot, duelBot, kickBot, dropBot, scrumBot, lineBot, offRun, LOCAL_CHILD, spreadProof, ruckpickProof, withoutSpace, historicalOpposition } = await import('./harness.mjs');
+flickInputs();   // its pins are older than the runner's moves (MOVES.run, 24 Dec 2026)
 const { readGameSource } = await import('./source.mjs');
 const C = T.career, P = T.careerPro, X = T.teams, D = T.debug, K = T.contact, $ = id => document.getElementById(id);
 let passed = 0, failed = 0;

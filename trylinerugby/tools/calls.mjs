@@ -19,7 +19,8 @@ import { spawn, execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { resultsServe } from './results-serve.mjs';
-const { T, reseed, rndCalls, bot, LOCAL_ON, RERATE, LOCAL_CHILD, rerateProofs } = await import('./harness.mjs');
+const { T, flickInputs, reseed, rndCalls, bot, LOCAL_ON, RERATE, LOCAL_CHILD, rerateProofs } = await import('./harness.mjs');
+flickInputs();   // its pins are older than the runner's moves (MOVES.run, 24 Dec 2026)
 const X = T.teams, D = T.debug, CL = T.calls, E = T.edge, STEP = T.STEP, M = () => T.M;
 const args = process.argv.slice(2);
 let passed = 0, failed = 0, group = '';
@@ -841,6 +842,11 @@ async function browserChecks() {
           const k = document.querySelector('#banner .msg'), ink = k ? k.style.getPropertyValue('--k') : null;
           return { okNow, tries, call:call ? call.text : null, k:call ? call.k : null, ring:T.sides.ctrlOf(side) === b.carrier, flash:!!M.flash, stop:M.stop, ink, want:CL.callInk(kind === 'cpu-intercept' ? 1 : side), ringCol:T.behind.ringCol(side), show1:T.teams.showCol(1) };
         }, kind);
+        // a stolen ruck is shown in 3D (src/scenes-3d.js) with the world held, the call's clock with it: the call must have its whole life once the scene is over, so it is looked at from there
+        if (/^turnover(-two)?$/.test(kind)) {
+          await page.waitForFunction(() => !window.__tryline.scenes3d.state.ruck, null, { timeout:60000 });
+          await page.evaluate(() => { window.__drawn.length = 0; window.__at.length = 0; });   // only the frames after it count
+        }
         await wait(260);
         if (shots) await page.screenshot({ path:path.join(shots, `calls-${kind}-${W}-${CAMS[cam].toLowerCase()}.png`) });
         const two = kind === 'turnover-two' ? await page.evaluate(() => {   // where the call stands against Player 1's ring and seat mark, a frame in

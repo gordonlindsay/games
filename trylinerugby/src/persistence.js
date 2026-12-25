@@ -21,7 +21,8 @@ const DRILL_IDS = ['egg', 'circle', 'cones', 'tackle', 'kick', 'scrum', 'defend'
 const COACH_IDS = ['offload', 'step', 'tackle', 'duel', 'kick', 'pass', 'sprint', 'ruck'];   // fleeting moments first, then the ones that stay available. Appended only: a save's list is kept in this order
 const COACH_LINE = {
   offload: K_('Tap Pass \u2014 offload!'),
-  step: K_('Flick across \u2014 side step'),
+  step: K_('Flick one way, then the other: side step'),
+  flick: K_('Flick across \u2014 side step'),              // the old input's line, with MOVES.run off (coachShow)
   tackle: K_('Tap Tackle \u2014 they\u2019re in reach'),
   duel: K_('Wait for gold, then go'),
   kick: K_('Hold it, let go in the gold'),
@@ -35,7 +36,7 @@ const PICK_RECENT = 3, PICK_FAV = 12;   // Recent: a side's last three picks; Fa
 // Keep the saved-value readers usable on their own in season migrations.
 const CPU_PLAN_KEYS = ['standard', 'team', 'wide', 'direct', 'territory'];
 const cpuPlan = key => CPU_PLAN_KEYS.includes(key) ? key : 'standard';
-let settings = { half:0, diff:1, international:false, sound:true, commentary:false, weather:'auto', venue:'auto', duels:true, hints:true, twoHints:[true, true], tut:[], coach:true, tips:[], pool:'int', cat:'men', twoDiff:[1, 1], played:0, kids:false, kidsR:0, kidsTop:0, last:null, myClub:null, myClubLegacy:false, myNat:null, drillSeen:[], camPick:false, finished:0, pick:[null, null], recent:[[], []], fav:[], sduel:null };   // sduel: the last Skills Duel's two names and its length, { names:[a, b], len:3|5 }, or null (src/duel.js); pool: the team screen's list (TEAM_LISTS); cat: Men | Women | Minis (TEAM_CATS); twoDiff: each player's Difficulty in two player; played: one-player matches started, for the gentler start; finished: one-player matches played to full time, for the Your Ball sign under the clock (ui-match.js); kids: the Kids level, a flag on Easy, and kidsR its hidden rating, 0 to 1 (kids.js); last: what the home's Continue picks up where a championship and a career are both under way, the one played last (HOME_LAST, ui-menus.js); myClub and myNat: My Team, a club's key and a nation's code, myClub null for no club (myClubTeam, ui-menus.js); myClubLegacy: a save from before 1.10, whose My Team with no club picked stays Farnham (cleanSettings); drillSeen: the games whose Watch How has played (drill-demo.js); camPick: the camera row has been used (cleanSettings)
+let settings = { half:0, diff:1, international:false, sound:true, commentary:false, weather:'auto', venue:'auto', duels:true, hints:true, twoHints:[true, true], tut:[], coach:true, tips:[], pool:'int', cat:'men', twoDiff:[1, 1], played:0, kids:false, kidsR:0, kidsTop:0, last:null, myClub:null, myClubLegacy:false, myNat:null, drillSeen:[], camPick:false, finished:0, pick:[null, null], recent:[[], []], fav:[], sduel:null, calls:1 };   // calls: Watch's Decisions, 0 Full Auto, 1 Key Moments, 2 Every Moment (src/coach-watch.js); sduel: the last Skills Duel's two names and its length, { names:[a, b], len:3|5 }, or null (src/duel.js); pool: the team screen's list (TEAM_LISTS); cat: Men | Women | Minis (TEAM_CATS); twoDiff: each player's Difficulty in two player; played: one-player matches started, for the gentler start; finished: one-player matches played to full time, for the Your Ball sign under the clock (ui-match.js); kids: the Kids level, a flag on Easy, and kidsR its hidden rating, 0 to 1 (kids.js); last: what the home's Continue picks up where a championship and a career are both under way, the one played last (HOME_LAST, ui-menus.js); myClub and myNat: My Team, a club's key and a nation's code, myClub null for no club (myClubTeam, ui-menus.js); myClubLegacy: a save from before 1.10, whose My Team with no club picked stays Farnham (cleanSettings); drillSeen: the games whose Watch How has played (drill-demo.js); camPick: the camera row has been used (cleanSettings)
 // These switches let headless fixtures isolate open play. Never expose them
 // as preferences or copy them into a save, including a drill's snapshot.
 Object.defineProperties(settings, {
@@ -217,6 +218,7 @@ function cleanSettings(g) {
   if (typeof g.kids === 'boolean') settings.kids = g.kids;
   if (typeof g.kidsR === 'number' && Number.isFinite(g.kidsR) && g.kidsR >= 0 && g.kidsR <= 1) settings.kidsR = Math.round(g.kidsR*1000)/1000;   // a save from before the rating has none, and starts at 0
   if (Number.isInteger(g.kidsTop) && g.kidsTop >= 0 && g.kidsTop <= 99) settings.kidsTop = g.kidsTop;   // the run of big wins at the top of Kids (Move Up to Easy)
+  if ([0, 1, 2].includes(g.calls)) settings.calls = g.calls;
   if (HOME_LAST.includes(g.last)) settings.last = g.last;   // a championship or a career, whichever was played last, for the home's Continue; a save from before it has none (a championship first). A save's old hl (the headline last chosen) is dropped: the home opens on its five boxes
   if (typeof g.myClub === 'string' && /^[A-Za-z0-9-]{1,24}$/.test(g.myClub)) settings.myClub = g.myClub;   // My Team's club, by its key (a built-in club's code, a made or imported team's key, a My League side's); one no longer there reads as no club (myClubTeam)
   /* 1.10 (the owner, 2026-11-16: "Don't start with Farnham unless directed to it via a specific team sign-up link"): no club picked is no club,

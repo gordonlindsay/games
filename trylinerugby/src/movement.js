@@ -427,7 +427,7 @@ function sideStep(c, j, s) {                               // the carrier steps 
   sfx('whoosh'); buzz(15, c.team);
   artStepped(c, s);                                        // the art's feint: render-only, nothing else reads it
 }
-function dummyPass(c, r) {                                 // c shows a pass to r and keeps the ball: the nearest standing AI defender ahead may buy it. False when there is nobody to sell
+function dummyPass(c, r, e = 1) {                          // c shows a pass to r and keeps the ball: the nearest standing AI defender ahead may buy it, e of the time he would (runFade). False when there is nobody to sell
   const K = MOVES.dummy, t = c.team, d = dirOf(t);
   if (!r) return false;
   let q = null, bd = K.range[1];
@@ -435,7 +435,7 @@ function dummyPass(c, r) {                                 // c shows a pass to 
   if (!q) return false;
   st('dummies' + t);
   sfx('whoosh');
-  if (rnd() < K.bite[levelOf(t)] + (edgeMan(c) ? EDGE.bite : 0)) {   // he bites: wrong-footed, drifting onto the runner, no tackle for a moment. Easy: yours sells more often (src/edge.js)
+  if (rnd() < (K.bite[levelOf(t)] + (edgeMan(c) ? EDGE.bite : 0))*e) {   // he bites: wrong-footed, drifting onto the runner, no tackle for a moment. Easy: yours sells more often (src/edge.js)
     q.wf = Math.max(q.wf, K.wf); q.tcd = Math.max(q.tcd, K.tcd);
     q.vy += (Math.sign(r.y - q.y) || 1)*K.shove;
     q.bite = K.drift; q.biteTo = r;
@@ -446,6 +446,7 @@ function dummyPass(c, r) {                                 // c shows a pass to 
 }
 const dirKeyHeld = (inp, d) => { for (const code of inp.keys) { const k = KEYDIR[code]; if (k && (d == null || keyFwd(inp, k)*d < 0)) return true; } return false; };   // any direction key, or (with d) one pointing back toward his own line
 function gestureStep(t, dt) {                              // one human side's open-play gestures, read once a step from its slot's history
+  if (runMoves()) return runGesture(t);                    // two quick pushes, at every level (src/running-moves.js)
   const inp = inputOf(t), c = ctrlOf(t), b = M.ball, S = sideOf(t), KS = MOVES.step, KD = MOVES.dummy;
   const peak = inp.latPeak; inp.latPeak = null;            // consumed this step, carrying or not, so a flick from a cut can't finish on the next carry
   const G = inp.gest || (inp.gest = { who:null, n:-9, L:[], gap:[], armed:true, run:0, lastRun:0, dropT:-9, pull:null, keyed:false, kb:false, v:null, t:0, tagAt:0, tagged:null });   // the Dummy's cooldown is not kept here: it is the carrier's (c.dumAt, on the match clock), so a lifted thumb, a pause or a duel's restore can't reset it

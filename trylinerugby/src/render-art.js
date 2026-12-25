@@ -11,7 +11,7 @@ const ART_BAKES = 6;                                        // pictures tinted i
 const ART_CLIPS = ['idle', 'carryidle', 'run', 'sprint', 'carry', 'pass', 'sidestep', 'tackle', 'fall', 'lying', 'getup', 'crouch', 'catch', 'reach', 'bind', 'land', 'place', 'kick'];
 const ART_STEP_T = 0.36;                                    // the Side Step's six pictures play over this long. The move itself is unchanged: its push has already landed
 const ART_STEP = new WeakMap();                             // who stepped, when and which way across the pitch: render-only, off the player object
-const artStepped = (p, side) => { ART_STEP.set(p, { at:M.rt, s:side }); };
+const artStepped = (p, side, kind) => { ART_STEP.set(p, { at:M.rt, s:side, kind }); };   // kind: a goose step or a dummy (src/running-moves.js); nothing for the Side Step
 const ART = { state:'idle', gen:0, man:null, pages:[], classes:{}, map:new Map(), sheets:0, tick:0, next:1, epoch:0, baked:0, bakeMs:0, scratch:null, sg:null, img:null, luts:new Map(), frames:new WeakMap(), dmaps:new Map(), emaps:new Map(), last:null, promise:null };
 const artReady = () => ART.state === 'ready';
 function artInstall(man, pages) {                           // a parsed players.json and its decoded pages: [{ w, h, data }]
@@ -107,7 +107,7 @@ function artHairOf(look, kit, skin) {                       // a long style lies
   }
   return best;
 }
-function artPaletteOf(kit, look) {
+function artColoursOf(kit, look) {                         // every part's plain colour, by the rules below: the pictures' tables and the 3D replay's men (src/replay-3d.js) both start here
   const skin = LOOK_SKIN[look.skin], hair = artHairOf(look, kit, skin);
   const grassy = c => colorDist(c, C.grassA) < 60 || colorDist(c, C.grassB) < 60, cap = grassy(kit.trim) ? '#f1eee4' : kit.trim;
   // the collar and cuffs sit between shirt and skin: if the trim is as dark as the skin, they lift, so the arm never melts into the shirt
@@ -116,8 +116,10 @@ function artPaletteOf(kit, look) {
   const lock = luma(hair) < 0.16 ? artMix(hair, '#8a6548', 0.24) : artMix(hair, '#17120e', 0.3);
   const design = kit.design || (kit.hoops ? 'hoops' : 'plain');
   if (kit.third && KIT_TRIM_HALF[design]) trim = colorDist(kit.third, skin) < 70 && colorDist(kit.shirt, skin) < 90 ? '#f1eee4' : kit.third;   // the trim is half the shirt: collar, cuffs and sock tops take the third, as the icon's collar does
-  const table = { shirt:kit.shirt, hoop:design === 'hoops' ? kit.trim : kit.shirt, trim, shorts:kit.shorts, socks:kit.shirt, skin, hair, boots:kit.boots || '#22252b', shaved:artMix(skin, hair, 0.45), eye:'#120e0c', cap, line:'#0a120d', lock };
-  const out = [null];
+  return { shirt:kit.shirt, hoop:design === 'hoops' ? kit.trim : kit.shirt, trim, shorts:kit.shorts, socks:kit.shirt, skin, hair, boots:kit.boots || '#22252b', shaved:artMix(skin, hair, 0.45), eye:'#120e0c', cap, line:'#0a120d', lock };
+}
+function artPaletteOf(kit, look) {
+  const table = artColoursOf(kit, look), design = kit.design || (kit.hoops ? 'hoops' : 'plain'), out = [null];
   for (const name of ART.parts) out.push(artLut(table[name]));
   // a design past plain and two-colour hoops (src/kit-design.js) is painted per pixel at bake (artDesignFrame): its three colours' tables ride on the palette
   out.design = design === 'plain' || (design === 'hoops' && !kit.third) ? null : design;
@@ -506,7 +508,9 @@ function artPose(cam, p, s, k, tackler, carrier, sp, spr) { // the clip and fram
       const u = M.rt - s.passAt; clip = 'pass'; side = s.passSide; frame = u < 0.05 ? 0 : u < 0.14 ? 1 : 2;
       artTrack(s, sp, p, man.stride.run);
     } else if (stepU >= 0 && stepU < ART_STEP_T) {            // the feint, the plant and the step: its own clock, because a stride can't tell the story in 0.36s
-      clip = 'sidestep'; side = step.s; frame = Math.floor(stepU/ART_STEP_T*6);
+      if (step.kind === 'goose') { clip = 'kick'; frame = [1, 2, 2, 1, 0, 0][Math.floor(stepU/ART_STEP_T*6)]; }   // the goose step: a straight leg flung out in front (src/running-moves.js)
+      else if (step.kind === 'dummy') { clip = 'pass'; side = step.s*(cam.r.y*(fx*cam.u.x + fy*cam.u.y) - cam.u.y*(fx*cam.r.x + fy*cam.r.y)) > 0 ? 1 : -1; frame = [0, 1, 1, 1, 0, 0][Math.floor(stepU/ART_STEP_T*6)]; }   // the pass shown to that side, then the ball brought back
+      else { clip = 'sidestep'; side = step.s; frame = Math.floor(stepU/ART_STEP_T*6); }
       artTrack(s, sp, p, man.stride.run);
     } else if (carrier) {
       if (k || sp >= 0.6) { clip = 'carry'; frame = artTrack(s, sp, p, man.stride.run*sc); }

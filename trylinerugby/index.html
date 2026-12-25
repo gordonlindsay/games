@@ -578,9 +578,9 @@
   <div class="wrap hk-wide">
     <div class="head"><div><p class="eyebrow" id="cw-eyebrow">Coach a Club</p><h2 class="title" id="cw-title">Pick Your Club</h2><p class="chase" id="cw-line" hidden></p></div><button class="btn cr-headback" id="cw-back" data-back>Back to Manage</button></div>
     <div class="cn-top" id="cw-top">
-      <div class="field"><span class="lbl">Union</span><div class="cn-step"><button class="btn cn-arrow" id="cw-uprev" aria-label="Previous Union">‹</button><span class="cn-val" id="cw-uname" data-fit></span><button class="btn cn-arrow" id="cw-unext" aria-label="Next Union">›</button></div></div>
+      <div class="field"><span class="lbl">Union</span><div class="cn-step"><button class="btn cn-arrow" id="cw-uprev" aria-label="Previous Union">‹</button><span class="cn-val" id="cw-uname" data-fit="wrap"></span><button class="btn cn-arrow" id="cw-unext" aria-label="Next Union">›</button></div></div>
       <div class="field"><span class="lbl">Team</span><div class="seg" id="cw-cat"><button><span data-fit>Men</span></button><button><span data-fit>Women</span></button></div></div>
-      <div class="field cn-lg"><span class="lbl">Start In</span><div class="cn-step"><button class="btn cn-arrow" id="cw-lprev" aria-label="Previous League">‹</button><span class="cn-val" id="cw-lname" data-fit></span><button class="btn cn-arrow" id="cw-lnext" aria-label="Next League">›</button></div></div>
+      <div class="field cn-lg"><span class="lbl">Start In</span><div class="cn-step"><button class="btn cn-arrow" id="cw-lprev" aria-label="Previous League">‹</button><span class="cn-val" id="cw-lname" data-fit="wrap"></span><button class="btn cn-arrow" id="cw-lnext" aria-label="Next League">›</button></div></div>
     </div>
     <div class="cn-clubs" id="cw-clubs" role="group" aria-label="Pick Your Club"></div>
     <div class="cn-own" id="cw-own" hidden>
@@ -643,14 +643,32 @@
     <p class="mk-shut" id="wk-shut" hidden></p>
     <div class="mk-bar" id="wk-bar"></div>
     <div class="wk-look" id="wk-look" hidden></div>
+    <div class="wk-tix" id="wk-tix" role="group" aria-label="Tickets" hidden></div>
     <div class="mk-main" id="wk-main"><ul class="mk-list" id="wk-list" data-scroll tabindex="0" aria-label="Staff &amp; Ground"></ul><div class="mk-side" id="wk-side"></div></div>
     <p class="hz-sr" id="wk-live" role="status" aria-live="polite"></p>
   </div>
 </section>
+<section class="screen" id="s-club-ask" hidden>
+  <div class="wrap cr-ask cq-wrap">
+    <div class="cr-dilemma cq-card"><p class="eyebrow cq-eyebrow" id="cq-eyebrow">Coach a Club</p><h2 class="cr-q" id="cq-q" data-fit></h2><div class="cr-opts" id="cq-opts" style="--n:2"></div><button class="btn cr-headback" id="cq-back" data-back>Back</button></div>
+  </div>
+</section>
 <section class="screen" id="s-club-info" hidden>
   <div class="wrap hk-wide">
-    <div class="head"><div><p class="eyebrow" id="ci-eyebrow">Coach a Club</p><h2 class="title" id="ci-title"></h2></div><button class="btn cr-headback" id="ci-back" data-back>Back</button></div>
+    <div class="head"><div><p class="eyebrow" id="ci-eyebrow">Coach a Club</p><h2 class="title" id="ci-title"></h2></div><div class="hk-headbtns"><button class="btn cr-headback" id="ci-history">History</button><button class="btn cr-headback" id="ci-back" data-back>Back</button></div></div>
     <div class="hy-lists ci-lists" id="ci-body"></div>
+  </div>
+</section>
+<section class="screen" id="s-club-history" hidden>
+  <div class="wrap hk-wide hl-wrap">
+    <div class="head"><div><p class="eyebrow" id="hl-eyebrow">Coach a Club</p><h2 class="title">History</h2><p class="chase" id="hl-line" data-fit="wrap" hidden></p></div><div class="hk-headbtns" role="group" aria-label="History"><button class="btn cr-headback hl-tab" id="hl-rec" aria-pressed="true">Records</button><button class="btn cr-headback hl-tab" id="hl-hall" aria-pressed="false">Hall of Fame</button><button class="btn cr-headback" id="hl-back" data-back>Back</button></div></div>
+    <div id="hl-body"></div>
+  </div>
+</section>
+<section class="screen" id="s-club-paper" hidden>
+  <div class="wrap hk-wide cp-wrap">
+    <article class="cp-paper" id="cp-paper"></article>
+    <button class="btn primary" id="cp-go" data-back>Continue</button>
   </div>
 </section>
 
@@ -668,7 +686,8 @@
     <div class="head"><div><h2 class="title">How to Play</h2></div></div>
     <div class="ctl" id="h-pic">
       <i class="ctl-ring" aria-hidden="true"><i></i></i>
-      <div class="ctl-js x"><b class="ctl-j x"><small class="t">Drag</small> Run</b><b class="ctl-j x"><small class="tp" data-note="stick">Flick Across</small><small class="k" data-note="key">Tap Across</small> Side Step</b><b class="ctl-j x"><small class="tp">Pull Back</small><small class="k" data-note="key">Tap Back</small> Dummy</b></div>
+      <div id="h-moves"><div class="ctl-js x run"><b class="ctl-j x"><small class="t">Drag</small> Run</b></div><div class="ctl-js x moves"><span class="ctl-up">Up Is the Way You Run</span><b class="ctl-j x"><small>Up Twice</small> Goose Step</b><b class="ctl-j x"><small>Right, Left</small> <span id="h-stepl">Step Left</span></b><b class="ctl-j x"><small>Left Twice</small> Dummy Left</b><b class="ctl-j x" id="h-hand"><small>Down Twice</small> Hand-Off</b><b class="ctl-j x"><small>Left, Right</small> <span id="h-stepr">Step Right</span></b><b class="ctl-j x"><small>Right Twice</small> Dummy Right</b></div></div>
+      <div class="ctl-js x" id="h-flick" hidden><b class="ctl-j x"><small class="t">Drag</small> Run</b><b class="ctl-j x"><small class="tp" data-note="stick">Flick Across</small><small class="k" data-note="key">Tap Across</small> Side Step</b><b class="ctl-j x"><small class="tp">Pull Back</small><small class="k" data-note="key">Tap Back</small> Dummy</b></div>
       <span class="ctl-b c">Sprint</span><span class="ctl-b b">Kick</span><span class="ctl-b a">Pass</span><i class="ctl-p" aria-hidden="true"></i>
       <div class="ctl-js b"><b class="ctl-j b"><small>Tap</small> Chip</b><b class="ctl-j b">Switch</b><b class="ctl-j b">Drop Goal</b></div>
       <div class="ctl-js a"><b class="ctl-j a"><small>Scrum</small> Push</b><b class="ctl-j a"><small>Lineout</small> Jump</b><b class="ctl-j a"><small>Hold</small> Long Pass</b><b class="ctl-j a">Tackle</b><b class="ctl-j a">Offload</b></div>

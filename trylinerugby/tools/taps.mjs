@@ -9,7 +9,8 @@
 //      must press nothing (no click reaches any control) and leave the screen as the first tap brought it;
 //   3. the same control tapped 500ms after that second tap must be pressed (a click reaches it), so a deliberate tap still works;
 //   4. a controller's A mashed on Pick Team, Pick Squad, Take the Job and My Career presses nothing on what comes up, until a pause;
-//   5. Two Player's one button (Pick Farnham, Pick Wimbledon, Kick Off) tapped three times quickly sets only the first side.
+//   5. Two Player's one button (Pick Farnham, Pick Wimbledon, Kick Off) tapped three times quickly sets only the first side;
+//   6. on a slow phone (the processor slowed six times), a second tap as the team picked in the Filter comes up never starts the match under it.
 // Needs Playwright and Chromium, and says so and passes where there are none. TAPS_ONLY=<text> tests the buttons whose screen, name or
 // selector contains it; TAPS_PAR sets how many pages work at once (4).
 import { serve } from './listing-shots.mjs';
@@ -65,9 +66,13 @@ const SEEDS = {
   // (the swap, 22 Dec 2026) the same close season with the squad full: Promote brings up Make Room, whose rows a double tap must not press
   coachFull:"const H = T.coach; H.start({ nat:'ENG', cat:'men', seed:1 }); H.announce(H.squadPick(H.get())); while (H.get().stage === 'tests') H.sim(); H.advance(); H.announce(); while (H.get().stage === 'tests') H.sim(); H.advance(); const j = H.get(); H.academy(j, H.nation(j), H.HC.max - j.pool.length); H.hub()",
   // (Club 5, 23 Dec 2026) a club's close season, and its transfer market; mapped one press deep, the hub beyond is club-call's
-  clubClose:`${CLUB_SUMMER} C.hubOpen()`,
+  clubClose:`${CLUB_SUMMER} C.paperGo()`,
+  clubPaper:`${CLUB_SUMMER} C.hubOpen()`,   // the season's paper and the club's history (24 Dec 2026)
+  clubHistory:`${CLUB_SUMMER} C.histOpen()`,
   clubMarket:`${CLUB_SUMMER} C.marketOpen()`,
+  clubAsk:`${CLUB_SUMMER} C.newSeason(); H.sim(); H.sim(); j.funds = 9000; j.ask = { y:j.year, used:[], at:-1, now:{ r:H.ahead(j).round, id:'dinner', who:null, young:null } }; C.hubOpen()`,   // a club dilemma (24 Dec 2026)
   clubWorks:`${CLUB_SUMMER} C.worksOpen()`,           // staff and the ground (Club 6, 24 Dec 2026)
+  clubTickets:`${CLUB_SUMMER} C.tixOpen()`,   // ticket prices (24 Dec 2026)
   half:"T.debug.openTeams('quick'); document.getElementById('t-go').click(); await new Promise(r => setTimeout(r, 1500)); document.getElementById('md-skip').click(); T.debug.showBreak('half')",   // the intro over, as it is 40 minutes in (its Skip intro, 3.8s long, was still up)
 };
 const SIZES = [[844, 390], [667, 375], [568, 320]], DELAYS = [30, 120, 210, 300];
@@ -109,13 +114,17 @@ async function pool(jobs, run, contexts) {   // jobs run PAR at a time, each wor
     for (const p of pages.values()) await p.close();
   }));
 }
+/* A page is made in a context of its own (24 Dec 2026). They shared one, so one storage: each load clears it (below), the game loads again when another
+   tab changes who is playing (playersStorage, src/ui-players.js), and two pages could set each other off without end. Every screen still to be mapped by
+   a page caught in it was then left out without a word, Head Coach's among them. */
 const contexts = {};
-for (const [w, h] of SIZES) for (const touch of [true, false]) {
+for (const [w, h] of SIZES) for (const touch of [true, false]) contexts[`${w}x${h} ${touch ? 'touch' : 'mouse'}`] = { async newPage() {
   const c = await browser.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:1, isMobile:touch, hasTouch:touch, serviceWorkers:'block' });
   await c.addInitScript(s => { try { localStorage.clear(); localStorage.setItem('tryline.v1', JSON.stringify(s)); } catch (e) { /* blocked */ } }, SAVE);
   await c.addInitScript(LOG);
-  contexts[`${w}x${h} ${touch ? 'touch' : 'mouse'}`] = c;
-}
+  const p = await c.newPage(), close = p.close.bind(p); p.close = async () => { await close(); await c.close(); };
+  return p;
+} };
 const MAP = '844x390 mouse';
 
 try {
@@ -285,6 +294,38 @@ try {
       if (c2.length !== 1) bad.push(`${gap}ms: "${l1}" tapped after a pause pressed ${c2.length}`);
     }
     ok(!bad.length, `Two Player's team screen at ${k}: Pick, Pick and Kick Off tapped 100 to 350ms apart sets only the first side, a tap after a pause the second (${bad.join('; ') || 'all'})`);
+    await page.close();
+  }
+
+  // 6. a slow phone (24 Dec 2026): a team in the Filter lies over Kick Off. Putting the team on the screen took so long that the Filter's
+  //    moment for a second tap (FL_TAP, src/ui-menus.js) had gone by the time it was drawn, and a second tap then started the match. The
+  //    second tap lands within 320ms of the screen being drawn (a try that lands later is tried again); one after a pause does start it.
+  if (!ONLY || 'slow phone Filter'.includes(ONLY) || 's-teams||m-filter'.includes(ONLY)) {
+    const page = await contexts['667x375 touch'].newPage(), cdp = await page.context().newCDPSession(page), bad = [];
+    const slow = rate => cdp.send('Emulation.setCPUThrottlingRate', { rate });
+    for (const gap of [20, 120]) for (let attempt = 0; attempt < 5; attempt++) {
+      await slow(1); await at(page, 'quick', ['#t-find'], true);
+      const p = await page.evaluate(() => {   // a team's row, at a point that has Kick Off under it; and when the screen after it is drawn, and when each finger lands
+        window.__drawn = 0; window.__landed = [];
+        addEventListener('click', () => { if (!window.__drawn) { window.__drawn = Infinity; requestAnimationFrame(() => setTimeout(() => { window.__drawn = performance.now(); }, 0)); } });
+        addEventListener('pointerdown', e => window.__landed.push(e.timeStamp), true); window.__taps.length = 0;
+        const g = document.getElementById('t-go').getBoundingClientRect();
+        for (const e of document.querySelectorAll('#m-filter .fl-r.fl-t')) { const r = e.getBoundingClientRect(), x = (Math.max(r.left, g.left) + Math.min(r.right, g.right))/2, y = (Math.max(r.top, g.top) + Math.min(r.bottom, g.bottom))/2, h = document.elementFromPoint(x, y);
+          if (r.left < g.right && r.right > g.left && r.top < g.bottom && r.bottom > g.top && h && e.contains(h)) return { x, y }; }
+        return null; });
+      if (!p) { bad.push(`${gap}ms: no team lies over Kick Off`); break; }
+      await slow(6); await page.touchscreen.tap(p.x, p.y);
+      await page.waitForFunction(() => window.__drawn > 0 && window.__drawn < Infinity, null, { polling:10, timeout:10000 });
+      await wait(gap); await page.touchscreen.tap(p.x, p.y);
+      await wait(700); await slow(1); await wait(200);
+      const late = await page.evaluate(() => window.__landed[1] - window.__drawn);
+      if (!(late <= 320)) { if (attempt === 4) bad.push(`${gap}ms: too slow five times`); continue; }
+      const fp = await page.evaluate(FP), c = await page.evaluate(() => window.__taps.filter(e => e[0] === 'click').map(e => e[2]));
+      if (fp !== 's-teams|||' || c.length !== 1) bad.push(`${Math.round(late)}ms after it was drawn: pressed ${c.join(', ')}, now ${fp.replace(/\|+$/, '')}`);
+      else { await page.touchscreen.tap(p.x, p.y); await wait(400); const f2 = await page.evaluate(FP); if (!f2.endsWith('match')) bad.push(`Kick Off after a pause did nothing (${f2})`); }
+      break;
+    }
+    ok(!bad.length, `a slow phone's Filter: a second tap as the picked team comes up starts nothing, Kick Off after a pause does (${bad.join('; ') || 'all'})`);
     await page.close();
   }
 } finally { await browser.close(); server.close(); }

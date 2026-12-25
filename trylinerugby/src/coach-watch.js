@@ -6,8 +6,13 @@
      dots: with no input it is the Instant match, event for event and result for result (G1, tools/coach-watch.mjs).
    - Stepping in: up to HCM.levers (2) tactics changes a half through the model's plans (Balanced, Keep It Tight, Play Wide, Kick for
      Territory), and the half-time talk (Play's own, the same draw), whose mood is the second half's row. No substitutions, ever.
+   - Penalty calls (the owner, 24 Dec 2026): Decisions, a slider of three stops, says how much plays itself: Full Auto (never asked), Key
+     Moments (the default: your penalties near enough to kick at goal with HC_CALL.close points or fewer between the sides, about 25 a season)
+     and Every Moment (each one you win, about 40). Asked, the match waits for Posts (in range), Corner or Tap; the assistant's is marked, and
+     it is what the match would have done, so calling it every time, or never being asked, is Instant exactly. A call is no tactics change.
+     Kids: never asked, no slider. The best calls there are win about 6 more in 100 (tools/coach-calls.mjs).
    - The lever log: hc.live.w holds the kick-off mood (m0), each change ({ e, h, plan }: from the e-th event shown, in half h) and the
-     half-time talk ({ e, id, out, fit, twice, m1 }). The whole match is the model's from the log, so leaving, closing the app or Finish
+     half-time talk ({ e, id, out, fit, twice, m1 }) and each penalty called against the assistant ({ e, c }: cl, none where there is none). The whole match is the model's from the log, so leaving, closing the app or Finish
      Now from any moment is exactly watching on from there (hcWatchResolve, through hcResolveLive and hcLiveLoad).
    - Growth: a start under Watch is counted (sw, x1.05, hcGrowth), never on Kids. Kids: Watch with the talks, no tactics.
    - A club's league game (Club 2) is watched the same way: the job is hcJob()'s, the club's while its screens are up. With both jobs held
@@ -17,6 +22,7 @@
    ========================================================= */
 const HC_WATCH_PLANS = { standard:K_('Balanced'), direct:K_('Keep It Tight'), wide:K_('Play Wide'), territory:K_('Kick for Territory') };
 const HC_WATCH_UNITS = [{ id:'front', name:K_('Up Front'), n:[1, 2, 3] }, { id:'halves', name:K_('Halves##the scrum-half and fly-half'), n:[4, 5] }, { id:'wide', name:K_('Out Wide'), n:[6, 7] }];
+const HC_CALL = { names:{ posts:K_('Posts##a penalty call'), corner:K_('Corner##a penalty call'), tap:K_('Tap##a penalty call') }, modes:[K_('Full Auto'), K_('Key Moments'), K_('Every Moment')], close:7 };
 const HC_WATCH_STATES = { up:K_('Winning##a battle on the pitch'), even:K_('Even##a battle on the pitch'), down:K_('Losing##a battle on the pitch') };
 /* The live Watch: its lever log as saved, or null. */
 const hcWatchLive = (hc = hcJob()) => (hc && hc.live && hc.live.w ? hc.live : null);
@@ -46,7 +52,7 @@ function hcWatchMatch(hc = hcJob()) {
   const L = hcWatchLive(hc), f = hc && hcAhead(hc);
   if (!L || !f || f.kind !== L.kind || f.round !== L.round) return null;
   const s = L.s && hcSheetOk(hc, L.s) ? L.s : hcSheet(hc);
-  return modelMatch(hcModelUs(hc, f, s, L.w.m0), hcModelThem(f), { seed:hcSeedFor(hc, f.kind, f.round), knockout:hcKO(f), levers:hcWatchLevers(hc, f, s, L.w) });
+  return modelMatch(hcModelUs(hc, f, s, L.w.m0), hcModelThem(f), { seed:hcSeedFor(hc, f.kind, f.round), knockout:hcKO(f), levers:hcWatchLevers(hc, f, s, L.w), ask:e => { const x = (L.w.cl || []).find(q => q.e === e); return x ? x.c : null; } });
 }
 /* The plan your side plays now, and the changes left in a half. */
 const hcWatchPlanNow = (W, at = Infinity) => { let p = 'standard'; for (const x of (W && W.lv) || []) if (x.e <= at) p = x.plan; return p; };
@@ -69,6 +75,23 @@ function hcWatchPlan(plan, at) {
   save();
   return { ok:true, plan, left:hcWatchLeft(W, h) };
 }
+/* Is the coach asked about the at-th event shown, a penalty of yours: by the Decisions setting, never on Kids. */
+function hcWatchAsks(m, at) {
+  const e = at ? m.events[at - 1] : null;
+  if (!e || e.k !== 'penalty' || !e.call || hcKidsOn() || !settings.calls) return false;
+  if (settings.calls === 2) return true;
+  const v = hcWatchView(m.events, at).score; return e.call.g > 0 && Math.abs(v[0] - v[1]) <= HC_CALL.close;
+}
+/* The call made ('posts', 'corner' or 'tap') at the at-th event shown, a penalty of yours: logged where it is not what the side does anyway. */
+function hcWatchCall(c, at) {
+  const hc = hcJob(), L = hcWatchLive(hc), m = L && hcWatchMatch(hc), e = m && at ? m.events[at - 1] : null, W = L && L.w;
+  if (!e || !e.call || !HC_CALL.names[c] || hcKidsOn() || (c === 'posts' && !e.call.g) || at < W.at || (W.cl || []).some(q => q.e >= at)) return false;
+  if (c !== e.call.a) W.cl = [...(W.cl || []), { e:at, c }];
+  W.at = Math.max(W.at, at);
+  save();
+  return true;
+}
+function hcCallsSet(n) { if (![0, 1, 2].includes(n)) return false; settings.calls = n; save(); return true; }
 /* The half-time talk in Watch (id: HC_HALF's), at the half-time whistle shown and not yet given: Play's own, judged on the score at half
    time and drawn from the fixture's seed the same way; its mood is the second half's row. { id, out, fit, twice, d }, or null. */
 function hcWatchTalkOn(at) {
@@ -133,7 +156,9 @@ function hcWatchClean(w) {
   const H = w.ht && typeof w.ht === 'object' ? w.ht : null;
   const ht = H && Number.isInteger(H.e) && H.e > 0 && H.e <= 5000 && HC_HALF[H.id] && [-1, 0, 1].includes(H.out) && Number.isFinite(H.m1)
     ? { e:H.e, id:H.id, out:H.out, fit:['right', 'even', 'wrong'].includes(H.fit) ? H.fit : 'even', twice:H.twice === true, m1:clamp(H.m1, -1, 1) } : null;
-  return { m0:Number.isFinite(w.m0) ? clamp(w.m0, -1, 1) : null, lv, ht, at:Number.isInteger(w.at) ? clamp(w.at, 0, 5000) : 0 };
+  const cl = [];
+  for (const x of Array.isArray(w.cl) ? w.cl.slice(0, 60) : []) if (x && Number.isInteger(x.e) && x.e > (cl.length ? cl[cl.length - 1].e : 0) && x.e <= 5000 && Object.keys(HC_CALL.names).includes(x.c)) cl.push({ e:x.e, c:x.c });
+  return { ...(cl.length ? { cl } : null), m0:Number.isFinite(w.m0) ? clamp(w.m0, -1, 1) : null, lv, ht, at:Number.isInteger(w.at) ? clamp(w.at, 0, 5000) : 0 };
 }
 
 /* ---------- what the screen shows, from the events shown ---------- */
@@ -146,7 +171,7 @@ function hcWatchClock(e) {
   return { h:e.h, mins:(e.h - 1)*40 + 40*c };
 }
 const hcWatchClockText = mins => { const mm = Math.floor(mins), ss = Math.floor((mins - mm)*60); return String(mm).padStart(2, '0') + ':' + String(ss).padStart(2, '0'); };
-const HC_WATCH_KEY = { try:1, break:1, turnover:1 };   // what slows Key Moments to Normal: a try, a long line break, a turnover in a 22 (hcWatchKey)
+const HC_WATCH_KEY = { try:1, break:1, turnover:1 };   // what slows Highlights to Normal: a try, a long line break, a turnover in a 22 (hcWatchKey)
 /* A moment worth slowing for: every try, a line break of 25 metres or more (or one that scored), a turnover won inside a 22. */
 function hcWatchKey(e, next) {
   if (!e || !HC_WATCH_KEY[e.k]) return false;
@@ -183,7 +208,7 @@ function hcWatchView(events, at) {
   const cs = v.carries[0] + v.carries[1], ts = v.ahead[0] + v.ahead[1];
   v.possession = cs ? [Math.round(100*v.carries[0]/cs), 100 - Math.round(100*v.carries[0]/cs)] : [50, 50];
   v.territory = ts ? [Math.round(100*v.ahead[0]/ts), 100 - Math.round(100*v.ahead[0]/ts)] : [50, 50];
-  v.battles = v.unit.map(([a, b]) => { const r = (a - b)/Math.max(4, a + b); return { us:a, them:b, share:a + b > 0 ? a/(a + b) : 0.5, state:r > 0.12 ? 'up' : r < -0.12 ? 'down' : 'even' }; });
+  v.battles = v.unit.map(([a, b]) => { const r = (a - b)/Math.max(4, a + b); return { us:a, them:b, share:clamp(0.5 + r/2, 0, 1), state:r > 0.12 ? 'up' : r < -0.12 ? 'down' : 'even' }; });
   v.deeds = modelTally(events.slice(0, at), [[[-1, 99]], [[-1, 99]]]).deeds;
   return v;
 }

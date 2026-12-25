@@ -18,6 +18,8 @@
      small gold star sits on each star's shoulder in the top view (traitMarks, from render-match.js). A moment it decides is
      one that would have gone the other way without him, read off the draw already made (no new draw): a Big Hit or a jolt in
      the band Crunch adds, a tackle Hand-Off broke or made a Fend, a catch or an offload Safe Hands kept from going astray.
+   - Minis is tag rugby: no Minis side has a Hand-Off (Gordon, 24 Dec 2026: "lose it from minis"), in a match or on its card. The word
+     Fend and the arm go too (src/contact.js, src/running-moves.js). handoff.minis true gives it back, for a check against older builds.
    ========================================================= */
 const TRAITS = [   // in ABILITIES order; name is the label everywhere (cards, call-outs, the career hub)
   { id:'burst',   name:K_('Burst'),      skill:'pace',     unlock:80, shirts:[7] },        // the wing
@@ -31,7 +33,7 @@ const TRAIT = {
   star:5,                                   // the ability a team needs for that ability's star(s)
   burst:{ top:0.08, acc:1.4 },              // sprinting: top speed 8% more at full burst, acceleration 40% more
   crunch:{ dom:0.15, jolt:0.05 },           // his made tackles: 15 points more chance of a Big Hit (dominant tackle), 5 more of the ball jolting loose
-  handoff:{ hold:0.8 },                     // his carries: a tackle on him (not an ankle tap) holds 80% as often, and every one he breaks is a Fend (he keeps his speed)
+  handoff:{ hold:0.8, minis:false },                     // his carries: a tackle on him (not an ankle tap) holds 80% as often, and every one he breaks is a Fend (he keeps his speed)
   safe:{ hands:0.1, offload:0.4 },          // a knock-on at the catch a tenth as likely; his offloads go astray 40% as often
   boot:{ roll:2.0, touch:10, band:1.35 },   // his tactical kick lands where the cross says and runs on twice as far; his side's kick to touch 10m further; his goal kicks' band 35% wider (he takes his side's place kicks)
   engine:{ fade:0.15, drain:0.5, late:0.5 },    // he feels 15% of what the half takes from his side's Power and pace, and his sprint drains the meter half as fast. The call-out: a sprint started in the second half of a period
@@ -49,7 +51,7 @@ function teamStars(t, taken) {
   if (!t || typeof t !== 'object') return out;
   const h = traitHash(t.name);
   TRAITS.forEach((tr, i) => {
-    if (abilityOf(t, tr.skill) < TRAIT.star) return;
+    if (abilityOf(t, tr.skill) < TRAIT.star || (tr.id === 'handoff' && !TRAIT.handoff.minis && catOf(t) === 'minis')) return;
     const k = h >>> (i*4), unit = tr.shirts[0] <= 3 ? TRAIT_FWD : TRAIT_BACKS;
     const n = [...traitRot(tr.shirts, k % tr.shirts.length), ...traitRot(unit, k % unit.length), ...TRAIT_ALL].find(s => !used.has(s));
     if (n == null) return;

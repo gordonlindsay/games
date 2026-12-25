@@ -122,14 +122,15 @@ function drawPlayer(p, r) {
     ctx.fillStyle = C.head; ctx.beginPath(); ctx.arc(r*0.1 + lean*r*1.4, 0, r*0.4, 0, 7); ctx.fill();
   }
   ctx.restore();
-  if (p.fend > 0) {                                          // the fend: an arm out at the man he has just beaten, in his trim colour
-    const a = p.fendA, l = r*(0.9 + 0.5*(1 - p.fend/0.2));
+  const arm = runHand(p);
+  if (arm) {                                                 // the fend: an arm out at the man he has just beaten, or a Hand-Off held out, in his trim colour
+    const a = arm.a, l = r*(0.9 + 0.5*(1 - arm.u));
     ctx.strokeStyle = kit.trim; ctx.lineWidth = Math.max(2, r*0.22); ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(sx + Math.cos(a)*r*0.4, sy + Math.sin(a)*r*0.4); ctx.lineTo(sx + Math.cos(a)*l, sy + Math.sin(a)*l); ctx.stroke();
   }
   if (ART_ARMS.p === p) passArms(p, sx, sy, r, kit);        // the follow-through after a pass (PASS_LEN)
 }
-function drawTags(dt, r) {                                 // on-pitch tags: chalk, outlined, rising 14px over 0.7s, fading over the last 0.25s, at most two
+function drawTags(dt, r, at) {                             // on-pitch tags: chalk, outlined, rising 14px over 0.7s, fading over the last 0.25s, at most two
   if (M.fx.length) {                                       // the Big Hit's impact ring grows from 0.3m to 1.6m over 0.22s
     for (const f of M.fx) { const u = clamp(f.t/0.22, 0, 1), [x, y] = toS(f.x, f.y); ctx.strokeStyle = `rgba(255,255,255,${(0.8*(1 - u)).toFixed(3)})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, (0.3 + 1.3*u)*V.s, 0, 7); ctx.stroke(); f.t += dt; }
     M.fx = M.fx.filter(f => f.t < 0.22);
@@ -143,6 +144,18 @@ function drawTags(dt, r) {                                 // on-pitch tags: cha
     let [x, y] = toS(t.x, t.y);
     const edge = tagBox();                                          // insets 0: 76 / 60 / W-200, as before. A right inset walks the clamp in with the buttons
     y = Math.max(edge.top, y - 2.2*r - 14*u); x = clamp(x, edge.left, V.W - edge.right);
+    /* The word of the man a person runs (24 Dec 2026): he runs up the screen as fast as it rises, so his pointer and the ball's marker sat on
+       it. In open play it goes with him, over that stack, or under or beside him where the banner, the top of the frame or the other person's
+       man is in the way, by the possession call's own rules (callPlace, callSpot). Once play stops it stays where he was: a restart moves him.
+       Two at once never share a place: a call keeps its own, then the older word. */
+    if (at && t.man && M.phase === 'play') [t.x, t.y] = drawPos(t.man);
+    const pt = at && t.man ? at({ p:t.man, x:t.x, y:t.y, word:true }) : null;
+    if (pt) {
+      const w = ((ctx.measureText(T_(t.text).toUpperCase()) || {}).width || 8*t.text.length) + 8, lift = RM ? 0 : CALL_RISE*u, first = M.tags.find((o, i) => (o.call ? o.p === t.man : o.man === t.man && i < M.tags.indexOf(t)));
+      if (first && first.call && !first.place && !t.place) continue;   // a call of this very step finds its place after the words are drawn (drawCalls): the word comes up a frame later, clear of it
+      if (!t.place || (first && t.place === first.place)) t.place = callPlace({ p:t.man }, pt, w, edge, at, first && first.place);
+      const c = callSpot(t.place, pt, w, lift, edge); x = c.x; y = t.place === 'over' ? Math.max(edge.top, pt.top - CALL_H/2 - lift + 6) : c.y + 6;   // a word is shorter than a plate, so it may go as high as every other word
+    }
     ctx.globalAlpha = a; ctx.strokeText(T_(t.text).toUpperCase(), x, y); ctx.fillText(T_(t.text).toUpperCase(), x, y);
     t.t += dt;
   }
@@ -175,7 +188,7 @@ function callSpot(place, pt, w, lift, edge) {               // the plate's centr
   if (place === 'under') return { x:cx, y:Math.min(V.H - h/2 - 4, pt.foot + h/2 - lift) };
   return { x:cx, y:Math.max(edge.top + h/2, pt.top - h/2 - lift) };
 }
-function callPlace(t, pt, w, edge, at) {                   // over him, under him, or beside him: the first clear of the banner and of the other person's man, all the way up its rise
+function callPlace(t, pt, w, edge, at, not) {              // over him, under him, or beside him: the first clear of the banner and of the other person's man, all the way up its rise. not: a place already taken (drawTags)
   const ban = bannerBox(), h = CALL_H, rise = RM ? 0 : CALL_RISE;
   const others = [0, 1].filter(s => t.p && s !== t.p.team && isHuman(s) && ctrlOf(s) && ctrlOf(s) !== t.p).map(s => at({ p:ctrlOf(s) })).filter(Boolean)
     .map(o => ({ left:o.x - (o.half || 12), right:o.x + (o.half || 12), top:o.top, bottom:o.foot }));
@@ -187,7 +200,7 @@ function callPlace(t, pt, w, edge, at) {                   // over him, under hi
     return [others.reduce((a, o) => a + boxOn(plate, o, 2), 0), him, boxOn(reach, ban, 6)];
   };
   const side = others.length ? (others[0].left + others[0].right > 2*pt.x ? 'left' : 'right') : pt.x > V.W/2 ? 'left' : 'right';   // away from the other person's man, or towards the middle
-  const ways = ['over', 'under', side, side === 'left' ? 'right' : 'left'].map(place => ({ place, c:cost(place) }));
+  const ways = ['over', 'under', side, side === 'left' ? 'right' : 'left'].filter(place => place !== not).map(place => ({ place, c:cost(place) }));
   const less = (a, b) => a.c[0] - b.c[0] || a.c[1] - b.c[1] || a.c[2] - b.c[2];
   return ways.reduce((best, x) => (less(x, best) < 0 ? x : best)).place;   // the first clear one; where none is, the least on the other person's man, then on his own, then under the banner (in that order on a tie)
 }
@@ -228,6 +241,10 @@ function passArmsTrack() {                                 // once a frame: note
   if (b.state === 'held') { A.last = b.carrier; return; }
   if (A.last && b.state === 'air' && b.f && b.f.kind === 'pass') { A.p = A.last; A.at = M.rt; A.x1 = b.f.x1; A.y1 = b.f.y1; }
   A.last = null;
+}
+function artDummied(c, to, sy) {                           // a Dummy: the arms swing the pass out to that side and the ball stays (src/running-moves.js)
+  artStepped(c, sy, 'dummy');
+  const A = ART_ARMS; A.p = c; A.at = M.rt; A.x1 = to ? to.x : c.x - dirOf(c.team)*3; A.y1 = to ? to.y : c.y + sy*8;
 }
 function passArms(p, sx, sy, r, kit) {
   const A = ART_ARMS, u = (M.rt - A.at)/A.t;

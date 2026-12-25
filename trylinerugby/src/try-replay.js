@@ -51,7 +51,8 @@ function daySample(take, t) {
     const u = tackler && k.T ? k.t/k.T : 1;
     // Negative means grounded. Positive values are the atlas tackle frames plus one.
     poses[j+6] = p.down > 0 ? -1 : !tackler ? 0 : tackle ? (u < 0.2 ? 2 : 3) : (u < 0.3 ? 1 : 2);
-    const step = c === p && ART_STEP.get(p), age = step ? M.rt-step.at : -1;
+    const made = c === p && ART_STEP.get(p), step = made && !made.kind ? made : null, age = step ? M.rt-step.at : -1;
+    // a Side Step alone: a Goose Step and a Dummy (kind, src/running-moves.js) are no side step to draw, name or rank
     poses[j+7] = age >= 0 && age < ART_STEP_T ? Math.sign(step.s)*(1 + Math.floor(age*6/ART_STEP_T)) : 0;
   }
   frames.push({ t, step:M.stepN, x, y, z, held:M.players.indexOf(c), pass:b.f?.kind === 'pass', poses, sold });
@@ -446,6 +447,7 @@ function dayShowKick(shot, u) {
 
 function dayDrawReplay(progress, shot = dayChosenTake()) {
   if (!shot || !Number.isFinite(progress) || !(V.W > 0 && V.H > 0)) return false;
+  if (r3Draw(progress, shot)) return true;                  // in 3D where the phone can (src/replay-3d.js); from here on, the 2D replay
   const { frames } = shot, f = clamp(progress/0.94,0,1), u = f*(1.33-0.33*f);
   if (shot.kick) return dayShowKick(shot,u);
   const t = frames[0].t + shot.span*u;

@@ -4,7 +4,8 @@
 // node tools/career-life.mjs   Exits 1 on any failure.
 // GAME=/path/to/an/older/index.html node tools/career-life.mjs --pins   prints that build's fingerprints, to re-pin BASE below
 process.env.SEED ??= '41';
-const { T, reseed, rndCalls, bot, offRun, ruckpickProof, LOCAL_CHILD, withoutSpace, fireDoc, fire } = await import('./harness.mjs');
+const { T, flickInputs, reseed, rndCalls, bot, offRun, ruckpickProof, LOCAL_CHILD, withoutSpace, fireDoc, fire } = await import('./harness.mjs');
+flickInputs();   // its pins are older than the runner's moves (MOVES.run, 24 Dec 2026)
 const { readGameSource } = await import('./source.mjs');
 const C = T.career, X = T.teams, D = T.debug, L = T.careerLife, $ = id => document.getElementById(id);
 let passed = 0, failed = 0;
@@ -220,7 +221,7 @@ const withId = (cr, id) => { cr.season.id = id; return cr; };
   const keys = new Set(asked.map(([d, i]) => L.artKey(d, i))), none = asked.filter(([d, i]) => !L.art(d, i, null));
   ok(story.length >= 36 && keys.size === 58 && !none.length, `every choice its picture: ${Ds.length} season dilemmas' and ${story.length} career story choices, ${keys.size} pictures (none for: ${none.map(([d, i]) => d.opts[i].name).join(', ') || 'none'})`);
   const art = [...keys].map(k => [k, L.ART[k]()]), banned = art.filter(([, a]) => /<(?!\/?(?:g|path|circle|ellipse|rect)\b)[a-z]|\bid=|url\(|href|NaN|undefined/i.test(a));
-  ok(!banned.length && Object.keys(L.ART).length === keys.size, `each picture only paths, circles, ellipses and rects, no text, image, id or link (${banned.map(([k]) => k).join(', ') || 'all ' + art.length}), and no picture without a choice`);
+  ok(!banned.length && Object.keys(L.ART).filter(k => !k.startsWith('club.')).length === keys.size, `each picture only paths, circles, ellipses and rects, no text, image, id or link (${banned.map(([k]) => k).join(', ') || 'all ' + art.length}), and no picture without a choice (a club's own: tools/club-ask.mjs)`);
   ok(L.art(Ds[0], 0, { skin:5, hair:4, style:5 }) !== L.art(Ds[0], 0, { skin:0, hair:0, style:0 }), 'you in your own look: the picture follows the career\'s skin and hair');
   // the picker's styles past the art's twelve (20 Dec 2026): drawn as the match art draws them (lookArtStyle), never all as short hair
   const sty = st => L.art(Ds[0], 0, { skin:2, hair:1, style:st });

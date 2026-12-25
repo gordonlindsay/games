@@ -616,6 +616,16 @@ Each item below is one pull request. I merge each one only after its checks are 
   - Start Season says how many unanswered bids end.
   - Sign says "Season Likely to End in the Red" where the money, guessed at the place halfway between the seven's rank and mid-table, ends a quarter of W or more below nothing (`clubRedAhead`). Over 3,088 second seasons across every starting club of eight leagues it was said of 16, all 16 rightly, and 179 of the rest (6%) ended in the red, nearly all by finishing low.
 
+### Club history (between Club 5 and Club 6, the owner's decision of 24 December 2026)
+
+- **Where:** a History button on the club's page (Records and Hall of Fame), and a season-end paper after the board's verdict. The rules are `src/club-history.js`, the screens `src/ui-club-history.js`, the check `tools/club-history.mjs`.
+- **Records:** most games, tries, tackles and goals for you; biggest win, longest unbeaten run, highest finish (the level first, then the place), highest fee paid and received. The first to a mark keeps it.
+- **Only games for you count.** A new squad's players arrive with games already behind them, so theirs under you are counted apart.
+- **Hall of Fame:** the best three at each shirt of those who left after 40 games or more, by five a try, two a goal, one a tackle.
+- **The paper:** once a season, kept until Continue, none after the sack and none for a season Skip Ahead plays on past. It names who left during the season or retired at its end.
+- **It changes nothing:** no random draw, and nothing in the match, the money, the market or the board reads it. A new club after the sack starts afresh.
+- **Older saves:** filled in from what they hold. Past fees, past results and players already gone were never saved, so they stay blank.
+
 ### PR 11: Club 6, staff and ground
 - **Effects in club.js and club-money.js:**
   - `staff {sc, md, me, co}` 1 to 3, one step per close season;
@@ -661,6 +671,80 @@ Each item below is one pull request. I merge each one only after its checks are 
   - A scout hired in the summer starts with the season, so the summer's lists never change.
   - Juniors: the club's own staff and ground are put by with its money, and come back with it. Minis and Kids: idle and unpaid.
   - Save: `staff`, `ground {cap, had, pitch, train, med, paid}`, `works {season, staff, built}` in the close season, `keptW` on Juniors.
+
+### Ticket prices (24 Dec 2026)
+- Low, Normal or High, for the next home game. It can change at any time up to kick-off, and stays until it is changed. Skip Ahead keeps it.
+- First built as a season's price that moved the next season's crowd; the owner changed it the same day: "Ticket prices should change the next match rather than season eg a boost to attendance lifts morale".
+
+  | Price | Crowd | Tickets | Morale for that game |
+  |---|---|---|---|
+  | Low | +15% | 94% | up, as much as a good talk |
+  | Normal | as it was | as they were | no change |
+  | High | -15% | 104% | down, as much as a bad talk |
+
+- What moves morale is the crowd that comes. A full ground gains nothing from Low; one with far more wanting in than it holds stays full at High, for 22% more.
+- Morale is the squad mood there was (`hcMoodNow`), inside its limit of 0.04 on an ability. In an even game at home a price is worth about half a win in 100 either way. This is the one place the club's money choices reach a match, by the owner's decision.
+- The board's target never reads the price.
+- The full money game only: Juniors are always on Normal, Minis and Kids have no tickets.
+- In a Tickets tab in Staff & Ground, and a Tickets button beside Money on the club's card. The header's "Crowd / Holds" is now "Capacity".
+- Save: `tix` (0 or 2; none is Normal).
+
+### Penalty calls (24 Dec 2026)
+- In Watch, for a club and a nation: at a penalty you win the match can wait for Posts (in range, with its chance), Corner or Tap. The assistant's call is marked.
+- Decisions, a slider over Tactics, moved at any time and remembered:
+
+  | Setting | Asks |
+  |---|---|
+  | Full Auto | never |
+  | Key Moments (the default) | penalties in kicking range with seven points or fewer in it, about 25 a season |
+  | Every Moment | every penalty you win, attacking or defending, about 80 a season |
+
+- The assistant's call is what the side does anyway, so taking it every time, never being asked, or Finish Now is exactly Instant. A call is not a tactics change.
+- Tap: a line break is likelier on the next phase, and one in ten is lost at once.
+- What it is worth between equal sides, over the assistant, in 100 matches: the best calls found about 6, always Corner about 5, always Tap about 2 fewer, always Posts about 5 fewer. A weaker club gains more, about 8, as the assistant kicks at goal 85% of the time in range however long the odds; the strongest about 5. The owner kept lineouts at 86%, which is what makes Corner strong.
+- On a half's last play a kick is the end of it, and the button says so. Tap plays on.
+- Kids: never asked, no slider. Watch's Key Moments speed is now Highlights.
+- Save: `live.w.cl`, only the calls that differ from the assistant's; `settings.calls`.
+
+### Club dilemmas (24 Dec 2026)
+- Before some league games a question comes up on its own screen, laid out as Career's: two answers, each with its picture and what it does. Six a season for adults and Juniors, three on Kids and at Minis.
+- Never before the first game, never two rounds running, no card twice in a season. The rounds follow from the club's seed, so a reload shows the same one. A round the club sits out is no game, so it never takes a question. A league of under 12 games has fewer.
+
+  | Card | One answer | The other |
+  |---|---|---|
+  | A star due a rest wants one | Misses one game, back fresh | Plays, mood down |
+  | Photo day or training | Earns about 150 | Mood up |
+  | The bus breaks down (away) | Costs about 100 | Free, mood down |
+  | A school asks for a coach | Mood up, that player Tired | Stamina up |
+  | The pitch is a bog (home) | Costs about 150 | Twice the knocks that game |
+  | Dinner or early night | Costs about 100, mood up | Stamina up |
+  | A senior offers to help a youngster | The youngster grows a quarter faster this season, the senior's form drops a step | The senior's form goes up a step |
+  | Extra session or rest | One player's form up a step | Stamina up |
+
+- Money is the bottom level's and grows with the level. A card whose price the club cannot pay does not come up.
+- Mood moves by a quarter of the most it can, inside its limit, and Stamina by a twentieth of a pip. Both are for the next game only. Each is worth well under one win in 100 even games.
+- "The seven fresher" in the design became Stamina up for one game: a run of starts only tells after several games, so clearing it did nothing you could see.
+- Kids and Minis: photo day, the school and dinner only, no money, both answers good.
+- With both jobs, a club game that plays itself in a Test week is not asked about.
+- A question left unanswered does nothing. Skip Ahead is never asked, so it neither spends money nor changes anyone's form.
+- Save: `job.ask`. A player given the game off reads Rested, not Knock, and has the shirt back after it.
+
+### Partnerships (24 Dec 2026)
+- Clubs only. The half-backs (4 and 5) and the front row (1, 2, 3) are counted by who starts together, whichever of those shirts each one wears.
+- Settled from 8 starts together, Trusted from 20. Settled adds 15% of the most the mood can be, Trusted 30%, all inside the mood's own limit.
+- Kept if someone misses a game and over the summer. Over when one of them leaves the club; a sale or a release says so before the second tap, and Let Go says so on the contract's row.
+- The team sheet links the cards with the word on the link. The Key explains it. No link is drawn before 8.
+- Kids and Minis: the links show and nothing comes of them.
+- Save: `job.pairs`, at most 24 of each. A club from before this starts from nothing.
+
+### What the testers saw (24 Dec 2026)
+- Three clubs and nations were played through by taps. Each fault below was seen again before it was fixed, and tools/club-seen.mjs holds it.
+- Names and leagues stay inside their boxes and clear of the ratings: Pick Your Club, Three Clubs Ask You, the hub, the nations. Accents are whole on the team sheet, and the captain and the kicker are side by side on a short phone, each big enough to tap.
+- A club's rating on its card is the seven you would get, so the hub shows the same number.
+- Words: the table says who goes up and down; champions are told they are promoted; an empty Hall of Fame says who gets in; Contracts says what a tap does, and a row says Staying or Leaving; Union Watch says a national team asks you to coach it; the players' mood is Morale everywhere, and Mood is the board's.
+- Skip Ahead's summary gives the whole season's record. The season-end paper says a leaver's games are for you, since you took over.
+- Watch: a battle's bar matches its word from the first minute.
+- Both jobs: Continue after a Championship names the club game it brings, and a coach sacked by the club sees Find a New Club on the nation's page. Market's Back goes to Money when it was opened there.
 
 ### Key paths
 - Repo (read only for this plan): /Users/gordon/Claude Files/games-hc2/trylinerugby

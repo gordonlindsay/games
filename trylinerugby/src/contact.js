@@ -14,7 +14,8 @@ const matchMild = () => !!(M && (M.kids || catOf(M.nat[0]) === 'minis'));   // a
 function tag(text, x, y, o) {                              // o: a possession call's extras (src/calls.js): k its side's colour, call, p the man it follows
   if (M.auto) return;
   if (!(o && o.call)) st('tag_' + text);                  // a possession call is counted as a call (call_*, src/calls.js), not as a tag
-  M.tags.push(o ? { text, x, y, t:0, ...o } : { text, x, y, t:0 });
+  const c = M.ball.carrier, man = MOVES.run.words && !o && c && c.x === x && c.y === y && ringed(c) ? c : null;   // the word of the man a person runs goes with him, clear of his marker (drawTags)
+  M.tags.push(o ? { text, x, y, t:0, ...o } : { text, x, y, t:0, man });
   while (M.tags.length > 2) { const i = M.tags.findIndex(t => !callFresh(t)); M.tags.splice(i < 0 ? 0 : i, 1); }   // at most two: the oldest goes, but a call in its time never makes way for a tag (src/calls.js)
 }
 function impact(x, y) { M.fx.push({ x, y, t:0 }); }
@@ -138,6 +139,7 @@ function resolveContact(k) {                               // the end of the bin
   }
   releaseBind(k);
   if (tier === 'broken') {
+    const hand = runBroke(c, k);                             // a Hand-Off that came off, asked before the tackler slides away behind him (src/running-moves.js)
     let ux = c.vx, uy = c.vy, cv = hyp(ux, uy);              // the carrier's line: his run, or his facing when he is standing still, or the line from the tackler; never nothing, so the tackler never lands on top of him
     if (cv < 0.5) { ux = c.fx; uy = c.fy; cv = hyp(ux, uy); }
     if (cv < 0.5) { ux = c.x - q.x; uy = c.y - q.y; cv = hyp(ux, uy); }
@@ -148,12 +150,12 @@ function resolveContact(k) {                               // the end of the bin
     q.down = (k.mode === 'dive' || k.mode === 'ankle') ? CONTACT.diveDown : CONTACT.brokenDown; q.tcd = 1.0; q.vx = q.vy = 0;
     const ez = !!CONTACT.fend.easy && isHuman(c.team) && levelOf(c.team) === 0 && !M.kids;   // Easy, your carrier: a sprint is no Fend on its own (CONTACT.fend.easy, src/duels.js, 20 Dec 2026)
     const fend0 = (k.cSprint && !ez) || (Math.round(-k.dp) >= CONTACT.fend.pow && k.margin0 >= CONTACT.fend.margin);   // beaten by a clear margin with the power edge, or at a sprint (not your carrier's on Easy, ez above): he keeps his speed. The edge to the nearest point, so the Stamina fade moves it only once the two sides have faded half a point apart. The margin a Hand-Off would have had without him: his own break is a Fend below anyway
-    const fend = fend0 || traitFend(c, k.mode);              // a Hand-Off: every tackle he breaks is a Fend, an ankle tap from behind aside
+    const fend = fend0 || hand || traitFend(c, k.mode);              // a Hand-Off: every tackle he breaks is a Fend, an ankle tap from behind aside
     c.fend = 0.2; c.fendA = Math.atan2(q.y - c.y, q.x - c.x);
     let tripped = false;
     if (k.mode === 'ankle' && rnd() < CONTACT.trip.p) { c.stumble = CONTACT.trip.t; c.stumbleMul = CONTACT.trip.mul; st('trip'); tripped = true; }
     else if (!fend) { const sb = k.cSprint && ez ? CONTACT.fend.easy : CONTACT.stumble; c.stumble = sb[0]; c.stumbleMul = sb[1]; }   // beaten at a sprint on Easy with no Fend: the harder stumble
-    if (fend) { st('fends'); st('fend' + c.team); if (!traitBroke(c, k, fend0) && ringed(c)) tag(K_('Fend'), c.x, c.y); }   // a Hand-Off says so instead, when he decided it
+    if (fend) { st('fends'); st('fend' + c.team); if (hand) tag(K_('Hand-Off'), c.x, c.y); else if (!traitBroke(c, k, fend0) && ringed(c) && (TRAIT.handoff.minis || !runNoHand())) tag(K_('Fend'), c.x, c.y); }   // Minis: he runs on, with no word for it; a Hand-Off says so instead, when he decided it
     if (tripped) { sfx('trip'); if (ringed(q)) { tag(K_('Tripped'), c.x, c.y); buzz(20, q.team); } } else sfx('whiff');
     st('broken' + c.team); M.stats.broken++; heat(c.team, 'break');
     return;
@@ -255,11 +257,13 @@ function resolveRuck(s) {                                  // the ruck is automa
     if (M.ball.carrier) { callWon(M.ball.carrier); possCall(M.ball.carrier, K_('Turnover'), true); }   // called over the man the ring goes to (src/calls.js)
     if (s.tier) wrongFoot(def, s.x, s.y);
     if (s.dom) surge(def, LINE_SPEED);                     // Line Speed for the side that made the Big Hit
+    s3Ruck(s, true);                                       // drawing only: the man who stole it is shown (src/scenes-3d.js)
     return;
   }
   releaseTo(att, s.x, s.y, 'ruck', s.picker, s);
   selectedRuckOut(s);
   if (s.dom) surge(def, LINE_SPEED);
+  s3Ruck(s, false);
 }
 // a Drop Goal press: the 0.20s to the close-up is the kicker's, and a man close enough to stop it is judged as a charger in the cut
 const dropHolding = c => !!c && !!M.dropArmed[c.team] && !!sideOf(c.team).charging && M.ball.carrier === c;

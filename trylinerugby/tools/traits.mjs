@@ -6,7 +6,8 @@
 // node tools/traits.mjs --balance   the README's Star Traits numbers: seeded CPU v CPU arcade margins (minutes; never in check.mjs; BAL_N, BAL_ROWS)
 process.env.SEED ??= '31';
 import fs from 'node:fs';
-const { T, reseed, bot, MORE_ON } = await import('./harness.mjs');
+const { T, flickInputs, reseed, bot, MORE_ON } = await import('./harness.mjs');
+flickInputs();   // its pins are older than the runner's moves (MOVES.run, 24 Dec 2026)
 const R = T.traits, X = T.teams, C = T.contact, S = T.stamina, D = T.debug, STEP = T.STEP, $ = id => document.getElementById(id);
 let failed = 0, passed = 0;
 const ok = (cond, msg) => { if (cond) passed++; else failed++; if (!cond || process.env.VERBOSE) console.log(cond ? 'ok  ' : 'FAIL', msg); };

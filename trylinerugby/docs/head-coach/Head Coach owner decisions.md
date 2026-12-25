@@ -106,3 +106,18 @@ After signings went live (24 December 2026):
 - **Reputation:** better facilities add to the club's reputation and make signings easier.
 - **The ground in 3D:** once the mechanics are set, with flags in the club's own colours (never a country's, never a crest).
 - **A picture of the ground:** stadium and facility upgrades have a picture that shows progress, with a trophy cabinet, as players like to see their world evolve.
+
+## Answers of 24 December 2026
+
+- **Club history first:** the records, the Hall of Fame and the season-end paper come before Club 6. The wireframes were approved as drawn.
+- **Watch, later:** a Decisions setting for how much plays itself (full auto, key moments, or moments as decisions). Watch's "Key Moments" speed becomes "Highlights" with it. Layout approved, to be built after club history and Club 6.
+- **Lineouts from a corner kick** stay at 86%.
+
+Later on 24 December 2026, the rest of the mechanics borrowed from other management games, each its own pull request in this order:
+
+- **Ticket prices:** just Low, Normal and High, for the next match, not the season: a bigger crowd lifts morale. (The season's price first approved was replaced the same day.)
+- **Staff & Ground's header** says Capacity for the crowd and what the ground holds (150 / 300).
+- **Penalty calls:** as approved above (the Decisions setting in Watch, and "Highlights").
+- **Club dilemmas:** build all eight. Six a season for adults and Juniors; three for Kids, with no money and only good results. New drawings in Career's style.
+- **Partnerships:** clubs only, not the national side.
+- **Merging:** each one is merged once every GitHub check is green, and the real screenshots are sent.

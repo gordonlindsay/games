@@ -4,7 +4,8 @@
 // cup's knockouts. node tools/cups.mjs   Exits 1 on any failure.
 // GAME=/path/to/index.html CUPS_PRINT=1 node tools/cups.mjs prints section 0's fingerprint for that build and stops: how BASE was pinned.
 process.env.SEED ??= '41';
-const { T, reseed, bot, LOCAL_ON, RERATE, LOCAL_CHILD, rerateProofs, ruckpickProof, withoutSpace, MORE_ON } = await import('./harness.mjs');
+const { T, flickInputs, reseed, bot, LOCAL_ON, RERATE, LOCAL_CHILD, rerateProofs, ruckpickProof, withoutSpace, MORE_ON } = await import('./harness.mjs');
+flickInputs();   // its pins are older than the runner's moves (MOVES.run, 24 Dec 2026)
 const fs = await import('node:fs');
 const { resultsServe } = await import('./results-serve.mjs');
 const X = T.teams, D = T.debug, $ = id => document.getElementById(id);

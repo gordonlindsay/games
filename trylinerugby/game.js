@@ -655,6 +655,28 @@ LANG_WORDS.fr = {
   "Fakes the Pass":"Fausse passe",
   "Tap Back##key":"Appuie vers l’arrière",
   "Pull Back, Push On":"Tire en arrière, puis pousse",
+  "Flick one way, then the other: side step":"Un coup d’un côté, puis de l’autre : crochet !",
+  "Goose Step":"Pas de l’oie",
+  "Up##stick":"Haut",
+  "Up Twice":"Haut ×2",
+  "Down##stick":"Bas",
+  "Down Twice":"Bas ×2",
+  "Left##stick":"Gauche",
+  "Left Twice":"Gauche ×2",
+  "Right##stick":"Droite",
+  "Right Twice":"Droite ×2",
+  "Beats a Chaser":"Sème un poursuivant",
+  "As They Come In":"Quand il arrive",
+  "Toward a Teammate":"Vers un coéquipier",
+  "Beats Who’s in Front":"Élimine le joueur en face",
+  "{0} Then {1}":"{0} puis {1}",
+  "Up Is the Way You Run":"Haut : vers où tu cours",
+  "Right, Left":"Droite, gauche",
+  "Left, Right":"Gauche, droite",
+  "Dummy Left":"Feinte gauche",
+  "Dummy Right":"Feinte droite",
+  "Step Left##side step":"Crochet gauche",
+  "Step Right##side step":"Crochet droit",
   "Offload##move":"Offload",
   "As You’re Tackled":"Quand on te plaque",
   "In Range":"À portée",
@@ -2598,7 +2620,7 @@ LANG_WORDS.fr = {
   "Board":"Dirigeants",
   "Played":"Joués",
   "{0} up, {1} down":"{0} montent, {1} descendent",
-  "On Kids the board only cheers.":"En mode Enfants, les dirigeants ne font qu’encourager.",
+  "On Minis the board only cheers.":"En Minis, les dirigeants ne font qu’encourager.",
   "Your own club: the board never sacks you.":"Ton propre club : les dirigeants ne te limogent jamais.",
   "A warning stands: miss badly again and you are out.":"Un avertissement court : encore un gros échec et c’est fini.",
   "Miss the target badly twice and you are out.":"Rate largement l’objectif deux fois et c’est fini.",
@@ -2635,7 +2657,7 @@ LANG_WORDS.fr = {
   "Nation":"Nation",
   "Union Watch":"Suivi fédéral",
   "Union Watch {0} of 100":"Suivi fédéral {0} sur 100",
-  "Promotion, titles and targets met fill it. At 100, the Call.":"Montées, titres et objectifs atteints le remplissent. À 100, l’appel.",
+  "Promotion, titles and targets met fill it. At 100 a national team asks you to coach it.":"Montées, titres et objectifs atteints le remplissent. À 100, une équipe nationale te propose de l’entraîner.",
   "The Call":"L’appel",
   "{0} want you as Head Coach.":"{0} te veut comme sélectionneur.",
   "Take the job alongside {0}?":"Prendre le poste en plus de {0} ?",
@@ -2685,7 +2707,24 @@ LANG_WORDS.fr = {
   "Winning##a battle on the pitch":"Domine",
   "Even##a battle on the pitch":"Égalité",
   "Losing##a battle on the pitch":"Dominé",
-  "Key Moments":"Temps forts",
+  "Key Moments":"Moments clés",
+  "Highlights":"Temps forts",
+  "Quick tap · {0}":"Jouée rapide · {0}",
+  "Penalty · {0} m out":"Pénalité · à {0} m",
+  "Posts##a penalty call":"Poteaux",
+  "Corner##a penalty call":"Coin",
+  "Tap##a penalty call":"À la main",
+  "Full Auto":"Tout auto",
+  "Every Moment":"Chaque moment",
+  "Decisions":"Décisions",
+  "Your Call":"À toi de choisir",
+  "Assistant##the assistant coach’s choice":"Adjoint",
+  "3 points · {0}% chance":"3 points · {0} % de chances",
+  "{0} m gained":"{0} m gagnés",
+  "5 m from the line":"À 5 m de la ligne",
+  "{0}, then a lineout##metres gained":"{0}, puis une touche",
+  "{0}, then the whistle##metres gained":"{0}, puis le sifflet",
+  "Run it from here":"Jouer d’ici",
   "Normal##speed":"Normale",
   "Fast##speed":"Rapide",
   "Kick-off · {0}":"Coup d’envoi · {0}",
@@ -2729,6 +2768,34 @@ LANG_WORDS.fr = {
   "Prize Money":"Primes de classement",
   "Cup":"Coupe",
   "Players Sold":"Joueurs cédés",
+  // club-history.js, ui-club-history.js
+  "Most Games":"Le plus de matchs",
+  "Most Tries":"Le plus d’essais",
+  "Most Tackles":"Le plus de plaquages",
+  "Most Goals":"Le plus de tirs réussis",
+  "Biggest Win":"Plus large victoire",
+  "Longest Unbeaten Run":"Plus longue série sans défaite",
+  "Highest Finish":"Meilleur classement",
+  "Highest Fee Paid":"Transfert le plus cher",
+  "Highest Fee Received":"Vente la plus chère",
+  "{0} Are Champions":"Titre pour {0}",
+  "{0} Go Up":"Montée pour {0}",
+  "{0} Go Down":"Descente pour {0}",
+  "{0} Finish {1}##a side and its place in the table, a headline":"{0} termine {1}",
+  "History":"Histoire",
+  "Records":"Records",
+  "Hall of Fame":"Panthéon",
+  "Club##the club’s own records":"Club",
+  "Finished##a place in the table":"Classement",
+  "{0} of {1}##a place in the table":"{0} sur {1}",
+  "Top Player":"Star de la saison",
+  "New Record":"Nouveau record",
+  "Left the Club##a player who has gone":"Départ du club",
+  "Tap a player to renew, let go or release.":"Appuie sur un nom pour prolonger, laisser partir ou résilier.",
+  "Tap a player to see what a release costs.":"Appuie sur un nom pour voir le coût d’une résiliation.",
+  "The best three at each shirt, from players who leave with {0} games or more.":"Les trois meilleurs à chaque poste, parmi ceux qui partent avec {0} matchs ou plus.",
+  "{0} game for you":"{0} match avec toi",
+  "{0} games for you":"{0} matchs avec toi",
   "Wages":"Salaires",
   "Released Early":"Contrats résiliés",
   "Staff":"Staff",
@@ -2750,9 +2817,9 @@ LANG_WORDS.fr = {
   "Always stops for the Call, a warning, the sack, a season in the red or the Full Game.":"S’arrête toujours pour l’appel, un avertissement, un limogeage, une saison dans le rouge ou le Jeu complet.",
   "Total":"Total",
   "Asks {0}":"Demande {0}",
-  "Renew {0} Year":"Prolonger {0} an",
-  "Renew {0} Years":"Prolonger {0} ans",
-  "Let Go":"Laisser partir",
+  "Staying {0} Year":"Reste {0} an",
+  "Staying {0} Years":"Reste {0} ans",
+  "Leaving##a contract":"Départ",
   "The squad needs at least {0} players.":"L’effectif doit compter au moins {0} joueurs.",
   "Release for {0}":"Résilier pour {0}",
   "Not enough money.":"Pas assez d’argent.",
@@ -2851,7 +2918,7 @@ LANG_WORDS.fr = {
   "Medical Room":"Salle médicale",
   "Youngsters and the market":"Les jeunes et le mercato",
   "Fewer knocks":"Moins de joueurs touchés",
-  "Crowds and mood":"Le public et le moral",
+  "Crowds and morale":"Le public et le moral",
   "Ad boards":"Panneaux publicitaires",
   "Room for the crowd":"De la place pour le public",
   "Crowds, and fewer knocks at home":"Du public, moins de touchés à domicile",
@@ -2879,7 +2946,6 @@ LANG_WORDS.fr = {
   "Level {0} of {1}":"Niveau {0} sur {1}",
   "One Level a Summer":"Un niveau par été",
   "Staff a Season":"Staff par saison",
-  "Crowd / Holds":"Public / Places",
   "These can change at the end of your first season here.":"Tout ceci peut changer à la fin de ta première saison ici.",
   "These can change at the season’s end.":"Tout ceci peut changer à la fin de la saison.",
   "From Next Season":"Dès la saison prochaine",
@@ -2893,6 +2959,13 @@ LANG_WORDS.fr = {
   "Down to {0}##a level":"Niveau {0}",
   "Upkeep: {0} a season, and more as you build.":"Entretien : {0} par saison, et plus à chaque chantier.",
   "Your Ground":"Ton stade",
+  "Low##ticket price":"Bas",
+  "Normal##ticket price":"Normal",
+  "High##ticket price":"Élevé",
+  "Next Home Game: {0}":"Prochain match à domicile : {0}",
+  "Next Home Game":"Prochain match à domicile",
+  "Up##morale":"En hausse",
+  "Down##morale":"En baisse",
   "Trophy Cabinet":"Vitrine à trophées",
   "{0} League Won":"{0} championnat gagné",
   "{0} Leagues Won":"{0} championnats gagnés",
@@ -2900,6 +2973,59 @@ LANG_WORDS.fr = {
   "Signings ask for {0}% less.":"Les recrues demandent {0} % de moins.",
   "Build and win leagues: signings will ask for less.":"Construis et gagne : les recrues demanderont moins.",
   "From next summer, signings ask for {0}% less.":"Dès l’été prochain, les recrues demandent {0} % de moins.",
+  "Photo Day":"Séance photo",
+  "Extras##dilemmas paid for":"Extras",
+  "{0} Wants a Rest":"{0} veut souffler",
+  "Give a Rest":"Laisser au repos",
+  "Play On":"Faire jouer",
+  "Photo Day or Training?":"Photo ou entraînement ?",
+  "The Team Bus Breaks Down":"Le bus de l’équipe est en panne",
+  "Hire Another":"En louer un autre",
+  "Share Cars":"Covoiturage",
+  "A School Asks for a Coach":"Une école cherche un entraîneur",
+  "Send {0}":"Envoyer {0}",
+  "Train Together":"S’entraîner ensemble",
+  "The Pitch Is a Bog":"Le terrain est un bourbier",
+  "Repair It":"Le remettre en état",
+  "Play On It":"Jouer dessus",
+  "Team Dinner or Early Night?":"Repas d’équipe ou dormir tôt ?",
+  "Team Dinner":"Repas d’équipe",
+  "{0} Offers to Help {1}":"{0} veut aider {1}",
+  "Say Yes":"Dire oui",
+  "Say No":"Dire non",
+  "Extra Session or Rest?":"Séance en plus ou repos ?",
+  "Extra Session":"Séance en plus",
+  "Rested##given a game off":"Au repos",
+  "Costs {0}##a dilemma":"Coûte {0}",
+  "Earns {0}##a dilemma":"Rapporte {0}",
+  "Morale Up":"Moral en hausse",
+  "Morale Down":"Moral en baisse",
+  "Morale Holds":"Moral stable",
+  "Stamina Up":"Endurance en hausse",
+  "{0} in Form":"{0} en forme",
+  "{0} Off Form":"{0} perd la forme",
+  "{0} Tired":"Fatigue : {0}",
+  "Misses One Game":"Manque un match",
+  "Back Fresh":"Revient en forme",
+  "Twice the Knocks":"Deux fois plus de coups",
+  "{0} Grows Faster":"{0} progresse plus vite",
+  "Free##costs nothing":"Gratuit",
+  "A Good Pitch":"Un bon terrain",
+  "Before Round {0}":"Avant la journée {0}",
+  "Settled##a partnership":"Rodée",
+  "Trusted##a partnership":"Soudée",
+  "Partnerships":"Associations",
+  "Half-backs, or a front row: Settled after {0} starts together, Trusted after {1}.":"Une charnière ou une première ligne : rodée après {0} matchs débutés ensemble, soudée après {1}.",
+  "It lifts the side a little.##a partnership":"Elle renforce un peu l’équipe.",
+  "Half-backs":"Charnière",
+  "Front Row":"Première ligne",
+  "Ends a Trusted Pair":"Fin d’un duo soudé",
+  "Ends a Settled Pair":"Fin d’un duo rodé",
+  "Half-backs, with {0}":"Charnière, avec {0}",
+  "Ends a Trusted Front Row":"Fin d’une première ligne soudée",
+  "Ends a Settled Front Row":"Fin d’une première ligne rodée",
+  "With {0} and {1}":"Avec {0} et {1}",
+  "{0}: {1}##a label and what it holds":"{0} : {1}",
 };
 /* Spanish. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -3333,6 +3459,28 @@ LANG_WORDS.es = {
   "Fakes the Pass":"Pase de mentira",
   "Tap Back##key":"Tocar atrás",
   "Pull Back, Push On":"Llevar atrás y adelante",
+  "Flick one way, then the other: side step":"A un lado y luego al otro: esquive",
+  "Goose Step":"Paso de ganso",
+  "Up##stick":"Arriba",
+  "Up Twice":"Arriba ×2",
+  "Down##stick":"Abajo",
+  "Down Twice":"Abajo ×2",
+  "Left##stick":"Izquierda",
+  "Left Twice":"Izquierda ×2",
+  "Right##stick":"Derecha",
+  "Right Twice":"Derecha ×2",
+  "Beats a Chaser":"Deja atrás al que persigue",
+  "As They Come In":"Cuando llega el rival",
+  "Toward a Teammate":"Hacia un compañero",
+  "Beats Who’s in Front":"Supera al de enfrente",
+  "{0} Then {1}":"{0} y luego {1}",
+  "Up Is the Way You Run":"Arriba es hacia donde corres",
+  "Right, Left":"Derecha, izquierda",
+  "Left, Right":"Izquierda, derecha",
+  "Dummy Left":"Amague izq.",
+  "Dummy Right":"Amague der.",
+  "Step Left##side step":"Esquive izq.",
+  "Step Right##side step":"Esquive der.",
   "Offload##move":"Offload",
   "As You’re Tackled":"En pleno tackle",
   "In Range":"A tiro de los palos",
@@ -5276,7 +5424,7 @@ LANG_WORDS.es = {
   "Board":"Directiva",
   "Played":"Jugados",
   "{0} up, {1} down":"{0} suben, {1} bajan",
-  "On Kids the board only cheers.":"En Niños, la directiva solo anima.",
+  "On Minis the board only cheers.":"En Infantil, la directiva solo anima.",
   "Your own club: the board never sacks you.":"Tu propio club: la directiva nunca te destituye.",
   "A warning stands: miss badly again and you are out.":"Hay un aviso: otro gran fallo y estás fuera.",
   "Miss the target badly twice and you are out.":"Falla mucho el objetivo dos veces y estás fuera.",
@@ -5313,7 +5461,7 @@ LANG_WORDS.es = {
   "Nation":"Selección",
   "Union Watch":"Seguimiento federal",
   "Union Watch {0} of 100":"Seguimiento federal {0} de 100",
-  "Promotion, titles and targets met fill it. At 100, the Call.":"Ascensos, títulos y objetivos cumplidos lo llenan. En 100, la llamada.",
+  "Promotion, titles and targets met fill it. At 100 a national team asks you to coach it.":"Ascensos, títulos y objetivos cumplidos lo llenan. En 100, una selección nacional te pide que la dirijas.",
   "The Call":"La llamada",
   "{0} want you as Head Coach.":"{0} te quiere como seleccionador.",
   "Take the job alongside {0}?":"¿Aceptas el puesto junto a {0}?",
@@ -5364,6 +5512,23 @@ LANG_WORDS.es = {
   "Even##a battle on the pitch":"Igualado",
   "Losing##a battle on the pitch":"Pierde",
   "Key Moments":"Momentos clave",
+  "Highlights":"Resumen",
+  "Quick tap · {0}":"Saque rápido · {0}",
+  "Penalty · {0} m out":"Penal · a {0} m",
+  "Posts##a penalty call":"Palos",
+  "Corner##a penalty call":"Rincón",
+  "Tap##a penalty call":"A la mano",
+  "Full Auto":"Todo automático",
+  "Every Moment":"Cada momento",
+  "Decisions":"Decisiones",
+  "Your Call":"Tú decides",
+  "Assistant##the assistant coach’s choice":"Asistente",
+  "3 points · {0}% chance":"3 puntos · {0} % de acierto",
+  "{0} m gained":"{0} m ganados",
+  "5 m from the line":"A 5 m de la línea",
+  "{0}, then a lineout##metres gained":"{0} y touch",
+  "{0}, then the whistle##metres gained":"{0} y pitido final",
+  "Run it from here":"Jugar desde aquí",
   "Normal##speed":"Normal",
   "Fast##speed":"Rápida",
   "Kick-off · {0}":"Saque inicial · {0}",
@@ -5407,6 +5572,34 @@ LANG_WORDS.es = {
   "Prize Money":"Premios",
   "Cup":"Copa",
   "Players Sold":"Traspasos",
+  // club-history.js, ui-club-history.js
+  "Most Games":"Más partidos",
+  "Most Tries":"Más tries",
+  "Most Tackles":"Más tackles",
+  "Most Goals":"Más patadas acertadas",
+  "Biggest Win":"Mayor victoria",
+  "Longest Unbeaten Run":"Racha más larga sin perder",
+  "Highest Finish":"Mejor puesto",
+  "Highest Fee Paid":"Fichaje más caro",
+  "Highest Fee Received":"Traspaso más caro",
+  "{0} Are Champions":"Título para {0}",
+  "{0} Go Up":"Ascenso para {0}",
+  "{0} Go Down":"Descenso para {0}",
+  "{0} Finish {1}##a side and its place in the table, a headline":"{0} acaba {1}",
+  "History":"Historia",
+  "Records":"Récords",
+  "Hall of Fame":"Salón de la fama",
+  "Club##the club’s own records":"Club",
+  "Finished##a place in the table":"Puesto final",
+  "{0} of {1}##a place in the table":"{0} de {1}",
+  "Top Player":"Figura del año",
+  "New Record":"Nuevo récord",
+  "Left the Club##a player who has gone":"Deja el club",
+  "Tap a player to renew, let go or release.":"Toca un nombre para renovar, dejar marchar o rescindir.",
+  "Tap a player to see what a release costs.":"Toca un nombre para ver cuánto cuesta rescindir.",
+  "The best three at each shirt, from players who leave with {0} games or more.":"Los tres mejores de cada puesto, entre quienes se van con {0} partidos o más.",
+  "{0} game for you":"{0} partido contigo",
+  "{0} games for you":"{0} partidos contigo",
   "Wages":"Salarios",
   "Released Early":"Rescisiones",
   "Staff":"Cuerpo técnico",
@@ -5428,9 +5621,9 @@ LANG_WORDS.es = {
   "Always stops for the Call, a warning, the sack, a season in the red or the Full Game.":"Siempre para por la llamada, un aviso, una destitución, números rojos o el Juego completo.",
   "Total":"Total",
   "Asks {0}":"Pide {0}",
-  "Renew {0} Year":"Renovar {0} año",
-  "Renew {0} Years":"Renovar {0} años",
-  "Let Go":"Dejar marchar",
+  "Staying {0} Year":"Se queda {0} año",
+  "Staying {0} Years":"Se queda {0} años",
+  "Leaving##a contract":"Se va",
   "The squad needs at least {0} players.":"La plantilla necesita al menos {0} jugadores.",
   "Release for {0}":"Rescindir por {0}",
   "Not enough money.":"No hay dinero suficiente.",
@@ -5529,7 +5722,7 @@ LANG_WORDS.es = {
   "Medical Room":"Sala médica",
   "Youngsters and the market":"Juveniles y mercado",
   "Fewer knocks":"Menos golpes",
-  "Crowds and mood":"Público y ánimo",
+  "Crowds and morale":"Público y ánimo",
   "Ad boards":"Vallas publicitarias",
   "Room for the crowd":"Lugar para el público",
   "Crowds, and fewer knocks at home":"Más público y menos golpes en casa",
@@ -5557,7 +5750,6 @@ LANG_WORDS.es = {
   "Level {0} of {1}":"Nivel {0} de {1}",
   "One Level a Summer":"Un nivel por verano",
   "Staff a Season":"Personal por temporada",
-  "Crowd / Holds":"Público / Lugares",
   "These can change at the end of your first season here.":"Esto se puede cambiar al final de tu primera temporada aquí.",
   "These can change at the season’s end.":"Esto se puede cambiar al final de la temporada.",
   "From Next Season":"Próxima temporada",
@@ -5571,6 +5763,13 @@ LANG_WORDS.es = {
   "Down to {0}##a level":"Nivel {0}",
   "Upkeep: {0} a season, and more as you build.":"Mantenimiento: {0} por temporada, y más con cada obra.",
   "Your Ground":"Tu estadio",
+  "Low##ticket price":"Bajo",
+  "Normal##ticket price":"Normal",
+  "High##ticket price":"Alto",
+  "Next Home Game: {0}":"Próximo partido en casa: {0}",
+  "Next Home Game":"Próximo partido en casa",
+  "Up##morale":"Sube",
+  "Down##morale":"Baja",
   "Trophy Cabinet":"Vitrina de trofeos",
   "{0} League Won":"{0} liga ganada",
   "{0} Leagues Won":"{0} ligas ganadas",
@@ -5578,6 +5777,59 @@ LANG_WORDS.es = {
   "Signings ask for {0}% less.":"Los fichajes piden un {0}% menos.",
   "Build and win leagues: signings will ask for less.":"Construye y gana ligas: los fichajes pedirán menos.",
   "From next summer, signings ask for {0}% less.":"Desde el próximo verano, los fichajes piden un {0}% menos.",
+  "Photo Day":"Día de fotos",
+  "Extras##dilemmas paid for":"Extras",
+  "{0} Wants a Rest":"{0} pide descanso",
+  "Give a Rest":"Dar descanso",
+  "Play On":"Que juegue",
+  "Photo Day or Training?":"¿Fotos o entrenamiento?",
+  "The Team Bus Breaks Down":"Se avería el autobús del equipo",
+  "Hire Another":"Alquilar otro",
+  "Share Cars":"Compartir coches",
+  "A School Asks for a Coach":"Un colegio pide un entrenador",
+  "Send {0}":"Enviar a {0}",
+  "Train Together":"Entrenar juntos",
+  "The Pitch Is a Bog":"El campo es un barrizal",
+  "Repair It":"Repararlo",
+  "Play On It":"Jugar así",
+  "Team Dinner or Early Night?":"¿Cena de equipo o dormir temprano?",
+  "Team Dinner":"Cena de equipo",
+  "{0} Offers to Help {1}":"{0} quiere ayudar a {1}",
+  "Say Yes":"Decir que sí",
+  "Say No":"Decir que no",
+  "Extra Session or Rest?":"¿Sesión extra o descanso?",
+  "Extra Session":"Sesión extra",
+  "Rested##given a game off":"Descansa",
+  "Costs {0}##a dilemma":"Cuesta {0}",
+  "Earns {0}##a dilemma":"Aporta {0}",
+  "Morale Up":"Sube el ánimo",
+  "Morale Down":"Baja el ánimo",
+  "Morale Holds":"Ánimo estable",
+  "Stamina Up":"Sube la resistencia",
+  "{0} in Form":"{0} en forma",
+  "{0} Off Form":"{0} pierde forma",
+  "{0} Tired":"Cansancio: {0}",
+  "Misses One Game":"Se pierde un partido",
+  "Back Fresh":"Vuelve con energía",
+  "Twice the Knocks":"El doble de golpes",
+  "{0} Grows Faster":"{0} crece más rápido",
+  "Free##costs nothing":"Gratis",
+  "A Good Pitch":"Un buen campo",
+  "Before Round {0}":"Antes de la jornada {0}",
+  "Settled##a partnership":"Asentada",
+  "Trusted##a partnership":"Unida",
+  "Partnerships":"Parejas y líneas",
+  "Half-backs, or a front row: Settled after {0} starts together, Trusted after {1}.":"Una pareja de medios o una primera línea: asentada tras {0} partidos de inicio juntos, unida tras {1}.",
+  "It lifts the side a little.##a partnership":"Mejora un poco al equipo.",
+  "Half-backs":"Medios",
+  "Front Row":"Primera línea",
+  "Ends a Trusted Pair":"Rompe una pareja unida",
+  "Ends a Settled Pair":"Rompe una pareja asentada",
+  "Half-backs, with {0}":"Medios, con {0}",
+  "Ends a Trusted Front Row":"Rompe una primera línea unida",
+  "Ends a Settled Front Row":"Rompe una primera línea asentada",
+  "With {0} and {1}":"Con {0} y {1}",
+  "{0}: {1}##a label and what it holds":"{0}: {1}",
 };
 /* Italian. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -6011,6 +6263,28 @@ LANG_WORDS.it = {
   "Fakes the Pass":"Fingi il passaggio",
   "Tap Back##key":"Tocca indietro",
   "Pull Back, Push On":"Tira indietro, poi spingi avanti",
+  "Flick one way, then the other: side step":"Da un lato, poi dall’altro: side step",
+  "Goose Step":"Passo dell’oca",
+  "Up##stick":"Su",
+  "Up Twice":"Su ×2",
+  "Down##stick":"Giù",
+  "Down Twice":"Giù ×2",
+  "Left##stick":"Sinistra",
+  "Left Twice":"Sinistra ×2",
+  "Right##stick":"Destra",
+  "Right Twice":"Destra ×2",
+  "Beats a Chaser":"Stacca chi insegue",
+  "As They Come In":"Quando arriva",
+  "Toward a Teammate":"Verso un compagno",
+  "Beats Who’s in Front":"Supera chi hai davanti",
+  "{0} Then {1}":"{0} poi {1}",
+  "Up Is the Way You Run":"Su è dove corri",
+  "Right, Left":"Destra, sinistra",
+  "Left, Right":"Sinistra, destra",
+  "Dummy Left":"Finta sinistra",
+  "Dummy Right":"Finta destra",
+  "Step Left##side step":"Step a sinistra",
+  "Step Right##side step":"Step a destra",
   "Offload##move":"Offload",
   "As You’re Tackled":"Mentre ti placcano",
   "In Range":"A tiro",
@@ -7954,7 +8228,7 @@ LANG_WORDS.it = {
   "Board":"Consiglio",
   "Played":"Giocate",
   "{0} up, {1} down":"{0} salgono, {1} scendono",
-  "On Kids the board only cheers.":"In Bambini il consiglio fa solo il tifo.",
+  "On Minis the board only cheers.":"Con i Mini il consiglio fa solo il tifo.",
   "Your own club: the board never sacks you.":"Il tuo club: il consiglio non ti esonera mai.",
   "A warning stands: miss badly again and you are out.":"C’è un avvertimento: un altro grave fallimento e sei fuori.",
   "Miss the target badly twice and you are out.":"Manca di molto l’obiettivo due volte e sei fuori.",
@@ -7991,7 +8265,7 @@ LANG_WORDS.it = {
   "Nation":"Nazionale",
   "Union Watch":"Attenzione federale",
   "Union Watch {0} of 100":"Attenzione federale {0} su 100",
-  "Promotion, titles and targets met fill it. At 100, the Call.":"Promozioni, titoli e obiettivi centrati lo riempiono. A 100, la chiamata.",
+  "Promotion, titles and targets met fill it. At 100 a national team asks you to coach it.":"Promozioni, titoli e obiettivi centrati lo riempiono. A 100 una nazionale ti chiede di allenarla.",
   "The Call":"La chiamata",
   "{0} want you as Head Coach.":"{0} ti vuole come commissario tecnico.",
   "Take the job alongside {0}?":"Accetti l’incarico insieme a {0}?",
@@ -8042,6 +8316,23 @@ LANG_WORDS.it = {
   "Even##a battle on the pitch":"Pari",
   "Losing##a battle on the pitch":"Perde",
   "Key Moments":"Momenti chiave",
+  "Highlights":"Momenti salienti",
+  "Quick tap · {0}":"Battuta veloce · {0}",
+  "Penalty · {0} m out":"Punizione · a {0} m",
+  "Posts##a penalty call":"Pali",
+  "Corner##a penalty call":"Angolo",
+  "Tap##a penalty call":"Alla mano",
+  "Full Auto":"Tutto automatico",
+  "Every Moment":"Ogni momento",
+  "Decisions":"Decisioni",
+  "Your Call":"Decidi tu",
+  "Assistant##the assistant coach’s choice":"Vice",
+  "3 points · {0}% chance":"3 punti · {0}% di riuscita",
+  "{0} m gained":"{0} m guadagnati",
+  "5 m from the line":"A 5 m dalla linea",
+  "{0}, then a lineout##metres gained":"{0}, poi una touche",
+  "{0}, then the whistle##metres gained":"{0}, poi il fischio",
+  "Run it from here":"Giocare da qui",
   "Normal##speed":"Normale",
   "Fast##speed":"Veloce",
   "Kick-off · {0}":"Calcio d’inizio · {0}",
@@ -8085,6 +8376,34 @@ LANG_WORDS.it = {
   "Prize Money":"Premi",
   "Cup":"Coppa",
   "Players Sold":"Cessioni",
+  // club-history.js, ui-club-history.js
+  "Most Games":"Più partite",
+  "Most Tries":"Più mete",
+  "Most Tackles":"Più placcaggi",
+  "Most Goals":"Più calci a segno",
+  "Biggest Win":"Vittoria più larga",
+  "Longest Unbeaten Run":"Più gare senza sconfitte",
+  "Highest Finish":"Miglior piazzamento",
+  "Highest Fee Paid":"Acquisto più caro",
+  "Highest Fee Received":"Cessione più cara",
+  "{0} Are Champions":"Titolo per {0}",
+  "{0} Go Up":"Promozione per {0}",
+  "{0} Go Down":"Retrocessione per {0}",
+  "{0} Finish {1}##a side and its place in the table, a headline":"{0} chiude {1}",
+  "History":"Storia",
+  "Records":"Record",
+  "Hall of Fame":"Hall of Fame",
+  "Club##the club’s own records":"Club",
+  "Finished##a place in the table":"Piazzamento",
+  "{0} of {1}##a place in the table":"{0} su {1}",
+  "Top Player":"Migliore in stagione",
+  "New Record":"Nuovo record",
+  "Left the Club##a player who has gone":"Lascia il club",
+  "Tap a player to renew, let go or release.":"Tocca un nome per rinnovare, lasciare andare o svincolare.",
+  "Tap a player to see what a release costs.":"Tocca un nome per vedere quanto costa svincolare.",
+  "The best three at each shirt, from players who leave with {0} games or more.":"I tre migliori per ogni ruolo, tra chi lascia il club con {0} partite o più.",
+  "{0} game for you":"{0} partita con te",
+  "{0} games for you":"{0} partite con te",
   "Wages":"Stipendi",
   "Released Early":"Rescissioni",
   "Staff":"Staff",
@@ -8106,9 +8425,9 @@ LANG_WORDS.it = {
   "Always stops for the Call, a warning, the sack, a season in the red or the Full Game.":"Si ferma sempre per la chiamata, un avvertimento, un esonero, una stagione in passivo o il Gioco completo.",
   "Total":"Totale",
   "Asks {0}":"Chiede {0}",
-  "Renew {0} Year":"Rinnova {0} anno",
-  "Renew {0} Years":"Rinnova {0} anni",
-  "Let Go":"Lascia andare",
+  "Staying {0} Year":"Resta {0} anno",
+  "Staying {0} Years":"Resta {0} anni",
+  "Leaving##a contract":"Parte",
   "The squad needs at least {0} players.":"La rosa deve avere almeno {0} giocatori.",
   "Release for {0}":"Svincola per {0}",
   "Not enough money.":"Soldi insufficienti.",
@@ -8207,7 +8526,7 @@ LANG_WORDS.it = {
   "Medical Room":"Sala medica",
   "Youngsters and the market":"Giovani e mercato",
   "Fewer knocks":"Meno acciacchi",
-  "Crowds and mood":"Pubblico e morale",
+  "Crowds and morale":"Pubblico e morale",
   "Ad boards":"Cartelloni",
   "Room for the crowd":"Posto per il pubblico",
   "Crowds, and fewer knocks at home":"Più pubblico e meno acciacchi in casa",
@@ -8235,7 +8554,6 @@ LANG_WORDS.it = {
   "Level {0} of {1}":"Livello {0} di {1}",
   "One Level a Summer":"Un livello per estate",
   "Staff a Season":"Staff a stagione",
-  "Crowd / Holds":"Pubblico / Posti",
   "These can change at the end of your first season here.":"Tutto questo può cambiare alla fine della tua prima stagione qui.",
   "These can change at the season’s end.":"Tutto questo può cambiare a fine stagione.",
   "From Next Season":"Dalla prossima stagione",
@@ -8249,6 +8567,13 @@ LANG_WORDS.it = {
   "Down to {0}##a level":"Livello {0}",
   "Upkeep: {0} a season, and more as you build.":"Manutenzione: {0} a stagione, e di più con ogni lavoro.",
   "Your Ground":"Il tuo stadio",
+  "Low##ticket price":"Basso",
+  "Normal##ticket price":"Normale",
+  "High##ticket price":"Alto",
+  "Next Home Game: {0}":"Prossima partita in casa: {0}",
+  "Next Home Game":"Prossima partita in casa",
+  "Up##morale":"Sale",
+  "Down##morale":"Scende",
   "Trophy Cabinet":"Bacheca dei trofei",
   "{0} League Won":"{0} campionato vinto",
   "{0} Leagues Won":"{0} campionati vinti",
@@ -8256,6 +8581,59 @@ LANG_WORDS.it = {
   "Signings ask for {0}% less.":"I nuovi acquisti chiedono il {0}% in meno.",
   "Build and win leagues: signings will ask for less.":"Costruisci e vinci: gli acquisti chiederanno meno.",
   "From next summer, signings ask for {0}% less.":"Dalla prossima estate i nuovi acquisti chiedono il {0}% in meno.",
+  "Photo Day":"Giorno delle foto",
+  "Extras##dilemmas paid for":"Extra",
+  "{0} Wants a Rest":"{0} chiede riposo",
+  "Give a Rest":"Dare riposo",
+  "Play On":"In campo",
+  "Photo Day or Training?":"Foto o allenamento?",
+  "The Team Bus Breaks Down":"Il pullman della squadra è guasto",
+  "Hire Another":"Noleggiarne un altro",
+  "Share Cars":"Dividersi in auto",
+  "A School Asks for a Coach":"Una scuola cerca un allenatore",
+  "Send {0}":"Mandare {0}",
+  "Train Together":"Allenarsi insieme",
+  "The Pitch Is a Bog":"Il campo è un pantano",
+  "Repair It":"Sistemarlo",
+  "Play On It":"Giocarci così",
+  "Team Dinner or Early Night?":"Cena di squadra o a letto presto?",
+  "Team Dinner":"Cena di squadra",
+  "{0} Offers to Help {1}":"{0} vuole aiutare {1}",
+  "Say Yes":"Dire di sì",
+  "Say No":"Dire di no",
+  "Extra Session or Rest?":"Seduta extra o riposo?",
+  "Extra Session":"Seduta extra",
+  "Rested##given a game off":"A riposo",
+  "Costs {0}##a dilemma":"Costa {0}",
+  "Earns {0}##a dilemma":"Porta {0}",
+  "Morale Up":"Morale su",
+  "Morale Down":"Morale giù",
+  "Morale Holds":"Morale stabile",
+  "Stamina Up":"Resistenza su",
+  "{0} in Form":"{0} in forma",
+  "{0} Off Form":"{0} perde forma",
+  "{0} Tired":"Stanchezza: {0}",
+  "Misses One Game":"Salta una partita",
+  "Back Fresh":"Torna in forze",
+  "Twice the Knocks":"Il doppio degli acciacchi",
+  "{0} Grows Faster":"{0} cresce più in fretta",
+  "Free##costs nothing":"Gratis",
+  "A Good Pitch":"Un buon campo",
+  "Before Round {0}":"Prima della giornata {0}",
+  "Settled##a partnership":"Rodata",
+  "Trusted##a partnership":"Affiatata",
+  "Partnerships":"Intese",
+  "Half-backs, or a front row: Settled after {0} starts together, Trusted after {1}.":"Una mediana o una prima linea: rodata dopo {0} partite iniziate insieme, affiatata dopo {1}.",
+  "It lifts the side a little.##a partnership":"Dà una piccola spinta alla squadra.",
+  "Half-backs":"Mediana",
+  "Front Row":"Prima linea",
+  "Ends a Trusted Pair":"Fine di una coppia affiatata",
+  "Ends a Settled Pair":"Fine di una coppia rodata",
+  "Half-backs, with {0}":"Mediana, con {0}",
+  "Ends a Trusted Front Row":"Fine di una prima linea affiatata",
+  "Ends a Settled Front Row":"Fine di una prima linea rodata",
+  "With {0} and {1}":"Con {0} e {1}",
+  "{0}: {1}##a label and what it holds":"{0}: {1}",
 };
 /* Japanese. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -8689,6 +9067,28 @@ LANG_WORDS.ja = {
   "Fakes the Pass":"パスのふり",
   "Tap Back##key":"後ろキーを押す",
   "Pull Back, Push On":"手前に引いて前へ",
+  "Flick one way, then the other: side step":"片側、すぐ逆にはじいてステップ",
+  "Goose Step":"グースステップ",
+  "Up##stick":"上",
+  "Up Twice":"上に2回",
+  "Down##stick":"下",
+  "Down Twice":"下に2回",
+  "Left##stick":"左",
+  "Left Twice":"左に2回",
+  "Right##stick":"右",
+  "Right Twice":"右に2回",
+  "Beats a Chaser":"追っ手をかわす",
+  "As They Come In":"相手が来たら",
+  "Toward a Teammate":"味方のいる側へ",
+  "Beats Who’s in Front":"正面の相手をかわす",
+  "{0} Then {1}":"{0}、次に{1}",
+  "Up Is the Way You Run":"上は走る方向",
+  "Right, Left":"右、左",
+  "Left, Right":"左、右",
+  "Dummy Left":"左へダミー",
+  "Dummy Right":"右へダミー",
+  "Step Left##side step":"左へステップ",
+  "Step Right##side step":"右へステップ",
   "Offload##move":"オフロード",
   "As You’re Tackled":"タックルされながら",
   "In Range":"ねらえる距離",
@@ -10632,7 +11032,7 @@ LANG_WORDS.ja = {
   "Board":"理事会",
   "Played":"試合",
   "{0} up, {1} down":"昇格{0}、降格{1}",
-  "On Kids the board only cheers.":"キッズでは理事会は応援だけします。",
+  "On Minis the board only cheers.":"ミニでは理事会は応援だけします。",
   "Your own club: the board never sacks you.":"自分のクラブなので解任はありません。",
   "A warning stands: miss badly again and you are out.":"警告中：もう一度大きく外すと解任です。",
   "Miss the target badly twice and you are out.":"目標を2回大きく外すと解任です。",
@@ -10669,7 +11069,7 @@ LANG_WORDS.ja = {
   "Nation":"代表",
   "Union Watch":"協会の注目度",
   "Union Watch {0} of 100":"協会の注目度 {0}/100",
-  "Promotion, titles and targets met fill it. At 100, the Call.":"昇格、優勝、目標達成でたまる。100で代表からの打診。",
+  "Promotion, titles and targets met fill it. At 100 a national team asks you to coach it.":"昇格、優勝、目標達成でたまる。100になると、代表チームからヘッドコーチの打診が来る。",
   "The Call":"代表からの打診",
   "{0} want you as Head Coach.":"{0}があなたをヘッドコーチに望んでいます。",
   "Take the job alongside {0}?":"{0}と兼任しますか？",
@@ -10720,6 +11120,23 @@ LANG_WORDS.ja = {
   "Even##a battle on the pitch":"互角",
   "Losing##a battle on the pitch":"劣勢",
   "Key Moments":"見どころ",
+  "Highlights":"ハイライト",
+  "Quick tap · {0}":"クイックタップ · {0}",
+  "Penalty · {0} m out":"ペナルティ · 残り{0}m",
+  "Posts##a penalty call":"ショット",
+  "Corner##a penalty call":"コーナー",
+  "Tap##a penalty call":"タップ",
+  "Full Auto":"すべて自動",
+  "Every Moment":"毎回",
+  "Decisions":"決断",
+  "Your Call":"あなたの判断",
+  "Assistant##the assistant coach’s choice":"アシスタント",
+  "3 points · {0}% chance":"3点 · 成功率{0}%",
+  "{0} m gained":"{0}m前進",
+  "5 m from the line":"ゴール前5m",
+  "{0}, then a lineout##metres gained":"{0}、ラインアウトへ",
+  "{0}, then the whistle##metres gained":"{0}、そこで笛",
+  "Run it from here":"ここから攻める",
   "Normal##speed":"標準",
   "Fast##speed":"速い",
   "Kick-off · {0}":"キックオフ · {0}",
@@ -10763,6 +11180,34 @@ LANG_WORDS.ja = {
   "Prize Money":"賞金",
   "Cup":"カップ",
   "Players Sold":"選手売却",
+  // club-history.js, ui-club-history.js
+  "Most Games":"最多試合",
+  "Most Tries":"最多トライ",
+  "Most Tackles":"最多タックル",
+  "Most Goals":"最多ゴール",
+  "Biggest Win":"最大の勝利",
+  "Longest Unbeaten Run":"最長無敗記録",
+  "Highest Finish":"最高順位",
+  "Highest Fee Paid":"最高移籍金（獲得）",
+  "Highest Fee Received":"最高移籍金（売却）",
+  "{0} Are Champions":"{0}が優勝",
+  "{0} Go Up":"{0}が昇格",
+  "{0} Go Down":"{0}が降格",
+  "{0} Finish {1}##a side and its place in the table, a headline":"{0}は{1}",
+  "History":"クラブの歴史",
+  "Records":"記録",
+  "Hall of Fame":"殿堂",
+  "Club##the club’s own records":"クラブ",
+  "Finished##a place in the table":"最終順位",
+  "{0} of {1}##a place in the table":"{0}（{1}チーム中）",
+  "Top Player":"最優秀選手",
+  "New Record":"新記録",
+  "Left the Club##a player who has gone":"退団",
+  "Tap a player to renew, let go or release.":"名前をタップして、延長、契約終了、解除を選ぶ。",
+  "Tap a player to see what a release costs.":"名前をタップすると解除の費用がわかる。",
+  "The best three at each shirt, from players who leave with {0} games or more.":"{0}試合以上出場して退団した選手から、各ポジションの上位3人。",
+  "{0} game for you":"あなたのもとで{0}試合",
+  "{0} games for you":"あなたのもとで{0}試合",
   "Wages":"年俸",
   "Released Early":"契約解除",
   "Staff":"スタッフ",
@@ -10784,9 +11229,9 @@ LANG_WORDS.ja = {
   "Always stops for the Call, a warning, the sack, a season in the red or the Full Game.":"打診、警告、解任、赤字のシーズン、フルゲームでは必ず停止します。",
   "Total":"合計",
   "Asks {0}":"要求 {0}",
-  "Renew {0} Year":"{0}年延長",
-  "Renew {0} Years":"{0}年延長",
-  "Let Go":"契約終了",
+  "Staying {0} Year":"{0}年残留",
+  "Staying {0} Years":"{0}年残留",
+  "Leaving##a contract":"退団予定",
   "The squad needs at least {0} players.":"選手は最低{0}人必要です。",
   "Release for {0}":"解除費用 {0}",
   "Not enough money.":"資金が足りません。",
@@ -10885,7 +11330,7 @@ LANG_WORDS.ja = {
   "Medical Room":"医務室",
   "Youngsters and the market":"若手と移籍市場",
   "Fewer knocks":"負傷が減る",
-  "Crowds and mood":"観客と士気",
+  "Crowds and morale":"観客と士気",
   "Ad boards":"広告看板",
   "Room for the crowd":"観客席を増やす",
   "Crowds, and fewer knocks at home":"観客が増え、ホームの負傷が減る",
@@ -10913,7 +11358,6 @@ LANG_WORDS.ja = {
   "Level {0} of {1}":"レベル{0}／{1}",
   "One Level a Summer":"ひと夏に1段階",
   "Staff a Season":"スタッフ費（年）",
-  "Crowd / Holds":"観客 / 収容",
   "These can change at the end of your first season here.":"ここでの最初のシーズンが終わると変更できます。",
   "These can change at the season’s end.":"シーズン終了後に変更できます。",
   "From Next Season":"来シーズンから",
@@ -10927,6 +11371,13 @@ LANG_WORDS.ja = {
   "Down to {0}##a level":"レベル{0}",
   "Upkeep: {0} a season, and more as you build.":"維持費：1シーズン {0}。建設するほど増えます。",
   "Your Ground":"ホームグラウンド",
+  "Low##ticket price":"安い",
+  "Normal##ticket price":"ふつう",
+  "High##ticket price":"高い",
+  "Next Home Game: {0}":"次のホーム戦：{0}",
+  "Next Home Game":"次のホーム戦",
+  "Up##morale":"上がる",
+  "Down##morale":"下がる",
   "Trophy Cabinet":"トロフィーケース",
   "{0} League Won":"リーグ優勝{0}回",
   "{0} Leagues Won":"リーグ優勝{0}回",
@@ -10934,6 +11385,59 @@ LANG_WORDS.ja = {
   "Signings ask for {0}% less.":"獲得選手の希望年俸が{0}%下がります。",
   "Build and win leagues: signings will ask for less.":"建設と優勝で、獲得選手の希望年俸が下がります。",
   "From next summer, signings ask for {0}% less.":"来年の夏から、獲得選手の希望年俸が{0}%下がります。",
+  "Photo Day":"撮影会",
+  "Extras##dilemmas paid for":"その他",
+  "{0} Wants a Rest":"{0}が休みを希望",
+  "Give a Rest":"休ませる",
+  "Play On":"出場させる",
+  "Photo Day or Training?":"撮影会か、練習か？",
+  "The Team Bus Breaks Down":"チームバスが故障",
+  "Hire Another":"別のバスを借りる",
+  "Share Cars":"車に分乗する",
+  "A School Asks for a Coach":"学校からコーチの依頼",
+  "Send {0}":"{0}を送る",
+  "Train Together":"全員で練習",
+  "The Pitch Is a Bog":"グラウンドがぬかるみに",
+  "Repair It":"整備する",
+  "Play On It":"そのまま試合",
+  "Team Dinner or Early Night?":"食事会か、早寝か？",
+  "Team Dinner":"チーム食事会",
+  "{0} Offers to Help {1}":"{0}が{1}の指導を志願",
+  "Say Yes":"任せる",
+  "Say No":"断る",
+  "Extra Session or Rest?":"追加練習か、休養か？",
+  "Extra Session":"追加で練習",
+  "Rested##given a game off":"休養",
+  "Costs {0}##a dilemma":"費用 {0}",
+  "Earns {0}##a dilemma":"収入 {0}",
+  "Morale Up":"士気アップ",
+  "Morale Down":"士気ダウン",
+  "Morale Holds":"士気そのまま",
+  "Stamina Up":"スタミナアップ",
+  "{0} in Form":"{0}が好調に",
+  "{0} Off Form":"{0}の調子が低下",
+  "{0} Tired":"{0}が疲労",
+  "Misses One Game":"1試合欠場",
+  "Back Fresh":"万全で復帰",
+  "Twice the Knocks":"負傷の確率2倍",
+  "{0} Grows Faster":"{0}の成長アップ",
+  "Free##costs nothing":"無料",
+  "A Good Pitch":"良いグラウンド",
+  "Before Round {0}":"第{0}節の前",
+  "Settled##a partnership":"安定",
+  "Trusted##a partnership":"信頼",
+  "Partnerships":"連係",
+  "Half-backs, or a front row: Settled after {0} starts together, Trusted after {1}.":"ハーフ団とフロントロー。いっしょに{0}試合先発で安定、{1}試合で信頼。",
+  "It lifts the side a little.##a partnership":"チームが少し強くなる。",
+  "Half-backs":"ハーフ団",
+  "Front Row":"フロントロー",
+  "Ends a Trusted Pair":"信頼のコンビを解消",
+  "Ends a Settled Pair":"安定のコンビを解消",
+  "Half-backs, with {0}":"{0}とのハーフ団",
+  "Ends a Trusted Front Row":"信頼のフロントローを解消",
+  "Ends a Settled Front Row":"安定のフロントローを解消",
+  "With {0} and {1}":"{0}、{1}との列",
+  "{0}: {1}##a label and what it holds":"{0}：{1}",
 };
 /* ---------- each union's For Grown-Ups ----------
    The union (Settings, src/lang.js) shows its own rules on For Grown-Ups: when contact starts, the heading over the contact Skill Games and
@@ -13266,7 +13770,8 @@ const DRILL_IDS = ['egg', 'circle', 'cones', 'tackle', 'kick', 'scrum', 'defend'
 const COACH_IDS = ['offload', 'step', 'tackle', 'duel', 'kick', 'pass', 'sprint', 'ruck'];   // fleeting moments first, then the ones that stay available. Appended only: a save's list is kept in this order
 const COACH_LINE = {
   offload: K_('Tap Pass \u2014 offload!'),
-  step: K_('Flick across \u2014 side step'),
+  step: K_('Flick one way, then the other: side step'),
+  flick: K_('Flick across \u2014 side step'),              // the old input's line, with MOVES.run off (coachShow)
   tackle: K_('Tap Tackle \u2014 they\u2019re in reach'),
   duel: K_('Wait for gold, then go'),
   kick: K_('Hold it, let go in the gold'),
@@ -13280,7 +13785,7 @@ const PICK_RECENT = 3, PICK_FAV = 12;   // Recent: a side's last three picks; Fa
 // Keep the saved-value readers usable on their own in season migrations.
 const CPU_PLAN_KEYS = ['standard', 'team', 'wide', 'direct', 'territory'];
 const cpuPlan = key => CPU_PLAN_KEYS.includes(key) ? key : 'standard';
-let settings = { half:0, diff:1, international:false, sound:true, commentary:false, weather:'auto', venue:'auto', duels:true, hints:true, twoHints:[true, true], tut:[], coach:true, tips:[], pool:'int', cat:'men', twoDiff:[1, 1], played:0, kids:false, kidsR:0, kidsTop:0, last:null, myClub:null, myClubLegacy:false, myNat:null, drillSeen:[], camPick:false, finished:0, pick:[null, null], recent:[[], []], fav:[], sduel:null };   // sduel: the last Skills Duel's two names and its length, { names:[a, b], len:3|5 }, or null (src/duel.js); pool: the team screen's list (TEAM_LISTS); cat: Men | Women | Minis (TEAM_CATS); twoDiff: each player's Difficulty in two player; played: one-player matches started, for the gentler start; finished: one-player matches played to full time, for the Your Ball sign under the clock (ui-match.js); kids: the Kids level, a flag on Easy, and kidsR its hidden rating, 0 to 1 (kids.js); last: what the home's Continue picks up where a championship and a career are both under way, the one played last (HOME_LAST, ui-menus.js); myClub and myNat: My Team, a club's key and a nation's code, myClub null for no club (myClubTeam, ui-menus.js); myClubLegacy: a save from before 1.10, whose My Team with no club picked stays Farnham (cleanSettings); drillSeen: the games whose Watch How has played (drill-demo.js); camPick: the camera row has been used (cleanSettings)
+let settings = { half:0, diff:1, international:false, sound:true, commentary:false, weather:'auto', venue:'auto', duels:true, hints:true, twoHints:[true, true], tut:[], coach:true, tips:[], pool:'int', cat:'men', twoDiff:[1, 1], played:0, kids:false, kidsR:0, kidsTop:0, last:null, myClub:null, myClubLegacy:false, myNat:null, drillSeen:[], camPick:false, finished:0, pick:[null, null], recent:[[], []], fav:[], sduel:null, calls:1 };   // calls: Watch's Decisions, 0 Full Auto, 1 Key Moments, 2 Every Moment (src/coach-watch.js); sduel: the last Skills Duel's two names and its length, { names:[a, b], len:3|5 }, or null (src/duel.js); pool: the team screen's list (TEAM_LISTS); cat: Men | Women | Minis (TEAM_CATS); twoDiff: each player's Difficulty in two player; played: one-player matches started, for the gentler start; finished: one-player matches played to full time, for the Your Ball sign under the clock (ui-match.js); kids: the Kids level, a flag on Easy, and kidsR its hidden rating, 0 to 1 (kids.js); last: what the home's Continue picks up where a championship and a career are both under way, the one played last (HOME_LAST, ui-menus.js); myClub and myNat: My Team, a club's key and a nation's code, myClub null for no club (myClubTeam, ui-menus.js); myClubLegacy: a save from before 1.10, whose My Team with no club picked stays Farnham (cleanSettings); drillSeen: the games whose Watch How has played (drill-demo.js); camPick: the camera row has been used (cleanSettings)
 // These switches let headless fixtures isolate open play. Never expose them
 // as preferences or copy them into a save, including a drill's snapshot.
 Object.defineProperties(settings, {
@@ -13462,6 +13967,7 @@ function cleanSettings(g) {
   if (typeof g.kids === 'boolean') settings.kids = g.kids;
   if (typeof g.kidsR === 'number' && Number.isFinite(g.kidsR) && g.kidsR >= 0 && g.kidsR <= 1) settings.kidsR = Math.round(g.kidsR*1000)/1000;   // a save from before the rating has none, and starts at 0
   if (Number.isInteger(g.kidsTop) && g.kidsTop >= 0 && g.kidsTop <= 99) settings.kidsTop = g.kidsTop;   // the run of big wins at the top of Kids (Move Up to Easy)
+  if ([0, 1, 2].includes(g.calls)) settings.calls = g.calls;
   if (HOME_LAST.includes(g.last)) settings.last = g.last;   // a championship or a career, whichever was played last, for the home's Continue; a save from before it has none (a championship first). A save's old hl (the headline last chosen) is dropped: the home opens on its five boxes
   if (typeof g.myClub === 'string' && /^[A-Za-z0-9-]{1,24}$/.test(g.myClub)) settings.myClub = g.myClub;   // My Team's club, by its key (a built-in club's code, a made or imported team's key, a My League side's); one no longer there reads as no club (myClubTeam)
   /* 1.10 (the owner, 2026-11-16: "Don't start with Farnham unless directed to it via a specific team sign-up link"): no club picked is no club,
@@ -14440,6 +14946,7 @@ function maxSpeed(p) {
   if (sp > 0) f = Math.max(f, 1 + ((M.ball.carrier === p ? (M.kids ? SPRINT.kidsBall : (isHuman(p.team) ? SPRINT.mulBall : SPRINT.cpuBall)[levelOf(p.team)]) : SPRINT.mul[levelOf(p.team)]) - 1)*sp)*traitBurst(p, sp);   // a Burst sprints a little quicker. Kids keeps its own with-ball burst (kidsBall), and a CPU carrier the old table (cpuBall, 20 Dec 2026)
   if (p.stumble > 0) f *= p.stumbleMul || CONTACT.stumble[1];
   if (p.wf > 0) f *= RUCK.wf.mul;
+  f *= runPace(p);                                          // a runner's move: the goose step's burst, a mistimed one's cost (src/running-moves.js)
   if (M.career) f *= careerFade(p);                         // a career match: your player's stamina, late in the half
   return s*f;
 }
@@ -15078,7 +15585,8 @@ const matchMild = () => !!(M && (M.kids || catOf(M.nat[0]) === 'minis'));   // a
 function tag(text, x, y, o) {                              // o: a possession call's extras (src/calls.js): k its side's colour, call, p the man it follows
   if (M.auto) return;
   if (!(o && o.call)) st('tag_' + text);                  // a possession call is counted as a call (call_*, src/calls.js), not as a tag
-  M.tags.push(o ? { text, x, y, t:0, ...o } : { text, x, y, t:0 });
+  const c = M.ball.carrier, man = MOVES.run.words && !o && c && c.x === x && c.y === y && ringed(c) ? c : null;   // the word of the man a person runs goes with him, clear of his marker (drawTags)
+  M.tags.push(o ? { text, x, y, t:0, ...o } : { text, x, y, t:0, man });
   while (M.tags.length > 2) { const i = M.tags.findIndex(t => !callFresh(t)); M.tags.splice(i < 0 ? 0 : i, 1); }   // at most two: the oldest goes, but a call in its time never makes way for a tag (src/calls.js)
 }
 function impact(x, y) { M.fx.push({ x, y, t:0 }); }
@@ -15202,6 +15710,7 @@ function resolveContact(k) {                               // the end of the bin
   }
   releaseBind(k);
   if (tier === 'broken') {
+    const hand = runBroke(c, k);                             // a Hand-Off that came off, asked before the tackler slides away behind him (src/running-moves.js)
     let ux = c.vx, uy = c.vy, cv = hyp(ux, uy);              // the carrier's line: his run, or his facing when he is standing still, or the line from the tackler; never nothing, so the tackler never lands on top of him
     if (cv < 0.5) { ux = c.fx; uy = c.fy; cv = hyp(ux, uy); }
     if (cv < 0.5) { ux = c.x - q.x; uy = c.y - q.y; cv = hyp(ux, uy); }
@@ -15212,12 +15721,12 @@ function resolveContact(k) {                               // the end of the bin
     q.down = (k.mode === 'dive' || k.mode === 'ankle') ? CONTACT.diveDown : CONTACT.brokenDown; q.tcd = 1.0; q.vx = q.vy = 0;
     const ez = !!CONTACT.fend.easy && isHuman(c.team) && levelOf(c.team) === 0 && !M.kids;   // Easy, your carrier: a sprint is no Fend on its own (CONTACT.fend.easy, src/duels.js, 20 Dec 2026)
     const fend0 = (k.cSprint && !ez) || (Math.round(-k.dp) >= CONTACT.fend.pow && k.margin0 >= CONTACT.fend.margin);   // beaten by a clear margin with the power edge, or at a sprint (not your carrier's on Easy, ez above): he keeps his speed. The edge to the nearest point, so the Stamina fade moves it only once the two sides have faded half a point apart. The margin a Hand-Off would have had without him: his own break is a Fend below anyway
-    const fend = fend0 || traitFend(c, k.mode);              // a Hand-Off: every tackle he breaks is a Fend, an ankle tap from behind aside
+    const fend = fend0 || hand || traitFend(c, k.mode);              // a Hand-Off: every tackle he breaks is a Fend, an ankle tap from behind aside
     c.fend = 0.2; c.fendA = Math.atan2(q.y - c.y, q.x - c.x);
     let tripped = false;
     if (k.mode === 'ankle' && rnd() < CONTACT.trip.p) { c.stumble = CONTACT.trip.t; c.stumbleMul = CONTACT.trip.mul; st('trip'); tripped = true; }
     else if (!fend) { const sb = k.cSprint && ez ? CONTACT.fend.easy : CONTACT.stumble; c.stumble = sb[0]; c.stumbleMul = sb[1]; }   // beaten at a sprint on Easy with no Fend: the harder stumble
-    if (fend) { st('fends'); st('fend' + c.team); if (!traitBroke(c, k, fend0) && ringed(c)) tag(K_('Fend'), c.x, c.y); }   // a Hand-Off says so instead, when he decided it
+    if (fend) { st('fends'); st('fend' + c.team); if (hand) tag(K_('Hand-Off'), c.x, c.y); else if (!traitBroke(c, k, fend0) && ringed(c) && (TRAIT.handoff.minis || !runNoHand())) tag(K_('Fend'), c.x, c.y); }   // Minis: he runs on, with no word for it; a Hand-Off says so instead, when he decided it
     if (tripped) { sfx('trip'); if (ringed(q)) { tag(K_('Tripped'), c.x, c.y); buzz(20, q.team); } } else sfx('whiff');
     st('broken' + c.team); M.stats.broken++; heat(c.team, 'break');
     return;
@@ -15319,11 +15828,13 @@ function resolveRuck(s) {                                  // the ruck is automa
     if (M.ball.carrier) { callWon(M.ball.carrier); possCall(M.ball.carrier, K_('Turnover'), true); }   // called over the man the ring goes to (src/calls.js)
     if (s.tier) wrongFoot(def, s.x, s.y);
     if (s.dom) surge(def, LINE_SPEED);                     // Line Speed for the side that made the Big Hit
+    s3Ruck(s, true);                                       // drawing only: the man who stole it is shown (src/scenes-3d.js)
     return;
   }
   releaseTo(att, s.x, s.y, 'ruck', s.picker, s);
   selectedRuckOut(s);
   if (s.dom) surge(def, LINE_SPEED);
+  s3Ruck(s, false);
 }
 // a Drop Goal press: the 0.20s to the close-up is the kicker's, and a man close enough to stop it is judged as a charger in the cut
 const dropHolding = c => !!c && !!M.dropArmed[c.team] && !!sideOf(c.team).charging && M.ball.carrier === c;
@@ -16657,8 +17168,34 @@ const DUMMY = { drift:[0.35, 0.40, 0.45], fake:[0, 0.15, 0.30] };               
 const MOVES = {
   step:{ win:4, rise:0.45, L:0.45, mag:0.6, rearm:0.3, range:4, since:0.10, side:0.35, push:5, odds:0.65, cpuPush:4 },
   dummy:{ fwd:0.7, hold:0.20, back:0.3, drop:0.15, ret:0.30, on:0.6, range:[1.5, 9], cd:2.5, bite:[0.9, 0.75, 0.6], drift:0.6, wf:0.5, tcd:0.4, shove:3, cpu:[0, 0, 0.04], cpuRange:[2.5, 7] },
+  run:{ on:true, push:0.65, cone:0.8, ease:0.35, tap:0.22, gap:0.25, since:0.10, look:1.2, cd:1.5, thumb:{ still:14, settle:0.08, stop:0.12, past:8 }, words:true, feet:0.87, mild:{ tap:0.30, gap:0.40, cost:0.5, feet:0.95 },
+    goose:{ range:8, cos:0.6, moving:3, beat:[0.8, 0.65, 0.5], pace:0.05, wf:0.6, tcd:0.5, stutter:0.16, slow:0.75, risk:1.25, burst:1.10, secs:0.9 },
+    hand:{ reach:3, hold:0.6, secs:0.5, late:0.4, odds:0.6, pow:0.06, slow:0.92, risk:1.2 },
+    step:{ push:5, tire:0.6, line:[1.2, 4.5], wide:1.4, beat:[0.7, 0.55, 0.4], wf:0.4, tcd:0.25, into:0.4, risk:1.4, slow:0.88, secs:0.6 },
+    dummy:{ slow:0.85, risk:1.15, secs:0.5 },
+    fade:[0.03, 0.12, 0.18], wary:{ secs:6, see:20, keep:[0.9, 0.25, 0.1], burst:[1, 0.25, 0] } },
   past:{ on:true, ahead:0.5, sep:1.0, ramp:0.5, fwd:true },
 };
+/* MOVES.run: the runner's moves, two quick pushes each (src/running-moves.js, 24 Dec 2026). push, cone, ease, tap, gap: how a push and a
+   pair are read. since: his first moments on the ball. look: how long his pace is remembered, longer than
+   the youngest's slowest pair; he keeps his best from 0.1s before he began (runFire). cd: seconds between moves.
+   thumb: on the glass a push is read from where the thumb is held and from the ring's middle (runThumb): still, px it may drift and be at
+   rest; settle, seconds at rest before a first push counts; stop, seconds in the middle before it is held there; past, px beyond the one that going to it from the other is a push.
+   words: the word of the man a person runs stands clear of his marker (drawTags); false leaves it where it was said, the drawing before 24 Dec 2026.
+   feet: a computer-run defender's tackle on your carrier holds this much as often. The old flick went off by itself about 20 times a match
+   whenever a runner swerved near a tackler, so without it a player who makes no move would lose more than he does today.
+   mild: the youngest's own tap, gap and feet, and the share of every cost they pay. hand.reach, hold: the gentle one, where the rules have no fend.
+   beat: the chance, by the runner's level, that a man the move is made for is wrong-footed (wf s at half pace, no tackle for tcd s).
+   Goose step: men within `range` who are moving and not square in front (cos); `stutter` s at x`slow`, tackled x`risk` head on in it,
+   then x`burst` for `secs`. Hand-Off: for `secs` a tackle from the front or side is x`odds`, less `pow` a point of Power; from behind, or
+   for `late` s after it with nobody beaten, x`risk`. Side Step: MOVES.step's odds and time, a `push` m/s dart; the man on his line may
+   be beaten, and one more than `into` m to the side he steps to tackles at x`risk`. Dummy: MOVES.dummy's sale, to a man on that side;
+   unsold, x`slow` and x`risk`.
+   fade: what a move gains, never what it costs, shrinks by up to this much, by the runner's level, over the match (runFade). The Side
+   Step's dart does most of its work, so it loses `tire` of that; losing it all, the whole move lost twice what the others do.
+   wary: a computer-run defender within `see` m of a Goose Step falls for the next inside `secs` s `keep` as often, and the runner has
+   `burst` of its burst, by the runner's level. Neither on Kids, Minis or in a Skill Game.
+   MOVES='{"run":{"on":false}}' is the old inputs above for everyone, draw for draw. */
 /* MOVES.past: how a won Get Past hands back (19 Dec 2026, the owner, build 14: "Line breaks jolt the player too far forward from the
    line"; his fix, "put him back just past the tackler and build the burst of speed up over about half a second, instead of placing him
    well ahead and snapping his speed"). The tackler goes down where the close-up met him, as before; the runner comes back on his own
@@ -16683,9 +17220,10 @@ function tackleChance(q, c, mode, stepped) {
   p += ((M.career ? careerAbility(q, 'power') - careerAbility(c, 'power') : powerOf(q.team) - powerOf(c.team)) + traitEdge(q, c))*0.05;   // a career match: your player's own power. An Engine keeps most of his (src/traits.js)
   if (M.kids && isHuman(q.team) && mode !== 'ai') p += KIDS.tackle;   // Kids: your ringed man's contact tackle and dive
   const edge = mode === 'ai' && cpuSide(q.team) && edgeMan(c);   // Easy: the CPU's tackle on your carrier (src/edge.js)
-  if (stepped) p *= MOVES.step.odds*(edge ? EDGE.step : 1);
+  if (stepped) p *= runGain(MOVES.step.odds, runStepWorth(c))*(edge ? EDGE.step : 1);
   if ((q.x - c.x)*dirOf(c.team) < -0.3) p *= 0.75;
   if (edge) p *= EDGE.hold;
+  p *= runTackle(q, c, mode);                              // the runner's own move (src/running-moves.js)
   return clamp(p, 0.08, 0.95);
 }
 function setBoost(p, mul, secs, ramp) {                   // ramp (a won Get Past's exit only, MOVES.past): the extra pace builds over ramp s from the pace he has, rather than snapping to it
@@ -18249,7 +18787,7 @@ function sideStep(c, j, s) {                               // the carrier steps 
   sfx('whoosh'); buzz(15, c.team);
   artStepped(c, s);                                        // the art's feint: render-only, nothing else reads it
 }
-function dummyPass(c, r) {                                 // c shows a pass to r and keeps the ball: the nearest standing AI defender ahead may buy it. False when there is nobody to sell
+function dummyPass(c, r, e = 1) {                          // c shows a pass to r and keeps the ball: the nearest standing AI defender ahead may buy it, e of the time he would (runFade). False when there is nobody to sell
   const K = MOVES.dummy, t = c.team, d = dirOf(t);
   if (!r) return false;
   let q = null, bd = K.range[1];
@@ -18257,7 +18795,7 @@ function dummyPass(c, r) {                                 // c shows a pass to 
   if (!q) return false;
   st('dummies' + t);
   sfx('whoosh');
-  if (rnd() < K.bite[levelOf(t)] + (edgeMan(c) ? EDGE.bite : 0)) {   // he bites: wrong-footed, drifting onto the runner, no tackle for a moment. Easy: yours sells more often (src/edge.js)
+  if (rnd() < (K.bite[levelOf(t)] + (edgeMan(c) ? EDGE.bite : 0))*e) {   // he bites: wrong-footed, drifting onto the runner, no tackle for a moment. Easy: yours sells more often (src/edge.js)
     q.wf = Math.max(q.wf, K.wf); q.tcd = Math.max(q.tcd, K.tcd);
     q.vy += (Math.sign(r.y - q.y) || 1)*K.shove;
     q.bite = K.drift; q.biteTo = r;
@@ -18268,6 +18806,7 @@ function dummyPass(c, r) {                                 // c shows a pass to 
 }
 const dirKeyHeld = (inp, d) => { for (const code of inp.keys) { const k = KEYDIR[code]; if (k && (d == null || keyFwd(inp, k)*d < 0)) return true; } return false; };   // any direction key, or (with d) one pointing back toward his own line
 function gestureStep(t, dt) {                              // one human side's open-play gestures, read once a step from its slot's history
+  if (runMoves()) return runGesture(t);                    // two quick pushes, at every level (src/running-moves.js)
   const inp = inputOf(t), c = ctrlOf(t), b = M.ball, S = sideOf(t), KS = MOVES.step, KD = MOVES.dummy;
   const peak = inp.latPeak; inp.latPeak = null;            // consumed this step, carrying or not, so a flick from a cut can't finish on the next carry
   const G = inp.gest || (inp.gest = { who:null, n:-9, L:[], gap:[], armed:true, run:0, lastRun:0, dropT:-9, pull:null, keyed:false, kb:false, v:null, t:0, tagAt:0, tagged:null });   // the Dummy's cooldown is not kept here: it is the carrier's (c.dumAt, on the match clock), so a lifted thumb, a pause or a duel's restore can't reset it
@@ -18501,6 +19040,263 @@ function endHalf() {
 }
 function secondHalf() { lockerHalf(); M.half = 2; M.clock = 0; M.hooter = false; M.wind.a += Math.PI; restart('halfStart', 1-M.firstKick); }   // you always attack +x, so the wind turns instead of the ends
 
+/* ---------- the runner's moves ----------
+   Gordon, 24 Dec 2026: "Up twice goose step / Down twice hand off / Right left side step left / Left right side step right / Left twice
+   dummy left / Right twice dummy right". Directions are the runner's own whichever camera is on: up is toward the line he attacks, right
+   is his right. They take the place of the Side Step's single flick and the Dummy's pull back and push on (gestureStep, src/movement.js)
+   at every level, Kids and Minis too (Gordon, the same day: "Implement those controls for all"). Minis is tag rugby, so it has no Hand-Off
+   ("Ok yes minis no handoff"): down twice does nothing there. The levers are MOVES.run (src/duels.js); MOVES='{"run":{"on":false}}' is
+   the old inputs for everyone, draw for draw. The youngest (matchMild) have longer to make the two pushes and smaller costs (MOVES.run.mild).
+   A push is the stick going past `push` within about 37 degrees of a direction, and it ends when the stick comes back under `ease` that
+   way. A move is two pushes: the first no longer than `tap` s, the second begun within `gap` s of its end, with nothing pushed between
+   them. So a direction held, a swerve through forward and a slow weave are steering. The thumb may lift between the two (endStick keeps
+   this history, src/input-touch.js). A key or a d-pad button is a push while it is down, whatever else is held. The history starts
+   again at each new carrier, each close-up, and while Pass or Kick is held, since both aim with the stick.
+   What a runner is doing is kept beside him (RUN_LIVE), never on him, on the match clock. Only a human side's ringed carrier has it, so
+   the CPU and AI v AI draw and play as they did. */
+const RUN_LIVE = new WeakMap();                            // runner -> { id, at, s, d, lost, won }: his latest move
+const RUN_PAIR = { uu:'goose', dd:'hand', rl:'stepL', lr:'stepR', ll:'dummyL', rr:'dummyR' };
+const runMoves = () => MOVES.run.on;
+const runNoHand = () => !!M && (M.rules.id === 'minis' || catOf(M.nat[0]) === 'minis' || !!(practice && practice.tagOnly));   // tag rugby: no Hand-Off, in a match or in a Skill Game the youngest play with tags (its sides are always men's)
+const runCost = k => (matchMild() ? 1 + (k - 1)*MOVES.run.mild.cost : k);   // a cost, nearer to none for the youngest
+const runTime = k => (matchMild() ? MOVES.run.mild[k] : MOVES.run[k]);      // tap and gap, longer for them
+/* (24 Dec 2026, the owner) "All skill moves should have slightly decreasing effectiveness over time during the match": what a move gains, never what
+   it costs, is worth a little less as the match goes on, by the share of it played, so short and long halves are alike; extra time holds at full
+   time's. And "goose step yes fall but depending on difficulty": a defender who has seen a Goose Step in the last `wary.secs` falls for the
+   next `wary.keep` as often, by level; forgotten at half time. Neither on Kids and Minis or in a Skill Game, and hardly on Juniors. */
+const RUN_SAW = new WeakMap();                              // a defender: when he last saw a Goose Step, and in which half
+const runFade = c => (practice || matchMild() ? 0 : MOVES.run.fade[levelOf(c.team)]*clamp((M.half - 1 + Math.min(1, M.clock/M.halfLen))/2, 0, 1));   // a half's Last Play is still that half's end
+const runGain = (k, e) => 1 + (k - 1)*e;                    // odds or a pace, with e of its gain left
+const runStepWorth = c => { const r = runNow(c); return r && r.id === 'step' ? r.e : 1; };
+const runSaw = q => { const w = RUN_SAW.get(q); return !!w && w.half === M.half && M.dclock >= w.at && M.dclock - w.at < MOVES.run.wary.secs; };
+function runNow(p) {                                       // the move p is still in, with how long ago it began, or null
+  const r = RUN_LIVE.get(p);
+  if (!r || M.ball.carrier !== p) return null;
+  const u = M.dclock - r.at;
+  return u >= 0 && u < 1.5 ? (r.u = u, r) : null;
+}
+function runPace(p) {                                      // his pace while the move lasts (maxSpeed, src/match.js): exactly 1 for everyone else
+  const r = runNow(p); if (!r) return 1;
+  const K = MOVES.run[r.id], u = r.u;
+  if (r.id === 'goose') return u < K.stutter ? runCost(K.slow) : u < K.stutter + K.secs ? runGain(K.burst, r.e*r.b) : 1;
+  if (r.id === 'hand') return r.won == null && u < K.secs ? runCost(K.slow) : 1;
+  if (r.id === 'step') return u > MOVES.step.side*0.5 && u < K.secs ? runCost(K.slow) : 1;
+  return r.lost && u < K.secs ? runCost(K.slow) : 1;
+}
+function runTackle(q, c, mode) {                           // what the move does to one tackle's odds (tackleChance, src/duels.js): 1 for everyone but a person's carrier
+  const feet = mode === 'ai' && ringed(c) && !practice && runMoves() ? runTime('feet') : 1, r = runNow(c);
+  return !r || mode === 'ankle' ? feet : feet*runOdds(q, c, r);
+}
+function runOdds(q, c, r) {
+  const K = MOVES.run[r.id], u = r.u, rx = q.x - c.x, ry = q.y - c.y, ahead = rx*dirOf(c.team);
+  if (r.id === 'goose') return u < K.stutter && ahead > Math.abs(ry) ? runCost(K.risk) : 1;              // caught head on in the stutter
+  if (r.id === 'hand') {
+    if (r.won != null) return 1;
+    if (u < K.secs) return ahead < -0.3 ? runCost(K.risk) : runGain(clamp(K.odds - runPower(c, q)*K.pow, 0.3, 0.9), r.e);   // front or side; never from behind
+    return u < K.secs + K.late ? runCost(K.risk) : 1;                                                        // the arm came out too soon
+  }
+  if (r.id === 'step') return c.side > 0 && ry*r.s > K.into ? runCost(K.risk) : 1;                         // he stepped into this man
+  return r.lost && u < K.secs ? runCost(K.risk) : 1;
+}
+const runPower = (c, q) => (M.career ? careerAbility(c, 'power') - careerAbility(q, 'power') : powerOf(c.team) - powerOf(q.team));
+function runBroke(c, k) {                                  // a tackle broken with the arm out (resolveContact, src/contact.js): the Hand-Off came off, and he keeps his pace
+  const r = runNow(c);
+  if (!r || r.id !== 'hand' || r.won != null || r.u >= MOVES.run.hand.secs || k.mode === 'ankle' || (k.q.x - c.x)*dirOf(c.team) < -0.3) return false;
+  r.won = r.u; st('handOff' + c.team); sfx('tackle');
+  return true;
+}
+function runHand(p) {                                      // the arm to draw: the fend of a tackle just broken, or a Hand-Off held out at the nearest man in front. { a, u } or null
+  if (runNoHand()) return null;                            // Minis: no arm out, for a move or a tackle broken
+  if (p.fend > 0) return { a:p.fendA, u:p.fend/0.2 };
+  const r = runNow(p);
+  if (!r || r.id !== 'hand' || r.won != null || r.u >= MOVES.run.hand.secs || p.down > 0 || p.bind) return null;
+  let q = null, bd = 6;
+  for (const o of M.players) { if (o.team === p.team || o.down > 0 || (o.x - p.x)*dirOf(p.team) < -0.3) continue; const dd = dist(o, p); if (dd < bd) { bd = dd; q = o; } }
+  const face = Math.atan2(p.fy, p.fx), a = q ? Math.atan2(q.y - p.y, q.x - p.x) : face, off = Math.atan2(Math.sin(a - face), Math.cos(a - face));
+  return { a:Math.abs(off) < 0.7 ? face + (off < 0 ? -0.7 : 0.7) : a, u:clamp(1 - r.u/0.1, 0, 1) };   // never straight ahead of him, where his own back hides it from the cameras behind
+}
+
+/* ---------- the moves ---------- */
+const runMen = (c, far, f) => M.players.filter(q => q.team !== c.team && onFeet(q) && !(q.offside > 0) && dist(q, c) <= far && f(q));
+function runBeat(q, wf, tcd) { q.wf = Math.max(q.wf, wf); q.tcd = Math.max(q.tcd, tcd); }   // wrong-footed: half pace, and no tackle for a moment. Never a man under a ring: a person is beaten by the move itself
+function runGoose(c, r) {
+  const K = MOVES.run.goose, lv = levelOf(c.team), v = hyp(c.vx, c.vy) || 1, edge = (paceOf(c.team) - paceOf(1 - c.team))*K.pace, W = MOVES.run.wary, mild = !!practice || matchMild();
+  let n = 0;
+  if (!mild && runMen(c, K.range, o => !ringed(o) && runSaw(o)).length) r.b = W.burst[lv];   // they have just seen it: nobody checks, so he gets less of a start on them
+  for (const q of runMen(c, K.range, o => !ringed(o) && hyp(o.vx, o.vy) > K.moving)) {
+    const dd = dist(q, c) || 1, cos = ((q.x - c.x)*c.vx + (q.y - c.y)*c.vy)/(dd*v);
+    if (cos >= K.cos) continue;                            // square in front of him: he just waits for it
+    if (rnd() < clamp(K.beat[lv] + edge, 0.1, 0.95)*r.e*(mild || !runSaw(q) ? 1 : W.keep[lv])) { runBeat(q, K.wf, K.tcd); n++; }
+  }
+  for (const q of runMen(c, W.see, o => !ringed(o))) RUN_SAW.set(q, { at:M.dclock, half:M.half });
+  sfx('trip', 0.6); artStepped(c, 1, 'goose'); buzz(15, c.team);
+  if (n) st('gooseWon' + c.team);
+  if (n || !runMen(c, MOVES.dummy.range[1], o => !ringed(o)).length) tag(K_('Goose Step'), c.x, c.y); else tag(K_('Not Fooled'), c.x, c.y);   // always a word: the Top camera's men have no leg to see it by. A man the other player runs is never fooled by a draw, so he is no failure
+}
+const paceOf = t => M.nat[t].pace;
+function runStep(c, r) {
+  const K = MOVES.run.step, d = dirOf(c.team);
+  c.side = MOVES.step.side; c.vy += r.s*K.push*runGain(r.e, K.tire);
+  M.stats.steps = (M.stats.steps || 0) + 1; st('steps' + c.team);
+  let q = null, bd = K.line[1];                            // the man committed on his line
+  for (const o of runMen(c, K.line[1], o => (o.x - c.x)*d > 0 && Math.abs(o.y - c.y) < K.wide)) { const dd = dist(o, c); if (dd >= K.line[0] && dd < bd) { bd = dd; q = o; } }
+  const won = !!q && !ringed(q) && rnd() < K.beat[levelOf(c.team)]*r.e;
+  if (won) { runBeat(q, K.wf, K.tcd); st('stepWon' + c.team); }
+  if (won || pressure(c) < MOVES.step.range) tag(K_('Side Step'), c.x, c.y);
+  sfx('whoosh'); buzz(15, c.team); artStepped(c, r.s);
+}
+function runDummyTo(c, sy) {                               // the nearest team-mate he could really pass to on that side of him: level or behind, inside the age's longest pass
+  const d = dirOf(c.team), far = passMax(c.team, 22); let best = null, bd = far;
+  for (const q of M.players) { if (q.team !== c.team || q === c || !onFeet(q) || (q.x - c.x)*d > 0.3 || (q.y - c.y)*sy < 1.5) continue; const dd = dist(q, c); if (dd <= bd) { bd = dd; best = q; } }
+  return best;
+}
+function runDummy(c, r) {
+  const to = runDummyTo(c, r.s), k = 'sold' + c.team, was = M.stats[k] || 0, shown = dummyPass(c, to, r.e);
+  r.lost = (M.stats[k] || 0) === was; c.dumAt = M.dclock;  // the try replay and the booth read a Dummy from this
+  if (!shown) { const near = runMen(c, MOVES.dummy.range[1], () => true); sfx('whoosh'); if (to && near.length && near.every(q => ringed(q))) tag(K_('Dummy'), c.x, c.y); else if (pressure(c) < MOVES.dummy.range[1]) tag(K_('Not Fooled'), c.x, c.y); }   // nobody there to pass to: nobody believes it. Two Player, only the other person's man near: no draw fools him, so he is no failure
+  sfx('pass', 0.6); artDummied(c, to, r.s);
+}
+function runGentle(c) {                                    // rules with no fend (Junior, src/data.js; no match plays them yet): the open hand keeps the nearest man in front off for a moment. Nobody is knocked or falls
+  const K = MOVES.run.hand; let q = null, bd = K.reach;
+  for (const o of runMen(c, K.reach, o => !ringed(o) && (o.x - c.x)*dirOf(c.team) > -0.3)) { const dd = dist(o, c); if (dd < bd) { bd = dd; q = o; } }
+  if (q) { runBeat(q, K.hold, K.hold); st('handOff' + c.team); tag(K_('Hand-Off'), c.x, c.y); }
+}
+function runFire(t, c, pair, G) {                          // two pushes made a move. False when he can't make one now
+  const K = MOVES.run, name = RUN_PAIR[pair], last = RUN_LIVE.get(c), d = dirOf(t);
+  if (!name || (name === 'hand' && runNoHand()) || c.hold < K.since || c.side > -0.9 || (last && M.dclock - last.at < K.cd && M.dclock >= last.at)) return false;
+  /* The pushes are a shape, not a stop: he goes on with the pace he had just before them, or before he eased the stick to begin them (a thumb
+     that comes back to the middle first, for as long as a gap may last). Not his best of the last 0.6s (24 Dec 2026): that gave back what a
+     swerve or a knock had cost him, so any move, bought or not, was a free burst, and whoever made the most gained the most */
+  let v = null, from = G.first == null ? -9 : G.first, i = G.V.length - 1;
+  while (i >= 0 && G.V[i].t >= from) i--;
+  while (i >= 0 && G.V[i].m < K.push && G.first - G.V[i].t <= runTime('gap')) from = G.V[i--].t;
+  for (const h of G.V) if (h.t >= from - 0.1 && (!v || h.x*d > v.x*d)) v = h;                // his best from a tenth before that
+  if (v && v.x*d > c.vx*d) { c.vx = v.x; c.vy = v.y; }
+  const id = name.replace(/[LR]$/, ''), side = name.endsWith('L') ? -1 : name.endsWith('R') ? 1 : 0;
+  const r = { id, at:M.dclock, s:side*d, u:0, lost:false, won:null, e:1 - runFade(c), b:1 };   // s: the side across the pitch. A runner's right is +y going up the pitch (team 0) and -y coming down it
+  RUN_LIVE.set(c, r); st('run_' + name); st('run' + t);
+  if (id === 'goose') runGoose(c, r); else if (id === 'step') runStep(c, r); else if (id === 'dummy') runDummy(c, r);
+  else { sfx('whiff', 0.6); buzz(15, c.team); if (!M.rules.fend) runGentle(c); }   // the Hand-Off: the arm goes out, and its name comes up with the tackle it breaks
+  return true;
+}
+
+/* ---------- reading the pushes ---------- */
+function runKeyDir(inp, code, d) {                         // a direction key in the runner's own terms, as world() turns it
+  const k = KEYDIR[code]; if (!k) return null;
+  const f = keyFwd(inp, k)*d; if (f) return f > 0 ? 'u' : 'd';
+  const t = stickTurn(inp.seat), a = (t ? k[0]*t : k[1])*d;
+  return a > 0 ? 'r' : a < 0 ? 'l' : null;
+}
+function runStart(G, dir, key) {                           // a push begins: the second of a pair, or a new first one. Returns the pair
+  if (G.cur) runEnd(G);
+  const a = G.last, hit = a && a.key === !!key && a.t1 - a.t0 <= runTime('tap') && G.t - a.t1 <= runTime('gap') ? a.dir + dir : null;
+  const pair = hit && RUN_PAIR[hit] && (!G.touch || G.home) ? hit : null; G.past = a; G.home = false;
+  if (pair) G.first = a.t0;
+  G.cur = { dir, t0:G.t, t1:0, key:!!key, code:key || null, used:!!pair || (G.touch && !G.arm) }; G.last = null; G.arm = false;
+  return pair;
+}
+function runEnd(G) { const c = G.cur; if (!c) return; c.t1 = G.t; G.last = c.used ? null : c; G.cur = null; }
+const RUN_VEC = { u:[1, 0], d:[-1, 0], r:[0, 1], l:[0, -1] };
+function runFeed(G, F, R) {                                // one stick sample, F up his run and R to his right
+  const K = MOVES.run, m = hyp(F, R);
+  if (G.cur && !G.cur.key) { const v = RUN_VEC[G.cur.dir]; if (F*v[0] + R*v[1] < K.ease) runEnd(G); }
+  if (m < K.ease) G.rest = true;
+  if (m < K.push) return null;
+  const dir = F >= K.cone*m ? 'u' : F <= -K.cone*m ? 'd' : R >= K.cone*m ? 'r' : R <= -K.cone*m ? 'l' : null;
+  if (!dir || (G.cur && (G.cur.key || G.cur.dir === dir))) return null;
+  const via = !G.touch && dir !== 'u' && G.via && G.via.dir === dir ? G.via : null;   // the same side again, by way of forward: two pushes that way (left, on, left), as a thumb running on makes them
+  if (via) { runEnd(G); G.last = via; } G.via = null;
+  const pair = runStart(G, dir);
+  if (dir === 'u' && !G.rest) { G.cur.used = true; if (G.past) G.via = G.past; }   // swung back to forward from a swerve: he is running on, not tapping up
+  G.rest = false;
+  return pair;
+}
+/* The thumb on the glass (24 Dec 2026). The ring follows a long flick (onStickMove), so read from the ring the thumb back where it began was
+   pushed the other way, and one long flick left was a Side Step right. It is read from two places at once, and either may make the pair:
+   - H, where he holds it: where the thumb came down, where it was as the carry began, or where it has since stayed within `still` px for
+     longer than a push may last;
+   - R, the ring's middle as it was before these flicks dragged it, where How to Play draws the pushes from.
+   Going from one to the other is easing off, or running on, and never a push, unless the thumb goes `past` px beyond. A thumb that stops in the
+   middle holds it there. A first push counts only from a thumb at rest: settled there, or eased back to the middle from a hold. A weave is
+   never at rest, so it is steering. Returns the pair. */
+function runThumb(inp, G, fresh, pk, dirs) {
+  const K = MOVES.run.thumb, tap = runTime('tap'), x = inp.px, y = inp.py, far = (a, b) => hyp(a.x - b.x, a.y - b.y), reader = arm => ({ touch:true, arm, home:arm, out:0, rest:true, cur:null, last:null, t:0 });
+  let A = G.thumb;
+  if (fresh || !A || A.no !== inp.grabs) {
+    if (A) runLift(G); const was = fresh || !A ? null : A.h.last || A.r.last;   // off the glass and on again: a push made before it still counts as the first
+    const R = { x:inp.ox, y:inp.oy }, H = fresh ? { x, y } : { x:inp.bx, y:inp.by };
+    A = G.thumb = { no:inp.grabs, H, R, S:{ ...H }, st:0, atH:0, atR:0, off:fresh && far(H, R) > K.still ? 9 : 0, h:reader(!fresh), r:reader(!fresh) };
+    A.h.last = A.r.last = was;
+  }
+  const P = { x, y }, ring = { x:inp.ox, y:inp.oy };
+  if (far(P, A.S) > K.still) { A.S = P; A.st = 0; } else A.st += stepGap;
+  if (A.st > tap && far(A.S, A.H) > K.still) { A.H = P; A.h = reader(false); A.r = reader(false); A.atH = 0; }      // held here now, and what the middle read of the way here was no push
+  if (far(P, A.H) <= K.still) { A.atH += stepGap; A.offH = 0; } else { A.atH = 0; A.offH = (A.offH || 0) + stepGap; }
+  if (A.atH >= K.settle) A.h.arm = true; else if (A.offH > tap) A.h.arm = false;
+  A.away = A.atH || A.atR ? 0 : (A.away || 0) + stepGap;
+  if ((A.st > tap || A.away > tap) && far(ring, A.R) > 1 && far(P, ring) > K.still) { A.R = ring; A.r = reader(false); A.off = 9; }   // a hold or a long pull, no flick: the middle is where the ring is now
+  if (far(P, A.R) <= K.still) {
+    A.atR += stepGap;
+    if (A.off > tap || A.atR >= K.settle) A.r.arm = true;
+    if (A.atR >= K.stop) { A.off = 0; if (far(A.H, A.R) > K.still) { A.H = { ...A.R }; A.h = reader(true); } }
+  } else { if (A.atR) A.off = 0; A.atR = 0; A.off += stepGap; if (A.off > tap) A.r.arm = false; }
+  inp.bx = A.H.x; inp.by = A.H.y;
+  const read = (g, O, Q, p) => {                           // where p is from O, as the stick would have it; nothing on the way to Q
+    const dx = p.x - O.x, dy = p.y - O.y, m = hyp(dx, dy), q = far(O, Q); g.t = G.t;
+    // back where these pushes start from, near enough for how far out it went: judged on the way from the last sample, as one fast sweep jumps the middle between two frames
+    const w0 = g.at || { x:dx, y:dy }, sx = dx - w0.x, sy = dy - w0.y, l2 = sx*sx + sy*sy, k = l2 ? clamp(-(w0.x*sx + w0.y*sy)/l2, 0, 1) : 0, near = hyp(w0.x + sx*k, w0.y + sy*k);
+    g.at = { x:dx, y:dy }; g.out = Math.max(g.out, m); if (near <= Math.max(K.still, g.out*0.35)) { g.home = true; g.out = m; }
+    if (q > K.still && m > 0) { const a = (dx*(Q.x - O.x) + dy*(Q.y - O.y))/q; if (a >= MOVES.run.cone*m && a < q + K.past) { if (g === A.r && a > q - K.still && !A.over && q >= MOVES.run.push*STICK_R) A.to = { t0:A.to ? A.to.t0 : G.t, t1:G.t, x:dx/m, y:dy/m, arm:A.to ? A.to.arm : g.arm }; return runFeed(g, 0, 0); } }
+    if (g === A.r && m > K.still) { A.to = A.wait = null; A.over = true; }   // further, or another way: a push of its own, all the way back
+    const w = dirs({ x:dx/Math.max(STICK_R, m), y:dy/Math.max(STICK_R, m) }); return runFeed(g, w.x, w.y);
+  };
+  /* From the middle to H and back again: a push up, say, by a thumb that had been held forward. The way back tells it from running on, so it
+     counts then: at once as the first of a pair, and as the second when the thumb has stopped in the middle (a pull back from H goes on) */
+  const there = () => {
+    const g = A.r, to = A.to; if (far(P, A.R) > K.still) return; A.over = false; if (!to) return; A.to = null; if (g.cur || to.t1 - to.t0 > tap) return;
+    const w = dirs(to), C = MOVES.run.cone, dir = w.x >= C ? 'u' : w.x <= -C ? 'd' : w.y >= C ? 'r' : w.y <= -C ? 'l' : null, was = g.last; if (!dir) return;
+    if (was) { if (RUN_PAIR[was.dir + dir] && was.t1 - was.t0 <= tap && to.t0 - was.t1 <= runTime('gap')) { A.wait = was.dir + dir; A.first = was.t0; } g.last = null; }
+    else if (to.arm) { g.last = { dir, t0:to.t0, t1:to.t1, key:false }; g.arm = false; }
+  };
+  const mid = far(A.H, A.R) <= K.still; if (mid) A.h.at = { x:P.x - A.H.x, y:P.y - A.H.y };   // he rests it in the middle: that is where he holds it now, and only the middle is read. Where he is from the hold is kept up all the same, for the next leg to be judged from
+  let a = null, b = null;
+  if (pk && pk.at && far(pk.at, P) > 0.15*STICK_R) { a = mid ? null : read(A.h, A.H, A.R, pk.at); b = read(A.r, A.R, A.H, pk.at); }   // a flick over between two steps: its furthest point first
+  a = (mid ? null : read(A.h, A.H, A.R, P)) || a; b = read(A.r, A.R, A.H, P) || b; there();
+  if (!a && !b && A.wait && A.atR >= K.settle) { b = A.wait; A.wait = null; A.r.first = A.first; }
+  if (!a && !b) return null;
+  for (const g of [A.h, A.r]) { g.last = null; if (g.cur) g.cur.used = true; }
+  G.first = a ? A.h.first : A.r.first;
+  return a && b && a !== b ? null : a || b;
+}
+function runLift(G) { const A = G.thumb; for (const g of [A.h, A.r]) { g.t = G.t; runEnd(g); } }   // the thumb off the glass ends its push
+function runGesture(t) {                                   // one human side, once a step, in gestureStep's place
+  const inp = inputOf(t), c = ctrlOf(t), b = M.ball, S = sideOf(t); let pk = inp.pk;
+  inp.pk = null; inp.latPeak = null;
+  let G = inp.gest; if (!G || !G.pairs) G = inp.gest = { pairs:true, rest:true, who:null, n:-9, t:0, cur:null, last:null, keys:new Set(), V:[] };
+  G.t += stepGap;                                          // the thumb's own time, whatever the match's pace
+  const carrying = M.phase === 'play' && !!c && b.state === 'held' && b.carrier === c && !c.bind && !inp.aDown && !inp.bDown && !S.charging;
+  if (!carrying) { G.who = null; return; }
+  const d = dirOf(t), fresh = G.who !== c || G.n !== M.stepN - 1, tn = stickTurn(inp.seat), turn = p => (tn ? { x:-p.y*tn, y:p.x*tn } : p);
+  G.touch = !inp.keys.size && (inp.stickId != null || !!(pk && pk.at && G.thumb && G.thumb.no === inp.grabs));   // a thumb lifted since the last step still made its last movement
+  const j = inp.world(), stick = !inp.keys.size && !G.touch;
+  if (G.thumb && inp.stickId == null && !G.touch) runLift(G);
+  if (fresh) {                                             // a new carry: whatever is already pushed or held is where he starts from, never a tap
+    G.who = c; pk = null; G.last = G.cur = G.via = G.past = null; G.V.length = 0; G.keys = new Set(inp.keys);
+    if (stick) runFeed(G, j.x*d, j.y*d);
+    if (G.cur) G.cur.used = true;
+  }
+  G.n = M.stepN;
+  G.V.push({ t:G.t, x:c.vx, y:c.vy, m:hyp(j.x, j.y) }); while (G.t - G.V[0].t > MOVES.run.look) G.V.shift();
+  let pair = null;
+  for (const code of G.keys) if (!inp.keys.has(code)) { G.keys.delete(code); if (G.cur && G.cur.code === code) runEnd(G); }
+  for (const code of inp.keys) if (!G.keys.has(code)) { G.keys.add(code); const dir = runKeyDir(inp, code, d); if (dir) pair = runStart(G, dir, code) || pair; }
+  if (G.touch) pair = runThumb(inp, G, fresh, pk, p => { const q = turn(p); return { x:q.x*d, y:q.y*d }; });
+  else if (stick) {
+    if (pk && hyp(pk.x, pk.y) > hyp(j.x, j.y) + 0.15) { const q = turn(pk); pair = runFeed(G, q.x*d, q.y*d); }   // a flick over between two steps: its furthest point first, then where the thumb is now
+    pair = runFeed(G, j.x*d, j.y*d) || pair;
+  }
+  if (pair) runFire(t, c, pair, G);
+}
 /* =========================================================
    Championship
    ========================================================= */
@@ -21262,6 +22058,12 @@ function driftRow(row, o = {}) {
    None at all is the Instant match. Watch logs its levers by e instead of t ({ e, h, side, plan } and { e, side, row }): due from the
    first phase after e events, so every event already shown stands as it was, and counted in h, the half it was made in.
 
+   ask: a penalty side a wins is its coach's to call (the owner, 24 Dec 2026; src/coach-watch.js): ask(e, call, now) with e the events so far (the penalty
+   the last) and call what is offered, { a, g, m, z }: a the call the side makes itself ('posts' or 'corner', drawn as ever), g a kick at
+   goal's odds in hundredths (0 out of range), m the metres a kick to touch gains, z true when any kick is the half's last play; now: { x, d (ahead by), t }. It answers
+   'posts', 'corner' or 'tap' (run from there: HCM.tap), or nothing for the side's own. The same call rides on the penalty's event. With
+   none asked, or a's every time, the match is Instant's, draw for draw.
+
    It returns { score, tries, events, deeds, pom, golden, seed }:
    - score and tries by side (a first);
    - events: the whole match in order, one for each phase and moment, each { t, h, k, s, n, x } and sometimes d: t the share of the match
@@ -21312,6 +22114,7 @@ const HCM = {
   gain:{ base:3, spread:5, per:0.1, min:-2, max:12 },    // a tackle's metres
   to:{ base:-2.85, crunch:0.35 },                      // a turnover at the breakdown: logit; Crunch on the tackler
   pen:{ base:-2.8, range:52, shot:0.85, goal:0.65, per:0.55, far:0.035, boot:0.1, touch:18 },   // a penalty either way: logit; a shot at goal from here (metres), its chance taken; a goal's logit, a pip of Kicking's, a metre's cost, Long Boot's; a kick to touch's metres
+  tap:{ lb:1.4, lost:0.1, dt:0.0155 },                    // a penalty run from the mark (only ever a coach's call): the next phase's line break (logit), lost at once this often, its clock
   conv:{ base:0.5, per:0.06, boot:0.02 },              // a conversion: simMatch's own odds (0.5 + 0.06 a pip of Kicking) and Long Boot's
   brk:{ pack:0.5, hands:0.5 },                         // the breakdown and the set pieces: the packs' Power and the sides' Handling, each a share of a pip
   lineout:0.86, scrum:0.9,                             // the throwing side keeps a lineout, the feeding side a scrum, this often (shaded by the packs' Power)
@@ -21321,7 +22124,7 @@ const HCM = {
   gap:[0.77, 0.85, 1.68, 0.92, 0.5],                    // each ability's gap between the sides as it counts (hcmFit), in HC_KEYS order
   levers:2,                                            // tactics changes a half for each side (Stage 5)
 };
-const HCM_KINDS = ['ko', 'tackle', 'break', 'error', 'turnover', 'kick', 'scrum', 'lineout', 'penalty', 'touch', 'try', 'conv', 'miss', 'goal', 'wide', 'out', 'half', 'full', 'golden'];
+const HCM_KINDS = ['ko', 'tackle', 'break', 'error', 'turnover', 'kick', 'scrum', 'lineout', 'penalty', 'tap', 'touch', 'try', 'conv', 'miss', 'goal', 'wide', 'out', 'half', 'full', 'golden'];
 /* The plans Stage 5's Tactics offers (CPU_PLANS' own names, src/opposition.js), each a trade-off that nets out (G4: held all match by one
    of two equal sides, each wins within half a point of Balanced at 4 a pip and within a point at 3 and 5, tools/coach-model.mjs): a lift
    and its cost, in logits on the contests above (lb a line break, err a knock-on, to a turnover), kick the chance of a kick for territory
@@ -21404,7 +22207,7 @@ function modelMatch(a, b, o = {}) {
   const score = pts0(o.score), tries = pts0(o.tries);   // a Test finished from a checkpoint starts from its score
   for (const s of [0, 1]) for (let n = 1; n <= HC.xi; n++) deeds[s + '-' + n] = { team:s, n, tries:0, tackles:0, goals:0, breaks:0, turnovers:0, carries:0, metres:0, errors:0 };
   const D = (s, n) => deeds[s + '-' + n];
-  let h = 1, c = 0, att = 0, x = 0, li = 0;   // x: metres from the side on the ball's own line
+  let h = 1, c = 0, att = 0, x = 0, li = 0, hoot = 1, tapped = 0;   // x: metres from the side on the ball's own line
   const absX = () => Math.round(att === 0 ? x : 100 - x);
   const ev = (k, s, n, more) => { const e = { t:Math.round(hcmShare(h, c, gold)*10000)/10000, h, k, s, n, x:absX() }; if (more) Object.assign(e, more); events.push(e); return e; };
   const pick = (w, extra) => { let sum = 0; for (let i = 0; i < HC.xi; i++) sum += w[i]*(extra && i < 3 ? extra : 1); let r = R()*sum; for (let i = 0; i < HC.xi; i++) { r -= w[i]*(extra && i < 3 ? extra : 1); if (r < 0) return i; } return HC.xi - 1; };
@@ -21432,13 +22235,13 @@ function modelMatch(a, b, o = {}) {
     c += HCM.dt.set;
   };
   const turnOver = () => { att = 1 - att; x = clamp(100 - x, 5, 95); };
-  // a goal kick by side s's kicker from x metres out (x from his own line); true when it goes over
-  const goalKick = (s, conv, at) => {
+  // a goal kick by side s's kicker from x metres out (x from his own line): its odds, and true when it goes over
+  const goalOdds = (s, conv, at) => {
     const S = sides[s], kick = S.ab[3][S.k - 1] - fat(S, S.k - 1)*0.5, boot = S.boot[S.k - 1];
-    const p = conv ? clamp(HCM.conv.base + HCM.conv.per*kick + (boot ? HCM.conv.boot : 0), 0.05, 0.97)
+    return conv ? clamp(HCM.conv.base + HCM.conv.per*kick + (boot ? HCM.conv.boot : 0), 0.05, 0.97)
       : HCM_SIG(HCM.pen.goal + HCM.pen.per*(kick - 3) - HCM.pen.far*Math.max(0, 100 - at - 22) + (boot ? HCM.pen.boot : 0));
-    return R() < p;
   };
+  const goalKick = (s, conv, at) => R() < goalOdds(s, conv, at);
   const tryScored = (n, golden) => {
     const s = att; score3(s, n, 'try', 5); ev('try', s, n + 1, { p:5 });
     if (golden) return true;
@@ -21447,11 +22250,31 @@ function modelMatch(a, b, o = {}) {
     c += HCM.dt.score;
     return false;
   };
+  // a penalty won by side s, on the ball at x: what it does (a, the assistant's own), or what you say when it is yours: what is offered rides on the event
+  const callOf = (s, pe, a) => {
+    if (s !== 0) return a;
+    const near = x >= HCM.pen.range;
+    pe.call = { a, g:near ? Math.round(100*goalOdds(s, false, x)) : 0, m:Math.round(Math.min(95, x + HCM.pen.touch) - x), z:c >= hoot };
+    const said = o.ask ? o.ask(events.length, pe.call, { x, d:score[0] - score[1], t:pe.t }) : null;
+    return said === 'corner' || said === 'tap' || (said === 'posts' && near) ? said : a;
+  };
+  // the call played, given at c1 on the clock (by: their man on the spot): what it leads to, or null for the kick to touch
+  const called = (s, call, c1, by) => {
+    if (call === 'tap') {                                                    // run from the mark: the next phase with the other side still getting back
+      c = c1 + HCM.tap.dt; ev('tap', s, 4, null);
+      if (R() < HCM.tap.lost) { D(1 - s, by + 1).turnovers++; ev('turnover', 1 - s, by + 1, { d:4 }); turnOver(); return 'dead'; }
+      tapped = HCM.tap.lb; return 'on';
+    }
+    if (call !== 'posts') return null;
+    const at = x, k = sides[s].k;
+    if (goalKick(s, false, at)) { score3(s, k - 1, 'pen', 3); ev('goal', s, k, { p:3 }); return 'score'; }
+    ev('wide', s, k, null); turnOver(); x = 22; return 'dead';
+  };
   // one phase for the side on the ball: 'on' to go on, 'dead' for a dead ball (it may end a half past its hooter), 'score' for a score
   const phase = () => {
     const s = att, A = sides[s], B = sides[1 - s], P = A.plan;
-    const zone = P.zone || HCM.kick.zone;
-    if (x < zone && R() < HCM.kick.p*(P.kick || 1)) {                       // a kick for territory: the ball to the other side
+    const zone = P.zone || HCM.kick.zone, run = tapped; tapped = 0;
+    if (!run && x < zone && R() < HCM.kick.p*(P.kick || 1)) {                       // a kick for territory: the ball to the other side
       const f = HCM.kick.by - 1, kick = A.ab[3][f] - fat(A, f)*0.5;
       const edge = P.cover ? P.cover*(HCM.kick.per*(kick - (B.ab[3][f] - fat(B, f)*0.5)) + HCM.kick.boot*((A.boot[f] ? 1 : 0) - (B.boot[f] ? 1 : 0))) : 0;   // the other side's cover against a better boot
       const gain = HCM.kick.gain + HCM.kick.per*(kick - 3) + (A.boot[f] ? HCM.kick.boot : 0) + (P.gain || 0) - edge + (R() - 0.5)*HCM.kick.spread;
@@ -21467,7 +22290,7 @@ function modelMatch(a, b, o = {}) {
     const d = 0.5*(W[2]*dPace + W[3]*dPower + W[4]*dHands) + 0.5*(W[2]*B.mean[0] + W[3]*B.mean[1] + W[4]*B.mean[2] - ftb);
     D(s, ci + 1).carries++;
     c += HCM.dt.phase;
-    if (R() < HCM_SIG(HCM.lb.base + HCM.k*(q - d + home) + (A.burst[ci] ? HCM.lb.burst : 0) + (A.handoff[ci] ? HCM.lb.handoff : 0) + (P.lb || 0))) {   // a line break
+    if (R() < HCM_SIG(HCM.lb.base + HCM.k*(q - d + home) + (A.burst[ci] ? HCM.lb.burst : 0) + (A.handoff[ci] ? HCM.lb.handoff : 0) + (P.lb || 0) + run)) {   // a line break
       const gain = Math.max(8, HCM.lb.gain + R()*HCM.lb.spread + HCM.lb.per*(pace - dPace));
       D(s, ci + 1).breaks++;
       if (x + gain >= 100) {
@@ -21502,12 +22325,8 @@ function modelMatch(a, b, o = {}) {
     const pFor = HCM_SIG(HCM.pen.base + 0.5*HCM.k*packs), pAgainst = HCM_SIG(HCM.pen.base - 0.5*HCM.k*packs);
     if (r < pTo) { D(1 - s, di + 1).turnovers++; ev('turnover', 1 - s, di + 1, { d:ci + 1 }); turnOver(); return 'dead'; }
     if (r < pTo + pFor) {                                                    // their penalty: a shot at goal, else to touch
-      ev('penalty', s, ci + 1, null); c += HCM.dt.pen;
-      if (x >= HCM.pen.range && R() < HCM.pen.shot) {
-        const at = x;
-        if (goalKick(s, false, at)) { score3(s, A.k - 1, 'pen', 3); ev('goal', s, A.k, { p:3 }); return 'score'; }
-        ev('wide', s, A.k, null); turnOver(); x = 22; return 'dead';
-      }
+      const pe = ev('penalty', s, ci + 1, null), c1 = c; c += HCM.dt.pen;
+      const call = callOf(s, pe, x >= HCM.pen.range && R() < HCM.pen.shot ? 'posts' : 'corner'), done = called(s, call, c1, di); if (done) return done;
       x = Math.min(95, x + HCM.pen.touch); ev('touch', s, A.k, null);
       const keep = HCM_SIG(Math.log(HCM.lineout/(1 - HCM.lineout)) + HCM.k*packs);
       ev('lineout', s, 2, null);
@@ -21515,8 +22334,9 @@ function modelMatch(a, b, o = {}) {
       return 'dead';
     }
     if (r < pTo + pFor + pAgainst) {                                         // a penalty against them: the other side kicks to touch
-      ev('penalty', 1 - s, di + 1, null); c += HCM.dt.pen;
-      turnOver(); x = Math.min(95, x + HCM.pen.touch); ev('touch', att, sides[att].k, null);
+      const pe = ev('penalty', 1 - s, di + 1, null), c1 = c; c += HCM.dt.pen; turnOver();
+      const done = called(att, callOf(att, pe, 'corner'), c1, ci); if (done) return done;
+      x = Math.min(95, x + HCM.pen.touch); ev('touch', att, sides[att].k, null);
       ev('lineout', att, 2, null);
       return 'dead';
     }
@@ -21524,7 +22344,7 @@ function modelMatch(a, b, o = {}) {
   };
   // a period: kicked off by side ko, played to its hooter (end, in the clock) and on until the ball is dead
   const period = (ko, end, c0 = 0) => {
-    c = c0; kickOff(ko);
+    c = c0; hoot = end; tapped = 0; kickOff(ko);
     for (let guard = 0; guard < 400; guard++) {
       pull();
       if (c >= end && score[att] > score[1 - att] && h < 3) { ev('out', att, sides[att].k, null); return; }   // ahead at the hooter: kicked out
@@ -21969,11 +22789,11 @@ function hcAuto() {
    to Pick For Me's for the rest of the season). */
 const hcCarriedBy = new WeakMap(), hcCarried = (hc = hcJob()) => { const r = hc && hc.sheet && hcCarriedBy.get(hc); return r && r.xi === hc.sheet.xi.join() ? r : null; };
 function hcCarry(hc) {
+  const s = hc.sheet, f = hcAhead(hc), was = hc.away || [], last = hcCarried(hc), had = f && last && last.at === f.kind + ':' + f.round ? last : null;   // had: carried once already for this game, then a player given it off
   hcCarriedBy.delete(hc);
-  const s = hc.sheet, f = hcAhead(hc), was = hc.away || [];
   hc.sheet = null; delete hc.away;
   if (!s || !f || hcKidsOn()) return;
-  const xi = s.xi.slice(), ko = [], up = [], back = [], in12 = id => (hc.squad || []).includes(id), away = [];
+  const xi = s.xi.slice(), ko = had ? had.ko.slice() : [], up = had ? had.up.slice() : [], back = had ? had.back.slice() : [], rest = [], in12 = id => (hc.squad || []).includes(id), away = [];
   // a club's (Club 3): one called up who is back takes the shirt from whoever covered for them, while the cover still has it
   for (const [off, on] of was) {
     const i = xi.indexOf(on); if (i < 0 || xi.includes(off) || !hcMan(hc, off)) continue;
@@ -21984,15 +22804,17 @@ function hcCarry(hc) {
     const b = hcSquadMen(hc).filter(m => hcFree(m) && !xi.includes(m.id)).sort((x, y) => hcRating(y, i + 1) - hcRating(x, i + 1) || x.id - y.id)[0];
     if (!b) continue;
     const p = away.find(q => q[1] === xi[i]);          // the cover hurt or called up as well: the shirt is still the first one's to come back to
-    if (p) p[1] = b.id; else if (!in12(xi[i])) away.push([xi[i], b.id]);
-    (in12(xi[i]) ? ko : up).push([xi[i], b.id]); xi[i] = b.id;
+    const off = hcIsClub(hc) && clubAskOff(hc, xi[i]);   // given the game off (src/club-ask.js): covered, and the shirt back after it
+    if (p) p[1] = b.id; else if (off || !in12(xi[i])) away.push([xi[i], b.id]);
+    (off ? rest : in12(xi[i]) ? ko : up).push([xi[i], b.id]);
+    xi[i] = b.id;
   }
   const men = xi.map(id => hcMan(hc, id)), p = hc.pref || {};
   const next = { xi, c:p.c != null && xi.includes(p.c) ? p.c : xi.includes(s.c) ? s.c : hcPickCaptain(men).id, k:p.k != null && xi.includes(p.k) ? p.k : hcPickKicker(men).id };
   if (!hcSheetOk(hc, next)) return;
   hc.sheet = next;
   if (away.length) hc.away = away;
-  hcCarriedBy.set(hc, { at:f.kind + ':' + f.round, xi:xi.join(), ko, up, back });
+  hcCarriedBy.set(hc, { at:f.kind + ':' + f.round, xi:xi.join(), ko, up, back, rest });
 }
 function hcSheetMen(hc, s) { return { xi:s.xi.map(id => hcMan(hc, id)), c:hcMan(hc, s.c), k:hcMan(hc, s.k) }; }
 function hcSheetSet(s) {
@@ -22082,12 +22904,13 @@ function hcMood(hc, s) {
   const men = hcSquadMen(hc), c = s ? hcMan(hc, s.c) : null;
   return men.length ? (men.reduce((a, m) => a + m.form, 0) + (c ? c.form : 0))/(men.length + (c ? 1 : 0)) : 0;
 }
-/* The mood a Test kicks off with: the squad's (hcMood) and the carry from your last full-time words (hc.talk.v), one sum held to -1 to 1,
+/* The mood a Test kicks off with: the squad's (hcMood), the carry from your last full-time words (hc.talk.v) and, at a club, what the ticket
+   price does to a home crowd (clubTixMood, src/club-works.js) the last dilemma's answer (clubAskMood, src/club-ask.js) and its partnerships (clubPairMood, src/club-pairs.js), one sum held to -1 to 1,
    so its part in every ability stays within HC.mood. */
-const hcMoodNow = (hc, s) => clamp(hcMood(hc, s) + hcTalkV(hc), -1, 1);
+const hcMoodNow = (hc, s) => clamp(hcMood(hc, s) + hcTalkV(hc) + (hcIsClub(hc) ? clubTixMood(hc) + clubAskMood(hc) + clubPairMood(hc, s) : 0), -1, 1);
 /* The seven's abilities with the mood they kick off with, or with mood (-1 to 1) where one is given: a half-time talk's, for what is left
    of a Test left after it (hcResolveLive). */
-function hcBlend(hc, s, mood = null) { hc = hc || hcJob(); s = s || hcSheet(hc); const men = hcSheetMen(hc, s); return hcBlendOf(men.xi, men.c, Number.isFinite(mood) ? clamp(mood, -1, 1) : hcMoodNow(hc, s)); }
+function hcBlend(hc, s, mood = null) { hc = hc || hcJob(); s = s || hcSheet(hc); const men = hcSheetMen(hc, s), b = hcBlendOf(men.xi, men.c, Number.isFinite(mood) ? clamp(mood, -1, 1) : hcMoodNow(hc, s)), up = hcIsClub(hc) ? clubAskStam(hc) : 0; if (up) b.stamina = clamp(b.stamina + up, 1, 5); return b; }   // up: a club dilemma's rest (src/club-ask.js)
 /* Your side for this Test: the window's copy (its name, kit and code) with the seven's abilities. hc marks it, so this week's real Form
    (realSide, src/results.js) never moves a squad of made-up men. */
 const hcSideFor = (hc, f, s, mood = null) => ({ ...f.teams[f.user], ...hcBlend(hc, s, mood), hc:true });
@@ -22511,8 +23334,10 @@ function hcRecord(hc, f, r, o) {
   // the result, is gone); the tallies too
   if (stats) hcFormPlayed(men.xi, stats, res);
   if (stats) men.xi.forEach((m, i) => { const row = m && stats['0-' + (i + 1)]; if (row) hcTally(m, [row.tries, row.tackles, row.goals, 0]); });
+  if (club) clubPairGame(hc, o.s.xi);                  // one more start together (src/club-pairs.js)
+  if (club) clubHistGame(hc, r, men.xi, stats);        // the club's records (src/club-history.js)
   for (const m of xi) if (m.form === 1 && !upBefore.has(m)) lines.form.push(pressLine(HC_NEWS_LINES.form, hcName(m)));
-  for (const m of club ? clubFitness(hc.pool, xi, !!hcAhead(hc), clubCare(hc, home)) : hcFitness(hcSquadMen(hc), xi, !!hcAhead(hc))) lines.knock.push(pressLine(NL.knock, hcName(m)));   // a club's whole pool: a man called up still mends (Club 3)   // a club: a knock, never Tired from a start (its season's tiredness is the match model's, src/club.js)   // no knock in the window's last Test: the break serves it
+  for (const m of club ? clubFitness(hc.pool, xi, !!hcAhead(hc), clubCare(hc, home, clubAskBog(hc, f.round))) : hcFitness(hcSquadMen(hc), xi, !!hcAhead(hc))) lines.knock.push(pressLine(NL.knock, hcName(m)));   // a club's whole pool: a man called up still mends (Club 3)   // a club: a knock, never Tired from a start (its season's tiredness is the match model's, src/club.js)   // no knock in the window's last Test: the break serves it
   if (club) clubSquadSync(hc);                         // the next game's call-ups, now the knocks are known: the squad a save reads back
   const T = hc.totals; T.tests++; T[res > 0 ? 'won' : res < 0 ? 'lost' : 'drawn']++;
   hcCarry(hc);                                         // a seven of your own carries to the next Test, a knock covered; Pick For Me's is picked afresh
@@ -22974,6 +23799,7 @@ function hcManClean(m, seed = 0, club = false) {
   if (r) out.r = r;
   if (k) out.k = k;
   if (hcIntOf(m.yr, 1, 9999) != null) out.yr = m.yr;
+  if (club && hcIntOf(m.g, 1, 9999) != null) out.g = m.g;   // his games for you (src/club-history.js)
   return out;
 }
 /* A retired man in the close season's list: { s, age, caps, pos } as every save has it, and his second shirt and skills where it has them
@@ -23098,8 +23924,13 @@ function cleanCoach(c) {
      dots: with no input it is the Instant match, event for event and result for result (G1, tools/coach-watch.mjs).
    - Stepping in: up to HCM.levers (2) tactics changes a half through the model's plans (Balanced, Keep It Tight, Play Wide, Kick for
      Territory), and the half-time talk (Play's own, the same draw), whose mood is the second half's row. No substitutions, ever.
+   - Penalty calls (the owner, 24 Dec 2026): Decisions, a slider of three stops, says how much plays itself: Full Auto (never asked), Key
+     Moments (the default: your penalties near enough to kick at goal with HC_CALL.close points or fewer between the sides, about 25 a season)
+     and Every Moment (each one you win, about 40). Asked, the match waits for Posts (in range), Corner or Tap; the assistant's is marked, and
+     it is what the match would have done, so calling it every time, or never being asked, is Instant exactly. A call is no tactics change.
+     Kids: never asked, no slider. The best calls there are win about 6 more in 100 (tools/coach-calls.mjs).
    - The lever log: hc.live.w holds the kick-off mood (m0), each change ({ e, h, plan }: from the e-th event shown, in half h) and the
-     half-time talk ({ e, id, out, fit, twice, m1 }). The whole match is the model's from the log, so leaving, closing the app or Finish
+     half-time talk ({ e, id, out, fit, twice, m1 }) and each penalty called against the assistant ({ e, c }: cl, none where there is none). The whole match is the model's from the log, so leaving, closing the app or Finish
      Now from any moment is exactly watching on from there (hcWatchResolve, through hcResolveLive and hcLiveLoad).
    - Growth: a start under Watch is counted (sw, x1.05, hcGrowth), never on Kids. Kids: Watch with the talks, no tactics.
    - A club's league game (Club 2) is watched the same way: the job is hcJob()'s, the club's while its screens are up. With both jobs held
@@ -23109,6 +23940,7 @@ function cleanCoach(c) {
    ========================================================= */
 const HC_WATCH_PLANS = { standard:K_('Balanced'), direct:K_('Keep It Tight'), wide:K_('Play Wide'), territory:K_('Kick for Territory') };
 const HC_WATCH_UNITS = [{ id:'front', name:K_('Up Front'), n:[1, 2, 3] }, { id:'halves', name:K_('Halves##the scrum-half and fly-half'), n:[4, 5] }, { id:'wide', name:K_('Out Wide'), n:[6, 7] }];
+const HC_CALL = { names:{ posts:K_('Posts##a penalty call'), corner:K_('Corner##a penalty call'), tap:K_('Tap##a penalty call') }, modes:[K_('Full Auto'), K_('Key Moments'), K_('Every Moment')], close:7 };
 const HC_WATCH_STATES = { up:K_('Winning##a battle on the pitch'), even:K_('Even##a battle on the pitch'), down:K_('Losing##a battle on the pitch') };
 /* The live Watch: its lever log as saved, or null. */
 const hcWatchLive = (hc = hcJob()) => (hc && hc.live && hc.live.w ? hc.live : null);
@@ -23138,7 +23970,7 @@ function hcWatchMatch(hc = hcJob()) {
   const L = hcWatchLive(hc), f = hc && hcAhead(hc);
   if (!L || !f || f.kind !== L.kind || f.round !== L.round) return null;
   const s = L.s && hcSheetOk(hc, L.s) ? L.s : hcSheet(hc);
-  return modelMatch(hcModelUs(hc, f, s, L.w.m0), hcModelThem(f), { seed:hcSeedFor(hc, f.kind, f.round), knockout:hcKO(f), levers:hcWatchLevers(hc, f, s, L.w) });
+  return modelMatch(hcModelUs(hc, f, s, L.w.m0), hcModelThem(f), { seed:hcSeedFor(hc, f.kind, f.round), knockout:hcKO(f), levers:hcWatchLevers(hc, f, s, L.w), ask:e => { const x = (L.w.cl || []).find(q => q.e === e); return x ? x.c : null; } });
 }
 /* The plan your side plays now, and the changes left in a half. */
 const hcWatchPlanNow = (W, at = Infinity) => { let p = 'standard'; for (const x of (W && W.lv) || []) if (x.e <= at) p = x.plan; return p; };
@@ -23161,6 +23993,23 @@ function hcWatchPlan(plan, at) {
   save();
   return { ok:true, plan, left:hcWatchLeft(W, h) };
 }
+/* Is the coach asked about the at-th event shown, a penalty of yours: by the Decisions setting, never on Kids. */
+function hcWatchAsks(m, at) {
+  const e = at ? m.events[at - 1] : null;
+  if (!e || e.k !== 'penalty' || !e.call || hcKidsOn() || !settings.calls) return false;
+  if (settings.calls === 2) return true;
+  const v = hcWatchView(m.events, at).score; return e.call.g > 0 && Math.abs(v[0] - v[1]) <= HC_CALL.close;
+}
+/* The call made ('posts', 'corner' or 'tap') at the at-th event shown, a penalty of yours: logged where it is not what the side does anyway. */
+function hcWatchCall(c, at) {
+  const hc = hcJob(), L = hcWatchLive(hc), m = L && hcWatchMatch(hc), e = m && at ? m.events[at - 1] : null, W = L && L.w;
+  if (!e || !e.call || !HC_CALL.names[c] || hcKidsOn() || (c === 'posts' && !e.call.g) || at < W.at || (W.cl || []).some(q => q.e >= at)) return false;
+  if (c !== e.call.a) W.cl = [...(W.cl || []), { e:at, c }];
+  W.at = Math.max(W.at, at);
+  save();
+  return true;
+}
+function hcCallsSet(n) { if (![0, 1, 2].includes(n)) return false; settings.calls = n; save(); return true; }
 /* The half-time talk in Watch (id: HC_HALF's), at the half-time whistle shown and not yet given: Play's own, judged on the score at half
    time and drawn from the fixture's seed the same way; its mood is the second half's row. { id, out, fit, twice, d }, or null. */
 function hcWatchTalkOn(at) {
@@ -23225,7 +24074,9 @@ function hcWatchClean(w) {
   const H = w.ht && typeof w.ht === 'object' ? w.ht : null;
   const ht = H && Number.isInteger(H.e) && H.e > 0 && H.e <= 5000 && HC_HALF[H.id] && [-1, 0, 1].includes(H.out) && Number.isFinite(H.m1)
     ? { e:H.e, id:H.id, out:H.out, fit:['right', 'even', 'wrong'].includes(H.fit) ? H.fit : 'even', twice:H.twice === true, m1:clamp(H.m1, -1, 1) } : null;
-  return { m0:Number.isFinite(w.m0) ? clamp(w.m0, -1, 1) : null, lv, ht, at:Number.isInteger(w.at) ? clamp(w.at, 0, 5000) : 0 };
+  const cl = [];
+  for (const x of Array.isArray(w.cl) ? w.cl.slice(0, 60) : []) if (x && Number.isInteger(x.e) && x.e > (cl.length ? cl[cl.length - 1].e : 0) && x.e <= 5000 && Object.keys(HC_CALL.names).includes(x.c)) cl.push({ e:x.e, c:x.c });
+  return { ...(cl.length ? { cl } : null), m0:Number.isFinite(w.m0) ? clamp(w.m0, -1, 1) : null, lv, ht, at:Number.isInteger(w.at) ? clamp(w.at, 0, 5000) : 0 };
 }
 
 /* ---------- what the screen shows, from the events shown ---------- */
@@ -23238,7 +24089,7 @@ function hcWatchClock(e) {
   return { h:e.h, mins:(e.h - 1)*40 + 40*c };
 }
 const hcWatchClockText = mins => { const mm = Math.floor(mins), ss = Math.floor((mins - mm)*60); return String(mm).padStart(2, '0') + ':' + String(ss).padStart(2, '0'); };
-const HC_WATCH_KEY = { try:1, break:1, turnover:1 };   // what slows Key Moments to Normal: a try, a long line break, a turnover in a 22 (hcWatchKey)
+const HC_WATCH_KEY = { try:1, break:1, turnover:1 };   // what slows Highlights to Normal: a try, a long line break, a turnover in a 22 (hcWatchKey)
 /* A moment worth slowing for: every try, a line break of 25 metres or more (or one that scored), a turnover won inside a 22. */
 function hcWatchKey(e, next) {
   if (!e || !HC_WATCH_KEY[e.k]) return false;
@@ -23275,7 +24126,7 @@ function hcWatchView(events, at) {
   const cs = v.carries[0] + v.carries[1], ts = v.ahead[0] + v.ahead[1];
   v.possession = cs ? [Math.round(100*v.carries[0]/cs), 100 - Math.round(100*v.carries[0]/cs)] : [50, 50];
   v.territory = ts ? [Math.round(100*v.ahead[0]/ts), 100 - Math.round(100*v.ahead[0]/ts)] : [50, 50];
-  v.battles = v.unit.map(([a, b]) => { const r = (a - b)/Math.max(4, a + b); return { us:a, them:b, share:a + b > 0 ? a/(a + b) : 0.5, state:r > 0.12 ? 'up' : r < -0.12 ? 'down' : 'even' }; });
+  v.battles = v.unit.map(([a, b]) => { const r = (a - b)/Math.max(4, a + b); return { us:a, them:b, share:clamp(0.5 + r/2, 0, 1), state:r > 0.12 ? 'up' : r < -0.12 ? 'down' : 'even' }; });
   v.deeds = modelTally(events.slice(0, at), [[[-1, 99]], [[-1, 99]]]).deeds;
   return v;
 }
@@ -23696,6 +24547,7 @@ const CLUB_BOARDS = [
      tools/coach.mjs section 9b proves it. One formatter, clubMoney: 950 Ovals, 12.5k Ovals, 1.2m Ovals.
    - Money buys players, never wins: the match (src/coach-model.js, simMatch) never reads a club's money (tools/club-money.mjs plays the
      same season with different money and gets the same scores).
+     The one tie, by the owner's decision of 24 Dec 2026: the ticket price moves a home crowd, and the crowd the squad's mood (src/club-works.js).
    - By age group (clubMoneyBand): Minis, and the Kids level, no money at all (no money screen, no wages, no contracts to look after: they
      renew themselves); Juniors a simple game with near-endless money (the money is topped back up as each season opens, no wage limit, and
      the board sets no money target); everyone else the full game. With no age group given the Difficulty row says it (its Minis, Juniors
@@ -23754,10 +24606,10 @@ const CLUBM = {
   simple:100,                                          // Juniors: the money topped back up to this many W as each season opens
   most:1e9,                                            // the most the money is kept at, either way
 };
-const CLUB_LEDGER_IN = ['gate', 'ads', 'prize', 'cup', 'sales'];
-const CLUB_LEDGER_OUT = ['wages', 'release', 'staff', 'upkeep', 'build', 'buys'];
+const CLUB_LEDGER_IN = ['gate', 'ads', 'prize', 'cup', 'sales', 'photo'];
+const CLUB_LEDGER_OUT = ['wages', 'release', 'staff', 'upkeep', 'build', 'buys', 'extras'];
 const CLUB_LEDGER = [...CLUB_LEDGER_IN, ...CLUB_LEDGER_OUT];
-const CLUB_LEDGER_NAMES = { gate:K_('Tickets'), ads:K_('Ad Boards'), prize:K_('Prize Money'), cup:K_('Cup'), sales:K_('Players Sold'), wages:K_('Wages'),
+const CLUB_LEDGER_NAMES = { gate:K_('Tickets'), ads:K_('Ad Boards'), prize:K_('Prize Money'), cup:K_('Cup'), sales:K_('Players Sold'), photo:K_('Photo Day'), extras:K_('Extras##dilemmas paid for'), wages:K_('Wages'),
   release:K_('Released Early'), staff:K_('Staff'), upkeep:K_('Ground Upkeep'), build:K_('Building'), buys:K_('Players Signed') };
 const CLUB_MONEY_TARGET = K_('Stay Out of the Red');   // the board's money target, every season of the full money game
 const clubLedgerNew = () => Object.fromEntries(CLUB_LEDGER.map(k => [k, 0]));
@@ -23904,8 +24756,8 @@ function clubMoneyGame(job, f) {
   const homes = games.filter(g => g.p[0] === job.id), h = homes.findIndex(g => g.r === f.round);
   if (h >= 0) {
     const size = job.chain[i].ids.length, place = clubGames(job) ? clubPlaceNow(job, i) : 0;
-    const crowd = clubGate(job, clubCrowd(place, size));   // never more than the ground holds (Club 6)
-    clubBook(job, 'gate', clubShare(CLUBM.gate*W, h, homes.length)*crowd);
+    const take = clubTixTake(job, clubCrowd(place, size));   // the crowd, never more than the ground holds (Club 6), at the ticket price
+    clubBook(job, 'gate', clubShare(CLUBM.gate*W, h, homes.length)*take);
     clubBook(job, 'ads', clubShare(clubAds(job), h, homes.length));
   }
   clubBook(job, 'wages', clubShare(clubBill(job), k, n));
@@ -24045,6 +24897,7 @@ function clubContractsDone(job) {
     if (m.c !== 0) continue;
     if (m.rn > 0) { m.c = m.rn; m.w = m.ask | 0; delete m.ask; delete m.rn; continue; }
     clubMarketFreed(job, m);                           // the summer's free agents stay as they were listed
+    clubHistLeft(job, m);
     gone.push(hcName(m)); job.pool.splice(job.pool.indexOf(m), 1);
   }
   if (job.pref) for (const k of ['c', 'k']) if (!hcMan(job, job.pref[k])) job.pref[k] = null;
@@ -24083,6 +24936,7 @@ function clubRelease(id) {
   if (clubBooks(job)) clubBook(job, 'release', clubReleaseCost(job, m));
   clubMarketFreed(job, m);
   if (job.stage !== 'close') clubLeft(job, [m.s]);     // in the close season as the market shuts, so its lists stay put
+  clubHistLeft(job, m);
   job.pool.splice(job.pool.indexOf(m), 1); clubSquadSync(job);
   const s = job.sheet;
   if (s && s.xi.includes(id)) { job.sheet = null; delete job.away; }
@@ -24320,7 +25174,7 @@ function clubRedAhead(job, x = null) {
   const men = job.pool.filter(m => (m.c | 0) > 0 || m.rn > 0).concat(x ? [x.m] : []).map(m => ({ ...m, knock:0, fit:0, rs:0 })), xi = hcPickSeven(men, false, clubPickVal);
   const n = job.chain[i].ids.length, mine = xi.every(Boolean) ? rateOf(hcBlendOf(xi, hcPickCaptain(xi), 0)) : -1;
   const rank = 1 + job.chain[i].ids.filter(id => id !== job.id && rateOf(clubRowOf(job, id)) > mine).length, place = clamp(Math.round((rank + (n + 1)/2)/2), 1, n), U = clubUsual(job);
-  const end = job.funds - (x ? x.fee + x.wage : 0) - clubBill(job, true) - Math.round(clubStaffPay(job)) - Math.round(clubUpkeep(job)) + U.gate*clubGate(job, clubCrowd(place, n)) + Math.round(clubAds(job)) + clubPrize(job, i, place, n);
+  const end = job.funds - (x ? x.fee + x.wage : 0) - clubBill(job, true) - Math.round(clubStaffPay(job)) - Math.round(clubUpkeep(job)) + U.gate*clubTixTake(job, clubCrowd(place, n)) + Math.round(clubAds(job)) + clubPrize(job, i, place, n);
   return end < -CLUBT.red*clubUnit(job, i);
 }
 /* Why a listed player cannot be signed now, or '' when one can: the market shut (clubMarketWhy's word; in the red a free agent still signs
@@ -24340,7 +25194,7 @@ function clubSignNow(job, x) {                         // the signing itself, on
   const M = clubMarketMine(job), id = ++job.nid;
   const m = { ...x.m, id, sk:x.m.sk.slice(), ...hcManNew(), pk:hcPeakOf(job.seed, id), c:x.years, w:x.wage, jn:job.year, yr:job.year };   // yr: his first season here is the one about to start (Seasons at the Club)
   job.pool.push(m); M.gone.push([x.id, id]);
-  if (x.fee) clubBook(job, 'buys', x.fee);
+  if (x.fee) { clubBook(job, 'buys', x.fee); clubHistFee(job, 'paid', x.fee); }
   if (x.club) clubMarketMove(M, x.club, -x.share);
   clubSquadSync(job);
   return m;
@@ -24380,7 +25234,7 @@ function clubBidAccept(id) {
   if (!b || clubBidWhy(job)) return false;
   const M = clubMarketMine(job), row = clubRowOf(job, b.club), its = { pos:b.m.pos, sk:HC_KEYS.map((k, i) => hcPts(abilityOf(row, k) + HC_PROFILE[b.m.pos][i])) };
   clubMarketFreed(job, b.m); clubMarketMove(M, b.club, clubShareOf(b.m.pos, clubManVal(b.m) - clubManVal(its)));
-  clubBook(job, 'sales', b.amount);
+  clubBook(job, 'sales', b.amount); clubHistFee(job, 'got', b.amount); clubHistLeft(job, b.m);
   job.pool.splice(job.pool.indexOf(b.m), 1);
   if (job.pref) for (const k of ['c', 'k']) if (job.pref[k] === id) job.pref[k] = null;
   clubSquadSync(job);
@@ -24454,6 +25308,147 @@ function clubMarketClean(job, c) {
   if (out.gone.length || out.done.length || out.off.length) job.market = out;
 }
 /* =========================================================
+   Club history (the owner, 24 Dec 2026: "history first"; docs/head-coach/Club mode plan.md): the club's records, its Hall of Fame and the
+   season-end paper. All of it fills itself from what the game already counts, draws no random number and is read by nothing a match, the
+   money or the board uses. Its screens are src/ui-club-history.js.
+
+   - Only games for you count. A new squad's players come with games already behind them (caps), so each player's games since you took over
+     are counted apart (g on the player); his tries, tackles and goals (t) have only ever been counted under you.
+   - Records: the most games, tries, tackles and goals of anyone who has played for you, still here or gone; the biggest win, the longest
+     unbeaten run (it goes on from one season to the next), the highest finish (the level first, then the place) and the highest fee paid and
+     received. The first to a mark keeps it until it is beaten.
+   - Hall of Fame: the best HALL.keep at each shirt, of those who have left (retired, sold, released or let go) with HALL.games or more for
+     you, by the game's own count: five a try, two a goal, one a tackle.
+   - The paper (news): made as the season ends (clubAdvance), kept in the save until its Continue, so closing the app never loses it. None
+     after the sack, and none for a season Skip Ahead plays on past.
+   - A new club after the sack starts a history of its own.
+
+   Saved on the job as hist: { p:{ games, tries, tackles, goals: { id, s, n, y } }, win:{ us, them, y }, run:{ now, n, y }, fin:{ k, i, place, n, y },
+     paid:{ n, y }, got:{ n, y }, hall:[{ s, pos, g, v }], yr:{ id:[tries, tackles, goals] }, left:{ s, g } | null, news | null }
+   y: the season it was set in (0: before the game kept them). id: 0 once he has left. yr: this season's counts. late: only on a save from
+   before it, taken up part way through this season. left: who has left since the
+   season began, the one with the most games. A save from before it is filled in from what it does hold (clubHistClean).
+   ========================================================= */
+const HALL = { games:40, keep:3, worth:[5, 1, 2], run:3 };   // worth: a try, a tackle, a goal (the order of a player's t); run: the shortest unbeaten run the paper calls a record
+const CLUB_REC = ['games', 'tries', 'tackles', 'goals'];
+const CLUB_REC_NAMES = { games:K_('Most Games'), tries:K_('Most Tries'), tackles:K_('Most Tackles'), goals:K_('Most Goals'), win:K_('Biggest Win'), run:K_('Longest Unbeaten Run'), paid:K_('Highest Fee Paid'), got:K_('Highest Fee Received') };
+const CLUB_PAPER = { champ:K_('{0} Are Champions'), up:K_('{0} Go Up'), down:K_('{0} Go Down'), place:K_('{0} Finish {1}##a side and its place in the table, a headline') };
+
+const clubHistNew = () => ({ p:{}, win:null, run:{ now:0, n:0, y:0 }, fin:null, paid:null, got:null, hall:[], yr:{}, left:null, news:null });
+const clubHist = job => job.hist || (job.hist = clubHistNew());
+const clubCounts = m => [m.g | 0, ...[0, 1, 2].map(i => (m.t && m.t[i]) | 0)];   // his games, tries, tackles and goals for you, in CLUB_REC's order
+const clubWorth = t => HALL.worth.reduce((a, w, i) => a + w*(t[i] | 0), 0);
+
+/* A player's counts against the records. year: 0 for what an older save held. */
+function clubHistMan(H, m, year) {
+  clubCounts(m).forEach((n, i) => {
+    const k = CLUB_REC[i], r = H.p[k];
+    if (!n || (r && r.id !== m.id && n <= r.n)) return;
+    if (r && r.id === m.id) { r.n = Math.max(r.n, n); r.s = hcName(m); }
+    else H.p[k] = { id:m.id, s:hcName(m), n, y:year };
+  });
+}
+function clubHistRun(H, us, them, year) {              // a result on the run, and the biggest win
+  const R = H.run;
+  if (us < them) R.now = 0;
+  else if (++R.now > R.n) { R.n = R.now; R.y = year; }
+  if (us > them && (!H.win || us - them > H.win.us - H.win.them)) H.win = { us, them, y:year };
+}
+/* A club game recorded (hcRecord, src/coach.js), once its tallies are in: men the seven by shirt, stats what each did. */
+function clubHistGame(job, r, men, stats) {
+  const H = clubHist(job);
+  clubHistRun(H, r.us, r.them, job.year);
+  men.forEach((m, i) => {
+    if (!m) return;
+    m.g = (m.g | 0) + 1;
+    const row = stats && stats['0-' + (i + 1)];
+    if (row) { const t = H.yr[m.id] || (H.yr[m.id] = [0, 0, 0]); [row.tries, row.tackles, row.goals].forEach((n, j) => { t[j] += n | 0; }); }
+  });
+  for (const m of men) if (m) for (const k of CLUB_REC) if (H.p[k] && H.p[k].id === m.id) H.p[k].n = Math.max(H.p[k].n, clubCounts(m)[CLUB_REC.indexOf(k)]);   // the holders' own first, so a player who only draws level never takes a record
+  for (const m of men) if (m) clubHistMan(H, m, job.year);
+}
+/* A player leaving, however he goes, just before he does: the records keep his name, and the Hall of Fame weighs him up. */
+function clubHistLeft(job, m) {
+  const H = clubHist(job), s = hcName(m), g = m.g | 0;
+  clubPairLeft(job, m.id);                              // his partnerships end (src/club-pairs.js)
+  for (const k of CLUB_REC) if (H.p[k] && H.p[k].id === m.id) { H.p[k].s = s; H.p[k].id = 0; }
+  if (g && (!H.left || g > H.left.g)) H.left = { s, g };
+  if (g >= HALL.games) H.hall = clubHallKeep([...H.hall, { s, pos:m.pos, g, v:clubWorth(m.t || []) }]);
+}
+const clubHallAt = (hall, pos) => hall.filter(x => x.pos === pos).sort((a, b) => b.v - a.v || b.g - a.g).slice(0, HALL.keep);
+const clubHallKeep = hall => [1, 2, 3, 4, 5, 6, 7].flatMap(pos => clubHallAt(hall, pos));
+/* A fee paid (paid) or received (got): the summer's, so the season about to start's. */
+function clubHistFee(job, k, n) { const H = clubHist(job); if (n > 0 && (!H[k] || n > H[k].n)) H[k] = { n, y:job.year }; }
+const clubFinBetter = (a, b) => !b || a.i > b.i || (a.i === b.i && a.place < b.place);
+
+/* The season over (clubAdvance), before the year moves on: the finish, and what the paper will say. out: clubOutcome's. */
+function clubHistSeason(job, out) {
+  const H = clubHist(job), fin = { k:out.k, i:out.i, place:out.place, n:out.n, y:out.year };
+  if (clubFinBetter(fin, H.fin)) H.fin = fin;
+  const best = H.late === out.year ? null : job.pool.map(m => ({ m, t:H.yr[m.id] || [0, 0, 0] })).filter(x => clubWorth(x.t)).sort((a, b) => clubWorth(b.t) - clubWorth(a.t) || a.m.id - b.m.id)[0];
+  const by = best ? best.t.map((n, i) => n*HALL.worth[i]) : [], of = by.indexOf(Math.max(...by));   // what he is named for: whichever of the three counts most for him
+  H.news = { year:out.year, place:out.place, n:out.n, say:out.champion ? 'champ' : out.up ? 'up' : out.down ? 'down' : 'place',
+    top:best ? { s:hcName(best.m), pos:best.m.pos, of:CLUB_REC[of + 1], n:best.t[of] } : null, rec:clubHistNewRec(H, out.year, clubHasMoney(job)), left:null };
+  H.yr = {}; delete H.late;
+}
+/* The record of the season for the paper: one set or beaten in it, the first of these that was. */
+function clubHistNewRec(H, y, money) {
+  if (H.win && H.win.y === y) return { k:'win', n:H.win.us, m:H.win.them };
+  if (H.run.y === y && H.run.n >= HALL.run) return { k:'run', n:H.run.n };
+  for (const k of ['tries', 'goals', 'tackles', 'games']) if (H.p[k] && H.p[k].y === y) return { k, n:H.p[k].n };
+  if (money) for (const k of ['paid', 'got']) if (H[k] && H[k].y === y) return { k, n:H[k].n };
+  return null;
+}
+/* The close season's retirements done: who left goes in the paper, and the next one starts afresh. */
+function clubHistPaper(job) { const H = clubHist(job); if (H.news) H.news.left = H.left; H.left = null; }
+const clubHistRead = job => { if (job && job.hist) job.hist.news = null; };   // read, or skipped past
+
+/* ---------- the save ---------- */
+/* c: the job as saved; job: as cleaned so far, its pool and results in. With no hist (a save from before it), it is filled in from what
+   the save holds: each player's tallies, his games since you took over, this season's results so far and every season's finish at this
+   club. Earlier results, fees and the players who had gone were never kept. */
+function clubHistClean(job, c) {
+  const H = job.hist = clubHistNew(), S = c.hist, obj = x => (x && typeof x === 'object' && !Array.isArray(x) ? x : null), int = hcIntOf;
+  if (!obj(S)) { clubHistOld(job, H); return; }
+  const at = new Map(job.pool.map(m => [m.id, m])), name = s => nameText(s, SQUAD_SURNAME), yr = y => int(y, 0, 9999) ?? 0, P = obj(S.p) || {};
+  for (const k of CLUB_REC) {
+    const r = obj(P[k]), s = r && name(r.s), n = r && int(r.n, 1, 99999);
+    if (s && n) H.p[k] = { id:at.has(r.id) ? r.id : 0, s, n, y:yr(r.y) };
+  }
+  const w = obj(S.win), us = w && int(w.us, 1, 999), them = w && int(w.them, 0, 999);
+  if (us && them != null && us > them) H.win = { us, them, y:yr(w.y) };
+  const R = obj(S.run) || {}, now = int(R.now, 0, 99999) ?? 0;
+  H.run = { now, n:Math.max(now, int(R.n, 0, 99999) ?? 0), y:yr(R.y) };
+  const f = obj(S.fin), i = f ? job.chain.findIndex(x => x.k === f.k) : -1, place = f && int(f.place, 1, CLUB.max), size = f && int(f.n, 1, CLUB.max);
+  if (i >= 0 && place && size) H.fin = { k:f.k, i, place, n:size, y:yr(f.y) };
+  for (const k of ['paid', 'got']) { const v = obj(S[k]), n = v && int(v.n, 1, CLUBM.most); if (n) H[k] = { n, y:yr(v.y) }; }
+  H.hall = clubHallKeep((Array.isArray(S.hall) ? S.hall : []).slice(0, 60).map(x => obj(x) && { s:name(x.s), pos:int(x.pos, 1, 7), g:int(x.g, HALL.games, 99999), v:int(x.v, 0, 1e6) }).filter(x => x && x.s && x.pos && x.g && x.v != null));
+  for (const [id, t] of Object.entries(obj(S.yr) || {})) if (at.has(+id) && Array.isArray(t) && t.length === 3) H.yr[id] = t.map(n => int(n, 0, 9999) ?? 0);
+  const gone = x => { const s = obj(x) && name(x.s), g = s && int(x.g, 1, 99999); return g ? { s, g } : null; };
+  H.left = gone(S.left);
+  if (S.late === job.year && job.stage !== 'close') H.late = job.year;
+  const N = job.stage === 'close' ? obj(S.news) : null, year = N && int(N.year, 1, 9999), np = N && int(N.place, 1, CLUB.max), nn = N && int(N.n, 1, CLUB.max);
+  if (year && np && nn && Object.hasOwn(CLUB_PAPER, N.say)) {
+    const T = obj(N.top), tn = T && int(T.n, 1, 9999), ts = tn && name(T.s), pos = ts && int(T.pos, 1, 7), Q = obj(N.rec), qn = Q && int(Q.n, 1, CLUBM.most);
+    H.news = { year, place:np, n:nn, say:N.say, top:pos && CLUB_REC.slice(1).includes(T.of) ? { s:ts, pos, of:T.of, n:tn } : null,
+      rec:qn && Object.hasOwn(CLUB_REC_NAMES, Q.k) ? { k:Q.k, n:qn, ...(Q.k === 'win' ? { m:int(Q.m, 0, 999) ?? 0 } : null) } : null, left:gone(N.left) };
+  }
+}
+function clubHistOld(job, H) {
+  const from = job.from || 1, first = new Map(hcPoolNew(clubNat(job, clubRowOf(job, job.id)), clubSquadSeed(job.seed, from)).men.map(m => [m.id, m]));   // the squad you took over, made again from its seed: the games each came with
+  for (const m of job.pool) {
+    const was = first.get(m.id), g = Math.max(0, m.caps - (was ? was.caps : 0));
+    if (g) m.g = g;
+    clubHistMan(H, m, 0);
+  }
+  for (const r of Object.keys(job.mine).map(Number).sort((a, b) => a - b)) {
+    const f = (clubFixtures(job, clubYour(job))[r] || []).find(p => p.includes(job.id)), v = job.mine[r];
+    if (f) clubHistRun(H, f[0] === job.id ? v.hs : v.as, f[0] === job.id ? v.as : v.hs, job.year);
+  }
+  if (Object.keys(job.mine).length && job.stage !== 'close') H.late = job.year;   // part of this season played before anyone's counts were kept: its paper names no top player
+  for (const h of job.history) if (h.year >= from && h.i >= 0 && h.place) { const x = { k:h.k, i:h.i, place:h.place, n:h.n, y:h.year }; if (clubFinBetter(x, H.fin)) H.fin = x; }
+}
+/* =========================================================
    Club mode, Club 6: staff and the ground (the plan's PR 11 in docs/head-coach/ and its section 2, "Staff" and "Ground"). The rules only; the
    screen (src/ui-club-works.js) goes through clubWorks(job), clubStaffMove and clubBuild. Everything is in Ovals (src/club-money.js), never real money.
 
@@ -24478,13 +25473,18 @@ function clubMarketClean(job, c) {
      have built and the leagues won at this club. Players ask less to sign (CLUBW.ask), those from the division above less of the extra they want to drop
      a level (CLUBW.drop), and the best free agents are a little better (CLUBW.free). As the summer opened: what is built in it counts from the next, so
      the lists and prices never move under you. Fees, renewals and what you sell for are untouched: no buying cheap to sell dear.
-   - Money never wins a match: nothing here is read by a match. It reaches the pitch by who is fit, how fast players grow and who can be paid.
+   - Money never wins a match, but for the ticket price's part in the squad's mood (clubTixMood). The rest reaches the pitch by who is fit, how fast players grow and who can be paid.
    - The money game (clubMoneyBand): a season that books nothing (Minis, Kids) has everyone at level 1 and the ground's extras idle (clubLv), as
      nothing is paid for them. What Juniors' near-endless money pays for stays with it: the club's own staff and ground are put by and come back
      with its own money (clubWorksTo).
    - Skip Ahead never hires or builds: it keeps what there is.
+   - Ticket prices (job.tix; the owner, 24 Dec 2026): Low, Normal or High, for the next home game, changed at any time up to its kick-off and kept
+     until changed. Low brings a bigger crowd, and a bigger crowd lifts the squad's mood for that game (clubTixMood); High a smaller one, which
+     dips it, and more money (CLUBW.tix). What moves the mood is the crowd that comes, so a ground already full gains nothing from Low, and one
+     with more wanting in than it holds can charge High and stay full. Inside the mood's own limit (HC.mood). Normal is the game as it was.
+     Only the full money game has them: on Juniors, Minis and Kids tickets are Normal.
    The save: staff { sc, md, me, co }, ground { cap, had (the step it came with), pitch, train, med, paid }, keptW (both, put by while on Juniors'
-   money), and in the close season, once something has changed, works { season, staff (as the summer opened), built }.
+   money), tix (the ticket price, 0 or 2: none is Normal), and in the close season, once something has changed, works { season, staff (as the summer opened), built }.
    ========================================================= */
 const CLUBW = {
   pay:[0.5, 1.5, 3],                                   // one role's season by level, in W
@@ -24502,6 +25502,7 @@ const CLUBW = {
   rep:{ base:20, step:3.5, won:8, most:3, at:[0, 36, 52, 68, 84] },   // reputation, in points: to start with; for each step built; for each league won at the club, this many at most; what each of its five levels takes
   ask:[1, 0.97, 0.94, 0.91, 0.88], drop:[1.5, 1.4, 1.3, 1.2, 1.1], free:[0, 0, 1, 1, 2],   // by reputation: the wage a signing asks; and to drop a level; how much better the best free agents are
   keep:0.05,                                           // a season's upkeep of what was paid to build
+  tix:[[1.15, 0.82], [1, 1], [0.85, 1.22]], lift:0.5,    // ticket prices, Low, Normal and High: the crowd, and the price; the most a price moves the mood (-1 to 1) either way, as much as a good talk (HC_TALK.step)
 };
 const CLUB_STAFF = ['sc', 'md', 'me', 'co'], CLUB_GROUND = ['cap', 'pitch', 'train', 'med'];
 const CLUB_TOP = 5;                                    // the last level of every part of the ground
@@ -24512,7 +25513,7 @@ function clubGroundNew(job, i = clubLevel(job)) {
   const need = clubUsualCrowd(i)*CLUBM.top, at = CLUBW.holds.findIndex(h => h >= need), cap = at < 0 ? CLUBW.holds.length - 1 : at;
   return { cap, had:cap, pitch:1, train:1, med:1, paid:0 };
 }
-function clubWorksNew(job) { job.staff = clubStaffNew(); job.ground = clubGroundNew(job); delete job.works; delete job.keptW; }
+function clubWorksNew(job) { job.staff = clubStaffNew(); job.ground = clubGroundNew(job); delete job.works; delete job.keptW; delete job.tix; }
 
 /* ---------- what each level does ---------- */
 /* The level that counts for a season: 1 in one that books nothing. */
@@ -24534,8 +25535,8 @@ function clubScoutSure(m) {
   const q = hcMan(job, m.id); return !!q && q.s === m.s;
 }
 const clubPotStars = pot => (pot >= 90 ? 3 : pot >= 70 ? 2 : 1);
-/* A game's knocks (clubFitness, src/club.js): { knock: the chance for a starter, back: that it does not cost the next game, fresh: that he comes back Fresh }. */
-const clubCare = (job, home) => ({ knock:HC.knock*CLUBW.knock[clubLv(job, 'md') - 1]*CLUBW.fitter[clubLv(job, 'train') - 1]*(home ? CLUBW.home[clubLv(job, 'pitch') - 1] : 1), back:CLUBW.med[clubLv(job, 'med') - 1], fresh:1 - (1 - CLUBW.fresh[clubLv(job, 'md') - 1])*(1 - CLUBW.rest[clubLv(job, 'med') - 1]) });   // the physio's chance and the medical room's, either one
+/* A game's knocks (clubFitness, src/club.js; bog: a dilemma's, src/club-ask.js): { knock: the chance for a starter, back: that it does not cost the next game, fresh: that he comes back Fresh }. */
+const clubCare = (job, home, bog = 1) => ({ knock:bog*HC.knock*CLUBW.knock[clubLv(job, 'md') - 1]*CLUBW.fitter[clubLv(job, 'train') - 1]*(home ? CLUBW.home[clubLv(job, 'pitch') - 1] : 1), back:CLUBW.med[clubLv(job, 'med') - 1], fresh:1 - (1 - CLUBW.fresh[clubLv(job, 'md') - 1])*(1 - CLUBW.rest[clubLv(job, 'med') - 1]) });   // the physio's chance and the medical room's, either one
 const clubTrain = job => CLUBW.train[clubLv(job, 'train') - 1], clubFade = job => CLUBW.fade[clubLv(job, 'train') - 1];
 const clubTalkSoft = (job, v) => (v < 0 ? v*CLUBW.talk[clubLv(job, 'me') - 1] : v);   // a talk that went wrong, the next game's mood (hcComment, src/coach.js)
 
@@ -24549,6 +25550,36 @@ const clubAds = job => CLUBM.ads*clubUnit(job)*clubBoardsNow(job)/clubBoardsN(cl
 const clubCrowdNow = (job, by = 1) => Math.min(clubHolds(job), clubUsualCrowd(clubLevel(job))*by*CLUBW.crowd[clubLv(job, 'me') - 1]*CLUBW.pitch[clubLv(job, 'pitch') - 1]);
 const clubGate = (job, by = 1) => clubCrowdNow(job, by)/clubUsualCrowd(clubLevel(job));
 const clubFull = job => clubUsualCrowd(clubLevel(job))*CLUBM.top*CLUBW.crowd[clubLv(job, 'me') - 1]*CLUBW.pitch[clubLv(job, 'pitch') - 1] > clubHolds(job) + 0.5;   // too small for the crowds a good season brings
+/* ---------- ticket prices ---------- */
+const clubPriced = job => (job.band || clubMoneyBase()) === 'full' && clubMoneyBand(job) !== 'none';   // the full money game, by the season's own books; Normal while Kids is on
+const clubTix = job => (clubPriced(job) && [0, 2].includes(job.tix) ? job.tix : 1);
+/* The crowd at a price, for the table's part in it; a home game's tickets, as a share of the level's usual. */
+const clubTixCrowd = (job, by = 1, tix = clubTix(job)) => clubCrowdNow(job, by*CLUBW.tix[tix][0]);
+const clubTixTake = (job, by = 1, tix = clubTix(job)) => clubTixCrowd(job, by, tix)/clubUsualCrowd(clubLevel(job))*CLUBW.tix[tix][1];
+const clubHomes = job => clubYourGames(job).filter(g => g.p[0] === job.id);
+const clubNextHome = (job, homes = clubHomes(job)) => (job.stage === 'tests' ? homes.findIndex(g => g.r >= (job.round | 0) && !(job.mine && job.mine[g.r])) : -1);   // which of them is next, or -1: none left this season
+/* The table's part in the next home crowd, as the tickets are booked by (clubMoneyGame); none left this season, the next one's opening crowd. */
+const clubByNow = job => clubCrowd(clubGames(job) && clubNextHome(job) >= 0 ? clubPlaceNow(job, clubLevel(job)) : 0, job.chain[clubLevel(job)].ids.length);
+/* What the price does to the squad's mood at home (-1 to 1; hcMoodNow, src/coach.js): CLUBW.lift for the whole of a price's change to the crowd, less
+   for less of it, against the crowd Normal would bring. clubTixMood: for the next game, nothing away. */
+const clubTixLift = (job, tix = clubTix(job)) => { const by = clubByNow(job), was = clubTixCrowd(job, by, 1); return tix === 1 || !was ? 0 : clamp(CLUBW.lift*(clubTixCrowd(job, by, tix)/was - 1)/(CLUBW.tix[0][0] - 1), -CLUBW.lift, CLUBW.lift); };
+function clubTixMood(job) {
+  if (clubTix(job) === 1 || !clubHasMoney(job)) return 0;
+  const f = clubAhead(job); return f && f.home === 0 ? clubTixLift(job) : 0;
+}
+function clubTixSet(tix) {
+  const job = clubJob;
+  if (practice || !job || job.live || job.stage === 'sacked' || ![0, 1, 2].includes(tix) || clubMoneyBand(job) !== 'full' || !clubPriced(job)) return false;
+  if (tix === 1) delete job.tix; else job.tix = tix;
+  save();
+  return true;
+}
+/* For the screen: { opp (the next home game's other side, or null: none left this season), prices:[{ tix, on, crowd, take (that game's tickets, in Ovals),
+   mood (1 up, 0 none, -1 down) }] }. */
+function clubTickets(job) {
+  const by = clubByNow(job), homes = clubHomes(job), h = clubNextHome(job, homes), next = homes[h], usual = clubShare(CLUBM.gate*clubUnit(job), Math.max(0, h), Math.max(1, homes.length));
+  return { opp:next ? clubTeam(job, next.p[1]) : null, prices:[0, 1, 2].map(tix => ({ tix, on:clubTix(job) === tix, crowd:Math.round(clubTixCrowd(job, by, tix)), take:Math.round(usual*clubTixTake(job, by, tix)), mood:Math.sign(Math.round(100*clubTixLift(job, tix))) })) };
+}
 /* The next step's price, in Ovals to two figures; 0 with nothing left to build. */
 function clubBuildPrice(job, k) {
   const n = k === 'cap' ? job.ground.cap : job.ground[k] - 1, p = CLUBW.price[k][n]; if (!p) return 0;
@@ -24607,12 +25638,12 @@ function clubWorksRed(job, k) {
   const staff = CLUB_STAFF.includes(k), p = staff ? 0 : clubBuildPrice(job, k);
   return clubRedAhead(staff ? { ...job, staff:{ ...job.staff, [k]:Math.min(3, job.staff[k] + 1) } } : { ...job, funds:job.funds - p, ground:{ ...job.ground, [k]:job.ground[k] + 1, paid:job.ground.paid + p } });
 }
-/* All of it for the screen: { why, money, pay (a season's staff), upkeep, crowd (the usual one), holds, full, staff:[{ id, level, was, pay, up, down (why
+/* All of it for the screen: { why, money, pay (a season's staff), upkeep, crowd (the next home game's), holds, full, staff:[{ id, level, was, pay, up, down (why
    not, or ''), more, less (the season's difference) }], ground:[{ id, level, max, price, why, built }] }. */
 function clubWorks(job) {
   clubDealsReady(job);
   const did = clubWorksDid(job), W = clubUnit(job), pay = n => Math.round(CLUBW.pay[n - 1]*W);
-  return { why:clubWorksWhy(job), money:job.funds, pay:Math.round(clubStaffPay(job)), upkeep:Math.round(clubUpkeep(job)), crowd:Math.round(clubCrowdNow(job)), holds:clubHolds(job), full:clubFull(job),
+  return { why:clubWorksWhy(job), money:job.funds, pay:Math.round(clubStaffPay(job)), upkeep:Math.round(clubUpkeep(job)), crowd:Math.round(clubTixCrowd(job, clubByNow(job))), holds:clubHolds(job), full:clubFull(job),
     staff:CLUB_STAFF.map(id => { const n = job.staff[id]; return { id, level:n, was:did.staff[id], pay:pay(n), up:clubStaffWhy(job, id, 1), down:clubStaffWhy(job, id, -1), more:n < 3 ? pay(n + 1) - pay(n) : 0, less:n > 1 ? pay(n) - pay(n - 1) : 0 }; }),
     ground:CLUB_GROUND.map(id => ({ id, level:id === 'cap' ? job.ground.cap + 1 : job.ground[id], max:CLUB_TOP, price:clubBuildPrice(job, id), why:clubBuildWhy(job, id), built:did.built.includes(id) })) };
 }
@@ -24640,12 +25671,204 @@ function clubWorksClean(job, c) {
   const staff = S => Object.fromEntries(CLUB_STAFF.map(k => [k, int(obj(S) ? S[k] : null, 1, 3, 1)]));
   const ground = G => { const fit = clubGroundNew(job); if (!obj(G)) return fit; const had = int(G.had, 0, top, fit.had); return { cap:int(G.cap, had, top, had), had, pitch:int(G.pitch, 1, CLUB_TOP, 1), train:int(G.train, 1, CLUB_TOP, 1), med:int(G.med, 1, CLUB_TOP, 1), paid:int(G.paid, 0, CLUBM.most, 0) }; };
   job.staff = staff(c.staff); job.ground = ground(c.ground);
+  if (c.tix === 0 || c.tix === 2) job.tix = c.tix;
   if (c.band === 'simple' && obj(c.keptW)) job.keptW = { staff:staff(c.keptW.staff), ground:ground(c.keptW.ground) };
   const D = obj(c.works);
   if (job.stage !== 'close' || !D || D.season !== job.year) return;
   const was = staff(D.staff), built = [...new Set(Array.isArray(D.built) ? D.built : [])].filter(k => CLUB_GROUND.includes(k));
   for (const k of CLUB_STAFF) was[k] = clamp(was[k], job.staff[k] - 1, job.staff[k] + 1);   // never more than a level from where it is
   if (built.length || CLUB_STAFF.some(k => was[k] !== job.staff[k])) job.works = { season:job.year, staff:was, built };
+}
+/* =========================================================
+   A club's dilemmas (the owner, 24 Dec 2026: "Build all eight"; docs/head-coach/Club mode plan.md, "Club dilemmas"): before some league games a
+   question comes up on its own screen (src/ui-club-ask.js), two answers each, what each does shown before you pick.
+
+   The rules, all of them here (the numbers are in CLUBQ):
+   - Six a season for adults and Juniors, three where nothing is booked (Kids and Minis): there no money, and both answers do good. The rounds
+     and the order of the cards follow from the club's seed and the year (a hash, never rnd()), so a reload shows the same one. Never before
+     the first game, never two rounds running, no card twice a season.
+   - A card comes up only when it makes sense: a broken bus before an away game, a bog before a home one, a rest for a star due one, a price
+     only where the club has the money. With none that does, the round has no question.
+   - What an answer moves: the squad's mood for the next game (CLUBQ.mood of the most a mood can be, inside the limit in hcMoodNow, src/coach.js);
+     the seven's Stamina for it (CLUBQ.stam of a pip, hcBlend); a player's form by a step, his fitness, or a game off; twice the chance of a
+     knock in it (clubCare, src/club-works.js); a youngster's growth over the year (clubYearEnd); the money (the ledger's Photo Day and Extras).
+   - The rules never stop a game: one played unanswered (Skip Ahead, or a check playing straight through) passes the question by and nothing
+     happens. The hub shows it first, so you are always asked when you play a season game by game.
+   - Skip Ahead is never asked.
+
+   The save, job.ask: { y the year, used:[card ids], at the last round asked about, now:{ r, id, who, young } the question waiting, r the round
+   the effects are for with mood, stam, bog and off (the player given it off), grow:{ y, id } }. None until the first question.
+   ========================================================= */
+const CLUBQ = { n:6, kids:3, mood:0.25, stam:0.05, bog:2, grow:1.25, rest:5, senior:27, young:21,
+  cost:{ bus:0.18, bog:0.27, dinner:0.18 }, photo:0.27 };   // money in W, the level's own unit (clubUnit): about 100 and 150 Ovals at the bottom, more each level up
+/* Each card: its question, two answers { name, fx }, when it can come up (can: { job, f the next game, kids, men the seven, who }) and who it is
+   about (who). fx: mood (1, -1, 0 none said), stam, cost, gain, form:[who, step], fit (that player tired), off (a game off), bog, grow. kids: on Kids too, its
+   answers there (kfx). */
+const CLUB_ASKS = [
+  { id:'rest', q:K_('{0} Wants a Rest'), who:'star', opts:[{ name:K_('Give a Rest'), fx:{ off:1 } }, { name:K_('Play On'), fx:{ mood:-1 } }] },
+  { id:'photo', q:K_('Photo Day or Training?'), who:'any', kids:1, opts:[{ name:K_('Photo Day'), fx:{ gain:'photo' }, kfx:{ mood:1 } }, { name:K_('Training'), fx:{ mood:1 }, kfx:{ form:['who', 1] } }] },
+  { id:'bus', q:K_('The Team Bus Breaks Down'), opts:[{ name:K_('Hire Another'), fx:{ cost:'bus', mood:0 } }, { name:K_('Share Cars'), fx:{ mood:-1 } }] },
+  { id:'school', q:K_('A School Asks for a Coach'), who:'any', kids:1, opts:[{ name:K_('Send {0}'), fx:{ mood:1, fit:1 }, kfx:{ mood:1 } }, { name:K_('Train Together'), fx:{ stam:1 }, kfx:{ stam:1 } }] },
+  { id:'bog', q:K_('The Pitch Is a Bog'), opts:[{ name:K_('Repair It'), fx:{ cost:'bog' } }, { name:K_('Play On It'), fx:{ bog:1 } }] },
+  { id:'dinner', q:K_('Team Dinner or Early Night?'), kids:1, opts:[{ name:K_('Team Dinner'), fx:{ cost:'dinner', mood:1 }, kfx:{ mood:1 } }, { name:K_('Early Night'), fx:{ stam:1 }, kfx:{ stam:1 } }] },
+  { id:'mentor', q:K_('{0} Offers to Help {1}'), who:'senior', opts:[{ name:K_('Say Yes'), fx:{ grow:1, form:['who', -1] } }, { name:K_('Say No'), fx:{ form:['who', 1] } }] },
+  { id:'extra', q:K_('Extra Session or Rest?'), who:'form', opts:[{ name:K_('Extra Session'), fx:{ form:['who', 1] } }, { name:K_('Rest'), fx:{ stam:1 } }] },
+];
+const clubAskOf = id => CLUB_ASKS.find(d => d.id === id) || null;
+const clubAskKind = job => clubMoneyBand(job) === 'none' || !clubBooks(job) || hcKidsOn();   // Kids and Minis: no money, only good results
+/* A price or a photo day's money, in Ovals: the level's, to a round figure. */
+const clubAskMoney = (job, k) => { const v = (k === 'photo' ? CLUBQ.photo : CLUBQ.cost[k])*clubUnit(job), step = v < 400 ? 10 : Math.pow(10, Math.floor(Math.log10(v)) - 1); return Math.max(step, Math.round(v/step)*step); };
+/* A season's rounds with a question, of the club's own games (rs, their rounds: a round it sits out is no game): the season after its first game cut into
+   even parts, one in each, never two games running. */
+function clubAskRounds(job, rs = clubYourGames(job).map(g => g.r)) {
+  const n = rs.length, k = clubAskKind(job) ? CLUBQ.kids : CLUBQ.n, out = [];
+  for (let i = 0; i < k; i++) {
+    const a = 1 + Math.floor(i*(n - 1)/k), b = Math.max(a, Math.floor((i + 1)*(n - 1)/k)), r = Math.max(a + clubIdHash(`${job.seed}/${job.year}/ask/${i}`) % (b - a + 1), i ? out[i - 1] + 2 : 1);
+    if (r < n) out.push(r);
+  }
+  return out.map(r => rs[r]);
+}
+const clubAskOrder = job => CLUB_ASKS.map(d => [clubIdHash(`${job.seed}/${job.year}/card/${d.id}`), d]).sort((a, b) => a[0] - b[0]).map(p => p[1]);
+/* Whether a card fits the next game, and who it is about: { who, young } (ids or null), or null when it does not. */
+function clubAskFits(job, d, f, kids) {
+  if (kids && !d.kids) return null;
+  const s = hcSheet(job), men = s ? s.xi.map(id => hcMan(job, id)).filter(Boolean) : [], home = f.home === f.user, h = clubIdHash(`${job.seed}/${job.year}/${f.round}/${d.id}`);
+  if (men.length < HC.xi) return null;
+  const best = men.slice().sort((a, b) => hcOverall(b) - hcOverall(a) || a.id - b.id), pay = k => job.funds >= clubAskMoney(job, k);
+  if (d.id === 'rest') { const m = best.slice(0, 3).find(x => (x.rs | 0) >= CLUBQ.rest); return m && hcFreeCount(job) > HC.xi + 1 ? { who:m.id, young:null } : null; }
+  if (d.id === 'bus' && (home || !pay('bus'))) return null;
+  if (d.id === 'bog' && (!home || !pay('bog') || !clubYourGames(job).some(g => g.r > f.round))) return null;   // the season's last game brings no knocks
+  if (d.id === 'dinner' && !kids && !pay('dinner')) return null;
+  if (d.id === 'mentor') {
+    const old = men.filter(m => m.age >= CLUBQ.senior && m.form === 0), kid = job.pool.filter(m => m.age <= CLUBQ.young && m.pot > 0 && !men.includes(m));
+    return old.length && kid.length ? { who:old[h % old.length].id, young:kid[(h >>> 8) % kid.length].id } : null;
+  }
+  if (d.who) { const ok = men.filter(m => (d.id === 'extra' || kids ? m.form === 0 : true) && !(m.fit | 0)); return ok.length ? { who:ok[h % ok.length].id, young:null } : null; }
+  return { who:null, young:null };
+}
+/* The question waiting before the next game, drawn once and kept in the save: { r, id, who, young }, or null. */
+function clubAskNow(job) {
+  if (practice || !job || job.stage !== 'tests' || job.live) return null;
+  const f = clubAhead(job); if (!f) return null;
+  const A = job.ask && job.ask.y === job.year ? job.ask : { used:[], at:-1 }, kids = clubAskKind(job);
+  let keep = false;                                    // an adults' card waiting while on Kids: another is shown in its place, and it stays for later
+  if (A.now && A.now.r === f.round) { const d = clubAskOf(A.now.id); keep = !!d && kids && !d.kids; if (d && !keep && (A.now.who == null || hcMan(job, A.now.who)) && (A.now.young == null || hcMan(job, A.now.young)) && clubAskPays(job, d, kids)) return A.now; }
+  else if (A.at >= f.round || !clubAskRounds(job).includes(f.round)) return null;
+  for (const d of clubAskOrder(job)) {
+    if (A.used.includes(d.id)) continue;
+    const w = clubAskFits(job, d, f, kids); if (!w) continue;
+    if (keep) return { r:f.round, id:d.id, ...w };
+    job.ask = { ...(job.ask && job.ask.grow ? { grow:job.ask.grow } : null), y:job.year, used:A.used.slice(), at:A.at, now:{ r:f.round, id:d.id, ...w } };
+    return job.ask.now;
+  }
+  return null;
+}
+const clubAskPays = (job, d, kids) => kids || d.opts.every(o => !o.fx.cost || job.funds >= clubAskMoney(job, o.fx.cost));
+const clubAskFx = (job, o) => (clubAskKind(job) ? o.kfx || o.fx : o.fx);
+/* The answer picked, 0 or 1: what it does, at once. True when it was taken. */
+function clubAskPick(i) {
+  const job = clubJob, q = clubAskNow(job), d = q && clubAskOf(q.id), o = d && d.opts[i];
+  if (!o) return false;
+  const fx = clubAskFx(job, o), who = q.who == null ? null : hcMan(job, q.who), A = job.ask;
+  A.used.push(d.id); A.at = q.r; A.r = q.r; for (const k of ['now', 'mood', 'stam', 'bog', 'off']) delete A[k];
+  if (fx.mood) A.mood = fx.mood;
+  if (fx.stam) A.stam = 1;
+  if (fx.bog) A.bog = 1;
+  if (fx.cost) clubBook(job, 'extras', clubAskMoney(job, fx.cost));
+  if (fx.gain) clubBook(job, 'photo', clubAskMoney(job, fx.gain));
+  if (fx.form && who) who.form = clamp((who.form | 0) + fx.form[1], -1, 1);
+  if (fx.fit && who) who.fit = Math.max(who.fit | 0, 1);
+  if (fx.grow && q.young != null) A.grow = { y:job.year, id:q.young };
+  if (fx.off && who) { who.knock = true; A.off = who.id; hcCarry(job); }   // out of the seven for the one game, as after a knock, his shirt kept for him (hcCarry)
+  save();
+  return true;
+}
+/* ---------- what the rest of the game reads ---------- */
+/* An effect for the game coming up, 0 for none (by the game's own round: a round the club sits out comes between). */
+function clubAskOn(job, k) { const a = job && job.ask, f = a && a[k] && a.y === job.year ? clubAhead(job) : null; return f && f.round === a.r ? a[k] : 0; }
+const clubAskMood = job => CLUBQ.mood*clubAskOn(job, 'mood');   // into the mood it kicks off with (hcMoodNow)
+const clubAskStam = job => CLUBQ.stam*clubAskOn(job, 'stam');   // onto the seven's Stamina (hcBlend)
+const clubAskBog = (job, r) => (job && job.ask && job.ask.y === job.year && job.ask.r === r && job.ask.bog ? CLUBQ.bog : 1);   // the chance of a knock in that round's game (clubCare)
+const clubAskOff = (job, id) => !!id && clubAskOn(job, 'off') === id;   // given the game off: Rested, never a knock
+const clubAskGrow = (job, m) => (job.ask && job.ask.grow && job.ask.grow.y === job.year - 1 && job.ask.grow.id === m.id ? CLUBQ.grow : 1);   // the year he was helped (clubYearEnd, the year already moved on)
+/* The save's, put right: anything broken is dropped, so at worst a question is asked again. */
+function clubAskClean(job, c) {
+  const a = c && c.ask, int = (v, lo, hi) => hcIntOf(v, lo, hi) ?? null; if (!a || typeof a !== 'object' || Array.isArray(a) || int(a.y, 1, 9999) == null) return;
+  const id = v => (Number.isInteger(v) && job.pool.some(m => m.id === v) ? v : null), out = { y:a.y, used:[...new Set((Array.isArray(a.used) ? a.used : []).filter(k => typeof k === 'string' && clubAskOf(k)))], at:int(a.at, -1, 99) ?? -1 };
+  const n = a.now; if (n && typeof n === 'object' && int(n.r, 0, 99) != null && typeof n.id === 'string' && clubAskOf(n.id) && !out.used.includes(n.id)) out.now = { r:n.r, id:n.id, who:id(n.who), young:id(n.young) };
+  if (out.now && (clubAskOf(out.now.id).who && out.now.who == null || (out.now.id === 'mentor' && out.now.young == null))) delete out.now;
+  if (int(a.r, 0, 99) != null) { out.r = a.r; if (a.mood === 1 || a.mood === -1) out.mood = a.mood; if (a.stam === 1) out.stam = 1; if (a.bog === 1) out.bog = 1; if (id(a.off) != null) out.off = a.off; }
+  if (a.grow && typeof a.grow === 'object' && int(a.grow.y, 1, 9999) != null && id(a.grow.id) != null) out.grow = { y:a.grow.y, id:a.grow.id };
+  job.ask = out;
+}
+/* =========================================================
+   Partnerships (the owner, 24 Dec 2026: clubs only; docs/head-coach/Club mode plan.md, "Partnerships"): a club's half-backs (4 and 5) and its front row (1, 2, 3)
+   play better the more games they start together. Its team sheet shows each with a link under the cards (hzBonds, src/ui-coach.js).
+
+   The rules, all of them here (the numbers are in CLUBP):
+   - A game started counts for the players in those shirts together, whichever of the shirts each wears: played, watched, Instant or skipped alike. Under
+     CLUBP.at[0] starts nothing; from there Settled; from CLUBP.at[1] Trusted.
+   - Settled lifts the mood by CLUBP.lift[0] of the most it can be and Trusted by CLUBP.lift[1], inside the mood's own limit (hcMoodNow, src/coach.js).
+   - Kept through games missed, summers and all; over when one of them leaves the club. A club that is left starts none of them.
+   - Kids and Minis: counted and shown, and nothing comes of it: there is no mood on Kids, and none is given at Minis.
+
+   The save, job.pairs: { h:[[ids, starts]], f:[[ids, starts]] }, the ids lowest first, the most starts first, CLUBP.keep of each at most. None until
+   the first game.
+   ========================================================= */
+const CLUBP = { at:[8, 20], lift:[0.15, 0.3], keep:24, shirts:{ h:[4, 5], f:[1, 2, 3] } };
+const CLUBP_NAMES = [K_('Settled##a partnership'), K_('Trusted##a partnership')];
+const clubPairIds = (k, xi) => CLUBP.shirts[k].map(n => xi[n - 1]).filter(Number.isInteger).sort((a, b) => a - b);
+const clubPairStep = n => (n >= CLUBP.at[1] ? 2 : n >= CLUBP.at[0] ? 1 : 0);   // 0 none yet, 1 Settled, 2 Trusted
+/* Starts together of the players in k's shirts ('h' the half-backs, 'f' the front row) in a seven (xi: ids by shirt). */
+function clubPairStarts(job, k, xi) {
+  const ids = clubPairIds(k, xi).join(), row = ((job.pairs || {})[k] || []).find(p => p[0].join() === ids);
+  return row ? row[1] : 0;
+}
+/* The mood a seven's partnerships bring, 0 to twice CLUBP.lift[1]. */
+function clubPairMood(job, s) {
+  if (!s || hcKidsOn() || clubMoneyBand(job) === 'none') return 0;
+  return ['h', 'f'].reduce((a, k) => a + [0, ...CLUBP.lift][clubPairStep(clubPairStarts(job, k, s.xi))], 0);
+}
+/* A game done: one more start together for each (hcRecord, src/coach.js). */
+function clubPairGame(job, xi) {
+  const P = job.pairs || (job.pairs = { h:[], f:[] });
+  for (const k of ['h', 'f']) {
+    const ids = clubPairIds(k, xi); if (ids.length < CLUBP.shirts[k].length) continue;
+    const at = P[k].findIndex(p => p[0].join() === ids.join()), row = at < 0 ? [ids, 0] : P[k].splice(at, 1)[0];
+    row[1] = Math.min(999, row[1] + 1);
+    P[k] = clubPairKeep(job, [row, ...clubPairKeep(job, P[k]).slice(0, CLUBP.keep - 1)]);   // the one just played is never the one dropped
+  }
+}
+const clubPairKeep = (job, list) => { const here = new Set(job.pool.map(m => m.id)); return list.filter(p => p[0].every(id => here.has(id))).sort((a, b) => b[1] - a[1]).slice(0, CLUBP.keep); };
+/* One leaving the club, however he goes (clubHistLeft, src/club-history.js): each of his partnerships over. */
+function clubPairLeft(job, id) {
+  if (!job.pairs) return;
+  for (const k of ['h', 'f']) job.pairs[k] = job.pairs[k].filter(p => !p[0].includes(id));
+  if (!job.pairs.h.length && !job.pairs.f.length) delete job.pairs;   // none left: nothing in the save, as a reload has it
+}
+/* What ends if he leaves: his best partnership that means anything, { k, step, with:[players] }, or null. For a sale and a release. */
+function clubPairLost(job, m) {
+  let best = null;
+  for (const k of ['h', 'f']) for (const [ids, n] of (job.pairs || {})[k] || []) {
+    if (!ids.includes(m.id) || !clubPairStep(n) || (best && best.n >= n)) continue;
+    const men = ids.filter(id => id !== m.id).map(id => hcMan(job, id)); if (men.every(Boolean)) best = { k, n, step:clubPairStep(n), with:men };
+  }
+  return best;
+}
+/* The save's, put right: anything broken dropped. */
+function clubPairClean(job, c) {
+  const P = c && c.pairs; if (!P || typeof P !== 'object' || Array.isArray(P)) return;
+  const out = {};
+  for (const k of ['h', 'f']) {
+    const seen = new Set(), rows = [];
+    for (const p of Array.isArray(P[k]) ? P[k].slice(0, 99) : []) {
+      if (!Array.isArray(p) || !Array.isArray(p[0]) || p[0].length !== CLUBP.shirts[k].length || !p[0].every(Number.isInteger) || !Number.isInteger(p[1]) || p[1] < 1) continue;
+      const ids = [...new Set(p[0])].sort((a, b) => a - b), key = ids.join(); if (ids.length !== CLUBP.shirts[k].length || seen.has(key)) continue;
+      seen.add(key); rows.push([ids, Math.min(999, p[1])]);
+    }
+    out[k] = clubPairKeep(job, rows);
+  }
+  if (out.h.length || out.f.length) job.pairs = out;
 }
 /* =========================================================
    The picture of a club's ground (Club 6; the owner, 24 Dec 2026: "For stadium and facility upgrades we need a representative picture to show
@@ -24860,7 +26083,7 @@ function clubNew(o = {}) {
   if (Number.isInteger(o.year)) w.year = clamp(o.year, 1, 999);
   const job = { ...w, county:typeof o.county === 'string' ? o.county.slice(0, 8) : null, stage:'tests', round:0, pool:[], nid:0, squad:[], sheet:null, pref:{ c:null, k:null },
     layer:'play', live:null, skip:clubSkipClean(null), talk:hcTalkClean(null), board:{ target:null, strikes:0, since:0 }, report:null, offers:null,
-    totals:{ tests:0, won:0, drawn:0, lost:0, debuts:0 }, trophies:[], jobs:[], from:w.year, uw:0, offered:false };   // uw, offered: Union Watch and the Call (Club 3, src/club-call.js)
+    totals:{ tests:0, won:0, drawn:0, lost:0, debuts:0 }, trophies:[], jobs:[], from:w.year, uw:0, offered:false, hist:clubHistNew() };   // uw, offered: Union Watch and the Call (Club 3, src/club-call.js)
   clubSquadNew(job);
   clubMoneyNew(job);                                   // a new club's money, waiting for its season or not
   if (o.wait) clubSeasonWait(job); else clubSeasonOpen(job);
@@ -24878,9 +26101,10 @@ function clubStart(o) {                                // Take the Job (or Found
   return job;
 }
 function clubEnd() { if (practice) return; clubJob = null; hcLast = null; save(); }   // Start Fresh: a national job the Call gave plays on, still joined, and the next club shares its season (the owner, 23 Dec 2026; clubJoinAt, src/club-call.js)
+const clubSquadSeed = (seed, year) => (seed ^ Math.imul(year + 7, 0x9E3779B1)) >>> 0;   // a new squad's own seed: the year you took over
 /* A new squad for the club the job now has: 21 men about its row, from the seed and the year (a new club after the sack, new men). */
 function clubSquadNew(job) {
-  const { men, nid } = hcPoolNew(clubNat(job, clubRowOf(job, job.id)), (job.seed ^ Math.imul(job.year + 7, 0x9E3779B1)) >>> 0);
+  const { men, nid } = hcPoolNew(clubNat(job, clubRowOf(job, job.id)), clubSquadSeed(job.seed, job.year));
   job.pool = men; job.nid = nid; job.squad = men.map(m => m.id); job.sheet = null; delete job.away; job.pref = { c:null, k:null }; job.live = null;
 }
 /* The squad is the whole pool, less the men called up for the next game (a Test week at the top two levels, clubCalledUp, src/club-call.js):
@@ -24956,7 +26180,7 @@ const clubTargetPlace = (id, n) => (id === 'title' ? 1 : id === 'up' ? CLUB.up :
    Win the League), the top half Top Half, else Stay Up; a club just promoted Stay Up. { id, place }: the place it needs, or better. */
 function clubTargetFor(job) {
   const i = clubYour(job); if (i < 0) return null;
-  const c = job.chain[i], n = c.ids.length, top = i === job.chain.length - 1, mine = rateOf(clubSevenSide(job));
+  const c = job.chain[i], n = c.ids.length, top = i === job.chain.length - 1, mine = rateOf(clubSevenSide({ ...job, tix:1 }));   // the ticket price never moves the target
   const rank = 1 + c.ids.filter(id => id !== job.id && rateOf(clubRowOf(job, id)) >= mine - CLUBJ.near).length;   // a club level with yours, give or take CLUBJ.near, is ranked above it: the captain's lift alone never sets Win Promotion
   const h = job.history || [], promoted = h.length > 0 && h[h.length - 1].move > 0 && h[h.length - 1].i === i - 1;
   const id = promoted ? 'stay' : top ? (rank === 1 ? 'title' : rank <= Math.ceil(n/2) ? 'half' : 'stay') : rank <= CLUB.up ? 'up' : rank <= Math.ceil(n/2) ? 'half' : 'stay';
@@ -25018,6 +26242,7 @@ function clubAdvance() {
   if (out.champion) { job.trophies = [...job.trophies, { kind:'league', year:job.year, name:String(clubDiv(out.k).name).slice(0, 24).trim() }].slice(-CLUBJ.trophies); hcLocker('champ'); }
   const was = job.id;
   if (typeof clubUwOn === 'function') clubUwOn(job, out);   // Union Watch (src/club-call.js)
+  if (out.verdict !== 'sack') clubHistSeason(job, out);   // the finish and the season-end paper (src/club-history.js)
   clubMoneyClose(job, out);                            // the prize money in, the season's ledger kept as last season's (src/club-money.js)
   if (out.verdict !== 'sack') clubContractsRun(job);   // a year off every contract
   clubSeasonEnd(job);                                  // the world: the year on, the chain moved, your line in the history
@@ -25025,7 +26250,7 @@ function clubAdvance() {
     job.jobs = [...(job.jobs || []), { id:was, name:clubTeam(job, was).name, from:job.from || 1, to:out.year, why:'sack' }].slice(-CLUBJ.jobs);
     job.offers = clubSackOffers(job); job.stage = 'sacked'; job.report = { year:out.year, retired:[], academy:[] };
   } else {                                             // the players' year, then the contracts that have run out, the assistant's choices ready
-    clubYearEnd(job); clubContractsOpen(job);
+    clubYearEnd(job); clubHistPaper(job); clubContractsOpen(job);
     if (typeof clubCallCheck === 'function') clubCallCheck(job, out);   // the Call, at 100 (src/club-call.js)
   }
   hcLast = null;
@@ -25046,7 +26271,7 @@ function clubSackOffers(job) {
 function clubTake(id) {
   const job = clubJob;
   if (practice || !job || job.stage !== 'sacked' || !(job.offers || []).includes(id)) return false;
-  job.id = id; job.offers = null; job.from = job.year;
+  job.id = id; job.offers = null; job.from = job.year; job.hist = clubHistNew(); delete job.ask; delete job.pairs;   // the new club's own history, and no question or partnership of the last one's
   job.board = { target:null, strikes:0, since:0 };
   clubSquadNew(job);
   clubMoneyNew(job);                                   // the new club's own money
@@ -25069,15 +26294,15 @@ function clubYearEnd(job) {
     const crowded = () => job.pool.length > HC.pool;
     for (const m of job.pool.slice()) {
       const age = m.age + 1, go = rnd() < (age >= 34 ? 1 : HC.retire[age] || 0) || (age >= HC.old && m.st === 0 && !(m.c > 0) && crowded() && rnd() < 0.5);
-      if (go && job.pool.length > HC.xi) { retired.push(hcRetiredOf(m)); job.pool.splice(job.pool.indexOf(m), 1); }
+      if (go && job.pool.length > HC.xi) { clubHistLeft(job, m); retired.push(hcRetiredOf(m)); job.pool.splice(job.pool.indexOf(m), 1); }
     }
     let n = Math.max(HC.academy[0] + (rnd() < 0.5 ? 1 : 0), CLUBW.academy[scout - 1], HC.pool - job.pool.length);
     while (job.pool.length + n > HC.max) {
       const m = job.pool.filter(x => x.age + 1 >= HC.peak + 5 && !(x.c > 0) && !x.hf).sort((a, b) => a.st - b.st || b.age - a.age || hcOverall(a) - hcOverall(b))[0];
       if (!m) { n = Math.max(0, HC.max - job.pool.length); break; }
-      retired.push(hcRetiredOf(m)); job.pool.splice(job.pool.indexOf(m), 1);
+      clubHistLeft(job, m); retired.push(hcRetiredOf(m)); job.pool.splice(job.pool.indexOf(m), 1);
     }
-    for (const m of job.pool) hcDevelop(m, row, train, fade);
+    for (const m of job.pool) hcDevelop(m, row, train*clubAskGrow(job, m), fade);
     if (job.talk) job.talk.v = 0;
     if (job.pref) for (const k of ['c', 'k']) if (!hcMan(job, job.pref[k])) job.pref[k] = null;
     clubLeft(job, retired.map(r => r.s));              // no player of the same name on the next lists (Club 5, src/club-market.js)
@@ -25092,7 +26317,9 @@ function clubNewSeason() {                             // Start Season N on the 
   if (practice || !job || job.stage !== 'close' || !clubOpen() || (typeof clubSeasonReady === 'function' && !clubSeasonReady(job))) return false;
   const both = typeof clubLinked === 'function' && clubLinked() && headCoach.stage === 'close';   // both jobs: the nation's year starts with it (Club 3)
   if (both && typeof storeHas === 'function' && !storeHas('coach')) return false;   // never the club's season without the nation's year
+  clubHistRead(job);                                   // a paper never opened goes with the summer
   clubContractsDone(job);                              // renewed, or gone
+  clubHist(job).left = null;                           // the paper tells who left in the season or retired at its end, never last summer's
   delete job.works;                                    // the summer's staff and building done (Club 6)
   clubMarketShut(job);                                 // the summer's signings and sales on the other clubs' strength (Club 5)
   clubSeasonOpen(job); job.offered = false;
@@ -25215,12 +26442,13 @@ function clubSkip(to, stops) {
       } else if (job.stage === 'done') {
         const o = clubOutcome(job), played = mine.w + mine.d + mine.l > 0;
         if (played) {
-          out.seasons.push({ year:o.year, league:o.league, place:o.place, n:o.n, w:mine.w, d:mine.d, l:mine.l, up:o.up, down:o.down, champion:o.champion, met:o.met });
+          out.seasons.push({ year:o.year, league:o.league, place:o.place, n:o.n, w:o.w, d:o.d, l:o.l, up:o.up, down:o.down, champion:o.champion, met:o.met });
           if (o.champion) out.trophies.push({ kind:'league', year:o.year });
         }
         mine = { w:0, d:0, l:0 };
         if ((to === 'game' || to === 'season') && steps) break;   // stopped on the season's end screen, its verdict to see
         if (!clubAdvance()) { stopAt('locked'); break; }
+        clubHistRead(job);                             // the summary tells the seasons a skip plays, not the paper
         if (o.verdict === 'sack') { stopAt('sack'); break; }
         if (job.offered) stopAt('call');                // the Call: always (Club 3)
         if (o.verdict === 'warn') stopAt('warn');
@@ -25313,6 +26541,9 @@ function cleanClub(c) {
       job.jobs.push({ id:j.id, name, from:hcIntOf(j.from, 1, 9999) ?? 1, to:hcIntOf(j.to, 1, 9999) ?? 1, why:j.why === 'sack' ? 'sack' : 'left' });
     }
     clubLeft(job, (Array.isArray(c.ex) ? c.ex : []).filter(s => typeof s === 'string' && s && s.length <= 24));   // the names of those who left lately (Club 5)
+    clubHistClean(job, c);                             // the records, the Hall of Fame and the paper (src/club-history.js)
+    clubPairClean(job, c);                             // the partnerships (src/club-pairs.js)
+    clubAskClean(job, c);                              // the dilemmas (src/club-ask.js)
     clubMoneyClean(job, c, c.pool);                    // the money and each player's contract (Club 4; a save from before it: a new club's)
     if (stage === 'tests' || stage === 'done') {
       // the round worked out again from the results: the first game of yours with none, so a save out of step never replays or skips one
@@ -25579,6 +26810,8 @@ function clubNationGone() { if (clubJob) { clubJob.uw = 0; clubJob.offered = fal
      small gold star sits on each star's shoulder in the top view (traitMarks, from render-match.js). A moment it decides is
      one that would have gone the other way without him, read off the draw already made (no new draw): a Big Hit or a jolt in
      the band Crunch adds, a tackle Hand-Off broke or made a Fend, a catch or an offload Safe Hands kept from going astray.
+   - Minis is tag rugby: no Minis side has a Hand-Off (Gordon, 24 Dec 2026: "lose it from minis"), in a match or on its card. The word
+     Fend and the arm go too (src/contact.js, src/running-moves.js). handoff.minis true gives it back, for a check against older builds.
    ========================================================= */
 const TRAITS = [   // in ABILITIES order; name is the label everywhere (cards, call-outs, the career hub)
   { id:'burst',   name:K_('Burst'),      skill:'pace',     unlock:80, shirts:[7] },        // the wing
@@ -25592,7 +26825,7 @@ const TRAIT = {
   star:5,                                   // the ability a team needs for that ability's star(s)
   burst:{ top:0.08, acc:1.4 },              // sprinting: top speed 8% more at full burst, acceleration 40% more
   crunch:{ dom:0.15, jolt:0.05 },           // his made tackles: 15 points more chance of a Big Hit (dominant tackle), 5 more of the ball jolting loose
-  handoff:{ hold:0.8 },                     // his carries: a tackle on him (not an ankle tap) holds 80% as often, and every one he breaks is a Fend (he keeps his speed)
+  handoff:{ hold:0.8, minis:false },                     // his carries: a tackle on him (not an ankle tap) holds 80% as often, and every one he breaks is a Fend (he keeps his speed)
   safe:{ hands:0.1, offload:0.4 },          // a knock-on at the catch a tenth as likely; his offloads go astray 40% as often
   boot:{ roll:2.0, touch:10, band:1.35 },   // his tactical kick lands where the cross says and runs on twice as far; his side's kick to touch 10m further; his goal kicks' band 35% wider (he takes his side's place kicks)
   engine:{ fade:0.15, drain:0.5, late:0.5 },    // he feels 15% of what the half takes from his side's Power and pace, and his sprint drains the meter half as fast. The call-out: a sprint started in the second half of a period
@@ -25610,7 +26843,7 @@ function teamStars(t, taken) {
   if (!t || typeof t !== 'object') return out;
   const h = traitHash(t.name);
   TRAITS.forEach((tr, i) => {
-    if (abilityOf(t, tr.skill) < TRAIT.star) return;
+    if (abilityOf(t, tr.skill) < TRAIT.star || (tr.id === 'handoff' && !TRAIT.handoff.minis && catOf(t) === 'minis')) return;
     const k = h >>> (i*4), unit = tr.shirts[0] <= 3 ? TRAIT_FWD : TRAIT_BACKS;
     const n = [...traitRot(tr.shirts, k % tr.shirts.length), ...traitRot(unit, k % unit.length), ...TRAIT_ALL].find(s => !used.has(s));
     if (n == null) return;
@@ -26800,14 +28033,15 @@ function drawPlayer(p, r) {
     ctx.fillStyle = C.head; ctx.beginPath(); ctx.arc(r*0.1 + lean*r*1.4, 0, r*0.4, 0, 7); ctx.fill();
   }
   ctx.restore();
-  if (p.fend > 0) {                                          // the fend: an arm out at the man he has just beaten, in his trim colour
-    const a = p.fendA, l = r*(0.9 + 0.5*(1 - p.fend/0.2));
+  const arm = runHand(p);
+  if (arm) {                                                 // the fend: an arm out at the man he has just beaten, or a Hand-Off held out, in his trim colour
+    const a = arm.a, l = r*(0.9 + 0.5*(1 - arm.u));
     ctx.strokeStyle = kit.trim; ctx.lineWidth = Math.max(2, r*0.22); ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(sx + Math.cos(a)*r*0.4, sy + Math.sin(a)*r*0.4); ctx.lineTo(sx + Math.cos(a)*l, sy + Math.sin(a)*l); ctx.stroke();
   }
   if (ART_ARMS.p === p) passArms(p, sx, sy, r, kit);        // the follow-through after a pass (PASS_LEN)
 }
-function drawTags(dt, r) {                                 // on-pitch tags: chalk, outlined, rising 14px over 0.7s, fading over the last 0.25s, at most two
+function drawTags(dt, r, at) {                             // on-pitch tags: chalk, outlined, rising 14px over 0.7s, fading over the last 0.25s, at most two
   if (M.fx.length) {                                       // the Big Hit's impact ring grows from 0.3m to 1.6m over 0.22s
     for (const f of M.fx) { const u = clamp(f.t/0.22, 0, 1), [x, y] = toS(f.x, f.y); ctx.strokeStyle = `rgba(255,255,255,${(0.8*(1 - u)).toFixed(3)})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, (0.3 + 1.3*u)*V.s, 0, 7); ctx.stroke(); f.t += dt; }
     M.fx = M.fx.filter(f => f.t < 0.22);
@@ -26821,6 +28055,18 @@ function drawTags(dt, r) {                                 // on-pitch tags: cha
     let [x, y] = toS(t.x, t.y);
     const edge = tagBox();                                          // insets 0: 76 / 60 / W-200, as before. A right inset walks the clamp in with the buttons
     y = Math.max(edge.top, y - 2.2*r - 14*u); x = clamp(x, edge.left, V.W - edge.right);
+    /* The word of the man a person runs (24 Dec 2026): he runs up the screen as fast as it rises, so his pointer and the ball's marker sat on
+       it. In open play it goes with him, over that stack, or under or beside him where the banner, the top of the frame or the other person's
+       man is in the way, by the possession call's own rules (callPlace, callSpot). Once play stops it stays where he was: a restart moves him.
+       Two at once never share a place: a call keeps its own, then the older word. */
+    if (at && t.man && M.phase === 'play') [t.x, t.y] = drawPos(t.man);
+    const pt = at && t.man ? at({ p:t.man, x:t.x, y:t.y, word:true }) : null;
+    if (pt) {
+      const w = ((ctx.measureText(T_(t.text).toUpperCase()) || {}).width || 8*t.text.length) + 8, lift = RM ? 0 : CALL_RISE*u, first = M.tags.find((o, i) => (o.call ? o.p === t.man : o.man === t.man && i < M.tags.indexOf(t)));
+      if (first && first.call && !first.place && !t.place) continue;   // a call of this very step finds its place after the words are drawn (drawCalls): the word comes up a frame later, clear of it
+      if (!t.place || (first && t.place === first.place)) t.place = callPlace({ p:t.man }, pt, w, edge, at, first && first.place);
+      const c = callSpot(t.place, pt, w, lift, edge); x = c.x; y = t.place === 'over' ? Math.max(edge.top, pt.top - CALL_H/2 - lift + 6) : c.y + 6;   // a word is shorter than a plate, so it may go as high as every other word
+    }
     ctx.globalAlpha = a; ctx.strokeText(T_(t.text).toUpperCase(), x, y); ctx.fillText(T_(t.text).toUpperCase(), x, y);
     t.t += dt;
   }
@@ -26853,7 +28099,7 @@ function callSpot(place, pt, w, lift, edge) {               // the plate's centr
   if (place === 'under') return { x:cx, y:Math.min(V.H - h/2 - 4, pt.foot + h/2 - lift) };
   return { x:cx, y:Math.max(edge.top + h/2, pt.top - h/2 - lift) };
 }
-function callPlace(t, pt, w, edge, at) {                   // over him, under him, or beside him: the first clear of the banner and of the other person's man, all the way up its rise
+function callPlace(t, pt, w, edge, at, not) {              // over him, under him, or beside him: the first clear of the banner and of the other person's man, all the way up its rise. not: a place already taken (drawTags)
   const ban = bannerBox(), h = CALL_H, rise = RM ? 0 : CALL_RISE;
   const others = [0, 1].filter(s => t.p && s !== t.p.team && isHuman(s) && ctrlOf(s) && ctrlOf(s) !== t.p).map(s => at({ p:ctrlOf(s) })).filter(Boolean)
     .map(o => ({ left:o.x - (o.half || 12), right:o.x + (o.half || 12), top:o.top, bottom:o.foot }));
@@ -26865,7 +28111,7 @@ function callPlace(t, pt, w, edge, at) {                   // over him, under hi
     return [others.reduce((a, o) => a + boxOn(plate, o, 2), 0), him, boxOn(reach, ban, 6)];
   };
   const side = others.length ? (others[0].left + others[0].right > 2*pt.x ? 'left' : 'right') : pt.x > V.W/2 ? 'left' : 'right';   // away from the other person's man, or towards the middle
-  const ways = ['over', 'under', side, side === 'left' ? 'right' : 'left'].map(place => ({ place, c:cost(place) }));
+  const ways = ['over', 'under', side, side === 'left' ? 'right' : 'left'].filter(place => place !== not).map(place => ({ place, c:cost(place) }));
   const less = (a, b) => a.c[0] - b.c[0] || a.c[1] - b.c[1] || a.c[2] - b.c[2];
   return ways.reduce((best, x) => (less(x, best) < 0 ? x : best)).place;   // the first clear one; where none is, the least on the other person's man, then on his own, then under the banner (in that order on a tie)
 }
@@ -26906,6 +28152,10 @@ function passArmsTrack() {                                 // once a frame: note
   if (b.state === 'held') { A.last = b.carrier; return; }
   if (A.last && b.state === 'air' && b.f && b.f.kind === 'pass') { A.p = A.last; A.at = M.rt; A.x1 = b.f.x1; A.y1 = b.f.y1; }
   A.last = null;
+}
+function artDummied(c, to, sy) {                           // a Dummy: the arms swing the pass out to that side and the ball stays (src/running-moves.js)
+  artStepped(c, sy, 'dummy');
+  const A = ART_ARMS; A.p = c; A.at = M.rt; A.x1 = to ? to.x : c.x - dirOf(c.team)*3; A.y1 = to ? to.y : c.y + sy*8;
 }
 function passArms(p, sx, sy, r, kit) {
   const A = ART_ARMS, u = (M.rt - A.at)/A.t;
@@ -27778,6 +29028,35 @@ function drawDuelFigure({ at, man, shot }) {
   if (held) cutBall(grip.x, grip.y, k*0.9, spin + angle);
   return { held, release, grip };
 }
+/* What a player times his press by: the open lane on Easy, and the ring. As shapes on the screen, so the 2D close-up (duelCue) and the 3D one, which
+   lays them on its own grass (r3Cue, src/replay-3d.js), draw the same ones. proj: a place on the pitch to the screen */
+function duelCues(c, P, t, proj, ch) {
+  const cue = { lane:null, ring:null };
+  // Easy only: the open lane
+  if (c.kind === 'past' && levelOf(c.own) === 0 && c.out == null) {
+    const o = c.open, path = (k, lat) => proj(c.K.x + c.D.x*k, c.K.y + c.D.y*k + lat*o, 0);
+    const pts = [path(-1, 0.7), path(3, 0.7), path(3, 1.9), path(-1, 1.9)].filter(Boolean);
+    if (pts.length === 4) cue.lane = { pts, fill:[255, 207, 61, 0.22] };
+  }
+  // the ring: the one timing cue
+  if (c.out == null && !(c.kind === 'block' && t < c.rel)) {
+    const A = c.kind === 'block' ? { x:c.L.x, y:c.L.y } : P.o, pa = proj(A.x, A.y, 0);
+    if (pa) {
+      const r = c.kind === 'block' ? 0.9 : lerp(2.6, 0.9, clamp((t - CUT_IN)/(c.win[0] - CUT_IN), 0, 1));
+      const rx = r*pa.k, ry = rx*clamp(ch/pa.z, 0.18, 0.6), live = t >= c.win[0] && t <= c.win[1];
+      cue.ring = { x:pa.sx, y:pa.sy, rx, ry, live, fill:!live ? null : seatOfTeam(c.own) === 1 ? [255, 95, 210, 0.30] : [255, 207, 61, 0.30], ink:live ? [...hexRgb(ringCol(c.own)), 1] : [255, 255, 255, 0.7], wide:live ? 4 : 2 };   // the ring in the owner's colour: pink for Player 2
+    }
+  }
+  return cue;
+}
+function duelCue(c, P, t, proj, ch) {
+  const { lane, ring } = duelCues(c, P, t, proj, ch), ink = v => 'rgba(' + v.join() + ')';
+  if (lane) { ctx.fillStyle = ink(lane.fill); ctx.beginPath(); lane.pts.forEach((p, i) => i ? ctx.lineTo(p.sx, p.sy) : ctx.moveTo(p.sx, p.sy)); ctx.closePath(); ctx.fill(); }
+  if (!ring) return;
+  ctx.beginPath(); ctx.ellipse(ring.x, ring.y, ring.rx, ring.ry, 0, 0, Math.PI*2);
+  if (ring.fill) { ctx.fillStyle = ink(ring.fill); ctx.fill(); }
+  ctx.strokeStyle = ink(ring.ink); ctx.lineWidth = ring.wide; ctx.stroke();
+}
 function drawDuel(c, g) {
   const { W, H } = g;
   const cam = duelCam(c);
@@ -27788,6 +29067,7 @@ function drawDuel(c, g) {
   const P = duelPose(c, t);
   const lagT = RM ? t : Math.max(0, t - 0.12);
   const Pl = duelPose(c, lagT);
+  if (s3Duel(c, t, P, Pl, cam)) return;                    // in 3D where the phone can (src/scenes-3d.js); from here on, the 2D close-up
   const { camX, camY } = camAt(c, cam, P, Pl), F = cam.F, hz = cam.hz, cx = cam.cx, ch = cam.h;
   const proj = (x, y, h) => { const z = x - camX; return z < 0.05 ? null : { sx:cx + F*(y - camY)/z, sy:hz + F*(ch - h)/z, k:F/z, z }; };
   ctx.save();
@@ -27839,24 +29119,7 @@ function drawDuel(c, g) {
     const l = proj(110, 32.2, 3), r = proj(110, 37.8, 3);
     ctx.strokeStyle = '#f7f5ee'; ctx.beginPath(); ctx.moveTo(l.sx, l.sy); ctx.lineTo(r.sx, r.sy); ctx.stroke();
   }
-  // Easy only: the open lane
-  if (c.kind === 'past' && levelOf(c.own) === 0 && c.out == null) {
-    const o = c.open, path = (k, lat) => proj(c.K.x + c.D.x*k, c.K.y + c.D.y*k + lat*o, 0);
-    const pts = [path(-1, 0.7), path(3, 0.7), path(3, 1.9), path(-1, 1.9)].filter(Boolean);
-    if (pts.length === 4) { ctx.fillStyle = 'rgba(255,207,61,.22)'; ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p.sx, p.sy) : ctx.moveTo(p.sx, p.sy)); ctx.closePath(); ctx.fill(); }
-  }
-  // the ring: the one timing cue
-  if (c.out == null && !(c.kind === 'block' && t < c.rel)) {
-    const A = c.kind === 'block' ? { x:c.L.x, y:c.L.y } : P.o, pa = proj(A.x, A.y, 0);
-    if (pa) {
-      const r = c.kind === 'block' ? 0.9 : lerp(2.6, 0.9, clamp((t - CUT_IN)/(c.win[0] - CUT_IN), 0, 1));
-      const rx = r*pa.k, ry = rx*clamp(ch/pa.z, 0.18, 0.6), live = t >= c.win[0] && t <= c.win[1];
-      ctx.beginPath(); ctx.ellipse(pa.sx, pa.sy, rx, ry, 0, 0, Math.PI*2);
-      if (live) { ctx.fillStyle = seatOfTeam(c.own) === 1 ? 'rgba(255,95,210,.30)' : 'rgba(255,207,61,.30)'; ctx.fill(); ctx.strokeStyle = ringCol(c.own); ctx.lineWidth = 4; }   // the ring in the owner's colour: pink for Player 2
-      else { ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 2; }
-      ctx.stroke();
-    }
-  }
+  duelCue(c, P, t, proj, ch);
   // figures, far to near
   const actors = [], rendered = dayCurrent() && artReady();
   const add = (a, man, back, o) => {
@@ -28938,7 +30201,7 @@ const ART_BAKES = 6;                                        // pictures tinted i
 const ART_CLIPS = ['idle', 'carryidle', 'run', 'sprint', 'carry', 'pass', 'sidestep', 'tackle', 'fall', 'lying', 'getup', 'crouch', 'catch', 'reach', 'bind', 'land', 'place', 'kick'];
 const ART_STEP_T = 0.36;                                    // the Side Step's six pictures play over this long. The move itself is unchanged: its push has already landed
 const ART_STEP = new WeakMap();                             // who stepped, when and which way across the pitch: render-only, off the player object
-const artStepped = (p, side) => { ART_STEP.set(p, { at:M.rt, s:side }); };
+const artStepped = (p, side, kind) => { ART_STEP.set(p, { at:M.rt, s:side, kind }); };   // kind: a goose step or a dummy (src/running-moves.js); nothing for the Side Step
 const ART = { state:'idle', gen:0, man:null, pages:[], classes:{}, map:new Map(), sheets:0, tick:0, next:1, epoch:0, baked:0, bakeMs:0, scratch:null, sg:null, img:null, luts:new Map(), frames:new WeakMap(), dmaps:new Map(), emaps:new Map(), last:null, promise:null };
 const artReady = () => ART.state === 'ready';
 function artInstall(man, pages) {                           // a parsed players.json and its decoded pages: [{ w, h, data }]
@@ -29034,7 +30297,7 @@ function artHairOf(look, kit, skin) {                       // a long style lies
   }
   return best;
 }
-function artPaletteOf(kit, look) {
+function artColoursOf(kit, look) {                         // every part's plain colour, by the rules below: the pictures' tables and the 3D replay's men (src/replay-3d.js) both start here
   const skin = LOOK_SKIN[look.skin], hair = artHairOf(look, kit, skin);
   const grassy = c => colorDist(c, C.grassA) < 60 || colorDist(c, C.grassB) < 60, cap = grassy(kit.trim) ? '#f1eee4' : kit.trim;
   // the collar and cuffs sit between shirt and skin: if the trim is as dark as the skin, they lift, so the arm never melts into the shirt
@@ -29043,8 +30306,10 @@ function artPaletteOf(kit, look) {
   const lock = luma(hair) < 0.16 ? artMix(hair, '#8a6548', 0.24) : artMix(hair, '#17120e', 0.3);
   const design = kit.design || (kit.hoops ? 'hoops' : 'plain');
   if (kit.third && KIT_TRIM_HALF[design]) trim = colorDist(kit.third, skin) < 70 && colorDist(kit.shirt, skin) < 90 ? '#f1eee4' : kit.third;   // the trim is half the shirt: collar, cuffs and sock tops take the third, as the icon's collar does
-  const table = { shirt:kit.shirt, hoop:design === 'hoops' ? kit.trim : kit.shirt, trim, shorts:kit.shorts, socks:kit.shirt, skin, hair, boots:kit.boots || '#22252b', shaved:artMix(skin, hair, 0.45), eye:'#120e0c', cap, line:'#0a120d', lock };
-  const out = [null];
+  return { shirt:kit.shirt, hoop:design === 'hoops' ? kit.trim : kit.shirt, trim, shorts:kit.shorts, socks:kit.shirt, skin, hair, boots:kit.boots || '#22252b', shaved:artMix(skin, hair, 0.45), eye:'#120e0c', cap, line:'#0a120d', lock };
+}
+function artPaletteOf(kit, look) {
+  const table = artColoursOf(kit, look), design = kit.design || (kit.hoops ? 'hoops' : 'plain'), out = [null];
   for (const name of ART.parts) out.push(artLut(table[name]));
   // a design past plain and two-colour hoops (src/kit-design.js) is painted per pixel at bake (artDesignFrame): its three colours' tables ride on the palette
   out.design = design === 'plain' || (design === 'hoops' && !kit.third) ? null : design;
@@ -29433,7 +30698,9 @@ function artPose(cam, p, s, k, tackler, carrier, sp, spr) { // the clip and fram
       const u = M.rt - s.passAt; clip = 'pass'; side = s.passSide; frame = u < 0.05 ? 0 : u < 0.14 ? 1 : 2;
       artTrack(s, sp, p, man.stride.run);
     } else if (stepU >= 0 && stepU < ART_STEP_T) {            // the feint, the plant and the step: its own clock, because a stride can't tell the story in 0.36s
-      clip = 'sidestep'; side = step.s; frame = Math.floor(stepU/ART_STEP_T*6);
+      if (step.kind === 'goose') { clip = 'kick'; frame = [1, 2, 2, 1, 0, 0][Math.floor(stepU/ART_STEP_T*6)]; }   // the goose step: a straight leg flung out in front (src/running-moves.js)
+      else if (step.kind === 'dummy') { clip = 'pass'; side = step.s*(cam.r.y*(fx*cam.u.x + fy*cam.u.y) - cam.u.y*(fx*cam.r.x + fy*cam.r.y)) > 0 ? 1 : -1; frame = [0, 1, 1, 1, 0, 0][Math.floor(stepU/ART_STEP_T*6)]; }   // the pass shown to that side, then the ball brought back
+      else { clip = 'sidestep'; side = step.s; frame = Math.floor(stepU/ART_STEP_T*6); }
       artTrack(s, sp, p, man.stride.run);
     } else if (carrier) {
       if (k || sp >= 0.6) { clip = 'carry'; frame = artTrack(s, sp, p, man.stride.run*sc); }
@@ -29946,8 +31213,9 @@ function drawManBehind(cam, p, ctrl) {
     else paintMan(ctx, p, { k:kk, view:s.view, face:s.face, frame, arms:carrier ? 'carry' : 'run' });
     ctx.restore();
   }
-  if (p.fend > 0) {                                          // the fend: an arm out at shoulder height at the man he has just beaten
-    const a = p.fendA, l = 0.95*(0.9 + 0.5*(1 - p.fend/0.2)), q0 = pr(cam, s.wx + Math.cos(a)*0.38, s.wy + Math.sin(a)*0.38, 1.3), q1 = pr(cam, s.wx + Math.cos(a)*l, s.wy + Math.sin(a)*l, 1.3);
+  const arm = runHand(p);
+  if (arm) {                                                 // the fend: an arm out at shoulder height at the man he has just beaten, or a Hand-Off held out
+    const a = arm.a, l = 0.95*(0.9 + 0.5*(1 - arm.u)), q0 = pr(cam, s.wx + Math.cos(a)*0.38, s.wy + Math.sin(a)*0.38, 1.3), q1 = pr(cam, s.wx + Math.cos(a)*l, s.wy + Math.sin(a)*l, 1.3);
     if (q0 && q1) { ctx.strokeStyle = M.kit[p.team].trim; ctx.lineWidth = Math.max(2, 0.2*kk); ctx.lineCap = 'round'; seg(q0.sx, q0.sy, q1.sx, q1.sy); }
   }
   if (carrier) {                                             // straight after him, so a nearer man can cover it
@@ -30157,10 +31425,10 @@ function bvOverheads(cam, ctrls, plain) {                   // plain: a match yo
     if (no) bvNoSign(x, S.no, no - 3, Math.min(1, 4*(1 - (M.dclock - N.at)/PRO.noT)));
   }
 }
-function bvCallAt(cam, t, plain) {                          // where a possession call stands in a behind view: over his stack (bvOverheads), as high as it reaches
-  const p = t.p, [wx, wy] = p ? drawPos(p) : [t.x, t.y], q = pr(cam, wx, wy, 0);
+function bvCallAt(cam, t, plain) {                          // where a possession call stands in a behind view: over his stack (bvOverheads), as high as it reaches. t.word: his own word (drawTags), at the spot given and clear of the ball's marker all its life, so it never drops as the ball leaves him
+  const p = t.p, [wx, wy] = p && !t.word ? drawPos(p) : [t.x, t.y], q = pr(cam, wx, wy, 0);
   if (!q || q.sx < 0 || q.sx > V.W || q.sy < 0 || q.sy > V.H) return null;
-  const star = plain && M.career && p === M.careerP ? Math.max(8, 0.34*q.k) : 0, carry = plain && M.phase === 'play' && M.ball.state === 'held' && M.ball.carrier === p;
+  const star = plain && M.career && p === M.careerP ? Math.max(8, 0.34*q.k) : 0, carry = plain && (t.word || (M.phase === 'play' && M.ball.state === 'held' && M.ball.carrier === p));
   const S = bvStack(q.sy - ((p ? lookOf(p).h : 1.8) + 0.2)*bvShirtK(cam, q.k), { pointer:true, carry, star, floor:plain && Math.abs(q.sx - V.W/2) < 130 ? BV_STACK_HUD : 0 });
   const top = star ? S.star - star : carry ? S.carry - BV_CARRY.tail - BV_CARRY.h : S.pointer - 8;
   return { x:q.sx, top:top - BV_CARRY.gap, foot:q.sy + Math.max(6, BV_RING*1.55*bvShirtK(cam, q.k))*bvFlat(cam, q.z) + 8, half:Math.max(6, BV_RING*1.55*bvShirtK(cam, q.k)) };   // over the stack, or under his ring on the grass
@@ -30281,7 +31549,7 @@ function renderBehind(dt) {
     ctx.beginPath(); ctx.moveTo(q.sx - hw, q.sy - hh); ctx.lineTo(q.sx + hw, q.sy + hh); ctx.moveTo(q.sx + hw, q.sy - hh); ctx.lineTo(q.sx - hw, q.sy + hh); ctx.stroke();
   }
   if (drill) { if (dd && dd.after) dd.after(cam, dt); dvBall(cam); } else if (BV.fade >= 1) bvBall(cam);
-  drawTags(dt, 0.95*cam.F/cam.back);                         // its clocks must run; its impact ring stays a circle on the screen in this slice
+  drawTags(dt, 0.95*cam.F/cam.back, t => bvCallAt(cam, t, plain));   // its clocks must run; its impact ring stays a circle on the screen in this slice
   bvOverheads(cam, ctrls, plain);                            // the pointer, the ball's marker and the star, stacked over a man's head
   drawCalls(dt, t => bvCallAt(cam, t, plain));                // a possession call over that stack (src/calls.js)
   if (plain && cam.sideOn && M.phase === 'play' && b.state === 'held' && b.carrier) bvAttackMark(cam, b.carrier);
@@ -30875,7 +32143,11 @@ function render(dt) {
     ctx.beginPath(); ctx.arc(lx, ly, 13, 0, 7); ctx.stroke();
   }
   drawBall(r);
-  drawTags(dt, r);
+  const over = t => {                                      // a possession call, or his own word, stands over his pointer, or hangs under his ring (src/calls.js)
+    const [wx, wy] = t.p && !t.word ? drawPos(t.p) : [t.x, t.y], [x, y] = toS(wx, wy);
+    return x < 0 || x > V.W || y < 0 || y > V.H ? null : { x, top:y - r*2.4 - (M.two ? 18 : 5), foot:y + (M.two ? r*2.1 + 13 : r*1.75 + 6), half:r*1.55 + (M.two ? 5 : 0) };   // Two Player: over his seat mark, under his cue, outside his Sprint arc
+  };
+  drawTags(dt, r, over);
   for (const t of [0, 1]) if (ctrls[t]) {
     let [cx, cy] = toS(ctrls[t].x, ctrls[t].y);
     const off = cx < 0 || cx > V.W || cy < 0 || cy > V.H;
@@ -30885,10 +32157,7 @@ function render(dt) {
     if (off) { ctx.beginPath(); ctx.arc(cx, cy, 7, 0, 7); ctx.fill(); }
     else { ctx.beginPath(); ctx.moveTo(cx-6, cy-r*2.4); ctx.lineTo(cx+6, cy-r*2.4); ctx.lineTo(cx, cy-r*1.75); ctx.closePath(); ctx.fill(); }
   }
-  drawCalls(dt, t => {                                     // a possession call stands over his pointer, or hangs under his ring (src/calls.js)
-    const [wx, wy] = t.p ? drawPos(t.p) : [t.x, t.y], [x, y] = toS(wx, wy);
-    return x < 0 || x > V.W || y < 0 || y > V.H ? null : { x, top:y - r*2.4 - (M.two ? 18 : 5), foot:y + (M.two ? r*2.1 + 13 : r*1.75 + 6), half:r*1.55 + (M.two ? 5 : 0) };   // Two Player: over his seat mark, under his cue, outside his Sprint arc
-  });
+  drawCalls(dt, over);
   const g = ctx.createRadialGradient(V.W/2, V.H/2, Math.min(V.W, V.H)*0.35, V.W/2, V.H/2, Math.max(V.W, V.H)*0.75);
   g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.42)');
   ctx.fillStyle = g; ctx.fillRect(0, 0, V.W, V.H);
@@ -32481,6 +33750,7 @@ function matchdayPause() {
 function matchdayEnd() {
   if (!dayState) return;
   dayStopReplay(); daySkipIntro(); daySilence(); dayState = null;
+  s3End(); r3Rest();
 }
 function matchdayBegin() {
   matchdayEnd();
@@ -32906,6 +34176,1979 @@ function matchdayFrame(dt) {
 
   try { dayCrowd(d); } catch (_) { /* audio unavailable during an iOS route change */ }
 }
+/* ---------- the 3D replay's men (23 Dec 2026) ----------
+   The owner: "let's start with an initial 3d replay". The match draws its men from pictures, eight facings of a model that
+   tools/blender/build_players.py makes from code. A camera cannot walk round a picture, so the replay needs the model itself. This section
+   is that script's body, rig and poses in JavaScript: the same rings, joints and targets, so a man in a replay is the man in the match.
+   Nothing is downloaded, and there is no library. Here it is only numbers (no canvas, no WebGL), so tools/replay-3d.mjs can check it in
+   Node. src/replay-3d.js puts it on the screen. Nothing here reads a random number or touches a player.
+   Body space is the script's: x to his right, y ahead of him, z up, in metres for a man 1.8 m tall, his feet at z 0. */
+const R3_PARTS = ['shirt', 'hoop', 'trim', 'shorts', 'socks', 'skin', 'hair', 'boots', 'shaved', 'eye', 'cap', 'lock'];
+const R3_BONES = ['pelvis', 'spine', 'chest', 'neck', 'head', 'thighR', 'shinR', 'footR', 'upperR', 'foreR', 'handR', 'thighL', 'shinL', 'footL', 'upperL', 'foreL', 'handL'];
+const R3_B = Object.fromEntries(R3_BONES.map((b, i) => [b, i]));
+const R3_STYLES = ['short', 'shaved', 'big', 'cap', 'band', 'bun', 'pony', 'plait', 'sideplait', 'bunches', 'highpony', 'bob'];   // lookArtStyle's order
+const R3_BUILDS = {
+  slim:{ b:0.92, tw:0.84, td:0.84, sx:0.235, limb:0.80, hip:0.87, neck:0.86, belly:0.92, gut:0 },
+  medium:{ b:1, tw:1, td:1, sx:0.275, limb:1, hip:0.85, neck:1, belly:1, gut:0 },
+  stocky:{ b:1.12, tw:1.30, td:1.24, sx:0.345, limb:1.28, hip:0.81, neck:1.32, belly:1.12, gut:0.025 },
+};
+const R3_FEMALE = { sx:0.93, tup:0.93, hipw:1.08, waist:0.94, limb:0.96, neck:0.92 };
+const R3_HEAD = 1.10, R3_NECK = 1.52, R3_ANKLE = 0.10, R3_SHOULDER = 1.375, R3_ELBOW = 1.09, R3_WRIST = 0.85;
+const R3_SKULL = [0, 0.006, 1.63], R3_SKULL_R = [0.128, 0.138, 0.158];
+const R3_BALL = [0.06, 0.25, 0.115];                         // the ball, in the chest's space: held up in both hands
+const R3_FINE = 1.6;                                        // the script's mesh is seen at 60 pixels a metre, this one at 300: more sides to every ring
+
+const r3BodyCache = new Map();
+function r3Body(build, g) {                                 // one of six bodies: its sizes and its joints
+  const key = build + (g ? '.f' : '.m');
+  let B = r3BodyCache.get(key);
+  if (B) return B;
+  B = { ...R3_BUILDS[build], tup:1, hipw:1, waist:1, key };
+  if (g) for (const k in R3_FEMALE) B[k] = k === 'sx' || k === 'limb' || k === 'neck' ? B[k]*R3_FEMALE[k] : R3_FEMALE[k];
+  B.knee = R3_ANKLE + (B.hip - R3_ANKLE)*0.53;
+  B.hx = 0.10*B.tw**0.6*B.hipw**0.5;
+  B.pivot = B.hip + 0.03;
+  r3BodyCache.set(key, B);
+  return B;
+}
+
+/* ---------- a mesh of rings and stretched spheres ---------- */
+const r3Mesh = () => ({ v:[], w:[], f:[], p:[], o:[] });     // corners, their bones, faces, each face's part and the point it faces away from
+const r3Vert = (m, p, w) => m.v.push(p) && m.w.push(w) - 1;
+const r3Face = (m, idx, part, from) => { m.f.push(idx); m.p.push(R3_PARTS.indexOf(part)); m.o.push(from); };
+const R3_X = [1, 0, 0], R3_Y = [0, 1, 0], R3_Z = [0, 0, 1];
+// a ring: centre, its two radii, the part up to the next ring, [bone, weight, bone, weight], and its axes when they are not across and ahead
+function r3Tube(m, rings, sides, open = false) {
+  const segs = Math.round(sides*R3_FINE), ids = [];
+  for (const [c, rx, ry, , w, ax = R3_X, ay = R3_Y] of rings) {
+    const row = [];
+    for (let j = 0; j < segs; j++) {
+      const a = 2*Math.PI*j/segs, u = rx*Math.cos(a), v = ry*Math.sin(a);
+      row.push(r3Vert(m, [c[0] + ax[0]*u + ay[0]*v, c[1] + ax[1]*u + ay[1]*v, c[2] + ax[2]*u + ay[2]*v], w));
+    }
+    ids.push(row);
+  }
+  const mid = (a, b) => a.map((v, i) => (v + b[i])/2);
+  for (let i = 0; i + 1 < rings.length; i++) for (let j = 0; j < segs; j++) {
+    const k = (j + 1)%segs;
+    r3Face(m, [ids[i][j], ids[i][k], ids[i+1][k], ids[i+1][j]], rings[i][3], mid(rings[i][0], rings[i+1][0]));
+  }
+  if (open) return;
+  for (const i of [0, rings.length - 1]) {
+    const c = r3Vert(m, rings[i][0].slice(), rings[i][4]), part = rings[Math.min(i, rings.length - 2)][3], from = rings[i ? i - 1 : 1][0];
+    for (let j = 0; j < segs; j++) r3Face(m, [ids[i][j], ids[i][(j + 1)%segs], c], part, from);
+  }
+}
+function r3Blob(m, c, r, part, w, nu, nv, { keep, shape, warp } = {}) {
+  nu = Math.round(nu*R3_FINE); nv = Math.round(nv*R3_FINE);
+  const grid = new Map(), dir = (i, j) => { const a = -Math.PI/2 + Math.PI*i/nv, b = 2*Math.PI*j/nu; return [Math.cos(a)*Math.cos(b), Math.cos(a)*Math.sin(b), Math.sin(a)]; };
+  const at = (i, j) => {
+    const pole = i === 0 || i === nv, key = Math.round(i*4096)*1e6 + (pole ? 0 : Math.round((j%nu)*4096));
+    if (!grid.has(key)) {
+      const d = dir(i, pole ? 0 : j%nu), k = shape ? shape(d) : 1, [h, z] = warp ? warp(d) : [1, 1];
+      grid.set(key, r3Vert(m, [c[0] + r[0]*d[0]*k*h, c[1] + r[1]*d[1]*k*h, c[2] + r[2]*d[2]*k*z], w));
+    }
+    return grid.get(key);
+  };
+  for (let i = 0; i < nv; i++) for (let j = 0; j < nu; j++) {
+    let c4 = [[i, j], [i, j + 1], [i + 1, j + 1], [i + 1, j]];
+    if (keep) {                                             // keep is over 0 where the surface stays: a face across the line is cut along it, so a hairline is a line and not a row of teeth
+      const k = c4.map(p => keep(dir(p[0], p[1])));
+      if (k.every(v => v <= 0)) continue;
+      if (k.some(v => v < 0)) c4 = c4.flatMap((p, n) => {
+        const m1 = (n + 1)%4, q = c4[m1], cut = (k[n] > 0) !== (k[m1] > 0) ? k[n]/(k[n] - k[m1]) : -1;
+        return [...(k[n] > 0 ? [p] : []), ...(cut >= 0 ? [[p[0] + (q[0] - p[0])*cut, p[1] + (q[1] - p[1])*cut]] : [])];
+      });
+    }
+    const q = c4.map(p => at(p[0], p[1])).filter((a, n, l) => a !== l[(n + l.length - 1)%l.length]);
+    if (q.length >= 3) r3Face(m, q, part, c);
+  }
+}
+// Smooth, outward normals over welded corners, a corner for each part it belongs to, and the head and hair a little big for the body.
+// Out: ten floats a corner: place, normal, part, two bones and the first one's weight.
+const R3_STRIDE = 10;
+function r3Finish(m) {
+  const heads = m.w.map(w => w.length === 2 && w[0] === R3_B.head), big = p => { p[0] *= R3_HEAD; p[1] *= R3_HEAD; p[2] = R3_NECK + (p[2] - R3_NECK)*R3_HEAD; };
+  m.v.forEach((p, i) => { if (heads[i]) big(p); });
+  const from = m.f.map((f, i) => { const o = m.o[i].slice(); if (heads[f[0]]) big(o); return o; });
+  const weld = new Map(), key = p => p.map(v => Math.round(v*2e4)).join(), at = m.v.map(p => { const k = key(p); let n = weld.get(k); if (!n) weld.set(k, n = [0, 0, 0]); return n; });
+  const data = [], index = [], seen = new Map();
+  const faces = m.f.map((f, i) => {
+    let nx = 0, ny = 0, nz = 0, cx = 0, cy = 0, cz = 0;
+    for (let a = 0; a < f.length; a++) {
+      const p = m.v[f[a]], q = m.v[f[(a + 1)%f.length]];
+      nx += (p[1] - q[1])*(p[2] + q[2]); ny += (p[2] - q[2])*(p[0] + q[0]); nz += (p[0] - q[0])*(p[1] + q[1]);
+      cx += p[0]/f.length; cy += p[1]/f.length; cz += p[2]/f.length;
+    }
+    if (hyp(nx, ny, nz) < 1e-9) return null;                 // a doubled ring of one size: nothing to see
+    const o = from[i], out = nx*(cx - o[0]) + ny*(cy - o[1]) + nz*(cz - o[2]) < 0 ? -1 : 1;
+    for (const a of f) { const n = at[a]; n[0] += nx*out; n[1] += ny*out; n[2] += nz*out; }
+    return out < 0 ? f.slice().reverse() : f;
+  });
+  faces.forEach((f, i) => {
+    if (!f) return;
+    const ids = f.map(a => {
+      const k = a*16 + m.p[i];
+      if (!seen.has(k)) {
+        const n = at[a], l = hyp(n[0], n[1], n[2]) || 1, w = m.w[a];
+        seen.set(k, data.length/R3_STRIDE);
+        data.push(...m.v[a], n[0]/l, n[1]/l, n[2]/l, m.p[i], w[0], w.length > 2 ? w[2] : w[0], w[1]);
+      }
+      return seen.get(k);
+    });
+    for (let a = 2; a < ids.length; a++) index.push(ids[0], ids[a-1], ids[a]);
+  });
+  return { data:new Float32Array(data), index:new Uint16Array(index) };
+}
+
+function r3BodyMesh(B) {
+  if (B.mesh) return B.mesh;
+  const m = r3Mesh(), b = R3_B, { tw, td, limb:r, sx, hx, hip, knee } = B;
+  // the torso: a shirt that flares a little over the shorts, and a chest that tapers into the collar
+  const { hipw:h, waist:wa, tup:u } = B;
+  const table = [[0.93, 0.205*h, 0.150], [1.00, 0.195*(h + wa)/2, 0.140], [1.10, 0.205*B.belly*wa, 0.150*B.belly], [1.26, 0.240*u, 0.165], [1.36, 0.238*u, 0.145], [1.44, 0.105/tw, 0.092/td]];
+  const prof = z => {
+    for (let i = 0; i + 1 < table.length; i++) if (z <= table[i+1][0] + 1e-9) {
+      const [a, ra, da] = table[i], [c, rb, db] = table[i+1], t = clamp((z - a)/(c - a), 0, 1);
+      return [ra + (rb - ra)*t, da + (db - da)*t];
+    }
+    return table[5].slice(1);
+  };
+  const spine = z => (z < 1 ? [b.pelvis, 0.7, b.spine, 0.3] : z < 1.12 ? [b.spine, 1] : z < 1.24 ? [b.spine, 0.5, b.chest, 0.5] : [b.chest, 1]);
+  const rings = [];
+  for (const z of [0.93, 0.98, 1.03, 1.065, 1.10, 1.13, 1.16, 1.195, 1.23, 1.26, 1.29, 1.325, 1.36, 1.385, 1.415, 1.44]) {
+    const [rx, ry] = prof(z);
+    rings.push([[0, B.gut*Math.max(0, 1 - Math.abs(z - 1.1)/0.2), z], rx*tw, ry*td, 'shirt', spine(z)]);
+  }
+  r3Tube(m, rings, 14);
+  for (const x of [-1, 1]) r3Blob(m, [x*(sx - 0.048), 0, 1.378], [0.104*r, 0.098*r, 0.068*r], 'shirt', [b.chest, 1], 8, 5);   // this and the sleeve are slimmer than the script's: those were sized to read at 60 pixels a metre, and balloon close to
+  const sh = tw*h, P = [b.pelvis, 1];
+  r3Tube(m, [[[0, 0, 1.01], 0.16*sh, 0.12*td, 'shorts', P], [[0, 0, 0.95], 0.178*sh, 0.132*td, 'shorts', P], [[0, 0, 0.90], 0.200*sh, 0.150*td, 'shorts', P], [[0, 0, hip - 0.08], 0.205*sh, 0.155*td, 'shorts', P]], 14);
+  const nk = B.neck;
+  r3Tube(m, [[[0, 0.002, 1.425], 0.098*nk, 0.088*nk, 'trim', [b.chest, 1]], [[0, 0.006, 1.468], 0.090*nk, 0.082*nk, 'trim', [b.chest, 0.6, b.neck, 0.4]]], 10);
+  r3Tube(m, [[[0, 0, 1.43], 0.07*nk, 0.068*nk, 'skin', [b.chest, 1]], [[0, 0.004, 1.50], 0.066*nk, 0.066*nk, 'skin', [b.neck, 1]], [[0, 0.008, 1.56], 0.066*nk, 0.068*nk, 'skin', [b.neck, 0.01, b.head, 0.99]]], 8);
+  for (const x of [1, -1]) {
+    const s = x > 0 ? 'R' : 'L', lx = x*hx, T = b['thigh' + s], S = b['shin' + s], F = b['foot' + s], hem = hip - (hip - knee)*0.62;
+    // the leg: shorts to the middle of the thigh, a bare knee, a band at the top of the sock
+    r3Tube(m, [
+      [[lx, 0, hip + 0.04], 0.115*r, 0.120*r, 'shorts', [T, 0.7, b.pelvis, 0.3]], [[lx, 0, hip - 0.06], 0.130*r, 0.135*r, 'shorts', [T, 1]], [[lx, 0, hem], 0.120*r, 0.125*r, 'shorts', [T, 1]],
+      [[lx, 0, hem], 0.092*r, 0.098*r, 'skin', [T, 1]], [[lx, 0, knee + 0.07], 0.081*r, 0.086*r, 'skin', [T, 0.95, S, 0.05]], [[lx, 0, knee + 0.02], 0.078*r, 0.082*r, 'skin', [T, 0.6, S, 0.4]], [[lx, 0, knee - 0.05], 0.074*r, 0.078*r, 'skin', [S, 1]],
+      [[lx, 0, knee - 0.07], 0.080*r, 0.084*r, 'trim', [S, 1]], [[lx, 0, knee - 0.13], 0.084*r, 0.092*r, 'trim', [S, 1]],
+      [[lx, 0, knee - 0.13], 0.084*r, 0.092*r, 'socks', [S, 1]], [[lx, -0.008, knee - 0.21], 0.074*r, 0.082*r, 'socks', [S, 1]], [[lx, 0, R3_ANKLE + 0.04], 0.054*r, 0.058*r, 'socks', [S, 1]], [[lx, 0, R3_ANKLE - 0.02], 0.052*r, 0.054*r, 'socks', [S, 0.5, F, 0.5]],
+    ], 9);
+    const fr = 0.92 + 0.12*(r - 1);
+    r3Tube(m, [[-0.085, 0.055, 0.040, 0.040], [-0.05, 0.070, 0.058, 0.070], [0.02, 0.062, 0.066, 0.062], [0.11, 0.044, 0.070, 0.044], [0.185, 0.034, 0.050, 0.028]].map(([y, z, rx, rz]) => [[lx, y, z], rx*fr, rz, 'boots', [F, 1], R3_X, R3_Z]), 9);
+    // the arm: a sleeve with a cuff, a bare forearm, a mitten of a hand
+    const ax = x*sx, U = [b['upper' + s], 1], Fo = [b['fore' + s], 1];
+    r3Tube(m, [
+      [[ax, 0, 1.425], 0.052*r, 0.056*r, 'shirt', U], [[ax, 0, 1.39], 0.080*r, 0.084*r, 'shirt', U], [[ax, 0, 1.33], 0.086*r, 0.087*r, 'shirt', U], [[ax, 0, 1.27], 0.085*r, 0.085*r, 'shirt', U], [[ax, 0, 1.205], 0.085*r, 0.084*r, 'trim', U], [[ax, 0, 1.165], 0.088*r, 0.087*r, 'trim', U],
+      [[ax, 0, 1.165], 0.072*r, 0.072*r, 'skin', U], [[ax, 0, R3_ELBOW + 0.01], 0.072*r, 0.072*r, 'skin', [U[0], 0.5, Fo[0], 0.5]], [[ax, 0, R3_ELBOW - 0.08], 0.071*r, 0.071*r, 'skin', Fo], [[ax, 0, R3_WRIST + 0.02], 0.054*r, 0.056*r, 'skin', Fo],
+    ], 8);
+    r3Blob(m, [ax, 0.004, R3_WRIST - 0.045], [0.050*r**0.5, 0.058*r**0.5, 0.070], 'skin', [b['hand' + s], 1], 8, 5);
+  }
+  // the head: friendly, a narrower jaw, two eyes, a nose and ears
+  const W = [b.head, 1];
+  r3Blob(m, R3_SKULL, R3_SKULL_R, 'skin', W, 14, 9, { shape:d => 1 - 0.17*Math.max(0, -d[2])**1.4 });
+  for (const x of [-1, 1]) {
+    r3Blob(m, [x*0.0515, 0.118, 1.648], [0.0235, 0.012, 0.0275], 'eye', W, 6, 4);
+    r3Blob(m, [x*0.120, -0.004, 1.626], [0.018, 0.030, 0.036], 'skin', W, 6, 4);
+  }
+  r3Blob(m, [0, 0.137, 1.605], [0.022, 0.022, 0.026], 'skin', W, 6, 4);
+  r3Blob(m, [0, 0.121, 1.553], [0.036, 0.008, 0.0075], 'eye', W, 6, 3);
+  return B.mesh = r3Finish(m);
+}
+
+// A smooth cord through [x, y, z, radius] points, for a tail or a plait: its rings stay square to the path. braid knots it, wide flattens it
+function r3Rope(m, pts, { sub = 3, braid = 0, wide = 1 } = {}) {
+  const n = pts.length - 1, at = i => pts[clamp(i, 0, n)], path = [];
+  for (let i = 0; i < n; i++) for (let j = 0; j < sub; j++) {
+    const t = j/sub, a = at(i - 1), b = at(i), c = at(i + 1), d = at(i + 2);
+    const p = [0, 1, 2].map(k => 0.5*(2*b[k] + (c[k] - a[k])*t + (2*a[k] - 5*b[k] + 4*c[k] - d[k])*t*t + (3*b[k] - a[k] - 3*c[k] + d[k])*t*t*t));
+    path.push([...p, b[3] + (c[3] - b[3])*t]);
+  }
+  path.push(at(n));
+  const unit = v => { const l = hyp(v[0], v[1], v[2]) || 1; return v.map(x => x/l); };
+  let ax = null;
+  r3Tube(m, path.map((c, i) => {
+    const p = path[Math.min(i + 1, path.length - 1)], q = path[Math.max(i - 1, 0)], T = unit([p[0] - q[0], p[1] - q[1], p[2] - q[2]]);
+    ax ||= Math.abs(T[0]) < 0.8 ? R3_X : R3_Y;
+    const d = ax[0]*T[0] + ax[1]*T[1] + ax[2]*T[2];
+    ax = unit(ax.map((v, k) => v - T[k]*d));
+    const ay = unit([T[1]*ax[2] - T[2]*ax[1], T[2]*ax[0] - T[0]*ax[2], T[0]*ax[1] - T[1]*ax[0]]);
+    const k = braid ? 1 + braid*Math.cos(i*Math.PI/2) : 1, lean = braid ? c[3]*braid*0.9*Math.sin(i*Math.PI/2) : 0;
+    return [[c[0] + ax[0]*lean, c[1] + ax[1]*lean, c[2] + ax[2]*lean], c[3]*k*wide, c[3]*k, 'lock', [R3_B.head, 1], ax, ay];
+  }), 9);
+}
+function r3HairMesh(style) {
+  const m = r3Mesh(), W = [R3_B.head, 1];
+  const shell = (scale, keep, part, lump = 0, { nu = 16, nv = 10, c = R3_SKULL, u = 7, v = 5 } = {}) => r3Blob(m, c, R3_SKULL_R.map(r => r*scale), part, W, nu, nv,
+    { keep, shape:d => 1 + lump*Math.sin(u*Math.atan2(d[1], d[0]) + 1.3)*Math.sin(v*Math.asin(clamp(d[2], -1, 1)) + 0.6) });
+  const line = d => d[2] - 0.12 - 0.45*d[1] + 0.42*Math.max(0, -d[1]);   // a hairline high at the front and low at the back
+  const [rx, ry] = R3_SKULL_R;
+  switch (style) {
+    case 'short': shell(1.075, line, 'hair', 0.035); break;
+    case 'shaved': shell(1.018, line, 'shaved'); break;
+    case 'big': shell(1.46, d => d[2] + 0.28 - 0.93*Math.max(0, d[1]), 'hair', 0.085, { nu:18, nv:12, c:[0, -0.012, 1.655], u:9, v:7 }); break;
+    case 'cap':
+      shell(1.115, d => d[2] + 0.42 - 0.95*Math.max(0, d[1]), 'cap', 0.022, { u:8, v:8 });
+      r3Tube(m, [[[0, 0.03, 1.490], 0.118, 0.094, 'cap', W], [[0, 0.03, 1.515], 0.118, 0.094, 'cap', W]], 12, true);
+      break;
+    case 'band':
+      shell(1.065, d => d[2] - 0.22 - 0.35*d[1] + 0.42*Math.max(0, -d[1]), 'hair', 0.04);
+      r3Tube(m, [[[0, 0.006, 1.668], rx*1.09, ry*1.09, 'cap', W], [[0, 0.006, 1.712], rx*1.05, ry*1.05, 'cap', W]], 16, true);
+      break;
+    case 'bob': {                                           // the skull's own shape over the crown, then straight down past the jaw to a hem that flares, the face left open
+      const clear = d => Math.max(Math.abs(Math.atan2(d[0], d[1])) - 56*Math.PI/180, d[2] - 0.52 + 0.18*d[0]);
+      const warp = d => { if (d[2] >= 0) return [1, 1]; const t = -d[2]/0.72; return [(1 + 0.24*t*t)/Math.max(0.2, Math.sqrt(1 - d[2]*d[2])), 1.70]; };
+      r3Blob(m, [0, -0.010, 1.630], [0.143, 0.158, 0.176], 'hair', W, 20, 14, { keep:d => Math.min(d[2] + 0.72, clear(d)), warp, shape:d => 1 + 0.018*Math.sin(13*Math.atan2(d[1], d[0])) });
+      break;
+    }
+    default: shell(1.07, line, 'hair', 0.02);
+  }
+  if (style === 'bun') r3Blob(m, [0, -0.165, 1.775], [0.084, 0.078, 0.080], 'hair', W, 12, 8);
+  else if (style === 'pony') {
+    r3Tube(m, [[-0.125, 1.70, 0.040], [-0.175, 1.665, 0.058], [-0.205, 1.59, 0.066], [-0.215, 1.50, 0.056], [-0.205, 1.42, 0.034], [-0.195, 1.37, 0.012]].map(([y, z, r]) => [[0, y, z], r, r, 'hair', W]), 9);
+    r3Blob(m, [0, -0.122, 1.705], [0.05, 0.03, 0.045], 'cap', W, 8, 5);
+  } else if (style === 'plait') {
+    [[-0.145, 1.655, 0.052], [-0.178, 1.585, 0.056], [-0.192, 1.515, 0.052], [-0.198, 1.45, 0.046], [-0.198, 1.39, 0.038]].forEach(([y, z, r], i) => r3Blob(m, [i%2 ? -0.012 : 0.012, y, z], [r, r, r*0.82], 'hair', W, 8, 5));
+    r3Blob(m, [0, -0.198, 1.345], [0.032, 0.032, 0.026], 'cap', W, 8, 5);
+  } else if (style === 'sideplait') r3Rope(m, [[-0.075, -0.128, 1.635, 0.050], [0.035, -0.135, 1.570, 0.060], [0.112, -0.098, 1.530, 0.060], [0.160, -0.030, 1.500, 0.058], [0.178, 0.050, 1.462, 0.056], [0.182, 0.125, 1.395, 0.054], [0.178, 0.178, 1.320, 0.051], [0.172, 0.198, 1.250, 0.046], [0.168, 0.202, 1.195, 0.036], [0.165, 0.202, 1.165, 0.016]], { sub:4, braid:0.22 });
+  else if (style === 'bunches') for (const x of [-1, 1]) r3Rope(m, [[x*0.105, -0.030, 1.715, 0.034], [x*0.185, -0.040, 1.705, 0.064], [x*0.232, -0.045, 1.640, 0.074], [x*0.240, -0.045, 1.565, 0.064], [x*0.228, -0.040, 1.500, 0.040], [x*0.215, -0.035, 1.470, 0.014]]);
+  else if (style === 'highpony') r3Rope(m, [[0, -0.040, 1.770, 0.056], [0, -0.090, 1.832, 0.066], [0, -0.158, 1.838, 0.072], [0, -0.212, 1.770, 0.072], [0, -0.236, 1.670, 0.064], [0, -0.238, 1.575, 0.044], [0, -0.228, 1.510, 0.020], [0, -0.224, 1.490, 0.008]], { wide:1.25 });
+  return r3Finish(m);
+}
+
+/* ---------- a pose: where the hips, feet and hands are, as forty numbers, so any two can be mixed ----------
+   0 hip x y z, 3 lean, 4 roll, 5 yaw, 6 twist, 7 bend, 8 side bend, 9 head turns x y z; a foot: x y z and its pitch, right 12, left 16; a hand:
+   in the chest's space x y z, how far it is held to the ground instead (0 or 1), and x y z there, right 20, left 27; the elbows' poles, right 34, left 37 */
+const R3_POSE = 40;
+function r3Pose(o) {
+  const q = new Float32Array(R3_POSE), set = (at, v) => v.forEach((x, i) => { q[at + i] = x; });
+  set(0, o.hip); set(3, [o.lean || 0, o.roll || 0, o.yaw || 0, o.twist || 0, o.bend || 0, o.sbend || 0]); set(9, o.head || [0, 0, 0]);
+  set(12, o.foot[0]); set(16, o.foot[1]);
+  for (const s of [0, 1]) { const h = o.hand[s], at = 20 + 7*s; if (h[3] === 'w') { q[at + 3] = 1; set(at + 4, h.slice(0, 3)); } else set(at, h.slice(0, 3)); }
+  set(34, o.elbow ? o.elbow[0] : [0.45, -1, -0.25]); set(37, o.elbow ? o.elbow[1] : [-0.45, -1, -0.25]);
+  return q;
+}
+function r3Mix(out, a, b, t, legs = t) {                    // legs: how much of b's hips and feet, when the arms move and the stride goes on
+  for (let i = 0; i < 20; i++) out[i] = a[i] + (b[i] - a[i])*(i < 5 || i > 11 ? legs : t);
+  for (let i = 34; i < R3_POSE; i++) out[i] = a[i] + (b[i] - a[i])*t;
+  for (const at of [20, 27]) {
+    const wa = a[at + 3], wb = b[at + 3], ca = (1 - t)*(1 - wa), cb = t*(1 - wb), ga = (1 - t)*wa, gb = t*wb;
+    for (let i = 0; i < 3; i++) {
+      const c = ca + cb > 0 ? (a[at + i]*ca + b[at + i]*cb)/(ca + cb) : 0, g = ga + gb > 0 ? (a[at + 4 + i]*ga + b[at + 4 + i]*gb)/(ga + gb) : 0;
+      out[at + i] = c; out[at + 4 + i] = g;
+    }
+    out[at + 3] = ga + gb;
+  }
+  return out;
+}
+function r3Mirror(q) {                                      // the same pose the other way round
+  const o = new Float32Array(q);
+  o[0] = -q[0]; for (const i of [4, 5, 6, 8, 10, 11]) o[i] = -q[i];
+  for (const [a, b, n] of [[12, 16, 4], [20, 27, 7], [34, 37, 3]]) for (let i = 0; i < n; i++) { o[a + i] = q[b + i]; o[b + i] = q[a + i]; }
+  for (const i of [12, 16, 20, 24, 27, 31, 34, 37]) o[i] = -o[i];
+  return o;
+}
+const r3Hug = [[R3_BALL[0] + 0.105, R3_BALL[1] - 0.02, R3_BALL[2] + 0.01], [R3_BALL[0] - 0.105, R3_BALL[1] + 0.04, R3_BALL[2] - 0.01]], R3_HUG_ELBOW = [[0.8, -0.7, -0.3], [-0.8, -0.7, -0.3]];
+const r3ClipCache = new Map();
+function r3Clips(B) {                                       // the script's targets for this body, and four of the replay's own: the dive for the line
+  let c = r3ClipCache.get(B.key);
+  if (c) return c;
+  const { hx, sx } = B, hz = B.pivot, A = R3_ANKLE, z0 = R3_SHOULDER - 1.18, hug = { hand:r3Hug, elbow:R3_HUG_ELBOW };
+  const both = (f, l = f) => [f, [-l[0], ...l.slice(1)]];
+  const idle = (b, br) => ({ hip:[0, 0, hz - 0.045 - b], lean:0.06, bend:0.02 + br, head:[-0.03, 0, 0], foot:[[hx*1.55, 0.05, A, 0], [-hx*1.55, -0.05, A, 0]],
+    hand:both([sx + 0.055, 0.05, z0 - 0.50]), elbow:both([0.7, -1, 0]) });
+  const stance = [[hx*1.3, 0.24, A, 0], [-hx*1.3, -0.22, A + 0.02, -0.3]];
+  const poses = {
+    idle:[idle(0, 0), idle(0.008, 0.025)],
+    pass:[
+      { hip:[0, 0, hz - 0.10], lean:0.20, yaw:-0.22, twist:-0.50, foot:stance, head:[-0.05, 0, 0.25], hand:[[0.32, 0.26, z0 - 0.32], [0.14, 0.38, z0 - 0.28]], elbow:[[0.9, -0.5, -0.3], [-0.5, -1, -0.3]] },
+      { hip:[0, 0, hz - 0.09], lean:0.18, yaw:0.14, twist:0.34, foot:stance, head:[-0.05, 0, 0.45], hand:[[-0.02, 0.52, z0 - 0.15], [-0.28, 0.46, z0 - 0.13]], elbow:[[0.6, -0.6, -0.6], [-0.7, -0.5, -0.6]] },
+      { hip:[0, 0, hz - 0.08], lean:0.14, yaw:0.26, twist:0.56, sbend:0.08, foot:stance, head:[-0.04, 0, 0.55], hand:[[-0.22, 0.56, z0 - 0.10], [-0.52, 0.36, z0 - 0.08]], elbow:[[0.5, -0.5, -0.8], [-0.6, -0.4, -0.8]] },
+    ],
+    sidestep:[
+      { hip:[-0.09, 0.02, hz - 0.07], lean:0.20, roll:-0.05, sbend:-0.12, twist:0.08, head:[-0.08, -0.05, 0.12], foot:[[hx*0.9, 0.16, A + 0.03, -0.3], [-hx*2.0, 0.02, A, 0]], ...hug },
+      { hip:[-0.17, 0.03, hz - 0.12], lean:0.24, roll:-0.13, sbend:-0.30, twist:0.16, head:[-0.1, -0.14, 0.20], foot:[[-hx*0.1, 0.10, A + 0.09, -0.5], [-hx*3.0, 0.02, A, 0]], ...hug },
+      { hip:[-0.13, 0.05, hz - 0.16], lean:0.26, roll:-0.04, sbend:-0.10, head:[-0.1, 0, -0.05], foot:[[hx*0.5, 0.10, A + 0.13, -0.4], [-hx*3.3, 0, A, 0.05]], ...hug },
+      { hip:[0.04, 0.08, hz - 0.09], lean:0.24, roll:0.12, sbend:0.14, twist:-0.10, head:[-0.1, 0.05, -0.18], foot:[[hx*3.0, 0.14, A + 0.07, 0.1], [-hx*2.9, -0.10, A + 0.03, -0.7]], ...hug },
+      { hip:[0.16, 0.08, hz - 0.10], lean:0.22, roll:0.17, sbend:0.18, twist:-0.14, head:[-0.08, 0.08, -0.20], foot:[[hx*3.6, 0.10, A, 0], [-hx*0.7, -0.12, A + 0.12, -0.8]], ...hug },
+      { hip:[0.09, 0.05, hz - 0.06], lean:0.20, roll:0.08, sbend:0.08, twist:-0.06, head:[-0.06, 0.03, -0.08], foot:[[hx*2.2, 0.08, A, 0], [hx*0.1, 0.12, A + 0.10, -0.3]], ...hug },
+    ],
+    tackle:[
+      { hip:[0, -0.08, hz - 0.24], lean:0.72, bend:0.18, head:[-0.25, 0, 0], foot:[[hx*1.1, 0.30, A, 0.1], [-hx*1.1, -0.56, A + 0.05, -0.8]], hand:both([0.20, 0.45, z0 - 0.10]), elbow:both([0.7, -0.2, -1]) },
+      { hip:[0, -0.12, hz - 0.36], lean:1.02, bend:0.15, head:[-0.45, 0, 0], foot:[[hx*1.1, 0.05, A, -0.3], [-hx*1.1, -0.70, A + 0.12, -1.0]], hand:both([0.08, 0.50, z0 - 0.02]), elbow:both([1, 0, -1]) },
+      { hip:[0, -0.25, hz - 0.50], lean:1.34, bend:0.10, head:[-0.80, 0, 0], foot:[[hx, -0.78, A + 0.22, -1.3], [-hx, -0.92, A + 0.34, -1.3]], hand:both([0.14, 0.62, z0 + 0.04]), elbow:both([1, 0, -1]) },
+    ],
+    fall:[
+      { hip:[0, 0.02, hz - 0.22], lean:0.62, bend:0.2, head:[-0.2, 0, 0], foot:[[hx*1.2, -0.18, A, -0.3], [-hx*1.2, -0.42, A + 0.10, -0.8]], hand:both([0.28, 0.36, z0 - 0.18]), elbow:both([0.8, -0.5, -0.3]) },
+      { hip:[0, -0.04, hz - 0.44], lean:0.92, bend:0.2, head:[-0.45, 0, 0], foot:[[hx*1.2, -0.50, A + 0.02, -1.1], [-hx*1.2, -0.56, A + 0.02, -1.1]], hand:[[sx*0.9, 0.52, 0.10, 'w'], [-sx*0.9, 0.56, 0.10, 'w']], elbow:both([0.8, -0.3, -0.2]) },
+      { hip:[0, -0.10, hz - 0.62], lean:1.30, bend:0.12, head:[-1.0, 0, 0], foot:[[hx*1.1, -0.72, A + 0.02, -1.4], [-hx*1.1, -0.76, A + 0.02, -1.4]], hand:[[sx*1.1, 0.55, 0.07, 'w'], [-sx*1.1, 0.62, 0.07, 'w']], elbow:both([0.9, -0.2, -0.1]) },
+    ],
+    lying:[{ hip:[0, -0.12, 0.155], lean:Math.PI/2 - 0.02, head:[-Math.PI/2 + 0.25, 0.75, 0], foot:[[hx*1.25, -0.82, 0.115, -2.55], [-hx, -0.82, 0.115, -2.55]], hand:[[sx + 0.16, 0.62, 0.06, 'w'], [-sx - 0.06, -0.02, 0.07, 'w']], elbow:both([1, 0, 0.4]) }],
+    getup:[
+      { hip:[0, -0.10, hz - 0.50], lean:1.10, bend:0.25, head:[-0.7, 0, 0], foot:[[hx*1.2, -0.60, A + 0.01, -1.25], [-hx*1.2, -0.64, A + 0.01, -1.25]], hand:both([sx*1.05, 0.46, 0.09, 'w']), elbow:both([0.8, -0.3, -0.2]) },
+      { hip:[0, -0.06, hz - 0.36], lean:0.70, bend:0.25, head:[-0.35, 0, 0], foot:[[hx*1.2, 0.24, A, 0], [-hx*1.2, -0.42, A + 0.01, -1.15]], hand:[[0.26, 0.30, z0 - 0.38], [-0.26, 0.22, z0 - 0.40]], elbow:both([0.8, -0.5, -0.3]) },
+      { hip:[0, -0.02, hz - 0.18], lean:0.34, bend:0.15, head:[-0.14, 0, 0], foot:[[hx*1.3, 0.12, A, 0], [-hx*1.3, -0.18, A, -0.3]], hand:[[sx + 0.06, 0.14, z0 - 0.44], [-sx - 0.06, 0.10, z0 - 0.46]], elbow:both([0.8, -0.9, -0.1]) },
+    ],
+    catch:[{ hip:[0, 0, hz - 0.08], lean:0.12, bend:0.04, head:[-0.04, 0, 0], foot:[[hx*1.5, 0.16, A, 0], [-hx*1.5, -0.12, A, -0.2]], hand:both([0.14, 0.38, z0 + 0.03]), elbow:both([0.8, -0.3, -0.8]) }],
+    // down with the ball: on his front, the ball held out beside him in both hands
+    hold:[{ hip:[0, -0.12, 0.155], lean:Math.PI/2 - 0.02, head:[-Math.PI/2 + 0.45, 0.35, 0], foot:[[hx*1.25, -0.82, 0.115, -2.55], [-hx, -0.82, 0.115, -2.55]], hand:[[0.27, 0.70, 0.13, 'w'], [0.06, 0.76, 0.13, 'w']], elbow:[[1, 0, 0.3], [-1, 0, 0.3]] }],
+    // the dive: the launch off one foot, full stretch, the ball down first, the slide, and his head up for the camera. The engine scores the line crossed; how he goes over it is the replay's own
+    dive:[
+      { hip:[0, 0.06, hz - 0.20], lean:0.70, bend:0.14, head:[-0.40, 0, 0], foot:[[hx, 0.10, A, -0.4], [-hx, -0.62, A + 0.22, -1.0]], hand:[[0.15, 0.40, z0 - 0.02], [-0.06, 0.44, z0 - 0.04]], elbow:both([0.8, -0.4, -0.6]) },
+      { hip:[0, 0.02, 0.60], lean:1.26, bend:0.06, head:[-0.85, 0, 0], foot:[[hx, -0.70, 0.42, -1.2], [-hx, -0.80, 0.56, -1.3]], hand:[[0.12, 0.44, z0 + 0.22], [-0.09, 0.46, z0 + 0.20]], elbow:both([0.9, -0.1, -0.8]) },
+      { hip:[0, -0.02, 0.30], lean:1.60, bend:-0.04, head:[-1.20, 0, 0], foot:[[hx, -0.76, 0.30, -1.9], [-hx, -0.84, 0.44, -1.8]], hand:[[0.12, 0.98, 0.13, 'w'], [-0.09, 1.00, 0.13, 'w']], elbow:both([1, 0, 0.1]) },
+      { hip:[0, -0.06, 0.165], lean:Math.PI/2 - 0.04, bend:-0.10, head:[-0.95, 0, 0], foot:[[hx*1.3, -0.78, 0.12, -2.45], [-hx*1.2, -0.76, 0.26, -2.35]], hand:[[0.12, 0.94, 0.125, 'w'], [-0.09, 0.96, 0.125, 'w']], elbow:both([1, 0, 0.2]) },
+      { hip:[0, -0.06, 0.165], lean:Math.PI/2 - 0.12, bend:-0.34, head:[-0.12, 0, 0], foot:[[hx*1.3, -0.72, 0.16, -2.35], [-hx*1.2, -0.70, 0.34, -2.2]], hand:[[0.12, 0.84, 0.125, 'w'], [-0.09, 0.86, 0.125, 'w']], elbow:both([1, 0, 0.1]) },
+    ],
+  };
+  c = {};
+  for (const k in poses) c[k] = poses[k].map(r3Pose);
+  for (const k of ['pass', 'sidestep']) c[k + 'Flip'] = c[k].map(r3Mirror);
+  c.ball = {};                                              // a man with the ball keeps both hands on it as he goes down
+  for (const k of ['tackle', 'fall', 'getup']) c.ball[k] = poses[k].map(p => r3Pose({ ...p, ...hug }));
+  for (const set of [c, c.ball]) for (const k of ['tackle', 'fall', 'lying', 'getup', 'hold', 'dive']) for (const q of set[k] || []) r3Settle(q, B);
+  c.ball.lying = c.hold;
+  r3ClipCache.set(B.key, c);
+  return c;
+}
+
+// A picture 90 pixels high hides a hip or a shin that is ten centimetres into the turf. A camera at grass height does not: a pose on the ground is
+// raised, once, until the lowest of him rests on it
+function r3Settle(q, B) {
+  const v = r3BodyMesh(B).data, out = { bones:new Float32Array(R3_BONES.length*12), ball:null, head:null, chest:null }, H = r3Settled ||= R3_BONES.map(b => (/^(pelvis|spine|chest|neck|head)$/.test(b) ? 0 : /^(thigh|shin)/.test(b) ? (b.endsWith('R') ? 1 : 2) : 3));
+  for (let go = 0; go < 5; go++) {
+    const b = r3Solve(q, B, out).bones, low = [0, 0, 0, 0];
+    for (let o = 0; o < v.length; o += R3_STRIDE*2) {
+      const z = k => { const a = v[o+k]*12 + 8; return b[a]*v[o] + b[a+1]*v[o+1] + b[a+2]*v[o+2] + b[a+3]; }, h = H[v[o+7]];
+      low[h] = Math.min(low[h], z(7)*v[o+9] + z(8)*(1 - v[o+9]) + 0.012);
+    }
+    if (low[0] > -0.002 && low[1] > -0.002 && low[2] > -0.002) break;
+    q[2] -= Math.min(low[0], 0.5*low[1], 0.5*low[2]); q[14] -= low[1]; q[18] -= low[2];
+  }
+}
+let r3Settled = null;
+const R3_SOLE = [[0.185, -0.066], [0.11, -0.098], [0.02, -0.098], [-0.085, -0.062]];   // the boot under the ankle: ahead, up
+const r3Sole = p => { const c = Math.cos(p), s = Math.sin(p); let low = 0; for (const [y, z] of R3_SOLE) low = Math.min(low, y*s + z*c); return -low; };
+
+/* ---------- the stride ----------
+   A gait at any speed: half a step a, the part of the cycle f a foot is down, the knee's lift, the lean, the bob and the drop of the hips, the arms.
+   A planted foot runs back at 2a/f metres a cycle, so a man whose cycle turns once every 2a/f metres never skates. Run and Sprint are the match's. */
+const R3_GAITS = [
+  { v:0.9, a:0.20, f:0.62, lift:0.05, lean:0.05, bob:-0.006, drop:0.045, arm:0.35 },
+  { v:1.8, a:0.31, f:0.57, lift:0.08, lean:0.06, bob:-0.012, drop:0.050, arm:0.55 },
+  { v:3.4, a:0.27, f:0.34, lift:0.18, lean:0.10, bob:0.014, drop:0.060, arm:0.80 },
+  { v:5.6, a:0.255, f:0.22, lift:0.30, lean:0.16, bob:0.018, drop:0.062, arm:1.00 },
+  { v:8.2, a:0.285, f:0.19, lift:0.40, lean:0.34, bob:0.022, drop:0.078, arm:1.25 },
+];
+function r3Gait(v) {
+  const G = R3_GAITS; let i = 1;
+  while (i < G.length - 1 && G[i].v < v) i++;
+  const p = G[i-1], q = G[i], t = clamp((v - p.v)/(q.v - p.v), 0, 1), o = {};
+  for (const k in p) o[k] = p[k] + (q[k] - p[k])*t;
+  o.length = 2*o.a/o.f;
+  return o;
+}
+function r3Step(t, g, out) {                                // one ankle over a cycle: planted and running back, then through the air
+  t -= Math.floor(t);
+  if (t < g.f) {
+    const u = t/g.f, p = -0.55*Math.max(0, (u - 0.6)/0.4)**2;
+    out[0] = g.a*(1 - 2*u); out[1] = R3_ANKLE + 0.13*Math.sin(-p); out[2] = p;
+    return out;
+  }
+  const u = (t - g.f)/(1 - g.f), k = Math.min(1, g.lift/0.25);
+  out[0] = -g.a + 2*g.a*u*u*(3 - 2*u);
+  out[1] = R3_ANKLE + 0.06*(1 - u)**3 + g.lift*Math.sin(Math.PI*u**0.72);
+  out[2] = -0.55*(1 - u)**1.5*(0.5 + 0.5*k) + 0.28*Math.max(0, (u - 0.72)/0.28);
+  return out;
+}
+const r3Ankle = [0, 0, 0];
+// phase 0 to 1, the right foot landing at 0; carry: how much of the ball he has; way: the line he runs on, turned from the way he faces, to his right
+function r3Stride(out, B, phase, g, carry = 0, way = 0) {
+  const { hx, sx } = B, fly = (g.f + 0.5)/2, swing = Math.cos(2*Math.PI*(phase - (1 + g.f)/2)), z0 = R3_SHOULDER - 1.18, big = Math.min(1, g.arm);
+  out.fill(0);
+  out[0] = 0.012*swing; out[2] = B.pivot - g.drop + g.bob*Math.cos(4*Math.PI*(phase - fly));
+  out[3] = g.lean*(1 + 0.15*carry); out[4] = -0.03*swing; out[5] = 0.16*swing*big; out[6] = -(0.42 - 0.18*carry)*swing*big; out[7] = 0.08;
+  out[9] = -out[3]*0.45; out[11] = 0.02*swing;
+  const c = Math.cos(way), s = Math.sin(way);
+  for (const x of [1, -1]) {
+    const f = x > 0 ? 12 : 16, h = x > 0 ? 20 : 27, e = x > 0 ? 34 : 37, [y, z, p] = r3Step(phase + (x > 0 ? 0 : 0.5), g, r3Ankle), q = -swing*x;
+    out[f] = x*hx*0.82 + s*y; out[f+1] = c*y; out[f+2] = z; out[f+3] = p;
+    const hold = x > 0 ? r3Hug[0] : r3Hug[1], sway = 0.022*swing*big;
+    const free = [x*(sx + 0.012), 0.03 + g.arm*0.27*q, z0 - 0.385 - 0.09*(1 - big) + 0.10*Math.max(0, q)**1.5 + 0.03*Math.max(0, -q)];
+    for (let i = 0; i < 3; i++) out[h+i] = free[i] + ((hold[i] + (i ? 0 : sway)) - free[i])*carry;
+    out[e] = x*(0.5 + 0.3*carry); out[e+1] = -1 + 0.3*carry; out[e+2] = -0.35 + 0.05*carry;
+  }
+  return out;
+}
+
+/* ---------- joints from a pose ---------- */
+const r3Mul = (a, b) => { const o = new Array(9); for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) o[3*i+j] = a[3*i]*b[j] + a[3*i+1]*b[3+j] + a[3*i+2]*b[6+j]; return o; };
+const r3At = (m, x, y, z, o) => [o[0] + m[0]*x + m[1]*y + m[2]*z, o[1] + m[3]*x + m[4]*y + m[5]*z, o[2] + m[6]*x + m[7]*y + m[8]*z];
+const r3Rx = a => { const c = Math.cos(a), s = Math.sin(a); return [1, 0, 0, 0, c, -s, 0, s, c]; };
+const r3Ry = a => { const c = Math.cos(a), s = Math.sin(a); return [c, 0, s, 0, 1, 0, -s, 0, c]; };
+const r3Rz = a => { const c = Math.cos(a), s = Math.sin(a); return [c, -s, 0, s, c, 0, 0, 0, 1]; };
+const r3Unit = v => { const l = hyp(v[0], v[1], v[2]); return l > 1e-6 ? [v[0]/l, v[1]/l, v[2]/l] : [0, 1, 0]; };
+const r3Cross = (a, b) => [a[1]*b[2] - a[2]*b[1], a[2]*b[0] - a[0]*b[2], a[0]*b[1] - a[1]*b[0]];
+const r3Dot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+// Bones go out as three rows of four: the turn from where the bone was made to where it is, and the shift that keeps its joint on the joint
+function r3Bone(out, bone, R, joint, rest) {
+  const at = bone*12;
+  for (let i = 0; i < 3; i++) {
+    for (let j = 0; j < 3; j++) out[at + 4*i + j] = R[3*i+j];
+    out[at + 4*i + 3] = joint[i] - R[3*i]*rest[0] - R[3*i+1]*rest[1] - R[3*i+2]*rest[2];
+  }
+}
+// Two bones from a joint to a target, bent towards the pole. back: an arm, whose elbow goes behind it, as a knee goes ahead
+function r3Limb(root, target, L1, L2, pole, back) {
+  let d = [target[0] - root[0], target[1] - root[1], target[2] - root[2]], D = hyp(d[0], d[1], d[2]);
+  const most = 0.998*(L1 + L2), least = Math.abs(L1 - L2) + 1e-3;
+  const u = r3Unit(d); D = clamp(D, least, most);
+  target = [root[0] + u[0]*D, root[1] + u[1]*D, root[2] + u[2]*D];
+  const a = (L1*L1 - L2*L2 + D*D)/(2*D), h = Math.sqrt(Math.max(0, L1*L1 - a*a)), k = r3Dot(pole, u);
+  const p = r3Unit([pole[0] - u[0]*k, pole[1] - u[1]*k, pole[2] - u[2]*k]);
+  const mid = [root[0] + u[0]*a + p[0]*h, root[1] + u[1]*a + p[1]*h, root[2] + u[2]*a + p[2]*h];
+  const y1 = r3Unit([mid[0] - root[0], mid[1] - root[1], mid[2] - root[2]]), q = r3Dot(p, y1), z1 = r3Unit([p[0] - y1[0]*q, p[1] - y1[1]*q, p[2] - y1[2]*q]);
+  const x = r3Cross(y1, z1), y2 = r3Unit([target[0] - mid[0], target[1] - mid[1], target[2] - mid[2]]), z2 = r3Cross(x, y2), s = back ? -1 : 1;
+  const turn = (y, z) => [s*x[0], s*z[0], -y[0], s*x[1], s*z[1], -y[1], s*x[2], s*z[2], -y[2]];
+  return { A:turn(y1, z1), mid, C:turn(y2, z2), end:target };
+}
+const r3Solved = { bones:new Float32Array(R3_BONES.length*12), ball:[0, 0, 0], head:[0, 0, 0], chest:null };
+function r3Solve(q, B, out = r3Solved) {
+  const b = R3_B, bones = out.bones, hip = [q[0], q[1], q[2]];
+  const Rp = r3Mul(r3Rz(q[5]), r3Mul(r3Ry(q[4]), r3Rx(-q[3]))), half = r3Mul(r3Rz(q[6]/2), r3Mul(r3Rx(-q[7]/2), r3Ry(q[8]/2)));
+  r3Bone(bones, b.pelvis, Rp, hip, [0, 0, B.pivot]);
+  const Rs = r3Mul(Rp, half), js = r3At(Rp, 0, 0, 1 - B.pivot, hip);
+  r3Bone(bones, b.spine, Rs, js, [0, 0, 1]);
+  const Rc = r3Mul(Rs, half), jc = r3At(Rs, 0, 0, 0.18, js);
+  r3Bone(bones, b.chest, Rc, jc, [0, 0, 1.18]);
+  const jn = r3At(Rc, 0, 0, 0.26, jc), Rh = r3Mul(r3Rz(q[11]), r3Mul(r3Ry(q[10]), r3Rx(q[9])));
+  // the neck: halfway between the chest and the head
+  const up = r3Unit([Rc[2] + Rh[2], Rc[5] + Rh[5], Rc[8] + Rh[8]]), ac = [Rc[0] + Rh[0], Rc[3] + Rh[3], Rc[6] + Rh[6]], k = r3Dot(ac, up);
+  const nx = r3Unit([ac[0] - up[0]*k, ac[1] - up[1]*k, ac[2] - up[2]*k]), ny = r3Cross(up, nx), Rn = [nx[0], ny[0], up[0], nx[1], ny[1], up[1], nx[2], ny[2], up[2]];
+  r3Bone(bones, b.neck, Rn, jn, [0, 0, 1.44]);
+  const jh = r3At(Rn, 0, 0, 0.08, jn);
+  r3Bone(bones, b.head, Rh, jh, [0, 0, 1.52]);
+  out.head = r3At(Rh, 0, 0, 0.12, jh); out.chest = jc;
+  const hands = [];
+  for (const x of [1, -1]) {
+    const s = x > 0 ? 'R' : 'L', f = x > 0 ? 12 : 16, h = x > 0 ? 20 : 27, e = x > 0 ? 34 : 37, lx = x*B.hx, ax = x*B.sx;
+    const hj = r3At(Rp, lx, 0, B.hip - B.pivot, hip), leg = r3Limb(hj, [q[f], q[f+1], Math.max(q[f+2], r3Sole(q[f+3]))], B.hip - B.knee, B.knee - R3_ANKLE, r3At(Rp, x*0.15, 1, 0, [0, 0, 0]), false);
+    r3Bone(bones, b['thigh' + s], leg.A, hj, [lx, 0, B.hip]);
+    r3Bone(bones, b['shin' + s], leg.C, leg.mid, [lx, 0, B.knee]);
+    r3Bone(bones, b['foot' + s], r3Mul(r3Rz(q[5]*0.5), r3Rx(q[f+3])), leg.end, [lx, 0, R3_ANKLE]);
+    const sj = r3At(Rc, ax, 0, R3_SHOULDER - 1.18, jc), c = r3At(Rc, q[h], q[h+1], q[h+2], jc), w = q[h+3];
+    const to = [0, 1, 2].map(i => c[i]*(1 - w) + q[h+4+i]*w);
+    to[2] = Math.max(to[2], 0.085);
+    const arm = r3Limb(sj, to, R3_SHOULDER - R3_ELBOW, R3_ELBOW - R3_WRIST, r3At(Rc, q[e], q[e+1], q[e+2], [0, 0, 0]), true);
+    r3Bone(bones, b['upper' + s], arm.A, sj, [ax, 0, R3_SHOULDER]);
+    r3Bone(bones, b['fore' + s], arm.C, arm.mid, [ax, 0, R3_ELBOW]);
+    r3Bone(bones, b['hand' + s], arm.C, arm.end, [ax, 0, R3_WRIST]);
+    hands.push(arm.end);
+  }
+  out.ball = [0, 1, 2].map(i => (hands[0][i] + hands[1][i])/2);
+  return out;
+}
+
+/* ---------- a man through a recorded clip ----------
+   The film is fifteen frames a second. The match's replay picks a picture for each; here the stride, the turn, the lean and every fall are read
+   from the whole clip once, so the same instant always gives the same man, whichever way it is played. */
+const R3_FALL = 4, R3_RISE = 5, R3_DIVE = 0.24, R3_TAU = Math.PI*2;
+const r3Wrap = a => a - R3_TAU*Math.round(a/R3_TAU);
+const r3Smooth = t => { t = clamp(t, 0, 1); return t*t*(3 - 2*t); };
+function r3Blur(list, n) {                                  // a soft average over n frames each way
+  return list.map((_, i) => { let s = 0, w = 0; for (let j = Math.max(0, i - n); j <= Math.min(list.length - 1, i + n); j++) { const k = n + 1 - Math.abs(i - j); s += list[j]*k; w += k; } return s/w; });
+}
+/* After a duel, and at some tackles, the match puts a man straight where he ends up, as much as 2.8 m in one step. Nobody sees it from up in the
+   stand; from here he would vanish and come back. So a move no man could run is shared over the three frames on each side of it, as a lunge. The
+   first place and the last stay as recorded */
+function r3Lunge(x, y, F, rate) {
+  const n = x.length, X = x.slice(), Y = y.slice(), time = k => Math.max(1e-3, rate ? (F[k].step - F[k-1].step)*rate : F[k].t - F[k-1].t);   // by the engine's count: on a phone that drops frames the clock and the steps part company
+  const ran = (k, d) => (k > 0 && k < n && hyp(x[k] - x[k-1], y[k] - y[k-1]) <= 12*time(k) ? (d[k] - d[k-1])/time(k) : null);
+  for (let k = 1; k < n; k++) {
+    if (ran(k, x) !== null) continue;
+    const a = Math.min(3, k - 1), b = Math.min(3, n - 1 - k), usual = d => { const l = [ran(k - 1, d), ran(k + 1, d)].filter(v => v !== null); return l.length ? time(k)*l.reduce((p, q) => p + q)/l.length : 0; };
+    const ex = x[k] - x[k-1] - usual(x), ey = y[k] - y[k-1] - usual(y);
+    for (let m = k - a; m < k + b; m++) { const w = r3Smooth((m - k + 1 + a)/(a + b + 1)) - (m >= k ? 1 : 0); X[m] += ex*w; Y[m] += ey*w; }
+  }
+  return [X, Y];
+}
+function r3Track(shot, i, held = shot.frames.map(f => f.held)) {
+  const F = shot.frames, n = F.length, j = i*DAY_FILM.stride, p = M.players[i], look = lookOf(p), sc = look.h/1.8;
+  const at = k => F[clamp(k, 0, n - 1)], col = o => F.map(f => f.poses[j + o]);
+  const o = F[0], e = at(n - 2), rate = e.step > o.step ? (e.t - o.t)/(e.step - o.step) : 0;
+  const [x, y] = r3Lunge(col(0), col(1), F, rate), state = col(6), vx = [], vy = [];
+  for (let k = 0; k < n; k++) {                             // the last frame is stamped one step on, though two may have run at 30 frames a second: it is timed by the engine's own count
+    const p = Math.max(0, k - 1), q = Math.min(n - 1, k + 1), a = F[p], b = F[q], dt = Math.max(1e-3, k >= n - 2 && rate ? (b.step - a.step)*rate : b.t - a.t);
+    vx.push((x[q] - x[p])/dt); vy.push((y[q] - y[p])/dt);
+  }
+  const sx = r3Blur(vx, 2), sy = r3Blur(vy, 2), speed = sx.map((v, k) => hyp(v, sy[k]));
+  let turn = 0;
+  const raw = F.map((f, k) => { const a = Math.atan2(f.poses[j+3], f.poses[j+2]); turn = k ? turn + r3Wrap(a - turn) : a; return turn; }), yaw = r3Blur(raw, 2);
+  const back = [], way = r3Blur(speed.map((v, k) => {
+    let a = v > 0.8 ? r3Wrap(Math.atan2(sy[k], sx[k]) - yaw[k]) : 0;
+    back[k] = Math.abs(a) > 1.9 ? -1 : 1;
+    if (back[k] < 0) a = r3Wrap(a - Math.PI);
+    return clamp(a, -1, 1);
+  }), 2);
+  const phase = [artStrideStart(p)];
+  for (let k = 1; k < n; k++) phase[k] = phase[k-1] + back[k]*hyp(x[k] - x[k-1], y[k] - y[k-1])/(sc*r3Gait((speed[k] + speed[k-1])/2).length);
+  const acc = (v, k) => (v[Math.min(n - 1, k + 1)] - v[Math.max(0, k - 1)])/Math.max(1e-3, at(k + 1).t - at(k - 1).t);
+  const bank = r3Blur(sx.map((_, k) => clamp(0.055*(acc(sy, k)*Math.cos(yaw[k]) - acc(sx, k)*Math.sin(yaw[k])), -0.34, 0.34)*r3Smooth((speed[k] - 1)/3)), 2);
+  const push = r3Blur(sx.map((_, k) => clamp(0.022*(acc(sx, k)*Math.cos(yaw[k]) + acc(sy, k)*Math.sin(yaw[k])), -0.16, 0.16)), 2);
+  const holds = r3Blur(held.map(h => (h === i ? 1 : 0)), 1);
+  const downs = [], throws = [], takes = [], steps = col(7), cuts = [];
+  for (let k = 0; k < n; k++) {
+    if (state[k] < 0 && !(k && state[k-1] < 0)) { let e = k; while (e + 1 < n && state[e+1] < 0) e++; downs.push({ s:k, e }); }
+    if (F[k].release?.from === i && !(k && F[k-1].release?.from === i)) throws.push({ k, flip:F[k].release.flip });
+    if (k && held[k] === i && held[k-1] < 0) takes.push(k);
+    if (steps[k]) {                                         // each Side Step on its own, to the side he set off for
+      const c = cuts[cuts.length-1], more = k && c?.e === k - 1 && steps[k]*steps[k-1] > 0 && Math.abs(steps[k]) >= Math.abs(steps[k-1]);
+      if (more) c.e = k; else cuts.push({ s:k, e:k, right:steps[k]*Math.cos(yaw[k]) > 0 });
+    }
+  }
+  if (state[n-1] > 0) downs.push({ s:n, e:n });             // still in the tackle as the film ends: he falls out of it after
+  return { i, p, look, sc, body:r3Body(artBuild(look.b), look.g), x, y, vx:sx, vy:sy, state, speed, yaw, way, phase, bank, push, holds, downs, throws, takes, steps, cuts, tail:n > 1 ? Math.min(1, (F[n-1].t - F[n-2].t)*DAY_FILM.hz) : 1 };
+}
+const r3Read = (list, k, u) => { const a = list[k], b = list[Math.min(list.length - 1, k + 1)]; return a + (b - a)*u; };
+function r3Curve(list, k, u) {                              // through the recorded places without a corner at each one
+  const n = list.length - 1, b = list[k], c = list[Math.min(n, k + 1)], a = k ? list[k-1] : 2*b - c, d = k + 2 <= n ? list[k+2] : 2*c - b;
+  return b + 0.5*u*(c - a + u*(2*a - 5*b + 4*c - d + u*(3*(b - c) + d - a)));
+}
+// Where he is, and the metres run past the last frame, where each man runs on and pulls up and the scorer slides
+function r3Where(track, at, after = 0, dive = false) {
+  const n = track.x.length - 1, k = Math.min(n, Math.floor(at)), u = at - k, x = r3Curve(track.x, k, u), y = r3Curve(track.y, k, u);
+  if (!(after > 0) || (track.state[n] < 0 && !dive)) return [x, y, 0];
+  const drag = dive ? 2.6 : 2.4, v = (1 - Math.exp(-drag*after))/drag;
+  return [clamp(x + track.vx[n]*v, 0.6, 119.4), clamp(y + track.vy[n]*v, -1.5, 71.5), v];
+}
+const r3A = new Float32Array(R3_POSE), r3C = new Float32Array(R3_POSE);
+function r3Keys(out, base, keys, u) {                       // u runs along base, key 1, key 2...; null is the base again
+  const k = clamp(Math.floor(u), 0, keys.length - 2), t = r3Smooth(u - k);
+  return r3Mix(out, keys[k] || base, keys[k+1] || base, t);
+}
+/* Where man `track` is at frame place `at` (4.5 is halfway between the fifth frame and the sixth), `after` seconds past the last one, and how he
+   stands: { x, y, yaw, bank, speed, q (the pose) }. ball: where the ball is, for his eyes. line: he is the scorer, and this many seconds past the
+   try line (under 0 before it): he dives. loose: nobody had the ball, and he goes down on it here, [x, y]. */
+function r3Man(track, at, after, ball, line = null, loose = null) {
+  const dive = line !== null;
+  const n = track.x.length - 1, k = Math.min(n, Math.floor(at)), u = at - k, B = track.body, C = r3Clips(B), read = l => r3Read(l, k, u);
+  let [x, y, on] = r3Where(track, at, after, dive);
+  let speed = read(track.speed), phase = read(track.phase);
+  let yaw = read(track.yaw);
+  if (loose && dive && line > -R3_DIVE) {                   // to where his hands meet it, by the time he lands
+    const w = r3Smooth((line + R3_DIVE)/0.42), a = Math.atan2(loose[1] - track.y[track.y.length - 1], loose[0] - track.x[track.x.length - 1]), reach = 0.86*track.sc;
+    x += (loose[0] - Math.cos(a)*reach - x)*w; y += (loose[1] - Math.sin(a)*reach - y)*w; yaw += r3Wrap(a - yaw)*w;
+  }
+  const carry = r3Smooth(read(track.holds)), way = read(track.way);
+  if (on > 0) { phase += speed*on/(track.sc*r3Gait(speed).length); speed *= 1 - on*(dive ? 2.6 : 2.4); }
+  const g = r3Gait(speed); g.lean += read(track.push);
+  let q = r3Stride(r3A, B, phase, g, carry, way), o = r3C;
+  const swap = () => { const t = q; q = o; o = t; };
+  const walk = r3Smooth((speed - 0.25)/0.7);
+  if (walk < 1) {                                           // standing: his weight from foot to foot, slowly
+    const sway = 0.5 + 0.5*Math.sin(at*0.32 + track.i*1.7), S = r3Mix(new Float32Array(R3_POSE), C.idle[0], C.idle[1], sway);
+    if (carry > 0) for (let i = 0; i < 3; i++) { S[20+i] += (r3Hug[0][i] - S[20+i])*carry; S[27+i] += (r3Hug[1][i] - S[27+i])*carry; }
+    r3Mix(o, S, q, walk); swap();
+  }
+  const moving = r3Smooth((speed - 1)/2);
+  for (const j of track.takes) {                            // hands out for a pass on its way
+    const w = r3Smooth((at - (j - 4.5))/3)*(1 - r3Smooth((at - (j - 0.2))/1.6));
+    if (w > 0) { r3Mix(o, q, C.catch[0], w, w*(1 - moving)); swap(); }
+  }
+  for (const { k:j, flip } of track.throws) {               // the wind-up is before the ball goes, the follow-through after it
+    const s = at - (j - 0.6);
+    if (s < -3 || s > 5) continue;
+    const P = flip ? C.passFlip : C.pass, T = r3Keys(new Float32Array(R3_POSE), P[0], [P[0], P[1], P[2]], clamp((s + 0.9)/1.1, 0, 1.999)), w = r3Smooth((s + 3)/2)*(1 - r3Smooth((s - 2)/3));
+    r3Mix(o, q, T, w, w*(1 - moving)); swap();
+  }
+  for (const { s, e, right } of track.cuts) {               // the Side Step: six pictures in 0.36 seconds, eased in and out, and one into the next
+    const w = r3Smooth((at - s + 2)/2)*r3Smooth((e + 2 - at)/2)*r3Smooth((carry - 0.2)/0.5);
+    if (!(w > 0)) continue;
+    const c = clamp(at, s, e), f = Math.floor(c), a = Math.abs(track.steps[f]), b = Math.abs(track.steps[Math.min(e, f + 1)]), P = right ? C.sidestep : C.sidestepFlip;
+    r3Mix(o, q, r3Keys(new Float32Array(R3_POSE), P[0], P, clamp(a + (b - a)*(c - f) - 1, 0, 4.999)), w); swap();
+  }
+  const set = carry > 0.5 ? C.ball : C, s0 = track.state[k], s1 = track.state[Math.min(n, k + 1)];
+  if (s0 > 0 || s1 > 0) {                                   // a tackle: the lunge, the wrap, the dive
+    const v = s0 > 0 && s1 > 0 ? s0 + (s1 - s0)*u : s0 > 0 ? s0 : s1, w = s0 > 0 && s1 > 0 || s1 < 0 ? 1 : s0 > 0 ? 1 - u : u;
+    const T = r3Keys(new Float32Array(R3_POSE), set.tackle[0], set.tackle, clamp(v - 1, 0, 1.999));
+    r3Mix(o, q, T, w); swap();
+  }
+  let down = 0;
+  for (const { s, e } of track.downs) {
+    const up = e < n, from = s - 1, to = e + 3, room = up ? Math.min(1, (to - Math.max(0, from))/((s ? R3_FALL : 0) + R3_RISE)) : 1, fall = s ? R3_FALL*room : 0, rise = up ? R3_RISE*room : 0;   // up by two frames after the match has him up: he is still slow then
+    const now = (at > n - 1 ? n - 1 + (at - n + 1)*track.tail : at) + after*DAY_FILM.hz;   // a fall, or a man getting up, goes on past the end of the film; its last step can be a short one
+    if (now < from || (now > to && up)) continue;
+    const dived = s && track.state[s-1] > 0, lying = set.lying[0], base = dived && at >= s && now < from + fall ? r3Keys(new Float32Array(R3_POSE), set.tackle[0], set.tackle, clamp(track.state[s-1] - 1, 0, 1.999)) : new Float32Array(q);   // he falls out of the tackle he was in
+    const falls = dived ? [null, set.fall[2], lying] : [null, set.fall[0], set.fall[1], set.fall[2], lying], rises = [lying, set.getup[0], set.getup[1], set.getup[2], null];
+    if (fall && now < from + fall) { const t = (now - from)/fall; r3Keys(o, base, falls, t*(falls.length - 1)); down = t; }
+    else if (rise && now > to - rise) { const t = (now - to + rise)/rise; r3Keys(o, base, rises, t*(rises.length - 1)); down = 1 - t; }
+    else { o.set(lying); down = 1; }
+    swap();
+  }
+  if (dive) {
+    const t = line + R3_DIVE;                               // he leaves the ground a quarter of a second before the line
+    if (t > 0) {
+      const base = new Float32Array(q);
+      r3Keys(o, base, [null, ...C.dive.slice(0, 4), C.dive[3], C.dive[4]], clamp(t < 0.575 ? t/0.115 : 5 + (t - 0.575)/0.28, 0, 5.999)); swap();
+      down = Math.max(down, r3Smooth(t/0.4));
+    }
+  }
+  if (ball && down < 0.5 && carry < 0.5) {                  // everyone without it watches the ball
+    const a = r3Wrap(Math.atan2(ball[1] - y, ball[0] - x) - yaw), near = hyp(ball[0] - x, ball[1] - y);
+    q[11] += (-clamp(a, -1.15, 1.15)*0.75 - q[11])*(1 - 2*down)*r3Smooth((near - 0.6)/1.5)*r3Smooth((2.75 - Math.abs(a))/0.5);
+  }
+  return { x, y, yaw, bank:read(track.bank)*(1 - down), speed, carry, down, q, body:B, sc:track.sc, wide:track.look.b/B.b, track };
+}
+/* ---------- the 3D replay (23 Dec 2026) ----------
+   The owner: "let's start with an initial 3d replay. The start of the game is a camera pan which looks 3d". That pan is flat pictures in a
+   perspective: it looks 3D because the camera only slides. Here the camera goes round: it opens high and wide behind the attack, as the pan
+   does, comes round the touchline side and finishes low in front of the scorer, in one move, over the same recorded frames as before
+   (src/try-replay.js). Tries and cover tackles; a goal kick keeps its own view.
+   It is drawn with WebGL 2 on a canvas of its own and laid on the match's canvas, so the banner, the clock and the bar on top are as they were.
+   No library, no download. Where WebGL 2 is missing, fails or is too slow, r3Draw answers false and the replay is the 2D one, as it always was.
+   Drawing only: no random number, no player, clock or camera of the match is touched. REPLAY3D={"on":false} draws every replay as before. */
+const REPLAY3D = { on:true, drop:42, slow:75, rest:20000 };  // drop: milliseconds a frame past which the picture is made smaller. Low Power Mode holds an iPhone to 33, and that is not slow. slow: milliseconds a frame, at the smallest size, past which this phone keeps the 2D replay. rest: how long an unwatched replay keeps its memory
+// REPLAY3D_TUNE
+const R3 = { gl:null, canvas:null, off:false, lost:0, shots:new WeakMap(), scale:0, pace:0, last:0, gaps:[], rest:0, making:null, why:'' };
+const R3_SCALES = [1, 0.8, 0.62, 0.5];
+
+/* ---------- small sums ---------- */
+const r3Hex = c => hexRgb(c).map(v => (v/255)**2.2);        // a colour as light, for the shaders
+const r3Hash = (x, y) => turfHash(x, y);
+function r3Look(eye, to) {                                  // a camera's view: columns, y up
+  const f = r3Unit([to[0] - eye[0], to[1] - eye[1], to[2] - eye[2]]), s = r3Unit(r3Cross(f, [0, 1, 0])), u = r3Cross(s, f);
+  return { f, s, u, m:[s[0], u[0], -f[0], 0, s[1], u[1], -f[1], 0, s[2], u[2], -f[2], 0, -r3Dot(s, eye), -r3Dot(u, eye), r3Dot(f, eye), 1] };
+}
+function r3Times(a, b) { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k*4 + r]*b[c*4 + k]; o[c*4 + r] = s; } return o; }
+const r3Lens = (fov, aspect, n, f, [x, y] = [0, 0]) => { const t = 1/Math.tan(fov/2); return [t/aspect, 0, 0, 0, 0, t, 0, 0, -x, -y, (f + n)/(n - f), -1, 0, 0, 2*f*n/(n - f), 0]; };
+const r3Box = (w, h, n, f) => [1/w, 0, 0, 0, 0, 1/h, 0, 0, 0, 0, -2/(f - n), 0, 0, 0, -(f + n)/(f - n), 1];
+
+/* ---------- the clip's clock and its camera ----------
+   A camera place is round the ball: turn 0 is behind the attack, a quarter turn is the touchline, half a turn is in front. */
+const R3_PATHS = [2.30, 2.65, 1.95, 1.60, 1.25].flatMap(r => [[1, r], [-1, r]]);   // the side, and how far round it finishes
+const R3_LINE = [0.86, 0.80];                               // the most of the replay the film takes: a tackle's, a try's. The rest is what follows it: the fall, or the dive over the line
+const R3_EDGE = 2.6;                                        // metres past the pitch's lines a camera can stand: the boards are at 4
+const R3_DEEP = [0.25, 420];                                // the nearest and the farthest a lens sees, metres
+const r3Ease = t => { t = clamp(t, 0, 1); return t*t*t*(t*(6*t - 15) + 10); };
+function r3Shot(shot) {
+  let s = R3.shots.get(shot);
+  if (s) return s;
+  const F = shot.frames, n = F.length - 1, end = F[n];
+  let scorer = shot.tackle ? -1 : end.held, near = 2.6;
+  if (!shot.tackle && scorer < 0) M.players.forEach((p, i) => {   // a loose ball is grounded by the nearest of the attack on his feet: the engine doesn't keep who
+    const j = i*DAY_FILM.stride, d = hyp(end.poses[j] - end.x, end.poses[j+1] - end.y);
+    if (p.team === shot.team && end.poses[j+6] >= 0 && d < near) { near = d; scorer = i; }
+  });
+  // a tackle's film ends as the ball comes loose, a frame or two after he had it: here he goes down with it in his arms
+  const held = F.map(f => f.held);
+  let keep = n;
+  while (keep >= 0 && held[keep] < 0) keep--;
+  if (shot.tackle && keep >= 0 && keep < n && n - keep < 5 && end.poses[held[keep]*DAY_FILM.stride + 6] < 0) held.fill(held[keep], keep);
+  s = { held, line:R3_LINE[scorer >= 0 ? 1 : 0], loose:scorer >= 0 && end.held < 0 ? [end.x, end.y] : null, tracks:M.players.map((_, i) => r3Track(shot, i, held)), n, scorer, dir:dirOf(shot.team), end:F[n].t, after:clamp(shot.span*0.17, 0.45, 0.8), path:R3_PATHS[0] };
+  // a man still holding the scorer as the film ends goes over with him; in a tackle the two have already stopped
+  for (const T of s.tracks) if (T.state[n] > 0) { const W = s.tracks[scorer], by = W && hyp(W.x[n] - T.x[n], W.y[n] - T.y[n]) < 2.5; if (!W || by) { T.vx[n] = W ? W.vx[n] : 0; T.vy[n] = W ? W.vy[n] : 0; } }
+  // a short film is stretched to a second and a half or more, and what follows it is not: both run at one speed over the join, and the camera starts part of the way round
+  s.line = Math.min(s.line, 1/(1 + 1.47*s.after/shot.span)); s.part = clamp(shot.span/2.4, 0.3, 1);
+  // the ball's line for the camera to follow: the frames and the run-on past them, with a pass's zigzag taken out
+  const bx = F.map(f => f.x), by = F.map(f => f.y), bz = F.map(f => f.z), T = s.loose ? null : s.tracks[held[n]];
+  for (let k = 1; k <= 15; k++) {
+    const p = T ? r3Man(T, n, k/DAY_FILM.hz, null, scorer >= 0 ? k/DAY_FILM.hz : null) : null;
+    bz.push(1.12); bx.push(p ? p.x + (scorer >= 0 ? 0.45*Math.cos(p.yaw) : 0) : F[n].x); by.push(p ? p.y + (scorer >= 0 ? 0.45*Math.sin(p.yaw) : 0) : F[n].y);
+  }
+  s.bx = r3Blur(r3Blur(bx, 5), 3); s.by = r3Blur(r3Blur(by, 5), 3); s.bz = r3Blur(r3Blur(bz, 2), 2); s.top = Math.max(...s.bz);
+  // the side with the clearest look at the ball, most of all at the finish
+  let best = Infinity;
+  for (const path of R3_PATHS) {
+    let cost = Math.abs(path[1] - 2.3)*0.8;
+    for (let k = 4; k <= 25; k++) {
+      const u = k/25, now = r3Clock(shot, s, u), c = r3Camera(s, u, now, path), w = 0.15 + 2.4*u*u*u, who = held[Math.min(n, Math.round(now.at))], dx = c.on[0] - c.eye[0], dy = c.on[1] - c.eye[2], d = hyp(dx, dy);
+      cost += w*0.12*c.pushed;
+      const block = (x, y, r) => {                          // in the way, or in the lens
+        const px = x - c.eye[0], py = y - c.eye[2], z = (px*dx + py*dy)/d, a = Math.abs(px*dy - py*dx)/d, near = hyp(px, py);
+        if (z > -0.5 && z < d - 0.7 && a < r) cost += w*(r - a)*1.3;
+        if (near < 2.6 && z > -0.5) cost += w*(2.6 - near)*0.5;
+      };
+      for (const T of s.tracks) if (T.i !== who && T.i !== scorer) { const p = r3Where(T, now.at, now.after); block(p[0], p[1], 1.05); }
+      for (const x of [10, 110]) for (const y of [KICK.upL, KICK.upR]) block(x, y, 0.8);
+    }
+    if (cost < best) { best = cost; s.path = path; }
+  }
+  R3.shots.set(shot, s);
+  return s;
+}
+// Where a moment of the replay is on the film: at, the place between two frames; after, the seconds past the last. It slows into the line, as the 2D one does
+function r3Clock(shot, s, progress) {
+  const F = shot.frames, f = clamp(progress/s.line, 0, 1), t = F[0].t + shot.span*f*(1.33 - 0.33*f);
+  let i = 1;
+  while (i < s.n && F[i].t < t) i++;
+  const a = F[i-1], b = F[i], g = clamp((progress - s.line)/(1 - s.line), 0, 1);
+  return { t, at:f >= 1 ? s.n : i - 1 + clamp((t - a.t)/(b.t - a.t), 0, 1), after:s.after*(g - 0.25*g*g*g)/0.75 };
+}
+function r3Camera(s, progress, now, path = s.path) {
+  const [side, round] = path, d = s.dir, k = now.at + now.after*DAY_FILM.hz, i = Math.min(s.bx.length - 1, Math.floor(k)), bx = r3Read(s.bx, i, k - i), by = r3Read(s.by, i, k - i);
+  const p = 1 - (1 - clamp(progress, 0, 1))*s.part, up = Math.max(0, (RM ? s.top : r3Read(s.bz, i, k - i)) - 1.6), swing = RM ? 0 : r3Ease((p - 0.06)/0.80), close = RM ? 0.68 : r3Ease((p - 0.02)/0.88), low = RM ? 0.4 : r3Smooth((p - 0.04)/0.80);
+  const turn = RM ? 1.95 : 0.26 + (round - 0.26)*swing, back = 22 + (5.4 - 22)*close - (s.scorer >= 0 && !RM ? 1.15*r3Smooth((p - 0.80)/0.2) : 0), high = RM ? 3.4 : 9.4 + (1.15 - 9.4)*low + 2.2*(1 - r3Smooth(p/0.16));
+  const lead = 3.4*(1 - close), ax = bx + d*lead, ay = by + (35 - by)*0.10*(1 - close);
+  let ex = bx - d*Math.cos(turn)*back, ey = by + side*Math.sin(turn)*back;
+  const cx = clamp(ex, -R3_EDGE, 120 + R3_EDGE), cy = clamp(ey, -R3_EDGE, 70 + R3_EDGE), pushed = hyp(ex - cx, ey - cy);
+  ex = cx; ey = cy;
+  const gap = hyp(ex - bx, ey - by), lens = (36 - 3*close)*Math.PI/180*clamp(gap/back, 0.9, 1) + (gap < back*0.8 ? 0.05 : 0);
+  return { eye:[ex, high + Math.min(2.2, pushed*0.16)*(1 - close*0.6), ey], at:[ax, 1.25 + 0.42*up - 0.25*close - (s.scorer >= 0 && !RM ? 0.62*r3Smooth((p - 0.74)/0.16) : 0), ay], on:[bx, by], fov:up ? Math.max(lens, 2*Math.atan((0.64*up + 1.5)/gap)) : lens, pushed };   // a kick ahead: he looks up with it, and widens. Reduced Motion: wide enough for the whole of it from the start, so the view never tilts
+}
+
+/* ---------- the shaders ---------- */
+const R3_NOISE = `
+float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float h2(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float n2(vec2 x){vec2 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}`;
+const R3_HEAD_GLSL = '#version 300 es\nprecision highp float;\nprecision highp sampler2DShadow;\n';
+const R3_LIGHT = `
+uniform vec3 uEye,uSun,uSunC,uSky,uBounce,uFogC;uniform float uFog,uShade;uniform mat4 uSunM;uniform sampler2DShadow uShadow;
+float lit(vec3 w,vec3 n){vec4 p=uSunM*vec4(w+n*.025,1.);vec3 q=p.xyz*.5+.5;if(q.x<.005||q.x>.995||q.y<.005||q.y>.995||q.z>1.)return 1.;
+ q.z-=.0009;float s=0.;const float e=.00085;s+=texture(uShadow,q+vec3(-e,-e*.4,0));s+=texture(uShadow,q+vec3(e*.4,-e,0));s+=texture(uShadow,q+vec3(e,e*.4,0));s+=texture(uShadow,q+vec3(-e*.4,e,0));s*=.25;
+ vec2 b=smoothstep(vec2(0.),vec2(.08),q.xy)*smoothstep(vec2(0.),vec2(.08),1.-q.xy);return mix(1.,s,b.x*b.y);}
+vec3 tone(vec3 c){c=c*1.28/(1.+.28*c);return pow(clamp(c,0.,1.),vec3(.4545));}
+vec3 haze(vec3 c,vec3 w){float d=length(w-uEye);return mix(c,uFogC,(1.-exp(-d*uFog)));}`;
+const R3_SKIN_GLSL = `
+layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;layout(location=2) in vec4 aB;
+uniform vec4 uBones[${R3_BONES.length*3}];uniform mat4 uModel,uView;
+void bend(out vec4 W,out vec3 N){int a=int(aB.y+.5)*3,b=int(aB.z+.5)*3;float w=aB.w,v=1.-w;vec4 x=uBones[a]*w+uBones[b]*v,y=uBones[a+1]*w+uBones[b+1]*v,z=uBones[a+2]*w+uBones[b+2]*v,p=vec4(aP,1.);
+ W=uModel*vec4(dot(x,p),dot(y,p),dot(z,p),1.);N=normalize(mat3(uModel)*vec3(dot(x.xyz,aN),dot(y.xyz,aN),dot(z.xyz,aN)));}`;
+const R3_SHADERS = {
+  man:[R3_HEAD_GLSL + R3_SKIN_GLSL + `
+uniform vec3 uCol[${R3_PARTS.length}];out vec3 vW,vN,vR,vC;out float vPart;
+void main(){vec4 W;bend(W,vN);vW=W.xyz;vR=aP;vPart=aB.x;vC=uCol[int(aB.x+.5)];gl_Position=uView*W;}`,
+  R3_HEAD_GLSL + R3_NOISE + R3_LIGHT + `
+in vec3 vW,vN,vR,vC;in float vPart;out vec4 o;
+uniform sampler2D uKit,uNum;uniform vec2 uCell;uniform float uTeam,uMud,uWet,uNear,uRim,uSeed;
+void main(){
+ float part=floor(vPart+.5);bool cloth=part<4.5;vec3 n=normalize(vN),base=vC,V=normalize(uEye-vW);
+ vec2 g=vec2(vR.x+.5,(1.5-vR.z)/.6);
+ if(part<1.5){base=texture(uKit,vec2((g.x*.98+.01+uTeam)*.5,g.y)).rgb;
+  vec2 q=vec2(vR.x+.18,1.44-vR.z)/.36;
+  if(vR.y<0.&&q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.){vec4 t=texture(uNum,(uCell+q)*.25);base=mix(base,t.rgb,t.a*smoothstep(0.,-.03,vR.y));}}
+ if(cloth){vec3 p=vR*vec3(11.,11.,6.5)+uSeed;float a=n3(p),e=.22;vec3 d=vec3(n3(p+vec3(e,0,0)),n3(p+vec3(0,e,0)),n3(p+vec3(0,0,e)))-a;n=normalize(n-d*vec3(1.,.4,1.)*1.05);base*=.93+.14*a;}
+ float m=0.;
+ if(uMud>0.&&part!=9.){float a=n3(vR*8.+uSeed*3.)*.62+n3(vR*21.+uSeed)*.38,low=smoothstep(1.35,.15,vR.z),knee=1.-smoothstep(.0,.2,abs(vR.z-.47));
+  m=smoothstep(.86-.52*uMud,1.02-.42*uMud,a+.22*low+.16*knee)*min(1.,.5+uMud);base=mix(base,vec3(.105,.066,.034),m*.86);}
+ base*=1.-.26*uWet*float(cloth);
+ float s=mix(1.,lit(vW,n),uShade),nl=dot(n,uSun),d=max(0.,nl*.86+.14)*mix(.34,1.,s)*step(-.16,nl);d*=mix(s,1.,.12);
+ float ao=mix(.62,1.,smoothstep(0.,.55,vW.y))*mix(1.,.8,float(part==3.));
+ vec3 c=base*(mix(uBounce,uSky,n.y*.5+.5)*ao+uSunC*d);
+ vec3 H=normalize(uSun+V);float gl=part==5.?26.:part==7.?48.:part==6.||part==11.?20.:14.,sp=part==5.?.10:part==7.?.30:part==6.||part==11.?.13:.025;
+ sp+=uWet*.12;c+=uSunC*pow(max(dot(n,H),0.),gl)*sp*s*(1.-m*.6);
+ float r=pow(1.-max(dot(n,V),0.),3.2);c+=(uSky*.55+uSunC*.25)*r*uRim*(.35+.65*max(0.,n.y*.6+.4))*mix(vec3(1.),base,.35);
+ o=vec4(tone(haze(c,vW)),uNear);}`],
+  manShade:[R3_HEAD_GLSL + R3_SKIN_GLSL + 'void main(){vec4 W;vec3 N;bend(W,N);gl_Position=uView*W;}', R3_HEAD_GLSL + 'out vec4 o;void main(){o=vec4(1.);}'],
+  set:[R3_HEAD_GLSL + `
+layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;layout(location=2) in vec3 aC;layout(location=3) in vec3 aU;
+uniform mat4 uModel,uView;uniform float uTime,uCheer;out vec3 vW,vN,vC,vU;
+void main(){vec4 W=uModel*vec4(aP,1.);if(aU.z>.5&&aU.z<1.5)W.y+=(max(0.,sin(uTime*(8.+3.*aC.x)+aC.x*40.))*.26*uCheer+sin(uTime*1.3+aC.x*50.)*.018);
+ vW=W.xyz;vN=mat3(uModel)*aN;vC=aC;vU=aU;gl_Position=uView*W;}`,
+  R3_HEAD_GLSL + R3_LIGHT + `
+in vec3 vW,vN,vC,vU;out vec4 o;uniform sampler2D uSet;uniform vec3 uStand;uniform float uGloss;
+void main(){vec3 n=normalize(vN),c;
+ if(vU.z>1.5&&vU.z<2.5){o=vec4(tone(vC*1.5),1.);return;}
+ if(vU.z>.5){vec4 t=texture(uSet,vU.xy);if(t.a<.42)discard;c=t.rgb*(vU.z<1.5?vC.y:1.)*uStand;if(vU.z>3.5)c=t.rgb*(uSky*.75+uSunC*.6);}
+ else{float d=max(0.,dot(n,uSun));vec3 V=normalize(uEye-vW);c=vC*(mix(uBounce,uSky,n.y*.5+.5)+uSunC*d);c+=uSunC*pow(max(dot(n,normalize(uSun+V)),0.),40.)*uGloss;}
+ o=vec4(tone(haze(c,vW)),1.);}`],
+  setShade:[R3_HEAD_GLSL + 'layout(location=0) in vec3 aP;uniform mat4 uModel,uView;void main(){gl_Position=uView*uModel*vec4(aP,1.);}', R3_HEAD_GLSL + 'out vec4 o;void main(){o=vec4(1.);}'],
+  turf:[R3_HEAD_GLSL + 'layout(location=0) in vec2 aP;uniform mat4 uView;out vec3 vW;void main(){vW=vec3(aP.x,0.,aP.y);gl_Position=uView*vec4(vW,1.);}',
+  R3_HEAD_GLSL + R3_NOISE + R3_LIGHT + `
+in vec3 vW;out vec4 o;uniform sampler2D uTurf;uniform float uHas,uRain,uNight,uClub;uniform vec3 uEnd0,uEnd1;
+float ln(float d,float w,float f){return clamp((w-abs(d))/f+.5,0.,1.)*min(1.,3.*w/f);}
+void main(){
+ vec2 p=vW.xz,f=max(fwidth(p),vec2(1e-4));vec3 V=normalize(uEye-vW);float dist=length(uEye-vW),px=max(f.x,f.y);
+ float far=0.;bool on=p.x>=0.&&p.x<=120.&&p.y>=0.&&p.y<=70.;
+ vec3 c=mix(vec3(.040,.135,.036),vec3(.036,.062,.036),uRain);if(uNight>.5)c=vec3(.017,.105,.036);
+ float band=mod(floor(p.x/5.),2.)*2.-1.;
+ if(uHas>.5){vec3 t=texture(uTurf,clamp(p/vec2(120.,70.),.001,.999)).rgb;c=on?t:mix(t,c,.55)*.86;}else c*=1.+.12*band;
+ c*=1.+band*.13*dot(normalize(V.xz+1e-4),vec2(1.,0.))*(1.-uRain*.5);
+ float k=1.-smoothstep(.004,.05,px),k2=1.-smoothstep(.02,.22,px);
+ float a=n2(p*vec2(46.,120.)),b=n2(p*vec2(130.,52.)+7.),e=n2(p*9.);c*=1.+k*((a+b-1.)*.62)+k2*(e-.5)*.26;c+=k*vec3(.03,.05,.008)*smoothstep(.70,1.,a*b*1.6);
+ if(!on){float d=max(max(-p.x,p.x-120.),max(-p.y,p.y-70.));if(uClub<.5)c=mix(c,vec3(.050,.056,.060),smoothstep(3.7,3.9,d));far=smoothstep(8.,22.,d);if(uClub<.5)c=mix(c,uFogC*.42,far);}
+ else{if(p.x<10.)c=mix(c,uEnd0*.5,.14);if(p.x>110.)c=mix(c,uEnd1*.5,.14);}
+ float w=0.;
+ if(p.x>-.2&&p.x<120.2&&p.y>-.2&&p.y<70.2){
+  w=max(ln(p.y,.055,f.y),ln(p.y-70.,.055,f.y));
+  w=max(w,max(max(ln(p.x,.055,f.x),ln(p.x-120.,.055,f.x)),max(ln(p.x-10.,.06,f.x),ln(p.x-110.,.06,f.x))));
+  w=max(w,max(ln(p.x-60.,.055,f.x),max(ln(p.x-32.,.055,f.x),ln(p.x-88.,.055,f.x))));
+  float dy=step(mod(p.y,5.),2.),dx=step(mod(p.x,5.),1.)*step(10.,p.x)*step(p.x,110.);
+  w=max(w,dy*max(max(ln(p.x-15.,.045,f.x),ln(p.x-105.,.045,f.x)),max(ln(p.x-50.,.045,f.x),ln(p.x-70.,.045,f.x))));
+  w=max(w,dx*max(max(ln(p.y-5.,.04,f.y),ln(p.y-65.,.04,f.y)),max(ln(p.y-15.,.04,f.y),ln(p.y-55.,.04,f.y))));}
+ c=mix(c,vec3(.80,.82,.76)*(uNight>.5?.72:1.),w*(.88-.35*k*b));
+ float s=mix(1.,lit(vW,vec3(0.,1.,0.)),uShade);
+ c*=uSky*1.08+uSunC*.58*s;
+ float fr=pow(1.-max(V.y,0.),5.);c+=uSky*fr*(.10+.10*uRain*(1.-far)+.16*uNight);
+ if(uRain>.5&&far<.5){float pud=smoothstep(.60,.80,n2(p*.55)+.24*n2(p*3.1));c=mix(c,uSky*.62,pud*(.07+.30*fr));}
+ o=vec4(tone(haze(c,vW)),1.);}`],
+  blob:[R3_HEAD_GLSL + 'layout(location=0) in vec2 aP;uniform mat4 uView;uniform vec4 uAt;uniform vec2 uWay;out vec2 vP;void main(){vP=aP;vec2 q=aP*uAt.zw;gl_Position=uView*vec4(uAt.x+q.x*uWay.x-q.y*uWay.y,.012,uAt.y+q.x*uWay.y+q.y*uWay.x,1.);}',
+  R3_HEAD_GLSL + 'in vec2 vP;out vec4 o;uniform float uDark;void main(){float d=length(vP);o=vec4(0.,.012,.008,uDark*pow(max(0.,1.-d),1.4));}'],
+  cue:[R3_HEAD_GLSL + 'layout(location=0) in vec2 aP;uniform mat4 uAt;void main(){vec2 q=aP*.5+.5;gl_Position=mix(mix(uAt[0],uAt[1],q.x),mix(uAt[3],uAt[2],q.x),q.y);}',
+  R3_HEAD_GLSL + `out vec4 o;uniform vec4 uRing,uFill,uInk;uniform float uWide;
+void main(){float a=uFill.a,b=0.;if(uRing.z>0.){vec2 q=(gl_FragCoord.xy-uRing.xy)/uRing.zw;float l=max(length(q),1e-4),d=(l-1.)*l/max(length(q/uRing.zw),1e-6);a*=clamp(.5-d,0.,1.);b=uInk.a*clamp(uWide+.5-abs(d),0.,1.);}
+ float t=a*(1.-b)+b;if(t<.002)discard;o=vec4((uFill.rgb*a*(1.-b)+uInk.rgb*b)/t,t);}`],
+  sky:[R3_HEAD_GLSL + 'layout(location=0) in vec2 aP;out vec2 vP;void main(){vP=aP;gl_Position=vec4(aP,.99999,1.);}',
+  R3_HEAD_GLSL + R3_NOISE + `in vec2 vP;out vec4 o;uniform vec3 uF,uR,uU,uTop,uLow;uniform float uCloud;
+void main(){vec3 d=normalize(uF+vP.x*uR+vP.y*uU);float h=max(0.,d.y);vec3 c=mix(uLow,uTop,pow(min(1.,h*1.7),.62));
+ if(uCloud>0.&&d.y>.02){vec2 q=d.xz/(d.y+.12)*1.5;float n=n2(q)*.5+n2(q*2.1+3.)*.27+n2(q*4.3+9.)*.15+n2(q*8.7)*.08;c=mix(c,vec3(1.,.99,.97),smoothstep(.50,.78,n)*uCloud*smoothstep(.02,.22,d.y));}
+ o=vec4(c+(h2(gl_FragCoord.xy)-.5)/255.,1.);}`],
+  glow:[R3_HEAD_GLSL + 'layout(location=0) in vec2 aP;uniform mat4 uView;uniform vec3 uAt,uR,uU;uniform float uSize;out vec2 vP;void main(){vP=aP;gl_Position=uView*vec4(uAt+(uR*aP.x+uU*aP.y)*uSize,1.);}',
+  R3_HEAD_GLSL + 'in vec2 vP;out vec4 o;uniform float uPower;void main(){float d=length(vP),g=pow(max(0.,1.-d),2.6)*.62+smoothstep(.17,.05,d)*.9;g+=.16*pow(max(0.,1.-abs(vP.y)*9.),2.)*max(0.,1.-abs(vP.x));o=vec4(vec3(.80,.91,1.)*g*uPower,1.);}'],
+};
+function r3Program(gl, [vs, fs]) {
+  const p = gl.createProgram(), part = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(p, s); return s; };
+  const parts = [part(gl.VERTEX_SHADER, vs), part(gl.FRAGMENT_SHADER, fs)];
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('3D replay shader: ' + (parts.map(s => gl.getShaderInfoLog(s)).filter(Boolean).join(' ') || gl.getProgramInfoLog(p)));
+  const at = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+  for (let i = 0; i < n; i++) { const name = gl.getActiveUniform(p, i).name.replace('[0]', ''); at[name] = gl.getUniformLocation(p, name); }
+  return { p, at };
+}
+
+/* ---------- the ground ----------
+   Twelve floats a corner: place, normal, colour, then where it is on the picture sheet and what it is: 0 painted, 1 a row of the crowd, 2 a light, 3 a board, 4 a tree. */
+const r3Set = () => ({ d:[], n:0 });
+function r3Quad(m, pts, nor, col, uv = null, kind = 0) {
+  const at = uv || [0, 0, 0, 0, 0, 0, 0, 0];
+  for (const i of [0, 1, 2, 0, 2, 3]) { m.d.push(...pts[i], ...nor, ...col, at[2*i], at[2*i+1], kind); m.n++; }
+}
+function r3Pole(m, x, z, y0, y1, r, col, sides = 10, along = null) {   // an upright, or a bar from x, z to along
+  for (let i = 0; i < sides; i++) {
+    const a = 2*Math.PI*i/sides, b = 2*Math.PI*(i + 1)/sides, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b), mid = [Math.cos((a + b)/2), Math.sin((a + b)/2)];
+    if (along) r3Quad(m, [[x + ca*r, y0 + sa*r, z], [x + cb*r, y0 + sb*r, z], [x + cb*r, y0 + sb*r, along], [x + ca*r, y0 + sa*r, along]], [mid[0], mid[1], 0], col);
+    else {
+      r3Quad(m, [[x + ca*r, y0, z + sa*r], [x + cb*r, y0, z + sb*r], [x + cb*r, y1, z + sb*r], [x + ca*r, y1, z + sa*r]], [mid[0], 0, mid[1]], col);
+      r3Quad(m, [[x, y1, z], [x + ca*r, y1, z + sa*r], [x + cb*r, y1, z + sb*r], [x, y1, z]], [0, 1, 0], col);
+    }
+  }
+}
+const R3_SHEET = 1024;
+function r3SetPicture(night) {                              // the crowd in eight rows, the boards, the trees: made here, from the match's own colours and a fixed hash
+  const c = document.createElement('canvas'), S = R3_SHEET;
+  c.width = c.height = S;
+  const g = c.getContext('2d'), home = M.kit[0].fill, away = M.kit[1].fill, plain = ['#60584c', '#943526', '#466084', '#cbc9b9', '#506455', '#333c46', '#996e3d', '#192e45', '#d8d2c2', '#7a3b52'];
+  g.clearRect(0, 0, S, S);
+  const dot = (x, y, a, b) => { g.beginPath(); g.ellipse(x, y, a, b, 0, 0, 7); g.fill(); };
+  for (let row = 0; row < 8; row++) for (let i = 0; i < 32; i++) {
+    const h = k => r3Hash(i*7 + k*131, row*53 + 900 + k);
+    if (i === 0 || h(1) < (row > 5 ? 0.48 : 0.06)) continue;  // the first place in every row is the aisle; the last two rows are a thin crowd
+    const x = i*32 + 16 + (h(2) - 0.5)*5, top = row*64 + 9 + h(3)*9, side = row < 3 ? home : row < 6 ? away : h(4) < 0.5 ? home : away, fan = h(5) < (row > 5 ? 0.4 : 0.6);
+    const coat = fan ? side : plain[Math.floor(h(6)*plain.length)], skin = LOOK_SKIN[Math.floor(h(7)*6)], hair = LOOK_HAIR[Math.floor(h(8)*6)], up = h(9) > 0.72;
+    g.fillStyle = coat; g.beginPath(); g.moveTo(x - 13, row*64 + 63); g.lineTo(x - 12, top + 27); g.quadraticCurveTo(x - 11, top + 18, x - 4, top + 17); g.lineTo(x + 4, top + 17); g.quadraticCurveTo(x + 11, top + 18, x + 12, top + 27); g.lineTo(x + 13, row*64 + 63); g.fill();
+    if (up) { g.strokeStyle = coat; g.lineWidth = 5; g.lineCap = 'round'; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(x + s*10, top + 22); g.lineTo(x + s*13, Math.max(row*64 + 4, top - 2)); g.stroke(); g.fillStyle = skin; dot(x + s*13, Math.max(row*64 + 4, top - 3), 2.6, 2.6); } }
+    else if (fan && h(10) > 0.55) { g.fillStyle = '#f1eee4'; g.fillRect(x - 9, top + 17, 18, 4); }   // a scarf
+    g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(x - 13, row*64 + 52, 26, 12);
+    g.fillStyle = skin; dot(x, top + 9, 6.6, 7.6);
+    g.fillStyle = h(11) > 0.8 ? side : hair; g.beginPath(); g.ellipse(x, top + 6.5, 7.2, 6.6, 0, Math.PI, 0); g.fill();
+  }
+  // the boards, four metres each: the game's own name, and stripes in the two sides' colours. No brand, real or made up
+  for (let i = 0; i < 4; i++) {
+    const x = i*256, y = 512;
+    g.fillStyle = i === 1 ? home : i === 3 ? away : i ? '#122338' : '#0f1c2b'; g.fillRect(x, y, 256, 64);
+    g.fillStyle = 'rgba(255,255,255,.14)'; g.fillRect(x, y, 256, 3); g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(x, y + 58, 256, 6); g.fillRect(x + 254, y, 2, 64);
+    if (i%2) { const ink = luma(i === 1 ? home : away) > 0.55 ? '#14202e' : '#f1eee4'; g.strokeStyle = ink; g.lineWidth = 9; g.lineCap = 'butt'; for (let k = 0; k < 6; k++) { g.beginPath(); g.moveTo(x + 52 + k*28, y + 49); g.lineTo(x + 68 + k*28, y + 30); g.lineTo(x + 52 + k*28, y + 11); g.stroke(); } }
+    else { g.fillStyle = i ? '#f1eee4' : '#ffcf3d'; g.font = "900 42px 'Big Shoulders Display', Impact, sans-serif"; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('TRY LINE RUGBY', x + 127, y + 32, 226); }
+  }
+  // four trees for the club ground
+  const greens = night ? ['#0e2022', '#142b2b', '#1b3633'] : ['#20391f', '#2f5230', '#4a7340'];
+  for (let i = 0; i < 4; i++) {
+    const x = i*256 + 128, y = 1020;
+    g.fillStyle = night ? '#1a1a18' : '#4a3a2a'; g.fillRect(x - 9, y - 130, 18, 130);
+    for (let layer = 0; layer < 3; layer++) { g.fillStyle = greens[layer]; for (let k = 0; k < 26; k++) { const a = r3Hash(k, i*9 + layer + 40)*6.283, r = Math.sqrt(r3Hash(k + 60, i*9 + layer)), R = 26 - layer*5 + 14*r3Hash(k, 77 + i); dot(x + Math.cos(a)*r*86 - layer*8, y - 215 + Math.sin(a)*r*118 - layer*12, R, R*0.86); } }
+  }
+  return c;
+}
+function r3Ground(venue, night) {
+  const m = r3Set(), S = R3_SHEET, club = venue === 'club', county = venue === 'county', dark = night ? [0.018, 0.026, 0.036] : [0.034, 0.046, 0.062], steel = [0.10, 0.13, 0.16], pale = [0.55, 0.58, 0.60], L = [];
+  // one side of the ground: a place `along` it, `out` metres behind the boards. Its rows meet the next side's at the corner
+  const sides = [
+    { at:(a, o, h) => [a, h, -4 - o], nor:[0, 0, 1], a0:-4, a1:124, far:true }, { at:(a, o, h) => [a, h, 74 + o], nor:[0, 0, -1], a0:-4, a1:124 },
+    { at:(a, o, h) => [-4 - o, h, a], nor:[1, 0, 0], a0:-4, a1:74, end:true }, { at:(a, o, h) => [124 + o, h, a], nor:[-1, 0, 0], a0:-4, a1:74, end:true },
+  ];
+  const flat = (s, a0, a1, o0, h0, o1, h1, col, nor = s.nor, mitre = true) => { const k = mitre ? 1 : 0; r3Quad(m, [s.at(a0 - o0*k, o0, h0), s.at(a1 + o0*k, o0, h0), s.at(a1 + o1*k, o1, h1), s.at(a0 - o1*k, o1, h1)], nor, col); };
+  const crowd = (s, o, h, i, light, thin, mitre = true) => {
+    const a0 = s.a0 - (mitre ? o : 0), a1 = s.a1 + (mitre ? o : 0), mid = (s.a0 + s.a1)/2;
+    for (let a = Math.floor(a0/8)*8; a < a1; a += 8) {
+      const x0 = Math.max(a0, a), x1 = Math.min(a1, a + 8); if (x1 - x0 < 0.05) continue;
+      const key = r3Hash(Math.round(a) + 400, i*17 + (s.end ? 7 : 3)), homeSide = s.end ? s.nor[0] > 0 : (a + 4 < mid), row = thin ? 6 + (key > 0.5 ? 1 : 0) : (homeSide ? 0 : 3) + Math.floor(key*2.999);
+      const u0 = x0/16, u1 = x1/16, v0 = (row*64 + 1)/S, v1 = (row*64 + 62.5)/S;
+      r3Quad(m, [s.at(x0, o, h), s.at(x1, o, h), s.at(x1, o, h + 1), s.at(x0, o, h + 1)], s.nor, [key, light*(0.88 + 0.24*r3Hash(i, Math.round(a) + 90)), 0], [u0, v1, u1, v1, u1, v0, u0, v0], 1);
+    }
+  };
+  const boards = (s, step) => { for (let a = s.a0, k = 0; a < s.a1 - 0.1; a += 4, k++) if (k%step === 0) { const a1 = Math.min(s.a1, a + 4), i = Math.floor(k/step)%4, u0 = (i*256 + 1)/S, u1 = (i*256 + 255*(a1 - a)/4)/S, back = s.nor[2] > 0 || s.nor[0] < 0; r3Quad(m, [s.at(a, 0, 0.04), s.at(a1, 0, 0.04), s.at(a1, 0, 1), s.at(a, 0, 1)], s.nor, [1, 1, 1], back ? [u0, 575/S, u1, 575/S, u1, 513/S, u0, 513/S] : [u1, 575/S, u0, 575/S, u0, 513/S, u1, 513/S], 3); } };
+  for (const s of sides) {
+    if (!club) boards(s, 1); else boards(s, 5);
+    if (club) {                                             // a rail, one thin line of people behind it, trees, and a pavilion on the far side
+      flat(s, s.a0, s.a1, 0.3, 1.02, 0.3, 1.09, pale);
+      for (let a = s.a0; a <= s.a1; a += 4) { const p = s.at(a, 0.3, 0); r3Pole(m, p[0], p[2], 0, 1.05, 0.035, pale, 5); }
+      crowd(s, 1.0, 0.72, 1, 1, true, false); if (!s.end) crowd(s, 1.9, 0.86, 2, 0.92, true, false);
+      for (let a = s.a0 - 22, k = 0; a < s.a1 + 22; a += 6.4, k++) for (const row of [0, 1]) {
+        const o = 15 + row*6 + 3*r3Hash(k, 31 + row), b = a + 3*r3Hash(k, 71 + row), i = Math.floor(4*r3Hash(k, 11 + row)), w = 4.4 + 1.2*r3Hash(k, 5), h = (9.5 + 4*r3Hash(k, 15 + row))*(1 + row*0.15);
+        if (s.far && !row && Math.abs(b - 60) < 19) continue;
+        r3Quad(m, [s.at(b - w, o, -0.3), s.at(b + w, o, -0.3), s.at(b + w, o, h), s.at(b - w, o, h)], s.nor, [1, 1, 1], [i/4 + 0.002, 0.998, i/4 + 0.248, 0.998, i/4 + 0.248, 0.627, i/4 + 0.002, 0.627], 4);
+      }
+      if (s.far) {
+        const wall = night ? [0.09, 0.10, 0.12] : [0.46, 0.40, 0.29], roof = [0.06, 0.075, 0.085], z = -4 - 9;
+        r3Quad(m, [[46, 0, z], [74, 0, z], [74, 4.2, z], [46, 4.2, z]], [0, 0, 1], wall);
+        r3Quad(m, [[45, 4.1, z + 2.4], [75, 4.1, z + 2.4], [70, 7.4, z - 4], [50, 7.4, z - 4]], [0, 0.8, 0.6], roof);
+        r3Quad(m, [[45, 3.8, z + 2.42], [75, 3.8, z + 2.42], [75, 4.15, z + 2.42], [45, 4.15, z + 2.42]], [0, 0, 1], pale);
+        for (let x = 46.4; x <= 73.7; x += 3.03) r3Pole(m, x, z + 2.3, 0, 3.9, 0.07, pale, 6);
+        for (let x = 48; x < 73; x += 3.03) r3Quad(m, [[x, 1, z + 0.03], [x + 1.7, 1, z + 0.03], [x + 1.7, 2.8, z + 0.03], [x, 2.8, z + 0.03]], [0, 0, 1], night ? [1, 0.72, 0.36] : [0.05, 0.075, 0.085], null, night ? 2 : 0);
+      }
+      continue;
+    }
+    const rows = county ? (s.end ? 4 : 12) : 14, o0 = 2.4, h0 = 1.0, dO = 0.82, dH = county && s.end ? 0.3 : 0.44, top = o0 + dO*rows, high = h0 + dH*rows, full = !county;
+    flat(s, s.a0, s.a1, 2.0, 0, 2.0, h0, steel, s.nor, full);
+    flat(s, s.a0, s.a1, 2.0, h0 - 0.02, top, high - 0.02, dark, [0, 1, 0], full);
+    for (let i = 0; i < rows; i++) crowd(s, o0 + dO*i + 0.25, h0 + dH*i, i, county ? 1 : 1 - 0.018*i, county && s.end, full);
+    if (county) {
+      flat(s, s.a0, s.a1, top, 0, top, s.end ? high + 1.2 : 10, dark, s.nor, false);
+      if (!s.end) { flat(s, s.a0, s.a1, 3.2, 9.4, top + 0.6, 10.4, dark, [0, -1, 0], false); flat(s, s.a0, s.a1, 3.2, 9.3, 3.2, 10.0, pale, s.nor, false); for (let a = s.a0 + 4; a < s.a1; a += 20) { const p = s.at(a, 4.2, 0); r3Pole(m, p[0], p[2], 0, 9.5, 0.12, steel, 6); } }
+      continue;
+    }
+    // the upper tier over the back of the lower one, its front in the two sides' colours, and the roof
+    const u0 = top - 2.2, v0 = high + 2.9, uO = 0.80, uH = 0.60, n = 14, back = u0 + uO*n + 0.6;
+    flat(s, s.a0, s.a1, u0, high + 1.5, top + 2, high + 1.5, dark, [0, -1, 0]);
+    const mid = (s.a0 + s.a1)/2, edge = t => [s.at(s.a0 - u0, u0, t), s.at(mid, u0, t), s.at(s.a1 + u0, u0, t)], lo = edge(high + 1.5), hi = edge(v0 + 0.1), kits = s.end ? (s.nor[0] > 0 ? [0, 0] : [1, 1]) : [0, 1];
+    for (const k of [0, 1]) r3Quad(m, [lo[k], lo[k+1], hi[k+1], hi[k]], s.nor, r3Hex(M.kit[kits[k]].fill).map(v => 0.02 + v*0.55));
+    flat(s, s.a0, s.a1, u0, v0 + 0.1, u0, v0 + 0.22, pale);
+    flat(s, s.a0, s.a1, u0, v0 - 0.02, back, v0 + uH*n, dark, [0, 1, 0]);
+    for (let i = 0; i < n; i++) crowd(s, u0 + uO*i + 0.3, v0 + uH*i, i + 20, 0.86 - 0.030*i, false);
+    const rh = v0 + uH*n + 3.4, rf = u0 - 3.5;
+    flat(s, s.a0, s.a1, back, 0, back, rh, dark);
+    flat(s, s.a0, s.a1, rf, rh + 1.6, back, rh, dark, [0, -1, 0]); flat(s, s.a0, s.a1, rf, rh + 1.5, rf, rh + 2.5, [0.30, 0.34, 0.37]);
+    flat(s, s.a0, s.a1, rf - 0.02, rh + 1.62, rf - 0.02, rh + 1.86, night ? [0.85, 0.95, 1] : [0.42, 0.46, 0.49], s.nor, true); if (night) for (let i = m.n - 6; i < m.n; i++) m.d[i*12 + 11] = 2;
+    if (night) for (let a = s.a0 + 6; a < s.a1; a += 14.5) L.push([...s.at(a, rf - 0.1, rh + 1.7), 5.2]);
+  }
+  if (night && venue !== 'international') for (const [x, z] of [[-12, -12], [132, -12], [-12, 82], [132, 82]]) {   // a pylon at each corner
+    r3Pole(m, x, z, 0, 27, 0.28, steel, 6); L.push([x, 28, z, 11]);
+    const y = [Math.sign(60 - x)*0.5, 0, Math.sign(35 - z)*0.86], r = [y[2], 0, -y[0]];
+    r3Quad(m, [[-2.4, 26], [2.4, 26], [2.4, 30], [-2.4, 30]].map(([a, h]) => [x + r[0]*a, h, z + r[2]*a]), y, [0.9, 0.97, 1], null, 2);
+  }
+  const stand = m.n, white = [0.86, 0.87, 0.82];             // the posts and flags after the stands: they throw shadows, the stands do not
+  for (const x of [10, 110]) {
+    for (const y of [KICK.upL, KICK.upR]) {
+      r3Pole(m, x, y, 0, KICK.upH, 0.065, white, 12); r3Pole(m, x, y, 0, 1.8, 0.29, r3Hex(C.pad), 18);
+      r3Pole(m, x, y, 1.62, 1.72, 0.296, r3Hex(C.ctrl), 18); r3Pole(m, x, y, 0.12, 0.2, 0.296, r3Hex(C.ctrl), 18);
+    }
+    r3Pole(m, x, KICK.upL, KICK.bar, 0, 0.06, white, 10, KICK.upR);
+  }
+  for (const x of [0, 10, 110, 120]) for (const y of [-0.35, 70.35]) {
+    r3Pole(m, x, y, 0, 1.45, 0.022, white, 6);
+    const c = r3Hex(x === 10 || x === 110 ? C.ctrl : M.kit[x < 60 ? 0 : 1].fill), w = 0.46, s = y < 0 ? -1 : 1;
+    r3Quad(m, [[x, 1.08, y], [x + w*0.5, 1.10, y + s*0.06], [x + w*0.5, 1.42, y + s*0.06], [x, 1.44, y]], [0, 0.2, -s], c); r3Quad(m, [[x + w*0.5, 1.10, y + s*0.06], [x + w, 1.07, y + s*0.01], [x + w, 1.40, y + s*0.01], [x + w*0.5, 1.42, y + s*0.06]], [0.3, 0.2, -s], c);
+  }
+  return { data:new Float32Array(m.d), stand, count:m.n, lights:L };
+}
+function r3BallMesh() {                                     // a rugby ball along x, in the Locker's colours or the match ball's
+  const m = r3Set(), look = lockerBall(), fill = r3Hex(look ? look.fill : '#f6f3ea'), ink = r3Hex(look ? look.line : '#1b2747'), band = look?.band && r3Hex(look.band), bow = look?.rainbow && LOCKER_RAINBOW.map(r3Hex), nu = 28, nv = 24, A = 0.158, R = 0.102;
+  const at = (i, j) => { const a = Math.PI*i/nv, b = 2*Math.PI*j/nu, r = Math.sin(a)**0.88; return [-A*Math.cos(a), R*r*Math.cos(b), R*r*Math.sin(b)]; };
+  for (let i = 0; i < nv; i++) for (let j = 0; j < nu; j++) {
+    const t = (i + 0.5)/nv, s = Math.abs(t - 0.5)*2, seam = j%7 === 0;
+    let c = bow ? bow[Math.min(bow.length - 1, Math.floor(t*bow.length))] : band ? (s > 0.42 && s < 0.68 ? band : fill) : (s > 0.62 && s < 0.74) || s > 0.93 ? (look ? ink : r3Hex(C.ctrl)) : fill;
+    if (!look && s > 0.74 && s < 0.93) c = ink;
+    if (seam && s < 0.92) c = c.map((v, k) => v*0.72 + ink[k]*0.1);
+    if (j === 3 && s < 0.34) c = i%2 ? r3Hex('#fffdf6') : ink;   // the laces
+    const p = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)], q = [0, 1, 2].map(k => (p[0][k] + p[1][k] + p[2][k] + p[3][k])/4);
+    r3Quad(m, p, r3Unit([q[0]/(A*A), q[1]/(R*R), q[2]/(R*R)]), c);
+  }
+  return new Float32Array(m.d);
+}
+
+/* ---------- opening, filling and closing the stage ---------- */
+function r3Fail(why) { R3.why = String(why && why.message || why); R3.off = true; r3Close(); return false; }
+function r3Close() {
+  const gl = R3.gl;
+  clearTimeout(R3.rest); R3.rest = 0;
+  if (!gl) return;
+  R3.gl = null; R3.stage = null; R3.making = null;
+  try { gl.getExtension('WEBGL_lose_context')?.loseContext(); } catch (e) { /* it has gone already */ }
+  if (R3.canvas) R3.canvas.width = R3.canvas.height = 1;
+  R3.canvas = null;
+}
+function r3Rest() {                                         // the watcher has gone back to the break: keep it all for the next clip, then let the memory go
+  clearTimeout(R3.rest);
+  R3.last = 0;
+  if (R3.gl) R3.lost = 0;                                   // it saw a clip out, so it is no failing one
+  if (R3.gl) R3.rest = setTimeout(() => { if (!dayWatching() && !s3Keeps()) r3Close(); }, REPLAY3D.rest);
+}
+function r3Open() {
+  if (R3.gl) return true;
+  if (R3.off || typeof WebGL2RenderingContext === 'undefined') return false;
+  const canvas = document.createElement('canvas'), gl = canvas.getContext('webgl2', { alpha:false, antialias:true, depth:true, stencil:false, powerPreference:'high-performance' });
+  if (!gl) return r3Fail('no WebGL 2');
+  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); if (R3.gl !== gl) return; R3.gl = null; R3.canvas = null; R3.stage = null; if ((dayWatching() || s3Busy()) && ++R3.lost > 2) R3.off = true; });   // a phone takes it back from an app in the background: only one lost under a clip counts
+  R3.gl = gl; R3.canvas = canvas; R3.scale = R3.scale || 0;
+  return true;
+}
+function r3Buffer(gl, data, sizes, index = null) {
+  const vao = gl.createVertexArray(), stride = sizes.reduce((a, b) => a + b, 0)*4;
+  gl.bindVertexArray(vao);
+  const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+  let at = 0; sizes.forEach((n, i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, stride, at); at += n*4; });
+  let ib = null;
+  if (index) { ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, index, gl.STATIC_DRAW); }
+  gl.bindVertexArray(null);
+  return { vao, buf, ib, n:index ? index.length : data.length/(stride/4) };
+}
+function r3Texture(gl, source, { wrap = false } = {}) {
+  const t = gl.createTexture(), any = gl.getExtension('EXT_texture_filter_anisotropic');
+  gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.SRGB8_ALPHA8, gl.RGBA, gl.UNSIGNED_BYTE, source);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap ? gl.REPEAT : gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  if (any) gl.texParameterf(gl.TEXTURE_2D, any.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(any.MAX_TEXTURE_MAX_ANISOTROPY_EXT) || 1));
+  return t;
+}
+function r3KitPicture() {                                   // both shirts laid flat, a metre across and from 0.9 to 1.5 m up: the same rule as every other drawing of them (kitPaint)
+  const c = document.createElement('canvas'), n = 256;
+  c.width = 2*n; c.height = n;
+  const g = c.getContext('2d'), im = g.createImageData(2*n, n);
+  for (const t of [0, 1]) {
+    const kit = kitOf(t), cols = [kit.shirt, kit.trim, kit.third || kit.trim].map(hexRgb);
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+      const x = ((i + 0.5)/n - 0.01)/0.98 - 0.5, k = kitPaint(kit.design, 1.5 - 0.6*(j + 0.5)/n, -x, -x, kit.third), at = 4*(j*2*n + t*n + i);
+      im.data.set(cols[k], at); im.data[at + 3] = 255;
+    }
+  }
+  g.putImageData(im, 0, 0);
+  return c;
+}
+function r3NumberPicture() {
+  const c = document.createElement('canvas'), n = 128;
+  c.width = c.height = 4*n;
+  const g = c.getContext('2d');
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.font = "900 118px 'Big Shoulders Display', Impact, sans-serif";
+  M.players.forEach((p, i) => {
+    if (i > 15) return;
+    const kit = kitOf(p.team), x = (i%4 + 0.5)*n, y = (Math.floor(i/4) + 0.54)*n, ink = luma(kit.shirt) > 0.6 ? '#1b2233' : '#f1eee4';
+    g.fillStyle = ink;                                       // a clear edge in the ink's own colour would halo: the cell starts as nothing
+    if (kit.hoops || kitPainted(kit)) { g.strokeStyle = kit.shirt; g.lineWidth = 18; g.strokeText(String(p.n), x, y); }
+    g.fillText(String(p.n), x, y);
+  });
+  return c;
+}
+const R3_SKIES = {
+  day:{ top:'#4f8fd0', low:'#cfe6f7', cloud:0.75, sun:[1.95, 1.76, 1.42], sky:[0.40, 0.50, 0.66], bounce:[0.17, 0.24, 0.11], fog:0.0010, shade:1, stand:[1.08, 1.08, 1.10], rim:0.5 },
+  rain:{ top:'#6f8794', low:'#b4c6c9', cloud:0, sun:[0.66, 0.70, 0.74], sky:[0.60, 0.67, 0.73], bounce:[0.15, 0.18, 0.13], fog:0.0029, shade:0.42, stand:[0.52, 0.57, 0.62], rim:0.5 },
+  night:{ top:'#040d1d', low:'#1d3350', cloud:0, sun:[1.55, 1.64, 1.76], sky:[0.27, 0.35, 0.50], bounce:[0.07, 0.13, 0.09], fog:0.0009, shade:0.8, stand:[0.30, 0.36, 0.48], rim:1.0 },
+};
+const R3_SHADOW = 1536;
+/* everything that stands still for a match in one weather: made once. All at once when a picture needs it now; or, as a match begins, a piece a
+   frame (s3Warm, src/scenes-3d.js), so that no frame waits for the whole of it. One begun that way is finished by whoever needs it first. */
+function r3Stage(shot) { const steps = r3StageSteps(shot); let s; do s = steps.next(); while (!s.done); return s.value; }
+function* r3StageSteps(shot) {
+  const begun = R3.making;
+  if (begun) { R3.making = null; if (begun.gl === R3.gl) { let s; do s = begun.steps.next(); while (!s.done); } }
+  const gl = R3.gl, venue = turfVenue(), key = [shot.weather, venue, M.kit[0].fill, M.kit[1].fill, lockerBall()?.id].join();
+  let s = R3.stage;
+  if (s && s.match === M && s.key === key) return s;
+  let programs = s && s.programs;
+  if (!programs) { programs = {}; for (const [k, v] of Object.entries(R3_SHADERS)) { programs[k] = r3Program(gl, v); yield; } }
+  if (s) { for (const t of [s.kit, s.num, s.set, s.turf]) if (t) gl.deleteTexture(t); for (const b of [s.ground, s.ball]) { gl.deleteVertexArray(b.vao); gl.deleteBuffer(b.buf); } }
+  const night = shot.weather === 'night', G = r3Ground(venue, night); yield;
+  const ground = r3Buffer(gl, G.data, [3, 3, 3, 3]), ball = r3Buffer(gl, r3BallMesh(), [3, 3, 3, 3]); yield;
+  const turf = turfImage(shot.weather); yield;
+  const grass = turf ? r3Texture(gl, turf) : null; yield;
+  const shirts = r3KitPicture(); yield;
+  const kit = r3Texture(gl, shirts), num = r3Texture(gl, r3NumberPicture()); yield;
+  const sheet = r3SetPicture(night); yield;
+  const set = r3Texture(gl, sheet, { wrap:true }); yield;
+  const next = { match:M, key, programs, venue, night, lights:G.lights, stand:G.stand, meshes:s ? s.meshes : new Map(),
+    ground, ball, kit, num, set, turf:grass };
+  next.sheet = s ? s.sheet : r3Buffer(gl, new Float32Array([-140, -140, 260, -140, 260, 210, -140, -140, 260, 210, -140, 210]), [2]);
+  next.square = s ? s.square : r3Buffer(gl, new Float32Array([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1]), [2]);
+  if (s) { next.shadow = s.shadow; next.shadowTo = s.shadowTo; }
+  else {
+    const t = next.shadow = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, R3_SHADOW, R3_SHADOW);
+    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE], [gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+    next.shadowTo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, next.shadowTo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, t, 0); gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE);
+    if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error('no shadow buffer');
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  }
+  next.men = M.players.map((p, i) => {
+    const look = lookOf(p), table = artColoursOf(kitOf(p.team, p), look), cols = new Float32Array(R3_PARTS.length*3);
+    R3_PARTS.forEach((k, j) => cols.set(r3Hex(table[k]), 3*j));
+    return { cols, hair:R3_STYLES[lookArtStyle(look.style)] || 'short', cell:[i%4, Math.floor(i/4)], seed:p.n*3.7 + p.team*31 };
+  });
+  return R3.stage = next;
+}
+function r3Mesh3(gl, stage, key, make) { let b = stage.meshes.get(key); if (!b) { const m = make(); stage.meshes.set(key, b = r3Buffer(gl, m.data, [3, 3, 4], m.index)); } return b; }
+
+/* ---------- a frame ---------- */
+const r3ModelOf = m => {                                    // the man's own space to the ground: x to his right, y ahead, z up, tipped into his turn
+  const c = Math.cos(m.yaw), s = Math.sin(m.yaw), b = Math.cos(m.bank), k = Math.sin(m.bank), w = m.sc*m.wide, h = m.sc;
+  return [-s*b*w, -k*w, c*b*w, 0, c*h, 0, s*h, 0, -s*k*h, b*h, c*k*h, 0, m.x, 0, m.y, 1];
+};
+const r3Point = (m, p) => [m[0]*p[0] + m[4]*p[1] + m[8]*p[2] + m[12], m[1]*p[0] + m[5]*p[1] + m[9]*p[2] + m[13], m[2]*p[0] + m[6]*p[1] + m[10]*p[2] + m[14]];
+function r3Stand(m) {                                       // a man's pose made into joints, and the places on him the ball and the camera ask for. lift: how far off the turf he is, on top of another man
+  const J = r3Solve(m.q, m.body, { bones:new Float32Array(R3_BONES.length*12), ball:null, head:null, chest:null });
+  m.q = null; m.bones = J.bones; m.model = r3ModelOf(m); if (m.lift) m.model[13] += m.lift;
+  m.hold = r3Point(m.model, J.ball); m.hold[1] = Math.max(0.105, m.hold[1]); m.head = r3Point(m.model, J.head); m.chest = r3Point(m.model, J.chest);
+  return m;
+}
+/* Everyone and the ball at one moment of a clip: numbers only, so the checks can read it. */
+function r3Scene(shot, progress) {
+  const s = r3Shot(shot), now = r3Clock(shot, s, progress), F = shot.frames, k = Math.min(s.n, Math.floor(now.at)), u = now.at - k, a = F[k], b = F[Math.min(s.n, k + 1)], ha = s.held[k], hb = s.held[Math.min(s.n, k + 1)];
+  const eyes = [a.x + (b.x - a.x)*u, a.y + (b.y - a.y)*u], men = [];
+  for (const T of s.tracks) {
+    const line = T.i === s.scorer && T.state[s.n] === 0 ? now.t - s.end + now.after : null;
+    men.push(r3Stand(r3Man(T, now.at, now.after, eyes, line, s.loose)));
+  }
+  // the ball: in the hands of whoever has it, on its recorded line when nobody does, and from one to the other in between
+  const from = (f, h) => (h >= 0 ? men[h].hold : [f.x, Math.max(0.105, f.z), f.y]), p = from(a, ha), q = from(b, hb), held = r3Smooth((ha >= 0 ? 1 - u : 0) + (hb >= 0 ? u : 0)), who = men[hb >= 0 ? hb : ha >= 0 ? ha : 0];
+  const ball = [0, 1, 2].map(i => p[i] + (q[i] - p[i])*u), grab = s.loose ? r3Smooth(now.after/0.2) : 0, M0 = who.model, right = r3Unit([M0[0], M0[1] + 0.12, M0[2]]);
+  if (grab) for (let i = 0; i < 3; i++) ball[i] += (men[s.scorer].hold[i] - ball[i])*grab;
+  let way = [b.x - a.x, (b.z - a.z), b.y - a.y];
+  if (hyp(way[0], way[1], way[2]) < 0.05) way = right;
+  way = r3Unit(way);
+  const spiral = a.pass || b.pass, tumble = spiral ? way : [way[0]*Math.cos(now.t*11), Math.sin(now.t*11), way[2]*Math.cos(now.t*11)];
+  const sign = r3Dot(right, tumble) < 0 ? -1 : 1, axis = r3Unit([0, 1, 2].map(i => right[i]*held + sign*tumble[i]*(1 - held) + 1e-4));
+  return { s, now, men, ball, axis, spin:spiral ? now.t*16*(1 - held) : 0, held };
+}
+// How solid a man is drawn. One about to walk into the lens is faded out: all but the men the picture is of (m.solid) and the scorer (keep). m.show is a scene's own say
+const r3Near = (m, eye, keep) => m.solid || m.track.i === keep ? 1 : (m.show ?? 1)*r3Smooth((hyp(m.chest[0] - eye[0], m.chest[1] - eye[1], m.chest[2] - eye[2]) - 1.3)/1.5);
+function r3BallModel(p, x, spin) {
+  const up = Math.abs(x[1]) > 0.95 ? [1, 0, 0] : [0, 1, 0], z = r3Unit(r3Cross(x, up)), y = r3Cross(z, x), c = Math.cos(spin), s = Math.sin(spin);
+  return [...x, 0, ...y.map((v, i) => v*c + z[i]*s), 0, ...z.map((v, i) => v*c - y[i]*s), 0, ...p, 1];
+}
+function r3Pace() {                                         // a slow phone gets a smaller picture, and one that is slow even then gets its 2D replay back
+  const now = performance.now(), gap = now - R3.last, first = !R3.last, G = R3.gaps;
+  R3.last = now;
+  if (first) { G.length = 0; return true; }
+  if (G.push(gap) < 15 && (G.length < 5 || G.reduce((a, b) => a + b, 0) < 1500)) return true;
+  const pace = G.sort((a, b) => a - b)[G.length >> 1];      // the middle one of fifteen (of five, when they are slow): one long gap while the shaders are made, or in another app, is not a slow phone
+  R3.gaps.length = 0; R3.pace = pace;
+  if (pace <= REPLAY3D.drop) return true;
+  if (pace > REPLAY3D.slow*3) return r3Fail('too slow: ' + Math.round(pace) + ' ms a frame');   // drawn without a graphics chip, say: no smaller picture would save it
+  if (R3.scale < R3_SCALES.length - 1) R3.scale++;
+  else if (pace > REPLAY3D.slow) return r3Fail('too slow: ' + Math.round(pace) + ' ms a frame');
+  return true;
+}
+function r3Paint(shot, progress) {
+  const scene = r3Scene(shot, progress), { s, now } = scene;
+  return r3PaintFrame(shot, { ...scene, cam:r3Camera(s, progress, now), way:[s.dir, s.path[0]], keep:s.scorer, time:now.t + now.after, cheer:shot.tackle ? 0.25 : r3Smooth((progress - 0.62)/0.2) });
+}
+/* The ring and the open lane of a close-up (duelCues, src/render-duels.js), pixel for pixel where the 2D one draws them, but at the depth of the turf
+   behind each pixel: so they lie on the grass, and whoever stands nearer covers them. The square is bound, and so is blending. A plane's depth on
+   the screen is a straight line from top to bottom: 1/z = -(f.y + up.y*Y)/height, then through the lens (r3Lens) */
+function r3Cue(gl, pr, set, { lane, ring }, cam, look, W, H) {
+  const [n, f] = R3_DEEP, tan = Math.tan(cam.fov/2), y0 = cam.shift ? cam.shift[1] : 0, k = W/V.W, up = 0.012, rgba = c => c ? [c[0]/255, c[1]/255, c[2]/255, c[3]] : [0, 0, 0, 0];
+  const at = (sx, sy) => { const y = 1 - 2*sy/V.H; return [2*sx/V.W - 1, y, (f + n)/(f - n) + 2*f*n/(f - n)*(look.f[1] + look.u[1]*(y - y0)*tan)/(cam.eye[1] - up), 1]; };
+  const lay = (pts, fill, ink, wide, on) => { set(pr, 'uAt', 'uniformMatrix4fv', false, pts.flat()); set(pr, 'uFill', 'uniform4fv', rgba(fill)); set(pr, 'uInk', 'uniform4fv', rgba(ink)); set(pr, 'uWide', 'uniform1f', wide*k/2); set(pr, 'uRing', 'uniform4fv', on); gl.drawArrays(gl.TRIANGLES, 0, 6); };
+  if (lane) lay(lane.pts.map(p => at(p.sx, p.sy)), lane.fill, null, 0, [0, 0, 0, 0]);
+  if (ring) { const { x, y, rx, ry } = ring, a = rx + ring.wide, b = ry + ring.wide; lay([at(x - a, y + b), at(x + a, y + b), at(x + a, y - b), at(x - a, y - b)], ring.fill, ring.ink, ring.wide, [x*k, (V.H - y)*H/V.H, rx*k, ry*H/V.H]); }
+}
+/* One picture of any moment: the men and the ball (as r3Scene gives them), cam (its shift, if any, slides the picture over the lens, in half screens), way (up the pitch, and the camera's side: where the sun is), keep
+   (the man who is never faded out; m.solid is another), time and cheer for the crowd. A replay's frame, or a close-up's (src/scenes-3d.js) */
+function r3PaintFrame(shot, scene) {
+  const gl = R3.gl, stage = r3Stage(shot), P = stage.programs, sky = R3_SKIES[shot.weather] || R3_SKIES.day, { men, cam } = scene;
+  const size = R3_SCALES[R3.scale]*Math.min(2, V.dpr), W = Math.max(2, Math.round(V.W*size)), H = Math.max(2, Math.round(V.H*size));
+  if (R3.canvas.width !== W || R3.canvas.height !== H) { R3.canvas.width = W; R3.canvas.height = H; }
+  const look = r3Look(cam.eye, cam.at), view = r3Times(r3Lens(cam.fov, W/H, ...R3_DEEP, cam.shift), look.m), tan = Math.tan(cam.fov/2);
+  // the sun is over the lens's shoulder and ahead of the attack, as a director picks his side: the scorer comes in with the light on his face
+  const [dir, side] = scene.way, sun = r3Unit(stage.night ? [0.42*dir, 1, 0.36*side] : [0.52*dir, 0.86, 0.46*side]), mid = [scene.ball[0]*0.7 + cam.at[0]*0.3, 0, scene.ball[2]*0.7 + cam.at[2]*0.3], reach = 15;
+  const sunView = r3Look([mid[0] + sun[0]*40, sun[1]*40, mid[2] + sun[2]*40], mid), sunM = r3Times(r3Box(reach, reach, 5, 80), sunView.m), cheer = scene.cheer;
+  const set = (pr, name, kind, ...v) => { const at = pr.at[name]; if (at !== undefined && at !== null) gl[kind](at, ...v); };
+  const light = pr => {
+    set(pr, 'uEye', 'uniform3fv', cam.eye); set(pr, 'uSun', 'uniform3fv', sun); set(pr, 'uSunC', 'uniform3fv', sky.sun); set(pr, 'uSky', 'uniform3fv', sky.sky); set(pr, 'uBounce', 'uniform3fv', sky.bounce);
+    set(pr, 'uFogC', 'uniform3fv', r3Hex(sky.low)); set(pr, 'uFog', 'uniform1f', sky.fog); set(pr, 'uShade', 'uniform1f', sky.shade); set(pr, 'uSunM', 'uniformMatrix4fv', false, sunM); set(pr, 'uShadow', 'uniform1i', 0);
+  };
+  const use = (pr, m) => { gl.useProgram(pr.p); set(pr, 'uView', 'uniformMatrix4fv', false, m); return pr; };
+  const bind = (unit, t) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); };
+  const one = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], ballM = r3BallModel(scene.ball, scene.axis, scene.spin);
+  const man = (pr, m) => {
+    set(pr, 'uModel', 'uniformMatrix4fv', false, m.model); set(pr, 'uBones', 'uniform4fv', m.bones);
+    for (const b of [r3Mesh3(gl, stage, m.body.key, () => r3BodyMesh(m.body)), r3Mesh3(gl, stage, 'hair.' + stage.men[m.track.i].hair, () => r3HairMesh(stage.men[m.track.i].hair))]) { gl.bindVertexArray(b.vao); gl.drawElements(gl.TRIANGLES, b.n, gl.UNSIGNED_SHORT, 0); }
+  };
+  gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LEQUAL);
+  // shadows first: who and what is near the ball, seen from the sun
+  bind(0, null);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, stage.shadowTo); gl.viewport(0, 0, R3_SHADOW, R3_SHADOW); gl.clear(gl.DEPTH_BUFFER_BIT);
+  gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 3);
+  let pr = use(P.manShade, sunM);
+  for (const m of men) if (hyp(m.x - mid[0], m.y - mid[2]) < reach*1.5) man(pr, m);
+  pr = use(P.setShade, sunM); set(pr, 'uModel', 'uniformMatrix4fv', false, one);
+  gl.bindVertexArray(stage.ground.vao); gl.drawArrays(gl.TRIANGLES, stage.stand, stage.ground.n - stage.stand);
+  set(pr, 'uModel', 'uniformMatrix4fv', false, ballM); gl.bindVertexArray(stage.ball.vao); gl.drawArrays(gl.TRIANGLES, 0, stage.ball.n);
+  gl.disable(gl.POLYGON_OFFSET_FILL);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  // the ground, then the men, then the sky where nothing stands
+  bind(0, stage.shadow); bind(1, stage.set); bind(2, stage.turf || stage.set); bind(3, stage.kit); bind(4, stage.num);
+  pr = use(P.man, view); light(pr); set(pr, 'uKit', 'uniform1i', 3); set(pr, 'uNum', 'uniform1i', 4); set(pr, 'uRim', 'uniform1f', sky.rim);
+  const ghosts = [], person = m => {
+    const k = stage.men[m.track.i], wear = shot.art[m.track.i]?.wearShot || 0;
+    set(pr, 'uCol', 'uniform3fv', k.cols); set(pr, 'uCell', 'uniform2fv', k.cell); set(pr, 'uTeam', 'uniform1f', m.track.p.team); set(pr, 'uSeed', 'uniform1f', k.seed);
+    set(pr, 'uMud', 'uniform1f', (wear & 7)/5*(shot.weather === 'rain' ? 0.8 : 0.5)); set(pr, 'uWet', 'uniform1f', (wear >> 3)/2); set(pr, 'uNear', 'uniform1f', m.near);
+    man(pr, m);
+  };
+  for (const m of men) {                                    // a man about to walk into the lens is faded out, last of all (below)
+    m.near = r3Near(m, cam.eye, scene.keep);
+    if (m.near >= 1) person(m); else if (m.near > 0.02) ghosts.push(m);
+  }
+  pr = use(P.set, view); light(pr); set(pr, 'uSet', 'uniform1i', 1); set(pr, 'uStand', 'uniform3fv', sky.stand); set(pr, 'uTime', 'uniform1f', RM ? 0 : scene.time); set(pr, 'uCheer', 'uniform1f', RM ? 0 : cheer);
+  set(pr, 'uGloss', 'uniform1f', 0.22); set(pr, 'uModel', 'uniformMatrix4fv', false, ballM); gl.bindVertexArray(stage.ball.vao); gl.drawArrays(gl.TRIANGLES, 0, stage.ball.n);
+  set(pr, 'uGloss', 'uniform1f', 0.04); set(pr, 'uModel', 'uniformMatrix4fv', false, one); gl.bindVertexArray(stage.ground.vao); gl.drawArrays(gl.TRIANGLES, 0, stage.ground.n);
+  pr = use(P.turf, view); light(pr); set(pr, 'uTurf', 'uniform1i', 2); set(pr, 'uHas', 'uniform1f', stage.turf ? 1 : 0); set(pr, 'uRain', 'uniform1f', shot.weather === 'rain' ? 1 : 0); set(pr, 'uNight', 'uniform1f', stage.night ? 1 : 0); set(pr, 'uClub', 'uniform1f', stage.venue === 'club' ? 1 : 0);
+  set(pr, 'uEnd0', 'uniform3fv', r3Hex(M.kit[0].fill)); set(pr, 'uEnd1', 'uniform3fv', r3Hex(M.kit[1].fill));
+  gl.bindVertexArray(stage.sheet.vao); gl.drawArrays(gl.TRIANGLES, 0, 6);
+  pr = use(P.sky, view); gl.depthMask(false);
+  { const [x, y] = cam.shift || [0, 0]; set(pr, 'uF', 'uniform3fv', look.f.map((v, i) => v - look.s[i]*x*tan*W/H - look.u[i]*y*tan)); } set(pr, 'uR', 'uniform3fv', look.s.map(v => v*tan*W/H)); set(pr, 'uU', 'uniform3fv', look.u.map(v => v*tan)); set(pr, 'uTop', 'uniform3fv', hexRgb(sky.top).map(v => v/255)); set(pr, 'uLow', 'uniform3fv', hexRgb(sky.low).map(v => v/255)); set(pr, 'uCloud', 'uniform1f', sky.cloud);
+  gl.bindVertexArray(stage.square.vao); gl.drawArrays(gl.TRIANGLES, 0, 6);
+  // soft dark under every man, near or far, and the glow of the lights
+  gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+  pr = use(P.blob, view);
+  const dark = (x, y, a, b, yaw, k) => { set(pr, 'uAt', 'uniform4f', x, y, a, b); set(pr, 'uWay', 'uniform2f', Math.cos(yaw), Math.sin(yaw)); set(pr, 'uDark', 'uniform1f', k); gl.drawArrays(gl.TRIANGLES, 0, 6); };
+  for (const m of men) dark(m.x, m.y, 0.62 + 0.55*m.down, 0.52, m.yaw, 0.44*m.near);
+  if (scene.held < 0.5) dark(scene.ball[0], scene.ball[2], 0.3, 0.24, 0, 0.5*clamp(1 - scene.ball[1]/7, 0.15, 1));
+  if (scene.cue) r3Cue(gl, use(P.cue, view), set, scene.cue, cam, look, W, H);
+  if (stage.night) {
+    gl.blendFunc(gl.ONE, gl.ONE); pr = use(P.glow, view); set(pr, 'uR', 'uniform3fv', look.s); set(pr, 'uU', 'uniform3fv', look.u);
+    for (const [x, y, z, r] of stage.lights) { set(pr, 'uAt', 'uniform3f', x, y, z); set(pr, 'uSize', 'uniform1f', r); set(pr, 'uPower', 'uniform1f', 0.8); gl.drawArrays(gl.TRIANGLES, 0, 6); }
+  }
+  gl.depthMask(true);
+  if (ghosts.length) {                                      // depth first, then colour, so a faded man is one picture and not his own insides
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(P.man.p); pr = P.man;
+    for (const m of ghosts) { gl.colorMask(false, false, false, false); person(m); gl.colorMask(true, true, true, true); person(m); }
+  }
+  gl.disable(gl.BLEND); gl.bindVertexArray(null);
+  return { cam, look };
+}
+/* The one door: draws a clip at a moment (0 to 1) and answers true, or draws nothing and answers false for the 2D replay to take over. */
+function r3Draw(progress, shot) {
+  if (!REPLAY3D.on || shot.kick || !(shot.frames?.length > 3) || M.players.length > 16 || !dayScenery() || !r3Open()) return false;
+  try {
+    if (!r3Pace()) return false;
+    const { look } = r3Paint(shot, progress), gl = R3.gl;
+    if (!gl || gl.isContextLost()) return false;
+    ctx.save();
+    try {
+      ctx.setTransform(V.dpr, 0, 0, V.dpr, 0, 0); ctx.globalAlpha = 1;
+      ctx.drawImage(R3.canvas, 0, 0, V.W, V.H);
+      const g = ctx.createRadialGradient(V.W/2, V.H*0.52, Math.min(V.W, V.H)*0.55, V.W/2, V.H*0.52, Math.max(V.W, V.H)*0.62);
+      g.addColorStop(0, 'rgba(3,12,18,0)'); g.addColorStop(1, 'rgba(3,12,18,.20)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, V.W, V.H);
+      if (shot.weather === 'rain' && !RM) { const l = hyp(look.s[0], look.s[2]) || 1; ctx.setLineDash([]); dayReplayRain({ W:V.W, H:V.H, r:{ x:look.s[0]/l, y:look.s[2]/l } }, r3Clock(shot, r3Shot(shot), progress).t, shot.wind); }
+    } finally { ctx.restore(); }
+    return true;
+  } catch (e) { const off = ++R3.lost > 2; r3Fail(e); R3.off = off; return false; }   // a context lost while the ground is being built throws here: it counts as one loss, and the third is the last
+}
+/* ---------- the close-ups in 3D (24 Dec 2026) ----------
+   The owner asked for the 3D drawing to be used for cut scenes through the match: the tackle, making space, and the ball won on the ground.
+   The four duels (Tackle, Get Past, Key Pass, Block) are drawn here with the 3D replay's men, ground and lights
+   (src/replay-3d-men.js, src/replay-3d.js), and a ruck that is stolen shows the man who stole it.
+   Drawing only. Where everyone is comes from duelPose, the 2D close-up's own rule, so what is seen is what the engine decided; the ring and the
+   open lane are the same shapes (duelCues), laid on the 3D grass. Until the press is judged the lens is the 2D one, so the ring is the size and in the place it
+   always was; after it the camera goes round to the hit. No random number is read: what makes one tackle unlike the next is where the two men
+   were (s3Seed), how the press was judged, and the side stepped.
+   The steal at a ruck is not a contest and takes no input: the engine has already turned the ball over. The world holds for it in real time, as for the
+   Big Hit's hit-stop, with no step of the match taken. Not in Kids or Minis, whose rucks stay as they were.
+   Without WebGL 2, on a slow phone, in Train Skills: the 2D close-up, and no ruck shown. SCENE3D.on = false is the game before this file. */
+const SCENE3D = { on:true, ruck:true, gap:45, kept:1, steal:1.95, clear:1.75 };   // gap: match seconds between two rucks shown. kept: how many held rucks a half are shown (every steal is, the gap allowing). steal, clear: seconds each is on the screen
+// SCENE3D_TUNE
+const S3 = { ruck:null, last:-1e9, half:0, kept:0, match:null, warm:null, steps:null, from:0, gl:null, at:0, cut:null };
+const s3Can = () => SCENE3D.on && REPLAY3D.on && !R3.off && !!M && !!dayCurrent() && M.players.length <= 16;
+const s3Keeps = () => SCENE3D.on && !!dayCurrent();         // a match being played keeps the 3D ground in memory between its close-ups
+const s3Busy = () => !!S3.ruck || !!M?.cut?.duel;
+
+/* ---------- the poses the replay has no need of ---------- */
+const s3ClipCache = new Map();
+function s3Clips(B) {
+  let c = s3ClipCache.get(B.key);
+  if (c) return c;
+  const { hx, sx } = B, hz = B.pivot, A = R3_ANKLE, z0 = R3_SHOULDER - 1.18, hug = { hand:r3Hug, elbow:R3_HUG_ELBOW };
+  const both = (f, l = f) => [f, [-l[0], ...l.slice(1)]], loose = { hand:both([sx + 0.22, 0.10, z0 - 0.12]), elbow:both([0.8, -0.6, -0.2]) };
+  // knocked back: off his heels, sitting into it, down on his back with his knees bent
+  const back = arms => [
+    { hip:[0, -0.12, hz - 0.12], lean:-0.32, bend:0.30, head:[0.02, 0, 0], foot:[[hx*1.2, 0.34, A + 0.05, 0.35], [-hx*1.3, 0.12, A, 0.1]], ...arms },
+    { hip:[0, -0.26, 0.48], lean:-0.88, bend:0.36, head:[0.34, 0, 0], foot:[[hx*1.4, 0.44, A + 0.26, 0.7], [-hx*1.5, 0.36, A + 0.08, 0.5]], ...arms },
+    { hip:[0, -0.30, 0.17], lean:-1.46, bend:0.20, head:[1.02, 0, 0.12], foot:[[hx*1.5, 0.42, A, 0.05], [-hx*1.9, 0.52, A + 0.02, 0.2]], ...arms },
+  ];
+  const poses = {
+    guard:[{ hip:[0, -0.03, hz - 0.17], lean:0.46, bend:0.14, head:[-0.16, 0, 0], foot:[[hx*2.1, 0.10, A, 0], [-hx*2.1, -0.10, A, -0.1]], hand:both([0.40, 0.34, z0 - 0.30]), elbow:both([0.9, -0.6, -0.4]) }],
+    back:back(hug), sprawl:back(loose),
+    // the wrap: his shoulder in the ribs, both arms round, driving through
+    wrap:[
+      { hip:[0, -0.10, hz - 0.22], lean:0.62, bend:0.18, head:[-0.24, 0.10, 0.25], foot:[[hx*1.2, 0.26, A, 0], [-hx*1.2, -0.50, A + 0.04, -0.7]], hand:both([0.27, 0.46, z0 - 0.06]), elbow:both([1, 0, -0.5]) },
+      { hip:[0, -0.06, hz - 0.30], lean:0.80, bend:0.16, head:[-0.30, 0.14, 0.35], foot:[[hx*1.2, -0.34, A + 0.02, -0.7], [-hx*1.2, 0.22, A, 0]], hand:both([0.15, 0.52, z0 - 0.02]), elbow:both([1, 0, -0.5]) },
+    ],
+    // the hand-off: the ball in the left arm, the right one straight into the tackler
+    fend:[{ hip:[0, 0.02, hz - 0.08], lean:0.20, roll:-0.05, twist:0.36, head:[-0.10, 0, -0.10], foot:[[hx*1.2, 0.20, A, 0], [-hx*1.2, -0.30, A + 0.05, -0.5]], hand:[[0.16, 0.60, z0 - 0.10], [-0.10, 0.24, z0 - 0.30]], elbow:[[0.7, -0.2, -0.7], [-0.9, -0.5, -0.3]] }],
+    // the block: up on his toes, both hands in the lane
+    reach:[{ hip:[0, 0.02, hz - 0.03], lean:0.10, bend:-0.04, head:[0.10, 0, 0], foot:[[hx*1.3, 0.18, A + 0.03, -0.3], [-hx*1.3, -0.24, A + 0.05, -0.5]], hand:both([0.15, 0.40, z0 + 0.30]), elbow:both([0.8, -0.1, -0.7]) }],
+    // over the ball: feet wide and past it, hips high, back flat, hands on it; then he rips it up into his chest
+    over:[
+      { hip:[0, -0.30, hz - 0.18], lean:1.12, bend:0.24, head:[-0.52, 0, 0], foot:[[hx*2.5, 0.12, A, 0], [-hx*2.5, -0.16, A, -0.1]], hand:[[0.13, 0.40, 0.17, 'w'], [-0.10, 0.43, 0.15, 'w']], elbow:both([0.9, -0.3, 0.1]) },
+      { hip:[0, -0.38, hz - 0.24], lean:1.02, bend:0.20, head:[-0.42, 0, 0.15], foot:[[hx*2.6, 0.14, A, 0], [-hx*2.6, -0.12, A, 0]], hand:[[0.13, 0.32, 0.30, 'w'], [-0.10, 0.35, 0.28, 'w']], elbow:both([0.9, -0.4, 0.1]) },
+      { hip:[0, -0.12, hz - 0.12], lean:0.34, bend:0.10, head:[-0.10, 0, 0.2], foot:[[hx*2.2, 0.16, A, 0], [-hx*2.2, -0.20, A, -0.1]], ...hug },
+    ],
+  };
+  c = {};
+  for (const k in poses) c[k] = poses[k].map(r3Pose);
+  for (const k of ['back', 'sprawl']) for (const q of c[k]) r3Settle(q, B);
+  c.fendFlip = c.fend.map(r3Mirror);
+  s3ClipCache.set(B.key, c);
+  return c;
+}
+
+/* ---------- a man ----------
+   o: x, y, yaw, dist (metres run since the scene began), v (the gait), carry (0 to 1), bank, down, lift, look ([x, y] for his eyes), and
+   acts: [keys, u, w, legs] each laid over the last, u running along the keys (null is the stride again), w its weight, legs how much its legs count */
+function s3Man(p, o) {
+  const look = lookOf(p), sc = look.h/1.8, B = r3Body(artBuild(look.b), look.g), C = r3Clips(B), g = r3Gait(o.v ?? 5.4), carry = o.carry || 0;
+  let q = r3Stride(new Float32Array(R3_POSE), B, artStrideStart(p) + (o.dist || 0)/(sc*g.length), g, carry, 0);
+  const still = 1 - r3Smooth(((o.v ?? 5.4) - 0.25)/0.7);
+  if (still > 0) q = r3Mix(new Float32Array(R3_POSE), q, C.idle[0], still);
+  for (const [keys, u, w = 1, legs = w] of o.acts || []) if (w > 0) q = r3Mix(new Float32Array(R3_POSE), q, r3Keys(new Float32Array(R3_POSE), q, keys, clamp(u, 0, keys.length - 1.001)), w, legs);
+  if (o.look && !(o.down > 0.4)) { const a = r3Wrap(Math.atan2(o.look[1] - o.y, o.look[0] - o.x) - o.yaw); q[11] += (-clamp(a, -1.1, 1.1)*0.7 - q[11])*(1 - carry)*r3Smooth((2.7 - Math.abs(a))/0.5); }
+  return r3Stand({ x:o.x, y:o.y, yaw:o.yaw, bank:(o.bank || 0)*(1 - (o.down || 0)), speed:o.v ?? 5.4, carry, down:o.down || 0, lift:o.lift || 0, solid:!!o.solid, q, body:B, sc, wide:look.b/B.b, track:{ i:M.players.indexOf(p), p, look, sc } });
+}
+const s3Seed = (x, y, k) => r3Hash(Math.round(x*37) + k*101, Math.round(y*41) + k*17);   // from where the moment happened: the same moment is the same picture
+const s3Way = c => (c.kind === 'past' && c.act) || (c.s3.v[1] < 0.5 ? -1 : 1);   // the side a runner goes to get by
+const s3Mix = (a, b, u) => a.map((v, i) => v + (b[i] - v)*u);
+
+/* ---------- who does what in a duel ----------
+   In the owner's frame, where he runs up +x. A is his way at the other man. Each entry of the scene is a man and his o above */
+const s3Fall = (h, s) => clamp(h/s, 0, 1);
+function s3Cast(c, t, P) {
+  const A = Math.atan2(c.D.y, c.D.x), hit = t - c.tk, after = c.judged != null && t >= c.judged ? t - c.judged : -1, from = c.s3.start, mild = matchMild();
+  const run = (a, b) => hyp(a.x - b.x, (a.y - b.y)*0.6), v = c.s3.v, U = { x:P.u.x, y:P.u.y, yaw:A, acts:[], solid:true }, O = { x:P.o.x, y:P.o.y + (P.o.shift || 0)*0.76, yaw:A + Math.PI, acts:[], solid:true };
+  U.dist = run(P.u, from.u); O.dist = run(P.o, from.o); O.bank = -(P.o.shift || 0)*0.34;
+  const B = p => { const l = lookOf(p); return r3Body(artBuild(l.b), l.g); }, cu = r3Clips(B(c.U)), co = r3Clips(B(c.O)), su = s3Clips(B(c.U)), so = s3Clips(B(c.O)), out = c.out;
+  const step = (m, C, at, right) => { if (at >= 0 && at < 0.42) m.acts.push([right ? C.sidestep : C.sidestepFlip, at/0.36*5, r3Smooth(at/0.05)*r3Smooth((0.42 - at)/0.08)]); };
+  const guard = (m, S, w) => m.acts.push([[S.guard[0], S.guard[0]], 0, w, w*0.45]);
+  /* the two men of a made tackle. T goes in, K has the ball. how: 'drive' knocks him on to his back, 'wrap' takes him down on the spot, 'low' takes his legs */
+  const made = (T, K, CT, ST, CK, SK, how, turn) => {
+    T.y += (K.y - T.y)*0.92*r3Smooth((t - Math.max(c.judged, c.tk - 0.20))/0.22);   // K has stepped, and the tackle was made all the same: T goes with him
+    const into = r3Smooth((t - Math.max(c.judged, c.tk - 0.16))/0.14), f = s3Fall(hit, how === 'drive' ? 0.36 : 0.40);
+    if (how === 'low') T.acts.push([[null, CT.tackle[0], CT.tackle[2], CT.fall[2], CT.lying[0]], hit < 0 ? into*1.6 : 1.6 + f*2.4]);
+    else T.acts.push([[null, ST.wrap[0], ST.wrap[1], CT.tackle[1], CT.fall[2], CT.lying[0]], hit < 0 ? into : 1 + r3Smooth(f)*4]);
+    if (hit > 0) {
+      if (how === 'low') { K.acts.push([[null, CK.ball.fall[0], CK.ball.fall[1], CK.ball.fall[2], CK.hold[0]], f*4]); K.yaw += turn*0.95*r3Smooth(f); }
+      else { K.acts.push([[null, SK.back[0], SK.back[1], SK.back[2]], f*3]); K.yaw += turn*(how === 'drive' ? 0.18 : 0.62)*r3Smooth(f); }
+      const way = Math.cos(K.yaw - A) > 0 ? 1 : -1;          // apart by what two men on the ground need: K's legs under T's chest, not K's chest in T's
+      const more = (how === 'low' ? -0.05 : how === 'drive' ? 0.10 : 0.35)*r3Smooth(f);
+      K.x -= Math.cos(A)*way*more; K.y -= Math.sin(A)*way*more; T.lift = (how === 'low' ? 0 : 0.07)*r3Smooth((f - 0.35)/0.6);
+      if (how !== 'low') { const on = how === 'drive' ? 0.46*r3Smooth(hit/0.09) : 0.42*r3Smooth((f - 0.2)/0.8); T.x += Math.cos(A)*way*-on; T.y += Math.sin(A)*way*-on; }   // he lands across his legs
+      K.lift = how === 'low' ? 0.12*r3Smooth(f) : 0;
+      K.down = r3Smooth(f); T.down = r3Smooth((f - 0.2)/0.8); T.dist = T.held; K.dist = K.held;
+    }
+  };
+  const go = (m, a, b) => { m.held = run(b, a); };           // where a stride stopped, so the feet of a man on the ground do not run on
+  const K0 = duelPose({ ...c, out:null, judged:null, act:null }, c.tk); go(U, from.u, K0.u); go(O, from.o, K0.o);
+  // a man who misses: he dives at where the runner was, or is left sitting by the step
+  const miss = (T, CT, ST, side, dive) => {
+    const f = s3Fall(hit + 0.10, 0.44);
+    if (f <= 0) return;
+    if (dive) { T.acts.push([[null, CT.tackle[0], CT.tackle[1], CT.tackle[2], CT.fall[2], CT.lying[0]], f*5]); T.yaw += side*0.55*r3Smooth(f); }
+    else { T.acts.push([[null, ST.sprawl[0], ST.sprawl[1], ST.sprawl[2]], f*3]); T.yaw -= side*0.5*r3Smooth(f); }
+    T.down = r3Smooth((f - 0.2)/0.8); T.dist = Math.min(T.dist, T.held + 0.3);
+  };
+  const fend = (K, SK, side) => { if (runNoHand()) return; const w = r3Smooth((hit + 0.16)/0.12)*r3Smooth((0.44 - hit)/0.14); K.acts.push([[(side > 0 ? SK.fend : SK.fendFlip)[0], (side > 0 ? SK.fend : SK.fendFlip)[0]], 0, w, w*0.25]); if (w > 0.4) K.tuck = side > 0 ? 'L' : 'R'; };
+  const men = [[c.U, U], [c.O, O]], ball = { by:c.kind === 'tackle' || c.kind === 'block' ? 1 : 0 };
+  let R = null;
+  if (P.r) { R = { x:P.r.x, y:P.r.y, yaw:c.kind === 'block' ? A + Math.PI : A, acts:[], dist:run(P.r, from.r), solid:true }; if (c.kind === 'block') R.yaw = Math.PI; men.push([c.R, R]); }
+  if (c.kind === 'past' || c.kind === 'pass') {
+    U.carry = 1; O.look = [U.x, U.y];
+    guard(O, so, 0.35 + 0.65*Math.max(P.o.commit || 0, r3Smooth((t - 0.45)/0.25)));
+    if (c.kind === 'past' && c.act && after >= 0) { step(U, cu, after, c.act > 0); U.bank = 0.16*c.act*Math.sin(Math.PI*clamp(after/0.4, 0, 1)); }
+    const side = s3Way(c);
+    if (out === 'break') { miss(O, co, so, side, c.res !== 'perfect'); U.v = 5.4 + 2.4*r3Smooth(hit/0.25); }   // a perfect step sits him down; a good one leaves him diving at air
+    else if (out === 'tackled') {
+      const how = mild ? 'wrap' : c.res === 'late' ? 'low' : c.res === 'early' ? 'wrap' : 'drive';   // held on too long: his legs go. Too soon: wrapped up. The wrong way: straight into the shoulder
+      made(O, U, co, so, cu, su, how, -side);
+    } else if (out === 'broken') {
+      const pass = r3Smooth((hit + 0.18)/0.24)*(c.kind === 'past' && c.act && c.res === 'early' ? 0 : 0.62);
+      U.y += side*pass; O.y -= side*0.25*r3Smooth(hit/0.2);
+      fend(U, su, -side); miss(O, co, so, side, false); U.v = 6.6;
+    }
+    if (c.kind === 'pass') {
+      const keys = c.side > 0 ? cu.passFlip : cu.pass;
+      if (P.u.fake) U.acts.push([[null, keys[0], keys[1], keys[0], null], after/0.2*4, 1, 0.2]);
+      else if (P.ball) {
+        const fl = clamp(after/0.35, 0, 1);
+        U.acts.push([[keys[0], keys[1], keys[2]], after/0.12*2, r3Smooth((after + 0.02)/0.04)*r3Smooth((0.42 - after)/0.16), 0.2]); U.carry = 1 - r3Smooth(after/0.05);
+        R.acts.push([[r3Clips(B(c.R)).catch[0], r3Clips(B(c.R)).catch[0]], 0, r3Smooth(after/0.12)*(1 - r3Smooth((after - 0.35)/0.12)), 0.15]); R.carry = r3Smooth((after - 0.35)/0.10); R.look = [U.x, U.y];
+        ball.fly = [P.ball.x, P.ball.h, P.ball.y]; ball.out = r3Smooth(after/0.09); ball.in = r3Smooth((fl - 0.72)/0.28); ball.to = 2; ball.free = 1 - clamp(fl*fl*fl, 0, 1);
+        if (out === 'drawn') { const f = s3Fall(hit + 0.04, 0.42); O.acts.push([[null, so.wrap[0], co.tackle[1], co.fall[2], co.lying[0]], f*4]); O.down = r3Smooth(f); O.y += -c.side*0.45*r3Smooth(f); U.y += c.side*0.35*r3Smooth(f); }   // he has hit a man without the ball, and slides off him
+        else O.yaw += r3Wrap(Math.atan2(R.y - O.y, R.x - O.x) - O.yaw)*r3Smooth(after/0.3);   // early or covered: he is on to the runner
+      }
+      if (out === 'sold') { const f = r3Smooth(hit/0.3); O.yaw += r3Wrap(c.side*Math.PI/2 - O.yaw)*0.7*r3Smooth((after)/0.25); O.acts.push([[null, so.sprawl[0]], Math.min(0.9, f)]); U.v = 7.4; }
+    }
+  } else if (c.kind === 'tackle') {
+    O.carry = 1; ball.by = 1; U.look = [O.x, O.y];
+    guard(U, su, 0.3 + 0.7*r3Smooth((t - 0.40)/0.25));
+    if (c.stepAt != null) step(O, co, t - c.stepAt, !(c.stepDir > 0));
+    if (c.lean) O.bank = -(c.lean)*0.2;
+    const side = c.stepDir || (v[1] < 0.5 ? -1 : 1);
+    if (out === 'bighit') made(U, O, cu, su, co, so, mild ? 'wrap' : 'drive', side);
+    else if (out === 'tackled') made(U, O, cu, su, co, so, c.res === 'early' && !mild ? 'low' : 'wrap', side);
+    else if (out === 'missed') {
+      const w = r3Smooth((hit + 0.20)/0.24);
+      if (!c.stepDir) O.y += side*0.72*w; else O.y += side*0.15*w;
+      U.y -= side*0.12*w; miss(U, cu, su, side, c.res === 'early' || v[2] < 0.5); U.yaw += side*0.25*w; O.v = 6.8;
+      if (c.res !== 'early') fend(O, so, side);
+      else O.lift = 0.10*Math.sin(Math.PI*clamp((hit + 0.05)/0.3, 0, 1));   // over the top of a dive that went in too soon
+    }
+    if (hit > -0.02 && U.acts.length > 1 && P.u.dive) U.dist = Math.min(U.dist, U.held + 0.4);
+  } else {                                                  // Block: he goes for the lane; the passer throws across it, facing him
+    const side = Math.sign(c.r0.y - c.o0.y) || 1, s = t - c.rel, keys = side > 0 ? co.pass : co.passFlip, got = out === 'intercept' && after >= 0, lane = Math.atan2(c.L.y - from.u.y, c.L.x - from.u.x);
+    U.yaw = lane*0.6*(1 - r3Smooth((t - c.rel)/0.2)); O.yaw = Math.PI; O.v = 3.4; R.v = 3.8; U.look = [O.x, O.y];
+    const up = r3Smooth((t - c.rel + 0.22)/0.2)*(got ? 1 - r3Smooth(after/0.12) : 1 - r3Smooth((t - c.tk - 0.25)/0.2));
+    U.acts.push([[su.reach[0], su.reach[0]], 0, up, up*0.3]); U.carry = got ? r3Smooth(after/0.10) : 0; if (got) U.v = 7.2;
+    const wind = P.o.wind || 0, pump = P.o.pump || 0;
+    O.carry = s < 0 ? 1 - wind : 0;
+    O.acts.push([keys, s < 0 ? (pump ? 1.1*Math.sin(Math.PI*clamp((t - 0.75)/0.3, 0, 1)) : r3Smooth((s + 0.1)/0.1)) : 1 + clamp(s/0.10, 0, 0.99), wind*r3Smooth((0.45 - s)/0.2), 0.3]);
+    const len = hyp(c.P1.x - c.P0.x, c.P1.y - c.P0.y), lane0 = hyp(c.L.x - c.P0.x, c.L.y - c.P0.y) || 1, arrive = c.rel + 0.30*len/lane0, blocked = out === 'intercept' || out === 'knock', catchW = r3Smooth(s/0.12)*(blocked ? 1 - r3Smooth((after - 0.1)/0.2) : 1);
+    R.acts.push([[r3Clips(B(c.R)).catch[0], r3Clips(B(c.R)).catch[0]], 0, catchW*(1 - r3Smooth((t - arrive)/0.12)*(blocked ? 0 : 1)), 0.2]); R.look = [O.x, O.y];
+    if (P.ball) {
+      ball.fly = [P.ball.x, P.ball.h, P.ball.y]; ball.out = r3Smooth(s/0.07); ball.to = got ? 0 : 2; ball.free = 1;
+      ball.in = got ? r3Smooth(after/0.08) : blocked ? 0 : r3Smooth((t - arrive + 0.09)/0.09);
+      if (!got && !blocked) R.carry = r3Smooth((t - arrive)/0.1);
+    }
+  }
+  return { men, ball };
+}
+
+/* ---------- the lens ----------
+   s3Aim is the 2D close-up's own projection as a real camera: from the same place, level, with the picture slid over the lens (shift) as the 2D one
+   slides its horizon, so every place on the pitch falls on the same pixel. */
+function s3Aim(c, cam, P, Pl) {
+  const { camX, camY } = camAt(c, cam, P, Pl), z = Math.max(3, c.K.x - camX);
+  return { eye:[camX, cam.h, camY], at:[camX + z, cam.h, camY], fov:2*Math.atan(V.H/2/cam.F), shift:[cam.cx/(V.W/2) - 1, 1 - cam.hz/(V.H/2)] };
+}
+const s3Orbit = (on, turn, back, high) => [on[0] - Math.cos(turn)*back, high, on[2] + Math.sin(turn)*back];   // turn 0 is behind the owner, a quarter turn is out to his right
+const S3_END = {                                            // where the camera goes once it is judged: how far round, how near, how high, and what it watches: the owner, the ball, where they met, m, the owner and the man he has left, or p, the ball and the owner it has gone past
+  'past:break':[1.25, 6.0, 1.15, 'm'], 'past:tackled':[1.28, 4.3, 0.95, 'k'], 'past:broken':[1.30, 4.7, 1.05, 'm'],
+  'pass:drawn':[0.42, 7.4, 1.7, 'b'], 'pass:sold':[0.70, 5.4, 1.1, 'u'], 'pass:covered':[0.36, 7.8, 1.9, 'b'], 'pass:early':[0.36, 7.8, 1.9, 'b'], 'pass:tackled':[1.20, 4.8, 1.0, 'k'], 'pass:broken':[1.30, 5.0, 1.1, 'm'],
+  'tackle:bighit':[1.36, 4.2, 0.80, 'k'], 'tackle:tackled':[1.16, 4.4, 0.95, 'k'], 'tackle:missed':[0.95, 4.9, 1.15, 'k'],
+  'block:intercept':[1.95, 4.4, 1.15, 'u'], 'block:knock':[0.80, 4.8, 1.1, 'b'], 'block:pass':[0.50, 6.4, 1.4, 'p'],
+};
+function s3Lens(c, t, P, Pl, cam, ball) {
+  const L = s3Aim(c, cam, P, Pl), v = c.s3.v;
+  if (RM) return L;                                         // Reduced Motion: the one steady view
+  const to = (E, w) => { L.eye = s3Mix(L.eye, E.eye, w); L.at = s3Mix(L.at, E.at, w); };
+  // in: from lower, higher or wider, and still well before any tell. The end of it is the window's, which the 2D run-in shows as well: nothing here hints at a feint or a drift
+  const settle = c.win[0] - 0.40, open = 1 - r3Ease((t - CUT_IN*0.5)/Math.max(0.1, settle - CUT_IN*0.5));
+  if (open > 0 && c.judged == null) {
+    const n = Math.floor(v[0]*4), d = [[0.2, -1.1, 0.5], [-1.4, 1.5, 0], [-0.6, 0.1, 2.0], [-0.6, 0.1, -2.0]][n];
+    to({ eye:[L.eye[0] + d[0], L.eye[1] + d[1], L.eye[2] + d[2]], at:L.at }, open);
+  }
+  const E = c.out && S3_END[c.kind + ':' + c.out];
+  if (E) {
+    const soon = c.kind === 'block' || c.out === 'broken', start = soon ? c.judged : Math.max(c.judged, c.tk - 0.12), w = r3Ease((t - start)/(soon ? 0.36 : 0.46));
+    if (w > 0) {
+      const on = E[3] === 'u' ? [P.u.x, 0.9, P.u.y] : E[3] === 'b' ? [ball[0], 0.95, ball[2]] : E[3] === 'p' ? [ball[0]*0.55 + P.u.x*0.45, 0.95, ball[2]*0.55 + P.u.y*0.45] : E[3] === 'm' ? [(P.u.x + P.o.x)/2, 0.8, (P.u.y + P.o.y)/2] : [c.K.x + (c.out === 'bighit' ? 0.7 : 0), 0.62, c.K.y];
+      let side = c.kind === 'pass' || c.kind === 'block' ? -cam.s : v[3] < 0.5 ? -1 : 1;                             // a pass is seen from the side it leaves; the rest from either
+      if (c.out === 'broken') side = s3Way(c);              // the side he goes, so the hand-off is in front of him and not behind
+      if (c.out === 'intercept') { const clear = s => { const e = s3Orbit([c.L.x + 2.5, 0, c.L.y], s*E[0], E[1], 0); return Math.min(hyp(e[0] - P.o.x, e[2] - P.o.y), hyp(e[0] - P.r.x, e[2] - P.r.y)); }; side = clear(1) > clear(-1) ? 1 : -1; }   // round to his face, by the side with room
+      if (c.K.y > 64) side = -1; else if (c.K.y < 6) side = 1;                          // room for the camera inside the boards
+      const turn = side*E[0]*(0.86 + 0.28*v[2]), back = E[1]*(0.94 + 0.14*v[1]), base = [L.at[0], L.at[1], L.at[2]], from = Math.atan2(L.eye[2] - on[2], on[0] - L.eye[0]), far = hyp(L.eye[0] - on[0], L.eye[2] - on[2]);
+      L.eye = s3Orbit(on, from + (turn - from)*w, far + (back - far)*w, L.eye[1] + (E[2] - L.eye[1])*w); L.at = s3Mix(base, on, w); L.fov += (0.72 - L.fov)*w; L.shift = L.shift.map(v => v*(1 - w));
+    }
+    const dt = t - c.tk;
+    if (!matchMild() && dt > 0 && dt < 0.25 && ['tackled', 'bighit'].includes(c.out)) { const a = (c.out === 'bighit' ? 0.030 : 0.014)*Math.exp(-dt/0.08); L.at = [L.at[0], L.at[1] + a*4*Math.sin(97*dt), L.at[2] + a*4*Math.cos(83*dt)]; }
+  }
+  return L;
+}
+function s3Project(L, W = V.W, H = V.H) {                   // a camera to a rule for the screen, the 2D close-up's: x, y and height to a place, the pixels a metre has there, and how deep it is
+  const { f, s, u } = r3Look(L.eye, L.at), k = H/2/Math.tan(L.fov/2), [x0, y0] = L.shift || [0, 0];
+  return (x, y, h) => { const d = [x - L.eye[0], h - L.eye[1], y - L.eye[2]], z = r3Dot(d, f); return z < 0.05 ? null : { sx:W/2*(1 + x0) + k*r3Dot(d, s)/z, sy:H/2*(1 - y0) - k*r3Dot(d, u)/z, k:k/z, z }; };
+}
+/* A man who is not in it can still stand where the lens is going. Faded out as it reached him he was seen through, and taller than the screen (24 Dec
+   2026). The lens is known ahead, so he goes before it is near: one the run-in passes is not there at all, and one the look round comes up to goes at
+   the press: in S3_GO seconds if he is in the picture then, while he is still small, and at once if he is not. s3InWay answers who they are between two
+   moments, and of each whether he is in the picture at the first of them */
+const S3_NEAR = 3.4, S3_GO = 0.10;                          // metres from the lens
+const s3Still = (p, t) => [p.x + p.vx*0.35*t, p.y + p.vy*0.35*t];   // where a man who is not in it is at second t: the match is held, and he drifts on
+function s3InWay(c, cam, from, to, step, behind) {          // step: seconds between looks, short for the look round, which is quick. behind: how far behind the lens a man still counts
+  const out = new Map(), seen = new Set();
+  for (let t = from; t < to + step; t += step) {
+    const P = duelPose(c, t), { men, ball:b } = s3Cast(c, t, P), at = i => [men[i][1].x, 0.95, men[i][1].y];
+    let ball = at(b.by); if (b.fly) ball = s3Mix(s3Mix(ball, b.fly, b.out), at(b.to), b.in);   // near enough: in his hands is within a stride of him
+    const L = s3Cam(c.own, s3Lens(c, t, P, duelPose(c, RM ? t : Math.max(0, t - 0.12)), cam, ball)), wx = L.at[0] - L.eye[0], wy = L.at[2] - L.eye[2], proj = s3Project(L);
+    for (const [p] of c.s3.rest) {
+      const [x, y] = s3Still(p, t), dx = x - L.eye[0], dy = y - L.eye[2];
+      if (t === from) { const q = proj(x, y, 1); if (q && q.sx > -0.6*q.k && q.sx < V.W + 0.6*q.k) seen.add(p); }
+      if (hyp(dx, dy) < S3_NEAR && dx*wx + dy*wy > -behind*hyp(wx, wy)) out.set(p, seen.has(p));
+    }
+  }
+  return out;
+}
+const s3World = own => ({ p:([x, h, y]) => { const w = toWorld(own, x, y); return [w.x, h, w.y]; }, yaw:own ? Math.PI : 0 });
+function s3Cam(own, L) {                                    // a duel's lens, in the world and inside the boards
+  const { p } = s3World(own), eye = p(L.eye);
+  eye[0] = clamp(eye[0], -R3_EDGE, 120 + R3_EDGE); eye[2] = clamp(eye[2], -R3_EDGE, 70 + R3_EDGE);
+  return { eye, at:p(L.at), fov:L.fov, shift:L.shift };
+}
+function s3Rest(cx, cy, busy, out) {                        // the men who are not in it, well clear of it, where the match has them
+  for (const p of M.players) if (!busy.includes(p) && !(p.down > 0)) {
+    const d = hyp(p.x - cx, p.y - cy); if (d < 7.5) continue;
+    const v = hyp(p.vx, p.vy); out.push([p, v]);
+  }
+  return out;
+}
+/* Everything in one frame of a duel, as numbers in the world: the checks read this */
+function s3Frame(c, t, P, Pl, cam) {
+  if (!c.s3) {
+    const k = [0, 1, 2, 3].map(i => s3Seed(c.u0.x + c.o0.y, c.u0.y + c.o0.x, i + 1)), w = toWorld(c.own, c.K.x, c.K.y);
+    c.s3 = { v:k, start:duelPose({ ...c, out:null, judged:null, act:null }, CUT_IN), rest:s3Rest(w.x, w.y, [c.U, c.O, c.R], []), shot:{ weather:matchConditions(), wind:windNow(0), art:M.players.map(p => ({ wearShot:kitWear(p) })) } };
+  }
+  const cast = s3Cast(c, t, P), W = s3World(c.own), men = cast.men.map(([p, o]) => {
+    const w = toWorld(c.own, o.x, o.y), l = o.look && toWorld(c.own, o.look[0], o.look[1]);
+    const m = s3Man(p, { ...o, x:w.x, y:w.y, yaw:o.yaw + W.yaw, look:l && [l.x, l.y] }); if (o.tuck) s3Tuck(m, o.tuck); return m;
+  });
+  const b = cast.ball, hold = men[b.by].hold.slice(); let ball = hold, held = 1, who = men[b.by];
+  if (b.fly) { ball = s3Mix(hold, W.p(b.fly), b.out); if (b.in > 0) { ball = s3Mix(ball, men[b.to].hold, b.in); who = men[b.to]; } held = Math.max(1 - b.out, b.in); }
+  const inFrame = [ball[0], ball[1], ball[2]]; { const f = toFrame(c.own, ball[0], ball[2]); inFrame[0] = f.x; inFrame[2] = f.y; }
+  const lens = s3Lens(c, t, P, Pl, cam, inFrame), wide = s3Cam(c.own, lens), S = c.s3;
+  S.past ??= s3InWay({ ...c, out:null, judged:null, act:null }, cam, 0, Math.max(c.win[1], c.tk) + (M.two ? 0.5 : 0.2), 0.07, 0.3);   // two player: a step or a dummy can still put the hit back
+  if (c.out != null) S.look ??= s3InWay(c, cam, c.judged, c.judged + (c.hold ?? DUEL_OUTRO + 0.1) + CUT_OUT, 0.035, S3_NEAR);
+  for (const [p, v] of S.rest) {
+    const show = S.past.has(p) ? 0 : S.look?.has(p) ? (S.look.get(p) ? 1 - r3Smooth((t - c.judged)/S3_GO) : 0) : 1, [x, y] = s3Still(p, t); if (show <= 0) continue;
+    const m = s3Man(p, { x, y, yaw:Math.atan2(p.fy, p.fx), v:Math.min(v, 5), dist:v*0.35*t, look:[ball[0], ball[2]] }); m.show = show; men.push(m);
+  }
+  return { men, ball, ...s3Axis(who, ball, held, t, b.fly ? r3Unit([c.P1 ? c.P1.x - c.P0.x : 0.1, 0, c.side || Math.sign(c.r0 ? c.r0.y - c.o0.y : 1) || 1]) : null), held, cam:wide, way:[dirOf(c.own), s3Side(wide)], keep:-1, time:t, cheer:c.good && t > c.judged ? r3Smooth((t - c.judged)/0.3) : 0.12, lens, cue:duelCues(c, P, t, s3Project(lens), lens.eye[1]) };
+}
+const s3Side = cam => (cam.eye[2] > cam.at[2] ? 1 : -1);
+function s3Axis(who, ball, held, t, fly) {                  // which way the ball points: across the man who has it, along its line in the air
+  const m = who.model, right = r3Unit([m[0], m[1] + 0.12, m[2]]);
+  if (!fly || held >= 1) return { axis:right, spin:0 };
+  const s = r3Dot(right, fly) < 0 ? -1 : 1;
+  return { axis:r3Unit(right.map((v, i) => v*held + s*fly[i]*(1 - held) + 1e-4)), spin:t*16*(1 - held) };
+}
+function s3Tuck(m, side) {                                  // one hand off the ball: it is in the crook of the other arm, not halfway between the two
+  const at = R3_B['hand' + side]*12, x = (side === 'R' ? 1 : -1)*m.body.sx, r = [x*0.85, 0.05, R3_WRIST + 0.04], b = m.bones, p = [0, 1, 2].map(i => b[at + 4*i]*r[0] + b[at + 4*i + 1]*r[1] + b[at + 4*i + 2]*r[2] + b[at + 4*i + 3]);
+  m.hold = r3Point(m.model, p);
+}
+
+/* ---------- on to the screen ---------- */
+function s3Show(shot, F) {                                  // answers false, having drawn nothing, when this phone can't
+  if (!r3Open()) return false;
+  try {
+    if (!r3Pace()) return false;
+    const { look } = r3PaintFrame(shot, F), gl = R3.gl;
+    if (!gl || gl.isContextLost()) return false;
+    ctx.save();
+    try {
+      ctx.drawImage(R3.canvas, 0, 0, V.W, V.H);
+      if (shot.weather === 'rain' && !RM) { const l = hyp(look.s[0], look.s[2]) || 1; ctx.setLineDash([]); dayReplayRain({ W:V.W, H:V.H, r:{ x:look.s[0]/l, y:look.s[2]/l } }, F.time, shot.wind); }
+    } finally { ctx.restore(); }
+    return true;
+  } catch (e) { const off = ++R3.lost > 2; r3Fail(e); R3.off = off; return false; }
+}
+/* The one door for a duel: draws it and answers true, or answers false for the 2D close-up. One that has begun in 2D stays in 2D */
+function s3Duel(c, t, P, Pl, cam) {
+  if (c.flat || !s3Can()) return false;
+  if (S3.cut !== c) { S3.cut = c; R3.last = 0; }
+  const F = s3Frame(c, t, P, Pl, cam);
+  if (!s3Show(c.s3.shot, F)) { c.flat = true; return false; }   // the ring and the lane are in the picture, under whoever stands on them
+  if (M.two && c.out == null) {
+    const proj = s3Project(F.lens);
+    ctx.save();
+    for (const [a, p] of [[P.u, c.U], [P.o, c.O]]) { const at = proj(a.x, a.y, 2.25); if (at) cutSeatTag(seatOfTeam(p.team), at.sx, at.sy, 0.4*at.k); }
+    ctx.restore();
+  }
+  return true;
+}
+/* The first 3D picture of a match makes its shaders, its ground and its men, which takes a moment. It is done ahead, in the quiet before play: a
+   little after the match comes up and a piece a frame, so neither the press that starts it nor any frame after waits for the whole (24 Dec 2026: it
+   was all done on a match's first frame, about 0.15 s of it on the checks' software graphics). Play begun before it is done: it goes on at the next
+   quiet moment, and a scene wanted sooner makes what is left at once (r3Stage). */
+function* s3WarmSteps() {
+  if (!r3Open()) return;
+  yield;
+  const shot = { weather:matchConditions(), art:M.players.map(() => ({ wearShot:0 })) }, stage = r3StageSteps(shot), first = stage.next();
+  if (!first.done) { const mine = R3.making = { gl:R3.gl, steps:stage }; yield; while (R3.making === mine) { if (stage.next().done) { if (R3.making === mine) R3.making = null; } yield; } }
+  const gl = R3.gl, men = [];
+  for (const p of M.players) { men.push(s3Man(p, { x:p.x, y:p.y, yaw:0, v:0 })); const l = lookOf(p); s3Clips(r3Body(artBuild(l.b), l.g)); if (men.length%2 === 0) yield; }
+  const S = r3Stage(shot);                                  // done already, unless something else was drawn in between
+  for (const m of men) if (!S.meshes.has(m.body.key)) { r3Mesh3(gl, S, m.body.key, () => r3BodyMesh(m.body)); yield; }
+  for (const { hair } of S.men) if (!S.meshes.has('hair.' + hair)) { r3Mesh3(gl, S, 'hair.' + hair, () => r3HairMesh(hair)); yield; }
+  r3PaintFrame(shot, { men, ball:[60, 1, 35], axis:[1, 0, 0], spin:0, held:1, cam:{ eye:[52, 3, 35], at:[60, 1, 35], fov:0.8 }, way:[1, 1], keep:-1, time:0, cheer:0, cue:{ lane:null, ring:{ x:V.W/2, y:V.H*0.6, rx:40, ry:12, fill:null, ink:[255, 255, 255, 1], wide:2 } } });
+}
+const S3_WARM = 450;                                        // milliseconds after a match comes up before it begins: past the press that started it, and a double tap's second
+function s3Warm() {
+  if (S3.warm === M && !S3.steps) return;
+  if (!s3Can() || M.phase === 'play' || M.cut || M.paused) return;
+  if (S3.warm !== M) { S3.warm = M; S3.steps = s3WarmSteps(); S3.from = performance.now() + S3_WARM; S3.gl = null; }
+  if (performance.now() < S3.from) return;
+  if (S3.gl && S3.gl !== R3.gl) { S3.steps = null; return; }   // the phone took the memory back part of the way: made when it is wanted
+  try { if (S3.steps.next().done) S3.steps = null; S3.gl = R3.gl; } catch (e) { S3.steps = null; const off = ++R3.lost > 2; r3Fail(e); R3.off = off; }
+}
+
+/* ---------- a stolen ruck ----------
+   Called by resolveRuck after it has given the ball to whoever won it. won: the defence stole it; or the attack kept it, and that is shown only
+   after a dominant tackle, when the ball really was there to be won. */
+function s3Ruck(s, won) {
+  if (S3.match !== M) { S3.match = M; S3.last = -1e9; S3.half = 0; S3.kept = 0; }
+  if (S3.half !== M.half) { S3.half = M.half; S3.kept = 0; }
+  if (!SCENE3D.ruck || !s3Can() || !interactive() || matchMild() || M.phase !== 'play' || M.cut || S3.ruck || M.dclock - S3.last < SCENE3D.gap) return null;
+  if (!won && (!(s.dom || s.tier === 'dom') || S3.kept >= SCENE3D.kept)) return null;
+  const att = s.team, def = 1 - att, near = (team, not, down) => M.players.filter(p => p.team === team && !not.includes(p) && p.down > 0 === down).sort((a, b) => hyp(a.x - s.x, a.y - s.y) - hyp(b.x - s.x, b.y - s.y));
+  const T = near(att, [], true)[0] || near(att, [M.ball.carrier], false)[0], thief = won && M.ball.carrier?.team === def ? M.ball.carrier : near(def, [s.tackler], false)[0], tackler = s.tackler || near(def, [thief], true)[0];
+  if (!T || !thief || hyp(T.x - s.x, T.y - s.y) > 6) return null;
+  const clear = near(att, [T], false).slice(0, 2), v = [0, 1, 2, 3].map(i => s3Seed(s.x, s.y, i + 9));
+  if (!clear.length) return null;
+  S3.last = M.dclock; if (!won) S3.kept++;
+  let side = v[0] < 0.5 ? -1 : 1; if (s.y > 62) side = -1; else if (s.y < 8) side = 1;
+  R3.last = 0;
+  return S3.ruck = { M, t:0, exit:-1, won, x:s.x, y:s.y, d:dirOf(def), side, v, T, thief, tackler:tackler === thief ? null : tackler, clear, len:won ? SCENE3D.steal : SCENE3D.clear, press:false,
+    rest:s3Rest(s.x, s.y, [T, thief, tackler, ...clear], []), shot:{ weather:matchConditions(), wind:windNow(0), art:M.players.map(p => ({ wearShot:kitWear(p) })) } };
+}
+/* Its men at second t. Up the thief's way is ahead; side is the camera's */
+function s3RuckFrame(S, t) {
+  const { d, side, v, won } = S, base = d > 0 ? 0 : Math.PI, at = (a, b) => [S.x + d*a, S.y + side*b], yaw = a => base + d*side*a;   // a: a turn towards the camera's side
+  const B = p => { const l = lookOf(p); return r3Body(artBuild(l.b), l.g); }, men = [], put = (p, a, b, turn, o) => { const [x, y] = at(a, b); const m = s3Man(p, { x, y, yaw:yaw(turn), solid:true, ...o }); men.push(m); return m; };
+  const CT = r3Clips(B(S.T)), CJ = r3Clips(B(S.thief)), SJ = s3Clips(B(S.thief)), lie = Math.PI/2 + 0.45*(v[1] - 0.5), up = r3Smooth((t - 1.05)/0.28), gone = won ? r3Smooth((t - 1.25)/0.6) : 0;
+  // the man tackled: on his front across the ruck, the ball held out in both hands on the mark
+  const reach = 0.86*lookOf(S.T).h/1.8, T = put(S.T, -Math.cos(lie)*reach + 0.06, -Math.sin(lie)*reach, lie, { v:0, down:1, acts:[[[CT.hold[0], CT.hold[0]], 0]] });
+  if (S.tackler) { const C = r3Clips(B(S.tackler)); put(S.tackler, -1.5 - 0.5*v[2], -2.2 - 0.4*v[3], -2.2, { v:0, down:1 - r3Smooth((t - 0.7)/0.8), acts:[[[C.lying[0], C.getup[0], C.getup[1], C.getup[2], null], clamp((t - 0.35)/1.1, 0, 1)*4]] }); }
+  // the thief: in low, feet past the ball, pulling against the men who come to shift him
+  const come = r3Smooth(t/0.40), tug = r3Smooth((t - 0.55)/0.2)*(1 - up), rock = Math.sin(t*15)*0.035*tug;
+  const hitAt = won ? 0.72 : 0.62, driven = won ? 0 : s3Fall(t - hitAt, 0.55), a0 = -2.6*(1 - come) - 0.50 + rock - 0.14*tug - 1.45*r3Smooth(driven) - 1.5*gone;
+  const J = put(S.thief, a0, 0.02 + 0.35*gone, 0.25*(1 - come) + (won ? 2.3*gone : 0), { v:t < 0.4 ? 5.4*(1 - come) + 0.2 : 6*gone, dist:2.6*come + 1.9*gone, carry:won ? r3Smooth((t - 1.15)/0.15) : 0, down:r3Smooth((driven - 0.4)/0.6),
+    acts:driven > 0 ? [[[SJ.over[1], SJ.sprawl[0], SJ.sprawl[1], SJ.sprawl[2]], driven*3]] : [[[null, SJ.over[0], SJ.over[1], SJ.over[0], SJ.over[1], SJ.over[2]], come < 1 ? come : 1 + clamp((t - 0.45)/0.6, 0, 1)*3 + up*0.99, 1 - gone]] });
+  // the men who come to clear him out: too late, or just in time
+  S.clear.forEach((p, n) => {
+    const C = r3Clips(B(p)), Sx = s3Clips(B(p)), late = n*0.22 + (won ? 0.10 : 0), k = r3Smooth((t - late)/(hitAt + 0.02)), off = n ? -0.95 : 0.12 + 0.2*(v[3] - 0.5), stop = won ? 1.02 + n*0.25 : (n ? 1.15 : 0.62 - 1.5*r3Smooth(driven)), a = 5.4*(1 - k) + stop*k, low = r3Smooth((k - 0.55)/0.4), after = r3Smooth((t - 1.25)/0.4);
+    put(p, a, off, Math.PI + (n ? 0.25 : 0), { v:5.6*(1 - k) + 0.15 + (won || n ? 0 : 3*driven*(1 - driven)), dist:5.4 - a, down:!won && !n ? 0.8*r3Smooth((driven - 0.5)/0.5) : 0, lift:!won && !n ? 0.14*r3Smooth((driven - 0.5)/0.5) : 0,
+      acts:[[!won && !n ? [null, Sx.wrap[0], Sx.wrap[1], C.tackle[1], C.fall[2], C.lying[0]] : [null, Sx.wrap[0], Sx.wrap[1]], !won && !n ? low + driven*3.9 : low + 0.9*clamp((t - hitAt)/0.4, 0, 1), n ? low*(1 - 0.7*after) : low]] });
+  });
+  const ball = won ? s3Mix(T.hold, J.hold, r3Smooth((t - 0.92)/0.26)) : T.hold.slice(), who = won && t > 1.05 ? J : T;
+  for (const [p, w] of S.rest) men.push(s3Man(p, { x:p.x, y:p.y, yaw:Math.atan2(p.fy, p.fx), v:Math.min(w, 1), dist:Math.min(w, 1)*t, look:[S.x, S.y] }));
+  // the camera: low on the side the ball is held out to, coming round and in
+  const w = RM ? 0.6 : r3Ease(t/(S.len*0.95)), from = 1.02 + 0.36*v[2], turn = from + (won ? 0.34 : -0.30)*w, far = 5.4 - 1.35*w + 0.5*v[1], [ox, oy] = at(-0.25 - (won ? 0.75*gone : 0.75*r3Smooth(driven)), 0.05);
+  const eye = [clamp(ox + d*Math.cos(turn)*far, -R3_EDGE, 120 + R3_EDGE), 1.75 - 0.75*w + 0.5*v[3]*(1 - w), clamp(oy + side*Math.sin(turn)*far, -R3_EDGE, 70 + R3_EDGE)];
+  const cam = { eye, at:[ox, 0.62 + 0.25*gone, oy], fov:0.74 };
+  return { men, ball, ...s3Axis(who, ball, 1, t, null), held:1, cam, way:[d, side], keep:-1, time:t, cheer:won ? 0.15 + 0.85*r3Smooth((t - 1.0)/0.3) : 0.3*r3Smooth((t - 0.6)/0.3), who:{ T, J } };
+}
+function s3End() { if (!S3.ruck) return; S3.ruck = null; document.body?.classList?.remove('md-watching'); for (const inp of inputs) { inp.aPressed = inp.bPressed = inp.cPressed = false; inp.flick = 0; inp.pk = inp.gest = null; } }   // a tap that skipped it is not a pass
+/* A frame of it, from the game's own loop: true while the world holds. A press skips it; a pause, or a phone that can't draw it, ends it */
+/* The buttons are out of sight while it shows, so a tap or a click anywhere is the press that skips it. No control hears that one: it is not a pass, a kick or a sprint held down.
+   A thumb put down on the stick's side still takes the stick (as zone's own pointerdown does, src/input-touch.js): it is steering when the scene ends, not dead until it lifts. */
+if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('pointerdown', e => {   // the document's, so after the window's own (a finger the page lost, src/input-touch.js), which would take this one for a stale hold
+  const S = S3.ruck; if (!S || !S.t) return;
+  if (S.t > 0.35) S.press = true;                           // one already on its way as the scene came up is not a skip
+  if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation();
+  const z = zone.getBoundingClientRect(); if (e.clientX < z.left || e.clientX > z.right || e.clientY < z.top || e.clientY > z.bottom) return;
+  if (input.stickId === null) grabStick(e); else input.stickNo = fingerOf(e);   // a second finger there, the first still down: turned away, as ever
+}, true);
+function s3Hold(dt) {
+  s3Warm();
+  const S = S3.ruck;
+  if (!S) return false;
+  if (S.M !== M || M.paused || M.phase !== 'play' || M.cut || document.hidden || !s3Can()) { s3End(); return false; }
+  if (!S.t) document.body?.classList?.add('md-watching');
+  S.t += dt;
+  if (S.exit < 0 && (S.t >= S.len || (S.t > 0.35 && (S.press || humanSlots().some(i => i.aPressed || i.bPressed || i.cPressed || i.flick))))) S.exit = 0;
+  else if (S.exit >= 0) S.exit += dt;
+  if (S.exit >= CUT_OUT) { s3End(); return false; }
+  const ease = u => 1 - Math.pow(1 - clamp(u, 0, 1), 3), into = ease(S.t/CUT_IN), out = S.exit > 0 ? ease(S.exit/CUT_OUT) : 0, W = V.W, H = V.H;
+  if (into < 1 || out > 0) render(0);                        // the match as it stands, behind the wipe
+  const F = s3RuckFrame(S, Math.min(S.t, S.len + CUT_OUT));
+  ctx.save();
+  ctx.setTransform(V.dpr, 0, 0, V.dpr, 0, 0);
+  if (RM) ctx.globalAlpha = Math.min(into, 1 - out);
+  const left = RM ? 0 : out*W, right = RM ? W : into*W;
+  ctx.beginPath(); ctx.rect(left, 0, Math.max(0, right - left), H); ctx.clip();
+  const shown = s3Show(S.shot, F);
+  if (shown) { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H*0.07); ctx.fillRect(0, H*0.93, W, H*0.07); }
+  ctx.restore();
+  if (!shown) { s3End(); return false; }
+  if (!RM) { ctx.save(); ctx.setTransform(V.dpr, 0, 0, V.dpr, 0, 0); ctx.fillStyle = C.ctrl; if (into < 1) ctx.fillRect(right - 3, 0, 6, H); if (out > 0) ctx.fillRect(left - 3, 0, 6, H); ctx.restore(); }
+  return true;
+}
+/* ---------- the club's ground in 3D (24 Dec 2026) ----------
+   The owner: "Render in 3d one the mechanics are set. Obviously flags etc will be in appropriate colours." The big picture on Your Ground
+   (src/ui-club-works.js) as a model of the ground that the camera goes slowly round; a finger turns it. It is made from the very object the flat
+   picture is made from (wkArt), so the two always show the same ground: { cap 0 to 4, pitch, train, med 1 to 5, boards, fill, kit, trim, works }.
+   The flat picture (src/club-ground-art.js) is always there underneath. It is what is seen with no WebGL 2, on a phone too slow, after a lost context,
+   and until the first 3D frame is drawn; the small now-and-next pictures are always flat. Reduced Motion: a still, which a finger can still turn.
+   - A canvas and a context of its own, given back when the screen is left. The shaders' light, sky and sums are the replay's (src/replay-3d.js).
+   - No crest, no country's flag, no words, no real place: flags are plain halves of the club's two colours. Drawing only: no chance of the game's
+     is drawn, nothing is saved. GROUND3D.on = false is the flat picture as before.
+   Units are the model's own: the pitch is 80 by 48 with its in-goals, the middle at 0, x along it, y up, the main stand on the far side (z below 0). */
+const GROUND3D = { on:true, lap:0.085, fps:30, wait:2.4, start:-0.38 };   // lap: how fast the camera goes round, radians a second (74 s a lap). fps: the most frames a second. wait: seconds after a finger lets go before it goes on. start: where it begins, round from the near side
+// GROUND3D_TUNE
+const G3 = { gl:null, canvas:null, box:null, key:'', off:false, why:'', at:GROUND3D.start, spin:0, held:null, still:0, last:0, drawn:0, raf:0, watch:0, gaps:[], scale:0, stage:null, lost:0, frames:0, size:'' };
+const G3_X = 40, G3_Z = 24;                                 // half the pitch, each way
+
+/* ---------- the model ---------- */
+function g3Model(o) {
+  const m = r3Set(), folk = [], hex = (c, d) => r3Hex(/^#[0-9a-f]{6}$/i.test(c) ? c : d), kit = hex(o.kit, '#2050b0'), trim = hex(o.trim, '#f2efe6'), works = o.works || [], fill = clamp(o.fill ?? 0.6, 0, 1), H = c => r3Hex(c);
+  const wood = H('#a4784c'), brown = H('#5e4630'), dark = H('#39443f'), steel = H('#8d9a96'), pale = H('#dfe4e0'), wall = H('#e7ebe6'), glass = H('#5f97ad'), concrete = H('#a3aaa6'), step = H('#77827e'), green = H('#2f9e6a'), yellow = H('#ffcf3d'), white = H('#f6f5ee');
+  const quad = (p, col, uv = null, kind = 0) => r3Quad(m, p, r3Unit(r3Cross(p[1].map((v, i) => v - p[0][i]), p[2].map((v, i) => v - p[0][i]))), col, uv, kind);
+  const box = (x0, y0, z0, x1, y1, z1, col, top = col, kind = 0) => {
+    quad([[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], top, null, kind);
+    for (const z of [z0, z1]) quad([[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]], col, null, kind);
+    for (const x of [x0, x1]) quad([[x, y0, z0], [x, y0, z1], [x, y1, z1], [x, y1, z0]], col, null, kind);
+  };
+  const bar = (a, b, r, col) => {                           // a thin square bar between any two points
+    const d = r3Unit(b.map((v, i) => v - a[i])), s = r3Unit(r3Cross(d, Math.abs(d[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0])), u = r3Cross(s, d), at = (p, i, j) => p.map((v, k) => v + s[k]*i*r + u[k]*j*r);
+    for (const [i, j, k, l] of [[-1, -1, 1, -1], [1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1]]) quad([at(a, i, j), at(a, k, l), at(b, k, l), at(b, i, j)], col);
+  };
+  const pitched = (x0, x1, z0, z1, y, up, col, end) => {    // a roof with its ridge along x, and its two gables
+    const z = (z0 + z1)/2, e = 0.7;
+    quad([[x0 - e, y - 0.2, z0 - e], [x1 + e, y - 0.2, z0 - e], [x1 + e, y + up, z], [x0 - e, y + up, z]], col); quad([[x0 - e, y - 0.2, z1 + e], [x1 + e, y - 0.2, z1 + e], [x1 + e, y + up, z], [x0 - e, y + up, z]], col);
+    for (const x of [x0, x1]) quad([[x, y, z0], [x, y, z1], [x, y + up - 0.1, z], [x, y + up - 0.1, z]], end);
+  };
+  const cone = (x, z, r, h, col, y = 0, n = 7) => { for (let i = 0; i < n; i++) { const a = 6.2832*i/n, b = 6.2832*(i + 1)/n; quad([[x + r*Math.cos(a), y, z + r*Math.sin(a)], [x + r*Math.cos(b), y, z + r*Math.sin(b)], [x, y + h, z], [x, y + h, z]], col); } };
+  const ball = (x, y, z, r, col, nu = 8, nv = 5) => { const p = (i, j) => { const a = Math.PI*i/nv, b = 6.2832*j/nu; return [x + r*Math.sin(a)*Math.cos(b), y + r*Math.cos(a), z + r*Math.sin(a)*Math.sin(b)]; }; for (let i = 0; i < nv; i++) for (let j = 0; j < nu; j++) { const q = i ? [p(i, j), p(i, j + 1), p(i + 1, j + 1), p(i + 1, j)] : [p(1, j), p(1, j + 1), p(0, 0), p(0, 0)]; quad(q, col); } };
+  const tree = (x, z, s) => { r3Pole(m, x, z, 0, 3*s, 0.35*s, H('#4d3b2a'), 6); ball(x, 5.4*s, z, 2.9*s, H('#2e5a3a')); ball(x + 1.5*s, 4.3*s, z + 1.1*s, 2*s, H('#3d7049')); };
+  const lamp = (x, z, h) => {                               // a floodlight, its lamps turned to the middle
+    r3Pole(m, x, z, 0, h, 0.32, steel, 6); const l = hyp(x, z) || 1, f = [-x/l, 0, -z/l], r = [f[2], 0, -f[0]], at = (a, y, d) => [x + r[0]*a + f[0]*d, h + y, z + r[2]*a + f[2]*d];
+    quad([at(-2.5, -0.3, 0.3), at(2.5, -0.3, 0.3), at(2.5, 3, 0.1), at(-2.5, 3, 0.1)], dark);
+    for (let j = 0; j < 2; j++) for (let i = 0; i < 4; i++) quad([at(-2.2 + i*1.13, 0.05 + j*1.45, 0.45), at(-1.25 + i*1.13, 0.05 + j*1.45, 0.45), at(-1.25 + i*1.13, 1.2 + j*1.45, 0.4), at(-2.2 + i*1.13, 1.2 + j*1.45, 0.4)], H('#fff6cf'), null, 2);
+  };
+  const flag = (x, y, z, s = 1) => {                        // plain halves of the club's two colours, one over the other: never a crest or a country's
+    r3Pole(m, x, z, y, y + 5.4*s, 0.09, pale, 5); const w = 3.9*s, h = 1.15*s;
+    [kit, trim].forEach((c, k) => { for (let i = 0; i < 6; i++) { const a = x + 0.08 + w*i/6, b = x + 0.08 + w*(i + 1)/6, t = y + 5.3*s - k*h; quad([[a, t - h, z], [b, t - h, z], [b, t, z], [a, t, z]], c, [i/6, 0, (i + 1)/6, 0, (i + 1)/6, 1, i/6, 1], 1); } });
+  };
+  const frame = (x0, y0, z0, x1, y1, z1) => {               // scaffolding, up the summer it is built
+    const n = v => Math.max(1, Math.round(v)), nx = n((x1 - x0)/5), nz = n((z1 - z0)/5), ny = n((y1 - y0)/3), X = i => x0 + (x1 - x0)*i/nx, Z = i => z0 + (z1 - z0)*i/nz, r = 0.13;
+    for (let i = 0; i <= nx; i++) for (const z of [z0, z1]) bar([X(i), y0, z], [X(i), y1 + 0.8, z], r, yellow);
+    for (let i = 1; i < nz; i++) for (const x of [x0, x1]) bar([x, y0, Z(i)], [x, y1 + 0.8, Z(i)], r, yellow);
+    for (let j = 1; j <= ny; j++) { const y = y0 + (y1 - y0)*j/ny; for (const z of [z0, z1]) { bar([x0, y, z], [x1, y, z], r, yellow); box(x0, y - 0.55, z - 0.5, x1, y - 0.4, z + 0.5, wood); } for (const x of [x0, x1]) bar([x, y, z0], [x, y, z1], r, yellow); }
+    for (const z of [z0, z1]) bar([x0, y0, z], [X(1), y0 + (y1 - y0)/ny, z], r*0.8, yellow);
+  };
+  const cross = (x, y, z, s) => { box(x - s, y - s*3, z, x + s, y + s*3, z + 0.12, green); box(x - s*3, y - s, z, x + s*3, y + s, z + 0.12, green); };   // green, the usual sign for first aid
+  const crossUp = (x, y, z, s) => { box(x - s, y, z - s*3, x + s, y + 0.12, z + s*3, green); box(x - s*3, y, z - s, x + s*3, y + 0.12, z + s, green); };
+  const panes = (x0, x1, y, h, z, n) => { const w = (x1 - x0)/n; for (let i = 0; i < n; i++) box(x0 + w*(i + 0.16), y, z, x0 + w*(i + 0.84), y + h, z + 0.1, glass); };
+
+  /* the stands: a side of the ground is a place along it and a distance out from the boards */
+  const sides = { far:[(a, d, h) => [a, h, -27 - d], 0], near:[(a, d, h) => [a, h, 27 + d], Math.PI], left:[(a, d, h) => [-43 - d, h, a], Math.PI/2], right:[(a, d, h) => [43 + d, h, a], -Math.PI/2] };
+  const person = (p, yaw, i, j, share) => {                 // in the club's colours among others: the same places filled each time
+    const q = clubArtN(i + 3, j + 5); if (q >= share) return;
+    const c = clubArtN(i + 71, j + 13), s = Math.floor(clubArtN(i + 7, j + 41)*4);
+    folk.push(...p, yaw, ...(c < 0.42 ? kit : c < 0.62 ? trim : c < 0.80 ? H('#6c7b8a') : c < 0.92 ? H('#a34b3c') : H('#d9cfae')), clubArtN(i + 29, j + 3), ...H(['#f0c8a0', '#c98f62', '#8a5a3a', '#e2b088'][s]));
+  };
+  const D = 1.5, U = 0.85;                                  // a row's depth and its rise
+  const tier = (side, w, d0, h0, rows, salt, under = 0) => {
+    const [at, yaw] = sides[side], a = w/2;
+    quad([at(-a, d0, under), at(a, d0, under), at(a, d0, h0), at(-a, d0, h0)], under ? kit : concrete);
+    for (let i = 0; i < rows; i++) {
+      const d = d0 + i*D, h = h0 + i*U; quad([at(-a, d, h), at(a, d, h), at(a, d + D, h), at(-a, d + D, h)], step); quad([at(-a, d + D, h), at(a, d + D, h), at(a, d + D, h + U), at(-a, d + D, h + U)], concrete);
+      for (const s of [-a, a]) quad([at(s, d, under), at(s, d + D, under), at(s, d + D, h + U), at(s, d, h)], concrete);
+      const n = Math.floor((w - 1.4)/1.25); for (let k = 0; k < n; k++) { if (n > 24 && k%14 === 7) continue; person(at(-a + 1.3 + k*1.25, d + 0.85, h), yaw, k + salt*97, i + salt*7, fill); }
+    }
+    return [d0 + rows*D, h0 + rows*U];
+  };
+  const roof = (side, w, d0, d1, h, posts, back) => {       // the club's colour on top, its other along the front
+    const [at] = sides[side], a = w/2 + 0.8;
+    quad([at(-a, d0, h + 1), at(a, d0, h + 1), at(a, d1, h), at(-a, d1, h)], kit); quad([at(-a, d0, h + 0.7), at(a, d0, h + 0.7), at(a, d1, h - 0.3), at(-a, d1, h - 0.3)], dark);
+    quad([at(-a, d0 - 0.02, h + 0.2), at(a, d0 - 0.02, h + 0.2), at(a, d0 - 0.02, h + 1.1), at(-a, d0 - 0.02, h + 1.1)], trim);
+    for (const s of [-a, a]) quad([at(s, d0, h + 0.2), at(s, d1, h - 0.6), at(s, d1, h + 0.1), at(s, d0, h + 1.1)], trim);
+    quad([at(-w/2, d1, 0), at(w/2, d1, 0), at(w/2, d1, h), at(-w/2, d1, h)], back);
+    for (let i = 0; i <= posts; i++) { const s = -w/2 + 0.4 + (w - 0.8)*i/posts; bar(at(s, d1 - 0.4, 0), at(s, d1 - 0.4, h), 0.16, pale); bar(at(s, d1 - 0.5, h - 3), at(s, d0 + 1, h + 0.5), 0.11, pale); }
+  };
+  const cap = o.cap, big = cap === 4;
+  let high = 0;                                             // how tall the main stand is: the camera goes over it
+  if (cap === 0) {                                          // a bank and a rope
+    const at = (a, d) => [a, 4.2*Math.max(0, Math.sin(Math.PI*clamp(d/13, 0, 1)))*Math.sqrt(Math.max(0, 1 - (a/37)**2)), -28.5 - d], bank = H('#5f9a50');
+    for (let i = 0; i < 24; i++) for (let j = 0; j < 8; j++) { const a = -37 + 74*i/24, b = -37 + 74*(i + 1)/24, d = 13*j/8, e = 13*(j + 1)/8; quad([at(a, d), at(b, d), at(b, e), at(a, e)], bank.map(v => v*(0.93 + 0.12*clubArtN(i, j)))); }
+    for (let i = 0; i < 18; i++) for (let j = 0; j < 3; j++) person(at(-32 + i*3.7 + 1.6*clubArtN(i, j + 60), 1.6 + j*1.7), 0, i + 5, j, fill);
+    for (let i = 0; i <= 20; i++) { const x = -40 + i*4; r3Pole(m, x, -27.2, 0, 1.5, 0.12, wood, 5); if (i < 20) { bar([x, 1.35, -27.2], [x + 2, 1.1, -27.2], 0.05, white); bar([x + 2, 1.1, -27.2], [x + 4, 1.35, -27.2], 0.05, white); } }
+    flag(-39, 0, -30); flag(39, 0, -30);
+  } else if (cap === 1) { const [d, h] = tier('far', 30, 1.6, 0.9, 5, 1); roof('far', 30, 0.6, d + 0.2, high = h + 3.4, 4, brown); flag(-18.5, 0, -30, 1.2); flag(18.5, 0, -30, 1.2);
+    for (let i = 0; i < 26; i++) { const x = (i%2 ? 1 : -1)*(19.5 + (i >> 1)*1.6); person([x, 0, -28.3 - 0.8*clubArtN(i, 9)], 0, i + 300, 2, fill*0.8); }
+  } else if (cap === 2) { const [d, h] = tier('far', 58, 1.6, 0.9, 8, 2); roof('far', 58, 1, d + 0.2, high = h + 3.6, 7, dark); for (const x of [-21, -7, 7, 21]) flag(x, high, -35, 0.8); lamp(-36, -31, 15); lamp(36, -31, 15);
+  } else {
+    const low = big ? 6 : 5, up = big ? 7 : 5, stand = (side, w, two) => { let [d, h] = tier(side, w, 1.6, 0.9, two ? low : big ? 8 : 6, side.length*3 + (two ? 1 : 0)); if (two) [d, h] = tier(side, w, d - 1.6, h + 1.6, up, side.length*5 + 2, h + 0.1); if (side === 'near') { const at = sides.near[0], a = w/2; quad([at(-a, d + 0.05, 0), at(a, d + 0.05, 0), at(a, d + 0.05, h + 1.2), at(-a, d + 0.05, h + 1.2)], pale); for (const [y0, y1, c] of [[h - 0.6, h + 0.9, kit], [h + 0.9, h + 1.2, trim]]) quad([at(-a, d + 0.12, y0), at(a, d + 0.12, y0), at(a, d + 0.12, y1), at(-a, d + 0.12, y1)], c);
+      for (let i = 0; i < 8; i++) { const x = -a + w*(i + 0.5)/8; quad([at(x - 1.7, d + 0.12, 0), at(x + 1.7, d + 0.12, 0), at(x + 1.7, d + 0.12, 3.6), at(x - 1.7, d + 0.12, 3.6)], dark); } return h; }   // the near one has no roof: the pitch is seen over it
+      roof(side, w, two ? 5 : 2, d + 0.2, h + 3.4, Math.round(w/9), concrete); return h + 3.4; };
+    high = stand('far', 76, true); stand('left', 44, false); stand('right', 44, false); if (big) stand('near', 76, false);
+    for (const x of [-30, -11, 11, 30]) flag(x, high, -40, 0.8);
+    for (const x of [-49, 49]) for (const z of [-33, 33]) lamp(x, z, big ? 21 : 17);
+    if (big) { const y = high + 1.6, z = -36; box(-8, y, z - 0.8, 8, y + 7.6, z, dark); box(-7.4, y + 0.6, z, -0.6, y + 7, z + 0.1, kit, kit, 2); box(0.6, y + 0.6, z, 7.4, y + 7, z + 0.1, trim, trim, 2); box(-0.6, y + 0.6, z, 0.6, y + 7, z + 0.1, H('#0f3a2a')); for (const x of [-6, 6]) bar([x, high - 1, z - 0.4], [x, y, z - 0.4], 0.3, steel); }
+  }
+  // the ad boards along the far touchline: one for each the club has, no words on them
+  const n = clamp(o.boards || 6, 1, 16); for (let i = 0; i < n; i++) { const x = (i - n/2)*5, c = [kit, white, H('#d2433a'), H('#2b6cb0'), yellow, H('#2f855a')][i%6], ink = i%6 === 1 || i%6 === 4 ? dark : white; box(x + 0.12, 0, -26, x + 4.88, 1.6, -25.7, c); box(x + 1.3, 0.6, -25.7, x + 3.7, 1, -25.62, ink); }
+  // the posts, padded in the club's colour, and a small flag at each corner
+  for (const x of [-30, 30]) { for (const z of [-2.2, 2.2]) { r3Pole(m, x, z, 0, 9.5, 0.17, white, 8); r3Pole(m, x, z, 0, 2, 0.5, kit, 10); } bar([x, 3.3, -2.2], [x, 3.3, 2.2], 0.14, white); }
+  for (const x of [-40, 40]) for (const z of [-24.3, 24.3]) { r3Pole(m, x, z, 0, 2.1, 0.08, white, 5); quad([[x, 1.3, z], [x + 1.1, 1.3, z], [x + 1.1, 2.1, z], [x, 2.1, z]], kit, [0, 0, 0.3, 0, 0.3, 1, 0, 1], 1); }
+  if (o.pitch === 5) for (const [x, z, s, t] of [[-36, -23, 1, 1], [36, -23, -1, 1], [-36, 23, 1, -1], [36, 23, -1, -1], [0, -23, 1, 1], [0, 23, -1, -1]]) {   // watered
+    r3Pole(m, x, z, 0, 0.7, 0.16, dark, 6); for (let k = 0; k < 5; k++) { const a = 0.35 + 0.22*k, l = 7 + (k%2)*2.5, P = u => [x + s*l*u*Math.cos(a), 0.7 + 9.5*u*(1 - u) - 0.6*u, z + t*l*u*Math.sin(a)]; for (let i = 0; i < 7; i++) { const p = P(i/7), q = P((i + 1)/7); quad([p, q, [q[0], q[1] + 0.26, q[2]], [p[0], p[1] + 0.26, p[2]]], H('#e4f4fb'), [i/7, k, (i + 1)/7, k, (i + 1)/7, k, i/7, k], 5); } }
+  }
+  if (works.includes('pitch')) { box(6, 0.8, 5, 11, 2.2, 8, yellow); box(8.6, 2.2, 5.2, 10.8, 4.4, 7.8, glass, yellow); bar([6, 1.1, 6.5], [3, 1.1, 6.5], 0.15, dark); for (const [x, r, z0, z1] of [[2.6, 1.15, 4.6, 8.4], [7, 0.95, 4.7, 5.3], [7, 0.95, 7.7, 8.3], [10, 0.95, 4.7, 5.3], [10, 0.95, 7.7, 8.3]]) { r3Pole(m, x, z0, r, r, r, x < 5 ? steel : dark, 12, z1); for (const z of [z0, z1]) for (let i = 0; i < 12; i++) { const a = 6.2832*i/12, b = 6.2832*(i + 1)/12; quad([[x, r, z], [x + r*Math.cos(a), r + r*Math.sin(a), z], [x + r*Math.cos(b), r + r*Math.sin(b), z], [x, r, z]], x < 5 ? pale : steel); } } }   // the roller
+
+  /* training, front left */
+  const tx = -58, tz = 35, cones = (x, z, k) => { for (let i = 0; i < k; i++) cone(x + i*2.4, z, 0.6, 1.5, H('#ef7d32')); };
+  if (o.train === 1) { box(tx - 4, 0, tz - 3, tx + 4, 3.4, tz + 3, wood); pitched(tx - 4, tx + 4, tz - 3, tz + 3, 3.4, 2, brown, wood); box(tx - 1, 0, tz + 3, tx + 1, 2.5, tz + 3.1, dark); cones(tx + 7, tz + 1, 3); }
+  else if (o.train === 2) { box(tx - 7, 0, tz - 4, tx + 7, 4, tz + 4, wood); pitched(tx - 7, tx + 7, tz - 4, tz + 4, 4, 2.4, brown, wood); panes(tx - 6, tx + 2, 1.5, 1.5, tz + 4, 3); box(tx + 3, 0, tz + 4, tx + 5, 3, tz + 4.1, dark); for (let i = 0; i < 4; i++) r3Pole(m, tx + 9.5 + i*2, tz + 1, 0, 2.7, 0.7, i%2 ? trim : kit, 10); }   // tackle bags
+  else if (o.train === 3) { const w = 9, d = 5.5, y = 4.6, A = i => { const a = Math.PI*i/10; return [tz - (d + 0.4)*Math.cos(a), y + 3.4*Math.sin(a)]; }; box(tx - w, 0, tz - d, tx + w, y, tz + d, pale); for (let i = 0; i < 10; i++) { const p = A(i), q = A(i + 1); quad([[tx - w - 0.5, p[1], p[0]], [tx + w + 0.5, p[1], p[0]], [tx + w + 0.5, q[1], q[0]], [tx - w - 0.5, q[1], q[0]]], kit); for (const x of [tx - w, tx + w]) quad([[x, y, tz], [x, p[1], p[0]], [x, q[1], q[0]], [x, y, tz]], pale); } panes(tx - 8, tx + 3, 1.6, 1.9, tz + d, 4); box(tx + 4.5, 0, tz + d, tx + 7.5, 3.4, tz + d + 0.1, dark); cones(tx + 11.5, tz + 2, 2); }
+  else { box(tx - 11, 0, tz - 6, tx + 9, 8, tz + 6, wall, concrete); box(tx - 11.3, 7.2, tz - 6.3, tx + 9.3, 8.4, tz + 6.3, kit, concrete); box(tx - 11.3, 8.4, tz - 6.3, tx + 9.3, 8.7, tz + 6.3, trim, concrete); box(tx - 8, 8.7, tz - 3, tx - 4, 9.7, tz, steel); for (const y of [1.3, 4.6]) panes(tx - 10.3, tx + 4, y, 1.9, tz + 6, 6); box(tx + 5, 0, tz + 6, tx + 8, 3.6, tz + 6.1, dark); box(tx + 4.4, 3.7, tz + 6, tx + 8.6, 4.1, tz + 8, trim);
+    if (o.train === 5) { const x0 = tx - 11, x1 = tx + 9, z0 = tz + 8, z1 = tz + 18, y = 0.06; box(x0, 0, z0, x1, y, z1, H('#58b04a')); for (const z of [z0 + 0.4, z1 - 0.7]) box(x0 + 0.4, y, z, x1 - 0.4, y + 0.03, z + 0.3, white); for (const x of [x0 + 0.4, tx, x1 - 0.7]) box(x, y, z0 + 0.4, x + 0.3, y + 0.03, z1 - 0.4, white); lamp(x0 - 1, z1 + 1, 9); lamp(x1 + 1, z0 - 1, 9); for (const z of [z0 + 4, z0 + 7]) r3Pole(m, x0 + 2, z, 0, 5, 0.12, white, 6); bar([x0 + 2, 2, z0 + 4], [x0 + 2, 2, z0 + 7], 0.1, white); }   // its own lit pitch
+    else cones(tx + 11.5, tz + 5, 2); }
+  if (works.includes('train')) { const w = [0, 4.8, 7.8, 9.8, 12][Math.min(4, o.train)], d = [0, 3.8, 4.8, 6.3, 7.2][Math.min(4, o.train)]; frame(tx - w, 0, tz - d, tx + (o.train > 3 ? 10 : w), [0, 5, 6, 8, 9][Math.min(4, o.train)], tz + d); }
+
+  /* medical, front right */
+  const mx = 57, mz = 35;
+  if (o.med === 1) { for (const z of [mz - 3, mz + 3]) quad([[mx - 3.6, 0, z], [mx + 3.6, 0, z], [mx, 4.6, z], [mx, 4.6, z]], white); for (const s of [-1, 1]) quad([[mx + 3.6*s, 0, mz - 3], [mx + 3.6*s, 0, mz + 3], [mx, 4.6, mz + 3], [mx, 4.6, mz - 3]], white); quad([[mx - 0.9, 0, mz + 3.05], [mx + 0.9, 0, mz + 3.05], [mx, 2.3, mz + 3.05], [mx, 2.3, mz + 3.05]], dark); cross(mx, 3.1, mz + 3.02, 0.2); r3Pole(m, mx + 5.4, mz + 2, 0, 3.4, 0.1, pale, 6); box(mx + 4.4, 2.2, mz + 1.9, mx + 6.4, 4.2, mz + 2.1, white); cross(mx + 5.4, 3.2, mz + 2.1, 0.24); }
+  else if (o.med === 2) { box(mx - 4.4, 0, mz - 3, mx + 4.4, 3.8, mz + 3, H('#e3ddcb')); pitched(mx - 4.4, mx + 4.4, mz - 3, mz + 3, 3.8, 1.9, H('#5f7d6c'), H('#e3ddcb')); panes(mx - 3.8, mx - 1, 1.4, 1.5, mz + 3, 1); box(mx + 1.9, 0, mz + 3, mx + 3.7, 2.8, mz + 3.1, dark); cross(mx + 0.5, 2.3, mz + 3, 0.3); }
+  else if (o.med === 3) { box(mx - 7, 0, mz - 4, mx + 7, 4.6, mz + 4, H('#f2efe6')); box(mx - 7.6, 4.6, mz - 4.6, mx + 7.6, 5.3, mz + 4.6, steel); panes(mx - 6.4, mx - 1.6, 1.6, 1.7, mz + 4, 2); box(mx + 3.4, 0, mz + 4, mx + 5.8, 3.2, mz + 4.1, dark); cross(mx + 1, 2.6, mz + 4, 0.42); crossUp(mx, 5.3, mz, 0.7); }
+  else if (o.med >= 4) { box(mx - 9, 0, mz - 5.5, mx + 9, 7.6, mz + 5.5, H('#f2f4f0')); box(mx - 9.3, 7.2, mz - 5.8, mx + 9.3, 8.1, mz + 5.8, green, concrete); for (const y of [1.3, 4.5]) { panes(mx - 8.4, mx - 3, y, 1.7, mz + 5.5, 2); panes(mx + 3, mx + 8.4, y, 1.7, mz + 5.5, 2); } box(mx - 1.8, 0, mz + 5.5, mx + 1.8, 3.2, mz + 5.6, dark); box(mx - 2.6, 3.3, mz + 5.5, mx + 2.6, 3.7, mz + 7.5, steel); cross(mx, 5.4, mz + 5.5, 0.5); crossUp(mx, 8.1, mz, 1);
+    if (o.med === 5) { box(mx + 9, 0, mz - 4.5, mx + 16, 5.2, mz + 4, H('#dfe6e1')); box(mx + 8.8, 5, mz - 4.8, mx + 16.3, 5.8, mz + 4.3, green, concrete); panes(mx + 10, mx + 15.4, 1.5, 1.8, mz + 4, 2);   // a wing, and an ambulance
+      const x = mx + 4, z = mz + 9; box(x, 0.8, z - 1.6, x + 5.4, 4.1, z + 1.6, white); box(x + 5.4, 0.8, z - 1.6, x + 7.6, 2.9, z + 1.6, white); box(x + 5.5, 2, z - 1.5, x + 7.3, 3.5, z + 1.5, glass, white); box(x, 1.6, z + 1.6, x + 7.6, 2, z + 1.66, green); box(x, 1.6, z - 1.66, x + 7.6, 2, z - 1.6, green); cross(x + 2.7, 3, z + 1.6, 0.24); crossUp(x + 2.7, 4.1, z, 0.35); box(x + 4.2, 4.1, z - 1.1, x + 5, 4.6, z + 1.1, H('#2b6cb0'), H('#6aa8ea'), 2); for (const a of [x + 1.3, x + 6.2]) r3Pole(m, a, z - 1.7, 0.8, 0.8, 0.8, dark, 10, z + 1.7); } }
+  if (works.includes('med')) { const w = [0, 4.6, 5.4, 8.4, 10.2, 10.2][o.med], d = [0, 4, 4.2, 5.4, 6.8, 6.8][o.med]; frame(mx - w, 0, mz - d, o.med === 5 ? mx + 17.2 : mx + w, [0, 5, 5.5, 5.8, 8.6, 8.6][o.med], mz + d); }
+  if (works.includes('cap')) { if (cap === 0) frame(-14, 0, -40, 14, 6, -29); else { const w = cap === 1 ? 17 : cap === 2 ? 31 : 40; frame(-w, 0, cap === 1 ? -38.5 : cap === 2 ? -43 : big ? -48 : -44.5, w, high + 1.6, cap === 1 ? -36.8 : cap === 2 ? -41.3 : big ? -46.4 : -43); for (const s of [-1, 1]) frame(s > 0 ? w : -w - 2, 0, cap === 1 ? -36 : -40, s > 0 ? w + 2 : -w, high + 1, -28.5); } }
+
+  /* what is round it: trees where the stands leave room, and low hills */
+  const round = []; for (let i = 0; i < 64; i++) { const a = 6.2832*(i + 0.7*clubArtN(i, 3))/64, r = 138 + 40*clubArtN(i, 8), x = r*Math.cos(a), z = r*Math.sin(a); round.push([x, z, 1.5 + 0.9*clubArtN(i, 21)]); }
+  if (cap < 3) for (const [x, z] of [[-52, -30], [-60, -22], [-56, -6], [-63, 8], [52, -30], [61, -20], [56, -5], [64, 9]]) round.push([x, z, 1.05]);
+  if (cap < 2) for (const x of [-34, -25, -12, 3, 15, 27, 37]) round.push([x + 2*clubArtN(x + 50, 4), -49 - 5*clubArtN(x + 50, 6), 1.3]);
+  for (const [x, z, s] of round) tree(x, z, s);
+  for (let i = 0; i < 48; i++) { const h = k => 9 + 13*clubArtN(k%48, 77) + 5*Math.sin(k%48*0.52), p = (k, y, r) => [r*Math.cos(6.2832*k/48), y, r*Math.sin(6.2832*k/48)], c = H(i%3 ? '#6d9a72' : '#7ba57c'); quad([p(i, -1, 235), p(i + 1, -1, 235), p(i + 1, h(i + 1), 285), p(i, h(i), 285)], c); }
+  return { data:new Float32Array(m.d), folk:new Float32Array(folk), people:folk.length/11, high };
+}
+function g3Man() {                                          // one of the crowd: a round-shouldered body and a head. u: 0 the coat, 1 the skin
+  const m = r3Set(), n = 6, ring = (y, r, d) => Array.from({ length:n + 1 }, (_, i) => [r*Math.cos(6.2832*i/n), y, d*Math.sin(6.2832*i/n)]), rows = [[[0, 0.42, 0.3], [1.05, 0.5, 0.34], 0], [[1.05, 0.5, 0.34], [1.35, 0.2, 0.18], 0], [[1.3, 0.2, 0.2], [1.58, 0.33, 0.33], 1], [[1.58, 0.33, 0.33], [1.86, 0.28, 0.28], 1], [[1.86, 0.28, 0.28], [2, 0, 0], 1]];
+  for (const [a, b, k] of rows) { const p = ring(...a), q = ring(...b); for (let i = 0; i < n; i++) { const c = 6.2832*(i + 0.5)/n; r3Quad(m, [p[i], p[i + 1], q[i + 1], q[i]], r3Unit([Math.cos(c), (a[1] - b[1])*0.9 + (k && a[0] > 1.8 ? 0.8 : 0), Math.sin(c)]), [k, 0, 0]); } }
+  return new Float32Array(m.d);
+}
+
+/* ---------- the shaders: the replay's light and sky, and a pitch of five kinds ---------- */
+const G3_LIGHT = R3_LIGHT.replace('n*.025', 'n*.17');       // the model is bigger than a man: its shadows start further off
+const G3_FOLK = `layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;layout(location=2) in vec3 aC;layout(location=4) in vec4 iAt;layout(location=5) in vec4 iCoat;layout(location=6) in vec3 iSkin;
+uniform mat4 uView;uniform float uTime;vec3 place(out vec3 n){float c=cos(iAt.w),s=sin(iAt.w),k=.92+.16*iCoat.w;n=vec3(aN.x*c+aN.z*s,aN.y,aN.z*c-aN.x*s);vec3 p=aP*k;p.y+=max(0.,sin(uTime*(1.4+iCoat.w)+iCoat.w*50.)-.72)*.7;return iAt.xyz+vec3(p.x*c+p.z*s,p.y,p.z*c-p.x*s);}`;
+const G3_SHADERS = {
+  set:[R3_HEAD_GLSL + `layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;layout(location=2) in vec3 aC;layout(location=3) in vec3 aU;uniform mat4 uView;uniform float uTime;out vec3 vW,vN,vC,vU;
+void main(){vW=aP;vN=aN;vC=aC;vU=aU;if(aU.z>.5&&aU.z<1.5){float a=aU.x*5.-uTime*3.4+aP.x*.7;vW.z+=sin(a)*.42*aU.x;vW.y+=sin(a*.7+1.)*.12*aU.x;vN=normalize(vec3(-cos(a)*.55,.12,1.));}gl_Position=uView*vec4(vW,1.);}`,
+  R3_HEAD_GLSL + G3_LIGHT + `in vec3 vW,vN,vC,vU;out vec4 o;uniform float uTime;
+void main(){vec3 V=normalize(uEye-vW),n=normalize(vN);if(dot(n,V)<0.)n=-n;
+ if(vU.z>1.5&&vU.z<2.5){o=vec4(tone(vC*1.25),1.);return;}
+ if(vU.z>4.5&&fract(vU.x*4.-uTime*1.5+vU.y*.37)>.55)discard;
+ float s=mix(1.,lit(vW,n),uShade),d=max(0.,dot(n,uSun))*s;vec3 c=vC*(mix(uBounce,uSky,n.y*.5+.5)*.80+uSunC*.60*d);o=vec4(tone(haze(c,vW)),1.);}`],
+  folk:[R3_HEAD_GLSL + G3_FOLK + 'out vec3 vW,vN,vC;void main(){vW=place(vN);vC=mix(iCoat.rgb,iSkin,aC.x);gl_Position=uView*vec4(vW,1.);}',
+  R3_HEAD_GLSL + G3_LIGHT + 'in vec3 vW,vN,vC;out vec4 o;void main(){vec3 n=normalize(vN);float s=mix(1.,lit(vW,n),uShade);o=vec4(tone(haze(vC*(mix(uBounce,uSky,n.y*.5+.5)*.95+uSunC*.70*max(0.,dot(n,uSun)*.8+.2)*s),vW)),1.);}'],
+  folkShade:[R3_HEAD_GLSL + G3_FOLK + 'void main(){vec3 n;gl_Position=uView*vec4(place(n),1.);}', R3_HEAD_GLSL + 'out vec4 o;void main(){o=vec4(1.);}'],
+  setShade:R3_SHADERS.setShade, sky:R3_SHADERS.sky,
+  turf:[R3_SHADERS.turf[0], R3_HEAD_GLSL + R3_NOISE + G3_LIGHT + `in vec3 vW;out vec4 o;uniform float uPitch,uCap;
+float ln(float d,float w,float f){return clamp((w-abs(d))/f+.5,0.,1.)*min(1.,3.*w/f);}
+void main(){vec2 p=vW.xz,f=max(fwidth(p),vec2(1e-4)),q=abs(p);bool on=q.x<40.&&q.y<24.;vec3 c=vec3(.085,.195,.052)*(.86+.28*n2(p*.09)+.12*n2(p*.7));
+ float n=n2(p*.13+3.)*.62+n2(p*.42)*.38,fine=n2(p*2.6);
+ if(on){c=uPitch<1.5?vec3(.150,.185,.052):uPitch<2.5?vec3(.088,.200,.050):vec3(.052,.205,.045);c*=.92+.16*fine;
+  if(uPitch<2.5){float mid=1.-smoothstep(6.,24.,q.y),k=uPitch<1.5?smoothstep(.50,.60,n+.17*mid):smoothstep(.64,.72,n+.10*mid);c=mix(c,vec3(.165,.098,.043)*(.75+.5*fine),k*.92);}
+  if(uPitch>3.5)c*=mod(floor((p.x+40.)/5.),2.)<.5?1.34:.86;
+  if(uPitch>4.5)c*=mod(floor((p.y+24.)/6.),2.)<.5?1.36:.74;
+  float w=max(ln(q.x-39.8,.15,f.x),ln(q.y-23.8,.15,f.y));w=max(w,max(ln(q.x-30.,.15,f.x),ln(p.x,.15,f.x)));w=max(w,ln(q.x-16.,.13,f.x));w=max(w,ln(q.x-7.,.12,f.x)*step(mod(p.y+24.,4.),2.));w=max(w,ln(q.y-19.,.12,f.y)*step(mod(p.x+40.,5.),1.6)*step(q.x,30.));
+  c=mix(c,vec3(.86,.87,.82),w*(uPitch<1.5?.55:.95));}
+ else if(uCap>2.5&&q.x<63.&&q.y<47.)c=mix(vec3(.30,.32,.32),vec3(.36,.38,.37),fine)*(q.x<43.&&q.y<27.?.8:1.);
+ else if(q.y>28.&&p.y>0.){float road=min(abs(p.y-59.-2.*sin(p.x*.05)),min(length(vec2(max(0.,abs(q.x-57.5)-1.6),max(0.,abs(p.y-50.)-8.)))+1.2,99.));if(uCap<2.5||q.y>=47.)c=mix(vec3(.42,.36,.25)*(.85+.3*fine),c,smoothstep(1.9,2.4,road));}
+ float s=mix(1.,lit(vW,vec3(0.,1.,0.)),uShade);c*=uSky*.95+uSunC*.52*s;o=vec4(tone(haze(c,vW)),1.);}`],
+};
+
+/* ---------- the camera ---------- */
+function g3Camera(at, high, cap, aspect, train = 1) {                  // at: how far round from the near side. train: it stands back as the training centre grows. It rises to look over a stand that is in the way
+  const behind = Math.max(0, -Math.cos(at)), side = Math.abs(Math.sin(at)), lift = (cap === 4 ? 0.44 : 0.35 + (cap === 3 ? 0.07*side : 0)) + 0.012*high*r3Smooth(behind), fov = 0.56, tan = Math.tan(fov/2), wide = 74 - 10*side, far = Math.max([114, 114, 116, 124, 125, 127][train], wide/(tan*aspect)*0.98 + [16, 16, 18, 27, 28, 31][train]), on = [0, 3, (train === 5 ? 8 : 5) + 3*Math.cos(at)];
+  return { eye:[on[0] + Math.sin(at)*Math.cos(lift)*far, on[1] + Math.sin(lift)*far, on[2] + Math.cos(at)*Math.cos(lift)*far], at:on, fov };
+}
+
+/* ---------- the stage and a frame ---------- */
+const G3_SUN = r3Unit([-0.52, 0.80, 0.50]), G3_SHADOW = 2048;
+function g3Stage(o) {                                       // the ground as it stands: made once, its shadows too, as nothing in it moves but flags, water and a few of the crowd
+  const gl = G3.gl, s = G3.stage || { P:Object.fromEntries(Object.entries(G3_SHADERS).map(([k, v]) => [k, r3Program(gl, v)])) }, model = g3Model(o);
+  for (const b of [s.set, s.folk]) if (b) { gl.deleteVertexArray(b.vao); gl.deleteBuffer(b.buf); if (b.who) gl.deleteBuffer(b.who); }
+  s.set = r3Buffer(gl, model.data, [3, 3, 3, 3]); s.folk = r3Buffer(gl, g3Man(), [3, 3, 3, 3]); s.people = model.people; s.high = model.high; s.o = o;
+  s.folk.who = gl.createBuffer(); gl.bindVertexArray(s.folk.vao); gl.bindBuffer(gl.ARRAY_BUFFER, s.folk.who); gl.bufferData(gl.ARRAY_BUFFER, model.folk, gl.STATIC_DRAW);
+  [[4, 4, 0], [5, 4, 16], [6, 3, 32]].forEach(([i, n, at]) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 44, at); gl.vertexAttribDivisor(i, 1); }); gl.bindVertexArray(null);
+  s.sheet ||= r3Buffer(gl, new Float32Array([-300, -300, 300, -300, 300, 300, -300, -300, 300, 300, -300, 300]), [2]); s.square ||= r3Buffer(gl, new Float32Array([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1]), [2]);
+  if (!s.shadow) {
+    const t = s.shadow = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, G3_SHADOW, G3_SHADOW);
+    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE], [gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+    s.to = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, s.to); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, t, 0); gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE);
+    if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error('no shadow buffer');
+  }
+  s.sunM = r3Times(r3Box(92, 74, 20, 330), r3Look(G3_SUN.map((v, i) => v*170 + (i === 2 ? 6 : 0)), [0, 0, 6]).m);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, null); gl.bindFramebuffer(gl.FRAMEBUFFER, s.to); gl.viewport(0, 0, G3_SHADOW, G3_SHADOW); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LEQUAL); gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 3);
+  gl.useProgram(s.P.setShade.p); gl.uniformMatrix4fv(s.P.setShade.at.uView, false, s.sunM); gl.uniformMatrix4fv(s.P.setShade.at.uModel, false, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]); gl.bindVertexArray(s.set.vao); gl.drawArrays(gl.TRIANGLES, 0, s.set.n);
+  gl.useProgram(s.P.folkShade.p); gl.uniformMatrix4fv(s.P.folkShade.at.uView, false, s.sunM); gl.uniform1f(s.P.folkShade.at.uTime, 0); gl.bindVertexArray(s.folk.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, s.folk.n, s.people);
+  gl.disable(gl.POLYGON_OFFSET_FILL); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindVertexArray(null);
+  return G3.stage = s;
+}
+const g3Size = r => Math.round(r.width) + 'x' + Math.round(r.height);
+function g3Paint(time) {
+  const gl = G3.gl, s = G3.stage, c = G3.canvas, r = c.getBoundingClientRect(), size = R3_SCALES[G3.scale]*Math.min(2, window.devicePixelRatio || 1), W = Math.max(2, Math.round(r.width*size)), H = Math.max(2, Math.round(r.height*size)), sky = R3_SKIES.day;
+  if (r.width < 2 || r.height < 2) return false;
+  G3.size = g3Size(r);
+  if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
+  const cam = g3Camera(G3.at, s.high, s.o.cap, W/H, s.o.train), look = r3Look(cam.eye, cam.at), tan = Math.tan(cam.fov/2), view = r3Times(r3Lens(cam.fov, W/H, 2, 620), look.m);
+  const use = pr => { const set = (k, kind, ...v) => { if (pr.at[k]) gl[kind](pr.at[k], ...v); }; gl.useProgram(pr.p); set('uView', 'uniformMatrix4fv', false, view); set('uSunM', 'uniformMatrix4fv', false, s.sunM); set('uEye', 'uniform3fv', cam.eye); set('uSun', 'uniform3fv', G3_SUN); set('uSunC', 'uniform3fv', sky.sun); set('uSky', 'uniform3fv', sky.sky); set('uBounce', 'uniform3fv', sky.bounce); set('uFogC', 'uniform3fv', r3Hex(sky.low)); set('uFog', 'uniform1f', 0.0006); set('uShade', 'uniform1f', 1); set('uShadow', 'uniform1i', 0); set('uTime', 'uniform1f', time); return set; };
+  gl.viewport(0, 0, W, H); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LEQUAL); gl.clearColor(0.6, 0.78, 0.85, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, s.shadow);
+  use(s.P.set); gl.bindVertexArray(s.set.vao); gl.drawArrays(gl.TRIANGLES, 0, s.set.n);
+  use(s.P.folk); gl.bindVertexArray(s.folk.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, s.folk.n, s.people);
+  let set = use(s.P.turf); set('uPitch', 'uniform1f', s.o.pitch); set('uCap', 'uniform1f', s.o.cap); gl.bindVertexArray(s.sheet.vao); gl.drawArrays(gl.TRIANGLES, 0, 6);
+  set = use(s.P.sky); const flat = k => hexRgb(k).map(v => v/255); set('uF', 'uniform3fv', look.f); set('uR', 'uniform3fv', look.s.map(v => v*tan*W/H)); set('uU', 'uniform3fv', look.u.map(v => v*tan)); set('uTop', 'uniform3fv', flat(sky.top)); set('uLow', 'uniform3fv', flat(sky.low)); set('uCloud', 'uniform1f', sky.cloud);
+  gl.depthMask(false); gl.bindVertexArray(s.square.vao); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.depthMask(true); gl.bindVertexArray(null);
+  return !gl.isContextLost();
+}
+
+/* ---------- on the screen ---------- */
+function g3Close() {                                        // the memory given back; the flat picture is there underneath
+  const gl = G3.gl, c = G3.canvas;
+  cancelAnimationFrame(G3.raf); clearInterval(G3.watch); Object.assign(G3, { gl:null, canvas:null, box:null, stage:null, key:'', raf:0, watch:0, held:null, spin:0, still:0, last:0, frames:0 }); G3.gaps.length = 0;
+  if (c) c.remove();
+  if (gl) try { gl.getExtension('WEBGL_lose_context')?.loseContext(); } catch (e) { /* it has gone already */ }
+}
+const g3Fail = why => { G3.why = String(why && why.message || why); G3.off = true; g3Close(); return false; };
+const g3Seen = () => !!(G3.box && G3.box.isConnected && !G3.box.closest('[hidden]'));
+function g3Slow(gap) {                                      // the replay's rule: a slow phone gets a smaller picture, and one slow even then the flat one
+  const G = G3.gaps; if (G.push(gap) < 15 && (G.length < 5 || G.reduce((a, b) => a + b, 0) < 1500)) return false;
+  const pace = G.sort((a, b) => a - b)[G.length >> 1]; G.length = 0;
+  if (pace <= REPLAY3D.drop + 8) return false;              // it is held to 30 a second here
+  if (pace > REPLAY3D.slow*3 || (G3.scale === R3_SCALES.length - 1 && pace > REPLAY3D.slow)) return true;
+  if (G3.scale < R3_SCALES.length - 1) G3.scale++;
+  return false;
+}
+function g3Frame(now) {
+  G3.raf = 0;
+  if (!G3.gl) return;
+  if (!g3Seen()) { g3Close(); return; }
+  if (document.hidden || uprightPhone.matches) { G3.last = 0; G3.raf = requestAnimationFrame(g3Frame); return; }
+  if (G3.last && now - G3.last < 1000/GROUND3D.fps - 4) { G3.raf = requestAnimationFrame(g3Frame); return; }
+  const gap = G3.last ? now - G3.last : 0, dt = Math.min(0.1, gap/1000); G3.last = now;
+  if (!RM && G3.frames > 2 && g3Slow(gap)) { g3Fail('too slow'); return; }
+  if (!G3.held) { if (Math.abs(G3.spin) > 0.01 && !RM) { G3.at += G3.spin*dt; G3.spin *= Math.exp(-3*dt); } else if (!RM) { G3.still = Math.max(0, G3.still - dt); G3.at += GROUND3D.lap*dt*(1 - Math.min(1, G3.still)); } }
+  try { if (g3Paint(RM ? 1.3 : now/1000)) { G3.frames++; G3.canvas.style.opacity = '1'; } } catch (e) { g3Fail(e); return; }
+  if (!RM) G3.raf = requestAnimationFrame(g3Frame);
+}
+const g3Ask = () => { if (!G3.raf && G3.gl) G3.raf = requestAnimationFrame(g3Frame); };
+const g3Drop = () => { if (!G3.held) return; G3.held = null; G3.spin = 0; G3.still = GROUND3D.wait; g3Ask(); };   // the finger has gone without a word: another app, or the page put away
+if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('blur', g3Drop);
+if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('visibilitychange', () => { if (document.hidden) g3Drop(); });
+function g3Canvas() {
+  const c = document.createElement('canvas'), gl = c.getContext('webgl2', { alpha:false, antialias:true, depth:true, stencil:false });
+  if (!gl) return g3Fail('no WebGL 2');
+  c.className = 'wk-3d'; c.setAttribute('aria-hidden', 'true'); c.style.opacity = '0';
+  c.addEventListener('webglcontextlost', e => { e.preventDefault(); if (G3.gl !== gl) return; const box = G3.box, o = G3.stage?.o; if (++G3.lost > 2) G3.off = true; g3Close(); if (!G3.off && o) setTimeout(() => { if (box.isConnected && !G3.gl) g3Show(box, o); }, 400); });   // a phone may take it back: the flat picture, then once more
+  // a finger, or the mouse, turns it; a swipe up or down still scrolls the page (touch-action, .wk-3d)
+  c.addEventListener('pointerdown', e => { if (G3.held && !e.isPrimary) return; G3.held = { id:e.pointerId, x:e.clientX, t:e.timeStamp }; G3.spin = 0; try { c.setPointerCapture(e.pointerId); } catch (x) { /* a pointer that has gone */ } });
+  c.addEventListener('pointermove', e => { const h = G3.held; if (!h || h.id !== e.pointerId) return; const d = -(e.clientX - h.x)/Math.max(200, c.clientWidth)*3.2, t = Math.max(8, e.timeStamp - h.t); G3.at += d; G3.spin = clamp(0.6*G3.spin + 0.4*d/t*1000, -3, 3); h.x = e.clientX; h.t = e.timeStamp; g3Ask(); });
+  const up = e => { const h = G3.held; if (!h || h.id !== e.pointerId) return; if (e.timeStamp - h.t > 90) G3.spin = 0; G3.held = null; G3.still = GROUND3D.wait; g3Ask(); };
+  c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up); c.addEventListener('lostpointercapture', up);
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => { if (G3.canvas === c && G3.frames && g3Size(c.getBoundingClientRect()) !== G3.size) g3Ask(); }).observe(c);   // a still has no next frame to fit a new size
+  G3.gl = gl; G3.canvas = c; G3.watch = setInterval(() => { if (!g3Seen()) g3Close(); }, 500);   // left: a still has no next frame to notice it
+  return true;
+}
+/* The one door: box is the picture's place with the flat one in it. True if the 3D one is on its way over it. */
+function g3Show(box, o) {
+  if (!GROUND3D.on || !REPLAY3D.on || G3.off || !box || !box.appendChild || !box.closest || typeof WebGL2RenderingContext === 'undefined') return false;
+  try {
+    if (!G3.gl && !g3Canvas()) return false;
+    const key = JSON.stringify(o); G3.box = box; box.appendChild(G3.canvas);
+    if (key !== G3.key) { g3Stage(o); G3.key = key; }
+    G3.last = 0; G3.gaps.length = 0; g3Ask();
+    return true;
+  } catch (e) { return g3Fail(e); }
+}
 /* Highlights. Keep four seconds of open play and at most four finishes on the matchday
    director. No screen recording, sound, save data or simulation rewind. A frame contains
    the ball and eight floats per runner, indexed by the match's fixed player order. */
@@ -32959,7 +36202,8 @@ function daySample(take, t) {
     const u = tackler && k.T ? k.t/k.T : 1;
     // Negative means grounded. Positive values are the atlas tackle frames plus one.
     poses[j+6] = p.down > 0 ? -1 : !tackler ? 0 : tackle ? (u < 0.2 ? 2 : 3) : (u < 0.3 ? 1 : 2);
-    const step = c === p && ART_STEP.get(p), age = step ? M.rt-step.at : -1;
+    const made = c === p && ART_STEP.get(p), step = made && !made.kind ? made : null, age = step ? M.rt-step.at : -1;
+    // a Side Step alone: a Goose Step and a Dummy (kind, src/running-moves.js) are no side step to draw, name or rank
     poses[j+7] = age >= 0 && age < ART_STEP_T ? Math.sign(step.s)*(1 + Math.floor(age*6/ART_STEP_T)) : 0;
   }
   frames.push({ t, step:M.stepN, x, y, z, held:M.players.indexOf(c), pass:b.f?.kind === 'pass', poses, sold });
@@ -33354,6 +36598,7 @@ function dayShowKick(shot, u) {
 
 function dayDrawReplay(progress, shot = dayChosenTake()) {
   if (!shot || !Number.isFinite(progress) || !(V.W > 0 && V.H > 0)) return false;
+  if (r3Draw(progress, shot)) return true;                  // in 3D where the phone can (src/replay-3d.js); from here on, the 2D replay
   const { frames } = shot, f = clamp(progress/0.94,0,1), u = f*(1.33-0.33*f);
   if (shot.kick) return dayShowKick(shot,u);
   const t = frames[0].t + shot.span*u;
@@ -33441,6 +36686,7 @@ function dayStopReplay() {
   if (!shot) return;
   boothClipEnd(shot);
   dayState.watch = null;
+  r3Rest();
   document.body?.classList?.remove('md-watching');
   $('md-replay-close').hidden = true;
   $('m-break').inert = false;
@@ -33679,7 +36925,7 @@ const STICK_R = 52;
 function makeInput(seat) {
   const inp = {
     seat, jx:0, jy:0, aDown:false, bDown:false, cDown:false, aPressed:false, bPressed:false, cPressed:false, aCancel:false, bCancel:false, cCancel:false,
-    keys:new Set(), held:new Set(), flick:0, pre:null,
+    keys:new Set(), held:new Set(), flick:0, pre:null, pk:null,
     src:{ a:0, b:0, c:0 }, latch:false, padStick:false,   // which sources hold each button; a pad stick latched until it comes back to centre
     // a duel re-centres the stick under the thumb, so a held run doesn't read as a step; a held pad stick is latched the same way
     reanchor() {
@@ -33718,7 +36964,7 @@ function makeInput(seat) {
       return kx || (!this.latch && Math.abs(this.jx) >= 0.5 ? Math.sign(this.jx) : 0);
     },
   };
-  if (seat === 0) Object.assign(inp, { stickId:null, ox:0, oy:0, px:0, py:0, stickType:'', stickAt:0, stickTid:null, stickNo:null, retook:false });   // the touch stick feeds seat 0 only; who holds it (src/input-touch.js, a finger the page lost)
+  if (seat === 0) Object.assign(inp, { stickId:null, ox:0, oy:0, px:0, py:0, bx:0, by:0, grabs:0, stickType:'', stickAt:0, stickTid:null, stickNo:null, retook:false });   // the touch stick feeds seat 0 only; who holds it (src/input-touch.js, a finger the page lost)
   return inp;
 }
 const inputs = [makeInput(0), makeInput(1)];
@@ -33792,7 +37038,7 @@ const fingerOf = e => ({ pointerId:e.pointerId, pointerType:e.pointerType, clien
 const freed = { by:null, keys:new Set() };                // the buttons the latest press let go of, stale, before it reached its own target
 function grabStick(e) {                                    // a finger takes the stick: the ring under it, the pointer captured by the zone
   input.stickId = e.pointerId; input.stickType = e.pointerType || ''; input.stickAt = touchGen; input.stickTid = tidOf(e); input.stickNo = null; input.retook = false;
-  input.ox = input.px = e.clientX; input.oy = input.py = e.clientY; input.latPeak = null;
+  input.ox = input.px = input.bx = e.clientX; input.oy = input.py = input.by = e.clientY; input.grabs++; input.latPeak = null;
   try { zone.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
   placeStick(e.clientX, e.clientY); stick.classList.add('on');
 }
@@ -33817,9 +37063,17 @@ function notePeak(samples) {                               // the largest sidewa
   }
   if (Math.abs(best) >= 0.12) input.latPeak = best;
 }
+function notePush(e) {                                     // the furthest the thumb has been from where he holds it (bx, by: src/running-moves.js, runThumb) since the last step, either way: a flick out and back, or out and off the glass, inside one step is still a push (src/running-moves.js)
+  let all = e.getCoalescedEvents ? e.getCoalescedEvents() : null; if (!all || !all.length) all = [e];
+  for (const p of all) {
+    const dx = p.clientX - input.bx, dy = p.clientY - input.by, m = hyp(dx, dy), k = Math.min(1, m/STICK_R);
+    if (k >= 0.12 && (!input.pk || k > hyp(input.pk.x, input.pk.y))) input.pk = { x:dx/m*k, y:dy/m*k, at:{ x:p.clientX, y:p.clientY } };
+  }
+}
 function onStickMove(e) {
   if (e.pointerId !== input.stickId) return;
   if (e.getCoalescedEvents) notePeak(e.getCoalescedEvents());
+  notePush(e);
   input.px = e.clientX; input.py = e.clientY;
   let dx = e.clientX - input.ox, dy = e.clientY - input.oy;
   const m = hyp(dx, dy);
@@ -33836,7 +37090,7 @@ zone.addEventListener('pointermove', onStickMove);
 zone.addEventListener('pointerrawupdate', onStickMove);   // Chromium delivers this a frame ahead of pointermove. Where it doesn't exist, nothing calls it
 const endStick = e => {
   if (!e || e.pointerId !== input.stickId) return;
-  input.stickId = null; input.stickTid = null; input.jx = input.jy = 0; input.gest = null; input.latPeak = null; input.retook = false;   // a lifted thumb clears the gesture history
+  input.stickId = null; input.stickTid = null; input.jx = input.jy = 0; if (!(input.gest && input.gest.pairs)) input.gest = null; input.latPeak = null; input.retook = false;   // a lifted thumb clears the gesture history, but not the runner's moves', whose two pushes may be two touches (src/running-moves.js)
   knob.style.transform = ''; stick.classList.remove('on'); restStick();
 };
 zone.addEventListener('pointerup', endStick);
@@ -34290,7 +37544,7 @@ function navLayer() {                                      // the top layer: the
 }
 function navCands(layer) {
   const out = [];
-  for (const el of layer.querySelectorAll('.btn, .team, .seg button, .sw, .ck-tile, .step, summary, .app-action, .fl-r, .my-box[role="button"], .hq-row, .hq-tick, .hz-pl, .hz-lead, .hz-who, .hr-player, .hy-player, [data-scroll], .pad-field')) {   // [data-scroll]: a list that scrolls in its own box (club mode's table and its page's lists), so a controller can land on it and scroll it; .pad-field: a name field (Create Team's, Create Your Own Club's), which A opens for typing   // Head Coach's men (src/ui-coach.js): Squad Day's rows and tick boxes, the match-day sheet's players, leaders and the tray's two names, the player of the match and the close season's names, so a man's sheet opens with a controller too; .fl-r: the team screen's Filter's rows; the home's My Team box, one button (src/ui-menus.js); .ck-tile: Your Look's portraits, locks and faces (src/ui-career.js)
+  for (const el of layer.querySelectorAll('.btn, .team, .seg button, .sw, .ck-tile, .step, summary, .app-action, .fl-r, .my-box[role="button"], .hq-row, .hq-tick, .hz-pl, .hz-lead, .hz-who, .hr-player, .hy-player, .wk-price, .cb-cash, .hw-range, [data-scroll], .pad-field')) {   // [data-scroll]: a list that scrolls in its own box (club mode's table and its page's lists), so a controller can land on it and scroll it; .pad-field: a name field (Create Team's, Create Your Own Club's), which A opens for typing   // Head Coach's men (src/ui-coach.js): Squad Day's rows and tick boxes, the match-day sheet's players, leaders and the tray's two names, the player of the match and the close season's names, so a man's sheet opens with a controller too; .fl-r: the team screen's Filter's rows; the home's My Team box, one button (src/ui-menus.js); .ck-tile: Your Look's portraits, locks and faces (src/ui-career.js)
     if (el.disabled || el.hidden || el.getAttribute('aria-disabled') === 'true' || (el.closest && el.closest('[hidden]'))) continue;
     const r = el.getBoundingClientRect(); if (!r.width || !r.height) continue;
     if (el.hasAttribute && el.hasAttribute('data-scroll') && !navScrolls(el) && r.top >= 0 && r.bottom <= (typeof innerHeight === "number" ? innerHeight : Infinity)) continue;   // a short list all in view: nothing to scroll or bring into view, so never a stop
@@ -34416,6 +37670,7 @@ function navMove(seat, dx, dy) {                           // the nearest candid
   if (layer.id === 's-home' && typeof homeNavTo === 'function') { const to = homeNavTo(focusEl, dx, dy, cands); if (to !== undefined) { if (to) setFocus(to); return to; } }   // the home's boxes (src/ui-menus.js)
   if (layer.id === 'm-import' && typeof importNav === 'function') { const to = importNav(focusEl, dx, dy); if (to && cands.includes(to)) { setFocus(to); return to; } }   // Add Your Team's link step: Paste and Import (src/import.js)
   if (layer.id === 'm-filter' && typeof pickFilterNav === 'function') { const to = pickFilterNav(focusEl, dx, dy); if (to !== undefined) { if (to) setFocus(to); return to; } }   // the team screen's Filter: its rows and columns, the field passed over (src/ui-menus.js)
+  if (layer.id === 's-coach-watch' && typeof hwNav === 'function') { const to = hwNav(focusEl, dx, dy); if (to) return to; }   // Watch's Decisions slider (src/ui-coach-watch.js)
   if (layer.id === 's-club-works' && typeof wkNav === 'function') { const to = wkNav(focusEl, dx, dy, cands); if (to) { setFocus(to); return to; } }   // staff and the ground, the same way (src/ui-club-works.js)
   if (layer.id === 's-club-market' && typeof mkNav === 'function') { const to = mkNav(focusEl, dx, dy, cands); if (to) { setFocus(to); return to; } }   // the transfer market: a row across to Sign, and back (src/ui-club-market.js)
   { const to = navTabStep(focusEl, dx, dy); if (to && cands.includes(to)) { setFocus(to); return to; } }   // along Your Look's tabs
@@ -34712,8 +37967,8 @@ function updateHud() {
    Play on 2026-11-09 (tutReset stays, for the tools). How to Play is now a picture of the controls; renderHowTo fills its two rows.
    ========================================================= */
 const hintShown = [null, null], hintKey = ['', ''], HO = [null, null];   // what each card shows now (the tools read it); the last content key; open-play state per seat
-const OPEN_HINTS = ['offload', 'drop', 'long', 'sprint', 'step', 'dummy'], OPEN_SECS = 3.0, OPEN_GAP = 4.0;
-const CHIP_LABEL = { a:K_('Pass'), b:K_('Kick'), c:K_('Sprint'), x:K_('Stick##joystick'), v:K_('Stick##joystick'), back:K_('Stick##joystick') };
+const OPEN_HINTS = ['offload', 'drop', 'long', 'sprint', 'step', 'dummy', 'goose', 'hand'], OPEN_SECS = 3.0, OPEN_GAP = 4.0;
+const CHIP_LABEL = { a:K_('Pass'), b:K_('Kick'), c:K_('Sprint'), x:K_('Stick##joystick'), v:K_('Stick##joystick'), back:K_('Stick##joystick'), fwd:K_('Stick##joystick'), l:K_('Stick##joystick'), r:K_('Stick##joystick') };
 const teamOfSeat = s => (M ? M.side.findIndex(x => x.human && x.seat === s) : -1);
 const hintsOn = s => (s == null ? false : two.on ? settings.twoHints[two.swapped ? 1 - s : s] : settings.hints);   // two player: per player, stored by keyboard half like twoDiff
 function setHints(s, on) {
@@ -34762,10 +38017,25 @@ function hintFor(s) {                                      // the card for seat 
   if (!o) return null;
   return o === 'long' ? card(T_('Long Pass'), T_('Skips a Player'), [row([chip('a', T_('Pass'))], T_('Hold It##button'))])
     : o === 'sprint' ? card(T_('Sprint##move'), '', [row([chip('c', T_('Sprint'))], T_('Hold It##button'))])
+    : runMoves() && (o === 'step' || o === 'dummy' || o === 'goose' || o === 'hand') ? runHint(s, o)
     : o === 'step' ? card(T_('Side Step'), T_('Near a Tackler'), [row([chip('v')], kb ? T_('Tap Across##key') : T_('Flick Across##stick'))])
     : o === 'dummy' ? card(T_('Dummy##move'), T_('Fakes the Pass'), [row([chip('back')], kb ? T_('Tap Back##key') : T_('Pull Back, Push On'))])
     : o === 'offload' ? card(T_('Offload##move'), T_('As You’re Tackled'), [row([chip('a', T_('Offload'))], T_('Tap It##button'))])
     : card(T_('Drop Goal'), T_('In Range'), [row([chip('b', T_('Drop Goal'))], T_('Hold It##button'))]);
+}
+/* The runner's moves (src/running-moves.js) are named by where the stick goes on the screen, so the card is right on every camera and for
+   either side: up is the way he runs on the behind views, and across the screen on Top and in Two Player. */
+const RUN_SAY = { u:{ one:K_('Up##stick'), two:K_('Up Twice') }, d:{ one:K_('Down##stick'), two:K_('Down Twice') }, l:{ one:K_('Left##stick'), two:K_('Left Twice') }, r:{ one:K_('Right##stick'), two:K_('Right Twice') } };
+function runScreen(s, dir) {                               // a runner's up, down, left or right, as seat s pushes it on the screen
+  if (stickTurn(s)) return dir;
+  return (dirOf(Math.max(0, teamOfSeat(s))) > 0 ? { u:'r', d:'l', l:'u', r:'d' } : { u:'l', d:'r', l:'d', r:'u' })[dir];
+}
+function runHint(s, o) {
+  const at = d => RUN_SAY[runScreen(s, d)], go = (HO[s] && HO[s].side) || 'r', from = go === 'r' ? 'l' : 'r';   // side: the way worth going when the card came up (hintOpenStep)
+  return o === 'goose' ? card(T_('Goose Step'), T_('Beats a Chaser'), [row([chip('fwd')], T_(at('u').two))])
+    : o === 'hand' ? card(T_('Hand-Off'), T_('As They Come In'), [row([chip('back')], T_(at('d').two))])
+    : o === 'dummy' ? card(T_('Dummy##move'), T_('Toward a Teammate'), [row([chip(go)], T_(at(go).two))])
+    : card(T_('Side Step'), T_('Beats Who’s in Front'), [row([chip('v')], T_('{0} Then {1}', T_(at(from).one), T_(at(go).one)))]);
 }
 function hintOpenPick(s, t, la, lb) {                       // which open-play card, if any, is due for seat s now: the first unseen trigger that holds
   const H = HO[s], c = ctrlOf(t), b = M.ball;
@@ -34780,7 +38050,11 @@ function hintOpenPick(s, t, la, lb) {                       // which open-play c
     let front = 99, ai = 99;
     for (const q of M.players) { if (q.team === t || !onFeet(q) || (q.x - c.x)*d <= 0.5) continue; const dd = dist(q, c); if (Math.abs(q.y - c.y) < 3) front = Math.min(front, dd); if (!ringed(q)) ai = Math.min(ai, dd); }
     if (front >= 3.5 && front <= 6) cands.push('step');
-    if (ai >= 3 && ai <= 7 && dummyTo(c)) cands.push('dummy');   // the man the Dummy would show it to (dummyTo, src/passing.js)
+    if (runMoves()) {                                       // the runner's moves: a team-mate on one side for the Dummy, a man coming across or chasing for the Goose Step, one close in front for the Hand-Off
+      if (ai >= 4 && ai <= 9 && (runDummyTo(c, 1) || runDummyTo(c, -1))) cands.push('dummy');
+      const K = MOVES.run.goose; if (front > 9 && runMen(c, K.range, q => !ringed(q) && hyp(q.vx, q.vy) > K.moving).length) cands.push('goose');
+      if (front >= 4 && front <= 8 && !runNoHand()) cands.push('hand');
+    } else if (ai >= 3 && ai <= 7 && dummyTo(c)) cands.push('dummy');   // the man the Dummy would show it to (dummyTo, src/passing.js)
   }
   for (const id of OPEN_HINTS) if (cands.includes(id) && !H.shown.has(id)) return id;
   return null;
@@ -34792,6 +38066,7 @@ function hintOpenStep(s, t, la, lb) {
   if (M.dclock < H.last + OPEN_GAP || careerCaption()) return;   // and so does the card
   const id = hintOpenPick(s, t, la, lb);
   if (!id) return;
+  if (runMoves()) { const c = ctrlOf(t), d = dirOf(t); H.side = id === 'dummy' ? (runDummyTo(c, d) ? 'r' : 'l') : (35 - c.y)*d >= 0 ? 'r' : 'l'; }   // a Dummy toward a team-mate; a Side Step toward the middle, where there is room
   H.cur = id; H.shown.add(id); H.last = M.dclock; H.until = M.dclock + OPEN_SECS;
 }
 function syncHints(la, lb) {                               // la, lb: what seat 0's buttons read this frame (one player); two player reads each side's cue
@@ -34810,8 +38085,10 @@ function keycapsFor(s, act) {                             // the keycaps a chip 
   if (act === 'x') return R ? kc('ArrowLeft') + kc('ArrowRight') : kc('KeyA') + kc('KeyD');
   const behind = stickTurn(s);                             // a behind view: across the run is across the screen, and back is the down key
   if (act === 'v') return behind ? (R ? kc('ArrowLeft') + kc('ArrowRight') : kc('KeyA') + kc('KeyD')) : R ? kc('ArrowUp') + kc('ArrowDown') : kc('KeyW') + kc('KeyS');
-  if (behind) return kc(R ? 'ArrowDown' : 'KeyS');
-  const d = dirOf(Math.max(0, teamOfSeat(s)));             // back: the key toward his own line
+  if (act === 'l' || act === 'r') { const w = runScreen(s, act); return kc(R ? { u:'ArrowUp', d:'ArrowDown', l:'ArrowLeft', r:'ArrowRight' }[w] : { u:'KeyW', d:'KeyS', l:'KeyA', r:'KeyD' }[w]); }   // one side of the runner: a Dummy's key
+  const fwd = act === 'fwd';
+  if (behind) return kc(R ? (fwd ? 'ArrowUp' : 'ArrowDown') : fwd ? 'KeyW' : 'KeyS');
+  const d = dirOf(Math.max(0, teamOfSeat(s)))*(fwd ? -1 : 1);   // back: the key toward his own line; fwd: the one toward theirs
   return kc(R ? (d > 0 ? 'ArrowLeft' : 'ArrowRight') : (d > 0 ? 'KeyA' : 'KeyD'));
 }
 const PAD_GLYPH = { a:'<i class="pad dia"><b></b><b></b><b class="on"></b><b></b></i>', b:'<i class="pad dia"><b></b><b class="on"></b><b></b><b></b></i>', c:'<i class="pad sh"></i>' };
@@ -34912,6 +38189,9 @@ $('tu-play').addEventListener('click', tutPlay);
 /* How to Play's two rows on a computer or with a controller (.desk-only): the solo map's first key for each job, as the buttons' corner
    keycaps show them (the arrows as CSS triangles, never a glyph), and the pad's glyphs by position, as the hint chips draw them */
 function renderHowTo() {
+  $('h-moves').hidden = !MOVES.run.on; $('h-flick').hidden = MOVES.run.on;   // the flick and the pull back only with the switch off (src/running-moves.js)
+  $('h-hand').hidden = settings.cat === 'minis';           // tag rugby has no Hand-Off
+  $('h-stepl').textContent = T_('Step Left##side step'); $('h-stepr').textContent = T_('Step Right##side step');   // the move: the close-up's Step Left is only "Left" in some languages
   const kc = code => (ARROW_KEY[code] ? `<kbd class="kc ar ${ARROW_KEY[code]}"></kbd>` : `<kbd class="kc">${esc(keyCap(code) || code.replace(/^Key/, ''))}</kbd>`);
   const caps = (codes, alt) => `<span class="ctl-kk${alt ? ' alt' : ''}">${codes.map(kc).join('')}</span>`, glyph = g => `<span class="ctl-kk">${g}</span>`;
   const cell = (badge, label) => `<span class="ctl-k">${badge}${esc(label)}</span>`, K = KB.solo;
@@ -34972,7 +38252,7 @@ function coachPick() {
 }
 function coachShow(id) {
   coachMark(id);
-  coachLast = COACH_LINE[id];
+  coachLast = COACH_LINE[id === 'step' && !runMoves() ? 'flick' : id];
   say(coachLast, 'coach');
   coachUntil = performance.now() + 1700;
 }
@@ -37122,12 +40402,20 @@ function flEmbedTop() {
    read twice) would otherwise land on whatever is beneath, Kick Off, the Opponent's Next, Minis, the Unlock card, the hub's Play, Your Look
    or the field (and the phone's keyboard). On the document, before anything else hears it, so it covers the screen that comes next too.
    Only a press near the first (FL_TAP.near px), as a double tap's second is: one aimed somewhere else is meant. A pointer's click only
-   (detail above 0): a key's, a controller's A and a screen reader's are never doubled. */
+   (detail above 0): a key's, a controller's A and a screen reader's are never doubled.
+   (24 Dec 2026) A slow phone took so long to put the team on the screen that the moment had gone by the time it was drawn, so a second
+   tap just after pressed Kick Off. So the moment starts again once the new screen has been drawn (flTapDrawn), and a press is judged by when the finger
+   landed (the event's own time), not by when the phone got round to it. */
 const FL_TAP = { gap:400, near:48, until:0, eat:0, x:0, y:0 };
 function flTapGuard(e) { if (e && e.detail > 0) { FL_TAP.until = performance.now() + FL_TAP.gap; FL_TAP.x = +e.clientX || 0; FL_TAP.y = +e.clientY || 0; } }
+function flTapDrawn(e) {                                     // the pick or the close is done: the moment again from now, and again once the frame that shows it is drawn
+  flTapGuard(e); if (!(e && e.detail > 0) || typeof requestAnimationFrame !== 'function') return;
+  const mine = FL_TAP.until;
+  requestAnimationFrame(() => setTimeout(() => { if (FL_TAP.until === mine) FL_TAP.until = performance.now() + FL_TAP.gap; }, 0));   // the timer comes after that frame's drawing; a newer guard keeps its own
+}
 function flTapEat(e) {
-  const now = performance.now();
-  if (e.type === 'pointerdown') FL_TAP.eat = now < FL_TAP.until && Math.hypot((+e.clientX || 0) - FL_TAP.x, (+e.clientY || 0) - FL_TAP.y) <= FL_TAP.near ? now + 1000 : 0;   // a press that starts in the gap, by the first, is eaten to its end (at most a second)
+  const now = performance.now(), at = e.timeStamp > 0 && e.timeStamp <= now ? e.timeStamp : now;   // when the finger landed; no time of its own (a tool's event): now
+  if (e.type === 'pointerdown') FL_TAP.eat = at < FL_TAP.until && Math.hypot((+e.clientX || 0) - FL_TAP.x, (+e.clientY || 0) - FL_TAP.y) <= FL_TAP.near ? now + 1000 : 0;   // a press that starts in the gap, by the first, is eaten to its end (at most a second)
   if (!(now < FL_TAP.eat) || (e.type === 'click' && !(e.detail > 0))) return;
   if (e.type === 'click') FL_TAP.eat = 0;
   if (e.cancelable && e.preventDefault) e.preventDefault();   // the touch's end: no click and no focus follow it; the mouse's down: no focus
@@ -37248,17 +40536,18 @@ function filterVv(on) {
   pickFilterKb();
 }
 $('m-filter').hidden = true;                                 // shut until the icon, a group's button or a letter opens it
-$('fl-close').addEventListener('click', e => { flTapGuard(e); pickFilterClose(); });
+$('fl-close').addEventListener('click', e => { flTapGuard(e); pickFilterClose(); flTapDrawn(e); });
 $('fl-q').addEventListener('input', () => pickFilterType($('fl-q').value));
 $('fl-q').addEventListener('focus', () => filterVv(true));
 $('fl-q').addEventListener('blur', () => filterVv(false));
 $('m-filter').addEventListener('click', e => {
   const b = e.target && e.target.closest ? e.target.closest('.fl-r') : null; if (!b || !b.dataset) return;
-  if (b.dataset.r != null) { const h = FL.hits[+b.dataset.r]; if (h) { flTapGuard(e); pickFilterPick(h.gi, h.i); } return; }
+  if (b.dataset.r != null) { const h = FL.hits[+b.dataset.r]; if (h) { flTapGuard(e); pickFilterPick(h.gi, h.i); flTapDrawn(e); } return; }
   const c = +b.dataset.col, col = FL.cols[c]; if (!col) return;
   const ring = focusEl === b, typed = e.detail === 0 && document.activeElement === b;
   if (col.kind === 'team') flTapGuard(e);
   pickFilterTap(c, +b.dataset.i);
+  if (col.kind === 'team') flTapDrawn(e);
   if (col.kind !== 'team' && (ring || typed)) { const el = flNext(c, 1); if (ring) setFocus(el); if (typed) flFocus(el); }   // A or Enter opens it: on into the next column
 });
 $('m-filter').addEventListener('focusin', e => {             // one row a column takes Tab's stop: the one last focused there
@@ -43230,7 +46519,7 @@ function careerFit(root) {
 }
 function careerFitEach(root) {
   for (const el of root.querySelectorAll('[data-fit]')) {
-    el.style.fontSize = ''; el.style.letterSpacing = ''; el.style.whiteSpace = '';
+    el.style.fontSize = ''; el.style.letterSpacing = ''; el.style.whiteSpace = ''; el.style.overflowWrap = '';
     const whole = el.getAttribute('data-fit') === 'whole', lbl = el.classList.contains('lbl') || el.classList.contains('eyebrow');
     const over = () => (whole ? fitOver(el) : el.scrollWidth > el.clientWidth + 0.5);
     if (lbl && over()) el.style.letterSpacing = '.04em';
@@ -43241,6 +46530,7 @@ function careerFitEach(root) {
     if (over() && el.getAttribute('data-fit') === 'wrap') {
       el.style.whiteSpace = 'normal'; el.style.fontSize = ''; el.style.letterSpacing = ''; px = parseFloat(getComputedStyle(el).fontSize) || 20;
       while (over() && px > floor) { px -= 1; el.style.fontSize = px + 'px'; }
+      if (over() && el.closest && el.closest('#s-club, .hk-nat')) el.style.overflowWrap = 'anywhere';   // one word too wide even at its smallest, on the club's hub (a club named by you) and the nations (Japanese): broken, never over its neighbour
     }
     if (el.parentNode && el.parentNode.classList && el.parentNode.classList.contains('fx-team')) while (careerLines(el) > 2 && px > 16) { px -= 1; el.style.fontSize = px + 'px'; }
   }
@@ -44097,6 +47387,47 @@ function dilemmaArt(d, i, look) {
   return `<svg class="dk-art" viewBox="0 0 200 100" aria-hidden="true" focusable="false">${DK_G}${f()}</g></svg>`;
 }
 /* =========================================================
+   The club dilemmas' sixteen pictures (src/club-ask.js), one an answer, in Career's drawing kit and by its rules (src/dilemma-art.js, whose table
+   they join): 200x100, no words, three people at most, the club's own kit. Nobody here is you: a coach has no look of their own.
+   ========================================================= */
+const dkBus = (x, y, c, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path fill="${c}" d="M-52 0v-34q0-6 6-6h90q8 0 9 8l3 18V0z"/><path fill="${DK.foam}" d="M-46-33h15v13h-15zM-27-33h15v13h-15zM-8-33h15v13H-8zM11-33h15v13H11zM31-33h13q3 0 4 4l1.6 9H31z"/><path fill="none" stroke="var(--trim,#f1eee4)" stroke-width="2.4" d="M-51-13H55"/><circle cx="-32" r="8" fill="${DK.ink}"/><circle cx="-32" r="3.2" fill="${DK.dim}"/><circle cx="34" r="8" fill="${DK.ink}"/><circle cx="34" r="3.2" fill="${DK.dim}"/></g>`;   // a team bus facing right, its wheels on y
+const dkCar = (x, y, c, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path fill="${c}" d="M-26 0v-9q0-4 5-5l6-1 7-9q2-2 5-2h11q3 0 5 3l6 8 5 1q4 1 4 5v9z"/><path fill="${DK.foam}" d="M-10-15l5-7q1-1 3-1h3v8zM4-15v-8h4q2 0 3 1l5 7z"/><circle cx="-15" r="6" fill="${DK.ink}"/><circle cx="-15" r="2.4" fill="${DK.dim}"/><circle cx="17" r="6" fill="${DK.ink}"/><circle cx="17" r="2.4" fill="${DK.dim}"/></g>`;   // a small car facing right
+const dkRoad = y => `<path stroke="none" fill="${DK.shorts}" d="M0 ${y}h200V90a10 10 0 0 1-10 10H10A10 10 0 0 1 0 90z"/><path fill="none" stroke="${DK.dim}" stroke-width="1.6" stroke-dasharray="12 10" d="M4 ${y + 14}h192"/>`;
+const dkCamera = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path fill="none" stroke="${DK.dim}" stroke-width="2.4" d="M0-14L-10 14M0-14L10 14M0-14V12"/><rect x="-11" y="-31" width="22" height="15" rx="2.5" fill="${DK.ink}" stroke="${DK.dim}"/><path fill="${DK.dim}" d="M-4-35h9v4h-9z"/><circle cx="0" cy="-23.5" r="5" fill="${DK.foam}"/></g>`;   // on its three legs
+const dkPuddle = (x, y, rx) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${(rx*.2).toFixed(1)}" fill="${DK.wood}" stroke-width="1.2"/><ellipse stroke="none" cx="${x - rx*.2}" cy="${y - .6}" rx="${(rx*.5).toFixed(1)}" ry="${(rx*.07).toFixed(1)}" fill="${DK.woodHi}"/>`;   // mud
+const dkRain = (n = 14) => { let d = ''; for (let i = 0; i < n; i++) d += `M${(i*53 + 11) % 196} ${(i*29 + 4) % 50}l-3 8`; return `<path fill="none" stroke="${DK.foam}" stroke-width="1.4" stroke-opacity=".75" d="${d}"/>`; };
+const dkCloud = (x, y, s = 1) => `<path fill="${DK.dim}" transform="translate(${x} ${y}) scale(${s})" d="M-16 5a6 6 0 0 1 0-12a9 9 0 0 1 16-4a8 8 0 0 1 13 4a6 6 0 0 1 2 12z"/>`;
+const dkSpade = (x, y) => `<path fill="none" stroke="${DK.woodHi}" stroke-width="2.6" d="M${x} ${y - 12}V${y + 14}"/><path fill="${DK.dim}" d="M${x - 4.5} ${y + 12}h9v6q0 5-4.5 7q-4.5-2-4.5-7z"/>`;
+const dkSchool = (x, y) => `<path fill="${DK.alert}" d="M${x} ${y}v-28h64v28z"/><path fill="${DK.coach}" d="M${x - 4} ${y - 28}h26l10-13 10 13h26v4H${x - 4}z"/><circle cx="${x + 32}" cy="${y - 31}" r="4" fill="${DK.chalk}" stroke-width="1.2"/><path fill="${DK.flood}" stroke-width="1.2" d="M${x + 6} ${y - 18}h10v9h-10zM${x + 48} ${y - 18}h10v9h-10z"/><path fill="${DK.ink}" d="M${x + 26} ${y}v-14h12v14z"/>`;   // a school with a clock, no sign
+Object.assign(DILEMMA_ART, {
+  'club.rest.0':() => dkIn(62) + dkWindow(140, 10, 42, 32, DK.sky, `<circle cx="170" cy="20" r="6" fill="${DK.flood}"/>`)   // Give a Rest: feet up at home
+    + dkSofaBack(16, 124, 78) + dkSofaSeat(16, 124, 78) + `<ellipse cx="37" cy="66" rx="12" ry="6" fill="${DK.chalk}"/>` + dkMate(99, 61, { rot:-88, s:1.35, skin:4, hair:0, eyes:'shut' }) + dkSpark(66, 27, DK.energy, 1.2),
+  'club.rest.1':() => dkOut(60) + dkPosts(168, 64, 0.9) + dkRun('M8 88Q46 76 84 86') + dkMate(110, 94, { pose:'carry', s:1.25, skin:4, hair:0, mouth:'open', hold:(x, y) => dkBall(x + 2, y - 1, -20) })   // Play On: running, and feeling it
+    + dkDrop(93, 38) + dkDrop(86, 48) + dkDrop(97, 28),
+  'club.photo.0':() => dkOut(60) + dkSun(176, 18) + dkCamera(34, 80, 1.25) + dkSpark(34, 38, DK.flood, 2)   // Photo Day: lined up for the camera
+    + dkMate(96, 92, { s:1.15, skin:0, hair:5, style:'tied', f:-1 }) + dkMate(164, 92, { s:1.15, skin:5, hair:0, style:'cap', f:-1 }) + dkMate(130, 95, { s:1.25, skin:3, hair:1, f:-1, hold:(x, y) => dkBall(x - 6, y - 2, -20) }),
+  'club.photo.1':() => dkOut(60) + dkPosts(172, 62, 0.8) + dkCone(24, 84) + dkCone(100, 92) + dkCone(178, 86)   // Training: a pass between two
+    + dkMate(56, 93, { pose:'run', s:1.15, skin:3, hair:1, mouth:'open' }) + dkMate(146, 93, { pose:'run', s:1.15, skin:0, hair:5, style:'tied', f:-1 }) + dkRun('M78 52Q100 40 122 54') + dkBall(101, 46, -20, 1.1),
+  'club.bus.0':() => dkOut(56) + dkRoad(76) + dkSun(180, 16, 6) + dkBus(98, 84, 'var(--kit,#2f6fd6)', 1.35) + dkSpark(20, 40, DK.energy, 1.2),   // Hire Another: a sound bus on the road
+  'club.bus.1':() => dkOut(56) + dkRoad(74) + dkCar(40, 80, DK.alert, 1.15) + dkCar(104, 90, 'var(--kit,#2f6fd6)', 1.25) + dkCar(164, 80, DK.flood, 1.15),   // Share Cars: three of them
+  'club.school.0':() => dkOut(58) + dkSchool(126, 62) + dkMate(48, 94, { pose:'point', s:1.25, skin:2, hair:3, mouth:'open' })   // Send one: a player with two of the school's children
+    + dkMate(104, 94, { pose:'cheer', s:.8, skin:5, hair:0, style:'big', shirt:DK.flood, trim:DK.ink, mouth:'open' }) + dkMate(146, 94, { pose:'carry', s:.8, f:-1, skin:0, hair:4, style:'tied', shirt:DK.flood, trim:DK.ink, hold:(x, y) => dkBall(x + 1, y, -20) }) + dkHeart(80, 26, DK.morale, 1.3),
+  'club.school.1':() => dkOut(60) + dkLight(26, 10) + dkPosts(172, 62, 0.8) + dkMate(46, 93, { pose:'run', s:1.1, skin:5, hair:0 }) + dkMate(98, 94, { pose:'run', s:1.2, skin:2, hair:3, mouth:'open' }) + dkMate(150, 93, { pose:'run', s:1.1, skin:0, hair:5, style:'tied' }),   // Train Together: the squad out running
+  'club.bog.0':() => dkOut(56) + dkSun(176, 18) + dkPosts(40, 58, 0.8) + dkPuddle(140, 88, 26)   // Repair It: a spade in the mud, the sun out
+    + `<path fill="${DK.sand}" d="M20 92q14-18 30 0z"/>` + dkMate(98, 93, { pose:'hold', s:1.2, skin:1, hair:4, style:'cap', shirt:DK.coach, trim:DK.chalk, socks:DK.coach, hold:(x, y) => dkSpade(x + 1, y + 8) }) + dkSpark(70, 26, DK.energy, 1.2),
+  'club.bog.1':() => dkOut(56) + dkCloud(44, 16, 1.2) + dkCloud(134, 14, 1.4) + dkRain() + dkPosts(172, 62, 0.8) + dkPuddle(46, 80, 26) + dkPuddle(150, 90, 34) + dkPuddle(84, 95, 24)   // Play On It: rain, mud and splashes
+    + dkMate(98, 93, { pose:'carry', s:1.2, skin:3, hair:1, socks:DK.wood, hold:(x, y) => dkBall(x + 2, y - 1, -20) }) + `<path fill="${DK.wood}" stroke-width="1" d="M78 88l-7-6 2 7zM118 92l8-6-3 8zM72 94l-9-1 8 4z"/>`,
+  'club.dinner.0':() => dkIn(60) + dkBunting(7, 7) + dkMate(50, 105, { cut:1, pose:'cheer', s:1.2, skin:5, hair:0, style:'big', mouth:'open' }) + dkMate(150, 105, { cut:1, pose:'eat', s:1.2, f:-1, skin:0, hair:5, style:'tied' }) + dkMate(100, 104, { cut:1, pose:'hold', s:1.2, skin:2, hair:3, mouth:'open' })   // Team Dinner: round the table
+    + dkTable(80) + [40, 100, 160].map(x => dkPlate(x, 82, 17) + `<path fill="${DK.gold}" stroke-width="1.2" d="M${x - 9} 81q9-11 18 0z"/><path fill="${DK.energy}" stroke-width="1" d="M${x + 5} 81q4-5 7 0z"/>`).join('') + dkHeart(24, 34, DK.morale, 1.2) + dkHeart(178, 34, DK.morale, 1.2),
+  'club.dinner.1':() => dkNight(64) + dkWindow(140, 10, 44, 34, DK.far, `<path fill="${DK.flood}" stroke-width="1.2" d="M171.4 11.2A7 7 0 1 0 179.8 19.6A6 6 0 0 1 171.4 11.2z"/>` + dkSpark(150, 18, DK.chalk, .6) + dkSpark(152, 36, DK.chalk, .5))   // Early Night: asleep under a blanket in the club's colour
+    + `<path fill="${DK.woodHi}" d="M14 94V40q0-5 5-5h6q5 0 5 5v54zM166 94V62q0-4 4-4h4q4 0 4 4v32z"/><ellipse cx="44" cy="66" rx="13" ry="6.5" fill="${DK.chalk}"/>` + dkMate(98, 76, { rot:-72, s:1.3, skin:2, hair:3, eyes:'shut' })
+    + `<path fill="var(--kit,#2f6fd6)" d="M58 78Q55 50 74 48L150 52Q166 54 166 78z"/><path fill="${DK.chalk}" d="M58 78Q55 50 74 48l2 30z"/><path fill="${DK.wood}" d="M30 76h136v12H30z"/>` + dkSpark(92, 24, DK.energy, 1.2),
+  'club.mentor.0':() => dkOut(60) + dkPosts(172, 62, 0.8) + dkMate(66, 94, { pose:'point', s:1.3, skin:4, hair:5 }) + dkMate(132, 94, { pose:'hold', s:1.02, f:-1, skin:1, hair:3, style:'short', mouth:'open', hold:(x, y) => dkBall(x + 1, y - 3, -20) }) + dkSpark(152, 28, DK.energy, 1.4) + dkSpark(164, 40, DK.energy, .9),   // Say Yes: the senior shows a youngster
+  'club.mentor.1':() => dkOut(60) + dkLight(26, 10) + dkPosts(158, 66, 1.05) + dkRun('M100 86Q118 12 152 30') + dkBall(158, 32, -40, 1.1) + dkTee(96, 94) + dkMate(78, 94, { pose:'kick', s:1.25, skin:4, hair:5 }),   // Say No: working on their own game
+  'club.extra.0':() => dkOut(60) + dkLight(26, 10) + dkCone(56, 84) + dkCone(92, 76) + dkCone(150, 90) + dkRun('M20 92Q56 66 92 86T158 78') + dkMate(116, 94, { pose:'run', s:1.25, skin:3, hair:1, mouth:'open' }) + dkDrop(98, 38) + dkDrop(92, 48) + dkWatch(172, 38, 11),   // Extra Session: against the watch
+  'club.extra.1':() => dkOut(58) + dkSun(176, 18) + dkSeat(46, 92, 1.15) + dkMate(46, 92, { pose:'sit', s:1.15, skin:3, hair:1, hold:(x, y) => dkBottle(x, y + 1) }) + dkSeat(141, 92, 1.15) + dkMate(148, 92, { pose:'sit', f:-1, s:1.15, skin:0, hair:5, style:'tied' }) + dkBall(98, 90, -10, 1.2) + dkSpark(98, 28, DK.energy, 1.4),   // Rest: sat in the sun
+});
+/* =========================================================
    Career life: Energy, Morale and Team Spirit, and the dilemmas between matches.
 
    The rules, all of them here (the numbers are in CAREER_LIFE):
@@ -44653,7 +47984,7 @@ function renderHc() {
   $('hk-line').textContent = line; $('hk-line').hidden = !line;
   $('hk-next').innerHTML = f ? careerFixtureHtml(f).replace(/data-fit>([^<]*)</g, (x, n) => `data-fit="wrap">${hkWbr(n)}<`) : '';   // smaller on one line first, イングランド whole, then two lines (at 女子 only, hkWbr)
   const wait = hkWaits();                               // both jobs (Club 3): the club's game comes first in the calendar
-  $('hk-play').textContent = wait ? T_('Club Game First') : squad ? T_('Pick Squad') : T_('Pick Team');
+  $('hk-play').textContent = wait ? (clubJob.stage === 'sacked' ? T_('Find a New Club') : clubJob.stage === 'tests' ? T_('Club Game First') : T_('Back to Club##the club’s hub')) : squad ? T_('Pick Squad') : T_('Pick Team');
   $('hk-back').textContent = clubLinked() ? T_('Back') : T_('Back to Manage');
   $('hk-table').textContent = hcTableName(hc);
   $('hk-reset').textContent = T_('Start Fresh'); hkResetArmed = false;
@@ -44698,7 +48029,7 @@ function renderHcSquad() {
     const men = hc.pool.filter(m => m.pos === s).sort((a, b) => hcOverall(b) - hcOverall(a) || a.id - b.id);
     cols.push(`<div class="hq-col"><p class="hq-head"><b>${s}</b><span class="lbl" data-fit>${hkShirtName(s)}</span></p>${men.map(m => {
       const on = pick ? hkSel.has(m.id) : squad.has(m.id), called = !pick && hcIsClub(hc) && hc.stage === 'tests' && !on, tired = !pick && (m.fit > 0 || m.knock || called), name = esc(hcName(m));   // called: away with the nation this week (Club 3), the word in place of form and potential, which a small phone has no room for beside it
-      const row = `<span class="nm" data-fit>${name}</span><span class="hq-meta"><b>${hcOverall(m)}</b>${called ? '' : hkForm(m) + hkPot(m)}${tired ? `<em>${called ? T_('Called Up##a club player away with the national side this week') : m.knock ? T_('Knock') : hkFitWord(m)}</em>` : ''}</span>`;
+      const row = `<span class="nm" data-fit>${name}</span><span class="hq-meta"><b>${hcOverall(m)}</b>${called ? '' : hkForm(m) + hkPot(m)}${tired ? `<em>${called ? T_('Called Up##a club player away with the national side this week') : m.knock ? hkKnock(m) : hkFitWord(m)}</em>` : ''}</span>`;
       if (!pick) return `<button class="hq-man hq-row${on ? ' in' : ''}${tired ? ' amber' : ''}" data-id="${m.id}">${row}</button>`;
       return `<div class="hq-man hq-pick${on ? ' in' : ''}${hkSquadFlash.includes(m.id) ? ' flash' : ''}"><button class="hq-row" data-id="${m.id}">${row}</button><button class="hq-tick" data-tick="${m.id}" aria-pressed="${on}" aria-label="${esc(T_('Pick {0}', hcName(m)))}"${kids ? ' disabled' : ''}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5"/></svg></button></div>`;
     }).join('')}</div>`);
@@ -44779,7 +48110,7 @@ function renderHcMan(m) {
   // the left column: his Overall, today's number and why, the counts (his fitness among them unless it is already a reason, with its
   // points), his stage, the armband. Everything else goes to the middle, so the column fits 568x320 with three reasons (the review, 21 Dec 2026)
   const why = !retired && ovr != null ? hcReasons(m, shirt) : null, fitWhy = !!why && why.parts.some(p => p.id === 'fit');
-  const reason = p => `<li><span data-fit>${esc(p.id === 'out' ? T_(HK_REASON.out) : p.id === 'form' ? (m.form > 0 ? T_('In Form') : T_('Out of Form')) : m.knock ? T_('Knock') : hkFitWord(m))}</span><b>${hkSign(p.d)}</b></li>`;
+  const reason = p => `<li><span data-fit>${esc(p.id === 'out' ? T_(HK_REASON.out) : p.id === 'form' ? (m.form > 0 ? T_('In Form') : T_('Out of Form')) : m.knock ? hkKnock(m) : hkFitWord(m))}</span><b>${hkSign(p.d)}</b></li>`;
   const years = Math.max(1, hc.year - (m.yr || 1) + (hc.stage === 'close' ? 0 : 1));
   const stage = hcStageOf(m), s = !retired && hc.stage === 'tests' && hcAhead(hc) ? hcSheet(hc) : null, inXi = !!s && s.xi.includes(m.id), cap = !!s && s.c === m.id;
   const capBtn = inXi && !hkKids() ? (cap ? `<span class="hk-arm hn-arm">${T_('Captain')}</span>` : `<button class="btn hn-cap" id="hn-cap">${T_('Make Captain')}</button>`) : '';
@@ -44869,7 +48200,8 @@ function hcKeyHtml() {
     row(`<span class="hz-k">${hkBoot}</span>`, T_('Goal Kicker'), T_('Takes the conversions and penalties.')),
     row(`<svg class="hk-form up" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1 9.5 8.5H.5z"/></svg><svg class="hk-form dn" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 9 9.5 1.5H.5z"/></svg>`, T_('Form'), T_('In form, a little better; out of form, a little worse.')),
     row(hkStar, T_('Special Skill'), T_('Earned with {0} in the skill it needs, in a shirt that has it.', HC.star)),
-    row(`<span class="hk-pot"><i class="on">★</i><i class="on">★</i><i>★</i></span>`, T_('Potential'), T_('How good a young player could become.'))].join('');
+    row(`<span class="hk-pot"><i class="on">★</i><i class="on">★</i><i>★</i></span>`, T_('Potential'), T_('How good a young player could become.')),
+    hcIsClub(hcJob()) ? row(`<span class="hz-bond b2 key"><span>${T_('Trusted##a partnership')}</span></span>`, T_('Partnerships'), T_('Half-backs, or a front row: Settled after {0} starts together, Trusted after {1}.', CLUBP.at[0], CLUBP.at[1]) + (hkKids() || clubMoneyBand(hcJob()) === 'none' ? '' : ' ' + T_('It lifts the side a little.##a partnership'))) : ''].join('');
 }
 function hcKeyOpen(from) {
   hkKeyBack = from || null; hkKeyAt = performance.now();
@@ -44958,6 +48290,7 @@ function hzOpenNote(hc, s) {
   const gone = hcIsClub(hc) ? hc.pool.filter(m => !hc.squad.includes(m.id)).map(hcName) : [];
   if (C && C.up.length) extra.push(T_('Called up: {0}.', C.up.map(pair).join(', '))); else if (gone.length) extra.push(T_('Called up: {0}.', gone.join(', ')));
   if (C && C.back.length) extra.push(T_('Back: {0}.', C.back.map(pair).join(', ')));
+  if (C && C.rest.length) extra.push(T_('Rested: {0}', C.rest.map(pair).join(', ')));   // given the game off (src/club-ask.js)
   say.push(...extra);
   if (!hc.sheet) { const r = hcRested(hc, s); if (r.length) say.push(T_('Rested: {0}', r.map(hcName).join(', '))); }
   // short: the knocks alone in the fewest words, where even the whole corner has no room for all of it (four in one game at 568x320, the review of 23 Dec 2026)
@@ -44967,7 +48300,7 @@ function hzOpenNote(hc, s) {
 /* The fitness chip: bars, a word and a colour (Fresh, Tired, Spent, Knock). */
 function hzFit(m) {
   const f = m.knock ? 3 : hkKids() ? 0 : clamp(m.fit, 0, 2);
-  return `<span class="hz-fit f${f}"><i aria-hidden="true"><b></b><b></b><b></b></i><span data-hfit>${m.knock ? T_('Knock') : T_(HC_FIT_NAMES[f])}</span></span>`;
+  return `<span class="hz-fit f${f}"><i aria-hidden="true"><b></b><b></b><b></b></i><span data-hfit>${m.knock ? hkKnock(m) : T_(HC_FIT_NAMES[f])}</span></span>`;
 }
 const hzInfo = '<svg class="hz-i" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="3.6" r="1.6"/><path d="M6 6.6h3v6.2h1.6V15H5.4v-2.2H7V8.8H6z"/></svg>';
 /* The sheet as it stands: the seven, the bench, the leaders, the stars. */
@@ -44975,6 +48308,7 @@ function hzState() {
   const hc = hcJob(), s = hcSheet(hc), men = hcSheetMen(hc, s);
   return { hc, s, men, bench:hcBench(hc, s), stars:hcStarsOf(men.xi), rested:new Set(hcRested(hc, s).map(m => m.id)) };
 }
+const hkKnock = m => (clubAskOff(hcIsClub(hcJob()) ? hcJob() : null, m.id) ? T_('Rested##given a game off') : T_('Knock'));   // given the game off by a club's dilemma, or a knock
 const hzKnockSay = hc => (hcIsClub(hc) ? T_('A Knock misses the next game.') : T_('A Knock misses the next Test.'));   // a club plays games, never Tests
 /* The bench as shown: { list, page, pages }, five at a time where there are more. See the rules above; hkFit is the starter it is in order for,
    kept as it is through any drag: drawing the cards again would take a bench card from under the finger that holds it, and move the one a
@@ -45033,7 +48367,7 @@ function hzPage(step) {
 function hzSay0(m, n, S) {
   const stars = n ? (S.stars.get(n) || []).map(id => T_(TRAIT_BY[id].name)) : [];
   const who = n ? T_('No. {0}##shirt', n) + ' ' + hkShirtName(n) + ': ' + hcName(m) : T_('Bench: {0}', hcName(m)) + ', ' + hkShirtName(m.pos);
-  return [who, String(hcRating(m, n || m.pos)), m.knock ? hzKnockSay(S.hc) : T_(HC_FIT_NAMES[hkKids() ? 0 : clamp(m.fit, 0, 2)]),
+  return [who, String(hcRating(m, n || m.pos)), m.knock ? (clubAskOff(hcIsClub(S.hc) ? S.hc : null, m.id) ? T_('Rested##given a game off') : hzKnockSay(S.hc)) : T_(HC_FIT_NAMES[hkKids() ? 0 : clamp(m.fit, 0, 2)]),
     m.form ? (m.form > 0 ? T_('In Form') : T_('Out of Form')) : '', stars.length ? T_('Special Skill: {0}', stars.join(', ')) : '',
     !n && S.rested.has(m.id) ? T_('Rested') : '', S.s.c === m.id ? T_('Captain') : '', S.s.k === m.id ? T_('Goal Kicker') : ''].filter(Boolean).join(', ');
 }
@@ -45046,6 +48380,11 @@ function hzCard(m, n, S, me) {
     : `${careerShirt(me, n)}<span class="hz-nm" data-hfit>${esc(hcName(m))}</span><span class="hz-rt">${hcRating(m, n)}</span><span class="hz-marks">${hzFit(m)}${hkForm(m)}${star}${kick}</span>${S.s.c === m.id ? `<span class="hk-arm hz-armb" aria-hidden="true">${T_('Captain')}</span>` : ''}`;
   return `<button class="${cls}" data-id="${m.id}" data-n="${n}" aria-label="${esc(hzSay0(m, n, S))}"${m.knock || hkKids() ? '' : ' aria-pressed="false"'}>${inner}</button>`;   // a knocked player cannot come on, but is no disabled button: their name says the Knock, and a tap, Enter or a controller's A opens their sheet (the review of 22 Dec 2026: aria-disabled kept the ring off them, so a controller never reached their sheet)
 }
+/* A club's partnerships (src/club-pairs.js), a link under the cards of the front row and of the half-backs with its word on it. None yet, none drawn. */
+function hzBonds(S) {
+  if (!hcIsClub(S.hc)) return '';
+  return ['f', 'h'].map(k => { const step = clubPairStep(clubPairStarts(S.hc, k, S.s.xi)); return step ? `<div class="hz-bond b${step}" data-k="${k}" role="img" aria-label="${esc((k === 'h' ? T_('Half-backs') : T_('Front Row')) + ': ' + T_(CLUBP_NAMES[step - 1]))}"><span>${esc(T_(CLUBP_NAMES[step - 1]))}</span></div>` : ''; }).join('');
+}
 function renderHcSheet() {
   const hc = hcJob(), f = hcAhead(hc), S = hzState(), me = f.teams[f.user], kids = hkKids();
   const eb = $('hz-eyebrow');                         // the window and the round; where even 10px is too wide (568x320 in English and French, the review of 22 Dec 2026), the round alone (hzFitAll)
@@ -45056,7 +48395,7 @@ function renderHcSheet() {
   $('hz-auto').hidden = kids;
   const own = !kids && !hc.sheet;                     // Pick For Me picks the seven for every Test (no seven of your own set): its button pressed
   $('hz-auto').setAttribute('aria-pressed', String(own)); $('hz-auto').classList.toggle('on', own);
-  $('hz-pitch').innerHTML = S.men.xi.map((m, i) => (m ? hzCard(m, i + 1, S, me) : '')).join('') + `<div class="hz-note" id="hz-note">${hzNoteHtml(S)}</div>`;
+  $('hz-pitch').innerHTML = S.men.xi.map((m, i) => (m ? hzCard(m, i + 1, S, me) : '')).join('') + hzBonds(S) + `<div class="hz-note" id="hz-note">${hzNoteHtml(S)}</div>`;
   $('hz-pitch').setAttribute('aria-label', T_('Your Seven'));
   $('hz-bname').textContent = T_('Bench'); $('hz-bench').setAttribute('aria-label', T_('Bench'));
   hzBenchDraw(S, me, true);
@@ -45086,6 +48425,7 @@ const hzPlaces = () => (hkPick && !hkKids() && !hkLead ? hcSheetPlaces(hkPick) :
 function hzMarks(S) {
   S = S || hzState();
   hzBenchDraw(S);
+  $('hz-pitch').classList.toggle('picking', !!(hkPick || hkDrag || hkLead));   // the links make way for the places' badges
   const P = hzPlaces(), by = new Map(P.map(p => [p.id, p]));
   for (const el of hzCards()) {
     const id = +el.dataset.id, p = by.get(id), pick = id === hkPick && !hkLead;
@@ -45216,18 +48556,24 @@ function hzFitAll(root) {
 function hzLayout() {
   const P = $('hz-pitch'); if (!P || $('s-coach-sheet').hidden || !P.getBoundingClientRect) return;
   const w = P.clientWidth, h = P.clientHeight; if (!w || !h) return;
-  const g = 6, pad = 8, small = h < 160, step = small ? 3 : 4;
-  const c = Math.max(60, Math.min(132, Math.floor((w - 2*pad - 3.6*g)/4.56))), hh = Math.max(40, Math.min(84, Math.floor((h - 2*pad - g - 3*step - 2)/2)));
+  const g = 6, pad = 8, small = h < 160, step = P.querySelector('.hz-bond') && h < 130 ? 2 : small ? 3 : 4;
+  const bonds = [...P.querySelectorAll('.hz-bond')], link = bonds.length ? 13 : 0;   // a club's partnerships: room for the front row's link between the rows, and for the half-backs' under theirs
+  const c = Math.max(60, Math.min(132, Math.floor((w - 2*pad - 3.6*g)/4.56))), hh = Math.max(40, Math.min(84, Math.floor((link ? h - pad - link - 1 - Math.max(step + link, 3*step + 4) : h - 2*pad - g - 3*step - 2)/2)));
   const st = $('s-coach-sheet').style, sm = hh < 66;
   for (const [k, v] of [['--c', c], ['--h', hh], ['--sh', sm ? 20 : 28], ['--nm', sm ? 16 : 20], ['--rt', sm ? 18 : 23], ['--pd', sm ? 3 : 5]]) st.setProperty(k, v + 'px');
   P.classList.toggle('short', sm);
   const span = Math.round(0.5*(c + g)) + 3*Math.round(1.02*(c + g)) + c, off = Math.max(0, Math.floor((w - 2*pad - span)/2));
-  const y2 = pad + hh + g + 2, x4 = off + Math.round(0.5*(c + g));
+  const y2 = pad + hh + (link ? link + 1 : g + 2), x4 = off + Math.round(0.5*(c + g));
   for (const el of P.querySelectorAll('.hz-pl')) {
     const n = +el.dataset.n, x = n <= 3 ? off + (n - 1)*(c + g) : x4 + (n - 4)*Math.round(1.02*(c + g)), y = n <= 3 ? pad : y2 + (n - 4)*step;
     el.style.left = pad + x + 'px'; el.style.top = y + 'px';
   }
-  P.style.setProperty('--line', (pad + hh + 2) + 'px');
+  for (const el of bonds) {                            // from the middle of its first card to the middle of its last
+    const f = el.dataset.k === 'f', a = pad + (f ? off : x4) + c/2, b = a + (f ? 2*(c + g) : Math.round(1.02*(c + g)));
+    el.style.left = a + 'px'; el.style.width = b - a + 'px'; el.style.top = (f ? pad + hh : y2 + hh + step) + 'px';
+    if (f) el.classList.toggle('aside', !!P.querySelector('.hz-pl[data-n="5"] .hz-armb'));   // the captain at 5: the armband's word is where this one would be, so this one makes way
+  }
+  P.style.setProperty('--line', (pad + hh + 2) + 'px'); P.classList.toggle('linked', bonds.some(e => e.dataset.k === 'f'));
   const N = $('hz-note'); if (N) { N.style.left = pad + off + 3*(c + g) + 4 + 'px'; N.style.right = pad + 'px'; N.style.top = pad + 'px'; N.style.height = hh + 'px'; }
   hzFitAll($('s-coach-sheet'));
 }
@@ -45581,7 +48927,7 @@ function renderHcEnd() {
   const tiles = (out.place ? careerTile(T_('Place##table'), ordinal(out.place)) : '') + careerTile(T_('Won'), out.w) + careerTile(T_('Drawn'), out.d) + careerTile(T_('Lost'), out.l);
   $('hv-body').innerHTML = `<div class="cr-tiles" style="--n:${out.place ? 4 : 3}">${tiles}</div>${out.press[1] ? `<p class="hv-press">${esc(pressSay(out.press[1]))}</p>` : ''}`;
   const cal = hcCalendar(hc.year), at = cal.indexOf(hc.win), next = at >= 0 && at < cal.length - 1 ? T_(HC_WINDOWS[cal[at + 1]]) : T_('Close Season');
-  $('hv-go').innerHTML = `${T_('Continue')}<span class="hsub">${esc(next)}</span>`;
+  $('hv-go').innerHTML = `${T_('Continue')}<span class="hsub">${esc(clubLinked() && clubJob.stage === 'tests' ? clubFix(clubJob) : next)}</span>`;   // both jobs: the club's games still to play come first
   storeMark($('hv-go'), 'coach');
   $('hv-table').textContent = hcTableName(hc);
 }
@@ -45854,7 +49200,7 @@ function renderHcTable() {
   const hc = hcJob(), K = careerCups(), body = $('hkt-body');
   $('hkt-eyebrow').textContent = hcEyebrow(hc);
   $('hkt-title').textContent = hcTableName(hc);
-  const line = hc.cup ? careerCupLine({ cup:hc.cup }) : ''; $('hkt-line').textContent = line; $('hkt-line').hidden = !line;
+  const line = hc.cup ? careerCupLine({ cup:hc.cup }) : ''; $('hkt-line').textContent = line; $('hkt-line').hidden = !line; $('hkt-line').classList.remove('keep');
   if (hc.season) {
     const c = hc.season, T = c.teams;
     body.innerHTML = `<div class="tbl"><table><thead><tr><th class="rk">#</th><th class="t">${T_('Team')}</th><th>${T_('P##played')}</th><th>${T_('W##won')}</th><th>${T_('D##drawn')}</th><th>${T_('L##lost')}</th><th>${T_('PD')}</th><th>${T_('BP')}</th><th>${T_('Pts')}</th></tr></thead><tbody>${careerTableRows({ season:c })}</tbody></table></div>
@@ -45880,41 +49226,43 @@ DEFAULT_FOCUS['m-hswap'] = () => ($('hs-list').querySelector ? $('hs-list').quer
    Head Coach's Watch screen (s-coach-watch; Stage 5, the owner's decisions of 21 Dec 2026; the rules in src/coach-watch.js). You look down
    on the whole pitch from the stand: the fourteen as numbered dots in their kit colours (the game's own pitch, no flags or crests), the
    match model's events played out at the speed you pick. Phone first, landscape: nothing covers the pitch, even at 568x320.
-   - The top strip: the score, the clock, a momentum bar that swings to the side on top, Pause, the speed (Key Moments to start with, then
+   - The top strip: the score, the clock, a momentum bar that swings to the side on top, Pause, the speed (Highlights to start with, then
      Normal and Fast: a tap moves it on) and Finish Now, which records the match as watching on would.
    - Beside the pitch: the three battles (Up Front, Halves, Out Wide), each Winning, Even or Losing and a button to its players with a match
      rating each; tackles made of attempted, possession and territory; Tactics (never on Kids): the four plans, at most two changes a half,
      a third refused in words. Under the pitch, a one-line ticker.
-   - Key Moments: Fast between the big moments, Normal for about four seconds around a try, a long line break or a turnover in a 22.
+   - Highlights: Fast between the big moments, Normal for about four seconds around a try, a long line break or a turnover in a 22.
+   - Decisions (never on Kids; the rules in src/coach-watch.js): the slider over Tactics, Full Auto to Every Moment, moved at any time and
+     remembered. At a penalty of yours it asks about, the match waits and the panel is the call: Posts, Corner and Tap, the assistant's marked.
    - Half time: the momentum line so far and the half-time talk (Play's own three, the same draw), then Second Half. The break holds until
      Second Half is pressed, whatever panel is open (Tactics at half time included); the break is itself a stop, so Pause goes and Second
      Half always plays on. Full time: the whole line, and Result, the result's Full-Time Talk as after Play.
    - Every button is held for a moment as its panel comes up (careerTapEarly). A controller's ring reaches every button; Escape and B pause,
      or close the open panel, or at full time go on to the result; on the half-time card they do nothing (the talk or Second Half is chosen). With reduced motion asked for (the phone's setting), the dots jump.
    ========================================================= */
-const HW = { normal:1/210, fast:4, slow:[0.012, 0.006], step:0.05, gap:5.2 };   // Normal: the whole 80 in 210s; Fast and Key Moments' fast: x4; the slow window around a key moment (share before, after); a checkpoint every 5% of the match; gap: a dot's width in metres till the pitch is drawn (hwDraw)
+const HW = { normal:1/210, fast:4, slow:[0.012, 0.006], step:0.05, gap:5.2 };   // Normal: the whole 80 in 210s; Fast and Highlights' fast: x4; the slow window around a key moment (share before, after); a checkpoint every 5% of the match; gap: a dot's width in metres till the pitch is drawn (hwDraw)
 /* A scene held before what comes at its moment (hwHold): the model gives a try and its conversion one moment (and a penalty goal and the
    kick-off after it, a penalty missed and the kick that clears it, golden point's call and its kick-off, the last play and the whistle), and
    the frame took them all before drawing, so the ticker went straight to the conversion and the dots to the kicker (the review). Seconds on
-   the screen at Normal (Key Moments is Normal there) and at Fast; the line break that scored, the last play before the whistle and a kick to
+   the screen at Normal (Highlights is Normal there) and at Fast; the line break that scored, the last play before the whistle and a kick to
    touch before its lineout, half as long (0.8s, and 0.5s at Fast: every kick to touch has its lineout at its moment, so Kick to touch was
    never on the screen, 1,618 of 1,618 in the third review). Not held: a carry before the turnover or penalty at its breakdown, a set piece
    before what it gave (the later line says the same play, and a beat at each would add minutes at Fast). Past a half's hooter the model's clock stops at
    the half's end (its last play fitted in, hcmShare), so every phase played on comes at that one moment: each is held half a beat there,
    or eight carries and the try they made went by in one frame (the second review: 29 of 200 Tests showed a phase there for no time at
    all). Display only: the events, and so the result, are the model's. */
-const HW_BEAT = { normal:1.6, fast:1 }, HW_HELD = { try:1, goal:1, wide:1, golden:1, break:0.5, touch:0.5, whistle:0.5 };
+const HW_BEAT = { normal:1.6, fast:1 }, HW_HELD = { try:1, goal:1, wide:1, golden:1, break:0.5, touch:0.5, tap:0.5, whistle:0.5 };
 const HW_HELD_BEFORE = { break:'try', touch:'lineout' };   // held only before this
-const HW_SPEEDS = { key:K_('Key Moments'), normal:K_('Normal##speed'), fast:K_('Fast##speed') };
+const HW_SPEEDS = { key:K_('Highlights'), normal:K_('Normal##speed'), fast:K_('Fast##speed') };
 const HW_LINES = { ko:K_('Kick-off · {0}'), tackle:K_('Carry · {0}'), break:K_('Line break · {0}'), error:K_('Knock-on · {0}'), turnover:K_('Turnover · {0}'),
-  kick:K_('Kick for territory · {0}'), scrum:K_('Scrum · {0}'), lineout:K_('Lineout · {0}'), penalty:K_('Penalty · {0}'), touch:K_('Kick to touch · {0}'),
+  kick:K_('Kick for territory · {0}'), scrum:K_('Scrum · {0}'), lineout:K_('Lineout · {0}'), penalty:K_('Penalty · {0}'), touch:K_('Kick to touch · {0}'), tap:K_('Quick tap · {0}'),
   try:K_('Try · {0}'), conv:K_('Conversion · {0}'), miss:K_('Conversion missed · {0}'), goal:K_('Penalty goal · {0}'), wide:K_('Penalty missed · {0}'), out:K_('Ball kicked dead · {0}') };
 const HW_SIDE_LINES = { scrum:1, lineout:1, penalty:1 };   // the side's name, not a player's
 let hkW = null, hkWatchAt = -Infinity, hkWPanelAt = -Infinity;
 const hwCalm = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
 const hwShown = () => !!hkW && !$('s-coach-watch').hidden;
 /* The crowd under Watch (boot.js matchBedWanted): while the match runs, never paused or at a break. */
-const hcWatchBed = () => hwShown() && !hkW.paused && !hkW.brk && ['stats', 'tactics', 'unit'].includes(hkW.mode);
+const hcWatchBed = () => hwShown() && !hkW.paused && !hkW.brk && ['stats', 'tactics', 'unit', 'call'].includes(hkW.mode);
 
 /* The two sides' colours for the bars and the charts, which lie on the dark panel: the kit where it shows there (HW_INK.see, a contrast);
    a dark colour (navy, maroon, bottle green) brightened till it does, so it is still the side's own; black or grey by its trim, else
@@ -45971,7 +49319,8 @@ function hwView() { hkW.view = hcWatchView(hkW.m.events, hkW.at); return hkW.vie
 function hcWatchFrame(dt) {
   const W = hkW; if (!W) return;
   const ev = W.m.events, n = ev.length;
-  if (W.beat > 0 && !W.paused && !W.brk && W.mode !== 'full') W.beat -= dt;   // a scene held (hwHold): the clock and the cursor wait, the dots and the crowd go on
+  if (W.call) {}                                         // the match waits for the call
+  else if (W.beat > 0 && !W.paused && !W.brk && W.mode !== 'full') W.beat -= dt;   // a scene held (hwHold): the clock and the cursor wait, the dots and the crowd go on
   else if (!W.paused && !W.brk && W.mode !== 'full' && W.at < n) {   // the half-time break (brk) holds until Second Half, whatever panel is open
     W.p += dt*HW.normal*hwRate(W);
     let changed = false;
@@ -45979,12 +49328,13 @@ function hcWatchFrame(dt) {
       const e = ev[W.at++]; changed = true;
       hwSay(e);
       if (e.k === 'half') { W.mode = 'half'; W.brk = true; W.p = e.t; hkWPanelAt = performance.now(); hcWatchMark(W.at); W.mark = e.t; break; }
+      if (hcWatchLive() && hcWatchAsks(W.m, W.at)) { W.call = e.call; W.from = W.mode; W.mode = 'call'; W.p = e.t; W.said = T_('Penalty · {0} m out', 100 - e.x); hkWPanelAt = performance.now(); hcWatchMark(W.at); W.mark = e.t; menuSound('message'); break; }
       if (e.p || e.t - W.mark >= HW.step) { hcWatchMark(W.at); W.mark = e.t; }   // a score, or another twentieth of the match
       const hold = hwHold(e, ev[W.at]);
       if (hold) { W.beat = hold*(W.speed === 'fast' ? HW_BEAT.fast : HW_BEAT.normal); W.p = e.t; break; }
     }
     if (W.at >= n) { hwWhistle(); changed = true; }
-    if (changed) { hwView(); hwRender(); }
+    if (changed) { hwView(); hwRender(); if (W.call && focusEl) setFocus(DEFAULT_FOCUS['s-coach-watch']()); }
   }
   hwStep(dt);
   hwDraw();
@@ -46000,7 +49350,7 @@ function hwHold(e, next) {
 }
 /* An event at its period's last moment: the model's clock past the hooter (the half's end, or golden point's), as it rounds it. */
 const hwCapped = e => e.t >= Math.round(hcmShare(e.h, Infinity, GOLD_SHARE())*10000)/10000 - 1e-9;
-/* The speed now: Fast, Normal, or in Key Moments Fast but for the slow window round a key moment. */
+/* The speed now: Fast, Normal, or in Highlights Fast but for the slow window round a key moment. */
 function hwRate(W) {
   if (W.speed === 'normal') return 1;
   if (W.speed === 'fast') return HW.fast;
@@ -46176,6 +49526,7 @@ function hwDraw() {
     const [cx, cy] = P(W.pos[car[0]][car[1]][0], W.pos[car[0]][car[1]][1]); let dx = bx - cx, dy = by - cy, d = Math.hypot(dx, dy);
     if (d < rad*1.05) { if (d < 1e-6) { dx = car[0] === 0 ? 1 : -1; dy = 0; d = 1; } bx = cx + dx/d*rad*1.05; by = cy + dy/d*rad*1.05; }
   }
+  if (W.call && W.call.g) { const a = P(W.ball[0], W.ball[1]), b = P(110, 35); g.strokeStyle = C.line; g.lineWidth = Math.max(1.5, 0.35*s); g.setLineDash([1.6*s, 1.2*s]); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); g.setLineDash([]); }   // the kick on offer
   g.beginPath(); g.ellipse(bx, by, rad*0.55, rad*0.36, 0.5, 0, Math.PI*2); g.fillStyle = '#f2e6c8'; g.fill(); g.lineWidth = Math.max(1, rad*0.12); g.strokeStyle = C.outline; g.stroke();
 }
 /* The momentum line, at half time and full time: your side's above the middle, theirs below, the half marked. */
@@ -46216,7 +49567,7 @@ function hwRender() {
   $('hw-finish').hidden = W.mode === 'full';
   $('hw-tick').textContent = W.said;
   // Escape and B: the open panel's Back, else Pause (Result at full time; nothing on the half-time card, the break already a stop)
-  if (W.mode === 'stats') pz.dataset.back = ''; else delete pz.dataset.back;
+  if (W.mode === 'stats' || W.mode === 'call') pz.dataset.back = ''; else delete pz.dataset.back;
   // the panel moved on in place when only its words, numbers and bars changed (hwMorph: every button stays the one pressed); drawn afresh
   // for a new shape, wired, and a controller's ring kept on the same button
   const side = $('hw-side'), html = hwPanel(W, v);
@@ -46250,6 +49601,11 @@ function hwPanel(W, v) {
     return `<p class="lbl hw-ph" data-fit>${T_('Half Time')} · ${T_('Team Talk')}</p><canvas class="hw-chart" id="hw-chart" aria-hidden="true"></canvas>${talk}
       <div class="hw-foot">${tac}<button class="btn primary hw-go" id="hw-go"><span data-fit>${T_('Second Half')}</span></button></div>`;
   }
+  if (W.mode === 'call') {
+    const c = W.call, gain = c.m > 2 ? T_('{0} m gained', c.m) : T_('5 m from the line');
+    const row = (k, says) => `<button class="btn hw-call" data-call="${k}"${k === c.a ? ' data-own' : ''}><span class="hw-ct"><b data-fit>${T_(HC_CALL.names[k])}</b>${k === c.a ? `<span class="lbl" data-fit>${T_('Assistant##the assistant coach’s choice')}</span>` : ''}</span><span class="hw-cs" data-fit="wrap">${says}</span></button>`;
+    return `<p class="lbl hw-ph" role="status" data-fit>${T_('Your Call')}</p><div class="hw-calls">${c.g ? row('posts', T_('3 points · {0}% chance', c.g)) : ''}${row('corner', c.z ? T_('{0}, then the whistle##metres gained', gain) : T_('{0}, then a lineout##metres gained', gain))}${row('tap', T_('Run it from here'))}</div>`;
+  }
   if (W.mode === 'full') {
     return `<p class="lbl hw-ph" data-fit>${T_('Full Time')}</p><canvas class="hw-chart big" id="hw-chart" aria-hidden="true"></canvas>
       <div class="hw-foot"><button class="btn primary hw-go" id="hw-go" data-back><span data-fit>${T_('Result')}</span></button></div>`;
@@ -46257,9 +49613,10 @@ function hwPanel(W, v) {
   const bat = HC_WATCH_UNITS.map((u, i) => { const b = v.battles[i]; return `<button class="btn hw-bat ${b.state}" data-unit="${i}"><span class="hw-bt"><span class="lbl" data-fit>${T_(u.name)}</span><b data-fit>${T_(HC_WATCH_STATES[b.state])}</b></span><span class="hw-bb" aria-hidden="true"><i style="width:${Math.round(100*b.share)}%;background:${W.ink[0]}"></i><i style="background:${W.ink[1]}"></i></span></button>`; }).join('');
   const t = v.tackles, pair = (a, b) => `<b>${a}</b><span>${b}</span>`;
   return `<div class="hw-bats">${bat}</div>
-    <dl class="hw-stats"><div><dt data-fit>${T_('Tackles')}</dt><dd>${pair(`${t[0].made}/${t[0].att}`, `${t[1].made}/${t[1].att}`)}</dd></div>
+    <dl class="hw-stats${W.kids ? '' : ' few'}"><div><dt data-fit>${T_('Tackles')}</dt><dd>${pair(`${t[0].made}/${t[0].att}`, `${t[1].made}/${t[1].att}`)}</dd></div>
     <div><dt data-fit>${T_('Possession')}</dt><dd>${pair(v.possession[0] + '%', v.possession[1] + '%')}</dd></div>
     <div><dt data-fit>${T_('Territory')}</dt><dd>${pair(v.territory[0] + '%', v.territory[1] + '%')}</dd></div></dl>
+    ${W.kids ? '' : `<label class="hw-dec"><span class="hw-bt"><span class="lbl" data-fit>${T_('Decisions')}</span><b data-fit>${T_(HC_CALL.modes[settings.calls])}</b></span><input type="range" id="hw-dec" class="hw-range" min="0" max="2" step="1" value="${settings.calls}" aria-label="${T_('Decisions')}" aria-valuetext="${T_(HC_CALL.modes[settings.calls])}"><span class="hw-ends" aria-hidden="true"><span data-fit>${T_(HC_CALL.modes[0])}</span><span data-fit>${T_(HC_CALL.modes[2])}</span></span></label>`}
     <div class="hw-foot">${tac}</div>`;
 }
 /* The panel brought up to date in place. Drawn afresh with innerHTML at nearly every event (the tackle counts and the bars change), a mouse
@@ -46287,7 +49644,7 @@ function hwMorph(box, html) {
   return false;
 }
 const hwQ = sel => (typeof document.querySelector === 'function' ? document.querySelector('#hw-side ' + sel) : null);
-const hwRingKey = el => (el.id ? '#' + el.id : ['plan', 'talk', 'unit'].map(k => (el.dataset[k] != null ? `[data-${k}="${el.dataset[k]}"]` : '')).join('') || null);
+const hwRingKey = el => (el.id ? '#' + el.id : ['plan', 'talk', 'unit', 'call'].map(k => (el.dataset[k] != null ? `[data-${k}="${el.dataset[k]}"]` : '')).join('') || null);
 const hwHeld = e => careerTapEarly(e, Math.max(hkWatchAt, hkWPanelAt));
 function hwWire() {
   const side = $('hw-side'), each = (sel, f) => { for (const b of side.querySelectorAll ? side.querySelectorAll(sel) : []) b.addEventListener('click', e => { if (!hwHeld(e)) f(b); }); };
@@ -46296,11 +49653,15 @@ function hwWire() {
   each('#hw-back', () => hwPanelSet(hkW.brk ? 'half' : 'stats'));
   each('[data-plan]', b => hwPlan(b.dataset.plan));
   each('[data-talk]', b => hwTalk(b.dataset.talk));
+  each('[data-call]', b => hwCall(b.dataset.call));
+  const dec = hwQ('#hw-dec');
+  if (dec && dec.addEventListener) { dec.addEventListener('input', () => hwDecide(+dec.value)); dec.addEventListener('click', () => { if (navPressing) hwDecide((settings.calls + 1) % 3); }); }   // a controller's A moves it on, its Left and Right step it (hwNav)
   each('#hw-go', () => { if (hkW.mode === 'full') hwFinish(); else hwSecondHalf(); });
 }
 function hwPanelSet(mode, unit) {
   const W = hkW; if (!W) return;
   if (mode === 'tactics' && (W.kids || !hcWatchLive())) return;
+  if (W.call) mode = 'call';                             // the call waits, whatever is pressed
   if (W.brk ? mode !== 'half' && mode !== 'tactics' : mode === 'half') mode = W.brk ? 'half' : 'stats';   // at half time only its card or Tactics, till Second Half
   W.mode = mode; if (unit != null) W.unit = unit;
   if (mode !== 'tactics') W.tacSaid = '';
@@ -46319,6 +49680,23 @@ function hwPlan(plan) {
   else W.tacSaid = '';
   hwRender();
 }
+/* The call made: the match recomputed from the penalty (what was shown stands), and on at once, paused or not, as Second Half does; back in
+   Tactics if it was open. */
+function hwCall(c) {
+  const W = hkW; if (!W || !W.call || !hcWatchCall(c, W.at)) return false;
+  W.call = null; W.m = hcWatchMatch(); W.mode = W.from === 'tactics' ? 'tactics' : 'stats'; W.paused = false; W.said = T_(HC_CALL.names[c]);
+  hkWPanelAt = performance.now(); menuSound('magnet'); hwView(); hwRender();
+  if (focusEl) setFocus(DEFAULT_FOCUS['s-coach-watch']());
+  return true;
+}
+/* The Decisions slider moved. */
+function hwDecide(n) {
+  if (n === settings.calls || !hkW || hkW.kids || !hcCallsSet(n)) return false;
+  menuSound('press'); hwRender(); const r = hwQ('#hw-dec'); if (r) r.value = String(n);
+  return true;
+}
+/* A controller's Left and Right on the slider: a stop at a time, never off it sideways. */
+function hwNav(el, dx, dy) { if (!el || el.id !== 'hw-dec' || !dx || dy) return null; hwDecide(clamp(settings.calls + dx, 0, 2)); return el; }
 function hwTalk(id) {
   const W = hkW; if (!W || W.mode !== 'half' || W.talk) return;
   const said = hcWatchTalk(id, W.at);
@@ -46336,8 +49714,8 @@ function hwSecondHalf() {
   if (focusEl) setFocus(DEFAULT_FOCUS['s-coach-watch']());
 }
 /* The game's pause (ui-menus.js pause: the window losing the focus, the page hidden or left, the phone turned upright under Turn Your Phone
-   Sideways) stops Watch as its own Pause does, Resume on the button, and it stays stopped till Resume is pressed, as Play's pause card
-   does; the half-time break and full time are stops already. True when Watch is the screen (the game's pause then has nothing else to
+   Sideways) stops Watch as its own Pause does, Resume on the button, and it stays stopped till Resume is pressed (or a call is made), as Play's
+   pause card does; the half-time break and full time are stops already. True when Watch is the screen (the game's pause then has nothing else to
    stop). */
 function hcWatchHold() {
   const W = hkW; if (!hwShown()) return false;
@@ -46358,7 +49736,7 @@ function hwEscape() {
   const W = hkW; if (!W) return false;
   if (W.mode === 'tactics' || W.mode === 'unit') hwPanelSet(W.brk ? 'half' : 'stats');
   else if (W.mode === 'full') hwFinish();
-  else if (W.mode === 'stats') hwPauseTap();
+  else if (W.mode === 'stats' || W.mode === 'call') hwPauseTap();
   else return false;                                     // half time: the talk or Second Half, chosen
   return true;
 }
@@ -46370,7 +49748,7 @@ $('hw-pause').addEventListener('click', e => { if (!careerTapEarly(e, hkWatchAt)
 $('hw-speed').addEventListener('click', e => { if (!careerTapEarly(e, hkWatchAt)) hwSpeedTap(); });
 $('hw-finish').addEventListener('click', e => { if (!careerTapEarly(e, hkWatchAt)) hwFinish(); });
 $('hz-watch').addEventListener('click', e => { if (!careerTapEarly(e, hkSheetAt)) hcWatchGo(); });   // a double tap on Pick Team never kicks off the Test
-DEFAULT_FOCUS['s-coach-watch'] = () => (hkW && hkW.mode === 'half' ? $('hw-go') : hkW && hkW.mode === 'full' ? $('hw-go') : $('hw-tac') || $('hw-speed'));
+DEFAULT_FOCUS['s-coach-watch'] = () => (hkW && hkW.mode === 'call' ? hwQ('[data-own]') || $('hw-speed') : hkW && hkW.mode === 'half' ? $('hw-go') : hkW && hkW.mode === 'full' ? $('hw-go') : $('hw-tac') || $('hw-speed'));
 /* =========================================================
    Club mode's screens (Club 2, src/club.js): Manage's choice of job, a new club, the club's hub, the season's end, the club's own page,
    the club's money and contracts (Club 4, src/club-money.js), and after the sack the three clubs that ask you. The team sheet, the squad, a man's sheet, a game's result and its talks, the close
@@ -46432,12 +49810,21 @@ function cnSackedDown() {
   return !h || at < 0 || at < h.i;
 }
 const cnOffers = () => (cnDraft.mode === 'sacked' ? clubJob.offers || [] : clubOffersAt(cnDraft.floor, cnDraft.seed));
-/* A club as the start screen shows it: its shirt and rating, name, league, and the target its board would set (Win Promotion, Top Half,
-   Stay Up), ranked against its own division as it stands now. */
+/* A club as the start screen shows it: its shirt, name, and rating, and the target its board would set (Win Promotion, Top Half, Stay Up),
+   ranked against its own division as it stands now. The rating is the seven you would get, the same squad from the same seed, as the hub
+   then shows it: from the club's row it was often one lower on the card (the testers, 24 Dec 2026). */
+let cnSevens = { key:'', by:new Map() };
 function cnClubSide(id) {
-  if (cnDraft.mode === 'sacked') return clubTeam(clubJob, id);
-  const t = clubWorld().byId.get(id);
-  return catSide({ ...t, ...Object.fromEntries(ABILITIES.map(([k]) => [k, abilityOf(clubBaseOf(clubWorld(), id), k)])), hc:true }, cnDraft.cat);
+  const d = cnDraft, sacked = d.mode === 'sacked', at = !sacked && typeof clubJoinAt === 'function' ? clubJoinAt() : null;
+  const key = JSON.stringify(sacked ? [clubJob.seed, clubJob.year, clubJob.cat] : [d.union, d.county, d.cat, d.floor, d.seed, at, hcKidsOn()]);
+  if (cnSevens.key !== key) cnSevens = { key, by:new Map() };
+  if (!cnSevens.by.has(id)) {
+    let job;
+    if (sacked) { job = { ...clubJob, id, stage:'close' }; clubSquadNew(job); }   // a copy: yours is as it was
+    else job = clubNew({ union:d.union, county:d.county, cat:d.cat, floor:d.floor, seed:d.seed, id, ...at });
+    cnSevens.by.set(id, job ? clubSevenSide(job) : catSide(clubWorld().byId.get(id), d.cat));
+  }
+  return cnSevens.by.get(id);
 }
 function cnTarget(id) {
   const sacked = cnDraft.mode === 'sacked', ids = sacked ? clubJob.chain.find(c => c.ids.includes(id)).ids : clubDiv(cnDraft.floor).ids;
@@ -46461,7 +49848,7 @@ function renderClubNew() {
     const one = cnFloors(d.union).length < 2; $('cw-lprev').disabled = $('cw-lnext').disabled = one;
   }
   const ids = cnOffers(), at = id => { const c = sacked ? clubJob.chain.find(x => x.ids.includes(id)) : null; return clubDivName(c ? c.k : d.floor); };
-  $('cw-clubs').innerHTML = ids.map(id => { const s = cnClubSide(id); return `<button class="team cn-club" data-id="${id}" aria-pressed="${!d.own && d.pick === id}">${jerseyRated(s)}<span class="tname" data-fit="wrap">${esc(sideName(s))}</span><span class="cn-sub" data-fit>${esc(at(id))}</span><span class="cn-sub cn-tgt" data-fit="wrap">${esc(T_('Target') + ': ' + T_(cnTarget(id)))}</span></button>`; }).join('')
+  $('cw-clubs').innerHTML = ids.map(id => { const s = cnClubSide(id); return `<button class="team cn-club" data-id="${id}" aria-pressed="${!d.own && d.pick === id}">${jerseyRated(s)}<span class="tname" data-fit="wrap">${esc(sideName(s))}</span>${sacked ? `<span class="cn-sub" data-fit="wrap">${esc(at(id))}</span>` : ''}<span class="cn-sub cn-tgt" data-fit="wrap">${esc(T_('Target') + ': ' + T_(cnTarget(id)))}</span></button>`; }).join('')
     + (sacked ? '' : `<button class="team cn-club cn-make" data-id="own" aria-pressed="false">${jersey(d.made)}<span class="tname" data-fit="wrap">${T_('Create Your Own Club')}</span><span class="cn-sub" data-fit="wrap">${T_('Starts at the very bottom')}</span></button>`);
   for (const b of $('cw-clubs').querySelectorAll ? $('cw-clubs').querySelectorAll('[data-id]') : []) b.addEventListener('click', e => {
     if (careerTapEarly(e, cnAt)) return;
@@ -46554,6 +49941,7 @@ function clubHubOpen(advanced = false) {
   if (hcKids(job)) save();
   if (clubLinked() && hcRepair(headCoach)) save();     // both jobs: a window of the nation's dropped on load, drawn again now, as its own hub does (Next did nothing without one)
   hzClear(); cbResetArmed = false;
+  if (clubPaperWaiting(job)) { clubPaperOpen(advanced === true); return; }   // the season's paper, once, before whatever comes next (src/ui-club-history.js)
   clubWeekSweep();                                     // both jobs: a Test week's club game played since, by itself (Club 3, src/club-call.js)
   if (clubNationDue()) {                               // the nation's step first: its window's end on its own screen, else the hub with its Next
     if (headCoach.stage === 'done') { hcClubMode = false; hkEndAt = performance.now(); renderHcEnd(); careerShow('s-coach-end'); return; }
@@ -46569,6 +49957,7 @@ function clubHubOpen(advanced = false) {
     if (advanced === true && job.report?.retired?.length) menuSound('applause', 1);
     return;
   }
+  if (clubAskOpen()) { if (advanced === true) menuSound('message'); return; }   // a dilemma before the next game (src/ui-club-ask.js)
   renderClubHub(); careerShow('s-club'); cbAt = performance.now();
   if (advanced === true) menuSound('message');
 }
@@ -46587,7 +49976,7 @@ function clubCardHtml(job) {
 function clubCashHtml(job) {
   if (!clubHasMoney(job)) return '';
   const moved = clubLedgerNet(job.ledger);
-  return `<button class="hk-target cb-cash${job.funds < 0 ? ' red' : ''}" id="cb-money"><span class="lbl">${T_('Money')}</span><b data-fit>${clubCoin(job.funds)}</b>${moved ? `<span class="cb-moved${moved < 0 ? ' down' : ''}" aria-label="${esc(T_('This Season') + ' ' + clubMoneySigned(moved))}">${esc(clubMoneySigned(moved))}</span>` : ''}</button>`;   // no change yet, no figure
+  return `<button class="hk-target cb-cash${job.funds < 0 ? ' red' : ''}" id="cb-money"><span class="lbl">${T_('Money')}</span><b data-fit>${clubCoin(job.funds)}</b>${moved ? `<span class="cb-moved${moved < 0 ? ' down' : ''}" aria-label="${esc(T_('This Season') + ' ' + clubMoneySigned(moved))}">${esc(clubMoneySigned(moved))}</span>` : ''}</button>${clubMoneyBand(job) === 'full' ? `<button class="hk-target cb-cash cb-tix" id="cb-tix"><span class="lbl" data-fit>${T_('Tickets')}</span><b data-fit>${T_(WK_PRICES[clubTix(job)])}</b></button>` : ''}`;   // no change yet, no figure; beside it the ticket price (src/ui-club-works.js)
 }
 /* This season's record: your games in the results so far. */
 function clubTotals(job) {
@@ -46601,7 +49990,7 @@ function renderClubHub() {
   $('cb-title').textContent = f ? f.label : T_('Season {0}', job.year);
   const place = clubGames(job) ? clubPlaceNow(job) : 0;
   $('cb-line').textContent = place ? ordinal(place) : ''; $('cb-line').hidden = !place;
-  $('cb-next').innerHTML = f ? careerFixtureHtml(f) : '';
+  $('cb-next').innerHTML = f ? careerFixtureHtml(f).replace(/data-fit>/g, 'data-fit="wrap">') : '';   // a long name on two lines, never over the next (Old Caterhamians Women)
   $('cb-reset').textContent = clubLinked() ? T_('Start Fresh: Club') : T_('Start Fresh'); cbResetArmed = false;
   clubHubCall(job);                                    // Club 3: the two cards, Union Watch, and Next across both jobs (src/ui-club-call.js)
   storeMark($('cb-play'), 'coach', storeClubFree());
@@ -46611,7 +50000,7 @@ clubTap('cb-play', () => cbAt, () => clubNextGo());
 clubTap('cb-squad', () => cbAt, () => hcSquadOpen('view'));
 clubTap('cb-table', () => cbAt, () => clubTableOpen());
 clubTap('cb-info', () => cbAt, () => clubInfoOpen());
-$('cb-card').addEventListener('click', e => { if (e.target.closest('#cb-money') && !careerTapEarly(e, cbAt)) clubMoneyShow('hub'); });   // the card's money (drawn with it)
+$('cb-card').addEventListener('click', e => { if (e.target.closest('#cb-money') && !careerTapEarly(e, cbAt)) clubMoneyShow('hub'); else if (e.target.closest('#cb-tix') && !careerTapEarly(e, cbAt)) clubWorksOpen('hub'); });   // the card's money and tickets (drawn with it)
 clubTap('cb-skip', () => cbAt, () => hcSkipOpen());
 clubTap('cb-back', () => cbAt, () => manageOpen('club'));
 $('cb-reset').addEventListener('click', e => {          // a second tap ends the club, as Head Coach's Start Fresh
@@ -46629,7 +50018,7 @@ function renderClubTable() {
   const job = clubJob, i = clubYour(job), last = clubLastRound(job), rows = clubTable(job, i, last), n = rows.length, top = i === job.chain.length - 1;
   $('hkt-eyebrow').textContent = sideName(clubSide(job)) + ' · ' + T_('Season {0}', job.year);
   $('hkt-title').textContent = clubLeague(job);
-  const line = T_('{0} up, {1} down', top ? 0 : CLUB.up, CLUB.down); $('hkt-line').textContent = line; $('hkt-line').hidden = false;
+  const line = T_('{0} up, {1} down', top ? 0 : CLUB.up, CLUB.down); $('hkt-line').textContent = line; $('hkt-line').hidden = false; $('hkt-line').classList.add('keep');   // in words at every height, not by the rows' colour alone
   const mark = k => (!top && k < CLUB.up ? ' up' : k >= n - CLUB.down ? ' down' : '');
   const team = id => clubTeam(job, id);
   const body = rows.map((r, k) => { const t = team(r.id); return `<tr class="${r.id === job.id ? 'me' : ''}${last ? mark(k) : ''}"><td class="rk">${last ? k + 1 : '–'}</td><td class="t"><span class="chip" style="--k:${HEX.test(t.kit) ? t.kit : '#888888'}"></span>${esc(sideName(t))}</td><td>${r.P}</td><td>${r.W}</td><td>${r.D}</td><td>${r.L}</td><td>${r.PD > 0 ? '+' : ''}${r.PD}</td><td>${r.BP}</td><td class="pts">${r.Pts}</td></tr>`; }).join('');
@@ -46656,8 +50045,8 @@ function renderClubInfo() {
   // Club 3: the nation you coach as well, or Union Watch and its rule
   const nat = headCoach && hcNation(headCoach) ? sideName(catSide(hcNation(headCoach), hcCat(headCoach))) : '';
   const uw = nat ? `<li><span data-fit>${T_('Nation')}</span><b data-fit>${esc(nat)}</b></li>` : `<li><span data-fit>${T_('Union Watch')}</span><b data-fit>${clamp(job.uw | 0, 0, CLUB_UW.max)}/${CLUB_UW.max}</b></li>`;
-  const uwRule = nat ? '' : `<p class="ci-rule" data-fit="wrap">${esc(T_('Promotion, titles and targets met fill it. At 100, the Call.'))}</p>`;
-  const rule = kids ? T_('On Kids the board only cheers.') : own ? T_('Your own club: the board never sacks you.') : warn ? T_('A warning stands: miss badly again and you are out.') : clubMoneyBand(job) === 'full' ? T_('Miss a target badly, or end a season in the red, twice and you are out.') : T_('Miss the target badly twice and you are out.');
+  const uwRule = nat ? '' : `<p class="ci-rule" data-fit="wrap">${esc(T_('Promotion, titles and targets met fill it. At 100 a national team asks you to coach it.'))}</p>`;
+  const rule = kids ? T_('On Minis the board only cheers.') : own ? T_('Your own club: the board never sacks you.') : warn ? T_('A warning stands: miss badly again and you are out.') : clubMoneyBand(job) === 'full' ? T_('Miss a target badly, or end a season in the red, twice and you are out.') : T_('Miss the target badly twice and you are out.');
   const board = `<div class="hy-list"><p class="lbl">${T_('Board')}</p><ul class="ci-rows">
       <li><span data-fit>${T_('Target')}</span><b data-fit>${esc(clubTargetText(b.target) || '–')}</b></li>
       <li><span data-fit>${T_('Mood')}</span><b data-fit>${T_(CLUB_MOOD[clubMood(job)])}</b></li>${!kids && clubMoneyBand(job) === 'full' ? `<li><span data-fit>${T_('Money')}</span><b data-fit>${T_(CLUB_MONEY_TARGET)}</b></li>` : ''}${uw}</ul><p class="ci-rule${warn ? ' warn' : ''}" data-fit="wrap">${esc(rule)}</p>${uwRule}</div>`;
@@ -46685,7 +50074,7 @@ function renderClubEnd() {
   $('cv-line').classList.toggle('warn', out.verdict === 'warn' || out.verdict === 'sack');
   const tiles = careerTile(T_('Place##table'), ordinal(out.place)) + careerTile(T_('Won'), out.w) + careerTile(T_('Drawn'), out.d) + careerTile(T_('Lost'), out.l);
   const cash = out.money == null ? '' : `<p class="hv-press cv-cash${out.red ? ' warn' : ''}">${clubCoinIn(q => T_('Money: {0} · This Season {1}', q, clubMoneySigned(clubLedgerNet(job.ledger) + clubPrize(job, out.i, out.place, out.n))), out.money)}</p>`;
-  $('cv-body').innerHTML = `<p class="hv-press">${esc(out.league)}</p><div class="cr-tiles" style="--n:4">${tiles}</div><p class="hv-press">${esc(out.press.map(p => pressSay(p)).join(' · '))}</p>${cash}`;   // the place and the money targets on one line, so Continue stays in view
+  $('cv-body').innerHTML = `<p class="hv-press">${esc(out.league + (out.up && clubOutcomeWord(out) !== T_('Promoted') ? ' · ' + T_('Promoted') : out.down && clubOutcomeWord(out) !== T_('Relegated') ? ' · ' + T_('Relegated') : ''))}</p><div class="cr-tiles" style="--n:4">${tiles}</div><p class="hv-press">${esc(out.press.map(p => pressSay(p)).join(' · '))}</p>${cash}`;   // the place and the money targets on one line, so Continue stays in view
   $('cv-go').innerHTML = `${T_('Continue')}<span class="hsub">${esc(out.verdict === 'sack' ? T_('Find a New Club') : clubNatBeforeClose(job) ? T_('Squad Day') : T_('Close Season'))}</span>`;
   storeMark($('cv-go'), 'coach', clubOpen());
   careerFit($('s-club-end'));
@@ -46787,14 +50176,21 @@ function clubShutsSay(job, cost) {
   if (clubMarketWhy(job) || clubMoneyBand(job) !== 'full' || job.funds - cost >= 0) return '';
   return ' · ' + (clubBids(job).length ? T_('Shuts the Market and Ends the Bids') : T_('Shuts the Market'));
 }
+/* What a sale or a release would end (clubPairLost, src/club-pairs.js): ['Ends a Trusted Pair', 'Half-backs, with Norbury']. */
+function clubPairLostSay(L) {
+  const names = L.with.map(hcName);
+  return L.k === 'h' ? [L.step > 1 ? T_('Ends a Trusted Pair') : T_('Ends a Settled Pair'), T_('Half-backs, with {0}', names[0])]
+    : [L.step > 1 ? T_('Ends a Trusted Front Row') : T_('Ends a Settled Front Row'), T_('With {0} and {1}', names[0], names[1])];
+}
+const clubPairLostLine = (job, m) => { const L = clubPairLost(job, m); return L ? T_('{0}: {1}##a label and what it holds', ...clubPairLostSay(L)) : ''; };
 function clubManDeal(job, m) {                         // a contract's line, as HTML (its amounts carry the coin): its wage, and the seasons left (or what a run-out one asks)
   const ovr = esc(T_('Overall') + ' ' + hcOverall(m)) + ' · ';   // who to keep is chosen here, so how good each one is says so here (the review of Club 4)
-  if (m.c === 0) return ovr + clubCoinIn(q => T_('Asks {0}', q), m.ask) + ' · ' + esc((m.rn > 0 ? TN_(m.rn, 'Renew {0} Year', 'Renew {0} Years') : T_('Let Go')) + (cmOver === m.id ? ' · ' + (cmWhy === 'squad' ? T_('Squad Full ({0})', HC.max) : T_('Over the Wage Limit')) : ''));
+  if (m.c === 0) return ovr + clubCoinIn(q => T_('Asks {0}', q), m.ask) + ' · ' + esc((m.rn > 0 ? TN_(m.rn, 'Staying {0} Year', 'Staying {0} Years') : T_('Leaving##a contract') + (cmOver !== m.id && clubPairLost(job, m) ? ' · ' + clubPairLostLine(job, m) : '')) + (cmOver === m.id ? ' · ' + (cmWhy === 'squad' ? T_('Squad Full ({0})', HC.max) : T_('Over the Wage Limit')) : ''));
   if (cmArmed === m.id) {
     const why = clubReleaseWhy(job, m), cost = clubReleaseCost(job, m), release = clubCoinIn(q => T_('Release for {0}', q), cost);
     if (why === 'squad') return esc(T_('The squad needs at least {0} players.', CLUBM.min));
     if (why === 'money') return release + ' · ' + esc(T_('Not enough money.'));
-    return release + ' · ' + clubCoinIn(q => T_('Money After: {0}', q), job.funds - cost) + (job.funds - cost < 0 ? ' · ' + clubCoinIn(q => T_('Saves {0} by the Season’s End##wages', q), clubReleaseSaves(job, m)) : '') + esc(clubShutsSay(job, cost)) + ' · ' + esc(T_('Tap Again to Release'));
+    return release + ' · ' + clubCoinIn(q => T_('Money After: {0}', q), job.funds - cost) + (job.funds - cost < 0 ? ' · ' + clubCoinIn(q => T_('Saves {0} by the Season’s End##wages', q), clubReleaseSaves(job, m)) : '') + esc(clubShutsSay(job, cost)) + ' · ' + (clubPairLost(job, m) ? esc(clubPairLostLine(job, m)) + ' · ' : '') + esc(T_('Tap Again to Release'));
   }
   return (clubMarketDid(job).gone.some(g => g[1] === m.id) ? esc(T_('New Signing')) + ' · ' : '') + ovr + clubCoinIn(q => T_('Wage {0}##a season', q), m.w) + ' · ' + esc(TN_(m.c, '{0} Year Left', '{0} Years Left'));
 }
@@ -46817,7 +50213,7 @@ function renderClubMoney() {
   // press must find the row its first one armed
   const rows = was ? [...was.querySelectorAll('.cm-pl')] : [], put = el => { const i = el ? rows.indexOf(el) : -1; return i < 0 ? null : { id:el.dataset.id, i }; }, key = put(document.activeElement), ring = put(typeof focusEl !== 'undefined' ? focusEl : null);
   $('cm-body').innerHTML = `<div class="hy-list"><p class="lbl">${T_('Money')}</p>${top}<p class="lbl ci-h2">${T_('This Season')}</p>${now}</div>
-    <div class="hy-list"><p class="lbl cm-count">${T_('Contracts')}${ending ? ' · ' + esc(TN_(ending, '{0} Ending', '{0} Ending##contracts')) : ''}${going ? ' · ' + esc(TN_(going, '{0} Leaving', '{0} Leaving##players')) : ''}</p><ul class="ci-rows cm-deals" data-scroll tabindex="0" aria-label="${T_('Contracts')}">${deals}</ul></div>
+    <div class="hy-list"><p class="lbl cm-count">${T_('Contracts')}${ending ? ' · ' + esc(TN_(ending, '{0} Ending', '{0} Ending##contracts')) : ''}${going ? ' · ' + esc(TN_(going, '{0} Leaving', '{0} Leaving##players')) : ''}</p><p class="ci-rule cm-how" data-fit="wrap">${esc(ending ? T_('Tap a player to renew, let go or release.') : T_('Tap a player to see what a release costs.'))}</p><ul class="ci-rows cm-deals" data-scroll tabindex="0" aria-label="${T_('Contracts')}">${deals}</ul></div>
     <div class="hy-list"><p class="lbl">${T_('Previous Season')}</p>${last}<p class="lbl ci-h2">${T_('Ad Boards')}</p><ul class="ci-rows cm-boards">${boards}</ul></div>`;
   for (const b of $('cm-body').querySelectorAll ? $('cm-body').querySelectorAll('.cm-pl') : []) b.addEventListener('click', e => { if (!careerTapEarly(e, cmAt)) clubMoneyTap(+b.dataset.id); });
   careerFit($('s-club-money'));
@@ -46841,7 +50237,7 @@ function clubMoneyTap(id) {
   renderClubMoney();
   return ok;
 }
-clubTap('cm-market', () => cmAt, () => { cmArmed = null; clubMarketOpen(); });
+clubTap('cm-market', () => cmAt, () => { cmArmed = null; clubMarketOpen('money'); });
 clubTap('cm-works', () => cmAt, () => { cmArmed = null; clubWorksOpen('money'); });   // staff and the ground (Club 6)
 clubTap('cm-back', () => cmAt, () => { cmArmed = null; clubHubOpen(); });   // the hub, or at the close season its screen (clubHubOpen opens it)
 /* The close season's money (Head Coach's screen, renderHcClose, src/ui-coach.js): the money, last season's result, the contracts that have
@@ -47026,11 +50422,12 @@ Object.assign(DEFAULT_FOCUS, { 's-club-call':() => $('cc-take') });
    button of its own: its row of four has no room for a fifth in French or Italian (Club 4), and its Money is one tap from here. Nothing on
    Minis or Kids, and never for the national job. Back is the close season, or the hub.
    ========================================================= */
-let mkAt = -Infinity, mkArmAt = -Infinity, mkView = 'free', mkGroup = null, mkPick = null, mkArmed = false, mkSaid = '';   // mkPick: a listing's id, or in Bids your player's; mkSaid: what has just been done
+let mkFrom = 'close', mkAt = -Infinity, mkArmAt = -Infinity, mkView = 'free', mkGroup = null, mkPick = null, mkArmed = false, mkSaid = '';   // mkPick: a listing's id, or in Bids your player's; mkSaid: what has just been done
 const MK_VIEWS = { free:K_('Free Agents'), clubs:K_('Other Clubs'), bids:K_('Bids##for your players') };
 const MK_GROUPS = [[null, K_('All##the players')], ['front', K_('Front##the front row, a filter')], ['halves', K_('Halves##the scrum-half and fly-half')], ['backs', K_('Backs##the centre and wing, a filter')]];
 
-function clubMarketOpen() {
+function clubMarketOpen(from = 'close') {
+  mkFrom = from === 'money' ? 'money' : 'close';
   if (!clubJob || !clubHasMoney(clubJob)) { clubHubOpen(); return false; }
   mkView = 'free'; mkGroup = null; mkPick = null; mkArmed = false; mkSaid = ''; mkAt = performance.now();
   $('mk-list').innerHTML = '';                         // opened afresh: the list from its top
@@ -47090,11 +50487,12 @@ function mkSide(V, list) {
   const names = `<div class="mk-vs"><span class="lbl" data-hfit>${B ? (bid ? T_('Next Best##at the same shirt') : T_('Your Best##at the same shirt')) : ''}</span><b data-hfit>${esc(mkName(x))}</b>${B ? `<b data-hfit>${esc(hcName(B))}</b>` : ''}</div>`;
   const about = bid ? '' : (x.club ? mkClub(job, x.club) + ' · ' : '') + TN_(x.years, 'Contract: {0} Year', 'Contract: {0} Years');
   const left = bid ? (men.length ? T_('Left at No. {0}: {1}', A.pos, men.map(m => hcName(m) + '\u00a0' + hcOverall(m)).join(', ')) : T_('Nobody left at No. {0}.', A.pos)) : men.length ? '' : T_('You have nobody at No. {0}.', A.pos);
+  const ends = bid ? clubPairLostLine(job, x.m) : '';   // a partnership it would end, in the place of who is left there (the best of them is named beside him above; nobody is still said): both, and Accept is off the panel
   const go = bid ? (mkArmed ? T_('Tap Again to Accept') : T_('Accept##a bid')) : mkArmed ? T_('Tap Again to Sign') : T_('Sign##a player');
   const risk = !bid && !x.why && clubRedAhead(job, x);   // the warning (the owner, 23 Dec 2026): on Sign, and again before the second tap. There it has a line, so of the two sums the one a signing moves most is kept: the money for a fee, the wages for a free agent
   const wages = bid ? '' : clubCoinIn(q => T_('Wages After: {0}', q), V.bill + x.wage);
   const under = (mkArmed ? (bid ? [after] : risk ? [x.fee ? after : wages] : [after, wages]) : bid ? [clubCoin(x.amount)] : x.drop ? [esc(T_('Wants More to Drop a Level'))] : []).map(q => `<span>${q}</span>`).join(' ') + (risk ? `<b class="mk-risk">${esc(T_('Season Likely to End in the Red'))}</b>` : '');
-  side.innerHTML = `${about ? `<p class="mk-about" data-fit="wrap">${esc(about)}</p>` : ''}${names}${hzStats(A, B, A.pos)}${left ? `<p class="mk-left" data-fit="wrap">${esc(left)}</p>` : ''}
+  side.innerHTML = `${about ? `<p class="mk-about" data-fit="wrap">${esc(about)}</p>` : ''}${names}${hzStats(A, B, A.pos)}${ends ? `<p class="mk-left mk-pair" data-fit="wrap">${esc(men.length ? ends : left + ' ' + ends)}</p>` : left ? `<p class="mk-left" data-fit="wrap">${esc(left)}</p>` : ''}
     <div class="mk-btns">${x.why ? `<p class="mk-off">${esc(mkWhySay(x.why, bid))}${x.why === 'limit' ? ` <span>${V.bids.some(b => !b.why) ? T_('Accept a bid, or let someone go in Contracts, to make room.') : T_('Let someone go in Contracts to make room.')}</span>` : ''}</p>` : `<button class="btn primary${mkArmed ? ' armed' : ''}" id="mk-go"><span class="mk-go" data-hfit>${go}</span>${under ? `<span class="hsub">${under}</span>` : ''}</button>`}${bid && !mkArmed ? `<button class="btn" id="mk-no">${T_('Decline##a bid')}</button>` : ''}</div>`;   // armed, Accept has the width: its words are long in French
   if (!x.why) $('mk-go').addEventListener('click', e => { if (!careerTapEarly(e, mkAt) && !(mkArmed && careerTapEarly(e, mkArmAt))) mkGo(); });
   if (bid && !mkArmed) $('mk-no').addEventListener('click', e => { if (!careerTapEarly(e, mkAt)) mkNo(); });
@@ -47168,17 +50566,94 @@ function mkNo() {                                      // Decline: nothing else 
   mkSay(T_('Bid declined: {0} stays.', hcName(x.m)), 'message');
   return true;
 }
-clubTap('mk-back', () => mkAt, () => clubHubOpen());   // the close season, or the hub (clubHubOpen opens whichever it is)
+clubTap('mk-back', () => mkAt, () => (mkFrom === 'money' ? clubMoneyShow(clubJob && clubJob.stage === 'close' ? 'close' : 'hub') : clubHubOpen()));   // the close season, or the hub (clubHubOpen opens whichever it is); Money when opened from there, as Staff & Ground's
 clubTap('mk-deals', () => mkAt, () => clubMoneyShow(clubJob && clubJob.stage === 'close' ? 'close' : 'hub'));
 CLUB_SCREENS.push('s-club-market');                    // Escape is its Back (src/ui-club.js)
 if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => mkFit());
 Object.assign(DEFAULT_FOCUS, { 's-club-market':() => ($('s-club-market').querySelector('.mk-row') || $('mk-back')) });
 /* =========================================================
+   The club's history on screen (the rules: src/club-history.js; the wireframes the owner approved, 24 Dec 2026):
+   - History, a button on the club's page: Records (the players' and the club's own) and Hall of Fame (a column a shirt, the best three at
+     each), Back to the club's page. The fees are left out where the club has no money (Minis and Kids).
+   - The season-end paper, Career's Touchline Gazette: once, after the board's verdict and before the close season. The top player in the
+     club's colours, the headline, the finish, and, where there is one, the season's record and who left. Continue goes on.
+   ========================================================= */
+let hlAt = -Infinity, cpAt = -Infinity, hlView = 'rec';
+const hlCount = (of, n) => (of === 'tries' ? TN_(n, '{0} try', '{0} tries') : of === 'tackles' ? TN_(n, '{0} tackle', '{0} tackles') : TN_(n, '{0} goal', '{0} goals'));
+const hlScore = (a, b) => a + '\u2013' + b;
+const hlRow = (label, what, more = '') => `<li><span data-fit>${label}</span><b data-fit>${what}${more ? ` <small>${more}</small>` : ''}</b></li>`;
+const HL_NONE = '\u2013';
+
+function clubHistOpen() { hlView = 'rec'; hlAt = performance.now(); renderClubHist(); careerShow('s-club-history'); }
+function clubHistTab(view) { if (view === hlView) return; hlView = view; renderClubHist(); careerFit($('s-club-history')); }
+function renderClubHist() {
+  const job = clubJob;
+  $('hl-eyebrow').textContent = clubLeague(job) + ' · ' + T_('Season {0}', job.year);
+  $('hl-rec').setAttribute('aria-pressed', String(hlView === 'rec')); $('hl-hall').setAttribute('aria-pressed', String(hlView === 'hall'));
+  $('hl-line').hidden = hlView !== 'hall' || clubHist(job).hall.length > 0; $('hl-line').textContent = T_('The best three at each shirt, from players who leave with {0} games or more.', HALL.games);
+  $('hl-body').className = hlView === 'rec' ? 'hy-lists hl-recs' : 'hl-hall';
+  $('hl-body').innerHTML = hlView === 'rec' ? hlRecords(job) : hlHall(job);
+}
+function hlRecords(job) {
+  const H = clubHist(job), season = y => (y ? esc(T_('Season {0}', y)) : '');
+  const who = r => { const m = r.id && hcMan(job, r.id); return esc(m ? hcName(m) : r.s); };   // a player still here by the name he goes by now
+  const men = CLUB_REC.map(k => (H.p[k] ? hlRow(T_(CLUB_REC_NAMES[k]), who(H.p[k]), H.p[k].n) : hlRow(T_(CLUB_REC_NAMES[k]), HL_NONE))).join('');
+  const fee = k => hlRow(T_(CLUB_REC_NAMES[k]), H[k] ? clubCoin(H[k].n) : HL_NONE);
+  const club = hlRow(T_(CLUB_REC_NAMES.win), H.win ? hlScore(H.win.us, H.win.them) : HL_NONE, H.win ? season(H.win.y) : '')
+    + hlRow(T_(CLUB_REC_NAMES.run), H.run.n ? esc(TN_(H.run.n, '{0} game', '{0} games')) : HL_NONE)
+    + hlRow(T_('Highest Finish'), H.fin ? ordinal(H.fin.place) : HL_NONE, H.fin ? season(H.fin.y) : '') + (H.fin ? `<li class="hl-lg"><span data-fit="wrap">${esc(clubDivName(H.fin.k))}</span></li>` : '')   // the league it was in: 8th a level up is above 1st below it
+    + (clubHasMoney(job) ? fee('paid') + fee('got') : '');
+  return `<div class="hy-list"><p class="lbl">${T_('Players')}</p><ul class="ci-rows">${men}</ul></div><div class="hy-list"><p class="lbl">${T_('Club##the club’s own records')}</p><ul class="ci-rows">${club}</ul></div>`;
+}
+function hlHall(job) {
+  const hall = clubHist(job).hall, shirt = jersey(clubSide(job));
+  return [1, 2, 3, 4, 5, 6, 7].map(pos => {
+    const at = clubHallAt(hall, pos), name = hkShirtName(pos);
+    const tile = x => (x ? `<li>${shirt}<b data-fit>${esc(x.s)}</b><span data-fit>${esc(TN_(x.g, '{0} game', '{0} games'))}</span></li>` : '<li class="none" aria-hidden="true"></li>');
+    return `<div class="hl-col"><p class="lbl" data-fit="wrap">${esc(name)}</p><ul aria-label="${esc(name)}">${Array.from({ length:HALL.keep }, (_, i) => tile(at[i])).join('')}</ul></div>`;
+  }).join('');
+}
+
+/* ---------- the season-end paper ---------- */
+const clubPaperWaiting = job => job.stage === 'close' && !!(job.hist && job.hist.news);
+function clubPaperOpen(sound = false) {
+  cpAt = performance.now(); renderClubPaper(); careerShow('s-club-paper');
+  drawPressPortrait($('cp-paper'), { photo:clubPaperPhoto(clubJob) });
+  if (sound) menuSound('press');
+}
+/* The picture: the season's top player in the club's kit, with the skin and hair that shirt has on the pitch (lookOf, src/looks.js). */
+function clubPaperPhoto(job) {
+  const N = clubHist(job).news, me = clubSide(job), n = N.top ? N.top.pos : 7, name = String(me.key || me.name || me.id), h = lookHash(name), deal = tag => (Math.floor(lookDeal(name, tag, n)*6/7) + h) % 6;
+  return pressPortrait(me, { g:job.cat === 'women' ? 1 : 0, skin:deal('skin'), hair:deal('hair') }, n, N.top ? N.top.s : '');
+}
+function renderClubPaper() {
+  const job = clubJob, N = clubHist(job).news, me = clubSide(job), side = sideName(me), P = clubPaperPhoto(job);
+  const told = N.rec && (clubHasMoney(job) || !['paid', 'got'].includes(N.rec.k));   // Kids switched on with a fee's paper waiting: no fee
+  const rec = told && T_(CLUB_REC_NAMES[N.rec.k]), num = N.rec && (N.rec.k === 'win' ? hlScore(N.rec.n, N.rec.m) : ['paid', 'got'].includes(N.rec.k) ? clubCoin(N.rec.n) : N.rec.n);
+  const rows = hlRow(T_('Finished##a place in the table'), esc(T_('{0} of {1}##a place in the table', ordinal(N.place), N.n)))
+    + (N.top ? hlRow(T_('Top Player'), esc(N.top.s), esc(hlCount(N.top.of, N.top.n))) : '')
+    + (rec ? hlRow(T_('New Record'), rec, num) : '')
+    + (N.left ? hlRow(T_('Left the Club##a player who has gone'), esc(N.left.s), esc(TN_(N.left.g, '{0} game for you', '{0} games for you'))) : '');
+  $('cp-paper').innerHTML = `<p class="cp-mast">The Touchline Gazette</p><div class="cp-photo" style="--club:${P.kit};--stripe:${P.trim}"><canvas class="press-model" width="380" height="252" aria-hidden="true"></canvas>${N.top ? `<span>${esc(N.top.s)} · #${N.top.pos}</span>` : ''}</div>`
+    + `<div class="cp-story"><h2 id="cp-title">${esc(T_(CLUB_PAPER[N.say], side, ordinal(N.place)))}</h2><ul>${rows}</ul></div>`;
+}
+function clubPaperGo() { if (!clubJob) return; clubHistRead(clubJob); save(); clubHubOpen(true); }
+
+clubTap('ci-history', () => ciAt, () => clubHistOpen());
+clubTap('hl-back', () => hlAt, () => clubInfoOpen());
+clubTap('hl-rec', () => hlAt, () => clubHistTab('rec'));
+clubTap('hl-hall', () => hlAt, () => clubHistTab('hall'));
+clubTap('cp-go', () => cpAt, () => clubPaperGo());
+CLUB_SCREENS.push('s-club-history', 's-club-paper');   // Escape is their Back; the paper's is its Continue (src/ui-club.js)
+Object.assign(DEFAULT_FOCUS, { 's-club-history':() => $(hlView === 'rec' ? 'hl-rec' : 'hl-hall'), 's-club-paper':() => $('cp-go') });
+/* =========================================================
    Staff and the ground's screen (Club 6; the rules: src/club-works.js). One screen, s-club-works, laid out as the market's (its .mk- styles):
-   - Across the top the money, what the staff cost a season, and the usual crowd against what the ground holds; Back beside them.
+   - Across the top the money, what the staff cost a season, and the next home crowd against what the ground holds; Back beside them.
    - Three views. Staff and Facilities: a row each of the four, with its level and what it costs. A tap shows what it does now and a level up, and for the
      ground a picture of each, side by side. Your Ground: the whole picture as it stands (src/club-ground-art.js; the owner, 24 Dec 2026: players like
      to see their world evolve), scaffolding on what is being built this summer, and the trophy cabinet, a cup for each league won, with the club's reputation under it.
+   - Tickets (the full money game's only; the owner, 24 Dec 2026): Low, Normal and High for the next home game, each with the crowd, the tickets'
+     money and what it does to morale. One tap picks, at any time up to kick-off; also from the hub's card (clubCashHtml, src/ui-club.js).
    - Staff: Level 2 (what it adds to a season's cost) and Level 1 beside it. One tap: nothing is spent until the season's games, and it can
      be put back until the season starts. The ground: Build, two taps, the first saying the money after. Both warn, as Sign does, when the season
      would likely end in the red.
@@ -47186,13 +50661,15 @@ Object.assign(DEFAULT_FOCUS, { 's-club-market':() => ($('s-club-market').querySe
    change. Nothing on Minis or Kids, and never for the national job. Back is where it was opened from.
    ========================================================= */
 let wkAt = -Infinity, wkArmAt = -Infinity, wkFrom = 'close', wkView = 'staff', wkPick = 'sc', wkArmed = false;
-const WK_VIEWS = { staff:K_('Staff'), ground:K_('Facilities'), look:K_('Your Ground') };
+const WK_VIEWS = { staff:K_('Staff'), ground:K_('Facilities'), tix:K_('Tickets'), look:K_('Your Ground') };
+const WK_PRICES = [K_('Low##ticket price'), K_('Normal##ticket price'), K_('High##ticket price')];
+const wkViews = () => Object.entries(WK_VIEWS).filter(([k]) => k !== 'tix' || clubMoneyBand(clubJob) === 'full');
 const WK_NAMES = { sc:K_('Scout##a club’s staff'), md:K_('Physio'), me:K_('Media##a club’s staff'), co:K_('Commercial##a club’s staff'), cap:K_('Capacity'), pitch:K_('Pitch##the ground'), train:K_('Training Centre'), med:K_('Medical Room') };
-const WK_FOR = { sc:K_('Youngsters and the market'), md:K_('Fewer knocks'), me:K_('Crowds and mood'), co:K_('Ad boards'), cap:K_('Room for the crowd'), pitch:K_('Crowds, and fewer knocks at home'), train:K_('Growth, and fewer knocks'), med:K_('Back sooner from a knock') };
+const WK_FOR = { sc:K_('Youngsters and the market'), md:K_('Fewer knocks'), me:K_('Crowds and morale'), co:K_('Ad boards'), cap:K_('Room for the crowd'), pitch:K_('Crowds, and fewer knocks at home'), train:K_('Growth, and fewer knocks'), med:K_('Back sooner from a knock') };
 
 function clubWorksOpen(from = 'close') {
   if (!clubJob || !clubHasMoney(clubJob)) { clubHubOpen(); return false; }
-  wkFrom = from === 'money' ? 'money' : 'close'; wkView = clubWorksWhy(clubJob) ? 'look' : 'staff'; wkPick = 'sc'; wkArmed = false; wkAt = performance.now();   // in the season nothing can change: the picture first
+  wkFrom = ['money', 'hub'].includes(from) ? from : 'close'; wkView = from === 'hub' ? 'tix' : clubWorksWhy(clubJob) ? 'look' : 'staff'; wkPick = 'sc'; wkArmed = false; wkAt = performance.now();   // in the season nothing can change: the picture first
   $('wk-list').innerHTML = '';
   renderClubWorks(); careerShow('s-club-works'); wkFit();
   return true;
@@ -47221,6 +50698,7 @@ function wkLook(job) {
   const won = (job.trophies || []).filter(t => t.kind === 'league').map(t => t.year), say = won.length ? TN_(won.length, '{0} League Won', '{0} Leagues Won') : T_('None yet.##trophies');
   const rep = clubRep(job, true);
   $('wk-look').innerHTML = `<div class="wk-pic" role="img" aria-label="${esc(T_('Your Ground') + ', ' + CLUB_GROUND.map(k => T_(WK_NAMES[k]) + ' ' + T_('Level {0}', k === 'cap' ? job.ground.cap + 1 : job.ground[k])).join(', '))}">${clubGroundArt(wkArt(job))}</div><div class="wk-case"><p class="lbl">${T_('Trophy Cabinet')}</p>${clubCabinetArt(won)}<p class="wk-won" data-fit="wrap">${esc(say)}</p><p class="wk-rep"><span class="lbl" data-fit>${T_('Reputation')}</span>${wkPips(rep, 5)}</p><p class="wk-ask" data-fit="wrap">${esc(wkRepSay(rep, rep > clubRep(job)))}</p></div>`;
+  if ($('wk-look').querySelector) g3Show($('wk-look').querySelector('.wk-pic'), wkArt(job));   // the same ground in 3D over it, where the phone can (src/ground-3d.js)
 }
 const wkPips = (n, max) => `<span class="wk-pips" role="img" aria-label="${T_('Level {0} of {1}', n, max)}">${'<i class="on"></i>'.repeat(n)}${'<i></i>'.repeat(max - n)}</span>`;
 const wkWhySay = why => (why === 'once' ? T_('One Level a Summer') : why === 'money' ? T_('Not Enough Money') : why === 'red' ? T_('Club in the Red') : '');
@@ -47229,11 +50707,14 @@ function renderClubWorks() {
   const job = clubJob, V = clubWorks(job), rows = V[wkView], on = !V.why;
   const sum = (lbl, v, cls = '') => `<li class="${cls}"><span class="lbl" data-fit>${lbl}</span><b data-fit>${v}</b></li>`;
   $('wk-eyebrow').textContent = sideName(clubSide(job));
-  $('wk-sums').innerHTML = sum(T_('Money'), clubCoin(V.money), V.money < 0 ? 'red' : '') + sum(T_('Staff a Season'), clubCoin(V.pay)) + sum(T_('Crowd / Holds'), esc(clubMoneyNum(V.crowd) + ' / ' + clubMoneyNum(V.holds)));
-  $('wk-shut').textContent = V.why === 'new' ? T_('These can change at the end of your first season here.') : on ? '' : T_('These can change at the season’s end.'); $('wk-shut').hidden = on;
+  $('wk-sums').innerHTML = sum(T_('Money'), clubCoin(V.money), V.money < 0 ? 'red' : '') + sum(T_('Staff a Season'), clubCoin(V.pay)) + sum(T_('Capacity'), esc(clubMoneyNum(V.crowd) + ' / ' + clubMoneyNum(V.holds)));
+  $('wk-shut').textContent = V.why === 'new' ? T_('These can change at the end of your first season here.') : on ? '' : T_('These can change at the season’s end.');
   const keep = wkPlace();
-  $('wk-bar').innerHTML = `<div class="seg mk-tabs" role="group" aria-label="${T_('Staff & Ground')}">${Object.entries(WK_VIEWS).map(([k, l]) => `<button data-view="${k}" aria-pressed="${wkView === k}"><span data-hfit>${T_(l)}</span></button>`).join('')}</div>`;
-  const look = wkView === 'look'; $('wk-look').hidden = !look; $('wk-main').hidden = look; if (!look) $('wk-look').innerHTML = '';
+  if (!wkViews().some(([k]) => k === wkView)) wkView = 'staff';
+  $('wk-shut').hidden = on || wkView === 'tix';         // the tickets change all season
+  $('wk-bar').innerHTML = `<div class="seg mk-tabs" role="group" aria-label="${T_('Staff & Ground')}">${wkViews().map(([k, l]) => `<button data-view="${k}" aria-pressed="${wkView === k}"><span data-hfit>${T_(l)}</span></button>`).join('')}</div>`;
+  const look = wkView === 'look', tix = wkView === 'tix'; $('wk-look').hidden = !look; $('wk-tix').hidden = !tix; $('wk-main').hidden = look || tix; if (!look) $('wk-look').innerHTML = '';
+  if (tix) { wkTickets(job); wkTaps(); wkFit(); wkPut(keep); return; }
   if (look) { wkLook(job); wkTaps(); wkFit(); wkPut(keep); return; }
   $('wk-list').innerHTML = rows.map(x => {
     const staff = wkView === 'staff', now = staff ? x.level !== x.was : x.built;
@@ -47243,9 +50724,15 @@ function renderClubWorks() {
   }).join('');
   wkTaps(); wkSide(V, rows.find(x => x.id === wkPick) || rows[0]); wkFit(); wkPut(keep);
 }
+/* The three prices, a button each. */
+const WK_MORALE = { 1:K_('Up##morale'), 0:K_('No Change'), '-1':K_('Down##morale') };
+function wkTickets(job) {
+  const V = clubTickets(job), line = (l, v, c = '') => `<span class="wk-tl"><span data-fit="wrap">${l}</span><b class="${c}" data-fit>${v}</b></span>`;
+  $('wk-tix').innerHTML = `<p class="lbl wk-for" data-fit>${V.opp ? esc(T_('Next Home Game: {0}', sideName(V.opp))) : T_('Next Home Game')}</p>` + V.prices.map(p => `<button class="wk-price" data-tix="${p.tix}" aria-pressed="${p.on}"><b class="wk-pn" data-hfit>${T_(WK_PRICES[p.tix])}</b>${line(T_('Crowd'), esc(clubMoneyNum(p.crowd)))}${line(T_('Tickets'), clubCoin(p.take))}${line(T_('Morale'), T_(WK_MORALE[p.mood]), p.mood > 0 ? 'up' : p.mood < 0 ? 'down' : '')}</button>`).join('');
+}
 function wkTaps() {
   const tap = (el, sel, f) => { for (const b of $(el).querySelectorAll ? $(el).querySelectorAll(sel) : []) b.addEventListener('click', e => { if (!careerTapEarly(e, wkAt)) f(b); }); };
-  tap('wk-bar', '[data-view]', b => wkTab(b.dataset.view)); if (wkView !== 'look') tap('wk-list', '.wk-row', b => wkPickTap(b.dataset.id));
+  tap('wk-bar', '[data-view]', b => wkTab(b.dataset.view)); if (wkView === 'tix') tap('wk-tix', '.wk-price', b => wkTix(+b.dataset.tix)); else if (wkView !== 'look') tap('wk-list', '.wk-row', b => wkPickTap(b.dataset.id));
 }
 /* The one picked: what it does now and a level up, and the buttons (or, in their place, why not). */
 function wkSide(V, x) {
@@ -47267,7 +50754,7 @@ function wkFit() { if ($('s-club-works').hidden) return; careerFit($('s-club-wor
 /* Where the keyboard and the ring are, put back once it is drawn again: on the other button where one has gone, else on the row picked. */
 function wkPlace() {
   const s = $('s-club-works'); if (!s.querySelector) return null;
-  const at = el => (!el || !el.closest || !s.contains(el) ? null : el.id === 'wk-go' || el.id === 'wk-down' ? '#' + el.id : el.dataset.view ? `[data-view="${el.dataset.view}"]` : el.dataset.id ? `[data-id="${el.dataset.id}"]` : null);
+  const at = el => (!el || !el.closest || !s.contains(el) ? null : el.id === 'wk-go' || el.id === 'wk-down' ? '#' + el.id : el.dataset.view ? `[data-view="${el.dataset.view}"]` : el.dataset.tix ? `[data-tix="${el.dataset.tix}"]` : el.dataset.id ? `[data-id="${el.dataset.id}"]` : null);
   return { y:$('wk-list').scrollTop, key:at(document.activeElement), ring:at(typeof focusEl !== 'undefined' ? focusEl : null) };
 }
 function wkPut(p) {
@@ -47281,6 +50768,7 @@ function wkNav(el, dx, dy, cands) {
   if (!el || !el.classList) return null;
   if (dx && !dy && el.dataset.view) return tabStep(el, dx, $('wk-bar'), cands);
   if (wkView === 'look') return null;
+  if (wkView === 'tix') return dy > 0 && !dx && el.closest('#wk-bar') ? cands.find(c => c.classList.contains('wk-price') && c.getAttribute('aria-pressed') === 'true') || null : null;
   if (dy > 0 && !dx && el.closest('#wk-bar')) return cands.find(c => c.classList.contains('wk-row')) || null;
   if (dy || !dx) return null;
   if (dx < 0 && el.classList.contains('wk-row')) return el;   // nothing further left: never up to the views
@@ -47308,12 +50796,68 @@ function wkBuild() {
   menuSound('magnet'); wkAt = performance.now(); wkSaid();
   return true;
 }
+/* A price picked: said to a screen reader too. */
+function wkTix(tix) {
+  if (clubTix(clubJob) === tix || !clubTixSet(tix)) return false;
+  menuSound('magnet'); $('wk-live').textContent = T_('Tickets') + ', ' + T_(WK_PRICES[tix]) + ': ' + T_('Next Home Game'); renderClubWorks();
+  return true;
+}
 /* A held Enter or Space presses once: it moved a role up and down for as long as it was down, and armed and built in one go (the review of Club 6). */
 for (const id of ['s-club-works', 's-club-market']) $(id).addEventListener('keydown', e => { if (e.repeat && (e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('.mk-btns')) e.preventDefault(); });
-clubTap('wk-back', () => wkAt, () => (wkFrom === 'money' ? clubMoneyShow(clubJob && clubJob.stage === 'close' ? 'close' : 'hub') : clubHubOpen()));
+clubTap('wk-back', () => wkAt, () => (wkFrom === 'hub' ? clubHubOpen() : wkFrom === 'money' ? clubMoneyShow(clubJob && clubJob.stage === 'close' ? 'close' : 'hub') : clubHubOpen()));
 CLUB_SCREENS.push('s-club-works');                     // Escape is its Back (src/ui-club.js)
 if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => wkFit());
-Object.assign(DEFAULT_FOCUS, { 's-club-works':() => (wkView === 'look' ? $('s-club-works').querySelector('[data-view][aria-pressed="true"]') : $('s-club-works').querySelector('.wk-row[aria-pressed="true"]')) || $('wk-back') });
+Object.assign(DEFAULT_FOCUS, { 's-club-works':() => (wkView === 'look' ? $('s-club-works').querySelector('[data-view][aria-pressed="true"]') : $('s-club-works').querySelector(wkView === 'tix' ? '.wk-price[aria-pressed="true"]' : '.wk-row[aria-pressed="true"]')) || $('wk-back') });
+/* =========================================================
+   A club's dilemma on its own screen, s-club-ask (the rules: src/club-ask.js; the owner, 24 Dec 2026), laid out as Career's card (.cr-dilemma,
+   src/career-life.js): the question with Back beside it, then two big buttons, each its picture (src/dilemma-art.js, club.<card>.<answer>), its name
+   and what it does. The club's hub opens on it while one waits (clubHubOpen, src/ui-club.js), and comes back when it is answered.
+   ========================================================= */
+let cqAt = -Infinity;
+const CQ_COL = { up:'var(--ok,#c4e65a)', down:'#ff8466', plain:'var(--chalk-dim)', money:'var(--flood)' };
+/* What an answer does, as chips: [colour, html]. */
+function cqChips(job, q, o) {
+  const fx = clubAskFx(job, o), who = q.who == null ? '' : hcName(hcMan(job, q.who)), young = q.young == null ? '' : hcName(hcMan(job, q.young)), out = [];
+  if (fx.cost) out.push(['money', clubCoinIn(v => T_('Costs {0}##a dilemma', v), clubAskMoney(job, fx.cost))]);
+  if (fx.gain) out.push(['money', clubCoinIn(v => T_('Earns {0}##a dilemma', v), clubAskMoney(job, fx.gain))]);
+  if (fx.mood) out.push(fx.mood > 0 ? ['up', T_('Morale Up')] : ['down', T_('Morale Down')]);
+  if (fx.mood === 0) out.push(['plain', T_('Morale Holds')]);
+  if (fx.stam) out.push(['up', T_('Stamina Up')]);
+  if (fx.form) out.push(fx.form[1] > 0 ? ['up', esc(T_('{0} in Form', who))] : ['down', esc(T_('{0} Off Form', who))]);
+  if (fx.fit) out.push(['down', esc(T_('{0} Tired', who))]);
+  if (fx.off) out.push(['down', T_('Misses One Game')], ['up', T_('Back Fresh')]);
+  if (fx.bog) out.push(['down', T_('Twice the Knocks')]);
+  if (fx.grow) out.push(['up', esc(T_('{0} Grows Faster', young))]);
+  if (!fx.cost && !fx.gain && fx.mood === -1 && o.name !== 'Play On') out.unshift(['plain', T_('Free##costs nothing')]);
+  if (fx.cost === 'bog') out.push(['plain', T_('A Good Pitch')]);
+  return out;
+}
+const cqSay = (job, q, text) => esc(T_(text, ...[q.who, q.young].filter(id => id != null).map(id => hcName(hcMan(job, id)))));
+function renderClubAsk() {
+  const job = clubJob, q = clubAskNow(job), d = q && clubAskOf(q.id); if (!d) return false;
+  const me = clubSide(job), s = $('s-club-ask');
+  s.style.cssText = `--kit:${HEX.test(me.kit) ? me.kit : '#888888'};--trim:${HEX.test(me.trim) ? me.trim : '#f2efe6'}`;
+  $('cq-eyebrow').textContent = sideName(me) + ' · ' + T_('Before Round {0}', q.r + 1);
+  $('cq-q').innerHTML = careerWbr(cqSay(job, q, d.q));
+  $('cq-opts').innerHTML = d.opts.map((o, i) => `<button class="btn cr-opt" data-o="${i}">${dilemmaArt({ id:'club.' + d.id, opts:d.opts }, i)}<span class="nm" data-fit>${careerWbr(cqSay(job, q, o.name))}</span><span class="cr-chips">${cqChips(job, q, o).map(([c, t]) => `<span class="cr-chip" style="--k:${CQ_COL[c]}">${t}</span>`).join('')}</span></button>`).join('');
+  for (const b of s.querySelectorAll('[data-o]')) b.addEventListener('click', e => { if (!careerTapEarly(e, cqAt)) cqPick(+b.dataset.o); });
+  return true;
+}
+/* The question up in the hub's place. False when none waits. */
+function clubAskOpen() {
+  if (!renderClubAsk()) return false;
+  save(); careerShow('s-club-ask'); careerFit($('s-club-ask')); cqAt = performance.now();
+  return true;
+}
+function cqPick(i) {
+  if (!clubAskPick(i)) return false;
+  menuSound('magnet'); clubHubOpen();
+  return true;
+}
+clubTap('cq-back', () => cqAt, () => manageOpen('club'));
+CLUB_SCREENS.push('s-club-ask');
+if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => { if (!$('s-club-ask').hidden) careerFit($('s-club-ask')); });
+DEFAULT_FOCUS['s-club-ask'] = () => $('s-club-ask').querySelector('[data-o]');
 /* =========================================================
    The Try Line app. What the game does differently inside the iOS and Android app (Capacitor, app/ at the repo root):
    - no service worker, and no Install Game, Updating or Offline Ready: the app carries its own files (offlineStart asks
@@ -47946,6 +51490,7 @@ function frame(now) {
   let sized = false;
   if (window.innerWidth !== V.W || window.innerHeight !== V.H || Math.min(dprMax(), window.devicePixelRatio || 1) !== V.dpr) { resize(); sized = true; if (input.stickId === null) restStick(); }
   if (dayWatching()) { dayWatchFrame(dt); requestAnimationFrame(frame); return; }
+  if (s3Hold(dt)) { acc = 0; updateHud(); requestAnimationFrame(frame); return; }   // a stolen ruck shown (src/scenes-3d.js): the world holds, in real time, as it does for the Big Hit below
   if (hwShown()) { hcWatchFrame(dt); requestAnimationFrame(frame); return; }   // Head Coach's Watch (src/ui-coach-watch.js): its own pitch, its own clock
   if (M && M.demo && uprightPhone.matches) { acc = 0; updateHud(); requestAnimationFrame(frame); return; }   // under Turn Your Phone Sideways nobody can see the demo: it waits
   if (dayIntroOn()) acc = 0;
@@ -47986,11 +51531,12 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     render, updateHud, setMode:v => { mode = v; }, keyDown:e => onKey(e, true), keyUp:e => onKey(e, false), frameStep:dt => { if (M.stop > 0) { M.stop -= dt; return 0; } update(STEP); return 1; },
     setTwo, two:() => two, seatScheme, twoClaim, twoRelease, twoSwap, resetSeats, pads:() => PADS, padsOn:() => padsOn, padConnected, padGone, releaseAll, setDev, lastDev:() => lastDev, focus:() => focusEl, pause, paused:() => !!(M && M.paused),
     openJoin, renderJoin, seatDev, legendHtml, seatKey, swapPlayers, useKeyboard, navLog, navLayer, twoSel:() => twoSel, series:() => series, startTwo, openTeams, renderTeams, renderHub, pickTeam, pickMode:() => pickMode, showBreak, breakKind:() => breakKind, navOnly:() => navOnly, navOwner, cueOf, cutCues, DUEL_LOCK, TWO, SCRUM_LEVEL, LINE_LEVEL, SCRUM_DOM, SCRUM_HEAD, SCRUM_TIE, scrumAhead, scrumBar, scrumShown, goHome, careerShow, exitMatch, setDesk, isDesk, CONFIRM,
-    DUEL_SLOW, TDUEL, cutRate, CUT_IN, hintFor, hintShown:() => hintShown, hintOpen:() => HO, hintsOn, setHints, syncHints, hintDev, chipHtml, keycapsFor, renderHintSwitches, tutCards, tutHtml, tutStart, tutAdvance, tutPlay, tut:() => (M ? M.tut : null), tutSeen, tutMark, tutReset, tutMoment, tutSeatOf, TUT_IDS, OPEN_HINTS, placeStick, platesFloor, safeInsets, stickRest, tagBox, nearestAct, releaseTouch, phoneUpright, coachTick, coachClear, coachLast:() => coachLast, COACH_IDS, COACH_LINE },
+    DUEL_SLOW, TDUEL, cutRate, CUT_IN, hintFor, hintShown:() => hintShown, hintOpen:() => HO, hintsOn, setHints, syncHints, hintDev, chipHtml, keycapsFor, runScreen, renderHintSwitches, tutCards, tutHtml, tutStart, tutAdvance, tutPlay, tut:() => (M ? M.tut : null), tutSeen, tutMark, tutReset, tutMoment, tutSeatOf, TUT_IDS, OPEN_HINTS, placeStick, platesFloor, safeInsets, stickRest, tagBox, nearestAct, releaseTouch, phoneUpright, coachTick, coachClear, coachLast:() => coachLast, COACH_IDS, COACH_LINE },
   contact:{ matchMild, CONTACT, RUCK, RUCKPICK, startSet, playFrom, SPRINT, commitTackle, resolveContact, contactStep, releaseBind, joinTackle, tackle, resolveRuck, tackleChecks, userTackle, canDive, canOffload, offload, looseInContact, collide, moveAll, wrongFoot, tackleChance,
     maxSpeed, sprintLevel, sprintable, sprintPress, sprintPick, sprintOn, sprintTick, bestChaser, cpuSprintWant, cleanThrough, ahead, gapAhead, offloadTarget, switchTarget, switchUseful, switchPlayer, computeTargets, commitPoint, COVER, drawPos, tag, isHuman, ctrlOf, levelOf, ruckBox, ruckSpot, ruckSet, ruckPlace, ruckJob,
     LONG, PASS_LEN, passLenOn, passReach, passLine, passPlan, passFill, passMax, passSpeedLen, passRoll, ART_ARMS, pickReceiver, pickLong, passAim, shownPass, dummyTo, passOrBlock, doPass, blockSpec, RUNON, PASS_FLIGHT, SUPPORT, openShoulder, shoulderPoint, holdShoulder, runOn, leadPass, runOnTarget, passPace, passSpeed, handleUser, userStep,
     MOVES, setBoost, gestureStep, sideStep, dummyPass, pressure },
+  running:{ on:runMoves, now:runNow, hand:runHand, fire:runFire },   // src/running-moves.js
   kick:{ KICK, CAM, toFrame, toWorld, frameVec, makeGoal, goalOf, windNow, makeWind, kickWind, launchOf, posAt, velAt, crossOf, judgeCross, scores, curlOf, clearPower, aimFor, aimAt, bandOf, strikeGoal, cpuKickInputs, gradeOf, verdictOf, layoutOf, kickCam, kickPose, ballAt, kickView, verdictLow, pr, cutTitle, goalLabels,
     dropZone, projectHold, holdSteps, holdLead, kickLabel, rushersOf, rushAt, blockedBy, startDropCut, applyDrop, stopSpot, stageDrop, cpuDrop, cpuDropStrike, cpuDropOffer, kickBall, kickScene, arrowShow },
   sidesOf:{ teamSide, sidesMeet, MIXED_THROUGH, careerNewOpen, careerNewGo, careerLookSet, careerLookOpen, careerLook, CAREER_LOOK, CAREER_BUILDS, CAREER_STYLE_NAMES, CAREER_HAIR_NAMES, CAREER_STYLE_ORDER, CAREER_HAIR_ORDER, lookTab:() => lookTab, navTabStep, renderCareerEnd, draft:() => careerDraft, teamList:() => teamList, quickPick:() => quickPick, artPreview, deleteTeam:() => $('bd-del').click(), saveBuilder:() => $('bd-save').click() },
@@ -48041,6 +51587,9 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     profileOpen, render:profileRender, age:profileAge, gender:profileGender, settings:profileSettings, decides:profileDecides, catFixed:() => pickCatFixed(), homePic:profileHomePic, draw:profileDraw, artIn:profileArtIn, lookFor:() => lookFor, lookDraft, lookOpen:careerLookOpen, lookSet:careerLookSet },
   lang:{ LANGS, UNIONS, ADVICE:UNION_ADVICE, says:unionSays, union:() => unionId, setUnion:unionSet, unionDevice, mph:windMph, WORDS:LANG_WORDS, set:langSet, get:() => langCode, device:langDevice, page:langPage, T:T_, TN:TN_, side:sideName, num:langNum, listen:v => { langMissed = v; }, missed:() => langMissed, open:langOpen, close:langClose, choose:langChoose, card:() => langCard, setReload:f => { langReload = f; }, watching:() => !!langWatching },   // src/lang.js
   opposition:{ plan:cpuPlan, identity:cpuIdentity, choice:cpuPlanChoice, styles:CPU_PLANS },
+  ground3d:{ cfg:GROUND3D, state:G3, model:g3Model, camera:g3Camera, show:g3Show, frame:g3Frame, close:g3Close, slow:g3Slow, paint:g3Paint },
+  scenes3d:{ cfg:SCENE3D, state:S3, frame:s3Frame, clips:s3Clips, ruck:s3Ruck, ruckFrame:s3RuckFrame, hold:s3Hold, warm:s3Warm, project:s3Project, paint:r3PaintFrame, cues:duelCues, cue:duelCue },
+  replay3d:{ cfg:REPLAY3D, state:R3, draw:r3Draw, scene:r3Scene, shot:r3Shot, clock:r3Clock, camera:r3Camera, pace:r3Pace, body:r3Body, bodyMesh:r3BodyMesh, hairMesh:r3HairMesh, clips:r3Clips, gait:r3Gait, stride:r3Stride, solve:r3Solve, builds:R3_BUILDS, styles:R3_STYLES, bones:R3_B, stride0:R3_STRIDE, pose:R3_POSE, near:r3Near, close:r3Close },
   matchday:{ state:() => dayState, begin:matchdayBegin, end:matchdayEnd,
     venue:dayVenue, groundFor:dayGroundFor, mood:dayGroundMood,
     event:matchdayEvent, candidate:dayReceiver, conditions:matchConditions, tick:matchdayFrame, draw:drawMatchdayIntro,
@@ -48061,9 +51610,9 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     afterMatch:hcAfterMatch, on:hcOn, yearGo:hcYearGo, tableOpen:hcTableOpen, setLast:v => { hcLast = v; },
     breakdown:hcBreakdown, reasons:hcReasons, traitsOf:hcTraitsOf, stageOf:hcStageOf, shirtLean:hcShirtLean, sevenSide:hcSevenSide, manBack:hcManBack, manCaptain:hcManCaptain, renameShow:hcRenameShow, keyOpen:hcKeyOpen, keyClose:hcKeyClose, manFrom:() => hkManFrom,
     HALF:HC_HALF, SAY:HC_SAY, TALK:HC_TALK, TALK_LINES:HC_TALK_LINES, talkClean:hcTalkClean, talkV:hcTalkV, talkFit:hcTalkFit, talkDraw:hcTalkDraw, halfTalkOn:hcHalfTalkOn, halfTalk:hcHalfTalk, halfTalkShow, commentOn:hcCommentOn, comment:hcComment, talkLines:hcTalkLines,
-    model:modelMatch, modelTally, modelSide:hcmSide, modelPom:hcmPom, HCM, PLANS:HCM_PLANS, KINDS:HCM_KINDS, modelShare:hcmShare, goldShare:GOLD_SHARE,
+    model:modelMatch, modelUs:hcModelUs, modelThem:hcModelThem, modelTally, modelSide:hcmSide, modelPom:hcmPom, HCM, PLANS:HCM_PLANS, KINDS:HCM_KINDS, modelShare:hcmShare, goldShare:GOLD_SHARE,
     WATCH_PLANS:HC_WATCH_PLANS, WATCH_UNITS:HC_WATCH_UNITS, WATCH_STATES:HC_WATCH_STATES, watchStart:hcWatchStart, watchMatch:hcWatchMatch, watchLevers:hcWatchLevers, watchPlan:hcWatchPlan, watchPlanNow:hcWatchPlanNow, watchLeft:hcWatchLeft, watchHalfOf:hcWatchHalfOf,
-    watchTalk:hcWatchTalk, watchTalkOn:hcWatchTalkOn, watchMark:hcWatchMark, watchResolve:hcWatchResolve, watchFinish:hcWatchFinish, watchClean:hcWatchClean, watchView:hcWatchView, watchRating:hcWatchRating, watchClock:hcWatchClock, watchKey:hcWatchKey, watchLive:hcWatchLive,
+    watchTalk:hcWatchTalk, watchTalkOn:hcWatchTalkOn, watchMark:hcWatchMark, watchResolve:hcWatchResolve, watchFinish:hcWatchFinish, watchClean:hcWatchClean, watchView:hcWatchView, watchRating:hcWatchRating, watchClock:hcWatchClock, watchKey:hcWatchKey, watchLive:hcWatchLive, watchAsks:hcWatchAsks, watchCall:hcWatchCall, watchCallTap:hwCall, watchDecide:hwDecide, CALL:HC_CALL,
     watchGo:hcWatchGo, watchState:() => hkW, watchFrame:hcWatchFrame, watchShown:hwShown, watchBed:hcWatchBed, watchPanel:hwPanelSet, watchPlanTap:hwPlan, watchTalkTap:hwTalk, watchSecond:hwSecondHalf, watchPause:hwPauseTap, watchSpeed:hwSpeedTap, watchFinishTap:hwFinish, watchPlace:hwPlace, HW, HW_SPEEDS, HW_LINES, HW_INK, watchInks:hwInks, watchLine:hwLine,
     growth:hcGrowth, grow:hcGrow, deeds:hcDeeds, moodNow:hcMoodNow, manNew:hcManNew, manClean:hcManClean, talkTap:hcTalkTap, talkWord:hcTalkWord, talkWordClose:hcTalkWordClose, talkRender:renderHcTalk, talkWordOpen:() => hkWord, yearChange:hkYearChange, coaching:hkCoaching, delta:hkDelta,
     youthIntake, youthPromote, retireRoll, retireOdds:hcRetireOdds, peakOf:hcPeakOf, yearSeed:hcYearSeed, youthStars:hcYouthStars, youthMan:hcYouthMan, youthCan:hcYouthCan, youthPick:hcYouthPick, youthAuto:hcYouthAuto, youthOn:hcYouthOn, youthSeason:hcYouthSeason, youthStart:hcYouthStart, U20_GAMES:HC_U20_GAMES, promoteTap:hcPromoteTap, closeRender:renderHcClose, potOf:hkPotOf,
@@ -48080,8 +51629,10 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     T:CLUBT, GROUPS:CLUB_GROUPS, market:clubMarket, marketWhy:clubMarketWhy, marketLists:clubMarketLists, marketFree:clubMarketFree, marketRivals:clubMarketRivals, marketFind:clubMarketFind, marketMan:clubMarketMan, marketKeep:clubMarketKeep, marketShut:clubMarketShut, marketClean:clubMarketClean,
     signWhy:clubSignWhy, firstFree:clubFirstFree, redAhead:clubRedAhead, sign:clubSign, bids:clubBids, bidFor:clubBidFor, bidWhy:clubBidWhy, bidAccept:clubBidAccept, bidDecline:clubBidDecline, fee:clubFee, staying:clubStaying, couldStay:clubCouldStay, normRating:clubNormRating, shareOf:clubShareOf,   // the market (src/club-market.js; Club 5)
     marketOpen:clubMarketOpen, marketTab:mkTab, marketPick:mkPickTap, marketSign:mkGo, marketState:() => ({ tab:mkView, group:mkGroup, pick:mkPick, armed:mkArmed, said:mkSaid }),   // its screen (src/ui-club-market.js)
+    HALL, hist:clubHist, histLeft:clubHistLeft, histOpen:clubHistOpen, histTab:clubHistTab, paperOpen:clubPaperOpen, paperGo:clubPaperGo,   // the club's history (src/club-history.js, src/ui-club-history.js)
     W:CLUBW, STAFF:CLUB_STAFF, GROUND:CLUB_GROUND, works:clubWorks, worksWhy:clubWorksWhy, worksNew:clubWorksNew, worksRed:clubWorksRed, staffMove:clubStaffMove, staffWhy:clubStaffWhy, staffPay:clubStaffPay, build:clubBuild, buildWhy:clubBuildWhy, buildPrice:clubBuildPrice, groundNew:clubGroundNew,
     upkeep:clubUpkeep, ads:clubAds, holds:clubHolds, gate:clubGate, full:clubFull, boardsNow:clubBoardsNow, usualCrowd:clubUsualCrowd, care:clubCare, train:clubTrain, fade:clubFade, talkSoft:clubTalkSoft, rep:clubRep, scout:clubScout, scoutSure:clubScoutSure, shown:clubMarketShown, lv:clubLv,   // staff and the ground (src/club-works.js; Club 6)
+    tickets:clubTickets, tixSet:clubTixSet, tixTake:clubTixTake, tixCrowd:clubTixCrowd, tixMood:clubTixMood, tixLift:clubTixLift, P:CLUBP, pairStarts:clubPairStarts, pairStep:clubPairStep, pairMood:clubPairMood, pairGame:clubPairGame, pairLost:clubPairLost, pairSay:clubPairLostSay, pairClean:clubPairClean, askNow:clubAskNow, askPick:clubAskPick, askOpen:clubAskOpen, askTap:cqPick, askRounds:clubAskRounds, askFits:clubAskFits, askMoney:clubAskMoney, askMood:clubAskMood, askStam:clubAskStam, askBog:clubAskBog, askOff:clubAskOff, askGrow:clubAskGrow, askClean:clubAskClean, askChips:cqChips, askOrder:clubAskOrder, ASKS:CLUB_ASKS, Q:CLUBQ, tixPick:wkTix, tixOpen:() => clubWorksOpen('hub'),   // ticket prices (src/club-works.js)
     worksOpen:clubWorksOpen, worksTab:wkTab, worksPick:wkPickTap, worksUp:wkUp, worksDown:wkDown, worksBuild:wkBuild, groundArt:clubGroundArt, cabinetArt:clubCabinetArt, worksArt:wkArt, worksState:() => ({ tab:wkView, pick:wkPick, armed:wkArmed }),   // its screen (src/ui-club-works.js)
     moneyOpen:clubMoneyOpen, moneyShow:clubMoneyShow, crowd:clubCrowd, moneyTap:clubMoneyTap, ledgerNet:clubLedgerNet, closeHtml:clubCloseHtml, infoRender:renderClubInfo,
     manageOpen, renderManage, newOpen:clubNewOpen, newGo:clubNewGo, draft:() => cnDraft, union:cnUnion, league:cnLeague, hubOpen:clubHubOpen, tableOpen:clubTableOpen, infoOpen:clubInfoOpen, onGo:clubOnGo, seasonGo:clubSeasonGo, skipGo:clubSkipGo,

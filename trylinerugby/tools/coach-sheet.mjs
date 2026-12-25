@@ -18,7 +18,7 @@ let failed = 0, passed = 0;
 const ok = (cond, msg) => { if (cond) passed++; else failed++; if (!cond || process.env.VERBOSE) console.log(cond ? 'ok  ' : 'FAIL', msg); };
 const memory = {};
 globalThis.localStorage = { getItem:k => memory[k] ?? null, setItem(k, v) { memory[k] = v; } };
-const st = D.settings(); st.played = 99; st.half = 0; st.diff = 1; st.kids = false;
+const st = D.settings(); st.played = 99; st.half = 0; st.diff = 1; st.kids = false; st.calls = 0;   // Full Auto: a match watched with no input (its penalty calls: tools/coach-calls.mjs)
 const HC = H.HC, hc = () => H.get(), sheet = () => H.sheet(hc()), man = id => H.man(hc(), id);
 const seven = s => s.xi.length === HC.xi && new Set(s.xi).size === HC.xi && s.xi.every(id => hc().squad.includes(id) && !man(id).knock);
 const fresh = (nat, seed) => { H.end(); H.start({ nat, cat:'men', seed }); H.announce(); };
@@ -412,7 +412,7 @@ await (async () => {
   });
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const base = `http://127.0.0.1:${server.address().port}/`;
-  const SAVE = union => ({ settings:{ union, tut:['past', 'pass', 'tackle', 'block', 'scrum', 'lineout', 'goal', 'drop'], coach:false, played:5, drillSeen:['tag', 'egg', 'circle', 'cones', 'pass', 'kick', 'defend', 'tackle', 'scrum', 'back'] } });
+  const SAVE = union => ({ settings:{ union, tut:['past', 'pass', 'tackle', 'block', 'scrum', 'lineout', 'goal', 'drop'], coach:false, calls:0, played:5, drillSeen:['tag', 'egg', 'circle', 'cones', 'pass', 'kick', 'defend', 'tackle', 'scrum', 'back'] } });
   const open = async (w, h, touch, union = 'ENG') => {
     const ctx = await browser.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:1, isMobile:touch, hasTouch:touch, serviceWorkers:'block' });
     const page = await ctx.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message));
@@ -915,6 +915,34 @@ await (async () => {
       ok(!ca.length && !cb.length, `${union} ${w}x${h}: every word whole at 10px or more, no mark over one, idle and with the tray${ca.length || cb.length ? ': ' + [...ca, ...cb].join('; ') : ''}`);
       await o.ctx.close();
     }
+    // three small faults on a small phone (24 Dec 2026): Meilleur choix over the ×, Cansado at 9px beside the arrow, the star and the boot, and
+    // Tallonatore against the first card of its row. Every fitness word with every mix of marks on every shirt, in five languages at three sizes
+    for (const union of ['ENG', 'FRA', 'ESP', 'ITA', 'JPN']) await Promise.all([[844, 390], [667, 375], [568, 320]].map(async ([w, h]) => {
+      const o = await open(w, h, true, union), { page } = o, who = `${union} ${w}x${h}`;
+      const r = await page.evaluate(async () => {
+        const U = window.__tryline.coach, j = U.get(), bad = new Set(), box = e => e.getBoundingClientRect(), all = q => [...document.querySelectorAll(q)], still = () => new Promise(z => setTimeout(z, 60)); let cards = 0;
+        const look = () => { for (const e of all('#s-coach-sheet .hz-fit [data-hfit]')) { if (!e.offsetParent) continue; cards++;
+          const row = e.closest('.hz-marks, .sub'), card = e.closest('.hz-pl, .hz-who'), last = box([...row.children].filter(x => x.offsetParent || x.getClientRects().length).pop()), rt = card.querySelector('.hz-rt'), R = rt && box(rt), px = parseFloat(getComputedStyle(e).fontSize);
+          const cut = e.scrollWidth > e.clientWidth + 0.5 || last.right > box(card).right - 2, over = R && last.right > R.left - (card.matches('.hz-onb') ? 4 : -0.5) && last.top < R.bottom - 3 && last.bottom > R.top + 3;
+          if (px < 11 || cut || over) bad.add(`${e.textContent} ${px}px${cut ? ' cut' : ''}${over ? ' over the rating' : ''}`); } };
+        const xi = U.sheet(j).xi.slice(), sk = xi.map(id => U.man(j, id).sk);
+        for (const fit of [0, 1, 2]) for (const form of [0, 1]) for (const star of [0, 1]) for (let k = 0; k < xi.length; k++) {   // the stars from the kicker's shirt on, so the kicker has one too
+          for (const m of U.squadMen(j)) { m.fit = fit; m.form = form; } xi.forEach((id, i) => { U.man(j, id).sk = sk[i].map(() => (star && i >= k ? 100 : 50)); });
+          U.kicker(xi[k]); U.sheetDraw(); await null; look();
+        }
+        for (const m of U.bench(j)) m.knock = true; U.sheetDraw(); await null; look(); for (const m of U.bench(j)) m.knock = false; U.sheetDraw();   // the bench's longest word, Acciaccato
+        U.sheetTap(xi[4]); await still(); look();
+        const tag = document.querySelector('#hz-tray .tag'), x = box(document.getElementById('hz-x')).left - box(tag).right;
+        U.sheetCancel(); U.squadOpen(); await still();
+        const gaps = all('#hq-cols .hq-col').map(c => { const l = c.querySelector('.hq-head .lbl'), q = document.createRange(); q.selectNodeContents(l); const L = box(q), m = box(c.querySelector('.hq-man')); return m.top >= L.bottom ? null : [m.left - L.right, l.textContent]; }).filter(Boolean).sort((a, b) => a[0] - b[0]);
+        return { cards, bad:[...bad], tag:tag.textContent, x, gap:gaps[0] || null, beside:gaps.length };
+      });
+      ok(r.cards > 1000 && !r.bad.length, `${who}: every fitness word whole at 11px or more beside any marks (${r.cards} looked at${r.bad.length ? '; ' + r.bad.slice(0, 5).join('; ') : ''})`);
+      ok(r.tag && r.x >= 3, `${who}: "${r.tag}" clear of the × (${r.x.toFixed(1)}px)`);
+      ok(w > 620 ? !r.beside : r.beside === 7 && r.gap[0] >= 3, `${who}: the squad's shirt names clear of the first card${r.gap ? ` (nearest ${r.gap[1]}, ${r.gap[0].toFixed(1)}px)` : ', which is under them'}`);
+      ok(!o.errors.length, `${who}: no page errors (${o.errors.join('; ')})`);
+      await o.ctx.close();
+    }));
   } finally { await browser.close(); server.close(); }
 })();
 

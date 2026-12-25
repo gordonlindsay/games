@@ -57,6 +57,7 @@ function matchdayPause() {
 function matchdayEnd() {
   if (!dayState) return;
   dayStopReplay(); daySkipIntro(); daySilence(); dayState = null;
+  s3End(); r3Rest();
 }
 function matchdayBegin() {
   matchdayEnd();

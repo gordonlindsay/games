@@ -893,12 +893,16 @@ body:has(#m-pause.cam-preview:not([hidden])) :is(#controls,#b-pause,#banner,.hc,
 .cr-q{grid-area:q;margin:0;font:900 clamp(26px,9vh,44px)/.95 var(--display);text-transform:uppercase;letter-spacing:.01em;text-wrap:balance;overflow-wrap:normal}   /* two lines rather than smaller: careerFit steps it down only for a word wider than the card */
 .cr-dilemma .seven-context{grid-area:ctx}
 .cr-opts{grid-area:opts;display:flex;gap:12px;min-height:0;align-self:stretch}
+.cr-dilemma.cq-card{grid-template-areas:"eye back" "q back" "opts opts";grid-template-rows:auto auto minmax(0,1fr)}   /* a club's: whose, before which round, then as Career's */
+.cq-eyebrow{grid-area:eye;margin:0}
+.cq-card .cr-chip .oc{color:inherit}
 .btn.cr-opt{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;min-width:0;min-height:0;padding:8px;border-width:2px;text-align:center}
 .cr-opt .dk-art{display:block;width:100%;height:auto;aspect-ratio:2/1;flex:0 1 auto;min-height:0}   /* 2:1 when there is room, shorter (and drawn narrower, centred) when there is not */
 .cr-opt .nm{flex:none;align-self:stretch;min-width:0;font:800 clamp(18px,6.4vh,28px)/1 var(--display);text-transform:uppercase;letter-spacing:.02em;text-wrap:balance;overflow-wrap:normal}
 .cr-opt .cr-chips{flex:none;justify-content:center;gap:4px}
 :root:lang(ja) .cr-q,:root:lang(ja) .cr-opt .nm{word-break:keep-all;overflow-wrap:normal}   /* (20 Dec 2026) never broken mid-word (全員にポテ / トをおごる at 568x320): kept whole, broken only after a phrase's particle (careerWbr, src/career-life.js), and made smaller when a phrase is too long for the line */
 .cr-opt .cr-chip{padding:3px 6px;letter-spacing:.04em;white-space:nowrap}
+.cq-card .cr-opt .cr-chip{white-space:normal}   /* a chip with a long name in it (Moengangongo progresse plus vite) wraps inside its button */
 @media (orientation:landscape) and (max-height:560px){
   #s-career-new .wrap,#s-career-end .wrap,#s-career-train .wrap,#s-career-table .wrap{gap:12px}
   .cr-hub{gap:12px 20px}
@@ -932,7 +936,7 @@ body:has(#m-pause.cam-preview:not([hidden])) :is(#controls,#b-pause,#banner,.hc,
 .hk-newgrid{display:flex;flex-direction:column;gap:12px}
 .hk-newtop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 20px;align-items:end}
 .hk-nations{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px}
-.team.hk-nat{grid-template-columns:auto minmax(0,1fr);gap:6px;padding:5px 6px;min-height:48px}
+.team.hk-nat{grid-template-columns:auto minmax(0,1fr);gap:6px 13px;padding:5px 6px;min-height:48px}
 .hk-nat .jersey{width:28px;height:28px}
 .hk-nat .tname{font:700 14px/1.1 var(--body);text-transform:none;letter-spacing:0;white-space:nowrap;overflow-wrap:normal}   /* one line, smaller if it must (data-fit); ニュージーランド on two */
 :root:lang(ja) .hk-nat .tname,:root:lang(ja) .hk-hub .fx-team span{word-break:keep-all;overflow-wrap:normal}   /* a nation's name never broken mid-word (スコットラ / ンド, イングラン / ド女子, the review, 2026-12-20): kept whole and made smaller, a women's side over two lines only before 女子 (hkWbr, src/ui-coach.js) */
@@ -978,12 +982,13 @@ body:has(#m-pause.cam-preview:not([hidden])) :is(#controls,#b-pause,#banner,.hc,
 /* the team sheet */
 .head > .hz-vs{display:flex;flex-direction:row;align-items:center;gap:8px;margin-left:auto}
 .hz-vs .jersey{width:34px;height:34px}
+.hz-vs .fx-v{margin-left:6px}   /* clear of the first side's rating */
 .hz-k{position:absolute;left:36px;bottom:4px;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--chalk);pointer-events:none}
 .hz-k svg{width:11px;height:11px;fill:var(--night)}
 .hz-acts{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:10px}   /* Play, Watch and Instant (Stage 5) */
 /* The match-day sheet (src/ui-coach.js; the owner's report of 22 Dec 2026): the seven on a pitch, the bench on the touchline, the tray in Play
    and Instant's place while a player is picked up. The pitch is grass in bands with chalk lines, attacking up the screen. */
-#s-coach-sheet{--fresh:#5fd38a}
+#s-coach-sheet,#m-hkey{--fresh:#5fd38a}
 #s-coach-sheet:not([hidden]){display:flex;flex-direction:column}
 #s-coach-sheet .wrap.hz-wrap{flex:1 1 auto;min-height:0;width:100%;max-width:900px;gap:6px}
 .hz-head{flex:none;flex-wrap:nowrap;align-items:center}
@@ -1007,7 +1012,7 @@ body:has(#m-pause.cam-preview:not([hidden])) :is(#controls,#b-pause,#banner,.hc,
 .hz-marks .hk-star{width:12px;height:12px;flex:none}
 .hz-boot{display:inline-grid;place-items:center;flex:none;width:15px;height:15px;border-radius:50%;background:var(--chalk)}
 .hz-boot svg{width:9px;height:9px;fill:var(--night)}
-.hz-fit{display:inline-flex;align-items:center;gap:3px;min-width:0;font:800 10px/1 var(--body);letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.hz-fit{display:inline-flex;align-items:center;gap:3px;min-width:0;font:800 11px/1 var(--body);letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
 .hz-fit > span{min-width:0;overflow:hidden}
 .hz-fit i{display:inline-flex;flex:none;gap:1px;align-items:flex-end;height:9px}
 .hz-fit i b{display:block;width:2.5px;border-radius:1px;background:currentColor;opacity:.28}
@@ -1021,6 +1026,19 @@ body:has(#m-pause.cam-preview:not([hidden])) :is(#controls,#b-pause,#banner,.hc,
 .hz-fit.f2,.hz-fit.f3{color:var(--alert)}
 .hz-fit.f2 i b:nth-child(1){opacity:1}
 .hz-pl .hz-armb{position:absolute;top:-7px;left:8px;padding:1px 4px;font-size:10px;pointer-events:none}
+/* a club's partnerships: a link under the cards, its word on it */
+.hz-bond{position:absolute;height:13px;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.hz-bond::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;border:1.5px solid var(--chalk-dim);border-top:0;border-radius:0 0 3px 3px}
+.hz-bond > span{position:relative;padding:1px 6px;border-radius:7px;background:var(--panel);border:1px solid var(--chalk-dim);color:var(--chalk);font:800 10px/9px var(--body);letter-spacing:.04em;white-space:nowrap}
+.hz-bond.b2::before{border-color:var(--fresh)}
+.hz-bond.b2 > span{background:var(--fresh);border-color:var(--fresh);color:var(--night)}
+.hz-bond.aside > span{position:absolute;left:25%;transform:translateX(-50%)}   /* between 1 and 2: the captain's word at 5 is under the middle */
+.hk-km .hz-bond.key{position:static;height:auto}
+.hz-bond.key::before{display:none}
+.hk-keylist li:has(.hz-bond){grid-column:1 / -1;grid-template-columns:minmax(64px,auto) minmax(0,1fr)}
+.hz-pitch.linked::before{display:none}   /* the front row's link is where the dashed line was */
+.hz-pitch.picking .hz-bond{visibility:hidden}
+.hz-pitch.short:has(.hz-bond) .hz-wide .hz-rt{font-size:14px}   /* the cards 2px less tall with the links */
 .hz-pl.f1{border-color:color-mix(in srgb,var(--gold) 70%,var(--rule-hi))}
 .hz-pl.f2{border-color:color-mix(in srgb,var(--alert) 70%,var(--rule-hi))}
 /* the leaders and the note: the corner the backline's step leaves */
@@ -1039,6 +1057,9 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
 .hz-pitch.short .hz-say + .hz-leads{display:none}   /* a short pitch: the note in the leaders' place until the next pick-up */
 .hz-note.hz-note-only .hz-leads{display:none}   /* a note too long for its place beside the leaders: the note alone (src/ui-coach.js hzFitAll); the armband and boot are on the cards */
 .hz-pitch.short .hz-lead .hz-dim{display:none}
+.hz-pitch.short .hz-leads{flex-direction:row;gap:6px}   /* a short pitch: the two side by side, each the corner's full height (stacked they were 22px high, 2px apart: 667x320, Safari's bar showing) */
+.hz-pitch.short .hz-lead{flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;max-height:none}
+.hz-pitch.short .hz-lead b{max-width:100%}
 .hz-pitch.short .hz-pl{grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:1fr auto;row-gap:2px}   /* a short pitch: the shirt beside the name, the marks under it */
 .hz-pitch.short .hz-pl .cr-shirt{grid-row:1;grid-column:1;align-self:center}
 .hz-pitch.short .hz-nm{grid-row:1;grid-column:2;align-self:end}
@@ -1052,6 +1073,7 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
 .hz-pitch.short .hz-marks .hk-star{width:10px;height:10px}
 .hz-pitch.short .hz-marks .hz-boot{width:13px;height:13px}
 .hz-pitch.short .hz-marks .hz-boot svg{width:8px;height:8px}
+.hz-marks.hz-marks:has(.hk-star):has(.hz-boot){gap:2px;margin-right:-4px}   /* the star and the boot on one card, with or without the arrow: set close, so the fitness word keeps its 11px (Cansado went to 9 at 568x320 and 667x375) */
 /* the bench: the touchline band under the pitch */
 .hz-bench{position:relative;flex:none;padding:10px 0 0;border-top:1.5px solid var(--rule-hi)}
 .hz-bname{position:absolute;top:-8px;left:10px;padding:0 6px;background:var(--night);color:var(--chalk-dim);font:800 10px/14px var(--body);letter-spacing:.14em;text-transform:uppercase}
@@ -1124,7 +1146,7 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
 .hz-st.pot .v b{font:inherit}.hz-st.pot .v i{font-style:normal;font-size:.7em;color:var(--flood);margin-left:1px}
 .hz-st .k{white-space:normal;line-height:1.05;text-align:center}   /* a label too wide for its column at 10px on two lines (the review, 22 Dec 2026: ハンドリング cut at 568x320 and 667x375; Jeu au pied at 568x320) */
 :lang(ja) .hz-st .k{line-break:anywhere}
-:lang(ja) :is(.hz-nm,.hz-lead b,.hz-who .n){overflow:clip visible}   /* Japanese keeps a Latin name's small letters: their tails whole (Midgley), the width still held */
+:is(.hz-nm,.hz-lead b,.hz-who .n){overflow:clip visible}   /* an accent on a capital whole (Tarbès), and in Japanese, which keeps a Latin name's small letters, their tails (Midgley); the width still held */
 .btn.hz-x{width:58px;min-width:44px;min-height:0;padding:0;font:900 20px/1 var(--body)}
 .hz-sr{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .hq-pick.flash{animation:hz-flash .8s ease-out}
@@ -1178,6 +1200,22 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
 .hw-stats dt{font:700 12px/1.2 var(--body);color:var(--chalk-dim);white-space:nowrap;min-width:0}
 .hw-stats dd{margin:0;display:flex;gap:8px;font:700 13px/1.2 var(--body);font-variant-numeric:tabular-nums;white-space:nowrap}
 .hw-stats dd span{color:var(--chalk-dim)}
+.hw-dec{display:flex;flex-direction:column;gap:2px;min-width:0;min-height:44px;padding:5px 8px;border:1.5px solid var(--rule);border-radius:8px;background:var(--panel);cursor:pointer}
+.hw-range{appearance:none;-webkit-appearance:none;width:100%;height:44px;margin:-6px 0 -14px;padding:0;border:0;border-radius:12px;background:linear-gradient(var(--rule-hi),var(--rule-hi)) center/calc(100% - 20px) 4px no-repeat,radial-gradient(circle,var(--chalk-dim) 4px,transparent 4.5px) 0 50%/20px 20px no-repeat,radial-gradient(circle,var(--chalk-dim) 4px,transparent 4.5px) 50% 50%/20px 20px no-repeat,radial-gradient(circle,var(--chalk-dim) 4px,transparent 4.5px) 100% 50%/20px 20px no-repeat;touch-action:none;cursor:pointer}   /* 44px to touch, over the words above and below it as well: a tap on a label does not move a slider */
+.hw-range::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border:0;border-radius:50%;background:var(--flood)}
+.hw-range::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:50%;background:var(--flood)}
+.hw-range:focus-visible{outline:3px solid var(--chalk);outline-offset:1px}
+.hw-ends{pointer-events:none;display:flex;justify-content:space-between;gap:8px;color:var(--chalk-dim);font:700 11px/1.1 var(--body);white-space:nowrap}
+.hw-ends span{min-width:0;overflow:hidden}
+.hw-calls{display:flex;flex:1 1 0;flex-direction:column;gap:6px;min-height:0}
+.btn.hw-call{display:flex;flex:1 1 0;flex-direction:column;justify-content:center;gap:4px;min-height:44px;max-height:120px;padding:5px 12px;text-align:left}
+.btn.hw-call[data-own]{border-color:var(--flood);box-shadow:inset 0 0 0 1px var(--flood)}
+.hw-ct{display:flex;align-items:baseline;justify-content:space-between;gap:8px;min-width:0}
+.hw-ct b{font:900 22px/1 var(--display);text-transform:uppercase;white-space:nowrap}
+.hw-ct .lbl{min-width:0;color:var(--flood);font-size:11px;letter-spacing:.04em;white-space:nowrap}
+.hw-cs{font:700 13px/1.2 var(--body);color:var(--chalk-dim)}
+@media (max-height:420px){ .hw-stats.few div:not(:nth-child(2)){display:none} }   /* with the Decisions slider, a phone keeps Possession (the approved wireframe) */
+@media (max-height:340px){ .hw-stats.few,.hw-ends{display:none} .hw-dec{padding-block:3px} }
 .hw-foot{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin-top:auto}
 .hw-foot .btn.primary{font-size:20px}
 .btn.hw-tac{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:44px;padding:5px 10px;text-align:left;min-width:0}
@@ -1328,7 +1366,7 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
   .hz-tray{height:50px}
   .btn.hz-x{width:50px}
   .hr-sc{font-size:34px}
-  #hkt-line{display:none}   /* the pools' rule is on the hub already: the four pools in 375 */
+  #hkt-line:not(.keep){display:none}   /* the pools' rule is on the hub already: the four pools in 375 */
   .hr-fix{padding:10px 14px}
   .hr-fix .fx-team{font-size:24px}
   #hy-line{display:none}   /* (21 Dec 2026, Head Coach v2) the close season's names are buttons to their sheets, 44px each: Everyone is a year older goes at this height (the ages say it), and the lists are closer, so three academy men and the buttons still fit 375 */
@@ -1342,6 +1380,7 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
   .hz-onb .hz-no{grid-row:1;width:18px;height:18px;font-size:12px}   /* the bench's number beside the name, the fitness and the rating the card's width under both (the review, 22 Dec 2026: Fatigué over the rating at 667x375) */
   .hz-onb .hz-marks{grid-column:1/3}
   .hz-onb .hz-fit,.hz-who .hz-fit{letter-spacing:0;text-transform:none}   /* and the tray's: FATIGUÉ went to 9px in the comparison at 568x320 */
+  .hz-who .sub{padding-inline:0;letter-spacing:0}   /* and their form arrow whole beside Cansado at 11px */
   .hz-tray{grid-template-columns:minmax(0,1.15fr) minmax(0,3.7fr) minmax(0,1.15fr) auto}   /* and the six a little more of the width */
 }
 @media (orientation:landscape) and (max-height:340px){
@@ -1351,7 +1390,7 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
   #s-coach-sheet .wrap.hz-wrap{gap:5px}
   #s-coach-sheet .hz-head .hz-vs{gap:4px}
   #s-coach-sheet .hz-vs .jersey{width:24px;height:24px}
-  .hz-pl.hz-onb{height:44px;padding-inline:6px}
+  .hz-pl.hz-onb{height:44px;padding-inline:4px}   /* Cansado and Acciaccato at 11px, clear of the rating */
   .hz-note-only .hz-say > span{padding-bottom:2px}   /* the last line's tails, which stood 1px out of a close-set note, so its words stepped down with room to spare */
   .hz-onb .hz-no{align-self:end;width:auto;height:auto;min-width:7px;border:0;font-size:12px}   /* 568x320: the number of their own shirt before the name, with no box (the review of 23 Dec 2026: it was hidden, so a club's bench of 17, in order of shirt, never said which) */
   .hz-pl.hz-onb{column-gap:4px}
@@ -1366,7 +1405,7 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
   #s-coach-sheet.hz-paged .hz-note-only{margin-top:-4px;min-height:calc(var(--h) + 10px)}   /* a long note (two knocks covered, in French, Spanish or Italian) into the grass round it, still clear of the armband on the 6 */
   #s-coach-sheet.hz-paged .hz-note-only .hz-say{line-height:1.05}
   .hz-bench.paged .hz-rest{left:2px;letter-spacing:0;text-transform:none}   /* Au repos, Descansa: clear of the button over the 5th card */
-  .hz-paged .hz-who .tag{letter-spacing:0;text-transform:none}   /* Meilleur choix inside its card, clear of the × */
+  .hz-who .tag{left:4px;letter-spacing:0;text-transform:none}   /* Meilleur choix, Scelta migliore inside their card, clear of the × */
   .hz-tray{height:46px;grid-template-columns:minmax(0,1fr) minmax(0,3.6fr) minmax(0,1fr) auto;gap:3px}   /* the two players' cards room for Cansado and the star (the review, 22 Dec 2026) */
   .hz-who{padding:3px 6px}
   .hz-who .n{font-size:13px}
@@ -1383,14 +1422,17 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
   .hr-news .hr-player{padding-block:4px}
   .hk-keylist{row-gap:4px}
   .card.hk-key{gap:6px;padding-block:10px}   /* the Key in 320 tall with the armband at 10px: its Close on the screen in French (it was 3px under, 21 Dec 2026) */
+  .card.hk-key:has(.hz-bond){display:grid;padding-block:6px;row-gap:2px;grid-template-columns:minmax(0,1fr) auto}   /* a club's Key has a line more, its partnerships: Close beside the title */
+  .hk-key:has(.hz-bond) .hk-keylist{grid-area:2 / 1 / 3 / 3;row-gap:2px}
+  .hk-key:has(.hz-bond) .btn#hk-keyclose{grid-area:1 / 2 / 2 / 3}
 }
 @media (max-width:620px){
   .hk-newtop,.hn-grid,.hy-lists{grid-template-columns:1fr}
   .hq-cols{grid-template-columns:1fr}
-  .hq-col{display:grid;grid-template-columns:64px repeat(auto-fill,minmax(86px,1fr));align-items:stretch}
+  .hq-col{display:grid;grid-template-columns:72px repeat(auto-fill,minmax(86px,1fr));align-items:stretch}   /* 72px: the longest shirt name, Tallonatore, whole and clear of the first card */
   .hq-head{flex-direction:column;align-items:flex-start;justify-content:center}
   .btn.hn-cap{font-size:14px}   /* Nommer capitaine on one line in the sheet's narrow column */
-  .hq-col:has(.hq-pick){grid-template-columns:64px repeat(auto-fit,minmax(118px,1fr))}   /* Squad Day: a shirt's three across the width, each wide enough for his name and his tick box beside it */
+  .hq-col:has(.hq-pick){grid-template-columns:72px repeat(auto-fit,minmax(118px,1fr))}   /* Squad Day: a shirt's three across the width, each wide enough for his name and his tick box beside it */
   .hq-man.hq-pick{display:flex;flex-direction:row;align-items:stretch}
   .hq-pick .hq-row{flex:1 1 auto;width:auto;min-height:44px;justify-content:center;padding:4px 0 4px 6px}
   .hq-pick .hq-row .hq-meta{padding-right:0}
@@ -1937,7 +1979,7 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
 .btn.bx{display:flex;align-items:center;justify-content:flex-start;gap:14px;min-width:0;min-height:44px;height:100%;padding:10px 18px;border-radius:12px;background:rgba(23,39,29,.94);text-align:left;position:relative;overflow:hidden}
 .btn.bx > svg{width:30px;height:30px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .bx-text{display:flex;flex-direction:column;gap:5px;min-width:0}
-.bx-name{max-width:100%;font:800 34px/1 var(--display);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bx-name{max-width:100%;padding-block:.14em;margin-block:-.14em;font:800 34px/1 var(--display);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bx-sub{font:700 14px/1.2 var(--body);color:var(--chalk-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* Play's, Career's and Manage's notes: one line, fitted by homeNotesFit (13px at the least, then Continue · dropped, then the round), never cut with
    an ellipsis */
@@ -2280,6 +2322,10 @@ summary::-webkit-details-marker{display:none}
 .ctl-p::before{content:"";width:calc(var(--s)*14px);height:calc(var(--s)*16px);border-left:3px solid var(--chalk);border-right:3px solid var(--chalk)}
 .ctl-js{position:absolute;display:flex;align-items:center;gap:6px}
 .ctl-js.x{left:calc(var(--s)*158px + 10px);bottom:max(calc(var(--s)*118px),96px);transform:translateY(50%);flex-direction:column;align-items:flex-start}   /* beside the ring, on its middle, or as near it as clears the row of Pass's jobs under it */
+.ctl-js[hidden],#h-moves[hidden]{display:none}#h-hand[hidden]{display:inline-flex;visibility:hidden}   /* Minis: its place stays empty, so each pair keeps its column */
+.ctl-js.run{left:calc(var(--s)*96px);bottom:5px;transform:translateX(-50%)}   /* under the ring, on its middle */
+.ctl-js.moves{display:grid;grid-template-columns:repeat(3,auto);gap:4px 6px;left:calc(var(--s)*158px + 4px);top:7px;bottom:auto;transform:none;justify-items:stretch;align-items:stretch}   /* the runner's moves in three pairs, above Kick's jobs and Pass's: Up over Down, each left over its right; which way is up is under them, left of Kick's jobs */
+.ctl-up{grid-area:3/1/4/3;justify-self:start;max-width:92px;font:700 12px/1.15 var(--body);color:var(--chalk);text-shadow:0 1px 2px rgba(0,0,0,.7)}
 .ctl-js.b{right:calc(var(--s)*192px + 8px);bottom:calc(var(--s)*104px);transform:translateY(50%)}   /* left of Kick, on its middle */
 .ctl-js.a{right:calc(var(--s)*108px + 8px);bottom:4px;align-items:flex-end}   /* left of Pass, under Kick */
 .ctl-js.p{right:calc(var(--s)*54px + 8px);top:calc(var(--s)*28px);transform:translateY(-50%)}
@@ -2302,11 +2348,12 @@ summary::-webkit-details-marker{display:none}
 #s-help .scoring b{font:900 26px/1 var(--display)}
 #s-help .scoring span{font:700 13px/1.1 var(--body);color:var(--chalk-dim);text-transform:uppercase;letter-spacing:.06em}
 @media (orientation:landscape) and (max-height:560px){#s-help h2.title{font-size:40px}#s-help{padding-bottom:max(12px,env(safe-area-inset-bottom,0px))}}   /* an iPhone's home bar: Back to Menu sits on its inset, not 12px over it */
-@media (max-height:460px){body.desk #s-help .wrap{gap:8px}body.desk .ctl{--s:.68;min-height:140px}body.desk .ctl-js.p{display:none}body.desk .ctl-js.x{bottom:calc(var(--s)*118px)}}   /* a phone with a controller, a Pro Max's 428-440 too: the rows fit under a smaller picture and name Pause for it; the stick's jobs keep the ring's middle, Pass's clearing them sideways */
+@media (max-height:460px){body.desk #s-help .wrap{gap:8px}body.desk .ctl{--s:.68;min-height:140px}body.desk .ctl-js.p{display:none}body.desk #h-flick{bottom:calc(var(--s)*118px)}body.desk .ctl-js.moves{gap:2px 6px;top:3px}body.desk .moves .ctl-j{padding:1px 8px;font-size:13px}body.desk .ctl-js.b{bottom:48px}body.desk .ctl-js.b .ctl-j{flex-direction:row;gap:4px}}   /* a phone with a controller, a Pro Max's 428-440 too: the rows fit under a smaller picture and name Pause for it; the stick's jobs keep the ring's middle, Pass's clearing them sideways */
 @media (max-height:380px){.ctl{--s:.68}body.desk .ctl{--s:.6;min-height:126px}}   /* 360 tall (Android's common height) and an iPhone X's 375 with its home bar: a smaller picture, and a computer's smaller still for its rows */
-@media (max-height:340px){body.desk .ctl{min-height:134px}body.desk .ctl-js.x{bottom:max(calc(var(--s)*118px),84px)}}   /* 568x320 scrolls anyway: a computer's picture tall enough for the stick's jobs to clear Pass's */
+@media (max-height:340px){body.desk .ctl{min-height:134px}body.desk #h-flick{bottom:max(calc(var(--s)*118px),84px)}}   /* 568x320 scrolls anyway: a computer's picture tall enough for the stick's jobs to clear Pass's */
 @media (max-width:700px){.ctl-kk.alt{display:none}}   /* the arrows: W A S D only, where the row would wrap */
-@media (max-width:700px){.ctl-j{min-height:24px;padding:2px 7px;font-size:13px}.ctl-js.x{left:calc(var(--s)*158px + 4px)}}   /* up to 700 wide: Pass's five jobs and Kick's clear the stick's */
+@media (max-width:700px){.ctl-j{min-height:24px;padding:2px 7px;font-size:13px}.ctl-js.x{left:calc(var(--s)*158px + 4px)}.ctl-js.x.run{left:calc(var(--s)*96px)}}   /* up to 700 wide: Pass's five jobs and Kick's clear the stick's */
+@media (max-width:600px){.ctl-js.x.run{left:4px;transform:none}.run .ctl-j{padding-left:5px;padding-right:5px}body.desk .ctl{min-height:164px}.ctl-js.x.moves{column-gap:4px;left:calc(var(--s)*158px + 1px)}html[lang=ja] .run small{display:none}.moves .ctl-j{padding-left:5px;padding-right:5px}.ctl-up{grid-area:auto;align-self:start;position:absolute;left:calc(var(--s)*-158px + 6px);top:0;max-width:calc(var(--s)*158px - 12px)}}   /* 568 wide (it scrolls anyway): Run clear of Push, and which way is up over the ring, where the longest language has no room beside Kick's jobs */
 @media (max-width:420px){#s-help .scoring{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* The profile (src/profile.js). The first launch's setup, a step a screen: Back (none on the first step, its slot kept) at the top left, Skip at the
    top right, the step's name as the title with a bar a step over it; Age Group as three big cards, each a picture on its own
@@ -3248,7 +3295,7 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 .btn.cn-arrow[disabled]{opacity:.3}
 .cn-val{font:800 15px/1.15 var(--body);text-align:center;white-space:nowrap;overflow-wrap:normal;min-width:0}
 .cn-clubs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.team.cn-club{grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto;gap:2px 8px;padding:8px;min-height:84px;align-content:center}
+.team.cn-club{grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto;gap:2px 14px;padding:8px;min-height:84px;align-content:center}
 .cn-club .jw{grid-row:1 / span 3}
 .cn-club .jersey{width:40px;height:40px}
 .cn-club .tname{font:800 15px/1.1 var(--body);text-transform:none;letter-spacing:0;white-space:nowrap;overflow-wrap:normal;min-width:0}
@@ -3365,6 +3412,11 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 .cb-board > .cb-cash{grid-column:1 / -1;display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:2px 8px;width:100%;min-height:44px;padding:6px 10px;font:inherit;color:inherit;text-align:left;cursor:pointer;border:1px solid var(--rule)}
 .cb-board > .cb-cash::after{content:'\203A';margin-left:auto;font-size:1.3em;line-height:1;opacity:.7}
 .cb-cash b{min-width:0;white-space:nowrap}
+.cb-board > .cb-cash:has(+ .cb-tix),.cb-board > .cb-tix{display:grid;grid-template-columns:auto auto minmax(0,1fr);align-content:center;gap:1px 6px;padding-block:4px}   /* side by side, each its word over its figure, as the tiles above: on one line the arrow, or the change, dropped to a line of its own */
+.cb-board > .cb-cash:has(+ .cb-tix){grid-column:1}
+.cb-board > .cb-tix{grid-column:2}
+.cb-board > .cb-cash:has(+ .cb-tix) .lbl,.cb-board > .cb-tix .lbl{grid-area:1 / 1 / 2 / 3;min-width:0}
+.cb-board > .cb-cash:has(+ .cb-tix)::after,.cb-board > .cb-tix::after{grid-area:1 / 3 / 3 / 4;align-self:center;justify-self:end}
 .oc{font-style:normal;white-space:nowrap}   /* the club's money: the gold coin, then the amount (clubCoin, src/club-money.js) */
 .oc svg{display:inline-block;width:.95em;height:.95em;margin-right:.22em;vertical-align:-.1em}
 .btn.primary .oc circle:first-child{fill:var(--flood-ink)}   /* on the gold button a dark rim, or the coin is lost in it */
@@ -3373,7 +3425,7 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 /* The Money screen: the money, the contracts and the season before, side by side; the contracts scroll inside their own column, as tall as the screen allows. */
 .cm-lists .hy-list{min-width:0}
 @media (orientation:landscape) and (max-height:560px){ .cm-lists .hy-list ul.ci-rows:not(.cm-deals){gap:2px} }   /* the season's lines closer on a phone on its side: none below the fold in French or Spanish */
-.hy-list ul.cm-deals{max-height:max(188px,calc(100vh - 185px));overflow-y:auto}
+.hy-list ul.cm-deals{max-height:max(188px,calc(100vh - 219px));overflow-y:auto}
 .cm-pl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 8px;width:100%;text-align:left}
 .hy-list .cm-deals li .cm-pl b{margin-left:0;text-align:left;font-size:18px;white-space:nowrap;overflow-wrap:normal}   /* a surname never breaks: the shirt and the age wrap beside it */
 .hy-list .cm-deals li .cm-pl > span{justify-content:flex-end;text-align:right}
@@ -3397,7 +3449,7 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
   #s-club-money .head .title{font-size:30px}
   #s-club-money .head .chase{font-size:12px;line-height:1.2}
   #s-club-money .wrap{gap:8px}
-  .hy-list ul.cm-deals{max-height:calc(100vh - 142px)}
+  .hy-list ul.cm-deals{max-height:calc(100vh - 176px)}
   .hy-lists.cm-lists{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:8px}
   .cm-lists > :nth-child(2){grid-row:1 / 3;grid-column:2;align-self:start;position:sticky;top:0}   /* the money and the season before on the left, the contracts beside them: as tall as their list, and in view as the left scrolls (an empty panel hung under it) */
   #s-coach-close .hy-lists:has(.cm-close){grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -3439,6 +3491,7 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 .mk-sums{display:flex;flex:1 1 auto;justify-content:flex-end;align-items:flex-end;gap:6px 18px;margin:0;padding:0;list-style:none;min-width:0}
 .mk-sums li{display:flex;flex-direction:column;gap:3px;min-width:0}
 .mk-sums li:first-child{flex:none}   /* the money at its own size: the long labels beside it wrap instead (667x375 in French, Spanish and Italian) */
+#wk-sums li:last-child{flex:none}   /* the capacity too: one long word in Spanish (568x320), so the staff's label is the one that wraps */
 .mk-sums .lbl{letter-spacing:.04em;line-height:1.05}
 .mk-sums b{font:900 20px/1 var(--display);font-variant-numeric:tabular-nums;white-space:nowrap}
 .mk-sums .red b,.mk-shut.warn{color:var(--alert)}
@@ -3471,6 +3524,7 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 .mk-said{color:var(--flood);font:800 16px/1.25 var(--body)}
 .mk-about{font:700 13px/1.25 var(--body);overflow-wrap:anywhere}
 .mk-left{color:var(--chalk-dim);font:700 12px/1.25 var(--body)}
+.mk-left.mk-pair{color:var(--gold)}
 .mk-vs,.mk-side .hz-st{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr);align-items:center;gap:0 6px}
 .mk-vs b,.mk-vs .lbl{min-width:0;overflow:hidden;white-space:nowrap}
 .mk-vs b{font:900 17px/1.1 var(--display);text-align:center;text-transform:uppercase}
@@ -3507,6 +3561,8 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
   .mk-side .hz-st.at .v{font-size:19px}
   .mk-btns{margin-top:auto}
   .mk-btns .hsub{margin-top:2px}
+  .mk-side:has(.mk-pair){gap:2px}   /* a partnership it would end, two lines with long names */
+  .mk-side:has(.mk-pair) .hz-st{padding:0}
   .mk-side:has(.armed .mk-risk){gap:2px;padding-block:4px}   /* asked again with the warning: a line more on the button, whole in the panel */
   .mk-btns .btn.armed:has(.mk-risk){padding-block:2px;font-size:18px;line-height:1}
 }
@@ -3537,6 +3593,7 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
   .hy-player.mk-row > .mk-cost{font-size:12px}
   .mk-ovr{font-size:23px}
   .mk-side{gap:2px;padding:4px 8px}
+  .mk-side:has(.mk-pair){gap:1px;padding-block:2px}
   .mk-side .hz-st{padding:0}
   .mk-side .hz-st .k{font-size:11px;line-height:1}
   .mk-side .hz-st .v{font-size:14px;line-height:1}
@@ -3576,6 +3633,9 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 .wk-look[hidden]{display:none}
 .wk-pic{background:#9fc6d8;min-width:0;min-height:0;overflow:hidden;border:1.5px solid var(--rule);border-radius:8px}
 .wk-pic .wk-art{display:block;width:100%;height:100%}
+.wk-pic{position:relative}
+.wk-3d{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab;transition:opacity .35s}
+@media (prefers-reduced-motion:reduce){ .wk-3d{transition:none} }
 .wk-case{display:flex;flex-direction:column;justify-content:center;gap:8px;min-width:0;padding:10px 12px;border:1.5px solid var(--rule);border-radius:8px;background:var(--panel)}
 .wk-case p{margin:0}
 .wk-cab{display:block;width:100%;height:auto;min-height:0}
@@ -3584,6 +3644,19 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 .wk-rep .lbl{min-width:0}
 .wk-ask{color:var(--chalk-dim);font:700 13px/1.25 var(--body)}
 @media (orientation:landscape) and (max-height:480px) and (min-width:540px){ .wk-look{flex:1 1 0;min-height:0} .wk-case{padding:7px 10px;gap:5px;overflow:hidden} .wk-case .wk-cab{flex:0 1 auto} }
+.wk-tix{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:stretch}
+.wk-tix[hidden]{display:none}
+.wk-price{display:flex;flex-direction:column;gap:0;min-width:0;min-height:44px;padding:8px 12px;border:1.5px solid var(--rule);border-radius:8px;background:var(--panel);color:var(--chalk);text-align:left;cursor:pointer}
+.wk-price[aria-pressed="true"]{border-color:var(--flood);box-shadow:inset 0 0 0 1px var(--flood)}
+.wk-pn{overflow:hidden;padding-bottom:6px;font:900 26px/1.05 var(--display);text-align:center;text-transform:uppercase;white-space:nowrap}
+.wk-tl{display:flex;align-items:center;justify-content:space-between;gap:4px 8px;min-height:30px;padding:4px 0;border-top:1px solid var(--rule);font:700 13px/1.15 var(--body)}
+.wk-tl > span{min-width:0}
+.wk-tl > b{flex:none;font-weight:800;white-space:nowrap}
+.wk-tl .up{color:var(--flood)}
+.wk-tl .down{color:var(--alert)}
+.wk-for{grid-column:1 / -1;margin:0;white-space:nowrap}
+@media (orientation:landscape) and (max-height:480px) and (min-width:540px){ .wk-tix{gap:8px 10px} }
+@media (max-width:539px){ .wk-tix{gap:6px} .wk-price{padding:8px 6px} .wk-tl{flex-direction:column;align-items:flex-start;justify-content:center} }
 @media (orientation:portrait) and (max-width:700px){ .hy-list.cm-close{grid-template-columns:minmax(0,1fr)} .cm-close .cm-btns .btn{flex:1 1 0;min-width:0} }
 @media (orientation:landscape) and (min-width:701px){ #s-club-money .head{flex-wrap:nowrap} }
 @media (max-width:539px){ .wk-look{grid-template-columns:1fr} .wk-two{flex:none;height:92px} }
@@ -3609,4 +3682,71 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
   .mk-bar .seg,.mk-bar .seg.mk-groups{flex:none}   /* a column's basis of 0 left them no height (the review of Club 6) */
   .mk-main{grid-template-columns:1fr}
   .mk-side{order:-1}
+}
+/* ===== The club's history (src/ui-club-history.js): the records, the Hall of Fame and the season-end paper ===== */
+.hl-tab[aria-pressed="true"]{background:var(--chalk);border-color:var(--chalk);color:var(--night)}
+.hl-wrap .head,#s-club-info .head{flex-wrap:nowrap}
+.hl-wrap .head > div:first-child,#s-club-info .head > div:first-child{min-width:0}
+.hl-wrap .hk-headbtns,#s-club-info .hk-headbtns{flex:none}
+.hl-recs .hy-list{gap:8px}
+.hl-recs .hy-list ul.ci-rows{gap:0}
+.hl-recs .hy-list .ci-rows li{flex-wrap:nowrap;padding:7px 0;border-top:1px solid var(--rule)}
+.hl-recs .hy-list .ci-rows li:first-child{border-top:0}
+.hl-recs .hy-list .ci-rows li > span{flex:0 1 auto;white-space:nowrap;overflow-wrap:normal}
+.hl-recs .hy-list .ci-rows li b{flex:1 1 auto;white-space:nowrap;overflow-wrap:normal}
+.hl-recs small{color:var(--chalk-dim);font:700 13px/1 var(--body);text-transform:none}
+.hl-recs .hy-list .ci-rows li.hl-lg{justify-content:flex-end;padding:0 0 7px;border-top:0}
+.hl-recs .hy-list .ci-rows li.hl-lg span{white-space:normal;text-align:right;font-size:12px}
+.hl-hall{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.hl-col{display:flex;flex-direction:column;gap:5px;min-width:0}
+.hl-col .lbl{display:flex;align-items:center;justify-content:center;min-height:22px;margin:0;font-size:10px;line-height:1.05;letter-spacing:.01em!important;text-align:center;overflow-wrap:normal}
+.hl-col ul{display:grid;grid-auto-rows:1fr;gap:5px;flex:1;margin:0;padding:0;list-style:none}
+.hl-col li{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;min-height:74px;padding:4px 3px;border:1.5px solid var(--rule);border-radius:6px;background:var(--panel)}
+.hl-col li.none{border-style:dashed;background:none}
+.hl-col li .jersey{width:28px;height:28px}
+.hl-col li b,.hl-col li > span:not(.jw){max-width:100%;white-space:nowrap}
+.hl-col li b{font:800 17px/1.05 var(--display);letter-spacing:-.01em;text-transform:uppercase}
+.hl-col li > span:not(.jw){color:var(--chalk-dim);font:700 12px/1.1 var(--body)}
+.cp-paper{display:grid;grid-template-columns:42% minmax(0,1fr);grid-template-rows:auto 1fr;gap:10px 16px;padding:10px 16px 14px;background:linear-gradient(112deg,#e1dac6,#f8f5e8 49%,#eae5d5 51%,#f0ebdc);color:#1c1b19;font:16px/1.2 Georgia,serif}
+.cp-mast{grid-column:1 / -1;margin:0;padding-bottom:5px;border-bottom:3px double;font:bold clamp(22px,3.6vw,36px)/1 Georgia,serif;letter-spacing:-.045em;text-align:center}
+.cp-photo{position:relative;min-height:170px;overflow:hidden;background:url(assets/press-grounds.jpg) center top / auto 204% no-repeat;filter:contrast(1.08) sepia(.1)}
+.cp-photo span{position:absolute;inset:auto 0 0;padding:5px 6px;border-left:5px solid var(--club);background:#04101ae6;box-shadow:inset 3px 0 var(--stripe);color:#fff;font:700 13px/1.1 var(--body)}
+.cp-story{min-width:0}
+.cp-story h2{margin:0 0 6px;font:bold clamp(22px,3.5vw,36px)/1.05 Georgia,serif;letter-spacing:-.03em;text-transform:none;overflow-wrap:anywhere}
+.cp-story ul{margin:0;padding:0;list-style:none}
+.cp-story li{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:6px 0;border-top:1px solid #a8a193}
+.cp-story li:first-child{border-top:0}
+.cp-story li > span{flex:none;color:#4c483f}
+.cp-story li b{min-width:0;text-align:right;white-space:nowrap}
+.cp-story li small{color:#4c483f;font-size:14px;font-weight:400}
+@media (orientation:landscape) and (max-height:560px){   /* a phone on its side: the whole paper and Continue in view, the picture and the tiles taking the height left */
+  #s-club-paper,#s-club-history{padding-block:calc(env(safe-area-inset-top,0px) + 10px) calc(env(safe-area-inset-bottom,0px) + 10px)}
+  .cp-wrap,.hl-wrap{height:100%;gap:8px}
+  .hy-lists.hl-recs{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:8px}
+  .cp-paper{flex:1 1 0;min-height:0;padding:7px 14px 10px;gap:7px 14px}
+  .cp-photo{min-height:0}
+  #cp-go{flex:none;min-height:46px;padding-block:8px}
+  .hl-wrap .head{flex:none}
+  .hl-hall{flex:1 1 0;min-height:0}
+  .hl-col li{min-height:0}
+}
+@media (orientation:landscape) and (max-height:340px){   /* 568x320 */
+  .cp-story li{padding:4px 0;font-size:14px}
+  .cp-story li{gap:8px}
+  .cp-story li small{font-size:12px}
+  .hl-wrap .head .title{font-size:28px}
+  .hl-wrap .btn.cr-headback{padding-inline:10px}
+  .hl-recs .hy-list .ci-rows li{padding-block:4px}
+  .hl-col ul,.hl-col{gap:3px}
+  .hl-col li .jersey{width:22px;height:22px}
+  .hl-hall{gap:3px}
+  .hl-col li{padding-inline:1px}
+}
+@media (orientation:portrait){
+  .hl-wrap .head{flex-wrap:wrap}
+  .hl-hall{grid-template-columns:1fr}
+  .hl-col{display:grid;grid-template-columns:76px minmax(0,1fr)}
+  .hl-col ul{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .cp-paper{grid-template-columns:minmax(0,1fr);grid-template-rows:auto}
+  .cp-photo{aspect-ratio:1.55}
 }

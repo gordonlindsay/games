@@ -95,8 +95,34 @@ const DUMMY = { drift:[0.35, 0.40, 0.45], fake:[0, 0.15, 0.30] };               
 const MOVES = {
   step:{ win:4, rise:0.45, L:0.45, mag:0.6, rearm:0.3, range:4, since:0.10, side:0.35, push:5, odds:0.65, cpuPush:4 },
   dummy:{ fwd:0.7, hold:0.20, back:0.3, drop:0.15, ret:0.30, on:0.6, range:[1.5, 9], cd:2.5, bite:[0.9, 0.75, 0.6], drift:0.6, wf:0.5, tcd:0.4, shove:3, cpu:[0, 0, 0.04], cpuRange:[2.5, 7] },
+  run:{ on:true, push:0.65, cone:0.8, ease:0.35, tap:0.22, gap:0.25, since:0.10, look:1.2, cd:1.5, thumb:{ still:14, settle:0.08, stop:0.12, past:8 }, words:true, feet:0.87, mild:{ tap:0.30, gap:0.40, cost:0.5, feet:0.95 },
+    goose:{ range:8, cos:0.6, moving:3, beat:[0.8, 0.65, 0.5], pace:0.05, wf:0.6, tcd:0.5, stutter:0.16, slow:0.75, risk:1.25, burst:1.10, secs:0.9 },
+    hand:{ reach:3, hold:0.6, secs:0.5, late:0.4, odds:0.6, pow:0.06, slow:0.92, risk:1.2 },
+    step:{ push:5, tire:0.6, line:[1.2, 4.5], wide:1.4, beat:[0.7, 0.55, 0.4], wf:0.4, tcd:0.25, into:0.4, risk:1.4, slow:0.88, secs:0.6 },
+    dummy:{ slow:0.85, risk:1.15, secs:0.5 },
+    fade:[0.03, 0.12, 0.18], wary:{ secs:6, see:20, keep:[0.9, 0.25, 0.1], burst:[1, 0.25, 0] } },
   past:{ on:true, ahead:0.5, sep:1.0, ramp:0.5, fwd:true },
 };
+/* MOVES.run: the runner's moves, two quick pushes each (src/running-moves.js, 24 Dec 2026). push, cone, ease, tap, gap: how a push and a
+   pair are read. since: his first moments on the ball. look: how long his pace is remembered, longer than
+   the youngest's slowest pair; he keeps his best from 0.1s before he began (runFire). cd: seconds between moves.
+   thumb: on the glass a push is read from where the thumb is held and from the ring's middle (runThumb): still, px it may drift and be at
+   rest; settle, seconds at rest before a first push counts; stop, seconds in the middle before it is held there; past, px beyond the one that going to it from the other is a push.
+   words: the word of the man a person runs stands clear of his marker (drawTags); false leaves it where it was said, the drawing before 24 Dec 2026.
+   feet: a computer-run defender's tackle on your carrier holds this much as often. The old flick went off by itself about 20 times a match
+   whenever a runner swerved near a tackler, so without it a player who makes no move would lose more than he does today.
+   mild: the youngest's own tap, gap and feet, and the share of every cost they pay. hand.reach, hold: the gentle one, where the rules have no fend.
+   beat: the chance, by the runner's level, that a man the move is made for is wrong-footed (wf s at half pace, no tackle for tcd s).
+   Goose step: men within `range` who are moving and not square in front (cos); `stutter` s at x`slow`, tackled x`risk` head on in it,
+   then x`burst` for `secs`. Hand-Off: for `secs` a tackle from the front or side is x`odds`, less `pow` a point of Power; from behind, or
+   for `late` s after it with nobody beaten, x`risk`. Side Step: MOVES.step's odds and time, a `push` m/s dart; the man on his line may
+   be beaten, and one more than `into` m to the side he steps to tackles at x`risk`. Dummy: MOVES.dummy's sale, to a man on that side;
+   unsold, x`slow` and x`risk`.
+   fade: what a move gains, never what it costs, shrinks by up to this much, by the runner's level, over the match (runFade). The Side
+   Step's dart does most of its work, so it loses `tire` of that; losing it all, the whole move lost twice what the others do.
+   wary: a computer-run defender within `see` m of a Goose Step falls for the next inside `secs` s `keep` as often, and the runner has
+   `burst` of its burst, by the runner's level. Neither on Kids, Minis or in a Skill Game.
+   MOVES='{"run":{"on":false}}' is the old inputs above for everyone, draw for draw. */
 /* MOVES.past: how a won Get Past hands back (19 Dec 2026, the owner, build 14: "Line breaks jolt the player too far forward from the
    line"; his fix, "put him back just past the tackler and build the burst of speed up over about half a second, instead of placing him
    well ahead and snapping his speed"). The tackler goes down where the close-up met him, as before; the runner comes back on his own
@@ -121,9 +147,10 @@ function tackleChance(q, c, mode, stepped) {
   p += ((M.career ? careerAbility(q, 'power') - careerAbility(c, 'power') : powerOf(q.team) - powerOf(c.team)) + traitEdge(q, c))*0.05;   // a career match: your player's own power. An Engine keeps most of his (src/traits.js)
   if (M.kids && isHuman(q.team) && mode !== 'ai') p += KIDS.tackle;   // Kids: your ringed man's contact tackle and dive
   const edge = mode === 'ai' && cpuSide(q.team) && edgeMan(c);   // Easy: the CPU's tackle on your carrier (src/edge.js)
-  if (stepped) p *= MOVES.step.odds*(edge ? EDGE.step : 1);
+  if (stepped) p *= runGain(MOVES.step.odds, runStepWorth(c))*(edge ? EDGE.step : 1);
   if ((q.x - c.x)*dirOf(c.team) < -0.3) p *= 0.75;
   if (edge) p *= EDGE.hold;
+  p *= runTackle(q, c, mode);                              // the runner's own move (src/running-moves.js)
   return clamp(p, 0.08, 0.95);
 }
 function setBoost(p, mul, secs, ramp) {                   // ramp (a won Get Past's exit only, MOVES.past): the extra pace builds over ramp s from the pace he has, rather than snapping to it
