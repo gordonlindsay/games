@@ -704,7 +704,7 @@ function pageScenes(T, H) {
        with From Your Coaching; and (Stage 6b) the close season's Rivals, each kind of line */
     'head-coach-talks': async () => {
       const HC = T.coach, M = () => T.M;
-      HC.end(); HC.start({ nat:'ENG', cat:'men', seed:5 }); HC.announce(); HC.sheetOpen(); click('hz-play');
+      HC.end(); HC.start({ nat:'ENG', cat:'men', seed:5 }); HC.announce(); HC.sheetOpen(); click('hz-play'); H.frames(4);   // a match drawn before its whistle, as every one is: its buttons' words are fitted as they are first drawn
       M().score = [5, 12]; M().tries = [1, 2]; T.arcade.endHalf(); await cap('half-talk', ['m-talk', 'tk-side']);
       HC.talkTap('demand'); await cap('half-talk-said', ['m-talk', 'tk-go']); HC.talkDone();
       click('br-go'); M().hc.ht = [5, 19]; M().half = 2; M().score = [19, 17]; M().tries = [3, 3]; T.arcade.endHalf(); click('br-go');

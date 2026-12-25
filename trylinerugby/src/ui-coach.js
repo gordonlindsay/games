@@ -759,15 +759,19 @@ function hzFitAll(root) {
       const N = say.parentElement;                      // leaders step aside for it, as on a short pitch (the review, 22 Dec 2026: a carried seven's
       const room = () => {                              // note at 568x320 in French ended at "Épuisé :")
         el.style.maxHeight = ''; el.style.fontSize = '';
-        const rest = [...N.children].filter(c => c !== say && c.offsetParent).reduce((t, c) => t + c.getBoundingClientRect().height + 2, 0);
+        // the leaders stretch over what is left, so it is their least that counts, 44px each: a note a line longer in another language put them away on every phone (25 Dec 2026)
+        const least = c => { const b = c.classList.contains('hz-leads') ? [...c.children] : []; return b.length ? b.reduce((t, e) => t + (parseFloat(getComputedStyle(e).minHeight) || 0), (parseFloat(getComputedStyle(c).rowGap) || 0)*(b.length - 1)) : c.getBoundingClientRect().height; };
+        const rest = [...N.children].filter(c => c !== say && c.offsetParent).reduce((t, c) => t + least(c) + 2, 0);
         const h = N.clientHeight - rest; if (h > el.clientHeight) el.style.maxHeight = Math.floor(h) + 'px';
         wrap();
       };
       const tall = () => el.scrollHeight > el.clientHeight + 0.5;
       if (el.dataset.full != null) el.textContent = el.dataset.full;
       N.classList.remove('hz-note-only'); room();
-      if (tall() && N.querySelector('.hz-leads')) { N.classList.add('hz-note-only'); room(); }
-      if (tall() && el.dataset.short) { if (el.dataset.full == null) el.dataset.full = el.textContent; el.textContent = el.dataset.short; room(); }   // still too long: its short words (the live region has said them all)
+      const L = N.querySelector('.hz-leads'), brief = () => { if (el.dataset.full == null) el.dataset.full = el.textContent; el.textContent = el.dataset.short; room(); };
+      if (tall() && el.dataset.short && L && L.offsetParent) brief();   // its short words beside the captain and the kicker, the same names in them, before it takes their place (the live region has said them all)
+      if (tall() && L) { N.classList.add('hz-note-only'); if (el.dataset.full != null) el.textContent = el.dataset.full; room(); }
+      if (tall() && el.dataset.short) brief();             // and still too long with the corner to itself
       continue;
     }
     if (how === 'wrap') { wrap(); continue; }
