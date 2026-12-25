@@ -3791,11 +3791,12 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 .hz-tags{grid-row:1;grid-column:2;display:flex;align-items:center;gap:4px;min-width:0}
 .hz-tags .hk-star{width:13px;height:13px;flex:none}
 .hz-pitch .hz-pl.hz-face{padding-left:4px;column-gap:7px}
-.hz-pitch .hz-face .sq-face{grid-row:1/4;grid-column:1;align-self:center;width:calc(var(--h)*.64);height:calc(var(--h) - 11px);border-radius:5px}
+.hz-pitch .hz-face .sq-face{grid-row:1/4;grid-column:1;align-self:start;width:min(calc(var(--h)*.64),calc(var(--c)*.32));height:min(calc(var(--h) - 11px),calc(var(--c)*.42));border-radius:5px}
 .hz-pitch .hz-face .sq-face canvas{object-fit:cover}
 .hz-pitch .hz-face .hz-nm,.hz-pitch .hz-face .hz-marks{grid-column:2/4}
+.hz-pitch .hz-face .hz-fit{letter-spacing:.01em}   /* Tired and Spent whole beside the photo at 667x375; his form goes up beside the rating */
 .hz-pitch.short .hz-pl.hz-face{padding-right:5px;column-gap:4px}
-.hz-pitch.short .hz-face .sq-face{width:calc(var(--h)*.54)}   /* a small phone: the names have the room (Colquhoun) */
+.hz-pitch.short .hz-face .sq-face{width:min(calc(var(--h)*.54),calc(var(--c)*.32))}   /* a small phone: the names have the room (Colquhoun) */
 .hz-no{position:absolute;left:4px;bottom:5px;min-width:17px;padding:1px 3px;border-radius:0 5px 0 5px;background:var(--night);color:var(--chalk);font:900 14px/1 var(--display);text-align:center;font-variant-numeric:tabular-nums}
 .hz-pitch.short .hz-pl{column-gap:4px;row-gap:0}
 .hz-pitch.short .hz-pl .hz-fit{letter-spacing:0;text-transform:none}
