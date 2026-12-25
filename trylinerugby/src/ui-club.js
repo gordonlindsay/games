@@ -227,6 +227,15 @@ function clubDeskHtml(job, at = 'cb') {
     + (!close && clubMoneyBand(job) === 'full' ? tile('tix', T_('Tickets'), T_(WK_PRICES[clubTix(job)])) : '') + tile('works', T_('Staff & Ground##a tile'), esc(T_('Reputation') + ' ' + clubRep(job, true) + '/5')) + '</div>';
 }
 const CLUB_DESK = { money:() => clubMoneyShow(), deals:() => clubDealsOpen(), market:() => clubMarketOpen(), tix:() => clubWorksOpen('tix'), works:() => clubWorksOpen() };
+/* A controller among the tiles: along the row, then the row above or below, the one over or under it. Past the edge, the usual way (navMove). The last
+   tile, across both columns, was nearer to the left of Tickets than Market beside it. */
+function clubDeskNav(el, dx, dy, cands) {
+  const D = el && el.closest ? el.closest('.cb-desk') : null; if (!D) return null;
+  const at = e => e.getBoundingClientRect(), r = at(el), all = [...D.children].filter(e => e !== el && cands.includes(e)), by = (a, b) => Math.abs(at(a).top - at(b).top) < 4;
+  if (dx && !dy) return all.filter(e => by(e, el) && (at(e).left - r.left)*dx > 0).sort((a, b) => Math.abs(at(a).left - r.left) - Math.abs(at(b).left - r.left))[0] || null;
+  const rows = all.filter(e => (at(e).top - r.top)*dy > 4).sort((a, b) => Math.abs(at(a).top - r.top) - Math.abs(at(b).top - r.top)), row = rows.filter(e => by(e, rows[0]));
+  return row.sort((a, b) => Math.abs(at(a).left - r.left) - Math.abs(at(b).left - r.left))[0] || null;
+}
 const clubDeskTap = at => e => { const b = e.target.closest('[data-desk]'); if (b && !careerTapEarly(e, at())) CLUB_DESK[b.dataset.desk](); };
 /* This season's record: your games in the results so far. */
 function clubTotals(job) {

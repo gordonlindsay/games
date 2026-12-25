@@ -405,7 +405,7 @@ await (async () => {
       await step('hf-auto', 's-coach-skipped');
       await step('hg-go', 's-club-end');
       await step('cv-go', 's-club-paper'); await step('cp-go', 's-coach-close');
-      const youth = await page.evaluate(() => ({ list:document.querySelectorAll('#s-coach-close .hy-u20s, #s-coach-close .hy-up').length, labels:[...document.querySelectorAll('#hy-body .lbl')].map(e => e.textContent) }));
+      const youth = await page.evaluate(() => ({ list:document.querySelectorAll('#s-coach-close .hy-u20s, #s-coach-close .hy-up').length, labels:[...document.querySelectorAll('#hy-body .hy-list > .lbl')].map(e => e.textContent) }));   // the lists' own words, not the tiles'
       ok(!youth.list && youth.labels.join() === 'Retired,Academy', `${kind}: a club's close season has its own retirements and academy, not the nation's Under-20s (${youth.labels.join(', ')})`);
       await step('hy-go', 's-club');
       const job1 = await page.evaluate(() => { const j = window.__tryline.club.job; return j && { year:j.year, round:j.round, stage:j.stage, hist:j.history.length, title:document.getElementById('cb-title').textContent }; });
