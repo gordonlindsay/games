@@ -12,7 +12,7 @@
 let spAt = -Infinity, spArmAt = -Infinity, spView = 'shirt', spPick = null, spArmed = false, spSaid = '';
 const SP_VIEWS = { shirt:K_('Shirt##a sponsor’s place'), boards:K_('Ad Boards'), ground:K_('Ground’s Name') };
 const SP_KINDS = { steady:K_('Steady##a sponsor’s offer'), win:K_('Win Bonus'), finish:K_('Big Finish') };
-const SP_FOR = { steady:K_('The same every season.'), win:K_('Less for certain, more for every win.'), finish:K_('Less for certain, more for a high finish.') };
+const SP_FOR = { steady:K_('The same every season.'), win:K_('Less for certain, more for every win.') };   // a big finish has its top three's money there instead
 
 function clubSponsorsOpen() {
   if (!clubJob || !clubHasMoney(clubJob)) { clubHubOpen(); return false; }
@@ -44,7 +44,7 @@ function renderClubSponsors() {
 function spSide(job, o, held) {
   const line = (l, v) => `<div class="wk-line"><span data-fit="wrap">${l}</span><b data-fit="wrap">${v}</b></div>`;
   if (!o) { $('sp-side').innerHTML = `<div class="mk-help"><p>${T_('Sponsors sign between the season’s end and the first game.')}</p></div>`; return; }
-  const terms = `<div class="wk-line wk-head"><b data-fit="wrap">${esc(o.n)}</b></div><p class="mk-left" data-fit="wrap">${esc(T_(SP_FOR[o.k]))}</p>${o.k === 'finish' ? line(T_('Top Three'), '+' + clubCoin(Math.round(o.b*CLUBSP.top))) : ''}`;   // the rest of its terms are on its row
+  const terms = `<div class="wk-line wk-head"><b data-fit="wrap">${esc(o.n)}</b></div>${o.k === 'finish' ? line(T_('Top Three'), '+' + clubCoin(Math.round(o.b*CLUBSP.top))) : `<p class="mk-left" data-fit="wrap">${esc(T_(SP_FOR[o.k]))}</p>`}`;   // the rest of its terms are on its row
   const said = spSaid || (o.hag === 1 ? T_('They said yes: +{0}%.', Math.round(CLUBSP.ask[o.ask][0]*100)) : o.hag === 0 ? T_('They said no. The offer stands.') : '');
   const asks = held || o.hag != null || spSaid ? (said ? `<p class="mk-off calm sp-said">${esc(said)}</p>` : held ? '' : '') : `<p class="lbl sp-more">${T_('Ask for More, Once')}</p><div class="sp-asks">${CLUBSP.ask.map(([up, yes], a) => `<button class="btn" data-ask="${a}"><span data-hfit>+${Math.round(up*100)}%</span><span class="hsub">${T_('{0}% chance', Math.round(yes*100))}</span></button>`).join('')}</div>`;
   const risk = held || o.hag != null || spSaid ? '' : `<p class="mk-left" data-fit="wrap">${esc(T_('A big ask can end the offer.'))}</p>`;

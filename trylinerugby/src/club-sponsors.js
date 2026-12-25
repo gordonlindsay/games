@@ -18,7 +18,7 @@
    while a place is free, hag { y, slot+offer: 1 (yes), 0 (no, it stands), -1 (gone) with the ask }.
    ========================================================= */
 const CLUBSP = {
-  slot:{ shirt:1.9, boards:1.6, ground:0.8 },         // a season at the steady price, in W: 4.3 between them, less than the ad boards alone brought (CLUBM.ads), so signing well, ideas and fundraising make the rest
+  slot:{ shirt:2, boards:1.7, ground:0.8 },           // a season at the steady price, in W: 4.5 between them, less than the ad boards alone brought (CLUBM.ads), so signing well, ideas and fundraising make the rest
   kind:{ steady:[1, 0], win:[0.6, 0.95], finish:[0.7, 0.4] },   // of that price: every season; the bonus (win: for winning every game; finish: the top half, CLUBSP.top times it in the top three)
   top:2, spread:[0.92, 1.08], rep:0.04,              // the top three's part of a finish bonus; how far offers differ; more for each level of reputation
   ask:[[0.1, 0.75, 0], [0.2, 0.5, 0.5], [0.35, 0.25, 1]],       // haggling: how much more, the chance of a yes, the chance that a no is the end of it

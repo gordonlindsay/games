@@ -2816,7 +2816,6 @@ LANG_WORDS.fr = {
   "Back to Club##the club’s hub":"Retour au club",
   "Wage Bill":"Masse salariale",
   "{0} a Season":"{0} par saison",
-  "Wage Limit":"Plafond salarial",
   "Over the Wage Limit":"Plafond salarial dépassé",
   "Only your first free agent can go over the wage limit.":"Seul ton premier joueur libre peut dépasser le plafond salarial.",
   "Season Likely to End in the Red":"Saison probablement finie dans le rouge",
@@ -2945,7 +2944,6 @@ LANG_WORDS.fr = {
   "Big Finish":"Prime de classement",
   "The same every season.":"La même somme chaque saison.",
   "Less for certain, more for every win.":"Moins de fixe, plus à chaque victoire.",
-  "Less for certain, more for a high finish.":"Moins de fixe, plus si tu finis haut.",
   "{0} to Sign":"{0} à signer",
   "{0} to Sign##sponsors":"{0} à signer",
   "To Sign":"À signer",
@@ -2958,7 +2956,7 @@ LANG_WORDS.fr = {
   "They said yes: +{0}%.":"Ils ont dit oui : +{0} %.",
   "They said no. The offer stands.":"Ils ont dit non. L’offre tient toujours.",
   "Ask for More, Once":"Demander plus, une fois",
-  "A big ask can end the offer.":"Trop demander peut mettre fin à l’offre.",
+  "A big ask can end the offer.":"Trop demander peut tout annuler.",
   "{0} walked away.":"{0} s’est retiré.",
   "Sign##a sponsor":"Signer",
   "{0} Season":"{0} saison",
@@ -5721,7 +5719,6 @@ LANG_WORDS.es = {
   "Back to Club##the club’s hub":"Volver al club",
   "Wage Bill":"Masa salarial",
   "{0} a Season":"{0} por temporada",
-  "Wage Limit":"Límite salarial",
   "Over the Wage Limit":"Supera el límite salarial",
   "Only your first free agent can go over the wage limit.":"Solo tu primer jugador libre puede superar el límite salarial.",
   "Season Likely to End in the Red":"Temporada con probable final en números rojos",
@@ -5836,7 +5833,7 @@ LANG_WORDS.es = {
   "These can change once your first season here starts.":"Esto se puede cambiar en cuanto empiece tu primera temporada aquí.",
   "These can change at the season’s end.":"Esto se puede cambiar al final de la temporada.",
   "From Next Season":"Próxima temporada",
-  "From the Next Game":"Desde el próximo partido",
+  "From the Next Game":"Próximo partido",
   "Ready in {0} Game":"Obra lista en {0} partido",
   "Ready in {0} Games":"Obra lista en {0} partidos",
   "Can change again in {0} game.":"Se puede volver a cambiar en {0} partido.",
@@ -5850,7 +5847,6 @@ LANG_WORDS.es = {
   "Big Finish":"Prima por puesto",
   "The same every season.":"Lo mismo cada temporada.",
   "Less for certain, more for every win.":"Menos fijo, más por cada victoria.",
-  "Less for certain, more for a high finish.":"Menos fijo, más si acabas arriba.",
   "{0} to Sign":"{0} por firmar",
   "{0} to Sign##sponsors":"{0} por firmar",
   "To Sign":"Por firmar",
@@ -5907,7 +5903,7 @@ LANG_WORDS.es = {
   "None signed yet.":"Ninguno por ahora.",
   "Likely at Season’s End":"Previsto al final",
   "Likely after Next Season":"Previsto en un año",
-  "Sponsors and events":"Patrocinadores y eventos",
+  "Sponsors and events":"Patrocinio y eventos",
   "Sponsors and Events":"Patrocinadores y eventos",
   "Work finished: {0}.":"Obra terminada: {0}.",
   "Finished: {0}":"Terminado: {0}",
@@ -8626,7 +8622,6 @@ LANG_WORDS.it = {
   "Back to Club##the club’s hub":"Torna al club",
   "Wage Bill":"Monte stipendi",
   "{0} a Season":"{0} a stagione",
-  "Wage Limit":"Tetto salariale",
   "Over the Wage Limit":"Oltre il tetto salariale",
   "Only your first free agent can go over the wage limit.":"Solo il primo svincolato può superare il tetto salariale.",
   "Season Likely to End in the Red":"Probabile fine stagione in rosso",
@@ -8755,7 +8750,6 @@ LANG_WORDS.it = {
   "Big Finish":"Premio classifica",
   "The same every season.":"La stessa cifra ogni stagione.",
   "Less for certain, more for every win.":"Meno fisso, di più a ogni vittoria.",
-  "Less for certain, more for a high finish.":"Meno fisso, di più con un buon piazzamento.",
   "{0} to Sign":"{0} da firmare",
   "{0} to Sign##sponsors":"{0} da firmare",
   "To Sign":"Da firmare",
@@ -11531,7 +11525,6 @@ LANG_WORDS.ja = {
   "Back to Club##the club’s hub":"クラブにもどる",
   "Wage Bill":"年俸総額",
   "{0} a Season":"1シーズン {0}",
-  "Wage Limit":"年俸上限",
   "Over the Wage Limit":"年俸上限を超過",
   "Only your first free agent can go over the wage limit.":"最初のフリー選手だけは年俸上限を超えて獲得できます。",
   "Season Likely to End in the Red":"シーズン終了時に赤字の見込み",
@@ -11660,7 +11653,6 @@ LANG_WORDS.ja = {
   "Big Finish":"順位ボーナス",
   "The same every season.":"毎シーズン同じ金額です。",
   "Less for certain, more for every win.":"固定額は少なめ、勝つたびに上乗せ。",
-  "Less for certain, more for a high finish.":"固定額は少なめ、上位なら上乗せ。",
   "{0} to Sign":"未契約{0}件",
   "{0} to Sign##sponsors":"未契約{0}件",
   "To Sign":"未契約",
@@ -25067,7 +25059,7 @@ const CLUBM = {
   start:5.5,                                           // the money a new club starts with, in W of its level: enough that a first season does not dip under nothing before its prize money comes (4 while the ad boards paid more by themselves)
   fringe:0.5,                                          // the least wage, of the floor's
   gate:8, top:1.2, low:5/6,                            // a season's tickets at mid-table, in W; the crowd in the top three; in the bottom three
-  ads:4.3, boards:[6, 12],                             // the sponsors' season at their steady price, in W (CLUBSP.slot, src/club-sponsors.js; 5.5 when the ad boards came by themselves); 6 boards at the floor and one more a level, at most 12
+  ads:4.5, boards:[6, 12],                             // the sponsors' season at their steady price, in W (CLUBSP.slot, src/club-sponsors.js; 5.5 when the ad boards came by themselves); 6 boards at the floor and one more a level, at most 12
   prize:8,                                             // the champions' prize money, in W
   staff:2, upkeep:1,                                   // a season's staff (four at level 1) and the ground's upkeep with nothing built, in W (clubStaffPay, clubUpkeep: src/club-works.js)
   cap:0.9,                                             // the wage limit, of last season's income (0.85 while the ad boards brought more by themselves: the same limit for a club nobody looks after, more for one that raises money)
@@ -25499,7 +25491,7 @@ function clubMoneySettle(job) {
    while a place is free, hag { y, slot+offer: 1 (yes), 0 (no, it stands), -1 (gone) with the ask }.
    ========================================================= */
 const CLUBSP = {
-  slot:{ shirt:1.9, boards:1.6, ground:0.8 },         // a season at the steady price, in W: 4.3 between them, less than the ad boards alone brought (CLUBM.ads), so signing well, ideas and fundraising make the rest
+  slot:{ shirt:2, boards:1.7, ground:0.8 },           // a season at the steady price, in W: 4.5 between them, less than the ad boards alone brought (CLUBM.ads), so signing well, ideas and fundraising make the rest
   kind:{ steady:[1, 0], win:[0.6, 0.95], finish:[0.7, 0.4] },   // of that price: every season; the bonus (win: for winning every game; finish: the top half, CLUBSP.top times it in the top three)
   top:2, spread:[0.92, 1.08], rep:0.04,              // the top three's part of a finish bonus; how far offers differ; more for each level of reputation
   ask:[[0.1, 0.75, 0], [0.2, 0.5, 0.5], [0.35, 0.25, 1]],       // haggling: how much more, the chance of a yes, the chance that a no is the end of it
@@ -50984,7 +50976,7 @@ function renderClubMoney() {
   const deals = CLUB_SLOTS.map(s => [s, clubSponsorOf(job, s)]).filter(x => x[1]).map(([s, d]) => `<li class="cm-board"><span data-fit>${esc(d.n)}</span><b data-fit>${T_(SP_VIEWS[s])}</b></li>`).join(''), end = band === 'full' && (job.stage === 'tests' || close) ? clubEndGuess(job) : null;   // who you have signed, and the money the season is likely to end with (the owner, 25 Dec 2026: he could not tell how to turn a profit)
   const bill = clubBill(job, close), cap = band === 'full' ? clubWageCap(job) : null;
   const top = `<ul class="ci-rows"><li class="cm-funds${job.funds < 0 ? ' red' : ''}"><span data-fit>${T_('Money')}</span><b data-fit>${clubCoin(job.funds, clubMoney(job.funds))}</b></li>${end == null ? '' : `<li class="cm-end${end < 0 ? ' red' : ''}"><span data-fit>${close ? T_('Likely after Next Season') : T_('Likely at Season’s End')}</span><b data-fit>${clubCoin(Math.round(end/10)*10)}</b></li>`}`   // the one place the coin is named beside its picture
-    + `<li><span data-fit>${T_('Wage Bill')}</span><b data-fit>${clubCoinIn(q => T_('{0} a Season', q), bill)}</b></li>${cap != null ? `<li><span data-fit>${T_('Wage Limit')}</span><b data-fit>${clubCoin(cap)}</b></li>` : ''}</ul>${cap != null ? `<p class="ci-rule cm-caprule" data-fit="wrap">${esc(clubFirstFree(job) ? T_('Only your first free agent can go over the wage limit.') : T_('No signing or renewal can take wages over the limit.'))}</p>` : ''}`;
+    + `<li><span data-fit>${cap != null ? T_('Wages / Limit') : T_('Wage Bill')}</span><b data-fit>${clubCoin(bill)}${cap != null ? ' / ' + esc(clubMoneyNum(cap)) : ''}</b></li></ul>${cap != null ? `<p class="ci-rule cm-caprule" data-fit="wrap">${esc(clubFirstFree(job) ? T_('Only your first free agent can go over the wage limit.') : T_('No signing or renewal can take wages over the limit.'))}</p>` : ''}`;
   const now = clubGames(job) || Object.values(job.ledger || {}).some(Boolean) ? `<ul class="ci-rows">${clubLedgerRows(job.ledger)}</ul>` : `<p class="hy-none">${T_('No games yet.')}</p>`;
   const L = job.last, last = L ? `<ul class="ci-rows">${clubLedgerRows(L)}</ul>` : `<p class="hy-none">${job.year > (job.from || 1) ? '–' : T_('Your first season.')}</p>`;   // none kept: a season with no money (Kids), or a club from before Club 4
   $('cm-body').innerHTML = `<div class="hy-list"><p class="lbl">${T_('Money')}</p>${top}<p class="lbl ci-h2">${T_('Sponsors')}</p>${deals ? `<ul class="ci-rows cm-boards">${deals}</ul>` : `<p class="hy-none">${T_('None signed yet.')}</p>`}</div>
@@ -51804,7 +51796,7 @@ function evFundTap(id) {
 let spAt = -Infinity, spArmAt = -Infinity, spView = 'shirt', spPick = null, spArmed = false, spSaid = '';
 const SP_VIEWS = { shirt:K_('Shirt##a sponsor’s place'), boards:K_('Ad Boards'), ground:K_('Ground’s Name') };
 const SP_KINDS = { steady:K_('Steady##a sponsor’s offer'), win:K_('Win Bonus'), finish:K_('Big Finish') };
-const SP_FOR = { steady:K_('The same every season.'), win:K_('Less for certain, more for every win.'), finish:K_('Less for certain, more for a high finish.') };
+const SP_FOR = { steady:K_('The same every season.'), win:K_('Less for certain, more for every win.') };   // a big finish has its top three's money there instead
 
 function clubSponsorsOpen() {
   if (!clubJob || !clubHasMoney(clubJob)) { clubHubOpen(); return false; }
@@ -51836,7 +51828,7 @@ function renderClubSponsors() {
 function spSide(job, o, held) {
   const line = (l, v) => `<div class="wk-line"><span data-fit="wrap">${l}</span><b data-fit="wrap">${v}</b></div>`;
   if (!o) { $('sp-side').innerHTML = `<div class="mk-help"><p>${T_('Sponsors sign between the season’s end and the first game.')}</p></div>`; return; }
-  const terms = `<div class="wk-line wk-head"><b data-fit="wrap">${esc(o.n)}</b></div><p class="mk-left" data-fit="wrap">${esc(T_(SP_FOR[o.k]))}</p>${o.k === 'finish' ? line(T_('Top Three'), '+' + clubCoin(Math.round(o.b*CLUBSP.top))) : ''}`;   // the rest of its terms are on its row
+  const terms = `<div class="wk-line wk-head"><b data-fit="wrap">${esc(o.n)}</b></div>${o.k === 'finish' ? line(T_('Top Three'), '+' + clubCoin(Math.round(o.b*CLUBSP.top))) : `<p class="mk-left" data-fit="wrap">${esc(T_(SP_FOR[o.k]))}</p>`}`;   // the rest of its terms are on its row
   const said = spSaid || (o.hag === 1 ? T_('They said yes: +{0}%.', Math.round(CLUBSP.ask[o.ask][0]*100)) : o.hag === 0 ? T_('They said no. The offer stands.') : '');
   const asks = held || o.hag != null || spSaid ? (said ? `<p class="mk-off calm sp-said">${esc(said)}</p>` : held ? '' : '') : `<p class="lbl sp-more">${T_('Ask for More, Once')}</p><div class="sp-asks">${CLUBSP.ask.map(([up, yes], a) => `<button class="btn" data-ask="${a}"><span data-hfit>+${Math.round(up*100)}%</span><span class="hsub">${T_('{0}% chance', Math.round(yes*100))}</span></button>`).join('')}</div>`;
   const risk = held || o.hag != null || spSaid ? '' : `<p class="mk-left" data-fit="wrap">${esc(T_('A big ask can end the offer.'))}</p>`;
