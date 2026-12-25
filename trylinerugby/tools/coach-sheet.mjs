@@ -12,7 +12,7 @@
 // Since 25 Dec 2026 (part 5, the owner: "show the squad with their headshots", "a separate sublist ... that you scroll down on") a panel stands
 // beside the pitch: a player tapped is shown there with where he plays best and who could come in, a list that scrolls; nothing changes before
 // its one yellow button. Where the lines above say the tray, the bench's pages or a tap that swaps, sections 7c, 7d and 8 say how it is now.
-// node tools/coach-sheet.mjs       (SEED=11 unless set; VERBOSE=1 lists every check; NO_BROWSER=1 skips the browser part; ONLY=club the browser's main part alone; PART=moves, taps or fit one of its three, LANGS=FRA,JPN those of its languages)
+// node tools/coach-sheet.mjs       (SEED=11 unless set; VERBOSE=1 lists every check; NO_BROWSER=1 skips the browser part; ONLY=club the browser's main part alone; PART=moves, taps, fit or rest one of its four, LANGS=FRA,JPN those of the fit's languages)
 process.env.SEED ??= '11';
 import fs from 'node:fs';
 const { T, reseed } = await import('./harness.mjs');
@@ -623,7 +623,7 @@ await (async () => {
       await o.ctx.close();
     }
     // the review of 23 Dec 2026, at a club and for a nation alike
-    if (!process.env.PART) for (const who of ['a club', 'a nation']) {
+    if (part('rest')) for (const who of ['a club', 'a nation']) {
       const at = async (w, h, touch, union) => { const o = await open(w, h, touch, union); if (who === 'a club') await clubUp(o.page, { games:union ? 2 : 0 }); return o; };
       const now = page => page.evaluate(() => { const X = window.__tryline, U = X.coach, s = U.sheet(X.club.jobOf()); return { xi:s.xi.slice(), st:U.sheetState(), list:[...document.querySelectorAll('#hz-blist .hz-pl')].map(e => +e.dataset.id), ghosts:document.querySelectorAll('.hz-ghost').length, up:!document.getElementById('s-coach-sheet').hidden }; });
       // a second finger while one drags: its touch, its move and its lift do nothing, wherever it is; the first finger's lift still swaps
@@ -632,7 +632,7 @@ await (async () => {
         const s = await now(page), id = s.list[1], to = s.xi[3], far = s.xi[6], g = await grass(page);   // the row pulled across to the pitch: sideways, so the list keeps still
         for (const [name, p] of [['the grass', g], ['another shirt', await centre(page, cardSel(page, far))], ['a bench card', await centre(page, cardSel(page, s.list[3]))]]) {
           await page.evaluate(() => { const X = window.__tryline, U = X.coach; U.sheetCancel(); if (U.sheetState().note && U.sheetState().note.undo) U.sheetUndo(); });
-          const a = { ...await centre(page, cardSel(page, id)), id:1 }, b = { ...await centre(page, cardSel(page, to)), id:1 }, q = { ...p, id:2 };
+          const a = { ...await row(page, id), id:1 }, b = { ...await centre(page, cardSel(page, to)), id:1 }, q = { ...p, id:2 };
           await T2('touchStart', a); for (let j = 1; j <= 4; j++) await T2('touchMove', { x:a.x + (b.x - a.x)*j/4, y:a.y + (b.y - a.y)*j/4, id:1 });
           await T2('touchStart', b, q); await T2('touchMove', b, { ...q, x:q.x + 14 }); await wait(30);
           const m1 = await now(page); await T2('touchMove', b); await wait(60); const m2 = await now(page);
@@ -682,7 +682,7 @@ await (async () => {
         await o.ctx.close();
       }
     }
-    if (process.env.ONLY === 'club' || process.env.PART) return;               // while working on them: everything above alone
+    if (process.env.ONLY === 'club' || !part('rest')) return;               // while working on them: everything above alone
     // the places lit with their ratings while a bench player is shown; a starter shown lights none, and a tap on another starter shows that one
     // (the owner, 25 Dec 2026: "It just selects suggested subs"); a knocked player shown, never dragged on
     for (const [w, h] of [[844, 390], [667, 375], [568, 320]]) {
@@ -745,11 +745,11 @@ await (async () => {
     // a double tap on the Key's Close: the second, on the card that comes up under the finger, picks nobody up; the same tap 600ms later
     // does, and its click reaches the window (its sound; tools/taps.mjs counts it) (the review of 22 Dec 2026: the press decided as it
     // lifted had stepped past the screens' one hold)
-    for (const touch of [true, false]) for (const [w, h] of [[844, 390]]) {   // where a bench card lies under the Close (tools/taps.mjs: every size)
+    for (const touch of [true, false]) for (const [w, h] of [[568, 320]]) {   // where one of the list's rows lies under the Close (tools/taps.mjs: every size)
       const o = await open(w, h, touch), { page } = o, who = `${w}x${h} ${touch ? 'a finger' : 'the mouse'}`;
       await page.evaluate(() => { window.__clicks = 0; addEventListener('click', () => { window.__clicks++; }); });
       await tapAt(o, await page.evaluate(() => { const b = document.getElementById('hz-key').getBoundingClientRect(); return { x:b.left + b.width/2, y:b.top + b.height/2 }; })); await wait(700);
-      const c = await page.evaluate(() => { const b = document.getElementById('hk-keyclose').getBoundingClientRect(); return { x:b.left + b.width/2, y:b.top + b.height/2 }; });
+      const c = await page.evaluate(() => { const b = document.getElementById('hk-keyclose').getBoundingClientRect(), C = window.__tryline.coach; C.keyClose(); let at = null; for (let x = b.left + 6; x < b.right - 6 && !at; x += 8) for (let y = b.top + 6; y < b.bottom - 5 && !at; y += 6) { const e = document.elementFromPoint(x, y); if (e && e.closest('.hz-pl')) at = { x, y }; } C.keyOpen(document.getElementById('hz-key')); return at || { x:b.left + b.width/2, y:b.top + b.height/2 }; });   // where the Close lies over a player (the panel's rows, 25 Dec 2026)
       await tapAt(o, c); await wait(90); await tapAt(o, c); await wait(60);
       const under = await page.evaluate(p => { const e = document.elementFromPoint(p.x, p.y), k = e && e.closest('.hz-pl'); return k ? +k.dataset.id : null; }, c);   // whatever lies under it now
       const second = await state(page);

@@ -798,12 +798,12 @@ function hzFitAll(root) {
 function hzLayout() {
   const P = $('hz-pitch'); if (!P || $('s-coach-sheet').hidden || !P.getBoundingClientRect) return;
   const w = P.clientWidth, h = P.clientHeight; if (!w || !h) return;
-  const bonds = [...P.querySelectorAll('.hz-bond')], g = 6, pad = h < 220 ? 6 : 8, step = h < 220 ? 3 : 5, gap = bonds.length ? 14 : 9;   // a club's partnerships: room for the front row's link and the half-backs' between the rows
-  const c = Math.max(60, Math.min(150, Math.floor((w - 2*pad - 2*g)/3))), hh = Math.max(36, Math.min(86, Math.floor((h - 2*pad - 2*gap - step)/3)));
+  const bonds = [...P.querySelectorAll('.hz-bond')], g = 6, pad = h < 220 ? 6 : 8, step = h < 220 ? 3 : 5, gap = bonds.length ? 14 : 9, low = bonds.some(e => e.dataset.k === 'h') ? gap + step : gap;   // a club's partnerships: room for the front row's link and the half-backs' between the rows
+  const c = Math.max(60, Math.min(150, Math.floor((w - 2*pad - 2*g)/3))), hh = Math.max(36, Math.min(86, Math.floor((h - 2*pad - gap - low - step)/3)));
   const st = $('s-coach-sheet').style, sm = hh < 66;
   for (const [k, v] of [['--c', c], ['--h', hh], ['--sh', sm ? 18 : 26], ['--nm', sm ? 15 : 19], ['--rt', sm ? 17 : 22], ['--pd', sm ? 2 : 4]]) st.setProperty(k, v + 'px');
   P.classList.toggle('short', sm);
-  const x0 = Math.floor((w - 3*c - 2*g)/2), y1 = Math.max(pad, Math.floor((h - 3*hh - 2*gap - step)/2)), ys = [y1, y1 + hh + gap, y1 + 2*(hh + gap)];
+  const x0 = Math.floor((w - 3*c - 2*g)/2), y1 = Math.max(pad, Math.floor((h - 3*hh - gap - low - step)/2)), ys = [y1, y1 + hh + gap, y1 + 2*hh + gap + low];
   for (const el of hzCards(P)) {
     const n = +el.dataset.n, row = n <= 3 ? 0 : n <= 5 ? 1 : 2, col = row ? n % 2 : n - 1;
     el.style.left = x0 + col*(c + g) + 'px'; el.style.top = ys[row] + (row ? col*step : 0) + 'px';
@@ -811,10 +811,11 @@ function hzLayout() {
   for (const el of bonds) {                            // from the middle of its first card to the middle of its last
     const f = el.dataset.k === 'f', a = x0 + c/2;
     el.style.left = a + 'px'; el.style.width = (f ? 2 : 1)*(c + g) + 'px'; el.style.top = ys[f ? 0 : 1] + hh + (f ? 0 : step) + 'px';
-    el.classList.toggle('aside', !!P.querySelector(`.hz-pl[data-n="${f ? 5 : 7}"] .hz-armb`));   // the captain under it: the armband's word is where this one would be, so this one makes way
+    const cap = n => !!P.querySelector(`.hz-pl[data-n="${n}"] .hz-armb`);   // the captain under it: the armband's word is where this one would be, so this one makes way
+    el.classList.toggle('right', cap(f ? 5 : 6)); el.classList.toggle('left', !f && cap(7));
   }
   P.style.setProperty('--line', (ys[0] + hh + 4) + 'px'); P.classList.toggle('linked', bonds.some(e => e.dataset.k === 'f'));
-  const N = $('hz-note'); if (N) { N.style.left = x0 + 2*(c + g) + 'px'; N.style.right = x0 + 'px'; N.style.top = ys[1] + 'px'; N.style.height = 2*hh + gap + step + 'px'; }
+  const N = $('hz-note'); if (N) { N.style.left = x0 + 2*(c + g) + 'px'; N.style.right = x0 + 'px'; N.style.top = ys[1] + 'px'; N.style.height = 2*hh + low + step + 'px'; }
   hzFitAll($('s-coach-sheet'));
 }
 window.addEventListener('resize', () => { if (!$('s-coach-sheet').hidden) hzLayout(); });
@@ -831,7 +832,7 @@ function hzPickUp(id) {
   hzRefresh(); hzSay(hzShownSay());
   return true;
 }
-function hzPutDown() { if (!hkPick && !hkLead) return false; hkPick = null; hkCmp = null; hkLead = null; hzHoldNow(); hzRefresh(); return true; }
+function hzPutDown() { if (!hkPick && !hkLead) return false; hkPick = null; hkCmp = null; hkLead = null; hzRefresh(); return true; }
 /* The cards stay; the marks, the panel and the leaders' corner are drawn again. */
 function hzRefresh() { const S = hzState(), N = $('hz-note'); if (N) N.innerHTML = hzNoteHtml(S); hzMarks(S); hzFitAll($('hz-pitch')); }
 /* The place under a drag. */
@@ -860,7 +861,7 @@ function hzSwap(a, b) {
   if (!r) return false;
   const name = id => hcName(hcMan(hc, id));
   hkNote = { text:r.swap ? T_('{0} and {1} swap shirts.', name(a), name(b)) : T_('{0} on, {1} off.', name(r.on), name(r.off)), undo:snap };
-  hkPick = null; hkCmp = null; hkLead = null; hkFlash = [a, b]; hzHoldNow();
+  hkPick = null; hkCmp = null; hkLead = null; hkFlash = [a, b];
   menuSound('magnet');
   hzRedraw(); hzSay(hkNote.text);
   return true;
@@ -870,6 +871,7 @@ function hzGo() {
   const S = hzState(), a = hkPick, b = hkCmp, n = S.s.xi.indexOf(a) + 1; if (!n || !b || !hzCan(S, hcMan(S.hc, b)) || !hzCan(S, hcMan(S.hc, a))) return false;
   const at = el => !!el && el.id === 'hz-go', ring = typeof focusEl !== 'undefined' && at(focusEl), key = at(document.activeElement);
   if (!hzSwap(a, b)) return false;
+  hzHoldNow();
   const card = ring || key ? $('hz-pitch').querySelector(`.hz-pl[data-n="${n}"]`) : null;
   if (ring) setFocus(card); if (key && card) card.focus();
   return true;
@@ -1015,7 +1017,7 @@ function hzDragEnd() {                                 // the ghost away and not
     if (card) { if (+card.dataset.n) hzTap(+card.dataset.id); else hzRowTap(+card.dataset.id); return; }
     if (t.closest('#hz-go')) { if (!careerTapEarly(e, hkCmpAt)) hzGo(); return; }
     if (info) { hzInfoOpen(info); return; }
-    if (t.closest('#hz-x')) { hzCancel(); return; }
+    if (t.closest('#hz-x')) { hzCancel(); hzHoldNow(); return; }
     if (t.closest('#hz-undo')) { hzUndo(); return; }
     const lead = t.closest('.hz-lead'); if (lead && lead.id) hzLeadOpen(lead.id === 'hz-c' ? 'c' : 'k');
   });
