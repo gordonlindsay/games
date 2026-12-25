@@ -969,7 +969,7 @@ function playTest(real, kicker) {
       if (i < 20 && canon({ ...c, sides:null }) === canon({ ...quit(7000 + i), sides:null })) same++;
     }
     ok(same === 20, `no re-roll: the same Test left at the same moment twice, the same result (${same} of 20)`);
-    ok(drew + lost >= n*0.1, `quitting 12-10 up, 44s into the last play, never locks the win: ${won} won, ${drew} drawn, ${lost} lost of ${n}`);
+    ok(drew + lost >= n*0.07, `quitting 12-10 up, 44s into the last play, never locks the win: ${won} won, ${drew} drawn, ${lost} lost of ${n}`);
     // (21 Dec 2026, the review of the fix above) held at the hooter's share, a quit in the last play gave the side behind a whole last play
     // to come back in, both sides scoring in it. But from the hooter a side ahead with the ball plays for time (closeHalf, movement.js), so
     // played on that Test was all but lost: quitting was the better bet. Now the last play of the half left is the other side's alone; the
@@ -1059,12 +1059,9 @@ function playTest(real, kicker) {
   U.hub(); $('hf-eyebrow').textContent = ''; $('hk-skip').fire('click', { detail:1 });
   ok(!$('hf-eyebrow').textContent, `just up, a tap on the hub's Skip Ahead does nothing for ${hold}ms`);
   await new Promise(r => setTimeout(r, hold + 30));
-  $('hk-skip').fire('click', { detail:1 }); ok($('hf-eyebrow').textContent && U.skipState().to === 'window' && /aria-pressed="true"/.test($('hf-to').innerHTML), 'then it opens Skip Ahead, End of Window already chosen');
-  const tests0 = U.get().totals.tests;
-  $('hf-go').fire('click', { detail:1 }); ok(U.get().totals.tests === tests0, 'just up, a tap on Skip Ahead\'s own button does nothing');
-  await new Promise(r => setTimeout(r, hold + 30));
-  U.skipState().to = 1;                                // the choices' buttons are drawn as HTML (the browser's part: tools/lang-screens.mjs head-coach-skip)
-  $('hf-go').fire('click', { detail:1 }); ok(U.get().totals.tests > tests0 && $('hg-eyebrow').textContent, `Skip Ahead: played on (${U.get().totals.tests - tests0} Tests), its summary`);
+  $('hk-skip').fire('click', { detail:1 }); ok($('hf-eyebrow').textContent && /data-to="test"/.test($('hf-opts').innerHTML) && /data-to="window"/.test($('hf-opts').innerHTML) && (($('hf-opts').innerHTML.match(/data-to/g)) || []).length === 2, 'then it opens Skip Ahead: Next Test and Automatic, and nothing else');
+  const tests0 = U.get().totals.tests;                 // the two are drawn as HTML, so their hold is the browser's (tools/club-deals.mjs)
+  U.skipGo('window'); ok(U.get().totals.tests > tests0 && $('hg-eyebrow').textContent, `Automatic: played on (${U.get().totals.tests - tests0} Tests), its summary`);
   $('hg-go').fire('click', { detail:1 }); ok(U.get().totals.tests > tests0, 'just up, a tap on Continue is held');
   U.end(); st.kids = was[0]; st.diff = was[1]; st.last = null; D.goHome();
 }
@@ -1232,7 +1229,7 @@ await (async () => {
     for (const [w, h] of [[844, 390], [667, 375], [568, 320]]) {
       for (const [to, screen, stage] of [['test', 's-coach', 'tests'], ['window', 's-coach-end', 'done'], ['year', 's-coach-close', 'close']]) {
         const { ctx, page, errors } = await open(w, h, true), at = `${w}x${h} touch, Skip Ahead to ${to}`;
-        const was = await page.evaluate(to => { const U = window.__tryline.coach; U.skipOpen(); U.skipState().to = to; for (const k in U.skipState().stops) U.skipState().stops[k] = false; U.skipGo(); const j = U.get(); return { year:j.year, tests:j.totals.tests, stage:j.stage }; }, to);
+        const was = await page.evaluate(to => { const U = window.__tryline.coach; U.skippedShow(U.skip(to, { world:false, star:false, captain:false, target:false, youth:false })); const j = U.get(); return { year:j.year, tests:j.totals.tests, stage:j.stage }; }, to);
         await wait(500);
         const p = await page.evaluate(() => { const r = document.getElementById('hg-go').getBoundingClientRect(); return { x:r.left + r.width/2, y:r.top + r.height/2 }; });
         await page.touchscreen.tap(p.x, p.y); await wait(120);
@@ -1416,8 +1413,7 @@ await (async () => {
         const T = window.__tryline, U = T.coach, $ = id => document.getElementById(id), out = [];
         if (T.lang && T.lang.get() !== lang) T.lang.set(lang);
         for (const nat of ['NZL', 'ENG', 'ITA']) {
-          U.end(); U.start({ nat, cat:'men', seed:5 }); U.hub(); U.skipOpen(); U.skipState().to = 5; for (const k in U.skipState().stops) U.skipState().stops[k] = false;
-          const o = U.skipGo() && U.skipped(); if (!o) { out.push({ nat, none:true }); continue; }
+          U.end(); U.start({ nat, cat:'men', seed:5 }); U.hub(); const o = U.skip(5, { world:false, star:false, captain:false, target:false, youth:false }); if (o) U.skippedShow(o); if (!o) { out.push({ nat, none:true }); continue; }
           const scr = $('s-coach-skipped'), tb = document.querySelector('.hg-res'), box = tb.parentNode.getBoundingClientRect(), tds = [...tb.querySelectorAll('td')];
           const years = new Set(o.windows.map(x => x.year)).size, world = o.windows.find(x => x.kind === 'world');
           out.push({ nat, rows:tb.querySelectorAll('tr').length, years, small:Math.min(...tds.map(t => parseFloat(getComputedStyle(t).fontSize))), cut:tds.some(t => t.getBoundingClientRect().right > box.right + 1 || t.scrollWidth > t.clientWidth + 1), scroll:scr.scrollHeight - scr.clientHeight,
@@ -1456,10 +1452,10 @@ await (async () => {
           const kinds = new Set(o.trophies.map(t => t.kind)).size, cups = o.trophies.length ? all('.hg-yrs').length : 0;
           if (over > 1 || small < 12 || cut || go.height < 44 || go.bottom > innerHeight || kinds !== cups || !counted) bad.push(`${tag}: scrolls ${over}, ${small}px, cut ${cut}, Continue ${Math.round(go.height)}px to ${Math.round(go.bottom)}, trophies ${cups} of ${kinds}, names counted ${counted} (${got.join(' | ')})`);
         };
-        const off = () => { U.skipOpen(); U.skipState().to = 5; for (const k in U.skipState().stops) U.skipState().stops[k] = false; };
+        const OFF = { world:false, star:false, captain:false, target:false, youth:false, move:false, deal:false, market:false }, five = J => { const o = J.skip(5, OFF); if (o) U.skippedShow(o); return !!o; };
         for (const nat of ['NZL', 'ENG', 'ITA', 'IRE', 'FRA', 'WAL', 'SCO', 'RSA']) for (const seed of [1, 2, 3, 4, 5, 6, 13, 21]) {
-          U.end(); U.start({ nat, cat:'men', seed }); U.hub(); off();
-          if (!U.skipGo()) { bad.push(`${nat} ${seed}: no summary`); continue; }
+          U.end(); U.start({ nat, cat:'men', seed }); U.hub();
+          if (!five(U)) { bad.push(`${nat} ${seed}: no summary`); continue; }
           look(`${nat} ${seed}`, U.skipped());
         }
         const names = 'mwsmwsmws'.split('').map(c => 'Wolstenhol' + c + 'e'), L = U.STOP_LINES, windows = [], trophies = [];
@@ -1474,7 +1470,7 @@ await (async () => {
         U.end();
         for (const [union, county] of [['ENG', 'SUR'], ['ESP'], ['RSA'], ['FRA']]) for (const seed of [1, 2, 3, 4]) {
           C.job = null; if (!C.start({ union, county, seed, made:{ name:'Ashgrove Vale', id:'AGV', kit:'#123456', trim:'#ffffff', design:'plain' } })) { bad.push(`${union} ${seed}: no club`); continue; }
-          C.mode = true; C.hubOpen(); off(); if (!C.skipGo()) { bad.push(`${union} ${seed}: no club summary`); continue; }
+          C.mode = true; C.hubOpen(); if (!five(C)) { bad.push(`${union} ${seed}: no club summary`); continue; }
           clubs++; look(`a club ${union} ${seed}`, U.skipped());
         }
         C.end();

@@ -593,7 +593,7 @@ function hcModelUs(hc, f, s, mood = null) {
   const men = hcSheetMen(hc, s);
   return { men:men.xi, row:hcSideFor(hc, f, s, mood), k:s.xi.indexOf(s.k) + 1, home:f.home === f.user, kids:hcKidsOn() };   // kids: no season's tiredness
 }
-const hcModelThem = f => ({ row:f.teams[f.opp], home:f.home === f.opp });
+const hcModelThem = f => ({ row:f.teams[f.opp], home:f.home === f.opp, kids:hcKidsOn() });
 const hcKO = f => f.kind === 'world' && !!f.ko;   // a World Cup knockout: level at full time goes to golden point
 /* A fixture's own seed: the job's seed, the year, the window and the round (for a World Cup, the cup's round), mixed. Nothing is saved for
    it: the same fixture always has the same one. */
@@ -946,7 +946,7 @@ function hcRecord(hc, f, r, o) {
   if (f.kind === 'club') clubRecordGame(hc, f, { hs, as, ht, at });   // a club's league game: its table and its next round (src/club.js)
   else if (f.kind === 'champ') {
     const c = hc.season, { pair } = userFixture(c), rd = [{ h:pair[0], a:pair[1], hs, as, ht, at }];
-    for (const p of c.fixtures[c.round]) if (p !== pair) rd.push(simMatch(c, p[0], p[1]));
+    for (const p of c.fixtures[c.round]) if (p !== pair) rd.push(simMatch(c, p[0], p[1], 1, 1, hcmEdge));   // a gap counts there as it does in yours (hcmEdge)
     c.results.push(rd); c.round++;
   } else if (f.kind === 'summer') {
     const t = hc.tests; t.results.push({ h:f.home, a:f.away, hs, as, ht, at }); t.round++;

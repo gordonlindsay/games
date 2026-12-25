@@ -402,7 +402,7 @@ const until = (stage, cap = 400) => { for (let g = 0; g < cap && H.get().stage !
   H.promoteTap(g.youth[1].id); const p1 = g.pool.length; H.yearGo();
   ok(H.get().pool.length === H.HC.pool && H.get().pool.filter(m => m.caps === 0 && !Number.isFinite(m.pz) && m.yr === H.get().year).length === 1 && p1 + 2 === H.HC.pool, 'Start Year: one promoted and the one the line said from the academy');
   // the skip summary's Promoted line
-  reseed(6); clock(); fresh('ENG', 5); H.skipOpen(); Object.assign(H.skipState(), { to:2, stops:{ ...OFF } }); H.skipGo();
+  reseed(6); clock(); fresh('ENG', 5); H.skippedShow(H.skip(2, { ...OFF }));
   const sum = $('hg-body').innerHTML, got = (H.skipped() || {}).promoted || [];
   ok(/Promoted/.test(sum) && got.length && got.slice(0, 4).every(n => sum.includes(n)), `the summary's Promoted line: ${got.join(', ')}`);
 }
@@ -522,12 +522,12 @@ const until = (stage, cap = 400) => { for (let g = 0; g < cap && H.get().stage !
     `Pick For Me, the squad full: the three-star youngster ${H.name(y3)} promoted and ${pair ? H.name(H.man(j, pair[1])) + ' (Overall ' + H.overall(H.man(j, pair[1])) + ')' : 'nobody'} released, the weakest who is neither the best at a shirt nor the captain (${H.name(H.man(j, cands[0].id))}, Overall ${H.overall(H.man(j, cands[0].id))})`);
   j.pref.c = null; j.report.up = []; j.report.rel = [];
   const relName = H.name(H.man(j, cands[0].id)), kidName = H.name(y3);
-  H.skipOpen(); Object.assign(H.skipState(), { to:1, stops:{ ...OFF } }); H.skipGo();
+  H.skippedShow(H.skip(1, { ...OFF }));
   const o = H.skipped() || {}, sum = $('hg-body').innerHTML;
   ok((o.promoted || []).includes(kidName) && (o.released || [])[0] === relName && !H.man(H.get(), cands[0].id) && H.get().pool.some(m => m.id === y3.id),
     `Skip Ahead a year from there: ${kidName} promoted, ${relName} released first (the summary, over its two close seasons: promoted ${canon(o.promoted)}, released ${canon(o.released)})`);
   ok(/<span class="lbl">Released<\/span> <span class="hg-names">[^<]*/.test(sum) && sum.includes(relName), `the summary's Released line: "${(sum.match(/<span class="lbl">Released<\/span> <span class="hg-names">([^<]*)/) || [])[1]}"`);
-  reseed(6); clock(); fresh('ENG', 5); H.skipOpen(); Object.assign(H.skipState(), { to:1, stops:{ ...OFF } }); H.skipGo();
+  reseed(6); clock(); fresh('ENG', 5); H.skippedShow(H.skip(1, { ...OFF }));
   ok(!(H.skipped().released || []).length && !/>Released</.test($('hg-body').innerHTML), 'a skip that released nobody: no Released line');
   // the review of the swap: never a release that leaves his shirt below the pool's three, the youngsters joining counted. Built: the
   // weakest candidate's shirt brought to three (a spare there moved to another shirt) and him made the weakest by a distance

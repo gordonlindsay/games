@@ -285,7 +285,7 @@ const botRuns = {};
 // 8. no flag or crest, no professional name, no em dash, every phrase neutral (the money: tools/coach.mjs 9b, Club 4)
 {
   const html = read('index.html'), screens = [...html.matchAll(/<section class="screen" id="s-(?:club|manage)[\s\S]*?<\/section>/g)].map(m => m[0]).join('\n');
-  const src = ['src/club.js', 'src/club-money.js', 'src/club-boards.js', 'src/ui-club.js'].map(read).join('\n');
+  const src = ['src/club.js', 'src/club-money.js', 'src/club-boards.js', 'src/ui-club.js', 'src/ui-club-deals.js'].map(read).join('\n');
   const said = [...src.matchAll(/\b(?:K_|T_|TN_)\(\s*(['"])((?:\\.|(?!\1).)*)\1/g)].map(m => m[2].replace(/##.*/, ''));
   const shown = screens.replace(/<[^>]*>/g, ' ');
   ok(said.length >= 50 && /s-club-new/.test(screens) && /s-manage/.test(screens), `club mode's phrases (${said.length}) and its screens read`);
@@ -301,12 +301,12 @@ const botRuns = {};
   const html = read('index.html'), hub = (html.match(/<section class="screen" id="s-club"[\s\S]*?<\/section>/) || [''])[0];
   const tiles = [...hub.matchAll(/<button[^>]*id="(cb-[a-z0-9-]+)"/g)].map(m => m[1]).filter(id => !['cb-back', 'cb-reset', 'cb-play'].includes(id));
   ok(hub && tiles.length <= 5 && /id="cb-play"/.test(hub), `the hub: Next and ${tiles.length} tiles (${tiles.join(' ')}), at most 5`);
-  const ui = read('src/ui-club.js') + read('src/ui-club-market.js') + read('src/ui-club-works.js') + read('src/ui-club-history.js') + read('src/ui-club-ask.js'), ids = [...new Set([...html.matchAll(/<section class="screen" id="s-(?:club|manage)[\s\S]*?<\/section>/g)].flatMap(m => [...m[0].matchAll(/<button[^>]*id="([a-z0-9-]+)"/g)].map(x => x[1])))];
+  const ui = read('src/ui-club.js') + read('src/ui-club-market.js') + read('src/ui-club-deals.js') + read('src/ui-club-works.js') + read('src/ui-club-history.js') + read('src/ui-club-ask.js'), ids = [...new Set([...html.matchAll(/<section class="screen" id="s-(?:club|manage)[\s\S]*?<\/section>/g)].flatMap(m => [...m[0].matchAll(/<button[^>]*id="([a-z0-9-]+)"/g)].map(x => x[1])))];
   const held = ids.filter(id => ui.includes(`clubTap('${id}'`) || (ui.indexOf(`$('${id}').addEventListener('click', e =>`) >= 0 && ui.slice(ui.indexOf(`$('${id}').addEventListener('click', e =>`), ui.indexOf(`$('${id}').addEventListener('click', e =>`) + 220).includes('careerTapEarly')));
   const loose = ids.filter(id => !held.includes(id) && !['mg-back'].includes(id));
   ok(ids.length >= 14 && !loose.length, `every new button is held as its screen comes up (careerTapEarly): ${held.length} of ${ids.length}${loose.length ? '; not: ' + loose.join(' ') : ''} (Manage's Back is the home's, as every screen's Back to Menu)`);
   const backs = [...html.matchAll(/<section class="screen" id="(s-(?:club|manage)[a-z-]*)"[\s\S]*?<\/section>/g)].map(m => [m[1], /data-back/.test(m[0])]);
-  ok(backs.length === 11 && backs.every(b => b[1]), `every screen has a Back that Escape and a controller's B reach: ${backs.map(b => b[0] + (b[1] ? '' : ' (none)')).join(' ')}`);
+  ok(backs.length === 12 && backs.every(b => b[1]), `every screen has a Back that Escape and a controller's B reach: ${backs.map(b => b[0] + (b[1] ? '' : ' (none)')).join(' ')}`);
   const css = read('styles.css');
   ok(/\.cb-tbl[^{]*\{[^}]*max-height/.test(css) && /\.ci-hist[^{]*\{[^}]*max-height/.test(css) && /\.cw-clubs|#cw-clubs|\.cn-clubs/.test(css), 'lists capped at about 12 rows, the rest a scroll away: the table, the seasons and the trophies');
   // the iPhone: six free league games in season 1, then the Full Game with the club kept
@@ -401,12 +401,11 @@ await (async () => {
       await step('hkt-back', 's-club');
       await step('cb-info', 's-club-info'); await step('ci-back', 's-club');
       await step('cb-skip', 's-coach-skip');
-      await tap(page, '#hf-to [data-to="season"]');
-      ok(await page.evaluate(() => document.querySelector('#hf-to [data-to="season"]').getAttribute('aria-pressed') === 'true'), `${kind}: Skip Ahead's End of Season, tapped, is picked`);
-      await step('hf-go', 's-coach-skipped');
+      await page.evaluate(() => { const Q = window.__tryline.club.Q; Q.n = Q.kids = 0; });   // no dilemmas on the way (tools/club-deals.mjs has Automatic stopping for them)
+      await step('hf-auto', 's-coach-skipped');
       await step('hg-go', 's-club-end');
       await step('cv-go', 's-club-paper'); await step('cp-go', 's-coach-close');
-      const youth = await page.evaluate(() => ({ list:document.querySelectorAll('#s-coach-close .hy-u20s, #s-coach-close .hy-up').length, labels:[...document.querySelectorAll('#hy-body .lbl')].map(e => e.textContent) }));
+      const youth = await page.evaluate(() => ({ list:document.querySelectorAll('#s-coach-close .hy-u20s, #s-coach-close .hy-up').length, labels:[...document.querySelectorAll('#hy-body .hy-list > .lbl')].map(e => e.textContent) }));   // the lists' own words, not the tiles'
       ok(!youth.list && youth.labels.join() === 'Retired,Academy', `${kind}: a club's close season has its own retirements and academy, not the nation's Under-20s (${youth.labels.join(', ')})`);
       await step('hy-go', 's-club');
       const job1 = await page.evaluate(() => { const j = window.__tryline.club.job; return j && { year:j.year, round:j.round, stage:j.stage, hist:j.history.length, title:document.getElementById('cb-title').textContent }; });
@@ -502,7 +501,7 @@ await (async () => {
       }
       ok(ways[0] === 's-manage' && ways.slice(1).every(a => a === 's-manage,m-store -> s-manage'), `free tier: the card's Back to Manage, Escape and a controller's B each land on Manage (${ways.join(' | ')})`);
       const sk = await page.evaluate(() => { const C = window.__tryline.club; C.job.mine = Object.fromEntries(Object.entries(C.job.mine).slice(0, 5)); C.job.round = 5; C.hubOpen(); return document.getElementById('s-club').hidden === false; });   // back to five played: one free game left for Skip Ahead
-      await tap(page, 'cb-skip'); await tap(page, '#hf-to [data-to="season"]'); await tap(page, 'hf-go');
+      await page.evaluate(() => { const Q = window.__tryline.club.Q; Q.n = Q.kids = 0; }); await tap(page, 'cb-skip'); await tap(page, 'hf-auto');
       const line = await page.evaluate(() => document.getElementById('hg-line').textContent);
       await tap(page, 'hg-go'); const cont = await shown(page);
       await tap(page, 'st-back'); const back = await shown(page);

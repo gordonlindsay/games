@@ -118,6 +118,7 @@
   "ui-club.js",
   "ui-club-call.js",
   "ui-club-market.js",
+  "ui-club-deals.js",
   "ui-club-history.js",
   "ui-club-works.js",
   "ui-club-ask.js",

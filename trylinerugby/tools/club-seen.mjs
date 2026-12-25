@@ -85,9 +85,9 @@ await (async () => {
       C.tableOpen(); out.table = seen($('hkt-line')) && $('hkt-line').textContent;
       C.histOpen(); C.histTab('hall'); out.hall = seen($('hl-line')) && $('hl-line').textContent; C.histTab('rec'); out.rec = seen($('hl-line'));
       C.infoOpen(); out.uw = $('ci-body').textContent;
-      C.moneyShow('hub'); out.how = document.querySelector('.cm-how').textContent; $('cm-market').dispatchEvent(new MouseEvent('click', { bubbles:true, detail:0 })); out.market = !$('s-club-market').hidden; $('mk-back').dispatchEvent(new MouseEvent('click', { bubbles:true, detail:0 })); out.back = [...document.querySelectorAll('.screen')].find(s => !s.hidden).id;
+      C.dealsOpen(); out.how = $('dl-side').textContent; $('dl-market').dispatchEvent(new MouseEvent('click', { bubbles:true, detail:0 })); out.market = !$('s-club-market').hidden; $('mk-back').dispatchEvent(new MouseEvent('click', { bubbles:true, detail:0 })); out.back = [...document.querySelectorAll('.screen')].find(s => !s.hidden).id;
       j = window.up(); j.pool.forEach(m => { m.sk = m.sk.map(() => 99); }); while (j.stage === 'tests') H.sim(); C.hubOpen(); out.champ = $('cv-title').textContent + ' / ' + $('cv-body').querySelector('.hv-press').textContent; out.place = C.outcome(j).place;
-      j = window.up(); while (j.stage === 'tests') H.sim(); j.board.strikes = 0; C.advance(); const N = C.hist(j).news; if (N && !N.left) N.left = { s:'Kilgour', g:31 }; C.paperOpen(); out.left = $('cp-paper').textContent; C.paperGo(); C.moneyShow('close'); out.close = document.querySelector('.cm-how').textContent; out.states = [...new Set([...document.querySelectorAll('.cm-pl.ending small')].map(e => e.textContent.replace(/.* · /, '')).filter(x => !/^Ends a /.test(x)))];
+      j = window.up(); while (j.stage === 'tests') H.sim(); j.board.strikes = 0; C.advance(); const N = C.hist(j).news; if (N && !N.left) N.left = { s:'Kilgour', g:31 }; C.paperOpen(); out.left = $('cp-paper').textContent; C.paperGo(); C.dealsOpen(); out.close = $('dl-side').textContent; out.states = [...new Set([...document.querySelectorAll('.dl-end')].map(e => e.textContent))];
       C.marketOpen(); $('mk-back').dispatchEvent(new MouseEvent('click', { bubbles:true, detail:0 })); out.closeBack = [...document.querySelectorAll('.screen')].find(s => !s.hidden).id;
       const set = T.debug.settings(), was = [set.kids, set.diff]; set.kids = true; set.diff = 0; j = window.up({}, 'mini'); C.infoOpen(); out.mini = $('ci-body').textContent; [set.kids, set.diff] = was;
       return out; });
@@ -95,9 +95,9 @@ await (async () => {
     ok(text.table === '2 up, 2 down', at + `the table says ${text.table}`);
     ok(/40 games or more/.test(text.hall) && !text.rec, at + `the Hall of Fame says who gets in (${text.hall})`);
     ok(/At 100 a national team asks you to coach it\./.test(text.uw), at + 'Union Watch says what it brings');
-    ok(text.how === 'Tap a player to see what a release costs.' && text.close === 'Tap a player to renew, let go or release.', at + `Contracts say what a tap does (${text.how} ${text.close})`);
+    ok(/^Tap a player to see their contract\. Nothing changes until you press a button\.$/.test(text.how.trim()) && /contracts? (has|have) run out\. Tap (a|the) player to decide/.test(text.close), at + `Contracts say what a tap does (${text.how} ${text.close})`);
     ok(text.states.length > 0 && text.states.every(s => /^(Staying \d Years?|Leaving)$/.test(s)), at + `and how each one stands, as a state (${text.states})`);
-    ok(text.market && text.back === 's-club-money' && text.closeBack === 's-coach-close', at + `Market's Back: ${text.back} from Money, ${text.closeBack} from the close season`);
+    ok(text.market && text.back === 's-club' && text.closeBack === 's-coach-close', at + `Market's Back: ${text.back} in the season, ${text.closeBack} from the close season`);
     ok(text.place === 1 && /^Champions \/ .+ · Promoted$/.test(text.champ), at + `champions are told they go up (${text.champ})`);
     ok(/On Minis the board only cheers\./.test(text.mini), at + 'Minis by its name');
     // 7. both jobs, from a Championship's last game on

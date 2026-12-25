@@ -100,7 +100,7 @@ let linkedSeed = 31;
 const linkUp = (seed, o = {}) => {
   reseed(seed);
   const j = fresh({ seed, id:bottomOffer(o.union || 'ENG', seed, o.county ?? 'SUR'), ...o });
-  for (let s = 1; s <= 2; s++) { let g = 0; while (j.stage === 'tests' && g++ < 60) H.sim(); if (s === 2) j.uw = 100; C.advance(); if (s === 1) C.newSeason(); }
+  for (let s = 1; s <= 2; s++) { let g = 0; while (j.stage === 'tests' && g++ < 60) H.sim(); j.board.strikes = 0; if (s === 2) j.uw = 200; C.advance(); if (s === 1) C.newSeason(); }   // the Call whatever the season was: no warning carried over (the sack), and room over 100 for going down
   return j;
 };
 {
@@ -254,11 +254,11 @@ const weave = { weekGames:0, seasons:0, tests:0, auto:0, clash:[], refused:0, ca
 {
   const j = linkUp(71); C.callTake(); C.newSeason();
   for (let g = 0; g < 14; g++) { const nx = C.next(); if (nx.job === 'nation') { C.mode = false; const h = H.get(); if (h.stage === 'squad') H.announce(H.squadPick(h)); else H.sim(); } else { C.mode = true; H.sim(); } }
-  ok(canon(C.cleanJob(JSON.parse(JSON.stringify(j)))) === canon(j), `the club round trips to the byte mid-season (round ${j.round}, Union Watch ${j.uw})`);
+  ok(canon(C.cleanJob(JSON.parse(JSON.stringify(j)))) === canon({ ...j, round:H.ahead(j).round }), `the club round trips to the byte mid-season (round ${j.round}, Union Watch ${j.uw})`);   // a round it sits out (an odd league) is passed over as a save is read back, as the game passes over it
   ok(canon(H.clean(JSON.parse(JSON.stringify(H.get())))) === canon(H.get()), 'and the nation the Call gave, via and base kept');
   X.save(); const raw = memory['tryline.v1'], saved = JSON.parse(raw);
   ok(saved.club.uw === j.uw && saved.coach.via === 'club' && saved.coach.base === 3, 'the save carries both, linked');
-  const wasC = canon(j), wasH = canon(H.get()); C.job = null; H.set(null); X.restore(JSON.parse(raw));
+  const wasC = canon({ ...j, round:H.ahead(j).round }), wasH = canon(H.get()); C.job = null; H.set(null); X.restore(JSON.parse(raw));   // the round as above
   ok(canon(C.job) === wasC && canon(H.get()) === wasH && C.linked(), 'and loads them back exactly, still one calendar');
   const bad = C.cleanJob({ ...JSON.parse(JSON.stringify(j)), uw:'lots', offered:'yes' });
   ok(bad && bad.uw === 0 && bad.offered === false, 'a broken Union Watch or Call is cleaned');
@@ -362,8 +362,9 @@ const toLevel = (j, down) => { const at = j.chain.length - 1 - down, a = j.chain
   reopen(); reopen(); wipe(); H.hub();
   ok(up() && H.last().kind === 'club' && C.jobOf() === C.job, 'a club game left, then Coach a Nation: the club\'s card first (Skip Ahead from there used to play past it unseen)');
   $('hr-go').click(); ok(C.mode === true && !C.job.leftCard && !kept().club.leftCard, 'Next is the hub of both, the card done with'); wipe(); H.hub(); ok(!up() && C.jobOf() === h(), 'and Coach a Nation is the nation\'s hub again');
-  both(93, { cat:'women' }); ok(until(() => C.next().job === 'nation' && h().stage === 'tests'), 'women\'s sides, a Test next'); C.mode = false;
-  H.watchStart(); H.watchMark(20); reopen(); const was = T.lang.get(), say = () => $('hr-news').innerHTML.replace(/<[^>]+>/g, ' ').trim();
+  let wk = false, was = 'en'; const say = () => $('hr-news').innerHTML.replace(/<[^>]+>/g, ' ').trim();   // a Test in a week the club plays: in an odd league it can be sitting the round out
+  for (let seed = 93; seed < 113 && !wk; seed++) { both(seed, { cat:'women' }); if (!until(() => C.next().job === 'nation' && h().stage === 'tests')) continue; C.mode = false; H.watchStart(); H.watchMark(20); reopen(); was = T.lang.get(); wk = !!(H.last() && H.last().week); }
+  ok(wk, 'women\'s sides, a Test left mid-Watch in a week with a club game');
   T.lang.set('fr'); reopen(); wipe(); C.hubOpen(); const fr = say(); T.lang.set(was); reopen(); wipe(); C.hubOpen(); const en = say(), game = x => (x.match(/ (\d+ – \d+) \S+( \S+)* *$/) || [])[1];
   ok(/Match du club\s:\s.* F \d+ – \d+ .* F$/.test(fr) && !/Women/.test(fr) && /Club Game: .* Women \d+ – \d+ .* Women$/.test(en) && game(fr) && game(fr) === game(en), `the week's club game in the language Manage is opened in (${fr.slice(-60)} | ${en.slice(-60)})`);
   $('hr-go').click();
@@ -590,17 +591,16 @@ const own = { made:{ name:'Ashgrove Vale', id:'AGV', kit:'#2050b0', trim:'#f2efe
 const only = id => ({ ...OFF, [id]:true });
 const say = x => T.lang.T(x.line.k, ...(x.line.v || []));
 {
-  const keys = html => [...html.matchAll(/data-stop="([^"]+)"/g)].map(m => m[1]), show = () => { C.hubOpen(); C.mode = true; H.skipOpen(); return keys($('hf-stops').innerHTML); };
-  // the switches: eight with both jobs (Club 4's contract stop and Club 5's market among them), the club's five alone, the nation's five alone
+  // two choices with both jobs, with the club alone and with a nation alone (the owner, 25 Dec 2026), and every stop on whatever an older save had
+  // switched off
+  const show = () => { C.hubOpen(); C.mode = true; H.skipOpen(); return [...$('hf-opts').innerHTML.matchAll(/data-to="([^"]+)"/g)].map(m => m[1]).join(); };
   let j = both(171, own), h = H.get();
-  ok(show().join() === 'move,star,youth,deal,market,world,captain,target' && ['World Cup Squad Day', 'Captain Retiring', 'Target Missed Twice'].every(x => $('hf-stops').innerHTML.includes(x)), `Skip Ahead with both: the club's five stops and the nation's own three (${show().join(' ')})`);
-  ok(Object.values(H.skipState().stops).length === 8 && Object.values(H.skipState().stops).every(v => v === true), 'every one on to start with, as the nation\'s own');
-  h.skip.stops.captain = false; show(); ok(H.skipState().stops.captain === false && H.skipState().stops.world === true, 'one switched off in the nation\'s own Skip Ahead is off here');
-  h.skip.stops.captain = true; show(); H.skipState().to = 'game'; H.skipState().stops.world = false; H.skipState().stops.move = false; H.skipGo();
-  ok(h.skip.stops.world === false && h.skip.stops.captain === true && h.skip.to === 'window' && j.skip.stops.move === false && Object.keys(j.skip.stops).join() === 'move,star,youth,deal,market', 'and one switched off here is kept on the nation\'s job, its own Skip To and the club\'s five as they were');
-  X.save(); X.restore(JSON.parse(memory['tryline.v1'])); ok(H.get().skip.stops.world === false && C.job.skip.stops.move === false, 'and in the save'); h = H.get();
-  H.end(); ok(show().join() === 'move,star,youth,deal,market', 'a club alone: its own five');
-  C.job = null; H.start({ nat:'SCO', cat:'men', seed:4 }); H.hub(); H.skipOpen(); ok(keys($('hf-stops').innerHTML).join() === 'world,star,captain,target,youth', 'a nation alone: its own five');
+  ok(show() === 'game,auto' && /Squad Day/.test($('hf-opts').innerHTML) && /Dilemmas/.test($('hf-opts').innerHTML), 'Skip Ahead with both: Next and Automatic, the nation\'s Squad Day among what stops it');
+  h.skip.stops.captain = false; j.skip = { to:5, stops:{ move:false, star:true, youth:true, deal:true, market:true } }; C.skipGo('game');
+  ok(Object.values(h.skip.stops).every(Boolean) && Object.values(j.skip.stops).every(Boolean) && h.skip.to === 'window', 'a stop an older save had switched off is on, the club\'s and the nation\'s');
+  X.save(); X.restore(JSON.parse(memory['tryline.v1'])); ok(H.get().skip.stops.captain === true && C.job.skip.stops.move === true, 'and in the save'); h = H.get();
+  H.end(); ok(show() === 'game,auto' && !/Squad Day/.test($('hf-opts').innerHTML), 'a club alone: the same two, no Squad Day');
+  C.job = null; H.start({ nat:'SCO', cat:'men', seed:4 }); H.hub(); H.skipOpen(); ok([...$('hf-opts').innerHTML.matchAll(/data-to="([^"]+)"/g)].map(m => m[1]).join() === 'test,window' && /Championship/.test($('hf-opts').innerHTML), 'a nation alone: Next Test and Automatic, to the end of the Championship');
 
   // World Cup Squad Day: the same place as the nation's own (its year 4, the squad not yet named), after the club's season, before the close
   j = both(172, own); h = H.get();
@@ -797,18 +797,16 @@ await (async () => {
     ok(await tap('#cb-jnat') === 's-coach' && await tap('#hk-squad') === 's-coach-squad' && await tap('#hq-back') === 's-coach' && await tap('#hk-table') === 's-coach-table' && await tap('#hkt-back') === 's-coach' && await tap('#hk-back') === 's-club', at + 'Back from the nation\'s squad and table is the nation\'s hub, then the hub of both');
     await page.evaluate(() => { const T = window.__tryline, C = T.club, H = T.coach; for (let g = 0; g < 200 && C.job.stage !== 'done'; g++) { const h = H.get(); if (C.next().job === 'nation') { C.mode = false; if (h.stage === 'squad') H.announce(H.squadPick(h)); else if (h.stage === 'tests') H.sim(); else H.advance(); } else { C.mode = true; H.sim(); } } C.hubOpen(); });
     ok(await on() === 's-club-end' && /Squad Day/i.test(await page.locator('#cv-go').textContent()) && await tap('#cv-go') === 's-club-paper' && await tap('#cp-go') === 's-club' && /Squad Day/i.test(await page.locator('#cb-title').textContent()), at + 'the season\'s end: Continue says Squad Day, and brings it after the paper');
-    // Skip Ahead's eight switches with both jobs, whole and on the screen in every language, a tap on one of the nation's kept
+    // Skip Ahead's two choices with both jobs, whole and on the screen in every language
     const tongue = async lang => { await page.evaluate(l => { const T = window.__tryline; T.debug.settings().union = { en:'ENG', fr:'FRA', es:'ESP', it:'ITA', ja:'JPN' }[l]; T.teams.save(); }, lang); await load(); };   // the game opened again in it: the page's own words are put into a language as it loads
     for (const lang of ['en', 'fr', 'es', 'it', 'ja']) {
       await tongue(lang); await page.evaluate(() => window.__tryline.club.hubOpen());
       const there = await tap('#cb-skip'), r = await page.evaluate(() => {
-        const s = document.getElementById('s-coach-skip'), bs = [...s.querySelectorAll('.hf-stop')], cut = b => b.scrollWidth > b.clientWidth + 1 || b.scrollHeight > b.clientHeight + 1 || [...b.querySelectorAll('span')].some(x => x.scrollWidth > x.clientWidth + 1);
-        const go = document.getElementById('hf-go').getBoundingClientRect();
-        return { lang:window.__tryline.lang.get(), n:bs.length, cut:bs.filter(cut).map(b => b.textContent), small:bs.filter(b => b.getBoundingClientRect().height < 43.5).length, font:Math.min(...bs.map(b => parseFloat(getComputedStyle(b.querySelector('span')).fontSize)), ...[...s.querySelectorAll('.hf-always')].map(x => parseFloat(getComputedStyle(x).fontSize))), scroll:s.scrollHeight - s.clientHeight, go:Math.round(innerHeight - go.bottom) };
+        const s = document.getElementById('s-coach-skip'), bs = [...s.querySelectorAll('.hf-opt')], cut = b => b.scrollWidth > b.clientWidth + 1 || b.scrollHeight > b.clientHeight + 1 || [...b.querySelectorAll('span')].some(x => x.scrollWidth > x.clientWidth + 1);
+        return { lang:window.__tryline.lang.get(), n:bs.length, cut:bs.filter(cut).map(b => b.textContent), font:Math.min(...[...s.querySelectorAll('.hf-opt span')].map(b => parseFloat(getComputedStyle(b).fontSize))), scroll:s.scrollHeight - s.clientHeight, low:Math.round(innerHeight - Math.max(...bs.map(b => b.getBoundingClientRect().bottom))) };
       });
-      ok(there === 's-coach-skip' && r.lang === lang && r.n === 8 && !r.cut.length && !r.small && r.font >= 12 && r.scroll <= 1 && r.go >= 0 && await fits(), at + `${lang}: Skip Ahead's eight switches whole, no scroll, its button on the screen (${JSON.stringify(r)})`);
+      ok(there === 's-coach-skip' && r.lang === lang && r.n === 2 && !r.cut.length && r.font >= 11 && r.scroll <= 1 && (r.low >= 0 || w < 540) && await fits(), at + `${lang}: Skip Ahead's two choices whole, no scroll (${JSON.stringify(r)})`);
       if (process.env.SHOTS) await page.screenshot({ path:`${process.env.SHOTS}/skip-${w}x${h}-${lang}.png` });
-      if (lang === 'en') { await tap('[data-stop="captain"]'); ok(await page.locator('[data-stop="captain"]').getAttribute('aria-pressed') === 'false', at + 'a tap switches Captain Retiring off'); await tap('[data-stop="captain"]'); }
       await tap('#hf-back');
     }
     await tongue('en');

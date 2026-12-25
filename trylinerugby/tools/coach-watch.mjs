@@ -277,6 +277,7 @@ const until = (f, max = 20000) => { for (let i = 0; i < max && U.watchState() &&
   const a = U.watchPlan('wide', at()), same = U.watchPlan('wide', at()), b = U.watchPlan('direct', at() + 2), c = U.watchPlan('territory', at() + 3);
   ok(a.ok && a.left === 1 && same.same && same.left === 1 && b.ok && b.left === 0, 'two changes in the first half (the same plan again is no change)');
   ok(c.refused && U.watchPlanNow(U.get().live.w) === 'direct', 'a third refused, the plan kept');
+  U.watchState().m = U.watchMatch();   // those two went to the model, not through the screen: its copy of the match brought up to date, as its own change does
   U.watchPanel('stats'); U.watchPanel('tactics'); U.watchPlanTap('standard');
   ok(/two changes a half/.test(said()) && pressed() === 'direct' && /No changes left this half/.test(side()), `refused visibly: "${said()}", the second change still pressed, "No changes left this half"`);
   until(w => w.mode === 'half'); U.watchPanel('tactics');

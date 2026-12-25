@@ -544,11 +544,7 @@
 <section class="screen" id="s-coach-skip" hidden>
   <div class="wrap hk-wide">
     <div class="head"><div><p class="eyebrow" id="hf-eyebrow">Head Coach</p><h2 class="title">Skip Ahead</h2><p class="chase" id="hf-line">Pick For Me picks and Instant plays every Test.</p></div><button class="btn cr-headback" id="hf-back" data-back>Back</button></div>
-    <div class="hf-grid">
-      <div class="hf-col"><p class="lbl">Skip To</p><div class="hf-to" id="hf-to" role="group" aria-label="Skip To"></div><p class="lbl" id="hf-ylbl" data-note="how many to skip ahead">Years</p><div class="hf-yrs" id="hf-yrs" role="group" aria-label="Years" data-note="how many to skip ahead"></div><p class="hf-always" id="hf-always" data-fit="wrap" hidden></p></div>
-      <div class="hf-col"><p class="lbl">Stop For</p><div class="hf-stops" id="hf-stops" role="group" aria-label="Stop For"></div></div>
-    </div>
-    <button class="btn primary" id="hf-go">Skip Ahead</button>
+    <div class="cr-opts hf-opts" id="hf-opts"></div>
   </div>
 </section>
 
@@ -624,7 +620,7 @@
 
 <section class="screen" id="s-club-money" hidden>
   <div class="wrap hk-wide">
-    <div class="head"><div><p class="eyebrow" id="cm-eyebrow">Coach a Club</p><h2 class="title" id="cm-title" data-note="the club money">Money</h2><p class="chase" id="cm-line"></p></div><div class="hk-headbtns"><button class="btn cr-headback" id="cm-works">Staff &amp; Ground</button><button class="btn cr-headback" id="cm-market">Market</button><button class="btn cr-headback" id="cm-back" data-back>Back</button></div></div>
+    <div class="head"><div><p class="eyebrow" id="cm-eyebrow">Coach a Club</p><h2 class="title" id="cm-title" data-note="the club money">Money</h2><p class="chase" id="cm-line"></p></div><button class="btn cr-headback" id="cm-back" data-back>Back</button></div>
     <div class="hy-lists ci-lists cm-lists" id="cm-body"></div>
   </div>
 </section>
@@ -635,6 +631,14 @@
     <div class="mk-bar" id="mk-bar"></div>
     <div class="mk-main" id="mk-main"><ul class="mk-list" id="mk-list" data-scroll tabindex="0" aria-label="Market"></ul><div class="mk-side" id="mk-side"></div></div>
     <p class="hz-sr" id="mk-live" role="status" aria-live="polite"></p>
+  </div>
+</section>
+<section class="screen" id="s-club-deals" hidden>
+  <div class="wrap hk-wide mk-wrap dl-wrap">
+    <div class="head"><div><p class="eyebrow" id="dl-eyebrow">Coach a Club</p><h2 class="title" id="dl-title">Contracts</h2></div><ul class="mk-sums" id="dl-sums"></ul><div class="hk-headbtns"><button class="btn cr-headback" id="dl-market">Market</button><button class="btn cr-headback" id="dl-back" data-back>Back</button></div></div>
+    <div class="mk-bar" id="dl-bar"></div>
+    <div class="mk-main" id="dl-main"><ul class="mk-list" id="dl-list" data-scroll tabindex="0" aria-label="Contracts"></ul><div class="mk-side" id="dl-side"></div></div>
+    <p class="hz-sr" id="dl-live" role="status" aria-live="polite"></p>
   </div>
 </section>
 <section class="screen" id="s-club-works" hidden>

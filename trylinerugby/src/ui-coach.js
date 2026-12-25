@@ -1335,48 +1335,50 @@ $('hy-back').addEventListener('click', e => { if (careerTapEarly(e, hkCloseAt)) 
 $('hy-squad').addEventListener('click', e => { if (!careerTapEarly(e, hkCloseAt)) hcSquadOpen('view'); });
 
 /* ---------- Skip Ahead ---------- */
-/* The hub's Skip Ahead: where to (the next Test, the window's end, the year's end, or 1 to 5 years) and the stops, each a tap; Skip Ahead
-   runs it (hcSkip) and shows its summary. The choices are the job's (hc.skip), kept for next time. */
+/* The hub's Skip Ahead: two choices, each a button that goes at once (the owner, 25 Dec 2026: "it should only really be skip ahead either automatic
+   and prompt for decisions and dilemmas and so on, or skip ahead next game"; until then a place to stop, 1 to 5 years and a list of stops to switch).
+   Next Test, or Automatic: the window's Tests to its last screen (hcSkip's 'window'; a club's plays on to whatever needs you first, src/ui-club.js).
+   Every stop is on. Its summary after it. */
 let hkSkip = null, hkSkipAt = -Infinity, hkSkipped = null;
-const HK_TO = { test:K_('Next Test'), window:K_('End of Window'), year:K_('End of Year') };
 const HK_SKIP_NAMES = 4;                               // the summary's names a row at most, the rest counted (+3); fewer where four do not fit (hcSkippedShow)
 const HK_SKIP_ROWS = 6;                                // the summary's results: a year a row, six rows in 320 (five years and the one it started in; any earlier summed in the first)
 function hcSkipOpen() {
   const hc = hcJob(); if (!hc || hc.live) { hcHome(); return; }
   const club = hcIsClub(hc);                           // a club's choices (src/ui-club.js)
-  hkSkip = club ? { ...clubSkipClean(hc.skip), stops:clubSkipStops(hc) } : hcSkipClean(hc.skip);
+  hkSkip = { to:club ? 'auto' : 'window' };
   hkSkipAt = performance.now();
   if (club) renderClubSkip(); else renderHcSkip();
   careerShow('s-coach-skip');
 }
-function renderHcSkip() {
-  const hc = hcJob(), d = hkSkip, tap = (sel, f) => { for (const b of $(sel).querySelectorAll ? $(sel).querySelectorAll('button') : []) b.addEventListener('click', e => { if (!careerTapEarly(e, hkSkipAt)) f(b); }); };
-  $('hf-eyebrow').textContent = hcEyebrow(hc);
-  $('hf-line').textContent = T_('Pick For Me picks and Instant plays every Test.'); $('hf-ylbl').textContent = T_('Years##how many to skip ahead');   // a club's say games and seasons (renderClubSkip)
-  $('hf-to').innerHTML = Object.entries(HK_TO).map(([k, l]) => `<button class="btn hf-opt" data-to="${k}" aria-pressed="${d.to === k}"><span data-fit="wrap">${T_(l)}</span></button>`).join('');
-  $('hf-yrs').innerHTML = [1, 2, 3, 4, 5].map(n => `<button class="btn hf-opt" data-to="${n}" aria-pressed="${d.to === n}" aria-label="${esc(TN_(n, '{0} Year', '{0} Years'))}">${n}</button>`).join('');
-  $('hf-stops').innerHTML = Object.entries(HC_STOPS).map(([k, l]) => `<button class="btn hf-stop" data-stop="${k}" aria-pressed="${d.stops[k]}"><i aria-hidden="true"></i><span data-fit="wrap">${T_(l)}</span></button>`).join('');
-  $('hf-always').hidden = true; $('s-coach-skip').classList.toggle('hf-both', false);   // a club's (renderClubSkip)
-  tap('hf-to', b => { hkSkip.to = b.dataset.to; renderHcSkip(); });
-  tap('hf-yrs', b => { hkSkip.to = +b.dataset.to; renderHcSkip(); });
-  tap('hf-stops', b => { const k = b.dataset.stop; hkSkip.stops[k] = !hkSkip.stops[k]; renderHcSkip(); });
-  storeMark($('hf-go'), 'coach');
+/* The two choices as cards: [{ id, to, name, say, chips }], what each does under its name, and what stops Automatic. free: whether it can still be
+   played without the Full Game (storeMark). */
+function hkSkipCards(list, free) {
+  $('hf-opts').innerHTML = list.map(o => `<button class="btn cr-opt hf-opt" id="hf-${o.id}" data-to="${o.to}"><span class="nm" data-fit="wrap">${o.name}</span><span class="hf-say">${esc(o.say)}</span>${o.chips.length ? `<span class="cr-chips">${o.chips.map(c => `<span class="cr-chip">${esc(c)}</span>`).join('')}</span>` : ''}</button>`).join('');
+  for (const b of $('hf-opts').querySelectorAll ? $('hf-opts').querySelectorAll('.hf-opt') : []) { storeMark(b, 'coach', free); b.addEventListener('click', e => { if (!careerTapEarly(e, hkSkipAt)) hcSkipGo(b.dataset.to); }); }
   careerFit($('s-coach-skip'));
 }
-/* Skip Ahead: the job's choices kept, the skip run, its summary. Locked (past year 1's Championship without the Full Game): the Unlock card
-   first, as Continue is. */
-function hcSkipGo() {
-  const hc = hcJob(); if (!hc || !hkSkip) return false;
-  if (hcIsClub(hc)) return clubSkipGo();               // a club's (src/ui-club.js)
-  if (!storeCoachFree() && !storeHas('coach')) { storeOpen({ mode:'unlock', feature:'coach', then:hcSkipGo, msg:STORE_MSG.coach, backTo:'Head Coach' }); return false; }
-  const out = hcSkip(hkSkip.to, hkSkip.stops);
+/* What Next plays, in a line: the other side, and where. */
+const hkSkipNext = f => T_('v {0}', sideName(f.teams[f.opp])) + (f.home === f.user ? ' · ' + T_('Home##match') : f.home === f.opp ? ' · ' + T_('Away##match') : '');
+function renderHcSkip() {
+  const hc = hcJob(), f = hcAhead(hc);
+  $('hf-eyebrow').textContent = hcEyebrow(hc);
+  $('hf-line').textContent = T_('Pick For Me picks and Instant plays every Test.');   // a club's says games (renderClubSkip)
+  hkSkipCards([{ id:'next', to:'test', name:T_('Next Test'), say:hc.stage === 'squad' || !f ? T_('Pick For Me picks the squad and the first Test is played.') : hkSkipNext(f), chips:[] },
+    { id:'auto', to:'window', name:T_('Automatic##skip ahead'), say:T_('Plays on by itself to the end of the window.'), chips:[T_(HC_WINDOWS[hc.win] || HC_WINDOWS.champ)] }]);
+}
+/* Skip Ahead: the skip run, its summary. Locked (past year 1's Championship without the Full Game): the Unlock card first, as Continue is. */
+function hcSkipGo(to = hkSkip && hkSkip.to) {
+  const hc = hcJob(); if (!hc || !to) return false;
+  hkSkip = { to };
+  if (hcIsClub(hc)) return clubSkipGo(to);             // a club's (src/ui-club.js)
+  if (!storeCoachFree() && !storeHas('coach')) { storeOpen({ mode:'unlock', feature:'coach', then:() => hcSkipGo(to), msg:STORE_MSG.coach, backTo:'Head Coach' }); return false; }
+  const out = hcSkip(to, {});                          // {}: every stop on
   if (!out) { hcHome(); return false; }
   hkSkipped = out; hkSkipAt = performance.now();
   hcSkippedShow();
   if (out.trophies.length) menuSound('applause', 1); else menuSound('message');
   return true;
 }
-$('hf-go').addEventListener('click', e => { if (!careerTapEarly(e, hkSkipAt)) hcSkipGo(); });
 $('hf-back').addEventListener('click', e => { if (!careerTapEarly(e, hkSkipAt)) hcHubBack(); });
 /* The summary on the screen, a nation's or a club's, fitted so nothing scrolls (the review of Stage 6b, 23 Dec 2026: in French at 568x320
    more than half of the five-year summaries did): every name row at four names, else three, two or one, the rest counted; else the same
@@ -1457,5 +1459,5 @@ $('hkt-back').addEventListener('click', () => hcHubBack());
 /* the first controller press lands on the screen's main action */
 Object.assign(DEFAULT_FOCUS, { 's-coach-new':() => $('hk-go'), 's-coach':() => $('hk-play'), 's-coach-squad':() => ($('hq-go').hidden ? $('hq-back') : $('hq-go')),
   's-coach-sheet':() => ($('hz-tray').hidden ? $({ instant:'hz-sim', watch:'hz-watch' }[(hcJob() || {}).layer] || 'hz-play') : (hkPick && hzCardOf(hkPick)) || $('hz-x')), 's-coach-result':() => $('hr-go'), 's-coach-end':() => $('hv-go'), 's-coach-close':() => $('hy-go'), 's-coach-player':() => ($('hn-name').hidden ? $('hn-back') : $('hn-go')), 'm-hkey':() => $('hk-keyclose'), 's-coach-table':() => $('hkt-back') });   // the sheet's ring starts on the yellow one, the last pressed of Play, Watch and Instant
-Object.assign(DEFAULT_FOCUS, { 's-coach-skip':() => $('hf-go'), 's-coach-skipped':() => $('hg-go') });   // Stage 2's screens
+Object.assign(DEFAULT_FOCUS, { 's-coach-skip':() => $('hf-auto') || $('hf-back'), 's-coach-skipped':() => $('hg-go') });   // Stage 2's screens
 DEFAULT_FOCUS['m-hswap'] = () => ($('hs-list').querySelector ? $('hs-list').querySelector('[data-rel]') : null) || $('hs-cancel');   // the swap's Make Room: the first senior

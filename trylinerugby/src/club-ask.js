@@ -11,9 +11,10 @@
    - What an answer moves: the squad's mood for the next game (CLUBQ.mood of the most a mood can be, inside the limit in hcMoodNow, src/coach.js);
      the seven's Stamina for it (CLUBQ.stam of a pip, hcBlend); a player's form by a step, his fitness, or a game off; twice the chance of a
      knock in it (clubCare, src/club-works.js); a youngster's growth over the year (clubYearEnd); the money (the ledger's Photo Day and Extras).
-   - The rules never stop a game: one played unanswered (Skip Ahead, or a check playing straight through) passes the question by and nothing
+   - The rules never stop a game: one played unanswered (a check playing straight through) passes the question by and nothing
      happens. The hub shows it first, so you are always asked when you play a season game by game.
-   - Skip Ahead is never asked.
+   - Skip Ahead's Automatic stops for each and carries on from the answer (src/ui-club.js; the owner, 25 Dec 2026). The longer runs the checks use
+     (clubSkip to a season's end or years on) are never asked.
 
    The save, job.ask: { y the year, used:[card ids], at the last round asked about, now:{ r, id, who, young } the question waiting, r the round
    the effects are for with mood, stam, bog and off (the player given it off), grow:{ y, id } }. None until the first question.

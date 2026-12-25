@@ -51,11 +51,11 @@ const CLUB_NEWS = { debut:K_('First game for {0}'), caps:K_('{0} reaches {1} gam
   form:K_('{0} is in form'), met:K_('Target met: {0}'), missed:K_('Target missed: {0}') };
 const CLUB_VERDICT = { met:K_('The board is pleased.'), missed:K_('The board expected more.'), warn:K_('The board has given you a warning.'),
   sack:K_('The board has sacked you.'), kids:K_('The club is proud of the season.'), own:K_('The members want more next season.') };
-const CLUB_SKIP_TO = ['game', 'season', 1, 2, 3, 4, 5];
+const CLUB_SKIP_TO = ['game', 'auto', 'season', 1, 2, 3, 4, 5];   // the screen offers the first two (the owner, 25 Dec 2026: "either automatic and prompt for decisions and dilemmas and so on, or skip ahead next game"); the rest are the checks', and an old save's
 const CLUB_STOPS = { move:K_('Promoted or Relegated'), star:K_('A Special Skill Earned'), youth:K_('A 3-Star Youngster Arrives'), deal:K_('A Top-Three Contract Ends'), market:K_('The Market Opens') };
 const CLUB_STOP_LINES = { move:K_('Stopped for promotion or relegation'), star:K_('{0} has earned a special skill'), youth:K_('{0} has joined, a 3-star youngster'), u20:K_('{0} joins the Under-20s with three stars'),
   warn:K_('The board has given you a warning.'), sack:K_('The board has sacked you.'), locked:K_('The Full Game is needed to go on'), call:K_('The Call has come.'),
-  red:K_('The season ended in the red'), deal:K_('{0}: contract ending'), market:K_('The market is open') };
+  red:K_('The season ended in the red'), deal:K_('{0}: contract ending'), market:K_('The market is open'), ask:K_('A dilemma needs your answer'), squad:K_('Squad Day: the nation’s squad to pick') };
 const CLUB_NAT_STOPS = ['world', 'captain', 'target'];   // both jobs: the nation's own stops (HC_STOPS, src/coach.js) in the club's Skip Ahead, kept on the nation's job (hc.skip) as its own Skip Ahead keeps them; a special skill and a 3-star youngster are one switch for both
 const CLUB_STAGES = ['tests', 'done', 'close', 'sacked'];
 let clubLeftNew = false;                               // a game left when the app closed, finished as the game loaded: its card first as the hub opens
@@ -165,7 +165,7 @@ function clubSheetCover(job, s) {
 function clubSeasonOpen(job) {
   hcRest(job.pool); clubSquadSync(job);
   job.kids = hcKidsOn(); job.sheet = null; delete job.away; job.round = 0; job.mine = {}; job.live = null; job.report = null; job.offers = null;
-  job.stage = 'tests';
+  job.stage = 'tests'; job.eg = 1;                     // this season's other results by the gap as your own games have it (clubResult)
   clubMoneyOpen(job);
   job.board = { ...(job.board || { strikes:0, since:0 }), target:clubTargetFor(job) };
   if (!clubAhead(job)) job.stage = 'done';
@@ -383,7 +383,7 @@ const clubStar3 = m => !!m && !m.caps && m.age < HC.peak && (clubScoutSure(m) ? 
 /* ---------- Skip Ahead ---------- */
 function clubSkipClean(k) {
   const K = k && typeof k === 'object' && !Array.isArray(k) ? k : {}, S = K.stops && typeof K.stops === 'object' ? K.stops : {};
-  return { to:CLUB_SKIP_TO.includes(K.to) ? K.to : 'season', stops:Object.fromEntries(Object.keys(CLUB_STOPS).map(id => [id, S[id] !== false])) };
+  return { to:CLUB_SKIP_TO.includes(K.to) ? K.to : 'auto', stops:Object.fromEntries(Object.keys(CLUB_STOPS).map(id => [id, S[id] !== false])) };
 }
 /* Skip Ahead's switches as its screen shows them: the club's, and with both jobs the nation's own three as its job keeps them. */
 function clubSkipStops(job) {
@@ -404,7 +404,8 @@ function clubSkipNation(hc, on, stopAt, stars, eyes, target) {
   if (on.youth && kid) stopAt('u20', hcName(kid));
 }
 /* Skip Ahead at a club: Instant in bulk to `to` (CLUB_SKIP_TO), the assistant picking every seven (Pick For Me) and running every close
-   season, stopping at the Full Game's refusal, the board's warning and the sack, and at each stop switched on (with both jobs the nation's own
+   season; 'auto' plays on to whatever needs you first and leaves it to you: a dilemma before a game (ask), the nation's Squad Day or a window's
+   last screen with both jobs, or the season's end; stopping at the Full Game's refusal, the board's warning and the sack, and at each stop switched on (with both jobs the nation's own
    three as well, CLUB_NAT_STOPS, by the rules of its own skip). It never buys, sells, answers a
    bid or builds, so skipping keeps a club going and never improves it: only a squad under 14 is made up, with the cheapest free agents
    (signed: their names; clubMarketKeep, src/club-market.js). Saves once a season and at the end. The
@@ -446,6 +447,7 @@ function clubSkip(to, stops) {
           try {
             if (hc.stage === 'squad') {
               if (steps && on.world && hc.win === 'world') { stopAt('world'); break; }
+              if (steps && to === 'auto') { stopAt('squad'); break; }
               if (!hcAnnounce(hcSquadPick(hc))) { stopAt('locked'); break; }
             } else if (hc.stage === 'tests') {
               eyes.test();
@@ -461,7 +463,7 @@ function clubSkip(to, stops) {
               const o = hcOutcome(hc), miss = eyes.misses(o), target = on.target && natMine > 0 && miss >= 2;
               if (natMine) { const year = hcSeasonOf(hc); for (const [kind, won] of [['league', o.kind === 'champ' && o.won], ['triple', o.triple], ['world', o.kind === 'world' && o.won]]) if (won) out.trophies.push({ kind, year, nat:true }); }
               natMine = 0;
-              if (to === 'game' && steps) { if (target) stopAt('target'); break; }   // stopped on the window's last screen
+              if ((to === 'game' || to === 'auto') && steps) { if (target) stopAt('target'); break; }   // stopped on the window's last screen
               if (!hcAdvance()) { stopAt('locked'); break; }
               eyes.window(miss);
               if (hc.stage === 'close') clubSkipNation(hc, on, stopAt, natStars, eyes, target); else if (target) stopAt('target');
@@ -474,6 +476,7 @@ function clubSkip(to, stops) {
       }
       if (job.stage === 'tests') {
         if (!clubOpen()) { stopAt('locked'); break; }
+        if (to === 'auto' && clubAskNow(job)) { stopAt('ask'); break; }
         const card = hcSim();
         job.sheet = null; delete job.away;             // Pick For Me picks every seven a skip plays after its first, as the nation's (hcSkip): a seven of your own carries only game by game
         if (!card) { stopAt('locked'); break; }
@@ -486,7 +489,7 @@ function clubSkip(to, stops) {
           if (o.champion) out.trophies.push({ kind:'league', year:o.year });
         }
         mine = { w:0, d:0, l:0 };
-        if ((to === 'game' || to === 'season') && steps) break;   // stopped on the season's end screen, its verdict to see
+        if ((to === 'game' || to === 'auto' || to === 'season') && steps) break;   // stopped on the season's end screen, its verdict to see
         if (!clubAdvance()) { stopAt('locked'); break; }
         clubHistRead(job);                             // the summary tells the seasons a skip plays, not the paper
         if (o.verdict === 'sack') { stopAt('sack'); break; }
@@ -506,7 +509,7 @@ function clubSkip(to, stops) {
         if (on.market && !clubMarketWhy(job)) stopAt('market');
         if (out.stop) break;
       } else if (job.stage === 'close') {
-        if (to === 'season' && steps) break;
+        if ((to === 'season' || to === 'auto') && steps) break;
         // both jobs: the nation's Under-20s promoted as its own skip does (Pick For Me's, unless you picked), and who came and went
         const N = clubLinked() && headCoach.stage === 'close' ? headCoach : null;
         if (N && N.report && !hcKidsOn() && !(N.report.up || []).length) hcYouthAuto(N);
