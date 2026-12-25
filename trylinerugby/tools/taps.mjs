@@ -83,6 +83,11 @@ const SEEDS = {
   clubAsk:`${CLUB_SUMMER} C.newSeason(); H.sim(); H.sim(); j.funds = 9000; j.ask = { y:j.year, used:[], at:-1, now:{ r:H.ahead(j).round, id:'dinner', who:null, young:null } }; C.hubOpen()`,   // a club dilemma (24 Dec 2026)
   clubWorks:`${CLUB_SUMMER} C.worksOpen()`,           // staff and the ground (Club 6, 24 Dec 2026)
   clubTickets:`${CLUB_SUMMER} C.tixOpen()`,   // ticket prices (24 Dec 2026)
+  // (25 Dec 2026) sponsors with offers to sign, a match-day idea to pick, the halfway talk over its card, and the talk over a result worth one
+  clubSponsors:`${CLUB_SUMMER} C.sponsorsOpen()`,
+  clubIdeas:`${CLUB_SUMMER} C.newSeason(); H.sim(); C.worksOpen('tix'); C.worksTab('ideas')`,
+  talkHalf:"const H = T.coach; H.start({ nat:'ENG', cat:'men', seed:1 }); H.announce(H.squadPick(H.get())); H.playGo(); T.matchday.skip(); T.arcade.endHalf()",
+  talkFull:"const H = T.coach; H.start({ nat:'ENG', cat:'men', seed:1 }); H.announce(H.squadPick(H.get())); H.playGo(); T.matchday.skip(); T.M.half = 2; T.M.hc.ht = [0, 21]; T.M.score = [26, 24]; T.M.tries = [4, 3]; T.arcade.endHalf(); document.getElementById('br-go').click()",
   half:"T.debug.openTeams('quick'); document.getElementById('t-go').click(); await new Promise(r => setTimeout(r, 1500)); document.getElementById('md-skip').click(); T.debug.showBreak('half')",   // the intro over, as it is 40 minutes in (its Skip intro, 3.8s long, was still up)
 };
 const SIZES = [[844, 390], [667, 375], [568, 320]], DELAYS = [30, 120, 210, 300];
