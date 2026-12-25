@@ -715,8 +715,8 @@ function pageScenes(T, H) {
       const me = T.teams.NATIONS.find(n => n.id === 'NZL'), opp = T.teams.NATIONS.find(n => n.id === 'RSA'), big = o => HC.talkAsk({ half:true, score:[7, 28], seed:1, me, opp, men:['Moengangongo'], give:id => o(id), ...o.more });
       const longest = L => L.reduce((a, b) => (T.lang.T(b).length > T.lang.T(a).length ? b : a)), scenes = longest([...Object.values(HC.HALF_SCENES), ...Object.values(HC.FULL_SCENES)].flat());
       big(id => ({ id, out:-1, twice:true, d:-0.5, kind:'half' })); HC.talkUp().scene = scenes; HC.talkDraw(); await cap('talk-longest', ['m-talk', 'tk-side']);
-      const room = Object.entries(HC.TALK_ROOM).filter(([k]) => HC.HALF[k]).flatMap(([k, l]) => l.map((x, i) => [k, i, x])), top = longest(room.map(x => x[2])), [k, i] = room.find(x => x[2] === top);
-      HC.talkShut(); big(id => ({ id, out:1 - i, twice:true, d:(1 - i)/2, kind:'half' })); HC.talkTap(k); await cap('talk-longest-said', ['m-talk', 'tk-go']); HC.talkShut();
+      const room = Object.entries(HC.TALK_ROOM).filter(([k]) => HC.HALF[k]).flatMap(([k, l]) => l.flatMap((xs, i) => xs.map((x, n) => [k, i, x, n]))), top = longest(room.map(x => x[2])), [k, i, , nth] = room.find(x => x[2] === top);
+      HC.talkShut(); big(id => ({ id, out:1 - i, twice:true, d:(1 - i)/2, kind:'half' })); HC.talkUp().nth = nth; HC.talkTap(k); await cap('talk-longest-said', ['m-talk', 'tk-go']); HC.talkShut();
       click('hr-go');
       for (let g = 0; g < 200 && HC.get().stage !== 'close'; g++) { const j = HC.get(); if (j.stage === 'squad') HC.announce(); else if (j.stage === 'tests') HC.sim('play'); else HC.advance(); }   // the year under Play: the coaching's part shows
       HC.hub(); await cap('close-review', 's-coach-close');
