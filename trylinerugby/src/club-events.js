@@ -11,8 +11,8 @@
    ========================================================= */
 const CLUBE = {
   rest:3, gap:4,
-  ideas:{ bar:{ gain:0.16 }, raffle:{ gain:0.11 }, reunion:{ gain:0.05, mood:1 }, free:{ gain:-0.08, crowd:1.12, mood:1 }, show:{ gain:0.24, mood:-1 } },   // money in W; crowd: times the tickets' (never past the ground); mood: the squad's for that game, as a dilemma's
-  funds:{ quiz:{ gain:0.3 }, run:{ gain:0.55, tired:3 }, auction:{ gain:[-0.1, 1.1] } },   // tired: how many of your seven it leaves Tired
+  ideas:{ bar:{ gain:0.1 }, raffle:{ gain:0.07 }, reunion:{ gain:0.03, mood:1 }, free:{ gain:-0.08, crowd:1.12, mood:1 }, show:{ gain:0.15, mood:-1 } },   // money in W; crowd: times the tickets' (never past the ground); mood: the squad's for that game, as a dilemma's
+  funds:{ quiz:{ gain:0.2 }, run:{ gain:0.35, tired:3 }, auction:{ gain:[-0.1, 0.7] } },   // tired: how many of your seven it leaves Tired
 };
 const CLUB_IDEAS = Object.keys(CLUBE.ideas), CLUB_FUNDS = Object.keys(CLUBE.funds);
 const clubEventsWhy = job => (clubMoneyBand(job) !== 'full' || !clubPriced(job) ? 'none' : job.stage !== 'tests' ? 'stage' : '');

@@ -25348,8 +25348,8 @@ function clubMoneySettle(job) {
    signing anything or anyone"). The rules only. Everything is in Ovals (src/club-money.js): never real money, never a real company (the names
    are CLUB_BOARDS', invented), and nothing here reaches a match.
 
-   - Three places to sell (CLUBSP.slot): the Shirt, the Ad Boards and the Ground's Name. Together at a steady price they bring what the ad boards
-     alone did (CLUBM.ads), so a club that signs without a thought is no worse off than before.
+   - Three places to sell (CLUBSP.slot): the Shirt, the Ad Boards and the Ground's Name. Together at a steady price they bring a little less than the
+     ad boards alone did (CLUBM.ads): a club nobody looks after about breaks even at mid-table, and good deals, ideas and fundraising make the profit.
    - Whenever a place is free, three offers stand for it (clubSponsorOffers), one of each kind, from the seed and the year, so a reload shows the same:
      Steady, the same every season; Win Bonus, less, and an amount for each win; Big Finish, less, and an amount for the top half, more for the
      top three. Each runs 1 to 3 seasons and is fixed as it is signed: a long one is safe if you go down and cheap if you go up.
@@ -25363,7 +25363,7 @@ function clubMoneySettle(job) {
    while a place is free, hag { y, slot+offer: 1 (yes), 0 (no, it stands), -1 (gone) with the ask }.
    ========================================================= */
 const CLUBSP = {
-  slot:{ shirt:2.5, boards:2, ground:1 },              // a season at the steady price, in W (5.5 between them: CLUBM.ads)
+  slot:{ shirt:1.9, boards:1.6, ground:0.8 },         // a season at the steady price, in W: 4.3 between them, less than the ad boards alone brought (CLUBM.ads), so signing well, ideas and fundraising make the rest
   kind:{ steady:[1, 0], win:[0.6, 0.95], finish:[0.7, 0.4] },   // of that price: every season; the bonus (win: for winning every game; finish: the top half, CLUBSP.top times it in the top three)
   top:2, spread:[0.92, 1.08], rep:0.04,              // the top three's part of a finish bonus; how far offers differ; more for each level of reputation
   ask:[[0.1, 0.75, 0], [0.2, 0.5, 0.5], [0.35, 0.25, 1]],       // haggling: how much more, the chance of a yes, the chance that a no is the end of it
@@ -26354,8 +26354,8 @@ function clubAskClean(job, c) {
    ========================================================= */
 const CLUBE = {
   rest:3, gap:4,
-  ideas:{ bar:{ gain:0.16 }, raffle:{ gain:0.11 }, reunion:{ gain:0.05, mood:1 }, free:{ gain:-0.08, crowd:1.12, mood:1 }, show:{ gain:0.24, mood:-1 } },   // money in W; crowd: times the tickets' (never past the ground); mood: the squad's for that game, as a dilemma's
-  funds:{ quiz:{ gain:0.3 }, run:{ gain:0.55, tired:3 }, auction:{ gain:[-0.1, 1.1] } },   // tired: how many of your seven it leaves Tired
+  ideas:{ bar:{ gain:0.1 }, raffle:{ gain:0.07 }, reunion:{ gain:0.03, mood:1 }, free:{ gain:-0.08, crowd:1.12, mood:1 }, show:{ gain:0.15, mood:-1 } },   // money in W; crowd: times the tickets' (never past the ground); mood: the squad's for that game, as a dilemma's
+  funds:{ quiz:{ gain:0.2 }, run:{ gain:0.35, tired:3 }, auction:{ gain:[-0.1, 0.7] } },   // tired: how many of your seven it leaves Tired
 };
 const CLUB_IDEAS = Object.keys(CLUBE.ideas), CLUB_FUNDS = Object.keys(CLUBE.funds);
 const clubEventsWhy = job => (clubMoneyBand(job) !== 'full' || !clubPriced(job) ? 'none' : job.stage !== 'tests' ? 'stage' : '');
