@@ -999,7 +999,7 @@ body:has(#m-pause.cam-preview:not([hidden])) :is(#controls,#b-pause,#banner,.hc,
 .hz-head{flex:none;flex-wrap:nowrap;align-items:center}
 .hz-head > div:first-child{flex:1 1 0;min-width:0}
 .hz-head .eyebrow,.hz-head h2.title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-:root:lang(ja) .hz-head h2.title{padding-bottom:.17em;margin-bottom:-.17em}   /* a club's name stays in small letters in Japanese, and the box cut the tail of a g */
+:root:lang(ja) .hz-head h2.title{overflow:clip visible}   /* a club's name stays in small letters in Japanese, and the box cut the tail of a g */
 #hz-auto.on{border-color:var(--chalk-dim)}
 #hz-auto.on::before{content:"";display:inline-block;width:5px;height:10px;margin:0 8px 3px 1px;border:solid var(--fresh);border-width:0 2.4px 2.4px 0;transform:rotate(45deg);vertical-align:middle}   /* the seven is Pick For Me's own: a tick */
 .hz-pitch{position:relative;flex:1 1 auto;min-height:120px;max-height:330px;border-radius:8px;overflow:hidden;
