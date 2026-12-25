@@ -3593,7 +3593,6 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 @media (max-width:539px){ .wk-tix{gap:6px} .wk-price{padding:8px 6px} .wk-tl{flex-direction:column;align-items:flex-start;justify-content:center} }
 @media (orientation:portrait) and (max-width:700px){ .cm-close .cb-desk{grid-template-columns:repeat(2,minmax(0,1fr))} }
 @media (orientation:landscape) and (min-width:701px){ #s-club-money .head{flex-wrap:nowrap} }
-@media (orientation:landscape) and (min-height:341px) and (max-height:380px){ #s-club-money .head .title{font-size:38px} }   /* 667x375: the wage limit's rule takes three lines in French and Italian, and the column ran 4px past the screen (25 Dec 2026) */
 @media (max-width:539px){ .wk-look{grid-template-columns:1fr} .wk-two{flex:none;height:92px} }
 @media (orientation:landscape) and (max-height:380px) and (min-width:540px){ .wk-line{padding:2px 0;font-size:12px;line-height:1.05} .wk-head b{font-size:17px} }
 @media (orientation:landscape) and (max-height:340px) and (min-width:540px){   /* 568x320: the list gives its width to the side, so the buttons are always on the screen */
