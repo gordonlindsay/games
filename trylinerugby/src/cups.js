@@ -220,7 +220,7 @@ function cupRecord(c, r) {
   }));
   c.round = c.results.length;
   cupSettle(c);
-  if (cupDone(c) && cupWinner(c) === c.user && typeof lockerEvent === 'function') lockerEvent(c.id);
+  if (cupDone(c) && cupWinner(c) === c.user && typeof lockerEvent === 'function') lockerEvent(c.id, c.id === 'tour' && cupSeries(c, k)[c.user] > c.fixtures.length/2);   // a tour won before its last Test keeps its medal, whatever the last came to
   return true;
 }
 function cupDone(c) { return !!c && c.results.length === c.fixtures.length && !cupNext(c, c.results.length); }

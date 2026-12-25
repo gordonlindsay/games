@@ -181,7 +181,7 @@ const HC_TALK_LINES = { spill:K_('That went down badly with the squad.'), twice:
   wordNone:K_('{0} just nods.'), wordTwice:K_('A second quiet word in a row counts for half.') };
 let hcHush = false;                                    // Skip Ahead under way: the steps' saves stand down, and it saves once a year
 const hcSave = () => { if (!hcHush) save(); };
-const hcLocker = id => { if (typeof lockerEvent === 'function') lockerEvent(id); };
+const hcLocker = id => { if (typeof lockerEvent === 'function') lockerEvent(id, true); };   // a season's, never one match's
 
 /* ---------- the job ---------- */
 const hcCat = hc => (hc && hc.cat === 'women' ? 'women' : 'men');

@@ -20862,7 +20862,7 @@ function cupRecord(c, r) {
   }));
   c.round = c.results.length;
   cupSettle(c);
-  if (cupDone(c) && cupWinner(c) === c.user && typeof lockerEvent === 'function') lockerEvent(c.id);
+  if (cupDone(c) && cupWinner(c) === c.user && typeof lockerEvent === 'function') lockerEvent(c.id, c.id === 'tour' && cupSeries(c, k)[c.user] > c.fixtures.length/2);   // a tour won before its last Test keeps its medal, whatever the last came to
   return true;
 }
 function cupDone(c) { return !!c && c.results.length === c.fixtures.length && !cupNext(c, c.results.length); }
@@ -21099,7 +21099,7 @@ const CAREER_CUP_PHASE = { county:'county', cup:'euro', intl:'world', tour:'tour
 /* A medal (the Locker). The career's own: his first call-up ('callup'), a transfer ('transfer') and a Triple Crown ('triple', as it is
    banked: the cups engine tells the Locker of one in Championship mode only). A cup he wins ('euro', 'world', 'tour') is the cups
    engine's to tell (cupRecord, in Championship mode and in a career alike), never the career's, so it is never counted twice. */
-const careerLocker = id => { if (typeof lockerEvent === 'function') lockerEvent(id); };
+const careerLocker = id => { if (typeof lockerEvent === 'function') lockerEvent(id, id !== 'triple'); };   // a call-up and a move are his own; a Triple Crown needs the win that finished it
 
 /* ---------- skills ---------- */
 function careerSkills() {                            // [key, label]: the team abilities, plus Stamina while the teams don't have it yet
@@ -23625,7 +23625,7 @@ const HC_TALK_LINES = { spill:K_('That went down badly with the squad.'), twice:
   wordNone:K_('{0} just nods.'), wordTwice:K_('A second quiet word in a row counts for half.') };
 let hcHush = false;                                    // Skip Ahead under way: the steps' saves stand down, and it saves once a year
 const hcSave = () => { if (!hcHush) save(); };
-const hcLocker = id => { if (typeof lockerEvent === 'function') lockerEvent(id); };
+const hcLocker = id => { if (typeof lockerEvent === 'function') lockerEvent(id, true); };   // a season's, never one match's
 
 /* ---------- the job ---------- */
 const hcCat = hc => (hc && hc.cat === 'women' ? 'women' : 'men');
@@ -28770,18 +28770,25 @@ function lockerMatch() {
   };
   const ids = Object.keys(done).filter(id => done[id]);
   for (const id of ids) lockerAdd(id);
-  if (M.champ && champ && champ.round >= 5 && standings(champ)[0].i === champ.user && lockerEvent('champ')) ids.push('champ');   // the Championship's own league win
+  if (M.champ && champ && champ.round >= 5 && standings(champ)[0].i === champ.user && lockerEvent('champ', lockerSafe(champ))) ids.push('champ');   // the Championship's own league win
   save();
   return ids;
 }
 /* Another part of the game says a moment happened: true when it counted. Callers outside this file use
    typeof lockerEvent === 'function' && lockerEvent(id). */
+/* A Championship won already: still yours had its last match been lost by fifty with four tries against. */
+function lockerSafe(c) {
+  const me = c.user, last = c.results[c.results.length - 1] || [], k = last.findIndex(r => r.h === me || r.a === me);
+  if (k < 0) return false;
+  const home = last[k].h === me, lost = { ...last[k], hs:home ? 0 : 50, as:home ? 50 : 0, ht:home ? 0 : 8, at:home ? 8 : 0 };
+  return standings({ ...c, results:[...c.results.slice(0, -1), last.map((r, i) => (i === k ? lost : r))] })[0].i === me;
+}
 const lockerHeard = [];                                  // the last events heard, newest last (tools/cups.mjs reads it); never saved
-function lockerEvent(id) {
+function lockerEvent(id, safe = false) {                 // safe: not won by the match just played, whatever that came to
   const f = LOCKER_EVENTS[id];
   if (f) { lockerHeard.push(id); if (lockerHeard.length > 20) lockerHeard.shift(); }
   if (!f || practice) return false;
-  if (M && M.skipped && !M.skipped.ahead) return false;    // skipped to full time without the lead: the computer won it (src/skip-time.js)
+  if (M && M.skipped && !M.skipped.ahead && !M.hc && !safe) return false;   // skipped to full time without the lead: the computer won it (src/skip-time.js). A coach's title is the coach's however a game was played, as with Instant
   if (M && M.arcade && !M.demo && !M.auto) { lockerFrom(); const ev = M.lockerEv || (M.lockerEv = []); if (ev.includes(f)) return false; ev.push(f); }   // once a match for one medal
   lockerAdd(f);
   save();
@@ -43130,7 +43137,8 @@ function cupEntryHtml(e, i, tag) {
    Nothing personal comes of the computer's play. What you had done yourself by then counts, and nothing after it:
    - the records and the medals for a match's feats are read from M.skipped, taken as the skip begins (matchBests, lockerMatch);
    - the ones that need the result (Clean Sheet, Comeback, the Golden Try, a 0-0 or a 7-7) are not given;
-   - a competition's medal (lockerEvent) is given only if you were ahead when you skipped, as then the lead was yours;
+   - a competition's medal (lockerEvent) is given if you were ahead when you skipped, as then the lead was yours, or if it was won already
+     whatever this match came to (lockerSafe); a coach's always, as with Instant;
    - your career player's tries, tackles, goals, passes and metres stop there, and so do the skills they earn;
    - the Kids level does not move (kidsAdapt), and it is not a match finished for the Your Ball sign;
    - a Head Coach match skipped in its first half counts for the squad's growth as one watched, not one played (hcRecordResult). */
@@ -53970,7 +53978,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
   native:{ on:nativeOn, plugin:nativePlugin, call:nativeCall, boot:nativeBoot, start:nativeStart, webOnly:nativeWebOnly, bars:nativeBars, saved:nativeSaved, mirror:nativeMirror, late:nativeLate, putBack:nativePutBack, isSave:nativeIsSave, buzz:nativeBuzz, back:nativeBack, state:() => nativeApp },
   store:{ has:storeHas, teamFree:storeTeamFree, freeKeys:storeFreeKeys, FREE_LEAGUE:STORE_FREE_LEAGUE, fan:storeFan, fanClub:storeFanClub, gate:storeGate, live:storeLive, native:storeNative, tier:storeTier, setNative:v => { storeNativeHook = v; }, setTier:v => { storeTierHook = v; }, setBackend:b => { storeUse = b; }, backend:storeBackend, stub:storeStub, api:storeApi, plugin:storePlugin, valid:storeValid, offers:storeOffers, offered:storeOffered, seasonFree:storeSeasonFree, importOn:storeImportOn, setImport:v => { storeImportHook = v; }, grant:storeGrant, clean:cleanStore, bought:() => storeBought, setBought:v => { storeBought = v; }, prices:() => storePrices, setPrices:v => { storePrices = v; }, setAsked:v => { storeAsked = !!v; }, unpriced:storeUnpriced, revoke:storeRevoke, keep:storeKeep, why:storeWhy, start:storeStart, started:() => storeStarted, setStarted:v => { storeStarted = v; }, first:storeFirst, homeTeam:storeHomeTeam, homePool:storeHomePool, teamOf:storeTeamOf, shareLine:storeShareLine, ids:storeIds, render:storeRender, teamsRender:storeTeamsRender, mark:storeMark, refresh:storeRefresh, open:storeOpen, close:storeClose, back:storeBack, ui:() => storeUi, cardRender:storeCardRender, buyAsk:storeBuyAsk, buy:storeBuy, restoreAsk:storeRestoreAsk, restore:storeRestore, leave:storeLeave, openUrl:storeOpenUrl, appLink:storeAppLink, fanOwned:storeFanOwned, crest:storeCrest, shield:storeShield, theme:storeTheme, contrast:storeContrast, wallName:storeWallName, wallMail:storeWallMail, wallAsk:storeWallAsk, wallStep:storeWallStep, wallGo:storeWallGo, wallClose:storeWallClose, wall:() => storeWallUi, MAIL:STORE_MAIL, FAN_CLUBS, FULL:STORE_FULL, FULL_HAS:STORE_FULL_HAS, LINKS:STORE_LINKS, WEB_TIER:STORE_WEB_TIER, IMPORT:STORE_IMPORT, MSG:STORE_MSG, NAMES:STORE_NAMES, LINE:STORE_LINE },
   awards:{pressFace,pressHair,pressShirt,collect:collectPress,bookmark:bookmarkStory,event:pressEvent,credit:pressCredit,press:careerPress,html:pressHTML,text:pressText,say:pressSay,all:ACH,read:readRecords,values:()=>records,match:matchBests,carry:measureCarry,career:careerBests,panel:awardPanel},
-  locker:{ heard:lockerHeard, FEATS:LOCKER_FEATS, TIERS:LOCKER_TIERS, MEDALS:LOCKER_MEDALS, EVENTS:LOCKER_EVENTS, BALLS:LOCKER_BALLS, BOOTS:LOCKER_BOOTS, RAINBOW:LOCKER_RAINBOW, LEGENDS, state:() => locker, set:v => { locker = v; }, fresh:lockerFresh, clean:cleanLocker, saved:lockerSaved, tier:lockerTier, tiers:lockerTiers, count:lockerCount, next:lockerNext, golds:lockerGolds, has:lockerHas, source:lockerSource, legends:lockerLegends, event:lockerEvent, match:lockerMatch, drill:lockerDrill, flush:lockerFlush, dirty:() => lockerDirty, tally:lockerTally, half:lockerHalf, counts:lockerCounts, side:lockerSide, news:lockerNews, isNew:lockerNew, seen:lockerSeen, markSeen:lockerMarkSeen, pick:lockerPick, ball:lockerBall, boots:lockerBoots, ballFill:lockerBallFill, feet:lockerFeet, open:lockerOpen, render:renderLocker, setTab:lockerSetTab, tab:() => lockerTab, home:lockerHome, card:lockerCard, swatch:lockerSwatch, kit:kitOf, finishMatch, showBreak, fanAward:lockerFanAward, fanDrop:lockerFanDrop, fanHeld:lockerFanHeld, fanClubs:lockerFanClubs, fanHtml:lockerFanHtml, fanCabinet:lockerFanCabinet, cup:lockerCup },
+  locker:{ heard:lockerHeard, safe:lockerSafe, FEATS:LOCKER_FEATS, TIERS:LOCKER_TIERS, MEDALS:LOCKER_MEDALS, EVENTS:LOCKER_EVENTS, BALLS:LOCKER_BALLS, BOOTS:LOCKER_BOOTS, RAINBOW:LOCKER_RAINBOW, LEGENDS, state:() => locker, set:v => { locker = v; }, fresh:lockerFresh, clean:cleanLocker, saved:lockerSaved, tier:lockerTier, tiers:lockerTiers, count:lockerCount, next:lockerNext, golds:lockerGolds, has:lockerHas, source:lockerSource, legends:lockerLegends, event:lockerEvent, match:lockerMatch, drill:lockerDrill, flush:lockerFlush, dirty:() => lockerDirty, tally:lockerTally, half:lockerHalf, counts:lockerCounts, side:lockerSide, news:lockerNews, isNew:lockerNew, seen:lockerSeen, markSeen:lockerMarkSeen, pick:lockerPick, ball:lockerBall, boots:lockerBoots, ballFill:lockerBallFill, feet:lockerFeet, open:lockerOpen, render:renderLocker, setTab:lockerSetTab, tab:() => lockerTab, home:lockerHome, card:lockerCard, swatch:lockerSwatch, kit:kitOf, finishMatch, showBreak, fanAward:lockerFanAward, fanDrop:lockerFanDrop, fanHeld:lockerFanHeld, fanClubs:lockerFanClubs, fanHtml:lockerFanHtml, fanCabinet:lockerFanCabinet, cup:lockerCup },
   home:{ STEPS:HOME_STEPS, step:() => homeStep, open:homeOpen, back:homeBack, show:homeShow, first:homeFirst, render:renderHome, under:homeUnder, contLine:homeContinueLine, careerFix:homeCareerFix, line:homeLine, chunks:homeChunks, cabinet:homeCabinet, fit:homeFit, notesFit:homeNotesFit, noteSet:homeNoteSet, game:homeGame, tab:() => homeTab, tabPick:homeTabPick, tabOf:homeTabOf, panel:homePanel, boxGo:homeBoxGo, my:myHome, myOpen:myClubOpen, PLAIN:MY_PLAIN,
     link:{ find:linkFind, read:linkRead, boot:linkBoot, ask:linkAsk, close:linkClose, card:() => linkCard, pending:() => linkPending, setPending:v => { linkPending = v; } },
     form:{ KEEP:FORM_KEEP, LAST:FORM_LAST, MAX:FORM_MAX, of:formOf, key:formKey, clean:cleanForm, match:formMatch, get:() => formRec, set:v => { formRec = v; } }, fanMine:storeFanMine, champ:champHome, champPick, comps:champComps, tier:() => homeTier, setTier:v => { homeTier = v; }, myClub:myClubTeam, myNat:myNatTeam, leagueLine:myLeagueLine, recordLine:myRecordLine, ratedStars, myFind:myClubFind, myPool, myIs, myPick, teamDefault, importHome, importOffer, importShown, importCommit, ring:setFocus },

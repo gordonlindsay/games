@@ -12,7 +12,8 @@
    Nothing personal comes of the computer's play. What you had done yourself by then counts, and nothing after it:
    - the records and the medals for a match's feats are read from M.skipped, taken as the skip begins (matchBests, lockerMatch);
    - the ones that need the result (Clean Sheet, Comeback, the Golden Try, a 0-0 or a 7-7) are not given;
-   - a competition's medal (lockerEvent) is given only if you were ahead when you skipped, as then the lead was yours;
+   - a competition's medal (lockerEvent) is given if you were ahead when you skipped, as then the lead was yours, or if it was won already
+     whatever this match came to (lockerSafe); a coach's always, as with Instant;
    - your career player's tries, tackles, goals, passes and metres stop there, and so do the skills they earn;
    - the Kids level does not move (kidsAdapt), and it is not a match finished for the Your Ball sign;
    - a Head Coach match skipped in its first half counts for the squad's growth as one watched, not one played (hcRecordResult). */
