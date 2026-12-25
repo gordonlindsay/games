@@ -179,7 +179,7 @@ const offers = j => C.SLOTS.flatMap(s => C.sponsorOffers(j, s));
 
 // 10. the screens
 {
-  let j = fresh(81); C.hubOpen(); ok(/id="cb-sponsors"[\s\S]*?>3 to Sign</.test($('cb-card').innerHTML) && /id="cb-tix"[\s\S]*?>Pick an Idea</.test($('cb-card').innerHTML), 'the club\'s page: 3 to Sign, and Pick an Idea');
+  let j = fresh(81); C.hubOpen(); ok(/cb-tile cm-going" id="cb-sponsors"/.test($('cb-card').innerHTML), 'in yellow while there are places to sign'); H.skipOpen(); ok(/left free goes to its Steady offer/.test($('hf-line').textContent), 'and Skip Ahead says what becomes of them'); C.hubOpen(); ok(/id="cb-sponsors"[\s\S]*?>3 to Sign</.test($('cb-card').innerHTML) && /id="cb-tix"[\s\S]*?>Pick an Idea</.test($('cb-card').innerHTML), 'the club\'s page: 3 to Sign, and Pick an Idea');
   C.sponsorsOpen(); ok(!$('s-club-sponsors').hidden && ($('sp-list').innerHTML.match(/sp-row/g) || []).length === 3 && ($('sp-side').innerHTML.match(/data-ask=/g) || []).length === 3 && /75% chance/.test(text('sp-side')), 'three offers, and Ask for More with its odds');
   C.sponsorsPick('shirt1'); const r = C.sponsorsAsk(0), y = C.sponsorOffers(j, 'shirt').find(o => o.id === 'shirt1').hag; ok(r && new RegExp(y === 1 ? 'They said yes: \\+10%' : 'They said no').test(text('sp-side')) && !/data-ask=/.test($('sp-side').innerHTML), 'the answer in the asks\' place');
   now += 5000; ok(C.sponsorsGo() === false && /Tap Again to Sign/.test(text('sp-side')) && !C.sponsorOf(j, 'shirt') && C.sponsorsGo() === true && C.sponsorOf(j, 'shirt') && !/sp-go/.test($('sp-side').innerHTML), 'Sign asks again, then it is done'); ok(/has signed\./.test(text('sp-side')), 'and said on the card');

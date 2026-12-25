@@ -225,7 +225,7 @@ function clubDeskHtml(job, at = 'cb') {
   return `<div class="cb-desk">${tile('money', T_('Money'), clubCoin(job.funds), job.funds < 0 ? ' red' : '', moved ? also(clubMoneySigned(moved), moved < 0 ? ' down' : '', (close ? T_('Previous Season') : T_('This Season')) + ' ' + clubMoneySigned(moved)) : '')}`
     + tile('deals', T_('Contracts'), esc(going ? TN_(going, '{0} Leaving', '{0} Leaving##players') : end ? TN_(end, '{0} Ending', '{0} Ending##contracts') : TN_(job.pool.length, '{0} Player', '{0} Players')), going ? ' cm-going' : '')
     + tile('market', T_('Transfers'), esc(mkWhen(job)), '', bids ? also(TN_(bids, '{0} Bid', '{0} Bids##for your players')) : '')
-    + (!close && clubMoneyBand(job) === 'full' ? tile('tix', T_('Match Day'), esc(evStand(job))) : '') + tile('sponsors', T_('Sponsors'), spStand(job)) + tile('works', T_('Staff & Ground##a tile'), esc(ready.length ? T_('Finished: {0}', T_(WK_NAMES[ready[0]])) : !sites.length ? T_('Reputation') + ' ' + clubRep(job, true) + '/5' : soon > clubYourGames(job).length - clubGames(job) ? T_('Building##under way') : TN_(soon, 'Building: {0} Game Left', 'Building: {0} Games Left'))) + '</div>';
+    + (!close && clubMoneyBand(job) === 'full' ? tile('tix', T_('Match Day'), esc(evStand(job))) : '') + tile('sponsors', T_('Sponsors'), spStand(job), clubSponsorsWhy(job) || !CLUB_SLOTS.some(s => !clubSponsorOf(job, s)) ? '' : ' cm-going') + tile('works', T_('Staff & Ground##a tile'), esc(ready.length ? T_('Finished: {0}', T_(WK_NAMES[ready[0]])) : !sites.length ? T_('Reputation') + ' ' + clubRep(job, true) + '/5' : soon > clubYourGames(job).length - clubGames(job) ? T_('Building##under way') : TN_(soon, 'Building: {0} Game Left', 'Building: {0} Games Left'))) + '</div>';
 }
 const CLUB_DESK = { money:() => clubMoneyShow(), deals:() => clubDealsOpen(), market:() => clubMarketOpen(), tix:() => clubWorksOpen('tix'), sponsors:() => clubSponsorsOpen(), works:() => clubWorksOpen() };
 /* A controller among the tiles: along the row, then the row above or below, the one over or under it. Past the edge, the usual way (navMove). The last
@@ -366,7 +366,8 @@ let cbRun = null;                                      // Automatic under way, a
 function renderClubSkip() {
   const job = clubJob, both = clubLinked(), nat = both && clubNationDue(), hc = nat ? headCoach : job, f = hcAhead(hc);
   $('hf-eyebrow').textContent = hcEyebrow(job);
-  $('hf-line').textContent = T_('Pick For Me picks and Instant plays every game.');
+  const free = !nat && clubHasMoney(job) && !clubSponsorsWhy(job) && CLUB_SLOTS.some(s => !clubSponsorOf(job, s));   // the season's first game takes the choice away (clubSponsorsFill), so it is said before the tap (the owner, 25 Dec 2026: "I wasn't involved in signing anything or anyone")
+  $('hf-line').textContent = T_('Pick For Me picks and Instant plays every game.') + (free ? ' ' + T_('A sponsor’s place left free goes to its Steady offer.') : '');
   hkSkipCards([{ id:'next', to:'game', name:nat ? T_('Next Test') : T_('Next Game##the next league game'), say:!f ? T_('Pick For Me picks the squad and the first Test is played.') : hkSkipNext(f), chips:[] },
     { id:'auto', to:'auto', name:T_('Automatic##skip ahead'), say:T_('Plays on by itself and stops when it needs you.'), chips:[T_('Dilemmas##what Automatic stops for'), ...(clubHasMoney(job) && mkOpens(job) ? [T_('Transfers')] : []), ...(both ? [T_('Squad Day')] : []), T_('Season’s End##what Automatic stops for')] }], storeClubFree());
 }

@@ -2696,6 +2696,7 @@ LANG_WORDS.es = {
   "Sponsors a Season":"Patrocinio por temporada",
   "{0} a Win":"{0} por victoria",
   "{0} for Top Half":"{0} en la mitad alta",
+  "A sponsor’s place left free goes to its Steady offer.":"Un espacio de patrocinio sin firmar pasa a su oferta Fijo.",
   "Nobody signed here yet.":"Nadie ha firmado aquí todavía.",
   "Sponsors sign between the season’s end and the first game.":"Los patrocinadores firman entre el final de la temporada y el primer partido.",
   "Top Three":"Tres primeros",

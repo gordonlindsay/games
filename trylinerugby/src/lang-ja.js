@@ -2696,6 +2696,7 @@ LANG_WORDS.ja = {
   "Sponsors a Season":"スポンサー（年）",
   "{0} a Win":"1勝 {0}",
   "{0} for Top Half":"上位半分 {0}",
+  "A sponsor’s place left free goes to its Steady offer.":"空いているスポンサー枠は「定額」の契約になります。",
   "Nobody signed here yet.":"まだ契約はありません。",
   "Sponsors sign between the season’s end and the first game.":"スポンサー契約はシーズン終了から初戦までの間に結べます。",
   "Top Three":"上位3位",

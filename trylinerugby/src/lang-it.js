@@ -2696,6 +2696,7 @@ LANG_WORDS.it = {
   "Sponsors a Season":"Sponsor a stagione",
   "{0} a Win":"{0} a vittoria",
   "{0} for Top Half":"{0} nella metà alta",
+  "A sponsor’s place left free goes to its Steady offer.":"Uno spazio sponsor lasciato libero va alla sua offerta Fisso.",
   "Nobody signed here yet.":"Qui non ha ancora firmato nessuno.",
   "Sponsors sign between the season’s end and the first game.":"Gli sponsor firmano tra la fine della stagione e la prima partita.",
   "Top Three":"Prime tre",
