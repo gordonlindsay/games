@@ -24969,24 +24969,25 @@ function clubMoneyGame(job, f) {
   const i = clubLevel(job), W = clubUnit(job, i), games = clubYourGames(job), n = games.length, k = games.findIndex(g => g.r === f.round);
   if (k < 0) return;
   const homes = games.filter(g => g.p[0] === job.id), h = homes.findIndex(g => g.r === f.round);
+  clubSponsorsFill(job);                               // a place still free as the season starts (src/club-sponsors.js)
   if (h >= 0) {
     const size = job.chain[i].ids.length, place = clubGames(job) ? clubPlaceNow(job, i) : 0;
     const take = clubTixTake(job, clubCrowd(place, size));   // the crowd, never more than the ground holds (Club 6), at the ticket price
     clubBook(job, 'gate', clubShare(CLUBM.gate*W, h, homes.length)*take);
-    clubBook(job, 'ads', clubShare(clubAds(job), h, homes.length));
+    clubSponsorPay(job, h, homes.length);
   }
   clubBook(job, 'wages', clubShare(clubBill(job), k, n));
   clubBook(job, 'staff', clubShare(clubStaffPay(job), k, n));
   clubBook(job, 'upkeep', clubShare(clubUpkeep(job), k, n));
 }
 /* The money as the season will end: the funds now and the prize money for the place (the season's end screen, before Continue). */
-const clubMoneyEndFunds = (job, out) => job.funds + (clubBooks(job) ? clubPrize(job, out.i, out.place, out.n) : 0);
+const clubMoneyEndFunds = (job, out) => job.funds + (clubBooks(job) ? clubPrize(job, out.i, out.place, out.n) + clubSponsorEnd(job, out.place, out.n) : 0);
 /* In the red at the season's end: the full game only, and never the season a save from before club money was in the middle of (part 2). */
 const clubRed = (job, out) => clubMoneyBand(job) === 'full' && job.part !== 2 && clubMoneyEndFunds(job, out) < 0;
 /* The season's end (clubAdvance): the prize money booked, the ledger kept as last season's (with the money it ended on), a new one open.
    A season with no money (opened on Kids or Minis) leaves no last season: an older one's lines were never this one's. */
 function clubMoneyClose(job, out) {
-  if (clubBooks(job)) clubBook(job, 'prize', clubPrize(job, out.i, out.place, out.n));
+  if (clubBooks(job)) { clubBook(job, 'prize', clubPrize(job, out.i, out.place, out.n)); clubBook(job, 'ads', clubSponsorEnd(job, out.place, out.n)); }
   job.last = clubBooks(job) ? { ...job.ledger, end:job.funds, year:out.year, ...(job.part ? { part:true } : null) } : null;
   delete job.part;
   job.ledger = clubLedgerNew();
@@ -24996,7 +24997,7 @@ function clubMoneyClose(job, out) {
    the red (about 1 in 40, bottom-two finishes, which are a strike anyway). Nothing booked, no last season. */
 const clubMoneyStart = job => { const W = clubUnit(job); return Math.round(CLUBM.start*W + Math.max(0, clubBill(job) - CLUBM.squad*W)); };
 function clubMoneyNew(job) {
-  job.ledger = clubLedgerNew(); job.last = null; delete job.part; delete job.auto; delete job.band; delete job.kept; delete job.market; delete job.mid; delete job.ex; clubWorksNew(job);
+  job.ledger = clubLedgerNew(); job.last = null; delete job.part; delete job.auto; delete job.band; delete job.kept; delete job.market; delete job.mid; delete job.ex; delete job.deals; delete job.hag; clubWorksNew(job);
   for (const m of job.pool) clubContract(job, m, null);
   job.funds = clubMoneyStart(job);
 }
@@ -25201,6 +25202,7 @@ function clubMoneyClean(job, c, raw) {
   if (['none', 'simple', 'full'].includes(c.band)) job.band = c.band;   // nothing there: clubMoneySettle, once the profile is read
   if (c.band === 'simple' && typeof c.kept === 'number' && int(c.kept, -CLUBM.most, CLUBM.most) != null) job.kept = int(c.kept, -CLUBM.most, CLUBM.most);
   clubWorksClean(job, c);                              // the staff and the ground (Club 6)
+  clubSponsorsClean(job, c);                           // the sponsors (src/club-sponsors.js)
   job.ledger = c.ledger && typeof c.ledger === 'object' ? led(c.ledger) : clubLedgerNew();
   const L = c.last && typeof c.last === 'object' && !Array.isArray(c.last) ? c.last : null;
   job.last = L ? { ...led(L), end:int(L.end, -CLUBM.most, CLUBM.most) ?? 0, year:int(L.year, 1, 9999) ?? Math.max(1, job.year - 1), ...(L.part === true ? { part:true } : null) } : null;
@@ -25222,6 +25224,90 @@ function clubMoneyClean(job, c, raw) {
 function clubMoneySettle(job) {
   if (!job || job.band || job.stage === 'sacked') return;
   clubMoneyTo(job, job.kids && job.stage !== 'close' ? 'none' : clubMoneyBase());
+}
+/* =========================================================
+   Club mode: sponsors to sign and haggle with (the owner, 25 Dec 2026: "Looks like ad revenue was automatically decided. I wasn't involved in
+   signing anything or anyone"). The rules only. Everything is in Ovals (src/club-money.js): never real money, never a real company (the names
+   are CLUB_BOARDS', invented), and nothing here reaches a match.
+
+   - Three places to sell (CLUBSP.slot): the Shirt, the Ad Boards and the Ground's Name. Together at a steady price they bring what the ad boards
+     alone did (CLUBM.ads), so a club that signs without a thought is no worse off than before.
+   - Whenever a place is free, three offers stand for it (clubSponsorOffers), one of each kind, from the seed and the year, so a reload shows the same:
+     Steady, the same every season; Win Bonus, less, and an amount for each win; Big Finish, less, and an amount for the top half, more for the
+     top three. Each runs 1 to 3 seasons and is fixed as it is signed: a long one is safe if you go down and cheap if you go up.
+   - What they offer grows with the league (W), the commercial manager, the club's reputation and, on the boards, the boards there are.
+   - Haggle (clubHaggle): once an offer, for 10, 20 or 35 per cent more, the odds said first. A no to 10 leaves the offer as it was; a no to more and
+     they may walk away. Drawn from the seed, so a reload never asks twice. One offer always stays, so nobody is left with none.
+   - Signed at any time from the season's end to its first game (clubSponsorsWhy). A place still free as that game kicks off goes to the Steady
+     offer for a season (clubSponsorsFill): so do Skip Ahead's, and those of a club with nobody looking.
+   - Paid (clubSponsorPay) over the home games; a win's bonus as it is won, home or away; a finish with the prize money. All in the ledger's Sponsors.
+   The save: deals { shirt|boards|ground: { n (whose name), k (the kind), v, b (a season's money, and the bonus), to (the last season of it) } } and,
+   while a place is free, hag { y, slot+offer: 1 (yes), 0 (no, it stands), -1 (gone) with the ask }.
+   ========================================================= */
+const CLUBSP = {
+  slot:{ shirt:2.5, boards:2, ground:1 },              // a season at the steady price, in W (5.5 between them: CLUBM.ads)
+  kind:{ steady:[1, 0], win:[0.6, 0.95], finish:[0.7, 0.4] },   // of that price: every season; the bonus (win: for winning every game; finish: the top half, CLUBSP.top times it in the top three)
+  top:2, spread:[0.92, 1.08], rep:0.04,              // the top three's part of a finish bonus; how far offers differ; more for each level of reputation
+  ask:[[0.1, 0.75, 0], [0.2, 0.5, 0.5], [0.35, 0.25, 1]],       // haggling: how much more, the chance of a yes, the chance that a no is the end of it
+};
+const CLUB_SLOTS = ['shirt', 'boards', 'ground'], CLUB_KINDS = ['steady', 'win', 'finish'];
+const clubSponsorOn = job => clubBooks(job);
+const clubSponsorOf = (job, slot) => { const d = (job.deals || {})[slot]; return d && d.to >= job.year ? d : null; };   // under contract this season (in the close season, the one to come)
+/* Why nothing can be signed, or '': 'none' (no money), 'stage' (the season is under way or over). */
+const clubSponsorsWhy = job => (!clubHasMoney(job) ? 'none' : job.stage === 'close' || (job.stage === 'tests' && !clubGames(job) && !job.live) ? '' : 'stage');
+const clubSponsorBase = (job, slot) => CLUBSP.slot[slot]*clubUnit(job)*CLUBW.ads[clubLv(job, 'co') - 1]*(1 + CLUBSP.rep*(clubRep(job, true) - 1))*(slot === 'boards' ? clubBoardsNow(job)/clubBoardsN(clubLevel(job)) : 1);
+const clubSponsorRound = v => (v < 1000 ? Math.round(v/10)*10 : Math.round(v/50)*50);
+/* A free place's offers: [{ id, slot, k, n, v, b (a win's; or the top half's), top (the top three's), years, hag (undefined, 1, 0), ask }], those who walked away left out. */
+function clubSponsorOffers(job, slot) {
+  if (clubSponsorOf(job, slot) || clubYour(job) < 0) return [];
+  const R = driftRng(clubSeedFor(job.seed, job.year, 91, CLUB_SLOTS.indexOf(slot), 0)), base = clubSponsorBase(job, slot), games = Math.max(1, clubYourGames(job).length);
+  const names = CLUB_BOARDS.slice(); for (let j = names.length - 1; j > 0; j--) { const x = Math.floor(R()*(j + 1)); [names[j], names[x]] = [names[x], names[j]]; }
+  const own = new Set(CLUB_SLOTS.map(s => (clubSponsorOf(job, s) || {}).n)), free = names.filter(n => !own.has(n) && CLUB_BOARDS.indexOf(n) % 3 === CLUB_SLOTS.indexOf(slot));   // each place its own third of the names, so no one is at two
+  const H = job.hag && job.hag.y === job.year ? job.hag : {};
+  return CLUB_KINDS.map((k, i) => {
+    const by = CLUBSP.spread[0] + (CLUBSP.spread[1] - CLUBSP.spread[0])*R(), years = 1 + Math.floor(R()*3), h = H[slot + i], up = h && h[1] === 1 ? 1 + CLUBSP.ask[h[0]][0] : 1, at = q => clubSponsorRound(base*by*up*q);
+    const [v, b] = CLUBSP.kind[k]; return { id:slot + i, slot, k, n:free[i], v:at(v), b:k === 'win' ? Math.max(1, Math.round(base*by*up*b/games)) : k === 'finish' ? at(b) : 0, years, hag:h ? h[1] : null, ask:h ? h[0] : null };
+  }).filter(o => o.hag !== -1);
+}
+/* Ask an offer (id) for more, a (0 to 2: CLUBSP.ask): 1 yes, 0 no and it stands, -1 gone; null when it cannot be asked. The last one left never goes. */
+function clubHaggle(id, a) {
+  const job = clubJob, slot = CLUB_SLOTS.find(s => String(id).startsWith(s)), o = slot && !practice && job && !clubSponsorsWhy(job) ? clubSponsorOffers(job, slot).find(x => x.id === id) : null;
+  if (!o || o.hag != null || !CLUBSP.ask[a]) return null;
+  const R = driftRng(clubSeedFor(job.seed, job.year, 92, CLUB_SLOTS.indexOf(slot)*3 + CLUB_KINDS.indexOf(o.k), 0)), [, yes, go] = CLUBSP.ask[a], u = R(), w = R();   // one draw for every ask, so a smaller one is never refused where a bigger one was not
+  const r = u < yes ? 1 : w < go && clubSponsorOffers(job, slot).length > 1 ? -1 : 0;
+  job.hag = { ...(job.hag && job.hag.y === job.year ? job.hag : { y:job.year }), [id]:[a, r] };
+  save();
+  return r;
+}
+function clubSponsorSet(job, o, years = o.years) { job.deals = { ...job.deals, [o.slot]:{ n:o.n, k:o.k, v:o.v, b:o.b, to:job.year + years - 1 } }; }
+function clubSponsorSign(id) {
+  const job = clubJob, slot = CLUB_SLOTS.find(s => String(id).startsWith(s)), o = slot && !practice && job && !clubSponsorsWhy(job) ? clubSponsorOffers(job, slot).find(x => x.id === id) : null;
+  if (!o) return false;
+  clubSponsorSet(job, o); save();
+  return true;
+}
+/* As the season's first game is booked: what is still free, at the steady price for a season. */
+function clubSponsorsFill(job) {
+  for (const s of CLUB_SLOTS) if (!clubSponsorOf(job, s)) { const L = clubSponsorOffers(job, s), o = L.find(x => x.k === 'steady') || L[0]; if (o) clubSponsorSet(job, o, 1); }
+  delete job.hag;
+}
+/* A game's sponsors' money (clubMoneyGame): the h-th of the home games' share (h -1 away). A win's bonus is booked once it is known (clubSponsorWin). */
+function clubSponsorPay(job, h, homes) { if (h >= 0) clubBook(job, 'ads', CLUB_SLOTS.reduce((a, s) => { const d = clubSponsorOf(job, s); return a + (d ? clubShare(d.v, h, homes) : 0); }, 0)); }
+const clubSponsorBonus = (job, k) => CLUB_SLOTS.reduce((a, s) => { const d = clubSponsorOf(job, s); return a + (d && d.k === k ? d.b : 0); }, 0);
+const clubSponsorWin = job => { if (clubBooks(job)) clubBook(job, 'ads', clubSponsorBonus(job, 'win')); };
+/* The finish bonuses for a place of n. */
+const clubSponsorEnd = (job, place, n) => { const b = clubSponsorBonus(job, 'finish'); return Math.round(place <= 3 ? b*CLUBSP.top : place <= Math.floor(n/2) ? b : 0); };
+/* What the deals are likely to bring over a season at a place of n, for the forecast; a free place at its steady offer. */
+function clubSponsorGuess(job, place, n) {
+  const games = clubYourGames(job).length, wins = games*clamp(1 - (place - 0.5)/n, 0.1, 0.9);
+  return CLUB_SLOTS.reduce((a, s) => { const d = clubSponsorOf(job, s) || clubSponsorOffers(job, s)[0]; return a + (!d ? 0 : d.v + (d.k === 'win' ? d.b*wins : d.k === 'finish' ? (place <= 3 ? d.b*CLUBSP.top : place <= Math.floor(n/2) ? d.b : 0) : 0)); }, 0);
+}
+/* The save (clubMoneyClean). */
+function clubSponsorsClean(job, c) {
+  const D = c.deals && typeof c.deals === 'object' ? c.deals : {}, whole = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi, out = {};
+  for (const s of CLUB_SLOTS) { const d = D[s]; if (d && typeof d === 'object' && CLUB_BOARDS.includes(d.n) && CLUB_KINDS.includes(d.k) && whole(d.v, 0, CLUBM.most) && whole(d.b, 0, CLUBM.most) && whole(d.to, 1, job.year + 2)) out[s] = { n:d.n, k:d.k, v:d.v, b:d.b, to:d.to }; }
+  if (Object.keys(out).length) job.deals = out;
+  const H = c.hag; if (H && typeof H === 'object' && H.y === job.year) { const q = { y:job.year }; for (const s of CLUB_SLOTS) for (let i = 0; i < 3; i++) { const h = H[s + i]; if (Array.isArray(h) && whole(h[0], 0, 2) && whole(h[1], -1, 1)) q[s + i] = [h[0], h[1]]; } if (Object.keys(q).length > 1) job.hag = q; }
 }
 /* =========================================================
    Club mode, Club 5: the transfer market (the plan's PR 10 in docs/head-coach/ and its section 2 "Transfers", as the owner's answers of 21 to
@@ -25436,7 +25522,7 @@ function clubEndGuess(job, x = null) {
   const G = clubYourGames(job), g = job.stage === 'tests' ? clubGames(job) : 0, left = g ? 1 - g/G.length : 1, homes = clubHomes(job), home = g ? homes.filter(q => !job.mine[q.r]).length/Math.max(1, homes.length) : 1;
   const at = (rank + (n + 1)/2)/2, place = clamp(Math.round(g ? at + (clubPlaceNow(job, i) - at)*(1 - left) : at), 1, n);
   return job.funds - (x ? x.fee + x.wage*left : 0) - (clubBill(job, true) + Math.round(clubStaffPay(job)) + Math.round(clubUpkeep(job)))*left
-    + (clubUsual(job).gate*clubTixTake(job, clubCrowd(place, n)) + Math.round(clubAds(job)))*home + clubPrize(job, i, place, n);
+    + (clubUsual(job).gate*clubTixTake(job, clubCrowd(place, n)) + Math.round(clubSponsorGuess(job, place, n)))*home + clubPrize(job, i, place, n);
 }
 /* Would it likely end in the red: CLUBT.red W under nothing. The sums are close once the place is known; the place is the guess, so it is said
    seldom, and is then usually right. Over 3,088 second seasons across every starting club of eight leagues (23 Dec 2026) it was said of 16 and all 16
@@ -26482,6 +26568,7 @@ function clubAhead(job) {
 function clubRecordGame(job, f, res) {
   clubMoneyGame(job, f);                               // the gate, the boards and a share of the costs, the crowd as the game kicked off (src/club-money.js)
   clubRecord(job, f.round, res);
+  if ((f.home === 0 ? res.hs - res.as : res.as - res.hs) > 0) clubSponsorWin(job);   // a sponsor's win bonus
   job.round = f.round + 1;                             // the next game's call-ups are worked out after its knocks (hcRecord)
   clubScoutTick(job); clubSitesTick(job); clubMidOpen(job);   // the scout's games, what is built by now, and the halfway window if this game brings it (the owner, 25 Dec 2026)
 }
@@ -52176,7 +52263,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     manLevel:clubManLevel, wageOf:clubWageOf, bill:clubBill, usual:clubUsual, prize:clubPrize, wageCap:clubWageCap, moneyGame:clubMoneyGame, moneyClose:clubMoneyClose, moneyNew:clubMoneyNew,
     contract:clubContract, contractsRun:clubContractsRun, contractsOpen:clubContractsOpen, contractsDone:clubContractsDone, ending:clubEnding, assist:clubAssist, bestSeven:clubBestSeven, renewSet:clubRenewSet, renewNext:clubRenewNext, dealsReady:clubDealsReady, moneyStart:clubMoneyStart, moneySettle:clubMoneySettle,
     releaseCost:clubReleaseCost, releaseSaves:clubReleaseSaves, leaving:clubLeaving, moneyBase:clubMoneyBase, over:clubOver, releaseWhy:clubReleaseWhy, release:clubRelease, boardsOf:clubBoardsOf, moneyClean:clubMoneyClean, red:clubRed, endFunds:clubMoneyEndFunds, yourGames:clubYourGames, MONEY_TARGET:CLUB_MONEY_TARGET,
-    T:CLUBT, GROUPS:CLUB_GROUPS, market:clubMarket, marketWhy:clubMarketWhy, marketLists:clubMarketLists, marketFree:clubMarketFree, marketRivals:clubMarketRivals, marketFind:clubMarketFind, marketMan:clubMarketMan, marketKeep:clubMarketKeep, marketShut:clubMarketShut, marketClean:clubMarketClean, window:clubWindow, midAt:clubMidAt, midRounds:clubMidRounds, signings:clubSignings, endGuess:clubEndGuess, wageNow:clubWageNow, hired:clubHired, site:clubSite, scoutYear:clubScoutYear, marketShown:clubMarketShown,
+    T:CLUBT, GROUPS:CLUB_GROUPS, market:clubMarket, marketWhy:clubMarketWhy, marketLists:clubMarketLists, marketFree:clubMarketFree, marketRivals:clubMarketRivals, marketFind:clubMarketFind, marketMan:clubMarketMan, marketKeep:clubMarketKeep, marketShut:clubMarketShut, marketClean:clubMarketClean, window:clubWindow, midAt:clubMidAt, midRounds:clubMidRounds, signings:clubSignings, endGuess:clubEndGuess, wageNow:clubWageNow, hired:clubHired, site:clubSite, scoutYear:clubScoutYear, S:CLUBSP, SLOTS:CLUB_SLOTS, sponsorOffers:clubSponsorOffers, haggle:clubHaggle, dealSign:clubSponsorSign, sponsorOf:clubSponsorOf, sponsorsWhy:clubSponsorsWhy, sponsorGuess:clubSponsorGuess, sponsorEnd:clubSponsorEnd, marketShown:clubMarketShown,
     signWhy:clubSignWhy, firstFree:clubFirstFree, redAhead:clubRedAhead, sign:clubSign, bids:clubBids, bidFor:clubBidFor, bidWhy:clubBidWhy, bidAccept:clubBidAccept, bidDecline:clubBidDecline, fee:clubFee, staying:clubStaying, couldStay:clubCouldStay, normRating:clubNormRating, shareOf:clubShareOf,   // the market (src/club-market.js; Club 5)
     marketOpen:clubMarketOpen, marketTab:mkTab, marketPick:mkPickTap, marketSign:mkGo, marketState:() => ({ tab:mkView, group:mkGroup, pick:mkPick, armed:mkArmed, said:mkSaid }),   // its screen (src/ui-club-market.js)
     HALL, hist:clubHist, histLeft:clubHistLeft, histOpen:clubHistOpen, histTab:clubHistTab, paperOpen:clubPaperOpen, paperGo:clubPaperGo,   // the club's history (src/club-history.js, src/ui-club-history.js)
