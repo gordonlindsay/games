@@ -20626,8 +20626,7 @@ function sevenLogText(v){
   let said=null;
   const game=/^(.+?) v (.+) (\d+–\d+) · (Target (?:met|missed) · .+)$/.exec(msg);
   if(game&&SEVEN.some(r=>r&&r[0]===game[1])){
-    const nation=['men','women'].map(c=>careerNations(c).find(t=>t.name===game[2])).find(Boolean);   // a nation by its name in the language, a club as it is
-    said=T_('{0} v {1} {2} · {3}##position v opponent score · the match line',T_(game[1]),nation?sideName(nation):game[2],game[3],sevenLastText(game[4]));
+    said=T_('{0} v {1} {2} · {3}##position v opponent score · the match line',T_(game[1]),pressSideName(game[2]),game[3],sevenLastText(game[4]));
   }
   for(const key of SEVEN_NOTES){if(said)break;const m=sevenRe(key).exec(msg);if(m)said=T_(key,sevenRole(m[1]));}
   if(!said&&SEVEN_SAID.includes(msg))said=T_(msg);
@@ -21034,7 +21033,7 @@ function scrapbook(cr,root,chosen='',saved=false){
    build 12 has no say: it shows its English, or its local edition where that is in the game's language. */
 const pressLine=(k,...v)=>({k,v});                         // T_(k, ...v)
 const pressCount=(n,one,many,...v)=>({n,k:[one,many],v});   // TN_(n, one, many, ...v)
-const pressSide=name=>({side:String(name||'')});          // a side's name: a nation's in the language, a club's as it is
+const pressSide=name=>({side:String(name||'')});          // a side's name, kept as it is: said by pressSideName
 const pressCat=(...cat)=>({cat});                          // names and numbers side by side, no words: a score, a side's #5
 const pressLow=x=>({low:x});                               // in lower case: a position inside a sentence
 function pressList(items,dots=false){                      // two or three counts as one phrase: '2 tries, 3 tackles'
@@ -21043,10 +21042,20 @@ function pressList(items,dots=false){                      // two or three count
     pressLine(dots?K_('{0} · {1} · {2}##three figures from a match, side by side'):K_('{0}, {1}, {2}##three figures from a match, in a list'),...items.slice(0,3));
 }
 const pressAnd=(a,b)=>pressLine(K_('{0} {1}##two sentences, one after the other'),a,b);
+/* A side's name in the language, worked out from the name alone, as every save keeps it (25 Dec 2026): a nation and the touring side whole, a
+   club with its category's word (Old Caterhamians Women is Old Caterhamians F, as sideName says it everywhere else). A side the player made, a
+   club whose own name ends in the word, and a name the game does not know stay as they are. */
 function pressSideName(name){
   if(langCode==='en')return name;
-  const t=[...careerNations('men'),...careerNations('women'),CUP_TOUR_SIDE].find(t=>t.name===name);
-  return t?sideName(t):name;
+  const t=TEAM_CATS.flatMap(c=>[...careerNations(c.id),cupTourSide(c.id)]).find(t=>t.name===name);
+  if(t)return sideName(t);
+  const c=TEAM_CATS.find(c=>c.tag&&name.endsWith(c.tag));
+  if(!c)return name;
+  const bare=name.slice(0,-c.tag.length),clubs=[...ALL_TEAMS,...(importLeague?importLeague.teams:[])];
+  const made=[...custom,clubJob&&clubJob.made,career&&career.club&&career.club.custom&&career.club].filter(Boolean);
+  if(clubs.some(t=>t.name===name)||made.some(t=>t.name===name||t.name===bare))return name;
+  const club=clubs.find(t=>t.name===bare);
+  return club?sideName(catSide(club,c.id)):name;
 }
 /* A line as it is shown; en: as it is kept, in English, whatever the language */
 function pressSay(x,en=false,d=0){

@@ -66,8 +66,7 @@ function sevenLogText(v){
   let said=null;
   const game=/^(.+?) v (.+) (\d+–\d+) · (Target (?:met|missed) · .+)$/.exec(msg);
   if(game&&SEVEN.some(r=>r&&r[0]===game[1])){
-    const nation=['men','women'].map(c=>careerNations(c).find(t=>t.name===game[2])).find(Boolean);   // a nation by its name in the language, a club as it is
-    said=T_('{0} v {1} {2} · {3}##position v opponent score · the match line',T_(game[1]),nation?sideName(nation):game[2],game[3],sevenLastText(game[4]));
+    said=T_('{0} v {1} {2} · {3}##position v opponent score · the match line',T_(game[1]),pressSideName(game[2]),game[3],sevenLastText(game[4]));
   }
   for(const key of SEVEN_NOTES){if(said)break;const m=sevenRe(key).exec(msg);if(m)said=T_(key,sevenRole(m[1]));}
   if(!said&&SEVEN_SAID.includes(msg))said=T_(msg);

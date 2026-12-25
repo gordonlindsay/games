@@ -382,12 +382,17 @@ span.pk-group{flex:0 1 auto;min-width:0;font:800 16px/1.1 var(--body);text-align
   .fl-t.locked::after{position:absolute;right:8px;top:8px}
   .fl-t.locked{position:relative}
 }
+/* Japanese on a phone up to 760px wide (25 Dec 2026): the Country column wider, from Teams', so ニュージーランド, スコットランド and オーストラリア keep
+   the size of the names round them at 667 (they were made smaller to fit, 12px beside 15px) */
+@media (max-width:760px){
+  :root:lang(ja) .fl-cols[data-n="4"]{grid-template-columns:minmax(0,112fr) minmax(0,159fr) minmax(0,154fr) minmax(0,192fr)}
+}
 @media (max-width:620px){
   .fl-cols{grid-template-columns:minmax(0,100fr) minmax(0,97fr) minmax(0,132fr) minmax(0,188fr)}   /* 568 wide: Favourites and Championship whole beside their counts, Guildfordians on one line; the Area the same width whatever follows it */
   .fl-cols[data-n="3"]{grid-template-columns:minmax(0,100fr) minmax(0,150fr) minmax(0,267fr)}
   .fl-cols[data-n="2"]{grid-template-columns:minmax(0,100fr) minmax(0,417fr)}
   .fl-cols[data-n="2"][data-first="league"]{grid-template-columns:minmax(0,170fr) minmax(0,347fr)}
-  :root:lang(ja) .fl-cols[data-n="4"]{grid-template-columns:minmax(0,100fr) minmax(0,115fr) minmax(0,124fr) minmax(0,178fr)}   /* Japanese: the Country column a little wider, from League's and Teams', so ニュージーランド fits whole at 11px (at 10px, the floor, it was still cut in 97fr) */
+  :root:lang(ja) .fl-cols[data-n="4"]{grid-template-columns:minmax(0,100fr) minmax(0,130fr) minmax(0,124fr) minmax(0,163fr)}   /* Japanese: the Country column wider, from League's and Teams', so every country but ニュージーランド (12px, from 11px) is at full size (25 Dec 2026); Teams' still holds Pietermaritzburg, the iPhone game's longest word */
   .fl-r{padding-inline:6px;gap:6px;font-size:14px}
   .fl-h{padding-inline:6px}
   .fl-n{font-size:13px}
