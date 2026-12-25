@@ -714,7 +714,7 @@ await (async () => {
       ok(two.cmp && two.right && two.names && (await state(page)).xi.join() === s.xi.join(), `${w}x${h}: a tap on a shirt then puts the two side by side, their ratings there and their skills right, nothing changed`);
       await page.evaluate(() => { const U = window.__tryline.coach, b = U.bench(U.get())[0]; b.knock = true; U.sheetDraw(); }); await wait(HOLD);
       const kn = await page.evaluate(() => { const b = window.__tryline.coach.get().pool.find(m => m.knock), e = document.querySelector(`#hz-blist .hz-pl[data-id="${b.id}"]`); return { id:b.id, cls:e.className, name:e.getAttribute('aria-label') }; }), k0 = await state(page);
-      await drag(o, await row(page, kn.id), await centre(page, cardSel(page, k0.xi[0])), { out:40 }); await wait(40); const k1 = await state(page); await tapAt(o, await row(page, kn.id)); await wait(40);
+      await drag(o, await row(page, kn.id), await centre(page, cardSel(page, k0.xi[0])), { out:40 }); await wait(40); const k1 = await state(page), at = await row(page, kn.id); await wait(150); await tapAt(o, at); await wait(160);   // the first tap after a drag, of which Chromium may make no click: the lift does it, 90ms on
       ok(/knock/.test(kn.cls) && /A Knock misses the next Test\./.test(kn.name) && k1.xi.join() === k0.xi.join() && (await state(page)).st.pick === kn.id && await page.evaluate(() => /A Knock misses the next Test\./.test(document.getElementById('hz-tray').textContent)), `${w}x${h}: a knocked player hatched and named with the Knock, never dragged on; a tap shows him, and why`);
       ok(!o.errors.length, `${w}x${h} the places and the knocked: no page errors (${o.errors.join('; ')})`);
       await o.ctx.close();

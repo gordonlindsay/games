@@ -575,12 +575,12 @@ await (async () => {
       // a player's sheet with last year's change: From Your Coaching on the screen with no scroll, in English, French, Spanish and Japanese,
       // for the player the year's coaching gave most and for the rare worst case, four skills coached and a second shirt (the review of
       // Stage 3, 21 Dec 2026: at 568x320 it was 15px below in French, 31px in Spanish)
-      const sheets = await page.evaluate(() => {
+      const spoken = langs(['en', 'fr', 'es', 'ja']), sheets = await page.evaluate(spoken => {
         const T = window.__tryline, HC = T.coach, was = T.lang.get(), pool = HC.get().pool, out = [];
         const top = pool.filter(m => m.dc.some(Boolean)).sort((a, b) => b.dc.filter(Boolean).length - a.dc.filter(Boolean).length)[0];
         const syn = pool.find(m => m.age > 21 && m.age < 27 && m !== top && !m.alt) || pool[1];
         syn.dl = [3, 2, 4, 1, 2]; syn.dc = [1, 1, 1, 1, 0]; syn.alt = syn.pos === 7 ? 6 : 7;
-        for (const lang of langs(['en', 'fr', 'es', 'ja'])) {
+        for (const lang of spoken) {
           T.lang.set(lang); T.lang.page && T.lang.page();
           for (const m of [top, syn]) {
             HC.manOpen(m.id, { to:'close' });
@@ -590,9 +590,9 @@ await (async () => {
         }
         T.lang.set(was); T.lang.page && T.lang.page(); HC.manBack && HC.manBack();
         return out;
-      });
+      }, spoken);
       const late = sheets.filter(x => x.b > x.h || x.scroll > 0);
-      ok(sheets.length === 8 && !late.length, `${kind}: a player's sheet shows From Your Coaching with no scroll, in en, fr, es and ja (lowest ${Math.max(...sheets.map(x => x.b))} of ${sheets[0].h}${late.map(x => `; ${x.lang} with ${x.n} coached at ${x.b}, scroll ${x.scroll}`).join('')})`);
+      ok(sheets.length === 2*spoken.length && !late.length, `${kind}: a player's sheet shows From Your Coaching with no scroll, in ${spoken.join(', ')} (lowest ${Math.max(...sheets.map(x => x.b))} of ${sheets[0].h}${late.map(x => `; ${x.lang} with ${x.n} coached at ${x.b}, scroll ${x.scroll}`).join('')})`);
       ok(!errors.length, `${kind}: no page errors (${errors.join('; ')})`);
       await ctx.close();
     }

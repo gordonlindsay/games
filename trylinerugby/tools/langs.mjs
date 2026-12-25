@@ -12,3 +12,9 @@ export function langs(all) {
   if (!said) { said = true; console.log('In English only (ALL_LANGS=1 for every language)'); }
   return Array.isArray(all) ? all.filter(x => english(Array.isArray(x) ? x[0] : x)) : Object.fromEntries(Object.entries(all).filter(([k]) => english(k)));
 }
+
+/* A long suite dealt out to more than one machine (.github/workflows/tryline-browser.yml): SUITE_PART=1/2 takes every other of a list, and what
+   is not in a list runs in the first part alone. None given, all of it. */
+const [at, of] = /^[1-9]\/[1-9]$/.test(process.env.SUITE_PART || '') ? process.env.SUITE_PART.split('/').map(Number) : [1, 1];
+export const mine = list => list.filter((x, i) => i % of === at - 1);
+export const firstPart = at === 1;
