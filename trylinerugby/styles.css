@@ -3705,6 +3705,7 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 .hz-at.best{color:var(--flood)}
 .hz-tlab{display:flex;flex:1 1 auto;align-items:center;gap:8px;min-width:0;margin:0;font:900 18px/1 var(--display);text-transform:uppercase;white-space:nowrap}
 .hz-tlab > span:last-child{min-width:0;overflow:hidden}
+.hz-tlab .hk-arm{font-size:11px}
 .hz-tray .hz-stats{grid-template-columns:repeat(3,auto);gap:3px 10px;padding:0;border:0;background:none}
 .hz-tray.two .hz-stats{grid-template-columns:repeat(2,auto);gap:3px 12px}
 .hz-tray .hz-st{flex-direction:row;justify-content:space-between;gap:4px;border:0}
@@ -3755,7 +3756,8 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
   .hz-tray.two .hz-stats{column-gap:6px}
   .hz-onb .hz-sub{gap:5px}
   .hz-tray:not([hidden]){gap:4px}
-  .hz-tray .hz-stats{gap:2px 8px}
+  .hz-tray .hz-stats{gap:2px 5px}
+  .hz-tray.two .hz-who .sub .hk-star{display:none}   /* the star is on his card and his own panel; here the fitness word keeps its size (Fresco went to 9px) */
   .hz-left .hz-acts .btn{font-size:16px}
 }
 @media (orientation:portrait) and (max-width:820px){   /* a phone held upright: the panel under the pitch */
