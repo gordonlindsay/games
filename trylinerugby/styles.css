@@ -2677,7 +2677,7 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 #br-film-count{display:block;font-size:11px;color:var(--chalk-dim);margin-top:2px}
 #br-replay::before{content:"";display:inline-block;border:5px solid transparent;border-left:8px solid currentColor}
 .md-watching #hud,.md-watching #controls,.md-watching #b-pause,.md-watching #banner,.md-watching .hc,.md-watching #m-break,.md-watching #md-caption,.md-intro .hc{visibility:hidden}
-#md-replay-close,#md-skip{position:fixed;inset:0;z-index:16;cursor:pointer;display:flex;align-items:flex-end;justify-content:center;border:0;background:transparent;padding:0 0 max(3vh,var(--sab));font:700 clamp(13px,3.5vh,19px)/1.4 var(--body);letter-spacing:.03em;text-shadow:0 2px 4px #000}
+#md-skip{position:fixed;inset:0;z-index:16;cursor:pointer;display:flex;align-items:flex-end;justify-content:center;border:0;background:transparent;padding:0 0 max(3vh,var(--sab));font:700 clamp(13px,3.5vh,19px)/1.4 var(--body);letter-spacing:.03em;text-shadow:0 2px 4px #000}
 #md-caption{position:fixed;z-index:6;bottom:max(10px,calc(4vh + var(--sab)));left:50%;transform:translateX(-50%);max-width:42vw;text-align:center;padding:4px 10px;font:700 clamp(12px,3vh,17px)/1.25 var(--body);background:#081511e8;border-left:3px solid var(--flood);pointer-events:none}
 /* Sound mutes the whole game. The commentary switch retains its own preference. */
 #m-pause:not(.cam-preview) .card{width:min(480px,100%)}
@@ -3765,3 +3765,13 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 .ev-card.armed{border-color:var(--flood)}
 @media (max-width:639px), (max-height:360px){ .ev-card{padding:5px 6px;gap:1px} .ev-card .wk-pn{font-size:17px;padding-bottom:2px} .ev-l{font-size:12px} }
 .hy-list .ci-rows .cm-end.red b{color:var(--alert)}
+
+/* In a match (25 Dec 2026): the replay's own button, and Skip to Full Time */
+#md-replay-close{position:fixed;z-index:16;left:50%;bottom:max(16px,calc(var(--sab) + 8px));transform:translateX(-50%);width:auto;min-width:132px;min-height:48px;padding:8px 24px;background:#071715e8}
+#pz-leave .btn{min-width:0;line-height:1.1;text-wrap:balance}
+#pz-leave .hsub{display:block;margin-top:2px;font-size:12px;line-height:1.1;letter-spacing:0;text-transform:none}
+#pz-leave #pz-skip:has(.hsub){padding-inline:4px}
+#m-skip{z-index:17}
+#m-skip .card{width:min(480px,100%);text-align:center}
+#sk-score{font-size:28px;text-wrap:balance}
+#sk-clock{margin:0;font-size:18px;font-variant-numeric:tabular-nums}

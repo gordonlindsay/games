@@ -87,6 +87,8 @@ if (process.env.PASS_LEN) js = js.replace('// PASS_LEN_TUNE', `{ const deep = (a
 // try other levers. Deep-merged, as the contact levers below
 if (process.env.CALLS) js = js.replace('// CALLS_TUNE', `{ const deep = (a, b) => { for (const [k, v] of Object.entries(b)) a[k] = (v && typeof v === 'object' && !Array.isArray(v)) ? deep(Object.assign({}, a[k]), v) : v; return a; }; deep(CALLS, ${process.env.CALLS}); }`);
 if (process.env.CHASE) js = js.replace('// CHASE_TUNE', `{ const deep = (a, b) => { for (const [k, v] of Object.entries(b)) a[k] = (v && typeof v === 'object' && !Array.isArray(v)) ? deep(Object.assign({}, a[k]), v) : v; return a; }; deep(CHASE, ${process.env.CHASE}); }`);
+// PICKS='{"on":false}' puts the interceptions back as often as before 25 Dec 2026, draw for draw; '{"share":{"cpu":0.6}}' tries another size (src/calls.js)
+if (process.env.PICKS) js = js.replace('// PICKS_TUNE', `{ const deep = (a, b) => { for (const [k, v] of Object.entries(b)) a[k] = (v && typeof v === 'object' && !Array.isArray(v)) ? deep(Object.assign({}, a[k]), v) : v; return a; }; deep(PICKS, ${process.env.PICKS}); }`);
 // CHASE_LATE=off builds the game without the catching side's late start (matchTargets' chaseLate line, src/movement.js): at react 0, as
 // the chase ships, the game plays exactly as this build, draw for draw (tools/chase.mjs section 0, the proof that the path is a no-op there)
 if (process.env.CHASE_LATE === 'off') { const cut = js.replace(/\n  if \(mode === 'kick' && chaseLate\(att\)\)[^\n]*/, ''); if (cut === js) throw new Error('CHASE_LATE=off: the late-start line is not in the build'); js = cut; }
@@ -207,7 +209,7 @@ export const getPastBefore = fn => (...a) => { const X = T.contact && T.contact.
    every match the bot plays moves: its swerves no longer make Side Steps. flickInputs() turns MOVES.run off for the rest of the process, what
    MOVES='{"run":{"on":false}}' gives, which is c23dc3a draw for draw (tools/running-moves.mjs section 8). A tool whose pins are older calls
    it first, so each pin holds as it was taken and none was re-pinned. The game as it ships is pinned in tools/running-moves.mjs. */
-export const flickInputs = () => { const X = T.contact && T.contact.MOVES && T.contact.MOVES.run, H = T.traits && T.traits.TRAIT && T.traits.TRAIT.handoff; if (X) X.on = false; if (H && 'minis' in H) H.minis = true; };   // and the Hand-Off star back in Minis, with its Fend: the same pins are older than its going too
+export const flickInputs = () => { const X = T.contact && T.contact.MOVES && T.contact.MOVES.run, H = T.traits && T.traits.TRAIT && T.traits.TRAIT.handoff; if (X) X.on = false; if (H && 'minis' in H) H.minis = true; const P = T.calls && T.calls.PICKS; if (P) P.on = false; };   // and the Hand-Off star back in Minis, with its Fend: the same pins are older than its going too; and the interceptions as often as before 25 Dec 2026 (PICKS, src/calls.js), which the same pins are older than as well (tools/calls.mjs pins the cut itself)
 // The old one-player fingerprints predate team tactics and adaptive cover. Restore those
 // match options after the UI starts a pinned match, before the first tick. Each new match sets its own options.
 export function historicalOpposition() {

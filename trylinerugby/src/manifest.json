@@ -98,6 +98,7 @@
   "ui-help.js",
   "half-review.js",
   "ui-menus.js",
+  "skip-time.js",
   "ui-cups.js",
   "ui-lang.js",
   "import-core.js",
