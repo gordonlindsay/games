@@ -53,6 +53,7 @@ const jobs = [
   ['edge', ['tools/edge.mjs']],                             // Easy's edge: who has it, each lever's size, the Line Break, On Fire's Easy numbers, EDGE off as 90353c3
   ['adults-match', ['tools/adults-match.mjs']],
   ['last-play', ['tools/last-play.mjs']],
+  ['skip-time', ['tools/skip-time.mjs']],                   // Skip to Full Time (25 Dec 2026): where it is offered, asked once, from every close-up to full time by the engine, recorded as played, nothing personal from the computer's play (its browser part runs where Playwright is installed)
   ['matchday', ['tools/matchday.mjs']],
   ['pause-controls', ['tools/pause-controls.mjs']],
   ['grounds', ['tools/grounds.mjs']],
