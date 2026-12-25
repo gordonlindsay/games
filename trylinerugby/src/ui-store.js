@@ -29,6 +29,7 @@ const STORE_MSG = {
   coach:K_('Your job is saved.'),              // Head Coach's free first Championship over (hcOn, src/ui-coach.js)
   club:K_('Your club is saved.'),              // club mode's six free league games over (clubOpen, src/club.js)
 };
+let storeAsking = 0;                       // purchases and restores the store has yet to answer, the card still up or gone: a late copy of the save waits for them (nativeBusy, src/native.js)
 let storeUi = { mode:'grown', feature:null, then:null, busy:false, msg:'', token:0, back:null };
 
 /* ---------- locks ---------- */
@@ -259,7 +260,7 @@ function storeBuyAsk(id) {
 async function storeBuy(id) {
   const u = storeUi, token = u.token;
   u.busy = true; u.msg = ''; storeCardRender();
-  let r; try { r = await storeApi().buy(id); } catch (e) { r = null; }
+  let r; storeAsking++; try { r = await storeApi().buy(id); } catch (e) { r = null; } finally { storeAsking--; }
   if (r && r.ok) storeGrant([id, ...(Array.isArray(r.ids) ? r.ids : [])].filter(x => x === id || storeIds().includes(x)));   // kept even if the card has gone
   if (token !== storeUi.token) return;     // closed while the store's sheet was up: the purchase stands, nothing more on screen
   u.busy = false;
@@ -271,7 +272,7 @@ function storeRestoreAsk() { if (!storeUi.busy && storeNative()) storeAsk(storeR
 async function storeRestore() {
   const u = storeUi, token = u.token;
   u.busy = true; u.msg = ''; storeCardRender();
-  let r; try { r = await storeApi().restore(); } catch (e) { r = null; }
+  let r; storeAsking++; try { r = await storeApi().restore(); } catch (e) { r = null; } finally { storeAsking--; }
   const added = !!(r && r.ok) && storeGrant(r.ids);
   if (token !== storeUi.token) return;
   u.busy = false;
