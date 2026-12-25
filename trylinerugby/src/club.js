@@ -287,11 +287,11 @@ function clubAdvance() {
   clubMoneyClose(job, out);                            // the prize money in, the season's ledger kept as last season's (src/club-money.js)
   if (out.verdict !== 'sack') clubContractsRun(job);   // a year off every contract
   clubSeasonEnd(job);                                  // the world: the year on, the chain moved, your line in the history
+  clubMidShut(job);                                    // the halfway window's signings and sales on the other clubs' strength, whoever coaches there next
   if (out.verdict === 'sack') {
     job.jobs = [...(job.jobs || []), { id:was, name:clubTeam(job, was).name, from:job.from || 1, to:out.year, why:'sack' }].slice(-CLUBJ.jobs);
-    job.offers = clubSackOffers(job); job.stage = 'sacked'; job.report = { year:out.year, retired:[], academy:[] }; clubWorksOver(job); delete job.mid;
+    job.offers = clubSackOffers(job); job.stage = 'sacked'; job.report = { year:out.year, retired:[], academy:[] }; clubWorksOver(job);
   } else {                                             // the players' year, then the contracts that have run out, the assistant's choices ready
-    clubMidShut(job);                                  // the halfway window's signings and sales on the other clubs' strength
     clubYearEnd(job); clubWorksEnd(job); clubHistPaper(job); clubContractsOpen(job);
     if (typeof clubCallCheck === 'function') clubCallCheck(job, out);   // the Call, at 100 (src/club-call.js)
   }

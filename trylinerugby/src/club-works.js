@@ -272,7 +272,7 @@ function clubWorksClean(job, c) {
   const D = obj(c.works);
   if (job.stage !== 'close' || !D || D.season !== job.year) return;
   const was = staff(D.staff), built = [...new Set(Array.isArray(D.built) ? D.built : [])].filter(k => CLUB_GROUND.includes(k));
-  for (const k of CLUB_STAFF) was[k] = clamp(was[k], job.staff[k] - 1, job.staff[k] + 1);   // never more than a level from where it is
+  for (const k of CLUB_STAFF) was[k] = clamp(was[k], job.staff[k] - 2, job.staff[k] + 2);   // never more than a level from where it is, which was two of today's in a save with three levels
   if (built.length || CLUB_STAFF.some(k => was[k] !== job.staff[k])) job.works = { season:job.year, staff:was, built };
 }
 /* The season's own part of it: who has moved lately, what is being built, the scout's games and what is finished and not looked at yet. */
@@ -280,7 +280,7 @@ function clubWorksOwn(job, c) {
   const R = [...new Set(Array.isArray(c.ready) ? c.ready : [])].filter(k => CLUB_GROUND.includes(k)); if (R.length) job.ready = R;
   if (job.stage === 'close') return;
   const g = clubGames(job), n = clubYourGames(job).length, whole = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi, top = k => (k === 'cap' ? CLUBW.holds.length - 1 : CLUB_TOP);
-  const H = c.hired && typeof c.hired === 'object' ? CLUB_STAFF.filter(k => { const h = c.hired[k]; return Array.isArray(h) && whole(h[0], 1, CLUB_TOP) && whole(h[1], 0, g) && Math.abs(h[0] - job.staff[k]) === 1; }) : [];
+  const H = c.hired && typeof c.hired === 'object' ? CLUB_STAFF.filter(k => { const h = c.hired[k]; return Array.isArray(h) && whole(h[0], 1, CLUB_TOP) && whole(h[1], 0, g) && [1, 2].includes(Math.abs(h[0] - job.staff[k])); }) : [];
   if (H.length) job.hired = Object.fromEntries(H.map(k => [k, c.hired[k].slice(0, 2)]));
   const S = (Array.isArray(c.sites) ? c.sites : []).filter((s, i, a) => Array.isArray(s) && CLUB_GROUND.includes(s[0]) && whole(s[1], g + 1, g + CLUBW.build[s[0]]) && job.ground[s[0]] < top(s[0]) && a.findIndex(q => Array.isArray(q) && q[0] === s[0]) === i);
   if (S.length) job.sites = S.map(s => s.slice(0, 2));
