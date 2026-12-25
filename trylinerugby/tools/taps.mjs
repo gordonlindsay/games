@@ -184,7 +184,9 @@ try {
           map.push({ from, seed:st.seed, path:st.path, sel, name, to });
           if (st.depth < 2 && !seen.has(to)) queue.push({ seed:st.seed, path:[...st.path, sel], depth:st.depth + 1 });
         }
-      } catch (e) { lost.push(`${st.seed} ${st.path.join(' ')}: ${e.message.split('\n')[0].slice(0, 120)}`); } finally { active--; }
+      } catch (e) {   // its last press loads the page again (a country in the setup changes the language), later than the look at where it went: no screen of its own. Anything else is a screen lost
+        if (!(st.path.length && /Execution context was destroyed/.test(e.message))) lost.push(`${st.seed} ${st.path.join(' ')}: ${e.message.split('\n')[0].slice(0, 120)}`);
+      } finally { active--; }
     }
     await page.close();
   }));
