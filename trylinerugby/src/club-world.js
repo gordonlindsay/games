@@ -203,7 +203,7 @@ function clubWorldNew({ union = 'ENG', county = null, id = null, made = null, se
     ids.sort();   // as every division is kept (and read back), so year 1's fixtures are the same before and after a reload
     made = { id:mine, name:clubMadeName(made.name, mine), row, ...clubMadeKit(made) };
   } else made = null;
-  return { union, p:clubDiv(floor).p, cat:cat === 'women' ? 'women' : 'men', kids:!!kids, seed:seed >>> 0, year:1, id:mine, made, chain, drift:{}, mine:{}, history:[], eg:1 };
+  return { union, p:clubDiv(floor).p, cat:cat === 'women' ? 'women' : 'men', kids:!!kids, seed:seed >>> 0, year:1, id:mine, made, chain, drift:{}, mine:{}, history:[], eg:2 };
 }
 const clubMadeName = (name, id) => String(name || '').replace(/\s+/g, ' ').trim().slice(0, 24) || id;   // as cleanSide keeps a side's name
 /* A club of your own's colours (Club 2: Create Your Own Club's pieces, Create Team's): its shirt, trim and design, as kitClean keeps a team's. */
@@ -273,7 +273,7 @@ function clubResult(job, i, r, f, fx = clubFixtures(job, i)) {
   const [h, a] = fx[r][f];
   if (i === clubYour(job) && (h === job.id || a === job.id) && job.mine && job.mine[r]) return { h, a, ...job.mine[r] };
   const H = clubRowOf(job, h), A = clubRowOf(job, a);
-  const m = clubSeeded(clubSeedFor(job.seed, job.year, i, r, f), () => simMatch({ teams:[H, A] }, 0, 1, 1, 1, job.eg ? hcmEdge : null));
+  const m = clubSeeded(clubSeedFor(job.seed, job.year, i, r, f), () => simMatch({ teams:[H, A] }, 0, 1, 1, 1, job.eg === 2 ? hcmUp : job.eg ? hcmUp1 : null));
   return { h, a, hs:m.hs, as:m.as, ht:m.ht, at:m.at };
 }
 /* Record your own result for a round (Club 2's Play, Watch or Instant): { hs, as, ht, at } as the fixture stands, home first. */
@@ -386,5 +386,5 @@ function clubWorldClean(w) {
   const history = (Array.isArray(w.history) ? w.history : []).filter(h => h && typeof h === 'object').slice(-CLUB.history)
     .map(h => ({ year:Math.max(1, h.year | 0), k:W.divs.has(h.k) ? h.k : chain[0].k, i:h.i | 0, place:Math.max(0, h.place | 0), n:Math.max(0, h.n | 0), move:clamp(h.move | 0, -1, 1) }));
   const union = typeof w.union === 'string' ? w.union.slice(0, 3) : 'ENG';
-  return { union, p:clubDiv(chain[0].k).p, cat:w.cat === 'women' ? 'women' : 'men', kids:!!w.kids, seed:(+w.seed >>> 0), year:clamp(w.year | 0, 1, 999), id, made, chain, drift, mine, history, ...(w.eg === 1 ? { eg:1 } : null) };
+  return { union, p:clubDiv(chain[0].k).p, cat:w.cat === 'women' ? 'women' : 'men', kids:!!w.kids, seed:(+w.seed >>> 0), year:clamp(w.year | 0, 1, 999), id, made, chain, drift, mine, history, ...(w.eg === 1 || w.eg === 2 ? { eg:w.eg } : null) };
 }

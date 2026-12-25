@@ -1005,7 +1005,7 @@ async function browserChecks() {
         if (errs.length) bad.push(`${lang}: ${errs[0]}`);
         await ctx8.close();
       }
-      ok(!bad.length && rows === 60, `Your Look's Body and Build whole in en, fr, es, it and ja at 956x440 to 568x320, from the setup and My Profile: every word inside its button and its row, every button 44px, no scroll (${bad.length ? bad.length + ' faulty, the first in each language: ' + bad.filter((b, i) => bad.findIndex(x => x.slice(0, 3) === b.slice(0, 3)) === i).join('; ') : rows + ' screens'})`);
+      const spoken = Object.keys(langs(UNION)); ok(!bad.length && rows === spoken.length*LOOK.length*2, `Your Look's Body and Build whole in ${spoken.join(', ')} at 956x440 to 568x320, from the setup and My Profile: every word inside its button and its row, every button 44px, no scroll (${bad.length ? bad.length + ' faulty, the first in each language: ' + bad.filter((b, i) => bad.findIndex(x => x.slice(0, 3) === b.slice(0, 3)) === i).join('; ') : rows + ' screens'})`);
     }
   } finally { await browser.close(); server.close(); }
 }

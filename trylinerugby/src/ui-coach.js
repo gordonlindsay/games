@@ -504,6 +504,7 @@ let hkPick = null, hkCmp = null, hkLead = null, hkNote = null, hkDrag = null, hk
 let hkCmpAt = -Infinity, hkHold = null, hkListWas = '';   // when the two came up side by side; the last tap that changed the panel (hzHeld); the list last drawn
 const HZ_DRAG = 8;                                        // px before a press becomes a drag
 const HZ_PULL = 24;                                       // px sideways before a press on the list does
+const HZ_LATE = 90, HZ_ROLL = 120;                       // ms a row waits for its click once the finger lifts; ms after the list last moved that a finger only stops it
 function hzClear() { hkPick = null; hkCmp = null; hkLead = null; hkNote = null; }   // as either hub opens: nothing picked up, no note
 function hcSheetOpen(open = 0) {                       // open: a player to have picked up again (Back from a player's sheet opened from the tray)
   const hc = hcJob(); if (!hc || hc.stage !== 'tests' || !hcAhead(hc)) { hcHome(); return; }
@@ -1019,9 +1020,12 @@ function hzDragEnd() {                                 // the ghost away and not
     }
     hkSwallow = false;
   }, true);
+  let hkRowLate = 0, hkRolled = -Infinity;              // a row lifted, until its click comes; when the list last moved: a finger that stops it picks nobody
+  $('hz-blist').addEventListener('scroll', () => { hkRolled = performance.now(); }, { passive:true });
   sheet.addEventListener('contextmenu', e => { if (e.target && e.target.closest && e.target.closest('.hz-pl') && e.preventDefault) e.preventDefault(); });   // a long press on a card is the card's, never a menu
   sheet.addEventListener('click', e => {
     const t = e.target; if (!t || !t.closest) return;
+    clearTimeout(hkRowLate); hkRowLate = 0;
     if (hkSwallow && e.detail) { const own = hkSwallow === 'tap'; hkSwallow = false; if (!own) e.stopPropagation(); return; }   // a tap's own click goes on to the window (its sound, and tools/taps.mjs counts it); a drag's stops here   // a pointer's click after a press decided as it lifted: no second go (the keyboard's Enter, detail 0, never)
     const card = t.closest('.hz-pl'), info = t.closest('[data-player]');
     if (e.detail && hzHeld(card && +card.dataset.n ? +card.dataset.id : null)) return;                   // a double tap's second, on what the first brought up
@@ -1038,7 +1042,7 @@ function hzDragEnd() {                                 // the ghost away and not
     const now = performance.now();
     if (now - hkSheetAt < CAREER_PICK_HOLD || (careerHeldAt > hkSheetAt && now - careerHeldAt < CAREER_PICK_HOLD) || tapHeldOn(card)) return;   // a double tap (or a mash) on Pick Team picks nobody up and drags nobody: its click is held
     const id = +card.dataset.id, r = card.getBoundingClientRect(), S = hzState();
-    hkDown = { id, by:e.pointerId, x:e.clientX, y:e.clientY, box:{ l:r.left, r:r.right, t:r.top, b:r.bottom }, row:!+card.dataset.n, held:hzHeld(+card.dataset.n ? id : null), free:hzCan(S, hcMan(S.hc, id)) };
+    hkDown = { id, by:e.pointerId, x:e.clientX, y:e.clientY, box:{ l:r.left, r:r.right, t:r.top, b:r.bottom }, row:!+card.dataset.n, held:hzHeld(+card.dataset.n ? id : null), rolling:now - hkRolled < HZ_ROLL, free:hzCan(S, hcMan(S.hc, id)) };
   });
   const dragFrom = id => {                              // the card lifted under the pointer: a ghost of it follows
     const src = hkDown.row ? hzCards().find(c => +c.dataset.id === id) : hzCardOf(id); if (!src) return false;
@@ -1087,7 +1091,10 @@ function hzDragEnd() {                                 // the ghost away and not
     }
     hkDown = null;                                      // decided here: the browser's click after it, if any, does nothing more on the sheet
     if (d.slid) { hkSwallow = true; return; }   // slid off a knocked player's card: nothing
-    if (d.row) return;                                  // a row's tap is its click's, as any button's, a finger's too: drawing the panel now would leave the click on whatever took the row's place (no sound, and tools/taps.mjs counts it)
+    if (d.row) {                                        // a row's tap is its click's, as any button's: drawing the panel now would leave the click on whatever took the row's place (no sound, and tools/taps.mjs counts it)
+      if (e.pointerType !== 'mouse' && !d.held && !d.rolling) hkRowLate = setTimeout(() => { hkRowLate = 0; if (!sheet.hidden) { hkSwallow = 'tap'; hzRowTap(d.id); } }, HZ_LATE);   // a finger's may never come (Chromium makes none of the first tap after a drag): then the lift does it
+      return;
+    }
     hkSwallow = 'tap'; if (d.held) return; hzTap(d.id); hzHoldNow(d.id);   // lifted on the card it went down on: a tap
   });
   document.addEventListener('pointercancel', e => { if (hkDown ? e.pointerId === hkDown.by : hkDrag) { const drag = hkDrag; hzDragEnd(); if (drag) { hkPick = hkCmp = null; if (!$('s-coach-sheet').hidden) hzRefresh(); } } });   // a list scrolled under the finger, or the system's own: a drag dropped where it was

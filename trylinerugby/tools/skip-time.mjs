@@ -107,6 +107,11 @@ for (const [name, go] of Object.entries(from)) {
   ok(n('hat') === 1 && A.values().tries === 3 && A.values().carry === 40 && A.values().tackles === 6, 'what you had done by then counts: the hat-trick, the tries, the run and the tackles'); ok(!n('clean') && !n('comeback') && !n('golden'), 'and nothing that needed the result'); D.exitMatch();
   wipe(); begin(82); M().score = [20, 0]; skip(); ok(L.event('euro') === true, 'a cup won from the lead you had: its medal'); run(); D.exitMatch();
   wipe(); begin(83); M().score = [0, 20]; skip(); ok(L.event('euro') === false, 'and not when the computer had to win it'); run(); D.exitMatch(); wipe();
+  // a title that was safe, whatever the match skipped came to, and a season's (26 Dec 2026: after one skip behind, the next medal was refused weeks on)
+  { const X = T.teams, K = T.cups, six = X.NATIONS.slice(0, 6), win = (h, a, me, big) => (h === me ? { h, a, hs:big, as:0, ht:5, at:0 } : a === me ? { h, a, hs:0, as:big, ht:0, at:5 } : { h, a, hs:10, as:10, ht:1, at:1 });
+    const table = lastBig => { X.newChamp(six[0], six.slice(1)); const c = X.champ(); c.results = c.fixtures.map((rd, r) => rd.map(([h, a]) => win(h, a, c.user, r < 4 ? 40 : lastBig))); c.round = 5; return c; };
+    ok(L.safe(table(0)) === true, 'four wins of five: the title is safe'); const c = table(3); for (let r = 0; r < 3; r++) c.results[r] = c.results[r].map(m => ({ ...m, hs:10, as:10, ht:1, at:1 })); ok(L.safe(c) === false, 'and not where the last match won it');
+    wipe(); begin(85); M().score = [0, 20]; skip(); ok(L.event('champ', true) === true && L.event('callup', true) === true, 'behind, and a title that was safe or a call-up: its medal'); run(); D.exitMatch(); X.newChamp(six[0], six.slice(1)); D.goHome(); wipe(); void K; }
   S.kids = true; S.diff = 0; S.kidsR = 0.4; begin(84); M().score = [40, 0]; skip(); run(); ok(S.kidsR === 0.4, 'the Kids level stays where it was'); D.exitMatch(); S.kids = false; S.diff = 1;
 }
 await (async () => {
