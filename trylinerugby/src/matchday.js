@@ -15,7 +15,7 @@ let dayState = null, dayPack = null;
 // Lines heard only once per fixture can still vary across a rematch.
 // Keep this on the page, never in a saved game or the simulation's RNG.
 const dayRematch = {welcome:0,dry:0,rain:0,night:0,close:0};
-const dayCurrent = () => dayState && dayState.match === M && !practice && !M.demo && !M.headless ? dayState : null;
+const dayCurrent = () => dayState && dayState.match === M && !practice && !M.demo && (!M.headless || M.skip) ? dayState : null;   // M.skip: Skip to Full Time plays on out of sight, and its tries are still filmed (src/skip-time.js)
 const dayIntroOn = () => !!(dayCurrent() && dayState.intro > 0 && !M.paused);
 
 function matchConditions() {
@@ -51,12 +51,13 @@ function daySkipIntro() {
   document.body?.classList?.remove('md-intro');
 }
 function matchdayPause() {
+  if (dayState?.watch?.live) dayStopReplay();              // a try being replayed: the pause ends it, and Resume goes to the conversion
   daySkipIntro(); daySilence();
   if (dayState) dayState.lastCall = Math.max(dayState.lastCall, dayState.now - DAY_TUNE.callGap + 0.65);
 }
 function matchdayEnd() {
   if (!dayState) return;
-  dayStopReplay(); daySkipIntro(); daySilence(); dayState = null;
+  dayStopReplay(); daySkipIntro(); daySilence(); dayState = null; dayEndAt = -Infinity;   // the hold after a replay (dayHeld) is never the next match's
   s3End(); r3Rest();
 }
 function matchdayBegin() {
@@ -227,7 +228,7 @@ function dayCaption(id,d,said) {   // said: the line already in the game's langu
 }
 function matchdayEvent(kind, team = 0) {
   const d = dayCurrent();
-  if (!d || M.paused || M.tut || document.hidden) return;
+  if (!d || M.skip || M.paused || M.tut || document.hidden) return;
   let id = kind, delay = 0, priority = 1;
   const margin = Math.abs(M.score[0] - M.score[1]);
   if (kind === 'try') {

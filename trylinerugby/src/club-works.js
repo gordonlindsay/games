@@ -14,7 +14,7 @@
      The scout: 2 or 3 from the academy a year, then always 3, with better potential at each level (the level he has been at for at least half of the
      season's games: job.scn); how sure a youngster's stars are (a guess; exact
      from 21; exact); and how many of the other clubs' players the market shows. The physio: fewer knocks, and at level 3 half of those out
-     come back Fresh. Media: bigger crowds, and a talk that goes wrong costs less (never past HC.mood). Commercial: more from the ad boards.
+     come back Fresh. Media: bigger crowds, and a talk that goes wrong costs less (never past HC.mood). Commercial: more from sponsors, ideas and events.
    - The ground (job.ground): how many it holds (cap, a step of CLUBW.holds), the pitch, the training centre and the medical room, each level
      1 to 5 (the owner, 24 Dec 2026: five steps of each), built once and paid for at once; one step of each a summer, and one at a time in the season, never past the money there is. A club you take, and one saved before Club
      6, has the ground its level needs (clubGroundNew: room for its crowd in the top three), so nobody lost a crowd to the update.
@@ -48,7 +48,7 @@ const CLUBW = {
   academy:[2, 2, 3, 3, 3], pot:[0, 4, 8, 12, 16], shown:[6, 7, 9, 10, 12], sure:[99, 23, 21, 20, 0],   // the scout: the fewest from the academy a year; their potential; the market's list; the age from which a youngster's stars are exact
   knock:[1, 0.88, 0.75, 0.62, 0.5], fresh:[0, 0, 0, 0.25, 0.5],             // the physio: the chance of a knock (of HC.knock); of coming back from one Fresh
   crowd:[1, 1.025, 1.05, 1.075, 1.1], talk:[1, 0.88, 0.75, 0.62, 0.5],           // media: the crowd; what is left of a talk that went wrong
-  ads:[1, 1.07, 1.15, 1.25, 1.35],                                 // commercial: the ad boards (a little under its cost with the boards a club starts with, over it once the ground has more)
+  ads:[1, 1.08, 1.16, 1.27, 1.4],                                 // commercial: the ad boards (a little under its cost with the boards a club starts with, over it once the ground has more)
   usual:[150, 250, 375, 600, 1000, 1600, 2600],        // the usual crowd at each level of the chain
   holds:[300, 500, 900, 1700, 3300],                   // what the ground holds, by step
   pitch:[1, 1.03, 1.05, 1.08, 1.1], home:[1, 0.95, 0.9, 0.85, 0.8],   // the pitch: the crowd; the chance of a knock at home
@@ -77,6 +77,9 @@ const clubWorksOver = job => { delete job.hired; delete job.sites; delete job.sc
 /* ---------- what each level does ---------- */
 /* The level that counts for a season: 1 in one that books nothing. */
 const clubLv = (job, k) => (clubBooks(job) ? (CLUB_STAFF.includes(k) ? (job.staff || {})[k] : (job.ground || {})[k]) || 1 : 1);
+/* The commercial manager sponsors and fundraisers deal with: a move counts once a game has been played with it, as it can be put back until then (the
+   review of 25 Dec 2026: up for the signing and back down, three seasons were signed at a level never paid for). */
+function clubLvPaid(job) { const h = clubHired(job, 'co'); return !clubBooks(job) ? 1 : (job.stage === 'close' ? clubWorksDid(job).staff || {} : h && h.back ? { co:h.was } : job.staff || {}).co || 1; }
 /* The scout as the summer opened: who is hired in it starts with the season, so the lists and the stars never change under you. In the season, now. */
 const clubScout = job => (clubBooks(job) ? (job.works && job.works.season === job.year ? job.works.staff : job.staff || {}).sc || 1 : 1);
 const clubMarketShown = job => CLUBW.shown[clubListScout(job) - 1];
@@ -107,7 +110,6 @@ const clubStaffPay = (job, staff = job.staff) => (clubBooks(job) ? CLUB_STAFF.re
 const clubUpkeep = job => CLUBM.upkeep*clubUnit(job) + CLUBW.keep*((job.ground || {}).paid || 0);
 const clubHolds = job => CLUBW.holds[clamp((job.ground || {}).cap | 0, 0, CLUBW.holds.length - 1)];
 const clubBoardsNow = job => clubBoardsN(clubLevel(job)) + Math.max(0, (job.ground ? job.ground.cap - job.ground.had : 0));   // the level's, and one for each step built
-const clubAds = job => CLUBM.ads*clubUnit(job)*clubBoardsNow(job)/clubBoardsN(clubLevel(job))*CLUBW.ads[clubLv(job, 'co') - 1];
 /* The crowd for the table's part in it (clubCrowd), never more than the ground holds; and the same as a share of the level's usual, for the tickets. */
 const clubCrowdNow = (job, by = 1) => Math.min(clubHolds(job), clubUsualCrowd(clubLevel(job))*by*CLUBW.crowd[clubLv(job, 'me') - 1]*CLUBW.pitch[clubLv(job, 'pitch') - 1]);
 const clubGate = (job, by = 1) => clubCrowdNow(job, by)/clubUsualCrowd(clubLevel(job));
@@ -139,7 +141,7 @@ function clubTixSet(tix) {
 /* For the screen: { opp (the next home game's other side, or null: none left this season), prices:[{ tix, on, crowd, take (that game's tickets, in Ovals),
    mood (1 up, 0 none, -1 down) }] }. */
 function clubTickets(job) {
-  const by = clubByNow(job), homes = clubHomes(job), h = clubNextHome(job, homes), next = homes[h], usual = clubShare(CLUBM.gate*clubUnit(job), Math.max(0, h), Math.max(1, homes.length));
+  const by = clubByNow(job)*clubIdeaCrowd(job), homes = clubHomes(job), h = clubNextHome(job, homes), next = homes[h], usual = clubShare(CLUBM.gate*clubUnit(job), Math.max(0, h), Math.max(1, homes.length));
   return { opp:next ? clubTeam(job, next.p[1]) : null, prices:[0, 1, 2].map(tix => ({ tix, on:clubTix(job) === tix, crowd:Math.round(clubTixCrowd(job, by, tix)), take:Math.round(usual*clubTixTake(job, by, tix)), mood:Math.sign(Math.round(100*clubTixLift(job, tix))) })) };
 }
 /* The next step's price, in Ovals to two figures; 0 with nothing left to build. */
@@ -238,7 +240,7 @@ function clubWorksRed(job, k) {
 function clubWorks(job) {
   clubDealsReady(job);
   const did = clubWorksDid(job), W = clubUnit(job), pay = n => Math.round(CLUBW.pay[n - 1]*W), left = clubYourGames(job).length - clubGames(job), was = (id, n) => { const h = clubHired(job, id); return job.stage === 'close' ? did.staff[id] : h && h.back ? h.was : n; };
-  return { why:clubWorksWhy(job), money:job.funds, pay:Math.round(clubStaffPay(job)), upkeep:Math.round(clubUpkeep(job)), crowd:Math.round(clubTixCrowd(job, clubByNow(job))), holds:clubHolds(job), full:clubFull(job),
+  return { why:clubWorksWhy(job), money:job.funds, pay:Math.round(clubStaffPay(job)), upkeep:Math.round(clubUpkeep(job)), crowd:Math.round(clubTixCrowd(job, clubByNow(job)*clubIdeaCrowd(job))), holds:clubHolds(job), full:clubFull(job),
     staff:CLUB_STAFF.map(id => { const n = job.staff[id]; return { id, level:n, was:was(id, n), wait:(clubHired(job, id) || { wait:0 }).wait, late:(clubHired(job, id) || { wait:0 }).wait > left, pay:pay(n), up:clubStaffWhy(job, id, 1), down:clubStaffWhy(job, id, -1), more:n < CLUB_TOP ? pay(n + 1) - pay(n) : 0, less:n > 1 ? pay(n) - pay(n - 1) : 0 }; }),
     ground:CLUB_GROUND.map(id => ({ id, level:id === 'cap' ? job.ground.cap + 1 : job.ground[id], max:CLUB_TOP, price:clubBuildPrice(job, id), why:clubBuildWhy(job, id), built:did.built.includes(id), site:clubSite(job, id), late:(clubSite(job, id) || CLUBW.build[id]) > left })) };
 }

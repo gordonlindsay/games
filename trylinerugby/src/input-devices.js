@@ -39,10 +39,11 @@ function onKey(e, down) {
   if (down && typeof dayWatching === 'function' && dayWatching()) {
     if (['Enter','Space','Escape','KeyP','Tab'].includes(code)) {
       e.preventDefault?.();
-      if (!e.repeat && code !== 'Tab') dayStopReplay();
+      if (!e.repeat && code !== 'Tab') daySkipReplay();
     }
     return;
   }
+  if (down && ['Enter','Space','Escape','KeyP'].includes(code) && dayHeld()) { e.preventDefault?.(); return; }   // the press that skipped a replay, made twice (src/ui-replay.js)
   if (down && typeof dayIntroOn === 'function' && dayIntroOn()) {
     const skip = ['Enter','Space','Escape','KeyP'].includes(code);
     if (skip || r) e.preventDefault?.();
@@ -54,7 +55,7 @@ function onKey(e, down) {
     if (code === 'Tab') { setFocus(null); setDev('kb'); }
     return;
   }
-  if (down && !two.on && M && M.phase === 'break' && e.target?.closest?.('#m-break')) return;
+  if (down && !two.on && M && M.phase === 'break' && e.target?.closest?.('#m-break, #m-talk')) return;
   if (demoOn()) { if (down) demoKeyDown(e, r); return; }   // Watch How: Escape or P skips, and nothing else reaches the slots
   if (practice && (practice.done || practice.ready) && down && code === 'Escape' && !e.repeat) { if (e.preventDefault) e.preventDefault(); practiceChoose(); return; }
   if (e.target && e.target.tagName === 'INPUT') return;    // typing a team name
@@ -140,9 +141,10 @@ function pollPads() {
       if (now) { setDev('pad'); if (playing()) P.used = true; }
       // on a menu or a card a rise navigates, and a release still reaches the slot: a button let go there can't stay held into play
       if (now && watching) {
-        if (i === BMAP.big || i === BMAP.small || i === BMAP.start) dayStopReplay();
+        if (i === BMAP.big || i === BMAP.small || i === BMAP.start) daySkipReplay();
         continue;
       }
+      if (now && (i === BMAP.big || i === BMAP.small || i === BMAP.start) && dayHeld()) continue;   // the press that skipped a replay, made twice
       if (now && opening) {
         if (i === BMAP.big || i === BMAP.start) daySkipIntro();
         continue;                                         // ignore simultaneous buttons on both pads even on the skip frame
@@ -191,7 +193,7 @@ function padStart() {
   if (practice && (practice.done || practice.ready)) return;                                      // Start: pause and resume, and Second Half on the break card
   if (!playing()) return;
   if (M.paused) resume();
-  else if (M.phase === 'break') { const go = $('br-go'); if (!$('m-break').hidden && go.click) go.click(); }
+  else if (M.phase === 'break') { const go = $('br-go'); if ($('m-talk').hidden && !$('m-break').hidden && go.click) go.click(); }   // never past a team talk over the card
   else if (M.phase !== 'menu') pause();
 }
 function twoClaim(P) {                                     // an unowned pad's first press. Once a seat has lost its pad (two.lost) the press takes that seat back, in any phase; otherwise only the join screen seats a pad: seat 0 if it isn't on one, else seat 1, else nothing (a third pad)
@@ -309,7 +311,6 @@ function setFocus(el) {
     if (focusEl.scrollIntoView) focusEl.scrollIntoView({ block:'nearest' });
   }
   if (typeof pickHint === 'function') pickHint();          // the team screen's hint for the lift follows the ring (src/ui-menus.js)
-  if (typeof hkRing === 'function') hkRing(focusEl);       // the match-day sheet: the ring on a lit place compares it (src/ui-coach.js)
 }
 const DEFAULT_FOCUS = { 's-home':() => $('b-quickgame'), 's-join':() => $('j-go'), 'm-pen':() => ($('p-goal').disabled ? $('p-touch') : $('p-goal')), 'm-break':() => $('br-go'), 'm-pause':() => $('pz-resume') };
 let navOnly = null;                                        // two player: the one seat that may act on the top layer (the team pick, the penalty card), or null for either
@@ -387,8 +388,10 @@ function navMove(seat, dx, dy) {                           // the nearest candid
   if (layer.id === 'm-import' && typeof importNav === 'function') { const to = importNav(focusEl, dx, dy); if (to && cands.includes(to)) { setFocus(to); return to; } }   // Add Your Team's link step: Paste and Import (src/import.js)
   if (layer.id === 'm-filter' && typeof pickFilterNav === 'function') { const to = pickFilterNav(focusEl, dx, dy); if (to !== undefined) { if (to) setFocus(to); return to; } }   // the team screen's Filter: its rows and columns, the field passed over (src/ui-menus.js)
   if (layer.id === 's-coach-watch' && typeof hwNav === 'function') { const to = hwNav(focusEl, dx, dy); if (to) return to; }   // Watch's Decisions slider (src/ui-coach-watch.js)
+  if (layer.id === 's-coach-sheet' && typeof hzNav === 'function' && focusEl.closest && !focusEl.closest('[hidden]')) { const to = hzNav(focusEl, dx, dy, cands); if (to) { setFocus(to); return to; } }   // the match-day sheet: the pitch, and the panel's list beside it (src/ui-coach.js)
   if (layer.id === 's-club-works' && typeof wkNav === 'function') { const to = wkNav(focusEl, dx, dy, cands); if (to) { setFocus(to); return to; } }   // staff and the ground, the same way (src/ui-club-works.js)
   if ((layer.id === 's-club' || layer.id === 's-coach-close') && typeof clubDeskNav === 'function') { const to = clubDeskNav(focusEl, dx, dy, cands); if (to) { setFocus(to); return to; } }   // the club's tiles (src/ui-club.js)
+  if (layer.id === 's-club-sponsors' && typeof spNav === 'function') { const to = spNav(focusEl, dx, dy, cands); if (to) { setFocus(to); return to; } }   // the sponsors, the same way (src/ui-club-sponsors.js)
   if (layer.id === 's-club-deals' && typeof cdNav === 'function') { const to = cdNav(focusEl, dx, dy, cands); if (to) { setFocus(to); return to; } }   // contracts, the same way (src/ui-club-deals.js)
   if (layer.id === 's-club-market' && typeof mkNav === 'function') { const to = mkNav(focusEl, dx, dy, cands); if (to) { setFocus(to); return to; } }   // the transfer market: a row across to Sign, and back (src/ui-club-market.js)
   { const to = navTabStep(focusEl, dx, dy); if (to && cands.includes(to)) { setFocus(to); return to; } }   // along Your Look's tabs

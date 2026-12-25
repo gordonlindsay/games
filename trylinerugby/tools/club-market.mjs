@@ -392,9 +392,9 @@ const spender = (j, r, free = 0) => {
   for (const m of j.pool.filter(m => m.c > 0).sort((a, b) => C.releaseCost(j, a) - C.releaseCost(j, b))) if (C.staying(j) > 14 && C.releaseCost(j, m) <= j.funds && !C.releaseWhy(j, m)) C.release(m.id);
 };
 const play = (seed, S, bot, one = false) => {           // S seasons, a new club after each sack (one: stops at the first)
-  const j = fresh(3000 + seed), r = { signed:0, sold:0, wanted:0, short:0, rung:[], places:[], over:[], ups:0, titles:0, sacks:0, reds:0, first:S + 1, second:S + 1, at:0, money:[] };
+  const j = fresh(3000 + seed), r = { signed:0, sold:0, wanted:0, short:0, rung:[], places:[], over:[], abs:[], ups:0, titles:0, sacks:0, reds:0, first:S + 1, second:S + 1, at:0, money:[] };
   for (let s = 0; s < S; s++) {
-    if (s && !one) r.over.push(rate(C.sevenSide(j)) - rate(C.norm(j.chain[lvl(j)].k)));
+    if (s && !one) { const now = rate(C.sevenSide(j)); r.abs.push(now); r.over.push(now - rate(C.norm(j.chain[lvl(j)].k))); }
     season(j); const o = C.outcome(j); r.places.push(o.place); r.rung.push(o.i + 1 - (o.place - 1)/(o.n - 1)); if (o.up) r.ups++; if (o.champion) r.titles++; if (o.red) r.reds++; if (o.i >= 1) r.first = Math.min(r.first, s + 1); if (o.i >= 2) r.second = Math.min(r.second, s + 1); r.money.push(o.money/C.unit(j));
     C.advance(); if (j.offered) C.callNotYet(); if (j.stage === 'sacked') { r.sacks++; r.at = r.at || s + 1; if (one) break; C.take(j.offers[0]); continue; }
     if (bot) bot(j, r); C.newSeason();
@@ -433,9 +433,10 @@ const play = (seed, S, bot, one = false) => {           // S seasons, a new club
   const of = (R, f) => avg(R.map(f)), line = R => `league ${(of(R, r => r.lvl) + 1).toFixed(2)} at the end, ${of(R, r => r.ups).toFixed(2)} promotions, ${of(R, r => r.titles).toFixed(2)} titles, place ${of(R, r => avg(r.places)).toFixed(2)}, in the second league by season ${of(R, r => r.first).toFixed(2)}, the third ${of(R, r => r.second).toFixed(2)}, sacks ${of(R, r => r.sacks).toFixed(2)}, in the red ${(100*of(R, r => r.reds)/S).toFixed(1)}% of seasons, money ${med(R.flatMap(r => r.money)).toFixed(1)} W, seven ${of(R, r => avg(r.over)).toFixed(2)} pips over the norm`;
   console.log(`Club market: the assistant, never signing: ${line(A)}`); console.log(`Club market: a sensible coach (${(of(B, r => r.signed)/S).toFixed(2)} signed and ${(of(B, r => r.sold)/S).toFixed(2)} sold a season): ${line(B)}`);
   const d = f => of(B, f) - of(A, f);
-  // the league he ends in moves by about a tenth either way at 120 seeds (at 400, 23 Dec 2026: 0.25 of a league and 0.16 promotions better), so what is
-  // held here is the squad's strength, sure at any count, and the league no worse than chance could make it
-  ok(d(r => avg(r.over)) > 0.3 && d(r => r.lvl) > -0.15, `one who signs well does better: ${d(r => r.lvl).toFixed(2)} of a league and ${d(r => r.ups).toFixed(2)} promotions over ${S} seasons, the seven ${d(r => avg(r.over)).toFixed(2)} pips stronger (${N} seeds)`);
+  // (25 Dec 2026) the strength was held against the league he is in, over 0.3: but signing well takes him up, where the others are stronger too, so it
+  // came to 0.33 before sponsors and 0.32 with them, give or take 0.03, and passed or failed by the draw. Held now on one scale, whatever the league
+  // (1.07 and 1.03, give or take 0.05), with the league he ends in (0.78 and 0.85 better, give or take 0.1)
+  ok(d(r => avg(r.abs)) > 0.7 && d(r => r.lvl) > 0.4, `one who signs well does better: ${d(r => r.lvl).toFixed(2)} of a league and ${d(r => r.ups).toFixed(2)} promotions over ${S} seasons, the seven ${d(r => avg(r.abs)).toFixed(2)} pips stronger, ${d(r => avg(r.over)).toFixed(2)} against the league it is in (${N} seeds)`);
   ok(d(r => r.lvl) < 1 && d(r => r.ups) < 1.5, 'but not absurdly: under a league more');
   const w = B.reduce((a, r) => a + r.wanted, 0), sh = B.reduce((a, r) => a + r.short, 0); ok(sh/w > 0.4, `money tight enough to matter: in ${Math.round(100*sh/w)}% of summers something worth having could not be had`);
 }

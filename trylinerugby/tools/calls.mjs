@@ -20,7 +20,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { resultsServe } from './results-serve.mjs';
 const { T, flickInputs, reseed, rndCalls, bot, LOCAL_ON, RERATE, LOCAL_CHILD, rerateProofs } = await import('./harness.mjs');
-flickInputs();   // its pins are older than the runner's moves (MOVES.run, 24 Dec 2026)
+if (!process.argv.includes('--picks') && !/"picks":true/.test(process.argv[3] || '')) flickInputs();   // its pins are older than the runner's moves (MOVES.run, 24 Dec 2026)
 const X = T.teams, D = T.debug, CL = T.calls, E = T.edge, STEP = T.STEP, M = () => T.M;
 const args = process.argv.slice(2);
 let passed = 0, failed = 0, group = '';
@@ -68,18 +68,20 @@ if (run && args[0] === '--job') {
 }
 function fan(spec, n, env) {                               // matches 0..n-1 over JOBS processes, in order, with env on top (CALLS off, say)
   const jobs = +process.env.JOBS || Math.min(8, os.cpus().length), per = Math.ceil(n/jobs), parts = [];
-  for (let lo = 0; lo < n; lo += per) parts.push({ ...spec, lo, hi:Math.min(n, lo + per) });
+  for (let lo = 0; lo < n; lo += per) parts.push({ ...spec, picks:PK_RUN, lo, hi:Math.min(n, lo + per) });
   return Promise.all(parts.map(o => new Promise((good, bad) => {
     const p = spawn(process.execPath, [self, '--job', json(o)], { env:{ ...process.env, ...env }, stdio:['ignore', 'pipe', 'inherit'] });
     let s = ''; p.stdout.on('data', d => { s += d; }); p.on('close', code => (code ? bad(new Error('job failed')) : good(JSON.parse(s))));
   }))).then(r => r.flat());
 }
-const OFF = { CALLS:'{"on":false}' };
+const PK_RUN = args.includes('--picks');                    // --balance ... --picks: the cut of 25 Dec 2026 on its own (PICKS off then on), with everything else as the game ships
+const OFF = PK_RUN ? { PICKS:'{"on":false}' } : { CALLS:'{"on":false}' };
 async function balance() {
   const what = args[1] || 'all', rows = [];
   const N = { ai:+process.env.CL_AI || 120, bot:+process.env.CL_BOT || 80, casual:+process.env.CL_CASUAL || 100 };
   if (what === 'ai' || what === 'all') rows.push({ label:'AI v AI, Normal, 4-minute halves', spec:{ kind:'ai', diff:1, half:240 }, n:N.ai, sides:['Home', 'Away'] });
   if (what === 'bot' || what === 'all') for (const diff of (process.env.CL_DIFFS || '0,1,2').split(',').map(Number)) rows.push({ label:`Bot v CPU as played, ${['Easy', 'Normal', 'Hard'][diff]}, 2-minute halves`, spec:{ kind:'bot', diff, half:120 }, n:N.bot, sides:['You', 'CPU'] });
+  if (what === 'casualN') rows.push({ label:'Casual adult v CPU as played, Normal, 2-minute halves', spec:{ kind:'casual', diff:1, half:120 }, n:N.casual, sides:['You', 'CPU'] });
   if (what === 'casual' || what === 'all') rows.push({ label:'Casual adult v CPU as played, Easy, 2-minute halves', spec:{ kind:'casual', diff:0, half:120 }, n:N.casual, sides:['You', 'CPU'] });
   for (const row of rows) {
     const before = await fan(row.spec, row.n, OFF), after = await fan(row.spec, row.n, {});
@@ -90,7 +92,7 @@ const mean = (res, f) => res.reduce((a, m) => a + f(m), 0)/res.length;
 const f2 = v => v.toFixed(2);
 function report(row, B, A) {
   const n = B.length, [y, c] = row.sides, cell = (res, f) => `${f2(mean(res, m => f(m.s[0])))} / ${f2(mean(res, m => f(m.s[1])))}`;
-  console.log(`\n${row.label}: ${n} seeded matches (SEED ${process.env.SEED}), CALLS off (b4a25d5) then on. ${y} / ${c}, a match`);
+  console.log(`\n${row.label}: ${n} seeded matches (SEED ${process.env.SEED}), ${PK_RUN ? 'PICKS' : 'CALLS'} off (${PK_RUN ? 'before 25 Dec 2026' : 'b4a25d5'}) then on. ${y} / ${c}, a match`);
   console.log('| | Before | After |');
   console.log('|---|---|---|');
   console.log(`| Interceptions (knocked on or clean) | ${cell(B, S => S.ic)} (${f2(mean(B, m => m.s[0].ic + m.s[1].ic))}) | ${cell(A, S => S.ic)} (${f2(mean(A, m => m.s[0].ic + m.s[1].ic))}) |`);
@@ -475,6 +477,37 @@ begin('6 no interception out of his hands');
   // a missed pass landing within the release of the hands: none of theirs takes it
   ({ m, q, f } = stage()); Object.assign(f, { x1:65, y1:35, t:0.8 }); m.ball.x = 65; m.ball.y = 35; m.players[8].x = 30; q.x = 65.5; q.y = 35.3;
   CL.resolvePass(); ok(m.ball.state === 'loose' && m.stats.intercepts === 0, 'a pass that comes down 1m from his hands with only your man by it: dropped, not intercepted');
+}
+done();
+
+begin('6b about half as many picked off');
+{
+  /* The owner, 25 Dec 2026: "There's quite a lot of interceptions in the game I just played." PICKS (src/calls.js) times every man's chance
+     by `share`, both sides and every level. A pass past one man of theirs or yours, 4,000 times each way with the same draws, PICKS off then on.
+     flickInputs has it off for the older pins, so it is put on here as it ships. */
+  const P = CL.PICKS, was = P.on, N = 4000;
+  ok(json(P.share) === json({ person:0.52, cpu:0.42 }), `the share a chance is cut to, a person's side's and the computer's (${json(P.share)})`);
+  const chance = (o, who, on) => {                         // who: 'cpu' (their man, your pass), 'mate' (a team-mate the computer runs), 'ring' (your own man)
+    P.on = on; const m = scene(o), t = who === 'cpu' ? 1 : 0, q = m.players[t*7 + 5], from = 1 - t; let n = 0;
+    reseed(7);
+    for (let i = 0; i < N; i++) {
+      Object.assign(q, { x:60, y:35, down:0, bind:null, offside:0 });
+      Object.assign(m.ball, { state:'air', carrier:null, f:{ kind:'pass', team:from, x0:from ? 66 : 54, y0:35, x1:from ? 52 : 68, y1:35, t:0.35, T:0.8, H:0.5, z0:1.1, z1:1.1, rolled:new Set(), target:m.players[from*7 + 1], sure:false, long:false }, x:60, y:35, z:1.1 });
+      if (t === 0) T.sides.setCtrl(0, m.players[who === 'ring' ? 5 : 1]);
+      m.phase = 'play'; m.stats.intercepts = m.stats.knocks = 0; CL.updateBallAir(STEP); if (m.stats.intercepts || m.stats.knocks) n++;
+    }
+    return n/N;
+  };
+  const I = X.INTERNATIONAL_DIFF.cpuIntercept, D3 = X.DIFF.map(d => d.cpuIntercept);
+  for (const [name, o, who, want] of [['Easy, theirs', { diff:0 }, 'cpu', D3[0]], ['Normal, theirs', { diff:1 }, 'cpu', D3[1]], ['Hard, theirs', { diff:2 }, 'cpu', D3[2]], ['International, theirs', { diff:2, international:true }, 'cpu', I],
+    ['Kids at the ceiling, theirs', { diff:0, kids:true, kidsR:1 }, 'cpu', 0.0925], ['your team-mate', { diff:1 }, 'mate', 0.18], ['your own man', { diff:1 }, 'ring', 0.4]]) {
+    const off = chance(o, who, false), on = chance(o, who, true);
+    ok(Math.abs(off - want) < 0.03 && Math.abs(on - want*P.share[who === 'cpu' ? 'cpu' : 'person']) < 0.02, `${name}: ${(100*off).toFixed(1)}% of the passes past him, now ${(100*on).toFixed(1)}%`);
+  }
+  P.on = true; const r0 = rndCalls(); { const m = scene(); Object.assign(m.players[12], { x:60, y:35 }); Object.assign(m.ball, { state:'air', carrier:null, f:{ kind:'pass', team:0, x0:54, y0:35, x1:68, y1:35, t:0.35, T:0.8, H:0.5, z0:1.1, z1:1.1, rolled:new Set(), target:m.players[1], sure:false }, x:60, y:35, z:1.1 }); }
+  const r1 = rndCalls(); CL.updateBallAir(STEP); ok(rndCalls() - r1 >= 1 && r1 >= r0, 'one draw a man, as before it');
+  T.practice.start('kick'); ok(CL.pickShare(0) === 1 && CL.pickShare(1) === 1, 'Skill Games keep the odds they were made with'); T.practice.leave();
+  P.on = was;
 }
 done();
 

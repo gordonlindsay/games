@@ -41,6 +41,16 @@
 const CALLS = { on:true, call:true, life:0.9, hold:1.0, flash:0.4, beat:80, colour:true, fire:true, lbGap:1.0, release:1.5, fit:true, kicks:true };
 // CALLS_TUNE
 const CALLS_OFF = { call:false, life:0, hold:0, flash:0, beat:0, colour:false, fire:false, lbGap:0, release:0, fit:false, kicks:false };   // b4a25d5's
+/* How often a man near a pass takes it (the owner, 25 Dec 2026, after a game: "There's quite a lot of interceptions in the game I just
+   played."). `share` times every chance in updateBallAir (src/ball.js), a person's side's and the computer's, at every level (Kids to
+   International, cups, club and nation matches, Two Player, AI v AI), so the odds keep their order and about half as many passes are
+   picked off, both ways. A person's side keeps a little more of its own: it picks off twice what the computer does, so the same cut for
+   both took more from it than it gave, and the computer scored more. Never in Skill Games, which keep the odds they were made with. It
+   draws nothing: PICKS off plays exactly as before it. Block's Intercepted, won in the close-up, is your own timing and is not cut.
+   Measured: README.md, Possession calls. */
+const PICKS = { on:true, share:{ person:0.52, cpu:0.42 } };
+// PICKS_TUNE
+const pickShare = t => (PICKS.on && !practice ? PICKS.share[cpuSide(t) ? 'cpu' : 'person'] : 1);   // t: the side of the man who would take it
 const callsLv = k => (CALLS.on ? CALLS : CALLS_OFF)[k];
 const callCol = t => (callsLv('colour') ? t : null);       // a banner's side: its colour, or the old yellow
 const OFF_MARGIN = 0.5;                                    // metres in front of the line before a man is offside: the kick's onside margin (kickBall)

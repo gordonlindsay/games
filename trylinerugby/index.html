@@ -472,10 +472,10 @@
 <section class="screen" id="s-coach-sheet" hidden>
   <div class="wrap hk-wide hz-wrap">
     <div class="head hz-head"><div><p class="eyebrow" id="hz-eyebrow">Head Coach</p><h2 class="title" id="hz-title"></h2></div><div class="hz-vs" id="hz-vs"></div><div class="hk-headbtns"><button class="btn cr-headback hk-keybtn" id="hz-key" aria-label="Key">?</button><button class="btn cr-headback" id="hz-auto">Pick For Me</button><button class="btn cr-headback" id="hz-back" data-back>Back</button></div></div>
-    <div class="hz-pitch" id="hz-pitch" role="group" aria-label="Your Seven"></div>
-    <div class="hz-bench" id="hz-bench" role="group" aria-label="Bench"><span class="hz-bname" id="hz-bname" aria-hidden="true">Bench</span><div class="hz-bhead" id="hz-bhead" hidden><span class="hz-blab"><span class="hz-btitle" id="hz-btitle"></span><span class="hz-bfit" id="hz-bfit" data-hfit="drop"></span></span><button class="btn hz-pg" id="hz-prev" aria-label="Previous Players"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M8 1.5 3.5 6 8 10.5"/></svg></button><span class="hz-pmark" id="hz-pmark"></span><button class="btn hz-pg" id="hz-next" aria-label="Next Players"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4 1.5 8.5 6 4 10.5"/></svg></button></div><div class="hz-blist" id="hz-blist"></div></div>
-    <div class="hz-acts" id="hz-acts"><button class="btn primary" id="hz-play">Play</button><button class="btn" id="hz-watch" data-note="a Head Coach Test, from the stand">Watch</button><button class="btn" id="hz-sim">Instant</button></div>
-    <div class="hz-tray" id="hz-tray" role="group" hidden></div>
+    <div class="hz-body">
+      <div class="hz-left"><div class="hz-pitch" id="hz-pitch" role="group" aria-label="Your Seven"></div><div class="hz-acts" id="hz-acts"><button class="btn primary" id="hz-play">Play</button><button class="btn" id="hz-watch" data-note="a Head Coach Test, from the stand">Watch</button><button class="btn" id="hz-sim">Instant</button></div></div>
+      <div class="hz-panel" id="hz-panel"><div class="hz-tray" id="hz-tray" role="group" hidden></div><div class="hz-bench" id="hz-bench" role="group" aria-label="Bench"><p class="hz-bname" id="hz-bname" aria-hidden="true">Bench</p><div class="hz-blist" id="hz-blist"></div></div></div>
+    </div>
     <p class="hz-sr" id="hz-live" aria-live="polite"></p>
   </div>
 </section>
@@ -491,9 +491,11 @@
       <button class="btn hw-tb" id="hw-finish"><span data-fit>Finish Now</span></button>
     </div>
     <div class="hw-main">
-      <div class="hw-left"><canvas id="hw-pitch" aria-label="The pitch from above"></canvas><p class="hw-tick" id="hw-tick"></p></div>
+      <div class="hw-left"><canvas id="hw-pitch" aria-label="The pitch from above"></canvas><p class="hw-tick" id="hw-tick" aria-hidden="true"></p></div>
       <div class="hw-side" id="hw-side"></div>
     </div>
+    <p class="sr" id="hw-live" role="status" aria-live="polite"></p>
+    <div class="hw-flash" id="hw-flash" aria-hidden="true" hidden></div>
   </div>
 </section>
 
@@ -503,7 +505,6 @@
     <div id="hr-score"></div>
     <div class="hr-news" id="hr-news"></div>
     <button class="btn primary" id="hr-go">Next</button>
-    <section class="hr-talk" id="hr-talk" aria-label="Full-Time Talk" hidden></section>
   </div>
 </section>
 
@@ -641,6 +642,15 @@
     <p class="hz-sr" id="dl-live" role="status" aria-live="polite"></p>
   </div>
 </section>
+<section class="screen" id="s-club-sponsors" hidden>
+  <div class="wrap hk-wide mk-wrap sp-wrap">
+    <div class="head"><div><p class="eyebrow" id="sp-eyebrow">Coach a Club</p><h2 class="title" id="sp-title">Sponsors</h2></div><ul class="mk-sums" id="sp-sums"></ul><div class="hk-headbtns"><button class="btn cr-headback" id="sp-back" data-back>Back</button></div></div>
+    <div class="mk-bar" id="sp-bar"></div>
+    <div class="mk-main" id="sp-main"><ul class="mk-list" id="sp-list" data-scroll tabindex="0" aria-label="Sponsors"></ul><div class="mk-side" id="sp-side"></div></div>
+    <p class="hz-sr" id="sp-live" role="status" aria-live="polite"></p>
+  </div>
+</section>
+
 <section class="screen" id="s-club-works" hidden>
   <div class="wrap hk-wide mk-wrap wk-wrap">
     <div class="head"><div><p class="eyebrow" id="wk-eyebrow">Coach a Club</p><h2 class="title" id="wk-title">Staff &amp; Ground</h2></div><ul class="mk-sums" id="wk-sums"></ul><div class="hk-headbtns"><button class="btn cr-headback" id="wk-back" data-back>Back</button></div></div>
@@ -747,6 +757,9 @@
   </div>
 </div>
 
+<div class="modal" id="m-talk" role="dialog" aria-modal="true" aria-label="Team Talk" hidden>
+  <div class="tk-card"><div class="cr-dilemma cq-card" id="tk"><p class="eyebrow cq-eyebrow" id="tk-eyebrow" data-fit>Half Time</p><h2 class="cr-q" id="tk-q" role="status" data-fit></h2><div class="cr-opts" id="tk-body"></div><button class="btn cr-headback" id="tk-side" type="button">Say Nothing</button></div></div>
+</div>
 <div class="modal" id="m-break" hidden>
   <div class="card" id="br-scorecard">
     <div class="md-pause-row md-reel-row">
@@ -762,11 +775,6 @@
     </div>
     <div class="final"><span class="fin"><i class="stag s0" id="br-t0" hidden>1</i><span id="br-n0">ENG</span></span><span class="big" id="br-sc">0 – 0</span><span class="fin r"><span id="br-n1">FRA</span><i class="stag s1" id="br-t1" hidden>2</i></span></div>
     <p class="meta" id="br-tries">Tries 0 – 0</p>
-    <section id="br-talk" aria-labelledby="br-talk-h" hidden>
-      <p class="eyebrow" id="br-talk-h">Team Talk</p>
-      <div id="br-talk-opts"><button class="btn" id="br-tk-keep" type="button">Keep Going</button><button class="btn" id="br-tk-lift" type="button">Lift It</button><button class="btn" id="br-tk-demand" type="button">Not Good Enough</button></div>
-      <p id="br-talk-said" role="status" hidden></p>
-    </section>
     <section id="br-analysis" aria-label="Half-time coaching" hidden></section>
     <div class="br-stats" id="br-stats" hidden></div>
     <div class="br-medals" id="br-medals" hidden></div>
@@ -815,7 +823,7 @@
   </section>
 </div>
 
-<button id="md-replay-close" type="button" hidden>Back to score</button>
+<button class="btn" id="md-replay-close" type="button" hidden>Back to score</button>
 <button id="md-skip" hidden type="button">Skip intro</button>
 <p id="md-caption" hidden></p>
 <div class="modal" id="m-pause" hidden>
@@ -835,7 +843,15 @@
       <div class="set" id="pz-cam" hidden><span class="lbl">Camera</span><div class="seg" data-key="cam" role="group" aria-label="Camera"><button>Top</button><button>Low</button><button>Mid</button><button>High</button><button data-note="camera: the touchline view">Side</button></div></div>
     </div>
     <p class="pz-cam-note" id="pz-cam-note" hidden>The Camera Changes After This Close-Up</p>
-    <button class="btn warn" id="pz-quit">Quit Match</button>
+    <div class="row2" id="pz-leave"><button class="btn" id="pz-skip" type="button">Skip to Full Time</button><button class="btn warn" id="pz-quit">Quit Match</button></div>
+  </div>
+</div>
+
+<div class="modal" id="m-skip" hidden>
+  <div class="card" role="status">
+    <p class="eyebrow">Playing On</p>
+    <h3 id="sk-score">England 0 – 0 France</h3>
+    <p class="meta" id="sk-clock"></p>
   </div>
 </div>
 

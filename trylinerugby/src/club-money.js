@@ -52,23 +52,23 @@ const CLUBM = {
   unit:500,                                            // the wage of a player good enough for the floor, in Ovals; doubled at each level up
   ref:13.6,                                            // W: the wage bill of a squad made for the division's median club, over this (a mid-table season then ends a few per cent up)
   squad:14,                                            // a squad's usual wage bill at its level, in W (a new club's money covers any more, clubMoneyNew)
-  start:4,                                             // the money a new club starts with, in W of its level
+  start:5.5,                                           // the money a new club starts with, in W of its level: enough that a first season does not dip under nothing before its prize money comes (4 while the ad boards paid more by themselves)
   fringe:0.5,                                          // the least wage, of the floor's
   gate:8, top:1.2, low:5/6,                            // a season's tickets at mid-table, in W; the crowd in the top three; in the bottom three
-  ads:5.5, boards:[6, 12],                             // the ad boards' season, in W; 6 boards at the floor and one more a level, at most 12
+  ads:4.5, boards:[6, 12],                             // the sponsors' season at their steady price, in W (CLUBSP.slot, src/club-sponsors.js; 5.5 when the ad boards came by themselves); 6 boards at the floor and one more a level, at most 12
   prize:8,                                             // the champions' prize money, in W
   staff:2, upkeep:1,                                   // a season's staff (four at level 1) and the ground's upkeep with nothing built, in W (clubStaffPay, clubUpkeep: src/club-works.js)
-  cap:0.85,                                            // the wage limit, of last season's income (the plan's 0.8 left a squad at its level's own wages no room)
+  cap:0.9,                                             // the wage limit, of last season's income (0.85 while the ad boards brought more by themselves: the same limit for a club nobody looks after, more for one that raises money)
   rise:0.1,                                            // the wage asked over the quality's, by a player who started more than half the games
   years:[1, 3], old:31, assist:2,                      // contracts' years; one year only from this age; the assistant's renewals
   min:14,                                              // the fewest players a squad keeps (releases stop here; the academy tops it up)
   simple:100,                                          // Juniors: the money topped back up to this many W as each season opens
   most:1e9,                                            // the most the money is kept at, either way
 };
-const CLUB_LEDGER_IN = ['gate', 'ads', 'prize', 'cup', 'sales', 'photo'];
+const CLUB_LEDGER_IN = ['gate', 'ads', 'events', 'prize', 'cup', 'sales', 'photo'];
 const CLUB_LEDGER_OUT = ['wages', 'release', 'staff', 'upkeep', 'build', 'buys', 'extras'];
 const CLUB_LEDGER = [...CLUB_LEDGER_IN, ...CLUB_LEDGER_OUT];
-const CLUB_LEDGER_NAMES = { gate:K_('Tickets'), ads:K_('Ad Boards'), prize:K_('Prize Money'), cup:K_('Cup'), sales:K_('Players Sold'), photo:K_('Photo Day'), extras:K_('Extras##dilemmas paid for'), wages:K_('Wages'),
+const CLUB_LEDGER_NAMES = { gate:K_('Tickets'), ads:K_('Sponsors'), events:K_('Events##money raised'), prize:K_('Prize Money'), cup:K_('Cup'), sales:K_('Players Sold'), photo:K_('Photo Day'), extras:K_('Extras##dilemmas paid for'), wages:K_('Wages'),
   release:K_('Released Early'), staff:K_('Staff'), upkeep:K_('Ground Upkeep'), build:K_('Building'), buys:K_('Players Signed') };
 const CLUB_MONEY_TARGET = K_('Stay Out of the Red');   // the board's money target, every season of the full money game
 const clubLedgerNew = () => Object.fromEntries(CLUB_LEDGER.map(k => [k, 0]));
@@ -218,26 +218,27 @@ function clubMoneyGame(job, f) {
   const i = clubLevel(job), W = clubUnit(job, i), games = clubYourGames(job), n = games.length, k = games.findIndex(g => g.r === f.round);
   if (k < 0) return;
   const homes = games.filter(g => g.p[0] === job.id), h = homes.findIndex(g => g.r === f.round);
+  clubSponsorsFill(job);                               // a place still free as the season starts (src/club-sponsors.js)
   if (h >= 0) {
     const size = job.chain[i].ids.length, place = clubGames(job) ? clubPlaceNow(job, i) : 0;
-    const take = clubTixTake(job, clubCrowd(place, size));   // the crowd, never more than the ground holds (Club 6), at the ticket price
+    const take = clubTixTake(job, clubCrowd(place, size)*clubIdeaGame(job));   // the crowd, never more than the ground holds (Club 6), at the ticket price
     clubBook(job, 'gate', clubShare(CLUBM.gate*W, h, homes.length)*take);
-    clubBook(job, 'ads', clubShare(clubAds(job), h, homes.length));
+    clubSponsorPay(job, h, homes.length);
   }
   clubBook(job, 'wages', clubShare(clubBill(job, false, true), k, n));
   clubBook(job, 'staff', clubShare(clubStaffPay(job), k, n));
   clubBook(job, 'upkeep', clubShare(clubUpkeep(job), k, n));
 }
 /* The money as the season will end: the funds now and the prize money for the place (the season's end screen, before Continue). */
-const clubMoneyEndFunds = (job, out) => job.funds + (clubBooks(job) ? clubPrize(job, out.i, out.place, out.n) : 0);
+const clubMoneyEndFunds = (job, out) => job.funds + (clubBooks(job) ? clubPrize(job, out.i, out.place, out.n) + clubSponsorEnd(job, out.place, out.n) : 0);
 /* In the red at the season's end: the full game only, and never the season a save from before club money was in the middle of (part 2). */
 const clubRed = (job, out) => clubMoneyBand(job) === 'full' && job.part !== 2 && clubMoneyEndFunds(job, out) < 0;
 /* The season's end (clubAdvance): the prize money booked, the ledger kept as last season's (with the money it ended on), a new one open.
    A season with no money (opened on Kids or Minis) leaves no last season: an older one's lines were never this one's. */
 function clubMoneyClose(job, out) {
-  if (clubBooks(job)) clubBook(job, 'prize', clubPrize(job, out.i, out.place, out.n));
+  if (clubBooks(job)) { clubBook(job, 'prize', clubPrize(job, out.i, out.place, out.n)); clubBook(job, 'ads', clubSponsorEnd(job, out.place, out.n)); }
   job.last = clubBooks(job) ? { ...job.ledger, end:job.funds, year:out.year, ...(job.part ? { part:true } : null) } : null;
-  delete job.part;
+  delete job.part; delete job.hag;                     // a season on Kids never took the summer's asks away (clubSponsorsFill)
   job.ledger = clubLedgerNew();
 }
 /* A new club's money (a new job, or a club taken after the sack): CLUBM.start W of its level, and what the squad it hands you costs over a
@@ -245,7 +246,7 @@ function clubMoneyClose(job, out) {
    the red (about 1 in 40, bottom-two finishes, which are a strike anyway). Nothing booked, no last season. */
 const clubMoneyStart = job => { const W = clubUnit(job); return Math.round(CLUBM.start*W + Math.max(0, clubBill(job, false, true) - CLUBM.squad*W)); };
 function clubMoneyNew(job) {
-  job.ledger = clubLedgerNew(); job.last = null; delete job.part; delete job.auto; delete job.band; delete job.kept; delete job.market; delete job.mid; delete job.ex; clubWorksNew(job);
+  job.ledger = clubLedgerNew(); job.last = null; delete job.part; delete job.auto; delete job.band; delete job.kept; delete job.market; delete job.mid; delete job.ex; delete job.deals; delete job.keptD; delete job.hag; clubEventsOver(job); clubWorksNew(job);
   for (const m of job.pool) clubContract(job, m, null);
   job.funds = clubMoneyStart(job);
 }
@@ -264,7 +265,7 @@ function clubOver(job) {
      after six on Minis 17 of 120 ended their first with money there, against none that had it throughout). */
 function clubMoneyTo(job, now) {
   const was = job.band;
-  clubWorksTo(job, was, now);                          // the staff and the ground go with the money (Club 6)
+  clubWorksTo(job, was, now); clubSponsorsTo(job, was, now);   // the staff and the ground go with the money (Club 6), and the sponsors signed with them
   if (was === 'simple' && now !== 'simple') { job.ledger = clubLedgerNew(); job.funds = Number.isInteger(job.kept) ? job.kept : Math.min(job.funds, clubMoneyStart(job)); delete job.kept; }
   if (now === 'simple') { if (was && was !== 'simple') job.kept = job.funds; job.funds = Math.max(job.funds, Math.round(CLUBM.simple*clubUnit(job))); }
   if (now === 'full' && was && was !== 'full') { const over = clubOver(job); job.funds = job.funds < 0 ? job.funds + over : Math.max(job.funds, Math.round(CLUBM.start*clubUnit(job)) + over); }
@@ -272,7 +273,7 @@ function clubMoneyTo(job, now) {
 }
 /* A season opens: its money game fixed (job.band) and the money made ready for it. */
 function clubMoneyOpen(job) {
-  job.ledger = job.ledger || clubLedgerNew(); delete job.part; delete job.auto;
+  job.ledger = job.ledger || clubLedgerNew(); delete job.part; delete job.auto; clubEventsOver(job);
   clubMoneyTo(job, clubMoneyBase());
 }
 /* The close season after a season with no money, the money now on: what it has is made ready at once, once the contracts are chosen, so the
@@ -433,14 +434,6 @@ function clubSheetWithout(job, id) {
   else if (s && !hcSheetOk(job, s)) clubSheetCover(job, s);   // a Test week: with the best one gone the next best is called up, and is covered in your seven (Club 3)
 }
 
-/* ---------- the ad boards ---------- */
-/* The boards round the ground this season: as many as the level has and one for each step built, drawn from CLUB_BOARDS by the job's seed and the year. */
-function clubBoardsOf(job) {
-  const R = driftRng(clubSeedFor(job.seed, job.year, 41, 0, 0)), names = CLUB_BOARDS.slice();
-  for (let j = names.length - 1; j > 0; j--) { const x = Math.floor(R()*(j + 1)); [names[j], names[x]] = [names[x], names[j]]; }
-  return names.slice(0, clubBoardsNow(job));
-}
-
 /* ---------- the save ---------- */
 /* The money as a save reads it back (cleanClub): whole Ovals within CLUBM.most, a ledger of the known keys only, and each player's contract
    (raw: the saved pool, by id) put right: a player with none gets one as a new club's would. A club saved before Club 4 (no money in it) gets
@@ -451,6 +444,7 @@ function clubMoneyClean(job, c, raw) {
   if (['none', 'simple', 'full'].includes(c.band)) job.band = c.band;   // nothing there: clubMoneySettle, once the profile is read
   if (c.band === 'simple' && typeof c.kept === 'number' && int(c.kept, -CLUBM.most, CLUBM.most) != null) job.kept = int(c.kept, -CLUBM.most, CLUBM.most);
   clubWorksClean(job, c);                              // the staff and the ground (Club 6)
+  clubEventsClean(job, c); clubSponsorsClean(job, c);  // match day and the sponsors (src/club-events.js, src/club-sponsors.js)
   job.ledger = c.ledger && typeof c.ledger === 'object' ? led(c.ledger) : clubLedgerNew();
   const L = c.last && typeof c.last === 'object' && !Array.isArray(c.last) ? c.last : null;
   job.last = L ? { ...led(L), end:int(L.end, -CLUBM.most, CLUBM.most) ?? 0, year:int(L.year, 1, 9999) ?? Math.max(1, job.year - 1), ...(L.part === true ? { part:true } : null) } : null;

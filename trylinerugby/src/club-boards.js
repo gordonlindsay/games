@@ -3,7 +3,7 @@
    2026 amend it: "ad boards, made-up brands only"). Every name here is invented for the game: a made-up word and a plain trade, never a
    real company, product or sponsor, never a club's or a place's name, never a word a name check refuses. tools/club-money.mjs reads each
    one against HC_NAME_SPONSOR (src/coach-names.js), tools/teams.mjs's MARKS, its own list of real brands, every club, league and ground
-   the game has, and nameOk (src/names.js). A club shows a few of them (clubBoardsOf, src/club-money.js), drawn by its seed and the season.
+   the game has, and nameOk (src/names.js). They are the sponsors a club signs (clubSponsorOffers, src/club-sponsors.js), drawn by its seed and the season.
    ========================================================= */
 const CLUB_BOARDS = [
   'Drizzlebrush Paints', 'Snugfold Blankets', 'Tumblewash Laundry', 'Quillory Print', 'Bramblejar Preserves', 'Fizzlop Drinks',

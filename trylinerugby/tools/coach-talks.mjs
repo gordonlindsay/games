@@ -15,10 +15,12 @@
 //   7. old saves: a job and players from before Stage 3 load with the defaults, the rest as it was; the save holds the new keys
 //   8. the words: no money word (coach.mjs section 9's own list, "bonus" in it), nothing gendered (sides.mjs section 15's list), no em dash,
 //      every new phrase in French, Spanish, Italian and Japanese
-//   9. the screens (headless): the break card's talk held for a moment as it comes up (careerTapEarly), then given; the result's Full-Time
-//      Talk after a played Test and never after Instant; the close season's Progress list and a player's year on his sheet
+//   9. the pop-up (headless): held for a moment as it comes up (careerTapEarly), given, how it landed, Continue; Say Nothing passes it; never
+//      after Instant; the close season's Progress list and a player's year on his sheet
 //  10. in Chromium: a controller reaches the half-time talk and the full-time words, A Quiet Word's list of the seven, Escape and B close
-//      it; a tap on a talk button as the card comes up is held; the new panels fit at 844x390, 667x375 and 568x320 with no page errors
+//      it; a tap on a talk button as the card comes up is held; the pop-up fits at 844x390, 667x375 and 568x320 with no page errors
+//  11. (25 Dec 2026) the talks as scenes: at least three for each state at half time, the reasons a full time is worth a talk, about one match in
+//      three for a nation and a club, and a talk owed asked once after a reload
 // node tools/coach-talks.mjs        (SEED=11 unless set; VERBOSE=1 lists every check; NO_BROWSER=1 skips part 10). Exits 1 on any failure.
 process.env.SEED ??= '11';
 import fs from 'node:fs';
@@ -34,6 +36,11 @@ const canon = v => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !A
 const pct = (a, n) => Math.round(100*a/n) + '%';
 const st = D.settings(); st.played = 99; st.kids = false; st.diff = 1;
 const HC = U.HC, KEYS = U.KEYS;
+// (the owner, 25 Dec 2026) full time is asked about only after a match worth talking about; sections 1 to 9 are about what a talk does, so every match
+// counts as one there (a heavy win or loss by nothing at all), and section 11 has the real rule, the scenes and how often
+const WHY0 = JSON.parse(JSON.stringify(U.WHY)), always = on => { U.WHY.nation.big = on ? 0 : WHY0.nation.big; U.WHY.club.big = on ? 0 : WHY0.club.big; };
+always(true);
+const up = () => !!U.talkUp() && !$('m-talk').hidden;
 
 /* A Test played by the harness's bot to its half-time break (src/movement.js endHalf), the checkpoint written. */
 function toHalf(nat = 'ENG', seed = 5, quick = false) {
@@ -68,7 +75,7 @@ const maxGap = (a, b) => Math.max(...KEYS.map(k => Math.abs(a[k] - b[k])));
   ok(toHalf(), `a Test played by the bot to half time (${M().score.join('-')})`);
   const H = M().hc, hc = U.get(), men = H.ids.map(id => U.man(hc, id)), c = U.man(hc, H.c);
   const kick0 = { ...M().nat[0] }, mood0 = H.mood, live0 = JSON.stringify(hc.live), seed0 = hc.seed, talk0 = JSON.stringify(hc.talk), kickNat0 = H.kickNat ? { ...H.kickNat } : null;
-  ok(U.halfTalkOn() && !$('br-talk').hidden, 'half time in a Head Coach Test you play: the talk is open and on the break card');
+  ok(U.halfTalkOn() && up() && U.talkUp().half, 'half time in a Head Coach Test you play: the talk is open, its pop-up over the break card');
   ok(maxGap(M().nat[0], sideOf(men, c, mood0)) < 1e-9, `the side at kick-off is the seven blended with the mood it kicked off with (${mood0})`);
   const reset = () => { M().nat[0] = { ...kick0 }; H.mood = mood0; H.talk = null; hc.live = JSON.parse(live0); hc.talk = JSON.parse(talk0); hc.seed = seed0; if (kickNat0) H.kickNat = { ...kickNat0 }; };
   const MARGIN = { keep:{ right:3, even:-4, wrong:-12 }, lift:{ right:-3, even:-20, wrong:17 }, demand:{ right:-9, even:-2, wrong:6 } };
@@ -136,7 +143,7 @@ const maxGap = (a, b) => Math.max(...KEYS.map(k => Math.abs(a[k] - b[k])));
   toHalf('FRA', 7); toEnd(); $('br-go').click();
   const L = U.last(), hc = U.get();
   ok(L && L.talk && !L.talk.said && !L.sim && U.commentOn(), `a Test played right through (${L && L.us}-${L && L.them}): the full-time words are open`);
-  ok(!$('hr-talk').hidden && /data-say="praise"/.test($('hr-talk').innerHTML) && /data-say="push"/.test($('hr-talk').innerHTML) && /data-say="word"/.test($('hr-talk').innerHTML), 'its result card shows the Full-Time Talk: Praise, Demand More and A Quiet Word (Next says nothing)');
+  { const h = $('tk-body').innerHTML; ok(up() && !U.talkUp().half && ['praise', 'push', 'word'].every(k => h.includes(`data-talk="${k}"`)) && (h.match(/dk-art/g) || []).length === 3, 'over its result card, the Full-Time Talk\'s pop-up: Praise, Demand More and A Quiet Word, each with its picture'); }
   const men7 = () => U.sheet(hc).xi.map(x => U.man(hc, x));
   const C = L.talk, base = JSON.stringify(C), talk0 = JSON.stringify(hc.talk), forms = Object.fromEntries(C.xi.map(id => [id, U.man(hc, id).form]));
   const reset = () => { Object.assign(C, JSON.parse(base)); hc.talk = JSON.parse(talk0); for (const id of C.xi) U.man(hc, id).form = forms[id]; };
@@ -231,29 +238,31 @@ const maxGap = (a, b) => Math.max(...KEYS.map(k => Math.abs(a[k] - b[k])));
   ok(hc.talk.last === 'push' && hc.talk.id === null, `the job keeps the last full-time words only (${hc.talk.last})`);
 }
 
-// 9. the screens, headless: the break card held, the result after Instant, the half-time card in two-player or a Quick Match
+// 9. the pop-up, headless: held as it comes up, given, how it landed, Continue; Say Nothing passes it for good; never after Instant
 {
+  const hold = T.careerLife.hold, late = () => new Promise(r => setTimeout(r, hold + 30)), side = () => $('tk-side').fire('click', { detail:1 });
   ok(toHalf('WAL', 9), 'a Test to half time again');
-  const hold = T.careerLife.hold;
-  $('br-talk-said').textContent = ''; U.halfTalkShow('half');
-  $('br-tk-keep').fire('click', { detail:1 });
-  ok(!M().hc.talk && $('br-talk-said').hidden, `just up, a tap on a talk does nothing for ${hold}ms (careerTapEarly)`);
-  await new Promise(r => setTimeout(r, hold + 30));
-  $('br-tk-lift').fire('click', { detail:1 });
-  ok(M().hc.talk && M().hc.talk.id === 'lift' && !$('br-talk-said').hidden && $('br-talk-said').textContent.length > 5 && $('br-talk-opts').hidden, `then it counts: Lift It given, the buttons gone and how it landed in a line: "${$('br-talk-said').textContent}"`);
-  $('br-tk-keep').fire('click', { detail:1 }); ok(M().hc.talk.id === 'lift', 'and a second talk is refused');
-  U.halfTalkShow('full'); ok($('br-talk').hidden, 'no talk on the full-time card');
-  // both lines of how it landed in the player's language: Keep Going straight after Praise in French (before, the second line came out in
-  // English: map(pressSay) handed pressSay its index as en)
+  ok(up() && /^Half Time · Wales \d+ – \d+ /.test($('tk-eyebrow').textContent) && Object.values(U.HALF_SCENES).flat().includes($('tk-q').innerHTML.replace(/<wbr>/g, '')), `the pop-up: "${$('tk-eyebrow').textContent}", "${$('tk-q').innerHTML}"`);
+  side(); ok(up() && U.halfTalkOn(), `just up, a tap on Say Nothing does nothing for ${hold}ms (careerTapEarly)`);
+  ok(U.talkTap('lift') && M().hc.talk.id === 'lift' && U.talkUp().step === 'said', 'Lift It given');
+  { const out = M().hc.talk.out, at = out > 0 ? 0 : out < 0 ? 2 : 1, h = $('tk-body').innerHTML; ok(U.TALK_ROOM.lift[at].includes($('tk-q').innerHTML.replace(/<wbr>/g, '')) && h.includes(['Morale Up', 'Morale Holds', 'Morale Down'][at]) && h.includes('tk-go') && /<p>[^<]*\w/.test(h) && $('tk-side').hidden, `how it landed on the same card: "${$('tk-q').innerHTML}", then "${(h.match(/<p>([^<]*)/) || [])[1]}", the Morale chip and Continue`); }
+  ok(!U.talkTap('keep') && M().hc.talk.id === 'lift', 'and a second talk is refused');
+  U.talkDone(); ok(!up() && !U.talkUp() && !$('m-break').inert, 'Continue: the half-time card, free again');
+  // both lines of how it landed, and the repeat's, in the player's language
   if (T.lang) {
     const was = T.lang.get(); T.lang.set('fr');
-    M().hc.talk = { id:'keep', out:0, fit:'right', twice:true, d:0 }; U.halfTalkShow('half');
-    const said = $('br-talk-said').textContent;
-    ok(said.includes('Ça ne semble pas faire grand effet.') && said.includes('Féliciter deux fois de suite compte pour moitié.') && !/Praise/.test(said), `the half-time talk's two lines both in French: "${said}"`);
-    T.lang.set(was); M().hc.talk = null;
+    U.talkAsk({ half:true, score:[0, 0], seed:3, me:M().nat[0], opp:M().nat[1], men:['Pryce'], give:() => ({ id:'keep', out:0, twice:true, d:0, kind:'half' }) }); U.talkTap('keep');
+    const said = $('tk-q').innerHTML + ' ' + $('tk-body').innerHTML;
+    ok(/Des hochements de tête/.test(said) && said.includes('Féliciter deux fois de suite compte pour moitié.') && /Pryce/.test(said) && !/Praise|Morale Holds/.test(said), 'how it landed all in French, Pryce in it, the repeat\'s note too');
+    U.talkShut(); T.lang.set(was);
   }
   D.exitMatch(); U.hub();
-  U.sheetOpen(); U.simGo(); ok($('hr-talk').hidden && !U.commentOn(), 'Instant\'s result: no Full-Time Talk');
+  // Say Nothing: passed, not asked again, and the second half plays with the mood it had
+  ok(toHalf('WAL', 9) && up(), 'half time again'); const mood = M().hc.mood; await late(); side();
+  ok(!up() && !M().hc.talk && M().hc.mood === mood && !U.halfTalkOn() && !U.talkHalf(), 'Say Nothing: the pop-up gone, no talk given, the mood as it was, and never asked again');
+  toEnd(); $('br-go').click(); ok(up(), 'full time worth a talk: the pop-up'); await late(); side();
+  ok(!up() && !U.commentOn() && U.get().talk.v === 0 && U.get().talk.last === null, 'Say Nothing there: nothing carried to the next match, and nothing lost');
+  U.hub(); U.sheetOpen(); U.simGo(); ok(!up() && !U.commentOn(), 'Instant\'s result: no Full-Time Talk');
 }
 
 // 4. growth is speed, not ceiling
@@ -323,12 +332,12 @@ const maxGap = (a, b) => Math.max(...KEYS.map(k => Math.abs(a[k] - b[k])));
 // 6. Kids: the talks and the words work; no start counts for growth
 {
   st.kids = true; st.diff = 0;
-  ok(toHalf('SCO', 4, true) && U.halfTalkOn() && !$('br-talk').hidden, 'Kids: the half-time talk is open');
+  ok(toHalf('SCO', 4, true) && U.halfTalkOn() && up(), 'Kids: the half-time talk is open');
   ok(!!U.halfTalk('keep'), 'Kids: a talk given');
   ok(toEnd(true) && ($('br-go').click(), U.commentOn()) && !!U.comment('praise'), 'Kids: the full-time words too');
   const hc = U.get(); U.sim('play'); U.sim('watch');
   ok(hc.pool.every(m => m.sp === 0 && m.sw === 0) && hc.pool.every(m => U.growth(m) === 1), `Kids: no start counted under Play or Watch, the rate x1 for all ${hc.pool.length} (starts ${hc.pool.reduce((a, m) => a + m.st, 0)})`);
-  const html = $('hr-news').innerHTML + $('hr-talk').innerHTML; ok(!/coaching/i.test(html), 'Kids: nothing about growth on the result');
+  const html = $('hr-news').innerHTML + $('tk-body').innerHTML; ok(!/coaching/i.test(html), 'Kids: nothing about growth on the result');
   st.kids = false; st.diff = 1;
 }
 
@@ -342,7 +351,7 @@ const maxGap = (a, b) => Math.max(...KEYS.map(k => Math.abs(a[k] - b[k])));
   const pre = JSON.parse(JSON.stringify(saved)); delete pre.talk; for (const m of pre.pool) for (const k of ['sp', 'sw', 'dl', 'dc', 't']) delete m[k];
   const back = U.clean(pre), now = U.clean(JSON.parse(JSON.stringify(saved)));
   const strip = j => ({ ...j, talk:undefined, pool:j.pool.map(m => ({ ...m, sp:undefined, sw:undefined, dl:undefined, dc:undefined, t:undefined })) });
-  ok(back && canon(back.talk) === canon({ v:0, last:null, id:null }) && back.pool.every(m => m.sp === 0 && m.sw === 0 && canon(m.dl) === '[0,0,0,0,0]' && canon(m.dc) === '[0,0,0,0,0]' && canon(m.t) === '[0,0,0,0]'), 'a job saved before Stage 3 loads: no words carried, every player with no starts counted, no change kept and no tallies');
+  ok(back && canon(back.talk) === canon({ v:0, last:null, id:null, run:0 }) && back.pool.every(m => m.sp === 0 && m.sw === 0 && canon(m.dl) === '[0,0,0,0,0]' && canon(m.dc) === '[0,0,0,0,0]' && canon(m.t) === '[0,0,0,0]'), 'a job saved before Stage 3 loads: no words carried, every player with no starts counted, no change kept and no tallies');
   ok(canon(strip(back)) === canon(strip(now)), 'and the rest exactly as it was');
   const pre2 = JSON.parse(JSON.stringify(saved)); pre2.live = { kind:'champ', round:U.ahead(U.get()).round, us:3, them:0, ut:0, tt:0, t:0.4 };
   ok(U.clean(pre2).live && U.clean(pre2).live.hm === undefined, 'a checkpoint from before Stage 3 (no talk in it) loads as it was');
@@ -358,9 +367,9 @@ const maxGap = (a, b) => Math.max(...KEYS.map(k => Math.abs(a[k] - b[k])));
 {
   const MONEY = /\b(money|cash|fees?|wages?|salar(y|ies)|budgets?|transfers?|contracts?|sponsors?|sponsorship|pay|paid|prices?|buy|sell|sold|bought|coins?|funds?|bonus(es)?|deals?)\b|[£$€¥]\s*\d/i;
   const GENDER = /\b(?:he|his|him|himself|she|her|hers|herself|man|men|guy|guys|lad|lads|chap)\b/i;
-  const NEW = [...Object.values(U.HALF), ...Object.values(U.SAY), ...Object.values(U.TALK_LINES), 'Team Talk', 'Full-Time Talk', 'Up {0}', 'Down {0}', 'From Your Coaching: {0}', 'Last Year##a player’s change over the last close season', 'No Change', 'Progress##each player’s change over the year'];
+  const NEW = [...Object.values(U.HALF), ...Object.values(U.SAY), ...Object.values(U.TALK_LINES), ...Object.values(U.HALF_SCENES).flat(), ...Object.values(U.FULL_SCENES).flat(), ...Object.values(U.TALK_ROOM).flat(2), ...U.TALK_ONE.flat(), ...Object.values(U.TALK_SAY), 'Team Talk', 'Say Nothing', 'Who do you take aside?', 'Up {0}', 'Down {0}', 'From Your Coaching: {0}', 'Last Year##a player’s change over the last close season', 'No Change', 'Progress##each player’s change over the year'];
   const plain = NEW.map(p => p.replace(/##.*/, ''));
-  ok(NEW.length === 27, `Stage 3's ${NEW.length} new phrases`);
+  ok(NEW.length === 110 && new Set(NEW).size === NEW.length, `the talks' ${NEW.length} phrases, each its own`);   // 27 until 25 Dec 2026, when the talks became scenes; 24 more ways for one to land the same day
   ok(!plain.some(p => MONEY.test(p)), `no money word in them, "bonus" included${plain.filter(p => MONEY.test(p)).map(p => ': ' + p).join('')}`);
   ok(!plain.some(p => GENDER.test(p)), `nothing gendered${plain.filter(p => GENDER.test(p)).map(p => ': ' + p).join('')}`);
   ok(!plain.some(p => /\u2014/.test(p)), 'no em dash');
@@ -369,8 +378,8 @@ const maxGap = (a, b) => Math.max(...KEYS.map(k => Math.abs(a[k] - b[k])));
     const src = read(`src/lang-${code}.js`), miss = NEW.filter(p => !src.includes(JSON.stringify(p) + ':'));
     ok(!miss.length, `${code}: every new phrase translated${miss.length ? ' (missing ' + miss.join(', ') + ')' : ''}`);
   }
-  const html = read('index.html'), brk = (html.match(/<section id="br-talk"[\s\S]*?<\/section>/) || [''])[0];
-  ok(/br-tk-keep/.test(brk) && !MONEY.test(brk.replace(/<[^>]*>/g, ' ')) && !GENDER.test(brk.replace(/<[^>]*>/g, ' ')), 'the break card\'s talk markup is clean');
+  const html = read('index.html'), brk = (html.match(/<div class="modal" id="m-talk"[\s\S]*?<\/div><\/div>/) || [''])[0];
+  ok(/tk-side/.test(brk) && !MONEY.test(brk.replace(/<[^>]*>/g, ' ')) && !GENDER.test(brk.replace(/<[^>]*>/g, ' ')), 'the pop-up\'s markup is clean');
   // the close season and a player's sheet, headless: arrows, the change and the coaching's line
   U.end(); U.start({ nat:'ENG', cat:'men', seed:5 });
   for (let g = 0; g < 200 && U.get().stage !== 'close'; g++) { const j = U.get(); if (j.stage === 'squad') U.announce(); else if (j.stage === 'tests') U.sim('play'); else U.advance(); }
@@ -385,6 +394,79 @@ const maxGap = (a, b) => Math.max(...KEYS.map(k => Math.abs(a[k] - b[k])));
     ok(/From Your Coaching: \+\d/.test(card) && /hn-parts grew/.test(card) && /hk-dl up/.test(card), `his sheet: each skill's change with its arrow, and "${U.coaching(coached)}"`);
   }
   ok(!U.coaching({ dc:[0, 0, 0, 0, 0] }) && U.yearChange({ sk:[50, 50, 50, 50, 50], dl:[0, 0, 0, 0, 0], pos:1 }) === 0, 'no line and no change where none is kept (an older save)');
+}
+
+// 11. (the owner, 25 Dec 2026) the scenes, when full time is worth talking about, and a talk still owed after a reload
+{
+  always(false);
+  const S = U.HALF_SCENES, kinds = { up2:[15, 40], up:[1, 14], level:[0, 0], down:[-7, -1], down2:[-40, -8] };
+  ok(Object.entries(kinds).every(([k, r]) => r.every(m => U.talkState(m) === k) && S[k].length >= 3), 'half time: five states by the margin, at least three scenes each');
+  const seen = {}; for (const [k, [m]] of Object.entries(kinds)) { seen[k] = new Set(); for (let i = 0; i < 60; i++) seen[k].add(U.talkScene(true, m, null, 7000 + i)); }
+  ok(Object.entries(seen).every(([k, x]) => x.size === S[k].length) && U.talkScene(true, 3, null, 5) === U.talkScene(true, 3, null, 5), 'each scene comes up, and the same fixture always has the same one');
+  { // a season's talks one after another (nth: the job's games so far): neither the scene, the dressing room nor the one player reads the same twice running
+    let same = 0; const all = new Set();
+    for (const [id, room] of Object.entries(U.TALK_ROOM)) for (const out of [1, 0, -1]) for (let n = 0; n < 24; n++) {
+      const half = !!U.HALF[id], say = k => { const l = U.talkLines(half ? { id, out } : { kind:id, out }, half, 5, ['A'], k); return [l[0].k, l[1].k]; }, a = say(n), b = say(n + 1); if (a[0] === b[0] || a[1] === b[1]) same++; if (half) all.add(a.join()); }
+    for (const [m] of Object.values(kinds)) for (let n = 0; n < 24; n++) if (U.talkScene(true, m, null, 5, n) === U.talkScene(true, m, null, 5, n + 1)) same++;
+    ok(!same && Object.entries(U.TALK_ROOM).every(([id, r]) => r.length === 3 && r.every(l => l.length >= (U.HALF[id] ? 3 : 2))) && all.size === 81, `no words the same two talks running (${same}), and ${all.size} pairs of reactions at half time`); }
+  { const A = T.careerLife.ART, k = [...Object.keys(U.HALF), ...Object.keys(U.SAY)], art = k.map(x => A['talk.' + x] && A['talk.' + x]());
+    ok(art.every(a => a && !/<(?!\/?(?:g|path|circle|ellipse|rect)\b)[a-z]|\bid=|url\(|href|NaN|undefined/i.test(a)) && Object.keys(A).filter(x => x.startsWith('talk.')).length === k.length, 'a picture for each of the six choices, by the dilemma art\'s rules (no text, image, id or link)'); }
+  // the rule itself, one of each
+  const N = T.teams.NATIONS, near = N.map(t => [t, KEYS.reduce((a, k) => a + t[k], 0)]).sort((a, b) => b[1] - a[1]), best = near[0][0], worst = near[near.length - 1][0], f = (a, b) => ({ kind:'champ', teams:[a, b], user:0, opp:1 });
+  const why = (us, them, ht, stake, run, a = best, b = best) => U.talkWhy(f(a, b), { us, them }, Math.sign(us - them), ht, stake, run);
+  ok(why(17, 12, [5, 7], null, 1) === null && why(12, 12, [5, 5], null, 0) === null, 'an ordinary win or a draw: no talk');
+  ok(why(40, 5, null, null, 1) === 'bigWin' && why(5, 40, null, null, -1) === 'bigLoss' && why(17, 14, [0, 14], null, 1) === 'back' && why(14, 17, [14, 0], null, -1) === 'lost' && why(17, 14, null, null, 1, worst, best) === 'upset' && why(14, 17, null, null, -1, best, worst) === 'shock' && why(17, 14, null, null, 3) === 'run' && why(14, 17, null, null, -3) === 'slump' && why(17, 14, null, null, 4) === null && why(17, 14, null, 'title', 1) === 'title' && why(14, 17, null, 'safe', 1) === 'safeNot',
+    'worth it: a heavy win or loss, a comeback, a lead lost, an upset either way, a third win or loss running, the title or the drop on it');
+  ok(Object.keys(U.FULL_SCENES).length === 12, 'a scene for every reason');
+  // how often, over years as they come: about one match in three, for a nation and a club
+  let n = 0, asked = 0, rode = 0, lie = 0; const got = {}, top = hc => X.standings(hc.season)[0].i === hc.season.user;   // a scene about the title is so by the last table (a side that won its last game was told it had won the title when the leader won too)
+  for (const nat of ['ENG', 'FRA', 'NZL', 'ITA', 'SCO', 'JPN']) for (const seed of [1, 2]) {
+    U.set(null); U.start({ nat, cat:'men', seed });
+    for (let g = 0; g < 400; g++) { const j = U.get(); if (j.stage === 'close') { if (j.year >= 4) break; U.newYear(); } else if (j.stage === 'squad') U.announce(); else if (j.stage === 'tests') { const c = U.sim('watch'); n++; if (c.talk && /^title/.test(c.talk.why) && c.kind === 'champ') { rode++; if (top(U.get()) !== (c.talk.why === 'title')) lie++; } if (c.talk) { asked++; got[c.talk.why] = (got[c.talk.why] || 0) + 1; } } else U.advance(); }
+  }
+  ok(n > 200 && asked/n > 0.24 && asked/n < 0.44, `a nation: ${asked} of ${n} matches worth a full-time talk (${pct(asked, n)}: ${Object.entries(got).map(([k, v]) => k + ' ' + v).join(', ')})`);
+  const C = T.club; n = asked = 0;
+  for (let seed = 5; seed < 21; seed++) {
+    C.job = null; U.set(null); const j = C.start({ union:'ENG', county:'SUR', seed, id:C.offersAt(C.floorFor({ union:'ENG', county:'SUR' }), seed)[seed % 3] }); if (!j) continue; C.mode = true;
+    for (let g = 0; g < 60 && j.stage === 'tests'; g++) { const c = U.sim('watch'); n++; if (c.talk) asked++;
+      if (c.talk && /^(title|safe)/.test(c.talk.why)) { const t = C.table(j, j.chain.findIndex(x => x.ids.includes(j.id))), i = t.findIndex(x => x.id === j.id), good = /^title/.test(c.talk.why) ? i === 0 : i < t.length - C.CLUB.down; rode++; if (good === /Not$/.test(c.talk.why)) lie++; } }
+  }
+  ok(rode >= 5 && !lie, `${rode} matches with the title or the drop on them, the scene true by the table after every one (${lie} not)`);
+  C.job = null; C.mode = false;
+  ok(n > 150 && asked/n > 0.24 && asked/n < 0.46, `a club: ${asked} of ${n} (${pct(asked, n)})`);
+  // a talk owed survives a reload, asked once: the card back with its scene, then nothing after it is given or passed
+  always(true); X.save(); U.set(null); U.start({ nat:'WAL', cat:'men', seed:9 }); U.announce(); U.watchGo(); U.watchFinishTap();
+  ok(up() && U.commentOn(), 'a match watched, worth a talk: asked'); const scene = $('tk-q').innerHTML;
+  const load = () => { U.talkShut(); U.set(null); X.restore(JSON.parse(memory['tryline.v1'])); T.coach.liveLoad ? T.coach.liveLoad() : null; U.hub(); };
+  load(); ok(up() && U.commentOn() && $('tk-q').innerHTML === scene && !/Finished without you/.test($('hr-news').innerHTML), 'the page loaded again before a word: the same scene asked on the same result, which says nothing of being finished without you');
+  U.talkTap('praise'); const v = U.get().talk.v; load(); ok(!up() && !U.commentOn() && U.get().talk.v === v && U.get().talk.last === 'praise', 'said, then loaded again: not asked twice, what it did kept');
+  const bad = U.clean({ ...JSON.parse(JSON.stringify(U.get())), leftCard:{ kind:'champ', round:0, opp:'ENG', home:true, us:3, them:0, ut:0, tt:0, res:1, full:true, talk:[[1, 0]], why:'toString' } });
+  ok(bad && !bad.leftCard, 'a kept card with a reason the game does not know is dropped as it loads');
+  U.set(null);
+  // both jobs held (Club 3): every match watched, a nation's and a club's; the talk owed after a reload is that match's, asked once, whichever hub is opened first
+  {
+    const C = T.club, calls = st.calls; st.calls = 0; C.job = null; U.set(null); C.mode = true;   // Full Auto: no penalty stops to answer
+    const j = C.start({ union:'ENG', county:'SUR', seed:31, id:C.offersAt(C.floorFor({ union:'ENG', county:'SUR' }), 31)[0] });
+    for (let s = 1; s <= 2; s++) { for (let g = 0; j.stage === 'tests' && g < 60; g++) U.sim(); j.board.strikes = 0; if (s === 2) j.uw = 200; C.advance(); if (s === 1) C.newSeason(); }
+    const linked = C.callTake() && C.linked(), t = { nation:[0, 0], club:[0, 0] }, wrong = []; let halves = 0, games = 0;
+    const again = () => { X.save(); U.talkShut(); const s = memory['tryline.v1']; U.set(null); C.job = null; X.restore(JSON.parse(s)); U.liveLoad(); C.liveLoad(); };
+    for (let g = 0; g < 90; g++) {
+      const nx = C.next(); if (!nx) break;
+      if (nx.job === 'club' && C.job.stage === 'close') { if (!C.newSeason()) break; continue; }
+      C.mode = nx.job === 'club'; const h = U.get();
+      if (h && !C.mode && h.stage === 'squad') { U.announce(); continue; }
+      if (!U.watchGo()) { if (!(C.mode ? C.advance() : h.stage === 'close' ? U.newYear() : U.advance())) break; continue; }
+      const W = U.watchState(); for (let i = 0; i < 9000 && W.mode !== 'half'; i++) U.watchFrame(0.25);
+      if (up() && U.talkUp().half) halves++; U.talkTap('lift'); U.talkDone(); U.watchSecond(); U.watchFinishTap(); games++;
+      const L = U.last(); if (!L.talk) { if (up()) wrong.push('asked for nothing'); continue; }
+      t[nx.job][0]++; const q = $('tk-q').innerHTML; if (!up()) { wrong.push(nx.job + ' not asked'); continue; }
+      again(); C.mode = !!(g % 2); if (C.mode) C.hubOpen(); else U.hub();
+      if (up() && $('tk-q').innerHTML === q) t[nx.job][1]++; else wrong.push(`${nx.job} ${L.talk.why} not asked again`);
+      if (up()) { U.talkTap('praise'); U.talkDone(); } again(); C.mode = false; U.hub(); if (up()) { wrong.push(nx.job + ' asked twice'); U.talkShut(); }
+    }
+    ok(linked && halves === games && t.nation[0] > 0 && t.club[0] > 0 && t.nation[0] === t.nation[1] && t.club[0] === t.club[1] && !wrong.length, `both jobs held: ${games} matches, a talk at every half time (${halves}); after a reload the full-time talk owed is asked again, once (the nation's ${t.nation.join(' of ')}, the club's ${t.club.join(' of ')})${wrong.length ? ': ' + wrong.slice(0, 4).join('; ') : ''}`);
+    st.calls = calls; C.job = null; C.mode = false; U.set(null);
+  }
 }
 
 // 10. in Chromium
@@ -416,14 +498,15 @@ await (async () => {
   const half = page => page.evaluate(() => {
     const T = window.__tryline, C = T.coach; C.end(); C.start({ nat:'ENG', cat:'men', seed:5 }); C.announce(); C.sheetOpen(); C.playGo();
     T.M.score = [5, 12]; T.M.tries = [1, 2]; T.arcade.endHalf();
-    return !document.getElementById('m-break').hidden && !document.getElementById('br-talk').hidden;
+    const r = document.querySelector('#m-talk [data-talk="keep"]').getBoundingClientRect();
+    return !document.getElementById('m-break').hidden && !document.getElementById('m-talk').hidden && { x:r.left + r.width/2, y:r.top + r.height/2 };   // where Keep Going is, so that the held tap below follows at once: asked for apart, a loaded machine's tap came after the hold
   });
-  const state = page => page.evaluate(() => { const T = window.__tryline, f = document.querySelector('.padfocus'); return { talk:T.M && T.M.hc && T.M.hc.talk ? T.M.hc.talk.id : null, focus:f ? f.id || f.dataset.say || f.dataset.word || f.className : null, word:T.coach.talkWordOpen(), said:T.coach.last() && T.coach.last().talk ? T.coach.last().talk.said : null }; });
+  const state = page => page.evaluate(() => { const T = window.__tryline, f = document.querySelector('.padfocus'); return { talk:T.M && T.M.hc && T.M.hc.talk ? T.M.hc.talk.id : null, focus:f ? f.id || f.dataset.talk || f.dataset.word || f.className : null, up:!document.getElementById('m-talk').hidden, word:T.coach.talkWordOpen(), said:T.coach.last() && T.coach.last().talk ? T.coach.last().talk.said : null }; });
   const fits = page => page.evaluate(() => {
     const vis = e => e && !e.hidden && e.getBoundingClientRect().width > 0, out = [];
-    for (const sel of ['#br-talk button', '#hr-talk .btn', '#hr-talk .lbl', '#hr-talk .hr-said']) for (const e of document.querySelectorAll(sel)) {
+    for (const sel of ['#m-talk .btn', '#m-talk .cr-q', '#m-talk .tk-say', '#m-talk p', '#m-talk .cr-chip']) for (const e of document.querySelectorAll(sel)) {
       if (!vis(e)) continue; const r = e.getBoundingClientRect(), t = e.querySelector('[data-fit]') || e;
-      if (t.scrollWidth > t.clientWidth + 1 || r.right > innerWidth + 1 || r.left < -1) out.push((e.id || e.dataset.say || e.dataset.word || sel) + ' cut');
+      if (t.scrollWidth > t.clientWidth + 1 || r.right > innerWidth + 1 || r.left < -1 || r.top < -1 || r.bottom > innerHeight + 1) out.push((e.id || e.dataset.say || e.dataset.word || sel) + ' cut');
       if (e.matches('button') && r.height < 43.5) out.push((e.id || e.dataset.say || e.dataset.word) + ' ' + Math.round(r.height) + 'px tall');
     }
     return out;
@@ -431,55 +514,44 @@ await (async () => {
   try {
     for (const [w, h] of [[844, 390], [667, 375], [568, 320]]) {
       const { ctx, page, errors } = await open(w, h, true), kind = `${w}x${h}`;
-      ok(await half(page), `${kind}: half time in a played Test, the team talk on the break card`);
+      const p = await half(page); if (p) await page.touchscreen.tap(p.x, p.y); await wait(60);
+      ok(!!p, `${kind}: half time in a played Test, the team talk's pop-up over the break card`);
+      ok((await state(page)).talk === null, `${kind}: a tap on Keep Going as the pop-up comes up is held`);
+      ok(await page.evaluate(() => { const z = id => +getComputedStyle(document.getElementById(id)).zIndex; return z('m-talk') > z('m-break'); }), `${kind}: drawn over the half-time card`);
+      const spot = sel => page.evaluate(sel => { const r = document.querySelector(sel).getBoundingClientRect(); return { x:r.left + r.width/2, y:r.top + r.height/2 }; }, sel);
       ok(!(await fits(page)).length, `${kind}: the half-time talk fits (${(await fits(page)).join(', ')})`);
-      // the card whole with Second Half in view and no scroll, as before the talk (the review of Stage 3, 21 Dec 2026: at 568x320 the
-      // talk pushed Second Half 4px below the fold; at 844x390, 7px)
-      const card = () => page.evaluate(() => { const g = document.getElementById('br-go').getBoundingClientRect(), m = document.getElementById('m-break'); return { go:Math.round(g.bottom), h:innerHeight, scroll:m.scrollHeight - m.clientHeight }; });
-      const c0 = await card();
-      ok(c0.go <= c0.h && c0.scroll <= 0, `${kind}: with the talk on it the break card fits, Second Half in view (bottom ${c0.go} of ${c0.h}, scroll ${c0.scroll})`);
-      const p = await page.evaluate(() => { const r = document.getElementById('br-tk-keep').getBoundingClientRect(); return { x:r.left + r.width/2, y:r.top + r.height/2 }; });
-      await page.touchscreen.tap(p.x, p.y); await wait(60);
-      ok((await state(page)).talk === null, `${kind}: a tap on Keep Going as the card comes up is held`);
       await wait(500);
-      // a controller: from the card's first focus (Second Half) up to the talk, then A
-      await page.evaluate(() => { const T = window.__tryline; T.home.ring(document.getElementById('br-go')); });
-      let reached = null;
-      for (let i = 0; i < 12 && !reached; i++) { await page.evaluate(() => window.__tryline.navMove(0, 0, -1)); const f = (await state(page)).focus; if (/^br-tk-/.test(f || '')) reached = f; }
-      ok(!!reached, `${kind}: a controller reaches the talk from Second Half (${reached})`);
+      // a controller: B passes nothing by accident; the first press lights the first choice, right moves on, A gives it, A again continues
+      await page.evaluate(() => window.__tryline.navBack(0)); await wait(60); await page.keyboard.press('Escape'); await wait(60);
+      ok((await state(page)).up && (await state(page)).talk === null, `${kind}: B and Escape leave the question up (it is a choice, Say Nothing one of them)`);
+      await page.evaluate(() => window.__tryline.navMove(0, 0, 1)); const f0 = (await state(page)).focus; await page.evaluate(() => window.__tryline.navMove(0, 1, 0)); const f1 = (await state(page)).focus;
+      ok(f0 === 'keep' && f1 === 'lift', `${kind}: a controller walks the choices (${f0}, ${f1})`);
       await page.evaluate(() => window.__tryline.navPress(0)); await wait(80);
       const s1 = await state(page);
-      const c1 = await card();
-      ok(c1.go <= c1.h && c1.scroll <= 0, `${kind}: and with how it landed (bottom ${c1.go} of ${c1.h}, scroll ${c1.scroll})`);
-      ok(s1.talk === reached.replace('br-tk-', '') && s1.focus === 'br-go' && await page.evaluate(() => !document.getElementById('br-talk-said').hidden && document.getElementById('br-talk-opts').hidden), `${kind}: A gives it, how it landed shows and the ring moves on to Second Half (${s1.talk}, ${s1.focus})`);
-      // full time: the result's Full-Time Talk
-      await page.evaluate(() => { const T = window.__tryline; document.getElementById('br-go').click(); T.M.half = 2; T.M.score = [19, 17]; T.M.tries = [3, 3]; T.arcade.endHalf(); });
+      ok(s1.talk === 'lift' && s1.focus === 'tk-go' && !(await fits(page)).length, `${kind}: A gives it, how it landed on the same card, whole, the ring on Continue (${(await fits(page)).join(', ')})`);
+      await wait(500); await page.evaluate(() => window.__tryline.navPress(0)); await wait(80);
+      const s1b = await state(page), c0 = await page.evaluate(() => { const g = document.getElementById('br-go').getBoundingClientRect(), m = document.getElementById('m-break'); return { go:Math.round(g.bottom), h:innerHeight, scroll:m.scrollHeight - m.clientHeight }; });
+      ok(!s1b.up && s1b.focus === 'br-go' && c0.go <= c0.h && c0.scroll <= 0, `${kind}: Continue: the half-time card whole, the ring on Second Half in view (bottom ${c0.go} of ${c0.h}, scroll ${c0.scroll})`);
+      // full time, a comeback: the Full-Time Talk over the result
+      await page.evaluate(() => { const T = window.__tryline; document.getElementById('br-go').click(); T.M.half = 2; T.M.score = [19, 17]; T.M.tries = [3, 3]; T.M.hc.ht = [5, 19]; T.arcade.endHalf(); });
       await wait(50); await page.evaluate(() => document.getElementById('br-go').click()); await wait(120);
-      ok(await page.evaluate(() => !document.getElementById('s-coach-result').hidden && !document.getElementById('hr-talk').hidden), `${kind}: the result, with the Full-Time Talk`);
-      const scroll = await page.evaluate(() => { const s = document.getElementById('s-coach-result'); return s.scrollHeight - s.clientHeight; });
-      ok(!(await fits(page)).length && scroll <= 1, `${kind}: it fits, nothing cut, no scroll (${scroll}; ${(await fits(page)).join(', ')})`);
-      await wait(500);
-      await page.evaluate(() => { const T = window.__tryline; T.home.ring(document.getElementById('hr-go')); });
-      let word = null;
-      for (let i = 0; i < 16 && !word; i++) { const f = (await state(page)).focus; if (f === 'word') { word = f; break; } await page.evaluate(i => window.__tryline.navMove(0, i < 2 ? 1 : 0, i < 2 ? 0 : 1), i); }
-      ok(word === 'word', `${kind}: a controller reaches A Quiet Word`);
-      await page.evaluate(() => window.__tryline.navPress(0)); await wait(80);
-      const s2 = await state(page);
-      ok(s2.word && /^\d+$/.test(s2.focus || ''), `${kind}: A opens the seven's names, the ring on the first (${s2.focus})`);
-      ok(!(await fits(page)).length && await page.evaluate(() => { const s = document.getElementById('s-coach-result'); return s.scrollHeight - s.clientHeight <= 1; }), `${kind}: the seven's names fit (${(await fits(page)).join(', ')})`);
+      ok(await page.evaluate(() => !document.getElementById('s-coach-result').hidden) && (await state(page)).up && !(await fits(page)).length, `${kind}: the result, the Full-Time Talk over it, whole (${(await fits(page)).join(', ')})`);
+      await wait(500); await page.evaluate(() => window.__tryline.coach.talkTap('word')); await wait(60);
+      const s2 = await state(page); ok(s2.word && !(await fits(page)).length, `${kind}: A Quiet Word lists the seven, whole (${(await fits(page)).join(', ')})`);
       await page.evaluate(() => window.__tryline.navBack(0)); await wait(80);
       ok((await state(page)).word, `${kind}: B just as the list comes up is held, as A is`);
       await wait(500); await page.evaluate(() => window.__tryline.navBack(0)); await wait(80);
-      const s3 = await state(page);
-      ok(!s3.word && !s3.said && s3.focus === 'word', `${kind}: then B closes the list, nothing said, the ring back on A Quiet Word (${s3.focus})`);
+      const s3 = await state(page); ok(!s3.word && s3.up && !s3.said, `${kind}: then B goes back to the choices, nothing said`);
       await page.evaluate(() => window.__tryline.coach.talkTap('word')); await wait(60);
       await page.keyboard.press('Escape'); await wait(80);
-      ok(!(await state(page)).word && !(await state(page)).said, `${kind}: and the keyboard's Escape closes it too, never held`);
+      ok(!(await state(page)).word && !(await state(page)).said && (await state(page)).up, `${kind}: and the keyboard's Escape too, never held`);
       await page.evaluate(() => window.__tryline.coach.talkTap('word')); await wait(600);
-      const b = await page.evaluate(() => { const e = document.querySelector('#hr-talk [data-word]'); const r = e.getBoundingClientRect(); return { x:r.left + r.width/2, y:r.top + r.height/2, id:+e.dataset.word }; });
+      const b = { ...(await spot('#m-talk [data-word]')), id:await page.evaluate(() => +document.querySelector('#m-talk [data-word]').dataset.word) };
       await page.touchscreen.tap(b.x, b.y); await wait(100);
       const s4 = await state(page);
-      ok(s4.said && s4.said.kind === 'word' && s4.said.id === b.id && await page.evaluate(() => /hr-said/.test(document.getElementById('hr-talk').innerHTML)), `${kind}: a tap on a name says the quiet word, and how it landed shows: "${await page.evaluate(() => document.querySelector('#hr-talk .hr-said')?.textContent)}"`);
+      ok(s4.said && s4.said.kind === 'word' && s4.said.id === b.id && !(await fits(page)).length, `${kind}: a tap on a name says the quiet word, and how it landed shows: "${await page.evaluate(() => document.getElementById('tk-q').textContent)}"`);
+      await wait(500); { const g = await spot('#tk-go'); await page.touchscreen.tap(g.x, g.y); } await wait(80);
+      ok(!(await state(page)).up && await page.evaluate(() => { const s = document.getElementById('s-coach-result'); return s.scrollHeight - s.clientHeight <= 1 && !s.inert; }), `${kind}: Continue: the result, Next to press, no scroll`);
       // the close season after a year under Play: the Progress list sits under the buttons, so Start Year is where it was without it and
       // the controller's first press puts the ring on it in view; down from it reaches the list, each row scrolled into view (the review
       // of Stage 3, 21 Dec 2026: above the buttons it pushed Start Year 296px below the fold at 844x390)
@@ -521,18 +593,6 @@ await (async () => {
       const late = sheets.filter(x => x.b > x.h || x.scroll > 0);
       ok(sheets.length === 8 && !late.length, `${kind}: a player's sheet shows From Your Coaching with no scroll, in en, fr, es and ja (lowest ${Math.max(...sheets.map(x => x.b))} of ${sheets[0].h}${late.map(x => `; ${x.lang} with ${x.n} coached at ${x.b}, scroll ${x.scroll}`).join('')})`);
       ok(!errors.length, `${kind}: no page errors (${errors.join('; ')})`);
-      await ctx.close();
-    }
-    // the result's words held as it comes up: a double tap through Second Half onto the panel says nothing
-    {
-      const { ctx, page, errors } = await open(844, 390, true);
-      await half(page); await page.evaluate(() => { const T = window.__tryline; document.getElementById('br-go').click(); T.M.half = 2; T.M.score = [19, 17]; T.M.tries = [3, 3]; T.arcade.endHalf(); document.getElementById('br-go').click(); });
-      const p = await page.evaluate(() => { const r = document.querySelector('#hr-talk [data-say="praise"]').getBoundingClientRect(); return { x:r.left + r.width/2, y:r.top + r.height/2 }; });
-      await page.touchscreen.tap(p.x, p.y); await wait(60);
-      ok(!(await state(page)).said, 'the result just up: a tap on Praise is held');
-      await wait(500); await page.touchscreen.tap(p.x, p.y); await wait(80);
-      ok((await state(page)).said && (await state(page)).said.kind === 'praise', 'then it counts');
-      ok(!errors.length, `the hold: no page errors (${errors.join('; ')})`);
       await ctx.close();
     }
   } finally { await browser.close(); server.close(); }

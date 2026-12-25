@@ -120,8 +120,9 @@ const seasonNet = (job, i, place, bill) => {
       }
     }
   }
-  const out = rows.filter(x => x.r < -0.05 || x.r > 0.15);
-  ok(rows.length >= 20 && !out.length, `mid-table ends between -5% and +15% of its wage bill at all ${rows.length} levels (from ${Math.round(Math.min(...rows.map(x => x.r))*1000)/10}% to ${Math.round(Math.max(...rows.map(x => x.r))*1000)/10}%)${out.map(x => '; ' + x.at + ' ' + Math.round(x.r*1000)/10 + '%').join('')}`);
+  // a small profit (the owner, 25 Dec 2026): hands off, mid-table about breaks even; with deals haggled a little and a season's ideas and events (about 1.6 W, tools/club-sponsors.mjs) it makes some
+  const tend = 1.6/M.squad, out = rows.filter(x => x.r < -0.1 || x.r > 0.1 || x.r + tend < 0 || x.r + tend > 0.2);
+  ok(rows.length >= 20 && !out.length, `mid-table ends between -10% and +10% of its wage bill hands off, and from 0 to +20% looked after, at all ${rows.length} levels (from ${Math.round(Math.min(...rows.map(x => x.r))*1000)/10}% to ${Math.round(Math.max(...rows.map(x => x.r))*1000)/10}%)${out.map(x => '; ' + x.at + ' ' + Math.round(x.r*1000)/10 + '%').join('')}`);
   if (process.env.VERBOSE) console.log('     ', rows.map(x => `${x.at}: W ${x.W}, bill ${x.bill} W, ${Math.round(x.r*1000)/10}%`).join(' | '));
   const bad = up.filter(x => x.w <= 0 || x.w > 10);
   ok(up.length >= 12 && !bad.length, `the first season up, no signings, mid-table: from +${Math.min(...up.map(x => x.w)).toFixed(1)} to +${Math.max(...up.map(x => x.w)).toFixed(1)} W of the new level, never nothing and never over 10${bad.map(x => '; ' + x.at + ' ' + x.w.toFixed(1)).join('')}`);
@@ -513,9 +514,9 @@ const NATMONEY = /\b(money|cash|fees?|wages?|salar(y|ies)|budgets?|contracts?|ov
   const row = i => T.kids.segSet(i), info = () => { C.infoRender(); return document.getElementById('ci-body').innerHTML; };
   setAge(null); row(1); const j = fresh({ seed:121, id:midClub(121) }); C.moneyShow('hub');
   const body = document.getElementById('cm-body').innerHTML, line = document.getElementById('cm-line').textContent, page = info();
-  ok(C.band(j) === 'simple' && j.funds >= M.simple*C.unit(j) - 1 && /never runs out/.test(line) && !/Wage Limit|Stay Out of the Red/.test(body) && !/in the red|Stay Out of the Red/i.test(page), `no age group, Juniors on the Difficulty row: Juniors' money, with no limit, no target and no word of the red (${C.money(j.funds)})`);
+  ok(C.band(j) === 'simple' && j.funds >= M.simple*C.unit(j) - 1 && /never runs out/.test(line) && !/Wages \/ Limit|Stay Out of the Red/.test(body) && !/in the red|Stay Out of the Red/i.test(page), `no age group, Juniors on the Difficulty row: Juniors' money, with no limit, no target and no word of the red (${C.money(j.funds)})`);
   season(j); j.funds = -1e6; ok(!C.outcome(j).red, 'and never a strike for the red');
-  row(2); const a = fresh({ seed:121, id:midClub(121) }); C.moneyShow('hub'); ok(C.band(a) === 'full' && /Wage Limit/.test(document.getElementById('cm-body').innerHTML), 'Adults on the row: the full game');
+  row(2); const a = fresh({ seed:121, id:midClub(121) }); C.moneyShow('hub'); ok(C.band(a) === 'full' && /Wages \/ Limit/.test(document.getElementById('cm-body').innerHTML), 'Adults on the row: the full game');
   row(0); ok(C.band(fresh({ seed:121, id:midClub(121) })) === 'none', 'Minis on the row: no money');
   row(1); setAge('adult'); const x = C.band(fresh({ seed:121, id:midClub(121) })); row(3); setAge('junior'); const y = C.band(fresh({ seed:121, id:midClub(121) }));
   ok(x === 'full' && y === 'simple', 'an age group given goes before the row: an Adult on the easy level has the full game, a Junior on a hard one Juniors\''); row(2); setAge('adult');

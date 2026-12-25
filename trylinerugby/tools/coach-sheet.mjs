@@ -9,7 +9,10 @@
 // ratings; the tray's numbers under a finger, the mouse, a controller's ring and the keyboard's focus; a finger slid off a place swapping
 // nothing; a drag never scrolling the page; Pick For Me pressed straight after the sheet opens, and on Squad Day; the sheet on one screen
 // in English and French. Exits 1 on any failure.
-// node tools/coach-sheet.mjs       (SEED=11 unless set; VERBOSE=1 lists every check; NO_BROWSER=1 skips the browser part; ONLY=club the club's browser checks alone)
+// Since 25 Dec 2026 (part 5, the owner: "show the squad with their headshots", "a separate sublist ... that you scroll down on") a panel stands
+// beside the pitch: a player tapped is shown there with where he plays best and who could come in, a list that scrolls; nothing changes before
+// its one yellow button. Where the lines above say the tray, the bench's pages or a tap that swaps, sections 7c, 7d and 8 say how it is now.
+// node tools/coach-sheet.mjs       (SEED=11 unless set; VERBOSE=1 lists every check; NO_BROWSER=1 skips the browser part; ONLY=club the browser's main part alone; PART=moves, taps, fit or rest one of its four, LANGS=FRA,JPN those of the fit's languages)
 process.env.SEED ??= '11';
 import fs from 'node:fs';
 const { T, reseed } = await import('./harness.mjs');
@@ -178,10 +181,10 @@ const fresh = (nat, seed) => { H.end(); H.start({ nat, cat:'men', seed }); H.ann
   {
     const noted = () => { H.sheetOpen(); return (H.sheetState().note || {}).text || ''; };
     fresh('ENG', 7); H.sim(); H.swapMen(H.bench(hc())[0].id, sheet().xi[2]); H.sim(); man(sheet().xi[0]).knock = true; H.carry(hc());
-    const full = noted(), on = sheet().xi[0]; H.sheetTap(on); H.sheetTap(H.bench(hc()).find(m => !m.knock).id);
+    const full = noted(), on = sheet().xi[0]; H.sheetTap(on); H.sheetTap(H.bench(hc()).find(m => !m.knock).id); H.sheetGo();
     const swapped = !sheet().xi.includes(on), after = noted(); H.sheetOpen();
     ok(/^Your seven from the last Test\. Knock: /.test(full) && swapped && after === '', `the cover swapped off by hand, the sheet opened again: no word of the knock's cover ("${full}", then "${after}")`);
-    fresh('ENG', 7); H.sim(); H.swapMen(H.bench(hc())[0].id, sheet().xi[2]); H.sim(); H.sheetOpen(); H.sheetTap(sheet().xi[4]); H.sheetTap(H.bench(hc())[1].id); H.sheetUndo();
+    fresh('ENG', 7); H.sim(); H.swapMen(H.bench(hc())[0].id, sheet().xi[2]); H.sim(); H.sheetOpen(); H.sheetTap(sheet().xi[4]); H.sheetTap(H.bench(hc())[1].id); H.sheetGo(); H.sheetUndo();
     const undone = noted(); H.sheetAuto(); const auto = noted(); H.sheetOpen(); H.sheetAuto(); ok(undone === 'Your seven from the last Test.' && !/Your seven/.test(auto), `a swap undone: your carried seven said again ("${undone}"); Pick For Me: not ("${auto}")`);
     fresh('ENG', 6); H.swapMen(H.bench(hc())[0].id, sheet().xi[2]); H.skip('test'); H.swapMen(H.bench(hc())[2].id, sheet().xi[5]); const skipped = noted();
     fresh('ENG', 6); H.swapMen(H.bench(hc())[0].id, sheet().xi[2]); H.sim(); st.kids = true; st.diff = 0; H.kids(hc()); st.kids = false; st.diff = 1; H.swapMen(H.bench(hc())[2].id, sheet().xi[5]); const kidded = noted();
@@ -230,8 +233,8 @@ const fresh = (nat, seed) => { H.end(); H.start({ nat, cat:'men', seed }); H.ann
 // and fitness rule B (Tired at the third start running, Fresh after a Test off) is the same after a watched Test as after Instant
 {
   const canon = v => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map(q => [q, x[q]])) : x));
-  const card = c => c && canon({ ...c, talk:undefined, left:undefined, sim:undefined, layer:undefined });   // Watch's own marks aside, as G1's
-  const job = (j = hc()) => canon({ ...j, layer:undefined, live:undefined, pool:j.pool.map(m => ({ ...m, sw:undefined })) });
+  const card = c => c && canon({ ...c, talk:undefined, left:undefined, sim:undefined, layer:undefined });   // Watch's own marks aside, as G1's: a full-time talk still to give, and the card kept for it, included
+  const job = (j = hc()) => canon({ ...j, layer:undefined, live:undefined, leftCard:undefined, pool:j.pool.map(m => ({ ...m, sw:undefined })) });
   const back = snap => H.set(H.clean(JSON.parse(snap)));
   const watchOut = () => { for (let i = 0; i < 40000 && H.watchState() && H.watchState().mode !== 'full'; i++) { if (H.watchState().mode === 'half') H.watchSecond(); else H.watchFrame(0.25); } const c = H.last(); H.watchFinishTap(); return c; };
   const k0 = HC.knock; HC.knock = 0;
@@ -287,39 +290,42 @@ const fresh = (nat, seed) => { H.end(); H.start({ nat, cat:'men', seed }); H.ann
   const j = club(), cs = () => H.sheet(C.job), cm = id => H.man(C.job, id), whole = s => s.xi.length === 7 && new Set(s.xi).size === 7 && s.xi.every(id => C.job.squad.includes(id) && !cm(id).knock) && s.xi.includes(s.c) && s.xi.includes(s.k);
   ok(C.jobOf() === j && j.squad.length === 24 && H.bench(j).length === 17, `a club's squad of ${j.squad.length}: ${H.bench(j).length} on the bench`);
   H.sheetOpen();
-  const pageIds = () => H.benchView().list.map(m => m.id), pages = () => H.benchView().pages;
-  // idle: by shirt, then rating; four pages, every one of the bench on one of them, round past either end
-  const b0 = H.bench(j), seen = []; for (let i = 0; i < pages(); i++) { seen.push(...pageIds()); H.sheetPage(1); }
-  ok(pages() === 4 && seen.join() === b0.map(m => m.id).join() && b0.every((m, i) => !i || b0[i - 1].pos < m.pos || (b0[i - 1].pos === m.pos && H.rating(b0[i - 1], m.pos) >= H.rating(m, m.pos))), `the bench on ${pages()} pages of five, by shirt then rating, every one of the ${seen.length} on one`);
-  ok(H.sheetState().page === 0 && H.sheetPage(-1) && H.sheetState().page === 3 && pageIds().length === 2 && H.sheetPage(1) && H.sheetState().page === 0, 'the pages go round past either end');
-  ok(!$('hz-bhead').hidden && $('hz-pmark').textContent === '1 of 4' && ($('hz-blist').innerHTML.match(/data-id=/g) || []).length === 5, `five cards shown, the mark "${$('hz-pmark').textContent}"`);
-  // a starter picked up: best fit first for their shirt, from the first page; put down, the page it was on
-  let order = 0, first = 0, own = 0, back = 0;
+  // (the owner, 25 Dec 2026) the bench is a list that scrolls in the panel, in place of the pages of five along the bottom he did not see were pages
+  const rows = k => H.sheetList().rows.filter(r => !k || r.k === k), ids = k => rows(k).map(r => r.m.id);
+  const b0 = H.bench(j), drawn = () => ($('hz-blist').innerHTML.match(/data-id="\d+"/g) || []).map(x => +x.match(/\d+/)[0]);
+  ok(H.sheetList().title === 'Bench' && ids().join() === b0.map(m => m.id).join() && drawn().join() === ids().join() && b0.every((m, i) => !i || b0[i - 1].pos < m.pos || (b0[i - 1].pos === m.pos && H.rating(b0[i - 1], m.pos) >= H.rating(m, m.pos))), `the bench one list of ${ids().length}, by shirt then rating, every one of them drawn`);
+  // a starter shown: Who Could Come In, best fit first for their shirt, then the other six under Swap Shirts; put away, the bench again
+  let order = 0, own = 0, six = 0, back = 0, same = 0;
   for (let n = 1; n <= 7; n++) {
-    H.sheetPage(1); H.sheetPage(1); H.sheetTap(cs().xi[n - 1]);
-    if (H.sheetState().page === 0) first++;
-    const list = []; for (let i = 0; i < 4; i++) { list.push(...pageIds()); H.sheetPage(1); }
-    const men = list.map(cm); if (list.length === 17 && men.every((m, i) => !i || H.rating(men[i - 1], n) >= H.rating(m, n))) order++;
-    const top = H.sheetPlaces(cs().xi[n - 1]).filter(p => !cs().xi.includes(p.id)).sort((a, b) => b.d - a.d)[0]; if (H.rating(men[0], n) === top.show) own++;
-    H.sheetCancel(); if (H.sheetState().page === 2) back++;
-    H.sheetPage(-1); H.sheetPage(-1);
+    const on = cs().xi[n - 1], was = canon(cs()); H.sheetTap(on);
+    const men = ids('in').map(cm); if (H.sheetList().title === 'Who Could Come In' && men.length === 17 && men.every((m, i) => !i || H.rating(men[i - 1], n) >= H.rating(m, n))) order++;
+    if (ids('swap').length === 6 && ids('swap').every(id => cs().xi.includes(id) && id !== on) && /Swap Shirts/.test($('hz-blist').innerHTML)) six++;
+    const top = H.sheetPlaces(on).filter(p => !cs().xi.includes(p.id)).sort((a, b) => b.d - a.d)[0]; if (H.rating(men[0], n) === top.show) own++;
+    H.sheetRow(ids()[0]); if (canon(cs()) === was && H.sheetState().cmp === ids()[0]) same++;
+    H.sheetCancel(); const one = H.sheetState(); H.sheetCancel(); if (one.pick === on && one.cmp == null && H.sheetState().pick == null && H.sheetList().title === 'Bench') back++;
   }
-  ok(order === 7 && first === 7 && own === 7 && back === 7, `each of the seven picked up: the bench best fit first for that shirt (${order} of 7), from its first page (${first}), its first the best who can come on (${own}); put down, the page it was on (${back})`);
-  { const kn = H.bench(j).slice().sort((a, b) => H.rating(b, 5) - H.rating(a, 5))[0]; kn.knock = true; H.sheetTap(cs().xi[4]); const l = []; for (let i = 0; i < 4; i++) { l.push(...pageIds()); H.sheetPage(1); } H.sheetCancel(); kn.knock = false; ok(l[l.length - 1] === kn.id, 'a knocked player, who cannot come on, is last in it, whatever their rating'); }
-  // the tray's Best Fit is the first on the strip where a bench player is the best there is
-  { let agree = 0, of = 0; for (let n = 1; n <= 7; n++) { H.sheetTap(cs().xi[n - 1]); const P = H.sheetPlaces(cs().xi[n - 1]), best = Math.max(...P.map(p => p.d)), f = pageIds()[0]; if (P.some(p => p.id === f && p.d === best)) { of++; if (new RegExp(`data-player="${f}"`).test($('hz-tray').innerHTML)) agree++; } H.sheetCancel(); } ok(of >= 3 && agree === of, `and the tray compares with the first on the strip where they are the best fit (${agree} of ${of})`); }
+  ok(order === 7 && own === 7 && six === 7, `each of the seven shown: who could come in, best first for that shirt (${order} of 7), the first the best who can (${own}), then the other six to swap with (${six})`);
+  ok(same === 7 && back === 7, `a tap on the first of them puts the two side by side and changes nothing (${same} of 7); × or B back to the one, then the bench (${back})`);
+  { const kn = H.bench(j).slice().sort((a, b) => H.rating(b, 5) - H.rating(a, 5))[0], gone = H.bench(j)[3]; kn.knock = true; j.squad = j.squad.filter(id => id !== gone.id); H.sheetTap(cs().xi[4]); const l = ids('in').slice(-2), html = $('hz-blist').innerHTML, was = canon(cs());
+    ok(l.includes(kn.id) && l.includes(gone.id) && /Knock/.test(html) && /Called Up/.test(html), 'a knocked player and one called up are last in it, whatever their rating, each with why');
+    let still = 0; for (const [m, why] of [[kn, /A Knock misses the next game\./], [gone, /Away with the national side this week\./]]) { H.sheetRow(m.id); if (!/id="hz-go"/.test($('hz-tray').innerHTML) && why.test($('hz-tray').innerHTML) && !H.sheetGo() && canon(cs()) === was) still++; H.sheetCancel(); }
+    ok(still === 2, `shown beside the man in the shirt, neither can be brought in, and the panel says why (${still} of 2)`); H.sheetCancel(); kn.knock = false; j.squad = j.pool.map(m => m.id); H.sheetDraw(); }
   // the tray where the two's skills are the same (the owner, 23 Dec 2026: "Age and potential"): two or more alike give way to their ages and
   // potential, the ones that differ kept; one alike, or none, and the five are shown as ever; past the growing years no potential is claimed
   { const cells = () => ($('hz-tray').innerHTML.match(/class="hz-st( at| pot| age)?"/g) || []).map(x => (/ pot/.test(x) ? 'P' : / age/.test(x) ? 'A' : / at/.test(x) ? 'R' : 's')).join('');
     const a = cm(cs().xi[4]), keep = JSON.stringify(j.pool);
     const look = d => { for (const m of j.pool) { m.sk = [40, 40, 40, 40, 40].map((v, i) => (m !== a && i < d ? v - 1 : v)); m.age = m === a ? 31 : 21; m.pot = m === a ? 5 : 99; }   // everyone else alike, so whoever is the best fit is this one
-      H.sheetTap(a.id); const c = cells(), t = $('hz-tray').innerHTML; H.sheetCancel(); return c + (/class="v"><span>31<\/span><span>21<\/span>/.test(t) ? ' ages' : '') + (/>–<\/span>/.test(t) ? ' none' : ''); };
+      H.sheetTap(a.id); H.sheetRow(ids()[0]); const c = cells(), t = $('hz-tray').innerHTML; H.sheetCancel(); H.sheetCancel(); return c + (/class="v"><span>31<\/span><span>21<\/span>/.test(t) ? ' ages' : '') + (/>–<\/span>/.test(t) ? ' none' : ''); };
     const got = [0, 1, 2, 3, 4, 5].map(look); JSON.parse(keep).forEach((m, i) => Object.assign(j.pool[i], m));
     ok(got.join() === 'RAP ages none,RsAP ages none,RssAP ages none,RsssAP ages none,Rsssss,Rsssss', `skills alike give way to age and potential, two or more of them; past the growing years no potential is claimed (none to all five differing: ${got.join(', ')})`); }
-  // a bench player picked up: the order as it was, kept through the pages, and on to any shirt from another page
-  { H.sheetOpen(); H.sheetPage(1); const id = pageIds()[2], on0 = pageIds().join(); H.sheetTap(id); const same = pageIds().join() === on0; H.sheetPage(1); H.sheetPage(1);
-    ok(same && H.sheetState().pick === id && !pageIds().includes(id) && $('hz-tray').innerHTML.includes(`data-player="${id}"`), 'a bench player picked up: the order as it was, and paged away from, still picked up and in the tray');
-    const off = cs().xi[5]; H.sheetTap(off); ok(cs().xi[5] === id && whole(cs()) && pageIds().includes(off), 'and a tap on a shirt brings them on, the bench on the page of the player who came off'); H.sheetUndo(); }
+  // a bench player shown: the seven shirts, the one they are best at first; a tap on a shirt, there or on the pitch, the two side by side; the
+  // panel's button brings them on, and only that
+  { H.sheetOpen(); const id = ids()[9], m = cm(id), was = canon(cs()); H.sheetTap(id); const L = rows('where'), sorted = L.length === 7 && L.every((r, i) => !i || H.rating(m, L[i - 1].n) >= H.rating(m, r.n)), off = cs().xi[5];
+    H.sheetTap(off); const a = H.sheetState(), still = canon(cs()) === was; H.sheetCancel(); H.sheetCancel(); H.sheetTap(id); H.sheetRow(off); const b = H.sheetState();
+    ok(sorted && a.pick === off && a.cmp === id && b.pick === off && b.cmp === id && still && /id="hz-go"/.test($('hz-tray').innerHTML), 'a bench player shown: the seven shirts best first, and a tap on one, in the list or on the pitch, puts the two side by side, nothing changed');
+    ok(H.sheetGo() && cs().xi[5] === id && whole(cs()) && ids().includes(off) && H.sheetState().pick == null && H.sheetState().note.undo, 'Bring On: they are in, whoever came off back on the bench, with Undo'); H.sheetUndo(); ok(canon(cs()) === was, 'and Undo puts it back'); }
+  // two starters swap shirts from the list
+  { H.sheetTap(cs().xi[1]); const [a, b] = [cs().xi[1], cs().xi[6]]; H.sheetRow(b); const t = $('hz-tray').innerHTML; H.sheetGo(); ok(/Swap Shirts/.test(t) && /goes to Winger: \d+/.test(t) && cs().xi[1] === b && cs().xi[6] === a && whole(cs()), 'two starters side by side: Swap Shirts, and where the other goes'); H.sheetUndo(); }
   // every one of the 24 to every shirt, Undo after each
   { let tried = 0, wrong = 0; const was = canon(cs()); for (const id of j.squad) for (let n = 1; n <= 7; n++) { if (cs().xi[n - 1] === id) continue; tried++; const snap = H.sheetSnap(), r = H.swapMen(id, cs().xi[n - 1]); if (!r || cs().xi[n - 1] !== id || !whole(cs())) wrong++; if (!H.sheetRestore(snap) || canon(cs()) !== was) wrong++; }
     ok(tried === 24*7 - 7 && !wrong, `every one of the 24 to every shirt (${tried} swaps), seven kept with a captain and a kicker, and Undo puts each back (${wrong} wrong)`); }
@@ -348,7 +354,7 @@ const fresh = (nat, seed) => { H.end(); H.start({ nat, cat:'men', seed }); H.ann
     const noted = () => { H.sheetOpen(); return (H.sheetState().note || {}).text || ''; };
     H.swapMen(H.bench(C.job)[2].id, cs().xi[5]); const skipped = noted();
     club(8); H.swapMen(H.bench(C.job)[3].id, cs().xi[2]); H.sim(); st.kids = true; st.diff = 0; H.kids(C.job); st.kids = false; st.diff = 1; H.swapMen(H.bench(C.job)[2].id, cs().xi[5]); const kidded = noted();
-    club(8); H.swapMen(H.bench(C.job)[3].id, cs().xi[2]); H.sim(); cm(cs().xi[0]).knock = true; H.carry(C.job); const full = noted(), on = cs().xi[0]; H.sheetTap(on); H.sheetTap(pageIds().find(id => !cm(id).knock)); const swapped = !cs().xi.includes(on), gone = noted();
+    club(8); H.swapMen(H.bench(C.job)[3].id, cs().xi[2]); H.sim(); cm(cs().xi[0]).knock = true; H.carry(C.job); const full = noted(), on = cs().xi[0]; H.sheetTap(on); H.sheetTap(ids().find(id => !cm(id).knock)); H.sheetGo(); const swapped = !cs().xi.includes(on), gone = noted();
     ok(/^Your seven from the last game\. Knock: /.test(full) && swapped && !gone && !skipped && !kidded, `a club's opening note: gone once the cover is swapped off ("${full}", then "${gone}"), and never on a seven begun afresh after a skip or Kids ("${skipped}", "${kidded}")`);
     HC.knock = k0;
   }
@@ -360,7 +366,7 @@ const fresh = (nat, seed) => { H.end(); H.start({ nat, cat:'men', seed }); H.ann
   }
   // the words: nothing on the sheet, its note, its cards' names, the tray or the Key says Test, or states the nation's rule for tiredness
   {
-    club(9); const said = [], hear = () => { for (const id of ['hz-eyebrow', 'hz-title', 'hz-pitch', 'hz-blist', 'hz-tray', 'hz-bhead', 'hz-live', 'hk-keylist', 'hz-btitle', 'hz-bfit', 'hz-pmark']) said.push($(id).innerHTML || '', $(id).textContent || ''); };
+    club(9); const said = [], hear = () => { for (const id of ['hz-eyebrow', 'hz-title', 'hz-pitch', 'hz-blist', 'hz-tray', 'hz-bname', 'hz-live', 'hk-keylist']) said.push($(id).innerHTML || '', $(id).textContent || ''); };
     H.sheetOpen(); hear(); H.keyOpen(); hear(); const key = $('hk-keylist').innerHTML; H.keyClose();
     const xi = cs().xi; H.sheetTap(xi[3]); hear(); H.sheetTap(H.bench(C.job)[0].id); hear(); H.sheetLead('k'); hear(); H.sheetCancel(); H.bench(C.job)[1].knock = true; H.sheetDraw(); hear(); cm(cs().xi[0]).knock = true; H.carry(C.job); H.sheetOpen(); hear(); H.sheetAuto(); hear();
     for (let g = 0; g < 5; g++) { H.sim(); H.sheetOpen(); hear(); }
@@ -372,7 +378,7 @@ const fresh = (nat, seed) => { H.end(); H.start({ nat, cat:'men', seed }); H.ann
   // Instant's result and job
   {
     const k0 = HC.knock; HC.knock = 0;
-    const card = c => c && canon({ ...c, talk:undefined, left:undefined, sim:undefined, layer:undefined }), job = () => canon({ ...C.job, layer:undefined, live:undefined, pool:C.job.pool.map(m => ({ ...m, sw:undefined })) });
+    const card = c => c && canon({ ...c, talk:undefined, left:undefined, sim:undefined, layer:undefined }), job = () => canon({ ...C.job, layer:undefined, live:undefined, leftCard:undefined, pool:C.job.pool.map(m => ({ ...m, sw:undefined })) });
     const back = snap => { C.job = C.cleanJob(JSON.parse(snap)); C.mode = true; };
     const watchOut = () => { for (let i = 0; i < 40000 && H.watchState() && H.watchState().mode !== 'full'; i++) { if (H.watchState().mode === 'half') H.watchSecond(); else H.watchFrame(0.25); } const c = H.last(); H.watchFinishTap(); return c; };
     let n = 0, play = 0, watch = 0, instant = 0, same = 0;
@@ -389,11 +395,45 @@ const fresh = (nat, seed) => { H.end(); H.start({ nat, cat:'men', seed }); H.ann
     ok(same === n, `a club game watched with no input is Instant's card and job in ${same} of ${n}`);
     HC.knock = k0;
   }
-  // Kids at a club: the pages turn, a tap opens a player's sheet, nothing to change
-  { club(5); st.kids = true; st.diff = 0; H.sheetOpen(); const p = H.sheetPage(1) && H.sheetState().page === 1, id = pageIds()[0]; H.sheetTap(id); ok(p && !$('s-coach-player').hidden && H.sheetState().pick === null, 'Kids at a club: the bench\'s pages turn, a tap opens a player\'s sheet, nothing picked up'); st.kids = false; st.diff = 1; }
-  // the nation's sheet: never paged nor put in another order, its job untouched by all of it
-  { C.job = null; C.mode = false; ok(canon(hc()) === nation, 'the nation\'s job untouched by everything done at the club'); H.sheetOpen(); const o = $('hz-blist').innerHTML.match(/data-id="\d+"/g).join(), v = H.benchView(), page = H.sheetPage(1); H.sheetTap(sheet().xi[4]);
-    ok(nid === 12 && v.pages === 1 && v.list.length === 5 && page === false && $('hz-bhead').hidden && $('hz-blist').innerHTML.match(/data-id="\d+"/g).join() === o && H.sheetState().fit === null, 'the nation\'s bench of five: no pages, no row over it, the same order with a starter picked up'); H.sheetCancel(); H.end(); }
+  // Kids at a club: a tap opens a player's sheet, nothing to change
+  { club(5); st.kids = true; st.diff = 0; H.sheetOpen(); const n = ids().length, id = ids()[9]; H.sheetTap(id); ok(n === 17 && !$('s-coach-player').hidden && H.sheetState().pick === null, 'Kids at a club: the whole bench listed, a tap opens a player\'s sheet, nobody picked up'); st.kids = false; st.diff = 1; }
+  // the nation's sheet, its job untouched by all of it
+  { C.job = null; C.mode = false; ok(canon(hc()) === nation, 'the nation\'s job untouched by everything done at the club'); H.sheetOpen(); ok(nid === 12 && ids().length === 5 && ids().every(id => !sheet().xi.includes(id)), 'the nation\'s bench of five in the same list'); H.end(); }
+}
+
+// 7d. where he plays best (the owner, 25 Dec 2026: "a player that was rated 61 ... What it doesn't tell me is which position should they be
+// playing in"), and the photos (src/squad-face.js): the same player the same face, from his own id; an older save as it was
+{
+  fresh('ENG', 7); let worse = 0, said = 0, quiet = 0, own = 0;
+  for (let a = 1; a <= 7; a++) for (let b = 1; b <= 7; b++) {
+    if (a === b) continue;
+    const snap = H.sheetSnap(), id = sheet().xi[a - 1]; H.swapMen(id, sheet().xi[b - 1]); H.sheetOpen(); H.sheetTap(id);
+    const m = man(id), here = H.rating(m, b), all = [1, 2, 3, 4, 5, 6, 7].map(n => H.rating(m, n)), top = Math.max(...all), w = H.sheetBest(m), t = $('hz-tray').innerHTML, line = (t.match(/>([^<]*Best at [^<]*)</) || [])[1] || '';
+    if (all[w.n - 1] !== top || w.r !== top || (H.rating(m, m.pos) === top && w.n !== m.pos)) own++;
+    if (top > here) { worse++; if (line.includes(': ' + top) && line.includes('Out of Position')) said++; } else if (!line) quiet++;
+    H.sheetRestore(snap);
+  }
+  ok(worse > 20 && said === worse && !own && quiet === 42 - worse, `out of position, the panel says which shirt he is best at and his rating there (${said} of ${worse}; no word where no shirt suits him better, ${quiet})`);
+  H.sheetOpen(); H.sheetTap(sheet().xi[0]); const t = $('hz-tray').innerHTML, m = man(sheet().xi[0]);
+  ok(t.includes('Age ' + m.age) && t.includes('No. 1 Loosehead prop') && t.includes('>' + H.rating(m, 1) + '<') && (t.match(/class="hz-st(?: at)?"/g) || []).length === 6 && /hz-fit f/.test(t) && /data-face=/.test(t), 'the panel: photo, name, shirt and position, age, fitness, his rating there and his five skills');
+  // the faces
+  const S = H.SQUAD_SHEET, face = (m, j) => { const f = H.squadFaceOf(m, j); return f.cell + '|' + f.hair; }, cells = S.cols*S.rows;
+  ok(S.men.length === 6 && S.women.length === 6 && [...S.men, ...S.women].every(c => c.length && c.every(x => Number.isInteger(x) && x >= 0 && x < cells)), `the sheet's table: ${cells} cells, a list for each of the six skin tones, men and women`);
+  let moved = 0, twins = 0, sides = 0, tones = 0;
+  for (const cat of ['men', 'women']) for (let seed = 1; seed <= 30; seed++) {
+    H.end(); H.start({ nat:'ENG', cat, seed }); H.announce(); const j = hc(), men = j.pool.map(m => face(m, j)); if (men.join() !== JSON.parse(JSON.stringify(j.pool)).reverse().map(m => face(m, j)).reverse().join()) moved++;
+    const seven = sheet().xi.map(id => face(man(id), j)); sides++; if (new Set(seven).size < 7) twins++;
+    if (new Set(j.pool.filter(m => m.id <= 6).map(m => S[cat].findIndex(c => c.includes(H.squadFaceOf(m, j).cell)))).size === 6) tones++;
+    if (j.pool.some(m => !S[cat].flat().includes(H.squadFaceOf(m, j).cell))) moved++;
+  }
+  ok(!moved && tones === sides, `the same player the same face however the squad is asked, of the squad's own category, and every six of them all six skin tones (${sides} squads)`);
+  ok(twins <= sides*0.1, `two of a seven alike in photo and hair in ${twins} of ${sides} squads`);
+  { const big = JSON.parse(JSON.stringify(S)); S.cols = 8; S.rows = 6; S.men = [0, 1, 2, 3, 4, 5].map(t => [0, 1, 2, 3].map(i => t*4 + i)); S.women = S.men.map(c => c.map(x => x + 24)); let one = 0; for (let seed = 1; seed <= 30; seed++) { H.end(); H.start({ nat:'FRA', cat:'women', seed }); const j = hc(); if (new Set(j.pool.map(m => H.squadFaceOf(m, j).cell)).size === j.pool.length) one++; } Object.assign(S, big); ok(one === 30, `with four photos a tone (the bigger sheet to come) nobody in a pool shares one (${one} of 30)`); }
+  { const j = hc(), m = { ...j.pool[0], look:{ skin:5, hair:3 } }, f = H.squadFaceOf(m, j); ok(S.women[5].includes(f.cell) && f.hair === 3, 'a player with a look of their own has its skin and hair'); }
+  // adults alone: the shirt on Juniors and on Kids
+  const faces = () => (H.sheetOpen(), /data-face=/.test($('hz-blist').innerHTML)); fresh('ENG', 7);
+  const adult = faces(); st.diff = 0; const junior = faces(); st.kids = true; const kids = faces(); st.kids = false; st.diff = 1; ok(adult && !junior && !kids && /cr-shirt/.test($('hz-blist').innerHTML), `photos for adults (${adult}), the shirt on Juniors (${junior}) and Kids (${kids})`);
+  const j1 = JSON.stringify(H.clean(JSON.parse(JSON.stringify(hc())))); H.sheetOpen(); H.sheetTap(sheet().xi[2]); H.sheetCancel(); ok(JSON.stringify(H.clean(JSON.parse(JSON.stringify(hc())))) === j1, 'looking at players writes nothing in the save'); H.end();
 }
 
 // 8. the browser: the screens themselves
@@ -404,7 +444,7 @@ await (async () => {
   if (process.env.NO_BROWSER || !chrome) { console.log('skip the browser checks' + (chrome ? ' (NO_BROWSER set)' : ': Playwright is not installed')); return; }
   let browser; try { browser = await chrome.launch(); } catch (e) { console.log('skip the browser checks: Chromium would not start (' + e.message.split('\n')[0] + ')'); return; }
   const dir = fileURLToPath(new URL('../', import.meta.url)), wait = ms => new Promise(r => setTimeout(r, ms));
-  const TYPES = { '.html':'text/html; charset=utf-8', '.js':'text/javascript', '.css':'text/css', '.woff2':'font/woff2', '.svg':'image/svg+xml', '.png':'image/png', '.webp':'image/webp', '.json':'application/json', '.webmanifest':'application/manifest+json' };
+  const TYPES = { '.html':'text/html; charset=utf-8', '.js':'text/javascript', '.css':'text/css', '.woff2':'font/woff2', '.svg':'image/svg+xml', '.jpg':'image/jpeg', '.png':'image/png', '.webp':'image/webp', '.json':'application/json', '.webmanifest':'application/manifest+json' };
   const server = http.createServer((req, res) => {
     const file = path.resolve(dir, decodeURIComponent(new URL(req.url, 'http://x').pathname).replace(/^\/+/, '') || 'index.html');
     if (!file.startsWith(dir) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end(); return; }
@@ -426,14 +466,18 @@ await (async () => {
   const centre = (page, sel) => page.evaluate(sel => { const e = document.querySelector(sel); if (!e) return null; const b = e.getBoundingClientRect(); return { x:b.left + b.width/2, y:b.top + b.height/2 }; }, sel);
   const cardSel = (page, id) => `#s-coach-sheet .hz-pl[data-id="${id}"]`;
   const tapAt = async (o, p) => { if (o.cdp) { await o.cdp.send('Input.dispatchTouchEvent', { type:'touchStart', touchPoints:[p] }); await o.cdp.send('Input.dispatchTouchEvent', { type:'touchEnd', touchPoints:[] }); } else await o.page.mouse.click(p.x, p.y); };
-  const drag = async (o, a, b, { hold, release = true } = {}) => {
-    const steps = 6;
+  const drag = async (o, a0, b, { hold, release = true, out = 0 } = {}) => {
+    const steps = 6; let a = a0;
+    if (out) {                                           // off the panel's list a finger pulls sideways first: up or down scrolls it
+      if (o.cdp) { await o.cdp.send('Input.dispatchTouchEvent', { type:'touchStart', touchPoints:[a0] }); for (let j = 1; j <= 5; j++) await o.cdp.send('Input.dispatchTouchEvent', { type:'touchMove', touchPoints:[{ x:a0.x - out*j/5, y:a0.y }] }); }
+      a = { x:a0.x - out, y:a0.y };
+    }
     if (o.cdp) {
       const T2 = (type, p) => o.cdp.send('Input.dispatchTouchEvent', { type, touchPoints:p ? [p] : [] });
-      await T2('touchStart', a); for (let j = 1; j <= steps; j++) await T2('touchMove', { x:a.x + (b.x - a.x)*j/steps, y:a.y + (b.y - a.y)*j/steps });
+      if (!out) await T2('touchStart', a); for (let j = 1; j <= steps; j++) await T2('touchMove', { x:a.x + (b.x - a.x)*j/steps, y:a.y + (b.y - a.y)*j/steps });
       if (hold) await hold(); if (release) await T2('touchEnd');
     } else {
-      await o.page.mouse.move(a.x, a.y); await o.page.mouse.down(); for (let j = 1; j <= steps; j++) await o.page.mouse.move(a.x + (b.x - a.x)*j/steps, a.y + (b.y - a.y)*j/steps);
+      await o.page.mouse.move(a0.x, a0.y); await o.page.mouse.down(); for (let j = 1; j <= steps; j++) await o.page.mouse.move(a.x + (b.x - a.x)*j/steps, a.y + (b.y - a.y)*j/steps);
       if (hold) await hold(); if (release) await o.page.mouse.up();
     }
   };
@@ -448,144 +492,163 @@ await (async () => {
   const state = page => page.evaluate(() => { const U = window.__tryline.coach, s = U.sheet(U.get()); return { xi:s.xi.slice(), c:s.c, k:s.k, squad:U.get().squad.slice(), st:U.sheetState() }; });
   try {
     const cut = () => page => page.evaluate(() => { const s = document.getElementById('s-coach-sheet'), bad = [];
-      for (const e of s.querySelectorAll('.hz-pl [data-hfit], .hz-pl .hz-nm, .hz-pl .hz-fit, .hz-pl .hz-pos, .hz-note [data-hfit], .hz-lead b, #hz-eyebrow, #hz-title, .hz-tray [data-hfit], .hz-st .k')) {
+      for (const e of s.querySelectorAll('.hz-pl [data-hfit], .hz-pl .hz-nm, .hz-pl .hz-fit, .hz-pl .hz-pos, .hz-note [data-hfit], .hz-lead b, #hz-eyebrow, #hz-title, .hz-tray [data-hfit], .hz-st .k, #hz-bname, #hz-acts .btn')) {
         if (!e.offsetParent || e.style.display === 'none') continue;
-        const r = e.getBoundingClientRect(), p = e.closest('.hz-pl, .hz-who, .hz-lead, .hz-st') || e.parentElement, pr = p.getBoundingClientRect();
+        const r = e.getBoundingClientRect(), p = e.closest('.hz-pl, .hz-who, .hz-lead, .hz-st, .hz-do') || e.parentElement, pr = p.getBoundingClientRect();
         const tall = e.getAttribute('data-hfit') === 'wrap' || e.matches('.hz-st .k');   // a line's own descenders aside, only words that wrap can run out of height
         const over = e.scrollWidth > e.clientWidth + 0.5 || (tall && e.scrollHeight > e.clientHeight + 1.5) || r.right > pr.right + 0.5 || r.bottom > pr.bottom + 0.5;
-        const card = e.closest('.hz-pl'), covered = !!card && [...card.querySelectorAll('.hk-star, .hz-boot, .hk-form, .hz-rt')].some(x => !e.contains(x) && !x.contains(e) && (() => { const q = x.getBoundingClientRect(); return q.width && q.left < r.right - 1 && q.right > r.left + 1 && q.top < r.bottom - 1 && q.bottom > r.top + 1; })());
+        const card = e.closest('.hz-pl'), covered = !!card && [...card.querySelectorAll('.hk-star, .hz-boot, .hk-form, .hz-rt, .hz-why')].some(x => !e.contains(x) && !x.contains(e) && (() => { const q = x.getBoundingClientRect(); return q.width && q.left < r.right - 1 && q.right > r.left + 1 && q.top < r.bottom - 1 && q.bottom > r.top + 1; })());
         const fs = parseFloat(getComputedStyle(e).fontSize);
         if (over || covered || fs < 10) bad.push(`${e.textContent.trim().slice(0, 24)} [${over ? 'cut ' : ''}${covered ? 'covered ' : ''}${fs}px]`);
       }
       return [...new Set(bad)]; });
-    // a club's sheet (23 Dec 2026): a squad of 24, 17 of them on the bench, five to a page. Every one of the 24 reached and sent on by a
-    // finger, the mouse and a controller at three sizes; the bench best fit first; the pages' buttons 44px, clear of everything; the
-    // cards the nation's size; every word whole in five languages, the longest club name in the head
     const clubUp = (page, o = {}) => page.evaluate(async o => { const X = window.__tryline, C = X.club, U = X.coach; U.HC.knock = 0;
       const j = C.start({ union:'ENG', county:'SUR', seed:5, id:C.offersAt(C.floorFor({ union:'ENG', county:'SUR' }), 5)[0] });
       for (let i = 0; j.pool.length < 24; i++) { const m = JSON.parse(JSON.stringify(j.pool[(i*4 + 2) % 21])); m.id = ++j.nid; m.s = ['Ashgrove', 'Bramling', 'Cotterby'][i % 3]; m.sk = m.sk.map(v => Math.max(1, v - 3 - i)); j.pool.push(m); } j.squad = j.pool.map(m => m.id);
       if (o.games) { C.mode = true; for (let g = 0; g < o.games; g++) U.sim(); }
       if (o.long) { const cx = document.createElement('canvas').getContext('2d'), h = getComputedStyle(document.getElementById('hz-title')); cx.font = `900 28px ${h.fontFamily}`; C.mode = true; const f = C.ahead(j), names = [...C.world().byId.values()].map(t => t.name).sort((a, b) => cx.measureText(b.toUpperCase()).width - cx.measureText(a.toUpperCase()).width); C.world().byId.get(f.teams[f.opp].id).name = names[0]; }
       C.hubOpen(); U.sheetOpen(); await new Promise(z => setTimeout(z, 500)); }, o);
-    const cstate = page => page.evaluate(() => { const U = window.__tryline.coach, j = window.__tryline.club.job, s = U.sheet(j); return { xi:s.xi.slice(), c:s.c, k:s.k, squad:j.squad.slice(), st:U.sheetState(), list:[...document.querySelectorAll('#hz-blist .hz-pl')].map(e => +e.dataset.id) }; });
-    for (const [w, h] of [[844, 390], [667, 375], [568, 320]]) {
+    const cstate = page => page.evaluate(() => { const U = window.__tryline.coach, j = window.__tryline.club.jobOf(), s = U.sheet(j); return { xi:s.xi.slice(), c:s.c, k:s.k, squad:j.squad.slice(), st:U.sheetState(), list:[...document.querySelectorAll('#hz-blist .hz-pl')].map(e => +e.dataset.id) }; });
+    // the list's row for a player, brought into view as a scroll leaves it: its middle, or null; where the list and the screen are scrolled to
+    const row = (page, id) => page.evaluate(id => { const L = document.getElementById('hz-blist'), e = L.querySelector(`.hz-pl[data-id="${id}"]`); if (!e) return null; L.scrollTop = e.offsetTop - (L.clientHeight - e.offsetHeight)/2; const b = e.getBoundingClientRect(), l = L.getBoundingClientRect(); return { x:b.left + b.width/2, y:(Math.max(b.top, l.top) + Math.min(b.bottom, l.bottom))/2 }; }, id);
+    const still = page => page.evaluate(() => [scrollY, document.getElementById('s-coach-sheet').scrollTop].join());
+    const HOLD = 480;                                    // past CAREER_PICK_HOLD: a double tap's hold on what a tap brought up
+    // (the owner, 25 Dec 2026) every player to every shirt a squad has room to try, three ways: shown on the pitch, then the list's row, then the
+    // panel's button (nothing changing before it); or a drag, off the list or from shirt to shirt. A nation's 12, a club's 24
+    const part = k => !process.env.PART || process.env.PART === k;
+    if (part('moves')) for (const who of ['a club', 'a nation']) for (const [w, h] of [[844, 390], [667, 375], [568, 320]]) {
       for (const how of ['tap', 'touch', 'mouse']) {
-        const o = await open(w, h, how !== 'mouse'), { page } = o, kind = `a club at ${w}x${h}, ${how === 'tap' ? 'a finger’s taps' : how === 'touch' ? 'a finger’s drags' : 'the mouse’s drags'}`;
-        await clubUp(page);
-        const snap = await page.evaluate(() => JSON.stringify(window.__tryline.coach.sheetSnap())), s0 = await cstate(page), wrong = []; let turned = 0, i = 0;
-        for (const id of s0.squad) {
-          await page.evaluate(snap => { const U = window.__tryline.coach; U.sheetRestore(JSON.parse(snap)); U.sheetDraw(); while (U.sheetState().page) U.sheetPage(1); }, snap);
-          let s = await cstate(page); const n = s.xi.indexOf(id) === i % 7 ? (i + 1) % 7 : i % 7; i++;
-          for (let k = 0; k < 4 && !s.xi.includes(id) && !s.list.includes(id); k++) { await tapAt(o, await centre(page, '#hz-next')); await wait(30); turned++; s = await cstate(page); }
-          const a = await centre(page, cardSel(page, id)); if (!a) { wrong.push(`${id} never shown`); continue; }
-          const b = await centre(page, cardSel(page, s.xi[n]));
-          if (how === 'tap') { await tapAt(o, a); await tapAt(o, b); } else await drag(o, a, b);
-          await wait(30); const t = await cstate(page);
+        const o = await open(w, h, how !== 'mouse'), { page } = o, kind = `${who} at ${w}x${h}, ${how === 'tap' ? 'a finger’s taps' : how === 'touch' ? 'a finger’s drags' : 'the mouse’s drags'}`;
+        if (who === 'a club') await clubUp(page);
+        const snap = await page.evaluate(() => JSON.stringify(window.__tryline.coach.sheetSnap())), s0 = await cstate(page), wrong = [], early = []; let tried = 0, scrolled = 0;
+        for (const id of s0.squad) for (let n = 0; n < 7; n++) {
+          if ((s0.squad.indexOf(id) + n) % (who === 'a club' ? 7 : how === 'tap' ? 3 : 2)) continue;   // a share of the shirts each, every shirt tried
+          await page.evaluate(snap => { const U = window.__tryline.coach; U.sheetRestore(JSON.parse(snap)); U.sheetDraw(); }, snap);
+          const s = await cstate(page); if (s.xi[n] === id) continue;
+          tried++; const y0 = await still(page), to = await centre(page, `#hz-pitch .hz-pl[data-n="${n + 1}"]`);
+          if (how === 'tap') {
+            await tapAt(o, to); const a = await row(page, id); if (!a) { wrong.push(`${id} not listed`); continue; }
+            await tapAt(o, a); const mid = await cstate(page); if (mid.xi.join() !== s.xi.join() || mid.st.pick !== s.xi[n] || mid.st.cmp !== id) early.push(`${id}@${n + 1}`);
+            await wait(HOLD); await tapAt(o, await centre(page, '#hz-go'));
+          } else if (s.xi.includes(id)) await drag(o, await centre(page, `#hz-pitch .hz-pl[data-id="${id}"]`), to);
+          else await drag(o, await row(page, id), to, { out:40 });
+          await wait(25); const t = await cstate(page);
+          if (await still(page) !== y0) scrolled++;
           if (t.xi[n] !== id || new Set(t.xi).size !== 7 || !t.xi.includes(t.c) || !t.xi.includes(t.k)) wrong.push(`${id}@${n + 1}`);
-          if (!s.xi.includes(id) && !t.list.includes(s.xi[n])) wrong.push(`${s.xi[n]} off, not in view`);
         }
-        ok(i === 24 && turned >= 20 && !wrong.length, `${kind}: every one of the 24 reached (${turned} pages turned) and sent to a shirt, whoever came off in view on the bench${wrong.length ? '; wrong: ' + wrong.slice(0, 6).join(' ') : ''}`);
+        ok(tried > (who === 'a club' ? 20 : 20) && !wrong.length && !early.length && !scrolled, `${kind}: ${tried} times a player sent to a shirt, everyone in the squad and every shirt; ${how === 'tap' ? 'nothing changed before the button; ' : ''}the screen never scrolled${wrong.length ? '; wrong: ' + wrong.slice(0, 6).join(' ') : ''}${early.length ? '; too soon: ' + early.slice(0, 6).join(' ') : ''}${scrolled ? '; scrolled ' + scrolled : ''}`);
         if (how !== 'tap') {
-          // each of the seven dragged onto each bench card in view, on the first page and the second: that very player comes on, the strip
-          // still under the finger (the review of 23 Dec 2026: it went best fit first as the drag began, and somebody else came on 28 times of 35)
-          const put = page1 => page.evaluate(([snap, page1]) => { const U = window.__tryline.coach; U.sheetCancel(); U.sheetRestore(JSON.parse(snap)); U.sheetDraw(); while (U.sheetState().page !== page1) U.sheetPage(1); }, [snap, page1]);
-          let aimed = 0, hit = 0, moved = 0;
-          for (let k = 0; k < 35; k++) {
-            if (how === 'mouse' && k % 6) continue;       // the mouse: a sample
-            await put(k % 2); const s = await cstate(page), off = s.xi[k % 7], onto = s.list[Math.floor(k/7)];
-            await drag(o, await centre(page, cardSel(page, off)), await centre(page, cardSel(page, onto)), { hold:async () => { if ((await cstate(page)).list.join() !== s.list.join()) moved++; } }); await wait(30);
-            const t = await cstate(page); aimed++; if (t.xi[k % 7] === onto && !t.xi.includes(off)) hit++;
+          // a starter dragged onto a row in view brings on that very player, the list still while he is dragged; dropped on the title, the best there is
+          const put = () => page.evaluate(snap => { const U = window.__tryline.coach; U.sheetRestore(JSON.parse(snap)); U.sheetDraw(); }, snap); let hit = 0, moved = 0;
+          for (let k = 0; k < 6; k++) {
+            await put(); const s = await cstate(page), onto = s.list[(k*2) % s.list.length], b = await row(page, onto), off = s.xi[k];
+            await drag(o, await centre(page, `#hz-pitch .hz-pl[data-id="${off}"]`), b, { hold:async () => { if ((await cstate(page)).list.join() !== s.list.join()) moved++; } }); await wait(25);
+            const t = await cstate(page); if (t.xi[k] === onto && !t.xi.includes(off)) hit++;
           }
-          ok(aimed === (how === 'mouse' ? 6 : 35) && hit === aimed && !moved, `${kind}: a starter dragged onto a bench card in view brings on that player (${hit} of ${aimed}), the bench still while he is dragged (moved ${moved} times)`);
-          // with one starter picked up (the bench best fit first for him), another dragged onto a card: that card's player still
-          await put(0); let s = await cstate(page); await tapAt(o, await centre(page, cardSel(page, s.xi[1]))); await wait(40); s = await cstate(page);
-          await drag(o, await centre(page, cardSel(page, s.xi[5])), await centre(page, cardSel(page, s.list[3]))); await wait(40); let t = await cstate(page);
-          ok(s.st.fit === s.xi[1] && t.xi[5] === s.list[3] && t.xi[1] === s.xi[1], `${kind}: with another starter picked up, the same`);
-          // put back on his own place he is picked up, the bench best fit first now; dropped on the bench's band, the best there is comes on
-          await put(1); s = await cstate(page); const from = await centre(page, cardSel(page, s.xi[4])), best = await page.evaluate(() => { const U = window.__tryline.coach, j = window.__tryline.club.job; return Math.max(...U.bench(j).map(m => U.rating(m, 5))); });
-          const rate = id => page.evaluate(id => window.__tryline.coach.rating(window.__tryline.coach.man(window.__tryline.club.job, id), 5), id);
-          await drag(o, from, await grass(page), { release:false }); const mid = await cstate(page);
-          if (o.cdp) { await o.cdp.send('Input.dispatchTouchEvent', { type:'touchMove', touchPoints:[from] }); await o.cdp.send('Input.dispatchTouchEvent', { type:'touchEnd', touchPoints:[] }); } else { await page.mouse.move(from.x, from.y); await page.mouse.up(); }
-          await wait(40); t = await cstate(page);
-          ok(mid.list.join() === s.list.join() && t.st.pick === s.xi[4] && t.st.fit === s.xi[4] && t.st.page === 0 && await rate(t.list[0]) === best, `${kind}: a starter put back where he was is picked up, and only then is the bench best fit first`);
-          await put(1); s = await cstate(page); const band = await page.evaluate(() => { const b = document.getElementById('hz-btitle').getBoundingClientRect(); return { x:b.left + b.width/2, y:b.top + b.height/2 }; });
-          await drag(o, await centre(page, cardSel(page, s.xi[4])), band); await wait(40); t = await cstate(page); const r = await rate(t.xi[4]);
-          ok(!t.xi.includes(s.xi[4]) && r === best && !(await ghosts(page)), `${kind}: a starter dropped on the bench's band: the best there is comes on (${r} of ${best})`);
+          await put(); const s = await cstate(page), off = s.xi[4]; await drag(o, await centre(page, `#hz-pitch .hz-pl[data-id="${off}"]`), await centre(page, '#hz-bname')); await wait(25); const t = await cstate(page);
+          const best = await page.evaluate(([off, on]) => { const U = window.__tryline.coach, j = window.__tryline.club.jobOf(); return [U.rating(U.man(j, on), 5), Math.max(...U.bench(j, { xi:U.sheet(j).xi }).filter(m => !m.knock && m.id !== off).map(m => U.rating(m, 5)), U.rating(U.man(j, on), 5))]; }, [off, t.xi[4]]);
+          ok(hit === 6 && !moved && !t.xi.includes(off) && best[0] === best[1] && !(await ghosts(page)), `${kind}: a starter dropped on a row brings on that player (${hit} of 6), the list still meanwhile; dropped on the bench's title, the best there is (${best.join(' of ')})`);
+        }
+        if (how === 'touch' && who === 'a club') {       // a finger up the list scrolls it, and picks nobody up
+          await page.evaluate(() => { window.__tryline.coach.sheetDraw(); document.getElementById('hz-blist').scrollTop = 0; }); const s = await cstate(page), box = await page.evaluate(() => { const b = document.getElementById('hz-blist').getBoundingClientRect(); return { x:b.left + b.width/2, y0:b.bottom - 14, y1:b.top + 14 }; });
+          await drag(o, { x:box.x, y:box.y0 }, { x:box.x, y:box.y1 }); await wait(120); const y = await page.evaluate(() => document.getElementById('hz-blist').scrollTop), t = await cstate(page);
+          ok(y > 40 && t.st.pick === null && t.xi.join() === s.xi.join() && !(await ghosts(page)) && await still(page) === '0,0', `${kind}: a finger drawn up the list scrolls it (${Math.round(y)}px), and picks nobody up`);
         }
         ok(!o.errors.length, `${kind}: no page errors (${o.errors.join('; ')})`);
         await o.ctx.close();
       }
-      // a controller: its ring reaches every one of the 24, turning the pages with A; one from page 3 picked up and sent on; Down from every card on every page reaches Play, Watch or Instant
+      // a controller: the ring reaches every player and every button; Down from each comes to Play, Watch or Instant; one from the bottom of the
+      // list shown, a shirt, Bring On under the ring; the keyboard the same; B and Escape a step at a time
       {
-        const o = await open(w, h, false), { page } = o; await clubUp(page);
-        const r = await page.evaluate(async () => { const X = window.__tryline, U = X.coach, L = document.getElementById('s-coach-sheet'), key = el => (el ? el.dataset.id || el.id || el.className : ''), z = ms => new Promise(q => setTimeout(q, ms));
-          const all = new Set(), stuck = [], over = [];
-          for (let p = 0; p < 4; p++) {
-            X.home.ring(null); X.navMove(0, 0, 0); const first = document.querySelector('.padfocus'), seen = new Set([key(first)]), q = [first];
-            while (q.length) { const el = q.shift(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { X.home.ring(el); const to = X.navMove(0, dx, dy); if (to && L.contains(to) && !seen.has(key(to))) { seen.add(key(to)); q.push(to); } } }
-            for (const k of seen) if (/^\d+$/.test(k)) all.add(+k);
-            for (const id of ['hz-prev', 'hz-next', 'hz-play', 'hz-watch', 'hz-sim', 'hz-c', 'hz-k', 'hz-back', 'hz-key', 'hz-auto']) if (!seen.has(id)) over.push(id + ' on page ' + (p + 1));
-            for (const c of L.querySelectorAll('.hz-pl')) { let el = c; for (let i = 0; i < 6 && !el.closest('#hz-acts'); i++) { X.home.ring(el); const to = X.navMove(0, 0, 1); if (!to || to === el) break; el = to; } if (!el.closest('#hz-acts')) stuck.push(key(c)); }
-            X.home.ring(document.getElementById('hz-next')); X.navPress(0); await z(30);
-            if (!document.getElementById('hz-next').classList.contains('padfocus')) over.push('the ring left Next');
-          }
-          const home = U.sheetState().page; X.navPress(0); X.navPress(0);
-          const card = L.querySelectorAll('#hz-blist .hz-pl')[1], id = +card.dataset.id, xi = U.sheet(X.club.job).xi; X.home.ring(card); X.navPress(0); const pick = U.sheetState().pick === id;
-          X.home.ring(document.getElementById('hz-prev')); X.navPress(0); const kept = U.sheetState().pick === id;
-          X.home.ring(L.querySelector('.hz-pl[data-n="6"]')); X.navPress(0);
-          return { all:all.size, squad:X.club.job.squad.length, stuck, over, home, pick, kept, on:U.sheet(X.club.job).xi[5] === id && xi[5] !== id }; });
-        ok(r.all === 24 && r.squad === 24 && !r.stuck.length && !r.over.length && r.home === 0, `a club at ${w}x${h}: a controller's ring reaches every one of the ${r.all} players over the four pages, and every button (missed: ${r.over.join(', ') || 'none'}); Down from each reaches Play, Watch or Instant (stopped short: ${r.stuck.join(' ') || 'none'})`);
-        ok(r.pick && r.kept && r.on, `a club at ${w}x${h}: by controller, one from page 3 picked up (${r.pick}), kept as the page turns (${r.kept}), and sent on at 6 (${r.on})`);
-        await page.evaluate(() => { window.__tryline.home.ring(null); document.getElementById('hz-next').focus(); }); const p0 = (await cstate(page)).st.page; await page.keyboard.press('Enter'); await wait(40);
-        ok((await cstate(page)).st.page === (p0 + 1) % 4 && await page.evaluate(() => document.activeElement === document.getElementById('hz-next')), `a club at ${w}x${h}: the keyboard's Enter turns the page, the focus staying on the button`);
-        await page.evaluate(() => { const U = window.__tryline.coach, j = window.__tryline.club.job; U.sheetCancel(); U.sheetTap(U.sheet(j).xi[3]); }); await page.keyboard.press('Escape'); await wait(40);
-        const e1 = await page.evaluate(() => [window.__tryline.coach.sheetState().pick, !document.getElementById('s-coach-sheet').hidden]); await page.keyboard.press('Escape'); await wait(60);
-        ok(e1[0] === null && e1[1] && await page.evaluate(() => !document.getElementById('s-club').hidden), `a club at ${w}x${h}: Escape puts the player down first, then Back to the club's hub`);
-        ok(!o.errors.length, `a club at ${w}x${h} by controller: no page errors (${o.errors.join('; ')})`);
+        const o = await open(w, h, false), { page } = o, kind = `${who} at ${w}x${h}`; if (who === 'a club') await clubUp(page);
+        const r = await page.evaluate(async HOLD => { const X = window.__tryline, U = X.coach, J = () => X.club.jobOf(), L = document.getElementById('s-coach-sheet'), key = el => (el ? (el.dataset.id ? (el.closest('#hz-pitch') ? 'p' : 'b') + el.dataset.id : el.id || el.className.replace(' padfocus', '')) : ''), z = ms => new Promise(q => setTimeout(q, ms));
+          const walk = () => { X.home.ring(null); X.navMove(0, 0, 0); const first = document.querySelector('.padfocus'), seen = new Set([key(first)]), q = [first]; while (q.length) { const el = q.shift(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { X.home.ring(el); const to = X.navMove(0, dx, dy); if (to && L.contains(to) && !seen.has(key(to))) { seen.add(key(to)); q.push(to); } } } return seen; };
+          U.sheetDraw(); const all = walk(), j = J(), xi = U.sheet(j).xi.slice(), bench = U.bench(j).map(m => m.id), stuck = [], up = [];
+          const missed = [...xi.map(id => 'p' + id), ...bench.map(id => 'b' + id), 'hz-play', 'hz-watch', 'hz-sim', 'hz-c', 'hz-k', 'hz-back', 'hz-key', 'hz-auto'].filter(k => !all.has(k));
+          for (const c of L.querySelectorAll('.hz-pl')) { let el = c; for (let i = 0; i < 24 && !el.closest('#hz-acts'); i++) { X.home.ring(el); const to = X.navMove(0, 0, 1); if (!to || to === el) break; el = to; } if (!el.closest('#hz-acts')) stuck.push(key(c)); }
+          for (const id of ['hz-play', 'hz-watch', 'hz-sim']) { X.home.ring(document.getElementById(id)); const to = X.navMove(0, 0, -1); if (!to || !to.closest('.hz-pl, .hz-lead')) up.push(id); }
+          const id = bench[bench.length - 1], A = () => X.navPress(0), at = () => key(document.querySelector('.padfocus'));
+          X.home.ring(L.querySelector('#hz-pitch .hz-pl[data-n="6"]')); A(); const pick = U.sheetState().pick === xi[5], two = walk(), names = two.has('hz-who a') && two.has('hz-x');
+          X.home.ring(L.querySelector(`#hz-blist .hz-pl[data-id="${id}"]`)); A(); const beside = U.sheetState().cmp === id, ring = at(); A(); const quick = U.sheet(J()).xi[5] === xi[5], tight = walk(), btn = ['hz-go', 'hz-x', 'hz-who a', 'hz-who b'].filter(k => !tight.has(k));
+          await z(HOLD + 450); X.home.ring(document.getElementById('hz-go')); A(); const on = U.sheet(J()).xi[5] === id, after = at();
+          await z(HOLD); X.home.ring(L.querySelector('#hz-pitch .hz-pl[data-n="2"]')); A(); X.home.ring(L.querySelectorAll('#hz-blist .hz-pl')[0]); A(); const b0 = U.sheetState(); X.navBack(0); const b1 = U.sheetState(); X.navBack(0); const b2 = U.sheetState();
+          return { n:all.size, missed, stuck, up, pick, names, beside, ring, btn, quick, on, after:after === 'p' + id, back:b0.cmp != null && b1.cmp == null && b1.pick === b0.pick && b2.pick == null && !L.hidden }; }, HOLD);
+        ok(!r.missed.length && !r.stuck.length && !r.up.length, `${kind}: a controller's ring reaches everyone and every button (${r.n}; missed: ${r.missed.join(', ') || 'none'}); Down from each comes to Play, Watch or Instant (short: ${r.stuck.join(' ') || 'none'}), Up from those to a player (${r.up.join(' ') || 'all'})`);
+        ok(r.pick && r.names && r.beside && r.ring === 'hz-go' && !r.btn.length && r.quick && r.on && r.after, `${kind}: by controller, a starter shown (${r.pick}), the last on the list beside him with the ring on the button (${r.ring}), both names, the button and × in reach (missed: ${r.btn.join(', ') || 'none'}), a double A changing nothing (${r.quick}), then in (${r.on}) with the ring on the shirt (${r.after})`);
+        ok(r.back, `${kind}: B back to the one, then the bench, the sheet still up`);
+        await wait(HOLD); await page.evaluate(() => { window.__tryline.home.ring(null); window.__tryline.coach.sheetDraw(); document.querySelector('#hz-pitch .hz-pl[data-n="3"]').focus(); }); const k0 = await cstate(page); await page.keyboard.press('Enter'); await page.evaluate(() => document.querySelectorAll('#hz-blist .hz-pl')[1].focus()); const want = await page.evaluate(() => +document.activeElement.dataset.id); await page.keyboard.press('Enter');
+        const f1 = await page.evaluate(() => document.activeElement.id), k1 = await cstate(page); await page.keyboard.press('Enter'); await wait(30); const k2 = await cstate(page), f2 = await page.evaluate(() => document.activeElement.dataset.n);
+        ok(f1 === 'hz-go' && k1.xi.join() === k0.xi.join() && k2.xi[2] === want && f2 === '3', `${kind}: by keyboard, Enter on a shirt, on a row and on the button brings him in (${k2.xi[2] === want}), the focus on the button (${f1}) then the shirt (${f2})`);
+        await page.evaluate(() => { const U = window.__tryline.coach; U.sheetDraw(); U.sheetTap(U.sheet(window.__tryline.club.jobOf()).xi[3]); U.sheetRow(U.sheetList().rows[0].m.id); }); const esc = []; for (let i = 0; i < 3; i++) { await page.keyboard.press('Escape'); await wait(60); esc.push(await page.evaluate(() => { const s = window.__tryline.coach.sheetState(); return [s.pick != null, s.cmp != null, !document.getElementById('s-coach-sheet').hidden].map(Number).join(''); })); }
+        ok(esc.join() === '101,001,000', `${kind}: Escape back to the one, then the bench, then the hub (${esc.join()})`);
+        ok(!o.errors.length, `${kind} by controller and keyboard: no page errors (${o.errors.join('; ')})`);
         await o.ctx.close();
       }
     }
-    // two quick taps on Next are two pages: nothing holds the second
-    { const o = await open(844, 390, true), { page } = o; await clubUp(page); const p = await centre(page, '#hz-next'); await tapAt(o, p); await wait(90); await tapAt(o, p); await wait(60); ok((await cstate(page)).st.page === 2, 'a club: two quick taps on Next turn two pages'); await o.ctx.close(); }
-    for (const [union, names] of [['ENG', ['Previous Players', 'Next Players']], ['FRA', ['Joueurs précédents', 'Joueurs suivants']], ['ESP', ['Jugadores anteriores', 'Jugadores siguientes']], ['ITA', ['Giocatori precedenti', 'Giocatori successivi']], ['JPN', ['前の選手', '次の選手']]]) for (const [w, h] of [[844, 390], [667, 375], [568, 320]]) {
+    // a double tap: on a row the second changes nothing, on the button nobody is shown after it, on × the sheet stays; a photo is drawn for each
+    if (part('taps')) for (const touch of [true, false]) for (const [w, h] of [[844, 390], [568, 320]]) {
+      const o = await open(w, h, touch), { page } = o, kind = `${w}x${h}, ${touch ? 'a finger' : 'the mouse'}`; const twice = async p => { await tapAt(o, p); await wait(90); await tapAt(o, p); await wait(50); };
+      const s = await cstate(page); await tapAt(o, await centre(page, cardSel(page, s.xi[4]))); await wait(HOLD); const id = (await cstate(page)).list[1]; await twice(await row(page, id)); const a = await cstate(page);
+      await wait(HOLD); const face = await page.evaluate(() => { const c = [...document.querySelectorAll('#hz-panel canvas[data-face]')], in1 = c.filter(x => !x.hidden && x.getContext('2d').getImageData(56, 56, 1, 1).data[3] === 255); return [in1.length, c.length].join(); });
+      await twice(await centre(page, '#hz-go')); const b = await cstate(page);
+      ok(a.xi.join() === s.xi.join() && a.st.pick === s.xi[4] && a.st.cmp === id && b.xi[4] === id && b.st.pick === null && b.st.note && b.st.note.undo, `${kind}: a double tap on a row only puts him beside the man in the shirt; one on Bring On brings him in and shows nobody after`);
+      ok(face.split(',')[0] === face.split(',')[1] && +face.split(',')[0] >= 11, `${kind}: every photo in the panel drawn (${face.replace(',', ' of ')})`);
+      await wait(HOLD); await tapAt(o, await centre(page, cardSel(page, b.xi[0]))); await wait(HOLD); await twice(await centre(page, '#hz-x')); const c = await cstate(page); ok(c.st.pick === null && await page.evaluate(() => !document.getElementById('s-coach-sheet').hidden), `${kind}: a double tap on × puts him away and shows nobody from the list come up under it`);
+      // the review of the joined work, 25 Dec 2026: a double tap on a player on the pitch showed him and put him away again, one on Undo began choosing a
+      // captain or a kicker; the tap after one still counts at once on the player beside him; and the bench opened where it was last scrolled to
+      { await page.evaluate(() => window.__tryline.coach.sheetDraw()); await wait(HOLD); const s1 = await cstate(page), lead = () => page.evaluate(() => { const e = document.querySelector('.hz-lead[aria-pressed="true"]'); return e ? e.id : ''; });
+        await twice(await centre(page, cardSel(page, s1.xi[1]))); const d = (await cstate(page)).st.pick; await tapAt(o, await centre(page, cardSel(page, s1.xi[2]))); await wait(40); await tapAt(o, await centre(page, cardSel(page, s1.xi[4]))); await wait(40); const e = (await cstate(page)).st.pick;
+        await page.evaluate(([a, b]) => { const U = window.__tryline.coach; U.sheetDraw(); U.sheetTap(a); U.sheetRow(b); U.sheetGo(); }, [s1.xi[1], s1.list[0]]); await wait(HOLD); await twice(await centre(page, '#hz-undo')); const u = await cstate(page), l = await lead();
+        ok(d === s1.xi[1] && e === s1.xi[4] && u.xi.join() === s1.xi.join() && !l, `${kind}: a double tap on a player on the pitch leaves him shown, the next player tapped is shown at once; one on Undo puts the seven back and chooses no leader${l ? ' (' + l + ')' : ''}`);
+        const y = await page.evaluate(async HOLD => { const U = window.__tryline.coach, L = document.getElementById('hz-blist'), z = ms => new Promise(r => setTimeout(r, ms)); L.scrollTop = 90; const was = L.scrollTop; document.getElementById('hz-back').click(); await z(HOLD); U.sheetOpen(); await z(60); const top = L.scrollTop;
+          const id = U.sheet(window.__tryline.club.jobOf()).xi[1]; U.sheetTap(id); L.scrollTop = 90; U.manOpen(id, { to:'sheet', pick:id }); await z(HOLD); document.getElementById('hn-back').click(); await z(60); return [was, top, L.scrollTop, U.sheetState().pick === id, U.sheetState().note]; }, HOLD);
+        ok((w > 600 || y[0] > 0) && y[1] === 0 && y[2] === 90 && y[3] && !y[4], `${kind}: Pick Team opens the bench at its top (${y[1]}, left at ${y[0]}); a player's own sheet and Back keeps the list's place (${y[2]}) and brings back no note put away`); }   // a nation's bench of five fits at 844 wide
+      // the controller's ring and the keyboard's focus never lost as the panel changes under them (the same review: gone after Undo, ×, the captain's
+      // button and any bench row past the seventh, and a controller's next move was then from Instant)
+      if (!touch) for (const how of ['ring', 'keys']) { await page.evaluate(() => window.__tryline.coach.sheetDraw()); const lost = [], where = () => page.evaluate(how => { const e = how === 'ring' ? document.querySelector('.padfocus') : document.activeElement; return e && document.getElementById('s-coach-sheet').contains(e) && e.offsetParent ? e.id || (+e.dataset.n ? 'shirt' : 'row') : ''; }, how);
+        const press = async (sel, i, want) => { await wait(HOLD); await page.evaluate(([how, sel, i]) => { const e = document.querySelectorAll(sel)[i], X = window.__tryline; if (how === 'ring') X.home.ring(e); else e.focus(); }, [how, sel, i]); if (how === 'ring') await page.evaluate(() => window.__tryline.navPress(0)); else await page.keyboard.press('Enter'); await wait(60); const w = await where(); if (w !== want) lost.push(`${sel} ${i}: ${w || 'gone'}`); };
+        const list = '#hz-blist .hz-pl', pitch = '#hz-pitch .hz-pl'; await clubUp(page); await press(list, 14, 'row'); await press('#hz-x', 0, 'row'); await press(pitch, 1, 'shirt'); await press(list, 3, 'hz-go'); await press('#hz-x', 0, 'hz-x'); await press(list, 3, 'hz-go'); await press('#hz-go', 0, 'shirt'); const off = await page.evaluate(() => { const L = document.getElementById('hz-blist').getBoundingClientRect(), e = document.querySelector('#hz-blist .flash').getBoundingClientRect(); return e.top >= L.top - 1 && e.top < L.bottom; });
+        await press('#hz-undo', 0, 'shirt'); await press('#hz-c', 0, 'hz-c'); await press(pitch, 2, 'shirt'); await press('#hz-k', 0, 'hz-k'); await press('#hz-auto', 0, 'hz-auto');
+        ok(!lost.length && off, `${kind}: ${how === 'ring' ? 'a controller’s ring' : 'the keyboard’s focus'} kept through a player shown, put away, brought on, Undo and the leaders; whoever came off in view on the bench${lost.length ? ': ' + lost.join('; ') : ''}`); }
+      ok(!o.errors.length, `${kind}, double taps: no page errors (${o.errors.join('; ')})`); await o.ctx.close();
+    }
+    // the sheet on one screen in every state, every word whole, nothing of the panel under 11px but the skills' names (10), targets 44px, one
+    // main button; five languages, at a club and for a women's nation
+    if (part('fit')) for (const [union, word] of [['ENG', 'Bench'], ['FRA', 'Banc'], ['ESP', 'Banquillo'], ['ITA', 'Panchina'], ['JPN', 'ベンチ']].filter(x => !process.env.LANGS || process.env.LANGS.includes(x[0]))) for (const [w, h] of union === 'ENG' || union === 'FRA' ? [[844, 390], [844, 340], [667, 375], [667, 320], [568, 320]] : [[844, 390], [667, 375], [568, 320]]) for (const who of ['a club', 'a nation']) {
       const o = await open(w, h, true, union), { page } = o;
-      const size = await page.evaluate(() => { const b = document.querySelector('#hz-blist .hz-pl').getBoundingClientRect(); return [b.width, b.height].map(x => Math.round(x*10)/10).join('x'); });
-      await clubUp(page, { long:true, games:5 });
-      const look = () => page.evaluate(() => { const s = document.getElementById('s-coach-sheet'), r = e => e.getBoundingClientRect(), on = e => e.offsetParent && r(e).width > 0;
-        const hit = (a, b) => a.left < b.right - 0.5 && a.right > b.left + 0.5 && a.top < b.bottom - 0.5 && a.bottom > b.top + 0.5;
-        const pg = [...s.querySelectorAll('.hz-pg')], rest = [...s.querySelectorAll('.hz-pl, .hz-badge, .hz-rest, #hz-pitch, #hz-acts, #hz-tray, .hz-btitle, .hz-bfit, .hz-pmark, .hz-who .tag')].filter(on);
-        const bump = pg.flatMap(p => rest.filter(e => hit(r(p), r(e))).map(e => p.id + ' x ' + (e.id || e.className))), mark = r(document.getElementById('hz-pmark'));
-        for (const e of s.querySelectorAll('.hz-badge, .hz-rest, .hz-pg, .hz-bfit')) if (on(e) && hit(r(e), { left:mark.left, right:mark.right, top:mark.top, bottom:mark.bottom })) bump.push('the mark x ' + e.className);
-        const x = document.getElementById('hz-x'); if (x && on(x)) for (const t of s.querySelectorAll('.hz-who .tag')) if (hit(r(x), r(t))) bump.push('× x Best Fit');
-        const head = [...s.querySelectorAll('.hz-head > div')].map(r); if (hit(head[0], head[1]) || hit(head[1], head[2])) bump.push('the head');
-        const spill = [...s.querySelectorAll('.hz-btitle, .hz-bfit, .hz-pmark')].filter(e => on(e) && e.scrollWidth > e.clientWidth + 0.5).map(e => e.textContent);
-        const cards = [...s.querySelectorAll('#hz-blist .hz-pl')].map(e => [r(e).width, r(e).height].map(v => Math.round(v*10)/10).join('x'));
-        const vis = [...s.querySelectorAll('.hz-pl, .hz-pg, #hz-acts:not([hidden]), #hz-tray:not([hidden]), #hz-note')].filter(on);
-        return { bump:[...new Set(bump)], spill, pg:pg.map(e => Math.min(r(e).width, r(e).height)), names:pg.map(e => e.getAttribute('aria-label')), cards:[...new Set(cards)].join(), scroll:s.scrollHeight - s.clientHeight, off:vis.filter(e => r(e).bottom > innerHeight + 0.5 || r(e).top < -0.5 || r(e).right > innerWidth + 0.5).length, title:document.getElementById('hz-title').textContent, px:parseFloat(getComputedStyle(document.getElementById('hz-title')).fontSize) }; });
-      const bad = [], sizes = new Set(); let one = null;
-      const at = async tag => { const a = await look(), c = await cut()(page); one = one || a; sizes.add(a.cards); if (a.bump.length || a.spill.length || c.length || a.scroll > 1 || a.off || a.pg.some(x => x < 44) || a.names.join() !== names.join()) bad.push(`${tag}: ${[...a.bump, ...a.spill, ...c].join('; ')} scroll ${a.scroll} off ${a.off} ${a.pg.join('/')} ${a.names.join()}`); };
-      await at('idle');
-      for (let p = 1; p < 4; p++) { await tapAt(o, await centre(page, '#hz-next')); await wait(40); await at('page ' + (p + 1)); }
-      const s = await cstate(page);
-      await tapAt(o, await centre(page, cardSel(page, s.list[0]))); await wait(50); await at('a bench player picked up'); await page.evaluate(() => window.__tryline.coach.sheetCancel());
-      for (const n of [0, 4, 6]) { await tapAt(o, await centre(page, cardSel(page, s.xi[n]))); await wait(50); await at(`No. ${n + 1} picked up`); await tapAt(o, await centre(page, '#hz-next')); await wait(40); await at(`No. ${n + 1}, page 2`); await page.evaluate(() => window.__tryline.coach.sheetCancel()); }
-      await page.evaluate(() => { const U = window.__tryline.coach, j = window.__tryline.club.job; U.swapMen(U.bench(j)[0].id, U.sheet(j).xi[2]); U.sim(); const xi = U.sheet(j).xi.slice(); U.man(j, xi[1]).knock = true; U.man(j, xi[4]).knock = true; U.carry(j); U.sheetOpen(); }); await wait(500);
-      await at('a carried seven, two knocks covered');
-      ok(!bad.length && sizes.size === 1 && [...sizes][0] === size, `${union} ${w}x${h}, a club: idle, each page, a starter and a bench player picked up and a carried seven, all on one screen, every word whole, the pages' buttons ${Math.min(...one.pg)}px and clear of everything, the bench cards the nation's ${size} ("${one.title}" at ${one.px}px)${bad.length ? ': ' + bad.slice(0, 4).join(' | ') : ''}${[...sizes].join() !== size ? '; cards ' + [...sizes].join(' ') : ''}`);
-      ok(!o.errors.length, `${union} ${w}x${h}, a club: no page errors (${o.errors.join('; ')})`);
+      if (who === 'a club') await clubUp(page, { long:true, games:3 }); else await page.evaluate(async () => { const U = window.__tryline.coach; U.end(); U.start({ nat:'FRA', cat:'women', seed:7 }); U.announce(); U.sim(); U.sim(); U.sheetOpen(); await new Promise(z => setTimeout(z, 500)); });
+      const bad = [];
+      const at = async tag => { await wait(40); const c = await cut()(page), a = await page.evaluate(() => { const s = document.getElementById('s-coach-sheet'), r = e => e.getBoundingClientRect(), on = e => e.offsetParent && r(e).width > 0, L = document.getElementById('hz-blist'), P = r(document.getElementById('hz-panel')), hit = (a, b) => a.left < b.right - 0.5 && a.right > b.left + 0.5 && a.top < b.bottom - 0.5 && a.bottom > b.top + 0.5, bad = [];
+          if (s.scrollHeight > s.clientHeight + 1 || scrollY) bad.push('scrolls'); for (const e of s.querySelectorAll('#hz-pitch, #hz-pitch .hz-pl, #hz-acts .btn, #hz-panel, #hz-tray > *, .hz-lead')) if (on(e) && (r(e).bottom > innerHeight + 0.5 || r(e).right > innerWidth + 0.5 || r(e).top < -0.5 || r(e).left < -0.5)) bad.push('off: ' + (e.id || e.className));
+          for (const e of s.querySelectorAll('#hz-tray > *')) if (r(e).right > P.right - 4 || r(e).bottom > P.bottom) bad.push('out of the panel: ' + e.className); if (L.clientHeight < 46) bad.push('list ' + L.clientHeight);
+          for (const e of s.querySelectorAll('#hz-panel button, #hz-acts .btn, #hz-pitch .hz-pl, .hz-lead, .hz-undo')) if (on(e) && (r(e).height < 43.5 || r(e).width < 43.5)) bad.push(`${e.id || e.className} ${Math.round(r(e).width)}x${Math.round(r(e).height)}`);
+          for (const e of s.querySelectorAll('#hz-panel *')) if (on(e) && [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()) && parseFloat(getComputedStyle(e).fontSize) < (e.closest('.hz-st .k') ? 10 : 11) && e.closest('.hz-st i, .hk-pot') == null) bad.push(`${e.textContent.trim()} ${getComputedStyle(e).fontSize}`);
+          for (const st of s.querySelectorAll('#hz-tray .hz-st')) if (on(st) && hit(r(st.querySelector('.k')), r(st.querySelector('.v')))) bad.push('on its number: ' + st.textContent); const yellow = [...s.querySelectorAll('.btn.primary')].filter(on).length; if (yellow !== 1) bad.push(yellow + ' main buttons');
+          const cards = [...s.querySelectorAll('#hz-pitch .hz-pl, #hz-note > *')].filter(on); cards.forEach((a, i) => cards.slice(i + 1).forEach(b => { if (hit(r(a), r(b))) bad.push('one on another: ' + a.textContent.trim().slice(0, 12) + ' / ' + b.textContent.trim().slice(0, 12)); }));
+          return [...new Set(bad)]; }); if (a.length || c.length) bad.push(`${tag}: ${[...a, ...c].join('; ')}`); };
+      await at('the bench'); const name = await page.evaluate(() => document.getElementById('hz-bname').textContent), J = () => page.evaluate(() => window.__tryline.coach.sheetDraw());
+      const seven = (await cstate(page)).xi;
+      for (const n of [0, 3, 4, 6]) { await page.evaluate(id => window.__tryline.coach.sheetTap(id), seven[n]); await at(`No. ${n + 1}`); await page.evaluate(() => { const U = window.__tryline.coach; U.sheetRow(U.sheetList().rows[1].m.id); }); await at(`No. ${n + 1} and one of the bench`); await page.evaluate(() => { const U = window.__tryline.coach; U.sheetRow(U.sheetList().rows.filter(r => r.k === 'swap')[3].m.id); }); await at(`No. ${n + 1} and a swap`); }
+      await J(); for (const k of [0, 3]) { await page.evaluate(k => { const U = window.__tryline.coach; U.sheetDraw(); U.sheetTap(U.bench(window.__tryline.club.jobOf())[k].id); }, k); await at('a bench player'); }
+      await page.evaluate(() => { const U = window.__tryline.coach, j = window.__tryline.club.jobOf(); U.sheetDraw(); const s = U.sheet(j); U.swapMen(s.xi[3], s.xi[0]); U.sheetDraw(); U.sheetTap(U.sheet(j).xi[0]); }); await at('one out of position');
+      await page.evaluate(() => { const U = window.__tryline.coach, j = window.__tryline.club.jobOf(); U.bench(j)[2].knock = true; U.bench(j)[1].fit = 1; U.sheetDraw(); U.sheetTap(U.sheet(j).xi[2]); U.sheetRow(U.bench(j)[2].id); }); await at('one with a knock');
+      await page.evaluate(() => { const U = window.__tryline.coach, j = window.__tryline.club.jobOf(); U.sheetDraw(); U.sheetTap(U.sheet(j).xi[5]); U.sheetRow(U.bench(j)[0].id); U.sheetGo(); }); await at('brought on');
+      for (const k of ['c', 'k']) { await page.evaluate(k => { const U = window.__tryline.coach; U.sheetDraw(); U.sheetLead(k); }, k); await at(k === 'c' ? 'the captain' : 'the kicker'); }
+      ok(!bad.length && name === word, `${union} ${w}x${h}, ${who}: in every state on one screen, only the list scrolling, every word whole, every target 44px, one main button ("${name}")${bad.length ? ': ' + bad.slice(0, 5).join(' | ') : ''}`);
+      ok(!o.errors.length, `${union} ${w}x${h}, ${who}: no page errors (${o.errors.join('; ')})`);
       await o.ctx.close();
     }
     // the review of 23 Dec 2026, at a club and for a nation alike
-    for (const who of ['a club', 'a nation']) {
+    if (part('rest')) for (const who of ['a club', 'a nation']) {
       const at = async (w, h, touch, union) => { const o = await open(w, h, touch, union); if (who === 'a club') await clubUp(o.page, { games:union ? 2 : 0 }); return o; };
       const now = page => page.evaluate(() => { const X = window.__tryline, U = X.coach, s = U.sheet(X.club.jobOf()); return { xi:s.xi.slice(), st:U.sheetState(), list:[...document.querySelectorAll('#hz-blist .hz-pl')].map(e => +e.dataset.id), ghosts:document.querySelectorAll('.hz-ghost').length, up:!document.getElementById('s-coach-sheet').hidden }; });
       // a second finger while one drags: its touch, its move and its lift do nothing, wherever it is; the first finger's lift still swaps
       {
         const o = await at(844, 390, true), { page } = o, T2 = (type, ...p) => o.cdp.send('Input.dispatchTouchEvent', { type, touchPoints:p }), bad = [];   // a touchMove without a finger lifts it
-        const s = await now(page), id = s.list[1], to = s.xi[3], far = s.xi[6], g = await grass(page);
-        for (const [name, p] of [['the grass', g], ['another shirt', await centre(page, cardSel(page, far))], ['a bench card', await centre(page, cardSel(page, s.list[4]))]]) {
-          await page.evaluate(() => { const X = window.__tryline, U = X.coach; U.sheetCancel(); if (U.sheetState().note && U.sheetState().note.undo) U.sheetUndo(); while (U.sheetState().page) U.sheetPage(1); });
-          const a = { ...await centre(page, cardSel(page, id)), id:1 }, b = { ...await centre(page, cardSel(page, to)), id:1 }, q = { ...p, id:2 };
+        const s = await now(page), id = s.list[1], to = s.xi[3], far = s.xi[6], g = await grass(page);   // the row pulled across to the pitch: sideways, so the list keeps still
+        for (const [name, p] of [['the grass', g], ['another shirt', await centre(page, cardSel(page, far))], ['a bench card', await centre(page, cardSel(page, s.list[3]))]]) {
+          await page.evaluate(() => { const X = window.__tryline, U = X.coach; U.sheetCancel(); if (U.sheetState().note && U.sheetState().note.undo) U.sheetUndo(); });
+          const a = { ...await row(page, id), id:1 }, b = { ...await centre(page, cardSel(page, to)), id:1 }, q = { ...p, id:2 };
           await T2('touchStart', a); for (let j = 1; j <= 4; j++) await T2('touchMove', { x:a.x + (b.x - a.x)*j/4, y:a.y + (b.y - a.y)*j/4, id:1 });
           await T2('touchStart', b, q); await T2('touchMove', b, { ...q, x:q.x + 14 }); await wait(30);
           const m1 = await now(page); await T2('touchMove', b); await wait(60); const m2 = await now(page);
@@ -600,7 +663,7 @@ await (async () => {
         await page.evaluate(() => window.__tryline.coach.sheetCancel()); await tapAt(o, await centre(page, cardSel(page, s1.xi[2]))); await wait(40); const r3 = await now(page);
         ok(!r1.st.drag && !r1.ghosts && r2.st.pick === s1.xi[1] && r3.st.pick === s1.xi[2] && r3.xi.join() === s1.xi.join(), `${who}: a second finger's move never lifts the player under the first; his own lift is a tap, and the next tap counts`);
         // a drag whose lift never came (the system took the finger away): the next finger down drops it where it was, and counts as itself
-        await page.evaluate(() => window.__tryline.coach.sheetCancel()); const lost = await centre(page, cardSel(page, s1.xi[1]));
+        await page.evaluate(() => window.__tryline.coach.sheetCancel()); await wait(HOLD); const lost = await centre(page, cardSel(page, s1.xi[1]));   // past the last tap's hold on this same player (25 Dec 2026)
         await page.evaluate(p => { const fire = (type, x, y) => document.elementFromPoint(p.x, p.y).dispatchEvent(new PointerEvent(type, { pointerId:77, isPrimary:true, pointerType:'touch', bubbles:true, cancelable:true, clientX:x, clientY:y })); fire('pointerdown', p.x, p.y); fire('pointermove', p.x + 90, p.y + 60); }, lost);
         // the card under the finger is the card it was: its name, rating, fitness and shirt where they were (at 568x320 the name lay over Fresh)
         const moved = await page.evaluate(() => { const g = document.querySelector('.hz-ghost'), src = [...document.querySelectorAll('.hz-pl')].find(e => e !== g && e.dataset.id === g.dataset.id), at = (c, k) => { const e = c.querySelector(k); return e ? [e.offsetLeft, e.offsetTop, e.offsetWidth, e.offsetHeight] : null; };
@@ -623,12 +686,8 @@ await (async () => {
       // 568x320: each bench card says its player's own shirt; and four knocks covered in one game, every word of them, in five languages
       for (const union of ['ENG', 'FRA', 'ESP', 'ITA', 'JPN']) {
         const o = await at(568, 320, true, union), { page } = o;
-        const pages = who === 'a club' ? await page.evaluate(() => window.__tryline.coach.benchView().pages) : 1, wrong = [];
-        for (let p = 0; p < pages; p++) {
-          wrong.push(...await page.evaluate(() => { const X = window.__tryline, U = X.coach, j = X.club.jobOf(); return [...document.querySelectorAll('#hz-blist .hz-pl')].filter(c => { const n = c.querySelector('.hz-no'), r = n.getBoundingClientRect(), b = c.getBoundingClientRect(), m = c.querySelector('.hz-nm').getBoundingClientRect(); return !(n.offsetParent && r.width > 0 && n.textContent === String(U.man(j, +c.dataset.id).pos) && parseFloat(getComputedStyle(n).fontSize) >= 10 && r.left >= b.left && r.right <= m.left + 0.5 && r.bottom <= b.bottom); }).map(c => c.textContent.replace(/\s+/g, ' ').trim()); }), ...await cut()(page));
-          if (pages > 1) { await tapAt(o, await centre(page, '#hz-next')); await wait(40); }
-        }
-        ok(!wrong.length, `${who}, ${union} 568x320: every bench card shows its player's own shirt, their name whole beside it${wrong.length ? ': ' + wrong.slice(0, 4).join('; ') : ''}`);
+        const wrong = await page.evaluate(() => { const X = window.__tryline, U = X.coach, j = X.club.jobOf(); return [...document.querySelectorAll('#hz-blist .hz-pl')].filter(c => { const n = c.querySelector('.hz-pos'), r = n.getBoundingClientRect(), b = c.getBoundingClientRect(); return !(r.width > 0 && n.textContent.trim() && parseFloat(getComputedStyle(n).fontSize) >= 11 && r.right <= b.right && r.bottom <= b.bottom && c.querySelector('.sq-face')); }).map(c => c.textContent.replace(/\s+/g, ' ').trim()); });
+        ok(!wrong.length, `${who}, ${union} 568x320: every row of the bench with a photo and its player's own position${wrong.length ? ': ' + wrong.slice(0, 4).join('; ') : ''}`);
         const k = await page.evaluate(async () => { const X = window.__tryline, U = X.coach, j = X.club.jobOf(); U.HC.knock = 0; U.swapMen(U.bench(j)[0].id, U.sheet(j).xi[2]); U.sim(); const xi = U.sheet(j).xi.slice();
           for (const i of [0, 1, 3, 4]) U.man(j, xi[i]).knock = true; U.carry(j); U.sheetOpen(); await new Promise(z => setTimeout(z, 500));
           const n = document.getElementById('hz-note'), e = n.querySelector('.hz-say > span'), P = document.getElementById('hz-pitch').getBoundingClientRect(), b = e.getBoundingClientRect(), ko = U.carried().ko;
@@ -639,75 +698,25 @@ await (async () => {
         await o.ctx.close();
       }
     }
-    if (process.env.ONLY === 'club') return;               // while working on them: the club's alone
+    if (process.env.ONLY === 'club' || !part('rest')) return;               // while working on them: everything above alone
+    // the places lit with their ratings while a bench player is shown; a starter shown lights none, and a tap on another starter shows that one
+    // (the owner, 25 Dec 2026: "It just selects suggested subs"); a knocked player shown, never dragged on
     for (const [w, h] of [[844, 390], [667, 375], [568, 320]]) {
-      for (const how of ['tap', 'touch', 'mouse']) {
-        const o = await open(w, h, how !== 'mouse'), { page } = o, kind = `${w}x${h} ${how === 'tap' ? 'a tap and a tap' : how === 'touch' ? "a finger's drag" : "the mouse's drag"}`;
-        const snap = await page.evaluate(() => JSON.stringify(window.__tryline.coach.sheetSnap(window.__tryline.coach.get())));
-        const s0 = await state(page);
-        let tried = 0, wrong = [], scrolled = 0;
-        for (const id of s0.squad) for (let n = 1; n <= 7; n++) {
-          const go = await page.evaluate(([snap, id, n]) => {   // the sheet as it was, drawn again; where the player and the shirt are; how far scrolled
-            const U = window.__tryline.coach; U.sheetRestore(JSON.parse(snap)); U.sheetDraw();
-            const s = U.sheet(U.get()); if (s.xi[n - 1] === id) return null;
-            const at = x => { const b = document.querySelector(`#s-coach-sheet .hz-pl[data-id="${x}"]`).getBoundingClientRect(); return { x:b.left + b.width/2, y:b.top + b.height/2 }; };
-            return { a:at(id), b:at(s.xi[n - 1]), y:[scrollY, document.getElementById('s-coach-sheet').scrollTop].join() };
-          }, [snap, id, n]);
-          if (!go) continue;
-          tried++;
-          if (how === 'tap') { await tapAt(o, go.a); await tapAt(o, go.b); } else await drag(o, go.a, go.b);
-          await wait(20);
-          const t = await page.evaluate(() => { const U = window.__tryline.coach, s = U.sheet(U.get()); return { xi:s.xi.slice(), c:s.c, k:s.k, y:[scrollY, document.getElementById('s-coach-sheet').scrollTop].join() }; });
-          if (t.y !== go.y) scrolled++;
-          if (t.xi[n - 1] !== id || new Set(t.xi).size !== 7 || !t.xi.includes(t.c) || !t.xi.includes(t.k)) wrong.push(`${id}@${n}`);
-        }
-        ok(tried >= 70 && !wrong.length, `${kind}: every one of the 12 to every shirt (${tried} swaps), seven kept with a captain and a kicker${wrong.length ? '; wrong: ' + wrong.slice(0, 6).join(' ') : ''}`);
-        if (how !== 'tap') ok(!scrolled, `${kind}: the page never scrolls under a drag (${scrolled} of ${tried})`);
-        // a drag from the seven onto the bench's band (not a card): off, for the bench's best fit
-        if (how !== 'tap') {
-          await page.evaluate(snap => { const U = window.__tryline.coach; U.sheetRestore(JSON.parse(snap)); U.sheetDraw(); }, snap);
-          const s = await state(page), off = s.xi[3], best = await page.evaluate(off => { const U = window.__tryline.coach, s = U.sheet(U.get()); return U.sheetPlaces(off).filter(p => !s.xi.includes(p.id)).sort((a, b) => b.d - a.d)[0].id; }, off);
-          const a = await centre(page, cardSel(page, off)), band = await page.evaluate(() => { const b = document.getElementById('hz-bench').getBoundingClientRect(); return { x:b.left + 4, y:b.top + 3 }; });
-          await drag(o, a, band); await wait(40);
-          const t = await state(page);
-          ok(!t.xi.includes(off) && t.xi[3] === best, `${kind}: a starter dropped on the bench's band goes off for the bench's best fit (${t.xi[3]}, best ${best})`);
-        }
-        ok(!o.errors.length, `${kind}: no page errors (${o.errors.join('; ')})`);
-        await o.ctx.close();
-      }
-      // the places lit with their ratings; the tray under a finger, a slide off; the knocked never lifted
-      {
-        const o = await open(w, h, true), { page } = o;
-        const s = await state(page), id = s.xi[5];
-        await tapAt(o, await centre(page, cardSel(page, id))); await wait(60);
-        const lit = await page.evaluate(id => { const U = window.__tryline.coach, P = U.sheetPlaces(id);
-          return { n:P.length, cand:document.querySelectorAll('#s-coach-sheet .hz-pl.cand').length, badges:P.every(p => { const e = document.querySelector(`#s-coach-sheet .hz-pl[data-id="${p.id}"] .hz-badge`); return e && e.firstChild.textContent.trim() === String(p.show); }), tray:!document.getElementById('hz-tray').hidden && document.getElementById('hz-acts').hidden, best:document.querySelectorAll('#s-coach-sheet .hz-pl.cand.best').length }; }, id);
-        ok(lit.n === lit.cand && lit.badges && lit.tray && lit.best >= 1, `${w}x${h}: a player picked up, the ${lit.n} places lit with their ratings there (the best ${lit.best}), the tray in Play and Instant's place`);
-        // a finger pressed on a place: the comparison under it; lifted: the swap; the tray's numbers right
-        const cand = await page.evaluate(id => window.__tryline.coach.sheetPlaces(id).find(p => p.tier !== 'best').id, id);
-        const p = await centre(page, cardSel(page, cand));
-        await o.cdp.send('Input.dispatchTouchEvent', { type:'touchStart', touchPoints:[p] }); await wait(40);
-        const tray = await page.evaluate(([id, cand]) => { const U = window.__tryline.coach, A = U.man(U.get(), id), B = U.man(U.get(), cand), P = U.sheetPlaces(id).find(q => q.id === cand);
-          const v = [...document.querySelectorAll('#hz-tray .hz-st .v')].map(e => [...e.children].map(c => +c.textContent));
-          const want = [[U.rating(A, P.shirt), U.rating(B, P.shirt)], ...A.sk.map((x, i) => [x, B.sk[i]])];
-          return { right:JSON.stringify(v) === JSON.stringify(want), b:+document.querySelector('#hz-tray .hz-who.b').dataset.player === cand, cmp:U.sheetState().cmp === cand }; }, [id, cand]);
-        await o.cdp.send('Input.dispatchTouchEvent', { type:'touchEnd', touchPoints:[] }); await wait(60);
-        ok(tray.right && tray.b && tray.cmp && (await state(page)).xi.includes(cand) !== s.xi.includes(cand) || (s.xi.includes(cand) && (await state(page)).xi.indexOf(id) === s.xi.indexOf(cand)), `${w}x${h}: a finger on a place shows its comparison (the shirt's rating and the five skills, right: ${tray.right}), and lifting there swaps`);
-        // slid off onto the grass: nothing changes
-        await page.evaluate(() => { const U = window.__tryline.coach; U.sheetDraw(); });
-        const s1 = await state(page), id1 = s1.xi[2]; await tapAt(o, await centre(page, cardSel(page, id1))); await wait(40);
-        const c1 = await page.evaluate(id => window.__tryline.coach.sheetPlaces(id)[0].id, id1), p1 = await centre(page, cardSel(page, c1));
-        await drag(o, p1, await grass(page)); await wait(40);
-        ok(JSON.stringify((await state(page)).xi) === JSON.stringify(s1.xi) && !(await ghosts(page)), `${w}x${h}: a finger pressed on a place and slid off it onto the grass swaps nothing, no ghost left`);
-        // a knocked bench player: hatched, never lifted, but no disabled button (the review of 22 Dec 2026: a controller never reached them)
-        await page.evaluate(() => { const U = window.__tryline.coach, hc = U.get(), b = U.bench(hc)[0]; b.knock = true; U.sheetDraw(); });
-        const kn = await page.evaluate(() => { const U = window.__tryline.coach, b = U.get().pool.find(m => m.knock); const e = document.querySelector(`#s-coach-sheet .hz-pl[data-id="${b.id}"]`); return { id:b.id, cls:e.className, dis:e.getAttribute('aria-disabled'), name:e.getAttribute('aria-label') }; });
-        const k0 = await state(page), kp = await centre(page, cardSel(page, kn.id)), tgt = await centre(page, cardSel(page, k0.xi[0]));
-        await drag(o, kp, tgt); await wait(40);
-        ok(/knock/.test(kn.cls) && kn.dis === null && /A Knock misses the next Test\./.test(kn.name) && JSON.stringify((await state(page)).xi) === JSON.stringify(k0.xi), `${w}x${h}: a knocked bench player hatched, named with the Knock ("${kn.name}"), and dragged onto a shirt, nothing changes`);
-        ok(!o.errors.length, `${w}x${h} the places and the tray: no page errors (${o.errors.join('; ')})`);
-        await o.ctx.close();
-      }
+      const o = await open(w, h, true), { page } = o, s = await state(page), lit = () => page.evaluate(() => document.querySelectorAll('#hz-pitch .hz-pl.cand').length);
+      await tapAt(o, await centre(page, cardSel(page, s.xi[5]))); await wait(40); const one = [(await state(page)).st.pick === s.xi[5], await lit()];
+      await tapAt(o, await centre(page, cardSel(page, s.xi[1]))); await wait(40); const t = await state(page); ok(one[0] && one[1] === 0 && t.st.pick === s.xi[1] && t.st.cmp === null && t.xi.join() === s.xi.join(), `${w}x${h}: a starter tapped is shown, then another; nothing lit, nothing changed`);
+      await page.evaluate(() => window.__tryline.coach.sheetDraw()); await wait(HOLD); const id = await page.evaluate(() => window.__tryline.coach.sheetList().rows[1].m.id); await tapAt(o, await row(page, id)); await wait(40);
+      const L = await page.evaluate(id => { const U = window.__tryline.coach, P = U.sheetPlaces(id); return { n:P.length, badges:P.every(p => { const e = document.querySelector(`#hz-pitch .hz-pl[data-id="${p.id}"] .hz-badge`); return e && e.firstChild.textContent.trim() === String(p.show); }), best:document.querySelectorAll('#hz-pitch .hz-pl.cand.best').length }; }, id);
+      ok(L.n === 7 && await lit() === 7 && L.badges && L.best >= 1, `${w}x${h}: a bench player shown, the seven shirts lit with his rating at each`);
+      await tapAt(o, await centre(page, cardSel(page, s.xi[2]))); await wait(40);
+      const two = await page.evaluate(([id, a]) => { const U = window.__tryline.coach, st = U.sheetState(), A = U.man(U.get(), a), B = U.man(U.get(), id), v = [...document.querySelectorAll('#hz-tray .hz-st:not(.age):not(.pot) .v')].map(e => [...e.children].map(c => +c.textContent)), all = [[U.rating(A, 3), U.rating(B, 3)], ...A.sk.map((x, i) => [x, B.sk[i]])]; return { cmp:st.cmp === id && st.pick === a, right:v.length >= 4 && v.every(x => all.some(y => y.join() === x.join())) && v[0].join() === all[0].join(), names:[...document.querySelectorAll('#hz-tray [data-player]')].map(e => +e.dataset.player).join() === [a, id].join() }; }, [id, s.xi[2]]);
+      ok(two.cmp && two.right && two.names && (await state(page)).xi.join() === s.xi.join(), `${w}x${h}: a tap on a shirt then puts the two side by side, their ratings there and their skills right, nothing changed`);
+      await page.evaluate(() => { const U = window.__tryline.coach, b = U.bench(U.get())[0]; b.knock = true; U.sheetDraw(); }); await wait(HOLD);
+      const kn = await page.evaluate(() => { const b = window.__tryline.coach.get().pool.find(m => m.knock), e = document.querySelector(`#hz-blist .hz-pl[data-id="${b.id}"]`); return { id:b.id, cls:e.className, name:e.getAttribute('aria-label') }; }), k0 = await state(page);
+      await drag(o, await row(page, kn.id), await centre(page, cardSel(page, k0.xi[0])), { out:40 }); await wait(40); const k1 = await state(page); await tapAt(o, await row(page, kn.id)); await wait(40);
+      ok(/knock/.test(kn.cls) && /A Knock misses the next Test\./.test(kn.name) && k1.xi.join() === k0.xi.join() && (await state(page)).st.pick === kn.id && await page.evaluate(() => /A Knock misses the next Test\./.test(document.getElementById('hz-tray').textContent)), `${w}x${h}: a knocked player hatched and named with the Knock, never dragged on; a tap shows him, and why`);
+      ok(!o.errors.length, `${w}x${h} the places and the knocked: no page errors (${o.errors.join('; ')})`);
+      await o.ctx.close();
     }
     // presses decided as they lift (the review of 22 Dec 2026): a wander inside the card is a tap, a lit place can be dragged, a slide off
     // it onto the grass moves nothing, a long press on a place swaps once, Escape mid-drag leaves no ghost; and a mouse's drag let go
@@ -717,24 +726,18 @@ await (async () => {
       let s = await state(page);
       const a = await centre(page, cardSel(page, s.xi[2]));
       await drag(o, a, { x:a.x + 10, y:a.y + 3 }); await wait(40);
-      ok((await state(page)).st.pick === s.xi[2] && !(await ghosts(page)), `${who}: a press that wanders 10px inside its card is a tap: picked up, no ghost left`);
-      const c = (await page.evaluate(id => window.__tryline.coach.sheetPlaces(id), s.xi[2]))[0], pc = await centre(page, cardSel(page, c.id));
-      await drag(o, pc, { x:pc.x + 10, y:pc.y }); await wait(40);
+      ok((await state(page)).st.pick === s.xi[2] && !(await ghosts(page)), `${who}: a press that wanders 10px inside its card is a tap: shown, no ghost left`);
       let t = await state(page);
-      ok(t.st.pick === null && JSON.stringify(t.xi) !== JSON.stringify(s.xi) && t.st.note && t.st.note.undo, `${who}: a lit place pressed, wandered 10px inside it and lifted: the swap, once ("${t.st.note && t.st.note.text}")`);
       await draw(); s = await state(page);
       await tapAt(o, await centre(page, cardSel(page, s.xi[2]))); await wait(30);
       const from = s.xi[5], onto = s.xi[0];
       await drag(o, await centre(page, cardSel(page, from)), await centre(page, cardSel(page, onto))); await wait(40);
       t = await state(page);
-      ok(t.xi[0] === from && t.xi[5] === onto && !(await ghosts(page)), `${who}: with a player picked up, a lit place dragged onto another shirt: those two swap`);
-      if (touch) {                                       // held on a place, lifted there: one swap, the browser's click eaten
-        await draw(); s = await state(page);
-        await tapAt(o, await centre(page, cardSel(page, s.xi[1]))); await wait(30);
-        const q = (await page.evaluate(id => window.__tryline.coach.sheetPlaces(id), s.xi[1])).find(p => !s.xi.includes(p.id)), pq = await centre(page, cardSel(page, q.id));
+      ok(t.xi[0] === from && t.xi[5] === onto && !(await ghosts(page)), `${who}: with one shown, another dragged onto a third: those two swap`);
+      if (touch) {                                       // held long, lifted there: a tap once, the browser's click eaten
+        await draw(); s = await state(page); const pq = await centre(page, cardSel(page, s.xi[1]));
         await o.cdp.send('Input.dispatchTouchEvent', { type:'touchStart', touchPoints:[pq] }); await wait(700); await o.cdp.send('Input.dispatchTouchEvent', { type:'touchEnd', touchPoints:[] }); await wait(60);
-        t = await state(page);
-        ok(t.xi[1] === q.id && t.st.pick === null, `${who}: a long press on a lit place, lifted there: the swap, and nothing picked up after it`);
+        t = await state(page); ok(t.st.pick === s.xi[1] && JSON.stringify(t.xi) === JSON.stringify(s.xi), `${who}: a long press on a player shows him, once`);
       }
       await draw(); s = await state(page);
       await drag(o, await centre(page, cardSel(page, s.xi[1])), await centre(page, cardSel(page, s.xi[4])), { release:false });
@@ -758,13 +761,14 @@ await (async () => {
     // a double tap on the Key's Close: the second, on the card that comes up under the finger, picks nobody up; the same tap 600ms later
     // does, and its click reaches the window (its sound; tools/taps.mjs counts it) (the review of 22 Dec 2026: the press decided as it
     // lifted had stepped past the screens' one hold)
-    for (const touch of [true, false]) for (const [w, h] of [[844, 390]]) {   // where a bench card lies under the Close (tools/taps.mjs: every size)
+    for (const touch of [true, false]) for (const [w, h] of [[568, 320]]) {   // where one of the list's rows lies under the Close (tools/taps.mjs: every size)
       const o = await open(w, h, touch), { page } = o, who = `${w}x${h} ${touch ? 'a finger' : 'the mouse'}`;
       await page.evaluate(() => { window.__clicks = 0; addEventListener('click', () => { window.__clicks++; }); });
       await tapAt(o, await page.evaluate(() => { const b = document.getElementById('hz-key').getBoundingClientRect(); return { x:b.left + b.width/2, y:b.top + b.height/2 }; })); await wait(700);
-      const c = await page.evaluate(() => { const b = document.getElementById('hk-keyclose').getBoundingClientRect(); return { x:b.left + b.width/2, y:b.top + b.height/2 }; });
+      const c = await page.evaluate(() => { const b = document.getElementById('hk-keyclose').getBoundingClientRect(), C = window.__tryline.coach; C.keyClose(); let at = null; for (let x = b.left + 6; x < b.right - 6 && !at; x += 8) for (let y = b.top + 6; y < b.bottom - 5 && !at; y += 6) { const e = document.elementFromPoint(x, y); if (e && e.closest('#hz-blist .hz-pl')) at = { x, y }; } C.keyOpen(document.getElementById('hz-key')); return at || { x:b.left + b.width/2, y:b.top + b.height/2 }; });   // where the Close lies over a player (the panel's rows, 25 Dec 2026)
+      await wait(700);                                   // the Key up again: past its own hold
       await tapAt(o, c); await wait(90); await tapAt(o, c); await wait(60);
-      const under = await page.evaluate(p => { const e = document.elementFromPoint(p.x, p.y), k = e && e.closest('.hz-pl'); return k ? +k.dataset.id : null; }, c);
+      const under = await page.evaluate(p => { const e = document.elementFromPoint(p.x, p.y), k = e && e.closest('.hz-pl'); return k ? +k.dataset.id : null; }, c);   // whatever lies under it now
       const second = await state(page);
       const n0 = await page.evaluate(() => window.__clicks); await wait(600); await tapAt(o, c); await wait(80);
       const third = await state(page), n1 = await page.evaluate(() => window.__clicks);
@@ -780,22 +784,10 @@ await (async () => {
         X.navMove(0, 0, 0); const first = document.querySelector('.padfocus'), seen = new Set([key(first)]), q = [first];
         while (q.length) { const el = q.shift(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { X.home.ring(el); const to = X.navMove(0, dx, dy); if (to && L.contains(to) && !seen.has(key(to))) { seen.add(key(to)); q.push(to); } } }
         const card = L.querySelector(`.hz-pl[data-id="${b.id}"]`); X.home.ring(card); X.navPress(0); await new Promise(z => setTimeout(z, 80));
-        return { reached:seen.has(String(b.id)), open:!document.getElementById('s-coach-player').hidden };
+        return { reached:seen.has(String(b.id)), open:U.sheetState().pick === b.id && !document.getElementById('hz-tray').hidden };
       });
-      ok(r.reached && r.open, `a controller's ring reaches a knocked bench player's card (${r.reached}), and A there opens their sheet (${r.open})`);
+      ok(r.reached && r.open, `a controller's ring reaches a knocked bench player (${r.reached}), and A there shows them (${r.open}; their sheet until 25 Dec 2026)`);
       ok(!o.errors.length, `the knocked card by controller: no page errors (${o.errors.join('; ')})`);
-      await o.ctx.close();
-    }
-    // Down from every card reaches Play, Watch or Instant, and Up from each comes back to a card, at every size (the review of 22 Dec 2026:
-    // at 844x390 Down stopped on the bench cards over the wide Play and over the line between Play and Watch, src/input-devices.js navOver)
-    for (const [w, h] of [[844, 390], [667, 375], [568, 320]]) {
-      const o = await open(w, h, false), { page } = o;
-      const r = await page.evaluate(() => { const X = window.__tryline, L = document.getElementById('s-coach-sheet'), name = el => !el ? 'none' : el.id || (el.closest('#hz-blist') ? 'b' : 'p') + el.dataset.id;
-        const stuck = [], up = [];
-        for (const c of L.querySelectorAll('.hz-pl')) { let el = c; for (let i = 0; i < 6 && !el.closest('#hz-acts'); i++) { X.home.ring(el); const to = X.navMove(0, 0, 1); if (!to || to === el) break; el = to; } if (!el.closest('#hz-acts')) stuck.push(name(c) + '>' + name(el)); }
-        for (const id of ['hz-play', 'hz-watch', 'hz-sim']) { X.home.ring(document.getElementById(id)); const to = X.navMove(0, 0, -1); if (!to || !to.closest('.hz-pl')) up.push(id); }
-        return { cards:L.querySelectorAll('.hz-pl').length, stuck, up }; });
-      ok(r.cards >= 12 && !r.stuck.length && !r.up.length, `${w}x${h}: a controller's Down from every one of the ${r.cards} cards reaches Play, Watch or Instant (stopped short: ${r.stuck.join(' ') || 'none'}), Up from each comes back to a card (${r.up.join(' ') || 'all'})`);
       await o.ctx.close();
     }
     // the carried seven said on screen as the sheet opens (the review of 22 Dec 2026: only a screen reader heard it), every word of it: a
@@ -810,27 +802,16 @@ await (async () => {
       ok(r.on && r.inside && r.whole && r.px >= 10 && r.knocks === 2 && (union !== 'ENG' || /Your seven from the last Test\./.test(r.text)), `${union} ${w}x${h}: the sheet opens on your carried seven saying so on the pitch, every word at ${r.px}px${r.alone ? ', the leaders aside' : ''} ("${r.text.trim().slice(0, 70)}")`);
       await o.ctx.close();
     }
-    // the mouse's hover, the controller's ring and the keyboard's focus compare; B, Escape and × put down
+    // ×, a name opening that player's sheet and Back, and the leaders. (Until 25 Dec 2026 the hover, the ring and the focus compared too; now
+    // two are side by side only when asked for)
     {
       const o = await open(844, 390, false), { page } = o, s = await state(page), id = s.xi[1];
-      await tapAt(o, await centre(page, cardSel(page, id))); await wait(40);
-      const P = await page.evaluate(id => window.__tryline.coach.sheetPlaces(id).map(p => p.id), id);
-      await page.mouse.move(...Object.values(await centre(page, cardSel(page, P[2])))); await wait(40);
-      ok((await state(page)).st.cmp === P[2], 'the mouse over a lit place compares it');
-      await page.evaluate(sel => window.__tryline.home.ring(document.querySelector(sel)), cardSel(page, P[3])); await wait(30);
-      ok((await state(page)).st.cmp === P[3] && await page.evaluate(c => +document.querySelector('#hz-tray .hz-who.b').dataset.player === c, P[3]), "a controller's ring moved onto a lit place compares it");
-      await page.evaluate(sel => document.querySelector(sel).focus(), cardSel(page, P[4])); await wait(30);
-      ok((await state(page)).st.cmp === P[4], "the keyboard's focus on a lit place compares it");
-      await page.evaluate(() => window.__tryline.navBack(0)); await wait(30);
-      ok((await state(page)).st.pick === null && !(await page.evaluate(() => document.getElementById('s-coach-sheet').hidden)), "a controller's B puts the player down first, the sheet stays");
-      await tapAt(o, await centre(page, cardSel(page, id))); await page.keyboard.press('Escape'); await wait(30);
-      ok((await state(page)).st.pick === null && !(await page.evaluate(() => document.getElementById('s-coach-sheet').hidden)), 'Escape puts the player down first');
       await tapAt(o, await centre(page, cardSel(page, id))); await wait(30); await tapAt(o, await centre(page, '#hz-x')); await wait(30);
-      ok((await state(page)).st.pick === null && !(await page.evaluate(() => document.getElementById('hz-acts').hidden)), '× puts the player down, Play and Instant back');
-      await tapAt(o, await centre(page, cardSel(page, id))); await wait(30); await tapAt(o, await centre(page, '#hz-tray .hz-who.a')); await wait(60);
-      ok(await page.evaluate(() => !document.getElementById('s-coach-player').hidden), "the tray's name opens that player's sheet");
+      ok((await state(page)).st.pick === null && await page.evaluate(() => document.getElementById('hz-tray').hidden && !document.getElementById('hz-acts').hidden), '× puts the player away, the bench back');
+      await wait(HOLD); await tapAt(o, await centre(page, cardSel(page, id))); await wait(HOLD); const other = await page.evaluate(() => window.__tryline.coach.sheetList().rows[0].m.id); await tapAt(o, await row(page, other)); await wait(HOLD); await tapAt(o, await centre(page, '#hz-tray .hz-who.b')); await wait(60);
+      ok(await page.evaluate(id => !document.getElementById('s-coach-player').hidden && document.getElementById('hn-title').textContent === window.__tryline.coach.name(window.__tryline.coach.man(window.__tryline.coach.get(), id)), other), "a name in the panel opens that player's sheet");
       await page.evaluate(() => document.getElementById('hn-back').click()); await wait(60);
-      ok((await state(page)).st.pick === id && await page.evaluate(() => !document.getElementById('s-coach-sheet').hidden), 'Back from it: the sheet, the player still picked up');
+      { const t = await state(page); ok(t.st.pick === id && t.st.cmp === other && await page.evaluate(() => !document.getElementById('s-coach-sheet').hidden), 'Back from it: the sheet, the two still side by side'); }
       // the leaders: the armband and the boot each moved by a tap on the leader, then one of the seven
       await page.evaluate(() => window.__tryline.coach.sheetDraw());
       const s2 = await state(page), to = s2.xi.find(x => x !== s2.c && x !== s2.k);
@@ -838,7 +819,7 @@ await (async () => {
       ok((await state(page)).c === to, 'Captain in the corner, then a player: the armband theirs');
       await tapAt(o, await centre(page, '#hz-k')); await wait(30); await tapAt(o, await centre(page, cardSel(page, to))); await wait(40);
       ok((await state(page)).k === to, 'Goal Kicker in the corner, then a player: the boot theirs');
-      ok(!o.errors.length, `the hover, the ring and the keys: no page errors (${o.errors.join('; ')})`);
+      ok(!o.errors.length, `×, the names and the leaders: no page errors (${o.errors.join('; ')})`);
       await o.ctx.close();
     }
     // Watch on the new sheet (Stage 5): the yellow button the last pressed of Play, Watch and Instant, the ring starting on it; a controller
@@ -860,12 +841,12 @@ await (async () => {
       ok(reach && tab, `${who}: a controller's ring reaches Play, Watch and Instant (${reach}), and the keyboard's focus Watch (${tab})`);
       const s = await state(page), id = s.xi[1], n0 = await page.evaluate(() => window.__tryline.coach.get().totals.tests);
       await tapAt(o, await centre(page, cardSel(page, id))); await wait(40);
-      const x = await centre(page, '#hz-x'); await tapAt(o, x); await wait(10); await tapAt(o, x); await wait(60);   // a double tap on ×: the second lands on the action row come back under it
+      const x = await centre(page, '#hz-x'); await tapAt(o, x); await wait(10); await tapAt(o, x); await wait(60);   // a double tap on ×
       const early = await page.evaluate(p => { const e = document.elementFromPoint(p.x, p.y), b = e && e.closest('#hz-acts .btn'); return { under:b ? b.id : '', sheet:!document.getElementById('s-coach-sheet').hidden, live:!!window.__tryline.coach.get().live, tests:window.__tryline.coach.get().totals.tests }; }, x);
       const wb = await centre(page, '#hz-watch');
       await wait(600); await tapAt(o, wb); await wait(120);
       const late = await page.evaluate(() => { const U = window.__tryline.coach, L = U.get().live; return { watch:!document.getElementById('s-coach-watch').hidden, xi:L && L.s ? L.s.xi.slice() : null }; });
-      ok(!!early.under && early.sheet && !early.live && early.tests === n0 && late.watch && JSON.stringify(late.xi) === JSON.stringify(s.xi), `${who}: a double tap on × never starts the Test from the button come back under it (${early.under}): the sheet stays; Watch tapped a moment later kicks off with the sheet's seven (${late.watch})`);
+      ok(early.sheet && !early.live && early.tests === n0 && late.watch && JSON.stringify(late.xi) === JSON.stringify(s.xi), `${who}: a double tap on × never starts the Test: the sheet stays; Watch tapped a moment later kicks off with the sheet's seven (${late.watch})`);
       await page.evaluate(() => { const U = window.__tryline.coach; U.watchFinishTap(); U.sheetOpen && U.get().stage === 'tests' && U.sheetOpen(); });
       await wait(500);
       await page.keyboard.press('Escape'); await wait(60);
@@ -896,25 +877,6 @@ await (async () => {
       ok(!o.errors.length, `Pick For Me straight away: no page errors (${o.errors.join('; ')})`);
       await o.ctx.close();
     }
-    // the sheet on one screen at each size, English and French, idle and with the tray
-    // and every word whole, nothing under 10px and no mark over a word (the review of 22 Dec 2026: the eyebrow, FRES beside the star and
-    // the boot, NETHERWOOI on the bench, ハンドリング in the tray, Goal Kicker CALLOW in the leaders' corner), in all five languages
-    for (const [union, word] of [['ENG', 'Bench'], ['FRA', 'Banc'], ['ESP', 'Banquillo'], ['ITA', 'Panchina'], ['JPN', 'ベンチ']]) for (const [w, h] of [[844, 390], [667, 375], [568, 320]]) {
-      const o = await open(w, h, true, union), { page } = o;
-      await page.evaluate(() => { const U = window.__tryline.coach; U.sim(); U.sheetOpen(); });   // Round 4: rested players, the note and the tags
-      await wait(500);
-      const fit = async () => page.evaluate(() => { const s = document.getElementById('s-coach-sheet'), r = el => el.getBoundingClientRect();
-        const vis = [...s.querySelectorAll('.hz-pl, #hz-acts:not([hidden]), #hz-tray:not([hidden]), #hz-note')].filter(e => e.offsetParent);
-        return { scroll:s.scrollHeight - s.clientHeight, off:vis.filter(e => r(e).bottom > innerHeight + 0.5 || r(e).right > innerWidth + 0.5 || r(e).left < -0.5).length, word:document.getElementById('hz-bname').textContent }; });
-      const a = await fit(), ca = await cut()(page);
-      const acts = await page.evaluate(() => [...document.querySelectorAll('#hz-acts .btn')].map(b => { const r = b.getBoundingClientRect(); return [b.id, Math.round(r.height), b.scrollWidth <= b.clientWidth + 1 && r.right <= innerWidth + 0.5 && r.bottom <= innerHeight + 0.5]; }));
-      ok(acts.map(x => x[0]).join() === 'hz-play,hz-watch,hz-sim' && acts.every(x => x[1] >= 44 && x[2]), `${union} ${w}x${h}: Play, Watch and Instant in the action row, each whole, on screen and 44px or more (${acts.map(x => x[1]).join('/')})`);
-      const s = await state(page); await tapAt(o, await centre(page, cardSel(page, s.xi[4]))); await wait(60);
-      const b = await fit(), cb = await cut()(page);
-      ok(a.scroll <= 1 && !a.off && b.scroll <= 1 && !b.off && a.word === word, `${union} ${w}x${h}: the sheet on one screen, idle and with the tray (scroll ${a.scroll}, ${b.scroll}; off-screen ${a.off}, ${b.off}; "${a.word}")`);
-      ok(!ca.length && !cb.length, `${union} ${w}x${h}: every word whole at 10px or more, no mark over one, idle and with the tray${ca.length || cb.length ? ': ' + [...ca, ...cb].join('; ') : ''}`);
-      await o.ctx.close();
-    }
     // three small faults on a small phone (24 Dec 2026): Meilleur choix over the ×, Cansado at 9px beside the arrow, the star and the boot, and
     // Tallonatore against the first card of its row. Every fitness word with every mix of marks on every shirt, in five languages at three sizes
     for (const union of ['ENG', 'FRA', 'ESP', 'ITA', 'JPN']) await Promise.all([[844, 390], [667, 375], [568, 320]].map(async ([w, h]) => {
@@ -923,22 +885,19 @@ await (async () => {
         const U = window.__tryline.coach, j = U.get(), bad = new Set(), box = e => e.getBoundingClientRect(), all = q => [...document.querySelectorAll(q)], still = () => new Promise(z => setTimeout(z, 60)); let cards = 0;
         const look = () => { for (const e of all('#s-coach-sheet .hz-fit [data-hfit]')) { if (!e.offsetParent) continue; cards++;
           const row = e.closest('.hz-marks, .sub'), card = e.closest('.hz-pl, .hz-who'), last = box([...row.children].filter(x => x.offsetParent || x.getClientRects().length).pop()), rt = card.querySelector('.hz-rt'), R = rt && box(rt), px = parseFloat(getComputedStyle(e).fontSize);
-          const cut = e.scrollWidth > e.clientWidth + 0.5 || last.right > box(card).right - 2, over = R && last.right > R.left - (card.matches('.hz-onb') ? 4 : -0.5) && last.top < R.bottom - 3 && last.bottom > R.top + 3;
+          const cut = e.scrollWidth > e.clientWidth + 0.5 || last.right > box(card).right - 2, over = R && last.right > R.left - -0.5 && last.top < R.bottom - 3 && last.bottom > R.top + 3;
           if (px < 11 || cut || over) bad.add(`${e.textContent} ${px}px${cut ? ' cut' : ''}${over ? ' over the rating' : ''}`); } };
         const xi = U.sheet(j).xi.slice(), sk = xi.map(id => U.man(j, id).sk);
         for (const fit of [0, 1, 2]) for (const form of [0, 1]) for (const star of [0, 1]) for (let k = 0; k < xi.length; k++) {   // the stars from the kicker's shirt on, so the kicker has one too
           for (const m of U.squadMen(j)) { m.fit = fit; m.form = form; } xi.forEach((id, i) => { U.man(j, id).sk = sk[i].map(() => (star && i >= k ? 100 : 50)); });
           U.kicker(xi[k]); U.sheetDraw(); await null; look();
         }
-        for (const m of U.bench(j)) m.knock = true; U.sheetDraw(); await null; look(); for (const m of U.bench(j)) m.knock = false; U.sheetDraw();   // the bench's longest word, Acciaccato
         U.sheetTap(xi[4]); await still(); look();
-        const tag = document.querySelector('#hz-tray .tag'), x = box(document.getElementById('hz-x')).left - box(tag).right;
         U.sheetCancel(); U.squadOpen(); await still();
         const gaps = all('#hq-cols .hq-col').map(c => { const l = c.querySelector('.hq-head .lbl'), q = document.createRange(); q.selectNodeContents(l); const L = box(q), m = box(c.querySelector('.hq-man')); return m.top >= L.bottom ? null : [m.left - L.right, l.textContent]; }).filter(Boolean).sort((a, b) => a[0] - b[0]);
-        return { cards, bad:[...bad], tag:tag.textContent, x, gap:gaps[0] || null, beside:gaps.length };
+        return { cards, bad:[...bad], gap:gaps[0] || null, beside:gaps.length };
       });
-      ok(r.cards > 1000 && !r.bad.length, `${who}: every fitness word whole at 11px or more beside any marks (${r.cards} looked at${r.bad.length ? '; ' + r.bad.slice(0, 5).join('; ') : ''})`);
-      ok(r.tag && r.x >= 3, `${who}: "${r.tag}" clear of the × (${r.x.toFixed(1)}px)`);
+      ok(r.cards > 500 && !r.bad.length, `${who}: every fitness word whole at 11px or more beside any marks (${r.cards} looked at${r.bad.length ? '; ' + r.bad.slice(0, 5).join('; ') : ''})`);
       ok(w > 620 ? !r.beside : r.beside === 7 && r.gap[0] >= 3, `${who}: the squad's shirt names clear of the first card${r.gap ? ` (nearest ${r.gap[1]}, ${r.gap[0].toFixed(1)}px)` : ', which is under them'}`);
       ok(!o.errors.length, `${who}: no page errors (${o.errors.join('; ')})`);
       await o.ctx.close();

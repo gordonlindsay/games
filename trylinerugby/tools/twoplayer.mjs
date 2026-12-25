@@ -1160,7 +1160,8 @@ begin('handicap');
   ok(S.side(0).duel.fails === 2 && S.side(1).duel.fails === 0, 'two duels run out count against their owner only');
   M().half = 2; c = stage('pass', 1); ok(c && near(c.wid, 0.24 + edge('pass', c), 1e-9), 'Player 2\'s next duel gets no catch-up aid for Player 1\'s failures'); skip();
   c = stage('past', 0); ok(c && near(c.wid, 0.23 + 0.04 + edge('past', c), 1e-9), 'Player 1\'s does'); skip();
-  // an AI man crossing the other player's pass intercepts at the passer's level (DIFF.cpuIntercept: 0.10 Easy, 0.25 Hard), as the CPU does against a human
+  // an AI man crossing the other player's pass intercepts at the passer's level (DIFF.cpuIntercept: 0.10 Easy, 0.25 Hard), as the CPU does against a human,
+  // times a person's side's share since 25 Dec 2026 (the owner: too many interceptions; PICKS, src/calls.js): 0.052 and 0.13
   { const rate = (levels, n) => { let hits = 0; for (let i = 0; i < n; i++) { reseed(400 + i); pairL(levels, { duels:'off' }); K.stageDrop({ x:60, y:35 }, [{ x:70, y:35 }], 0);
         const P = M().players, c = S.ctrlOf(0), r = P.find(p => p.team === 0 && p !== c), q = P.find(p => p.team === 1 && p !== S.ctrlOf(1));
         for (const p of P) if (p.team === 0 && p !== c && p !== r) { p.x = 20; p.y = 5 + p.n*5; }   // one receiver, square of the carrier; one AI opponent on the line, standing
@@ -1169,8 +1170,8 @@ begin('handicap');
         if (!(M().ball.state === 'air' && M().ball.f.kind === 'pass')) continue;
         let k = 0; while (M().ball.state === 'air' && k++ < 120) T.update(STEP);
         if (M().stats.intercepts) hits++; } return hits/n; };
-    const easy = rate([0, 1], 150), hard = rate([2, 1], 150);
-    ok(near(easy, 0.10, 0.07) && near(hard, 0.25, 0.08) && hard > easy + 0.06, `an AI interceptor reads the passer's level: ${(100*easy).toFixed(0)}% against an Easy passer, ${(100*hard).toFixed(0)}% against a Hard one`); }
+    const easy = rate([0, 1], 300), hard = rate([2, 1], 300), k = T.calls.PICKS.share.person;
+    ok(near(easy, 0.10*k, 0.04) && near(hard, 0.25*k, 0.05) && hard > easy + 0.03, `an AI interceptor reads the passer's level: ${(100*easy).toFixed(0)}% against an Easy passer, ${(100*hard).toFixed(0)}% against a Hard one`); }
   // M.di forced to 2 changes nothing a player faces
   pairL([0, 0]); M().di = 2; M().diff = T.teams.cleanTeam ? M().diff : M().diff;
   { const g = K.makeGoal(0, 88, 35, 'penalty', null); const p0 = M().players[0], p7 = M().players[7]; p0.boost = p7.boost = 0;

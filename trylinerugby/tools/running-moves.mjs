@@ -164,6 +164,7 @@ section('7 the youngest', () => {
 });
 
 section('8 the switch and the CPU', () => {
+  const PK = T.calls.PICKS; PK.on = false;                 // these pins are older than the cut in interceptions of 25 Dec 2026 (PICKS, src/calls.js), so this section plays without it, draw for draw as they were taken; tools/calls.mjs section 6b checks the cut
   const hand = s => casualStep(PROFILES.casual, s), minis = T.teams.natList('minis');
   const set = () => [0, 1, 2].map(diff => match({ seed:61 + diff, diff, arcade:true }, hand)).concat(match({ seed:71, diff:1 }, () => bot(0)));
   const mild = () => [match({ seed:81, diff:0, kids:true }, hand), match({ seed:82, diff:1, a:minis[0], b:minis[1] }, hand)], ai = () => match({ seed:91, diff:2, auto:true });
@@ -171,7 +172,7 @@ section('8 the switch and the CPU', () => {
   K.on = false; const off = set().join(' '), m0 = mild().join(' '), ai0 = ai(); K.on = true;
   ok(off === BEFORE.set && m0 === BEFORE.mild, `MOVES='{"run":{"on":false}}' is c23dc3a draw for draw, Kids and Minis too (${off} ${m0})`); ok(now === SHIPS, `and the game as it ships plays as pinned (${now})`);
   ok(ai1 === BEFORE.ai && ai0 === BEFORE.ai, `the CPU against itself plays as c23dc3a, on or off (${ai1})`);
-  let n = 0; for (const seed of [5, 6]) { match({ seed, diff:2, arcade:true }, hand); n += M().stats.run1 || 0; } ok(n === 0, 'the CPU never makes a move');
+  let n = 0; for (const seed of [5, 6]) { match({ seed, diff:2, arcade:true }, hand); n += M().stats.run1 || 0; } ok(n === 0, 'the CPU never makes a move'); PK.on = true;
 });
 /* 9. a real thumb, through the zone's own listeners (the two reviews of 24 Dec 2026). The checks above set the stick itself, which never moves
    the ring. The ring follows a flick longer than its 52px, so read from it one long flick left made a Side Step to the right; read only from

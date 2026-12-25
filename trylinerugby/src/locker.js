@@ -210,16 +210,17 @@ function lockerMatch() {
   lockerFrom();
   const me = lockerSide(), op = 1 - me, S = M.stats, k = M.lk || { drops:[0, 0], hits:[0, 0], ht:null };
   matchBests(me,k);
-  const won = M.score[me] > M.score[op];
+  const mine = M.skipped || { tries:M.tries[me], goals:S.conv.made[me] + S.pen.made[me], hits:S['dom' + me] || 0, fires:S['fire' + me] || 0 };   // skipped to full time: only what you had done yourself (src/skip-time.js)
+  const won = !M.skipped && M.score[me] > M.score[op];     // and no feat that needs the result, which the computer finished
   const done = {
-    hat: M.tries[me] >= 3,
-    sharp: S.conv.made[me] + S.pen.made[me] + k.drops[me] >= 3,   // conversions, penalty goals and drop goals
-    hit: (S['dom' + me] || 0) + k.hits[me] >= 3,                  // Big Hits in open play and in a Tackle duel
+    hat: mine.tries >= 3,
+    sharp: mine.goals + k.drops[me] >= 3,   // conversions, penalty goals and drop goals
+    hit: mine.hits + k.hits[me] >= 3,                  // Big Hits in open play and in a Tackle duel
     clean: won && M.tries[op] === 0,
     golden: won && !!M.golden,
     comeback: won && !!k.ht && k.ht[me] < k.ht[op],
     drop: k.drops[me] >= 1,
-    fire: (S['fire' + me] || 0) >= 2,
+    fire: mine.fires >= 2,
   };
   const ids = Object.keys(done).filter(id => done[id]);
   for (const id of ids) lockerAdd(id);
@@ -234,6 +235,7 @@ function lockerEvent(id) {
   const f = LOCKER_EVENTS[id];
   if (f) { lockerHeard.push(id); if (lockerHeard.length > 20) lockerHeard.shift(); }
   if (!f || practice) return false;
+  if (M && M.skipped && !M.skipped.ahead) return false;    // skipped to full time without the lead: the computer won it (src/skip-time.js)
   if (M && M.arcade && !M.demo && !M.auto) { lockerFrom(); const ev = M.lockerEv || (M.lockerEv = []); if (ev.includes(f)) return false; ev.push(f); }   // once a match for one medal
   lockerAdd(f);
   save();
