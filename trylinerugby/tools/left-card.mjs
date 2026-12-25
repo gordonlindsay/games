@@ -73,10 +73,11 @@ club(); walk('a club, two seasons', true, j => (j.stage === 'done' ? C.advance()
 
 // 3. watched
 {
+  const big = H.WHY.nation.big; H.WHY.nation.big = 0;   // full time is asked about only after a match worth talking about (the owner, 25 Dec 2026): here every one is
   nation({ seed:9 }); H.watchStart(); H.watchMark(14); X.save(); load(); const first = told(H.last()); ok(H.last().talk && H.last().left, 'a match being watched: finished, its Full-Time Talk open');
   load(); H.hub(); ok(up() && told(H.last()) === first && H.commentOn(), 'loaded again: the same card, the talk still open');
   const before = H.get().talk.v, said = H.comment('push'), v = H.get().talk.v; ok(said && H.get().leftCard && !H.get().leftCard.talk, 'said: the card keeps no talk to give twice');
-  load(); H.hub(); ok(up() && !H.last().talk && !H.commentOn() && H.get().talk.v === v, `and loaded once more it is not offered again, the mood it left as it was (${before} to ${v})`); $('hr-go').click();
+  load(); H.hub(); ok(up() && !H.last().talk && !H.commentOn() && H.get().talk.v === v, `and loaded once more it is not offered again, the mood it left as it was (${before} to ${v})`); $('hr-go').click(); H.WHY.nation.big = big;
 }
 
 // 4. a nation and a club, side by side
