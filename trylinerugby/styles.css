@@ -3310,14 +3310,14 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
   .hk-hub .cb-board .lbl{letter-spacing:.02em}
   .hk-hub .cb-desk{gap:4px}
   .hk-hub .hk-target.cb-tile{min-height:44px;padding:2px 7px}
-  .hk-hub .cb-tile .lbl{letter-spacing:.02em}
+  .hk-hub .cb-tile .lbl{letter-spacing:0;margin-right:10px}
   .hk-hub .cb-tile b{font-size:14px}
   .hk-hub .cb-moved{font-size:12px}
   .hk-hub .cr-ovr{min-width:52px;padding:3px 6px}
   .hk-hub .cr-ovr b{font-size:28px}
   .hk-hub .cb-uw{min-height:44px;padding-block:3px}
   .hk-hub .cb-two{gap:4px}
-  .hk-hub .cb-job{padding:3px 7px;gap:6px}
+  .hk-hub .cb-job{padding:1px 7px;gap:6px}
   .hk-hub .cb-job .jersey{width:28px;height:28px}
   .cb-both .cb-js{display:none}
   .hk-hub .cr-main{gap:5px}
@@ -3328,7 +3328,7 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
   .hk-hub .cr-main .fixture .jersey{width:26px;height:26px}
   .hk-hub .cr-main .fixture .side{gap:4px;min-width:0}
   .hk-hub .cr-main .row2{gap:5px}
-  .hk-hub .cr-main .cb-row4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hk-hub .cr-main .cb-row4 .btn{padding-inline:2px;font-size:12px}
 }
 .oc{font-style:normal;white-space:nowrap}   /* the club's money: the gold coin, then the amount (clubCoin, src/club-money.js) */
 .oc svg{display:inline-block;width:.95em;height:.95em;margin-right:.22em;vertical-align:-.1em}
@@ -3345,6 +3345,20 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 /* The close season's tiles: one strip across, so Start Season stays near. */
 .hy-list.cm-close{grid-column:1 / -1}
 .cm-close .cb-desk{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (orientation:landscape){   /* the five on one row: with Sponsors there (25 Dec 2026) a second row put Start Season under the screen at 667x375 and 568x320 */
+  .cm-close .cb-desk{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .cm-close .cb-desk > :last-child:nth-child(odd){grid-column:auto}
+}
+@media (orientation:landscape) and (max-width:700px){
+  .cm-close.hy-list{padding-inline:5px}
+  .cm-close .cb-desk{grid-template-columns:minmax(0,.95fr) minmax(0,.9fr) minmax(0,1.3fr) minmax(0,1fr) minmax(0,1.25fr)}
+  .cm-close .hk-target.cb-tile{padding:3px 6px}
+  .cm-close .cb-tile::after{display:none}
+  .cm-close .cb-tile .lbl{margin-right:0;letter-spacing:.02em}
+  .cm-close .cb-tile b{font-size:14px}
+  .cm-close .cb-moved{font-size:11px;letter-spacing:-.01em}
+  .cm-close .hk-target.cb-tile{column-gap:4px}
+}
 @media (orientation:landscape) and (max-height:340px) and (min-width:540px){   /* 568x320 */
   #s-club-money .head{flex-wrap:nowrap;align-items:center}
   #s-club-money .head .title{font-size:30px}

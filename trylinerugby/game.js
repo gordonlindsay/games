@@ -5939,7 +5939,7 @@ LANG_WORDS.es = {
   "Can change again in {0} game.":"Se puede volver a cambiar en {0} partido.",
   "Can change again in {0} games.":"Se puede volver a cambiar en {0} partidos.",
   "Can change again when the season ends.":"Se puede volver a cambiar al final de la temporada.",
-  "Sponsors":"Patrocinadores",
+  "Sponsors":"Patrocinio",
   "Shirt##a sponsor’s place":"Camiseta",
   "Ground’s Name":"Nombre del estadio",
   "Steady##a sponsor’s offer":"Fijo",
