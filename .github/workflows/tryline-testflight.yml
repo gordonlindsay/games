@@ -42,6 +42,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          gh api "repos/$GITHUB_REPOSITORY/environments" --jq '.environments[] | "Here: \(.name) (\([.protection_rules[].type] | join(", ")))"' || true
           rules=$(gh api "repos/$GITHUB_REPOSITORY/environments/testflight" --jq '.protection_rules[].type' || true)
           if grep -qx required_reviewers <<< "$rules"; then echo "The owner is asked before anything is sent."; exit 0; fi
           no="Nobody would be asked before this is sent. In the testflight environment tick Required reviewers, add yourself and press Save protection rules (app/README.md, section 4)"
