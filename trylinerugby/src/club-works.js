@@ -93,7 +93,7 @@ function clubRep(job, now = false) {
 /* Is a player of yours known for certain: his stars are his potential's, no guess (hkPotOf, src/ui-coach.js). */
 function clubScoutSure(m) {
   const job = clubJob; if (!hcClubMode || !job || !m) return false;
-  const lv = clubScout(job); if (lv < 2 || (lv === 2 && m.age < 21)) return false;
+  const h = clubHired(job, 'sc'), lv = h && h.back ? h.was : clubScout(job); if (lv < 2 || (lv === 2 && m.age < 21)) return false;
   const q = hcMan(job, m.id); return !!q && q.s === m.s;
 }
 const clubPotStars = pot => (pot >= 90 ? 3 : pot >= 70 ? 2 : 1);
@@ -233,13 +233,13 @@ function clubWorksRed(job, k) {
   return clubRedAhead(staff ? { ...job, staff:{ ...job.staff, [k]:Math.min(3, job.staff[k] + 1) } } : { ...job, funds:job.funds - p, ground:{ ...job.ground, [k]:job.ground[k] + (job.stage === 'close' ? 1 : 0), paid:job.ground.paid + p } });
 }
 /* All of it for the screen: { why, money, pay (a season's staff), upkeep, crowd (the next home game's), holds, full, staff:[{ id, level, was, pay, up, down (why
-   not, or ''), more, less (the season's difference), wait (in the season: your games until he can move again) }], ground:[{ id, level, max, price, why, built,
+   not, or ''), more, less (the season's difference), wait (in the season: your games until he can move again), late (it will be the season's end) }], ground:[{ id, level, max, price, why, built,
    site (your games until the work under way is ready), late (it will be the season's end) }] }. was, built: changed this summer, or since your last game. */
 function clubWorks(job) {
   clubDealsReady(job);
   const did = clubWorksDid(job), W = clubUnit(job), pay = n => Math.round(CLUBW.pay[n - 1]*W), left = clubYourGames(job).length - clubGames(job), was = (id, n) => { const h = clubHired(job, id); return job.stage === 'close' ? did.staff[id] : h && h.back ? h.was : n; };
   return { why:clubWorksWhy(job), money:job.funds, pay:Math.round(clubStaffPay(job)), upkeep:Math.round(clubUpkeep(job)), crowd:Math.round(clubTixCrowd(job, clubByNow(job))), holds:clubHolds(job), full:clubFull(job),
-    staff:CLUB_STAFF.map(id => { const n = job.staff[id]; return { id, level:n, was:was(id, n), wait:(clubHired(job, id) || { wait:0 }).wait, pay:pay(n), up:clubStaffWhy(job, id, 1), down:clubStaffWhy(job, id, -1), more:n < 3 ? pay(n + 1) - pay(n) : 0, less:n > 1 ? pay(n) - pay(n - 1) : 0 }; }),
+    staff:CLUB_STAFF.map(id => { const n = job.staff[id]; return { id, level:n, was:was(id, n), wait:(clubHired(job, id) || { wait:0 }).wait, late:(clubHired(job, id) || { wait:0 }).wait > left, pay:pay(n), up:clubStaffWhy(job, id, 1), down:clubStaffWhy(job, id, -1), more:n < 3 ? pay(n + 1) - pay(n) : 0, less:n > 1 ? pay(n) - pay(n - 1) : 0 }; }),
     ground:CLUB_GROUND.map(id => ({ id, level:id === 'cap' ? job.ground.cap + 1 : job.ground[id], max:CLUB_TOP, price:clubBuildPrice(job, id), why:clubBuildWhy(job, id), built:did.built.includes(id), site:clubSite(job, id), late:(clubSite(job, id) || CLUBW.build[id]) > left })) };
 }
 /* The money game changes as a season opens (clubMoneyTo): onto Juniors' money the club's own staff and ground are put by; off it they come back, so

@@ -2715,6 +2715,7 @@ LANG_WORDS.ja = {
   "Ready in {0} Games":"あと{0}試合で完成",
   "Can change again in {0} game.":"あと{0}試合で再び変更できます。",
   "Can change again in {0} games.":"あと{0}試合で再び変更できます。",
+  "Can change again when the season ends.":"シーズンが終わると再び変更できます。",
   "Work finished: {0}.":"工事完了：{0}",
   "Finished: {0}":"完成：{0}",
   "Building##under way":"工事中",

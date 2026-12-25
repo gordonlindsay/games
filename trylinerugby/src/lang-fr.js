@@ -2715,6 +2715,7 @@ LANG_WORDS.fr = {
   "Ready in {0} Games":"Fin des travaux dans {0} matchs",
   "Can change again in {0} game.":"Peut rechanger dans {0} match.",
   "Can change again in {0} games.":"Peut rechanger dans {0} matchs.",
+  "Can change again when the season ends.":"Peut rechanger à la fin de la saison.",
   "Work finished: {0}.":"Travaux terminés : {0}.",
   "Finished: {0}":"Terminé : {0}",
   "Building##under way":"En travaux",
