@@ -579,6 +579,7 @@ h2.title.gold{color:var(--flood)}
 .act.c span{opacity:.6}
 .act.c.ready{border-color:var(--flood);color:var(--flood)}
 .act.c.ready span{opacity:1}
+.act.b,.act.c{font-size:16px;letter-spacing:.02em}   /* Switch and Sprint inside a 68px button, and Sprint clear of its ring */
 .act.press{transform:scale(.9)}
 .act.idle{opacity:.45}
 .act.b.two span{display:block;width:54px;font-size:15px;line-height:1.05;text-align:center;white-space:normal}   /* "Drop Goal" on two lines inside the 68px button */
@@ -1602,6 +1603,13 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
   #m-break.lk-on .card > *{grid-column:1}
   #m-break.lk-on #br-medals{grid-column:2;grid-row:1 / span var(--lk-rows,4);align-self:center;padding:0 0 0 18px;border-top:0;border-left:1px solid var(--rule)}
   #m-break.lk-on #br-actions,#m-break.lk-on #br-row{grid-column:1 / -1}
+  /* Two Player's full time: Rematch, Change Teams and Back to Menu in one row, so all three show with every row of the stats up */
+  #m-break .card:has(#br-row:not([hidden])){width:min(520px,100%);display:grid;grid-template-columns:1fr 2fr;column-gap:10px}
+  #m-break.lk-on .card:has(#br-row:not([hidden])){width:min(780px,100%);grid-template-columns:minmax(350px,1fr) minmax(150px,1fr);column-gap:20px}
+  #m-break:not(.lk-on) .card:has(#br-row:not([hidden])) > *{grid-column:1 / -1}
+  #m-break .card:has(#br-row:not([hidden])) > #br-actions{grid-column:1}
+  #m-break .card:has(#br-row:not([hidden])) > #br-row{grid-column:2}
+  #m-break .card:has(#br-row:not([hidden])) :is(#br-actions,#br-row) .btn{min-height:48px;height:100%;padding-inline:6px}
 }
 @media (orientation:landscape) and (max-height:560px) and (max-width:760px){
   /* a narrower phone (667x375): the medals' column is about 230px, so each row steps down a size to keep its name and its unlock on
@@ -2607,6 +2615,7 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 @media(max-height:360px){
   #m-pause:not(.cam-preview) .card{gap:4px;padding-block:6px}
   #m-pause:not(.cam-preview) #pz-hints{row-gap:4px}
+  #m-pause:not(.cam-preview) .card:has(#pz-cam-note:not([hidden])) #pz-score{font-size:19px}   /* a close-up's camera note is a line more: the longest names in one line, so Skip and Quit stay up */
 }
 @media(max-width:455px){
   #pz-audio{gap:6px;grid-template-columns:minmax(0,4fr) minmax(0,5fr)}
@@ -2677,9 +2686,21 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
   #br-sheet figcaption{font-size:12px}
   .br-explain{gap:9px}
 }
+@media (orientation:landscape) and (max-height:400px){   /* full time on a phone: six rows of stats, the highlights' buttons and the way on, with nothing under the edge */
+  #m-break #br-stats th,#m-break #br-stats td{padding-block:1px}
+  #m-break #br-stats td{font-size:17px}
+  #m-break #br-stats .key{margin-top:3px;line-height:1.2}
+  #m-break .card:has(#br-stats:not([hidden])){row-gap:5px;padding-block:9px}
+  #m-break .card:has(#br-stats:not([hidden])) .final .big{font-size:34px}
+}
 @media(max-height:340px){
   #m-break #br-stats th,#m-break #br-stats td{padding-block:1px}
-  #m-break #br-stats .key{margin-top:2px;line-height:1.15}
+  #m-break #br-stats .key{margin-top:1px;line-height:1.1}
+  #m-break #br-stats td{font-size:16px;line-height:1}
+  #m-break:has(#br-stats:not([hidden])){padding-block:4px}
+  #m-break .card:has(#br-stats:not([hidden])){row-gap:2px;padding-block:5px}
+  #m-break .card:has(#br-stats:not([hidden])) .final .big{font-size:28px}
+  #m-break .card:has(#br-stats:not([hidden])) :is(#br-actions,#br-row) .btn{min-height:44px}
 }
 
 /* Matchday and Quick Match layout */
@@ -2808,7 +2829,7 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 .award.won strong,.award b,.award-flash,.lk-t4 header b,.awards-open header b{color:var(--flood)}
 .lk-t4 header,.awards-open header{margin:10px 0;font:16px/1.3 var(--body);text-transform:none}
 #seven-tabs button,#lk-tabs button{font-size:clamp(13px,1.9vw,17px);padding-inline:4px;letter-spacing:0}
-.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25;text-transform:none;font:16px/1.3 var(--body);overflow-wrap:anywhere}
+article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25;text-transform:none;font:16px/1.3 var(--body);overflow-wrap:anywhere}
 .press header{font-weight:850;border-bottom:2px solid;padding-bottom:5px}
 .press strong{font-size:23px;line-height:1.04}
 .press.paper{background:#eee9d9;color:#202720;font-family:Georgia,serif}

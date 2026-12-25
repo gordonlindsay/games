@@ -254,7 +254,7 @@ function halfReview(kind) {
   }
   const w = d?.coach;
   more.hidden = !(eligible && (kind === 'full' || (on && (w?.miss || w?.pick || w?.pass || w?.carry))));
-  more.textContent = kind === 'half' ? T_('Coach’s board') : T_('Interview##after the match');
+  more.textContent = kind === 'half' ? T_('Coach’s Board') : T_('Interview##after the match');
   el.hidden = !on;
   $('m-break').classList.toggle('has-analysis',on);
   if (!on) { el.innerHTML = ''; return; }
@@ -325,7 +325,7 @@ $('br-more').addEventListener('click', () => {
     halfAsk(page,0);
   }
   d.sheet = page;
-  $('br-heading').textContent = board ? T_('Coach’s board') : T_('Pitchside interview');
+  $('br-heading').textContent = board ? T_('Coach’s Board') : T_('Pitchside interview');
   $('br-period').textContent = (board?T_('Half time'):T_('Full time'))+' · '+M.score[0]+'–'+M.score[1];
   $('br-board').hidden = !board;
   $('br-interview').hidden = board;

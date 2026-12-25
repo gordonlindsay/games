@@ -329,9 +329,9 @@ LANG_WORDS.fr = {
   "Wing##position":"Ailier",
   "Let's try a different name.":"Essayons un autre nom.",
   // persistence.js
-  "Tap Pass — offload!":"Appuie sur Passer : offload !",
-  "Flick across — side step":"Coup de stick de côté : crochet !",
-  "Tap Tackle — they’re in reach":"Appuie sur Plaquer : c’est à ta portée",
+  "Tap Pass: offload!":"Appuie sur Passer : offload !",
+  "Flick across: side step":"Coup de stick de côté : crochet !",
+  "Tap Tackle: they’re in reach":"Appuie sur Plaquer : c’est à ta portée",
   "Wait for gold, then go":"Attends le doré, puis vas-y",
   "Hold it, let go in the gold":"Maintiens, puis relâche dans le doré",
   "Tap Pass to move it":"Appuie sur Passer pour faire vivre le ballon",
@@ -2046,7 +2046,7 @@ LANG_WORDS.fr = {
   "We gained {0} m with the ball. I’d look for a straight run before we move it wide.":"On a gagné {0} m ballon en main. Je chercherais une course droite avant d’écarter.",
   "We lost {0} m with the ball. I’d look for a straight run before we move it wide.":"On a perdu {0} m ballon en main. Je chercherais une course droite avant d’écarter.",
   "We made no net ground with the ball. I’d look for a straight run before we move it wide.":"Au total, on n’a gagné aucun mètre ballon en main. Je chercherais une course droite avant d’écarter.",
-  "Coach’s board":"Tableau du coach",
+  "Coach’s Board":"Tableau du coach",
   "Interview##after the match":"Interview",
   "Option##a pass that was on":"Passe possible",
   "You took contact. Just before it, a runner was free {0} m across. Try the dotted pass earlier.":"Tu as pris le contact. Juste avant, un coéquipier était libre à {0} m sur le côté. Tente la passe en pointillés plus tôt.",
@@ -2073,15 +2073,15 @@ LANG_WORDS.fr = {
   "Previous highlight":"Temps fort précédent",
   "Next highlight":"Temps fort suivant",
   "Play match highlights":"Voir les temps forts du match",
-  "Play all":"Tout voir",
+  "Play All":"Tout voir",
   "Half-time coaching":"Conseils de la mi-temps",
-  "Back to score":"Retour au score",
-  "Replay move":"Revoir l’action",
-  "Next move":"Action suivante",
+  "Back to Score":"Retour au score",
+  "Replay Move":"Revoir l’action",
+  "Next Move":"Action suivante",
   "Choose a question":"Choisis une question",
   "Reporter":"Journaliste",
   "Player##the one answering in a match interview":"Réponse",
-  "Skip intro":"Ignorer l’intro",
+  "Skip Intro":"Ignorer l’intro",
   "Commentary":"Commentaires",
   "Back to pause menu":"Retour au menu pause",
   "Drop goal for {0}!":"{0} passe le drop !",
@@ -3383,9 +3383,9 @@ LANG_WORDS.es = {
   "Wing##position":"Wing",
   "Let's try a different name.":"Probemos con otro nombre.",
   // persistence.js
-  "Tap Pass — offload!":"Tocar Pasar: ¡offload!",
-  "Flick across — side step":"Deslizar al costado: esquive",
-  "Tap Tackle — they’re in reach":"Tocar Tacklear: ya está cerca",
+  "Tap Pass: offload!":"Tocar Pasar: ¡offload!",
+  "Flick across: side step":"Deslizar al costado: esquive",
+  "Tap Tackle: they’re in reach":"Tocar Tacklear: ya está cerca",
   "Wait for gold, then go":"Esperar el dorado y ¡ya!",
   "Hold it, let go in the gold":"Mantener y soltar en lo dorado",
   "Tap Pass to move it":"Tocar Pasar para moverla",
@@ -5100,7 +5100,7 @@ LANG_WORDS.es = {
   "We gained {0} m with the ball. I’d look for a straight run before we move it wide.":"Ganamos {0} m con la pelota. Buscaría una carrera recta antes de abrirla.",
   "We lost {0} m with the ball. I’d look for a straight run before we move it wide.":"Perdimos {0} m con la pelota. Buscaría una carrera recta antes de abrirla.",
   "We made no net ground with the ball. I’d look for a straight run before we move it wide.":"En total no ganamos terreno con la pelota. Buscaría una carrera recta antes de abrirla.",
-  "Coach’s board":"Pizarra técnica",
+  "Coach’s Board":"Pizarra técnica",
   "Interview##after the match":"Entrevista",
   "Option##a pass that was on":"Opción",
   "You took contact. Just before it, a runner was free {0} m across. Try the dotted pass earlier.":"Te tacklearon. Justo antes, alguien estaba libre a {0} m al costado. Probar antes el pase de la línea de puntos.",
@@ -5127,15 +5127,15 @@ LANG_WORDS.es = {
   "Previous highlight":"Jugada anterior",
   "Next highlight":"Jugada siguiente",
   "Play match highlights":"Ver las mejores jugadas",
-  "Play all":"Ver todo",
+  "Play All":"Ver todo",
   "Half-time coaching":"Charla del entretiempo",
-  "Back to score":"Volver al marcador",
-  "Replay move":"Repetir jugada",
-  "Next move":"Siguiente jugada",
+  "Back to Score":"Volver al marcador",
+  "Replay Move":"Repetir jugada",
+  "Next Move":"Siguiente jugada",
   "Choose a question":"Elegir una pregunta",
   "Reporter":"Periodista",
   "Player##the one answering in a match interview":"Protagonista",
-  "Skip intro":"Omitir intro",
+  "Skip Intro":"Omitir intro",
   "Commentary":"Comentarios",
   "Back to pause menu":"Volver al menú de pausa",
   "Drop goal for {0}!":"¡Drop de {0}!",
@@ -6437,9 +6437,9 @@ LANG_WORDS.it = {
   "Wing##position":"Ala",
   "Let's try a different name.":"Proviamo un altro nome.",
   // persistence.js
-  "Tap Pass — offload!":"Tocca Passa: offload!",
-  "Flick across — side step":"Colpetto di lato: side step",
-  "Tap Tackle — they’re in reach":"Tocca Placca: ci arrivi!",
+  "Tap Pass: offload!":"Tocca Passa: offload!",
+  "Flick across: side step":"Colpetto di lato: side step",
+  "Tap Tackle: they’re in reach":"Tocca Placca: ci arrivi!",
   "Wait for gold, then go":"Aspetta l’oro, poi vai",
   "Hold it, let go in the gold":"Tieni premuto, lascia sull’oro",
   "Tap Pass to move it":"Tocca Passa per muovere la palla",
@@ -8154,7 +8154,7 @@ LANG_WORDS.it = {
   "We gained {0} m with the ball. I’d look for a straight run before we move it wide.":"Palla in mano abbiamo guadagnato {0} m. Cercherei una corsa dritta prima di allargare.",
   "We lost {0} m with the ball. I’d look for a straight run before we move it wide.":"Palla in mano abbiamo perso {0} m. Cercherei una corsa dritta prima di allargare.",
   "We made no net ground with the ball. I’d look for a straight run before we move it wide.":"Palla in mano non abbiamo guadagnato terreno. Cercherei una corsa dritta prima di allargare.",
-  "Coach’s board":"Lavagna del coach",
+  "Coach’s Board":"Lavagna del coach",
   "Interview##after the match":"Intervista",
   "Option##a pass that was on":"Opzione",
   "You took contact. Just before it, a runner was free {0} m across. Try the dotted pass earlier.":"Hai preso il contatto. Poco prima, un compagno era libero a {0} m di lato. Anticipa il passaggio tratteggiato.",
@@ -8181,15 +8181,15 @@ LANG_WORDS.it = {
   "Previous highlight":"Highlight precedente",
   "Next highlight":"Highlight successivo",
   "Play match highlights":"Guarda gli highlights della partita",
-  "Play all":"Guarda tutti",
+  "Play All":"Guarda tutti",
   "Half-time coaching":"Consigli dell’intervallo",
-  "Back to score":"Torna al punteggio",
-  "Replay move":"Rivedi l’azione",
-  "Next move":"Azione successiva",
+  "Back to Score":"Torna al punteggio",
+  "Replay Move":"Rivedi l’azione",
+  "Next Move":"Azione successiva",
   "Choose a question":"Scegli una domanda",
   "Reporter":"Giornalista",
   "Player##the one answering in a match interview":"Giocatore",
-  "Skip intro":"Salta l’intro",
+  "Skip Intro":"Salta l’intro",
   "Commentary":"Telecronaca",
   "Back to pause menu":"Torna al menu di pausa",
   "Drop goal for {0}!":"{0}, che drop!",
@@ -9491,9 +9491,9 @@ LANG_WORDS.ja = {
   "Wing##position":"ウイング",
   "Let's try a different name.":"別の名前にしよう。",
   // persistence.js
-  "Tap Pass — offload!":"パスをタップして、オフロード！",
-  "Flick across — side step":"横にはじいて、ステップ",
-  "Tap Tackle — they’re in reach":"相手はすぐそこ。タックルをタップ",
+  "Tap Pass: offload!":"パスをタップして、オフロード！",
+  "Flick across: side step":"横にはじいて、ステップ",
+  "Tap Tackle: they’re in reach":"相手はすぐそこ。タックルをタップ",
   "Wait for gold, then go":"金色になるまで待って、動こう",
   "Hold it, let go in the gold":"長押しして、金色ではなそう",
   "Tap Pass to move it":"パスをタップして、つなごう",
@@ -11208,7 +11208,7 @@ LANG_WORDS.ja = {
   "We gained {0} m with the ball. I’d look for a straight run before we move it wide.":"ボールを持って{0}m前進しました。外へ回す前に、まずまっすぐ走ることを意識したいです。",
   "We lost {0} m with the ball. I’d look for a straight run before we move it wide.":"ボールを持って{0}m下げられました。外へ回す前に、まずまっすぐ走ることを意識したいです。",
   "We made no net ground with the ball. I’d look for a straight run before we move it wide.":"ボールを持っても、前に進めませんでした。外へ回す前に、まずまっすぐ走ることを意識したいです。",
-  "Coach’s board":"作戦ボード",
+  "Coach’s Board":"作戦ボード",
   "Interview##after the match":"インタビュー",
   "Option##a pass that was on":"パスのチャンス",
   "You took contact. Just before it, a runner was free {0} m across. Try the dotted pass earlier.":"コンタクトを受けました。その直前、{0}m横の味方がフリーでした。点線のパスを、もっと早く出そう。",
@@ -11235,15 +11235,15 @@ LANG_WORDS.ja = {
   "Previous highlight":"前のハイライト",
   "Next highlight":"次のハイライト",
   "Play match highlights":"ハイライトをすべて再生",
-  "Play all":"すべて再生",
+  "Play All":"すべて再生",
   "Half-time coaching":"ハーフタイムのコーチング",
-  "Back to score":"スコアへもどる",
-  "Replay move":"もう一度見る",
-  "Next move":"次のプレー",
+  "Back to Score":"スコアへもどる",
+  "Replay Move":"もう一度見る",
+  "Next Move":"次のプレー",
   "Choose a question":"質問を選ぶ",
   "Reporter":"リポーター",
   "Player##the one answering in a match interview":"選手",
-  "Skip intro":"オープニングをスキップ",
+  "Skip Intro":"オープニングをスキップ",
   "Commentary":"実況",
   "Back to pause menu":"一時停止メニューへもどる",
   "Drop goal for {0}!":"{0}、ドロップゴール！",
@@ -14769,10 +14769,10 @@ const TUT_IDS = ['past', 'pass', 'tackle', 'block', 'scrum', 'lineout', 'goal', 
 const DRILL_IDS = ['egg', 'circle', 'cones', 'tackle', 'kick', 'scrum', 'defend', 'pass', 'tag', 'back'];   // drillSeen: the drills whose Watch How has played on this device, each opened with it once (drill-demo.js)
 const COACH_IDS = ['offload', 'step', 'tackle', 'duel', 'kick', 'pass', 'sprint', 'ruck'];   // fleeting moments first, then the ones that stay available. Appended only: a save's list is kept in this order
 const COACH_LINE = {
-  offload: K_('Tap Pass \u2014 offload!'),
+  offload: K_('Tap Pass: offload!'),
   step: K_('Flick one way, then the other: side step'),
-  flick: K_('Flick across \u2014 side step'),              // the old input's line, with MOVES.run off (coachShow)
-  tackle: K_('Tap Tackle \u2014 they\u2019re in reach'),
+  flick: K_('Flick across: side step'),              // the old input's line, with MOVES.run off (coachShow)
+  tackle: K_('Tap Tackle: they\u2019re in reach'),
   duel: K_('Wait for gold, then go'),
   kick: K_('Hold it, let go in the gold'),
   pass: K_('Tap Pass to move it'),
@@ -30236,7 +30236,8 @@ function drawScrum(c, g) {
   cutBall(mid - shF*0.5*sc*(1 - roll), Math.min(ground + (0.06 - 0.075*roll)*H, by - 7 - Math.max(5, fs*0.17)*0.62), fs, roll*6);
   // calls
   const call = t < 0.75 ? K_('Crouch##scrum call') : t < 1.3 ? K_('Bind##scrum call') : t < 1.9 ? 'Set' : null;
-  if (call && t > CUT_IN) cutText(call === 'Set' ? T_('Set##scrum call') : call, H*(packed ? 0.29 : 0.37), H*(call === 'Set' ? 0.17 : 0.13), call === 'Set' ? 1 : 0.92);
+  const answered = !M.two && (c.hit.includes(true) || c.early.includes(true));   // Set goes once it is answered: Good Timing or Early stands where it was. In Two Player those are tags over the packs
+  if (call && t > CUT_IN && !(call === 'Set' && answered)) cutText(call === 'Set' ? T_('Set##scrum call') : call, H*(packed ? 0.29 : 0.37), H*(call === 'Set' ? 0.17 : 0.13), call === 'Set' ? 1 : 0.92);
   ctx.fillStyle = 'rgba(8,14,10,.8)'; rrect(bx - 3, by - 3, bw + 6, bh + 6, 4); ctx.fill();
   ctx.fillStyle = M.two ? (frac >= 0 ? ringCol(0) : ringCol(1)) : (frac >= 0 ? C.ctrl : showCol(1));   // two player: each pack's gain in its player's colour
   if (frac > 0) ctx.fillRect(W*0.5, by, bw/2*frac, bh); else if (frac < 0) ctx.fillRect(W*0.5 + bw/2*frac, by, -bw/2*frac, bh);
@@ -38306,7 +38307,7 @@ function dayShowReplay(watch) {                            // list: the clips to
   if (!watch.live) $('m-break').inert = true;
   document.body?.classList?.add('md-watching');
   const close = $('md-replay-close');
-  close.textContent = watch.live || watch.auto ? T_('Skip') : T_('Back to score');
+  close.textContent = watch.live || watch.auto ? T_('Skip') : T_('Back to Score');
   close.hidden = false;
   close.focus?.({preventScroll:true});
 }
@@ -40195,7 +40196,7 @@ function halfReview(kind) {
   }
   const w = d?.coach;
   more.hidden = !(eligible && (kind === 'full' || (on && (w?.miss || w?.pick || w?.pass || w?.carry))));
-  more.textContent = kind === 'half' ? T_('Coach’s board') : T_('Interview##after the match');
+  more.textContent = kind === 'half' ? T_('Coach’s Board') : T_('Interview##after the match');
   el.hidden = !on;
   $('m-break').classList.toggle('has-analysis',on);
   if (!on) { el.innerHTML = ''; return; }
@@ -40266,7 +40267,7 @@ $('br-more').addEventListener('click', () => {
     halfAsk(page,0);
   }
   d.sheet = page;
-  $('br-heading').textContent = board ? T_('Coach’s board') : T_('Pitchside interview');
+  $('br-heading').textContent = board ? T_('Coach’s Board') : T_('Pitchside interview');
   $('br-period').textContent = (board?T_('Half time'):T_('Full time'))+' · '+M.score[0]+'–'+M.score[1];
   $('br-board').hidden = !board;
   $('br-interview').hidden = board;
