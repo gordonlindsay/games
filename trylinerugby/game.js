@@ -2521,14 +2521,8 @@ LANG_WORDS.fr = {
   "Praise":"Féliciter",
   "Demand More":"Exiger plus",
   "A Quiet Word":"Un mot en privé",
-  "They go back out calm and sure.":"L’équipe repart calme et sûre d’elle.",
-  "The forwards look fired up.":"Les avants ont l’air remontés.",
-  "That has stung them into life.":"Ça a piqué l’équipe au vif.",
-  "The squad liked hearing that.":"Le groupe a apprécié.",
   "They know what is needed next time.":"Le groupe sait ce qu’il faudra la prochaine fois.",
-  "Heads have dropped.":"Les têtes sont basses.",
   "That went down badly with the squad.":"Le groupe l’a mal pris.",
-  "It hardly seems to register.":"Ça ne semble pas faire grand effet.",
   "Praise twice running counts for half.":"Féliciter deux fois de suite compte pour moitié.",
   "{0} takes it on board.":"{0} en prend bonne note.",
   "It unsettles {0}.":"Ça déstabilise {0}.",
@@ -2540,7 +2534,6 @@ LANG_WORDS.fr = {
   "From Your Coaching: {0}":"Grâce à ton coaching : {0}",
   "Last Year##a player’s change over the last close season":"L’an dernier",
   "No Change":"Inchangé",
-  "Full-Time Talk":"Mot d’après-match",
   "Progress##each player’s change over the year":"Progression",
   "Pick For Me: {0} change.":"Choix auto : {0} changement.",
   "Pick For Me: {0} changes.":"Choix auto : {0} changements.",
@@ -2552,8 +2545,6 @@ LANG_WORDS.fr = {
   "Your Seven":"Votre sept",
   "Bench":"Banc",
   "Undo":"Annuler",
-  "Swap: {0} here, {1} for the side.":"Échange : {0} ici, {1} pour l’équipe.",
-  "Best Fit":"Meilleur choix",
   "{0} and {1} swap shirts.":"{0} et {1} échangent leurs maillots.",
   "{0} on, {1} off.":"{0} entre, {1} sort.",
   "Your seven from the last Test.":"Votre sept du dernier Test.",
@@ -2563,9 +2554,6 @@ LANG_WORDS.fr = {
   "A Knock misses the next Test.":"Touché : absent pour le Test suivant.",
   "Your seven from the last game.":"Votre sept du dernier match.",
   "A Knock misses the next game.":"Touché : absent pour le prochain match.",
-  "Best Fit First":"Meilleurs choix d’abord",
-  "Previous Players":"Joueurs précédents",
-  "Next Players":"Joueurs suivants",
   "Win the League":"Gagner le championnat",
   "Win Promotion":"Monter",
   "Top Half":"Première moitié",
@@ -2699,7 +2687,6 @@ LANG_WORDS.fr = {
   "Losing##a battle on the pitch":"Dominé",
   "Key Moments":"Moments clés",
   "Highlights":"Temps forts",
-  "Quick tap · {0}":"Jouée rapide · {0}",
   "Penalty · {0} m out":"Pénalité · à {0} m",
   "Posts##a penalty call":"Poteaux",
   "Corner##a penalty call":"Coin",
@@ -2717,22 +2704,6 @@ LANG_WORDS.fr = {
   "Run it from here":"Jouer d’ici",
   "Normal##speed":"Normale",
   "Fast##speed":"Rapide",
-  "Kick-off · {0}":"Coup d’envoi · {0}",
-  "Carry · {0}":"Charge · {0}",
-  "Line break · {0}":"Percée · {0}",
-  "Knock-on · {0}":"En-avant · {0}",
-  "Turnover · {0}":"Ballon gratté · {0}",
-  "Kick for territory · {0}":"Jeu au pied · {0}",
-  "Scrum · {0}":"Mêlée · {0}",
-  "Lineout · {0}":"Touche · {0}",
-  "Penalty · {0}":"Pénalité · {0}",
-  "Kick to touch · {0}":"En touche · {0}",
-  "Try · {0}":"Essai · {0}",
-  "Conversion · {0}":"Transformation · {0}",
-  "Conversion missed · {0}":"Transformation manquée · {0}",
-  "Penalty goal · {0}":"Pénalité réussie · {0}",
-  "Penalty missed · {0}":"Pénalité manquée · {0}",
-  "Ball kicked dead · {0}":"Ballon mort · {0}",
   "No. {0} {1}##shirt number and name":"N° {0} {1}",
   "Momentum: {0}":"Dynamique : {0}",
   "Tactics":"Tactique",
@@ -3125,6 +3096,163 @@ LANG_WORDS.fr = {
   "{0} has left the club.":"{0} a quitté le club.",
   "Undone. Nobody has left.":"Annulé. Personne n’est parti.",
   "Staff & Ground##a tile":"Staff et stade",
+  // in a match: Skip to Full Time (25 Dec 2026)
+  "Skip to Full Time":"Aller au terme du match",
+  "Press Again to Skip":"Appuie encore pour passer",
+  "Tap Again to Skip":"Appuie encore pour passer",
+  "{0} Now. The Result Stands":"À {0}. Le résultat comptera",
+  "Playing On":"Le match continue",
+  // part 5, picking the team (25 Dec 2026)
+  "Who Could Come In":"Qui peut entrer",
+  "Where to Play":"Postes possibles",
+  "Swap Shirts":"Échanger les postes",
+  "Bring On":"Faire entrer",
+  "Best at {0}: {1}##a shirt, and the rating there":"Meilleur poste : {0}, {1}",
+  "{0} goes to {1}: {2}##a player, a shirt, his rating there":"{0} passe {1} : {2}",
+  "{0} at No. {1}, {2} for the side.":"{0} au n° {1}, {2} pour l’équipe.",
+  "Away with the national side this week.":"En équipe nationale cette semaine.",
+  // Team talks as a pop-up scene and Watch's live text (the owner, 25 Dec 2026)
+  "A big lead, and some of them think it is won.":"Une large avance, et certains la croient suffisante.",
+  "Well clear, and the dressing room is loud.":"Loin devant, et le vestiaire est bruyant.",
+  "Miles in front. The laughing has started early.":"Très loin devant. Les rires ont commencé trop tôt.",
+  "In front, and breathing hard.":"Devant, mais le souffle est court.",
+  "A lead to look after, and nobody will sit down.":"Une avance à protéger, et personne ne s’assoit.",
+  "Ahead at the break. Is it enough?":"Devant à la pause. Est-ce assez ?",
+  "All square. It could go either way.":"Égalité. Tout peut basculer.",
+  "Nothing in it, and the room has gone quiet.":"Rien ne les sépare, et le vestiaire se tait.",
+  "Level at the break. They are all looking at you.":"Égalité à la pause. Tous les regards sont sur toi.",
+  "Behind, but only just. Every face turns to you.":"Derrière, mais de peu. Tous les visages se tournent.",
+  "One score in it, and they know it.":"Un essai d’écart, et le groupe le sait.",
+  "A step behind. Somebody kicks a bottle.":"Un pas de retard. Une gourde vole.",
+  "Well behind, and the heads have dropped.":"Loin derrière, et les têtes sont basses.",
+  "It is getting away from them. Nobody speaks.":"Le match leur échappe. Personne ne parle.",
+  "A long way back from here, and they feel it.":"La route est longue, et le groupe le sent.",
+  "The game for the title, and you won it.":"Le match pour le titre, et tu l’as gagné.",
+  "The game for the title, and it got away.":"Le match pour le titre, et il s’est échappé.",
+  "A fight against the drop, and they stood up to it.":"Un match pour le maintien, et le groupe a répondu.",
+  "A fight against the drop, and it went wrong.":"Un match pour le maintien, et tout a mal tourné.",
+  "Everything came off today. The room is bouncing.":"Tout a réussi aujourd’hui. Le vestiaire saute de joie.",
+  "They ran away with it. The music is on already.":"Un match à sens unique. La musique joue déjà.",
+  "A heavy defeat. Nobody looks up.":"Une lourde défaite. Personne ne lève les yeux.",
+  "That hurt. Boots hit the floor one by one.":"Ça fait mal. Les crampons tombent un à un.",
+  "Behind at the break, winners at the end.":"Menés à la pause, vainqueurs à la fin.",
+  "They were beaten at half time. Look at them now.":"Tout semblait perdu à la mi-temps. Et maintenant…",
+  "Ahead at the break, and it slipped away.":"Devant à la pause, et le match a filé.",
+  "They had it won, and they know it.":"Le match était gagné, et le groupe le sait.",
+  "Nobody gave you a chance today. You won.":"Personne n’y croyait aujourd’hui. Tu as gagné.",
+  "You beat a better side. They can hardly believe it.":"Une équipe plus forte est tombée. Le groupe n’en revient pas.",
+  "Beaten by a side you should beat.":"Une défaite contre une équipe à ta portée.",
+  "That was meant to be a win.":"Ça devait être une victoire.",
+  "Three wins running. They feel they cannot lose.":"Trois victoires de suite. Le groupe se croit imbattable.",
+  "Another win. That makes three.":"Encore une victoire. Ça fait trois.",
+  "Three defeats running. The doubts are in the room.":"Trois défaites de suite. Le doute s’installe.",
+  "Another defeat. That makes three.":"Encore une défaite. Ça fait trois.",
+  "“More of the same.”":"« On garde le même rythme. »",
+  "“Heads up. Go and get it.”":"« Relevez la tête. Allez le chercher. »",
+  "“I expect more than that.”":"« J’attends mieux que ça. »",
+  "“I liked a lot of that.”":"« J’ai aimé beaucoup de choses. »",
+  "“We can be better than that.”":"« On peut faire mieux. »",
+  "Take one player aside.":"Prendre un joueur à part.",
+  "They nod, drink up and go back out calm.":"Le groupe acquiesce, boit et repart au calme.",
+  "They nod. Hard to say if it went in.":"Des hochements de tête. Difficile d’en dire plus.",
+  "It falls flat. The edge has gone.":"Ça tombe à plat. L’envie est retombée.",
+  "Fists on the door. They cannot wait to get out.":"Des poings sur la porte. Vivement la reprise.",
+  "A few claps, then quiet.":"Quelques applaudissements, puis le silence.",
+  "Too much noise. They go back out tense.":"Trop de bruit. L’équipe repart crispée.",
+  "That stings. They are up before you finish.":"Ça pique. Tout le monde est debout avant la fin.",
+  "Blank faces. They have heard it before.":"Visages fermés. Déjà entendu.",
+  "Heads drop. Nobody looks at you.":"Les têtes se baissent. Personne ne te regarde.",
+  "Big smiles. They liked hearing that.":"De grands sourires. Ça fait plaisir à entendre.",
+  "A few nods. They are packing their bags.":"Quelques hochements de tête. Les sacs se ferment.",
+  "They look at each other. Nobody believes it.":"Des regards se croisent. Personne n’y croit.",
+  "They hear it. Nothing much changes.":"Le message passe. Rien ne change vraiment.",
+  "That went down badly. The room goes cold.":"C’est mal passé. L’ambiance se glace.",
+  "{0} is up first, clapping.":"{0} se lève en premier et applaudit.",
+  "{0} gets the others going.":"{0} entraîne les autres.",
+  "{0} slaps the ball and grins.":"{0} tape dans le ballon et sourit.",
+  "{0} shrugs and ties a boot.":"{0} hausse les épaules et refait un lacet.",
+  "{0} looks at the clock.":"{0} regarde l’horloge.",
+  "{0} says nothing.":"{0} ne dit rien.",
+  "{0} turns away.":"{0} se détourne.",
+  "{0} mutters to the next seat.":"{0} marmonne vers son voisinage.",
+  "{0} will not meet your eye.":"{0} évite ton regard.",
+  "{0} gets it under way.":"{0} donne le coup d’envoi.",
+  "{0} kicks off, high and deep.":"{0} engage, haut et loin.",
+  "Up it goes from {0}.":"Le ballon s’envole, botté par {0}.",
+  "{0} takes it into contact.":"{0} va au contact.",
+  "{0} carries hard.":"{0} percute fort.",
+  "{0} has the ball and runs straight.":"{0} a le ballon et fonce tout droit.",
+  "{0} makes good ground.":"{0} gagne du terrain.",
+  "{0} is pushing forward.":"{0} pousse vers l’avant.",
+  "{0} drives on, and on.":"{0} avance, encore et encore.",
+  "{0} is stopped dead.":"{0} se fait stopper net.",
+  "{0} gets nowhere.":"{0} n’avance pas.",
+  "Big hit on {0}. Nothing gained.":"Gros plaquage sur {0}. Aucun gain.",
+  "{0} breaks the line!":"{0} perce la ligne !",
+  "{0} is through a gap!":"{0} passe dans l’intervalle !",
+  "{0} is away!":"{0} file !",
+  "{0} knocks it on.":"En-avant de {0}.",
+  "{0} drops it.":"{0} lâche le ballon.",
+  "The ball spills from {0}.":"Le ballon échappe à {0}.",
+  "{0} steals the ball!":"{0} vole le ballon !",
+  "{0} wins it back!":"{0} récupère le ballon !",
+  "Turnover! {0} has it.":"Ballon perdu ! {0} le tient.",
+  "{0} kicks for territory.":"{0} tape pour l’occupation.",
+  "{0} puts boot to ball.":"{0} joue au pied.",
+  "{0} sends it up the field.":"{0} l’expédie loin devant.",
+  "Penalty to {0}.":"Pénalité : {0}.",
+  "The whistle goes. Penalty, {0}.":"Coup de sifflet. Pénalité, {0}.",
+  "A penalty, and it goes to {0}.":"Pénalité accordée : {0}.",
+  "{0} scores!":"{0} marque !",
+  "{0} is over the line!":"{0} franchit la ligne !",
+  "{0} gets it down!":"{0} aplatit !",
+  "{0} knocks it over.":"{0} la passe.",
+  "{0} makes no mistake with the kick.":"{0} ne tremble pas au pied.",
+  "Straight between the posts from {0}.":"En plein entre les poteaux, signé {0}.",
+  "{0} pulls it wide.":"{0} tire à côté.",
+  "{0} misses the kick.":"{0} manque son coup de pied.",
+  "It drifts past the post from {0}.":"Le ballon de {0} passe à côté du poteau.",
+  "We are on top up front.":"On domine devant.",
+  "Our forwards are winning the collisions.":"Nos avants gagnent les impacts.",
+  "Their forwards cannot live with ours.":"Leurs avants ne tiennent pas face aux nôtres.",
+  "We are losing it up front.":"On perd le combat devant.",
+  "Their forwards are bossing ours.":"Leurs avants dominent les nôtres.",
+  "Up front we are second best.":"Devant, on est en dessous.",
+  "Our halves are running the game.":"Notre charnière mène le jeu.",
+  "Our halves have time on the ball.":"Notre charnière a du temps balle en main.",
+  "We are winning it at half-back.":"On gagne le duel des charnières.",
+  "Their halves are running the game.":"Leur charnière mène le jeu.",
+  "Our halves are under pressure.":"Notre charnière est sous pression.",
+  "We are losing it at half-back.":"On perd le duel des charnières.",
+  "There is space out wide, and we are finding it.":"Il y a de l’espace au large, et on le trouve.",
+  "We have the beating of them out wide.":"Au large, on prend le dessus.",
+  "Our backs look dangerous.":"Nos arrières sont dangereux.",
+  "They are getting round us out wide.":"On se fait déborder au large.",
+  "We are being beaten out wide.":"Au large, on se fait battre.",
+  "Their backs look dangerous.":"Leurs arrières sont dangereux.",
+  "{0} is paying off.##a plan":"{0} : ça paie.",
+  "{0} is working. Stick with it.##a plan":"{0} : ça marche. On continue.",
+  "They have no answer to {0}.##a plan":"{0} : en face, aucune réponse.",
+  "{0} is not working yet.##a plan":"{0} : ça ne marche pas encore.",
+  "{0} is getting us nowhere.##a plan":"{0} : ça ne mène à rien.",
+  "They have worked out {0}.##a plan":"{0} : en face, on a compris.",
+  "We are camped in their half.":"On campe dans leur moitié de terrain.",
+  "All the play is at their end.":"Tout se joue chez eux.",
+  "We have them pinned back.":"On les tient dans leur camp.",
+  "We cannot get out of our half.":"On ne sort pas de notre camp.",
+  "All the play is at our end.":"Tout se joue chez nous.",
+  "They have us pinned back.":"On est coincés dans notre camp.",
+  "{0} is having a fine game.":"{0} fait un très bon match.",
+  "{0} is everywhere today.":"{0} est partout aujourd’hui.",
+  "Get the ball to {0}.":"Il faut donner le ballon à {0}.",
+  "{0} is having a hard day.":"{0} passe une journée difficile.",
+  "It is not going well for {0}.":"Ça ne va pas fort pour {0}.",
+  "{0} cannot get into it.":"{0} n’arrive pas à entrer dans le match.",
+  "{0} is blowing hard.":"{0} souffle fort.",
+  "{0} is starting to tire.":"{0} commence à fatiguer.",
+  "{0} looks heavy-legged.":"{0} a les jambes lourdes.",
+  "Who do you take aside?":"Qui prends-tu à part ?",
+  "Say Nothing":"Ne rien dire",
 };
 /* Spanish. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -5424,14 +5552,8 @@ LANG_WORDS.es = {
   "Praise":"Elogiar",
   "Demand More":"Exigir más",
   "A Quiet Word":"Una charla en privado",
-  "They go back out calm and sure.":"El equipo vuelve a salir con calma y confianza.",
-  "The forwards look fired up.":"Los delanteros salen encendidos.",
-  "That has stung them into life.":"Eso ha despertado al equipo.",
-  "The squad liked hearing that.":"Al grupo le ha gustado oírlo.",
   "They know what is needed next time.":"El grupo sabe lo que hará falta la próxima vez.",
-  "Heads have dropped.":"El ánimo se ha venido abajo.",
   "That went down badly with the squad.":"Al grupo le ha sentado mal.",
-  "It hardly seems to register.":"Apenas parece notarse.",
   "Praise twice running counts for half.":"Elogiar dos veces seguidas cuenta la mitad.",
   "{0} takes it on board.":"{0} toma buena nota.",
   "It unsettles {0}.":"Eso desconcierta a {0}.",
@@ -5443,7 +5565,6 @@ LANG_WORDS.es = {
   "From Your Coaching: {0}":"Gracias a tu entrenamiento: {0}",
   "Last Year##a player’s change over the last close season":"El año pasado",
   "No Change":"Sin cambios",
-  "Full-Time Talk":"Charla final",
   "Progress##each player’s change over the year":"Evolución",
   "Pick For Me: {0} change.":"Elegir por mí: {0} cambio.",
   "Pick For Me: {0} changes.":"Elegir por mí: {0} cambios.",
@@ -5455,8 +5576,6 @@ LANG_WORDS.es = {
   "Your Seven":"Tu siete",
   "Bench":"Banquillo",
   "Undo":"Deshacer",
-  "Swap: {0} here, {1} for the side.":"Cambio: {0} aquí, {1} para el equipo.",
-  "Best Fit":"Mejor opción",
   "{0} and {1} swap shirts.":"{0} y {1} cambian de camiseta.",
   "{0} on, {1} off.":"Entra {0}, sale {1}.",
   "Your seven from the last Test.":"Tu siete del último Test.",
@@ -5466,9 +5585,6 @@ LANG_WORDS.es = {
   "A Knock misses the next Test.":"Tocado: se pierde el siguiente Test.",
   "Your seven from the last game.":"Tu siete del último partido.",
   "A Knock misses the next game.":"Tocado: se pierde el próximo partido.",
-  "Best Fit First":"Mejores opciones primero",
-  "Previous Players":"Jugadores anteriores",
-  "Next Players":"Jugadores siguientes",
   "Win the League":"Ganar la liga",
   "Win Promotion":"Lograr el ascenso",
   "Top Half":"Mitad alta",
@@ -5602,7 +5718,6 @@ LANG_WORDS.es = {
   "Losing##a battle on the pitch":"Pierde",
   "Key Moments":"Momentos clave",
   "Highlights":"Resumen",
-  "Quick tap · {0}":"Saque rápido · {0}",
   "Penalty · {0} m out":"Penal · a {0} m",
   "Posts##a penalty call":"Palos",
   "Corner##a penalty call":"Rincón",
@@ -5620,22 +5735,6 @@ LANG_WORDS.es = {
   "Run it from here":"Jugar desde aquí",
   "Normal##speed":"Normal",
   "Fast##speed":"Rápida",
-  "Kick-off · {0}":"Saque inicial · {0}",
-  "Carry · {0}":"Carga · {0}",
-  "Line break · {0}":"Quiebre · {0}",
-  "Knock-on · {0}":"Knock-on · {0}",
-  "Turnover · {0}":"Robo · {0}",
-  "Kick for territory · {0}":"Patada larga · {0}",
-  "Scrum · {0}":"Scrum · {0}",
-  "Lineout · {0}":"Lineout · {0}",
-  "Penalty · {0}":"Penal · {0}",
-  "Kick to touch · {0}":"Al touch · {0}",
-  "Try · {0}":"Try · {0}",
-  "Conversion · {0}":"Conversión · {0}",
-  "Conversion missed · {0}":"Conversión fallada · {0}",
-  "Penalty goal · {0}":"Penal convertido · {0}",
-  "Penalty missed · {0}":"Penal fallado · {0}",
-  "Ball kicked dead · {0}":"Pelota muerta · {0}",
   "No. {0} {1}##shirt number and name":"N.º {0} {1}",
   "Momentum: {0}":"Impulso: {0}",
   "Tactics":"Táctica",
@@ -6028,6 +6127,163 @@ LANG_WORDS.es = {
   "{0} has left the club.":"{0} ha dejado el club.",
   "Undone. Nobody has left.":"Deshecho. No se ha ido nadie.",
   "Staff & Ground##a tile":"Staff y estadio",
+  // in a match: Skip to Full Time (25 Dec 2026)
+  "Skip to Full Time":"Ir al final del partido",
+  "Press Again to Skip":"Pulsar otra vez para saltar",
+  "Tap Again to Skip":"Tocar otra vez para saltar",
+  "{0} Now. The Result Stands":"{0} ahora. El resultado valdrá",
+  "Playing On":"El partido sigue",
+  // part 5, picking the team (25 Dec 2026)
+  "Who Could Come In":"Quién puede entrar",
+  "Where to Play":"Puestos posibles",
+  "Swap Shirts":"Cambiar puestos",
+  "Bring On":"Hacer entrar",
+  "Best at {0}: {1}##a shirt, and the rating there":"Mejor puesto: {0}, {1}",
+  "{0} goes to {1}: {2}##a player, a shirt, his rating there":"{0} pasa a {1}: {2}",
+  "{0} at No. {1}, {2} for the side.":"{0} con el {1}, {2} para el equipo.",
+  "Away with the national side this week.":"Con la selección esta semana.",
+  // Team talks as a pop-up scene and Watch's live text (the owner, 25 Dec 2026)
+  "A big lead, and some of them think it is won.":"Una gran ventaja, y algunos ya la dan por buena.",
+  "Well clear, and the dressing room is loud.":"Muy por delante, y el vestuario es una fiesta.",
+  "Miles in front. The laughing has started early.":"A kilómetros de distancia. Las risas llegan pronto.",
+  "In front, and breathing hard.":"Por delante, y sin aliento.",
+  "A lead to look after, and nobody will sit down.":"Una ventaja que cuidar, y nadie se sienta.",
+  "Ahead at the break. Is it enough?":"Por delante al descanso. ¿Será suficiente?",
+  "All square. It could go either way.":"Empate. Puede caer de cualquier lado.",
+  "Nothing in it, and the room has gone quiet.":"Nada los separa, y el vestuario calla.",
+  "Level at the break. They are all looking at you.":"Empate al descanso. Todos te miran.",
+  "Behind, but only just. Every face turns to you.":"Por detrás, pero por poco. Todos te miran.",
+  "One score in it, and they know it.":"Una jugada de diferencia, y lo saben.",
+  "A step behind. Somebody kicks a bottle.":"Un paso por detrás. Alguien patea una botella.",
+  "Well behind, and the heads have dropped.":"Muy por detrás, y con la cabeza gacha.",
+  "It is getting away from them. Nobody speaks.":"El partido se les escapa. Nadie habla.",
+  "A long way back from here, and they feel it.":"Queda un mundo para remontar, y se nota.",
+  "The game for the title, and you won it.":"El partido por el título, y lo has ganado.",
+  "The game for the title, and it got away.":"El partido por el título, y se ha escapado.",
+  "A fight against the drop, and they stood up to it.":"Un partido por no bajar, y han dado la cara.",
+  "A fight against the drop, and it went wrong.":"Un partido por no bajar, y ha salido mal.",
+  "Everything came off today. The room is bouncing.":"Hoy ha salido todo. El vestuario es una fiesta.",
+  "They ran away with it. The music is on already.":"Una paliza. Ya suena la música.",
+  "A heavy defeat. Nobody looks up.":"Una dura derrota. Nadie levanta la vista.",
+  "That hurt. Boots hit the floor one by one.":"Eso ha dolido. Las botas caen una a una.",
+  "Behind at the break, winners at the end.":"Por detrás al descanso, ganadores al final.",
+  "They were beaten at half time. Look at them now.":"Al descanso estaba perdido. Míralos ahora.",
+  "Ahead at the break, and it slipped away.":"Por delante al descanso, y se ha escapado.",
+  "They had it won, and they know it.":"Lo tenían ganado, y lo saben.",
+  "Nobody gave you a chance today. You won.":"Nadie apostaba por ti hoy. Has ganado.",
+  "You beat a better side. They can hardly believe it.":"Has ganado a un equipo mejor. No se lo creen.",
+  "Beaten by a side you should beat.":"Derrota ante un rival al que debías ganar.",
+  "That was meant to be a win.":"Eso tenía que ser una victoria.",
+  "Three wins running. They feel they cannot lose.":"Tres victorias seguidas. Se sienten imbatibles.",
+  "Another win. That makes three.":"Otra victoria. Ya van tres.",
+  "Three defeats running. The doubts are in the room.":"Tres derrotas seguidas. Se nota la duda.",
+  "Another defeat. That makes three.":"Otra derrota. Ya van tres.",
+  "“More of the same.”":"«Más de lo mismo.»",
+  "“Heads up. Go and get it.”":"«Cabeza alta. A por ello.»",
+  "“I expect more than that.”":"«Espero más que eso.»",
+  "“I liked a lot of that.”":"«Me ha gustado mucho de eso.»",
+  "“We can be better than that.”":"«Podemos hacerlo mejor.»",
+  "Take one player aside.":"Hablar con uno aparte.",
+  "They nod, drink up and go back out calm.":"Asienten, beben y salen con calma.",
+  "They nod. Hard to say if it went in.":"Asienten. A saber si ha calado.",
+  "It falls flat. The edge has gone.":"No cala. Se ha perdido la chispa.",
+  "Fists on the door. They cannot wait to get out.":"Puños en la puerta. Están deseando salir.",
+  "A few claps, then quiet.":"Unas palmas, y luego silencio.",
+  "Too much noise. They go back out tense.":"Demasiado ruido. Salen con tensión.",
+  "That stings. They are up before you finish.":"Eso escuece. Se levantan antes de que acabes.",
+  "Blank faces. They have heard it before.":"Caras inexpresivas. Ya lo han oído antes.",
+  "Heads drop. Nobody looks at you.":"Bajan la cabeza. Nadie te mira.",
+  "Big smiles. They liked hearing that.":"Grandes sonrisas. Les ha gustado oírlo.",
+  "A few nods. They are packing their bags.":"Alguno asiente. Ya recogen las bolsas.",
+  "They look at each other. Nobody believes it.":"Se miran entre sí. Nadie se lo cree.",
+  "They hear it. Nothing much changes.":"Lo oyen. No cambia gran cosa.",
+  "That went down badly. The room goes cold.":"Ha sentado mal. El vestuario se enfría.",
+  "{0} is up first, clapping.":"{0} se levanta primero y aplaude.",
+  "{0} gets the others going.":"{0} anima a los demás.",
+  "{0} slaps the ball and grins.":"{0} golpea el balón y sonríe.",
+  "{0} shrugs and ties a boot.":"{0} se encoge de hombros y se ata una bota.",
+  "{0} looks at the clock.":"{0} mira el reloj.",
+  "{0} says nothing.":"{0} no dice nada.",
+  "{0} turns away.":"{0} se da la vuelta.",
+  "{0} mutters to the next seat.":"{0} murmura al asiento de al lado.",
+  "{0} will not meet your eye.":"{0} evita tu mirada.",
+  "{0} gets it under way.":"{0} pone el balón en juego.",
+  "{0} kicks off, high and deep.":"{0} saca, alto y largo.",
+  "Up it goes from {0}.":"Sube el balón de {0}.",
+  "{0} takes it into contact.":"{0} va al contacto.",
+  "{0} carries hard.":"{0} carga con fuerza.",
+  "{0} has the ball and runs straight.":"{0} tiene el balón y corre recto.",
+  "{0} makes good ground.":"{0} gana buenos metros.",
+  "{0} is pushing forward.":"{0} empuja hacia delante.",
+  "{0} drives on, and on.":"{0} avanza y sigue avanzando.",
+  "{0} is stopped dead.":"A {0} lo frenan en seco.",
+  "{0} gets nowhere.":"{0} no avanza.",
+  "Big hit on {0}. Nothing gained.":"Gran placaje a {0}. Ni un metro.",
+  "{0} breaks the line!":"¡{0} rompe la línea!",
+  "{0} is through a gap!":"¡{0} se cuela por el hueco!",
+  "{0} is away!":"¡{0} se escapa!",
+  "{0} knocks it on.":"Knock-on de {0}.",
+  "{0} drops it.":"A {0} se le cae.",
+  "The ball spills from {0}.":"El balón se le escapa a {0}.",
+  "{0} steals the ball!":"¡{0} roba el balón!",
+  "{0} wins it back!":"¡{0} lo recupera!",
+  "Turnover! {0} has it.":"¡Robo! Lo tiene {0}.",
+  "{0} kicks for territory.":"{0} patea para ganar terreno.",
+  "{0} puts boot to ball.":"{0} juega con el pie.",
+  "{0} sends it up the field.":"{0} lo manda campo arriba.",
+  "Penalty to {0}.":"Penal para {0}.",
+  "The whistle goes. Penalty, {0}.":"Suena el silbato. Penal, {0}.",
+  "A penalty, and it goes to {0}.":"Un penal, y es para {0}.",
+  "{0} scores!":"¡{0} anota!",
+  "{0} is over the line!":"¡{0} cruza la línea!",
+  "{0} gets it down!":"¡{0} apoya!",
+  "{0} knocks it over.":"{0} la mete.",
+  "{0} makes no mistake with the kick.":"{0} no falla la patada.",
+  "Straight between the posts from {0}.":"Entre los palos, de {0}.",
+  "{0} pulls it wide.":"{0} la tira fuera.",
+  "{0} misses the kick.":"{0} falla la patada.",
+  "It drifts past the post from {0}.":"La patada de {0} pasa junto al palo.",
+  "We are on top up front.":"Dominamos delante.",
+  "Our forwards are winning the collisions.":"Nuestros delanteros ganan los choques.",
+  "Their forwards cannot live with ours.":"Sus delanteros no pueden con los nuestros.",
+  "We are losing it up front.":"Perdemos la batalla delante.",
+  "Their forwards are bossing ours.":"Sus delanteros mandan sobre los nuestros.",
+  "Up front we are second best.":"Delante somos inferiores.",
+  "Our halves are running the game.":"Nuestra pareja de medios dirige el juego.",
+  "Our halves have time on the ball.":"Nuestros medios tienen tiempo con el balón.",
+  "We are winning it at half-back.":"Ganamos el duelo de los medios.",
+  "Their halves are running the game.":"Su pareja de medios dirige el juego.",
+  "Our halves are under pressure.":"Nuestros medios están bajo presión.",
+  "We are losing it at half-back.":"Perdemos el duelo de los medios.",
+  "There is space out wide, and we are finding it.":"Hay espacio por fuera, y lo encontramos.",
+  "We have the beating of them out wide.":"Por fuera les ganamos.",
+  "Our backs look dangerous.":"Nuestros tres cuartos son un peligro.",
+  "They are getting round us out wide.":"Nos desbordan por fuera.",
+  "We are being beaten out wide.":"Por fuera nos están ganando.",
+  "Their backs look dangerous.":"Sus tres cuartos son un peligro.",
+  "{0} is paying off.##a plan":"{0}: está dando fruto.",
+  "{0} is working. Stick with it.##a plan":"{0}: funciona. Hay que seguir.",
+  "They have no answer to {0}.##a plan":"{0}: no tienen respuesta.",
+  "{0} is not working yet.##a plan":"{0}: aún no funciona.",
+  "{0} is getting us nowhere.##a plan":"{0}: no nos lleva a nada.",
+  "They have worked out {0}.##a plan":"{0}: ya nos han leído.",
+  "We are camped in their half.":"Estamos instalados en su campo.",
+  "All the play is at their end.":"Todo se juega en su lado.",
+  "We have them pinned back.":"Los tenemos encerrados.",
+  "We cannot get out of our half.":"No salimos de nuestro campo.",
+  "All the play is at our end.":"Todo se juega en nuestro lado.",
+  "They have us pinned back.":"Nos tienen encerrados.",
+  "{0} is having a fine game.":"{0} está haciendo un gran partido.",
+  "{0} is everywhere today.":"{0} está en todas partes hoy.",
+  "Get the ball to {0}.":"Hay que darle el balón a {0}.",
+  "{0} is having a hard day.":"{0} tiene un mal día.",
+  "It is not going well for {0}.":"No le salen las cosas a {0}.",
+  "{0} cannot get into it.":"{0} no entra en el partido.",
+  "{0} is blowing hard.":"A {0} le falta el aire.",
+  "{0} is starting to tire.":"{0} empieza a cansarse.",
+  "{0} looks heavy-legged.":"A {0} le pesan las piernas.",
+  "Who do you take aside?":"¿Con quién hablas aparte?",
+  "Say Nothing":"No decir nada",
 };
 /* Italian. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -8327,14 +8583,8 @@ LANG_WORDS.it = {
   "Praise":"Elogiare",
   "Demand More":"Pretendere di più",
   "A Quiet Word":"Due parole in privato",
-  "They go back out calm and sure.":"La squadra torna in campo calma e sicura.",
-  "The forwards look fired up.":"Gli avanti sembrano carichi.",
-  "That has stung them into life.":"Ha scosso la squadra.",
-  "The squad liked hearing that.":"Al gruppo ha fatto piacere sentirlo.",
   "They know what is needed next time.":"Il gruppo sa cosa servirà la prossima volta.",
-  "Heads have dropped.":"Il morale è crollato.",
   "That went down badly with the squad.":"Il gruppo l’ha presa male.",
-  "It hardly seems to register.":"Sembra non fare quasi effetto.",
   "Praise twice running counts for half.":"Elogiare due volte di fila conta la metà.",
   "{0} takes it on board.":"{0} ne prende nota.",
   "It unsettles {0}.":"Questo destabilizza {0}.",
@@ -8346,7 +8596,6 @@ LANG_WORDS.it = {
   "From Your Coaching: {0}":"Grazie al tuo lavoro: {0}",
   "Last Year##a player’s change over the last close season":"L’anno scorso",
   "No Change":"Invariato",
-  "Full-Time Talk":"Discorso finale",
   "Progress##each player’s change over the year":"Progressi",
   "Pick For Me: {0} change.":"Scegli per me: {0} cambio.",
   "Pick For Me: {0} changes.":"Scegli per me: {0} cambi.",
@@ -8358,8 +8607,6 @@ LANG_WORDS.it = {
   "Your Seven":"Il tuo sette",
   "Bench":"Panchina",
   "Undo":"Annulla",
-  "Swap: {0} here, {1} for the side.":"Scambio: {0} qui, {1} per la squadra.",
-  "Best Fit":"Scelta migliore",
   "{0} and {1} swap shirts.":"{0} e {1} si scambiano la maglia.",
   "{0} on, {1} off.":"Entra {0}, esce {1}.",
   "Your seven from the last Test.":"Il tuo sette dell’ultimo Test.",
@@ -8369,9 +8616,6 @@ LANG_WORDS.it = {
   "A Knock misses the next Test.":"Acciaccato: salta il Test successivo.",
   "Your seven from the last game.":"Il tuo sette dell’ultima partita.",
   "A Knock misses the next game.":"Acciaccato: salta la prossima partita.",
-  "Best Fit First":"Prima i più adatti",
-  "Previous Players":"Giocatori precedenti",
-  "Next Players":"Giocatori successivi",
   "Win the League":"Vincere il campionato",
   "Win Promotion":"Conquistare la promozione",
   "Top Half":"Metà alta",
@@ -8505,7 +8749,6 @@ LANG_WORDS.it = {
   "Losing##a battle on the pitch":"Perde",
   "Key Moments":"Momenti chiave",
   "Highlights":"Momenti salienti",
-  "Quick tap · {0}":"Battuta veloce · {0}",
   "Penalty · {0} m out":"Punizione · a {0} m",
   "Posts##a penalty call":"Pali",
   "Corner##a penalty call":"Angolo",
@@ -8523,22 +8766,6 @@ LANG_WORDS.it = {
   "Run it from here":"Giocare da qui",
   "Normal##speed":"Normale",
   "Fast##speed":"Veloce",
-  "Kick-off · {0}":"Calcio d’inizio · {0}",
-  "Carry · {0}":"Carica · {0}",
-  "Line break · {0}":"Break · {0}",
-  "Knock-on · {0}":"In avanti · {0}",
-  "Turnover · {0}":"Rubata · {0}",
-  "Kick for territory · {0}":"Calcio lungo · {0}",
-  "Scrum · {0}":"Mischia · {0}",
-  "Lineout · {0}":"Touche · {0}",
-  "Penalty · {0}":"Punizione · {0}",
-  "Kick to touch · {0}":"Calcio in touche · {0}",
-  "Try · {0}":"Meta · {0}",
-  "Conversion · {0}":"Trasformazione · {0}",
-  "Conversion missed · {0}":"Trasformazione fallita · {0}",
-  "Penalty goal · {0}":"Punizione a segno · {0}",
-  "Penalty missed · {0}":"Punizione fallita · {0}",
-  "Ball kicked dead · {0}":"Pallone morto · {0}",
   "No. {0} {1}##shirt number and name":"N. {0} {1}",
   "Momentum: {0}":"Inerzia: {0}",
   "Tactics":"Tattica",
@@ -8931,6 +9158,163 @@ LANG_WORDS.it = {
   "{0} has left the club.":"{0} ha lasciato il club.",
   "Undone. Nobody has left.":"Annullato. Nessuno è partito.",
   "Staff & Ground##a tile":"Staff e stadio",
+  // in a match: Skip to Full Time (25 Dec 2026)
+  "Skip to Full Time":"Vai a fine partita",
+  "Press Again to Skip":"Premi ancora per saltare",
+  "Tap Again to Skip":"Tocca ancora per saltare",
+  "{0} Now. The Result Stands":"{0} ora. Il risultato resta",
+  "Playing On":"La partita continua",
+  // part 5, picking the team (25 Dec 2026)
+  "Who Could Come In":"Chi può entrare",
+  "Where to Play":"Ruoli possibili",
+  "Swap Shirts":"Scambia i ruoli",
+  "Bring On":"Fai entrare",
+  "Best at {0}: {1}##a shirt, and the rating there":"Ruolo ideale: {0}, {1}",
+  "{0} goes to {1}: {2}##a player, a shirt, his rating there":"{0} va a {1}: {2}",
+  "{0} at No. {1}, {2} for the side.":"{0} con il {1}, {2} per la squadra.",
+  "Away with the national side this week.":"In nazionale questa settimana.",
+  // Team talks as a pop-up scene and Watch's live text (the owner, 25 Dec 2026)
+  "A big lead, and some of them think it is won.":"Un grande vantaggio, e qualcuno crede sia già vinta.",
+  "Well clear, and the dressing room is loud.":"Molto avanti, e nello spogliatoio c’è chiasso.",
+  "Miles in front. The laughing has started early.":"Avanti di tanto. Si ride già, troppo presto.",
+  "In front, and breathing hard.":"Davanti, ma con il fiato corto.",
+  "A lead to look after, and nobody will sit down.":"Un vantaggio da difendere, e nessuno si siede.",
+  "Ahead at the break. Is it enough?":"Avanti all’intervallo. Basterà?",
+  "All square. It could go either way.":"Parità. Può andare in ogni modo.",
+  "Nothing in it, and the room has gone quiet.":"Nulla li separa, e lo spogliatoio tace.",
+  "Level at the break. They are all looking at you.":"Pari all’intervallo. Tutti guardano te.",
+  "Behind, but only just. Every face turns to you.":"Sotto, ma di poco. Tutti si voltano verso di te.",
+  "One score in it, and they know it.":"Basta una marcatura, e lo sanno.",
+  "A step behind. Somebody kicks a bottle.":"Un passo indietro. Qualcuno calcia una borraccia.",
+  "Well behind, and the heads have dropped.":"Molto indietro, e le teste sono basse.",
+  "It is getting away from them. Nobody speaks.":"La partita sta scappando. Nessuno parla.",
+  "A long way back from here, and they feel it.":"La strada è lunga, e lo sentono tutti.",
+  "The game for the title, and you won it.":"La partita per il titolo, e l’hai vinta.",
+  "The game for the title, and it got away.":"La partita per il titolo, ed è sfuggita.",
+  "A fight against the drop, and they stood up to it.":"Una lotta per la salvezza, e hanno risposto.",
+  "A fight against the drop, and it went wrong.":"Una lotta per la salvezza, ed è andata male.",
+  "Everything came off today. The room is bouncing.":"Oggi è riuscito tutto. Lo spogliatoio esplode.",
+  "They ran away with it. The music is on already.":"Partita dominata. La musica è già accesa.",
+  "A heavy defeat. Nobody looks up.":"Una sconfitta pesante. Nessuno alza lo sguardo.",
+  "That hurt. Boots hit the floor one by one.":"Ha fatto male. Gli scarpini cadono uno a uno.",
+  "Behind at the break, winners at the end.":"Sotto all’intervallo, vincenti alla fine.",
+  "They were beaten at half time. Look at them now.":"All’intervallo sembrava persa. Guardali ora.",
+  "Ahead at the break, and it slipped away.":"Avanti all’intervallo, poi è sfuggita.",
+  "They had it won, and they know it.":"Era vinta, e lo sanno.",
+  "Nobody gave you a chance today. You won.":"Oggi nessuno ci credeva. Hai vinto.",
+  "You beat a better side. They can hardly believe it.":"Hai battuto una squadra più forte. Non ci credono.",
+  "Beaten by a side you should beat.":"Battuti da una squadra alla tua portata.",
+  "That was meant to be a win.":"Doveva essere una vittoria.",
+  "Three wins running. They feel they cannot lose.":"Tre vittorie di fila. Si sentono imbattibili.",
+  "Another win. That makes three.":"Un’altra vittoria. E fanno tre.",
+  "Three defeats running. The doubts are in the room.":"Tre sconfitte di fila. Il dubbio si fa sentire.",
+  "Another defeat. That makes three.":"Un’altra sconfitta. E fanno tre.",
+  "“More of the same.”":"«Ancora così.»",
+  "“Heads up. Go and get it.”":"«Testa alta. Andate a prenderla.»",
+  "“I expect more than that.”":"«Mi aspetto di più.»",
+  "“I liked a lot of that.”":"«Mi è piaciuto molto.»",
+  "“We can be better than that.”":"«Possiamo fare meglio.»",
+  "Take one player aside.":"Prendere uno in disparte.",
+  "They nod, drink up and go back out calm.":"Annuiscono, bevono e tornano fuori calmi.",
+  "They nod. Hard to say if it went in.":"Annuiscono. Difficile dire se è servito.",
+  "It falls flat. The edge has gone.":"Cade nel vuoto. La grinta è sparita.",
+  "Fists on the door. They cannot wait to get out.":"Pugni sulla porta. Non vedono l’ora di uscire.",
+  "A few claps, then quiet.":"Qualche applauso, poi silenzio.",
+  "Too much noise. They go back out tense.":"Troppo rumore. Tornano fuori tesi.",
+  "That stings. They are up before you finish.":"Brucia. Sono in piedi prima che tu finisca.",
+  "Blank faces. They have heard it before.":"Facce spente. L’hanno già sentito.",
+  "Heads drop. Nobody looks at you.":"Le teste si abbassano. Nessuno ti guarda.",
+  "Big smiles. They liked hearing that.":"Grandi sorrisi. Ha fatto piacere sentirlo.",
+  "A few nods. They are packing their bags.":"Qualche cenno. Stanno già facendo le borse.",
+  "They look at each other. Nobody believes it.":"Si guardano tra loro. Nessuno ci crede.",
+  "They hear it. Nothing much changes.":"Lo sentono. Non cambia molto.",
+  "That went down badly. The room goes cold.":"L’hanno presa male. Cala il gelo.",
+  "{0} is up first, clapping.":"{0} si alza per primo e applaude.",
+  "{0} gets the others going.":"{0} trascina gli altri.",
+  "{0} slaps the ball and grins.":"{0} batte sul pallone e sorride.",
+  "{0} shrugs and ties a boot.":"{0} alza le spalle e si allaccia uno scarpino.",
+  "{0} looks at the clock.":"{0} guarda l’orologio.",
+  "{0} says nothing.":"{0} non dice nulla.",
+  "{0} turns away.":"{0} si gira dall’altra parte.",
+  "{0} mutters to the next seat.":"{0} borbotta al posto accanto.",
+  "{0} will not meet your eye.":"{0} evita il tuo sguardo.",
+  "{0} gets it under way.":"{0} dà il via al gioco.",
+  "{0} kicks off, high and deep.":"{0} calcia, alto e lungo.",
+  "Up it goes from {0}.":"Si alza il calcio di {0}.",
+  "{0} takes it into contact.":"{0} va al contatto.",
+  "{0} carries hard.":"{0} avanza con forza.",
+  "{0} has the ball and runs straight.":"{0} ha palla e corre dritto.",
+  "{0} makes good ground.":"{0} guadagna bei metri.",
+  "{0} is pushing forward.":"{0} spinge in avanti.",
+  "{0} drives on, and on.":"{0} avanza, ancora e ancora.",
+  "{0} is stopped dead.":"{0} è bloccato sul posto.",
+  "{0} gets nowhere.":"{0} non avanza.",
+  "Big hit on {0}. Nothing gained.":"Gran placcaggio su {0}. Nessun metro.",
+  "{0} breaks the line!":"{0} rompe la linea!",
+  "{0} is through a gap!":"{0} passa nel varco!",
+  "{0} is away!":"{0} scappa via!",
+  "{0} knocks it on.":"In avanti di {0}.",
+  "{0} drops it.":"{0} perde il pallone.",
+  "The ball spills from {0}.":"Il pallone sfugge a {0}.",
+  "{0} steals the ball!":"{0} ruba il pallone!",
+  "{0} wins it back!":"{0} lo riconquista!",
+  "Turnover! {0} has it.":"Palla rubata! Ce l’ha {0}.",
+  "{0} kicks for territory.":"{0} calcia per il territorio.",
+  "{0} puts boot to ball.":"{0} gioca al piede.",
+  "{0} sends it up the field.":"{0} lo spedisce in avanti.",
+  "Penalty to {0}.":"Calcio di punizione: {0}.",
+  "The whistle goes. Penalty, {0}.":"Fischio. Punizione, {0}.",
+  "A penalty, and it goes to {0}.":"Punizione assegnata: {0}.",
+  "{0} scores!":"{0} segna!",
+  "{0} is over the line!":"{0} è oltre la linea!",
+  "{0} gets it down!":"{0} schiaccia!",
+  "{0} knocks it over.":"{0} la mette dentro.",
+  "{0} makes no mistake with the kick.":"{0} non sbaglia il calcio.",
+  "Straight between the posts from {0}.":"Dritto tra i pali, di {0}.",
+  "{0} pulls it wide.":"{0} calcia a lato.",
+  "{0} misses the kick.":"{0} sbaglia il calcio.",
+  "It drifts past the post from {0}.":"Il calcio di {0} sfila accanto al palo.",
+  "We are on top up front.":"Dominiamo davanti.",
+  "Our forwards are winning the collisions.":"I nostri avanti vincono gli impatti.",
+  "Their forwards cannot live with ours.":"I loro avanti non reggono i nostri.",
+  "We are losing it up front.":"Stiamo perdendo davanti.",
+  "Their forwards are bossing ours.":"I loro avanti comandano sui nostri.",
+  "Up front we are second best.":"Davanti siamo inferiori.",
+  "Our halves are running the game.":"La nostra mediana guida il gioco.",
+  "Our halves have time on the ball.":"La nostra mediana ha tempo con la palla.",
+  "We are winning it at half-back.":"Vinciamo il duello in mediana.",
+  "Their halves are running the game.":"La loro mediana guida il gioco.",
+  "Our halves are under pressure.":"La nostra mediana è sotto pressione.",
+  "We are losing it at half-back.":"Perdiamo il duello in mediana.",
+  "There is space out wide, and we are finding it.":"C’è spazio al largo, e lo troviamo.",
+  "We have the beating of them out wide.":"Al largo li battiamo.",
+  "Our backs look dangerous.":"I nostri trequarti sono pericolosi.",
+  "They are getting round us out wide.":"Ci aggirano al largo.",
+  "We are being beaten out wide.":"Al largo ci stanno battendo.",
+  "Their backs look dangerous.":"I loro trequarti sono pericolosi.",
+  "{0} is paying off.##a plan":"{0}: sta pagando.",
+  "{0} is working. Stick with it.##a plan":"{0}: funziona. Avanti così.",
+  "They have no answer to {0}.##a plan":"{0}: non hanno risposte.",
+  "{0} is not working yet.##a plan":"{0}: ancora non funziona.",
+  "{0} is getting us nowhere.##a plan":"{0}: non ci porta da nessuna parte.",
+  "They have worked out {0}.##a plan":"{0}: ci hanno capiti.",
+  "We are camped in their half.":"Siamo accampati nella loro metà.",
+  "All the play is at their end.":"Si gioca tutto dalla loro parte.",
+  "We have them pinned back.":"Li teniamo chiusi dietro.",
+  "We cannot get out of our half.":"Non usciamo dalla nostra metà.",
+  "All the play is at our end.":"Si gioca tutto dalla nostra parte.",
+  "They have us pinned back.":"Ci tengono chiusi dietro.",
+  "{0} is having a fine game.":"{0} sta giocando una gran partita.",
+  "{0} is everywhere today.":"Oggi {0} è dappertutto.",
+  "Get the ball to {0}.":"Bisogna dare palla a {0}.",
+  "{0} is having a hard day.":"Giornata difficile per {0}.",
+  "It is not going well for {0}.":"Non va bene per {0}.",
+  "{0} cannot get into it.":"{0} non riesce a entrare in partita.",
+  "{0} is blowing hard.":"{0} ha il fiatone.",
+  "{0} is starting to tire.":"{0} inizia a sentire la stanchezza.",
+  "{0} looks heavy-legged.":"{0} ha le gambe pesanti.",
+  "Who do you take aside?":"Chi prendi in disparte?",
+  "Say Nothing":"Non dire nulla",
 };
 /* Japanese. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -11230,14 +11614,8 @@ LANG_WORDS.ja = {
   "Praise":"褒める",
   "Demand More":"もっと求める",
   "A Quiet Word":"個別に話す",
-  "They go back out calm and sure.":"落ち着いて自信を持って戻っていった。",
-  "The forwards look fired up.":"フォワードに火がついた。",
-  "That has stung them into life.":"その言葉でチームが目を覚ました。",
-  "The squad liked hearing that.":"チームは喜んでいる。",
   "They know what is needed next time.":"次に何が必要か、チームはわかっている。",
-  "Heads have dropped.":"うなだれてしまった。",
   "That went down badly with the squad.":"チームには不評だった。",
-  "It hardly seems to register.":"ほとんど響いていない。",
   "Praise twice running counts for half.":"2回続けて褒めると効果は半分。",
   "{0} takes it on board.":"{0}はしっかり受け止めた。",
   "It unsettles {0}.":"{0}は動揺している。",
@@ -11249,7 +11627,6 @@ LANG_WORDS.ja = {
   "From Your Coaching: {0}":"コーチングの成果：{0}",
   "Last Year##a player’s change over the last close season":"昨年",
   "No Change":"変化なし",
-  "Full-Time Talk":"試合後の言葉",
   "Progress##each player’s change over the year":"成長",
   "Pick For Me: {0} change.":"おまかせ：{0}か所変更。",
   "Pick For Me: {0} changes.":"おまかせ：{0}か所変更。",
@@ -11261,8 +11638,6 @@ LANG_WORDS.ja = {
   "Your Seven":"先発7人",
   "Bench":"ベンチ",
   "Undo":"元に戻す",
-  "Swap: {0} here, {1} for the side.":"入れ替え：ここで{0}、チーム{1}。",
-  "Best Fit":"最適",
   "{0} and {1} swap shirts.":"{0}と{1}が背番号を交換。",
   "{0} on, {1} off.":"{0}が入り、{1}が下がる。",
   "Your seven from the last Test.":"前のテストマッチと同じ先発7人。",
@@ -11272,9 +11647,6 @@ LANG_WORDS.ja = {
   "A Knock misses the next Test.":"負傷：次のテストマッチを欠場。",
   "Your seven from the last game.":"前の試合と同じ先発7人。",
   "A Knock misses the next game.":"負傷：次の試合を欠場。",
-  "Best Fit First":"最適順",
-  "Previous Players":"前の選手",
-  "Next Players":"次の選手",
   "Win the League":"リーグ優勝",
   "Win Promotion":"昇格",
   "Top Half":"上位半分",
@@ -11408,7 +11780,6 @@ LANG_WORDS.ja = {
   "Losing##a battle on the pitch":"劣勢",
   "Key Moments":"見どころ",
   "Highlights":"ハイライト",
-  "Quick tap · {0}":"クイックタップ · {0}",
   "Penalty · {0} m out":"ペナルティ · 残り{0}m",
   "Posts##a penalty call":"ショット",
   "Corner##a penalty call":"コーナー",
@@ -11426,22 +11797,6 @@ LANG_WORDS.ja = {
   "Run it from here":"ここから攻める",
   "Normal##speed":"標準",
   "Fast##speed":"速い",
-  "Kick-off · {0}":"キックオフ · {0}",
-  "Carry · {0}":"ボールキャリー · {0}",
-  "Line break · {0}":"ラインブレイク · {0}",
-  "Knock-on · {0}":"ノックオン · {0}",
-  "Turnover · {0}":"ターンオーバー · {0}",
-  "Kick for territory · {0}":"陣地キック · {0}",
-  "Scrum · {0}":"スクラム · {0}",
-  "Lineout · {0}":"ラインアウト · {0}",
-  "Penalty · {0}":"ペナルティ · {0}",
-  "Kick to touch · {0}":"タッチキック · {0}",
-  "Try · {0}":"トライ · {0}",
-  "Conversion · {0}":"コンバージョン · {0}",
-  "Conversion missed · {0}":"コンバージョン失敗 · {0}",
-  "Penalty goal · {0}":"ペナルティゴール成功 · {0}",
-  "Penalty missed · {0}":"ペナルティゴール失敗 · {0}",
-  "Ball kicked dead · {0}":"デッドボール · {0}",
   "No. {0} {1}##shirt number and name":"背番号{0} {1}",
   "Momentum: {0}":"流れ：{0}",
   "Tactics":"戦術",
@@ -11834,6 +12189,163 @@ LANG_WORDS.ja = {
   "{0} has left the club.":"{0}が退団しました。",
   "Undone. Nobody has left.":"元に戻しました。退団はありません。",
   "Staff & Ground##a tile":"スタッフと施設",
+  // in a match: Skip to Full Time (25 Dec 2026)
+  "Skip to Full Time":"試合終了まで進む",
+  "Press Again to Skip":"もう一度押してスキップ",
+  "Tap Again to Skip":"もう一度タップでスキップ",
+  "{0} Now. The Result Stands":"現在 {0}。結果は確定します",
+  "Playing On":"試合進行中",
+  // part 5, picking the team (25 Dec 2026)
+  "Who Could Come In":"交代できる選手",
+  "Where to Play":"起用できるポジション",
+  "Swap Shirts":"ポジションを交換",
+  "Bring On":"投入する",
+  "Best at {0}: {1}##a shirt, and the rating there":"最適は{0}：{1}",
+  "{0} goes to {1}: {2}##a player, a shirt, his rating there":"{0}は{1}へ：{2}",
+  "{0} at No. {1}, {2} for the side.":"背番号{1}で{0}、チームは{2}。",
+  "Away with the national side this week.":"今週は代表チームに参加中です。",
+  // Team talks as a pop-up scene and Watch's live text (the owner, 25 Dec 2026)
+  "A big lead, and some of them think it is won.":"大きなリード。もう勝った気でいる選手もいる。",
+  "Well clear, and the dressing room is loud.":"大きくリード。ロッカールームはにぎやかだ。",
+  "Miles in front. The laughing has started early.":"はるか前を行く。もう笑い声が聞こえる。",
+  "In front, and breathing hard.":"リードしているが、息は荒い。",
+  "A lead to look after, and nobody will sit down.":"守るべきリード。誰も座ろうとしない。",
+  "Ahead at the break. Is it enough?":"リードして折り返し。これで足りるか？",
+  "All square. It could go either way.":"同点。どちらに転んでもおかしくない。",
+  "Nothing in it, and the room has gone quiet.":"差はなし。ロッカールームは静まり返った。",
+  "Level at the break. They are all looking at you.":"同点で折り返し。全員がこちらを見ている。",
+  "Behind, but only just. Every face turns to you.":"わずかに追う展開。全員の顔がこちらを向く。",
+  "One score in it, and they know it.":"ワンチャンスの差。みんなわかっている。",
+  "A step behind. Somebody kicks a bottle.":"一歩遅れている。誰かがボトルを蹴った。",
+  "Well behind, and the heads have dropped.":"大きく追う展開。みんなうつむいている。",
+  "It is getting away from them. Nobody speaks.":"試合が離れていく。誰も口を開かない。",
+  "A long way back from here, and they feel it.":"ここから追いつくのは遠い。空気が重い。",
+  "The game for the title, and you won it.":"優勝をかけた一戦。勝ち切った。",
+  "The game for the title, and it got away.":"優勝をかけた一戦。あと一歩届かなかった。",
+  "A fight against the drop, and they stood up to it.":"残留をかけた戦い。みんな踏ん張った。",
+  "A fight against the drop, and it went wrong.":"残留をかけた戦い。うまくいかなかった。",
+  "Everything came off today. The room is bouncing.":"今日はすべてうまくいった。大盛り上がりだ。",
+  "They ran away with it. The music is on already.":"圧勝。もう音楽が鳴っている。",
+  "A heavy defeat. Nobody looks up.":"大敗。誰も顔を上げない。",
+  "That hurt. Boots hit the floor one by one.":"こたえる負けだ。スパイクが床に落ちる音だけ。",
+  "Behind at the break, winners at the end.":"前半は負けていた。最後は勝った。",
+  "They were beaten at half time. Look at them now.":"前半で終わったと思われた。それが今はどうだ。",
+  "Ahead at the break, and it slipped away.":"前半はリード。それを逃した。",
+  "They had it won, and they know it.":"勝てた試合だった。みんなわかっている。",
+  "Nobody gave you a chance today. You won.":"誰も勝つと思っていなかった。それでも勝った。",
+  "You beat a better side. They can hardly believe it.":"格上を倒した。みんな信じられない様子だ。",
+  "Beaten by a side you should beat.":"勝つべき相手に負けた。",
+  "That was meant to be a win.":"勝つはずの試合だった。",
+  "Three wins running. They feel they cannot lose.":"3連勝。負ける気がしない様子だ。",
+  "Another win. That makes three.":"また勝った。これで3連勝。",
+  "Three defeats running. The doubts are in the room.":"3連敗。不安がただよっている。",
+  "Another defeat. That makes three.":"また負けた。これで3連敗。",
+  "“More of the same.”":"「この調子でいこう。」",
+  "“Heads up. Go and get it.”":"「顔を上げて。取りにいこう。」",
+  "“I expect more than that.”":"「もっとできるはずだ。」",
+  "“I liked a lot of that.”":"「いいところがたくさんあった。」",
+  "“We can be better than that.”":"「もっと良くなれる。」",
+  "Take one player aside.":"一人だけを呼んで話す。",
+  "They nod, drink up and go back out calm.":"うなずき、水を飲み、落ち着いて出ていく。",
+  "They nod. Hard to say if it went in.":"うなずいた。伝わったかはわからない。",
+  "It falls flat. The edge has gone.":"響かなかった。緊張感が消えた。",
+  "Fists on the door. They cannot wait to get out.":"ドアをたたいて気合い。早く出たくてたまらない。",
+  "A few claps, then quiet.":"まばらな拍手。そして静けさ。",
+  "Too much noise. They go back out tense.":"熱くなりすぎた。かたい表情で出ていく。",
+  "That stings. They are up before you finish.":"こたえたようだ。話し終わる前に立ち上がった。",
+  "Blank faces. They have heard it before.":"無表情。聞きあきた様子だ。",
+  "Heads drop. Nobody looks at you.":"うつむいた。誰も目を合わせない。",
+  "Big smiles. They liked hearing that.":"笑顔が広がった。うれしかったようだ。",
+  "A few nods. They are packing their bags.":"何人かがうなずく。もう荷物をまとめている。",
+  "They look at each other. Nobody believes it.":"顔を見合わせる。誰も信じていない。",
+  "They hear it. Nothing much changes.":"聞いてはいる。大きな変化はない。",
+  "That went down badly. The room goes cold.":"不評だった。空気が冷えた。",
+  "{0} is up first, clapping.":"{0}が真っ先に立って手をたたく。",
+  "{0} gets the others going.":"{0}がみんなを盛り上げる。",
+  "{0} slaps the ball and grins.":"{0}がボールをたたいて笑う。",
+  "{0} shrugs and ties a boot.":"{0}は肩をすくめ、靴ひもを結ぶ。",
+  "{0} looks at the clock.":"{0}は時計を見ている。",
+  "{0} says nothing.":"{0}は何も言わない。",
+  "{0} turns away.":"{0}は背を向けた。",
+  "{0} mutters to the next seat.":"{0}が隣の席に何かつぶやく。",
+  "{0} will not meet your eye.":"{0}は目を合わせようとしない。",
+  "{0} gets it under way.":"{0}のキックで始まる。",
+  "{0} kicks off, high and deep.":"{0}が高く深く蹴り込む。",
+  "Up it goes from {0}.":"{0}のキックが上がる。",
+  "{0} takes it into contact.":"{0}が当たりにいく。",
+  "{0} carries hard.":"{0}が力強く運ぶ。",
+  "{0} has the ball and runs straight.":"{0}がボールを持って直進。",
+  "{0} makes good ground.":"{0}が大きく前進。",
+  "{0} is pushing forward.":"{0}がぐいぐい押し込む。",
+  "{0} drives on, and on.":"{0}が止まらず前へ。",
+  "{0} is stopped dead.":"{0}がぴたりと止められた。",
+  "{0} gets nowhere.":"{0}は前に出られない。",
+  "Big hit on {0}. Nothing gained.":"{0}に強烈なタックル。前進なし。",
+  "{0} breaks the line!":"{0}がラインを突破！",
+  "{0} is through a gap!":"{0}がギャップを抜けた！",
+  "{0} is away!":"{0}が抜け出した！",
+  "{0} knocks it on.":"{0}がノックオン。",
+  "{0} drops it.":"{0}がボールを落とす。",
+  "The ball spills from {0}.":"{0}の手からボールがこぼれる。",
+  "{0} steals the ball!":"{0}がボールを奪った！",
+  "{0} wins it back!":"{0}が取り返した！",
+  "Turnover! {0} has it.":"ターンオーバー！{0}が確保。",
+  "{0} kicks for territory.":"{0}が陣地を取るキック。",
+  "{0} puts boot to ball.":"{0}が足を使う。",
+  "{0} sends it up the field.":"{0}が前方へ蹴り出す。",
+  "Penalty to {0}.":"ペナルティ、{0}ボール。",
+  "The whistle goes. Penalty, {0}.":"笛が鳴る。{0}のペナルティ。",
+  "A penalty, and it goes to {0}.":"ペナルティは{0}に。",
+  "{0} scores!":"{0}がトライ！",
+  "{0} is over the line!":"{0}がラインを越えた！",
+  "{0} gets it down!":"{0}が押さえた！",
+  "{0} knocks it over.":"{0}がきっちり決めた。",
+  "{0} makes no mistake with the kick.":"{0}のキックにミスはない。",
+  "Straight between the posts from {0}.":"{0}のキックがポストの真ん中へ。",
+  "{0} pulls it wide.":"{0}のキックは外れた。",
+  "{0} misses the kick.":"{0}がキックを失敗。",
+  "It drifts past the post from {0}.":"{0}のキックはポストの外へ流れた。",
+  "We are on top up front.":"FW戦で優位に立っている。",
+  "Our forwards are winning the collisions.":"うちのFWが当たり勝っている。",
+  "Their forwards cannot live with ours.":"相手FWはうちのFWについてこられない。",
+  "We are losing it up front.":"FW戦で負けている。",
+  "Their forwards are bossing ours.":"相手FWに押さえ込まれている。",
+  "Up front we are second best.":"FWは相手が一枚上だ。",
+  "Our halves are running the game.":"うちのハーフ陣が試合を動かしている。",
+  "Our halves have time on the ball.":"うちのハーフ陣には余裕がある。",
+  "We are winning it at half-back.":"ハーフ陣の戦いで勝っている。",
+  "Their halves are running the game.":"相手のハーフ陣に試合を動かされている。",
+  "Our halves are under pressure.":"うちのハーフ陣が圧力を受けている。",
+  "We are losing it at half-back.":"ハーフ陣の戦いで負けている。",
+  "There is space out wide, and we are finding it.":"外にスペースがある。うまく使えている。",
+  "We have the beating of them out wide.":"外では相手を上回っている。",
+  "Our backs look dangerous.":"うちのBKが脅威になっている。",
+  "They are getting round us out wide.":"外を回り込まれている。",
+  "We are being beaten out wide.":"外で負けている。",
+  "Their backs look dangerous.":"相手のBKが脅威だ。",
+  "{0} is paying off.##a plan":"「{0}」が効いている。",
+  "{0} is working. Stick with it.##a plan":"「{0}」がうまくいっている。続けよう。",
+  "They have no answer to {0}.##a plan":"相手は「{0}」に対応できていない。",
+  "{0} is not working yet.##a plan":"「{0}」はまだうまくいっていない。",
+  "{0} is getting us nowhere.##a plan":"「{0}」では前に進めていない。",
+  "They have worked out {0}.##a plan":"「{0}」は相手に読まれている。",
+  "We are camped in their half.":"相手陣に居座っている。",
+  "All the play is at their end.":"プレーはほとんど相手陣だ。",
+  "We have them pinned back.":"相手を自陣にくぎ付けにしている。",
+  "We cannot get out of our half.":"自陣から出られない。",
+  "All the play is at our end.":"プレーはほとんど自陣だ。",
+  "They have us pinned back.":"自陣にくぎ付けにされている。",
+  "{0} is having a fine game.":"{0}は素晴らしい出来だ。",
+  "{0} is everywhere today.":"今日の{0}はどこにでもいる。",
+  "Get the ball to {0}.":"{0}にボールを集めたい。",
+  "{0} is having a hard day.":"{0}は苦しい一日だ。",
+  "It is not going well for {0}.":"{0}はうまくいっていない。",
+  "{0} cannot get into it.":"{0}は試合に入れていない。",
+  "{0} is blowing hard.":"{0}の息が上がっている。",
+  "{0} is starting to tire.":"{0}に疲れが見え始めた。",
+  "{0} looks heavy-legged.":"{0}の足が重い。",
+  "Who do you take aside?":"誰と話しますか？",
+  "Say Nothing":"何も言わない",
 };
 /* ---------- each union's For Grown-Ups ----------
    The union (Settings, src/lang.js) shows its own rules on For Grown-Ups: when contact starts, the heading over the contact Skill Games and
@@ -18272,6 +18784,16 @@ const knockLv = k => (KNOCK.on ? KNOCK : KNOCK_OFF)[k];
 const CALLS = { on:true, call:true, life:0.9, hold:1.0, flash:0.4, beat:80, colour:true, fire:true, lbGap:1.0, release:1.5, fit:true, kicks:true };
 // CALLS_TUNE
 const CALLS_OFF = { call:false, life:0, hold:0, flash:0, beat:0, colour:false, fire:false, lbGap:0, release:0, fit:false, kicks:false };   // b4a25d5's
+/* How often a man near a pass takes it (the owner, 25 Dec 2026, after a game: "There's quite a lot of interceptions in the game I just
+   played."). `share` times every chance in updateBallAir (src/ball.js), a person's side's and the computer's, at every level (Kids to
+   International, cups, club and nation matches, Two Player, AI v AI), so the odds keep their order and about half as many passes are
+   picked off, both ways. A person's side keeps a little more of its own: it picks off twice what the computer does, so the same cut for
+   both took more from it than it gave, and the computer scored more. Never in Skill Games, which keep the odds they were made with. It
+   draws nothing: PICKS off plays exactly as before it. Block's Intercepted, won in the close-up, is your own timing and is not cut.
+   Measured: README.md, Possession calls. */
+const PICKS = { on:true, share:{ person:0.52, cpu:0.42 } };
+// PICKS_TUNE
+const pickShare = t => (PICKS.on && !practice ? PICKS.share[cpuSide(t) ? 'cpu' : 'person'] : 1);   // t: the side of the man who would take it
 const callsLv = k => (CALLS.on ? CALLS : CALLS_OFF)[k];
 const callCol = t => (callsLv('colour') ? t : null);       // a banner's side: its colour, or the old yellow
 const OFF_MARGIN = 0.5;                                    // metres in front of the line before a man is offside: the kick's onside margin (kickBall)
@@ -18644,7 +19166,7 @@ function updateBallAir(dt) {
       if (hyp(q.x-b.x, q.y-b.y) < 1.1 && b.z < 2.3) {         // 2.3m: as high as he can take it (an ordinary pass's arc stays under it: PASS_LEN.top, src/passing.js)
         f.rolled.add(q);
         const pI = ringed(q) ? 0.4 : (cpuSide(q.team) ? diffOf(q.team).cpuIntercept : M.two ? DIFF[levelOf(f.team)].cpuIntercept : 0.18);   // an AI interceptor in two player reads at the passer's level, as the CPU does against a human
-        if (rnd() < pI) { catchBall(q, 'intercept'); return; }
+        if (rnd() < pI*pickShare(q.team)) { catchBall(q, 'intercept'); return; }   // about half as often since 25 Dec 2026 (PICKS, src/calls.js)
       }
     }
     if (u >= 1) resolvePass();
@@ -19423,7 +19945,7 @@ function endHalf() {
     sfx('long');
     if (M.hc && typeof hcLiveMark === 'function') hcLiveMark(0.5);   // a Head Coach Test's checkpoint at half time: half of it gone, whatever the last play's length (src/coach.js)
     if (M.headless) { secondHalf(); return; }
-    M.phase = 'break'; showBreak('half');
+    M.phase = 'break'; showBreak('half'); dayReelPlay();   // the tries so far, by themselves (src/ui-replay.js)
   } else if (M.half === 2 && goldenOn() && M.score[0] === M.score[1]) {
     sfx('long');
     startGolden();                                         // level: sudden death, straight from the hooter
@@ -22881,6 +23403,7 @@ function modelTally(events, win) {
    - Your words move form and mood, never the result directly. The mood's whole part in the side's abilities stays within HC.mood (0.04)
      either way: the squad's form, the carry from your last full-time words (hc.talk.v) and a half-time talk all go through hcBlendOf's
      one clamp.
+   - Both are asked on a pop-up set as a scene, full time only when there is something worth saying (the owner, 25 Dec 2026: src/coach-talk.js).
    - Half time, in a Test you play (Kids too): one of Keep Going, Lift It or Not Good Enough (hcHalfTalk). The score decides which suits
      (hcTalkFit): the right one usually lifts the second half, the wrong one usually costs it, and any of them can backfire. Drawn from the
      fixture's own seed, so the same words in the same Test always land the same way.
@@ -22995,9 +23518,8 @@ const HC_SAY = { praise:K_('Praise'), push:K_('Demand More'), word:K_('A Quiet W
    suits the moment, so every choice can backfire, the right one rarely; salt: each choice's own draw from the fixture's seed. */
 const HC_TALK = { step:0.5, spill:0.25, odds:{ right:[0.6, 0.1], even:[0.3, 0.25], wrong:[0.1, 0.55] },
   salt:{ keep:0x1b873593, lift:0x2c1b3c6d, demand:0x297a2d39, praise:0x5e2d58d9, push:0x6b43a9b5, word:0x165667b1 } };
-const HC_TALK_LINES = { keep:K_('They go back out calm and sure.'), lift:K_('The forwards look fired up.'), demand:K_('That has stung them into life.'),
-  praise:K_('The squad liked hearing that.'), push:K_('They know what is needed next time.'), halfDown:K_('Heads have dropped.'), fullDown:K_('That went down badly with the squad.'),
-  none:K_('It hardly seems to register.'), twice:K_('Praise twice running counts for half.'), wordUp:K_('{0} takes it on board.'), wordDown:K_('It unsettles {0}.'),
+/* What a quiet word's reaction says, and a repeat's note; every other talk's are src/coach-talk.js's. */
+const HC_TALK_LINES = { spill:K_('That went down badly with the squad.'), twice:K_('Praise twice running counts for half.'), wordUp:K_('{0} takes it on board.'), wordDown:K_('It unsettles {0}.'),
   wordNone:K_('{0} just nods.'), wordTwice:K_('A second quiet word in a row counts for half.') };
 let hcHush = false;                                    // Skip Ahead under way: the steps' saves stand down, and it saves once a year
 const hcSave = () => { if (!hcHush) save(); };
@@ -23379,8 +23901,9 @@ function hcRecordResult() {
   if (!hc || !f || !M || !M.hc || M.demo || M.two || practice || M.hc.done || hc.stage !== 'tests' || f.kind !== M.hc.kind || f.round !== M.hc.round) return false;
   M.hc.done = true;
   hc.live = null;                                      // played through: nothing to finish without you
-  hcRecord(hc, f, { us:M.score[0], them:M.score[1], ut:M.tries[0], tt:M.tries[1] }, { s:{ xi:M.hc.ids, c:M.hc.c, k:M.hc.k }, stats:M.pressStats || {}, layer:'play' });
+  hcRecord(hc, f, { us:M.score[0], them:M.score[1], ut:M.tries[0], tt:M.tries[1] }, { s:{ xi:M.hc.ids, c:M.hc.c, k:M.hc.k }, stats:M.pressStats || {}, layer:'play', ht:M.hc.ht || null });
   hcWeekAfter(hc);                                     // both jobs: this Test week's club game plays itself (Club 3)
+  if (hcLast.talk) hcLeftKeep(hc, hcLast, true);       // its Full-Time Talk still to give: a page loaded again asks for it
   save();
   return true;
 }
@@ -23506,11 +24029,11 @@ function hcWorldLineClean(x, hc) {
 /* ---------- Stage 3: your words at half time and full time ---------- */
 /* The job's talk as saved: v the mood your last full-time words set for the next Test (-1 to 1, used by it), last the kind of the last
    full-time words you gave (HC_SAY's; the half-time talk never writes it) and id the man of the last quiet word, so a repeat counts for
-   half. */
+   half. run: results running, up for wins and down for losses, for the full time worth talking about (hcTalkWhy, src/coach-talk.js). */
 function hcTalkClean(t) {
   const T = t && typeof t === 'object' && !Array.isArray(t) ? t : {};
   const last = Object.prototype.hasOwnProperty.call(HC_SAY, T.last) ? T.last : null;
-  return { v:Number.isFinite(T.v) ? clamp(Math.round(T.v*1000)/1000, -1, 1) : 0, last, id:last === 'word' ? hcIntOf(T.id, 1, 1e6) : null };
+  return { v:Number.isFinite(T.v) ? clamp(Math.round(T.v*1000)/1000, -1, 1) : 0, last, id:last === 'word' ? hcIntOf(T.id, 1, 1e6) : null, run:hcIntOf(T.run, -9999, 9999) || 0 };
 }
 const hcTalkV = hc => (hc && hc.talk && Number.isFinite(hc.talk.v) ? hc.talk.v : 0);
 /* How well words suit the moment: 'right', 'even' or 'wrong', by the margin (your side's points less theirs) and, at full time, the result.
@@ -23534,7 +24057,7 @@ function hcTalkDraw(seed, salt, fit, up) {
 /* The half-time talk is open: a Test you are playing (hc.live is this Test), at its half-time break, not yet given. Kids too. */
 function hcHalfTalkOn() {
   const hc = hcJob(), H = M && M.hc, L = hc && hc.live;
-  return !!(H && !H.done && !H.talk && !M.demo && !M.two && !practice && M.phase === 'break' && M.half === 1 && L && L.kind === H.kind && L.round === H.round);
+  return !!(H && !H.done && !H.talk && !H.talked && !M.demo && !M.two && !practice && M.phase === 'break' && M.half === 1 && L && L.kind === H.kind && L.round === H.round);
 }
 /* The half-time talk (id: HC_HALF's). Its mood for the second half: the side's abilities blended again from the seven as they kicked off,
    with the mood moved (half as far for Keep Going straight after praise), the whole of it held within HC.mood. The checkpoint keeps the
@@ -23565,7 +24088,8 @@ function hcHalfTalk(id) {
   save();
   return H.talk;
 }
-/* The full-time words are open: the last Test's card is one you played right through (or watched), and nothing said yet. */
+/* The full-time words are open: the last Test's card is one you played right through (or watched), worth talking about (hcTalkWhy: the owner, 25
+   Dec 2026, "When it matters"; before, after every one), and nothing said yet. */
 const hcCommentOn = () => !practice && !!hcJob() && !!(hcLast && hcLast.talk && !hcLast.talk.said);
 /* Full-time words (kind: HC_SAY's; id: one of the seven, for A Quiet Word). Praise and Demand More set the next Test's mood (hc.talk.v),
    half as far for praise straight after praise. A quiet word moves his form a step, judged on how he played: his count against the seven's
@@ -23599,20 +24123,21 @@ function hcComment(kind, id) {
   if (hcIsClub(hc) && hc.talk.v < 0) hc.talk.v = clubTalkSoft(hc, hc.talk.v);   // a club's media staff (src/club-works.js)
   hc.talk.last = kind;
   C.said = { kind, id:kind === 'word' ? id : null, out, fit, twice, ...(spill ? { spill } : null) };
-  if (hc.leftCard) delete hc.leftCard.talk;            // said once: a page loaded again shows the card without it
+  hcTalkSpent(hc);
   save();
   return C.said;
 }
-/* What a talk's reaction line says (pressLine, shown with pressSay): how it landed, and a repeat's note. half: the half-time talk's. */
-function hcTalkLines(said, half) {
-  if (!said) return [];
-  const name = said.id != null ? hcName(hcMan(hcJob(), said.id)) : '';
-  const first = said.kind === 'word' ? pressLine(said.out > 0 ? HC_TALK_LINES.wordUp : said.out < 0 ? HC_TALK_LINES.wordDown : HC_TALK_LINES.wordNone, name)
-    : pressLine(said.out > 0 ? HC_TALK_LINES[half ? said.id : said.kind] : said.out < 0 ? (half ? HC_TALK_LINES.halfDown : HC_TALK_LINES.fullDown) : HC_TALK_LINES.none);
-  const lines = said.spill ? [first, pressLine(HC_TALK_LINES.fullDown)] : [first];   // a quiet word's backfire the squad felt
-  return said.twice ? [...lines, pressLine(said.kind === 'word' ? HC_TALK_LINES.wordTwice : HC_TALK_LINES.twice)] : lines;
+/* The full-time words given, or Say Nothing pressed: never asked again. A page loaded again shows a card finished without you without them, and
+   not at all one played or watched to the end (kept only for its talk). */
+function hcTalkSpent(hc) {
+  if (!hc || !hc.leftCard) return;
+  if (hc.leftCard.full) delete hc.leftCard; else delete hc.leftCard.talk;
 }
-
+function hcTalkPass() {
+  const C = hcLast && hcLast.talk; if (!hcCommentOn()) return false;
+  C.said = { kind:null }; hcTalkSpent(hcJob()); save();
+  return true;
+}
 /* ---------- a Test left early: finished without you ---------- */
 /* The share of a played Test gone: each half is half of it, its last play past the hooter included (HC_LAST_PLAY), so a quit as the
    hooter goes still leaves that play to be finished; golden point counts as the end of the 80 (its own share is L.g, hcLiveMark).
@@ -23715,12 +24240,14 @@ function hcResolveLive(hc) {
    load finished the match and saved the result, so a page loaded again before Manage was opened (an update, a language picked, a phone short of
    memory) lost the card, and the result was in the book with no word of it. Only what cannot be worked out again is kept: the sides, the
    label and the league are read from the window, still the same one, so they are right in the language it is opened in. talk: the seven and how
-   each played, for the Full-Time Talk of a match you were watching, until you have said something. It goes as the hub opens past it. */
-function hcLeftKeep(hc, card) {
+   each played, for the Full-Time Talk of a match you were watching, until you have said something. It goes as the hub opens past it.
+   full: a match played or watched to the end with its Full-Time Talk still to give (the owner, 25 Dec 2026), kept the same way so that the talk
+   survives a page loaded again, and gone once it is given; its card says nothing of being finished without you. */
+function hcLeftKeep(hc, card, full = false) {
   const C = card.talk, opp = card.sides && card.sides[1];
   if (!opp || typeof opp.id !== 'string') return;
   hc.leftCard = { kind:card.kind, round:card.round, opp:opp.id, home:!!card.home, us:card.us, them:card.them, ut:card.ut, tt:card.tt, res:card.res, by:card.by || null, pom:card.pom || '', pomId:card.pomId ?? null, news:card.news.slice(),
-    ...(card.weekOf ? { week:{ ...card.weekOf } } : null), ...(C ? { talk:C.xi.map(id => [id, (C.perf && C.perf[id]) || 0]) } : null) };
+    ...(card.weekOf ? { week:{ ...card.weekOf } } : null), ...(C ? { talk:C.xi.map(id => [id, (C.perf && C.perf[id]) || 0]), why:C.why } : null), ...(full ? { full:true } : null) };
 }
 /* It as saved, or null: every part checked, a man of the match or of the talk who is not in the pool left out. */
 function hcLeftWeek(w) {                               // both jobs: the week's club game told on it
@@ -23733,8 +24260,10 @@ function hcLeftClean(L, hc) {
   if (round == null || us == null || them == null || ut == null || tt == null || ![-1, 0, 1].includes(L.res)) return null;
   const week = L.kind === 'club' ? null : hcLeftWeek(L.week);
   const talk = Array.isArray(L.talk) ? L.talk.filter(x => Array.isArray(x) && ids.has(x[0]) && Number.isFinite(x[1])).slice(0, HC.xi).map(x => [x[0], clamp(x[1], -999, 999)]) : [];
+  const why = Object.prototype.hasOwnProperty.call(HC_FULL_SCENES, L.why) ? L.why : null, said = talk.length && why;   // a card saved before 25 Dec 2026 has no why: its talk goes with the rule that asked after every match
+  if (L.full === true && !said) return null;
   return { kind:L.kind, round, opp:L.opp, home:L.home === true, us, them, ut, tt, res:L.res, by:['tries', 'toss'].includes(L.by) ? L.by : null, pom:pressClean(L.pom), pomId:ids.has(L.pomId) ? L.pomId : null,
-    news:(Array.isArray(L.news) ? L.news : []).slice(0, HC_NEWS).map(x => pressClean(x)).filter(Boolean), ...(week ? { week } : null), ...(talk.length ? { talk } : null) };
+    news:(Array.isArray(L.news) ? L.news : []).slice(0, HC_NEWS).map(x => pressClean(x)).filter(Boolean), ...(week ? { week } : null), ...(said ? { talk, why } : null), ...(L.full === true ? { full:true } : null) };
 }
 /* The card itself again (hcLast's shape), or null when its match is not in the book any more (a window dropped from a damaged save). */
 function hcLeftCard(hc) {
@@ -23746,8 +24275,8 @@ function hcLeftCard(hc) {
   const label = club ? T_('Round {0} of {1}', L.round + 1, n) : L.kind === 'champ' ? T_('Round {0} of 5', L.round + 1) : L.kind === 'summer' ? T_('Test {0} of {1}', L.round + 1, HC_SUMMER.tests)
     : (typeof cupSay === 'function' ? cupSay : T_)(cupStage(hc.cup, L.round));
   const w = L.week && clubLinked() && clubWorld().byId.has(L.week.opp) ? clubWeekLine({ ...L.week, sides:[clubSide(clubJob), clubTeam(clubJob, L.week.opp)] }) : '';
-  return { kind:L.kind, label, round:L.round, home:L.home, us:L.us, them:L.them, ut:L.ut, tt:L.tt, res:L.res, by:L.by, opp:sides[1].name, sim:true, sides, pom:L.pom || null, pomId:L.pomId, news:L.news.slice(), ...(club ? { league:clubLeague(hc) } : null), ...(w ? { week:w, weekOf:{ ...L.week } } : null), left:true,
-    ...(L.talk ? { talk:{ seed:hcSeedFor(hc, L.kind, L.round), res:L.res, margin:L.us - L.them, xi:L.talk.map(x => x[0]), perf:Object.fromEntries(L.talk), said:null } } : null) };
+  return { kind:L.kind, label, round:L.round, home:L.home, us:L.us, them:L.them, ut:L.ut, tt:L.tt, res:L.res, by:L.by, opp:sides[1].name, sim:true, sides, pom:L.pom || null, pomId:L.pomId, news:L.news.slice(), ...(club ? { league:clubLeague(hc) } : null), ...(w ? { week:w, weekOf:{ ...L.week } } : null), left:!L.full,
+    ...(L.talk ? { talk:{ seed:hcSeedFor(hc, L.kind, L.round), res:L.res, margin:L.us - L.them, xi:L.talk.map(x => x[0]), perf:Object.fromEntries(L.talk), why:L.why, said:null } } : null) };
 }
 /* As the game loads (start, src/boot.js): a Test left when the app closed or crashed is finished now. True when one was, so its card can be
    shown as Manage next opens (hcLeftCard, src/ui-coach.js). */
@@ -23762,6 +24291,7 @@ function hcLiveLoad() {
    the player of the match and the news. o.stats: the played Test's count by shirt (pressCredit), or null for a simmed one. */
 function hcRecord(hc, f, r, o) {
   delete hc.leftCard;                                  // the card of an earlier one left: done with
+  const stake = hcTalkStake(hc, f);                    // what rides on it, before it goes in the book (src/coach-talk.js)
   const home = f.home === f.user, hs = home ? r.us : r.them, as = home ? r.them : r.us, ht = home ? r.ut : r.tt, at = home ? r.tt : r.ut;
   if (f.kind === 'club') clubRecordGame(hc, f, { hs, as, ht, at });   // a club's league game: its table and its next round (src/club.js)
   else if (f.kind === 'champ') {
@@ -23805,9 +24335,11 @@ function hcRecord(hc, f, r, o) {
   const pom = hcPom(hc, men.xi, o.stats, res, f.teams[f.opp].name, o.model);
   if (pom.id != null) hcTally(hcMan(hc, pom.id), [0, 0, 0, 1]);
   hc.talk = hcTalkClean(hc.talk); hc.talk.v = 0;        // your last full-time words were for this Test: used
+  hc.talk.run = res > 0 ? Math.max(0, hc.talk.run) + 1 : res < 0 ? Math.min(0, hc.talk.run) - 1 : 0;
   hcLast = { kind:f.kind, label:f.label, round:f.round, home, us:r.us, them:r.them, ut:r.ut, tt:r.tt, res, by, opp:f.teams[f.opp].name, sim:!o.stats, sides:[f.teams[f.user], f.teams[f.opp]],
     pom:pom.line, pomId:pom.id, news:[...lines.debut, ...lines.knock, ...lines.caps, ...lines.form].slice(0, HC_NEWS), ...(club ? { league:f.league || '' } : null) };
-  if (layer !== 'instant') hcLast.talk = { seed:hcSeedFor(hc, f.kind, f.round), res, margin:r.us - r.them, xi:xi.map(m => m.id), perf, said:null };   // the full-time words are open (hcComment)
+  const why = layer !== 'instant' ? hcTalkWhy(f, r, res, o.ht || hcTalkHalfOf(o.model), stake, hc.talk.run) : null;
+  if (why) hcLast.talk = { seed:hcSeedFor(hc, f.kind, f.round), res, margin:r.us - r.them, xi:xi.map(m => m.id), perf, why, said:null };   // the full-time words are open (hcComment)
   return hcLast;
 }
 /* Each man's count in a played Test (pressCredit: 5 a try, 2 a goal, 1 a tackle) against the seven's mean, by id: how he played, for a quiet
@@ -24377,6 +24909,107 @@ function cleanCoach(c) {
   } catch (e) { return null; }
 }
 /* =========================================================
+   Team talks as a scene (the owner, 25 Dec 2026: "I'd rather that be a question or a scenario more as a pop-out closer to a dilemma than just
+   stuck at the end of the screen with a fairly plain reaction"; and on when, "When it matters"). The pop-up is src/ui-coach-talk.js; what a
+   talk does, its odds, its draw and one a half are still src/coach.js's (hcHalfTalk, hcComment) and Watch's (hcWatchTalk). Here:
+   - the scene: how the match stands at half time (five states, three scenes each), or why the full time is worth talking about;
+   - why (hcTalkWhy): a game for the title or against the drop, a heavy win or loss, a comeback or a lead lost, an upset either way, a third
+     win or loss running. None of them: no talk at all, and nothing lost by it. About one match in three (tools/coach-talks.mjs measures it);
+   - how it landed: what the dressing room does, then one of the seven, each way each talk can go.
+   Which words are drawn from the fixture's own seed, apart from every draw the talk or the match makes.
+   ========================================================= */
+/* big: points for a heavy result; back: behind (or ahead) by at half time and turned round; gap: how far apart on the cards for an upset; run: results
+   running. A club's division is closer than the nations are, so less makes a game stand out there: each about one in three. */
+const HC_WHY = { nation:{ big:31, back:8, gap:7 }, club:{ big:19, back:5, gap:4 }, run:3 };
+const HC_HALF_SCENES = {
+  up2:[K_('A big lead, and some of them think it is won.'), K_('Well clear, and the dressing room is loud.'), K_('Miles in front. The laughing has started early.')],
+  up:[K_('In front, and breathing hard.'), K_('A lead to look after, and nobody will sit down.'), K_('Ahead at the break. Is it enough?')],
+  level:[K_('All square. It could go either way.'), K_('Nothing in it, and the room has gone quiet.'), K_('Level at the break. They are all looking at you.')],
+  down:[K_('Behind, but only just. Every face turns to you.'), K_('One score in it, and they know it.'), K_('A step behind. Somebody kicks a bottle.')],
+  down2:[K_('Well behind, and the heads have dropped.'), K_('It is getting away from them. Nobody speaks.'), K_('A long way back from here, and they feel it.')],
+};
+const HC_FULL_SCENES = {
+  title:[K_('The game for the title, and you won it.')], titleNot:[K_('The game for the title, and it got away.')],
+  safe:[K_('A fight against the drop, and they stood up to it.')], safeNot:[K_('A fight against the drop, and it went wrong.')],
+  bigWin:[K_('Everything came off today. The room is bouncing.'), K_('They ran away with it. The music is on already.')],
+  bigLoss:[K_('A heavy defeat. Nobody looks up.'), K_('That hurt. Boots hit the floor one by one.')],
+  back:[K_('Behind at the break, winners at the end.'), K_('They were beaten at half time. Look at them now.')],
+  lost:[K_('Ahead at the break, and it slipped away.'), K_('They had it won, and they know it.')],
+  upset:[K_('Nobody gave you a chance today. You won.'), K_('You beat a better side. They can hardly believe it.')],
+  shock:[K_('Beaten by a side you should beat.'), K_('That was meant to be a win.')],
+  run:[K_('Three wins running. They feel they cannot lose.'), K_('Another win. That makes three.')],
+  slump:[K_('Three defeats running. The doubts are in the room.'), K_('Another defeat. That makes three.')],
+};
+/* What each choice sounds like, under its name. */
+const HC_TALK_SAY = { keep:K_('“More of the same.”'), lift:K_('“Heads up. Go and get it.”'), demand:K_('“I expect more than that.”'),
+  praise:K_('“I liked a lot of that.”'), push:K_('“We can be better than that.”'), word:K_('Take one player aside.') };
+/* How it landed: [up, nothing, down] by choice; a quiet word's own are HC_TALK_LINES' (src/coach.js). */
+const HC_TALK_ROOM = {
+  keep:[K_('They nod, drink up and go back out calm.'), K_('They nod. Hard to say if it went in.'), K_('It falls flat. The edge has gone.')],
+  lift:[K_('Fists on the door. They cannot wait to get out.'), K_('A few claps, then quiet.'), K_('Too much noise. They go back out tense.')],
+  demand:[K_('That stings. They are up before you finish.'), K_('Blank faces. They have heard it before.'), K_('Heads drop. Nobody looks at you.')],
+  praise:[K_('Big smiles. They liked hearing that.'), K_('A few nods. They are packing their bags.'), K_('They look at each other. Nobody believes it.')],
+  push:[K_('They know what is needed next time.'), K_('They hear it. Nothing much changes.'), K_('That went down badly. The room goes cold.')],
+};
+const HC_TALK_ONE = [
+  [K_('{0} is up first, clapping.'), K_('{0} gets the others going.'), K_('{0} slaps the ball and grins.')],
+  [K_('{0} shrugs and ties a boot.'), K_('{0} looks at the clock.'), K_('{0} says nothing.')],
+  [K_('{0} turns away.'), K_('{0} mutters to the next seat.'), K_('{0} will not meet your eye.')],
+];
+const hcTalkState = margin => (margin >= 15 ? 'up2' : margin > 0 ? 'up' : !margin ? 'level' : margin >= -7 ? 'down' : 'down2');
+/* One of a list, by the fixture's seed and a salt: its own stream, so no draw of the talk's or the match's moves. */
+const hcTalkPick = (list, seed, salt) => list[Math.floor(hcRng(((seed >>> 0) ^ salt) >>> 0)()*list.length)];
+/* The scene: half, the margin at half time; else why the full time is worth it. */
+const hcTalkScene = (half, margin, why, seed) => hcTalkPick(half ? HC_HALF_SCENES[hcTalkState(margin)] : HC_FULL_SCENES[why] || HC_FULL_SCENES.run, seed, half ? 0x4f1bbcdc : 0x1ce4e5b9);
+/* The two lines after a pick (pressLine, shown with pressSay): the dressing room, then one of the seven (men: their names), and a repeat's
+   note or the squad feeling a quiet word gone wrong. said: hcHalfTalk's, hcWatchTalk's or hcComment's. */
+function hcTalkLines(said, half, seed = 0, men = null) {
+  if (!said) return [];
+  if (said.kind === 'word' && !half) {
+    const L = HC_TALK_LINES, name = hcName(hcMan(hcJob(), said.id));
+    return [pressLine(said.out > 0 ? L.wordUp : said.out < 0 ? L.wordDown : L.wordNone, name), ...(said.spill ? [pressLine(L.spill)] : []), ...(said.twice ? [pressLine(L.wordTwice)] : [])];
+  }
+  const at = said.out > 0 ? 0 : said.out < 0 ? 2 : 1, room = HC_TALK_ROOM[half ? said.id : said.kind]; if (!room) return [];
+  const who = men && men.length ? hcTalkPick(men, seed, 0x6c62272e) : '';
+  return [pressLine(room[at]), ...(who ? [pressLine(hcTalkPick(HC_TALK_ONE[at], seed, 0x2f0b4c47), who)] : []), ...(said.twice ? [pressLine(HC_TALK_LINES.twice)] : [])];
+}
+
+/* ---------- is full time worth talking about? ---------- */
+/* Before the result goes in: what rides on the game. 'title': a World Cup final, or the last round with first place still yours to win or to
+   lose; 'safe': a club's last round with the drop still open for you either way. Else null. */
+function hcTalkStake(hc, f) {
+  if (!hc || !f || f.kind === 'summer') return null;
+  if (f.kind === 'world') { const K = careerCups(), x = K && hc.cup ? K.cupFixture(hc.cup) : null; return x && x.ko && x.label === 'Final' ? 'title' : null; }
+  const MOST = 5, open = (t, i) => (i === 0 ? t[1] && t[1].Pts + MOST >= t[0].Pts : t[i].Pts + MOST >= t[0].Pts);   // a win and a bonus point
+  if (f.kind === 'champ') {
+    if (f.round < 4) return null;
+    const t = standings(hc.season), i = t.findIndex(r => r.i === hc.season.user); return i >= 0 && open(t, i) ? 'title' : null;
+  }
+  const d = clubYour(hc), n = clubFixtures(hc, d).length; if (d < 0 || f.round < n - 1) return null;
+  const t = clubTable(hc, d, n - 1), i = t.findIndex(r => r.id === hc.id), line = t.length - CLUB.down; if (i < 0) return null;   // the last place that stays up is line - 1
+  if (open(t, i)) return 'title';
+  if (d < 1 || line < 1) return null;                    // the bottom division: nowhere to drop to
+  return (i >= line ? t[i].Pts + MOST >= t[line - 1].Pts : t[line].Pts + MOST >= t[i].Pts) ? 'safe' : null;
+}
+/* After it: why this full time is worth a talk (HC_FULL_SCENES' kinds), or null. ht: the score at half time, yours first (null: not known);
+   run: results running, the one just played counted (3: a third win; -3: a third loss). */
+function hcTalkWhy(f, r, res, ht, stake, run) {
+  const W = f.kind === 'club' ? HC_WHY.club : HC_WHY.nation, m = r.us - r.them, was = ht ? ht[0] - ht[1] : 0, gap = overallOf(f.teams[f.user]) - overallOf(f.teams[f.opp]);
+  if (stake && res) return stake + (res > 0 ? '' : 'Not');
+  if (m >= W.big) return 'bigWin';
+  if (m <= -W.big) return 'bigLoss';
+  if (res > 0 && was <= -W.back) return 'back';
+  if (res < 0 && was >= W.back) return 'lost';
+  if (res > 0 && gap <= -W.gap) return 'upset';
+  if (res < 0 && gap >= W.gap) return 'shock';
+  return run === HC_WHY.run ? 'run' : run === -HC_WHY.run ? 'slump' : null;
+}
+/* The score at half time in a match the model played, yours first. */
+function hcTalkHalfOf(model) {
+  const i = model && model.events ? model.events.findIndex(e => e.k === 'half') : -1;
+  return i >= 0 ? hcWatchView(model.events, i + 1).score : null;
+}
+/* =========================================================
    Head Coach v2 Stage 5: Watch (the owner's decisions of 21 Dec 2026; docs/head-coach/Club mode plan.md, "PR 3: Stage 5, Watch", and
    Head Coach v2 design.md, 1.3). The rules here, the screen in src/ui-coach-watch.js; nothing here draws a random number except the match
    model's own stream (hcRng) and the talks' own draws (hcTalkDraw), as Play's.
@@ -24517,7 +25150,7 @@ function hcWatchResolve(hc = hcJob(), left = false) {
   });
   if (left) card.left = true;
   hcWeekAfter(hc);                                     // both jobs: this Test week's club game plays itself (Club 3)
-  if (left) hcLeftKeep(hc, card);                      // its card kept until it has been seen (src/coach.js)
+  if (left || card.talk) hcLeftKeep(hc, card, !left);  // its card kept until it has been seen, or its Full-Time Talk given (src/coach.js)
   save();
   return card;
 }
@@ -24598,6 +25231,82 @@ function hcWatchRating(d) {
   if (!d) return 6;
   const pts = 5*d.tries + 2*d.goals + d.tackles + 2*d.breaks + 2*d.turnovers + d.metres/15 - 2*d.errors;
   return Math.round(10*clamp(5.5 + pts/6, 4, 9.5))/10;
+}
+/* =========================================================
+   Watch's live text (the owner, 25 Dec 2026: "I expected to see commentary pop up at the bottom, a bit like the old Championship Manager used
+   to do ... hinting at success that the team is having tactically, what's working, what isn't, players that are doing well, players that
+   aren't, to give me a hint towards what I should be thinking about"). Under the pitch, in place of the bare ticker: a line for
+   what happens, with the player's name, and between them a hint. src/ui-coach-watch.js shows them (hwLive); here are the words and what is
+   true to say.
+   - Every hint is read from the events shown so far (hcWatchView, the panel's own numbers) and the seven's stamina: never from an event to
+     come, and never against the panel (a battle is won here when it says Winning there). It is taken down as soon as it is no longer so.
+   - Nothing here draws a random number or touches the match: the wording goes round by the fixture's seed and how often it has been needed.
+   ========================================================= */
+const HC_LIVE = {
+  ko:[K_('{0} gets it under way.'), K_('{0} kicks off, high and deep.'), K_('Up it goes from {0}.')],
+  carry:[K_('{0} takes it into contact.'), K_('{0} carries hard.'), K_('{0} has the ball and runs straight.')],
+  good:[K_('{0} makes good ground.'), K_('{0} is pushing forward.'), K_('{0} drives on, and on.')],
+  back:[K_('{0} is stopped dead.'), K_('{0} gets nowhere.'), K_('Big hit on {0}. Nothing gained.')],
+  break:[K_('{0} breaks the line!'), K_('{0} is through a gap!'), K_('{0} is away!')],
+  error:[K_('{0} knocks it on.'), K_('{0} drops it.'), K_('The ball spills from {0}.')],
+  turnover:[K_('{0} steals the ball!'), K_('{0} wins it back!'), K_('Turnover! {0} has it.')],
+  kick:[K_('{0} kicks for territory.'), K_('{0} puts boot to ball.'), K_('{0} sends it up the field.')],
+  penalty:[K_('Penalty to {0}.'), K_('The whistle goes. Penalty, {0}.'), K_('A penalty, and it goes to {0}.')],
+  try:[K_('{0} scores!'), K_('{0} is over the line!'), K_('{0} gets it down!')],
+  over:[K_('{0} knocks it over.'), K_('{0} makes no mistake with the kick.'), K_('Straight between the posts from {0}.')],
+  wide:[K_('{0} pulls it wide.'), K_('{0} misses the kick.'), K_('It drifts past the post from {0}.')],
+};
+/* How each hint reads: the battles (up: the panel says Winning; down: Losing), the plan ({0}, its name), the play's end of the field, and one
+   of your seven ({0}): having a good game or a poor one by the panel's own rating, or tiring. */
+const HC_HINTS = {
+  front:{ up:[K_('We are on top up front.'), K_('Our forwards are winning the collisions.'), K_('Their forwards cannot live with ours.')], down:[K_('We are losing it up front.'), K_('Their forwards are bossing ours.'), K_('Up front we are second best.')] },
+  halves:{ up:[K_('Our halves are running the game.'), K_('Our halves have time on the ball.'), K_('We are winning it at half-back.')], down:[K_('Their halves are running the game.'), K_('Our halves are under pressure.'), K_('We are losing it at half-back.')] },
+  wide:{ up:[K_('There is space out wide, and we are finding it.'), K_('We have the beating of them out wide.'), K_('Our backs look dangerous.')], down:[K_('They are getting round us out wide.'), K_('We are being beaten out wide.'), K_('Their backs look dangerous.')] },
+  plan:{ up:[K_('{0} is paying off.##a plan'), K_('{0} is working. Stick with it.##a plan'), K_('They have no answer to {0}.##a plan')], down:[K_('{0} is not working yet.##a plan'), K_('{0} is getting us nowhere.##a plan'), K_('They have worked out {0}.##a plan')] },
+  field:{ up:[K_('We are camped in their half.'), K_('All the play is at their end.'), K_('We have them pinned back.')], down:[K_('We cannot get out of our half.'), K_('All the play is at our end.'), K_('They have us pinned back.')] },
+  man:{ up:[K_('{0} is having a fine game.'), K_('{0} is everywhere today.'), K_('Get the ball to {0}.')], down:[K_('{0} is having a hard day.'), K_('It is not going well for {0}.'), K_('{0} cannot get into it.')] },
+  tired:{ down:[K_('{0} is blowing hard.'), K_('{0} is starting to tire.'), K_('{0} looks heavy-legged.')] },
+};
+/* good, back: a carry's metres; the hints: events before the first, and since a plan came in; the plan's mean momentum; the share of the play at one
+   end, and how much play first; a good rating and a poor one (hcWatchRating, 4 to 9.5); how much faster than the seven's mean a man tires, and
+   how far into a half before it tells. */
+const HC_LIVE_AT = { good:8, back:0, first:8, plan:10, planMom:0.15, field:64, spots:12, fine:7.5, poor:5, tire:1.12, late:0.55 };
+/* The kind of line an event has (HC_LIVE's), or null for one that says nothing by itself (a set piece: the whistle before it has said it). */
+function hcLiveKind(e) {
+  if (!e) return null;
+  if (e.k === 'tackle') return (e.m || 0) >= HC_LIVE_AT.good ? 'good' : (e.m || 0) <= HC_LIVE_AT.back ? 'back' : 'carry';
+  if (e.k === 'tap') return 'carry';
+  if (e.k === 'touch' || e.k === 'out') return 'kick';
+  if (e.k === 'conv' || e.k === 'goal') return 'over';
+  if (e.k === 'miss') return 'wide';
+  return HC_LIVE[e.k] ? e.k : null;
+}
+/* How fast each of the seven tires against the seven's mean, by shirt, from what the match model tires them by (hcmFit, src/coach-model.js):
+   stamina, Engine and starts in a row. men: the seven; kids: nobody's starts count. */
+function hcLiveTire(men, kids) {
+  if (!men || men.length < HC.xi || men.some(m => !m)) return null;
+  const S = hcmSide({ men, row:Object.fromEntries(HC_KEYS.map(k => [k, 3])), kids });
+  const t = men.map((m, i) => clamp(1 + (3 - hcManAbility(m, i + 1, 'stamina'))*HCM.tire.stam, 0.3, 2)*(S.engine[i] ? HCM.tire.engine : 1)*S.load[i]), mean = t.reduce((a, v) => a + v, 0)/t.length;
+  return t.map(v => v/mean);
+}
+/* The hints that are true now, each { key, id, to, n? }: key its own (a battle and which way), id and to its words in HC_HINTS, n the shirt it
+   names. v: hcWatchView's, up to the at-th event; o: { from (the event the plan came in at; null: no plan to speak of, Kids), tire }. */
+function hcLiveHints(events, at, v, o = {}) {
+  const A = HC_LIVE_AT, out = [], add = (id, to, n) => out.push({ key:id + ' ' + to + (n ? ' ' + n : ''), id, to, ...(n ? { n } : null) });
+  if (at < A.first) return out;
+  HC_WATCH_UNITS.forEach((u, i) => { const s = v.battles[i].state; if (s !== 'even') add(u.id, s); });
+  if (o.from != null && at - o.from >= A.plan) {       // whether the plan is working: which way the game has gone since it came in, and still goes
+    const since = v.line.slice(o.from), mean = since.reduce((a, q) => a + q[1], 0)/since.length;
+    if (Math.abs(mean) >= A.planMom && mean*v.mom > 0) add('plan', mean > 0 ? 'up' : 'down');
+  }
+  if (v.spots >= A.spots && Math.max(...v.territory) >= A.field) add('field', v.territory[0] > v.territory[1] ? 'up' : 'down');
+  const rate = Array.from({ length:HC.xi }, (_, i) => hcWatchRating(v.deeds['0-' + (i + 1)]));
+  const best = rate.indexOf(Math.max(...rate)), worst = rate.indexOf(Math.min(...rate));
+  if (rate[best] >= A.fine) add('man', 'up', best + 1);
+  if (rate[worst] <= A.poor) add('man', 'down', worst + 1);
+  const last = at ? events[at - 1] : null, into = last ? (hcWatchClock(last).mins % 40)/40 : 0;
+  if (o.tire && last && last.h <= 2 && into >= A.late) { const w = o.tire.indexOf(Math.max(...o.tire)); if (o.tire[w] >= A.tire) add('tired', 'down', w + 1); }
+  return out;
 }
 /* =========================================================
    Club mode, Club 1: the league engine (the plan's PR 6 in docs/head-coach/, as the owner's decisions of 21 Dec 2026 amend it). Headless:
@@ -27887,16 +28596,17 @@ function lockerMatch() {
   lockerFrom();
   const me = lockerSide(), op = 1 - me, S = M.stats, k = M.lk || { drops:[0, 0], hits:[0, 0], ht:null };
   matchBests(me,k);
-  const won = M.score[me] > M.score[op];
+  const mine = M.skipped || { tries:M.tries[me], goals:S.conv.made[me] + S.pen.made[me], hits:S['dom' + me] || 0, fires:S['fire' + me] || 0 };   // skipped to full time: only what you had done yourself (src/skip-time.js)
+  const won = !M.skipped && M.score[me] > M.score[op];     // and no feat that needs the result, which the computer finished
   const done = {
-    hat: M.tries[me] >= 3,
-    sharp: S.conv.made[me] + S.pen.made[me] + k.drops[me] >= 3,   // conversions, penalty goals and drop goals
-    hit: (S['dom' + me] || 0) + k.hits[me] >= 3,                  // Big Hits in open play and in a Tackle duel
+    hat: mine.tries >= 3,
+    sharp: mine.goals + k.drops[me] >= 3,   // conversions, penalty goals and drop goals
+    hit: mine.hits + k.hits[me] >= 3,                  // Big Hits in open play and in a Tackle duel
     clean: won && M.tries[op] === 0,
     golden: won && !!M.golden,
     comeback: won && !!k.ht && k.ht[me] < k.ht[op],
     drop: k.drops[me] >= 1,
-    fire: (S['fire' + me] || 0) >= 2,
+    fire: mine.fires >= 2,
   };
   const ids = Object.keys(done).filter(id => done[id]);
   for (const id of ids) lockerAdd(id);
@@ -27911,6 +28621,7 @@ function lockerEvent(id) {
   const f = LOCKER_EVENTS[id];
   if (f) { lockerHeard.push(id); if (lockerHeard.length > 20) lockerHeard.shift(); }
   if (!f || practice) return false;
+  if (M && M.skipped && !M.skipped.ahead) return false;    // skipped to full time without the lead: the computer won it (src/skip-time.js)
   if (M && M.arcade && !M.demo && !M.auto) { lockerFrom(); const ev = M.lockerEv || (M.lockerEv = []); if (ev.includes(f)) return false; ev.push(f); }   // once a match for one medal
   lockerAdd(f);
   save();
@@ -28083,19 +28794,19 @@ function measureCarry(p,x){
 }
 function matchBests(me,k){
   const before=ACH.filter(a=>!earned(a)),them=1-me;
-  const personal=M.careerPro && M.careerDeeds;
+  const personal=M.careerPro && M.careerDeeds,skipped=M.skipped;   // skipped to full time: your own part of it, and no record that needs the result (src/skip-time.js)
   personalBest('carry',M.longestRun);
-  personalBest('tries',personal?personal.tries:M.tries[me]);
-  personalBest('tackles',personal?personal.tackles:M.stats.tk?.made?.[me]);
+  personalBest('tries',personal?personal.tries:skipped?skipped.tries:M.tries[me]);
+  personalBest('tackles',personal?personal.tackles:skipped?skipped.tackles:M.stats.tk?.made?.[me]);
   if(M.career){
     careerBests(career);
     if([1,3].includes(M.careerP?.n) && M.careerDeeds?.tries>=3)personalBest('secret1',1);
   }
-  if(M.score[me]===M.score[them]){
+  if(!skipped && M.score[me]===M.score[them]){
     if(M.score[me]===0)personalBest('secret2',1);
     if(M.score[me]===7)personalBest('secret3',1);
   }
-  if(M.score[me]===3 && M.score[them]===0 && k.drops[me]===1)personalBest('secret4',1);
+  if(!skipped && M.score[me]===3 && M.score[them]===0 && k.drops[me]===1)personalBest('secret4',1);
   M.newAwards=before.filter(earned);
 }
 function awardPanel(el){
@@ -34182,7 +34893,7 @@ function selectedReplayEnd() {
    observers decides a result or advances the match clock. */
 function selectedPlayCue(id) {
   const d = dayCurrent();
-  if (d && !d.intro && !d.watch && !M.auto && !M.over && !M.paused && !M.tut &&
+  if (d && !d.intro && !d.watch && !M.skip && !M.auto && !M.over && !M.paused && !M.tut &&
       !document.hidden && settings.commentary && settings.sound) selectedCue(id);
 }
 function selectedRuckOut(s) {
@@ -34442,7 +35153,7 @@ let dayState = null, dayPack = null;
 // Lines heard only once per fixture can still vary across a rematch.
 // Keep this on the page, never in a saved game or the simulation's RNG.
 const dayRematch = {welcome:0,dry:0,rain:0,night:0,close:0};
-const dayCurrent = () => dayState && dayState.match === M && !practice && !M.demo && !M.headless ? dayState : null;
+const dayCurrent = () => dayState && dayState.match === M && !practice && !M.demo && (!M.headless || M.skip) ? dayState : null;   // M.skip: Skip to Full Time plays on out of sight, and its tries are still filmed (src/skip-time.js)
 const dayIntroOn = () => !!(dayCurrent() && dayState.intro > 0 && !M.paused);
 
 function matchConditions() {
@@ -34478,6 +35189,7 @@ function daySkipIntro() {
   document.body?.classList?.remove('md-intro');
 }
 function matchdayPause() {
+  if (dayState?.watch?.live) dayStopReplay();              // a try being replayed: the pause ends it, and Resume goes to the conversion
   daySkipIntro(); daySilence();
   if (dayState) dayState.lastCall = Math.max(dayState.lastCall, dayState.now - DAY_TUNE.callGap + 0.65);
 }
@@ -34654,7 +35366,7 @@ function dayCaption(id,d,said) {   // said: the line already in the game's langu
 }
 function matchdayEvent(kind, team = 0) {
   const d = dayCurrent();
-  if (!d || M.paused || M.tut || document.hidden) return;
+  if (!d || M.skip || M.paused || M.tut || document.hidden) return;
   let id = kind, delay = 0, priority = 1;
   const margin = Math.abs(M.score[0] - M.score[1]);
   if (kind === 'try') {
@@ -36883,10 +37595,14 @@ function g3Show(box, o) {
     return true;
   } catch (e) { return g3Fail(e); }
 }
-/* Highlights. Keep four seconds of open play and at most four finishes on the matchday
+/* Highlights. Keep four seconds of open play and every try of the match (DAY_REEL) on the matchday
    director. No screen recording, sound, save data or simulation rewind. A frame contains
    the ball and eight floats per runner, indexed by the match's fixed player order. */
 const DAY_FILM = { hz:15, count:60, stride:8 };
+/* The owner, 25 Dec 2026: "all tries at half time and full time". Until then the reel held the best four clips of any kind. Every filmed
+   try stays now (up to `tries`, about 30 KB each, the oldest going first), and beside them the best `others`, goals and cover tackles. */
+const DAY_REEL = { tries:24, others:3 };
+const dayIsTry = c => !c.kick && !c.tackle;
 
 function dayRecord(dt) {
   const d = dayCurrent();
@@ -36947,7 +37663,7 @@ function dayScoreReplay(team) {
   const d = dayCurrent();
   if (!d) return;
   const take = d.rolling;
-  d.lastTry = d.rolling = null;
+  d.lastTry = d.rolling = d.tryDue = null;
   if (!take || M.phase !== 'play' || M.cut || !take.frames.length) return;
   const frames = take.frames;
   // The scoring step runs before this display frame's clock. Capture the carrier now,
@@ -36960,6 +37676,7 @@ function dayScoreReplay(team) {
   d.lastTry.number = M.tries[0]+M.tries[1];
   d.lastTry.booth = boothTryRead(frames,team);
   dayChooseHighlight(d, d.lastTry);
+  if (settings.presentation && isHuman(team)) d.tryDue = d.lastTry;   // your own try, either player's in Two Player: replayed before the conversion (dayTryDue, src/ui-replay.js)
 }
 
 function dayFieldShot(take, team) {
@@ -37056,22 +37773,12 @@ function dayGoalReplay(g) {
 }
 
 function dayStoreHighlight(d,shot) {
-  // Always offer the latest eligible try. Keep the best three others in order,
-  // with a preference for both sides appearing. On a tie retire the oldest.
   const reel = d.reel ||= [];
   reel.push(shot);
-  if (reel.length > 4) {
-    let drop = 0, min = Infinity, latest;
-    for (const clip of reel) if (!clip.kick && !clip.tackle) latest = clip;
-    for (let i=0; i<reel.length; i++) {
-      const clip = reel[i];
-      if (clip === latest) continue;
-      const only = !reel.some(s => s !== clip && (s.credit ?? s.team) === (clip.credit ?? clip.team));
-      const rank = clip.rank + (only ? 4 : 0);
-      if (rank < min) { min = rank; drop = i; }
-    }
-    reel.splice(drop,1);
-  }
+  if (reel.filter(dayIsTry).length > DAY_REEL.tries) reel.splice(reel.findIndex(dayIsTry),1);
+  const rest = reel.filter(c => !dayIsTry(c));
+  if (rest.length > DAY_REEL.others)                       // the least of the others goes, the oldest on a tie
+    reel.splice(reel.indexOf(rest.reduce((low,c) => c.rank < low.rank ? c : low)),1);
   d.reelAt = reel.length-1;
 }
 
@@ -37105,8 +37812,9 @@ function dayChosenTake() {
   return d?.reel && M.phase === 'break' ? d.reel[d.watch?.at ?? d.reelAt] : d?.lastTry;
 }
 const dayReplayReady = () => !!dayChosenTake();
-function dayReplayDuration(shot = dayChosenTake()) {
+function dayReplayDuration(shot = dayChosenTake(), live = false) {
   if (!shot) return 0;
+  if (live) return clamp(shot.span*1.25, 1.6, 5);          // before the conversion, a little brisker and with no commentary of its own
   const normal = clamp(shot.span*1.5, 1.6, 6);
   if (!shot.booth || !settings.sound || !settings.commentary) return normal;
   const pair = typeof selectedDuration === 'function' && selectedDuration(shot.booth);
@@ -37380,7 +38088,15 @@ function dayScene(shot, cam, t, index, sub) {
   return true;
 }
 /* The break stays open behind the replay. No result is recorded twice and no
-   live input or match time passes while the camera is running. */
+   live input or match time passes while the camera is running.
+   Two of them start by themselves (the owner, 25 Dec 2026: "when scoring a try, that should play the replay there and then, with the option to
+   skip"; "at the end of half, end of game, it should automatically just play the highlights and again give the option to skip"; "all tries"):
+   - live: your own try, a moment after it is given and before its conversion (dayTryDue, from the frame loop). The world holds.
+   - auto: at half time and full time every filmed try of both sides so far, in order, then the screen (dayReelPlay). At full time that is
+     the whole match, not the second half alone: he asked for all of them. No tries, or none filmed: straight to the screen.
+   Neither plays in Practice, Skill Games, the demo or AI v AI (dayCurrent), nor after Skip to Full Time (src/skip-time.js). Skip ends the
+   lot. In the first `grace` seconds a key or a controller's button is one still being pressed from the play, and does not skip. */
+const DAY_SHOW = { at:0.7, after:0.1, grace:0.4 };         // at, after: match seconds left of the try's moment (1.9, scoreTry) when its replay starts, and when it hands back
 const dayWatching = () => !!dayCurrent()?.watch;
 // A clip keeps its words in English (try-replay.js, booth-replays.js); they are put into the language here, as they are shown.
 const dayClipPeriod = c => c.period === 'ET' ? T_('ET##extra time, short') : /^H\d$/.test(c.period) ? T_('H{0}##half of the match, short: H1, H2', c.period.slice(1)) : c.period;
@@ -37406,14 +38122,43 @@ function dayStartReplay(all = false) {
   const d = dayCurrent();
   if (dayWatching() || !d?.reel?.length || M.phase !== 'break' || $('m-break').hidden) return;
   daySilence();
-  const at = all ? 0 : d.reelAt;
-  d.watch = { t:0, at, all, length:dayReplayDuration(d.reel[at]), pad:!!focusEl };
+  dayShowReplay({ list:all ? d.reel.map((c,i) => i) : [d.reelAt], all });
+}
+function dayShowReplay(watch) {                            // list: the clips to show, by their place in the reel
+  const d = dayCurrent(), at = watch.list[0];
+  d.watch = { t:0, n:0, at, pad:!!focusEl, ...watch, length:dayReplayDuration(d.reel[at],watch.live) };
   setFocus(null);
-  $('m-break').inert = true;
+  if (!watch.live) $('m-break').inert = true;
   document.body?.classList?.add('md-watching');
   const close = $('md-replay-close');
+  close.textContent = watch.live || watch.auto ? T_('Skip') : T_('Back to score');
   close.hidden = false;
   close.focus?.({preventScroll:true});
+}
+function dayReelPlay() {                                   // half time or full time has just come up (endHalf, finishMatch)
+  const d = dayCurrent();
+  if (!d || dayWatching() || !settings.presentation || M.phase !== 'break' || $('m-break').hidden || document.hidden) return false;
+  const list = (d.reel || []).flatMap((c,i) => dayIsTry(c) ? [i] : []);
+  if (!list.length) return false;
+  daySilence();                                            // the half's own call waits for the screen (dayStopReplay)
+  dayShowReplay({ list, all:true, auto:true });
+  return true;
+}
+function dayTryDue() {                                     // your try's replay, once its moment has been seen
+  const d = dayCurrent(), clip = d?.tryDue, s = M?.set;
+  if (!clip) return false;
+  if (M.phase !== 'set' || s?.kind !== 'try' || clip !== d.lastTry) { d.tryDue = null; return false; }
+  if (s.t > DAY_SHOW.at || M.paused || M.tut || document.hidden) return false;
+  d.tryDue = null;
+  const at = d.reel.indexOf(clip);
+  if (at < 0) return false;
+  dayShowReplay({ list:[at], live:true });                 // the commentary on the try goes on over it
+  return true;
+}
+function daySkipReplay() {                                 // a key or a controller's button
+  const w = dayState?.watch;
+  if (w && (w.live || w.auto) && w.t < DAY_SHOW.grace) return;
+  dayStopReplay();
 }
 function dayStopReplay() {
   const shot = dayState?.watch;
@@ -37423,8 +38168,15 @@ function dayStopReplay() {
   r3Rest();
   document.body?.classList?.remove('md-watching');
   $('md-replay-close').hidden = true;
+  if (shot.live) {                                         // back to the try, and on to its conversion
+    for (const inp of inputs) { inp.aPressed = inp.bPressed = inp.cPressed = false; inp.flick = 0; inp.pk = inp.gest = null; }   // the press that skipped it is no pass
+    if (M?.set?.kind === 'try') M.set.t = Math.min(M.set.t,DAY_SHOW.after);
+    return;
+  }
   $('m-break').inert = false;
+  if (typeof tapUp === 'function') tapUp($('m-break'));     // the screen is new under the finger: a second tap on Skip never presses Second Half (src/career-life.js)
   if (!$('m-break').hidden && dayCurrent()) {
+    if (shot.auto) { matchdayEvent(breakKind); if (!shot.pad && lastPress === 'key') $('br-go').focus?.({preventScroll:true}); return; }   // the reel held the half's call back
     const origin = $(shot.all ? 'br-reel-all' : 'br-replay');
     if (shot.pad) setFocus(origin);
     else origin.focus?.({preventScroll:true});
@@ -37432,7 +38184,7 @@ function dayStopReplay() {
 }
 function dayWatchFrame(dt) {
   const d = dayCurrent(), shot = d?.watch;
-  if (!shot || M.phase !== 'break' || $('m-break').hidden) { dayStopReplay(); return; }
+  if (!shot || (shot.live ? M.phase !== 'set' : M.phase !== 'break' || $('m-break').hidden)) { dayStopReplay(); return; }
   const progress = clamp(shot.t/shot.length,0,1);
   const clip = d.reel[shot.at];
   if (!dayDrawReplay(progress,clip)) { dayStopReplay(); return; }
@@ -37440,7 +38192,7 @@ function dayWatchFrame(dt) {
     shot.started = true;
     // Two recorded exchanges refer to male players. Use the actual fixture.
     const eligible = !['35','36'].includes(clip.booth) || M.nat.every(t => teamSide(t) === 0);
-    if (eligible && clip.booth && settings.sound && settings.commentary && typeof selectedReplay === 'function') {
+    if (eligible && !shot.live && clip.booth && settings.sound && settings.commentary && typeof selectedReplay === 'function') {
       shot.voice = clip.booth;
       selectedReplay(clip.booth);
     }
@@ -37449,33 +38201,35 @@ function dayWatchFrame(dt) {
   const x = Math.max(w*0.07,30), y = h*0.055;
   ctx.save();
   ctx.setTransform(V.dpr,0,0,V.dpr,0,0);
-  ctx.fillStyle = '#071715e8'; ctx.fillRect(x,y,9.1*s,1.85*s);
-  ctx.fillStyle = '#ffcf3d'; ctx.fillRect(x,y,5.1*s,1.85*s);
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  // the yellow tab says Highlights in the reel that plays itself, and is as wide as that word needs; Replay's is as it always was
   ctx.font = '700 '+s+'px "Atkinson Hyperlegible",sans-serif';
-  ctx.fillStyle = '#0a1c19'; ctx.fillText(T_('REPLAY'),x+2.55*s,y+0.94*s,4.3*s);
-  ctx.fillStyle = '#fff9e9'; ctx.fillText(M.nat[clip.credit ?? clip.team].id,x+7.1*s,y+0.94*s,3.2*s);
-  const timed = d.reel.length > 1 || clip.kick || clip.tackle;
+  const word = shot.auto ? T_('Highlights').toLocaleUpperCase() : T_('REPLAY');
+  const tab = shot.auto ? clamp((ctx.measureText(word)?.width || 0)+1.2*s,5.1*s,9*s) : 5.1*s, team = x+tab;
+  ctx.fillStyle = '#071715e8'; ctx.fillRect(x,y,tab+4*s,1.85*s);
+  ctx.fillStyle = '#ffcf3d'; ctx.fillRect(x,y,tab,1.85*s);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#0a1c19'; ctx.fillText(word,x+tab/2,y+0.94*s,tab-0.8*s);
+  ctx.fillStyle = '#fff9e9'; ctx.fillText(M.nat[clip.credit ?? clip.team].id,team+2*s,y+0.94*s,3.2*s);
+  const timed = d.reel.length > 1 || clip.kick || clip.tackle, after = team+(timed ? 11.2 : 4)*s;
   if (timed) {
-    ctx.fillStyle = '#071715e8'; ctx.fillRect(x+9.1*s,y,7.2*s,1.85*s);
-    ctx.fillStyle = '#fff9e9'; ctx.fillText(dayClipPeriod(clip)+'  '+clip.clock,x+12.7*s,y+0.94*s,6.5*s);
+    ctx.fillStyle = '#071715e8'; ctx.fillRect(team+4*s,y,7.2*s,1.85*s);
+    ctx.fillStyle = '#fff9e9'; ctx.fillText(dayClipPeriod(clip)+'  '+clip.clock,team+7.6*s,y+0.94*s,6.5*s);
   }
-  if (clip.detail && w >= 28*s) {
-    const left = x+(timed ? 16.3 : 9.1)*s;
-    ctx.fillStyle = '#071715e8'; ctx.fillRect(left,y,8.5*s,1.85*s);
-    ctx.fillStyle = '#ffcf3d'; ctx.fillText(dayClipDetail(clip),left+4.25*s,y+0.94*s,7.8*s);
+  if (clip.detail && w >= after+8.5*s) {
+    ctx.fillStyle = '#071715e8'; ctx.fillRect(after,y,8.5*s,1.85*s);
+    ctx.fillStyle = '#ffcf3d'; ctx.fillText(dayClipDetail(clip),after+4.25*s,y+0.94*s,7.8*s);
   }
-  const count = shot.all ? d.reel.length : 1, cell = w/count;
+  const count = shot.list.length, cell = w/count;
   for (let i=0; i<count; i++) {
-    const line = cell-(count > 1 ? 3 : 0), pos = shot.all ? shot.at : 0;
+    const line = cell-(count > 1 ? 3 : 0), pos = shot.n;
     ctx.fillStyle = '#ffffff40'; ctx.fillRect(i*cell,h-4,line,4);
     ctx.fillStyle = '#ffcf3d'; ctx.fillRect(i*cell,h-4,line*(i < pos ? 1 : i === pos ? progress : 0),4);
   }
   ctx.restore();
   if (shot.t >= shot.length) {
-    if (shot.all && shot.at+1 < count) {
+    if (shot.n+1 < count) {
       boothClipEnd(shot);
-      shot.at++; shot.t = 0; shot.cheer = false;
+      shot.at = shot.list[++shot.n]; shot.t = 0; shot.cheer = false;
       shot.length = dayReplayDuration(d.reel[shot.at]);
     } else dayStopReplay();
     return;
@@ -37495,7 +38249,7 @@ $('br-replay').addEventListener('keydown', e => {
 $('br-reel-all').addEventListener('click', () => dayStartReplay(true));
 $('br-reel-prev').addEventListener('click', () => dayReelMenu(-1));
 $('br-reel-next').addEventListener('click', () => dayReelMenu(1));
-$('md-replay-close').addEventListener('click', dayStopReplay);
+$('md-replay-close').addEventListener('click', () => dayStopReplay());
 /* Pre-match team graphic. Same shirts as the match, including an away strip
    chosen to resolve a clash. Solids and kit patterns are cached for the reveal. */
 function dayShirt(kit) {
@@ -37978,7 +38732,7 @@ function releaseTouch() {                                  // the phone turned, 
    when the browser makes no click of its own. A browser's click that comes anyway, before the next touch and at the tap, is eaten. The
    tutorial card's tap anywhere is the card's own click. A mouse, the keys and a controller click as before; a menu outside play is
    untouched. */
-const TAP = { layers:'#m-tut, #m-pen, #m-break, #m-pause, #md-skip, #md-replay-close, #m-practice, #b-pause, .hc, #demo-skip', slop:12, move:16, near:48, gap:500, from:new Map(), eat:false, x:0, y:0, at:0 };
+const TAP = { layers:'#m-tut, #m-pen, #m-break, #m-talk, #m-pause, #md-skip, #md-replay-close, #m-practice, #b-pause, .hc, #demo-skip', slop:12, move:16, near:48, gap:500, from:new Map(), eat:false, x:0, y:0, at:0 };
 function tapTarget(start) {                                // what a touch begun on start clicks when it lifts: a shown, enabled button in play, or the tutorial card itself
   const layer = start && typeof start.closest === 'function' ? start.closest(TAP.layers) : null;
   if (!layer || layer.closest('[hidden]')) return null;
@@ -38057,7 +38811,7 @@ function onKey(e, down) {
   if (down && typeof dayWatching === 'function' && dayWatching()) {
     if (['Enter','Space','Escape','KeyP','Tab'].includes(code)) {
       e.preventDefault?.();
-      if (!e.repeat && code !== 'Tab') dayStopReplay();
+      if (!e.repeat && code !== 'Tab') daySkipReplay();
     }
     return;
   }
@@ -38072,7 +38826,7 @@ function onKey(e, down) {
     if (code === 'Tab') { setFocus(null); setDev('kb'); }
     return;
   }
-  if (down && !two.on && M && M.phase === 'break' && e.target?.closest?.('#m-break')) return;
+  if (down && !two.on && M && M.phase === 'break' && e.target?.closest?.('#m-break, #m-talk')) return;
   if (demoOn()) { if (down) demoKeyDown(e, r); return; }   // Watch How: Escape or P skips, and nothing else reaches the slots
   if (practice && (practice.done || practice.ready) && down && code === 'Escape' && !e.repeat) { if (e.preventDefault) e.preventDefault(); practiceChoose(); return; }
   if (e.target && e.target.tagName === 'INPUT') return;    // typing a team name
@@ -38158,7 +38912,7 @@ function pollPads() {
       if (now) { setDev('pad'); if (playing()) P.used = true; }
       // on a menu or a card a rise navigates, and a release still reaches the slot: a button let go there can't stay held into play
       if (now && watching) {
-        if (i === BMAP.big || i === BMAP.small || i === BMAP.start) dayStopReplay();
+        if (i === BMAP.big || i === BMAP.small || i === BMAP.start) daySkipReplay();
         continue;
       }
       if (now && opening) {
@@ -38209,7 +38963,7 @@ function padStart() {
   if (practice && (practice.done || practice.ready)) return;                                      // Start: pause and resume, and Second Half on the break card
   if (!playing()) return;
   if (M.paused) resume();
-  else if (M.phase === 'break') { const go = $('br-go'); if (!$('m-break').hidden && go.click) go.click(); }
+  else if (M.phase === 'break') { const go = $('br-go'); if ($('m-talk').hidden && !$('m-break').hidden && go.click) go.click(); }   // never past a team talk over the card
   else if (M.phase !== 'menu') pause();
 }
 function twoClaim(P) {                                     // an unowned pad's first press. Once a seat has lost its pad (two.lost) the press takes that seat back, in any phase; otherwise only the join screen seats a pad: seat 0 if it isn't on one, else seat 1, else nothing (a third pad)
@@ -38327,7 +39081,6 @@ function setFocus(el) {
     if (focusEl.scrollIntoView) focusEl.scrollIntoView({ block:'nearest' });
   }
   if (typeof pickHint === 'function') pickHint();          // the team screen's hint for the lift follows the ring (src/ui-menus.js)
-  if (typeof hkRing === 'function') hkRing(focusEl);       // the match-day sheet: the ring on a lit place compares it (src/ui-coach.js)
 }
 const DEFAULT_FOCUS = { 's-home':() => $('b-quickgame'), 's-join':() => $('j-go'), 'm-pen':() => ($('p-goal').disabled ? $('p-touch') : $('p-goal')), 'm-break':() => $('br-go'), 'm-pause':() => $('pz-resume') };
 let navOnly = null;                                        // two player: the one seat that may act on the top layer (the team pick, the penalty card), or null for either
@@ -38405,6 +39158,7 @@ function navMove(seat, dx, dy) {                           // the nearest candid
   if (layer.id === 'm-import' && typeof importNav === 'function') { const to = importNav(focusEl, dx, dy); if (to && cands.includes(to)) { setFocus(to); return to; } }   // Add Your Team's link step: Paste and Import (src/import.js)
   if (layer.id === 'm-filter' && typeof pickFilterNav === 'function') { const to = pickFilterNav(focusEl, dx, dy); if (to !== undefined) { if (to) setFocus(to); return to; } }   // the team screen's Filter: its rows and columns, the field passed over (src/ui-menus.js)
   if (layer.id === 's-coach-watch' && typeof hwNav === 'function') { const to = hwNav(focusEl, dx, dy); if (to) return to; }   // Watch's Decisions slider (src/ui-coach-watch.js)
+  if (layer.id === 's-coach-sheet' && typeof hzNav === 'function' && focusEl.closest && !focusEl.closest('[hidden]')) { const to = hzNav(focusEl, dx, dy, cands); if (to) { setFocus(to); return to; } }   // the match-day sheet: the pitch, and the panel's list beside it (src/ui-coach.js)
   if (layer.id === 's-club-works' && typeof wkNav === 'function') { const to = wkNav(focusEl, dx, dy, cands); if (to) { setFocus(to); return to; } }   // staff and the ground, the same way (src/ui-club-works.js)
   if ((layer.id === 's-club' || layer.id === 's-coach-close') && typeof clubDeskNav === 'function') { const to = clubDeskNav(focusEl, dx, dy, cands); if (to) { setFocus(to); return to; } }   // the club's tiles (src/ui-club.js)
   if (layer.id === 's-club-sponsors' && typeof spNav === 'function') { const to = spNav(focusEl, dx, dy, cands); if (to) { setFocus(to); return to; } }   // the sponsors, the same way (src/ui-club-sponsors.js)
@@ -38482,6 +39236,7 @@ function showScreen(id) {
   if (typeof offlineScreen === 'function') offlineScreen(id);
   for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== id;
   if (typeof pickFilterShut === 'function') pickFilterShut();   // the team screen's Filter never outlives it (src/ui-menus.js)
+  if (typeof hcTalkShut === 'function') hcTalkShut();       // nor a team talk what it was over (src/ui-coach-talk.js)
   setFocus(null);
   if (id === 's-teams') fitNames();
   if (id === 's-cup' && typeof cupFit === 'function') cupFit($('s-cup'));   // the cup hub's long names, once it has a size (src/ui-cups.js)
@@ -39357,32 +40112,7 @@ $('br-sheet').addEventListener('keydown', e=>{
     (e.shiftKey ? last : first)?.focus?.();
   }
 });
-
-/* Head Coach v2 Stage 3 (the owner's decisions of 21 Dec 2026): the half-time team talk on the break card, in a Head Coach Test you are
-   playing (src/coach.js hcHalfTalk), Kids too, beside the board and never in place of it: Keep Going, Lift It or Not Good Enough, each
-   able to backfire, then how it landed in a line. Second Half without one says nothing. Its buttons are held for a moment as the card comes
-   up (careerTapEarly), so a tap meant for the last play never gives a talk unseen. halfEligible is unchanged: the board stays off for
-   Kids, while the talk, its own section, is theirs too (the owner's decisions: talks yes on Kids). */
-let halfTalkAt = -Infinity;
-function halfTalkShow(kind) {
-  const el = $('br-talk'), H = M && M.hc, said = kind === 'half' && H ? H.talk : null;
-  const on = kind === 'half' && typeof hcHalfTalkOn === 'function' && (hcHalfTalkOn() || !!said);
-  el.hidden = !on;
-  if (!on) return;
-  halfTalkAt = performance.now();
-  $('br-talk-h').textContent = T_('Team Talk');
-  for (const id of Object.keys(HC_HALF)) $('br-tk-' + id).textContent = T_(HC_HALF[id]);
-  $('br-talk-opts').hidden = !!said;
-  const lines = said && M.hc ? hcTalkLines({ ...said, kind:'half' }, true) : [];
-  $('br-talk-said').textContent = lines.map(l => pressSay(l)).join(' ');   // never map(pressSay): its index is pressSay's en, so the second line came out in English
-  $('br-talk-said').hidden = !said;
-}
-for (const id of ['keep', 'lift', 'demand']) $('br-tk-' + id).addEventListener('click', e => {
-  if (careerTapEarly(e, halfTalkAt) || $('m-break').hidden || breakKind !== 'half' || !M.hc || !hcHalfTalk(id)) return;
-  const pad = !!focusEl;
-  halfTalkShow('half');
-  if (pad) setFocus($('br-go')); else if (lastPress === 'key') $('br-go').focus?.();   // the buttons gone: on to Second Half
-});/* penalty choice: the card's kick is built now, so the card and the kick share one wind */
+/* penalty choice: the card's kick is built now, so the card and the kick share one wind */
 let penCtx = null;
 function openPenalty(team, x, y, dP) {                     // the card for the human side the penalty went to; headless runs choose as the CPU does
   if (M.headless) { cpuPenalty(team, x, y, dP); return; }
@@ -39458,13 +40188,13 @@ function showBreak(kind) {
   $('br-series').hidden = !pair || series.w[0] + series.w[1] + series.d < 2; $('br-row').hidden = !pair;   // a series needs two matches
   fillMatchStats();
   halfReview(kind);
-  halfTalkShow(kind);                                      // a Head Coach Test you play: the half-time team talk (src/half-review.js)
   lockerCard(kind);                                        // full time: a row for each medal won (src/ui-locker.js)
   setFocus(null);
   $('m-break').hidden = false;
+  if (M.hc && kind === 'half') { M.hc.ht = M.score.slice(); hcTalkHalf(); }   // a Head Coach match you play: the half-time talk's pop-up over the card (src/ui-coach-talk.js); its score kept for the comeback a full-time talk is about
 }
 function finishMatch() {
-  if (!M.two && !practice && settings.finished < 99) { settings.finished++; save(); }   // one player's own matches, played right through: quitting doesn't count (the Your Ball sign, ui-match.js)
+  if (!M.two && !practice && !M.skipped && settings.finished < 99) { settings.finished++; save(); }   // one player's own matches, played right through: quitting doesn't count (the Your Ball sign, ui-match.js)
   if (M.champ && champ) { const was = champ.round; recordChampResult(); if (champ.round > was && typeof cupTripleAfter === 'function') cupTripleAfter(champ); }   // a Triple Crown completed by this result tells the Locker (src/cups.js)
   if (M.cup && !M.career && !M.hc && cup && typeof cupRecordMatch === 'function') cupRecordMatch();   // a cup in Championship mode (src/ui-cups.js)
   if (M.career) careerRecordResult();
@@ -39473,8 +40203,10 @@ function finishMatch() {
   formMatch();                                              // the games played as My Team, for the home's box (src/persistence.js)
   lockerMatch();                                            // the Locker: the feats done this match, and a Championship won (src/locker.js)
   showBreak('full');
+  if (!M.skipped) dayReelPlay();                            // every try of the match, by themselves (src/ui-replay.js); after Skip to Full Time only if asked for
 }
 $('br-go').addEventListener('click', () => {
+  if (typeof hcTalkShut === 'function') hcTalkShut();
   $('m-break').hidden = true;
   if (breakKind === 'half') { M.phase = 'set'; secondHalf(); }
   else if (M.two) startTwo();                               // Rematch: the same teams and levels, the series kept
@@ -39507,11 +40239,12 @@ function pause() {
   if (typeof hcWatchHold === 'function' && hcWatchHold()) return;   // Head Coach's Watch has its own Pause, and stops by it (src/ui-coach-watch.js)
   if (demoOn()) { demoStop(); return; }                    // Watch How has no pause card: a hidden app, a lost focus or a turned phone ends it on the ready card, so nothing can stay held or paused
   if (practice && (practice.done || practice.ready)) return;
-  if (!playing() || M.over || M.phase === 'break') return;
+  if (!playing() || M.over || M.phase === 'break' || M.skip) return;
   matchdayPause();
   M.paused = true;
   $('pz-score').textContent = practice ? T_(practice.name) : sideName(M.nat[0]) + ' ' + M.score[0] + '\u00a0–\u2060\u00a0' + M.score[1] + ' ' + sideName(M.nat[1]);   // the score never splits across lines (the joiner stops a break after the dash); a drill has no score, so its name
   $('pz-quit').textContent = practice ? practiceBackText() : T_('Quit Match'); quitArmed = false;   // a drill goes back to where it came from (practice.js)
+  skipOffer();                                             // Skip to Full Time beside it, against the computer (src/skip-time.js)
   if (two.lost && two.lost.length) seatLost(two.lost[0]); else $('pz-seat').hidden = true;
   renderHintSwitches();
   syncAudioControls();
@@ -39549,7 +40282,7 @@ let quitArmed = false;
 $('b-pause').addEventListener('click', pause);
 $('pz-resume').addEventListener('click', resume);
 $('pz-quit').addEventListener('click', () => {
-  if (!quitArmed) { quitArmed = true; confirmArm(); $('pz-quit').textContent = isDesk() ? (practice ? T_('Press Again to Leave') : M.hc ? T_('Press Again to Finish Without You') : T_('Press Again to Quit')) : practice ? T_('Tap Again to Leave') : M.hc ? T_('Tap Again to Finish Without You') : T_('Tap Again to Quit'); return; }   // a Head Coach Test is not thrown away by a quit: it is played on to its end without you, from the score as it stands (src/coach.js hcResolveLive), and the second press says so
+  if (!quitArmed) { quitArmed = true; skipDisarm(); confirmArm(); $('pz-quit').textContent = isDesk() ? (practice ? T_('Press Again to Leave') : M.hc ? T_('Press Again to Finish Without You') : T_('Press Again to Quit')) : practice ? T_('Tap Again to Leave') : M.hc ? T_('Tap Again to Finish Without You') : T_('Tap Again to Quit'); return; }   // a Head Coach Test is not thrown away by a quit: it is played on to its end without you, from the score as it stands (src/coach.js hcResolveLive), and the second press says so
   if (confirmSoon()) return;
   if (practice) practiceChoose(true); else exitMatch();   // a drill: Back to Skill Games, or Back to Career for a caller (which hears it as a quit); a duel's Leave Duel, asked here already
 });
@@ -41908,6 +42641,109 @@ $('hub-reset').addEventListener('click', () => {
   archiveChampionship(champ); champ = null; save(); goHome();
 });
 
+/* ---------- Skip to Full Time ----------
+   The owner, 25 Dec 2026: "in the pause menu you should be able to skip ahead there as well. So for example, I'm playing, okay, I'm well
+   ahead, let's just skip the rest of the game, whatever the result is, and continue."
+   On the pause card of every match against the computer: Quick Match, the Championship, the cups, a career, a Head Coach Test or a club's
+   game you are playing. Never in Two Player, Skill Games, or while a tutorial card is up. It asks once, with the score now and that the
+   result stands, as Quit does (CONFIRM, src/ui-menus.js).
+   Then the match's own engine plays out what is left, both sides run by the computer on the computer's terms, as AI v AI is fair (cpuSide,
+   src/match.js), at the level it was being played at. A close-up open at the time is settled as the computer settles its own. It runs in
+   slices of a frame (SKIP.slice), a card showing the score and the clock as they go, so a slow phone never stands still without a word.
+   Full time is then the match's own (finishMatch): the table, the cup, the career's fixture and the squad's form have it as a match
+   played, and the reel has every try, but it does not play by itself (dayReelPlay).
+   Nothing personal comes of the computer's play. What you had done yourself by then counts, and nothing after it:
+   - the records and the medals for a match's feats are read from M.skipped, taken as the skip begins (matchBests, lockerMatch);
+   - the ones that need the result (Clean Sheet, Comeback, the Golden Try, a 0-0 or a 7-7) are not given;
+   - a competition's medal (lockerEvent) is given only if you were ahead when you skipped, as then the lead was yours;
+   - your career player's tries, tackles, goals, passes and metres stop there, and so do the skills they earn;
+   - the Kids level does not move (kidsAdapt), and it is not a match finished for the Your Ball sign. */
+const SKIP = { slice:12, least:700, chunk:20 };            // ms of play worked out a frame; the least time the card is up, so it is read and never a flash; steps between two looks at the clock
+let skipArmed = false, skipRun = null;
+const skipOn = () => !!(playing() && !practice && !M.two && !M.auto && !M.over && !M.tut && !M.skip && M.side.some(s => s.human));
+function skipLabel() {
+  $('pz-skip').innerHTML = skipArmed ? esc(isDesk() ? T_('Press Again to Skip') : T_('Tap Again to Skip')) + '<small class="hsub">' + esc(T_('{0} Now. The Result Stands', M.score[0] + '\u00a0–\u00a0' + M.score[1])) + '</small>' : esc(T_('Skip to Full Time'));
+}
+function skipOffer() {                                     // the pause card has come up
+  const on = skipOn();
+  skipArmed = false;
+  $('pz-skip').hidden = !on; $('pz-leave').classList.toggle('one', !on);
+  if (on) skipLabel();
+}
+function skipDisarm() { if (skipArmed) { skipArmed = false; skipLabel(); } }
+function skipSettle() {                                    // whatever the pause stopped, brought back to open play with the computer on both sides
+  if (penCtx) {                                            // the penalty card: the computer's own choice
+    const p = penCtx; penCtx = null; navOnly = null; $('m-pen').hidden = true; M.phase = 'play';
+    cpuPenalty(p.team, p.x, p.y, hyp(oppLine(p.team) - p.x, p.y - 35));
+    return;
+  }
+  const c = M.cut; if (!c) return;
+  const back = fn => { M.cut = null; M.phase = 'play'; fn(); };
+  if (!c.after) {
+    if (c.kind === 'scrum') return back(() => autoScrum({ team:c.feed, x:c.x, y:c.y }));
+    if (c.kind === 'lineout') return back(() => autoLineout({ team:c.team, x:c.x, y:c.y }));
+    if (c.kind === 'goal') {
+      const g = c.g;
+      if (!g.X) { g.cpu ||= cpuKickInputs(g); strikeGoal(g, g.cpu.m, g.cpu.aim); }   // not struck yet
+      if (!g.X.land || g.type !== 'drop') scoreGoal(g);
+      return back(() => g.type === 'drop' ? applyDrop(c) : settleGoal(g));
+    }
+    if (c.kind === 'maul') {
+      c.auto = true;
+      c.base = c.base.map((b, t) => b || (diffOf(t).scrumCpu + (powerOf(t) - 3)*0.06)*(0.75 + rnd()*0.5));   // your pack's shove was your taps (maulNew)
+      for (let n = 0; n < 1200 && !c.after; n++) { c.t += STEP; updateMaul(c, STEP); }
+    } else duelInstant(c);
+  }
+  if (c.after) back(c.after);
+}
+function skipStart() {
+  if (!skipOn() || !M.paused) return false;
+  const me = M.side.findIndex(s => s.human), S = M.stats;
+  M.skipped = { me, ahead:M.score[me] > M.score[1 - me], tries:M.tries[me], goals:S.conv.made[me] + S.pen.made[me], hits:S['dom' + me] || 0, fires:S['fire' + me] || 0, tackles:S.tk.made[me] };
+  skipRun = { M, at:performance.now(), human:M.side.map(s => s.human), role:M.role.slice(), pro:M.careerPro, deeds:M.careerDeeds, life:M.careerLifeStats };
+  skipArmed = false;
+  M.paused = false; $('m-pause').hidden = true; pauseCameraPreview(false);
+  releaseAll(); clearCharge(); clearBanner(); daySilence();
+  for (const s of M.side) { s.human = false; s.pass = null; s.ctrl = s.ctrlPrev = null; }
+  M.role = ['cpu', 'cpu']; M.careerPro = false; M.careerDeeds = M.careerLifeStats = null;
+  M.duelPending = null; M.stop = 0; M.runStart = null;
+  if (dayState) dayState.rolling = dayState.tryDue = null;
+  M.skip = true; M.headless = true;                        // no close-ups, sounds, banners or half-time screen: the engine alone
+  skipSettle();
+  $('sk-score').textContent = $('pz-score').textContent; skipShow();
+  setFocus(null); $('m-skip').hidden = false;
+  return true;
+}
+function skipShow() {
+  const n = M.nat, s = M.score;
+  $('sk-score').textContent = sideName(n[0]) + ' ' + s[0] + '\u00a0–\u2060\u00a0' + s[1] + ' ' + sideName(n[1]);
+  $('sk-clock').textContent = (M.golden ? T_('ET##extra time, short') : T_('H{0}##half of the match, short: H1, H2', M.half)) + ' · ' + fmtClock();
+}
+/* A frame of it, from the game's own loop: true while it has the frame. */
+function skipFrame() {
+  const R = skipRun; if (!R) return false;
+  if (R.M !== M) { skipRun = null; $('m-skip').hidden = true; return false; }
+  const from = performance.now();
+  while (!M.over && performance.now() - from < SKIP.slice) for (let i = 0; i < SKIP.chunk && !M.over; i++) { dayRecord(STEP); update(STEP); }
+  skipShow();
+  if (!M.over || performance.now() - R.at < SKIP.least) return true;
+  skipRun = null;
+  M.side.forEach((s, t) => { s.human = R.human[t]; });
+  M.role = R.role; M.careerPro = R.pro; M.careerDeeds = R.deeds; M.careerLifeStats = R.life;
+  M.headless = M.skip = false; M.tags = []; M.fx = [];
+  $('m-skip').hidden = true;
+  finishMatch();
+  return true;
+}
+$('pz-skip').addEventListener('click', () => {
+  if (!skipOn()) return;
+  if (!skipArmed) {
+    skipArmed = true; confirmArm();
+    if (quitArmed) { quitArmed = false; $('pz-quit').textContent = T_('Quit Match'); }
+    skipLabel(); return;
+  }
+  if (!confirmSoon()) skipStart();
+});
 /* =========================================================
    Silverware in Championship mode (README, Silverware): the World Cup and the Home Nations Tour, chosen on the home's Championship
    (ui-menus.js), and their team screens, the European Cup offered after a European league is won, the cup hub (the stage, your next fixture, Play, the
@@ -43473,7 +44309,7 @@ function kidsNext(r, score, tries, h = 0) {                // the rating after a
   return Math.round(clamp(r + kidsStep(score, tries, h), 0, 1)*1000)/1000;
 }
 function kidsAdapt() {                                     // full time in a Kids match: the rating moves once, and is saved
-  if (!M || !M.kids || M.kidsDone || !M.over || practice || M.auto || M.demo || M.two || M.careerPro) return null;   // a My Player career match: the computer played his side, so it says nothing of the child's level
+  if (!M || !M.kids || M.kidsDone || !M.over || practice || M.auto || M.demo || M.two || M.careerPro || M.skipped) return null;   // skipped to full time (src/skip-time.js), as in a My Player career match: the computer played his side, so it says nothing of the child's level
   const h = isHuman(0) ? 0 : 1;
   M.kidsDone = true;
   settings.kidsR = kidsNext(M.kidsR, M.score, M.tries, h);
@@ -48116,8 +48952,8 @@ const DILEMMA_ART = {
    changes (path.trial: "Try {0}"), otherwise by its English name (path.help-the-newcomer): rename a choice and its picture goes with
    the old name (tools/career-life.mjs checks every choice of every dilemma and story has one). No picture: the button without one. */
 function dilemmaArtKey(d, i) {
+  if (d.id) return d.id + '.' + i;                     // a team talk's choice (id 'talk') by its own name: talk.keep (src/ui-coach-talk.js)
   const o = d.opts[i];
-  if (d.id) return d.id + '.' + i;
   if (['trial', 'return', 'lessons'].includes(o.code)) return 'path.' + o.code;
   return 'path.' + String(o.name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 }
@@ -48541,6 +49377,72 @@ function careerLifePick(i) {                         // a tap on a choice: its e
 }
 { const base = DEFAULT_FOCUS['s-career']; DEFAULT_FOCUS['s-career'] = () => (careerDilemma(career) && $('cr-dilemma').querySelectorAll('.btn')[0]) || base(); }   // a dilemma waiting: the first press lands on its first option
 /* =========================================================
+   A player's photo (the owner, 25 Dec 2026: "show the squad with their headshots as well when picking the team"): head and shoulders from a
+   sprite sheet, drawn on a small canvas, the hair and the shirt recoloured as the press's photos are (pressHair and pressShirt,
+   src/press-local.js). Drawing only: nothing is saved and the match's random stream is never touched.
+   - Which photo is decided by the player's own id and the job's seed alone, so the same player has the same face every time. A player with a
+     look of their own has its skin and hair. Everyone else is dealt them as the match's figures are (lookOf, src/looks.js): every six players
+     in the order they joined hold all six skin tones, so no tone belongs to a team or a country, and the next six take the next photo of each
+     tone and another hair colour. Two of a seven share a photo only where the sheet has too few of a tone, and then not the hair where it can
+     be helped.
+   - The photos are adults: on Minis and Juniors (the Difficulty row or the age group) and the Kids level the player's shirt stands instead, as
+     it does until the sheet has loaded.
+   - A new sheet is this one table: the file (named in tools/build.mjs's shellAssets too, so it is there offline), its columns and rows, the
+     part of each cell to show (shares of the cell, about square), and for men and for women the cells of each skin tone in LOOK_SKIN's order,
+     the lightest first, any number of each (cell 0 is the top left, counted along the rows). Its hair and shirts are the same colour keys:
+     magenta hair, a blue shirt with cyan piping. */
+const SQUAD_SHEET = { src:'assets/press-players.jpg', cols:4, rows:3, crop:{ x:0.25, y:0, w:0.65, h:0.98 },
+  men:[[0], [1], [4], [5], [8], [9]], women:[[2], [3], [6], [7], [10], [11]] };
+const SQUAD_HAIR = [[0, 2, 4, 1, 5, 3], [1, 3, 0, 2, 5, 4], [0, 2, 1, 3], [0, 1, 2], [0, 1], [0, 1]];   // the hair each tone is dealt, by LOOK_HAIR
+const SQUAD_FACE_PX = 112;                              // a photo's side in the cache: sharp at 56px on a phone's screen
+const squadArt = new Map();                             // photo, hair and kit: the recoloured picture, made once, so a list of 17 scrolls smoothly
+const SQUAD_ART_MAX = 96;
+let squadSheet = null, squadSheetOk = false;
+/* Adults alone: never on the Kids level or Minis, nor on Juniors (clubMoneyBase, src/club-money.js: the age group, or with none given the
+   Difficulty row). */
+const squadFacesOn = () => clubMoneyBase() === 'full';
+/* Who a player is on the sheet: { cell, hair }. */
+function squadFaceOf(m, hc) {
+  const own = cleanLook(m.look), seed = (hc.seed >>> 0) || 1, i = Math.max(0, (m.id | 0) - 1), round = Math.floor(i/6);
+  const deck = [0, 1, 2, 3, 4, 5], r = lookRng(seed);
+  for (let k = 5; k > 0; k--) { const j = Math.floor(r()*(k + 1)), t = deck[k]; deck[k] = deck[j]; deck[j] = t; }
+  const tone = own.skin ?? deck[i % 6], cells = SQUAD_SHEET[(own.g ?? (hcCat(hc) === 'women' ? 1 : 0)) ? 'women' : 'men'][tone], at = round + seed % 97 + tone;
+  return { cell:cells[at % cells.length], hair:own.hair ?? SQUAD_HAIR[tone][at % SQUAD_HAIR[tone].length] };
+}
+/* The photo as a card or a row holds it: the shirt (side: the team, n: the number on it) until the canvas over it is drawn (squadFaces). */
+function squadFace(m, side, n, cls = '') {
+  const hc = hcJob(), on = squadFacesOn() && hc && kitHex(side.kit) && kitHex(side.trim), f = on ? squadFaceOf(m, hc) : null;
+  return `<span class="sq-face ${cls}" aria-hidden="true">${careerShirt(side, n)}${f ? `<canvas width="${SQUAD_FACE_PX}" height="${SQUAD_FACE_PX}" data-face="${f.cell}|${f.hair}|${side.kit}|${side.trim}" hidden></canvas>` : ''}</span>`;
+}
+/* The picture for a key, from the cache or made now; null while the sheet is not there. */
+function squadFaceArt(key) {
+  let art = squadArt.get(key);
+  if (art) return art;
+  if (!squadSheetOk) return null;
+  const [cell, hair, kit, trim] = key.split('|'), S = SQUAD_SHEET, w = squadSheet.naturalWidth/S.cols, h = squadSheet.naturalHeight/S.rows, P = SQUAD_FACE_PX;
+  art = document.createElement('canvas'); art.width = art.height = P;
+  const g = art.getContext('2d', { willReadFrequently:true });
+  g.drawImage(squadSheet, (cell % S.cols + S.crop.x)*w, (Math.floor(cell/S.cols) + S.crop.y)*h, S.crop.w*w, S.crop.h*h, 0, 0, P, P);
+  const px = g.getImageData(0, 0, P, P);
+  pressHair(px.data, +hair); pressShirt(px.data, kit, trim);
+  g.putImageData(px, 0, 0);
+  if (squadArt.size >= SQUAD_ART_MAX) squadArt.clear();
+  squadArt.set(key, art);
+  return art;
+}
+/* Every photo waiting under root drawn; the sheet asked for the first time one is, and drawn on all there are as it arrives. */
+function squadFaces(root) {
+  if (!root || !root.querySelectorAll || typeof Image === 'undefined') return;
+  const all = [...root.querySelectorAll('canvas[data-face]')].filter(cv => cv.hidden); if (!all.length) return;
+  if (!squadSheet) {
+    squadSheet = new Image();
+    squadSheet.addEventListener('load', () => { squadSheetOk = true; squadFaces(document); }, { once:true });
+    squadSheet.addEventListener('error', () => { squadSheet = null; }, { once:true });   // not there: the shirts stay, and the next draw asks again
+    squadSheet.src = SQUAD_SHEET.src;
+  }
+  for (const cv of all) { const art = squadFaceArt(cv.dataset.face); if (!art) return; cv.getContext('2d').drawImage(art, 0, 0); cv.hidden = false; }
+}
+/* =========================================================
    Head Coach's screens (Stage 1; the rules are in src/coach.js and src/coach-squad.js, and nothing here draws a random number except
    through them). The owner, 2026-12-20: "Start with international only. Slightly different approach with squad management rather than
    financial transfer", then "Yes, build it". Phone first: each screen has one obvious main action, and fits 667x375 in every language.
@@ -48699,7 +49601,7 @@ $('hk-go').addEventListener('click', hcNewGo);
 function hcLeftShow(hc) {
   const card = hcLeftCard(hc) || (hcLast && hcLast.left && (hcLast.kind === 'club') === hcIsClub(hc) ? hcLast : null);
   if (!card) return false;
-  hcLast = card; hkFix = null; hkResultAt = performance.now(); renderHcResult(); careerShow('s-coach-result');
+  hcLast = card; hkFix = null; hcResultShow();
   return true;
 }
 function hcLeftSeen(hc) { if (hc && hc.leftCard) { delete hc.leftCard; save(); } }
@@ -48955,8 +49857,8 @@ function hcManBack() {
   if (!hc) { goHome(); return; }
   const at = id => { if (f.y && !$(id).hidden) $(id).scrollTop = f.y; };
   if (f.to === 'squad' && hc.stage === 'squad' && hkSquadMode === 'pick' && hkSel) { hkSquadAt = performance.now(); renderHcSquad(); careerShow('s-coach-squad'); at('s-coach-squad'); return; }   // Squad Day as it was left: the 12 being picked kept
-  if (f.to === 'sheet' && hc.stage === 'tests' && hcAhead(hc)) { hcSheetOpen({ pick:f.pick || null }); at('s-coach-sheet'); return; }   // the player picked up there picked up again
-  if (f.to === 'result' && hcLast) { hkResultAt = performance.now(); renderHcResult(); careerShow('s-coach-result'); at('s-coach-result'); return; }
+  if (f.to === 'sheet' && hc.stage === 'tests' && hcAhead(hc)) { hcSheetOpen({ pick:f.pick || null, cmp:f.cmp || null }); at('s-coach-sheet'); return; }   // the player picked up there picked up again
+  if (f.to === 'result' && hcLast) { hcResultShow(); at('s-coach-result'); return; }
   if (f.to === 'close' && hc.stage === 'close') { hkCloseAt = performance.now(); renderHcClose(); careerShow('s-coach-close'); at('s-coach-close'); return; }
   if (f.to === 'view' || f.to === 'squad') { hcSquadOpen(f.to === 'squad' ? 'pick' : 'view'); at('s-coach-squad'); return; }
   hcHome();
@@ -49020,37 +49922,41 @@ for (const id of ['hq-key', 'hz-key']) $(id).addEventListener('click', e => { if
    - Each card: the shirt (the slot's number), the name, the rating at that shirt today, fitness as bars, a word and a colour (never colour
      alone), form, the Captain armband, the goal kicker's boot and a star where a special skill counts there. A bench card shows the player's
      own shirt and position; a knocked one is hatched and cannot come on.
-   - Tap a player to pick them up: every place they can go lights with their rating there and the change for the side (hcPlaces, the best
-     in floodlight, a poor one dimmed but allowed); tap a lit place to swap (hcSwapMen), tap them again to put them down. Or drag (touch or
-     mouse) onto a lit place; a starter dropped on the bench's band goes off for the bench's best fit. A drag is never a tap: its click is
+   - The panel beside the pitch (the owner, 25 Dec 2026: "show the squad with their headshots as well when picking the team", "a separate
+     sublist ... that you scroll down on. At the moment it's scrolling along the bottom ... it's not obvious", "I then want to click on a
+     player to look at their stats ... It just selects suggested subs"). Nobody shown: the bench, a list that scrolls up and down, the one
+     thing on the sheet that does. A tap on a player on the pitch shows him there (hzTray): photo, name, shirt, age, fitness, form,
+     potential, his rating at the shirt he is in and his five skills; and, where another shirt suits him better, which and his rating there
+     ("a player that was rated 61 ... What it doesn't tell me is which position should they be playing in"). Under him, Who Could Come In
+     (hzList): the bench, the best at that shirt first, then the other six under Swap Shirts; whoever cannot play is last, with why.
+   - A tap on one of the list shows him beside the man in the shirt; the panel's one yellow button (Bring On, Swap Shirts) makes the change,
+     and nothing changes before it (until 25 Dec 2026 a second tap swapped at once). A bench player shown first lists the seven shirts, his
+     rating at each, which the pitch's cards show too; a tap on a shirt, there or on the pitch, is the same two side by side.
+   - Or drag (touch or mouse) onto a player: it swaps as it is dropped, the places lit meanwhile (hcPlaces); a starter dropped on the
+     bench goes off for its best fit. A finger moving up or down the list scrolls it, sideways drags. A drag is never a tap: its click is
      swallowed, so the double tap's hold (careerTapEarly) never reads it as one.
-   - The tray, in Play, Watch and Instant's place while a player is picked up: the two side by side, the rating at the shirt in question and the
-     five skills, the better of each marked; the second is the place under the finger, the mouse or the controller's ring, else the best
-     fit, so a phone shows a comparison with no extra screen. Either name opens that player's sheet (and Y on a controller, I on a keyboard).
+   - A name in the panel opens that player's sheet (and Y on a controller, I on a keyboard).
    - The leaders: the captain and the goal kicker in the pitch's free corner, each a button: tap it, then one of the seven, to move the
      armband or the boot (the kicker's chooser shows each one's Kicking today, the best first lit).
    - Pick For Me always answers (Pick For Me: no changes, or how many, the changed cards flashing), and its button shows pressed while the
      seven is its own. A swap's note says who came on and off, with Undo. A bench card says Rested when Pick For Me rested them.
    - Kids: the formation and the bench, all Fresh, nothing to change: a tap opens a player's sheet.
-   - A club's (Club 2; the job in use, hcJob): the same sheet, its whole squad there for every game, so up to 17 on the bench. The strip keeps
-     its five cards at their size and turns pages (hzBenchView): a row over it says which page, with a button either side, each going round
-     past the end, so neither is ever off under a controller's ring. Nobody picked up, or one from the bench: by shirt, then rating. A
-     starter picked up: the best fit for that shirt first, from the first page, so who can play there needs no paging; put down, the bench
-     is back where it was. Never while anybody is dragged: the cards stay where they are, so the drag lands on the one aimed at. A bench player picked up stays picked up as the pages turn (the tray has them). Five or fewer on the bench: no
-     row and no re-ordering, as a nation's always is. Its words say game, never Test, and never the nation's rule for tiredness. */
-let hkPick = null, hkCmp = null, hkLead = null, hkNote = null, hkDrag = null, hkDown = null, hkSwallow = false, hkFlash = [];
-let hkPage = 0, hkPageWas = 0, hkFit = null;              // the bench's page; the one to go back to as a starter is put down; the starter it is in order for
-const HZ_BENCH = 5;                                       // the bench's cards at a time
+   - A club's (Club 2; the job in use, hcJob): the same sheet, its whole squad there for every game, so up to 17 on the bench, and the ones
+     away with the national side listed last (hzAway). Its words say game, never Test, and never the nation's rule for tiredness. */
+let hkPick = null, hkCmp = null, hkLead = null, hkNote = null, hkDrag = null, hkDown = null, hkSwallow = false, hkFlash = [];   // hkPick: the one shown; hkCmp: the one beside him
+let hkCmpAt = -Infinity, hkHold = null, hkListWas = '';   // when the two came up side by side; the last tap that changed the panel (hzHeld); the list last drawn
 const HZ_DRAG = 8;                                        // px before a press becomes a drag
+const HZ_PULL = 24;                                       // px sideways before a press on the list does
 function hzClear() { hkPick = null; hkCmp = null; hkLead = null; hkNote = null; }   // as either hub opens: nothing picked up, no note
 function hcSheetOpen(open = 0) {                       // open: a player to have picked up again (Back from a player's sheet opened from the tray)
   const hc = hcJob(); if (!hc || hc.stage !== 'tests' || !hcAhead(hc)) { hcHome(); return; }
   if (hcKids(hc)) save();
   const s = hcSheet(hc), keep = open && typeof open === 'object' ? open : null;
-  hkPick = keep && keep.pick && !hkKids() && hcSquadMen(hc).some(m => m.id === keep.pick && hcFree(m)) ? keep.pick : null;
+  const here = id => id && !hkKids() && hcMan(hc, id) ? id : null;
+  hkPick = keep ? here(keep.pick) : null;
   if (hkDrag && hkDrag.hold && hkDrag.hold.remove) hkDrag.hold.remove();   // a ghost never outlives its sheet
-  hkCmp = null; hkLead = null; hkDrag = null; hkDown = null; hkFlash = [];
-  if (!keep) { hkPage = hkPageWas = 0; hkFit = null; }   // Back from a player's sheet: the bench's page as it was left
+  hkCmp = hkPick && s.xi.includes(hkPick) && keep.cmp !== hkPick ? here(keep.cmp) : null; hkLead = null; hkDrag = null; hkDown = null; hkHold = null; hkFlash = [];
+  if (!keep) hkListWas = '';
   hkNote = keep && keep.note ? keep.note : hzOpenNote(hc, s);
   hkSheetAt = performance.now(); renderHcSheet(); careerShow('s-coach-sheet'); hzLayout();
   if (!keep && hkNote) hzSay(hkNote.text);
@@ -49085,79 +49991,67 @@ const hzInfo = '<svg class="hz-i" viewBox="0 0 16 16" aria-hidden="true"><circle
 /* The sheet as it stands: the seven, the bench, the leaders, the stars. */
 function hzState() {
   const hc = hcJob(), s = hcSheet(hc), men = hcSheetMen(hc, s);
-  return { hc, s, men, bench:hcBench(hc, s), stars:hcStarsOf(men.xi), rested:new Set(hcRested(hc, s).map(m => m.id)) };
+  return { hc, s, men, bench:hcBench(hc, s), away:hzAway(hc), stars:hcStarsOf(men.xi), rested:new Set(hcRested(hc, s).map(m => m.id)) };
 }
 const hkKnock = m => (clubAskOff(hcIsClub(hcJob()) ? hcJob() : null, m.id) ? T_('Rested##given a game off') : T_('Knock'));   // given the game off by a club's dilemma, or a knock
 const hzKnockSay = hc => (hcIsClub(hc) ? T_('A Knock misses the next game.') : T_('A Knock misses the next Test.'));   // a club plays games, never Tests
-/* The bench as shown: { list, page, pages }, five at a time where there are more. See the rules above; hkFit is the starter it is in order for,
-   kept as it is through any drag: drawing the cards again would take a bench card from under the finger that holds it, and move the one a
-   starter is being dragged to (the review of 23 Dec 2026: dropped on a card in view, somebody else came on 28 times of 35). */
-function hzBenchView(S) {
-  const all = S.bench, pages = Math.max(1, Math.ceil(all.length/HZ_BENCH));
-  if (pages < 2) { hkPage = hkPageWas = 0; hkFit = null; return { list:all, page:0, pages }; }
-  const fit = hkDrag ? hkFit : hkPick && !hkLead && !hkKids() && S.s.xi.includes(hkPick) ? hkPick : null;
-  const shirt = fit == null ? 0 : S.s.xi.indexOf(fit) + 1;
-  const list = shirt ? hzByFit(all, shirt) : all;
-  if (fit !== hkFit) {
-    if (fit != null) { if (hkFit == null) hkPageWas = hkPage; hkPage = 0; } else hkPage = hkPageWas;
-    hkFit = fit;
-    const at = fit == null && hkPick ? all.findIndex(m => m.id === hkPick) : -1; if (at >= 0) hkPage = Math.floor(at/HZ_BENCH);   // a bench player picked up by a drag: the page they are on
-  }
-  hkPage = clamp(hkPage, 0, pages - 1);
-  return { list:list.slice(hkPage*HZ_BENCH, (hkPage + 1)*HZ_BENCH), page:hkPage, pages };
+/* A club's players away with the national side this week (clubSquadSync): in the pool, not in the squad. */
+const hzAway = hc => (hcIsClub(hc) ? hc.pool.filter(m => !hc.squad.includes(m.id)) : []);
+const hzCan = (S, m) => hcFree(m) && !S.away.includes(m);
+/* Why someone may not play, in a word (called up, a Knock, given the game off, Spent, Tired), else ''. */
+const hzWhy = (S, m) => (S.away.includes(m) ? T_('Called Up##a club player away with the national side this week') : m.knock ? hkKnock(m) : !hkKids() && m.fit > 0 ? hkFitWord(m) : S.rested.has(m.id) ? T_('Rested') : '');
+/* The bench in order for a shirt: the best rating there first, level ones their own shirt first; whoever cannot come on last. */
+const hzByFit = (men, shirt, can = hcFree) => men.slice().sort((a, b) => can(b) - can(a) || hcRating(b, shirt) - hcRating(a, shirt) || (b.pos === shirt) - (a.pos === shirt) || a.id - b.id);
+/* The panel's list: { key, title, rows:[{ k, m, n }] }. k: 'bench' (nobody shown: by shirt, then rating), 'in' (who could come in at shirt n),
+   'swap' (the other six) or 'where' (a bench player shown: shirt n and the man in it, the shirt he is best at first). */
+function hzList(S) {
+  const P = hkKids() || hkLead || !hkPick ? null : hcMan(S.hc, hkPick), n = P ? S.s.xi.indexOf(P.id) + 1 : 0, all = [...S.bench, ...S.away];
+  if (!P) return { key:'bench', title:T_('Bench'), rows:all.map(m => ({ k:'bench', m, n:m.pos })) };
+  if (!n) return { key:'where' + P.id, title:T_('Where to Play'), rows:S.men.xi.map((m, i) => ({ k:'where', m, n:i + 1 })).sort((a, b) => hcRating(P, b.n) - hcRating(P, a.n) || (b.n === P.pos) - (a.n === P.pos) || a.n - b.n) };
+  return { key:'in' + P.id, title:T_('Who Could Come In'), rows:[...hzByFit(all, n, m => hzCan(S, m)).map(m => ({ k:'in', m, n })),
+    ...hzByFit(S.men.xi.filter(m => m !== P), n).map(m => ({ k:'swap', m, n }))] };
 }
-/* The bench in order for a shirt: the best rating there first, level ones their own shirt first; a knocked player, who cannot come on, last. */
-const hzByFit = (men, shirt) => men.slice().sort((a, b) => a.knock - b.knock || hcRating(b, shirt) - hcRating(a, shirt) || (b.pos === shirt) - (a.pos === shirt) || a.id - b.id);
-/* The best of these places: the most d; level ones on a club's bench, the first in the order for this starter's shirt, so the tray and the strip agree. */
+/* A row: photo, name, own position, the rating at the shirt in question with the change for the side, and why he may not play. */
+function hzRow(r, S, me, by) {
+  const { k, m, n } = r, P = k === 'where' ? hcMan(S.hc, hkPick) : m, can = hzCan(S, k === 'where' ? P : m), why = k === 'where' ? '' : hzWhy(S, m), p = by.get(m.id), sh = S.s.xi.indexOf(m.id) + 1, v = hcRating(P, n);
+  const f = m.knock ? 3 : hkKids() ? 0 : clamp(m.fit, 0, 2), d = p && k !== 'bench' ? hzSign(p.d) : '';
+  const label = (k === 'where' ? T_('No. {0}##shirt', n) + ' ' + hkShirtName(n) + ', ' + hcName(m) : hzSay0(m, k === 'swap' ? sh : 0, S)) + (d ? '. ' + T_('{0} at No. {1}, {2} for the side.', v, n, d) : '');
+  const head = k === 'where' ? hkShirtName(n) : esc(hcName(m)), sub = k === 'where' ? esc(hcName(m)) : k === 'swap' ? T_('No. {0}##shirt', sh) + ' ' + hkShirtName(sh) : hkShirtName(m.pos);
+  return `<button class="hz-pl hz-onb${m.knock ? ' knock' : ''}${can ? '' : ' off'} f${f}" data-id="${m.id}" data-n="0" aria-label="${esc(label)}"${hkKids() ? '' : ` aria-pressed="${m.id === hkCmp}"`}>
+    ${squadFace(m, me, k === 'where' ? n : m.pos)}<span class="hz-nm" data-hfit="11">${head}</span><span class="hz-sub"><span class="hz-pos" data-hfit="drop" data-hfloor="11" data-short="${esc(k === 'where' ? sub : T_('No. {0}##shirt', sh || m.pos))}">${sub}</span>${why ? `<span class="hz-why f${S.away.includes(m) ? 3 : f}" data-hfit="11">${why}</span>` : ''}</span><span class="hz-rt">${v}${k === 'bench' ? hkForm(m) : d ? `<small>${d}</small>` : ''}</span></button>`;
+}
+/* The list drawn, where it was scrolled to unless it is a new one, the one beside the man in the shirt in view. */
+function hzListDraw(S) {
+  const L = $('hz-blist'), V = hzList(S), me = hkMe(S.hc), by = new Map(V.key === 'bench' ? [] : hcSheetPlaces(hkPick, S.hc).map(p => [p.id, p])), y = V.key === hkListWas ? L.scrollTop : 0;
+  $('hz-bname').textContent = V.title; $('hz-bench').setAttribute('aria-label', V.title); hkListWas = V.key;
+  const at = el => (el && el.closest && L.contains && L.contains(el) ? hzCards().indexOf(el.closest('.hz-pl')) : -1), ring = at(typeof focusEl !== 'undefined' ? focusEl : null), key = at(document.activeElement);
+  L.innerHTML = V.rows.map((r, i) => (r.k === 'swap' && V.rows[i - 1] && V.rows[i - 1].k !== 'swap' ? `<p class="hz-bname">${T_('Swap Shirts')}</p>` : '') + hzRow(r, S, me, by)).join('');
+  L.scrollTop = y || 0;
+  const now = hzCards(), on = L.querySelector ? L.querySelector('.hz-pl[aria-pressed="true"]') : null;
+  if (on && on.offsetTop != null) { const t = on.offsetTop; if (t < L.scrollTop) L.scrollTop = t; else if (t + on.offsetHeight > L.scrollTop + L.clientHeight) L.scrollTop = t + on.offsetHeight - L.clientHeight; }
+  if (ring >= 0) setFocus(now[ring] || null);
+  if (key >= 0 && now[key]) now[key].focus({ preventScroll:true });
+  squadFaces(L);
+}
+/* The best of these places: the most d; level ones on the bench, the first in the order for this starter's shirt. */
 function hzTop(P) {
-  const best = P.slice().sort((a, b) => b.d - a.d);
-  const S = hzState(), shirt = S.s.xi.indexOf(hkPick) + 1;
-  if (!shirt || S.bench.length <= HZ_BENCH || !best.length) return best[0] || null;
+  const best = P.slice().sort((a, b) => b.d - a.d), S = hzState(), shirt = S.s.xi.indexOf(hkPick) + 1;
+  if (!shirt || !best.length) return best[0] || null;
   const level = best.filter(p => p.d === best[0].d), first = hzByFit(S.bench, shirt).find(m => level.some(p => p.id === m.id));
   return first ? level.find(p => p.id === first.id) : best[0];
-}
-/* The strip drawn: its cards only when they change (force: whatever), the row over it when there are pages. The controller's ring and the
-   keyboard's focus stay at the same place along it. */
-function hzBenchDraw(S, me, force) {
-  const V = hzBenchView(S), L = $('hz-blist'), cards = () => (L.querySelectorAll ? [...L.querySelectorAll('.hz-pl')] : []), had = cards(), on = V.pages > 1;
-  $('hz-bench').classList.toggle('paged', on); $('s-coach-sheet').classList.toggle('hz-paged', on); $('hz-bhead').hidden = !on;
-  if (on) {
-    $('hz-btitle').textContent = T_('Bench'); $('hz-pmark').textContent = T_('{0} of {1}', V.page + 1, V.pages);
-    const fit = $('hz-bfit'), said = !!hkFit && (!hkDrag || hkDrag.id === hkFit); fit.textContent = said ? T_('Best Fit First') : ''; fit.hidden = !said;   // another player dragged: the order is not for them
-    $('hz-prev').setAttribute('aria-label', T_('Previous Players')); $('hz-next').setAttribute('aria-label', T_('Next Players'));
-  }
-  if (!force && had.map(c => +c.dataset.id).join() === V.list.map(m => m.id).join()) return;
-  const at = el => (el && had.length ? had.indexOf(el.closest ? el.closest('.hz-pl') : null) : -1), ring = at(typeof focusEl !== 'undefined' ? focusEl : null), key = at(document.activeElement);
-  L.innerHTML = V.list.map(m => hzCard(m, 0, S, me || hkMe(S.hc))).join('');
-  const now = cards(), to = i => (i < 0 ? null : now[Math.min(i, now.length - 1)] || null);
-  if (to(ring)) setFocus(to(ring));
-  if (to(key)) to(key).focus();
-  if (!force) hzFitAll($('hz-bench'));
-}
-/* The bench's next page or the one before, round past either end. */
-function hzPage(step) {
-  const S = hzState(), pages = Math.ceil(S.bench.length/HZ_BENCH); if (pages < 2) return false;
-  hkPage = (hkPage + step + pages) % pages; hkCmp = null;
-  menuSound('magnet');
-  hzMarks(S); hzSay(T_('Bench: {0}', T_('{0} of {1}', hkPage + 1, pages)));
-  return true;
 }
 /* A card's accessible name: where, who, the rating, fitness, form, a special skill, the armband and the boot. */
 function hzSay0(m, n, S) {
   const stars = n ? (S.stars.get(n) || []).map(id => T_(TRAIT_BY[id].name)) : [];
   const who = n ? T_('No. {0}##shirt', n) + ' ' + hkShirtName(n) + ': ' + hcName(m) : T_('Bench: {0}', hcName(m)) + ', ' + hkShirtName(m.pos);
-  return [who, String(hcRating(m, n || m.pos)), m.knock ? (clubAskOff(hcIsClub(S.hc) ? S.hc : null, m.id) ? T_('Rested##given a game off') : hzKnockSay(S.hc)) : T_(HC_FIT_NAMES[hkKids() ? 0 : clamp(m.fit, 0, 2)]),
+  return [who, String(hcRating(m, n || m.pos)), S.away.includes(m) ? T_('Called Up##a club player away with the national side this week') : '', m.knock ? (clubAskOff(hcIsClub(S.hc) ? S.hc : null, m.id) ? T_('Rested##given a game off') : hzKnockSay(S.hc)) : T_(HC_FIT_NAMES[hkKids() ? 0 : clamp(m.fit, 0, 2)]),
     m.form ? (m.form > 0 ? T_('In Form') : T_('Out of Form')) : '', stars.length ? T_('Special Skill: {0}', stars.join(', ')) : '',
     !n && S.rested.has(m.id) ? T_('Rested') : '', S.s.c === m.id ? T_('Captain') : '', S.s.k === m.id ? T_('Goal Kicker') : ''].filter(Boolean).join(', ');
 }
 function hzCard(m, n, S, me) {
-  const bench = !n, cls = `hz-pl${bench ? ' hz-onb' : ''}${m.knock ? ' knock' : ''} f${m.knock ? 3 : hkKids() ? 0 : clamp(m.fit, 0, 2)}`;
-  const star = n && (S.stars.get(n) || []).length ? hkStar : '', kick = S.s.k === m.id ? `<span class="hz-boot">${hkBoot}</span>` : '';
-  const inner = bench
-    ? `<span class="hz-no" aria-hidden="true">${m.pos}</span><span class="hz-nm" data-hfit>${esc(hcName(m))}</span><span class="hz-rt">${hcRating(m, m.pos)}${hkForm(m)}</span>
-       <span class="hz-marks">${hzFit(m)}<span class="hz-pos" data-hfit="drop">${hkShirtName(m.pos)}</span></span>${S.rested.has(m.id) ? `<span class="hz-rest" aria-hidden="true">${T_('Rested')}</span>` : ''}`
-    : `${careerShirt(me, n)}<span class="hz-nm" data-hfit>${esc(hcName(m))}</span><span class="hz-rt">${hcRating(m, n)}</span><span class="hz-marks">${hzFit(m)}${hkForm(m)}${star}${kick}</span>${S.s.c === m.id ? `<span class="hk-arm hz-armb" aria-hidden="true">${T_('Captain')}</span>` : ''}`;
-  return `<button class="${cls}" data-id="${m.id}" data-n="${n}" aria-label="${esc(hzSay0(m, n, S))}"${m.knock || hkKids() ? '' : ' aria-pressed="false"'}>${inner}</button>`;   // a knocked player cannot come on, but is no disabled button: their name says the Knock, and a tap, Enter or a controller's A opens their sheet (the review of 22 Dec 2026: aria-disabled kept the ring off them, so a controller never reached their sheet)
+  const cls = `hz-pl f${m.knock ? 3 : hkKids() ? 0 : clamp(m.fit, 0, 2)}`, star = (S.stars.get(n) || []).length ? hkStar : '', kick = S.s.k === m.id ? `<span class="hz-boot">${hkBoot}</span>` : '';
+  const inner = `${careerShirt(me, n)}<span class="hz-tags">${kick}${star}</span><span class="hz-rt">${hcRating(m, n)}</span><span class="hz-nm" data-hfit="11">${esc(hcName(m))}</span><span class="hz-marks">${hzFit(m)}${hkForm(m)}</span>${S.s.c === m.id ? `<span class="hk-arm hz-armb" aria-hidden="true">${T_('Captain')}</span>` : ''}`;
+  return `<button class="${cls}" data-id="${m.id}" data-n="${n}" aria-label="${esc(hzSay0(m, n, S))}"${hkKids() ? '' : ' aria-pressed="false"'}>${inner}</button>`;
 }
 /* A club's partnerships (src/club-pairs.js), a link under the cards of the front row and of the half-backs with its word on it. None yet, none drawn. */
 function hzBonds(S) {
@@ -49169,20 +50063,16 @@ function renderHcSheet() {
   const eb = $('hz-eyebrow');                         // the window and the round; where even 10px is too wide (568x320 in English and French, the review of 22 Dec 2026), the round alone (hzFitAll)
   eb.textContent = hcIsClub(hc) ? f.label : T_(HC_WINDOWS[hc.win]) + ' · ' + f.label; delete eb.dataset.full; eb.style.display = ''; eb.setAttribute('data-hfit', 'drop'); eb.setAttribute('data-short', f.label);
   const ti = $('hz-title'); ti.textContent = T_('v {0}', sideName(f.teams[f.opp])); ti.style.fontSize = '';
-  if (hcIsClub(hc)) ti.setAttribute('data-hfit', '14'); else if (ti.removeAttribute) ti.removeAttribute('data-hfit');   // a club's long name (v Vitoria-Gasteiz) steps down to fit the head's one line; its league is on the hub
+  ti.setAttribute('data-hfit', '14');                 // a women's nation too (vs Scozia Femminile, 25 Dec 2026); a club's long name (v Vitoria-Gasteiz) steps down to fit the head's one line; its league is on the hub
   $('hz-vs').innerHTML = `${jerseyRated(hcSideFor(hc, f, S.s))}<span class="fx-v">${T_('V##fixture')}</span>${jerseyRated(f.teams[f.opp])}`;
   $('hz-auto').hidden = kids;
   const own = !kids && !hc.sheet;                     // Pick For Me picks the seven for every Test (no seven of your own set): its button pressed
   $('hz-auto').setAttribute('aria-pressed', String(own)); $('hz-auto').classList.toggle('on', own);
   $('hz-pitch').innerHTML = S.men.xi.map((m, i) => (m ? hzCard(m, i + 1, S, me) : '')).join('') + hzBonds(S) + `<div class="hz-note" id="hz-note">${hzNoteHtml(S)}</div>`;
   $('hz-pitch').setAttribute('aria-label', T_('Your Seven'));
-  $('hz-bname').textContent = T_('Bench'); $('hz-bench').setAttribute('aria-label', T_('Bench'));
-  hzBenchDraw(S, me, true);
-  for (const id of hkFlash) { const el = hzCardOf(id); if (el) el.classList.add('flash'); }
-  hkFlash = [];
-  const lay = HC_LAYERS.includes(hc.layer) ? hc.layer : 'play';   // the button last pressed is the yellow one (hc.layer)
-  $('hz-play').classList.toggle('primary', lay === 'play'); $('hz-watch').classList.toggle('primary', lay === 'watch'); $('hz-sim').classList.toggle('primary', lay === 'instant');
   hzMarks(S);
+  for (const id of hkFlash) { const el = hzCardOf(id), L = $('hz-blist'); if (!el) continue; el.classList.add('flash'); if (L.contains(el)) L.scrollTop = el.offsetTop - 4; }   // whoever came off in view on the bench
+  hkFlash = [];
   careerFit($('s-coach-sheet')); hzLayout();
 }
 /* The leaders' corner: a note (a swap, Pick For Me's answer) with Undo, and the captain and the goal kicker, each a button to move them. */
@@ -49194,28 +50084,29 @@ function hzNoteHtml(S) {
   return say + `<div class="hz-leads">${lead('hz-c', `<span class="hk-arm">${T_('Captain')}</span>`, c ? hcName(c) : '', '', T_('Captain') + ': ' + (c ? hcName(c) : ''))}
     ${lead('hz-k', `<span class="hz-boot">${hkBoot}</span><span class="hz-dim">${T_('Goal Kicker')}</span>`, k ? hcName(k) : '', `<span class="hz-dim hz-kv">${T_('Kicking')} ${kv ?? ''}</span>`, T_('Goal Kicker') + ': ' + (k ? hcName(k) : '') + ', ' + T_('Kicking') + ' ' + (kv ?? ''))}</div>`;
 }
-const hzCardOf = id => $('s-coach-sheet').querySelector ? $('s-coach-sheet').querySelector(`.hz-pl[data-id="${id}"]`) : null;
-const hzCards = () => ($('s-coach-sheet').querySelectorAll ? [...$('s-coach-sheet').querySelectorAll('.hz-pl')] : []);
+const hzCardOf = id => $('s-coach-sheet').querySelector ? $('s-coach-sheet').querySelector(`.hz-pl[data-id="${id}"]`) : null;   // on the pitch before the list
+const hzCards = (box = $('hz-blist')) => (box.querySelectorAll ? [...box.querySelectorAll('.hz-pl')] : []);
 const hzSign = d => (d > 0 ? '+' + d : d < 0 ? '\u2212' + -d : '\u00b10');   // +3, −2, ±0 (a minus sign, never a dash)
 /* The places the player picked up can go, as hcPlaces gives them (none on Kids or while a leader is being chosen). */
 const hzPlaces = () => (hkPick && !hkKids() && !hkLead ? hcSheetPlaces(hkPick) : []);
-/* The marks on the cards for what is picked up and what it can do, changed in place (the cards are not drawn again, so a controller's
-   ring and the keyboard's focus stay where they are): the one picked up, each place with its badge, the one compared. */
+/* The marks on the pitch's cards, changed in place (they are not drawn again, so a controller's ring and the keyboard's focus stay where they
+   are): the one shown, and while a bench player is shown or anyone is dragged each place with its badge, the one aimed at. A starter shown
+   lights nothing: a tap on another starter shows that one, so no card may look like a swap (the owner, 25 Dec 2026). Then the panel. */
 function hzMarks(S) {
   S = S || hzState();
-  hzBenchDraw(S);
-  $('hz-pitch').classList.toggle('picking', !!(hkPick || hkDrag || hkLead));   // the links make way for the places' badges
-  const P = hzPlaces(), by = new Map(P.map(p => [p.id, p]));
-  for (const el of hzCards()) {
+  const lit = !!hkDrag || !!hkLead || (!!hkPick && !S.s.xi.includes(hkPick));
+  $('hz-pitch').classList.toggle('picking', lit);          // the links make way for the places' badges
+  const P = lit ? hzPlaces() : [], by = new Map(P.map(p => [p.id, p]));
+  for (const el of hzCards($('hz-pitch'))) {
     const id = +el.dataset.id, p = by.get(id), pick = id === hkPick && !hkLead;
     el.classList.toggle('sel', pick && !hkDrag); el.classList.toggle('lift', pick && !!hkDrag);
     el.classList.toggle('cand', !!p); el.classList.toggle('best', !!p && p.tier === 'best'); el.classList.toggle('poor', !!p && p.tier === 'poor');
-    el.classList.toggle('cmp', !!p && hkCmp === id);
+    el.classList.toggle('cmp', !hkLead && hkCmp === id);
     if (el.getAttribute('aria-pressed') != null) el.setAttribute('aria-pressed', String(pick));
     const old = el.querySelector('.hz-badge'); if (old) old.remove();
     let label = hzSay0(hcMan(S.hc, id), +el.dataset.n, S);
-    if (p) { el.insertAdjacentHTML('beforeend', `<span class="hz-badge" aria-hidden="true">${p.show}<small>${hzSign(p.d)}</small></span>`); label += '. ' + T_('Swap: {0} here, {1} for the side.', p.show, hzSign(p.d)); }
-    if (hkLead && +el.dataset.n) {                       // choosing a leader: the seven lit, the kicker's each with Kicking today
+    if (p) { el.insertAdjacentHTML('beforeend', `<span class="hz-badge" aria-hidden="true">${p.show}<small>${hzSign(p.d)}</small></span>`); label += '. ' + T_('{0} at No. {1}, {2} for the side.', p.show, p.shirt, hzSign(p.d)); }
+    if (hkLead) {                                        // choosing a leader: the seven lit, the kicker's each with Kicking today
       const on = hkLead === 'c' ? S.s.c === id : S.s.k === id, kv = hkLead === 'k' ? (hcKickers(S.men.xi).find(x => x.m.id === id) || {}).v : null;
       el.classList.add('cand'); el.classList.toggle('best', on);
       if (kv != null) el.insertAdjacentHTML('beforeend', `<span class="hz-badge" aria-hidden="true">${kv}</span>`);
@@ -49223,19 +50114,18 @@ function hzMarks(S) {
     }
     el.setAttribute('aria-label', label);
   }
-  hzTray(S, P);
+  if (hkDrag) { for (const el of hzCards()) el.classList.toggle('cmp', +el.dataset.id === hkCmp); return; }   // the panel stands still under a drag: drawing it again would take the row from under the finger, and move the one aimed at
+  hzTray(S); hzListDraw(S); hzFitAll($('hz-panel'));
 }
-/* The tray, in Play, Watch and Instant's place while a player is picked up (or a leader is being chosen): the two compared, the rating at the shirt
-   in question and the five skills side by side, the better marked; either name opens that player's sheet; × puts the player down. Where
-   HZ_ALIKE or more of the five are the same (the bottom leagues' clubs are at the least the game has, so most of their players' skills are
-   too: 1 against 1 four times over), those give way to the two's ages and potential, which is how you choose between them (the owner, 23 Dec
-   2026). One skill level is news of its own, and stays. */
+/* Where HZ_ALIKE or more of the two's five skills are the same (the bottom leagues' clubs are at the least the game has, so most of their
+   players' skills are too: 1 against 1 four times over), those give way to the two's ages and potential, which is how you choose between
+   them (the owner, 23 Dec 2026). One skill level is news of its own, and stays. */
 const HZ_ALIKE = 2;
-/* The tray's cells after the rating: { k:the skill's place in HC_KEYS } for each shown, then 'age' and 'pot' where they are. */
+/* The numbers' cells after the rating: { k:the skill's place in HC_KEYS } for each shown, then 'age' and 'pot' where they are. */
 const hzCells = (A, B) => { const all = HC_KEYS.map((k, i) => i), differ = B ? all.filter(i => A.sk[i] !== B.sk[i]) : all; return all.length - differ.length >= HZ_ALIKE ? [...differ, 'age', 'pot'] : all; };
-/* A player's potential in the tray, as a number of stars; past his growing years (HC.peak) none, a dash, as his sheet shows none. */
+/* A player's potential as a number of stars; past his growing years (HC.peak) none, a dash, as his sheet shows none. */
 const hzPotOf = m => (m.age < HC.peak ? hkPotOf(m) : 0);
-/* The numbers of two players side by side at shirt n, the better of each marked: the rating there, then hzCells' (B null: A's alone). The tray's,
+/* The numbers of two players side by side at shirt n, the better of each marked: the rating there, then hzCells' (B null: A's alone). The panel's,
    and the transfer market's (src/ui-club-market.js). */
 function hzStats(A, B, n) {
   const skill = Object.fromEntries(careerSkills()), cells = hzCells(A, B);
@@ -49245,27 +50135,45 @@ function hzStats(A, B, n) {
   const age = (a, b) => `<div class="hz-st age"><span class="k" data-hfit>${T_('Age##a player’s, beside another’s')}</span><span class="v"><span>${a}</span><span>${b}</span></span></div>`;   // neither better: young or seasoned is your call
   return `<div class="hz-stats" style="--n:${cells.length + 1}">${cell(T_('No. {0}##shirt', n), hcRating(A, n), B ? hcRating(B, n) : null, true)}${cells.map(i => (i === 'age' ? age(A.age, B.age) : i === 'pot' ? pot(hzPotOf(A), hzPotOf(B)) : cell(T_(skill[HC_KEYS[i]]), A.sk[i], B ? B.sk[i] : null))).join('')}</div>`;
 }
-function hzTray(S, P) {
-  const tray = $('hz-tray'), on = !hkKids() && (!!hkPick || !!hkLead), was = !tray.hidden;
-  tray.hidden = !on; $('hz-acts').hidden = on;
-  if (!on) { tray.innerHTML = ''; if (was && typeof tapHold === 'function') for (const id of ['hz-play', 'hz-watch', 'hz-sim']) tapHold($(id)); return; }   // Play, Watch and Instant come back where × was: a double tap on × never plays or watches the Test
+/* The shirt he is best at today and his rating there: his own first of level ones, then his second. */
+function hzBestAt(m) {
+  const all = [m.pos, m.alt, 1, 2, 3, 4, 5, 6, 7].filter(Boolean);
+  return all.reduce((a, n) => { const r = hcRating(m, n); return r > a.r ? { n, r } : a; }, { n:m.pos, r:hcRating(m, m.pos) });
+}
+/* The top of the panel: nobody shown, nothing; one player, his photo, his line, his best shirt where he is out of it, and his numbers; two, side
+   by side with the button that makes the change (or why it cannot); a leader being chosen, what for. Play, Watch and Instant stay where they
+   are, and give up their yellow while the panel's button has it: one main button a screen. */
+function hzTray(S) {
+  const tray = $('hz-tray'), on = !hkKids() && (!!hkPick || !!hkLead), A = on && !hkLead ? hcMan(S.hc, hkPick) : null, n = A ? S.s.xi.indexOf(A.id) + 1 : 0, B = A && n && hkCmp ? hcMan(S.hc, hkCmp) : null;
+  tray.hidden = !on; tray.classList.toggle('two', !!B);
+  const lay = HC_LAYERS.includes(S.hc.layer) ? S.hc.layer : 'play', can = !!B && hzCan(S, B) && hzCan(S, A);   // the button last pressed is the yellow one (hc.layer)
+  for (const [id, k] of [['hz-play', 'play'], ['hz-watch', 'watch'], ['hz-sim', 'instant']]) $(id).classList.toggle('primary', lay === k && !can);
+  if (!on) { tray.innerHTML = ''; return; }
+  const x = `<button class="btn hz-x" id="hz-x" aria-label="${T_('Cancel')}">\u00d7</button>`;
   if (hkLead) {
     tray.setAttribute('aria-label', hkLead === 'c' ? T_('Make Captain') : T_('Goal Kicker'));
-    tray.innerHTML = `<p class="hz-tlab">${hkLead === 'c' ? `<span class="hk-arm">${T_('Captain')}</span><span data-hfit>${T_('Make Captain')}</span>` : `<span class="hz-boot">${hkBoot}</span><span data-hfit>${T_('Goal Kicker')}</span>`}</p><button class="btn hz-x" id="hz-x" aria-label="${T_('Cancel')}">\u00d7</button>`;
-    hzFitAll(tray); return;
+    tray.innerHTML = `<div class="hz-id"><p class="hz-tlab">${hkLead === 'c' ? `<span class="hk-arm">${T_('Captain')}</span><span data-hfit="11">${T_('Make Captain')}</span>` : `<span class="hz-boot">${hkBoot}</span><span data-hfit="11">${T_('Goal Kicker')}</span>`}</p>${x}</div>`;
+    return;
   }
-  const A = hcMan(S.hc, hkPick), p = P.find(q => q.id === hkCmp) || hzTop(P), B = p ? hcMan(S.hc, p.id) : null;
-  const n = p ? p.shirt : S.s.xi.indexOf(hkPick) + 1 || A.pos;
-  const who = (m, cls, tag) => {
-    const sh = S.s.xi.indexOf(m.id) + 1, stars = sh ? (S.stars.get(sh) || []).length : 0;
-    return `<button class="hz-who ${cls}" data-player="${m.id}" aria-label="${esc(T_('Player Sheet: {0}', hcName(m)))}"><span class="top"><span class="n" data-hfit>${esc(hcName(m))}</span>${hzInfo}</span>
-      <span class="sub">${tag ? `<span class="tag">${tag}</span>` : ''}${hzFit(m)}${hkForm(m)}${stars ? hkStar : ''}<span class="where" data-hfit="drop" data-short="${esc(hkShirtName(sh || m.pos))}">${sh ? T_('No. {0}##shirt', sh) + ' ' + hkShirtName(sh) : T_('Bench') + ' · ' + hkShirtName(m.pos)}</span></span></button>`;
+  const me = hkMe(S.hc), who = (m, cls) => {
+    const sh = S.s.xi.indexOf(m.id) + 1, stars = sh && (S.stars.get(sh) || []).length ? hkStar : '', at = B ? hkShirtName(sh || m.pos) : sh ? T_('No. {0}##shirt', sh) + ' ' + hkShirtName(sh) : T_('Bench') + ' · ' + hkShirtName(m.pos);
+    return `${squadFace(m, me, sh || m.pos, B ? '' : 'big')}<button class="hz-who ${cls}" data-player="${m.id}" aria-label="${esc(T_('Player Sheet: {0}', hcName(m)))}"><span class="top"><span class="n" data-hfit="11">${esc(hcName(m))}</span>${hzInfo}</span>
+      <span class="where" data-hfit="drop" data-hfloor="11" data-short="${esc(B ? T_('No. {0}##shirt', sh || m.pos) : hkShirtName(sh || m.pos))}">${at}</span>${B ? '' : `<span class="where age"><span>${T_('Age {0}', m.age)}</span>${m.age < HC.peak ? hkPotStars(m) : ''}</span>`}<span class="sub">${S.away.includes(m) ? `<span class="hz-why f3" data-hfit="11">${hzWhy(S, m)}</span>` : hzFit(m)}${hkForm(m)}${stars}</span></button>`;
   };
   tray.setAttribute('aria-label', B ? hcName(A) + ' / ' + hcName(B) : hcName(A));
-  tray.innerHTML = who(A, 'a', '') + hzStats(A, B, n)
-    + (B ? who(B, 'b' + (hkCmp === B.id ? ' on' : ''), hkCmp === B.id ? '' : T_('Best Fit')) : '<span class="hz-who b none"></span>') + `<button class="btn hz-x" id="hz-x" aria-label="${T_('Cancel')}">\u00d7</button>`;
-  hzFitAll(tray);
+  if (!B) {
+    const best = hzBestAt(A), here = n ? hcRating(A, n) : 0, lost = n && best.n !== n && best.r > here;
+    const bestSay = lost ? T_('Best at {0}: {1}##a shirt, and the rating there', hkShirtName(best.n), best.r) : '', no = hzCannot(S, A);
+    tray.innerHTML = `<div class="hz-id">${who(A, 'a')}${x}</div>${lost ? `<p class="hz-at best" data-hfit="drop" data-hfloor="11" data-short="${esc(bestSay)}">${n !== A.pos ? T_('Out of Position') + ' · ' : ''}${bestSay}</p>` : ''}${no ? `<p class="hz-at" data-hfit="11">${no}</p>` : ''}${hzStats(A, null, n || A.pos)}`;
+    squadFaces(tray); return;
+  }
+  const sb = S.s.xi.indexOf(B.id) + 1, no = hzCannot(S, B) || hzCannot(S, A);
+  tray.innerHTML = `<div class="hz-id"><div class="hz-half">${who(A, 'a')}</div><div class="hz-half">${who(B, 'b')}</div></div>${hzStats(A, B, n)}
+    ${sb && !no ? `<p class="hz-at" data-hfit="11">${T_('{0} goes to {1}: {2}##a player, a shirt, his rating there', esc(hcName(A)), hkShirtName(sb), hcRating(A, sb))}</p>` : ''}<div class="hz-do">${can ? `<button class="btn primary" id="hz-go"><span data-hfit="11">${sb ? T_('Swap Shirts') : T_('Bring On')}</span></button>` : `<p class="hz-at" data-hfit="wrap">${no}</p>`}${x}</div>`;
+  squadFaces(tray);
 }
+/* Why a player cannot play, as a sentence; '' when they can. */
+const hzCannot = (S, m) => (S.away.includes(m) ? T_('Away with the national side this week.') : !m.knock ? '' : clubAskOff(hcIsClub(S.hc) ? S.hc : null, m.id) ? T_('Rested##given a game off') : hzKnockSay(S.hc));
 /* What the live region says: a comparison, a swap, Pick For Me's answer (a screen reader's only; the cards and the note show it). */
 function hzSay(text) { const el = $('hz-live'); if (el) el.textContent = text; }
 /* A name, a word or a number too wide for its box steps down, to 10px or the floor its data-hfit names (careerFit stops at 12, too big
@@ -49277,16 +50185,15 @@ function hzFitAll(root) {
   for (const el of root.querySelectorAll ? root.querySelectorAll('[data-hfit]') : []) {
     const how = el.getAttribute('data-hfit');
     el.style.fontSize = ''; el.style.letterSpacing = '';
-    if (el.classList.contains('hz-nm')) { const card = el.closest('.hz-pl'); if (card) card.classList.remove('hz-wide'); }
     if (how === 'drop') { el.style.display = ''; if (el.dataset.full != null) el.textContent = el.dataset.full; }
     if (!el.getBoundingClientRect) continue;
     if (!el.getBoundingClientRect().width) {             // squeezed to nothing beside the rest: a nice-to-have steps aside (it read as cut, 22 Dec 2026)
       if (how === 'drop' && el.offsetParent && el.textContent.trim()) el.style.display = 'none';
       continue;
     }
-    const floor = +how > 0 ? +how : 10;   // nothing in Head Coach under 10px (tools/coach.mjs)
+    const floor = +how > 0 ? +how : +el.getAttribute('data-hfloor') || 10;   // nothing in Head Coach under 10px (tools/coach.mjs)
     // the head's title is cut with dots by a third of a pixel, which the whole pixels of scrollWidth never show ("contre Sedgley Pa..." at 568x320): its words measured too
-    const words = el.id === 'hz-title' && document.createRange ? () => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().width; } : null;
+    const words = (el.id === 'hz-title' || el.id === 'hz-eyebrow') && document.createRange ? () => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().width; } : null;
     const over = () => el.scrollWidth > el.clientWidth + 0.5 || (!!words && words() > el.getBoundingClientRect().width + 0.05);
     const shrink = () => { let px = parseFloat(getComputedStyle(el).fontSize) || 14; while (over() && px > floor) { px -= 0.5; el.style.fontSize = px + 'px'; } };
     const say = how === 'wrap' && el.parentElement && el.parentElement.classList && el.parentElement.classList.contains('hz-say') ? el.parentElement : null;
@@ -49308,9 +50215,7 @@ function hzFitAll(root) {
     }
     if (how === 'wrap') { wrap(); continue; }
     shrink();
-    if (el.classList.contains('hz-nm') && over()) {      // a long name on a short pitch: its rating goes under it (styles.css .hz-wide); where the marks then have no room, set closer instead
-      const card = el.closest('.hz-pitch.short .hz-pl'), marks = card && card.querySelector('.hz-marks'), full = marks ? [...marks.children].reduce((t, c) => t + c.getBoundingClientRect().width + 3, -3) : 0;
-      if (card) { card.classList.add('hz-wide'); if (full > marks.clientWidth + 0.5) card.classList.remove('hz-wide'); else { el.style.fontSize = ''; shrink(); } }
+    if (el.classList.contains('hz-nm')) {                 // a long name on a narrow card: set closer
       for (let k = 1; over() && k <= 4; k++) el.style.letterSpacing = -0.2*k + 'px';
     }
     if (how !== 'drop' || !over()) continue;
@@ -49330,71 +50235,87 @@ function hzFitAll(root) {
     }
   }
 }
-/* Where each card goes on the pitch, from its size: the front row side by side as the scrum, the backs on the row behind, each a little
-   deeper than the last (the sevens backline's staircase), the leaders in the corner the step leaves. Sizes as CSS variables for the cards. */
+/* Where each card goes on the pitch, from its size, in three rows since the panel stands beside it (the owner, 25 Dec 2026; until then the
+   backs were one row under the forwards, the pitch the screen's width): the front row side by side as the scrum, the half-backs behind,
+   the centre and the wing behind them, the second of each pair a little deeper (the sevens backline's staircase), the leaders and the note
+   in the corner the backs leave, two rows high. Sizes as CSS variables for the cards. */
 function hzLayout() {
   const P = $('hz-pitch'); if (!P || $('s-coach-sheet').hidden || !P.getBoundingClientRect) return;
   const w = P.clientWidth, h = P.clientHeight; if (!w || !h) return;
-  const g = 6, pad = 8, small = h < 160, step = P.querySelector('.hz-bond') && h < 130 ? 2 : small ? 3 : 4;
-  const bonds = [...P.querySelectorAll('.hz-bond')], link = bonds.length ? 13 : 0;   // a club's partnerships: room for the front row's link between the rows, and for the half-backs' under theirs
-  const c = Math.max(60, Math.min(132, Math.floor((w - 2*pad - 3.6*g)/4.56))), hh = Math.max(40, Math.min(84, Math.floor((link ? h - pad - link - 1 - Math.max(step + link, 3*step + 4) : h - 2*pad - g - 3*step - 2)/2)));
+  const bonds = [...P.querySelectorAll('.hz-bond')], g = 6, pad = h < 220 ? 6 : 8, step = h < 220 ? 3 : 5, gap = bonds.length ? 14 : 9;   // a club's partnerships: room for the front row's link and the half-backs' between the rows
+  const c = Math.max(60, Math.min(150, Math.floor((w - 2*pad - 2*g)/3))), hh = Math.max(36, Math.min(86, Math.floor((h - 2*pad - 2*gap - step)/3)));
   const st = $('s-coach-sheet').style, sm = hh < 66;
-  for (const [k, v] of [['--c', c], ['--h', hh], ['--sh', sm ? 20 : 28], ['--nm', sm ? 16 : 20], ['--rt', sm ? 18 : 23], ['--pd', sm ? 3 : 5]]) st.setProperty(k, v + 'px');
+  for (const [k, v] of [['--c', c], ['--h', hh], ['--sh', sm ? 18 : 26], ['--nm', sm ? 15 : 19], ['--rt', sm ? 17 : 22], ['--pd', sm ? 2 : 4]]) st.setProperty(k, v + 'px');
   P.classList.toggle('short', sm);
-  const span = Math.round(0.5*(c + g)) + 3*Math.round(1.02*(c + g)) + c, off = Math.max(0, Math.floor((w - 2*pad - span)/2));
-  const y2 = pad + hh + (link ? link + 1 : g + 2), x4 = off + Math.round(0.5*(c + g));
-  for (const el of P.querySelectorAll('.hz-pl')) {
-    const n = +el.dataset.n, x = n <= 3 ? off + (n - 1)*(c + g) : x4 + (n - 4)*Math.round(1.02*(c + g)), y = n <= 3 ? pad : y2 + (n - 4)*step;
-    el.style.left = pad + x + 'px'; el.style.top = y + 'px';
+  const x0 = Math.floor((w - 3*c - 2*g)/2), y1 = Math.max(pad, Math.floor((h - 3*hh - 2*gap - step)/2)), ys = [y1, y1 + hh + gap, y1 + 2*(hh + gap)];
+  for (const el of hzCards(P)) {
+    const n = +el.dataset.n, row = n <= 3 ? 0 : n <= 5 ? 1 : 2, col = row ? n % 2 : n - 1;
+    el.style.left = x0 + col*(c + g) + 'px'; el.style.top = ys[row] + (row ? col*step : 0) + 'px';
   }
   for (const el of bonds) {                            // from the middle of its first card to the middle of its last
-    const f = el.dataset.k === 'f', a = pad + (f ? off : x4) + c/2, b = a + (f ? 2*(c + g) : Math.round(1.02*(c + g)));
-    el.style.left = a + 'px'; el.style.width = b - a + 'px'; el.style.top = (f ? pad + hh : y2 + hh + step) + 'px';
-    if (f) el.classList.toggle('aside', !!P.querySelector('.hz-pl[data-n="5"] .hz-armb'));   // the captain at 5: the armband's word is where this one would be, so this one makes way
+    const f = el.dataset.k === 'f', a = x0 + c/2;
+    el.style.left = a + 'px'; el.style.width = (f ? 2 : 1)*(c + g) + 'px'; el.style.top = ys[f ? 0 : 1] + hh + (f ? 0 : step) + 'px';
+    el.classList.toggle('aside', !!P.querySelector(`.hz-pl[data-n="${f ? 5 : 7}"] .hz-armb`));   // the captain under it: the armband's word is where this one would be, so this one makes way
   }
-  P.style.setProperty('--line', (pad + hh + 2) + 'px'); P.classList.toggle('linked', bonds.some(e => e.dataset.k === 'f'));
-  const N = $('hz-note'); if (N) { N.style.left = pad + off + 3*(c + g) + 4 + 'px'; N.style.right = pad + 'px'; N.style.top = pad + 'px'; N.style.height = hh + 'px'; }
+  P.style.setProperty('--line', (ys[0] + hh + 4) + 'px'); P.classList.toggle('linked', bonds.some(e => e.dataset.k === 'f'));
+  const N = $('hz-note'); if (N) { N.style.left = x0 + 2*(c + g) + 'px'; N.style.right = x0 + 'px'; N.style.top = ys[1] + 'px'; N.style.height = 2*hh + gap + step + 'px'; }
   hzFitAll($('s-coach-sheet'));
 }
 window.addEventListener('resize', () => { if (!$('s-coach-sheet').hidden) hzLayout(); });
-/* Pick up, put down, compare and swap. */
+/* A tap that changes the panel holds the next one near it for CAREER_PICK_HOLD: what comes up there is new under the finger, so a double tap
+   on a row never makes the change, nor one on the × or the button picks somebody up. A tap somewhere else is meant, and counts. */
+function hzHeld() { return !!hkHold && !!tapDown && tapDown.at - hkHold.at < CAREER_PICK_HOLD && Math.hypot(tapDown.x - hkHold.x, tapDown.y - hkHold.y) < TAP_NEAR; }
+function hzHoldNow() { hkHold = tapDown && performance.now() - careerDownAt < TAP_LATE ? { x:tapDown.x, y:tapDown.y, at:performance.now() } : null; }
+/* Show a player, put them away, two side by side, and the change. */
 function hzPickUp(id) {
-  const m = hcMan(hcJob(), id); if (!m || !hcFree(m) || hkKids()) return false;
+  const m = hcMan(hcJob(), id); if (!m || hkKids()) return false;
   hkPick = id; hkCmp = null; hkLead = null;
   if (hkNote && !hkNote.keep) hkNote = null;
   menuSound('magnet');
-  hzRefresh(); hzSay(hzCompareSay());
+  hzRefresh(); hzSay(hzShownSay());
   return true;
 }
-function hzPutDown() { if (!hkPick && !hkLead) return false; hkPick = null; hkCmp = null; hkLead = null; hzRefresh(); return true; }
-/* The cards stay; the marks, the tray and the leaders' corner are drawn again. */
+function hzPutDown() { if (!hkPick && !hkLead) return false; hkPick = null; hkCmp = null; hkLead = null; hzHoldNow(); hzRefresh(); return true; }
+/* The cards stay; the marks, the panel and the leaders' corner are drawn again. */
 function hzRefresh() { const S = hzState(), N = $('hz-note'); if (N) N.innerHTML = hzNoteHtml(S); hzMarks(S); hzFitAll($('hz-pitch')); }
-function hzCompare(id) {
-  const next = id != null && hzPlaces().some(p => p.id === id) ? id : null;
-  if (next === hkCmp) return;
-  hkCmp = next; hzMarks(); hzSay(hzCompareSay());
+/* The place under a drag. */
+function hzAim(id) { const next = id != null && hzPlaces().some(p => p.id === id) ? id : null; if (next !== hkCmp) { hkCmp = next; hzMarks(); hzSay(hzShownSay()); } }
+/* b beside a, the man in the shirt; null: a alone again. The ring and the keyboard's focus go to the button that makes the change. */
+function hzBeside(a, b) {
+  const el = document.activeElement, key = !!(el && el.closest && el.closest('.hz-pl')), ring = typeof focusEl !== 'undefined' && !!focusEl && $('s-coach-sheet').contains(focusEl);
+  hkPick = a; hkCmp = b; hkLead = null; hkCmpAt = performance.now(); hzHoldNow();
+  menuSound('magnet');
+  hzRefresh(); hzSay(hzShownSay());
+  const go = b && $('s-coach-sheet').querySelector ? $('s-coach-sheet').querySelector('#hz-go') || $('hz-x') : null;
+  if (go && ring) setFocus(go);
+  if (go && key && !(tapDown && performance.now() - careerDownAt < TAP_LATE)) go.focus();
+  return true;
 }
-function hzCompareSay() {
-  const hc = hcJob(), P = hzPlaces(), p = P.find(q => q.id === hkCmp) || hzTop(P);
-  if (!hkPick || !p) return '';
-  const A = hcMan(hc, hkPick), B = hcMan(hc, p.id);
-  return hcName(A) + ' / ' + hcName(B) + ': ' + T_('No. {0}##shirt', p.shirt) + ' ' + hcRating(A, p.shirt) + ' / ' + hcRating(B, p.shirt);
+function hzShownSay() {
+  const hc = hcJob(), S = hzState(), A = hcMan(hc, hkPick), B = hcMan(hc, hkCmp); if (!A) return '';
+  const at = S.s.xi.indexOf(A.id) + 1, sb = B ? S.s.xi.indexOf(B.id) + 1 : 0, n = at || sb || A.pos;
+  if (B) return hcName(A) + ' / ' + hcName(B) + ': ' + T_('No. {0}##shirt', n) + ' ' + hcRating(A, n) + ' / ' + hcRating(B, n);
+  const best = hzBestAt(A);
+  return hzSay0(A, at, S) + (at && best.n !== at && best.r > hcRating(A, at) ? '. ' + T_('Best at {0}: {1}##a shirt, and the rating there', hkShirtName(best.n), best.r) : '');
 }
-/* The bench on the page a player just taken off is on, so the card that flashes is in view. */
-function hzSee(id) {
-  const S = hzState(); hzBenchView(S);                  // nobody picked up now: its own order
-  const at = S.bench.findIndex(m => m.id === id); if (at >= 0) hkPage = Math.floor(at/HZ_BENCH);
-}
-/* A swap (hcSwapMen) from the sheet: the note says what happened, with Undo; the two flash; Play, Watch and Instant come back. */
+/* A swap (hcSwapMen) from the sheet: the note says what happened, with Undo; the two flash, and the panel is the bench again. */
 function hzSwap(a, b) {
   const hc = hcJob(), snap = hcSheetSnap(hc), r = hcSwapMen(a, b);
   if (!r) return false;
   const name = id => hcName(hcMan(hc, id));
   hkNote = { text:r.swap ? T_('{0} and {1} swap shirts.', name(a), name(b)) : T_('{0} on, {1} off.', name(r.on), name(r.off)), undo:snap };
-  hkPick = null; hkCmp = null; hkLead = null; hkFlash = [a, b];
-  if (r.off) hzSee(r.off);
+  hkPick = null; hkCmp = null; hkLead = null; hkFlash = [a, b]; hzHoldNow();
   menuSound('magnet');
   hzRedraw(); hzSay(hkNote.text);
+  return true;
+}
+/* The panel's button: the one beside the man in the shirt comes in (or the two swap shirts); the ring and the focus go to the shirt. */
+function hzGo() {
+  const S = hzState(), a = hkPick, b = hkCmp, n = S.s.xi.indexOf(a) + 1; if (!n || !b || !hzCan(S, hcMan(S.hc, b)) || !hzCan(S, hcMan(S.hc, a))) return false;
+  const at = el => !!el && el.id === 'hz-go', ring = typeof focusEl !== 'undefined' && at(focusEl), key = at(document.activeElement);
+  if (!hzSwap(a, b)) return false;
+  const card = ring || key ? $('hz-pitch').querySelector(`.hz-pl[data-n="${n}"]`) : null;
+  if (ring) setFocus(card); if (key && card) card.focus();
   return true;
 }
 /* Drawn again whole (a swap, Undo, Pick For Me): the controller's ring and the keyboard's focus go back to the same place on the sheet. */
@@ -49402,13 +50323,13 @@ function hzRedraw() {
   const ring = typeof focusEl !== 'undefined' && focusEl && $('s-coach-sheet').contains(focusEl) ? hzSlot(focusEl) : null;
   const a = document.activeElement, key = a && $('s-coach-sheet').contains(a) ? hzSlot(a) : null;
   renderHcSheet();
-  const back = k => (k ? (k.n ? $('hz-pitch').querySelector(`.hz-pl[data-n="${k.n}"]`) : k.b != null ? $('hz-blist').querySelectorAll('.hz-pl')[k.b] : k.id ? $(k.id) : null) : null);
+  const back = k => (k ? (k.n ? $('hz-pitch').querySelector(`.hz-pl[data-n="${k.n}"]`) : k.b != null ? hzCards()[k.b] : k.id ? $(k.id) : null) : null);
   const r = back(ring); if (ring) setFocus(r && !r.closest('[hidden]') ? r : null);
   const f = back(key); if (key && f && f.focus && !f.closest('[hidden]')) f.focus();
 }
 const hzSlot = el => {
   const c = el.closest ? el.closest('.hz-pl') : null;
-  if (c) return +c.dataset.n ? { n:+c.dataset.n } : { b:[...$('hz-blist').querySelectorAll('.hz-pl')].indexOf(c) };
+  if (c) return +c.dataset.n ? { n:+c.dataset.n } : { b:hzCards().indexOf(c) };
   return el.id ? { id:el.id } : null;
 };
 function hzUndo() {
@@ -49430,7 +50351,8 @@ function hzAuto() {
   menuSound('magnet'); hzRedraw(); hzSay(hkNote.text);
   return true;
 }
-/* A tap on a card (a click: a finger, the mouse, Enter, a controller's A). */
+/* A tap on a card on the pitch (a click: a finger, the mouse, Enter, a controller's A): that player shown; the one shown, put away (the owner,
+   25 Dec 2026). */
 function hzTap(id) {
   const hc = hcJob(), m = hcMan(hc, id); if (!m) return false;
   if (hkKids()) return hcManOpen(id, { to:'sheet' });   // Kids: nothing to change, a player's sheet
@@ -49443,10 +50365,18 @@ function hzTap(id) {
     hzRedraw();
     return done;
   }
-  if (!hkPick) { if (!hcFree(m)) return hcManOpen(id, { to:'sheet' }); return hzPickUp(id); }   // a knocked player: their sheet
-  if (id === hkPick) return hzPutDown();
-  if (hzPlaces().some(p => p.id === id)) return hzSwap(hkPick, id);
-  return hcFree(m) ? hzPickUp(id) : false;
+  const P = hkPick != null && !S.xi.includes(hkPick) ? hkPick : null;   // a bench player shown: the shirts are where they could go
+  if (n && P != null) return hzBeside(id, P);
+  if (id === hkPick) return hkCmp ? hzBeside(id, null) : hzPutDown();
+  if (!n && hkPick != null && P == null) return hzRowTap(id);
+  return hzPickUp(id);
+}
+/* A tap on the panel's list: nobody shown, that player; a starter, whoever could come in beside him (again: him alone); a bench player, the
+   man in that shirt with the bench player beside him. */
+function hzRowTap(id) {
+  const xi = hcSheet(hcJob()).xi;
+  if (hkKids() || hkLead || hkPick == null) { hkLead = null; hzHoldNow(); return hkKids() ? hzTap(id) : hzPickUp(id); }
+  return xi.includes(hkPick) ? hzBeside(hkPick, id === hkCmp ? null : id) : hzBeside(id, hkPick);
 }
 function hzLeadOpen(which) {
   if (hkKids()) return false;
@@ -49455,19 +50385,32 @@ function hzLeadOpen(which) {
   hzRefresh();
   return true;
 }
-/* B, Escape or ×: a drag dropped where it began, then what is picked up or being chosen put down; then Back. */
-function hzCancel() { const drag = hzDragEnd(); return hzPutDown() || drag; }
+/* B, Escape or ×: a drag dropped where it began; then two side by side back to the one, the one put away or the leader left; then Back. */
+function hzCancel() { const drag = hzDragEnd(); if (drag) { hkPick = null; hkCmp = null; hzRefresh(); return true; } return hkCmp && !hkLead ? hzBeside(hkPick, null) : hzPutDown(); }
+/* Before a tool draws the sheet afresh: nothing shown, no note. */
+function hzPlain() { hzDragEnd(); hkPick = hkCmp = hkLead = hkNote = hkHold = null; hzRedraw(); }
 /* The player sheet from the sheet: the one under the controller's ring or the keyboard's focus, else the one picked up. */
 function hzInfoOpen(el) {
   const c = el && el.closest ? el.closest('.hz-pl, [data-player]') : null, id = c ? +(c.dataset.id || c.dataset.player) : hkPick;
   if (!id) return false;
-  return hcManOpen(id, { to:'sheet', pick:hkPick });
+  return hcManOpen(id, { to:'sheet', pick:hkPick, cmp:hkCmp });
 }
-/* The controller's ring moved (setFocus, src/input-devices.js): on a lit place, that place compared. */
-function hkRing(el) {
-  if (!el || $('s-coach-sheet').hidden || !hkPick || !$('s-coach-sheet').contains(el) || $('hz-tray').contains(el)) return;
-  const c = el.closest ? el.closest('.hz-pl') : null;
-  hzCompare(c ? +c.dataset.id : null);
+/* A controller's way about the sheet (navMove, src/input-devices.js): the pitch and its buttons on the left, the panel on the right, its list a
+   row at a time, scrolling as it goes. Down past the last row is Play, Watch or Instant. Null leaves it to the usual rule. */
+function hzNav(el, dx, dy, cands) {
+  const L = $('hz-blist'), rows = hzCards().filter(r => cands.includes(r)), panel = $('hz-panel'), at = rows.indexOf(el), left = cands.filter(c => !panel.contains(c)), box = L.getBoundingClientRect(), mid = e => { const r = e.getBoundingClientRect(); return r.top + r.height/2; };
+  const near = (list, y) => list.reduce((a, c) => (!a || Math.abs(mid(c) - y) < Math.abs(mid(a) - y) ? c : a), null), seen = rows.filter(r => mid(r) > box.top && mid(r) < box.bottom);
+  const top = ['hz-go', 'hz-x'].map($).find(b => b && cands.includes(b)), names = cands.filter(c => c.classList.contains('hz-who'));
+  if (!panel.contains(el)) {
+    const head = el.closest('.hz-head'), side = left.filter(c => !!c.closest('.hz-head') === !!head);
+    if (dx > 0) return navNearest(side, el, 1, 0) || (head ? el : names[0] || near(seen, mid(el)) || el);
+    return dx || !dy ? navNearest(side, el, dx, dy) || el : navNearest(left, el, 0, dy) || navOver(left, el, dy) || el;
+  }
+  const across = at < 0 && dx ? navNearest(cands.filter(c => panel.contains(c) && !rows.includes(c)), el, dx, 0) : null;
+  if (dx) return dx > 0 ? across || el : across || near(cands.filter(c => c.closest('.hz-left')), mid(el)) || el;
+  if (at >= 0) return rows[at + dy] || (dy > 0 ? navNearest(cands.filter(c => c.closest('.hz-acts')), el, 0, 1) || $('hz-sim') : top || names[0] || $('hz-back'));
+  if (dy > 0) return el.classList.contains('hz-who') && $('hz-go') && cands.includes($('hz-go')) ? $('hz-go') : el.classList.contains('hz-who') && names.length > 1 && top ? top : seen[0] || rows[0] || $('hz-sim');
+  return !el.classList.contains('hz-who') && names.length > 1 ? names[el.id === 'hz-x' ? 1 : 0] : $('hz-back');
 }
 /* Y or X on a controller: the player sheet of the one under the ring. True when it opened. */
 function hkPadInfo() {
@@ -49481,7 +50424,9 @@ function hkPadInfo() {
      press goes down, so no real click is ever eaten (a mouse released outside the window left one eaten for 600ms). The keyboard's Enter
      and a controller's A still click.
    - A press that leaves its card is a drag, a lit place's too (it could not be dragged): the card picked up follows the pointer, and
-     dropped on a place it swaps; dropped back on itself it stays picked up, as a tap leaves it; dropped where nothing can go, nothing moves.
+     dropped on a place it swaps; dropped back on itself they are shown, as a tap leaves it; dropped where nothing can go, nothing moves. On
+     the panel's list (25 Dec 2026) a finger up or down scrolls it (the browser's own, which takes the press away: pointercancel), and one
+     HZ_PULL sideways lifts the player out.
    - One finger at a time: while one is down, another's touch, move and lift are nothing to the sheet (a thumb resting on the phone; the
      review of 23 Dec 2026: its lift swapped the player the first still held, its move took the ghost). A new first finger (isPrimary) means
      the last press is over, however it ended (hkDown is the press under way, by its pointer).
@@ -49501,7 +50446,7 @@ function hzDragEnd() {                                 // the ghost away and not
   };
   document.addEventListener('pointerdown', e => {       // a new press: any click from here is its own
     if (hkDown && (e.isPrimary || e.pointerId === hkDown.by)) {   // the last one's lift never came: what it dragged is dropped where it was
-      const drag = hkDrag; hzDragEnd(); hkCmp = null; if (drag) { hkPick = null; if (!sheet.hidden) hzMarks(); }
+      const drag = hkDrag; hzDragEnd(); if (drag) { hkPick = hkCmp = null; if (!sheet.hidden) hzRefresh(); }
     }
     hkSwallow = false;
   }, true);
@@ -49510,31 +50455,33 @@ function hzDragEnd() {                                 // the ghost away and not
     const t = e.target; if (!t || !t.closest) return;
     if (hkSwallow && e.detail) { const own = hkSwallow === 'tap'; hkSwallow = false; if (!own) e.stopPropagation(); return; }   // a tap's own click goes on to the window (its sound, and tools/taps.mjs counts it); a drag's stops here   // a pointer's click after a press decided as it lifted: no second go (the keyboard's Enter, detail 0, never)
     const card = t.closest('.hz-pl'), info = t.closest('[data-player]');
-    if (card) { hzTap(+card.dataset.id); return; }
+    if (e.detail && hzHeld()) return;                   // a double tap's second, on what the first brought up
+    if (card) { if (+card.dataset.n) hzTap(+card.dataset.id); else hzRowTap(+card.dataset.id); return; }
+    if (t.closest('#hz-go')) { if (!careerTapEarly(e, hkCmpAt)) hzGo(); return; }
     if (info) { hzInfoOpen(info); return; }
-    if (t.closest('#hz-x')) { hzPutDown(); return; }
+    if (t.closest('#hz-x')) { hzCancel(); return; }
     if (t.closest('#hz-undo')) { hzUndo(); return; }
-    if (t.closest('.hz-pg')) { hzPage(t.closest('#hz-prev') ? -1 : 1); return; }
     const lead = t.closest('.hz-lead'); if (lead && lead.id) hzLeadOpen(lead.id === 'hz-c' ? 'c' : 'k');
   });
   sheet.addEventListener('pointerdown', e => {
     const card = e.target && e.target.closest ? e.target.closest('.hz-pl') : null;
     if (!card || hkDown || hkKids() || hkLead || (e.button != null && e.button > 0)) return;
     const now = performance.now();
-    if (now - hkSheetAt < CAREER_PICK_HOLD || (careerHeldAt > hkSheetAt && now - careerHeldAt < CAREER_PICK_HOLD) || tapHeldOn(card)) return;   // a double tap (or a mash) on Pick Team picks nobody up and drags nobody: its click is held
-    const id = +card.dataset.id, cand = !!hkPick && id !== hkPick && hzPlaces().some(p => p.id === id), r = card.getBoundingClientRect();
-    hkDown = { id, by:e.pointerId, x:e.clientX, y:e.clientY, box:{ l:r.left, r:r.right, t:r.top, b:r.bottom }, cand, free:hcFree(hcMan(hcJob(), id)) };
-    if (cand) hzCompare(id);                            // the comparison under the finger before it lifts
+    if (now - hkSheetAt < CAREER_PICK_HOLD || (careerHeldAt > hkSheetAt && now - careerHeldAt < CAREER_PICK_HOLD) || tapHeldOn(card) || hzHeld()) return;   // a double tap (or a mash) on Pick Team picks nobody up and drags nobody: its click is held
+    const id = +card.dataset.id, r = card.getBoundingClientRect(), S = hzState();
+    hkDown = { id, by:e.pointerId, x:e.clientX, y:e.clientY, box:{ l:r.left, r:r.right, t:r.top, b:r.bottom }, row:!+card.dataset.n, free:hzCan(S, hcMan(S.hc, id)) };
   });
   const dragFrom = id => {                              // the card lifted under the pointer: a ghost of it follows
-    const src = hzCardOf(id); if (!src) return false;
+    const src = hkDown.row ? hzCards().find(c => +c.dataset.id === id) : hzCardOf(id); if (!src) return false;
     hkPick = id; hkCmp = null; hkLead = null;
     const g = src.cloneNode(true); g.classList.add('hz-ghost'); g.classList.remove('sel', 'cand', 'best', 'poor', 'cmp', 'flash'); g.removeAttribute('id');
     for (const b of g.querySelectorAll ? g.querySelectorAll('.hz-badge') : []) b.remove();
+    for (const cv of g.querySelectorAll ? g.querySelectorAll('canvas') : []) cv.hidden = true;   // a copied canvas is a blank one: drawn again
+    setTimeout(() => squadFaces(g), 0);
     g.setAttribute('aria-hidden', 'true'); g.style.width = src.offsetWidth + 'px'; g.style.height = src.offsetHeight + 'px'; g.style.left = g.style.top = '';
     // carried in an unseen copy of the pitch or the strip it came from, so it keeps the sizes and the layout it had there (a short pitch's name
     // lay over Fresh); the copy fills the screen, takes no touch and shows nothing of its own
-    const from = src.closest && src.closest('.hz-pitch, .hz-bench'), hold = document.createElement('div');
+    const from = src.closest && src.closest('.hz-pitch, .hz-blist'), hold = document.createElement('div');
     hold.className = (from ? from.className + ' ' : '') + 'hz-hold'; if (from) for (const k of ['--c', '--h', '--sh', '--nm', '--rt', '--pd']) hold.style.setProperty(k, getComputedStyle(from).getPropertyValue(k)); hold.appendChild(g); document.body.appendChild(hold);
     hkDrag = { id, ghost:g, hold };
     hzMarks();
@@ -49542,15 +50489,13 @@ function hzDragEnd() {                                 // the ghost away and not
   };
   document.addEventListener('pointermove', e => {
     if (sheet.hidden) { if (hkDrag || hkDown) hzDragEnd(); return; }
-    if (!hkDown) {                                      // the mouse over a lit place compares it
-      if (hkPick && !hkDrag && e.pointerType === 'mouse') { const { card } = cardAt(e.clientX, e.clientY); hzCompare(card ? +card.dataset.id : null); }
-      return;
-    }
+    if (!hkDown) return;
     if (e.pointerId !== hkDown.by) return;              // a second finger, or the mouse while a finger is down
     const B = hkDown.box, off = e.clientX < B.l || e.clientX > B.r || e.clientY < B.t || e.clientY > B.b;
-    if (!hkDrag && !hkDown.slid && off && Math.hypot(e.clientX - hkDown.x, e.clientY - hkDown.y) > HZ_DRAG) {
+    const dx = Math.abs(e.clientX - hkDown.x), dy = Math.abs(e.clientY - hkDown.y), pull = hkDown.row && dx > HZ_PULL && dx > dy;
+    if (!hkDrag && !hkDown.slid && (pull || (off && Math.hypot(dx, dy) > HZ_DRAG))) {
       hkDown.slid = true;                               // off the card it went down on: a drag, no tap
-      if (!hkDown.free || !dragFrom(hkDown.id)) { hzCompare(null); return; }   // a knocked player is never dragged on
+      if (!hkDown.free || !dragFrom(hkDown.id)) return;   // a knocked player is never dragged on
     }
     if (hkDrag) {
       if (e.preventDefault) e.preventDefault();
@@ -49558,7 +50503,7 @@ function hzDragEnd() {                                 // the ghost away and not
       const { card, bench } = cardAt(e.clientX, e.clientY), P = hzPlaces();
       let id = card && P.some(p => p.id === +card.dataset.id) ? +card.dataset.id : null;
       if (id == null && bench && hcSheet(hcJob()).xi.includes(hkDrag.id)) { const b = hzTop(P.filter(p => !hcSheet(hcJob()).xi.includes(p.id))); id = b ? b.id : null; }   // on the bench's band: its best fit
-      hzCompare(id);
+      hzAim(id);
     }
   }, { passive:false });
   document.addEventListener('pointerup', e => {
@@ -49567,19 +50512,15 @@ function hzDragEnd() {                                 // the ghost away and not
       const { id } = hkDrag, to = hkCmp, home = cardAt(e.clientX, e.clientY).card;
       hzDragEnd();
       if (to != null && hzSwap(id, to)) return;
-      if (!(home && +home.dataset.id === id)) hkPick = null;   // dropped back on itself: still picked up, as a tap leaves it
-      hkCmp = null; hzMarks(); hzSay(hzCompareSay());
+      if (!(home && +home.dataset.id === id)) hkPick = null;   // dropped back on itself: shown, as a tap leaves it
+      hkCmp = null; hzRefresh(); hzSay(hzShownSay());
       return;
     }
     hkDown = null;                                      // decided here: the browser's click after it, if any, does nothing more on the sheet
-    if (d.slid) { hkSwallow = true; hkCmp = null; hzMarks(); return; }   // slid off a knocked player's card: nothing
-    hkSwallow = 'tap'; hzTap(d.id);                     // lifted on the card it went down on: a tap
+    if (d.slid) { hkSwallow = true; return; }   // slid off a knocked player's card: nothing
+    hkSwallow = 'tap'; if (d.row) hzRowTap(d.id); else hzTap(d.id);                     // lifted on the card it went down on: a tap
   });
-  document.addEventListener('pointercancel', e => { if (hkDown ? e.pointerId === hkDown.by : hkDrag) { hzDragEnd(); hkCmp = null; if (!$('s-coach-sheet').hidden) hzMarks(); } });
-  sheet.addEventListener('focusin', e => {             // the keyboard's focus on a lit place compares it
-    const c = e.target && e.target.closest ? e.target.closest('.hz-pl') : null;
-    if (hkPick && !$('hz-tray').contains(e.target)) hzCompare(c ? +c.dataset.id : null);
-  });
+  document.addEventListener('pointercancel', e => { if (hkDown ? e.pointerId === hkDown.by : hkDrag) { const drag = hkDrag; hzDragEnd(); if (drag) { hkPick = hkCmp = null; if (!$('s-coach-sheet').hidden) hzRefresh(); } } });   // a list scrolled under the finger, or the system's own: a drag dropped where it was
   window.addEventListener('keydown', e => {            // Escape puts down, then Back; I opens the player sheet
     if (sheet.hidden || e.defaultPrevented || (typeof navLayer === 'function' && navLayer() !== sheet) || e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.key === 'Escape') { if (e.preventDefault) e.preventDefault(); if (!e.repeat && !hzCancel()) hcHubBack(); }   // held, it puts down and no more
@@ -49607,7 +50548,7 @@ function hcSimGo() {                                  // Instant (Sim until Stag
   const card = hcSim();
   if (!card) return false;
   if (settings.last !== 'coach') { settings.last = 'coach'; save(); }   // a simmed Test is the job played last too (hcArm marks a played one; kept only so the save round-trips: the home reads it nowhere since 20 Dec 2026)
-  hkResultAt = performance.now(); renderHcResult(); careerShow('s-coach-result');
+  hcResultShow();
   if (card.res) menuSound(card.res > 0 ? 'cheer' : 'groan');   // only the Test the user just simulated, including a tie-break
   return true;
 }
@@ -49617,9 +50558,11 @@ $('hz-sim').addEventListener('click', e => { if (!careerTapEarly(e, hkSheetAt)) 
 /* ---------- the result ---------- */
 /* Back from a played Test (exitMatch, by hcBack): its card when it was played through or, quit, finished without you; else the hub. */
 function hcAfterMatch() {
-  if (hcLast && (!hcLast.sim || hcLast.left) && hcJob()) { hkResultAt = performance.now(); renderHcResult(); careerShow('s-coach-result'); return; }
+  if (hcLast && (!hcLast.sim || hcLast.left) && hcJob()) { hcResultShow(); return; }
   if (hcJob()) hcHome(); else goHome();
 }
+/* The result on the screen; after a match worth talking about, the Full-Time Talk's pop-up over it (src/ui-coach-talk.js). */
+function hcResultShow() { hkResultAt = performance.now(); renderHcResult(); careerShow('s-coach-result'); hcTalkFull(); }
 function renderHcResult() {
   const r = hcLast, fx = r.sides ? { me:r.sides[0], opp:r.sides[1] } : hkFix || {}, won = r.us > r.them, lost = r.us < r.them, settled = !won && !lost && r.by;   // a knockout simmed level: through or out on tries or the toss
   $('hr-eyebrow').textContent = (r.kind === 'club' ? r.league : T_(HC_WINDOWS[r.kind] || HC_WINDOWS.champ)) + ' · ' + r.label;   // a club's: its league
@@ -49633,66 +50576,9 @@ function renderHcResult() {
   $('hr-news').innerHTML = (r.left ? `<p class="hr-line hr-left">${T_('Finished without you')}</p>` : '') + (how ? `<p class="hr-line">${esc(how)}</p>` : '') + lines.map((l, i) => (i === 0 && r.pom && pomMan ? `<button class="hr-pom hr-player" data-player="${pomMan.id}">${esc(pressSay(l))}</button>` : `<p class="${i === 0 && r.pom ? 'hr-pom' : 'hr-line'}">${esc(pressSay(l))}</p>`)).join('')
     + (r.week ? `<p class="hr-line hr-week">${esc(T_('Club Game: {0}', r.week))}</p>` : '');   // both jobs: this Test week's club game, played by itself (Club 3)
   for (const b of $('hr-news').querySelectorAll ? $('hr-news').querySelectorAll('[data-player]') : []) b.addEventListener('click', e => { if (!careerTapEarly(e, hkResultAt)) hcManOpen(+b.dataset.player, { to:'result' }); });
-  renderHcTalk();
   careerFit($('s-coach-result'));
 }
-$('hr-go').addEventListener('click', e => { if (careerTapEarly(e, hkResultAt)) return; hcLast = null; hkWord = false; hcHome(); });
-
-/* ---------- full-time words (Stage 3) ---------- */
-/* The result's Full-Time Talk, beside the score, after a Test you played right through (Kids too; never Instant, nor one finished without
-   you): Praise, Demand More and A Quiet Word, which lists the seven to pick one (Back, Escape or a controller's B closes the list). Next
-   says nothing. Once said, the reaction in a line, and a repeat's note. Each step's buttons are held for a moment as it comes up
-   (careerTapEarly), so a double tap on Next's way in, or on A Quiet Word, never says something unseen. */
-let hkWord = false, hkTalkAt = -Infinity, hkTalkFor = null;
-function renderHcTalk() {
-  const el = $('hr-talk'), C = hcLast && hcLast.talk, hc = hcJob(), on = !!(C && hc);
-  if (C !== hkTalkFor) { hkTalkFor = C; hkWord = false; }   // a new Test's card: its talk from the start
-  el.hidden = !on; $('s-coach-result').classList.toggle('hr-talking', on);
-  if (!on) { el.innerHTML = ''; return; }
-  let body;
-  if (C.said) body = hcTalkLines(C.said, false).map((l, i) => `<p class="hr-said${i ? ' dim' : ''}" role="status">${esc(pressSay(l))}</p>`).join('');
-  else if (hkWord) body = `<div class="hr-who">${C.xi.map(id => hcMan(hc, id)).filter(Boolean).map(m => `<button class="btn hr-who-b" data-word="${m.id}"><span data-fit>${esc(hcName(m))}</span></button>`).join('')}<button class="btn hr-who-b" id="hr-word-back" data-back>${T_('Back')}</button></div>`;
-  else body = `<div class="hr-say">${Object.keys(HC_SAY).map(k => `<button class="btn" data-say="${k}"><span data-fit>${T_(HC_SAY[k])}</span></button>`).join('')}</div>`;
-  el.innerHTML = `<p class="lbl" data-fit>${hkWord && !C.said ? T_(HC_SAY.word) : T_('Full-Time Talk')}</p>${body}`;
-  const at = () => Math.max(hkResultAt, hkTalkAt), each = (sel, f) => { for (const b of el.querySelectorAll ? el.querySelectorAll(sel) : []) b.addEventListener('click', e => { if (!careerTapEarly(e, at())) f(b); }); };
-  each('[data-say]', b => hcTalkTap(b.dataset.say));
-  each('[data-word]', b => hcTalkWord(+b.dataset.word));
-  each('#hr-word-back', () => hcTalkWordClose());
-  if (!$('s-coach-result').hidden) careerFit($('s-coach-result'));
-}
-/* After a step: a controller's ring (or the keyboard's focus) on the next thing to press: the first of the seven, A Quiet Word again after
-   Back, or Next. */
-function hkTalkFocus(back) {
-  const el = $('hr-talk'), q = sel => (el.querySelector ? el.querySelector(sel) : null);
-  const to = (hkWord && q('[data-word]')) || (back && q('[data-say="word"]')) || $('hr-go');
-  if (typeof focusEl !== 'undefined' && focusEl) setFocus(to);
-  else if (typeof lastPress !== 'undefined' && lastPress === 'key' && to && to.focus) to.focus();
-}
-function hcTalkTap(kind) {
-  if (!hcCommentOn() || !HC_SAY[kind]) return false;
-  if (kind === 'word') { hkWord = true; hkTalkAt = performance.now(); renderHcTalk(); hkTalkFocus(); return true; }
-  const r = hcComment(kind); if (!r) return false;
-  menuSound(r.out < 0 ? 'groan' : 'message');
-  hkTalkAt = performance.now(); renderHcTalk(); hkTalkFocus();
-  return true;
-}
-function hcTalkWordClose() {                          // Back on the list of the seven: Escape, a controller's B, or its own Back
-  if (!hkWord) return false;
-  hkWord = false; hkTalkAt = performance.now(); renderHcTalk(); hkTalkFocus(true);
-  return true;
-}
-/* Escape closes the list of the seven, as B does (navBack): on menus the keyboard's Escape is not routed to Back for one player. */
-window.addEventListener('keydown', e => {
-  if (e.key !== 'Escape' || e.defaultPrevented || !hkWord || $('s-coach-result').hidden || (typeof navLayer === 'function' && navLayer() !== $('s-coach-result'))) return;
-  if (e.preventDefault) e.preventDefault();
-  hcTalkWordClose();
-});
-function hcTalkWord(id) {
-  const r = hcComment('word', id); if (!r) return false;
-  menuSound(r.out < 0 ? 'groan' : 'message');
-  hkWord = false; hkTalkAt = performance.now(); renderHcTalk(); hkTalkFocus();
-  return true;
-}
+$('hr-go').addEventListener('click', e => { if (careerTapEarly(e, hkResultAt)) return; hcLast = null; hcHome(); });
 
 /* ---------- a window's end ---------- */
 function renderHcEnd() {
@@ -50000,9 +50886,140 @@ $('hkt-back').addEventListener('click', () => hcHubBack());
 
 /* the first controller press lands on the screen's main action */
 Object.assign(DEFAULT_FOCUS, { 's-coach-new':() => $('hk-go'), 's-coach':() => $('hk-play'), 's-coach-squad':() => ($('hq-go').hidden ? $('hq-back') : $('hq-go')),
-  's-coach-sheet':() => ($('hz-tray').hidden ? $({ instant:'hz-sim', watch:'hz-watch' }[(hcJob() || {}).layer] || 'hz-play') : (hkPick && hzCardOf(hkPick)) || $('hz-x')), 's-coach-result':() => $('hr-go'), 's-coach-end':() => $('hv-go'), 's-coach-close':() => $('hy-go'), 's-coach-player':() => ($('hn-name').hidden ? $('hn-back') : $('hn-go')), 'm-hkey':() => $('hk-keyclose'), 's-coach-table':() => $('hkt-back') });   // the sheet's ring starts on the yellow one, the last pressed of Play, Watch and Instant
+  's-coach-sheet':() => ($('hz-tray').hidden ? $({ instant:'hz-sim', watch:'hz-watch' }[(hcJob() || {}).layer] || 'hz-play') : (hkCmp && $('hz-go')) || (hkPick && hzCardOf(hkPick)) || $('hz-x')), 's-coach-result':() => $('hr-go'), 's-coach-end':() => $('hv-go'), 's-coach-close':() => $('hy-go'), 's-coach-player':() => ($('hn-name').hidden ? $('hn-back') : $('hn-go')), 'm-hkey':() => $('hk-keyclose'), 's-coach-table':() => $('hkt-back') });   // the sheet's ring starts on the yellow one, the last pressed of Play, Watch and Instant
 Object.assign(DEFAULT_FOCUS, { 's-coach-skip':() => $('hf-auto') || $('hf-back'), 's-coach-skipped':() => $('hg-go') });   // Stage 2's screens
 DEFAULT_FOCUS['m-hswap'] = () => ($('hs-list').querySelector ? $('hs-list').querySelector('[data-rel]') : null) || $('hs-cancel');   // the swap's Make Room: the first senior
+/* =========================================================
+   A team talk's pop-up (#m-talk; the owner, 25 Dec 2026: "a question or a scenario more as a pop-out closer to a dilemma"), laid out as a club's
+   dilemma is (src/ui-club-ask.js): the scene large at the top, what you can say as big buttons, each its picture, its name and how it sounds.
+   After the pick, on the same card, what it did: the picture, the dressing room, one of the seven, and the squad's Morale (or the player's form)
+   as a chip; then Continue. Which scene, when, and the words: src/coach-talk.js; what a talk does: src/coach.js and Watch's hcWatchTalk.
+   It comes up over the half-time card of a match you play, over Watch at half time, and over the result after a match worth talking about.
+   Say Nothing, where Back is on a dilemma, passes the talk; it is not asked again. A Quiet Word opens the list of the seven (Back, Escape or a
+   controller's B closes it).
+   ========================================================= */
+Object.assign(DILEMMA_ART, {
+  'talk.keep':() => dkIn(62) + dkSeat(39.7, 92, 1.05) + dkMate(46, 92, { pose:'sit', f:-1, s:1.05, skin:5, hair:0, hold:(x, y) => dkBottle(x, y + 1) }) + dkSeat(73, 92, 1.05) + dkMate(73, 92, { pose:'sit', s:1.05, skin:0, hair:5, style:'tied' })   // Keep Going: a calm room, drinks, a word from the coach
+    + dkBubble(108, 8, 44, 24, 130) + dkTalk(120, 17) + dkMate(142, 95, { pose:'hold', f:-1, s:1.25, skin:2, hair:3, style:'cap', shirt:DK.coach, trim:DK.chalk }) + dkSpark(28, 24, DK.energy, 1.2),
+  'talk.lift':() => dkIn(62) + dkBeam(100) + dkMate(48, 93, { pose:'cheer', s:1.1, skin:4, hair:0, mouth:'open' }) + dkMate(152, 93, { pose:'cheer', f:-1, s:1.1, skin:1, hair:5, style:'big', mouth:'open' })   // Lift It: everybody up
+    + dkMate(100, 95, { pose:'cheer', s:1.25, skin:2, hair:3, style:'cap', shirt:DK.coach, trim:DK.chalk, mouth:'open' }) + dkSpark(74, 24, DK.flood, 1.4) + dkSpark(126, 24, DK.flood, 1.4),
+  'talk.demand':() => dkIn(62) + dkSeat(141.7, 92, 1.05) + dkMate(148, 92, { pose:'sit', f:-1, s:1.05, skin:3, hair:1 }) + dkSeat(173.7, 92, 1.05) + dkMate(180, 92, { pose:'sit', f:-1, s:1.05, skin:5, hair:0, style:'tied' })   // Not Good Enough: the coach's finger, two on the bench
+    + dkBubble(72, 6, 46, 26, 84).replace(DK.chalk, DK.alert) + dkTalk(86, 16) + dkMate(68, 95, { pose:'point', s:1.3, skin:2, hair:3, style:'cap', shirt:DK.coach, trim:DK.chalk, mouth:'open' }),
+  'talk.praise':() => dkIn(62) + dkBunting(6, 7) + dkMate(56, 94, { pose:'cheer', s:1.2, skin:5, hair:0, style:'big', mouth:'open' }) + dkMate(144, 95, { pose:'hold', f:-1, s:1.25, skin:2, hair:3, style:'cap', shirt:DK.coach, trim:DK.chalk, mouth:'open' })   // Praise: the coach pleased, a player more so
+    + dkHeart(100, 40, DK.morale, 1.8) + dkHeart(24, 40, DK.morale, 1.1),
+  'talk.push':() => dkIn(62) + dkBoard(98, 10, 84, 44) + dkRun('M112 44Q130 16 158 28', DK.chalk) + dkTip(162, 30, 24) + `<circle cx="112" cy="26" r="4" fill="${DK.alert}"/><circle cx="142" cy="44" r="4" fill="${DK.alert}"/>`   // Demand More: at the board, what to do better
+    + dkMate(74, 95, { pose:'point', s:1.3, skin:2, hair:3, style:'cap', shirt:DK.coach, trim:DK.chalk, mouth:'open' }) + dkMate(152, 104, { cut:1, s:1.15, f:-1, skin:4, hair:0 }),
+  'talk.word':() => dkIn(62) + dkSeat(65.7, 92, 1.2) + dkMate(72, 92, { pose:'sit', f:1, s:1.2, skin:2, hair:3, style:'cap', shirt:DK.coach, trim:DK.chalk }) + dkSeat(120.7, 92, 1.2) + dkMate(128, 92, { pose:'sit', f:-1, s:1.2, skin:5, hair:0 })   // A Quiet Word: two on a bench
+    + dkBubble(78, 6, 44, 24, 90) + dkTalk(90, 15) + dkHeart(160, 32, DK.spirit, 1.1),
+});
+/* The talk that is up: { half, step ('ask', 'who', 'said'), scene, seed, score, me, opp, give(id, man): the reaction, pass(), done(), art, said },
+   and when its step came up (each step's buttons are held a moment, careerTapEarly). */
+let tkUp = null, tkAt = -Infinity;
+const hcTalkUp = () => !!tkUp;
+function hcTalkAsk(o) {
+  if (tkUp) return false;
+  tkUp = { step:'ask', ...o, scene:hcTalkScene(o.half, o.score[0] - o.score[1], o.why, o.seed) };
+  tkStep('ask');
+  return true;
+}
+/* The card's screen: a new step, drawn, the ring (a controller's) or the keyboard's focus on its first button. */
+function tkStep(step) {
+  const s = $('m-talk'), first = s.hidden; tkUp.step = step;
+  tkDraw(); s.hidden = false; tkUnder(true); tkAt = performance.now();
+  careerFit(s);
+  if (first && typeof breakKind !== 'undefined' && !$('m-break').hidden) return;   // over the half-time card: nothing lit till a press, as that card has it
+  if (focusEl) setFocus(DEFAULT_FOCUS['m-talk']()); else if (lastPress === 'key') { const b = DEFAULT_FOCUS['m-talk'](); if (b && b.focus) b.focus(); }
+}
+/* What it covers takes no press and no Tab while it is up. */
+const TK_UNDER = ['m-break', 's-coach-watch', 's-coach-result'];
+function tkUnder(on) { for (const id of TK_UNDER) $(id).inert = on; }
+const tkSay = l => esc(pressSay(l));
+/* The chip under the reaction: the squad's Morale, or for a quiet word the player's form. */
+function tkChip(said) {
+  if (said.kind === 'word' && !said.spill && said.out) { const who = esc(hcName(hcMan(hcJob(), said.id))); return said.out > 0 ? ['up', T_('{0} in Form', who)] : ['down', T_('{0} Off Form', who)]; }
+  const up = said.kind === 'word' ? -!!said.spill : said.d != null ? said.d : said.out;
+  return up > 0 ? ['up', T_('Morale Up')] : up < 0 ? ['down', T_('Morale Down')] : ['plain', T_('Morale Holds')];
+}
+function tkDraw() {
+  const W = tkUp, s = $('m-talk'), hc = hcJob();
+  s.style.cssText = `--kit:${HEX.test(W.me.kit) ? W.me.kit : '#888888'};--trim:${HEX.test(W.me.trim) ? W.me.trim : '#f2efe6'}`;
+  $('tk-eyebrow').textContent = (W.half ? T_('Half Time') : T_('Full Time')) + ' · ' + sideName(W.me) + ' ' + W.score[0] + ' – ' + W.score[1] + ' ' + sideName(W.opp);
+  const body = $('tk-body'), side = $('tk-side'), pic = id => dilemmaArt({ id:'talk', opts:[] }, id);
+  side.hidden = W.step === 'said';
+  if (W.step === 'ask') {
+    const L = W.half ? HC_HALF : HC_SAY;
+    $('tk-q').innerHTML = careerWbr(esc(T_(W.scene)));
+    side.textContent = T_('Say Nothing'); delete side.dataset.back;   // a talk is a choice: Escape and B never pass it by accident
+    body.className = 'cr-opts tk-opts';
+    body.innerHTML = Object.keys(L).map(id => `<button class="btn cr-opt" data-talk="${id}">${pic(id)}<span class="nm" data-fit>${careerWbr(esc(T_(L[id])))}</span><span class="tk-say">${careerWbr(esc(T_(HC_TALK_SAY[id])))}</span></button>`).join('');
+  } else if (W.step === 'who') {
+    $('tk-q').textContent = T_('Who do you take aside?');
+    side.textContent = T_('Back'); side.dataset.back = '';
+    body.className = 'tk-who';
+    body.innerHTML = W.xi.map(id => hcMan(hc, id)).filter(Boolean).map(m => `<button class="btn" data-word="${m.id}"><span data-fit>${esc(hcName(m))}</span></button>`).join('');
+  } else {
+    const [first, ...rest] = hcTalkLines(W.said, W.half, W.seed, W.men), [col, chip] = tkChip(W.said);
+    $('tk-q').innerHTML = careerWbr(tkSay(first));
+    body.className = 'tk-said';
+    body.innerHTML = `<div class="tk-pic">${pic(W.half ? W.said.id : W.said.kind)}</div><div class="tk-out"><span class="cr-chips"><span class="cr-chip" style="--k:${CQ_COL[col]}">${chip}</span></span>${rest.map(l => `<p>${careerWbr(tkSay(l))}</p>`).join('')}</div><button class="btn primary" id="tk-go" data-back>${T_('Continue')}</button>`;
+  }
+  const each = (sel, f) => { for (const b of body.querySelectorAll ? body.querySelectorAll(sel) : []) b.addEventListener('click', e => { if (!careerTapEarly(e, tkAt)) f(b); }); };
+  each('[data-talk]', b => hcTalkTap(b.dataset.talk));
+  each('[data-word]', b => hcTalkWord(+b.dataset.word));
+  each('#tk-go', () => hcTalkDone());
+}
+/* What you say: 'keep', 'lift', 'demand', 'praise', 'push', or 'word' for the list of the seven. True when it counted. */
+function hcTalkTap(id, man) {
+  const W = tkUp; if (!W || W.step === 'said' || !(W.half ? HC_HALF : HC_SAY)[id]) return false;
+  if (id === 'word' && man == null) { tkStep('who'); return true; }
+  const said = W.give(id, man); if (!said) return false;
+  W.said = said; menuSound(said.out < 0 ? 'groan' : 'message'); tkStep('said');
+  return true;
+}
+const hcTalkWord = id => hcTalkTap('word', id);
+function hcTalkWordClose() {                          // Back on the list of the seven: Escape, a controller's B, or its own Back
+  if (!tkUp || tkUp.step !== 'who') return false;
+  tkStep('ask'); if (focusEl) setFocus($('tk-body').querySelector('[data-talk="word"]') || DEFAULT_FOCUS['m-talk']());
+  return true;
+}
+/* Put away: after Continue or Say Nothing (then what comes next lights up for a controller or the keyboard), or by whatever it covers going. */
+function hcTalkShut() {
+  if (!tkUp) return false;
+  tkUp = null; $('m-talk').hidden = true; tkUnder(false);
+  return true;
+}
+function hcTalkDone() {
+  const W = tkUp; if (!W) return false;
+  if (W.step !== 'said' && W.pass) W.pass();
+  hcTalkShut();
+  if (W.done) W.done();
+  const next = W.next ? W.next() : null;
+  if (focusEl) setFocus(next); else if (lastPress === 'key' && next && next.focus) next.focus();
+  return true;
+}
+/* The half-time talk of a match you are playing, over its half-time card (showBreak, src/ui-menus.js). */
+function hcTalkHalf() {
+  if (!hcHalfTalkOn()) return false;
+  const hc = hcJob(), H = M.hc;
+  return hcTalkAsk({ half:true, score:M.score.slice(), seed:hcSeedFor(hc, H.kind, H.round), me:M.nat[0], opp:M.nat[1], men:H.ids.map(id => hcName(hcMan(hc, id))),
+    give:id => { const r = hcHalfTalk(id); return r && { ...r, kind:'half' }; }, pass:() => { H.talked = true; }, next:() => $('br-go') });
+}
+/* The full-time talk, over the result (renderHcResult), after a match worth talking about. */
+function hcTalkFull() {
+  const C = hcLast && hcLast.talk, hc = hcJob(); if (!hcCommentOn() || !hcLast.sides) return false;
+  return hcTalkAsk({ half:false, why:C.why, score:[hcLast.us, hcLast.them], seed:C.seed, me:hcLast.sides[0], opp:hcLast.sides[1], xi:C.xi, men:C.xi.map(id => hcMan(hc, id)).filter(Boolean).map(hcName),
+    give:(id, man) => hcComment(id, man), pass:hcTalkPass, next:() => $('hr-go') });
+}
+$('tk-side').addEventListener('click', e => { if (careerTapEarly(e, tkAt) || !tkUp) return; if (tkUp.step === 'who') hcTalkWordClose(); else hcTalkDone(); });
+/* Escape is Back on the list and Continue after the pick; on the talk itself it does nothing. On menus the keyboard's Escape is not routed to Back for one player. */
+window.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || e.defaultPrevented || e.repeat || !tkUp || (typeof navLayer === 'function' && navLayer() !== $('m-talk'))) return;
+  if (e.preventDefault) e.preventDefault();
+  if (tkUp.step === 'who') hcTalkWordClose(); else if (tkUp.step === 'said') hcTalkDone();
+});
+if (window.addEventListener) window.addEventListener('resize', () => { if (tkUp) careerFit($('m-talk')); });
+$('m-talk').hidden = true;                             // closed until asked for (the tools' stand-in elements start open)
+DEFAULT_FOCUS['m-talk'] = () => $('tk-body').querySelector('.btn') || $('tk-side');
 /* =========================================================
    Head Coach's Watch screen (s-coach-watch; Stage 5, the owner's decisions of 21 Dec 2026; the rules in src/coach-watch.js). You look down
    on the whole pitch from the stand: the fourteen as numbered dots in their kit colours (the game's own pitch, no flags or crests), the
@@ -50011,15 +51028,16 @@ DEFAULT_FOCUS['m-hswap'] = () => ($('hs-list').querySelector ? $('hs-list').quer
      Normal and Fast: a tap moves it on) and Finish Now, which records the match as watching on would.
    - Beside the pitch: the three battles (Up Front, Halves, Out Wide), each Winning, Even or Losing and a button to its players with a match
      rating each; tackles made of attempted, possession and territory; Tactics (never on Kids): the four plans, at most two changes a half,
-     a third refused in words. Under the pitch, a one-line ticker.
+     a third refused in words. Under the pitch, the live text (src/coach-live.js): what happens, by name, and
+     between, a hint of what is working and what is not. A try flashes up over the pitch once, with the side, its colours and who scored.
    - Highlights: Fast between the big moments, Normal for about four seconds around a try, a long line break or a turnover in a 22.
    - Decisions (never on Kids; the rules in src/coach-watch.js): the slider over Tactics, Full Auto to Every Moment, moved at any time and
      remembered. At a penalty of yours it asks about, the match waits and the panel is the call: Posts, Corner and Tap, the assistant's marked.
-   - Half time: the momentum line so far and the half-time talk (Play's own three, the same draw), then Second Half. The break holds until
+   - Half time: the half-time talk's pop-up (Play's own three, the same draw; src/ui-coach-talk.js) over the momentum line so far, then Second Half. The break holds until
      Second Half is pressed, whatever panel is open (Tactics at half time included); the break is itself a stop, so Pause goes and Second
      Half always plays on. Full time: the whole line, and Result, the result's Full-Time Talk as after Play.
    - Every button is held for a moment as its panel comes up (careerTapEarly). A controller's ring reaches every button; Escape and B pause,
-     or close the open panel, or at full time go on to the result; on the half-time card they do nothing (the talk or Second Half is chosen). With reduced motion asked for (the phone's setting), the dots jump.
+     or close the open panel, or at full time go on to the result; on the half-time card they do nothing (Second Half is chosen). With reduced motion asked for (the phone's setting), the dots jump.
    ========================================================= */
 const HW = { normal:1/210, fast:4, slow:[0.012, 0.006], step:0.05, gap:5.2 };   // Normal: the whole 80 in 210s; Fast and Highlights' fast: x4; the slow window around a key moment (share before, after); a checkpoint every 5% of the match; gap: a dot's width in metres till the pitch is drawn (hwDraw)
 /* A scene held before what comes at its moment (hwHold): the model gives a try and its conversion one moment (and a penalty goal and the
@@ -50035,10 +51053,12 @@ const HW = { normal:1/210, fast:4, slow:[0.012, 0.006], step:0.05, gap:5.2 };   
 const HW_BEAT = { normal:1.6, fast:1 }, HW_HELD = { try:1, goal:1, wide:1, golden:1, break:0.5, touch:0.5, tap:0.5, whistle:0.5 };
 const HW_HELD_BEFORE = { break:'try', touch:'lineout' };   // held only before this
 const HW_SPEEDS = { key:K_('Highlights'), normal:K_('Normal##speed'), fast:K_('Fast##speed') };
-const HW_LINES = { ko:K_('Kick-off · {0}'), tackle:K_('Carry · {0}'), break:K_('Line break · {0}'), error:K_('Knock-on · {0}'), turnover:K_('Turnover · {0}'),
-  kick:K_('Kick for territory · {0}'), scrum:K_('Scrum · {0}'), lineout:K_('Lineout · {0}'), penalty:K_('Penalty · {0}'), touch:K_('Kick to touch · {0}'), tap:K_('Quick tap · {0}'),
-  try:K_('Try · {0}'), conv:K_('Conversion · {0}'), miss:K_('Conversion missed · {0}'), goal:K_('Penalty goal · {0}'), wide:K_('Penalty missed · {0}'), out:K_('Ball kicked dead · {0}') };
-const HW_SIDE_LINES = { scrum:1, lineout:1, penalty:1 };   // the side's name, not a player's
+/* The live text (the owner, 25 Dec 2026): a line stays up long enough to read, at every speed: read (seconds: a start, one more for so many letters, a
+   Japanese one for two, between a least and a most), whatever comes in the meantime waiting its turn; only what the whole ground looks at (now) goes
+   straight up. big: what may wait three events for its turn (wait), where a carry gives way to the next. After hint lines of play, a hint, if one is true;
+   and one after rest seconds with nothing new to say. flash: how long a try's flash is up, the match held for it, so never two in a second. */
+const HW_LIVE = { read:{ base:0.8, per:26, min:1.5, max:3.2 }, hint:2, rest:1, wait:3, flash:1.2 };
+const HW_NOW = { try:1, conv:1, miss:1, goal:1, wide:1, golden:1, half:1, full:1 }, HW_BIG = { break:1, error:1, turnover:1, penalty:1 }, HW_TOLD = { try:1, goal:1, golden:1, half:1, full:1 };   // told: a screen reader's, the rest would never stop
 let hkW = null, hkWatchAt = -Infinity, hkWPanelAt = -Infinity;
 const hwCalm = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
 const hwShown = () => !!hkW && !$('s-coach-watch').hidden;
@@ -50073,11 +51093,13 @@ function hcWatchGo() {
 }
 function hwOpen(m) {
   const hc = hcJob(), f = hcAhead(hc), L = hc.live, me = f.teams[f.user], opp = f.teams[f.opp];
-  hkW = { m, at:L.w.at || 0, p:0, beat:0, speed:'key', paused:false, brk:false, mode:'stats', unit:0, kids:hkKids(), me, opp, kit:[{ fill:me.kit, trim:me.trim }, awayKit(me, opp)],
+  hkW = { m, at:L.w.at || 0, p:0, beat:0, flash:0, live:null, speed:'key', paused:false, brk:false, mode:'stats', unit:0, kids:hkKids(), me, opp, kit:[{ fill:me.kit, trim:me.trim }, awayKit(me, opp)],
     names:hcSheetMen(hc, L.s && hcSheetOk(hc, L.s) ? L.s : hcSheet(hc)).xi.map(hcName), pos:null, ball:null, said:'', talk:null, mark:0, lastSaid:null, view:null };
   const k1 = hkW.kit[1]; hkW.worn = { id:opp.id, kit:k1.fill, trim:k1.trim, design:k1.design, hoops:k1.hoops, third:k1.third, edge:k1.edge };   // their shirt in the strip as worn: the change kit where the two clash, as the dots
   hkW.ink = hwInks(hkW.kit);
   hkW.p = hkW.at ? m.events[hkW.at - 1].t : 0;
+  hkW.live = { t:Infinity, need:0, wait:null, plays:0, used:{}, hint:null, last:[], tire:hcLiveTire(hcSheetMen(hc, L.s && hcSheetOk(hc, L.s) ? L.s : hcSheet(hc)).xi, hkW.kids) };
+  $('hw-flash').hidden = true; $('hw-live').textContent = '';
   hwView();
   hkWatchAt = hkWPanelAt = performance.now();
   careerShow('s-coach-watch');
@@ -50089,7 +51111,7 @@ function hwFinish() {
   const card = hcWatchLive() ? hcWatchFinish() : hcLast;
   if (!card) return false;
   hkW = null;
-  hkResultAt = performance.now(); renderHcResult(); careerShow('s-coach-result');
+  hcResultShow();
   if (card.res) menuSound(card.res > 0 ? 'cheer' : 'groan');
   return true;
 }
@@ -50099,24 +51121,27 @@ function hwView() { hkW.view = hcWatchView(hkW.m.events, hkW.at); return hkW.vie
 /* Once a frame (boot.js frame, while the screen shows): the cursor on at the speed, each event reached shown, the dots moved, drawn. */
 function hcWatchFrame(dt) {
   const W = hkW; if (!W) return;
+  if (W.flash > 0 && (W.flash -= dt) <= 0) $('hw-flash').hidden = true;   // paused or not, a flash is over in its time
   const ev = W.m.events, n = ev.length;
   if (W.call) {}                                         // the match waits for the call
   else if (W.beat > 0 && !W.paused && !W.brk && W.mode !== 'full') W.beat -= dt;   // a scene held (hwHold): the clock and the cursor wait, the dots and the crowd go on
   else if (!W.paused && !W.brk && W.mode !== 'full' && W.at < n) {   // the half-time break (brk) holds until Second Half, whatever panel is open
     W.p += dt*HW.normal*hwRate(W);
-    let changed = false;
+    let changed = false, halved = false;
     while (W.at < n && ev[W.at].t <= W.p + 1e-9) {
       const e = ev[W.at++]; changed = true;
       hwSay(e);
-      if (e.k === 'half') { W.mode = 'half'; W.brk = true; W.p = e.t; hkWPanelAt = performance.now(); hcWatchMark(W.at); W.mark = e.t; break; }
-      if (hcWatchLive() && hcWatchAsks(W.m, W.at)) { W.call = e.call; W.from = W.mode; W.mode = 'call'; W.p = e.t; W.said = T_('Penalty · {0} m out', 100 - e.x); hkWPanelAt = performance.now(); hcWatchMark(W.at); W.mark = e.t; menuSound('message'); break; }
+      if (e.k === 'half') { W.mode = 'half'; W.brk = true; W.p = e.t; hkWPanelAt = performance.now(); hcWatchMark(W.at); W.mark = e.t; halved = true; break; }
+      if (hcWatchLive() && hcWatchAsks(W.m, W.at)) { W.call = e.call; W.from = W.mode; W.mode = 'call'; W.p = e.t; W.live.wait = null; hwLiveUp(T_('Penalty · {0} m out', 100 - e.x), 0); hkWPanelAt = performance.now(); hcWatchMark(W.at); W.mark = e.t; menuSound('message'); break; }
       if (e.p || e.t - W.mark >= HW.step) { hcWatchMark(W.at); W.mark = e.t; }   // a score, or another twentieth of the match
       const hold = hwHold(e, ev[W.at]);
-      if (hold) { W.beat = hold*(W.speed === 'fast' ? HW_BEAT.fast : HW_BEAT.normal); W.p = e.t; break; }
+      if (hold) { W.beat = Math.max(hold*(W.speed === 'fast' ? HW_BEAT.fast : HW_BEAT.normal), e.k === 'try' ? HW_LIVE.flash : 0); W.p = e.t; break; }
     }
     if (W.at >= n) { hwWhistle(); changed = true; }
     if (changed) { hwView(); hwRender(); if (W.call && focusEl) setFocus(DEFAULT_FOCUS['s-coach-watch']()); }
+    if (halved) hwTalkAsk();
   }
+  if (!W.paused && !W.brk && !W.call && W.mode !== 'full') hwLive(dt);
   hwStep(dt);
   hwDraw();
   if (typeof crowdWatch === 'function') crowdWatch(hcWatchBed() ? hwExcite(W) : 0);
@@ -50125,6 +51150,7 @@ function hcWatchFrame(dt) {
    goal, golden point's call, the line break that scored, a kick to touch before its lineout, the last play before the whistle, and any
    phase past a half's hooter (its clock stopped, hwCapped). */
 function hwHold(e, next) {
+  if (e.k === 'try') return HW_HELD.try;                 // always, for its flash (HW_BEAT, and never less than the flash: hcWatchFrame)
   if (!next || next.t > e.t + 1e-9) return 0;
   if (HW_HELD[e.k] && (!HW_HELD_BEFORE[e.k] || next.k === HW_HELD_BEFORE[e.k])) return HW_HELD[e.k];
   return next.k === 'half' || next.k === 'full' || hwCapped(e) ? HW_HELD.whistle : 0;
@@ -50159,14 +51185,68 @@ function hwLine(e) {
   if (e.k === 'half') return T_('Half Time');
   if (e.k === 'full') return T_('Full Time');
   if (e.k === 'golden') return T_('Golden Try');
-  const L = HW_LINES[e.k]; if (!L) return '';
-  return T_(L, HW_SIDE_LINES[e.k] ? sideName(e.s === 0 ? W.me : W.opp) : hwWho(e.s, e.n));
+  const k = hcLiveKind(e); if (!k) return '';
+  // the wording goes round, from the fixture's seed on, each time its kind is said, so none comes twice in a row
+  const u = W.live.used, n = u[k] = (u[k] || 0) + 1, L = HC_LIVE[k];
+  return T_(L[(W.m.seed + n) % L.length], hwLineOf(e, k));
+}
+const hwLineOf = (e, k) => (k === 'penalty' ? sideName(e.s === 0 ? hkW.me : hkW.opp) : hwWho(e.s, e.n));
+/* A line up now: its words, whose it is (side 0 or 1, its colour at the line's edge; null for a hint), its time begun. */
+function hwLiveUp(text, side, hint = null) {
+  const L = hkW.live, wide = [...text].reduce((a, c) => a + (c > '\u2e7f' ? 2 : 1), 0), R = HW_LIVE.read;
+  hkW.said = text; hkW.saidOf = side; L.t = 0; L.need = clamp(R.base + wide/R.per, R.min, R.max); L.hint = hint;
+  hwTick();
+}
+function hwTick() {
+  const W = hkW, el = $('hw-tick'); if (el.textContent !== W.said) el.textContent = W.said;
+  el.style.setProperty('--k', W.saidOf == null ? 'var(--chalk-dim)' : W.ink[W.saidOf]);
+  el.classList.toggle('hint', !!W.live.hint);
+}
+/* The line's turn over (hwSay puts the great moments straight up): what waited, or after a couple of lines of play a hint. */
+function hwLive(dt) {
+  const W = hkW, L = W.live; L.t += dt;
+  const hints = L.hint || L.t >= L.need ? hwHints() : [];
+  if (L.hint && !hints.some(h => h.key === L.hint)) L.t = Math.max(L.t, L.need);   // no longer so: not a moment longer
+  if (L.t < L.need) return;
+  if (!L.wait || (L.plays >= HW_LIVE.hint && !L.wait.kind)) {
+    const h = L.wait || L.t >= L.need + HW_LIVE.rest || (L.hint && !hints.some(q => q.key === L.hint)) ? hwHintNext(hints) : null;
+    if (h) { L.plays = 0; hwLiveUp(h.text, null, h.key); L.last = [h.key, ...L.last].slice(0, 3); return; }
+  }
+  if (L.wait) { const e = L.wait.e; L.wait = null; L.plays++; hwLiveUp(hwLine(e), e.s); }
+  else if (L.hint && !hints.some(q => q.key === L.hint)) hwLiveUp(hwLine(hwLastTold()), hwLastTold().s);
+}
+/* The last thing that happened with a line of its own. */
+const hwLastTold = () => { const W = hkW; for (let i = W.at - 1; i >= 0; i--) if (hcLiveKind(W.m.events[i])) return W.m.events[i]; return W.m.events[0]; };
+function hwHints() {
+  const W = hkW, w = hcWatchLive(), lv = w ? w.w.lv : [];
+  return hcLiveHints(W.m.events, W.at, W.view, { from:W.kids || !w ? null : lv.length ? lv[lv.length - 1].e : 0, tire:W.live.tire });
+}
+/* The next hint: one not among the last three, each wording once a match (a player's, once for each), the kind said least first. */
+function hwHintNext(hints) {
+  const W = hkW, L = W.live, u = L.used, said = h => u['hint ' + h.id] || 0;
+  const list = hints.filter(h => !L.last.includes(h.key) && (u[h.key] || 0) < HC_HINTS[h.id][h.to].length).sort((a, b) => said(a) - said(b));
+  const h = list[0]; if (!h) return null;
+  const words = HC_HINTS[h.id][h.to], n = u[h.key] = (u[h.key] || 0) + 1; u['hint ' + h.id] = said(h) + 1;
+  const about = h.id === 'plan' ? T_(HC_WATCH_PLANS[hcWatchPlanNow((hcWatchLive() || {}).w)]) : h.n ? W.names[h.n - 1] : '';
+  return { key:h.key, text:T_(words[(W.m.seed + n + (h.n || 0)) % words.length], about) };
 }
 function hwSay(e) {
-  const W = hkW, line = hwLine(e);
-  if (line) W.said = line;
+  const W = hkW, L = W.live, kind = HW_NOW[e.k] ? 2 : HW_BIG[e.k] ? 1 : hcLiveKind(e) ? 0 : -1, next = W.m.events[W.at];
+  if (kind === 2 || (e.k === 'break' && next && next.k === 'try')) { L.wait = null; L.plays++; hwLiveUp(hwLine(e), e.s != null && e.n ? e.s : null); }
+  else if (kind >= 0 && (!L.wait || kind >= L.wait.kind || W.at - L.wait.at > HW_LIVE.wait)) L.wait = { e, kind, at:W.at };
+  if (HW_TOLD[e.k]) { const v = hcWatchView(W.m.events, W.at).score; $('hw-live').textContent = W.said + ' ' + sideName(W.me) + ' ' + v[0] + ', ' + sideName(W.opp) + ' ' + v[1]; }
+  if (e.k === 'try') hwFlash(e);
   if (e.k === 'try' && typeof bedSwell === 'function') bedSwell(e.s === 0 ? 'roar' : 'cheer');
   if (e.k === 'try' && W.speed !== 'fast') menuSound(e.s === 0 ? 'cheer' : 'groan');
+}
+/* A try (the owner, 25 Dec 2026: "when you score a try, it should flash"): over the pitch and the panel, once, the word, the side in its own colours and
+   who scored, for HW_LIVE.flash seconds, the match held for them (hwHold). It fades in and out; with reduced motion asked for it is simply there, then gone. */
+function hwFlash(e) {
+  const W = hkW, el = $('hw-flash'), k = W.kit[e.s], on = luma(k.fill) > 0.55 ? '#111111' : '#ffffff';
+  el.style.cssText = `--kit:${k.fill};--trim:${HEX.test(k.trim) ? k.trim : on};--on:${on}`;
+  el.innerHTML = `<b>${T_('Try')}</b><span class="hw-fs"><span data-fit>${esc(sideName(e.s === 0 ? W.me : W.opp))}</span></span><span class="hw-fw">${esc(hwWho(e.s, e.n))}</span>`;
+  el.hidden = true; void el.offsetWidth; el.hidden = false; W.flash = HW_LIVE.flash;
+  careerFit(el);
 }
 /* The crowd's excitement: the ball's nearness to the line its side attacks. */
 function hwExcite(W) {
@@ -50346,7 +51426,7 @@ function hwRender() {
   const pz = $('hw-pause'); pz.textContent = W.paused ? T_('Resume') : T_('Pause'); pz.setAttribute('aria-pressed', String(W.paused)); pz.hidden = W.brk || W.mode === 'full';
   $('hw-speed').innerHTML = `<span data-fit>${T_(HW_SPEEDS[W.speed])}</span>`; $('hw-speed').hidden = W.mode === 'full';
   $('hw-finish').hidden = W.mode === 'full';
-  $('hw-tick').textContent = W.said;
+  hwTick();
   // Escape and B: the open panel's Back, else Pause (Result at full time; nothing on the half-time card, the break already a stop)
   if (W.mode === 'stats' || W.mode === 'call') pz.dataset.back = ''; else delete pz.dataset.back;
   // the panel moved on in place when only its words, numbers and bars changed (hwMorph: every button stays the one pressed); drawn afresh
@@ -50377,9 +51457,7 @@ function hwPanel(W, v) {
       <button class="btn hw-back" id="hw-back" data-back>${T_('Back')}</button>`;
   }
   if (W.mode === 'half') {
-    const said = W.talk ? hcTalkLines(W.talk, true).map((l, i) => `<p class="hw-said${i ? ' dim' : ''}" role="status">${esc(pressSay(l))}</p>`).join('') : '';
-    const talk = W.talk ? said : `<div class="hw-talk">${Object.keys(HC_HALF).map(k => `<button class="btn hw-tk" data-talk="${k}"><span data-fit="wrap">${T_(HC_HALF[k])}</span></button>`).join('')}</div>`;
-    return `<p class="lbl hw-ph" data-fit>${T_('Half Time')} · ${T_('Team Talk')}</p><canvas class="hw-chart" id="hw-chart" aria-hidden="true"></canvas>${talk}
+    return `<p class="lbl hw-ph" data-fit>${T_('Half Time')}</p><canvas class="hw-chart big" id="hw-chart" aria-hidden="true"></canvas>
       <div class="hw-foot">${tac}<button class="btn primary hw-go" id="hw-go"><span data-fit>${T_('Second Half')}</span></button></div>`;
   }
   if (W.mode === 'call') {
@@ -50425,7 +51503,7 @@ function hwMorph(box, html) {
   return false;
 }
 const hwQ = sel => (typeof document.querySelector === 'function' ? document.querySelector('#hw-side ' + sel) : null);
-const hwRingKey = el => (el.id ? '#' + el.id : ['plan', 'talk', 'unit', 'call'].map(k => (el.dataset[k] != null ? `[data-${k}="${el.dataset[k]}"]` : '')).join('') || null);
+const hwRingKey = el => (el.id ? '#' + el.id : ['plan', 'unit', 'call'].map(k => (el.dataset[k] != null ? `[data-${k}="${el.dataset[k]}"]` : '')).join('') || null);
 const hwHeld = e => careerTapEarly(e, Math.max(hkWatchAt, hkWPanelAt));
 function hwWire() {
   const side = $('hw-side'), each = (sel, f) => { for (const b of side.querySelectorAll ? side.querySelectorAll(sel) : []) b.addEventListener('click', e => { if (!hwHeld(e)) f(b); }); };
@@ -50433,7 +51511,6 @@ function hwWire() {
   each('#hw-tac', () => hwPanelSet('tactics'));
   each('#hw-back', () => hwPanelSet(hkW.brk ? 'half' : 'stats'));
   each('[data-plan]', b => hwPlan(b.dataset.plan));
-  each('[data-talk]', b => hwTalk(b.dataset.talk));
   each('[data-call]', b => hwCall(b.dataset.call));
   const dec = hwQ('#hw-dec');
   if (dec && dec.addEventListener) { dec.addEventListener('input', () => hwDecide(+dec.value)); dec.addEventListener('click', () => { if (navPressing) hwDecide((settings.calls + 1) % 3); }); }   // a controller's A moves it on, its Left and Right step it (hwNav)
@@ -50465,7 +51542,7 @@ function hwPlan(plan) {
    Tactics if it was open. */
 function hwCall(c) {
   const W = hkW; if (!W || !W.call || !hcWatchCall(c, W.at)) return false;
-  W.call = null; W.m = hcWatchMatch(); W.mode = W.from === 'tactics' ? 'tactics' : 'stats'; W.paused = false; W.said = T_(HC_CALL.names[c]);
+  W.call = null; W.m = hcWatchMatch(); W.mode = W.from === 'tactics' ? 'tactics' : 'stats'; W.paused = false; hwLiveUp(T_(HC_CALL.names[c]), 0);
   hkWPanelAt = performance.now(); menuSound('magnet'); hwView(); hwRender();
   if (focusEl) setFocus(DEFAULT_FOCUS['s-coach-watch']());
   return true;
@@ -50478,17 +51555,24 @@ function hwDecide(n) {
 }
 /* A controller's Left and Right on the slider: a stop at a time, never off it sideways. */
 function hwNav(el, dx, dy) { if (!el || el.id !== 'hw-dec' || !dx || dy) return null; hwDecide(clamp(settings.calls + dx, 0, 2)); return el; }
+/* The half-time talk's pop-up, up with the whistle (src/ui-coach-talk.js), and what is said in it: the match recomputed with the second half's mood. */
+function hwTalkAsk() {
+  const W = hkW; if (!W || W.talk || !hcWatchTalkOn(W.at)) return false;
+  const L = hcWatchLive();
+  return hcTalkAsk({ half:true, score:W.view.score.slice(), seed:hcSeedFor(hcJob(), L.kind, L.round), me:W.me, opp:W.opp, men:W.names, give:hwTalk, next:() => $('hw-go') });
+}
 function hwTalk(id) {
-  const W = hkW; if (!W || W.mode !== 'half' || W.talk) return;
+  const W = hkW; if (!W || !W.brk || W.talk) return null;
   const said = hcWatchTalk(id, W.at);
-  if (!said) return;
+  if (!said) return null;
   W.talk = { ...said, kind:'half' }; W.m = hcWatchMatch(); hwView();
   hwRender();
-  if (focusEl) setFocus(hwQ('#hw-go'));
+  return W.talk;
 }
 /* Second Half: play on at once, never paused, the cursor on to the second half's kick-off (the first half's clock past its hooter is no wait). */
 function hwSecondHalf() {
   const W = hkW; if (!W || !W.brk) return;
+  hcTalkShut();
   W.mode = 'stats'; W.brk = false; W.paused = false;
   const ko = W.m.events[W.at]; if (ko && ko.t > W.p) W.p = ko.t;
   hkWPanelAt = performance.now(); hwRender();
@@ -52577,7 +53661,9 @@ function frame(now) {
   pollPads();
   let sized = false;
   if (window.innerWidth !== V.W || window.innerHeight !== V.H || Math.min(dprMax(), window.devicePixelRatio || 1) !== V.dpr) { resize(); sized = true; if (input.stickId === null) restStick(); }
-  if (dayWatching()) { dayWatchFrame(dt); requestAnimationFrame(frame); return; }
+  if (skipFrame()) { acc = 0; requestAnimationFrame(frame); return; }   // Skip to Full Time playing on (src/skip-time.js)
+  dayTryDue();                                              // your own try, just scored: its replay, before the conversion (src/ui-replay.js)
+  if (dayWatching()) { acc = 0; dayWatchFrame(dt); requestAnimationFrame(frame); return; }
   if (s3Hold(dt)) { acc = 0; updateHud(); requestAnimationFrame(frame); return; }   // a stolen ruck shown (src/scenes-3d.js): the world holds, in real time, as it does for the Big Hit below
   if (hwShown()) { hcWatchFrame(dt); requestAnimationFrame(frame); return; }   // Head Coach's Watch (src/ui-coach-watch.js): its own pitch, its own clock
   if (M && M.demo && uprightPhone.matches) { acc = 0; updateHud(); requestAnimationFrame(frame); return; }   // under Turn Your Phone Sideways nobody can see the demo: it waits
@@ -52624,6 +53710,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     maxSpeed, sprintLevel, sprintable, sprintPress, sprintPick, sprintOn, sprintTick, bestChaser, cpuSprintWant, cleanThrough, ahead, gapAhead, offloadTarget, switchTarget, switchUseful, switchPlayer, computeTargets, commitPoint, COVER, drawPos, tag, isHuman, ctrlOf, levelOf, ruckBox, ruckSpot, ruckSet, ruckPlace, ruckJob,
     LONG, PASS_LEN, passLenOn, passReach, passLine, passPlan, passFill, passMax, passSpeedLen, passRoll, ART_ARMS, pickReceiver, pickLong, passAim, shownPass, dummyTo, passOrBlock, doPass, blockSpec, RUNON, PASS_FLIGHT, SUPPORT, openShoulder, shoulderPoint, holdShoulder, runOn, leadPass, runOnTarget, passPace, passSpeed, handleUser, userStep,
     MOVES, setBoost, gestureStep, sideStep, dummyPass, pressure },
+  skip:{ SKIP, on:skipOn, offer:skipOffer, start:skipStart, frame:skipFrame, running:() => !!skipRun },   // src/skip-time.js: Skip to Full Time
   running:{ on:runMoves, now:runNow, hand:runHand, fire:runFire },   // src/running-moves.js
   kick:{ KICK, CAM, toFrame, toWorld, frameVec, makeGoal, goalOf, windNow, makeWind, kickWind, launchOf, posAt, velAt, crossOf, judgeCross, scores, curlOf, clearPower, aimFor, aimAt, bandOf, strikeGoal, cpuKickInputs, gradeOf, verdictOf, layoutOf, kickCam, kickPose, ballAt, kickView, verdictLow, pr, cutTitle, goalLabels,
     dropZone, projectHold, holdSteps, holdLead, kickLabel, rushersOf, rushAt, blockedBy, startDropCut, applyDrop, stopSpot, stageDrop, cpuDrop, cpuDropStrike, cpuDropOffer, kickBall, kickScene, arrowShow },
@@ -52666,7 +53753,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
   space:{ SPACE, on:spaceOn, held:spaceHeld },   // src/space.js
   chase:{ CHASE, CHASE_OFF, lv:chaseLv, start:chaseStart, mul:chaseMul, late:chaseLate, tick:chaseTick, maxSpeed, matchTargets, computeTargets, kickBall, doKick, aiKick, setCarrier, placeBall, restart, edgeHold },   // src/chase.js: the kick chase and the paths tools/chase.mjs stages it through
   knock:{ KNOCK, KNOCK_OFF, lv:knockLv, catchBall, knockOn, commitTackle, resolveContact, updateBallAir, resolvePass, pressure, tag, isHuman, ARCADE },   // src/knock.js: the knock-on levers and the paths they touch
-  calls:{ CALLS, CALLS_OFF, lv:callsLv, possCall, callWon, callLate, canPlay, offsideMan, offMark, releaseOk, kickRing, callInk, bannerInk, contrastOf, CALL_PLATE, fireSay, fireShowing, fireFold, fireOpen, bannerLife, callsTick, callFlash, drawCalls, callPlace, callSpot, bannerBox, catchBall, pickUp, updateBallAir, updateLoose, resolvePass, resolveRuck, offload, looseInContact, doPass, kickBall, tag, heat, edgeLine, matchTargets, say, render, matchMild, scoreTry, restartKick, settleGoal, setRM:v => { RM = !!v; }, rm:() => RM },   // src/calls.js: the possession calls, the interception rules and the paths they touch
+  calls:{ PICKS, pickShare, CALLS, CALLS_OFF, lv:callsLv, possCall, callWon, callLate, canPlay, offsideMan, offMark, releaseOk, kickRing, callInk, bannerInk, contrastOf, CALL_PLATE, fireSay, fireShowing, fireFold, fireOpen, bannerLife, callsTick, callFlash, drawCalls, callPlace, callSpot, bannerBox, catchBall, pickUp, updateBallAir, updateLoose, resolvePass, resolveRuck, offload, looseInContact, doPass, kickBall, tag, heat, edgeLine, matchTargets, say, render, matchMild, scoreTry, restartKick, settleGoal, setRM:v => { RM = !!v; }, rm:() => RM },   // src/calls.js: the possession calls, the interception rules and the paths they touch
   maul:{ MAUL, mate:maulMate, open:maulOpen, can:maulCan, press:maulPress, cpuRate:maulCpuRate, call:maulCall, step:maulStep, form:maulForm, fresh:maulNew, drive:maulDrive, steer:maulSteer, over:maulOver, update:updateMaul, result:maulResult, cues:maulCues, hint:maulHint, geom:maulGeom, draw:drawMaul, forward:maulForward },   // src/maul.js and src/render-maul.js
   picker:{ PICK, paid:pickPaid, PICK_HEMI, PICK_HEMI_SHORT, ladder:pickLadder, ladderOf:pickLadderOf, countries:pickCountries, clubGroups:pickClubGroups, homeLine:pickHomeLine, find:pickFind, state:() => pick, view:s => pickView[s], build:pickBuild, step:pickStep, at:pickAt, group:pickGroupStep, country:pickCountry, set:pickSet, go:pickGo, primary:pickPrimary, ready:pickReady, kickOff:pickKickOff, fav:pickFav, nav:pickNav, press:pickPress, back:pickBack, shoulder:pickShoulder, lift:pickLift, lifted:pickLifted, hint:pickHint, hintState:pickHintState, first:() => DEFAULT_FOCUS['s-teams'](), key:pickKeyDown,
     filter:pickFilter, filterHow:pickFilterHow, lastPress:() => lastPress, touchFirst, fieldMayFocus, filterClose:pickFilterClose, filterShut:pickFilterShut, filterPick:pickFilterPick, filterTap:pickFilterTap, filterSel, filterType:pickFilterType, filterStep, filterNav:pickFilterNav, filterRoot, filterSearch, filterKb:pickFilterKb, filterable:pickFilterable, findWord:pickFindWord, filterState:() => FL, filterFirst:() => DEFAULT_FOCUS['m-filter'](), resize:pickResize, click:pickClick, one:pickOne, who:pickWho, where:pickWhere, panel:pickPanel, fit:pickFit, made:pickMade, league:pickLeague, HEMI:NATION_HEMI, LIST_HOME, URC_HOME, LIST_LOCAL, LEAGUE_SHORT, LIST_GROUP, PICK_RECENT, PICK_FAV, PICK_KEY, PICK_GROUP },   // the team screen (src/ui-menus.js)
@@ -52682,7 +53769,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     venue:dayVenue, groundFor:dayGroundFor, mood:dayGroundMood,
     event:matchdayEvent, candidate:dayReceiver, conditions:matchConditions, tick:matchdayFrame, draw:drawMatchdayIntro,
     record:dayRecord, scoreReplay:dayScoreReplay, replayReady:dayReplayReady, replayDuration:dayReplayDuration, drawReplay:dayDrawReplay,
-    watch:dayStartReplay, watching:dayWatching, stop:dayStopReplay, watchFrame:dayWatchFrame,
+    watch:dayStartReplay, reelPlay:dayReelPlay, tryDue:dayTryDue, skipReplay:daySkipReplay, SHOW:DAY_SHOW, REEL:DAY_REEL,  watching:dayWatching, stop:dayStopReplay, watchFrame:dayWatchFrame,
     skip:daySkipIntro, cue:dayCue, tuning:DAY_TUNE },
   coach:{ HC, W:HC_W, WORLD:HC_WORLD, WORLD_LINES:HC_WORLD_LINES, rivals:hcRivals, worldOf:hcWorldOf, rival:hcRival, worldYear:hcWorldYear, worldNew:hcWorldNew, worldClean:hcWorldClean, academies:hcAcademies, worldLo:hcWorldLo, worldHi:hcWorldHi, KEYS:HC_KEYS, PROFILE:HC_PROFILE, ALT:HC_ALT, FIT_NAMES:HC_FIT_NAMES, WINDOWS:HC_WINDOWS, STAGES:HC_STAGES, SUMMER:HC_SUMMER, TARGET:HC_TARGET, NEWS:HC_NEWS_LINES, EVERY:HC_EVERY,
     POOLS:HC_NAME_POOLS, FROM:HC_NAME_FROM, DENY:HC_NAME_DENY, SPONSOR:HC_NAME_SPONSOR, nameOk:hcNameOk, nameKey:hcNameKey, deny:hcDeny, nameDraw:hcNameDraw, name:hcName, rng:hcRng, row:hcRow, pts:hcPts, cap:hcCap,
@@ -52694,15 +53781,15 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     LAYERS:HC_LAYERS, SKIP_TO:HC_SKIP_TO, STOPS:HC_STOPS, STOP_LINES:HC_STOP_LINES, seedFor:hcSeedFor, seeded:hcSeeded, liveMark:hcLiveMark, liveTick:hcLiveTick, LAST_PLAY:HC_LAST_PLAY, resolveLive:hcResolveLive, liveLoad:hcLiveLoad, liveClean:hcLiveClean, skip:hcSkip, skipClean:hcSkipClean, starIds:hcStarIds,
     skipOpen:hcSkipOpen, skipGo:hcSkipGo, skipState:() => hkSkip, skipped:() => hkSkipped, skippedShow:o => { hkSkipped = o; hcSkippedShow(); }, leftNew:() => hcLeftNew, first:id => DEFAULT_FOCUS[id](),
     hub:hcHubOpen, newOpen:hcNewOpen, draft:() => hkDraft, newGo:hcNewGo, homeNote:renderManageHome, fix:hcFix,
-    squadOpen:hcSquadOpen, squadTap:hcSquadTap, sel:() => hkSel, manOpen:hcManOpen, manSave:hcManSave, sheetOpen:hcSheetOpen, sheetTap:hzTap, sheetAuto:hzAuto, sheetUndo:hzUndo, sheetLead:hzLeadOpen, sheetCancel:hzCancel, sheetMarks:hzMarks, sheetInfo:hzInfoOpen, sheetLayout:hzLayout, sheetDraw:() => { hzCancel(); hkNote = null; hzRedraw(); }, sheetState:() => ({ pick:hkPick, cmp:hkCmp, lead:hkLead, note:hkNote, drag:!!hkDrag, page:hkPage, fit:hkFit }), sheetPage:hzPage, benchView:() => hzBenchView(hzState()), squadAuto:() => $('hq-auto').click(), padInfo:hkPadInfo, playGo:hcPlayGo, simGo:hcSimGo,
+    squadOpen:hcSquadOpen, squadTap:hcSquadTap, sel:() => hkSel, manOpen:hcManOpen, manSave:hcManSave, sheetOpen:hcSheetOpen, sheetTap:hzTap, sheetRow:hzRowTap, sheetGo:hzGo, sheetAuto:hzAuto, sheetUndo:hzUndo, sheetLead:hzLeadOpen, sheetCancel:hzCancel, sheetMarks:hzMarks, sheetInfo:hzInfoOpen, sheetLayout:hzLayout, sheetDraw:hzPlain, sheetState:() => ({ pick:hkPick, cmp:hkCmp, lead:hkLead, note:hkNote, drag:!!hkDrag }), sheetList:() => hzList(hzState()), sheetBest:hzBestAt, squadFaceOf, SQUAD_SHEET, squadAuto:() => $('hq-auto').click(), padInfo:hkPadInfo, playGo:hcPlayGo, simGo:hcSimGo,
     afterMatch:hcAfterMatch, on:hcOn, yearGo:hcYearGo, tableOpen:hcTableOpen, setLast:v => { hcLast = v; },
     breakdown:hcBreakdown, reasons:hcReasons, traitsOf:hcTraitsOf, stageOf:hcStageOf, shirtLean:hcShirtLean, sevenSide:hcSevenSide, manBack:hcManBack, manCaptain:hcManCaptain, renameShow:hcRenameShow, keyOpen:hcKeyOpen, keyClose:hcKeyClose, manFrom:() => hkManFrom,
-    HALF:HC_HALF, SAY:HC_SAY, TALK:HC_TALK, TALK_LINES:HC_TALK_LINES, talkClean:hcTalkClean, talkV:hcTalkV, talkFit:hcTalkFit, talkDraw:hcTalkDraw, halfTalkOn:hcHalfTalkOn, halfTalk:hcHalfTalk, halfTalkShow, commentOn:hcCommentOn, comment:hcComment, talkLines:hcTalkLines,
+    HALF:HC_HALF, SAY:HC_SAY, TALK:HC_TALK, TALK_LINES:HC_TALK_LINES, talkClean:hcTalkClean, talkV:hcTalkV, talkFit:hcTalkFit, talkDraw:hcTalkDraw, halfTalkOn:hcHalfTalkOn, halfTalk:hcHalfTalk, talkUp:() => tkUp, talkAsk:hcTalkAsk, talkHalf:hcTalkHalf, talkDone:hcTalkDone, talkShut:hcTalkShut, talkPass:hcTalkPass, talkWhy:hcTalkWhy, talkStake:hcTalkStake, talkScene:hcTalkScene, talkState:hcTalkState, HALF_SCENES:HC_HALF_SCENES, FULL_SCENES:HC_FULL_SCENES, TALK_ROOM:HC_TALK_ROOM, TALK_ONE:HC_TALK_ONE, TALK_SAY:HC_TALK_SAY, WHY:HC_WHY, commentOn:hcCommentOn, comment:hcComment, talkLines:hcTalkLines,
     model:modelMatch, edge:hcmEdge, modelUs:hcModelUs, modelThem:hcModelThem, modelTally, modelSide:hcmSide, modelPom:hcmPom, HCM, PLANS:HCM_PLANS, KINDS:HCM_KINDS, modelShare:hcmShare, goldShare:GOLD_SHARE,
     WATCH_PLANS:HC_WATCH_PLANS, WATCH_UNITS:HC_WATCH_UNITS, WATCH_STATES:HC_WATCH_STATES, watchStart:hcWatchStart, watchMatch:hcWatchMatch, watchLevers:hcWatchLevers, watchPlan:hcWatchPlan, watchPlanNow:hcWatchPlanNow, watchLeft:hcWatchLeft, watchHalfOf:hcWatchHalfOf,
     watchTalk:hcWatchTalk, watchTalkOn:hcWatchTalkOn, watchMark:hcWatchMark, watchResolve:hcWatchResolve, watchFinish:hcWatchFinish, watchClean:hcWatchClean, watchView:hcWatchView, watchRating:hcWatchRating, watchClock:hcWatchClock, watchKey:hcWatchKey, watchLive:hcWatchLive, watchAsks:hcWatchAsks, watchCall:hcWatchCall, watchCallTap:hwCall, watchDecide:hwDecide, CALL:HC_CALL,
-    watchGo:hcWatchGo, watchState:() => hkW, watchFrame:hcWatchFrame, watchShown:hwShown, watchBed:hcWatchBed, watchPanel:hwPanelSet, watchPlanTap:hwPlan, watchTalkTap:hwTalk, watchSecond:hwSecondHalf, watchPause:hwPauseTap, watchSpeed:hwSpeedTap, watchFinishTap:hwFinish, watchPlace:hwPlace, HW, HW_SPEEDS, HW_LINES, HW_INK, watchInks:hwInks, watchLine:hwLine,
-    growth:hcGrowth, grow:hcGrow, deeds:hcDeeds, moodNow:hcMoodNow, manNew:hcManNew, manClean:hcManClean, talkTap:hcTalkTap, talkWord:hcTalkWord, talkWordClose:hcTalkWordClose, talkRender:renderHcTalk, talkWordOpen:() => hkWord, yearChange:hkYearChange, coaching:hkCoaching, delta:hkDelta,
+    watchGo:hcWatchGo, watchState:() => hkW, watchFrame:hcWatchFrame, watchShown:hwShown, watchBed:hcWatchBed, watchPanel:hwPanelSet, watchPlanTap:hwPlan, watchTalkTap:hwTalk, watchSecond:hwSecondHalf, watchPause:hwPauseTap, watchSpeed:hwSpeedTap, watchFinishTap:hwFinish, watchPlace:hwPlace, HW, HW_SPEEDS, HW_LIVE, LIVE:HC_LIVE, HINTS:HC_HINTS, LIVE_AT:HC_LIVE_AT, liveKind:hcLiveKind, liveHints:hcLiveHints, liveTire:hcLiveTire, HW_INK, watchInks:hwInks, watchLines:e => { const k = hcLiveKind(e); return e.k === 'golden' ? [T_('Golden Try')] : k ? HC_LIVE[k].map(p => T_(p, hwLineOf(e, k))) : []; }, watchHints:hwHints,
+    growth:hcGrowth, grow:hcGrow, deeds:hcDeeds, moodNow:hcMoodNow, manNew:hcManNew, manClean:hcManClean, talkTap:hcTalkTap, talkWord:hcTalkWord, talkWordClose:hcTalkWordClose, talkWordOpen:() => !!tkUp && tkUp.step === 'who', yearChange:hkYearChange, coaching:hkCoaching, delta:hkDelta,
     youthIntake, youthPromote, retireRoll, retireOdds:hcRetireOdds, peakOf:hcPeakOf, yearSeed:hcYearSeed, youthStars:hcYouthStars, youthMan:hcYouthMan, youthCan:hcYouthCan, youthPick:hcYouthPick, youthAuto:hcYouthAuto, youthOn:hcYouthOn, youthSeason:hcYouthSeason, youthStart:hcYouthStart, U20_GAMES:HC_U20_GAMES, promoteTap:hcPromoteTap, closeRender:renderHcClose, potOf:hkPotOf,
     youthRoom:hcYouthRoom, releasable:hcReleasable, releaseAuto:hcReleaseAuto, upClean:hcUpClean, swapOpen:hcSwapOpen, swapPick:hcSwapPick, swapClose:hcSwapClose, swapFor:() => hkSwapFor },   // the swap (22 Dec 2026)   // Head Coach (src/coach.js, coach-squad.js, coach-names.js)
   club:{ CLUB, UNION:CLUB_UNION, PYRAMID:CLUB_PYRAMID, DRIFT, driftRow, leagueName:clubLeagueName, world:clubWorld, div:clubDiv, norm:clubNorm, divName:clubDivName, pyramidOf:clubPyramidOf, floors:clubFloors, startOk:clubStartOk, floorOf:clubFloorOf, floorFor:clubFloorFor, chainKeys:clubChainKeys, offers:clubOffers, create:clubWorldNew, code:clubCode, rowOf:clubRowOf, academy:clubAcademy, seedFor:clubSeedFor, rounds:clubRounds, fixtures:clubFixtures, your:clubYour, result:clubResult, record:clubRecord, table:clubTable, pool:clubPool, seasonEnd:clubSeasonEnd, clean:clubWorldClean,
