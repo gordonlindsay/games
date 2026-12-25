@@ -633,12 +633,12 @@ function pageScenes(T, H) {
       const HC = T.coach;
       home(); click('b-manage'); await cap('manage', 's-manage'); click('mg-nation'); await cap('new', 's-coach-new');   // Manage's choice first (Club 2) click($('hk-cat').children[1]); await cap('new-women', 's-coach-new'); click($('hk-cat').children[0]);
       click('hk-go'); await cap('hub', 's-coach'); click('hk-play'); await cap('squad-day', 's-coach-squad'); click('hq-go'); await cap('hub-tests', 's-coach');
-      // the match-day sheet (22 Dec 2026): idle; a player picked up, the places lit and the tray; a bench player compared; the goal kicker's
-      // chooser; a swap's note with Undo; Pick For Me's answer
+      // the match-day sheet (22 Dec 2026; the panel, 25 Dec 2026): the bench; a starter shown, with who could come in; the two side by side; a
+      // swap of shirts; a bench player and where he could play; the goal kicker's chooser; a change's note with Undo; Pick For Me's answer
       click('hk-play'); await cap('sheet', 's-coach-sheet');
       { const sh = HC.sheet(HC.get()), b = HC.bench(HC.get())[0].id;
-        HC.sheetTap(sh.xi[5]); await cap('sheet-picked', 's-coach-sheet'); HC.sheetTap(b); await cap('sheet-swapped', 'hz-note');
-        HC.sheetTap(b); await cap('sheet-compare', 'hz-tray'); HC.sheetCancel(); HC.sheetLead('k'); await cap('sheet-kicker', 's-coach-sheet'); HC.sheetCancel();
+        HC.sheetTap(sh.xi[5]); await cap('sheet-picked', 's-coach-sheet'); HC.sheetTap(b); await cap('sheet-beside', 'hz-panel'); HC.sheetRow(sh.xi[3]); await cap('sheet-swap', 'hz-panel'); HC.sheetRow(b); HC.sheetGo(); await cap('sheet-swapped', 'hz-note');
+        HC.sheetTap(b); await cap('sheet-compare', 'hz-panel'); HC.sheetCancel(); HC.sheetCancel(); HC.sheetLead('k'); await cap('sheet-kicker', 's-coach-sheet'); HC.sheetCancel();
         click('hz-auto'); await cap('sheet-auto', 'hz-note'); }
       click('hz-sim'); await cap('result', 's-coach-result'); click('hr-go'); click('hk-table'); await cap('table', 's-coach-table');
       HC.squadOpen('view'); click(all('#hq-cols [data-id]')[0]); await cap('man', 's-coach-player');
@@ -778,8 +778,8 @@ function pageScenes(T, H) {
       click(all('#cw-clubs [data-id="own"]')[0]); $('cw-name').value = 'Ashgrove Vale'; $('cw-name').dispatchEvent(new Event('input')); await cap('own', 's-club-new'); click('cw-back');
       click('cw-go'); await cap('hub', 's-club');
       click('cb-play'); await cap('sheet', 's-coach-sheet');
-      // the match-day sheet at a club (23 Dec 2026): the bench's second page, a starter picked up with the bench best fit first, the Key
-      click('hz-next'); await cap('sheet-page', 'hz-bench'); HC.sheetTap(HC.sheet(CL.job).xi[4]); await cap('sheet-picked', 's-coach-sheet'); HC.sheetCancel(); click('hz-key'); await cap('sheet-key', 'm-hkey'); click('hk-keyclose');
+      // the match-day sheet at a club (23 Dec 2026): a starter shown with who could come in, one of them away with the national side beside him, the Key
+      HC.sheetTap(HC.sheet(CL.job).xi[4]); await cap('sheet-picked', 's-coach-sheet'); { const j = CL.job, was = j.squad.slice(), off = HC.bench(j)[2].id; j.squad = was.filter(id => id !== off); HC.sheetRow(off); await cap('sheet-called', 'hz-panel'); j.squad = was; } HC.sheetCancel(); HC.sheetCancel(); click('hz-key'); await cap('sheet-key', 'm-hkey'); click('hk-keyclose');
       click('hz-sim'); await cap('result', 's-coach-result'); click('hr-go');
       // your seven carried from the last game, a knock in it covered; then Pick For Me's again
       { const j = CL.job, k0 = HC.HC.knock; HC.HC.knock = 0; HC.swapMen(HC.bench(j)[6].id, HC.sheet(j).xi[3]); HC.sim(); HC.HC.knock = k0; const m = HC.man(j, HC.sheet(j).xi[1]); m.knock = true; HC.carry(j); HC.sheetOpen(); await cap('sheet-carried', 'hz-note'); m.knock = false; HC.auto(); CL.hubOpen(); }
