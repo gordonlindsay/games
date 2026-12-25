@@ -3339,6 +3339,11 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 /* The Money screen: the money and the ad boards, this season and the season before, side by side. */
 .cm-lists .hy-list{min-width:0}
 @media (orientation:landscape) and (max-height:560px){ .cm-lists .hy-list ul.ci-rows{gap:2px} }   /* the season's lines closer on a phone on its side: none below the fold in French or Spanish */
+@media (orientation:landscape) and (max-height:380px) and (min-width:621px){   /* every line of a full season, events, extras and building too, with no scroll (25 Dec 2026) */
+  #s-club-money .cm-lists .hy-list ul.ci-rows{gap:0}
+  #s-club-money .cm-lists .ci-rows li b{font-size:14px}
+  #s-club-money .cm-lists .ci-rows li span{font-size:12px;line-height:1.1}
+}
 #cm-line{max-width:none}
 .hy-list .ci-rows li.cm-total{border-top:1px solid var(--rule);padding-top:4px}
 .hy-list .ci-rows li.cm-board span{color:var(--chalk);font-weight:800}
