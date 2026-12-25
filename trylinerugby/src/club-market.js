@@ -148,7 +148,7 @@ function clubMarketMan(job, R, row, pos, o) {
    Under-20's are (pz, hcYouthStars), so the player signed has the stars the list showed. None from HC.peak on: the game shows none. */
 function clubMarketScout(job, id, m) {
   if (m.age >= HC.peak) return m;
-  const lv = clubListScout(job), sure = lv === 3 || (lv === 2 && m.age >= 21), x = m.pot + (sure ? 10 : clubSeedFor(job.seed, job.year, 73 + clubSalt(job), m.pos*100 + m.age, [...id].reduce((a, c) => a*31 + c.charCodeAt(0) | 0, 7) >>> 0) % 21) - 10;
+  const lv = clubListScout(job), sure = m.age >= CLUBW.sure[lv - 1], x = m.pot + (sure ? 10 : clubSeedFor(job.seed, job.year, 73 + clubSalt(job), m.pos*100 + m.age, [...id].reduce((a, c) => a*31 + c.charCodeAt(0) | 0, 7) >>> 0) % 21) - 10;
   m.pz = x >= 90 ? HC.u20.stars[1] + 10 : x >= 70 ? HC.u20.stars[0] + 12 : HC.u20.stars[0] - 12;   // hkPotOf's three bands, each clear of hcYouthStars' own blur
   return m;
 }
@@ -360,6 +360,6 @@ function clubMarketClean(job, c) {
   out.off = list(M.off).filter(s => typeof s === 'string' && s && s.length <= 24).slice(0, HC.max);
   for (const [id, v] of Object.entries(M.dr && typeof M.dr === 'object' && !Array.isArray(M.dr) ? M.dr : {})) if (clubs.has(id) && id !== job.id && Number.isFinite(v) && v) out.dr[id] = clamp(v, -2, 2);
   const yr = Object.entries(M.yr && typeof M.yr === 'object' ? M.yr : {}).filter(([id, y]) => job.pool.some(m => m.id === +id) && [1, 2, 3].includes(y)); if (yr.length) out.yr = Object.fromEntries(yr);
-  if (!close) { const lv = (v, hi) => (Number.isInteger(v) && v >= 1 && v <= hi ? v : 1); job.mid = { ...out, sc:lv(M.sc, 3), rep:lv(M.rep, 5) }; return; }
+  if (!close) { const lv = (v, hi) => (Number.isInteger(v) && v >= 1 && v <= hi ? v : 1); job.mid = { ...out, sc:lv(M.sc, CLUB_TOP), rep:lv(M.rep, 5) }; return; }
   if (out.gone.length || out.done.length || out.off.length || out.yr) job.market = out;
 }
