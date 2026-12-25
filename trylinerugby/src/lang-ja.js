@@ -2883,7 +2883,7 @@ LANG_WORDS.ja = {
   "Swap Shirts":"ポジションを交換",
   "Bring On":"投入する",
   "Best at {0}: {1}##a shirt, and the rating there":"最適は{0}：{1}",
-  "{0} goes to {1}: {2}##a player, a shirt, his rating there":"{0}は{1}へ：{2}",
+  "{0} goes to {1}: {2}##a player, a shirt, the rating there":"{0}は{1}へ：{2}",
   "{0} at No. {1}, {2} for the side.":"背番号{1}で{0}、チームは{2}。",
   "Away with the national side this week.":"今週は代表チームに参加中です。",
   // Team talks as a pop-up scene and Watch's live text (the owner, 25 Dec 2026)

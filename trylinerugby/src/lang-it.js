@@ -2883,7 +2883,7 @@ LANG_WORDS.it = {
   "Swap Shirts":"Scambia i ruoli",
   "Bring On":"Fai entrare",
   "Best at {0}: {1}##a shirt, and the rating there":"Ruolo ideale: {0}, {1}",
-  "{0} goes to {1}: {2}##a player, a shirt, his rating there":"{0} va a {1}: {2}",
+  "{0} goes to {1}: {2}##a player, a shirt, the rating there":"{0} va a {1}: {2}",
   "{0} at No. {1}, {2} for the side.":"{0} con il {1}, {2} per la squadra.",
   "Away with the national side this week.":"In nazionale questa settimana.",
   // Team talks as a pop-up scene and Watch's live text (the owner, 25 Dec 2026)

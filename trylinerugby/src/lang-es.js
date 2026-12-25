@@ -2883,7 +2883,7 @@ LANG_WORDS.es = {
   "Swap Shirts":"Cambiar puestos",
   "Bring On":"Hacer entrar",
   "Best at {0}: {1}##a shirt, and the rating there":"Mejor puesto: {0}, {1}",
-  "{0} goes to {1}: {2}##a player, a shirt, his rating there":"{0} pasa a {1}: {2}",
+  "{0} goes to {1}: {2}##a player, a shirt, the rating there":"{0} pasa a {1}: {2}",
   "{0} at No. {1}, {2} for the side.":"{0} con el {1}, {2} para el equipo.",
   "Away with the national side this week.":"Con la selección esta semana.",
   // Team talks as a pop-up scene and Watch's live text (the owner, 25 Dec 2026)
