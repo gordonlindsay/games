@@ -139,6 +139,7 @@ function hcWatchResolve(hc = hcJob(), left = false) {
   });
   if (left) card.left = true;
   hcWeekAfter(hc);                                     // both jobs: this Test week's club game plays itself (Club 3)
+  if (left) hcLeftKeep(hc, card);                      // its card kept until it has been seen (src/coach.js)
   save();
   return card;
 }

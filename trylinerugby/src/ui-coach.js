@@ -152,6 +152,15 @@ function hcNewGo() {                                   // Take the Job: the job 
 $('hk-go').addEventListener('click', hcNewGo);
 
 /* ---------- the hub ---------- */
+/* The card of a match finished without you, before the hub: the one in memory while it is this job's, else as the save kept it (hcLeftKeep,
+   src/coach.js), however many times the page has loaded since. False with none. Once the hub opens past it, it has been seen. */
+function hcLeftShow(hc) {
+  const card = hcLast && hcLast.left && (hcLast.kind === 'club') === hcIsClub(hc) ? hcLast : hcLeftCard(hc);
+  if (!card) return false;
+  hcLast = card; hkFix = null; hkResultAt = performance.now(); renderHcResult(); careerShow('s-coach-result');
+  return true;
+}
+function hcLeftSeen(hc) { if (hc && hc.leftCard) { delete hc.leftCard; save(); } }
 function hcHubOpen(advanced = false) {
   hcClubMode = false;                                  // the national job's screens: the job in use is the nation's (hcJob)
   const hc = headCoach;
@@ -162,8 +171,9 @@ function hcHubOpen(advanced = false) {
   if (hc.live && hc.live.w && !hwShown() && hcResolveLive(hc)) hcLeftNew = true;   // a Test left mid-Watch: finished as watching on would (Stage 5), its card first
   if (hcLeftNew) {                                     // a Test left when the app closed, finished without you as it loaded (hcLiveLoad): its card first
     hcLeftNew = false;
-    if (hcLast && hcLast.left) { hkFix = null; hkResultAt = performance.now(); renderHcResult(); careerShow('s-coach-result'); return; }
+    if (hcLeftShow(hc)) return;
   }
+  hcLeftSeen(hc);
   hzClear(); hkResetArmed = false;
   // both jobs (Club 3): a window's end or the close season waits for the club's turn, and the club's hub says what is next
   if (clubLinked() && (hc.stage === 'done' || hc.stage === 'close') && !clubNationDue()) { clubHubOpen(advanced); return; }

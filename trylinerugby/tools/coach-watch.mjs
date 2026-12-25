@@ -52,7 +52,7 @@ const t0 = performance.now(), secs = () => Math.round((performance.now() - t0)/1
 /* The card as the player sees it, and the job, with Watch's own marks taken out (the layer pressed, the starts under Watch, the card's
    Finished Without You and its talk), so Watch and Instant can be compared. */
 const card = c => c && canon({ ...c, talk:undefined, left:undefined, sim:undefined, layer:undefined });
-const job = (j = U.get()) => canon({ ...j, layer:undefined, live:undefined, pool:j.pool.map(m => ({ ...m, sw:undefined })) });
+const job = (j = U.get()) => canon({ ...j, layer:undefined, live:undefined, leftCard:undefined, pool:j.pool.map(m => ({ ...m, sw:undefined })) });
 const fresh = snap => { U.set(U.clean(JSON.parse(snap))); };
 /* The screen's own frames until f holds. Half time waits for Second Half, as Play's break card does: pressed here (it is no lever and no
    talk), unless half time is what is waited for. */

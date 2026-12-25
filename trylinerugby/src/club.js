@@ -538,7 +538,7 @@ function clubSkip(to, stops) {
 
 /* ---------- a game left when the app closed ---------- */
 function clubLiveLoad() {                              // as the game loads (start, src/boot.js): a club game left under way is finished without you now
-  if (!clubJob || !clubJob.live) return false;
+  if (!clubJob || !clubJob.live) { clubLeftNew = !!(clubJob && clubJob.leftCard); return false; }   // finished on an earlier load, its card not seen yet (hcLeftKeep, src/coach.js)
   const was = hcClubMode; hcClubMode = true;           // the job in use is the club's while it is finished (hcJob)
   try { clubLeftNew = !!hcResolveLive(clubJob); } finally { hcClubMode = was; }
   if (!clubLeftNew) save();
@@ -609,6 +609,7 @@ function cleanClub(c) {
       job.offers = got.length === want.length ? got : want;
       job.report = { year:Math.max(1, job.year - 1), retired:[], academy:[] };
     }
+    const L = stage === 'tests' || stage === 'done' ? hcLeftClean(c.leftCard, job) : null; if (L) job.leftCard = L;   // a game finished without you, its card not seen yet (src/coach.js)
     return job;
   } catch (e) { return null; }
 }

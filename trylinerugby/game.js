@@ -23181,6 +23181,7 @@ function hcComment(kind, id) {
   if (hcIsClub(hc) && hc.talk.v < 0) hc.talk.v = clubTalkSoft(hc, hc.talk.v);   // a club's media staff (src/club-works.js)
   hc.talk.last = kind;
   C.said = { kind, id:kind === 'word' ? id : null, out, fit, twice, ...(spill ? { spill } : null) };
+  if (hc.leftCard) delete hc.leftCard.talk;            // said once: a page loaded again shows the card without it
   save();
   return C.said;
 }
@@ -23288,14 +23289,47 @@ function hcResolveLive(hc) {
   });
   card.left = true;
   hcWeekAfter(hc);
+  hcLeftKeep(hc, card);
   save();
   return card;
+}
+/* The card of a match finished without you, kept in the job until it has been seen (the owner, 25 Dec 2026). It was only in memory: the first
+   load finished the match and saved the result, so a page loaded again before Manage was opened (an update, a language picked, a phone short of
+   memory) lost the card, and the result was in the book with no word of it. Only what cannot be worked out again is kept: the sides, the
+   label and the league are read from the window, still the same one, so they are right in the language it is opened in. talk: the seven and how
+   each played, for the Full-Time Talk of a match you were watching, until you have said something. It goes as the hub opens past it. */
+function hcLeftKeep(hc, card) {
+  const C = card.talk, opp = card.sides && card.sides[1];
+  if (!opp || typeof opp.id !== 'string') return;
+  hc.leftCard = { kind:card.kind, round:card.round, opp:opp.id, home:!!card.home, us:card.us, them:card.them, ut:card.ut, tt:card.tt, res:card.res, by:card.by || null, pom:card.pom || '', pomId:card.pomId ?? null, news:card.news.slice(),
+    ...(card.week ? { week:card.week } : null), ...(C ? { talk:C.xi.map(id => [id, (C.perf && C.perf[id]) || 0]) } : null) };
+}
+/* It as saved, or null: every part checked, a man of the match or of the talk who is not in the pool left out. */
+function hcLeftClean(L, hc) {
+  if (!L || typeof L !== 'object' || Array.isArray(L) || !(hcIsClub(hc) ? ['club'] : ['champ', 'summer', 'world']).includes(L.kind) || typeof L.opp !== 'string' || L.opp.length > 24) return null;
+  const round = hcIntOf(L.round, 0, 99), us = ptsOf(L.us), them = ptsOf(L.them), ut = ptsOf(L.ut), tt = ptsOf(L.tt), ids = new Set(hc.pool.map(m => m.id));
+  if (round == null || us == null || them == null || ut == null || tt == null || ![-1, 0, 1].includes(L.res)) return null;
+  const talk = Array.isArray(L.talk) ? L.talk.filter(x => Array.isArray(x) && ids.has(x[0]) && Number.isFinite(x[1])).slice(0, HC.xi).map(x => [x[0], clamp(x[1], -999, 999)]) : [];
+  return { kind:L.kind, round, opp:L.opp, home:L.home === true, us, them, ut, tt, res:L.res, by:['tries', 'toss'].includes(L.by) ? L.by : null, pom:pressClean(L.pom), pomId:ids.has(L.pomId) ? L.pomId : null,
+    news:(Array.isArray(L.news) ? L.news : []).slice(0, HC_NEWS).map(x => pressClean(x)).filter(Boolean), ...(typeof L.week === 'string' && L.week ? { week:L.week.slice(0, 160) } : null), ...(talk.length ? { talk } : null) };
+}
+/* The card itself again (hcLast's shape), or null when its match is not in the book any more (a window dropped from a damaged save). */
+function hcLeftCard(hc) {
+  const L = hc && hc.leftCard; if (!L) return null;
+  const club = hcIsClub(hc), W = club ? null : hc.season || hc.tests || hc.cup, side = id => (W && W.teams.find(t => t.id === id)) || null;
+  if (club ? !clubWorld().byId.has(L.opp) : !W || (L.kind === 'champ') !== !!hc.season || (L.kind === 'summer') !== !!hc.tests) return null;
+  const sides = club ? [clubSide(hc), clubTeam(hc, L.opp)] : [side(hc.nat), side(L.opp)], n = club ? clubFixtures(hc, Math.max(0, clubYour(hc))).length : W.fixtures.length;
+  if (!sides[0] || !sides[1] || !(club ? hc.mine && hc.mine[L.round] : L.round < W.results.length)) return null;
+  const label = club ? T_('Round {0} of {1}', L.round + 1, n) : L.kind === 'champ' ? T_('Round {0} of 5', L.round + 1) : L.kind === 'summer' ? T_('Test {0} of {1}', L.round + 1, HC_SUMMER.tests)
+    : (typeof cupSay === 'function' ? cupSay : T_)(cupStage(hc.cup, L.round));
+  return { kind:L.kind, label, round:L.round, home:L.home, us:L.us, them:L.them, ut:L.ut, tt:L.tt, res:L.res, by:L.by, opp:sides[1].name, sim:true, sides, pom:L.pom || null, pomId:L.pomId, news:L.news.slice(), ...(club ? { league:clubLeague(hc) } : null), ...(L.week ? { week:L.week } : null), left:true,
+    ...(L.talk ? { talk:{ seed:hcSeedFor(hc, L.kind, L.round), res:L.res, margin:L.us - L.them, xi:L.talk.map(x => x[0]), perf:Object.fromEntries(L.talk), said:null } } : null) };
 }
 /* As the game loads (start, src/boot.js): a Test left when the app closed or crashed is finished now. True when one was, so its card can be
    shown as Manage next opens (hcLeftCard, src/ui-coach.js). */
 let hcLeftNew = false;
 function hcLiveLoad() {
-  if (!headCoach || !headCoach.live) return false;
+  if (!headCoach || !headCoach.live) { hcLeftNew = !!(headCoach && headCoach.leftCard); return false; }   // finished on an earlier load, its card not seen yet: still waiting
   hcLeftNew = !!hcResolveLive(headCoach);
   if (!hcLeftNew) save();
   return hcLeftNew;
@@ -23303,6 +23337,7 @@ function hcLiveLoad() {
 /* A Test's result (r: { us, them, ut, tt }, your side first) into the window, then the men: caps and starts, form, fitness and knocks,
    the player of the match and the news. o.stats: the played Test's count by shirt (pressCredit), or null for a simmed one. */
 function hcRecord(hc, f, r, o) {
+  delete hc.leftCard;                                  // the card of an earlier one left: done with
   const home = f.home === f.user, hs = home ? r.us : r.them, as = home ? r.them : r.us, ht = home ? r.ut : r.tt, at = home ? r.tt : r.ut;
   if (f.kind === 'club') clubRecordGame(hc, f, { hs, as, ht, at });   // a club's league game: its table and its next round (src/club.js)
   else if (f.kind === 'champ') {
@@ -23913,6 +23948,7 @@ function cleanCoach(c) {
     const T = c.totals && typeof c.totals === 'object' ? c.totals : {};
     for (const k of Object.keys(hc.totals)) hc.totals[k] = hcIntOf(T[k], 0, 1e6) ?? 0;
     if (stage === 'close' && !hc.report) hc.report = { year:hc.year, retired:[], academy:[], fresh:[], up:[], rel:[], u20:null, world:[] };
+    const L = stage !== 'close' ? hcLeftClean(c.leftCard, hc) : null; if (L) hc.leftCard = L;   // a match finished without you, its card not seen yet
     return hc;
   } catch (e) { return null; }
 }
@@ -24057,6 +24093,7 @@ function hcWatchResolve(hc = hcJob(), left = false) {
   });
   if (left) card.left = true;
   hcWeekAfter(hc);                                     // both jobs: this Test week's club game plays itself (Club 3)
+  if (left) hcLeftKeep(hc, card);                      // its card kept until it has been seen (src/coach.js)
   save();
   return card;
 }
@@ -26498,7 +26535,7 @@ function clubSkip(to, stops) {
 
 /* ---------- a game left when the app closed ---------- */
 function clubLiveLoad() {                              // as the game loads (start, src/boot.js): a club game left under way is finished without you now
-  if (!clubJob || !clubJob.live) return false;
+  if (!clubJob || !clubJob.live) { clubLeftNew = !!(clubJob && clubJob.leftCard); return false; }   // finished on an earlier load, its card not seen yet (hcLeftKeep, src/coach.js)
   const was = hcClubMode; hcClubMode = true;           // the job in use is the club's while it is finished (hcJob)
   try { clubLeftNew = !!hcResolveLive(clubJob); } finally { hcClubMode = was; }
   if (!clubLeftNew) save();
@@ -26569,6 +26606,7 @@ function cleanClub(c) {
       job.offers = got.length === want.length ? got : want;
       job.report = { year:Math.max(1, job.year - 1), retired:[], academy:[] };
     }
+    const L = stage === 'tests' || stage === 'done' ? hcLeftClean(c.leftCard, job) : null; if (L) job.leftCard = L;   // a game finished without you, its card not seen yet (src/coach.js)
     return job;
   } catch (e) { return null; }
 }
@@ -47938,6 +47976,15 @@ function hcNewGo() {                                   // Take the Job: the job 
 $('hk-go').addEventListener('click', hcNewGo);
 
 /* ---------- the hub ---------- */
+/* The card of a match finished without you, before the hub: the one in memory while it is this job's, else as the save kept it (hcLeftKeep,
+   src/coach.js), however many times the page has loaded since. False with none. Once the hub opens past it, it has been seen. */
+function hcLeftShow(hc) {
+  const card = hcLast && hcLast.left && (hcLast.kind === 'club') === hcIsClub(hc) ? hcLast : hcLeftCard(hc);
+  if (!card) return false;
+  hcLast = card; hkFix = null; hkResultAt = performance.now(); renderHcResult(); careerShow('s-coach-result');
+  return true;
+}
+function hcLeftSeen(hc) { if (hc && hc.leftCard) { delete hc.leftCard; save(); } }
 function hcHubOpen(advanced = false) {
   hcClubMode = false;                                  // the national job's screens: the job in use is the nation's (hcJob)
   const hc = headCoach;
@@ -47948,8 +47995,9 @@ function hcHubOpen(advanced = false) {
   if (hc.live && hc.live.w && !hwShown() && hcResolveLive(hc)) hcLeftNew = true;   // a Test left mid-Watch: finished as watching on would (Stage 5), its card first
   if (hcLeftNew) {                                     // a Test left when the app closed, finished without you as it loaded (hcLiveLoad): its card first
     hcLeftNew = false;
-    if (hcLast && hcLast.left) { hkFix = null; hkResultAt = performance.now(); renderHcResult(); careerShow('s-coach-result'); return; }
+    if (hcLeftShow(hc)) return;
   }
+  hcLeftSeen(hc);
   hzClear(); hkResetArmed = false;
   // both jobs (Club 3): a window's end or the close season waits for the club's turn, and the club's hub says what is next
   if (clubLinked() && (hc.stage === 'done' || hc.stage === 'close') && !clubNationDue()) { clubHubOpen(advanced); return; }
@@ -49932,12 +49980,15 @@ function clubHubOpen(advanced = false) {
   }
   if (clubLeftNew) {                                   // a game left when the app closed, finished without you as it loaded (clubLiveLoad): its card first
     clubLeftNew = false;
-    if (hcLast && hcLast.left) { hkFix = null; hkResultAt = performance.now(); renderHcResult(); careerShow('s-coach-result'); return; }
+    if (hcLeftShow(job)) return;
   }
+  hcLeftSeen(job);
   if (clubLinked() && hcLeftNew) {                     // both jobs: the nation's Test left when the app closed, its card first, as the national hub's (Club 3)
-    hcLeftNew = false;
-    if (hcLast && hcLast.left && hcLast.kind !== 'club') { hcClubMode = false; hkFix = null; hkResultAt = performance.now(); renderHcResult(); careerShow('s-coach-result'); return; }
+    hcLeftNew = false; hcClubMode = false;             // the job in use is the nation's while its card is up (hcJob)
+    if (hcLeftShow(headCoach)) return;
+    hcClubMode = true;
   }
+  if (clubLinked()) hcLeftSeen(headCoach);
   if (hcKids(job)) save();
   if (clubLinked() && hcRepair(headCoach)) save();     // both jobs: a window of the nation's dropped on load, drawn again now, as its own hub does (Next did nothing without one)
   hzClear(); cbResetArmed = false;

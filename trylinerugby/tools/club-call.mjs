@@ -334,6 +334,10 @@ const toLevel = (j, down) => { const at = j.chain.length - 1 - down, a = j.chain
   C.job = C.cleanJob(at); H.set(H.clean(ht)); C.mode = false; H.setLast(null); H.play(); T.M.score[0] = 7; T.M.tries[0] = 1; H.liveMark(0.4); T.M.hc.done = true;
   D.demo ? D.demo() : null;
   const pb = reopen(); ok(pb[0] && h().season.round === 1 && C.job.round === r0 + 1 && H.last().left && !!H.last().week, 'closed mid-Test: finished without you, its week\'s club game with it');
+  // loaded again before Manage is opened, twice: the same card, the club's game still told on it, once (tools/left-card.mjs has the rest)
+  { const say = c => canon({ ...c, sides:c.sides.map(t => t.id), talk:0 }), one = say(H.last()), again = [reopen(), reopen()]; C.hubOpen();
+    ok(!again.flat().some(Boolean) && H.last() && say(H.last()) === one && C.jobOf() === h() && /hr-week/.test($('hr-news').innerHTML), 'loaded twice more before Manage is opened: the same card, its week\'s club game with it');
+    $('hr-go').click(); $('hr-news').innerHTML = ''; reopen(); C.hubOpen(); ok(!H.last() && !$('hr-news').innerHTML && C.mode === true && !h().leftCard, 'and once Next is pressed it is gone, the hub of both in its place'); }
   if (T.M && T.M.hc) T.M.hc = null;
   // a club game watched, and the app closed in the middle of it
   ok(until(() => C.next().job === 'club' && C.job.stage === 'tests' && H.ahead(C.job).round > C.testStart(C.job) + 5), 'on to a club game after the Championship');

@@ -181,12 +181,15 @@ function clubHubOpen(advanced = false) {
   }
   if (clubLeftNew) {                                   // a game left when the app closed, finished without you as it loaded (clubLiveLoad): its card first
     clubLeftNew = false;
-    if (hcLast && hcLast.left) { hkFix = null; hkResultAt = performance.now(); renderHcResult(); careerShow('s-coach-result'); return; }
+    if (hcLeftShow(job)) return;
   }
+  hcLeftSeen(job);
   if (clubLinked() && hcLeftNew) {                     // both jobs: the nation's Test left when the app closed, its card first, as the national hub's (Club 3)
-    hcLeftNew = false;
-    if (hcLast && hcLast.left && hcLast.kind !== 'club') { hcClubMode = false; hkFix = null; hkResultAt = performance.now(); renderHcResult(); careerShow('s-coach-result'); return; }
+    hcLeftNew = false; hcClubMode = false;             // the job in use is the nation's while its card is up (hcJob)
+    if (hcLeftShow(headCoach)) return;
+    hcClubMode = true;
   }
+  if (clubLinked()) hcLeftSeen(headCoach);
   if (hcKids(job)) save();
   if (clubLinked() && hcRepair(headCoach)) save();     // both jobs: a window of the nation's dropped on load, drawn again now, as its own hub does (Next did nothing without one)
   hzClear(); cbResetArmed = false;
