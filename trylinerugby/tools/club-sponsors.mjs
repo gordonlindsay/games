@@ -157,17 +157,19 @@ const offers = j => C.SLOTS.flatMap(s => C.sponsorOffers(j, s));
 
 // 8. a small profit
 {
-  const Q = +(process.env.QUICK ? 21 : 56), run = how => { const P = { top:[], mid:[], low:[] }, off = []; let red = 0, n = 0;
+  const Q = +(process.env.QUICK ? 21 : 56), run = how => { const P = { top:[], mid:[], low:[] }, off = [], first = []; let red = 0, n = 0;
     for (let s = 1; s <= Q; s++) { const j = fresh(s, { union:UNIONS[s % 7] });
       for (let y = 0; y < 3 && j.stage !== 'sacked'; y++) {
         if (how) for (const x of C.SLOTS) { for (const o of C.sponsorOffers(j, x)) C.haggle(o.id, 1); const val = o => o.v + (o.k === 'win' ? o.b*C.yourGames(j).length/2 : o.k === 'finish' ? o.b*0.7 : 0), L = C.sponsorOffers(j, x).sort((a, b) => val(b) - val(a)); if (L[0]) C.dealSign(L[0].id); }
         let guess = null; while (j.stage === 'tests') { if (how) { const id = ['show', 'barbecue', 'cakes', 'reunion', 'free'].find(x => !C.ideaRest(j, x)); if (id && !C.ideaOn(j)) C.ideaPick(id); for (const x of C.FUNDS) if (!C.fundWait(j, x)) { C.fundGo(x); break; } } if (Object.keys(j.mine).length === C.yourGames(j).length >> 1) guess = C.endGuess(j); H.sim(); }
-        const U = C.unit(j), r = C.outcome(j); n++; if (r.red) red++; C.advance(); if (!j.last) break; if (guess != null) off.push(Math.abs(guess - j.last.end)/U); P[r.place <= 3 ? 'top' : r.place > r.n - 3 ? 'low' : 'mid'].push(net(j.last)/U); if (j.stage !== 'close') break; if (j.offered) C.callNotYet(); C.newSeason(); } }
-    return { top:avg(P.top), mid:avg(P.mid), low:avg(P.low), red:red/n, off:avg(off) }; };
+        const U = C.unit(j), r = C.outcome(j); n++; if (r.red) red++; C.advance(); if (!j.last) break; if (guess != null) off.push(Math.abs(guess - j.last.end)/U); P[r.place <= 3 ? 'top' : r.place > r.n - 3 ? 'low' : 'mid'].push(net(j.last)/U); if (!y) first.push(net(j.last)/U); if (j.stage !== 'close') break; if (j.offered) C.callNotYet(); C.newSeason(); } }
+    return { top:avg(P.top), mid:avg(P.mid), low:avg(P.low), red:red/n, off:avg(off), first:first.sort((a, b) => a - b), lost:first.filter(v => v < 0).length }; };
   const idle = run(false), busy = run(true), f = q => `top three ${q.top.toFixed(1)}, middle ${q.mid.toFixed(1)}, bottom three ${q.low.toFixed(1)} W, in the red ${(100*q.red).toFixed(1)}%`;
   console.log(`Club sponsors: a season's profit, hands off: ${f(idle)}`); console.log(`Club sponsors: haggling, ideas and fundraising: ${f(busy)}`);
   ok(idle.mid > 0.5 && idle.mid < 3.5 && idle.top > idle.mid + 2 && idle.low < 0.6 && idle.red < 0.1, 'hands off: a little at mid-table, clearly more for the top three, about nothing or a loss for the bottom three');
   ok(busy.mid > idle.mid + 1 && busy.top > idle.top + 1.5 && busy.low > idle.low && busy.mid < 6 && busy.red <= idle.red, 'looked after: clearly better at every place, and the red rarer');
+  console.log(`Club sponsors: a first season: ${idle.lost} of ${idle.first.length} clubs lose money hands off, ${busy.lost} looked after (half make ${busy.first[busy.first.length >> 1].toFixed(1)} W or more)`);
+  ok(busy.lost <= 0.15*busy.first.length && busy.first[busy.first.length >> 1] < 6, 'a first season looked after nearly always ends with a small profit (the owner, 25 Dec 2026: "Gentler")');
   ok(idle.off < 1.6 && busy.off < 2.4, `the likely figure half way through is within ${Math.max(idle.off, busy.off).toFixed(1)} W of how the season ends, on average`);
 }
 
