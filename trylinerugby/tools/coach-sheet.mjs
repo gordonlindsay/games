@@ -233,8 +233,8 @@ const fresh = (nat, seed) => { H.end(); H.start({ nat, cat:'men', seed }); H.ann
 // and fitness rule B (Tired at the third start running, Fresh after a Test off) is the same after a watched Test as after Instant
 {
   const canon = v => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map(q => [q, x[q]])) : x));
-  const card = c => c && canon({ ...c, talk:undefined, left:undefined, sim:undefined, layer:undefined });   // Watch's own marks aside, as G1's
-  const job = (j = hc()) => canon({ ...j, layer:undefined, live:undefined, pool:j.pool.map(m => ({ ...m, sw:undefined })) });
+  const card = c => c && canon({ ...c, talk:undefined, left:undefined, sim:undefined, layer:undefined });   // Watch's own marks aside, as G1's: a full-time talk still to give, and the card kept for it, included
+  const job = (j = hc()) => canon({ ...j, layer:undefined, live:undefined, leftCard:undefined, pool:j.pool.map(m => ({ ...m, sw:undefined })) });
   const back = snap => H.set(H.clean(JSON.parse(snap)));
   const watchOut = () => { for (let i = 0; i < 40000 && H.watchState() && H.watchState().mode !== 'full'; i++) { if (H.watchState().mode === 'half') H.watchSecond(); else H.watchFrame(0.25); } const c = H.last(); H.watchFinishTap(); return c; };
   const k0 = HC.knock; HC.knock = 0;
@@ -378,7 +378,7 @@ const fresh = (nat, seed) => { H.end(); H.start({ nat, cat:'men', seed }); H.ann
   // Instant's result and job
   {
     const k0 = HC.knock; HC.knock = 0;
-    const card = c => c && canon({ ...c, talk:undefined, left:undefined, sim:undefined, layer:undefined }), job = () => canon({ ...C.job, layer:undefined, live:undefined, pool:C.job.pool.map(m => ({ ...m, sw:undefined })) });
+    const card = c => c && canon({ ...c, talk:undefined, left:undefined, sim:undefined, layer:undefined }), job = () => canon({ ...C.job, layer:undefined, live:undefined, leftCard:undefined, pool:C.job.pool.map(m => ({ ...m, sw:undefined })) });
     const back = snap => { C.job = C.cleanJob(JSON.parse(snap)); C.mode = true; };
     const watchOut = () => { for (let i = 0; i < 40000 && H.watchState() && H.watchState().mode !== 'full'; i++) { if (H.watchState().mode === 'half') H.watchSecond(); else H.watchFrame(0.25); } const c = H.last(); H.watchFinishTap(); return c; };
     let n = 0, play = 0, watch = 0, instant = 0, same = 0;
