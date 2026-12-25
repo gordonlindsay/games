@@ -16,7 +16,7 @@ const CLUBE = {
 };
 const CLUB_IDEAS = Object.keys(CLUBE.ideas), CLUB_FUNDS = Object.keys(CLUBE.funds);
 const clubEventsWhy = job => (clubMoneyBand(job) !== 'full' || !clubPriced(job) ? 'none' : job.stage !== 'tests' ? 'stage' : '');
-const clubEventMoney = (job, by) => { const v = by*clubUnit(job); return Math.round(v/10)*10; };
+const clubEventMoney = (job, by) => { const v = by*clubUnit(job)*(by > 0 ? CLUBW.ads[clubLv(job, 'co') - 1] : 1); return Math.round(v/10)*10; };   // what comes in with the commercial manager's part, what goes out without
 const clubHomesPlayed = job => clubHomes(job).filter(g => job.mine && job.mine[g.r]).length;
 /* The idea picked for the next home game, or null; and how many home games one still rests (0: ready). */
 const clubIdeaOn = job => (job.idea && !clubEventsWhy(job) && clubNextHome(job) >= 0 && job.idea.r === clubHomesPlayed(job) && CLUBE.ideas[job.idea.id] ? job.idea.id : null);

@@ -2905,7 +2905,6 @@ LANG_WORDS.fr = {
   "Youngsters and transfers":"Les jeunes et le mercato",
   "Fewer knocks":"Moins de joueurs touchés",
   "Crowds and morale":"Le public et le moral",
-  "Ad boards":"Panneaux publicitaires",
   "Room for the crowd":"De la place pour le public",
   "Crowds, and fewer knocks at home":"Du public, moins de touchés à domicile",
   "Growth, and fewer knocks":"Progression, moins de touchés",
@@ -3003,6 +3002,8 @@ LANG_WORDS.fr = {
   "None signed yet.":"Personne pour l’instant.",
   "Likely at Season’s End":"Prévu en fin de saison",
   "Likely after Next Season":"Prévu dans un an",
+  "Sponsors and events":"Sponsors et événements",
+  "Sponsors and Events":"Sponsors et événements",
   "Work finished: {0}.":"Travaux terminés : {0}.",
   "Finished: {0}":"Terminé : {0}",
   "Building##under way":"En travaux",
@@ -5809,7 +5810,6 @@ LANG_WORDS.es = {
   "Youngsters and transfers":"Juveniles y mercado",
   "Fewer knocks":"Menos golpes",
   "Crowds and morale":"Público y ánimo",
-  "Ad boards":"Vallas publicitarias",
   "Room for the crowd":"Lugar para el público",
   "Crowds, and fewer knocks at home":"Más público y menos golpes en casa",
   "Growth, and fewer knocks":"Crecimiento y menos golpes",
@@ -5907,6 +5907,8 @@ LANG_WORDS.es = {
   "None signed yet.":"Ninguno por ahora.",
   "Likely at Season’s End":"Previsto al final",
   "Likely after Next Season":"Previsto en un año",
+  "Sponsors and events":"Patrocinadores y eventos",
+  "Sponsors and Events":"Patrocinadores y eventos",
   "Work finished: {0}.":"Obra terminada: {0}.",
   "Finished: {0}":"Terminado: {0}",
   "Building##under way":"En obras",
@@ -8713,7 +8715,6 @@ LANG_WORDS.it = {
   "Youngsters and transfers":"Giovani e mercato",
   "Fewer knocks":"Meno acciacchi",
   "Crowds and morale":"Pubblico e morale",
-  "Ad boards":"Cartelloni",
   "Room for the crowd":"Posto per il pubblico",
   "Crowds, and fewer knocks at home":"Più pubblico e meno acciacchi in casa",
   "Growth, and fewer knocks":"Crescita e meno acciacchi",
@@ -8811,6 +8812,8 @@ LANG_WORDS.it = {
   "None signed yet.":"Nessuno per ora.",
   "Likely at Season’s End":"Previsto a fine stagione",
   "Likely after Next Season":"Previsto tra un anno",
+  "Sponsors and events":"Sponsor ed eventi",
+  "Sponsors and Events":"Sponsor ed eventi",
   "Work finished: {0}.":"Lavori finiti: {0}.",
   "Finished: {0}":"Finito: {0}",
   "Building##under way":"Lavori in corso",
@@ -11617,7 +11620,6 @@ LANG_WORDS.ja = {
   "Youngsters and transfers":"若手と移籍市場",
   "Fewer knocks":"負傷が減る",
   "Crowds and morale":"観客と士気",
-  "Ad boards":"広告看板",
   "Room for the crowd":"観客席を増やす",
   "Crowds, and fewer knocks at home":"観客が増え、ホームの負傷が減る",
   "Growth, and fewer knocks":"成長と負傷の予防",
@@ -11715,6 +11717,8 @@ LANG_WORDS.ja = {
   "None signed yet.":"まだありません。",
   "Likely at Season’s End":"シーズン終了時の見込み",
   "Likely after Next Season":"来シーズン後の見込み",
+  "Sponsors and events":"スポンサーとイベント",
+  "Sponsors and Events":"スポンサーとイベント",
   "Work finished: {0}.":"工事完了：{0}",
   "Finished: {0}":"完成：{0}",
   "Building##under way":"工事中",
@@ -25060,13 +25064,13 @@ const CLUBM = {
   unit:500,                                            // the wage of a player good enough for the floor, in Ovals; doubled at each level up
   ref:13.6,                                            // W: the wage bill of a squad made for the division's median club, over this (a mid-table season then ends a few per cent up)
   squad:14,                                            // a squad's usual wage bill at its level, in W (a new club's money covers any more, clubMoneyNew)
-  start:4,                                             // the money a new club starts with, in W of its level
+  start:5.5,                                           // the money a new club starts with, in W of its level: enough that a first season does not dip under nothing before its prize money comes (4 while the ad boards paid more by themselves)
   fringe:0.5,                                          // the least wage, of the floor's
   gate:8, top:1.2, low:5/6,                            // a season's tickets at mid-table, in W; the crowd in the top three; in the bottom three
-  ads:5.5, boards:[6, 12],                             // the ad boards' season, in W; 6 boards at the floor and one more a level, at most 12
+  ads:4.3, boards:[6, 12],                             // the sponsors' season at their steady price, in W (CLUBSP.slot, src/club-sponsors.js; 5.5 when the ad boards came by themselves); 6 boards at the floor and one more a level, at most 12
   prize:8,                                             // the champions' prize money, in W
   staff:2, upkeep:1,                                   // a season's staff (four at level 1) and the ground's upkeep with nothing built, in W (clubStaffPay, clubUpkeep: src/club-works.js)
-  cap:0.85,                                            // the wage limit, of last season's income (the plan's 0.8 left a squad at its level's own wages no room)
+  cap:0.9,                                             // the wage limit, of last season's income (0.85 while the ad boards brought more by themselves: the same limit for a club nobody looks after, more for one that raises money)
   rise:0.1,                                            // the wage asked over the quality's, by a player who started more than half the games
   years:[1, 3], old:31, assist:2,                      // contracts' years; one year only from this age; the assistant's renewals
   min:14,                                              // the fewest players a squad keeps (releases stop here; the academy tops it up)
@@ -25485,7 +25489,7 @@ function clubMoneySettle(job) {
    - Whenever a place is free, three offers stand for it (clubSponsorOffers), one of each kind, from the seed and the year, so a reload shows the same:
      Steady, the same every season; Win Bonus, less, and an amount for each win; Big Finish, less, and an amount for the top half, more for the
      top three. Each runs 1 to 3 seasons and is fixed as it is signed: a long one is safe if you go down and cheap if you go up.
-   - What they offer grows with the league (W), the commercial manager, the club's reputation and, on the boards, the boards there are.
+   - What they offer grows with the league (W), the commercial manager, the club's reputation and, but for the shirt, how much has been added to the ground.
    - Haggle (clubHaggle): once an offer, for 10, 20 or 35 per cent more, the odds said first. A no to 10 leaves the offer as it was; a no to more and
      they may walk away. Drawn from the seed, so a reload never asks twice. One offer always stays, so nobody is left with none.
    - Signed at any time from the season's end to its first game (clubSponsorsWhy). A place still free as that game kicks off goes to the Steady
@@ -25505,7 +25509,7 @@ const clubSponsorOn = job => clubBooks(job);
 const clubSponsorOf = (job, slot) => { const d = (job.deals || {})[slot]; return d && d.to >= job.year ? d : null; };   // under contract this season (in the close season, the one to come)
 /* Why nothing can be signed, or '': 'none' (no money), 'stage' (the season is under way or over). */
 const clubSponsorsWhy = job => (!clubHasMoney(job) ? 'none' : job.stage === 'close' || (job.stage === 'tests' && !clubGames(job) && !job.live) ? '' : 'stage');
-const clubSponsorBase = (job, slot) => CLUBSP.slot[slot]*clubUnit(job)*CLUBW.ads[clubLv(job, 'co') - 1]*(1 + CLUBSP.rep*(clubRep(job, true) - 1))*(slot === 'boards' ? clubBoardsNow(job)/clubBoardsN(clubLevel(job)) : 1);
+const clubSponsorBase = (job, slot) => CLUBSP.slot[slot]*clubUnit(job)*CLUBW.ads[clubLv(job, 'co') - 1]*(1 + CLUBSP.rep*(clubRep(job, true) - 1))*(slot === 'shirt' ? 1 : clubBoardsNow(job)/clubBoardsN(clubLevel(job)));   // a bigger ground: more boards, and more for its name
 const clubSponsorRound = v => (v < 1000 ? Math.round(v/10)*10 : Math.round(v/50)*50);
 /* A free place's offers: [{ id, slot, k, n, v, b (a win's; or the top half's), top (the top three's), years, hag (undefined, 1, 0), ask }], those who walked away left out. */
 function clubSponsorOffers(job, slot) {
@@ -26079,7 +26083,7 @@ function clubHistOld(job, H) {
      The scout: 2 or 3 from the academy a year, then always 3, with better potential at each level (the level he has been at for at least half of the
      season's games: job.scn); how sure a youngster's stars are (a guess; exact
      from 21; exact); and how many of the other clubs' players the market shows. The physio: fewer knocks, and at level 3 half of those out
-     come back Fresh. Media: bigger crowds, and a talk that goes wrong costs less (never past HC.mood). Commercial: more from the ad boards.
+     come back Fresh. Media: bigger crowds, and a talk that goes wrong costs less (never past HC.mood). Commercial: more from sponsors, ideas and events.
    - The ground (job.ground): how many it holds (cap, a step of CLUBW.holds), the pitch, the training centre and the medical room, each level
      1 to 5 (the owner, 24 Dec 2026: five steps of each), built once and paid for at once; one step of each a summer, and one at a time in the season, never past the money there is. A club you take, and one saved before Club
      6, has the ground its level needs (clubGroundNew: room for its crowd in the top three), so nobody lost a crowd to the update.
@@ -26113,7 +26117,7 @@ const CLUBW = {
   academy:[2, 2, 3, 3, 3], pot:[0, 4, 8, 12, 16], shown:[6, 7, 9, 10, 12], sure:[99, 23, 21, 20, 0],   // the scout: the fewest from the academy a year; their potential; the market's list; the age from which a youngster's stars are exact
   knock:[1, 0.88, 0.75, 0.62, 0.5], fresh:[0, 0, 0, 0.25, 0.5],             // the physio: the chance of a knock (of HC.knock); of coming back from one Fresh
   crowd:[1, 1.025, 1.05, 1.075, 1.1], talk:[1, 0.88, 0.75, 0.62, 0.5],           // media: the crowd; what is left of a talk that went wrong
-  ads:[1, 1.07, 1.15, 1.25, 1.35],                                 // commercial: the ad boards (a little under its cost with the boards a club starts with, over it once the ground has more)
+  ads:[1, 1.09, 1.18, 1.29, 1.4],                                 // commercial: the ad boards (a little under its cost with the boards a club starts with, over it once the ground has more)
   usual:[150, 250, 375, 600, 1000, 1600, 2600],        // the usual crowd at each level of the chain
   holds:[300, 500, 900, 1700, 3300],                   // what the ground holds, by step
   pitch:[1, 1.03, 1.05, 1.08, 1.1], home:[1, 0.95, 0.9, 0.85, 0.8],   // the pitch: the crowd; the chance of a knock at home
@@ -26492,7 +26496,7 @@ const CLUBE = {
 };
 const CLUB_IDEAS = Object.keys(CLUBE.ideas), CLUB_FUNDS = Object.keys(CLUBE.funds);
 const clubEventsWhy = job => (clubMoneyBand(job) !== 'full' || !clubPriced(job) ? 'none' : job.stage !== 'tests' ? 'stage' : '');
-const clubEventMoney = (job, by) => { const v = by*clubUnit(job); return Math.round(v/10)*10; };
+const clubEventMoney = (job, by) => { const v = by*clubUnit(job)*(by > 0 ? CLUBW.ads[clubLv(job, 'co') - 1] : 1); return Math.round(v/10)*10; };   // what comes in with the commercial manager's part, what goes out without
 const clubHomesPlayed = job => clubHomes(job).filter(g => job.mine && job.mine[g.r]).length;
 /* The idea picked for the next home game, or null; and how many home games one still rests (0: ready). */
 const clubIdeaOn = job => (job.idea && !clubEventsWhy(job) && clubNextHome(job) >= 0 && job.idea.r === clubHomesPlayed(job) && CLUBE.ideas[job.idea.id] ? job.idea.id : null);
@@ -51587,7 +51591,7 @@ const WK_DAY = ['tix', 'ideas', 'funds'], wkDay = () => WK_DAY.includes(wkView);
 const WK_PRICES = [K_('Low##ticket price'), K_('Normal##ticket price'), K_('High##ticket price')];
 const wkViews = () => Object.entries(WK_VIEWS).filter(([k]) => WK_DAY.includes(k) === wkDay() && (!wkDay() || clubMoneyBand(clubJob) === 'full'));
 const WK_NAMES = { sc:K_('Scout##a club’s staff'), md:K_('Physio'), me:K_('Media##a club’s staff'), co:K_('Commercial##a club’s staff'), cap:K_('Capacity'), pitch:K_('Pitch##the ground'), train:K_('Training Centre'), med:K_('Medical Room') };
-const WK_FOR = { sc:K_('Youngsters and transfers'), md:K_('Fewer knocks'), me:K_('Crowds and morale'), co:K_('Ad boards'), cap:K_('Room for the crowd'), pitch:K_('Crowds, and fewer knocks at home'), train:K_('Growth, and fewer knocks'), med:K_('Back sooner from a knock') };
+const WK_FOR = { sc:K_('Youngsters and transfers'), md:K_('Fewer knocks'), me:K_('Crowds and morale'), co:K_('Sponsors and events'), cap:K_('Room for the crowd'), pitch:K_('Crowds, and fewer knocks at home'), train:K_('Growth, and fewer knocks'), med:K_('Back sooner from a knock') };
 
 function clubWorksOpen(view = null) {                  // view: 'tix' straight to the tickets (the hub's card)
   if (!clubJob || !clubHasMoney(clubJob)) { clubHubOpen(); return false; }
@@ -51604,7 +51608,7 @@ function wkDoes(job, id, n) {
   if (id === 'sc') return [[T_('Academy a Year'), CLUBW.academy[i] < 3 ? '2–3' : '3'], [T_('Their Potential'), CLUBW.pot[i] ? '+' + CLUBW.pot[i] : '–'], [T_('Potential Stars'), i === 0 ? T_('A Guess') : i === 4 ? T_('Exact') : T_('Exact from {0}##an age', CLUBW.sure[i])], [T_('Players Listed'), String(CLUBW.shown[i])]];
   if (id === 'md') return [[T_('Knocks'), pc(CLUBW.knock[i])], [T_('Back Fresh after a Knock'), odds(CLUBW.fresh[i])]];
   if (id === 'me') return [[T_('Crowd'), pc(CLUBW.crowd[i])], [T_('Harm from a Bad Talk'), pc(CLUBW.talk[i])]];
-  if (id === 'co') return [[T_('Ad Boards'), pc(CLUBW.ads[i])]];
+  if (id === 'co') return [[T_('Sponsors and Events'), pc(CLUBW.ads[i])]];
   if (id === 'cap') return [[T_('Holds##a ground’s crowd'), clubMoneyNum(CLUBW.holds[i])], [T_('Ad Boards'), String(clubBoardsN(clubLevel(job)) + Math.max(0, i - job.ground.had))]];
   if (id === 'pitch') return [[T_('Crowd'), pc(CLUBW.pitch[i])], [T_('Knocks at Home'), pc(CLUBW.home[i])]];
   if (id === 'train') return [[T_('Growth'), pc(CLUBW.train[i])], [T_('Fading from Age 30'), pc(CLUBW.fade[i])], [T_('Knocks'), pc(CLUBW.fitter[i])]];
@@ -52718,13 +52722,13 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     manLevel:clubManLevel, wageOf:clubWageOf, bill:clubBill, usual:clubUsual, prize:clubPrize, wageCap:clubWageCap, moneyGame:clubMoneyGame, moneyClose:clubMoneyClose, moneyNew:clubMoneyNew,
     contract:clubContract, contractsRun:clubContractsRun, contractsOpen:clubContractsOpen, contractsDone:clubContractsDone, ending:clubEnding, assist:clubAssist, bestSeven:clubBestSeven, renewSet:clubRenewSet, renewNext:clubRenewNext, dealsReady:clubDealsReady, moneyStart:clubMoneyStart, moneySettle:clubMoneySettle,
     releaseCost:clubReleaseCost, releaseSaves:clubReleaseSaves, leaving:clubLeaving, moneyBase:clubMoneyBase, over:clubOver, releaseWhy:clubReleaseWhy, release:clubRelease, moneyClean:clubMoneyClean, red:clubRed, endFunds:clubMoneyEndFunds, yourGames:clubYourGames, MONEY_TARGET:CLUB_MONEY_TARGET,
-    T:CLUBT, GROUPS:CLUB_GROUPS, market:clubMarket, marketWhy:clubMarketWhy, marketLists:clubMarketLists, marketFree:clubMarketFree, marketRivals:clubMarketRivals, marketFind:clubMarketFind, marketMan:clubMarketMan, marketKeep:clubMarketKeep, marketShut:clubMarketShut, marketClean:clubMarketClean, window:clubWindow, midAt:clubMidAt, midRounds:clubMidRounds, signings:clubSignings, endGuess:clubEndGuess, wageNow:clubWageNow, hired:clubHired, site:clubSite, scoutYear:clubScoutYear, S:CLUBSP, SLOTS:CLUB_SLOTS, sponsorOffers:clubSponsorOffers, haggle:clubHaggle, dealSign:clubSponsorSign, sponsorOf:clubSponsorOf, sponsorsWhy:clubSponsorsWhy, E:CLUBE, IDEAS:CLUB_IDEAS, FUNDS:CLUB_FUNDS, ideaPick:clubIdeaPick, ideaOn:clubIdeaOn, ideaRest:clubIdeaRest, ideaMood:clubIdeaMood, fundGo:clubFundGo, fundWait:clubFundWait, fundRange:clubFundRange, eventsWhy:clubEventsWhy, ideaTap:evIdeaTap, fundTap:evFundTap, eventMoney:clubEventMoney, homesPlayed:clubHomesPlayed, sponsorsOpen:clubSponsorsOpen, sponsorsTab:spTab, sponsorsAsk:spAsk, sponsorsGo:spGo, sponsorsPick:id => { spPick = id; spArmed = false; renderClubSponsors(); }, sponsorSure:clubSponsorSure, sponsorGuess:clubSponsorGuess, sponsorEnd:clubSponsorEnd, marketShown:clubMarketShown,
+    T:CLUBT, GROUPS:CLUB_GROUPS, market:clubMarket, marketWhy:clubMarketWhy, marketLists:clubMarketLists, marketFree:clubMarketFree, marketRivals:clubMarketRivals, marketFind:clubMarketFind, marketMan:clubMarketMan, marketKeep:clubMarketKeep, marketShut:clubMarketShut, marketClean:clubMarketClean, window:clubWindow, midAt:clubMidAt, midRounds:clubMidRounds, signings:clubSignings, endGuess:clubEndGuess, wageNow:clubWageNow, hired:clubHired, site:clubSite, scoutYear:clubScoutYear, S:CLUBSP, SLOTS:CLUB_SLOTS, sponsorOffers:clubSponsorOffers, haggle:clubHaggle, dealSign:clubSponsorSign, sponsorOf:clubSponsorOf, sponsorsWhy:clubSponsorsWhy, E:CLUBE, IDEAS:CLUB_IDEAS, FUNDS:CLUB_FUNDS, ideaPick:clubIdeaPick, ideaOn:clubIdeaOn, ideaRest:clubIdeaRest, ideaMood:clubIdeaMood, fundGo:clubFundGo, fundWait:clubFundWait, fundRange:clubFundRange, eventsWhy:clubEventsWhy, ideaTap:evIdeaTap, fundTap:evFundTap, eventMoney:clubEventMoney, homesPlayed:clubHomesPlayed, sponsorsOpen:clubSponsorsOpen, sponsorsTab:spTab, sponsorsAsk:spAsk, sponsorsGo:spGo, sponsorsPick:id => { spPick = id; spArmed = false; renderClubSponsors(); }, sponsorSure:clubSponsorSure, sponsorBase:clubSponsorBase, sponsorGuess:clubSponsorGuess, sponsorEnd:clubSponsorEnd, marketShown:clubMarketShown,
     signWhy:clubSignWhy, firstFree:clubFirstFree, redAhead:clubRedAhead, sign:clubSign, bids:clubBids, bidFor:clubBidFor, bidWhy:clubBidWhy, bidAccept:clubBidAccept, bidDecline:clubBidDecline, fee:clubFee, staying:clubStaying, couldStay:clubCouldStay, normRating:clubNormRating, shareOf:clubShareOf,   // the market (src/club-market.js; Club 5)
     marketOpen:clubMarketOpen, marketTab:mkTab, marketPick:mkPickTap, marketSign:mkGo, marketState:() => ({ tab:mkView, group:mkGroup, pick:mkPick, armed:mkArmed, said:mkSaid }),   // its screen (src/ui-club-market.js)
     HALL, hist:clubHist, histLeft:clubHistLeft, histOpen:clubHistOpen, histTab:clubHistTab, paperOpen:clubPaperOpen, paperGo:clubPaperGo,   // the club's history (src/club-history.js, src/ui-club-history.js)
     W:CLUBW, STAFF:CLUB_STAFF, GROUND:CLUB_GROUND, works:clubWorks, worksWhy:clubWorksWhy, worksNew:clubWorksNew, worksRed:clubWorksRed, staffMove:clubStaffMove, staffWhy:clubStaffWhy, staffPay:clubStaffPay, build:clubBuild, buildWhy:clubBuildWhy, buildPrice:clubBuildPrice, groundNew:clubGroundNew,
     upkeep:clubUpkeep, holds:clubHolds, gate:clubGate, full:clubFull, boardsNow:clubBoardsNow, usualCrowd:clubUsualCrowd, care:clubCare, train:clubTrain, fade:clubFade, talkSoft:clubTalkSoft, rep:clubRep, scout:clubScout, scoutSure:clubScoutSure, shown:clubMarketShown, lv:clubLv,   // staff and the ground (src/club-works.js; Club 6)
-    tickets:clubTickets, tixSet:clubTixSet, tixTake:clubTixTake, tixCrowd:clubTixCrowd, tixMood:clubTixMood, tixLift:clubTixLift, P:CLUBP, pairStarts:clubPairStarts, pairStep:clubPairStep, pairMood:clubPairMood, pairGame:clubPairGame, pairLost:clubPairLost, pairSay:clubPairLostSay, pairClean:clubPairClean, askNow:clubAskNow, askPick:clubAskPick, askOpen:clubAskOpen, askTap:cqPick, askRounds:clubAskRounds, askFits:clubAskFits, askMoney:clubAskMoney, askMood:clubAskMood, askStam:clubAskStam, askBog:clubAskBog, askOff:clubAskOff, askGrow:clubAskGrow, askClean:clubAskClean, askChips:cqChips, askOrder:clubAskOrder, ASKS:CLUB_ASKS, Q:CLUBQ, tixPick:wkTix, tixOpen:() => clubWorksOpen('tix'),   // ticket prices (src/club-works.js)
+    tickets:clubTickets, tixSet:clubTixSet, tixTake:clubTixTake, tixCrowd:clubTixCrowd, tixMood:clubTixMood, tixLift:clubTixLift, P:CLUBP, pairStarts:clubPairStarts, pairStep:clubPairStep, pairMood:clubPairMood, pairGame:clubPairGame, pairLost:clubPairLost, pairSay:clubPairLostSay, pairClean:clubPairClean, askNow:clubAskNow, askPick:clubAskPick, askOpen:clubAskOpen, askTap:cqPick, askRounds:clubAskRounds, askFits:clubAskFits, askMoney:clubAskMoney, askMood:clubAskMood, askStam:clubAskStam, askBog:clubAskBog, askOff:clubAskOff, askGrow:clubAskGrow, askClean:clubAskClean, askChips:cqChips, askOrder:clubAskOrder, ASKS:CLUB_ASKS, Q:CLUBQ, tixPick:wkTix, tixOpen:() => { const r = clubWorksOpen('tix'); wkTab('tix'); return r; },   // ticket prices (src/club-works.js)
     worksOpen:clubWorksOpen, worksTab:wkTab, worksPick:wkPickTap, worksUp:wkUp, worksDown:wkDown, worksBuild:wkBuild, groundArt:clubGroundArt, cabinetArt:clubCabinetArt, worksArt:wkArt, worksState:() => ({ tab:wkView, pick:wkPick, armed:wkArmed }),   // its screen (src/ui-club-works.js)
     moneyOpen:clubMoneyOpen, moneyShow:clubMoneyShow, crowd:clubCrowd, extend:clubExtend, extendWhy:clubExtendWhy, extendAsk:clubExtendAsk, extendYears:clubExtendYears,
     dealsOpen:clubDealsOpen, dealsPick:cdPickTap, dealsTab:cdTab, dealsRenew:cdRenew, dealsExtend:cdExtend, dealsRelease:cdRelease, dealsUndo:cdUndoGo, dealsAsk:cdAskGo, dealsKeep:cdKeep, dealsState:() => ({ view:cdView, pick:cdPick, ask:cdAsk, undo:!!cdUndo, said:cdSaid, no:cdNo }),   // contracts (src/ui-club-deals.js)

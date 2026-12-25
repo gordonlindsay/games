@@ -120,8 +120,9 @@ const seasonNet = (job, i, place, bill) => {
       }
     }
   }
-  const out = rows.filter(x => x.r < -0.05 || x.r > 0.15);
-  ok(rows.length >= 20 && !out.length, `mid-table ends between -5% and +15% of its wage bill at all ${rows.length} levels (from ${Math.round(Math.min(...rows.map(x => x.r))*1000)/10}% to ${Math.round(Math.max(...rows.map(x => x.r))*1000)/10}%)${out.map(x => '; ' + x.at + ' ' + Math.round(x.r*1000)/10 + '%').join('')}`);
+  // a small profit (the owner, 25 Dec 2026): hands off, mid-table about breaks even; with deals haggled a little and a season's ideas and events (about 1.6 W, tools/club-sponsors.mjs) it makes some
+  const tend = 1.6/M.squad, out = rows.filter(x => x.r < -0.1 || x.r > 0.1 || x.r + tend < 0 || x.r + tend > 0.2);
+  ok(rows.length >= 20 && !out.length, `mid-table ends between -10% and +10% of its wage bill hands off, and from 0 to +20% looked after, at all ${rows.length} levels (from ${Math.round(Math.min(...rows.map(x => x.r))*1000)/10}% to ${Math.round(Math.max(...rows.map(x => x.r))*1000)/10}%)${out.map(x => '; ' + x.at + ' ' + Math.round(x.r*1000)/10 + '%').join('')}`);
   if (process.env.VERBOSE) console.log('     ', rows.map(x => `${x.at}: W ${x.W}, bill ${x.bill} W, ${Math.round(x.r*1000)/10}%`).join(' | '));
   const bad = up.filter(x => x.w <= 0 || x.w > 10);
   ok(up.length >= 12 && !bad.length, `the first season up, no signings, mid-table: from +${Math.min(...up.map(x => x.w)).toFixed(1)} to +${Math.max(...up.map(x => x.w)).toFixed(1)} W of the new level, never nothing and never over 10${bad.map(x => '; ' + x.at + ' ' + x.w.toFixed(1)).join('')}`);

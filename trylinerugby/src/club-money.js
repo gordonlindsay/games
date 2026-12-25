@@ -52,13 +52,13 @@ const CLUBM = {
   unit:500,                                            // the wage of a player good enough for the floor, in Ovals; doubled at each level up
   ref:13.6,                                            // W: the wage bill of a squad made for the division's median club, over this (a mid-table season then ends a few per cent up)
   squad:14,                                            // a squad's usual wage bill at its level, in W (a new club's money covers any more, clubMoneyNew)
-  start:4,                                             // the money a new club starts with, in W of its level
+  start:5.5,                                           // the money a new club starts with, in W of its level: enough that a first season does not dip under nothing before its prize money comes (4 while the ad boards paid more by themselves)
   fringe:0.5,                                          // the least wage, of the floor's
   gate:8, top:1.2, low:5/6,                            // a season's tickets at mid-table, in W; the crowd in the top three; in the bottom three
-  ads:5.5, boards:[6, 12],                             // the ad boards' season, in W; 6 boards at the floor and one more a level, at most 12
+  ads:4.3, boards:[6, 12],                             // the sponsors' season at their steady price, in W (CLUBSP.slot, src/club-sponsors.js; 5.5 when the ad boards came by themselves); 6 boards at the floor and one more a level, at most 12
   prize:8,                                             // the champions' prize money, in W
   staff:2, upkeep:1,                                   // a season's staff (four at level 1) and the ground's upkeep with nothing built, in W (clubStaffPay, clubUpkeep: src/club-works.js)
-  cap:0.85,                                            // the wage limit, of last season's income (the plan's 0.8 left a squad at its level's own wages no room)
+  cap:0.9,                                             // the wage limit, of last season's income (0.85 while the ad boards brought more by themselves: the same limit for a club nobody looks after, more for one that raises money)
   rise:0.1,                                            // the wage asked over the quality's, by a player who started more than half the games
   years:[1, 3], old:31, assist:2,                      // contracts' years; one year only from this age; the assistant's renewals
   min:14,                                              // the fewest players a squad keeps (releases stop here; the academy tops it up)

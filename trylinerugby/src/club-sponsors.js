@@ -8,7 +8,7 @@
    - Whenever a place is free, three offers stand for it (clubSponsorOffers), one of each kind, from the seed and the year, so a reload shows the same:
      Steady, the same every season; Win Bonus, less, and an amount for each win; Big Finish, less, and an amount for the top half, more for the
      top three. Each runs 1 to 3 seasons and is fixed as it is signed: a long one is safe if you go down and cheap if you go up.
-   - What they offer grows with the league (W), the commercial manager, the club's reputation and, on the boards, the boards there are.
+   - What they offer grows with the league (W), the commercial manager, the club's reputation and, but for the shirt, how much has been added to the ground.
    - Haggle (clubHaggle): once an offer, for 10, 20 or 35 per cent more, the odds said first. A no to 10 leaves the offer as it was; a no to more and
      they may walk away. Drawn from the seed, so a reload never asks twice. One offer always stays, so nobody is left with none.
    - Signed at any time from the season's end to its first game (clubSponsorsWhy). A place still free as that game kicks off goes to the Steady
@@ -28,7 +28,7 @@ const clubSponsorOn = job => clubBooks(job);
 const clubSponsorOf = (job, slot) => { const d = (job.deals || {})[slot]; return d && d.to >= job.year ? d : null; };   // under contract this season (in the close season, the one to come)
 /* Why nothing can be signed, or '': 'none' (no money), 'stage' (the season is under way or over). */
 const clubSponsorsWhy = job => (!clubHasMoney(job) ? 'none' : job.stage === 'close' || (job.stage === 'tests' && !clubGames(job) && !job.live) ? '' : 'stage');
-const clubSponsorBase = (job, slot) => CLUBSP.slot[slot]*clubUnit(job)*CLUBW.ads[clubLv(job, 'co') - 1]*(1 + CLUBSP.rep*(clubRep(job, true) - 1))*(slot === 'boards' ? clubBoardsNow(job)/clubBoardsN(clubLevel(job)) : 1);
+const clubSponsorBase = (job, slot) => CLUBSP.slot[slot]*clubUnit(job)*CLUBW.ads[clubLv(job, 'co') - 1]*(1 + CLUBSP.rep*(clubRep(job, true) - 1))*(slot === 'shirt' ? 1 : clubBoardsNow(job)/clubBoardsN(clubLevel(job)));   // a bigger ground: more boards, and more for its name
 const clubSponsorRound = v => (v < 1000 ? Math.round(v/10)*10 : Math.round(v/50)*50);
 /* A free place's offers: [{ id, slot, k, n, v, b (a win's; or the top half's), top (the top three's), years, hag (undefined, 1, 0), ask }], those who walked away left out. */
 function clubSponsorOffers(job, slot) {

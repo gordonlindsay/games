@@ -37,12 +37,13 @@ const reload = () => { X.save(); const age = T.profile.get().age; X.restore(JSON
 const net = L => C.LEDGER_IN.reduce((a, k) => a + (L[k] | 0), 0) - C.LEDGER_OUT.reduce((a, k) => a + (L[k] | 0), 0);
 const S = o => ({ sc:1, md:1, me:1, co:1, ...o }), G = (j, o) => ({ ...C.groundNew(j), ...o });
 const $h = id => document.getElementById(id).innerHTML, $t = id => document.getElementById(id).textContent;
+const deals = j => C.SLOTS.reduce((a, s) => a + C.sponsorBase(j, s), 0), earn = j => deals(j) + 1.2*C.unit(j)*W.ads[((j.staff || {}).co || 1) - 1];   // the sponsors at their steady price; with a season's ideas and events beside them (tools/club-sponsors.mjs)
 const chains = [['ENG'], ['FRA'], ['ESP'], ['ITA'], ['JPN'], ['ARG'], ['RSA']].map(([union]) => fresh(5, { union }));
 
 // 1. as before
 {
   const j = fresh(5), U = C.unit(j), care = C.care(j, true);
-  ok(near(C.staffPay(j), M.staff*U) && near(C.upkeep(j), M.upkeep*U) && near(C.ads(j), M.ads*U) && C.train(j) === 1 && care.knock === H.HC.knock && !care.back && !care.fresh, 'four at level 1 and nothing built: the staff, upkeep, ad boards, knocks and growth as before Club 6');
+  ok(near(C.staffPay(j), M.staff*U) && near(C.upkeep(j), M.upkeep*U) && near(deals(j), M.ads*U) && C.train(j) === 1 && care.knock === H.HC.knock && !care.back && !care.fresh, 'four at level 1 and nothing built: the staff, upkeep, sponsors, knocks and growth as before Club 6');
   ok([M.top, 1, M.low].every(c => near(C.gate(j, c), c)), 'and the crowds, a top-three season\'s too');
   for (const q of chains) for (let i = 0; i < q.chain.length; i++) if (W.holds[C.groundNew(q, i).cap] < C.usualCrowd(i)*M.top) ok(false, `a ground too small for level ${i}`);
   ok(C.groundNew(j, 0).cap === 0 && C.groundNew(j, 3).cap === 2 && C.groundNew(j, 6).cap === 4, 'a club comes with the ground its level fills: 300 at the floor, 900 three up, 3.3k at the top');
@@ -60,7 +61,7 @@ const chains = [['ENG'], ['FRA'], ['ESP'], ['ITA'], ['JPN'], ['ARG'], ['RSA']].m
     ok(up(tr.map(v => v[0])) && down(tr.map(v => v[1])) && down(tr.map(v => v[2])), 'training, all five steps: faster growth, slower fading, fewer knocks'); ok(up(md.map(v => v[0])) && up(md.map(v => v[1])) && new Set(md.map(v => v[2])).size === 1, 'medical, all five steps: more fit for the next game and more back Fresh, no fewer knocks');
     at({ md:5 }, { med:5 }); ok(near(C.care(j, false).fresh, 0.7), 'the best physio and medical room together: 70% of those who miss a game come back Fresh'); at({ md:5 }, { pitch:5, train:5, med:5 }); const c = C.care(j, true); ok(c.knock > 0.3*H.HC.knock && c.knock < 0.4*H.HC.knock, `everything at its best: a knock at home ${(100*c.knock).toFixed(1)}%, from ${100*H.HC.knock}%, never none`); }
   at({ me:5 }, { pitch:5 }); ok(near(C.gate(j), 1.21), 'both at their best: a fifth more');
-  ok(up(row(n => { at({ co:n }); return C.ads(j); })), 'commercial: more from the ad boards'); at({}, { cap:2 }); ok(C.boardsNow(j) === 8 && C.boardsOf(j).length === 8 && C.ads(j) > M.ads*C.unit(j), 'two steps built: two more ad boards, up round the ground');
+  ok(up(row(n => { at({ co:n }); return deals(j); })), 'commercial: more from the sponsors'); at({}, { cap:2 }); ok(C.boardsNow(j) === 8 && deals(j) > M.ads*C.unit(j), 'two steps built: two more ad boards, up round the ground');
   const soft = row(n => { at({ me:n }); return C.talkSoft(j, -0.5); }); ok(soft.join() === '-0.5,-0.44,-0.375,-0.31,-0.25' && C.talkSoft(j, 0.5) === 0.5, 'media: a talk that goes wrong costs less, one that goes right gives no more');
   // knocks as the game rolls them
   const roll = c => { let out = 0, tired = 0, freshBack = 0; for (let g = 0; g < 1500; g++) { const xi = j.pool.slice(0, 7); for (const m of j.pool) { m.knock = false; m.fit = 0; } const k = C.fitness(j.pool, xi, true, c); out += k.length; tired += xi.filter(m => !m.knock && m.fit === 1).length; freshBack += k.filter(m => m.fit === 1).length; } return { out, tired, freshBack }; };
@@ -92,15 +93,15 @@ const chains = [['ENG'], ['FRA'], ['ESP'], ['ITA'], ['JPN'], ['ARG'], ['RSA']].m
   const bad = [], back = [];
   for (const q of chains) for (let i = 0; i < q.chain.length; i++) {
     const j = { ...q, id:q.chain[i].ids[0], band:'full', staff:S({}) }; j.ground = C.groundNew(j); const U = C.unit(j), top = M.top, name = q.p + ' ' + i;
-    const worth = (s, g) => { const a = M.gate*U*C.gate(j, top) + C.ads(j) - C.staffPay(j) - C.upkeep(j), k = { ...j, staff:S(s), ground:{ ...j.ground, ...g } }; return M.gate*U*C.gate(k, top) + C.ads(k) - C.staffPay(k) - C.upkeep(k) - a; };
+    const worth = (s, g) => { const a = M.gate*U*C.gate(j, top) + earn(j) - C.staffPay(j) - C.upkeep(j), k = { ...j, staff:S(s), ground:{ ...j.ground, ...g } }; return M.gate*U*C.gate(k, top) + earn(k) - C.staffPay(k) - C.upkeep(k) - a; };
     for (const n of [2, 3]) for (const r of ['sc', 'md', 'me', 'co']) if (worth({ [r]:n }) > 0) bad.push(`${name} ${r} ${n}`);
     for (const n of [2, 3, 4, 5]) {
       const prev = n - 1, k = { ...j, ground:{ ...j.ground, pitch:prev, train:prev, med:prev } }, gain = M.gate*U*(C.gate({ ...k, ground:{ ...k.ground, pitch:n, cap:4 } }, top) - C.gate({ ...k, ground:{ ...k.ground, cap:4 } }, top)); if (gain >= C.buildPrice(k, 'pitch')) bad.push(`${name} pitch ${n}`); for (const f of ['train', 'med']) if (!(C.buildPrice(k, f) >= U*0.94)) bad.push(`${name} ${f} ${n}`); }
-    if (j.ground.cap > 0 && j.ground.cap < 4) { const k = { ...j, ground:{ ...j.ground, cap:j.ground.cap - 1, had:j.ground.cap - 1 } }, m = { ...k, ground:{ ...k.ground, cap:k.ground.cap + 1 } }, g = M.gate*U*(C.gate(m, top) + C.gate(m) - C.gate(k, top) - C.gate(k))/2 + C.ads(m) - C.ads(k); back.push(C.buildPrice(k, 'cap')/g); }
+    if (j.ground.cap > 0 && j.ground.cap < 4) { const k = { ...j, ground:{ ...j.ground, cap:j.ground.cap - 1, had:j.ground.cap - 1 } }, m = { ...k, ground:{ ...k.ground, cap:k.ground.cap + 1 } }, g = M.gate*U*(C.gate(m, top) + C.gate(m) - C.gate(k, top) - C.gate(k))/2 + earn(m) - earn(k); back.push(C.buildPrice(k, 'cap')/g); }
   }
   ok(!bad.length, `nothing pays for itself inside a season, at any level of any pyramid${bad.length ? ': ' + bad.join(', ') : ''}`);
   ok(back.length >= 5 && back.every(v => v >= 0.95 && v <= 3.2), `holding more pays back in 1 to 3 seasons once the crowd has outgrown the ground (between a mid-table and a top-three season): ${back.map(v => v.toFixed(1)).join(', ')}`);
-  const j = { ...fresh(5), ground:G(chains[0], { cap:4 }) }; j.band = 'full'; const ads = n => C.ads({ ...j, staff:S({ co:n }) }) - C.staffPay({ ...j, staff:S({ co:n }) }); ok(ads(2) > ads(1) && ads(3) > ads(1), 'commercial staff pay their way once the ground has its boards');
+  const j = { ...fresh(5), ground:G(chains[0], { cap:4 }) }; j.band = 'full'; const ads = n => earn({ ...j, staff:S({ co:n }) }) - C.staffPay({ ...j, staff:S({ co:n }) }); ok(ads(2) > ads(1) && ads(3) > ads(1), 'commercial staff pay their way once the ground has its boards');
 }
 
 // 5. refusals
