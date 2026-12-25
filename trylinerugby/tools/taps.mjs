@@ -14,7 +14,9 @@
 //   6. on a slow phone (the processor slowed six times), a second tap as the team picked in the Filter comes up never starts the match under it,
 //      nor one on Change Club, as the team screen comes up, picks a team there; and no phone is left with a dead button.
 // Needs Playwright and Chromium, and says so and passes where there are none. TAPS_ONLY=<text> tests the buttons whose screen, name or
-// selector contains it; TAPS_PAR sets how many pages work at once (4).
+// selector contains it; TAPS_PAR sets how many pages work at once (4). TAPS_PART=<n>/<of> tests one part of it: every part maps all the
+// buttons and takes its own share of them, and sections 4 to 6 are dealt out the same way, so the parts together are the whole walk
+// (.github/workflows/tryline-taps.yml runs them side by side).
 import { serve } from './listing-shots.mjs';
 import { createRequire } from 'node:module';
 
@@ -27,6 +29,9 @@ let passed = 0, failed = 0;
 const ok = (c, msg) => { if (c) passed++; else { failed++; console.log('FAIL ' + msg); } };
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const PAR = +(process.env.TAPS_PAR || 4), ONLY = process.env.TAPS_ONLY || '';
+const [PART, PARTS] = /^[1-9]\d*\/[1-9]\d*$/.test(process.env.TAPS_PART || '1/1') ? (process.env.TAPS_PART || '1/1').split('/').map(Number) : [0, 0];
+if (!PART || PART > PARTS) { console.error('TAPS_PART is <n>/<of>, 2/8 say.'); process.exit(2); }
+const mine = n => n % PARTS === PART - 1;                 // is the nth thing (from 0) this part's?
 
 // a player past the first match's teaching, on Easy, in England
 const SAVE = { settings:{ union:'ENG', tut:['past', 'pass', 'tackle', 'block', 'scrum', 'lineout', 'goal', 'drop'], coach:false, played:5, drillSeen:['tag', 'egg', 'circle', 'cones', 'pass', 'kick', 'defend', 'tackle', 'scrum', 'back'] } };
@@ -176,8 +181,10 @@ try {
   // a long list of like buttons (the Filter's clubs, the training games) tested by its first, a middle and its last
   const groups = new Map();
   for (const t of map) { const k = t.from + ' ' + t.sel.replace(/:nth-child\(\d+\)/g, 'n') + ' ' + t.to; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(t); }
-  const tested = [...groups.values()].flatMap(g => [...new Set([g[0], g[Math.floor(g.length/2)], g[g.length - 1]])])
+  const whole = [...groups.values()].flatMap(g => [...new Set([g[0], g[Math.floor(g.length/2)], g[g.length - 1]])])
     .filter(t => !ONLY || (t.from + t.name + t.sel).includes(ONLY));
+  const tested = whole.filter((t, i) => mine(i));
+  if (PARTS > 1) console.log(`Part ${PART} of ${PARTS}: ${tested.length} of the ${whole.length} to test`);
   console.log(`Tested: ${tested.length} of them (each long list of like buttons by its first, middle and last), at ${SIZES.map(s => s.join('x')).join(', ')}, by touch and by mouse`);
 
   // 2 and 3. the double tap, and the deliberate tap after it
@@ -258,7 +265,7 @@ try {
   //    (Pick Team's Play: the match, past the team sheet; Pick Squad's Announce Squad; Take the Job's Pick Squad). Each A after the first
   //    presses nothing; A after a pause (600ms) presses as it should.
   const PADS = [['coachTeam', 'hk-play', 'Pick Team'], ['coachHub', 'hk-play', 'Pick Squad'], ['coachNew', 'hk-go', 'Take the Job'], ['careerHub', 'cr-player', 'My Career']]
-    .filter(([seed, id, name]) => !ONLY || (seed + id + name).includes(ONLY));
+    .filter(([seed, id, name], i) => (!ONLY || (seed + id + name).includes(ONLY)) && mine(i));
   if (PADS.length) { const page = await contexts[MAP].newPage();
     for (const [seed, id, name] of PADS) {
       const bad = [];
@@ -283,7 +290,7 @@ try {
   // 5. a button that stays but says a new thing (the review of the hold, 21 Dec 2026): Two Player's team screen, whose one button is Pick
   //    Farnham, then Pick Wimbledon, then Kick Off. Three quick taps picked both sides and kicked off before the second player chose; now the
   //    second and third press nothing, and a tap after a pause picks the second side as it should.
-  if (!ONLY || 'Two Player Pick'.includes(ONLY) || ONLY === 't-go') for (const k of ['844x390 touch', '844x390 mouse', '568x320 touch']) {
+  if (mine(4) && (!ONLY || 'Two Player Pick'.includes(ONLY) || ONLY === 't-go')) for (const k of ['844x390 touch', '844x390 mouse', '568x320 touch']) {
     const page = await contexts[k].newPage(), touch = k.endsWith('touch'), bad = [];
     for (const gap of [100, 150, 250, 350]) {
       await at(page, 'twoPlayer', ['#j-go'], true);
@@ -308,7 +315,7 @@ try {
   // 6. a slow phone (24 Dec 2026): a team in the Filter lies over Kick Off. Putting the team on the screen took so long that the Filter's
   //    moment for a second tap (FL_TAP, src/ui-menus.js) had gone by the time it was drawn, and a second tap then started the match. The
   //    second tap lands within 320ms of the screen being drawn (a try that lands later is tried again); one after a pause does start it.
-  if (!ONLY || 'slow phone Filter'.includes(ONLY) || 's-teams||m-filter'.includes(ONLY)) {
+  if (mine(5) && (!ONLY || 'slow phone Filter'.includes(ONLY) || 's-teams||m-filter'.includes(ONLY))) {
     const page = await contexts['667x375 touch'].newPage(), cdp = await page.context().newCDPSession(page), bad = [];
     const slow = rate => cdp.send('Emulation.setCPUThrottlingRate', { rate });
     for (const gap of [20, 120]) for (let attempt = 0; attempt < 5; attempt++) {
@@ -340,7 +347,7 @@ try {
   // counted from before the screen could be seen, so a second tap 300ms after it was drawn picked a team too (made certain by 300ms more
   // before the drawing); and a tap whose own work took longer than the hold (600ms more of it) left no hold at all. The second taps land
   // within 320ms of the drawing, as above. One 500ms after it counts.
-  if (!ONLY || 'slow phone Change Club'.includes(ONLY) || 's-career-new||'.includes(ONLY) || 's-teams||'.includes(ONLY)) for (const k of ['568x320 touch', '667x375 touch', '844x390 touch']) {
+  if (mine(6) && (!ONLY || 'slow phone Change Club'.includes(ONLY) || 's-career-new||'.includes(ONLY) || 's-teams||'.includes(ONLY))) for (const k of ['568x320 touch', '667x375 touch', '844x390 touch']) {
     const page = await contexts[k].newPage(), cdp = await page.context().newCDPSession(page), bad = [], said = [];
     const slow = rate => cdp.send('Emulation.setCPUThrottlingRate', { rate });
     for (const [gap, work, draw] of [[60, 0, 0], [220, 0, 0], [300, 0, 0], [300, 0, 300], [120, 600, 0], [500, 0, 0]]) for (let attempt = 0; attempt < 5; attempt++) {
@@ -366,7 +373,7 @@ try {
   }
   // Continue Championship on top of Play pressed Competitions' own button, and a click inside a click has no finger of its own, so a device stalled
   // past the hold as it was tapped held nothing on the hub: on a small iPad (1133x744), where Play Match lies under its top third, a second tap played the match unseen
-  if (!ONLY || 'stalled Continue Championship'.includes(ONLY)) {
+  if (mine(7) && (!ONLY || 'stalled Continue Championship'.includes(ONLY))) {
     const page = await contextOf(1133, 744, true).newPage(), said = []; let bad = 0, under = 0;
     for (const stall of [0, 500, 900]) {
       await at(page, 'playSaved', [], true);
@@ -381,7 +388,7 @@ try {
   }
   // and no phone is left with a dead button: a press from a phone whose taps' clock runs behind the page's was read as one from before the screen, and
   // a screen whose drawing is never told of (no frame comes) as one not yet seen, so every later tap in the same place was held for good
-  if (!ONLY || 'never a dead button'.includes(ONLY)) for (const [what, off, stop, pause] of [["a phone whose taps' clock is two seconds behind", -2, false, 900], ['a screen whose drawing is never told of', 0, true, 3700]]) {
+  if (mine(7) && (!ONLY || 'never a dead button'.includes(ONLY))) for (const [what, off, stop, pause] of [["a phone whose taps' clock is two seconds behind", -2, false, 900], ['a screen whose drawing is never told of', 0, true, 3700]]) {
     const page = await contexts['568x320 touch'].newPage(), cdp = await page.context().newCDPSession(page);
     await at(page, 'careerNew', [], true); await page.waitForFunction(() => performance.now() > 2600);   // Chromium takes no time from before the page: past the two seconds first
     const p = await page.evaluate(stop => { const b = document.getElementById('cn-change'); b.scrollIntoView({ block:'nearest' }); if (stop) window.requestAnimationFrame = () => 1; window.__taps.length = 0; const r = b.getBoundingClientRect(); return { x:r.left + r.width/2, y:r.top + r.height/2 }; }, stop);

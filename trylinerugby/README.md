@@ -3321,7 +3321,8 @@ a charger.
     Squad, Take the Job and My Career presses nothing until a pause; and Two Player's Pick, Pick, Kick Off button tapped
     three times quickly sets only the first side; and on a phone slowed six times, a second tap as the team picked in
     the Filter comes up never starts the match under it (24 Dec 2026), nor one on Change Club as the team screen comes up picks
-    a team there (25 Dec 2026) (tools/CHECKS.md has the whole of it).
+    a team there (25 Dec 2026) (tools/CHECKS.md has the whole of it). On one machine it takes the best part of an hour, so on a
+    pull request GitHub runs it in eight parts side by side (`TAPS_PART=2/8`, `.github/workflows/tryline-taps.yml`).
   - **`node tools/hints.mjs`:** 145 asserts over the hints card (SEED 3 unless set): the settings (defaults, cleaning, the save
     round-trip, one player's switch, each player's by half and following Swap Players, the card ticks, every switch saving the
     moment it is pressed: the card tick, the pause rows, a join tick and the home row, which stores a boolean); the words for
