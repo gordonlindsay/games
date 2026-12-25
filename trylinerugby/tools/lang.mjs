@@ -63,6 +63,8 @@ async function main() {
   let n = 0; const ok = (c, m) => { n++; if (!c) { console.error('FAIL: ' + m); process.exitCode = 1; } };
   for (const p of problems) ok(false, p);
   ok(phrases.size > 1200, 'the phrases were found: ' + phrases.size);
+  // the later of two lines for one phrase is the one shown, without a word: a join of two branches can leave both (25 Dec 2026)
+  for (const [l] of T.lang.LANGS) if (l !== 'en') { const all = [...read(`src/lang-${l}.js`).matchAll(/^\s*("(?:\\.|[^"\\])*"):/gm)].map(m => m[1]), twice = all.filter((k, i) => all.indexOf(k) !== i); ok(all.length > 1200 && !twice.length, `${l}: no phrase has two lines${twice.length ? ': ' + twice.slice(0, 4).join(', ') : ''}`); }
   for (const c of CODES) {
     const w = W[c] || {};
     for (const k of phrases.keys()) ok(Object.hasOwn(w, k), c + ' has no line for: ' + k);
