@@ -41,5 +41,5 @@ jobs:
         working-directory: trylinerugby
         run: |
           set -o pipefail
-          NODE_PATH="$RUNNER_TEMP/shots/node_modules" TAPS_PART=${{ matrix.part }}/8 node tools/taps.mjs | tee "$RUNNER_TEMP/taps.log"
+          NODE_PATH="$RUNNER_TEMP/shots/node_modules" TAPS_PAR=2 TAPS_PART=${{ matrix.part }}/8 node tools/taps.mjs | tee "$RUNNER_TEMP/taps.log"
           grep -Eq '^Taps: [1-9][0-9]* passed, 0 failed' "$RUNNER_TEMP/taps.log"
