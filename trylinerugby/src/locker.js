@@ -43,7 +43,7 @@ const LOCKER_FEATS = [
   { id:'drop',     name:K_('Drop Goal'),     line:K_('Score a drop goal.'),              unlock:['ball:pink', 'boots:pink'] },
   { id:'fire',     name:K_('On Fire Twice'), line:K_('Go On Fire twice in a match.'),    unlock:['boots:neon', 'ball:neon'] },
   { id:'champ',    name:K_('Champions'),     line:K_('Win a Championship.'),             unlock:['boots:silver', 'ball:gold'] },
-  { id:'star',     name:K_('Star Pupil'),    line:K_('Get 3 stars in a mini game.'),     unlock:['boots:purple', 'ball:stripes'] },
+  { id:'star',     name:K_('Star Pupil'),    line:K_('Get 3 stars in a Skill Game.'),     unlock:['boots:purple', 'ball:stripes'] },
   { id:'silver',   name:K_('Silverware'),    line:K_('Win a cup or a crown.'),           unlock:['ball:silver', 'boots:gold'] },
   { id:'callup',   name:K_('Call-Up'),       line:K_('Get called up.'),                  unlock:['boots:rainbow', 'ball:rainbow'] },
 ];

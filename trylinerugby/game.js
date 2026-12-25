@@ -28589,7 +28589,7 @@ const LOCKER_FEATS = [
   { id:'drop',     name:K_('Drop Goal'),     line:K_('Score a drop goal.'),              unlock:['ball:pink', 'boots:pink'] },
   { id:'fire',     name:K_('On Fire Twice'), line:K_('Go On Fire twice in a match.'),    unlock:['boots:neon', 'ball:neon'] },
   { id:'champ',    name:K_('Champions'),     line:K_('Win a Championship.'),             unlock:['boots:silver', 'ball:gold'] },
-  { id:'star',     name:K_('Star Pupil'),    line:K_('Get 3 stars in a mini game.'),     unlock:['boots:purple', 'ball:stripes'] },
+  { id:'star',     name:K_('Star Pupil'),    line:K_('Get 3 stars in a Skill Game.'),     unlock:['boots:purple', 'ball:stripes'] },
   { id:'silver',   name:K_('Silverware'),    line:K_('Win a cup or a crown.'),           unlock:['ball:silver', 'boots:gold'] },
   { id:'callup',   name:K_('Call-Up'),       line:K_('Get called up.'),                  unlock:['boots:rainbow', 'ball:rainbow'] },
 ];
@@ -31469,7 +31469,7 @@ function drawMeter(g, g0, tf) {
 function drawWindChip(g, cam, g0) {
   const { H } = g0, W = g.W, x = 16, y = 0.07*H + 6, r = 22, cx = x + r, cy = y + r, calm = W.mph < KICK.wind.calm;
   // A compact dark backplate keeps the wind legible on bright sky or seats.
-  if (dayCurrent() && !M.two && !M.kids) {
+  if (practice || dayCurrent() && !M.two && !M.kids) {   // a skill game is always under a bright sky
     ctx.fillStyle = 'rgba(5,20,28,.86)'; rrect(x-2,y-1,116,r*2+2,5);ctx.fill();
     ctx.fillStyle = '#ffce47'; ctx.fillRect(x-2,y+5,2,r*2-10);
   }
@@ -46000,7 +46000,8 @@ const drillDrive = {
     ctx.fillText((good ? T_('Strong##body shape') : c.shape > K.band[1] ? T_('Get Low') : T_('Too Low##body shape')).toUpperCase(), B.x + B.w/2, B.y - 2);
     ctx.restore();
   },
-  cue() { const c = M.cut; return c && c.kind === 'scrum' && !c.result && !c.engaged ? [T_('Get Low'), T_('Stay in the green and tap {0} on Set.', drillName(K_('Push'), 'a'))] : c && c.kind === 'scrum' && !c.result ? [T_('Drive##push in a scrum'), T_('Stay in the green and keep tapping {0}.', drillName(K_('Push'), 'a'))] : null; },
+  cue() { const c = M.cut; if (hintShown[0] && hintShown[0].title) return null;   // its own hint card says the same, and stands where this line does
+    return c && c.kind === 'scrum' && !c.result && !c.engaged ? [T_('Get Low'), T_('Stay in the green and tap {0} on Set.', drillName(K_('Push'), 'a'))] : c && c.kind === 'scrum' && !c.result ? [T_('Drive##push in a scrum'), T_('Stay in the green and keep tapping {0}.', drillName(K_('Push'), 'a'))] : null; },
   howTo() { return drillIsKeys() ? T_('Stay low in the green with W and S. Tap {0} on Set, then keep tapping.', drillName(K_('Push'), 'a')) : T_('Stay low in the green with the stick. Tap {0} on Set, then keep tapping.', drillName(K_('Push'), 'a')); },
   tip() { const R = practice.drive; return R.all && R.good/R.all >= 0.6 ? T_('Low and strong: that is what moved them.') : T_('Get low and strong, and stay in the green.'); },
   result() { return { skill:'power' }; },

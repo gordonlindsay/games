@@ -74,7 +74,7 @@ h2.title{margin:0;font:900 clamp(34px,8vw,52px)/.9 var(--display);text-transform
 .tag{margin:0;color:var(--chalk-dim);max-width:34ch}
 .set{display:grid;grid-template-columns:7.5em 1fr;align-items:center;gap:12px}
 .lbl{font:700 12px/1.2 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--chalk-dim)}
-.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1.5px solid var(--rule-hi);border-radius:6px;overflow:hidden;min-width:0}
+.seg{background:var(--panel);display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1.5px solid var(--rule-hi);border-radius:6px;overflow:hidden;min-width:0}
 .seg button{appearance:none;border:0;background:transparent;min-height:44px;padding:0 6px;font-weight:700;color:var(--chalk-dim);cursor:pointer}
 .seg button+button{border-left:1.5px solid var(--rule-hi)}
 .seg button[aria-pressed="true"]{background:var(--chalk);color:var(--night)}
@@ -1566,6 +1566,7 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
   .lk-tabs{grid-auto-flow:row;align-self:start}
   .lk-tabs button+button{border-left:0;border-top:1.5px solid var(--rule-hi)}
   .lk-body{align-self:center}
+  .lk-body.lk-t4{align-self:start;max-height:calc(100dvh - 24px);overflow-y:auto}   /* the 23 achievements scroll beside the tabs, so the tabs and Back to Team stay on the screen */
   .lk-tally{gap:10px}
 }
 @media (orientation:landscape) and (max-width:620px){

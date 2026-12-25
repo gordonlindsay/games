@@ -661,7 +661,7 @@ function drawMeter(g, g0, tf) {
 function drawWindChip(g, cam, g0) {
   const { H } = g0, W = g.W, x = 16, y = 0.07*H + 6, r = 22, cx = x + r, cy = y + r, calm = W.mph < KICK.wind.calm;
   // A compact dark backplate keeps the wind legible on bright sky or seats.
-  if (dayCurrent() && !M.two && !M.kids) {
+  if (practice || dayCurrent() && !M.two && !M.kids) {   // a skill game is always under a bright sky
     ctx.fillStyle = 'rgba(5,20,28,.86)'; rrect(x-2,y-1,116,r*2+2,5);ctx.fill();
     ctx.fillStyle = '#ffce47'; ctx.fillRect(x-2,y+5,2,r*2-10);
   }
