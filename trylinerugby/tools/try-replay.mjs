@@ -237,6 +237,18 @@ A.end();
   assert(m.over && w?.auto,'and full time'); assert.deepEqual(w.list.map(i => A.state().reel[i].team),[0,1],'every try of the match, both sides');
   for (let i=0;i<10;i++) A.watchFrame(0.05); $('md-replay-close').click(); assert(!A.watching(),'Skip ends the lot'); assert.equal($('br-go').textContent,'Continue');
   m = match(0).m; S.presentation = true; A.state().intro = 0; m.phase = 'play'; m.set = null; T.arcade.endHalf(); assert(!A.watching() && !$('m-break').hidden,'no tries: straight to the screen');
+  // the press that skipped it, made twice, is never Second Half, Continue or Pause: a key, a controller's A and its Start; and it ends (the review, 25 Dec 2026)
+  { const now = performance.now.bind(performance); let on = 0; performance.now = () => now() + on;
+    const gp = { index:0, mapping:'standard', connected:true, buttons:Array.from({length:17},() => ({pressed:false,value:0})), axes:[0,0,0,0] }; D.padConnected(gp); padStub([gp]);
+    const push = i => { for (const v of [1,0]) { gp.buttons[i] = { pressed:!!v, value:v }; T.pollPads(); } }, ate = code => { let n = 0; T.onKey({ code, preventDefault(){ n++; } },true); return n > 0; };
+    const reel = () => { m = scored(1).m; m.set = null; m.phase = 'play'; T.arcade.endHalf(); for (let i=0;i<10;i++) A.watchFrame(0.05); assert(A.watching()); };
+    for (const k of ['Enter','Space']) { reel(); key(k); assert(!A.watching()); on += 120; assert(ate(k),k+' twice is held'); on += 300; assert(ate(k),'and a mash for as long as it goes on'); on += 500; if (k === 'Enter') assert(!ate(k),'then it presses again'); }
+    for (const b of [0,9]) { reel(); push(b); assert(!A.watching()); for (let i=0;i<3;i++) { on += 150; push(b); } assert(m.phase === 'break' && m.half === 1 && !$('m-break').hidden,'a controller\u2019s button '+b+' mashed starts nothing'); on += 600; push(9); assert.equal(m.half,2,'then Start is Second Half'); }
+    m = scored(0).m; assert(until()); for (let i=0;i<10;i++) A.watchFrame(0.05); push(9); on += 120; push(9); key('Escape'); assert(!A.watching() && !m.paused,'nor Pause after your own try\u2019s'); on += 600; push(9); assert(m.paused); D.resume();
+    padStub([]); delete performance.now; }
+  // a Golden Try has just been replayed when full time comes up: the highlights have the others, and never the same clip twice running
+  for (const other of [true,false]) { m = scored(1).m; if (!other) A.state().reel = null; Object.assign(m,{ phase:'play', set:null, half:3, golden:true }); const c = m.players[3]; Object.assign(c,{ y:30, vx:8, fx:1, down:0 }); Object.assign(m.ball,{ state:'held', carrier:c, f:null }); A.state().rolling = null; run({ m, c, dir:1, finish:110.4 }); T.arcade.scoreTry(c);
+    assert(until() && A.state().watch.live,'my Golden Try, there and then'); A.stop(); for (let i=0;i<30 && !m.over;i++) T.update(T.STEP); assert(m.over); assert.deepEqual(A.state().watch?.list,other ? [0] : undefined); assert.equal(A.state().reel.length,other ? 2 : 1,'and it stays in the reel for its button'); A.stop(); }
   m = match(0).m; A.state().intro = 0; const d = A.state(), many = A.REEL.tries + 3;
   for (let n=1;n<=many;n++) { const c = m.players[3]; Object.assign(m,{ phase:'play', set:null, cut:null }); Object.assign(c,{ y:30, vx:8, fx:1, down:0 }); Object.assign(m.ball,{ state:'held', carrier:c, f:null }); run({ m, c, dir:1, finish:110.4 },40); T.arcade.scoreTry(c); }
   assert.equal(d.reel.length,A.REEL.tries); assert.equal(d.reel[0].number,4,'the memory it may take has an end: the oldest go first');

@@ -57,7 +57,7 @@ function matchdayPause() {
 }
 function matchdayEnd() {
   if (!dayState) return;
-  dayStopReplay(); daySkipIntro(); daySilence(); dayState = null;
+  dayStopReplay(); daySkipIntro(); daySilence(); dayState = null; dayEndAt = -Infinity;   // the hold after a replay (dayHeld) is never the next match's
   s3End(); r3Rest();
 }
 function matchdayBegin() {

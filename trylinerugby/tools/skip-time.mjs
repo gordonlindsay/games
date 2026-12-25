@@ -133,6 +133,8 @@ await (async () => {
     await till(() => __tryline.matchday.watching()); await wait(700); await shot('half'); b = await box('md-replay-close');
     for (let i = 0; i < 2; i++) await page.touchscreen.tap(b.x + b.w/2, b.y + b.h/2); await wait(250);
     ok(await page.evaluate(() => !__tryline.matchday.watching() && __tryline.M.phase === 'break' && document.getElementById('br-go').checkVisibility()), at + 'half time: Skip ends the reel, and a double tap on it is not Second Half');
+    await wait(800); await page.evaluate(() => { const A = __tryline.matchday; A.watch(true); const w = A.state().watch; w.n = w.list.length - 1; w.at = w.list[w.n]; w.t = w.length - 0.2; }); await till(() => !__tryline.matchday.watching()); await page.touchscreen.tap(b.x + b.w/2, b.y + b.h/2); await wait(200);
+    ok(await page.evaluate(() => __tryline.M.phase === 'break'), at + 'nor is a tap aimed at Skip as the last try ends by itself');
     await wait(800); await page.tap('#br-go'); await wait(200); await page.tap('#b-pause'); await wait(100); await page.tap('#pz-skip'); await wait(700); await page.tap('#pz-skip'); await wait(60); const card = await page.evaluate(() => document.getElementById('m-skip').checkVisibility()); await shot('on');
     await till(() => __tryline.M.over && document.getElementById('m-break').checkVisibility()); await wait(150); await shot('full');
     ok(card && await page.evaluate(() => !__tryline.matchday.watching() && document.getElementById('br-go').checkVisibility() && !document.getElementById('br-reel').hidden), at + 'Skip to Full Time: the card, then the full-time screen with the reel left to its button'); ok(!errors.length, at + 'no errors ' + errors.join(' ')); await ctx.close();
