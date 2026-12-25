@@ -224,18 +224,25 @@ function lockerMatch() {
   };
   const ids = Object.keys(done).filter(id => done[id]);
   for (const id of ids) lockerAdd(id);
-  if (M.champ && champ && champ.round >= 5 && standings(champ)[0].i === champ.user && lockerEvent('champ')) ids.push('champ');   // the Championship's own league win
+  if (M.champ && champ && champ.round >= 5 && standings(champ)[0].i === champ.user && lockerEvent('champ', lockerSafe(champ))) ids.push('champ');   // the Championship's own league win
   save();
   return ids;
 }
 /* Another part of the game says a moment happened: true when it counted. Callers outside this file use
    typeof lockerEvent === 'function' && lockerEvent(id). */
+/* A Championship won already: still yours had its last match been lost by fifty with four tries against. */
+function lockerSafe(c) {
+  const me = c.user, last = c.results[c.results.length - 1] || [], k = last.findIndex(r => r.h === me || r.a === me);
+  if (k < 0) return false;
+  const home = last[k].h === me, lost = { ...last[k], hs:home ? 0 : 50, as:home ? 50 : 0, ht:home ? 0 : 8, at:home ? 8 : 0 };
+  return standings({ ...c, results:[...c.results.slice(0, -1), last.map((r, i) => (i === k ? lost : r))] })[0].i === me;
+}
 const lockerHeard = [];                                  // the last events heard, newest last (tools/cups.mjs reads it); never saved
-function lockerEvent(id) {
+function lockerEvent(id, safe = false) {                 // safe: not won by the match just played, whatever that came to
   const f = LOCKER_EVENTS[id];
   if (f) { lockerHeard.push(id); if (lockerHeard.length > 20) lockerHeard.shift(); }
   if (!f || practice) return false;
-  if (M && M.skipped && !M.skipped.ahead) return false;    // skipped to full time without the lead: the computer won it (src/skip-time.js)
+  if (M && M.skipped && !M.skipped.ahead && !M.hc && !safe) return false;   // skipped to full time without the lead: the computer won it (src/skip-time.js). A coach's title is the coach's however a game was played, as with Instant
   if (M && M.arcade && !M.demo && !M.auto) { lockerFrom(); const ev = M.lockerEv || (M.lockerEv = []); if (ev.includes(f)) return false; ev.push(f); }   // once a match for one medal
   lockerAdd(f);
   save();

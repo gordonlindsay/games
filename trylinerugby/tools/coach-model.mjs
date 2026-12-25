@@ -109,6 +109,11 @@ const reseedSim = i => reseed(i + 1);
     ok(w >= 0.62 && w <= 0.71 && l >= 0.24, `${say}: a squad 4 to 7 better on the cards wins ${pc(w)}% and loses ${pc(l)}% (about 2 in 3)`);
     ok(Math.abs(even.w - even.l) <= 0.035 && slight.w > even.w + 0.02 && slight.w < G[0].w + 0.02 && far.w > G[3].w && far.w <= 0.9, `${say}: level ${pc(even.w)}% and ${pc(even.l)}%, 2 better ${pc(slight.w)}%, 15 better ${pc(far.w)}% (upsets kept)`);
   }
+  // and level on the cards is level in the match whichever abilities a side has (HCM.card, HCM.sim): Handling wins about twice what Pace or Power does,
+  // so sides strong elsewhere (South Africa, England, Wales) lost more than they won against sides level with them (37 and 60, 39 and 57, 39 and 57)
+  { const nats = X.natPlays('men').map(t => Object.fromEntries(K.map(k => [k, t[k]]))), sum = t => K.reduce((a, k) => a + t[k], 0), far = { model:[], sim:[] }; let q = 0;   // q: its own seed for every match, or the same few would decide them all
+    for (const a of nats) for (const how of ['model', 'sim']) { let d = 0, t = 0; for (const o of nats) if (o !== a) { const b = { ...o }, up = (sum(a) - sum(o))/5; for (const k of K) b[k] += up; for (let i = 0; i < 120; i++) { const flip = i & 1, m = how === 'sim' ? X.simMatch({ teams:flip ? [b, a] : [a, b] }, 0, 1, 1, 1, H.edge) : null, r = m ? [m.hs, m.as] : H.model(flip ? { row:b } : { row:a }, flip ? { row:a } : { row:b }, { seed:(++q*7919 + 3) >>> 0 }).score; d += Math.sign(flip ? r[1] - r[0] : r[0] - r[1]); t++; } } far[how].push(Math.abs(d/t)); }
+    const mean = v => v.reduce((x, y) => x + y, 0)/v.length; ok(mean(far.model) <= 0.06 && Math.max(...far.model) <= 0.12 && mean(far.sim) <= 0.06 && Math.max(...far.sim) <= 0.12, `every nation against sides level with it on the cards: its wins and losses ${pc(mean(far.model))} in 100 apart on average, ${pc(Math.max(...far.model))} at most (the league's other results ${pc(mean(far.sim))} and ${pc(Math.max(...far.sim))})`); }
   // a season's tiredness is on both sides: a seven that has rested as Pick For Me rests is no worse off than the sides it meets
   const L = H.HCM.load; ok(L.side > 0 && L.side < L.max && H.modelSide({ row:row() }).load.every(v => v === 1 + L.side) && H.modelSide({ row:row(), kids:true }).load.every(v => v === 1), `a side with no men named carries a season's usual tiredness (${L.side}), none on Kids`);
   // and where no edge is given, simMatch is to the point what it always was
@@ -349,7 +354,7 @@ const reseedSim = i => reseed(i + 1);
   const SIM_WON = { early:0.466, late:0.522, all:0.513 }, SIM_NAT = { IRE:0.592, FRA:0.554, ENG:0.46, SCO:0.591, WAL:0.407, ITA:0.468 };
   // His rule of 25 Dec 2026 (HCM.edge: a better squad wins about two in three) then put it at 59.6% (50.4% in years 1 and 2, 61.4% in 3 to 12): what a
   // coach's selection and youth build counts for more, most for the strongest (France 62.9 to 73.2, Wales 42.0 to 41.1).
-  const PIN_WON = { early:0.504, late:0.614, all:0.596 }, PIN_NAT = { IRE:0.712, FRA:0.732, ENG:0.546, SCO:0.679, WAL:0.411, ITA:0.483 };   // the owner's rule, 25 Dec 2026
+  const PIN_WON = { early:0.504, late:0.614, all:0.596 }, PIN_NAT = { IRE:0.706, FRA:0.729, ENG:0.616, SCO:0.633, WAL:0.472, ITA:0.467 };   // the owner's rule, 25 Dec 2026, with squads level on the cards level in the match (England had 54.6, Wales 41.1, Scotland 67.9)
   const sh = w => w[0]/w[1], whole = (won.early[0] + won.late[0])/(won.early[1] + won.late[1]);
   ok(Math.abs(whole - PIN_WON.all) <= 0.015 && Math.abs(sh(won.late) - PIN_WON.late) <= 0.015 && Math.abs(sh(won.early) - PIN_WON.early) <= 0.025,
     `Skip Ahead's balance where the owner's rule of 25 Dec 2026 put it: your win share ${pc(whole)}% over 12 years (pinned ${pc(PIN_WON.all)}%, simMatch ${pc(SIM_WON.all)}%), ${pc(sh(won.early))}% in years 1 and 2 (${pc(PIN_WON.early)}%, ${pc(SIM_WON.early)}%), ${pc(sh(won.late))}% in 3 to 12 (${pc(PIN_WON.late)}%, ${pc(SIM_WON.late)}%)`);

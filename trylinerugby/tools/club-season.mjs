@@ -139,10 +139,8 @@ let oneSeason = null;
     settings.kids = false; settings.diff = 1; C.job = null;
   }
   // fitness is gradual: a man who starts every game is due a rest, and Pick For Me rests him
-  const fit = fresh({ seed:10, id:bottomOffer('ENG', 10, 'SUR') });
-  for (let g = 0; g < 4; g++) H.sim();
-  const due = fit.pool.filter(m => C.due(m));
-  ok(due.length > 0 && C.pickSeven(fit.pool).filter(m => due.includes(m)).length < due.length, `fitness is gradual: after 4 games ${due.length} are due a rest, Pick For Me rests some`);
+  let tired = 0, rested = 0; for (let s = 1; s <= 20; s++) { const fit = fresh({ seed:s, id:bottomOffer('ENG', s, 'SUR') }); for (let g = 0; g < 4; g++) H.sim(); const due = fit.pool.filter(m => C.due(m)); if (!due.length) continue; tired++; if (C.pickSeven(fit.pool).filter(m => due.includes(m)).length < due.length) rested++; }
+  ok(tired >= 15 && rested >= tired*0.5, `fitness is gradual: after 4 games ${tired} of 20 clubs have players due a rest, and Pick For Me rests some at ${rested} (one club alone until 25 Dec 2026, which passed or failed by its knocks)`);
 }
 
 // 4. the save
