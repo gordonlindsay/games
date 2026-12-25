@@ -18,7 +18,7 @@ let wkAt = -Infinity, wkArmAt = -Infinity, wkView = 'staff', wkPick = 'sc', wkAr
 const WK_VIEWS = { staff:K_('Staff'), ground:K_('Facilities'), look:K_('Your Ground'), tix:K_('Tickets'), ideas:K_('Ideas##for a home game'), funds:K_('Fundraising') };
 const WK_DAY = ['tix', 'ideas', 'funds'], wkDay = () => WK_DAY.includes(wkView);   // Match Day's own views, on the same screen (the owner, 25 Dec 2026: match-day ideas and fundraising, src/ui-club-events.js)
 const WK_PRICES = [K_('Low##ticket price'), K_('Normal##ticket price'), K_('High##ticket price')];
-const wkViews = () => Object.entries(WK_VIEWS).filter(([k]) => WK_DAY.includes(k) === wkDay() && (!wkDay() || clubMoneyBand(clubJob) === 'full'));
+const wkViews = () => Object.entries(WK_VIEWS).filter(([k]) => WK_DAY.includes(k) === wkDay() && (!wkDay() || (clubMoneyBand(clubJob) === 'full' && (k === 'tix' || !clubEventsWhy(clubJob)))));   // no idea or event once the season's games are over: a nation's Tests can come before its last screen
 const WK_NAMES = { sc:K_('Scout##a club’s staff'), md:K_('Physio'), me:K_('Media##a club’s staff'), co:K_('Commercial##a club’s staff'), cap:K_('Capacity'), pitch:K_('Pitch##the ground'), train:K_('Training Centre'), med:K_('Medical Room') };
 const WK_FOR = { sc:K_('Youngsters and transfers'), md:K_('Fewer knocks'), me:K_('Crowds and morale'), co:K_('Sponsors and events'), cap:K_('Room for the crowd'), pitch:K_('Crowds, and fewer knocks at home'), train:K_('Growth, and fewer knocks'), med:K_('Back sooner from a knock') };
 
@@ -64,6 +64,7 @@ const wkFrom = job => (job.stage === 'close' ? T_('From Next Season') : T_('From
 const wkWhySay = why => (why === 'once' ? T_('One Level a Summer') : why === 'money' ? T_('Not Enough Money') : why === 'red' ? T_('Club in the Red') : '');
 
 function renderClubWorks() {
+  if (!wkViews().some(([k]) => k === wkView)) wkView = wkDay() && wkViews().length ? 'tix' : 'staff';
   const job = clubJob, V = clubWorks(job), rows = V[wkView], on = !V.why;
   const sum = (lbl, v, cls = '') => `<li class="${cls}"><span class="lbl" data-fit>${lbl}</span><b data-fit>${v}</b></li>`;
   $('wk-eyebrow').textContent = sideName(clubSide(job));
@@ -71,7 +72,6 @@ function renderClubWorks() {
   const news = wkView === 'look' && wkNews.length > 0;
   $('wk-shut').textContent = news ? T_('Work finished: {0}.', wkNews.map(k => T_(WK_NAMES[k])).join(', ')) : V.why === 'new' ? T_('These can change once your first season here starts.') : on ? '' : T_('These can change at the season’s end.');
   const keep = wkPlace();
-  if (!wkViews().some(([k]) => k === wkView)) wkView = 'staff';
   $('wk-title').textContent = wkDay() ? T_('Match Day') : T_('Staff & Ground');
   $('wk-shut').hidden = (on && !news) || wkDay();        // match day's own change all season
   $('wk-bar').innerHTML = `<div class="seg mk-tabs" role="group" aria-label="${wkDay() ? T_('Match Day') : T_('Staff & Ground')}">${wkViews().map(([k, l]) => `<button data-view="${k}" aria-pressed="${wkView === k}"><span data-hfit>${T_(l)}</span></button>`).join('')}</div>`;
@@ -165,7 +165,7 @@ function wkTix(tix) {
   return true;
 }
 /* A held Enter or Space presses once: it moved a role up and down for as long as it was down, and armed and built in one go (the review of Club 6). */
-for (const id of ['s-club-works', 's-club-market']) $(id).addEventListener('keydown', e => { if (e.repeat && (e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('.mk-btns')) e.preventDefault(); });
+for (const id of ['s-club-works', 's-club-market']) $(id).addEventListener('keydown', e => { if (e.repeat && (e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('.mk-btns, .wk-tix')) e.preventDefault(); });   // .wk-tix: held down, it asked about an event and held it, and picked and dropped an idea for as long
 clubTap('wk-back', () => wkAt, () => clubHubOpen());   // the hub, or in the close season its screen
 CLUB_SCREENS.push('s-club-works');                     // Escape is its Back (src/ui-club.js)
 if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => wkFit());

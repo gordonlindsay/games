@@ -669,7 +669,7 @@ function endHalf() {
     if (M.hc) M.hc.ht = M.score.slice();                   // a Head Coach match: kept for the comeback a full-time talk is about, in a half that was skipped too (src/coach-talk.js)
     if (M.headless) { secondHalf(); return; }
     M.phase = 'break'; showBreak('half');
-    if (!dayReelPlay()) hcTalkHalf();                      // the tries so far, by themselves (src/ui-replay.js), and only then a Head Coach's team talk over the card (dayStopReplay opens it)
+    if (!dayReelPlay() && M.hc) hcTalkHalf();                      // the tries so far, by themselves (src/ui-replay.js), and only then a Head Coach's team talk over the card (dayStopReplay opens it)
   } else if (M.half === 2 && goldenOn() && M.score[0] === M.score[1]) {
     sfx('long');
     startGolden();                                         // level: sudden death, straight from the hooter

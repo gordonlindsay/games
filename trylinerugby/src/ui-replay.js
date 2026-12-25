@@ -89,7 +89,7 @@ function dayStopReplay() {
   if (!$('m-break').hidden && dayCurrent()) {
     if (shot.auto) {                                       // the reel held the half's call back, and a Head Coach's half-time talk (endHalf)
       matchdayEvent(breakKind);
-      if (!(breakKind === 'half' && hcTalkHalf()) && !shot.pad && lastPress === 'key') $('br-go').focus?.({preventScroll:true});
+      if (!(M.hc && breakKind === 'half' && hcTalkHalf()) && !shot.pad && lastPress === 'key') $('br-go').focus?.({preventScroll:true});
       return;
     }
     const origin = $(shot.all ? 'br-reel-all' : 'br-replay');

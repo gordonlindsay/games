@@ -294,7 +294,7 @@ function playTest(real, kicker) {
   H.set(null); H.start({ nat:'FRA', cat:'women', seed:3 }); X.save();
   const sj = JSON.parse(memory['tryline.v1']).coach, list = o => Object.keys(o || {}).sort().join();
   const JOB = 'cat,cup,history,layer,live,nat,nid,pool,pref,report,season,seed,sheet,skip,squad,stage,talk,target,tests,totals,trophies,win,world,year,youth';   // youth: Stage 6a's Under-20s; world: Stage 6b's rivals
-  const MAN = 'age,alt,caps,dc,dl,fit,form,id,knock,pk,pos,pot,rs,rt,s,sk,sp,st,sw,t', TALK = 'id,last,v';   // rs: Stage 4's starts in a row (tools/coach-model.mjs); pk and rt: Stage 6a's peak age and warning (tools/coach-youth.mjs)
+  const MAN = 'age,alt,caps,dc,dl,fit,form,id,knock,pk,pos,pot,rs,rt,s,sk,sp,st,sw,t', TALK = 'id,last,run,v';   // run: the results running, for a full-time talk (src/coach-talk.js); rs: Stage 4's starts in a row (tools/coach-model.mjs); pk and rt: Stage 6a's peak age and warning (tools/coach-youth.mjs)
   ok(list(sj) === JOB, 'the job as saved has exactly its keys: ' + list(sj));
   ok(sj.pool.every(m => list(m) === MAN), 'each player as saved has exactly his keys: ' + list(sj.pool[0]));
   // an Under-20's keys: his and pz, exactly (the review of Stage 6a: a first alternative here came out as MAN itself, so one saved without
@@ -302,7 +302,7 @@ function playTest(real, kicker) {
   const KID = [...MAN.split(','), 'pz'].sort().join(), { pz:_pz, ...nopz } = sj.youth[0];
   ok(list(nopz) !== KID && list({ ...sj.youth[0], extra:1 }) !== KID && list(sj.youth[0]) === KID, 'the Under-20s\' key check refuses one without pz or with a key too many');
   ok(sj.youth.length === H.HC.u20.start && sj.youth.every(m => list(m) === KID), 'and each of the Under-20s his, with pz: ' + list(sj.youth[0]));
-  ok(list(sj.talk) === TALK && canon(sj.talk) === canon({ v:0, last:null, id:null }), 'and the talk: ' + list(sj.talk));
+  ok(list(sj.talk) === TALK && canon(sj.talk) === canon({ v:0, last:null, id:null, run:0 }), 'and the talk: ' + list(sj.talk));
   ok(list(sj.world) === 'ac,dr' && canon(sj.world.dr) === '{}' && Object.keys(sj.world.ac).length === H.rivals(sj).length, 'and the world: every rival\'s academy, nobody drifted yet');
   const back = H.clean(JSON.parse(JSON.stringify(sj)));
   ok(list(back) === JOB && back.pool.every(m => list(m) === MAN) && list(back.talk) === TALK && back.youth.every(m => list(m) === KID), 'and they come back through clean, the same keys');
@@ -350,7 +350,7 @@ function playTest(real, kicker) {
 
 // 7. the engine reads Head Coach only behind M.hc; the copy keeps the iPhone build's rules
 {
-  const files = JSON.parse(read('src/manifest.json')).filter(f => !/^coach|^club(-call|-money|-market|-works|-ground-art|-history|-ask|-pairs)?\.js$|^squad-face\.js$|^ui-|^boot\.js$|^lang/.test(f));   // club.js: club mode's job, Head Coach's own family (Club 2); club-call.js: its Call and both jobs (Club 3); club-money.js: its money (Club 4); club-market.js: its transfer market (Club 5); club-history.js: its records; club-ask.js: its questions; club-pairs.js: its partnerships; squad-face.js: its players' photos (25 Dec 2026)
+  const files = JSON.parse(read('src/manifest.json')).filter(f => !/^coach|^club(-call|-money|-market|-works|-ground-art|-history|-ask|-pairs|-sponsors|-events)?\.js$|^squad-face\.js$|^ui-|^boot\.js$|^lang/.test(f));   // club.js: club mode's job, Head Coach's own family (Club 2); club-call.js: its Call and both jobs (Club 3); club-money.js: its money (Club 4); club-market.js: its transfer market (Club 5); club-history.js: its records; club-ask.js: its questions; club-pairs.js: its partnerships; squad-face.js: its players' photos (25 Dec 2026)
   const lines = files.flatMap(f => read('src/' + f).split('\n').filter(l => /headCoach|\bhc[A-Z]\w*\(/.test(l) && !/^\s*(\/\*|\*|\/\/)/.test(l)).map(l => f + ': ' + l.trim()));
   ok(lines.every(l => /M\.hc|typeof hc|cleanCoach|headCoach = null|headCoach \|\| undefined|storeCoachFree|let headCoach/.test(l)), `every read of Head Coach outside its files is behind M.hc or the save${lines.length ? '' : ''}`);
   const own = ['src/coach.js', 'src/coach-squad.js', 'src/coach-names.js', 'src/ui-coach.js'].map(read).join('\n');
@@ -427,15 +427,16 @@ function playTest(real, kicker) {
   ok(!/\u2014/.test(screens) && !/Six Nations|Rugby Championship|Pacific Nations|Autumn Nations|Lions|Sevens Series|World Series/i.test(said.join('\n') + shown), 'no em dash and no professional competition\'s name on its screens');
 }
 
-// 9b. club mode (Club 4): its money words allowed (money, wages, contract, ticket, prize money, ad boards, in the red, Ovals through the
+// 9b. club mode (Club 4): its money words allowed (money, wages, contract, ticket, prize money, ad boards, in the red, and since the owner asked
+// to sign them, 25 Dec 2026, sponsors and their Win Bonus, all in the made-up coin, Ovals through the
 // one formatter), never a word that sells it or rewards it, never a real currency or an amount written into a phrase, never a flag, crest,
-// professional competition or em dash; every phrase of club*.js and ui-club.js, the s-club screens and the club as saved. Then the
+// professional competition or em dash; every phrase of club*.js and ui-club*.js, the s-club screens and the club as saved. Then the
 // structure: club files never touch the store's purchase (storeHas only in clubOpen), the store never reads the club's money, no advert
 // code anywhere in the game or the app, and the ad boards' names invented (not a real brand, a sponsor, a club, a league or a place)
 {
-  const BANNED = /\b(sponsors?|sponsorship|purchases?|purchased|buy|buying|bought|in-app|app store|real money|top(ped)? up|coins?|gems?|credits?|premium|rewards?|rewarded|unlock(s|ed)?|watch an ad|adverts?|advertisements?|bonus(es)?|pounds?|dollars?|euros?|yen|pesos?|rand|cents?|pence|quid)\b|[£$€¥₩₹]|\d\s*(k|m)\b/i;
+  const BANNED = /\b(purchases?|purchased|buy|buying|bought|in-app|app store|real money|top(ped)? up|coins?|gems?|credits?|premium|rewards?|rewarded|unlock(s|ed)?|watch an ad|adverts?|advertisements?|(?<!^Win )bonus(es)?|pounds?|dollars?|euros?|yen|pesos?|rand|cents?|pence|quid)\b|[£$€¥₩₹]|\d\s*(k|m)\b/i;
   const html = read('index.html'), screens = [...html.matchAll(/<section class="screen" id="s-(?:club|manage)[\s\S]*?<\/section>/g)].map(m => m[0]).join('\n');
-  const files = fs.readdirSync(new URL('../src/', import.meta.url)).filter(f => /^club[a-z-]*\.js$/.test(f) && f !== 'clubs-local.js').concat('ui-club.js', 'ui-club-call.js', 'ui-club-market.js', 'ui-club-works.js', 'ui-club-history.js');
+  const files = fs.readdirSync(new URL('../src/', import.meta.url)).filter(f => /^(ui-)?club[a-z-]*\.js$/.test(f) && f !== 'clubs-local.js');
   const src = files.map(f => read('src/' + f)).join('\n');
   const said = [...src.matchAll(/\b(?:K_|T_|TN_)\(\s*(['"])((?:\\.|(?!\1).)*)\1/g)].map(m => m[2].replace(/##.*/, ''));
   const shown = screens.replace(/<[^>]*>/g, ' ');
@@ -865,7 +866,9 @@ function playTest(real, kicker) {
   ok(late === 0 && early > 40*20, `the time left scales it: left at full time ${late} points in 40, at kick-off ${early}`);
   // half time's checkpoint, in a Test played by the bot
   U.set(JSON.parse(snap)); reseed(77); U.play();
-  let n = 0; while (M().half === 1 && n < 400000) { if (M().phase === 'break') break; bot(0); T.update(T.STEP); n++; }
+  let n = 0; while (M().half === 1 && n < 400000) { if (M().phase === 'break') break; n++;
+    if (M().phase === 'menu' && !$('m-pen').hidden) { ($('p-goal').disabled ? $('p-tap') : $('p-goal')).click(); continue; }   // the penalty card answered, as tools/coach-talks.mjs does: nothing else plays on from it
+    bot(0); T.update(T.STEP); }
   ok(M().phase === 'break' && U.get().live.t >= 0.5 && U.get().live.us === M().score[0] && U.get().live.them === M().score[1], `half time: checkpointed (${U.get().live.us}-${U.get().live.them}, ${U.get().live.t})`);
   $('br-go').click(); for (let k = 0; k < 600 && !M().over; k++) { bot(0); T.update(T.STEP); }
   // (21 Dec 2026, the review) a crash with no score for a while lost the time back to the last checkpoint: now each twentieth of the match

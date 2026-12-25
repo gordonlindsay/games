@@ -2716,7 +2716,7 @@ LANG_WORDS.ja = {
   "Fundraising":"資金集め",
   "Cake Stall":"ケーキの売店",
   "Barbecue":"バーベキュー",
-  "Old Players’ Day":"OBデー",
+  "Old Players’ Day":"レジェンドデー",
   "Kids Go Free":"子ども無料",
   "Pre-Match Concert":"試合前ライブ",
   "Quiz Night":"クイズナイト",
