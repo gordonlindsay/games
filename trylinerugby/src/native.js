@@ -141,13 +141,23 @@ function nativePutBack() {
   const extra = nativeApp.lateMore; nativeApp.lateMore = null;
   const bought = storeBought.slice();
   if (extra) nativePutMore(extra);                           // several players: their keys the web view lacks, then tryline.v1
-  try { localStorage.setItem(STORE, text); } catch (e) { /* storage refused: the game still takes the copy */ }
+  let kept = false;                                         // the copy read back from storage: a page loaded again would have it
+  try { localStorage.setItem(STORE, text); kept = localStorage.getItem(STORE) === text; } catch (e) { /* storage refused: the game still takes the copy */ }
   nativeApp.restored = true; nativeApp.mirrored = text; nativeApp.hold = false;
   restore(JSON.parse(text));                                 // over a fresh game, so nothing of another player's is left
   try { if (typeof playersBoot === 'function') playersBoot(); if (typeof playersSettled === 'function') playersSettled(); } catch (e) { /* settled at the next launch */ }
-  if (typeof hcLiveLoad === 'function') hcLiveLoad(); if (typeof clubLiveLoad === 'function') clubLiveLoad();        // a Head Coach Test the copy left under way is finished without you now, as at boot (start, src/boot.js): never left open to play again (the review, 21 Dec 2026)
   const more = bought.filter(id => !storeBought.includes(id));
   if (more.length) { storeBought.push(...more); save(); }
+  /* (25 Dec 2026) The game opened without the copy in the phone's own union, and went on in it until the next launch. In another language the page
+     loads again in the copy's, as after a choice on the Union card (langChoose), and what is left here is that start's to do, in its language; in
+     the same one the union's own wind and advice are all there is to put back. */
+  if (kept && unionOf(settings.union || unionDevice()).lang !== union().lang) {
+    if (typeof playersShown !== 'undefined' && playersShown && typeof playersQuiet === 'function') playersQuiet();   // Who's Playing? asked already this launch: not again
+    nativeFlush(1500).then(() => langReload());
+    return true;
+  }
+  unionSet(settings.union);
+  if (typeof hcLiveLoad === 'function') hcLiveLoad(); if (typeof clubLiveLoad === 'function') clubLiveLoad();        // a Head Coach Test the copy left under way is finished without you now, as at boot (start, src/boot.js): never left open to play again (the review, 21 Dec 2026)
   if (typeof players !== 'undefined' && players && players.list.length > 1 && typeof playersShown !== 'undefined' && !playersShown && typeof playersOpen === 'function') setTimeout(() => { if (!playersShown && !$('s-home').hidden && !playing()) playersOpen('start'); }, 0);   // the picker this launch never showed, now there are players to pick from
   return true;
 }

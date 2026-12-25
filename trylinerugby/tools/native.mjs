@@ -215,6 +215,27 @@ ok(JSON.parse(store.get(STORE)).seasonSerial === 4, 'the save is back in the web
     ok(back4.coach && !back4.coach.live && back4.coach.totals.tests === 1, 'and saved so, with nothing under way');
     U.end(); X.save(); await flush();
   }
+  // (25 Dec 2026) a late copy in another union than the phone's: the game had opened without it in the phone's own language, and stayed in it until
+  // the next launch. Another language loads the page again, once, with the copy in storage and its Test under way left for that start to finish; the
+  // same language only takes the union's own wind and advice; and with storage refused, where a page loaded again would lose the copy, neither is lost
+  {
+    const L = T.lang, U = T.coach, was = JSON.stringify(D.settings()), put = globalThis.localStorage.setItem;
+    const comes = async (union, live, refused) => {
+      U.end(); D.settings().union = union; if (live) { U.start({ nat:'ENG', cat:'men', seed:5 }); U.announce(); const f = U.ahead(U.get()); U.get().live = { kind:f.kind, round:f.round, us:12, them:7, ut:2, tt:1, t:0.6, s:U.sheet(U.get()) }; }
+      X.save(); const text = store.get(STORE); U.end(); delete D.settings().union; L.setUnion(); X.save(); prefs.set(STORE, text); store.clear(); D.goHome();
+      let loads = 0; L.setReload(() => loads++); const d = deferred(); getHold = d; N.boot(() => {}); await wait(60);
+      const open = `${L.union()} ${L.get()}`; if (refused) globalThis.localStorage.setItem = () => { throw new Error('full'); };
+      d.resolve({ value:text }); await flush(); globalThis.localStorage.setItem = put; L.setReload(() => {}); return { open, loads, text };
+    };
+    const fr = await comes('FRA', true);
+    ok(fr.open === 'ENG en' && fr.loads === 1 && store.get(STORE) === fr.text && JSON.parse(fr.text).settings.union === 'FRA', `a late copy in French on a phone in English: the page loads again, once, with the copy in storage (${fr.loads})`);
+    ok(JSON.parse(store.get(STORE)).coach.live && !(sessionStorage.getItem('tryline.quiet')), 'its Test under way is left for that start, and Who\'s Playing? may still be asked by it');
+    const sco = await comes('SCO', true);
+    ok(sco.loads === 0 && L.union() === 'SCO' && L.get() === 'en' && L.says('label', 'Contact Games (U9 and Up)') !== 'Contact Games (U9 and Up)' && U.last() && U.last().left, `one in Scotland's: no load, its own advice, and its Test finished without you (${sco.loads}, ${L.union()})`);
+    const full = await comes('FRA', false, true);
+    ok(full.loads === 0 && L.union() === 'FRA' && L.get() === 'fr', `with storage refused it is never loaded again without the copy: the words from here on are French (${full.loads}, ${L.get()})`);
+    U.end(); delete D.settings().union; Object.assign(D.settings(), JSON.parse(was)); L.setUnion(); X.save(); await flush();
+  }
   getHold = null; N.state().wait = keep; T.store.setBought([]);
 }
 

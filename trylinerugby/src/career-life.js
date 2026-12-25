@@ -286,9 +286,15 @@ function careerTapEarly(e, at, seen = at) {          // seen: when the hold coun
    work took longer than the hold still counts as the press behind what it brings up. */
 const tapShown = new Map();                          // a screen, a card or a home step that came up with a press behind it: when, and where that press began (none: a controller's)
 const TAP_DRAW = 100;                               // ms a screen may take to be drawn with its hold still from when it came up, as on any quick phone (a computer's take 5 to 55); a slower one's runs until 350ms after it is drawn, longer than the 320 a double tap has
+const TAP_UNSEEN = 3000;                            // ms: a screen not yet drawn is held, but should its drawing never be told of (no frame comes), not for longer than this and the hold
 const TAP_NEAR = 48;                                 // px: as near as a double tap's second lands to its first (FL_TAP.near)
-let tapDown = null;                                  // where the last finger or mouse press began, and when it landed: the event's own time, or none of its own (a tool's), now
-document.addEventListener('pointerdown', e => { const now = performance.now(); tapDown = { x:+e.clientX || 0, y:+e.clientY || 0, at:e.timeStamp > 0 && e.timeStamp <= now ? e.timeStamp : now }; }, true);
+const TAP_LATE = 1000;                               // ms: as long as a slow phone may take to get round to a press
+/* When a press landed: the event's own time, but only one within the last TAP_LATE. An event with no time of its own (a tool's), or a phone whose
+   taps keep another clock than the page's, is taken as landing now: a clock that ran behind would have every press on a new screen read as one from
+   before it, and held for good. The Filter's guard asks this too (flTapEat, src/ui-menus.js). */
+function tapLanded(e) { const now = performance.now(), t = e.timeStamp; return t > now - TAP_LATE && t <= now ? t : now; }
+let tapDown = null;                                  // where the last finger or mouse press began, and when it landed
+document.addEventListener('pointerdown', e => { tapDown = { x:+e.clientX || 0, y:+e.clientY || 0, at:tapLanded(e) }; }, true);
 const TAP_LAYERS = '.screen, .modal, #home-main, #home-side, #home-step, #ts-team, [id^="hp-"], #cr-ask, #cr-hub, #md-skip, #md-replay-close, #demo-skip';   // what comes up in a screen's place or over it: Career's card and its hub back after an answer, the match's Skip intro where Kick Off was
 function tapMark() {                                // a press behind what has just come up: when, and where it began; none, no press
   const now = performance.now(), pad = typeof navPressing !== 'undefined' && navPressing;
@@ -296,7 +302,7 @@ function tapMark() {                                // a press behind what has j
   const ev = window.event, own = !!ev && ev.type === 'click' && careerTapN === careerClicks;   // still inside a tap's own click, however long its work has taken
   if (!pad && !finger && !own) return null;
   const mark = { at:now, seen:now, from:pad || !tapDown ? null : { x:tapDown.x, y:tapDown.y } };
-  if (typeof requestAnimationFrame === 'function' && requestAnimationFrame(() => setTimeout(() => { mark.seen = Math.max(now, performance.now() - TAP_DRAW); }, 0))) mark.seen = Infinity;   // held until it is drawn (the timer comes after that frame's drawing); no frame to come (a headless tool): from now
+  if (typeof requestAnimationFrame === 'function' && requestAnimationFrame(() => setTimeout(() => { mark.seen = Math.max(now, performance.now() - TAP_DRAW); }, 0))) mark.seen = now + TAP_UNSEEN;   // held until it is drawn (the timer comes after that frame's drawing); no frames at all (a headless tool): from now
   return mark;
 }
 function tapUp(el) {                                 // and what it is in: a step of the home is the whole home new (its Back and its tabs say new things)

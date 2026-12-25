@@ -7,11 +7,12 @@
 //   2. at 844x390, 667x375 and 568x320, by touch and by mouse, taps each of those buttons, then taps again 30 to 300ms later on what
 //      came up there: on the control now under the finger, or, where nothing is, on the new screen's nearest control. The second tap
 //      must press nothing (no click reaches any control) and leave the screen as the first tap brought it;
-//   3. the same control tapped 500ms after that second tap must be pressed (a click reaches it), so a deliberate tap still works;
+//   3. the same control tapped 500ms after that second tap (and after the screen was drawn, on a busy machine) must be pressed (a click reaches
+//      it), so a deliberate tap still works;
 //   4. a controller's A mashed on Pick Team, Pick Squad, Take the Job and My Career presses nothing on what comes up, until a pause;
 //   5. Two Player's one button (Pick Farnham, Pick Wimbledon, Kick Off) tapped three times quickly sets only the first side;
 //   6. on a slow phone (the processor slowed six times), a second tap as the team picked in the Filter comes up never starts the match under it,
-//      nor one on Change Club, as the team screen comes up, picks a team there.
+//      nor one on Change Club, as the team screen comes up, picks a team there; and no phone is left with a dead button.
 // Needs Playwright and Chromium, and says so and passes where there are none. TAPS_ONLY=<text> tests the buttons whose screen, name or
 // selector contains it; TAPS_PAR sets how many pages work at once (4).
 import { serve } from './listing-shots.mjs';
@@ -86,6 +87,7 @@ const LOG = () => {
   addEventListener('pointerdown', () => window.__taps.push(['down', performance.now()]), true);
   addEventListener('click', e => { const t = e.target; e.tapsOn = t && t.closest ? t.closest(CTRL) : null; }, true);   // the control as pressed, before its listener redraws it
   addEventListener('click', e => { const c = e.tapsOn; if (c) window.__taps.push(['click', performance.now(), c.id || c.className || c.tagName]); });
+  addEventListener('click', () => { if (window.__seen === 0) { window.__seen = Infinity; requestAnimationFrame(() => setTimeout(() => { window.__seen = performance.now(); }, 0)); } });   // when what the first tap brought was drawn: a slow screen's hold counts from then
 };
 const FP = `(() => { if (!window.__tryline || window.__tapsMark !== 1) return 'reloaded'; const T = window.__tryline, scr = [...document.querySelectorAll('.screen')].find(s => !s.hidden), mods = [...document.querySelectorAll('.modal')].filter(m => !m.hidden).map(m => m.id);
   const step = scr && scr.id === 's-home' ? (T.home.step() || 'modes') + (T.home.step() === 'settings' ? ':' + T.home.tab() : '') : scr && scr.id === 's-career' && !document.getElementById('cr-ask').hidden ? 'card' : scr && scr.id === 's-coach' ? T.coach.get().stage : scr && scr.id === 's-coach-close' && T.club.mode ? 'club' : scr && scr.id === 's-coach-close' && T.coach.get().pool.length >= T.coach.HC.max ? 'full' : scr && scr.id === 's-coach-squad' ? (document.getElementById('hq-go').hidden ? 'view' : 'pick') : scr && scr.id === 's-setup' && T.profile.run() ? 'step' + T.profile.run().step : '';   // the card over the hub; Head Coach's hub at each stage (Pick Squad, then Pick Team), its close season with the squad full (the swap's Make Room), its squad to pick or to look at; the setup's step
@@ -189,7 +191,7 @@ try {
         for (const [fx, fy] of [[0.5, 0.5], [0.3, 0.5], [0.7, 0.5], [0.5, 0.3], [0.5, 0.7]]) { const x = r.left + r.width*fx, y = r.top + r.height*fy, h = document.elementFromPoint(x, y); if (h && e.contains(h) && x >= 0 && y >= 0 && x < innerWidth && y < innerHeight) return { x, y }; }
         return null; }, t.sel);
       if (!p) { job.skip = 'not on the screen at this size'; return; }
-      await page.evaluate(() => { window.__taps.length = 0; });
+      await page.evaluate(() => { window.__taps.length = 0; window.__seen = 0; });
       await tap(p); const t1 = Date.now();
       job.fp1 = await page.evaluate(FP).catch(() => 'reloaded');   // where the first tap went
       await wait(Math.max(0, d - (Date.now() - t1)));
@@ -211,7 +213,8 @@ try {
       job.landed = clicks.filter(e => downs[1] && e[1] > downs[1][1]).map(e => e[2]);
       if (job.fp1 === t.from) { job.skip = 'no screen change at this size'; return; }
       if (r.q && job.fp2 === job.fp1 && job.fp1 !== 'reloaded') {   // 500ms after the second tap, a deliberate tap on the new screen's control: it counts
-        await wait(Math.max(0, 500 - (Date.now() - t2)));
+        await page.waitForFunction(() => window.__seen !== Infinity, null, { polling:10, timeout:10000 }).catch(() => {});
+        await wait(Math.max(0, 500 - (Date.now() - t2), 500 - await page.evaluate(() => (window.__seen ? performance.now() - window.__seen : 500))));
         await page.evaluate(() => { window.__taps.length = 0; });
         await tap(r.q); await wait(150);
         job.third = await page.evaluate(`(() => ${FP} === 'reloaded' ? ['the page reloaded'] : window.__taps.filter(e => e[0] === 'click').map(e => e[2]))()`).catch(() => ['the page reloaded']);   // a language pressed loads the page again
@@ -355,6 +358,18 @@ try {
       break;
     }
     ok(!bad.length, `a slow phone's Change Club at ${k}: a second tap as the team screen comes up picks nothing, one 500ms after it is drawn does (${bad.join('; ') || said.join(', ') + 'ms'})`);
+    await page.close();
+  }
+  // and no phone is left with a dead button: a press from a phone whose taps' clock runs behind the page's was read as one from before the screen, and
+  // a screen whose drawing is never told of (no frame comes) as one not yet seen, so every later tap in the same place was held for good
+  if (!ONLY || 'never a dead button'.includes(ONLY)) for (const [what, off, stop, pause] of [["a phone whose taps' clock is two seconds behind", -2, false, 900], ['a screen whose drawing is never told of', 0, true, 3700]]) {
+    const page = await contexts['568x320 touch'].newPage(), cdp = await page.context().newCDPSession(page);
+    await at(page, 'careerNew', [], true); await page.waitForFunction(() => performance.now() > 2600);   // Chromium takes no time from before the page: past the two seconds first
+    const p = await page.evaluate(stop => { const b = document.getElementById('cn-change'); b.scrollIntoView({ block:'nearest' }); if (stop) window.requestAnimationFrame = () => 1; window.__taps.length = 0; const r = b.getBoundingClientRect(); return { x:r.left + r.width/2, y:r.top + r.height/2 }; }, stop);
+    const tap = async () => { const timestamp = Date.now()/1000 + off; await cdp.send('Input.dispatchTouchEvent', { type:'touchStart', touchPoints:[p], timestamp }); await cdp.send('Input.dispatchTouchEvent', { type:'touchEnd', touchPoints:[], timestamp:timestamp + 0.03 }); await wait(200); };
+    await tap(); const up = await page.evaluate(FP); await wait(pause - 200); await tap();
+    const c = await page.evaluate(() => window.__taps.filter(e => e[0] === 'click').map(e => e[2]));
+    ok(up === 's-teams|||' && c.length === 2, `${what}: a tap ${pause}ms after Change Club, in the same place, is pressed (${c.join(', ')})`);
     await page.close();
   }
 } finally { await browser.close(); server.close(); }

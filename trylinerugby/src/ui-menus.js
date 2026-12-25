@@ -1767,7 +1767,7 @@ function flTapDrawn(e) {                                     // the pick or the 
   requestAnimationFrame(() => setTimeout(() => { if (FL_TAP.until === mine) FL_TAP.until = performance.now() + FL_TAP.gap; }, 0));   // the timer comes after that frame's drawing; a newer guard keeps its own
 }
 function flTapEat(e) {
-  const now = performance.now(), at = e.timeStamp > 0 && e.timeStamp <= now ? e.timeStamp : now;   // when the finger landed; no time of its own (a tool's event): now
+  const now = performance.now(), at = tapLanded(e);         // when the finger landed (src/career-life.js)
   if (e.type === 'pointerdown') FL_TAP.eat = at < FL_TAP.until && Math.hypot((+e.clientX || 0) - FL_TAP.x, (+e.clientY || 0) - FL_TAP.y) <= FL_TAP.near ? now + 1000 : 0;   // a press that starts in the gap, by the first, is eaten to its end (at most a second)
   if (!(now < FL_TAP.eat) || (e.type === 'click' && !(e.detail > 0))) return;
   if (e.type === 'click') FL_TAP.eat = 0;

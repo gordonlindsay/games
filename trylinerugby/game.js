@@ -40470,7 +40470,7 @@ function flTapDrawn(e) {                                     // the pick or the 
   requestAnimationFrame(() => setTimeout(() => { if (FL_TAP.until === mine) FL_TAP.until = performance.now() + FL_TAP.gap; }, 0));   // the timer comes after that frame's drawing; a newer guard keeps its own
 }
 function flTapEat(e) {
-  const now = performance.now(), at = e.timeStamp > 0 && e.timeStamp <= now ? e.timeStamp : now;   // when the finger landed; no time of its own (a tool's event): now
+  const now = performance.now(), at = tapLanded(e);         // when the finger landed (src/career-life.js)
   if (e.type === 'pointerdown') FL_TAP.eat = at < FL_TAP.until && Math.hypot((+e.clientX || 0) - FL_TAP.x, (+e.clientY || 0) - FL_TAP.y) <= FL_TAP.near ? now + 1000 : 0;   // a press that starts in the gap, by the first, is eaten to its end (at most a second)
   if (!(now < FL_TAP.eat) || (e.type === 'click' && !(e.detail > 0))) return;
   if (e.type === 'click') FL_TAP.eat = 0;
@@ -47771,9 +47771,15 @@ function careerTapEarly(e, at, seen = at) {          // seen: when the hold coun
    work took longer than the hold still counts as the press behind what it brings up. */
 const tapShown = new Map();                          // a screen, a card or a home step that came up with a press behind it: when, and where that press began (none: a controller's)
 const TAP_DRAW = 100;                               // ms a screen may take to be drawn with its hold still from when it came up, as on any quick phone (a computer's take 5 to 55); a slower one's runs until 350ms after it is drawn, longer than the 320 a double tap has
+const TAP_UNSEEN = 3000;                            // ms: a screen not yet drawn is held, but should its drawing never be told of (no frame comes), not for longer than this and the hold
 const TAP_NEAR = 48;                                 // px: as near as a double tap's second lands to its first (FL_TAP.near)
-let tapDown = null;                                  // where the last finger or mouse press began, and when it landed: the event's own time, or none of its own (a tool's), now
-document.addEventListener('pointerdown', e => { const now = performance.now(); tapDown = { x:+e.clientX || 0, y:+e.clientY || 0, at:e.timeStamp > 0 && e.timeStamp <= now ? e.timeStamp : now }; }, true);
+const TAP_LATE = 1000;                               // ms: as long as a slow phone may take to get round to a press
+/* When a press landed: the event's own time, but only one within the last TAP_LATE. An event with no time of its own (a tool's), or a phone whose
+   taps keep another clock than the page's, is taken as landing now: a clock that ran behind would have every press on a new screen read as one from
+   before it, and held for good. The Filter's guard asks this too (flTapEat, src/ui-menus.js). */
+function tapLanded(e) { const now = performance.now(), t = e.timeStamp; return t > now - TAP_LATE && t <= now ? t : now; }
+let tapDown = null;                                  // where the last finger or mouse press began, and when it landed
+document.addEventListener('pointerdown', e => { tapDown = { x:+e.clientX || 0, y:+e.clientY || 0, at:tapLanded(e) }; }, true);
 const TAP_LAYERS = '.screen, .modal, #home-main, #home-side, #home-step, #ts-team, [id^="hp-"], #cr-ask, #cr-hub, #md-skip, #md-replay-close, #demo-skip';   // what comes up in a screen's place or over it: Career's card and its hub back after an answer, the match's Skip intro where Kick Off was
 function tapMark() {                                // a press behind what has just come up: when, and where it began; none, no press
   const now = performance.now(), pad = typeof navPressing !== 'undefined' && navPressing;
@@ -47781,7 +47787,7 @@ function tapMark() {                                // a press behind what has j
   const ev = window.event, own = !!ev && ev.type === 'click' && careerTapN === careerClicks;   // still inside a tap's own click, however long its work has taken
   if (!pad && !finger && !own) return null;
   const mark = { at:now, seen:now, from:pad || !tapDown ? null : { x:tapDown.x, y:tapDown.y } };
-  if (typeof requestAnimationFrame === 'function' && requestAnimationFrame(() => setTimeout(() => { mark.seen = Math.max(now, performance.now() - TAP_DRAW); }, 0))) mark.seen = Infinity;   // held until it is drawn (the timer comes after that frame's drawing); no frame to come (a headless tool): from now
+  if (typeof requestAnimationFrame === 'function' && requestAnimationFrame(() => setTimeout(() => { mark.seen = Math.max(now, performance.now() - TAP_DRAW); }, 0))) mark.seen = now + TAP_UNSEEN;   // held until it is drawn (the timer comes after that frame's drawing); no frames at all (a headless tool): from now
   return mark;
 }
 function tapUp(el) {                                 // and what it is in: a step of the home is the whole home new (its Back and its tabs say new things)
@@ -51082,13 +51088,23 @@ function nativePutBack() {
   const extra = nativeApp.lateMore; nativeApp.lateMore = null;
   const bought = storeBought.slice();
   if (extra) nativePutMore(extra);                           // several players: their keys the web view lacks, then tryline.v1
-  try { localStorage.setItem(STORE, text); } catch (e) { /* storage refused: the game still takes the copy */ }
+  let kept = false;                                         // the copy read back from storage: a page loaded again would have it
+  try { localStorage.setItem(STORE, text); kept = localStorage.getItem(STORE) === text; } catch (e) { /* storage refused: the game still takes the copy */ }
   nativeApp.restored = true; nativeApp.mirrored = text; nativeApp.hold = false;
   restore(JSON.parse(text));                                 // over a fresh game, so nothing of another player's is left
   try { if (typeof playersBoot === 'function') playersBoot(); if (typeof playersSettled === 'function') playersSettled(); } catch (e) { /* settled at the next launch */ }
-  if (typeof hcLiveLoad === 'function') hcLiveLoad(); if (typeof clubLiveLoad === 'function') clubLiveLoad();        // a Head Coach Test the copy left under way is finished without you now, as at boot (start, src/boot.js): never left open to play again (the review, 21 Dec 2026)
   const more = bought.filter(id => !storeBought.includes(id));
   if (more.length) { storeBought.push(...more); save(); }
+  /* (25 Dec 2026) The game opened without the copy in the phone's own union, and went on in it until the next launch. In another language the page
+     loads again in the copy's, as after a choice on the Union card (langChoose), and what is left here is that start's to do, in its language; in
+     the same one the union's own wind and advice are all there is to put back. */
+  if (kept && unionOf(settings.union || unionDevice()).lang !== union().lang) {
+    if (typeof playersShown !== 'undefined' && playersShown && typeof playersQuiet === 'function') playersQuiet();   // Who's Playing? asked already this launch: not again
+    nativeFlush(1500).then(() => langReload());
+    return true;
+  }
+  unionSet(settings.union);
+  if (typeof hcLiveLoad === 'function') hcLiveLoad(); if (typeof clubLiveLoad === 'function') clubLiveLoad();        // a Head Coach Test the copy left under way is finished without you now, as at boot (start, src/boot.js): never left open to play again (the review, 21 Dec 2026)
   if (typeof players !== 'undefined' && players && players.list.length > 1 && typeof playersShown !== 'undefined' && !playersShown && typeof playersOpen === 'function') setTimeout(() => { if (!playersShown && !$('s-home').hidden && !playing()) playersOpen('start'); }, 0);   // the picker this launch never showed, now there are players to pick from
   return true;
 }
