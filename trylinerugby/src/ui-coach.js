@@ -342,6 +342,7 @@ function renderHcMan(m) {
   const hc = hcJob(), retired = !!m.retired, skillName = Object.fromEntries(careerSkills()), shirt = hkManShirt(m), young = !retired && !!hcYouthMan(hc, m.id);
   $('hn-eyebrow').textContent = T_('No. {0}##shirt', m.pos) + ' · ' + hkShirtName(m.pos) + ' · ' + T_('Age {0}', m.age) + (retired ? ' · ' + T_('Retired##a player who has stopped playing') : young ? ' · ' + T_('Under-20s') : '');
   $('hn-title').textContent = hcName(m);
+  $('hn-face').innerHTML = retired ? '' : squadFace(m, hkMe(hc), m.pos); squadFaces($('hn-face'));
   $('hn-rename').hidden = retired;
   const ovr = m.sk ? hcOverall(m) : null, chip = (lbl, v) => `<span class="hk-stat"><span class="lbl" data-fit="wrap">${lbl}</span><b data-fit>${v}</b></span>`;
   // the left column: his Overall, today's number and why, the counts (his fitness among them unless it is already a reason, with its
@@ -607,8 +608,9 @@ function hzSay0(m, n, S) {
 }
 function hzCard(m, n, S, me) {
   const cls = `hz-pl f${m.knock ? 3 : hkKids() ? 0 : clamp(m.fit, 0, 2)}`, star = (S.stars.get(n) || []).length ? hkStar : '', kick = S.s.k === m.id ? `<span class="hz-boot">${hkBoot}</span>` : '';
-  const inner = `${careerShirt(me, n)}<span class="hz-tags">${kick}${star}</span><span class="hz-rt">${hcRating(m, n)}</span><span class="hz-nm" data-hfit="11">${esc(hcName(m))}</span><span class="hz-marks">${hzFit(m)}${hkForm(m)}</span>${S.s.c === m.id ? `<span class="hk-arm hz-armb" aria-hidden="true">${T_('Captain')}</span>` : ''}`;
-  return `<button class="${cls}" data-id="${m.id}" data-n="${n}" aria-label="${esc(hzSay0(m, n, S))}"${hkKids() ? '' : ' aria-pressed="false"'}>${inner}</button>`;
+  const photo = SQUAD_SHEET.pitch && squadFacesOn();     // his photo in the shirt's place, his number on it; the shirt for children, as in the list
+  const inner = `${photo ? squadFace(m, me, n) + `<span class="hz-no" aria-hidden="true">${n}</span>` : careerShirt(me, n)}<span class="hz-tags">${kick}${star}</span><span class="hz-rt">${hcRating(m, n)}</span><span class="hz-nm" data-hfit="11">${esc(hcName(m))}</span><span class="hz-marks">${hzFit(m)}${hkForm(m)}</span>${S.s.c === m.id ? `<span class="hk-arm hz-armb" aria-hidden="true">${T_('Captain')}</span>` : ''}`;
+  return `<button class="${cls}${photo ? ' hz-face' : ''}" data-id="${m.id}" data-n="${n}" aria-label="${esc(hzSay0(m, n, S))}"${hkKids() ? '' : ' aria-pressed="false"'}>${inner}</button>`;
 }
 /* A club's partnerships (src/club-pairs.js), a link under the cards of the front row and of the half-backs with its word on it. None yet, none drawn. */
 function hzBonds(S) {
@@ -626,7 +628,7 @@ function renderHcSheet() {
   const own = !kids && !hc.sheet;                     // Pick For Me picks the seven for every Test (no seven of your own set): its button pressed
   $('hz-auto').setAttribute('aria-pressed', String(own)); $('hz-auto').classList.toggle('on', own);
   $('hz-pitch').innerHTML = S.men.xi.map((m, i) => (m ? hzCard(m, i + 1, S, me) : '')).join('') + hzBonds(S) + `<div class="hz-note" id="hz-note">${hzNoteHtml(S)}</div>`;
-  $('hz-pitch').setAttribute('aria-label', T_('Your Seven'));
+  $('hz-pitch').setAttribute('aria-label', T_('Your Seven')); squadFaces($('hz-pitch'));
   hzMarks(S);
   for (const id of hkFlash) { const el = hzCardOf(id), L = $('hz-blist'); if (!el) continue; el.classList.add('flash'); if (L.contains(el)) L.scrollTop = el.offsetTop - 4; }   // whoever came off in view on the bench
   hkFlash = [];
