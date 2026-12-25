@@ -651,6 +651,7 @@ body.desk .desk-only{display:block}
 .hc.two{max-width:min(340px,calc(50% - 140px))}
 .hc.two .hc-title{font-size:clamp(15px,2.6vw,22px)}   /* a narrow laptop window shrinks the title rather than run it under the tick */   /* two player: the scorebug's seat tags reach 116px either side of centre, so the limit is 12px short of them (Player 1 touched the tags at 683 wide) */
 .hc.s1{left:auto;right:calc(max(10px,env(safe-area-inset-right,0px)) + 52px);max-width:min(340px,calc(50% - 190px));border-left-color:var(--p2)}   /* 62px in from the right (the pause button): the same 12px gap to the tags (it reached FRA at 683 wide) */
+@media (max-width:660px){.hc.s1:not(.kick){top:calc(env(safe-area-inset-top,0px) + 56px);right:max(10px,env(safe-area-inset-right,0px));max-width:min(340px,calc(50% - 90px))}}   /* a small phone: no room for Player 2's words between the scorebug and the pause button, so his card stands under the button */
 .hc.badged .hc-rows{margin-top:7px}   /* keycap and pad badges stand 9px above their chips: room for them, off the rule line */
 .hc.kick{top:calc(7vh + 56px)}
 .hc.dim{opacity:.25}
