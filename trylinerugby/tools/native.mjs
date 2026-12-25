@@ -236,8 +236,8 @@ ok(JSON.parse(store.get(STORE)).seasonSerial === 4, 'the save is back in the web
     ok(full.loads === 0 && L.union() === 'FRA' && L.get() === 'fr', `with storage refused it is never loaded again without the copy: the words from here on are French (${full.loads}, ${L.get()})`);
     U.end(); delete D.settings().union; Object.assign(D.settings(), JSON.parse(was)); L.setUnion(); X.save(); await flush();
   }
-  // (25 Dec 2026, the review of that) what the load could lose, and what the copy could lose before it: a purchase where the copy had none; a load under
-  // Apple's sheet, or between a Skills Duel's turns; a load again and again; a copy that comes in a match and an app closed there; no room for the copy
+  // (25 Dec 2026, the review of that) what the load could lose, and what the copy could lose before it: a purchase where the copy had none; a load
+  // between a Skills Duel's turns; a load again and again; a copy that comes in a match and an app closed there; no room for the copy
   {
     const L = T.lang, was = JSON.stringify(D.settings()), put = globalThis.localStorage.setItem, UNREAD = 'tryline.native.unread', LATE = 'tryline.late', asked = () => JSON.parse(store.get(UNREAD) || '[]').includes(STORE);
     const copyOf = union => { D.settings().union = union; X.save(); const c = JSON.parse(store.get(STORE)); delete c.store; delete D.settings().union; L.setUnion(); return JSON.stringify(c); };
@@ -249,10 +249,8 @@ ok(JSON.parse(store.get(STORE)).seasonSerial === 4, 'the save is back in the web
       const d = await fresh(text); T.store.setBought(['tryline.full']); X.save(); await flush(); d.resolve({ value:text }); await flush();
       ok(loads === want && own(store.get(STORE)) === 'tryline.full' && own(prefs.get(STORE)) === 'tryline.full' && T.store.has('hard'), `a purchase made before a late copy ${name} that had none: kept, in the web view and in Preferences (${loads} loads, ${own(store.get(STORE))}, ${own(prefs.get(STORE))})`);
     }
-    { const d = await fresh(FR), sheet = deferred(), api = T.store.api(); T.store.setBackend({ ...api, buy:() => sheet.promise }); T.store.gate('hard', () => {}); const buying = T.store.buy('tryline.full'); await flush();
-      d.resolve({ value:FR }); await flush(); const under = [loads, !!N.state().late]; D.goHome(); await flush(); under.push(loads);
-      sheet.resolve({ ok:true, ids:['tryline.full'] }); await buying; await wait(600); await flush(); T.store.setBackend(null);
-      ok(under.join() === '0,true,0' && loads === 1 && own(store.get(STORE)) === 'tryline.full', `the copy comes while Apple's sheet is up: it waits, and goes back once the purchase has its answer, kept with it (${under}; then ${loads}, ${own(store.get(STORE))})`); }
+    { const d = await fresh(FR), P = JSON.stringify(T.profile.get()), old = JSON.stringify((c => { delete c.profile; delete c.coach; return c; })(JSON.parse(FR))); T.profile.set({ age:'mini', gender:null, look:null }); X.save(); await flush(); d.resolve({ value:old }); await flush();
+      ok(loads === 1 && store.get(STORE) === old && prefs.get(STORE) === FR, 'the age group given in the short game before it is not put into the save the page loads'); T.profile.set(JSON.parse(P)); }
     { const d = await fresh(FR); T.sduel.open(); T.sduel.begin(); d.resolve({ value:FR }); await flush(); const on = [loads, !!T.sduel.state()]; D.goHome(); await flush(); on.push(loads); T.sduel.leave(); await flush();
       ok(on.join() === '0,true,0' && loads === 1, `the copy comes in a Skills Duel, on Pass the Phone: it waits for the duel's end (${on}; then ${loads})`); }
     { const d = await fresh(FR); d.resolve({ value:FR }); await flush(); const one = loads; store.clear(); D.goHome(); L.setUnion(); const e = deferred(); getHold = e; N.boot(() => {}); await wait(60); e.resolve({ value:FR }); await flush();
