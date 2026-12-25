@@ -27,7 +27,7 @@ const mkOpens = job => (job.stage === 'tests' && clubGames(job) < clubMidAt(job)
 /* When the transfers are open, in a word or two for the tile (clubDeskHtml, src/ui-club.js). */
 function mkWhen(job) {
   const why = clubMarketWhy(job), on = !why || why === 'red';
-  return on ? (job.stage === 'close' ? T_('Open##the market') : T_('Open until Round {0}', clubMidRounds(job).shuts)) : why !== 'stage' ? T_('Shut##the market') : mkOpens(job) ? T_('Opens after Round {0}', mkOpens(job)) : T_('Opens in Summer');
+  return on ? (job.stage === 'close' ? T_('Open##the market') : T_('Until Round {0}', clubMidRounds(job).shuts)) : why !== 'stage' ? T_('Shut##the market') : mkOpens(job) ? T_('From Round {0}', clubMidRounds(job).from) : T_('Opens in Summer');
 }
 /* Why no transfers can be made, in a line; '' when they can. */
 function mkShutSay(why) {

@@ -2848,8 +2848,8 @@ LANG_WORDS.fr = {
   "Backs##the centre and wing, a filter":"Trois-quarts",
   "The transfer window opens at the season’s end.":"Le mercato ouvre à la fin de la saison.",
   "The transfer window opens after Round {0}.":"Le mercato ouvre après la journée {0}.",
-  "Opens after Round {0}":"Ouvre après la J{0}",
-  "Open until Round {0}":"Ouvert jusqu’à la J{0}",
+  "From Round {0}":"Dès la J{0}",
+  "Until Round {0}":"Jusqu’à la J{0}",
   "Opens in Summer":"Ouvre cet été",
   "The transfer window opens halfway through your first season here.":"Le mercato ouvre au milieu de ta première saison ici.",
   "The club is in the red: free agents only, and only to keep {0} players.":"Le club est dans le rouge : joueurs libres seulement, et seulement pour garder {0} joueurs.",
@@ -5687,8 +5687,8 @@ LANG_WORDS.es = {
   "Backs##the centre and wing, a filter":"Tres cuartos",
   "The transfer window opens at the season’s end.":"El mercado de fichajes abre al final de la temporada.",
   "The transfer window opens after Round {0}.":"El mercado de fichajes abre después de la jornada {0}.",
-  "Opens after Round {0}":"Abre tras la J{0}",
-  "Open until Round {0}":"Abierto hasta la J{0}",
+  "From Round {0}":"Desde la J{0}",
+  "Until Round {0}":"Hasta la J{0}",
   "Opens in Summer":"Abre en verano",
   "The transfer window opens halfway through your first season here.":"El mercado de fichajes abre a mitad de tu primera temporada aquí.",
   "The club is in the red: free agents only, and only to keep {0} players.":"El club está en números rojos: solo libres, y solo para mantener {0} jugadores.",
@@ -8526,8 +8526,8 @@ LANG_WORDS.it = {
   "Backs##the centre and wing, a filter":"Trequarti",
   "The transfer window opens at the season’s end.":"Il mercato apre a fine stagione.",
   "The transfer window opens after Round {0}.":"Il mercato apre dopo la giornata {0}.",
-  "Opens after Round {0}":"Apre dopo la {0}ª",
-  "Open until Round {0}":"Aperto fino alla {0}ª",
+  "From Round {0}":"Dalla {0}ª",
+  "Until Round {0}":"Fino alla {0}ª",
   "Opens in Summer":"Apre in estate",
   "The transfer window opens halfway through your first season here.":"Il mercato apre a metà della tua prima stagione qui.",
   "The club is in the red: free agents only, and only to keep {0} players.":"Il club è in rosso: solo svincolati, e solo per tenere {0} giocatori.",
@@ -11365,8 +11365,8 @@ LANG_WORDS.ja = {
   "Backs##the centre and wing, a filter":"BK",
   "The transfer window opens at the season’s end.":"移籍市場はシーズン終了後に開きます。",
   "The transfer window opens after Round {0}.":"移籍市場は第{0}節のあとに開きます。",
-  "Opens after Round {0}":"第{0}節のあとに開く",
-  "Open until Round {0}":"第{0}節まで受付",
+  "From Round {0}":"第{0}節から",
+  "Until Round {0}":"第{0}節まで",
   "Opens in Summer":"夏に開く",
   "The transfer window opens halfway through your first season here.":"移籍市場はここでの最初のシーズンの中盤に開きます。",
   "The club is in the red: free agents only, and only to keep {0} players.":"クラブは赤字です。{0}人を保つためのフリー選手だけ獲得できます。",
@@ -25365,8 +25365,8 @@ function clubWindow(job) {
   return g >= a && g < b ? 'mid' : '';
 }
 const clubSignings = job => (job.stage === 'close' ? CLUBT.signings : CLUBT.mid.signings);
-/* The rounds the halfway window opens after and shuts after, as the table numbers them, for the words. */
-function clubMidRounds(job) { const G = clubYourGames(job), [a, b] = clubMidAt(job), r = q => (G[q - 1] ? G[q - 1].r + 1 : 0); return { opens:r(a), shuts:r(b) }; }
+/* The rounds the halfway window opens after, is first open for and shuts after, as the table numbers them, for the words. */
+function clubMidRounds(job) { const G = clubYourGames(job), [a, b] = clubMidAt(job), r = q => (G[q - 1] ? G[q - 1].r + 1 : 0); return { opens:r(a), from:r(a + 1), shuts:r(b) }; }
 /* Why the market is shut, or '' when it is open: 'none' (no money: Minis, Kids), 'stage' (no window open), 'new' (a club just taken,
    waiting for its first season), 'red' (the full game, the money below nothing: free agents to keep 14 only). */
 function clubMarketWhy(job) {
@@ -50872,7 +50872,7 @@ const mkOpens = job => (job.stage === 'tests' && clubGames(job) < clubMidAt(job)
 /* When the transfers are open, in a word or two for the tile (clubDeskHtml, src/ui-club.js). */
 function mkWhen(job) {
   const why = clubMarketWhy(job), on = !why || why === 'red';
-  return on ? (job.stage === 'close' ? T_('Open##the market') : T_('Open until Round {0}', clubMidRounds(job).shuts)) : why !== 'stage' ? T_('Shut##the market') : mkOpens(job) ? T_('Opens after Round {0}', mkOpens(job)) : T_('Opens in Summer');
+  return on ? (job.stage === 'close' ? T_('Open##the market') : T_('Until Round {0}', clubMidRounds(job).shuts)) : why !== 'stage' ? T_('Shut##the market') : mkOpens(job) ? T_('From Round {0}', clubMidRounds(job).from) : T_('Opens in Summer');
 }
 /* Why no transfers can be made, in a line; '' when they can. */
 function mkShutSay(why) {

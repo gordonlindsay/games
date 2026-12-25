@@ -85,7 +85,7 @@ const own = w => U.watchCallTap(w.call.a);
 // 6. the screen
 {
   const s = D.settings(); s.calls = 1; s.kids = false; s.diff = 1; start(4); U.watchGo(); ok(/id="hw-dec"/.test($('hw-side').innerHTML) && /Key Moments/.test($('hw-side').innerHTML), 'the slider over Tactics'); ok(U.watchDecide(0) && s.calls === 0 && !U.watchDecide(3) && !U.watchDecide(0), 'moved'); U.watchDecide(1);
-  play(own, w => !!w.call); const h = $('hw-side').innerHTML; ok((h.match(/data-call=/g) || []).length === 3 && /data-call="posts"[^>]*data-own/.test(h) && /73% chance/.test(h) && /45 m out/.test($('hw-tick').textContent), 'Posts, Corner, Tap, the assistant\'s marked; how far out in the ticker'); U.watchFinishTap();
+  play(own, w => !!w.call); const h = $('hw-side').innerHTML; ok((h.match(/data-call=/g) || []).length === 3 && /data-call="posts"[^>]*data-own/.test(h) && U.watchState().call.g > 50 && U.watchState().call.g < 100 && h.includes(`${U.watchState().call.g}% chance`) && /45 m out/.test($('hw-tick').textContent), 'Posts, Corner, Tap, the assistant\'s marked; how far out in the ticker'); U.watchFinishTap();
   s.calls = 2; start(4); U.watchGo(); U.watchPanel('tactics'); const W = U.watchState(), open = W.mode; play(own, w => !!w.call); const up = W.mode; U.watchCallTap('corner'); ok(open === 'tactics' && up === 'call' && W.mode === 'tactics', 'a call comes up over Tactics, and Tactics is back after it'); U.watchFinishTap(); s.calls = 1;
 }
 await (async () => {

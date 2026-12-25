@@ -82,3 +82,5 @@ function clubSponsorsClean(job, c) {
   if (Object.keys(out).length) job.deals = out;
   const H = c.hag; if (H && typeof H === 'object' && H.y === job.year) { const q = { y:job.year }; for (const s of CLUB_SLOTS) for (let i = 0; i < 3; i++) { const h = H[s + i]; if (Array.isArray(h) && whole(h[0], 0, 2) && whole(h[1], -1, 1)) q[s + i] = [h[0], h[1]]; } if (Object.keys(q).length > 1) job.hag = q; }
 }
+/* What the sponsors signed bring for certain this season (in the close season, the one to come). */
+const clubSponsorSure = job => CLUB_SLOTS.reduce((a, s) => { const d = clubSponsorOf(job, s); return a + (d ? d.v : 0); }, 0);
