@@ -1037,7 +1037,9 @@ body:has(#m-pause.cam-preview:not([hidden])) :is(#controls,#b-pause,#banner,.hc,
 .hz-bond > span{position:relative;padding:1px 6px;border-radius:7px;background:var(--panel);border:1px solid var(--chalk-dim);color:var(--chalk);font:800 10px/9px var(--body);letter-spacing:.04em;white-space:nowrap}
 .hz-bond.b2::before{border-color:var(--fresh)}
 .hz-bond.b2 > span{background:var(--fresh);border-color:var(--fresh);color:var(--night)}
-.hz-bond.aside > span{position:absolute;left:25%;transform:translateX(-50%)}   /* between 1 and 2: the captain's word at 5 is under the middle */
+.hz-bond:is(.left,.right) > span{position:absolute;left:24%;transform:translateX(-50%)}   /* clear of the captain's word on the card under it */
+.hz-bond.right > span{left:80%}
+.hz-bond.right[data-k="f"] > span{left:85%}
 .hk-km .hz-bond.key{position:static;height:auto}
 .hz-bond.key::before{display:none}
 .hk-keylist li:has(.hz-bond){grid-column:1 / -1;grid-template-columns:minmax(64px,auto) minmax(0,1fr)}

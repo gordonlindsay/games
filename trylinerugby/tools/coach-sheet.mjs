@@ -632,7 +632,7 @@ await (async () => {
         const s = await now(page), id = s.list[1], to = s.xi[3], far = s.xi[6], g = await grass(page);   // the row pulled across to the pitch: sideways, so the list keeps still
         for (const [name, p] of [['the grass', g], ['another shirt', await centre(page, cardSel(page, far))], ['a bench card', await centre(page, cardSel(page, s.list[3]))]]) {
           await page.evaluate(() => { const X = window.__tryline, U = X.coach; U.sheetCancel(); if (U.sheetState().note && U.sheetState().note.undo) U.sheetUndo(); });
-          const a = { ...await centre(page, cardSel(page, id)), id:1 }, b = { ...await centre(page, cardSel(page, to)), id:1 }, q = { ...p, id:2 };
+          const a = { ...await row(page, id), id:1 }, b = { ...await centre(page, cardSel(page, to)), id:1 }, q = { ...p, id:2 };
           await T2('touchStart', a); for (let j = 1; j <= 4; j++) await T2('touchMove', { x:a.x + (b.x - a.x)*j/4, y:a.y + (b.y - a.y)*j/4, id:1 });
           await T2('touchStart', b, q); await T2('touchMove', b, { ...q, x:q.x + 14 }); await wait(30);
           const m1 = await now(page); await T2('touchMove', b); await wait(60); const m2 = await now(page);
@@ -745,7 +745,7 @@ await (async () => {
     // a double tap on the Key's Close: the second, on the card that comes up under the finger, picks nobody up; the same tap 600ms later
     // does, and its click reaches the window (its sound; tools/taps.mjs counts it) (the review of 22 Dec 2026: the press decided as it
     // lifted had stepped past the screens' one hold)
-    for (const touch of [true, false]) for (const [w, h] of [[844, 390]]) {   // where a bench card lies under the Close (tools/taps.mjs: every size)
+    for (const touch of [true, false]) for (const [w, h] of [[568, 320]]) {   // where one of the list's rows lies under the Close (tools/taps.mjs: every size)
       const o = await open(w, h, touch), { page } = o, who = `${w}x${h} ${touch ? 'a finger' : 'the mouse'}`;
       await page.evaluate(() => { window.__clicks = 0; addEventListener('click', () => { window.__clicks++; }); });
       await tapAt(o, await page.evaluate(() => { const b = document.getElementById('hz-key').getBoundingClientRect(); return { x:b.left + b.width/2, y:b.top + b.height/2 }; })); await wait(700);
