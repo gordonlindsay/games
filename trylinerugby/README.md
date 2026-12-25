@@ -2639,7 +2639,16 @@ apart from the tags (`call_*`, not `tag_*`), so the contact census's tag stream 
 
 **About half as many interceptions (25 Dec 2026).** The owner, after a game: "There's quite a lot of interceptions in the game I just played." `PICKS` (src/calls.js) times every man's chance to pick a pass off: by 0.52 for a person's side and 0.42 for the computer's, at every level, Kids to International, cups, club and nation matches, Two Player and AI v AI. So the levels keep their order, and `cpuIntercept` in the tables above is still each level's number before the cut. A person's side keeps a little more because it picks off twice what the computer does: with the same 0.45 for both it lost more than it gave back, and the computer scored more. Not cut: Block, whose Intercepted is your own timing in the close-up, and Skill Games. It draws nothing, so PICKS off (`PICKS='{"on":false}'`) plays draw for draw as before it, which is how every older pin still holds.
 
-PICKS_TABLE
+**Measured** (`node tools/calls.mjs --balance bot --picks`, and `casual`, `casualN`, `ai`; SEED 7, the same seeded matches with PICKS off then on; 2-minute halves, 4 for AI v AI). A match, yours / the CPU's (AI v AI: home / away), before then after:
+
+| | AI v AI, Normal (40) | Bot, Easy (80) | Bot, Normal (80) | Bot, Hard (80) | Casual adult, Easy (160) | Casual adult, Normal (160) |
+|---|---|---|---|---|---|---|
+| Interceptions | 9.65 / 9.82, 4.38 / 4.65 | 3.49 / 1.45, 1.79 / 0.68 | 4.59 / 2.34, 2.74 / 0.90 | 6.04 / 2.90, 3.49 / 1.18 | 3.64 / 1.97, 2.12 / 0.85 | 5.04 / 2.54, 2.94 / 1.16 |
+| **Both sides** | **19.48, 9.03** | **4.94, 2.46** | **6.92, 3.64** | **8.94, 4.66** | **5.61, 2.97** | **7.58, 4.11** |
+| Score | 6.1-5.3, 6.7-6.0 | 33.7-1.7, 34.5-1.6 | 25.7-3.2, 24.3-4.7 | 9.8-7.6, 10.0-9.8 | 17.8-2.6, 17.7-2.8 | 12.6-6.9, 11.9-6.6 |
+| Won (yours; AI v AI the home side's) | 48%, 50% | 100%, 99% | 95%, 90% | 54%, 51% | 90%, 91% | 64%, 62% |
+
+The casual adult's matches did not move: his wins and both scores are within the sampling error (2 to 4 points of wins). The scripted bot, who picks off far more than a person does, loses up to 5 points of wins (each figure ± 2 to 6), and the computer scores 1.5 to 2 points more against him on Normal and Hard. Nothing else was changed to answer that. International and Kids were not measured in whole matches; their chances are checked one pass at a time (section 6b).
 ### Kicking and the chase
 
 The owner, 2026-11-13: "When kicking and chasing down the ball as an attacker, they should have a boost as they have caught
