@@ -84,3 +84,5 @@ body.drill-demo .hc{display:none}
 #knob.lit::after{left:58%;top:42%;transform:rotate(-24deg)}
 .act.lit::after{transform:rotate(-14deg)}
 @media (orientation:landscape) and (max-height:420px){#drill-demo{padding:4px 10px 5px}#drill-demo span{font-size:15px}}
+
+/* drift probe */

@@ -32,6 +32,7 @@
 //  19. with TRYLINE_PLAYWRIGHT=1, in Chromium at 844x390 and 568x320 by touch: the Call to season 4 with both jobs, the page closed mid-Watch,
 //      double taps, Start Fresh to the next club, and Skip Ahead's eight switches whole in five languages
 // node tools/club-call.mjs       (VERBOSE=1 lists every check; N=seeds for the Instant bot, 400 by default: at 16 the median itself swung between 5 and 8, at 80 between 5 and 7; at 400 it is 5 or 6)
+import { langs } from './langs.mjs';
 import fs from 'node:fs';
 process.env.SEED ??= '7';
 const { T, reseed } = await import('./harness.mjs');
@@ -489,9 +490,11 @@ const away = { weeks:0, wrong:[], back:0, up:0, notes:0 };
 {
   const F = JSON.parse(fs.readFileSync(new URL('./fixtures/club3-main-saves.json', import.meta.url), 'utf8'));
   const load = s => { C.job = null; H.set(null); X.restore({ ...copy(s) }); };
-  const clubSame = (now, was, but = []) => { const a = copy(now), b = copy(was); for (const m of a.pool) { delete m.c; delete m.w; delete m.jn; delete m.g; } delete a.hist; delete a.skip.stops.deal; delete a.skip.stops.market;   // Club 5's switch, and Club 4's money and contracts, and Club 6's staff and ground (below), new to such a save: tools/club-money.mjs section 9, tools/club-works.mjs; the club's history: tools/club-history.mjs
+  const clubSame = (now, was, but = []) => { const a = copy(now), b = copy(was); for (const m of a.pool) { delete m.c; delete m.w; delete m.jn; delete m.g; } delete a.hist; delete a.talk.run; delete a.skip.stops.deal; delete a.skip.stops.market;   // Club 5's switch, and Club 4's money and contracts, and Club 6's staff and ground (below), new to such a save: tools/club-money.mjs section 9, tools/club-works.mjs; the club's history: tools/club-history.mjs
+    if (canon(a.scn) !== canon([Object.keys(a.mine).length, 0, 0, 0, 0])) return false;   // the scout's games: a save from before the halfway window has none, so it is filled as the scout there (level 1) all season (clubWorksOwn), and is left out below
     for (const k of ['uw', 'offered', 'funds', 'ledger', 'last', 'band', 'part', 'staff', 'ground', 'five', 'scn', ...but]) { delete a[k]; delete b[k]; } return canon(a) === canon(b); };
-  const natSame = (now, was) => { const a = copy(now), b = copy(was); delete a.world; if (a.report) delete a.report.world; for (const x of [a, b]) for (const m of x.pool) m.fit = 0; return canon(a) === canon(b); };   // moving rivals (Stage 6b) and fitness by starts in a row (the match-day sheet) came after main's save, and are those stages' own to check
+  const natSame = (now, was) => { const a = copy(now), b = copy(was); delete a.world; delete a.talk.run;   // results running (the owner, 25 Dec 2026): nothing until the next match
+    if (a.report) delete a.report.world; for (const x of [a, b]) for (const m of x.pool) m.fit = 0; return canon(a) === canon(b); };   // moving rivals (Stage 6b) and fitness by starts in a row (the match-day sheet) came after main's save, and are those stages' own to check
   load(F.club); ok(C.job && !H.get() && clubSame(C.job, F.club.club) && C.job.uw === 0 && !C.job.offered && !C.linked(), 'a club alone loads as it was, its Union Watch at 0');
   load(F.nation); ok(!C.job && H.get() && natSame(H.get(), F.nation.coach) && !C.linked() && H.get().report.up.length === 2, 'a nation alone loads as it was, its two promotions still picked');
   C.mode = false; ok(H.newYear() && H.get().year === 2, 'and starts its next year by itself');
@@ -799,7 +802,7 @@ await (async () => {
     ok(await on() === 's-club-end' && /Squad Day/i.test(await page.locator('#cv-go').textContent()) && await tap('#cv-go') === 's-club-paper' && await tap('#cp-go') === 's-club' && /Squad Day/i.test(await page.locator('#cb-title').textContent()), at + 'the season\'s end: Continue says Squad Day, and brings it after the paper');
     // Skip Ahead's two choices with both jobs, whole and on the screen in every language
     const tongue = async lang => { await page.evaluate(l => { const T = window.__tryline; T.debug.settings().union = { en:'ENG', fr:'FRA', es:'ESP', it:'ITA', ja:'JPN' }[l]; T.teams.save(); }, lang); await load(); };   // the game opened again in it: the page's own words are put into a language as it loads
-    for (const lang of ['en', 'fr', 'es', 'it', 'ja']) {
+    for (const lang of langs(['en', 'fr', 'es', 'it', 'ja'])) {
       await tongue(lang); await page.evaluate(() => window.__tryline.club.hubOpen());
       const there = await tap('#cb-skip'), r = await page.evaluate(() => {
         const s = document.getElementById('s-coach-skip'), bs = [...s.querySelectorAll('.hf-opt')], cut = b => b.scrollWidth > b.clientWidth + 1 || b.scrollHeight > b.clientHeight + 1 || [...b.querySelectorAll('span')].some(x => x.scrollWidth > x.clientWidth + 1);

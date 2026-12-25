@@ -11,6 +11,7 @@
 //   9. the screens, headless: every row, a dash for what is not set yet, no fees on Kids, no nation's hub opening the paper
 //  10. the screens by touch, controller and keyboard at 844x390, 667x375 and 568x320 in five languages (TRYLINE_PLAYWRIGHT=1; NO_BROWSER=1 skips it)
 // node tools/club-history.mjs      (VERBOSE=1 lists every check; SHOTS=dir keeps screenshots)
+import { langs } from './langs.mjs';
 import fs from 'node:fs';
 process.env.SEED ??= '7';
 const { T } = await import('./harness.mjs');
@@ -103,6 +104,8 @@ for (const seed of [5, 23, 61]) {
   ok(up('s-club-paper') && n && n.year === o.year && n.place === o.place && n.n === o.n, `Continue: the paper, ${n.place} of ${n.n}`);
   ok(n.top && n.top.n > 0 && text('cp-paper').includes(n.top.s) && text('cp-paper').includes('Finish') === (n.say === 'place'), 'it names the top player and the finish');
   j = reload(); show(); ok(up('s-club-paper') && canon(C.hist(j).news) === canon(n), 'closed and opened again: still there, word for word');
+  { const m = j.pool.find(q => q.id === n.top.id), f = H.squadFaceOf(m || { id:n.top.id }, j), P = C.paperPhoto(j); ok(n.top.id && P.cell === f.cell && P.look.hair === f.hair, 'his photo is the one on the team sheet'); }   // the review of 25 Dec 2026: the paper had another man
+  { const age = T.profile.get().age, pic = () => { C.paperOpen(); return $('cp-paper').innerHTML.includes('<canvas'); }, adult = pic(), at = v => { T.profile.get().age = v; const r = pic(); T.profile.get().age = age; return r; }, junior = at('junior'), mini = at('mini'); const d = settings.diff; settings.kids = true; settings.diff = 0; const kids = pic(); settings.kids = false; settings.diff = d; C.paperOpen(); ok(adult && !junior && !mini && !kids, "an adult's photo for adults alone: the shirt on Juniors, Minis and Kids"); }
   C.paperGo(); ok(up('s-coach-close') && !C.hist(j).news, 'Continue: the close season'); show(); ok(up('s-coach-close') && !up('s-club-paper'), 'once only'); j = reload(); show(); ok(!up('s-club-paper'), 'after a reload too');
   j = summer(5); C.newSeason(); ok(!C.hist(j).news, 'a paper never opened goes with the summer');
   j = season(fresh(5)); const r = C.skip('season', OFF); j.board.strikes = 0; if (j.stage === 'done') C.advance(); C.newSeason(); C.skip(2, OFF); { let met = 0; for (let s = 5; s < 30 && !met; s++) { const w = fresh(s); w.board.strikes = 0; C.skip(3, { ...OFF, move:true }); if (w.stage === 'close') { met++; ok(!C.hist(w).news && C.hist(w).fin, 'a skip stopped at a close season: its card told it, no paper waiting'); } } ok(met === 1, 'such a skip found'); }
@@ -178,7 +181,7 @@ if (!process.env.NO_BROWSER) {
     const FULL = `const T = window.__tryline, C = T.club, H = T.coach; T.debug.goHome(); H.set(null); C.job = null; T.profile.get().age = 'adult'; const j = C.start({ union:'ENG', county:'SUR', seed:5, id:C.offersAt(C.floorFor({ union:'ENG', county:'SUR' }), 5)[0], made:{ name:'Ashgrove Vale', id:'AGV', kit:'#2050b0', trim:'#f2efe6', design:'plain' } }); C.mode = true; while (j.stage === 'tests') H.sim(); j.board.strikes = 0; C.advance();
       const h = C.hist(j), long = j.chain.map((x, i) => i).sort((a, b) => T.lang.T(j.chain[b].name || '').length - T.lang.T(j.chain[a].name || '').length)[0], who = ['Moengangongo', 'Featherstone', 'Rowbotham']; for (const k of ['games', 'tries', 'tackles', 'goals']) h.p[k] = { id:0, s:who[0], n:1204, y:12 }; h.win = { us:104, them:10, y:12 }; h.run = { now:0, n:21, y:12 }; h.fin = { k:j.chain[long].k, i:long, place:10, n:11, y:12 }; h.paid = { n:128400, y:9 }; h.got = { n:128400, y:9 };
       h.hall = [1, 2, 3, 4, 5, 6, 7].flatMap(pos => who.map((s, i) => ({ s, pos, g:204 - i, v:900 - i }))); h.news = { year:12, place:10, n:11, say:'place', top:{ s:who[0], pos:6, of:'goals', n:104 }, rec:{ k:'run', n:21 }, left:{ s:who[0], g:204 } }; T.teams.save();`;
-    const LANGS = { en:'ENG', fr:'FRA', es:'ESP', it:'ITA', ja:'JPN' };
+    const LANGS = langs({ en:'ENG', fr:'FRA', es:'ESP', it:'ITA', ja:'JPN' });
     await Promise.all([[844, 390], [667, 375], [568, 320]].map(async ([w, h]) => {
       const ctx = await browser.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:1, isMobile:true, hasTouch:true, serviceWorkers:'block' }), page = await ctx.newPage(), errors = [], at = `${w}x${h}: `; page.on('pageerror', e => errors.push(e.message));
       await page.addInitScript(s => { if (!localStorage.getItem('tryline.v1')) localStorage.setItem('tryline.v1', JSON.stringify(s)); }, { settings:{ union:'ENG', tut:['past', 'pass', 'tackle', 'block', 'scrum', 'lineout', 'goal', 'drop'], coach:false, played:9 } });

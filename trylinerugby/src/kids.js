@@ -82,7 +82,7 @@ function kidsNext(r, score, tries, h = 0) {                // the rating after a
   return Math.round(clamp(r + kidsStep(score, tries, h), 0, 1)*1000)/1000;
 }
 function kidsAdapt() {                                     // full time in a Kids match: the rating moves once, and is saved
-  if (!M || !M.kids || M.kidsDone || !M.over || practice || M.auto || M.demo || M.two || M.careerPro) return null;   // a My Player career match: the computer played his side, so it says nothing of the child's level
+  if (!M || !M.kids || M.kidsDone || !M.over || practice || M.auto || M.demo || M.two || M.careerPro || M.skipped) return null;   // skipped to full time (src/skip-time.js), as in a My Player career match: the computer played his side, so it says nothing of the child's level
   const h = isHuman(0) ? 0 : 1;
   M.kidsDone = true;
   settings.kidsR = kidsNext(M.kidsR, M.score, M.tries, h);

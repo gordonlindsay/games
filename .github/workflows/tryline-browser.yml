@@ -1,0 +1,96 @@
+# The browser halves of the checks, dealt out to a dozen machines side by side. tryline-ios.yml's gameplay jobs run every suite without a browser.
+# On a pull request they draw the game in English alone (the owner, 25 Dec 2026: "focus on English. We can run heavy rebuild for other languages
+# once the game is fully ready"). Run by hand (Actions, Tryline browser checks, Run workflow) they draw it in all five languages, every phrase
+# must have its French, Spanish, Italian and Japanese lines, and every screen is walked in each: do that before a release.
+name: Tryline browser checks
+
+on:
+  pull_request:
+    paths:
+      - 'trylinerugby/index.html'
+      - 'trylinerugby/*.css'
+      - 'trylinerugby/assets/**'
+      - 'trylinerugby/fonts/**'
+      - 'trylinerugby/src/**'
+      - 'trylinerugby/tools/**'
+      - '.github/workflows/tryline-browser.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tryline-browser-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  suites:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      ALL_LANGS: ${{ github.event_name == 'workflow_dispatch' && '1' || '' }}   # tools/langs.mjs
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: 'browser: transfers', suites: 'club-market club-seen' }
+          - { name: 'browser: ground and sponsors', suites: 'club-works club-sponsors club-tickets club-ask' }
+          - { name: 'browser: both jobs', suites: 'club-call club-pairs left-card' }
+          - { name: 'browser: club money', suites: 'club-money club-season club-deals club-history' }
+          - { name: 'browser: team sheet', suites: 'coach-sheet coach-talks' }
+          - { name: 'browser: watch', suites: 'coach-watch coach-calls coach-youth skip-time' }
+          - { name: 'browser: coach and career', suites: 'coach career career-season' }
+          - { name: 'browser: home (1)', suites: 'home:1/2 players' }
+          - { name: 'browser: home (2)', suites: 'home:2/2 locker howto offline-ui links cups world' }
+          - { name: 'browser: team picker (1)', suites: 'picker:1/2' }
+          - { name: 'browser: team picker (2)', suites: 'picker:2/2 profile' }
+          - { name: 'browser: match', suites: 'calls maul kits stick results-game ground-3d' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install the browser
+        run: |
+          npm install --prefix "$RUNNER_TEMP/shots" --no-audit --no-fund playwright@1.59.1
+          "$RUNNER_TEMP/shots/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Run them, their browser parts too
+        working-directory: trylinerugby
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/shots/node_modules" TRYLINE_PLAYWRIGHT=1
+          failed=0
+          for entry in ${{ matrix.suites }}; do   # home:1/2, the first of a long suite's two parts
+            suite=${entry%%:*}; part=${entry#"$suite"}; export SUITE_PART=${part#:}
+            start=$SECONDS; log="$RUNNER_TEMP/$suite.log"; result=PASS
+            node "tools/$suite.mjs" > "$log" 2>&1 || result=FAIL
+            # a suite that found no browser passes on what is left: here that is a failure
+            if grep -Eqi 'skip(ped)? the browser|Playwright is not installed|Chromium would not start' "$log"; then result='FAIL (no browser)'; fi
+            echo "$result $entry ($((SECONDS - start))s) · $(tail -1 "$log" | cut -c1-200)"
+            if [ "$result" != PASS ]; then failed=1; echo "::group::$suite"; cat "$log"; echo '::endgroup::'; fi
+          done
+          exit $failed
+
+  languages:
+    if: github.event_name == 'workflow_dispatch'   # about 25 minutes each
+    name: 'every screen: ${{ matrix.lang }}'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: [fr, es, it, ja, xx]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install the browser
+        run: |
+          npm install --prefix "$RUNNER_TEMP/shots" --no-audit --no-fund playwright@1.59.1
+          "$RUNNER_TEMP/shots/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Every phrase has its lines, and every screen walked in it, against English
+        working-directory: trylinerugby
+        run: |
+          ALL_LANGS=1 node tools/lang.mjs
+          NODE_PATH="$RUNNER_TEMP/shots/node_modules" node tools/lang-screens.mjs --lang ${{ matrix.lang }}

@@ -191,6 +191,7 @@ function clubAhead(job) {
 function clubRecordGame(job, f, res) {
   clubMoneyGame(job, f);                               // the gate, the boards and a share of the costs, the crowd as the game kicked off (src/club-money.js)
   clubRecord(job, f.round, res);
+  if ((f.home === 0 ? res.hs - res.as : res.as - res.hs) > 0) clubSponsorWin(job);   // a sponsor's win bonus
   job.round = f.round + 1;                             // the next game's call-ups are worked out after its knocks (hcRecord)
   clubScoutTick(job); clubSitesTick(job); clubMidOpen(job);   // the scout's games, what is built by now, and the halfway window if this game brings it (the owner, 25 Dec 2026)
 }
@@ -290,9 +291,9 @@ function clubAdvance() {
   clubMidShut(job);                                    // the halfway window's signings and sales on the other clubs' strength, whoever coaches there next
   if (out.verdict === 'sack') {
     job.jobs = [...(job.jobs || []), { id:was, name:clubTeam(job, was).name, from:job.from || 1, to:out.year, why:'sack' }].slice(-CLUBJ.jobs);
-    job.offers = clubSackOffers(job); job.stage = 'sacked'; job.report = { year:out.year, retired:[], academy:[] }; clubWorksOver(job);
+    job.offers = clubSackOffers(job); job.stage = 'sacked'; job.report = { year:out.year, retired:[], academy:[] }; clubWorksOver(job); clubEventsOver(job);
   } else {                                             // the players' year, then the contracts that have run out, the assistant's choices ready
-    clubYearEnd(job); clubWorksEnd(job); clubHistPaper(job); clubContractsOpen(job);
+    clubYearEnd(job); clubWorksEnd(job); clubEventsOver(job); clubHistPaper(job); clubContractsOpen(job);
     if (typeof clubCallCheck === 'function') clubCallCheck(job, out);   // the Call, at 100 (src/club-call.js)
   }
   hcLast = null;

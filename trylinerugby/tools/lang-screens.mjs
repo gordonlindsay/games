@@ -633,12 +633,12 @@ function pageScenes(T, H) {
       const HC = T.coach;
       home(); click('b-manage'); await cap('manage', 's-manage'); click('mg-nation'); await cap('new', 's-coach-new');   // Manage's choice first (Club 2) click($('hk-cat').children[1]); await cap('new-women', 's-coach-new'); click($('hk-cat').children[0]);
       click('hk-go'); await cap('hub', 's-coach'); click('hk-play'); await cap('squad-day', 's-coach-squad'); click('hq-go'); await cap('hub-tests', 's-coach');
-      // the match-day sheet (22 Dec 2026): idle; a player picked up, the places lit and the tray; a bench player compared; the goal kicker's
-      // chooser; a swap's note with Undo; Pick For Me's answer
+      // the match-day sheet (22 Dec 2026; the panel, 25 Dec 2026): the bench; a starter shown, with who could come in; the two side by side; a
+      // swap of shirts; a bench player and where he could play; the goal kicker's chooser; a change's note with Undo; Pick For Me's answer
       click('hk-play'); await cap('sheet', 's-coach-sheet');
       { const sh = HC.sheet(HC.get()), b = HC.bench(HC.get())[0].id;
-        HC.sheetTap(sh.xi[5]); await cap('sheet-picked', 's-coach-sheet'); HC.sheetTap(b); await cap('sheet-swapped', 'hz-note');
-        HC.sheetTap(b); await cap('sheet-compare', 'hz-tray'); HC.sheetCancel(); HC.sheetLead('k'); await cap('sheet-kicker', 's-coach-sheet'); HC.sheetCancel();
+        HC.sheetTap(sh.xi[5]); await cap('sheet-picked', 's-coach-sheet'); HC.sheetTap(b); await cap('sheet-beside', 'hz-panel'); HC.sheetRow(sh.xi[3]); await cap('sheet-swap', 'hz-panel'); HC.sheetRow(b); HC.sheetGo(); await cap('sheet-swapped', 'hz-note');
+        HC.sheetTap(b); await cap('sheet-compare', 'hz-panel'); HC.sheetCancel(); HC.sheetCancel(); HC.sheetLead('k'); await cap('sheet-kicker', 's-coach-sheet'); HC.sheetCancel();
         click('hz-auto'); await cap('sheet-auto', 'hz-note'); }
       click('hz-sim'); await cap('result', 's-coach-result'); click('hr-go'); click('hk-table'); await cap('table', 's-coach-table');
       HC.squadOpen('view'); click(all('#hq-cols [data-id]')[0]); await cap('man', 's-coach-player');
@@ -704,13 +704,19 @@ function pageScenes(T, H) {
        with From Your Coaching; and (Stage 6b) the close season's Rivals, each kind of line */
     'head-coach-talks': async () => {
       const HC = T.coach, M = () => T.M;
-      HC.end(); HC.start({ nat:'ENG', cat:'men', seed:5 }); HC.announce(); HC.sheetOpen(); click('hz-play');
-      M().score = [5, 12]; M().tries = [1, 2]; T.arcade.endHalf(); await cap('half-talk', ['m-break', 'br-talk']);
-      click('br-tk-demand'); await cap('half-talk-said', ['m-break', 'br-talk-said']);
-      click('br-go'); M().half = 2; M().score = [19, 17]; M().tries = [3, 3]; T.arcade.endHalf(); click('br-go');
-      await cap('full-talk', ['s-coach-result', 'hr-talk']);
-      click(all('#hr-talk [data-say="word"]')[0]); await cap('full-talk-word', ['s-coach-result', 'hr-talk']);
-      click(all('#hr-talk [data-word]')[0]); await cap('full-talk-said', ['s-coach-result', 'hr-talk']);
+      HC.end(); HC.start({ nat:'ENG', cat:'men', seed:5 }); HC.announce(); HC.sheetOpen(); click('hz-play'); H.frames(4);   // a match drawn before its whistle, as every one is: its buttons' words are fitted as they are first drawn
+      M().score = [5, 12]; M().tries = [1, 2]; T.arcade.endHalf(); await cap('half-talk', ['m-talk', 'tk-side']);
+      HC.talkTap('demand'); await cap('half-talk-said', ['m-talk', 'tk-go']); HC.talkDone();
+      click('br-go'); M().hc.ht = [5, 19]; M().half = 2; M().score = [19, 17]; M().tries = [3, 3]; T.arcade.endHalf(); click('br-go');
+      await cap('full-talk', ['m-talk', 'tk-side']);
+      HC.talkTap('word'); await cap('full-talk-word', ['m-talk', 'tk-side']);
+      HC.talkWord(HC.last().talk.xi[0]); await cap('full-talk-said', ['m-talk', 'tk-go']); HC.talkDone();
+      // every scene, and every way each talk lands, at its longest (the owner, 25 Dec 2026): the question's words change with the match
+      const me = T.teams.NATIONS.find(n => n.id === 'NZL'), opp = T.teams.NATIONS.find(n => n.id === 'RSA'), big = o => HC.talkAsk({ half:true, score:[7, 28], seed:1, me, opp, men:['Moengangongo'], give:id => o(id), ...o.more });
+      const longest = L => L.reduce((a, b) => (T.lang.T(b).length > T.lang.T(a).length ? b : a)), scenes = longest([...Object.values(HC.HALF_SCENES), ...Object.values(HC.FULL_SCENES)].flat());
+      big(id => ({ id, out:-1, twice:true, d:-0.5, kind:'half' })); HC.talkUp().scene = scenes; HC.talkDraw(); await cap('talk-longest', ['m-talk', 'tk-side']);
+      const room = Object.entries(HC.TALK_ROOM).filter(([k]) => HC.HALF[k]).flatMap(([k, l]) => l.flatMap((xs, i) => xs.map((x, n) => [k, i, x, n]))), top = longest(room.map(x => x[2])), [k, i, , nth] = room.find(x => x[2] === top);
+      HC.talkShut(); big(id => ({ id, out:1 - i, twice:true, d:(1 - i)/2, kind:'half' })); HC.talkUp().nth = nth; HC.talkTap(k); await cap('talk-longest-said', ['m-talk', 'tk-go']); HC.talkShut();
       click('hr-go');
       for (let g = 0; g < 200 && HC.get().stage !== 'close'; g++) { const j = HC.get(); if (j.stage === 'squad') HC.announce(); else if (j.stage === 'tests') HC.sim('play'); else HC.advance(); }   // the year under Play: the coaching's part shows
       HC.hub(); await cap('close-review', 's-coach-close');
@@ -778,8 +784,8 @@ function pageScenes(T, H) {
       click(all('#cw-clubs [data-id="own"]')[0]); $('cw-name').value = 'Ashgrove Vale'; $('cw-name').dispatchEvent(new Event('input')); await cap('own', 's-club-new'); click('cw-back');
       click('cw-go'); await cap('hub', 's-club');
       click('cb-play'); await cap('sheet', 's-coach-sheet');
-      // the match-day sheet at a club (23 Dec 2026): the bench's second page, a starter picked up with the bench best fit first, the Key
-      click('hz-next'); await cap('sheet-page', 'hz-bench'); HC.sheetTap(HC.sheet(CL.job).xi[4]); await cap('sheet-picked', 's-coach-sheet'); HC.sheetCancel(); click('hz-key'); await cap('sheet-key', 'm-hkey'); click('hk-keyclose');
+      // the match-day sheet at a club (23 Dec 2026): a starter shown with who could come in, one of them away with the national side beside him, the Key
+      HC.sheetTap(HC.sheet(CL.job).xi[4]); await cap('sheet-picked', 's-coach-sheet'); { const j = CL.job, was = j.squad.slice(), off = HC.bench(j)[2].id; j.squad = was.filter(id => id !== off); HC.sheetRow(off); await cap('sheet-called', 'hz-panel'); j.squad = was; } HC.sheetCancel(); HC.sheetCancel(); click('hz-key'); await cap('sheet-key', 'm-hkey'); click('hk-keyclose');
       click('hz-sim'); await cap('result', 's-coach-result'); click('hr-go');
       // your seven carried from the last game, a knock in it covered; then Pick For Me's again
       { const j = CL.job, k0 = HC.HC.knock; HC.HC.knock = 0; HC.swapMen(HC.bench(j)[6].id, HC.sheet(j).xi[3]); HC.sim(); HC.HC.knock = k0; const m = HC.man(j, HC.sheet(j).xi[1]); m.knock = true; HC.carry(j); HC.sheetOpen(); await cap('sheet-carried', 'hz-note'); m.knock = false; HC.auto(); CL.hubOpen(); }
@@ -823,7 +829,7 @@ function pageScenes(T, H) {
       CL.hubOpen(); await cap('hub-squad-day', 's-club'); click('cb-play'); await cap('squad-day', 's-coach-squad'); click('hq-go'); await cap('hub-test', 's-club');
       click('cb-play'); await cap('sheet-test', 's-coach-sheet'); click('hz-sim'); await cap('result-week', 's-coach-result'); click('hr-go');
       for (let g = 0; g < 60 && !CL.nationDue() && j.stage === 'tests'; g++) HC.sim();
-      CL.hubOpen(); st().calls = 0; click('cb-play'); click('hz-watch'); for (let i = 0; i < 4000 && HC.watchState() && HC.watchState().mode !== 'half'; i++) HC.watchFrame(0.5); click('hw-go'); click('hw-finish'); await cap('watched-week', ['s-coach-result', 'hr-talk']); click('hr-go');
+      CL.hubOpen(); st().calls = 0; click('cb-play'); click('hz-watch'); for (let i = 0; i < 4000 && HC.watchState() && HC.watchState().mode !== 'half'; i++) HC.watchFrame(0.5); click('hw-go'); click('hw-finish'); HC.talkShut(); await cap('watched-week', ['s-coach-result', 'hr-go']); click('hr-go');
       CL.mode = true; const keep = j.squad.slice(); j.squad = j.squad.filter(id => !j.pool.slice(0, 2).some(m => m.id === id)); HC.squadOpen(); await cap('called-up', 's-coach-squad'); click('hq-back');
       { const m = j.pool.find(x => j.squad.includes(x.id)), was = { ...m }; m.knock = 1; m.form = 1; m.caps = 0; HC.squadOpen(); await cap('knocked', 's-coach-squad'); for (const k of Object.keys(m)) if (!(k in was)) delete m[k]; Object.assign(m, was); }   // the word beside the form and the stars: the widest a row gets
       j.squad = keep; click('hq-back');
@@ -853,19 +859,21 @@ function pageScenes(T, H) {
       HC.end(); HC.start({ nat:'ENG', cat:'men', seed:4 }); HC.announce(); HC.watchGo(); st().calls = 1; for (let i = 0; i < 4000 && !HC.watchState().call; i++) HC.watchFrame(0.25); await cap('penalty-call', ['s-coach-watch', 'hw-side']); HC.watchCallTap('tap'); HC.watchFinishTap(); st().calls = 0;   // the rest with nothing asked
       HC.end(); HC.start({ nat:'ENG', cat:'men', seed:5 }); HC.announce(); HC.sheetOpen(); $('hz-acts').scrollIntoView({ block:'end' }); await cap('sheet', ['s-coach-sheet', 'hz-watch']);
       click('hz-watch'); for (let i = 0; i < 40; i++) HC.watchFrame(0.5); await cap('watching', ['s-coach-watch', 'hw-tac']);
+      { const W = HC.watchState(), all3 = [...Object.values(HC.LIVE).flat().map(p => T.lang.T(p, 'New Zealand No. 5')), ...Object.values(HC.HINTS).flatMap(x => Object.values(x)).flat().map(p => T.lang.T(p, 'Moengangongo'))]; W.said = all3.reduce((a, b) => (b.length > a.length ? b : a)); $('hw-tick').textContent = W.said; await cap('live-longest', ['s-coach-watch', 'hw-tick']); }
+      for (let i = 0; i < 4000 && !(HC.watchState().flash > 0); i++) HC.watchFrame(0.1); HC.watchState().flash = 1e6; $('hw-flash').style.animation = 'none'; $('hw-side').style.visibility = 'hidden'; await cap('try-flash', ['s-coach-watch', 'hw-flash']); $('hw-side').style.visibility = ''; HC.watchState().flash = 0.01; HC.watchFrame(0.1);
       HC.watchSpeed(); await cap('speed-normal', 'hw-speed'); HC.watchSpeed(); await cap('speed-fast', 'hw-speed'); HC.watchSpeed();
       click('hw-tac'); await cap('tactics', ['s-coach-watch', 'hw-back']);
       click(all('#hw-side [data-plan="wide"]')[0]); await cap('tactics-changed', 'hw-said');
       click(all('#hw-side [data-plan="direct"]')[0]); click(all('#hw-side [data-plan="territory"]')[0]); await cap('tactics-refused', 'hw-said');
       click('hw-back'); click(all('#hw-side [data-unit]')[1]); await cap('unit', ['s-coach-watch', 'hw-back']); click('hw-back');
       click('hw-pause'); await cap('paused', 'hw-pause'); click('hw-pause');
-      to('half'); await cap('half-time', ['s-coach-watch', 'hw-chart']);
+      to('half'); await cap('half-talk', ['m-talk', 'tk-side']);
+      HC.talkTap('demand'); await cap('half-talk-said', ['m-talk', 'tk-go']); HC.talkDone(); await cap('half-time', ['s-coach-watch', 'hw-chart']);
       click('hw-tac'); await cap('half-tactics', ['s-coach-watch', 'hw-back']); click('hw-back');   // Tactics at the break: the break holds, Pause gone
-      click(all('#hw-side [data-talk]')[2]); await cap('half-talk-said', ['s-coach-watch', 'hw-go']);
       click('hw-go'); to('full'); await cap('full-time', ['s-coach-watch', 'hw-chart']);
-      click('hw-go'); await cap('result', ['s-coach-result', 'hr-talk']);
+      click('hw-go'); HC.talkShut(); await cap('result', ['s-coach-result', 'hr-go']);
       HC.end(); st().kids = true; st().diff = 0; HC.start({ nat:'ENG', cat:'men', seed:5 }); HC.announce(); HC.sheetOpen(); click('hz-watch'); for (let i = 0; i < 40; i++) HC.watchFrame(0.5);
-      await cap('kids-watching', 's-coach-watch'); to('half'); await cap('kids-half-time', ['s-coach-watch', 'hw-go']);
+      await cap('kids-watching', 's-coach-watch'); to('half'); HC.talkDone(); await cap('kids-half-time', ['s-coach-watch', 'hw-go']);
       st().kids = false; st().diff = 1; st().calls = 1; HC.end();
     },
     /* Club money (Club 4, 22 Dec 2026) and contracts on their own screen (25 Dec 2026): the hub's tiles, the Money screen, a contract picked, one in its
@@ -975,10 +983,22 @@ function pageScenes(T, H) {
       j.ground = { ...j.ground, cap:4, pitch:5, train:4, med:5 }; for (const id of ['cap', 'pitch', 'train', 'med']) await pick(id, id + '-top');
       j.ground = { ...j.ground, cap:0, pitch:5, train:1 }; j.staff.me = 5; await pick('cap', 'full'); j.funds = 10; await pick('train', 'no-money'); j.funds = -900; await pick('train', 'red');
       { const pay = j.pool.map(m => m.w), g = j.last.gate; j.staff = { sc:1, md:1, me:1, co:1 }; delete j.works; j.funds = 1; j.pool.forEach(m => { m.w *= 3; }); click(all('#wk-bar [data-view]')[0]); await pick('sc', 'risk'); if (!document.querySelector('#s-club-works .mk-risk')) throw Error('no warning'); j.funds = 6000; j.ground = { ...j.ground, med:1 }; click(all('#wk-bar [data-view]')[1]); await pick('med', 'risk-ground'); click('wk-go'); await cap('risk-build', 's-club-works'); j.pool.forEach((m, q) => { m.w = pay[q]; }); j.last.gate = g; }
-      click(all('#wk-bar [data-view]')[2]); await cap('tickets', 's-club-works'); click(all('#wk-tix .wk-price')[2]); await cap('tickets-high', 's-club-works'); delete j.tix;
-      click(all('#wk-bar [data-view]')[3]); await cap('look', 's-club-works'); { const T0 = j.trophies, G0 = j.ground; j.ground = { ...G0, cap:4, pitch:5, train:5, med:5 }; j.trophies = [2, 3, 5, 6, 7, 9, 10, 12, 14].map(year => ({ kind:'league', year, name:'Counties 1' })); j.works = { season:j.year, staff:j.staff, built:['cap', 'med'] }; CL.worksOpen(); click(all('#wk-bar [data-view]')[3]); await cap('look-full', 's-club-works'); j.trophies = T0; j.ground = G0; delete j.works; }
+      CL.tixOpen(); await cap('tickets', 's-club-works'); click(all('#wk-tix .wk-price')[2]); await cap('tickets-high', 's-club-works'); delete j.tix; CL.worksOpen();
+      click(all('#wk-bar [data-view]')[2]); await cap('look', 's-club-works'); { const T0 = j.trophies, G0 = j.ground; j.ground = { ...G0, cap:4, pitch:5, train:5, med:5 }; j.trophies = [2, 3, 5, 6, 7, 9, 10, 12, 14].map(year => ({ kind:'league', year, name:'Counties 1' })); j.works = { season:j.year, staff:j.staff, built:['cap', 'med'] }; CL.worksOpen(); click(all('#wk-bar [data-view]')[2]); await cap('look-full', 's-club-works'); j.trophies = T0; j.ground = G0; delete j.works; }
       P.age = 'junior'; CL.job = null; const k = CL.start({ union:'ENG', county:'SUR', seed:10, id:CL.offersAt(CL.floorFor({ union:'ENG', county:'SUR' }), 10)[0] }); CL.mode = true; while (k.stage === 'tests') HC.sim(); k.board.strikes = 0; CL.advance(); CL.worksOpen(); await cap('juniors', 's-club-works');
       P.age = age; CL.job = null;
+    },
+    /* Sponsors, match-day ideas and fundraising (25 Dec 2026): each place's three offers, a yes, a no and one that walked away, signed; the ideas, one
+       picked and one resting; the events, asked, held and to wait for; staff and building in the season; Money with it all */
+    'club-sponsors': async () => {
+      const CL = T.club, HC = T.coach, P = T.profile.get(), age = P.age; P.age = 'adult'; CL.job = null; HC.set(null); const j = CL.start({ union:'ENG', county:'SUR', seed:8, id:CL.offersAt(CL.floorFor({ union:'ENG', county:'SUR' }), 8)[0] }); CL.mode = true; const W0 = CL.Q.n; CL.Q.n = 0;
+      CL.hubOpen(); await cap('hub', 's-club'); click('cb-sponsors'); for (const v of ['shirt', 'boards', 'ground']) { CL.sponsorsTab(v); for (const k of [0, 1, 2]) { CL.sponsorsPick(v + k); await cap(v + k, 's-club-sponsors'); } }
+      const said = {}; for (const v of ['shirt', 'boards', 'ground']) for (const k of [0, 1, 2]) { CL.sponsorsTab(v); CL.sponsorsPick(v + k); CL.sponsorsAsk(k); const h = j.hag && j.hag[v + k]; if (h && !said[h[1]]) { said[h[1]] = 1; await cap('answer' + h[1], 's-club-sponsors'); } }
+      CL.sponsorsTab('shirt'); const gap = T.debug.CONFIRM.gap; T.debug.CONFIRM.gap = -1; CL.sponsorsGo(); await cap('sign', 's-club-sponsors'); CL.sponsorsGo(); await cap('signed', 's-club-sponsors'); click('sp-back');
+      click('cb-tix'); await cap('ideas', 's-club-works'); CL.ideaTap('free'); await cap('idea', 's-club-works'); CL.worksTab('funds'); await cap('events', 's-club-works'); CL.fundTap('run'); await cap('event-ask', 's-club-works'); CL.fundTap('run'); await cap('event-held', 's-club-works'); T.debug.CONFIRM.gap = gap;
+      for (let g = 0; g < 3; g++) HC.sim(); CL.worksOpen('tix'); CL.worksTab('ideas'); await cap('idea-rests', 's-club-works'); click('wk-back'); await cap('hub-season', 's-club'); click('cb-money'); await cap('money', 's-club-money'); click('cm-back'); click('cb-sponsors'); await cap('season', 's-club-sponsors'); click('sp-back');
+      j.funds = 60000; click('cb-works'); CL.worksUp(); await cap('staff-now', 's-club-works'); HC.sim(); CL.worksOpen(); await cap('staff-settled', 's-club-works'); CL.worksTab('ground'); await cap('build-season', 's-club-works'); CL.build('cap'); CL.build('pitch'); CL.worksOpen(); CL.worksTab('ground'); await cap('building', 's-club-works'); click('wk-back'); await cap('hub-building', 's-club');
+      for (let g = 0; g < 2; g++) HC.sim(); CL.hubOpen(); await cap('hub-finished', 's-club'); click('cb-works'); await cap('finished', 's-club-works'); while (j.stage === 'tests') HC.sim(); CL.worksOpen(); CL.worksTab('staff'); await cap('done', 's-club-works'); CL.Q.n = W0; P.age = age; CL.job = null;
     },
     'career-hub': async () => {
       let cr = mk(); answered(cr); C.open(); await cap('start', 's-career'); rounds(cr, 2); answered(cr); C.open(); await cap('round-3', 's-career'); cr.trained = true; C.open(); await cap('trained', 's-career');

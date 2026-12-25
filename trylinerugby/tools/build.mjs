@@ -42,6 +42,7 @@ export function assembleWorker(bundle = assembleBundle().bundle) {
   const digests = {};
   for (const asset of shellAssets) {
     const bytes = asset === 'game.js' ? bundle : fs.readFileSync(path.join(gameDirectory, asset));
+    if (asset.endsWith('.css')) stylesClosed(bytes.toString('utf8'), asset);
     digests[asset] = createHash('sha256').update(bytes).digest('hex');
     hash.update(asset).update('\0').update(bytes).update('\0');
   }
@@ -121,6 +122,19 @@ export function crestAssets(source = fs.readFileSync(path.join(gameDirectory, 's
   return out;
 }
 shellAssets.push(...crestAssets());
+
+// A bracket dropped from a stylesheet (a merge did it, 25 Dec 2026) breaks nothing the browser reports: every rule after it only applies
+// inside the block left open. So the build counts them, and names the line.
+export function stylesClosed(css, name = 'styles.css') {
+  const open = []; let line = 1;
+  for (const [t] of css.matchAll(/\/\*[\s\S]*?\*\/|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|[{}\n]/g)) {
+    if (t === '{') open.push(line);
+    else if (t === '}' && !open.length) throw new Error(`${name}: the } on line ${line} closes nothing.`);
+    else if (t === '}') open.pop();
+    else line += t.split('\n').length - 1;
+  }
+  if (open.length) throw new Error(`${name}: the { on line ${open[0]} is never closed.`);
+}
 
 const invokedDirectly = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (invokedDirectly) {

@@ -40,19 +40,19 @@ function measureCarry(p,x){
 }
 function matchBests(me,k){
   const before=ACH.filter(a=>!earned(a)),them=1-me;
-  const personal=M.careerPro && M.careerDeeds;
+  const personal=M.careerPro && M.careerDeeds,skipped=M.skipped;   // skipped to full time: your own part of it, and no record that needs the result (src/skip-time.js)
   personalBest('carry',M.longestRun);
-  personalBest('tries',personal?personal.tries:M.tries[me]);
-  personalBest('tackles',personal?personal.tackles:M.stats.tk?.made?.[me]);
+  personalBest('tries',personal?personal.tries:skipped?skipped.tries:M.tries[me]);
+  personalBest('tackles',personal?personal.tackles:skipped?skipped.tackles:M.stats.tk?.made?.[me]);
   if(M.career){
     careerBests(career);
     if([1,3].includes(M.careerP?.n) && M.careerDeeds?.tries>=3)personalBest('secret1',1);
   }
-  if(M.score[me]===M.score[them]){
+  if(!skipped && M.score[me]===M.score[them]){
     if(M.score[me]===0)personalBest('secret2',1);
     if(M.score[me]===7)personalBest('secret3',1);
   }
-  if(M.score[me]===3 && M.score[them]===0 && k.drops[me]===1)personalBest('secret4',1);
+  if(!skipped && M.score[me]===3 && M.score[them]===0 && k.drops[me]===1)personalBest('secret4',1);
   M.newAwards=before.filter(earned);
 }
 function awardPanel(el){

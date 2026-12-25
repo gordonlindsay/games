@@ -7,6 +7,7 @@
 // of every state at 844x390, 667x375, 844x340, 667x320 and 568x320.   node tools/home.mjs   Exits 1 on any failure.
 // GAME=/path/to/index.html HOME_PRINT=1 node tools/home.mjs prints section 0's fingerprint for that build and stops: how BASE was pinned.
 // CLUB_RATED=off HOME_PRINT=1 node tools/home.mjs prints it with no club rated from PR #14's tables: the proof behind the last re-pin.
+import { langs, mine, firstPart } from './langs.mjs';
 process.env.SEED ??= '61';
 // Home navigation's historical fingerprints use the original set-piece balance.
 if (!process.env.HOME_PRINT) process.env.DIFF ??= JSON.stringify({
@@ -782,7 +783,7 @@ async function browserChecks() {
   const WEB = 'diff:0 half:1 lang:1 sound:2 commentary:2 hints:2', GROWN = WEB + ' grown:2';
   const rowsOk = (kind, r) => ok(r.rows.length === 6 && r.rows.every(n => n === 3) && json(r.layout) === json([WEB, GROWN, GROWN, WEB, GROWN, GROWN]) && !r.bad.length, `${kind}: Settings in three rows (the web, the free web, the app, desk or not): Difficulty, Half Length | Union, then Sound | Commentary | Match Help with Grown-Ups at its end where the store is live, Age Group and Camera not on it; Down from every control on the row under it (the last row's on nothing) and Up on the row over it (the first row's on the Game tab), Left and Right never two rows away (${r.bad.slice(0, 4).join(', ') || r.moves + ' moves'}; rows ${r.rows.join(' ')}; ${r.layout.join(' / ')})`);
   try {
-    for (const [w, h] of [[844, 390], [667, 375], [844, 340], [667, 320], [568, 320]]) for (const touch of [true, false]) {
+    for (const [w, h] of mine([[844, 390], [667, 375], [844, 340], [667, 320], [568, 320]])) for (const touch of [true, false]) {
       const ctx = await browser.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:1, isMobile:touch, hasTouch:touch, serviceWorkers:'block' });
       const page = await ctx.newPage(); const errors = []; page.on('pageerror', e => errors.push(e.message));
       await page.addInitScript(s => { try { localStorage.setItem('tryline.v1', JSON.stringify(s)); } catch (e) { /* blocked */ } }, SAVE);
@@ -1166,7 +1167,7 @@ async function browserChecks() {
       // row Commentary's switch was out of its button at 568x320 in four languages and Comentarios ran under the badge at 667x375, and this
       // pass had only measured one player, whose badge is hidden). From 660px down with the badge the switch sits under its word
       const foot = [];
-      for (const two of [false, true]) for (const lang of ['en', 'fr', 'es', 'it', 'ja']) {
+      for (const two of [false, true]) for (const lang of langs(['en', 'fr', 'es', 'it', 'ja'])) {
         const lp = await ctx.newPage(); lp.on('pageerror', e => errors.push(lang + ': ' + e.message));
         await lp.addInitScript(([s, two]) => { try {
           localStorage.setItem('tryline.v1', JSON.stringify(two ? { ...s, who:'p1', profile:{ age:'adult', gender:null, look:null, name:'Alexandra-Lo' } } : s));
@@ -1205,7 +1206,7 @@ async function browserChecks() {
     //     control 44px. The keyboard and a controller follow it:
     //     the arrows and a controller's d-pad on the side, Enter and A setting it and moving on, Tab and the ring reaching everything.
     //     A move slides by opacity and transform only, and not at all with reduced motion. tools/picker.mjs checks every side of every group.
-    for (const [w, h] of [[844, 390], [667, 375], [844, 340], [667, 320], [568, 320]]) {
+    for (const [w, h] of mine([[844, 390], [667, 375], [844, 340], [667, 320], [568, 320]])) {
       const ctx = await browser.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:1, isMobile:true, hasTouch:true, serviceWorkers:'block' });
       const page = await ctx.newPage(); const errors = []; page.on('pageerror', e => errors.push(e.message));
       await page.addInitScript(s => { try { localStorage.setItem('tryline.v1', JSON.stringify(s)); } catch (e) { /* blocked */ } }, SAVE);
@@ -1315,7 +1316,7 @@ async function browserChecks() {
       await ctx.close();
     }
     // the motion: transform and opacity only, quick; nothing at all with reduced motion
-    for (const reduced of [false, true]) {
+    if (firstPart) for (const reduced of [false, true]) {
       const ctx = await browser.newContext({ viewport:{ width:667, height:375 }, deviceScaleFactor:1, isMobile:true, hasTouch:true, serviceWorkers:'block', reducedMotion:reduced ? 'reduce' : 'no-preference' });
       const page = await ctx.newPage();
       await page.addInitScript(s => { try { localStorage.setItem('tryline.v1', JSON.stringify(s)); } catch (e) { /* blocked */ } }, SAVE);

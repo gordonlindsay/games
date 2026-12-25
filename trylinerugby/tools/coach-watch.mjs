@@ -36,6 +36,7 @@
 //      the dots and the momentum bar jump with reduced motion; the phone turned upright, the focus lost or the page hidden stops it till
 //      Resume; no page errors
 // node tools/coach-watch.mjs        (SEED=11 unless set; VERBOSE=1 lists every check; NO_BROWSER=1 skips part 11). Exits 1 on any failure.
+import { langs } from './langs.mjs';
 process.env.SEED ??= '11';
 import fs from 'node:fs';
 const { T, reseed, fire, fireDoc } = await import('./harness.mjs');
@@ -295,7 +296,7 @@ const until = (f, max = 20000) => { for (let i = 0; i < max && U.watchState() &&
   U.watchPause(); ok(!W.paused && $('hw-pause').hidden && !('back' in $('hw-pause').dataset), 'no Pause at the break: hidden, never B\'s or Back\'s, a tap on it nothing');
   U.watchPanel('stats'); ok(W.mode === 'half', 'Back from Tactics at half time is the half-time card, never the match');
   for (let i = 0; i < 40; i++) U.watchFrame(0.25);
-  ok(W.at === at && /data-talk=/.test($('hw-side').innerHTML) && U.watchTalkOn(W.at), 'the card waits, its talk still to give');
+  ok(W.at === at && U.talkUp() && U.talkUp().half && !$('m-talk').hidden && U.watchTalkOn(W.at), 'the card waits, its talk\'s pop-up still to answer');   // a pop-up since 25 Dec 2026 (src/ui-coach-talk.js)
   U.watchPanel('tactics'); U.watchPlanTap('wide'); for (let i = 0; i < 20; i++) U.watchFrame(0.25);
   U.watchPanel('half'); U.watchTalkTap('lift');
   ok(W.at === at && !!W.talk && U.get().live.w.ht && U.get().live.w.ht.id === 'lift', `a talk after a change at the break is given and saved (${U.get().live.w.ht && U.get().live.w.ht.id})`);
@@ -354,6 +355,8 @@ const until = (f, max = 20000) => { for (let i = 0; i < max && U.watchState() &&
   const look = {}, worst = {}, least = {}, need = { try:0.8, goal:0.8, wide:0.8, golden:0.8, break:0.4, whistle:0.4, hooter:0.4 }, pens = {}, left = {};
   // a kick to touch and its lineout come at one moment in the model, so the line was drawn over in the same frame (the review of PR 80: 1,618
   // of 1,618 never on the screen): half a beat on it, 0.8s at Highlights and Normal, 0.5s at Fast
+  // (the owner, 25 Dec 2026) the ticker is live text now, each line up long enough to read: a score, a kick at goal, golden point's call and the
+  // break that scored go straight up as they did; a kick to touch, a phase past the hooter and the last play wait their turn (section 7f)
   const needs = (kind, speed) => kind === 'touch' ? (speed === 'fast' ? 0.5 : 0.8) - 1e-6 : need[kind];
   // past a half's hooter the model's clock stops at the half's end (its last play fitted in, hcmShare), so every phase played on after that
   // comes at one moment: eight carries and the try they made, all in one frame (the second review: 29 of 200 Tests showed a phase there for
@@ -380,7 +383,7 @@ const until = (f, max = 20000) => { for (let i = 0; i < max && U.watchState() &&
       const kind = ['try', 'goal', 'wide', 'golden'].includes(e.k) ? e.k : e.k === 'break' && nx.k === 'try' ? 'break' : e.k === 'touch' && nx.k === 'lineout' ? 'touch' : nx.k === 'half' || nx.k === 'full' ? 'whistle' : capped(e) && e.k !== 'half' ? 'hooter' : null;
       if (!kind) { left[e.k + ' then ' + nx.k] = (left[e.k + ' then ' + nx.k] || 0) + 1; continue; }
       const key = `${speed} ${kind === 'whistle' ? 'last play (' + e.k + ')' : kind === 'hooter' ? 'past the hooter (' + e.k + ')' : kind}${e.h >= 3 ? ' (golden point)' : ''} before ${nx.k}`, got = held[i] || 0, s = seen[i] || {};
-      const words = s.said === U.watchLine(e), over = kind !== 'try' || (s.x != null && (e.s === 0 ? s.x > 110 : s.x < 10) && s.car === `${e.s},${e.n}`);
+      const words = !['try', 'goal', 'wide', 'golden', 'break'].includes(kind) || U.watchLines(e).includes(s.said), over = kind !== 'try' || (s.x != null && (e.s === 0 ? s.x > 110 : s.x < 10) && s.car === `${e.s},${e.n}`);
       look[key] = (look[key] || 0) + 1; least[key] = Math.min(least[key] ?? Infinity, got);
       if (!(got >= needs(kind, speed) && words && over && (kind === 'golden' || s.bed))) worst[key] = `${got.toFixed(2)}s, "${s.said || ''}"${over ? '' : ', the scorer not over the line'}`;
     }
@@ -403,6 +406,54 @@ const until = (f, max = 20000) => { for (let i = 0; i < max && U.watchState() &&
   for (const k of kinds) ok(!worst[k], `${k}: each of ${look[k]} held at least ${least[k].toFixed(2)}s, in words, ${k.includes('try before') ? 'the scorer over the line, ' : ''}the crowd up${worst[k] ? ' (one ' + worst[k] + ')' : ''}`);
   ok(['key', 'normal', 'fast'].every(sp => pens[sp] >= 0.1), `a penalty, its kick at its own later moment, is on the screen before the kick at every speed (at least ${['key', 'normal', 'fast'].map(sp => sp + ' ' + (pens[sp] ?? 0).toFixed(2) + 's').join(', ')})`);
   if (process.env.VERBOSE) console.log('     not held (one set piece, the later line says it):', Object.entries(left).map(([k, n]) => `${k} ${n}`).join(', '));
+}
+
+// 7f. the live text (the owner, 25 Dec 2026) and a try's flash: over whole matches at every speed, a line stays up long enough to read unless a score
+// takes its place; what it says of play is the last event or one of the three before it; a hint is true by the panel as long as it is up, and none
+// is said twice; a try flashes once, for a second or more, the match held for it, never two in a second; a screen reader is told the scores
+{
+  const LIVE = Object.values(U.LIVE), HINTS = Object.values(U.HINTS).flatMap(x => Object.values(x));
+  ok(LIVE.every(l => l.length >= 3 && new Set(l).size === l.length) && HINTS.every(l => l.length >= 3 && new Set(l).size === l.length), `at least three wordings for each of the ${LIVE.length} kinds of play and ${HINTS.length} hints (${LIVE.flat().length + HINTS.flat().length} in all)`);
+  const bad = {}, note = (k, x) => { (bad[k] = bad[k] || []).push(x); }, H = U.HW_LIVE, seen = new Set(); let lines = 0, hints = 0, tries = 0, flashes = 0, told = 0, twice = 0, matches = 0, secs = 0;
+  for (const speed of ['key', 'normal', 'fast']) for (const [nat, seed] of [['NZL', 3], ['ENG', 5], ['WAL', 9], ['ITA', 7]]) {
+    U.end(); U.start({ nat, cat:'men', seed }); U.announce(); U.watchGo(); while (U.watchState().speed !== speed) U.watchSpeed(); matches++;
+    const W = U.watchState(), said = [], tag = `${speed} ${nat}`; let cur = null, clock = 0, on = false, lastFlash = -9, flashAt = 0, tried = 0, spoken = '';
+    for (let i = 0; i < 60000 && W.mode !== 'full'; i++) {
+      if (W.mode === 'half') { U.watchSecond(); cur = null; continue; }
+      const at0 = W.at; U.watchFrame(0.05); clock += 0.05; if (W.mode === 'half' || W.mode === 'full') continue;
+      const key = W.said + '|' + W.live.hint, news = W.m.events.slice(at0, W.at);
+      if (!cur || cur.key !== key || W.live.t < cur.t) {
+        const now = news.some(e => ['try', 'conv', 'miss', 'goal', 'wide', 'golden', 'break'].includes(e.k)), false0 = cur && cur.hint && !U.watchHints().some(h => h.key === cur.hint);
+        if (cur && cur.hint && cur.t < cur.need - 0.051) note('hint', `${tag} "${cur.said}" ${cur.t.toFixed(2)}s of ${cur.need.toFixed(2)}`);   // one that would go before it is read is not put up (the review: 26 of 235 went in under a second)
+        if (cur && !now && !false0 && cur.t < cur.need - 0.051) note('short', `${tag} "${cur.said}" ${cur.t.toFixed(2)}s`);
+        lines++; if (W.live.hint) { hints++; seen.add(W.live.hint.split(' ')[0]); if (said.includes(W.said)) twice++; said.push(W.said); }
+        else if (W.at && W.said !== 'Half Time' && !W.m.events.slice(Math.max(0, W.at - 6), W.at).some(e => U.watchLines(e).includes(W.said)) && !U.watchLines(W.m.events[W.at - 1]).includes(W.said)) note('stale', `${tag} at ${W.at} "${W.said}"`);
+        cur = { key, said:W.said, hint:W.live.hint };
+      }
+      cur.t = W.live.t; cur.need = W.live.need;
+      if (W.live.hint) {                                 // what the panel says now
+        const [id, to, n] = W.live.hint.split(' '), v = W.view, u = ['front', 'halves', 'wide'].indexOf(id), rate = n && U.watchRating(v.deeds['0-' + n]);
+        if (u >= 0 && v.battles[u].state !== to) note('untrue', `${tag} "${W.said}" with ${v.battles[u].state}`);
+        if (id === 'man' && (to === 'up' ? rate < 7.5 : rate > 5)) note('untrue', `${tag} "${W.said}" with ${rate}`);
+        if (id === 'field' && (v.territory[0] > 50) !== (to === 'up')) note('untrue', `${tag} "${W.said}" with ${v.territory}`);
+        if (id === 'field' && cur.t < 0.06) { const near = W.m.events.slice(0, W.at).filter(e => ['ko', 'tackle', 'break', 'error', 'kick', 'penalty', 'turnover'].includes(e.k)).slice(-7), a = near.filter(e => e.x > 50).length; if (to === 'up' ? a < 2 : near.length - a < 2) note('untrue', `${tag} "${W.said}" with the last play at the other end`); }
+        if (n && !W.said.includes(W.names[n - 1])) note('name', W.said);
+      }
+      for (const e of news) if (e.k === 'try') { tries++; tried = W.at; }
+      const is = W.flash > 0 && !$('hw-flash').hidden;
+      if (is && !on) { flashes++; if (clock - lastFlash < 1) note('flash', tag + ' two in a second'); lastFlash = clock; flashAt = W.at; const h = $('hw-flash').innerHTML, e = W.m.events[W.at - 1]; if (e.k !== 'try' || !/>Try</.test(h) || !h.includes(e.s ? U.teamName ? '' : W.opp.name : W.me.name) || !h.includes(e.s ? 'No. ' + e.n : W.names[e.n - 1])) note('flash', tag + ' ' + h); }
+      if (!is && on) { if (clock - lastFlash < 1) note('flash', `${tag} ${clock - lastFlash}s`); if (W.at !== flashAt && clock - lastFlash > 0.1 + H.flash) note('flash', tag + ' the match went on under it'); }
+      if (is && W.at !== flashAt) note('flash', tag + ' the match went on under it');
+      on = is; const l = $('hw-live').textContent; if (l !== spoken) { spoken = l; told++; }
+    }
+    secs += clock; U.watchFinishTap();
+  }
+  for (const k of ['short', 'hint', 'stale', 'untrue', 'name', 'flash']) ok(!bad[k], `the live text, ${{ short:'every line up long enough to read, or a score took its place', hint:'a hint always stays long enough to read, whatever comes', stale:'a line of play is of the last few events', untrue:'a hint is never against the panel', name:'a player hint names the player', flash:'each try one flash, a second or more, the side and the scorer on it, the match held' }[k]}${bad[k] ? `: ${bad[k].length}, ${bad[k].slice(0, 3).join('; ')}` : ''}`);
+  ok(hints/matches >= 5 && lines/matches >= 30 && seen.size >= 5 && !twice, `${matches} matches: ${Math.round(lines/matches)} lines and ${Math.round(hints/matches)} hints a match, of ${seen.size} kinds (${[...seen].join(', ')}), no hint twice in a match (${twice}), a line every ${(secs/lines).toFixed(1)}s`);
+  ok(flashes === tries && tries > 20, `every try flashed, once (${flashes} of ${tries})`);
+  ok(told/matches < 16 && told > 0, `a screen reader is told ${Math.round(told/matches)} things a match: the scores and the whistles`);
+  // the text never reaches the match: nothing in it draws, and the words cannot say what is to come
+  const src = read('src/coach-live.js').replace(/\/\*[\s\S]*?\*\//g, ''); ok(!/\brnd\(|Math\.random|hcRng/.test(src), 'the live text draws no random number');
 }
 
 // 7e. the bars and the charts show on the dark panel, and the two sides never alike (seen on the live page, 23 Dec 2026: a near-black side's bars
@@ -433,7 +484,7 @@ const until = (f, max = 20000) => { for (let i = 0; i < max && U.watchState() &&
   const html = read('index.html'), sec = (html.match(/<section class="screen hw-screen" id="s-coach-watch"[\s\S]*?<\/section>/) || [''])[0];
   const strings = f => [...read(f).replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '').matchAll(/(['"`])((?:\\.|(?!\1).)*)\1/g)].map(m => m[2]);
   ok(sec && !SUB.test(sec.replace(/<[^>]*>/g, ' ')) && !/data-sub|hw-sub/.test(sec), 'the Watch screen\'s markup offers no substitution');
-  ok(!['src/ui-coach-watch.js', 'src/coach-watch.js'].some(f => strings(f).some(s => SUB.test(s))), 'and no word of its code does');
+  ok(!['src/ui-coach-watch.js', 'src/coach-watch.js', 'src/coach-live.js'].some(f => strings(f).some(s => SUB.test(s))), 'and no word of its code does');
   U.end(); U.start({ nat:'ENG', cat:'men', seed:5 }); U.announce(); U.watchGo(); until(w => w.at >= 10);
   const shown = () => [$('hw-side').innerHTML, $('hw-tick').textContent, $('hw-half').textContent, $('hw-speed').innerHTML].join(' ');
   const seen = []; for (const mode of ['stats', 'tactics', 'unit']) { U.watchPanel(mode, 1); seen.push(shown()); }
@@ -450,7 +501,7 @@ const until = (f, max = 20000) => { for (let i = 0; i < max && U.watchState() &&
   ok(!/id="hw-tac"|Tactics/.test($('hw-side').innerHTML), 'Kids: no Tactics on the Watch screen');
   U.watchPanel('tactics'); ok(U.watchState().mode === 'stats' && U.watchPlan('wide', U.watchState().at) === null, 'Kids: Tactics cannot be opened and no plan is taken');
   until(w => w.mode === 'half');
-  ok(/data-talk=/.test($('hw-side').innerHTML) && !/id="hw-tac"/.test($('hw-side').innerHTML), 'Kids: the half-time talk is there, Tactics is not');
+  ok(U.talkUp() && !$('m-talk').hidden && !/id="hw-tac"/.test($('hw-side').innerHTML), 'Kids: the half-time talk is there, Tactics is not');
   U.watchTalkTap('keep'); ok(!!U.watchState().talk, 'Kids: the talk given');
   until(w => w.mode === 'full'); U.watchFinishTap();
   ok(U.get().pool.map(m => m.sw).join() === sw0, 'Kids: no start counted under Watch');
@@ -463,7 +514,7 @@ const until = (f, max = 20000) => { for (let i = 0; i < max && U.watchState() &&
   const MONEY = /\b(money|cash|fees?|wages?|salar(y|ies)|budgets?|transfers?|contracts?|sponsors?|sponsorship|pay|paid|prices?|buy|sell|sold|bought|coins?|funds?|bonus(es)?|deals?)\b|[£$€¥]\s*\d/i;
   const GENDER = /\b(?:he|his|him|himself|she|her|hers|herself|man|men|guy|guys|lad|lads|chap)\b/i;
   const NEW = [];
-  for (const f of ['src/coach-watch.js', 'src/ui-coach-watch.js']) { const s = read(f).replace(/\/\*[\s\S]*?\*\//g, ''); for (const m of s.matchAll(/\b(?:T_|K_)\((['"])((?:\\.|(?!\1).)*)\1/g)) NEW.push(m[2]); for (const m of s.matchAll(/\bTN_\([^,]+,\s*(['"])((?:\\.|(?!\1).)*)\1,\s*(['"])((?:\\.|(?!\3).)*)\3/g)) NEW.push(m[2], m[4]); }
+  for (const f of ['src/coach-watch.js', 'src/ui-coach-watch.js', 'src/coach-live.js']) { const s = read(f).replace(/\/\*[\s\S]*?\*\//g, ''); for (const m of s.matchAll(/\b(?:T_|K_)\((['"])((?:\\.|(?!\1).)*)\1/g)) NEW.push(m[2]); for (const m of s.matchAll(/\bTN_\([^,]+,\s*(['"])((?:\\.|(?!\1).)*)\1,\s*(['"])((?:\\.|(?!\3).)*)\3/g)) NEW.push(m[2], m[4]); }
   for (const m of (read('index.html').match(/<section class="screen hw-screen" id="s-coach-watch"[\s\S]*?<\/section>/) || [''])[0].matchAll(/>([^<]*[A-Za-z][^<]*)</g)) NEW.push(m[1].trim());
   NEW.push('Watch##a Head Coach Test, from the stand', 'The pitch from above');
   const words = [...new Set(NEW)], plain = words.map(p => p.replace(/##.*/, ''));
@@ -471,7 +522,7 @@ const until = (f, max = 20000) => { for (let i = 0; i < max && U.watchState() &&
   ok(!plain.some(p => MONEY.test(p)), `no money word${plain.filter(p => MONEY.test(p)).map(p => ': ' + p).join('')}`);
   ok(!plain.some(p => GENDER.test(p)), `nothing gendered${plain.filter(p => GENDER.test(p)).map(p => ': ' + p).join('')}`);
   ok(!words.some(p => /\u2014/.test(p)), 'no em dash');
-  for (const code of ['fr', 'es', 'it', 'ja']) {
+  for (const code of langs(['fr', 'es', 'it', 'ja'])) {
     const W = T.lang.WORDS[code] || {}, miss = words.filter(p => !Object.hasOwn(W, p));
     ok(!miss.length, `${code}: every phrase translated${miss.length ? ' (missing ' + miss.join(', ') + ')' : ''}`);
     ok(!Object.entries(W).some(([k, v]) => words.includes(k) && /\u2014/.test(v)), `${code}: no em dash in them`);
@@ -561,6 +612,11 @@ await (async () => {
       ok((await state(page)).mode === 'stats', `${kind}: B closes a battle's players`);
       // half time: the talk by controller, then Second Half
       ok(await to(page, 'half') === 'half', `${kind}: half time comes`);
+      // the half-time talk's pop-up (25 Dec 2026), by a controller: the first press lights a choice, A gives it, A again continues to Second Half
+      await wait(500); await page.evaluate(() => window.__tryline.home.ring(document.querySelector('#m-talk [data-talk="keep"]')));
+      await page.evaluate(() => window.__tryline.navPress(0)); await wait(600);
+      { const t = await page.evaluate(() => ({ talk:window.__tryline.coach.watchState().talk, ring:(document.querySelector('.padfocus') || {}).id })); ok(t.talk && t.talk.id === 'keep' && t.ring === 'tk-go', `${kind}: the half-time talk's pop-up over the pitch, a controller's A gives it, the ring on Continue`); }
+      await page.evaluate(() => window.__tryline.navPress(0)); await wait(80); ok((await state(page)).focus === 'hw-go', `${kind}: and Continue lands on Second Half`);
       const f3 = await fits(page); ok(!f3.length, `${kind}: half time fits${f3.length ? ' (' + f3.join(', ') + ')' : ''}`);
       await wait(500);
       // Tactics opened at the break and thought over, the screen's own frames running: the break holds, Escape back to the card
@@ -574,10 +630,7 @@ await (async () => {
       const sB = await state(page), h2 = await page.evaluate(() => window.__tryline.coach.watchState().at);
       ok(sB.mode === 'half' && !sB.paused && h2 === h0 && await page.evaluate(() => document.getElementById('hw-pause').hidden), `${kind}: B on the half-time card pauses nothing (Pause hidden at the break)`);
       await wait(500);
-      const talk = await reach(page, '#hw-go', f => ['keep', 'lift', 'demand'].includes(f), [[0, -1], [-1, 0], [0, -1]]);
-      await page.evaluate(() => window.__tryline.navPress(0)); await wait(80);
-      const s3 = await state(page); ok(!!talk && s3.talk === talk && s3.focus === 'hw-go', `${kind}: a controller gives the half-time talk (${talk}), the ring moves on to Second Half`);
-      const f4 = await fits(page); ok(!f4.length, `${kind}: how it landed fits${f4.length ? ' (' + f4.join(', ') + ')' : ''}`);
+      ok(await page.evaluate(() => { const C = window.__tryline.coach, W = C.watchState(); return document.getElementById('hw-go').getBoundingClientRect().height >= 44 && !C.talkUp() && !!W.talk; }), `${kind}: the talk given, Second Half waits on the panel`);
       const h3 = await page.evaluate(() => window.__tryline.coach.watchState().at);
       await wait(500); await page.evaluate(() => window.__tryline.navPress(0)); await wait(1200);
       const sS = await state(page), h4 = await page.evaluate(() => window.__tryline.coach.watchState().at);
@@ -585,7 +638,7 @@ await (async () => {
       ok(await to(page, 'full') === 'full', `${kind}: full time comes`);
       const f5 = await fits(page); ok(!f5.length, `${kind}: full time fits${f5.length ? ' (' + f5.join(', ') + ')' : ''}`);
       await wait(500); await page.keyboard.press('Escape'); await wait(120);
-      const s5 = await state(page); ok(s5.result && await page.evaluate(() => !document.getElementById('hr-talk').hidden), `${kind}: Escape goes on to the result, with the Full-Time Talk`);
+      const s5 = await state(page); ok(s5.result && await page.evaluate(() => { const C = window.__tryline.coach; return C.commentOn() === !document.getElementById('m-talk').hidden; }), `${kind}: Escape goes on to the result, with the Full-Time Talk when it is worth one`);
       ok(!errors.length, `${kind}: no page errors${errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''}`);
       await ctx.close();
     }
@@ -669,6 +722,18 @@ await (async () => {
       await ctx.close();
     }
     ok(/order\.push\(car\)/.test(read('src/ui-coach-watch.js')), 'the ball carrier is drawn last, on top');
+    // a try's flash: over the screen, faded in and out, or with reduced motion simply there, its words whole at each size and in French
+    for (const calm of [true, false]) for (const [w, h] of [[844, 390], [568, 320]]) {
+      const { ctx, page } = await open(w, h, { calm });
+      const f = await page.evaluate(() => {
+        const T = window.__tryline, C = T.coach; T.lang.set('fr'); C.end(); C.start({ nat:'ITA', cat:'men', seed:5 }); C.announce(); C.watchGo();
+        for (let i = 0; i < 20000 && !(C.watchState().flash > 0); i++) { if (C.watchState().mode === 'half') C.watchSecond(); C.watchFrame(0.05); }
+        const el = document.getElementById('hw-flash'), r = el.getBoundingClientRect(), cs = getComputedStyle(el), cut = [...el.querySelectorAll('b,span')].filter(e => { const q = e.getBoundingClientRect(); return q.left < r.left || q.right > r.right || q.top < r.top || q.bottom > r.bottom; }).length;
+        return { name:cs.animationName, on:!el.hidden, tap:cs.pointerEvents, cut, big:r.width > innerWidth*0.9 && r.height > innerHeight*0.8 };
+      });
+      ok(f.on && f.big && !f.cut && f.tap === 'none' && f.name === (calm ? 'none' : 'hw-flash'), `${w}x${h}${calm ? ', reduced motion' : ''}: a try fills the screen, whole, ${calm ? 'still' : 'one fade'} (${f.name}), and stops no press`);
+      await ctx.close();
+    }
     // reduced motion: the dots jump to their places
     for (const calm of [true, false]) {
       const { ctx, page } = await open(844, 390, { calm });

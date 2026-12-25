@@ -126,8 +126,13 @@ jobs:
           grep -Eq '^Home fit: [1-9][0-9]* checks passed' "$RUNNER_TEMP/browser.log"
 
   gameplay:
+    name: gameplay (${{ matrix.part }})
     runs-on: ubuntu-24.04
-    timeout-minutes: 40   # 13 to 23 minutes, by how fast a machine GitHub gives it; 20 stopped a slow one part way (PR 81)
+    timeout-minutes: 25   # 25 minutes' work on one machine, dealt out to four (tools/check.mjs --part)
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -135,4 +140,4 @@ jobs:
           node-version: 22
       - name: Run the default gameplay regression suite
         working-directory: trylinerugby
-        run: node tools/check.mjs
+        run: node tools/check.mjs --part=${{ matrix.part }}/4

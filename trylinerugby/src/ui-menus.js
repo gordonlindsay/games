@@ -74,13 +74,12 @@ function showBreak(kind) {
   $('br-series').hidden = !pair || series.w[0] + series.w[1] + series.d < 2; $('br-row').hidden = !pair;   // a series needs two matches
   fillMatchStats();
   halfReview(kind);
-  halfTalkShow(kind);                                      // a Head Coach Test you play: the half-time team talk (src/half-review.js)
   lockerCard(kind);                                        // full time: a row for each medal won (src/ui-locker.js)
   setFocus(null);
   $('m-break').hidden = false;
 }
 function finishMatch() {
-  if (!M.two && !practice && settings.finished < 99) { settings.finished++; save(); }   // one player's own matches, played right through: quitting doesn't count (the Your Ball sign, ui-match.js)
+  if (!M.two && !practice && !M.skipped && settings.finished < 99) { settings.finished++; save(); }   // one player's own matches, played right through: quitting doesn't count (the Your Ball sign, ui-match.js)
   if (M.champ && champ) { const was = champ.round; recordChampResult(); if (champ.round > was && typeof cupTripleAfter === 'function') cupTripleAfter(champ); }   // a Triple Crown completed by this result tells the Locker (src/cups.js)
   if (M.cup && !M.career && !M.hc && cup && typeof cupRecordMatch === 'function') cupRecordMatch();   // a cup in Championship mode (src/ui-cups.js)
   if (M.career) careerRecordResult();
@@ -89,8 +88,10 @@ function finishMatch() {
   formMatch();                                              // the games played as My Team, for the home's box (src/persistence.js)
   lockerMatch();                                            // the Locker: the feats done this match, and a Championship won (src/locker.js)
   showBreak('full');
+  if (!M.skipped) dayReelPlay();                            // every try of the match, by themselves (src/ui-replay.js); after Skip to Full Time only if asked for
 }
 $('br-go').addEventListener('click', () => {
+  if (typeof hcTalkShut === 'function') hcTalkShut();
   $('m-break').hidden = true;
   if (breakKind === 'half') { M.phase = 'set'; secondHalf(); }
   else if (M.two) startTwo();                               // Rematch: the same teams and levels, the series kept
@@ -123,11 +124,12 @@ function pause() {
   if (typeof hcWatchHold === 'function' && hcWatchHold()) return;   // Head Coach's Watch has its own Pause, and stops by it (src/ui-coach-watch.js)
   if (demoOn()) { demoStop(); return; }                    // Watch How has no pause card: a hidden app, a lost focus or a turned phone ends it on the ready card, so nothing can stay held or paused
   if (practice && (practice.done || practice.ready)) return;
-  if (!playing() || M.over || M.phase === 'break') return;
+  if (!playing() || M.over || M.phase === 'break' || M.skip) return;
   matchdayPause();
   M.paused = true;
   $('pz-score').textContent = practice ? T_(practice.name) : sideName(M.nat[0]) + ' ' + M.score[0] + '\u00a0–\u2060\u00a0' + M.score[1] + ' ' + sideName(M.nat[1]);   // the score never splits across lines (the joiner stops a break after the dash); a drill has no score, so its name
   $('pz-quit').textContent = practice ? practiceBackText() : T_('Quit Match'); quitArmed = false;   // a drill goes back to where it came from (practice.js)
+  skipOffer();                                             // Skip to Full Time beside it, against the computer (src/skip-time.js)
   if (two.lost && two.lost.length) seatLost(two.lost[0]); else $('pz-seat').hidden = true;
   renderHintSwitches();
   syncAudioControls();
@@ -165,7 +167,7 @@ let quitArmed = false;
 $('b-pause').addEventListener('click', pause);
 $('pz-resume').addEventListener('click', resume);
 $('pz-quit').addEventListener('click', () => {
-  if (!quitArmed) { quitArmed = true; confirmArm(); $('pz-quit').textContent = isDesk() ? (practice ? T_('Press Again to Leave') : M.hc ? T_('Press Again to Finish Without You') : T_('Press Again to Quit')) : practice ? T_('Tap Again to Leave') : M.hc ? T_('Tap Again to Finish Without You') : T_('Tap Again to Quit'); return; }   // a Head Coach Test is not thrown away by a quit: it is played on to its end without you, from the score as it stands (src/coach.js hcResolveLive), and the second press says so
+  if (!quitArmed) { quitArmed = true; skipDisarm(); confirmArm(); $('pz-quit').textContent = isDesk() ? (practice ? T_('Press Again to Leave') : M.hc ? T_('Press Again to Finish Without You') : T_('Press Again to Quit')) : practice ? T_('Tap Again to Leave') : M.hc ? T_('Tap Again to Finish Without You') : T_('Tap Again to Quit'); return; }   // a Head Coach Test is not thrown away by a quit: it is played on to its end without you, from the score as it stands (src/coach.js hcResolveLive), and the second press says so
   if (confirmSoon()) return;
   if (practice) practiceChoose(true); else exitMatch();   // a drill: Back to Skill Games, or Back to Career for a caller (which hears it as a quit); a duel's Leave Duel, asked here already
 });

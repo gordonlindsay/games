@@ -10,6 +10,7 @@
 //   5. saves: older and damaged ones; the slider's setting
 //   6. the screen: headless, then by touch, a controller and the keyboard, in five languages at 844x390, 667x375 and 568x320 (TRYLINE_PLAYWRIGHT=1)
 // node tools/coach-calls.mjs       (VERBOSE=1 lists every check)
+import { langs } from './langs.mjs';
 import fs from 'node:fs';
 process.env.SEED ??= '7';
 const { T, reseed } = await import('./harness.mjs');
@@ -107,7 +108,7 @@ await (async () => {
     await page.evaluate(() => window.__tryline.setFocus(document.getElementById('hw-tac'))); await move(0, -1); const r1 = await ring(); await move(1, 0); const c1 = await calls(), r2 = await ring(); await move(-1, 0); ok(r1 === 'hw-dec' && r2 === 'hw-dec' && c1 === 2 && await calls() === 1, at + `a controller: up to the slider, right and left step it (${[r1, c1, r2]})`);
     await toCall(); await wait(100); ok(await mode() === 'call' && await ring() === 'posts', at + `the call: a controller's ring on the assistant's (${await ring()})`); await shot('call'); await move(0, 1); await wait(700); await page.evaluate(() => window.__tryline.navPress(0)); await wait(80); ok(await mode() === 'stats' && await page.evaluate(() => window.__tryline.coach.get().live.w.cl[0].c) === 'corner', at + 'down and pressed: Corner');
     await open(); await toCall(); await wait(700); await page.locator('[data-call="tap"]').tap(); await wait(80); ok(await mode() === 'stats' && await page.evaluate(() => window.__tryline.coach.get().live.w.cl[0].c) === 'tap', at + 'Tap by touch');
-    for (const l of ['en', 'fr', 'es', 'it', 'ja']) { await page.evaluate(q => window.__tryline.lang.set(q), l); await open(); await wait(120); let bad = await fits(); ok(!bad.length, at + `${l}: the slider fits${bad.length ? ': ' + bad.slice(0, 5) : ''}`); await shot('slider-' + l); await toCall(); await wait(120); bad = await fits(); ok(!bad.length, at + `${l}: the call fits${bad.length ? ': ' + bad.slice(0, 5) : ''}`); await shot('call-' + l); }
+    for (const l of langs(['en', 'fr', 'es', 'it', 'ja'])) { await page.evaluate(q => window.__tryline.lang.set(q), l); await open(); await wait(120); let bad = await fits(); ok(!bad.length, at + `${l}: the slider fits${bad.length ? ': ' + bad.slice(0, 5) : ''}`); await shot('slider-' + l); await toCall(); await wait(120); bad = await fits(); ok(!bad.length, at + `${l}: the call fits${bad.length ? ': ' + bad.slice(0, 5) : ''}`); await shot('call-' + l); }
     ok(!errors.length, at + 'no page errors' + (errors.length ? ': ' + errors[0] : '')); await ctx.close();
   }));
   await browser.close(); server.close();

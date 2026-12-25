@@ -8,6 +8,7 @@
 //   6. in words: 2 up and 2 down over the table, champions promoted, who gets into an empty Hall of Fame, what a tap on a contract does, Union Watch, Minis
 //   7. both jobs: what Continue and the nation's button bring; and Market's Back goes where it was opened from
 // node tools/club-seen.mjs       (VERBOSE=1 lists every check)
+import { langs } from './langs.mjs';
 import fs from 'node:fs';
 process.env.SEED ??= '7';
 const { T } = await import('./harness.mjs');
@@ -45,7 +46,7 @@ await (async () => {
   const dir = fileURLToPath(new URL('../', import.meta.url)), wait = ms => new Promise(r => setTimeout(r, ms)), TYPES = { '.html':'text/html; charset=utf-8', '.js':'text/javascript', '.css':'text/css', '.woff2':'font/woff2', '.svg':'image/svg+xml', '.png':'image/png', '.webp':'image/webp', '.json':'application/json' };
   const server = http.createServer((req, res) => { const file = path.resolve(dir, decodeURIComponent(new URL(req.url, 'http://x').pathname).replace(/^\/+/, '') || 'index.html'); if (!file.startsWith(dir) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end(); return; } res.writeHead(200, { 'content-type':TYPES[path.extname(file)] || 'application/octet-stream' }); fs.createReadStream(file).pipe(res); });
   await new Promise(r => server.listen(0, '127.0.0.1', r)); const browser = await chrome.launch(), base = `http://127.0.0.1:${server.address().port}/`;
-  const LANGS = ['en', 'fr', 'es', 'it', 'ja'];
+  const LANGS = langs(['en', 'fr', 'es', 'it', 'ja']);
   await Promise.all([[844, 390], [667, 375], [844, 340], [667, 320]].map(async ([w, h]) => {
     const ctx = await browser.newContext({ viewport:{ width:w, height:h }, isMobile:true, hasTouch:true, serviceWorkers:'block' }), page = await ctx.newPage(), errors = [], at = `${w}x${h}: `; page.on('pageerror', e => errors.push(e.message));
     await page.addInitScript(s => localStorage.setItem('tryline.v1', JSON.stringify(s)), { settings:{ union:'ENG', tut:['past', 'pass', 'tackle', 'block', 'scrum', 'lineout', 'goal', 'drop'], coach:false, played:9 } });

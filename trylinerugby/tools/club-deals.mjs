@@ -14,6 +14,7 @@
 //   7. the screens by touch at 844x390, 667x375 and 568x320 in five languages (TRYLINE_PLAYWRIGHT=1; NO_BROWSER=1 skips it): nothing cut, the panel
 //      whole with no scroll, double taps, a controller, Escape
 // node tools/club-deals.mjs        (VERBOSE=1 lists every check)
+import { langs } from './langs.mjs';
 import fs from 'node:fs';
 process.env.SEED ??= '7';
 const { T } = await import('./harness.mjs');
@@ -102,7 +103,7 @@ const side = () => text('dl-side'), rows = () => $('dl-list').innerHTML.split('<
   const m = end.find(q => q.age < 31), wrong = []; C.dealsPick(m.id);
   for (const y of [1, 2, 3, 0, 2]) { if (!C.dealsRenew(y) || m.rn !== y || !new RegExp(`data-years="${y}" aria-pressed="true"`).test($('dl-side').innerHTML) || !rows().find(r => r.includes(`data-id="${m.id}"`)).includes(y ? `Staying ${y} Year` : 'Leaving')) wrong.push(y); }
   ok(!wrong.length && C.dealsState().pick === m.id, `Let Go and 1, 2 or 3 Years: each done at a tap, shown pressed and on the row, and changed as easily (${wrong})`);
-  const say = []; j.last.gate = 1; j.last.ads = j.last.prize = 0; C.renewSet(j, m.id, 0); for (const l of ['en', 'fr', 'es', 'it', 'ja']) { T.lang.set(l); C.dealsOpen(); C.dealsPick(m.id); const bill = C.bill(j, true), r = C.dealsRenew(2), w = T.lang.T('Over the Wage Limit'); say.push(r === false && m.rn === 0 && C.bill(j, true) === bill && side().includes(w) && (l === 'en' || w !== 'Over the Wage Limit')); } T.lang.set('en');
+  const say = []; j.last.gate = 1; j.last.ads = j.last.prize = 0; C.renewSet(j, m.id, 0); for (const l of langs(['en', 'fr', 'es', 'it', 'ja'])) { T.lang.set(l); C.dealsOpen(); C.dealsPick(m.id); const bill = C.bill(j, true), r = C.dealsRenew(2), w = T.lang.T('Over the Wage Limit'); say.push(r === false && m.rn === 0 && C.bill(j, true) === bill && side().includes(w) && (l === 'en' || w !== 'Over the Wage Limit')); } T.lang.set('en');
   ok(say.every(Boolean), 'refused by the wage limit: nothing changes, and it says why, in five languages');
   j.last.gate = 1e7; for (const q of end) C.renewSet(j, q.id, q.id === m.id ? 0 : 1); const was = j.pool.length; C.hubOpen(); ok(/>1 Leaving</.test($('hy-body').innerHTML) && /1 Player Leaves/.test($('hy-go').innerHTML) && C.newSeason() && !H.man(j, m.id) && j.pool.length === was - 1 && end.filter(q => q !== m).every(q => q.c === 1), 'one let go, the rest a year: said on the tile and on Start Season, and that is what it does');
 }
@@ -110,9 +111,9 @@ const side = () => text('dl-side'), rows = () => $('dl-list').innerHTML.split('<
 // 5. the hub's tiles
 {
   const j = fresh(61); play(j, 4); C.hubOpen(); const opens = C.midRounds(j).from, card = $('cb-card').innerHTML, n = j.pool.filter(m => m.c === 1).length, seen = [...card.matchAll(/data-desk="(\w+)"/g)].map(x => x[1]);
-  ok(seen.join() === 'money,deals,market,tix,works' && new RegExp(`>${n} Ending<`).test(card) && card.includes(`>From Round ${opens}<`) && card.includes(C.coin(j.funds)) && />Normal</.test(card) && />Reputation 1\/5</.test(card), `Money, Contracts (${n} Ending), Transfers (From Round ${opens}), Tickets (Normal), Staff & Ground (Reputation 1/5)`);
+  ok(seen.join() === 'money,deals,market,tix,sponsors,works' && new RegExp(`>${n} Ending<`).test(card) && card.includes(`>From Round ${opens}<`) && card.includes(C.coin(j.funds)) && />Pick an Idea</.test(card) && /a Season</.test(card) && />Reputation 1\/5</.test(card), `Money, Contracts (${n} Ending), Transfers (From Round ${opens}), Match Day (Pick an Idea), Sponsors (what they bring), Staff & Ground (Reputation 1/5)`);
   const T4 = (r => ({ w:r.W, l:r.L }))(C.table(j, C.your(j), j.round).find(r => r.id === j.id)); ok(new RegExp(`Won ${T4.w}`).test($('cb-line').textContent) && new RegExp(`Lost ${T4.l}`).test($('cb-line').textContent), `the season's record under the round (${$('cb-line').textContent})`);
-  const k = summer(62); C.paperGo(); const strip = $('hy-body').innerHTML; ok([...strip.matchAll(/data-desk="(\w+)"/g)].map(x => x[1]).join() === 'money,deals,market,works' && />Open</.test(strip), 'the same tiles in the close season, but no tickets, and the market open'); void k;
+  const k = summer(62); C.paperGo(); const strip = $('hy-body').innerHTML; ok([...strip.matchAll(/data-desk="(\w+)"/g)].map(x => x[1]).join() === 'money,deals,market,sponsors,works' && />Open</.test(strip), 'the same tiles in the close season, but no match day, and the market open'); void k;
   for (const [say, on, off] of [['Kids', () => { settings.kids = true; settings.diff = 0; }, () => { settings.kids = false; settings.diff = 1; }], ['Minis', () => setAge('mini'), () => setAge('adult')]]) { on(); const q = fresh(63); play(q, 2); C.askNow(q) && C.askPick(0); C.hubOpen(); ok(!/data-desk/.test($('cb-card').innerHTML) && /hk-stat/.test($('cb-card').innerHTML), `${say}: none, the season's record in their place`); off(); }
 }
 
@@ -158,7 +159,7 @@ await (async () => {
     res.writeHead(200, { 'content-type':TYPES[path.extname(file)] || 'application/octet-stream' }); fs.createReadStream(file).pipe(res);
   });
   await new Promise(r => server.listen(0, '127.0.0.1', r));
-  const browser = await chrome.launch(), base = `http://127.0.0.1:${server.address().port}/`, LANGS = ['en', 'fr', 'es', 'it', 'ja'];
+  const browser = await chrome.launch(), base = `http://127.0.0.1:${server.address().port}/`, LANGS = langs(['en', 'fr', 'es', 'it', 'ja']);
   const one = async ([w, h]) => {
     const ctx = await browser.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:1, isMobile:true, hasTouch:true, serviceWorkers:'block' }), page = await ctx.newPage(), errors = [], at = `${w}x${h}: `;
     page.on('pageerror', e => errors.push(e.message));
