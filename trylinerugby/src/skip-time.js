@@ -14,7 +14,8 @@
    - the ones that need the result (Clean Sheet, Comeback, the Golden Try, a 0-0 or a 7-7) are not given;
    - a competition's medal (lockerEvent) is given only if you were ahead when you skipped, as then the lead was yours;
    - your career player's tries, tackles, goals, passes and metres stop there, and so do the skills they earn;
-   - the Kids level does not move (kidsAdapt), and it is not a match finished for the Your Ball sign. */
+   - the Kids level does not move (kidsAdapt), and it is not a match finished for the Your Ball sign;
+   - a Head Coach match skipped in its first half counts for the squad's growth as one watched, not one played (hcRecordResult). */
 const SKIP = { slice:12, least:700, chunk:20 };            // ms of play worked out a frame; the least time the card is up, so it is read and never a flash; steps between two looks at the clock
 let skipArmed = false, skipRun = null;
 const skipOn = () => !!(playing() && !practice && !M.two && !M.auto && !M.over && !M.tut && !M.skip && M.side.some(s => s.human));
@@ -56,7 +57,7 @@ function skipSettle() {                                    // whatever the pause
 function skipStart() {
   if (!skipOn() || !M.paused) return false;
   const me = M.side.findIndex(s => s.human), S = M.stats;
-  M.skipped = { me, ahead:M.score[me] > M.score[1 - me], tries:M.tries[me], goals:S.conv.made[me] + S.pen.made[me], hits:S['dom' + me] || 0, fires:S['fire' + me] || 0, tackles:S.tk.made[me] };
+  M.skipped = { me, half:M.half, ahead:M.score[me] > M.score[1 - me], tries:M.tries[me], goals:S.conv.made[me] + S.pen.made[me], hits:S['dom' + me] || 0, fires:S['fire' + me] || 0, tackles:S.tk.made[me] };
   skipRun = { M, at:performance.now(), human:M.side.map(s => s.human), role:M.role.slice(), pro:M.careerPro, deeds:M.careerDeeds, life:M.careerLifeStats };
   skipArmed = false;
   M.paused = false; $('m-pause').hidden = true; pauseCameraPreview(false);

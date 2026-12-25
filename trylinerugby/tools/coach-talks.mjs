@@ -480,6 +480,7 @@ await (async () => {
     for (const [w, h] of [[844, 390], [667, 375], [568, 320]]) {
       const { ctx, page, errors } = await open(w, h, true), kind = `${w}x${h}`;
       ok(await half(page), `${kind}: half time in a played Test, the team talk's pop-up over the break card`);
+      ok(await page.evaluate(() => { const z = id => +getComputedStyle(document.getElementById(id)).zIndex; return z('m-talk') > z('m-break'); }), `${kind}: drawn over the half-time card`);
       const spot = sel => page.evaluate(sel => { const r = document.querySelector(sel).getBoundingClientRect(); return { x:r.left + r.width/2, y:r.top + r.height/2 }; }, sel);
       const p = await spot('#m-talk [data-talk="keep"]');
       await page.touchscreen.tap(p.x, p.y); await wait(60);

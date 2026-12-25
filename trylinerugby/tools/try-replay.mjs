@@ -242,6 +242,24 @@ A.end();
   assert.equal(d.reel.length,A.REEL.tries); assert.equal(d.reel[0].number,4,'the memory it may take has an end: the oldest go first');
   S.presentation = false; $('m-break').hidden = true; A.end();
 }
+// A Head Coach match you play, its team talk and the highlights at one half time: the tries first, then the talk over the card, then the card.
+{
+  const $ = id => document.getElementById(id), H = T.coach, talk = () => !$('m-talk').hidden;
+  const kick = () => { H.end(); H.start({ nat:'ENG', cat:'men', seed:5 }); H.announce(); assert(H.playGo(),'a Test kicks off'); S.presentation = true; A.state().intro = 0; return T.M; };
+  const film = m => { const c = m.players[3]; Object.assign(m,{ phase:'play', set:null, cut:null }); Object.assign(c,{ x:80, y:34, vx:8, vy:0, fx:1, fy:0, down:0 }); Object.assign(m.ball,{ state:'held', carrier:c, x:c.x, y:c.y, z:0, f:null }); run({ m, c, dir:1, finish:110.4 }); T.arcade.scoreTry(c); };
+  const whistle = m => { Object.assign(m,{ phase:'play', set:null, cut:null }); T.arcade.endHalf(); };
+  for (const how of ['left alone','skipped']) {
+    const m = kick(); film(m); whistle(m);
+    assert(A.watching() && A.state().watch.auto && !talk(),`${how}: the tries play, no talk over them`); assert(H.halfTalkOn() && !H.talkUp());
+    if (how === 'skipped') { for (let i=0;i<10;i++) A.watchFrame(0.05); $('md-replay-close').click(); } else for (let n=0; A.watching() && n < 900; n++) A.watchFrame(0.05);
+    assert(!A.watching() && talk() && H.talkUp().half && $('m-break').inert,`${how}: then the talk, over the half-time card`);
+    assert(H.talkTap('keep')); H.talkDone(); assert(!talk() && !$('m-break').hidden && !$('m-break').inert,'then the card'); assert.equal(m.hc.talk.id,'keep');
+    $('br-go').click(); assert.equal(m.half,2); assert(!talk()); D.exitMatch();
+  }
+  let m = kick(); whistle(m); assert(!A.watching() && talk(),'no try filmed: the talk at once'); H.talkDone(); D.exitMatch();
+  m = kick(); film(m); whistle(m); D.exitMatch(); assert(!talk() && !A.watching(),'the match left during the highlights: no talk left behind');
+  S.presentation = false; H.end(); $('m-break').hidden = true;
+}
 // A goal goes into the reel through the actual verdict. Reproduce both playing
 // directions and keep a normal conversion, a miss and a skipped kick out.
 {

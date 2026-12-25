@@ -559,7 +559,7 @@ function hcRecordResult() {
   if (!hc || !f || !M || !M.hc || M.demo || M.two || practice || M.hc.done || hc.stage !== 'tests' || f.kind !== M.hc.kind || f.round !== M.hc.round) return false;
   M.hc.done = true;
   hc.live = null;                                      // played through: nothing to finish without you
-  hcRecord(hc, f, { us:M.score[0], them:M.score[1], ut:M.tries[0], tt:M.tries[1] }, { s:{ xi:M.hc.ids, c:M.hc.c, k:M.hc.k }, stats:M.pressStats || {}, layer:'play', ht:M.hc.ht || null });
+  hcRecord(hc, f, { us:M.score[0], them:M.score[1], ut:M.tries[0], tt:M.tries[1] }, { s:{ xi:M.hc.ids, c:M.hc.c, k:M.hc.k }, stats:M.pressStats || {}, layer:M.skipped && M.skipped.half === 1 ? 'watch' : 'play', ht:M.hc.ht || null });   // skipped to full time before half time: a match watched, not played, for the squad's growth (src/skip-time.js)
   hcWeekAfter(hc);                                     // both jobs: this Test week's club game plays itself (Club 3)
   if (hcLast.talk) hcLeftKeep(hc, hcLast, true);       // its Full-Time Talk still to give: a page loaded again asks for it
   save();

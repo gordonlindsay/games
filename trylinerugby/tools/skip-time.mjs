@@ -91,7 +91,9 @@ for (const [name, go] of Object.entries(from)) {
   skip(); run(); ok(M().careerDone && cr.season.round === round + 1 && cr.totals.matches === n + 1, 'the career has the fixture');
   ok(M().careerDeeds.tries === 1 && M().careerDeeds.tackles === 2 && cr.totals.tries === 1 && cr.totals.tackles === 2, 'your career player has what he did before the skip, and nothing after'); ok(M().careerPro === true, 'and Pro Mode is as it was'); D.exitMatch(); T.career.set(null);
   const H = T.coach; H.end(); H.start({ nat:'ENG', cat:'men', seed:5 }); H.squadSet(H.squadPick(H.get())); H.announce(); reseed(72); const went = H.play();
-  if (went) { B.skip(); ok(K.on(), 'a Head Coach Test offers it'); const at = H.get().totals.tests; skip(); run(); ok(M().hc.done && H.get().totals.tests === at + 1 && !H.get().live, 'the Test is in, played through, nothing left to finish without you'); D.exitMatch(); } else ok(false, 'a Head Coach Test started');
+  if (went) { B.skip(); ok(K.on(), 'a Head Coach Test offers it'); const at = H.get().totals.tests; skip(); run(); ok(M().hc.done && H.get().totals.tests === at + 1 && !H.get().live, 'the Test is in, played through, nothing left to finish without you');
+    const starts = k => H.get().pool.reduce((n, m) => n + (m[k] | 0), 0); ok(Array.isArray(M().hc.ht) && M().hc.ht.length === 2 && !H.talkUp(), 'its half-time score is kept for the full-time talk, and no half-time talk came up'); ok(starts('sw') === 7 && !starts('sp'), 'skipped in the first half: seven starts watched, none played'); D.exitMatch();
+    if (H.play()) { B.skip(); M().half = 2; skip(); run(); ok(starts('sp') === 7, 'and skipped in the second half: played'); D.exitMatch(); } else ok(false, 'a second Test starts'); } else ok(false, 'a Head Coach Test started');
   H.end();
 }
 /* 5. nothing personal from the computer's play */
