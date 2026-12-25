@@ -1197,6 +1197,8 @@ node tools/check.mjs
 
 The build has no dependencies. It follows `src/manifest.json` and writes `game.js` and versioned `sw.js`; commit the edited sources, shell assets and both generated scripts. `--check` rejects syntax errors or stale generated game/service-worker scripts without rewriting them. Both stop at a stylesheet with a bracket left open, naming the line: a browser says nothing about one, and every rule after it is lost. Direct gameplay checks also reject a stale current bundle. `GAME=/absolute/path/to/index.html` still reads a separate old snapshot for comparisons.
 
+**On a pull request GitHub runs all of it, side by side** (`.github/workflows/`): `tryline-ios.yml` the default gate without a browser, the iPhone archive and the store's screenshots; `tryline-browser.yml` the suites again with their browser parts, dealt out to nine machines, and `tools/lang-screens.mjs` a language to each of five; `tryline-taps.yml` the double-tap walk in eight parts. On one machine the last two take well over an hour. A suite that finds no browser there fails, where here it passes on what is left.
+
 The source files are **shared-closure sections, not independent ES modules**. Each is valid JavaScript with complete declarations and functions; the build places them in their existing order inside one private function. Cross-file names, initialisation order and execution remain shared. Moving declarations or adding top-level side effects requires care. This stage creates clear editing boundaries while retaining the existing engine and test interfaces.
 
 | Source | Responsibility |
