@@ -2742,6 +2742,7 @@ LANG_WORDS.it = {
   "{0} Season Left":"Ancora {0} stagione",
   "{0} Seasons Left":"Ancora {0} stagioni",
   "{0}% chance":"{0}% di probabilità",
+  "Events##money raised":"Eventi",
   "Work finished: {0}.":"Lavori finiti: {0}.",
   "Finished: {0}":"Finito: {0}",
   "Building##under way":"Lavori in corso",

@@ -81,9 +81,9 @@ const side = () => text('dl-side'), rows = () => $('dl-list').innerHTML.split('<
   const last = j.pool.filter(m => m.c === 1), long = j.pool.filter(m => m.c > 1);
   ok(last.length && long.every(m => C.extendWhy(j, m) === 'no') && long.every(m => !C.extend(m.id, 1)), `only in the last year: ${last.length} of ${j.pool.length}, the ${long.length} with longer left never`);
   const half = m => m.st*2 > C.games(j); ok(last.every(m => C.extendAsk(j, m) === Math.round(C.wageOf(j, m)*(half(m) ? 1.1 : 1)/50)*50), 'the wage asked: what the player is worth now, a tenth more for one who has started more than half the games');
-  const ask = C.extendAsk(j, young), bill = C.bill(j), w = young.w; C.dealsOpen(); C.dealsPick(young.id);
+  const ask = C.extendAsk(j, young), bill = C.bill(j, false, true), w = young.w; C.dealsOpen(); C.dealsPick(young.id);
   ok(/data-add="1"/.test($('dl-side').innerHTML) && /data-add="2"/.test($('dl-side').innerHTML) && side().includes(`Asks to Stay ${C.moneyNum(ask)}`) && !/primary/.test($('dl-side').innerHTML), 'the panel: what the player asks, Add 1 Year and Add 2 Years');
-  ok(C.dealsExtend(2) === true && young.c === 3 && young.w === ask && C.bill(j) === bill - w + ask && /signs for longer/.test(side()), `two more: three seasons with this one, at ${ask}, in the wage bill at once`);
+  ok(C.dealsExtend(2) === true && young.c === 3 && young.w === ask && C.bill(j, false, true) === bill - w + ask && /signs for longer/.test(side()), `two more: three seasons with this one, at ${ask}, in the wage bill at once`);
   const paid = j.ledger.wages, n = C.yourGames(j).length; H.sim(); ok(Math.abs(j.ledger.wages - paid - C.bill(j)/n) <= 1, 'and paid from the next game');
   ok(C.extendWhy(j, young) === 'no' && canon(reload().pool.find(m => m.id === young.id)) === canon(young), 'once only, and in the save');
   j = C.job; const id = young.id; play(j); j.board.strikes = 0; C.advance(); if (j.stage === 'close') ok(H.man(j, id) && H.man(j, id).c === 2, 'the close season after: two seasons left, never one of those to renew');

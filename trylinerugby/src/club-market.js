@@ -222,12 +222,7 @@ function clubRedAhead(job, x = null) {
 }
 /* What a listed player adds to this season's wages: at halfway only the games still to come, so the wage limit counts what he costs, not a year he did
    not play (over 42 clubs, 25 Dec 2026: with the whole year counted 16 of 42 could sign nobody at all in their second season). */
-const clubWageNow = (job, x) => { const n = clubYourGames(job).length; return job.stage === 'tests' && n ? Math.round(x.wage*(n - clubGames(job))/n) : x.wage; };
-/* The part of this season's wages that those signed at halfway never earn: a year's, for the games played before each came (the third of his line in gone). */
-function clubMidPart(job) {
-  const M = job.mid; if (!M || M.season !== job.year || job.stage === 'close') return 0;
-  const n = clubYourGames(job).length; return !n ? 0 : M.gone.reduce((a, g) => { const m = hcMan(job, g[1]); return a + (m ? Math.round(m.w*(g[2] || 0)/n) : 0); }, 0);
-}
+const clubWageNow = (job, x) => Math.round(x.wage*clubLeftShare(job));
 /* Why a listed player cannot be signed now, or '' when one can: the market shut (clubMarketWhy's word; in the red a free agent still signs
    while fewer than 14 could stay; 'own': fewer are staying, but only because you let go some you could renew), 'most' (this window's signings made), 'squad' (24 staying), 'limit' (past the wage limit; never a free agent as the first signing of your first summer, clubFirstFree), 'money' (the fee is
    more than the money). */
@@ -244,7 +239,7 @@ function clubSignWhy(job, x) {
 function clubSignNow(job, x) {                         // the signing itself, once nothing stands in its way: under contract, the fee booked
   const M = clubMarketMine(job), id = ++job.nid;
   const m = { ...x.m, id, sk:x.m.sk.slice(), ...hcManNew(), pk:hcPeakOf(job.seed, id), c:x.years, w:x.wage, jn:job.year + (job.stage === 'close' ? 0 : 1), yr:job.year };   // yr: his first season here is the one about to start (Seasons at the Club)
-  job.pool.push(m); M.gone.push(job.stage === 'close' ? [x.id, id] : [x.id, id, clubGames(job)]);
+  job.pool.push(m); M.gone.push([x.id, id]);
   if (x.fee) { clubBook(job, 'buys', x.fee); clubHistFee(job, 'paid', x.fee); }
   if (x.club) clubMarketMove(M, x.club, -x.share);
   clubSquadSync(job);
@@ -355,7 +350,7 @@ function clubMarketClean(job, c) {
   const close = job.stage === 'close', M = c && (close ? c.market : c.mid);
   if ((!close && job.stage !== 'tests' && job.stage !== 'done') || !M || typeof M !== 'object' || M.season !== job.year) return;
   const list = v => (Array.isArray(v) ? v : []), clubs = new Set(job.chain.flatMap(x => x.ids)), out = { season:job.year, gone:[], done:[], off:[], dr:{} };
-  for (const g of list(M.gone)) if (Array.isArray(g) && typeof g[0] === 'string' && /^(free\d|[A-Z]{3}\d)$/.test(g[0]) && Number.isInteger(g[1]) && g[1] > 0 && g[1] <= job.nid && !out.gone.some(q => q[0] === g[0] || q[1] === g[1]) && out.gone.length < clubSignings(job)) out.gone.push(close ? [g[0], g[1]] : [g[0], g[1], clamp(Number.isInteger(g[2]) ? g[2] : 0, 0, clubGames(job))]);
+  for (const g of list(M.gone)) if (Array.isArray(g) && typeof g[0] === 'string' && /^(free\d|[A-Z]{3}\d)$/.test(g[0]) && Number.isInteger(g[1]) && g[1] > 0 && g[1] <= job.nid && !out.gone.some(q => q[0] === g[0] || q[1] === g[1]) && out.gone.length < clubSignings(job)) out.gone.push([g[0], g[1]]);
   out.done = [...new Set(list(M.done))].filter(id => Number.isInteger(id) && id > 0 && id <= job.nid).slice(0, HC.max);
   out.off = list(M.off).filter(s => typeof s === 'string' && s && s.length <= 24).slice(0, HC.max);
   for (const [id, v] of Object.entries(M.dr && typeof M.dr === 'object' && !Array.isArray(M.dr) ? M.dr : {})) if (clubs.has(id) && id !== job.id && Number.isFinite(v) && v) out.dr[id] = clamp(v, -2, 2);

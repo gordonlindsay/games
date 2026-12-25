@@ -2742,6 +2742,7 @@ LANG_WORDS.ja = {
   "{0} Season Left":"残り{0}シーズン",
   "{0} Seasons Left":"残り{0}シーズン",
   "{0}% chance":"成功率{0}%",
+  "Events##money raised":"イベント",
   "Work finished: {0}.":"工事完了：{0}",
   "Finished: {0}":"完成：{0}",
   "Building##under way":"工事中",
