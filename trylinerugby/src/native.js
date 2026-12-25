@@ -94,7 +94,11 @@ function nativeBoot(go) {
     if (done) return;
     done = true;
     if (extra) nativePutMore(extra);                         // several players: their parked saves, the backup and the index first, tryline.v1 last
-    if (typeof saved === 'string') { try { localStorage.setItem(STORE, saved); nativeApp.restored = true; nativeApp.mirrored = saved; } catch (e) { /* storage refused: a fresh game */ } }   // mirrored: the copy is that text already
+    if (typeof saved === 'string') {
+      try { localStorage.setItem(STORE, saved); nativeApp.restored = true; nativeApp.mirrored = saved; }   // mirrored: the copy is that text already
+      catch (e) { nativeApp.late = saved; nativeApp.hold = true; nativeUnreadSet(nativeUnread().concat(STORE)); }   // no room for it here: the game takes it as it opens (goHome), as it takes a late one
+      nativeSetupOver();
+    }
     nativeApp.ready = true;
     go();
     nativeMirror();
@@ -103,7 +107,8 @@ function nativeBoot(go) {
   const more = nativePlayersSaved();                         // asked alongside, and never rejects (null; a failed read noted on nativeApp.failed)
   nativeSaved().then(saved => more.then(extra => {
     const fail = nativeFailed();                             // keys Preferences could not read: for those it has not answered (nativeAsk)
-    nativeUnreadSet(fail);                                   // tryline.v1 or the index unread: the next launch asks again; else nothing left to ask
+    const late = done && typeof saved === 'string' && !fail.includes(STORE);   // a copy that has yet to go back, which may be a match away: until it has, the next launch asks for it again (nativePutBack). An app closed in that match took the fresh game for the save, copied it over Preferences, and the save was gone (the review, 25 Dec 2026)
+    nativeUnreadSet(late ? fail.concat(STORE) : fail);       // tryline.v1 or the index unread: the next launch asks again; else nothing left to ask
     nativeApp.stuck = fail.length > 0;                      // nothing asks again this launch: Players are still loading would never come true (playersWaitLine)
     if (!fail.length) nativeApp.asking = null;               // answered: a player still without a save is dropped now (playersBoot), not before
     else nativeAskingFailed();                               // a player whose save could not be read stays listed, in the web view and the copy
@@ -112,8 +117,12 @@ function nativeBoot(go) {
     finish(saved, extra);
   }), () => { nativeApp.hold = false; finish(null); });
 }
+/* The save is back, so this is no first launch: no setup to open, and none to go on with from the draft it leaves for the page's next load in a union
+   picked on it (src/profile.js). Carried on there, it went over the save's own look and age group (the review, 25 Dec 2026). */
+function nativeSetupOver() { profileFirst = false; if (typeof playersSession === 'function' && typeof PROFILE_DRAFT === 'string') playersSession(PROFILE_DRAFT, null); }
+const nativeBusy = () => !!practice || (typeof sduel !== 'undefined' && !!sduel);   // what a late copy waits for, besides a match: a drill, and a Skills Duel, which comes home between its turns
 /* Preferences answered after the game had started without it. No copy there: copying starts now. A copy: the game started fresh only
-   because the phone was slow to answer, so the copy goes back, at once unless a match or a drill is under way, else at the next
+   because the phone was slow to answer, so the copy goes back, at once unless a match, a drill or a duel is under way, else at the next
    goHome (nativePutBack), and until then nothing is copied over it. */
 function nativeLate(saved, extra) {
   if (typeof saved !== 'string') {                          // Preferences holds no tryline.v1 the web view lacks, so the game's save is copied whatever was copied before
@@ -123,7 +132,7 @@ function nativeLate(saved, extra) {
     return;
   }
   nativeApp.late = saved; nativeApp.lateMore = extra || null;
-  if (!playing() && !practice) goHome();
+  if (!playing() && !nativeBusy()) goHome();
 }
 /* Parked saves, the backup and the index the web view lacked, read late: back at once, as nothing plays them, and on Who's Playing? with
    their names. Also where tryline.v1's own read failed (Codex's review, 21 Dec 2026: those were thrown away, so the other players stayed
@@ -133,21 +142,35 @@ function nativeLateMore(extra) {
   nativePutMore(extra);
   try { if (typeof playersBoot === 'function') playersBoot(); if (typeof playersRedraw === 'function') playersRedraw(); } catch (e) { /* settled at the next launch */ }
 }
-/* goHome calls this first: the late copy into storage and into the game. A purchase made meanwhile is kept with it. */
+/* goHome calls this first: the late copy into storage and into the game. A purchase made meanwhile is kept with it, and nothing else of the fresh
+   game's goes into it. */
+const NATIVE_AGAIN = 'tryline.late';                        // sessionStorage: the page has been loaded again for a late copy
 function nativePutBack() {
-  const text = nativeApp.late;
-  if (!text || practice) return false;
+  const late = nativeApp.late;
+  if (!late || nativeBusy()) return false;
   nativeApp.late = null;
-  const extra = nativeApp.lateMore; nativeApp.lateMore = null;
-  const bought = storeBought.slice();
+  const extra = nativeApp.lateMore, text = nativeBoughtKept(late, JSON.stringify({ store:{ owned:storeBought } })); nativeApp.lateMore = null;
+  nativeSetupOver();
   if (extra) nativePutMore(extra);                           // several players: their keys the web view lacks, then tryline.v1
-  try { localStorage.setItem(STORE, text); } catch (e) { /* storage refused: the game still takes the copy */ }
-  nativeApp.restored = true; nativeApp.mirrored = text; nativeApp.hold = false;
+  let kept = false;                                         // the copy read back from storage: a page loaded again would have it
+  try { localStorage.setItem(STORE, text); kept = localStorage.getItem(STORE) === text; } catch (e) { /* storage refused: the game still takes the copy */ }
+  nativeApp.restored = true; nativeApp.mirrored = late;
+  nativeApp.hold = !kept;                                    // no room for it: what storage holds is the fresh game still, which must not go over the copy, and the next launch asks for that again
+  if (kept) nativeUnreadSet(nativeUnread().filter(k => k !== STORE)); else nativeApp.stuck = true;   // stuck: a change of player says to close the game and open it again (playersWaitLine)
   restore(JSON.parse(text));                                 // over a fresh game, so nothing of another player's is left
   try { if (typeof playersBoot === 'function') playersBoot(); if (typeof playersSettled === 'function') playersSettled(); } catch (e) { /* settled at the next launch */ }
+  /* (25 Dec 2026) The game opened without the copy in the phone's own union, and went on in it until the next launch. In another language the page
+     loads again in the copy's, as after a choice on the Union card (langChoose), and what is left here is that start's to do, in its language; in
+     the same one the union's own wind and advice are all there is to put back. Once a launch: on a phone whose storage loses what it has taken, each
+     load would find no save, and a slow answer load it again. */
+  if (kept && unionOf(settings.union || unionDevice()).lang !== union().lang && typeof playersSession === 'function' && playersSession(NATIVE_AGAIN) !== '1' && playersSession(NATIVE_AGAIN, '1') === '1') {
+    if (typeof playersShown !== 'undefined' && playersShown && typeof playersQuiet === 'function') playersQuiet();   // Who's Playing? asked already this launch: not again
+    nativeFlush(1500).then(() => langReload());
+    return true;
+  }
+  nativeMirror();                                            // the purchase with it
+  unionSet(settings.union);
   if (typeof hcLiveLoad === 'function') hcLiveLoad(); if (typeof clubLiveLoad === 'function') clubLiveLoad();        // a Head Coach Test the copy left under way is finished without you now, as at boot (start, src/boot.js): never left open to play again (the review, 21 Dec 2026)
-  const more = bought.filter(id => !storeBought.includes(id));
-  if (more.length) { storeBought.push(...more); save(); }
   if (typeof players !== 'undefined' && players && players.list.length > 1 && typeof playersShown !== 'undefined' && !playersShown && typeof playersOpen === 'function') setTimeout(() => { if (!playersShown && !$('s-home').hidden && !playing()) playersOpen('start'); }, 0);   // the picker this launch never showed, now there are players to pick from
   return true;
 }

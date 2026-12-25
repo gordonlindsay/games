@@ -94,6 +94,37 @@ To upload a build:
 
 Each later upload needs a higher Build number.
 
+### From a phone, with no Mac
+
+The workflow **Tryline to TestFlight** (`.github/workflows/tryline-testflight.yml`) builds the app on GitHub's own Mac, waits for the owner's
+approval, then signs it with Apple's cloud-managed certificate and uploads it. Apple picks the next free build number. The testers' build has
+the Full Game open and is marked for internal testing only, so it cannot reach the App Store.
+
+Once, by the owner (nobody else should see the key, so never paste it into a chat, an issue or a commit). If Safari hides a menu, tap
+Request Desktop Website.
+
+1. App Store Connect, Users and Access, Integrations, App Store Connect API, Team Keys, Generate API Key: any name, access **Admin** (cloud
+   signing needs it). The first time, the Account Holder presses Request Access there first. Note the Key ID and the Issuer ID, and download
+   the `.p8` file, which Apple gives once.
+2. The text of that file: in Files, Downloads, hold it, Rename, change `.p8` to `.txt`, open it, Select All, Copy.
+3. This repository on github.com, Settings, Environments, New environment, named `testflight`:
+   - Required reviewers: tick it and add your own name. Leave Prevent self-review off, as you start each run yourself. Press **Save protection
+     rules**.
+   - Deployment branches and tags: Selected branches and tags, Add deployment branch or tag rule, `main`, Add rule.
+   - Environment secrets, Add environment secret, three times: `ASC_KEY_ID`, `ASC_ISSUER_ID`, and `ASC_KEY_P8`, the text copied in step 2.
+4. Delete the file, and again from Recently Deleted.
+
+Each time: Actions, Tryline to TestFlight, Run workflow (from `main`; testers or release; Version left empty). When the build is made, GitHub
+asks for the approval: Review deployments, tick testflight, Approve and deploy. The build shows in TestFlight once Apple has processed it. If it
+does not reach your phone, open the app in App Store Connect, TestFlight, your internal group, Add Builds.
+
+- Approve within a day: the archive is kept no longer. After that, open the run, Cancel workflow, and start a new one; Re-run cannot bring it back.
+- Once Apple has approved a version it takes no more builds of it, and the run says so. Run it again with Version set higher, such as `1.1`, then
+  raise `MARKETING_VERSION` in the Xcode project, in both places, so the next run needs nothing typed.
+- For that day anyone signed in to GitHub can download the unsigned archive from the run's page. It holds nothing this public repository does not.
+
+To take the access away, revoke the key in App Store Connect.
+
 ## 5. Android (phase 2): run, then internal testing
 
 Not part of the iPhone launch. When phase 2 starts, create the Android project once, then open it:

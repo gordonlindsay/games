@@ -215,6 +215,61 @@ ok(JSON.parse(store.get(STORE)).seasonSerial === 4, 'the save is back in the web
     ok(back4.coach && !back4.coach.live && back4.coach.totals.tests === 1, 'and saved so, with nothing under way');
     U.end(); X.save(); await flush();
   }
+  // (25 Dec 2026) a late copy in another union than the phone's: the game had opened without it in the phone's own language, and stayed in it until
+  // the next launch. Another language loads the page again, once, with the copy in storage and its Test under way left for that start to finish; the
+  // same language only takes the union's own wind and advice; and with storage refused, where a page loaded again would lose the copy, neither is lost
+  {
+    const L = T.lang, U = T.coach, was = JSON.stringify(D.settings()), put = globalThis.localStorage.setItem;
+    const comes = async (union, live, refused) => {
+      U.end(); D.settings().union = union; if (live) { U.start({ nat:'ENG', cat:'men', seed:5 }); U.announce(); const f = U.ahead(U.get()); U.get().live = { kind:f.kind, round:f.round, us:12, them:7, ut:2, tt:1, t:0.6, s:U.sheet(U.get()) }; }
+      X.save(); const text = store.get(STORE); U.end(); delete D.settings().union; L.setUnion(); X.save(); prefs.set(STORE, text); store.clear(); D.goHome();
+      let loads = 0; L.setReload(() => loads++); const d = deferred(); getHold = d; N.boot(() => {}); await wait(60);
+      const open = `${L.union()} ${L.get()}`; if (refused) globalThis.localStorage.setItem = () => { throw new Error('full'); };
+      d.resolve({ value:text }); await flush(); globalThis.localStorage.setItem = put; L.setReload(() => {}); return { open, loads, text };
+    };
+    const fr = await comes('FRA', true);
+    ok(fr.open === 'ENG en' && fr.loads === 1 && store.get(STORE) === fr.text && JSON.parse(fr.text).settings.union === 'FRA', `a late copy in French on a phone in English: the page loads again, once, with the copy in storage (${fr.loads})`);
+    ok(JSON.parse(store.get(STORE)).coach.live && !(sessionStorage.getItem('tryline.quiet')), 'its Test under way is left for that start, and Who\'s Playing? may still be asked by it');
+    const sco = await comes('SCO', true);
+    ok(sco.loads === 0 && L.union() === 'SCO' && L.get() === 'en' && L.says('label', 'Contact Games (U9 and Up)') !== 'Contact Games (U9 and Up)' && U.last() && U.last().left, `one in Scotland's: no load, its own advice, and its Test finished without you (${sco.loads}, ${L.union()})`);
+    const full = await comes('FRA', false, true);
+    ok(full.loads === 0 && L.union() === 'FRA' && L.get() === 'fr', `with storage refused it is never loaded again without the copy: the words from here on are French (${full.loads}, ${L.get()})`);
+    U.end(); delete D.settings().union; Object.assign(D.settings(), JSON.parse(was)); L.setUnion(); X.save(); await flush();
+  }
+  // (25 Dec 2026, the review of that) what the load could lose, and what the copy could lose before it: a purchase where the copy had none; a load
+  // between a Skills Duel's turns; a load again and again; a copy that comes in a match and an app closed there; no room for the copy
+  {
+    const L = T.lang, was = JSON.stringify(D.settings()), put = globalThis.localStorage.setItem, UNREAD = 'tryline.native.unread', LATE = 'tryline.late', asked = () => JSON.parse(store.get(UNREAD) || '[]').includes(STORE);
+    const copyOf = union => { D.settings().union = union; X.save(); const c = JSON.parse(store.get(STORE)); delete c.store; delete D.settings().union; L.setUnion(); return JSON.stringify(c); };
+    let loads = 0; L.setReload(() => loads++);
+    const fresh = async text => { D.goHome(); T.store.setBought([]); sessionStorage.removeItem(LATE); prefs.set(STORE, text); store.clear(); loads = 0; delete D.settings().union; L.setUnion(); const d = deferred(); getHold = d; N.boot(() => {}); await wait(60); return d; };
+    const own = t => ((JSON.parse(t || '{}').store || {}).owned || []).join();
+    T.store.setBought([]); const FR = copyOf('FRA'), SC = copyOf('SCO');
+    for (const [text, name, want] of [[FR, 'in another language', 1], [SC, 'in the same one', 0]]) {
+      const d = await fresh(text); T.store.setBought(['tryline.full']); X.save(); await flush(); d.resolve({ value:text }); await flush();
+      ok(loads === want && own(store.get(STORE)) === 'tryline.full' && own(prefs.get(STORE)) === 'tryline.full' && T.store.has('hard'), `a purchase made before a late copy ${name} that had none: kept, in the web view and in Preferences (${loads} loads, ${own(store.get(STORE))}, ${own(prefs.get(STORE))})`);
+    }
+    { const d = await fresh(FR), P = JSON.stringify(T.profile.get()), old = JSON.stringify((c => { delete c.profile; delete c.coach; return c; })(JSON.parse(FR))); T.profile.set({ age:'mini', gender:null, look:null }); X.save(); await flush(); d.resolve({ value:old }); await flush();
+      ok(loads === 1 && store.get(STORE) === old && prefs.get(STORE) === FR, 'the age group given in the short game before it is not put into the save the page loads'); T.profile.set(JSON.parse(P)); }
+    { const d = await fresh(FR); T.sduel.open(); T.sduel.begin(); d.resolve({ value:FR }); await flush(); const on = [loads, !!T.sduel.state()]; D.goHome(); await flush(); on.push(loads); T.sduel.leave(); await flush();
+      ok(on.join() === '0,true,0' && loads === 1, `the copy comes in a Skills Duel, on Pass the Phone: it waits for the duel's end (${on}; then ${loads})`); }
+    { const d = await fresh(FR); d.resolve({ value:FR }); await flush(); const one = loads; store.clear(); D.goHome(); L.setUnion(); const e = deferred(); getHold = e; N.boot(() => {}); await wait(60); e.resolve({ value:FR }); await flush();
+      ok(one === 1 && loads === 1 && L.get() === 'fr' && store.get(STORE) === FR, `storage that loses the copy, and Preferences late again: loaded again once a launch, then the words change where they are (${loads}, ${L.get()})`); }
+    { const d = await fresh(FR), before = asked(); D.startMatch(X.NATIONS[0], X.NATIONS[1], false); X.save(); d.resolve({ value:FR }); await flush();
+      const held = !!N.state().late && asked(), mine = store.get(STORE); getHold = null; let text = null; N.state().late = null; N.boot(() => {}); await flush(); text = store.get(STORE);   // the app closed in the match, and opened again
+      ok(before && held && JSON.parse(mine).settings.union === undefined && JSON.parse(text).settings.union === 'FRA' && prefs.get(STORE) === text && !asked(), 'the copy comes in a match and the app is closed there: the next start asks for it again and puts it back, and the fresh game never goes over it'); D.exitMatch(); await flush(); }
+    { const d = await fresh(FR); globalThis.localStorage.setItem = (k, v) => { if (k === STORE && String(v).includes('"FRA"')) throw new Error('full'); put.call(globalThis.localStorage, k, v); }; X.save(); await flush();
+      d.resolve({ value:FR }); await flush(); const in1 = L.get(); X.save(); await flush(); globalThis.localStorage.setItem = put;
+      ok(loads === 0 && in1 === 'fr' && prefs.get(STORE) === FR && asked(), `no room for the copy: the game takes it, Preferences keeps it, and the next start asks again (${loads}, ${in1})`); }
+    { store.clear(); prefs.set(STORE, FR); getHold = null; delete D.settings().union; L.setUnion(); loads = 0; globalThis.localStorage.setItem = (k, v) => { if (k === STORE) throw new Error('full'); put.call(globalThis.localStorage, k, v); };
+      N.boot(() => { T.profile.setFirst(true); D.goHome(); }); await flush(); X.save(); await flush(); globalThis.localStorage.setItem = put;   // as start() does: no save read, so a first launch, then the home
+      ok(D.settings().union === 'FRA' && !T.profile.first() && !loads && prefs.get(STORE) === FR && asked(), 'nor for one that comes on time: the game opens with it, no setup over it, and Preferences keeps it'); }
+    { sessionStorage.setItem('tryline.setup', JSON.stringify({ who:null, step:'name', union:'FRA' })); T.store.setBought([]); prefs.set(STORE, SC); store.clear(); store.set(UNREAD, JSON.stringify([STORE])); getHold = null; let went = 0; N.boot(() => went++); await flush();
+      ok(went === 1 && store.get(STORE) === SC && sessionStorage.getItem('tryline.setup') === null, 'a setup under way loaded again in the union picked on it, and the save comes on time: the setup is over'); }
+    { const d = await fresh(SC); sessionStorage.setItem('tryline.setup', JSON.stringify({ who:null, step:'name', union:'FRA' })); d.resolve({ value:SC }); await flush();
+      ok(store.get(STORE) === SC && sessionStorage.getItem('tryline.setup') === null, 'nor does it go on where the save comes late, as that page is loading again'); }
+    N.state().hold = false; L.setReload(() => {}); sessionStorage.removeItem(LATE); delete D.settings().union; Object.assign(D.settings(), JSON.parse(was)); L.setUnion(); T.store.setBought([]); X.save(); await flush();
+  }
   getHold = null; N.state().wait = keep; T.store.setBought([]);
 }
 

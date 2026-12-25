@@ -1,0 +1,176 @@
+name: Tryline to TestFlight
+
+# Sends the iPhone app to TestFlight from GitHub's own Mac, started and approved from a phone (app/README.md, section 4).
+# By hand only, and only from main. Three jobs, each waiting for the one before:
+#   asked stops at once if the testflight environment has no required reviewer, as nobody would then be asked before a build is sent.
+#   build has no key: it makes the game's iPhone build, checks it and archives it unsigned.
+#   send waits for the owner's approval, signs it with Apple's cloud-managed certificate and uploads it. It is the only job that sees the key, so it
+#   runs nothing from the repository and no outside action.
+# The testers' build has the Full Game open. It is marked for internal testing only, so Apple keeps it out of the App Store.
+
+on:
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: 'testers: the Full Game open, internal testing only. release: as the App Store would have it, locks and all.'
+        type: choice
+        options: [testers, release]
+        default: testers
+      version:
+        description: 'Leave empty. Only if Apple says this version takes no more builds: a higher one, such as 1.1.'
+        type: string
+        default: ''
+  pull_request:   # a change to this file runs the first two jobs, so they are known to work before they are needed; nothing is sent
+    paths:
+      - '.github/workflows/tryline-testflight.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tryline-testflight-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  asked:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      actions: read
+    steps:
+      - name: Stop unless the owner will be asked
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/environments" --jq '.environments[] | "Here: \(.name) (\([.protection_rules[].type] | join(", ")))"' || true
+          rules=$(gh api "repos/$GITHUB_REPOSITORY/environments/testflight" --jq '.protection_rules[].type' || true)
+          if grep -qx required_reviewers <<< "$rules"; then echo "The owner is asked before anything is sent."; exit 0; fi
+          no="Nobody would be asked before this is sent. In the testflight environment tick Required reviewers, add yourself and press Save protection rules (app/README.md, section 4)"
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then echo "$no"; exit 0; fi
+          echo "::error::$no"
+          exit 1
+
+  build:
+    needs: asked
+    runs-on: macos-26
+    timeout-minutes: 25
+    outputs:
+      sum: ${{ steps.pack.outputs.sum }}
+    defaults:
+      run:
+        working-directory: app
+    env:
+      KIND: ${{ inputs.kind || 'testers' }}
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+      - name: Stage the game and check it
+        run: |
+          if [ "$KIND" = release ]; then npm run sync:ios; else npm run sync:ios:testers; fi
+      - name: Archive without signing
+        run: |
+          VERSION=$(printf %s "$VERSION" | tr -d '[:space:]')
+          set --
+          if [ -n "$VERSION" ]; then
+            if ! [[ "$VERSION" =~ ^[0-9]+(\.[0-9]+){1,2}$ ]]; then echo "::error::Version is a number such as 1.1, or left empty"; exit 1; fi
+            set -- "MARKETING_VERSION=$VERSION"
+          fi
+          xcodebuild -quiet -project ios/App/App.xcodeproj -scheme App \
+            -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/Tryline.xcarchive" CODE_SIGNING_ALLOWED=NO "$@" archive
+      - name: Check the app inside the archive
+        run: |
+          bundle="$RUNNER_TEMP/Tryline.xcarchive/Products/Applications/App.app"
+          test "$(plutil -extract CFBundleIdentifier raw "$bundle/Info.plist")" = ai.signcheck.tryline
+          cmp www/game.js "$bundle/public/game.js"
+          plutil -lint "$bundle/PrivacyInfo.xcprivacy"
+          version=$(plutil -extract CFBundleShortVersionString raw "$bundle/Info.plist")
+          if [ -n "$VERSION" ]; then test "$version" = "$(printf %s "$VERSION" | tr -d '[:space:]')"; fi
+          echo "Made: version $version, the $KIND build. Apple gives it the next free build number." >> "$GITHUB_STEP_SUMMARY"
+      - name: Say how it is to be sent, in words this Xcode knows
+        run: |
+          options="$RUNNER_TEMP/ExportOptions.plist"
+          internal=true
+          if [ "$KIND" = release ]; then internal=false; fi
+          team=$(sed -n 's/.*DEVELOPMENT_TEAM = \(.*\);/\1/p' ios/App/App.xcodeproj/project.pbxproj | sort -u)
+          plutil -create xml1 "$options"
+          plutil -insert method -string app-store-connect "$options"
+          plutil -insert destination -string upload "$options"
+          plutil -insert signingStyle -string automatic "$options"
+          plutil -insert teamID -string "$team" "$options"
+          plutil -insert uploadSymbols -bool true "$options"
+          plutil -insert manageAppVersionAndBuildNumber -bool true "$options"
+          plutil -insert testFlightInternalTestingOnly -bool "$internal" "$options"
+          plutil -p "$options"
+          xcodebuild -version
+          xcodebuild -help > "$RUNNER_TEMP/help.txt" 2>&1
+          for word in app-store-connect destination signingStyle teamID uploadSymbols manageAppVersionAndBuildNumber testFlightInternalTestingOnly; do
+            grep -q -- "$word" "$RUNNER_TEMP/help.txt" || { echo "::error::This Xcode does not know $word"; exit 1; }
+          done
+      - name: Pack it for the job that sends it
+        id: pack
+        run: |
+          tar -czf "$RUNNER_TEMP/tryline.tar.gz" -C "$RUNNER_TEMP" Tryline.xcarchive ExportOptions.plist
+          echo "sum=$(shasum -a 256 "$RUNNER_TEMP/tryline.tar.gz" | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tryline-unsigned
+          path: ${{ runner.temp }}/tryline.tar.gz
+          retention-days: 1
+          compression-level: 0
+
+  send:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: macos-26
+    timeout-minutes: 30
+    environment: testflight
+    permissions:
+      actions: read
+    steps:
+      - name: Fetch the archive made above, and check it is that one
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SUM: ${{ needs.build.outputs.sum }}
+        run: |
+          cd "$RUNNER_TEMP"
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name tryline-unsigned
+          echo "$SUM  tryline.tar.gz" | shasum -a 256 -c -
+          tar -xzf tryline.tar.gz
+      - name: Sign it and send it to TestFlight
+        env:
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          for name in KEY_ID ISSUER_ID KEY_P8; do
+            if [ -z "${!name}" ]; then echo "::error::ASC_$name is not set in the testflight environment (app/README.md, section 4)"; exit 1; fi
+          done
+          umask 077
+          keys="$RUNNER_TEMP/keys"
+          mkdir -p "$keys"
+          trap 'rm -rf "$keys"' EXIT
+          KEY_ID=$(printf %s "$KEY_ID" | tr -d '[:space:]')
+          ISSUER_ID=$(printf %s "$ISSUER_ID" | tr -d '[:space:]')
+          # a key pasted on a phone can lose its line ends: put back as Apple wrote it
+          python3 -c 'import os, re, sys; body = re.sub(r"-----[^-]+-----|\\n|\s", "", os.environ["KEY_P8"]); sys.stdout.write("-----BEGIN PRIVATE KEY-----\n" + "\n".join(body[i:i + 64] for i in range(0, len(body), 64)) + "\n-----END PRIVATE KEY-----\n")' > "$keys/key.p8"
+          if ! openssl pkey -in "$keys/key.p8" -noout 2> /dev/null; then echo "::error::ASC_KEY_P8 is not the whole of the .p8 file"; exit 1; fi
+          set -o pipefail
+          if ! xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Tryline.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" -exportPath "$RUNNER_TEMP/sent" \
+            -allowProvisioningUpdates -authenticationKeyPath "$keys/key.p8" \
+            -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER_ID" 2>&1 | tee "$RUNNER_TEMP/said.txt"; then
+            if grep -qiE 'closed for new build submissions|ITMS-90186|ITMS-90062' "$RUNNER_TEMP/said.txt"; then
+              echo "::error::Apple takes no more builds of this version, as it has been approved. Run the workflow again with Version set higher, such as 1.1"
+            else
+              echo "::error::Apple did not take it. What it said is above"
+            fi
+            exit 1
+          fi
+          echo "Sent to Apple. It shows in the TestFlight app once Apple has processed it, often 10 to 30 minutes." >> "$GITHUB_STEP_SUMMARY"

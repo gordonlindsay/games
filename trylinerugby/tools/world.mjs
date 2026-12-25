@@ -113,8 +113,7 @@ const EARLY_CUT = {
   'fr 667x375':{ 'Hémisphère nord':8, 'Hémisphère sud':8 },
   'fr 568x320':{ 'Hémisphère nord':5, 'Hémisphère sud':5, 'Angleterre':4 },
   'it 568x320':{ 'Inghilterra':5 },
-  'ja 667x375':{ 'ニュージーランド':16 },
-  'ja 568x320':{ 'スコットランド':9, 'ニュージーランド':23, 'オーストラリア':8 },
+  'ja 568x320':{ 'ニュージーランド':10 },   // tighter (25 Dec 2026): Japanese has a wider Country column (styles.css), and every other name is whole at both sizes
 };
 // 7. In Chromium, in English, French, Spanish, Italian and Japanese at 844x390, 667x375 and 568x320: every world group's button and every
 //    world club's card on Quick Match (Your Team, and beside it the Opponent on another world group), the Filter's every world country and

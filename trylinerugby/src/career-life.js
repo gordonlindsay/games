@@ -260,10 +260,10 @@ document.addEventListener('pointerup', () => { careerUpAt = performance.now(); }
 document.addEventListener('pointercancel', () => { careerUpAt = performance.now(); careerOwn = false; }, true);
 document.addEventListener('keydown', () => { if (careerUpAt !== Infinity) careerOwn = false; }, true);   // a key while a finger is still down (Shift, say) leaves that finger's press its own click's
 window.addEventListener('click', () => { careerClicks++; careerTapN = careerOwn && performance.now() - careerUpAt < CAREER_TAP_LATE ? careerClicks : -1; careerOwn = false; }, true);   // the window's, before any button's own listener
-function careerTapEarly(e, at) {
+function careerTapEarly(e, at, seen = at) {          // seen: when the hold counts from, for the screens' one hold below (tapMark); its other callers know only when it came up
   const now = performance.now(), pad = typeof navPressing !== 'undefined' && navPressing, down = !pad && careerTapN === careerClicks && careerDownAt > at;
   if (!pad && !(e && e.detail) && !down) return false;        // the keyboard's Enter: never held
-  const held = now - at < CAREER_PICK_HOLD || (down && careerDownAt - at < CAREER_PICK_HOLD) || (careerHeldAt > at && now - careerHeldAt < CAREER_PICK_HOLD);
+  const held = now - seen < CAREER_PICK_HOLD || (down && tapDown.at - seen < CAREER_PICK_HOLD) || (careerHeldAt > at && now - careerHeldAt < CAREER_PICK_HOLD);
   if (held) careerHeldAt = now;
   return held;
 }
@@ -279,16 +279,31 @@ function careerTapEarly(e, at) {
    nothing). Each is marked the moment it comes up (its hidden set false), not afterwards, so a screen is never put down to a press that
    came after it; and a card put away marks what it covered, which comes up under the finger. As the Filter has it (FL_TAP, ui-menus.js),
    a finger's new press only counts as the double tap's second near the first (TAP_NEAR px): one aimed somewhere else at once is meant.
-   tools/taps.mjs double-taps every button that changes screen. */
+   tools/taps.mjs double-taps every button that changes screen.
+   (25 Dec 2026) On a slow phone the hold had run out soon after the new screen could be seen: Change Club tapped twice at 568x320 picked a
+   team on the team screen too. So, as the Filter's does (FL_TAP), the hold of a screen slow to be drawn counts from its drawing (seen,
+   below, TAP_DRAW), a press is judged by when the finger landed (tapDown.at), not by when the phone got round to it, and a tap whose own
+   work took longer than the hold still counts as the press behind what it brings up. */
 const tapShown = new Map();                          // a screen, a card or a home step that came up with a press behind it: when, and where that press began (none: a controller's)
+const TAP_DRAW = 100;                               // ms a screen may take to be drawn with its hold still from when it came up, as on any quick phone (a computer's take 5 to 55); a slower one's runs until 350ms after it is drawn, longer than the 320 a double tap has
+const TAP_UNSEEN = 3000;                            // ms: a screen not yet drawn is held, but should its drawing never be told of (no frame comes), not for longer than this and the hold
 const TAP_NEAR = 48;                                 // px: as near as a double tap's second lands to its first (FL_TAP.near)
-let tapDown = null;                                  // where the last finger or mouse press began
-document.addEventListener('pointerdown', e => { tapDown = { x:+e.clientX || 0, y:+e.clientY || 0 }; }, true);
+const TAP_LATE = 1000;                               // ms: as long as a slow phone may take to get round to a press
+/* When a press landed: the event's own time, but only one within the last TAP_LATE. An event with no time of its own (a tool's), or a phone whose
+   taps keep another clock than the page's, is taken as landing now: a clock that ran behind would have every press on a new screen read as one from
+   before it, and held for good. The Filter's guard asks this too (flTapEat, src/ui-menus.js). */
+function tapLanded(e) { const now = performance.now(), t = e.timeStamp; return t > now - TAP_LATE && t <= now ? t : now; }
+let tapDown = null;                                  // where the last finger or mouse press began, and when it landed
+document.addEventListener('pointerdown', e => { tapDown = { x:+e.clientX || 0, y:+e.clientY || 0, at:tapLanded(e) }; }, true);
 const TAP_LAYERS = '.screen, .modal, #home-main, #home-side, #home-step, #ts-team, [id^="hp-"], #cr-ask, #cr-hub, #md-skip, #md-replay-close, #demo-skip';   // what comes up in a screen's place or over it: Career's card and its hub back after an answer, the match's Skip intro where Kick Off was
 function tapMark() {                                // a press behind what has just come up: when, and where it began; none, no press
   const now = performance.now(), pad = typeof navPressing !== 'undefined' && navPressing;
   const finger = now - careerDownAt < CAREER_PICK_HOLD || (careerUpAt !== Infinity && now - careerUpAt < CAREER_PICK_HOLD);
-  return pad || finger ? { at:now, from:pad || !tapDown ? null : { x:tapDown.x, y:tapDown.y } } : null;
+  const ev = window.event, own = !!ev && ev.type === 'click' && careerTapN === careerClicks;   // still inside a tap's own click, however long its work has taken
+  if (!pad && !finger && !own) return null;
+  const mark = { at:now, seen:now, from:pad || !tapDown ? null : { x:tapDown.x, y:tapDown.y } };
+  if (typeof requestAnimationFrame === 'function' && requestAnimationFrame(() => setTimeout(() => { mark.seen = Math.max(now, performance.now() - TAP_DRAW); }, 0))) mark.seen = now + TAP_UNSEEN;   // held until it is drawn (the timer comes after that frame's drawing); no frames at all (a headless tool): from now
+  return mark;
 }
 function tapUp(el) {                                 // and what it is in: a step of the home is the whole home new (its Back and its tabs say new things)
   if (!el) return;
@@ -315,7 +330,7 @@ function tapRing(layer) {
   if (!layer) return;
   const now = performance.now(); let m = null;
   for (const [el, k] of tapShown) if ((!m || k.at > m.at) && !el.hidden && (el.contains(layer) || layer.contains(el))) m = k;   // what the ring would go on, or the card or step over it
-  if (m && (now - m.at < CAREER_PICK_HOLD || (careerHeldAt > m.at && now - careerHeldAt < CAREER_PICK_HOLD))) careerHeldAt = now;
+  if (m && (now - m.seen < CAREER_PICK_HOLD || (careerHeldAt > m.at && now - careerHeldAt < CAREER_PICK_HOLD))) careerHeldAt = now;
 }
 /* A press going down on t now: would its click be held, by the rule below? The team sheet decides a tap on a card as it lifts, not by its
    click (src/ui-coach.js), so it asks as the press goes down and, held, leaves the press to its click, which the rule then holds (the
@@ -327,7 +342,7 @@ function tapHeldOn(t) {
   if (!m) return false;
   if (m.from && tapDown && careerDownAt > m.at && Math.hypot(tapDown.x - m.from.x, tapDown.y - m.from.y) > TAP_NEAR) return false;   // begun somewhere else: meant
   const now = performance.now();
-  return now - m.at < CAREER_PICK_HOLD || (careerHeldAt > m.at && now - careerHeldAt < CAREER_PICK_HOLD);
+  return (tapDown ? tapDown.at : now) - m.seen < CAREER_PICK_HOLD || (careerHeldAt > m.at && now - careerHeldAt < CAREER_PICK_HOLD);
 }
 document.addEventListener('click', e => {           // after the window's count (careerClicks) and a tap's second click eaten (src/input-touch.js), before any button's own
   const t = e && e.target; if (!t || typeof t.closest !== 'function') return;
@@ -336,7 +351,7 @@ document.addEventListener('click', e => {           // after the window's count 
   if (!m) return;
   const pad = typeof navPressing !== 'undefined' && navPressing;
   if (!pad && m.from && tapDown && careerDownAt > m.at && Math.hypot(tapDown.x - m.from.x, tapDown.y - m.from.y) > TAP_NEAR) return;   // a press begun since, somewhere else: meant
-  if (careerTapEarly(e, m.at)) { if (e.preventDefault) e.preventDefault(); e.stopImmediatePropagation(); }
+  if (careerTapEarly(e, m.at, m.seen)) { if (e.preventDefault) e.preventDefault(); e.stopImmediatePropagation(); }
 }, true);
 /* (20 Dec 2026) The review: Play Match comes back where the card was, so a fast second tap on a choice (568x320, the picture's half)
    or Enter held on it (the key's repeat, once the focus has moved) started the match, past the hub and the reply. For a moment after

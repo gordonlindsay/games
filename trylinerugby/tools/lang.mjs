@@ -76,6 +76,7 @@ async function main() {
     for (const [k, v] of Object.entries(w)) if (!/premiership|top 14|united rugby|currie cup|super rugby|six nations|world cup/i.test(k)) ok(!/wasps|saracens|premiership|top 14|united rugby|currie cup|super rugby/i.test(v), c + ' names a professional side or league: ' + k);
   }
   await behaviour(T, ok);
+  sideLines(T, ok);
   console.log(`Languages: ${n} checks, ${process.exitCode ? 'FAILED' : 'all checks passed'}. ${phrases.size} phrases in ${CODES.length} languages.`);
 }
 /* What the languages must never do: move a match, or get into a save, a side's data or a name someone typed. */
@@ -154,5 +155,36 @@ async function behaviour(T, ok) {
   if (T.lang.UNIONS.some(u => u.id === 'SAM')) { L.setUnion('SAM'); ok(T.lang.says('label', 'Contact Games (U9 and Up)') === 'Contact Games (Club Rules)' && /911 in an emergency/.test(A.SAM.knocks) && /QuickRip/.test(A.SAM.starts), "Samoa's heading and 911"); }
   L.setUnion('SCO'); ok(T.lang.says('label', 'Contact Games (U9 and Up)') === A.SCO.label && /NHS 24/.test($('gu-knocks') ? $('gu-knocks').textContent : A.SCO.knocks), "Scotland's heading and NHS 24");
   L.setUnion('ENG'); ok(T.lang.says('label', 'Contact Games (U9 and Up)') === 'Contact Games (U9 and Up)', "England: the page's own text");
+}
+/* A side's name in a line the game keeps (25 Dec 2026): worked out from the plain name a save holds, a women's or Minis club has the language's
+   word, as L.side says it everywhere else (Old Caterhamians Women: Old Caterhamians F). Every built-in side, and every kind of line. */
+function sideLines(T, ok) {
+  const X = T.teams, L = T.lang, A = T.awards, say = x => A.say(JSON.parse(JSON.stringify(x))), was = L.get();
+  const star = { k:'Player of the match · {0}', v:[{ k:'{0} No. {1}##a side’s player, by shirt number', v:[{ side:'Old Caterhamians Women' }, 2] }] };   // as an old save keeps it
+  L.set('fr'); ok(say(star).replace(/\s/g, ' ') === 'Star du match · Old Caterhamians F N° 2', 'a women\'s club in a match card\'s line, in French: ' + say(star));
+  L.set('en'); ok(say(star) === 'Player of the match · Old Caterhamians Women No. 2', 'and in English as it was: ' + say(star));
+  for (const c of ['en', ...CODES]) {
+    L.set(c);
+    for (const cat of ['men', 'women', 'minis']) {
+      const all = [...X.ALL_TEAMS.map(t => X.catTeam(t, cat)), ...X.natPlays(cat), T.cups.cupTourSide(cat)].filter(Boolean), wrong = all.filter(t => say({ side:t.name }) !== L.side(t));
+      ok(all.length > 300 && !wrong.length, `${c}: every ${cat} side in a line as it is said everywhere else (${wrong.length} of ${all.length} not: ${wrong.slice(0, 3).map(t => say({ side:t.name }) + ', ' + L.side(t)).join('; ')})`);
+    }
+  }
+  // Career's press of a women's match, its byline and a trophy's cutting, and the journal's line for a match
+  L.set('fr');
+  const her = T.career.start({ club:X.CLUBS[0], name:'Bea', num:7, pos:'B', cat:'women' }), f = T.career.ahead(her), us = f.teams[f.user], them = f.teams[f.home === f.user ? f.away : f.home];
+  her.totals.matches = 2; T.M.score = [5, 12]; T.M.pressStats = {}; T.M.careerDeeds = {}; A.credit('tries', { team:1, n:5 }); A.credit('tries', { team:1, n:5 });
+  A.press(her, f); A.event(her, 'trophy', us.name, us);
+  const html = A.html(her.path); ok(/ Women$/.test(them.name) && !/ Women/.test(html) && html.includes(L.side(us)) && html.includes(L.side(them)), 'a women\'s career in the press, in French: ' + html);
+  her.path.log = ['Y1 · 3 played · Scrum-half v Old Caterhamians Women 12–7 · Target met · 40 m · 5 passes · 6 tackles · 1 tries · 0 goals'];
+  T.seven.open(1); const log = document.getElementById('seven-list').innerHTML; ok(/ Old Caterhamians F 12–7/.test(log), 'and in the journal: ' + log);
+  // never a club the player made, one whose own name ends in the word, or a name the game does not know
+  const mine = X.custom(), kept = mine.slice(), made = (id, name) => ({ key:'my' + id, id, name, custom:true, kit:'#2050b0', trim:'#f2efe6' });
+  ok(say({ side:'Farnham Women' }) === 'Farnham F', 'Farnham Women is the club\'s women');
+  mine.push(made('SMW', 'Smugglers Women'), made('OLC', 'Old Caterhamians'));
+  for (const name of ['Smugglers Women', 'Old Caterhamians Women', 'Nobody We Know Women']) ok(say({ side:name }) === name, `${name}, a made club's or no club's: as it is (${say({ side:name })})`);
+  mine.splice(0, mine.length, ...kept);
+  X.ALL_TEAMS.push({ ...X.CLUBS[0], id:'QQW', name:'Farnham Women' }); ok(say({ side:'Farnham Women' }) === 'Farnham Women', 'and a club named that itself keeps its name'); X.ALL_TEAMS.pop();
+  L.set(was);
 }
 if (process.argv[1] && import.meta.url === new URL('file://' + encodeURI(process.argv[1])).href) await main();

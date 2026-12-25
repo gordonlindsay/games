@@ -598,6 +598,16 @@ const withId = (cr, id) => { cr.season.id = id; return cr; };
     ok(back({ detail:1 }) === 's-career' && !$('cr-ask').hidden, 'a finger down 100ms after the card came up, a key tapped while it rests, lifted at 600ms: held');
     clock = at + 13000; fireDoc('keydown', { key:'Enter' });
     ok(back({ detail:0 }) === 's-home', 'and Enter after it has been lifted is the keyboard\'s: it counts');
+    // (25 Dec 2026) a press is judged by when the finger landed, the tap's own time, so one that landed inside the hold is held however late a slow phone
+    // gets round to it. A phone whose taps keep another clock, behind the page's, would then have had every press on a new screen read as one from before
+    // it, and held for good: a time more than a second old is not believed, nor one still to come
+    clock = at + 15000; $('b-career').click();
+    clock = at + 15700; fireDoc('pointerdown', { pointerType:'touch', timeStamp:at + 15300 }); fireDoc('pointerup', { pointerType:'touch' });
+    ok(back({ detail:1 }) === 's-career', 'a tap that landed 300ms after the card came up, got round to 400ms later by a slow phone: held');
+    for (const [off, what] of [[-60000, 'a minute behind'], [-2000, 'two seconds behind'], [60000, 'a minute ahead'], [1.7e12, "the calendar's"]]) {
+      clock += 3000; $('b-career').click(); clock += 2000; fireDoc('pointerdown', { pointerType:'touch', timeStamp:clock + off }); fireDoc('pointerup', { pointerType:'touch' });
+      const to = back({ detail:1 }); ok(to === 's-home', `a tap 2s after the card came up, on a phone whose taps' clock is ${what}: counts (${to})`); if (to !== 's-home') { L.settle(); back({ detail:0 }); }
+    }
     performance.now = now0; L.settle();
   }
   ok(/b\.addEventListener\('click', e => \{ if \(!careerTapEarly\(e, careerAskAt\)\) careerLifePick\(\+b\.dataset\.o\); \}\)/.test(src) && /if \(decision\) careerAskAt = performance\.now\(\)/.test(src), 'each choice held the same way, from the moment careerOpen shows the card');
