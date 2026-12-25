@@ -117,9 +117,14 @@ const CANDS = `(() => { ${VIS} const layer = layerOf(); if (!layer) return [];
   const all = [...layer.querySelectorAll(CTRL)].filter(vis), top = all.filter(e => !all.some(o => o !== e && o.contains(e)));
   return [...new Set(top.map(sel))].map(s => { const e = document.querySelector(s); return [s, (e.getAttribute('aria-label') || e.textContent || '').trim().replace(/\\s+/g, ' ').slice(0, 40)]; }); })()`;
 
+/* What a page keeps for as long as its tab is open, emptied: the saves are cleared at every load (contextOf), and this was not. A country pressed in
+   the setup leaves its language there to go on in, so the next screen opened in French, where Australia loads the page again and Argentina, in Spanish
+   after Spain, does not: a map no phone has, and screens on it that never came up (25 Dec 2026). */
+const fresh = page => page.evaluate(() => { try { sessionStorage.clear(); } catch (e) { /* a blank page has none */ } }).catch(() => {});
 /* The game loaded afresh. A press can set off a load of its own (Add Player, a country in the setup), and on a slow machine that is still on its way
    when this one starts: one breaks the other off, and so on down the line of screens, each lost without a word (25 Dec 2026). So it is tried again. */
 async function load(page) {
+  await fresh(page);
   for (let n = 1; ; n++) try { await page.goto(url, { waitUntil:'load' }); return; } catch (e) { if (n > 5 || !/interrupted by another navigation|ERR_ABORTED/.test(e.message)) throw e; await wait(200*n); }
 }
 async function at(page, seed, path, settle = false) {   // a fresh page, the seed, then the path's buttons pressed by the game's own click (no pointer: nothing held)
@@ -137,7 +142,7 @@ async function pool(jobs, run, contexts) {   // jobs run PAR at a time, each wor
     const pageFor = async k => { if (!pages.has(k)) { const p = await contexts[k].newPage(); p.errors = []; p.on('pageerror', e => p.errors.push(e.message)); pages.set(k, p); } return pages.get(k); };
     while (i < jobs.length) {
       const job = jobs[i++]; try { await run(job, pageFor); } catch (e) { job.error = e.message.split('\n')[0]; }
-      for (const p of pages.values()) if (p.url() !== 'about:blank') await p.goto('about:blank').catch(() => {});   // a page left on the game goes on drawing its match: six a worker, and the one being tapped had to share with them
+      for (const p of pages.values()) if (p.url() !== 'about:blank') { await fresh(p); await p.goto('about:blank').catch(() => {}); }   // a page left on the game goes on drawing its match: six a worker, and the one being tapped had to share with them
     }
     for (const p of pages.values()) await p.close();
   }));
@@ -184,9 +189,7 @@ try {
           map.push({ from, seed:st.seed, path:st.path, sel, name, to });
           if (st.depth < 2 && !seen.has(to)) queue.push({ seed:st.seed, path:[...st.path, sel], depth:st.depth + 1 });
         }
-      } catch (e) {   // its last press loads the page again (a country in the setup changes the language), later than the look at where it went: no screen of its own. Anything else is a screen lost
-        if (!(st.path.length && /Execution context was destroyed/.test(e.message))) lost.push(`${st.seed} ${st.path.join(' ')}: ${e.message.split('\n')[0].slice(0, 120)}`);
-      } finally { active--; }
+      } catch (e) { lost.push(`${st.seed} ${st.path.join(' ')}: ${e.message.split('\n')[0].slice(0, 120)}`); } finally { active--; }
     }
     await page.close();
   }));
@@ -198,6 +201,7 @@ try {
   for (const want of ['s-coach|squad||  #hk-play', 's-coach|tests||  #hk-play', 's-coach-new|||  #hk-go', 's-coach|squad||  #hk-squad', 's-coach-squad|pick||  #hq-go', 's-career|||  #cr-player', 's-seven|||  #seven-back'])
     ok(map.some(t => `${t.from}  ${t.sel}` === want), `the map has ${want.replace(/\|+/, ' ').replace(/\|/g, '')}, one the playtest found`);
   ok(map.some(t => t.from === 's-coach-squad|view||' && t.to.startsWith('s-coach-player')), 'the map has Head Coach\'s Squad opening a man\'s page, one the playtest found');
+  { const on = name => map.some(t => t.from === 's-setup|step0||' && t.name === name); ok(on('New Zealand') && !on('Argentina'), 'each screen is opened on a clean tab: in the setup New Zealand goes straight on, and Argentina loads the page again in Spanish'); }
   // a long list of like buttons (the Filter's clubs, the training games) tested by its first, a middle and its last
   const groups = new Map();
   for (const t of map) { const k = t.from + ' ' + t.sel.replace(/:nth-child\(\d+\)/g, 'n') + ' ' + t.to; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(t); }
