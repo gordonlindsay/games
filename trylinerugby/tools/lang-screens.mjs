@@ -857,7 +857,10 @@ function pageScenes(T, H) {
     'head-coach-watch': async () => {
       const HC = T.coach, to = mode => { for (let i = 0; i < 4000 && HC.watchState() && HC.watchState().mode !== mode; i++) HC.watchFrame(0.5); };
       HC.end(); HC.start({ nat:'ENG', cat:'men', seed:4 }); HC.announce(); HC.watchGo(); st().calls = 1; for (let i = 0; i < 4000 && !HC.watchState().call; i++) HC.watchFrame(0.25); await cap('penalty-call', ['s-coach-watch', 'hw-side']); HC.watchCallTap('tap'); HC.watchFinishTap(); st().calls = 0;   // the rest with nothing asked
-      HC.end(); HC.start({ nat:'ENG', cat:'men', seed:5 }); HC.announce(); HC.sheetOpen(); $('hz-acts').scrollIntoView({ block:'end' }); await cap('sheet', ['s-coach-sheet', 'hz-watch']);
+      let seed = 5; for (; seed < 60; seed++) {          // a match with a try late in the first half, so one is still to come to flash (a fixed seed lost its try when the match model changed)
+        HC.end(); HC.start({ nat:'ENG', cat:'men', seed }); HC.announce(); HC.watchGo(); const late = HC.watchState().m.events.some(e => e.k === 'try' && e.t > 0.38 && e.t < 0.48); HC.watchFinishTap(); if (late) break;
+      }
+      HC.end(); HC.start({ nat:'ENG', cat:'men', seed }); HC.announce(); HC.sheetOpen(); $('hz-acts').scrollIntoView({ block:'end' }); await cap('sheet', ['s-coach-sheet', 'hz-watch']);
       click('hz-watch'); for (let i = 0; i < 40; i++) HC.watchFrame(0.5); await cap('watching', ['s-coach-watch', 'hw-tac']);
       { const W = HC.watchState(), all3 = [...Object.values(HC.LIVE).flat().map(p => T.lang.T(p, 'New Zealand No. 5')), ...Object.values(HC.HINTS).flatMap(x => Object.values(x)).flat().map(p => T.lang.T(p, 'Moengangongo'))]; W.said = all3.reduce((a, b) => (b.length > a.length ? b : a)); $('hw-tick').textContent = W.said; await cap('live-longest', ['s-coach-watch', 'hw-tick']); }
       for (let i = 0; i < 4000 && !(HC.watchState().flash > 0); i++) HC.watchFrame(0.1); HC.watchState().flash = 1e6; $('hw-flash').style.animation = 'none'; $('hw-side').style.visibility = 'hidden'; await cap('try-flash', ['s-coach-watch', 'hw-flash']); $('hw-side').style.visibility = ''; HC.watchState().flash = 0.01; HC.watchFrame(0.1);

@@ -165,7 +165,7 @@ const HC_LAYERS = ['play', 'watch', 'instant'];        // the team sheet's three
 const HC_SKIP_TO = ['test', 'window', 'year', 1, 2, 3, 4, 5];
 const HC_STOPS = { world:K_('World Cup Squad Day'), star:K_('A Special Skill Earned'), captain:K_('Captain Retiring'), target:K_('Target Missed Twice'), youth:K_('A 3-Star Youngster') };
 const HC_STOP_LINES = { world:K_('Stopped for the World Cup Squad Day'), star:K_('{0} has earned a special skill'), captain:K_('Your captain, {0}, has retired'),
-  target:K_('Target missed twice running'), locked:K_('The Full Game is needed to go on'), youth:K_('{0} joins the Under-20s with three stars') };
+  target:K_('Target missed twice running'), targets:K_('Target missed {0} times running'), locked:K_('The Full Game is needed to go on'), youth:K_('{0} joins the Under-20s with three stars') };
 const HC_U20_GAMES = 5;                                // the Under-20s' season (Stage 6a): five games, one line
 /* Stage 3: the half-time talk's three choices and the full-time words (Nothing is not a button: Next says nothing). */
 const HC_HALF = { keep:K_('Keep Going'), lift:K_('Lift It'), demand:K_('Not Good Enough') };
@@ -1336,7 +1336,8 @@ function hcSkip(to, stops) {
   // review of PR 74, 21 Dec 2026: a man who joined during the skip and earned one later never stopped it), so joining with one does not stop it
   const stars = new Map(hc.pool.map(m => [m.id, hcStarIds(m).length]));
   const out = { to, from:{ year:hc.year, win:hc.win }, at:null, stop:null, stops:[], tests:0, w:0, d:0, l:0, windows:[], trophies:[], debuts:[], retired:[], promoted:[], released:[], risers:[], ms:0 };
-  const stopAt = (id, name) => { out.stops.push({ id, line:name == null ? pressLine(HC_STOP_LINES[id]) : pressLine(HC_STOP_LINES[id], name) }); out.stop = out.stops[0]; };
+  const stopAt = (id, name, say = HC_STOP_LINES[id]) => { out.stops.push({ id, line:name == null ? pressLine(say) : pressLine(say, name) }); out.stop = out.stops[0]; };
+  const missAt = n => (n > 2 ? stopAt('target', n, HC_STOP_LINES.targets) : stopAt('target'));   // three running said "twice" (played through, 25 Dec 2026)
   // N years from the close season: it is a year's end already, as a Squad Day is a year's start, so the new year it opens is not one of
   // them (the review, 21 Dec 2026: 1 Year from there played no Test, stopping at the next Squad Day; End of Year from there plays the year)
   const fromClose = hc.stage === 'close';
@@ -1372,7 +1373,7 @@ function hcSkip(to, stops) {
         }
         mine = { w:0, d:0, l:0 };
         if ((to === 'window' || to === 'test') && steps) {   // stopped on its last screen, and for a target missed twice running if it was
-          if (on.target && played && miss >= 2) stopAt('target');
+          if (on.target && played && miss >= 2) missAt(miss);
           break;
         }
         if (!hcAdvance()) { stopAt('locked'); break; }
@@ -1387,14 +1388,14 @@ function hcSkip(to, stops) {
           for (const m of hc.pool) stars.set(m.id, Math.max(stars.get(m.id), hcStarIds(m).length));
           // every stop that comes here, each told (the review, 21 Dec 2026: a target or the captain stopping it hid a special skill earned
           // the same close season, as the count above has moved past it and the next skip counts from there)
-          if (targetStop) stopAt('target');
+          if (targetStop) missAt(miss);
           if (on.captain && capGone != null) stopAt('captain', capGone);
           if (on.star && starMan) stopAt('star', hcName(starMan));
           if (on.youth && kid) stopAt('youth', hcName(kid));
           eyes.year();
           if (out.stop) break;
           if (to === 'year') { steps++; break; }
-        } else if (targetStop) { stopAt('target'); break; }
+        } else if (targetStop) { missAt(miss); break; }
       } else if (hc.stage === 'close') {
         if (to === 'year' && steps) break;
         // Stage 6a: Pick For Me's promotions, unless you picked on the close season's screen; who they were for the summary
