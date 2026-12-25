@@ -91,6 +91,7 @@ function skipFrame() {
   M.headless = M.skip = false; M.tags = []; M.fx = [];
   $('m-skip').hidden = true;
   finishMatch();
+  dayEndAt = performance.now();                            // a key or a controller's button pressed at the card is not Continue (dayHeld, src/ui-replay.js); a tap is held as on any new screen
   return true;
 }
 $('pz-skip').addEventListener('click', () => {

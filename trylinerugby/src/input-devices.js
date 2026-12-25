@@ -43,6 +43,7 @@ function onKey(e, down) {
     }
     return;
   }
+  if (down && ['Enter','Space','Escape','KeyP'].includes(code) && dayHeld()) { e.preventDefault?.(); return; }   // the press that skipped a replay, made twice (src/ui-replay.js)
   if (down && typeof dayIntroOn === 'function' && dayIntroOn()) {
     const skip = ['Enter','Space','Escape','KeyP'].includes(code);
     if (skip || r) e.preventDefault?.();
@@ -143,6 +144,7 @@ function pollPads() {
         if (i === BMAP.big || i === BMAP.small || i === BMAP.start) daySkipReplay();
         continue;
       }
+      if (now && (i === BMAP.big || i === BMAP.small || i === BMAP.start) && dayHeld()) continue;   // the press that skipped a replay, made twice
       if (now && opening) {
         if (i === BMAP.big || i === BMAP.start) daySkipIntro();
         continue;                                         // ignore simultaneous buttons on both pads even on the skip frame

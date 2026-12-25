@@ -35212,7 +35212,7 @@ function matchdayPause() {
 }
 function matchdayEnd() {
   if (!dayState) return;
-  dayStopReplay(); daySkipIntro(); daySilence(); dayState = null;
+  dayStopReplay(); daySkipIntro(); daySilence(); dayState = null; dayEndAt = -Infinity;   // the hold after a replay (dayHeld) is never the next match's
   s3End(); r3Rest();
 }
 function matchdayBegin() {
@@ -38112,8 +38112,16 @@ function dayScene(shot, cam, t, index, sub) {
    - auto: at half time and full time every filmed try of both sides so far, in order, then the screen (dayReelPlay). At full time that is
      the whole match, not the second half alone: he asked for all of them. No tries, or none filmed: straight to the screen.
    Neither plays in Practice, Skill Games, the demo or AI v AI (dayCurrent), nor after Skip to Full Time (src/skip-time.js). Skip ends the
-   lot. In the first `grace` seconds a key or a controller's button is one still being pressed from the play, and does not skip. */
-const DAY_SHOW = { at:0.7, after:0.1, grace:0.4 };         // at, after: match seconds left of the try's moment (1.9, scoreTry) when its replay starts, and when it hands back
+   lot. In the first `grace` seconds a key or a controller's button is one still being pressed from the play, and does not skip; and for
+   `hold` ms after a replay ends, a key or a button pressed again is that press made twice, not Second Half, Continue or Pause (dayHeld). */
+const DAY_SHOW = { at:0.7, after:0.1, grace:0.4, hold:450 };   // at, after: match seconds left of the try's moment (1.9, scoreTry) when its replay starts, and when it hands back; hold: as long as a finger's double tap is held (CAREER_PICK_HOLD, src/career-life.js)
+let dayEndAt = -Infinity;                                  // when a press or its own end last closed a replay
+/* The review of 25 Dec 2026: Enter, Space, a controller's A or its Start pressed twice on Skip started the second half, or left the match at
+   full time, since only a finger's second tap was held. A mash is held for as long as it goes on. */
+function dayHeld() {
+  const now = performance.now(); if (now - dayEndAt >= DAY_SHOW.hold) return false;
+  dayEndAt = now; return true;
+}
 const dayWatching = () => !!dayCurrent()?.watch;
 // A clip keeps its words in English (try-replay.js, booth-replays.js); they are put into the language here, as they are shown.
 const dayClipPeriod = c => c.period === 'ET' ? T_('ET##extra time, short') : /^H\d$/.test(c.period) ? T_('H{0}##half of the match, short: H1, H2', c.period.slice(1)) : c.period;
@@ -38155,7 +38163,7 @@ function dayShowReplay(watch) {                            // list: the clips to
 function dayReelPlay() {                                   // half time or full time has just come up (endHalf, finishMatch)
   const d = dayCurrent();
   if (!d || dayWatching() || !settings.presentation || M.phase !== 'break' || $('m-break').hidden || document.hidden) return false;
-  const list = (d.reel || []).flatMap((c,i) => dayIsTry(c) ? [i] : []);
+  const list = (d.reel || []).flatMap((c,i) => dayIsTry(c) && !(M.golden && c === d.shown) ? [i] : []);   // a Golden Try of yours was replayed the moment before: not the same clip twice running
   if (!list.length) return false;
   daySilence();                                            // the half's own call waits for the screen (dayStopReplay)
   dayShowReplay({ list, all:true, auto:true });
@@ -38169,15 +38177,17 @@ function dayTryDue() {                                     // your try's replay,
   d.tryDue = null;
   const at = d.reel.indexOf(clip);
   if (at < 0) return false;
+  d.shown = clip;
   dayShowReplay({ list:[at], live:true });                 // the commentary on the try goes on over it
   return true;
 }
 function daySkipReplay() {                                 // a key or a controller's button
   const w = dayState?.watch;
-  if (w && (w.live || w.auto) && w.t < DAY_SHOW.grace) return;
+  if (!w || ((w.live || w.auto) && w.t < DAY_SHOW.grace)) return;
   dayStopReplay();
+  dayEndAt = performance.now();
 }
-function dayStopReplay() {
+function dayStopReplay(over = false) {                     // over: it came to its own end
   const shot = dayState?.watch;
   if (!shot) return;
   boothClipEnd(shot);
@@ -38192,6 +38202,7 @@ function dayStopReplay() {
   }
   $('m-break').inert = false;
   if (typeof tapUp === 'function') tapUp($('m-break'));     // the screen is new under the finger: a second tap on Skip never presses Second Half (src/career-life.js)
+  if (over && typeof tapShown !== 'undefined' && !tapShown.has($('m-break'))) { const now = performance.now(); tapShown.set($('m-break'),{ at:now, seen:now, from:null }); }   // nor one aimed at Skip as the last try ended by itself: Continue comes up where Skip was
   if (!$('m-break').hidden && dayCurrent()) {
     if (shot.auto) {                                       // the reel held the half's call back, and a Head Coach's half-time talk (endHalf)
       matchdayEvent(breakKind);
@@ -38252,10 +38263,10 @@ function dayWatchFrame(dt) {
       boothClipEnd(shot);
       shot.at = shot.list[++shot.n]; shot.t = 0; shot.cheer = false;
       shot.length = dayReplayDuration(d.reel[shot.at]);
-    } else dayStopReplay();
+    } else { dayEndAt = performance.now(); dayStopReplay(true); }
     return;
   }
-  if (!document.hidden) {
+  if (!document.hidden && !uprightPhone.matches) {         // nor on under Turn Your Phone Sideways, where nobody sees it
     shot.t += dt;
     if (shot.answerAt && shot.t>=shot.answerAt) { shot.answerAt=0; shot.playReply?.(); }
     if (!shot.cheer && progress >= 0.84) { shot.cheer = true; sfx('cheer'); }
@@ -38836,6 +38847,7 @@ function onKey(e, down) {
     }
     return;
   }
+  if (down && ['Enter','Space','Escape','KeyP'].includes(code) && dayHeld()) { e.preventDefault?.(); return; }   // the press that skipped a replay, made twice (src/ui-replay.js)
   if (down && typeof dayIntroOn === 'function' && dayIntroOn()) {
     const skip = ['Enter','Space','Escape','KeyP'].includes(code);
     if (skip || r) e.preventDefault?.();
@@ -38936,6 +38948,7 @@ function pollPads() {
         if (i === BMAP.big || i === BMAP.small || i === BMAP.start) daySkipReplay();
         continue;
       }
+      if (now && (i === BMAP.big || i === BMAP.small || i === BMAP.start) && dayHeld()) continue;   // the press that skipped a replay, made twice
       if (now && opening) {
         if (i === BMAP.big || i === BMAP.start) daySkipIntro();
         continue;                                         // ignore simultaneous buttons on both pads even on the skip frame
@@ -43053,6 +43066,7 @@ function skipFrame() {
   M.headless = M.skip = false; M.tags = []; M.fx = [];
   $('m-skip').hidden = true;
   finishMatch();
+  dayEndAt = performance.now();                            // a key or a controller's button pressed at the card is not Continue (dayHeld, src/ui-replay.js); a tap is held as on any new screen
   return true;
 }
 $('pz-skip').addEventListener('click', () => {
@@ -53380,6 +53394,7 @@ function nativeBuzz(ms) {
    menu the app goes to the background, as the home button would, rather than closing. */
 function nativeBack() {
   if (dayWatching()) { daySkipReplay(); return; }          // a replay or the highlights: Back is Skip (src/ui-replay.js)
+  if (dayHeld()) return;                                   // and Back pressed twice is not Pause too
   const gate = $('m-gate'), pz = $('m-pause');
   if (!(gate && !gate.hidden) && playing() && !(practice && (practice.done || practice.ready))) {
     if (!M.paused) { pause(); if (M.paused) return; }

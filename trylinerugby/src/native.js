@@ -344,6 +344,7 @@ function nativeBuzz(ms) {
    menu the app goes to the background, as the home button would, rather than closing. */
 function nativeBack() {
   if (dayWatching()) { daySkipReplay(); return; }          // a replay or the highlights: Back is Skip (src/ui-replay.js)
+  if (dayHeld()) return;                                   // and Back pressed twice is not Pause too
   const gate = $('m-gate'), pz = $('m-pause');
   if (!(gate && !gate.hidden) && playing() && !(practice && (practice.done || practice.ready))) {
     if (!M.paused) { pause(); if (M.paused) return; }
