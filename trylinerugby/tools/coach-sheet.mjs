@@ -12,7 +12,7 @@
 // Since 25 Dec 2026 (part 5, the owner: "show the squad with their headshots", "a separate sublist ... that you scroll down on") a panel stands
 // beside the pitch: a player tapped is shown there with where he plays best and who could come in, a list that scrolls; nothing changes before
 // its one yellow button. Where the lines above say the tray, the bench's pages or a tap that swaps, sections 7c, 7d and 8 say how it is now.
-// node tools/coach-sheet.mjs       (SEED=11 unless set; VERBOSE=1 lists every check; NO_BROWSER=1 skips the browser part; ONLY=club the browser's main part alone; PART=moves, taps or fit one of its three, LANGS=FRA,JPN those of its languages)
+// node tools/coach-sheet.mjs       (SEED=11 unless set; VERBOSE=1 lists every check; NO_BROWSER=1 skips the browser part; ONLY=club the browser's main part alone; PART=moves, taps, fit or rest one of its four, LANGS=FRA,JPN those of the fit's languages)
 process.env.SEED ??= '11';
 import fs from 'node:fs';
 const { T, reseed } = await import('./harness.mjs');
@@ -623,7 +623,7 @@ await (async () => {
       await o.ctx.close();
     }
     // the review of 23 Dec 2026, at a club and for a nation alike
-    if (!process.env.PART) for (const who of ['a club', 'a nation']) {
+    if (part('rest')) for (const who of ['a club', 'a nation']) {
       const at = async (w, h, touch, union) => { const o = await open(w, h, touch, union); if (who === 'a club') await clubUp(o.page, { games:union ? 2 : 0 }); return o; };
       const now = page => page.evaluate(() => { const X = window.__tryline, U = X.coach, s = U.sheet(X.club.jobOf()); return { xi:s.xi.slice(), st:U.sheetState(), list:[...document.querySelectorAll('#hz-blist .hz-pl')].map(e => +e.dataset.id), ghosts:document.querySelectorAll('.hz-ghost').length, up:!document.getElementById('s-coach-sheet').hidden }; });
       // a second finger while one drags: its touch, its move and its lift do nothing, wherever it is; the first finger's lift still swaps
@@ -682,7 +682,7 @@ await (async () => {
         await o.ctx.close();
       }
     }
-    if (process.env.ONLY === 'club' || process.env.PART) return;               // while working on them: everything above alone
+    if (process.env.ONLY === 'club' || !part('rest')) return;               // while working on them: everything above alone
     // the places lit with their ratings while a bench player is shown; a starter shown lights none, and a tap on another starter shows that one
     // (the owner, 25 Dec 2026: "It just selects suggested subs"); a knocked player shown, never dragged on
     for (const [w, h] of [[844, 390], [667, 375], [568, 320]]) {
@@ -749,7 +749,7 @@ await (async () => {
       const o = await open(w, h, touch), { page } = o, who = `${w}x${h} ${touch ? 'a finger' : 'the mouse'}`;
       await page.evaluate(() => { window.__clicks = 0; addEventListener('click', () => { window.__clicks++; }); });
       await tapAt(o, await page.evaluate(() => { const b = document.getElementById('hz-key').getBoundingClientRect(); return { x:b.left + b.width/2, y:b.top + b.height/2 }; })); await wait(700);
-      const c = await page.evaluate(() => { const b = document.getElementById('hk-keyclose').getBoundingClientRect(); return { x:b.left + b.width/2, y:b.top + b.height/2 }; });
+      const c = await page.evaluate(() => { const b = document.getElementById('hk-keyclose').getBoundingClientRect(), C = window.__tryline.coach; C.keyClose(); let at = null; for (let x = b.left + 6; x < b.right - 6 && !at; x += 8) for (let y = b.top + 6; y < b.bottom - 5 && !at; y += 6) { const e = document.elementFromPoint(x, y); if (e && e.closest('.hz-pl')) at = { x, y }; } C.keyOpen(document.getElementById('hz-key')); return at || { x:b.left + b.width/2, y:b.top + b.height/2 }; });   // where the Close lies over a player (the panel's rows, 25 Dec 2026)
       await tapAt(o, c); await wait(90); await tapAt(o, c); await wait(60);
       const under = await page.evaluate(p => { const e = document.elementFromPoint(p.x, p.y), k = e && e.closest('.hz-pl'); return k ? +k.dataset.id : null; }, c);   // whatever lies under it now
       const second = await state(page);

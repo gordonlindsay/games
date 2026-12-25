@@ -49061,7 +49061,7 @@ function hzPickUp(id) {
   hzRefresh(); hzSay(hzShownSay());
   return true;
 }
-function hzPutDown() { if (!hkPick && !hkLead) return false; hkPick = null; hkCmp = null; hkLead = null; hzHoldNow(); hzRefresh(); return true; }
+function hzPutDown() { if (!hkPick && !hkLead) return false; hkPick = null; hkCmp = null; hkLead = null; hzRefresh(); return true; }
 /* The cards stay; the marks, the panel and the leaders' corner are drawn again. */
 function hzRefresh() { const S = hzState(), N = $('hz-note'); if (N) N.innerHTML = hzNoteHtml(S); hzMarks(S); hzFitAll($('hz-pitch')); }
 /* The place under a drag. */
@@ -49090,7 +49090,7 @@ function hzSwap(a, b) {
   if (!r) return false;
   const name = id => hcName(hcMan(hc, id));
   hkNote = { text:r.swap ? T_('{0} and {1} swap shirts.', name(a), name(b)) : T_('{0} on, {1} off.', name(r.on), name(r.off)), undo:snap };
-  hkPick = null; hkCmp = null; hkLead = null; hkFlash = [a, b]; hzHoldNow();
+  hkPick = null; hkCmp = null; hkLead = null; hkFlash = [a, b];
   menuSound('magnet');
   hzRedraw(); hzSay(hkNote.text);
   return true;
@@ -49100,6 +49100,7 @@ function hzGo() {
   const S = hzState(), a = hkPick, b = hkCmp, n = S.s.xi.indexOf(a) + 1; if (!n || !b || !hzCan(S, hcMan(S.hc, b)) || !hzCan(S, hcMan(S.hc, a))) return false;
   const at = el => !!el && el.id === 'hz-go', ring = typeof focusEl !== 'undefined' && at(focusEl), key = at(document.activeElement);
   if (!hzSwap(a, b)) return false;
+  hzHoldNow();
   const card = ring || key ? $('hz-pitch').querySelector(`.hz-pl[data-n="${n}"]`) : null;
   if (ring) setFocus(card); if (key && card) card.focus();
   return true;
@@ -49245,7 +49246,7 @@ function hzDragEnd() {                                 // the ghost away and not
     if (card) { if (+card.dataset.n) hzTap(+card.dataset.id); else hzRowTap(+card.dataset.id); return; }
     if (t.closest('#hz-go')) { if (!careerTapEarly(e, hkCmpAt)) hzGo(); return; }
     if (info) { hzInfoOpen(info); return; }
-    if (t.closest('#hz-x')) { hzCancel(); return; }
+    if (t.closest('#hz-x')) { hzCancel(); hzHoldNow(); return; }
     if (t.closest('#hz-undo')) { hzUndo(); return; }
     const lead = t.closest('.hz-lead'); if (lead && lead.id) hzLeadOpen(lead.id === 'hz-c' ? 'c' : 'k');
   });

@@ -3757,6 +3757,8 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
   .hz-onb .hz-sub{gap:5px}
   .hz-tray:not([hidden]){gap:4px}
   .hz-tray .hz-stats{gap:2px 5px}
+  :lang(ja) .hz-tray .hz-st{gap:1px}
+  :lang(ja) .hz-tray .hz-st .k{letter-spacing:-.05em}
   .hz-tray.two .hz-who .sub .hk-star{display:none}   /* the star is on his card and his own panel; here the fitness word keeps its size (Fresco went to 9px) */
   .hz-left .hz-acts .btn{font-size:16px}
 }
