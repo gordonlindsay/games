@@ -7,6 +7,7 @@
 // setup and My Profile at 844x390, 667x375, 844x340, 667x320 and 568x320 with no scroll, every target 44px, Title Case, no arrow glyph,
 // the first launch for a person and never with a save, the keyboard and a controller, and the box on the home with your player in it.
 // node tools/profile.mjs   Exits 1 on any failure.
+import { langs } from './langs.mjs';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
@@ -971,7 +972,7 @@ async function browserChecks() {
     {
       const UNION = { en:'ENG', fr:'FRA', es:'ESP', it:'ITA', ja:'JPN' }, LOOK = [[956, 440], [844, 390], [667, 375], [844, 340], [667, 320], [568, 320]], bad = [];
       let rows = 0;
-      for (const lang of Object.keys(UNION)) {
+      for (const lang of Object.keys(langs(UNION))) {
         const ctx8 = await browser.newContext({ viewport:{ width:956, height:440 }, deviceScaleFactor:1, isMobile:true, hasTouch:true, serviceWorkers:'block' });
         const p8 = await ctx8.newPage(); const errs = []; p8.on('pageerror', e => errs.push(e.message));
         await p8.addInitScript(PERSON);

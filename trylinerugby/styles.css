@@ -33,6 +33,7 @@
 :root:lang(ja) .cup-last .res{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}   /* and each side has half the row, so ニュージーランド does not squeeze イングランド past its box */
 :root:lang(ja) :not([translate="no"]):not([translate="no"] *){text-transform:none!important;letter-spacing:normal!important}   /* nor the Latin letters' spacing: kana and kanji are set solid. The TryLine wordmark (translate="no") keeps its own */   /* Japanese has no capitals: 22m and 70m stay as written, never 22M */
 :root:lang(ja) .act span,:root:lang(ja) .lk-nat,:root:lang(ja) .lk-name,:root:lang(ja) .lk-iname,:root:lang(ja) .lk-why,:root:lang(ja) .pk-gn,:root:lang(ja) .title{word-break:keep-all;overflow-wrap:normal}   /* a name or a button's word is never broken mid-word (ダッ / シュ); too long, it is made smaller (src/lang.js) */
+:root:lang(ja) #s-career-train h2.title,:root:lang(ja) .act span,:root:lang(ja) #lk-body .btn,:root:lang(ja) #hc0-t,:root:lang(ja) #hc1-t{--fit-floor:.5}   /* ゲームを選ぶ, ダッシュ, ゴールデントライ and グースステップ stood 1 to 9px past their boxes at the usual floor (the walk of 25 Dec 2026) */
 :root:lang(ja) #home-main .bx-name{word-break:keep-all;overflow-wrap:normal}   /* a home tile's name the same: at 568x320 キャリア broke キャ / リア (the tiles' names wrap since build 12's home fix); kept whole, it is made smaller */
 :root:lang(ja) .fl-r b{word-break:keep-all;overflow-wrap:normal}   /* the Filter's names the same: at 568x320 and 667x375 its Country column broke ニュージー / ランド, オースト / ラリア, アイル / ランド; kept whole, they are made smaller (a Latin name still wraps at its spaces) */
 [hidden]{display:none!important}
@@ -1327,6 +1328,7 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
   .hz-st .v{gap:4px;font-size:14px}
   .hn-col{gap:3px;padding:5px 8px}
   .hn-id .hk-stats{gap:1px}
+  .hn-today li{font-size:11px;gap:4px}   /* Fuori ruolo and Fuori forma a line each */
   .cr-ovr.hn-ovr{padding:3px 6px}
   .cr-ovr.hn-ovr b{font-size:26px}   /* a man's sheet in 320 tall: his column with no scroll, or very little with Make Captain and a second shirt */
   .hr-news p{padding-block:3px}   /* Safari's 320 tall: the player of the match and two news lines (or a knockout's verdict, the player and a line) under the score, and Next, with no scroll. At 8px a line it was 11px over in every language, English too (20 Dec 2026, lang-screens head-coach/world-result); 3px and a 4px gap since the player of the match became a 44px button to his sheet (21 Dec 2026, Head Coach v2) */
@@ -3523,7 +3525,7 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
   #s-club-market,#s-club-works,#s-club-sponsors{padding-block:calc(env(safe-area-inset-top,0px) + 8px) calc(env(safe-area-inset-bottom,0px) + 6px)}
   .mk-wrap{gap:7px}
   .mk-main{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:8px}
-  .hy-player.mk-row{grid-template-columns:18px minmax(0,1fr) auto 27px;gap:2px 6px;padding:4px 6px}
+  .hy-player.mk-row{grid-template-columns:18px minmax(0,1fr) auto 27px;gap:2px 4px;padding:4px 5px}   /* Mediano di mischia · 24 anni, whole at 10px with a little to spare */
   .hy-player.mk-row > .mk-cost{font-size:12px}
   .mk-ovr{font-size:23px}
   .mk-side{gap:2px;padding:4px 8px}
@@ -3812,7 +3814,8 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
   .hz-onb .hz-sub{gap:5px}
   .hz-tray:not([hidden]){gap:4px}
   .hz-tray .hz-stats{gap:2px 5px}
-  :lang(ja) .hz-tray .hz-st{gap:1px}
+  :lang(ja) .hz-tray .hz-st,:lang(fr) .hz-tray .hz-st{gap:1px}
+  :lang(fr) .hz-tray .hz-st .k{letter-spacing:-.02em}   /* Jeu au pied, half a pixel from its numbers */
   :lang(ja) .hz-tray .hz-st .k{letter-spacing:-.05em}
   .hz-tray.two .hz-who .sub .hk-star{display:none}   /* the star is on his card and his own panel; here the fitness word keeps its size (Fresco went to 9px) */
   .hz-left .hz-acts .btn{font-size:16px}

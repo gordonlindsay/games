@@ -37,6 +37,7 @@
 //  22. with TRYLINE_PLAYWRIGHT=1, in Chromium at 844x390 and 568x320 by touch: the hub's Money, a contract far down the list released, a
 //      controller's Release, double taps, a refused Renew and both jobs' close season in five languages; Skip Ahead's eight switches at 667x375
 // node tools/club-money.mjs       (VERBOSE=1 lists every check; QUICK=1 runs fewer seeds in 11)
+import { langs } from './langs.mjs';
 import fs from 'node:fs';
 process.env.SEED ??= '7';
 const read = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
@@ -621,7 +622,7 @@ await (async () => {
     }
     ok(!twice.length, at + 'a double tap on Money or Contracts touches no contract' + (twice.length ? ': ' + twice.join(', ') : ''));
     // the close season in five languages: one job's Start Season on the screen; both jobs' money, Under-20s and Start Season all reached
-    for (const lang of ['en', 'fr', 'es', 'it', 'ja']) {
+    for (const lang of langs(['en', 'fr', 'es', 'it', 'ja'])) {
       await page.evaluate(l => { const T = window.__tryline; T.debug.settings().union = { en:'ENG', fr:'FRA', es:'ESP', it:'ITA', ja:'JPN' }[l]; T.teams.save(); }, lang); await load();
       const spill = () => page.evaluate(() => { const s = [...document.querySelectorAll('.screen')].find(x => !x.hidden), bad = [...s.querySelectorAll('button, .hy-list')].filter(b => b.offsetParent && (b.scrollWidth > b.clientWidth + 1 || b.getBoundingClientRect().right > innerWidth + 1)).map(b => b.id || b.className); return s.scrollWidth > s.clientWidth + 1 ? ['the screen'].concat(bad) : bad; });
       await go(CLUB + ' while (j.stage === \'tests\') H.sim(); j.board.strikes = 0; C.advance(); C.paperGo();'); await wait(100);
@@ -638,7 +639,7 @@ await (async () => {
     }
     // Skip Ahead's summary at its fullest, five seasons of both jobs, with who left the club: all on the screen
     { const bad = [];
-      for (const lang of ['en', 'fr', 'es', 'it', 'ja']) {
+      for (const lang of langs(['en', 'fr', 'es', 'it', 'ja'])) {
         await page.evaluate(l => { const T = window.__tryline; T.club.job = null; T.coach.set(null); T.debug.settings().union = { en:'ENG', fr:'FRA', es:'ESP', it:'ITA', ja:'JPN' }[l]; T.teams.save(); }, lang); await load();
         await go(TWO + ` const off = { move:false, star:false, youth:false, deal:false, market:false, world:false, captain:false, target:false }; C.skip(3, off); H.get().skip.stops = Object.fromEntries(Object.keys(H.get().skip.stops).map(k => [k, false])); C.hubOpen(); H.skippedShow(C.skip(5, off));`); await wait(100);
         const r = await page.evaluate(() => { const T = window.__tryline, s = document.getElementById('s-coach-skipped'); return { on:!s.hidden, lang:T.lang.get(), over:s.scrollHeight - s.clientHeight, left:s.textContent.includes(T.lang.T('Left the Club##contracts not renewed')) }; });

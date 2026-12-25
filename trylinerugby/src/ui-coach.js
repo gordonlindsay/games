@@ -1085,8 +1085,8 @@ function hzDragEnd() {                                 // the ghost away and not
     }
     hkDown = null;                                      // decided here: the browser's click after it, if any, does nothing more on the sheet
     if (d.slid) { hkSwallow = true; return; }   // slid off a knocked player's card: nothing
-    if (d.row && e.pointerType === 'mouse') return;     // the mouse's click always comes, and on the row still there: drawing the list now would leave it none (no sound, and tools/taps.mjs counts it)
-    hkSwallow = 'tap'; if (d.held) return; if (d.row) hzRowTap(d.id); else { hzTap(d.id); hzHoldNow(d.id); }                     // lifted on the card it went down on: a tap
+    if (d.row) return;                                  // a row's tap is its click's, as any button's, a finger's too: drawing the panel now would leave the click on whatever took the row's place (no sound, and tools/taps.mjs counts it)
+    hkSwallow = 'tap'; if (d.held) return; hzTap(d.id); hzHoldNow(d.id);   // lifted on the card it went down on: a tap
   });
   document.addEventListener('pointercancel', e => { if (hkDown ? e.pointerId === hkDown.by : hkDrag) { const drag = hkDrag; hzDragEnd(); if (drag) { hkPick = hkCmp = null; if (!$('s-coach-sheet').hidden) hzRefresh(); } } });   // a list scrolled under the finger, or the system's own: a drag dropped where it was
   window.addEventListener('keydown', e => {            // Escape puts down, then Back; I opens the player sheet

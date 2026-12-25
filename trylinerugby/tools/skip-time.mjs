@@ -13,6 +13,7 @@
 //      its Skip button inside the screen, then the conversion; half time's reel, a double tap on Skip not pressing Second Half; then
 //      Skip to Full Time to the full-time screen. SHOTS=<dir> keeps the pictures
 // node tools/skip-time.mjs       (SEED=7 unless set; VERBOSE=1 lists every check)
+import { ALL_LANGS } from './langs.mjs';
 process.env.SEED ??= '7';
 const { T, reseed, bot } = await import('./harness.mjs');
 const D = T.debug, X = T.teams, K = T.skip, B = T.matchday, $ = id => document.getElementById(id), M = () => T.M;
@@ -115,7 +116,7 @@ await (async () => {
   const dir = fileURLToPath(new URL('../', import.meta.url)), TYPES = { '.html':'text/html; charset=utf-8', '.js':'text/javascript', '.css':'text/css', '.woff2':'font/woff2', '.json':'application/json', '.webp':'image/webp', '.png':'image/png', '.svg':'image/svg+xml' };
   const server = http.createServer((req, res) => { const file = path.resolve(dir, decodeURIComponent(new URL(req.url, 'http://x').pathname).replace(/^\/+/, '') || 'index.html'); if (!file.startsWith(dir) || !fs.existsSync(file)) { res.writeHead(404); res.end(); return; } res.writeHead(200, { 'content-type':TYPES[path.extname(file)] || 'application/octet-stream' }); res.end(fs.readFileSync(file)); });
   await new Promise(r => server.listen(0, '127.0.0.1', r)); const browser = await chrome.launch(), url = `http://127.0.0.1:${server.address().port}/index.html`;
-  for (const [w, h, langs] of [[844, 390, ['en']], [667, 375, ['fr', 'es']], [568, 320, ['fr', 'it', 'ja', 'en']]]) for (const lang of langs) {
+  for (const [w, h, spoken] of ALL_LANGS ? [[844, 390, ['en']], [667, 375, ['fr', 'es']], [568, 320, ['fr', 'it', 'ja', 'en']]] : [[844, 390, ['en']], [667, 375, ['en']], [568, 320, ['en']]]) for (const lang of spoken) {
     const at = `${w}x${h} ${lang}: `, ctx = await browser.newContext({ viewport:{ width:w, height:h }, isMobile:true, hasTouch:true, serviceWorkers:'block' }), page = await ctx.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message));
     const shot = async n => { if (process.env.SHOTS) await page.screenshot({ path:path.join(process.env.SHOTS, `skip-${n}-${w}-${lang}.png`) }); }, wait = ms => page.waitForTimeout(ms), till = f => page.waitForFunction(f, null, { timeout:60000 });
     await page.goto(url, { waitUntil:'load' }); await page.evaluate(() => document.fonts.ready);

@@ -32,6 +32,7 @@
 //  19. with TRYLINE_PLAYWRIGHT=1, in Chromium at 844x390 and 568x320 by touch: the Call to season 4 with both jobs, the page closed mid-Watch,
 //      double taps, Start Fresh to the next club, and Skip Ahead's eight switches whole in five languages
 // node tools/club-call.mjs       (VERBOSE=1 lists every check; N=seeds for the Instant bot, 400 by default: at 16 the median itself swung between 5 and 8, at 80 between 5 and 7; at 400 it is 5 or 6)
+import { langs } from './langs.mjs';
 import fs from 'node:fs';
 process.env.SEED ??= '7';
 const { T, reseed } = await import('./harness.mjs');
@@ -801,7 +802,7 @@ await (async () => {
     ok(await on() === 's-club-end' && /Squad Day/i.test(await page.locator('#cv-go').textContent()) && await tap('#cv-go') === 's-club-paper' && await tap('#cp-go') === 's-club' && /Squad Day/i.test(await page.locator('#cb-title').textContent()), at + 'the season\'s end: Continue says Squad Day, and brings it after the paper');
     // Skip Ahead's two choices with both jobs, whole and on the screen in every language
     const tongue = async lang => { await page.evaluate(l => { const T = window.__tryline; T.debug.settings().union = { en:'ENG', fr:'FRA', es:'ESP', it:'ITA', ja:'JPN' }[l]; T.teams.save(); }, lang); await load(); };   // the game opened again in it: the page's own words are put into a language as it loads
-    for (const lang of ['en', 'fr', 'es', 'it', 'ja']) {
+    for (const lang of langs(['en', 'fr', 'es', 'it', 'ja'])) {
       await tongue(lang); await page.evaluate(() => window.__tryline.club.hubOpen());
       const there = await tap('#cb-skip'), r = await page.evaluate(() => {
         const s = document.getElementById('s-coach-skip'), bs = [...s.querySelectorAll('.hf-opt')], cut = b => b.scrollWidth > b.clientWidth + 1 || b.scrollHeight > b.clientHeight + 1 || [...b.querySelectorAll('span')].some(x => x.scrollWidth > x.clientWidth + 1);

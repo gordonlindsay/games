@@ -39,6 +39,7 @@
 //      and Cancel with B cancelling and A releasing, Escape cancelling, Tab kept inside it and Enter releasing. SHOTS=<folder> saves a
 //      picture of Make Room at 844x390 and 568x320 in each language.
 // node tools/coach-youth.mjs        (SEED=11 unless set; VERBOSE=1 lists every check; NO_BROWSER=1 skips the browser). Exits 1 on any failure.
+import { langs } from './langs.mjs';
 process.env.SEED ??= '11';
 import fs from 'node:fs';
 const { T, reseed } = await import('./harness.mjs');
@@ -424,7 +425,7 @@ const until = (stage, cap = 400) => { for (let g = 0; g < cap && H.get().stage !
   ok(!plain.some(p => MONEY.test(p)), `no money word${plain.filter(p => MONEY.test(p)).map(p => ': ' + p).join('')}`);
   ok(!plain.some(p => GENDER.test(p)), `nothing gendered${plain.filter(p => GENDER.test(p)).map(p => ': ' + p).join('')}`);
   ok(!plain.some(p => /\u2014/.test(p)), 'no em dash');
-  for (const code of ['fr', 'es', 'it', 'ja']) {
+  for (const code of langs(['fr', 'es', 'it', 'ja'])) {
     const src = read(`src/lang-${code}.js`), miss = NEW.filter(p => !src.includes(JSON.stringify(p) + ':'));
     ok(!miss.length, `${code}: every new phrase translated${miss.length ? ' (missing ' + miss.join(', ') + ')' : ''}`);
   }
@@ -599,7 +600,7 @@ await (async () => {
   const base = `http://127.0.0.1:${server.address().port}/`;
   const SAVE = { settings:{ union:'ENG', tut:['past', 'pass', 'tackle', 'block', 'scrum', 'lineout', 'goal', 'drop'], coach:false, played:5, drillSeen:['tag', 'egg', 'circle', 'cones', 'pass', 'kick', 'defend', 'tackle', 'scrum', 'back'] } };
   try {
-    for (const [w, h] of [[844, 390], [667, 375], [568, 320]]) for (const lang of ['en', 'fr']) {
+    for (const [w, h] of [[844, 390], [667, 375], [568, 320]]) for (const lang of langs(['en', 'fr'])) {
       const kind = `${w}x${h} ${lang}`;
       const ctx = await browser.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:1, isMobile:true, hasTouch:true, serviceWorkers:'block' });
       const page = await ctx.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message));

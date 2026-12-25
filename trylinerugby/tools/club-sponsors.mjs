@@ -15,6 +15,7 @@
 //   9. money never wins: a match reads none of it but the squad's mood
 //  10. the screens, headless, then by touch, a controller and the keyboard at three sizes and in five languages (TRYLINE_PLAYWRIGHT=1; NO_BROWSER=1 skips it)
 // node tools/club-sponsors.mjs       (VERBOSE=1 lists every check)
+import { langs } from './langs.mjs';
 import fs from 'node:fs';
 process.env.SEED ??= '7';
 const { T } = await import('./harness.mjs');
@@ -214,7 +215,7 @@ await (async () => {
     await go('window.__tryline.club.hubOpen();'); ok(await tap('#cb-tix') === 's-club-works', at + 'Match Day from the club\'s page'); b = await fits('s-club-works', '.wk-price, [data-view], #wk-back'); ok(!b.length, at + 'the ideas fit' + (b.length ? ': ' + b : '')); await tap('[data-idea="show"]'); a = await job(); ok(a.idea && a.idea.id === 'show', at + 'an idea by touch');
     await tap('[data-view="funds"]'); await wait(650); await page.focus('[data-fund="auction"]'); for (let i = 0; i < 8; i++) { await page.keyboard.down('Enter'); await wait(110); } await page.keyboard.up('Enter'); a = await job(); ok(a.funded.auction == null, at + 'Enter held down only asks about an event');
     await twice('[data-fund="quiz"]'); a = await job(); ok(a.funded.quiz == null, at + 'a double tap on an event only asks'); b = await fits('s-club-works', '.wk-price'); ok(!b.length, at + 'the events fit' + (b.length ? ': ' + b : '')); await tap('[data-fund="quiz"]'); a = await job(); ok(a.funded.quiz === 0, at + 'the next holds it');
-    for (const l of ['fr', 'es', 'it', 'ja']) { await page.evaluate(q => window.__tryline.lang.set(q), l); await go(START); const bad = [], see = async (n, scr, sel) => { await wait(40); const q = await fits(scr, sel); if (q.length) bad.push(n + ' ' + q); };
+    for (const l of langs(['fr', 'es', 'it', 'ja'])) { await page.evaluate(q => window.__tryline.lang.set(q), l); await go(START); const bad = [], see = async (n, scr, sel) => { await wait(40); const q = await fits(scr, sel); if (q.length) bad.push(n + ' ' + q); };
       await see('hub', 's-club', '.cb-tile, .btn');   // 568x320 too (the review of 25 Dec 2026): Pick Team was a screen further down
       await go('window.__tryline.club.sponsorsOpen();'); for (const v of ['shirt', 'boards', 'ground']) { await go(`window.__tryline.club.sponsorsTab('${v}')`); for (const k of [0, 1, 2]) { await go(`window.__tryline.club.sponsorsPick('${v}${k}')`); await see(v + k, 's-club-sponsors', 'button'); } } await go("window.__tryline.club.sponsorsTab('shirt'); window.__tryline.club.sponsorsPick('shirt2'); window.__tryline.club.sponsorsAsk(0);"); await see('asked', 's-club-sponsors', 'button');
       await go("window.__tryline.club.worksOpen('tix');"); for (const v of ['ideas', 'funds', 'tix']) { await go(`window.__tryline.club.worksTab('${v}')`); await see(v, 's-club-works', '.wk-price, [data-view]'); } await go("window.__tryline.club.worksTab('funds'); window.__tryline.club.fundTap('run');"); await see('asked to hold', 's-club-works', '.wk-price'); ok(!bad.length, at + `${l}: every state whole${bad.length ? ': ' + bad.slice(0, 4).join(' | ') : ''}`); }

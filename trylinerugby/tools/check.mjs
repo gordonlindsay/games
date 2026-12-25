@@ -3,13 +3,14 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-const flags = new Set(process.argv.slice(2));
-if ([...flags].some(flag => !['--full', '--two-player', '--help'].includes(flag))) {
-  console.error('Usage: node tools/check.mjs [--full] [--two-player]');
+const args = process.argv.slice(2), part = (args.find(a => /^--part=[1-9]\d*\/[1-9]\d*$/.test(a)) || '--part=1/1').slice(7).split('/').map(Number);
+const flags = new Set(args.filter(a => !/^--part=[1-9]\d*\/[1-9]\d*$/.test(a)));
+if ([...flags].some(flag => !['--full', '--two-player', '--help'].includes(flag)) || part[0] > part[1]) {
+  console.error('Usage: node tools/check.mjs [--full] [--two-player] [--part=1/4]');
   process.exit(2);
 }
 if (flags.has('--help')) {
-  console.log('Usage: node tools/check.mjs [--full] [--two-player]\nDefault: build drift/syntax and focused gameplay/UI regressions.\n--full: add existing contact, duel, kicking, movement, passing, team and set-piece suites.\n--two-player: also run the two-player suite (see tools/CHECKS.md).');
+  console.log('Usage: node tools/check.mjs [--full] [--two-player] [--part=1/4]\nDefault: build drift/syntax and focused gameplay/UI regressions.\n--full: add existing contact, duel, kicking, movement, passing, team and set-piece suites.\n--two-player: also run the two-player suite (see tools/CHECKS.md).\n--part=1/4: one part of it, the parts together being the whole (GitHub runs four side by side).');
   process.exit(0);
 }
 
@@ -97,6 +98,16 @@ const notes = readFileSync(new URL('./CHECKS.md', import.meta.url), 'utf8').spli
 if (twice.length || notes.length) {
   console.error(`Listed twice: ${[...twice, ...notes.map(line => 'CHECKS.md, ' + line.slice(0, 60))].join('; ')}`);
   process.exit(1);
+}
+
+/* One part of it: the build's check first in every part, then the suites dealt out longest first, each to the part with the least to do so far.
+   Seconds on GitHub's machine, 25 Dec 2026; any other is taken as 3. A suite missing here, or slower since, only makes a part longer. */
+const SECONDS = { 'club-market':144, 'coach-watch':113, coach:100, 'scenes-3d':98, 'coach-model':92, chase:72, 'career-life':53, locker:53, 'club-call':50, club:45, players:44, 'running-moves':41, 'career-pro':40, 'club-money':39, camera:35, 'club-works':34, kids:32, knock:27, edge:25, calls:22, training:21, 'career-season':19, maul:17, 'results-game':15, 'coach-skip':15, pressure:14, home:14, cups:14, 'replay-3d':12, 'pass-length':12, career:12, 'coach-calls':11, 'skip-time':10, 'coach-talks':9, kits:9, traits:8, 'club-sponsors':8, hints:8, whistles:8, 'club-ask':7 };
+if (part[1] > 1) {
+  const load = new Array(part[1]).fill(0), mine = new Set(['Build']);
+  for (const [name] of jobs.slice(1).sort((a, b) => (SECONDS[b[0]] || 3) - (SECONDS[a[0]] || 3))) { const at = load.indexOf(Math.min(...load)); load[at] += SECONDS[name] || 3; if (at === part[0] - 1) mine.add(name); }
+  console.log(`Part ${part[0]} of ${part[1]}: ${mine.size - 1} of ${jobs.length - 1} suites, about ${Math.round(load[part[0] - 1]/60)} minutes on GitHub`);
+  jobs.splice(0, jobs.length, ...jobs.filter(([name]) => mine.has(name)));
 }
 
 const started = performance.now();

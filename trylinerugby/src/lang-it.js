@@ -2710,7 +2710,7 @@ LANG_WORDS.it = {
   "{0} Seasons Left":"Ancora {0} stagioni",
   "{0}% chance":"{0}% di probabilità",
   "Events##money raised":"Eventi",
-  "Match Day":"Giorno di gara",
+  "Match Day":"Giorno gara",
   "Ideas##for a home game":"Idee",
   "Fundraising":"Raccolta fondi",
   "Cake Stall":"Banco dei dolci",

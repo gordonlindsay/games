@@ -13,6 +13,7 @@
 // beside the pitch: a player tapped is shown there with where he plays best and who could come in, a list that scrolls; nothing changes before
 // its one yellow button. Where the lines above say the tray, the bench's pages or a tap that swaps, sections 7c, 7d and 8 say how it is now.
 // node tools/coach-sheet.mjs       (SEED=11 unless set; VERBOSE=1 lists every check; NO_BROWSER=1 skips the browser part; ONLY=club the browser's main part alone; PART=moves, taps, fit or rest one of its four, LANGS=FRA,JPN those of the fit's languages)
+import { langs } from './langs.mjs';
 process.env.SEED ??= '11';
 import fs from 'node:fs';
 const { T, reseed } = await import('./harness.mjs');
@@ -614,7 +615,7 @@ await (async () => {
     }
     // the sheet on one screen in every state, every word whole, nothing of the panel under 11px but the skills' names (10), targets 44px, one
     // main button; five languages, at a club and for a women's nation
-    if (part('fit')) for (const [union, word] of [['ENG', 'Bench'], ['FRA', 'Banc'], ['ESP', 'Banquillo'], ['ITA', 'Panchina'], ['JPN', 'ベンチ']].filter(x => !process.env.LANGS || process.env.LANGS.includes(x[0]))) for (const [w, h] of union === 'ENG' || union === 'FRA' ? [[844, 390], [844, 340], [667, 375], [667, 320], [568, 320]] : [[844, 390], [667, 375], [568, 320]]) for (const who of ['a club', 'a nation']) {
+    if (part('fit')) for (const [union, word] of [['ENG', 'Bench'], ['FRA', 'Banc'], ['ESP', 'Banquillo'], ['ITA', 'Panchina'], ['JPN', 'ベンチ']].filter(x => (process.env.LANGS ? process.env.LANGS.includes(x[0]) : langs([x]).length))) for (const [w, h] of union === 'ENG' || union === 'FRA' ? [[844, 390], [844, 340], [667, 375], [667, 320], [568, 320]] : [[844, 390], [667, 375], [568, 320]]) for (const who of ['a club', 'a nation']) {
       const o = await open(w, h, true, union), { page } = o;
       if (who === 'a club') await clubUp(page, { long:true, games:3 }); else await page.evaluate(async () => { const U = window.__tryline.coach; U.end(); U.start({ nat:'FRA', cat:'women', seed:7 }); U.announce(); U.sim(); U.sim(); U.sheetOpen(); await new Promise(z => setTimeout(z, 500)); });
       const bad = [];
@@ -684,7 +685,7 @@ await (async () => {
         await o.ctx.close();
       }
       // 568x320: each bench card says its player's own shirt; and four knocks covered in one game, every word of them, in five languages
-      for (const union of ['ENG', 'FRA', 'ESP', 'ITA', 'JPN']) {
+      for (const union of langs(['ENG', 'FRA', 'ESP', 'ITA', 'JPN'])) {
         const o = await at(568, 320, true, union), { page } = o;
         const wrong = await page.evaluate(() => { const X = window.__tryline, U = X.coach, j = X.club.jobOf(); return [...document.querySelectorAll('#hz-blist .hz-pl')].filter(c => { const n = c.querySelector('.hz-pos'), r = n.getBoundingClientRect(), b = c.getBoundingClientRect(); return !(r.width > 0 && n.textContent.trim() && parseFloat(getComputedStyle(n).fontSize) >= 11 && r.right <= b.right && r.bottom <= b.bottom && c.querySelector('.sq-face')); }).map(c => c.textContent.replace(/\s+/g, ' ').trim()); });
         ok(!wrong.length, `${who}, ${union} 568x320: every row of the bench with a photo and its player's own position${wrong.length ? ': ' + wrong.slice(0, 4).join('; ') : ''}`);
@@ -792,7 +793,7 @@ await (async () => {
     }
     // the carried seven said on screen as the sheet opens (the review of 22 Dec 2026: only a screen reader heard it), every word of it: a
     // long note (two knocks covered) whole at 10px or more, the leaders stepping aside only where it needs their room
-    for (const [union, w, h] of [['ENG', 568, 320], ['FRA', 568, 320], ['FRA', 667, 375], ['ITA', 667, 375], ['JPN', 667, 375], ['FRA', 844, 390]]) {
+    for (const [union, w, h] of langs([['ENG', 568, 320], ['FRA', 568, 320], ['FRA', 667, 375], ['ITA', 667, 375], ['JPN', 667, 375], ['FRA', 844, 390]])) {
       const o = await open(w, h, true, union), { page } = o;
       const r = await page.evaluate(() => { const U = window.__tryline.coach, j = U.get(), k0 = U.HC.knock; U.HC.knock = 0; U.swapMen(U.bench(j)[0].id, U.sheet(j).xi[2]); U.sim(); U.HC.knock = k0;
         const xi = U.sheet(j).xi.slice(); U.man(j, xi[1]).knock = true; U.man(j, xi[4]).knock = true; U.carry(j); U.sheetOpen();
@@ -879,7 +880,7 @@ await (async () => {
     }
     // three small faults on a small phone (24 Dec 2026): Meilleur choix over the ×, Cansado at 9px beside the arrow, the star and the boot, and
     // Tallonatore against the first card of its row. Every fitness word with every mix of marks on every shirt, in five languages at three sizes
-    for (const union of ['ENG', 'FRA', 'ESP', 'ITA', 'JPN']) await Promise.all([[844, 390], [667, 375], [568, 320]].map(async ([w, h]) => {
+    for (const union of langs(['ENG', 'FRA', 'ESP', 'ITA', 'JPN'])) await Promise.all([[844, 390], [667, 375], [568, 320]].map(async ([w, h]) => {
       const o = await open(w, h, true, union), { page } = o, who = `${union} ${w}x${h}`;
       const r = await page.evaluate(async () => {
         const U = window.__tryline.coach, j = U.get(), bad = new Set(), box = e => e.getBoundingClientRect(), all = q => [...document.querySelectorAll(q)], still = () => new Promise(z => setTimeout(z, 60)); let cards = 0;

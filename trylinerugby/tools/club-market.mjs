@@ -24,6 +24,7 @@
 //  16. the screen by touch at 844x390 and 568x320, then a controller and the keyboard (TRYLINE_PLAYWRIGHT=1; NO_BROWSER=1 skips it): sign a free
 //      agent, buy from a club, refuse and accept a bid, a refused signing, double taps, a reload with the market open; five languages, three sizes
 // node tools/club-market.mjs       (VERBOSE=1 lists every check; QUICK=1 runs fewer seeds in 12 to 14; ONLY=screen runs 15 and 16 alone)
+import { langs } from './langs.mjs';
 import fs from 'node:fs';
 process.env.SEED ??= '7';
 const { T } = await import('./harness.mjs');
@@ -537,7 +538,7 @@ await (async () => {
     const j = C.start({ union:'ENG', county:'SUR', seed:5, id:C.offersAt(C.floorFor({ union:'ENG', county:'SUR' }), 5)[0] }); C.mode = true;
     for (let y = 0; y < 12; y++) { while (j.stage === 'tests') H.sim(); j.board.strikes = 0; C.advance(); if (j.stage === 'sacked') { C.take(j.offers[0]); continue; } if (C.bids(j).length === 2) break; C.newSeason(); }
     j.funds = Math.round(9*C.unit(j)); j.last.gate = Math.round(j.last.gate*1.8); T.teams.save(); C.paperGo();`;
-  const LANGS = { en:'ENG', fr:'FRA', es:'ESP', it:'ITA', ja:'JPN' };
+  const LANGS = langs({ en:'ENG', fr:'FRA', es:'ESP', it:'ITA', ja:'JPN' });
   for (const [w, h] of [[844, 390], [568, 320]]) {
     const ctx = await browser.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:1, isMobile:true, hasTouch:true, serviceWorkers:'block' }), page = await ctx.newPage(), errors = [], at = `${w}x${h}: `;
     page.on('pageerror', e => errors.push(e.message));

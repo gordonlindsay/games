@@ -26,7 +26,8 @@ belong to the game and are not clutter to tidy away:
   are the one exception.
 - Nothing scrolls at 844x390, 844x340, 667x375, 667x320 or 568x320, except the
   screens the README says do.
-- Check the longest words in all five languages before settling a width.
+- English first while the game is being made (the owner, 25 Dec 2026): settle a width on the longest English words. The other four languages are
+  written and checked in one pass before a release (`tools/langs.mjs`).
 - Say a thing in one place. No line under a title that only repeats it.
 - A new control copies one that exists. Do not add a third style of label or
   selected state.
