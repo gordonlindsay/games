@@ -211,7 +211,7 @@ function clubEndGuess(job, x = null) {
   const G = clubYourGames(job), g = job.stage === 'tests' ? clubGames(job) : 0, left = g ? 1 - g/G.length : 1, homes = clubHomes(job), home = g ? homes.filter(q => !job.mine[q.r]).length/Math.max(1, homes.length) : 1;
   const at = (rank + (n + 1)/2)/2, place = clamp(Math.round(g ? at + (clubPlaceNow(job, i) - at)*(1 - left) : at), 1, n);
   return job.funds - (x ? x.fee + x.wage*left : 0) - (clubBill(job, true, true) + Math.round(clubStaffPay(job)) + Math.round(clubUpkeep(job)))*left
-    + (clubUsual(job).gate*clubTixTake(job, clubCrowd(place, n)) + Math.round(clubSponsorGuess(job, place, n)))*home + clubPrize(job, i, place, n);
+    + clubUsual(job).gate*clubTixTake(job, clubCrowd(place, n))*home + Math.round(clubSponsorGuess(job, place, n, home, left)) + clubPrize(job, i, place, n);
 }
 /* Would it likely end in the red: CLUBT.red W under nothing. The sums are close once the place is known; the place is the guess, so it is said
    seldom, and is then usually right. Over 3,088 second seasons across every starting club of eight leagues (23 Dec 2026) it was said of 16 and all 16

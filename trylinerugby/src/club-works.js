@@ -107,7 +107,6 @@ const clubStaffPay = (job, staff = job.staff) => (clubBooks(job) ? CLUB_STAFF.re
 const clubUpkeep = job => CLUBM.upkeep*clubUnit(job) + CLUBW.keep*((job.ground || {}).paid || 0);
 const clubHolds = job => CLUBW.holds[clamp((job.ground || {}).cap | 0, 0, CLUBW.holds.length - 1)];
 const clubBoardsNow = job => clubBoardsN(clubLevel(job)) + Math.max(0, (job.ground ? job.ground.cap - job.ground.had : 0));   // the level's, and one for each step built
-const clubAds = job => CLUBM.ads*clubUnit(job)*clubBoardsNow(job)/clubBoardsN(clubLevel(job))*CLUBW.ads[clubLv(job, 'co') - 1];
 /* The crowd for the table's part in it (clubCrowd), never more than the ground holds; and the same as a share of the level's usual, for the tickets. */
 const clubCrowdNow = (job, by = 1) => Math.min(clubHolds(job), clubUsualCrowd(clubLevel(job))*by*CLUBW.crowd[clubLv(job, 'me') - 1]*CLUBW.pitch[clubLv(job, 'pitch') - 1]);
 const clubGate = (job, by = 1) => clubCrowdNow(job, by)/clubUsualCrowd(clubLevel(job));
@@ -285,4 +284,5 @@ function clubWorksOwn(job, c) {
   const S = (Array.isArray(c.sites) ? c.sites : []).filter((s, i, a) => Array.isArray(s) && CLUB_GROUND.includes(s[0]) && whole(s[1], g + 1, g + CLUBW.build[s[0]]) && job.ground[s[0]] < top(s[0]) && a.findIndex(q => Array.isArray(q) && q[0] === s[0]) === i);
   if (S.length) job.sites = S.map(s => s.slice(0, 2));
   if (Array.isArray(c.scn) && c.scn.length === CLUB_TOP && whole(c.scn[0], 1, n) && c.scn.every((v, i) => !i || whole(v, 0, c.scn[i - 1]))) job.scn = c.scn.slice();
+  else if (g && clubBooks(job)) job.scn = [0, 1, 2, 3, 4].map(i => (job.staff.sc > i ? g : 0));   // a save from before it: the scout there is has been there all season, as staff only changed in the summer
 }

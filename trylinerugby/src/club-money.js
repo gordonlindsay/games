@@ -434,14 +434,6 @@ function clubSheetWithout(job, id) {
   else if (s && !hcSheetOk(job, s)) clubSheetCover(job, s);   // a Test week: with the best one gone the next best is called up, and is covered in your seven (Club 3)
 }
 
-/* ---------- the ad boards ---------- */
-/* The boards round the ground this season: as many as the level has and one for each step built, drawn from CLUB_BOARDS by the job's seed and the year. */
-function clubBoardsOf(job) {
-  const R = driftRng(clubSeedFor(job.seed, job.year, 41, 0, 0)), names = CLUB_BOARDS.slice();
-  for (let j = names.length - 1; j > 0; j--) { const x = Math.floor(R()*(j + 1)); [names[j], names[x]] = [names[x], names[j]]; }
-  return names.slice(0, clubBoardsNow(job));
-}
-
 /* ---------- the save ---------- */
 /* The money as a save reads it back (cleanClub): whole Ovals within CLUBM.most, a ledger of the known keys only, and each player's contract
    (raw: the saved pool, by id) put right: a player with none gets one as a new club's would. A club saved before Club 4 (no money in it) gets

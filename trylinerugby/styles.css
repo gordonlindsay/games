@@ -3753,3 +3753,15 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
   .cp-paper{grid-template-columns:minmax(0,1fr);grid-template-rows:auto}
   .cp-photo{aspect-ratio:1.55}
 }
+/* Match Day's ideas and fundraising (src/ui-club-events.js) */
+.wk-tix.ev-ideas{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ev-card{gap:3px}
+.ev-card .wk-pn{padding-bottom:4px;font-size:21px}
+.ev-l{display:block;font:700 13px/1.2 var(--body);text-align:center;color:var(--chalk-dim)}
+.ev-l.up{color:var(--chalk)}
+.ev-l.down{color:var(--alert)}
+.ev-l.ask{color:var(--flood)}
+.ev-card.off{opacity:.55;cursor:default}
+.ev-card.armed{border-color:var(--flood)}
+@media (max-width:639px), (max-height:360px){ .ev-card{padding:5px 6px;gap:1px} .ev-card .wk-pn{font-size:17px;padding-bottom:2px} .ev-l{font-size:12px} }
+.hy-list .ci-rows .cm-end.red b{color:var(--alert)}

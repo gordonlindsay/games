@@ -70,10 +70,11 @@ const clubSponsorBonus = (job, k) => CLUB_SLOTS.reduce((a, s) => { const d = clu
 const clubSponsorWin = job => { if (clubBooks(job)) clubBook(job, 'ads', clubSponsorBonus(job, 'win')); };
 /* The finish bonuses for a place of n. */
 const clubSponsorEnd = (job, place, n) => { const b = clubSponsorBonus(job, 'finish'); return Math.round(place <= 3 ? b*CLUBSP.top : place <= Math.floor(n/2) ? b : 0); };
-/* What the deals are likely to bring over a season at a place of n, for the forecast; a free place at its steady offer. */
-function clubSponsorGuess(job, place, n) {
+/* What the deals are still likely to bring at a place of n, for the forecast (clubEndGuess, src/club-market.js), with that share of the home games
+   and of all the games left; a free place at its steady offer. */
+function clubSponsorGuess(job, place, n, home = 1, left = 1) {
   const games = clubYourGames(job).length, wins = games*clamp(1 - (place - 0.5)/n, 0.1, 0.9);
-  return CLUB_SLOTS.reduce((a, s) => { const d = clubSponsorOf(job, s) || clubSponsorOffers(job, s)[0]; return a + (!d ? 0 : d.v + (d.k === 'win' ? d.b*wins : d.k === 'finish' ? (place <= 3 ? d.b*CLUBSP.top : place <= Math.floor(n/2) ? d.b : 0) : 0)); }, 0);
+  return CLUB_SLOTS.reduce((a, s) => { const d = clubSponsorOf(job, s) || clubSponsorOffers(job, s)[0]; return a + (!d ? 0 : d.v*home + (d.k === 'win' ? d.b*wins*left : d.k === 'finish' ? (place <= 3 ? d.b*CLUBSP.top : place <= Math.floor(n/2) ? d.b : 0) : 0)); }, 0);
 }
 /* The save (clubMoneyClean). */
 function clubSponsorsClean(job, c) {

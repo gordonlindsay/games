@@ -2968,6 +2968,41 @@ LANG_WORDS.fr = {
   "{0} Seasons Left":"Encore {0} saisons",
   "{0}% chance":"{0} % de chances",
   "Events##money raised":"Événements",
+  "Match Day":"Jour de match",
+  "Ideas##for a home game":"Idées",
+  "Fundraising":"Collecte de fonds",
+  "Cake Stall":"Stand de gâteaux",
+  "Barbecue":"Barbecue",
+  "Old Players’ Day":"Journée des anciens",
+  "Kids Go Free":"Enfants : entrée gratuite",
+  "Pre-Match Concert":"Concert d’avant-match",
+  "Quiz Night":"Soirée quiz",
+  "Sponsored Run":"Course solidaire",
+  "Shirt Auction":"Enchères de maillots",
+  "Pick an Idea":"Choisis une idée",
+  "No home game left this season.":"Plus de match à domicile cette saison.",
+  "Bigger Crowd":"Plus de public",
+  "Again in {0} Home Game":"De nouveau dans {0} match à domicile",
+  "Again in {0} Home Games":"De nouveau dans {0} matchs à domicile",
+  "Each once a season":"Chacune une fois par saison",
+  "Raises {0}":"Rapporte {0}",
+  "Raises up to {0}":"Rapporte jusqu’à {0}",
+  "{0} Player Tired":"Fatigue : {0} sur 7",
+  "{0} Players Tired":"Fatigue : {0} sur 7",
+  "Can Lose a Little":"Peut perdre un peu",
+  "No Cost":"Sans contrepartie",
+  "Done This Season":"Déjà fait cette saison",
+  "Tap Again to Hold It":"Touche encore pour l’organiser",
+  "In {0} Game":"Dans {0} match",
+  "In {0} Games":"Dans {0} matchs",
+  "Ready Now":"Disponible",
+  "Dropped##an idea":"Annulé",
+  "{0} lost {1}.":"{0} : perte de {1}.",
+  "{0} raised {1}.":"{0} : {1} récoltés.",
+  "Tired: {0}.":"Fatigue : {0}.",
+  "None signed yet.":"Personne pour l’instant.",
+  "Likely at Season’s End":"Prévu en fin de saison",
+  "Likely after Next Season":"Prévu dans un an",
   "Work finished: {0}.":"Travaux terminés : {0}.",
   "Finished: {0}":"Terminé : {0}",
   "Building##under way":"En travaux",
@@ -5837,6 +5872,41 @@ LANG_WORDS.es = {
   "{0} Seasons Left":"Quedan {0} temporadas",
   "{0}% chance":"{0}% de opciones",
   "Events##money raised":"Eventos",
+  "Match Day":"Día de partido",
+  "Ideas##for a home game":"Ideas",
+  "Fundraising":"Recaudación",
+  "Cake Stall":"Puesto de tartas",
+  "Barbecue":"Barbacoa",
+  "Old Players’ Day":"Día de los exjugadores",
+  "Kids Go Free":"Niños gratis",
+  "Pre-Match Concert":"Concierto previo",
+  "Quiz Night":"Noche de preguntas",
+  "Sponsored Run":"Carrera solidaria",
+  "Shirt Auction":"Subasta de camisetas",
+  "Pick an Idea":"Elige una idea",
+  "No home game left this season.":"No quedan partidos en casa esta temporada.",
+  "Bigger Crowd":"Más público",
+  "Again in {0} Home Game":"Otra vez en {0} partido en casa",
+  "Again in {0} Home Games":"Otra vez en {0} partidos en casa",
+  "Each once a season":"Cada una, una vez por temporada",
+  "Raises {0}":"Recauda {0}",
+  "Raises up to {0}":"Recauda hasta {0}",
+  "{0} Player Tired":"Cansancio: {0} de 7",
+  "{0} Players Tired":"Cansancio: {0} de 7",
+  "Can Lose a Little":"Puede perder un poco",
+  "No Cost":"Sin coste",
+  "Done This Season":"Hecho esta temporada",
+  "Tap Again to Hold It":"Toca otra vez para hacerla",
+  "In {0} Game":"En {0} partido",
+  "In {0} Games":"En {0} partidos",
+  "Ready Now":"Disponible",
+  "Dropped##an idea":"Descartado",
+  "{0} lost {1}.":"{0}: pérdida de {1}.",
+  "{0} raised {1}.":"{0}: {1} recaudados.",
+  "Tired: {0}.":"Cansancio: {0}.",
+  "None signed yet.":"Ninguno por ahora.",
+  "Likely at Season’s End":"Previsto al final",
+  "Likely after Next Season":"Previsto en un año",
   "Work finished: {0}.":"Obra terminada: {0}.",
   "Finished: {0}":"Terminado: {0}",
   "Building##under way":"En obras",
@@ -8706,6 +8776,41 @@ LANG_WORDS.it = {
   "{0} Seasons Left":"Ancora {0} stagioni",
   "{0}% chance":"{0}% di probabilità",
   "Events##money raised":"Eventi",
+  "Match Day":"Giorno di gara",
+  "Ideas##for a home game":"Idee",
+  "Fundraising":"Raccolta fondi",
+  "Cake Stall":"Banco dei dolci",
+  "Barbecue":"Grigliata",
+  "Old Players’ Day":"Giornata degli ex",
+  "Kids Go Free":"Bambini gratis",
+  "Pre-Match Concert":"Concerto prepartita",
+  "Quiz Night":"Serata quiz",
+  "Sponsored Run":"Corsa solidale",
+  "Shirt Auction":"Asta di maglie",
+  "Pick an Idea":"Scegli un’idea",
+  "No home game left this season.":"Nessuna partita in casa rimasta in questa stagione.",
+  "Bigger Crowd":"Più pubblico",
+  "Again in {0} Home Game":"Di nuovo tra {0} partita in casa",
+  "Again in {0} Home Games":"Di nuovo tra {0} partite in casa",
+  "Each once a season":"Ognuna una volta a stagione",
+  "Raises {0}":"Raccoglie {0}",
+  "Raises up to {0}":"Raccoglie fino a {0}",
+  "{0} Player Tired":"Stanchezza: {0} su 7",
+  "{0} Players Tired":"Stanchezza: {0} su 7",
+  "Can Lose a Little":"Può perdere un po’",
+  "No Cost":"Senza costi",
+  "Done This Season":"Già fatto in questa stagione",
+  "Tap Again to Hold It":"Tocca di nuovo per farla",
+  "In {0} Game":"Tra {0} partita",
+  "In {0} Games":"Tra {0} partite",
+  "Ready Now":"Disponibile",
+  "Dropped##an idea":"Annullato",
+  "{0} lost {1}.":"{0}: persi {1}.",
+  "{0} raised {1}.":"{0}: raccolti {1}.",
+  "Tired: {0}.":"Stanchezza: {0}.",
+  "None signed yet.":"Nessuno per ora.",
+  "Likely at Season’s End":"Previsto a fine stagione",
+  "Likely after Next Season":"Previsto tra un anno",
   "Work finished: {0}.":"Lavori finiti: {0}.",
   "Finished: {0}":"Finito: {0}",
   "Building##under way":"Lavori in corso",
@@ -11575,6 +11680,41 @@ LANG_WORDS.ja = {
   "{0} Seasons Left":"残り{0}シーズン",
   "{0}% chance":"成功率{0}%",
   "Events##money raised":"イベント",
+  "Match Day":"試合日",
+  "Ideas##for a home game":"アイデア",
+  "Fundraising":"資金集め",
+  "Cake Stall":"ケーキの売店",
+  "Barbecue":"バーベキュー",
+  "Old Players’ Day":"OBデー",
+  "Kids Go Free":"子ども無料",
+  "Pre-Match Concert":"試合前ライブ",
+  "Quiz Night":"クイズナイト",
+  "Sponsored Run":"チャリティーラン",
+  "Shirt Auction":"ユニフォーム競売",
+  "Pick an Idea":"アイデアを選ぶ",
+  "No home game left this season.":"今シーズンのホーム戦はもうありません。",
+  "Bigger Crowd":"観客増",
+  "Again in {0} Home Game":"ホーム戦あと{0}試合で再び",
+  "Again in {0} Home Games":"ホーム戦あと{0}試合で再び",
+  "Each once a season":"それぞれ1シーズンに1回",
+  "Raises {0}":"{0}集まる",
+  "Raises up to {0}":"最大{0}集まる",
+  "{0} Player Tired":"{0}人が疲労",
+  "{0} Players Tired":"{0}人が疲労",
+  "Can Lose a Little":"少し赤字の可能性",
+  "No Cost":"負担なし",
+  "Done This Season":"今シーズンは実施済み",
+  "Tap Again to Hold It":"もう一度タップで開催",
+  "In {0} Game":"あと{0}試合",
+  "In {0} Games":"あと{0}試合",
+  "Ready Now":"開催できます",
+  "Dropped##an idea":"取りやめ",
+  "{0} lost {1}.":"{0}：{1}の赤字",
+  "{0} raised {1}.":"{0}：{1}集まりました",
+  "Tired: {0}.":"疲労：{0}",
+  "None signed yet.":"まだありません。",
+  "Likely at Season’s End":"シーズン終了時の見込み",
+  "Likely after Next Season":"来シーズン後の見込み",
   "Work finished: {0}.":"工事完了：{0}",
   "Finished: {0}":"完成：{0}",
   "Building##under way":"工事中",
@@ -24858,7 +24998,7 @@ function clubWorldClean(w) {
    2026 amend it: "ad boards, made-up brands only"). Every name here is invented for the game: a made-up word and a plain trade, never a
    real company, product or sponsor, never a club's or a place's name, never a word a name check refuses. tools/club-money.mjs reads each
    one against HC_NAME_SPONSOR (src/coach-names.js), tools/teams.mjs's MARKS, its own list of real brands, every club, league and ground
-   the game has, and nameOk (src/names.js). A club shows a few of them (clubBoardsOf, src/club-money.js), drawn by its seed and the season.
+   the game has, and nameOk (src/names.js). They are the sponsors a club signs (clubSponsorOffers, src/club-sponsors.js), drawn by its seed and the season.
    ========================================================= */
 const CLUB_BOARDS = [
   'Drizzlebrush Paints', 'Snugfold Blankets', 'Tumblewash Laundry', 'Quillory Print', 'Bramblejar Preserves', 'Fizzlop Drinks',
@@ -25302,14 +25442,6 @@ function clubSheetWithout(job, id) {
   else if (s && !hcSheetOk(job, s)) clubSheetCover(job, s);   // a Test week: with the best one gone the next best is called up, and is covered in your seven (Club 3)
 }
 
-/* ---------- the ad boards ---------- */
-/* The boards round the ground this season: as many as the level has and one for each step built, drawn from CLUB_BOARDS by the job's seed and the year. */
-function clubBoardsOf(job) {
-  const R = driftRng(clubSeedFor(job.seed, job.year, 41, 0, 0)), names = CLUB_BOARDS.slice();
-  for (let j = names.length - 1; j > 0; j--) { const x = Math.floor(R()*(j + 1)); [names[j], names[x]] = [names[x], names[j]]; }
-  return names.slice(0, clubBoardsNow(job));
-}
-
 /* ---------- the save ---------- */
 /* The money as a save reads it back (cleanClub): whole Ovals within CLUBM.most, a ledger of the known keys only, and each player's contract
    (raw: the saved pool, by id) put right: a player with none gets one as a new club's would. A club saved before Club 4 (no money in it) gets
@@ -25415,10 +25547,11 @@ const clubSponsorBonus = (job, k) => CLUB_SLOTS.reduce((a, s) => { const d = clu
 const clubSponsorWin = job => { if (clubBooks(job)) clubBook(job, 'ads', clubSponsorBonus(job, 'win')); };
 /* The finish bonuses for a place of n. */
 const clubSponsorEnd = (job, place, n) => { const b = clubSponsorBonus(job, 'finish'); return Math.round(place <= 3 ? b*CLUBSP.top : place <= Math.floor(n/2) ? b : 0); };
-/* What the deals are likely to bring over a season at a place of n, for the forecast; a free place at its steady offer. */
-function clubSponsorGuess(job, place, n) {
+/* What the deals are still likely to bring at a place of n, for the forecast (clubEndGuess, src/club-market.js), with that share of the home games
+   and of all the games left; a free place at its steady offer. */
+function clubSponsorGuess(job, place, n, home = 1, left = 1) {
   const games = clubYourGames(job).length, wins = games*clamp(1 - (place - 0.5)/n, 0.1, 0.9);
-  return CLUB_SLOTS.reduce((a, s) => { const d = clubSponsorOf(job, s) || clubSponsorOffers(job, s)[0]; return a + (!d ? 0 : d.v + (d.k === 'win' ? d.b*wins : d.k === 'finish' ? (place <= 3 ? d.b*CLUBSP.top : place <= Math.floor(n/2) ? d.b : 0) : 0)); }, 0);
+  return CLUB_SLOTS.reduce((a, s) => { const d = clubSponsorOf(job, s) || clubSponsorOffers(job, s)[0]; return a + (!d ? 0 : d.v*home + (d.k === 'win' ? d.b*wins*left : d.k === 'finish' ? (place <= 3 ? d.b*CLUBSP.top : place <= Math.floor(n/2) ? d.b : 0) : 0)); }, 0);
 }
 /* The save (clubMoneyClean). */
 function clubSponsorsClean(job, c) {
@@ -25642,7 +25775,7 @@ function clubEndGuess(job, x = null) {
   const G = clubYourGames(job), g = job.stage === 'tests' ? clubGames(job) : 0, left = g ? 1 - g/G.length : 1, homes = clubHomes(job), home = g ? homes.filter(q => !job.mine[q.r]).length/Math.max(1, homes.length) : 1;
   const at = (rank + (n + 1)/2)/2, place = clamp(Math.round(g ? at + (clubPlaceNow(job, i) - at)*(1 - left) : at), 1, n);
   return job.funds - (x ? x.fee + x.wage*left : 0) - (clubBill(job, true, true) + Math.round(clubStaffPay(job)) + Math.round(clubUpkeep(job)))*left
-    + (clubUsual(job).gate*clubTixTake(job, clubCrowd(place, n)) + Math.round(clubSponsorGuess(job, place, n)))*home + clubPrize(job, i, place, n);
+    + clubUsual(job).gate*clubTixTake(job, clubCrowd(place, n))*home + Math.round(clubSponsorGuess(job, place, n, home, left)) + clubPrize(job, i, place, n);
 }
 /* Would it likely end in the red: CLUBT.red W under nothing. The sums are close once the place is known; the place is the guess, so it is said
    seldom, and is then usually right. Over 3,088 second seasons across every starting club of eight leagues (23 Dec 2026) it was said of 16 and all 16
@@ -26039,7 +26172,6 @@ const clubStaffPay = (job, staff = job.staff) => (clubBooks(job) ? CLUB_STAFF.re
 const clubUpkeep = job => CLUBM.upkeep*clubUnit(job) + CLUBW.keep*((job.ground || {}).paid || 0);
 const clubHolds = job => CLUBW.holds[clamp((job.ground || {}).cap | 0, 0, CLUBW.holds.length - 1)];
 const clubBoardsNow = job => clubBoardsN(clubLevel(job)) + Math.max(0, (job.ground ? job.ground.cap - job.ground.had : 0));   // the level's, and one for each step built
-const clubAds = job => CLUBM.ads*clubUnit(job)*clubBoardsNow(job)/clubBoardsN(clubLevel(job))*CLUBW.ads[clubLv(job, 'co') - 1];
 /* The crowd for the table's part in it (clubCrowd), never more than the ground holds; and the same as a share of the level's usual, for the tickets. */
 const clubCrowdNow = (job, by = 1) => Math.min(clubHolds(job), clubUsualCrowd(clubLevel(job))*by*CLUBW.crowd[clubLv(job, 'me') - 1]*CLUBW.pitch[clubLv(job, 'pitch') - 1]);
 const clubGate = (job, by = 1) => clubCrowdNow(job, by)/clubUsualCrowd(clubLevel(job));
@@ -26217,6 +26349,7 @@ function clubWorksOwn(job, c) {
   const S = (Array.isArray(c.sites) ? c.sites : []).filter((s, i, a) => Array.isArray(s) && CLUB_GROUND.includes(s[0]) && whole(s[1], g + 1, g + CLUBW.build[s[0]]) && job.ground[s[0]] < top(s[0]) && a.findIndex(q => Array.isArray(q) && q[0] === s[0]) === i);
   if (S.length) job.sites = S.map(s => s.slice(0, 2));
   if (Array.isArray(c.scn) && c.scn.length === CLUB_TOP && whole(c.scn[0], 1, n) && c.scn.every((v, i) => !i || whole(v, 0, c.scn[i - 1]))) job.scn = c.scn.slice();
+  else if (g && clubBooks(job)) job.scn = [0, 1, 2, 3, 4].map(i => (job.staff.sc > i ? g : 0));   // a save from before it: the scout there is has been there all season, as staff only changed in the summer
 }
 /* =========================================================
    A club's dilemmas (the owner, 24 Dec 2026: "Build all eight"; docs/head-coach/Club mode plan.md, "Club dilemmas"): before some league games a
@@ -26354,7 +26487,7 @@ function clubAskClean(job, c) {
    ========================================================= */
 const CLUBE = {
   rest:3, gap:4,
-  ideas:{ bar:{ gain:0.1 }, raffle:{ gain:0.07 }, reunion:{ gain:0.03, mood:1 }, free:{ gain:-0.08, crowd:1.12, mood:1 }, show:{ gain:0.15, mood:-1 } },   // money in W; crowd: times the tickets' (never past the ground); mood: the squad's for that game, as a dilemma's
+  ideas:{ barbecue:{ gain:0.1 }, cakes:{ gain:0.07 }, reunion:{ gain:0.03, mood:1 }, free:{ gain:-0.08, crowd:1.12, mood:1 }, show:{ gain:0.15, mood:-1 } },   // money in W; crowd: times the tickets' (never past the ground); mood: the squad's for that game, as a dilemma's
   funds:{ quiz:{ gain:0.2 }, run:{ gain:0.35, tired:3 }, auction:{ gain:[-0.1, 0.7] } },   // tired: how many of your seven it leaves Tired
 };
 const CLUB_IDEAS = Object.keys(CLUBE.ideas), CLUB_FUNDS = Object.keys(CLUBE.funds);
@@ -50628,7 +50761,7 @@ function clubDeskHtml(job, at = 'cb') {
   return `<div class="cb-desk">${tile('money', T_('Money'), clubCoin(job.funds), job.funds < 0 ? ' red' : '', moved ? also(clubMoneySigned(moved), moved < 0 ? ' down' : '', (close ? T_('Previous Season') : T_('This Season')) + ' ' + clubMoneySigned(moved)) : '')}`
     + tile('deals', T_('Contracts'), esc(going ? TN_(going, '{0} Leaving', '{0} Leaving##players') : end ? TN_(end, '{0} Ending', '{0} Ending##contracts') : TN_(job.pool.length, '{0} Player', '{0} Players')), going ? ' cm-going' : '')
     + tile('market', T_('Transfers'), esc(mkWhen(job)), '', bids ? also(TN_(bids, '{0} Bid', '{0} Bids##for your players')) : '')
-    + (!close && clubMoneyBand(job) === 'full' ? tile('tix', T_('Tickets'), T_(WK_PRICES[clubTix(job)])) : '') + tile('sponsors', T_('Sponsors'), spStand(job)) + tile('works', T_('Staff & Ground##a tile'), esc(ready.length ? T_('Finished: {0}', T_(WK_NAMES[ready[0]])) : !sites.length ? T_('Reputation') + ' ' + clubRep(job, true) + '/5' : soon > clubYourGames(job).length - clubGames(job) ? T_('Building##under way') : TN_(soon, 'Building: {0} Game Left', 'Building: {0} Games Left'))) + '</div>';
+    + (!close && clubMoneyBand(job) === 'full' ? tile('tix', T_('Match Day'), esc(evStand(job))) : '') + tile('sponsors', T_('Sponsors'), spStand(job)) + tile('works', T_('Staff & Ground##a tile'), esc(ready.length ? T_('Finished: {0}', T_(WK_NAMES[ready[0]])) : !sites.length ? T_('Reputation') + ' ' + clubRep(job, true) + '/5' : soon > clubYourGames(job).length - clubGames(job) ? T_('Building##under way') : TN_(soon, 'Building: {0} Game Left', 'Building: {0} Games Left'))) + '</div>';
 }
 const CLUB_DESK = { money:() => clubMoneyShow(), deals:() => clubDealsOpen(), market:() => clubMarketOpen(), tix:() => clubWorksOpen('tix'), sponsors:() => clubSponsorsOpen(), works:() => clubWorksOpen() };
 /* A controller among the tiles: along the row, then the row above or below, the one over or under it. Past the edge, the usual way (navMove). The last
@@ -50844,13 +50977,13 @@ function renderClubMoney() {
   const job = clubJob, me = clubSide(job), band = clubMoneyBand(job), close = job.stage === 'close';
   $('cm-eyebrow').textContent = sideName(me) + ' · ' + clubWhen(job);
   $('cm-line').textContent = band === 'simple' ? T_('On Juniors the money never runs out.') : T_('The board wants the club out of the red at every season’s end.');
+  const deals = CLUB_SLOTS.map(s => [s, clubSponsorOf(job, s)]).filter(x => x[1]).map(([s, d]) => `<li class="cm-board"><span data-fit>${esc(d.n)}</span><b data-fit>${T_(SP_VIEWS[s])}</b></li>`).join(''), end = band === 'full' && (job.stage === 'tests' || close) ? clubEndGuess(job) : null;   // who you have signed, and the money the season is likely to end with (the owner, 25 Dec 2026: he could not tell how to turn a profit)
   const bill = clubBill(job, close), cap = band === 'full' ? clubWageCap(job) : null;
-  const top = `<ul class="ci-rows"><li class="cm-funds${job.funds < 0 ? ' red' : ''}"><span data-fit>${T_('Money')}</span><b data-fit>${clubCoin(job.funds, clubMoney(job.funds))}</b></li>`   // the one place the coin is named beside its picture
+  const top = `<ul class="ci-rows"><li class="cm-funds${job.funds < 0 ? ' red' : ''}"><span data-fit>${T_('Money')}</span><b data-fit>${clubCoin(job.funds, clubMoney(job.funds))}</b></li>${end == null ? '' : `<li class="cm-end${end < 0 ? ' red' : ''}"><span data-fit>${close ? T_('Likely after Next Season') : T_('Likely at Season’s End')}</span><b data-fit>${clubCoin(Math.round(end/10)*10)}</b></li>`}`   // the one place the coin is named beside its picture
     + `<li><span data-fit>${T_('Wage Bill')}</span><b data-fit>${clubCoinIn(q => T_('{0} a Season', q), bill)}</b></li>${cap != null ? `<li><span data-fit>${T_('Wage Limit')}</span><b data-fit>${clubCoin(cap)}</b></li>` : ''}</ul>${cap != null ? `<p class="ci-rule cm-caprule" data-fit="wrap">${esc(clubFirstFree(job) ? T_('Only your first free agent can go over the wage limit.') : T_('No signing or renewal can take wages over the limit.'))}</p>` : ''}`;
   const now = clubGames(job) || Object.values(job.ledger || {}).some(Boolean) ? `<ul class="ci-rows">${clubLedgerRows(job.ledger)}</ul>` : `<p class="hy-none">${T_('No games yet.')}</p>`;
   const L = job.last, last = L ? `<ul class="ci-rows">${clubLedgerRows(L)}</ul>` : `<p class="hy-none">${job.year > (job.from || 1) ? '–' : T_('Your first season.')}</p>`;   // none kept: a season with no money (Kids), or a club from before Club 4
-  const boards = clubBoardsOf(job).map(n => `<li class="cm-board"><span>${esc(n)}</span></li>`).join('');
-  $('cm-body').innerHTML = `<div class="hy-list"><p class="lbl">${T_('Money')}</p>${top}<p class="lbl ci-h2">${T_('Ad Boards')}</p><ul class="ci-rows cm-boards">${boards}</ul></div>
+  $('cm-body').innerHTML = `<div class="hy-list"><p class="lbl">${T_('Money')}</p>${top}<p class="lbl ci-h2">${T_('Sponsors')}</p>${deals ? `<ul class="ci-rows cm-boards">${deals}</ul>` : `<p class="hy-none">${T_('None signed yet.')}</p>`}</div>
     <div class="hy-list"><p class="lbl">${T_('This Season')}</p>${now}</div>
     <div class="hy-list"><p class="lbl">${T_('Previous Season')}</p>${last}</div>`;
   careerFit($('s-club-money'));
@@ -51449,17 +51582,18 @@ Object.assign(DEFAULT_FOCUS, { 's-club-history':() => $(hlView === 'rec' ? 'hl-r
    close season, or the hub.
    ========================================================= */
 let wkAt = -Infinity, wkArmAt = -Infinity, wkView = 'staff', wkPick = 'sc', wkArmed = false, wkNews = [];   // wkNews: what was finished since the ground was last looked at (job.ready)
-const WK_VIEWS = { staff:K_('Staff'), ground:K_('Facilities'), tix:K_('Tickets'), look:K_('Your Ground') };
+const WK_VIEWS = { staff:K_('Staff'), ground:K_('Facilities'), look:K_('Your Ground'), tix:K_('Tickets'), ideas:K_('Ideas##for a home game'), funds:K_('Fundraising') };
+const WK_DAY = ['tix', 'ideas', 'funds'], wkDay = () => WK_DAY.includes(wkView);   // Match Day's own views, on the same screen (the owner, 25 Dec 2026: match-day ideas and fundraising, src/ui-club-events.js)
 const WK_PRICES = [K_('Low##ticket price'), K_('Normal##ticket price'), K_('High##ticket price')];
-const wkViews = () => Object.entries(WK_VIEWS).filter(([k]) => k !== 'tix' || clubMoneyBand(clubJob) === 'full');
+const wkViews = () => Object.entries(WK_VIEWS).filter(([k]) => WK_DAY.includes(k) === wkDay() && (!wkDay() || clubMoneyBand(clubJob) === 'full'));
 const WK_NAMES = { sc:K_('Scout##a club’s staff'), md:K_('Physio'), me:K_('Media##a club’s staff'), co:K_('Commercial##a club’s staff'), cap:K_('Capacity'), pitch:K_('Pitch##the ground'), train:K_('Training Centre'), med:K_('Medical Room') };
 const WK_FOR = { sc:K_('Youngsters and transfers'), md:K_('Fewer knocks'), me:K_('Crowds and morale'), co:K_('Ad boards'), cap:K_('Room for the crowd'), pitch:K_('Crowds, and fewer knocks at home'), train:K_('Growth, and fewer knocks'), med:K_('Back sooner from a knock') };
 
 function clubWorksOpen(view = null) {                  // view: 'tix' straight to the tickets (the hub's card)
   if (!clubJob || !clubHasMoney(clubJob)) { clubHubOpen(); return false; }
-  const tix = view === 'tix' && clubMoneyBand(clubJob) === 'full'; wkNews = tix ? [] : clubJob.ready || [];
+  const tix = view === 'tix' && clubMoneyBand(clubJob) === 'full'; wkNews = tix ? [] : clubJob.ready || []; evArm = null; evSaid = '';
   if (wkNews.length) { delete clubJob.ready; save(); }
-  wkView = tix ? 'tix' : wkNews.length || clubWorksWhy(clubJob) ? 'look' : 'staff'; wkPick = 'sc'; wkArmed = false; wkAt = performance.now();   // something new, or nothing that can change: the picture first
+  wkView = tix ? (clubIdeaOn(clubJob) || clubEventsWhy(clubJob) || !CLUB_IDEAS.some(id => !clubIdeaRest(clubJob, id)) || clubNextHome(clubJob) < 0 ? 'tix' : 'ideas') : wkNews.length || clubWorksWhy(clubJob) ? 'look' : 'staff'; wkPick = 'sc'; wkArmed = false; wkAt = performance.now();   // something new, or nothing that can change: the picture first
   $('wk-list').innerHTML = '';
   renderClubWorks(); careerShow('s-club-works'); wkFit();
   return true;
@@ -51505,10 +51639,11 @@ function renderClubWorks() {
   $('wk-shut').textContent = news ? T_('Work finished: {0}.', wkNews.map(k => T_(WK_NAMES[k])).join(', ')) : V.why === 'new' ? T_('These can change once your first season here starts.') : on ? '' : T_('These can change at the season’s end.');
   const keep = wkPlace();
   if (!wkViews().some(([k]) => k === wkView)) wkView = 'staff';
-  $('wk-shut').hidden = (on && !news) || wkView === 'tix';   // the tickets change all season
-  $('wk-bar').innerHTML = `<div class="seg mk-tabs" role="group" aria-label="${T_('Staff & Ground')}">${wkViews().map(([k, l]) => `<button data-view="${k}" aria-pressed="${wkView === k}"><span data-hfit>${T_(l)}</span></button>`).join('')}</div>`;
-  const look = wkView === 'look', tix = wkView === 'tix'; $('wk-look').hidden = !look; $('wk-tix').hidden = !tix; $('wk-main').hidden = look || tix; if (!look) $('wk-look').innerHTML = '';
-  if (tix) { wkTickets(job); wkTaps(); wkFit(); wkPut(keep); return; }
+  $('wk-title').textContent = wkDay() ? T_('Match Day') : T_('Staff & Ground');
+  $('wk-shut').hidden = (on && !news) || wkDay();        // match day's own change all season
+  $('wk-bar').innerHTML = `<div class="seg mk-tabs" role="group" aria-label="${wkDay() ? T_('Match Day') : T_('Staff & Ground')}">${wkViews().map(([k, l]) => `<button data-view="${k}" aria-pressed="${wkView === k}"><span data-hfit>${T_(l)}</span></button>`).join('')}</div>`;
+  const look = wkView === 'look', tix = wkDay(); $('wk-look').hidden = !look; $('wk-tix').hidden = !tix; $('wk-main').hidden = look || tix; if (!look) $('wk-look').innerHTML = '';
+  if (tix) { $('wk-tix').classList.remove('ev-ideas'); (wkView === 'tix' ? wkTickets : wkView === 'ideas' ? evIdeas : evFunds)(job); wkTaps(); wkFit(); wkPut(keep); return; }
   if (look) { wkLook(job); wkTaps(); wkFit(); wkPut(keep); return; }
   $('wk-list').innerHTML = rows.map(x => {
     const staff = wkView === 'staff', now = staff ? x.level !== x.was : x.built;
@@ -51526,7 +51661,7 @@ function wkTickets(job) {
 }
 function wkTaps() {
   const tap = (el, sel, f) => { for (const b of $(el).querySelectorAll ? $(el).querySelectorAll(sel) : []) b.addEventListener('click', e => { if (!careerTapEarly(e, wkAt)) f(b); }); };
-  tap('wk-bar', '[data-view]', b => wkTab(b.dataset.view)); if (wkView === 'tix') tap('wk-tix', '.wk-price', b => wkTix(+b.dataset.tix)); else if (wkView !== 'look') tap('wk-list', '.wk-row', b => wkPickTap(b.dataset.id));
+  tap('wk-bar', '[data-view]', b => wkTab(b.dataset.view)); if (wkView === 'tix') tap('wk-tix', '.wk-price', b => wkTix(+b.dataset.tix)); else if (wkView === 'ideas') tap('wk-tix', '.wk-price', b => evIdeaTap(b.dataset.idea)); else if (wkView === 'funds') tap('wk-tix', '.wk-price', b => { if (!(evArm === b.dataset.fund && performance.now() - evArmAt < 250)) evFundTap(b.dataset.fund); }); else if (wkView !== 'look') tap('wk-list', '.wk-row', b => wkPickTap(b.dataset.id));
 }
 /* The one picked: what it does now and a level up, and the buttons (or, in their place, why not). */
 function wkSide(V, x) {
@@ -51548,7 +51683,7 @@ function wkFit() { if ($('s-club-works').hidden) return; careerFit($('s-club-wor
 /* Where the keyboard and the ring are, put back once it is drawn again: on the other button where one has gone, else on the row picked. */
 function wkPlace() {
   const s = $('s-club-works'); if (!s.querySelector) return null;
-  const at = el => (!el || !el.closest || !s.contains(el) ? null : el.id === 'wk-go' || el.id === 'wk-down' ? '#' + el.id : el.dataset.view ? `[data-view="${el.dataset.view}"]` : el.dataset.tix ? `[data-tix="${el.dataset.tix}"]` : el.dataset.id ? `[data-id="${el.dataset.id}"]` : null);
+  const at = el => (!el || !el.closest || !s.contains(el) ? null : el.id === 'wk-go' || el.id === 'wk-down' ? '#' + el.id : el.dataset.view ? `[data-view="${el.dataset.view}"]` : el.dataset.tix ? `[data-tix="${el.dataset.tix}"]` : el.dataset.idea ? `[data-idea="${el.dataset.idea}"]` : el.dataset.fund ? `[data-fund="${el.dataset.fund}"]` : el.dataset.id ? `[data-id="${el.dataset.id}"]` : null);
   return { y:$('wk-list').scrollTop, key:at(document.activeElement), ring:at(typeof focusEl !== 'undefined' ? focusEl : null) };
 }
 function wkPut(p) {
@@ -51562,7 +51697,7 @@ function wkNav(el, dx, dy, cands) {
   if (!el || !el.classList) return null;
   if (dx && !dy && el.dataset.view) return tabStep(el, dx, $('wk-bar'), cands);
   if (wkView === 'look') return null;
-  if (wkView === 'tix') return dy > 0 && !dx && el.closest('#wk-bar') ? cands.find(c => c.classList.contains('wk-price') && c.getAttribute('aria-pressed') === 'true') || null : null;
+  if (wkDay()) return dy > 0 && !dx && el.closest('#wk-bar') ? cands.find(c => c.classList.contains('wk-price') && c.getAttribute('aria-pressed') === 'true') || cands.find(c => c.classList.contains('wk-price')) || null : null;
   if (dy > 0 && !dx && el.closest('#wk-bar')) return cands.find(c => c.classList.contains('wk-row')) || null;
   if (dy || !dx) return null;
   if (dx < 0 && el.classList.contains('wk-row')) return el;   // nothing further left: never up to the views
@@ -51572,7 +51707,7 @@ function wkNav(el, dx, dy, cands) {
 }
 
 /* ---------- the taps ---------- */
-function wkTab(view) { if (view === wkView || !WK_VIEWS[view]) return; wkView = view; wkNews = []; wkPick = view === 'ground' ? 'cap' : 'sc'; wkArmed = false; renderClubWorks(); }
+function wkTab(view) { if (view === wkView || !WK_VIEWS[view]) return; wkView = view; wkNews = []; evArm = null; evSaid = ''; wkPick = view === 'ground' ? 'cap' : 'sc'; wkArmed = false; renderClubWorks(); }
 function wkPickTap(id) { wkPick = id; wkArmed = false; renderClubWorks(); }
 /* Said to a screen reader: the part, its level now and from when, or how long it takes to build; nothing more for one put back. */
 function wkSaid() {
@@ -51601,7 +51736,56 @@ for (const id of ['s-club-works', 's-club-market']) $(id).addEventListener('keyd
 clubTap('wk-back', () => wkAt, () => clubHubOpen());   // the hub, or in the close season its screen
 CLUB_SCREENS.push('s-club-works');                     // Escape is its Back (src/ui-club.js)
 if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => wkFit());
-Object.assign(DEFAULT_FOCUS, { 's-club-works':() => (wkView === 'look' ? $('s-club-works').querySelector('[data-view][aria-pressed="true"]') : $('s-club-works').querySelector(wkView === 'tix' ? '.wk-price[aria-pressed="true"]' : '.wk-row[aria-pressed="true"]')) || $('wk-back') });
+Object.assign(DEFAULT_FOCUS, { 's-club-works':() => (wkView === 'look' ? $('s-club-works').querySelector('[data-view][aria-pressed="true"]') : $('s-club-works').querySelector(wkDay() ? '.wk-price[aria-pressed="true"], .wk-price' : '.wk-row[aria-pressed="true"]')) || $('wk-back') });
+/* =========================================================
+   Match Day's two other views (the owner, 25 Dec 2026; the rules: src/club-events.js), beside Tickets on the Match Day screen, which is Staff & Ground's
+   own (src/ui-club-works.js, its .wk-tix cards):
+   - Ideas: a card for each, with what it brings, what it does to morale and the crowd, and how long it still rests. One tap picks it for the next home
+     game, the same tap again drops it.
+   - Fundraising: a card for each event, what it raises and what it costs. Two taps, as it is held at once and once a season; what it raised is said over the cards.
+   ========================================================= */
+const EV_NAMES = { cakes:K_('Cake Stall'), barbecue:K_('Barbecue'), reunion:K_('Old Players’ Day'), free:K_('Kids Go Free'), show:K_('Pre-Match Concert'), quiz:K_('Quiz Night'), run:K_('Sponsored Run'), auction:K_('Shirt Auction') };
+let evArm = null, evArmAt = -Infinity, evSaid = '';     // the event asked about, and what the last one raised
+const evLine = (cls, html) => `<span class="ev-l ${cls}" data-fit="wrap">${html}</span>`;
+/* The tile's word (clubDeskHtml): the idea picked for the next home game, or that one can be, or the price of a ticket. */
+function evStand(job) {
+  const on = clubIdeaOn(job), ready = !clubEventsWhy(job) && clubNextHome(job) >= 0 && CLUB_IDEAS.some(id => !clubIdeaRest(job, id));
+  return on ? T_(EV_NAMES[on]) : ready ? T_('Pick an Idea') : T_(WK_PRICES[clubTix(job)]);
+}
+function evIdeas(job) {
+  const V = clubTickets(job), on = clubIdeaOn(job), home = clubNextHome(job) >= 0;
+  $('wk-tix').classList.add('ev-ideas');
+  $('wk-tix').innerHTML = `<p class="lbl wk-for" data-fit>${home && V.opp ? esc(T_('Next Home Game: {0}', sideName(V.opp))) : T_('No home game left this season.')}</p>` + CLUB_IDEAS.map(id => {
+    const x = CLUBE.ideas[id], rest = clubIdeaRest(job, id), no = !home || rest > 0, v = clubEventMoney(job, Math.abs(x.gain));
+    const money = x.gain > 0 ? evLine('up', clubCoinIn(q => T_('Earns {0}##a dilemma', q), v)) : evLine('down', clubCoinIn(q => T_('Costs {0}##a dilemma', q), v));
+    const more = (x.crowd ? evLine('up', T_('Bigger Crowd')) : '') + (x.mood ? evLine(x.mood > 0 ? 'up' : 'down', x.mood > 0 ? T_('Morale Up') : T_('Morale Down')) : '');
+    return `<button class="wk-price ev-card${no ? ' off' : ''}" data-idea="${id}" aria-pressed="${on === id}"${no ? ' aria-disabled="true"' : ''}><b class="wk-pn" data-hfit>${T_(EV_NAMES[id])}</b>${rest && home ? evLine('', TN_(rest, 'Again in {0} Home Game', 'Again in {0} Home Games')) : money + more}</button>`;
+  }).join('');
+}
+function evFunds(job) {
+  $('wk-tix').classList.remove('ev-ideas');
+  $('wk-tix').innerHTML = `<p class="lbl wk-for" data-fit>${esc(evSaid || T_('Each once a season'))}</p>` + CLUB_FUNDS.map(id => {
+    const x = CLUBE.funds[id], wait = clubFundWait(job, id), [a, b] = clubFundRange(job, id), arm = evArm === id && !wait;
+    const brings = a === b ? clubCoinIn(q => T_('Raises {0}', q), a) : clubCoinIn(q => T_('Raises up to {0}', q), b);
+    const cost = x.tired ? evLine('down', TN_(x.tired, '{0} Player Tired', '{0} Players Tired')) : a < 0 ? evLine('down', T_('Can Lose a Little')) : evLine('', T_('No Cost'));
+    return `<button class="wk-price ev-card${wait ? ' off' : ''}${arm ? ' armed' : ''}" data-fund="${id}" aria-pressed="${arm}"${wait ? ' aria-disabled="true"' : ''}><b class="wk-pn" data-hfit>${T_(EV_NAMES[id])}</b>${wait < 0 ? evLine('', T_('Done This Season')) : evLine('up', brings) + cost + evLine(arm ? 'ask' : '', arm ? T_('Tap Again to Hold It') : wait ? TN_(wait, 'In {0} Game', 'In {0} Games') : T_('Ready Now'))}</button>`;
+  }).join('');
+}
+function evIdeaTap(id) {
+  if (!clubIdeaPick(id)) return false;
+  const on = clubIdeaOn(clubJob); menuSound('magnet'); $('wk-live').textContent = T_(EV_NAMES[id]) + (on === id ? ': ' + T_('Next Home Game') : ': ' + T_('Dropped##an idea')); renderClubWorks();
+  return true;
+}
+function evFundTap(id) {
+  if (clubFundWait(clubJob, id)) return false;
+  if (evArm !== id) { evArm = id; evArmAt = performance.now(); confirmArm(); renderClubWorks(); return false; }
+  if (confirmSoon()) return false;
+  evArm = null; const r = clubFundGo(id); if (!r) { renderClubWorks(); return false; }
+  menuSound('magnet'); wkAt = performance.now();
+  evSaid = (r.got < 0 ? T_('{0} lost {1}.', T_(EV_NAMES[id]), clubMoney(-r.got)) : T_('{0} raised {1}.', T_(EV_NAMES[id]), clubMoney(r.got))) + (r.tired.length ? ' ' + T_('Tired: {0}.', r.tired.join(', ')) : '');
+  $('wk-live').textContent = evSaid; renderClubWorks();
+  return true;
+}
 /* =========================================================
    The sponsors' screen (the owner, 25 Dec 2026: "I wasn't involved in signing anything or anyone"; the rules: src/club-sponsors.js). One screen,
    s-club-sponsors, laid out as the transfers' (its .mk- styles):
@@ -52533,13 +52717,13 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     M:CLUBM, BOARDS:CLUB_BOARDS, LEDGER:CLUB_LEDGER, LEDGER_IN:CLUB_LEDGER_IN, LEDGER_OUT:CLUB_LEDGER_OUT, money:clubMoney, moneyNum:clubMoneyNum, coin:clubCoin, coinIn:clubCoinIn, band:clubMoneyBand, hasMoney:clubHasMoney, unit:clubUnit, level:clubLevel,
     manLevel:clubManLevel, wageOf:clubWageOf, bill:clubBill, usual:clubUsual, prize:clubPrize, wageCap:clubWageCap, moneyGame:clubMoneyGame, moneyClose:clubMoneyClose, moneyNew:clubMoneyNew,
     contract:clubContract, contractsRun:clubContractsRun, contractsOpen:clubContractsOpen, contractsDone:clubContractsDone, ending:clubEnding, assist:clubAssist, bestSeven:clubBestSeven, renewSet:clubRenewSet, renewNext:clubRenewNext, dealsReady:clubDealsReady, moneyStart:clubMoneyStart, moneySettle:clubMoneySettle,
-    releaseCost:clubReleaseCost, releaseSaves:clubReleaseSaves, leaving:clubLeaving, moneyBase:clubMoneyBase, over:clubOver, releaseWhy:clubReleaseWhy, release:clubRelease, boardsOf:clubBoardsOf, moneyClean:clubMoneyClean, red:clubRed, endFunds:clubMoneyEndFunds, yourGames:clubYourGames, MONEY_TARGET:CLUB_MONEY_TARGET,
-    T:CLUBT, GROUPS:CLUB_GROUPS, market:clubMarket, marketWhy:clubMarketWhy, marketLists:clubMarketLists, marketFree:clubMarketFree, marketRivals:clubMarketRivals, marketFind:clubMarketFind, marketMan:clubMarketMan, marketKeep:clubMarketKeep, marketShut:clubMarketShut, marketClean:clubMarketClean, window:clubWindow, midAt:clubMidAt, midRounds:clubMidRounds, signings:clubSignings, endGuess:clubEndGuess, wageNow:clubWageNow, hired:clubHired, site:clubSite, scoutYear:clubScoutYear, S:CLUBSP, SLOTS:CLUB_SLOTS, sponsorOffers:clubSponsorOffers, haggle:clubHaggle, dealSign:clubSponsorSign, sponsorOf:clubSponsorOf, sponsorsWhy:clubSponsorsWhy, E:CLUBE, IDEAS:CLUB_IDEAS, FUNDS:CLUB_FUNDS, ideaPick:clubIdeaPick, ideaOn:clubIdeaOn, ideaRest:clubIdeaRest, ideaMood:clubIdeaMood, fundGo:clubFundGo, fundWait:clubFundWait, fundRange:clubFundRange, eventsWhy:clubEventsWhy, sponsorsOpen:clubSponsorsOpen, sponsorsTab:spTab, sponsorsAsk:spAsk, sponsorsGo:spGo, sponsorsPick:id => { spPick = id; spArmed = false; renderClubSponsors(); }, sponsorSure:clubSponsorSure, sponsorGuess:clubSponsorGuess, sponsorEnd:clubSponsorEnd, marketShown:clubMarketShown,
+    releaseCost:clubReleaseCost, releaseSaves:clubReleaseSaves, leaving:clubLeaving, moneyBase:clubMoneyBase, over:clubOver, releaseWhy:clubReleaseWhy, release:clubRelease, moneyClean:clubMoneyClean, red:clubRed, endFunds:clubMoneyEndFunds, yourGames:clubYourGames, MONEY_TARGET:CLUB_MONEY_TARGET,
+    T:CLUBT, GROUPS:CLUB_GROUPS, market:clubMarket, marketWhy:clubMarketWhy, marketLists:clubMarketLists, marketFree:clubMarketFree, marketRivals:clubMarketRivals, marketFind:clubMarketFind, marketMan:clubMarketMan, marketKeep:clubMarketKeep, marketShut:clubMarketShut, marketClean:clubMarketClean, window:clubWindow, midAt:clubMidAt, midRounds:clubMidRounds, signings:clubSignings, endGuess:clubEndGuess, wageNow:clubWageNow, hired:clubHired, site:clubSite, scoutYear:clubScoutYear, S:CLUBSP, SLOTS:CLUB_SLOTS, sponsorOffers:clubSponsorOffers, haggle:clubHaggle, dealSign:clubSponsorSign, sponsorOf:clubSponsorOf, sponsorsWhy:clubSponsorsWhy, E:CLUBE, IDEAS:CLUB_IDEAS, FUNDS:CLUB_FUNDS, ideaPick:clubIdeaPick, ideaOn:clubIdeaOn, ideaRest:clubIdeaRest, ideaMood:clubIdeaMood, fundGo:clubFundGo, fundWait:clubFundWait, fundRange:clubFundRange, eventsWhy:clubEventsWhy, ideaTap:evIdeaTap, fundTap:evFundTap, eventMoney:clubEventMoney, homesPlayed:clubHomesPlayed, sponsorsOpen:clubSponsorsOpen, sponsorsTab:spTab, sponsorsAsk:spAsk, sponsorsGo:spGo, sponsorsPick:id => { spPick = id; spArmed = false; renderClubSponsors(); }, sponsorSure:clubSponsorSure, sponsorGuess:clubSponsorGuess, sponsorEnd:clubSponsorEnd, marketShown:clubMarketShown,
     signWhy:clubSignWhy, firstFree:clubFirstFree, redAhead:clubRedAhead, sign:clubSign, bids:clubBids, bidFor:clubBidFor, bidWhy:clubBidWhy, bidAccept:clubBidAccept, bidDecline:clubBidDecline, fee:clubFee, staying:clubStaying, couldStay:clubCouldStay, normRating:clubNormRating, shareOf:clubShareOf,   // the market (src/club-market.js; Club 5)
     marketOpen:clubMarketOpen, marketTab:mkTab, marketPick:mkPickTap, marketSign:mkGo, marketState:() => ({ tab:mkView, group:mkGroup, pick:mkPick, armed:mkArmed, said:mkSaid }),   // its screen (src/ui-club-market.js)
     HALL, hist:clubHist, histLeft:clubHistLeft, histOpen:clubHistOpen, histTab:clubHistTab, paperOpen:clubPaperOpen, paperGo:clubPaperGo,   // the club's history (src/club-history.js, src/ui-club-history.js)
     W:CLUBW, STAFF:CLUB_STAFF, GROUND:CLUB_GROUND, works:clubWorks, worksWhy:clubWorksWhy, worksNew:clubWorksNew, worksRed:clubWorksRed, staffMove:clubStaffMove, staffWhy:clubStaffWhy, staffPay:clubStaffPay, build:clubBuild, buildWhy:clubBuildWhy, buildPrice:clubBuildPrice, groundNew:clubGroundNew,
-    upkeep:clubUpkeep, ads:clubAds, holds:clubHolds, gate:clubGate, full:clubFull, boardsNow:clubBoardsNow, usualCrowd:clubUsualCrowd, care:clubCare, train:clubTrain, fade:clubFade, talkSoft:clubTalkSoft, rep:clubRep, scout:clubScout, scoutSure:clubScoutSure, shown:clubMarketShown, lv:clubLv,   // staff and the ground (src/club-works.js; Club 6)
+    upkeep:clubUpkeep, holds:clubHolds, gate:clubGate, full:clubFull, boardsNow:clubBoardsNow, usualCrowd:clubUsualCrowd, care:clubCare, train:clubTrain, fade:clubFade, talkSoft:clubTalkSoft, rep:clubRep, scout:clubScout, scoutSure:clubScoutSure, shown:clubMarketShown, lv:clubLv,   // staff and the ground (src/club-works.js; Club 6)
     tickets:clubTickets, tixSet:clubTixSet, tixTake:clubTixTake, tixCrowd:clubTixCrowd, tixMood:clubTixMood, tixLift:clubTixLift, P:CLUBP, pairStarts:clubPairStarts, pairStep:clubPairStep, pairMood:clubPairMood, pairGame:clubPairGame, pairLost:clubPairLost, pairSay:clubPairLostSay, pairClean:clubPairClean, askNow:clubAskNow, askPick:clubAskPick, askOpen:clubAskOpen, askTap:cqPick, askRounds:clubAskRounds, askFits:clubAskFits, askMoney:clubAskMoney, askMood:clubAskMood, askStam:clubAskStam, askBog:clubAskBog, askOff:clubAskOff, askGrow:clubAskGrow, askClean:clubAskClean, askChips:cqChips, askOrder:clubAskOrder, ASKS:CLUB_ASKS, Q:CLUBQ, tixPick:wkTix, tixOpen:() => clubWorksOpen('tix'),   // ticket prices (src/club-works.js)
     worksOpen:clubWorksOpen, worksTab:wkTab, worksPick:wkPickTap, worksUp:wkUp, worksDown:wkDown, worksBuild:wkBuild, groundArt:clubGroundArt, cabinetArt:clubCabinetArt, worksArt:wkArt, worksState:() => ({ tab:wkView, pick:wkPick, armed:wkArmed }),   // its screen (src/ui-club-works.js)
     moneyOpen:clubMoneyOpen, moneyShow:clubMoneyShow, crowd:clubCrowd, extend:clubExtend, extendWhy:clubExtendWhy, extendAsk:clubExtendAsk, extendYears:clubExtendYears,
