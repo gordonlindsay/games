@@ -209,8 +209,8 @@ let eight = null, eightJob = null;
     const base = new Map(H.get().pool.map(m => [m.id, H.starIds(m).length]));   // the reference: each man's as he began or joined
     for (let k = 0; k < 12 && H.get().year <= 6; k++) {
       const snap = JSON.stringify(H.get()), o = H.skip('year', ALL), j = H.get(); let got = false;
-      if (!shown && (o.stops || []).length > 1) {              // the summary screen, by Skip Ahead's own button: every stop's line, the first no longer alone
-        const was = JSON.stringify(j); H.set(H.clean(JSON.parse(snap))); H.skipOpen(); Object.assign(H.skipState(), { to:'year', stops:{ ...ALL } }); H.skipGo();
+      if (!shown && (o.stops || []).length > 1) {              // the summary screen: every stop's line, the first no longer alone
+        const was = JSON.stringify(j); H.set(H.clean(JSON.parse(snap))); H.skippedShow(H.skip('year', { ...ALL }));
         const u = H.skipped(), el = document.getElementById('hg-line'), want = u && (u.stops || []).map(x => T.lang.T(x.line.k, ...(x.line.v || []))).join(' · ');
         if (u && (u.stops || []).length > 1) shown = { text:el.textContent, ok:!el.hidden && el.textContent === want };
         H.set(H.clean(JSON.parse(was)));

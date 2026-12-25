@@ -364,7 +364,7 @@ const clubSkipAdd = (a, b) => (!a ? b : { ...b, from:a.from, tests:a.tests + b.t
   ...Object.fromEntries(['seasons', 'trophies', 'debuts', 'retired', 'left', 'signed', 'promoted', 'released'].map(k => [k, a[k].concat(b[k])])), risers:b.risers.length ? b.risers : a.risers });
 function clubSkipGo(to = hkSkip ? hkSkip.to : 'auto') {
   if (!clubOpen()) { cbRun = null; storeOpen({ mode:'unlock', feature:'coach', then:() => clubSkipGo(to), msg:STORE_MSG.club, backTo:'Club' }); return false; }
-  const out = clubSkip(to, {});                        // {}: every stop on
+  const out = clubSkip(to, Object.fromEntries([...Object.keys(CLUB_STOPS), ...CLUB_NAT_STOPS].map(id => [id, true])));   // every stop on, whatever an older save had switched off
   if (!out) { clubHubOpen(); return false; }
   const all = to === 'auto' ? clubSkipAdd(cbRun, out) : out;
   if (to === 'auto' && out.stop && out.stop.id === 'ask') { cbRun = all; if (clubAskOpen()) { menuSound('message'); return true; } }

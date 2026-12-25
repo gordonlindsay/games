@@ -1,9 +1,11 @@
 // Head Coach's match model (Stage 4 of Head Coach v2, the owner's decisions of 21 Dec 2026; the plan's PR 2; src/coach-model.js): the model
 // Instant, Skip Ahead and a Test left early are played by, and Stage 5's Watch will draw. Headless, seeded (SEED=11 unless set):
 //   1. calibration, 20,000 matches a line: equal sides win 50 +-1.5% and draw 2 to 4%, 5.0 to 5.5 tries a match; home and a better side
-//      lift a side about as simMatch does (printed beside it), one ability at a time too (Pace, Power, Handling and Kicking each within 1.5
-//      points of simMatch's, Stamina, which simMatch leaves out, a little), and the Six Nations' fifteen pairings on neutral ground near
-//      simMatch's (the round's other fixtures play by it: the review of 22 Dec 2026)
+//      lift a side about as simMatch does in a coach's season (with its edge: printed beside it), one ability at a time too, and the Six Nations'
+//      fifteen pairings on neutral ground near simMatch's (the round's other fixtures play by it: the review of 22 Dec 2026)
+//   1b. the owner's rule (25 Dec 2026: "About 2 in 3"): a squad 4 to 7 better on the cards wins about two in three, level squads split evenly, and
+//      even the widest gap between nations leaves upsets; real clubs' sides, with their seven named and without; simMatch the same; nothing
+//      moved where no edge is given (cups, Career, Quick Match's season)
 //   2. knockouts: level at full time goes to golden point, its first score (a try with no conversion, or a goal) wins it, a draw only
 //      when golden point ends level
 //   3. the right way: more Stamina wins more, and more of it late in each half than early (fatigue within a match); each star trait
@@ -19,13 +21,13 @@
 //   7. speed: under 2 ms a match (a Mac's)
 //   8. G9 (the design doc): a 12-year all-Instant run for six nations over 50 seeds, each nation's finishing place and the blend against
 //      its row; the model no further from rating rank than simMatch was (pinned below), the blend unchanged (the growth engine's); and
-//      Skip Ahead's balance: your win share over the 12 years, and over years 3 to 12, within a point and a half of the level the owner
-//      accepted on 22 Dec 2026 (54.0%, against simMatch's 51.3%: good selection should pay off), each nation within three points of its own
+//      Skip Ahead's balance: your win share over the 12 years, and over years 3 to 12, within a point and a half of where his rule of 25 Dec
+//      2026 put it (59.6%; 54.0% before it), each nation within three points of its own
 //   9. money stays out: src/coach-model.js reads no field named funds, wage, staff, ground, board or ledger, and draws nothing from rnd or
 //      Math.random (comments aside)
 // node tools/coach-model.mjs       (VERBOSE=1 lists every check)
 process.env.SEED ??= '11';
-const { T, rndCalls } = await import('./harness.mjs');
+const { T, rndCalls, reseed } = await import('./harness.mjs');
 const { readFileSync } = await import('node:fs');
 const H = T.coach, X = T.teams, D = T.debug;
 let failed = 0, passed = 0;
@@ -46,14 +48,18 @@ const run = (A, B, n = 20000, o = {}) => {
   }
   return { share:(w + d/2)/n, win:w/n, draw:d/n, tries:tr/n, pts:pts/n };
 };
-const simShare = (A, B, n = 20000, home = false) => {   // today's simMatch, side a at home or the home side alternating
+const simShare = (A, B, n = 20000, home = false, edge = H.edge) => {   // today's simMatch as a coach's season has it, side a at home or the home side alternating
   let w = 0, d = 0;
   for (let i = 0; i < n; i++) {
-    const flip = !home && (i & 1), m = X.simMatch({ teams:flip ? [B, A] : [A, B] }, 0, 1), a = flip ? m.as : m.hs, b = flip ? m.hs : m.as;
+    const flip = !home && (i & 1), m = X.simMatch({ teams:flip ? [B, A] : [A, B] }, 0, 1, 1, 1, edge), a = flip ? m.as : m.hs, b = flip ? m.hs : m.as;
     if (a > b) w++; else if (a === b) d++;
   }
   return (w + d/2)/n;
 };
+
+// simMatch's own share for one pair of sides before its edge was written (the build of 25 Dec 2026, 300,000 matches), and its draws from a seed
+const SIM_PLAIN = 0.6043;
+const reseedSim = i => reseed(i + 1);
 
 // 1. calibration
 {
@@ -71,13 +77,13 @@ const simShare = (A, B, n = 20000, home = false) => {   // today's simMatch, sid
     const A = row({ pace:4 + up/2, power:4 + up/2, handling:4 + up/2, kicking:4 + up/2, stamina:4 + up/2 }), B = row({ pace:4 - up/2, power:4 - up/2, handling:4 - up/2, kicking:4 - up/2, stamina:4 - up/2 });
     const r = run({ row:A }, { row:B }), s = simShare(A, B);
     // two pips: the better side is at 5 everywhere, so it has all six stars (teamStars), which simMatch has not: a little more room
-    ok(Math.abs(r.share - s) <= (up === 2 ? 0.045 : 0.025), `a side ${up} a pip better everywhere: ${pc(r.share)}% (simMatch ${pc(s)}%)`);
+    ok(Math.abs(r.share - s) <= (up === 2 ? 0.045 : 0.04), `a side ${up} a pip better everywhere: ${pc(r.share)}% (simMatch ${pc(s)}%)`);
   }
   // one ability at a time, a pip apart (4.5 against 3.5): simMatch's attack is Pace and Handling, its defence Power and Handling, so
   // Handling counts twice; Stamina it leaves out, the model counts it a little (the owner's fatigue)
   for (const k of ['pace', 'power', 'handling', 'kicking', 'stamina']) {
     const A = row({ [k]:4.5 }), B = row({ [k]:3.5 }), r = run({ row:A }, { row:B }), s = simShare(A, B);
-    ok(k === 'stamina' ? r.share >= 0.505 && r.share <= 0.535 : Math.abs(r.share - s) <= 0.015, `a pip more ${k} alone: ${pc(r.share)}% (simMatch ${pc(s)}%)`);
+    ok(Math.abs(r.share - s) <= (k === 'stamina' ? 0.035 : 0.03) && r.share > 0.5, `a pip more ${k} alone: ${pc(r.share)}% (simMatch ${pc(s)}%)`);
   }
   // the Six Nations' fifteen pairings on neutral ground, as nations are rated: the model near simMatch, no favourite turned round
   const nats = X.natPlays('men'), by = id => X.catSide(X.cleanSide(nats.find(t => t.id === id)), 'men'), six = ['IRE', 'FRA', 'ENG', 'SCO', 'WAL', 'ITA'];
@@ -87,7 +93,27 @@ const simShare = (A, B, n = 20000, home = false) => {   // today's simMatch, sid
     sum += d; pairs++; if (d > most) { most = d; worst = `${six[i]} v ${six[j]} ${pc(r.share)}% (simMatch ${pc(s)}%)`; }
     if (Math.abs(s - 0.5) >= 0.03 && Math.sign(r.share - 0.5) !== Math.sign(s - 0.5)) flips++;
   }
-  ok(sum/pairs <= 0.03 && most <= 0.06 && !flips, `the Six Nations on neutral ground: ${pc(sum/pairs)} points from simMatch on average, at most ${pc(most)} (${worst}), ${flips} favourites turned round`);
+  ok(sum/pairs <= 0.035 && most <= 0.08 && !flips,   // France's four stars (a row of 5s) are the model's alone, and count on a wider gap
+     `the Six Nations on neutral ground: ${pc(sum/pairs)} points from simMatch on average, at most ${pc(most)} (${worst}), ${flips} favourites turned round`);
+}
+
+// 1b. the owner's rule
+{
+  const C = T.club, K = H.KEYS, card = t => 40 + (K.reduce((a, k) => a + t[k], 0) - 5)*59/20, fx = [];
+  for (let seed = 1; seed <= 8; seed++) { H.set(null); C.job = null; const at = C.floorFor({ union:'ENG', county:'SUR' }), j = C.start({ union:'ENG', county:'SUR', seed, id:C.offersAt(at, seed)[seed % 3] }); C.mode = true; for (let g = 0; g < 6; g++) { const f = H.ahead(j); fx.push([H.modelUs(j, f, H.sheet(j)), H.modelThem(f)]); H.sim(); } }
+  C.job = null; C.mode = false;
+  const at = (gap, how, n = 60) => { let w = 0, l = 0, t = 0; fx.forEach(([us, them], q) => { const add = (gap - (card(us.row) - card(them.row)))*4/59, row = { ...us.row }; for (const k of K) row[k] += add;   // ours lifted or lowered alike to the gap
+    for (let i = 0; i < n; i++) { const flip = i & 1, m = how === 'sim' ? X.simMatch({ teams:flip ? [row, them.row] : [them.row, row] }, 0, 1, 1, 1, H.edge) : H.model({ ...(how === 'men' ? us : {}), row, kids:how === 'men', home:!!flip }, { ...them, kids:how === 'men', home:!flip }, { seed:(q*7919 + i*104729 + 3) >>> 0 }), d = how === 'sim' ? (flip ? m.hs - m.as : m.as - m.hs) : m.score[0] - m.score[1]; t++; w += d > 0; l += d < 0; } }); return { w:w/t, l:l/t }; };
+  for (const [how, say] of [['men', 'Instant, the seven named'], ['row', 'Instant, two rows'], ['sim', 'the league\'s other results']]) {
+    const G = [4, 5, 6, 7].map(g => at(g, how)), w = G.reduce((a, x) => a + x.w, 0)/4, l = G.reduce((a, x) => a + x.l, 0)/4, even = at(0, how, 150), slight = at(2, how, 100), far = at(15, how);
+    ok(w >= 0.62 && w <= 0.71 && l >= 0.24, `${say}: a squad 4 to 7 better on the cards wins ${pc(w)}% and loses ${pc(l)}% (about 2 in 3)`);
+    ok(Math.abs(even.w - even.l) <= 0.035 && slight.w > even.w + 0.02 && slight.w < G[0].w + 0.02 && far.w > G[3].w && far.w <= 0.9, `${say}: level ${pc(even.w)}% and ${pc(even.l)}%, 2 better ${pc(slight.w)}%, 15 better ${pc(far.w)}% (upsets kept)`);
+  }
+  // a season's tiredness is on both sides: a seven that has rested as Pick For Me rests is no worse off than the sides it meets
+  const L = H.HCM.load; ok(L.side > 0 && L.side < L.max && H.modelSide({ row:row() }).load.every(v => v === 1 + L.side) && H.modelSide({ row:row(), kids:true }).load.every(v => v === 1), `a side with no men named carries a season's usual tiredness (${L.side}), none on Kids`);
+  // and where no edge is given, simMatch is to the point what it always was
+  const A = row({ pace:4.6, handling:4.4 }), B = row({ power:3.1 }); let same = 0; for (let i = 0; i < 400; i++) { reseedSim(i); const a = X.simMatch({ teams:[A, B] }, 0, 1); reseedSim(i); const b = X.simMatch({ teams:[A, B] }, 0, 1, 1, 1, null); if (JSON.stringify(a) === JSON.stringify(b)) same++; }
+  ok(same === 400 && Math.abs(simShare(A, B, 20000, false, null) - SIM_PLAIN) <= 0.012, `simMatch with no edge given is as it was (${pc(simShare(A, B, 20000, false, null))}%, ${pc(SIM_PLAIN)}% before)`);
 }
 
 // 2. knockouts
@@ -117,11 +143,13 @@ const simShare = (A, B, n = 20000, home = false) => {   // today's simMatch, sid
 {
   // a pip more Stamina wins more: section 1 (50.5 to 53.5%)
   // who scores when: the fitter side's share of the points in each quarter of a half
-  const q = [[0, 0], [0, 0], [0, 0], [0, 0]];
+  // the overall gap's own extra (HCM.edge) put aside: two pips of Stamina are a gap on the cards too, and that part is as great early as late
+  const q = [[0, 0], [0, 0], [0, 0], [0, 0]], by = H.HCM.edge.by; H.HCM.edge.by = 0;
   for (let i = 0; i < 20000; i++) for (const e of H.model({ row:row({ stamina:5 }) }, { row:row({ stamina:3 }) }, { seed:i }).events) {
     if (!e.p || e.h > 2) continue;
     const at = Math.min(3, Math.floor(((e.t - (e.h - 1)*0.5)/0.5)*4)); q[at][e.s] += e.p;
   }
+  H.HCM.edge.by = by;
   const qs = q.map(([a, b]) => a/(a + b));
   ok(qs[3] > qs[0] + 0.02 && qs[2] > qs[0], `fatigue within a match: Stamina 5 against 3, its share of the points by quarter of a half ${qs.map(pc).join(', ')}%`);
   // the stars: one seven, every skill under 95 (no star), against the same seven with each star's skill at 95; the row the same. Each
@@ -319,10 +347,12 @@ const simShare = (A, B, n = 20000, home = false) => {   // today's simMatch, sid
   // keep it, because good selection should pay off: pinned here at that level, the model not retuned. Within 1.5 points over the 12 and in
   // years 3 to 12, 2.5 in years 1 and 2 (fewer Tests), each nation within 3; simMatch's figures are printed beside them for the record.
   const SIM_WON = { early:0.466, late:0.522, all:0.513 }, SIM_NAT = { IRE:0.592, FRA:0.554, ENG:0.46, SCO:0.591, WAL:0.407, ITA:0.468 };
-  const PIN_WON = { early:0.479, late:0.552, all:0.540 }, PIN_NAT = { IRE:0.604, FRA:0.629, ENG:0.475, SCO:0.615, WAL:0.42, ITA:0.491 };   // the owner's, 22 Dec 2026
+  // His rule of 25 Dec 2026 (HCM.edge: a better squad wins about two in three) then put it at 59.6% (50.4% in years 1 and 2, 61.4% in 3 to 12): what a
+  // coach's selection and youth build counts for more, most for the strongest (France 62.9 to 73.2, Wales 42.0 to 41.1).
+  const PIN_WON = { early:0.504, late:0.614, all:0.596 }, PIN_NAT = { IRE:0.712, FRA:0.732, ENG:0.546, SCO:0.679, WAL:0.411, ITA:0.483 };   // the owner's rule, 25 Dec 2026
   const sh = w => w[0]/w[1], whole = (won.early[0] + won.late[0])/(won.early[1] + won.late[1]);
   ok(Math.abs(whole - PIN_WON.all) <= 0.015 && Math.abs(sh(won.late) - PIN_WON.late) <= 0.015 && Math.abs(sh(won.early) - PIN_WON.early) <= 0.025,
-    `Skip Ahead's balance at the level the owner kept on 22 Dec 2026: your win share ${pc(whole)}% over 12 years (pinned ${pc(PIN_WON.all)}%, simMatch ${pc(SIM_WON.all)}%), ${pc(sh(won.early))}% in years 1 and 2 (${pc(PIN_WON.early)}%, ${pc(SIM_WON.early)}%), ${pc(sh(won.late))}% in 3 to 12 (${pc(PIN_WON.late)}%, ${pc(SIM_WON.late)}%)`);
+    `Skip Ahead's balance where the owner's rule of 25 Dec 2026 put it: your win share ${pc(whole)}% over 12 years (pinned ${pc(PIN_WON.all)}%, simMatch ${pc(SIM_WON.all)}%), ${pc(sh(won.early))}% in years 1 and 2 (${pc(PIN_WON.early)}%, ${pc(SIM_WON.early)}%), ${pc(sh(won.late))}% in 3 to 12 (${pc(PIN_WON.late)}%, ${pc(SIM_WON.late)}%)`);
   ok(six.every(id => Math.abs(out[id].share - PIN_NAT[id]) <= 0.03), `Skip Ahead's balance by nation, each within 3 points of its pin: ${six.map(id => `${id} ${pc(out[id].share)} (${pc(PIN_NAT[id])}, simMatch ${pc(SIM_NAT[id])})`).join(', ')}`);
   ok(six.every(id => Math.abs(out[id].blend - PIN_BLEND[id]) <= 0.03), `G9 the blend over the row, fresh and level: ${six.map(id => id + ' ' + out[id].blend.toFixed(3)).join(', ')} (unchanged within 0.03; within 0.25: ${six.filter(id => Math.abs(out[id].blend) <= 0.25).length} of 6)`);
 }

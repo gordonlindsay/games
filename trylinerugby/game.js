@@ -24279,7 +24279,8 @@ function hcWatchView(events, at) {
   const cs = v.carries[0] + v.carries[1], ts = v.ahead[0] + v.ahead[1];
   v.possession = cs ? [Math.round(100*v.carries[0]/cs), 100 - Math.round(100*v.carries[0]/cs)] : [50, 50];
   v.territory = ts ? [Math.round(100*v.ahead[0]/ts), 100 - Math.round(100*v.ahead[0]/ts)] : [50, 50];
-  v.battles = v.unit.map(([a, b]) => { const r = (a - b)/Math.max(4, a + b); return { us:a, them:b, share:clamp(0.5 + r/2, 0, 1), state:r > 0.12 ? 'up' : r < -0.12 ? 'down' : 'even' }; });
+  v.battles = v.unit.map(([a, b]) => { const r = Math.round((a - b)/Math.max(4, a + b)*1e6)/1e6;   // to a millionth: sums a hair over the line gave a word its bar did not show
+    return { us:a, them:b, share:clamp(0.5 + r/2, 0, 1), state:r > 0.12 ? 'up' : r < -0.12 ? 'down' : 'even' }; });
   v.deeds = modelTally(events.slice(0, at), [[[-1, 99]], [[-1, 99]]]).deeds;
   return v;
 }
@@ -25863,9 +25864,10 @@ function clubWorksClean(job, c) {
    - What an answer moves: the squad's mood for the next game (CLUBQ.mood of the most a mood can be, inside the limit in hcMoodNow, src/coach.js);
      the seven's Stamina for it (CLUBQ.stam of a pip, hcBlend); a player's form by a step, his fitness, or a game off; twice the chance of a
      knock in it (clubCare, src/club-works.js); a youngster's growth over the year (clubYearEnd); the money (the ledger's Photo Day and Extras).
-   - The rules never stop a game: one played unanswered (Skip Ahead, or a check playing straight through) passes the question by and nothing
+   - The rules never stop a game: one played unanswered (a check playing straight through) passes the question by and nothing
      happens. The hub shows it first, so you are always asked when you play a season game by game.
-   - Skip Ahead is never asked.
+   - Skip Ahead's Automatic stops for each and carries on from the answer (src/ui-club.js; the owner, 25 Dec 2026). The longer runs the checks use
+     (clubSkip to a season's end or years on) are never asked.
 
    The save, job.ask: { y the year, used:[card ids], at the last round asked about, now:{ r, id, who, young } the question waiting, r the round
    the effects are for with mood, stam, bog and off (the player given it off), grow:{ y, id } }. None until the first question.
@@ -50335,7 +50337,7 @@ const clubSkipAdd = (a, b) => (!a ? b : { ...b, from:a.from, tests:a.tests + b.t
   ...Object.fromEntries(['seasons', 'trophies', 'debuts', 'retired', 'left', 'signed', 'promoted', 'released'].map(k => [k, a[k].concat(b[k])])), risers:b.risers.length ? b.risers : a.risers });
 function clubSkipGo(to = hkSkip ? hkSkip.to : 'auto') {
   if (!clubOpen()) { cbRun = null; storeOpen({ mode:'unlock', feature:'coach', then:() => clubSkipGo(to), msg:STORE_MSG.club, backTo:'Club' }); return false; }
-  const out = clubSkip(to, {});                        // {}: every stop on
+  const out = clubSkip(to, Object.fromEntries([...Object.keys(CLUB_STOPS), ...CLUB_NAT_STOPS].map(id => [id, true])));   // every stop on, whatever an older save had switched off
   if (!out) { clubHubOpen(); return false; }
   const all = to === 'auto' ? clubSkipAdd(cbRun, out) : out;
   if (to === 'auto' && out.stop && out.stop.id === 'ask') { cbRun = all; if (clubAskOpen()) { menuSound('message'); return true; } }
@@ -50813,8 +50815,8 @@ function cdSide(job) {
   const n = clubGames(job), starts = !close && n ? `<p class="dl-line dl-more-room"><span>${T_('Started##games')}</span><b>${T_('{0} of {1}', m.st | 0, n)}</b></p>` : '';   // the shirt, the age and the Overall are on the row beside it
   let body = '', btns = '';
   if (m.c === 0) {                                     // run out: who stays, changed as often as you like until the season starts
-    const most = clubYearsMax(m), opt = (y, l) => `<button data-years="${y}" aria-pressed="${(m.rn | 0) === y}"><span data-hfit="11">${l}</span></button>`;
-    body = line(T_('Contract'), T_('Run Out##a contract')) + line(T_('Asks##for a season'), clubCoin(m.ask)) + (cdNo ? `<p class="mk-off">${esc(cdNo)}</p>` : `<p class="mk-left" data-fit="wrap">${T_('You can change this until the season starts.')}</p>`);
+    const most = clubYearsMax(m), ends = m.rn > 0 ? '' : clubPairLostLine(job, m), opt = (y, l) => `<button data-years="${y}" aria-pressed="${(m.rn | 0) === y}"><span data-hfit="11">${l}</span></button>`;
+    body = line(T_('Contract'), T_('Run Out##a contract')) + line(T_('Asks##for a season'), clubCoin(m.ask)) + (cdNo ? `<p class="mk-off">${esc(cdNo)}</p>` : ends ? `<p class="mk-left mk-pair" data-fit="wrap">${esc(ends)}</p>` : `<p class="mk-left" data-fit="wrap">${T_('You can change this until the season starts.')}</p>`);
     btns = `<div class="seg dl-years" role="group" aria-label="${T_('Contract')}">${opt(0, T_('Let Go'))}${[1, 2, 3].filter(y => y <= most).map(y => opt(y, cdYears(y))).join('')}</div>`;
   } else {
     const ext = clubExtendWhy(job, m), ask = clubExtendAsk(job, m);

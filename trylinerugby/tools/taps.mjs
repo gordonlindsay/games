@@ -73,6 +73,8 @@ const SEEDS = {
   clubPaper:`${CLUB_SUMMER} C.hubOpen()`,   // the season's paper and the club's history (24 Dec 2026)
   clubHistory:`${CLUB_SUMMER} C.histOpen()`,
   clubMarket:`${CLUB_SUMMER} C.marketOpen()`,
+  clubDeals:`${CLUB_SUMMER} C.dealsOpen('all'); C.dealsPick(j.pool.find(m => m.c === 1 || m.c === 2).id)`,   // contracts, a player picked: Release and the rest beside them (25 Dec 2026)
+  clubSkip:`${CLUB_SUMMER} C.newSeason(); C.hubOpen(); H.skipOpen()`,   // Skip Ahead's two choices (25 Dec 2026)
   clubAsk:`${CLUB_SUMMER} C.newSeason(); H.sim(); H.sim(); j.funds = 9000; j.ask = { y:j.year, used:[], at:-1, now:{ r:H.ahead(j).round, id:'dinner', who:null, young:null } }; C.hubOpen()`,   // a club dilemma (24 Dec 2026)
   clubWorks:`${CLUB_SUMMER} C.worksOpen()`,           // staff and the ground (Club 6, 24 Dec 2026)
   clubTickets:`${CLUB_SUMMER} C.tixOpen()`,   // ticket prices (24 Dec 2026)

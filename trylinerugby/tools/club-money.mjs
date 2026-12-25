@@ -332,17 +332,14 @@ const seasonNet = (job, i, place, bill) => {
   ok(/No signing or renewal can take wages over the limit\./.test(html), 'the Money screen says what the wage limit does');
 }
 {
-  // a refused Renew says why, on its own row, in every language
+  // a renewal the wage limit refuses changes nothing; one already renewed is in the bill, so its years still change and it can still go (what the
+  // screen says of it, and every other tap on it: tools/club-deals.mjs)
   const j = fresh({ seed:96, id:midClub(96) }); season(j); C.advance(); j.last = { ...j.last, gate:1, ads:0, prize:0 };
   for (const m of C.ending(j)) C.renewSet(j, m.id, 0);
-  const m = C.ending(j)[0], other = C.ending(j)[1], body = () => document.getElementById('cm-body').innerHTML, row = id => (body().match(new RegExp(`data-id="${id}"[\\s\\S]*?</li>`)) || [''])[0];
-  C.moneyShow('close'); ok(!body().includes('Over the Wage Limit'), 'nothing said before a tap');
-  const taps = [0, 1, 2].map(() => C.moneyTap(m.id));
-  ok(taps.every(t => t === false) && m.rn === 0 && /Leaving · Over the Wage Limit/.test(row(m.id)) && !row(other.id).includes('Over the Wage Limit'), 'a Renew the wage limit refuses says so on its own row, and changes nothing');
-  const say = ['fr', 'es', 'it', 'ja'].map(l => { T.lang.set(l); C.moneyShow('close'); C.moneyTap(m.id); const w = T.lang.T('Over the Wage Limit'); const said = row(m.id).includes(w) && w !== 'Over the Wage Limit'; return said ? w : ''; }); T.lang.set('en');
-  ok(say.every(Boolean), `in every language: ${say.join(' | ')}`);
-  j.last.gate = 1e6; ok(C.moneyTap(m.id) === true && m.rn === 1 && !row(m.id).includes('Over the Wage Limit'), 'within the limit the same tap renews, and the line goes');
-  j.last.gate = 1; ok(m.age >= 31 ? C.moneyTap(m.id) && m.rn === 0 : C.moneyTap(m.id) && m.rn === 2, 'one already renewed is in the bill: its years still change, and it can still be let go');
+  const m = C.ending(j)[0], bill = C.bill(j, true);
+  ok([1, 2, 3].every(y => C.renewSet(j, m.id, y) === false) && m.rn === 0 && C.bill(j, true) === bill, 'a Renew the wage limit refuses changes nothing');
+  j.last.gate = 1e6; ok(C.renewSet(j, m.id, 1) === true && m.rn === 1, 'within the limit the same renews');
+  j.last.gate = 1; ok(C.renewSet(j, m.id, 2) && m.rn === (m.age >= 31 ? 1 : 2) && C.renewSet(j, m.id, 0) && m.rn === 0, 'one already renewed is in the bill: its years still change, and it can still be let go');
 }
 
 /* ---------- both jobs (Club 3) ---------- */
@@ -437,9 +434,6 @@ const NATMONEY = /\b(money|cash|fees?|wages?|salar(y|ies)|budgets?|contracts?|ov
   const d = both(106); d.funds = 1e6; for (const m of d.pool) m.c = 3; d.pool.slice().sort((a, b) => H.overall(b) - H.overall(a))[0].c = 1;
   let s = null; for (let g = 0; g < 4 && !(s && s.stop) && d.stage !== 'close'; g++) s = C.skip('season', { ...ALL, deal:true });
   ok(!C.ending(d).length || d.stage === 'close', 'both jobs: the contract stop is there too');
-  const show = kids => { settings.kids = kids; settings.diff = kids ? 0 : 1; C.job = d; C.mode = true; C.hubOpen(); C.mode = true; H.skipOpen(); const h = document.getElementById('hf-stops').innerHTML, a = document.getElementById('hf-always').textContent; settings.kids = false; settings.diff = 1; return [(h.match(/data-stop="\w+"/g) || []).length, /data-stop="deal"/.test(h), /in the red/.test(a)]; };
-  ok(canon(show(false)) === canon([8, true, true]), 'eight switches with both jobs, and the red among what always stops it');
-  ok(canon(show(true)) === canon([6, false, false]), 'and on Kids neither the contract nor the red is named');
 }
 
 // 17. a new club beside the nation: a new club's money, booked once, never in the red for a season it did not play
@@ -530,14 +524,14 @@ const NATMONEY = /\b(money|cash|fees?|wages?|salar(y|ies)|budgets?|contracts?|ov
   // the close season says how many leave, on its strip and on Start Season, and each contract how good the player is
   const j = fresh({ seed:94, id:midClub(94) }); season(j); C.advance(); C.paperGo();
   const $ = id => document.getElementById(id), n = () => C.ending(j).filter(m => m.rn === 0).length, strip = () => $('hy-body').innerHTML, go = () => $('hy-go').innerHTML;
-  const n0 = n(), was = j.pool.length; ok(n0 > 1 && /class="cm-going"/.test(strip()) && strip().includes(`>${C.ending(j).length} Ending<`) && strip().includes(`>${n0} Leaving<`) && go().includes(`${n0} Players Leave`), `the close season: ${C.ending(j).length} contracts ending, ${n0} leaving, said on its strip and on Start Season`);
-  C.moneyShow('close'); const rows = [...$('cm-body').innerHTML.matchAll(/data-id="(\d+)"[\s\S]*?<small[^>]*>([^<]*)</g)];
-  ok(rows.length === j.pool.length && rows.every(([, id, t]) => t.startsWith(`Overall ${H.overall(H.man(j, +id))} · `)) && $('cm-body').innerHTML.includes(`${n0} Leaving`), `every contract says how good the player is (${rows[0][2]})`);
-  j.last.gate = 1e7; for (const m of C.ending(j)) C.renewSet(j, m.id, 1); C.hubOpen(); ok(!/Leaving/.test(strip()) && !/Leave/.test(go()), 'all renewed: neither says a word');
+  const n0 = n(), was = j.pool.length; ok(n0 > 1 && /cm-going/.test(strip()) && strip().includes(`>${n0} Leaving<`) && go().includes(`${n0} Players Leave`), `the close season: ${C.ending(j).length} contracts ending, ${n0} leaving, said on Contracts and on Start Season`);
+  C.dealsOpen(); C.dealsTab('all'); const rows = [...$('dl-list').innerHTML.matchAll(/data-id="(\d+)"[\s\S]*?aria-label="Overall (\d+)"/g)];
+  ok(rows.length === j.pool.length && rows.every(([, id, v]) => +v === H.overall(H.man(j, +id))), `every contract says how good the player is (${rows[0][2]})`);
+  j.last.gate = 1e7; for (const m of C.ending(j)) C.renewSet(j, m.id, 1); C.hubOpen(); ok(!/Leaving/.test(strip()) && strip().includes(`>${C.ending(j).length} Ending<`) && !/Leave/.test(go()), 'all renewed: neither says a word of it, and Contracts how many end');
   C.renewSet(j, C.ending(j)[0].id, 0); C.hubOpen(); ok(strip().includes('>1 Leaving<') && go().includes('1 Player Leaves'), 'one let go: one');
   ok(C.newSeason() && j.pool.length === was - 1, 'and that is what Start Season does');
   // Skip Ahead, which starts seasons by itself, names them in its summary
-  const k = fresh({ seed:94, id:midClub(94) }), old = k.pool.map(m => [m.id, H.name(m)]); k.skip = { to:1, stops:{ ...OFF } }; H.skipOpen(); C.skipGo(); const sum = $('hg-body').innerHTML, left = old.filter(([id]) => !H.man(k, id)).map(x => x[1]);
+  const k = fresh({ seed:94, id:midClub(94) }), old = k.pool.map(m => [m.id, H.name(m)]); H.skippedShow(C.skip(1, { ...OFF })); const sum = $('hg-body').innerHTML, left = old.filter(([id]) => !H.man(k, id)).map(x => x[1]);
   const said = (sum.match(/Left the Club<\/span> <span class="hg-names">([^<]*)/) || [])[1] || ''; ok(k.stage === 'tests' && k.year === 2 && said && said.replace(/ \+\d+$/, '').split(', ').every(s => left.includes(s)), `Skip Ahead's summary names who left (${said})`);
 }
 {
@@ -563,8 +557,8 @@ const NATMONEY = /\b(money|cash|fees?|wages?|salar(y|ies)|budgets?|contracts?|ov
   const j = at(), can = j.pool.filter(m => !C.releaseWhy(j, m)), not = j.pool.filter(m => C.releaseWhy(j, m) === 'money');
   ok(can.length > 0 && not.length > 0 && can.every(m => C.releaseCost(j, m) < C.releaseSaves(j, m)) && not.every(m => C.releaseCost(j, m) >= C.releaseSaves(j, m)), `six games in and in the red: ${can.length} of ${j.pool.length} can be released, those who save more than they cost`);
   const m = can.find(q => !H.sheet(j).xi.includes(q.id)) || can[0], cost = C.releaseCost(j, m), saves = C.releaseSaves(j, m), n = C.yourGames(j).length, bill = C.bill(j), w = m.w;
-  C.hubOpen(); C.moneyShow('hub'); C.moneyTap(m.id); const row = document.getElementById('cm-body').innerHTML.replace(/<[^>]*>/g, '');
-  ok(row.includes(`Money After: ${C.moneyNum(-100 - cost)} · Saves ${C.moneyNum(saves)} by the Season’s End · Tap Again to Release`), `the row says what it saves (${cost} against ${saves})`);
+  C.dealsOpen(); C.dealsPick(m.id); C.dealsAsk(); const said = document.getElementById('dl-side').innerHTML.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
+  ok(said.includes(`Money After ${C.moneyNum(-100 - cost)}`) && said.includes(`Wages Saved ${C.moneyNum(saves)}`), `asked, it says what it saves (${cost} against ${saves})`);
   const w0 = j.ledger.wages; ok(C.release(m.id) && j.funds === -100 - cost && !H.man(j, m.id), 'released: its cost off the money');
   season(j); const paid = j.ledger.wages - w0, would = Math.round(bill*(n - 6)/n); ok(Math.abs(would - paid - saves) <= 2 && saves > cost, `and the wages to the season's end are ${would - paid} less, ${saves - cost} more than it cost`);
   const e = at(); e.stage = 'done'; ok(e.pool.every(q => C.releaseWhy(e, q)), 'with the season over nothing is saved, so none in the red'); void w;
@@ -617,26 +611,12 @@ await (async () => {
     // the hub's money, one job and both: the club's, never on the nation's card
     await go(CLUB + ' for (let g = 0; g < 3; g++) H.sim(); C.hubOpen();');
     ok(await page.locator('#cb-money').count() === 1 && await tap('#cb-money') === 's-club-money' && await tap('#cm-back') === 's-club', at + 'the hub\'s Money opens Money, and Back is the hub');
-    // a row down the list: armed where it is, still in view, and the second tap releases that player
-    await tap('#cb-money'); const n0 = await pool(), far = await page.evaluate(() => { const r = [...document.querySelectorAll('.cm-pl')], b = r[r.length - 4]; return b.dataset.id; });
-    const gap = await page.evaluate(() => { const l = document.querySelector('.cm-deals').getBoundingClientRect(), p = document.querySelector('.cm-deals').parentElement.getBoundingClientRect(); return Math.round(p.bottom - l.bottom); });
-    if (h < 340) ok(gap <= 16, at + `the contracts' panel ends with its list, no empty panel under it (${gap}px)`);
-    await tap(`.cm-pl[data-id="${far}"]`);
-    const armed = await page.evaluate(id => { const b = document.querySelector('.cm-pl.armed'), l = document.querySelector('.cm-deals'), r = b && b.getBoundingClientRect(), q = l.getBoundingClientRect(); return b && { same:b.dataset.id === id, in:r.top >= q.top - 1 && r.bottom <= q.bottom + 1 && r.bottom <= innerHeight + 1, top:l.scrollTop, cut:[...b.children].some(x => x.scrollWidth > x.clientWidth + 1) }; }, far);
-    ok(armed && armed.same && armed.in && armed.top > 0 && !armed.cut, at + `a contract far down the list armed for release: the list stays put and the row whole (${JSON.stringify(armed)})`);
-    await tap(`.cm-pl[data-id="${far}"]`); ok(await pool() === n0 - 1 && await page.evaluate(id => !window.__tryline.coach.man(window.__tryline.club.job, +id), far), at + 'the second tap releases that player');
-    // a controller: the ring stays on the row it armed, so its second press releases
-    await page.evaluate(() => { window.__tryline.navMove(0, 0, 0); for (let i = 0; i < 12 && !document.querySelector('.cm-pl.padfocus'); i++) window.__tryline.navMove(0, i % 2 ? 1 : 0, 1); });
-    const ring = () => page.evaluate(() => { const b = document.querySelector('.padfocus'); return b ? [b.dataset.id || b.id, b.classList.contains('armed')] : null; });
-    const r0 = await ring(); await wait(600); await page.evaluate(() => window.__tryline.navPress(0)); const r1 = await ring(); await wait(700); const n1 = await pool(); await page.evaluate(() => window.__tryline.navPress(0));
-    ok(r0 && r1 && r0[0] === r1[0] && r1[1] && await pool() === n1 - 1 && await ring() !== null, at + `a controller: Release armed with the ring still on it, the second press releases (${JSON.stringify([r0, r1])})`);
-    await wait(300); await page.keyboard.press('Escape'); await wait(150); ok(await on() === 's-club', at + 'Escape: the hub');
-    // a double tap on what opens Money arms and changes nothing there
+    // a double tap on what opens Money or Contracts changes nothing there (what a tap on a contract does: tools/club-deals.mjs)
     const twice = [];
-    for (const [name, setup, sel] of [['the hub\'s Money', CLUB + ' C.hubOpen();', '#cb-money'], ['Contracts', CLUB + ' while (j.stage === \'tests\') H.sim(); j.board.strikes = 0; C.advance(); C.paperGo();', '#hy-money']]) {
+    for (const [name, setup, sel, scr] of [['the hub\'s Money', CLUB + ' C.hubOpen();', '#cb-money', 's-club-money'], ['the hub\'s Contracts', CLUB + ' C.hubOpen();', '#cb-deals', 's-club-deals'], ['the close season\'s Contracts', CLUB + ' while (j.stage === \'tests\') H.sim(); j.board.strikes = 0; C.advance(); C.paperGo();', '#hy-deals', 's-club-deals']]) {
       await go(setup); await wait(650); const el = page.locator(sel).first(); await el.scrollIntoViewIfNeeded(); const b = await el.boundingBox(), x = b.x + b.width/2, y = b.y + b.height/2, was = await page.evaluate(() => JSON.stringify(window.__tryline.club.job));
       await page.touchscreen.tap(x, y); await wait(120); await page.touchscreen.tap(x, y); await wait(200);
-      if (await on() !== 's-club-money' || await page.locator('.cm-pl.armed').count() || await page.evaluate(() => JSON.stringify(window.__tryline.club.job)) !== was) twice.push(name);
+      if (await on() !== scr || await page.evaluate(() => JSON.stringify(window.__tryline.club.job)) !== was) twice.push(name);
     }
     ok(!twice.length, at + 'a double tap on Money or Contracts touches no contract' + (twice.length ? ': ' + twice.join(', ') : ''));
     // the close season in five languages: one job's Start Season on the screen; both jobs' money, Under-20s and Start Season all reached
@@ -644,26 +624,22 @@ await (async () => {
       await page.evaluate(l => { const T = window.__tryline; T.debug.settings().union = { en:'ENG', fr:'FRA', es:'ESP', it:'ITA', ja:'JPN' }[l]; T.teams.save(); }, lang); await load();
       const spill = () => page.evaluate(() => { const s = [...document.querySelectorAll('.screen')].find(x => !x.hidden), bad = [...s.querySelectorAll('button, .hy-list')].filter(b => b.offsetParent && (b.scrollWidth > b.clientWidth + 1 || b.getBoundingClientRect().right > innerWidth + 1)).map(b => b.id || b.className); return s.scrollWidth > s.clientWidth + 1 ? ['the screen'].concat(bad) : bad; });
       await go(CLUB + ' while (j.stage === \'tests\') H.sim(); j.board.strikes = 0; C.advance(); C.paperGo();'); await wait(100);
-      const money = await page.evaluate(() => { const r = document.getElementById('hy-money').getBoundingClientRect(); return r.height >= 43.5 && r.bottom <= innerHeight + 1; }), s1 = await spill();
+      const money = await page.evaluate(() => { const r = document.getElementById('hy-deals').getBoundingClientRect(); return r.height >= 43.5 && r.bottom <= innerHeight + 1; }), s1 = await spill();
       // how many leave, on the strip and on Start Season, and both on the screen; money below nothing in the alert's red; the contracts' panel ends with its list
-      const told = await page.evaluate(() => { const C = window.__tryline.club, j = C.job, n = C.leaving(j).length, go = document.getElementById('hy-go'), g = go.getBoundingClientRect(), strip = document.querySelector('.cm-close .cm-going b'), sub = go.querySelector('.hsub'), col = () => getComputedStyle(document.querySelector('.cm-close .cm-funds b')).color, was = j.funds, plain = col();
+      const told = await page.evaluate(() => { const C = window.__tryline.club, j = C.job, n = C.leaving(j).length, go = document.getElementById('hy-go'), g = go.getBoundingClientRect(), strip = document.querySelector('.cm-close .cm-going b'), sub = go.querySelector('.hsub'), col = () => getComputedStyle(document.querySelector('#hy-money b')).color, was = j.funds, plain = col();
         j.funds = -1200; C.hubOpen(); const red = col(); j.funds = was; C.hubOpen(); return { n, strip:!!strip && strip.textContent.includes(n), sub:!!sub && sub.textContent.includes(n), low:Math.round(g.bottom - innerHeight), red:red !== plain && red === getComputedStyle(document.body).getPropertyValue('--alert').trim().replace(/^#(..)(..)(..)$/, (x, a, b, c) => `rgb(${parseInt(a, 16)}, ${parseInt(b, 16)}, ${parseInt(c, 16)})`) }; });
       ok(told.n > 0 && told.strip && told.sub && told.low <= 1 && told.red, at + `${lang}: the close season says how many leave, on the strip and on Start Season, on the screen; money below nothing is red (${JSON.stringify(told)})`);
-      // refused by the wage limit: said on the row, whole, in view
-      await tap('#hy-money'); await page.evaluate(() => { const C = window.__tryline.club; Object.assign(C.job.last, { gate:1, ads:0, prize:0 }); for (const m of C.ending(C.job)) m.rn = 0; });
-      const last = await page.evaluate(() => { const r = [...document.querySelectorAll('.cm-pl.ending')]; return r[r.length - 1].dataset.id; }); await tap(`.cm-pl[data-id="${last}"]`);
-      const why = await page.evaluate(id => { const T = window.__tryline, b = document.querySelector('.cm-pl.over'), l = document.querySelector('.cm-deals'); if (!b) return null; const r = b.getBoundingClientRect(), q = l.getBoundingClientRect(), t = b.querySelector('small'); return { lang:T.lang.get(), same:b.dataset.id === id, said:t.textContent.includes(T.lang.T('Over the Wage Limit')), whole:r.top >= q.top - 1 && r.bottom <= Math.min(q.bottom, innerHeight) + 1, cut:t.scrollWidth > t.clientWidth + 1 || t.scrollHeight > t.clientHeight + 1 }; }, last), s2 = await spill();
-      ok(money && !s1.length && why && why.lang === lang && why.same && why.said && why.whole && !why.cut && !s2.length, at + `${lang}: Contracts on the close season's screen, and a refused Renew says why on its row, whole (${JSON.stringify(why)}${[...s1, ...s2].join(' ')})`);
+      ok(money && !s1.length, at + `${lang}: Contracts on the close season's screen, nothing off it (${s1.join(' ')})`);
       await go(TWO + ' for (let g = 0; g < 8 && !(j.stage === \'close\' && H.get().stage === \'close\'); g++) { if (j.stage === \'sacked\') C.take(j.offers[0]); C.skip(\'season\', { move:false, star:false, youth:false, deal:false, market:false, world:false, captain:false, target:false }); } C.hubOpen();'); await wait(100);
       const s3 = await spill(), here = await on(), year = await page.evaluate(() => window.__tryline.club.job.year), reach = async sel => { const el = page.locator(sel); if (await el.count() !== 1) return false; await el.scrollIntoViewIfNeeded(); const b = await el.boundingBox(); return b.height >= 43.5 && b.y >= -1 && b.y + b.height <= h + 1; };
-      const all = [await reach('#hy-money'), await reach('#hy-natgo'), await reach('#hy-go')]; if (process.env.SHOTS) await page.screenshot({ path:`${process.env.SHOTS}/close-both-${w}x${h}-${lang}.png`, fullPage:false });
+      const all = [await reach('#hy-deals'), await reach('#hy-natgo'), await reach('#hy-go')]; if (process.env.SHOTS) await page.screenshot({ path:`${process.env.SHOTS}/close-both-${w}x${h}-${lang}.png`, fullPage:false });
       ok(here === 's-coach-close' && all.every(Boolean) && !s3.length && await tap('#hy-go') === 's-club' && await page.evaluate(y => window.__tryline.club.job.stage === 'tests' && window.__tryline.club.job.year === y, year), at + `${lang}: both jobs' close season: Contracts, the nation's Under-20s and Start Season each reached, and it starts (${all.join()} ${s3.join(' ')})`);
     }
     // Skip Ahead's summary at its fullest, five seasons of both jobs, with who left the club: all on the screen
     { const bad = [];
       for (const lang of ['en', 'fr', 'es', 'it', 'ja']) {
         await page.evaluate(l => { const T = window.__tryline; T.club.job = null; T.coach.set(null); T.debug.settings().union = { en:'ENG', fr:'FRA', es:'ESP', it:'ITA', ja:'JPN' }[l]; T.teams.save(); }, lang); await load();
-        await go(TWO + ` const off = { move:false, star:false, youth:false, deal:false, market:false, world:false, captain:false, target:false }; C.skip(3, off); j.skip = { to:5, stops:off }; H.get().skip.stops = Object.fromEntries(Object.keys(H.get().skip.stops).map(k => [k, false])); C.hubOpen(); H.skipOpen(); C.skipGo();`); await wait(100);
+        await go(TWO + ` const off = { move:false, star:false, youth:false, deal:false, market:false, world:false, captain:false, target:false }; C.skip(3, off); H.get().skip.stops = Object.fromEntries(Object.keys(H.get().skip.stops).map(k => [k, false])); C.hubOpen(); H.skippedShow(C.skip(5, off));`); await wait(100);
         const r = await page.evaluate(() => { const T = window.__tryline, s = document.getElementById('s-coach-skipped'); return { on:!s.hidden, lang:T.lang.get(), over:s.scrollHeight - s.clientHeight, left:s.textContent.includes(T.lang.T('Left the Club##contracts not renewed')) }; });
         if (!r.on || r.lang !== lang || r.over > 1 || !r.left) bad.push(JSON.stringify(r));
       }
@@ -675,19 +651,6 @@ await (async () => {
     const jun = await page.evaluate(() => { const s = document.getElementById('s-club-money'), T = window.__tryline; return { on:!s.hidden, age:T.profile.get().age, diff:T.debug.settings().diff, runs:/never runs out/.test(s.textContent), limit:/Wage Limit|in the red|out of the red|Stay Out/i.test(s.textContent) }; });
     ok(jun.on && !jun.age && jun.diff === 0 && jun.runs && !jun.limit, at + `Juniors on the Difficulty row, no age ever asked, Take the Job: Juniors' money (${JSON.stringify(jun)})`);
     ok(!errors.length, at + 'no page errors' + (errors.length ? ': ' + errors[0] : ''));
-    await ctx.close();
-  }
-  // Skip Ahead's eight switches and its button at 667x375 too (tools/club-call.mjs has the other two sizes)
-  {
-    const ctx = await browser.newContext({ viewport:{ width:667, height:375 }, deviceScaleFactor:1, isMobile:true, hasTouch:true, serviceWorkers:'block' }), page = await ctx.newPage(), bad = [];
-    for (const [lang, union] of Object.entries({ en:'ENG', fr:'FRA', es:'ESP', it:'ITA', ja:'JPN' })) {
-      await page.goto(base + 'index.html', { waitUntil:'load' }); await page.evaluate(u => { const T = window.__tryline; T.debug.settings().union = u; T.debug.settings().played = 9; T.teams.save(); }, union);
-      await page.goto(base + 'index.html', { waitUntil:'load' }); await page.evaluate(() => document.fonts.ready); await wait(200);
-      const r = await page.evaluate(() => { const T = window.__tryline, C = T.club, H = T.coach, j = C.start({ union:'ENG', county:'SUR', seed:9, id:C.offersAt(C.floorFor({ union:'ENG', county:'SUR' }), 9)[0] }); C.mode = true; for (let s = 1; s <= 2; s++) { while (j.stage === 'tests') H.sim(); if (s === 2) j.uw = 100; j.board.strikes = 0; C.advance(); if (s === 1) C.newSeason(); } C.callTake(); C.newSeason(); C.hubOpen(); H.skipOpen();
-        const s = document.getElementById('s-coach-skip'), bs = [...s.querySelectorAll('.hf-stop')], b = document.getElementById('hf-go').getBoundingClientRect(), out = { lang:T.lang.get(), n:bs.length, low:Math.round(b.bottom - innerHeight), scroll:s.scrollHeight - s.clientHeight, cut:bs.filter(x => x.scrollWidth > x.clientWidth + 1 || x.scrollHeight > x.clientHeight + 1).length }; C.job = null; H.set(null); T.teams.save(); return out; });
-      if (r.lang !== lang || r.n !== 8 || r.low > 0 || r.scroll > 1 || r.cut) bad.push(JSON.stringify(r));
-    }
-    ok(!bad.length, '667x375: Skip Ahead\'s eight switches and its button on the screen in five languages' + (bad.length ? ': ' + bad.join(' ') : ''));
     await ctx.close();
   }
   await browser.close(); server.close();
