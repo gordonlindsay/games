@@ -3508,6 +3508,8 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 .dl-wrap .mk-btns.dl-two .btn{flex:none;width:100%}
 .dl-add,.dl-years button span{display:block;overflow:hidden;white-space:nowrap}
 .dl-years button{min-width:0;min-height:48px;padding-inline:4px}
+.mk-bar .btn.dl-undo{flex:0 1 116px;min-width:0;min-height:44px;padding:0 10px}
+.dl-undo span{display:block;overflow:hidden;white-space:nowrap}
 .mk-go{display:block;white-space:nowrap;overflow:hidden}
 .mk-btns .hsub{letter-spacing:.02em;text-transform:none;line-height:1.15}
 .mk-btns .hsub span{display:inline-block;margin-inline:4px}

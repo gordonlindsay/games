@@ -4,7 +4,7 @@
 // Headless, seeded, through the game's own calls (the last part in Chromium):
 //   1. a tap on a player only shows them: every row, in the season and in the close season, and 400 taps at random, leave the club to the byte
 //   2. Release asks first: what it costs, what is left, who is next at the shirt; Keep changes nothing, nor a yes never asked for, nor one too soon
-//      after; released, then Undo: the club to the byte, the seven picked and a loaded save too; Undo gone once anything else is done
+//      after; released, then Undo: the club to the byte, the seven picked and a loaded save too, whoever was looked at in between; gone once anything else is changed
 //   3. a year or two more in the last year of a contract: the wage asked, paid from the next game, the limit, one year only from 31, and the close
 //      season after it; never for one with longer left, on Kids, or with a game under way
 //   4. the close season: Let Go or 1 to 3 Years, the choice shown pressed and what Start Season then does; refused, it says why in five languages
@@ -58,12 +58,15 @@ const side = () => text('dl-side'), rows = () => $('dl-list').innerHTML.split('<
   const html = $('dl-side').innerHTML; ok(html.indexOf('id="dl-yes"') < html.indexOf('id="dl-keep"') && /class="btn primary" id="dl-keep"/.test(html), 'Keep is the main button, at the foot where Release was pressed; Release is above it');
   ok(C.dealsRelease() === false && canon(j) === was, 'a yes straight after (the second of a double tap) does nothing');
   C.dealsKeep(); later(); ok(canon(j) === was && !C.dealsState().ask && /id="dl-rel"/.test($('dl-side').innerHTML) && C.dealsRelease() === false, 'Keep: as it was, and no yes left behind');
-  C.dealsAsk(); later(); ok(C.dealsRelease() === true && !H.man(j, cover.id) && j.ledger.release === cost && /has left the club/.test(side()) && /id="dl-undo"/.test($('dl-side').innerHTML), 'answered yes: gone, the cost booked, said, and Undo offered');
-  ok(C.dealsUndo() === true && canon(j) === was && C.job === j && !/id="dl-undo"/.test($('dl-side').innerHTML) && canon(reload()) === was, 'Undo: the club to the byte, and in the save');
+  C.dealsAsk(); later(); ok(C.dealsRelease() === true && !H.man(j, cover.id) && j.ledger.release === cost && /has left the club/.test(side()) && /id="dl-undo"/.test($('dl-bar').innerHTML), 'answered yes: gone, the cost booked, said, and Undo offered');
+  ok(C.dealsUndo() === true && canon(j) === was && C.job === j && !/id="dl-undo"/.test($('dl-bar').innerHTML) && canon(reload()) === was, 'Undo: the club to the byte, and in the save');
   // one of the seven, with a seven of your own picked: Undo has it back too
   const k = C.job; H.swap(xi.indexOf(xi[0]) + 1, xi[0]); const own = H.sheet(k).xi.slice(), man = H.man(k, own[2]), before = canon(k); C.dealsOpen(); C.dealsPick(man.id); C.dealsAsk(); later(); C.dealsRelease(); const gone = !H.sheet(k).xi.includes(man.id); C.dealsUndo();
   ok(gone && canon(k) === before && H.sheet(k).xi.join() === own.join(), 'one of the seven you picked released and undone: the same seven');
-  C.dealsPick(cover.id); C.dealsAsk(); later(); C.dealsRelease(); C.dealsPick(k.pool[0].id); ok(C.dealsUndo() === false && !H.man(k, cover.id), 'another player looked at since: that release stands');
+  { const b0 = canon(k), go = () => { C.dealsOpen(); C.dealsPick(cover.id); C.dealsAsk(); later(); return C.dealsRelease(); };
+    go(); C.dealsPick(k.pool[0].id); C.dealsTab('end'); C.dealsTab('all'); C.dealsPick(k.pool[3].id); C.dealsAsk(); C.dealsKeep(); ok(/id="dl-undo"/.test($('dl-bar').innerHTML) && C.dealsUndo() === true && canon(k) === b0, 'other players looked at since, the views turned, another release asked and not done: Undo still there, and still to the byte');
+    go(); C.dealsOpen(); ok(C.dealsUndo() === false && !/id="dl-undo"/.test($('dl-bar').innerHTML) && !H.man(k, cover.id), 'the screen left: that release stands');
+    const lastly = k.pool.find(m => m.c === 1 && !C.extendWhy(k, m)); if (lastly) { const two = k.pool.find(m => m !== lastly && !H.sheet(k).xi.includes(m.id) && !C.releaseWhy(k, m)); C.dealsPick(two.id); C.dealsAsk(); later(); C.dealsRelease(); C.dealsPick(lastly.id); C.dealsExtend(1); ok(C.dealsUndo() === false && lastly.c === 2 && !H.man(k, two.id), 'another player signed for longer since: the same'); } }
   // refused: why, and no button
   while (k.pool.length > M.min) { const x = k.pool.find(m => !H.sheet(k).xi.includes(m.id) && !C.releaseWhy(k, m)) || k.pool.find(m => !C.releaseWhy(k, m)); if (!x) { k.funds = 1e6; continue; } C.release(x.id); }
   C.dealsOpen(); C.dealsPick(k.pool[0].id); ok(new RegExp(`at least ${M.min} players`).test(side()) && !/id="dl-rel"/.test($('dl-side').innerHTML), `at ${M.min} players no Release, and why`);
@@ -172,7 +175,7 @@ await (async () => {
     const bad = [];
     for (const l of LANGS) for (const b of await page.evaluate(l => { const T = window.__tryline, C = T.club, out = []; T.lang.set(l); const say = (n, f) => { f(); for (const x of window.fits('#dl-side').concat(window.fits('#dl-bar'), window.fits('#s-club-deals .head'))) out.push(`${n}: ${x}`); const s = document.getElementById('s-club-deals'); if (s.scrollHeight > s.clientHeight + 1) out.push(`${n}: the screen scrolls ${s.scrollHeight - s.clientHeight}`); };
       const j = window.up(6), long = j.pool.slice().sort((a, b) => T.coach.name(b).length - T.coach.name(a).length); C.dealsOpen(); say('nobody picked', () => {});
-      for (const m of [long.find(q => q.c === 1) || long[0], long.find(q => q.c > 1)]) { say('picked', () => C.dealsPick(m.id)); say('asked', () => C.dealsAsk()); C.dealsKeep(); } const f = j.funds; j.funds = 60; say('asked, into the red', () => { C.dealsPick(long[0].id); C.dealsAsk(); }); j.funds = f; const was = JSON.stringify(j); C.dealsPick(j.pool[3].id); C.dealsAsk(); void was;
+      for (const m of [long.find(q => q.c === 1) || long[0], long.find(q => q.c > 1)]) { say('picked', () => C.dealsPick(m.id)); say('asked', () => C.dealsAsk()); C.dealsKeep(); } const f = j.funds; j.funds = 60; say('asked, into the red', () => { C.dealsPick(long[0].id); C.dealsAsk(); }); j.funds = f; { const G = T.debug.CONFIRM, gap = G.gap; G.gap = -1; say('released', () => { C.dealsPick(long.find(m => !C.releaseWhy(j, m)).id); C.dealsAsk(); C.dealsRelease(); }); say('another looked at', () => C.dealsPick(j.pool[2].id)); if (!document.getElementById('dl-undo')) out.push('no Undo'); C.dealsUndo(); G.gap = gap; }
       window.late(); C.dealsOpen('end'); const e = C.ending(C.job); say('the close season', () => {}); if (e[0]) say('run out', () => C.dealsPick(e[0].id)); C.job.last.gate = 1; C.job.last.ads = C.job.last.prize = 0; if (e[0]) { C.renewSet(C.job, e[0].id, 0); say('refused', () => { C.dealsPick(e[0].id); C.dealsRenew(2); }); } T.lang.set('en'); return out; }, l)) bad.push(`${l} ${b}`);
     ok(!bad.length, at + `the contracts panel in every state, five languages: nothing cut, no scroll, every button 44px${bad.length ? ': ' + bad.length + ', ' + bad.slice(0, 6).join(' | ') : ''}`);
     // the hub's tiles and the close season's, five languages

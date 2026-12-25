@@ -50750,7 +50750,7 @@ Object.assign(DEFAULT_FOCUS, { 's-club-market':() => ($('s-club-market').querySe
    - A tap on a row only shows the player beside it, with what can be done as buttons that say so: a year or two more in the last year of a
      contract; in the close season, for one that has run out, Let Go or 1, 2 or 3 Years, the choice standing until the season starts; or Release.
    - Release asks first, always: what it costs, what is left after, who is next at the shirt and what it ends. Keep is where the finger is, Release
-     above it. Once done it can be undone until the screen is left or something else is changed.
+     above it. Once done, Undo stands beside the views, whoever is looked at next, until the screen is left or something else is changed.
    Opened by Contracts on the hub's card and on the close season, and from the Market. Nothing on Minis or Kids, and never for the national job.
    ========================================================= */
 let cdAt = -Infinity, cdView = 'all', cdPick = null, cdAsk = false, cdAskAt = -Infinity, cdSaid = '', cdNo = '', cdUndo = null;   // cdPick: a player's id; cdAsk: Release asked, not yet answered; cdNo: why the last choice was refused; cdUndo: the club as it was before the last release
@@ -50781,14 +50781,14 @@ function renderClubDeals() {
   $('dl-sums').innerHTML = sum(T_('Money'), clubCoin(job.funds), job.funds < 0 ? 'red' : '') + sum(full ? T_('Wages / Limit') : T_('Wages'), clubCoin(clubBill(job, close)) + (full ? ' / ' + esc(clubMoneyNum(clubWageCap(job))) : '')) + sum(T_('Squad'), String(close ? clubStaying(job) : job.pool.length));
   if (cdPick != null && !hcMan(job, cdPick)) { cdPick = null; cdAsk = false; }
   const keep = listPlace('s-club-deals', 'dl-list', CD_KEYS);   // the list is drawn again: the scroll, the keyboard's place and the controller's ring stay
-  $('dl-bar').innerHTML = `<div class="seg mk-tabs" role="group" aria-label="${T_('Contracts')}">${Object.entries(CD_VIEWS).map(([k, l]) => `<button data-view="${k}" aria-pressed="${cdView === k}"><span data-hfit>${T_(l)}</span>${k === 'end' && end.length ? `<b class="mk-n">${end.length}</b>` : ''}</button>`).join('')}</div>`;
+  $('dl-bar').innerHTML = `<div class="seg mk-tabs" role="group" aria-label="${T_('Contracts')}">${Object.entries(CD_VIEWS).map(([k, l]) => `<button data-view="${k}" aria-pressed="${cdView === k}"><span data-hfit>${T_(l)}</span>${k === 'end' && end.length ? `<b class="mk-n">${end.length}</b>` : ''}</button>`).join('')}</div>` + (cdUndo ? `<button class="btn dl-undo" id="dl-undo"><span data-hfit>${T_('Undo')}</span></button>` : '');
   const ends = new Set(end), row = m => {
     const stars = hzPotOf(m), at = ends.has(m);
     return `<li><button class="hy-player mk-row dl-row" data-id="${m.id}" aria-pressed="${cdPick === m.id}"><i class="mk-num" aria-hidden="true">${m.pos}</i><span class="mk-top"><b class="mk-nm" data-hfit>${esc(hcName(m))}</b>${stars ? hkPotStars(m) : ''}</span><span class="mk-at" data-hfit>${esc(hkShirtName(m.pos) + ' · ' + T_('Age {0}', m.age))}</span><span class="mk-cost"><span class="${at ? 'dl-end' + (m.c === 0 && !(m.rn > 0) ? ' off' : '') : ''}" data-fit>${esc(cdTerm(job, m))}</span><span data-fit>${m.c === 0 ? clubCoinIn(q => T_('Asks {0}', q), m.ask) : clubCoinIn(q => T_('Wage {0}##a season', q), m.w)}</span></span><em class="mk-ovr" aria-label="${T_('Overall {0}', hcOverall(m))}">${hcOverall(m)}</em></button></li>`;
   };
   $('dl-list').innerHTML = men.length ? men.map(row).join('') : `<li><p class="hy-none">${T_('No contracts end now.')}</p></li>`;
   const tap = (el, sel, f) => { for (const b of $(el).querySelectorAll ? $(el).querySelectorAll(sel) : []) b.addEventListener('click', e => { if (!careerTapEarly(e, cdAt)) f(b); }); };
-  tap('dl-bar', '[data-view]', b => cdTab(b.dataset.view)); tap('dl-list', '.dl-row', b => cdPickTap(+b.dataset.id));
+  tap('dl-bar', '[data-view]', b => cdTab(b.dataset.view)); tap('dl-bar', '#dl-undo', cdUndoGo); tap('dl-list', '.dl-row', b => cdPickTap(+b.dataset.id));
   cdSide(job); cdFit(); listPut('s-club-deals', 'dl-list', keep);
 }
 /* The player picked, and what can be done; with nobody picked, what was just done and how the screen works. */
@@ -50797,8 +50797,7 @@ function cdSide(job) {
   const line = (l, v) => `<p class="dl-line"><span>${l}</span><b>${v}</b></p>`, on = (id, f) => { const b = $(id); if (b && b.addEventListener) b.addEventListener('click', e => { if (!careerTapEarly(e, cdAt) && !(cdAsk && careerTapEarly(e, cdAskAt))) f(); }); };
   if (!m) {
     const n = cdEnding(job).length, say = n && close ? TN_(n, '{0} contract has run out. Tap the player to decide.', '{0} contracts have run out. Tap a player to decide who stays.') : T_('Tap a player to see their contract. Nothing changes until you press a button.');
-    side.innerHTML = `<div class="mk-help">${cdSaid ? `<p class="mk-said">${esc(cdSaid)}</p>` : ''}${cdUndo ? '' : `<p>${esc(say)}</p>`}</div>${cdUndo ? `<div class="mk-btns"><button class="btn" id="dl-undo">${T_('Undo')}</button></div>` : ''}`;
-    on('dl-undo', cdUndoGo);
+    side.innerHTML = `<div class="mk-help">${cdSaid ? `<p class="mk-said">${esc(cdSaid)}</p>` : ''}<p>${esc(say)}</p></div>`;
     return;
   }
   const name = hcName(m), next = job.pool.filter(x => x.pos === m.pos && x.id !== m.id && ((x.c | 0) > 0 || x.rn > 0)).sort(cdBest)[0] || null;
@@ -50840,15 +50839,15 @@ function cdFit() {
     if (all.length > 1 && least > 0) for (const e of all) e.style.fontSize = least + 'px';
   }
 }
-const CD_KEYS = '.dl-row, #dl-side button, [data-view]';
+const CD_KEYS = '.dl-row, #dl-side button, #dl-undo, [data-view]';
 
 /* ---------- the taps ---------- */
 function cdTab(view) {
   if (view === cdView) return;
-  cdView = view; cdPick = null; cdAsk = false; cdSaid = ''; cdNo = ''; cdUndo = null; $('dl-list').scrollTop = 0;
+  cdView = view; cdPick = null; cdAsk = false; cdSaid = ''; cdNo = ''; $('dl-list').scrollTop = 0;
   renderClubDeals();
 }
-function cdPickTap(id) { cdPick = id; cdAsk = false; cdSaid = ''; cdNo = ''; cdUndo = null; renderClubDeals(); }   // only ever shows the player: nothing is signed or let go by a tap on a row
+function cdPickTap(id) { cdPick = id; cdAsk = false; cdSaid = ''; cdNo = ''; renderClubDeals(); }   // only ever shows the player: nothing is signed or let go by a tap on a row
 function cdSay(text, sound) { cdPick = null; cdAsk = false; cdSaid = text; $('dl-live').textContent = text; menuSound(sound); renderClubDeals(); }
 /* Let Go or 1 to 3 Years for a contract that has run out: done as it is tapped, and changed as easily. Refused, the panel says why. */
 function cdRenew(years) {
@@ -50889,7 +50888,7 @@ function cdUndoGo() {
    is on; Right from a row is the panel's first button and Left from the panel the row picked. */
 function cdNav(el, dx, dy, cands) {
   if (!el || !el.closest) return null;
-  if (dx && !dy && el.closest('#dl-bar')) return tabStep(el, dx, $('dl-bar'), cands);
+  if (dx && !dy && el.closest('#dl-bar')) return tabStep(el, dx, $('dl-bar'), cands) || (dx > 0 && el.dataset.view === 'end' ? cands.find(c => c.id === 'dl-undo') : dx < 0 && el.id === 'dl-undo' ? $('dl-bar').querySelector('[data-view="end"]') : null) || null;
   const rows = cands.filter(c => c.classList.contains('dl-row')), side = cands.filter(c => c.closest && c.closest('#dl-side'));
   if (dy && !dx) {
     if (dy < 0) return el === rows[0] ? $('dl-bar').querySelector('[data-view][aria-pressed="true"]') : null;
