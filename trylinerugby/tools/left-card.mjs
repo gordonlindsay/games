@@ -6,9 +6,10 @@
 //   2. seen once: on the screen as the page closes, it is there again; Next takes it away for good; a new result takes an old one away
 //   3. a match you were watching: its Full-Time Talk is still open on it, once
 //   4. a nation and a club side by side, each with a card waiting: each hub shows its own
-//   5. a language picked in between: the round and the words in the new one
-//   6. a damaged save's card is put right or dropped, never thrown on; nothing of it in the save of a match played, simmed or watched through
-//   in Chromium (TRYLINE_PLAYWRIGHT=1), at 844x390 and 667x375, by taps: a match kicked off, the page closed, opened, loaded again
+//   5. a language picked in between: the round and the words in the new one; and the game's own start (src/boot.js) once, on a French save
+//   6. the free game: the last free game of a club and of a nation left, by closing and by Quit: its card, then the store's, once; bought later, no card again
+//   7. a damaged save's card is put right or dropped, never thrown on; nothing of it in the save of a match played, simmed or watched through
+//   in Chromium (TRYLINE_PLAYWRIGHT=1), at 844x390 and 667x375, by taps: a match kicked off, the page closed, opened, loaded again; in French opened once
 // node tools/left-card.mjs       (VERBOSE=1 lists every check)
 import fs from 'node:fs';
 process.env.SEED ??= '7';
@@ -96,11 +97,37 @@ club(); walk('a club, two seasons', true, j => (j.stage === 'done' ? C.advance()
   T.lang.set(was); ok(!bad.length, 'a language picked before Manage is opened: the round in the new one' + (bad.length ? ': ' + bad.join(' | ') : ''));
 }
 
-// 6. damaged, and none where none belongs
+// 5b. the game's own start, once: the match finished in the save's language, not the page's first (the label was made before unionSet)
+{
+  const cp = await import('node:child_process'), S0 = S.union, bad = []; S.union = 'FRA';
+  const child = `const { T } = await import(${JSON.stringify(new URL('./harness.mjs', import.meta.url).href)}), $ = id => document.getElementById(id), club = process.env.LEFT === 'club';
+    const kept = (club ? T.club.job : T.coach.get()).leftCard, label = T.coach.last() && T.coach.last().label; club ? T.club.hubOpen() : T.coach.hub(); console.log(JSON.stringify([!!kept, label, $('hr-eyebrow').textContent, $('hr-news').innerHTML.includes('Terminé sans toi')])); process.exit(0);`;
+  for (const [what, make, want] of [['nation', () => nation({ nat:'FRA', seed:5 }), 'Journée 1 sur 5'], ['club', () => { H.set(null); C.job = null; const j = C.start({ union:'FRA', seed:9, id:C.offersAt(C.floorFor({ union:'FRA' }), 9)[0] }); C.mode = true; return j; }, 'Journée 1 sur 22']]) {
+    leave(make()); const out = JSON.parse(cp.execFileSync(process.execPath, ['--input-type=module', '-e', child], { env:{ ...process.env, SAVE:memory['tryline.v1'], LEFT:what }, encoding:'utf8' }).trim().split('\n').pop());
+    if (!out[0] || out[1] !== want || !out[2].endsWith(want) || !out[3]) bad.push(`${what}: ${JSON.stringify(out)}`);
+  }
+  S.union = S0; ok(!bad.length, 'opened once on a French save, by the game\'s own start: the round in French, a nation\'s and a club\'s' + (bad.length ? ': ' + bad.join(' | ') : ''));
+}
+
+// 6. the free game: its last free match left
+{
+  const St = T.store, bad = [], locked = () => St.ui().mode === 'unlock' && !$('m-store').hidden, go = isClub => { wipe(); isClub ? C.hubOpen() : H.hub(); };
+  for (const how of ['closed', 'quit']) for (const isClub of [true, false]) {
+    St.setTier('free'); St.close(); const at = `${isClub ? 'a club\'s sixth game' : 'a nation past its free Championship'}, ${how}: `;
+    const j = isClub ? club() : nation({ seed:4 }); if (isClub) for (let i = 0; i < 5; i++) H.sim(); else { St.setTier(null); while (j.stage === 'tests') H.sim(); while (j.stage !== 'tests') j.stage === 'squad' ? H.announce(H.squadPick(j)) : H.advance() || H.newYear(); St.setTier('free'); }
+    if (how === 'closed') { leave(j); load(); load(); } else { leave(j); H.resolveLive(j); H.afterMatch(); }
+    if (how === 'closed') go(isClub); if (!up() || locked()) bad.push(at + `the card first (${up()}, ${locked()})`);
+    wipe(); $('hr-go').click(); if (up() || !locked()) bad.push(at + `then the store (${up()}, ${locked()})`); St.close();
+    load(); go(isClub); if (up() || !locked()) bad.push(at + 'loaded again: the card again'); St.close(); St.setTier(null); load(); go(isClub); if (up() || (isClub ? C.job : H.get()).leftCard) bad.push(at + 'bought: the card again');
+  }
+  St.setTier(null); ok(!bad.length, 'the last free match left, a club\'s and a nation\'s, closed or quit: its card, then the Full Game offered, and never the card again, bought or not' + (bad.length ? ': ' + bad.slice(0, 4).join(' | ') : ''));
+}
+
+// 7. damaged, and none where none belongs
 {
   const j = nation({ seed:12 }); leave(j); load(); const good = copy(saved()), L = good.leftCard, bad = []; let dropped = 0, kept = 0;
   const cases = [null, 3, 'x', [], {}, { ...L, kind:'club' }, { ...L, kind:'nope' }, { ...L, round:-1 }, { ...L, round:77 }, { ...L, opp:'ZZZ' }, { ...L, opp:7 }, { ...L, opp:'x'.repeat(99) }, { ...L, us:'7' }, { ...L, them:NaN }, { ...L, res:9 }, { ...L, news:'x' }, { ...L, news:[null, 5, { k:'<b>x</b>' }] },
-    { ...L, pom:{ k:'x', v:[{ v:[{ v:[] }] }] } }, { ...L, pomId:-4 }, { ...L, week:'<img src=x onerror=alert(1)>' }, { ...L, week:'x'.repeat(5000) }, { ...L, talk:[[1, 'x'], 'y', [999, 2]] }, { ...L, talk:{} }, { ...L, by:'<i>' }, Object.fromEntries(Object.entries(L).slice(0, 6))];
+    { ...L, pom:{ k:'x', v:[{ v:[{ v:[] }] }] } }, { ...L, pomId:-4 }, { ...L, week:'<img src=x onerror=alert(1)>' }, { ...L, week:{ opp:'x'.repeat(5000), us:3, them:4 } }, { ...L, week:{ opp:'nobody', us:3, them:'4' } }, { ...L, talk:[[1, 'x'], 'y', [999, 2]] }, { ...L, talk:{} }, { ...L, by:'<i>' }, Object.fromEntries(Object.entries(L).slice(0, 6))];
   for (const [i, c] of cases.entries()) {
     try { const raw = JSON.parse(memory['tryline.v1']); raw.coach = { ...copy(good), leftCard:c }; memory['tryline.v1'] = JSON.stringify(raw); wipe(); load(); H.hub(); if (/<img|<b>|<i>/.test($('hr-news').innerHTML)) bad.push(i + ': marked up'); if (up()) { kept++; $('hr-go').click(); } else dropped++; if (H.get().leftCard) bad.push(i + ': still there'); X.save(); if ('leftCard' in saved()) bad.push(i + ': saved again'); if (!$('hk-title').textContent) bad.push(i + ': no hub'); }
     catch (e) { bad.push(`${i} threw ${e.message}`); }
@@ -119,9 +146,9 @@ await (async () => {
   const dir = fileURLToPath(new URL('../', import.meta.url)), wait = ms => new Promise(r => setTimeout(r, ms)), TYPES = { '.html':'text/html; charset=utf-8', '.js':'text/javascript', '.css':'text/css', '.woff2':'font/woff2', '.svg':'image/svg+xml', '.png':'image/png', '.webp':'image/webp', '.json':'application/json' };
   const server = http.createServer((req, res) => { const file = path.resolve(dir, decodeURIComponent(new URL(req.url, 'http://x').pathname).replace(/^\/+/, '') || 'index.html'); if (!file.startsWith(dir) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end(); return; } res.writeHead(200, { 'content-type':TYPES[path.extname(file)] || 'application/octet-stream' }); fs.createReadStream(file).pipe(res); });
   await new Promise(r => server.listen(0, '127.0.0.1', r)); const browser = await chrome.launch(), url = `http://127.0.0.1:${server.address().port}/index.html`;
-  await Promise.all([[844, 390, 'nation'], [667, 375, 'club']].map(async ([w, h, who]) => {
-    const ctx = await browser.newContext({ viewport:{ width:w, height:h }, isMobile:true, hasTouch:true, serviceWorkers:'block' }), errors = [], at = `${w}x${h}, a ${who}: `; let page = null;
-    await ctx.addInitScript(() => { if (!localStorage.getItem('tryline.v1')) localStorage.setItem('tryline.v1', JSON.stringify({ settings:{ union:'ENG', tut:['past', 'pass', 'tackle', 'block', 'scrum', 'lineout', 'goal', 'drop'], coach:false, played:9 } })); });
+  await Promise.all([[844, 390, 'nation', 'ENG'], [667, 375, 'club', 'ENG'], [844, 390, 'nation', 'FRA']].map(async ([w, h, who, union]) => {   // the French one opened once only: the ordinary case
+    const ctx = await browser.newContext({ viewport:{ width:w, height:h }, isMobile:true, hasTouch:true, serviceWorkers:'block' }), errors = [], fr = union === 'FRA', at = `${w}x${h}, a ${who}${fr ? ' in French' : ''}: `; let page = null;
+    await ctx.addInitScript(union => { if (!localStorage.getItem('tryline.v1')) localStorage.setItem('tryline.v1', JSON.stringify({ settings:{ union, tut:['past', 'pass', 'tackle', 'block', 'scrum', 'lineout', 'goal', 'drop'], coach:false, played:9 } })); }, union);
     const open = async () => { page = await ctx.newPage(); page.on('pageerror', e => errors.push(e.message)); await page.goto(url, { waitUntil:'load' }); await page.evaluate(() => document.fonts.ready); await wait(500); };
     const tap = async s => { await wait(650); await page.locator(s).first().tap({ timeout:8000 }); await wait(250); }, on = () => page.evaluate(() => [...document.querySelectorAll('.screen')].filter(s => s.checkVisibility()).map(s => s.id).join());
     const job = who === 'club' ? 'club' : 'coach', inSave = () => page.evaluate(k => { const j = JSON.parse(localStorage.getItem('tryline.v1'))[k]; return [!!(j && j.live), !!(j && j.leftCard)].join(); }, job), manage = async () => { await tap('#b-manage'); await tap(who === 'club' ? '#mg-club' : '#mg-nation'); };
@@ -129,9 +156,9 @@ await (async () => {
     await open(); await manage(); if (who === 'club') { await tap('#cw-go'); await tap('#cb-play'); } else { await tap('#hk-go'); await tap('#hk-play'); if ((await on()) === 's-coach-squad') { await tap('#hq-go'); await tap('#hk-play'); } }
     await tap('#hz-play'); await wait(2500); await page.evaluate(() => document.getElementById('md-skip') && document.getElementById('md-skip').checkVisibility() && document.getElementById('md-skip').click()); await wait(1200);
     const live = await page.evaluate(() => !!(window.__tryline.M && window.__tryline.M.hc)); await page.close({ runBeforeUnload:true }).catch(() => {}); await wait(300);
-    await open(); const one = await inSave(); await page.reload({ waitUntil:'load' }); await wait(700); await page.reload({ waitUntil:'load' }); await wait(700); const three = await inSave(); await manage(); const c = await card();
-    ok(live && one === 'false,true' && three === 'false,true', at + `kicked off, the page closed in the middle, opened and loaded twice more: finished, its card waiting (${live}, ${one}, ${three})`);
-    ok(/Finished without you/i.test(c.t) && !c.over, at + 'Manage opens on it, all of it on the screen: ' + c.t.slice(0, 150)); if (process.env.SHOTS) await page.screenshot({ path:`${process.env.SHOTS}/left-${who}.png` });
+    await open(); const one = await inSave(); if (!fr) for (let i = 0; i < 2; i++) { await page.reload({ waitUntil:'load' }); await wait(700); } const three = await inSave(); await manage(); const c = await card();
+    ok(live && one === 'false,true' && three === 'false,true', at + `kicked off, the page closed in the middle, opened${fr ? '' : ' and loaded twice more'}: finished, its card waiting (${live}, ${one}, ${three})`);
+    ok((fr ? /Terminé sans toi/i.test(c.t) && /Journée 1 sur 5/i.test(c.t) && !/Round/i.test(c.t) : /Finished without you/i.test(c.t)) && !c.over, at + 'Manage opens on it, all of it on the screen: ' + c.t.slice(0, 150)); if (process.env.SHOTS) await page.screenshot({ path:`${process.env.SHOTS}/left-${who}${fr ? '-fr' : ''}.png` });
     await tap('#hr-go'); const hub = await on(); await page.reload({ waitUntil:'load' }); await wait(700); await manage(); ok(hub === (who === 'club' ? 's-club' : 's-coach') && (await on()) === hub && (await inSave()) === 'false,false', at + `Next, and loaded again: straight to the hub (${hub}, ${await on()})`);
     ok(!errors.length, at + 'no page errors ' + errors.slice(0, 2).join(' | ')); await ctx.close();
   }));

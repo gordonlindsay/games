@@ -354,6 +354,21 @@ const toLevel = (j, down) => { const at = j.chain.length - 1 - down, a = j.chain
   $('hr-go').click();
 }
 
+// 9b. a card still waiting with both jobs: whichever hub is opened, and in the language of now (tools/left-card.mjs)
+{
+  both(92); const h = () => H.get(), kept = () => JSON.parse(memory['tryline.v1']), wipe = () => { $('hr-news').innerHTML = ''; }, up = () => /hr-left/.test($('hr-news').innerHTML);
+  ok(until(() => C.next().job === 'club' && C.job.stage === 'tests' && H.ahead(C.job).round === 3), 'both jobs, a club game next'); C.mode = true;
+  const f = H.ahead(C.job), s = H.sheet(C.job); C.job.live = { kind:f.kind, round:f.round, us:7, them:7, ut:1, tt:1, t:0.6, s:{ xi:s.xi.slice(), c:s.c, k:s.k } };
+  reopen(); reopen(); wipe(); H.hub();
+  ok(up() && H.last().kind === 'club' && C.jobOf() === C.job, 'a club game left, then Coach a Nation: the club\'s card first (Skip Ahead from there used to play past it unseen)');
+  $('hr-go').click(); ok(C.mode === true && !C.job.leftCard && !kept().club.leftCard, 'Next is the hub of both, the card done with'); wipe(); H.hub(); ok(!up() && C.jobOf() === h(), 'and Coach a Nation is the nation\'s hub again');
+  both(93, { cat:'women' }); ok(until(() => C.next().job === 'nation' && h().stage === 'tests'), 'women\'s sides, a Test next'); C.mode = false;
+  H.watchStart(); H.watchMark(20); reopen(); const was = T.lang.get(), say = () => $('hr-news').innerHTML.replace(/<[^>]+>/g, ' ').trim();
+  T.lang.set('fr'); reopen(); wipe(); C.hubOpen(); const fr = say(); T.lang.set(was); reopen(); wipe(); C.hubOpen(); const en = say(), game = x => (x.match(/ (\d+ – \d+) \S+( \S+)* *$/) || [])[1];
+  ok(/Match du club\s:\s.* F \d+ – \d+ .* F$/.test(fr) && !/Women/.test(fr) && /Club Game: .* Women \d+ – \d+ .* Women$/.test(en) && game(fr) && game(fr) === game(en), `the week's club game in the language Manage is opened in (${fr.slice(-60)} | ${en.slice(-60)})`);
+  $('hr-go').click();
+}
+
 // 10. the national year driven by the club's calendar is the year Coach a Nation gives from the same seed
 {
   const j = both(101), via = H.get(), start = copy(via);
