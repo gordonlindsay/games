@@ -161,7 +161,7 @@ await (async () => {
     await open(); const one = await inSave(); if (!fr) for (let i = 0; i < 2; i++) { await page.reload({ waitUntil:'load' }); await wait(700); } const three = await inSave(); await manage(); const c = await card();
     ok(live && one === 'false,true' && three === 'false,true', at + `kicked off, the page closed in the middle, opened${fr ? '' : ' and loaded twice more'}: finished, its card waiting (${live}, ${one}, ${three})`);
     ok((fr ? /Terminé sans toi/i.test(c.t) && /Journée 1 sur 5/i.test(c.t) && !/Round/i.test(c.t) : /Finished without you/i.test(c.t)) && !c.over, at + 'Manage opens on it, all of it on the screen: ' + c.t.slice(0, 150)); if (process.env.SHOTS) await page.screenshot({ path:`${process.env.SHOTS}/left-${who}${fr ? '-fr' : ''}.png` });
-    await tap('#hr-go'); const hub = await on(); await page.reload({ waitUntil:'load' }); await wait(700); await manage(); ok(hub === (who === 'club' ? 's-club' : 's-coach') && (await on()) === hub && (await inSave()) === 'false,false', at + `Next, and loaded again: straight to the hub (${hub}, ${await on()})`);
+    await tap('#hr-go'); const hub = await on(); await page.reload({ waitUntil:'load' }); await wait(700); await manage(); ok((who === 'club' ? ['s-club', 's-club-ask'] : ['s-coach']).includes(hub) && (await on()) === hub && (await inSave()) === 'false,false', at + `Next, and loaded again: straight to the hub, or a club's dilemma before its next game (${hub}, ${await on()})`);
     ok(!errors.length, at + 'no page errors ' + errors.slice(0, 2).join(' | ')); await ctx.close();
   }));
   await browser.close(); server.close();
