@@ -862,17 +862,18 @@ function playTest(real, kicker) {
     U.set(U.clean(job)); U.get().live = { kind:f2.kind, round:f2.round, us:0, them:0, ut:0, tt:0, t:0, s:sh }; const c2 = U.resolveLive(); early += c2.us + c2.them;
   }
   ok(late === 0 && early > 40*20, `the time left scales it: left at full time ${late} points in 40, at kick-off ${early}`);
-  // half time's checkpoint, in a Test played by the bot
+  // half time's checkpoint, in a Test played by the bot. The seed meets a penalty card since 25 Dec 2026 (fewer interceptions, so another match): he kicks to touch
+  const card = () => { if (M().phase === 'menu') $('p-touch').click(); };
   U.set(JSON.parse(snap)); reseed(77); U.play();
-  let n = 0; while (M().half === 1 && n < 400000) { if (M().phase === 'break') break; bot(0); T.update(T.STEP); n++; }
+  let n = 0; while (M().half === 1 && n < 400000) { if (M().phase === 'break') break; card(); bot(0); T.update(T.STEP); n++; }
   ok(M().phase === 'break' && U.get().live.t >= 0.5 && U.get().live.us === M().score[0] && U.get().live.them === M().score[1], `half time: checkpointed (${U.get().live.us}-${U.get().live.them}, ${U.get().live.t})`);
-  $('br-go').click(); for (let k = 0; k < 600 && !M().over; k++) { bot(0); T.update(T.STEP); }
+  $('br-go').click(); for (let k = 0; k < 600 && !M().over; k++) { card(); bot(0); T.update(T.STEP); }
   // (21 Dec 2026, the review) a crash with no score for a while lost the time back to the last checkpoint: now each twentieth of the match
   // is checkpointed as it goes, score or not, so the save is never more than that behind
   {
     const L = U.get().live; let worst = 0, marks = 0, was = L.t;
     for (let k = 0; k < 4000 && !M().over && M().phase !== 'break'; k++) {
-      bot(0); T.update(T.STEP);
+      card(); bot(0); T.update(T.STEP);
       const saved = JSON.parse(memory['tryline.v1']).coach.live;
       if (saved && saved.t !== was) { marks++; was = saved.t; }
       if (saved && M().half === 2) worst = Math.max(worst, (0.5 + 0.5*Math.min(M().clock, M().halfLen)/(M().halfLen + U.LAST_PLAY)) - saved.t);
@@ -983,7 +984,7 @@ function playTest(real, kicker) {
       // and against playing on, in Tests played by the bot: at the first moment the computer has the ball 2s before the hooter, at it and
       // 5s past it, 10-12 down, played on to full time and quit from that moment's checkpoint
       const S = { reached:0, playW:0, quitW:0 };
-      for (let i = 0; i < 40; i++) for (const d of [-2, 0, 5]) {
+      for (let i = 0; i < 80; i++) for (const d of [-2, 0, 5]) {   // 80 seeds since 25 Dec 2026, 40 before: with fewer interceptions the computer is on the ball then in fewer of them
         { const j0 = JSON.parse(snap); j0.seed = 900 + i; U.set(U.clean(j0)); } reseed(900 + i); U.play();   // each its own fixture seed, so each quit draws its own remainder
         let job = null;
         for (let k = 0; k < 400000 && !M().over && !M().golden; k++) {
