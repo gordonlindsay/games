@@ -39,7 +39,7 @@ function onKey(e, down) {
   if (down && typeof dayWatching === 'function' && dayWatching()) {
     if (['Enter','Space','Escape','KeyP','Tab'].includes(code)) {
       e.preventDefault?.();
-      if (!e.repeat && code !== 'Tab') dayStopReplay();
+      if (!e.repeat && code !== 'Tab') daySkipReplay();
     }
     return;
   }
@@ -140,7 +140,7 @@ function pollPads() {
       if (now) { setDev('pad'); if (playing()) P.used = true; }
       // on a menu or a card a rise navigates, and a release still reaches the slot: a button let go there can't stay held into play
       if (now && watching) {
-        if (i === BMAP.big || i === BMAP.small || i === BMAP.start) dayStopReplay();
+        if (i === BMAP.big || i === BMAP.small || i === BMAP.start) daySkipReplay();
         continue;
       }
       if (now && opening) {

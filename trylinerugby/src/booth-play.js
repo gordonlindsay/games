@@ -2,7 +2,7 @@
    observers decides a result or advances the match clock. */
 function selectedPlayCue(id) {
   const d = dayCurrent();
-  if (d && !d.intro && !d.watch && !M.auto && !M.over && !M.paused && !M.tut &&
+  if (d && !d.intro && !d.watch && !M.skip && !M.auto && !M.over && !M.paused && !M.tut &&
       !document.hidden && settings.commentary && settings.sound) selectedCue(id);
 }
 function selectedRuckOut(s) {

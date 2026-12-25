@@ -2836,4 +2836,10 @@ LANG_WORDS.fr = {
   "{0} has left the club.":"{0} a quitté le club.",
   "Undone. Nobody has left.":"Annulé. Personne n’est parti.",
   "Staff & Ground##a tile":"Staff et stade",
+  // in a match: Skip to Full Time (25 Dec 2026)
+  "Skip to Full Time":"Aller au terme du match",
+  "Press Again to Skip":"Appuie encore pour passer",
+  "Tap Again to Skip":"Appuie encore pour passer",
+  "{0} Now. The Result Stands":"À {0}. Le résultat comptera",
+  "Playing On":"Le match continue",
 };

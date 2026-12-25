@@ -17,7 +17,7 @@ function updateBallAir(dt) {
       if (hyp(q.x-b.x, q.y-b.y) < 1.1 && b.z < 2.3) {         // 2.3m: as high as he can take it (an ordinary pass's arc stays under it: PASS_LEN.top, src/passing.js)
         f.rolled.add(q);
         const pI = ringed(q) ? 0.4 : (cpuSide(q.team) ? diffOf(q.team).cpuIntercept : M.two ? DIFF[levelOf(f.team)].cpuIntercept : 0.18);   // an AI interceptor in two player reads at the passer's level, as the CPU does against a human
-        if (rnd() < pI) { catchBall(q, 'intercept'); return; }
+        if (rnd() < pI*pickShare(q.team)) { catchBall(q, 'intercept'); return; }   // about half as often since 25 Dec 2026 (PICKS, src/calls.js)
       }
     }
     if (u >= 1) resolvePass();

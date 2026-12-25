@@ -2836,4 +2836,10 @@ LANG_WORDS.ja = {
   "{0} has left the club.":"{0}が退団しました。",
   "Undone. Nobody has left.":"元に戻しました。退団はありません。",
   "Staff & Ground##a tile":"スタッフと施設",
+  // in a match: Skip to Full Time (25 Dec 2026)
+  "Skip to Full Time":"試合終了まで進む",
+  "Press Again to Skip":"もう一度押してスキップ",
+  "Tap Again to Skip":"もう一度タップでスキップ",
+  "{0} Now. The Result Stands":"現在 {0}。結果は確定します",
+  "Playing On":"試合進行中",
 };

@@ -1,5 +1,13 @@
 /* The break stays open behind the replay. No result is recorded twice and no
-   live input or match time passes while the camera is running. */
+   live input or match time passes while the camera is running.
+   Two of them start by themselves (the owner, 25 Dec 2026: "when scoring a try, that should play the replay there and then, with the option to
+   skip"; "at the end of half, end of game, it should automatically just play the highlights and again give the option to skip"; "all tries"):
+   - live: your own try, a moment after it is given and before its conversion (dayTryDue, from the frame loop). The world holds.
+   - auto: at half time and full time every filmed try of both sides so far, in order, then the screen (dayReelPlay). At full time that is
+     the whole match, not the second half alone: he asked for all of them. No tries, or none filmed: straight to the screen.
+   Neither plays in Practice, Skill Games, the demo or AI v AI (dayCurrent), nor after Skip to Full Time (src/skip-time.js). Skip ends the
+   lot. In the first `grace` seconds a key or a controller's button is one still being pressed from the play, and does not skip. */
+const DAY_SHOW = { at:0.7, after:0.1, grace:0.4 };         // at, after: match seconds left of the try's moment (1.9, scoreTry) when its replay starts, and when it hands back
 const dayWatching = () => !!dayCurrent()?.watch;
 // A clip keeps its words in English (try-replay.js, booth-replays.js); they are put into the language here, as they are shown.
 const dayClipPeriod = c => c.period === 'ET' ? T_('ET##extra time, short') : /^H\d$/.test(c.period) ? T_('H{0}##half of the match, short: H1, H2', c.period.slice(1)) : c.period;
@@ -25,14 +33,43 @@ function dayStartReplay(all = false) {
   const d = dayCurrent();
   if (dayWatching() || !d?.reel?.length || M.phase !== 'break' || $('m-break').hidden) return;
   daySilence();
-  const at = all ? 0 : d.reelAt;
-  d.watch = { t:0, at, all, length:dayReplayDuration(d.reel[at]), pad:!!focusEl };
+  dayShowReplay({ list:all ? d.reel.map((c,i) => i) : [d.reelAt], all });
+}
+function dayShowReplay(watch) {                            // list: the clips to show, by their place in the reel
+  const d = dayCurrent(), at = watch.list[0];
+  d.watch = { t:0, n:0, at, pad:!!focusEl, ...watch, length:dayReplayDuration(d.reel[at],watch.live) };
   setFocus(null);
-  $('m-break').inert = true;
+  if (!watch.live) $('m-break').inert = true;
   document.body?.classList?.add('md-watching');
   const close = $('md-replay-close');
+  close.textContent = watch.live || watch.auto ? T_('Skip') : T_('Back to score');
   close.hidden = false;
   close.focus?.({preventScroll:true});
+}
+function dayReelPlay() {                                   // half time or full time has just come up (endHalf, finishMatch)
+  const d = dayCurrent();
+  if (!d || dayWatching() || !settings.presentation || M.phase !== 'break' || $('m-break').hidden || document.hidden) return false;
+  const list = (d.reel || []).flatMap((c,i) => dayIsTry(c) ? [i] : []);
+  if (!list.length) return false;
+  daySilence();                                            // the half's own call waits for the screen (dayStopReplay)
+  dayShowReplay({ list, all:true, auto:true });
+  return true;
+}
+function dayTryDue() {                                     // your try's replay, once its moment has been seen
+  const d = dayCurrent(), clip = d?.tryDue, s = M?.set;
+  if (!clip) return false;
+  if (M.phase !== 'set' || s?.kind !== 'try' || clip !== d.lastTry) { d.tryDue = null; return false; }
+  if (s.t > DAY_SHOW.at || M.paused || M.tut || document.hidden) return false;
+  d.tryDue = null;
+  const at = d.reel.indexOf(clip);
+  if (at < 0) return false;
+  dayShowReplay({ list:[at], live:true });                 // the commentary on the try goes on over it
+  return true;
+}
+function daySkipReplay() {                                 // a key or a controller's button
+  const w = dayState?.watch;
+  if (w && (w.live || w.auto) && w.t < DAY_SHOW.grace) return;
+  dayStopReplay();
 }
 function dayStopReplay() {
   const shot = dayState?.watch;
@@ -42,8 +79,15 @@ function dayStopReplay() {
   r3Rest();
   document.body?.classList?.remove('md-watching');
   $('md-replay-close').hidden = true;
+  if (shot.live) {                                         // back to the try, and on to its conversion
+    for (const inp of inputs) { inp.aPressed = inp.bPressed = inp.cPressed = false; inp.flick = 0; inp.pk = inp.gest = null; }   // the press that skipped it is no pass
+    if (M?.set?.kind === 'try') M.set.t = Math.min(M.set.t,DAY_SHOW.after);
+    return;
+  }
   $('m-break').inert = false;
+  if (typeof tapUp === 'function') tapUp($('m-break'));     // the screen is new under the finger: a second tap on Skip never presses Second Half (src/career-life.js)
   if (!$('m-break').hidden && dayCurrent()) {
+    if (shot.auto) { matchdayEvent(breakKind); if (!shot.pad && lastPress === 'key') $('br-go').focus?.({preventScroll:true}); return; }   // the reel held the half's call back
     const origin = $(shot.all ? 'br-reel-all' : 'br-replay');
     if (shot.pad) setFocus(origin);
     else origin.focus?.({preventScroll:true});
@@ -51,7 +95,7 @@ function dayStopReplay() {
 }
 function dayWatchFrame(dt) {
   const d = dayCurrent(), shot = d?.watch;
-  if (!shot || M.phase !== 'break' || $('m-break').hidden) { dayStopReplay(); return; }
+  if (!shot || (shot.live ? M.phase !== 'set' : M.phase !== 'break' || $('m-break').hidden)) { dayStopReplay(); return; }
   const progress = clamp(shot.t/shot.length,0,1);
   const clip = d.reel[shot.at];
   if (!dayDrawReplay(progress,clip)) { dayStopReplay(); return; }
@@ -59,7 +103,7 @@ function dayWatchFrame(dt) {
     shot.started = true;
     // Two recorded exchanges refer to male players. Use the actual fixture.
     const eligible = !['35','36'].includes(clip.booth) || M.nat.every(t => teamSide(t) === 0);
-    if (eligible && clip.booth && settings.sound && settings.commentary && typeof selectedReplay === 'function') {
+    if (eligible && !shot.live && clip.booth && settings.sound && settings.commentary && typeof selectedReplay === 'function') {
       shot.voice = clip.booth;
       selectedReplay(clip.booth);
     }
@@ -68,33 +112,35 @@ function dayWatchFrame(dt) {
   const x = Math.max(w*0.07,30), y = h*0.055;
   ctx.save();
   ctx.setTransform(V.dpr,0,0,V.dpr,0,0);
-  ctx.fillStyle = '#071715e8'; ctx.fillRect(x,y,9.1*s,1.85*s);
-  ctx.fillStyle = '#ffcf3d'; ctx.fillRect(x,y,5.1*s,1.85*s);
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  // the yellow tab says Highlights in the reel that plays itself, and is as wide as that word needs; Replay's is as it always was
   ctx.font = '700 '+s+'px "Atkinson Hyperlegible",sans-serif';
-  ctx.fillStyle = '#0a1c19'; ctx.fillText(T_('REPLAY'),x+2.55*s,y+0.94*s,4.3*s);
-  ctx.fillStyle = '#fff9e9'; ctx.fillText(M.nat[clip.credit ?? clip.team].id,x+7.1*s,y+0.94*s,3.2*s);
-  const timed = d.reel.length > 1 || clip.kick || clip.tackle;
+  const word = shot.auto ? T_('Highlights').toLocaleUpperCase() : T_('REPLAY');
+  const tab = shot.auto ? clamp((ctx.measureText(word)?.width || 0)+1.2*s,5.1*s,9*s) : 5.1*s, team = x+tab;
+  ctx.fillStyle = '#071715e8'; ctx.fillRect(x,y,tab+4*s,1.85*s);
+  ctx.fillStyle = '#ffcf3d'; ctx.fillRect(x,y,tab,1.85*s);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#0a1c19'; ctx.fillText(word,x+tab/2,y+0.94*s,tab-0.8*s);
+  ctx.fillStyle = '#fff9e9'; ctx.fillText(M.nat[clip.credit ?? clip.team].id,team+2*s,y+0.94*s,3.2*s);
+  const timed = d.reel.length > 1 || clip.kick || clip.tackle, after = team+(timed ? 11.2 : 4)*s;
   if (timed) {
-    ctx.fillStyle = '#071715e8'; ctx.fillRect(x+9.1*s,y,7.2*s,1.85*s);
-    ctx.fillStyle = '#fff9e9'; ctx.fillText(dayClipPeriod(clip)+'  '+clip.clock,x+12.7*s,y+0.94*s,6.5*s);
+    ctx.fillStyle = '#071715e8'; ctx.fillRect(team+4*s,y,7.2*s,1.85*s);
+    ctx.fillStyle = '#fff9e9'; ctx.fillText(dayClipPeriod(clip)+'  '+clip.clock,team+7.6*s,y+0.94*s,6.5*s);
   }
-  if (clip.detail && w >= 28*s) {
-    const left = x+(timed ? 16.3 : 9.1)*s;
-    ctx.fillStyle = '#071715e8'; ctx.fillRect(left,y,8.5*s,1.85*s);
-    ctx.fillStyle = '#ffcf3d'; ctx.fillText(dayClipDetail(clip),left+4.25*s,y+0.94*s,7.8*s);
+  if (clip.detail && w >= after+8.5*s) {
+    ctx.fillStyle = '#071715e8'; ctx.fillRect(after,y,8.5*s,1.85*s);
+    ctx.fillStyle = '#ffcf3d'; ctx.fillText(dayClipDetail(clip),after+4.25*s,y+0.94*s,7.8*s);
   }
-  const count = shot.all ? d.reel.length : 1, cell = w/count;
+  const count = shot.list.length, cell = w/count;
   for (let i=0; i<count; i++) {
-    const line = cell-(count > 1 ? 3 : 0), pos = shot.all ? shot.at : 0;
+    const line = cell-(count > 1 ? 3 : 0), pos = shot.n;
     ctx.fillStyle = '#ffffff40'; ctx.fillRect(i*cell,h-4,line,4);
     ctx.fillStyle = '#ffcf3d'; ctx.fillRect(i*cell,h-4,line*(i < pos ? 1 : i === pos ? progress : 0),4);
   }
   ctx.restore();
   if (shot.t >= shot.length) {
-    if (shot.all && shot.at+1 < count) {
+    if (shot.n+1 < count) {
       boothClipEnd(shot);
-      shot.at++; shot.t = 0; shot.cheer = false;
+      shot.at = shot.list[++shot.n]; shot.t = 0; shot.cheer = false;
       shot.length = dayReplayDuration(d.reel[shot.at]);
     } else dayStopReplay();
     return;
@@ -114,4 +160,4 @@ $('br-replay').addEventListener('keydown', e => {
 $('br-reel-all').addEventListener('click', () => dayStartReplay(true));
 $('br-reel-prev').addEventListener('click', () => dayReelMenu(-1));
 $('br-reel-next').addEventListener('click', () => dayReelMenu(1));
-$('md-replay-close').addEventListener('click', dayStopReplay);
+$('md-replay-close').addEventListener('click', () => dayStopReplay());

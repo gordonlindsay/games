@@ -3061,6 +3061,12 @@ LANG_WORDS.fr = {
   "{0} has left the club.":"{0} a quitté le club.",
   "Undone. Nobody has left.":"Annulé. Personne n’est parti.",
   "Staff & Ground##a tile":"Staff et stade",
+  // in a match: Skip to Full Time (25 Dec 2026)
+  "Skip to Full Time":"Aller au terme du match",
+  "Press Again to Skip":"Appuie encore pour passer",
+  "Tap Again to Skip":"Appuie encore pour passer",
+  "{0} Now. The Result Stands":"À {0}. Le résultat comptera",
+  "Playing On":"Le match continue",
 };
 /* Spanish. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -5900,6 +5906,12 @@ LANG_WORDS.es = {
   "{0} has left the club.":"{0} ha dejado el club.",
   "Undone. Nobody has left.":"Deshecho. No se ha ido nadie.",
   "Staff & Ground##a tile":"Staff y estadio",
+  // in a match: Skip to Full Time (25 Dec 2026)
+  "Skip to Full Time":"Ir al final del partido",
+  "Press Again to Skip":"Pulsar otra vez para saltar",
+  "Tap Again to Skip":"Tocar otra vez para saltar",
+  "{0} Now. The Result Stands":"{0} ahora. El resultado valdrá",
+  "Playing On":"El partido sigue",
 };
 /* Italian. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -8739,6 +8751,12 @@ LANG_WORDS.it = {
   "{0} has left the club.":"{0} ha lasciato il club.",
   "Undone. Nobody has left.":"Annullato. Nessuno è partito.",
   "Staff & Ground##a tile":"Staff e stadio",
+  // in a match: Skip to Full Time (25 Dec 2026)
+  "Skip to Full Time":"Vai a fine partita",
+  "Press Again to Skip":"Premi ancora per saltare",
+  "Tap Again to Skip":"Tocca ancora per saltare",
+  "{0} Now. The Result Stands":"{0} ora. Il risultato resta",
+  "Playing On":"La partita continua",
 };
 /* Japanese. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -11578,6 +11596,12 @@ LANG_WORDS.ja = {
   "{0} has left the club.":"{0}が退団しました。",
   "Undone. Nobody has left.":"元に戻しました。退団はありません。",
   "Staff & Ground##a tile":"スタッフと施設",
+  // in a match: Skip to Full Time (25 Dec 2026)
+  "Skip to Full Time":"試合終了まで進む",
+  "Press Again to Skip":"もう一度押してスキップ",
+  "Tap Again to Skip":"もう一度タップでスキップ",
+  "{0} Now. The Result Stands":"現在 {0}。結果は確定します",
+  "Playing On":"試合進行中",
 };
 /* ---------- each union's For Grown-Ups ----------
    The union (Settings, src/lang.js) shows its own rules on For Grown-Ups: when contact starts, the heading over the contact Skill Games and
@@ -18016,6 +18040,16 @@ const knockLv = k => (KNOCK.on ? KNOCK : KNOCK_OFF)[k];
 const CALLS = { on:true, call:true, life:0.9, hold:1.0, flash:0.4, beat:80, colour:true, fire:true, lbGap:1.0, release:1.5, fit:true, kicks:true };
 // CALLS_TUNE
 const CALLS_OFF = { call:false, life:0, hold:0, flash:0, beat:0, colour:false, fire:false, lbGap:0, release:0, fit:false, kicks:false };   // b4a25d5's
+/* How often a man near a pass takes it (the owner, 25 Dec 2026, after a game: "There's quite a lot of interceptions in the game I just
+   played."). `share` times every chance in updateBallAir (src/ball.js), a person's side's and the computer's, at every level (Kids to
+   International, cups, club and nation matches, Two Player, AI v AI), so the odds keep their order and about half as many passes are
+   picked off, both ways. A person's side keeps a little more of its own: it picks off twice what the computer does, so the same cut for
+   both took more from it than it gave, and the computer scored more. Never in Skill Games, which keep the odds they were made with. It
+   draws nothing: PICKS off plays exactly as before it. Block's Intercepted, won in the close-up, is your own timing and is not cut.
+   Measured: README.md, Possession calls. */
+const PICKS = { on:true, share:{ person:0.52, cpu:0.42 } };
+// PICKS_TUNE
+const pickShare = t => (PICKS.on && !practice ? PICKS.share[cpuSide(t) ? 'cpu' : 'person'] : 1);   // t: the side of the man who would take it
 const callsLv = k => (CALLS.on ? CALLS : CALLS_OFF)[k];
 const callCol = t => (callsLv('colour') ? t : null);       // a banner's side: its colour, or the old yellow
 const OFF_MARGIN = 0.5;                                    // metres in front of the line before a man is offside: the kick's onside margin (kickBall)
@@ -18388,7 +18422,7 @@ function updateBallAir(dt) {
       if (hyp(q.x-b.x, q.y-b.y) < 1.1 && b.z < 2.3) {         // 2.3m: as high as he can take it (an ordinary pass's arc stays under it: PASS_LEN.top, src/passing.js)
         f.rolled.add(q);
         const pI = ringed(q) ? 0.4 : (cpuSide(q.team) ? diffOf(q.team).cpuIntercept : M.two ? DIFF[levelOf(f.team)].cpuIntercept : 0.18);   // an AI interceptor in two player reads at the passer's level, as the CPU does against a human
-        if (rnd() < pI) { catchBall(q, 'intercept'); return; }
+        if (rnd() < pI*pickShare(q.team)) { catchBall(q, 'intercept'); return; }   // about half as often since 25 Dec 2026 (PICKS, src/calls.js)
       }
     }
     if (u >= 1) resolvePass();
@@ -19167,7 +19201,7 @@ function endHalf() {
     sfx('long');
     if (M.hc && typeof hcLiveMark === 'function') hcLiveMark(0.5);   // a Head Coach Test's checkpoint at half time: half of it gone, whatever the last play's length (src/coach.js)
     if (M.headless) { secondHalf(); return; }
-    M.phase = 'break'; showBreak('half');
+    M.phase = 'break'; showBreak('half'); dayReelPlay();   // the tries so far, by themselves (src/ui-replay.js)
   } else if (M.half === 2 && goldenOn() && M.score[0] === M.score[1]) {
     sfx('long');
     startGolden();                                         // level: sudden death, straight from the hooter
@@ -27494,16 +27528,17 @@ function lockerMatch() {
   lockerFrom();
   const me = lockerSide(), op = 1 - me, S = M.stats, k = M.lk || { drops:[0, 0], hits:[0, 0], ht:null };
   matchBests(me,k);
-  const won = M.score[me] > M.score[op];
+  const mine = M.skipped || { tries:M.tries[me], goals:S.conv.made[me] + S.pen.made[me], hits:S['dom' + me] || 0, fires:S['fire' + me] || 0 };   // skipped to full time: only what you had done yourself (src/skip-time.js)
+  const won = !M.skipped && M.score[me] > M.score[op];     // and no feat that needs the result, which the computer finished
   const done = {
-    hat: M.tries[me] >= 3,
-    sharp: S.conv.made[me] + S.pen.made[me] + k.drops[me] >= 3,   // conversions, penalty goals and drop goals
-    hit: (S['dom' + me] || 0) + k.hits[me] >= 3,                  // Big Hits in open play and in a Tackle duel
+    hat: mine.tries >= 3,
+    sharp: mine.goals + k.drops[me] >= 3,   // conversions, penalty goals and drop goals
+    hit: mine.hits + k.hits[me] >= 3,                  // Big Hits in open play and in a Tackle duel
     clean: won && M.tries[op] === 0,
     golden: won && !!M.golden,
     comeback: won && !!k.ht && k.ht[me] < k.ht[op],
     drop: k.drops[me] >= 1,
-    fire: (S['fire' + me] || 0) >= 2,
+    fire: mine.fires >= 2,
   };
   const ids = Object.keys(done).filter(id => done[id]);
   for (const id of ids) lockerAdd(id);
@@ -27518,6 +27553,7 @@ function lockerEvent(id) {
   const f = LOCKER_EVENTS[id];
   if (f) { lockerHeard.push(id); if (lockerHeard.length > 20) lockerHeard.shift(); }
   if (!f || practice) return false;
+  if (M && M.skipped && !M.skipped.ahead) return false;    // skipped to full time without the lead: the computer won it (src/skip-time.js)
   if (M && M.arcade && !M.demo && !M.auto) { lockerFrom(); const ev = M.lockerEv || (M.lockerEv = []); if (ev.includes(f)) return false; ev.push(f); }   // once a match for one medal
   lockerAdd(f);
   save();
@@ -27690,19 +27726,19 @@ function measureCarry(p,x){
 }
 function matchBests(me,k){
   const before=ACH.filter(a=>!earned(a)),them=1-me;
-  const personal=M.careerPro && M.careerDeeds;
+  const personal=M.careerPro && M.careerDeeds,skipped=M.skipped;   // skipped to full time: your own part of it, and no record that needs the result (src/skip-time.js)
   personalBest('carry',M.longestRun);
-  personalBest('tries',personal?personal.tries:M.tries[me]);
-  personalBest('tackles',personal?personal.tackles:M.stats.tk?.made?.[me]);
+  personalBest('tries',personal?personal.tries:skipped?skipped.tries:M.tries[me]);
+  personalBest('tackles',personal?personal.tackles:skipped?skipped.tackles:M.stats.tk?.made?.[me]);
   if(M.career){
     careerBests(career);
     if([1,3].includes(M.careerP?.n) && M.careerDeeds?.tries>=3)personalBest('secret1',1);
   }
-  if(M.score[me]===M.score[them]){
+  if(!skipped && M.score[me]===M.score[them]){
     if(M.score[me]===0)personalBest('secret2',1);
     if(M.score[me]===7)personalBest('secret3',1);
   }
-  if(M.score[me]===3 && M.score[them]===0 && k.drops[me]===1)personalBest('secret4',1);
+  if(!skipped && M.score[me]===3 && M.score[them]===0 && k.drops[me]===1)personalBest('secret4',1);
   M.newAwards=before.filter(earned);
 }
 function awardPanel(el){
@@ -33789,7 +33825,7 @@ function selectedReplayEnd() {
    observers decides a result or advances the match clock. */
 function selectedPlayCue(id) {
   const d = dayCurrent();
-  if (d && !d.intro && !d.watch && !M.auto && !M.over && !M.paused && !M.tut &&
+  if (d && !d.intro && !d.watch && !M.skip && !M.auto && !M.over && !M.paused && !M.tut &&
       !document.hidden && settings.commentary && settings.sound) selectedCue(id);
 }
 function selectedRuckOut(s) {
@@ -34049,7 +34085,7 @@ let dayState = null, dayPack = null;
 // Lines heard only once per fixture can still vary across a rematch.
 // Keep this on the page, never in a saved game or the simulation's RNG.
 const dayRematch = {welcome:0,dry:0,rain:0,night:0,close:0};
-const dayCurrent = () => dayState && dayState.match === M && !practice && !M.demo && !M.headless ? dayState : null;
+const dayCurrent = () => dayState && dayState.match === M && !practice && !M.demo && (!M.headless || M.skip) ? dayState : null;   // M.skip: Skip to Full Time plays on out of sight, and its tries are still filmed (src/skip-time.js)
 const dayIntroOn = () => !!(dayCurrent() && dayState.intro > 0 && !M.paused);
 
 function matchConditions() {
@@ -34085,6 +34121,7 @@ function daySkipIntro() {
   document.body?.classList?.remove('md-intro');
 }
 function matchdayPause() {
+  if (dayState?.watch?.live) dayStopReplay();              // a try being replayed: the pause ends it, and Resume goes to the conversion
   daySkipIntro(); daySilence();
   if (dayState) dayState.lastCall = Math.max(dayState.lastCall, dayState.now - DAY_TUNE.callGap + 0.65);
 }
@@ -34261,7 +34298,7 @@ function dayCaption(id,d,said) {   // said: the line already in the game's langu
 }
 function matchdayEvent(kind, team = 0) {
   const d = dayCurrent();
-  if (!d || M.paused || M.tut || document.hidden) return;
+  if (!d || M.skip || M.paused || M.tut || document.hidden) return;
   let id = kind, delay = 0, priority = 1;
   const margin = Math.abs(M.score[0] - M.score[1]);
   if (kind === 'try') {
@@ -36490,10 +36527,14 @@ function g3Show(box, o) {
     return true;
   } catch (e) { return g3Fail(e); }
 }
-/* Highlights. Keep four seconds of open play and at most four finishes on the matchday
+/* Highlights. Keep four seconds of open play and every try of the match (DAY_REEL) on the matchday
    director. No screen recording, sound, save data or simulation rewind. A frame contains
    the ball and eight floats per runner, indexed by the match's fixed player order. */
 const DAY_FILM = { hz:15, count:60, stride:8 };
+/* The owner, 25 Dec 2026: "all tries at half time and full time". Until then the reel held the best four clips of any kind. Every filmed
+   try stays now (up to `tries`, about 30 KB each, the oldest going first), and beside them the best `others`, goals and cover tackles. */
+const DAY_REEL = { tries:24, others:3 };
+const dayIsTry = c => !c.kick && !c.tackle;
 
 function dayRecord(dt) {
   const d = dayCurrent();
@@ -36554,7 +36595,7 @@ function dayScoreReplay(team) {
   const d = dayCurrent();
   if (!d) return;
   const take = d.rolling;
-  d.lastTry = d.rolling = null;
+  d.lastTry = d.rolling = d.tryDue = null;
   if (!take || M.phase !== 'play' || M.cut || !take.frames.length) return;
   const frames = take.frames;
   // The scoring step runs before this display frame's clock. Capture the carrier now,
@@ -36567,6 +36608,7 @@ function dayScoreReplay(team) {
   d.lastTry.number = M.tries[0]+M.tries[1];
   d.lastTry.booth = boothTryRead(frames,team);
   dayChooseHighlight(d, d.lastTry);
+  if (settings.presentation && isHuman(team)) d.tryDue = d.lastTry;   // your own try, either player's in Two Player: replayed before the conversion (dayTryDue, src/ui-replay.js)
 }
 
 function dayFieldShot(take, team) {
@@ -36663,22 +36705,12 @@ function dayGoalReplay(g) {
 }
 
 function dayStoreHighlight(d,shot) {
-  // Always offer the latest eligible try. Keep the best three others in order,
-  // with a preference for both sides appearing. On a tie retire the oldest.
   const reel = d.reel ||= [];
   reel.push(shot);
-  if (reel.length > 4) {
-    let drop = 0, min = Infinity, latest;
-    for (const clip of reel) if (!clip.kick && !clip.tackle) latest = clip;
-    for (let i=0; i<reel.length; i++) {
-      const clip = reel[i];
-      if (clip === latest) continue;
-      const only = !reel.some(s => s !== clip && (s.credit ?? s.team) === (clip.credit ?? clip.team));
-      const rank = clip.rank + (only ? 4 : 0);
-      if (rank < min) { min = rank; drop = i; }
-    }
-    reel.splice(drop,1);
-  }
+  if (reel.filter(dayIsTry).length > DAY_REEL.tries) reel.splice(reel.findIndex(dayIsTry),1);
+  const rest = reel.filter(c => !dayIsTry(c));
+  if (rest.length > DAY_REEL.others)                       // the least of the others goes, the oldest on a tie
+    reel.splice(reel.indexOf(rest.reduce((low,c) => c.rank < low.rank ? c : low)),1);
   d.reelAt = reel.length-1;
 }
 
@@ -36712,8 +36744,9 @@ function dayChosenTake() {
   return d?.reel && M.phase === 'break' ? d.reel[d.watch?.at ?? d.reelAt] : d?.lastTry;
 }
 const dayReplayReady = () => !!dayChosenTake();
-function dayReplayDuration(shot = dayChosenTake()) {
+function dayReplayDuration(shot = dayChosenTake(), live = false) {
   if (!shot) return 0;
+  if (live) return clamp(shot.span*1.25, 1.6, 5);          // before the conversion, a little brisker and with no commentary of its own
   const normal = clamp(shot.span*1.5, 1.6, 6);
   if (!shot.booth || !settings.sound || !settings.commentary) return normal;
   const pair = typeof selectedDuration === 'function' && selectedDuration(shot.booth);
@@ -36987,7 +37020,15 @@ function dayScene(shot, cam, t, index, sub) {
   return true;
 }
 /* The break stays open behind the replay. No result is recorded twice and no
-   live input or match time passes while the camera is running. */
+   live input or match time passes while the camera is running.
+   Two of them start by themselves (the owner, 25 Dec 2026: "when scoring a try, that should play the replay there and then, with the option to
+   skip"; "at the end of half, end of game, it should automatically just play the highlights and again give the option to skip"; "all tries"):
+   - live: your own try, a moment after it is given and before its conversion (dayTryDue, from the frame loop). The world holds.
+   - auto: at half time and full time every filmed try of both sides so far, in order, then the screen (dayReelPlay). At full time that is
+     the whole match, not the second half alone: he asked for all of them. No tries, or none filmed: straight to the screen.
+   Neither plays in Practice, Skill Games, the demo or AI v AI (dayCurrent), nor after Skip to Full Time (src/skip-time.js). Skip ends the
+   lot. In the first `grace` seconds a key or a controller's button is one still being pressed from the play, and does not skip. */
+const DAY_SHOW = { at:0.7, after:0.1, grace:0.4 };         // at, after: match seconds left of the try's moment (1.9, scoreTry) when its replay starts, and when it hands back
 const dayWatching = () => !!dayCurrent()?.watch;
 // A clip keeps its words in English (try-replay.js, booth-replays.js); they are put into the language here, as they are shown.
 const dayClipPeriod = c => c.period === 'ET' ? T_('ET##extra time, short') : /^H\d$/.test(c.period) ? T_('H{0}##half of the match, short: H1, H2', c.period.slice(1)) : c.period;
@@ -37013,14 +37054,43 @@ function dayStartReplay(all = false) {
   const d = dayCurrent();
   if (dayWatching() || !d?.reel?.length || M.phase !== 'break' || $('m-break').hidden) return;
   daySilence();
-  const at = all ? 0 : d.reelAt;
-  d.watch = { t:0, at, all, length:dayReplayDuration(d.reel[at]), pad:!!focusEl };
+  dayShowReplay({ list:all ? d.reel.map((c,i) => i) : [d.reelAt], all });
+}
+function dayShowReplay(watch) {                            // list: the clips to show, by their place in the reel
+  const d = dayCurrent(), at = watch.list[0];
+  d.watch = { t:0, n:0, at, pad:!!focusEl, ...watch, length:dayReplayDuration(d.reel[at],watch.live) };
   setFocus(null);
-  $('m-break').inert = true;
+  if (!watch.live) $('m-break').inert = true;
   document.body?.classList?.add('md-watching');
   const close = $('md-replay-close');
+  close.textContent = watch.live || watch.auto ? T_('Skip') : T_('Back to score');
   close.hidden = false;
   close.focus?.({preventScroll:true});
+}
+function dayReelPlay() {                                   // half time or full time has just come up (endHalf, finishMatch)
+  const d = dayCurrent();
+  if (!d || dayWatching() || !settings.presentation || M.phase !== 'break' || $('m-break').hidden || document.hidden) return false;
+  const list = (d.reel || []).flatMap((c,i) => dayIsTry(c) ? [i] : []);
+  if (!list.length) return false;
+  daySilence();                                            // the half's own call waits for the screen (dayStopReplay)
+  dayShowReplay({ list, all:true, auto:true });
+  return true;
+}
+function dayTryDue() {                                     // your try's replay, once its moment has been seen
+  const d = dayCurrent(), clip = d?.tryDue, s = M?.set;
+  if (!clip) return false;
+  if (M.phase !== 'set' || s?.kind !== 'try' || clip !== d.lastTry) { d.tryDue = null; return false; }
+  if (s.t > DAY_SHOW.at || M.paused || M.tut || document.hidden) return false;
+  d.tryDue = null;
+  const at = d.reel.indexOf(clip);
+  if (at < 0) return false;
+  dayShowReplay({ list:[at], live:true });                 // the commentary on the try goes on over it
+  return true;
+}
+function daySkipReplay() {                                 // a key or a controller's button
+  const w = dayState?.watch;
+  if (w && (w.live || w.auto) && w.t < DAY_SHOW.grace) return;
+  dayStopReplay();
 }
 function dayStopReplay() {
   const shot = dayState?.watch;
@@ -37030,8 +37100,15 @@ function dayStopReplay() {
   r3Rest();
   document.body?.classList?.remove('md-watching');
   $('md-replay-close').hidden = true;
+  if (shot.live) {                                         // back to the try, and on to its conversion
+    for (const inp of inputs) { inp.aPressed = inp.bPressed = inp.cPressed = false; inp.flick = 0; inp.pk = inp.gest = null; }   // the press that skipped it is no pass
+    if (M?.set?.kind === 'try') M.set.t = Math.min(M.set.t,DAY_SHOW.after);
+    return;
+  }
   $('m-break').inert = false;
+  if (typeof tapUp === 'function') tapUp($('m-break'));     // the screen is new under the finger: a second tap on Skip never presses Second Half (src/career-life.js)
   if (!$('m-break').hidden && dayCurrent()) {
+    if (shot.auto) { matchdayEvent(breakKind); if (!shot.pad && lastPress === 'key') $('br-go').focus?.({preventScroll:true}); return; }   // the reel held the half's call back
     const origin = $(shot.all ? 'br-reel-all' : 'br-replay');
     if (shot.pad) setFocus(origin);
     else origin.focus?.({preventScroll:true});
@@ -37039,7 +37116,7 @@ function dayStopReplay() {
 }
 function dayWatchFrame(dt) {
   const d = dayCurrent(), shot = d?.watch;
-  if (!shot || M.phase !== 'break' || $('m-break').hidden) { dayStopReplay(); return; }
+  if (!shot || (shot.live ? M.phase !== 'set' : M.phase !== 'break' || $('m-break').hidden)) { dayStopReplay(); return; }
   const progress = clamp(shot.t/shot.length,0,1);
   const clip = d.reel[shot.at];
   if (!dayDrawReplay(progress,clip)) { dayStopReplay(); return; }
@@ -37047,7 +37124,7 @@ function dayWatchFrame(dt) {
     shot.started = true;
     // Two recorded exchanges refer to male players. Use the actual fixture.
     const eligible = !['35','36'].includes(clip.booth) || M.nat.every(t => teamSide(t) === 0);
-    if (eligible && clip.booth && settings.sound && settings.commentary && typeof selectedReplay === 'function') {
+    if (eligible && !shot.live && clip.booth && settings.sound && settings.commentary && typeof selectedReplay === 'function') {
       shot.voice = clip.booth;
       selectedReplay(clip.booth);
     }
@@ -37056,33 +37133,35 @@ function dayWatchFrame(dt) {
   const x = Math.max(w*0.07,30), y = h*0.055;
   ctx.save();
   ctx.setTransform(V.dpr,0,0,V.dpr,0,0);
-  ctx.fillStyle = '#071715e8'; ctx.fillRect(x,y,9.1*s,1.85*s);
-  ctx.fillStyle = '#ffcf3d'; ctx.fillRect(x,y,5.1*s,1.85*s);
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  // the yellow tab says Highlights in the reel that plays itself, and is as wide as that word needs; Replay's is as it always was
   ctx.font = '700 '+s+'px "Atkinson Hyperlegible",sans-serif';
-  ctx.fillStyle = '#0a1c19'; ctx.fillText(T_('REPLAY'),x+2.55*s,y+0.94*s,4.3*s);
-  ctx.fillStyle = '#fff9e9'; ctx.fillText(M.nat[clip.credit ?? clip.team].id,x+7.1*s,y+0.94*s,3.2*s);
-  const timed = d.reel.length > 1 || clip.kick || clip.tackle;
+  const word = shot.auto ? T_('Highlights').toLocaleUpperCase() : T_('REPLAY');
+  const tab = shot.auto ? clamp((ctx.measureText(word)?.width || 0)+1.2*s,5.1*s,9*s) : 5.1*s, team = x+tab;
+  ctx.fillStyle = '#071715e8'; ctx.fillRect(x,y,tab+4*s,1.85*s);
+  ctx.fillStyle = '#ffcf3d'; ctx.fillRect(x,y,tab,1.85*s);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#0a1c19'; ctx.fillText(word,x+tab/2,y+0.94*s,tab-0.8*s);
+  ctx.fillStyle = '#fff9e9'; ctx.fillText(M.nat[clip.credit ?? clip.team].id,team+2*s,y+0.94*s,3.2*s);
+  const timed = d.reel.length > 1 || clip.kick || clip.tackle, after = team+(timed ? 11.2 : 4)*s;
   if (timed) {
-    ctx.fillStyle = '#071715e8'; ctx.fillRect(x+9.1*s,y,7.2*s,1.85*s);
-    ctx.fillStyle = '#fff9e9'; ctx.fillText(dayClipPeriod(clip)+'  '+clip.clock,x+12.7*s,y+0.94*s,6.5*s);
+    ctx.fillStyle = '#071715e8'; ctx.fillRect(team+4*s,y,7.2*s,1.85*s);
+    ctx.fillStyle = '#fff9e9'; ctx.fillText(dayClipPeriod(clip)+'  '+clip.clock,team+7.6*s,y+0.94*s,6.5*s);
   }
-  if (clip.detail && w >= 28*s) {
-    const left = x+(timed ? 16.3 : 9.1)*s;
-    ctx.fillStyle = '#071715e8'; ctx.fillRect(left,y,8.5*s,1.85*s);
-    ctx.fillStyle = '#ffcf3d'; ctx.fillText(dayClipDetail(clip),left+4.25*s,y+0.94*s,7.8*s);
+  if (clip.detail && w >= after+8.5*s) {
+    ctx.fillStyle = '#071715e8'; ctx.fillRect(after,y,8.5*s,1.85*s);
+    ctx.fillStyle = '#ffcf3d'; ctx.fillText(dayClipDetail(clip),after+4.25*s,y+0.94*s,7.8*s);
   }
-  const count = shot.all ? d.reel.length : 1, cell = w/count;
+  const count = shot.list.length, cell = w/count;
   for (let i=0; i<count; i++) {
-    const line = cell-(count > 1 ? 3 : 0), pos = shot.all ? shot.at : 0;
+    const line = cell-(count > 1 ? 3 : 0), pos = shot.n;
     ctx.fillStyle = '#ffffff40'; ctx.fillRect(i*cell,h-4,line,4);
     ctx.fillStyle = '#ffcf3d'; ctx.fillRect(i*cell,h-4,line*(i < pos ? 1 : i === pos ? progress : 0),4);
   }
   ctx.restore();
   if (shot.t >= shot.length) {
-    if (shot.all && shot.at+1 < count) {
+    if (shot.n+1 < count) {
       boothClipEnd(shot);
-      shot.at++; shot.t = 0; shot.cheer = false;
+      shot.at = shot.list[++shot.n]; shot.t = 0; shot.cheer = false;
       shot.length = dayReplayDuration(d.reel[shot.at]);
     } else dayStopReplay();
     return;
@@ -37102,7 +37181,7 @@ $('br-replay').addEventListener('keydown', e => {
 $('br-reel-all').addEventListener('click', () => dayStartReplay(true));
 $('br-reel-prev').addEventListener('click', () => dayReelMenu(-1));
 $('br-reel-next').addEventListener('click', () => dayReelMenu(1));
-$('md-replay-close').addEventListener('click', dayStopReplay);
+$('md-replay-close').addEventListener('click', () => dayStopReplay());
 /* Pre-match team graphic. Same shirts as the match, including an away strip
    chosen to resolve a clash. Solids and kit patterns are cached for the reveal. */
 function dayShirt(kit) {
@@ -37664,7 +37743,7 @@ function onKey(e, down) {
   if (down && typeof dayWatching === 'function' && dayWatching()) {
     if (['Enter','Space','Escape','KeyP','Tab'].includes(code)) {
       e.preventDefault?.();
-      if (!e.repeat && code !== 'Tab') dayStopReplay();
+      if (!e.repeat && code !== 'Tab') daySkipReplay();
     }
     return;
   }
@@ -37765,7 +37844,7 @@ function pollPads() {
       if (now) { setDev('pad'); if (playing()) P.used = true; }
       // on a menu or a card a rise navigates, and a release still reaches the slot: a button let go there can't stay held into play
       if (now && watching) {
-        if (i === BMAP.big || i === BMAP.small || i === BMAP.start) dayStopReplay();
+        if (i === BMAP.big || i === BMAP.small || i === BMAP.start) daySkipReplay();
         continue;
       }
       if (now && opening) {
@@ -39070,7 +39149,7 @@ function showBreak(kind) {
   $('m-break').hidden = false;
 }
 function finishMatch() {
-  if (!M.two && !practice && settings.finished < 99) { settings.finished++; save(); }   // one player's own matches, played right through: quitting doesn't count (the Your Ball sign, ui-match.js)
+  if (!M.two && !practice && !M.skipped && settings.finished < 99) { settings.finished++; save(); }   // one player's own matches, played right through: quitting doesn't count (the Your Ball sign, ui-match.js)
   if (M.champ && champ) { const was = champ.round; recordChampResult(); if (champ.round > was && typeof cupTripleAfter === 'function') cupTripleAfter(champ); }   // a Triple Crown completed by this result tells the Locker (src/cups.js)
   if (M.cup && !M.career && !M.hc && cup && typeof cupRecordMatch === 'function') cupRecordMatch();   // a cup in Championship mode (src/ui-cups.js)
   if (M.career) careerRecordResult();
@@ -39079,6 +39158,7 @@ function finishMatch() {
   formMatch();                                              // the games played as My Team, for the home's box (src/persistence.js)
   lockerMatch();                                            // the Locker: the feats done this match, and a Championship won (src/locker.js)
   showBreak('full');
+  if (!M.skipped) dayReelPlay();                            // every try of the match, by themselves (src/ui-replay.js); after Skip to Full Time only if asked for
 }
 $('br-go').addEventListener('click', () => {
   $('m-break').hidden = true;
@@ -39113,11 +39193,12 @@ function pause() {
   if (typeof hcWatchHold === 'function' && hcWatchHold()) return;   // Head Coach's Watch has its own Pause, and stops by it (src/ui-coach-watch.js)
   if (demoOn()) { demoStop(); return; }                    // Watch How has no pause card: a hidden app, a lost focus or a turned phone ends it on the ready card, so nothing can stay held or paused
   if (practice && (practice.done || practice.ready)) return;
-  if (!playing() || M.over || M.phase === 'break') return;
+  if (!playing() || M.over || M.phase === 'break' || M.skip) return;
   matchdayPause();
   M.paused = true;
   $('pz-score').textContent = practice ? T_(practice.name) : sideName(M.nat[0]) + ' ' + M.score[0] + '\u00a0–\u2060\u00a0' + M.score[1] + ' ' + sideName(M.nat[1]);   // the score never splits across lines (the joiner stops a break after the dash); a drill has no score, so its name
   $('pz-quit').textContent = practice ? practiceBackText() : T_('Quit Match'); quitArmed = false;   // a drill goes back to where it came from (practice.js)
+  skipOffer();                                             // Skip to Full Time beside it, against the computer (src/skip-time.js)
   if (two.lost && two.lost.length) seatLost(two.lost[0]); else $('pz-seat').hidden = true;
   renderHintSwitches();
   syncAudioControls();
@@ -39155,7 +39236,7 @@ let quitArmed = false;
 $('b-pause').addEventListener('click', pause);
 $('pz-resume').addEventListener('click', resume);
 $('pz-quit').addEventListener('click', () => {
-  if (!quitArmed) { quitArmed = true; confirmArm(); $('pz-quit').textContent = isDesk() ? (practice ? T_('Press Again to Leave') : M.hc ? T_('Press Again to Finish Without You') : T_('Press Again to Quit')) : practice ? T_('Tap Again to Leave') : M.hc ? T_('Tap Again to Finish Without You') : T_('Tap Again to Quit'); return; }   // a Head Coach Test is not thrown away by a quit: it is played on to its end without you, from the score as it stands (src/coach.js hcResolveLive), and the second press says so
+  if (!quitArmed) { quitArmed = true; skipDisarm(); confirmArm(); $('pz-quit').textContent = isDesk() ? (practice ? T_('Press Again to Leave') : M.hc ? T_('Press Again to Finish Without You') : T_('Press Again to Quit')) : practice ? T_('Tap Again to Leave') : M.hc ? T_('Tap Again to Finish Without You') : T_('Tap Again to Quit'); return; }   // a Head Coach Test is not thrown away by a quit: it is played on to its end without you, from the score as it stands (src/coach.js hcResolveLive), and the second press says so
   if (confirmSoon()) return;
   if (practice) practiceChoose(true); else exitMatch();   // a drill: Back to Skill Games, or Back to Career for a caller (which hears it as a quit); a duel's Leave Duel, asked here already
 });
@@ -41514,6 +41595,109 @@ $('hub-reset').addEventListener('click', () => {
   archiveChampionship(champ); champ = null; save(); goHome();
 });
 
+/* ---------- Skip to Full Time ----------
+   The owner, 25 Dec 2026: "in the pause menu you should be able to skip ahead there as well. So for example, I'm playing, okay, I'm well
+   ahead, let's just skip the rest of the game, whatever the result is, and continue."
+   On the pause card of every match against the computer: Quick Match, the Championship, the cups, a career, a Head Coach Test or a club's
+   game you are playing. Never in Two Player, Skill Games, or while a tutorial card is up. It asks once, with the score now and that the
+   result stands, as Quit does (CONFIRM, src/ui-menus.js).
+   Then the match's own engine plays out what is left, both sides run by the computer on the computer's terms, as AI v AI is fair (cpuSide,
+   src/match.js), at the level it was being played at. A close-up open at the time is settled as the computer settles its own. It runs in
+   slices of a frame (SKIP.slice), a card showing the score and the clock as they go, so a slow phone never stands still without a word.
+   Full time is then the match's own (finishMatch): the table, the cup, the career's fixture and the squad's form have it as a match
+   played, and the reel has every try, but it does not play by itself (dayReelPlay).
+   Nothing personal comes of the computer's play. What you had done yourself by then counts, and nothing after it:
+   - the records and the medals for a match's feats are read from M.skipped, taken as the skip begins (matchBests, lockerMatch);
+   - the ones that need the result (Clean Sheet, Comeback, the Golden Try, a 0-0 or a 7-7) are not given;
+   - a competition's medal (lockerEvent) is given only if you were ahead when you skipped, as then the lead was yours;
+   - your career player's tries, tackles, goals, passes and metres stop there, and so do the skills they earn;
+   - the Kids level does not move (kidsAdapt), and it is not a match finished for the Your Ball sign. */
+const SKIP = { slice:12, least:700, chunk:20 };            // ms of play worked out a frame; the least time the card is up, so it is read and never a flash; steps between two looks at the clock
+let skipArmed = false, skipRun = null;
+const skipOn = () => !!(playing() && !practice && !M.two && !M.auto && !M.over && !M.tut && !M.skip && M.side.some(s => s.human));
+function skipLabel() {
+  $('pz-skip').innerHTML = skipArmed ? esc(isDesk() ? T_('Press Again to Skip') : T_('Tap Again to Skip')) + '<small class="hsub">' + esc(T_('{0} Now. The Result Stands', M.score[0] + '\u00a0–\u00a0' + M.score[1])) + '</small>' : esc(T_('Skip to Full Time'));
+}
+function skipOffer() {                                     // the pause card has come up
+  const on = skipOn();
+  skipArmed = false;
+  $('pz-skip').hidden = !on; $('pz-leave').classList.toggle('one', !on);
+  if (on) skipLabel();
+}
+function skipDisarm() { if (skipArmed) { skipArmed = false; skipLabel(); } }
+function skipSettle() {                                    // whatever the pause stopped, brought back to open play with the computer on both sides
+  if (penCtx) {                                            // the penalty card: the computer's own choice
+    const p = penCtx; penCtx = null; navOnly = null; $('m-pen').hidden = true; M.phase = 'play';
+    cpuPenalty(p.team, p.x, p.y, hyp(oppLine(p.team) - p.x, p.y - 35));
+    return;
+  }
+  const c = M.cut; if (!c) return;
+  const back = fn => { M.cut = null; M.phase = 'play'; fn(); };
+  if (!c.after) {
+    if (c.kind === 'scrum') return back(() => autoScrum({ team:c.feed, x:c.x, y:c.y }));
+    if (c.kind === 'lineout') return back(() => autoLineout({ team:c.team, x:c.x, y:c.y }));
+    if (c.kind === 'goal') {
+      const g = c.g;
+      if (!g.X) { g.cpu ||= cpuKickInputs(g); strikeGoal(g, g.cpu.m, g.cpu.aim); }   // not struck yet
+      if (!g.X.land || g.type !== 'drop') scoreGoal(g);
+      return back(() => g.type === 'drop' ? applyDrop(c) : settleGoal(g));
+    }
+    if (c.kind === 'maul') {
+      c.auto = true;
+      c.base = c.base.map((b, t) => b || (diffOf(t).scrumCpu + (powerOf(t) - 3)*0.06)*(0.75 + rnd()*0.5));   // your pack's shove was your taps (maulNew)
+      for (let n = 0; n < 1200 && !c.after; n++) { c.t += STEP; updateMaul(c, STEP); }
+    } else duelInstant(c);
+  }
+  if (c.after) back(c.after);
+}
+function skipStart() {
+  if (!skipOn() || !M.paused) return false;
+  const me = M.side.findIndex(s => s.human), S = M.stats;
+  M.skipped = { me, ahead:M.score[me] > M.score[1 - me], tries:M.tries[me], goals:S.conv.made[me] + S.pen.made[me], hits:S['dom' + me] || 0, fires:S['fire' + me] || 0, tackles:S.tk.made[me] };
+  skipRun = { M, at:performance.now(), human:M.side.map(s => s.human), role:M.role.slice(), pro:M.careerPro, deeds:M.careerDeeds, life:M.careerLifeStats };
+  skipArmed = false;
+  M.paused = false; $('m-pause').hidden = true; pauseCameraPreview(false);
+  releaseAll(); clearCharge(); clearBanner(); daySilence();
+  for (const s of M.side) { s.human = false; s.pass = null; s.ctrl = s.ctrlPrev = null; }
+  M.role = ['cpu', 'cpu']; M.careerPro = false; M.careerDeeds = M.careerLifeStats = null;
+  M.duelPending = null; M.stop = 0; M.runStart = null;
+  if (dayState) dayState.rolling = dayState.tryDue = null;
+  M.skip = true; M.headless = true;                        // no close-ups, sounds, banners or half-time screen: the engine alone
+  skipSettle();
+  $('sk-score').textContent = $('pz-score').textContent; skipShow();
+  setFocus(null); $('m-skip').hidden = false;
+  return true;
+}
+function skipShow() {
+  const n = M.nat, s = M.score;
+  $('sk-score').textContent = sideName(n[0]) + ' ' + s[0] + '\u00a0–\u2060\u00a0' + s[1] + ' ' + sideName(n[1]);
+  $('sk-clock').textContent = (M.golden ? T_('ET##extra time, short') : T_('H{0}##half of the match, short: H1, H2', M.half)) + ' · ' + fmtClock();
+}
+/* A frame of it, from the game's own loop: true while it has the frame. */
+function skipFrame() {
+  const R = skipRun; if (!R) return false;
+  if (R.M !== M) { skipRun = null; $('m-skip').hidden = true; return false; }
+  const from = performance.now();
+  while (!M.over && performance.now() - from < SKIP.slice) for (let i = 0; i < SKIP.chunk && !M.over; i++) { dayRecord(STEP); update(STEP); }
+  skipShow();
+  if (!M.over || performance.now() - R.at < SKIP.least) return true;
+  skipRun = null;
+  M.side.forEach((s, t) => { s.human = R.human[t]; });
+  M.role = R.role; M.careerPro = R.pro; M.careerDeeds = R.deeds; M.careerLifeStats = R.life;
+  M.headless = M.skip = false; M.tags = []; M.fx = [];
+  $('m-skip').hidden = true;
+  finishMatch();
+  return true;
+}
+$('pz-skip').addEventListener('click', () => {
+  if (!skipOn()) return;
+  if (!skipArmed) {
+    skipArmed = true; confirmArm();
+    if (quitArmed) { quitArmed = false; $('pz-quit').textContent = T_('Quit Match'); }
+    skipLabel(); return;
+  }
+  if (!confirmSoon()) skipStart();
+});
 /* =========================================================
    Silverware in Championship mode (README, Silverware): the World Cup and the Home Nations Tour, chosen on the home's Championship
    (ui-menus.js), and their team screens, the European Cup offered after a European league is won, the cup hub (the stage, your next fixture, Play, the
@@ -43079,7 +43263,7 @@ function kidsNext(r, score, tries, h = 0) {                // the rating after a
   return Math.round(clamp(r + kidsStep(score, tries, h), 0, 1)*1000)/1000;
 }
 function kidsAdapt() {                                     // full time in a Kids match: the rating moves once, and is saved
-  if (!M || !M.kids || M.kidsDone || !M.over || practice || M.auto || M.demo || M.two || M.careerPro) return null;   // a My Player career match: the computer played his side, so it says nothing of the child's level
+  if (!M || !M.kids || M.kidsDone || !M.over || practice || M.auto || M.demo || M.two || M.careerPro || M.skipped) return null;   // skipped to full time (src/skip-time.js), as in a My Player career match: the computer played his side, so it says nothing of the child's level
   const h = isHuman(0) ? 0 : 1;
   M.kidsDone = true;
   settings.kidsR = kidsNext(M.kidsR, M.score, M.tries, h);
@@ -52042,7 +52226,9 @@ function frame(now) {
   pollPads();
   let sized = false;
   if (window.innerWidth !== V.W || window.innerHeight !== V.H || Math.min(dprMax(), window.devicePixelRatio || 1) !== V.dpr) { resize(); sized = true; if (input.stickId === null) restStick(); }
-  if (dayWatching()) { dayWatchFrame(dt); requestAnimationFrame(frame); return; }
+  if (skipFrame()) { acc = 0; requestAnimationFrame(frame); return; }   // Skip to Full Time playing on (src/skip-time.js)
+  dayTryDue();                                              // your own try, just scored: its replay, before the conversion (src/ui-replay.js)
+  if (dayWatching()) { acc = 0; dayWatchFrame(dt); requestAnimationFrame(frame); return; }
   if (s3Hold(dt)) { acc = 0; updateHud(); requestAnimationFrame(frame); return; }   // a stolen ruck shown (src/scenes-3d.js): the world holds, in real time, as it does for the Big Hit below
   if (hwShown()) { hcWatchFrame(dt); requestAnimationFrame(frame); return; }   // Head Coach's Watch (src/ui-coach-watch.js): its own pitch, its own clock
   if (M && M.demo && uprightPhone.matches) { acc = 0; updateHud(); requestAnimationFrame(frame); return; }   // under Turn Your Phone Sideways nobody can see the demo: it waits
@@ -52089,6 +52275,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     maxSpeed, sprintLevel, sprintable, sprintPress, sprintPick, sprintOn, sprintTick, bestChaser, cpuSprintWant, cleanThrough, ahead, gapAhead, offloadTarget, switchTarget, switchUseful, switchPlayer, computeTargets, commitPoint, COVER, drawPos, tag, isHuman, ctrlOf, levelOf, ruckBox, ruckSpot, ruckSet, ruckPlace, ruckJob,
     LONG, PASS_LEN, passLenOn, passReach, passLine, passPlan, passFill, passMax, passSpeedLen, passRoll, ART_ARMS, pickReceiver, pickLong, passAim, shownPass, dummyTo, passOrBlock, doPass, blockSpec, RUNON, PASS_FLIGHT, SUPPORT, openShoulder, shoulderPoint, holdShoulder, runOn, leadPass, runOnTarget, passPace, passSpeed, handleUser, userStep,
     MOVES, setBoost, gestureStep, sideStep, dummyPass, pressure },
+  skip:{ SKIP, on:skipOn, offer:skipOffer, start:skipStart, frame:skipFrame, running:() => !!skipRun },   // src/skip-time.js: Skip to Full Time
   running:{ on:runMoves, now:runNow, hand:runHand, fire:runFire },   // src/running-moves.js
   kick:{ KICK, CAM, toFrame, toWorld, frameVec, makeGoal, goalOf, windNow, makeWind, kickWind, launchOf, posAt, velAt, crossOf, judgeCross, scores, curlOf, clearPower, aimFor, aimAt, bandOf, strikeGoal, cpuKickInputs, gradeOf, verdictOf, layoutOf, kickCam, kickPose, ballAt, kickView, verdictLow, pr, cutTitle, goalLabels,
     dropZone, projectHold, holdSteps, holdLead, kickLabel, rushersOf, rushAt, blockedBy, startDropCut, applyDrop, stopSpot, stageDrop, cpuDrop, cpuDropStrike, cpuDropOffer, kickBall, kickScene, arrowShow },
@@ -52131,7 +52318,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
   space:{ SPACE, on:spaceOn, held:spaceHeld },   // src/space.js
   chase:{ CHASE, CHASE_OFF, lv:chaseLv, start:chaseStart, mul:chaseMul, late:chaseLate, tick:chaseTick, maxSpeed, matchTargets, computeTargets, kickBall, doKick, aiKick, setCarrier, placeBall, restart, edgeHold },   // src/chase.js: the kick chase and the paths tools/chase.mjs stages it through
   knock:{ KNOCK, KNOCK_OFF, lv:knockLv, catchBall, knockOn, commitTackle, resolveContact, updateBallAir, resolvePass, pressure, tag, isHuman, ARCADE },   // src/knock.js: the knock-on levers and the paths they touch
-  calls:{ CALLS, CALLS_OFF, lv:callsLv, possCall, callWon, callLate, canPlay, offsideMan, offMark, releaseOk, kickRing, callInk, bannerInk, contrastOf, CALL_PLATE, fireSay, fireShowing, fireFold, fireOpen, bannerLife, callsTick, callFlash, drawCalls, callPlace, callSpot, bannerBox, catchBall, pickUp, updateBallAir, updateLoose, resolvePass, resolveRuck, offload, looseInContact, doPass, kickBall, tag, heat, edgeLine, matchTargets, say, render, matchMild, scoreTry, restartKick, settleGoal, setRM:v => { RM = !!v; }, rm:() => RM },   // src/calls.js: the possession calls, the interception rules and the paths they touch
+  calls:{ PICKS, pickShare, CALLS, CALLS_OFF, lv:callsLv, possCall, callWon, callLate, canPlay, offsideMan, offMark, releaseOk, kickRing, callInk, bannerInk, contrastOf, CALL_PLATE, fireSay, fireShowing, fireFold, fireOpen, bannerLife, callsTick, callFlash, drawCalls, callPlace, callSpot, bannerBox, catchBall, pickUp, updateBallAir, updateLoose, resolvePass, resolveRuck, offload, looseInContact, doPass, kickBall, tag, heat, edgeLine, matchTargets, say, render, matchMild, scoreTry, restartKick, settleGoal, setRM:v => { RM = !!v; }, rm:() => RM },   // src/calls.js: the possession calls, the interception rules and the paths they touch
   maul:{ MAUL, mate:maulMate, open:maulOpen, can:maulCan, press:maulPress, cpuRate:maulCpuRate, call:maulCall, step:maulStep, form:maulForm, fresh:maulNew, drive:maulDrive, steer:maulSteer, over:maulOver, update:updateMaul, result:maulResult, cues:maulCues, hint:maulHint, geom:maulGeom, draw:drawMaul, forward:maulForward },   // src/maul.js and src/render-maul.js
   picker:{ PICK, paid:pickPaid, PICK_HEMI, PICK_HEMI_SHORT, ladder:pickLadder, ladderOf:pickLadderOf, countries:pickCountries, clubGroups:pickClubGroups, homeLine:pickHomeLine, find:pickFind, state:() => pick, view:s => pickView[s], build:pickBuild, step:pickStep, at:pickAt, group:pickGroupStep, country:pickCountry, set:pickSet, go:pickGo, primary:pickPrimary, ready:pickReady, kickOff:pickKickOff, fav:pickFav, nav:pickNav, press:pickPress, back:pickBack, shoulder:pickShoulder, lift:pickLift, lifted:pickLifted, hint:pickHint, hintState:pickHintState, first:() => DEFAULT_FOCUS['s-teams'](), key:pickKeyDown,
     filter:pickFilter, filterHow:pickFilterHow, lastPress:() => lastPress, touchFirst, fieldMayFocus, filterClose:pickFilterClose, filterShut:pickFilterShut, filterPick:pickFilterPick, filterTap:pickFilterTap, filterSel, filterType:pickFilterType, filterStep, filterNav:pickFilterNav, filterRoot, filterSearch, filterKb:pickFilterKb, filterable:pickFilterable, findWord:pickFindWord, filterState:() => FL, filterFirst:() => DEFAULT_FOCUS['m-filter'](), resize:pickResize, click:pickClick, one:pickOne, who:pickWho, where:pickWhere, panel:pickPanel, fit:pickFit, made:pickMade, league:pickLeague, HEMI:NATION_HEMI, LIST_HOME, URC_HOME, LIST_LOCAL, LEAGUE_SHORT, LIST_GROUP, PICK_RECENT, PICK_FAV, PICK_KEY, PICK_GROUP },   // the team screen (src/ui-menus.js)
@@ -52147,7 +52334,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     venue:dayVenue, groundFor:dayGroundFor, mood:dayGroundMood,
     event:matchdayEvent, candidate:dayReceiver, conditions:matchConditions, tick:matchdayFrame, draw:drawMatchdayIntro,
     record:dayRecord, scoreReplay:dayScoreReplay, replayReady:dayReplayReady, replayDuration:dayReplayDuration, drawReplay:dayDrawReplay,
-    watch:dayStartReplay, watching:dayWatching, stop:dayStopReplay, watchFrame:dayWatchFrame,
+    watch:dayStartReplay, reelPlay:dayReelPlay, tryDue:dayTryDue, skipReplay:daySkipReplay, SHOW:DAY_SHOW, REEL:DAY_REEL,  watching:dayWatching, stop:dayStopReplay, watchFrame:dayWatchFrame,
     skip:daySkipIntro, cue:dayCue, tuning:DAY_TUNE },
   coach:{ HC, W:HC_W, WORLD:HC_WORLD, WORLD_LINES:HC_WORLD_LINES, rivals:hcRivals, worldOf:hcWorldOf, rival:hcRival, worldYear:hcWorldYear, worldNew:hcWorldNew, worldClean:hcWorldClean, academies:hcAcademies, worldLo:hcWorldLo, worldHi:hcWorldHi, KEYS:HC_KEYS, PROFILE:HC_PROFILE, ALT:HC_ALT, FIT_NAMES:HC_FIT_NAMES, WINDOWS:HC_WINDOWS, STAGES:HC_STAGES, SUMMER:HC_SUMMER, TARGET:HC_TARGET, NEWS:HC_NEWS_LINES, EVERY:HC_EVERY,
     POOLS:HC_NAME_POOLS, FROM:HC_NAME_FROM, DENY:HC_NAME_DENY, SPONSOR:HC_NAME_SPONSOR, nameOk:hcNameOk, nameKey:hcNameKey, deny:hcDeny, nameDraw:hcNameDraw, name:hcName, rng:hcRng, row:hcRow, pts:hcPts, cap:hcCap,

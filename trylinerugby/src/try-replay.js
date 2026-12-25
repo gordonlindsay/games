@@ -1,7 +1,11 @@
-/* Highlights. Keep four seconds of open play and at most four finishes on the matchday
+/* Highlights. Keep four seconds of open play and every try of the match (DAY_REEL) on the matchday
    director. No screen recording, sound, save data or simulation rewind. A frame contains
    the ball and eight floats per runner, indexed by the match's fixed player order. */
 const DAY_FILM = { hz:15, count:60, stride:8 };
+/* The owner, 25 Dec 2026: "all tries at half time and full time". Until then the reel held the best four clips of any kind. Every filmed
+   try stays now (up to `tries`, about 30 KB each, the oldest going first), and beside them the best `others`, goals and cover tackles. */
+const DAY_REEL = { tries:24, others:3 };
+const dayIsTry = c => !c.kick && !c.tackle;
 
 function dayRecord(dt) {
   const d = dayCurrent();
@@ -62,7 +66,7 @@ function dayScoreReplay(team) {
   const d = dayCurrent();
   if (!d) return;
   const take = d.rolling;
-  d.lastTry = d.rolling = null;
+  d.lastTry = d.rolling = d.tryDue = null;
   if (!take || M.phase !== 'play' || M.cut || !take.frames.length) return;
   const frames = take.frames;
   // The scoring step runs before this display frame's clock. Capture the carrier now,
@@ -75,6 +79,7 @@ function dayScoreReplay(team) {
   d.lastTry.number = M.tries[0]+M.tries[1];
   d.lastTry.booth = boothTryRead(frames,team);
   dayChooseHighlight(d, d.lastTry);
+  if (settings.presentation && isHuman(team)) d.tryDue = d.lastTry;   // your own try, either player's in Two Player: replayed before the conversion (dayTryDue, src/ui-replay.js)
 }
 
 function dayFieldShot(take, team) {
@@ -171,22 +176,12 @@ function dayGoalReplay(g) {
 }
 
 function dayStoreHighlight(d,shot) {
-  // Always offer the latest eligible try. Keep the best three others in order,
-  // with a preference for both sides appearing. On a tie retire the oldest.
   const reel = d.reel ||= [];
   reel.push(shot);
-  if (reel.length > 4) {
-    let drop = 0, min = Infinity, latest;
-    for (const clip of reel) if (!clip.kick && !clip.tackle) latest = clip;
-    for (let i=0; i<reel.length; i++) {
-      const clip = reel[i];
-      if (clip === latest) continue;
-      const only = !reel.some(s => s !== clip && (s.credit ?? s.team) === (clip.credit ?? clip.team));
-      const rank = clip.rank + (only ? 4 : 0);
-      if (rank < min) { min = rank; drop = i; }
-    }
-    reel.splice(drop,1);
-  }
+  if (reel.filter(dayIsTry).length > DAY_REEL.tries) reel.splice(reel.findIndex(dayIsTry),1);
+  const rest = reel.filter(c => !dayIsTry(c));
+  if (rest.length > DAY_REEL.others)                       // the least of the others goes, the oldest on a tie
+    reel.splice(reel.indexOf(rest.reduce((low,c) => c.rank < low.rank ? c : low)),1);
   d.reelAt = reel.length-1;
 }
 
@@ -220,8 +215,9 @@ function dayChosenTake() {
   return d?.reel && M.phase === 'break' ? d.reel[d.watch?.at ?? d.reelAt] : d?.lastTry;
 }
 const dayReplayReady = () => !!dayChosenTake();
-function dayReplayDuration(shot = dayChosenTake()) {
+function dayReplayDuration(shot = dayChosenTake(), live = false) {
   if (!shot) return 0;
+  if (live) return clamp(shot.span*1.25, 1.6, 5);          // before the conversion, a little brisker and with no commentary of its own
   const normal = clamp(shot.span*1.5, 1.6, 6);
   if (!shot.booth || !settings.sound || !settings.commentary) return normal;
   const pair = typeof selectedDuration === 'function' && selectedDuration(shot.booth);

@@ -815,7 +815,7 @@
   </section>
 </div>
 
-<button id="md-replay-close" type="button" hidden>Back to score</button>
+<button class="btn" id="md-replay-close" type="button" hidden>Back to score</button>
 <button id="md-skip" hidden type="button">Skip intro</button>
 <p id="md-caption" hidden></p>
 <div class="modal" id="m-pause" hidden>
@@ -835,7 +835,15 @@
       <div class="set" id="pz-cam" hidden><span class="lbl">Camera</span><div class="seg" data-key="cam" role="group" aria-label="Camera"><button>Top</button><button>Low</button><button>Mid</button><button>High</button><button data-note="camera: the touchline view">Side</button></div></div>
     </div>
     <p class="pz-cam-note" id="pz-cam-note" hidden>The Camera Changes After This Close-Up</p>
-    <button class="btn warn" id="pz-quit">Quit Match</button>
+    <div class="row2" id="pz-leave"><button class="btn" id="pz-skip" type="button">Skip to Full Time</button><button class="btn warn" id="pz-quit">Quit Match</button></div>
+  </div>
+</div>
+
+<div class="modal" id="m-skip" hidden>
+  <div class="card" role="status">
+    <p class="eyebrow">Playing On</p>
+    <h3 id="sk-score">England 0 – 0 France</h3>
+    <p class="meta" id="sk-clock"></p>
   </div>
 </div>
 

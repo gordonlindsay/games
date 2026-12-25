@@ -667,7 +667,7 @@ function endHalf() {
     sfx('long');
     if (M.hc && typeof hcLiveMark === 'function') hcLiveMark(0.5);   // a Head Coach Test's checkpoint at half time: half of it gone, whatever the last play's length (src/coach.js)
     if (M.headless) { secondHalf(); return; }
-    M.phase = 'break'; showBreak('half');
+    M.phase = 'break'; showBreak('half'); dayReelPlay();   // the tries so far, by themselves (src/ui-replay.js)
   } else if (M.half === 2 && goldenOn() && M.score[0] === M.score[1]) {
     sfx('long');
     startGolden();                                         // level: sudden death, straight from the hooter
