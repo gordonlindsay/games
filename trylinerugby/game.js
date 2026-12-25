@@ -3112,7 +3112,7 @@ LANG_WORDS.fr = {
   "{0} at No. {1}, {2} for the side.":"{0} au n° {1}, {2} pour l’équipe.",
   "Away with the national side this week.":"En équipe nationale cette semaine.",
   // Team talks as a pop-up scene and Watch's live text (the owner, 25 Dec 2026)
-  "A big lead, and some of them think it is won.":"Une large avance, et certains la croient suffisante.",
+  "A big lead, and some of them think it is won.":"Une large avance, et ça se relâche déjà.",
   "Well clear, and the dressing room is loud.":"Loin devant, et le vestiaire est bruyant.",
   "Miles in front. The laughing has started early.":"Très loin devant. Les rires ont commencé trop tôt.",
   "In front, and breathing hard.":"Devant, mais le souffle est court.",
@@ -3135,7 +3135,7 @@ LANG_WORDS.fr = {
   "They ran away with it. The music is on already.":"Un match à sens unique. La musique joue déjà.",
   "A heavy defeat. Nobody looks up.":"Une lourde défaite. Personne ne lève les yeux.",
   "That hurt. Boots hit the floor one by one.":"Ça fait mal. Les crampons tombent un à un.",
-  "Behind at the break, winners at the end.":"Menés à la pause, vainqueurs à la fin.",
+  "Behind at the break, winners at the end.":"Du retard à la pause, la victoire à la fin.",
   "They were beaten at half time. Look at them now.":"Tout semblait perdu à la mi-temps. Et maintenant…",
   "Ahead at the break, and it slipped away.":"Devant à la pause, et le match a filé.",
   "They had it won, and they know it.":"Le match était gagné, et le groupe le sait.",
@@ -3154,6 +3154,30 @@ LANG_WORDS.fr = {
   "“We can be better than that.”":"« On peut faire mieux. »",
   "Take one player aside.":"Prendre un joueur à part.",
   "They nod, drink up and go back out calm.":"Le groupe acquiesce, boit et repart au calme.",
+  "No fuss. Bottles down, and straight back to it.":"Sans bruit. Les gourdes posées, on y retourne.",
+  "Quiet smiles. They know what to do.":"Des sourires discrets. Le plan est clair.",
+  "They were doing that anyway.":"C’était déjà le plan. Rien ne change.",
+  "Half of them are still getting their breath back.":"La moitié du groupe cherche encore son souffle.",
+  "They relax, and a little too much.":"Ça se détend, un peu trop.",
+  "They wanted more from you than that.":"Le groupe attendait plus de toi.",
+  "The noise goes up. Everybody is on their feet.":"Le bruit monte. Tout le monde est debout.",
+  "They go out at a run.":"Le groupe repart au pas de course.",
+  "Some of them lift. Some of them do not.":"Une partie du groupe réagit. L’autre, non.",
+  "They listen, but the legs are tired.":"On t’écoute, mais les jambes sont lourdes.",
+  "They go out wound up, and rushing.":"L’équipe repart à cran, trop pressée.",
+  "All shouting, no plan. They look lost.":"Des cris, pas de plan. Les regards se perdent.",
+  "Jaws set. They mean to show you.":"Mâchoires serrées. Le groupe veut te répondre.",
+  "Silence, then studs on the floor. They are off.":"Un silence, puis le bruit des crampons. C’est reparti.",
+  "They take it, and say nothing.":"Le groupe encaisse, sans un mot.",
+  "A long silence, and nothing after it.":"Un long silence, et rien derrière.",
+  "They think that was unfair.":"Le groupe trouve ça injuste.",
+  "The room shuts down. You have lost a few.":"Le vestiaire se ferme. Une partie ne te suit plus.",
+  "They sit up a little straighter.":"Les dos se redressent un peu.",
+  "Kind words, soon forgotten.":"De belles paroles, vite oubliées.",
+  "It sounds hollow, and they can tell.":"Ça sonne creux, et ça s’entend.",
+  "They agree. Nobody is making excuses.":"Le groupe est d’accord. Aucune excuse.",
+  "Some agree. Some only want to go home.":"Une partie approuve. L’autre veut juste rentrer.",
+  "They wanted a thank you, not a list.":"Le groupe attendait un merci, pas une liste.",
   "They nod. Hard to say if it went in.":"Des hochements de tête. Difficile d’en dire plus.",
   "It falls flat. The edge has gone.":"Ça tombe à plat. L’envie est retombée.",
   "Fists on the door. They cannot wait to get out.":"Des poings sur la porte. Vivement la reprise.",
@@ -3174,7 +3198,7 @@ LANG_WORDS.fr = {
   "{0} looks at the clock.":"{0} regarde l’horloge.",
   "{0} says nothing.":"{0} ne dit rien.",
   "{0} turns away.":"{0} se détourne.",
-  "{0} mutters to the next seat.":"{0} marmonne vers son voisinage.",
+  "{0} mutters to the next seat.":"{0} grommelle dans son coin.",
   "{0} will not meet your eye.":"{0} évite ton regard.",
   "{0} gets it under way.":"{0} donne le coup d’envoi.",
   "{0} kicks off, high and deep.":"{0} engage, haut et loin.",
@@ -3196,7 +3220,7 @@ LANG_WORDS.fr = {
   "The ball spills from {0}.":"Le ballon échappe à {0}.",
   "{0} steals the ball!":"{0} vole le ballon !",
   "{0} wins it back!":"{0} récupère le ballon !",
-  "Turnover! {0} has it.":"Ballon perdu ! {0} le tient.",
+  "Turnover! {0} has it.":"Turnover ! Ballon pour {0}.",
   "{0} kicks for territory.":"{0} tape pour l’occupation.",
   "{0} puts boot to ball.":"{0} joue au pied.",
   "{0} sends it up the field.":"{0} l’expédie loin devant.",
@@ -3206,7 +3230,7 @@ LANG_WORDS.fr = {
   "{0} scores!":"{0} marque !",
   "{0} is over the line!":"{0} franchit la ligne !",
   "{0} gets it down!":"{0} aplatit !",
-  "{0} knocks it over.":"{0} la passe.",
+  "{0} knocks it over.":"{0} réussit son coup de pied.",
   "{0} makes no mistake with the kick.":"{0} ne tremble pas au pied.",
   "Straight between the posts from {0}.":"En plein entre les poteaux, signé {0}.",
   "{0} pulls it wide.":"{0} tire à côté.",
@@ -3232,16 +3256,16 @@ LANG_WORDS.fr = {
   "Their backs look dangerous.":"Leurs arrières sont dangereux.",
   "{0} is paying off.##a plan":"{0} : ça paie.",
   "{0} is working. Stick with it.##a plan":"{0} : ça marche. On continue.",
-  "They have no answer to {0}.##a plan":"{0} : en face, aucune réponse.",
+  "{0} suits us today.##a plan":"{0} : ça nous va bien aujourd’hui.",
   "{0} is not working yet.##a plan":"{0} : ça ne marche pas encore.",
   "{0} is getting us nowhere.##a plan":"{0} : ça ne mène à rien.",
-  "They have worked out {0}.##a plan":"{0} : en face, on a compris.",
+  "{0} does not suit us today.##a plan":"{0} : ça ne nous va pas aujourd’hui.",
   "We are camped in their half.":"On campe dans leur moitié de terrain.",
   "All the play is at their end.":"Tout se joue chez eux.",
   "We have them pinned back.":"On les tient dans leur camp.",
   "We cannot get out of our half.":"On ne sort pas de notre camp.",
   "All the play is at our end.":"Tout se joue chez nous.",
-  "They have us pinned back.":"On est coincés dans notre camp.",
+  "They have us pinned back.":"Impossible de sortir de notre camp.",
   "{0} is having a fine game.":"{0} fait un très bon match.",
   "{0} is everywhere today.":"{0} est partout aujourd’hui.",
   "Get the ball to {0}.":"Il faut donner le ballon à {0}.",
@@ -6143,16 +6167,16 @@ LANG_WORDS.es = {
   "{0} at No. {1}, {2} for the side.":"{0} con el {1}, {2} para el equipo.",
   "Away with the national side this week.":"Con la selección esta semana.",
   // Team talks as a pop-up scene and Watch's live text (the owner, 25 Dec 2026)
-  "A big lead, and some of them think it is won.":"Una gran ventaja, y algunos ya la dan por buena.",
+  "A big lead, and some of them think it is won.":"Una gran ventaja, y hay quien ya la da por buena.",
   "Well clear, and the dressing room is loud.":"Muy por delante, y el vestuario es una fiesta.",
-  "Miles in front. The laughing has started early.":"A kilómetros de distancia. Las risas llegan pronto.",
+  "Miles in front. The laughing has started early.":"Una ventaja enorme. Las risas llegan pronto.",
   "In front, and breathing hard.":"Por delante, y sin aliento.",
   "A lead to look after, and nobody will sit down.":"Una ventaja que cuidar, y nadie se sienta.",
   "Ahead at the break. Is it enough?":"Por delante al descanso. ¿Será suficiente?",
   "All square. It could go either way.":"Empate. Puede caer de cualquier lado.",
   "Nothing in it, and the room has gone quiet.":"Nada los separa, y el vestuario calla.",
-  "Level at the break. They are all looking at you.":"Empate al descanso. Todos te miran.",
-  "Behind, but only just. Every face turns to you.":"Por detrás, pero por poco. Todos te miran.",
+  "Level at the break. They are all looking at you.":"Empate al descanso. Todas las miradas van a ti.",
+  "Behind, but only just. Every face turns to you.":"Por detrás, pero por poco. El grupo entero te mira.",
   "One score in it, and they know it.":"Una jugada de diferencia, y lo saben.",
   "A step behind. Somebody kicks a bottle.":"Un paso por detrás. Alguien patea una botella.",
   "Well behind, and the heads have dropped.":"Muy por detrás, y con la cabeza gacha.",
@@ -6166,8 +6190,8 @@ LANG_WORDS.es = {
   "They ran away with it. The music is on already.":"Una paliza. Ya suena la música.",
   "A heavy defeat. Nobody looks up.":"Una dura derrota. Nadie levanta la vista.",
   "That hurt. Boots hit the floor one by one.":"Eso ha dolido. Las botas caen una a una.",
-  "Behind at the break, winners at the end.":"Por detrás al descanso, ganadores al final.",
-  "They were beaten at half time. Look at them now.":"Al descanso estaba perdido. Míralos ahora.",
+  "Behind at the break, winners at the end.":"Por detrás al descanso, victoria al final.",
+  "They were beaten at half time. Look at them now.":"Al descanso estaba perdido. Y mira ahora.",
   "Ahead at the break, and it slipped away.":"Por delante al descanso, y se ha escapado.",
   "They had it won, and they know it.":"Lo tenían ganado, y lo saben.",
   "Nobody gave you a chance today. You won.":"Nadie apostaba por ti hoy. Has ganado.",
@@ -6178,13 +6202,37 @@ LANG_WORDS.es = {
   "Another win. That makes three.":"Otra victoria. Ya van tres.",
   "Three defeats running. The doubts are in the room.":"Tres derrotas seguidas. Se nota la duda.",
   "Another defeat. That makes three.":"Otra derrota. Ya van tres.",
-  "“More of the same.”":"«Más de lo mismo.»",
+  "“More of the same.”":"«Vamos a seguir así.»",
   "“Heads up. Go and get it.”":"«Cabeza alta. A por ello.»",
   "“I expect more than that.”":"«Espero más que eso.»",
-  "“I liked a lot of that.”":"«Me ha gustado mucho de eso.»",
+  "“I liked a lot of that.”":"«Me ha gustado mucho lo que he visto.»",
   "“We can be better than that.”":"«Podemos hacerlo mejor.»",
-  "Take one player aside.":"Hablar con uno aparte.",
+  "Take one player aside.":"Hablar a solas con alguien.",
   "They nod, drink up and go back out calm.":"Asienten, beben y salen con calma.",
+  "No fuss. Bottles down, and straight back to it.":"Sin alardes. Dejan las botellas y vuelven al campo.",
+  "Quiet smiles. They know what to do.":"Sonrisas tranquilas. Saben lo que hay que hacer.",
+  "They were doing that anyway.":"Ya lo estaban haciendo.",
+  "Half of them are still getting their breath back.":"Medio equipo aún recupera el aliento.",
+  "They relax, and a little too much.":"Se relajan, y un poco de más.",
+  "They wanted more from you than that.":"Esperaban algo más de ti.",
+  "The noise goes up. Everybody is on their feet.":"Sube el ruido. Todo el mundo en pie.",
+  "They go out at a run.":"Salen corriendo al campo.",
+  "Some of them lift. Some of them do not.":"Una parte reacciona. La otra, no.",
+  "They listen, but the legs are tired.":"Escuchan, pero las piernas pesan.",
+  "They go out wound up, and rushing.":"Salen con nervios y con prisas.",
+  "All shouting, no plan. They look lost.":"Muchos gritos y ningún plan. No saben qué hacer.",
+  "Jaws set. They mean to show you.":"Dientes apretados. Te lo van a demostrar.",
+  "Silence, then studs on the floor. They are off.":"Silencio, y luego los tacos en el suelo. Ya salen.",
+  "They take it, and say nothing.":"Lo aceptan y no dicen nada.",
+  "A long silence, and nothing after it.":"Un largo silencio, y nada más.",
+  "They think that was unfair.":"Les parece injusto.",
+  "The room shuts down. You have lost a few.":"El vestuario se cierra. Parte del grupo ya no te sigue.",
+  "They sit up a little straighter.":"Levantan un poco la cabeza.",
+  "Kind words, soon forgotten.":"Buenas palabras, pronto olvidadas.",
+  "It sounds hollow, and they can tell.":"Suena a hueco, y se nota.",
+  "They agree. Nobody is making excuses.":"Están de acuerdo. Nadie pone excusas.",
+  "Some agree. Some only want to go home.":"Hay quien asiente. Hay quien solo quiere irse a casa.",
+  "They wanted a thank you, not a list.":"Querían un gracias, no una lista.",
   "They nod. Hard to say if it went in.":"Asienten. A saber si ha calado.",
   "It falls flat. The edge has gone.":"No cala. Se ha perdido la chispa.",
   "Fists on the door. They cannot wait to get out.":"Puños en la puerta. Están deseando salir.",
@@ -6244,35 +6292,35 @@ LANG_WORDS.es = {
   "{0} misses the kick.":"{0} falla la patada.",
   "It drifts past the post from {0}.":"La patada de {0} pasa junto al palo.",
   "We are on top up front.":"Dominamos delante.",
-  "Our forwards are winning the collisions.":"Nuestros delanteros ganan los choques.",
-  "Their forwards cannot live with ours.":"Sus delanteros no pueden con los nuestros.",
+  "Our forwards are winning the collisions.":"Nuestra delantera gana los choques.",
+  "Their forwards cannot live with ours.":"Su delantera no puede con la nuestra.",
   "We are losing it up front.":"Perdemos la batalla delante.",
-  "Their forwards are bossing ours.":"Sus delanteros mandan sobre los nuestros.",
+  "Their forwards are bossing ours.":"Su delantera manda sobre la nuestra.",
   "Up front we are second best.":"Delante somos inferiores.",
   "Our halves are running the game.":"Nuestra pareja de medios dirige el juego.",
-  "Our halves have time on the ball.":"Nuestros medios tienen tiempo con el balón.",
+  "Our halves have time on the ball.":"Nuestra pareja de medios tiene tiempo con el balón.",
   "We are winning it at half-back.":"Ganamos el duelo de los medios.",
   "Their halves are running the game.":"Su pareja de medios dirige el juego.",
-  "Our halves are under pressure.":"Nuestros medios están bajo presión.",
+  "Our halves are under pressure.":"Nuestra pareja de medios está bajo presión.",
   "We are losing it at half-back.":"Perdemos el duelo de los medios.",
   "There is space out wide, and we are finding it.":"Hay espacio por fuera, y lo encontramos.",
   "We have the beating of them out wide.":"Por fuera les ganamos.",
-  "Our backs look dangerous.":"Nuestros tres cuartos son un peligro.",
+  "Our backs look dangerous.":"Nuestra línea es un peligro.",
   "They are getting round us out wide.":"Nos desbordan por fuera.",
   "We are being beaten out wide.":"Por fuera nos están ganando.",
-  "Their backs look dangerous.":"Sus tres cuartos son un peligro.",
+  "Their backs look dangerous.":"Su línea es un peligro.",
   "{0} is paying off.##a plan":"{0}: está dando fruto.",
   "{0} is working. Stick with it.##a plan":"{0}: funciona. Hay que seguir.",
-  "They have no answer to {0}.##a plan":"{0}: no tienen respuesta.",
+  "{0} suits us today.##a plan":"{0}: hoy nos va bien.",
   "{0} is not working yet.##a plan":"{0}: aún no funciona.",
   "{0} is getting us nowhere.##a plan":"{0}: no nos lleva a nada.",
-  "They have worked out {0}.##a plan":"{0}: ya nos han leído.",
+  "{0} does not suit us today.##a plan":"{0}: hoy no nos va bien.",
   "We are camped in their half.":"Estamos instalados en su campo.",
   "All the play is at their end.":"Todo se juega en su lado.",
-  "We have them pinned back.":"Los tenemos encerrados.",
+  "We have them pinned back.":"No salen de su campo.",
   "We cannot get out of our half.":"No salimos de nuestro campo.",
   "All the play is at our end.":"Todo se juega en nuestro lado.",
-  "They have us pinned back.":"Nos tienen encerrados.",
+  "They have us pinned back.":"No nos dejan salir.",
   "{0} is having a fine game.":"{0} está haciendo un gran partido.",
   "{0} is everywhere today.":"{0} está en todas partes hoy.",
   "Get the ball to {0}.":"Hay que darle el balón a {0}.",
@@ -9180,14 +9228,14 @@ LANG_WORDS.it = {
   "In front, and breathing hard.":"Davanti, ma con il fiato corto.",
   "A lead to look after, and nobody will sit down.":"Un vantaggio da difendere, e nessuno si siede.",
   "Ahead at the break. Is it enough?":"Avanti all’intervallo. Basterà?",
-  "All square. It could go either way.":"Parità. Può andare in ogni modo.",
+  "All square. It could go either way.":"Parità. Può succedere di tutto.",
   "Nothing in it, and the room has gone quiet.":"Nulla li separa, e lo spogliatoio tace.",
-  "Level at the break. They are all looking at you.":"Pari all’intervallo. Tutti guardano te.",
-  "Behind, but only just. Every face turns to you.":"Sotto, ma di poco. Tutti si voltano verso di te.",
+  "Level at the break. They are all looking at you.":"Pari all’intervallo. Gli occhi sono tutti su di te.",
+  "Behind, but only just. Every face turns to you.":"Sotto, ma di poco. Ogni sguardo è su di te.",
   "One score in it, and they know it.":"Basta una marcatura, e lo sanno.",
   "A step behind. Somebody kicks a bottle.":"Un passo indietro. Qualcuno calcia una borraccia.",
   "Well behind, and the heads have dropped.":"Molto indietro, e le teste sono basse.",
-  "It is getting away from them. Nobody speaks.":"La partita sta scappando. Nessuno parla.",
+  "It is getting away from them. Nobody speaks.":"La partita sta sfuggendo. Nessuno parla.",
   "A long way back from here, and they feel it.":"La strada è lunga, e lo sentono tutti.",
   "The game for the title, and you won it.":"La partita per il titolo, e l’hai vinta.",
   "The game for the title, and it got away.":"La partita per il titolo, ed è sfuggita.",
@@ -9198,12 +9246,12 @@ LANG_WORDS.it = {
   "A heavy defeat. Nobody looks up.":"Una sconfitta pesante. Nessuno alza lo sguardo.",
   "That hurt. Boots hit the floor one by one.":"Ha fatto male. Gli scarpini cadono uno a uno.",
   "Behind at the break, winners at the end.":"Sotto all’intervallo, vincenti alla fine.",
-  "They were beaten at half time. Look at them now.":"All’intervallo sembrava persa. Guardali ora.",
+  "They were beaten at half time. Look at them now.":"All’intervallo sembrava persa. E adesso guarda.",
   "Ahead at the break, and it slipped away.":"Avanti all’intervallo, poi è sfuggita.",
   "They had it won, and they know it.":"Era vinta, e lo sanno.",
   "Nobody gave you a chance today. You won.":"Oggi nessuno ci credeva. Hai vinto.",
   "You beat a better side. They can hardly believe it.":"Hai battuto una squadra più forte. Non ci credono.",
-  "Beaten by a side you should beat.":"Battuti da una squadra alla tua portata.",
+  "Beaten by a side you should beat.":"Sconfitta contro una squadra alla tua portata.",
   "That was meant to be a win.":"Doveva essere una vittoria.",
   "Three wins running. They feel they cannot lose.":"Tre vittorie di fila. Si sentono imbattibili.",
   "Another win. That makes three.":"Un’altra vittoria. E fanno tre.",
@@ -9214,13 +9262,37 @@ LANG_WORDS.it = {
   "“I expect more than that.”":"«Mi aspetto di più.»",
   "“I liked a lot of that.”":"«Mi è piaciuto molto.»",
   "“We can be better than that.”":"«Possiamo fare meglio.»",
-  "Take one player aside.":"Prendere uno in disparte.",
-  "They nod, drink up and go back out calm.":"Annuiscono, bevono e tornano fuori calmi.",
+  "Take one player aside.":"Parlare a quattr’occhi.",
+  "They nod, drink up and go back out calm.":"Annuiscono, bevono e tornano fuori con calma.",
+  "No fuss. Bottles down, and straight back to it.":"Nessun clamore. Giù le borracce e di nuovo in campo.",
+  "Quiet smiles. They know what to do.":"Sorrisi tranquilli. Sanno cosa fare.",
+  "They were doing that anyway.":"Lo stavano già facendo.",
+  "Half of them are still getting their breath back.":"Mezza squadra sta ancora riprendendo fiato.",
+  "They relax, and a little too much.":"Si rilassano, e un po’ troppo.",
+  "They wanted more from you than that.":"Si aspettavano di più da te.",
+  "The noise goes up. Everybody is on their feet.":"Il rumore sale. Tutta la squadra è in piedi.",
+  "They go out at a run.":"Escono di corsa.",
+  "Some of them lift. Some of them do not.":"Una parte reagisce. L’altra no.",
+  "They listen, but the legs are tired.":"Ascoltano, ma le gambe sono stanche.",
+  "They go out wound up, and rushing.":"Escono con i nervi tesi e troppa fretta.",
+  "All shouting, no plan. They look lost.":"Tante grida, nessun piano. Non sanno che fare.",
+  "Jaws set. They mean to show you.":"Denti stretti. Vogliono fartelo vedere.",
+  "Silence, then studs on the floor. They are off.":"Silenzio, poi i tacchetti sul pavimento. Si riparte.",
+  "They take it, and say nothing.":"Incassano, senza una parola.",
+  "A long silence, and nothing after it.":"Un lungo silenzio, e nient’altro.",
+  "They think that was unfair.":"Lo trovano ingiusto.",
+  "The room shuts down. You have lost a few.":"Lo spogliatoio si chiude. Una parte non ti segue più.",
+  "They sit up a little straighter.":"Alzano un po’ la testa.",
+  "Kind words, soon forgotten.":"Belle parole, presto dimenticate.",
+  "It sounds hollow, and they can tell.":"Suona vuoto, e si sente.",
+  "They agree. Nobody is making excuses.":"Concordano. Nessuno cerca scuse.",
+  "Some agree. Some only want to go home.":"C’è chi annuisce, e chi vuole solo andare a casa.",
+  "They wanted a thank you, not a list.":"Volevano un grazie, non un elenco.",
   "They nod. Hard to say if it went in.":"Annuiscono. Difficile dire se è servito.",
   "It falls flat. The edge has gone.":"Cade nel vuoto. La grinta è sparita.",
   "Fists on the door. They cannot wait to get out.":"Pugni sulla porta. Non vedono l’ora di uscire.",
   "A few claps, then quiet.":"Qualche applauso, poi silenzio.",
-  "Too much noise. They go back out tense.":"Troppo rumore. Tornano fuori tesi.",
+  "Too much noise. They go back out tense.":"Troppo rumore. Tornano fuori con troppa tensione.",
   "That stings. They are up before you finish.":"Brucia. Sono in piedi prima che tu finisca.",
   "Blank faces. They have heard it before.":"Facce spente. L’hanno già sentito.",
   "Heads drop. Nobody looks at you.":"Le teste si abbassano. Nessuno ti guarda.",
@@ -9229,14 +9301,14 @@ LANG_WORDS.it = {
   "They look at each other. Nobody believes it.":"Si guardano tra loro. Nessuno ci crede.",
   "They hear it. Nothing much changes.":"Lo sentono. Non cambia molto.",
   "That went down badly. The room goes cold.":"L’hanno presa male. Cala il gelo.",
-  "{0} is up first, clapping.":"{0} si alza per primo e applaude.",
+  "{0} is up first, clapping.":"{0} si alza subito e applaude.",
   "{0} gets the others going.":"{0} trascina gli altri.",
   "{0} slaps the ball and grins.":"{0} batte sul pallone e sorride.",
   "{0} shrugs and ties a boot.":"{0} alza le spalle e si allaccia uno scarpino.",
   "{0} looks at the clock.":"{0} guarda l’orologio.",
   "{0} says nothing.":"{0} non dice nulla.",
   "{0} turns away.":"{0} si gira dall’altra parte.",
-  "{0} mutters to the next seat.":"{0} borbotta al posto accanto.",
+  "{0} mutters to the next seat.":"{0} borbotta a chi siede accanto.",
   "{0} will not meet your eye.":"{0} evita il tuo sguardo.",
   "{0} gets it under way.":"{0} dà il via al gioco.",
   "{0} kicks off, high and deep.":"{0} calcia, alto e lungo.",
@@ -9247,7 +9319,7 @@ LANG_WORDS.it = {
   "{0} makes good ground.":"{0} guadagna bei metri.",
   "{0} is pushing forward.":"{0} spinge in avanti.",
   "{0} drives on, and on.":"{0} avanza, ancora e ancora.",
-  "{0} is stopped dead.":"{0} è bloccato sul posto.",
+  "{0} is stopped dead.":"Placcaggio secco: {0} non passa.",
   "{0} gets nowhere.":"{0} non avanza.",
   "Big hit on {0}. Nothing gained.":"Gran placcaggio su {0}. Nessun metro.",
   "{0} breaks the line!":"{0} rompe la linea!",
@@ -9275,10 +9347,10 @@ LANG_WORDS.it = {
   "{0} misses the kick.":"{0} sbaglia il calcio.",
   "It drifts past the post from {0}.":"Il calcio di {0} sfila accanto al palo.",
   "We are on top up front.":"Dominiamo davanti.",
-  "Our forwards are winning the collisions.":"I nostri avanti vincono gli impatti.",
-  "Their forwards cannot live with ours.":"I loro avanti non reggono i nostri.",
+  "Our forwards are winning the collisions.":"Il nostro pacchetto vince gli impatti.",
+  "Their forwards cannot live with ours.":"Il loro pacchetto non regge il nostro.",
   "We are losing it up front.":"Stiamo perdendo davanti.",
-  "Their forwards are bossing ours.":"I loro avanti comandano sui nostri.",
+  "Their forwards are bossing ours.":"Il loro pacchetto comanda sul nostro.",
   "Up front we are second best.":"Davanti siamo inferiori.",
   "Our halves are running the game.":"La nostra mediana guida il gioco.",
   "Our halves have time on the ball.":"La nostra mediana ha tempo con la palla.",
@@ -9287,23 +9359,23 @@ LANG_WORDS.it = {
   "Our halves are under pressure.":"La nostra mediana è sotto pressione.",
   "We are losing it at half-back.":"Perdiamo il duello in mediana.",
   "There is space out wide, and we are finding it.":"C’è spazio al largo, e lo troviamo.",
-  "We have the beating of them out wide.":"Al largo li battiamo.",
-  "Our backs look dangerous.":"I nostri trequarti sono pericolosi.",
+  "We have the beating of them out wide.":"Al largo siamo superiori.",
+  "Our backs look dangerous.":"La nostra linea arretrata è pericolosa.",
   "They are getting round us out wide.":"Ci aggirano al largo.",
   "We are being beaten out wide.":"Al largo ci stanno battendo.",
-  "Their backs look dangerous.":"I loro trequarti sono pericolosi.",
+  "Their backs look dangerous.":"La loro linea arretrata è pericolosa.",
   "{0} is paying off.##a plan":"{0}: sta pagando.",
   "{0} is working. Stick with it.##a plan":"{0}: funziona. Avanti così.",
-  "They have no answer to {0}.##a plan":"{0}: non hanno risposte.",
+  "{0} suits us today.##a plan":"{0}: oggi fa per noi.",
   "{0} is not working yet.##a plan":"{0}: ancora non funziona.",
   "{0} is getting us nowhere.##a plan":"{0}: non ci porta da nessuna parte.",
-  "They have worked out {0}.##a plan":"{0}: ci hanno capiti.",
+  "{0} does not suit us today.##a plan":"{0}: oggi non fa per noi.",
   "We are camped in their half.":"Siamo accampati nella loro metà.",
   "All the play is at their end.":"Si gioca tutto dalla loro parte.",
-  "We have them pinned back.":"Li teniamo chiusi dietro.",
+  "We have them pinned back.":"Non escono dalla loro metà.",
   "We cannot get out of our half.":"Non usciamo dalla nostra metà.",
   "All the play is at our end.":"Si gioca tutto dalla nostra parte.",
-  "They have us pinned back.":"Ci tengono chiusi dietro.",
+  "They have us pinned back.":"Non ci fanno uscire.",
   "{0} is having a fine game.":"{0} sta giocando una gran partita.",
   "{0} is everywhere today.":"Oggi {0} è dappertutto.",
   "Get the ball to {0}.":"Bisogna dare palla a {0}.",
@@ -12218,8 +12290,8 @@ LANG_WORDS.ja = {
   "One score in it, and they know it.":"ワンチャンスの差。みんなわかっている。",
   "A step behind. Somebody kicks a bottle.":"一歩遅れている。誰かがボトルを蹴った。",
   "Well behind, and the heads have dropped.":"大きく追う展開。みんなうつむいている。",
-  "It is getting away from them. Nobody speaks.":"試合が離れていく。誰も口を開かない。",
-  "A long way back from here, and they feel it.":"ここから追いつくのは遠い。空気が重い。",
+  "It is getting away from them. Nobody speaks.":"試合が手から離れていく。誰も口を開かない。",
+  "A long way back from here, and they feel it.":"ここから追いつくには遠い。空気が重い。",
   "The game for the title, and you won it.":"優勝をかけた一戦。勝ち切った。",
   "The game for the title, and it got away.":"優勝をかけた一戦。あと一歩届かなかった。",
   "A fight against the drop, and they stood up to it.":"残留をかけた戦い。みんな踏ん張った。",
@@ -12247,6 +12319,30 @@ LANG_WORDS.ja = {
   "“We can be better than that.”":"「もっと良くなれる。」",
   "Take one player aside.":"一人だけを呼んで話す。",
   "They nod, drink up and go back out calm.":"うなずき、水を飲み、落ち着いて出ていく。",
+  "No fuss. Bottles down, and straight back to it.":"淡々とボトルを置き、グラウンドへ戻る。",
+  "Quiet smiles. They know what to do.":"静かな笑み。やることはわかっている。",
+  "They were doing that anyway.":"言われなくてもやっている、という顔だ。",
+  "Half of them are still getting their breath back.":"半分はまだ息を整えている。",
+  "They relax, and a little too much.":"気がゆるんだ。少しゆるみすぎだ。",
+  "They wanted more from you than that.":"もっと言葉がほしかったようだ。",
+  "The noise goes up. Everybody is on their feet.":"声が大きくなる。全員が立ち上がった。",
+  "They go out at a run.":"走って飛び出していった。",
+  "Some of them lift. Some of them do not.":"燃えた選手もいれば、そうでない選手もいる。",
+  "They listen, but the legs are tired.":"聞いてはいるが、足が重そうだ。",
+  "They go out wound up, and rushing.":"気負いすぎて、あせって出ていく。",
+  "All shouting, no plan. They look lost.":"声だけで中身がない。みんな戸惑っている。",
+  "Jaws set. They mean to show you.":"歯を食いしばった。見せてやるという顔だ。",
+  "Silence, then studs on the floor. They are off.":"沈黙。そしてスパイクの音が響き、出ていく。",
+  "They take it, and say nothing.":"黙って受け止めている。",
+  "A long silence, and nothing after it.":"長い沈黙。それだけだった。",
+  "They think that was unfair.":"言いすぎだと感じているようだ。",
+  "The room shuts down. You have lost a few.":"空気が閉ざされた。何人かの心が離れた。",
+  "They sit up a little straighter.":"少し胸を張った。",
+  "Kind words, soon forgotten.":"いい言葉だが、すぐに忘れられそうだ。",
+  "It sounds hollow, and they can tell.":"口先だけだと見抜かれている。",
+  "They agree. Nobody is making excuses.":"みんな納得している。言い訳はない。",
+  "Some agree. Some only want to go home.":"うなずく選手もいれば、早く帰りたい選手もいる。",
+  "They wanted a thank you, not a list.":"ほしかったのは感謝で、注文ではなかった。",
   "They nod. Hard to say if it went in.":"うなずいた。伝わったかはわからない。",
   "It falls flat. The edge has gone.":"響かなかった。緊張感が消えた。",
   "Fists on the door. They cannot wait to get out.":"ドアをたたいて気合い。早く出たくてたまらない。",
@@ -12291,7 +12387,7 @@ LANG_WORDS.ja = {
   "{0} wins it back!":"{0}が取り返した！",
   "Turnover! {0} has it.":"ターンオーバー！{0}が確保。",
   "{0} kicks for territory.":"{0}が陣地を取るキック。",
-  "{0} puts boot to ball.":"{0}が足を使う。",
+  "{0} puts boot to ball.":"{0}がボールを蹴る。",
   "{0} sends it up the field.":"{0}が前方へ蹴り出す。",
   "Penalty to {0}.":"ペナルティ、{0}ボール。",
   "The whistle goes. Penalty, {0}.":"笛が鳴る。{0}のペナルティ。",
@@ -12325,10 +12421,10 @@ LANG_WORDS.ja = {
   "Their backs look dangerous.":"相手のBKが脅威だ。",
   "{0} is paying off.##a plan":"「{0}」が効いている。",
   "{0} is working. Stick with it.##a plan":"「{0}」がうまくいっている。続けよう。",
-  "They have no answer to {0}.##a plan":"相手は「{0}」に対応できていない。",
+  "{0} suits us today.##a plan":"今日は「{0}」が合っている。",
   "{0} is not working yet.##a plan":"「{0}」はまだうまくいっていない。",
   "{0} is getting us nowhere.##a plan":"「{0}」では前に進めていない。",
-  "They have worked out {0}.##a plan":"「{0}」は相手に読まれている。",
+  "{0} does not suit us today.##a plan":"今日は「{0}」が合っていない。",
   "We are camped in their half.":"相手陣に居座っている。",
   "All the play is at their end.":"プレーはほとんど相手陣だ。",
   "We have them pinned back.":"相手を自陣にくぎ付けにしている。",
@@ -12336,7 +12432,7 @@ LANG_WORDS.ja = {
   "All the play is at our end.":"プレーはほとんど自陣だ。",
   "They have us pinned back.":"自陣にくぎ付けにされている。",
   "{0} is having a fine game.":"{0}は素晴らしい出来だ。",
-  "{0} is everywhere today.":"今日の{0}はどこにでもいる。",
+  "{0} is everywhere today.":"今日の{0}はどこにでも顔を出す。",
   "Get the ball to {0}.":"{0}にボールを集めたい。",
   "{0} is having a hard day.":"{0}は苦しい一日だ。",
   "It is not going well for {0}.":"{0}はうまくいっていない。",
@@ -24340,7 +24436,7 @@ function hcRecord(hc, f, r, o) {
   hc.talk.run = res > 0 ? Math.max(0, hc.talk.run) + 1 : res < 0 ? Math.min(0, hc.talk.run) - 1 : 0;
   hcLast = { kind:f.kind, label:f.label, round:f.round, home, us:r.us, them:r.them, ut:r.ut, tt:r.tt, res, by, opp:f.teams[f.opp].name, sim:!o.stats, sides:[f.teams[f.user], f.teams[f.opp]],
     pom:pom.line, pomId:pom.id, news:[...lines.debut, ...lines.knock, ...lines.caps, ...lines.form].slice(0, HC_NEWS), ...(club ? { league:f.league || '' } : null) };
-  const why = layer !== 'instant' ? hcTalkWhy(f, r, res, o.ht || hcTalkHalfOf(o.model), stake, hc.talk.run) : null;
+  const why = layer !== 'instant' ? hcTalkWhy(f, r, res, o.ht || hcTalkHalfOf(o.model), hcTalkRode(hc, f, stake, res), hc.talk.run) : null;
   if (why) hcLast.talk = { seed:hcSeedFor(hc, f.kind, f.round), res, margin:r.us - r.them, xi:xi.map(m => m.id), perf, why, said:null };   // the full-time words are open (hcComment)
   return hcLast;
 }
@@ -24945,13 +25041,29 @@ const HC_FULL_SCENES = {
 /* What each choice sounds like, under its name. */
 const HC_TALK_SAY = { keep:K_('“More of the same.”'), lift:K_('“Heads up. Go and get it.”'), demand:K_('“I expect more than that.”'),
   praise:K_('“I liked a lot of that.”'), push:K_('“We can be better than that.”'), word:K_('Take one player aside.') };
-/* How it landed: [up, nothing, down] by choice; a quiet word's own are HC_TALK_LINES' (src/coach.js). */
+/* How it landed: [up, nothing, down] by choice, each more than one way (three at half time, which comes every match; two at full time), so a season's
+   talks do not say the same thing over and over; a quiet word's own are HC_TALK_LINES' (src/coach.js). */
 const HC_TALK_ROOM = {
-  keep:[K_('They nod, drink up and go back out calm.'), K_('They nod. Hard to say if it went in.'), K_('It falls flat. The edge has gone.')],
-  lift:[K_('Fists on the door. They cannot wait to get out.'), K_('A few claps, then quiet.'), K_('Too much noise. They go back out tense.')],
-  demand:[K_('That stings. They are up before you finish.'), K_('Blank faces. They have heard it before.'), K_('Heads drop. Nobody looks at you.')],
-  praise:[K_('Big smiles. They liked hearing that.'), K_('A few nods. They are packing their bags.'), K_('They look at each other. Nobody believes it.')],
-  push:[K_('They know what is needed next time.'), K_('They hear it. Nothing much changes.'), K_('That went down badly. The room goes cold.')],
+  keep:[
+    [K_('They nod, drink up and go back out calm.'), K_('No fuss. Bottles down, and straight back to it.'), K_('Quiet smiles. They know what to do.')],
+    [K_('They nod. Hard to say if it went in.'), K_('They were doing that anyway.'), K_('Half of them are still getting their breath back.')],
+    [K_('It falls flat. The edge has gone.'), K_('They relax, and a little too much.'), K_('They wanted more from you than that.')]],
+  lift:[
+    [K_('Fists on the door. They cannot wait to get out.'), K_('The noise goes up. Everybody is on their feet.'), K_('They go out at a run.')],
+    [K_('A few claps, then quiet.'), K_('Some of them lift. Some of them do not.'), K_('They listen, but the legs are tired.')],
+    [K_('Too much noise. They go back out tense.'), K_('They go out wound up, and rushing.'), K_('All shouting, no plan. They look lost.')]],
+  demand:[
+    [K_('That stings. They are up before you finish.'), K_('Jaws set. They mean to show you.'), K_('Silence, then studs on the floor. They are off.')],
+    [K_('Blank faces. They have heard it before.'), K_('They take it, and say nothing.'), K_('A long silence, and nothing after it.')],
+    [K_('Heads drop. Nobody looks at you.'), K_('They think that was unfair.'), K_('The room shuts down. You have lost a few.')]],
+  praise:[
+    [K_('Big smiles. They liked hearing that.'), K_('They sit up a little straighter.')],
+    [K_('A few nods. They are packing their bags.'), K_('Kind words, soon forgotten.')],
+    [K_('They look at each other. Nobody believes it.'), K_('It sounds hollow, and they can tell.')]],
+  push:[
+    [K_('They know what is needed next time.'), K_('They agree. Nobody is making excuses.')],
+    [K_('They hear it. Nothing much changes.'), K_('Some agree. Some only want to go home.')],
+    [K_('That went down badly. The room goes cold.'), K_('They wanted a thank you, not a list.')]],
 };
 const HC_TALK_ONE = [
   [K_('{0} is up first, clapping.'), K_('{0} gets the others going.'), K_('{0} slaps the ball and grins.')],
@@ -24961,11 +25073,14 @@ const HC_TALK_ONE = [
 const hcTalkState = margin => (margin >= 15 ? 'up2' : margin > 0 ? 'up' : !margin ? 'level' : margin >= -7 ? 'down' : 'down2');
 /* One of a list, by the fixture's seed and a salt: its own stream, so no draw of the talk's or the match's moves. */
 const hcTalkPick = (list, seed, salt) => list[Math.floor(hcRng(((seed >>> 0) ^ salt) >>> 0)()*list.length)];
+/* The same, going round by the job's matches (nth: its games so far, the same after a reload), so two talks running never read alike; with no count,
+   by the seed. every: how many go by before it moves on. */
+const hcTalkRound = (list, nth, seed, salt, every = 1) => (Number.isInteger(nth) ? list[(nth + Math.floor(nth/every)*(every > 1)) % list.length] : hcTalkPick(list, seed, salt));
 /* The scene: half, the margin at half time; else why the full time is worth it. */
-const hcTalkScene = (half, margin, why, seed) => hcTalkPick(half ? HC_HALF_SCENES[hcTalkState(margin)] : HC_FULL_SCENES[why] || HC_FULL_SCENES.run, seed, half ? 0x4f1bbcdc : 0x1ce4e5b9);
+const hcTalkScene = (half, margin, why, seed, nth) => hcTalkRound(half ? HC_HALF_SCENES[hcTalkState(margin)] : HC_FULL_SCENES[why] || HC_FULL_SCENES.run, nth, seed, half ? 0x4f1bbcdc : 0x1ce4e5b9);
 /* The two lines after a pick (pressLine, shown with pressSay): the dressing room, then one of the seven (men: their names), and a repeat's
    note or the squad feeling a quiet word gone wrong. said: hcHalfTalk's, hcWatchTalk's or hcComment's. */
-function hcTalkLines(said, half, seed = 0, men = null) {
+function hcTalkLines(said, half, seed = 0, men = null, nth) {
   if (!said) return [];
   if (said.kind === 'word' && !half) {
     const L = HC_TALK_LINES, name = hcName(hcMan(hcJob(), said.id));
@@ -24973,7 +25088,7 @@ function hcTalkLines(said, half, seed = 0, men = null) {
   }
   const at = said.out > 0 ? 0 : said.out < 0 ? 2 : 1, room = HC_TALK_ROOM[half ? said.id : said.kind]; if (!room) return [];
   const who = men && men.length ? hcTalkPick(men, seed, 0x6c62272e) : '';
-  return [pressLine(room[at]), ...(who ? [pressLine(hcTalkPick(HC_TALK_ONE[at], seed, 0x2f0b4c47), who)] : []), ...(said.twice ? [pressLine(HC_TALK_LINES.twice)] : [])];
+  return [pressLine(hcTalkRound(room[at], nth, seed, 0x3b9ac9ff)), ...(who ? [pressLine(hcTalkRound(HC_TALK_ONE[at], nth, seed, 0x2f0b4c47, 3), who)] : []), ...(said.twice ? [pressLine(HC_TALK_LINES.twice)] : [])];
 }
 
 /* ---------- is full time worth talking about? ---------- */
@@ -24992,6 +25107,14 @@ function hcTalkStake(hc, f) {
   if (open(t, i)) return 'title';
   if (d < 1 || line < 1) return null;                    // the bottom division: nowhere to drop to
   return (i >= line ? t[i].Pts + MOST >= t[line - 1].Pts : t[line].Pts + MOST >= t[i].Pts) ? 'safe' : null;
+}
+/* After it: what rode on it, if the last table bears it out, else null. A leader who won as well keeps the title from a side that won its last game,
+   and a side that lost can still be champions or stay up: "The game for the title, and you won it" was then not so. */
+function hcTalkRode(hc, f, stake, res) {
+  if (!stake || !res || f.kind === 'world') return stake;
+  if (f.kind === 'champ') { const t = standings(hc.season); return (t[0].i === hc.season.user) === res > 0 ? stake : null; }
+  const d = clubYour(hc), t = clubTable(hc, d, f.round + 1), i = t.findIndex(r => r.id === hc.id); if (i < 0) return null;
+  return (stake === 'title' ? i === 0 : i < t.length - CLUB.down) === res > 0 ? stake : null;
 }
 /* After it: why this full time is worth a talk (HC_FULL_SCENES' kinds), or null. ht: the score at half time, yours first (null: not known);
    run: results running, the one just played counted (3: a third win; -3: a third loss). */
@@ -25241,7 +25364,8 @@ function hcWatchRating(d) {
    what happens, with the player's name, and between them a hint. src/ui-coach-watch.js shows them (hwLive); here are the words and what is
    true to say.
    - Every hint is read from the events shown so far (hcWatchView, the panel's own numbers) and the seven's stamina: never from an event to
-     come, and never against the panel (a battle is won here when it says Winning there). It is taken down as soon as it is no longer so.
+     come, and never against the panel (a battle is won here when it says Winning there). It is taken down as soon as it is no longer so; one
+     that would be before it could be read is not put up at all (hwLasts, src/ui-coach-watch.js).
    - Nothing here draws a random number or touches the match: the wording goes round by the fixture's seed and how often it has been needed.
    ========================================================= */
 const HC_LIVE = {
@@ -25264,15 +25388,15 @@ const HC_HINTS = {
   front:{ up:[K_('We are on top up front.'), K_('Our forwards are winning the collisions.'), K_('Their forwards cannot live with ours.')], down:[K_('We are losing it up front.'), K_('Their forwards are bossing ours.'), K_('Up front we are second best.')] },
   halves:{ up:[K_('Our halves are running the game.'), K_('Our halves have time on the ball.'), K_('We are winning it at half-back.')], down:[K_('Their halves are running the game.'), K_('Our halves are under pressure.'), K_('We are losing it at half-back.')] },
   wide:{ up:[K_('There is space out wide, and we are finding it.'), K_('We have the beating of them out wide.'), K_('Our backs look dangerous.')], down:[K_('They are getting round us out wide.'), K_('We are being beaten out wide.'), K_('Their backs look dangerous.')] },
-  plan:{ up:[K_('{0} is paying off.##a plan'), K_('{0} is working. Stick with it.##a plan'), K_('They have no answer to {0}.##a plan')], down:[K_('{0} is not working yet.##a plan'), K_('{0} is getting us nowhere.##a plan'), K_('They have worked out {0}.##a plan')] },
+  plan:{ up:[K_('{0} is paying off.##a plan'), K_('{0} is working. Stick with it.##a plan'), K_('{0} suits us today.##a plan')], down:[K_('{0} is not working yet.##a plan'), K_('{0} is getting us nowhere.##a plan'), K_('{0} does not suit us today.##a plan')] },
   field:{ up:[K_('We are camped in their half.'), K_('All the play is at their end.'), K_('We have them pinned back.')], down:[K_('We cannot get out of our half.'), K_('All the play is at our end.'), K_('They have us pinned back.')] },
   man:{ up:[K_('{0} is having a fine game.'), K_('{0} is everywhere today.'), K_('Get the ball to {0}.')], down:[K_('{0} is having a hard day.'), K_('It is not going well for {0}.'), K_('{0} cannot get into it.')] },
   tired:{ down:[K_('{0} is blowing hard.'), K_('{0} is starting to tire.'), K_('{0} looks heavy-legged.')] },
 };
 /* good, back: a carry's metres; the hints: events before the first, and since a plan came in; the plan's mean momentum; the share of the play at one
-   end, and how much play first; a good rating and a poor one (hcWatchRating, 4 to 9.5); how much faster than the seven's mean a man tires, and
+   end, how much play first, and how many of the last phases must bear it out; a good rating and a poor one (hcWatchRating, 4 to 9.5); how much faster than the seven's mean a man tires, and
    how far into a half before it tells. */
-const HC_LIVE_AT = { good:8, back:0, first:8, plan:10, planMom:0.15, field:64, spots:12, fine:7.5, poor:5, tire:1.12, late:0.55 };
+const HC_LIVE_AT = { good:8, back:0, first:8, plan:10, planMom:0.15, field:64, spots:12, near:8, fine:7.5, poor:5, tire:1.12, late:0.55 };
 /* The kind of line an event has (HC_LIVE's), or null for one that says nothing by itself (a set piece: the whistle before it has said it). */
 function hcLiveKind(e) {
   if (!e) return null;
@@ -25291,6 +25415,12 @@ function hcLiveTire(men, kids) {
   const t = men.map((m, i) => clamp(1 + (3 - hcManAbility(m, i + 1, 'stamina'))*HCM.tire.stam, 0.3, 2)*(S.engine[i] ? HCM.tire.engine : 1)*S.load[i]), mean = t.reduce((a, v) => a + v, 0)/t.length;
   return t.map(v => v/mean);
 }
+/* Which end the last few phases were at: above 0 theirs, below it ours. */
+function hcLiveEnd(events, at) {
+  let n = 0, sum = 0;
+  for (let i = at - 1; i >= 0 && n < HC_LIVE_AT.near; i--) if (HC_LIVE[events[i].k] && !['ko', 'try', 'over', 'wide'].includes(events[i].k) || events[i].k === 'tackle') { n++; sum += Math.sign(events[i].x - 50); }
+  return sum;
+}
 /* The hints that are true now, each { key, id, to, n? }: key its own (a battle and which way), id and to its words in HC_HINTS, n the shirt it
    names. v: hcWatchView's, up to the at-th event; o: { from (the event the plan came in at; null: no plan to speak of, Kids), tire }. */
 function hcLiveHints(events, at, v, o = {}) {
@@ -25301,7 +25431,9 @@ function hcLiveHints(events, at, v, o = {}) {
     const since = v.line.slice(o.from), mean = since.reduce((a, q) => a + q[1], 0)/since.length;
     if (Math.abs(mean) >= A.planMom && mean*v.mom > 0) add('plan', mean > 0 ? 'up' : 'down');
   }
-  if (v.spots >= A.spots && Math.max(...v.territory) >= A.field) add('field', v.territory[0] > v.territory[1] ? 'up' : 'down');
+  if (v.spots >= A.spots && Math.max(...v.territory) >= A.field) {   // the panel's Territory, and the play of the last minutes still at that end: these say where it is now
+    const us = v.territory[0] > v.territory[1], here = hcLiveEnd(events, at); if (us ? here > 0 : here < 0) add('field', us ? 'up' : 'down');
+  }
   const rate = Array.from({ length:HC.xi }, (_, i) => hcWatchRating(v.deeds['0-' + (i + 1)]));
   const best = rate.indexOf(Math.max(...rate)), worst = rate.indexOf(Math.min(...rate));
   if (rate[best] >= A.fine) add('man', 'up', best + 1);
@@ -35212,7 +35344,7 @@ function matchdayPause() {
 }
 function matchdayEnd() {
   if (!dayState) return;
-  dayStopReplay(); daySkipIntro(); daySilence(); dayState = null;
+  dayStopReplay(); daySkipIntro(); daySilence(); dayState = null; dayEndAt = -Infinity;   // the hold after a replay (dayHeld) is never the next match's
   s3End(); r3Rest();
 }
 function matchdayBegin() {
@@ -38112,8 +38244,16 @@ function dayScene(shot, cam, t, index, sub) {
    - auto: at half time and full time every filmed try of both sides so far, in order, then the screen (dayReelPlay). At full time that is
      the whole match, not the second half alone: he asked for all of them. No tries, or none filmed: straight to the screen.
    Neither plays in Practice, Skill Games, the demo or AI v AI (dayCurrent), nor after Skip to Full Time (src/skip-time.js). Skip ends the
-   lot. In the first `grace` seconds a key or a controller's button is one still being pressed from the play, and does not skip. */
-const DAY_SHOW = { at:0.7, after:0.1, grace:0.4 };         // at, after: match seconds left of the try's moment (1.9, scoreTry) when its replay starts, and when it hands back
+   lot. In the first `grace` seconds a key or a controller's button is one still being pressed from the play, and does not skip; and for
+   `hold` ms after a replay ends, a key or a button pressed again is that press made twice, not Second Half, Continue or Pause (dayHeld). */
+const DAY_SHOW = { at:0.7, after:0.1, grace:0.4, hold:450 };   // at, after: match seconds left of the try's moment (1.9, scoreTry) when its replay starts, and when it hands back; hold: as long as a finger's double tap is held (CAREER_PICK_HOLD, src/career-life.js)
+let dayEndAt = -Infinity;                                  // when a press or its own end last closed a replay
+/* The review of 25 Dec 2026: Enter, Space, a controller's A or its Start pressed twice on Skip started the second half, or left the match at
+   full time, since only a finger's second tap was held. A mash is held for as long as it goes on. */
+function dayHeld() {
+  const now = performance.now(); if (now - dayEndAt >= DAY_SHOW.hold) return false;
+  dayEndAt = now; return true;
+}
 const dayWatching = () => !!dayCurrent()?.watch;
 // A clip keeps its words in English (try-replay.js, booth-replays.js); they are put into the language here, as they are shown.
 const dayClipPeriod = c => c.period === 'ET' ? T_('ET##extra time, short') : /^H\d$/.test(c.period) ? T_('H{0}##half of the match, short: H1, H2', c.period.slice(1)) : c.period;
@@ -38155,7 +38295,7 @@ function dayShowReplay(watch) {                            // list: the clips to
 function dayReelPlay() {                                   // half time or full time has just come up (endHalf, finishMatch)
   const d = dayCurrent();
   if (!d || dayWatching() || !settings.presentation || M.phase !== 'break' || $('m-break').hidden || document.hidden) return false;
-  const list = (d.reel || []).flatMap((c,i) => dayIsTry(c) ? [i] : []);
+  const list = (d.reel || []).flatMap((c,i) => dayIsTry(c) && !(M.golden && c === d.shown) ? [i] : []);   // a Golden Try of yours was replayed the moment before: not the same clip twice running
   if (!list.length) return false;
   daySilence();                                            // the half's own call waits for the screen (dayStopReplay)
   dayShowReplay({ list, all:true, auto:true });
@@ -38169,15 +38309,17 @@ function dayTryDue() {                                     // your try's replay,
   d.tryDue = null;
   const at = d.reel.indexOf(clip);
   if (at < 0) return false;
+  d.shown = clip;
   dayShowReplay({ list:[at], live:true });                 // the commentary on the try goes on over it
   return true;
 }
 function daySkipReplay() {                                 // a key or a controller's button
   const w = dayState?.watch;
-  if (w && (w.live || w.auto) && w.t < DAY_SHOW.grace) return;
+  if (!w || ((w.live || w.auto) && w.t < DAY_SHOW.grace)) return;
   dayStopReplay();
+  dayEndAt = performance.now();
 }
-function dayStopReplay() {
+function dayStopReplay(over = false) {                     // over: it came to its own end
   const shot = dayState?.watch;
   if (!shot) return;
   boothClipEnd(shot);
@@ -38192,6 +38334,7 @@ function dayStopReplay() {
   }
   $('m-break').inert = false;
   if (typeof tapUp === 'function') tapUp($('m-break'));     // the screen is new under the finger: a second tap on Skip never presses Second Half (src/career-life.js)
+  if (over && typeof tapShown !== 'undefined' && !tapShown.has($('m-break'))) { const now = performance.now(); tapShown.set($('m-break'),{ at:now, seen:now, from:null }); }   // nor one aimed at Skip as the last try ended by itself: Continue comes up where Skip was
   if (!$('m-break').hidden && dayCurrent()) {
     if (shot.auto) {                                       // the reel held the half's call back, and a Head Coach's half-time talk (endHalf)
       matchdayEvent(breakKind);
@@ -38252,10 +38395,10 @@ function dayWatchFrame(dt) {
       boothClipEnd(shot);
       shot.at = shot.list[++shot.n]; shot.t = 0; shot.cheer = false;
       shot.length = dayReplayDuration(d.reel[shot.at]);
-    } else dayStopReplay();
+    } else { dayEndAt = performance.now(); dayStopReplay(true); }
     return;
   }
-  if (!document.hidden) {
+  if (!document.hidden && !uprightPhone.matches) {         // nor on under Turn Your Phone Sideways, where nobody sees it
     shot.t += dt;
     if (shot.answerAt && shot.t>=shot.answerAt) { shot.answerAt=0; shot.playReply?.(); }
     if (!shot.cheer && progress >= 0.84) { shot.cheer = true; sfx('cheer'); }
@@ -38836,6 +38979,7 @@ function onKey(e, down) {
     }
     return;
   }
+  if (down && ['Enter','Space','Escape','KeyP'].includes(code) && dayHeld()) { e.preventDefault?.(); return; }   // the press that skipped a replay, made twice (src/ui-replay.js)
   if (down && typeof dayIntroOn === 'function' && dayIntroOn()) {
     const skip = ['Enter','Space','Escape','KeyP'].includes(code);
     if (skip || r) e.preventDefault?.();
@@ -38936,6 +39080,7 @@ function pollPads() {
         if (i === BMAP.big || i === BMAP.small || i === BMAP.start) daySkipReplay();
         continue;
       }
+      if (now && (i === BMAP.big || i === BMAP.small || i === BMAP.start) && dayHeld()) continue;   // the press that skipped a replay, made twice
       if (now && opening) {
         if (i === BMAP.big || i === BMAP.start) daySkipIntro();
         continue;                                         // ignore simultaneous buttons on both pads even on the skip frame
@@ -43053,6 +43198,7 @@ function skipFrame() {
   M.headless = M.skip = false; M.tags = []; M.fx = [];
   $('m-skip').hidden = true;
   finishMatch();
+  dayEndAt = performance.now();                            // a key or a controller's button pressed at the card is not Continue (dayHeld, src/ui-replay.js); a tap is held as on any new screen
   return true;
 }
 $('pz-skip').addEventListener('click', () => {
@@ -49878,7 +50024,7 @@ function hcManBack() {
   if (!hc) { goHome(); return; }
   const at = id => { if (f.y && !$(id).hidden) $(id).scrollTop = f.y; };
   if (f.to === 'squad' && hc.stage === 'squad' && hkSquadMode === 'pick' && hkSel) { hkSquadAt = performance.now(); renderHcSquad(); careerShow('s-coach-squad'); at('s-coach-squad'); return; }   // Squad Day as it was left: the 12 being picked kept
-  if (f.to === 'sheet' && hc.stage === 'tests' && hcAhead(hc)) { hcSheetOpen({ pick:f.pick || null, cmp:f.cmp || null }); at('s-coach-sheet'); return; }   // the player picked up there picked up again
+  if (f.to === 'sheet' && hc.stage === 'tests' && hcAhead(hc)) { hcSheetOpen({ pick:f.pick || null, cmp:f.cmp || null, note:f.note || null }); at('s-coach-sheet'); return; }   // the player picked up there picked up again
   if (f.to === 'result' && hcLast) { hcResultShow(); at('s-coach-result'); return; }
   if (f.to === 'close' && hc.stage === 'close') { hkCloseAt = performance.now(); renderHcClose(); careerShow('s-coach-close'); at('s-coach-close'); return; }
   if (f.to === 'view' || f.to === 'squad') { hcSquadOpen(f.to === 'squad' ? 'pick' : 'view'); at('s-coach-squad'); return; }
@@ -49978,8 +50124,9 @@ function hcSheetOpen(open = 0) {                       // open: a player to have
   if (hkDrag && hkDrag.hold && hkDrag.hold.remove) hkDrag.hold.remove();   // a ghost never outlives its sheet
   hkCmp = hkPick && s.xi.includes(hkPick) && keep.cmp !== hkPick ? here(keep.cmp) : null; hkLead = null; hkDrag = null; hkDown = null; hkHold = null; hkFlash = [];
   if (!keep) hkListWas = '';
-  hkNote = keep && keep.note ? keep.note : hzOpenNote(hc, s);
+  hkNote = keep ? keep.note || null : hzOpenNote(hc, s);   // Back from a player's sheet: the note still up as he was opened, never one put away since
   hkSheetAt = performance.now(); renderHcSheet(); careerShow('s-coach-sheet'); hzLayout();
+  if (!keep) $('hz-blist').scrollTop = 0;               // from its top: a hidden list keeps where it was left, and drawing it there (hzListDraw) moves nothing
   if (!keep && hkNote) hzSay(hkNote.text);
 }
 /* What the sheet says as it opens, in the note on the pitch (the review of 22 Dec 2026: a seven changed by hand was put back after the
@@ -50043,15 +50190,15 @@ function hzRow(r, S, me, by) {
 }
 /* The list drawn, where it was scrolled to unless it is a new one, the one beside the man in the shirt in view. */
 function hzListDraw(S) {
-  const L = $('hz-blist'), V = hzList(S), me = hkMe(S.hc), by = new Map(V.key === 'bench' ? [] : hcSheetPlaces(hkPick, S.hc).map(p => [p.id, p])), y = V.key === hkListWas ? L.scrollTop : 0;
+  const L = $('hz-blist'), V = hzList(S), me = hkMe(S.hc), by = new Map(V.key === 'bench' ? [] : hcSheetPlaces(hkPick, S.hc).map(p => [p.id, p])), fresh = V.key !== hkListWas, y = fresh ? 0 : L.scrollTop;
   $('hz-bname').textContent = V.title; $('hz-bench').setAttribute('aria-label', V.title); hkListWas = V.key;
   const at = el => (el && el.closest && L.contains && L.contains(el) ? hzCards().indexOf(el.closest('.hz-pl')) : -1), ring = at(typeof focusEl !== 'undefined' ? focusEl : null), key = at(document.activeElement);
   L.innerHTML = V.rows.map((r, i) => (r.k === 'swap' && V.rows[i - 1] && V.rows[i - 1].k !== 'swap' ? `<p class="hz-bname">${T_('Swap Shirts')}</p>` : '') + hzRow(r, S, me, by)).join('');
   L.scrollTop = y || 0;
   const now = hzCards(), on = L.querySelector ? L.querySelector('.hz-pl[aria-pressed="true"]') : null;
   if (on && on.offsetTop != null) { const t = on.offsetTop; if (t < L.scrollTop) L.scrollTop = t; else if (t + on.offsetHeight > L.scrollTop + L.clientHeight) L.scrollTop = t + on.offsetHeight - L.clientHeight; }
-  if (ring >= 0) setFocus(now[ring] || null);
-  if (key >= 0 && now[key]) now[key].focus({ preventScroll:true });
+  if (ring >= 0) setFocus(now[fresh ? 0 : ring] || now[0] || null);   // another list: from its first, the best of it
+  if (key >= 0 && now.length) (now[fresh ? 0 : key] || now[0]).focus({ preventScroll:true });
   squadFaces(L);
 }
 /* The best of these places: the most d; level ones on the bench, the first in the order for this starter's shirt. */
@@ -50285,9 +50432,10 @@ function hzLayout() {
 }
 window.addEventListener('resize', () => { if (!$('s-coach-sheet').hidden) hzLayout(); });
 /* A tap that changes the panel holds the next one near it for CAREER_PICK_HOLD: what comes up there is new under the finger, so a double tap
-   on a row never makes the change, nor one on the × or the button picks somebody up. A tap somewhere else is meant, and counts. */
-function hzHeld() { return !!hkHold && !!tapDown && tapDown.at - hkHold.at < CAREER_PICK_HOLD && Math.hypot(tapDown.x - hkHold.x, tapDown.y - hkHold.y) < TAP_NEAR; }
-function hzHoldNow() { hkHold = tapDown && performance.now() - careerDownAt < TAP_LATE ? { x:tapDown.x, y:tapDown.y, at:performance.now() } : null; }
+   on a row never makes the change, one on the × or the button picks nobody up, one on a player on the pitch leaves him shown and one on Undo
+   does not start choosing a captain. A tap somewhere else is meant, and counts; so does a drag. */
+function hzHeld(id = null) { return !!hkHold && !!tapDown && (hkHold.id == null || id == null || hkHold.id === id) && tapDown.at - hkHold.at < CAREER_PICK_HOLD && Math.hypot(tapDown.x - hkHold.x, tapDown.y - hkHold.y) < TAP_NEAR; }
+function hzHoldNow(id = null) { hkHold = tapDown && performance.now() - careerDownAt < TAP_LATE ? { x:tapDown.x, y:tapDown.y, at:performance.now(), id } : null; }   // id: a player on the pitch, whose card alone is held, the ones beside it staying where they were
 /* Show a player, put them away, two side by side, and the change. */
 function hzPickUp(id) {
   const m = hcMan(hcJob(), id); if (!m || hkKids()) return false;
@@ -50299,7 +50447,7 @@ function hzPickUp(id) {
 }
 function hzPutDown() { if (!hkPick && !hkLead) return false; hkPick = null; hkCmp = null; hkLead = null; hzRefresh(); return true; }
 /* The cards stay; the marks, the panel and the leaders' corner are drawn again. */
-function hzRefresh() { const S = hzState(), N = $('hz-note'); if (N) N.innerHTML = hzNoteHtml(S); hzMarks(S); hzFitAll($('hz-pitch')); }
+function hzRefresh() { hzKeep(() => { const S = hzState(), N = $('hz-note'); if (N) N.innerHTML = hzNoteHtml(S); hzMarks(S); hzFitAll($('hz-pitch')); }); }
 /* The place under a drag. */
 function hzAim(id) { const next = id != null && hzPlaces().some(p => p.id === id) ? id : null; if (next !== hkCmp) { hkCmp = next; hzMarks(); hzSay(hzShownSay()); } }
 /* b beside a, the man in the shirt; null: a alone again. The ring and the keyboard's focus go to the button that makes the change. */
@@ -50335,25 +50483,28 @@ function hzSwap(a, b) {
 function hzGo() {
   const S = hzState(), a = hkPick, b = hkCmp, n = S.s.xi.indexOf(a) + 1; if (!n || !b || !hzCan(S, hcMan(S.hc, b)) || !hzCan(S, hcMan(S.hc, a))) return false;
   const at = el => !!el && el.id === 'hz-go', ring = typeof focusEl !== 'undefined' && at(focusEl), key = at(document.activeElement);
+  const card = ring || key ? $('hz-pitch').querySelector(`.hz-pl[data-n="${n}"]`) : null;   // before the change, so whoever came off stays in view on the bench
+  if (ring) setFocus(card); if (key && card) card.focus();
   if (!hzSwap(a, b)) return false;
   hzHoldNow();
-  const card = ring || key ? $('hz-pitch').querySelector(`.hz-pl[data-n="${n}"]`) : null;
-  if (ring) setFocus(card); if (key && card) card.focus();
   return true;
 }
-/* Drawn again whole (a swap, Undo, Pick For Me): the controller's ring and the keyboard's focus go back to the same place on the sheet. */
-function hzRedraw() {
-  const ring = typeof focusEl !== 'undefined' && focusEl && $('s-coach-sheet').contains(focusEl) ? hzSlot(focusEl) : null;
-  const a = document.activeElement, key = a && $('s-coach-sheet').contains(a) ? hzSlot(a) : null;
-  renderHcSheet();
-  const back = k => (k ? (k.n ? $('hz-pitch').querySelector(`.hz-pl[data-n="${k.n}"]`) : k.b != null ? hzCards()[k.b] : k.id ? $(k.id) : null) : null);
-  const r = back(ring); if (ring) setFocus(r && !r.closest('[hidden]') ? r : null);
-  const f = back(key); if (key && f && f.focus && !f.closest('[hidden]')) f.focus();
+/* Drawn again (a player shown or put away, a leader's chooser, a swap, Undo, Pick For Me): the controller's ring and the keyboard's focus go back
+   to the same place on the sheet; where that has gone (Undo, ×, the panel's button), to the player shown, else to the first of the pitch or of the
+   list it was in, so neither is ever lost (the review of the joined work, 25 Dec 2026: after ×, a controller's next move was from Instant). */
+function hzKeep(draw) {
+  const sheet = $('s-coach-sheet'), P = $('hz-pitch'), there = el => !!el && sheet.contains(el) && !(el.closest && el.closest('[hidden]'));
+  const was = el => (el && el !== sheet && sheet.contains(el) ? { ...hzSlot(el), pitch:P.contains(el) } : null), ringOf = () => (typeof focusEl !== 'undefined' ? focusEl : null), ring = was(ringOf()), key = was(document.activeElement);
+  draw();
+  const back = k => [k.n ? P.querySelector(`.hz-pl[data-n="${k.n}"]`) : k.b != null ? hzCards()[k.b] : k.id ? $(k.id) : null, hkPick && P.querySelector(`.hz-pl[data-id="${hkPick}"]`), k.pitch ? P.querySelector('.hz-pl') : hzCards()[0]].find(there) || null;
+  if (ring && !there(ringOf())) setFocus(back(ring));
+  if (key && !there(document.activeElement) && !(tapDown && performance.now() - careerDownAt < TAP_LATE)) { const f = back(key); if (f && f.focus) f.focus(); }   // a finger's or the mouse's press leaves no focus to keep
 }
+function hzRedraw() { hzKeep(renderHcSheet); }
 const hzSlot = el => {
   const c = el.closest ? el.closest('.hz-pl') : null;
   if (c) return +c.dataset.n ? { n:+c.dataset.n } : { b:hzCards().indexOf(c) };
-  return el.id ? { id:el.id } : null;
+  return el.id ? { id:el.id } : {};
 };
 function hzUndo() {
   if (!hkNote || !hkNote.undo || !hcSheetRestore(hkNote.undo)) return false;
@@ -50416,7 +50567,7 @@ function hzPlain() { hzDragEnd(); hkPick = hkCmp = hkLead = hkNote = hkHold = nu
 function hzInfoOpen(el) {
   const c = el && el.closest ? el.closest('.hz-pl, [data-player]') : null, id = c ? +(c.dataset.id || c.dataset.player) : hkPick;
   if (!id) return false;
-  return hcManOpen(id, { to:'sheet', pick:hkPick, cmp:hkCmp });
+  return hcManOpen(id, { to:'sheet', pick:hkPick, cmp:hkCmp, note:hkNote && !hkNote.undo ? hkNote : null });   // a swap's Undo would take back what he did there too (Make Captain)
 }
 /* A controller's way about the sheet (navMove, src/input-devices.js): the pitch and its buttons on the left, the panel on the right, its list a
    row at a time, scrolling as it goes. Down past the last row is Play, Watch or Instant. Null leaves it to the usual rule. */
@@ -50478,21 +50629,21 @@ function hzDragEnd() {                                 // the ghost away and not
     const t = e.target; if (!t || !t.closest) return;
     if (hkSwallow && e.detail) { const own = hkSwallow === 'tap'; hkSwallow = false; if (!own) e.stopPropagation(); return; }   // a tap's own click goes on to the window (its sound, and tools/taps.mjs counts it); a drag's stops here   // a pointer's click after a press decided as it lifted: no second go (the keyboard's Enter, detail 0, never)
     const card = t.closest('.hz-pl'), info = t.closest('[data-player]');
-    if (e.detail && hzHeld()) return;                   // a double tap's second, on what the first brought up
-    if (card) { if (+card.dataset.n) hzTap(+card.dataset.id); else hzRowTap(+card.dataset.id); return; }
+    if (e.detail && hzHeld(card && +card.dataset.n ? +card.dataset.id : null)) return;                   // a double tap's second, on what the first brought up
+    if (card) { if (+card.dataset.n) { hzTap(+card.dataset.id); hzHoldNow(+card.dataset.id); } else hzRowTap(+card.dataset.id); return; }
     if (t.closest('#hz-go')) { if (!careerTapEarly(e, hkCmpAt)) hzGo(); return; }
     if (info) { hzInfoOpen(info); return; }
     if (t.closest('#hz-x')) { hzCancel(); hzHoldNow(); return; }
-    if (t.closest('#hz-undo')) { hzUndo(); return; }
-    const lead = t.closest('.hz-lead'); if (lead && lead.id) hzLeadOpen(lead.id === 'hz-c' ? 'c' : 'k');
+    if (t.closest('#hz-undo')) { hzUndo(); hzHoldNow(); return; }   // the captain and the kicker come up where it was
+    const lead = t.closest('.hz-lead'); if (lead && lead.id) { hzLeadOpen(lead.id === 'hz-c' ? 'c' : 'k'); hzHoldNow(); }
   });
   sheet.addEventListener('pointerdown', e => {
     const card = e.target && e.target.closest ? e.target.closest('.hz-pl') : null;
     if (!card || hkDown || hkKids() || hkLead || (e.button != null && e.button > 0)) return;
     const now = performance.now();
-    if (now - hkSheetAt < CAREER_PICK_HOLD || (careerHeldAt > hkSheetAt && now - careerHeldAt < CAREER_PICK_HOLD) || tapHeldOn(card) || hzHeld()) return;   // a double tap (or a mash) on Pick Team picks nobody up and drags nobody: its click is held
+    if (now - hkSheetAt < CAREER_PICK_HOLD || (careerHeldAt > hkSheetAt && now - careerHeldAt < CAREER_PICK_HOLD) || tapHeldOn(card)) return;   // a double tap (or a mash) on Pick Team picks nobody up and drags nobody: its click is held
     const id = +card.dataset.id, r = card.getBoundingClientRect(), S = hzState();
-    hkDown = { id, by:e.pointerId, x:e.clientX, y:e.clientY, box:{ l:r.left, r:r.right, t:r.top, b:r.bottom }, row:!+card.dataset.n, free:hzCan(S, hcMan(S.hc, id)) };
+    hkDown = { id, by:e.pointerId, x:e.clientX, y:e.clientY, box:{ l:r.left, r:r.right, t:r.top, b:r.bottom }, row:!+card.dataset.n, held:hzHeld(+card.dataset.n ? id : null), free:hzCan(S, hcMan(S.hc, id)) };
   });
   const dragFrom = id => {                              // the card lifted under the pointer: a ghost of it follows
     const src = hkDown.row ? hzCards().find(c => +c.dataset.id === id) : hzCardOf(id); if (!src) return false;
@@ -50541,7 +50692,8 @@ function hzDragEnd() {                                 // the ghost away and not
     }
     hkDown = null;                                      // decided here: the browser's click after it, if any, does nothing more on the sheet
     if (d.slid) { hkSwallow = true; return; }   // slid off a knocked player's card: nothing
-    hkSwallow = 'tap'; if (d.row) hzRowTap(d.id); else hzTap(d.id);                     // lifted on the card it went down on: a tap
+    if (d.row && e.pointerType === 'mouse') return;     // the mouse's click always comes, and on the row still there: drawing the list now would leave it none (no sound, and tools/taps.mjs counts it)
+    hkSwallow = 'tap'; if (d.held) return; if (d.row) hzRowTap(d.id); else { hzTap(d.id); hzHoldNow(d.id); }                     // lifted on the card it went down on: a tap
   });
   document.addEventListener('pointercancel', e => { if (hkDown ? e.pointerId === hkDown.by : hkDrag) { const drag = hkDrag; hzDragEnd(); if (drag) { hkPick = hkCmp = null; if (!$('s-coach-sheet').hidden) hzRefresh(); } } });   // a list scrolled under the finger, or the system's own: a drag dropped where it was
   window.addEventListener('keydown', e => {            // Escape puts down, then Back; I opens the player sheet
@@ -50941,7 +51093,8 @@ let tkUp = null, tkAt = -Infinity;
 const hcTalkUp = () => !!tkUp;
 function hcTalkAsk(o) {
   if (tkUp) return false;
-  tkUp = { step:'ask', ...o, scene:hcTalkScene(o.half, o.score[0] - o.score[1], o.why, o.seed) };
+  const hc = hcJob(), nth = hc && hc.totals ? hc.totals.tests | 0 : 0;   // the job's games so far: the words go round by them (hcTalkRound)
+  tkUp = { step:'ask', ...o, nth, scene:hcTalkScene(o.half, o.score[0] - o.score[1], o.why, o.seed, nth) };
   tkStep('ask');
   return true;
 }
@@ -50981,7 +51134,7 @@ function tkDraw() {
     body.className = 'tk-who';
     body.innerHTML = W.xi.map(id => hcMan(hc, id)).filter(Boolean).map(m => `<button class="btn" data-word="${m.id}"><span data-fit>${esc(hcName(m))}</span></button>`).join('');
   } else {
-    const [first, ...rest] = hcTalkLines(W.said, W.half, W.seed, W.men), [col, chip] = tkChip(W.said);
+    const [first, ...rest] = hcTalkLines(W.said, W.half, W.seed, W.men, W.nth), [col, chip] = tkChip(W.said);
     $('tk-q').innerHTML = careerWbr(tkSay(first));
     body.className = 'tk-said';
     body.innerHTML = `<div class="tk-pic">${pic(W.half ? W.said.id : W.said.kind)}</div><div class="tk-out"><span class="cr-chips"><span class="cr-chip" style="--k:${CQ_COL[col]}">${chip}</span></span>${rest.map(l => `<p>${careerWbr(tkSay(l))}</p>`).join('')}</div><button class="btn primary" id="tk-go" data-back>${T_('Continue')}</button>`;
@@ -51214,10 +51367,12 @@ function hwLine(e) {
   return T_(L[(W.m.seed + n) % L.length], hwLineOf(e, k));
 }
 const hwLineOf = (e, k) => (k === 'penalty' ? sideName(e.s === 0 ? hkW.me : hkW.opp) : hwWho(e.s, e.n));
+/* How long a line takes to read, in seconds (HW_LIVE.read). */
+function hwRead(text) { const R = HW_LIVE.read; return clamp(R.base + [...text].reduce((a, c) => a + (c > '\u2e7f' ? 2 : 1), 0)/R.per, R.min, R.max); }
 /* A line up now: its words, whose it is (side 0 or 1, its colour at the line's edge; null for a hint), its time begun. */
 function hwLiveUp(text, side, hint = null) {
-  const L = hkW.live, wide = [...text].reduce((a, c) => a + (c > '\u2e7f' ? 2 : 1), 0), R = HW_LIVE.read;
-  hkW.said = text; hkW.saidOf = side; L.t = 0; L.need = clamp(R.base + wide/R.per, R.min, R.max); L.hint = hint;
+  const L = hkW.live;
+  hkW.said = text; hkW.saidOf = side; L.t = 0; L.need = hwRead(text); L.hint = hint;
   hwTick();
 }
 function hwTick() {
@@ -51240,18 +51395,35 @@ function hwLive(dt) {
 }
 /* The last thing that happened with a line of its own. */
 const hwLastTold = () => { const W = hkW; for (let i = W.at - 1; i >= 0; i--) if (hcLiveKind(W.m.events[i])) return W.m.events[i]; return W.m.events[0]; };
-function hwHints() {
+function hwHints(at = hkW.at, view = hkW.view) {
   const W = hkW, w = hcWatchLive(), lv = w ? w.w.lv : [];
-  return hcLiveHints(W.m.events, W.at, W.view, { from:W.kids || !w ? null : lv.length ? lv[lv.length - 1].e : 0, tire:W.live.tire });
+  return hcLiveHints(W.m.events, at, view, { from:W.kids || !w ? null : lv.length ? lv[lv.length - 1].e : 0, tire:W.live.tire });
+}
+/* What comes while a hint would be up: how long it can stay, by key (seconds are the match's: secs*HW.normal at this speed), before a score or a call
+   takes its place or it is no longer so. Only whether to put it up now or later is decided here; its words are of what has been shown. One
+   hint in seven went before it could be read, some in the frame they came (the review, 25 Dec 2026). */
+function hwLasts(key, secs, ahead) {
+  const W = hkW, ev = W.m.events, end = W.p + secs*HW.normal*(W.speed === 'normal' ? 1 : HW.fast);
+  for (let i = W.at; i < ev.length && ev[i].t <= end; i++) {
+    const e = ev[i], next = ev[i + 1];
+    if (HW_NOW[e.k] || (e.k === 'break' && next && next.k === 'try') || (hcWatchLive() && hcWatchAsks(W.m, i + 1))) return false;
+    if (!(ahead[i] = ahead[i] || hwHints(i + 1, hcWatchView(ev, i + 1))).some(h => h.key === key)) return false;
+  }
+  return true;
 }
 /* The next hint: one not among the last three, each wording once a match (a player's, once for each), the kind said least first. */
 function hwHintNext(hints) {
-  const W = hkW, L = W.live, u = L.used, said = h => u['hint ' + h.id] || 0;
+  const W = hkW, L = W.live, u = L.used, said = h => u['hint ' + h.id] || 0; if (L.none === W.at) return null;   // none would last from here: not asked again till the match moves on
   const list = hints.filter(h => !L.last.includes(h.key) && (u[h.key] || 0) < HC_HINTS[h.id][h.to].length).sort((a, b) => said(a) - said(b));
-  const h = list[0]; if (!h) return null;
-  const words = HC_HINTS[h.id][h.to], n = u[h.key] = (u[h.key] || 0) + 1; u['hint ' + h.id] = said(h) + 1;
-  const about = h.id === 'plan' ? T_(HC_WATCH_PLANS[hcWatchPlanNow((hcWatchLive() || {}).w)]) : h.n ? W.names[h.n - 1] : '';
-  return { key:h.key, text:T_(words[(W.m.seed + n + (h.n || 0)) % words.length], about) };
+  const ahead = {};
+  for (const h of list) {
+    const words = HC_HINTS[h.id][h.to], n = (u[h.key] || 0) + 1, about = h.id === 'plan' ? T_(HC_WATCH_PLANS[hcWatchPlanNow((hcWatchLive() || {}).w)]) : h.n ? W.names[h.n - 1] : '';
+    const text = T_(words[(W.m.seed + n + (h.n || 0)) % words.length], about);
+    if (!hwLasts(h.key, hwRead(text), ahead)) continue;
+    u[h.key] = n; u['hint ' + h.id] = said(h) + 1;
+    return { key:h.key, text };
+  }
+  L.none = W.at; return null;
 }
 function hwSay(e) {
   const W = hkW, L = W.live, kind = HW_NOW[e.k] ? 2 : HW_BIG[e.k] ? 1 : hcLiveKind(e) ? 0 : -1, next = W.m.events[W.at];
@@ -53380,6 +53552,7 @@ function nativeBuzz(ms) {
    menu the app goes to the background, as the home button would, rather than closing. */
 function nativeBack() {
   if (dayWatching()) { daySkipReplay(); return; }          // a replay or the highlights: Back is Skip (src/ui-replay.js)
+  if (dayHeld()) return;                                   // and Back pressed twice is not Pause too
   const gate = $('m-gate'), pz = $('m-pause');
   if (!(gate && !gate.hidden) && playing() && !(practice && (practice.done || practice.ready))) {
     if (!M.paused) { pause(); if (M.paused) return; }
