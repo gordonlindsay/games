@@ -27,7 +27,8 @@ let tkUp = null, tkAt = -Infinity;
 const hcTalkUp = () => !!tkUp;
 function hcTalkAsk(o) {
   if (tkUp) return false;
-  tkUp = { step:'ask', ...o, scene:hcTalkScene(o.half, o.score[0] - o.score[1], o.why, o.seed) };
+  const hc = hcJob(), nth = hc && hc.totals ? hc.totals.tests | 0 : 0;   // the job's games so far: the words go round by them (hcTalkRound)
+  tkUp = { step:'ask', ...o, nth, scene:hcTalkScene(o.half, o.score[0] - o.score[1], o.why, o.seed, nth) };
   tkStep('ask');
   return true;
 }
@@ -67,7 +68,7 @@ function tkDraw() {
     body.className = 'tk-who';
     body.innerHTML = W.xi.map(id => hcMan(hc, id)).filter(Boolean).map(m => `<button class="btn" data-word="${m.id}"><span data-fit>${esc(hcName(m))}</span></button>`).join('');
   } else {
-    const [first, ...rest] = hcTalkLines(W.said, W.half, W.seed, W.men), [col, chip] = tkChip(W.said);
+    const [first, ...rest] = hcTalkLines(W.said, W.half, W.seed, W.men, W.nth), [col, chip] = tkChip(W.said);
     $('tk-q').innerHTML = careerWbr(tkSay(first));
     body.className = 'tk-said';
     body.innerHTML = `<div class="tk-pic">${pic(W.half ? W.said.id : W.said.kind)}</div><div class="tk-out"><span class="cr-chips"><span class="cr-chip" style="--k:${CQ_COL[col]}">${chip}</span></span>${rest.map(l => `<p>${careerWbr(tkSay(l))}</p>`).join('')}</div><button class="btn primary" id="tk-go" data-back>${T_('Continue')}</button>`;

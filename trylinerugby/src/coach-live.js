@@ -5,7 +5,8 @@
    what happens, with the player's name, and between them a hint. src/ui-coach-watch.js shows them (hwLive); here are the words and what is
    true to say.
    - Every hint is read from the events shown so far (hcWatchView, the panel's own numbers) and the seven's stamina: never from an event to
-     come, and never against the panel (a battle is won here when it says Winning there). It is taken down as soon as it is no longer so.
+     come, and never against the panel (a battle is won here when it says Winning there). It is taken down as soon as it is no longer so; one
+     that would be before it could be read is not put up at all (hwLasts, src/ui-coach-watch.js).
    - Nothing here draws a random number or touches the match: the wording goes round by the fixture's seed and how often it has been needed.
    ========================================================= */
 const HC_LIVE = {
@@ -28,15 +29,15 @@ const HC_HINTS = {
   front:{ up:[K_('We are on top up front.'), K_('Our forwards are winning the collisions.'), K_('Their forwards cannot live with ours.')], down:[K_('We are losing it up front.'), K_('Their forwards are bossing ours.'), K_('Up front we are second best.')] },
   halves:{ up:[K_('Our halves are running the game.'), K_('Our halves have time on the ball.'), K_('We are winning it at half-back.')], down:[K_('Their halves are running the game.'), K_('Our halves are under pressure.'), K_('We are losing it at half-back.')] },
   wide:{ up:[K_('There is space out wide, and we are finding it.'), K_('We have the beating of them out wide.'), K_('Our backs look dangerous.')], down:[K_('They are getting round us out wide.'), K_('We are being beaten out wide.'), K_('Their backs look dangerous.')] },
-  plan:{ up:[K_('{0} is paying off.##a plan'), K_('{0} is working. Stick with it.##a plan'), K_('They have no answer to {0}.##a plan')], down:[K_('{0} is not working yet.##a plan'), K_('{0} is getting us nowhere.##a plan'), K_('They have worked out {0}.##a plan')] },
+  plan:{ up:[K_('{0} is paying off.##a plan'), K_('{0} is working. Stick with it.##a plan'), K_('{0} suits us today.##a plan')], down:[K_('{0} is not working yet.##a plan'), K_('{0} is getting us nowhere.##a plan'), K_('{0} does not suit us today.##a plan')] },
   field:{ up:[K_('We are camped in their half.'), K_('All the play is at their end.'), K_('We have them pinned back.')], down:[K_('We cannot get out of our half.'), K_('All the play is at our end.'), K_('They have us pinned back.')] },
   man:{ up:[K_('{0} is having a fine game.'), K_('{0} is everywhere today.'), K_('Get the ball to {0}.')], down:[K_('{0} is having a hard day.'), K_('It is not going well for {0}.'), K_('{0} cannot get into it.')] },
   tired:{ down:[K_('{0} is blowing hard.'), K_('{0} is starting to tire.'), K_('{0} looks heavy-legged.')] },
 };
 /* good, back: a carry's metres; the hints: events before the first, and since a plan came in; the plan's mean momentum; the share of the play at one
-   end, and how much play first; a good rating and a poor one (hcWatchRating, 4 to 9.5); how much faster than the seven's mean a man tires, and
+   end, how much play first, and how many of the last phases must bear it out; a good rating and a poor one (hcWatchRating, 4 to 9.5); how much faster than the seven's mean a man tires, and
    how far into a half before it tells. */
-const HC_LIVE_AT = { good:8, back:0, first:8, plan:10, planMom:0.15, field:64, spots:12, fine:7.5, poor:5, tire:1.12, late:0.55 };
+const HC_LIVE_AT = { good:8, back:0, first:8, plan:10, planMom:0.15, field:64, spots:12, near:8, fine:7.5, poor:5, tire:1.12, late:0.55 };
 /* The kind of line an event has (HC_LIVE's), or null for one that says nothing by itself (a set piece: the whistle before it has said it). */
 function hcLiveKind(e) {
   if (!e) return null;
@@ -55,6 +56,12 @@ function hcLiveTire(men, kids) {
   const t = men.map((m, i) => clamp(1 + (3 - hcManAbility(m, i + 1, 'stamina'))*HCM.tire.stam, 0.3, 2)*(S.engine[i] ? HCM.tire.engine : 1)*S.load[i]), mean = t.reduce((a, v) => a + v, 0)/t.length;
   return t.map(v => v/mean);
 }
+/* Which end the last few phases were at: above 0 theirs, below it ours. */
+function hcLiveEnd(events, at) {
+  let n = 0, sum = 0;
+  for (let i = at - 1; i >= 0 && n < HC_LIVE_AT.near; i--) if (HC_LIVE[events[i].k] && !['ko', 'try', 'over', 'wide'].includes(events[i].k) || events[i].k === 'tackle') { n++; sum += Math.sign(events[i].x - 50); }
+  return sum;
+}
 /* The hints that are true now, each { key, id, to, n? }: key its own (a battle and which way), id and to its words in HC_HINTS, n the shirt it
    names. v: hcWatchView's, up to the at-th event; o: { from (the event the plan came in at; null: no plan to speak of, Kids), tire }. */
 function hcLiveHints(events, at, v, o = {}) {
@@ -65,7 +72,9 @@ function hcLiveHints(events, at, v, o = {}) {
     const since = v.line.slice(o.from), mean = since.reduce((a, q) => a + q[1], 0)/since.length;
     if (Math.abs(mean) >= A.planMom && mean*v.mom > 0) add('plan', mean > 0 ? 'up' : 'down');
   }
-  if (v.spots >= A.spots && Math.max(...v.territory) >= A.field) add('field', v.territory[0] > v.territory[1] ? 'up' : 'down');
+  if (v.spots >= A.spots && Math.max(...v.territory) >= A.field) {   // the panel's Territory, and the play of the last minutes still at that end: these say where it is now
+    const us = v.territory[0] > v.territory[1], here = hcLiveEnd(events, at); if (us ? here > 0 : here < 0) add('field', us ? 'up' : 'down');
+  }
   const rate = Array.from({ length:HC.xi }, (_, i) => hcWatchRating(v.deeds['0-' + (i + 1)]));
   const best = rate.indexOf(Math.max(...rate)), worst = rate.indexOf(Math.min(...rate));
   if (rate[best] >= A.fine) add('man', 'up', best + 1);

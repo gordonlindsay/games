@@ -33,13 +33,29 @@ const HC_FULL_SCENES = {
 /* What each choice sounds like, under its name. */
 const HC_TALK_SAY = { keep:K_('“More of the same.”'), lift:K_('“Heads up. Go and get it.”'), demand:K_('“I expect more than that.”'),
   praise:K_('“I liked a lot of that.”'), push:K_('“We can be better than that.”'), word:K_('Take one player aside.') };
-/* How it landed: [up, nothing, down] by choice; a quiet word's own are HC_TALK_LINES' (src/coach.js). */
+/* How it landed: [up, nothing, down] by choice, each more than one way (three at half time, which comes every match; two at full time), so a season's
+   talks do not say the same thing over and over; a quiet word's own are HC_TALK_LINES' (src/coach.js). */
 const HC_TALK_ROOM = {
-  keep:[K_('They nod, drink up and go back out calm.'), K_('They nod. Hard to say if it went in.'), K_('It falls flat. The edge has gone.')],
-  lift:[K_('Fists on the door. They cannot wait to get out.'), K_('A few claps, then quiet.'), K_('Too much noise. They go back out tense.')],
-  demand:[K_('That stings. They are up before you finish.'), K_('Blank faces. They have heard it before.'), K_('Heads drop. Nobody looks at you.')],
-  praise:[K_('Big smiles. They liked hearing that.'), K_('A few nods. They are packing their bags.'), K_('They look at each other. Nobody believes it.')],
-  push:[K_('They know what is needed next time.'), K_('They hear it. Nothing much changes.'), K_('That went down badly. The room goes cold.')],
+  keep:[
+    [K_('They nod, drink up and go back out calm.'), K_('No fuss. Bottles down, and straight back to it.'), K_('Quiet smiles. They know what to do.')],
+    [K_('They nod. Hard to say if it went in.'), K_('They were doing that anyway.'), K_('Half of them are still getting their breath back.')],
+    [K_('It falls flat. The edge has gone.'), K_('They relax, and a little too much.'), K_('They wanted more from you than that.')]],
+  lift:[
+    [K_('Fists on the door. They cannot wait to get out.'), K_('The noise goes up. Everybody is on their feet.'), K_('They go out at a run.')],
+    [K_('A few claps, then quiet.'), K_('Some of them lift. Some of them do not.'), K_('They listen, but the legs are tired.')],
+    [K_('Too much noise. They go back out tense.'), K_('They go out wound up, and rushing.'), K_('All shouting, no plan. They look lost.')]],
+  demand:[
+    [K_('That stings. They are up before you finish.'), K_('Jaws set. They mean to show you.'), K_('Silence, then studs on the floor. They are off.')],
+    [K_('Blank faces. They have heard it before.'), K_('They take it, and say nothing.'), K_('A long silence, and nothing after it.')],
+    [K_('Heads drop. Nobody looks at you.'), K_('They think that was unfair.'), K_('The room shuts down. You have lost a few.')]],
+  praise:[
+    [K_('Big smiles. They liked hearing that.'), K_('They sit up a little straighter.')],
+    [K_('A few nods. They are packing their bags.'), K_('Kind words, soon forgotten.')],
+    [K_('They look at each other. Nobody believes it.'), K_('It sounds hollow, and they can tell.')]],
+  push:[
+    [K_('They know what is needed next time.'), K_('They agree. Nobody is making excuses.')],
+    [K_('They hear it. Nothing much changes.'), K_('Some agree. Some only want to go home.')],
+    [K_('That went down badly. The room goes cold.'), K_('They wanted a thank you, not a list.')]],
 };
 const HC_TALK_ONE = [
   [K_('{0} is up first, clapping.'), K_('{0} gets the others going.'), K_('{0} slaps the ball and grins.')],
@@ -49,11 +65,14 @@ const HC_TALK_ONE = [
 const hcTalkState = margin => (margin >= 15 ? 'up2' : margin > 0 ? 'up' : !margin ? 'level' : margin >= -7 ? 'down' : 'down2');
 /* One of a list, by the fixture's seed and a salt: its own stream, so no draw of the talk's or the match's moves. */
 const hcTalkPick = (list, seed, salt) => list[Math.floor(hcRng(((seed >>> 0) ^ salt) >>> 0)()*list.length)];
+/* The same, going round by the job's matches (nth: its games so far, the same after a reload), so two talks running never read alike; with no count,
+   by the seed. every: how many go by before it moves on. */
+const hcTalkRound = (list, nth, seed, salt, every = 1) => (Number.isInteger(nth) ? list[(nth + Math.floor(nth/every)*(every > 1)) % list.length] : hcTalkPick(list, seed, salt));
 /* The scene: half, the margin at half time; else why the full time is worth it. */
-const hcTalkScene = (half, margin, why, seed) => hcTalkPick(half ? HC_HALF_SCENES[hcTalkState(margin)] : HC_FULL_SCENES[why] || HC_FULL_SCENES.run, seed, half ? 0x4f1bbcdc : 0x1ce4e5b9);
+const hcTalkScene = (half, margin, why, seed, nth) => hcTalkRound(half ? HC_HALF_SCENES[hcTalkState(margin)] : HC_FULL_SCENES[why] || HC_FULL_SCENES.run, nth, seed, half ? 0x4f1bbcdc : 0x1ce4e5b9);
 /* The two lines after a pick (pressLine, shown with pressSay): the dressing room, then one of the seven (men: their names), and a repeat's
    note or the squad feeling a quiet word gone wrong. said: hcHalfTalk's, hcWatchTalk's or hcComment's. */
-function hcTalkLines(said, half, seed = 0, men = null) {
+function hcTalkLines(said, half, seed = 0, men = null, nth) {
   if (!said) return [];
   if (said.kind === 'word' && !half) {
     const L = HC_TALK_LINES, name = hcName(hcMan(hcJob(), said.id));
@@ -61,7 +80,7 @@ function hcTalkLines(said, half, seed = 0, men = null) {
   }
   const at = said.out > 0 ? 0 : said.out < 0 ? 2 : 1, room = HC_TALK_ROOM[half ? said.id : said.kind]; if (!room) return [];
   const who = men && men.length ? hcTalkPick(men, seed, 0x6c62272e) : '';
-  return [pressLine(room[at]), ...(who ? [pressLine(hcTalkPick(HC_TALK_ONE[at], seed, 0x2f0b4c47), who)] : []), ...(said.twice ? [pressLine(HC_TALK_LINES.twice)] : [])];
+  return [pressLine(hcTalkRound(room[at], nth, seed, 0x3b9ac9ff)), ...(who ? [pressLine(hcTalkRound(HC_TALK_ONE[at], nth, seed, 0x2f0b4c47, 3), who)] : []), ...(said.twice ? [pressLine(HC_TALK_LINES.twice)] : [])];
 }
 
 /* ---------- is full time worth talking about? ---------- */
@@ -80,6 +99,14 @@ function hcTalkStake(hc, f) {
   if (open(t, i)) return 'title';
   if (d < 1 || line < 1) return null;                    // the bottom division: nowhere to drop to
   return (i >= line ? t[i].Pts + MOST >= t[line - 1].Pts : t[line].Pts + MOST >= t[i].Pts) ? 'safe' : null;
+}
+/* After it: what rode on it, if the last table bears it out, else null. A leader who won as well keeps the title from a side that won its last game,
+   and a side that lost can still be champions or stay up: "The game for the title, and you won it" was then not so. */
+function hcTalkRode(hc, f, stake, res) {
+  if (!stake || !res || f.kind === 'world') return stake;
+  if (f.kind === 'champ') { const t = standings(hc.season); return (t[0].i === hc.season.user) === res > 0 ? stake : null; }
+  const d = clubYour(hc), t = clubTable(hc, d, f.round + 1), i = t.findIndex(r => r.id === hc.id); if (i < 0) return null;
+  return (stake === 'title' ? i === 0 : i < t.length - CLUB.down) === res > 0 ? stake : null;
 }
 /* After it: why this full time is worth a talk (HC_FULL_SCENES' kinds), or null. ht: the score at half time, yours first (null: not known);
    run: results running, the one just played counted (3: a third win; -3: a third loss). */

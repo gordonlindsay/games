@@ -169,10 +169,12 @@ function hwLine(e) {
   return T_(L[(W.m.seed + n) % L.length], hwLineOf(e, k));
 }
 const hwLineOf = (e, k) => (k === 'penalty' ? sideName(e.s === 0 ? hkW.me : hkW.opp) : hwWho(e.s, e.n));
+/* How long a line takes to read, in seconds (HW_LIVE.read). */
+function hwRead(text) { const R = HW_LIVE.read; return clamp(R.base + [...text].reduce((a, c) => a + (c > '\u2e7f' ? 2 : 1), 0)/R.per, R.min, R.max); }
 /* A line up now: its words, whose it is (side 0 or 1, its colour at the line's edge; null for a hint), its time begun. */
 function hwLiveUp(text, side, hint = null) {
-  const L = hkW.live, wide = [...text].reduce((a, c) => a + (c > '\u2e7f' ? 2 : 1), 0), R = HW_LIVE.read;
-  hkW.said = text; hkW.saidOf = side; L.t = 0; L.need = clamp(R.base + wide/R.per, R.min, R.max); L.hint = hint;
+  const L = hkW.live;
+  hkW.said = text; hkW.saidOf = side; L.t = 0; L.need = hwRead(text); L.hint = hint;
   hwTick();
 }
 function hwTick() {
@@ -195,18 +197,35 @@ function hwLive(dt) {
 }
 /* The last thing that happened with a line of its own. */
 const hwLastTold = () => { const W = hkW; for (let i = W.at - 1; i >= 0; i--) if (hcLiveKind(W.m.events[i])) return W.m.events[i]; return W.m.events[0]; };
-function hwHints() {
+function hwHints(at = hkW.at, view = hkW.view) {
   const W = hkW, w = hcWatchLive(), lv = w ? w.w.lv : [];
-  return hcLiveHints(W.m.events, W.at, W.view, { from:W.kids || !w ? null : lv.length ? lv[lv.length - 1].e : 0, tire:W.live.tire });
+  return hcLiveHints(W.m.events, at, view, { from:W.kids || !w ? null : lv.length ? lv[lv.length - 1].e : 0, tire:W.live.tire });
+}
+/* What comes while a hint would be up: how long it can stay, by key (seconds are the match's: secs*HW.normal at this speed), before a score or a call
+   takes its place or it is no longer so. Only whether to put it up now or later is decided here; its words are of what has been shown. One
+   hint in seven went before it could be read, some in the frame they came (the review, 25 Dec 2026). */
+function hwLasts(key, secs, ahead) {
+  const W = hkW, ev = W.m.events, end = W.p + secs*HW.normal*(W.speed === 'normal' ? 1 : HW.fast);
+  for (let i = W.at; i < ev.length && ev[i].t <= end; i++) {
+    const e = ev[i], next = ev[i + 1];
+    if (HW_NOW[e.k] || (e.k === 'break' && next && next.k === 'try') || (hcWatchLive() && hcWatchAsks(W.m, i + 1))) return false;
+    if (!(ahead[i] = ahead[i] || hwHints(i + 1, hcWatchView(ev, i + 1))).some(h => h.key === key)) return false;
+  }
+  return true;
 }
 /* The next hint: one not among the last three, each wording once a match (a player's, once for each), the kind said least first. */
 function hwHintNext(hints) {
-  const W = hkW, L = W.live, u = L.used, said = h => u['hint ' + h.id] || 0;
+  const W = hkW, L = W.live, u = L.used, said = h => u['hint ' + h.id] || 0; if (L.none === W.at) return null;   // none would last from here: not asked again till the match moves on
   const list = hints.filter(h => !L.last.includes(h.key) && (u[h.key] || 0) < HC_HINTS[h.id][h.to].length).sort((a, b) => said(a) - said(b));
-  const h = list[0]; if (!h) return null;
-  const words = HC_HINTS[h.id][h.to], n = u[h.key] = (u[h.key] || 0) + 1; u['hint ' + h.id] = said(h) + 1;
-  const about = h.id === 'plan' ? T_(HC_WATCH_PLANS[hcWatchPlanNow((hcWatchLive() || {}).w)]) : h.n ? W.names[h.n - 1] : '';
-  return { key:h.key, text:T_(words[(W.m.seed + n + (h.n || 0)) % words.length], about) };
+  const ahead = {};
+  for (const h of list) {
+    const words = HC_HINTS[h.id][h.to], n = (u[h.key] || 0) + 1, about = h.id === 'plan' ? T_(HC_WATCH_PLANS[hcWatchPlanNow((hcWatchLive() || {}).w)]) : h.n ? W.names[h.n - 1] : '';
+    const text = T_(words[(W.m.seed + n + (h.n || 0)) % words.length], about);
+    if (!hwLasts(h.key, hwRead(text), ahead)) continue;
+    u[h.key] = n; u['hint ' + h.id] = said(h) + 1;
+    return { key:h.key, text };
+  }
+  L.none = W.at; return null;
 }
 function hwSay(e) {
   const W = hkW, L = W.live, kind = HW_NOW[e.k] ? 2 : HW_BIG[e.k] ? 1 : hcLiveKind(e) ? 0 : -1, next = W.m.events[W.at];

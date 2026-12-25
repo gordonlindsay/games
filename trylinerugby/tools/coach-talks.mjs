@@ -245,7 +245,7 @@ const maxGap = (a, b) => Math.max(...KEYS.map(k => Math.abs(a[k] - b[k])));
   ok(up() && /^Half Time · Wales \d+ – \d+ /.test($('tk-eyebrow').textContent) && Object.values(U.HALF_SCENES).flat().includes($('tk-q').innerHTML.replace(/<wbr>/g, '')), `the pop-up: "${$('tk-eyebrow').textContent}", "${$('tk-q').innerHTML}"`);
   side(); ok(up() && U.halfTalkOn(), `just up, a tap on Say Nothing does nothing for ${hold}ms (careerTapEarly)`);
   ok(U.talkTap('lift') && M().hc.talk.id === 'lift' && U.talkUp().step === 'said', 'Lift It given');
-  { const out = M().hc.talk.out, at = out > 0 ? 0 : out < 0 ? 2 : 1, h = $('tk-body').innerHTML; ok($('tk-q').innerHTML.replace(/<wbr>/g, '') === U.TALK_ROOM.lift[at] && h.includes(['Morale Up', 'Morale Holds', 'Morale Down'][at]) && h.includes('tk-go') && /<p>[^<]*\w/.test(h) && $('tk-side').hidden, `how it landed on the same card: "${$('tk-q').innerHTML}", then "${(h.match(/<p>([^<]*)/) || [])[1]}", the Morale chip and Continue`); }
+  { const out = M().hc.talk.out, at = out > 0 ? 0 : out < 0 ? 2 : 1, h = $('tk-body').innerHTML; ok(U.TALK_ROOM.lift[at].includes($('tk-q').innerHTML.replace(/<wbr>/g, '')) && h.includes(['Morale Up', 'Morale Holds', 'Morale Down'][at]) && h.includes('tk-go') && /<p>[^<]*\w/.test(h) && $('tk-side').hidden, `how it landed on the same card: "${$('tk-q').innerHTML}", then "${(h.match(/<p>([^<]*)/) || [])[1]}", the Morale chip and Continue`); }
   ok(!U.talkTap('keep') && M().hc.talk.id === 'lift', 'and a second talk is refused');
   U.talkDone(); ok(!up() && !U.talkUp() && !$('m-break').inert, 'Continue: the half-time card, free again');
   // both lines of how it landed, and the repeat's, in the player's language
@@ -367,9 +367,9 @@ const maxGap = (a, b) => Math.max(...KEYS.map(k => Math.abs(a[k] - b[k])));
 {
   const MONEY = /\b(money|cash|fees?|wages?|salar(y|ies)|budgets?|transfers?|contracts?|sponsors?|sponsorship|pay|paid|prices?|buy|sell|sold|bought|coins?|funds?|bonus(es)?|deals?)\b|[£$€¥]\s*\d/i;
   const GENDER = /\b(?:he|his|him|himself|she|her|hers|herself|man|men|guy|guys|lad|lads|chap)\b/i;
-  const NEW = [...Object.values(U.HALF), ...Object.values(U.SAY), ...Object.values(U.TALK_LINES), ...Object.values(U.HALF_SCENES).flat(), ...Object.values(U.FULL_SCENES).flat(), ...Object.values(U.TALK_ROOM).flat(), ...U.TALK_ONE.flat(), ...Object.values(U.TALK_SAY), 'Team Talk', 'Say Nothing', 'Who do you take aside?', 'Up {0}', 'Down {0}', 'From Your Coaching: {0}', 'Last Year##a player’s change over the last close season', 'No Change', 'Progress##each player’s change over the year'];
+  const NEW = [...Object.values(U.HALF), ...Object.values(U.SAY), ...Object.values(U.TALK_LINES), ...Object.values(U.HALF_SCENES).flat(), ...Object.values(U.FULL_SCENES).flat(), ...Object.values(U.TALK_ROOM).flat(2), ...U.TALK_ONE.flat(), ...Object.values(U.TALK_SAY), 'Team Talk', 'Say Nothing', 'Who do you take aside?', 'Up {0}', 'Down {0}', 'From Your Coaching: {0}', 'Last Year##a player’s change over the last close season', 'No Change', 'Progress##each player’s change over the year'];
   const plain = NEW.map(p => p.replace(/##.*/, ''));
-  ok(NEW.length === 86 && new Set(NEW).size === NEW.length, `the talks' ${NEW.length} phrases, each its own`);   // 27 until 25 Dec 2026, when the talks became scenes
+  ok(NEW.length === 110 && new Set(NEW).size === NEW.length, `the talks' ${NEW.length} phrases, each its own`);   // 27 until 25 Dec 2026, when the talks became scenes; 24 more ways for one to land the same day
   ok(!plain.some(p => MONEY.test(p)), `no money word in them, "bonus" included${plain.filter(p => MONEY.test(p)).map(p => ': ' + p).join('')}`);
   ok(!plain.some(p => GENDER.test(p)), `nothing gendered${plain.filter(p => GENDER.test(p)).map(p => ': ' + p).join('')}`);
   ok(!plain.some(p => /\u2014/.test(p)), 'no em dash');
@@ -403,6 +403,12 @@ const maxGap = (a, b) => Math.max(...KEYS.map(k => Math.abs(a[k] - b[k])));
   ok(Object.entries(kinds).every(([k, r]) => r.every(m => U.talkState(m) === k) && S[k].length >= 3), 'half time: five states by the margin, at least three scenes each');
   const seen = {}; for (const [k, [m]] of Object.entries(kinds)) { seen[k] = new Set(); for (let i = 0; i < 60; i++) seen[k].add(U.talkScene(true, m, null, 7000 + i)); }
   ok(Object.entries(seen).every(([k, x]) => x.size === S[k].length) && U.talkScene(true, 3, null, 5) === U.talkScene(true, 3, null, 5), 'each scene comes up, and the same fixture always has the same one');
+  { // a season's talks one after another (nth: the job's games so far): neither the scene, the dressing room nor the one player reads the same twice running
+    let same = 0; const all = new Set();
+    for (const [id, room] of Object.entries(U.TALK_ROOM)) for (const out of [1, 0, -1]) for (let n = 0; n < 24; n++) {
+      const half = !!U.HALF[id], say = k => { const l = U.talkLines(half ? { id, out } : { kind:id, out }, half, 5, ['A'], k); return [l[0].k, l[1].k]; }, a = say(n), b = say(n + 1); if (a[0] === b[0] || a[1] === b[1]) same++; if (half) all.add(a.join()); }
+    for (const [m] of Object.values(kinds)) for (let n = 0; n < 24; n++) if (U.talkScene(true, m, null, 5, n) === U.talkScene(true, m, null, 5, n + 1)) same++;
+    ok(!same && Object.entries(U.TALK_ROOM).every(([id, r]) => r.length === 3 && r.every(l => l.length >= (U.HALF[id] ? 3 : 2))) && all.size === 81, `no words the same two talks running (${same}), and ${all.size} pairs of reactions at half time`); }
   { const A = T.careerLife.ART, k = [...Object.keys(U.HALF), ...Object.keys(U.SAY)], art = k.map(x => A['talk.' + x] && A['talk.' + x]());
     ok(art.every(a => a && !/<(?!\/?(?:g|path|circle|ellipse|rect)\b)[a-z]|\bid=|url\(|href|NaN|undefined/i.test(a)) && Object.keys(A).filter(x => x.startsWith('talk.')).length === k.length, 'a picture for each of the six choices, by the dilemma art\'s rules (no text, image, id or link)'); }
   // the rule itself, one of each
@@ -413,17 +419,19 @@ const maxGap = (a, b) => Math.max(...KEYS.map(k => Math.abs(a[k] - b[k])));
     'worth it: a heavy win or loss, a comeback, a lead lost, an upset either way, a third win or loss running, the title or the drop on it');
   ok(Object.keys(U.FULL_SCENES).length === 12, 'a scene for every reason');
   // how often, over years as they come: about one match in three, for a nation and a club
-  let n = 0, asked = 0; const got = {};
+  let n = 0, asked = 0, rode = 0, lie = 0; const got = {}, top = hc => X.standings(hc.season)[0].i === hc.season.user;   // a scene about the title is so by the last table (a side that won its last game was told it had won the title when the leader won too)
   for (const nat of ['ENG', 'FRA', 'NZL', 'ITA', 'SCO', 'JPN']) for (const seed of [1, 2]) {
     U.set(null); U.start({ nat, cat:'men', seed });
-    for (let g = 0; g < 400; g++) { const j = U.get(); if (j.stage === 'close') { if (j.year >= 4) break; U.newYear(); } else if (j.stage === 'squad') U.announce(); else if (j.stage === 'tests') { const c = U.sim('watch'); n++; if (c.talk) { asked++; got[c.talk.why] = (got[c.talk.why] || 0) + 1; } } else U.advance(); }
+    for (let g = 0; g < 400; g++) { const j = U.get(); if (j.stage === 'close') { if (j.year >= 4) break; U.newYear(); } else if (j.stage === 'squad') U.announce(); else if (j.stage === 'tests') { const c = U.sim('watch'); n++; if (c.talk && /^title/.test(c.talk.why) && c.kind === 'champ') { rode++; if (top(U.get()) !== (c.talk.why === 'title')) lie++; } if (c.talk) { asked++; got[c.talk.why] = (got[c.talk.why] || 0) + 1; } } else U.advance(); }
   }
   ok(n > 200 && asked/n > 0.24 && asked/n < 0.44, `a nation: ${asked} of ${n} matches worth a full-time talk (${pct(asked, n)}: ${Object.entries(got).map(([k, v]) => k + ' ' + v).join(', ')})`);
   const C = T.club; n = asked = 0;
   for (let seed = 5; seed < 21; seed++) {
     C.job = null; U.set(null); const j = C.start({ union:'ENG', county:'SUR', seed, id:C.offersAt(C.floorFor({ union:'ENG', county:'SUR' }), seed)[seed % 3] }); if (!j) continue; C.mode = true;
-    for (let g = 0; g < 60 && j.stage === 'tests'; g++) { const c = U.sim('watch'); n++; if (c.talk) asked++; }
+    for (let g = 0; g < 60 && j.stage === 'tests'; g++) { const c = U.sim('watch'); n++; if (c.talk) asked++;
+      if (c.talk && /^(title|safe)/.test(c.talk.why)) { const t = C.table(j, j.chain.findIndex(x => x.ids.includes(j.id))), i = t.findIndex(x => x.id === j.id), good = /^title/.test(c.talk.why) ? i === 0 : i < t.length - C.CLUB.down; rode++; if (good === /Not$/.test(c.talk.why)) lie++; } }
   }
+  ok(rode >= 5 && !lie, `${rode} matches with the title or the drop on them, the scene true by the table after every one (${lie} not)`);
   C.job = null; C.mode = false;
   ok(n > 150 && asked/n > 0.24 && asked/n < 0.46, `a club: ${asked} of ${n} (${pct(asked, n)})`);
   // a talk owed survives a reload, asked once: the card back with its scene, then nothing after it is given or passed

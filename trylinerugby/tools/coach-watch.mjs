@@ -423,6 +423,7 @@ const until = (f, max = 20000) => { for (let i = 0; i < max && U.watchState() &&
       const key = W.said + '|' + W.live.hint, news = W.m.events.slice(at0, W.at);
       if (!cur || cur.key !== key || W.live.t < cur.t) {
         const now = news.some(e => ['try', 'conv', 'miss', 'goal', 'wide', 'golden', 'break'].includes(e.k)), false0 = cur && cur.hint && !U.watchHints().some(h => h.key === cur.hint);
+        if (cur && cur.hint && cur.t < cur.need - 0.051) note('hint', `${tag} "${cur.said}" ${cur.t.toFixed(2)}s of ${cur.need.toFixed(2)}`);   // one that would go before it is read is not put up (the review: 26 of 235 went in under a second)
         if (cur && !now && !false0 && cur.t < cur.need - 0.051) note('short', `${tag} "${cur.said}" ${cur.t.toFixed(2)}s`);
         lines++; if (W.live.hint) { hints++; seen.add(W.live.hint.split(' ')[0]); if (said.includes(W.said)) twice++; said.push(W.said); }
         else if (W.at && W.said !== 'Half Time' && !W.m.events.slice(Math.max(0, W.at - 6), W.at).some(e => U.watchLines(e).includes(W.said)) && !U.watchLines(W.m.events[W.at - 1]).includes(W.said)) note('stale', `${tag} at ${W.at} "${W.said}"`);
@@ -434,6 +435,7 @@ const until = (f, max = 20000) => { for (let i = 0; i < max && U.watchState() &&
         if (u >= 0 && v.battles[u].state !== to) note('untrue', `${tag} "${W.said}" with ${v.battles[u].state}`);
         if (id === 'man' && (to === 'up' ? rate < 7.5 : rate > 5)) note('untrue', `${tag} "${W.said}" with ${rate}`);
         if (id === 'field' && (v.territory[0] > 50) !== (to === 'up')) note('untrue', `${tag} "${W.said}" with ${v.territory}`);
+        if (id === 'field' && cur.t < 0.06) { const near = W.m.events.slice(0, W.at).filter(e => ['ko', 'tackle', 'break', 'error', 'kick', 'penalty', 'turnover'].includes(e.k)).slice(-7), a = near.filter(e => e.x > 50).length; if (to === 'up' ? a < 2 : near.length - a < 2) note('untrue', `${tag} "${W.said}" with the last play at the other end`); }
         if (n && !W.said.includes(W.names[n - 1])) note('name', W.said);
       }
       for (const e of news) if (e.k === 'try') { tries++; tried = W.at; }
@@ -445,7 +447,7 @@ const until = (f, max = 20000) => { for (let i = 0; i < max && U.watchState() &&
     }
     secs += clock; U.watchFinishTap();
   }
-  for (const k of ['short', 'stale', 'untrue', 'name', 'flash']) ok(!bad[k], `the live text, ${{ short:'every line up long enough to read, or a score took its place', stale:'a line of play is of the last few events', untrue:'a hint is never against the panel', name:'a player hint names the player', flash:'each try one flash, a second or more, the side and the scorer on it, the match held' }[k]}${bad[k] ? `: ${bad[k].length}, ${bad[k].slice(0, 3).join('; ')}` : ''}`);
+  for (const k of ['short', 'hint', 'stale', 'untrue', 'name', 'flash']) ok(!bad[k], `the live text, ${{ short:'every line up long enough to read, or a score took its place', hint:'a hint always stays long enough to read, whatever comes', stale:'a line of play is of the last few events', untrue:'a hint is never against the panel', name:'a player hint names the player', flash:'each try one flash, a second or more, the side and the scorer on it, the match held' }[k]}${bad[k] ? `: ${bad[k].length}, ${bad[k].slice(0, 3).join('; ')}` : ''}`);
   ok(hints/matches >= 5 && lines/matches >= 30 && seen.size >= 5 && !twice, `${matches} matches: ${Math.round(lines/matches)} lines and ${Math.round(hints/matches)} hints a match, of ${seen.size} kinds (${[...seen].join(', ')}), no hint twice in a match (${twice}), a line every ${(secs/lines).toFixed(1)}s`);
   ok(flashes === tries && tries > 20, `every try flashed, once (${flashes} of ${tries})`);
   ok(told/matches < 16 && told > 0, `a screen reader is told ${Math.round(told/matches)} things a match: the scores and the whistles`);
