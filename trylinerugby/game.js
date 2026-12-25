@@ -48010,7 +48010,10 @@ function hcHubOpen(advanced = false) {
   const hc = headCoach;
   if (!hc) { hcNewOpen(); return; }   // a new job is always free (storeCoachFree)
   if (hcLeftFirst(false)) return;                      // a match left when the app closed, finished without you as it loaded (hcLiveLoad): its card first
-  if (!storeCoachFree() && !storeGate('coach', hcHubOpen)) return;   // year 1's Championship is free, the rest the Full Game's; a job under way stays saved
+  if (!storeCoachFree() && !storeHas('coach')) {       // year 1's Championship is free, the rest the Full Game's; a job under way stays saved
+    manageOpen('nation');                              // the card over Manage's choice, as a club's: never over a result, whose only way on is back here
+    storeGate('coach', hcHubOpen); return;
+  }
   const fixed = hcRepair(hc), kids = hcKids(hc);       // a window dropped on load: drawn again now; Kids switched on: its rules now
   if (fixed || kids) save();
   if (hc.live && hc.live.w && !hwShown() && hcResolveLive(hc) && hcLeftShow(hc)) return;   // a Test left mid-Watch: finished as watching on would (Stage 5), its card first

@@ -111,16 +111,18 @@ club(); walk('a club, two seasons', true, j => (j.stage === 'done' ? C.advance()
 
 // 6. the free game: its last free match left
 {
+  const ids = [...fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8').matchAll(/<section class="screen[^"]*"[^>]*id="([^"]+)"/g)].map(m => m[1]), all = document.querySelectorAll;
+  document.querySelectorAll = s => (s === '.screen' ? ids.map($) : all.call(document, s));   // every screen, so which one is up is known
   const St = T.store, bad = [], locked = () => St.ui().mode === 'unlock' && !$('m-store').hidden, go = isClub => { wipe(); isClub ? C.hubOpen() : H.hub(); };
   for (const how of ['closed', 'quit']) for (const isClub of [true, false]) {
     St.setTier('free'); St.close(); const at = `${isClub ? 'a club\'s sixth game' : 'a nation past its free Championship'}, ${how}: `;
     const j = isClub ? club() : nation({ seed:4 }); if (isClub) for (let i = 0; i < 5; i++) H.sim(); else { St.setTier(null); while (j.stage === 'tests') H.sim(); while (j.stage !== 'tests') j.stage === 'squad' ? H.announce(H.squadPick(j)) : H.advance() || H.newYear(); St.setTier('free'); }
     if (how === 'closed') { leave(j); load(); load(); } else { leave(j); H.resolveLive(j); H.afterMatch(); }
     if (how === 'closed') go(isClub); if (!up() || locked()) bad.push(at + `the card first (${up()}, ${locked()})`);
-    wipe(); $('hr-go').click(); if (up() || !locked()) bad.push(at + `then the store (${up()}, ${locked()})`); St.close();
+    wipe(); $('hr-go').click(); if (up() || !locked()) bad.push(at + `then the store (${up()}, ${locked()})`); St.back(); const at2 = ids.filter(i => !$(i).hidden).join(); if (!$('m-store').hidden || at2 !== 's-manage') bad.push(at + `the store's Back is ${at2}, not Manage`);
     load(); go(isClub); if (up() || !locked()) bad.push(at + 'loaded again: the card again'); St.close(); St.setTier(null); load(); go(isClub); if (up() || (isClub ? C.job : H.get()).leftCard) bad.push(at + 'bought: the card again');
   }
-  St.setTier(null); ok(!bad.length, 'the last free match left, a club\'s and a nation\'s, closed or quit: its card, then the Full Game offered, and never the card again, bought or not' + (bad.length ? ': ' + bad.slice(0, 4).join(' | ') : ''));
+  St.setTier(null); document.querySelectorAll = all; ok(!bad.length, 'the last free match left, a club\'s and a nation\'s, closed or quit: its card, then the Full Game offered over Manage, and never the card again, bought or not' + (bad.length ? ': ' + bad.slice(0, 4).join(' | ') : ''));
 }
 
 // 7. damaged, and none where none belongs
