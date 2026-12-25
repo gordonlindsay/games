@@ -6,6 +6,8 @@
 //      and the names: nobody who left you the summer before, an initial for each, never the same two summers running
 //   3. signing: the money, the contract, the club left, and the lists after it; the same after a reload; the bids as well
 //   4. every reason a signing is refused: four a summer, 24, the wage limit, the money, the red (free agents to keep 14), the season
+//  4b. the halfway window (the owner, 25 Dec 2026: "transfer windows twice a season"): open for three of your games from half way, two signings, one
+//      bid at most, its own lists that nothing moves; the wage limit counts the games left; a seller off the team sheet; the clubs' strength at the year's end
 //   5. bids: 0 to 2, only for players over the norm, 0.8 to 1.05 of the fee, 12 months at the club; accept, decline, 14 kept
 //   6. Start Season: a signing weakens the club left, a sale strengthens the buyer, by as much as said and no more; nothing left in the save
 //      and a full squad at the season's end: nobody under contract, and no regular, gone for the academy
@@ -159,6 +161,50 @@ if (!SCREEN) {
   }
   ok(reds >= 5 && !round && told >= reds, `in the red, letting players go to sign others and renew the first again: refused in all ${reds} summers (${round} signed), and said why`);
   const s = fresh(36); ok(C.marketWhy(s) === 'stage' && C.market(s).why === 'stage' && !C.market(s).rivals.length && C.sign('free0') === null, 'never in the season'); season(s); ok(C.marketWhy(s) === 'stage', 'nor before Continue');
+}
+
+// 4b. the halfway window
+{
+  const bad = new Set(), n = { open:0, bids:[0, 0, 0], signed:0, sold:0, over:0 }; let shown = 0;
+  for (const [union, county] of [['ENG', 'SUR'], ['FRA'], ['JPN'], ['RSA']]) for (let s = 1; s <= 8; s++) {
+    let j = fresh(9100 + s, { union, county, id:C.offersAt(floor(union, county), s)[0] }); const open = [];
+    if (s % 2) { season(j); j.board.strikes = 0; C.advance(); if (j.stage !== 'close') continue; if (j.offered) C.callNotYet(); C.newSeason(); }   // half of them in their second season, when a bid can come
+    const N = C.yourGames(j).length, [a, b] = C.midAt(j);
+    if (a !== N >> 1 || b !== a + 3) bad.add(`the window ${a} to ${b} of ${N}`);
+    let was = null; const sheetless = [];
+    while (j.stage === 'tests') {
+      const g = Object.keys(j.mine).length, mid = C.window(j) === 'mid'; if (mid) open.push(g);
+      if (mid !== (g >= a && g < b) || !!C.marketWhy(j) === mid && j.funds >= 0) bad.add('when');
+      if (mid && j.funds >= 0) {
+        const W = wholeOf(j), L = C.marketLists(j), own = new Set(j.pool.map(m => m.s));
+        if (g === a) { n.open++; shown += W.v.rivals.length; n.bids[W.v.bids.length]++; if (W.v.left !== 2 || L.free.length < 4 || L.free.length > 6 || L.rivals.length > 16 || W.v.bids.length > 1) bad.add('the size of it'); if ([...L.free, ...L.rivals].some(x => own.has(x.m.s))) bad.add('a name of yours'); was = canon([L.free, L.rivals].map(l => l.map(x => [x.id, x.m.s, x.m.sk, x.wage, x.fee]))); }
+        else if (canon([L.free, L.rivals].map(l => l.map(x => [x.id, x.m.s, x.m.sk, x.wage, x.fee]))) !== was) bad.add('the lists moved');
+        for (const x of W.every) if (!x.why && (x.fee > j.funds || C.wageNow(j, x) > x.wage*(N - g)/N + 1)) bad.add('past the money');
+        const bid = W.v.bids[0]; if (bid && !bid.why && !sheetless.length) { H.sheet && H.sheet(j); const f = j.funds, k = j.pool.length; if (!C.bidAccept(bid.id) || j.funds !== f + bid.amount || j.pool.length !== k - 1 || (j.sheet && j.sheet.xi.includes(bid.id))) bad.add('a sale'); sheetless.push(bid.id); n.sold++; }
+        const x = wholeOf(j).every.find(q => !q.why); if (x && C.market(j).left) { const f = j.funds, b0 = C.bill(j, true), add = C.wageNow(j, x), m = C.sign(x.id); if (m && Math.abs(C.bill(j, true) - b0 - add) > 1) bad.add('the wages after it'); if (!m || j.funds !== f - x.fee || m.jn !== j.year + 1 || m.w !== x.wage || m.c !== x.years || C.bidFor(j, m)) bad.add('a signing'); n.signed++; if (C.bill(j, true) > C.wageCap(j)) n.over++; }
+        if (g === a + 1) { const at = q => canon({ ...q, round:0 }), p = at(j); j = reload(); if (at(j) !== p) bad.add('a reload'); }
+        if (C.market(j).left === 0 && wholeOf(j).every.some(q => !q.why)) bad.add('a third signing');
+      }
+      H.sim();
+    }
+    if (open.length !== 3) bad.add('open for ' + open.length);
+    if (C.sign('free0') !== null || C.market(j).why !== 'stage') bad.add('after it');
+    const M = j.mid && copy(j.mid.dr); j.board.strikes = 0; C.advance(); if (j.mid) bad.add('left in the save'); if (M && Object.values(M).some(v => Math.abs(v) > 2)) bad.add('a change of ' + canon(M));
+    if (j.stage === 'close' && C.market(j).left !== 4) bad.add('the summer after it');
+  }
+  ok(!bad.size && n.open >= 24 && n.signed > 20 && n.sold > 2 && n.bids[1] > 2 && !n.bids[2], `the halfway window, ${n.open} of them: three games, two signings, one bid at most (${n.bids.slice(0, 2)}), ${(shown/n.open).toFixed(1)} from other clubs shown; ${n.signed} signed, ${n.sold} sold; the lists never move, a reload included${[...bad].map(x => '; ' + x).join('')}`);
+  // the strength moves on as the year does, never while the season is on
+  let j = null, x = null; for (let q = 9203; q < 9243 && !x; q++) { j = fresh(q); j.funds = 1e7; while (C.window(j) !== 'mid') H.sim(); j.last = { ...j.ledger, gate:1e7, end:0, year:0 }; x = wholeOf(j).every.filter(q => q.club && !q.why && H.KEYS.every(k => C.rowOf(j, q.club)[k] > 1.01 + q.share/5)).sort((p, q) => q.share - p.share)[0]; } const r0 = rate(C.rowOf(j, x.club)); C.sign(x.id); ok(rate(C.rowOf(j, x.club)) === r0 && j.mid.dr[x.club] === -x.share, 'the club he left is as strong until the season ends');
+  const twin = copy(j); delete twin.mid; const end = q => { C.job = C.cleanJob(q); C.mode = true; const k = C.job; season(k); k.board.strikes = 0; C.advance(); return rate(C.rowOf(k, x.club)); }, w = end(copy(j)), v = end(twin); ok(Math.abs(w - v + x.share) < 0.011, `then weaker by his share: ${(w - v).toFixed(3)}, said ${(-x.share).toFixed(3)}`);
+  // the review's (25 Dec 2026): one signed at halfway is not for sale that summer; a new deal never raises a bid already made
+  { let h = null, y = null; for (let q = 9300; q < 9330 && !y; q++) { h = fresh(q); while (C.window(h) !== 'mid') H.sim(); y = wholeOf(h).every.find(z => !z.why && !z.club); } const m = C.sign(y.id); if (!C.extend(m.id, 2)) m.c = 3; m.age = 25; season(h); h.board.strikes = 0; C.advance(); const k = H.man(h, m.id); ok(k && k.c > 0 && !C.bidFor(h, { ...k, sk:k.sk.map(() => 99) }), 'signed at halfway: no bid for him that summer'); }
+  { let n = 0, wrong = 0; for (let q = 1; q <= 60; q++) { let h = summer(500 + q); if (h.stage !== 'close') continue; for (const b of C.bids(h).filter(z => z.m.c === 1)) { const was = b.amount; if (!C.extend(b.id, 2)) continue; n++; h = reload(); const now = C.bids(h).find(z => z.id === b.id); if (!now || now.amount > was*1.2 + 50) wrong++; } } ok(n > 2 && !wrong, `a new deal for one with a bid waiting (${n}): the bid stays on the contract he had, a reload included`); }
+  // the outside review's (25 Dec 2026): the season's wages come to what the bill says, whoever is sold and signed; a sacked coach's deals stand
+  { let n = 0, off = [], past = 0; for (let q = 1; q <= 24; q++) { const h = fresh(500 + q); season(h); h.board.strikes = 0; C.advance(); if (h.stage !== 'close') continue; if (h.offered) C.callNotYet(); C.newSeason(); while (C.window(h) !== 'mid') H.sim(); const b = C.bids(h)[0]; if (b) C.bidAccept(b.id); for (let k = 0; k < 2; k++) { const z = wholeOf(h).every.filter(v => !v.why).sort((u, v) => v.wage - u.wage)[0]; if (z) C.sign(z.id); } const said = C.bill(h, true), cap = C.wageCap(h); season(h); n++; if (Math.abs(h.ledger.wages - said) > 25) off.push(`${q}: ${said} ${h.ledger.wages}`); if (b && h.ledger.wages > cap + 25) past++; } ok(n >= 18 && !off.length && !past, `sold and signed at halfway (${n} clubs): the wages paid by the season's end are those the screen said, never past the limit by it${off.map(v => '; ' + v).join('')}${past ? '; past ' + past : ''}`); }
+  { const h = fresh(9401); while (C.window(h) !== 'mid') H.sim(); const id = h.chain[C.your(h)].ids.find(v => v !== h.id && H.KEYS.every(k => C.rowOf(h, v)[k] < 4)); C.marketMine ? C.marketMine(h) : 0; h.mid.dr[id] = 0.4; const twin = copy(h); delete twin.mid.dr[id]; const end = q => { C.job = C.cleanJob(q); C.mode = true; const k = C.job; season(k); k.board = { ...k.board, strikes:1, since:k.year }; k.funds = -1e6; C.advance(); return [k.stage, rate(C.rowOf(k, id)), k.mid]; }, a = end(copy(h)), b = end(twin); ok(a[0] === 'sacked' && b[0] === 'sacked' && Math.abs(a[1] - b[1] - 0.4) < 0.02 && !a[2], `sacked: the deals of halfway still count for the other clubs (${(a[1] - b[1]).toFixed(2)})`); }
+  // Automatic plays to it and stops, once
+  const k = fresh(9204); let r = null; for (let q = 0; q < 40; q++) { r = C.skip('auto'); if (!r.stop || r.stop.id !== 'ask') break; C.askPick(0); } ok(r.stop && r.stop.id === 'window' && Object.keys(k.mine).length === C.midAt(k)[0], 'Automatic stops as it opens'); const g0 = Object.keys(k.mine).length; if (C.askNow(k)) C.askPick(0); C.skip('auto'); ok(Object.keys(k.mine).length > g0, 'and goes on the next time');
+  const kid = [[null, 1], [{ season:1 }, 1], [7, 1], [{ season:1, gone:[['free0', 1], ['free1', 2], ['free2', 3]], done:'x', off:[1], dr:{ ZZZ:9 }, sc:99, rep:-1 }, 1]].every(([m]) => { const o = C.cleanJob({ ...copy(k), mid:m }); return o && (!o.mid || (o.mid.gone.length <= 2 && o.mid.sc >= 1 && o.mid.sc <= 3 && o.mid.rep >= 1 && !o.mid.dr.ZZZ)); }); ok(kid, 'damaged ones put right');
 }
 
 // 5. bids
@@ -439,12 +485,12 @@ const two = (seed, from = 5) => {                                     // a summe
 {
   let j = summer(61); C.paperGo(); ok(/id="hy-market"/.test($('hy-body').innerHTML) && /id="hy-deals"/.test($('hy-body').innerHTML), 'the close season has Market beside Contracts');
   C.marketOpen(); ok(!$('s-club-market').hidden && !$('mk-main').hidden && $('mk-shut').hidden && /make your squad better/.test(text('mk-side')), 'the market opens on Free Agents with a line on what it is for');
-  j = fresh(62); C.marketOpen(); ok($('mk-main').hidden && $('mk-bar').hidden && /opens at the season.s end/.test($('mk-shut').textContent), 'in the season it says when it opens, with no list');
-  C.hubOpen(); ok(/id="cb-market"[\s\S]*?>Shut</.test($('cb-card').innerHTML), 'and the hub\'s tile says it is shut');
+  j = fresh(62); C.marketOpen(); ok($('mk-main').hidden && $('mk-bar').hidden && $('mk-shut').textContent === `The transfer window opens after Round ${C.midRounds(j).opens}.`, 'before halfway it says which round it opens after, with no list');
+  C.hubOpen(); ok(/id="cb-market"[\s\S]*?>From Round \d+</.test($('cb-card').innerHTML), 'and the hub\'s tile says so too');
   // every refusal said on the row
   j = two(63); ok(!!j, 'a summer with two bids found'); const L = j.last, cap = { ...L }, has = (list, w) => { const rows = $('mk-list').innerHTML.split('<li>').slice(1); return rows.length > 0 && rows.every(r => r.includes(w)); };
   ok(!/Season \d/.test($('mk-eyebrow').textContent), 'no season number over it, as the Close Season before it has the last one\'s'); C.moneyShow('close'); ok(/Close Season/.test($('cm-eyebrow').textContent), 'nor over the Money screen: Close Season');
-  { const f = j.funds, m = j.pool.filter(q => q.c > 0).sort((a, b) => C.releaseCost(j, b) - C.releaseCost(j, a)).find(q => C.releaseSaves(j, q) > C.releaseCost(j, q)); j.funds = 50; C.dealsOpen(); C.dealsPick(m.id); C.dealsAsk(); ok(/Shuts the Market and Ends the Bids/.test(text('dl-side')), 'a release that would take the club into the red says it shuts the market and ends the bids'); j.funds = 1e6; C.dealsPick(m.id); C.dealsAsk(); ok(/Release .*\?/.test(text('dl-side')) && !/Shuts the Market/.test(text('dl-side')), 'and one that would not says nothing of it'); C.dealsKeep(); j.funds = f; }
+  { const f = j.funds, m = j.pool.filter(q => q.c > 0).sort((a, b) => C.releaseCost(j, b) - C.releaseCost(j, a)).find(q => C.releaseSaves(j, q) > C.releaseCost(j, q)); j.funds = 50; C.dealsOpen(); C.dealsPick(m.id); C.dealsAsk(); ok(/Shuts the Window and Ends the Bids/.test(text('dl-side')), 'a release that would take the club into the red says it shuts the market and ends the bids'); j.funds = 1e6; C.dealsPick(m.id); C.dealsAsk(); ok(/Release .*\?/.test(text('dl-side')) && !/Shuts the (Transfer )?Window/.test(text('dl-side')), 'and one that would not says nothing of it'); C.dealsKeep(); j.funds = f; }
   j.from = -1; L.gate = L.ads = L.prize = 0; L.sales = 0; C.marketOpen(); ok(has('free', 'Over the Wage Limit'), 'past the wage limit: said on every row'); C.marketPick(C.market(j).free[0].id); ok(/Accept a bid, or let someone go in Contracts/.test(text('mk-side')) && !/id="mk-go"/.test($('mk-side').innerHTML) && C.marketSign() === false, 'and what to do about it, with no Sign'); Object.assign(L, cap);
   L.gate = 1e7; const f = j.funds; j.funds = 0; C.marketOpen(); C.marketTab('clubs'); ok(has('clubs', 'Not Enough Money'), 'no money for the fee'); j.funds = -5; C.marketOpen(); ok(has('free', 'Club in the Red') && !$('mk-shut').hidden && /only to keep 14/.test($('mk-shut').textContent) && /Nobody can be signed/.test(text('mk-side')) && !/make your squad better/.test(text('mk-side')), 'in the red: on the rows, why above them, and no word to sign anyone beside them'); j.funds = 1e7;
   // the first summer, the warning, and the bids that end
@@ -459,7 +505,7 @@ const two = (seed, from = 5) => {                                     // a summe
   C.dealsOpen(); C.dealsTab('all'); ok(text('dl-list').includes(H.name(m)), 'Contracts has the player at once'); C.moneyShow('close'); ok(/Players Signed/.test(text('cm-body')), 'and the books the fee');
   H.squadOpen('view'); ok($('hq-cols').innerHTML.includes(H.name(m)), 'and the squad');
   { const old = j.pool.find(q => q !== m), was = [old.age, old.caps], row = () => $('hq-cols').innerHTML.split('<button').find(b => b.includes(`>${H.name(old)}<`)) || ''; old.caps = 0; old.age = 32; H.squadOpen('view'); const a = row(); old.age = 20; H.squadOpen('view'); const b = row(); [old.age, old.caps] = was; ok(a && !/hk-pot/.test(a) && /hk-pot/.test(b), 'no potential stars there for one of 32 with no games yet, as the market shows none; one of 20 has them'); }
-  for (let g = 0; g < 3; g++) C.sign(C.market(j).rivals[0].id); C.marketOpen(); ok(has('free', '4 Signed This Summer'), 'four signed: said on every row');
+  for (let g = 0; g < 3; g++) C.sign(C.market(j).rivals[0].id); C.marketOpen(); ok(has('free', '4 Signed This Window'), 'four signed: said on every row');
   // bids
   C.marketTab('bids'); const B = C.market(j).bids; ok(B.length === 2, 'two bids to answer'); if (B.length === 2) { C.marketPick(B[0].id); ok(/Left at No\. \d|Nobody left at No/.test(text('mk-side')) && $('mk-side').innerHTML.includes(C.coin(B[0].amount)), 'a bid: what you get, and who is left at the shirt');
     const f1 = j.funds; C.marketSign(); now += 5000; ok(C.marketSign() && j.funds === f1 + B[0].amount && !j.pool.some(q => q.id === B[0].id) && /sold for/.test(text('mk-side')), 'Accept, twice: sold for the amount'); }

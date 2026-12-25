@@ -1,0 +1,45 @@
+# The double-tap walk (trylinerugby/tools/taps.mjs): every button that changes screen, tapped twice quickly at three phone sizes by touch and
+# by mouse. Whole, on one machine, it takes the best part of an hour; here it is dealt out to eight, side by side with the other checks.
+name: Tryline taps
+
+on:
+  pull_request:
+    paths:
+      - 'trylinerugby/index.html'
+      - 'trylinerugby/*.css'
+      - 'trylinerugby/src/**'
+      - 'trylinerugby/tools/taps.mjs'
+      - 'trylinerugby/tools/listing-shots.mjs'
+      - '.github/workflows/tryline-taps.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tryline-taps-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  taps:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install the browser
+        run: |
+          npm install --prefix "$RUNNER_TEMP/shots" --no-audit --no-fund playwright@1.59.1
+          "$RUNNER_TEMP/shots/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Tap this part's buttons twice
+        working-directory: trylinerugby
+        run: |
+          set -o pipefail
+          NODE_PATH="$RUNNER_TEMP/shots/node_modules" TAPS_PAR=2 TAPS_PART=${{ matrix.part }}/8 node tools/taps.mjs | tee "$RUNNER_TEMP/taps.log"
+          grep -Eq '^Taps: [1-9][0-9]* passed, 0 failed' "$RUNNER_TEMP/taps.log"

@@ -2,16 +2,21 @@
    Club mode, Club 6: staff and the ground (the plan's PR 11 in docs/head-coach/ and its section 2, "Staff" and "Ground"). The rules only; the
    screen (src/ui-club-works.js) goes through clubWorks(job), clubStaffMove and clubBuild. Everything is in Ovals (src/club-money.js), never real money.
 
-   - Changed in the close season only, from the season's end to Start Season, as the market is (clubWorksWhy): never on Minis or the Kids level (no
-     money), never at a club you have just taken that waits in its close season. What is changed counts from the new season.
-   - Staff (job.staff): a scout (sc), a physio (md), media (me) and commercial (co), each at level 1 to 3, paid by the season (CLUBW.pay, in W of the
+   - Changed at any time (the owner, 25 Dec 2026: "upgrades to staff and stadium facilities can be at any point during the season, not just at the
+     end"; clubWorksWhy): in the season, and in the close season, where what is changed counts from the new one. Never on Minis or the Kids level (no
+     money), nor on the season's last screen, nor at a club you have just taken that waits in its close season.
+     In the season: a member of staff moves a level and counts, and is paid, from your next game; he can be put back until it is played, and then has
+     CLUBW.settle (5) of your games before he moves again (job.hired), so nobody is hired for the home games alone. A step of the ground is paid for
+     at once and takes CLUBW.build of your games (job.sites), the season's end at the latest; what was there serves until it is ready.
+   - Staff (job.staff): a scout (sc), a physio (md), media (me) and commercial (co), each at level 1 to 5 (the owner, 25 Dec 2026: "Five levels of scouts and medic etc should be there too"; three until then, which are now 1, 3 and 5), paid by the season (CLUBW.pay, in W of the
      level the club plays at): four at level 1 cost what the staff cost before Club 6. Each moves one level a summer, up or down, and back
      again until the season starts. None moves up while the club is in the red; down always.
-     The scout: 2 or 3 from the academy a year, then always 3, with better potential at each level; how sure a youngster's stars are (a guess; exact
+     The scout: 2 or 3 from the academy a year, then always 3, with better potential at each level (the level he has been at for at least half of the
+     season's games: job.scn); how sure a youngster's stars are (a guess; exact
      from 21; exact); and how many of the other clubs' players the market shows. The physio: fewer knocks, and at level 3 half of those out
      come back Fresh. Media: bigger crowds, and a talk that goes wrong costs less (never past HC.mood). Commercial: more from the ad boards.
    - The ground (job.ground): how many it holds (cap, a step of CLUBW.holds), the pitch, the training centre and the medical room, each level
-     1 to 5 (the owner, 24 Dec 2026: five steps of each), built once and paid for at once; one step of each a summer, never past the money there is. A club you take, and one saved before Club
+     1 to 5 (the owner, 24 Dec 2026: five steps of each), built once and paid for at once; one step of each a summer, and one at a time in the season, never past the money there is. A club you take, and one saved before Club
      6, has the ground its level needs (clubGroundNew: room for its crowd in the top three), so nobody lost a crowd to the update.
      Holding more: the crowd is never bigger than the ground, and each step built brings an ad board. What each brings, by what it is for:
      earnings: capacity (the crowd it can hold, the boards) and the pitch (the crowd); injuries: the pitch (knocks at home) and training (knocks
@@ -21,7 +26,7 @@
      Upkeep is CLUBM.upkeep W and CLUBW.keep (5%) a season of what you have paid to build.
    - Reputation (clubRep; the owner, 24 Dec 2026: "Better facilities add to the team reputation and make signings easier"): 1 to 5, from every step you
      have built and the leagues won at this club. Players ask less to sign (CLUBW.ask), those from the division above less of the extra they want to drop
-     a level (CLUBW.drop), and the best free agents are a little better (CLUBW.free). As the summer opened: what is built in it counts from the next, so
+     a level (CLUBW.drop), and the best free agents are a little better (CLUBW.free). As the window opened: what is built after it counts from the next, so
      the lists and prices never move under you. Fees, renewals and what you sell for are untouched: no buying cheap to sell dear.
    - Money never wins a match, but for the ticket price's part in the squad's mood (clubTixMood). The rest reaches the pitch by who is fit, how fast players grow and who can be paid.
    - The money game (clubMoneyBand): a season that books nothing (Minis, Kids) has everyone at level 1 and the ground's extras idle (clubLv), as
@@ -33,15 +38,17 @@
      dips it, and more money (CLUBW.tix). What moves the mood is the crowd that comes, so a ground already full gains nothing from Low, and one
      with more wanting in than it holds can charge High and stay full. Inside the mood's own limit (HC.mood). Normal is the game as it was.
      Only the full money game has them: on Juniors, Minis and Kids tickets are Normal.
-   The save: staff { sc, md, me, co }, ground { cap, had (the step it came with), pitch, train, med, paid }, keptW (both, put by while on Juniors'
+   The save: staff { sc, md, me, co }, five (1: its levels are of five), ground { cap, had (the step it came with), pitch, train, med, paid }, keptW (both, put by while on Juniors'
    money), tix (the ticket price, 0 or 2: none is Normal), and in the close season, once something has changed, works { season, staff (as the summer opened), built }.
+   In the season, where there is anything to keep: hired { role: [the level before, your games played then] }, sites [[part, your games played when it is
+   ready]], scn [your games in the books, those with the scout at 2 or more, 3 or more, 4 or more, at 5], and ready (what was finished and not looked at yet).
    ========================================================= */
 const CLUBW = {
-  pay:[0.5, 1.5, 3],                                   // one role's season by level, in W
-  academy:[2, 3, 3], pot:[0, 8, 16], shown:[6, 9, 12], // the scout: the fewest from the academy a year; their potential; the market's list
-  knock:[1, 0.75, 0.5], fresh:[0, 0, 0.5],             // the physio: the chance of a knock (of HC.knock); of coming back from one Fresh
-  crowd:[1, 1.05, 1.1], talk:[1, 0.75, 0.5],           // media: the crowd; what is left of a talk that went wrong
-  ads:[1, 1.15, 1.35],                                 // commercial: the ad boards (a little under its cost with the boards a club starts with, over it once the ground has more)
+  pay:[0.5, 1, 1.5, 2.25, 3],                          // one role's season by level, in W
+  academy:[2, 2, 3, 3, 3], pot:[0, 4, 8, 12, 16], shown:[6, 7, 9, 10, 12], sure:[99, 23, 21, 20, 0],   // the scout: the fewest from the academy a year; their potential; the market's list; the age from which a youngster's stars are exact
+  knock:[1, 0.88, 0.75, 0.62, 0.5], fresh:[0, 0, 0, 0.25, 0.5],             // the physio: the chance of a knock (of HC.knock); of coming back from one Fresh
+  crowd:[1, 1.025, 1.05, 1.075, 1.1], talk:[1, 0.88, 0.75, 0.62, 0.5],           // media: the crowd; what is left of a talk that went wrong
+  ads:[1, 1.07, 1.15, 1.25, 1.35],                                 // commercial: the ad boards (a little under its cost with the boards a club starts with, over it once the ground has more)
   usual:[150, 250, 375, 600, 1000, 1600, 2600],        // the usual crowd at each level of the chain
   holds:[300, 500, 900, 1700, 3300],                   // what the ground holds, by step
   pitch:[1, 1.03, 1.05, 1.08, 1.1], home:[1, 0.95, 0.9, 0.85, 0.8],   // the pitch: the crowd; the chance of a knock at home
@@ -52,10 +59,11 @@ const CLUBW = {
   rep:{ base:20, step:3.5, won:8, most:3, at:[0, 36, 52, 68, 84] },   // reputation, in points: to start with; for each step built; for each league won at the club, this many at most; what each of its five levels takes
   ask:[1, 0.97, 0.94, 0.91, 0.88], drop:[1.5, 1.4, 1.3, 1.2, 1.1], free:[0, 0, 1, 1, 2],   // by reputation: the wage a signing asks; and to drop a level; how much better the best free agents are
   keep:0.05,                                           // a season's upkeep of what was paid to build
+  settle:5, build:{ cap:4, pitch:2, train:3, med:3 },  // in the season, in your games: before a member of staff moves again; how long a step of each part takes
   tix:[[1.15, 0.82], [1, 1], [0.85, 1.22]], lift:0.5,    // ticket prices, Low, Normal and High: the crowd, and the price; the most a price moves the mood (-1 to 1) either way, as much as a good talk (HC_TALK.step)
 };
 const CLUB_STAFF = ['sc', 'md', 'me', 'co'], CLUB_GROUND = ['cap', 'pitch', 'train', 'med'];
-const CLUB_TOP = 5;                                    // the last level of every part of the ground
+const CLUB_TOP = 5;                                    // the last level of every part of the ground, and of the staff
 const clubStaffNew = () => Object.fromEntries(CLUB_STAFF.map(k => [k, 1]));
 const clubUsualCrowd = i => CLUBW.usual[clamp(i, 0, CLUBW.usual.length - 1)];
 /* The ground a club at this level has: the first step with room for its crowd in the top three. */
@@ -63,14 +71,18 @@ function clubGroundNew(job, i = clubLevel(job)) {
   const need = clubUsualCrowd(i)*CLUBM.top, at = CLUBW.holds.findIndex(h => h >= need), cap = at < 0 ? CLUBW.holds.length - 1 : at;
   return { cap, had:cap, pitch:1, train:1, med:1, paid:0 };
 }
-function clubWorksNew(job) { job.staff = clubStaffNew(); job.ground = clubGroundNew(job); delete job.works; delete job.keptW; delete job.tix; }
+function clubWorksNew(job) { job.five = 1; job.staff = clubStaffNew(); job.ground = clubGroundNew(job); delete job.works; delete job.keptW; delete job.tix; clubWorksOver(job); }
+const clubWorksOver = job => { delete job.hired; delete job.sites; delete job.scn; delete job.ready; };   // nothing of a season's own left
 
 /* ---------- what each level does ---------- */
 /* The level that counts for a season: 1 in one that books nothing. */
 const clubLv = (job, k) => (clubBooks(job) ? (CLUB_STAFF.includes(k) ? (job.staff || {})[k] : (job.ground || {})[k]) || 1 : 1);
-/* The scout as the summer opened: who is hired in it starts with the season, so the lists and the stars never change under you. */
+/* The scout as the summer opened: who is hired in it starts with the season, so the lists and the stars never change under you. In the season, now. */
 const clubScout = job => (clubBooks(job) ? (job.works && job.works.season === job.year ? job.works.staff : job.staff || {}).sc || 1 : 1);
-const clubMarketShown = job => CLUBW.shown[clubScout(job) - 1];
+const clubMarketShown = job => CLUBW.shown[clubListScout(job) - 1];
+/* The scout the year's academy goes by (clubYearEnd): the best level he has been at for at least half of the season's games, so one hired for the last
+   of them brings nobody. A save from before this has the level he is at. */
+function clubScoutYear(job) { const [n, ...at] = job.scn || [0]; return !clubBooks(job) || !n ? clubLv(job, 'sc') : 1 + at.filter(v => v*2 >= n).length; }
 /* The club's reputation, 1 to 5 (now: with this summer's building, for the screen). */
 function clubRep(job, now = false) {
   if (!clubBooks(job) || !job.ground) return 1;
@@ -81,7 +93,7 @@ function clubRep(job, now = false) {
 /* Is a player of yours known for certain: his stars are his potential's, no guess (hkPotOf, src/ui-coach.js). */
 function clubScoutSure(m) {
   const job = clubJob; if (!hcClubMode || !job || !m) return false;
-  const lv = clubScout(job); if (lv < 2 || (lv === 2 && m.age < 21)) return false;
+  const h = clubHired(job, 'sc'), lv = h && h.back ? h.was : clubScout(job); if (m.age < CLUBW.sure[lv - 1]) return false;
   const q = hcMan(job, m.id); return !!q && q.s === m.s;
 }
 const clubPotStars = pot => (pot >= 90 ? 3 : pot >= 70 ? 2 : 1);
@@ -137,36 +149,50 @@ function clubBuildPrice(job, k) {
   return Math.round(v/step)*step;
 }
 
-/* ---------- the summer's changes ---------- */
-/* Why nothing can be changed now, or '': 'stage' (not the close season), 'none' (no money: Minis, Kids), 'new' (a club just taken, waiting). */
-const clubWorksWhy = job => { const w = clubMarketWhy(job); return w === 'red' ? '' : w; };
+/* ---------- the changes ---------- */
+/* Why nothing can be changed now, or '': 'none' (no money: Minis, Kids), 'stage' (the season's last screen, or sacked), 'new' (a club just taken, waiting in its close season). */
+const clubWorksWhy = job => (!clubHasMoney(job) ? 'none' : job.stage === 'tests' ? '' : job.stage !== 'close' ? 'stage' : (job.from || 1) >= job.year ? 'new' : '');
 const clubWorksDid = job => (job.works && job.works.season === job.year ? job.works : { season:job.year, staff:job.staff, built:[] });
 function clubWorksMine(job) {
   if (!job.works || job.works.season !== job.year) job.works = { season:job.year, staff:{ ...job.staff }, built:[] };
   return job.works;
 }
-/* Why a role cannot move a level (d: 1 up, -1 down), or '': shut (clubWorksWhy's), 'end' (level 1 or 3), 'once' (a level moved this summer), 'red'. */
+/* In the season. A role's last move: { was (the level before it), wait (your games until it can move again, 0: now), back (can still be put back) }, or null. */
+function clubHired(job, k) {
+  const h = job.stage === 'tests' && job.hired && job.hired[k]; if (!h) return null;
+  const g = clubGames(job) - h[1]; return { was:h[0], wait:Math.max(0, CLUBW.settle - g), back:g === 0 };
+}
+/* A part being built: your games until it is ready (more than are left: the season's end), or 0 with no work on it. */
+const clubSite = (job, k) => { const s = (job.sites || []).find(x => x[0] === k); return s ? Math.max(1, s[1] - clubGames(job)) : 0; };
+/* Why a role cannot move a level (d: 1 up, -1 down), or '': shut (clubWorksWhy's), 'end' (level 1 or 5), 'once' (a level moved this summer), 'settle' (moved
+   lately, in the season), 'red'. Putting one back is always allowed. */
 function clubStaffWhy(job, k, d) {
   const shut = clubWorksWhy(job); if (shut) return shut;
-  const to = job.staff[k] + d;
-  if (to < 1 || to > 3) return 'end';
-  if (Math.abs(to - clubWorksDid(job).staff[k]) > 1) return 'once';
-  return d > 0 && clubMoneyBand(job) === 'full' && job.funds < 0 ? 'red' : '';
+  const to = job.staff[k] + d, h = clubHired(job, k), was = job.stage === 'close' ? clubWorksDid(job).staff[k] : h && h.back ? h.was : null;
+  if (to < 1 || to > CLUB_TOP) return 'end';
+  if (job.stage === 'close' && Math.abs(to - was) > 1) return 'once';
+  if (h && h.wait && to !== was) return 'settle';
+  return d > 0 && to !== was && clubMoneyBand(job) === 'full' && job.funds < 0 ? 'red' : '';
 }
 function clubStaffMove(k, d) {
   const job = clubJob; if (practice || !job || job.live || !CLUB_STAFF.includes(k) || Math.abs(d) !== 1) return false;
   clubDealsReady(job);
   if (clubStaffWhy(job, k, d)) return false;
-  const W = clubWorksMine(job);
-  job.staff = { ...job.staff, [k]:job.staff[k] + d };
-  if (!W.built.length && CLUB_STAFF.every(q => W.staff[q] === job.staff[q])) delete job.works;   // put back as it was: nothing done
+  const h = clubHired(job, k), was = job.staff[k], W = job.stage === 'close' ? clubWorksMine(job) : null;
+  job.staff = { ...job.staff, [k]:was + d };
+  if (!W) {                                            // from the next game; put back before it, as if never moved
+    job.hired = { ...job.hired, [k]:[was, clubGames(job)] };
+    if (h && h.back && h.was === was + d) delete job.hired[k];
+    if (!Object.keys(job.hired).length) delete job.hired;
+  } else if (!W.built.length && CLUB_STAFF.every(q => W.staff[q] === job.staff[q])) delete job.works;   // put back as it was: nothing done
   save();
   return true;
 }
-/* Why a step cannot be built, or '': shut, 'end' (nothing left), 'once' (one of it built this summer), 'red', 'money' (it costs more than there is). */
+/* Why a step cannot be built, or '': shut, 'end' (nothing left), 'once' (one of it built this summer), 'busy' (one under way), 'red', 'money' (it costs more than there is). */
 function clubBuildWhy(job, k) {
   const shut = clubWorksWhy(job); if (shut) return shut;
   const p = clubBuildPrice(job, k);
+  if (clubSite(job, k)) return 'busy';
   if (clubWorksDid(job).built.includes(k)) return 'once';
   if (!p) return 'end';
   return job.funds < 0 ? 'red' : p > job.funds ? 'money' : '';
@@ -175,27 +201,46 @@ function clubBuild(k) {
   const job = clubJob; if (practice || !job || job.live || !CLUB_GROUND.includes(k)) return false;
   clubDealsReady(job);
   if (clubBuildWhy(job, k)) return false;
-  const p = clubBuildPrice(job, k);
-  clubWorksMine(job).built.push(k);
+  const p = clubBuildPrice(job, k), close = job.stage === 'close';
+  if (close) clubWorksMine(job).built.push(k); else job.sites = [...(job.sites || []), [k, clubGames(job) + CLUBW.build[k]]];
   clubBook(job, 'build', p);
-  job.ground = { ...job.ground, [k]:job.ground[k] + 1, paid:job.ground.paid + p };
+  job.ground = { ...job.ground, [k]:job.ground[k] + (close ? 1 : 0), paid:job.ground.paid + p };
   save();
   return true;
 }
-/* Would the next season likely end in the red with this done: the market's own forecast (clubRedAhead), on a copy with the role a level up, or
-   the step built and paid for. */
+/* After each of your games (clubRecordGame), and once the season is over (all: clubAdvance, after the players' year): what is finished is opened,
+   and kept as news for the hub until the ground is next looked at (job.ready). */
+function clubSitesTick(job, all = false) {
+  const g = clubGames(job), done = (job.sites || []).filter(s => all || s[1] <= g).map(s => s[0]); if (!done.length) return;
+  job.ground = { ...job.ground }; for (const k of done) job.ground[k]++;
+  job.sites = job.sites.filter(s => !done.includes(s[0])); if (!job.sites.length) delete job.sites;
+  job.ready = [...new Set([...(job.ready || []), ...done])];
+}
+/* The season over (clubAdvance, once the players' year has read the scout's games): what is still being built is ready for the next one. */
+function clubWorksEnd(job) { clubSitesTick(job, true); delete job.hired; delete job.scn; }
+/* Each of your games in the books: the scout's level that day, for the academy (clubScoutYear). */
+function clubScoutTick(job) { if (!clubBooks(job)) return; const s = job.scn || [0, 0, 0, 0, 0], v = clubLv(job, 'sc'); job.scn = s.map((q, i) => q + (v > i ? 1 : 0)); }
+/* A season opens (clubNewSeason): the summer's moves are the season's first, so they can be put back until its first game and then have their games to settle. */
+function clubWorksSeason(job, was, now) {
+  clubWorksOver(job);
+  if (job.staff !== now) return;                       // the money game changed: another club's staff (clubWorksTo)
+  const moved = CLUB_STAFF.filter(k => was[k] !== now[k]); if (moved.length) job.hired = Object.fromEntries(moved.map(k => [k, [was[k], 0]]));
+}
+/* Would the season (in the close season, the next one) likely end in the red with this done: the market's own forecast (clubRedAhead), on a copy with
+   the role a level up, or the step paid for and, in the close season, built. */
 function clubWorksRed(job, k) {
   const staff = CLUB_STAFF.includes(k), p = staff ? 0 : clubBuildPrice(job, k);
-  return clubRedAhead(staff ? { ...job, staff:{ ...job.staff, [k]:Math.min(3, job.staff[k] + 1) } } : { ...job, funds:job.funds - p, ground:{ ...job.ground, [k]:job.ground[k] + 1, paid:job.ground.paid + p } });
+  return clubRedAhead(staff ? { ...job, staff:{ ...job.staff, [k]:Math.min(CLUB_TOP, job.staff[k] + 1) } } : { ...job, funds:job.funds - p, ground:{ ...job.ground, [k]:job.ground[k] + (job.stage === 'close' ? 1 : 0), paid:job.ground.paid + p } });
 }
 /* All of it for the screen: { why, money, pay (a season's staff), upkeep, crowd (the next home game's), holds, full, staff:[{ id, level, was, pay, up, down (why
-   not, or ''), more, less (the season's difference) }], ground:[{ id, level, max, price, why, built }] }. */
+   not, or ''), more, less (the season's difference), wait (in the season: your games until he can move again), late (it will be the season's end) }], ground:[{ id, level, max, price, why, built,
+   site (your games until the work under way is ready), late (it will be the season's end) }] }. was, built: changed this summer, or since your last game. */
 function clubWorks(job) {
   clubDealsReady(job);
-  const did = clubWorksDid(job), W = clubUnit(job), pay = n => Math.round(CLUBW.pay[n - 1]*W);
+  const did = clubWorksDid(job), W = clubUnit(job), pay = n => Math.round(CLUBW.pay[n - 1]*W), left = clubYourGames(job).length - clubGames(job), was = (id, n) => { const h = clubHired(job, id); return job.stage === 'close' ? did.staff[id] : h && h.back ? h.was : n; };
   return { why:clubWorksWhy(job), money:job.funds, pay:Math.round(clubStaffPay(job)), upkeep:Math.round(clubUpkeep(job)), crowd:Math.round(clubTixCrowd(job, clubByNow(job))), holds:clubHolds(job), full:clubFull(job),
-    staff:CLUB_STAFF.map(id => { const n = job.staff[id]; return { id, level:n, was:did.staff[id], pay:pay(n), up:clubStaffWhy(job, id, 1), down:clubStaffWhy(job, id, -1), more:n < 3 ? pay(n + 1) - pay(n) : 0, less:n > 1 ? pay(n) - pay(n - 1) : 0 }; }),
-    ground:CLUB_GROUND.map(id => ({ id, level:id === 'cap' ? job.ground.cap + 1 : job.ground[id], max:CLUB_TOP, price:clubBuildPrice(job, id), why:clubBuildWhy(job, id), built:did.built.includes(id) })) };
+    staff:CLUB_STAFF.map(id => { const n = job.staff[id]; return { id, level:n, was:was(id, n), wait:(clubHired(job, id) || { wait:0 }).wait, late:(clubHired(job, id) || { wait:0 }).wait > left, pay:pay(n), up:clubStaffWhy(job, id, 1), down:clubStaffWhy(job, id, -1), more:n < CLUB_TOP ? pay(n + 1) - pay(n) : 0, less:n > 1 ? pay(n) - pay(n - 1) : 0 }; }),
+    ground:CLUB_GROUND.map(id => ({ id, level:id === 'cap' ? job.ground.cap + 1 : job.ground[id], max:CLUB_TOP, price:clubBuildPrice(job, id), why:clubBuildWhy(job, id), built:did.built.includes(id), site:clubSite(job, id), late:(clubSite(job, id) || CLUBW.build[id]) > left })) };
 }
 /* The money game changes as a season opens (clubMoneyTo): onto Juniors' money the club's own staff and ground are put by; off it they come back, so
    what near-endless money paid for never comes across. A club that has only had Juniors' money has a new club's, a ground no smaller than it came with. */
@@ -218,14 +263,27 @@ function clubWorksTo(job, was, now) {
    the ground the level needs. */
 function clubWorksClean(job, c) {
   const obj = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : null), int = (v, lo, hi, or) => (Number.isFinite(v) ? clamp(Math.round(v), lo, hi) : or), top = CLUBW.holds.length - 1;
-  const staff = S => Object.fromEntries(CLUB_STAFF.map(k => [k, int(obj(S) ? S[k] : null, 1, 3, 1)]));
+  const staff = S => Object.fromEntries(CLUB_STAFF.map(k => [k, c.five === 1 ? int(obj(S) ? S[k] : null, 1, CLUB_TOP, 1) : 2*int(obj(S) ? S[k] : null, 1, 3, 1) - 1]));   // saved with three levels: 1, 3 and 5 are what they were
   const ground = G => { const fit = clubGroundNew(job); if (!obj(G)) return fit; const had = int(G.had, 0, top, fit.had); return { cap:int(G.cap, had, top, had), had, pitch:int(G.pitch, 1, CLUB_TOP, 1), train:int(G.train, 1, CLUB_TOP, 1), med:int(G.med, 1, CLUB_TOP, 1), paid:int(G.paid, 0, CLUBM.most, 0) }; };
-  job.staff = staff(c.staff); job.ground = ground(c.ground);
+  job.five = 1; job.staff = staff(c.staff); job.ground = ground(c.ground);
   if (c.tix === 0 || c.tix === 2) job.tix = c.tix;
   if (c.band === 'simple' && obj(c.keptW)) job.keptW = { staff:staff(c.keptW.staff), ground:ground(c.keptW.ground) };
+  if (job.stage !== 'sacked') clubWorksOwn(job, c);
   const D = obj(c.works);
   if (job.stage !== 'close' || !D || D.season !== job.year) return;
   const was = staff(D.staff), built = [...new Set(Array.isArray(D.built) ? D.built : [])].filter(k => CLUB_GROUND.includes(k));
-  for (const k of CLUB_STAFF) was[k] = clamp(was[k], job.staff[k] - 1, job.staff[k] + 1);   // never more than a level from where it is
+  for (const k of CLUB_STAFF) was[k] = clamp(was[k], job.staff[k] - 2, job.staff[k] + 2);   // never more than a level from where it is, which was two of today's in a save with three levels
   if (built.length || CLUB_STAFF.some(k => was[k] !== job.staff[k])) job.works = { season:job.year, staff:was, built };
+}
+/* The season's own part of it: who has moved lately, what is being built, the scout's games and what is finished and not looked at yet. */
+function clubWorksOwn(job, c) {
+  const R = [...new Set(Array.isArray(c.ready) ? c.ready : [])].filter(k => CLUB_GROUND.includes(k)); if (R.length) job.ready = R;
+  if (job.stage === 'close') return;
+  const g = clubGames(job), n = clubYourGames(job).length, whole = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi, top = k => (k === 'cap' ? CLUBW.holds.length - 1 : CLUB_TOP);
+  const H = c.hired && typeof c.hired === 'object' ? CLUB_STAFF.filter(k => { const h = c.hired[k]; return Array.isArray(h) && whole(h[0], 1, CLUB_TOP) && whole(h[1], 0, g) && [1, 2].includes(Math.abs(h[0] - job.staff[k])); }) : [];
+  if (H.length) job.hired = Object.fromEntries(H.map(k => [k, c.hired[k].slice(0, 2)]));
+  const S = (Array.isArray(c.sites) ? c.sites : []).filter((s, i, a) => Array.isArray(s) && CLUB_GROUND.includes(s[0]) && whole(s[1], g + 1, g + CLUBW.build[s[0]]) && job.ground[s[0]] < top(s[0]) && a.findIndex(q => Array.isArray(q) && q[0] === s[0]) === i);
+  if (S.length) job.sites = S.map(s => s.slice(0, 2));
+  if (Array.isArray(c.scn) && c.scn.length === CLUB_TOP && whole(c.scn[0], 1, n) && c.scn.every((v, i) => !i || whole(v, 0, c.scn[i - 1]))) job.scn = c.scn.slice();
+  else if (g && clubBooks(job)) job.scn = [0, 1, 2, 3, 4].map(i => (job.staff.sc > i ? g : 0));   // a save from before it: the scout there is has been there all season, as staff only changed in the summer
 }

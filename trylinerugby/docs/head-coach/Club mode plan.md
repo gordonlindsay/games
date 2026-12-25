@@ -108,7 +108,7 @@ This plan merges the three designs and the judges' notes, and it follows every d
 - **Releasing a man early** costs half the wages left on his contract.
 - **The board's wage cap:** no signing or renewal can take the wage bill past 80% of last season's income.
 
-### Transfers (close season only)
+### Transfers (close season only; since 25 Dec 2026 a halfway window too, `CLUBT.mid`)
 - **The window:** up to 4 signings a summer.
 - **Free agents:** 6 to 8 each window, at a wage and no fee. They include released Under-20s, veterans and men whose contracts have ended. They are rarely better than your division's usual standard.
 - **Men at other clubs:** drawn from your division and the one above. The list shows the 12 best at most, and you can filter it by Front, Halves or Backs.

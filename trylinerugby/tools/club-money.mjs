@@ -413,7 +413,7 @@ const NATMONEY = /\b(money|cash|fees?|wages?|salar(y|ies)|budgets?|contracts?|ov
   const sheetKept = C.release(away[0]) && j.sheet && j.sheet.xi.filter(id => mine.includes(id)).length;
   ok(C.calledUp(j, r).includes(next.id) && sheetKept === 6 && !j.sheet.xi.includes(next.id) && (j.away || []).some(p => p[0] === next.id), `one of them released: the next best is called up and covered, the other ${sheetKept} of your seven kept`);
   C.mode = false; H.sim(); C.mode = true;
-  const k = C.job, share = k.ledger.wages - w0; ok(Math.abs(share - C.bill(k)/n) <= 1, `their wages paid that week too (${share} of ${C.bill(k)} a season)`);
+  const k = C.job, share = k.ledger.wages - w0; ok(Math.abs(share - C.bill(k, false, true)/n) <= 1, `their wages paid that week too (${share} of ${C.bill(k, false, true)} a season)`);
   until(() => k.stage === 'done' && C.next().job === 'club'); C.mode = true; C.advance(); const m = H.man(k, away[1]);
   ok(!m || m.c === 1, 'and a year off the contract at the season\'s end, as everyone\'s');
 }

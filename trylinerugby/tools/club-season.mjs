@@ -403,6 +403,7 @@ await (async () => {
       await step('cb-skip', 's-coach-skip');
       await page.evaluate(() => { const Q = window.__tryline.club.Q; Q.n = Q.kids = 0; });   // no dilemmas on the way (tools/club-deals.mjs has Automatic stopping for them)
       await step('hf-auto', 's-coach-skipped');
+      await step('hg-go', 's-club-market'); await step('mk-back', 's-club'); await step('cb-skip', 's-coach-skip'); await step('hf-auto', 's-coach-skipped');   // the halfway window, its one stop on the way (25 Dec 2026)
       await step('hg-go', 's-club-end');
       await step('cv-go', 's-club-paper'); await step('cp-go', 's-coach-close');
       const youth = await page.evaluate(() => ({ list:document.querySelectorAll('#s-coach-close .hy-u20s, #s-coach-close .hy-up').length, labels:[...document.querySelectorAll('#hy-body .hy-list > .lbl')].map(e => e.textContent) }));   // the lists' own words, not the tiles'
