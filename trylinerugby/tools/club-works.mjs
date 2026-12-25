@@ -5,12 +5,15 @@
 //   3. training never raises a ceiling or a potential; all of growth's gains together stay within x1.25
 //   4. prices: no pitch, training or medical room pays for itself inside a season at any level of any pyramid, nor staff with the boards a club
 //      starts with; holding more pays back in 1 to 3 seasons where the crowd has outgrown the ground
-//   5. every refusal: the season, a waiting club, no money, the red, one level a summer, the top; a level put back is nothing done
+//   5. every refusal: the season's last screen, a waiting club, no money, the red, one level a summer, the top; a level put back is nothing done
+//  5b. in the season (the owner, 25 Dec 2026: "at any point during the season"): a level from the next game, put back until it is played, then five
+//      games to settle; a step of the ground after its games, or as the season ends; paid for from then on; the academy by the season's scout
 //   6. the money: a step books its price and 5% a season; never below nothing by building; the season's lines exact; the staff by their levels
 //   7. mid-table breaks even as it did with level 1; the crowd capped by the ground; the usual ground fits every level
 //   8. Minis and Kids: idle, nothing paid; Juniors' staff and ground never come across; the club's own come back
 //   9. the save: round trips to the byte, one from before Club 6, damaged ones put right; the sack; Skip Ahead never hires or builds
-//  10. building and hiring over 50 clubs of ten seasons, by a careful coach and by one who spends to nothing: sacks, the red, never below nothing by it
+//  10. building and hiring over 50 clubs of ten seasons, by a careful coach, by one who spends to nothing and by one who does it all season: sacks, the
+//      red, never below nothing by it
 //  11. money never wins: a match never reads the staff or the ground (the same seven, the same score)
 //  12. the screen: headless, then by touch, a controller and the keyboard at 844x390 and 568x320 (TRYLINE_PLAYWRIGHT=1; NO_BROWSER=1 skips it)
 // node tools/club-works.mjs       (VERBOSE=1 lists every check)
@@ -33,6 +36,7 @@ const summer = (seed, o) => { const j = fresh(seed, o); season(j); j.board.strik
 const reload = () => { X.save(); const age = T.profile.get().age; X.restore(JSON.parse(memory['tryline.v1'])); setAge(age); C.mode = true; return C.job; };
 const net = L => C.LEDGER_IN.reduce((a, k) => a + (L[k] | 0), 0) - C.LEDGER_OUT.reduce((a, k) => a + (L[k] | 0), 0);
 const S = o => ({ sc:1, md:1, me:1, co:1, ...o }), G = (j, o) => ({ ...C.groundNew(j), ...o });
+const $h = id => document.getElementById(id).innerHTML, $t = id => document.getElementById(id).textContent;
 const chains = [['ENG'], ['FRA'], ['ESP'], ['ITA'], ['JPN'], ['ARG'], ['RSA']].map(([union]) => fresh(5, { union }));
 
 // 1. as before
@@ -64,7 +68,7 @@ const chains = [['ENG'], ['FRA'], ['ESP'], ['ITA'], ['JPN'], ['ARG'], ['RSA']].m
   ok(b.out < 0.4*a.out && b.tired > 0 && !a.tired && !a.freshBack && b.freshBack > 0.5*b.out && b.freshBack < 0.9*b.out, `1,500 games: ${a.out} out of the next one with level 1, ${b.out} with the best physio and medical room (${b.tired} back at once, ${b.freshBack} of the rest back Fresh)`);
   Object.assign(j, base); for (const m of j.pool) { m.knock = false; m.fit = 0; }
   // the scout: the academy, their potential, the lists and the stars
-  const year = n => { let come = 0, pot = 0, few = 9; for (let s = 1; s <= 30; s++) { const q = fresh(s); season(q); q.board.strikes = 0; q.staff = S({ sc:n }); C.advance(); if (q.stage !== 'close') continue; const kids = q.report.academy.map(id => H.man(q, id)); come += kids.length; few = Math.min(few, q.pool.length >= H.HC.max ? 9 : kids.length); pot += kids.reduce((x, m) => x + m.pot, 0); } return { come, few, pot:pot/come }; };
+  const year = n => { let come = 0, pot = 0, few = 9; for (let s = 1; s <= 30; s++) { const q = fresh(s); q.staff = S({ sc:n }); season(q); q.board.strikes = 0; C.advance(); if (q.stage !== 'close') continue; const kids = q.report.academy.map(id => H.man(q, id)); come += kids.length; few = Math.min(few, q.pool.length >= H.HC.max ? 9 : kids.length); pot += kids.reduce((x, m) => x + m.pot, 0); } return { come, few, pot:pot/come }; };
   const y1 = year(1), y3 = year(3); ok(y3.come > y1.come && y3.few >= 3 && y3.pot > y1.pot + 10, `the scout, 30 summers: ${y1.come} from the academy at potential ${y1.pot.toFixed(0)}, against ${y3.come} at ${y3.pot.toFixed(0)}`);
   const q = summer(12), len = row(n => { q.staff = S({ sc:n }); return C.marketRivals(q).length; }); ok(len.join() === '6,9,12', `players listed: ${len}`);
   q.staff = S({ sc:3 }); C.mode = true; const kid = q.pool.find(m => m.age < H.HC.peak) || q.pool[0]; ok(C.scoutSure(kid), 'the best scout knows your youngsters for certain'); q.staff = S({ sc:2 }); ok(q.pool.every(m => C.scoutSure(m) === m.age >= 21), 'the middling one from 21'); q.staff = S({}); ok(!q.pool.some(C.scoutSure), 'and the first only guesses');
@@ -101,14 +105,39 @@ const chains = [['ENG'], ['FRA'], ['ESP'], ['ITA'], ['JPN'], ['ARG'], ['RSA']].m
 
 // 5. refusals
 {
-  const j = fresh(14); ok(C.staffWhy(j, 'sc', 1) === 'stage' && C.buildWhy(j, 'cap') === 'stage' && !C.staffMove('sc', 1) && !C.build('cap'), 'in the season nothing changes');
-  season(j); j.board.strikes = 0; C.advance(); j.funds = 1e6; const was = canon(j);
+  const j = fresh(14); season(j); ok(j.stage === 'done' && C.staffWhy(j, 'sc', 1) === 'stage' && C.buildWhy(j, 'cap') === 'stage' && !C.staffMove('sc', 1) && !C.build('cap'), 'on the season\'s last screen nothing changes');
+  j.board.strikes = 0; C.advance(); j.funds = 1e6; const was = canon(j);
   ok(C.staffWhy(j, 'md', -1) === 'end' && C.staffMove('md', 1) && C.staffWhy(j, 'md', 1) === 'once' && !C.staffMove('md', 1) && C.staffMove('md', -1) && canon(j) === was, 'a level up, not two, and back down: nothing done, nothing left in the save');
   j.staff.md = 3; ok(C.staffWhy(j, 'md', 1) === 'end' && C.staffMove('md', -1) && !C.staffMove('md', -1) && C.staffMove('md', 1), 'from the top: down one, not two, and back');
   const p = C.buildPrice(j, 'pitch'); ok(C.build('pitch') && j.funds === 1e6 - p && j.ground.pitch === 2 && j.ground.paid === p && C.buildWhy(j, 'pitch') === 'once' && !C.build('pitch') && C.build('med'), 'one step of each a summer, paid at once');
   j.funds = C.buildPrice(j, 'train') - 1; ok(C.buildWhy(j, 'train') === 'money' && !C.build('train'), 'never past the money there is'); j.funds = -10; ok(C.buildWhy(j, 'train') === 'red' && C.staffWhy(j, 'co', 1) === 'red' && !C.staffMove('co', 1), 'in the red: no building, nobody moved up'); j.staff.co = 2; delete j.works; ok(C.staffMove('co', -1), 'but down, always');
   j.ground.cap = 4; j.funds = 1e6; ok(C.buildWhy(j, 'cap') === 'end' && C.buildPrice(j, 'cap') === 0, 'nothing past the biggest ground');
   j.from = j.year; ok(C.worksWhy(j) === 'new', 'nor at a club just taken that waits');
+}
+
+// 5b. in the season
+{
+  const j = fresh(15), was = canon(j), play = n => { for (let g = 0; g < n && j.stage === 'tests'; g++) H.sim(); }, n = C.yourGames(j).length;
+  ok(C.worksWhy(j) === '' && C.staffMove('md', 1) && C.staffWhy(j, 'md', 1) === 'settle' && !C.staffMove('md', 1) && C.staffMove('md', -1) && canon(j) === was, 'a level up, not two, and put back before the next game: nothing done, nothing left in the save');
+  C.staffMove('md', 1); const w = [], r = []; for (let g = 0; g < 6; g++) { w.push(C.hired(j, 'md').wait); r.push(C.staffWhy(j, 'md', -1), C.staffWhy(j, 'md', 1)); play(1); } ok(w.join() === '5,4,3,2,1,0' && r.join() === ',settle,settle,settle,settle,settle,settle,settle,settle,settle,,', `then five games to settle, up or down (${w})`);
+  ok(C.staffMove('md', 1) && j.staff.md === 3 && C.staffWhy(j, 'md', 1) === 'end' && C.staffWhy(j, 'md', -1) === '' && C.hired(j, 'md').back, 'and another level');
+  j.funds = -10; const down = j.staff.co = 2; void down; ok(C.staffWhy(j, 'co', 1) === 'red' && C.staffMove('co', -1) && C.staffWhy(j, 'co', 1) === '', 'in the red nobody moves up, but one just moved down can be put back');
+}
+{
+  const bad = []; for (const seed of [16, 17, 18]) {   // the pay: each game at the level it was played at
+    const j = fresh(seed), n = C.yourGames(j).length; let want = 0; for (let g = 0; j.stage === 'tests'; g++) { if (g === 7) C.staffMove('co', 1); if (g === 13) C.staffMove('co', 1); want += C.staffPay(j)/n; H.sim(); } if (Math.abs(j.ledger.staff - want) > n*0.75) bad.push(`${seed}: ${j.ledger.staff} ${want.toFixed(0)}`); }
+  ok(!bad.length, `paid from the next game: the season's staff at the level of each game${bad.map(x => '; ' + x).join('')}`);
+  const j = fresh(19); j.funds = 1e6; const p = C.buildPrice(j, 'cap'), f = j.funds, b0 = C.boardsNow(j), h0 = C.holds(j), up0 = C.upkeep(j);
+  ok(C.build('cap') && j.funds === f - p && j.ledger.build === p && C.holds(j) === h0 && C.site(j, 'cap') === W.build.cap && C.buildWhy(j, 'cap') === 'busy' && !C.build('cap') && near(C.upkeep(j), up0 + 0.05*p) && C.build('med'), 'a step paid for at once, one of each at a time; the old one serves');
+  const saw = []; for (let g = 0; g < 5; g++) { saw.push([C.site(j, 'cap'), C.site(j, 'med'), C.holds(j) > h0 ? 1 : 0, j.ground.med].join('')); H.sim(); } ok(saw.join() === '4301,3201,2101,1002,0012' && C.boardsNow(j) === b0 + 1 && C.buildWhy(j, 'cap') === '' && canon(j.ready) === canon(['med', 'cap']) && !('sites' in j), `ready after its games: ${W.build.med} for the medical room, ${W.build.cap} for the stand (${saw})`);
+  C.hubOpen(); ok(/Finished: Medical Room/.test($h('cb-card')), 'said on the club page'); C.worksOpen(); ok(!('ready' in j) && C.worksState().tab === 'look' && /Work finished: Medical Room, Capacity/.test($t('wk-shut')), 'and on Your Ground, which opens first, once'); C.worksOpen(); ok(C.worksState().tab === 'staff', 'then the staff again');
+  while (C.yourGames(j).length - Object.keys(j.mine).length > 2) H.sim(); j.funds = 1e6; C.build('train'); C.build('pitch'); const late = C.works(j).ground.filter(x => x.site).map(x => [x.id, x.late].join()); season(j); ok(late.join(' ') === 'pitch,false train,true' && j.ground.pitch === 2 && j.ground.train === 1 && C.site(j, 'train'), 'one too late for the season is still being built at its end');
+  j.board.strikes = 0; C.advance(); ok(j.stage === 'close' && j.ground.train === 2 && !('sites' in j) && !('hired' in j) && !('scn' in j) && C.buildWhy(j, 'train') === '', 'and ready for the next one, when another can be built');
+}
+{
+  const j = fresh(20), at = scn => C.scoutYear({ ...j, scn }); ok(at([22, 10, 0]) === 1 && at([22, 11, 0]) === 2 && at([22, 22, 10]) === 2 && at([22, 22, 11]) === 3 && C.scoutYear({ ...j, staff:S({ sc:3 }) }) === 3, 'the academy goes by the scout of at least half the season; a save with no games counted, by the one there is');
+  while (C.yourGames(j).length - Object.keys(j.mine).length > 1) H.sim(); C.staffMove('sc', 1); season(j); const n = j.scn[0]; ok(n === C.yourGames(j).length && j.scn[1] === 1 && C.scoutYear(j) === 1, 'one hired for the last game brings nobody');
+  j.board.strikes = 0; C.advance(); C.staffMove('md', 1); C.newSeason(); ok(C.hired(j, 'md').back && C.hired(j, 'md').was === 1 && C.staffWhy(j, 'md', 1) === 'settle' && C.staffWhy(j, 'sc', 1) === '', 'a summer\'s move is the season\'s first: put back until its first game, no second one yet');
 }
 
 // 6. the money, to the Oval
@@ -156,7 +185,8 @@ const chains = [['ENG'], ['FRA'], ['ESP'], ['ITA'], ['JPN'], ['ARG'], ['RSA']].m
   ok(own(a) === own(b) && !top && Math.min(...less) < 0.8 && b.rivals.every(r => r.drop || r.wage < clubW(q, r)), `the same players at the same fees, for less a season: ${(100*avg(less)).toFixed(0)}% on average, ${(100*Math.min(...less)).toFixed(0)}% for one who drops a level`);
   ok(a.free.every((x, i) => H.overall(b.free[i].m) >= H.overall(x.m) - 1) && b.free.reduce((t, x) => t + H.overall(x.m), 0) >= a.free.reduce((t, x) => t + H.overall(x.m), 0), 'and free agents no worse');
   { const c = at(5), off = [...c.free, ...c.rivals.filter(r => !r.drop)].filter(r => r.wage < clubW(q, r)).length, all = c.free.length + c.rivals.filter(r => !r.drop).length; ok(C.rep(q) === 2 && off > 0.9*all, `at a starting club the second level is felt: ${off} of ${all} ask for less`); }
-  lift(4); const was = canon(C.marketLists(q)), r0 = C.rep(q); q.funds = 1e6; C.build('train'); C.build('med'); ok(C.rep(q) === r0 && C.rep(q, true) === 2 && canon(C.marketLists(q)) === was && (C.worksOpen(), C.worksTab('look'), /From next summer, signings ask for 3% less/.test(document.getElementById('wk-look').innerHTML)), 'what is built this summer counts from the next: the lists and prices stay as they were');
+  lift(4); const was = canon(C.marketLists(q)), r0 = C.rep(q); q.funds = 1e6; C.build('train'); C.build('med'); ok(C.rep(q) === r0 && C.rep(q, true) === 2 && canon(C.marketLists(q)) === was && (C.worksOpen(), C.worksTab('look'), /From the next window, signings ask for 3% less/.test(document.getElementById('wk-look').innerHTML)), 'what is built this summer counts from the next: the lists and prices stay as they were');
+  { const h = fresh(12); while (C.window(h) !== 'mid') H.sim(); h.funds = 1e6; const was = canon(C.marketLists(h)), sc = C.marketShown(h); h.ground = { ...h.ground, pitch:5, med:3 }; C.staffMove('sc', 1); ok(C.rep(h) === 2 && canon(C.marketLists(h)) === was && C.marketShown(h) === sc && canon(C.marketLists(reload())) === was, 'the halfway window the same: what is built or hired while it is open changes nobody on it, a reload included'); C.mode = true; }
   q.band = 'none'; ok(C.rep(q) === 1, 'nothing on Minis or Kids');
   function avg(v) { return v.reduce((x, y) => x + y, 0)/v.length; } function clubW(j, r) { return C.wageOf(j, r.m); }
 }
@@ -165,6 +195,9 @@ const chains = [['ENG'], ['FRA'], ['ESP'], ['ITA'], ['JPN'], ['ARG'], ['RSA']].m
 {
   const j = summer(41); j.funds = 1e6; C.staffMove('co', 1); C.build('cap'); C.build('pitch'); const was = canon(j); ok(canon(reload()) === was, 'mid-summer: to the byte'); ok(C.staffWhy(C.job, 'co', 1) === 'once' && C.buildWhy(C.job, 'cap') === 'once', 'and still one level a summer after it');
   C.newSeason(); const mid = canon(C.job); ok(canon(reload()) === mid, 'in the season: to the byte');
+  { const back = memory['tryline.v1'], q = C.job; q.funds = 1e6; for (let g = 0; g < 6; g++) H.sim(); C.staffMove('md', 1); C.build('med'); for (let g = 0; g < 3; g++) H.sim(); C.staffMove('me', 1); C.build('cap'); C.build('train'); const at = canon(q), k = reload(); ok(canon(k) === at && k.hired.md[1] === 6 && k.hired.me[1] === 9 && k.sites.length === 2 && k.ready.join() === 'med' && k.scn[0] === 9, 'with two hired, two parts being built and one just finished: to the byte');
+    const raw = copy(k), junk = [null, 7, 'x', [], {}, { md:3, me:[9, 9], sc:['1', 0], co:[1, -1], zz:[1, 1] }, [['cap', 999], ['cap', 10], ['cap', 11], ['roof', 10], 'x', [null, 4]], [5, 9, 9], [1e9, 1, 1], ['cap', 'cap', 'x', 4]]; ok(junk.every(v => { const o = C.cleanJob({ ...copy(raw), hired:v, sites:v, scn:v, ready:v }); if (!o) return false; for (const t of o.sites || []) if (!C.GROUND.includes(t[0]) || !(C.site(o, t[0]) >= 1 && C.site(o, t[0]) <= 4)) return false; return (o.sites || []).length <= 1 && Object.keys(o.hired || {}).every(x => C.STAFF.includes(x)) && (!o.scn || o.scn[0] <= 60) && (o.ready || []).every(x => C.GROUND.includes(x)); }), 'and damaged ones left out');
+    X.restore(JSON.parse(back)); setAge('adult'); C.mode = true; }   // back to the season as it opened, with nothing being built
   const raw = copy(C.job), old = copy(raw); delete old.staff; delete old.ground; const o = C.cleanJob(old); ok(o && canon(o.staff) === canon(S({})) && canon(o.ground) === canon(C.groundNew(o)), 'a save from before Club 6: four at level 1 and the ground its level fills');
   const junk = [null, 7, [], 'x', { sc:99, md:-4, me:'2', co:NaN }, { cap:77, had:-3, pitch:1e9, train:null, med:2.4, paid:-5 }]; ok(junk.every(v => { const q = C.cleanJob({ ...copy(raw), staff:v, ground:v, works:v, keptW:v }); return q && C.STAFF.every(k => [1, 2, 3].includes(q.staff[k])) && q.ground.cap >= q.ground.had && q.ground.cap <= 4 && [1, 2, 3, 4, 5].includes(q.ground.pitch) && q.ground.paid >= 0; }), 'damaged ones put right, never thrown');
   const s = C.job, st = canon([s.staff, s.ground]); C.skip(3, OFF); ok(s.stage === 'sacked' || canon([s.staff, s.ground]) === st, 'Skip Ahead keeps what there is: nobody hired, nothing built');
@@ -173,11 +206,12 @@ const chains = [['ENG'], ['FRA'], ['ESP'], ['ITA'], ['JPN'], ['ARG'], ['RSA']].m
 
 // 10. ten seasons of building and hiring: a careful coach, who keeps 3 W back, and one who heeds only the warning and spends to nothing (24 Dec 2026:
 // with five steps, so cheaper ones, the second ended 5 to 6% of seasons in the red over 100 clubs, the first 3%, with as much built)
-for (const [who, keep, most] of [['careful', 3, 0.05], ['spends to nothing', 0, 0.09]]) {
+for (const [who, keep, most, all] of [['careful', 3, 0.05], ['spends to nothing', 0, 0.09], ['builds and hires all season', 3, 0.06, true]]) {
+  const works = j => { let below = 0, spent = 0, warned = 0; for (const k of C.full(j) ? ['cap', 'train', 'pitch', 'med'] : ['train', 'pitch', 'med']) { const p = C.buildPrice(j, k); if (C.buildWhy(j, k)) continue; if (C.worksRed(j, k)) { warned++; continue; } if (p > 0.6*j.funds || j.funds - p < keep*C.unit(j)) continue; spent += p; C.build(k); if (j.funds < 0) below++; }
+    for (const k of ['md', 'sc']) if (j.funds > 8*C.unit(j) && !C.worksRed(j, k)) C.staffMove(k, 1); return { below, spent, warned }; };
   let reds = 0, played = 0, sacks = 0, spent = 0, below = 0, warned = 0; const N = process.env.QUICK ? 12 : 50;
-  for (let s = 1; s <= N; s++) { const j = fresh(600 + s); for (let y = 0; y < 10; y++) { season(j); const o = C.outcome(j); played++; if (o.red) reds++; C.advance(); if (j.stage === 'sacked') { sacks++; C.take(j.offers[0]); continue; }
-    for (const k of C.full(j) ? ['cap', 'train', 'pitch', 'med'] : ['train', 'pitch', 'med']) { const p = C.buildPrice(j, k); if (C.buildWhy(j, k)) continue; if (C.worksRed(j, k)) { warned++; continue; } if (p > 0.6*j.funds || j.funds - p < keep*C.unit(j)) continue; spent += p; C.build(k); if (j.funds < 0) below++; }
-    for (const k of ['md', 'sc']) if (j.funds > 8*C.unit(j) && !C.worksRed(j, k)) C.staffMove(k, 1); C.newSeason(); } }
+  for (let s = 1; s <= N; s++) { const j = fresh(600 + s); for (let y = 0; y < 10; y++) { if (all) for (let g = 0; j.stage === 'tests'; g++) { if (g % 3 === 2) { const r = works(j); spent += r.spent; below += r.below; warned += r.warned; } H.sim(); } else season(j); const o = C.outcome(j); played++; if (o.red) reds++; C.advance(); if (j.stage === 'sacked') { sacks++; C.take(j.offers[0]); continue; }
+    { const r = works(j); spent += r.spent; below += r.below; warned += r.warned; } C.newSeason(); } }
   console.log(`Club works: a coach who ${who === 'careful' ? 'keeps 3 W back' : who}: ${sacks} sacks in ${N} clubs of ten seasons, in the red ${reds} of ${played} seasons, ${Math.round(spent/N)} Ovals built a club, ${warned} warned off`);
   ok(!below && spent > 0 && sacks/N <= 0.6 && reds/played <= most, `${who}: sacked ${(sacks/N).toFixed(2)} times in ten seasons, in the red ${(100*reds/played).toFixed(1)}%, never below nothing by building`);
 }
@@ -204,7 +238,11 @@ const $ = id => document.getElementById(id), text = id => $(id).innerHTML.replac
     const cups = n => (C.cabinetArt(Array.from({ length:n }, (_, i) => i + 1)).match(/<text/g) || []).length; ok([0, 1, 5, 8, 12].map(cups).join() === '0,1,5,8,8' && />12<\/text>/.test(C.cabinetArt([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])), 'the cabinet: a cup a league, the latest eight');
     q.funds = 1e6; C.build('train'); q.trophies = [{ kind:'league', year:1, name:'Counties 1' }]; C.worksOpen(); C.worksTab('look'); ok(!$('wk-look').hidden && $('wk-main').hidden && /1 League Won/.test(text('wk-look')) && /Reputation/.test(text('wk-look')) && C.worksArt(q).works.join() === 'train', 'Your Ground: the picture and the cabinet, the training centre in scaffolding');
     C.worksTab('ground'); ok(($('wk-side').innerHTML.match(/class="wk-art"/g) || []).length === 2 && $('wk-look').hidden, 'and in Facilities now and next side by side'); }
-  fresh(82); C.worksOpen(); ok(C.worksState().tab === 'look', 'in the season the picture comes first'); C.worksTab('staff'); ok(!$('wk-shut').hidden && /season.s end/.test($('wk-shut').textContent) && !/id="wk-(go|down)"/.test($('wk-side').innerHTML), 'in the season: what there is, and when it can change');
+  { const q = fresh(82); q.funds = 1e6; C.worksOpen(); ok(C.worksState().tab === 'staff' && $('wk-shut').hidden && /id="wk-go"/.test($('wk-side').innerHTML), 'in the season the staff, as in the summer');
+    C.worksUp(); ok(q.staff.sc === 2 && /From the Next Game/.test(text('wk-list')) && /Can change again in 5 games\./.test(text('wk-side')) && /Down to 1/.test(text('wk-side')) && $('wk-live').textContent === 'Scout, Level 2: From the Next Game', 'one tap up: from the next game, how long it stays, and the way back');
+    H.sim(); C.worksOpen(); ok(!/From the Next Game/.test(text('wk-list')) && /Can change again in 4 games\./.test(text('wk-side')) && !/id="wk-(go|down)"/.test($('wk-side').innerHTML), 'a game on: settled, no button');
+    C.worksTab('ground'); now += 5000; C.worksPick('pitch'); ok(/Ready in 2 Games/.test(text('wk-side')), 'Build says how long'); C.worksBuild(); now += 5000; C.worksBuild(); ok(C.site(q, 'pitch') === 2 && /Ready in 2 Games/.test(text('wk-list')) && /Building/.test(text('wk-list')) && !/id="wk-go"/.test($('wk-side').innerHTML) && $('wk-live').textContent === 'Pitch, Ready in 2 Games' && C.worksArt(q).works.join() === 'pitch' && C.worksArt(q).pitch === 2, 'then being built, with scaffolding on the picture');
+    season(q); C.worksOpen(); C.worksTab('staff'); ok(!$('wk-shut').hidden && /season.s end/.test($('wk-shut').textContent) && !/id="wk-(go|down)"/.test($('wk-side').innerHTML), 'on the season\'s last screen: what there is, and when it can change'); }
 }
 await (async () => {
   const { createRequire } = await import('node:module'), http = (await import('node:http')).default, path = (await import('node:path')).default, { fileURLToPath } = await import('node:url');

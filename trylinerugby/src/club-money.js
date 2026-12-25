@@ -240,7 +240,7 @@ function clubMoneyClose(job, out) {
    the red (about 1 in 40, bottom-two finishes, which are a strike anyway). Nothing booked, no last season. */
 const clubMoneyStart = job => { const W = clubUnit(job); return Math.round(CLUBM.start*W + Math.max(0, clubBill(job) - CLUBM.squad*W)); };
 function clubMoneyNew(job) {
-  job.ledger = clubLedgerNew(); job.last = null; delete job.part; delete job.auto; delete job.band; delete job.kept; delete job.market; delete job.ex; clubWorksNew(job);
+  job.ledger = clubLedgerNew(); job.last = null; delete job.part; delete job.auto; delete job.band; delete job.kept; delete job.market; delete job.mid; delete job.ex; clubWorksNew(job);
   for (const m of job.pool) clubContract(job, m, null);
   job.funds = clubMoneyStart(job);
 }
@@ -411,16 +411,20 @@ function clubRelease(id) {
   if (practice || !m || clubReleaseWhy(job, m)) return false;
   if (clubBooks(job)) clubBook(job, 'release', clubReleaseCost(job, m));
   clubMarketFreed(job, m);
-  if (job.stage !== 'close') clubLeft(job, [m.s]);     // in the close season as the market shuts, so its lists stay put
+  if (!clubWindow(job)) clubLeft(job, [m.s]);          // with a transfer window open as it shuts, so its lists stay put
   clubHistLeft(job, m);
-  job.pool.splice(job.pool.indexOf(m), 1); clubSquadSync(job);
-  const s = job.sheet;
-  if (s && s.xi.includes(id)) { job.sheet = null; delete job.away; }
-  else if (s && !hcSheetOk(job, s)) clubSheetCover(job, s);   // a Test week: with the best one gone the next best is called up, and is covered in your seven (Club 3)
+  job.pool.splice(job.pool.indexOf(m), 1); clubSquadSync(job); clubSheetWithout(job, id);
   if (job.pref) for (const k of ['c', 'k']) if (job.pref[k] === id) job.pref[k] = null;
   hcLast = null;
   save();
   return true;
+}
+
+/* The team sheet once one of yours has gone, released or sold (id): Pick For Me's again where he was on it. */
+function clubSheetWithout(job, id) {
+  const s = job.sheet;
+  if (s && s.xi.includes(id)) { job.sheet = null; delete job.away; }
+  else if (s && !hcSheetOk(job, s)) clubSheetCover(job, s);   // a Test week: with the best one gone the next best is called up, and is covered in your seven (Club 3)
 }
 
 /* ---------- the ad boards ---------- */

@@ -3,25 +3,29 @@
    - Across the top the money, what the staff cost a season, and the next home crowd against what the ground holds; Back beside them.
    - Three views. Staff and Facilities: a row each of the four, with its level and what it costs. A tap shows what it does now and a level up, and for the
      ground a picture of each, side by side. Your Ground: the whole picture as it stands (src/club-ground-art.js; the owner, 24 Dec 2026: players like
-     to see their world evolve), scaffolding on what is being built this summer, and the trophy cabinet, a cup for each league won, with the club's reputation under it.
+     to see their world evolve), scaffolding on what is being built, and the trophy cabinet, a cup for each league won, with the club's reputation under it.
    - Tickets (the full money game's only; the owner, 24 Dec 2026): Low, Normal and High for the next home game, each with the crowd, the tickets'
      money and what it does to morale. One tap picks, at any time up to kick-off; also from the hub's card (clubDeskHtml, src/ui-club.js).
-   - Staff: Level 2 (what it adds to a season's cost) and Level 1 beside it. One tap: nothing is spent until the season's games, and it can
-     be put back until the season starts. The ground: Build, two taps, the first saying the money after. Both warn, as Sign does, when the season
-     would likely end in the red.
-   Opened by Staff & Ground on the hub's card and on the club's close season, and by Tickets on the card (on its view); out of the close season it
-   shows what there is and says when it can change. Nothing on Minis or Kids, and never for the national job. Back is the close season, or the hub.
+   - Staff: Level 2 (what it adds to a season's cost) and Level 1 beside it. One tap: nothing is spent until the next game, and it can be put
+     back until then (in the close season, until the season starts); then it says how many games until it can change again. The ground: Build, two
+     taps, the first saying the money after; in the season with how many games it takes, and then how many are left. Both warn, as Sign does, when the
+     season would likely end in the red.
+   Opened by Staff & Ground on the hub's card and on the club's close season, at any time of the season (the owner, 25 Dec 2026), and by Tickets on the
+   card (on its view); with work just finished on Your Ground, which says what. Nothing on Minis or Kids, and never for the national job. Back is the
+   close season, or the hub.
    ========================================================= */
-let wkAt = -Infinity, wkArmAt = -Infinity, wkView = 'staff', wkPick = 'sc', wkArmed = false;
+let wkAt = -Infinity, wkArmAt = -Infinity, wkView = 'staff', wkPick = 'sc', wkArmed = false, wkNews = [];   // wkNews: what was finished since the ground was last looked at (job.ready)
 const WK_VIEWS = { staff:K_('Staff'), ground:K_('Facilities'), tix:K_('Tickets'), look:K_('Your Ground') };
 const WK_PRICES = [K_('Low##ticket price'), K_('Normal##ticket price'), K_('High##ticket price')];
 const wkViews = () => Object.entries(WK_VIEWS).filter(([k]) => k !== 'tix' || clubMoneyBand(clubJob) === 'full');
 const WK_NAMES = { sc:K_('Scout##a club’s staff'), md:K_('Physio'), me:K_('Media##a club’s staff'), co:K_('Commercial##a club’s staff'), cap:K_('Capacity'), pitch:K_('Pitch##the ground'), train:K_('Training Centre'), med:K_('Medical Room') };
-const WK_FOR = { sc:K_('Youngsters and the market'), md:K_('Fewer knocks'), me:K_('Crowds and morale'), co:K_('Ad boards'), cap:K_('Room for the crowd'), pitch:K_('Crowds, and fewer knocks at home'), train:K_('Growth, and fewer knocks'), med:K_('Back sooner from a knock') };
+const WK_FOR = { sc:K_('Youngsters and transfers'), md:K_('Fewer knocks'), me:K_('Crowds and morale'), co:K_('Ad boards'), cap:K_('Room for the crowd'), pitch:K_('Crowds, and fewer knocks at home'), train:K_('Growth, and fewer knocks'), med:K_('Back sooner from a knock') };
 
 function clubWorksOpen(view = null) {                  // view: 'tix' straight to the tickets (the hub's card)
   if (!clubJob || !clubHasMoney(clubJob)) { clubHubOpen(); return false; }
-  wkView = view === 'tix' && clubMoneyBand(clubJob) === 'full' ? 'tix' : clubWorksWhy(clubJob) ? 'look' : 'staff'; wkPick = 'sc'; wkArmed = false; wkAt = performance.now();   // in the season nothing can change: the picture first
+  const tix = view === 'tix' && clubMoneyBand(clubJob) === 'full'; wkNews = tix ? [] : clubJob.ready || [];
+  if (wkNews.length) { delete clubJob.ready; save(); }
+  wkView = tix ? 'tix' : wkNews.length || clubWorksWhy(clubJob) ? 'look' : 'staff'; wkPick = 'sc'; wkArmed = false; wkAt = performance.now();   // something new, or nothing that can change: the picture first
   $('wk-list').innerHTML = '';
   renderClubWorks(); careerShow('s-club-works'); wkFit();
   return true;
@@ -38,21 +42,24 @@ function wkDoes(job, id, n) {
   if (id === 'train') return [[T_('Growth'), pc(CLUBW.train[i])], [T_('Fading from Age 30'), pc(CLUBW.fade[i])], [T_('Knocks'), pc(CLUBW.fitter[i])]];
   return [[T_('Fit for the Next Game'), odds(CLUBW.med[i])], [T_('Back Fresh after a Knock'), odds(CLUBW.rest[i])]];
 }
-/* What the picture is drawn from: the club as it stands, or with one part a step on (next). */
+/* What the picture is drawn from: the club as it stands, what is being built as it will be with scaffolding on it, or with one part a step on (next). */
 function wkArt(job, next) {
-  const g = job.ground, kit = clubSide(job), k = next && g[next] != null ? { ...g, [next]:g[next] + 1 } : g, on = clubWorksDid(job).built;
+  const g = job.ground, kit = clubSide(job), on = [...clubWorksDid(job).built, ...(job.sites || []).map(s => s[0])], k = next && g[next] != null ? { ...g, [next]:g[next] + 1 } : { ...g, ...Object.fromEntries((job.sites || []).map(([q]) => [q, g[q] + 1])) };
   return { cap:k.cap, pitch:k.pitch, train:k.train, med:k.med, boards:clubBoardsN(clubLevel(job)) + Math.max(0, k.cap - g.had), fill:clamp(clubCrowdNow({ ...job, ground:k })/CLUBW.holds[k.cap], 0.15, 0.97), kit:kit.kit, trim:kit.trim, works:next ? [] : on };
 }
 /* What the reputation does for signings, in a line (the market says it too). */
-const wkRepSay = (rep, next = false) => (rep > 1 ? (q => (next ? T_('From next summer, signings ask for {0}% less.', q) : T_('Signings ask for {0}% less.', q)))(Math.round((1 - CLUBW.ask[rep - 1])*100)) : T_('Build and win leagues: signings will ask for less.'));
+const wkRepSay = (rep, next = false) => (rep > 1 ? (q => (next ? T_('From the next window, signings ask for {0}% less.', q) : T_('Signings ask for {0}% less.', q)))(Math.round((1 - CLUBW.ask[rep - 1])*100)) : T_('Build and win leagues: signings will ask for less.'));
 /* Your Ground: the picture, and beside it the cabinet with how many leagues you have won. */
 function wkLook(job) {
   const won = (job.trophies || []).filter(t => t.kind === 'league').map(t => t.year), say = won.length ? TN_(won.length, '{0} League Won', '{0} Leagues Won') : T_('None yet.##trophies');
   const rep = clubRep(job, true);
-  $('wk-look').innerHTML = `<div class="wk-pic" role="img" aria-label="${esc(T_('Your Ground') + ', ' + CLUB_GROUND.map(k => T_(WK_NAMES[k]) + ' ' + T_('Level {0}', k === 'cap' ? job.ground.cap + 1 : job.ground[k])).join(', '))}">${clubGroundArt(wkArt(job))}</div><div class="wk-case"><p class="lbl">${T_('Trophy Cabinet')}</p>${clubCabinetArt(won)}<p class="wk-won" data-fit="wrap">${esc(say)}</p><p class="wk-rep"><span class="lbl" data-fit>${T_('Reputation')}</span>${wkPips(rep, 5)}</p><p class="wk-ask" data-fit="wrap">${esc(wkRepSay(rep, rep > clubRep(job)))}</p></div>`;
+  $('wk-look').innerHTML = `<div class="wk-pic" role="img" aria-label="${esc(T_('Your Ground') + ', ' + CLUB_GROUND.map(k => T_(WK_NAMES[k]) + ' ' + T_('Level {0}', k === 'cap' ? job.ground.cap + 1 : job.ground[k])).join(', '))}">${clubGroundArt(wkArt(job))}</div><div class="wk-case"><p class="lbl">${T_('Trophy Cabinet')}</p>${clubCabinetArt(won)}<p class="wk-won" data-fit="wrap">${esc(say)}</p><p class="wk-rep"><span class="lbl" data-fit>${T_('Reputation')}</span>${wkPips(rep, 5)}</p><p class="wk-ask" data-fit="wrap">${esc(wkRepSay(rep, rep > clubListRep(job)))}</p></div>`;
   if ($('wk-look').querySelector) g3Show($('wk-look').querySelector('.wk-pic'), wkArt(job));   // the same ground in 3D over it, where the phone can (src/ground-3d.js)
 }
 const wkPips = (n, max) => `<span class="wk-pips" role="img" aria-label="${T_('Level {0} of {1}', n, max)}">${'<i class="on"></i>'.repeat(n)}${'<i></i>'.repeat(max - n)}</span>`;
+/* When something changed, or being built, counts: a part of the ground, by its games left (n) or as the season ends (late). */
+const wkReady = (n, late) => (late ? T_('From Next Season') : TN_(n, 'Ready in {0} Game', 'Ready in {0} Games'));
+const wkFrom = job => (job.stage === 'close' ? T_('From Next Season') : T_('From the Next Game'));
 const wkWhySay = why => (why === 'once' ? T_('One Level a Summer') : why === 'money' ? T_('Not Enough Money') : why === 'red' ? T_('Club in the Red') : '');
 
 function renderClubWorks() {
@@ -60,18 +67,19 @@ function renderClubWorks() {
   const sum = (lbl, v, cls = '') => `<li class="${cls}"><span class="lbl" data-fit>${lbl}</span><b data-fit>${v}</b></li>`;
   $('wk-eyebrow').textContent = sideName(clubSide(job));
   $('wk-sums').innerHTML = sum(T_('Money'), clubCoin(V.money), V.money < 0 ? 'red' : '') + sum(T_('Staff a Season'), clubCoin(V.pay)) + sum(T_('Capacity'), esc(clubMoneyNum(V.crowd) + ' / ' + clubMoneyNum(V.holds)));
-  $('wk-shut').textContent = V.why === 'new' ? T_('These can change at the end of your first season here.') : on ? '' : T_('These can change at the season’s end.');
+  const news = wkView === 'look' && wkNews.length > 0;
+  $('wk-shut').textContent = news ? T_('Work finished: {0}.', wkNews.map(k => T_(WK_NAMES[k])).join(', ')) : V.why === 'new' ? T_('These can change once your first season here starts.') : on ? '' : T_('These can change at the season’s end.');
   const keep = wkPlace();
   if (!wkViews().some(([k]) => k === wkView)) wkView = 'staff';
-  $('wk-shut').hidden = on || wkView === 'tix';         // the tickets change all season
+  $('wk-shut').hidden = (on && !news) || wkView === 'tix';   // the tickets change all season
   $('wk-bar').innerHTML = `<div class="seg mk-tabs" role="group" aria-label="${T_('Staff & Ground')}">${wkViews().map(([k, l]) => `<button data-view="${k}" aria-pressed="${wkView === k}"><span data-hfit>${T_(l)}</span></button>`).join('')}</div>`;
   const look = wkView === 'look', tix = wkView === 'tix'; $('wk-look').hidden = !look; $('wk-tix').hidden = !tix; $('wk-main').hidden = look || tix; if (!look) $('wk-look').innerHTML = '';
   if (tix) { wkTickets(job); wkTaps(); wkFit(); wkPut(keep); return; }
   if (look) { wkLook(job); wkTaps(); wkFit(); wkPut(keep); return; }
   $('wk-list').innerHTML = rows.map(x => {
     const staff = wkView === 'staff', now = staff ? x.level !== x.was : x.built;
-    const note = now ? T_('From Next Season') : x.id === 'cap' && V.full ? T_('Full in a Good Season') : '';
-    const cost = staff ? clubCoinIn(q => T_('{0} a Season', q), x.pay) : x.price ? clubCoin(x.price) : esc(T_('Complete##a building'));
+    const note = now ? wkFrom(job) : x.site ? wkReady(x.site, x.late) : x.id === 'cap' && V.full ? T_('Full in a Good Season') : '';
+    const cost = staff ? clubCoinIn(q => T_('{0} a Season', q), x.pay) : x.site ? esc(T_('Building##under way')) : x.price ? clubCoin(x.price) : esc(T_('Complete##a building'));
     return `<li><button class="hy-player mk-row wk-row" data-id="${x.id}" aria-pressed="${wkPick === x.id}"><span class="mk-top"><b class="mk-nm" data-hfit>${T_(WK_NAMES[x.id])}</b>${wkPips(x.level, staff ? 3 : x.max)}</span><span class="mk-at${note ? ' wk-note' : ''}" data-hfit>${note || T_(WK_FOR[x.id])}</span><span class="mk-cost"><span data-fit>${cost}</span></span></button></li>`;
   }).join('');
   wkTaps(); wkSide(V, rows.find(x => x.id === wkPick) || rows[0]); wkFit(); wkPut(keep);
@@ -91,10 +99,10 @@ function wkSide(V, x) {
   const job = clubJob, staff = wkView === 'staff', max = staff ? 3 : x.max, top = x.level >= max, now = wkDoes(job, x.id, x.level), next = top ? null : wkDoes(job, x.id, x.level + 1), on = !V.why;
   const head = `<div class="wk-line wk-head"><b data-fit="wrap">${T_(WK_NAMES[x.id])}</b><span data-hfit>${T_('Level {0}', x.level)}</span>${next ? `<span class="up" data-hfit>${T_('Level {0}', x.level + 1)}</span>` : ''}</div>`;
   const does = now.map(([k, v], i) => `<div class="wk-line"><span data-fit="wrap">${esc(k)}</span><b data-fit="wrap">${esc(v)}</b>${next ? `<b class="${next[i][1] === v ? '' : 'up'}" data-fit="wrap">${esc(next[i][1])}</b>` : ''}</div>`).join('');
-  const why = staff ? x.up : x.why, risk = on && !why && clubWorksRed(job, x.id);
-  const say = !on ? '' : why === 'end' ? T_('Nothing more to add.') : wkWhySay(why);
-  const under = staff ? `<span>+${clubCoinIn(q => T_('{0} a Season', q), x.more)}</span>` : wkArmed ? `<span>${clubCoinIn(q => T_('Money After: {0}', q), V.money - x.price)}</span>` : `<span>${clubCoin(x.price)}</span>`;
-  const go = on && !why ? `<button class="btn primary${wkArmed ? ' armed' : ''}" id="wk-go"><span class="mk-go" data-hfit>${staff ? T_('Up to Level {0}', x.level + 1) : wkArmed ? T_('Tap Again to Build') : T_('Build##a step of the ground')}</span><span class="hsub">${under}${risk ? `<b class="mk-risk">${esc(T_('Season Likely to End in the Red'))}</b>` : ''}</span></button>` : say ? `<p class="mk-off">${esc(say)}</p>` : '';
+  const why = staff ? (x.up === 'end' && x.down === 'settle' ? 'settle' : x.up) : x.why, risk = on && !why && clubWorksRed(job, x.id), season = job.stage !== 'close';
+  const say = !on ? '' : why === 'settle' ? TN_(x.wait, 'Can change again in {0} game.', 'Can change again in {0} games.') : why === 'busy' ? wkReady(x.site, x.late) : why === 'end' ? T_('Nothing more to add.') : wkWhySay(why);
+  const under = staff ? `<span>+${clubCoinIn(q => T_('{0} a Season', q), x.more)}</span>` : wkArmed ? `<span>${clubCoinIn(q => T_('Money After: {0}', q), V.money - x.price)}</span>` : `<span>${clubCoin(x.price)}</span>${season && !risk ? ` <span>${esc(wkReady(CLUBW.build[x.id], x.late))}</span>` : ''}`;
+  const go = on && !why ? `<button class="btn primary${wkArmed ? ' armed' : ''}" id="wk-go"><span class="mk-go" data-hfit>${staff ? T_('Up to Level {0}', x.level + 1) : wkArmed ? T_('Tap Again to Build') : T_('Build##a step of the ground')}</span><span class="hsub">${under}${risk ? `<b class="mk-risk">${esc(T_('Season Likely to End in the Red'))}</b>` : ''}</span></button>` : say ? `<p class="mk-off${why === 'settle' || why === 'busy' ? ' calm' : ''}">${esc(say)}</p>` : '';   // calm: a wait, nothing wrong
   const down = on && staff && !x.down ? `<button class="btn" id="wk-down"><span class="mk-go" data-hfit>${T_('Down to {0}##a level', x.level - 1)}</span><span class="hsub"><span>\u2212${clubCoin(x.less)}</span></span></button>` : '';
   const pics = staff ? '' : `<div class="wk-two">${clubGroundArt(wkArt(job), x.id)}${next ? `<i class="wk-to" aria-hidden="true">▸</i>${clubGroundArt(wkArt(job, x.id), x.id)}` : ''}</div>`;   // now, and with this built
   $('wk-side').innerHTML = `${head}${does}${pics}${x.id !== 'cap' ? '' : `<p class="mk-left" data-fit="wrap">${clubCoinIn(q => T_('Upkeep: {0} a season, and more as you build.', q), V.upkeep)}</p>`}<div class="mk-btns">${go}${down}</div>`;
@@ -130,12 +138,12 @@ function wkNav(el, dx, dy, cands) {
 }
 
 /* ---------- the taps ---------- */
-function wkTab(view) { if (view === wkView || !WK_VIEWS[view]) return; wkView = view; wkPick = view === 'ground' ? 'cap' : 'sc'; wkArmed = false; renderClubWorks(); }
+function wkTab(view) { if (view === wkView || !WK_VIEWS[view]) return; wkView = view; wkNews = []; wkPick = view === 'ground' ? 'cap' : 'sc'; wkArmed = false; renderClubWorks(); }
 function wkPickTap(id) { wkPick = id; wkArmed = false; renderClubWorks(); }
-/* Said to a screen reader: the part and its level now, and that it starts next season, unless it is back where the summer found it. */
+/* Said to a screen reader: the part, its level now and from when, or how long it takes to build; nothing more for one put back. */
 function wkSaid() {
-  const job = clubJob, staff = CLUB_STAFF.includes(wkPick), n = staff ? job.staff[wkPick] : wkPick === 'cap' ? job.ground.cap + 1 : job.ground[wkPick], now = !staff || n !== clubWorksDid(job).staff[wkPick];
-  $('wk-live').textContent = T_(WK_NAMES[wkPick]) + ', ' + T_('Level {0}', n) + (now ? ': ' + T_('From Next Season') : ''); renderClubWorks();
+  const V = clubWorks(clubJob), x = V.staff.concat(V.ground).find(q => q.id === wkPick), now = CLUB_STAFF.includes(wkPick) ? x.level !== x.was : x.built;
+  $('wk-live').textContent = T_(WK_NAMES[wkPick]) + ', ' + (x.site ? wkReady(x.site, x.late) : T_('Level {0}', x.level) + (now ? ': ' + wkFrom(clubJob) : '')); renderClubWorks();
 }
 function wkMove(d) { const ok = clubStaffMove(wkPick, d); if (!ok) { renderClubWorks(); return false; } menuSound('magnet'); wkAt = performance.now(); wkSaid(); return true; }   // held a moment: the button under the finger is another now
 const wkUp = () => wkMove(1), wkDown = () => wkMove(-1);
