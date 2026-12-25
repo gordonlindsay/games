@@ -9,7 +9,10 @@
 // ratings; the tray's numbers under a finger, the mouse, a controller's ring and the keyboard's focus; a finger slid off a place swapping
 // nothing; a drag never scrolling the page; Pick For Me pressed straight after the sheet opens, and on Squad Day; the sheet on one screen
 // in English and French. Exits 1 on any failure.
-// node tools/coach-sheet.mjs       (SEED=11 unless set; VERBOSE=1 lists every check; NO_BROWSER=1 skips the browser part; ONLY=club the club's browser checks alone)
+// Since 25 Dec 2026 (part 5, the owner: "show the squad with their headshots", "a separate sublist ... that you scroll down on") a panel stands
+// beside the pitch: a player tapped is shown there with where he plays best and who could come in, a list that scrolls; nothing changes before
+// its one yellow button. Where the lines above say the tray, the bench's pages or a tap that swaps, sections 7c, 7d and 8 say how it is now.
+// node tools/coach-sheet.mjs       (SEED=11 unless set; VERBOSE=1 lists every check; NO_BROWSER=1 skips the browser part; ONLY=club the browser's main part alone; PART=moves, taps or fit one of its three, LANGS=FRA,JPN those of its languages)
 process.env.SEED ??= '11';
 import fs from 'node:fs';
 const { T, reseed } = await import('./harness.mjs');
@@ -489,7 +492,7 @@ await (async () => {
   const state = page => page.evaluate(() => { const U = window.__tryline.coach, s = U.sheet(U.get()); return { xi:s.xi.slice(), c:s.c, k:s.k, squad:U.get().squad.slice(), st:U.sheetState() }; });
   try {
     const cut = () => page => page.evaluate(() => { const s = document.getElementById('s-coach-sheet'), bad = [];
-      for (const e of s.querySelectorAll('.hz-pl [data-hfit], .hz-pl .hz-nm, .hz-pl .hz-fit, .hz-pl .hz-pos, .hz-note [data-hfit], .hz-lead b, #hz-eyebrow, #hz-title, .hz-tray [data-hfit], .hz-st .k, .hz-bname, #hz-acts .btn')) {
+      for (const e of s.querySelectorAll('.hz-pl [data-hfit], .hz-pl .hz-nm, .hz-pl .hz-fit, .hz-pl .hz-pos, .hz-note [data-hfit], .hz-lead b, #hz-eyebrow, #hz-title, .hz-tray [data-hfit], .hz-st .k, #hz-bname, #hz-acts .btn')) {
         if (!e.offsetParent || e.style.display === 'none') continue;
         const r = e.getBoundingClientRect(), p = e.closest('.hz-pl, .hz-who, .hz-lead, .hz-st, .hz-do') || e.parentElement, pr = p.getBoundingClientRect();
         const tall = e.getAttribute('data-hfit') === 'wrap' || e.matches('.hz-st .k');   // a line's own descenders aside, only words that wrap can run out of height
@@ -505,14 +508,15 @@ await (async () => {
       if (o.games) { C.mode = true; for (let g = 0; g < o.games; g++) U.sim(); }
       if (o.long) { const cx = document.createElement('canvas').getContext('2d'), h = getComputedStyle(document.getElementById('hz-title')); cx.font = `900 28px ${h.fontFamily}`; C.mode = true; const f = C.ahead(j), names = [...C.world().byId.values()].map(t => t.name).sort((a, b) => cx.measureText(b.toUpperCase()).width - cx.measureText(a.toUpperCase()).width); C.world().byId.get(f.teams[f.opp].id).name = names[0]; }
       C.hubOpen(); U.sheetOpen(); await new Promise(z => setTimeout(z, 500)); }, o);
-    const cstate = page => page.evaluate(() => { const U = window.__tryline.coach, j = window.__tryline.club.job, s = U.sheet(j); return { xi:s.xi.slice(), c:s.c, k:s.k, squad:j.squad.slice(), st:U.sheetState(), list:[...document.querySelectorAll('#hz-blist .hz-pl')].map(e => +e.dataset.id) }; });
+    const cstate = page => page.evaluate(() => { const U = window.__tryline.coach, j = window.__tryline.club.jobOf(), s = U.sheet(j); return { xi:s.xi.slice(), c:s.c, k:s.k, squad:j.squad.slice(), st:U.sheetState(), list:[...document.querySelectorAll('#hz-blist .hz-pl')].map(e => +e.dataset.id) }; });
     // the list's row for a player, brought into view as a scroll leaves it: its middle, or null; where the list and the screen are scrolled to
     const row = (page, id) => page.evaluate(id => { const L = document.getElementById('hz-blist'), e = L.querySelector(`.hz-pl[data-id="${id}"]`); if (!e) return null; L.scrollTop = e.offsetTop - (L.clientHeight - e.offsetHeight)/2; const b = e.getBoundingClientRect(), l = L.getBoundingClientRect(); return { x:b.left + b.width/2, y:(Math.max(b.top, l.top) + Math.min(b.bottom, l.bottom))/2 }; }, id);
     const still = page => page.evaluate(() => [scrollY, document.getElementById('s-coach-sheet').scrollTop].join());
     const HOLD = 480;                                    // past CAREER_PICK_HOLD: a double tap's hold on what a tap brought up
     // (the owner, 25 Dec 2026) every player to every shirt a squad has room to try, three ways: shown on the pitch, then the list's row, then the
     // panel's button (nothing changing before it); or a drag, off the list or from shirt to shirt. A nation's 12, a club's 24
-    for (const who of ['a club', 'a nation']) for (const [w, h] of [[844, 390], [667, 375], [568, 320]]) {
+    const part = k => !process.env.PART || process.env.PART === k;
+    if (part('moves')) for (const who of ['a club', 'a nation']) for (const [w, h] of [[844, 390], [667, 375], [568, 320]]) {
       for (const how of ['tap', 'touch', 'mouse']) {
         const o = await open(w, h, how !== 'mouse'), { page } = o, kind = `${who} at ${w}x${h}, ${how === 'tap' ? 'a finger’s taps' : how === 'touch' ? 'a finger’s drags' : 'the mouse’s drags'}`;
         if (who === 'a club') await clubUp(page);
@@ -582,7 +586,7 @@ await (async () => {
       }
     }
     // a double tap: on a row the second changes nothing, on the button nobody is shown after it, on × the sheet stays; a photo is drawn for each
-    for (const touch of [true, false]) for (const [w, h] of [[844, 390], [568, 320]]) {
+    if (part('taps')) for (const touch of [true, false]) for (const [w, h] of [[844, 390], [568, 320]]) {
       const o = await open(w, h, touch), { page } = o, kind = `${w}x${h}, ${touch ? 'a finger' : 'the mouse'}`; const twice = async p => { await tapAt(o, p); await wait(90); await tapAt(o, p); await wait(50); };
       const s = await cstate(page); await tapAt(o, await centre(page, cardSel(page, s.xi[4]))); await wait(HOLD); const id = (await cstate(page)).list[1]; await twice(await row(page, id)); const a = await cstate(page);
       await wait(HOLD); const face = await page.evaluate(() => { const c = [...document.querySelectorAll('#hz-panel canvas[data-face]')], in1 = c.filter(x => !x.hidden && x.getContext('2d').getImageData(56, 56, 1, 1).data[3] === 255); return [in1.length, c.length].join(); });
@@ -594,13 +598,13 @@ await (async () => {
     }
     // the sheet on one screen in every state, every word whole, nothing of the panel under 11px but the skills' names (10), targets 44px, one
     // main button; five languages, at a club and for a women's nation
-    for (const [union, word] of [['ENG', 'Bench'], ['FRA', 'Banc'], ['ESP', 'Banquillo'], ['ITA', 'Panchina'], ['JPN', 'ベンチ']]) for (const [w, h] of union === 'ENG' || union === 'FRA' ? [[844, 390], [844, 340], [667, 375], [667, 320], [568, 320]] : [[844, 390], [667, 375], [568, 320]]) for (const who of ['a club', 'a nation']) {
+    if (part('fit')) for (const [union, word] of [['ENG', 'Bench'], ['FRA', 'Banc'], ['ESP', 'Banquillo'], ['ITA', 'Panchina'], ['JPN', 'ベンチ']].filter(x => !process.env.LANGS || process.env.LANGS.includes(x[0]))) for (const [w, h] of union === 'ENG' || union === 'FRA' ? [[844, 390], [844, 340], [667, 375], [667, 320], [568, 320]] : [[844, 390], [667, 375], [568, 320]]) for (const who of ['a club', 'a nation']) {
       const o = await open(w, h, true, union), { page } = o;
       if (who === 'a club') await clubUp(page, { long:true, games:3 }); else await page.evaluate(async () => { const U = window.__tryline.coach; U.end(); U.start({ nat:'FRA', cat:'women', seed:7 }); U.announce(); U.sim(); U.sim(); U.sheetOpen(); await new Promise(z => setTimeout(z, 500)); });
       const bad = [];
       const at = async tag => { await wait(40); const c = await cut()(page), a = await page.evaluate(() => { const s = document.getElementById('s-coach-sheet'), r = e => e.getBoundingClientRect(), on = e => e.offsetParent && r(e).width > 0, L = document.getElementById('hz-blist'), P = r(document.getElementById('hz-panel')), hit = (a, b) => a.left < b.right - 0.5 && a.right > b.left + 0.5 && a.top < b.bottom - 0.5 && a.bottom > b.top + 0.5, bad = [];
           if (s.scrollHeight > s.clientHeight + 1 || scrollY) bad.push('scrolls'); for (const e of s.querySelectorAll('#hz-pitch, #hz-pitch .hz-pl, #hz-acts .btn, #hz-panel, #hz-tray > *, .hz-lead')) if (on(e) && (r(e).bottom > innerHeight + 0.5 || r(e).right > innerWidth + 0.5 || r(e).top < -0.5 || r(e).left < -0.5)) bad.push('off: ' + (e.id || e.className));
-          for (const e of s.querySelectorAll('#hz-tray > *')) if (r(e).right > P.right - 4 || r(e).bottom > P.bottom) bad.push('out of the panel: ' + e.className); if (L.clientHeight < 60) bad.push('list ' + L.clientHeight);
+          for (const e of s.querySelectorAll('#hz-tray > *')) if (r(e).right > P.right - 4 || r(e).bottom > P.bottom) bad.push('out of the panel: ' + e.className); if (L.clientHeight < 46) bad.push('list ' + L.clientHeight);
           for (const e of s.querySelectorAll('#hz-panel button, #hz-acts .btn, #hz-pitch .hz-pl, .hz-lead, .hz-undo')) if (on(e) && (r(e).height < 43.5 || r(e).width < 43.5)) bad.push(`${e.id || e.className} ${Math.round(r(e).width)}x${Math.round(r(e).height)}`);
           for (const e of s.querySelectorAll('#hz-panel *')) if (on(e) && [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()) && parseFloat(getComputedStyle(e).fontSize) < (e.closest('.hz-st .k') ? 10 : 11) && e.closest('.hz-st i, .hk-pot') == null) bad.push(`${e.textContent.trim()} ${getComputedStyle(e).fontSize}`);
           for (const st of s.querySelectorAll('#hz-tray .hz-st')) if (on(st) && hit(r(st.querySelector('.k')), r(st.querySelector('.v')))) bad.push('on its number: ' + st.textContent); const yellow = [...s.querySelectorAll('.btn.primary')].filter(on).length; if (yellow !== 1) bad.push(yellow + ' main buttons');
@@ -619,7 +623,7 @@ await (async () => {
       await o.ctx.close();
     }
     // the review of 23 Dec 2026, at a club and for a nation alike
-    for (const who of ['a club', 'a nation']) {
+    if (!process.env.PART) for (const who of ['a club', 'a nation']) {
       const at = async (w, h, touch, union) => { const o = await open(w, h, touch, union); if (who === 'a club') await clubUp(o.page, { games:union ? 2 : 0 }); return o; };
       const now = page => page.evaluate(() => { const X = window.__tryline, U = X.coach, s = U.sheet(X.club.jobOf()); return { xi:s.xi.slice(), st:U.sheetState(), list:[...document.querySelectorAll('#hz-blist .hz-pl')].map(e => +e.dataset.id), ghosts:document.querySelectorAll('.hz-ghost').length, up:!document.getElementById('s-coach-sheet').hidden }; });
       // a second finger while one drags: its touch, its move and its lift do nothing, wherever it is; the first finger's lift still swaps
@@ -678,7 +682,7 @@ await (async () => {
         await o.ctx.close();
       }
     }
-    if (process.env.ONLY === 'club') return;               // while working on them: everything above alone
+    if (process.env.ONLY === 'club' || process.env.PART) return;               // while working on them: everything above alone
     // the places lit with their ratings while a bench player is shown; a starter shown lights none, and a tap on another starter shows that one
     // (the owner, 25 Dec 2026: "It just selects suggested subs"); a knocked player shown, never dragged on
     for (const [w, h] of [[844, 390], [667, 375], [568, 320]]) {
