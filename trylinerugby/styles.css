@@ -3726,6 +3726,8 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 .hz-tags .hk-star{width:13px;height:13px;flex:none}
 .hz-pitch.short .hz-pl{column-gap:4px;row-gap:0}
 .hz-pitch.short .hz-pl .hz-fit{letter-spacing:0;text-transform:none}
+.hz-pitch.short .hz-pl.cand .hz-fit > span{display:none}   /* a lit place on a small phone: the bars and their colour, the badge where the word was */
+.hz-pitch.short .hz-badge{right:3px;bottom:-5px}
 .hz-note .hz-leads{gap:6px}
 .hz-note .hz-lead{flex:0 1 64px;flex-wrap:wrap;align-content:center;gap:2px 5px;max-height:none;min-height:44px;padding:3px 6px;font-size:11px}
 .hz-note .hz-lead b{flex:1 1 100%}
