@@ -14,7 +14,8 @@
 //   6. on a slow phone (the processor slowed six times), a second tap as the team picked in the Filter comes up never starts the match under it,
 //      nor one on Change Club, as the team screen comes up, picks a team there; and no phone is left with a dead button.
 // Needs Playwright and Chromium, and says so and passes where there are none. TAPS_ONLY=<text> tests the buttons whose screen, name or
-// selector contains it; TAPS_PAR sets how many pages work at once (4). TAPS_PART=<n>/<of> tests one part of it: every part maps all the
+// selector contains it; TAPS_PAR sets how many pages tap at once (4; the map is always drawn by four,
+// which needs no timing). TAPS_PART=<n>/<of> tests one part of it: every part maps all the
 // buttons and takes its own share of them, and sections 4 to 6 are dealt out the same way, so the parts together are the whole walk
 // (.github/workflows/tryline-taps.yml runs them side by side).
 import { serve } from './listing-shots.mjs';
@@ -32,6 +33,7 @@ const PAR = +(process.env.TAPS_PAR || 4), ONLY = process.env.TAPS_ONLY || '';
 const [PART, PARTS] = /^[1-9]\d*\/[1-9]\d*$/.test(process.env.TAPS_PART || '1/1') ? (process.env.TAPS_PART || '1/1').split('/').map(Number) : [0, 0];
 if (!PART || PART > PARTS) { console.error('TAPS_PART is <n>/<of>, 2/8 say.'); process.exit(2); }
 const mine = n => n % PARTS === PART - 1;                 // is the nth thing (from 0) this part's?
+const share = t => [...(t.from + t.sel + t.to)].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 7);   // a button's own number, whatever else is on the map: each part draws its own map, and one button more or less on one of them moves no other
 
 // a player past the first match's teaching, on Easy, in England
 const SAVE = { settings:{ union:'ENG', tut:['past', 'pass', 'tackle', 'block', 'scrum', 'lineout', 'goal', 'drop'], coach:false, played:5, drillSeen:['tag', 'egg', 'circle', 'cones', 'pass', 'kick', 'defend', 'tackle', 'scrum', 'back'] } };
@@ -51,9 +53,11 @@ const SEEDS = {
   careerCard:`T.career.start(${START}); T.career.open()`,
   careerHub:`T.career.start(${START}); T.career.open(); if (T.careerLife.dilemma(T.career.get())) T.careerLife.pick(0); T.careerLife.settle()`,
   coachNew:'T.coach.set(null); T.coach.newOpen()',
-  coachHub:"T.coach.start({ nat:'ENG', cat:'men' }); T.coach.hub()",
-  coachTeam:"T.coach.start({ nat:'ENG', cat:'men' }); T.coach.announce(T.coach.squadPick(T.coach.get())); T.coach.hub()",
-  coachSheet:"T.coach.start({ nat:'ENG', cat:'men' }); T.coach.announce(T.coach.squadPick(T.coach.get())); T.coach.hub(); T.coach.sheetOpen()",
+  // (25 Dec 2026) a seeded job here too: with any seed the player of the match was sometimes theirs, whose name opens nothing, so the button the map
+  // had was not one when the double tap came. Seed 1's first Test has one of yours
+  coachHub:"T.coach.start({ nat:'ENG', cat:'men', seed:1 }); T.coach.hub()",
+  coachTeam:"T.coach.start({ nat:'ENG', cat:'men', seed:1 }); T.coach.announce(T.coach.squadPick(T.coach.get())); T.coach.hub()",
+  coachSheet:"T.coach.start({ nat:'ENG', cat:'men', seed:1 }); T.coach.announce(T.coach.squadPick(T.coach.get())); T.coach.hub(); T.coach.sheetOpen()",
   twoPlayer:'T.debug.openJoin()',
   profile:'T.profile.profileOpen()',
   duel:'T.sduel.open()',
@@ -67,7 +71,7 @@ const SEEDS = {
   squad:'T.stamina.openBuilder(null); T.names.open()',
   cup:"T.debug.goHome(); const K = T.cups; K.set(K.cupNew('world', { user:T.teams.natList('men').find(t => t.id === 'ENG'), cat:'men' })); K.render(); for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== 's-cup'",
   cabinet:"T.debug.goHome(); T.cups.renderCabinet('home-history'); for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== 's-cabinet'",
-  coachEnd:"const H = T.coach; H.start({ nat:'ENG', cat:'men' }); H.announce(H.squadPick(H.get())); while (H.get().stage === 'tests') H.sim(); H.hub()",
+  coachEnd:"const H = T.coach; H.start({ nat:'ENG', cat:'men', seed:1 }); H.announce(H.squadPick(H.get())); while (H.get().stage === 'tests') H.sim(); H.hub()",
   // (Stage 6a) a seeded job: retiring is each player's own now (a peak age of 31 to 33), so a job of any seed may have nobody retiring in
   // year 1 and the map's retired name would not be there when the double tap comes; seed 1 has one, and the Under-20s' rows
   coachClose:"const H = T.coach; H.start({ nat:'ENG', cat:'men', seed:1 }); H.announce(H.squadPick(H.get())); while (H.get().stage === 'tests') H.sim(); H.advance(); H.announce(); while (H.get().stage === 'tests') H.sim(); H.advance(); H.hub()",
@@ -108,8 +112,13 @@ const CANDS = `(() => { ${VIS} const layer = layerOf(); if (!layer) return [];
   const all = [...layer.querySelectorAll(CTRL)].filter(vis), top = all.filter(e => !all.some(o => o !== e && o.contains(e)));
   return [...new Set(top.map(sel))].map(s => { const e = document.querySelector(s); return [s, (e.getAttribute('aria-label') || e.textContent || '').trim().replace(/\\s+/g, ' ').slice(0, 40)]; }); })()`;
 
+/* The game loaded afresh. A press can set off a load of its own (Add Player, a country in the setup), and on a slow machine that is still on its way
+   when this one starts: one breaks the other off, and so on down the line of screens, each lost without a word (25 Dec 2026). So it is tried again. */
+async function load(page) {
+  for (let n = 1; ; n++) try { await page.goto(url, { waitUntil:'load' }); return; } catch (e) { if (n > 5 || !/interrupted by another navigation|ERR_ABORTED/.test(e.message)) throw e; await wait(200*n); }
+}
 async function at(page, seed, path, settle = false) {   // a fresh page, the seed, then the path's buttons pressed by the game's own click (no pointer: nothing held)
-  await page.goto(url, { waitUntil:'load' }); await page.evaluate(() => document.fonts.ready);
+  await load(page); await page.evaluate(() => document.fonts.ready);
   await page.evaluate(s => new Function('T', 'return (async () => { ' + s + ' })()')(window.__tryline), SEEDS[seed]);
   for (const s of path) { if (!await page.evaluate(s => { const e = document.querySelector(s); if (!e) return false; e.click(); return true; }, s)) return false; await wait(60); }
   await page.evaluate(() => { window.__tapsMark = 1; });   // gone if a press reloads the page (a language, another player)
@@ -121,7 +130,10 @@ async function pool(jobs, run, contexts) {   // jobs run PAR at a time, each wor
   await Promise.all(Array.from({ length:Math.min(PAR, jobs.length) }, async () => {
     const pages = new Map();
     const pageFor = async k => { if (!pages.has(k)) { const p = await contexts[k].newPage(); p.errors = []; p.on('pageerror', e => p.errors.push(e.message)); pages.set(k, p); } return pages.get(k); };
-    while (i < jobs.length) { const job = jobs[i++]; try { await run(job, pageFor); } catch (e) { job.error = e.message.split('\n')[0]; } }
+    while (i < jobs.length) {
+      const job = jobs[i++]; try { await run(job, pageFor); } catch (e) { job.error = e.message.split('\n')[0]; }
+      for (const p of pages.values()) if (p.url() !== 'about:blank') await p.goto('about:blank').catch(() => {});   // a page left on the game goes on drawing its match: six a worker, and the one being tapped had to share with them
+    }
     for (const p of pages.values()) await p.close();
   }));
 }
@@ -141,9 +153,9 @@ const MAP = '844x390 mouse';
 
 try {
   // 1. the map: each screen reached, each control on it pressed once, where it went
-  const t0 = Date.now(), seen = new Map(), map = [], queue = Object.keys(SEEDS).map(seed => ({ seed, path:[], depth:seed.startsWith('club') ? 1 : 0 }));
+  const t0 = Date.now(), seen = new Map(), map = [], lost = [], queue = Object.keys(SEEDS).map(seed => ({ seed, path:[], depth:seed.startsWith('club') ? 1 : 0 }));
   let active = 0;
-  await Promise.all(Array.from({ length:PAR }, async () => {
+  await Promise.all(Array.from({ length:4 }, async () => {
     const page = await contexts[MAP].newPage();
     for (;;) {
       if (!queue.length) { if (!active) break; await wait(100); continue; }
@@ -167,7 +179,7 @@ try {
           map.push({ from, seed:st.seed, path:st.path, sel, name, to });
           if (st.depth < 2 && !seen.has(to)) queue.push({ seed:st.seed, path:[...st.path, sel], depth:st.depth + 1 });
         }
-      } catch (e) { /* a screen that would not come up again: its buttons are not mapped */ } finally { active--; }
+      } catch (e) { lost.push(`${st.seed} ${st.path.join(' ')}: ${e.message.split('\n')[0].slice(0, 120)}`); } finally { active--; }
     }
     await page.close();
   }));
@@ -175,6 +187,7 @@ try {
   const screens = new Set(map.flatMap(t => [t.from, t.to]));
   console.log(`The map: ${map.length} buttons that change screen, across ${screens.size} screens, cards and steps (${((Date.now() - t0)/1000).toFixed(0)}s)`);
   for (const t of map) console.log(`  ${t.from.replace(/\|+$/, '')}  [${t.name}]  ->  ${t.to.replace(/\|+$/, '')}`);
+  ok(!lost.length, `every screen reached could be mapped (${lost.length} lost: ${lost.slice(0, 3).join('; ')})`);
   for (const want of ['s-coach|squad||  #hk-play', 's-coach|tests||  #hk-play', 's-coach-new|||  #hk-go', 's-coach|squad||  #hk-squad', 's-coach-squad|pick||  #hq-go', 's-career|||  #cr-player', 's-seven|||  #seven-back'])
     ok(map.some(t => `${t.from}  ${t.sel}` === want), `the map has ${want.replace(/\|+/, ' ').replace(/\|/g, '')}, one the playtest found`);
   ok(map.some(t => t.from === 's-coach-squad|view||' && t.to.startsWith('s-coach-player')), 'the map has Head Coach\'s Squad opening a man\'s page, one the playtest found');
@@ -183,7 +196,7 @@ try {
   for (const t of map) { const k = t.from + ' ' + t.sel.replace(/:nth-child\(\d+\)/g, 'n') + ' ' + t.to; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(t); }
   const whole = [...groups.values()].flatMap(g => [...new Set([g[0], g[Math.floor(g.length/2)], g[g.length - 1]])])
     .filter(t => !ONLY || (t.from + t.name + t.sel).includes(ONLY));
-  const tested = whole.filter((t, i) => mine(i));
+  const tested = whole.filter(t => mine(share(t)));
   if (PARTS > 1) console.log(`Part ${PART} of ${PARTS}: ${tested.length} of the ${whole.length} to test`);
   console.log(`Tested: ${tested.length} of them (each long list of like buttons by its first, middle and last), at ${SIZES.map(s => s.join('x')).join(', ')}, by touch and by mouse`);
 
