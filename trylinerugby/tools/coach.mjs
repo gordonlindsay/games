@@ -294,7 +294,8 @@ function playTest(real, kicker) {
   H.set(null); H.start({ nat:'FRA', cat:'women', seed:3 }); X.save();
   const sj = JSON.parse(memory['tryline.v1']).coach, list = o => Object.keys(o || {}).sort().join();
   const JOB = 'cat,cup,history,layer,live,nat,nid,pool,pref,report,season,seed,sheet,skip,squad,stage,talk,target,tests,totals,trophies,win,world,year,youth';   // youth: Stage 6a's Under-20s; world: Stage 6b's rivals
-  const MAN = 'age,alt,caps,dc,dl,fit,form,id,knock,pk,pos,pot,rs,rt,s,sk,sp,st,sw,t', TALK = 'id,last,v';   // rs: Stage 4's starts in a row (tools/coach-model.mjs); pk and rt: Stage 6a's peak age and warning (tools/coach-youth.mjs)
+  const MAN = 'age,alt,caps,dc,dl,fit,form,id,knock,pk,pos,pot,rs,rt,s,sk,sp,st,sw,t', TALK = 'id,last,run,v';   // run: results running, for a full time worth talking about (the owner, 25 Dec 2026)
+    // rs: Stage 4's starts in a row (tools/coach-model.mjs); pk and rt: Stage 6a's peak age and warning (tools/coach-youth.mjs)
   ok(list(sj) === JOB, 'the job as saved has exactly its keys: ' + list(sj));
   ok(sj.pool.every(m => list(m) === MAN), 'each player as saved has exactly his keys: ' + list(sj.pool[0]));
   // an Under-20's keys: his and pz, exactly (the review of Stage 6a: a first alternative here came out as MAN itself, so one saved without
@@ -302,7 +303,7 @@ function playTest(real, kicker) {
   const KID = [...MAN.split(','), 'pz'].sort().join(), { pz:_pz, ...nopz } = sj.youth[0];
   ok(list(nopz) !== KID && list({ ...sj.youth[0], extra:1 }) !== KID && list(sj.youth[0]) === KID, 'the Under-20s\' key check refuses one without pz or with a key too many');
   ok(sj.youth.length === H.HC.u20.start && sj.youth.every(m => list(m) === KID), 'and each of the Under-20s his, with pz: ' + list(sj.youth[0]));
-  ok(list(sj.talk) === TALK && canon(sj.talk) === canon({ v:0, last:null, id:null }), 'and the talk: ' + list(sj.talk));
+  ok(list(sj.talk) === TALK && canon(sj.talk) === canon({ v:0, last:null, id:null, run:0 }), 'and the talk: ' + list(sj.talk));
   ok(list(sj.world) === 'ac,dr' && canon(sj.world.dr) === '{}' && Object.keys(sj.world.ac).length === H.rivals(sj).length, 'and the world: every rival\'s academy, nobody drifted yet');
   const back = H.clean(JSON.parse(JSON.stringify(sj)));
   ok(list(back) === JOB && back.pool.every(m => list(m) === MAN) && list(back.talk) === TALK && back.youth.every(m => list(m) === KID), 'and they come back through clean, the same keys');
