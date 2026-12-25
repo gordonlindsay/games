@@ -42661,110 +42661,6 @@ $('hub-reset').addEventListener('click', () => {
   archiveChampionship(champ); champ = null; save(); goHome();
 });
 
-/* ---------- Skip to Full Time ----------
-   The owner, 25 Dec 2026: "in the pause menu you should be able to skip ahead there as well. So for example, I'm playing, okay, I'm well
-   ahead, let's just skip the rest of the game, whatever the result is, and continue."
-   On the pause card of every match against the computer: Quick Match, the Championship, the cups, a career, a Head Coach Test or a club's
-   game you are playing. Never in Two Player, Skill Games, or while a tutorial card is up. It asks once, with the score now and that the
-   result stands, as Quit does (CONFIRM, src/ui-menus.js).
-   Then the match's own engine plays out what is left, both sides run by the computer on the computer's terms, as AI v AI is fair (cpuSide,
-   src/match.js), at the level it was being played at. A close-up open at the time is settled as the computer settles its own. It runs in
-   slices of a frame (SKIP.slice), a card showing the score and the clock as they go, so a slow phone never stands still without a word.
-   Full time is then the match's own (finishMatch): the table, the cup, the career's fixture and the squad's form have it as a match
-   played, and the reel has every try, but it does not play by itself (dayReelPlay).
-   Nothing personal comes of the computer's play. What you had done yourself by then counts, and nothing after it:
-   - the records and the medals for a match's feats are read from M.skipped, taken as the skip begins (matchBests, lockerMatch);
-   - the ones that need the result (Clean Sheet, Comeback, the Golden Try, a 0-0 or a 7-7) are not given;
-   - a competition's medal (lockerEvent) is given only if you were ahead when you skipped, as then the lead was yours;
-   - your career player's tries, tackles, goals, passes and metres stop there, and so do the skills they earn;
-   - the Kids level does not move (kidsAdapt), and it is not a match finished for the Your Ball sign;
-   - a Head Coach match skipped in its first half counts for the squad's growth as one watched, not one played (hcRecordResult). */
-const SKIP = { slice:12, least:700, chunk:20 };            // ms of play worked out a frame; the least time the card is up, so it is read and never a flash; steps between two looks at the clock
-let skipArmed = false, skipRun = null;
-const skipOn = () => !!(playing() && !practice && !M.two && !M.auto && !M.over && !M.tut && !M.skip && M.side.some(s => s.human));
-function skipLabel() {
-  $('pz-skip').innerHTML = skipArmed ? esc(isDesk() ? T_('Press Again to Skip') : T_('Tap Again to Skip')) + '<small class="hsub">' + esc(T_('{0} Now. The Result Stands', M.score[0] + '\u00a0–\u00a0' + M.score[1])) + '</small>' : esc(T_('Skip to Full Time'));
-}
-function skipOffer() {                                     // the pause card has come up
-  const on = skipOn();
-  skipArmed = false;
-  $('pz-skip').hidden = !on; $('pz-leave').classList.toggle('one', !on);
-  if (on) skipLabel();
-}
-function skipDisarm() { if (skipArmed) { skipArmed = false; skipLabel(); } }
-function skipSettle() {                                    // whatever the pause stopped, brought back to open play with the computer on both sides
-  if (penCtx) {                                            // the penalty card: the computer's own choice
-    const p = penCtx; penCtx = null; navOnly = null; $('m-pen').hidden = true; M.phase = 'play';
-    cpuPenalty(p.team, p.x, p.y, hyp(oppLine(p.team) - p.x, p.y - 35));
-    return;
-  }
-  const c = M.cut; if (!c) return;
-  const back = fn => { M.cut = null; M.phase = 'play'; fn(); };
-  if (!c.after) {
-    if (c.kind === 'scrum') return back(() => autoScrum({ team:c.feed, x:c.x, y:c.y }));
-    if (c.kind === 'lineout') return back(() => autoLineout({ team:c.team, x:c.x, y:c.y }));
-    if (c.kind === 'goal') {
-      const g = c.g;
-      if (!g.X) { g.cpu ||= cpuKickInputs(g); strikeGoal(g, g.cpu.m, g.cpu.aim); }   // not struck yet
-      if (!g.X.land || g.type !== 'drop') scoreGoal(g);
-      return back(() => g.type === 'drop' ? applyDrop(c) : settleGoal(g));
-    }
-    if (c.kind === 'maul') {
-      c.auto = true;
-      c.base = c.base.map((b, t) => b || (diffOf(t).scrumCpu + (powerOf(t) - 3)*0.06)*(0.75 + rnd()*0.5));   // your pack's shove was your taps (maulNew)
-      for (let n = 0; n < 1200 && !c.after; n++) { c.t += STEP; updateMaul(c, STEP); }
-    } else duelInstant(c);
-  }
-  if (c.after) back(c.after);
-}
-function skipStart() {
-  if (!skipOn() || !M.paused) return false;
-  const me = M.side.findIndex(s => s.human), S = M.stats;
-  M.skipped = { me, half:M.half, ahead:M.score[me] > M.score[1 - me], tries:M.tries[me], goals:S.conv.made[me] + S.pen.made[me], hits:S['dom' + me] || 0, fires:S['fire' + me] || 0, tackles:S.tk.made[me] };
-  skipRun = { M, at:performance.now(), human:M.side.map(s => s.human), role:M.role.slice(), pro:M.careerPro, deeds:M.careerDeeds, life:M.careerLifeStats };
-  skipArmed = false;
-  M.paused = false; $('m-pause').hidden = true; pauseCameraPreview(false);
-  releaseAll(); clearCharge(); clearBanner(); daySilence();
-  for (const s of M.side) { s.human = false; s.pass = null; s.ctrl = s.ctrlPrev = null; }
-  M.role = ['cpu', 'cpu']; M.careerPro = false; M.careerDeeds = M.careerLifeStats = null;
-  M.duelPending = null; M.stop = 0; M.runStart = null;
-  if (dayState) dayState.rolling = dayState.tryDue = null;
-  M.skip = true; M.headless = true;                        // no close-ups, sounds, banners or half-time screen: the engine alone
-  skipSettle();
-  $('sk-score').textContent = $('pz-score').textContent; skipShow();
-  setFocus(null); $('m-skip').hidden = false;
-  return true;
-}
-function skipShow() {
-  const n = M.nat, s = M.score;
-  $('sk-score').textContent = sideName(n[0]) + ' ' + s[0] + '\u00a0–\u2060\u00a0' + s[1] + ' ' + sideName(n[1]);
-  $('sk-clock').textContent = (M.golden ? T_('ET##extra time, short') : T_('H{0}##half of the match, short: H1, H2', M.half)) + ' · ' + fmtClock();
-}
-/* A frame of it, from the game's own loop: true while it has the frame. */
-function skipFrame() {
-  const R = skipRun; if (!R) return false;
-  if (R.M !== M) { skipRun = null; $('m-skip').hidden = true; return false; }
-  const from = performance.now();
-  while (!M.over && performance.now() - from < SKIP.slice) for (let i = 0; i < SKIP.chunk && !M.over; i++) { dayRecord(STEP); update(STEP); }
-  skipShow();
-  if (!M.over || performance.now() - R.at < SKIP.least) return true;
-  skipRun = null;
-  M.side.forEach((s, t) => { s.human = R.human[t]; });
-  M.role = R.role; M.careerPro = R.pro; M.careerDeeds = R.deeds; M.careerLifeStats = R.life;
-  M.headless = M.skip = false; M.tags = []; M.fx = [];
-  $('m-skip').hidden = true;
-  finishMatch();
-  return true;
-}
-$('pz-skip').addEventListener('click', () => {
-  if (!skipOn()) return;
-  if (!skipArmed) {
-    skipArmed = true; confirmArm();
-    if (quitArmed) { quitArmed = false; $('pz-quit').textContent = T_('Quit Match'); }
-    skipLabel(); return;
-  }
-  if (!confirmSoon()) skipStart();
-});
 /* =========================================================
    Silverware in Championship mode (README, Silverware): the World Cup and the Home Nations Tour, chosen on the home's Championship
    (ui-menus.js), and their team screens, the European Cup offered after a European league is won, the cup hub (the stage, your next fixture, Play, the
@@ -43064,6 +42960,110 @@ function cupEntryHtml(e, i, tag) {
   const award = w === c.user ? (c.id === 'tour' ? T_('Series Won') : cupTitle(c)) : c.id === 'tour' ? T_('Series Won by {0}', esc(sideName(c.teams[w]))) : T_('Won by {0}', esc(sideName(c.teams[w])));
   return `<article class="season-entry"><p class="eyebrow">${tag}${i === 0 ? T_('Most Recent') : T_('Earlier Cup')}</p><h3>${esc(sideName(c.teams[c.user]))} · ${esc(T_(cupFinish(c)))}</h3><p>${s.played ? seasonRecord(s) : T_('No matches played')}</p><p>${T_('Points {0} for / {1} against', s.pointsFor, s.pointsAgainst)} · ${T_('Tries {0} for / {1} against', s.triesFor, s.triesAgainst)}</p><p class="season-awards">${award}</p></article>`;
 }
+/* ---------- Skip to Full Time ----------
+   The owner, 25 Dec 2026: "in the pause menu you should be able to skip ahead there as well. So for example, I'm playing, okay, I'm well
+   ahead, let's just skip the rest of the game, whatever the result is, and continue."
+   On the pause card of every match against the computer: Quick Match, the Championship, the cups, a career, a Head Coach Test or a club's
+   game you are playing. Never in Two Player, Skill Games, or while a tutorial card is up. It asks once, with the score now and that the
+   result stands, as Quit does (CONFIRM, src/ui-menus.js).
+   Then the match's own engine plays out what is left, both sides run by the computer on the computer's terms, as AI v AI is fair (cpuSide,
+   src/match.js), at the level it was being played at. A close-up open at the time is settled as the computer settles its own. It runs in
+   slices of a frame (SKIP.slice), a card showing the score and the clock as they go, so a slow phone never stands still without a word.
+   Full time is then the match's own (finishMatch): the table, the cup, the career's fixture and the squad's form have it as a match
+   played, and the reel has every try, but it does not play by itself (dayReelPlay).
+   Nothing personal comes of the computer's play. What you had done yourself by then counts, and nothing after it:
+   - the records and the medals for a match's feats are read from M.skipped, taken as the skip begins (matchBests, lockerMatch);
+   - the ones that need the result (Clean Sheet, Comeback, the Golden Try, a 0-0 or a 7-7) are not given;
+   - a competition's medal (lockerEvent) is given only if you were ahead when you skipped, as then the lead was yours;
+   - your career player's tries, tackles, goals, passes and metres stop there, and so do the skills they earn;
+   - the Kids level does not move (kidsAdapt), and it is not a match finished for the Your Ball sign;
+   - a Head Coach match skipped in its first half counts for the squad's growth as one watched, not one played (hcRecordResult). */
+const SKIP = { slice:12, least:700, chunk:20 };            // ms of play worked out a frame; the least time the card is up, so it is read and never a flash; steps between two looks at the clock
+let skipArmed = false, skipRun = null;
+const skipOn = () => !!(playing() && !practice && !M.two && !M.auto && !M.over && !M.tut && !M.skip && M.side.some(s => s.human));
+function skipLabel() {
+  $('pz-skip').innerHTML = skipArmed ? esc(isDesk() ? T_('Press Again to Skip') : T_('Tap Again to Skip')) + '<small class="hsub">' + esc(T_('{0} Now. The Result Stands', M.score[0] + '\u00a0–\u00a0' + M.score[1])) + '</small>' : esc(T_('Skip to Full Time'));
+}
+function skipOffer() {                                     // the pause card has come up
+  const on = skipOn();
+  skipArmed = false;
+  $('pz-skip').hidden = !on; $('pz-leave').classList.toggle('one', !on);
+  if (on) skipLabel();
+}
+function skipDisarm() { if (skipArmed) { skipArmed = false; skipLabel(); } }
+function skipSettle() {                                    // whatever the pause stopped, brought back to open play with the computer on both sides
+  if (penCtx) {                                            // the penalty card: the computer's own choice
+    const p = penCtx; penCtx = null; navOnly = null; $('m-pen').hidden = true; M.phase = 'play';
+    cpuPenalty(p.team, p.x, p.y, hyp(oppLine(p.team) - p.x, p.y - 35));
+    return;
+  }
+  const c = M.cut; if (!c) return;
+  const back = fn => { M.cut = null; M.phase = 'play'; fn(); };
+  if (!c.after) {
+    if (c.kind === 'scrum') return back(() => autoScrum({ team:c.feed, x:c.x, y:c.y }));
+    if (c.kind === 'lineout') return back(() => autoLineout({ team:c.team, x:c.x, y:c.y }));
+    if (c.kind === 'goal') {
+      const g = c.g;
+      if (!g.X) { g.cpu ||= cpuKickInputs(g); strikeGoal(g, g.cpu.m, g.cpu.aim); }   // not struck yet
+      if (!g.X.land || g.type !== 'drop') scoreGoal(g);
+      return back(() => g.type === 'drop' ? applyDrop(c) : settleGoal(g));
+    }
+    if (c.kind === 'maul') {
+      c.auto = true;
+      c.base = c.base.map((b, t) => b || (diffOf(t).scrumCpu + (powerOf(t) - 3)*0.06)*(0.75 + rnd()*0.5));   // your pack's shove was your taps (maulNew)
+      for (let n = 0; n < 1200 && !c.after; n++) { c.t += STEP; updateMaul(c, STEP); }
+    } else duelInstant(c);
+  }
+  if (c.after) back(c.after);
+}
+function skipStart() {
+  if (!skipOn() || !M.paused) return false;
+  const me = M.side.findIndex(s => s.human), S = M.stats;
+  M.skipped = { me, half:M.half, ahead:M.score[me] > M.score[1 - me], tries:M.tries[me], goals:S.conv.made[me] + S.pen.made[me], hits:S['dom' + me] || 0, fires:S['fire' + me] || 0, tackles:S.tk.made[me] };
+  skipRun = { M, at:performance.now(), human:M.side.map(s => s.human), role:M.role.slice(), pro:M.careerPro, deeds:M.careerDeeds, life:M.careerLifeStats };
+  skipArmed = false;
+  M.paused = false; $('m-pause').hidden = true; pauseCameraPreview(false);
+  releaseAll(); clearCharge(); clearBanner(); daySilence();
+  for (const s of M.side) { s.human = false; s.pass = null; s.ctrl = s.ctrlPrev = null; }
+  M.role = ['cpu', 'cpu']; M.careerPro = false; M.careerDeeds = M.careerLifeStats = null;
+  M.duelPending = null; M.stop = 0; M.runStart = null;
+  if (dayState) dayState.rolling = dayState.tryDue = null;
+  M.skip = true; M.headless = true;                        // no close-ups, sounds, banners or half-time screen: the engine alone
+  skipSettle();
+  $('sk-score').textContent = $('pz-score').textContent; skipShow();
+  setFocus(null); $('m-skip').hidden = false;
+  return true;
+}
+function skipShow() {
+  const n = M.nat, s = M.score;
+  $('sk-score').textContent = sideName(n[0]) + ' ' + s[0] + '\u00a0–\u2060\u00a0' + s[1] + ' ' + sideName(n[1]);
+  $('sk-clock').textContent = (M.golden ? T_('ET##extra time, short') : T_('H{0}##half of the match, short: H1, H2', M.half)) + ' · ' + fmtClock();
+}
+/* A frame of it, from the game's own loop: true while it has the frame. */
+function skipFrame() {
+  const R = skipRun; if (!R) return false;
+  if (R.M !== M) { skipRun = null; $('m-skip').hidden = true; return false; }
+  const from = performance.now();
+  while (!M.over && performance.now() - from < SKIP.slice) for (let i = 0; i < SKIP.chunk && !M.over; i++) { dayRecord(STEP); update(STEP); }
+  skipShow();
+  if (!M.over || performance.now() - R.at < SKIP.least) return true;
+  skipRun = null;
+  M.side.forEach((s, t) => { s.human = R.human[t]; });
+  M.role = R.role; M.careerPro = R.pro; M.careerDeeds = R.deeds; M.careerLifeStats = R.life;
+  M.headless = M.skip = false; M.tags = []; M.fx = [];
+  $('m-skip').hidden = true;
+  finishMatch();
+  return true;
+}
+$('pz-skip').addEventListener('click', () => {
+  if (!skipOn()) return;
+  if (!skipArmed) {
+    skipArmed = true; confirmArm();
+    if (quitArmed) { quitArmed = false; $('pz-quit').textContent = T_('Quit Match'); }
+    skipLabel(); return;
+  }
+  if (!confirmSoon()) skipStart();
+});
 /* ---------- the Union card ----------
    Settings' Union button, which wears the union's shirt and its own name, opens a card of the unions (UNIONS, src/lang.js). The one chosen is
    kept and the page loads again in its language and with its advice, since some words are drawn only once as the game opens. The device's own
@@ -50263,12 +50263,12 @@ function hzFitAll(root) {
 function hzLayout() {
   const P = $('hz-pitch'); if (!P || $('s-coach-sheet').hidden || !P.getBoundingClientRect) return;
   const w = P.clientWidth, h = P.clientHeight; if (!w || !h) return;
-  const bonds = [...P.querySelectorAll('.hz-bond')], g = 6, pad = h < 220 ? 6 : 8, step = h < 220 ? 3 : 5, gap = bonds.length ? 14 : 9;   // a club's partnerships: room for the front row's link and the half-backs' between the rows
-  const c = Math.max(60, Math.min(150, Math.floor((w - 2*pad - 2*g)/3))), hh = Math.max(36, Math.min(86, Math.floor((h - 2*pad - 2*gap - step)/3)));
+  const bonds = [...P.querySelectorAll('.hz-bond')], g = 6, pad = h < 220 ? 6 : 8, step = h < 220 ? 3 : 5, gap = bonds.length ? 14 : 9, low = bonds.some(e => e.dataset.k === 'h') ? gap + step : gap;   // a club's partnerships: room for the front row's link and the half-backs' between the rows
+  const c = Math.max(60, Math.min(150, Math.floor((w - 2*pad - 2*g)/3))), hh = Math.max(36, Math.min(86, Math.floor((h - 2*pad - gap - low - step)/3)));
   const st = $('s-coach-sheet').style, sm = hh < 66;
   for (const [k, v] of [['--c', c], ['--h', hh], ['--sh', sm ? 18 : 26], ['--nm', sm ? 15 : 19], ['--rt', sm ? 17 : 22], ['--pd', sm ? 2 : 4]]) st.setProperty(k, v + 'px');
   P.classList.toggle('short', sm);
-  const x0 = Math.floor((w - 3*c - 2*g)/2), y1 = Math.max(pad, Math.floor((h - 3*hh - 2*gap - step)/2)), ys = [y1, y1 + hh + gap, y1 + 2*(hh + gap)];
+  const x0 = Math.floor((w - 3*c - 2*g)/2), y1 = Math.max(pad, Math.floor((h - 3*hh - gap - low - step)/2)), ys = [y1, y1 + hh + gap, y1 + 2*hh + gap + low];
   for (const el of hzCards(P)) {
     const n = +el.dataset.n, row = n <= 3 ? 0 : n <= 5 ? 1 : 2, col = row ? n % 2 : n - 1;
     el.style.left = x0 + col*(c + g) + 'px'; el.style.top = ys[row] + (row ? col*step : 0) + 'px';
@@ -50276,10 +50276,11 @@ function hzLayout() {
   for (const el of bonds) {                            // from the middle of its first card to the middle of its last
     const f = el.dataset.k === 'f', a = x0 + c/2;
     el.style.left = a + 'px'; el.style.width = (f ? 2 : 1)*(c + g) + 'px'; el.style.top = ys[f ? 0 : 1] + hh + (f ? 0 : step) + 'px';
-    el.classList.toggle('aside', !!P.querySelector(`.hz-pl[data-n="${f ? 5 : 7}"] .hz-armb`));   // the captain under it: the armband's word is where this one would be, so this one makes way
+    const cap = n => !!P.querySelector(`.hz-pl[data-n="${n}"] .hz-armb`);   // the captain under it: the armband's word is where this one would be, so this one makes way
+    el.classList.toggle('right', cap(f ? 5 : 6)); el.classList.toggle('left', !f && cap(7));
   }
   P.style.setProperty('--line', (ys[0] + hh + 4) + 'px'); P.classList.toggle('linked', bonds.some(e => e.dataset.k === 'f'));
-  const N = $('hz-note'); if (N) { N.style.left = x0 + 2*(c + g) + 'px'; N.style.right = x0 + 'px'; N.style.top = ys[1] + 'px'; N.style.height = 2*hh + gap + step + 'px'; }
+  const N = $('hz-note'); if (N) { N.style.left = x0 + 2*(c + g) + 'px'; N.style.right = x0 + 'px'; N.style.top = ys[1] + 'px'; N.style.height = 2*hh + low + step + 'px'; }
   hzFitAll($('s-coach-sheet'));
 }
 window.addEventListener('resize', () => { if (!$('s-coach-sheet').hidden) hzLayout(); });
@@ -50296,7 +50297,7 @@ function hzPickUp(id) {
   hzRefresh(); hzSay(hzShownSay());
   return true;
 }
-function hzPutDown() { if (!hkPick && !hkLead) return false; hkPick = null; hkCmp = null; hkLead = null; hzHoldNow(); hzRefresh(); return true; }
+function hzPutDown() { if (!hkPick && !hkLead) return false; hkPick = null; hkCmp = null; hkLead = null; hzRefresh(); return true; }
 /* The cards stay; the marks, the panel and the leaders' corner are drawn again. */
 function hzRefresh() { const S = hzState(), N = $('hz-note'); if (N) N.innerHTML = hzNoteHtml(S); hzMarks(S); hzFitAll($('hz-pitch')); }
 /* The place under a drag. */
@@ -50325,7 +50326,7 @@ function hzSwap(a, b) {
   if (!r) return false;
   const name = id => hcName(hcMan(hc, id));
   hkNote = { text:r.swap ? T_('{0} and {1} swap shirts.', name(a), name(b)) : T_('{0} on, {1} off.', name(r.on), name(r.off)), undo:snap };
-  hkPick = null; hkCmp = null; hkLead = null; hkFlash = [a, b]; hzHoldNow();
+  hkPick = null; hkCmp = null; hkLead = null; hkFlash = [a, b];
   menuSound('magnet');
   hzRedraw(); hzSay(hkNote.text);
   return true;
@@ -50335,6 +50336,7 @@ function hzGo() {
   const S = hzState(), a = hkPick, b = hkCmp, n = S.s.xi.indexOf(a) + 1; if (!n || !b || !hzCan(S, hcMan(S.hc, b)) || !hzCan(S, hcMan(S.hc, a))) return false;
   const at = el => !!el && el.id === 'hz-go', ring = typeof focusEl !== 'undefined' && at(focusEl), key = at(document.activeElement);
   if (!hzSwap(a, b)) return false;
+  hzHoldNow();
   const card = ring || key ? $('hz-pitch').querySelector(`.hz-pl[data-n="${n}"]`) : null;
   if (ring) setFocus(card); if (key && card) card.focus();
   return true;
@@ -50480,7 +50482,7 @@ function hzDragEnd() {                                 // the ghost away and not
     if (card) { if (+card.dataset.n) hzTap(+card.dataset.id); else hzRowTap(+card.dataset.id); return; }
     if (t.closest('#hz-go')) { if (!careerTapEarly(e, hkCmpAt)) hzGo(); return; }
     if (info) { hzInfoOpen(info); return; }
-    if (t.closest('#hz-x')) { hzCancel(); return; }
+    if (t.closest('#hz-x')) { hzCancel(); hzHoldNow(); return; }
     if (t.closest('#hz-undo')) { hzUndo(); return; }
     const lead = t.closest('.hz-lead'); if (lead && lead.id) hzLeadOpen(lead.id === 'hz-c' ? 'c' : 'k');
   });

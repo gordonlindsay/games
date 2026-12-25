@@ -403,6 +403,8 @@ const maxGap = (a, b) => Math.max(...KEYS.map(k => Math.abs(a[k] - b[k])));
   ok(Object.entries(kinds).every(([k, r]) => r.every(m => U.talkState(m) === k) && S[k].length >= 3), 'half time: five states by the margin, at least three scenes each');
   const seen = {}; for (const [k, [m]] of Object.entries(kinds)) { seen[k] = new Set(); for (let i = 0; i < 60; i++) seen[k].add(U.talkScene(true, m, null, 7000 + i)); }
   ok(Object.entries(seen).every(([k, x]) => x.size === S[k].length) && U.talkScene(true, 3, null, 5) === U.talkScene(true, 3, null, 5), 'each scene comes up, and the same fixture always has the same one');
+  { const A = T.careerLife.ART, k = [...Object.keys(U.HALF), ...Object.keys(U.SAY)], art = k.map(x => A['talk.' + x] && A['talk.' + x]());
+    ok(art.every(a => a && !/<(?!\/?(?:g|path|circle|ellipse|rect)\b)[a-z]|\bid=|url\(|href|NaN|undefined/i.test(a)) && Object.keys(A).filter(x => x.startsWith('talk.')).length === k.length, 'a picture for each of the six choices, by the dilemma art\'s rules (no text, image, id or link)'); }
   // the rule itself, one of each
   const N = T.teams.NATIONS, near = N.map(t => [t, KEYS.reduce((a, k) => a + t[k], 0)]).sort((a, b) => b[1] - a[1]), best = near[0][0], worst = near[near.length - 1][0], f = (a, b) => ({ kind:'champ', teams:[a, b], user:0, opp:1 });
   const why = (us, them, ht, stake, run, a = best, b = best) => U.talkWhy(f(a, b), { us, them }, Math.sign(us - them), ht, stake, run);
