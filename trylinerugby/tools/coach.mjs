@@ -350,7 +350,7 @@ function playTest(real, kicker) {
 
 // 7. the engine reads Head Coach only behind M.hc; the copy keeps the iPhone build's rules
 {
-  const files = JSON.parse(read('src/manifest.json')).filter(f => !/^coach|^club(-call|-money|-market|-works|-ground-art|-history|-ask|-pairs)?\.js$|^ui-|^boot\.js$|^lang/.test(f));   // club.js: club mode's job, Head Coach's own family (Club 2); club-call.js: its Call and both jobs (Club 3); club-money.js: its money (Club 4); club-market.js: its transfer market (Club 5); club-history.js: its records; club-ask.js: its questions; club-pairs.js: its partnerships
+  const files = JSON.parse(read('src/manifest.json')).filter(f => !/^coach|^club(-call|-money|-market|-works|-ground-art|-history|-ask|-pairs)?\.js$|^squad-face\.js$|^ui-|^boot\.js$|^lang/.test(f));   // club.js: club mode's job, Head Coach's own family (Club 2); club-call.js: its Call and both jobs (Club 3); club-money.js: its money (Club 4); club-market.js: its transfer market (Club 5); club-history.js: its records; club-ask.js: its questions; club-pairs.js: its partnerships; squad-face.js: its players' photos (25 Dec 2026)
   const lines = files.flatMap(f => read('src/' + f).split('\n').filter(l => /headCoach|\bhc[A-Z]\w*\(/.test(l) && !/^\s*(\/\*|\*|\/\/)/.test(l)).map(l => f + ': ' + l.trim()));
   ok(lines.every(l => /M\.hc|typeof hc|cleanCoach|headCoach = null|headCoach \|\| undefined|storeCoachFree|let headCoach/.test(l)), `every read of Head Coach outside its files is behind M.hc or the save${lines.length ? '' : ''}`);
   const own = ['src/coach.js', 'src/coach-squad.js', 'src/coach-names.js', 'src/ui-coach.js'].map(read).join('\n');
@@ -747,7 +747,8 @@ function playTest(real, kicker) {
     const shirt = s0.xi.findIndex(id => id !== s0.c) + 1, other = s0.xi[shirt - 1];
     U.sheetTap(other);
     const tray = $('hz-tray').innerHTML;
-    ok(!$('hz-tray').hidden && $('hz-acts').hidden && tray.includes(`data-player="${other}"`) && (tray.match(/data-player="/g) || []).length === 2 && (tray.match(/class="hz-st(?: at)?"/g) || []).length === 6, 'a player picked up: the tray in Play and Instant\'s place, the two compared over six columns, each a button to their sheet');
+    // (the owner, 25 Dec 2026) the panel beside the pitch shows him alone, Play, Watch and Instant staying where they are; until then the tray took their place, with a suggested sub beside him
+    ok(!$('hz-tray').hidden && !$('hz-acts').hidden && tray.includes(`data-player="${other}"`) && (tray.match(/data-player="/g) || []).length === 1 && (tray.match(/class="hz-st(?: at)?"/g) || []).length === 6, 'a player shown: him alone in the panel, his rating and five skills, his name a button to his sheet, Play, Watch and Instant still there');
     ok(drew(() => U.manOpen(other, { to:'sheet', pick:other })) === 's-coach-player' && /id="hn-cap"/.test($('hn-card').innerHTML), 'the tray\'s name: their sheet, Make Captain on it (in the seven)');
     ok(U.manCaptain() && H.sheet(U.get()).c === other && !/id="hn-cap"/.test($('hn-card').innerHTML) && /hk-arm hn-arm/.test($('hn-card').innerHTML) && !U.manCaptain(), 'Make Captain on the sheet: the armband theirs, the button gone');
     ok(drew(() => U.manBack()) === 's-coach-sheet' && U.sheetState().pick === other && !$('hz-tray').hidden, 'Back: the team sheet with the player still picked up');

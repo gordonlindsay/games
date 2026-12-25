@@ -997,7 +997,7 @@ body:has(#m-pause.cam-preview:not([hidden])) :is(#controls,#b-pause,#banner,.hc,
 #s-coach-sheet:not([hidden]){display:flex;flex-direction:column}
 #s-coach-sheet .wrap.hz-wrap{flex:1 1 auto;min-height:0;width:100%;max-width:900px;gap:6px}
 .hz-head{flex:none;flex-wrap:nowrap;align-items:center}
-.hz-head > div:first-child{flex:1 1 auto;min-width:0}
+.hz-head > div:first-child{flex:1 1 0;min-width:0}
 .hz-head .eyebrow,.hz-head h2.title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #hz-auto.on{border-color:var(--chalk-dim)}
 #hz-auto.on::before{content:"";display:inline-block;width:5px;height:10px;margin:0 8px 3px 1px;border:solid var(--fresh);border-width:0 2.4px 2.4px 0;transform:rotate(45deg);vertical-align:middle}   /* the seven is Pick For Me's own: a tick */
@@ -3705,14 +3705,15 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 .hz-at.best{color:var(--flood)}
 .hz-tlab{display:flex;flex:1 1 auto;align-items:center;gap:8px;min-width:0;margin:0;font:900 18px/1 var(--display);text-transform:uppercase;white-space:nowrap}
 .hz-tlab > span:last-child{min-width:0;overflow:hidden}
-.hz-tray .hz-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px 10px;padding:0;border:0;background:none}
-.hz-tray.two .hz-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 12px}
+.hz-tray .hz-stats{grid-template-columns:repeat(3,auto);gap:3px 10px;padding:0;border:0;background:none}
+.hz-tray.two .hz-stats{grid-template-columns:repeat(2,auto);gap:3px 12px}
 .hz-tray .hz-st{flex-direction:row;justify-content:space-between;gap:4px;border:0}
 .hz-tray .hz-st .k{font-size:11px;letter-spacing:0;text-align:left;text-transform:none;white-space:nowrap}
 .hz-tray .hz-st .v{flex:none;gap:0;font-size:15px}
 .hz-tray .hz-st .v > span{text-align:right}
 .hz-tray.two .hz-st .v > span{min-width:28px}
-.hz-tray.two .hz-st.pot .v > span{min-width:33px}
+.hz-tray.two .hz-st.pot .v{gap:5px}
+.hz-tray.two .hz-st.pot .v > span{min-width:0}
 .hz-tray.two .hz-i{display:none}
 .hz-tray .hz-st.at .k,.hz-tray .hz-st.at .v{color:var(--chalk)}
 .hz-tray .hz-st.at .v .up{color:var(--flood)}
@@ -3720,7 +3721,7 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 .hz-do{display:flex;align-items:center;gap:6px}
 .hz-do .btn.primary{flex:1 1 auto;min-width:0;min-height:44px;padding-block:4px}
 #s-coach-sheet .hz-do .btn.primary{min-height:44px}
-.hz-do .btn.primary span{display:block;overflow:hidden;white-space:nowrap}
+.hz-do .btn.primary span{display:block;overflow:clip visible;white-space:nowrap}
 .hz-do .hz-at{flex:1 1 auto;white-space:normal}
 .hz-note .hz-say{flex-direction:column;align-items:flex-start;gap:4px}
 .hz-pitch .hz-pl{grid-template-columns:auto minmax(0,1fr) auto}
@@ -3742,8 +3743,17 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
   .hz-pl.hz-onb{height:44px;column-gap:6px;padding-right:6px}
   .hz-onb .hz-nm{font-size:15px}
   .hz-onb .hz-rt{font-size:18px}
-  .hz-id .sq-face.big{width:58px;height:58px}
-  .hz-id .sq-face{width:36px;height:36px}
+  .hz-id .sq-face.big{width:52px;height:58px}
+  .hz-id .sq-face.big canvas{object-fit:cover}
+  .hz-id{gap:5px}
+  .hz-tray:not(.two) .hz-who{padding:0}
+  .hz-tray.two .hz-st .v > span{min-width:23px}
+  .hz-id .sq-face{width:32px;height:32px}
+  .hz-half{gap:4px}
+  .hz-tray.two .hz-who{padding:0}
+  .hz-tray.two .hz-who .sub{gap:3px}
+  .hz-tray.two .hz-stats{column-gap:6px}
+  .hz-onb .hz-sub{gap:5px}
   .hz-tray:not([hidden]){gap:4px}
   .hz-tray .hz-stats{gap:2px 8px}
   .hz-left .hz-acts .btn{font-size:16px}

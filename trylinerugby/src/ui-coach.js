@@ -574,7 +574,7 @@ function hzRow(r, S, me, by) {
   const label = (k === 'where' ? T_('No. {0}##shirt', n) + ' ' + hkShirtName(n) + ', ' + hcName(m) : hzSay0(m, k === 'swap' ? sh : 0, S)) + (d ? '. ' + T_('{0} at No. {1}, {2} for the side.', v, n, d) : '');
   const head = k === 'where' ? hkShirtName(n) : esc(hcName(m)), sub = k === 'where' ? esc(hcName(m)) : k === 'swap' ? T_('No. {0}##shirt', sh) + ' ' + hkShirtName(sh) : hkShirtName(m.pos);
   return `<button class="hz-pl hz-onb${m.knock ? ' knock' : ''}${can ? '' : ' off'} f${f}" data-id="${m.id}" data-n="0" aria-label="${esc(label)}"${hkKids() ? '' : ` aria-pressed="${m.id === hkCmp}"`}>
-    ${squadFace(m, me, k === 'where' ? n : m.pos)}<span class="hz-nm" data-hfit="11">${head}</span><span class="hz-sub"><span class="hz-pos" data-hfit="11">${sub}</span>${why ? `<span class="hz-why f${S.away.includes(m) ? 3 : f}" data-hfit="11">${why}</span>` : ''}</span><span class="hz-rt">${v}${k === 'bench' ? hkForm(m) : d ? `<small>${d}</small>` : ''}</span></button>`;
+    ${squadFace(m, me, k === 'where' ? n : m.pos)}<span class="hz-nm" data-hfit="11">${head}</span><span class="hz-sub"><span class="hz-pos" data-hfit="drop" data-hfloor="11" data-short="${esc(k === 'where' ? sub : T_('No. {0}##shirt', sh || m.pos))}">${sub}</span>${why ? `<span class="hz-why f${S.away.includes(m) ? 3 : f}" data-hfit="11">${why}</span>` : ''}</span><span class="hz-rt">${v}${k === 'bench' ? hkForm(m) : d ? `<small>${d}</small>` : ''}</span></button>`;
 }
 /* The list drawn, where it was scrolled to unless it is a new one, the one beside the man in the shirt in view. */
 function hzListDraw(S) {
@@ -619,7 +619,7 @@ function renderHcSheet() {
   const eb = $('hz-eyebrow');                         // the window and the round; where even 10px is too wide (568x320 in English and French, the review of 22 Dec 2026), the round alone (hzFitAll)
   eb.textContent = hcIsClub(hc) ? f.label : T_(HC_WINDOWS[hc.win]) + ' · ' + f.label; delete eb.dataset.full; eb.style.display = ''; eb.setAttribute('data-hfit', 'drop'); eb.setAttribute('data-short', f.label);
   const ti = $('hz-title'); ti.textContent = T_('v {0}', sideName(f.teams[f.opp])); ti.style.fontSize = '';
-  if (hcIsClub(hc)) ti.setAttribute('data-hfit', '14'); else if (ti.removeAttribute) ti.removeAttribute('data-hfit');   // a club's long name (v Vitoria-Gasteiz) steps down to fit the head's one line; its league is on the hub
+  ti.setAttribute('data-hfit', '14');                 // a women's nation too (vs Scozia Femminile, 25 Dec 2026); a club's long name (v Vitoria-Gasteiz) steps down to fit the head's one line; its league is on the hub
   $('hz-vs').innerHTML = `${jerseyRated(hcSideFor(hc, f, S.s))}<span class="fx-v">${T_('V##fixture')}</span>${jerseyRated(f.teams[f.opp])}`;
   $('hz-auto').hidden = kids;
   const own = !kids && !hc.sheet;                     // Pick For Me picks the seven for every Test (no seven of your own set): its button pressed
@@ -714,7 +714,7 @@ function hzTray(S) {
   const me = hkMe(S.hc), who = (m, cls) => {
     const sh = S.s.xi.indexOf(m.id) + 1, stars = sh && (S.stars.get(sh) || []).length ? hkStar : '', at = B ? hkShirtName(sh || m.pos) : sh ? T_('No. {0}##shirt', sh) + ' ' + hkShirtName(sh) : T_('Bench') + ' · ' + hkShirtName(m.pos);
     return `${squadFace(m, me, sh || m.pos, B ? '' : 'big')}<button class="hz-who ${cls}" data-player="${m.id}" aria-label="${esc(T_('Player Sheet: {0}', hcName(m)))}"><span class="top"><span class="n" data-hfit="11">${esc(hcName(m))}</span>${hzInfo}</span>
-      <span class="where" data-hfit="11">${at}</span>${B ? '' : `<span class="where age"><span>${T_('Age {0}', m.age)}</span>${m.age < HC.peak ? hkPotStars(m) : ''}</span>`}<span class="sub">${S.away.includes(m) ? `<span class="hz-why f3" data-hfit="11">${hzWhy(S, m)}</span>` : hzFit(m)}${hkForm(m)}${stars}</span></button>`;
+      <span class="where" data-hfit="drop" data-hfloor="11" data-short="${esc(B ? T_('No. {0}##shirt', sh || m.pos) : hkShirtName(sh || m.pos))}">${at}</span>${B ? '' : `<span class="where age"><span>${T_('Age {0}', m.age)}</span>${m.age < HC.peak ? hkPotStars(m) : ''}</span>`}<span class="sub">${S.away.includes(m) ? `<span class="hz-why f3" data-hfit="11">${hzWhy(S, m)}</span>` : hzFit(m)}${hkForm(m)}${stars}</span></button>`;
   };
   tray.setAttribute('aria-label', B ? hcName(A) + ' / ' + hcName(B) : hcName(A));
   if (!B) {
@@ -749,7 +749,7 @@ function hzFitAll(root) {
     }
     const floor = +how > 0 ? +how : +el.getAttribute('data-hfloor') || 10;   // nothing in Head Coach under 10px (tools/coach.mjs)
     // the head's title is cut with dots by a third of a pixel, which the whole pixels of scrollWidth never show ("contre Sedgley Pa..." at 568x320): its words measured too
-    const words = el.id === 'hz-title' && document.createRange ? () => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().width; } : null;
+    const words = (el.id === 'hz-title' || el.id === 'hz-eyebrow') && document.createRange ? () => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().width; } : null;
     const over = () => el.scrollWidth > el.clientWidth + 0.5 || (!!words && words() > el.getBoundingClientRect().width + 0.05);
     const shrink = () => { let px = parseFloat(getComputedStyle(el).fontSize) || 14; while (over() && px > floor) { px -= 0.5; el.style.fontSize = px + 'px'; } };
     const say = how === 'wrap' && el.parentElement && el.parentElement.classList && el.parentElement.classList.contains('hz-say') ? el.parentElement : null;
@@ -958,10 +958,12 @@ function hzNav(el, dx, dy, cands) {
   const near = (list, y) => list.reduce((a, c) => (!a || Math.abs(mid(c) - y) < Math.abs(mid(a) - y) ? c : a), null), seen = rows.filter(r => mid(r) > box.top && mid(r) < box.bottom);
   const top = ['hz-go', 'hz-x'].map($).find(b => b && cands.includes(b)), names = cands.filter(c => c.classList.contains('hz-who'));
   if (!panel.contains(el)) {
-    if (dx > 0) return navNearest(left, el, 1, 0) || (el.closest('.hz-head') ? el : names[0] || near(seen, mid(el)) || el);
-    return dx || !dy ? navNearest(left, el, dx, dy) || el : navNearest(left, el, 0, dy) || navOver(left, el, dy) || el;
+    const head = el.closest('.hz-head'), side = left.filter(c => !!c.closest('.hz-head') === !!head);
+    if (dx > 0) return navNearest(side, el, 1, 0) || (head ? el : names[0] || near(seen, mid(el)) || el);
+    return dx || !dy ? navNearest(side, el, dx, dy) || el : navNearest(left, el, 0, dy) || navOver(left, el, dy) || el;
   }
-  if (dx) return dx > 0 ? navNearest(cands.filter(c => panel.contains(c) && at < 0), el, 1, 0) || el : (at < 0 && navNearest(cands.filter(c => panel.contains(c) && !rows.includes(c)), el, -1, 0)) || near(cands.filter(c => c.closest('.hz-left')), mid(el)) || el;
+  const across = at < 0 && dx ? navNearest(cands.filter(c => panel.contains(c) && !rows.includes(c)), el, dx, 0) : null;
+  if (dx) return dx > 0 ? across || el : across || near(cands.filter(c => c.closest('.hz-left')), mid(el)) || el;
   if (at >= 0) return rows[at + dy] || (dy > 0 ? navNearest(cands.filter(c => c.closest('.hz-acts')), el, 0, 1) || $('hz-sim') : top || names[0] || $('hz-back'));
   if (dy > 0) return el.classList.contains('hz-who') && $('hz-go') && cands.includes($('hz-go')) ? $('hz-go') : el.classList.contains('hz-who') && names.length > 1 && top ? top : seen[0] || rows[0] || $('hz-sim');
   return !el.classList.contains('hz-who') && names.length > 1 ? names[el.id === 'hz-x' ? 1 : 0] : $('hz-back');
