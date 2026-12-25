@@ -443,6 +443,30 @@ const maxGap = (a, b) => Math.max(...KEYS.map(k => Math.abs(a[k] - b[k])));
   const bad = U.clean({ ...JSON.parse(JSON.stringify(U.get())), leftCard:{ kind:'champ', round:0, opp:'ENG', home:true, us:3, them:0, ut:0, tt:0, res:1, full:true, talk:[[1, 0]], why:'toString' } });
   ok(bad && !bad.leftCard, 'a kept card with a reason the game does not know is dropped as it loads');
   U.set(null);
+  // both jobs held (Club 3): every match watched, a nation's and a club's; the talk owed after a reload is that match's, asked once, whichever hub is opened first
+  {
+    const C = T.club, calls = st.calls; st.calls = 0; C.job = null; U.set(null); C.mode = true;   // Full Auto: no penalty stops to answer
+    const j = C.start({ union:'ENG', county:'SUR', seed:31, id:C.offersAt(C.floorFor({ union:'ENG', county:'SUR' }), 31)[0] });
+    for (let s = 1; s <= 2; s++) { for (let g = 0; j.stage === 'tests' && g < 60; g++) U.sim(); j.board.strikes = 0; if (s === 2) j.uw = 200; C.advance(); if (s === 1) C.newSeason(); }
+    const linked = C.callTake() && C.linked(), t = { nation:[0, 0], club:[0, 0] }, wrong = []; let halves = 0, games = 0;
+    const again = () => { X.save(); U.talkShut(); const s = memory['tryline.v1']; U.set(null); C.job = null; X.restore(JSON.parse(s)); U.liveLoad(); C.liveLoad(); };
+    for (let g = 0; g < 90; g++) {
+      const nx = C.next(); if (!nx) break;
+      if (nx.job === 'club' && C.job.stage === 'close') { if (!C.newSeason()) break; continue; }
+      C.mode = nx.job === 'club'; const h = U.get();
+      if (h && !C.mode && h.stage === 'squad') { U.announce(); continue; }
+      if (!U.watchGo()) { if (!(C.mode ? C.advance() : h.stage === 'close' ? U.newYear() : U.advance())) break; continue; }
+      const W = U.watchState(); for (let i = 0; i < 9000 && W.mode !== 'half'; i++) U.watchFrame(0.25);
+      if (up() && U.talkUp().half) halves++; U.talkTap('lift'); U.talkDone(); U.watchSecond(); U.watchFinishTap(); games++;
+      const L = U.last(); if (!L.talk) { if (up()) wrong.push('asked for nothing'); continue; }
+      t[nx.job][0]++; const q = $('tk-q').innerHTML; if (!up()) { wrong.push(nx.job + ' not asked'); continue; }
+      again(); C.mode = !!(g % 2); if (C.mode) C.hubOpen(); else U.hub();
+      if (up() && $('tk-q').innerHTML === q) t[nx.job][1]++; else wrong.push(`${nx.job} ${L.talk.why} not asked again`);
+      if (up()) { U.talkTap('praise'); U.talkDone(); } again(); C.mode = false; U.hub(); if (up()) { wrong.push(nx.job + ' asked twice'); U.talkShut(); }
+    }
+    ok(linked && halves === games && t.nation[0] > 0 && t.club[0] > 0 && t.nation[0] === t.nation[1] && t.club[0] === t.club[1] && !wrong.length, `both jobs held: ${games} matches, a talk at every half time (${halves}); after a reload the full-time talk owed is asked again, once (the nation's ${t.nation.join(' of ')}, the club's ${t.club.join(' of ')})${wrong.length ? ': ' + wrong.slice(0, 4).join('; ') : ''}`);
+    st.calls = calls; C.job = null; C.mode = false; U.set(null);
+  }
 }
 
 // 10. in Chromium
@@ -474,7 +498,8 @@ await (async () => {
   const half = page => page.evaluate(() => {
     const T = window.__tryline, C = T.coach; C.end(); C.start({ nat:'ENG', cat:'men', seed:5 }); C.announce(); C.sheetOpen(); C.playGo();
     T.M.score = [5, 12]; T.M.tries = [1, 2]; T.arcade.endHalf();
-    return !document.getElementById('m-break').hidden && !document.getElementById('m-talk').hidden;
+    const r = document.querySelector('#m-talk [data-talk="keep"]').getBoundingClientRect();
+    return !document.getElementById('m-break').hidden && !document.getElementById('m-talk').hidden && { x:r.left + r.width/2, y:r.top + r.height/2 };   // where Keep Going is, so that the held tap below follows at once: asked for apart, a loaded machine's tap came after the hold
   });
   const state = page => page.evaluate(() => { const T = window.__tryline, f = document.querySelector('.padfocus'); return { talk:T.M && T.M.hc && T.M.hc.talk ? T.M.hc.talk.id : null, focus:f ? f.id || f.dataset.talk || f.dataset.word || f.className : null, up:!document.getElementById('m-talk').hidden, word:T.coach.talkWordOpen(), said:T.coach.last() && T.coach.last().talk ? T.coach.last().talk.said : null }; });
   const fits = page => page.evaluate(() => {
@@ -489,12 +514,11 @@ await (async () => {
   try {
     for (const [w, h] of [[844, 390], [667, 375], [568, 320]]) {
       const { ctx, page, errors } = await open(w, h, true), kind = `${w}x${h}`;
-      ok(await half(page), `${kind}: half time in a played Test, the team talk's pop-up over the break card`);
+      const p = await half(page); if (p) await page.touchscreen.tap(p.x, p.y); await wait(60);
+      ok(!!p, `${kind}: half time in a played Test, the team talk's pop-up over the break card`);
+      ok((await state(page)).talk === null, `${kind}: a tap on Keep Going as the pop-up comes up is held`);
       ok(await page.evaluate(() => { const z = id => +getComputedStyle(document.getElementById(id)).zIndex; return z('m-talk') > z('m-break'); }), `${kind}: drawn over the half-time card`);
       const spot = sel => page.evaluate(sel => { const r = document.querySelector(sel).getBoundingClientRect(); return { x:r.left + r.width/2, y:r.top + r.height/2 }; }, sel);
-      const p = await spot('#m-talk [data-talk="keep"]');
-      await page.touchscreen.tap(p.x, p.y); await wait(60);
-      ok((await state(page)).talk === null, `${kind}: a tap on Keep Going as the pop-up comes up is held`);
       ok(!(await fits(page)).length, `${kind}: the half-time talk fits (${(await fits(page)).join(', ')})`);
       await wait(500);
       // a controller: B passes nothing by accident; the first press lights the first choice, right moves on, A gives it, A again continues
