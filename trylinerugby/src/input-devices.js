@@ -389,6 +389,7 @@ function navMove(seat, dx, dy) {                           // the nearest candid
   if (layer.id === 's-coach-watch' && typeof hwNav === 'function') { const to = hwNav(focusEl, dx, dy); if (to) return to; }   // Watch's Decisions slider (src/ui-coach-watch.js)
   if (layer.id === 's-club-works' && typeof wkNav === 'function') { const to = wkNav(focusEl, dx, dy, cands); if (to) { setFocus(to); return to; } }   // staff and the ground, the same way (src/ui-club-works.js)
   if ((layer.id === 's-club' || layer.id === 's-coach-close') && typeof clubDeskNav === 'function') { const to = clubDeskNav(focusEl, dx, dy, cands); if (to) { setFocus(to); return to; } }   // the club's tiles (src/ui-club.js)
+  if (layer.id === 's-club-sponsors' && typeof spNav === 'function') { const to = spNav(focusEl, dx, dy, cands); if (to) { setFocus(to); return to; } }   // the sponsors, the same way (src/ui-club-sponsors.js)
   if (layer.id === 's-club-deals' && typeof cdNav === 'function') { const to = cdNav(focusEl, dx, dy, cands); if (to) { setFocus(to); return to; } }   // contracts, the same way (src/ui-club-deals.js)
   if (layer.id === 's-club-market' && typeof mkNav === 'function') { const to = mkNav(focusEl, dx, dy, cands); if (to) { setFocus(to); return to; } }   // the transfer market: a row across to Sign, and back (src/ui-club-market.js)
   { const to = navTabStep(focusEl, dx, dy); if (to && cands.includes(to)) { setFocus(to); return to; } }   // along Your Look's tabs

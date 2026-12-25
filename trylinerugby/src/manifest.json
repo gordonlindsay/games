@@ -122,6 +122,7 @@
   "ui-club-deals.js",
   "ui-club-history.js",
   "ui-club-works.js",
+  "ui-club-sponsors.js",
   "ui-club-ask.js",
   "native.js",
   "offline-client.js",

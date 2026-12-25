@@ -2938,6 +2938,35 @@ LANG_WORDS.fr = {
   "Can change again in {0} game.":"Peut rechanger dans {0} match.",
   "Can change again in {0} games.":"Peut rechanger dans {0} matchs.",
   "Can change again when the season ends.":"Peut rechanger à la fin de la saison.",
+  "Sponsors":"Sponsors",
+  "Shirt##a sponsor’s place":"Maillot",
+  "Ground’s Name":"Nom du stade",
+  "Steady##a sponsor’s offer":"Régulier",
+  "Win Bonus":"Prime de victoire",
+  "Big Finish":"Prime de classement",
+  "The same every season.":"La même somme chaque saison.",
+  "Less for certain, more for every win.":"Moins de fixe, plus à chaque victoire.",
+  "Less for certain, more for a high finish.":"Moins de fixe, plus si tu finis haut.",
+  "{0} to Sign":"{0} à signer",
+  "{0} to Sign##sponsors":"{0} à signer",
+  "To Sign":"À signer",
+  "Sponsors a Season":"Sponsors par saison",
+  "{0} a Win":"{0} par victoire",
+  "{0} for Top Half":"{0} en 1re moitié",
+  "Nobody signed here yet.":"Personne n’a encore signé ici.",
+  "Sponsors sign between the season’s end and the first game.":"Les sponsors signent entre la fin de la saison et le premier match.",
+  "Top Three":"Trois premiers",
+  "They said yes: +{0}%.":"Ils ont dit oui : +{0} %.",
+  "They said no. The offer stands.":"Ils ont dit non. L’offre tient toujours.",
+  "Ask for More, Once":"Demander plus, une fois",
+  "A big ask can end the offer.":"Trop demander peut mettre fin à l’offre.",
+  "{0} walked away.":"{0} s’est retiré.",
+  "Sign##a sponsor":"Signer",
+  "{0} Season":"{0} saison",
+  "{0} Seasons":"{0} saisons",
+  "{0} Season Left":"Encore {0} saison",
+  "{0} Seasons Left":"Encore {0} saisons",
+  "{0}% chance":"{0} % de chances",
   "Work finished: {0}.":"Travaux terminés : {0}.",
   "Finished: {0}":"Terminé : {0}",
   "Building##under way":"En travaux",
@@ -5777,6 +5806,35 @@ LANG_WORDS.es = {
   "Can change again in {0} game.":"Se puede volver a cambiar en {0} partido.",
   "Can change again in {0} games.":"Se puede volver a cambiar en {0} partidos.",
   "Can change again when the season ends.":"Se puede volver a cambiar al final de la temporada.",
+  "Sponsors":"Patrocinadores",
+  "Shirt##a sponsor’s place":"Camiseta",
+  "Ground’s Name":"Nombre del estadio",
+  "Steady##a sponsor’s offer":"Fijo",
+  "Win Bonus":"Prima por victoria",
+  "Big Finish":"Prima por puesto",
+  "The same every season.":"Lo mismo cada temporada.",
+  "Less for certain, more for every win.":"Menos fijo, más por cada victoria.",
+  "Less for certain, more for a high finish.":"Menos fijo, más si acabas arriba.",
+  "{0} to Sign":"{0} por firmar",
+  "{0} to Sign##sponsors":"{0} por firmar",
+  "To Sign":"Por firmar",
+  "Sponsors a Season":"Patrocinio por temporada",
+  "{0} a Win":"{0} por victoria",
+  "{0} for Top Half":"{0} en la mitad alta",
+  "Nobody signed here yet.":"Nadie ha firmado aquí todavía.",
+  "Sponsors sign between the season’s end and the first game.":"Los patrocinadores firman entre el final de la temporada y el primer partido.",
+  "Top Three":"Tres primeros",
+  "They said yes: +{0}%.":"Han dicho que sí: +{0}%.",
+  "They said no. The offer stands.":"Han dicho que no. La oferta sigue en pie.",
+  "Ask for More, Once":"Pide más, una vez",
+  "A big ask can end the offer.":"Pedir demasiado puede acabar con la oferta.",
+  "{0} walked away.":"{0} se ha retirado.",
+  "Sign##a sponsor":"Firmar",
+  "{0} Season":"{0} temporada",
+  "{0} Seasons":"{0} temporadas",
+  "{0} Season Left":"Queda {0} temporada",
+  "{0} Seasons Left":"Quedan {0} temporadas",
+  "{0}% chance":"{0}% de opciones",
   "Work finished: {0}.":"Obra terminada: {0}.",
   "Finished: {0}":"Terminado: {0}",
   "Building##under way":"En obras",
@@ -8616,6 +8674,35 @@ LANG_WORDS.it = {
   "Can change again in {0} game.":"Può cambiare di nuovo tra {0} partita.",
   "Can change again in {0} games.":"Può cambiare di nuovo tra {0} partite.",
   "Can change again when the season ends.":"Può cambiare di nuovo a fine stagione.",
+  "Sponsors":"Sponsor",
+  "Shirt##a sponsor’s place":"Maglia",
+  "Ground’s Name":"Nome dello stadio",
+  "Steady##a sponsor’s offer":"Fisso",
+  "Win Bonus":"Premio vittoria",
+  "Big Finish":"Premio classifica",
+  "The same every season.":"La stessa cifra ogni stagione.",
+  "Less for certain, more for every win.":"Meno fisso, di più a ogni vittoria.",
+  "Less for certain, more for a high finish.":"Meno fisso, di più con un buon piazzamento.",
+  "{0} to Sign":"{0} da firmare",
+  "{0} to Sign##sponsors":"{0} da firmare",
+  "To Sign":"Da firmare",
+  "Sponsors a Season":"Sponsor a stagione",
+  "{0} a Win":"{0} a vittoria",
+  "{0} for Top Half":"{0} nella metà alta",
+  "Nobody signed here yet.":"Qui non ha ancora firmato nessuno.",
+  "Sponsors sign between the season’s end and the first game.":"Gli sponsor firmano tra la fine della stagione e la prima partita.",
+  "Top Three":"Prime tre",
+  "They said yes: +{0}%.":"Hanno detto sì: +{0}%.",
+  "They said no. The offer stands.":"Hanno detto no. L’offerta resta valida.",
+  "Ask for More, Once":"Chiedi di più, una volta",
+  "A big ask can end the offer.":"Chiedere troppo può far saltare l’offerta.",
+  "{0} walked away.":"{0} si è ritirato.",
+  "Sign##a sponsor":"Firma",
+  "{0} Season":"{0} stagione",
+  "{0} Seasons":"{0} stagioni",
+  "{0} Season Left":"Ancora {0} stagione",
+  "{0} Seasons Left":"Ancora {0} stagioni",
+  "{0}% chance":"{0}% di probabilità",
   "Work finished: {0}.":"Lavori finiti: {0}.",
   "Finished: {0}":"Finito: {0}",
   "Building##under way":"Lavori in corso",
@@ -11455,6 +11542,35 @@ LANG_WORDS.ja = {
   "Can change again in {0} game.":"あと{0}試合で再び変更できます。",
   "Can change again in {0} games.":"あと{0}試合で再び変更できます。",
   "Can change again when the season ends.":"シーズンが終わると再び変更できます。",
+  "Sponsors":"スポンサー",
+  "Shirt##a sponsor’s place":"ユニフォーム",
+  "Ground’s Name":"スタジアム名",
+  "Steady##a sponsor’s offer":"定額",
+  "Win Bonus":"勝利ボーナス",
+  "Big Finish":"順位ボーナス",
+  "The same every season.":"毎シーズン同じ金額です。",
+  "Less for certain, more for every win.":"固定額は少なめ、勝つたびに上乗せ。",
+  "Less for certain, more for a high finish.":"固定額は少なめ、上位なら上乗せ。",
+  "{0} to Sign":"未契約{0}件",
+  "{0} to Sign##sponsors":"未契約{0}件",
+  "To Sign":"未契約",
+  "Sponsors a Season":"スポンサー（年）",
+  "{0} a Win":"1勝 {0}",
+  "{0} for Top Half":"上位半分 {0}",
+  "Nobody signed here yet.":"まだ契約はありません。",
+  "Sponsors sign between the season’s end and the first game.":"スポンサー契約はシーズン終了から初戦までの間に結べます。",
+  "Top Three":"上位3位",
+  "They said yes: +{0}%.":"承諾：+{0}%",
+  "They said no. The offer stands.":"断られました。元の条件は有効です。",
+  "Ask for More, Once":"増額交渉（1回のみ）",
+  "A big ask can end the offer.":"大きく求めすぎると、撤退されることがあります。",
+  "{0} walked away.":"{0}は撤退しました。",
+  "Sign##a sponsor":"契約する",
+  "{0} Season":"{0}シーズン",
+  "{0} Seasons":"{0}シーズン",
+  "{0} Season Left":"残り{0}シーズン",
+  "{0} Seasons Left":"残り{0}シーズン",
+  "{0}% chance":"成功率{0}%",
   "Work finished: {0}.":"工事完了：{0}",
   "Finished: {0}":"完成：{0}",
   "Building##under way":"工事中",
@@ -25303,6 +25419,8 @@ function clubSponsorsClean(job, c) {
   if (Object.keys(out).length) job.deals = out;
   const H = c.hag; if (H && typeof H === 'object' && H.y === job.year) { const q = { y:job.year }; for (const s of CLUB_SLOTS) for (let i = 0; i < 3; i++) { const h = H[s + i]; if (Array.isArray(h) && whole(h[0], 0, 2) && whole(h[1], -1, 1)) q[s + i] = [h[0], h[1]]; } if (Object.keys(q).length > 1) job.hag = q; }
 }
+/* What the sponsors signed bring for certain this season (in the close season, the one to come). */
+const clubSponsorSure = job => CLUB_SLOTS.reduce((a, s) => { const d = clubSponsorOf(job, s); return a + (d ? d.v : 0); }, 0);
 /* =========================================================
    Club mode, Club 5: the transfer market (the plan's PR 10 in docs/head-coach/ and its section 2 "Transfers", as the owner's answers of 21 to
    23 Dec 2026 amend it). The rules only; the screen (src/ui-club-market.js) goes through clubMarket(job), clubSign, clubBidAccept and clubBidDecline.
@@ -38102,6 +38220,7 @@ function navMove(seat, dx, dy) {                           // the nearest candid
   if (layer.id === 's-coach-watch' && typeof hwNav === 'function') { const to = hwNav(focusEl, dx, dy); if (to) return to; }   // Watch's Decisions slider (src/ui-coach-watch.js)
   if (layer.id === 's-club-works' && typeof wkNav === 'function') { const to = wkNav(focusEl, dx, dy, cands); if (to) { setFocus(to); return to; } }   // staff and the ground, the same way (src/ui-club-works.js)
   if ((layer.id === 's-club' || layer.id === 's-coach-close') && typeof clubDeskNav === 'function') { const to = clubDeskNav(focusEl, dx, dy, cands); if (to) { setFocus(to); return to; } }   // the club's tiles (src/ui-club.js)
+  if (layer.id === 's-club-sponsors' && typeof spNav === 'function') { const to = spNav(focusEl, dx, dy, cands); if (to) { setFocus(to); return to; } }   // the sponsors, the same way (src/ui-club-sponsors.js)
   if (layer.id === 's-club-deals' && typeof cdNav === 'function') { const to = cdNav(focusEl, dx, dy, cands); if (to) { setFocus(to); return to; } }   // contracts, the same way (src/ui-club-deals.js)
   if (layer.id === 's-club-market' && typeof mkNav === 'function') { const to = mkNav(focusEl, dx, dy, cands); if (to) { setFocus(to); return to; } }   // the transfer market: a row across to Sign, and back (src/ui-club-market.js)
   { const to = navTabStep(focusEl, dx, dy); if (to && cands.includes(to)) { setFocus(to); return to; } }   // along Your Look's tabs
@@ -50451,9 +50570,9 @@ function clubDeskHtml(job, at = 'cb') {
   return `<div class="cb-desk">${tile('money', T_('Money'), clubCoin(job.funds), job.funds < 0 ? ' red' : '', moved ? also(clubMoneySigned(moved), moved < 0 ? ' down' : '', (close ? T_('Previous Season') : T_('This Season')) + ' ' + clubMoneySigned(moved)) : '')}`
     + tile('deals', T_('Contracts'), esc(going ? TN_(going, '{0} Leaving', '{0} Leaving##players') : end ? TN_(end, '{0} Ending', '{0} Ending##contracts') : TN_(job.pool.length, '{0} Player', '{0} Players')), going ? ' cm-going' : '')
     + tile('market', T_('Transfers'), esc(mkWhen(job)), '', bids ? also(TN_(bids, '{0} Bid', '{0} Bids##for your players')) : '')
-    + (!close && clubMoneyBand(job) === 'full' ? tile('tix', T_('Tickets'), T_(WK_PRICES[clubTix(job)])) : '') + tile('works', T_('Staff & Ground##a tile'), esc(ready.length ? T_('Finished: {0}', T_(WK_NAMES[ready[0]])) : !sites.length ? T_('Reputation') + ' ' + clubRep(job, true) + '/5' : soon > clubYourGames(job).length - clubGames(job) ? T_('Building##under way') : TN_(soon, 'Building: {0} Game Left', 'Building: {0} Games Left'))) + '</div>';
+    + (!close && clubMoneyBand(job) === 'full' ? tile('tix', T_('Tickets'), T_(WK_PRICES[clubTix(job)])) : '') + tile('sponsors', T_('Sponsors'), spStand(job)) + tile('works', T_('Staff & Ground##a tile'), esc(ready.length ? T_('Finished: {0}', T_(WK_NAMES[ready[0]])) : !sites.length ? T_('Reputation') + ' ' + clubRep(job, true) + '/5' : soon > clubYourGames(job).length - clubGames(job) ? T_('Building##under way') : TN_(soon, 'Building: {0} Game Left', 'Building: {0} Games Left'))) + '</div>';
 }
-const CLUB_DESK = { money:() => clubMoneyShow(), deals:() => clubDealsOpen(), market:() => clubMarketOpen(), tix:() => clubWorksOpen('tix'), works:() => clubWorksOpen() };
+const CLUB_DESK = { money:() => clubMoneyShow(), deals:() => clubDealsOpen(), market:() => clubMarketOpen(), tix:() => clubWorksOpen('tix'), sponsors:() => clubSponsorsOpen(), works:() => clubWorksOpen() };
 /* A controller among the tiles: along the row, then the row above or below, the one over or under it. Past the edge, the usual way (navMove). The last
    tile, across both columns, was nearer to the left of Tickets than Market beside it. */
 function clubDeskNav(el, dx, dy, cands) {
@@ -51426,6 +51545,96 @@ CLUB_SCREENS.push('s-club-works');                     // Escape is its Back (sr
 if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => wkFit());
 Object.assign(DEFAULT_FOCUS, { 's-club-works':() => (wkView === 'look' ? $('s-club-works').querySelector('[data-view][aria-pressed="true"]') : $('s-club-works').querySelector(wkView === 'tix' ? '.wk-price[aria-pressed="true"]' : '.wk-row[aria-pressed="true"]')) || $('wk-back') });
 /* =========================================================
+   The sponsors' screen (the owner, 25 Dec 2026: "I wasn't involved in signing anything or anyone"; the rules: src/club-sponsors.js). One screen,
+   s-club-sponsors, laid out as the transfers' (its .mk- styles):
+   - Across the top the money and what the sponsors bring a season as things stand; Back beside them.
+   - A view each for the Shirt, the Ad Boards and the Ground's Name, with how many are still to sign. A free place lists its three offers, a row
+     each: who, the kind, the seasons and the money. One signed lists its deal alone.
+   - A tap on an offer shows its terms, and under them Ask for More (three sizes, the chance of a yes on each; once an offer) and Sign, two taps, as it
+     holds for as long as it says. What they answered is said in the asks' place.
+   - Out of the time to sign (clubSponsorsWhy) it shows the deals and says when the next can be signed.
+   Opened by Sponsors on the hub's card and the close season. Nothing on Minis or Kids, never for the national job. Back is whichever it came from.
+   ========================================================= */
+let spAt = -Infinity, spArmAt = -Infinity, spView = 'shirt', spPick = null, spArmed = false, spSaid = '';
+const SP_VIEWS = { shirt:K_('Shirt##a sponsor’s place'), boards:K_('Ad Boards'), ground:K_('Ground’s Name') };
+const SP_KINDS = { steady:K_('Steady##a sponsor’s offer'), win:K_('Win Bonus'), finish:K_('Big Finish') };
+const SP_FOR = { steady:K_('The same every season.'), win:K_('Less for certain, more for every win.'), finish:K_('Less for certain, more for a high finish.') };
+
+function clubSponsorsOpen() {
+  if (!clubJob || !clubHasMoney(clubJob)) { clubHubOpen(); return false; }
+  spView = CLUB_SLOTS.find(s => !clubSponsorOf(clubJob, s)) || 'shirt'; spPick = null; spArmed = false; spSaid = ''; spAt = performance.now();
+  $('sp-list').innerHTML = '';
+  renderClubSponsors(); careerShow('s-club-sponsors'); spFit();
+  return true;
+}
+/* How the sponsors stand, for the tile: how many places are still to sign while they can be, else what they bring a season. */
+function spStand(job) {
+  const free = clubSponsorsWhy(job) ? 0 : CLUB_SLOTS.filter(s => !clubSponsorOf(job, s)).length;
+  return free ? esc(TN_(free, '{0} to Sign', '{0} to Sign##sponsors')) : clubCoinIn(q => T_('{0} a Season', q), clubSponsorSure(job));
+}
+function renderClubSponsors() {
+  const job = clubJob, why = clubSponsorsWhy(job), D = clubSponsorOf(job, spView), offers = D || why ? [] : clubSponsorOffers(job, spView);
+  const sum = (lbl, v, cls = '') => `<li class="${cls}"><span class="lbl" data-fit>${lbl}</span><b data-fit>${v}</b></li>`;
+  $('sp-eyebrow').textContent = sideName(clubSide(job));
+  $('sp-sums').innerHTML = sum(T_('Money'), clubCoin(job.funds), job.funds < 0 ? 'red' : '') + sum(T_('Sponsors a Season'), clubCoin(clubSponsorSure(job)));
+  if (!D && !offers.some(o => o.id === spPick)) { spPick = offers.length ? offers[0].id : null; spArmed = false; }
+  const keep = listPlace('s-club-sponsors', 'sp-list', SP_KEYS);
+  $('sp-bar').innerHTML = `<div class="seg mk-tabs" role="group" aria-label="${T_('Sponsors')}">${CLUB_SLOTS.map(k => `<button data-view="${k}" aria-pressed="${spView === k}"><span data-hfit>${T_(SP_VIEWS[k])}</span>${!why && !clubSponsorOf(job, k) ? `<b class="mk-n" role="img" aria-label="${T_('To Sign')}">!</b>` : ''}</button>`).join('')}</div>`;
+  const row = (o, on) => `<li><button class="hy-player mk-row wk-row sp-row" data-id="${o.id}" aria-pressed="${on}"><span class="mk-top"><b class="mk-nm" data-hfit>${esc(o.n)}</b></span><span class="mk-at" data-hfit>${esc(T_(SP_KINDS[o.k]) + ' · ' + (on && o.id === 'held' ? TN_(o.years, '{0} Season Left', '{0} Seasons Left') : TN_(o.years, '{0} Season', '{0} Seasons')))}</span><span class="mk-cost"><span data-fit>${clubCoinIn(q => T_('{0} a Season', q), o.v)}</span>${o.b ? `<span data-fit>+${clubCoinIn(q => (o.k === 'win' ? T_('{0} a Win', q) : T_('{0} for Top Half', q)), o.b)}</span>` : ''}</span></button></li>`;
+  const held = D ? { id:'held', n:D.n, k:D.k, v:D.v, b:D.b, years:D.to - job.year + 1 } : null;
+  $('sp-list').innerHTML = held ? row(held, true) : offers.length ? offers.map(o => row(o, o.id === spPick)).join('') : `<li><p class="hy-none">${T_('Nobody signed here yet.')}</p></li>`;
+  const tap = (el, sel, f) => { for (const b of $(el).querySelectorAll ? $(el).querySelectorAll(sel) : []) b.addEventListener('click', e => { if (!careerTapEarly(e, spAt)) f(b); }); };
+  tap('sp-bar', '[data-view]', b => spTab(b.dataset.view)); if (!held) tap('sp-list', '.sp-row', b => { spPick = b.dataset.id; spArmed = false; spSaid = ''; renderClubSponsors(); });
+  spSide(job, held || offers.find(o => o.id === spPick), !!held); spFit(); listPut('s-club-sponsors', 'sp-list', keep);
+}
+function spSide(job, o, held) {
+  const line = (l, v) => `<div class="wk-line"><span data-fit="wrap">${l}</span><b data-fit="wrap">${v}</b></div>`;
+  if (!o) { $('sp-side').innerHTML = `<div class="mk-help"><p>${T_('Sponsors sign between the season’s end and the first game.')}</p></div>`; return; }
+  const terms = `<div class="wk-line wk-head"><b data-fit="wrap">${esc(o.n)}</b></div><p class="mk-left" data-fit="wrap">${esc(T_(SP_FOR[o.k]))}</p>${o.k === 'finish' ? line(T_('Top Three'), '+' + clubCoin(Math.round(o.b*CLUBSP.top))) : ''}`;   // the rest of its terms are on its row
+  const said = spSaid || (o.hag === 1 ? T_('They said yes: +{0}%.', Math.round(CLUBSP.ask[o.ask][0]*100)) : o.hag === 0 ? T_('They said no. The offer stands.') : '');
+  const asks = held || o.hag != null || spSaid ? (said ? `<p class="mk-off calm sp-said">${esc(said)}</p>` : held ? '' : '') : `<p class="lbl sp-more">${T_('Ask for More, Once')}</p><div class="sp-asks">${CLUBSP.ask.map(([up, yes], a) => `<button class="btn" data-ask="${a}"><span data-hfit>+${Math.round(up*100)}%</span><span class="hsub">${T_('{0}% chance', Math.round(yes*100))}</span></button>`).join('')}</div>`;
+  const risk = held || o.hag != null || spSaid ? '' : `<p class="mk-left" data-fit="wrap">${esc(T_('A big ask can end the offer.'))}</p>`;
+  $('sp-side').innerHTML = `${terms}${asks}${risk}${held ? '' : `<div class="mk-btns"><button class="btn primary${spArmed ? ' armed' : ''}" id="sp-go"><span class="mk-go" data-hfit>${spArmed ? T_('Tap Again to Sign') : T_('Sign##a sponsor')}</span></button></div>`}`;
+  if (!$('sp-side').querySelectorAll) return;
+  for (const b of $('sp-side').querySelectorAll('[data-ask]')) b.addEventListener('click', e => { if (!careerTapEarly(e, spAt)) spAsk(+b.dataset.ask); });
+  if (!held) $('sp-go').addEventListener('click', e => { if (!careerTapEarly(e, spAt) && !(spArmed && careerTapEarly(e, spArmAt))) spGo(); });
+}
+const SP_KEYS = '.mk-row, #sp-go, [data-view], [data-ask]';
+function spFit() { if ($('s-club-sponsors').hidden) return; careerFit($('s-club-sponsors')); hzFitAll($('s-club-sponsors')); }
+function spTab(view) { if (view === spView || !SP_VIEWS[view]) return; spView = view; spPick = null; spArmed = false; spSaid = ''; $('sp-list').scrollTop = 0; renderClubSponsors(); }
+/* Asked: yes, no, or gone. One gone is said where the next offer's asks would be, and nothing is under the finger for a moment. */
+function spAsk(a) {
+  const o = clubSponsorOffers(clubJob, spView).find(x => x.id === spPick), r = o ? clubHaggle(o.id, a) : null; if (r == null) return false;
+  spArmed = false; spSaid = r < 0 ? T_('{0} walked away.', o.n) : ''; spAt = performance.now();
+  menuSound(r > 0 ? 'magnet' : 'message'); $('sp-live').textContent = r > 0 ? T_('They said yes: +{0}%.', Math.round(CLUBSP.ask[a][0]*100)) : r ? spSaid : T_('They said no. The offer stands.');
+  renderClubSponsors();
+  return true;
+}
+function spGo() {
+  const o = clubSponsorOffers(clubJob, spView).find(x => x.id === spPick); if (!o) { renderClubSponsors(); return false; }
+  if (!spArmed) { spArmed = true; spArmAt = performance.now(); confirmArm(); renderClubSponsors(); return false; }
+  if (confirmSoon()) return false;
+  spArmed = false; if (!clubSponsorSign(o.id)) { renderClubSponsors(); return false; }
+  menuSound('magnet'); spAt = performance.now(); spSaid = ''; $('sp-live').textContent = T_('{0} has signed.', o.n);
+  renderClubSponsors();
+  return true;
+}
+/* A controller: along the views, Down to the list, Right from an offer to its buttons and Left back to it. */
+function spNav(el, dx, dy, cands) {
+  if (!el || !el.classList) return null;
+  if (dx && !dy && el.dataset.view) return tabStep(el, dx, $('sp-bar'), cands);
+  if (dy > 0 && !dx && el.closest('#sp-bar')) return cands.find(c => c.classList.contains('sp-row')) || null;
+  if (dy || !dx) return null;
+  const side = [...$('sp-side').querySelectorAll('[data-ask], #sp-go')], i = side.indexOf(el);
+  const to = dx > 0 && el.classList.contains('sp-row') ? $('sp-go') : dx < 0 && (el.id === 'sp-go' || i === 0) ? $('sp-list').querySelector('.sp-row[aria-pressed="true"]') : null;
+  return to && cands.includes(to) ? to : null;
+}
+clubTap('sp-back', () => spAt, () => clubHubOpen());
+$('s-club-sponsors').addEventListener('keydown', e => { if (e.repeat && (e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('.mk-side')) e.preventDefault(); });
+CLUB_SCREENS.push('s-club-sponsors');
+if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => spFit());
+Object.assign(DEFAULT_FOCUS, { 's-club-sponsors':() => $('s-club-sponsors').querySelector('.sp-row') || $('sp-back') });
+/* =========================================================
    A club's dilemma on its own screen, s-club-ask (the rules: src/club-ask.js; the owner, 24 Dec 2026), laid out as Career's card (.cr-dilemma,
    src/career-life.js): the question with Back beside it, then two big buttons, each its picture (src/dilemma-art.js, club.<card>.<answer>), its name
    and what it does. The club's hub opens on it while one waits (clubHubOpen, src/ui-club.js), and comes back when it is answered.
@@ -52267,7 +52476,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     manLevel:clubManLevel, wageOf:clubWageOf, bill:clubBill, usual:clubUsual, prize:clubPrize, wageCap:clubWageCap, moneyGame:clubMoneyGame, moneyClose:clubMoneyClose, moneyNew:clubMoneyNew,
     contract:clubContract, contractsRun:clubContractsRun, contractsOpen:clubContractsOpen, contractsDone:clubContractsDone, ending:clubEnding, assist:clubAssist, bestSeven:clubBestSeven, renewSet:clubRenewSet, renewNext:clubRenewNext, dealsReady:clubDealsReady, moneyStart:clubMoneyStart, moneySettle:clubMoneySettle,
     releaseCost:clubReleaseCost, releaseSaves:clubReleaseSaves, leaving:clubLeaving, moneyBase:clubMoneyBase, over:clubOver, releaseWhy:clubReleaseWhy, release:clubRelease, boardsOf:clubBoardsOf, moneyClean:clubMoneyClean, red:clubRed, endFunds:clubMoneyEndFunds, yourGames:clubYourGames, MONEY_TARGET:CLUB_MONEY_TARGET,
-    T:CLUBT, GROUPS:CLUB_GROUPS, market:clubMarket, marketWhy:clubMarketWhy, marketLists:clubMarketLists, marketFree:clubMarketFree, marketRivals:clubMarketRivals, marketFind:clubMarketFind, marketMan:clubMarketMan, marketKeep:clubMarketKeep, marketShut:clubMarketShut, marketClean:clubMarketClean, window:clubWindow, midAt:clubMidAt, midRounds:clubMidRounds, signings:clubSignings, endGuess:clubEndGuess, wageNow:clubWageNow, hired:clubHired, site:clubSite, scoutYear:clubScoutYear, S:CLUBSP, SLOTS:CLUB_SLOTS, sponsorOffers:clubSponsorOffers, haggle:clubHaggle, dealSign:clubSponsorSign, sponsorOf:clubSponsorOf, sponsorsWhy:clubSponsorsWhy, sponsorGuess:clubSponsorGuess, sponsorEnd:clubSponsorEnd, marketShown:clubMarketShown,
+    T:CLUBT, GROUPS:CLUB_GROUPS, market:clubMarket, marketWhy:clubMarketWhy, marketLists:clubMarketLists, marketFree:clubMarketFree, marketRivals:clubMarketRivals, marketFind:clubMarketFind, marketMan:clubMarketMan, marketKeep:clubMarketKeep, marketShut:clubMarketShut, marketClean:clubMarketClean, window:clubWindow, midAt:clubMidAt, midRounds:clubMidRounds, signings:clubSignings, endGuess:clubEndGuess, wageNow:clubWageNow, hired:clubHired, site:clubSite, scoutYear:clubScoutYear, S:CLUBSP, SLOTS:CLUB_SLOTS, sponsorOffers:clubSponsorOffers, haggle:clubHaggle, dealSign:clubSponsorSign, sponsorOf:clubSponsorOf, sponsorsWhy:clubSponsorsWhy, sponsorsOpen:clubSponsorsOpen, sponsorsTab:spTab, sponsorsAsk:spAsk, sponsorsGo:spGo, sponsorsPick:id => { spPick = id; spArmed = false; renderClubSponsors(); }, sponsorSure:clubSponsorSure, sponsorGuess:clubSponsorGuess, sponsorEnd:clubSponsorEnd, marketShown:clubMarketShown,
     signWhy:clubSignWhy, firstFree:clubFirstFree, redAhead:clubRedAhead, sign:clubSign, bids:clubBids, bidFor:clubBidFor, bidWhy:clubBidWhy, bidAccept:clubBidAccept, bidDecline:clubBidDecline, fee:clubFee, staying:clubStaying, couldStay:clubCouldStay, normRating:clubNormRating, shareOf:clubShareOf,   // the market (src/club-market.js; Club 5)
     marketOpen:clubMarketOpen, marketTab:mkTab, marketPick:mkPickTap, marketSign:mkGo, marketState:() => ({ tab:mkView, group:mkGroup, pick:mkPick, armed:mkArmed, said:mkSaid }),   // its screen (src/ui-club-market.js)
     HALL, hist:clubHist, histLeft:clubHistLeft, histOpen:clubHistOpen, histTab:clubHistTab, paperOpen:clubPaperOpen, paperGo:clubPaperGo,   // the club's history (src/club-history.js, src/ui-club-history.js)

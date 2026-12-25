@@ -3524,6 +3524,12 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 .mk-btns .btn:nth-child(2){flex:0 0 38%}
 .mk-off{flex:1 1 0;align-self:center;color:var(--alert);font:700 13px/1.25 var(--body)}
 .mk-off > span{display:block;color:var(--chalk-dim)}
+.sp-asks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.sp-asks .btn{min-height:44px;padding:4px 4px}
+.sp-asks .hsub{letter-spacing:0;text-transform:none;font-size:11px}
+.sp-more{margin:4px 0 3px}
+.sp-wrap .wk-head{display:block}
+.sp-said{text-align:left;align-self:flex-start}
 .mk-off.calm{color:var(--chalk-dim)}   /* a wait, not a refusal: how many games until it is ready, or can change */
 /* Contracts (src/ui-club-deals.js), the market's layout: the player's name, a line each for how the contract stands, and what can be done under them */
 .dl-name{overflow:hidden;color:var(--flood);font:900 22px/1.1 var(--display);text-transform:uppercase;white-space:nowrap}
