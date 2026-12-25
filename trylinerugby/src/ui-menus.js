@@ -335,7 +335,7 @@ $('b-quickgame').addEventListener('click', () => { ac(); openTeams('quick', null
    Championship on top of it, across the row, as Competitions has it (champHome), and the focus on it: picking it up is one press from the
    step Play opens. */
 $('b-match').addEventListener('click', () => { ac(); homeOpen('match'); });
-$('b-gcont').addEventListener('click', () => $('b-champ').click());   // Competitions' own Continue: its lock, the cup's or the championship's hub
+$('b-gcont').addEventListener('click', () => champGo());     // as Competitions' own Continue does: its lock, the cup's or the championship's hub
 $('b-comps').addEventListener('click', () => { ac(); homeOpen('champ'); });   // locked on the free tier, as Championship's headline was: each competition opens the Unlock card
 $('b-drills').addEventListener('click', () => { ac(); homeOpen('drills'); });
 $('b-set').addEventListener('click', () => { ac(); homeOpen('settings', null, 'game'); });   // the gear: the Game tab, the settings one press away as before
@@ -841,18 +841,22 @@ function champHome() {
 function champPick(k, e) {
   ac();
   if (!storeGate('champ', () => champPick(k))) return;     // locked: the Unlock card
-  if (cup || champ) { $('b-champ').click(); return; }      // one is saved: its own hub (the home shows Continue then)
+  if (cup || champ) { champGo(); return; }                 // one is saved: its own hub (the home shows Continue then)
   const how = k === 'county' && typeof pickFilterHow === 'function' ? pickFilterHow(e, $('hc-county')) : null;
   openTeams('champ', k, { from:$('hc-' + k) });             // Back comes back to it
   if (k === 'county') pickFilter(0, '', { dev:how, from:'sheet', top:!myCounty() });   // Other County: the Filter open on County | Teams, your county marked; Pick Your County (no club): at its top, no county chosen
 }
-$('b-champ').addEventListener('click', () => {
+/* Continue Championship, in Competitions and on top of Play, is this, never one button pressing the other: a click inside a click has no finger of
+   its own, so the double tap's hold (tapMark, src/career-life.js) lost the press behind the hub, and on a device stalled for a moment a second
+   tap played its match unseen (the review, 25 Dec 2026). */
+function champGo() {
   ac();
-  if (!storeGate('champ', () => $('b-champ').click())) return;   // locked: the Unlock card; a championship under way stays saved
+  if (!storeGate('champ', champGo)) return;                // locked: the Unlock card; a championship under way stays saved
   if (cup) { renderCup(); showScreen('s-cup'); }          // a cup under way (src/ui-cups.js)
   else if (champ) { renderHub(); showScreen('s-hub'); }
   else homeOpen('champ');
-});
+}
+$('b-champ').addEventListener('click', () => champGo());
 /* New Championship (the owner, 15 Nov 2026: "Choosing game needs to allow a new game here"): under Continue, the saved championship or cup
    put away as its hub's Start Fresh does, then the tiers and competitions. One with matches left asks again first (the two-tap confirm);
    a finished one goes at once, as its hub's own New Championship does. */

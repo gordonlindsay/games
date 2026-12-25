@@ -36,6 +36,7 @@ const CLUB_SUMMER = "const C = T.club, H = T.coach; H.set(null); C.job = null; T
 const SEEDS = {
   home:'T.debug.goHome()',
   play:"T.debug.goHome(); T.home.open('match')",
+  playSaved:"T.debug.goHome(); T.teams.newChamp(T.teams.NATIONS[0], T.teams.NATIONS.slice(1, 6)); T.debug.goHome(); T.home.open('match')",   // Continue Championship on top of Play (the review, 25 Dec 2026)
   comps:"T.debug.goHome(); T.home.open('champ')",
   drills:"T.debug.goHome(); T.home.open('drills')",
   settings:"T.debug.goHome(); T.home.open('settings', null, 'game')",
@@ -90,7 +91,7 @@ const LOG = () => {
   addEventListener('click', () => { if (window.__seen === 0) { window.__seen = Infinity; requestAnimationFrame(() => setTimeout(() => { window.__seen = performance.now(); }, 0)); } });   // when what the first tap brought was drawn: a slow screen's hold counts from then
 };
 const FP = `(() => { if (!window.__tryline || window.__tapsMark !== 1) return 'reloaded'; const T = window.__tryline, scr = [...document.querySelectorAll('.screen')].find(s => !s.hidden), mods = [...document.querySelectorAll('.modal')].filter(m => !m.hidden).map(m => m.id);
-  const step = scr && scr.id === 's-home' ? (T.home.step() || 'modes') + (T.home.step() === 'settings' ? ':' + T.home.tab() : '') : scr && scr.id === 's-career' && !document.getElementById('cr-ask').hidden ? 'card' : scr && scr.id === 's-coach' ? T.coach.get().stage : scr && scr.id === 's-coach-close' && T.club.mode ? 'club' : scr && scr.id === 's-coach-close' && T.coach.get().pool.length >= T.coach.HC.max ? 'full' : scr && scr.id === 's-coach-squad' ? (document.getElementById('hq-go').hidden ? 'view' : 'pick') : scr && scr.id === 's-setup' && T.profile.run() ? 'step' + T.profile.run().step : '';   // the card over the hub; Head Coach's hub at each stage (Pick Squad, then Pick Team), its close season with the squad full (the swap's Make Room), its squad to pick or to look at; the setup's step
+  const step = scr && scr.id === 's-home' ? (T.home.step() || 'modes') + (T.home.step() === 'settings' ? ':' + T.home.tab() : T.home.step() === 'match' && !document.getElementById('b-gcont').hidden ? ':saved' : '') : scr && scr.id === 's-career' && !document.getElementById('cr-ask').hidden ? 'card' : scr && scr.id === 's-coach' ? T.coach.get().stage : scr && scr.id === 's-coach-close' && T.club.mode ? 'club' : scr && scr.id === 's-coach-close' && T.coach.get().pool.length >= T.coach.HC.max ? 'full' : scr && scr.id === 's-coach-squad' ? (document.getElementById('hq-go').hidden ? 'view' : 'pick') : scr && scr.id === 's-setup' && T.profile.run() ? 'step' + T.profile.run().step : '';   // the card over the hub; Head Coach's hub at each stage (Pick Squad, then Pick Team), its close season with the squad full (the swap's Make Room), its squad to pick or to look at; the setup's step
   return [scr ? scr.id : '-', step, mods.join('+'), T.M && !T.M.demo ? 'match' : ''].join('|'); })()`;
 const VIS = `const vis = e => !e.hidden && !e.closest('[hidden]') && !e.disabled && e.getBoundingClientRect().width > 0 && getComputedStyle(e).visibility !== 'hidden';
   const CTRL = 'button, a[href], [role=button], [role=tab], summary, label, input[type=checkbox], input[type=radio], [data-id], [data-o], [data-v]';
@@ -121,13 +122,14 @@ async function pool(jobs, run, contexts) {   // jobs run PAR at a time, each wor
    tab changes who is playing (playersStorage, src/ui-players.js), and two pages could set each other off without end. Every screen still to be mapped by
    a page caught in it was then left out without a word, Head Coach's among them. */
 const contexts = {};
-for (const [w, h] of SIZES) for (const touch of [true, false]) contexts[`${w}x${h} ${touch ? 'touch' : 'mouse'}`] = { async newPage() {
+const contextOf = (w, h, touch) => ({ async newPage() {
   const c = await browser.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:1, isMobile:touch, hasTouch:touch, serviceWorkers:'block' });
   await c.addInitScript(s => { try { localStorage.clear(); localStorage.setItem('tryline.v1', JSON.stringify(s)); } catch (e) { /* blocked */ } }, SAVE);
   await c.addInitScript(LOG);
   const p = await c.newPage(), close = p.close.bind(p); p.close = async () => { await close(); await c.close(); };
   return p;
-} };
+} });
+for (const [w, h] of SIZES) for (const touch of [true, false]) contexts[`${w}x${h} ${touch ? 'touch' : 'mouse'}`] = contextOf(w, h, touch);
 const MAP = '844x390 mouse';
 
 try {
@@ -358,6 +360,21 @@ try {
       break;
     }
     ok(!bad.length, `a slow phone's Change Club at ${k}: a second tap as the team screen comes up picks nothing, one 500ms after it is drawn does (${bad.join('; ') || said.join(', ') + 'ms'})`);
+    await page.close();
+  }
+  // Continue Championship on top of Play pressed Competitions' own button, and a click inside a click has no finger of its own, so a device stalled
+  // past the hold as it was tapped held nothing on the hub: on a small iPad (1133x744), where Play Match lies under its top third, a second tap played the match unseen
+  if (!ONLY || 'stalled Continue Championship'.includes(ONLY)) {
+    const page = await contextOf(1133, 744, true).newPage(), said = []; let bad = 0, under = 0;
+    for (const stall of [0, 500, 900]) {
+      await at(page, 'playSaved', [], true);
+      const p = await page.evaluate(stall => { const b = document.getElementById('b-gcont'), r = b.getBoundingClientRect(); b.addEventListener('click', () => { const t = performance.now(); while (performance.now() - t < stall); }, true); window.__taps.length = 0; window.__seen = 0; return { x:r.left + r.width/2, y:r.top + r.height*0.2 }; }, stall);
+      await page.touchscreen.tap(p.x, p.y); await page.waitForFunction(() => window.__seen > 0 && window.__seen < Infinity, null, { polling:10, timeout:10000 });
+      const on = await page.evaluate(p => { const e = document.elementFromPoint(p.x, p.y), c = e && e.closest('button'); return c ? c.id : ''; }, p); if (on) under++;
+      await wait(60); await page.touchscreen.tap(p.x, p.y); await wait(500);
+      const fp = await page.evaluate(FP); if (fp !== 's-hub|||') bad++; said.push(`${stall}ms: ${on || 'nothing'} under it, now ${fp.replace(/\|+$/, '')}`);
+    }
+    ok(!bad && under === 3, `Continue Championship on Play tapped twice at 1133x744 on a device stalled for a moment: the hub stays (${said.join('; ')})`);
     await page.close();
   }
   // and no phone is left with a dead button: a press from a phone whose taps' clock runs behind the page's was read as one from before the screen, and
