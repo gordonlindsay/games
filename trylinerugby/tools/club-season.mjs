@@ -360,6 +360,7 @@ await (async () => {
     const p = await page.evaluate(id => { const e = id[0] === '#' ? document.querySelector(id) : document.getElementById(id); if (!e) return null; e.scrollIntoView({ block:'nearest' }); const r = e.getBoundingClientRect(); return { x:r.left + r.width/2, y:r.top + r.height/2, w:r.width }; }, id);
     if (!p || !p.w) throw Error('no ' + id + ' to tap on ' + await shown(page));
     await page.touchscreen.tap(p.x, p.y); await wait(120);
+    if (id[0] !== '#' && (await shown(page)).endsWith(',m-talk')) { await wait(650); await tap(page, '#tk-side'); }   // a result worth a talk asks first (the owner, 25 Dec 2026; tools/coach-talks.mjs): Say Nothing, and Next is there
     if (id[0] !== '#' && await shown(page) === 's-club-ask') await tap(page, '#cq-opts [data-o="1"]');   // a dilemma before the next game (tools/club-ask.mjs): answered, and the club behind it
   };
   const off = page => page.evaluate(() => {                   // anything of the screen on show past the window's edges, sideways
