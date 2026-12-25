@@ -2745,7 +2745,7 @@ LANG_WORDS.es = {
   "Fundraising":"Recaudación",
   "Cake Stall":"Puesto de tartas",
   "Barbecue":"Barbacoa",
-  "Old Players’ Day":"Día de los exjugadores",
+  "Old Players’ Day":"Día de las leyendas",
   "Kids Go Free":"Niños gratis",
   "Pre-Match Concert":"Concierto previo",
   "Quiz Night":"Noche de preguntas",

@@ -2745,7 +2745,7 @@ LANG_WORDS.fr = {
   "Fundraising":"Collecte de fonds",
   "Cake Stall":"Stand de gâteaux",
   "Barbecue":"Barbecue",
-  "Old Players’ Day":"Journée des anciens",
+  "Old Players’ Day":"Journée des légendes",
   "Kids Go Free":"Enfants : entrée gratuite",
   "Pre-Match Concert":"Concert d’avant-match",
   "Quiz Night":"Soirée quiz",

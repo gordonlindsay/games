@@ -3465,7 +3465,7 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
    The money, the wages and the signings left in the head; the three views, with the shirts' filter beside them; the players down the left, scrolling
    in their own box, and the one picked beside yours on the right, with Sign, Accept and Decline always in view under it. */
 #hy-market .hsub{margin-top:3px;color:var(--flood);opacity:1}
-#s-club-market{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* the rows' type as written: a phone's browser enlarged some lists and not others */
+#s-club-market,#s-club-sponsors{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* the rows' type as written: a phone's browser enlarged some lists and not others */
 .mk-wrap .head{flex-wrap:nowrap;align-items:center}
 .mk-wrap .hk-headbtns{flex:none}   /* the head's two buttons whole beside a long line (French at 568x320) */
 .mk-sums{display:flex;flex:1 1 auto;justify-content:flex-end;align-items:flex-end;gap:6px 18px;margin:0;padding:0;list-style:none;min-width:0}
@@ -3549,7 +3549,7 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 .mk-btns .hsub span{display:inline-block;margin-inline:4px}
 .mk-btns .mk-risk{display:block;font:inherit;font-weight:900}
 @media (orientation:landscape) and (max-height:560px){   /* a phone on its side: the screen itself never scrolls; the list takes the height left, and the player picked and Sign stay beside it */
-  #s-club-market,#s-club-works{overflow:hidden;padding-block:calc(env(safe-area-inset-top,0px) + 12px) calc(env(safe-area-inset-bottom,0px) + 10px)}
+  #s-club-market,#s-club-works,#s-club-sponsors{overflow:hidden;padding-block:calc(env(safe-area-inset-top,0px) + 12px) calc(env(safe-area-inset-bottom,0px) + 10px)}
   .mk-wrap{height:100%}
   .mk-wrap .head .title{font-size:34px}
   .mk-bar{flex:none}
@@ -3591,7 +3591,7 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
   .mk-side .hz-st .k{line-height:1}
 }
 @media (orientation:landscape) and (max-height:340px) and (min-width:540px){   /* 568x320 */
-  #s-club-market,#s-club-works{padding-block:calc(env(safe-area-inset-top,0px) + 8px) calc(env(safe-area-inset-bottom,0px) + 6px)}
+  #s-club-market,#s-club-works,#s-club-sponsors{padding-block:calc(env(safe-area-inset-top,0px) + 8px) calc(env(safe-area-inset-bottom,0px) + 6px)}
   .mk-wrap{gap:7px}
   .mk-main{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:8px}
   .hy-player.mk-row{grid-template-columns:18px minmax(0,1fr) auto 27px;gap:2px 6px;padding:4px 6px}

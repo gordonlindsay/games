@@ -16,6 +16,7 @@ const SP_FOR = { steady:K_('The same every season.'), win:K_('Less for certain, 
 
 function clubSponsorsOpen() {
   if (!clubJob || !clubHasMoney(clubJob)) { clubHubOpen(); return false; }
+  clubDealsReady(clubJob);                             // Kids switched off since: the money and the staff first
   spView = CLUB_SLOTS.find(s => !clubSponsorOf(clubJob, s)) || 'shirt'; spPick = null; spArmed = false; spSaid = ''; spAt = performance.now();
   $('sp-list').innerHTML = '';
   renderClubSponsors(); careerShow('s-club-sponsors'); spFit();
@@ -47,7 +48,7 @@ function spSide(job, o, held) {
   const terms = `<div class="wk-line wk-head"><b data-fit="wrap">${esc(o.n)}</b></div>${o.k === 'finish' ? line(T_('Top Three'), '+' + clubCoin(Math.round(o.b*CLUBSP.top))) : `<p class="mk-left" data-fit="wrap">${esc(T_(SP_FOR[o.k]))}</p>`}`;   // the rest of its terms are on its row
   const said = spSaid || (o.hag === 1 ? T_('They said yes: +{0}%.', Math.round(CLUBSP.ask[o.ask][0]*100)) : o.hag === 0 ? T_('They said no. The offer stands.') : '');
   const asks = held || o.hag != null || spSaid ? (said ? `<p class="mk-off calm sp-said">${esc(said)}</p>` : held ? '' : '') : `<p class="lbl sp-more">${T_('Ask for More, Once')}</p><div class="sp-asks">${CLUBSP.ask.map(([up, yes], a) => `<button class="btn" data-ask="${a}"><span data-hfit>+${Math.round(up*100)}%</span><span class="hsub">${T_('{0}% chance', Math.round(yes*100))}</span></button>`).join('')}</div>`;
-  const risk = held || o.hag != null || spSaid ? '' : `<p class="mk-left" data-fit="wrap">${esc(T_('A big ask can end the offer.'))}</p>`;
+  const risk = held || o.hag != null || spSaid || clubSponsorOffers(job, o.slot).length < 2 ? '' : `<p class="mk-left" data-fit="wrap">${esc(T_('A big ask can end the offer.'))}</p>`;   // the last one left never goes
   $('sp-side').innerHTML = `${terms}${asks}${risk}${held ? '' : `<div class="mk-btns"><button class="btn primary${spArmed ? ' armed' : ''}" id="sp-go"><span class="mk-go" data-hfit>${spArmed ? T_('Tap Again to Sign') : T_('Sign##a sponsor')}</span></button></div>`}`;
   if (!$('sp-side').querySelectorAll) return;
   for (const b of $('sp-side').querySelectorAll('[data-ask]')) b.addEventListener('click', e => { if (!careerTapEarly(e, spAt)) spAsk(+b.dataset.ask); });
@@ -58,10 +59,12 @@ function spFit() { if ($('s-club-sponsors').hidden) return; careerFit($('s-club-
 function spTab(view) { if (view === spView || !SP_VIEWS[view]) return; spView = view; spPick = null; spArmed = false; spSaid = ''; $('sp-list').scrollTop = 0; renderClubSponsors(); }
 /* Asked: yes, no, or gone. One gone is said where the next offer's asks would be, and nothing is under the finger for a moment. */
 function spAsk(a) {
-  const o = clubSponsorOffers(clubJob, spView).find(x => x.id === spPick), r = o ? clubHaggle(o.id, a) : null; if (r == null) return false;
+  const o = clubSponsorOffers(clubJob, spView).find(x => x.id === spPick), was = el => !!(el && el.dataset && el.dataset.ask), key = was(document.activeElement), ring = was(typeof focusEl !== 'undefined' ? focusEl : null);
+  const r = o ? clubHaggle(o.id, a) : null; if (r == null) return false;
   spArmed = false; spSaid = r < 0 ? T_('{0} walked away.', o.n) : ''; spAt = performance.now();
   menuSound(r > 0 ? 'magnet' : 'message'); $('sp-live').textContent = r > 0 ? T_('They said yes: +{0}%.', Math.round(CLUBSP.ask[a][0]*100)) : r ? spSaid : T_('They said no. The offer stands.');
   renderClubSponsors();
+  const row = key || ring ? $('sp-list').querySelector('.sp-row[aria-pressed="true"]') : null; if (row && key) row.focus({ preventScroll:true }); if (row && ring) setFocus(row);   // the ask is gone: the keyboard and the ring to its offer, never lost
   return true;
 }
 function spGo() {
