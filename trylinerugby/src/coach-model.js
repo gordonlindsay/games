@@ -61,6 +61,11 @@
    - Every contest is a logistic on the difference between the two sides' abilities (HCM.k a pip), so equal sides are even whatever their
      level, and a side a pip better wins it more often in the same measure everywhere. Each ability's gap counts by its weight (HCM.gap,
      hcmFit), so that one ability at a time moves a match as it moves simMatch's, which the round's other fixtures play by.
+   - The gap between the two sides' overall ratings counts for more than simMatch gives it (HCM.edge, hcmEdge; the owner, 25 Dec 2026: Instant
+     "seemed to heavily go against me ... even with a slightly better squad", and "About 2 in 3" for a squad four or more better on the cards,
+     upsets kept: simMatch's own measure gave it 56 in 100). It goes by the overall, whichever ability the gap is in, so the cards' number says
+     what it is worth; and by less as the gap grows, so the best nation against the weakest is still a match. The round's other fixtures in a
+     coach's season go by the same (simMatch's edge: clubResult, hcRecord), so a table is made as your own results are.
    - The stars are sized so that one is worth about a point of win share and all six about six (tools/coach-model.mjs), each as the played
      game has it where the model can: Burst and Hand-Off on his line breaks, Crunch on his tackles at the breakdown, Safe Hands on his own
      knock-ons (a tenth as likely, TRAIT.safe), Long Boot on his kicks from hand and at goal, Engine his fatigue (TRAIT.engine.fade).
@@ -68,7 +73,8 @@
      with Engine (HCM.tire.engine), never quite recovering at half time (HCM.tire). Both sides tire, so it is the difference that counts:
      Stamina matters more late in each half. A season's tiredness is a hook, slight: a man who has started HCM.load.from Tests in a row or more (his rs,
      src/coach.js) tires HCM.load.per more for each start past it, at most HCM.load.max more; every few games off and it never bites, and
-     never on Kids.
+     never on Kids. The other side has no men named, so it carries HCM.load.side, a season's usual (until 25 Dec 2026 only yours tired, two wins in
+     a hundred lost to it even with Pick For Me's rests).
    - No substitutions, ever, in any layer (the owner's decision).
    ========================================================= */
 const HCM = {
@@ -89,8 +95,9 @@ const HCM = {
   lineout:0.86, scrum:0.9,                             // the throwing side keeps a lineout, the feeding side a scrum, this often (shaded by the packs' Power)
   finish:0.55,                                         // a forward's line break: the chance a back runs it in
   tire:{ per:1.3, carry:[0, 0.2, 0.45], stam:0.35, engine:0.15 },   // fatigue: pips at the hooter for Stamina 3, what carries into each period, a pip of Stamina's share, Engine's (the played game's, TRAIT.engine.fade)
-  load:{ from:3, per:0.1, max:0.3 },                   // a season's tiredness: from the 4th start in a row, 10% more a start, at most 30% more
+  load:{ from:3, per:0.1, max:0.3, side:0.1 },         // a season's tiredness: from the 4th start in a row, 10% more a start, at most 30% more; side: a side with no men named, whose season has been as long
   gap:[0.77, 0.85, 1.68, 0.92, 0.5],                    // each ability's gap between the sides as it counts (hcmFit), in HC_KEYS order
+  edge:{ by:1.75, soft:1 },                            // and what the overall gap counts for on top (hcmEdge): by times itself for a small gap, less as it (pips an ability) nears soft and passes it
   levers:2,                                            // tactics changes a half for each side (Stage 5)
 };
 const HCM_KINDS = ['ko', 'tackle', 'break', 'error', 'turnover', 'kick', 'scrum', 'lineout', 'penalty', 'tap', 'touch', 'try', 'conv', 'miss', 'goal', 'wide', 'out', 'half', 'full', 'golden'];
@@ -135,7 +142,7 @@ function hcmSide(S) {
   const has = id => Array.from({ length:HC.xi }, (_, i) => (stars.get(i + 1) || []).includes(id));
   const L = HCM.load, load = Array.from({ length:HC.xi }, (_, i) => {   // a season's tiredness: never on Kids (S.kids)
     const rs = men && !S.kids && Number.isInteger(men[i].rs) ? men[i].rs : 0;
-    return 1 + Math.min(L.max, L.per*Math.max(0, rs - L.from));
+    return 1 + (men || S.kids ? 0 : L.side) + Math.min(L.max, L.per*Math.max(0, rs - L.from));
   });
   let k = Number.isInteger(S.k) && S.k >= 1 && S.k <= HC.xi ? S.k : 0;
   if (!k) { k = 5; for (let i = 0; i < HC.xi; i++) if (ab0[3][i] > ab0[3][k - 1] + 1e-9) k = i + 1; }
@@ -145,13 +152,14 @@ function hcmSide(S) {
 /* The two sides as the match plays them. Each ability's gap between them (the sides' weighted means) counts by its weight (HCM.gap), so
    that each moves a match about as much as it moves simMatch's, the round's other fixtures (Handling, in both simMatch's attack and its
    defence, the most; Stamina, which simMatch leaves out, a little, as the owner's fatigue): each side's men are moved alike by half the
-   difference, the two sides' sum the rows'. Then what each side plays with: its means, its pack's Power, how fast each man tires (Stamina,
+   difference, the two sides' sum the rows'; and the overall gap on top (hcmEdge), shared over the five. Then what each side plays with: its means, its pack's Power, how fast each man tires (Stamina,
    Engine, the season's load). */
+const hcmEdge = g => HCM.edge.by*HCM.edge.soft/(HCM.edge.soft + Math.abs(g));   // what a gap between two sides counts for on top of itself (g: in pips an ability, over all five, as the cards' overall has it)
 function hcmFit(A, B) {
-  const G = HCM.gap;
+  const G = HCM.gap, gaps = HC_KEYS.map((key, ki) => { const w = HC_W[key], m = S => S.ab0[ki].reduce((a, v, i) => a + w[i]*v, 0); return m(A) - m(B); });
+  const all = gaps.reduce((a, g) => a + g, 0)/gaps.length, more = hcmEdge(all)*all;
   for (let ki = 0; ki < HC_KEYS.length; ki++) {
-    const w = HC_W[HC_KEYS[ki]], m = S => S.ab0[ki].reduce((a, v, i) => a + w[i]*v, 0);
-    const g = m(A) - m(B), sh = (G[ki] - 1)*g/2;
+    const sh = ((G[ki] - 1)*gaps[ki] + G[ki]*more)/2;
     A.ab = A.ab || []; B.ab = B.ab || [];
     A.ab[ki] = A.ab0[ki].map(v => v + sh); B.ab[ki] = B.ab0[ki].map(v => v - sh);
   }

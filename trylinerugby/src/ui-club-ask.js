@@ -27,7 +27,7 @@ function renderClubAsk() {
   const job = clubJob, q = clubAskNow(job), d = q && clubAskOf(q.id); if (!d) return false;
   const me = clubSide(job), s = $('s-club-ask');
   s.style.cssText = `--kit:${HEX.test(me.kit) ? me.kit : '#888888'};--trim:${HEX.test(me.trim) ? me.trim : '#f2efe6'}`;
-  $('cq-eyebrow').textContent = sideName(me) + ' · ' + T_('Before Round {0}', q.r + 1);
+  $('cq-eyebrow').textContent = sideName(me) + ' · ' + T_('Before Round {0}', q.r + 1) + (cbRun && cbRun.tests ? ' · ' + TN_(cbRun.tests, '{0} Game', '{0} Games') + ' ' + [cbRun.w, cbRun.d, cbRun.l].join('-') : '');   // in Automatic, how it has gone since it was pressed
   $('cq-q').innerHTML = careerWbr(cqSay(job, q, d.q));
   $('cq-opts').innerHTML = d.opts.map((o, i) => `<button class="btn cr-opt" data-o="${i}">${dilemmaArt({ id:'club.' + d.id, opts:d.opts }, i)}<span class="nm" data-fit>${careerWbr(cqSay(job, q, o.name))}</span><span class="cr-chips">${cqChips(job, q, o).map(([c, t]) => `<span class="cr-chip" style="--k:${CQ_COL[c]}">${t}</span>`).join('')}</span></button>`).join('');
   for (const b of s.querySelectorAll('[data-o]')) b.addEventListener('click', e => { if (!careerTapEarly(e, cqAt)) cqPick(+b.dataset.o); });
@@ -41,10 +41,11 @@ function clubAskOpen() {
 }
 function cqPick(i) {
   if (!clubAskPick(i)) return false;
-  menuSound('magnet'); clubHubOpen();
+  menuSound('magnet');
+  if (cbRun) clubSkipGo('auto'); else clubHubOpen();   // Automatic carries on (src/ui-club.js)
   return true;
 }
-clubTap('cq-back', () => cqAt, () => manageOpen('club'));
+clubTap('cq-back', () => cqAt, () => { cbRun = null; manageOpen('club'); });
 CLUB_SCREENS.push('s-club-ask');
 if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => { if (!$('s-club-ask').hidden) careerFit($('s-club-ask')); });
 DEFAULT_FOCUS['s-club-ask'] = () => $('s-club-ask').querySelector('[data-o]');

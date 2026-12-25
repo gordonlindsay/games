@@ -343,6 +343,23 @@ function clubRenewNext(job, id) {
   const y = (m.rn | 0) + 1;
   return clubRenewSet(job, id, y <= clubYearsMax(m) ? y : 0);
 }
+/* A new deal before the old one runs out: in the last year of a contract, in the season or its close season, a year or two more (one from
+   CLUBM.old), at the wage the player's quality earns now, a tenth more for one who has started more than half the games so far, and paid from
+   now on. clubExtendWhy: '' where it can be signed, 'no' (not the last year, or a game under way), or 'limit' (past the wage limit). */
+const clubExtendYears = m => (m && m.age >= CLUBM.old ? 1 : 2);
+const clubExtendAsk = (job, m) => clubRound(clubWageOf(job, m)*(job.stage === 'tests' && (m.st | 0)*2 > clubGames(job) ? 1 + CLUBM.rise : 1));
+function clubExtendWhy(job, m) {
+  if (!m || m.c !== 1 || job.live || (job.stage !== 'tests' && job.stage !== 'close') || !clubHasMoney(job)) return 'no';
+  const ask = clubExtendAsk(job, m), more = ask - (m.w | 0);   // one who asks for no more than now adds nothing, whatever the bill is already
+  return more > 0 && clubMoneyBand(job) === 'full' && clubBill(job, job.stage === 'close') + more > clubWageCap(job) ? 'limit' : '';
+}
+function clubExtend(id, years) {
+  const job = clubJob, m = job && hcMan(job, id);
+  if (practice || !m || clubExtendWhy(job, m)) return false;
+  m.w = clubExtendAsk(job, m); m.c = 1 + clamp(years | 0, 1, clubExtendYears(m));
+  save();
+  return true;
+}
 /* Start Season N (clubNewSeason): the choices made. Renewed at the ask; let go, gone (free). A squad left under CLUBM.min is made up with the
    cheapest free agents the market's rules allow (clubMarketKeep, Club 5; their names kept in clubKept for Skip Ahead's summary), then from
    the academy. With no money now (Kids switched on in the close season) nobody goes: every run-out contract renews itself (the review of

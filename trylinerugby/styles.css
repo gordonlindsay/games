@@ -3113,18 +3113,10 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 /* Head Coach, Stage 2 (21 Dec 2026): the hub's three buttons under Pick Team, Skip Ahead's choices and its summary */
 .row2.hk-row3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .hk-row3 .btn{padding-inline:8px;line-height:1.1}
-.hf-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px}
-.hf-col{display:flex;flex-direction:column;gap:6px;min-width:0}
-.hf-col .lbl{margin:0}
-.hf-to{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.hf-yrs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-.btn.hf-opt{min-height:44px;padding:4px 6px;line-height:1.1;font-size:14px}
-.hf-yrs .btn.hf-opt{font:900 22px/1 var(--display)}
-.btn.hf-opt[aria-pressed="true"],.btn.hf-stop[aria-pressed="true"]{border-color:var(--flood);box-shadow:inset 0 0 0 2px var(--flood)}
-.hf-stops{display:grid;grid-template-columns:1fr;gap:6px}
-.btn.hf-stop{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 10px;text-align:left;justify-content:flex-start;line-height:1.15;font-size:14px}
-.hf-stop i{flex:none;width:20px;height:20px;border:2px solid var(--chalk-dim);border-radius:4px}
-.hf-stop[aria-pressed="true"] i{border-color:var(--flood);background:var(--flood) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2 5 8.6 9.6 3.4' fill='none' stroke='%2308110b' stroke-width='2'/%3E%3C/svg%3E") center/14px no-repeat}
+@media (max-width:420px){ .hf-opts{flex-direction:column} }
+.btn.hf-opt{justify-content:center;gap:10px;min-height:190px;padding:12px}   /* Skip Ahead's two choices, as a dilemma's (.cr-opt): what each does under its name, and what stops Automatic */
+.hf-opt .hf-say{max-width:320px;color:var(--chalk-dim);font:700 15px/1.35 var(--body);white-space:normal}
+.hf-opt .cr-chip{--k:var(--chalk-dim)}
 .hg-row{margin:0;min-width:0;font:700 14px/1.3 var(--body);color:var(--chalk)}
 .hg-row .lbl{margin:0 4px 0 0}
 .hg-row .hy-none{font-size:14px}
@@ -3145,15 +3137,8 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
   #s-coach-skipped .head .eyebrow{grid-column:1 / -1}
   #s-coach-skipped #hg-line{max-width:none}   /* why it stopped, beside the title and not under it: two stops at once and still no scroll at 320 */
 }
-@media (max-width:620px){
-  .hf-grid{grid-template-columns:1fr}
-}
 @media (max-width:620px) and (min-width:540px){
-  .hy-lists.hg-lists,.hf-grid{grid-template-columns:repeat(2,minmax(0,1fr))}   /* 568x320: the summary's two columns and Continue, and the choices beside the stops, with no scroll */
-}
-@media (orientation:landscape) and (max-height:560px){
-  .hf-stops{grid-template-columns:repeat(2,minmax(0,1fr))}   /* a phone on its side: the four stops two by two, so Skip Ahead is on the screen at 375 and 320 */
-  .btn.hf-stop{gap:6px;padding-inline:6px;font-size:13px}
+  .hy-lists.hg-lists{grid-template-columns:repeat(2,minmax(0,1fr))}   /* 568x320: the summary's two columns and Continue, with no scroll */
 }
 @media (orientation:landscape) and (max-height:340px){
   .hg-res{font-size:12px}
@@ -3335,19 +3320,6 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 .ci-h2{margin-top:6px!important}
 .ci-rule{margin:0;color:var(--chalk-dim);font:700 13px/1.3 var(--body)}
 .ci-rule.warn{color:var(--alert)}
-.hf-always{margin:0;color:var(--chalk-dim);font:700 12px/1.25 var(--body)}
-@media (orientation:landscape) and (max-height:340px) and (min-width:540px){   /* both jobs: six switches two by two and Skip Ahead under them at 568x320, in every language */
-  .hf-both .head{flex-wrap:nowrap;align-items:center}
-  .hf-both .head > div{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;align-items:center;flex:1 1 auto}   /* what it does beside the title, as its summary has why it stopped */
-  .hf-both .head .eyebrow{grid-column:1 / -1}
-  .hf-both .head .chase{font-size:13px;line-height:1.2}
-  .hf-both .hf-col{gap:4px}
-  .hf-both .hf-stops{gap:5px}
-  .hf-both .hf-always{line-height:1.15}
-  #s-coach-skip.hf-both .btn.primary{min-height:46px}
-  .hf-both .hf-grid{grid-template-columns:244px minmax(0,1fr);gap:10px}
-  .hf-both .btn.hf-stop{gap:5px;padding:2px 4px;font-size:12px;line-height:1.1}
-}
 @media (orientation:landscape) and (max-height:560px){
   .btn.mg-job{min-height:80px}
   .team.cn-club{min-height:72px;padding:6px}
@@ -3413,86 +3385,62 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
   .cc-nat .tname{font-size:12px}
 }
 /* ===== Club 4 (src/club-money.js, src/ui-club.js): the club's money ===== */
-/* The hub's money, one line under the target and the mood, or under the club's card with both jobs; a button to the Money screen. */
-.cb-board > .cb-cash{grid-column:1 / -1;display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:2px 8px;width:100%;min-height:44px;padding:6px 10px;font:inherit;color:inherit;text-align:left;cursor:pointer;border:1px solid var(--rule)}
-.cb-board > .cb-cash::after{content:'\203A';margin-left:auto;font-size:1.3em;line-height:1;opacity:.7}
-.cb-cash b{min-width:0;white-space:nowrap}
-.cb-board > .cb-cash:has(+ .cb-tix),.cb-board > .cb-tix{display:grid;grid-template-columns:auto auto minmax(0,1fr);align-content:center;gap:1px 6px;padding-block:4px}   /* side by side, each its word over its figure, as the tiles above: on one line the arrow, or the change, dropped to a line of its own */
-.cb-board > .cb-cash:has(+ .cb-tix){grid-column:1}
-.cb-board > .cb-tix{grid-column:2}
-.cb-board > .cb-cash:has(+ .cb-tix) .lbl,.cb-board > .cb-tix .lbl{grid-area:1 / 1 / 2 / 3;min-width:0}
-.cb-board > .cb-cash:has(+ .cb-tix)::after,.cb-board > .cb-tix::after{grid-area:1 / 3 / 3 / 4;align-self:center;justify-self:end}
+/* What the club runs, a tile each under the target and the mood (or under the club's card with both jobs, or across the close season): its word over
+   how it stands, and the arrow on the right. Five of them leave the last a row to itself. */
+.cb-desk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.cb-desk > :last-child:nth-child(odd){grid-column:1 / -1}
+.hk-target.cb-tile{display:grid;grid-template-columns:auto auto minmax(0,1fr);align-content:center;gap:1px 6px;width:100%;min-height:46px;padding:4px 10px;font:inherit;color:inherit;text-align:left;cursor:pointer;border:1px solid var(--rule)}
+.cb-tile .lbl{grid-area:1 / 1 / 2 / 4;min-width:0;margin-right:14px;overflow:hidden;white-space:nowrap}
+.cb-tile b{min-width:0;white-space:nowrap}
+.cb-tile .cb-moved{min-width:0;align-self:center}
+.cb-tile::after{content:'\203A';grid-area:1 / 3 / 3 / 4;align-self:center;justify-self:end;font-size:1.3em;line-height:1;opacity:.7}
 .oc{font-style:normal;white-space:nowrap}   /* the club's money: the gold coin, then the amount (clubCoin, src/club-money.js) */
 .oc svg{display:inline-block;width:.95em;height:.95em;margin-right:.22em;vertical-align:-.1em}
 .btn.primary .oc circle:first-child{fill:var(--flood-ink)}   /* on the gold button a dark rim, or the coin is lost in it */
 .cb-moved{color:var(--flood);font:800 14px/1 var(--body);white-space:nowrap}
-.cb-moved.down,.cb-cash.red b,.hy-list .ci-rows .cm-funds.red b,.cv-cash.warn{color:var(--alert)}
-/* The Money screen: the money, the contracts and the season before, side by side; the contracts scroll inside their own column, as tall as the screen allows. */
+.cb-tile.cm-going b{color:var(--flood)}   /* how many leave as Start Season comes (the review of Club 4) */
+.cb-moved.down,.cb-tile.red b,.hy-list .ci-rows .cm-funds.red b,.cv-cash.warn{color:var(--alert)}
+/* The Money screen: the money and the ad boards, this season and the season before, side by side. */
 .cm-lists .hy-list{min-width:0}
-@media (orientation:landscape) and (max-height:560px){ .cm-lists .hy-list ul.ci-rows:not(.cm-deals){gap:2px} }   /* the season's lines closer on a phone on its side: none below the fold in French or Spanish */
-.hy-list ul.cm-deals{max-height:max(188px,calc(100vh - 219px));overflow-y:auto}
-.cm-pl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 8px;width:100%;text-align:left}
-.hy-list .cm-deals li .cm-pl b{margin-left:0;text-align:left;font-size:18px;white-space:nowrap;overflow-wrap:normal}   /* a surname never breaks: the shirt and the age wrap beside it */
-.hy-list .cm-deals li .cm-pl > span{justify-content:flex-end;text-align:right}
+@media (orientation:landscape) and (max-height:560px){ .cm-lists .hy-list ul.ci-rows{gap:2px} }   /* the season's lines closer on a phone on its side: none below the fold in French or Spanish */
 #cm-line{max-width:none}
-.cm-pl > small{grid-column:1 / -1;color:var(--chalk-dim);font:700 12px/1.25 var(--body);white-space:normal;overflow-wrap:anywhere}
-.cm-pl.ending > small{color:var(--flood)}
-.cm-pl.over > small{color:var(--alert)}   /* the wage limit refused it (the review of Club 4) */
-.cm-pl.armed{border-color:var(--alert);box-shadow:inset 0 0 0 1px var(--alert)}
-.cm-pl.armed > small{color:var(--alert)}
 .hy-list .ci-rows li.cm-total{border-top:1px solid var(--rule);padding-top:4px}
 .hy-list .ci-rows li.cm-board span{color:var(--chalk);font-weight:800}
-/* The close season's money: one strip across, its three figures and Contracts beside them, so Start Season stays near. */
-.hy-list.cm-close{grid-column:1 / -1;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 12px}
-.hy-list.cm-close ul.ci-rows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 12px}
-.hy-list.cm-close .ci-rows li{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:2px}
-.hy-list.cm-close .ci-rows li b{margin-left:0;text-align:left}
-.cm-close .btn{min-width:128px}
-.hy-list.cm-close .cm-going b{color:var(--flood)}   /* how many leave as Start Season comes (the review of Club 4) */
+/* The close season's tiles: one strip across, so Start Season stays near. */
+.hy-list.cm-close{grid-column:1 / -1}
+.cm-close .cb-desk{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media (orientation:landscape) and (max-height:340px) and (min-width:540px){   /* 568x320 */
   #s-club-money .head{flex-wrap:nowrap;align-items:center}
   #s-club-money .head .title{font-size:30px}
   #s-club-money .head .chase{font-size:12px;line-height:1.2}
   #s-club-money .wrap{gap:8px}
-  .hy-list ul.cm-deals{max-height:calc(100vh - 176px)}
-  .hy-lists.cm-lists{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:8px}
-  .cm-lists > :nth-child(2){grid-row:1 / 3;grid-column:2;align-self:start;position:sticky;top:0}   /* the money and the season before on the left, the contracts beside them: as tall as their list, and in view as the left scrolls (an empty panel hung under it) */
+  .hy-lists.cm-lists{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   #s-coach-close .hy-lists:has(.cm-close){grid-template-columns:repeat(2,minmax(0,1fr))}
   #s-coach-close .hy-lists:has(.cm-close) > .hy-list:not(.cm-close):not(.hy-nat) ul{grid-template-columns:minmax(0,1fr)}
   #s-coach-close:has(.cm-close) .title{font-size:30px}
   #s-coach-close:has(.cm-close) .hy-nat p{font-size:12px;line-height:1.15}
   #s-coach-close:has(.cm-close) .hy-nt{gap:1px}
   #s-coach-close:has(.cm-close) .cr-shirt.big .jersey{width:44px;height:44px}
-  .cm-close .btn,.hy-nat .btn{min-height:44px;padding-block:6px}
-  .hy-list.cm-close{gap:4px 8px}
-  .cm-close .cm-btns{gap:6px}
-  .cm-close .cm-btns .btn{min-width:0;max-width:92px;padding-inline:6px;font-size:13px;line-height:1.05}   /* three beside the figures (Club 6) */
-  .hy-list.cm-close ul.ci-rows{gap:4px 6px}
+  .cm-close{padding:6px}
+  .cm-close .cb-desk{gap:5px}
+  .cm-close .hk-target.cb-tile{min-height:44px;padding:3px 7px;gap:1px 4px}
+  .cm-close .cb-tile b{font-size:15px}
+  .cm-close .cb-tile .cb-moved{font-size:12px}
+  .hy-nat .btn{min-height:44px;padding-block:6px}
   #hy-go .hsub{display:inline-block;margin:0 0 0 8px;vertical-align:middle;letter-spacing:0;text-transform:none;white-space:nowrap}   /* who leaves, beside Start Season: the button stays on the screen */
-  .cm-count{letter-spacing:.02em}
   #s-club-end .cr-tiles{grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:6px}
   #s-club-end .title{font-size:34px}
   #s-club-end .wrap{gap:8px}
   #s-club-end .cr-end{gap:6px}
   #s-club-end .hv-press{font-size:13px;line-height:1.2}
 }
-@media (orientation:landscape) and (max-height:380px) and (min-width:540px){   /* 667x375 and 568x320 */
-  /* a club's Skip Ahead: four switches, seven with both jobs, two to a row, and Skip Ahead under the seasons beside them instead of under all */
-  #s-coach-skip.hf-both .wrap{display:grid;grid-template-columns:minmax(244px,5fr) minmax(0,6fr);grid-template-rows:auto auto 1fr;gap:6px 10px;align-items:start}
-  .hf-both .head{grid-column:1 / -1}
-  .hf-both .hf-grid{display:contents}
-  .hf-both .hf-col:nth-child(2){grid-column:2;grid-row:2 / 4}
-  #s-coach-skip.hf-both #hf-go{grid-column:1;grid-row:3;align-self:end}
-}
 /* ===== Club 5 (src/ui-club-market.js): the transfer market =====
    The money, the wages and the signings left in the head; the three views, with the shirts' filter beside them; the players down the left, scrolling
    in their own box, and the one picked beside yours on the right, with Sign, Accept and Decline always in view under it. */
-.cm-btns{display:flex;gap:8px}
-.cm-close .cm-btns .btn{min-width:104px}
 #hy-market .hsub{margin-top:3px;color:var(--flood);opacity:1}
 #s-club-market{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* the rows' type as written: a phone's browser enlarged some lists and not others */
 .mk-wrap .head{flex-wrap:nowrap;align-items:center}
-#s-club-money .hk-headbtns,.mk-wrap .hk-headbtns{flex:none}   /* the head's two buttons whole beside a long line (French at 568x320) */
+.mk-wrap .hk-headbtns{flex:none}   /* the head's two buttons whole beside a long line (French at 568x320) */
 .mk-sums{display:flex;flex:1 1 auto;justify-content:flex-end;align-items:flex-end;gap:6px 18px;margin:0;padding:0;list-style:none;min-width:0}
 .mk-sums li{display:flex;flex-direction:column;gap:3px;min-width:0}
 .mk-sums li:first-child{flex:none}   /* the money at its own size: the long labels beside it wrap instead (667x375 in French, Spanish and Italian) */
@@ -3549,6 +3497,17 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 .mk-btns .btn:nth-child(2){flex:0 0 38%}
 .mk-off{flex:1 1 0;align-self:center;color:var(--alert);font:700 13px/1.25 var(--body)}
 .mk-off > span{display:block;color:var(--chalk-dim)}
+/* Contracts (src/ui-club-deals.js), the market's layout: the player's name, a line each for how the contract stands, and what can be done under them */
+.dl-name{overflow:hidden;color:var(--flood);font:900 22px/1.1 var(--display);text-transform:uppercase;white-space:nowrap}
+.dl-line{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding-top:5px;border-top:1px solid var(--rule);font:700 14px/1.2 var(--body)}
+.dl-line b{font-weight:800;text-align:right;white-space:nowrap}
+.mk-cost .dl-end{color:var(--flood)}
+.mk-cost .dl-end.off{color:var(--alert)}
+.dl-wrap .mk-btns .btn{flex:1 1 0;min-width:0}
+.dl-wrap .mk-btns.dl-two{flex-direction:column}
+.dl-wrap .mk-btns.dl-two .btn{flex:none;width:100%}
+.dl-add,.dl-years button span{display:block;overflow:hidden;white-space:nowrap}
+.dl-years button{min-width:0;min-height:48px;padding-inline:4px}
 .mk-go{display:block;white-space:nowrap;overflow:hidden}
 .mk-btns .hsub{letter-spacing:.02em;text-transform:none;line-height:1.15}
 .mk-btns .hsub span{display:inline-block;margin-inline:4px}
@@ -3584,6 +3543,11 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
   .mk-bar .seg.mk-groups{flex-grow:2.7}
   .mk-shut{font-size:12px;line-height:1.2}
   .mk-side{gap:3px;padding:5px 9px}
+  .dl-wrap .mk-btns .btn,.dl-years button{min-height:44px;padding-block:2px}
+  .dl-years button{padding-inline:1px}
+  .dl-name{font-size:19px}
+  .dl-line{padding-top:2px;font-size:13px}
+  .dl-more-room{display:none}
   .mk-side .hz-st{padding:0}
   .mk-side .hz-st .v{font-size:15px;line-height:1}
   .mk-side .hz-st.at .v{font-size:18px}
@@ -3662,7 +3626,7 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 .wk-for{grid-column:1 / -1;margin:0;white-space:nowrap}
 @media (orientation:landscape) and (max-height:480px) and (min-width:540px){ .wk-tix{gap:8px 10px} }
 @media (max-width:539px){ .wk-tix{gap:6px} .wk-price{padding:8px 6px} .wk-tl{flex-direction:column;align-items:flex-start;justify-content:center} }
-@media (orientation:portrait) and (max-width:700px){ .hy-list.cm-close{grid-template-columns:minmax(0,1fr)} .cm-close .cm-btns .btn{flex:1 1 0;min-width:0} }
+@media (orientation:portrait) and (max-width:700px){ .cm-close .cb-desk{grid-template-columns:repeat(2,minmax(0,1fr))} }
 @media (orientation:landscape) and (min-width:701px){ #s-club-money .head{flex-wrap:nowrap} }
 @media (max-width:539px){ .wk-look{grid-template-columns:1fr} .wk-two{flex:none;height:92px} }
 @media (orientation:landscape) and (max-height:380px) and (min-width:540px){ .wk-line{padding:2px 0;font-size:12px;line-height:1.05} .wk-head b{font-size:17px} }
@@ -3678,8 +3642,6 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
   .wk-ask{font-size:12px;line-height:1.1}
   #s-club-money .hk-headbtns{gap:6px}
   #s-club-money .hk-headbtns .btn{padding-inline:9px;font-size:13px}
-  .hy-list.cm-close ul.ci-rows:has(li:nth-child(3)){grid-template-columns:repeat(2,minmax(0,1fr))}
-  .hy-list.cm-close ul.ci-rows > li:nth-child(2):not(:last-child){display:none}   /* the season before is on Contracts: here its room is the third button's */
 }
 @media (max-width:620px) and (orientation:portrait){
   .mk-wrap .head{flex-wrap:wrap}

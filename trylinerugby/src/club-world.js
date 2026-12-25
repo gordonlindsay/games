@@ -26,7 +26,8 @@
      half the first's mirror; single, the first half alone, home games split as evenly as they go (5 or 6 of 11). Never roundRobin
      (src/championship.js), which pairs a side with itself for an odd number.
    - Each division's order is shuffled by the job's seed and the year, so the fixtures change each season and stay the same on reload.
-   - Every fixture is its own seeded simMatch (the job's seed, the year, the division, the round and the fixture: clubSeedFor), so any
+   - Every fixture is its own seeded simMatch, a gap between the clubs counting as it does in your own games (hcmEdge, src/coach-model.js; job.eg,
+     set as a season opens, so one begun before 25 Dec 2026 keeps the results it had) (the job's seed, the year, the division, the round and the fixture: clubSeedFor), so any
      table at any round can be worked out again and the save keeps only your own results (job.mine), whatever played them (Club 2: Play,
      Watch or Instant on the match model). A fixture of yours with no result recorded plays by simMatch like the rest (the headless runs).
    - The table as the Championship's (src/championship.js standings): 4 a win, 2 a draw, a bonus point for 4 tries and for losing by 7
@@ -44,7 +45,7 @@
 
    The job's world here (Club 2 keeps it in the save's club job; no version field, clubWorldClean tolerant):
    { union, p, cat, kids, seed, year, id, made:{ id, name, row } | null, chain:[{ k, ids }], drift:{ id:pips | [five] }, mine:{ round:{ hs, as, ht, at } },
-     history:[{ year, k, i, place, n, move }] }
+     history:[{ year, k, i, place, n, move }], eg:1 }
    cat: 'men' or 'women', the same clubs either way (the owner: women's sides of the same clubs first). kids: each club once.
    Seams for later stages: Watch (Stage 5) and Play record your result with clubRecord; the Under-20s (Stage 6a: youthIntake, youthPromote,
    retireRoll) give your own club its youth in Club 2, and a rival's academy here stands for its youth; Tests in the calendar (Club 3)
@@ -202,7 +203,7 @@ function clubWorldNew({ union = 'ENG', county = null, id = null, made = null, se
     ids.sort();   // as every division is kept (and read back), so year 1's fixtures are the same before and after a reload
     made = { id:mine, name:clubMadeName(made.name, mine), row, ...clubMadeKit(made) };
   } else made = null;
-  return { union, p:clubDiv(floor).p, cat:cat === 'women' ? 'women' : 'men', kids:!!kids, seed:seed >>> 0, year:1, id:mine, made, chain, drift:{}, mine:{}, history:[] };
+  return { union, p:clubDiv(floor).p, cat:cat === 'women' ? 'women' : 'men', kids:!!kids, seed:seed >>> 0, year:1, id:mine, made, chain, drift:{}, mine:{}, history:[], eg:1 };
 }
 const clubMadeName = (name, id) => String(name || '').replace(/\s+/g, ' ').trim().slice(0, 24) || id;   // as cleanSide keeps a side's name
 /* A club of your own's colours (Club 2: Create Your Own Club's pieces, Create Team's): its shirt, trim and design, as kitClean keeps a team's. */
@@ -272,7 +273,7 @@ function clubResult(job, i, r, f, fx = clubFixtures(job, i)) {
   const [h, a] = fx[r][f];
   if (i === clubYour(job) && (h === job.id || a === job.id) && job.mine && job.mine[r]) return { h, a, ...job.mine[r] };
   const H = clubRowOf(job, h), A = clubRowOf(job, a);
-  const m = clubSeeded(clubSeedFor(job.seed, job.year, i, r, f), () => simMatch({ teams:[H, A] }, 0, 1));
+  const m = clubSeeded(clubSeedFor(job.seed, job.year, i, r, f), () => simMatch({ teams:[H, A] }, 0, 1, 1, 1, job.eg ? hcmEdge : null));
   return { h, a, hs:m.hs, as:m.as, ht:m.ht, at:m.at };
 }
 /* Record your own result for a round (Club 2's Play, Watch or Instant): { hs, as, ht, at } as the fixture stands, home first. */
@@ -385,5 +386,5 @@ function clubWorldClean(w) {
   const history = (Array.isArray(w.history) ? w.history : []).filter(h => h && typeof h === 'object').slice(-CLUB.history)
     .map(h => ({ year:Math.max(1, h.year | 0), k:W.divs.has(h.k) ? h.k : chain[0].k, i:h.i | 0, place:Math.max(0, h.place | 0), n:Math.max(0, h.n | 0), move:clamp(h.move | 0, -1, 1) }));
   const union = typeof w.union === 'string' ? w.union.slice(0, 3) : 'ENG';
-  return { union, p:clubDiv(chain[0].k).p, cat:w.cat === 'women' ? 'women' : 'men', kids:!!w.kids, seed:(+w.seed >>> 0), year:clamp(w.year | 0, 1, 999), id, made, chain, drift, mine, history };
+  return { union, p:clubDiv(chain[0].k).p, cat:w.cat === 'women' ? 'women' : 'men', kids:!!w.kids, seed:(+w.seed >>> 0), year:clamp(w.year | 0, 1, 999), id, made, chain, drift, mine, history, ...(w.eg === 1 ? { eg:1 } : null) };
 }

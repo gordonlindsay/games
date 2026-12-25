@@ -7,16 +7,14 @@
      after it, a second signs. A bid shows what you get and who is left at that shirt: Accept (two taps the same way) or Decline.
    - Each listed player has an initial (clubMarketIni): the same surname a summer later is someone else.
    - With nothing picked, a line on what the market is for: the first-time help.
-   Opened by Market on the club's close season and on its Money screen; out of the close season it says when the market opens. The hub has no
-   button of its own: its row of four has no room for a fifth in French or Italian (Club 4), and its Money is one tap from here. Nothing on
-   Minis or Kids, and never for the national job. Back is the close season, or the hub.
+   Opened by Market on the hub's card, on the club's close season and on Contracts; out of the close season it says when the market opens. Nothing
+   on Minis or Kids, and never for the national job. Back is the close season, or the hub.
    ========================================================= */
-let mkFrom = 'close', mkAt = -Infinity, mkArmAt = -Infinity, mkView = 'free', mkGroup = null, mkPick = null, mkArmed = false, mkSaid = '';   // mkPick: a listing's id, or in Bids your player's; mkSaid: what has just been done
+let mkAt = -Infinity, mkArmAt = -Infinity, mkView = 'free', mkGroup = null, mkPick = null, mkArmed = false, mkSaid = '';   // mkPick: a listing's id, or in Bids your player's; mkSaid: what has just been done
 const MK_VIEWS = { free:K_('Free Agents'), clubs:K_('Other Clubs'), bids:K_('Bids##for your players') };
 const MK_GROUPS = [[null, K_('All##the players')], ['front', K_('Front##the front row, a filter')], ['halves', K_('Halves##the scrum-half and fly-half')], ['backs', K_('Backs##the centre and wing, a filter')]];
 
-function clubMarketOpen(from = 'close') {
-  mkFrom = from === 'money' ? 'money' : 'close';
+function clubMarketOpen() {
   if (!clubJob || !clubHasMoney(clubJob)) { clubHubOpen(); return false; }
   mkView = 'free'; mkGroup = null; mkPick = null; mkArmed = false; mkSaid = ''; mkAt = performance.now();
   $('mk-list').innerHTML = '';                         // opened afresh: the list from its top
@@ -88,22 +86,23 @@ function mkSide(V, list) {
 }
 function mkFit() { if ($('s-club-market').hidden) return; careerFit($('s-club-market')); hzFitAll($('s-club-market')); }
 /* Where the keyboard and the ring are, by what they are on, and how far down the list is; put back once drawn again (the next row for one that
-   has gone). */
-const MK_KEYS = '.mk-row, #mk-go, #mk-no, [data-view], [data-group]';
-function mkPlace() {
-  const s = $('s-club-market'); if (!s.querySelector) return null;
-  const at = el => { if (!el || !el.closest || !s.contains(el) || !el.matches(MK_KEYS)) return null; const row = el.classList.contains('mk-row');
-    return { sel:el.id ? '#' + el.id : row ? `.mk-row[data-id="${el.dataset.id}"]` : el.dataset.view ? `[data-view="${el.dataset.view}"]` : `[data-group="${el.dataset.group}"]`, i:row ? [...s.querySelectorAll('.mk-row')].indexOf(el) : 0 }; };
-  return { y:$('mk-list').scrollTop, key:at(document.activeElement), ring:at(typeof focusEl !== 'undefined' ? focusEl : null) };
+   has gone). Shared with Contracts (src/ui-club-deals.js): scr the screen, list its list, keys what can be on. */
+function listPlace(scr, list, keys) {
+  const s = $(scr); if (!s.querySelector) return null;
+  const by = el => (el.id ? '#' + el.id : ['id', 'view', 'group', 'years', 'add'].filter(k => el.dataset[k] != null).map(k => `${k === 'id' ? '.mk-row' : ''}[data-${k}="${el.dataset[k]}"]`)[0] || null);
+  const at = el => (!el || !el.closest || !s.contains(el) || !el.matches(keys) || !by(el) ? null : { sel:by(el), i:el.classList.contains('mk-row') ? [...s.querySelectorAll('.mk-row')].indexOf(el) : 0 });
+  return { y:$(list).scrollTop, key:at(document.activeElement), ring:at(typeof focusEl !== 'undefined' ? focusEl : null) };
 }
-function mkPut(p) {
+function listPut(scr, list, p) {
   if (!p) return;
-  const s = $('s-club-market'), rows = [...s.querySelectorAll('.mk-row')], find = q => q && (s.querySelector(q.sel) || rows[Math.min(q.i, rows.length - 1)] || s.querySelector('[data-view][aria-pressed="true"]'));
-  $('mk-list').scrollTop = p.y;
+  const s = $(scr), rows = [...s.querySelectorAll('.mk-row')], find = q => q && (s.querySelector(q.sel) || rows[Math.min(q.i, rows.length - 1)] || s.querySelector('[data-view][aria-pressed="true"]'));
+  $(list).scrollTop = p.y;
   const k = find(p.key), r = find(p.ring);
   if (k && k !== document.activeElement) k.focus({ preventScroll:true }); if (r) setFocus(r);
   const on = s.querySelector('.mk-row[aria-pressed="true"]'); if (on && on.scrollIntoView) on.scrollIntoView({ block:'nearest' });
 }
+const MK_KEYS = '.mk-row, #mk-go, #mk-no, [data-view], [data-group]';
+const mkPlace = () => listPlace('s-club-market', 'mk-list', MK_KEYS), mkPut = p => listPut('s-club-market', 'mk-list', p);
 
 /* A controller across the screen. Down from the views, or the shirts' filter, is the list's first player in view, and Up from the first player the
    view that is on: from those to the right no row is within the ring's reach (the review of Club 5: Down from Bids did nothing). Right from a row is Sign (or Accept, or Decline where it cannot be accepted), Left from there the row picked: the
@@ -155,8 +154,8 @@ function mkNo() {                                      // Decline: nothing else 
   mkSay(T_('Bid declined: {0} stays.', hcName(x.m)), 'message');
   return true;
 }
-clubTap('mk-back', () => mkAt, () => (mkFrom === 'money' ? clubMoneyShow(clubJob && clubJob.stage === 'close' ? 'close' : 'hub') : clubHubOpen()));   // the close season, or the hub (clubHubOpen opens whichever it is); Money when opened from there, as Staff & Ground's
-clubTap('mk-deals', () => mkAt, () => clubMoneyShow(clubJob && clubJob.stage === 'close' ? 'close' : 'hub'));
+clubTap('mk-back', () => mkAt, () => clubHubOpen());   // the close season, or the hub (clubHubOpen opens whichever it is)
+clubTap('mk-deals', () => mkAt, () => clubDealsOpen());
 CLUB_SCREENS.push('s-club-market');                    // Escape is its Back (src/ui-club.js)
 if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => mkFit());
 Object.assign(DEFAULT_FOCUS, { 's-club-market':() => ($('s-club-market').querySelector('.mk-row') || $('mk-back')) });

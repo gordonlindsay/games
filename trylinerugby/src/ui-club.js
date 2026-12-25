@@ -171,7 +171,7 @@ $('cw-back').addEventListener('click', e => {           // Create Your Own Club'
 
 /* ---------- the hub ---------- */
 function clubHubOpen(advanced = false) {
-  hcClubMode = true; hkNatHub = false;                 // the job in use is the club's (hcJob) on every screen from here
+  hcClubMode = true; hkNatHub = false; cbRun = null;   // the job in use is the club's (hcJob) on every screen from here; Automatic is over once the hub is up
   const job = clubJob;
   if (!job) { clubNewOpen(); return; }                 // a new club is always free (storeClubFree)
   if (hcLeftFirst(true)) return;                       // a game left when the app closed, finished without you as it loaded (clubLiveLoad): its card first, before the store's; with both jobs the nation's too (src/ui-coach.js)
@@ -210,16 +210,24 @@ function clubCardHtml(job) {
       <div class="cr-who"><p class="eyebrow" data-fit="wrap">${T_('Season {0}', job.year)}</p><h3 data-fit="wrap">${esc(sideName(me))}</h3>${careerCabinetHtml({ trophies:job.trophies })}</div>
       <span class="cr-ovr" aria-label="${T_('Overall {0}', ovr)}"><b>${ovr}</b><span>${T_('Overall')}</span></span></div>
     <div class="cb-board">${t ? `<div class="hk-target"><span class="lbl">${T_('Target')}</span><b data-fit="wrap">${esc(clubTargetText(t))}</b></div>` : ''}
-      <div class="hk-target cb-mood ${mood}"><span class="lbl">${T_('Board')}</span><b data-fit>${T_(CLUB_MOOD[mood])}</b></div>${clubCashHtml(job)}</div>
-    <div class="hk-stats">${stat(T_('Played'), T.p)}${stat(T_('Won'), T.w)}${stat(T_('Drawn'), T.d)}${stat(T_('Lost'), T.l)}</div>`;
+      <div class="hk-target cb-mood ${mood}"><span class="lbl">${T_('Board')}</span><b data-fit>${T_(CLUB_MOOD[mood])}</b></div></div>
+    ${clubDeskHtml(job) || `<div class="hk-stats">${stat(T_('Played'), T.p)}${stat(T_('Won'), T.w)}${stat(T_('Drawn'), T.d)}${stat(T_('Lost'), T.l)}</div>`}`;
 }
-/* The money on the hub's card (Club 4): the club's money and how it has moved this season, a button to the Money screen (on the card, not
-   a fifth tile in the hub's row, which had no room in French or Italian at 667x375); nothing with no money (Minis, Kids). */
-function clubCashHtml(job) {
+/* What you run, on the hub's card and on the close season's strip (the owner, 25 Dec 2026: contracts and transfers "didn't seem obvious", under
+   Money until then): a tile each, with how it stands, that opens its screen. The money with what the season has done to it (in the close season,
+   the last one), the contracts with how many leave as things stand, or how many end, the market with the bids waiting. at: 'cb' or 'hy', the
+   screen's own ids. Nothing with no money (Minis, Kids: the season's record is there instead). */
+function clubDeskHtml(job, at = 'cb') {
   if (!clubHasMoney(job)) return '';
-  const moved = clubLedgerNet(job.ledger);
-  return `<button class="hk-target cb-cash${job.funds < 0 ? ' red' : ''}" id="cb-money"><span class="lbl">${T_('Money')}</span><b data-fit>${clubCoin(job.funds)}</b>${moved ? `<span class="cb-moved${moved < 0 ? ' down' : ''}" aria-label="${esc(T_('This Season') + ' ' + clubMoneySigned(moved))}">${esc(clubMoneySigned(moved))}</span>` : ''}</button>${clubMoneyBand(job) === 'full' ? `<button class="hk-target cb-cash cb-tix" id="cb-tix"><span class="lbl" data-fit>${T_('Tickets')}</span><b data-fit>${T_(WK_PRICES[clubTix(job)])}</b></button>` : ''}`;   // no change yet, no figure; beside it the ticket price (src/ui-club-works.js)
+  const close = job.stage === 'close', moved = close ? (job.last ? clubLedgerNet(job.last) : 0) : clubLedgerNet(job.ledger), end = cdEnding(job).length, going = close ? clubLeaving(job).length : 0, bids = close ? clubBids(job).length : 0, shut = clubMarketWhy(job);
+  const tile = (id, lbl, v, cls = '', more = '') => `<button class="hk-target cb-tile${cls}" id="${at}-${id}" data-desk="${id}"><span class="lbl" data-fit>${lbl}</span><b data-fit>${v}</b>${more}</button>`, also = (t, cls = '', say = '') => `<span class="cb-moved${cls}"${say ? ` aria-label="${esc(say)}"` : ''} data-fit>${esc(t)}</span>`;
+  return `<div class="cb-desk">${tile('money', T_('Money'), clubCoin(job.funds), job.funds < 0 ? ' red' : '', moved ? also(clubMoneySigned(moved), moved < 0 ? ' down' : '', (close ? T_('Previous Season') : T_('This Season')) + ' ' + clubMoneySigned(moved)) : '')}`
+    + tile('deals', T_('Contracts'), esc(going ? TN_(going, '{0} Leaving', '{0} Leaving##players') : end ? TN_(end, '{0} Ending', '{0} Ending##contracts') : TN_(job.pool.length, '{0} Player', '{0} Players')), going ? ' cm-going' : '')
+    + tile('market', T_('Market'), shut && shut !== 'red' ? T_('Shut##the market') : T_('Open##the market'), '', bids ? also(TN_(bids, '{0} Bid', '{0} Bids##for your players')) : '')
+    + (!close && clubMoneyBand(job) === 'full' ? tile('tix', T_('Tickets'), T_(WK_PRICES[clubTix(job)])) : '') + tile('works', T_('Staff & Ground##a tile'), esc(T_('Reputation') + ' ' + clubRep(job, true) + '/5')) + '</div>';
 }
+const CLUB_DESK = { money:() => clubMoneyShow(), deals:() => clubDealsOpen(), market:() => clubMarketOpen(), tix:() => clubWorksOpen('tix'), works:() => clubWorksOpen() };
+const clubDeskTap = at => e => { const b = e.target.closest('[data-desk]'); if (b && !careerTapEarly(e, at())) CLUB_DESK[b.dataset.desk](); };
 /* This season's record: your games in the results so far. */
 function clubTotals(job) {
   const i = clubYour(job), row = i >= 0 ? clubTable(job, i, clubLastRound(job)).find(r => r.id === job.id) : null;
@@ -230,8 +238,8 @@ function renderClubHub() {
   $('cb-card').innerHTML = clubCardHtml(job);
   $('cb-eyebrow').textContent = clubLeague(job);
   $('cb-title').textContent = f ? f.label : T_('Season {0}', job.year);
-  const place = clubGames(job) ? clubPlaceNow(job) : 0;
-  $('cb-line').textContent = place ? ordinal(place) : ''; $('cb-line').hidden = !place;
+  const place = clubGames(job) ? clubPlaceNow(job) : 0, T = place && clubHasMoney(job) ? clubTotals(job) : null;   // the record beside the place where the card has the club's tiles in its room
+  $('cb-line').textContent = !place ? '' : [ordinal(place), ...(T ? [T_('Won') + ' ' + T.w, ...(T.d ? [T_('Drawn') + ' ' + T.d] : []), T_('Lost') + ' ' + T.l] : [])].join(' · '); $('cb-line').hidden = !place;
   $('cb-next').innerHTML = f ? careerFixtureHtml(f).replace(/data-fit>/g, 'data-fit="wrap">') : '';   // a long name on two lines, never over the next (Old Caterhamians Women)
   $('cb-reset').textContent = clubLinked() ? T_('Start Fresh: Club') : T_('Start Fresh'); cbResetArmed = false;
   clubHubCall(job);                                    // Club 3: the two cards, Union Watch, and Next across both jobs (src/ui-club-call.js)
@@ -242,7 +250,7 @@ clubTap('cb-play', () => cbAt, () => clubNextGo());
 clubTap('cb-squad', () => cbAt, () => hcSquadOpen('view'));
 clubTap('cb-table', () => cbAt, () => clubTableOpen());
 clubTap('cb-info', () => cbAt, () => clubInfoOpen());
-$('cb-card').addEventListener('click', e => { if (e.target.closest('#cb-money') && !careerTapEarly(e, cbAt)) clubMoneyShow('hub'); else if (e.target.closest('#cb-tix') && !careerTapEarly(e, cbAt)) clubWorksOpen('hub'); });   // the card's money and tickets (drawn with it)
+$('cb-card').addEventListener('click', clubDeskTap(() => cbAt));   // the card's tiles (drawn with it)
 clubTap('cb-skip', () => cbAt, () => hcSkipOpen());
 clubTap('cb-back', () => cbAt, () => manageOpen('club'));
 $('cb-reset').addEventListener('click', e => {          // a second tap ends the club, as Head Coach's Start Fresh
@@ -341,33 +349,28 @@ function clubSeasonGo() {
 }
 
 /* ---------- Skip Ahead (Head Coach's screens, a club's choices) ---------- */
-const CB_TO = { game:K_('Next Game##the next league game'), season:K_('End of Season') };   // its own Next Game: the Skill Games' is a mini-game in French
+/* Next Game, or Automatic: it plays on to whatever needs you first (clubSkip's 'auto', src/club.js). A dilemma comes up at once, with how it has
+   gone so far over it, and the answer carries it on; its Back ends it. Anything else it stops for, and the season's end, is on the summary. */
+let cbRun = null;                                      // Automatic under way, a dilemma up: what it has played since it was pressed (clubSkip's summaries added up)
 function renderClubSkip() {
-  const job = clubJob, d = hkSkip, tap = (sel, f) => { for (const b of $(sel).querySelectorAll ? $(sel).querySelectorAll('button') : []) b.addEventListener('click', e => { if (!careerTapEarly(e, hkSkipAt)) f(b); }); };
+  const job = clubJob, both = clubLinked(), nat = both && clubNationDue(), hc = nat ? headCoach : job, f = hcAhead(hc);
   $('hf-eyebrow').textContent = hcEyebrow(job);
   $('hf-line').textContent = T_('Pick For Me picks and Instant plays every game.');
-  $('hf-ylbl').textContent = T_('Seasons##how many to skip ahead');
-  $('hf-to').innerHTML = Object.entries(CB_TO).map(([k, l]) => `<button class="btn hf-opt" data-to="${k}" aria-pressed="${d.to === k}"><span data-fit="wrap">${T_(l)}</span></button>`).join('');
-  $('hf-yrs').innerHTML = [1, 2, 3, 4, 5].map(n => `<button class="btn hf-opt" data-to="${n}" aria-pressed="${d.to === n}" aria-label="${esc(TN_(n, '{0} Season', '{0} Seasons'))}">${n}</button>`).join('');
-  // both jobs: the nation's own three as well (eight switches with the contract's, Club 4, and the market's, Club 5), and what always stops it under the seasons, so
-  // they fit at 568x320 (the layout: styles.css, Club 4)
-  const both = clubLinked(), always = clubMoneyBand(job) === 'full' ? T_('Always stops for the Call, a warning, the sack, a season in the red or the Full Game.') : T_('Always stops for the Call, a warning, the sack or the Full Game.');
-  const stops = [...Object.entries(CLUB_STOPS).filter(([k]) => !['deal', 'market'].includes(k) || clubHasMoney(job)), ...(both ? CLUB_NAT_STOPS.map(k => [k, HC_STOPS[k]]) : [])];
-  $('hf-always').textContent = always; $('hf-always').hidden = false; $('s-coach-skip').classList.toggle('hf-both', true);   // a club's, one job or both: laid out to fit at 568x320
-  $('hf-stops').innerHTML = stops.map(([k, l]) => `<button class="btn hf-stop" data-stop="${k}" aria-pressed="${d.stops[k]}"><i aria-hidden="true"></i><span data-fit="wrap">${T_(l)}</span></button>`).join('');
-  tap('hf-to', b => { hkSkip.to = b.dataset.to; renderClubSkip(); });
-  tap('hf-yrs', b => { hkSkip.to = +b.dataset.to; renderClubSkip(); });
-  tap('hf-stops', b => { const k = b.dataset.stop; hkSkip.stops[k] = !hkSkip.stops[k]; renderClubSkip(); });
-  storeMark($('hf-go'), 'coach', storeClubFree());
-  careerFit($('s-coach-skip'));
+  hkSkipCards([{ id:'next', to:'game', name:nat ? T_('Next Test') : T_('Next Game##the next league game'), say:!f ? T_('Pick For Me picks the squad and the first Test is played.') : hkSkipNext(f), chips:[] },
+    { id:'auto', to:'auto', name:T_('Automatic##skip ahead'), say:T_('Plays on by itself and stops when it needs you.'), chips:[T_('Dilemmas##what Automatic stops for'), ...(both ? [T_('Squad Day')] : []), T_('Season’s End##what Automatic stops for')] }], storeClubFree());
 }
-function clubSkipGo() {
-  if (!clubOpen()) { storeOpen({ mode:'unlock', feature:'coach', then:hcSkipGo, msg:STORE_MSG.club, backTo:'Club' }); return false; }
-  const out = clubSkip(hkSkip.to, hkSkip.stops);
+/* Automatic's summaries added up, a dilemma answered between them. */
+const clubSkipAdd = (a, b) => (!a ? b : { ...b, from:a.from, tests:a.tests + b.tests, w:a.w + b.w, d:a.d + b.d, l:a.l + b.l, ms:a.ms + b.ms, nat:Object.fromEntries(Object.keys(b.nat).map(k => [k, a.nat[k] + b.nat[k]])),
+  ...Object.fromEntries(['seasons', 'trophies', 'debuts', 'retired', 'left', 'signed', 'promoted', 'released'].map(k => [k, a[k].concat(b[k])])), risers:b.risers.length ? b.risers : a.risers });
+function clubSkipGo(to = hkSkip ? hkSkip.to : 'auto') {
+  if (!clubOpen()) { cbRun = null; storeOpen({ mode:'unlock', feature:'coach', then:() => clubSkipGo(to), msg:STORE_MSG.club, backTo:'Club' }); return false; }
+  const out = clubSkip(to, {});                        // {}: every stop on
   if (!out) { clubHubOpen(); return false; }
-  hkSkipped = out; hkSkipAt = performance.now();
+  const all = to === 'auto' ? clubSkipAdd(cbRun, out) : out;
+  if (to === 'auto' && out.stop && out.stop.id === 'ask') { cbRun = all; if (clubAskOpen()) { menuSound('message'); return true; } }
+  cbRun = null; hkSkipped = all; hkSkipAt = performance.now();
   hcSkippedShow();
-  if (out.trophies.length) menuSound('applause', 1); else menuSound('message');
+  if (all.trophies.length) menuSound('applause', 1); else menuSound('message');
   return true;
 }
 function renderClubSkipped(names = HK_SKIP_NAMES, beside = false) {   // beside: who left the club in the second list, where the first has no room for them (hcSkippedFit)
@@ -392,16 +395,14 @@ function renderClubSkipped(names = HK_SKIP_NAMES, beside = false) {   // beside:
 
 /* ---------- the money (Club 4) ---------- */
 /* The club's money: what it has and how this season has gone, line by line (tickets, ad boards and prize money in; wages, players released
-   early, the staff and the ground's upkeep out); every contract (the wage, the seasons left), each a tap: at the close season a run-out
-   contract's Renew 1, 2 or 3 Years or Let Go, the assistant's choice ready; otherwise Release, the cost and the money after shown first and a
-   second tap to do it; last season's lines and the ad boards round the ground. from: 'hub' or 'close' (Back goes there). Each list at most
-   about 12 rows in view, the rest a scroll away. */
-let cmAt = -Infinity, cmFrom = 'hub', cmArmed = null, cmOver = null, cmWhy = '';   // cmOver: the run-out contract just refused, its row saying why (cmWhy: the wage limit, or a squad already full after signings, Club 5)
-function clubMoneyShow(from = 'hub') {
+   early, the staff and the ground's upkeep out), last season's lines, and the ad boards round the ground. Contracts have their own screen
+   (src/ui-club-deals.js; the owner, 25 Dec 2026). Opened by Money on the hub's card and on the close season; Back is whichever of them it is. */
+let cmAt = -Infinity;
+function clubMoneyShow() {
   if (!clubJob || !clubHasMoney(clubJob)) { clubHubOpen(); return; }
-  $('cm-body').innerHTML = '';                         // opened afresh: the list from its top
+  $('cm-body').innerHTML = '';                         // opened afresh: from its top
   clubDealsReady(clubJob);
-  cmFrom = from === 'close' ? 'close' : 'hub'; cmArmed = null; cmOver = null; cmAt = performance.now(); renderClubMoney(); careerShow('s-club-money');
+  cmAt = performance.now(); renderClubMoney(); careerShow('s-club-money');
 }
 /* When it is, over the Money screen: Close Season between seasons, where the season just played and the one to come both have a claim to the
    number (the review of Club 5: Season 1 on the Close Season, Season 2 here and on the Market, which has the club's name alone), else the season. */
@@ -425,73 +426,29 @@ function clubPairLostSay(L) {
     : [L.step > 1 ? T_('Ends a Trusted Front Row') : T_('Ends a Settled Front Row'), T_('With {0} and {1}', names[0], names[1])];
 }
 const clubPairLostLine = (job, m) => { const L = clubPairLost(job, m); return L ? T_('{0}: {1}##a label and what it holds', ...clubPairLostSay(L)) : ''; };
-function clubManDeal(job, m) {                         // a contract's line, as HTML (its amounts carry the coin): its wage, and the seasons left (or what a run-out one asks)
-  const ovr = esc(T_('Overall') + ' ' + hcOverall(m)) + ' · ';   // who to keep is chosen here, so how good each one is says so here (the review of Club 4)
-  if (m.c === 0) return ovr + clubCoinIn(q => T_('Asks {0}', q), m.ask) + ' · ' + esc((m.rn > 0 ? TN_(m.rn, 'Staying {0} Year', 'Staying {0} Years') : T_('Leaving##a contract') + (cmOver !== m.id && clubPairLost(job, m) ? ' · ' + clubPairLostLine(job, m) : '')) + (cmOver === m.id ? ' · ' + (cmWhy === 'squad' ? T_('Squad Full ({0})', HC.max) : T_('Over the Wage Limit')) : ''));
-  if (cmArmed === m.id) {
-    const why = clubReleaseWhy(job, m), cost = clubReleaseCost(job, m), release = clubCoinIn(q => T_('Release for {0}', q), cost);
-    if (why === 'squad') return esc(T_('The squad needs at least {0} players.', CLUBM.min));
-    if (why === 'money') return release + ' · ' + esc(T_('Not enough money.'));
-    return release + ' · ' + clubCoinIn(q => T_('Money After: {0}', q), job.funds - cost) + (job.funds - cost < 0 ? ' · ' + clubCoinIn(q => T_('Saves {0} by the Season’s End##wages', q), clubReleaseSaves(job, m)) : '') + esc(clubShutsSay(job, cost)) + ' · ' + (clubPairLost(job, m) ? esc(clubPairLostLine(job, m)) + ' · ' : '') + esc(T_('Tap Again to Release'));
-  }
-  return (clubMarketDid(job).gone.some(g => g[1] === m.id) ? esc(T_('New Signing')) + ' · ' : '') + ovr + clubCoinIn(q => T_('Wage {0}##a season', q), m.w) + ' · ' + esc(TN_(m.c, '{0} Year Left', '{0} Years Left'));
-}
 function renderClubMoney() {
   const job = clubJob, me = clubSide(job), band = clubMoneyBand(job), close = job.stage === 'close';
   $('cm-eyebrow').textContent = sideName(me) + ' · ' + clubWhen(job);
   $('cm-line').textContent = band === 'simple' ? T_('On Juniors the money never runs out.') : T_('The board wants the club out of the red at every season’s end.');
-  $('cm-back').textContent = cmFrom === 'close' ? T_('Back') : T_('Back to Club##the club’s hub');
   const bill = clubBill(job, close), cap = band === 'full' ? clubWageCap(job) : null;
   const top = `<ul class="ci-rows"><li class="cm-funds${job.funds < 0 ? ' red' : ''}"><span data-fit>${T_('Money')}</span><b data-fit>${clubCoin(job.funds, clubMoney(job.funds))}</b></li>`   // the one place the coin is named beside its picture
-    + `<li><span data-fit>${T_('Wage Bill')}</span><b data-fit>${clubCoinIn(q => T_('{0} a Season', q), bill)}</b></li>${cap != null ? `<li><span data-fit>${T_('Wage Limit')}</span><b data-fit>${clubCoin(cap)}</b></li>` : ''}</ul>${cap != null ? `<p class="ci-rule cm-caprule" data-fit="wrap">${esc(clubFirstFree(job) ? T_('Only your first free agent can go over the wage limit.') : T_('No signing or renewal can take wages over the limit.'))}</p>` : ''}`;   // the limit explained (the owner, 23 Dec 2026)
+    + `<li><span data-fit>${T_('Wage Bill')}</span><b data-fit>${clubCoinIn(q => T_('{0} a Season', q), bill)}</b></li>${cap != null ? `<li><span data-fit>${T_('Wage Limit')}</span><b data-fit>${clubCoin(cap)}</b></li>` : ''}</ul>${cap != null ? `<p class="ci-rule cm-caprule" data-fit="wrap">${esc(clubFirstFree(job) ? T_('Only your first free agent can go over the wage limit.') : T_('No signing or renewal can take wages over the limit.'))}</p>` : ''}`;
   const now = clubGames(job) || Object.values(job.ledger || {}).some(Boolean) ? `<ul class="ci-rows">${clubLedgerRows(job.ledger)}</ul>` : `<p class="hy-none">${T_('No games yet.')}</p>`;
-  const men = job.pool.slice().sort((a, b) => (close ? (a.c === 0) === (b.c === 0) ? 0 : a.c === 0 ? -1 : 1 : 0) || (b.w | 0) - (a.w | 0) || a.pos - b.pos || a.id - b.id);
-  const deals = men.map(m => `<li><button class="hy-player cm-pl${cmArmed === m.id ? ' armed' : ''}${m.c === 0 ? ' ending' : ''}${cmOver === m.id ? ' over' : ''}" data-id="${m.id}"><b data-fit>${esc(hcName(m))}</b><span data-fit="wrap">${esc(hkShirtName(m.pos) + ' · ' + T_('Age {0}', m.age))}</span><small data-fit="wrap">${clubManDeal(job, m)}</small></button></li>`).join('');
-  const ending = close ? clubEnding(job).length : 0, going = close ? clubLeaving(job).length : 0;
   const L = job.last, last = L ? `<ul class="ci-rows">${clubLedgerRows(L)}</ul>` : `<p class="hy-none">${job.year > (job.from || 1) ? '–' : T_('Your first season.')}</p>`;   // none kept: a season with no money (Kids), or a club from before Club 4
   const boards = clubBoardsOf(job).map(n => `<li class="cm-board"><span>${esc(n)}</span></li>`).join('');
-  const was = $('cm-body').querySelector ? $('cm-body').querySelector('.cm-deals') : null, top0 = was ? was.scrollTop : 0;   // a tap draws the list again: it stays where it was scrolled to
-  // and so do the keyboard's place and the controller's ring, on the same player, or on the next once one is released: a Release's second
-  // press must find the row its first one armed
-  const rows = was ? [...was.querySelectorAll('.cm-pl')] : [], put = el => { const i = el ? rows.indexOf(el) : -1; return i < 0 ? null : { id:el.dataset.id, i }; }, key = put(document.activeElement), ring = put(typeof focusEl !== 'undefined' ? focusEl : null);
-  $('cm-body').innerHTML = `<div class="hy-list"><p class="lbl">${T_('Money')}</p>${top}<p class="lbl ci-h2">${T_('This Season')}</p>${now}</div>
-    <div class="hy-list"><p class="lbl cm-count">${T_('Contracts')}${ending ? ' · ' + esc(TN_(ending, '{0} Ending', '{0} Ending##contracts')) : ''}${going ? ' · ' + esc(TN_(going, '{0} Leaving', '{0} Leaving##players')) : ''}</p><p class="ci-rule cm-how" data-fit="wrap">${esc(ending ? T_('Tap a player to renew, let go or release.') : T_('Tap a player to see what a release costs.'))}</p><ul class="ci-rows cm-deals" data-scroll tabindex="0" aria-label="${T_('Contracts')}">${deals}</ul></div>
-    <div class="hy-list"><p class="lbl">${T_('Previous Season')}</p>${last}<p class="lbl ci-h2">${T_('Ad Boards')}</p><ul class="ci-rows cm-boards">${boards}</ul></div>`;
-  for (const b of $('cm-body').querySelectorAll ? $('cm-body').querySelectorAll('.cm-pl') : []) b.addEventListener('click', e => { if (!careerTapEarly(e, cmAt)) clubMoneyTap(+b.dataset.id); });
+  $('cm-body').innerHTML = `<div class="hy-list"><p class="lbl">${T_('Money')}</p>${top}<p class="lbl ci-h2">${T_('Ad Boards')}</p><ul class="ci-rows cm-boards">${boards}</ul></div>
+    <div class="hy-list"><p class="lbl">${T_('This Season')}</p>${now}</div>
+    <div class="hy-list"><p class="lbl">${T_('Previous Season')}</p>${last}</div>`;
   careerFit($('s-club-money'));
-  const list = was && $('cm-body').querySelector('.cm-deals'); if (list) list.scrollTop = top0;
-  if (list && (key || ring)) {
-    const now = [...list.querySelectorAll('.cm-pl')], find = p => p && (now.find(b => b.dataset.id === p.id) || now[Math.min(p.i, now.length - 1)]), k = find(key), r = find(ring);
-    if (k) k.focus({ preventScroll:true }); if (r) setFocus(r);
-  }
-  const at = $('cm-body').querySelector && $('cm-body').querySelector('.cm-pl.armed, .cm-pl.over'); if (at && at.scrollIntoView) at.scrollIntoView({ block:'nearest' });   // the row just tapped grew a line: whole, not cut at the list's foot
 }
-/* A tap on a contract: at the close season a run-out one's next choice; otherwise Release, armed by the first tap and done by the second. */
-function clubMoneyTap(id) {
-  const job = clubJob, m = job && hcMan(job, id); if (!m) return false;
-  cmOver = null;
-  if (m.c === 0) { const ok = clubRenewNext(job, id); if (!ok) { cmOver = id; cmWhy = clubMoneyBand(job) === 'full' && clubBill(job, true) + m.ask > clubWageCap(job) ? 'limit' : 'squad'; } cmArmed = null; hcSave(); renderClubMoney(); return ok; }
-  if (cmArmed !== id) { cmArmed = id; confirmArm(); renderClubMoney(); return false; }
-  if (confirmSoon() || clubReleaseWhy(job, m)) return false;
-  cmArmed = null;
-  const ok = clubRelease(id);
-  if (ok) menuSound('message');
-  renderClubMoney();
-  return ok;
-}
-clubTap('cm-market', () => cmAt, () => { cmArmed = null; clubMarketOpen('money'); });
-clubTap('cm-works', () => cmAt, () => { cmArmed = null; clubWorksOpen('money'); });   // staff and the ground (Club 6)
-clubTap('cm-back', () => cmAt, () => { cmArmed = null; clubHubOpen(); });   // the hub, or at the close season its screen (clubHubOpen opens it)
-/* The close season's money (Head Coach's screen, renderHcClose, src/ui-coach.js): the money, last season's result, the contracts that have
-   run out and how many of those players leave as things stand, Contracts to see them and change it, and the Market (Club 5), saying how many bids wait. Start Season says how many leave too
-   (clubGoHtml; the review of Club 4: only the contracts ending were counted, and seven players went without a word). Nothing with no money. */
+clubTap('cm-back', () => cmAt, () => clubHubOpen());   // the hub, or at the close season its screen (clubHubOpen opens it)
+/* The close season's tiles (Head Coach's screen, renderHcClose, src/ui-coach.js): the money and what last season did to it, the contracts that have
+   run out, or how many of those players leave as things stand, the Market with the bids waiting, and Staff & Ground. Start Season says how many
+   leave too (clubGoHtml; the review of Club 4: only the contracts ending were counted, and seven players went without a word). Nothing with no money. */
 function clubCloseHtml(job) {
   if (!clubHasMoney(job)) return '';
   clubDealsReady(job);
-  const L = job.last, n = clubEnding(job).length, going = clubLeaving(job).length, bids = clubBids(job).length;
-  return `<div class="hy-list cm-close"><ul class="ci-rows"><li class="cm-funds${job.funds < 0 ? ' red' : ''}"><span data-fit>${T_('Money')}</span><b data-fit>${clubCoin(job.funds)}</b></li>`
-    + (L ? `<li><span data-fit>${T_('Previous Season')}</span><b data-fit>${clubCoin(clubLedgerNet(L), clubMoneySigned(clubLedgerNet(L)))}</b></li>` : '')
-    + (going ? `<li class="cm-going"><span data-fit>${esc(TN_(n, '{0} Ending', '{0} Ending##contracts'))}</span><b data-fit>${esc(TN_(going, '{0} Leaving', '{0} Leaving##players'))}</b></li></ul>` : `<li><span data-fit>${T_('Contracts Ending')}</span><b data-fit>${n}</b></li></ul>`) + `<div class="cm-btns"><button class="btn" id="hy-market">${T_('Market')}${bids ? `<span class="hsub">${esc(TN_(bids, '{0} Bid', '{0} Bids##for your players'))}</span>` : ''}</button><button class="btn" id="hy-money">${T_('Contracts')}</button><button class="btn" id="hy-works">${T_('Staff & Ground')}</button></div></div>`;
+  return `<div class="hy-list cm-close">${clubDeskHtml(job, 'hy')}</div>`;
 }
 /* What Start Season does to the squad, under its words: how many leave. '' with nobody leaving, or no money. */
 function clubGoHtml(job) {
@@ -500,9 +457,7 @@ function clubGoHtml(job) {
   return say.length ? `<span class="hsub">${esc(say.join(' · '))}</span>` : '';
 }
 function clubCloseWire() {
-  const b = $('hy-money'); if (b) b.addEventListener('click', e => { if (!careerTapEarly(e, hkCloseAt)) clubMoneyShow('close'); });
-  const w = $('hy-works'); if (w) w.addEventListener('click', e => { if (!careerTapEarly(e, hkCloseAt)) clubWorksOpen('close'); });   // Club 6
-  const k = $('hy-market'); if (k) k.addEventListener('click', e => { if (!careerTapEarly(e, hkCloseAt)) clubMarketOpen(); });
+  const D = $('hy-body') && $('hy-body').querySelector ? $('hy-body').querySelector('.cb-desk') : null; if (D) D.addEventListener('click', clubDeskTap(() => hkCloseAt));
 }
 
 /* Escape is Back on club mode's own screens and on Head Coach's screens (a club's and a nation's), as a controller's B is (navBack): the one
