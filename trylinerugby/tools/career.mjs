@@ -996,7 +996,7 @@ C.setCups(false);                                    // no cups unless a section
   cr.cat = 'men'; skillsTo(cr, 50);
   C.advance(); C.open();
   const body = $('ce-body').innerHTML;
-  ok(shown() === 's-career-end' && $('ce-title').textContent === 'Transfer Window' && $('ce-line').textContent === 'Overall ' + C.overall(cr.skills) && $('ce-act').innerHTML === '', 'the transfer window: its title and his overall');
+  ok(shown() === 's-career-end' && $('ce-title').textContent === 'Transfer Window' && $('ce-line').textContent === 'Overall ' + C.overall(cr.skills) + ' · Pick Your Club for Year 2' && $('ce-act').innerHTML === '', 'the transfer window: its title, his overall and what to do');
   ok(cr.offers.every(id => body.includes(`data-sign="${id}"`)) && (body.match(/class="team cr-offer"/g) || []).length === cr.offers.length && /class="team cr-offer stay" data-sign="">[\s\S]*?>Stay</.test(body) && body.includes(`style="--n:${cr.offers.length + 1}"`), 'each offer a club\'s card, and his own club\'s to Stay, in equal parts');
   ok(cr.offers.every(id => { const t = X.NATIONAL.flat().find(o => o.id === id); return body.includes('>' + t.name + '<') && body.includes(`>${X.overallOf(t)}<`); }), 'each with its name and rating');
   ok(/'s-career-end':\(\) => \$\('ce-go'\) \|\| \$\('ce-body'\)\.querySelector\('\.stay'\)/.test(src), 'a controller\'s first press in the window lands on Stay');
@@ -1169,6 +1169,23 @@ async function browserChecks() {
         return { card, hub:!$('s-career').hidden && !T.drills.state() };
       });
       ok(pressed.card && pressed.hub, `${kind}: a game pressed with the ring opens its card under Training with Back to Career, and Back to Career returns to the hub (${JSON.stringify(pressed)})`);
+      // the Table: Back to Career beside its title, on the screen as it opens (25 Dec 2026: it was under the table, off the bottom)
+      const table = await page.evaluate(() => { const $ = id => document.getElementById(id); $('cr-table').click(); const r = $('cl-back').getBoundingClientRect(); const o = { top:Math.round(r.top), bottom:Math.round(r.bottom), h:r.height }; $('cl-back').click(); return { ...o, hub:!$('s-career').hidden }; });
+      ok(table.top >= 0 && table.bottom <= 80 && table.h >= 44 && table.hub, `${kind}: the Table opens with Back to Career beside its title, on screen, and it goes back (${JSON.stringify(table)})`);
+      // the transfer window: a new club takes two taps, moving to another offer starts again, Stay one
+      const move = [];
+      for (const how of ['sign', 'stay']) {
+        await page.evaluate(() => {
+          const T = window.__tryline, C = T.career, X = T.teams;
+          const cr = C.create({ name:'Sam', pos:'B', num:7, club:X.CLUBS[3] }); cr.season = null; cr.phase = 'transfer'; cr.offers = X.NATIONAL[0].slice(0, 2).map(t => t.id); C.set(cr); C.open();
+        });
+        await page.waitForTimeout(700);                       // the hold on a card just shown (careerHeld)
+        const at = () => page.evaluate(() => { const c = window.__tryline.career.get(); return { year:c.year, club:c.club.id, words:[...document.querySelectorAll('#ce-body .lbl')].map(e => e.textContent) }; });
+        const cards = page.locator('#ce-body [data-sign]');
+        if (how === 'stay') { await cards.nth(2).click(); move.push(await at()); continue; }
+        await cards.nth(0).click(); await page.waitForTimeout(700); await cards.nth(1).click(); move.push(await at()); await page.waitForTimeout(700); await cards.nth(1).click(); move.push(await at());
+      }
+      ok(move[0].year === 1 && move[0].words[1] === 'Tap Again to Sign' && move[0].words[0] !== move[0].words[1] && move[1].year === 2 && move[1].club !== move[2].club && move[2].year === 2, `${kind}: a move takes a second tap on the same club, and Stay one (${JSON.stringify(move.map(m => [m.year, m.club, m.words[1]]))})`);
       await page.evaluate(() => { const T = window.__tryline; T.career.set(null); document.body.classList.remove('desk'); });
       ok(!errors.length, `${kind}: no page errors (${errors.join('; ')})`);
       await ctx.close();

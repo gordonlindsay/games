@@ -47154,16 +47154,16 @@ const DEMO_PILOT = {
       const ahead = them.x > me.x;
       if (T.lunge && !D.n.side) D.n.side = me.y >= K.cam[1] ? -1 : 1;   // towards the middle, where there is room
       if (!ahead) D.n.side = 0;
-      if (T.lunge || (D.n.side && T.rest > 0)) { D.slow = true; D.go(0.45, D.n.side*0.9); D.step(T_('Keep##keep your tags'), demoMove(T_('Press {0} to change direction as they go for you.', drillKey('m')), T_('Push the stick to change direction as they go for you.'))); }
-      else if (ahead) { D.go(1, 0); D.step(T_('Keep##keep your tags'), T_('Run at them. Wait for them to go.')); }
-      else { D.go(1, 0); D.step(T_('Keep##keep your tags'), T_('They went past. Run for the line.')); }
+      if (T.lunge || (D.n.side && T.rest > 0)) { D.slow = true; D.go(0.45, D.n.side*0.9); D.step(T_('Keep Your Tags'), demoMove(T_('Press {0} to change direction as they go for you.', drillKey('m')), T_('Push the stick to change direction as they go for you.'))); }
+      else if (ahead) { D.go(1, 0); D.step(T_('Keep Your Tags'), T_('Run at them. Wait for them to go.')); }
+      else { D.go(1, 0); D.step(T_('Keep Your Tags'), T_('They went past. Run for the line.')); }
       return;
     }
     const side = me.y >= them.y ? 1 : -1, tx = them.x + them.vx*0.35, ty = them.y + them.vy*0.35 + side*1.15, dx = tx - me.x, dy = ty - me.y, m = hyp(dx, dy) || 1;   // to a spot at their hip
     if (m > 0.2) D.go(dx/m*Math.min(1, m/0.8), dy/m*Math.min(1, m/0.8));
-    D.step(T_('Pull##pull the tag'), T_('Go for a hip, not the front.'));
+    D.step(T_('Pull the Tag'), T_('Go for a hip, not the front.'));
     if (dist(me, them) < 5) D.slow = true;
-    if (tagCanPull(T)) { D.mark('pull'); D.step(T_('Pull##pull the tag'), T_('Tap {0} to take the tag.', demoName(K_('Pull Tag'), 'a'))); D.tap('a'); }
+    if (tagCanPull(T)) { D.mark('pull'); D.step(T_('Pull the Tag'), T_('Tap {0} to take the tag.', demoName(K_('Pull Tag'), 'a'))); D.tap('a'); }
   },
   back(D) {                                                // one good rep, each part named
     const T = practice.back, K = DRILL_BACK, s = T.stage;
@@ -48713,10 +48713,20 @@ function renderCareerMove() {
   $('ce-shirt').innerHTML = careerShirt(team, cr.num, 'big');
   $('ce-eyebrow').textContent = careerEyebrow(cr);
   $('ce-title').textContent = T_('Transfer Window'); $('ce-title').classList.remove('gold');
-  $('ce-line').textContent = T_('Overall {0}', careerOverall(cr.skills));
+  $('ce-line').textContent = T_('Overall {0}', careerOverall(cr.skills)) + ' · ' + T_('Pick Your Club for Year {0}', cr.year + 1);
   const offers = (cr.offers || []).map(careerClubById).filter(Boolean);
   body.innerHTML = `<div class="cr-offers" style="--n:${offers.length + 1}">${offers.map(t => careerOfferHtml(catSide(t, cat), t.id, T_(careerLeagueName(careerListOf(t).key)))).join('')}${careerOfferHtml(team, '', T_('Stay'))}</div>`;
-  for (const b of body.querySelectorAll('[data-sign]')) b.addEventListener('click', e => { if (!careerHeld(e)) careerOpen(careerSign(b.dataset.sign)); });
+  let armed = null;                                  // the offer tapped once: a new club takes a second tap, as Start New Career does (there is no way back from it). Stay is one tap
+  for (const b of body.querySelectorAll('[data-sign]')) b.addEventListener('click', e => {
+    if (careerHeld(e)) return;
+    if (b.dataset.sign && armed !== b) {
+      if (armed) { armed.classList.remove('ask'); armed.lastElementChild.textContent = armed.dataset.lbl; }
+      armed = b; b.classList.add('ask'); b.dataset.lbl = b.lastElementChild.textContent; b.lastElementChild.textContent = T_('Tap Again to Sign'); confirmArm();
+      return;
+    }
+    if (b.dataset.sign && confirmSoon()) return;
+    careerOpen(careerSign(b.dataset.sign));
+  });
   $('ce-act').innerHTML = '';
 }
 /* Start New Career wipes the career and its trophies, so it takes a second tap, as Start Fresh does. */

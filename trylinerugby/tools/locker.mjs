@@ -771,6 +771,24 @@ async function browserChecks() {
       });
       ok(tabs.every(r => r.fits), `${w}x${h}: every tab of the Locker fits without a scroll, nothing, some or everything earned`);
       ok(tabs.every(r => !r.small && !r.clipped), `${w}x${h}: every control at least 44px, and no label cut off`);
+      // the words under a ball, a pair of boots and a Legend stay inside their tile, whole, here and on the smallest phone (25 Dec 2026: Sharpshooter and On Fire Twice ran out at every size)
+      for (const [vw, vh] of [[w, h], [568, 320]]) {
+        await page.setViewportSize({ width:vw, height:vh });
+        const out = await page.evaluate(() => {
+          const L = window.__tryline.locker, bad = [], all = { n:Object.fromEntries(['hat', 'sharp', 'hit', 'clean', 'golden', 'comeback', 'drop', 'fire', 'champ', 'silver', 'callup'].map(k => [k, 12])), drills:window.__tryline.drills.DRILLS.map(d => d.id) };
+          for (const [v, t] of [[null, 1], [null, 2], [all, 3]]) {
+            L.set(L.clean(v)); L.open(t);
+            for (const e of document.querySelectorAll('#lk-body .lk-iname, #lk-body .lk-why, #lk-body .lk-nat')) {
+              const g = document.createRange(); g.selectNodeContents(e);
+              const r = g.getBoundingClientRect(), q = e.closest('.lk-item, .lk-leg').getBoundingClientRect();
+              if (r.left < q.left + 1 || r.right > q.right - 1 || e.scrollWidth > e.clientWidth + 1) bad.push(e.textContent);
+            }
+          }
+          return bad;
+        });
+        ok(!out.length, `${vw}x${vh}: every word under a ball, a pair of boots and a Legend is inside its tile (${[...new Set(out)].join(', ') || 'all'})`);
+      }
+      await page.setViewportSize({ width:w, height:h });
       // a Super Fan in the app: the Medals tab with the trophy and Join the Supporters' Wall still fits, nothing, some or everything earned;
       // the Supporters' Wall card fits at both its steps; the Grown-Ups panel with it fits; the Trophy Cabinet shows the trophy first
       const fan = await page.evaluate(async () => {

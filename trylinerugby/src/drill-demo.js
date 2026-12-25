@@ -259,16 +259,16 @@ const DEMO_PILOT = {
       const ahead = them.x > me.x;
       if (T.lunge && !D.n.side) D.n.side = me.y >= K.cam[1] ? -1 : 1;   // towards the middle, where there is room
       if (!ahead) D.n.side = 0;
-      if (T.lunge || (D.n.side && T.rest > 0)) { D.slow = true; D.go(0.45, D.n.side*0.9); D.step(T_('Keep##keep your tags'), demoMove(T_('Press {0} to change direction as they go for you.', drillKey('m')), T_('Push the stick to change direction as they go for you.'))); }
-      else if (ahead) { D.go(1, 0); D.step(T_('Keep##keep your tags'), T_('Run at them. Wait for them to go.')); }
-      else { D.go(1, 0); D.step(T_('Keep##keep your tags'), T_('They went past. Run for the line.')); }
+      if (T.lunge || (D.n.side && T.rest > 0)) { D.slow = true; D.go(0.45, D.n.side*0.9); D.step(T_('Keep Your Tags'), demoMove(T_('Press {0} to change direction as they go for you.', drillKey('m')), T_('Push the stick to change direction as they go for you.'))); }
+      else if (ahead) { D.go(1, 0); D.step(T_('Keep Your Tags'), T_('Run at them. Wait for them to go.')); }
+      else { D.go(1, 0); D.step(T_('Keep Your Tags'), T_('They went past. Run for the line.')); }
       return;
     }
     const side = me.y >= them.y ? 1 : -1, tx = them.x + them.vx*0.35, ty = them.y + them.vy*0.35 + side*1.15, dx = tx - me.x, dy = ty - me.y, m = hyp(dx, dy) || 1;   // to a spot at their hip
     if (m > 0.2) D.go(dx/m*Math.min(1, m/0.8), dy/m*Math.min(1, m/0.8));
-    D.step(T_('Pull##pull the tag'), T_('Go for a hip, not the front.'));
+    D.step(T_('Pull the Tag'), T_('Go for a hip, not the front.'));
     if (dist(me, them) < 5) D.slow = true;
-    if (tagCanPull(T)) { D.mark('pull'); D.step(T_('Pull##pull the tag'), T_('Tap {0} to take the tag.', demoName(K_('Pull Tag'), 'a'))); D.tap('a'); }
+    if (tagCanPull(T)) { D.mark('pull'); D.step(T_('Pull the Tag'), T_('Tap {0} to take the tag.', demoName(K_('Pull Tag'), 'a'))); D.tap('a'); }
   },
   back(D) {                                                // one good rep, each part named
     const T = practice.back, K = DRILL_BACK, s = T.stage;

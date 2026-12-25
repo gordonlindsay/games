@@ -460,10 +460,20 @@ function renderCareerMove() {
   $('ce-shirt').innerHTML = careerShirt(team, cr.num, 'big');
   $('ce-eyebrow').textContent = careerEyebrow(cr);
   $('ce-title').textContent = T_('Transfer Window'); $('ce-title').classList.remove('gold');
-  $('ce-line').textContent = T_('Overall {0}', careerOverall(cr.skills));
+  $('ce-line').textContent = T_('Overall {0}', careerOverall(cr.skills)) + ' · ' + T_('Pick Your Club for Year {0}', cr.year + 1);
   const offers = (cr.offers || []).map(careerClubById).filter(Boolean);
   body.innerHTML = `<div class="cr-offers" style="--n:${offers.length + 1}">${offers.map(t => careerOfferHtml(catSide(t, cat), t.id, T_(careerLeagueName(careerListOf(t).key)))).join('')}${careerOfferHtml(team, '', T_('Stay'))}</div>`;
-  for (const b of body.querySelectorAll('[data-sign]')) b.addEventListener('click', e => { if (!careerHeld(e)) careerOpen(careerSign(b.dataset.sign)); });
+  let armed = null;                                  // the offer tapped once: a new club takes a second tap, as Start New Career does (there is no way back from it). Stay is one tap
+  for (const b of body.querySelectorAll('[data-sign]')) b.addEventListener('click', e => {
+    if (careerHeld(e)) return;
+    if (b.dataset.sign && armed !== b) {
+      if (armed) { armed.classList.remove('ask'); armed.lastElementChild.textContent = armed.dataset.lbl; }
+      armed = b; b.classList.add('ask'); b.dataset.lbl = b.lastElementChild.textContent; b.lastElementChild.textContent = T_('Tap Again to Sign'); confirmArm();
+      return;
+    }
+    if (b.dataset.sign && confirmSoon()) return;
+    careerOpen(careerSign(b.dataset.sign));
+  });
   $('ce-act').innerHTML = '';
 }
 /* Start New Career wipes the career and its trophies, so it takes a second tap, as Start Fresh does. */
