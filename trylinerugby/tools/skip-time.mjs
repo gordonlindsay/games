@@ -8,6 +8,10 @@
 //      taken off the score, no half-time screen, no reel by itself, and hands the match back as it was
 //   4. full time is recorded as a played match is: the Championship's round, the cup, the career's fixture, the Test
 //   5. nothing personal from the computer's play: records, medals, your career player's deeds and the Kids level, and what you had done kept
+//   6. in Chromium (TRYLINE_PLAYWRIGHT=1), at 844x390, 667x375 and 568x320 in five languages, by taps and the game's own loop: the pause card
+//      whole with nothing scrolling, before and after it is asked, Skip and Quit equal halves of 44px or more; your own try replayed with
+//      its Skip button inside the screen, then the conversion; half time's reel, a double tap on Skip not pressing Second Half; then
+//      Skip to Full Time to the full-time screen. SHOTS=<dir> keeps the pictures
 // node tools/skip-time.mjs       (SEED=7 unless set; VERBOSE=1 lists every check)
 process.env.SEED ??= '7';
 const { T, reseed, bot } = await import('./harness.mjs');
@@ -94,7 +98,7 @@ for (const [name, go] of Object.entries(from)) {
 {
   const L = T.locker, A = T.awards, wipe = () => { L.set(L.fresh()); A.read(null); }, n = id => L.count(id);
   wipe(); S.finished = 3; begin(80); skip(); run(); const m = M(), mine = A.values();
-  ok(m.tries[0] + m.tries[1] > 0 && !Object.keys(mine).length && L.FEATS.every(f => !n(f.id)), `skipped at the kick-off (${m.score.join('-')}): no record and no medal`);
+  ok(m.score[0] + m.score[1] > 0 && !Object.keys(mine).length && L.FEATS.every(f => !n(f.id)), `skipped at the kick-off (${m.score.join('-')}): no record and no medal`);
   ok(S.finished === 3, 'and not a match finished for the Your Ball sign'); D.exitMatch();
   wipe(); begin(81); Object.assign(M(), { tries:[3, 0], score:[15, 0] }); M().longestRun = 40; M().stats.tk.made[0] = 6; skip(); run();
   ok(n('hat') === 1 && A.values().tries === 3 && A.values().carry === 40 && A.values().tackles === 6, 'what you had done by then counts: the hat-trick, the tries, the run and the tackles'); ok(!n('clean') && !n('comeback') && !n('golden'), 'and nothing that needed the result'); D.exitMatch();
@@ -102,5 +106,36 @@ for (const [name, go] of Object.entries(from)) {
   wipe(); begin(83); M().score = [0, 20]; skip(); ok(L.event('euro') === false, 'and not when the computer had to win it'); run(); D.exitMatch(); wipe();
   S.kids = true; S.diff = 0; S.kidsR = 0.4; begin(84); M().score = [40, 0]; skip(); run(); ok(S.kidsR === 0.4, 'the Kids level stays where it was'); D.exitMatch(); S.kids = false; S.diff = 1;
 }
+await (async () => {
+  if (process.env.TRYLINE_PLAYWRIGHT !== '1' || process.env.NO_BROWSER) { console.log('skip the browser checks (TRYLINE_PLAYWRIGHT=1 runs them)'); return; }
+  const [{ createRequire }, fs, http, path, { fileURLToPath }] = await Promise.all([import('node:module'), import('node:fs'), import('node:http'), import('node:path'), import('node:url')]);
+  let chrome = null; try { chrome = createRequire(import.meta.url)('playwright').chromium; } catch (e) { console.log('skip the browser checks: Playwright is not installed'); return; }
+  const dir = fileURLToPath(new URL('../', import.meta.url)), TYPES = { '.html':'text/html; charset=utf-8', '.js':'text/javascript', '.css':'text/css', '.woff2':'font/woff2', '.json':'application/json', '.webp':'image/webp', '.png':'image/png', '.svg':'image/svg+xml' };
+  const server = http.createServer((req, res) => { const file = path.resolve(dir, decodeURIComponent(new URL(req.url, 'http://x').pathname).replace(/^\/+/, '') || 'index.html'); if (!file.startsWith(dir) || !fs.existsSync(file)) { res.writeHead(404); res.end(); return; } res.writeHead(200, { 'content-type':TYPES[path.extname(file)] || 'application/octet-stream' }); res.end(fs.readFileSync(file)); });
+  await new Promise(r => server.listen(0, '127.0.0.1', r)); const browser = await chrome.launch(), url = `http://127.0.0.1:${server.address().port}/index.html`;
+  for (const [w, h, langs] of [[844, 390, ['en']], [667, 375, ['fr', 'es']], [568, 320, ['fr', 'it', 'ja', 'en']]]) for (const lang of langs) {
+    const at = `${w}x${h} ${lang}: `, ctx = await browser.newContext({ viewport:{ width:w, height:h }, isMobile:true, hasTouch:true, serviceWorkers:'block' }), page = await ctx.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message));
+    const shot = async n => { if (process.env.SHOTS) await page.screenshot({ path:path.join(process.env.SHOTS, `skip-${n}-${w}-${lang}.png`) }); }, wait = ms => page.waitForTimeout(ms), till = f => page.waitForFunction(f, null, { timeout:60000 });
+    await page.goto(url, { waitUntil:'load' }); await page.evaluate(() => document.fonts.ready);
+    await page.evaluate(l => { const T = __tryline; T.lang.set(l); T.lang.page(); Object.assign(T.debug.settings(), { sound:false, commentary:false, played:9, finished:9, diff:1, kids:false, coach:false, hints:false, half:0, tut:T.debug.TUT_IDS.slice() }); T.debug.startMatch(0, 1, false); T.matchday.skip(); }, lang);
+    const score = team => page.evaluate(team => { const T = __tryline, m = T.M, dir = team ? -1 : 1, fin = team ? 9.6 : 110.4, c = m.players[team*7 + 3]; Object.assign(m, { phase:'play', set:null, cut:null, contact:null }); m.players.forEach((q, i) => { if (q !== c) Object.assign(q, { x:fin - dir*(12 + 3*(i%7)), y:8 + 8*(i%7), vx:0, vy:0, down:0, bind:null }); });
+      Object.assign(c, { y:team ? 10 : 50, vx:8*dir, vy:0, fx:dir, fy:0, down:0, bind:null }); Object.assign(m.ball, { state:'held', carrier:c, y:c.y, z:0, f:null }); T.matchday.state().rolling = null; for (let i = 230; i >= 1; i--) { m.stepN++; c.x = m.ball.x = fin - 8*dir*i/60; T.matchday.record(1/60); } c.x = m.ball.x = fin; T.arcade.scoreTry(c); }, team);
+    const box = id => page.evaluate(id => { const e = document.getElementById(id), r = e.getBoundingClientRect(); return { x:r.left, y:r.top, w:r.width, h:r.height, b:r.bottom, cut:e.scrollWidth > e.clientWidth + 1, size:parseFloat(getComputedStyle(e.querySelector('.hsub') || e).fontSize) }; }, id);
+    await score(0); await till(() => __tryline.matchday.watching()); await wait(600); await shot('try'); let b = await box('md-replay-close');
+    ok(b.w >= 44 && b.h >= 44 && b.y >= 0 && b.b <= h && !b.cut, at + 'your try replayed at once, its Skip a real button on the screen');
+    await page.tap('#md-replay-close'); await till(() => __tryline.M.cut?.kind === 'goal'); ok(true, at + 'then the conversion');
+    await page.tap('#b-pause'); await wait(150);
+    for (const asked of [false, true]) { if (asked) { await page.tap('#pz-skip'); await wait(100); } const s = await box('pz-skip'), q = await box('pz-quit'), over = await page.evaluate(() => { const m = document.getElementById('m-pause'); return m.scrollHeight - m.clientHeight; });
+      await shot(asked ? 'asked' : 'pause'); ok(over <= 0 && Math.abs(s.w - q.w) < 1 && Math.abs(s.h - q.h) < 1 && s.h >= 43.9 && !s.cut && !q.cut && s.size >= 11, at + (asked ? 'asked' : 'the pause card') + `: Skip and Quit equal halves, nothing scrolls (${s.w.toFixed(0)}x${s.h.toFixed(0)}, ${over})`); }
+    await page.tap('#pz-resume'); await score(1); await page.evaluate(() => { const m = __tryline.M; Object.assign(m, { phase:'play', set:null, cut:null }); __tryline.arcade.endHalf(); });
+    await till(() => __tryline.matchday.watching()); await wait(700); await shot('half'); b = await box('md-replay-close');
+    for (let i = 0; i < 2; i++) await page.touchscreen.tap(b.x + b.w/2, b.y + b.h/2); await wait(250);
+    ok(await page.evaluate(() => !__tryline.matchday.watching() && __tryline.M.phase === 'break' && document.getElementById('br-go').checkVisibility()), at + 'half time: Skip ends the reel, and a double tap on it is not Second Half');
+    await wait(800); await page.tap('#br-go'); await wait(200); await page.tap('#b-pause'); await wait(100); await page.tap('#pz-skip'); await wait(700); await page.tap('#pz-skip'); await wait(60); const card = await page.evaluate(() => document.getElementById('m-skip').checkVisibility()); await shot('on');
+    await till(() => __tryline.M.over && document.getElementById('m-break').checkVisibility()); await wait(150); await shot('full');
+    ok(card && await page.evaluate(() => !__tryline.matchday.watching() && document.getElementById('br-go').checkVisibility() && !document.getElementById('br-reel').hidden), at + 'Skip to Full Time: the card, then the full-time screen with the reel left to its button'); ok(!errors.length, at + 'no errors ' + errors.join(' ')); await ctx.close();
+  }
+  await browser.close(); server.close();
+})();
 console.log(`Skip to Full Time: ${passed} checks${failed ? ', ' + failed + ' FAILED' : ', all passed'}.`);
 process.exit(failed ? 1 : 0);

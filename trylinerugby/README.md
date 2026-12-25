@@ -843,6 +843,17 @@ Those are clock time only (the clock stops for a try and a close-up). A Kids hal
 
 **What to do.** `Your Ball`, `Stop Them` or `Get the Ball` with a shape under the clock (`statusOf`, `BALL_STATUS`, in the scorebug's own column), for the first `STATUS_MATCHES` (5) finished one-player matches, counted in `settings.finished`, and always at the Kids level. A pass in the air is still its side's; a kick is `Get the Ball`. Hidden in Two Player, the demo, drills and every close-up, and with Match Help off, except at the Kids level. It sits fine on Top, so it stays there too.
 
+## Replays, highlights and Skip to Full Time (25 Dec 2026)
+
+The owner, after playing: "when scoring a try, that should play the replay there and then, with the option to skip the replay, not just the highlights reel, which is not obvious at the end of the half. So I think actually at the end of half, end of game, it should automatically just play the highlights and again give the option to skip"; on which tries, "My tries in games all tries at half time and full time"; and "in the pause menu you should be able to skip ahead there as well. So for example, I'm playing, okay, I'm well ahead, let's just skip the rest of the game, whatever the result is, and continue."
+
+- **Your try, at once** (`dayTryDue`, `src/ui-replay.js`; `DAY_SHOW`). A little over a second after the try is given, before its conversion: the world holds, the same replay as at a break plays for at most five seconds, and Skip, a button at the foot of the screen, Enter, Space, Escape, P, or a controller's A, B or Start takes you to the kick. A key or a controller's button in its first 0.4 seconds is one still being pressed from the play and does nothing; so does a tap anywhere but the button. In Two Player each player's tries. Never the computer's, never in Skill Games, the demo or AI v AI. A pause ends it.
+- **The highlights, by themselves** (`dayReelPlay`). At half time every try of both sides so far, and at full time every try of the match, first half included, since he asked for all of them; then the half-time or full-time screen as before, and the result called as it comes up. Skip ends the lot. No tries: straight to the screen. The reel's own buttons on the screen stay, and also have the goals and cover tackles.
+- **The reel keeps every filmed try** (`DAY_REEL`: up to 24, about 30 KB each, then the oldest goes) and the best three others. It kept the best four of any kind before. A try with under half a second of open play before it (from a maul, a pushover scrum, a pick-up on the line) has no film, so no replay.
+- **Skip to Full Time** (`src/skip-time.js`), beside Quit Match on the pause card of every match against the computer: Quick Match, the Championship, the cups, a career, a Head Coach Test and a club's game you are playing. Never in Two Player, Skill Games or with a tutorial card up. The first tap asks, with the score now and The Result Stands; the second plays the rest out in the match's own engine, both sides run by the computer on the same terms, a slice of each frame, with a card showing the score and the clock as they go. A close-up open at the time is settled as the computer settles its own. Full time is recorded exactly as a match played (`finishMatch`), then its screen comes up; the reel, with the tries of the skipped part too, waits for its button.
+- **Nothing personal from the computer's play.** What you had done yourself by the skip counts: a hat-trick already scored is a hat-trick, and your longest run, tries and tackles are the ones you made. Nothing after it does: no records, medals, career player's tries, tackles, goals, passes or metres, or the skills they earn. The medals and hidden achievements that need the result (Clean Sheet, Comeback, the Golden Try, 0-0, 7-7) are not given. A competition's medal is given only if you were ahead when you skipped. The Kids level does not move. My Team's record does, as the result stands.
+- **Checked** by `node tools/skip-time.mjs` and `node tools/try-replay.mjs`.
+
 ## Behind views (trial, 2026-11-08)
 
 **Camera** is a row in the home's Settings and on the pause card (Top | Low | Mid | High), as main placed it; PR #14's icon buttons beside the logo and its clock button for Half Length are not in the merged game, and Half Length stays a Settings row. Paused, a change takes effect in that match; in a close-up the card says the camera changes after it (`pz-cam-note`). It isn't on the pause card in Two Player or a drill, where it doesn't apply. Mid is the default for a new game or a save with no camera in it (PR #14). A save holding Low, Mid or High keeps it. A save holding Top keeps it only if the camera row chose it (`settings.camPick`): one build wrote Top into every save as its default, so a Top nobody chose opens on Mid. Two Player and the drills stay on Top, and a drill has its own view (The Training Ground's look). The behind views look along your team's run with a fixed height and tilt: only depth and a little lateral follow move, with no yaw, roll, bob or shake. Up on the stick is always toward the opposition's line and right is always screen right, for either team.
@@ -1200,6 +1211,7 @@ The source files are **shared-closure sections, not independent ES modules**. Ea
 | `src/maul.js`, `src/render-maul.js` | The maul: the call, the close-up's drive, the maul driven in the world with nobody in it, and its close-up's drawing |
 | `src/knock.js` | The knock-on levers (`KNOCK`, read through `knockLv`): the unforced base, the interception's term, the Big Hit's spill yours only, the Knock-On tag |
 | `src/calls.js` | The possession calls and the interception rules (`CALLS`, read through `callsLv`): the call over the new carrier, its flash, sound and beat, On Fire after its moment's banner, the Line Break held after a turnover, nobody intercepting out of the passer's hands, nobody down, retiring or offside playing the ball |
+| `src/skip-time.js` | Skip to Full Time on the pause card: where it is offered, the close-up settled, the rest of the match played out in slices, and what is kept from your own part of it |
 | `src/chase.js` | The kick chase (`CHASE`, read through `chaseLv`): an open-play kick's onside chasers quicker for 1.5s, the catching side reacting at once (pace alone, the owner's choice; its late start kept, idle at react 0) |
 | `src/championship.js` | Fixtures, results, standings and title race |
 | `src/cups.js`, `src/ui-cups.js` | Silverware: the European Cup, World Cup, Home Nations Tour and Triple Crown, their screens and the Trophy Cabinet's kinds |
@@ -2624,6 +2636,9 @@ the ball kept 19 and 13 times in 150 (19 and 12 before). Offload is 0 here: the 
 the offload is yours to press. The calls are 6 to 9 a match where you play (2-minute halves), about two a minute of play, counted
 apart from the tags (`call_*`, not `tag_*`), so the contact census's tag stream is as it was.
 
+**About half as many interceptions (25 Dec 2026).** The owner, after a game: "There's quite a lot of interceptions in the game I just played." `PICKS` (src/calls.js) times every man's chance to pick a pass off: by 0.52 for a person's side and 0.42 for the computer's, at every level, Kids to International, cups, club and nation matches, Two Player and AI v AI. So the levels keep their order, and `cpuIntercept` in the tables above is still each level's number before the cut. A person's side keeps a little more because it picks off twice what the computer does: with the same 0.45 for both it lost more than it gave back, and the computer scored more. Not cut: Block, whose Intercepted is your own timing in the close-up, and Skill Games. It draws nothing, so PICKS off (`PICKS='{"on":false}'`) plays draw for draw as before it, which is how every older pin still holds.
+
+PICKS_TABLE
 ### Kicking and the chase
 
 The owner, 2026-11-13: "When kicking and chasing down the ball as an attacker, they should have a boost as they have caught
@@ -3064,6 +3079,10 @@ a charger.
     out of the hands, nobody down, retiring or offside playing the ball, Kids and Minis without the beat, AI v AI and the
     demo silent, reduced motion, CALLS off (with the kick chase off) drawing exactly as b4a25d5, both on as the game ships,
     and screenshots of each call in Chromium. `--balance` measures the tables in Possession calls.
+  - **`node tools/skip-time.mjs`:** Skip to Full Time (25 Dec 2026), in the default gate: where it is offered, asked once,
+    from every close-up to full time by the engine, recorded as played, nothing personal from the computer's play, and the
+    pause card, the try's replay and half time's reel in Chromium at three phone sizes and five languages. The replays that
+    start by themselves are checked in `node tools/try-replay.mjs`, the cut in interceptions in `node tools/calls.mjs` (6b).
   - **`node tools/chase.mjs`:** the kick chase (2026-11-13), in the default gate: the gate (open-play kicks by either side,
     never a restart, a drop goal or a charge-down), the onside chasers, the pace and its easing and end, the catching side
     at once as it ships (a build without the late start plays the same, draw for draw) and late only when tuned, never your
