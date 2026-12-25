@@ -19277,12 +19277,15 @@ function runGesture(t) {                                   // one human side, on
   const carrying = M.phase === 'play' && !!c && b.state === 'held' && b.carrier === c && !c.bind && !inp.aDown && !inp.bDown && !S.charging;
   if (!carrying) { G.who = null; return; }
   const d = dirOf(t), fresh = G.who !== c || G.n !== M.stepN - 1, tn = stickTurn(inp.seat), turn = p => (tn ? { x:-p.y*tn, y:p.x*tn } : p);
-  G.touch = !inp.keys.size && (inp.stickId != null || !!(pk && pk.at && G.thumb && G.thumb.no === inp.grabs));   // a thumb lifted since the last step still made its last movement
-  const j = inp.world(), stick = !inp.keys.size && !G.touch;
-  if (G.thumb && inp.stickId == null && !G.touch) runLift(G);
+  const thumb = !inp.keys.size && (inp.stickId != null || !!(pk && pk.at && G.thumb && G.thumb.no === inp.grabs));   // a thumb lifted since the last step still made its last movement
+  /* (25 Dec 2026) A finger or a palm left on the glass took the reading for as long as it lay there, so a controller steered him and none of its
+     moves came. The thumb has its own two readers (runThumb), so with a finger down G reads the pad's stick beside them, and nothing of the
+     finger's: what a finger does is read as it was, and G goes on from the same push when it lifts */
+  const j = inp.world(), stick = !inp.keys.size, p = thumb && !inp.padStick ? { x:0, y:0 } : j;
+  if (G.thumb && inp.stickId == null && !thumb) runLift(G);
   if (fresh) {                                             // a new carry: whatever is already pushed or held is where he starts from, never a tap
     G.who = c; pk = null; G.last = G.cur = G.via = G.past = null; G.V.length = 0; G.keys = new Set(inp.keys);
-    if (stick) runFeed(G, j.x*d, j.y*d);
+    if (stick) runFeed(G, p.x*d, p.y*d);
     if (G.cur) G.cur.used = true;
   }
   G.n = M.stepN;
@@ -19290,11 +19293,11 @@ function runGesture(t) {                                   // one human side, on
   let pair = null;
   for (const code of G.keys) if (!inp.keys.has(code)) { G.keys.delete(code); if (G.cur && G.cur.code === code) runEnd(G); }
   for (const code of inp.keys) if (!G.keys.has(code)) { G.keys.add(code); const dir = runKeyDir(inp, code, d); if (dir) pair = runStart(G, dir, code) || pair; }
-  if (G.touch) pair = runThumb(inp, G, fresh, pk, p => { const q = turn(p); return { x:q.x*d, y:q.y*d }; });
-  else if (stick) {
-    if (pk && hyp(pk.x, pk.y) > hyp(j.x, j.y) + 0.15) { const q = turn(pk); pair = runFeed(G, q.x*d, q.y*d); }   // a flick over between two steps: its furthest point first, then where the thumb is now
-    pair = runFeed(G, j.x*d, j.y*d) || pair;
+  if (stick) {
+    if (!thumb && pk && hyp(pk.x, pk.y) > hyp(j.x, j.y) + 0.15) { const q = turn(pk); pair = runFeed(G, q.x*d, q.y*d); }   // a flick over between two steps: its furthest point first, then where the thumb is now
+    pair = runFeed(G, p.x*d, p.y*d) || pair;
   }
+  if (thumb) pair = runThumb(inp, G, fresh, pk, p => { const q = turn(p); return { x:q.x*d, y:q.y*d }; }) || pair;   // both at once: one move, the thumb's, and `cd` keeps the other's back
   if (pair) runFire(t, c, pair, G);
 }
 /* =========================================================
