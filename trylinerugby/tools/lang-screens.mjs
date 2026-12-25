@@ -787,6 +787,7 @@ function pageScenes(T, H) {
       click('cb-info'); await cap('info', 's-club-info'); click('ci-back');
       click('cb-squad'); await cap('squad', 's-coach-squad'); click(all('#hq-cols [data-id]')[0]); await cap('man', 's-coach-player'); click('hn-back'); click('hq-back');
       click('cb-skip'); await cap('skip', 's-coach-skip'); CL.skipGo('auto'); for (let g = 0; CL.run() && g < 20; g++) { if (!g) await cap('automatic-ask', 's-club-ask'); CL.askTap(1); } await cap('skipped', 's-coach-skipped');
+      if (CL.job.stage === 'tests') { click('hg-go'); await cap('halfway', 's-club-market'); click('mk-back'); await cap('halfway-hub', 's-club'); CL.skipGo('auto'); for (let g = 0; CL.run() && g < 20; g++) CL.askTap(1); }   // the halfway window, then on
       click('hg-go'); await cap('end', 's-club-end'); click('cv-table'); await cap('table-end', 's-coach-table'); click('hkt-back');
       click('cv-go'); await cap('paper', 's-club-paper'); click('cp-go'); await cap('close', 's-coach-close'); click('hy-go'); await cap('hub-2', 's-club');
       click('cb-info'); await cap('info-2', 's-club-info'); click('ci-back');
@@ -885,7 +886,7 @@ function pageScenes(T, H) {
         const was = j.funds; j.funds = -100; const yes = j.pool.find(m => !CL.releaseWhy(j, m)), no = j.pool.find(m => CL.releaseWhy(j, m) === 'money'); deal(yes.id); CL.dealsAsk(); await cap('release-red', 's-club-deals'); if (no) { deal(no.id); await cap('release-red-refused', 's-club-deals'); } j.funds = was;
         const gap = T.debug.CONFIRM.gap; T.debug.CONFIRM.gap = -1; deal(yes.id); CL.dealsAsk(); CL.dealsRelease(); await cap('released', 's-club-deals'); CL.dealsUndo(); await cap('undone', 's-club-deals'); T.debug.CONFIRM.gap = gap; click('dl-back'); }
       click('cb-info'); await cap('info', 's-club-info'); click('ci-back');
-      CL.skipGo('auto'); click('hg-go'); await cap('end', 's-club-end');
+      for (let q = 0; q < 3 && CL.job.stage === 'tests'; q++) { CL.skipGo('auto'); for (let g = 0; CL.run() && g < 20; g++) CL.askTap(1); } click('hg-go'); await cap('end', 's-club-end');
       click('cv-go'); await cap('paper', 's-club-paper'); click('cp-go'); await cap('close', 's-coach-close');
       { const j = CL.job, was = j.funds; j.funds = -1200; CL.hubOpen(); await cap('close-red', 's-coach-close'); j.funds = was; CL.hubOpen(); }
       click('hy-money'); await cap('close-money', 's-club-money'); click('cm-back'); click('hy-deals'); await cap('close-contracts', 's-club-deals');

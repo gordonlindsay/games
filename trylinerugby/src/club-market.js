@@ -60,8 +60,8 @@ function clubWindow(job) {
   return g >= a && g < b ? 'mid' : '';
 }
 const clubSignings = job => (job.stage === 'close' ? CLUBT.signings : CLUBT.mid.signings);
-/* The rounds the halfway window opens after and shuts after, as the table numbers them, for the words. */
-function clubMidRounds(job) { const G = clubYourGames(job), [a, b] = clubMidAt(job), r = q => (G[q - 1] ? G[q - 1].r + 1 : 0); return { opens:r(a), shuts:r(b) }; }
+/* The rounds the halfway window opens after, is first open for and shuts after, as the table numbers them, for the words. */
+function clubMidRounds(job) { const G = clubYourGames(job), [a, b] = clubMidAt(job), r = q => (G[q - 1] ? G[q - 1].r + 1 : 0); return { opens:r(a), from:r(a + 1), shuts:r(b) }; }
 /* Why the market is shut, or '' when it is open: 'none' (no money: Minis, Kids), 'stage' (no window open), 'new' (a club just taken,
    waiting for its first season), 'red' (the full game, the money below nothing: free agents to keep 14 only). */
 function clubMarketWhy(job) {

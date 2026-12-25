@@ -483,7 +483,7 @@ const two = (seed, from = 5) => {                                     // a summe
   let j = summer(61); C.paperGo(); ok(/id="hy-market"/.test($('hy-body').innerHTML) && /id="hy-deals"/.test($('hy-body').innerHTML), 'the close season has Market beside Contracts');
   C.marketOpen(); ok(!$('s-club-market').hidden && !$('mk-main').hidden && $('mk-shut').hidden && /make your squad better/.test(text('mk-side')), 'the market opens on Free Agents with a line on what it is for');
   j = fresh(62); C.marketOpen(); ok($('mk-main').hidden && $('mk-bar').hidden && $('mk-shut').textContent === `The transfer window opens after Round ${C.midRounds(j).opens}.`, 'before halfway it says which round it opens after, with no list');
-  C.hubOpen(); ok(/id="cb-market"[\s\S]*?>Opens after Round \d+</.test($('cb-card').innerHTML), 'and the hub\'s tile says so too');
+  C.hubOpen(); ok(/id="cb-market"[\s\S]*?>From Round \d+</.test($('cb-card').innerHTML), 'and the hub\'s tile says so too');
   // every refusal said on the row
   j = two(63); ok(!!j, 'a summer with two bids found'); const L = j.last, cap = { ...L }, has = (list, w) => { const rows = $('mk-list').innerHTML.split('<li>').slice(1); return rows.length > 0 && rows.every(r => r.includes(w)); };
   ok(!/Season \d/.test($('mk-eyebrow').textContent), 'no season number over it, as the Close Season before it has the last one\'s'); C.moneyShow('close'); ok(/Close Season/.test($('cm-eyebrow').textContent), 'nor over the Money screen: Close Season');
