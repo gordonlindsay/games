@@ -257,7 +257,7 @@ const botRuns = {};
 // 7b. Watch at a club (Stage 5's, through hcJob()): written for the nation's job alone, it read no club until the two were merged
 {
   const start = (o = {}) => fresh({ seed:43, id:bottomOffer('ENG', 43, 'SUR'), ...o });
-  const plain = j => canon({ ...j, layer:0, pool:j.pool.map(m => ({ ...m, sw:0 })) });          // all but which button it was
+  const plain = j => canon({ ...j, layer:0, leftCard:undefined, pool:j.pool.map(m => ({ ...m, sw:0 })) });   // all but which button it was, and the card of one left waiting to be seen (tools/left-card.mjs)
   const nat = () => H.start({ nat:'SCO', cat:'men', seed:4 });
   // no input is Instant's game, result, men and table; the nation's job beside it never moves
   let j = start(); H.sim(); const inst = plain(j), row = canon(C.table(j, C.your(j), 1));

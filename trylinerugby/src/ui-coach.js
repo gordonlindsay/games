@@ -152,18 +152,41 @@ function hcNewGo() {                                   // Take the Job: the job 
 $('hk-go').addEventListener('click', hcNewGo);
 
 /* ---------- the hub ---------- */
+/* The card of a match finished without you, on the screen: from the save (hcLeftCard, src/coach.js), so however many times the page has loaded
+   since, and in the language of now. False with none. */
+function hcLeftShow(hc) {
+  const card = hcLeftCard(hc) || (hcLast && hcLast.left && (hcLast.kind === 'club') === hcIsClub(hc) ? hcLast : null);
+  if (!card) return false;
+  hcLast = card; hkFix = null; hkResultAt = performance.now(); renderHcResult(); careerShow('s-coach-result');
+  return true;
+}
+function hcLeftSeen(hc) { if (hc && hc.leftCard) { delete hc.leftCard; save(); } }
+/* What waits before a hub (club: the club's, else the nation's): the cards of matches finished without you, the hub's own job's first, then
+   with both jobs the other's (Club 3), whichever hub is opened. Before the store's card too: the last free game left is told of before the Full
+   Game is offered. True while one is up; its Next comes back here, and a job's card is done with once the hub opens past it. */
+function hcLeftFirst(club) {
+  for (const hc of clubLinked() ? (club ? [clubJob, headCoach] : [headCoach, clubJob]) : [club ? clubJob : headCoach]) {
+    const c = hcIsClub(hc), due = c ? clubLeftNew : hcLeftNew;
+    if (c) clubLeftNew = false; else hcLeftNew = false;
+    hcClubMode = c;                                    // the job in use is its own while its card is up (hcJob)
+    if (due && hcLeftShow(hc)) return true;
+    hcLeftSeen(hc);
+  }
+  hcClubMode = club;
+  return false;
+}
 function hcHubOpen(advanced = false) {
   hcClubMode = false;                                  // the national job's screens: the job in use is the nation's (hcJob)
   const hc = headCoach;
   if (!hc) { hcNewOpen(); return; }   // a new job is always free (storeCoachFree)
-  if (!storeCoachFree() && !storeGate('coach', hcHubOpen)) return;   // year 1's Championship is free, the rest the Full Game's; a job under way stays saved
+  if (hcLeftFirst(false)) return;                      // a match left when the app closed, finished without you as it loaded (hcLiveLoad): its card first
+  if (!storeCoachFree() && !storeHas('coach')) {       // year 1's Championship is free, the rest the Full Game's; a job under way stays saved
+    manageOpen('nation');                              // the card over Manage's choice, as a club's: never over a result, whose only way on is back here
+    storeGate('coach', hcHubOpen); return;
+  }
   const fixed = hcRepair(hc), kids = hcKids(hc);       // a window dropped on load: drawn again now; Kids switched on: its rules now
   if (fixed || kids) save();
-  if (hc.live && hc.live.w && !hwShown() && hcResolveLive(hc)) hcLeftNew = true;   // a Test left mid-Watch: finished as watching on would (Stage 5), its card first
-  if (hcLeftNew) {                                     // a Test left when the app closed, finished without you as it loaded (hcLiveLoad): its card first
-    hcLeftNew = false;
-    if (hcLast && hcLast.left) { hkFix = null; hkResultAt = performance.now(); renderHcResult(); careerShow('s-coach-result'); return; }
-  }
+  if (hc.live && hc.live.w && !hwShown() && hcResolveLive(hc) && hcLeftShow(hc)) return;   // a Test left mid-Watch: finished as watching on would (Stage 5), its card first
   hzClear(); hkResetArmed = false;
   // both jobs (Club 3): a window's end or the close season waits for the club's turn, and the club's hub says what is next
   if (clubLinked() && (hc.stage === 'done' || hc.stage === 'close') && !clubNationDue()) { clubHubOpen(advanced); return; }

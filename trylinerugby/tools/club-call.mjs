@@ -334,6 +334,10 @@ const toLevel = (j, down) => { const at = j.chain.length - 1 - down, a = j.chain
   C.job = C.cleanJob(at); H.set(H.clean(ht)); C.mode = false; H.setLast(null); H.play(); T.M.score[0] = 7; T.M.tries[0] = 1; H.liveMark(0.4); T.M.hc.done = true;
   D.demo ? D.demo() : null;
   const pb = reopen(); ok(pb[0] && h().season.round === 1 && C.job.round === r0 + 1 && H.last().left && !!H.last().week, 'closed mid-Test: finished without you, its week\'s club game with it');
+  // loaded again before Manage is opened, twice: the same card, the club's game still told on it, once (tools/left-card.mjs has the rest)
+  { const say = c => canon({ ...c, sides:c.sides.map(t => t.id), talk:0 }), one = say(H.last()), again = [reopen(), reopen()]; C.hubOpen();
+    ok(!again.flat().some(Boolean) && H.last() && say(H.last()) === one && C.jobOf() === h() && /hr-week/.test($('hr-news').innerHTML), 'loaded twice more before Manage is opened: the same card, its week\'s club game with it');
+    $('hr-go').click(); $('hr-news').innerHTML = ''; reopen(); C.hubOpen(); ok(!H.last() && !$('hr-news').innerHTML && C.mode === true && !h().leftCard, 'and once Next is pressed it is gone, the hub of both in its place'); }
   if (T.M && T.M.hc) T.M.hc = null;
   // a club game watched, and the app closed in the middle of it
   ok(until(() => C.next().job === 'club' && C.job.stage === 'tests' && H.ahead(C.job).round > C.testStart(C.job) + 5), 'on to a club game after the Championship');
@@ -347,6 +351,21 @@ const toLevel = (j, down) => { const at = j.chain.length - 1 - down, a = j.chain
   const cb = reopen();
   ok(!cb[0] && cb[1] && canon(C.job.mine) === cAfter && canon(h()) === canon(H.clean(cht)), 'closed mid-Watch of the club game: the Instant result, the nation untouched');
   C.hubOpen(); ok(C.jobOf() === C.job && H.last().left && H.last().kind === 'club', 'its card first, the club\'s');
+  $('hr-go').click();
+}
+
+// 9b. a card still waiting with both jobs: whichever hub is opened, and in the language of now (tools/left-card.mjs)
+{
+  both(92); const h = () => H.get(), kept = () => JSON.parse(memory['tryline.v1']), wipe = () => { $('hr-news').innerHTML = ''; }, up = () => /hr-left/.test($('hr-news').innerHTML);
+  ok(until(() => C.next().job === 'club' && C.job.stage === 'tests' && H.ahead(C.job).round === 3), 'both jobs, a club game next'); C.mode = true;
+  const f = H.ahead(C.job), s = H.sheet(C.job); C.job.live = { kind:f.kind, round:f.round, us:7, them:7, ut:1, tt:1, t:0.6, s:{ xi:s.xi.slice(), c:s.c, k:s.k } };
+  reopen(); reopen(); wipe(); H.hub();
+  ok(up() && H.last().kind === 'club' && C.jobOf() === C.job, 'a club game left, then Coach a Nation: the club\'s card first (Skip Ahead from there used to play past it unseen)');
+  $('hr-go').click(); ok(C.mode === true && !C.job.leftCard && !kept().club.leftCard, 'Next is the hub of both, the card done with'); wipe(); H.hub(); ok(!up() && C.jobOf() === h(), 'and Coach a Nation is the nation\'s hub again');
+  both(93, { cat:'women' }); ok(until(() => C.next().job === 'nation' && h().stage === 'tests'), 'women\'s sides, a Test next'); C.mode = false;
+  H.watchStart(); H.watchMark(20); reopen(); const was = T.lang.get(), say = () => $('hr-news').innerHTML.replace(/<[^>]+>/g, ' ').trim();
+  T.lang.set('fr'); reopen(); wipe(); C.hubOpen(); const fr = say(); T.lang.set(was); reopen(); wipe(); C.hubOpen(); const en = say(), game = x => (x.match(/ (\d+ – \d+) \S+( \S+)* *$/) || [])[1];
+  ok(/Match du club\s:\s.* F \d+ – \d+ .* F$/.test(fr) && !/Women/.test(fr) && /Club Game: .* Women \d+ – \d+ .* Women$/.test(en) && game(fr) && game(fr) === game(en), `the week's club game in the language Manage is opened in (${fr.slice(-60)} | ${en.slice(-60)})`);
   $('hr-go').click();
 }
 
