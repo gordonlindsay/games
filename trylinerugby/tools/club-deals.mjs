@@ -72,7 +72,7 @@ const side = () => text('dl-side'), rows = () => $('dl-list').innerHTML.split('<
   C.dealsOpen(); C.dealsPick(k.pool[0].id); ok(new RegExp(`at least ${M.min} players`).test(side()) && !/id="dl-rel"/.test($('dl-side').innerHTML), `at ${M.min} players no Release, and why`);
   // into the red: what it shuts and what it saves, said before the yes
   const c = summer(33); C.dealsOpen(); C.dealsTab('all'); const dear = c.pool.filter(q => q.c > 0).sort((a, b) => C.releaseCost(c, b) - C.releaseCost(c, a)).find(q => C.releaseSaves(c, q) > C.releaseCost(c, q)); c.funds = 50; C.dealsPick(dear.id); C.dealsAsk();
-  ok(/Shuts the Market/.test(side()) && side().includes(`Wages Saved ${C.moneyNum(C.releaseSaves(c, dear))}`), 'one that would put the club in the red says what it saves and that it shuts the market');
+  ok(/Shuts the Transfer Window/.test(side()) && side().includes(`Wages Saved ${C.moneyNum(C.releaseSaves(c, dear))}`), 'one that would put the club in the red says what it saves and that it shuts the market');
 }
 
 // 3. a year or two more
@@ -109,8 +109,8 @@ const side = () => text('dl-side'), rows = () => $('dl-list').innerHTML.split('<
 
 // 5. the hub's tiles
 {
-  const j = fresh(61); play(j, 4); C.hubOpen(); const card = $('cb-card').innerHTML, n = j.pool.filter(m => m.c === 1).length, seen = [...card.matchAll(/data-desk="(\w+)"/g)].map(x => x[1]);
-  ok(seen.join() === 'money,deals,market,tix,works' && new RegExp(`>${n} Ending<`).test(card) && />Shut</.test(card) && card.includes(C.coin(j.funds)) && />Normal</.test(card) && />Reputation 1\/5</.test(card), `Money, Contracts (${n} Ending), Market (Shut), Tickets (Normal), Staff & Ground (Reputation 1/5)`);
+  const j = fresh(61); play(j, 4); C.hubOpen(); const opens = C.midRounds(j).opens, card = $('cb-card').innerHTML, n = j.pool.filter(m => m.c === 1).length, seen = [...card.matchAll(/data-desk="(\w+)"/g)].map(x => x[1]);
+  ok(seen.join() === 'money,deals,market,tix,works' && new RegExp(`>${n} Ending<`).test(card) && card.includes(`>Opens after Round ${opens}<`) && card.includes(C.coin(j.funds)) && />Normal</.test(card) && />Reputation 1\/5</.test(card), `Money, Contracts (${n} Ending), Transfers (Opens after Round ${opens}), Tickets (Normal), Staff & Ground (Reputation 1/5)`);
   const T4 = (r => ({ w:r.W, l:r.L }))(C.table(j, C.your(j), j.round).find(r => r.id === j.id)); ok(new RegExp(`Won ${T4.w}`).test($('cb-line').textContent) && new RegExp(`Lost ${T4.l}`).test($('cb-line').textContent), `the season's record under the round (${$('cb-line').textContent})`);
   const k = summer(62); C.paperGo(); const strip = $('hy-body').innerHTML; ok([...strip.matchAll(/data-desk="(\w+)"/g)].map(x => x[1]).join() === 'money,deals,market,works' && />Open</.test(strip), 'the same tiles in the close season, but no tickets, and the market open'); void k;
   for (const [say, on, off] of [['Kids', () => { settings.kids = true; settings.diff = 0; }, () => { settings.kids = false; settings.diff = 1; }], ['Minis', () => setAge('mini'), () => setAge('adult')]]) { on(); const q = fresh(63); play(q, 2); C.askNow(q) && C.askPick(0); C.hubOpen(); ok(!/data-desk/.test($('cb-card').innerHTML) && /hk-stat/.test($('cb-card').innerHTML), `${say}: none, the season's record in their place`); off(); }
@@ -126,18 +126,22 @@ const side = () => text('dl-side'), rows = () => $('dl-list').innerHTML.split('<
     // Automatic, by its own buttons
     const b = fresh(seed); let k = 0; const stops = []; C.hubOpen(); H.skipOpen(); ok(!$('s-coach-skip').hidden && /id="hf-next"/.test($('hf-opts').innerHTML) && /id="hf-auto"/.test($('hf-opts').innerHTML) && !/hf-stop|hf-yrs/.test($('hf-opts').innerHTML), 'Skip Ahead: Next Game and Automatic, and nothing else to set');
     C.skipGo('auto'); while (C.run() && k < 20) { const q = C.askNow(b); stops.push(q.r); if ($('s-club-ask').hidden || H.ahead(b).round !== q.r) late++; const R = C.run(); if (R.tests && !$('cq-eyebrow').textContent.includes(`${R.tests} Game`)) late++; C.askTap(answers[k++ % 8]); }
-    dil += stops.length; const S = H.skipped(); if (strip(a) !== strip(b)) bad.push(seed + ' differs in ' + Object.keys(a).filter(q => !['skip', 'layer'].includes(q) && canon(a[q]) !== canon(b[q])).join()); if (stops.join() !== asked.join()) bad.push(`${seed} stopped at ${stops}, asked at ${asked}`);
+    // the halfway transfer window: its own stop, once; Automatic again from there
+    const half = H.skipped(); if (!half.stop || half.stop.id !== 'window' || half.tests !== C.midAt(b)[0] || C.games(b) !== half.tests || $('s-coach-skipped').hidden || !/window is open/.test($('hg-line').textContent) || !/Transfers/.test($('hg-go').innerHTML)) bad.push(`${seed}: halfway ${JSON.stringify([half.stop, half.tests])}`);
+    C.hubOpen(); if (C.askNow(b)) { stops.push(C.askNow(b).r); C.askPick(answers[k++ % 8]); } C.skipGo('auto'); while (C.run() && k < 20) { const q = C.askNow(b); stops.push(q.r); if ($('s-club-ask').hidden || H.ahead(b).round !== q.r) late++; C.askTap(answers[k++ % 8]); }
+    dil += stops.length; const S = H.skipped(); S.tests += half.tests; for (const q of ['w', 'd', 'l']) S[q] += half[q]; if (strip(a) !== strip(b)) bad.push(seed + ' differs in ' + Object.keys(a).filter(q => !['skip', 'layer'].includes(q) && canon(a[q]) !== canon(b[q])).join()); if (stops.join() !== asked.join()) bad.push(`${seed} stopped at ${stops}, asked at ${asked}`);
     if (b.stage !== 'done' || $('s-coach-skipped').hidden || S.tests !== C.yourGames(b).length || S.w + S.d + S.l !== S.tests || S.w !== C.outcome(b).w || S.seasons.length !== 1 || S.from.year !== 1) bad.push(`${seed}: ${b.stage} ${JSON.stringify([S.tests, S.w, S.d, S.l, S.seasons.length])}`);
   }
   ok(dil >= 18 && !bad.length && !late, `Automatic over six seasons: ${dil} dilemmas, each stopped for before its game with how it has gone over it, carried on from the answer to the season's end; the same season to the byte as one played a game at a time (${bad.join(' | ')}${late ? ' late ' + late : ''})`);
   const j = fresh(81); C.hubOpen(); H.skipOpen(); C.skipGo('auto'); ok(!!C.run() && !$('s-club-ask').hidden, 'a dilemma up in Automatic'); const at = C.games(j); C.hubOpen(); C.askPick(0); C.hubOpen(); ok(!C.run() && C.games(j) === at && !$('s-club').hidden, 'left for the hub and answered from there: Automatic is over, nothing more played');
   H.skipOpen(); C.skipGo('game'); ok(C.games(j) === at + 1 && H.skipped().tests === 1, 'Next Game: one');
   // the season's end leaves the close season to you
-  const e = fresh(82); C.skipGo('auto'); for (let g = 0; C.run() && g < 20; g++) C.askTap(0); ok(e.stage === 'done' && e.year === 1, 'it stops on the season\'s end: the contracts and the market are yours to see to');
+  const e = fresh(82); for (let q = 0; q < 2; q++) { C.skipGo('auto'); for (let g = 0; C.run() && g < 20; g++) C.askTap(0); if (!q) ok(e.stage === 'tests' && C.window(e) === 'mid', 'it stops at halfway, for the transfers'); if (C.askNow(e)) C.askPick(0); } ok(e.stage === 'done' && e.year === 1, 'it stops on the season\'s end: the contracts and the market are yours to see to');
   // both jobs: the nation's Squad Day
   let two = null; for (let s = 90; s < 120 && !two; s++) { const q = fresh(s); for (let y = 1; y <= 2; y++) { play(q); if (y === 2) q.uw = 100; q.board.strikes = 0; C.advance(); if (y === 1) C.newSeason(); } if (q.stage === 'close' && q.offered && C.callTake() && C.newSeason()) two = q; }
-  ok(!!two && C.linked(), 'both jobs held'); const hc = H.get(); let squads = 0, wrong = 0;
-  for (let g = 0; g < 40 && two.stage === 'tests'; g++) { if (hc.stage === 'squad' && C.next().job === 'nation') { squads++; C.mode = false; H.announce(H.squadPick(hc)); C.mode = true; continue; } if (hc.stage === 'done' && C.next().job === 'nation') { C.mode = false; H.advance(); C.mode = true; continue; } if (hc.stage === 'close') break; const o = C.skip('auto', {}); if (!o) break; if (o.stop && o.stop.id === 'squad' && hc.stage !== 'squad') wrong++; if (o.stop && o.stop.id === 'ask') C.askPick(0); }
+  ok(!!two && C.linked(), 'both jobs held'); const hc = H.get(); let squads = 0, wrong = 0, halves = 0; two.funds = Math.max(two.funds, 1e5);
+  for (let g = 0; g < 40 && two.stage === 'tests'; g++) { if (hc.stage === 'squad' && C.next().job === 'nation') { squads++; C.mode = false; H.announce(H.squadPick(hc)); C.mode = true; continue; } if (hc.stage === 'done' && C.next().job === 'nation') { C.mode = false; H.advance(); C.mode = true; continue; } if (hc.stage === 'close') break; const o = C.skip('auto', {}); if (!o) break; if (o.stop && o.stop.id === 'squad' && hc.stage !== 'squad') wrong++; if (o.stop && o.stop.id === 'window') { halves++; if (C.window(two) !== 'mid') wrong++; } if (o.stop && o.stop.id === 'ask') C.askPick(0); }
+  ok(halves === 1, `the halfway window stops it once with both jobs too, whoever played the game that opened it (${halves})`);
   ok(squads >= 1 && !wrong, `both jobs: Automatic stops at the nation's Squad Day and leaves the squad to you (${squads} in the season)`);
 }
 

@@ -78,7 +78,7 @@ const NAME = ['Low', 'Normal', 'High'], homeNext = j => { for (let g = 0; j.stag
 {
   const $ = id => document.getElementById(id), j = fresh(81); C.hubOpen(); ok(/id="cb-tix"/.test($('cb-card').innerHTML) && /Normal/.test($('cb-card').innerHTML), 'the club\'s card shows the price'); C.tixOpen();
   ok(!$('wk-tix').hidden && $('wk-main').hidden && $('wk-look').hidden && $('wk-shut').hidden && ($('wk-tix').innerHTML.match(/class="wk-price"/g) || []).length === 3, 'and opens Tickets: three prices, in the season'); ok(C.tixPick(2) && j.tix === 2 && /High/.test($('wk-live').textContent), 'picked, and said'); ok(!C.tixPick(2), 'again: nothing more');
-  C.worksTab('staff'); ok(!$('wk-shut').hidden, 'the staff still say when they can change'); ok(/Capacity/.test($('wk-sums').innerHTML) && !/Holds/.test($('wk-sums').innerHTML), 'Capacity at the top'); C.hubOpen(); ok(/High/.test($('cb-card').innerHTML), 'the card has the new price');
+  C.worksTab('staff'); ok($('wk-shut').hidden && /id="wk-go"/.test($('wk-side').innerHTML), 'the staff can change in the season too'); ok(/Capacity/.test($('wk-sums').innerHTML) && !/Holds/.test($('wk-sums').innerHTML), 'Capacity at the top'); C.hubOpen(); ok(/High/.test($('cb-card').innerHTML), 'the card has the new price');
   setAge('junior'); j.band = 'simple'; C.hubOpen(); ok(!/cb-tix/.test($('cb-card').innerHTML), 'no Tickets for Juniors, on the card'); C.worksOpen('money'); ok(!/data-view="tix"/.test($('wk-bar').innerHTML), 'or in Staff & Ground'); setAge('adult');
 }
 await (async () => {

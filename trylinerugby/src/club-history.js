@@ -61,7 +61,7 @@ function clubHistGame(job, r, men, stats) {
 /* A player leaving, however he goes, just before he does: the records keep his name, and the Hall of Fame weighs him up. */
 function clubHistLeft(job, m) {
   const H = clubHist(job), s = hcName(m), g = m.g | 0;
-  clubPairLeft(job, m.id);                              // his partnerships end (src/club-pairs.js)
+  clubPairLeft(job, m.id); delete H.yr[m.id];           // his partnerships end (src/club-pairs.js), and his season's figures go with him
   for (const k of CLUB_REC) if (H.p[k] && H.p[k].id === m.id) { H.p[k].s = s; H.p[k].id = 0; }
   if (g && (!H.left || g > H.left.g)) H.left = { s, g };
   if (g >= HALL.games) H.hall = clubHallKeep([...H.hall, { s, pos:m.pos, g, v:clubWorth(m.t || []) }]);
