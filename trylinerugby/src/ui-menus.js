@@ -77,7 +77,6 @@ function showBreak(kind) {
   lockerCard(kind);                                        // full time: a row for each medal won (src/ui-locker.js)
   setFocus(null);
   $('m-break').hidden = false;
-  if (M.hc && kind === 'half') { M.hc.ht = M.score.slice(); hcTalkHalf(); }   // a Head Coach match you play: the half-time talk's pop-up over the card (src/ui-coach-talk.js); its score kept for the comeback a full-time talk is about
 }
 function finishMatch() {
   if (!M.two && !practice && !M.skipped && settings.finished < 99) { settings.finished++; save(); }   // one player's own matches, played right through: quitting doesn't count (the Your Ball sign, ui-match.js)

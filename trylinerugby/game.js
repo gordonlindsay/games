@@ -19944,8 +19944,10 @@ function endHalf() {
   if (M.half === 1) {
     sfx('long');
     if (M.hc && typeof hcLiveMark === 'function') hcLiveMark(0.5);   // a Head Coach Test's checkpoint at half time: half of it gone, whatever the last play's length (src/coach.js)
+    if (M.hc) M.hc.ht = M.score.slice();                   // a Head Coach match: kept for the comeback a full-time talk is about, in a half that was skipped too (src/coach-talk.js)
     if (M.headless) { secondHalf(); return; }
-    M.phase = 'break'; showBreak('half'); dayReelPlay();   // the tries so far, by themselves (src/ui-replay.js)
+    M.phase = 'break'; showBreak('half');
+    if (!dayReelPlay()) hcTalkHalf();                      // the tries so far, by themselves (src/ui-replay.js), and only then a Head Coach's team talk over the card (dayStopReplay opens it)
   } else if (M.half === 2 && goldenOn() && M.score[0] === M.score[1]) {
     sfx('long');
     startGolden();                                         // level: sudden death, straight from the hooter
@@ -38176,7 +38178,11 @@ function dayStopReplay() {
   $('m-break').inert = false;
   if (typeof tapUp === 'function') tapUp($('m-break'));     // the screen is new under the finger: a second tap on Skip never presses Second Half (src/career-life.js)
   if (!$('m-break').hidden && dayCurrent()) {
-    if (shot.auto) { matchdayEvent(breakKind); if (!shot.pad && lastPress === 'key') $('br-go').focus?.({preventScroll:true}); return; }   // the reel held the half's call back
+    if (shot.auto) {                                       // the reel held the half's call back, and a Head Coach's half-time talk (endHalf)
+      matchdayEvent(breakKind);
+      if (!(breakKind === 'half' && hcTalkHalf()) && !shot.pad && lastPress === 'key') $('br-go').focus?.({preventScroll:true});
+      return;
+    }
     const origin = $(shot.all ? 'br-reel-all' : 'br-replay');
     if (shot.pad) setFocus(origin);
     else origin.focus?.({preventScroll:true});
@@ -40191,7 +40197,6 @@ function showBreak(kind) {
   lockerCard(kind);                                        // full time: a row for each medal won (src/ui-locker.js)
   setFocus(null);
   $('m-break').hidden = false;
-  if (M.hc && kind === 'half') { M.hc.ht = M.score.slice(); hcTalkHalf(); }   // a Head Coach match you play: the half-time talk's pop-up over the card (src/ui-coach-talk.js); its score kept for the comeback a full-time talk is about
 }
 function finishMatch() {
   if (!M.two && !practice && !M.skipped && settings.finished < 99) { settings.finished++; save(); }   // one player's own matches, played right through: quitting doesn't count (the Your Ball sign, ui-match.js)

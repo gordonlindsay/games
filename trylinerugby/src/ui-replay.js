@@ -87,7 +87,11 @@ function dayStopReplay() {
   $('m-break').inert = false;
   if (typeof tapUp === 'function') tapUp($('m-break'));     // the screen is new under the finger: a second tap on Skip never presses Second Half (src/career-life.js)
   if (!$('m-break').hidden && dayCurrent()) {
-    if (shot.auto) { matchdayEvent(breakKind); if (!shot.pad && lastPress === 'key') $('br-go').focus?.({preventScroll:true}); return; }   // the reel held the half's call back
+    if (shot.auto) {                                       // the reel held the half's call back, and a Head Coach's half-time talk (endHalf)
+      matchdayEvent(breakKind);
+      if (!(breakKind === 'half' && hcTalkHalf()) && !shot.pad && lastPress === 'key') $('br-go').focus?.({preventScroll:true});
+      return;
+    }
     const origin = $(shot.all ? 'br-reel-all' : 'br-replay');
     if (shot.pad) setFocus(origin);
     else origin.focus?.({preventScroll:true});
