@@ -987,7 +987,7 @@ function playTest(real, kicker) {
       // and against playing on, in Tests played by the bot: at the first moment the computer has the ball 2s before the hooter, at it and
       // 5s past it, 10-12 down, played on to full time and quit from that moment's checkpoint
       const S = { reached:0, playW:0, quitW:0 };
-      for (let i = 0; i < 40; i++) for (const d of [-2, 0, 5]) {
+      for (let i = 0; i < 120 && S.reached < 45; i++) for (const d of [-2, 0, 5]) {   // 40 Tests gave 45 such moments until the interceptions were cut (25 Dec 2026): the computer has the ball less often, and they gave 19, so it plays on until it has as many
         { const j0 = JSON.parse(snap); j0.seed = 900 + i; U.set(U.clean(j0)); } reseed(900 + i); U.play();   // each its own fixture seed, so each quit draws its own remainder
         let job = null;
         for (let k = 0; k < 400000 && !M().over && !M().golden; k++) {
