@@ -2521,14 +2521,8 @@ LANG_WORDS.fr = {
   "Praise":"Féliciter",
   "Demand More":"Exiger plus",
   "A Quiet Word":"Un mot en privé",
-  "They go back out calm and sure.":"L’équipe repart calme et sûre d’elle.",
-  "The forwards look fired up.":"Les avants ont l’air remontés.",
-  "That has stung them into life.":"Ça a piqué l’équipe au vif.",
-  "The squad liked hearing that.":"Le groupe a apprécié.",
   "They know what is needed next time.":"Le groupe sait ce qu’il faudra la prochaine fois.",
-  "Heads have dropped.":"Les têtes sont basses.",
   "That went down badly with the squad.":"Le groupe l’a mal pris.",
-  "It hardly seems to register.":"Ça ne semble pas faire grand effet.",
   "Praise twice running counts for half.":"Féliciter deux fois de suite compte pour moitié.",
   "{0} takes it on board.":"{0} en prend bonne note.",
   "It unsettles {0}.":"Ça déstabilise {0}.",
@@ -2540,7 +2534,6 @@ LANG_WORDS.fr = {
   "From Your Coaching: {0}":"Grâce à ton coaching : {0}",
   "Last Year##a player’s change over the last close season":"L’an dernier",
   "No Change":"Inchangé",
-  "Full-Time Talk":"Mot d’après-match",
   "Progress##each player’s change over the year":"Progression",
   "Pick For Me: {0} change.":"Choix auto : {0} changement.",
   "Pick For Me: {0} changes.":"Choix auto : {0} changements.",
@@ -2699,7 +2692,6 @@ LANG_WORDS.fr = {
   "Losing##a battle on the pitch":"Dominé",
   "Key Moments":"Moments clés",
   "Highlights":"Temps forts",
-  "Quick tap · {0}":"Jouée rapide · {0}",
   "Penalty · {0} m out":"Pénalité · à {0} m",
   "Posts##a penalty call":"Poteaux",
   "Corner##a penalty call":"Coin",
@@ -2717,22 +2709,6 @@ LANG_WORDS.fr = {
   "Run it from here":"Jouer d’ici",
   "Normal##speed":"Normale",
   "Fast##speed":"Rapide",
-  "Kick-off · {0}":"Coup d’envoi · {0}",
-  "Carry · {0}":"Charge · {0}",
-  "Line break · {0}":"Percée · {0}",
-  "Knock-on · {0}":"En-avant · {0}",
-  "Turnover · {0}":"Ballon gratté · {0}",
-  "Kick for territory · {0}":"Jeu au pied · {0}",
-  "Scrum · {0}":"Mêlée · {0}",
-  "Lineout · {0}":"Touche · {0}",
-  "Penalty · {0}":"Pénalité · {0}",
-  "Kick to touch · {0}":"En touche · {0}",
-  "Try · {0}":"Essai · {0}",
-  "Conversion · {0}":"Transformation · {0}",
-  "Conversion missed · {0}":"Transformation manquée · {0}",
-  "Penalty goal · {0}":"Pénalité réussie · {0}",
-  "Penalty missed · {0}":"Pénalité manquée · {0}",
-  "Ball kicked dead · {0}":"Ballon mort · {0}",
   "No. {0} {1}##shirt number and name":"N° {0} {1}",
   "Momentum: {0}":"Dynamique : {0}",
   "Tactics":"Tactique",
@@ -3061,6 +3037,148 @@ LANG_WORDS.fr = {
   "{0} has left the club.":"{0} a quitté le club.",
   "Undone. Nobody has left.":"Annulé. Personne n’est parti.",
   "Staff & Ground##a tile":"Staff et stade",
+  // Team talks as a pop-up scene and Watch's live text (the owner, 25 Dec 2026)
+  "A big lead, and some of them think it is won.":"Une large avance, et certains la croient suffisante.",
+  "Well clear, and the dressing room is loud.":"Loin devant, et le vestiaire est bruyant.",
+  "Miles in front. The laughing has started early.":"Très loin devant. Les rires ont commencé trop tôt.",
+  "In front, and breathing hard.":"Devant, mais le souffle est court.",
+  "A lead to look after, and nobody will sit down.":"Une avance à protéger, et personne ne s’assoit.",
+  "Ahead at the break. Is it enough?":"Devant à la pause. Est-ce assez ?",
+  "All square. It could go either way.":"Égalité. Tout peut basculer.",
+  "Nothing in it, and the room has gone quiet.":"Rien ne les sépare, et le vestiaire se tait.",
+  "Level at the break. They are all looking at you.":"Égalité à la pause. Tous les regards sont sur toi.",
+  "Behind, but only just. Every face turns to you.":"Derrière, mais de peu. Tous les visages se tournent.",
+  "One score in it, and they know it.":"Un essai d’écart, et le groupe le sait.",
+  "A step behind. Somebody kicks a bottle.":"Un pas de retard. Une gourde vole.",
+  "Well behind, and the heads have dropped.":"Loin derrière, et les têtes sont basses.",
+  "It is getting away from them. Nobody speaks.":"Le match leur échappe. Personne ne parle.",
+  "A long way back from here, and they feel it.":"La route est longue, et le groupe le sent.",
+  "The game for the title, and you won it.":"Le match pour le titre, et tu l’as gagné.",
+  "The game for the title, and it got away.":"Le match pour le titre, et il s’est échappé.",
+  "A fight against the drop, and they stood up to it.":"Un match pour le maintien, et le groupe a répondu.",
+  "A fight against the drop, and it went wrong.":"Un match pour le maintien, et tout a mal tourné.",
+  "Everything came off today. The room is bouncing.":"Tout a réussi aujourd’hui. Le vestiaire saute de joie.",
+  "They ran away with it. The music is on already.":"Un match à sens unique. La musique joue déjà.",
+  "A heavy defeat. Nobody looks up.":"Une lourde défaite. Personne ne lève les yeux.",
+  "That hurt. Boots hit the floor one by one.":"Ça fait mal. Les crampons tombent un à un.",
+  "Behind at the break, winners at the end.":"Menés à la pause, vainqueurs à la fin.",
+  "They were beaten at half time. Look at them now.":"Tout semblait perdu à la mi-temps. Et maintenant…",
+  "Ahead at the break, and it slipped away.":"Devant à la pause, et le match a filé.",
+  "They had it won, and they know it.":"Le match était gagné, et le groupe le sait.",
+  "Nobody gave you a chance today. You won.":"Personne n’y croyait aujourd’hui. Tu as gagné.",
+  "You beat a better side. They can hardly believe it.":"Une équipe plus forte est tombée. Le groupe n’en revient pas.",
+  "Beaten by a side you should beat.":"Une défaite contre une équipe à ta portée.",
+  "That was meant to be a win.":"Ça devait être une victoire.",
+  "Three wins running. They feel they cannot lose.":"Trois victoires de suite. Le groupe se croit imbattable.",
+  "Another win. That makes three.":"Encore une victoire. Ça fait trois.",
+  "Three defeats running. The doubts are in the room.":"Trois défaites de suite. Le doute s’installe.",
+  "Another defeat. That makes three.":"Encore une défaite. Ça fait trois.",
+  "“More of the same.”":"« On garde le même rythme. »",
+  "“Heads up. Go and get it.”":"« Relevez la tête. Allez le chercher. »",
+  "“I expect more than that.”":"« J’attends mieux que ça. »",
+  "“I liked a lot of that.”":"« J’ai aimé beaucoup de choses. »",
+  "“We can be better than that.”":"« On peut faire mieux. »",
+  "Take one player aside.":"Prendre un joueur à part.",
+  "They nod, drink up and go back out calm.":"Le groupe acquiesce, boit et repart au calme.",
+  "They nod. Hard to say if it went in.":"Des hochements de tête. Difficile d’en dire plus.",
+  "It falls flat. The edge has gone.":"Ça tombe à plat. L’envie est retombée.",
+  "Fists on the door. They cannot wait to get out.":"Des poings sur la porte. Vivement la reprise.",
+  "A few claps, then quiet.":"Quelques applaudissements, puis le silence.",
+  "Too much noise. They go back out tense.":"Trop de bruit. L’équipe repart crispée.",
+  "That stings. They are up before you finish.":"Ça pique. Tout le monde est debout avant la fin.",
+  "Blank faces. They have heard it before.":"Visages fermés. Déjà entendu.",
+  "Heads drop. Nobody looks at you.":"Les têtes se baissent. Personne ne te regarde.",
+  "Big smiles. They liked hearing that.":"De grands sourires. Ça fait plaisir à entendre.",
+  "A few nods. They are packing their bags.":"Quelques hochements de tête. Les sacs se ferment.",
+  "They look at each other. Nobody believes it.":"Des regards se croisent. Personne n’y croit.",
+  "They hear it. Nothing much changes.":"Le message passe. Rien ne change vraiment.",
+  "That went down badly. The room goes cold.":"C’est mal passé. L’ambiance se glace.",
+  "{0} is up first, clapping.":"{0} se lève en premier et applaudit.",
+  "{0} gets the others going.":"{0} entraîne les autres.",
+  "{0} slaps the ball and grins.":"{0} tape dans le ballon et sourit.",
+  "{0} shrugs and ties a boot.":"{0} hausse les épaules et refait un lacet.",
+  "{0} looks at the clock.":"{0} regarde l’horloge.",
+  "{0} says nothing.":"{0} ne dit rien.",
+  "{0} turns away.":"{0} se détourne.",
+  "{0} mutters to the next seat.":"{0} marmonne vers son voisinage.",
+  "{0} will not meet your eye.":"{0} évite ton regard.",
+  "{0} gets it under way.":"{0} donne le coup d’envoi.",
+  "{0} kicks off, high and deep.":"{0} engage, haut et loin.",
+  "Up it goes from {0}.":"Le ballon s’envole, botté par {0}.",
+  "{0} takes it into contact.":"{0} va au contact.",
+  "{0} carries hard.":"{0} percute fort.",
+  "{0} has the ball and runs straight.":"{0} a le ballon et fonce tout droit.",
+  "{0} makes good ground.":"{0} gagne du terrain.",
+  "{0} is pushing forward.":"{0} pousse vers l’avant.",
+  "{0} drives on, and on.":"{0} avance, encore et encore.",
+  "{0} is stopped dead.":"{0} se fait stopper net.",
+  "{0} gets nowhere.":"{0} n’avance pas.",
+  "Big hit on {0}. Nothing gained.":"Gros plaquage sur {0}. Aucun gain.",
+  "{0} breaks the line!":"{0} perce la ligne !",
+  "{0} is through a gap!":"{0} passe dans l’intervalle !",
+  "{0} is away!":"{0} file !",
+  "{0} knocks it on.":"En-avant de {0}.",
+  "{0} drops it.":"{0} lâche le ballon.",
+  "The ball spills from {0}.":"Le ballon échappe à {0}.",
+  "{0} steals the ball!":"{0} vole le ballon !",
+  "{0} wins it back!":"{0} récupère le ballon !",
+  "Turnover! {0} has it.":"Ballon perdu ! {0} le tient.",
+  "{0} kicks for territory.":"{0} tape pour l’occupation.",
+  "{0} puts boot to ball.":"{0} joue au pied.",
+  "{0} sends it up the field.":"{0} l’expédie loin devant.",
+  "Penalty to {0}.":"Pénalité : {0}.",
+  "The whistle goes. Penalty, {0}.":"Coup de sifflet. Pénalité, {0}.",
+  "A penalty, and it goes to {0}.":"Pénalité accordée : {0}.",
+  "{0} scores!":"{0} marque !",
+  "{0} is over the line!":"{0} franchit la ligne !",
+  "{0} gets it down!":"{0} aplatit !",
+  "{0} knocks it over.":"{0} la passe.",
+  "{0} makes no mistake with the kick.":"{0} ne tremble pas au pied.",
+  "Straight between the posts from {0}.":"En plein entre les poteaux, signé {0}.",
+  "{0} pulls it wide.":"{0} tire à côté.",
+  "{0} misses the kick.":"{0} manque son coup de pied.",
+  "It drifts past the post from {0}.":"Le ballon de {0} passe à côté du poteau.",
+  "We are on top up front.":"On domine devant.",
+  "Our forwards are winning the collisions.":"Nos avants gagnent les impacts.",
+  "Their forwards cannot live with ours.":"Leurs avants ne tiennent pas face aux nôtres.",
+  "We are losing it up front.":"On perd le combat devant.",
+  "Their forwards are bossing ours.":"Leurs avants dominent les nôtres.",
+  "Up front we are second best.":"Devant, on est en dessous.",
+  "Our halves are running the game.":"Notre charnière mène le jeu.",
+  "Our halves have time on the ball.":"Notre charnière a du temps balle en main.",
+  "We are winning it at half-back.":"On gagne le duel des charnières.",
+  "Their halves are running the game.":"Leur charnière mène le jeu.",
+  "Our halves are under pressure.":"Notre charnière est sous pression.",
+  "We are losing it at half-back.":"On perd le duel des charnières.",
+  "There is space out wide, and we are finding it.":"Il y a de l’espace au large, et on le trouve.",
+  "We have the beating of them out wide.":"Au large, on prend le dessus.",
+  "Our backs look dangerous.":"Nos arrières sont dangereux.",
+  "They are getting round us out wide.":"On se fait déborder au large.",
+  "We are being beaten out wide.":"Au large, on se fait battre.",
+  "Their backs look dangerous.":"Leurs arrières sont dangereux.",
+  "{0} is paying off.##a plan":"{0} : ça paie.",
+  "{0} is working. Stick with it.##a plan":"{0} : ça marche. On continue.",
+  "They have no answer to {0}.##a plan":"{0} : en face, aucune réponse.",
+  "{0} is not working yet.##a plan":"{0} : ça ne marche pas encore.",
+  "{0} is getting us nowhere.##a plan":"{0} : ça ne mène à rien.",
+  "They have worked out {0}.##a plan":"{0} : en face, on a compris.",
+  "We are camped in their half.":"On campe dans leur moitié de terrain.",
+  "All the play is at their end.":"Tout se joue chez eux.",
+  "We have them pinned back.":"On les tient dans leur camp.",
+  "We cannot get out of our half.":"On ne sort pas de notre camp.",
+  "All the play is at our end.":"Tout se joue chez nous.",
+  "They have us pinned back.":"On est coincés dans notre camp.",
+  "{0} is having a fine game.":"{0} fait un très bon match.",
+  "{0} is everywhere today.":"{0} est partout aujourd’hui.",
+  "Get the ball to {0}.":"Il faut donner le ballon à {0}.",
+  "{0} is having a hard day.":"{0} passe une journée difficile.",
+  "It is not going well for {0}.":"Ça ne va pas fort pour {0}.",
+  "{0} cannot get into it.":"{0} n’arrive pas à entrer dans le match.",
+  "{0} is blowing hard.":"{0} souffle fort.",
+  "{0} is starting to tire.":"{0} commence à fatiguer.",
+  "{0} looks heavy-legged.":"{0} a les jambes lourdes.",
+  "Who do you take aside?":"Qui prends-tu à part ?",
+  "Say Nothing":"Ne rien dire",
 };
 /* Spanish. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -5360,14 +5478,8 @@ LANG_WORDS.es = {
   "Praise":"Elogiar",
   "Demand More":"Exigir más",
   "A Quiet Word":"Una charla en privado",
-  "They go back out calm and sure.":"El equipo vuelve a salir con calma y confianza.",
-  "The forwards look fired up.":"Los delanteros salen encendidos.",
-  "That has stung them into life.":"Eso ha despertado al equipo.",
-  "The squad liked hearing that.":"Al grupo le ha gustado oírlo.",
   "They know what is needed next time.":"El grupo sabe lo que hará falta la próxima vez.",
-  "Heads have dropped.":"El ánimo se ha venido abajo.",
   "That went down badly with the squad.":"Al grupo le ha sentado mal.",
-  "It hardly seems to register.":"Apenas parece notarse.",
   "Praise twice running counts for half.":"Elogiar dos veces seguidas cuenta la mitad.",
   "{0} takes it on board.":"{0} toma buena nota.",
   "It unsettles {0}.":"Eso desconcierta a {0}.",
@@ -5379,7 +5491,6 @@ LANG_WORDS.es = {
   "From Your Coaching: {0}":"Gracias a tu entrenamiento: {0}",
   "Last Year##a player’s change over the last close season":"El año pasado",
   "No Change":"Sin cambios",
-  "Full-Time Talk":"Charla final",
   "Progress##each player’s change over the year":"Evolución",
   "Pick For Me: {0} change.":"Elegir por mí: {0} cambio.",
   "Pick For Me: {0} changes.":"Elegir por mí: {0} cambios.",
@@ -5538,7 +5649,6 @@ LANG_WORDS.es = {
   "Losing##a battle on the pitch":"Pierde",
   "Key Moments":"Momentos clave",
   "Highlights":"Resumen",
-  "Quick tap · {0}":"Saque rápido · {0}",
   "Penalty · {0} m out":"Penal · a {0} m",
   "Posts##a penalty call":"Palos",
   "Corner##a penalty call":"Rincón",
@@ -5556,22 +5666,6 @@ LANG_WORDS.es = {
   "Run it from here":"Jugar desde aquí",
   "Normal##speed":"Normal",
   "Fast##speed":"Rápida",
-  "Kick-off · {0}":"Saque inicial · {0}",
-  "Carry · {0}":"Carga · {0}",
-  "Line break · {0}":"Quiebre · {0}",
-  "Knock-on · {0}":"Knock-on · {0}",
-  "Turnover · {0}":"Robo · {0}",
-  "Kick for territory · {0}":"Patada larga · {0}",
-  "Scrum · {0}":"Scrum · {0}",
-  "Lineout · {0}":"Lineout · {0}",
-  "Penalty · {0}":"Penal · {0}",
-  "Kick to touch · {0}":"Al touch · {0}",
-  "Try · {0}":"Try · {0}",
-  "Conversion · {0}":"Conversión · {0}",
-  "Conversion missed · {0}":"Conversión fallada · {0}",
-  "Penalty goal · {0}":"Penal convertido · {0}",
-  "Penalty missed · {0}":"Penal fallado · {0}",
-  "Ball kicked dead · {0}":"Pelota muerta · {0}",
   "No. {0} {1}##shirt number and name":"N.º {0} {1}",
   "Momentum: {0}":"Impulso: {0}",
   "Tactics":"Táctica",
@@ -5900,6 +5994,148 @@ LANG_WORDS.es = {
   "{0} has left the club.":"{0} ha dejado el club.",
   "Undone. Nobody has left.":"Deshecho. No se ha ido nadie.",
   "Staff & Ground##a tile":"Staff y estadio",
+  // Team talks as a pop-up scene and Watch's live text (the owner, 25 Dec 2026)
+  "A big lead, and some of them think it is won.":"Una gran ventaja, y algunos ya la dan por buena.",
+  "Well clear, and the dressing room is loud.":"Muy por delante, y el vestuario es una fiesta.",
+  "Miles in front. The laughing has started early.":"A kilómetros de distancia. Las risas llegan pronto.",
+  "In front, and breathing hard.":"Por delante, y sin aliento.",
+  "A lead to look after, and nobody will sit down.":"Una ventaja que cuidar, y nadie se sienta.",
+  "Ahead at the break. Is it enough?":"Por delante al descanso. ¿Será suficiente?",
+  "All square. It could go either way.":"Empate. Puede caer de cualquier lado.",
+  "Nothing in it, and the room has gone quiet.":"Nada los separa, y el vestuario calla.",
+  "Level at the break. They are all looking at you.":"Empate al descanso. Todos te miran.",
+  "Behind, but only just. Every face turns to you.":"Por detrás, pero por poco. Todos te miran.",
+  "One score in it, and they know it.":"Una jugada de diferencia, y lo saben.",
+  "A step behind. Somebody kicks a bottle.":"Un paso por detrás. Alguien patea una botella.",
+  "Well behind, and the heads have dropped.":"Muy por detrás, y con la cabeza gacha.",
+  "It is getting away from them. Nobody speaks.":"El partido se les escapa. Nadie habla.",
+  "A long way back from here, and they feel it.":"Queda un mundo para remontar, y se nota.",
+  "The game for the title, and you won it.":"El partido por el título, y lo has ganado.",
+  "The game for the title, and it got away.":"El partido por el título, y se ha escapado.",
+  "A fight against the drop, and they stood up to it.":"Un partido por no bajar, y han dado la cara.",
+  "A fight against the drop, and it went wrong.":"Un partido por no bajar, y ha salido mal.",
+  "Everything came off today. The room is bouncing.":"Hoy ha salido todo. El vestuario es una fiesta.",
+  "They ran away with it. The music is on already.":"Una paliza. Ya suena la música.",
+  "A heavy defeat. Nobody looks up.":"Una dura derrota. Nadie levanta la vista.",
+  "That hurt. Boots hit the floor one by one.":"Eso ha dolido. Las botas caen una a una.",
+  "Behind at the break, winners at the end.":"Por detrás al descanso, ganadores al final.",
+  "They were beaten at half time. Look at them now.":"Al descanso estaba perdido. Míralos ahora.",
+  "Ahead at the break, and it slipped away.":"Por delante al descanso, y se ha escapado.",
+  "They had it won, and they know it.":"Lo tenían ganado, y lo saben.",
+  "Nobody gave you a chance today. You won.":"Nadie apostaba por ti hoy. Has ganado.",
+  "You beat a better side. They can hardly believe it.":"Has ganado a un equipo mejor. No se lo creen.",
+  "Beaten by a side you should beat.":"Derrota ante un rival al que debías ganar.",
+  "That was meant to be a win.":"Eso tenía que ser una victoria.",
+  "Three wins running. They feel they cannot lose.":"Tres victorias seguidas. Se sienten imbatibles.",
+  "Another win. That makes three.":"Otra victoria. Ya van tres.",
+  "Three defeats running. The doubts are in the room.":"Tres derrotas seguidas. Se nota la duda.",
+  "Another defeat. That makes three.":"Otra derrota. Ya van tres.",
+  "“More of the same.”":"«Más de lo mismo.»",
+  "“Heads up. Go and get it.”":"«Cabeza alta. A por ello.»",
+  "“I expect more than that.”":"«Espero más que eso.»",
+  "“I liked a lot of that.”":"«Me ha gustado mucho de eso.»",
+  "“We can be better than that.”":"«Podemos hacerlo mejor.»",
+  "Take one player aside.":"Hablar con uno aparte.",
+  "They nod, drink up and go back out calm.":"Asienten, beben y salen con calma.",
+  "They nod. Hard to say if it went in.":"Asienten. A saber si ha calado.",
+  "It falls flat. The edge has gone.":"No cala. Se ha perdido la chispa.",
+  "Fists on the door. They cannot wait to get out.":"Puños en la puerta. Están deseando salir.",
+  "A few claps, then quiet.":"Unas palmas, y luego silencio.",
+  "Too much noise. They go back out tense.":"Demasiado ruido. Salen con tensión.",
+  "That stings. They are up before you finish.":"Eso escuece. Se levantan antes de que acabes.",
+  "Blank faces. They have heard it before.":"Caras inexpresivas. Ya lo han oído antes.",
+  "Heads drop. Nobody looks at you.":"Bajan la cabeza. Nadie te mira.",
+  "Big smiles. They liked hearing that.":"Grandes sonrisas. Les ha gustado oírlo.",
+  "A few nods. They are packing their bags.":"Alguno asiente. Ya recogen las bolsas.",
+  "They look at each other. Nobody believes it.":"Se miran entre sí. Nadie se lo cree.",
+  "They hear it. Nothing much changes.":"Lo oyen. No cambia gran cosa.",
+  "That went down badly. The room goes cold.":"Ha sentado mal. El vestuario se enfría.",
+  "{0} is up first, clapping.":"{0} se levanta primero y aplaude.",
+  "{0} gets the others going.":"{0} anima a los demás.",
+  "{0} slaps the ball and grins.":"{0} golpea el balón y sonríe.",
+  "{0} shrugs and ties a boot.":"{0} se encoge de hombros y se ata una bota.",
+  "{0} looks at the clock.":"{0} mira el reloj.",
+  "{0} says nothing.":"{0} no dice nada.",
+  "{0} turns away.":"{0} se da la vuelta.",
+  "{0} mutters to the next seat.":"{0} murmura al asiento de al lado.",
+  "{0} will not meet your eye.":"{0} evita tu mirada.",
+  "{0} gets it under way.":"{0} pone el balón en juego.",
+  "{0} kicks off, high and deep.":"{0} saca, alto y largo.",
+  "Up it goes from {0}.":"Sube el balón de {0}.",
+  "{0} takes it into contact.":"{0} va al contacto.",
+  "{0} carries hard.":"{0} carga con fuerza.",
+  "{0} has the ball and runs straight.":"{0} tiene el balón y corre recto.",
+  "{0} makes good ground.":"{0} gana buenos metros.",
+  "{0} is pushing forward.":"{0} empuja hacia delante.",
+  "{0} drives on, and on.":"{0} avanza y sigue avanzando.",
+  "{0} is stopped dead.":"A {0} lo frenan en seco.",
+  "{0} gets nowhere.":"{0} no avanza.",
+  "Big hit on {0}. Nothing gained.":"Gran placaje a {0}. Ni un metro.",
+  "{0} breaks the line!":"¡{0} rompe la línea!",
+  "{0} is through a gap!":"¡{0} se cuela por el hueco!",
+  "{0} is away!":"¡{0} se escapa!",
+  "{0} knocks it on.":"Knock-on de {0}.",
+  "{0} drops it.":"A {0} se le cae.",
+  "The ball spills from {0}.":"El balón se le escapa a {0}.",
+  "{0} steals the ball!":"¡{0} roba el balón!",
+  "{0} wins it back!":"¡{0} lo recupera!",
+  "Turnover! {0} has it.":"¡Robo! Lo tiene {0}.",
+  "{0} kicks for territory.":"{0} patea para ganar terreno.",
+  "{0} puts boot to ball.":"{0} juega con el pie.",
+  "{0} sends it up the field.":"{0} lo manda campo arriba.",
+  "Penalty to {0}.":"Penal para {0}.",
+  "The whistle goes. Penalty, {0}.":"Suena el silbato. Penal, {0}.",
+  "A penalty, and it goes to {0}.":"Un penal, y es para {0}.",
+  "{0} scores!":"¡{0} anota!",
+  "{0} is over the line!":"¡{0} cruza la línea!",
+  "{0} gets it down!":"¡{0} apoya!",
+  "{0} knocks it over.":"{0} la mete.",
+  "{0} makes no mistake with the kick.":"{0} no falla la patada.",
+  "Straight between the posts from {0}.":"Entre los palos, de {0}.",
+  "{0} pulls it wide.":"{0} la tira fuera.",
+  "{0} misses the kick.":"{0} falla la patada.",
+  "It drifts past the post from {0}.":"La patada de {0} pasa junto al palo.",
+  "We are on top up front.":"Dominamos delante.",
+  "Our forwards are winning the collisions.":"Nuestros delanteros ganan los choques.",
+  "Their forwards cannot live with ours.":"Sus delanteros no pueden con los nuestros.",
+  "We are losing it up front.":"Perdemos la batalla delante.",
+  "Their forwards are bossing ours.":"Sus delanteros mandan sobre los nuestros.",
+  "Up front we are second best.":"Delante somos inferiores.",
+  "Our halves are running the game.":"Nuestra pareja de medios dirige el juego.",
+  "Our halves have time on the ball.":"Nuestros medios tienen tiempo con el balón.",
+  "We are winning it at half-back.":"Ganamos el duelo de los medios.",
+  "Their halves are running the game.":"Su pareja de medios dirige el juego.",
+  "Our halves are under pressure.":"Nuestros medios están bajo presión.",
+  "We are losing it at half-back.":"Perdemos el duelo de los medios.",
+  "There is space out wide, and we are finding it.":"Hay espacio por fuera, y lo encontramos.",
+  "We have the beating of them out wide.":"Por fuera les ganamos.",
+  "Our backs look dangerous.":"Nuestros tres cuartos son un peligro.",
+  "They are getting round us out wide.":"Nos desbordan por fuera.",
+  "We are being beaten out wide.":"Por fuera nos están ganando.",
+  "Their backs look dangerous.":"Sus tres cuartos son un peligro.",
+  "{0} is paying off.##a plan":"{0}: está dando fruto.",
+  "{0} is working. Stick with it.##a plan":"{0}: funciona. Hay que seguir.",
+  "They have no answer to {0}.##a plan":"{0}: no tienen respuesta.",
+  "{0} is not working yet.##a plan":"{0}: aún no funciona.",
+  "{0} is getting us nowhere.##a plan":"{0}: no nos lleva a nada.",
+  "They have worked out {0}.##a plan":"{0}: ya nos han leído.",
+  "We are camped in their half.":"Estamos instalados en su campo.",
+  "All the play is at their end.":"Todo se juega en su lado.",
+  "We have them pinned back.":"Los tenemos encerrados.",
+  "We cannot get out of our half.":"No salimos de nuestro campo.",
+  "All the play is at our end.":"Todo se juega en nuestro lado.",
+  "They have us pinned back.":"Nos tienen encerrados.",
+  "{0} is having a fine game.":"{0} está haciendo un gran partido.",
+  "{0} is everywhere today.":"{0} está en todas partes hoy.",
+  "Get the ball to {0}.":"Hay que darle el balón a {0}.",
+  "{0} is having a hard day.":"{0} tiene un mal día.",
+  "It is not going well for {0}.":"No le salen las cosas a {0}.",
+  "{0} cannot get into it.":"{0} no entra en el partido.",
+  "{0} is blowing hard.":"A {0} le falta el aire.",
+  "{0} is starting to tire.":"{0} empieza a cansarse.",
+  "{0} looks heavy-legged.":"A {0} le pesan las piernas.",
+  "Who do you take aside?":"¿Con quién hablas aparte?",
+  "Say Nothing":"No decir nada",
 };
 /* Italian. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -8199,14 +8435,8 @@ LANG_WORDS.it = {
   "Praise":"Elogiare",
   "Demand More":"Pretendere di più",
   "A Quiet Word":"Due parole in privato",
-  "They go back out calm and sure.":"La squadra torna in campo calma e sicura.",
-  "The forwards look fired up.":"Gli avanti sembrano carichi.",
-  "That has stung them into life.":"Ha scosso la squadra.",
-  "The squad liked hearing that.":"Al gruppo ha fatto piacere sentirlo.",
   "They know what is needed next time.":"Il gruppo sa cosa servirà la prossima volta.",
-  "Heads have dropped.":"Il morale è crollato.",
   "That went down badly with the squad.":"Il gruppo l’ha presa male.",
-  "It hardly seems to register.":"Sembra non fare quasi effetto.",
   "Praise twice running counts for half.":"Elogiare due volte di fila conta la metà.",
   "{0} takes it on board.":"{0} ne prende nota.",
   "It unsettles {0}.":"Questo destabilizza {0}.",
@@ -8218,7 +8448,6 @@ LANG_WORDS.it = {
   "From Your Coaching: {0}":"Grazie al tuo lavoro: {0}",
   "Last Year##a player’s change over the last close season":"L’anno scorso",
   "No Change":"Invariato",
-  "Full-Time Talk":"Discorso finale",
   "Progress##each player’s change over the year":"Progressi",
   "Pick For Me: {0} change.":"Scegli per me: {0} cambio.",
   "Pick For Me: {0} changes.":"Scegli per me: {0} cambi.",
@@ -8377,7 +8606,6 @@ LANG_WORDS.it = {
   "Losing##a battle on the pitch":"Perde",
   "Key Moments":"Momenti chiave",
   "Highlights":"Momenti salienti",
-  "Quick tap · {0}":"Battuta veloce · {0}",
   "Penalty · {0} m out":"Punizione · a {0} m",
   "Posts##a penalty call":"Pali",
   "Corner##a penalty call":"Angolo",
@@ -8395,22 +8623,6 @@ LANG_WORDS.it = {
   "Run it from here":"Giocare da qui",
   "Normal##speed":"Normale",
   "Fast##speed":"Veloce",
-  "Kick-off · {0}":"Calcio d’inizio · {0}",
-  "Carry · {0}":"Carica · {0}",
-  "Line break · {0}":"Break · {0}",
-  "Knock-on · {0}":"In avanti · {0}",
-  "Turnover · {0}":"Rubata · {0}",
-  "Kick for territory · {0}":"Calcio lungo · {0}",
-  "Scrum · {0}":"Mischia · {0}",
-  "Lineout · {0}":"Touche · {0}",
-  "Penalty · {0}":"Punizione · {0}",
-  "Kick to touch · {0}":"Calcio in touche · {0}",
-  "Try · {0}":"Meta · {0}",
-  "Conversion · {0}":"Trasformazione · {0}",
-  "Conversion missed · {0}":"Trasformazione fallita · {0}",
-  "Penalty goal · {0}":"Punizione a segno · {0}",
-  "Penalty missed · {0}":"Punizione fallita · {0}",
-  "Ball kicked dead · {0}":"Pallone morto · {0}",
   "No. {0} {1}##shirt number and name":"N. {0} {1}",
   "Momentum: {0}":"Inerzia: {0}",
   "Tactics":"Tattica",
@@ -8739,6 +8951,148 @@ LANG_WORDS.it = {
   "{0} has left the club.":"{0} ha lasciato il club.",
   "Undone. Nobody has left.":"Annullato. Nessuno è partito.",
   "Staff & Ground##a tile":"Staff e stadio",
+  // Team talks as a pop-up scene and Watch's live text (the owner, 25 Dec 2026)
+  "A big lead, and some of them think it is won.":"Un grande vantaggio, e qualcuno crede sia già vinta.",
+  "Well clear, and the dressing room is loud.":"Molto avanti, e nello spogliatoio c’è chiasso.",
+  "Miles in front. The laughing has started early.":"Avanti di tanto. Si ride già, troppo presto.",
+  "In front, and breathing hard.":"Davanti, ma con il fiato corto.",
+  "A lead to look after, and nobody will sit down.":"Un vantaggio da difendere, e nessuno si siede.",
+  "Ahead at the break. Is it enough?":"Avanti all’intervallo. Basterà?",
+  "All square. It could go either way.":"Parità. Può andare in ogni modo.",
+  "Nothing in it, and the room has gone quiet.":"Nulla li separa, e lo spogliatoio tace.",
+  "Level at the break. They are all looking at you.":"Pari all’intervallo. Tutti guardano te.",
+  "Behind, but only just. Every face turns to you.":"Sotto, ma di poco. Tutti si voltano verso di te.",
+  "One score in it, and they know it.":"Basta una marcatura, e lo sanno.",
+  "A step behind. Somebody kicks a bottle.":"Un passo indietro. Qualcuno calcia una borraccia.",
+  "Well behind, and the heads have dropped.":"Molto indietro, e le teste sono basse.",
+  "It is getting away from them. Nobody speaks.":"La partita sta scappando. Nessuno parla.",
+  "A long way back from here, and they feel it.":"La strada è lunga, e lo sentono tutti.",
+  "The game for the title, and you won it.":"La partita per il titolo, e l’hai vinta.",
+  "The game for the title, and it got away.":"La partita per il titolo, ed è sfuggita.",
+  "A fight against the drop, and they stood up to it.":"Una lotta per la salvezza, e hanno risposto.",
+  "A fight against the drop, and it went wrong.":"Una lotta per la salvezza, ed è andata male.",
+  "Everything came off today. The room is bouncing.":"Oggi è riuscito tutto. Lo spogliatoio esplode.",
+  "They ran away with it. The music is on already.":"Partita dominata. La musica è già accesa.",
+  "A heavy defeat. Nobody looks up.":"Una sconfitta pesante. Nessuno alza lo sguardo.",
+  "That hurt. Boots hit the floor one by one.":"Ha fatto male. Gli scarpini cadono uno a uno.",
+  "Behind at the break, winners at the end.":"Sotto all’intervallo, vincenti alla fine.",
+  "They were beaten at half time. Look at them now.":"All’intervallo sembrava persa. Guardali ora.",
+  "Ahead at the break, and it slipped away.":"Avanti all’intervallo, poi è sfuggita.",
+  "They had it won, and they know it.":"Era vinta, e lo sanno.",
+  "Nobody gave you a chance today. You won.":"Oggi nessuno ci credeva. Hai vinto.",
+  "You beat a better side. They can hardly believe it.":"Hai battuto una squadra più forte. Non ci credono.",
+  "Beaten by a side you should beat.":"Battuti da una squadra alla tua portata.",
+  "That was meant to be a win.":"Doveva essere una vittoria.",
+  "Three wins running. They feel they cannot lose.":"Tre vittorie di fila. Si sentono imbattibili.",
+  "Another win. That makes three.":"Un’altra vittoria. E fanno tre.",
+  "Three defeats running. The doubts are in the room.":"Tre sconfitte di fila. Il dubbio si fa sentire.",
+  "Another defeat. That makes three.":"Un’altra sconfitta. E fanno tre.",
+  "“More of the same.”":"«Ancora così.»",
+  "“Heads up. Go and get it.”":"«Testa alta. Andate a prenderla.»",
+  "“I expect more than that.”":"«Mi aspetto di più.»",
+  "“I liked a lot of that.”":"«Mi è piaciuto molto.»",
+  "“We can be better than that.”":"«Possiamo fare meglio.»",
+  "Take one player aside.":"Prendere uno in disparte.",
+  "They nod, drink up and go back out calm.":"Annuiscono, bevono e tornano fuori calmi.",
+  "They nod. Hard to say if it went in.":"Annuiscono. Difficile dire se è servito.",
+  "It falls flat. The edge has gone.":"Cade nel vuoto. La grinta è sparita.",
+  "Fists on the door. They cannot wait to get out.":"Pugni sulla porta. Non vedono l’ora di uscire.",
+  "A few claps, then quiet.":"Qualche applauso, poi silenzio.",
+  "Too much noise. They go back out tense.":"Troppo rumore. Tornano fuori tesi.",
+  "That stings. They are up before you finish.":"Brucia. Sono in piedi prima che tu finisca.",
+  "Blank faces. They have heard it before.":"Facce spente. L’hanno già sentito.",
+  "Heads drop. Nobody looks at you.":"Le teste si abbassano. Nessuno ti guarda.",
+  "Big smiles. They liked hearing that.":"Grandi sorrisi. Ha fatto piacere sentirlo.",
+  "A few nods. They are packing their bags.":"Qualche cenno. Stanno già facendo le borse.",
+  "They look at each other. Nobody believes it.":"Si guardano tra loro. Nessuno ci crede.",
+  "They hear it. Nothing much changes.":"Lo sentono. Non cambia molto.",
+  "That went down badly. The room goes cold.":"L’hanno presa male. Cala il gelo.",
+  "{0} is up first, clapping.":"{0} si alza per primo e applaude.",
+  "{0} gets the others going.":"{0} trascina gli altri.",
+  "{0} slaps the ball and grins.":"{0} batte sul pallone e sorride.",
+  "{0} shrugs and ties a boot.":"{0} alza le spalle e si allaccia uno scarpino.",
+  "{0} looks at the clock.":"{0} guarda l’orologio.",
+  "{0} says nothing.":"{0} non dice nulla.",
+  "{0} turns away.":"{0} si gira dall’altra parte.",
+  "{0} mutters to the next seat.":"{0} borbotta al posto accanto.",
+  "{0} will not meet your eye.":"{0} evita il tuo sguardo.",
+  "{0} gets it under way.":"{0} dà il via al gioco.",
+  "{0} kicks off, high and deep.":"{0} calcia, alto e lungo.",
+  "Up it goes from {0}.":"Si alza il calcio di {0}.",
+  "{0} takes it into contact.":"{0} va al contatto.",
+  "{0} carries hard.":"{0} avanza con forza.",
+  "{0} has the ball and runs straight.":"{0} ha palla e corre dritto.",
+  "{0} makes good ground.":"{0} guadagna bei metri.",
+  "{0} is pushing forward.":"{0} spinge in avanti.",
+  "{0} drives on, and on.":"{0} avanza, ancora e ancora.",
+  "{0} is stopped dead.":"{0} è bloccato sul posto.",
+  "{0} gets nowhere.":"{0} non avanza.",
+  "Big hit on {0}. Nothing gained.":"Gran placcaggio su {0}. Nessun metro.",
+  "{0} breaks the line!":"{0} rompe la linea!",
+  "{0} is through a gap!":"{0} passa nel varco!",
+  "{0} is away!":"{0} scappa via!",
+  "{0} knocks it on.":"In avanti di {0}.",
+  "{0} drops it.":"{0} perde il pallone.",
+  "The ball spills from {0}.":"Il pallone sfugge a {0}.",
+  "{0} steals the ball!":"{0} ruba il pallone!",
+  "{0} wins it back!":"{0} lo riconquista!",
+  "Turnover! {0} has it.":"Palla rubata! Ce l’ha {0}.",
+  "{0} kicks for territory.":"{0} calcia per il territorio.",
+  "{0} puts boot to ball.":"{0} gioca al piede.",
+  "{0} sends it up the field.":"{0} lo spedisce in avanti.",
+  "Penalty to {0}.":"Calcio di punizione: {0}.",
+  "The whistle goes. Penalty, {0}.":"Fischio. Punizione, {0}.",
+  "A penalty, and it goes to {0}.":"Punizione assegnata: {0}.",
+  "{0} scores!":"{0} segna!",
+  "{0} is over the line!":"{0} è oltre la linea!",
+  "{0} gets it down!":"{0} schiaccia!",
+  "{0} knocks it over.":"{0} la mette dentro.",
+  "{0} makes no mistake with the kick.":"{0} non sbaglia il calcio.",
+  "Straight between the posts from {0}.":"Dritto tra i pali, di {0}.",
+  "{0} pulls it wide.":"{0} calcia a lato.",
+  "{0} misses the kick.":"{0} sbaglia il calcio.",
+  "It drifts past the post from {0}.":"Il calcio di {0} sfila accanto al palo.",
+  "We are on top up front.":"Dominiamo davanti.",
+  "Our forwards are winning the collisions.":"I nostri avanti vincono gli impatti.",
+  "Their forwards cannot live with ours.":"I loro avanti non reggono i nostri.",
+  "We are losing it up front.":"Stiamo perdendo davanti.",
+  "Their forwards are bossing ours.":"I loro avanti comandano sui nostri.",
+  "Up front we are second best.":"Davanti siamo inferiori.",
+  "Our halves are running the game.":"La nostra mediana guida il gioco.",
+  "Our halves have time on the ball.":"La nostra mediana ha tempo con la palla.",
+  "We are winning it at half-back.":"Vinciamo il duello in mediana.",
+  "Their halves are running the game.":"La loro mediana guida il gioco.",
+  "Our halves are under pressure.":"La nostra mediana è sotto pressione.",
+  "We are losing it at half-back.":"Perdiamo il duello in mediana.",
+  "There is space out wide, and we are finding it.":"C’è spazio al largo, e lo troviamo.",
+  "We have the beating of them out wide.":"Al largo li battiamo.",
+  "Our backs look dangerous.":"I nostri trequarti sono pericolosi.",
+  "They are getting round us out wide.":"Ci aggirano al largo.",
+  "We are being beaten out wide.":"Al largo ci stanno battendo.",
+  "Their backs look dangerous.":"I loro trequarti sono pericolosi.",
+  "{0} is paying off.##a plan":"{0}: sta pagando.",
+  "{0} is working. Stick with it.##a plan":"{0}: funziona. Avanti così.",
+  "They have no answer to {0}.##a plan":"{0}: non hanno risposte.",
+  "{0} is not working yet.##a plan":"{0}: ancora non funziona.",
+  "{0} is getting us nowhere.##a plan":"{0}: non ci porta da nessuna parte.",
+  "They have worked out {0}.##a plan":"{0}: ci hanno capiti.",
+  "We are camped in their half.":"Siamo accampati nella loro metà.",
+  "All the play is at their end.":"Si gioca tutto dalla loro parte.",
+  "We have them pinned back.":"Li teniamo chiusi dietro.",
+  "We cannot get out of our half.":"Non usciamo dalla nostra metà.",
+  "All the play is at our end.":"Si gioca tutto dalla nostra parte.",
+  "They have us pinned back.":"Ci tengono chiusi dietro.",
+  "{0} is having a fine game.":"{0} sta giocando una gran partita.",
+  "{0} is everywhere today.":"Oggi {0} è dappertutto.",
+  "Get the ball to {0}.":"Bisogna dare palla a {0}.",
+  "{0} is having a hard day.":"Giornata difficile per {0}.",
+  "It is not going well for {0}.":"Non va bene per {0}.",
+  "{0} cannot get into it.":"{0} non riesce a entrare in partita.",
+  "{0} is blowing hard.":"{0} ha il fiatone.",
+  "{0} is starting to tire.":"{0} inizia a sentire la stanchezza.",
+  "{0} looks heavy-legged.":"{0} ha le gambe pesanti.",
+  "Who do you take aside?":"Chi prendi in disparte?",
+  "Say Nothing":"Non dire nulla",
 };
 /* Japanese. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -11038,14 +11392,8 @@ LANG_WORDS.ja = {
   "Praise":"褒める",
   "Demand More":"もっと求める",
   "A Quiet Word":"個別に話す",
-  "They go back out calm and sure.":"落ち着いて自信を持って戻っていった。",
-  "The forwards look fired up.":"フォワードに火がついた。",
-  "That has stung them into life.":"その言葉でチームが目を覚ました。",
-  "The squad liked hearing that.":"チームは喜んでいる。",
   "They know what is needed next time.":"次に何が必要か、チームはわかっている。",
-  "Heads have dropped.":"うなだれてしまった。",
   "That went down badly with the squad.":"チームには不評だった。",
-  "It hardly seems to register.":"ほとんど響いていない。",
   "Praise twice running counts for half.":"2回続けて褒めると効果は半分。",
   "{0} takes it on board.":"{0}はしっかり受け止めた。",
   "It unsettles {0}.":"{0}は動揺している。",
@@ -11057,7 +11405,6 @@ LANG_WORDS.ja = {
   "From Your Coaching: {0}":"コーチングの成果：{0}",
   "Last Year##a player’s change over the last close season":"昨年",
   "No Change":"変化なし",
-  "Full-Time Talk":"試合後の言葉",
   "Progress##each player’s change over the year":"成長",
   "Pick For Me: {0} change.":"おまかせ：{0}か所変更。",
   "Pick For Me: {0} changes.":"おまかせ：{0}か所変更。",
@@ -11216,7 +11563,6 @@ LANG_WORDS.ja = {
   "Losing##a battle on the pitch":"劣勢",
   "Key Moments":"見どころ",
   "Highlights":"ハイライト",
-  "Quick tap · {0}":"クイックタップ · {0}",
   "Penalty · {0} m out":"ペナルティ · 残り{0}m",
   "Posts##a penalty call":"ショット",
   "Corner##a penalty call":"コーナー",
@@ -11234,22 +11580,6 @@ LANG_WORDS.ja = {
   "Run it from here":"ここから攻める",
   "Normal##speed":"標準",
   "Fast##speed":"速い",
-  "Kick-off · {0}":"キックオフ · {0}",
-  "Carry · {0}":"ボールキャリー · {0}",
-  "Line break · {0}":"ラインブレイク · {0}",
-  "Knock-on · {0}":"ノックオン · {0}",
-  "Turnover · {0}":"ターンオーバー · {0}",
-  "Kick for territory · {0}":"陣地キック · {0}",
-  "Scrum · {0}":"スクラム · {0}",
-  "Lineout · {0}":"ラインアウト · {0}",
-  "Penalty · {0}":"ペナルティ · {0}",
-  "Kick to touch · {0}":"タッチキック · {0}",
-  "Try · {0}":"トライ · {0}",
-  "Conversion · {0}":"コンバージョン · {0}",
-  "Conversion missed · {0}":"コンバージョン失敗 · {0}",
-  "Penalty goal · {0}":"ペナルティゴール成功 · {0}",
-  "Penalty missed · {0}":"ペナルティゴール失敗 · {0}",
-  "Ball kicked dead · {0}":"デッドボール · {0}",
   "No. {0} {1}##shirt number and name":"背番号{0} {1}",
   "Momentum: {0}":"流れ：{0}",
   "Tactics":"戦術",
@@ -11578,6 +11908,148 @@ LANG_WORDS.ja = {
   "{0} has left the club.":"{0}が退団しました。",
   "Undone. Nobody has left.":"元に戻しました。退団はありません。",
   "Staff & Ground##a tile":"スタッフと施設",
+  // Team talks as a pop-up scene and Watch's live text (the owner, 25 Dec 2026)
+  "A big lead, and some of them think it is won.":"大きなリード。もう勝った気でいる選手もいる。",
+  "Well clear, and the dressing room is loud.":"大きくリード。ロッカールームはにぎやかだ。",
+  "Miles in front. The laughing has started early.":"はるか前を行く。もう笑い声が聞こえる。",
+  "In front, and breathing hard.":"リードしているが、息は荒い。",
+  "A lead to look after, and nobody will sit down.":"守るべきリード。誰も座ろうとしない。",
+  "Ahead at the break. Is it enough?":"リードして折り返し。これで足りるか？",
+  "All square. It could go either way.":"同点。どちらに転んでもおかしくない。",
+  "Nothing in it, and the room has gone quiet.":"差はなし。ロッカールームは静まり返った。",
+  "Level at the break. They are all looking at you.":"同点で折り返し。全員がこちらを見ている。",
+  "Behind, but only just. Every face turns to you.":"わずかに追う展開。全員の顔がこちらを向く。",
+  "One score in it, and they know it.":"ワンチャンスの差。みんなわかっている。",
+  "A step behind. Somebody kicks a bottle.":"一歩遅れている。誰かがボトルを蹴った。",
+  "Well behind, and the heads have dropped.":"大きく追う展開。みんなうつむいている。",
+  "It is getting away from them. Nobody speaks.":"試合が離れていく。誰も口を開かない。",
+  "A long way back from here, and they feel it.":"ここから追いつくのは遠い。空気が重い。",
+  "The game for the title, and you won it.":"優勝をかけた一戦。勝ち切った。",
+  "The game for the title, and it got away.":"優勝をかけた一戦。あと一歩届かなかった。",
+  "A fight against the drop, and they stood up to it.":"残留をかけた戦い。みんな踏ん張った。",
+  "A fight against the drop, and it went wrong.":"残留をかけた戦い。うまくいかなかった。",
+  "Everything came off today. The room is bouncing.":"今日はすべてうまくいった。大盛り上がりだ。",
+  "They ran away with it. The music is on already.":"圧勝。もう音楽が鳴っている。",
+  "A heavy defeat. Nobody looks up.":"大敗。誰も顔を上げない。",
+  "That hurt. Boots hit the floor one by one.":"こたえる負けだ。スパイクが床に落ちる音だけ。",
+  "Behind at the break, winners at the end.":"前半は負けていた。最後は勝った。",
+  "They were beaten at half time. Look at them now.":"前半で終わったと思われた。それが今はどうだ。",
+  "Ahead at the break, and it slipped away.":"前半はリード。それを逃した。",
+  "They had it won, and they know it.":"勝てた試合だった。みんなわかっている。",
+  "Nobody gave you a chance today. You won.":"誰も勝つと思っていなかった。それでも勝った。",
+  "You beat a better side. They can hardly believe it.":"格上を倒した。みんな信じられない様子だ。",
+  "Beaten by a side you should beat.":"勝つべき相手に負けた。",
+  "That was meant to be a win.":"勝つはずの試合だった。",
+  "Three wins running. They feel they cannot lose.":"3連勝。負ける気がしない様子だ。",
+  "Another win. That makes three.":"また勝った。これで3連勝。",
+  "Three defeats running. The doubts are in the room.":"3連敗。不安がただよっている。",
+  "Another defeat. That makes three.":"また負けた。これで3連敗。",
+  "“More of the same.”":"「この調子でいこう。」",
+  "“Heads up. Go and get it.”":"「顔を上げて。取りにいこう。」",
+  "“I expect more than that.”":"「もっとできるはずだ。」",
+  "“I liked a lot of that.”":"「いいところがたくさんあった。」",
+  "“We can be better than that.”":"「もっと良くなれる。」",
+  "Take one player aside.":"一人だけを呼んで話す。",
+  "They nod, drink up and go back out calm.":"うなずき、水を飲み、落ち着いて出ていく。",
+  "They nod. Hard to say if it went in.":"うなずいた。伝わったかはわからない。",
+  "It falls flat. The edge has gone.":"響かなかった。緊張感が消えた。",
+  "Fists on the door. They cannot wait to get out.":"ドアをたたいて気合い。早く出たくてたまらない。",
+  "A few claps, then quiet.":"まばらな拍手。そして静けさ。",
+  "Too much noise. They go back out tense.":"熱くなりすぎた。かたい表情で出ていく。",
+  "That stings. They are up before you finish.":"こたえたようだ。話し終わる前に立ち上がった。",
+  "Blank faces. They have heard it before.":"無表情。聞きあきた様子だ。",
+  "Heads drop. Nobody looks at you.":"うつむいた。誰も目を合わせない。",
+  "Big smiles. They liked hearing that.":"笑顔が広がった。うれしかったようだ。",
+  "A few nods. They are packing their bags.":"何人かがうなずく。もう荷物をまとめている。",
+  "They look at each other. Nobody believes it.":"顔を見合わせる。誰も信じていない。",
+  "They hear it. Nothing much changes.":"聞いてはいる。大きな変化はない。",
+  "That went down badly. The room goes cold.":"不評だった。空気が冷えた。",
+  "{0} is up first, clapping.":"{0}が真っ先に立って手をたたく。",
+  "{0} gets the others going.":"{0}がみんなを盛り上げる。",
+  "{0} slaps the ball and grins.":"{0}がボールをたたいて笑う。",
+  "{0} shrugs and ties a boot.":"{0}は肩をすくめ、靴ひもを結ぶ。",
+  "{0} looks at the clock.":"{0}は時計を見ている。",
+  "{0} says nothing.":"{0}は何も言わない。",
+  "{0} turns away.":"{0}は背を向けた。",
+  "{0} mutters to the next seat.":"{0}が隣の席に何かつぶやく。",
+  "{0} will not meet your eye.":"{0}は目を合わせようとしない。",
+  "{0} gets it under way.":"{0}のキックで始まる。",
+  "{0} kicks off, high and deep.":"{0}が高く深く蹴り込む。",
+  "Up it goes from {0}.":"{0}のキックが上がる。",
+  "{0} takes it into contact.":"{0}が当たりにいく。",
+  "{0} carries hard.":"{0}が力強く運ぶ。",
+  "{0} has the ball and runs straight.":"{0}がボールを持って直進。",
+  "{0} makes good ground.":"{0}が大きく前進。",
+  "{0} is pushing forward.":"{0}がぐいぐい押し込む。",
+  "{0} drives on, and on.":"{0}が止まらず前へ。",
+  "{0} is stopped dead.":"{0}がぴたりと止められた。",
+  "{0} gets nowhere.":"{0}は前に出られない。",
+  "Big hit on {0}. Nothing gained.":"{0}に強烈なタックル。前進なし。",
+  "{0} breaks the line!":"{0}がラインを突破！",
+  "{0} is through a gap!":"{0}がギャップを抜けた！",
+  "{0} is away!":"{0}が抜け出した！",
+  "{0} knocks it on.":"{0}がノックオン。",
+  "{0} drops it.":"{0}がボールを落とす。",
+  "The ball spills from {0}.":"{0}の手からボールがこぼれる。",
+  "{0} steals the ball!":"{0}がボールを奪った！",
+  "{0} wins it back!":"{0}が取り返した！",
+  "Turnover! {0} has it.":"ターンオーバー！{0}が確保。",
+  "{0} kicks for territory.":"{0}が陣地を取るキック。",
+  "{0} puts boot to ball.":"{0}が足を使う。",
+  "{0} sends it up the field.":"{0}が前方へ蹴り出す。",
+  "Penalty to {0}.":"ペナルティ、{0}ボール。",
+  "The whistle goes. Penalty, {0}.":"笛が鳴る。{0}のペナルティ。",
+  "A penalty, and it goes to {0}.":"ペナルティは{0}に。",
+  "{0} scores!":"{0}がトライ！",
+  "{0} is over the line!":"{0}がラインを越えた！",
+  "{0} gets it down!":"{0}が押さえた！",
+  "{0} knocks it over.":"{0}がきっちり決めた。",
+  "{0} makes no mistake with the kick.":"{0}のキックにミスはない。",
+  "Straight between the posts from {0}.":"{0}のキックがポストの真ん中へ。",
+  "{0} pulls it wide.":"{0}のキックは外れた。",
+  "{0} misses the kick.":"{0}がキックを失敗。",
+  "It drifts past the post from {0}.":"{0}のキックはポストの外へ流れた。",
+  "We are on top up front.":"FW戦で優位に立っている。",
+  "Our forwards are winning the collisions.":"うちのFWが当たり勝っている。",
+  "Their forwards cannot live with ours.":"相手FWはうちのFWについてこられない。",
+  "We are losing it up front.":"FW戦で負けている。",
+  "Their forwards are bossing ours.":"相手FWに押さえ込まれている。",
+  "Up front we are second best.":"FWは相手が一枚上だ。",
+  "Our halves are running the game.":"うちのハーフ陣が試合を動かしている。",
+  "Our halves have time on the ball.":"うちのハーフ陣には余裕がある。",
+  "We are winning it at half-back.":"ハーフ陣の戦いで勝っている。",
+  "Their halves are running the game.":"相手のハーフ陣に試合を動かされている。",
+  "Our halves are under pressure.":"うちのハーフ陣が圧力を受けている。",
+  "We are losing it at half-back.":"ハーフ陣の戦いで負けている。",
+  "There is space out wide, and we are finding it.":"外にスペースがある。うまく使えている。",
+  "We have the beating of them out wide.":"外では相手を上回っている。",
+  "Our backs look dangerous.":"うちのBKが脅威になっている。",
+  "They are getting round us out wide.":"外を回り込まれている。",
+  "We are being beaten out wide.":"外で負けている。",
+  "Their backs look dangerous.":"相手のBKが脅威だ。",
+  "{0} is paying off.##a plan":"「{0}」が効いている。",
+  "{0} is working. Stick with it.##a plan":"「{0}」がうまくいっている。続けよう。",
+  "They have no answer to {0}.##a plan":"相手は「{0}」に対応できていない。",
+  "{0} is not working yet.##a plan":"「{0}」はまだうまくいっていない。",
+  "{0} is getting us nowhere.##a plan":"「{0}」では前に進めていない。",
+  "They have worked out {0}.##a plan":"「{0}」は相手に読まれている。",
+  "We are camped in their half.":"相手陣に居座っている。",
+  "All the play is at their end.":"プレーはほとんど相手陣だ。",
+  "We have them pinned back.":"相手を自陣にくぎ付けにしている。",
+  "We cannot get out of our half.":"自陣から出られない。",
+  "All the play is at our end.":"プレーはほとんど自陣だ。",
+  "They have us pinned back.":"自陣にくぎ付けにされている。",
+  "{0} is having a fine game.":"{0}は素晴らしい出来だ。",
+  "{0} is everywhere today.":"今日の{0}はどこにでもいる。",
+  "Get the ball to {0}.":"{0}にボールを集めたい。",
+  "{0} is having a hard day.":"{0}は苦しい一日だ。",
+  "It is not going well for {0}.":"{0}はうまくいっていない。",
+  "{0} cannot get into it.":"{0}は試合に入れていない。",
+  "{0} is blowing hard.":"{0}の息が上がっている。",
+  "{0} is starting to tire.":"{0}に疲れが見え始めた。",
+  "{0} looks heavy-legged.":"{0}の足が重い。",
+  "Who do you take aside?":"誰と話しますか？",
+  "Say Nothing":"何も言わない",
 };
 /* ---------- each union's For Grown-Ups ----------
    The union (Settings, src/lang.js) shows its own rules on For Grown-Ups: when contact starts, the heading over the contact Skill Games and
@@ -22625,6 +23097,7 @@ function modelTally(events, win) {
    - Your words move form and mood, never the result directly. The mood's whole part in the side's abilities stays within HC.mood (0.04)
      either way: the squad's form, the carry from your last full-time words (hc.talk.v) and a half-time talk all go through hcBlendOf's
      one clamp.
+   - Both are asked on a pop-up set as a scene, full time only when there is something worth saying (the owner, 25 Dec 2026: src/coach-talk.js).
    - Half time, in a Test you play (Kids too): one of Keep Going, Lift It or Not Good Enough (hcHalfTalk). The score decides which suits
      (hcTalkFit): the right one usually lifts the second half, the wrong one usually costs it, and any of them can backfire. Drawn from the
      fixture's own seed, so the same words in the same Test always land the same way.
@@ -22739,9 +23212,8 @@ const HC_SAY = { praise:K_('Praise'), push:K_('Demand More'), word:K_('A Quiet W
    suits the moment, so every choice can backfire, the right one rarely; salt: each choice's own draw from the fixture's seed. */
 const HC_TALK = { step:0.5, spill:0.25, odds:{ right:[0.6, 0.1], even:[0.3, 0.25], wrong:[0.1, 0.55] },
   salt:{ keep:0x1b873593, lift:0x2c1b3c6d, demand:0x297a2d39, praise:0x5e2d58d9, push:0x6b43a9b5, word:0x165667b1 } };
-const HC_TALK_LINES = { keep:K_('They go back out calm and sure.'), lift:K_('The forwards look fired up.'), demand:K_('That has stung them into life.'),
-  praise:K_('The squad liked hearing that.'), push:K_('They know what is needed next time.'), halfDown:K_('Heads have dropped.'), fullDown:K_('That went down badly with the squad.'),
-  none:K_('It hardly seems to register.'), twice:K_('Praise twice running counts for half.'), wordUp:K_('{0} takes it on board.'), wordDown:K_('It unsettles {0}.'),
+/* What a quiet word's reaction says, and a repeat's note; every other talk's are src/coach-talk.js's. */
+const HC_TALK_LINES = { spill:K_('That went down badly with the squad.'), twice:K_('Praise twice running counts for half.'), wordUp:K_('{0} takes it on board.'), wordDown:K_('It unsettles {0}.'),
   wordNone:K_('{0} just nods.'), wordTwice:K_('A second quiet word in a row counts for half.') };
 let hcHush = false;                                    // Skip Ahead under way: the steps' saves stand down, and it saves once a year
 const hcSave = () => { if (!hcHush) save(); };
@@ -23123,8 +23595,9 @@ function hcRecordResult() {
   if (!hc || !f || !M || !M.hc || M.demo || M.two || practice || M.hc.done || hc.stage !== 'tests' || f.kind !== M.hc.kind || f.round !== M.hc.round) return false;
   M.hc.done = true;
   hc.live = null;                                      // played through: nothing to finish without you
-  hcRecord(hc, f, { us:M.score[0], them:M.score[1], ut:M.tries[0], tt:M.tries[1] }, { s:{ xi:M.hc.ids, c:M.hc.c, k:M.hc.k }, stats:M.pressStats || {}, layer:'play' });
+  hcRecord(hc, f, { us:M.score[0], them:M.score[1], ut:M.tries[0], tt:M.tries[1] }, { s:{ xi:M.hc.ids, c:M.hc.c, k:M.hc.k }, stats:M.pressStats || {}, layer:'play', ht:M.hc.ht || null });
   hcWeekAfter(hc);                                     // both jobs: this Test week's club game plays itself (Club 3)
+  if (hcLast.talk) hcLeftKeep(hc, hcLast, true);       // its Full-Time Talk still to give: a page loaded again asks for it
   save();
   return true;
 }
@@ -23250,11 +23723,11 @@ function hcWorldLineClean(x, hc) {
 /* ---------- Stage 3: your words at half time and full time ---------- */
 /* The job's talk as saved: v the mood your last full-time words set for the next Test (-1 to 1, used by it), last the kind of the last
    full-time words you gave (HC_SAY's; the half-time talk never writes it) and id the man of the last quiet word, so a repeat counts for
-   half. */
+   half. run: results running, up for wins and down for losses, for the full time worth talking about (hcTalkWhy, src/coach-talk.js). */
 function hcTalkClean(t) {
   const T = t && typeof t === 'object' && !Array.isArray(t) ? t : {};
   const last = Object.prototype.hasOwnProperty.call(HC_SAY, T.last) ? T.last : null;
-  return { v:Number.isFinite(T.v) ? clamp(Math.round(T.v*1000)/1000, -1, 1) : 0, last, id:last === 'word' ? hcIntOf(T.id, 1, 1e6) : null };
+  return { v:Number.isFinite(T.v) ? clamp(Math.round(T.v*1000)/1000, -1, 1) : 0, last, id:last === 'word' ? hcIntOf(T.id, 1, 1e6) : null, run:hcIntOf(T.run, -9999, 9999) || 0 };
 }
 const hcTalkV = hc => (hc && hc.talk && Number.isFinite(hc.talk.v) ? hc.talk.v : 0);
 /* How well words suit the moment: 'right', 'even' or 'wrong', by the margin (your side's points less theirs) and, at full time, the result.
@@ -23278,7 +23751,7 @@ function hcTalkDraw(seed, salt, fit, up) {
 /* The half-time talk is open: a Test you are playing (hc.live is this Test), at its half-time break, not yet given. Kids too. */
 function hcHalfTalkOn() {
   const hc = hcJob(), H = M && M.hc, L = hc && hc.live;
-  return !!(H && !H.done && !H.talk && !M.demo && !M.two && !practice && M.phase === 'break' && M.half === 1 && L && L.kind === H.kind && L.round === H.round);
+  return !!(H && !H.done && !H.talk && !H.talked && !M.demo && !M.two && !practice && M.phase === 'break' && M.half === 1 && L && L.kind === H.kind && L.round === H.round);
 }
 /* The half-time talk (id: HC_HALF's). Its mood for the second half: the side's abilities blended again from the seven as they kicked off,
    with the mood moved (half as far for Keep Going straight after praise), the whole of it held within HC.mood. The checkpoint keeps the
@@ -23309,7 +23782,8 @@ function hcHalfTalk(id) {
   save();
   return H.talk;
 }
-/* The full-time words are open: the last Test's card is one you played right through (or watched), and nothing said yet. */
+/* The full-time words are open: the last Test's card is one you played right through (or watched), worth talking about (hcTalkWhy: the owner, 25
+   Dec 2026, "When it matters"; before, after every one), and nothing said yet. */
 const hcCommentOn = () => !practice && !!hcJob() && !!(hcLast && hcLast.talk && !hcLast.talk.said);
 /* Full-time words (kind: HC_SAY's; id: one of the seven, for A Quiet Word). Praise and Demand More set the next Test's mood (hc.talk.v),
    half as far for praise straight after praise. A quiet word moves his form a step, judged on how he played: his count against the seven's
@@ -23343,20 +23817,21 @@ function hcComment(kind, id) {
   if (hcIsClub(hc) && hc.talk.v < 0) hc.talk.v = clubTalkSoft(hc, hc.talk.v);   // a club's media staff (src/club-works.js)
   hc.talk.last = kind;
   C.said = { kind, id:kind === 'word' ? id : null, out, fit, twice, ...(spill ? { spill } : null) };
-  if (hc.leftCard) delete hc.leftCard.talk;            // said once: a page loaded again shows the card without it
+  hcTalkSpent(hc);
   save();
   return C.said;
 }
-/* What a talk's reaction line says (pressLine, shown with pressSay): how it landed, and a repeat's note. half: the half-time talk's. */
-function hcTalkLines(said, half) {
-  if (!said) return [];
-  const name = said.id != null ? hcName(hcMan(hcJob(), said.id)) : '';
-  const first = said.kind === 'word' ? pressLine(said.out > 0 ? HC_TALK_LINES.wordUp : said.out < 0 ? HC_TALK_LINES.wordDown : HC_TALK_LINES.wordNone, name)
-    : pressLine(said.out > 0 ? HC_TALK_LINES[half ? said.id : said.kind] : said.out < 0 ? (half ? HC_TALK_LINES.halfDown : HC_TALK_LINES.fullDown) : HC_TALK_LINES.none);
-  const lines = said.spill ? [first, pressLine(HC_TALK_LINES.fullDown)] : [first];   // a quiet word's backfire the squad felt
-  return said.twice ? [...lines, pressLine(said.kind === 'word' ? HC_TALK_LINES.wordTwice : HC_TALK_LINES.twice)] : lines;
+/* The full-time words given, or Say Nothing pressed: never asked again. A page loaded again shows a card finished without you without them, and
+   not at all one played or watched to the end (kept only for its talk). */
+function hcTalkSpent(hc) {
+  if (!hc || !hc.leftCard) return;
+  if (hc.leftCard.full) delete hc.leftCard; else delete hc.leftCard.talk;
 }
-
+function hcTalkPass() {
+  const C = hcLast && hcLast.talk; if (!hcCommentOn()) return false;
+  C.said = { kind:null }; hcTalkSpent(hcJob()); save();
+  return true;
+}
 /* ---------- a Test left early: finished without you ---------- */
 /* The share of a played Test gone: each half is half of it, its last play past the hooter included (HC_LAST_PLAY), so a quit as the
    hooter goes still leaves that play to be finished; golden point counts as the end of the 80 (its own share is L.g, hcLiveMark).
@@ -23459,12 +23934,14 @@ function hcResolveLive(hc) {
    load finished the match and saved the result, so a page loaded again before Manage was opened (an update, a language picked, a phone short of
    memory) lost the card, and the result was in the book with no word of it. Only what cannot be worked out again is kept: the sides, the
    label and the league are read from the window, still the same one, so they are right in the language it is opened in. talk: the seven and how
-   each played, for the Full-Time Talk of a match you were watching, until you have said something. It goes as the hub opens past it. */
-function hcLeftKeep(hc, card) {
+   each played, for the Full-Time Talk of a match you were watching, until you have said something. It goes as the hub opens past it.
+   full: a match played or watched to the end with its Full-Time Talk still to give (the owner, 25 Dec 2026), kept the same way so that the talk
+   survives a page loaded again, and gone once it is given; its card says nothing of being finished without you. */
+function hcLeftKeep(hc, card, full = false) {
   const C = card.talk, opp = card.sides && card.sides[1];
   if (!opp || typeof opp.id !== 'string') return;
   hc.leftCard = { kind:card.kind, round:card.round, opp:opp.id, home:!!card.home, us:card.us, them:card.them, ut:card.ut, tt:card.tt, res:card.res, by:card.by || null, pom:card.pom || '', pomId:card.pomId ?? null, news:card.news.slice(),
-    ...(card.weekOf ? { week:{ ...card.weekOf } } : null), ...(C ? { talk:C.xi.map(id => [id, (C.perf && C.perf[id]) || 0]) } : null) };
+    ...(card.weekOf ? { week:{ ...card.weekOf } } : null), ...(C ? { talk:C.xi.map(id => [id, (C.perf && C.perf[id]) || 0]), why:C.why } : null), ...(full ? { full:true } : null) };
 }
 /* It as saved, or null: every part checked, a man of the match or of the talk who is not in the pool left out. */
 function hcLeftWeek(w) {                               // both jobs: the week's club game told on it
@@ -23477,8 +23954,10 @@ function hcLeftClean(L, hc) {
   if (round == null || us == null || them == null || ut == null || tt == null || ![-1, 0, 1].includes(L.res)) return null;
   const week = L.kind === 'club' ? null : hcLeftWeek(L.week);
   const talk = Array.isArray(L.talk) ? L.talk.filter(x => Array.isArray(x) && ids.has(x[0]) && Number.isFinite(x[1])).slice(0, HC.xi).map(x => [x[0], clamp(x[1], -999, 999)]) : [];
+  const why = Object.prototype.hasOwnProperty.call(HC_FULL_SCENES, L.why) ? L.why : null, said = talk.length && why;   // a card saved before 25 Dec 2026 has no why: its talk goes with the rule that asked after every match
+  if (L.full === true && !said) return null;
   return { kind:L.kind, round, opp:L.opp, home:L.home === true, us, them, ut, tt, res:L.res, by:['tries', 'toss'].includes(L.by) ? L.by : null, pom:pressClean(L.pom), pomId:ids.has(L.pomId) ? L.pomId : null,
-    news:(Array.isArray(L.news) ? L.news : []).slice(0, HC_NEWS).map(x => pressClean(x)).filter(Boolean), ...(week ? { week } : null), ...(talk.length ? { talk } : null) };
+    news:(Array.isArray(L.news) ? L.news : []).slice(0, HC_NEWS).map(x => pressClean(x)).filter(Boolean), ...(week ? { week } : null), ...(said ? { talk, why } : null), ...(L.full === true ? { full:true } : null) };
 }
 /* The card itself again (hcLast's shape), or null when its match is not in the book any more (a window dropped from a damaged save). */
 function hcLeftCard(hc) {
@@ -23490,8 +23969,8 @@ function hcLeftCard(hc) {
   const label = club ? T_('Round {0} of {1}', L.round + 1, n) : L.kind === 'champ' ? T_('Round {0} of 5', L.round + 1) : L.kind === 'summer' ? T_('Test {0} of {1}', L.round + 1, HC_SUMMER.tests)
     : (typeof cupSay === 'function' ? cupSay : T_)(cupStage(hc.cup, L.round));
   const w = L.week && clubLinked() && clubWorld().byId.has(L.week.opp) ? clubWeekLine({ ...L.week, sides:[clubSide(clubJob), clubTeam(clubJob, L.week.opp)] }) : '';
-  return { kind:L.kind, label, round:L.round, home:L.home, us:L.us, them:L.them, ut:L.ut, tt:L.tt, res:L.res, by:L.by, opp:sides[1].name, sim:true, sides, pom:L.pom || null, pomId:L.pomId, news:L.news.slice(), ...(club ? { league:clubLeague(hc) } : null), ...(w ? { week:w, weekOf:{ ...L.week } } : null), left:true,
-    ...(L.talk ? { talk:{ seed:hcSeedFor(hc, L.kind, L.round), res:L.res, margin:L.us - L.them, xi:L.talk.map(x => x[0]), perf:Object.fromEntries(L.talk), said:null } } : null) };
+  return { kind:L.kind, label, round:L.round, home:L.home, us:L.us, them:L.them, ut:L.ut, tt:L.tt, res:L.res, by:L.by, opp:sides[1].name, sim:true, sides, pom:L.pom || null, pomId:L.pomId, news:L.news.slice(), ...(club ? { league:clubLeague(hc) } : null), ...(w ? { week:w, weekOf:{ ...L.week } } : null), left:!L.full,
+    ...(L.talk ? { talk:{ seed:hcSeedFor(hc, L.kind, L.round), res:L.res, margin:L.us - L.them, xi:L.talk.map(x => x[0]), perf:Object.fromEntries(L.talk), why:L.why, said:null } } : null) };
 }
 /* As the game loads (start, src/boot.js): a Test left when the app closed or crashed is finished now. True when one was, so its card can be
    shown as Manage next opens (hcLeftCard, src/ui-coach.js). */
@@ -23506,6 +23985,7 @@ function hcLiveLoad() {
    the player of the match and the news. o.stats: the played Test's count by shirt (pressCredit), or null for a simmed one. */
 function hcRecord(hc, f, r, o) {
   delete hc.leftCard;                                  // the card of an earlier one left: done with
+  const stake = hcTalkStake(hc, f);                    // what rides on it, before it goes in the book (src/coach-talk.js)
   const home = f.home === f.user, hs = home ? r.us : r.them, as = home ? r.them : r.us, ht = home ? r.ut : r.tt, at = home ? r.tt : r.ut;
   if (f.kind === 'club') clubRecordGame(hc, f, { hs, as, ht, at });   // a club's league game: its table and its next round (src/club.js)
   else if (f.kind === 'champ') {
@@ -23549,9 +24029,11 @@ function hcRecord(hc, f, r, o) {
   const pom = hcPom(hc, men.xi, o.stats, res, f.teams[f.opp].name, o.model);
   if (pom.id != null) hcTally(hcMan(hc, pom.id), [0, 0, 0, 1]);
   hc.talk = hcTalkClean(hc.talk); hc.talk.v = 0;        // your last full-time words were for this Test: used
+  hc.talk.run = res > 0 ? Math.max(0, hc.talk.run) + 1 : res < 0 ? Math.min(0, hc.talk.run) - 1 : 0;
   hcLast = { kind:f.kind, label:f.label, round:f.round, home, us:r.us, them:r.them, ut:r.ut, tt:r.tt, res, by, opp:f.teams[f.opp].name, sim:!o.stats, sides:[f.teams[f.user], f.teams[f.opp]],
     pom:pom.line, pomId:pom.id, news:[...lines.debut, ...lines.knock, ...lines.caps, ...lines.form].slice(0, HC_NEWS), ...(club ? { league:f.league || '' } : null) };
-  if (layer !== 'instant') hcLast.talk = { seed:hcSeedFor(hc, f.kind, f.round), res, margin:r.us - r.them, xi:xi.map(m => m.id), perf, said:null };   // the full-time words are open (hcComment)
+  const why = layer !== 'instant' ? hcTalkWhy(f, r, res, o.ht || hcTalkHalfOf(o.model), stake, hc.talk.run) : null;
+  if (why) hcLast.talk = { seed:hcSeedFor(hc, f.kind, f.round), res, margin:r.us - r.them, xi:xi.map(m => m.id), perf, why, said:null };   // the full-time words are open (hcComment)
   return hcLast;
 }
 /* Each man's count in a played Test (pressCredit: 5 a try, 2 a goal, 1 a tackle) against the seven's mean, by id: how he played, for a quiet
@@ -24121,6 +24603,107 @@ function cleanCoach(c) {
   } catch (e) { return null; }
 }
 /* =========================================================
+   Team talks as a scene (the owner, 25 Dec 2026: "I'd rather that be a question or a scenario more as a pop-out closer to a dilemma than just
+   stuck at the end of the screen with a fairly plain reaction"; and on when, "When it matters"). The pop-up is src/ui-coach-talk.js; what a
+   talk does, its odds, its draw and one a half are still src/coach.js's (hcHalfTalk, hcComment) and Watch's (hcWatchTalk). Here:
+   - the scene: how the match stands at half time (five states, three scenes each), or why the full time is worth talking about;
+   - why (hcTalkWhy): a game for the title or against the drop, a heavy win or loss, a comeback or a lead lost, an upset either way, a third
+     win or loss running. None of them: no talk at all, and nothing lost by it. About one match in three (tools/coach-talks.mjs measures it);
+   - how it landed: what the dressing room does, then one of the seven, each way each talk can go.
+   Which words are drawn from the fixture's own seed, apart from every draw the talk or the match makes.
+   ========================================================= */
+/* big: points for a heavy result; back: behind (or ahead) by at half time and turned round; gap: how far apart on the cards for an upset; run: results
+   running. A club's division is closer than the nations are, so less makes a game stand out there: each about one in three. */
+const HC_WHY = { nation:{ big:31, back:8, gap:7 }, club:{ big:19, back:5, gap:4 }, run:3 };
+const HC_HALF_SCENES = {
+  up2:[K_('A big lead, and some of them think it is won.'), K_('Well clear, and the dressing room is loud.'), K_('Miles in front. The laughing has started early.')],
+  up:[K_('In front, and breathing hard.'), K_('A lead to look after, and nobody will sit down.'), K_('Ahead at the break. Is it enough?')],
+  level:[K_('All square. It could go either way.'), K_('Nothing in it, and the room has gone quiet.'), K_('Level at the break. They are all looking at you.')],
+  down:[K_('Behind, but only just. Every face turns to you.'), K_('One score in it, and they know it.'), K_('A step behind. Somebody kicks a bottle.')],
+  down2:[K_('Well behind, and the heads have dropped.'), K_('It is getting away from them. Nobody speaks.'), K_('A long way back from here, and they feel it.')],
+};
+const HC_FULL_SCENES = {
+  title:[K_('The game for the title, and you won it.')], titleNot:[K_('The game for the title, and it got away.')],
+  safe:[K_('A fight against the drop, and they stood up to it.')], safeNot:[K_('A fight against the drop, and it went wrong.')],
+  bigWin:[K_('Everything came off today. The room is bouncing.'), K_('They ran away with it. The music is on already.')],
+  bigLoss:[K_('A heavy defeat. Nobody looks up.'), K_('That hurt. Boots hit the floor one by one.')],
+  back:[K_('Behind at the break, winners at the end.'), K_('They were beaten at half time. Look at them now.')],
+  lost:[K_('Ahead at the break, and it slipped away.'), K_('They had it won, and they know it.')],
+  upset:[K_('Nobody gave you a chance today. You won.'), K_('You beat a better side. They can hardly believe it.')],
+  shock:[K_('Beaten by a side you should beat.'), K_('That was meant to be a win.')],
+  run:[K_('Three wins running. They feel they cannot lose.'), K_('Another win. That makes three.')],
+  slump:[K_('Three defeats running. The doubts are in the room.'), K_('Another defeat. That makes three.')],
+};
+/* What each choice sounds like, under its name. */
+const HC_TALK_SAY = { keep:K_('“More of the same.”'), lift:K_('“Heads up. Go and get it.”'), demand:K_('“I expect more than that.”'),
+  praise:K_('“I liked a lot of that.”'), push:K_('“We can be better than that.”'), word:K_('Take one player aside.') };
+/* How it landed: [up, nothing, down] by choice; a quiet word's own are HC_TALK_LINES' (src/coach.js). */
+const HC_TALK_ROOM = {
+  keep:[K_('They nod, drink up and go back out calm.'), K_('They nod. Hard to say if it went in.'), K_('It falls flat. The edge has gone.')],
+  lift:[K_('Fists on the door. They cannot wait to get out.'), K_('A few claps, then quiet.'), K_('Too much noise. They go back out tense.')],
+  demand:[K_('That stings. They are up before you finish.'), K_('Blank faces. They have heard it before.'), K_('Heads drop. Nobody looks at you.')],
+  praise:[K_('Big smiles. They liked hearing that.'), K_('A few nods. They are packing their bags.'), K_('They look at each other. Nobody believes it.')],
+  push:[K_('They know what is needed next time.'), K_('They hear it. Nothing much changes.'), K_('That went down badly. The room goes cold.')],
+};
+const HC_TALK_ONE = [
+  [K_('{0} is up first, clapping.'), K_('{0} gets the others going.'), K_('{0} slaps the ball and grins.')],
+  [K_('{0} shrugs and ties a boot.'), K_('{0} looks at the clock.'), K_('{0} says nothing.')],
+  [K_('{0} turns away.'), K_('{0} mutters to the next seat.'), K_('{0} will not meet your eye.')],
+];
+const hcTalkState = margin => (margin >= 15 ? 'up2' : margin > 0 ? 'up' : !margin ? 'level' : margin >= -7 ? 'down' : 'down2');
+/* One of a list, by the fixture's seed and a salt: its own stream, so no draw of the talk's or the match's moves. */
+const hcTalkPick = (list, seed, salt) => list[Math.floor(hcRng(((seed >>> 0) ^ salt) >>> 0)()*list.length)];
+/* The scene: half, the margin at half time; else why the full time is worth it. */
+const hcTalkScene = (half, margin, why, seed) => hcTalkPick(half ? HC_HALF_SCENES[hcTalkState(margin)] : HC_FULL_SCENES[why] || HC_FULL_SCENES.run, seed, half ? 0x4f1bbcdc : 0x1ce4e5b9);
+/* The two lines after a pick (pressLine, shown with pressSay): the dressing room, then one of the seven (men: their names), and a repeat's
+   note or the squad feeling a quiet word gone wrong. said: hcHalfTalk's, hcWatchTalk's or hcComment's. */
+function hcTalkLines(said, half, seed = 0, men = null) {
+  if (!said) return [];
+  if (said.kind === 'word' && !half) {
+    const L = HC_TALK_LINES, name = hcName(hcMan(hcJob(), said.id));
+    return [pressLine(said.out > 0 ? L.wordUp : said.out < 0 ? L.wordDown : L.wordNone, name), ...(said.spill ? [pressLine(L.spill)] : []), ...(said.twice ? [pressLine(L.wordTwice)] : [])];
+  }
+  const at = said.out > 0 ? 0 : said.out < 0 ? 2 : 1, room = HC_TALK_ROOM[half ? said.id : said.kind]; if (!room) return [];
+  const who = men && men.length ? hcTalkPick(men, seed, 0x6c62272e) : '';
+  return [pressLine(room[at]), ...(who ? [pressLine(hcTalkPick(HC_TALK_ONE[at], seed, 0x2f0b4c47), who)] : []), ...(said.twice ? [pressLine(HC_TALK_LINES.twice)] : [])];
+}
+
+/* ---------- is full time worth talking about? ---------- */
+/* Before the result goes in: what rides on the game. 'title': a World Cup final, or the last round with first place still yours to win or to
+   lose; 'safe': a club's last round with the drop still open for you either way. Else null. */
+function hcTalkStake(hc, f) {
+  if (!hc || !f || f.kind === 'summer') return null;
+  if (f.kind === 'world') { const K = careerCups(), x = K && hc.cup ? K.cupFixture(hc.cup) : null; return x && x.ko && x.label === 'Final' ? 'title' : null; }
+  const MOST = 5, open = (t, i) => (i === 0 ? t[1] && t[1].Pts + MOST >= t[0].Pts : t[i].Pts + MOST >= t[0].Pts);   // a win and a bonus point
+  if (f.kind === 'champ') {
+    if (f.round < 4) return null;
+    const t = standings(hc.season), i = t.findIndex(r => r.i === hc.season.user); return i >= 0 && open(t, i) ? 'title' : null;
+  }
+  const d = clubYour(hc), n = clubFixtures(hc, d).length; if (d < 0 || f.round < n - 1) return null;
+  const t = clubTable(hc, d, n - 1), i = t.findIndex(r => r.id === hc.id), line = t.length - CLUB.down; if (i < 0) return null;   // the last place that stays up is line - 1
+  if (open(t, i)) return 'title';
+  if (d < 1 || line < 1) return null;                    // the bottom division: nowhere to drop to
+  return (i >= line ? t[i].Pts + MOST >= t[line - 1].Pts : t[line].Pts + MOST >= t[i].Pts) ? 'safe' : null;
+}
+/* After it: why this full time is worth a talk (HC_FULL_SCENES' kinds), or null. ht: the score at half time, yours first (null: not known);
+   run: results running, the one just played counted (3: a third win; -3: a third loss). */
+function hcTalkWhy(f, r, res, ht, stake, run) {
+  const W = f.kind === 'club' ? HC_WHY.club : HC_WHY.nation, m = r.us - r.them, was = ht ? ht[0] - ht[1] : 0, gap = overallOf(f.teams[f.user]) - overallOf(f.teams[f.opp]);
+  if (stake && res) return stake + (res > 0 ? '' : 'Not');
+  if (m >= W.big) return 'bigWin';
+  if (m <= -W.big) return 'bigLoss';
+  if (res > 0 && was <= -W.back) return 'back';
+  if (res < 0 && was >= W.back) return 'lost';
+  if (res > 0 && gap <= -W.gap) return 'upset';
+  if (res < 0 && gap >= W.gap) return 'shock';
+  return run === HC_WHY.run ? 'run' : run === -HC_WHY.run ? 'slump' : null;
+}
+/* The score at half time in a match the model played, yours first. */
+function hcTalkHalfOf(model) {
+  const i = model && model.events ? model.events.findIndex(e => e.k === 'half') : -1;
+  return i >= 0 ? hcWatchView(model.events, i + 1).score : null;
+}
+/* =========================================================
    Head Coach v2 Stage 5: Watch (the owner's decisions of 21 Dec 2026; docs/head-coach/Club mode plan.md, "PR 3: Stage 5, Watch", and
    Head Coach v2 design.md, 1.3). The rules here, the screen in src/ui-coach-watch.js; nothing here draws a random number except the match
    model's own stream (hcRng) and the talks' own draws (hcTalkDraw), as Play's.
@@ -24261,7 +24844,7 @@ function hcWatchResolve(hc = hcJob(), left = false) {
   });
   if (left) card.left = true;
   hcWeekAfter(hc);                                     // both jobs: this Test week's club game plays itself (Club 3)
-  if (left) hcLeftKeep(hc, card);                      // its card kept until it has been seen (src/coach.js)
+  if (left || card.talk) hcLeftKeep(hc, card, !left);  // its card kept until it has been seen, or its Full-Time Talk given (src/coach.js)
   save();
   return card;
 }
@@ -24342,6 +24925,82 @@ function hcWatchRating(d) {
   if (!d) return 6;
   const pts = 5*d.tries + 2*d.goals + d.tackles + 2*d.breaks + 2*d.turnovers + d.metres/15 - 2*d.errors;
   return Math.round(10*clamp(5.5 + pts/6, 4, 9.5))/10;
+}
+/* =========================================================
+   Watch's live text (the owner, 25 Dec 2026: "I expected to see commentary pop up at the bottom, a bit like the old Championship Manager used
+   to do ... hinting at success that the team is having tactically, what's working, what isn't, players that are doing well, players that
+   aren't, to give me a hint towards what I should be thinking about"). Under the pitch, in place of the bare ticker: a line for
+   what happens, with the player's name, and between them a hint. src/ui-coach-watch.js shows them (hwLive); here are the words and what is
+   true to say.
+   - Every hint is read from the events shown so far (hcWatchView, the panel's own numbers) and the seven's stamina: never from an event to
+     come, and never against the panel (a battle is won here when it says Winning there). It is taken down as soon as it is no longer so.
+   - Nothing here draws a random number or touches the match: the wording goes round by the fixture's seed and how often it has been needed.
+   ========================================================= */
+const HC_LIVE = {
+  ko:[K_('{0} gets it under way.'), K_('{0} kicks off, high and deep.'), K_('Up it goes from {0}.')],
+  carry:[K_('{0} takes it into contact.'), K_('{0} carries hard.'), K_('{0} has the ball and runs straight.')],
+  good:[K_('{0} makes good ground.'), K_('{0} is pushing forward.'), K_('{0} drives on, and on.')],
+  back:[K_('{0} is stopped dead.'), K_('{0} gets nowhere.'), K_('Big hit on {0}. Nothing gained.')],
+  break:[K_('{0} breaks the line!'), K_('{0} is through a gap!'), K_('{0} is away!')],
+  error:[K_('{0} knocks it on.'), K_('{0} drops it.'), K_('The ball spills from {0}.')],
+  turnover:[K_('{0} steals the ball!'), K_('{0} wins it back!'), K_('Turnover! {0} has it.')],
+  kick:[K_('{0} kicks for territory.'), K_('{0} puts boot to ball.'), K_('{0} sends it up the field.')],
+  penalty:[K_('Penalty to {0}.'), K_('The whistle goes. Penalty, {0}.'), K_('A penalty, and it goes to {0}.')],
+  try:[K_('{0} scores!'), K_('{0} is over the line!'), K_('{0} gets it down!')],
+  over:[K_('{0} knocks it over.'), K_('{0} makes no mistake with the kick.'), K_('Straight between the posts from {0}.')],
+  wide:[K_('{0} pulls it wide.'), K_('{0} misses the kick.'), K_('It drifts past the post from {0}.')],
+};
+/* How each hint reads: the battles (up: the panel says Winning; down: Losing), the plan ({0}, its name), the play's end of the field, and one
+   of your seven ({0}): having a good game or a poor one by the panel's own rating, or tiring. */
+const HC_HINTS = {
+  front:{ up:[K_('We are on top up front.'), K_('Our forwards are winning the collisions.'), K_('Their forwards cannot live with ours.')], down:[K_('We are losing it up front.'), K_('Their forwards are bossing ours.'), K_('Up front we are second best.')] },
+  halves:{ up:[K_('Our halves are running the game.'), K_('Our halves have time on the ball.'), K_('We are winning it at half-back.')], down:[K_('Their halves are running the game.'), K_('Our halves are under pressure.'), K_('We are losing it at half-back.')] },
+  wide:{ up:[K_('There is space out wide, and we are finding it.'), K_('We have the beating of them out wide.'), K_('Our backs look dangerous.')], down:[K_('They are getting round us out wide.'), K_('We are being beaten out wide.'), K_('Their backs look dangerous.')] },
+  plan:{ up:[K_('{0} is paying off.##a plan'), K_('{0} is working. Stick with it.##a plan'), K_('They have no answer to {0}.##a plan')], down:[K_('{0} is not working yet.##a plan'), K_('{0} is getting us nowhere.##a plan'), K_('They have worked out {0}.##a plan')] },
+  field:{ up:[K_('We are camped in their half.'), K_('All the play is at their end.'), K_('We have them pinned back.')], down:[K_('We cannot get out of our half.'), K_('All the play is at our end.'), K_('They have us pinned back.')] },
+  man:{ up:[K_('{0} is having a fine game.'), K_('{0} is everywhere today.'), K_('Get the ball to {0}.')], down:[K_('{0} is having a hard day.'), K_('It is not going well for {0}.'), K_('{0} cannot get into it.')] },
+  tired:{ down:[K_('{0} is blowing hard.'), K_('{0} is starting to tire.'), K_('{0} looks heavy-legged.')] },
+};
+/* good, back: a carry's metres; the hints: events before the first, and since a plan came in; the plan's mean momentum; the share of the play at one
+   end, and how much play first; a good rating and a poor one (hcWatchRating, 4 to 9.5); how much faster than the seven's mean a man tires, and
+   how far into a half before it tells. */
+const HC_LIVE_AT = { good:8, back:0, first:8, plan:10, planMom:0.15, field:64, spots:12, fine:7.5, poor:5, tire:1.12, late:0.55 };
+/* The kind of line an event has (HC_LIVE's), or null for one that says nothing by itself (a set piece: the whistle before it has said it). */
+function hcLiveKind(e) {
+  if (!e) return null;
+  if (e.k === 'tackle') return (e.m || 0) >= HC_LIVE_AT.good ? 'good' : (e.m || 0) <= HC_LIVE_AT.back ? 'back' : 'carry';
+  if (e.k === 'tap') return 'carry';
+  if (e.k === 'touch' || e.k === 'out') return 'kick';
+  if (e.k === 'conv' || e.k === 'goal') return 'over';
+  if (e.k === 'miss') return 'wide';
+  return HC_LIVE[e.k] ? e.k : null;
+}
+/* How fast each of the seven tires against the seven's mean, by shirt, from what the match model tires them by (hcmFit, src/coach-model.js):
+   stamina, Engine and starts in a row. men: the seven; kids: nobody's starts count. */
+function hcLiveTire(men, kids) {
+  if (!men || men.length < HC.xi || men.some(m => !m)) return null;
+  const S = hcmSide({ men, row:Object.fromEntries(HC_KEYS.map(k => [k, 3])), kids });
+  const t = men.map((m, i) => clamp(1 + (3 - hcManAbility(m, i + 1, 'stamina'))*HCM.tire.stam, 0.3, 2)*(S.engine[i] ? HCM.tire.engine : 1)*S.load[i]), mean = t.reduce((a, v) => a + v, 0)/t.length;
+  return t.map(v => v/mean);
+}
+/* The hints that are true now, each { key, id, to, n? }: key its own (a battle and which way), id and to its words in HC_HINTS, n the shirt it
+   names. v: hcWatchView's, up to the at-th event; o: { from (the event the plan came in at; null: no plan to speak of, Kids), tire }. */
+function hcLiveHints(events, at, v, o = {}) {
+  const A = HC_LIVE_AT, out = [], add = (id, to, n) => out.push({ key:id + ' ' + to + (n ? ' ' + n : ''), id, to, ...(n ? { n } : null) });
+  if (at < A.first) return out;
+  HC_WATCH_UNITS.forEach((u, i) => { const s = v.battles[i].state; if (s !== 'even') add(u.id, s); });
+  if (o.from != null && at - o.from >= A.plan) {       // whether the plan is working: which way the game has gone since it came in, and still goes
+    const since = v.line.slice(o.from), mean = since.reduce((a, q) => a + q[1], 0)/since.length;
+    if (Math.abs(mean) >= A.planMom && mean*v.mom > 0) add('plan', mean > 0 ? 'up' : 'down');
+  }
+  if (v.spots >= A.spots && Math.max(...v.territory) >= A.field) add('field', v.territory[0] > v.territory[1] ? 'up' : 'down');
+  const rate = Array.from({ length:HC.xi }, (_, i) => hcWatchRating(v.deeds['0-' + (i + 1)]));
+  const best = rate.indexOf(Math.max(...rate)), worst = rate.indexOf(Math.min(...rate));
+  if (rate[best] >= A.fine) add('man', 'up', best + 1);
+  if (rate[worst] <= A.poor) add('man', 'down', worst + 1);
+  const last = at ? events[at - 1] : null, into = last ? (hcWatchClock(last).mins % 40)/40 : 0;
+  if (o.tire && last && last.h <= 2 && into >= A.late) { const w = o.tire.indexOf(Math.max(...o.tire)); if (o.tire[w] >= A.tire) add('tired', 'down', w + 1); }
+  return out;
 }
 /* =========================================================
    Club mode, Club 1: the league engine (the plan's PR 6 in docs/head-coach/, as the owner's decisions of 21 Dec 2026 amend it). Headless:
@@ -37585,7 +38244,7 @@ function releaseTouch() {                                  // the phone turned, 
    when the browser makes no click of its own. A browser's click that comes anyway, before the next touch and at the tap, is eaten. The
    tutorial card's tap anywhere is the card's own click. A mouse, the keys and a controller click as before; a menu outside play is
    untouched. */
-const TAP = { layers:'#m-tut, #m-pen, #m-break, #m-pause, #md-skip, #md-replay-close, #m-practice, #b-pause, .hc, #demo-skip', slop:12, move:16, near:48, gap:500, from:new Map(), eat:false, x:0, y:0, at:0 };
+const TAP = { layers:'#m-tut, #m-pen, #m-break, #m-talk, #m-pause, #md-skip, #md-replay-close, #m-practice, #b-pause, .hc, #demo-skip', slop:12, move:16, near:48, gap:500, from:new Map(), eat:false, x:0, y:0, at:0 };
 function tapTarget(start) {                                // what a touch begun on start clicks when it lifts: a shown, enabled button in play, or the tutorial card itself
   const layer = start && typeof start.closest === 'function' ? start.closest(TAP.layers) : null;
   if (!layer || layer.closest('[hidden]')) return null;
@@ -37679,7 +38338,7 @@ function onKey(e, down) {
     if (code === 'Tab') { setFocus(null); setDev('kb'); }
     return;
   }
-  if (down && !two.on && M && M.phase === 'break' && e.target?.closest?.('#m-break')) return;
+  if (down && !two.on && M && M.phase === 'break' && e.target?.closest?.('#m-break, #m-talk')) return;
   if (demoOn()) { if (down) demoKeyDown(e, r); return; }   // Watch How: Escape or P skips, and nothing else reaches the slots
   if (practice && (practice.done || practice.ready) && down && code === 'Escape' && !e.repeat) { if (e.preventDefault) e.preventDefault(); practiceChoose(); return; }
   if (e.target && e.target.tagName === 'INPUT') return;    // typing a team name
@@ -37816,7 +38475,7 @@ function padStart() {
   if (practice && (practice.done || practice.ready)) return;                                      // Start: pause and resume, and Second Half on the break card
   if (!playing()) return;
   if (M.paused) resume();
-  else if (M.phase === 'break') { const go = $('br-go'); if (!$('m-break').hidden && go.click) go.click(); }
+  else if (M.phase === 'break') { const go = $('br-go'); if ($('m-talk').hidden && !$('m-break').hidden && go.click) go.click(); }   // never past a team talk over the card
   else if (M.phase !== 'menu') pause();
 }
 function twoClaim(P) {                                     // an unowned pad's first press. Once a seat has lost its pad (two.lost) the press takes that seat back, in any phase; otherwise only the join screen seats a pad: seat 0 if it isn't on one, else seat 1, else nothing (a third pad)
@@ -38088,6 +38747,7 @@ function showScreen(id) {
   if (typeof offlineScreen === 'function') offlineScreen(id);
   for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== id;
   if (typeof pickFilterShut === 'function') pickFilterShut();   // the team screen's Filter never outlives it (src/ui-menus.js)
+  if (typeof hcTalkShut === 'function') hcTalkShut();       // nor a team talk what it was over (src/ui-coach-talk.js)
   setFocus(null);
   if (id === 's-teams') fitNames();
   if (id === 's-cup' && typeof cupFit === 'function') cupFit($('s-cup'));   // the cup hub's long names, once it has a size (src/ui-cups.js)
@@ -38963,32 +39623,7 @@ $('br-sheet').addEventListener('keydown', e=>{
     (e.shiftKey ? last : first)?.focus?.();
   }
 });
-
-/* Head Coach v2 Stage 3 (the owner's decisions of 21 Dec 2026): the half-time team talk on the break card, in a Head Coach Test you are
-   playing (src/coach.js hcHalfTalk), Kids too, beside the board and never in place of it: Keep Going, Lift It or Not Good Enough, each
-   able to backfire, then how it landed in a line. Second Half without one says nothing. Its buttons are held for a moment as the card comes
-   up (careerTapEarly), so a tap meant for the last play never gives a talk unseen. halfEligible is unchanged: the board stays off for
-   Kids, while the talk, its own section, is theirs too (the owner's decisions: talks yes on Kids). */
-let halfTalkAt = -Infinity;
-function halfTalkShow(kind) {
-  const el = $('br-talk'), H = M && M.hc, said = kind === 'half' && H ? H.talk : null;
-  const on = kind === 'half' && typeof hcHalfTalkOn === 'function' && (hcHalfTalkOn() || !!said);
-  el.hidden = !on;
-  if (!on) return;
-  halfTalkAt = performance.now();
-  $('br-talk-h').textContent = T_('Team Talk');
-  for (const id of Object.keys(HC_HALF)) $('br-tk-' + id).textContent = T_(HC_HALF[id]);
-  $('br-talk-opts').hidden = !!said;
-  const lines = said && M.hc ? hcTalkLines({ ...said, kind:'half' }, true) : [];
-  $('br-talk-said').textContent = lines.map(l => pressSay(l)).join(' ');   // never map(pressSay): its index is pressSay's en, so the second line came out in English
-  $('br-talk-said').hidden = !said;
-}
-for (const id of ['keep', 'lift', 'demand']) $('br-tk-' + id).addEventListener('click', e => {
-  if (careerTapEarly(e, halfTalkAt) || $('m-break').hidden || breakKind !== 'half' || !M.hc || !hcHalfTalk(id)) return;
-  const pad = !!focusEl;
-  halfTalkShow('half');
-  if (pad) setFocus($('br-go')); else if (lastPress === 'key') $('br-go').focus?.();   // the buttons gone: on to Second Half
-});/* penalty choice: the card's kick is built now, so the card and the kick share one wind */
+/* penalty choice: the card's kick is built now, so the card and the kick share one wind */
 let penCtx = null;
 function openPenalty(team, x, y, dP) {                     // the card for the human side the penalty went to; headless runs choose as the CPU does
   if (M.headless) { cpuPenalty(team, x, y, dP); return; }
@@ -39064,10 +39699,10 @@ function showBreak(kind) {
   $('br-series').hidden = !pair || series.w[0] + series.w[1] + series.d < 2; $('br-row').hidden = !pair;   // a series needs two matches
   fillMatchStats();
   halfReview(kind);
-  halfTalkShow(kind);                                      // a Head Coach Test you play: the half-time team talk (src/half-review.js)
   lockerCard(kind);                                        // full time: a row for each medal won (src/ui-locker.js)
   setFocus(null);
   $('m-break').hidden = false;
+  if (M.hc && kind === 'half') { M.hc.ht = M.score.slice(); hcTalkHalf(); }   // a Head Coach match you play: the half-time talk's pop-up over the card (src/ui-coach-talk.js); its score kept for the comeback a full-time talk is about
 }
 function finishMatch() {
   if (!M.two && !practice && settings.finished < 99) { settings.finished++; save(); }   // one player's own matches, played right through: quitting doesn't count (the Your Ball sign, ui-match.js)
@@ -39081,6 +39716,7 @@ function finishMatch() {
   showBreak('full');
 }
 $('br-go').addEventListener('click', () => {
+  if (typeof hcTalkShut === 'function') hcTalkShut();
   $('m-break').hidden = true;
   if (breakKind === 'half') { M.phase = 'set'; secondHalf(); }
   else if (M.two) startTwo();                               // Rematch: the same teams and levels, the series kept
@@ -47722,8 +48358,8 @@ const DILEMMA_ART = {
    changes (path.trial: "Try {0}"), otherwise by its English name (path.help-the-newcomer): rename a choice and its picture goes with
    the old name (tools/career-life.mjs checks every choice of every dilemma and story has one). No picture: the button without one. */
 function dilemmaArtKey(d, i) {
+  if (d.id) return d.id + '.' + i;                     // a team talk's choice (id 'talk') by its own name: talk.keep (src/ui-coach-talk.js)
   const o = d.opts[i];
-  if (d.id) return d.id + '.' + i;
   if (['trial', 'return', 'lessons'].includes(o.code)) return 'path.' + o.code;
   return 'path.' + String(o.name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 }
@@ -48305,7 +48941,7 @@ $('hk-go').addEventListener('click', hcNewGo);
 function hcLeftShow(hc) {
   const card = hcLeftCard(hc) || (hcLast && hcLast.left && (hcLast.kind === 'club') === hcIsClub(hc) ? hcLast : null);
   if (!card) return false;
-  hcLast = card; hkFix = null; hkResultAt = performance.now(); renderHcResult(); careerShow('s-coach-result');
+  hcLast = card; hkFix = null; hcResultShow();
   return true;
 }
 function hcLeftSeen(hc) { if (hc && hc.leftCard) { delete hc.leftCard; save(); } }
@@ -48562,7 +49198,7 @@ function hcManBack() {
   const at = id => { if (f.y && !$(id).hidden) $(id).scrollTop = f.y; };
   if (f.to === 'squad' && hc.stage === 'squad' && hkSquadMode === 'pick' && hkSel) { hkSquadAt = performance.now(); renderHcSquad(); careerShow('s-coach-squad'); at('s-coach-squad'); return; }   // Squad Day as it was left: the 12 being picked kept
   if (f.to === 'sheet' && hc.stage === 'tests' && hcAhead(hc)) { hcSheetOpen({ pick:f.pick || null }); at('s-coach-sheet'); return; }   // the player picked up there picked up again
-  if (f.to === 'result' && hcLast) { hkResultAt = performance.now(); renderHcResult(); careerShow('s-coach-result'); at('s-coach-result'); return; }
+  if (f.to === 'result' && hcLast) { hcResultShow(); at('s-coach-result'); return; }
   if (f.to === 'close' && hc.stage === 'close') { hkCloseAt = performance.now(); renderHcClose(); careerShow('s-coach-close'); at('s-coach-close'); return; }
   if (f.to === 'view' || f.to === 'squad') { hcSquadOpen(f.to === 'squad' ? 'pick' : 'view'); at('s-coach-squad'); return; }
   hcHome();
@@ -49213,7 +49849,7 @@ function hcSimGo() {                                  // Instant (Sim until Stag
   const card = hcSim();
   if (!card) return false;
   if (settings.last !== 'coach') { settings.last = 'coach'; save(); }   // a simmed Test is the job played last too (hcArm marks a played one; kept only so the save round-trips: the home reads it nowhere since 20 Dec 2026)
-  hkResultAt = performance.now(); renderHcResult(); careerShow('s-coach-result');
+  hcResultShow();
   if (card.res) menuSound(card.res > 0 ? 'cheer' : 'groan');   // only the Test the user just simulated, including a tie-break
   return true;
 }
@@ -49223,9 +49859,11 @@ $('hz-sim').addEventListener('click', e => { if (!careerTapEarly(e, hkSheetAt)) 
 /* ---------- the result ---------- */
 /* Back from a played Test (exitMatch, by hcBack): its card when it was played through or, quit, finished without you; else the hub. */
 function hcAfterMatch() {
-  if (hcLast && (!hcLast.sim || hcLast.left) && hcJob()) { hkResultAt = performance.now(); renderHcResult(); careerShow('s-coach-result'); return; }
+  if (hcLast && (!hcLast.sim || hcLast.left) && hcJob()) { hcResultShow(); return; }
   if (hcJob()) hcHome(); else goHome();
 }
+/* The result on the screen; after a match worth talking about, the Full-Time Talk's pop-up over it (src/ui-coach-talk.js). */
+function hcResultShow() { hkResultAt = performance.now(); renderHcResult(); careerShow('s-coach-result'); hcTalkFull(); }
 function renderHcResult() {
   const r = hcLast, fx = r.sides ? { me:r.sides[0], opp:r.sides[1] } : hkFix || {}, won = r.us > r.them, lost = r.us < r.them, settled = !won && !lost && r.by;   // a knockout simmed level: through or out on tries or the toss
   $('hr-eyebrow').textContent = (r.kind === 'club' ? r.league : T_(HC_WINDOWS[r.kind] || HC_WINDOWS.champ)) + ' · ' + r.label;   // a club's: its league
@@ -49239,66 +49877,9 @@ function renderHcResult() {
   $('hr-news').innerHTML = (r.left ? `<p class="hr-line hr-left">${T_('Finished without you')}</p>` : '') + (how ? `<p class="hr-line">${esc(how)}</p>` : '') + lines.map((l, i) => (i === 0 && r.pom && pomMan ? `<button class="hr-pom hr-player" data-player="${pomMan.id}">${esc(pressSay(l))}</button>` : `<p class="${i === 0 && r.pom ? 'hr-pom' : 'hr-line'}">${esc(pressSay(l))}</p>`)).join('')
     + (r.week ? `<p class="hr-line hr-week">${esc(T_('Club Game: {0}', r.week))}</p>` : '');   // both jobs: this Test week's club game, played by itself (Club 3)
   for (const b of $('hr-news').querySelectorAll ? $('hr-news').querySelectorAll('[data-player]') : []) b.addEventListener('click', e => { if (!careerTapEarly(e, hkResultAt)) hcManOpen(+b.dataset.player, { to:'result' }); });
-  renderHcTalk();
   careerFit($('s-coach-result'));
 }
-$('hr-go').addEventListener('click', e => { if (careerTapEarly(e, hkResultAt)) return; hcLast = null; hkWord = false; hcHome(); });
-
-/* ---------- full-time words (Stage 3) ---------- */
-/* The result's Full-Time Talk, beside the score, after a Test you played right through (Kids too; never Instant, nor one finished without
-   you): Praise, Demand More and A Quiet Word, which lists the seven to pick one (Back, Escape or a controller's B closes the list). Next
-   says nothing. Once said, the reaction in a line, and a repeat's note. Each step's buttons are held for a moment as it comes up
-   (careerTapEarly), so a double tap on Next's way in, or on A Quiet Word, never says something unseen. */
-let hkWord = false, hkTalkAt = -Infinity, hkTalkFor = null;
-function renderHcTalk() {
-  const el = $('hr-talk'), C = hcLast && hcLast.talk, hc = hcJob(), on = !!(C && hc);
-  if (C !== hkTalkFor) { hkTalkFor = C; hkWord = false; }   // a new Test's card: its talk from the start
-  el.hidden = !on; $('s-coach-result').classList.toggle('hr-talking', on);
-  if (!on) { el.innerHTML = ''; return; }
-  let body;
-  if (C.said) body = hcTalkLines(C.said, false).map((l, i) => `<p class="hr-said${i ? ' dim' : ''}" role="status">${esc(pressSay(l))}</p>`).join('');
-  else if (hkWord) body = `<div class="hr-who">${C.xi.map(id => hcMan(hc, id)).filter(Boolean).map(m => `<button class="btn hr-who-b" data-word="${m.id}"><span data-fit>${esc(hcName(m))}</span></button>`).join('')}<button class="btn hr-who-b" id="hr-word-back" data-back>${T_('Back')}</button></div>`;
-  else body = `<div class="hr-say">${Object.keys(HC_SAY).map(k => `<button class="btn" data-say="${k}"><span data-fit>${T_(HC_SAY[k])}</span></button>`).join('')}</div>`;
-  el.innerHTML = `<p class="lbl" data-fit>${hkWord && !C.said ? T_(HC_SAY.word) : T_('Full-Time Talk')}</p>${body}`;
-  const at = () => Math.max(hkResultAt, hkTalkAt), each = (sel, f) => { for (const b of el.querySelectorAll ? el.querySelectorAll(sel) : []) b.addEventListener('click', e => { if (!careerTapEarly(e, at())) f(b); }); };
-  each('[data-say]', b => hcTalkTap(b.dataset.say));
-  each('[data-word]', b => hcTalkWord(+b.dataset.word));
-  each('#hr-word-back', () => hcTalkWordClose());
-  if (!$('s-coach-result').hidden) careerFit($('s-coach-result'));
-}
-/* After a step: a controller's ring (or the keyboard's focus) on the next thing to press: the first of the seven, A Quiet Word again after
-   Back, or Next. */
-function hkTalkFocus(back) {
-  const el = $('hr-talk'), q = sel => (el.querySelector ? el.querySelector(sel) : null);
-  const to = (hkWord && q('[data-word]')) || (back && q('[data-say="word"]')) || $('hr-go');
-  if (typeof focusEl !== 'undefined' && focusEl) setFocus(to);
-  else if (typeof lastPress !== 'undefined' && lastPress === 'key' && to && to.focus) to.focus();
-}
-function hcTalkTap(kind) {
-  if (!hcCommentOn() || !HC_SAY[kind]) return false;
-  if (kind === 'word') { hkWord = true; hkTalkAt = performance.now(); renderHcTalk(); hkTalkFocus(); return true; }
-  const r = hcComment(kind); if (!r) return false;
-  menuSound(r.out < 0 ? 'groan' : 'message');
-  hkTalkAt = performance.now(); renderHcTalk(); hkTalkFocus();
-  return true;
-}
-function hcTalkWordClose() {                          // Back on the list of the seven: Escape, a controller's B, or its own Back
-  if (!hkWord) return false;
-  hkWord = false; hkTalkAt = performance.now(); renderHcTalk(); hkTalkFocus(true);
-  return true;
-}
-/* Escape closes the list of the seven, as B does (navBack): on menus the keyboard's Escape is not routed to Back for one player. */
-window.addEventListener('keydown', e => {
-  if (e.key !== 'Escape' || e.defaultPrevented || !hkWord || $('s-coach-result').hidden || (typeof navLayer === 'function' && navLayer() !== $('s-coach-result'))) return;
-  if (e.preventDefault) e.preventDefault();
-  hcTalkWordClose();
-});
-function hcTalkWord(id) {
-  const r = hcComment('word', id); if (!r) return false;
-  menuSound(r.out < 0 ? 'groan' : 'message');
-  hkWord = false; hkTalkAt = performance.now(); renderHcTalk(); hkTalkFocus();
-  return true;
-}
+$('hr-go').addEventListener('click', e => { if (careerTapEarly(e, hkResultAt)) return; hcLast = null; hcHome(); });
 
 /* ---------- a window's end ---------- */
 function renderHcEnd() {
@@ -49610,6 +50191,137 @@ Object.assign(DEFAULT_FOCUS, { 's-coach-new':() => $('hk-go'), 's-coach':() => $
 Object.assign(DEFAULT_FOCUS, { 's-coach-skip':() => $('hf-auto') || $('hf-back'), 's-coach-skipped':() => $('hg-go') });   // Stage 2's screens
 DEFAULT_FOCUS['m-hswap'] = () => ($('hs-list').querySelector ? $('hs-list').querySelector('[data-rel]') : null) || $('hs-cancel');   // the swap's Make Room: the first senior
 /* =========================================================
+   A team talk's pop-up (#m-talk; the owner, 25 Dec 2026: "a question or a scenario more as a pop-out closer to a dilemma"), laid out as a club's
+   dilemma is (src/ui-club-ask.js): the scene large at the top, what you can say as big buttons, each its picture, its name and how it sounds.
+   After the pick, on the same card, what it did: the picture, the dressing room, one of the seven, and the squad's Morale (or the player's form)
+   as a chip; then Continue. Which scene, when, and the words: src/coach-talk.js; what a talk does: src/coach.js and Watch's hcWatchTalk.
+   It comes up over the half-time card of a match you play, over Watch at half time, and over the result after a match worth talking about.
+   Say Nothing, where Back is on a dilemma, passes the talk; it is not asked again. A Quiet Word opens the list of the seven (Back, Escape or a
+   controller's B closes it).
+   ========================================================= */
+Object.assign(DILEMMA_ART, {
+  'talk.keep':() => dkIn(62) + dkSeat(39.7, 92, 1.05) + dkMate(46, 92, { pose:'sit', f:-1, s:1.05, skin:5, hair:0, hold:(x, y) => dkBottle(x, y + 1) }) + dkSeat(73, 92, 1.05) + dkMate(73, 92, { pose:'sit', s:1.05, skin:0, hair:5, style:'tied' })   // Keep Going: a calm room, drinks, a word from the coach
+    + dkBubble(108, 8, 44, 24, 130) + dkTalk(120, 17) + dkMate(142, 95, { pose:'hold', f:-1, s:1.25, skin:2, hair:3, style:'cap', shirt:DK.coach, trim:DK.chalk }) + dkSpark(28, 24, DK.energy, 1.2),
+  'talk.lift':() => dkIn(62) + dkBeam(100) + dkMate(48, 93, { pose:'cheer', s:1.1, skin:4, hair:0, mouth:'open' }) + dkMate(152, 93, { pose:'cheer', f:-1, s:1.1, skin:1, hair:5, style:'big', mouth:'open' })   // Lift It: everybody up
+    + dkMate(100, 95, { pose:'cheer', s:1.25, skin:2, hair:3, style:'cap', shirt:DK.coach, trim:DK.chalk, mouth:'open' }) + dkSpark(74, 24, DK.flood, 1.4) + dkSpark(126, 24, DK.flood, 1.4),
+  'talk.demand':() => dkIn(62) + dkSeat(141.7, 92, 1.05) + dkMate(148, 92, { pose:'sit', f:-1, s:1.05, skin:3, hair:1 }) + dkSeat(173.7, 92, 1.05) + dkMate(180, 92, { pose:'sit', f:-1, s:1.05, skin:5, hair:0, style:'tied' })   // Not Good Enough: the coach's finger, two on the bench
+    + dkBubble(72, 6, 46, 26, 84).replace(DK.chalk, DK.alert) + dkTalk(86, 16) + dkMate(68, 95, { pose:'point', s:1.3, skin:2, hair:3, style:'cap', shirt:DK.coach, trim:DK.chalk, mouth:'open' }),
+  'talk.praise':() => dkIn(62) + dkBunting(6, 7) + dkMate(56, 94, { pose:'cheer', s:1.2, skin:5, hair:0, style:'big', mouth:'open' }) + dkMate(144, 95, { pose:'hold', f:-1, s:1.25, skin:2, hair:3, style:'cap', shirt:DK.coach, trim:DK.chalk, mouth:'open' })   // Praise: the coach pleased, a player more so
+    + dkHeart(100, 40, DK.morale, 1.8) + dkHeart(24, 40, DK.morale, 1.1),
+  'talk.push':() => dkIn(62) + dkBoard(98, 10, 84, 44) + dkRun('M112 44Q130 16 158 28', DK.chalk) + dkTip(162, 30, 24) + `<circle cx="112" cy="26" r="4" fill="${DK.alert}"/><circle cx="142" cy="44" r="4" fill="${DK.alert}"/>`   // Demand More: at the board, what to do better
+    + dkMate(74, 95, { pose:'point', s:1.3, skin:2, hair:3, style:'cap', shirt:DK.coach, trim:DK.chalk, mouth:'open' }) + dkMate(152, 104, { cut:1, s:1.15, f:-1, skin:4, hair:0 }),
+  'talk.word':() => dkIn(62) + dkSeat(65.7, 92, 1.2) + dkMate(72, 92, { pose:'sit', f:1, s:1.2, skin:2, hair:3, style:'cap', shirt:DK.coach, trim:DK.chalk }) + dkSeat(120.7, 92, 1.2) + dkMate(128, 92, { pose:'sit', f:-1, s:1.2, skin:5, hair:0 })   // A Quiet Word: two on a bench
+    + dkBubble(78, 6, 44, 24, 90) + dkTalk(90, 15) + dkHeart(160, 32, DK.spirit, 1.1),
+});
+/* The talk that is up: { half, step ('ask', 'who', 'said'), scene, seed, score, me, opp, give(id, man): the reaction, pass(), done(), art, said },
+   and when its step came up (each step's buttons are held a moment, careerTapEarly). */
+let tkUp = null, tkAt = -Infinity;
+const hcTalkUp = () => !!tkUp;
+function hcTalkAsk(o) {
+  if (tkUp) return false;
+  tkUp = { step:'ask', ...o, scene:hcTalkScene(o.half, o.score[0] - o.score[1], o.why, o.seed) };
+  tkStep('ask');
+  return true;
+}
+/* The card's screen: a new step, drawn, the ring (a controller's) or the keyboard's focus on its first button. */
+function tkStep(step) {
+  const s = $('m-talk'), first = s.hidden; tkUp.step = step;
+  tkDraw(); s.hidden = false; tkUnder(true); tkAt = performance.now();
+  careerFit(s);
+  if (first && typeof breakKind !== 'undefined' && !$('m-break').hidden) return;   // over the half-time card: nothing lit till a press, as that card has it
+  if (focusEl) setFocus(DEFAULT_FOCUS['m-talk']()); else if (lastPress === 'key') { const b = DEFAULT_FOCUS['m-talk'](); if (b && b.focus) b.focus(); }
+}
+/* What it covers takes no press and no Tab while it is up. */
+const TK_UNDER = ['m-break', 's-coach-watch', 's-coach-result'];
+function tkUnder(on) { for (const id of TK_UNDER) $(id).inert = on; }
+const tkSay = l => esc(pressSay(l));
+/* The chip under the reaction: the squad's Morale, or for a quiet word the player's form. */
+function tkChip(said) {
+  if (said.kind === 'word' && !said.spill && said.out) { const who = esc(hcName(hcMan(hcJob(), said.id))); return said.out > 0 ? ['up', T_('{0} in Form', who)] : ['down', T_('{0} Off Form', who)]; }
+  const up = said.kind === 'word' ? -!!said.spill : said.d != null ? said.d : said.out;
+  return up > 0 ? ['up', T_('Morale Up')] : up < 0 ? ['down', T_('Morale Down')] : ['plain', T_('Morale Holds')];
+}
+function tkDraw() {
+  const W = tkUp, s = $('m-talk'), hc = hcJob();
+  s.style.cssText = `--kit:${HEX.test(W.me.kit) ? W.me.kit : '#888888'};--trim:${HEX.test(W.me.trim) ? W.me.trim : '#f2efe6'}`;
+  $('tk-eyebrow').textContent = (W.half ? T_('Half Time') : T_('Full Time')) + ' · ' + sideName(W.me) + ' ' + W.score[0] + ' – ' + W.score[1] + ' ' + sideName(W.opp);
+  const body = $('tk-body'), side = $('tk-side'), pic = id => dilemmaArt({ id:'talk', opts:[] }, id);
+  side.hidden = W.step === 'said';
+  if (W.step === 'ask') {
+    const L = W.half ? HC_HALF : HC_SAY;
+    $('tk-q').innerHTML = careerWbr(esc(T_(W.scene)));
+    side.textContent = T_('Say Nothing'); delete side.dataset.back;   // a talk is a choice: Escape and B never pass it by accident
+    body.className = 'cr-opts tk-opts';
+    body.innerHTML = Object.keys(L).map(id => `<button class="btn cr-opt" data-talk="${id}">${pic(id)}<span class="nm" data-fit>${careerWbr(esc(T_(L[id])))}</span><span class="tk-say">${careerWbr(esc(T_(HC_TALK_SAY[id])))}</span></button>`).join('');
+  } else if (W.step === 'who') {
+    $('tk-q').textContent = T_('Who do you take aside?');
+    side.textContent = T_('Back'); side.dataset.back = '';
+    body.className = 'tk-who';
+    body.innerHTML = W.xi.map(id => hcMan(hc, id)).filter(Boolean).map(m => `<button class="btn" data-word="${m.id}"><span data-fit>${esc(hcName(m))}</span></button>`).join('');
+  } else {
+    const [first, ...rest] = hcTalkLines(W.said, W.half, W.seed, W.men), [col, chip] = tkChip(W.said);
+    $('tk-q').innerHTML = careerWbr(tkSay(first));
+    body.className = 'tk-said';
+    body.innerHTML = `<div class="tk-pic">${pic(W.half ? W.said.id : W.said.kind)}</div><div class="tk-out"><span class="cr-chips"><span class="cr-chip" style="--k:${CQ_COL[col]}">${chip}</span></span>${rest.map(l => `<p>${careerWbr(tkSay(l))}</p>`).join('')}</div><button class="btn primary" id="tk-go" data-back>${T_('Continue')}</button>`;
+  }
+  const each = (sel, f) => { for (const b of body.querySelectorAll ? body.querySelectorAll(sel) : []) b.addEventListener('click', e => { if (!careerTapEarly(e, tkAt)) f(b); }); };
+  each('[data-talk]', b => hcTalkTap(b.dataset.talk));
+  each('[data-word]', b => hcTalkWord(+b.dataset.word));
+  each('#tk-go', () => hcTalkDone());
+}
+/* What you say: 'keep', 'lift', 'demand', 'praise', 'push', or 'word' for the list of the seven. True when it counted. */
+function hcTalkTap(id, man) {
+  const W = tkUp; if (!W || W.step === 'said' || !(W.half ? HC_HALF : HC_SAY)[id]) return false;
+  if (id === 'word' && man == null) { tkStep('who'); return true; }
+  const said = W.give(id, man); if (!said) return false;
+  W.said = said; menuSound(said.out < 0 ? 'groan' : 'message'); tkStep('said');
+  return true;
+}
+const hcTalkWord = id => hcTalkTap('word', id);
+function hcTalkWordClose() {                          // Back on the list of the seven: Escape, a controller's B, or its own Back
+  if (!tkUp || tkUp.step !== 'who') return false;
+  tkStep('ask'); if (focusEl) setFocus($('tk-body').querySelector('[data-talk="word"]') || DEFAULT_FOCUS['m-talk']());
+  return true;
+}
+/* Put away: after Continue or Say Nothing (then what comes next lights up for a controller or the keyboard), or by whatever it covers going. */
+function hcTalkShut() {
+  if (!tkUp) return false;
+  tkUp = null; $('m-talk').hidden = true; tkUnder(false);
+  return true;
+}
+function hcTalkDone() {
+  const W = tkUp; if (!W) return false;
+  if (W.step !== 'said' && W.pass) W.pass();
+  hcTalkShut();
+  if (W.done) W.done();
+  const next = W.next ? W.next() : null;
+  if (focusEl) setFocus(next); else if (lastPress === 'key' && next && next.focus) next.focus();
+  return true;
+}
+/* The half-time talk of a match you are playing, over its half-time card (showBreak, src/ui-menus.js). */
+function hcTalkHalf() {
+  if (!hcHalfTalkOn()) return false;
+  const hc = hcJob(), H = M.hc;
+  return hcTalkAsk({ half:true, score:M.score.slice(), seed:hcSeedFor(hc, H.kind, H.round), me:M.nat[0], opp:M.nat[1], men:H.ids.map(id => hcName(hcMan(hc, id))),
+    give:id => { const r = hcHalfTalk(id); return r && { ...r, kind:'half' }; }, pass:() => { H.talked = true; }, next:() => $('br-go') });
+}
+/* The full-time talk, over the result (renderHcResult), after a match worth talking about. */
+function hcTalkFull() {
+  const C = hcLast && hcLast.talk, hc = hcJob(); if (!hcCommentOn() || !hcLast.sides) return false;
+  return hcTalkAsk({ half:false, why:C.why, score:[hcLast.us, hcLast.them], seed:C.seed, me:hcLast.sides[0], opp:hcLast.sides[1], xi:C.xi, men:C.xi.map(id => hcMan(hc, id)).filter(Boolean).map(hcName),
+    give:(id, man) => hcComment(id, man), pass:hcTalkPass, next:() => $('hr-go') });
+}
+$('tk-side').addEventListener('click', e => { if (careerTapEarly(e, tkAt) || !tkUp) return; if (tkUp.step === 'who') hcTalkWordClose(); else hcTalkDone(); });
+/* Escape is Back on the list and Continue after the pick; on the talk itself it does nothing. On menus the keyboard's Escape is not routed to Back for one player. */
+window.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || e.defaultPrevented || e.repeat || !tkUp || (typeof navLayer === 'function' && navLayer() !== $('m-talk'))) return;
+  if (e.preventDefault) e.preventDefault();
+  if (tkUp.step === 'who') hcTalkWordClose(); else if (tkUp.step === 'said') hcTalkDone();
+});
+if (window.addEventListener) window.addEventListener('resize', () => { if (tkUp) careerFit($('m-talk')); });
+$('m-talk').hidden = true;                             // closed until asked for (the tools' stand-in elements start open)
+DEFAULT_FOCUS['m-talk'] = () => $('tk-body').querySelector('.btn') || $('tk-side');
+/* =========================================================
    Head Coach's Watch screen (s-coach-watch; Stage 5, the owner's decisions of 21 Dec 2026; the rules in src/coach-watch.js). You look down
    on the whole pitch from the stand: the fourteen as numbered dots in their kit colours (the game's own pitch, no flags or crests), the
    match model's events played out at the speed you pick. Phone first, landscape: nothing covers the pitch, even at 568x320.
@@ -49617,15 +50329,16 @@ DEFAULT_FOCUS['m-hswap'] = () => ($('hs-list').querySelector ? $('hs-list').quer
      Normal and Fast: a tap moves it on) and Finish Now, which records the match as watching on would.
    - Beside the pitch: the three battles (Up Front, Halves, Out Wide), each Winning, Even or Losing and a button to its players with a match
      rating each; tackles made of attempted, possession and territory; Tactics (never on Kids): the four plans, at most two changes a half,
-     a third refused in words. Under the pitch, a one-line ticker.
+     a third refused in words. Under the pitch, the live text (src/coach-live.js): what happens, by name, and
+     between, a hint of what is working and what is not. A try flashes up over the pitch once, with the side, its colours and who scored.
    - Highlights: Fast between the big moments, Normal for about four seconds around a try, a long line break or a turnover in a 22.
    - Decisions (never on Kids; the rules in src/coach-watch.js): the slider over Tactics, Full Auto to Every Moment, moved at any time and
      remembered. At a penalty of yours it asks about, the match waits and the panel is the call: Posts, Corner and Tap, the assistant's marked.
-   - Half time: the momentum line so far and the half-time talk (Play's own three, the same draw), then Second Half. The break holds until
+   - Half time: the half-time talk's pop-up (Play's own three, the same draw; src/ui-coach-talk.js) over the momentum line so far, then Second Half. The break holds until
      Second Half is pressed, whatever panel is open (Tactics at half time included); the break is itself a stop, so Pause goes and Second
      Half always plays on. Full time: the whole line, and Result, the result's Full-Time Talk as after Play.
    - Every button is held for a moment as its panel comes up (careerTapEarly). A controller's ring reaches every button; Escape and B pause,
-     or close the open panel, or at full time go on to the result; on the half-time card they do nothing (the talk or Second Half is chosen). With reduced motion asked for (the phone's setting), the dots jump.
+     or close the open panel, or at full time go on to the result; on the half-time card they do nothing (Second Half is chosen). With reduced motion asked for (the phone's setting), the dots jump.
    ========================================================= */
 const HW = { normal:1/210, fast:4, slow:[0.012, 0.006], step:0.05, gap:5.2 };   // Normal: the whole 80 in 210s; Fast and Highlights' fast: x4; the slow window around a key moment (share before, after); a checkpoint every 5% of the match; gap: a dot's width in metres till the pitch is drawn (hwDraw)
 /* A scene held before what comes at its moment (hwHold): the model gives a try and its conversion one moment (and a penalty goal and the
@@ -49641,10 +50354,12 @@ const HW = { normal:1/210, fast:4, slow:[0.012, 0.006], step:0.05, gap:5.2 };   
 const HW_BEAT = { normal:1.6, fast:1 }, HW_HELD = { try:1, goal:1, wide:1, golden:1, break:0.5, touch:0.5, tap:0.5, whistle:0.5 };
 const HW_HELD_BEFORE = { break:'try', touch:'lineout' };   // held only before this
 const HW_SPEEDS = { key:K_('Highlights'), normal:K_('Normal##speed'), fast:K_('Fast##speed') };
-const HW_LINES = { ko:K_('Kick-off · {0}'), tackle:K_('Carry · {0}'), break:K_('Line break · {0}'), error:K_('Knock-on · {0}'), turnover:K_('Turnover · {0}'),
-  kick:K_('Kick for territory · {0}'), scrum:K_('Scrum · {0}'), lineout:K_('Lineout · {0}'), penalty:K_('Penalty · {0}'), touch:K_('Kick to touch · {0}'), tap:K_('Quick tap · {0}'),
-  try:K_('Try · {0}'), conv:K_('Conversion · {0}'), miss:K_('Conversion missed · {0}'), goal:K_('Penalty goal · {0}'), wide:K_('Penalty missed · {0}'), out:K_('Ball kicked dead · {0}') };
-const HW_SIDE_LINES = { scrum:1, lineout:1, penalty:1 };   // the side's name, not a player's
+/* The live text (the owner, 25 Dec 2026): a line stays up long enough to read, at every speed: read (seconds: a start, one more for so many letters, a
+   Japanese one for two, between a least and a most), whatever comes in the meantime waiting its turn; only what the whole ground looks at (now) goes
+   straight up. big: what may wait three events for its turn (wait), where a carry gives way to the next. After hint lines of play, a hint, if one is true;
+   and one after rest seconds with nothing new to say. flash: how long a try's flash is up, the match held for it, so never two in a second. */
+const HW_LIVE = { read:{ base:0.8, per:26, min:1.5, max:3.2 }, hint:2, rest:1, wait:3, flash:1.2 };
+const HW_NOW = { try:1, conv:1, miss:1, goal:1, wide:1, golden:1, half:1, full:1 }, HW_BIG = { break:1, error:1, turnover:1, penalty:1 }, HW_TOLD = { try:1, goal:1, golden:1, half:1, full:1 };   // told: a screen reader's, the rest would never stop
 let hkW = null, hkWatchAt = -Infinity, hkWPanelAt = -Infinity;
 const hwCalm = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
 const hwShown = () => !!hkW && !$('s-coach-watch').hidden;
@@ -49679,11 +50394,13 @@ function hcWatchGo() {
 }
 function hwOpen(m) {
   const hc = hcJob(), f = hcAhead(hc), L = hc.live, me = f.teams[f.user], opp = f.teams[f.opp];
-  hkW = { m, at:L.w.at || 0, p:0, beat:0, speed:'key', paused:false, brk:false, mode:'stats', unit:0, kids:hkKids(), me, opp, kit:[{ fill:me.kit, trim:me.trim }, awayKit(me, opp)],
+  hkW = { m, at:L.w.at || 0, p:0, beat:0, flash:0, live:null, speed:'key', paused:false, brk:false, mode:'stats', unit:0, kids:hkKids(), me, opp, kit:[{ fill:me.kit, trim:me.trim }, awayKit(me, opp)],
     names:hcSheetMen(hc, L.s && hcSheetOk(hc, L.s) ? L.s : hcSheet(hc)).xi.map(hcName), pos:null, ball:null, said:'', talk:null, mark:0, lastSaid:null, view:null };
   const k1 = hkW.kit[1]; hkW.worn = { id:opp.id, kit:k1.fill, trim:k1.trim, design:k1.design, hoops:k1.hoops, third:k1.third, edge:k1.edge };   // their shirt in the strip as worn: the change kit where the two clash, as the dots
   hkW.ink = hwInks(hkW.kit);
   hkW.p = hkW.at ? m.events[hkW.at - 1].t : 0;
+  hkW.live = { t:Infinity, need:0, wait:null, plays:0, used:{}, hint:null, last:[], tire:hcLiveTire(hcSheetMen(hc, L.s && hcSheetOk(hc, L.s) ? L.s : hcSheet(hc)).xi, hkW.kids) };
+  $('hw-flash').hidden = true; $('hw-live').textContent = '';
   hwView();
   hkWatchAt = hkWPanelAt = performance.now();
   careerShow('s-coach-watch');
@@ -49695,7 +50412,7 @@ function hwFinish() {
   const card = hcWatchLive() ? hcWatchFinish() : hcLast;
   if (!card) return false;
   hkW = null;
-  hkResultAt = performance.now(); renderHcResult(); careerShow('s-coach-result');
+  hcResultShow();
   if (card.res) menuSound(card.res > 0 ? 'cheer' : 'groan');
   return true;
 }
@@ -49705,24 +50422,27 @@ function hwView() { hkW.view = hcWatchView(hkW.m.events, hkW.at); return hkW.vie
 /* Once a frame (boot.js frame, while the screen shows): the cursor on at the speed, each event reached shown, the dots moved, drawn. */
 function hcWatchFrame(dt) {
   const W = hkW; if (!W) return;
+  if (W.flash > 0 && (W.flash -= dt) <= 0) $('hw-flash').hidden = true;   // paused or not, a flash is over in its time
   const ev = W.m.events, n = ev.length;
   if (W.call) {}                                         // the match waits for the call
   else if (W.beat > 0 && !W.paused && !W.brk && W.mode !== 'full') W.beat -= dt;   // a scene held (hwHold): the clock and the cursor wait, the dots and the crowd go on
   else if (!W.paused && !W.brk && W.mode !== 'full' && W.at < n) {   // the half-time break (brk) holds until Second Half, whatever panel is open
     W.p += dt*HW.normal*hwRate(W);
-    let changed = false;
+    let changed = false, halved = false;
     while (W.at < n && ev[W.at].t <= W.p + 1e-9) {
       const e = ev[W.at++]; changed = true;
       hwSay(e);
-      if (e.k === 'half') { W.mode = 'half'; W.brk = true; W.p = e.t; hkWPanelAt = performance.now(); hcWatchMark(W.at); W.mark = e.t; break; }
-      if (hcWatchLive() && hcWatchAsks(W.m, W.at)) { W.call = e.call; W.from = W.mode; W.mode = 'call'; W.p = e.t; W.said = T_('Penalty · {0} m out', 100 - e.x); hkWPanelAt = performance.now(); hcWatchMark(W.at); W.mark = e.t; menuSound('message'); break; }
+      if (e.k === 'half') { W.mode = 'half'; W.brk = true; W.p = e.t; hkWPanelAt = performance.now(); hcWatchMark(W.at); W.mark = e.t; halved = true; break; }
+      if (hcWatchLive() && hcWatchAsks(W.m, W.at)) { W.call = e.call; W.from = W.mode; W.mode = 'call'; W.p = e.t; W.live.wait = null; hwLiveUp(T_('Penalty · {0} m out', 100 - e.x), 0); hkWPanelAt = performance.now(); hcWatchMark(W.at); W.mark = e.t; menuSound('message'); break; }
       if (e.p || e.t - W.mark >= HW.step) { hcWatchMark(W.at); W.mark = e.t; }   // a score, or another twentieth of the match
       const hold = hwHold(e, ev[W.at]);
-      if (hold) { W.beat = hold*(W.speed === 'fast' ? HW_BEAT.fast : HW_BEAT.normal); W.p = e.t; break; }
+      if (hold) { W.beat = Math.max(hold*(W.speed === 'fast' ? HW_BEAT.fast : HW_BEAT.normal), e.k === 'try' ? HW_LIVE.flash : 0); W.p = e.t; break; }
     }
     if (W.at >= n) { hwWhistle(); changed = true; }
     if (changed) { hwView(); hwRender(); if (W.call && focusEl) setFocus(DEFAULT_FOCUS['s-coach-watch']()); }
+    if (halved) hwTalkAsk();
   }
+  if (!W.paused && !W.brk && !W.call && W.mode !== 'full') hwLive(dt);
   hwStep(dt);
   hwDraw();
   if (typeof crowdWatch === 'function') crowdWatch(hcWatchBed() ? hwExcite(W) : 0);
@@ -49731,6 +50451,7 @@ function hcWatchFrame(dt) {
    goal, golden point's call, the line break that scored, a kick to touch before its lineout, the last play before the whistle, and any
    phase past a half's hooter (its clock stopped, hwCapped). */
 function hwHold(e, next) {
+  if (e.k === 'try') return HW_HELD.try;                 // always, for its flash (HW_BEAT, and never less than the flash: hcWatchFrame)
   if (!next || next.t > e.t + 1e-9) return 0;
   if (HW_HELD[e.k] && (!HW_HELD_BEFORE[e.k] || next.k === HW_HELD_BEFORE[e.k])) return HW_HELD[e.k];
   return next.k === 'half' || next.k === 'full' || hwCapped(e) ? HW_HELD.whistle : 0;
@@ -49765,14 +50486,68 @@ function hwLine(e) {
   if (e.k === 'half') return T_('Half Time');
   if (e.k === 'full') return T_('Full Time');
   if (e.k === 'golden') return T_('Golden Try');
-  const L = HW_LINES[e.k]; if (!L) return '';
-  return T_(L, HW_SIDE_LINES[e.k] ? sideName(e.s === 0 ? W.me : W.opp) : hwWho(e.s, e.n));
+  const k = hcLiveKind(e); if (!k) return '';
+  // the wording goes round, from the fixture's seed on, each time its kind is said, so none comes twice in a row
+  const u = W.live.used, n = u[k] = (u[k] || 0) + 1, L = HC_LIVE[k];
+  return T_(L[(W.m.seed + n) % L.length], hwLineOf(e, k));
+}
+const hwLineOf = (e, k) => (k === 'penalty' ? sideName(e.s === 0 ? hkW.me : hkW.opp) : hwWho(e.s, e.n));
+/* A line up now: its words, whose it is (side 0 or 1, its colour at the line's edge; null for a hint), its time begun. */
+function hwLiveUp(text, side, hint = null) {
+  const L = hkW.live, wide = [...text].reduce((a, c) => a + (c > '\u2e7f' ? 2 : 1), 0), R = HW_LIVE.read;
+  hkW.said = text; hkW.saidOf = side; L.t = 0; L.need = clamp(R.base + wide/R.per, R.min, R.max); L.hint = hint;
+  hwTick();
+}
+function hwTick() {
+  const W = hkW, el = $('hw-tick'); if (el.textContent !== W.said) el.textContent = W.said;
+  el.style.setProperty('--k', W.saidOf == null ? 'var(--chalk-dim)' : W.ink[W.saidOf]);
+  el.classList.toggle('hint', !!W.live.hint);
+}
+/* The line's turn over (hwSay puts the great moments straight up): what waited, or after a couple of lines of play a hint. */
+function hwLive(dt) {
+  const W = hkW, L = W.live; L.t += dt;
+  const hints = L.hint || L.t >= L.need ? hwHints() : [];
+  if (L.hint && !hints.some(h => h.key === L.hint)) L.t = Math.max(L.t, L.need);   // no longer so: not a moment longer
+  if (L.t < L.need) return;
+  if (!L.wait || (L.plays >= HW_LIVE.hint && !L.wait.kind)) {
+    const h = L.wait || L.t >= L.need + HW_LIVE.rest || (L.hint && !hints.some(q => q.key === L.hint)) ? hwHintNext(hints) : null;
+    if (h) { L.plays = 0; hwLiveUp(h.text, null, h.key); L.last = [h.key, ...L.last].slice(0, 3); return; }
+  }
+  if (L.wait) { const e = L.wait.e; L.wait = null; L.plays++; hwLiveUp(hwLine(e), e.s); }
+  else if (L.hint && !hints.some(q => q.key === L.hint)) hwLiveUp(hwLine(hwLastTold()), hwLastTold().s);
+}
+/* The last thing that happened with a line of its own. */
+const hwLastTold = () => { const W = hkW; for (let i = W.at - 1; i >= 0; i--) if (hcLiveKind(W.m.events[i])) return W.m.events[i]; return W.m.events[0]; };
+function hwHints() {
+  const W = hkW, w = hcWatchLive(), lv = w ? w.w.lv : [];
+  return hcLiveHints(W.m.events, W.at, W.view, { from:W.kids || !w ? null : lv.length ? lv[lv.length - 1].e : 0, tire:W.live.tire });
+}
+/* The next hint: one not among the last three, each wording once a match (a player's, once for each), the kind said least first. */
+function hwHintNext(hints) {
+  const W = hkW, L = W.live, u = L.used, said = h => u['hint ' + h.id] || 0;
+  const list = hints.filter(h => !L.last.includes(h.key) && (u[h.key] || 0) < HC_HINTS[h.id][h.to].length).sort((a, b) => said(a) - said(b));
+  const h = list[0]; if (!h) return null;
+  const words = HC_HINTS[h.id][h.to], n = u[h.key] = (u[h.key] || 0) + 1; u['hint ' + h.id] = said(h) + 1;
+  const about = h.id === 'plan' ? T_(HC_WATCH_PLANS[hcWatchPlanNow((hcWatchLive() || {}).w)]) : h.n ? W.names[h.n - 1] : '';
+  return { key:h.key, text:T_(words[(W.m.seed + n + (h.n || 0)) % words.length], about) };
 }
 function hwSay(e) {
-  const W = hkW, line = hwLine(e);
-  if (line) W.said = line;
+  const W = hkW, L = W.live, kind = HW_NOW[e.k] ? 2 : HW_BIG[e.k] ? 1 : hcLiveKind(e) ? 0 : -1, next = W.m.events[W.at];
+  if (kind === 2 || (e.k === 'break' && next && next.k === 'try')) { L.wait = null; L.plays++; hwLiveUp(hwLine(e), e.s != null && e.n ? e.s : null); }
+  else if (kind >= 0 && (!L.wait || kind >= L.wait.kind || W.at - L.wait.at > HW_LIVE.wait)) L.wait = { e, kind, at:W.at };
+  if (HW_TOLD[e.k]) { const v = hcWatchView(W.m.events, W.at).score; $('hw-live').textContent = W.said + ' ' + sideName(W.me) + ' ' + v[0] + ', ' + sideName(W.opp) + ' ' + v[1]; }
+  if (e.k === 'try') hwFlash(e);
   if (e.k === 'try' && typeof bedSwell === 'function') bedSwell(e.s === 0 ? 'roar' : 'cheer');
   if (e.k === 'try' && W.speed !== 'fast') menuSound(e.s === 0 ? 'cheer' : 'groan');
+}
+/* A try (the owner, 25 Dec 2026: "when you score a try, it should flash"): over the pitch and the panel, once, the word, the side in its own colours and
+   who scored, for HW_LIVE.flash seconds, the match held for them (hwHold). It fades in and out; with reduced motion asked for it is simply there, then gone. */
+function hwFlash(e) {
+  const W = hkW, el = $('hw-flash'), k = W.kit[e.s], on = luma(k.fill) > 0.55 ? '#111111' : '#ffffff';
+  el.style.cssText = `--kit:${k.fill};--trim:${HEX.test(k.trim) ? k.trim : on};--on:${on}`;
+  el.innerHTML = `<b>${T_('Try')}</b><span class="hw-fs"><span data-fit>${esc(sideName(e.s === 0 ? W.me : W.opp))}</span></span><span class="hw-fw">${esc(hwWho(e.s, e.n))}</span>`;
+  el.hidden = true; void el.offsetWidth; el.hidden = false; W.flash = HW_LIVE.flash;
+  careerFit(el);
 }
 /* The crowd's excitement: the ball's nearness to the line its side attacks. */
 function hwExcite(W) {
@@ -49952,7 +50727,7 @@ function hwRender() {
   const pz = $('hw-pause'); pz.textContent = W.paused ? T_('Resume') : T_('Pause'); pz.setAttribute('aria-pressed', String(W.paused)); pz.hidden = W.brk || W.mode === 'full';
   $('hw-speed').innerHTML = `<span data-fit>${T_(HW_SPEEDS[W.speed])}</span>`; $('hw-speed').hidden = W.mode === 'full';
   $('hw-finish').hidden = W.mode === 'full';
-  $('hw-tick').textContent = W.said;
+  hwTick();
   // Escape and B: the open panel's Back, else Pause (Result at full time; nothing on the half-time card, the break already a stop)
   if (W.mode === 'stats' || W.mode === 'call') pz.dataset.back = ''; else delete pz.dataset.back;
   // the panel moved on in place when only its words, numbers and bars changed (hwMorph: every button stays the one pressed); drawn afresh
@@ -49983,9 +50758,7 @@ function hwPanel(W, v) {
       <button class="btn hw-back" id="hw-back" data-back>${T_('Back')}</button>`;
   }
   if (W.mode === 'half') {
-    const said = W.talk ? hcTalkLines(W.talk, true).map((l, i) => `<p class="hw-said${i ? ' dim' : ''}" role="status">${esc(pressSay(l))}</p>`).join('') : '';
-    const talk = W.talk ? said : `<div class="hw-talk">${Object.keys(HC_HALF).map(k => `<button class="btn hw-tk" data-talk="${k}"><span data-fit="wrap">${T_(HC_HALF[k])}</span></button>`).join('')}</div>`;
-    return `<p class="lbl hw-ph" data-fit>${T_('Half Time')} · ${T_('Team Talk')}</p><canvas class="hw-chart" id="hw-chart" aria-hidden="true"></canvas>${talk}
+    return `<p class="lbl hw-ph" data-fit>${T_('Half Time')}</p><canvas class="hw-chart big" id="hw-chart" aria-hidden="true"></canvas>
       <div class="hw-foot">${tac}<button class="btn primary hw-go" id="hw-go"><span data-fit>${T_('Second Half')}</span></button></div>`;
   }
   if (W.mode === 'call') {
@@ -50031,7 +50804,7 @@ function hwMorph(box, html) {
   return false;
 }
 const hwQ = sel => (typeof document.querySelector === 'function' ? document.querySelector('#hw-side ' + sel) : null);
-const hwRingKey = el => (el.id ? '#' + el.id : ['plan', 'talk', 'unit', 'call'].map(k => (el.dataset[k] != null ? `[data-${k}="${el.dataset[k]}"]` : '')).join('') || null);
+const hwRingKey = el => (el.id ? '#' + el.id : ['plan', 'unit', 'call'].map(k => (el.dataset[k] != null ? `[data-${k}="${el.dataset[k]}"]` : '')).join('') || null);
 const hwHeld = e => careerTapEarly(e, Math.max(hkWatchAt, hkWPanelAt));
 function hwWire() {
   const side = $('hw-side'), each = (sel, f) => { for (const b of side.querySelectorAll ? side.querySelectorAll(sel) : []) b.addEventListener('click', e => { if (!hwHeld(e)) f(b); }); };
@@ -50039,7 +50812,6 @@ function hwWire() {
   each('#hw-tac', () => hwPanelSet('tactics'));
   each('#hw-back', () => hwPanelSet(hkW.brk ? 'half' : 'stats'));
   each('[data-plan]', b => hwPlan(b.dataset.plan));
-  each('[data-talk]', b => hwTalk(b.dataset.talk));
   each('[data-call]', b => hwCall(b.dataset.call));
   const dec = hwQ('#hw-dec');
   if (dec && dec.addEventListener) { dec.addEventListener('input', () => hwDecide(+dec.value)); dec.addEventListener('click', () => { if (navPressing) hwDecide((settings.calls + 1) % 3); }); }   // a controller's A moves it on, its Left and Right step it (hwNav)
@@ -50071,7 +50843,7 @@ function hwPlan(plan) {
    Tactics if it was open. */
 function hwCall(c) {
   const W = hkW; if (!W || !W.call || !hcWatchCall(c, W.at)) return false;
-  W.call = null; W.m = hcWatchMatch(); W.mode = W.from === 'tactics' ? 'tactics' : 'stats'; W.paused = false; W.said = T_(HC_CALL.names[c]);
+  W.call = null; W.m = hcWatchMatch(); W.mode = W.from === 'tactics' ? 'tactics' : 'stats'; W.paused = false; hwLiveUp(T_(HC_CALL.names[c]), 0);
   hkWPanelAt = performance.now(); menuSound('magnet'); hwView(); hwRender();
   if (focusEl) setFocus(DEFAULT_FOCUS['s-coach-watch']());
   return true;
@@ -50084,17 +50856,24 @@ function hwDecide(n) {
 }
 /* A controller's Left and Right on the slider: a stop at a time, never off it sideways. */
 function hwNav(el, dx, dy) { if (!el || el.id !== 'hw-dec' || !dx || dy) return null; hwDecide(clamp(settings.calls + dx, 0, 2)); return el; }
+/* The half-time talk's pop-up, up with the whistle (src/ui-coach-talk.js), and what is said in it: the match recomputed with the second half's mood. */
+function hwTalkAsk() {
+  const W = hkW; if (!W || W.talk || !hcWatchTalkOn(W.at)) return false;
+  const L = hcWatchLive();
+  return hcTalkAsk({ half:true, score:W.view.score.slice(), seed:hcSeedFor(hcJob(), L.kind, L.round), me:W.me, opp:W.opp, men:W.names, give:hwTalk, next:() => $('hw-go') });
+}
 function hwTalk(id) {
-  const W = hkW; if (!W || W.mode !== 'half' || W.talk) return;
+  const W = hkW; if (!W || !W.brk || W.talk) return null;
   const said = hcWatchTalk(id, W.at);
-  if (!said) return;
+  if (!said) return null;
   W.talk = { ...said, kind:'half' }; W.m = hcWatchMatch(); hwView();
   hwRender();
-  if (focusEl) setFocus(hwQ('#hw-go'));
+  return W.talk;
 }
 /* Second Half: play on at once, never paused, the cursor on to the second half's kick-off (the first half's clock past its hooter is no wait). */
 function hwSecondHalf() {
   const W = hkW; if (!W || !W.brk) return;
+  hcTalkShut();
   W.mode = 'stats'; W.brk = false; W.paused = false;
   const ko = W.m.events[W.at]; if (ko && ko.t > W.p) W.p = ko.t;
   hkWPanelAt = performance.now(); hwRender();
@@ -52162,12 +52941,12 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     squadOpen:hcSquadOpen, squadTap:hcSquadTap, sel:() => hkSel, manOpen:hcManOpen, manSave:hcManSave, sheetOpen:hcSheetOpen, sheetTap:hzTap, sheetAuto:hzAuto, sheetUndo:hzUndo, sheetLead:hzLeadOpen, sheetCancel:hzCancel, sheetMarks:hzMarks, sheetInfo:hzInfoOpen, sheetLayout:hzLayout, sheetDraw:() => { hzCancel(); hkNote = null; hzRedraw(); }, sheetState:() => ({ pick:hkPick, cmp:hkCmp, lead:hkLead, note:hkNote, drag:!!hkDrag, page:hkPage, fit:hkFit }), sheetPage:hzPage, benchView:() => hzBenchView(hzState()), squadAuto:() => $('hq-auto').click(), padInfo:hkPadInfo, playGo:hcPlayGo, simGo:hcSimGo,
     afterMatch:hcAfterMatch, on:hcOn, yearGo:hcYearGo, tableOpen:hcTableOpen, setLast:v => { hcLast = v; },
     breakdown:hcBreakdown, reasons:hcReasons, traitsOf:hcTraitsOf, stageOf:hcStageOf, shirtLean:hcShirtLean, sevenSide:hcSevenSide, manBack:hcManBack, manCaptain:hcManCaptain, renameShow:hcRenameShow, keyOpen:hcKeyOpen, keyClose:hcKeyClose, manFrom:() => hkManFrom,
-    HALF:HC_HALF, SAY:HC_SAY, TALK:HC_TALK, TALK_LINES:HC_TALK_LINES, talkClean:hcTalkClean, talkV:hcTalkV, talkFit:hcTalkFit, talkDraw:hcTalkDraw, halfTalkOn:hcHalfTalkOn, halfTalk:hcHalfTalk, halfTalkShow, commentOn:hcCommentOn, comment:hcComment, talkLines:hcTalkLines,
+    HALF:HC_HALF, SAY:HC_SAY, TALK:HC_TALK, TALK_LINES:HC_TALK_LINES, talkClean:hcTalkClean, talkV:hcTalkV, talkFit:hcTalkFit, talkDraw:hcTalkDraw, halfTalkOn:hcHalfTalkOn, halfTalk:hcHalfTalk, talkUp:() => tkUp, talkAsk:hcTalkAsk, talkHalf:hcTalkHalf, talkDone:hcTalkDone, talkShut:hcTalkShut, talkPass:hcTalkPass, talkWhy:hcTalkWhy, talkStake:hcTalkStake, talkScene:hcTalkScene, talkState:hcTalkState, HALF_SCENES:HC_HALF_SCENES, FULL_SCENES:HC_FULL_SCENES, TALK_ROOM:HC_TALK_ROOM, TALK_ONE:HC_TALK_ONE, TALK_SAY:HC_TALK_SAY, WHY:HC_WHY, commentOn:hcCommentOn, comment:hcComment, talkLines:hcTalkLines,
     model:modelMatch, edge:hcmEdge, modelUs:hcModelUs, modelThem:hcModelThem, modelTally, modelSide:hcmSide, modelPom:hcmPom, HCM, PLANS:HCM_PLANS, KINDS:HCM_KINDS, modelShare:hcmShare, goldShare:GOLD_SHARE,
     WATCH_PLANS:HC_WATCH_PLANS, WATCH_UNITS:HC_WATCH_UNITS, WATCH_STATES:HC_WATCH_STATES, watchStart:hcWatchStart, watchMatch:hcWatchMatch, watchLevers:hcWatchLevers, watchPlan:hcWatchPlan, watchPlanNow:hcWatchPlanNow, watchLeft:hcWatchLeft, watchHalfOf:hcWatchHalfOf,
     watchTalk:hcWatchTalk, watchTalkOn:hcWatchTalkOn, watchMark:hcWatchMark, watchResolve:hcWatchResolve, watchFinish:hcWatchFinish, watchClean:hcWatchClean, watchView:hcWatchView, watchRating:hcWatchRating, watchClock:hcWatchClock, watchKey:hcWatchKey, watchLive:hcWatchLive, watchAsks:hcWatchAsks, watchCall:hcWatchCall, watchCallTap:hwCall, watchDecide:hwDecide, CALL:HC_CALL,
-    watchGo:hcWatchGo, watchState:() => hkW, watchFrame:hcWatchFrame, watchShown:hwShown, watchBed:hcWatchBed, watchPanel:hwPanelSet, watchPlanTap:hwPlan, watchTalkTap:hwTalk, watchSecond:hwSecondHalf, watchPause:hwPauseTap, watchSpeed:hwSpeedTap, watchFinishTap:hwFinish, watchPlace:hwPlace, HW, HW_SPEEDS, HW_LINES, HW_INK, watchInks:hwInks, watchLine:hwLine,
-    growth:hcGrowth, grow:hcGrow, deeds:hcDeeds, moodNow:hcMoodNow, manNew:hcManNew, manClean:hcManClean, talkTap:hcTalkTap, talkWord:hcTalkWord, talkWordClose:hcTalkWordClose, talkRender:renderHcTalk, talkWordOpen:() => hkWord, yearChange:hkYearChange, coaching:hkCoaching, delta:hkDelta,
+    watchGo:hcWatchGo, watchState:() => hkW, watchFrame:hcWatchFrame, watchShown:hwShown, watchBed:hcWatchBed, watchPanel:hwPanelSet, watchPlanTap:hwPlan, watchTalkTap:hwTalk, watchSecond:hwSecondHalf, watchPause:hwPauseTap, watchSpeed:hwSpeedTap, watchFinishTap:hwFinish, watchPlace:hwPlace, HW, HW_SPEEDS, HW_LIVE, LIVE:HC_LIVE, HINTS:HC_HINTS, LIVE_AT:HC_LIVE_AT, liveKind:hcLiveKind, liveHints:hcLiveHints, liveTire:hcLiveTire, HW_INK, watchInks:hwInks, watchLines:e => { const k = hcLiveKind(e); return e.k === 'golden' ? [T_('Golden Try')] : k ? HC_LIVE[k].map(p => T_(p, hwLineOf(e, k))) : []; }, watchHints:hwHints,
+    growth:hcGrowth, grow:hcGrow, deeds:hcDeeds, moodNow:hcMoodNow, manNew:hcManNew, manClean:hcManClean, talkTap:hcTalkTap, talkWord:hcTalkWord, talkWordClose:hcTalkWordClose, talkWordOpen:() => !!tkUp && tkUp.step === 'who', yearChange:hkYearChange, coaching:hkCoaching, delta:hkDelta,
     youthIntake, youthPromote, retireRoll, retireOdds:hcRetireOdds, peakOf:hcPeakOf, yearSeed:hcYearSeed, youthStars:hcYouthStars, youthMan:hcYouthMan, youthCan:hcYouthCan, youthPick:hcYouthPick, youthAuto:hcYouthAuto, youthOn:hcYouthOn, youthSeason:hcYouthSeason, youthStart:hcYouthStart, U20_GAMES:HC_U20_GAMES, promoteTap:hcPromoteTap, closeRender:renderHcClose, potOf:hkPotOf,
     youthRoom:hcYouthRoom, releasable:hcReleasable, releaseAuto:hcReleaseAuto, upClean:hcUpClean, swapOpen:hcSwapOpen, swapPick:hcSwapPick, swapClose:hcSwapClose, swapFor:() => hkSwapFor },   // the swap (22 Dec 2026)   // Head Coach (src/coach.js, coach-squad.js, coach-names.js)
   club:{ CLUB, UNION:CLUB_UNION, PYRAMID:CLUB_PYRAMID, DRIFT, driftRow, leagueName:clubLeagueName, world:clubWorld, div:clubDiv, norm:clubNorm, divName:clubDivName, pyramidOf:clubPyramidOf, floors:clubFloors, startOk:clubStartOk, floorOf:clubFloorOf, floorFor:clubFloorFor, chainKeys:clubChainKeys, offers:clubOffers, create:clubWorldNew, code:clubCode, rowOf:clubRowOf, academy:clubAcademy, seedFor:clubSeedFor, rounds:clubRounds, fixtures:clubFixtures, your:clubYour, result:clubResult, record:clubRecord, table:clubTable, pool:clubPool, seasonEnd:clubSeasonEnd, clean:clubWorldClean,

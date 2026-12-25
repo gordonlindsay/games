@@ -61,6 +61,7 @@
    - Your words move form and mood, never the result directly. The mood's whole part in the side's abilities stays within HC.mood (0.04)
      either way: the squad's form, the carry from your last full-time words (hc.talk.v) and a half-time talk all go through hcBlendOf's
      one clamp.
+   - Both are asked on a pop-up set as a scene, full time only when there is something worth saying (the owner, 25 Dec 2026: src/coach-talk.js).
    - Half time, in a Test you play (Kids too): one of Keep Going, Lift It or Not Good Enough (hcHalfTalk). The score decides which suits
      (hcTalkFit): the right one usually lifts the second half, the wrong one usually costs it, and any of them can backfire. Drawn from the
      fixture's own seed, so the same words in the same Test always land the same way.
@@ -175,9 +176,8 @@ const HC_SAY = { praise:K_('Praise'), push:K_('Demand More'), word:K_('A Quiet W
    suits the moment, so every choice can backfire, the right one rarely; salt: each choice's own draw from the fixture's seed. */
 const HC_TALK = { step:0.5, spill:0.25, odds:{ right:[0.6, 0.1], even:[0.3, 0.25], wrong:[0.1, 0.55] },
   salt:{ keep:0x1b873593, lift:0x2c1b3c6d, demand:0x297a2d39, praise:0x5e2d58d9, push:0x6b43a9b5, word:0x165667b1 } };
-const HC_TALK_LINES = { keep:K_('They go back out calm and sure.'), lift:K_('The forwards look fired up.'), demand:K_('That has stung them into life.'),
-  praise:K_('The squad liked hearing that.'), push:K_('They know what is needed next time.'), halfDown:K_('Heads have dropped.'), fullDown:K_('That went down badly with the squad.'),
-  none:K_('It hardly seems to register.'), twice:K_('Praise twice running counts for half.'), wordUp:K_('{0} takes it on board.'), wordDown:K_('It unsettles {0}.'),
+/* What a quiet word's reaction says, and a repeat's note; every other talk's are src/coach-talk.js's. */
+const HC_TALK_LINES = { spill:K_('That went down badly with the squad.'), twice:K_('Praise twice running counts for half.'), wordUp:K_('{0} takes it on board.'), wordDown:K_('It unsettles {0}.'),
   wordNone:K_('{0} just nods.'), wordTwice:K_('A second quiet word in a row counts for half.') };
 let hcHush = false;                                    // Skip Ahead under way: the steps' saves stand down, and it saves once a year
 const hcSave = () => { if (!hcHush) save(); };
@@ -559,8 +559,9 @@ function hcRecordResult() {
   if (!hc || !f || !M || !M.hc || M.demo || M.two || practice || M.hc.done || hc.stage !== 'tests' || f.kind !== M.hc.kind || f.round !== M.hc.round) return false;
   M.hc.done = true;
   hc.live = null;                                      // played through: nothing to finish without you
-  hcRecord(hc, f, { us:M.score[0], them:M.score[1], ut:M.tries[0], tt:M.tries[1] }, { s:{ xi:M.hc.ids, c:M.hc.c, k:M.hc.k }, stats:M.pressStats || {}, layer:'play' });
+  hcRecord(hc, f, { us:M.score[0], them:M.score[1], ut:M.tries[0], tt:M.tries[1] }, { s:{ xi:M.hc.ids, c:M.hc.c, k:M.hc.k }, stats:M.pressStats || {}, layer:'play', ht:M.hc.ht || null });
   hcWeekAfter(hc);                                     // both jobs: this Test week's club game plays itself (Club 3)
+  if (hcLast.talk) hcLeftKeep(hc, hcLast, true);       // its Full-Time Talk still to give: a page loaded again asks for it
   save();
   return true;
 }
@@ -686,11 +687,11 @@ function hcWorldLineClean(x, hc) {
 /* ---------- Stage 3: your words at half time and full time ---------- */
 /* The job's talk as saved: v the mood your last full-time words set for the next Test (-1 to 1, used by it), last the kind of the last
    full-time words you gave (HC_SAY's; the half-time talk never writes it) and id the man of the last quiet word, so a repeat counts for
-   half. */
+   half. run: results running, up for wins and down for losses, for the full time worth talking about (hcTalkWhy, src/coach-talk.js). */
 function hcTalkClean(t) {
   const T = t && typeof t === 'object' && !Array.isArray(t) ? t : {};
   const last = Object.prototype.hasOwnProperty.call(HC_SAY, T.last) ? T.last : null;
-  return { v:Number.isFinite(T.v) ? clamp(Math.round(T.v*1000)/1000, -1, 1) : 0, last, id:last === 'word' ? hcIntOf(T.id, 1, 1e6) : null };
+  return { v:Number.isFinite(T.v) ? clamp(Math.round(T.v*1000)/1000, -1, 1) : 0, last, id:last === 'word' ? hcIntOf(T.id, 1, 1e6) : null, run:hcIntOf(T.run, -9999, 9999) || 0 };
 }
 const hcTalkV = hc => (hc && hc.talk && Number.isFinite(hc.talk.v) ? hc.talk.v : 0);
 /* How well words suit the moment: 'right', 'even' or 'wrong', by the margin (your side's points less theirs) and, at full time, the result.
@@ -714,7 +715,7 @@ function hcTalkDraw(seed, salt, fit, up) {
 /* The half-time talk is open: a Test you are playing (hc.live is this Test), at its half-time break, not yet given. Kids too. */
 function hcHalfTalkOn() {
   const hc = hcJob(), H = M && M.hc, L = hc && hc.live;
-  return !!(H && !H.done && !H.talk && !M.demo && !M.two && !practice && M.phase === 'break' && M.half === 1 && L && L.kind === H.kind && L.round === H.round);
+  return !!(H && !H.done && !H.talk && !H.talked && !M.demo && !M.two && !practice && M.phase === 'break' && M.half === 1 && L && L.kind === H.kind && L.round === H.round);
 }
 /* The half-time talk (id: HC_HALF's). Its mood for the second half: the side's abilities blended again from the seven as they kicked off,
    with the mood moved (half as far for Keep Going straight after praise), the whole of it held within HC.mood. The checkpoint keeps the
@@ -745,7 +746,8 @@ function hcHalfTalk(id) {
   save();
   return H.talk;
 }
-/* The full-time words are open: the last Test's card is one you played right through (or watched), and nothing said yet. */
+/* The full-time words are open: the last Test's card is one you played right through (or watched), worth talking about (hcTalkWhy: the owner, 25
+   Dec 2026, "When it matters"; before, after every one), and nothing said yet. */
 const hcCommentOn = () => !practice && !!hcJob() && !!(hcLast && hcLast.talk && !hcLast.talk.said);
 /* Full-time words (kind: HC_SAY's; id: one of the seven, for A Quiet Word). Praise and Demand More set the next Test's mood (hc.talk.v),
    half as far for praise straight after praise. A quiet word moves his form a step, judged on how he played: his count against the seven's
@@ -779,20 +781,21 @@ function hcComment(kind, id) {
   if (hcIsClub(hc) && hc.talk.v < 0) hc.talk.v = clubTalkSoft(hc, hc.talk.v);   // a club's media staff (src/club-works.js)
   hc.talk.last = kind;
   C.said = { kind, id:kind === 'word' ? id : null, out, fit, twice, ...(spill ? { spill } : null) };
-  if (hc.leftCard) delete hc.leftCard.talk;            // said once: a page loaded again shows the card without it
+  hcTalkSpent(hc);
   save();
   return C.said;
 }
-/* What a talk's reaction line says (pressLine, shown with pressSay): how it landed, and a repeat's note. half: the half-time talk's. */
-function hcTalkLines(said, half) {
-  if (!said) return [];
-  const name = said.id != null ? hcName(hcMan(hcJob(), said.id)) : '';
-  const first = said.kind === 'word' ? pressLine(said.out > 0 ? HC_TALK_LINES.wordUp : said.out < 0 ? HC_TALK_LINES.wordDown : HC_TALK_LINES.wordNone, name)
-    : pressLine(said.out > 0 ? HC_TALK_LINES[half ? said.id : said.kind] : said.out < 0 ? (half ? HC_TALK_LINES.halfDown : HC_TALK_LINES.fullDown) : HC_TALK_LINES.none);
-  const lines = said.spill ? [first, pressLine(HC_TALK_LINES.fullDown)] : [first];   // a quiet word's backfire the squad felt
-  return said.twice ? [...lines, pressLine(said.kind === 'word' ? HC_TALK_LINES.wordTwice : HC_TALK_LINES.twice)] : lines;
+/* The full-time words given, or Say Nothing pressed: never asked again. A page loaded again shows a card finished without you without them, and
+   not at all one played or watched to the end (kept only for its talk). */
+function hcTalkSpent(hc) {
+  if (!hc || !hc.leftCard) return;
+  if (hc.leftCard.full) delete hc.leftCard; else delete hc.leftCard.talk;
 }
-
+function hcTalkPass() {
+  const C = hcLast && hcLast.talk; if (!hcCommentOn()) return false;
+  C.said = { kind:null }; hcTalkSpent(hcJob()); save();
+  return true;
+}
 /* ---------- a Test left early: finished without you ---------- */
 /* The share of a played Test gone: each half is half of it, its last play past the hooter included (HC_LAST_PLAY), so a quit as the
    hooter goes still leaves that play to be finished; golden point counts as the end of the 80 (its own share is L.g, hcLiveMark).
@@ -895,12 +898,14 @@ function hcResolveLive(hc) {
    load finished the match and saved the result, so a page loaded again before Manage was opened (an update, a language picked, a phone short of
    memory) lost the card, and the result was in the book with no word of it. Only what cannot be worked out again is kept: the sides, the
    label and the league are read from the window, still the same one, so they are right in the language it is opened in. talk: the seven and how
-   each played, for the Full-Time Talk of a match you were watching, until you have said something. It goes as the hub opens past it. */
-function hcLeftKeep(hc, card) {
+   each played, for the Full-Time Talk of a match you were watching, until you have said something. It goes as the hub opens past it.
+   full: a match played or watched to the end with its Full-Time Talk still to give (the owner, 25 Dec 2026), kept the same way so that the talk
+   survives a page loaded again, and gone once it is given; its card says nothing of being finished without you. */
+function hcLeftKeep(hc, card, full = false) {
   const C = card.talk, opp = card.sides && card.sides[1];
   if (!opp || typeof opp.id !== 'string') return;
   hc.leftCard = { kind:card.kind, round:card.round, opp:opp.id, home:!!card.home, us:card.us, them:card.them, ut:card.ut, tt:card.tt, res:card.res, by:card.by || null, pom:card.pom || '', pomId:card.pomId ?? null, news:card.news.slice(),
-    ...(card.weekOf ? { week:{ ...card.weekOf } } : null), ...(C ? { talk:C.xi.map(id => [id, (C.perf && C.perf[id]) || 0]) } : null) };
+    ...(card.weekOf ? { week:{ ...card.weekOf } } : null), ...(C ? { talk:C.xi.map(id => [id, (C.perf && C.perf[id]) || 0]), why:C.why } : null), ...(full ? { full:true } : null) };
 }
 /* It as saved, or null: every part checked, a man of the match or of the talk who is not in the pool left out. */
 function hcLeftWeek(w) {                               // both jobs: the week's club game told on it
@@ -913,8 +918,10 @@ function hcLeftClean(L, hc) {
   if (round == null || us == null || them == null || ut == null || tt == null || ![-1, 0, 1].includes(L.res)) return null;
   const week = L.kind === 'club' ? null : hcLeftWeek(L.week);
   const talk = Array.isArray(L.talk) ? L.talk.filter(x => Array.isArray(x) && ids.has(x[0]) && Number.isFinite(x[1])).slice(0, HC.xi).map(x => [x[0], clamp(x[1], -999, 999)]) : [];
+  const why = Object.prototype.hasOwnProperty.call(HC_FULL_SCENES, L.why) ? L.why : null, said = talk.length && why;   // a card saved before 25 Dec 2026 has no why: its talk goes with the rule that asked after every match
+  if (L.full === true && !said) return null;
   return { kind:L.kind, round, opp:L.opp, home:L.home === true, us, them, ut, tt, res:L.res, by:['tries', 'toss'].includes(L.by) ? L.by : null, pom:pressClean(L.pom), pomId:ids.has(L.pomId) ? L.pomId : null,
-    news:(Array.isArray(L.news) ? L.news : []).slice(0, HC_NEWS).map(x => pressClean(x)).filter(Boolean), ...(week ? { week } : null), ...(talk.length ? { talk } : null) };
+    news:(Array.isArray(L.news) ? L.news : []).slice(0, HC_NEWS).map(x => pressClean(x)).filter(Boolean), ...(week ? { week } : null), ...(said ? { talk, why } : null), ...(L.full === true ? { full:true } : null) };
 }
 /* The card itself again (hcLast's shape), or null when its match is not in the book any more (a window dropped from a damaged save). */
 function hcLeftCard(hc) {
@@ -926,8 +933,8 @@ function hcLeftCard(hc) {
   const label = club ? T_('Round {0} of {1}', L.round + 1, n) : L.kind === 'champ' ? T_('Round {0} of 5', L.round + 1) : L.kind === 'summer' ? T_('Test {0} of {1}', L.round + 1, HC_SUMMER.tests)
     : (typeof cupSay === 'function' ? cupSay : T_)(cupStage(hc.cup, L.round));
   const w = L.week && clubLinked() && clubWorld().byId.has(L.week.opp) ? clubWeekLine({ ...L.week, sides:[clubSide(clubJob), clubTeam(clubJob, L.week.opp)] }) : '';
-  return { kind:L.kind, label, round:L.round, home:L.home, us:L.us, them:L.them, ut:L.ut, tt:L.tt, res:L.res, by:L.by, opp:sides[1].name, sim:true, sides, pom:L.pom || null, pomId:L.pomId, news:L.news.slice(), ...(club ? { league:clubLeague(hc) } : null), ...(w ? { week:w, weekOf:{ ...L.week } } : null), left:true,
-    ...(L.talk ? { talk:{ seed:hcSeedFor(hc, L.kind, L.round), res:L.res, margin:L.us - L.them, xi:L.talk.map(x => x[0]), perf:Object.fromEntries(L.talk), said:null } } : null) };
+  return { kind:L.kind, label, round:L.round, home:L.home, us:L.us, them:L.them, ut:L.ut, tt:L.tt, res:L.res, by:L.by, opp:sides[1].name, sim:true, sides, pom:L.pom || null, pomId:L.pomId, news:L.news.slice(), ...(club ? { league:clubLeague(hc) } : null), ...(w ? { week:w, weekOf:{ ...L.week } } : null), left:!L.full,
+    ...(L.talk ? { talk:{ seed:hcSeedFor(hc, L.kind, L.round), res:L.res, margin:L.us - L.them, xi:L.talk.map(x => x[0]), perf:Object.fromEntries(L.talk), why:L.why, said:null } } : null) };
 }
 /* As the game loads (start, src/boot.js): a Test left when the app closed or crashed is finished now. True when one was, so its card can be
    shown as Manage next opens (hcLeftCard, src/ui-coach.js). */
@@ -942,6 +949,7 @@ function hcLiveLoad() {
    the player of the match and the news. o.stats: the played Test's count by shirt (pressCredit), or null for a simmed one. */
 function hcRecord(hc, f, r, o) {
   delete hc.leftCard;                                  // the card of an earlier one left: done with
+  const stake = hcTalkStake(hc, f);                    // what rides on it, before it goes in the book (src/coach-talk.js)
   const home = f.home === f.user, hs = home ? r.us : r.them, as = home ? r.them : r.us, ht = home ? r.ut : r.tt, at = home ? r.tt : r.ut;
   if (f.kind === 'club') clubRecordGame(hc, f, { hs, as, ht, at });   // a club's league game: its table and its next round (src/club.js)
   else if (f.kind === 'champ') {
@@ -985,9 +993,11 @@ function hcRecord(hc, f, r, o) {
   const pom = hcPom(hc, men.xi, o.stats, res, f.teams[f.opp].name, o.model);
   if (pom.id != null) hcTally(hcMan(hc, pom.id), [0, 0, 0, 1]);
   hc.talk = hcTalkClean(hc.talk); hc.talk.v = 0;        // your last full-time words were for this Test: used
+  hc.talk.run = res > 0 ? Math.max(0, hc.talk.run) + 1 : res < 0 ? Math.min(0, hc.talk.run) - 1 : 0;
   hcLast = { kind:f.kind, label:f.label, round:f.round, home, us:r.us, them:r.them, ut:r.ut, tt:r.tt, res, by, opp:f.teams[f.opp].name, sim:!o.stats, sides:[f.teams[f.user], f.teams[f.opp]],
     pom:pom.line, pomId:pom.id, news:[...lines.debut, ...lines.knock, ...lines.caps, ...lines.form].slice(0, HC_NEWS), ...(club ? { league:f.league || '' } : null) };
-  if (layer !== 'instant') hcLast.talk = { seed:hcSeedFor(hc, f.kind, f.round), res, margin:r.us - r.them, xi:xi.map(m => m.id), perf, said:null };   // the full-time words are open (hcComment)
+  const why = layer !== 'instant' ? hcTalkWhy(f, r, res, o.ht || hcTalkHalfOf(o.model), stake, hc.talk.run) : null;
+  if (why) hcLast.talk = { seed:hcSeedFor(hc, f.kind, f.round), res, margin:r.us - r.them, xi:xi.map(m => m.id), perf, why, said:null };   // the full-time words are open (hcComment)
   return hcLast;
 }
 /* Each man's count in a played Test (pressCredit: 5 a try, 2 a goal, 1 a tackle) against the seven's mean, by id: how he played, for a quiet

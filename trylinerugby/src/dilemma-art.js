@@ -338,8 +338,8 @@ const DILEMMA_ART = {
    changes (path.trial: "Try {0}"), otherwise by its English name (path.help-the-newcomer): rename a choice and its picture goes with
    the old name (tools/career-life.mjs checks every choice of every dilemma and story has one). No picture: the button without one. */
 function dilemmaArtKey(d, i) {
+  if (d.id) return d.id + '.' + i;                     // a team talk's choice (id 'talk') by its own name: talk.keep (src/ui-coach-talk.js)
   const o = d.opts[i];
-  if (d.id) return d.id + '.' + i;
   if (['trial', 'return', 'lessons'].includes(o.code)) return 'path.' + o.code;
   return 'path.' + String(o.name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 }

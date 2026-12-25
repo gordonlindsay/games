@@ -74,10 +74,10 @@ function showBreak(kind) {
   $('br-series').hidden = !pair || series.w[0] + series.w[1] + series.d < 2; $('br-row').hidden = !pair;   // a series needs two matches
   fillMatchStats();
   halfReview(kind);
-  halfTalkShow(kind);                                      // a Head Coach Test you play: the half-time team talk (src/half-review.js)
   lockerCard(kind);                                        // full time: a row for each medal won (src/ui-locker.js)
   setFocus(null);
   $('m-break').hidden = false;
+  if (M.hc && kind === 'half') { M.hc.ht = M.score.slice(); hcTalkHalf(); }   // a Head Coach match you play: the half-time talk's pop-up over the card (src/ui-coach-talk.js); its score kept for the comeback a full-time talk is about
 }
 function finishMatch() {
   if (!M.two && !practice && settings.finished < 99) { settings.finished++; save(); }   // one player's own matches, played right through: quitting doesn't count (the Your Ball sign, ui-match.js)
@@ -91,6 +91,7 @@ function finishMatch() {
   showBreak('full');
 }
 $('br-go').addEventListener('click', () => {
+  if (typeof hcTalkShut === 'function') hcTalkShut();
   $('m-break').hidden = true;
   if (breakKind === 'half') { M.phase = 'set'; secondHalf(); }
   else if (M.two) startTwo();                               // Rematch: the same teams and levels, the series kept

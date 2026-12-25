@@ -6,15 +6,16 @@
      Normal and Fast: a tap moves it on) and Finish Now, which records the match as watching on would.
    - Beside the pitch: the three battles (Up Front, Halves, Out Wide), each Winning, Even or Losing and a button to its players with a match
      rating each; tackles made of attempted, possession and territory; Tactics (never on Kids): the four plans, at most two changes a half,
-     a third refused in words. Under the pitch, a one-line ticker.
+     a third refused in words. Under the pitch, the live text (src/coach-live.js): what happens, by name, and
+     between, a hint of what is working and what is not. A try flashes up over the pitch once, with the side, its colours and who scored.
    - Highlights: Fast between the big moments, Normal for about four seconds around a try, a long line break or a turnover in a 22.
    - Decisions (never on Kids; the rules in src/coach-watch.js): the slider over Tactics, Full Auto to Every Moment, moved at any time and
      remembered. At a penalty of yours it asks about, the match waits and the panel is the call: Posts, Corner and Tap, the assistant's marked.
-   - Half time: the momentum line so far and the half-time talk (Play's own three, the same draw), then Second Half. The break holds until
+   - Half time: the half-time talk's pop-up (Play's own three, the same draw; src/ui-coach-talk.js) over the momentum line so far, then Second Half. The break holds until
      Second Half is pressed, whatever panel is open (Tactics at half time included); the break is itself a stop, so Pause goes and Second
      Half always plays on. Full time: the whole line, and Result, the result's Full-Time Talk as after Play.
    - Every button is held for a moment as its panel comes up (careerTapEarly). A controller's ring reaches every button; Escape and B pause,
-     or close the open panel, or at full time go on to the result; on the half-time card they do nothing (the talk or Second Half is chosen). With reduced motion asked for (the phone's setting), the dots jump.
+     or close the open panel, or at full time go on to the result; on the half-time card they do nothing (Second Half is chosen). With reduced motion asked for (the phone's setting), the dots jump.
    ========================================================= */
 const HW = { normal:1/210, fast:4, slow:[0.012, 0.006], step:0.05, gap:5.2 };   // Normal: the whole 80 in 210s; Fast and Highlights' fast: x4; the slow window around a key moment (share before, after); a checkpoint every 5% of the match; gap: a dot's width in metres till the pitch is drawn (hwDraw)
 /* A scene held before what comes at its moment (hwHold): the model gives a try and its conversion one moment (and a penalty goal and the
@@ -30,10 +31,12 @@ const HW = { normal:1/210, fast:4, slow:[0.012, 0.006], step:0.05, gap:5.2 };   
 const HW_BEAT = { normal:1.6, fast:1 }, HW_HELD = { try:1, goal:1, wide:1, golden:1, break:0.5, touch:0.5, tap:0.5, whistle:0.5 };
 const HW_HELD_BEFORE = { break:'try', touch:'lineout' };   // held only before this
 const HW_SPEEDS = { key:K_('Highlights'), normal:K_('Normal##speed'), fast:K_('Fast##speed') };
-const HW_LINES = { ko:K_('Kick-off · {0}'), tackle:K_('Carry · {0}'), break:K_('Line break · {0}'), error:K_('Knock-on · {0}'), turnover:K_('Turnover · {0}'),
-  kick:K_('Kick for territory · {0}'), scrum:K_('Scrum · {0}'), lineout:K_('Lineout · {0}'), penalty:K_('Penalty · {0}'), touch:K_('Kick to touch · {0}'), tap:K_('Quick tap · {0}'),
-  try:K_('Try · {0}'), conv:K_('Conversion · {0}'), miss:K_('Conversion missed · {0}'), goal:K_('Penalty goal · {0}'), wide:K_('Penalty missed · {0}'), out:K_('Ball kicked dead · {0}') };
-const HW_SIDE_LINES = { scrum:1, lineout:1, penalty:1 };   // the side's name, not a player's
+/* The live text (the owner, 25 Dec 2026): a line stays up long enough to read, at every speed: read (seconds: a start, one more for so many letters, a
+   Japanese one for two, between a least and a most), whatever comes in the meantime waiting its turn; only what the whole ground looks at (now) goes
+   straight up. big: what may wait three events for its turn (wait), where a carry gives way to the next. After hint lines of play, a hint, if one is true;
+   and one after rest seconds with nothing new to say. flash: how long a try's flash is up, the match held for it, so never two in a second. */
+const HW_LIVE = { read:{ base:0.8, per:26, min:1.5, max:3.2 }, hint:2, rest:1, wait:3, flash:1.2 };
+const HW_NOW = { try:1, conv:1, miss:1, goal:1, wide:1, golden:1, half:1, full:1 }, HW_BIG = { break:1, error:1, turnover:1, penalty:1 }, HW_TOLD = { try:1, goal:1, golden:1, half:1, full:1 };   // told: a screen reader's, the rest would never stop
 let hkW = null, hkWatchAt = -Infinity, hkWPanelAt = -Infinity;
 const hwCalm = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
 const hwShown = () => !!hkW && !$('s-coach-watch').hidden;
@@ -68,11 +71,13 @@ function hcWatchGo() {
 }
 function hwOpen(m) {
   const hc = hcJob(), f = hcAhead(hc), L = hc.live, me = f.teams[f.user], opp = f.teams[f.opp];
-  hkW = { m, at:L.w.at || 0, p:0, beat:0, speed:'key', paused:false, brk:false, mode:'stats', unit:0, kids:hkKids(), me, opp, kit:[{ fill:me.kit, trim:me.trim }, awayKit(me, opp)],
+  hkW = { m, at:L.w.at || 0, p:0, beat:0, flash:0, live:null, speed:'key', paused:false, brk:false, mode:'stats', unit:0, kids:hkKids(), me, opp, kit:[{ fill:me.kit, trim:me.trim }, awayKit(me, opp)],
     names:hcSheetMen(hc, L.s && hcSheetOk(hc, L.s) ? L.s : hcSheet(hc)).xi.map(hcName), pos:null, ball:null, said:'', talk:null, mark:0, lastSaid:null, view:null };
   const k1 = hkW.kit[1]; hkW.worn = { id:opp.id, kit:k1.fill, trim:k1.trim, design:k1.design, hoops:k1.hoops, third:k1.third, edge:k1.edge };   // their shirt in the strip as worn: the change kit where the two clash, as the dots
   hkW.ink = hwInks(hkW.kit);
   hkW.p = hkW.at ? m.events[hkW.at - 1].t : 0;
+  hkW.live = { t:Infinity, need:0, wait:null, plays:0, used:{}, hint:null, last:[], tire:hcLiveTire(hcSheetMen(hc, L.s && hcSheetOk(hc, L.s) ? L.s : hcSheet(hc)).xi, hkW.kids) };
+  $('hw-flash').hidden = true; $('hw-live').textContent = '';
   hwView();
   hkWatchAt = hkWPanelAt = performance.now();
   careerShow('s-coach-watch');
@@ -84,7 +89,7 @@ function hwFinish() {
   const card = hcWatchLive() ? hcWatchFinish() : hcLast;
   if (!card) return false;
   hkW = null;
-  hkResultAt = performance.now(); renderHcResult(); careerShow('s-coach-result');
+  hcResultShow();
   if (card.res) menuSound(card.res > 0 ? 'cheer' : 'groan');
   return true;
 }
@@ -94,24 +99,27 @@ function hwView() { hkW.view = hcWatchView(hkW.m.events, hkW.at); return hkW.vie
 /* Once a frame (boot.js frame, while the screen shows): the cursor on at the speed, each event reached shown, the dots moved, drawn. */
 function hcWatchFrame(dt) {
   const W = hkW; if (!W) return;
+  if (W.flash > 0 && (W.flash -= dt) <= 0) $('hw-flash').hidden = true;   // paused or not, a flash is over in its time
   const ev = W.m.events, n = ev.length;
   if (W.call) {}                                         // the match waits for the call
   else if (W.beat > 0 && !W.paused && !W.brk && W.mode !== 'full') W.beat -= dt;   // a scene held (hwHold): the clock and the cursor wait, the dots and the crowd go on
   else if (!W.paused && !W.brk && W.mode !== 'full' && W.at < n) {   // the half-time break (brk) holds until Second Half, whatever panel is open
     W.p += dt*HW.normal*hwRate(W);
-    let changed = false;
+    let changed = false, halved = false;
     while (W.at < n && ev[W.at].t <= W.p + 1e-9) {
       const e = ev[W.at++]; changed = true;
       hwSay(e);
-      if (e.k === 'half') { W.mode = 'half'; W.brk = true; W.p = e.t; hkWPanelAt = performance.now(); hcWatchMark(W.at); W.mark = e.t; break; }
-      if (hcWatchLive() && hcWatchAsks(W.m, W.at)) { W.call = e.call; W.from = W.mode; W.mode = 'call'; W.p = e.t; W.said = T_('Penalty · {0} m out', 100 - e.x); hkWPanelAt = performance.now(); hcWatchMark(W.at); W.mark = e.t; menuSound('message'); break; }
+      if (e.k === 'half') { W.mode = 'half'; W.brk = true; W.p = e.t; hkWPanelAt = performance.now(); hcWatchMark(W.at); W.mark = e.t; halved = true; break; }
+      if (hcWatchLive() && hcWatchAsks(W.m, W.at)) { W.call = e.call; W.from = W.mode; W.mode = 'call'; W.p = e.t; W.live.wait = null; hwLiveUp(T_('Penalty · {0} m out', 100 - e.x), 0); hkWPanelAt = performance.now(); hcWatchMark(W.at); W.mark = e.t; menuSound('message'); break; }
       if (e.p || e.t - W.mark >= HW.step) { hcWatchMark(W.at); W.mark = e.t; }   // a score, or another twentieth of the match
       const hold = hwHold(e, ev[W.at]);
-      if (hold) { W.beat = hold*(W.speed === 'fast' ? HW_BEAT.fast : HW_BEAT.normal); W.p = e.t; break; }
+      if (hold) { W.beat = Math.max(hold*(W.speed === 'fast' ? HW_BEAT.fast : HW_BEAT.normal), e.k === 'try' ? HW_LIVE.flash : 0); W.p = e.t; break; }
     }
     if (W.at >= n) { hwWhistle(); changed = true; }
     if (changed) { hwView(); hwRender(); if (W.call && focusEl) setFocus(DEFAULT_FOCUS['s-coach-watch']()); }
+    if (halved) hwTalkAsk();
   }
+  if (!W.paused && !W.brk && !W.call && W.mode !== 'full') hwLive(dt);
   hwStep(dt);
   hwDraw();
   if (typeof crowdWatch === 'function') crowdWatch(hcWatchBed() ? hwExcite(W) : 0);
@@ -120,6 +128,7 @@ function hcWatchFrame(dt) {
    goal, golden point's call, the line break that scored, a kick to touch before its lineout, the last play before the whistle, and any
    phase past a half's hooter (its clock stopped, hwCapped). */
 function hwHold(e, next) {
+  if (e.k === 'try') return HW_HELD.try;                 // always, for its flash (HW_BEAT, and never less than the flash: hcWatchFrame)
   if (!next || next.t > e.t + 1e-9) return 0;
   if (HW_HELD[e.k] && (!HW_HELD_BEFORE[e.k] || next.k === HW_HELD_BEFORE[e.k])) return HW_HELD[e.k];
   return next.k === 'half' || next.k === 'full' || hwCapped(e) ? HW_HELD.whistle : 0;
@@ -154,14 +163,68 @@ function hwLine(e) {
   if (e.k === 'half') return T_('Half Time');
   if (e.k === 'full') return T_('Full Time');
   if (e.k === 'golden') return T_('Golden Try');
-  const L = HW_LINES[e.k]; if (!L) return '';
-  return T_(L, HW_SIDE_LINES[e.k] ? sideName(e.s === 0 ? W.me : W.opp) : hwWho(e.s, e.n));
+  const k = hcLiveKind(e); if (!k) return '';
+  // the wording goes round, from the fixture's seed on, each time its kind is said, so none comes twice in a row
+  const u = W.live.used, n = u[k] = (u[k] || 0) + 1, L = HC_LIVE[k];
+  return T_(L[(W.m.seed + n) % L.length], hwLineOf(e, k));
+}
+const hwLineOf = (e, k) => (k === 'penalty' ? sideName(e.s === 0 ? hkW.me : hkW.opp) : hwWho(e.s, e.n));
+/* A line up now: its words, whose it is (side 0 or 1, its colour at the line's edge; null for a hint), its time begun. */
+function hwLiveUp(text, side, hint = null) {
+  const L = hkW.live, wide = [...text].reduce((a, c) => a + (c > '\u2e7f' ? 2 : 1), 0), R = HW_LIVE.read;
+  hkW.said = text; hkW.saidOf = side; L.t = 0; L.need = clamp(R.base + wide/R.per, R.min, R.max); L.hint = hint;
+  hwTick();
+}
+function hwTick() {
+  const W = hkW, el = $('hw-tick'); if (el.textContent !== W.said) el.textContent = W.said;
+  el.style.setProperty('--k', W.saidOf == null ? 'var(--chalk-dim)' : W.ink[W.saidOf]);
+  el.classList.toggle('hint', !!W.live.hint);
+}
+/* The line's turn over (hwSay puts the great moments straight up): what waited, or after a couple of lines of play a hint. */
+function hwLive(dt) {
+  const W = hkW, L = W.live; L.t += dt;
+  const hints = L.hint || L.t >= L.need ? hwHints() : [];
+  if (L.hint && !hints.some(h => h.key === L.hint)) L.t = Math.max(L.t, L.need);   // no longer so: not a moment longer
+  if (L.t < L.need) return;
+  if (!L.wait || (L.plays >= HW_LIVE.hint && !L.wait.kind)) {
+    const h = L.wait || L.t >= L.need + HW_LIVE.rest || (L.hint && !hints.some(q => q.key === L.hint)) ? hwHintNext(hints) : null;
+    if (h) { L.plays = 0; hwLiveUp(h.text, null, h.key); L.last = [h.key, ...L.last].slice(0, 3); return; }
+  }
+  if (L.wait) { const e = L.wait.e; L.wait = null; L.plays++; hwLiveUp(hwLine(e), e.s); }
+  else if (L.hint && !hints.some(q => q.key === L.hint)) hwLiveUp(hwLine(hwLastTold()), hwLastTold().s);
+}
+/* The last thing that happened with a line of its own. */
+const hwLastTold = () => { const W = hkW; for (let i = W.at - 1; i >= 0; i--) if (hcLiveKind(W.m.events[i])) return W.m.events[i]; return W.m.events[0]; };
+function hwHints() {
+  const W = hkW, w = hcWatchLive(), lv = w ? w.w.lv : [];
+  return hcLiveHints(W.m.events, W.at, W.view, { from:W.kids || !w ? null : lv.length ? lv[lv.length - 1].e : 0, tire:W.live.tire });
+}
+/* The next hint: one not among the last three, each wording once a match (a player's, once for each), the kind said least first. */
+function hwHintNext(hints) {
+  const W = hkW, L = W.live, u = L.used, said = h => u['hint ' + h.id] || 0;
+  const list = hints.filter(h => !L.last.includes(h.key) && (u[h.key] || 0) < HC_HINTS[h.id][h.to].length).sort((a, b) => said(a) - said(b));
+  const h = list[0]; if (!h) return null;
+  const words = HC_HINTS[h.id][h.to], n = u[h.key] = (u[h.key] || 0) + 1; u['hint ' + h.id] = said(h) + 1;
+  const about = h.id === 'plan' ? T_(HC_WATCH_PLANS[hcWatchPlanNow((hcWatchLive() || {}).w)]) : h.n ? W.names[h.n - 1] : '';
+  return { key:h.key, text:T_(words[(W.m.seed + n + (h.n || 0)) % words.length], about) };
 }
 function hwSay(e) {
-  const W = hkW, line = hwLine(e);
-  if (line) W.said = line;
+  const W = hkW, L = W.live, kind = HW_NOW[e.k] ? 2 : HW_BIG[e.k] ? 1 : hcLiveKind(e) ? 0 : -1, next = W.m.events[W.at];
+  if (kind === 2 || (e.k === 'break' && next && next.k === 'try')) { L.wait = null; L.plays++; hwLiveUp(hwLine(e), e.s != null && e.n ? e.s : null); }
+  else if (kind >= 0 && (!L.wait || kind >= L.wait.kind || W.at - L.wait.at > HW_LIVE.wait)) L.wait = { e, kind, at:W.at };
+  if (HW_TOLD[e.k]) { const v = hcWatchView(W.m.events, W.at).score; $('hw-live').textContent = W.said + ' ' + sideName(W.me) + ' ' + v[0] + ', ' + sideName(W.opp) + ' ' + v[1]; }
+  if (e.k === 'try') hwFlash(e);
   if (e.k === 'try' && typeof bedSwell === 'function') bedSwell(e.s === 0 ? 'roar' : 'cheer');
   if (e.k === 'try' && W.speed !== 'fast') menuSound(e.s === 0 ? 'cheer' : 'groan');
+}
+/* A try (the owner, 25 Dec 2026: "when you score a try, it should flash"): over the pitch and the panel, once, the word, the side in its own colours and
+   who scored, for HW_LIVE.flash seconds, the match held for them (hwHold). It fades in and out; with reduced motion asked for it is simply there, then gone. */
+function hwFlash(e) {
+  const W = hkW, el = $('hw-flash'), k = W.kit[e.s], on = luma(k.fill) > 0.55 ? '#111111' : '#ffffff';
+  el.style.cssText = `--kit:${k.fill};--trim:${HEX.test(k.trim) ? k.trim : on};--on:${on}`;
+  el.innerHTML = `<b>${T_('Try')}</b><span class="hw-fs"><span data-fit>${esc(sideName(e.s === 0 ? W.me : W.opp))}</span></span><span class="hw-fw">${esc(hwWho(e.s, e.n))}</span>`;
+  el.hidden = true; void el.offsetWidth; el.hidden = false; W.flash = HW_LIVE.flash;
+  careerFit(el);
 }
 /* The crowd's excitement: the ball's nearness to the line its side attacks. */
 function hwExcite(W) {
@@ -341,7 +404,7 @@ function hwRender() {
   const pz = $('hw-pause'); pz.textContent = W.paused ? T_('Resume') : T_('Pause'); pz.setAttribute('aria-pressed', String(W.paused)); pz.hidden = W.brk || W.mode === 'full';
   $('hw-speed').innerHTML = `<span data-fit>${T_(HW_SPEEDS[W.speed])}</span>`; $('hw-speed').hidden = W.mode === 'full';
   $('hw-finish').hidden = W.mode === 'full';
-  $('hw-tick').textContent = W.said;
+  hwTick();
   // Escape and B: the open panel's Back, else Pause (Result at full time; nothing on the half-time card, the break already a stop)
   if (W.mode === 'stats' || W.mode === 'call') pz.dataset.back = ''; else delete pz.dataset.back;
   // the panel moved on in place when only its words, numbers and bars changed (hwMorph: every button stays the one pressed); drawn afresh
@@ -372,9 +435,7 @@ function hwPanel(W, v) {
       <button class="btn hw-back" id="hw-back" data-back>${T_('Back')}</button>`;
   }
   if (W.mode === 'half') {
-    const said = W.talk ? hcTalkLines(W.talk, true).map((l, i) => `<p class="hw-said${i ? ' dim' : ''}" role="status">${esc(pressSay(l))}</p>`).join('') : '';
-    const talk = W.talk ? said : `<div class="hw-talk">${Object.keys(HC_HALF).map(k => `<button class="btn hw-tk" data-talk="${k}"><span data-fit="wrap">${T_(HC_HALF[k])}</span></button>`).join('')}</div>`;
-    return `<p class="lbl hw-ph" data-fit>${T_('Half Time')} · ${T_('Team Talk')}</p><canvas class="hw-chart" id="hw-chart" aria-hidden="true"></canvas>${talk}
+    return `<p class="lbl hw-ph" data-fit>${T_('Half Time')}</p><canvas class="hw-chart big" id="hw-chart" aria-hidden="true"></canvas>
       <div class="hw-foot">${tac}<button class="btn primary hw-go" id="hw-go"><span data-fit>${T_('Second Half')}</span></button></div>`;
   }
   if (W.mode === 'call') {
@@ -420,7 +481,7 @@ function hwMorph(box, html) {
   return false;
 }
 const hwQ = sel => (typeof document.querySelector === 'function' ? document.querySelector('#hw-side ' + sel) : null);
-const hwRingKey = el => (el.id ? '#' + el.id : ['plan', 'talk', 'unit', 'call'].map(k => (el.dataset[k] != null ? `[data-${k}="${el.dataset[k]}"]` : '')).join('') || null);
+const hwRingKey = el => (el.id ? '#' + el.id : ['plan', 'unit', 'call'].map(k => (el.dataset[k] != null ? `[data-${k}="${el.dataset[k]}"]` : '')).join('') || null);
 const hwHeld = e => careerTapEarly(e, Math.max(hkWatchAt, hkWPanelAt));
 function hwWire() {
   const side = $('hw-side'), each = (sel, f) => { for (const b of side.querySelectorAll ? side.querySelectorAll(sel) : []) b.addEventListener('click', e => { if (!hwHeld(e)) f(b); }); };
@@ -428,7 +489,6 @@ function hwWire() {
   each('#hw-tac', () => hwPanelSet('tactics'));
   each('#hw-back', () => hwPanelSet(hkW.brk ? 'half' : 'stats'));
   each('[data-plan]', b => hwPlan(b.dataset.plan));
-  each('[data-talk]', b => hwTalk(b.dataset.talk));
   each('[data-call]', b => hwCall(b.dataset.call));
   const dec = hwQ('#hw-dec');
   if (dec && dec.addEventListener) { dec.addEventListener('input', () => hwDecide(+dec.value)); dec.addEventListener('click', () => { if (navPressing) hwDecide((settings.calls + 1) % 3); }); }   // a controller's A moves it on, its Left and Right step it (hwNav)
@@ -460,7 +520,7 @@ function hwPlan(plan) {
    Tactics if it was open. */
 function hwCall(c) {
   const W = hkW; if (!W || !W.call || !hcWatchCall(c, W.at)) return false;
-  W.call = null; W.m = hcWatchMatch(); W.mode = W.from === 'tactics' ? 'tactics' : 'stats'; W.paused = false; W.said = T_(HC_CALL.names[c]);
+  W.call = null; W.m = hcWatchMatch(); W.mode = W.from === 'tactics' ? 'tactics' : 'stats'; W.paused = false; hwLiveUp(T_(HC_CALL.names[c]), 0);
   hkWPanelAt = performance.now(); menuSound('magnet'); hwView(); hwRender();
   if (focusEl) setFocus(DEFAULT_FOCUS['s-coach-watch']());
   return true;
@@ -473,17 +533,24 @@ function hwDecide(n) {
 }
 /* A controller's Left and Right on the slider: a stop at a time, never off it sideways. */
 function hwNav(el, dx, dy) { if (!el || el.id !== 'hw-dec' || !dx || dy) return null; hwDecide(clamp(settings.calls + dx, 0, 2)); return el; }
+/* The half-time talk's pop-up, up with the whistle (src/ui-coach-talk.js), and what is said in it: the match recomputed with the second half's mood. */
+function hwTalkAsk() {
+  const W = hkW; if (!W || W.talk || !hcWatchTalkOn(W.at)) return false;
+  const L = hcWatchLive();
+  return hcTalkAsk({ half:true, score:W.view.score.slice(), seed:hcSeedFor(hcJob(), L.kind, L.round), me:W.me, opp:W.opp, men:W.names, give:hwTalk, next:() => $('hw-go') });
+}
 function hwTalk(id) {
-  const W = hkW; if (!W || W.mode !== 'half' || W.talk) return;
+  const W = hkW; if (!W || !W.brk || W.talk) return null;
   const said = hcWatchTalk(id, W.at);
-  if (!said) return;
+  if (!said) return null;
   W.talk = { ...said, kind:'half' }; W.m = hcWatchMatch(); hwView();
   hwRender();
-  if (focusEl) setFocus(hwQ('#hw-go'));
+  return W.talk;
 }
 /* Second Half: play on at once, never paused, the cursor on to the second half's kick-off (the first half's clock past its hooter is no wait). */
 function hwSecondHalf() {
   const W = hkW; if (!W || !W.brk) return;
+  hcTalkShut();
   W.mode = 'stats'; W.brk = false; W.paused = false;
   const ko = W.m.events[W.at]; if (ko && ko.t > W.p) W.p = ko.t;
   hkWPanelAt = performance.now(); hwRender();

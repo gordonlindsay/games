@@ -157,7 +157,7 @@ $('hk-go').addEventListener('click', hcNewGo);
 function hcLeftShow(hc) {
   const card = hcLeftCard(hc) || (hcLast && hcLast.left && (hcLast.kind === 'club') === hcIsClub(hc) ? hcLast : null);
   if (!card) return false;
-  hcLast = card; hkFix = null; hkResultAt = performance.now(); renderHcResult(); careerShow('s-coach-result');
+  hcLast = card; hkFix = null; hcResultShow();
   return true;
 }
 function hcLeftSeen(hc) { if (hc && hc.leftCard) { delete hc.leftCard; save(); } }
@@ -414,7 +414,7 @@ function hcManBack() {
   const at = id => { if (f.y && !$(id).hidden) $(id).scrollTop = f.y; };
   if (f.to === 'squad' && hc.stage === 'squad' && hkSquadMode === 'pick' && hkSel) { hkSquadAt = performance.now(); renderHcSquad(); careerShow('s-coach-squad'); at('s-coach-squad'); return; }   // Squad Day as it was left: the 12 being picked kept
   if (f.to === 'sheet' && hc.stage === 'tests' && hcAhead(hc)) { hcSheetOpen({ pick:f.pick || null }); at('s-coach-sheet'); return; }   // the player picked up there picked up again
-  if (f.to === 'result' && hcLast) { hkResultAt = performance.now(); renderHcResult(); careerShow('s-coach-result'); at('s-coach-result'); return; }
+  if (f.to === 'result' && hcLast) { hcResultShow(); at('s-coach-result'); return; }
   if (f.to === 'close' && hc.stage === 'close') { hkCloseAt = performance.now(); renderHcClose(); careerShow('s-coach-close'); at('s-coach-close'); return; }
   if (f.to === 'view' || f.to === 'squad') { hcSquadOpen(f.to === 'squad' ? 'pick' : 'view'); at('s-coach-squad'); return; }
   hcHome();
@@ -1065,7 +1065,7 @@ function hcSimGo() {                                  // Instant (Sim until Stag
   const card = hcSim();
   if (!card) return false;
   if (settings.last !== 'coach') { settings.last = 'coach'; save(); }   // a simmed Test is the job played last too (hcArm marks a played one; kept only so the save round-trips: the home reads it nowhere since 20 Dec 2026)
-  hkResultAt = performance.now(); renderHcResult(); careerShow('s-coach-result');
+  hcResultShow();
   if (card.res) menuSound(card.res > 0 ? 'cheer' : 'groan');   // only the Test the user just simulated, including a tie-break
   return true;
 }
@@ -1075,9 +1075,11 @@ $('hz-sim').addEventListener('click', e => { if (!careerTapEarly(e, hkSheetAt)) 
 /* ---------- the result ---------- */
 /* Back from a played Test (exitMatch, by hcBack): its card when it was played through or, quit, finished without you; else the hub. */
 function hcAfterMatch() {
-  if (hcLast && (!hcLast.sim || hcLast.left) && hcJob()) { hkResultAt = performance.now(); renderHcResult(); careerShow('s-coach-result'); return; }
+  if (hcLast && (!hcLast.sim || hcLast.left) && hcJob()) { hcResultShow(); return; }
   if (hcJob()) hcHome(); else goHome();
 }
+/* The result on the screen; after a match worth talking about, the Full-Time Talk's pop-up over it (src/ui-coach-talk.js). */
+function hcResultShow() { hkResultAt = performance.now(); renderHcResult(); careerShow('s-coach-result'); hcTalkFull(); }
 function renderHcResult() {
   const r = hcLast, fx = r.sides ? { me:r.sides[0], opp:r.sides[1] } : hkFix || {}, won = r.us > r.them, lost = r.us < r.them, settled = !won && !lost && r.by;   // a knockout simmed level: through or out on tries or the toss
   $('hr-eyebrow').textContent = (r.kind === 'club' ? r.league : T_(HC_WINDOWS[r.kind] || HC_WINDOWS.champ)) + ' · ' + r.label;   // a club's: its league
@@ -1091,66 +1093,9 @@ function renderHcResult() {
   $('hr-news').innerHTML = (r.left ? `<p class="hr-line hr-left">${T_('Finished without you')}</p>` : '') + (how ? `<p class="hr-line">${esc(how)}</p>` : '') + lines.map((l, i) => (i === 0 && r.pom && pomMan ? `<button class="hr-pom hr-player" data-player="${pomMan.id}">${esc(pressSay(l))}</button>` : `<p class="${i === 0 && r.pom ? 'hr-pom' : 'hr-line'}">${esc(pressSay(l))}</p>`)).join('')
     + (r.week ? `<p class="hr-line hr-week">${esc(T_('Club Game: {0}', r.week))}</p>` : '');   // both jobs: this Test week's club game, played by itself (Club 3)
   for (const b of $('hr-news').querySelectorAll ? $('hr-news').querySelectorAll('[data-player]') : []) b.addEventListener('click', e => { if (!careerTapEarly(e, hkResultAt)) hcManOpen(+b.dataset.player, { to:'result' }); });
-  renderHcTalk();
   careerFit($('s-coach-result'));
 }
-$('hr-go').addEventListener('click', e => { if (careerTapEarly(e, hkResultAt)) return; hcLast = null; hkWord = false; hcHome(); });
-
-/* ---------- full-time words (Stage 3) ---------- */
-/* The result's Full-Time Talk, beside the score, after a Test you played right through (Kids too; never Instant, nor one finished without
-   you): Praise, Demand More and A Quiet Word, which lists the seven to pick one (Back, Escape or a controller's B closes the list). Next
-   says nothing. Once said, the reaction in a line, and a repeat's note. Each step's buttons are held for a moment as it comes up
-   (careerTapEarly), so a double tap on Next's way in, or on A Quiet Word, never says something unseen. */
-let hkWord = false, hkTalkAt = -Infinity, hkTalkFor = null;
-function renderHcTalk() {
-  const el = $('hr-talk'), C = hcLast && hcLast.talk, hc = hcJob(), on = !!(C && hc);
-  if (C !== hkTalkFor) { hkTalkFor = C; hkWord = false; }   // a new Test's card: its talk from the start
-  el.hidden = !on; $('s-coach-result').classList.toggle('hr-talking', on);
-  if (!on) { el.innerHTML = ''; return; }
-  let body;
-  if (C.said) body = hcTalkLines(C.said, false).map((l, i) => `<p class="hr-said${i ? ' dim' : ''}" role="status">${esc(pressSay(l))}</p>`).join('');
-  else if (hkWord) body = `<div class="hr-who">${C.xi.map(id => hcMan(hc, id)).filter(Boolean).map(m => `<button class="btn hr-who-b" data-word="${m.id}"><span data-fit>${esc(hcName(m))}</span></button>`).join('')}<button class="btn hr-who-b" id="hr-word-back" data-back>${T_('Back')}</button></div>`;
-  else body = `<div class="hr-say">${Object.keys(HC_SAY).map(k => `<button class="btn" data-say="${k}"><span data-fit>${T_(HC_SAY[k])}</span></button>`).join('')}</div>`;
-  el.innerHTML = `<p class="lbl" data-fit>${hkWord && !C.said ? T_(HC_SAY.word) : T_('Full-Time Talk')}</p>${body}`;
-  const at = () => Math.max(hkResultAt, hkTalkAt), each = (sel, f) => { for (const b of el.querySelectorAll ? el.querySelectorAll(sel) : []) b.addEventListener('click', e => { if (!careerTapEarly(e, at())) f(b); }); };
-  each('[data-say]', b => hcTalkTap(b.dataset.say));
-  each('[data-word]', b => hcTalkWord(+b.dataset.word));
-  each('#hr-word-back', () => hcTalkWordClose());
-  if (!$('s-coach-result').hidden) careerFit($('s-coach-result'));
-}
-/* After a step: a controller's ring (or the keyboard's focus) on the next thing to press: the first of the seven, A Quiet Word again after
-   Back, or Next. */
-function hkTalkFocus(back) {
-  const el = $('hr-talk'), q = sel => (el.querySelector ? el.querySelector(sel) : null);
-  const to = (hkWord && q('[data-word]')) || (back && q('[data-say="word"]')) || $('hr-go');
-  if (typeof focusEl !== 'undefined' && focusEl) setFocus(to);
-  else if (typeof lastPress !== 'undefined' && lastPress === 'key' && to && to.focus) to.focus();
-}
-function hcTalkTap(kind) {
-  if (!hcCommentOn() || !HC_SAY[kind]) return false;
-  if (kind === 'word') { hkWord = true; hkTalkAt = performance.now(); renderHcTalk(); hkTalkFocus(); return true; }
-  const r = hcComment(kind); if (!r) return false;
-  menuSound(r.out < 0 ? 'groan' : 'message');
-  hkTalkAt = performance.now(); renderHcTalk(); hkTalkFocus();
-  return true;
-}
-function hcTalkWordClose() {                          // Back on the list of the seven: Escape, a controller's B, or its own Back
-  if (!hkWord) return false;
-  hkWord = false; hkTalkAt = performance.now(); renderHcTalk(); hkTalkFocus(true);
-  return true;
-}
-/* Escape closes the list of the seven, as B does (navBack): on menus the keyboard's Escape is not routed to Back for one player. */
-window.addEventListener('keydown', e => {
-  if (e.key !== 'Escape' || e.defaultPrevented || !hkWord || $('s-coach-result').hidden || (typeof navLayer === 'function' && navLayer() !== $('s-coach-result'))) return;
-  if (e.preventDefault) e.preventDefault();
-  hcTalkWordClose();
-});
-function hcTalkWord(id) {
-  const r = hcComment('word', id); if (!r) return false;
-  menuSound(r.out < 0 ? 'groan' : 'message');
-  hkWord = false; hkTalkAt = performance.now(); renderHcTalk(); hkTalkFocus();
-  return true;
-}
+$('hr-go').addEventListener('click', e => { if (careerTapEarly(e, hkResultAt)) return; hcLast = null; hcHome(); });
 
 /* ---------- a window's end ---------- */
 function renderHcEnd() {
