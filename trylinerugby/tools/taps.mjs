@@ -10,7 +10,8 @@
 //   3. the same control tapped 500ms after that second tap must be pressed (a click reaches it), so a deliberate tap still works;
 //   4. a controller's A mashed on Pick Team, Pick Squad, Take the Job and My Career presses nothing on what comes up, until a pause;
 //   5. Two Player's one button (Pick Farnham, Pick Wimbledon, Kick Off) tapped three times quickly sets only the first side;
-//   6. on a slow phone (the processor slowed six times), a second tap as the team picked in the Filter comes up never starts the match under it.
+//   6. on a slow phone (the processor slowed six times), a second tap as the team picked in the Filter comes up never starts the match under it,
+//      nor one on Change Club, as the team screen comes up, picks a team there.
 // Needs Playwright and Chromium, and says so and passes where there are none. TAPS_ONLY=<text> tests the buttons whose screen, name or
 // selector contains it; TAPS_PAR sets how many pages work at once (4).
 import { serve } from './listing-shots.mjs';
@@ -326,6 +327,34 @@ try {
       break;
     }
     ok(!bad.length, `a slow phone's Filter: a second tap as the picked team comes up starts nothing, Kick Off after a pause does (${bad.join('; ') || 'all'})`);
+    await page.close();
+  }
+  // the same on Change Club (25 Dec 2026), whose place on the team screen has a team under it: every screen's hold (tapMark, src/career-life.js)
+  // counted from before the screen could be seen, so a second tap 300ms after it was drawn picked a team too (made certain by 300ms more
+  // before the drawing); and a tap whose own work took longer than the hold (600ms more of it) left no hold at all. The second taps land
+  // within 320ms of the drawing, as above. One 500ms after it counts.
+  if (!ONLY || 'slow phone Change Club'.includes(ONLY) || 's-career-new||'.includes(ONLY) || 's-teams||'.includes(ONLY)) for (const k of ['568x320 touch', '667x375 touch', '844x390 touch']) {
+    const page = await contexts[k].newPage(), cdp = await page.context().newCDPSession(page), bad = [], said = [];
+    const slow = rate => cdp.send('Emulation.setCPUThrottlingRate', { rate });
+    for (const [gap, work, draw] of [[60, 0, 0], [220, 0, 0], [300, 0, 0], [300, 0, 300], [120, 600, 0], [500, 0, 0]]) for (let attempt = 0; attempt < 5; attempt++) {
+      await slow(1); await at(page, 'careerNew', [], true);
+      const p = await page.evaluate(([work, draw]) => {
+        window.__drawn = 0; window.__landed = []; const b = document.getElementById('cn-change');
+        const busy = ms => { const t = performance.now(); while (performance.now() - t < ms); };
+        b.addEventListener('click', () => busy(work), true);
+        addEventListener('click', () => { if (!window.__drawn) { busy(draw); window.__drawn = Infinity; requestAnimationFrame(() => setTimeout(() => { window.__drawn = performance.now(); }, 0)); } });
+        addEventListener('pointerdown', e => window.__landed.push(e.timeStamp), true); window.__taps.length = 0;
+        b.scrollIntoView({ block:'nearest' }); const r = b.getBoundingClientRect(); return { x:r.left + r.width/2, y:r.top + r.height/2 }; }, [work, draw]);
+      await slow(6); await page.touchscreen.tap(p.x, p.y);
+      await page.waitForFunction(() => window.__drawn > 0 && window.__drawn < Infinity, null, { polling:10, timeout:10000 });
+      await wait(await page.evaluate(gap => window.__drawn + gap - performance.now(), gap)); await page.touchscreen.tap(p.x, p.y);
+      await wait(500); await slow(1); await wait(200);
+      const r = await page.evaluate(() => ({ late:window.__landed[1] - window.__drawn, c:window.__taps.filter(e => e[0] === 'click').map(e => e[2]) })), fp = await page.evaluate(FP);
+      if (gap < 500 && !(r.late <= 320)) { if (attempt === 4) bad.push(`${gap}ms: too slow five times`); continue; }
+      if (gap < 500 ? r.c.length !== 1 || fp !== 's-teams|||' : r.c.length !== 2) bad.push(`${Math.round(r.late)}ms after it was drawn${work || draw ? `, ${work || draw}ms more ${work ? 'work' : 'drawing'}` : ''}: pressed ${r.c.join(', ')}, now ${fp.replace(/\|+$/, '')}`); else said.push(Math.round(r.late));
+      break;
+    }
+    ok(!bad.length, `a slow phone's Change Club at ${k}: a second tap as the team screen comes up picks nothing, one 500ms after it is drawn does (${bad.join('; ') || said.join(', ') + 'ms'})`);
     await page.close();
   }
 } finally { await browser.close(); server.close(); }
