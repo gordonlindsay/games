@@ -102,7 +102,7 @@ for (const seed of [5, 23, 61]) {
   let j = season(fresh(5)); show(); ok(up('s-club-end') && !C.hist(j).news, 'the season over: its end screen, no paper yet');
   j.board.strikes = 0; const o = C.outcome(j); C.onGo(); const n = C.hist(j).news;
   ok(up('s-club-paper') && n && n.year === o.year && n.place === o.place && n.n === o.n, `Continue: the paper, ${n.place} of ${n.n}`);
-  ok(n.top && n.top.n > 0 && text('cp-paper').includes(n.top.s) && text('cp-paper').includes('Finish') === (n.say === 'place'), 'it names the top player and the finish');
+  ok(n.top && n.top.n > 0 && text('cp-paper').includes(n.top.s) && /Finished/.test(text('cp-paper')) && text('cp-title').includes('Finish') === (n.say === 'place'), `it names the top player and the finish, and its headline is the season's (${text('cp-title').trim()})`);
   j = reload(); show(); ok(up('s-club-paper') && canon(C.hist(j).news) === canon(n), 'closed and opened again: still there, word for word');
   { const m = j.pool.find(q => q.id === n.top.id), f = H.squadFaceOf(m || { id:n.top.id }, j), P = C.paperPhoto(j); ok(n.top.id && P.cell === f.cell && P.look.hair === f.hair, 'his photo is the one on the team sheet'); }   // the review of 25 Dec 2026: the paper had another man
   { const age = T.profile.get().age, pic = () => { C.paperOpen(); return $('cp-paper').innerHTML.includes('<canvas'); }, adult = pic(), at = v => { T.profile.get().age = v; const r = pic(); T.profile.get().age = age; return r; }, junior = at('junior'), mini = at('mini'); const d = settings.diff; settings.kids = true; settings.diff = 0; const kids = pic(); settings.kids = false; settings.diff = d; C.paperOpen(); ok(adult && !junior && !mini && !kids, "an adult's photo for adults alone: the shirt on Juniors, Minis and Kids"); }

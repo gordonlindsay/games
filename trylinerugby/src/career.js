@@ -98,7 +98,7 @@ const CAREER_CUP_PHASE = { county:'county', cup:'euro', intl:'world', tour:'tour
 /* A medal (the Locker). The career's own: his first call-up ('callup'), a transfer ('transfer') and a Triple Crown ('triple', as it is
    banked: the cups engine tells the Locker of one in Championship mode only). A cup he wins ('euro', 'world', 'tour') is the cups
    engine's to tell (cupRecord, in Championship mode and in a career alike), never the career's, so it is never counted twice. */
-const careerLocker = id => { if (typeof lockerEvent === 'function') lockerEvent(id); };
+const careerLocker = id => { if (typeof lockerEvent === 'function') lockerEvent(id, id !== 'triple'); };   // a call-up and a move are his own; a Triple Crown needs the win that finished it
 
 /* ---------- skills ---------- */
 function careerSkills() {                            // [key, label]: the team abilities, plus Stamina while the teams don't have it yet

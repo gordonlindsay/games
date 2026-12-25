@@ -20333,7 +20333,7 @@ function poisson(l) { const L = Math.exp(-l); let k = 0, p = 1; do { k++; p *= r
 function simMatch(c, h, a, share = 1, shareA = share, edge = null) {   // pace, power, handling and kicking only: Stamina is left out on purpose, so simulated fixtures read as they always have
   const H = c.teams[h], A = c.teams[a];
   const atk = n => (n.pace + n.handling)/2, def = n => (n.power + n.handling)/2;
-  const g = edge ? (rateOf(H) - rateOf(A))/ABILITIES.length : 0, up = edge ? edge(g)*g : 0;   // the overall gap's extra on each side's tries: the better side's up, the other's down
+  const up = edge ? edge(H, A) : 0;                     // the gap's extra on each side's tries: the better side's up, the other's down
   const ht = poisson(clamp(2.5 + (atk(H)-def(A) + up)*0.6 + 0.25, 0.5, 5)*share);
   const at = poisson(clamp(2.5 + (atk(A)-def(H) - up)*0.6, 0.5, 5)*shareA);
   const pts = (n, t, sh) => { let s = t*5; for (let i = 0; i < t; i++) if (rnd() < 0.5 + n.kicking*0.06) s += 2; return s + poisson((1.2 + n.kicking*0.2)*sh)*3; };
@@ -20862,7 +20862,7 @@ function cupRecord(c, r) {
   }));
   c.round = c.results.length;
   cupSettle(c);
-  if (cupDone(c) && cupWinner(c) === c.user && typeof lockerEvent === 'function') lockerEvent(c.id);
+  if (cupDone(c) && cupWinner(c) === c.user && typeof lockerEvent === 'function') lockerEvent(c.id, c.id === 'tour' && cupSeries(c, k)[c.user] > c.fixtures.length/2);   // a tour won before its last Test keeps its medal, whatever the last came to
   return true;
 }
 function cupDone(c) { return !!c && c.results.length === c.fixtures.length && !cupNext(c, c.results.length); }
@@ -21099,7 +21099,7 @@ const CAREER_CUP_PHASE = { county:'county', cup:'euro', intl:'world', tour:'tour
 /* A medal (the Locker). The career's own: his first call-up ('callup'), a transfer ('transfer') and a Triple Crown ('triple', as it is
    banked: the cups engine tells the Locker of one in Championship mode only). A cup he wins ('euro', 'world', 'tour') is the cups
    engine's to tell (cupRecord, in Championship mode and in a career alike), never the career's, so it is never counted twice. */
-const careerLocker = id => { if (typeof lockerEvent === 'function') lockerEvent(id); };
+const careerLocker = id => { if (typeof lockerEvent === 'function') lockerEvent(id, id !== 'triple'); };   // a call-up and a move are his own; a Triple Crown needs the win that finished it
 
 /* ---------- skills ---------- */
 function careerSkills() {                            // [key, label]: the team abilities, plus Stamina while the teams don't have it yet
@@ -23155,6 +23155,8 @@ const HCM = {
   load:{ from:3, per:0.1, max:0.3, side:0.1 },         // a season's tiredness: from the 4th start in a row, 10% more a start, at most 30% more; side: a side with no men named, whose season has been as long
   gap:[0.77, 0.85, 1.68, 0.92, 0.5],                    // each ability's gap between the sides as it counts (hcmFit), in HC_KEYS order
   edge:{ by:1.75, soft:1 },                            // and what the overall gap counts for on top (hcmEdge): by times itself for a small gap, less as it (pips an ability) nears soft and passes it
+  card:[0.03, -0.016, 0.208, -0.116, -0.104],           // what a pip of each ability wins here over an average one, as a share of a pip of all five (HC_KEYS order): taken back (hcmFit), so squads level on the cards are level in the match
+  sim:[0.03, 0.03, 0.25, -0.1, -0.2],                   // the same for simMatch, which plays the round's other fixtures (hcmUp)
   levers:2,                                            // tactics changes a half for each side (Stage 5)
 };
 const HCM_KINDS = ['ko', 'tackle', 'break', 'error', 'turnover', 'kick', 'scrum', 'lineout', 'penalty', 'tap', 'touch', 'try', 'conv', 'miss', 'goal', 'wide', 'out', 'half', 'full', 'golden'];
@@ -23212,9 +23214,15 @@ function hcmSide(S) {
    difference, the two sides' sum the rows'; and the overall gap on top (hcmEdge), shared over the five. Then what each side plays with: its means, its pack's Power, how fast each man tires (Stamina,
    Engine, the season's load). */
 const hcmEdge = g => HCM.edge.by*HCM.edge.soft/(HCM.edge.soft + Math.abs(g));   // what a gap between two sides counts for on top of itself (g: in pips an ability, over all five, as the cards' overall has it)
+/* What the gap between two sides is worth on top in simMatch (its `edge`: the round's other fixtures in a coach's season), on side h's tries and off
+   side a's: the overall gap's (hcmEdge), and what their abilities win there over the average taken back (HCM.sim). hcmUp1 has the first alone: a
+   club season begun on 25 Dec 2026 keeps the results it had (job.eg, src/club-world.js). */
+const hcmGaps = (H, A) => HC_KEYS.map(k => abilityOf(H, k) - abilityOf(A, k));
+const hcmUp1 = (H, A) => { const g = hcmGaps(H, A).reduce((a, v) => a + v, 0)/HC_KEYS.length; return hcmEdge(g)*g; };
+const hcmUp = (H, A) => hcmUp1(H, A) - hcmGaps(H, A).reduce((a, g, ki) => a + HCM.sim[ki]*g, 0);
 function hcmFit(A, B) {
   const G = HCM.gap, gaps = HC_KEYS.map((key, ki) => { const w = HC_W[key], m = S => S.ab0[ki].reduce((a, v, i) => a + w[i]*v, 0); return m(A) - m(B); });
-  const all = gaps.reduce((a, g) => a + g, 0)/gaps.length, more = hcmEdge(all)*all;
+  const all = gaps.reduce((a, g) => a + g, 0)/gaps.length, more = hcmEdge(all)*all - gaps.reduce((a, g, ki) => a + HCM.card[ki]*g, 0);
   for (let ki = 0; ki < HC_KEYS.length; ki++) {
     const sh = ((G[ki] - 1)*gaps[ki] + G[ki]*more)/2;
     A.ab = A.ab || []; B.ab = B.ab || [];
@@ -23617,7 +23625,7 @@ const HC_TALK_LINES = { spill:K_('That went down badly with the squad.'), twice:
   wordNone:K_('{0} just nods.'), wordTwice:K_('A second quiet word in a row counts for half.') };
 let hcHush = false;                                    // Skip Ahead under way: the steps' saves stand down, and it saves once a year
 const hcSave = () => { if (!hcHush) save(); };
-const hcLocker = id => { if (typeof lockerEvent === 'function') lockerEvent(id); };
+const hcLocker = id => { if (typeof lockerEvent === 'function') lockerEvent(id, true); };   // a season's, never one match's
 
 /* ---------- the job ---------- */
 const hcCat = hc => (hc && hc.cat === 'women' ? 'women' : 'men');
@@ -24390,7 +24398,7 @@ function hcRecord(hc, f, r, o) {
   if (f.kind === 'club') clubRecordGame(hc, f, { hs, as, ht, at });   // a club's league game: its table and its next round (src/club.js)
   else if (f.kind === 'champ') {
     const c = hc.season, { pair } = userFixture(c), rd = [{ h:pair[0], a:pair[1], hs, as, ht, at }];
-    for (const p of c.fixtures[c.round]) if (p !== pair) rd.push(simMatch(c, p[0], p[1], 1, 1, hcmEdge));   // a gap counts there as it does in yours (hcmEdge)
+    for (const p of c.fixtures[c.round]) if (p !== pair) rd.push(simMatch(c, p[0], p[1], 1, 1, hcmUp));   // a gap counts there as it does in yours (hcmUp)
     c.results.push(rd); c.round++;
   } else if (f.kind === 'summer') {
     const t = hc.tests; t.results.push({ h:f.home, a:f.away, hs, as, ht, at }); t.round++;
@@ -25643,7 +25651,7 @@ function clubWorldNew({ union = 'ENG', county = null, id = null, made = null, se
     ids.sort();   // as every division is kept (and read back), so year 1's fixtures are the same before and after a reload
     made = { id:mine, name:clubMadeName(made.name, mine), row, ...clubMadeKit(made) };
   } else made = null;
-  return { union, p:clubDiv(floor).p, cat:cat === 'women' ? 'women' : 'men', kids:!!kids, seed:seed >>> 0, year:1, id:mine, made, chain, drift:{}, mine:{}, history:[], eg:1 };
+  return { union, p:clubDiv(floor).p, cat:cat === 'women' ? 'women' : 'men', kids:!!kids, seed:seed >>> 0, year:1, id:mine, made, chain, drift:{}, mine:{}, history:[], eg:2 };
 }
 const clubMadeName = (name, id) => String(name || '').replace(/\s+/g, ' ').trim().slice(0, 24) || id;   // as cleanSide keeps a side's name
 /* A club of your own's colours (Club 2: Create Your Own Club's pieces, Create Team's): its shirt, trim and design, as kitClean keeps a team's. */
@@ -25713,7 +25721,7 @@ function clubResult(job, i, r, f, fx = clubFixtures(job, i)) {
   const [h, a] = fx[r][f];
   if (i === clubYour(job) && (h === job.id || a === job.id) && job.mine && job.mine[r]) return { h, a, ...job.mine[r] };
   const H = clubRowOf(job, h), A = clubRowOf(job, a);
-  const m = clubSeeded(clubSeedFor(job.seed, job.year, i, r, f), () => simMatch({ teams:[H, A] }, 0, 1, 1, 1, job.eg ? hcmEdge : null));
+  const m = clubSeeded(clubSeedFor(job.seed, job.year, i, r, f), () => simMatch({ teams:[H, A] }, 0, 1, 1, 1, job.eg === 2 ? hcmUp : job.eg ? hcmUp1 : null));
   return { h, a, hs:m.hs, as:m.as, ht:m.ht, at:m.at };
 }
 /* Record your own result for a round (Club 2's Play, Watch or Instant): { hs, as, ht, at } as the fixture stands, home first. */
@@ -25826,7 +25834,7 @@ function clubWorldClean(w) {
   const history = (Array.isArray(w.history) ? w.history : []).filter(h => h && typeof h === 'object').slice(-CLUB.history)
     .map(h => ({ year:Math.max(1, h.year | 0), k:W.divs.has(h.k) ? h.k : chain[0].k, i:h.i | 0, place:Math.max(0, h.place | 0), n:Math.max(0, h.n | 0), move:clamp(h.move | 0, -1, 1) }));
   const union = typeof w.union === 'string' ? w.union.slice(0, 3) : 'ENG';
-  return { union, p:clubDiv(chain[0].k).p, cat:w.cat === 'women' ? 'women' : 'men', kids:!!w.kids, seed:(+w.seed >>> 0), year:clamp(w.year | 0, 1, 999), id, made, chain, drift, mine, history, ...(w.eg === 1 ? { eg:1 } : null) };
+  return { union, p:clubDiv(chain[0].k).p, cat:w.cat === 'women' ? 'women' : 'men', kids:!!w.kids, seed:(+w.seed >>> 0), year:clamp(w.year | 0, 1, 999), id, made, chain, drift, mine, history, ...(w.eg === 1 || w.eg === 2 ? { eg:w.eg } : null) };
 }
 /* =========================================================
    Club mode, Club 4: the ad boards round a club's ground (the plan's PR 9 in docs/head-coach/, as the owner's answers of 21 and 22 Dec
@@ -25894,8 +25902,9 @@ const CLUB_BOARDS = [
 const CLUBM = {
   unit:500,                                            // the wage of a player good enough for the floor, in Ovals; doubled at each level up
   ref:13.6,                                            // W: the wage bill of a squad made for the division's median club, over this (a mid-table season then ends a few per cent up)
-  squad:14,                                            // a squad's usual wage bill at its level, in W (a new club's money covers any more, clubMoneyNew)
+  squad:14,                                            // a squad's usual wage bill at its level, in W (the board pays any more in a coach's first season, clubMoneyNew)
   start:5.5,                                           // the money a new club starts with, in W of its level: enough that a first season does not dip under nothing before its prize money comes (4 while the ad boards paid more by themselves)
+  back:1.5,                                            // the board's backing in a coach's first season at a club, in W, with what a dear squad costs over the usual on top (the owner, 25 Dec 2026: gentler, and harder from the second)
   fringe:0.5,                                          // the least wage, of the floor's
   gate:8, top:1.2, low:5/6,                            // a season's tickets at mid-table, in W; the crowd in the top three; in the bottom three
   ads:4.5, boards:[6, 12],                             // the sponsors' season at their steady price, in W (CLUBSP.slot, src/club-sponsors.js; 5.5 when the ad boards came by themselves); 6 boards at the floor and one more a level, at most 12
@@ -25908,10 +25917,10 @@ const CLUBM = {
   simple:100,                                          // Juniors: the money topped back up to this many W as each season opens
   most:1e9,                                            // the most the money is kept at, either way
 };
-const CLUB_LEDGER_IN = ['gate', 'ads', 'events', 'prize', 'cup', 'sales', 'photo'];
+const CLUB_LEDGER_IN = ['gate', 'ads', 'events', 'board', 'prize', 'cup', 'sales', 'photo'];
 const CLUB_LEDGER_OUT = ['wages', 'release', 'staff', 'upkeep', 'build', 'buys', 'extras'];
 const CLUB_LEDGER = [...CLUB_LEDGER_IN, ...CLUB_LEDGER_OUT];
-const CLUB_LEDGER_NAMES = { gate:K_('Tickets'), ads:K_('Sponsors'), events:K_('Events##money raised'), prize:K_('Prize Money'), cup:K_('Cup'), sales:K_('Players Sold'), photo:K_('Photo Day'), extras:K_('Extras##dilemmas paid for'), wages:K_('Wages'),
+const CLUB_LEDGER_NAMES = { gate:K_('Tickets'), ads:K_('Sponsors'), events:K_('Events##money raised'), board:K_('First-Season Backing##money the board gives a new coach'), prize:K_('Prize Money'), cup:K_('Cup'), sales:K_('Players Sold'), photo:K_('Photo Day'), extras:K_('Extras##dilemmas paid for'), wages:K_('Wages'),
   release:K_('Released Early'), staff:K_('Staff'), upkeep:K_('Ground Upkeep'), build:K_('Building'), buys:K_('Players Signed') };
 const CLUB_MONEY_TARGET = K_('Stay Out of the Red');   // the board's money target, every season of the full money game
 const clubLedgerNew = () => Object.fromEntries(CLUB_LEDGER.map(k => [k, 0]));
@@ -26044,7 +26053,7 @@ const clubPrize = (job, i, place, n) => (n < 2 ? 0 : Math.round(CLUBM.prize*club
    after one that had money for only part of it (last.part), whose few lines would let nobody be renewed. */
 function clubWageCap(job) {
   const L = job.last;
-  const income = L && !L.part ? CLUB_LEDGER_IN.reduce((a, k) => a + (L[k] | 0), 0) : clubUsual(job).income;
+  const income = L && !L.part ? CLUB_LEDGER_IN.reduce((a, k) => a + (k === 'board' ? 0 : L[k] | 0), 0) : clubUsual(job).income;   // never the first season's backing: it is not there to pay the next one's wages
   return Math.round(CLUBM.cap*income);
 }
 function clubBook(job, k, v) {                         // money in (an income key) or out (a cost key), into the ledger and the funds
@@ -26067,6 +26076,7 @@ function clubMoneyGame(job, f) {
     const take = clubTixTake(job, clubCrowd(place, size)*clubIdeaGame(job));   // the crowd, never more than the ground holds (Club 6), at the ticket price
     clubBook(job, 'gate', clubShare(CLUBM.gate*W, h, homes.length)*take);
     clubSponsorPay(job, h, homes.length);
+    if ((job.band || clubMoneyBase()) === 'full') clubBook(job, 'board', clubShare(job.back | 0, h, homes.length));   // the first season alone
   }
   clubBook(job, 'wages', clubShare(clubBill(job, false, true), k, n));
   clubBook(job, 'staff', clubShare(clubStaffPay(job), k, n));
@@ -26081,17 +26091,20 @@ const clubRed = (job, out) => clubMoneyBand(job) === 'full' && job.part !== 2 &&
 function clubMoneyClose(job, out) {
   if (clubBooks(job)) { clubBook(job, 'prize', clubPrize(job, out.i, out.place, out.n)); clubBook(job, 'ads', clubSponsorEnd(job, out.place, out.n)); }
   job.last = clubBooks(job) ? { ...job.ledger, end:job.funds, year:out.year, ...(job.part ? { part:true } : null) } : null;
-  delete job.part; delete job.hag;                     // a season on Kids never took the summer's asks away (clubSponsorsFill)
+  delete job.part; delete job.back; delete job.hag;                     // a season on Kids never took the summer's asks away (clubSponsorsFill)
   job.ledger = clubLedgerNew();
 }
-/* A new club's money (a new job, or a club taken after the sack): CLUBM.start W of its level, and what the squad it hands you costs over a
-   season over its level's usual wages (CLUBM.squad W), so a dear squad you did not choose is paid for; a bad enough first season can still end in
-   the red (about 1 in 40, bottom-two finishes, which are a strike anyway). Nothing booked, no last season. */
-const clubMoneyStart = job => { const W = clubUnit(job); return Math.round(CLUBM.start*W + Math.max(0, clubBill(job, false, true) - CLUBM.squad*W)); };
+/* A new club's money (a new job, or a club taken after the sack): CLUBM.start W of its level. And the board's backing (job.back, the owner,
+   25 Dec 2026: "Gentler" for a first season, "Sign sponsors and use the match-day ideas, and nearly any club ends season one with a small
+   profit. It gets harder from season two"): CLUBM.back W and what the squad it hands you costs over its level's usual wages (CLUBM.squad W), paid
+   over the first season's home games as a line of its own. Until then the dear squad's part was in the opening money, so the books read as a loss
+   for wages the coach never chose. Nothing booked, no last season. */
+const clubMoneyCover = job => Math.max(0, clubBill(job, false, true) - CLUBM.squad*clubUnit(job));
+const clubMoneyStart = job => Math.round(CLUBM.start*clubUnit(job));
 function clubMoneyNew(job) {
   job.ledger = clubLedgerNew(); job.last = null; delete job.part; delete job.auto; delete job.band; delete job.kept; delete job.market; delete job.mid; delete job.ex; delete job.deals; delete job.keptD; delete job.hag; clubEventsOver(job); clubWorksNew(job);
   for (const m of job.pool) clubContract(job, m, null);
-  job.funds = clubMoneyStart(job);
+  job.funds = clubMoneyStart(job); job.back = Math.round(CLUBM.back*clubUnit(job) + clubMoneyCover(job));
 }
 /* The wages signed over the level's usual (CLUBM.squad W a season), for as long as the contracts run. */
 function clubOver(job) {
@@ -26109,7 +26122,7 @@ function clubOver(job) {
 function clubMoneyTo(job, now) {
   const was = job.band;
   clubWorksTo(job, was, now); clubSponsorsTo(job, was, now);   // the staff and the ground go with the money (Club 6), and the sponsors signed with them
-  if (was === 'simple' && now !== 'simple') { job.ledger = clubLedgerNew(); job.funds = Number.isInteger(job.kept) ? job.kept : Math.min(job.funds, clubMoneyStart(job)); delete job.kept; }
+  if (was === 'simple' && now !== 'simple') { job.ledger = clubLedgerNew(); job.funds = Number.isInteger(job.kept) ? job.kept : Math.min(job.funds, Math.round(clubMoneyStart(job) + clubMoneyCover(job))); delete job.kept; }
   if (now === 'simple') { if (was && was !== 'simple') job.kept = job.funds; job.funds = Math.max(job.funds, Math.round(CLUBM.simple*clubUnit(job))); }
   if (now === 'full' && was && was !== 'full') { const over = clubOver(job); job.funds = job.funds < 0 ? job.funds + over : Math.max(job.funds, Math.round(CLUBM.start*clubUnit(job)) + over); }
   job.band = now;
@@ -26299,7 +26312,8 @@ function clubMoneyClean(job, c, raw) {
     if (m.c === 0) { m.ask = int(r.ask, 0, CLUBM.most) ?? clubWageOf(job, m); m.rn = clamp(int(r.rn, 0, 3) ?? 0, 0, clubYearsMax(m)); }
   }
   const funds = typeof c.funds === 'number' ? int(c.funds, -CLUBM.most, CLUBM.most) : null, on = job.stage === 'tests' || job.stage === 'done';
-  job.funds = funds ?? clubMoneyStart(job);            // after the contracts: what they cost is in it
+  job.funds = funds ?? Math.round(clubMoneyStart(job) + clubMoneyCover(job));   // after the contracts: what they cost is in it, for a season already under way
+  if (!job.last && int(c.back, 1, CLUBM.most) != null && c.back > 0) job.back = int(c.back, 1, CLUBM.most);   // the first season's backing, still being paid
   if (on && (funds == null || c.part === 2)) job.part = 2;
   if (job.stage === 'close' && c.auto === true) job.auto = true;
 }
@@ -26620,7 +26634,8 @@ function clubEndGuess(job, x = null) {
   const G = clubYourGames(job), g = job.stage === 'tests' ? clubGames(job) : 0, left = g ? 1 - g/G.length : 1, homes = clubHomes(job), home = g ? homes.filter(q => !job.mine[q.r]).length/Math.max(1, homes.length) : 1;
   const at = (rank + (n + 1)/2)/2, place = clamp(Math.round(g ? at + (clubPlaceNow(job, i) - at)*(1 - left) : at), 1, n);
   return job.funds - (x ? x.fee + x.wage*left : 0) - (clubBill(job, true, true) + Math.round(clubStaffPay(job)) + Math.round(clubUpkeep(job)))*left
-    + clubUsual(job).gate*clubTixTake(job, clubCrowd(place, n))*home + Math.round(clubSponsorGuess(job, place, n, home, left)) + clubPrize(job, i, place, n);
+    + clubUsual(job).gate*clubTixTake(job, clubCrowd(place, n))*home + Math.round(clubSponsorGuess(job, place, n, home, left)) + clubPrize(job, i, place, n)
+    + (job.stage === 'tests' && job.back ? Math.max(0, job.back - (job.ledger.board | 0)) : 0);   // what is left of the first season's backing
 }
 /* Would it likely end in the red: CLUBT.red W under nothing. The sums are close once the place is known; the place is the guess, so it is said
    seldom, and is then usually right. Over 3,088 second seasons across every starting club of eight leagues (23 Dec 2026) it was said of 16 and all 16
@@ -27703,7 +27718,7 @@ function clubSheetCover(job, s) {
 function clubSeasonOpen(job) {
   hcRest(job.pool); clubSquadSync(job);
   job.kids = hcKidsOn(); job.sheet = null; delete job.away; job.round = 0; job.mine = {}; job.live = null; job.report = null; job.offers = null;
-  job.stage = 'tests'; job.eg = 1;                     // this season's other results by the gap as your own games have it (clubResult)
+  job.stage = 'tests'; job.eg = 2;                     // this season's other results by the gap as your own games have it (clubResult)
   clubMoneyOpen(job);
   job.board = { ...(job.board || { strikes:0, since:0 }), target:clubTargetFor(job) };
   if (!clubAhead(job)) job.stage = 'done';
@@ -28755,18 +28770,25 @@ function lockerMatch() {
   };
   const ids = Object.keys(done).filter(id => done[id]);
   for (const id of ids) lockerAdd(id);
-  if (M.champ && champ && champ.round >= 5 && standings(champ)[0].i === champ.user && lockerEvent('champ')) ids.push('champ');   // the Championship's own league win
+  if (M.champ && champ && champ.round >= 5 && standings(champ)[0].i === champ.user && lockerEvent('champ', lockerSafe(champ))) ids.push('champ');   // the Championship's own league win
   save();
   return ids;
 }
 /* Another part of the game says a moment happened: true when it counted. Callers outside this file use
    typeof lockerEvent === 'function' && lockerEvent(id). */
+/* A Championship won already: still yours had its last match been lost by fifty with four tries against. */
+function lockerSafe(c) {
+  const me = c.user, last = c.results[c.results.length - 1] || [], k = last.findIndex(r => r.h === me || r.a === me);
+  if (k < 0) return false;
+  const home = last[k].h === me, lost = { ...last[k], hs:home ? 0 : 50, as:home ? 50 : 0, ht:home ? 0 : 8, at:home ? 8 : 0 };
+  return standings({ ...c, results:[...c.results.slice(0, -1), last.map((r, i) => (i === k ? lost : r))] })[0].i === me;
+}
 const lockerHeard = [];                                  // the last events heard, newest last (tools/cups.mjs reads it); never saved
-function lockerEvent(id) {
+function lockerEvent(id, safe = false) {                 // safe: not won by the match just played, whatever that came to
   const f = LOCKER_EVENTS[id];
   if (f) { lockerHeard.push(id); if (lockerHeard.length > 20) lockerHeard.shift(); }
   if (!f || practice) return false;
-  if (M && M.skipped && !M.skipped.ahead) return false;    // skipped to full time without the lead: the computer won it (src/skip-time.js)
+  if (M && M.skipped && !M.skipped.ahead && !M.hc && !safe) return false;   // skipped to full time without the lead: the computer won it (src/skip-time.js). A coach's title is the coach's however a game was played, as with Instant
   if (M && M.arcade && !M.demo && !M.auto) { lockerFrom(); const ev = M.lockerEv || (M.lockerEv = []); if (ev.includes(f)) return false; ev.push(f); }   // once a match for one medal
   lockerAdd(f);
   save();
@@ -43115,7 +43137,8 @@ function cupEntryHtml(e, i, tag) {
    Nothing personal comes of the computer's play. What you had done yourself by then counts, and nothing after it:
    - the records and the medals for a match's feats are read from M.skipped, taken as the skip begins (matchBests, lockerMatch);
    - the ones that need the result (Clean Sheet, Comeback, the Golden Try, a 0-0 or a 7-7) are not given;
-   - a competition's medal (lockerEvent) is given only if you were ahead when you skipped, as then the lead was yours;
+   - a competition's medal (lockerEvent) is given if you were ahead when you skipped, as then the lead was yours, or if it was won already
+     whatever this match came to (lockerSafe); a coach's always, as with Instant;
    - your career player's tries, tackles, goals, passes and metres stop there, and so do the skills they earn;
    - the Kids level does not move (kidsAdapt), and it is not a match finished for the Your Ball sign;
    - a Head Coach match skipped in its first half counts for the squad's growth as one watched, not one played (hcRecordResult). */
@@ -53955,7 +53978,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
   native:{ on:nativeOn, plugin:nativePlugin, call:nativeCall, boot:nativeBoot, start:nativeStart, webOnly:nativeWebOnly, bars:nativeBars, saved:nativeSaved, mirror:nativeMirror, late:nativeLate, putBack:nativePutBack, isSave:nativeIsSave, buzz:nativeBuzz, back:nativeBack, state:() => nativeApp },
   store:{ has:storeHas, teamFree:storeTeamFree, freeKeys:storeFreeKeys, FREE_LEAGUE:STORE_FREE_LEAGUE, fan:storeFan, fanClub:storeFanClub, gate:storeGate, live:storeLive, native:storeNative, tier:storeTier, setNative:v => { storeNativeHook = v; }, setTier:v => { storeTierHook = v; }, setBackend:b => { storeUse = b; }, backend:storeBackend, stub:storeStub, api:storeApi, plugin:storePlugin, valid:storeValid, offers:storeOffers, offered:storeOffered, seasonFree:storeSeasonFree, importOn:storeImportOn, setImport:v => { storeImportHook = v; }, grant:storeGrant, clean:cleanStore, bought:() => storeBought, setBought:v => { storeBought = v; }, prices:() => storePrices, setPrices:v => { storePrices = v; }, setAsked:v => { storeAsked = !!v; }, unpriced:storeUnpriced, revoke:storeRevoke, keep:storeKeep, why:storeWhy, start:storeStart, started:() => storeStarted, setStarted:v => { storeStarted = v; }, first:storeFirst, homeTeam:storeHomeTeam, homePool:storeHomePool, teamOf:storeTeamOf, shareLine:storeShareLine, ids:storeIds, render:storeRender, teamsRender:storeTeamsRender, mark:storeMark, refresh:storeRefresh, open:storeOpen, close:storeClose, back:storeBack, ui:() => storeUi, cardRender:storeCardRender, buyAsk:storeBuyAsk, buy:storeBuy, restoreAsk:storeRestoreAsk, restore:storeRestore, leave:storeLeave, openUrl:storeOpenUrl, appLink:storeAppLink, fanOwned:storeFanOwned, crest:storeCrest, shield:storeShield, theme:storeTheme, contrast:storeContrast, wallName:storeWallName, wallMail:storeWallMail, wallAsk:storeWallAsk, wallStep:storeWallStep, wallGo:storeWallGo, wallClose:storeWallClose, wall:() => storeWallUi, MAIL:STORE_MAIL, FAN_CLUBS, FULL:STORE_FULL, FULL_HAS:STORE_FULL_HAS, LINKS:STORE_LINKS, WEB_TIER:STORE_WEB_TIER, IMPORT:STORE_IMPORT, MSG:STORE_MSG, NAMES:STORE_NAMES, LINE:STORE_LINE },
   awards:{pressFace,pressHair,pressShirt,collect:collectPress,bookmark:bookmarkStory,event:pressEvent,credit:pressCredit,press:careerPress,html:pressHTML,text:pressText,say:pressSay,all:ACH,read:readRecords,values:()=>records,match:matchBests,carry:measureCarry,career:careerBests,panel:awardPanel},
-  locker:{ heard:lockerHeard, FEATS:LOCKER_FEATS, TIERS:LOCKER_TIERS, MEDALS:LOCKER_MEDALS, EVENTS:LOCKER_EVENTS, BALLS:LOCKER_BALLS, BOOTS:LOCKER_BOOTS, RAINBOW:LOCKER_RAINBOW, LEGENDS, state:() => locker, set:v => { locker = v; }, fresh:lockerFresh, clean:cleanLocker, saved:lockerSaved, tier:lockerTier, tiers:lockerTiers, count:lockerCount, next:lockerNext, golds:lockerGolds, has:lockerHas, source:lockerSource, legends:lockerLegends, event:lockerEvent, match:lockerMatch, drill:lockerDrill, flush:lockerFlush, dirty:() => lockerDirty, tally:lockerTally, half:lockerHalf, counts:lockerCounts, side:lockerSide, news:lockerNews, isNew:lockerNew, seen:lockerSeen, markSeen:lockerMarkSeen, pick:lockerPick, ball:lockerBall, boots:lockerBoots, ballFill:lockerBallFill, feet:lockerFeet, open:lockerOpen, render:renderLocker, setTab:lockerSetTab, tab:() => lockerTab, home:lockerHome, card:lockerCard, swatch:lockerSwatch, kit:kitOf, finishMatch, showBreak, fanAward:lockerFanAward, fanDrop:lockerFanDrop, fanHeld:lockerFanHeld, fanClubs:lockerFanClubs, fanHtml:lockerFanHtml, fanCabinet:lockerFanCabinet, cup:lockerCup },
+  locker:{ heard:lockerHeard, safe:lockerSafe, FEATS:LOCKER_FEATS, TIERS:LOCKER_TIERS, MEDALS:LOCKER_MEDALS, EVENTS:LOCKER_EVENTS, BALLS:LOCKER_BALLS, BOOTS:LOCKER_BOOTS, RAINBOW:LOCKER_RAINBOW, LEGENDS, state:() => locker, set:v => { locker = v; }, fresh:lockerFresh, clean:cleanLocker, saved:lockerSaved, tier:lockerTier, tiers:lockerTiers, count:lockerCount, next:lockerNext, golds:lockerGolds, has:lockerHas, source:lockerSource, legends:lockerLegends, event:lockerEvent, match:lockerMatch, drill:lockerDrill, flush:lockerFlush, dirty:() => lockerDirty, tally:lockerTally, half:lockerHalf, counts:lockerCounts, side:lockerSide, news:lockerNews, isNew:lockerNew, seen:lockerSeen, markSeen:lockerMarkSeen, pick:lockerPick, ball:lockerBall, boots:lockerBoots, ballFill:lockerBallFill, feet:lockerFeet, open:lockerOpen, render:renderLocker, setTab:lockerSetTab, tab:() => lockerTab, home:lockerHome, card:lockerCard, swatch:lockerSwatch, kit:kitOf, finishMatch, showBreak, fanAward:lockerFanAward, fanDrop:lockerFanDrop, fanHeld:lockerFanHeld, fanClubs:lockerFanClubs, fanHtml:lockerFanHtml, fanCabinet:lockerFanCabinet, cup:lockerCup },
   home:{ STEPS:HOME_STEPS, step:() => homeStep, open:homeOpen, back:homeBack, show:homeShow, first:homeFirst, render:renderHome, under:homeUnder, contLine:homeContinueLine, careerFix:homeCareerFix, line:homeLine, chunks:homeChunks, cabinet:homeCabinet, fit:homeFit, notesFit:homeNotesFit, noteSet:homeNoteSet, game:homeGame, tab:() => homeTab, tabPick:homeTabPick, tabOf:homeTabOf, panel:homePanel, boxGo:homeBoxGo, my:myHome, myOpen:myClubOpen, PLAIN:MY_PLAIN,
     link:{ find:linkFind, read:linkRead, boot:linkBoot, ask:linkAsk, close:linkClose, card:() => linkCard, pending:() => linkPending, setPending:v => { linkPending = v; } },
     form:{ KEEP:FORM_KEEP, LAST:FORM_LAST, MAX:FORM_MAX, of:formOf, key:formKey, clean:cleanForm, match:formMatch, get:() => formRec, set:v => { formRec = v; } }, fanMine:storeFanMine, champ:champHome, champPick, comps:champComps, tier:() => homeTier, setTier:v => { homeTier = v; }, myClub:myClubTeam, myNat:myNatTeam, leagueLine:myLeagueLine, recordLine:myRecordLine, ratedStars, myFind:myClubFind, myPool, myIs, myPick, teamDefault, importHome, importOffer, importShown, importCommit, ring:setFocus },
@@ -53999,7 +54022,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     afterMatch:hcAfterMatch, on:hcOn, yearGo:hcYearGo, tableOpen:hcTableOpen, setLast:v => { hcLast = v; },
     breakdown:hcBreakdown, reasons:hcReasons, traitsOf:hcTraitsOf, stageOf:hcStageOf, shirtLean:hcShirtLean, sevenSide:hcSevenSide, manBack:hcManBack, manCaptain:hcManCaptain, renameShow:hcRenameShow, keyOpen:hcKeyOpen, keyClose:hcKeyClose, manFrom:() => hkManFrom,
     HALF:HC_HALF, SAY:HC_SAY, TALK:HC_TALK, TALK_LINES:HC_TALK_LINES, talkClean:hcTalkClean, talkV:hcTalkV, talkFit:hcTalkFit, talkDraw:hcTalkDraw, halfTalkOn:hcHalfTalkOn, halfTalk:hcHalfTalk, talkUp:() => tkUp, talkAsk:hcTalkAsk, talkHalf:hcTalkHalf, talkDone:hcTalkDone, talkShut:hcTalkShut, talkDraw:() => { tkDraw(); careerFit($('m-talk')); }, talkPass:hcTalkPass, talkWhy:hcTalkWhy, talkStake:hcTalkStake, talkScene:hcTalkScene, talkState:hcTalkState, HALF_SCENES:HC_HALF_SCENES, FULL_SCENES:HC_FULL_SCENES, TALK_ROOM:HC_TALK_ROOM, TALK_ONE:HC_TALK_ONE, TALK_SAY:HC_TALK_SAY, WHY:HC_WHY, commentOn:hcCommentOn, comment:hcComment, talkLines:hcTalkLines,
-    model:modelMatch, edge:hcmEdge, modelUs:hcModelUs, modelThem:hcModelThem, modelTally, modelSide:hcmSide, modelPom:hcmPom, HCM, PLANS:HCM_PLANS, KINDS:HCM_KINDS, modelShare:hcmShare, goldShare:GOLD_SHARE,
+    model:modelMatch, edge:hcmUp, edge1:hcmUp1, modelUs:hcModelUs, modelThem:hcModelThem, modelTally, modelSide:hcmSide, modelPom:hcmPom, HCM, PLANS:HCM_PLANS, KINDS:HCM_KINDS, modelShare:hcmShare, goldShare:GOLD_SHARE,
     WATCH_PLANS:HC_WATCH_PLANS, WATCH_UNITS:HC_WATCH_UNITS, WATCH_STATES:HC_WATCH_STATES, watchStart:hcWatchStart, watchMatch:hcWatchMatch, watchLevers:hcWatchLevers, watchPlan:hcWatchPlan, watchPlanNow:hcWatchPlanNow, watchLeft:hcWatchLeft, watchHalfOf:hcWatchHalfOf,
     watchTalk:hcWatchTalk, watchTalkOn:hcWatchTalkOn, watchMark:hcWatchMark, watchResolve:hcWatchResolve, watchFinish:hcWatchFinish, watchClean:hcWatchClean, watchView:hcWatchView, watchRating:hcWatchRating, watchClock:hcWatchClock, watchKey:hcWatchKey, watchLive:hcWatchLive, watchAsks:hcWatchAsks, watchCall:hcWatchCall, watchCallTap:hwCall, watchDecide:hwDecide, CALL:HC_CALL,
     watchGo:hcWatchGo, watchState:() => hkW, watchFrame:hcWatchFrame, watchShown:hwShown, watchBed:hcWatchBed, watchPanel:hwPanelSet, watchPlanTap:hwPlan, watchTalkTap:hwTalk, watchSecond:hwSecondHalf, watchPause:hwPauseTap, watchSpeed:hwSpeedTap, watchFinishTap:hwFinish, watchPlace:hwPlace, HW, HW_SPEEDS, HW_LIVE, LIVE:HC_LIVE, HINTS:HC_HINTS, LIVE_AT:HC_LIVE_AT, liveKind:hcLiveKind, liveHints:hcLiveHints, liveTire:hcLiveTire, HW_INK, watchInks:hwInks, watchLines:e => { const k = hcLiveKind(e); return e.k === 'golden' ? [T_('Golden Try')] : k ? HC_LIVE[k].map(p => T_(p, hwLineOf(e, k))) : []; }, watchHints:hwHints,
@@ -54012,7 +54035,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     mood:clubMood, own:clubOwn, placeNow:clubPlaceNow, lastRound:clubLastRound, outcome:clubOutcome, advance:clubAdvance, sackOffers:clubSackOffers, take:clubTake, yearEnd:clubYearEnd, newSeason:clubNewSeason, fix:clubFix,
     star3:clubStar3, skip:clubSkip, skipClean:clubSkipClean, SKIP_TO:CLUB_SKIP_TO, STOPS:CLUB_STOPS, liveLoad:clubLiveLoad, open:clubOpen, locked:clubLocked, free:storeClubFree, TARGET:CLUB_TARGET, MOOD:CLUB_MOOD, VERDICT:CLUB_VERDICT,
     M:CLUBM, BOARDS:CLUB_BOARDS, LEDGER:CLUB_LEDGER, LEDGER_IN:CLUB_LEDGER_IN, LEDGER_OUT:CLUB_LEDGER_OUT, money:clubMoney, moneyNum:clubMoneyNum, coin:clubCoin, coinIn:clubCoinIn, band:clubMoneyBand, hasMoney:clubHasMoney, unit:clubUnit, level:clubLevel,
-    manLevel:clubManLevel, wageOf:clubWageOf, bill:clubBill, usual:clubUsual, prize:clubPrize, wageCap:clubWageCap, moneyGame:clubMoneyGame, moneyClose:clubMoneyClose, moneyNew:clubMoneyNew,
+    manLevel:clubManLevel, wageOf:clubWageOf, bill:clubBill, usual:clubUsual, prize:clubPrize, wageCap:clubWageCap, moneyGame:clubMoneyGame, moneyClose:clubMoneyClose, moneyNew:clubMoneyNew, moneyCover:clubMoneyCover,
     contract:clubContract, contractsRun:clubContractsRun, contractsOpen:clubContractsOpen, contractsDone:clubContractsDone, ending:clubEnding, assist:clubAssist, bestSeven:clubBestSeven, renewSet:clubRenewSet, renewNext:clubRenewNext, dealsReady:clubDealsReady, moneyStart:clubMoneyStart, moneySettle:clubMoneySettle,
     releaseCost:clubReleaseCost, releaseSaves:clubReleaseSaves, leaving:clubLeaving, moneyBase:clubMoneyBase, over:clubOver, releaseWhy:clubReleaseWhy, release:clubRelease, moneyClean:clubMoneyClean, red:clubRed, endFunds:clubMoneyEndFunds, yourGames:clubYourGames, MONEY_TARGET:CLUB_MONEY_TARGET,
     T:CLUBT, GROUPS:CLUB_GROUPS, market:clubMarket, marketWhy:clubMarketWhy, marketLists:clubMarketLists, marketFree:clubMarketFree, marketRivals:clubMarketRivals, marketFind:clubMarketFind, marketMan:clubMarketMan, marketKeep:clubMarketKeep, marketShut:clubMarketShut, marketClean:clubMarketClean, window:clubWindow, midAt:clubMidAt, midRounds:clubMidRounds, signings:clubSignings, endGuess:clubEndGuess, wageNow:clubWageNow, hired:clubHired, site:clubSite, scoutYear:clubScoutYear, S:CLUBSP, SLOTS:CLUB_SLOTS, sponsorOffers:clubSponsorOffers, haggle:clubHaggle, dealSign:clubSponsorSign, sponsorOf:clubSponsorOf, sponsorsWhy:clubSponsorsWhy, E:CLUBE, IDEAS:CLUB_IDEAS, FUNDS:CLUB_FUNDS, ideaPick:clubIdeaPick, ideaOn:clubIdeaOn, ideaRest:clubIdeaRest, ideaMood:clubIdeaMood, fundGo:clubFundGo, fundWait:clubFundWait, fundRange:clubFundRange, eventsWhy:clubEventsWhy, ideaTap:evIdeaTap, fundTap:evFundTap, eventMoney:clubEventMoney, homesPlayed:clubHomesPlayed, sponsorsOpen:clubSponsorsOpen, sponsorsTab:spTab, sponsorsAsk:spAsk, sponsorsGo:spGo, sponsorsPick:id => { spPick = id; spArmed = false; renderClubSponsors(); }, sponsorSure:clubSponsorSure, sponsorBase:clubSponsorBase, sponsorGuess:clubSponsorGuess, sponsorEnd:clubSponsorEnd, marketShown:clubMarketShown,

@@ -30,6 +30,7 @@
 //      season it did not play ever judged
 //  18. the academy's players signed for 3 years; the nation's players and Under-20s never under contract
 //  19. the iPhone's six free games book as any do, then the club keeps its money while it is locked
+//  5b. the board's backing in a coach's first season: what is promised, paid over the home games to the Oval, gone in the second
 //  20. saves made before club money, in every stage, one job and both, by every age group (tools/fixtures/club4-main-saves.mjs)
 //  21. the second review (23 Dec 2026): the Difficulty row's Juniors is Juniors' money with no age group given; the close season says how many
 //      leave and each contract how good the player is; games on Minis or Kids inside a season booked out of sight; a release in the red that
@@ -129,6 +130,21 @@ const seasonNet = (job, i, place, bill) => {
   ok(up.length >= 12 && !bad.length, `the first season up, no signings, mid-table: from +${Math.min(...up.map(x => x.w)).toFixed(1)} to +${Math.max(...up.map(x => x.w)).toFixed(1)} W of the new level, never nothing and never over 10${bad.map(x => '; ' + x.at + ' ' + x.w.toFixed(1)).join('')}`);
   const yoBad = yo.filter(x => x.y >= x.stay);
   ok(yo.length >= 12 && !yoBad.length, `a yo-yo club earns less over 6 seasons than one mid-table at the upper level, at every pair of levels${yoBad.map(x => '; ' + x.at + ' ' + x.y + ' v ' + x.stay).join('')}`);
+}
+
+// 5b. the board's backing in a coach's first season (the owner, 25 Dec 2026: "Gentler")
+{
+  const bad = new Set(), unions = ['ENG', 'FRA', 'ESP', 'ITA', 'JPN', 'ARG', 'RSA']; let dear = 0, n = 0;
+  for (let s = 1; s <= 14; s++) {
+    const union = unions[s % 7], at = { union, county:union === 'ENG' ? 'SUR' : null }, j = fresh({ ...at, seed:s, id:C.offersAt(C.floorFor(at), s)[s % 3] }), W = C.unit(j), want = Math.round(M.back*W + C.moneyCover(j)); n++; if (C.moneyCover(j) > 0) dear++;
+    if (j.back !== want || j.funds !== Math.round(M.start*W) || want < Math.round(M.back*W)) bad.add('what is promised, beside the opening money');
+    for (let g = 0; g < 9; g++) H.sim(); const half = j.ledger.board; if (!(half > 0 && half < want)) bad.add('paid with each home game'); X.save(); const was = canon(j); X.restore(JSON.parse(memory['tryline.v1'])); setAge('adult'); C.mode = true; if (canon(C.job) !== was) bad.add('not the same after a reload');
+    const k = C.job; season(k); if (k.ledger.board !== want) bad.add(`not paid to the Oval: ${k.ledger.board} of ${want}`); k.board.strikes = 0; C.advance(); if (k.stage !== 'close') continue; if (k.offered) C.callNotYet();
+    const L = k.last, income = C.LEDGER_IN.reduce((a, q) => a + (q === 'board' ? 0 : L[q] | 0), 0); if (k.back != null || L.board !== want) bad.add('kept past its season'); if (C.wageCap(k) !== Math.round(M.cap*income)) bad.add('counted in the next season\u2019s wage limit');
+    C.newSeason(); season(k); if (k.ledger.board) bad.add('a second season has it too');
+  }
+  setAge('junior'); const jr = fresh({ seed:3, id:midClub(3) }); for (let g = 0; g < 6; g++) H.sim(); if (jr.ledger.board) bad.add('on Juniors, whose money never runs out'); setAge('adult');
+  ok(!bad.size && dear > 1, `the first season's backing at ${n} clubs (${dear} with a dear squad): promised, paid over the home games to the Oval, for that season alone, out of the wage limit, never on Juniors${bad.size ? ': ' + [...bad].join('; ') : ''}`);
 }
 
 // 6. contracts
@@ -492,7 +508,7 @@ const NATMONEY = /\b(money|cash|fees?|wages?|salar(y|ies)|budgets?|contracts?|ov
     if (!j || j.stage !== s.club.stage || j.year !== s.club.year || j.pool.length !== s.club.pool.length) { no('not the club it was'); continue; }
     if (!!s.coach !== !!H.get() || (s.coach && !C.linked())) no('the nation lost');
     if (!(j.funds >= 0) || !j.pool.every(m => m.c >= 1 && m.c <= 3 && m.w > 0) || j.last !== null) no('odd money');
-    if (j.stage !== 'sacked') { if (age === 'junior' ? j.funds < M.simple*C.unit(j) - 1 : j.funds !== C.moneyStart(j)) no('money ' + j.funds); if (C.band(j) !== (age === 'mini' ? 'none' : age === 'junior' ? 'simple' : 'full')) no('band ' + C.band(j)); }
+    if (j.stage !== 'sacked') { if (age === 'junior' ? j.funds < M.simple*C.unit(j) - 1 : j.funds !== Math.round(C.moneyStart(j) + C.moneyCover(j))) no('money ' + j.funds); if (C.band(j) !== (age === 'mini' ? 'none' : age === 'junior' ? 'simple' : 'full')) no('band ' + C.band(j)); }
     X.save(); const was = canon(j); X.restore(JSON.parse(memory['tryline.v1'])); if (canon(C.job) !== was) no('not the same loaded again'); setAge(age);
     const J = C.job; C.mode = true;
     if (J.stage === 'tests' || J.stage === 'done') {

@@ -98,6 +98,8 @@ const HCM = {
   load:{ from:3, per:0.1, max:0.3, side:0.1 },         // a season's tiredness: from the 4th start in a row, 10% more a start, at most 30% more; side: a side with no men named, whose season has been as long
   gap:[0.77, 0.85, 1.68, 0.92, 0.5],                    // each ability's gap between the sides as it counts (hcmFit), in HC_KEYS order
   edge:{ by:1.75, soft:1 },                            // and what the overall gap counts for on top (hcmEdge): by times itself for a small gap, less as it (pips an ability) nears soft and passes it
+  card:[0.03, -0.016, 0.208, -0.116, -0.104],           // what a pip of each ability wins here over an average one, as a share of a pip of all five (HC_KEYS order): taken back (hcmFit), so squads level on the cards are level in the match
+  sim:[0.03, 0.03, 0.25, -0.1, -0.2],                   // the same for simMatch, which plays the round's other fixtures (hcmUp)
   levers:2,                                            // tactics changes a half for each side (Stage 5)
 };
 const HCM_KINDS = ['ko', 'tackle', 'break', 'error', 'turnover', 'kick', 'scrum', 'lineout', 'penalty', 'tap', 'touch', 'try', 'conv', 'miss', 'goal', 'wide', 'out', 'half', 'full', 'golden'];
@@ -155,9 +157,15 @@ function hcmSide(S) {
    difference, the two sides' sum the rows'; and the overall gap on top (hcmEdge), shared over the five. Then what each side plays with: its means, its pack's Power, how fast each man tires (Stamina,
    Engine, the season's load). */
 const hcmEdge = g => HCM.edge.by*HCM.edge.soft/(HCM.edge.soft + Math.abs(g));   // what a gap between two sides counts for on top of itself (g: in pips an ability, over all five, as the cards' overall has it)
+/* What the gap between two sides is worth on top in simMatch (its `edge`: the round's other fixtures in a coach's season), on side h's tries and off
+   side a's: the overall gap's (hcmEdge), and what their abilities win there over the average taken back (HCM.sim). hcmUp1 has the first alone: a
+   club season begun on 25 Dec 2026 keeps the results it had (job.eg, src/club-world.js). */
+const hcmGaps = (H, A) => HC_KEYS.map(k => abilityOf(H, k) - abilityOf(A, k));
+const hcmUp1 = (H, A) => { const g = hcmGaps(H, A).reduce((a, v) => a + v, 0)/HC_KEYS.length; return hcmEdge(g)*g; };
+const hcmUp = (H, A) => hcmUp1(H, A) - hcmGaps(H, A).reduce((a, g, ki) => a + HCM.sim[ki]*g, 0);
 function hcmFit(A, B) {
   const G = HCM.gap, gaps = HC_KEYS.map((key, ki) => { const w = HC_W[key], m = S => S.ab0[ki].reduce((a, v, i) => a + w[i]*v, 0); return m(A) - m(B); });
-  const all = gaps.reduce((a, g) => a + g, 0)/gaps.length, more = hcmEdge(all)*all;
+  const all = gaps.reduce((a, g) => a + g, 0)/gaps.length, more = hcmEdge(all)*all - gaps.reduce((a, g, ki) => a + HCM.card[ki]*g, 0);
   for (let ki = 0; ki < HC_KEYS.length; ki++) {
     const sh = ((G[ki] - 1)*gaps[ki] + G[ki]*more)/2;
     A.ab = A.ab || []; B.ab = B.ab || [];
