@@ -2913,12 +2913,9 @@ LANG_WORDS.fr = {
   "Back sooner from a knock":"Un retour plus rapide",
   "Academy a Year":"Académie par an",
   "Their Potential":"Leur potentiel",
-  "Usual##potential":"Habituel",
-  "Better##potential":"Meilleur",
-  "Best##potential":"Le meilleur",
   "Potential Stars":"Étoiles de potentiel",
   "A Guess":"Estimation",
-  "Exact from 21":"Dès 21 ans",
+  "Exact from {0}##an age":"Dès {0} ans",
   "Exact":"Exactes",
   "Players Listed":"Joueurs proposés",
   "Knocks":"Joueurs touchés",
@@ -2940,6 +2937,7 @@ LANG_WORDS.fr = {
   "Ready in {0} Games":"Fin des travaux dans {0} matchs",
   "Can change again in {0} game.":"Peut rechanger dans {0} match.",
   "Can change again in {0} games.":"Peut rechanger dans {0} matchs.",
+  "Can change again when the season ends.":"Peut rechanger à la fin de la saison.",
   "Work finished: {0}.":"Travaux terminés : {0}.",
   "Finished: {0}":"Terminé : {0}",
   "Building##under way":"En travaux",
@@ -5754,12 +5752,9 @@ LANG_WORDS.es = {
   "Back sooner from a knock":"Vuelta más rápida tras un golpe",
   "Academy a Year":"Juveniles por año",
   "Their Potential":"Su potencial",
-  "Usual##potential":"Normal",
-  "Better##potential":"Mejor",
-  "Best##potential":"El mejor",
   "Potential Stars":"Estrellas de potencial",
   "A Guess":"Estimación",
-  "Exact from 21":"Desde los 21",
+  "Exact from {0}##an age":"Desde los {0}",
   "Exact":"Exactas",
   "Players Listed":"Jugadores en lista",
   "Knocks":"Golpes",
@@ -5781,6 +5776,7 @@ LANG_WORDS.es = {
   "Ready in {0} Games":"Obra lista en {0} partidos",
   "Can change again in {0} game.":"Se puede volver a cambiar en {0} partido.",
   "Can change again in {0} games.":"Se puede volver a cambiar en {0} partidos.",
+  "Can change again when the season ends.":"Se puede volver a cambiar al final de la temporada.",
   "Work finished: {0}.":"Obra terminada: {0}.",
   "Finished: {0}":"Terminado: {0}",
   "Building##under way":"En obras",
@@ -8595,12 +8591,9 @@ LANG_WORDS.it = {
   "Back sooner from a knock":"Rientro più rapido",
   "Academy a Year":"Giovani all’anno",
   "Their Potential":"Il loro potenziale",
-  "Usual##potential":"Normale",
-  "Better##potential":"Migliore",
-  "Best##potential":"Il migliore",
   "Potential Stars":"Stelle del potenziale",
   "A Guess":"Una stima",
-  "Exact from 21":"Dai 21 anni",
+  "Exact from {0}##an age":"Dai {0} anni",
   "Exact":"Esatte",
   "Players Listed":"Giocatori in lista",
   "Knocks":"Acciacchi",
@@ -8622,6 +8615,7 @@ LANG_WORDS.it = {
   "Ready in {0} Games":"Lavori finiti tra {0} partite",
   "Can change again in {0} game.":"Può cambiare di nuovo tra {0} partita.",
   "Can change again in {0} games.":"Può cambiare di nuovo tra {0} partite.",
+  "Can change again when the season ends.":"Può cambiare di nuovo a fine stagione.",
   "Work finished: {0}.":"Lavori finiti: {0}.",
   "Finished: {0}":"Finito: {0}",
   "Building##under way":"Lavori in corso",
@@ -11436,12 +11430,9 @@ LANG_WORDS.ja = {
   "Back sooner from a knock":"負傷からの復帰が早まる",
   "Academy a Year":"アカデミー（年）",
   "Their Potential":"加入選手の素質",
-  "Usual##potential":"普通",
-  "Better##potential":"良い",
-  "Best##potential":"とても良い",
   "Potential Stars":"素質の星",
   "A Guess":"推定",
-  "Exact from 21":"21歳から",
+  "Exact from {0}##an age":"{0}歳から",
   "Exact":"正確",
   "Players Listed":"市場の表示人数",
   "Knocks":"負傷",
@@ -11463,6 +11454,7 @@ LANG_WORDS.ja = {
   "Ready in {0} Games":"あと{0}試合で完成",
   "Can change again in {0} game.":"あと{0}試合で再び変更できます。",
   "Can change again in {0} games.":"あと{0}試合で再び変更できます。",
+  "Can change again when the season ends.":"シーズンが終わると再び変更できます。",
   "Work finished: {0}.":"工事完了：{0}",
   "Finished: {0}":"完成：{0}",
   "Building##under way":"工事中",
@@ -24927,9 +24919,10 @@ function clubUnit(job, i = clubLevel(job)) {
 /* The crowd for the place before a home game: a fifth more in the top three, a sixth less in the bottom three (in a smaller league,
    its top and bottom quarter). No place yet: the usual. */
 const clubCrowd = (place, size) => { const e = Math.min(3, Math.floor(size/4)); return !place || !e ? 1 : place <= e ? CLUBM.top : place > size - e ? CLUBM.low : 1; };
-/* The wage bill for a season: every player under contract (c above 0), or, at the close season, those staying (renewed at what they ask). */
-function clubBill(job, next = false) {
-  let s = 0;
+/* The wage bill for a season: every player under contract (c above 0), or, at the close season, those staying (renewed at what they ask). One signed
+   at halfway counts, this season, for the games he is here for (clubMidPart); paid: at the full rate, what each game is shared from. */
+function clubBill(job, next = false, paid = false) {
+  let s = paid ? 0 : -clubMidPart(job);
   for (const m of job.pool) {
     if ((m.c | 0) > 0) s += m.w | 0;
     else if (next && m.rn > 0) s += m.ask | 0;
@@ -24976,7 +24969,7 @@ function clubMoneyGame(job, f) {
     clubBook(job, 'gate', clubShare(CLUBM.gate*W, h, homes.length)*take);
     clubSponsorPay(job, h, homes.length);
   }
-  clubBook(job, 'wages', clubShare(clubBill(job), k, n));
+  clubBook(job, 'wages', clubShare(clubBill(job, false, true), k, n));
   clubBook(job, 'staff', clubShare(clubStaffPay(job), k, n));
   clubBook(job, 'upkeep', clubShare(clubUpkeep(job), k, n));
 }
@@ -25113,6 +25106,7 @@ function clubExtendWhy(job, m) {
 function clubExtend(id, years) {
   const job = clubJob, m = job && hcMan(job, id);
   if (practice || !m || clubExtendWhy(job, m)) return false;
+  clubBidKeep(job, m);                                 // a bid already made is for the contract he had
   m.w = clubExtendAsk(job, m); m.c = 1 + clamp(years | 0, 1, clubExtendYears(m));
   save();
   return true;
@@ -25332,7 +25326,7 @@ function clubSponsorsClean(job, c) {
    - Names (clubMarketName, clubMarketIni): the name pools are small (38 to 128 surnames a country), so the same surnames come round. Nobody
      listed has the surname of one of yours, or of one of the last CLUBT.ex to leave you (job.ex) while the country's names allow; and each
      is listed with an initial, a new one each summer, so the same surname a year on is plainly someone else (the review of Club 5).
-   - Fair play: nobody signed or promoted is sold inside 12 months (jn, the season he joined: only from the next summer); the squad 14 to 24
+   - Fair play: nobody signed or promoted is sold inside 12 months (jn, the season he joined: only from the next summer; one signed at halfway joins the next season's, so from the summer after); the squad 14 to 24
      (counting those staying); no signing past the wage limit or the money there is; in the red the market is shut, except free agents while
      fewer than 14 could stay: those you let go but could still renew count (clubCouldStay), or letting players go, signing and renewing them
      again walked round it (the review of Club 5). The club a player leaves is a little weaker from the new season, the one he joins a little stronger: his
@@ -25459,7 +25453,7 @@ function clubMarketMan(job, R, row, pos, o) {
    Under-20's are (pz, hcYouthStars), so the player signed has the stars the list showed. None from HC.peak on: the game shows none. */
 function clubMarketScout(job, id, m) {
   if (m.age >= HC.peak) return m;
-  const lv = clubListScout(job), sure = lv === 3 || (lv === 2 && m.age >= 21), x = m.pot + (sure ? 10 : clubSeedFor(job.seed, job.year, 73 + clubSalt(job), m.pos*100 + m.age, [...id].reduce((a, c) => a*31 + c.charCodeAt(0) | 0, 7) >>> 0) % 21) - 10;
+  const lv = clubListScout(job), sure = m.age >= CLUBW.sure[lv - 1], x = m.pot + (sure ? 10 : clubSeedFor(job.seed, job.year, 73 + clubSalt(job), m.pos*100 + m.age, [...id].reduce((a, c) => a*31 + c.charCodeAt(0) | 0, 7) >>> 0) % 21) - 10;
   m.pz = x >= 90 ? HC.u20.stars[1] + 10 : x >= 70 ? HC.u20.stars[0] + 12 : HC.u20.stars[0] - 12;   // hkPotOf's three bands, each clear of hcYouthStars' own blur
   return m;
 }
@@ -25521,7 +25515,7 @@ function clubEndGuess(job, x = null) {
   const n = job.chain[i].ids.length, mine = xi.every(Boolean) ? rateOf(hcBlendOf(xi, hcPickCaptain(xi), 0)) : -1, rank = 1 + job.chain[i].ids.filter(id => id !== job.id && rateOf(clubRowOf(job, id)) > mine).length;
   const G = clubYourGames(job), g = job.stage === 'tests' ? clubGames(job) : 0, left = g ? 1 - g/G.length : 1, homes = clubHomes(job), home = g ? homes.filter(q => !job.mine[q.r]).length/Math.max(1, homes.length) : 1;
   const at = (rank + (n + 1)/2)/2, place = clamp(Math.round(g ? at + (clubPlaceNow(job, i) - at)*(1 - left) : at), 1, n);
-  return job.funds - (x ? x.fee + x.wage*left : 0) - (clubBill(job, true) + Math.round(clubStaffPay(job)) + Math.round(clubUpkeep(job)))*left
+  return job.funds - (x ? x.fee + x.wage*left : 0) - (clubBill(job, true, true) + Math.round(clubStaffPay(job)) + Math.round(clubUpkeep(job)))*left
     + (clubUsual(job).gate*clubTixTake(job, clubCrowd(place, n)) + Math.round(clubSponsorGuess(job, place, n)))*home + clubPrize(job, i, place, n);
 }
 /* Would it likely end in the red: CLUBT.red W under nothing. The sums are close once the place is known; the place is the guess, so it is said
@@ -25534,6 +25528,11 @@ function clubRedAhead(job, x = null) {
 /* What a listed player adds to this season's wages: at halfway only the games still to come, so the wage limit counts what he costs, not a year he did
    not play (over 42 clubs, 25 Dec 2026: with the whole year counted 16 of 42 could sign nobody at all in their second season). */
 const clubWageNow = (job, x) => { const n = clubYourGames(job).length; return job.stage === 'tests' && n ? Math.round(x.wage*(n - clubGames(job))/n) : x.wage; };
+/* The part of this season's wages that those signed at halfway never earn: a year's, for the games played before each came (the third of his line in gone). */
+function clubMidPart(job) {
+  const M = job.mid; if (!M || M.season !== job.year || job.stage === 'close') return 0;
+  const n = clubYourGames(job).length; return !n ? 0 : M.gone.reduce((a, g) => { const m = hcMan(job, g[1]); return a + (m ? Math.round(m.w*(g[2] || 0)/n) : 0); }, 0);
+}
 /* Why a listed player cannot be signed now, or '' when one can: the market shut (clubMarketWhy's word; in the red a free agent still signs
    while fewer than 14 could stay; 'own': fewer are staying, but only because you let go some you could renew), 'most' (this window's signings made), 'squad' (24 staying), 'limit' (past the wage limit; never a free agent as the first signing of your first summer, clubFirstFree), 'money' (the fee is
    more than the money). */
@@ -25549,8 +25548,8 @@ function clubSignWhy(job, x) {
 }
 function clubSignNow(job, x) {                         // the signing itself, once nothing stands in its way: under contract, the fee booked
   const M = clubMarketMine(job), id = ++job.nid;
-  const m = { ...x.m, id, sk:x.m.sk.slice(), ...hcManNew(), pk:hcPeakOf(job.seed, id), c:x.years, w:x.wage, jn:job.year, yr:job.year };   // yr: his first season here is the one about to start (Seasons at the Club)
-  job.pool.push(m); M.gone.push([x.id, id]);
+  const m = { ...x.m, id, sk:x.m.sk.slice(), ...hcManNew(), pk:hcPeakOf(job.seed, id), c:x.years, w:x.wage, jn:job.year + (job.stage === 'close' ? 0 : 1), yr:job.year };   // yr: his first season here is the one about to start (Seasons at the Club)
+  job.pool.push(m); M.gone.push(job.stage === 'close' ? [x.id, id] : [x.id, id, clubGames(job)]);
   if (x.fee) { clubBook(job, 'buys', x.fee); clubHistFee(job, 'paid', x.fee); }
   if (x.club) clubMarketMove(M, x.club, -x.share);
   clubSquadSync(job);
@@ -25579,9 +25578,11 @@ function clubBids(job) {
   const i = clubLevel(job), clubs = [i, i + 1].filter(j => job.chain[j]).flatMap(j => job.chain[j].ids).filter(id => id !== job.id);
   return [...new Set([...can, ...done])].sort((a, b) => draw(a) - draw(b) || a - b).slice(0, n).filter(id => can.includes(id) && !done.includes(id)).map(id => {
     const m = hcMan(job, id), R = driftRng(clubSeedFor(job.seed, job.year, 76 + salt, id, 0));
-    return { id, m, club:clubs[Math.floor(R()*clubs.length)], amount:clubRound(clubFee(job, m)*(CLUBT.bid[0] + (CLUBT.bid[1] - CLUBT.bid[0])*R())) };
+    return { id, m, club:clubs[Math.floor(R()*clubs.length)], amount:clubRound(clubFee(job, m, (clubMarketDid(job).yr || {})[id] ?? m.c)*(CLUBT.bid[0] + (CLUBT.bid[1] - CLUBT.bid[0])*R())) };
   });
 }
+/* A new deal signed while a window is open (clubExtend): the bids stay on the years he had, or a year's contract made three was three times the bid for nothing. */
+function clubBidKeep(job, m) { if (clubWindow(job) && clubHasMoney(job) && !clubMarketWhy(job)) { const M = clubMarketMine(job); M.yr = { ...M.yr, [m.id]:(M.yr || {})[m.id] ?? m.c }; } }
 const clubBidWhy = job => (clubStaying(job) <= CLUBM.min ? 'squad' : '');   // why no bid can be accepted: 14 staying, the fewest a squad keeps
 /* Accept a bid for one of yours (his id): the money in, the player gone. False when there is no bid, or the squad is at its least. */
 function clubBidAccept(id) {
@@ -25659,12 +25660,13 @@ function clubMarketClean(job, c) {
   const close = job.stage === 'close', M = c && (close ? c.market : c.mid);
   if ((!close && job.stage !== 'tests' && job.stage !== 'done') || !M || typeof M !== 'object' || M.season !== job.year) return;
   const list = v => (Array.isArray(v) ? v : []), clubs = new Set(job.chain.flatMap(x => x.ids)), out = { season:job.year, gone:[], done:[], off:[], dr:{} };
-  for (const g of list(M.gone)) if (Array.isArray(g) && typeof g[0] === 'string' && /^(free\d|[A-Z]{3}\d)$/.test(g[0]) && Number.isInteger(g[1]) && g[1] > 0 && g[1] <= job.nid && !out.gone.some(q => q[0] === g[0] || q[1] === g[1]) && out.gone.length < clubSignings(job)) out.gone.push([g[0], g[1]]);
+  for (const g of list(M.gone)) if (Array.isArray(g) && typeof g[0] === 'string' && /^(free\d|[A-Z]{3}\d)$/.test(g[0]) && Number.isInteger(g[1]) && g[1] > 0 && g[1] <= job.nid && !out.gone.some(q => q[0] === g[0] || q[1] === g[1]) && out.gone.length < clubSignings(job)) out.gone.push(close ? [g[0], g[1]] : [g[0], g[1], clamp(Number.isInteger(g[2]) ? g[2] : 0, 0, clubGames(job))]);
   out.done = [...new Set(list(M.done))].filter(id => Number.isInteger(id) && id > 0 && id <= job.nid).slice(0, HC.max);
   out.off = list(M.off).filter(s => typeof s === 'string' && s && s.length <= 24).slice(0, HC.max);
   for (const [id, v] of Object.entries(M.dr && typeof M.dr === 'object' && !Array.isArray(M.dr) ? M.dr : {})) if (clubs.has(id) && id !== job.id && Number.isFinite(v) && v) out.dr[id] = clamp(v, -2, 2);
-  if (!close) { const lv = (v, hi) => (Number.isInteger(v) && v >= 1 && v <= hi ? v : 1); job.mid = { ...out, sc:lv(M.sc, 3), rep:lv(M.rep, 5) }; return; }
-  if (out.gone.length || out.done.length || out.off.length) job.market = out;
+  const yr = Object.entries(M.yr && typeof M.yr === 'object' ? M.yr : {}).filter(([id, y]) => job.pool.some(m => m.id === +id) && [1, 2, 3].includes(y)); if (yr.length) out.yr = Object.fromEntries(yr);
+  if (!close) { const lv = (v, hi) => (Number.isInteger(v) && v >= 1 && v <= hi ? v : 1); job.mid = { ...out, sc:lv(M.sc, CLUB_TOP), rep:lv(M.rep, 5) }; return; }
+  if (out.gone.length || out.done.length || out.off.length || out.yr) job.market = out;
 }
 /* =========================================================
    Club history (the owner, 24 Dec 2026: "history first"; docs/head-coach/Club mode plan.md): the club's records, its Hall of Fame and the
@@ -25817,7 +25819,7 @@ function clubHistOld(job, H) {
      In the season: a member of staff moves a level and counts, and is paid, from your next game; he can be put back until it is played, and then has
      CLUBW.settle (5) of your games before he moves again (job.hired), so nobody is hired for the home games alone. A step of the ground is paid for
      at once and takes CLUBW.build of your games (job.sites), the season's end at the latest; what was there serves until it is ready.
-   - Staff (job.staff): a scout (sc), a physio (md), media (me) and commercial (co), each at level 1 to 3, paid by the season (CLUBW.pay, in W of the
+   - Staff (job.staff): a scout (sc), a physio (md), media (me) and commercial (co), each at level 1 to 5 (the owner, 25 Dec 2026: "Five levels of scouts and medic etc should be there too"; three until then, which are now 1, 3 and 5), paid by the season (CLUBW.pay, in W of the
      level the club plays at): four at level 1 cost what the staff cost before Club 6. Each moves one level a summer, up or down, and back
      again until the season starts. None moves up while the club is in the red; down always.
      The scout: 2 or 3 from the academy a year, then always 3, with better potential at each level (the level he has been at for at least half of the
@@ -25847,17 +25849,17 @@ function clubHistOld(job, H) {
      dips it, and more money (CLUBW.tix). What moves the mood is the crowd that comes, so a ground already full gains nothing from Low, and one
      with more wanting in than it holds can charge High and stay full. Inside the mood's own limit (HC.mood). Normal is the game as it was.
      Only the full money game has them: on Juniors, Minis and Kids tickets are Normal.
-   The save: staff { sc, md, me, co }, ground { cap, had (the step it came with), pitch, train, med, paid }, keptW (both, put by while on Juniors'
+   The save: staff { sc, md, me, co }, five (1: its levels are of five), ground { cap, had (the step it came with), pitch, train, med, paid }, keptW (both, put by while on Juniors'
    money), tix (the ticket price, 0 or 2: none is Normal), and in the close season, once something has changed, works { season, staff (as the summer opened), built }.
    In the season, where there is anything to keep: hired { role: [the level before, your games played then] }, sites [[part, your games played when it is
-   ready]], scn [your games in the books, those with the scout at 2 or more, at 3], and ready (what was finished and not looked at yet).
+   ready]], scn [your games in the books, those with the scout at 2 or more, 3 or more, 4 or more, at 5], and ready (what was finished and not looked at yet).
    ========================================================= */
 const CLUBW = {
-  pay:[0.5, 1.5, 3],                                   // one role's season by level, in W
-  academy:[2, 3, 3], pot:[0, 8, 16], shown:[6, 9, 12], // the scout: the fewest from the academy a year; their potential; the market's list
-  knock:[1, 0.75, 0.5], fresh:[0, 0, 0.5],             // the physio: the chance of a knock (of HC.knock); of coming back from one Fresh
-  crowd:[1, 1.05, 1.1], talk:[1, 0.75, 0.5],           // media: the crowd; what is left of a talk that went wrong
-  ads:[1, 1.15, 1.35],                                 // commercial: the ad boards (a little under its cost with the boards a club starts with, over it once the ground has more)
+  pay:[0.5, 1, 1.5, 2.25, 3],                          // one role's season by level, in W
+  academy:[2, 2, 3, 3, 3], pot:[0, 4, 8, 12, 16], shown:[6, 7, 9, 10, 12], sure:[99, 23, 21, 20, 0],   // the scout: the fewest from the academy a year; their potential; the market's list; the age from which a youngster's stars are exact
+  knock:[1, 0.88, 0.75, 0.62, 0.5], fresh:[0, 0, 0, 0.25, 0.5],             // the physio: the chance of a knock (of HC.knock); of coming back from one Fresh
+  crowd:[1, 1.025, 1.05, 1.075, 1.1], talk:[1, 0.88, 0.75, 0.62, 0.5],           // media: the crowd; what is left of a talk that went wrong
+  ads:[1, 1.07, 1.15, 1.25, 1.35],                                 // commercial: the ad boards (a little under its cost with the boards a club starts with, over it once the ground has more)
   usual:[150, 250, 375, 600, 1000, 1600, 2600],        // the usual crowd at each level of the chain
   holds:[300, 500, 900, 1700, 3300],                   // what the ground holds, by step
   pitch:[1, 1.03, 1.05, 1.08, 1.1], home:[1, 0.95, 0.9, 0.85, 0.8],   // the pitch: the crowd; the chance of a knock at home
@@ -25872,7 +25874,7 @@ const CLUBW = {
   tix:[[1.15, 0.82], [1, 1], [0.85, 1.22]], lift:0.5,    // ticket prices, Low, Normal and High: the crowd, and the price; the most a price moves the mood (-1 to 1) either way, as much as a good talk (HC_TALK.step)
 };
 const CLUB_STAFF = ['sc', 'md', 'me', 'co'], CLUB_GROUND = ['cap', 'pitch', 'train', 'med'];
-const CLUB_TOP = 5;                                    // the last level of every part of the ground
+const CLUB_TOP = 5;                                    // the last level of every part of the ground, and of the staff
 const clubStaffNew = () => Object.fromEntries(CLUB_STAFF.map(k => [k, 1]));
 const clubUsualCrowd = i => CLUBW.usual[clamp(i, 0, CLUBW.usual.length - 1)];
 /* The ground a club at this level has: the first step with room for its crowd in the top three. */
@@ -25880,7 +25882,7 @@ function clubGroundNew(job, i = clubLevel(job)) {
   const need = clubUsualCrowd(i)*CLUBM.top, at = CLUBW.holds.findIndex(h => h >= need), cap = at < 0 ? CLUBW.holds.length - 1 : at;
   return { cap, had:cap, pitch:1, train:1, med:1, paid:0 };
 }
-function clubWorksNew(job) { job.staff = clubStaffNew(); job.ground = clubGroundNew(job); delete job.works; delete job.keptW; delete job.tix; clubWorksOver(job); }
+function clubWorksNew(job) { job.five = 1; job.staff = clubStaffNew(); job.ground = clubGroundNew(job); delete job.works; delete job.keptW; delete job.tix; clubWorksOver(job); }
 const clubWorksOver = job => { delete job.hired; delete job.sites; delete job.scn; delete job.ready; };   // nothing of a season's own left
 
 /* ---------- what each level does ---------- */
@@ -25891,7 +25893,7 @@ const clubScout = job => (clubBooks(job) ? (job.works && job.works.season === jo
 const clubMarketShown = job => CLUBW.shown[clubListScout(job) - 1];
 /* The scout the year's academy goes by (clubYearEnd): the best level he has been at for at least half of the season's games, so one hired for the last
    of them brings nobody. A save from before this has the level he is at. */
-function clubScoutYear(job) { const [n, two, three] = job.scn || [0]; return !clubBooks(job) || !n ? clubLv(job, 'sc') : three*2 >= n ? 3 : two*2 >= n ? 2 : 1; }
+function clubScoutYear(job) { const [n, ...at] = job.scn || [0]; return !clubBooks(job) || !n ? clubLv(job, 'sc') : 1 + at.filter(v => v*2 >= n).length; }
 /* The club's reputation, 1 to 5 (now: with this summer's building, for the screen). */
 function clubRep(job, now = false) {
   if (!clubBooks(job) || !job.ground) return 1;
@@ -25902,7 +25904,7 @@ function clubRep(job, now = false) {
 /* Is a player of yours known for certain: his stars are his potential's, no guess (hkPotOf, src/ui-coach.js). */
 function clubScoutSure(m) {
   const job = clubJob; if (!hcClubMode || !job || !m) return false;
-  const lv = clubScout(job); if (lv < 2 || (lv === 2 && m.age < 21)) return false;
+  const h = clubHired(job, 'sc'), lv = h && h.back ? h.was : clubScout(job); if (m.age < CLUBW.sure[lv - 1]) return false;
   const q = hcMan(job, m.id); return !!q && q.s === m.s;
 }
 const clubPotStars = pot => (pot >= 90 ? 3 : pot >= 70 ? 2 : 1);
@@ -25973,12 +25975,12 @@ function clubHired(job, k) {
 }
 /* A part being built: your games until it is ready (more than are left: the season's end), or 0 with no work on it. */
 const clubSite = (job, k) => { const s = (job.sites || []).find(x => x[0] === k); return s ? Math.max(1, s[1] - clubGames(job)) : 0; };
-/* Why a role cannot move a level (d: 1 up, -1 down), or '': shut (clubWorksWhy's), 'end' (level 1 or 3), 'once' (a level moved this summer), 'settle' (moved
+/* Why a role cannot move a level (d: 1 up, -1 down), or '': shut (clubWorksWhy's), 'end' (level 1 or 5), 'once' (a level moved this summer), 'settle' (moved
    lately, in the season), 'red'. Putting one back is always allowed. */
 function clubStaffWhy(job, k, d) {
   const shut = clubWorksWhy(job); if (shut) return shut;
   const to = job.staff[k] + d, h = clubHired(job, k), was = job.stage === 'close' ? clubWorksDid(job).staff[k] : h && h.back ? h.was : null;
-  if (to < 1 || to > 3) return 'end';
+  if (to < 1 || to > CLUB_TOP) return 'end';
   if (job.stage === 'close' && Math.abs(to - was) > 1) return 'once';
   if (h && h.wait && to !== was) return 'settle';
   return d > 0 && to !== was && clubMoneyBand(job) === 'full' && job.funds < 0 ? 'red' : '';
@@ -26028,7 +26030,7 @@ function clubSitesTick(job, all = false) {
 /* The season over (clubAdvance, once the players' year has read the scout's games): what is still being built is ready for the next one. */
 function clubWorksEnd(job) { clubSitesTick(job, true); delete job.hired; delete job.scn; }
 /* Each of your games in the books: the scout's level that day, for the academy (clubScoutYear). */
-function clubScoutTick(job) { if (!clubBooks(job)) return; const s = job.scn || [0, 0, 0], v = clubLv(job, 'sc'); job.scn = [s[0] + 1, s[1] + (v > 1 ? 1 : 0), s[2] + (v > 2 ? 1 : 0)]; }
+function clubScoutTick(job) { if (!clubBooks(job)) return; const s = job.scn || [0, 0, 0, 0, 0], v = clubLv(job, 'sc'); job.scn = s.map((q, i) => q + (v > i ? 1 : 0)); }
 /* A season opens (clubNewSeason): the summer's moves are the season's first, so they can be put back until its first game and then have their games to settle. */
 function clubWorksSeason(job, was, now) {
   clubWorksOver(job);
@@ -26039,16 +26041,16 @@ function clubWorksSeason(job, was, now) {
    the role a level up, or the step paid for and, in the close season, built. */
 function clubWorksRed(job, k) {
   const staff = CLUB_STAFF.includes(k), p = staff ? 0 : clubBuildPrice(job, k);
-  return clubRedAhead(staff ? { ...job, staff:{ ...job.staff, [k]:Math.min(3, job.staff[k] + 1) } } : { ...job, funds:job.funds - p, ground:{ ...job.ground, [k]:job.ground[k] + (job.stage === 'close' ? 1 : 0), paid:job.ground.paid + p } });
+  return clubRedAhead(staff ? { ...job, staff:{ ...job.staff, [k]:Math.min(CLUB_TOP, job.staff[k] + 1) } } : { ...job, funds:job.funds - p, ground:{ ...job.ground, [k]:job.ground[k] + (job.stage === 'close' ? 1 : 0), paid:job.ground.paid + p } });
 }
 /* All of it for the screen: { why, money, pay (a season's staff), upkeep, crowd (the next home game's), holds, full, staff:[{ id, level, was, pay, up, down (why
-   not, or ''), more, less (the season's difference), wait (in the season: your games until he can move again) }], ground:[{ id, level, max, price, why, built,
+   not, or ''), more, less (the season's difference), wait (in the season: your games until he can move again), late (it will be the season's end) }], ground:[{ id, level, max, price, why, built,
    site (your games until the work under way is ready), late (it will be the season's end) }] }. was, built: changed this summer, or since your last game. */
 function clubWorks(job) {
   clubDealsReady(job);
   const did = clubWorksDid(job), W = clubUnit(job), pay = n => Math.round(CLUBW.pay[n - 1]*W), left = clubYourGames(job).length - clubGames(job), was = (id, n) => { const h = clubHired(job, id); return job.stage === 'close' ? did.staff[id] : h && h.back ? h.was : n; };
   return { why:clubWorksWhy(job), money:job.funds, pay:Math.round(clubStaffPay(job)), upkeep:Math.round(clubUpkeep(job)), crowd:Math.round(clubTixCrowd(job, clubByNow(job))), holds:clubHolds(job), full:clubFull(job),
-    staff:CLUB_STAFF.map(id => { const n = job.staff[id]; return { id, level:n, was:was(id, n), wait:(clubHired(job, id) || { wait:0 }).wait, pay:pay(n), up:clubStaffWhy(job, id, 1), down:clubStaffWhy(job, id, -1), more:n < 3 ? pay(n + 1) - pay(n) : 0, less:n > 1 ? pay(n) - pay(n - 1) : 0 }; }),
+    staff:CLUB_STAFF.map(id => { const n = job.staff[id]; return { id, level:n, was:was(id, n), wait:(clubHired(job, id) || { wait:0 }).wait, late:(clubHired(job, id) || { wait:0 }).wait > left, pay:pay(n), up:clubStaffWhy(job, id, 1), down:clubStaffWhy(job, id, -1), more:n < CLUB_TOP ? pay(n + 1) - pay(n) : 0, less:n > 1 ? pay(n) - pay(n - 1) : 0 }; }),
     ground:CLUB_GROUND.map(id => ({ id, level:id === 'cap' ? job.ground.cap + 1 : job.ground[id], max:CLUB_TOP, price:clubBuildPrice(job, id), why:clubBuildWhy(job, id), built:did.built.includes(id), site:clubSite(job, id), late:(clubSite(job, id) || CLUBW.build[id]) > left })) };
 }
 /* The money game changes as a season opens (clubMoneyTo): onto Juniors' money the club's own staff and ground are put by; off it they come back, so
@@ -26072,9 +26074,9 @@ function clubWorksTo(job, was, now) {
    the ground the level needs. */
 function clubWorksClean(job, c) {
   const obj = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : null), int = (v, lo, hi, or) => (Number.isFinite(v) ? clamp(Math.round(v), lo, hi) : or), top = CLUBW.holds.length - 1;
-  const staff = S => Object.fromEntries(CLUB_STAFF.map(k => [k, int(obj(S) ? S[k] : null, 1, 3, 1)]));
+  const staff = S => Object.fromEntries(CLUB_STAFF.map(k => [k, c.five === 1 ? int(obj(S) ? S[k] : null, 1, CLUB_TOP, 1) : 2*int(obj(S) ? S[k] : null, 1, 3, 1) - 1]));   // saved with three levels: 1, 3 and 5 are what they were
   const ground = G => { const fit = clubGroundNew(job); if (!obj(G)) return fit; const had = int(G.had, 0, top, fit.had); return { cap:int(G.cap, had, top, had), had, pitch:int(G.pitch, 1, CLUB_TOP, 1), train:int(G.train, 1, CLUB_TOP, 1), med:int(G.med, 1, CLUB_TOP, 1), paid:int(G.paid, 0, CLUBM.most, 0) }; };
-  job.staff = staff(c.staff); job.ground = ground(c.ground);
+  job.five = 1; job.staff = staff(c.staff); job.ground = ground(c.ground);
   if (c.tix === 0 || c.tix === 2) job.tix = c.tix;
   if (c.band === 'simple' && obj(c.keptW)) job.keptW = { staff:staff(c.keptW.staff), ground:ground(c.keptW.ground) };
   if (job.stage !== 'sacked') clubWorksOwn(job, c);
@@ -26089,11 +26091,11 @@ function clubWorksOwn(job, c) {
   const R = [...new Set(Array.isArray(c.ready) ? c.ready : [])].filter(k => CLUB_GROUND.includes(k)); if (R.length) job.ready = R;
   if (job.stage === 'close') return;
   const g = clubGames(job), n = clubYourGames(job).length, whole = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi, top = k => (k === 'cap' ? CLUBW.holds.length - 1 : CLUB_TOP);
-  const H = c.hired && typeof c.hired === 'object' ? CLUB_STAFF.filter(k => { const h = c.hired[k]; return Array.isArray(h) && whole(h[0], 1, 3) && whole(h[1], 0, g) && Math.abs(h[0] - job.staff[k]) === 1; }) : [];
+  const H = c.hired && typeof c.hired === 'object' ? CLUB_STAFF.filter(k => { const h = c.hired[k]; return Array.isArray(h) && whole(h[0], 1, CLUB_TOP) && whole(h[1], 0, g) && Math.abs(h[0] - job.staff[k]) === 1; }) : [];
   if (H.length) job.hired = Object.fromEntries(H.map(k => [k, c.hired[k].slice(0, 2)]));
   const S = (Array.isArray(c.sites) ? c.sites : []).filter((s, i, a) => Array.isArray(s) && CLUB_GROUND.includes(s[0]) && whole(s[1], g + 1, g + CLUBW.build[s[0]]) && job.ground[s[0]] < top(s[0]) && a.findIndex(q => Array.isArray(q) && q[0] === s[0]) === i);
   if (S.length) job.sites = S.map(s => s.slice(0, 2));
-  if (Array.isArray(c.scn) && whole(c.scn[0], 1, n) && whole(c.scn[1], 0, c.scn[0]) && whole(c.scn[2], 0, c.scn[1])) job.scn = c.scn.slice(0, 3);
+  if (Array.isArray(c.scn) && c.scn.length === CLUB_TOP && whole(c.scn[0], 1, n) && c.scn.every((v, i) => !i || whole(v, 0, c.scn[i - 1]))) job.scn = c.scn.slice();
 }
 /* =========================================================
    A club's dilemmas (the owner, 24 Dec 2026: "Build all eight"; docs/head-coach/Club mode plan.md, "Club dilemmas"): before some league games a
@@ -26814,10 +26816,13 @@ function clubSkip(to, stops) {
   // stopped the season after next from starting)
   let free = job.stage === 'close' || job.stage === 'done';
   let steps = 0, seasons = 0, mine = { w:0, d:0, l:0 }, natMine = 0;   // natMine: the nation's Tests played in its window under way
+  let midWas = clubWindow(job) === 'mid';                // the halfway window open already as Automatic was pressed: no second stop for it
   hcHush = true;
   const count = c => { const res = c.res > 0 ? 'w' : c.res < 0 ? 'l' : 'd'; out.tests++; out[res]++; mine[res]++; };
   try {
     for (let guard = 0; guard < 4000 && !out.stop; guard++) {
+      // the halfway transfer window, whoever played the game that opened it: with both jobs a Test week's plays itself (the review: it went by unseen)
+      const midNow = clubWindow(job) === 'mid'; if (to === 'auto' && midNow && !midWas && !clubMarketWhy(job)) { stopAt('window'); break; } midWas = midNow;
       // both jobs (Club 3, src/club-call.js): a Test week's club game plays itself, and the nation's step goes first where it is due
       if (typeof clubLinked === 'function' && clubLinked()) {
         for (const c of clubWeekSweep()) count(c);
@@ -26862,7 +26867,6 @@ function clubSkip(to, stops) {
         if (!card) { stopAt('locked'); break; }
         count(card);
         if (to === 'game' && job.stage !== 'done') { steps++; break; }
-        if (to === 'auto' && clubWindow(job) === 'mid' && !clubMarketWhy(job) && clubGames(job) === clubMidAt(job)[0]) { stopAt('window'); steps++; break; }   // the halfway window has just opened
       } else if (job.stage === 'done') {
         const o = clubOutcome(job), played = mine.w + mine.d + mine.l > 0;
         if (played) {
@@ -50917,12 +50921,12 @@ function mkSide(V, list) {
   const job = clubJob, x = list.find(q => q.id === mkPick), side = $('mk-side');
   if (!x) {
     const red = V.why === 'red' && (mkView === 'bids' ? T_('No bids come while the club is in the red.') : V.free.some(q => !q.why) ? T_('Sign free agents until {0} players are staying.', CLUBM.min) : T_('Nobody can be signed while the club is in the red.'));
-    side.innerHTML = `<div class="mk-help">${mkSaid ? `<p class="mk-said">${esc(mkSaid)}</p>` : ''}<p>${red ? red : mkView === 'bids' ? (list.length ? T_('Other clubs want these players. Say no and nothing changes.') : T_('Other clubs bid for players better than your league.')) : T_('Sign players to make your squad better. Tap one to see them beside your best.')}</p>${mkView !== 'bids' && !red && clubRep(job) > 1 ? `<p>${esc(T_('Reputation') + ' ' + clubRep(job) + '/5. ' + wkRepSay(clubRep(job)))}</p>` : ''}${V.first && mkView !== 'bids' ? `<p>${T_('Only your first free agent can go over the wage limit.')}</p>` : ''}<p>${V.window === 'mid' ? T_('The window shuts after Round {0}.', clubMidRounds(job).shuts) : T_('The window shuts when you start the season.')}</p></div>`;
+    side.innerHTML = `<div class="mk-help">${mkSaid ? `<p class="mk-said">${esc(mkSaid)}</p>` : ''}<p>${red ? red : mkView === 'bids' ? (list.length ? T_('Other clubs want these players. Say no and nothing changes.') : T_('Other clubs bid for players better than your league.')) : T_('Sign players to make your squad better. Tap one to see them beside your best.')}</p>${mkView !== 'bids' && !red && clubListRep(job) > 1 ? `<p>${esc(T_('Reputation') + ' ' + clubListRep(job) + '/5. ' + wkRepSay(clubListRep(job)))}</p>` : ''}${V.first && mkView !== 'bids' ? `<p>${T_('Only your first free agent can go over the wage limit.')}</p>` : ''}<p>${V.window === 'mid' ? T_('The window shuts after Round {0}.', clubMidRounds(job).shuts) : T_('The window shuts when you start the season.')}</p></div>`;
     return;
   }
   const bid = mkView === 'bids', A = mkFresh(x.m), men = mkMen(job, A.pos, A.id), B = men[0] || null, after = clubCoinIn(q => T_('Money After: {0}', q), job.funds + (bid ? x.amount : -x.fee));
   const names = `<div class="mk-vs"><span class="lbl" data-hfit>${B ? (bid ? T_('Next Best##at the same shirt') : T_('Your Best##at the same shirt')) : ''}</span><b data-hfit>${esc(mkName(x))}</b>${B ? `<b data-hfit>${esc(hcName(B))}</b>` : ''}</div>`;
-  const about = bid ? '' : (x.club ? mkClub(job, x.club) + ' · ' : '') + TN_(x.years, 'Contract: {0} Year', 'Contract: {0} Years');
+  const about = bid ? '' : (x.club ? mkClub(job, x.club) + ' · ' : '') + (x.years === 1 && V.window === 'mid' ? T_('Ends This Season##a contract') : TN_(x.years, 'Contract: {0} Year', 'Contract: {0} Years'));
   const left = bid ? (men.length ? T_('Left at No. {0}: {1}', A.pos, men.map(m => hcName(m) + '\u00a0' + hcOverall(m)).join(', ')) : T_('Nobody left at No. {0}.', A.pos)) : men.length ? '' : T_('You have nobody at No. {0}.', A.pos);
   const ends = bid ? clubPairLostLine(job, x.m) : '';   // a partnership it would end, in the place of who is left there (the best of them is named beside him above; nobody is still said): both, and Accept is off the panel
   const go = bid ? (mkArmed ? T_('Tap Again to Accept') : T_('Accept##a bid')) : mkArmed ? T_('Tap Again to Sign') : T_('Sign##a player');
@@ -51286,7 +51290,7 @@ function clubWorksOpen(view = null) {                  // view: 'tix' straight t
 /* What a level does, a line each: [what, at this level]. Figures where there are any, so they read the same in every language. */
 function wkDoes(job, id, n) {
   const i = n - 1, pc = v => (v === 1 ? '–' : (v > 1 ? '+' : '\u2212') + Math.round(Math.abs(v - 1)*100) + '%'), odds = v => (v ? Math.round(v*100) + '%' : '–');
-  if (id === 'sc') return [[T_('Academy a Year'), n === 1 ? '2–3' : '3'], [T_('Their Potential'), T_([K_('Usual##potential'), K_('Better##potential'), K_('Best##potential')][i])], [T_('Potential Stars'), T_([K_('A Guess'), K_('Exact from 21'), K_('Exact')][i])], [T_('Players Listed'), String(CLUBW.shown[i])]];
+  if (id === 'sc') return [[T_('Academy a Year'), CLUBW.academy[i] < 3 ? '2–3' : '3'], [T_('Their Potential'), CLUBW.pot[i] ? '+' + CLUBW.pot[i] : '–'], [T_('Potential Stars'), i === 0 ? T_('A Guess') : i === 4 ? T_('Exact') : T_('Exact from {0}##an age', CLUBW.sure[i])], [T_('Players Listed'), String(CLUBW.shown[i])]];
   if (id === 'md') return [[T_('Knocks'), pc(CLUBW.knock[i])], [T_('Back Fresh after a Knock'), odds(CLUBW.fresh[i])]];
   if (id === 'me') return [[T_('Crowd'), pc(CLUBW.crowd[i])], [T_('Harm from a Bad Talk'), pc(CLUBW.talk[i])]];
   if (id === 'co') return [[T_('Ad Boards'), pc(CLUBW.ads[i])]];
@@ -51333,7 +51337,7 @@ function renderClubWorks() {
     const staff = wkView === 'staff', now = staff ? x.level !== x.was : x.built;
     const note = now ? wkFrom(job) : x.site ? wkReady(x.site, x.late) : x.id === 'cap' && V.full ? T_('Full in a Good Season') : '';
     const cost = staff ? clubCoinIn(q => T_('{0} a Season', q), x.pay) : x.site ? esc(T_('Building##under way')) : x.price ? clubCoin(x.price) : esc(T_('Complete##a building'));
-    return `<li><button class="hy-player mk-row wk-row" data-id="${x.id}" aria-pressed="${wkPick === x.id}"><span class="mk-top"><b class="mk-nm" data-hfit>${T_(WK_NAMES[x.id])}</b>${wkPips(x.level, staff ? 3 : x.max)}</span><span class="mk-at${note ? ' wk-note' : ''}" data-hfit>${note || T_(WK_FOR[x.id])}</span><span class="mk-cost"><span data-fit>${cost}</span></span></button></li>`;
+    return `<li><button class="hy-player mk-row wk-row" data-id="${x.id}" aria-pressed="${wkPick === x.id}"><span class="mk-top"><b class="mk-nm" data-hfit>${T_(WK_NAMES[x.id])}</b>${wkPips(x.level, staff ? CLUB_TOP : x.max)}</span><span class="mk-at${note ? ' wk-note' : ''}" data-hfit>${note || T_(WK_FOR[x.id])}</span><span class="mk-cost"><span data-fit>${cost}</span></span></button></li>`;
   }).join('');
   wkTaps(); wkSide(V, rows.find(x => x.id === wkPick) || rows[0]); wkFit(); wkPut(keep);
 }
@@ -51349,11 +51353,11 @@ function wkTaps() {
 }
 /* The one picked: what it does now and a level up, and the buttons (or, in their place, why not). */
 function wkSide(V, x) {
-  const job = clubJob, staff = wkView === 'staff', max = staff ? 3 : x.max, top = x.level >= max, now = wkDoes(job, x.id, x.level), next = top ? null : wkDoes(job, x.id, x.level + 1), on = !V.why;
+  const job = clubJob, staff = wkView === 'staff', max = staff ? CLUB_TOP : x.max, top = x.level >= max, now = wkDoes(job, x.id, x.level), next = top ? null : wkDoes(job, x.id, x.level + 1), on = !V.why;
   const head = `<div class="wk-line wk-head"><b data-fit="wrap">${T_(WK_NAMES[x.id])}</b><span data-hfit>${T_('Level {0}', x.level)}</span>${next ? `<span class="up" data-hfit>${T_('Level {0}', x.level + 1)}</span>` : ''}</div>`;
   const does = now.map(([k, v], i) => `<div class="wk-line"><span data-fit="wrap">${esc(k)}</span><b data-fit="wrap">${esc(v)}</b>${next ? `<b class="${next[i][1] === v ? '' : 'up'}" data-fit="wrap">${esc(next[i][1])}</b>` : ''}</div>`).join('');
   const why = staff ? (x.up === 'end' && x.down === 'settle' ? 'settle' : x.up) : x.why, risk = on && !why && clubWorksRed(job, x.id), season = job.stage !== 'close';
-  const say = !on ? '' : why === 'settle' ? TN_(x.wait, 'Can change again in {0} game.', 'Can change again in {0} games.') : why === 'busy' ? wkReady(x.site, x.late) : why === 'end' ? T_('Nothing more to add.') : wkWhySay(why);
+  const say = !on ? '' : why === 'settle' ? x.late ? T_('Can change again when the season ends.') : TN_(x.wait, 'Can change again in {0} game.', 'Can change again in {0} games.') : why === 'busy' ? wkReady(x.site, x.late) : why === 'end' ? T_('Nothing more to add.') : wkWhySay(why);
   const under = staff ? `<span>+${clubCoinIn(q => T_('{0} a Season', q), x.more)}</span>` : wkArmed ? `<span>${clubCoinIn(q => T_('Money After: {0}', q), V.money - x.price)}</span>` : `<span>${clubCoin(x.price)}</span>${season && !risk ? ` <span>${esc(wkReady(CLUBW.build[x.id], x.late))}</span>` : ''}`;
   const go = on && !why ? `<button class="btn primary${wkArmed ? ' armed' : ''}" id="wk-go"><span class="mk-go" data-hfit>${staff ? T_('Up to Level {0}', x.level + 1) : wkArmed ? T_('Tap Again to Build') : T_('Build##a step of the ground')}</span><span class="hsub">${under}${risk ? `<b class="mk-risk">${esc(T_('Season Likely to End in the Red'))}</b>` : ''}</span></button>` : say ? `<p class="mk-off${why === 'settle' || why === 'busy' ? ' calm' : ''}">${esc(say)}</p>` : '';   // calm: a wait, nothing wrong
   const down = on && staff && !x.down ? `<button class="btn" id="wk-down"><span class="mk-go" data-hfit>${T_('Down to {0}##a level', x.level - 1)}</span><span class="hsub"><span>\u2212${clubCoin(x.less)}</span></span></button>` : '';

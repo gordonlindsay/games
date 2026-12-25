@@ -437,10 +437,13 @@ function clubSkip(to, stops) {
   // stopped the season after next from starting)
   let free = job.stage === 'close' || job.stage === 'done';
   let steps = 0, seasons = 0, mine = { w:0, d:0, l:0 }, natMine = 0;   // natMine: the nation's Tests played in its window under way
+  let midWas = clubWindow(job) === 'mid';                // the halfway window open already as Automatic was pressed: no second stop for it
   hcHush = true;
   const count = c => { const res = c.res > 0 ? 'w' : c.res < 0 ? 'l' : 'd'; out.tests++; out[res]++; mine[res]++; };
   try {
     for (let guard = 0; guard < 4000 && !out.stop; guard++) {
+      // the halfway transfer window, whoever played the game that opened it: with both jobs a Test week's plays itself (the review: it went by unseen)
+      const midNow = clubWindow(job) === 'mid'; if (to === 'auto' && midNow && !midWas && !clubMarketWhy(job)) { stopAt('window'); break; } midWas = midNow;
       // both jobs (Club 3, src/club-call.js): a Test week's club game plays itself, and the nation's step goes first where it is due
       if (typeof clubLinked === 'function' && clubLinked()) {
         for (const c of clubWeekSweep()) count(c);
@@ -485,7 +488,6 @@ function clubSkip(to, stops) {
         if (!card) { stopAt('locked'); break; }
         count(card);
         if (to === 'game' && job.stage !== 'done') { steps++; break; }
-        if (to === 'auto' && clubWindow(job) === 'mid' && !clubMarketWhy(job) && clubGames(job) === clubMidAt(job)[0]) { stopAt('window'); steps++; break; }   // the halfway window has just opened
       } else if (job.stage === 'done') {
         const o = clubOutcome(job), played = mine.w + mine.d + mine.l > 0;
         if (played) {

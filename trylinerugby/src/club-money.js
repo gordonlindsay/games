@@ -171,9 +171,10 @@ function clubUnit(job, i = clubLevel(job)) {
 /* The crowd for the place before a home game: a fifth more in the top three, a sixth less in the bottom three (in a smaller league,
    its top and bottom quarter). No place yet: the usual. */
 const clubCrowd = (place, size) => { const e = Math.min(3, Math.floor(size/4)); return !place || !e ? 1 : place <= e ? CLUBM.top : place > size - e ? CLUBM.low : 1; };
-/* The wage bill for a season: every player under contract (c above 0), or, at the close season, those staying (renewed at what they ask). */
-function clubBill(job, next = false) {
-  let s = 0;
+/* The wage bill for a season: every player under contract (c above 0), or, at the close season, those staying (renewed at what they ask). One signed
+   at halfway counts, this season, for the games he is here for (clubMidPart); paid: at the full rate, what each game is shared from. */
+function clubBill(job, next = false, paid = false) {
+  let s = paid ? 0 : -clubMidPart(job);
   for (const m of job.pool) {
     if ((m.c | 0) > 0) s += m.w | 0;
     else if (next && m.rn > 0) s += m.ask | 0;
@@ -220,7 +221,7 @@ function clubMoneyGame(job, f) {
     clubBook(job, 'gate', clubShare(CLUBM.gate*W, h, homes.length)*take);
     clubSponsorPay(job, h, homes.length);
   }
-  clubBook(job, 'wages', clubShare(clubBill(job), k, n));
+  clubBook(job, 'wages', clubShare(clubBill(job, false, true), k, n));
   clubBook(job, 'staff', clubShare(clubStaffPay(job), k, n));
   clubBook(job, 'upkeep', clubShare(clubUpkeep(job), k, n));
 }
@@ -357,6 +358,7 @@ function clubExtendWhy(job, m) {
 function clubExtend(id, years) {
   const job = clubJob, m = job && hcMan(job, id);
   if (practice || !m || clubExtendWhy(job, m)) return false;
+  clubBidKeep(job, m);                                 // a bid already made is for the contract he had
   m.w = clubExtendAsk(job, m); m.c = 1 + clamp(years | 0, 1, clubExtendYears(m));
   save();
   return true;
