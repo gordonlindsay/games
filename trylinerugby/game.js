@@ -50850,7 +50850,7 @@ function hcSheetOpen(open = 0) {                       // open: a player to have
   if (!keep) hkListWas = '';
   hzView = 'players'; hzTacNew = null;                 // it opens on the seven, however it was left
   hkNote = keep ? keep.note || null : hzOpenNote(hc, s);   // Back from a player's sheet: the note still up as he was opened, never one put away since
-  hkSheetAt = performance.now(); renderHcSheet(); careerShow('s-coach-sheet'); hzLayout();
+  hkSheetAt = performance.now(); $('hz-homew').textContent = mbarHome(); renderHcSheet(); careerShow('s-coach-sheet'); hzLayout();
   if (!keep) $('hz-blist').scrollTop = 0;               // from its top: a hidden list keeps where it was left, and drawing it there (hzListDraw) moves nothing
   if (!keep && hkNote) hzSay(hkNote.text);
 }
@@ -51318,28 +51318,29 @@ function hzInfoOpen(el) {
 function hzNav(el, dx, dy, cands) {
   const L = $('hz-blist'), rows = hzCards().filter(r => cands.includes(r)), at = rows.indexOf(el), box = L.getBoundingClientRect(), mid = e => { const r = e.getBoundingClientRect(); return r.top + r.height/2; };
   const near = (list, y) => list.reduce((a, c) => (!a || Math.abs(mid(c) - y) < Math.abs(mid(a) - y) ? c : a), null), seen = rows.filter(r => mid(r) > box.top && mid(r) < box.bottom);
-  const inside = sel => cands.filter(c => c.closest(sel)), acts = inside('#hz-acts'), left = inside('.hz-left'), tac = inside('#hz-tac, #hz-plan'), head = inside('.hz-head'), kick = cands.includes($('hz-kick')) ? $('hz-kick') : null;   // away while two are side by side on a short phone
-  const top = ['hz-go', 'hz-x'].map($).find(b => b && cands.includes(b)), names = cands.filter(c => c.classList.contains('hz-who'));
-  if (acts.includes(el)) {                              // the slider and Kick Off
-    if (dx) return navNearest(acts, el, dx, 0) || (dx < 0 && near(left, mid(el))) || el;
-    return dy > 0 ? el : (tac.length ? navOver(tac, el, -1) || tac[tac.length - 1] : seen[seen.length - 1] || rows[rows.length - 1] || top || $('hz-back'));
+  const inside = sel => cands.filter(c => c.closest(sel)), bar = inside('#hz-bar'), acts = inside('#hz-acts'), left = inside('.hz-left'), tac = inside('#hz-tac, #hz-plan'), head = inside('.hz-head'), kick = cands.includes($('hz-kick')) ? $('hz-kick') : null;   // away while two are side by side on a short phone
+  const top = ['hz-go', 'hz-x'].map($).find(b => b && cands.includes(b)), names = cands.filter(c => c.classList.contains('hz-who')), over = navNearest(head, el, 0, -1) || head[head.length - 1] || el;   // over the column and the pitch: the head's buttons
+  if (bar.includes(el)) {                               // the bar, one row: Back, the pages, the slider and Kick Off
+    if (dx) return navNearest(bar, el, dx, 0) || el;
+    if (dy > 0) return el;
+    return acts.includes(el) ? (tac.length ? navOver(tac, el, -1) || tac[tac.length - 1] : seen[seen.length - 1] || rows[rows.length - 1] || top || over) : navOver(left, el, -1) || left[left.length - 1] || over;
   }
   if (tac.includes(el)) {                               // the tactics: along a row, and the choice over or under in the next
     if (dx) return navNearest(tac.filter(c => c.dataset.tac === el.dataset.tac), el, dx, 0) || (dx < 0 && near(left, mid(el))) || el;
-    return navOver(tac, el, dy) || (dy > 0 ? kick || el : navNearest(head, el, 0, -1) || $('hz-back'));
+    return navOver(tac, el, dy) || (dy > 0 ? kick || el : over);
   }
   if (!el.closest('.hz-right')) {
-    const up = head.includes(el), side = up ? head : left;
-    if (dx > 0) return navNearest(side, el, 1, 0) || (up ? el : near(tac, mid(el)) || (el.closest('#hz-view') ? names[0] || seen[0] : names[0] || near(seen, mid(el))) || kick || el);
-    if (dx || !dy) return navNearest(side, el, dx, dy) || el;
-    if (up) return dy < 0 ? el : navNearest([...left, ...tac, ...names, ...seen], el, 0, 1) || navOver([...left, ...tac, ...names, ...seen], el, 1) || left[0] || el;
-    return navNearest(left, el, 0, dy) || navOver(left, el, dy) || (dy > 0 ? kick || el : navNearest(head, el, 0, -1) || navOver(head, el, -1) || $('hz-back'));
+    const up = head.includes(el);
+    if (dx > 0) return navNearest(up ? head : left, el, 1, 0) || (up ? el : near(tac, mid(el)) || names[0] || near(seen, mid(el)) || kick || el);
+    if (dx || !dy) return navNearest(up ? head : left, el, dx, dy) || el;
+    if (up) return dy < 0 ? el : navNearest([...left, ...tac, ...names, ...seen], el, 0, 1) || navOver([...left, ...tac, ...names, ...seen], el, 1) || left[0] || kick || el;
+    return navNearest(left, el, 0, dy) || navOver(left, el, dy) || (dy > 0 ? kick || bar[0] || el : over);
   }
   const across = at < 0 && dx ? navNearest(inside('#hz-panel').filter(c => !rows.includes(c)), el, dx, 0) : null;
   if (dx) return dx > 0 ? across || el : across || near(left, mid(el)) || el;
-  if (at >= 0) return rows[at + dy] || (dy > 0 ? kick || el : top || names[0] || $('hz-back'));
+  if (at >= 0) return rows[at + dy] || (dy > 0 ? kick || el : top || names[0] || over);
   if (dy > 0) return el.classList.contains('hz-who') && $('hz-go') && cands.includes($('hz-go')) ? $('hz-go') : el.classList.contains('hz-who') && names.length > 1 && top ? top : seen[0] || rows[0] || kick || el;
-  return !el.classList.contains('hz-who') && names.length > 1 ? names[el.id === 'hz-x' ? 1 : 0] : $('hz-back');
+  return !el.classList.contains('hz-who') && names.length > 1 ? names[el.id === 'hz-x' ? 1 : 0] : over;
 }
 /* Y or X on a controller: the player sheet of the one under the ring. True when it opened. */
 function hkPadInfo() {
@@ -51464,7 +51465,8 @@ function hzDragEnd() {                                 // the ghost away and not
   });
 }
 $('hz-auto').addEventListener('click', () => hzAuto());   // Pick For Me: held as the sheet comes up only by the screens' one hold (careerTapEarly, src/career-life.js), so a deliberate tap on it straight after Pick Team counts
-$('hz-back').addEventListener('click', e => { if (!careerTapEarly(e, hkSheetAt)) hcHubBack(); });   // held as the sheet comes up: a double tap on a player's sheet's Back never takes the team sheet away too
+for (const id of ['hz-back', 'hz-home']) $(id).addEventListener('click', e => { if (!careerTapEarly(e, hkSheetAt)) hcHubBack(); });   // held as the sheet comes up: a double tap on a player's sheet's Back never takes the team sheet away too
+$('hz-squad').addEventListener('click', e => { if (careerTapEarly(e, hkSheetAt)) return; hzClear(); hcSquadOpen('view'); });
 /* Play, Watch and Instant: locked (the Full Game's past year 1's Championship), the Unlock card, then on. */
 function hcGate(then) {
   if (hcOpen()) return true;

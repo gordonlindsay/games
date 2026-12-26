@@ -1015,10 +1015,11 @@ body:has(#m-pause.cam-preview:not([hidden])) :is(#controls,#b-pause,#banner,.hc,
 #s-coach-sheet,#m-hkey{--fresh:#5fd38a}
 #s-coach-sheet:not([hidden]){display:flex;flex-direction:column}
 #s-coach-sheet .wrap.hz-wrap{flex:1 1 auto;min-height:0;width:100%;max-width:1100px;gap:6px}
-.hz-head.head{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto var(--side);align-items:center;gap:8px}   /* the title and the two shirts over the pitch, the buttons over the column */
+.hz-head.head{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto auto var(--side);align-items:center;gap:8px}   /* the title, the two shirts and the buttons over the pitch, the views over the column */
+.hz-head:has(.hz-view[hidden]){grid-template-columns:minmax(0,1fr) auto auto}   /* Kids: no views */
 .hz-head .hk-headbtns{display:flex;min-width:0;margin:0;justify-content:flex-end}
 #s-coach-sheet .hz-head .btn.cr-headback:not(.hk-keybtn){min-width:52px;padding-inline:6px;font-size:14px}   /* the watched match's three, on this page */
-.hz-head .btn#hz-auto{flex:1 1 auto;min-width:0;white-space:nowrap}
+.hz-head .btn#hz-auto{min-width:0;padding-inline:14px;white-space:nowrap}
 .hz-head > div:first-child{flex:1 1 0;min-width:0}
 .hz-head .eyebrow,.hz-head h2.title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 :root:lang(ja) .hz-head h2.title{overflow:clip visible}   /* a club's name stays in small letters in Japanese, and the box cut the tail of a g */
@@ -4141,7 +4142,8 @@ marker.tc-run path{fill:var(--chalk)}
   .sc-cell b{font-size:15px}
 }
 @media (orientation:landscape) and (max-height:380px){   /* two side by side on a short phone: the slider and Kick Off make way for the list under them, and are back as the two are put away */
-  .hz-right:has(.hz-tray.two) .hz-acts{display:none}
+  #s-coach-sheet:has(.hz-tray.two) .hz-acts{display:none}   /* two side by side have the bar's end of the column as well, and it is theirs till they go */
+  .hz-right:has(.hz-tray.two){position:relative;z-index:6;margin-bottom:calc(-1*var(--mbar) - 2px)}
 }
 @media (orientation:landscape) and (max-height:330px){
   .hz-right .hz-panel{padding-block:4px}
@@ -4490,6 +4492,13 @@ marker.tc-run path{fill:var(--chalk)}
 #hq-back.mb-back > .mb-b{display:block}
 #hq-back.mb-back > span{display:none}
 .hq-to{display:flex;align-items:center;gap:6px}
+/* Team with the bar: the slider and Kick Off stand in it under the column they were in, and the views at the top over the same column */
+#s-coach-sheet.has-bar{--mpad:8px}
+#s-coach-sheet.has-bar > .wrap{padding-bottom:7px}
+#s-coach-sheet .mb-side{padding-left:4px}
+.hz-head.head > .hz-view:not([hidden]){display:grid;gap:0}
+.mb-side > .hz-acts{width:max(224px,calc(32vw - 5px));max-width:352px}
+@media (orientation:landscape) and (max-width:620px){ #s-coach-sheet .hz-head .hz-vs{display:none} }   /* the smallest phone: the title and the round have the shirts' room; both ratings are on Scout */
 /* The Club page: the club at the top, its six tiles in two rows of three over the rest of the screen */
 .cb-wrap{gap:10px}
 .cb-head{align-items:center;flex-wrap:nowrap}
