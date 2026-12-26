@@ -40,11 +40,12 @@
      for a fifth more in the top three and a sixth less in the bottom three, so a stand built early filled no seats, and going up brought no more people
      than the old ground held while wages, staff and upkeep doubled.
      One rule moves it (clubFolGame): after each of your games it goes CLUBW.fol.pace (a tenth) of the way to where your place in the table takes it
-     (clubFolTo): a tenth more people for each place above the board's target, a twentieth fewer for each below, within CLUBW.fol.at. A board that asks for
-     more than mid-table never makes a crowd harder to please than mid-table does, or the best side in the league would lose people by finishing third. So
-     the further above what was asked the faster they come, a run of wins shows within a few home games, a league won brings nearly the most there are, a club
-     that does as it was asked keeps the usual crowd and the small profit it had, and a poor season empties the seats again. In a season's first games it moves less
-     (CLUBW.fol.from): a table says little after one round. It is a share of the level's usual, so a club that goes up takes its people into a league
+     (clubFolTo): a tenth more people for each place above the board's target, a twentieth fewer for each below, within CLUBW.fol.at. In a league of under
+     twelve (CLUBW.fol.size) each place counts for more, or the champions of a league of seven would draw half of what those of a league of fourteen do. A board
+     that asks for more than mid-table never makes a crowd harder to please than mid-table does, or the best side in the league would lose people by finishing
+     third. So the further above what was asked the faster they come, a run of wins shows within a few home games, a league won brings nearly the most there are,
+     a club that does as it was asked keeps the usual crowd and the small profit it had, and a poor season empties the seats again. In a season's first games it
+     moves less (CLUBW.fol.from): a table says little after one round. It is a share of the level's usual, so a club that goes up takes its people into a league
      with bigger crowds: that is when the next step of the ground has somebody waiting to come in.
      Everything about a crowd reads it (clubWant): the tickets, the ticket prices, the ground's picture, the season's forecast. Nothing bought moves it (no
      price, idea, member of staff or step of the ground), so nobody can pay for a crowd; and the sack starts a new club at the usual. A season that books
@@ -66,7 +67,7 @@ const CLUBW = {
   crowd:[1, 1.025, 1.05, 1.075, 1.1], talk:[1, 0.88, 0.75, 0.62, 0.5],           // media: the crowd; what is left of a talk that went wrong
   ads:[1, 1.08, 1.16, 1.27, 1.4],                                 // commercial: the ad boards (a little under its cost with the boards a club starts with, over it once the ground has more)
   usual:[150, 250, 375, 600, 1000, 1600, 2600],        // the usual crowd at each level of the chain
-  fol:{ over:0.1, under:0.05, pace:0.1, from:5, at:[0.8, 1.6] },   // the following: more people for each place above what was asked, and fewer for each below; how far of the way each game takes it, less in a season's first games (from); the least and the most, of the usual crowd
+  fol:{ over:0.1, under:0.05, size:12, pace:0.1, from:5, at:[0.8, 1.6] },   // the following: more people for each place above what was asked, and fewer for each below, a place counting for more in a league of under this many clubs (size); how far of the way each game takes it, less in a season's first games (from); the least and the most, of the usual crowd
   holds:[300, 500, 900, 1700, 3300],                   // what the ground holds, by step
   pitch:[1, 1.03, 1.05, 1.08, 1.1], home:[1, 0.95, 0.9, 0.85, 0.8],   // the pitch: the crowd; the chance of a knock at home
   train:[1, 1.03, 1.05, 1.08, 1.1], fade:[1, 0.9, 0.8, 0.7, 0.6], fitter:[1, 0.97, 0.95, 0.92, 0.9],   // training: growth; what those of 30 and over lose a year; the chance of a knock anywhere
@@ -138,7 +139,7 @@ const clubFull = job => clubWant(job, CLUBM.top) > clubHolds(job) + 0.5;   // to
 const clubFol = job => (clubBooks(job) && job.fol ? job.fol : 1);
 /* Where a place in the table takes it: against the board's target, or against mid-table where the board asks for more than that (t: a target). No target
    (a season not open yet): the usual. */
-const clubFolTo = (job, place, t = job.board && job.board.target) => { const F = CLUBW.fol, up = t ? Math.max(t.place, Math.ceil(job.chain[clubLevel(job)].ids.length/2)) - place : 0; return clamp(1 + up*(up > 0 ? F.over : F.under), ...F.at); };
+const clubFolTo = (job, place, t = job.board && job.board.target) => { const F = CLUBW.fol, n = job.chain[clubLevel(job)].ids.length, up = t ? (Math.max(t.place, Math.ceil(n/2)) - place)*Math.max(1, F.size/n) : 0; return clamp(1 + up*(up > 0 ? F.over : F.under), ...F.at); };
 function clubFolSet(job, v) { v = Math.round(clamp(v, ...CLUBW.fol.at)*1000)/1000; if (v === 1) delete job.fol; else job.fol = v; }
 /* One of your games in the table (clubRecordGame), home or away, whoever played it. */
 function clubFolGame(job) { if (clubBooks(job)) clubFolSet(job, clubFol(job) + CLUBW.fol.pace*Math.min(1, clubGames(job)/CLUBW.fol.from)*(clubFolTo(job, clubPlaceNow(job)) - clubFol(job))); }

@@ -10,8 +10,8 @@
 //   6. the money game: none of it on Minis, Kids or Juniors; the sack, a new club and a new season start clean; Skip Ahead picks nothing
 //   6b. the review of 25 Dec 2026: a manager moved up for the signing and put back, deals signed on Juniors' money, the crowd an idea brings, the games over
 //   7. the save: to the byte at every stage, one from before it, damaged ones
-//   8. a small profit (the owner, 25 Dec 2026): mid-table makes a little, the top three clearly more, the bottom three little or none, and a club that is
-//      looked after does better; the likely figure on the Money screen is near what the season ends with
+//   8. a small profit (the owner, 25 Dec 2026): a club that does about as the board asked makes a little, one that beats it by three places or more clearly more (one big
+//      step a season: the owner, 26 Dec 2026), one that misses it by as much little or none, and a club that is looked after does better; the likely figure on the Money screen is near what the season ends with
 //   9. money never wins: a match reads none of it but the squad's mood
 //  10. the screens, headless, then by touch, a controller and the keyboard at three sizes and in five languages (TRYLINE_PLAYWRIGHT=1; NO_BROWSER=1 skips it)
 // node tools/club-sponsors.mjs       (VERBOSE=1 lists every check)
@@ -162,12 +162,12 @@ const offers = j => C.SLOTS.flatMap(s => C.sponsorOffers(j, s));
       for (let y = 0; y < years && j.stage !== 'sacked'; y++) {
         if (how) for (const x of C.SLOTS) { for (const o of C.sponsorOffers(j, x)) C.haggle(o.id, 1); const val = o => o.v + (o.k === 'win' ? o.b*C.yourGames(j).length/2 : o.k === 'finish' ? o.b*0.7 : 0), L = C.sponsorOffers(j, x).sort((a, b) => val(b) - val(a)); if (L[0]) C.dealSign(L[0].id); }
         let guess = null; while (j.stage === 'tests') { if (how) { const id = ['show', 'barbecue', 'cakes', 'reunion', 'free'].find(x => !C.ideaRest(j, x)); if (id && !C.ideaOn(j)) C.ideaPick(id); for (const x of C.FUNDS) if (!C.fundWait(j, x)) { C.fundGo(x); break; } } if (Object.keys(j.mine).length === C.yourGames(j).length >> 1) guess = C.endGuess(j); H.sim(); }
-        const U = C.unit(j), r = C.outcome(j); n++; if (r.red) red++; C.advance(); if (!j.last) break; if (guess != null) off.push(Math.abs(guess - j.last.end)/U); P[r.place <= 3 ? 'top' : r.place > r.n - 3 ? 'low' : 'mid'].push(net(j.last)/U); if (!y) first.push(net(j.last)/U); if (j.stage !== 'close') break; if (j.offered) C.callNotYet(); C.newSeason(); } }
+        const U = C.unit(j), r = C.outcome(j), asked = j.board.target.place; n++; if (r.red) red++; C.advance(); if (!j.last) break; if (guess != null) off.push(Math.abs(guess - j.last.end)/U); P[asked - r.place >= 3 ? 'top' : r.place - asked >= 3 ? 'low' : 'mid'].push(net(j.last)/U); if (!y) first.push(net(j.last)/U); if (j.stage !== 'close') break; if (j.offered) C.callNotYet(); C.newSeason(); } }
     return { top:avg(P.top), mid:avg(P.mid), low:avg(P.low), red:red/n, off:avg(off), offs:off, first:first.sort((a, b) => a - b), lost:first.filter(v => v < 0).length }; };
-  const idle = run(false), busy = run(true), f = q => `top three ${q.top.toFixed(1)}, middle ${q.mid.toFixed(1)}, bottom three ${q.low.toFixed(1)} W, in the red ${(100*q.red).toFixed(1)}%`;
+  const idle = run(false), busy = run(true), f = q => `beat what was asked by 3 or more ${q.top.toFixed(1)}, within 2 ${q.mid.toFixed(1)}, missed by 3 or more ${q.low.toFixed(1)} W, in the red ${(100*q.red).toFixed(1)}%`;
   console.log(`Club sponsors: a season's profit, hands off: ${f(idle)}`); console.log(`Club sponsors: haggling, ideas and fundraising: ${f(busy)}`);
-  ok(idle.mid > 0.5 && idle.mid < 3.5 && idle.top > idle.mid + 2 && idle.low < 0.6 && idle.red < 0.1, 'hands off: a little at mid-table, clearly more for the top three, about nothing or a loss for the bottom three');
-  ok(busy.mid > idle.mid + 1 && busy.top > idle.top + 1.5 && busy.low > idle.low && busy.mid < 6 && busy.red <= idle.red, 'looked after: clearly better at every place, and the red rarer');
+  ok(idle.mid > 0.5 && idle.mid < 3.5 && idle.top > idle.mid + 2 && idle.low < 0.6 && idle.red < 0.1, 'hands off: a little for a club that does about as it was asked, clearly more for one that beats it by 3 or more, about nothing or a loss for one that misses it by as much');
+  ok(busy.mid > idle.mid + 1 && busy.top > idle.top + 1.5 && busy.low > idle.low && busy.mid < 6 && busy.red <= idle.red, 'looked after: clearly better however the season went, and the red rarer');
   // A first season looked after, over four times the clubs (26 Dec 2026): 9% lose money and half make 4.1 to 4.3 W (800 clubs, before Pick For Me changed and after). Over 56 the
   // middle club came anywhere from 3.2 to 6.5 W, so under 6 failed a sound game now and then; over 224 it is good to 0.45, and under 5.5 catches a season 2 W richer 19 times in 20
   const firsts = [...busy.first, ...(process.env.QUICK ? [] : run(true, Q + 1, 4*Q, 1).first)].sort((a, b) => a - b), lost = firsts.filter(v => v < 0).length, half = firsts[firsts.length >> 1];
@@ -175,9 +175,10 @@ const offers = j => C.SLOTS.flatMap(s => C.sponsorOffers(j, s));
   ok(lost <= 0.15*firsts.length && half < (process.env.QUICK ? 7 : 5.5), `a first season looked after nearly always ends with a small profit (the owner, 25 Dec 2026: "Gentler"): ${lost} of ${firsts.length} lose money, half make ${half.toFixed(1)} W or more`);
   // Hands off, over four times the clubs (26 Dec 2026). Over 56 the average is only good to 0.09 W either way, and its limit, 1.6, stood 0.03 over what it measures (1.57 over
   // 659 seasons, 1.58 over 666 once Pick For Me changed): any change that dealt the results afresh failed it two times in five. Over 224 it is good to 0.04, and 1.7 catches a
-  // guess 0.15 W worse as often as 1.6 did (19 times in 20), and a sound one once in a hundred
+  // guess 0.15 W worse as often as 1.6 did (19 times in 20), and a sound one once in a hundred. With crowds that follow how the club does (26 Dec 2026) more of a season's
+  // money comes from how it goes: 1.74 over 659 seasons, so the limit is 1.9
   const hands = [...idle.offs, ...(process.env.QUICK ? [] : run(false, Q + 1, 4*Q).offs)], off = avg(hands);
-  ok(off < 1.7 && busy.off < 2.4, `the likely figure half way through is within ${off.toFixed(2)} W of how the season ends hands off (${hands.length} seasons), ${busy.off.toFixed(2)} looked after, on average`);
+  ok(off < 1.9 && busy.off < 2.4, `the likely figure half way through is within ${off.toFixed(2)} W of how the season ends hands off (${hands.length} seasons), ${busy.off.toFixed(2)} looked after, on average`);
 }
 
 // 9. money never wins

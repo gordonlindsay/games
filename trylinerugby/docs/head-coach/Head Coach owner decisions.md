@@ -143,7 +143,7 @@ Later on 24 December 2026, the rest of the mechanics borrowed from other managem
 
 After playing several seasons, the same afternoon:
 
-- **Crowds and money:** "they're not filling enough ... they should fill faster for overachievement, and that will drive revenue"; after a promotion or two he was "treading water financially". Beating the board's target should pay for about one big improvement a season, all the way up.
+- **Crowds and money:** "they're not filling enough ... they should fill faster for overachievement, and that will drive revenue"; after a promotion or two he was "treading water financially". Beating the board's target should pay for about one big improvement a season, all the way up. Built as a following: more people for each place above the target, a few fewer for each below, kept from season to season. A mid-table club keeps its small profit, and a badly run one still gets into trouble.
 - **Skip Ahead:** "I could skip forward a number of years very quickly, which was a bit too far". The season plays on by itself, every result shown for a couple of seconds, with pause, speed and stop; it stops for decisions and always at the season's end.
 - **The national call:** never from a lower division. Only once the club is in the top division and has finished in the top four or won a trophy there.
 - **Development:** "was okay". Left as it is.
