@@ -1267,7 +1267,7 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
 .hq-card::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000 42%,#07110dcc 70%,#07110df2);pointer-events:none}
 .hq-hi,.hq-lo{position:absolute;z-index:1;left:6px;right:6px;pointer-events:none}
 .hq-hi{top:4px;display:flex;align-items:flex-start;justify-content:space-between;gap:4px}
-.hq-hi .hk-pot{margin-right:auto;padding:2px 2px 1px;border-radius:3px;background:#07110da6;font-size:10px;line-height:1}
+.hq-hi .hk-pot{margin-right:auto;padding:2px 2px 1px;border-radius:3px;background:#07110da6;font-size:11px;line-height:1}
 .hq-rt{display:flex;flex:none;align-items:center;gap:3px;margin-left:auto;padding:1px 4px 0;border-radius:4px;background:#07110dc7;font:900 19px/1 var(--display);font-variant-numeric:tabular-nums}
 .hq-lo{bottom:4px;display:grid;gap:1px}
 .hq-lo .nm{min-width:0;overflow:clip visible;font:900 16px/1 var(--display);text-transform:uppercase;white-space:nowrap}
@@ -1281,7 +1281,7 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
 .short .hq-lo .nm{font-size:14px}
 .short .hq-card::after{background:linear-gradient(180deg,#0000 24%,#07110dcc 62%,#07110df2)}
 .slim .hq-hi,.slim .hq-lo{left:5px;right:5px}
-.slim .hq-hi .hk-pot{padding-inline:1px;font-size:9px}
+.slim .hq-hi .hk-pot{padding-inline:1px;letter-spacing:-.06em}
 .slim .hq-hi .hk-pot i:not(.on){display:none}
 .slim .hq-rt{padding-inline:3px;font-size:16px}
 .tiny .hq-hi .hk-pot + .hq-rt .hk-form{display:none}   /* a small phone: the stars or the arrow; both are on the panel */
@@ -1296,7 +1296,8 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
 .flat .hq-lo{top:5px;align-content:space-between}
 .flat .hq-ln{max-width:calc(100% - 19px);letter-spacing:-.02em}
 .flat.tiny :is(.hq-hi,.hq-lo){left:4px;right:3px}
-.flat.tiny .hq-ln{letter-spacing:-.075em}
+.flat.tiny .hq-ln{max-width:calc(100% - 16px);letter-spacing:-.075em}
+.flat.tiny .hq-rt{font-size:14px}   /* Wants Out whole beside it at 11px */
 .flat .hq-card::after{background:#07110da8}
 .hq-card.not .sq-face{opacity:.42;filter:grayscale(1)}   /* a nation's, out of the 12: its line says Not Picked too */
 .hq-card.not :is(.nm,.hq-ln){color:var(--chalk-dim)}
