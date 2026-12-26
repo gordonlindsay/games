@@ -27510,7 +27510,7 @@ const CLUB_ASKS = [
   { id:'broken', q:K_('You Promised {0} a Start'), who:'after', after:1, opts:[{ name:K_('Start Next Game'), fx:{ feel:1, owe:2 } }, { name:K_('Say Sorry'), fx:{ feel:0 }, by:{ amb:{ feel:-2 }, hot:{ feel:-2 } } }, { name:K_('No Excuses'), fx:{ mood:1, feel:-3 } }] },
   { id:'armband', q:K_('{0} Lost the Armband'), who:'after', after:1, opts:[{ name:K_('Give It Back'), fx:{ arm:1, feel:2, mood:-1 } }, { name:K_('Explain Why'), fx:{ mood:0, feel:-2 }, by:{ pro:{ feel:0 }, loy:{ feel:-1 } } }] },
   { id:'bid', q:K_('You Turned Down a Bid for {0}'), who:'after', after:1, opts:[{ name:K_('Raise the Wage'), fx:{ raise:1, feel:2 } }, { name:K_('We Need You Here'), fx:{ feel:0 }, by:{ amb:{ feel:-2 }, hot:{ feel:-1 }, loy:{ feel:1 } }, free:1 }] },
-  { id:'paper', q:K_('{0} Moaned to the Paper'), who:'after', after:1, opts:[{ name:K_('Talk It Out'), fx:{ mood:-1, feel:1 } }, { name:K_('Drop for a Game'), fx:{ off:1, mood:1, feel:-1 } }] },
+  { id:'paper', q:K_('{0} Moaned to the Paper'), who:'after', after:1, opts:[{ name:K_('Talk It Out'), fx:{ mood:-1, feel:1 } }, { name:K_('Ban for a Game'), fx:{ off:1, mood:1, feel:-1 } }] },
 ];
 const clubAskOf = id => CLUB_ASKS.find(d => d.id === id) || null;
 const clubAskKind = job => clubMoneyBand(job) === 'none' || !clubBooks(job) || hcKidsOn();   // Kids and Minis: no money, only good results
@@ -27539,13 +27539,16 @@ function clubAskPage(job) {
 const clubAskAhead = (job, r) => clubYourGames(job).map(g => g.r).filter(x => x >= r);
 const clubAskDue = (job, r, kind) => clubAskAhead(job, r)[kind === 1 ? CLUBQ.owe - 1 : 0];
 const clubAskOwes = (job, id) => (job && job.ask && job.ask.y === job.year && job.ask.owe || []).find(o => o.id === id) || null;
+/* Joined this season: signed over the summer, or at halfway (whose first season is put down as the next: clubSignNow). Nobody is in a club's first. */
+const clubAskNew = (job, m) => (m.jn | 0) > job.year || (job.year > 1 && m.jn === job.year && !(m.yr < m.jn));
+const clubAskGrown = (job, id) => !!(job.ask && job.ask.grow && job.ask.grow.y === job.year && job.ask.grow.ids.includes(id));   // helped already this season: no more to gain
 /* Whether a card fits the next game, and who it is about: { who, young } (ids or null), or null when it does not. */
 function clubAskFits(job, d, f, kids) {
   if (kids && !d.kids) return null;
   const s = hcSheet(job), men = s ? s.xi.map(id => hcMan(job, id)).filter(Boolean) : [], home = f.home === f.user, h = clubIdHash(`${job.seed}/${job.year}/${f.round}/${d.id}`);
   if (men.length < HC.xi) return null;
   const best = men.slice().sort((a, b) => hcOverall(b) - hcOverall(a) || a.id - b.id), pay = k => job.funds >= clubAskMoney(job, k), one = (list, by = h) => (list.length ? list[by % list.length] : null), is = (m, n) => (m && (!d.two || n) ? { who:m.id, young:n ? n.id : null } : null);
-  const bench = job.pool.filter(m => !men.includes(m) && !m.knock && (job.squad || []).includes(m.id) && !clubAskOwes(job, m.id)), kid = job.pool.filter(m => m.age <= CLUBQ.young && m.pot > 0 && !men.includes(m)), fresh = men.filter(m => !(m.fit | 0)), ahead = clubAskAhead(job, f.round).length;
+  const bench = job.pool.filter(m => !men.includes(m) && !m.knock && (job.squad || []).includes(m.id) && !clubAskOwes(job, m.id)), kid = job.pool.filter(m => m.age <= CLUBQ.young && m.pot > 0 && !men.includes(m) && !clubAskGrown(job, m.id)), fresh = men.filter(m => !(m.fit | 0)), ahead = clubAskAhead(job, f.round).length;
   if (d.id === 'rest') { const m = best.slice(0, 3).find(x => (x.rs | 0) >= CLUBQ.rest); return m && hcFreeCount(job) > HC.xi + 1 ? { who:m.id, young:null } : null; }
   if (d.id === 'bus' && (home || !pay('bus'))) return null;
   if (d.id === 'bog' && (!home || !pay('bog') || !clubYourGames(job).some(g => g.r > f.round))) return null;   // the season's last game brings no knocks
@@ -27559,10 +27562,10 @@ function clubAskFits(job, d, f, kids) {
     if (d.id === 'start') return ahead < CLUBQ.owe ? null : is(bench.filter(m => m.age > CLUBQ.young && (m.lo | 0) >= CLUBQ.left && clubMoodClaim(job, m, men[m.pos - 1])).sort((a, b) => (a.md | 0) - (b.md | 0) || (b.lo | 0) - (a.lo | 0) || a.id - b.id)[0]);
     if (d.id === 'young') return ahead < CLUBQ.owe || !pay('coach') ? null : is(bench.filter(m => kid.includes(m)).sort((a, b) => hcOverall(b) - hcOverall(a) || a.id - b.id)[0]);
     if (d.id === 'deal') return is(best.slice(0, 4).find(m => m.c === 1 && !clubExtendWhy(job, m)));
-    if (d.id === 'retire') return ahead*3 > clubGames(job)*2 ? null : is(one(job.pool.filter(m => m.age >= CLUBQ.late && (m.st | 0) > 0 && m.form >= 0)), one(kid, h >>> 8));
+    if (d.id === 'retire') return ahead*3 > clubYourGames(job).length*2 ? null : is(one(job.pool.filter(m => m.age >= CLUBQ.late && (m.st | 0) > 0 && m.form >= 0)), one(kid, h >>> 8));
     if (d.id === 'row') { const a = one(fresh), b = one(fresh.filter(m => m !== a), h >>> 8); return is(a, b); }
     if (d.id === 'home') return !pay('family') ? null : is(one(job.pool.filter(m => m.age <= CLUBQ.home && !m.knock && (job.squad || []).includes(m.id) && m.form === 0)));
-    if (d.id === 'settle') return job.year < 2 ? null : is(one(job.pool.filter(m => (m.jn | 0) === job.year && m.age > CLUBQ.young && m.form < 1 && !(m.fit | 0))), one(men.filter(m => m.age >= CLUBQ.senior && (m.jn | 0) < job.year && m.form > -1), h >>> 8));
+    if (d.id === 'settle') return is(one(job.pool.filter(m => clubAskNew(job, m) && m.age > CLUBQ.young && m.form < 1 && !(m.fit | 0))), one(men.filter(m => m.age >= CLUBQ.senior && !clubAskNew(job, m) && m.form > -1), h >>> 8));
     if (d.id === 'conf') return hcFreeCount(job) <= HC.xi + 1 ? null : is(one(fresh.filter(m => m.form < 0 && !clubAskOwes(job, m.id))));
     if (d.id === 'losing') return (job.talk ? job.talk.run | 0 : 0) > -CLUBQ.lose ? null : is(one(fresh.filter(m => m.form < 1)));
     if (d.id === 'prices') return home && clubTix(job) === 2 && pay('free') ? { who:null, young:null } : null;
@@ -27660,8 +27663,12 @@ function clubAskLater(job, id, who) {
 /* A game recorded (hcRecord, after clubMoodGame): the promises it keeps or breaks, and the armband. xi: the ids by shirt; c the captain's; out: who went
    to Wants Out in it. The news it makes: [line, player]. */
 function clubAskGame(job, f, xi, c, out = []) {
-  if (!clubMoodOn(job)) return [];
   const news = [], A = job.ask && job.ask.y === job.year ? job.ask : null, next = clubAskAhead(job, f.round + 1);
+  if (A && A.wait) { A.wait = A.wait.filter(w => !(w.id === 'broken' && xi.includes(w.who))); if (!A.wait.length) delete A.wait; }   // started since: put right, so never asked about
+  if (!clubMoodOn(job)) {                              // Kids switched on for a while: a start there keeps a promise, and one due there waits for the next game
+    if (A && A.owe) { A.owe = A.owe.filter(o => !xi.includes(o.id) && (f.round < o.by || (next.length > 0 && !!(o.by = next[0])))); if (!A.owe.length) delete A.owe; }
+    return [];
+  }
   if (A && A.owe) {
     A.owe = A.owe.filter(o => {
       const m = hcMan(job, o.id); if (!m || xi.includes(o.id)) return false;
@@ -27671,7 +27678,7 @@ function clubAskGame(job, f, xi, c, out = []) {
       const low = clubMoodLow(job, m), v = m.md | 0; clubAskTold(job, m, o.n > 1 ? -3 : -2);
       if (o.n < 2) clubMoodSet(m, Math.max(m.md | 0, Math.min(v, CLUBF.out + 1)), m.lo | 0);   // the first one broken is the warning
       if (!low || o.n > 1) news.push([clubMoodOut(job, m) ? CLUB_NEWS.out : CLUB_NEWS.owed, m]);
-      if (o.n < 2) clubAskLater(job, 'broken', m.id);
+      if (o.n < 2) clubAskLater(job, 'broken', m.id); else if (clubMoodOut(job, m) && !out.includes(m)) out.push(m);
       return false;
     });
     if (!A.owe.length) delete A.owe;
@@ -27686,11 +27693,12 @@ function clubAskGame(job, f, xi, c, out = []) {
 /* Told they retire this summer: they sign nothing more (clubExtendWhy). */
 const clubAskGoing = (job, id) => !!(job.ask && job.ask.last && job.ask.last.y === job.year && job.ask.last.id === id && !job.ask.last.on);
 const clubAskOwed = job => { const f = clubAhead(job), A = job.ask; return f && A && A.y === job.year && A.owe && clubMoodOn(job) ? A.owe.filter(o => o.by <= f.round).map(o => hcMan(job, o.id)).filter(m => m && !m.knock) : []; };
-/* A game that plays itself (Skip Ahead, a club game in a Test week) from a seven you picked: a promise due in it kept there too. */
+/* A game that plays itself (Skip Ahead, a club game in a Test week) from a seven you picked: a promise due in it kept there too, for the one
+   game: whose shirt it was goes in job.away, so hcCarry gives it back, as after a knock. */
 function clubAskSeat(job) {
   const s = job && job.sheet; if (!s || hcKidsOn() || !hcSheetOk(job, s)) return;
   const owed = clubAskOwed(job).filter(m => !s.xi.includes(m.id) && (job.squad || []).includes(m.id)), held = new Set(clubAskOwed(job).map(m => m.id));
-  for (const m of owed) { const i = clubAskShirt(s.xi.map(id => hcMan(job, id)), m, held); if (i < 0) continue; const off = s.xi[i]; s.xi[i] = m.id; held.add(m.id); if (s.c === off) s.c = (hcPickCaptain(s.xi.map(id => hcMan(job, id))) || {}).id; if (s.k === off) s.k = (hcPickKicker(s.xi.map(id => hcMan(job, id))) || {}).id; }
+  for (const m of owed) { const i = clubAskShirt(s.xi.map(id => hcMan(job, id)), m, held); if (i < 0) continue; const off = s.xi[i], was = (job.away || []).find(p => p[1] === off); s.xi[i] = m.id; held.add(m.id); if (was) was[1] = m.id; else job.away = [...(job.away || []), [off, m.id]]; if (s.c === off) s.c = (hcPickCaptain(s.xi.map(id => hcMan(job, id))) || {}).id; if (s.k === off) s.k = (hcPickKicker(s.xi.map(id => hcMan(job, id))) || {}).id; }
 }
 /* The shirt for a player owed a start: their own, or where they are best if another player owed one has it. xi: players by shirt; held: ids not to move. */
 function clubAskShirt(xi, m, held) {
@@ -27957,7 +27965,7 @@ function clubMoodWhy(job, m) {
   const owed = clubAskOwes(job, m.id); if (owed) return T_('Promised a start by Round {0}.', owed.by + 1);   // src/club-ask.js
   if (lo > 1 && (low || (m.md | 0) < 0)) return TN_(lo, 'Left out {0} game running.', 'Left out {0} games running.');
   if (low) return clubCharOf(job, m).id === 'amb' && run <= -CLUBF.run ? T_('Fed up with losing.') : T_('Still sore, but coming round.');
-  if (clubMoodOf(job, m) === 'happy') return lo ? T_('Happy after your talk.') : T_('Enjoying a run in the team.');
+  if (!lo && clubMoodOf(job, m) === 'happy') return T_('Enjoying a run in the team.');
   return T_('Nothing to complain about.');
 }
 /* The save's, put right (cleanClub): anything broken is a mood of nothing. */
@@ -50718,9 +50726,9 @@ const hzKnockSay = hc => (hcIsClub(hc) ? T_('A Knock misses the next game.') : T
 /* A club's players away with the national side this week (clubSquadSync): in the pool, not in the squad. */
 const hzAway = hc => (hcIsClub(hc) ? hc.pool.filter(m => !hc.squad.includes(m.id)) : []);
 const hzCan = (S, m) => hcFree(m) && !S.away.includes(m);
-/* Why someone may not play, in a word (called up, a Knock, given the game off, Spent, Tired), else ''. */
+/* Why someone may not play, in a word (called up, a Knock, given the game off, Spent, Tired), or that a start is owed; else ''. */
 const hzOwed = (S, m) => (hcIsClub(S.hc) && !hkKids() && !S.s.xi.includes(m.id) ? clubAskOwes(S.hc, m.id) : null);   // a start promised and not yet given (src/club-ask.js)
-const hzWhy = (S, m) => (S.away.includes(m) ? T_('Called Up##a club player away with the national side this week') : m.knock ? hkKnock(m) : hzOwed(S, m) ? T_('Start Owed · Round {0}', hzOwed(S, m).by + 1) : !hkKids() && m.fit > 0 ? hkFitWord(m) : S.rested.has(m.id) ? T_('Rested') : '');
+const hzWhy = (S, m) => (S.away.includes(m) ? T_('Called Up##a club player away with the national side this week') : m.knock ? hkKnock(m) : hzOwed(S, m) ? (m.fit > 0 ? hkFitWord(m) + ' · ' + T_('Owed##a start promised to a player') : T_('Owed · Round {0}', hzOwed(S, m).by + 1)) : !hkKids() && m.fit > 0 ? hkFitWord(m) : S.rested.has(m.id) ? T_('Rested') : '');
 /* The bench in order for a shirt: the best rating there first, level ones their own shirt first; whoever cannot come on last. */
 const hzByFit = (men, shirt, can = hcFree) => men.slice().sort((a, b) => can(b) - can(a) || hcRating(b, shirt) - hcRating(a, shirt) || (b.pos === shirt) - (a.pos === shirt) || a.id - b.id);
 /* The panel's list: { key, title, rows:[{ k, m, n }] }. k: 'bench' (nobody shown: by shirt, then rating), 'in' (who could come in at shirt n),
@@ -53486,7 +53494,7 @@ const cdEnding = job => job.pool.filter(m => (job.stage === 'close' ? m.c === 0 
 const cdBest = (a, b) => hcOverall(b) - hcOverall(a) || a.id - b.id;
 const cdMen = job => { const end = new Set(cdEnding(job)); return cdView === 'end' ? [...end].sort(cdBest) : job.pool.slice().sort((a, b) => end.has(b) - end.has(a) || cdBest(a, b)); };
 /* How a contract stands: its seasons left, or what has been chosen for one that has run out. */
-const cdTerm = (job, m) => (m.c === 0 ? (m.rn > 0 ? TN_(m.rn, 'Staying {0} Year', 'Staying {0} Years') : T_('Leaving##a contract')) : m.c === 1 && job.stage !== 'close' ? T_('Ends This Season##a contract') : TN_(m.c, '{0} Year Left', '{0} Years Left'));
+const cdTerm = (job, m) => (m.c > 0 && clubAskGoing(job, m.id) ? T_('Retires This Summer') : m.c === 0 ? (m.rn > 0 ? TN_(m.rn, 'Staying {0} Year', 'Staying {0} Years') : T_('Leaving##a contract')) : m.c === 1 && job.stage !== 'close' ? T_('Ends This Season##a contract') : TN_(m.c, '{0} Year Left', '{0} Years Left'));
 const cdYears = n => TN_(n, '{0} Year', '{0} Years');
 
 function renderClubDeals() {
@@ -53538,7 +53546,7 @@ function cdSide(job) {
     body = (ext === 'no' ? line(T_('Contract'), esc(cdTerm(job, m))) : '') + line(T_('Wage'), clubCoin(m.w));
     const no = ext === 'mood' ? T_('Won’t Sign a New Contract') : ext === 'last' ? T_('Retires This Summer') : T_('Over the Wage Limit');
     if (ext !== 'no') {
-      body += (ext === 'mood' ? '' : line(T_('Asks to Stay'), clubCoin(ask))) + feels;
+      body += (ext === 'mood' || ext === 'last' ? '' : line(T_('Asks to Stay'), clubCoin(ask))) + feels;
       btns += ext ? `<p class="mk-off">${no}</p>` : `<div class="mk-btns dl-more">${[1, 2].filter(y => y <= clubExtendYears(m)).map(y => `<button class="btn" data-add="${y}"><span class="dl-add" data-hfit="11">${TN_(y, 'Add {0} Year', 'Add {0} Years')}</span></button>`).join('')}</div>`;
     }
     btns += why ? `<p class="mk-left" data-fit="wrap">${why === 'squad' ? T_('The squad needs at least {0} players.', CLUBM.min) : why === 'money' ? T_('Not enough money to release.') : ''}</p>` : `<div class="mk-btns"><button class="btn warn" id="dl-rel">${T_('Release##let a player go')}</button></div>`;
@@ -54063,7 +54071,7 @@ function cqPhotos(root) {
 /* What a word does to a player's mood, as they will feel it: [colour, text]. name: said where the card is about someone else too. */
 function cqFeel(job, m, n, name) {
   if (n == null || !m || !clubMoodOn(job)) return null;
-  if (!n) return ['plain', name ? esc(T_('{0} Takes It Well', name)) : T_('Takes It Well')];
+  if (!n || (n > 0 && clubAskFeel(job, m, n) === (m.md | 0))) return ['plain', name ? esc(T_('{0} Takes It Well', name)) : T_('Takes It Well')];
   const step = v => clubMoodStep(Math.max(v, clubMoodFloor(job))), a = step(m.md | 0), b = step(clubAskFeel(job, m, n)), up = n > 0, col = up ? 'up' : 'down';
   if (b === 'out' && a !== 'out') return [col, name ? esc(T_('{0} Wants Out', name)) : T_('Won’t Sign a New Contract')];
   if (b !== a && b !== 'fine') return [col, name ? esc(T_(b === 'happy' ? '{0} Happy' : '{0} Unhappy', name)) : b === 'happy' ? T_('Happy Now') : T_('Unhappy##a player’s mood')];
@@ -54078,7 +54086,7 @@ const cqForm = (m, n, name) => { const v = clamp((m.form | 0) + n, -1, 1); retur
 function cqChips(job, q, o) {
   const fx = clubAskFx(job, o, q.who), d = clubAskOf(q.id), m = q.who == null ? null : hcMan(job, q.who), other = d.two && q.young != null ? hcMan(job, q.young) : null, who = m ? hcName(m) : '', young = q.young == null ? '' : hcName(hcMan(job, q.young)), out = [];
   if (o.free) out.push(['plain', T_('Free##costs nothing')]);
-  if (fx.sign) out.push(['up', TN_(Math.min(fx.sign, clubExtendYears(m)), 'Signed for {0} Year', 'Signed for {0} Years')], ['money', clubCoinIn(v => T_('Wage {0}##a contract', v), clubExtendAsk(job, m))]);
+  if (fx.sign) out.push(['up', TN_(Math.min(fx.sign, clubExtendYears(m)), 'Add {0} Year', 'Add {0} Years')], ['money', clubCoinIn(v => T_('Wage {0}##a contract', v), clubExtendAsk(job, m))]);
   if (fx.raise) out.push(['money', clubCoinIn(v => T_('Wage {0}##a contract', v), clubAskRaise(m))]);
   if (fx.cost) out.push(['money', clubCoinIn(v => T_('Costs {0}##a dilemma', v), clubAskMoney(job, fx.cost))]);
   if (fx.gain) out.push(['money', clubCoinIn(v => T_('Earns {0}##a dilemma', v), clubAskMoney(job, fx.gain))]);
@@ -54107,7 +54115,7 @@ function renderClubAsk() {
   $('cq-face').innerHTML = m ? squadFace(m, me, m.pos) : ''; $('cq-face').hidden = !m; $('cq-opts').style.setProperty('--n', d.opts.length);
   const mood = m ? clubMoodOf(job, m) : '';
   const run = cbRun && cbRun.tests ? TN_(cbRun.tests, '{0} Game', '{0} Games') + ' ' + [cbRun.w, cbRun.d, cbRun.l].join('-') : '';   // in Automatic, how it has gone since it was pressed
-  $('cq-eyebrow').innerHTML = (m ? [esc(hcName(m)), T_(clubCharOf(job, m).name), `<b class="${clubMoodLow(job, m) ? 'low' : ''}">${T_(CLUB_MOODS[mood])}</b>`].join(' · ') : esc(sideName(me) + ' · ' + T_('Before Round {0}', q.r + 1))) + (run ? `<span class="cq-run"> · ${esc(run)}</span>` : '');
+  $('cq-eyebrow').innerHTML = (m ? [esc(hcName(m)), T_(clubCharOf(job, m).name), `<b class="${clubMoodLow(job, m) ? 'low' : ''}">${T_(CLUB_MOODS[mood])}</b>`].join(' · ') : esc(sideName(me) + ' · ' + T_('Before Round {0}', q.r + 1))) + (run ? `<span class="cq-run">${esc(run)}</span>` : '');
   $('cq-q').innerHTML = careerWbr(cqSay(job, q, d.q));
   $('cq-opts').innerHTML = d.opts.map((o, i) => `<button class="btn cr-opt" data-o="${i}">${kids ? dilemmaArt({ id:'club.' + d.id, opts:d.opts }, i) : cqPhoto(d, i, me)}<span class="nm" data-fit>${careerWbr(cqSay(job, q, o.name))}</span><span class="cr-chips">${cqChips(job, q, o).map(([c, t]) => `<span class="cr-chip" style="--k:${CQ_COL[c]}">${t}</span>`).join('')}</span></button>`).join('');
   s.classList.toggle('cq-three', d.opts.length > 2); if (m) squadFaces($('cq-face')); if (!kids) cqPhotos(s);
@@ -54937,7 +54945,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     W:CLUBW, STAFF:CLUB_STAFF, GROUND:CLUB_GROUND, works:clubWorks, worksWhy:clubWorksWhy, worksNew:clubWorksNew, worksRed:clubWorksRed, staffMove:clubStaffMove, staffWhy:clubStaffWhy, staffPay:clubStaffPay, build:clubBuild, buildWhy:clubBuildWhy, buildPrice:clubBuildPrice, groundNew:clubGroundNew,
     upkeep:clubUpkeep, holds:clubHolds, gate:clubGate, full:clubFull, boardsNow:clubBoardsNow, usualCrowd:clubUsualCrowd, care:clubCare, train:clubTrain, fade:clubFade, talkSoft:clubTalkSoft, rep:clubRep, scout:clubScout, scoutSure:clubScoutSure, shown:clubMarketShown, lv:clubLv,   // staff and the ground (src/club-works.js; Club 6)
     F:CLUBF, CHARS:CLUB_CHARS, MOODS:CLUB_MOODS, charOf:clubCharOf, moodOf:clubMoodOf, moodGame:clubMoodGame, moodClaim:clubMoodClaim, moodTeam:clubMoodTeam, moodWhy:clubMoodWhy, moodSummer:clubMoodSummer, moodClose:clubMoodClose, moodClean:clubMoodClean,
-    tickets:clubTickets, tixSet:clubTixSet, tixTake:clubTixTake, tixCrowd:clubTixCrowd, tixMood:clubTixMood, tixLift:clubTixLift, P:CLUBP, pairStarts:clubPairStarts, pairStep:clubPairStep, pairMood:clubPairMood, pairGame:clubPairGame, pairLost:clubPairLost, pairSay:clubPairLostSay, pairClean:clubPairClean, askNow:clubAskNow, askPick:clubAskPick, askOpen:clubAskOpen, askTap:cqPick, askRounds:clubAskRounds, askFits:clubAskFits, askMoney:clubAskMoney, askMood:clubAskMood, askStam:clubAskStam, askBog:clubAskBog, askOff:clubAskOff, askGrow:clubAskGrow, askClean:clubAskClean, askChips:cqChips, askOrder:clubAskOrder, moodLow:clubMoodLow, askFx:clubAskFx, askFeel:clubAskFeel, askPage:clubAskPage, askOwes:clubAskOwes, ASKS:CLUB_ASKS, Q:CLUBQ, tixPick:wkTix, tixOpen:() => { const r = clubWorksOpen('tix'); wkTab('tix'); return r; },   // ticket prices (src/club-works.js)
+    tickets:clubTickets, tixSet:clubTixSet, tixTake:clubTixTake, tixCrowd:clubTixCrowd, tixMood:clubTixMood, tixLift:clubTixLift, P:CLUBP, pairStarts:clubPairStarts, pairStep:clubPairStep, pairMood:clubPairMood, pairGame:clubPairGame, pairLost:clubPairLost, pairSay:clubPairLostSay, pairClean:clubPairClean, askNow:clubAskNow, askPick:clubAskPick, askOpen:clubAskOpen, askTap:cqPick, askRounds:clubAskRounds, askFits:clubAskFits, askMoney:clubAskMoney, askMood:clubAskMood, askStam:clubAskStam, askBog:clubAskBog, askOff:clubAskOff, askGrow:clubAskGrow, askClean:clubAskClean, askChips:cqChips, askOrder:clubAskOrder, moodLow:clubMoodLow, askFx:clubAskFx, askFeel:clubAskFeel, askSeat:clubAskSeat, askFits:clubAskFits, askPage:clubAskPage, askOwes:clubAskOwes, ASKS:CLUB_ASKS, Q:CLUBQ, tixPick:wkTix, tixOpen:() => { const r = clubWorksOpen('tix'); wkTab('tix'); return r; },   // ticket prices (src/club-works.js)
     worksOpen:clubWorksOpen, worksTab:wkTab, worksPick:wkPickTap, worksUp:wkUp, worksDown:wkDown, worksBuild:wkBuild, groundArt:clubGroundArt, cabinetArt:clubCabinetArt, worksArt:wkArt, worksState:() => ({ tab:wkView, pick:wkPick, armed:wkArmed }),   // its screen (src/ui-club-works.js)
     moneyOpen:clubMoneyOpen, moneyShow:clubMoneyShow, crowd:clubCrowd, extend:clubExtend, extendWhy:clubExtendWhy, extendAsk:clubExtendAsk, extendYears:clubExtendYears,
     dealsOpen:clubDealsOpen, dealsPick:cdPickTap, dealsTab:cdTab, dealsRenew:cdRenew, dealsExtend:cdExtend, dealsRelease:cdRelease, dealsUndo:cdUndoGo, dealsAsk:cdAskGo, dealsKeep:cdKeep, dealsState:() => ({ view:cdView, pick:cdPick, ask:cdAsk, undo:!!cdUndo, said:cdSaid, no:cdNo }),   // contracts (src/ui-club-deals.js)

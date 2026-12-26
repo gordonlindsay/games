@@ -38,7 +38,7 @@ function cqPhotos(root) {
 /* What a word does to a player's mood, as they will feel it: [colour, text]. name: said where the card is about someone else too. */
 function cqFeel(job, m, n, name) {
   if (n == null || !m || !clubMoodOn(job)) return null;
-  if (!n) return ['plain', name ? esc(T_('{0} Takes It Well', name)) : T_('Takes It Well')];
+  if (!n || (n > 0 && clubAskFeel(job, m, n) === (m.md | 0))) return ['plain', name ? esc(T_('{0} Takes It Well', name)) : T_('Takes It Well')];
   const step = v => clubMoodStep(Math.max(v, clubMoodFloor(job))), a = step(m.md | 0), b = step(clubAskFeel(job, m, n)), up = n > 0, col = up ? 'up' : 'down';
   if (b === 'out' && a !== 'out') return [col, name ? esc(T_('{0} Wants Out', name)) : T_('Won’t Sign a New Contract')];
   if (b !== a && b !== 'fine') return [col, name ? esc(T_(b === 'happy' ? '{0} Happy' : '{0} Unhappy', name)) : b === 'happy' ? T_('Happy Now') : T_('Unhappy##a player’s mood')];
@@ -53,7 +53,7 @@ const cqForm = (m, n, name) => { const v = clamp((m.form | 0) + n, -1, 1); retur
 function cqChips(job, q, o) {
   const fx = clubAskFx(job, o, q.who), d = clubAskOf(q.id), m = q.who == null ? null : hcMan(job, q.who), other = d.two && q.young != null ? hcMan(job, q.young) : null, who = m ? hcName(m) : '', young = q.young == null ? '' : hcName(hcMan(job, q.young)), out = [];
   if (o.free) out.push(['plain', T_('Free##costs nothing')]);
-  if (fx.sign) out.push(['up', TN_(Math.min(fx.sign, clubExtendYears(m)), 'Signed for {0} Year', 'Signed for {0} Years')], ['money', clubCoinIn(v => T_('Wage {0}##a contract', v), clubExtendAsk(job, m))]);
+  if (fx.sign) out.push(['up', TN_(Math.min(fx.sign, clubExtendYears(m)), 'Add {0} Year', 'Add {0} Years')], ['money', clubCoinIn(v => T_('Wage {0}##a contract', v), clubExtendAsk(job, m))]);
   if (fx.raise) out.push(['money', clubCoinIn(v => T_('Wage {0}##a contract', v), clubAskRaise(m))]);
   if (fx.cost) out.push(['money', clubCoinIn(v => T_('Costs {0}##a dilemma', v), clubAskMoney(job, fx.cost))]);
   if (fx.gain) out.push(['money', clubCoinIn(v => T_('Earns {0}##a dilemma', v), clubAskMoney(job, fx.gain))]);
@@ -82,7 +82,7 @@ function renderClubAsk() {
   $('cq-face').innerHTML = m ? squadFace(m, me, m.pos) : ''; $('cq-face').hidden = !m; $('cq-opts').style.setProperty('--n', d.opts.length);
   const mood = m ? clubMoodOf(job, m) : '';
   const run = cbRun && cbRun.tests ? TN_(cbRun.tests, '{0} Game', '{0} Games') + ' ' + [cbRun.w, cbRun.d, cbRun.l].join('-') : '';   // in Automatic, how it has gone since it was pressed
-  $('cq-eyebrow').innerHTML = (m ? [esc(hcName(m)), T_(clubCharOf(job, m).name), `<b class="${clubMoodLow(job, m) ? 'low' : ''}">${T_(CLUB_MOODS[mood])}</b>`].join(' · ') : esc(sideName(me) + ' · ' + T_('Before Round {0}', q.r + 1))) + (run ? `<span class="cq-run"> · ${esc(run)}</span>` : '');
+  $('cq-eyebrow').innerHTML = (m ? [esc(hcName(m)), T_(clubCharOf(job, m).name), `<b class="${clubMoodLow(job, m) ? 'low' : ''}">${T_(CLUB_MOODS[mood])}</b>`].join(' · ') : esc(sideName(me) + ' · ' + T_('Before Round {0}', q.r + 1))) + (run ? `<span class="cq-run">${esc(run)}</span>` : '');
   $('cq-q').innerHTML = careerWbr(cqSay(job, q, d.q));
   $('cq-opts').innerHTML = d.opts.map((o, i) => `<button class="btn cr-opt" data-o="${i}">${kids ? dilemmaArt({ id:'club.' + d.id, opts:d.opts }, i) : cqPhoto(d, i, me)}<span class="nm" data-fit>${careerWbr(cqSay(job, q, o.name))}</span><span class="cr-chips">${cqChips(job, q, o).map(([c, t]) => `<span class="cr-chip" style="--k:${CQ_COL[c]}">${t}</span>`).join('')}</span></button>`).join('');
   s.classList.toggle('cq-three', d.opts.length > 2); if (m) squadFaces($('cq-face')); if (!kids) cqPhotos(s);

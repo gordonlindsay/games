@@ -914,7 +914,8 @@ body:has(#m-pause.cam-preview:not([hidden])) :is(#controls,#b-pause,#banner,.hc,
 .cq-eyebrow b{font-weight:inherit;color:var(--chalk)}
 .cq-eyebrow b.low{color:var(--alert)}
 .cq-run{white-space:nowrap}
-@media (max-width:720px){.cq-face:not([hidden]) ~ .cq-eyebrow .cq-run{display:block;text-indent:-1.05em;overflow:hidden}}   /* Automatic's run on a line of its own, its dot off the edge */
+.cq-run::before{content:" · "}
+@media (max-width:720px){.cq-face:not([hidden]) ~ .cq-eyebrow .cq-run{display:block}.cq-face:not([hidden]) ~ .cq-eyebrow .cq-run::before{content:none}}   /* Automatic's run on a line of its own beside a player */
 .cr-opt .cq-photo{object-fit:cover;border-radius:4px;background:rgba(0,0,0,.3)}
 .cq-three .btn.cr-opt{padding:7px}
 #s-club-ask.cq-three .nm{font-size:clamp(16px,5.6vh,24px)}

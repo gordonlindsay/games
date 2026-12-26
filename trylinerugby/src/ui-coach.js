@@ -561,9 +561,9 @@ const hzKnockSay = hc => (hcIsClub(hc) ? T_('A Knock misses the next game.') : T
 /* A club's players away with the national side this week (clubSquadSync): in the pool, not in the squad. */
 const hzAway = hc => (hcIsClub(hc) ? hc.pool.filter(m => !hc.squad.includes(m.id)) : []);
 const hzCan = (S, m) => hcFree(m) && !S.away.includes(m);
-/* Why someone may not play, in a word (called up, a Knock, given the game off, Spent, Tired), else ''. */
+/* Why someone may not play, in a word (called up, a Knock, given the game off, Spent, Tired), or that a start is owed; else ''. */
 const hzOwed = (S, m) => (hcIsClub(S.hc) && !hkKids() && !S.s.xi.includes(m.id) ? clubAskOwes(S.hc, m.id) : null);   // a start promised and not yet given (src/club-ask.js)
-const hzWhy = (S, m) => (S.away.includes(m) ? T_('Called Up##a club player away with the national side this week') : m.knock ? hkKnock(m) : hzOwed(S, m) ? T_('Start Owed · Round {0}', hzOwed(S, m).by + 1) : !hkKids() && m.fit > 0 ? hkFitWord(m) : S.rested.has(m.id) ? T_('Rested') : '');
+const hzWhy = (S, m) => (S.away.includes(m) ? T_('Called Up##a club player away with the national side this week') : m.knock ? hkKnock(m) : hzOwed(S, m) ? (m.fit > 0 ? hkFitWord(m) + ' · ' + T_('Owed##a start promised to a player') : T_('Owed · Round {0}', hzOwed(S, m).by + 1)) : !hkKids() && m.fit > 0 ? hkFitWord(m) : S.rested.has(m.id) ? T_('Rested') : '');
 /* The bench in order for a shirt: the best rating there first, level ones their own shirt first; whoever cannot come on last. */
 const hzByFit = (men, shirt, can = hcFree) => men.slice().sort((a, b) => can(b) - can(a) || hcRating(b, shirt) - hcRating(a, shirt) || (b.pos === shirt) - (a.pos === shirt) || a.id - b.id);
 /* The panel's list: { key, title, rows:[{ k, m, n }] }. k: 'bench' (nobody shown: by shirt, then rating), 'in' (who could come in at shirt n),
