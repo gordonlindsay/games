@@ -12,7 +12,7 @@ const clubTap = (el, at, f) => $(el).addEventListener('click', e => { if (!caree
 /* Manage on the home opens the choice: each job's card with its fixture where one is saved, its lock while it is locked (storeMark). focus:
    the card to land on ('club' or 'nation', the one Back came from). */
 function manageOpen(focus) {
-  hcClubMode = false;
+  hcClubMode = false; cbRun = null;                    // Automatic, waiting on an answer, ends here
   renderManage();
   mgAt = performance.now();
   careerShow('s-manage');
@@ -196,7 +196,7 @@ function clubHubOpen(advanced = false) {
   if (clubLinked() && hcRepair(headCoach)) save();     // both jobs: a window of the nation's dropped on load, drawn again now, as its own hub does (Next did nothing without one)
   hzClear();
   if (clubPaperWaiting(job)) { clubPaperOpen(advanced === true); return; }   // the season's paper, once, before whatever comes next (src/ui-club-history.js)
-  clubWeekSweep();                                     // both jobs: a Test week's club game played since, by itself (Club 3, src/club-call.js)
+  if (clubWeekFirst()) return;                         // both jobs: a Test week's club game still to play, by itself (Club 3), its result first (src/ui-club-call.js)
   if (clubNationDue()) {                               // the nation's step first: its window's end on its own screen, else the hub with its Next
     if (headCoach.stage === 'done') { hcClubMode = false; hkEndAt = performance.now(); renderHcEnd(); careerShow('s-coach-end'); return; }
     clubHubShow();
@@ -287,7 +287,7 @@ function renderClubHub() {
   W.hidden = !open;
   if (open) { W.innerHTML = `<span class="cb-ww">${T_('Transfers')}${bids ? `<b class="mk-n">${bids}</b>` : ''}</span><span class="hsub" data-hfit="10">${esc(mkWhen(job))}</span>`; W.setAttribute('aria-label', [T_('Transfers'), mkWhen(job), ...(bids ? [TN_(bids, '{0} Bid', '{0} Bids##for your players')] : [])].join(', ')); }
   const place = clubGames(job) ? clubPlaceNow(job) : 0, T = place && clubHasMoney(job) && !open ? clubTotals(job) : null;   // with no money the record is among the tiles; an open window's button takes its room, and Table has it
-  const off = f && f.round && !clubFixtures(job, clubYour(job))[f.round - 1].some(p => p.includes(job.id)) ? [T_('No Game in Round {0}', f.round)] : [];   // an odd league's round off passes by itself: said, or Round 1 was followed by Round 3
+  const off = [clubOffSay(job)].filter(Boolean);
   const line = [...(place ? [ordinal(place)] : []), ...(T ? [T_('Won') + ' ' + T.w, ...(T.d ? [T_('Drawn') + ' ' + T.d] : []), T_('Lost') + ' ' + T.l] : []), ...off, ...(clubNextSay(job) ? [clubNextSay(job)] : [])];
   const thin = open && typeof innerWidth === 'number' && innerWidth <= 620;   // the smallest phone with the window's button there: words may go to the next line one by one (Journée 12 contre Graulhet)
   $('cb-line').textContent = line.map(t => (thin ? t : t.replace(/ /g, '\u00a0'))).join(' · '); $('cb-line').hidden = !line.length;   // each part whole on its line
@@ -297,10 +297,17 @@ function renderClubHub() {
 }
 function clubHubShow() { renderClubHub(); careerShow('s-club'); hzFitAll($('s-club')); cbAt = performance.now(); }   // its words sized once it is up: a page not on the screen has no width
 if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => { if (!$('s-club').hidden) hzFitAll($('s-club')); });
-/* What comes next, said under the club's name: its own fixture, or with both jobs the nation's step where that is first (src/club-call.js). */
-function clubNextSay(job) {
-  if (clubNationDue()) return T_('Next: {0}', sideName(hkMe(headCoach)) + ', ' + (headCoach.stage === 'squad' ? T_('Squad Day') : hcFix(headCoach)));
-  return clubAhead(job) ? T_('Next: {0}', clubFix(job)) : '';
+/* What comes next: the club's own fixture, or with both jobs the nation's step where that is first (src/club-call.js). { say, f (its fixture; null: Squad Day) }, or null with
+   nothing left to play. Said under the club's name (clubNextSay), and along the foot of a season playing on by itself (hxNext, src/ui-coach-run.js). */
+function clubNextUp(job) {
+  if (!clubNationDue()) { const f = clubAhead(job); return f ? { say:clubFix(job), f } : null; }
+  const squad = headCoach.stage === 'squad'; return { say:sideName(hkMe(headCoach)) + ', ' + (squad ? T_('Squad Day') : hcFix(headCoach)), f:squad ? null : hcAhead(headCoach) };
+}
+function clubNextSay(job) { const N = clubNextUp(job); return N ? T_('Next: {0}', N.say) : ''; }
+/* The round an odd league has just left you out of, before your next game or the season's end: it passes by itself, so it is said, or Round 1 was followed by Round 3. '' with none. */
+function clubOffSay(job) {
+  const f = clubAhead(job), fx = clubFixtures(job, clubYour(job)), r = f ? f.round : job.stage === 'done' ? fx.length : 0;
+  return r && !fx[r - 1].some(p => p.includes(job.id)) ? T_('No Game in Round {0}', r) : '';
 }
 const CLUB_MORE = { 'cb-info':() => clubInfoOpen(), 'cb-uw':() => (headCoach ? hcHubOpen() : clubInfoOpen()), 'cb-jnat':() => hcHubOpen() };   // the tiles that are not the club's money or its running
 barTap('cb-play', () => clubNextGo());
@@ -407,29 +414,31 @@ function clubSeasonGo() {
 }
 
 /* ---------- Skip Ahead (Head Coach's screens, a club's choices) ---------- */
-/* Next Game, or Automatic: it plays on to whatever needs you first (clubSkip's 'auto', src/club.js). A dilemma comes up at once, with how it has
-   gone so far over it, and the answer carries it on; its Back ends it. Anything else it stops for, and the season's end, is on the summary. */
-let cbRun = null;                                      // Automatic under way, a dilemma up: what it has played since it was pressed (clubSkip's summaries added up)
+/* Next Game, then its summary; or Automatic, a result at a time (src/ui-coach-run.js) to whatever needs you first (clubSkip's 'auto', src/club.js). A
+   dilemma comes up at once, with how it has gone so far over it, and the answer carries it on; its Back ends it. So do the nation's Squad Day and its window's last
+   screen with both jobs: Announce Squad and Continue carry it on (the review of 26 Dec 2026: from there it was three taps to get the season going again). */
+let cbRun = null;                                      // Automatic waiting on one of those: what it has played since it was pressed (clubSkip's summaries added up). Over once a hub or Manage is up
 function renderClubSkip() {
   const job = clubJob, both = clubLinked(), nat = both && clubNationDue(), hc = nat ? headCoach : job, f = hcAhead(hc);
   $('hf-eyebrow').textContent = hcEyebrow(job);
   const free = !nat && clubHasMoney(job) && !clubSponsorsWhy(job) && CLUB_SLOTS.some(s => !clubSponsorOf(job, s));   // the season's first game takes the choice away (clubSponsorsFill), so it is said before the tap (the owner, 25 Dec 2026: "I wasn't involved in signing anything or anyone")
   $('hf-line').textContent = T_('Pick For Me picks and Instant plays every game.') + (free ? ' ' + T_('A sponsor’s place left free goes to its Steady offer.') : '');
-  hkSkipCards([{ id:'next', to:'game', name:nat ? T_('Next Test') : T_('Next Game##the next league game'), say:!f ? T_('Pick For Me picks the squad and the first Test is played.') : hkSkipNext(f), chips:[] },
-    { id:'auto', to:'auto', name:T_('Automatic##skip ahead'), say:T_('Plays on by itself and stops when it needs you.'), chips:[T_('Dilemmas##what Automatic stops for'), ...(clubHasMoney(job) && mkOpens(job) ? [T_('Transfers')] : []), ...(both ? [T_('Squad Day')] : []), T_('Season’s End##what Automatic stops for')] }], storeClubFree());
+  hkSkipCards([{ id:'next', to:'game', name:nat ? T_('Next Test') : T_('Next Game##the next league game'), say:!f || (nat && hc.stage === 'squad') ? T_('Pick For Me picks the squad and the first Test is played.') : hkSkipNext(f), chips:[] },
+    { id:'auto', to:'auto', name:T_('Automatic##skip ahead'), say:T_('Plays on, one result at a time, until it needs you.'), chips:[T_('Dilemmas##what Automatic stops for'), ...(clubHasMoney(job) && (mkOpens(job) || clubMidCalls(job)) ? [T_('Transfers')] : []), ...(both ? [T_('Squad Day')] : []), T_('Season’s End##what Automatic stops for')] }], storeClubFree());
 }
 /* Automatic's summaries added up, a dilemma answered between them. */
 const clubSkipAdd = (a, b) => (!a ? b : { ...b, from:a.from, tests:a.tests + b.tests, w:a.w + b.w, d:a.d + b.d, l:a.l + b.l, ms:a.ms + b.ms, nat:Object.fromEntries(Object.keys(b.nat).map(k => [k, a.nat[k] + b.nat[k]])),
   ...Object.fromEntries(['seasons', 'trophies', 'debuts', 'retired', 'left', 'signed', 'promoted', 'released'].map(k => [k, a[k].concat(b[k])])), risers:b.risers.length ? b.risers : a.risers });
 function clubSkipGo(to = hkSkip ? hkSkip.to : 'auto') {
   if (!clubOpen()) { cbRun = null; storeOpen({ mode:'unlock', feature:'coach', then:() => clubSkipGo(to), msg:STORE_MSG.club, backTo:'Club' }); return false; }
-  const out = clubSkip(to, Object.fromEntries([...Object.keys(CLUB_STOPS), ...CLUB_NAT_STOPS].map(id => [id, true])));   // every stop on, whatever an older save had switched off
+  hcClubMode = true;                                   // the club's, from the nation's Squad Day or its window's end too
+  const stops = Object.fromEntries([...Object.keys(CLUB_STOPS), ...CLUB_NAT_STOPS].map(id => [id, true]));   // every stop on, whatever an older save had switched off
+  if (to === 'auto') return hcRunGo(clubSkipRun(to, stops));   // a result at a time (src/ui-coach-run.js)
+  const out = clubSkip(to, stops);
   if (!out) { clubHubOpen(); return false; }
-  const all = to === 'auto' ? clubSkipAdd(cbRun, out) : out;
-  if (to === 'auto' && out.stop && out.stop.id === 'ask') { cbRun = all; if (clubAskOpen()) { menuSound('message'); return true; } }
-  cbRun = null; hkSkipped = all; hkSkipAt = performance.now();
+  cbRun = null; hkSkipped = out; hkSkipAt = performance.now();
   hcSkippedShow();
-  if (all.trophies.length) menuSound('applause', 1); else menuSound('message');
+  if (out.trophies.length) menuSound('applause', 1); else menuSound('message');
   return true;
 }
 /* Your last game played this season: who against, and the score, yours first (as the result's screen has it). */
@@ -446,7 +455,7 @@ function renderClubSkipped(names = HK_SKIP_NAMES, beside = false) {   // beside:
   $('hg-eyebrow').textContent = sideName(me) + ' · ' + (from === at ? T_('Season {0}', at) : T_('Season {0} to Season {1}', from, at));
   const why = o.stops.map(x => pressSay(x.line));
   $('hg-line').textContent = why.join(' · '); $('hg-line').hidden = !why.length;
-  $('hg-go').innerHTML = T_('Continue') + (o.stop && o.stop.id === 'window' ? `<span class="hsub">${T_('Transfers')}</span>` : '');
+  const win = hkSkipWindow(); $('hg-go').textContent = win ? T_('Transfers') : T_('Continue'); $('hg-on').hidden = !win; $('hg-body').hidden = win && !o.tests && !(o.nat && o.nat.tests);   // the halfway window: in, or on without it; nothing under it where nothing has been played since Automatic was pressed
   const rows = o.seasons.slice(-HK_SKIP_ROWS).map(s => `<tr><td>${esc(T_('Season {0}', s.year))}</td><td class="cb-lg">${esc(s.league)}</td><td${s.met ? '' : ' class="miss"'}>${ordinal(s.place)}${s.up ? ' ▲' : s.down ? ' ▼' : ''}</td><td>${s.w}-${s.d}-${s.l}</td></tr>`).join('');
   const g1 = o.tests === 1 && !o.seasons.length ? clubLastGame(job) : null;   // Next Game: who it was against and the score, never "1 Game 1-0-0" alone (25 Dec 2026)
   const games = g1 ? `<tr><td data-fit>${esc(T_('v {0}', sideName(clubTeam(job, g1.opp))))}</td><td></td><td>${g1.us > g1.them ? T_('Won') : g1.us < g1.them ? T_('Lost') : T_('Drawn')}</td><td>${g1.us} \u2013 ${g1.them}</td></tr>` : o.tests && !o.seasons.length ? `<tr><td data-fit>${esc(TN_(o.tests, '{0} Game', '{0} Games'))}</td><td></td><td></td><td>${o.w}-${o.d}-${o.l}</td></tr>` : '';

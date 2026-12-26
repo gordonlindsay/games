@@ -678,7 +678,7 @@ window.addEventListener('keydown', e => {
   if (e.key !== 'Escape' || e.defaultPrevented || e.repeat || !hwShown() || (typeof navLayer === 'function' && navLayer() !== $('s-coach-watch'))) return;
   if (hwEscape() && e.preventDefault) e.preventDefault();
 });
-$('hw-pause').addEventListener('click', e => { if (!careerTapEarly(e, hkWatchAt)) hwPauseTap(); });
+$('hw-pause').addEventListener('click', e => { if (!careerTapEarly(e, hkWatchAt)) { hwPauseTap(); tapHold($('hw-pause')); } });   // tapHold (src/career-life.js): it says Resume now, so the second of a quick double tap does not take the first back
 $('hw-speed').addEventListener('click', e => { if (!careerTapEarly(e, hkWatchAt)) hwSpeedTap(); });
 $('hw-finish').addEventListener('click', e => { if (!careerTapEarly(e, hkWatchAt)) hwFinish(); });
 tacDrag($('hw-side'), { since:() => Math.max(hkWatchAt, hkWPanelAt), now:hwTacNow, set:hwTac });

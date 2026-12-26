@@ -3284,7 +3284,7 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
 .hk-row3 .btn{padding-inline:8px;line-height:1.1}
 @media (max-width:420px){ .hf-opts{flex-direction:column} }
 .btn.hf-opt{justify-content:center;gap:10px;min-height:190px;padding:12px}   /* Skip Ahead's two choices, as a dilemma's (.cr-opt): what each does under its name, and what stops Automatic */
-.hf-opt .hf-say{max-width:320px;color:var(--chalk-dim);font:700 15px/1.35 var(--body);white-space:normal}
+.hf-opt .hf-say{max-width:320px;color:var(--chalk-dim);font:700 15px/1.35 var(--body);white-space:normal;text-wrap:balance}
 .hf-opt .cr-chip{--k:var(--chalk-dim)}
 .hg-row{margin:0;min-width:0;font:700 14px/1.3 var(--body);color:var(--chalk)}
 .hg-row .lbl{margin:0 4px 0 0}
@@ -3297,6 +3297,9 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
 .hg-res td:nth-child(3){width:100%}   /* a year a row: its Championship's place, then the Summer Tests' or the World Cup's end, then the year's record */
 .hg-res td.miss{color:#ff8a65}
 .hg-res .hg-one td:first-child{width:100%;text-align:left;color:var(--chalk);white-space:normal}   /* one Test skipped: who, and the score */
+.hg-btns{display:grid;gap:10px}
+#hq-go .hsub{display:inline;margin:0 0 0 12px;vertical-align:middle}   /* beside Announce Squad, not under it: Squad Day has no line to spare at 390 */
+.hg-btns:has(#hg-on:not([hidden])){grid-template-columns:repeat(2,minmax(0,1fr))}   /* stopped for the halfway transfers: Transfers, or Carry On */
 
 .hr-news .hr-left{color:var(--chalk-dim)}
 @media (orientation:landscape) and (max-height:560px){
@@ -4568,6 +4571,140 @@ marker.tc-run path{fill:var(--chalk)}
   .hk-target.cb-tile.cb-big{gap:2px}
   .hk-target.cb-big b,.hk-target.cb-big b:last-child{font-size:21px}
 }
+
+/* ===== Automatic, a result at a time (the owner, 26 Dec 2026: "you should still stop for results ... to be able to see what's going on with the season"; src/ui-coach-run.js) =====
+   The result and your last few on the left, the table round your place on the right, and along the foot, in the bar of Manage's pages (.mbar), Stop Here, what comes next with its line
+   filling, Faster and Pause. The rows slide to their new places; with reduced motion asked for they are simply there. */
+#s-coach-run.has-bar{overflow:hidden auto;padding-bottom:0;padding-inline:max(var(--mpad),var(--sal)) max(var(--mpad),var(--sar))}
+.hx-wrap{gap:10px}
+.hx-wrap .head > div{flex:1 1 0}
+.hx-wrap .eyebrow,.hx-wrap .title{overflow:clip visible;white-space:nowrap}
+#s-coach-run .title{font-size:36px}
+.hx-main{display:grid;flex:1 1 auto;grid-template-columns:minmax(0,1.16fr) minmax(0,1fr);gap:12px;min-height:0;max-height:330px}
+.hx-left{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:8px;min-width:0;min-height:0}
+.hx-card{display:flex;flex-direction:column;justify-content:center;gap:5px;min-width:0;min-height:0;padding:7px 14px;border:1.5px solid var(--rule);border-radius:8px;background:var(--panel)}
+.hx-card:only-child{grid-row:1/-1}   /* the first game: no results under it yet */
+.hx-won{display:flex;align-items:baseline;gap:10px;margin:0;min-width:0}
+.hx-won b{flex:none;font:900 26px/1 var(--display);text-transform:uppercase}
+.hx-card.w .hx-won b{color:var(--flood)}
+.hx-won span{flex:1 1 0;min-width:0;overflow:hidden;color:var(--chalk-dim);font:400 13px/1.3 var(--body);white-space:nowrap}
+.hx-side{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;min-width:0}
+.hx-side .jersey{width:30px;height:30px}
+.hx-side .nm{min-width:0;overflow:clip visible;text-overflow:ellipsis;font:900 26px/1.1 var(--display);text-transform:uppercase;white-space:nowrap}
+.hx-side > b{font:900 34px/1 var(--display);font-variant-numeric:tabular-nums}
+.hx-side.lo .nm,.hx-side.lo > b{color:var(--chalk-dim)}
+.hx-news{display:flex;flex-direction:column;gap:2px;min-width:0}
+.hx-news p{min-height:18px;margin:0;overflow:hidden;font:400 13px/18px var(--body);white-space:nowrap;text-wrap-style:balance}
+.hx-news .hx-matter{color:var(--flood);font-weight:700}
+.hx-news .hx-matter.bad{color:var(--alert)}   /* bad news in the red of a place lost, never the yellow of a win */
+.hx-tight .hx-matter + p{display:none}   /* no room for both lines (hxFit, src/ui-coach-run.js) */
+.hx-past,.hx-tbl ol,.hx-ties{margin:0;padding:0;list-style:none}
+.hx-past{display:grid;gap:4px}
+.hx-past li{display:grid;grid-template-columns:24px minmax(4.7em,auto) minmax(0,1fr) auto;align-items:center;gap:10px;min-height:24px;padding:1px 14px 1px 10px;border-radius:6px;background:var(--panel);color:var(--chalk-dim);font:400 13px/1.2 var(--body)}
+.hx-past .nm,.hx-ties .nm{min-width:0;overflow:hidden;color:var(--chalk);white-space:nowrap}
+.hx-past .nm{text-overflow:ellipsis}   /* a club you named yourself may be 24 letters long; nobody names a nation */
+.hx-main .lb{white-space:nowrap}
+.hx-main .sc{color:var(--chalk);font:900 18px/1 var(--display);font-variant-numeric:tabular-nums;white-space:nowrap}
+.hx-k{display:grid;place-items:center;width:24px;height:20px;border-radius:4px;background:var(--rule);color:#08130e;font:700 13px/1 var(--body)}
+.hx-k.w{background:#5fd38a}
+.hx-k.d{background:var(--chalk-dim)}
+.hx-k.l{background:var(--alert)}
+/* the table round your place: every row the same height, so a row that moved slides by whole rows (--d); a broken line where the places that go up end, and those that go down begin, with a small arrowhead up or down on it, as colour never says a thing alone */
+.hx-side2{display:grid;grid-template-rows:minmax(0,1fr);min-width:0;min-height:0}
+.hx-side2.headed{grid-template-rows:auto minmax(0,1fr);gap:8px}
+.hx-tbl{position:relative;min-width:0;min-height:0;overflow:hidden;border:1.5px solid var(--rule);border-radius:8px;background:var(--panel)}
+.hx-tbl ol{display:grid;grid-template-rows:repeat(var(--n),minmax(0,1fr));height:100%;min-height:100%;max-height:calc(var(--n)*46px)}
+.hx-tbl li{display:grid;grid-template-columns:24px 10px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:0;padding:0 14px 0 10px;border-top:1px solid var(--rule);animation:hx-slide .5s cubic-bezier(.3,.7,.2,1)}
+.hx-tbl li:first-child{border-top-color:transparent}
+.hx-tbl .rk{color:var(--chalk-dim);font:700 14px/1 var(--body);font-variant-numeric:tabular-nums;text-align:center}
+.hx-chip{display:block;width:10px;height:18px;border-radius:2px;background:var(--k);box-shadow:0 0 0 1px rgba(241,238,228,.35)}
+.hx-tbl .nm{display:flex;align-items:center;gap:8px;min-width:0;font:700 14px/1.2 var(--body)}
+.hx-tbl .nm > [data-fit]{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hx-tbl .hk-dl{flex:none;font-size:13px}
+.hx-tbl .pts{font:900 20px/1 var(--display);font-variant-numeric:tabular-nums}
+.hx-tbl .me{position:relative;z-index:1;background:color-mix(in srgb,var(--flood) 13%,var(--panel))}
+.hx-tbl .me .rk{color:var(--flood);font:900 19px/1 var(--display)}
+.hx-tbl li.new{animation-name:hx-come}
+.hx-cut{position:absolute;z-index:2;top:calc(var(--at)*100%);right:0;left:0;height:0;margin-top:-1px;border-top:2px dashed #5fd38a;opacity:.75}
+.hx-cut::before{content:"";position:absolute;bottom:2px;left:2px;border:4px solid transparent;border-bottom:6px solid #5fd38a;border-top:0}
+.hx-cut.down{border-color:var(--alert)}
+.hx-cut.down::before{top:0;bottom:auto;border-top:6px solid var(--alert);border-bottom:0}
+/* a nation's: what its match meant, over a pool, the Summer Tests or a knockout round's results */
+.hx-head{margin:0;padding:7px 14px;overflow:hidden;border:1.5px solid var(--rule);border-radius:8px;background:var(--panel);font:700 14px/1.25 var(--body);white-space:nowrap}
+.hx-head.good{color:var(--flood)}
+.hx-head.bad{color:var(--chalk-dim)}
+.hx-ties{display:grid;grid-auto-rows:minmax(0,1fr);gap:6px;max-height:calc(var(--n)*62px)}
+.hx-ties li{display:grid;grid-template-columns:24px auto minmax(0,1fr) auto;align-items:center;gap:10px;min-height:38px;padding:2px 14px 2px 10px;border:1.5px solid var(--rule);border-radius:8px;background:var(--panel);color:var(--chalk-dim);font:700 14px/1.2 var(--body)}
+.hx-ties.two li{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);padding-inline:12px}
+.hx-ties .h{text-align:right}
+.hx-ties .me{border-color:var(--flood)}
+.hx-ties .hx-k:empty{background:none}
+/* the bar: the buttons keep their size whatever they say, so nothing moves under a finger */
+.hx-foot{align-items:center;gap:8px;padding-left:max(8px,var(--sal))}
+.hx-foot .btn{flex:none;width:auto;min-height:44px;padding:2px 14px;font-size:14px;white-space:nowrap}
+#hx-stop{min-width:96px}
+#hx-fast{min-width:78px}
+.hx-foot .btn.primary{min-width:112px;font-size:19px}
+.hx-next{display:flex;flex:1 1 0;flex-direction:column;justify-content:center;gap:5px;min-width:0;padding:0 10px}
+#hx-next{overflow:hidden;color:var(--chalk-dim);font:400 13px/1.25 var(--body);white-space:nowrap}
+.hx-line{display:block;height:5px;overflow:hidden;border-radius:3px;background:var(--rule-hi)}
+#hx-fill{display:block;height:100%;border-radius:3px;background:var(--flood);transform:scaleX(0);transform-origin:0 50%}
+@keyframes hx-slide{from{transform:translateY(calc(var(--d)*100%))}}
+@keyframes hx-come{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){ .hx-tbl li{animation:none} }
+@media (orientation:landscape) and (max-height:400px){   /* a phone held sideways, an iPhone's home bar under the bar */
+  .hx-wrap{gap:8px}
+  .hx-wrap.wrap{padding-bottom:8px}
+  .hx-left{gap:7px}
+  .hx-card{gap:4px;padding-block:5px}
+  .hx-won b{font-size:24px}
+  .hx-side .jersey{width:28px;height:28px}
+  .hx-side .nm{font-size:25px;line-height:1.05}
+  .hx-side > b{font-size:32px}
+  .hx-news{gap:1px}
+  .hx-news p{min-height:17px;line-height:17px}
+  .hx-past li{min-height:23px}
+}
+@media (orientation:landscape) and (max-height:370px){   /* Safari's short phones, and 320 tall */
+  .hx-wrap{gap:7px}
+  .hx-wrap.wrap{padding-bottom:7px}
+  #s-coach-run.has-bar{padding-top:calc(var(--sat) + 8px)}
+  .hx-wrap .head > div{gap:3px}
+  #s-coach-run .title{font-size:28px}
+  .hx-left{gap:5px}
+  .hx-card{gap:3px;padding-block:5px}
+  .hx-won b{font-size:22px}
+  .hx-side .jersey{width:26px;height:26px}
+  .hx-side .nm{font-size:23px;line-height:1.05}
+  .hx-side > b{font-size:28px}
+  .hx-news .hx-matter + p{display:none}   /* one line: what matters, where something does */
+  .hx-past{gap:3px}
+  .hx-past li{min-height:22px}
+  .hx-ties{gap:5px}
+  .hx-ties li{min-height:32px}
+  .hx-head{padding-block:5px}
+}
+@media (max-width:740px){
+  .hx-main{gap:8px}
+  .hx-card{padding-inline:10px}
+  .hx-past li{gap:7px;padding-inline:8px 10px;font-size:12px}
+  .hx-won span,.hx-news p{font-size:12px}
+  .hx-news p{min-height:16px;padding-block:1px;line-height:14px}   /* a knock on the smallest phone goes on two lines */
+  .hx-tbl li{gap:8px;padding-inline:6px 10px}
+  .hx-tbl .nm{gap:6px;font-size:13px}
+  .hx-ties li,.hx-ties.two li{gap:8px;padding-inline:8px}   /* South Africa v New Zealand, whole at 568 */
+  .hx-ties .lb{font-size:12px}
+  .hx-foot .btn{padding-inline:10px}
+  #hx-stop{min-width:86px}
+  #hx-fast{min-width:70px}
+  .hx-foot .btn.primary{min-width:100px;font-size:18px}
+  .hx-next{padding-inline:4px}
+  #hx-next{font-size:12px}
+}
+@media (orientation:landscape) and (max-width:600px) and (max-height:370px){   /* 568x320 */
+  .hx-card{gap:2px;padding-block:4px}
+}
+
 /* What comes next, in gold at the right of the bar; the bids on the Squad tab; the transfer window at the top of the Club page while it is open */
 .mb-side > .btn.mb-go{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:112px;max-width:190px;padding:2px 14px;font-size:19px;line-height:1}
 .mb-go .mb-w{max-width:100%;overflow:hidden;white-space:nowrap}

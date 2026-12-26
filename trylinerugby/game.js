@@ -12495,7 +12495,7 @@ let practice = null;
    Since 1.12 it goes up by one with every change that goes live, so whoever is testing can say which copy they have (the owner, 26 Dec 2026:
    "Version number is ok"; tools/version.mjs holds a pull request to it). The app's store version (app/package.json, 1.0.0) is the app's, and
    apart from this. */
-const GAME_VERSION = '1.22';
+const GAME_VERSION = '1.23';
 
 /* =========================================================
    Data
@@ -25042,7 +25042,9 @@ function hcSkipEyes(hc) {
    Each window whose end the skip reached having played Tests in it, its w, d and l those Tests (so the windows add up to the skip's own),
    its place, won, met and finish the window's as it ended; its trophies with it. stop: the first of stops, every stop that came at once
    (a close season can see a target missed twice, the captain retiring and a special skill earned together: each is told). */
-function hcSkip(to, stops) {
+function hcSkip(to, stops) { const run = hcSkipRun(to, stops); let r = run.next(); while (!r.done) r = run.next(true); return r.value; }   // all of it at once
+/* The same, a Test at a time (clubSkipRun, src/club.js). */
+function* hcSkipRun(to, stops) {
   const hc = headCoach;
   if (practice || !hc || hc.live || !HC_SKIP_TO.includes(to) || (typeof clubLinked === 'function' && clubLinked())) return null;   // both jobs: the club's Skip Ahead runs them (Club 3)
   hc.skip = hcSkipClean({ to, stops:stops || (hc.skip && hc.skip.stops) });
@@ -25059,9 +25061,10 @@ function hcSkip(to, stops) {
   const fromClose = hc.stage === 'close';
   let steps = 0, years = 0, mine = { w:0, d:0, l:0 };   // mine: this skip's Tests in the window under way
   const eyes = hcSkipEyes(hc);
+  let on1 = true;
   hcHush = true;
   try {
-    for (let guard = 0; guard < 2000 && !out.stop; guard++) {
+    for (let guard = 0; guard < 2000 && !out.stop && on1; guard++) {
       if (hc.stage === 'squad') {
         if (typeof to === 'number' && years >= to) break;
         if (steps && on.world && hc.win === 'world') { stopAt('world'); break; }
@@ -25074,6 +25077,7 @@ function hcSkip(to, stops) {
         const res = card.res > 0 ? 'w' : card.res < 0 ? 'l' : 'd';
         out.tests++; out[res]++; mine[res]++;
         out.one = out.tests === 1 ? { opp:card.sides[1], us:card.us, them:card.them, res:card.res } : null;   // a skip of one Test tells its score
+        hcHush = false; on1 = (yield card) !== false; hcHush = true;
         if (to === 'test' && hc.stage !== 'done') { steps++; break; }   // a Test that ends its window goes on to the window's end, to be counted there
       } else if (hc.stage === 'done') {
         // the window's end: in the summary when this skip played Tests in it, with those Tests, and only then (the Codex review of PR 74,
@@ -28543,6 +28547,9 @@ function clubMood(job) {
   return place > t.place ? 'watching' : 'happy';
 }
 const clubOwn = job => !!(job.made && job.made.id === job.id);   // a club of your own: its board never sacks you
+/* The places that would move your club at a season's end: the first so many go up (none from the top league), the last so many go down. From the lowest
+   league of the chain nobody of yours can (clubSeasonEnd: its last two are swapped for others, never you), though the board minds the last two there. */
+const clubMoves = (job, i = clubYour(job)) => ({ up:i < job.chain.length - 1 ? CLUB.up : 0, down:i > 0 ? CLUB.down : 0 });
 /* Your place in the table after the rounds played so far (every club's games to the last round you have played). */
 function clubPlaceNow(job, i = clubYour(job)) {
   const r = clubLastRound(job);
@@ -28564,7 +28571,7 @@ function clubOutcome(job) {
   job = job || clubJob;
   if (!job || job.stage !== 'done') return null;
   const i = clubYour(job), n = job.chain.length, tbl = clubTable(job, i), place = tbl.findIndex(r => r.id === job.id) + 1, me = tbl[place - 1] || { W:0, D:0, L:0, Pts:0 };
-  const size = tbl.length, top = i === n - 1, up = i < n - 1 && place <= CLUB.up, down = i > 0 && place > size - CLUB.down, low = i === 0 && place > size - CLUB.down;
+  const size = tbl.length, top = i === n - 1, go = clubMoves(job, i), up = place <= go.up, down = place > size - go.down, low = i === 0 && place > size - CLUB.down;
   const t = (job.board && job.board.target) || { id:'stay', place:clubTargetPlace('stay', size) };
   const met = place <= t.place, kids = clubKindBoard(job), own = clubOwn(job), b = job.board || { strikes:0, since:0 };
   const o = { i, place, n:size }, red = !kids && clubRed(job, o), money = clubHasMoney(job) ? clubMoneyEndFunds(job, o) : null;   // the money target (Club 4): the full game only
@@ -28689,7 +28696,7 @@ const clubStar3 = m => !!m && !m.caps && m.age < HC.peak && (clubScoutSure(m) ? 
 /* ---------- Skip Ahead ---------- */
 function clubSkipClean(k) {
   const K = k && typeof k === 'object' && !Array.isArray(k) ? k : {}, S = K.stops && typeof K.stops === 'object' ? K.stops : {};
-  return { to:CLUB_SKIP_TO.includes(K.to) ? K.to : 'auto', stops:Object.fromEntries(Object.keys(CLUB_STOPS).map(id => [id, S[id] !== false])) };
+  return { to:CLUB_SKIP_TO.includes(K.to) ? K.to : 'auto', stops:Object.fromEntries(Object.keys(CLUB_STOPS).map(id => [id, S[id] !== false])), ...(hcIntOf(K.mid, 1, 9999) != null ? { mid:K.mid } : null) };   // mid: the season whose halfway window you have been told of (clubMidTold)
 }
 /* Skip Ahead's switches as its screen shows them: the club's, and with both jobs the nation's own three as its job keeps them. */
 function clubSkipStops(job) {
@@ -28711,20 +28718,39 @@ function clubSkipNation(hc, on, stopAt, stars, eyes, target) {
   if (on.star && starMan) stopAt('star', hcName(starMan));
   if (on.youth && kid) stopAt('u20', hcName(kid));
 }
+/* The halfway window calls you: open, not told of yet, and something to do in it: anything out of the red, and in it a free agent who can be signed to
+   keep 14 (clubSignWhy). Told once Automatic has stopped for it, or Transfers has been opened while it is (clubMidTold, kept with the skip's own choices).
+   So however it was come by, by Stop Here on the very result that opened it, the app closed there, or a game of your own, Automatic stops for it once, and
+   never twice (the review of 26 Dec 2026: only a run that saw it open stopped, and the next one went past it without a word). */
+function clubMidCalls(job) {
+  if (clubWindow(job) !== 'mid' || (job.skip && job.skip.mid === job.year)) return false;
+  const why = clubMarketWhy(job);
+  return !why || (why === 'red' && clubMarketFree(job).some(x => !clubSignWhy(job, x)));
+}
+function clubMidTold(job) {                            // true where that is news
+  if (clubWindow(job) !== 'mid' || (job.skip && job.skip.mid === job.year)) return false;
+  job.skip = { ...clubSkipClean(job.skip), mid:job.year };
+  return true;
+}
 /* Skip Ahead at a club: Instant in bulk to `to` (CLUB_SKIP_TO), the assistant picking every seven (Pick For Me) and running every close
-   season; 'auto' plays on to whatever needs you first and leaves it to you: a dilemma before a game (ask), the halfway transfer window as it opens
-   (window), the nation's Squad Day or a window's last screen with both jobs, or the season's end; stopping at the Full Game's refusal, the board's warning and the sack, and at each stop switched on (with both jobs the nation's own
-   three as well, CLUB_NAT_STOPS, by the rules of its own skip). It never buys, sells, answers a
-   bid or builds, so skipping keeps a club going and never improves it: only a squad under 14 is made up, with the cheapest free agents
+   season; 'auto' plays on to whatever needs you first and leaves it to you: a dilemma before a game (ask), the halfway transfer window, once
+   (window: clubMidCalls), the nation's Squad Day or a window's last screen with both jobs, or the season's end; stopping at the Full Game's
+   refusal, the board's warning and the sack, and at each stop switched on (with both jobs the nation's own three as well, CLUB_NAT_STOPS, by the
+   rules of its own skip). It never buys, sells, answers a bid or builds, so skipping keeps a club going and never improves it: only a squad under
+   14 is made up, with the cheapest free agents
    (signed: their names; clubMarketKeep, src/club-market.js). Saves once a season and at the end. The
    summary, or null when it cannot start (a game under way, practice, no job, a bad `to`):
    { to, from:{ year }, at:{ year, stage }, stop, stops:[{ id, line }], tests, w, d, l, seasons:[{ year, league, place, n, w, d, l, up, down, champion, met }],
      trophies:[{ kind, year, nat }] (nat: the nation's, with both jobs; year is always the season), debuts:[names], retired:[{ s, age, caps, pos }], risers:[{ s, pos, from, to }], ms } */
-function clubSkip(to, stops) {
+function clubSkip(to, stops) { const run = clubSkipRun(to, stops); let r = run.next(); while (!r.done) r = run.next(true); return r.value; }   // all of it at once
+/* The same, a game at a time: each result handed over as it goes into the book (its card, hcLast's shape), and on from there when asked; false ends it, with
+   nothing more played. With both jobs a Test week's club game is played once its Test has been looked at and not with it, so it is never in the book unseen:
+   ended on the Test, it waits, and plays itself as either hub opens, its result first (clubWeekFirst, src/ui-club-call.js; the review of 26 Dec 2026). */
+function* clubSkipRun(to, stops) {
   const job = clubJob;
   if (practice || !job || job.live || !CLUB_SKIP_TO.includes(to) || job.stage === 'sacked') return null;
   const was = hcClubMode; hcClubMode = true;           // the job in use is the club's while it runs (hcSim)
-  job.skip = clubSkipClean({ to, stops:stops || (job.skip && job.skip.stops) });
+  job.skip = clubSkipClean({ ...job.skip, to, stops:stops || (job.skip && job.skip.stops) });
   const eyes = clubLinked() ? hcSkipEyes(headCoach) : null;   // both jobs: the nation's captain and its targets missed
   if (eyes) {
     const N = hcSkipClean(headCoach.skip);
@@ -28742,31 +28768,33 @@ function clubSkip(to, stops) {
   // stopped the season after next from starting)
   let free = job.stage === 'close' || job.stage === 'done';
   let steps = 0, seasons = 0, mine = { w:0, d:0, l:0 }, natMine = 0;   // natMine: the nation's Tests played in its window under way
-  let midWas = clubWindow(job) === 'mid';                // the halfway window open already as Automatic was pressed: no second stop for it
+  let on1 = true;                                        // asked to go on
+  const show = function* (c) { hcHush = false; hcClubMode = was; on1 = (yield c) !== false; hcHush = true; hcClubMode = true; };   // the game's own state back while the result is looked at
   hcHush = true;
   const count = c => { const res = c.res > 0 ? 'w' : c.res < 0 ? 'l' : 'd'; out.tests++; out[res]++; mine[res]++; };
+  const week = function* () { for (let c; on1 && (c = clubWeekSweep(1)[0]);) { count(c); job.sheet = null; delete job.away; yield* show(c); } };   // both jobs: a Test week's club game plays itself, and Pick For Me's from here on
   try {
-    for (let guard = 0; guard < 4000 && !out.stop; guard++) {
+    for (let guard = 0; guard < 4000 && !out.stop && on1; guard++) {
+      // both jobs (Club 3, src/club-call.js): a Test week's club game still to play, before anything else
+      yield* week(); if (!on1) break;
       // the halfway transfer window, whoever played the game that opened it: with both jobs a Test week's plays itself (the review: it went by unseen)
-      const midNow = clubWindow(job) === 'mid'; if (to === 'auto' && midNow && !midWas && !clubMarketWhy(job)) { stopAt('window'); break; } midWas = midNow;
-      // both jobs (Club 3, src/club-call.js): a Test week's club game plays itself, and the nation's step goes first where it is due
+      if (to === 'auto' && clubMidCalls(job)) { clubMidTold(job); stopAt('window'); break; }
+      // and the nation's step goes first where it is due
       if (typeof clubLinked === 'function' && clubLinked()) {
-        for (const c of clubWeekSweep()) count(c);
         if (clubNationDue()) {
           const hc = headCoach;
           hcClubMode = false;
           try {
             if (hc.stage === 'squad') {
-              if (steps && on.world && hc.win === 'world') { stopAt('world'); break; }
-              if (steps && to === 'auto') { stopAt('squad'); break; }
+              if ((steps || to === 'auto') && on.world && hc.win === 'world') { stopAt('world'); break; }
+              if (to === 'auto') { stopAt('squad'); break; }   // pressed on Squad Day too: the card says it stops for it (the review of 26 Dec 2026: Pick For Me's squad played, never seen)
               if (!hcAnnounce(hcSquadPick(hc))) { stopAt('locked'); break; }
             } else if (hc.stage === 'tests') {
               eyes.test();
               const card = hcSim(); hc.sheet = null;   // Pick For Me from here on, as the nation's own skip (hcSkip)
-              const wk = clubWeekSweep(); if (wk.length) { job.sheet = null; delete job.away; }
               if (!card) { stopAt('locked'); break; }
               const res = card.res > 0 ? 'w' : card.res < 0 ? 'l' : 'd'; out.nat.tests++; out.nat[res]++; natMine++;
-              for (const c of wk) count(c);
+              yield* show(card); yield* week();        // its week's club game, once it has been seen
               if (to === 'game' && hc.stage !== 'done') { steps++; break; }   // a Test that ends its window goes on to the window's end, to be counted there, as the nation's own skip
             } else if (hc.stage === 'done') {
               // what the window won, as the nation's own skip lists it (hcSkip): only one this skip played Tests in (the review of Club 3:
@@ -28791,7 +28819,7 @@ function clubSkip(to, stops) {
         clubAskSeat(job); const card = hcSim();
         job.sheet = null; delete job.away;             // Pick For Me picks every seven a skip plays after its first, as the nation's (hcSkip): a seven of your own carries only game by game
         if (!card) { stopAt('locked'); break; }
-        count(card);
+        count(card); yield* show(card);
         if (to === 'game' && job.stage !== 'done') { steps++; break; }
       } else if (job.stage === 'done') {
         const o = clubOutcome(job), played = mine.w + mine.d + mine.l > 0;
@@ -28800,7 +28828,7 @@ function clubSkip(to, stops) {
           if (o.champion) out.trophies.push({ kind:'league', year:o.year });
         }
         mine = { w:0, d:0, l:0 };
-        if ((to === 'game' || to === 'auto' || to === 'season') && steps) break;   // stopped on the season's end screen, its verdict to see
+        if (to === 'auto' || ((to === 'game' || to === 'season') && steps)) break;   // stopped on the season's end screen, its verdict to see: Automatic never goes past one unseen, wherever it is pressed
         if (!clubAdvance()) { stopAt('locked'); break; }
         clubHistRead(job);                             // the summary tells the seasons a skip plays, not the paper
         if (o.verdict === 'sack') { stopAt('sack'); break; }
@@ -29057,14 +29085,14 @@ function clubSeasonReady(job = clubJob) {
   return S >= job.year || (headCoach.stage === 'close' && S === job.year - 1);
 }
 /* A Test week's club games, each played by itself from your plan (Instant, no bonus), the card on screen kept as it was and told of them
-   (week: the score as a line). The cards, or none. */
-function clubWeekSweep() {
+   (week: the score as a line). The cards, or none. most: how many of them (one, where each is to be seen: clubWeekFirst, and Automatic). */
+function clubWeekSweep(most = CLUB_CALL.tests) {
   const job = clubJob, cards = [];
   if (practice || !clubLinked() || job.live) return cards;
   const keep = hcLast, hush = hcHush;
   clubAutoOn = true; hcHush = true;
   try {
-    for (let g = 0; g < CLUB_CALL.tests && clubWeekAuto(job); g++) { clubAskSeat(job); const c = hcSim('instant', job); if (!c) break; cards.push(c); }
+    for (let g = 0; g < most && clubWeekAuto(job); g++) { clubAskSeat(job); const c = hcSim('instant', job); if (!c) break; cards.push(c); }
   } finally { clubAutoOn = false; hcHush = hush; hcLast = keep; }
   if (cards.length) {
     if (keep && keep.kind !== 'club') { const c = cards[cards.length - 1]; keep.week = clubWeekLine(c); keep.weekOf = { opp:c.sides[1].id, home:!!c.home, us:c.us, them:c.them }; }   // weekOf: the same with no words in it, for a card kept until it is seen (hcLeftKeep)
@@ -41257,6 +41285,7 @@ $('pz-cam-back').addEventListener('click', () => {
 });
 function pause() {
   if (typeof hcWatchHold === 'function' && hcWatchHold()) return;   // Head Coach's Watch has its own Pause, and stops by it (src/ui-coach-watch.js)
+  if (typeof hcRunHold === 'function' && hcRunHold()) return;   // and so has a season playing on, a result at a time (src/ui-coach-run.js)
   if (demoOn()) { demoStop(); return; }                    // Watch How has no pause card: a hidden app, a lost focus or a turned phone ends it on the ready card, so nothing can stay held or paused
   if (practice && (practice.done || practice.ready)) return;
   if (!playing() || M.over || M.phase === 'break' || M.skip || ptUp) return;   // ptUp: its Tactics card is up, so it is paused already (src/ui-coach-tactics.js)
@@ -50341,6 +50370,20 @@ function tapUp(el) {                                 // and what it is in: a ste
    Player's team screen: Pick Farnham, then Pick Wimbledon, then Kick Off, all one button, so three quick taps picked both sides and kicked
    off before the second player chose. Such a button is held as a screen that has just come up is (pickGo, src/ui-menus.js). */
 function tapHold(el) { const mark = el && tapMark(); if (mark) tapShown.set(el, mark); }
+/* A screen that comes up by itself (a season playing on: a dilemma, the season's end) has no press behind it, but a finger may be on its way to a button of
+   the one before, or resting on it. Every press on it is held for TAP_SELF, and one that began before it came up for good. Called once it is up.
+   near: it was brought up by a press (the run's Stop Here), and only what lands where that did is held so long: its own Back is there. */
+const TAP_SELF = 900;
+function tapSelf(el, near) {
+  const now = performance.now(), pad = typeof navPressing !== 'undefined' && navPressing;
+  if (el) tapShown.set(el, { at:now, seen:now + TAP_SELF - CAREER_PICK_HOLD, from:near && tapDown && !pad ? { x:tapDown.x, y:tapDown.y } : null, self:true });
+}
+/* Escape is neither a pointer's press nor a controller's, so the rule for clicks (below) lets it by, as it does Enter; but Enter has nothing to press on a screen just up,
+   and Escape has its Back. Meant to pause the run, it left what had come up for Manage (the review of 26 Dec 2026). So it waits out the same hold. */
+if (window.addEventListener) window.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || ![...tapShown].some(([el, m]) => m.self && !el.hidden && performance.now() - m.at < TAP_SELF)) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+}, true);
 { const H = typeof HTMLElement === 'function' && Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'hidden');
   if (H && H.set && typeof document !== 'undefined' && document.querySelectorAll)   // each one's hidden, as the browser has it, and tapUp the moment it goes false
     for (const el of document.querySelectorAll(TAP_LAYERS)) Object.defineProperty(el, 'hidden', { configurable:true, get() { return H.get.call(this); }, set(v) {
@@ -50377,7 +50420,7 @@ document.addEventListener('click', e => {           // after the window's count 
   if (!m) return;
   const pad = typeof navPressing !== 'undefined' && navPressing;
   if (!pad && m.from && tapDown && careerDownAt > m.at && Math.hypot(tapDown.x - m.from.x, tapDown.y - m.from.y) > TAP_NEAR) return;   // a press begun since, somewhere else: meant
-  if (careerTapEarly(e, m.at, m.seen)) { if (e.preventDefault) e.preventDefault(); e.stopImmediatePropagation(); }
+  if (careerTapEarly(e, m.at, m.seen) || (m.self && !pad && careerTapN === careerClicks && careerDownAt <= m.at)) { if (e.preventDefault) e.preventDefault(); e.stopImmediatePropagation(); }
 }, true);
 /* (20 Dec 2026) The review: Play Match comes back where the card was, so a fast second tap on a choice (568x320, the picture's half)
    or Enter held on it (the key's repeat, once the focus has moved) started the match, past the hub and the reply. For a moment after
@@ -50581,6 +50624,7 @@ function hkPot(m) {
   return `<span class="hk-pot" role="img" aria-label="${T_('Potential {0} of 3', n)}">${'<i class="on">★</i>'.repeat(n)}${'<i>★</i>'.repeat(3 - n)}</span>`;
 }
 const hkShirtName = s => T_(SEVEN[s][0]);
+const hkGround = f => (f.home === f.user ? T_('Home##match') : f.home === f.opp ? T_('Away##match') : '');   // where a fixture is played
 /* A change as an arrow and a number (never a glyph from the arrows' block: tools/career.mjs), its words for a screen reader; '' for none. */
 function hkDelta(d) {
   if (!d) return '';
@@ -50685,7 +50729,7 @@ function hcLeftFirst(club) {
   return false;
 }
 function hcHubOpen(advanced = false) {
-  hcClubMode = false;                                  // the national job's screens: the job in use is the nation's (hcJob)
+  hcClubMode = false; cbRun = null;                    // the national job's screens: the job in use is the nation's (hcJob); Automatic is over once a hub is up
   const hc = headCoach;
   if (!hc) { hcNewOpen(); return; }   // a new job is always free (storeCoachFree)
   if (hcLeftFirst(false)) return;                      // a match left when the app closed, finished without you as it loaded (hcLiveLoad): its card first
@@ -50697,6 +50741,7 @@ function hcHubOpen(advanced = false) {
   if (fixed || kids) save();
   if (hc.live && hc.live.w && !hwShown() && hcResolveLive(hc) && hcLeftShow(hc)) return;   // a Test left mid-Watch: finished as watching on would (Stage 5), its card first
   hzClear();
+  if (clubWeekFirst()) return;                         // both jobs: a Test week's club game still to play, by itself, its result first (src/ui-club-call.js)
   // both jobs (Club 3): a window's end or the close season waits for the club's turn, and the club's hub says what is next
   if (clubLinked() && (hc.stage === 'done' || hc.stage === 'close') && !clubNationDue()) { clubHubOpen(advanced); return; }
   if (hc.stage === 'done') { hkEndAt = performance.now(); renderHcEnd(); careerShow('s-coach-end'); return; }
@@ -50764,7 +50809,7 @@ function renderHcSquad() {
   const over = pick ? hkSel.size - HC.squad : 0, off = over > 0 ? ' · ' + T_('Take {0} Out', over) : over < 0 ? ' · ' + T_('Pick {0} More', -over) : '';   // why Announce Squad is off
   $('hq-line').textContent = pick ? hkSquadNote || T_('{0} of {1} picked', hkSel.size, HC.squad) + off : ''; $('hq-line').hidden = !pick; hkSquadNote = null;
   $('hq-auto').hidden = !pick || kids; $('hq-go').hidden = !pick;
-  $('hq-go').disabled = pick && hkSel.size !== HC.squad;
+  $('hq-go').disabled = pick && hkSel.size !== HC.squad; $('hq-go').innerHTML = T_('Announce Squad') + (cbRun ? `<span class="hsub">${T_('Automatic Carries On')}</span>` : '');   // cbRun: Automatic brought it up, and the announcement answers it
   $('s-coach-squad').classList.toggle('hq-view', !pick);
   const bar = !pick && !hkFromClub && mbarUp(hc), club = !pick && hcIsClub(hc) && clubHasMoney(hc);
   mbarOn('s-coach-squad', bar, 'hq-bar', 'hq-btns', 'hq-back'); $('hq-homew').textContent = mbarHome();
@@ -50808,7 +50853,7 @@ $('hq-auto').addEventListener('click', e => {
 });
 $('hq-go').addEventListener('click', e => {
   if (careerTapEarly(e, hkSquadAt) || hkSquadMode !== 'pick' || !hkSel || hkSel.size !== HC.squad || !hcAnnounce([...hkSel])) return;
-  hcHome();
+  if (cbRun) clubSkipGo('auto'); else hcHome();        // Automatic waiting on it carries on, as it does from a dilemma's answer (src/ui-coach-run.js)
   menuSound('teamsheet');
 });
 $('hq-back').addEventListener('click', e => { if (careerTapEarly(e, hkSquadAt)) return; if (clubNatClosing()) clubNatClose(); else hcHubBack(); });   // both jobs, the nation's squad from its close season: back there
@@ -51684,12 +51729,14 @@ function hcAfterMatch() {
   if (hcLast && (!hcLast.sim || hcLast.left) && hcJob()) { hcResultShow(); return; }
   if (hcJob()) hcHome(); else goHome();
 }
+/* How a game went, in a word (r: its card, hcLast's shape): a knockout level at the end goes through or out, on tries or the toss. */
+const hcResultSay = r => (r.us > r.them ? T_('Won') : r.us < r.them ? T_('Lost') : !r.by ? T_('Drawn') : r.res > 0 ? T_('Through##qualified') : T_('Out##eliminated'));
 /* The result on the screen; after a match worth talking about, the Full-Time Talk's pop-up over it (src/ui-coach-talk.js). */
 function hcResultShow() { hkResultAt = performance.now(); renderHcResult(); careerShow('s-coach-result'); hcTalkFull(); }
 function renderHcResult() {
-  const r = hcLast, fx = r.sides ? { me:r.sides[0], opp:r.sides[1] } : hkFix || {}, won = r.us > r.them, lost = r.us < r.them, settled = !won && !lost && r.by;   // a knockout simmed level: through or out on tries or the toss
+  const r = hcLast, fx = r.sides ? { me:r.sides[0], opp:r.sides[1] } : hkFix || {}, won = r.us > r.them, settled = r.us === r.them && r.by;   // a knockout simmed level: through or out on tries or the toss
   $('hr-eyebrow').textContent = (r.kind === 'club' ? r.league : T_(HC_WINDOWS[r.kind] || HC_WINDOWS.champ)) + ' · ' + r.label;   // a club's: its league
-  $('hr-title').textContent = won ? T_('Won') : lost ? T_('Lost') : settled ? (r.res > 0 ? T_('Through##qualified') : T_('Out##eliminated')) : T_('Drawn');
+  $('hr-title').textContent = hcResultSay(r);
   $('hr-title').classList.toggle('gold', won);
   const side = (t, name) => `<span class="fx-team">${t ? jersey(t) : ''}<span data-fit="wrap">${esc(t ? sideName(t) : name)}</span></span>`;
   $('hr-score').innerHTML = `<div class="fixture hr-fix">${side(fx.me, '')}<span class="hr-sc">${r.us} – ${r.them}</span>${side(fx.opp, r.opp).replace('class="fx-team"', 'class="fx-team r"')}</div>`;
@@ -51723,7 +51770,7 @@ function renderHcEnd() {
 function hcOn() {                                      // Continue at a window's end: past year 1's Championship, the Full Game's
   if (!storeHas('coach')) { storeOpen({ mode:'unlock', feature:'coach', then:hcOn, msg:STORE_MSG.coach, backTo:'Head Coach' }); return false; }
   if (!hcAdvance()) return false;
-  hcHome(true);
+  if (cbRun) clubSkipGo('auto'); else hcHome(true);    // Automatic stopped on it with club games left: it carries on, from the game the button names
   return true;
 }
 $('hv-go').addEventListener('click', e => { if (!careerTapEarly(e, hkEndAt)) hcOn(); });   // held as it comes up: Skip Ahead's Continue tapped twice never skips the window's end
@@ -51891,8 +51938,8 @@ $('hy-squad').addEventListener('click', e => { if (!careerTapEarly(e, hkCloseAt)
 /* ---------- Skip Ahead ---------- */
 /* The hub's Skip Ahead: two choices, each a button that goes at once (the owner, 25 Dec 2026: "it should only really be skip ahead either automatic
    and prompt for decisions and dilemmas and so on, or skip ahead next game"; until then a place to stop, 1 to 5 years and a list of stops to switch).
-   Next Test, or Automatic: the window's Tests to its last screen (hcSkip's 'window'; a club's plays on to whatever needs you first, src/ui-club.js).
-   Every stop is on. Its summary after it. */
+   Next Test, then its summary; or Automatic, the window's Tests to its last screen, a result at a time (hcSkip's 'window', src/ui-coach-run.js; a
+   club's plays on to whatever needs you first, src/ui-club.js). Every stop is on. */
 let hkSkip = null, hkSkipAt = -Infinity, hkSkipped = null, hkSkipSquad = null;   // hkSkipSquad: opened from Squad's bar, and whether that was the club's squad (src/ui-squad.js)
 const HK_SKIP_NAMES = 4;                               // the summary's names a row at most, the rest counted (+3); fewer where four do not fit (hcSkippedShow)
 const HK_SKIP_ROWS = 6;                                // the summary's results: a year a row, six rows in 320 (five years and the one it started in; any earlier summed in the first)
@@ -51912,13 +51959,13 @@ function hkSkipCards(list, free) {
   careerFit($('s-coach-skip'));
 }
 /* What Next plays, in a line: the other side, and where. */
-const hkSkipNext = f => T_('v {0}', sideName(f.teams[f.opp])) + (f.home === f.user ? ' · ' + T_('Home##match') : f.home === f.opp ? ' · ' + T_('Away##match') : '');
+const hkSkipNext = f => [T_('v {0}', sideName(f.teams[f.opp])), hkGround(f)].filter(Boolean).join(' · ');
 function renderHcSkip() {
   const hc = hcJob(), f = hcAhead(hc);
   $('hf-eyebrow').textContent = hcEyebrow(hc);
   $('hf-line').textContent = T_('Pick For Me picks and Instant plays every Test.');   // a club's says games (renderClubSkip)
   hkSkipCards([{ id:'next', to:'test', name:T_('Next Test'), say:hc.stage === 'squad' || !f ? T_('Pick For Me picks the squad and the first Test is played.') : hkSkipNext(f), chips:[] },
-    { id:'auto', to:'window', name:T_('Automatic##skip ahead'), say:T_('Plays on by itself to the end of the window.'), chips:[T_(HC_WINDOWS[hc.win] || HC_WINDOWS.champ)] }]);
+    { id:'auto', to:'window', name:T_('Automatic##skip ahead'), say:T_('Plays on, one result at a time, to the end of the window.'), chips:[T_(HC_WINDOWS[hc.win] || HC_WINDOWS.champ)] }]);
 }
 /* Skip Ahead: the skip run, its summary. Locked (past year 1's Championship without the Full Game): the Unlock card first, as Continue is. */
 function hcSkipGo(to = hkSkip && hkSkip.to) {
@@ -51926,6 +51973,7 @@ function hcSkipGo(to = hkSkip && hkSkip.to) {
   hkSkip = { to };
   if (hcIsClub(hc)) return clubSkipGo(to);             // a club's (src/ui-club.js)
   if (!storeCoachFree() && !storeHas('coach')) { storeOpen({ mode:'unlock', feature:'coach', then:() => hcSkipGo(to), msg:STORE_MSG.coach, backTo:'Head Coach' }); return false; }
+  if (to === 'window') return hcRunGo(hcSkipRun(to, {}));   // Automatic: a result at a time (src/ui-coach-run.js)
   const out = hcSkip(to, {});                          // {}: every stop on
   if (!out) { hcHome(); return false; }
   hkSkipped = out; hkSkipAt = performance.now();
@@ -51960,7 +52008,7 @@ function renderHcSkipped(names = HK_SKIP_NAMES) {
   const hc = hcJob(), o = hkSkipped, me = hkMe(hc);
   $('hg-eyebrow').textContent = sideName(me) + ' · ' + (o.from.year === o.at.year ? T_('Year {0}', o.at.year) : T_('Year {0} to Year {1}', o.from.year, o.at.year));
   const why = (o.stops && o.stops.length ? o.stops : o.stop ? [o.stop] : []).map(x => pressSay(x.line));   // every stop that came at once (hcSkip)
-  $('hg-line').textContent = why.join(' · '); $('hg-line').hidden = !why.length; $('hg-go').textContent = T_('Continue');
+  $('hg-line').textContent = why.join(' · '); $('hg-line').hidden = !why.length; $('hg-go').textContent = T_('Continue'); $('hg-on').hidden = true; $('hg-body').hidden = false;
   const place = w => (w.place ? ordinal(w.place) : w.kind === 'summer' ? (w.won ? T_('Series Won') : T_('Series Lost')) : w.won ? T_('Winners') : w.finish ? T_(w.finish) : '');   // a World Cup's how far (Quarter-Finalists)
   const wdl = w => `${w.w}-${w.d}-${w.l}`, add = (a, w) => ({ w:a.w + w.w, d:a.d + w.d, l:a.l + w.l }), none = { w:0, d:0, l:0 };
   // the results a year a row (the review, 21 Dec 2026: a window a row ran past six, so a 5-year skip lost its first two years, and was too
@@ -51974,7 +52022,7 @@ function renderHcSkipped(names = HK_SKIP_NAMES) {
   const sum = cut.flatMap(y => y.ws).reduce(add, none);
   const early = cut.length ? `<tr class="hg-early"><td colspan="3">${esc(T_('Year {0} to Year {1}', cut[0].year, cut[cut.length - 1].year) + ' · ' + TN_(sum.w + sum.d + sum.l, '{0} Test', '{0} Tests'))}</td><td>${wdl(sum)}</td></tr>` : '';
   const rows = early + shown.map(y => `<tr><td>${esc(T_('Year {0}', y.year))}</td>${cell(y.ws.find(w => w.kind === 'champ'))}${cell(y.ws.find(w => w.kind !== 'champ'))}<td>${wdl(y.ws.reduce(add, none))}</td></tr>`).join('');
-  const one = o.one ? `<tr class="hg-one"><td colspan="3">${esc((!o.one.res ? T_('Drawn') : o.one.us === o.one.them ? (o.one.res > 0 ? T_('Through##qualified') : T_('Out##eliminated')) : o.one.res > 0 ? T_('Won') : T_('Lost')) + ' · ' + T_('v {0}', sideName(o.one.opp)))}</td><td>${o.one.us} – ${o.one.them}</td></tr>` : '';   // "1 Test, 1-0-0" never said who or what (played through, 25 Dec 2026)
+  const one = o.one ? `<tr class="hg-one"><td colspan="3">${esc(hcResultSay(o.one) + ' · ' + T_('v {0}', sideName(o.one.opp)))}</td><td>${o.one.us} – ${o.one.them}</td></tr>` : '';   // "1 Test, 1-0-0" never said who or what (played through, 25 Dec 2026)
   const tests = one ? one : o.tests && !o.windows.length ? `<tr><td data-fit>${esc(TN_(o.tests, '{0} Test', '{0} Tests'))}</td><td></td><td></td><td>${wdl(o)}</td></tr>` : '';
   const line = (lbl, list, none) => hkSkipLine(lbl, list, none, names), closed = o.from.year !== o.at.year || o.at.stage === 'close';   // a year's end in the skip or not: within a window nobody retires, is promoted or rises, so those rows, always None, are left out
   const yearly = (lbl, list, none) => (closed || list.length ? line(lbl, list, none) : '');
@@ -51983,7 +52031,9 @@ function renderHcSkipped(names = HK_SKIP_NAMES) {
     <div class="hy-list">${line(T_('Debuts'), o.debuts, T_('None this time.'))}${yearly(T_('Retired'), o.retired.map(r => r.s), T_('Nobody retired.'))}${yearly(T_('Promoted##players moved up from the Under-20s'), o.promoted || [], T_('None this time.'))}${o.released && o.released.length ? line(T_('Released##players let go to make room for the Under-20s'), o.released, '') : ''}${yearly(T_('Biggest Risers'), o.risers.map(r => r.s + '\u00a0+' + (r.to - r.from)), T_('None this time.'))}</div>`;
   careerFit($('s-coach-skipped'));
 }
-$('hg-go').addEventListener('click', e => { if (careerTapEarly(e, hkSkipAt)) return; const win = hcClubMode && hkSkipped && hkSkipped.stop && hkSkipped.stop.id === 'window'; hkSkipped = null; if (win) clubMarketOpen(); else hcHome(true); });   // a club's halfway window: straight to the transfers
+const hkSkipWindow = () => !!(hcClubMode && hkSkipped && hkSkipped.stop && hkSkipped.stop.id === 'window');   // stopped for a club's halfway window: Transfers, or on without them
+$('hg-go').addEventListener('click', e => { if (careerTapEarly(e, hkSkipAt)) return; const all = hkSkipped, win = hkSkipWindow(); hkSkipped = null; if (win) clubMarketOpen(); else hxHome(all && all.to === 'auto' ? all : null, true); });
+$('hg-on').addEventListener('click', e => { if (careerTapEarly(e, hkSkipAt) || !hkSkipWindow()) return; cbRun = hkSkipped; hkSkipped = null; clubSkipGo('auto'); });
 
 /* ---------- the window's table ---------- */
 function hcTableOpen() {
@@ -53092,7 +53142,7 @@ window.addEventListener('keydown', e => {
   if (e.key !== 'Escape' || e.defaultPrevented || e.repeat || !hwShown() || (typeof navLayer === 'function' && navLayer() !== $('s-coach-watch'))) return;
   if (hwEscape() && e.preventDefault) e.preventDefault();
 });
-$('hw-pause').addEventListener('click', e => { if (!careerTapEarly(e, hkWatchAt)) hwPauseTap(); });
+$('hw-pause').addEventListener('click', e => { if (!careerTapEarly(e, hkWatchAt)) { hwPauseTap(); tapHold($('hw-pause')); } });   // tapHold (src/career-life.js): it says Resume now, so the second of a quick double tap does not take the first back
 $('hw-speed').addEventListener('click', e => { if (!careerTapEarly(e, hkWatchAt)) hwSpeedTap(); });
 $('hw-finish').addEventListener('click', e => { if (!careerTapEarly(e, hkWatchAt)) hwFinish(); });
 tacDrag($('hw-side'), { since:() => Math.max(hkWatchAt, hkWPanelAt), now:hwTacNow, set:hwTac });
@@ -53111,7 +53161,7 @@ const clubTap = (el, at, f) => $(el).addEventListener('click', e => { if (!caree
 /* Manage on the home opens the choice: each job's card with its fixture where one is saved, its lock while it is locked (storeMark). focus:
    the card to land on ('club' or 'nation', the one Back came from). */
 function manageOpen(focus) {
-  hcClubMode = false;
+  hcClubMode = false; cbRun = null;                    // Automatic, waiting on an answer, ends here
   renderManage();
   mgAt = performance.now();
   careerShow('s-manage');
@@ -53295,7 +53345,7 @@ function clubHubOpen(advanced = false) {
   if (clubLinked() && hcRepair(headCoach)) save();     // both jobs: a window of the nation's dropped on load, drawn again now, as its own hub does (Next did nothing without one)
   hzClear();
   if (clubPaperWaiting(job)) { clubPaperOpen(advanced === true); return; }   // the season's paper, once, before whatever comes next (src/ui-club-history.js)
-  clubWeekSweep();                                     // both jobs: a Test week's club game played since, by itself (Club 3, src/club-call.js)
+  if (clubWeekFirst()) return;                         // both jobs: a Test week's club game still to play, by itself (Club 3), its result first (src/ui-club-call.js)
   if (clubNationDue()) {                               // the nation's step first: its window's end on its own screen, else the hub with its Next
     if (headCoach.stage === 'done') { hcClubMode = false; hkEndAt = performance.now(); renderHcEnd(); careerShow('s-coach-end'); return; }
     clubHubShow();
@@ -53386,7 +53436,7 @@ function renderClubHub() {
   W.hidden = !open;
   if (open) { W.innerHTML = `<span class="cb-ww">${T_('Transfers')}${bids ? `<b class="mk-n">${bids}</b>` : ''}</span><span class="hsub" data-hfit="10">${esc(mkWhen(job))}</span>`; W.setAttribute('aria-label', [T_('Transfers'), mkWhen(job), ...(bids ? [TN_(bids, '{0} Bid', '{0} Bids##for your players')] : [])].join(', ')); }
   const place = clubGames(job) ? clubPlaceNow(job) : 0, T = place && clubHasMoney(job) && !open ? clubTotals(job) : null;   // with no money the record is among the tiles; an open window's button takes its room, and Table has it
-  const off = f && f.round && !clubFixtures(job, clubYour(job))[f.round - 1].some(p => p.includes(job.id)) ? [T_('No Game in Round {0}', f.round)] : [];   // an odd league's round off passes by itself: said, or Round 1 was followed by Round 3
+  const off = [clubOffSay(job)].filter(Boolean);
   const line = [...(place ? [ordinal(place)] : []), ...(T ? [T_('Won') + ' ' + T.w, ...(T.d ? [T_('Drawn') + ' ' + T.d] : []), T_('Lost') + ' ' + T.l] : []), ...off, ...(clubNextSay(job) ? [clubNextSay(job)] : [])];
   const thin = open && typeof innerWidth === 'number' && innerWidth <= 620;   // the smallest phone with the window's button there: words may go to the next line one by one (Journée 12 contre Graulhet)
   $('cb-line').textContent = line.map(t => (thin ? t : t.replace(/ /g, '\u00a0'))).join(' · '); $('cb-line').hidden = !line.length;   // each part whole on its line
@@ -53396,10 +53446,17 @@ function renderClubHub() {
 }
 function clubHubShow() { renderClubHub(); careerShow('s-club'); hzFitAll($('s-club')); cbAt = performance.now(); }   // its words sized once it is up: a page not on the screen has no width
 if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => { if (!$('s-club').hidden) hzFitAll($('s-club')); });
-/* What comes next, said under the club's name: its own fixture, or with both jobs the nation's step where that is first (src/club-call.js). */
-function clubNextSay(job) {
-  if (clubNationDue()) return T_('Next: {0}', sideName(hkMe(headCoach)) + ', ' + (headCoach.stage === 'squad' ? T_('Squad Day') : hcFix(headCoach)));
-  return clubAhead(job) ? T_('Next: {0}', clubFix(job)) : '';
+/* What comes next: the club's own fixture, or with both jobs the nation's step where that is first (src/club-call.js). { say, f (its fixture; null: Squad Day) }, or null with
+   nothing left to play. Said under the club's name (clubNextSay), and along the foot of a season playing on by itself (hxNext, src/ui-coach-run.js). */
+function clubNextUp(job) {
+  if (!clubNationDue()) { const f = clubAhead(job); return f ? { say:clubFix(job), f } : null; }
+  const squad = headCoach.stage === 'squad'; return { say:sideName(hkMe(headCoach)) + ', ' + (squad ? T_('Squad Day') : hcFix(headCoach)), f:squad ? null : hcAhead(headCoach) };
+}
+function clubNextSay(job) { const N = clubNextUp(job); return N ? T_('Next: {0}', N.say) : ''; }
+/* The round an odd league has just left you out of, before your next game or the season's end: it passes by itself, so it is said, or Round 1 was followed by Round 3. '' with none. */
+function clubOffSay(job) {
+  const f = clubAhead(job), fx = clubFixtures(job, clubYour(job)), r = f ? f.round : job.stage === 'done' ? fx.length : 0;
+  return r && !fx[r - 1].some(p => p.includes(job.id)) ? T_('No Game in Round {0}', r) : '';
 }
 const CLUB_MORE = { 'cb-info':() => clubInfoOpen(), 'cb-uw':() => (headCoach ? hcHubOpen() : clubInfoOpen()), 'cb-jnat':() => hcHubOpen() };   // the tiles that are not the club's money or its running
 barTap('cb-play', () => clubNextGo());
@@ -53506,29 +53563,31 @@ function clubSeasonGo() {
 }
 
 /* ---------- Skip Ahead (Head Coach's screens, a club's choices) ---------- */
-/* Next Game, or Automatic: it plays on to whatever needs you first (clubSkip's 'auto', src/club.js). A dilemma comes up at once, with how it has
-   gone so far over it, and the answer carries it on; its Back ends it. Anything else it stops for, and the season's end, is on the summary. */
-let cbRun = null;                                      // Automatic under way, a dilemma up: what it has played since it was pressed (clubSkip's summaries added up)
+/* Next Game, then its summary; or Automatic, a result at a time (src/ui-coach-run.js) to whatever needs you first (clubSkip's 'auto', src/club.js). A
+   dilemma comes up at once, with how it has gone so far over it, and the answer carries it on; its Back ends it. So do the nation's Squad Day and its window's last
+   screen with both jobs: Announce Squad and Continue carry it on (the review of 26 Dec 2026: from there it was three taps to get the season going again). */
+let cbRun = null;                                      // Automatic waiting on one of those: what it has played since it was pressed (clubSkip's summaries added up). Over once a hub or Manage is up
 function renderClubSkip() {
   const job = clubJob, both = clubLinked(), nat = both && clubNationDue(), hc = nat ? headCoach : job, f = hcAhead(hc);
   $('hf-eyebrow').textContent = hcEyebrow(job);
   const free = !nat && clubHasMoney(job) && !clubSponsorsWhy(job) && CLUB_SLOTS.some(s => !clubSponsorOf(job, s));   // the season's first game takes the choice away (clubSponsorsFill), so it is said before the tap (the owner, 25 Dec 2026: "I wasn't involved in signing anything or anyone")
   $('hf-line').textContent = T_('Pick For Me picks and Instant plays every game.') + (free ? ' ' + T_('A sponsor’s place left free goes to its Steady offer.') : '');
-  hkSkipCards([{ id:'next', to:'game', name:nat ? T_('Next Test') : T_('Next Game##the next league game'), say:!f ? T_('Pick For Me picks the squad and the first Test is played.') : hkSkipNext(f), chips:[] },
-    { id:'auto', to:'auto', name:T_('Automatic##skip ahead'), say:T_('Plays on by itself and stops when it needs you.'), chips:[T_('Dilemmas##what Automatic stops for'), ...(clubHasMoney(job) && mkOpens(job) ? [T_('Transfers')] : []), ...(both ? [T_('Squad Day')] : []), T_('Season’s End##what Automatic stops for')] }], storeClubFree());
+  hkSkipCards([{ id:'next', to:'game', name:nat ? T_('Next Test') : T_('Next Game##the next league game'), say:!f || (nat && hc.stage === 'squad') ? T_('Pick For Me picks the squad and the first Test is played.') : hkSkipNext(f), chips:[] },
+    { id:'auto', to:'auto', name:T_('Automatic##skip ahead'), say:T_('Plays on, one result at a time, until it needs you.'), chips:[T_('Dilemmas##what Automatic stops for'), ...(clubHasMoney(job) && (mkOpens(job) || clubMidCalls(job)) ? [T_('Transfers')] : []), ...(both ? [T_('Squad Day')] : []), T_('Season’s End##what Automatic stops for')] }], storeClubFree());
 }
 /* Automatic's summaries added up, a dilemma answered between them. */
 const clubSkipAdd = (a, b) => (!a ? b : { ...b, from:a.from, tests:a.tests + b.tests, w:a.w + b.w, d:a.d + b.d, l:a.l + b.l, ms:a.ms + b.ms, nat:Object.fromEntries(Object.keys(b.nat).map(k => [k, a.nat[k] + b.nat[k]])),
   ...Object.fromEntries(['seasons', 'trophies', 'debuts', 'retired', 'left', 'signed', 'promoted', 'released'].map(k => [k, a[k].concat(b[k])])), risers:b.risers.length ? b.risers : a.risers });
 function clubSkipGo(to = hkSkip ? hkSkip.to : 'auto') {
   if (!clubOpen()) { cbRun = null; storeOpen({ mode:'unlock', feature:'coach', then:() => clubSkipGo(to), msg:STORE_MSG.club, backTo:'Club' }); return false; }
-  const out = clubSkip(to, Object.fromEntries([...Object.keys(CLUB_STOPS), ...CLUB_NAT_STOPS].map(id => [id, true])));   // every stop on, whatever an older save had switched off
+  hcClubMode = true;                                   // the club's, from the nation's Squad Day or its window's end too
+  const stops = Object.fromEntries([...Object.keys(CLUB_STOPS), ...CLUB_NAT_STOPS].map(id => [id, true]));   // every stop on, whatever an older save had switched off
+  if (to === 'auto') return hcRunGo(clubSkipRun(to, stops));   // a result at a time (src/ui-coach-run.js)
+  const out = clubSkip(to, stops);
   if (!out) { clubHubOpen(); return false; }
-  const all = to === 'auto' ? clubSkipAdd(cbRun, out) : out;
-  if (to === 'auto' && out.stop && out.stop.id === 'ask') { cbRun = all; if (clubAskOpen()) { menuSound('message'); return true; } }
-  cbRun = null; hkSkipped = all; hkSkipAt = performance.now();
+  cbRun = null; hkSkipped = out; hkSkipAt = performance.now();
   hcSkippedShow();
-  if (all.trophies.length) menuSound('applause', 1); else menuSound('message');
+  if (out.trophies.length) menuSound('applause', 1); else menuSound('message');
   return true;
 }
 /* Your last game played this season: who against, and the score, yours first (as the result's screen has it). */
@@ -53545,7 +53604,7 @@ function renderClubSkipped(names = HK_SKIP_NAMES, beside = false) {   // beside:
   $('hg-eyebrow').textContent = sideName(me) + ' · ' + (from === at ? T_('Season {0}', at) : T_('Season {0} to Season {1}', from, at));
   const why = o.stops.map(x => pressSay(x.line));
   $('hg-line').textContent = why.join(' · '); $('hg-line').hidden = !why.length;
-  $('hg-go').innerHTML = T_('Continue') + (o.stop && o.stop.id === 'window' ? `<span class="hsub">${T_('Transfers')}</span>` : '');
+  const win = hkSkipWindow(); $('hg-go').textContent = win ? T_('Transfers') : T_('Continue'); $('hg-on').hidden = !win; $('hg-body').hidden = win && !o.tests && !(o.nat && o.nat.tests);   // the halfway window: in, or on without it; nothing under it where nothing has been played since Automatic was pressed
   const rows = o.seasons.slice(-HK_SKIP_ROWS).map(s => `<tr><td>${esc(T_('Season {0}', s.year))}</td><td class="cb-lg">${esc(s.league)}</td><td${s.met ? '' : ' class="miss"'}>${ordinal(s.place)}${s.up ? ' ▲' : s.down ? ' ▼' : ''}</td><td>${s.w}-${s.d}-${s.l}</td></tr>`).join('');
   const g1 = o.tests === 1 && !o.seasons.length ? clubLastGame(job) : null;   // Next Game: who it was against and the score, never "1 Game 1-0-0" alone (25 Dec 2026)
   const games = g1 ? `<tr><td data-fit>${esc(T_('v {0}', sideName(clubTeam(job, g1.opp))))}</td><td></td><td>${g1.us > g1.them ? T_('Won') : g1.us < g1.them ? T_('Lost') : T_('Drawn')}</td><td>${g1.us} \u2013 ${g1.them}</td></tr>` : o.tests && !o.seasons.length ? `<tr><td data-fit>${esc(TN_(o.tests, '{0} Game', '{0} Games'))}</td><td></td><td></td><td>${o.w}-${o.d}-${o.l}</td></tr>` : '';
@@ -53692,6 +53751,15 @@ function clubNextGo() {
   if (clubAskOpen()) return;                           // a dilemma waiting comes first, whichever page this was opened from: from the nation's it went by unseen (the same)
   hcSheetOpen();
 }
+/* Both jobs: a Test week's club game still to play as a hub opens. Automatic was stopped on that week's Test, or the app closed there: every other way
+   a Test is played, its week's club game goes into the book with it and is told on its card. It plays itself now, and its own result is up first, as if
+   Instant had been pressed for it: never into the book without a word (the review of 26 Dec 2026). Its Next comes back to the hub. */
+function clubWeekFirst() {
+  const c = clubLinked() && clubWeekSweep(1)[0]; if (!c) return false;
+  hcClubMode = true; hcLast = c; hkFix = null;         // the club's card (hcJob), until its Next
+  hcResultShow();
+  return true;
+}
 /* At the club's season's end with both jobs: is the nation's summer still to come before the close season? Its Squad Day is what Continue
    brings (the review of Club 3: the button said Close Season). */
 const clubNatBeforeClose = job => clubLinked() && headCoach.stage === 'squad' && clubKeyLess(hcKeyOf(headCoach, job), [job.year, 99]);
@@ -53778,6 +53846,7 @@ const MK_GROUPS = [[null, K_('All##the players')], ['front', K_('Front##the fron
 
 function clubMarketOpen() {
   if (!clubJob || !clubHasMoney(clubJob)) { clubHubOpen(); return false; }
+  if (clubMidTold(clubJob)) save();                    // the halfway window seen: Automatic need not stop for it now (src/club.js)
   mkView = 'free'; mkGroup = null; mkPick = null; mkArmed = false; mkSaid = ''; mkAt = performance.now();
   $('mk-list').innerHTML = '';                         // opened afresh: the list from its top
   renderClubMarket(); careerShow('s-club-market'); mkFit();
@@ -54740,6 +54809,247 @@ CLUB_SCREENS.push('s-club-ask');
 if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => { if (!$('s-club-ask').hidden) careerFit($('s-club-ask')); });
 DEFAULT_FOCUS['s-club-ask'] = () => $('s-club-ask').querySelector('[data-o]');
 /* =========================================================
+   Automatic plays on a result at a time (s-coach-run; the owner, 26 Dec 2026: "Skipping ahead, I think you should still stop for results,
+   moments to get, to be able to see what's going on with the season. Effectively, automatically just continue rather than skip right to the
+   end"; asked how, "Every result, by itself"). Skip Ahead's Automatic for a club, a nation and both jobs, over the skip's own steps
+   (clubSkipRun, src/club.js; hcSkipRun, src/coach.js): each plays a game by Instant, hands over its card and waits. Next Game and Next Test
+   are as they were.
+   - Each result is in the save before it is seen, and nothing after it is, so the app can be closed on any of them: the game opens again on the
+     hub, at the next game. With both jobs a Test week's club game, which plays itself, is played as its turn to be seen comes: closed or
+     stopped on that week's Test, the hub plays it and has its result up first (clubWeekFirst, src/ui-club-call.js).
+   - Nothing here draws on the game's chance or moves a job, so the season is Instant's, one by one with Pick For Me's seven, to the byte
+     (tools/season-run.mjs). A seven of your own plays the first of them, as Skip Ahead has always had it.
+   - A result is up for HX.normal seconds, HX.fast with Faster pressed (kept till Slower, through a dilemma and into the next run), and
+     HX.more longer where it matters (hxMatter): into or out of the places that go up or down, top of the table, a trophy, a knockout, the
+     transfer window opening. A finger down on the bar holds the time (hxHeld), as its press is meant for the result it went down on.
+   - Pause holds it till Carry On. So do Escape, a controller's B and Android's Back (Pause is the page's data-back), the app hidden, the
+     focus lost, the phone turned upright (pause, src/ui-menus.js) and a card come up over it. Only Stop Here leaves the page, for the hub, and a
+     result that has only just come up stays HX.least seconds first.
+   - It stops where the skip stops (hxOver). A dilemma, the nation's Squad Day and a window's last screen come up themselves, and while the club
+     has games left it carries on from the answer, Announce Squad or Continue (cbRun, src/ui-club.js). The halfway transfers and a target missed
+     twice running have the summary page, which has the words for them, with a Carry On of its own at the transfers. The season's end, never
+     past it, and the Full Game's card end it.
+   - What it brings up has no press behind it, so every press on it is held for a moment, Escape too, and one begun before it for good (tapSelf,
+     src/career-life.js): a finger tapping at the run answers no dilemma.
+   - The three buttons are the page's own and never drawn again: a tap, the focus and a controller's ring stay where they are as results change.
+   What a result shows is gathered by hxView, with nothing drawn in it, and hxMiddle alone draws the middle of the page (the owner has a second
+   layout to choose from: one big result, your place, and a strip of W and L, which is hxView's past).
+   ========================================================= */
+const HX = { normal:2.6, fast:1.2, more:0.9, least:0.7, lift:300, past:3, rows:6, steps:4, hand:false };   // seconds a result is up, and the least it is once Stop Here is pressed; ms a lifted finger's click is waited for; how many past results and rows of the table; the line's jumps with reduced motion asked for; hand: a tool has the clock (hcRunFrame, hxAll)
+let hxRun = null, hxFast = false, hxAt = -Infinity, hxDone = null;   // the run under way; Faster pressed; when its page last came up; what the last one played (the tools')
+const hxShown = () => !!hxRun && hxRun.up && !$('s-coach-run').hidden;
+
+/* ---------- the run ---------- */
+/* Automatic pressed, or a dilemma answered on the way. run: the skip, a game at a time. Its first result is up at once. */
+function hcRunGo(run) {
+  hxRun = { run, club:hcClubMode, up:false, paused:false, stop:false, p:0, t:0, v:null, mid:!!clubJob && clubWindow(clubJob) === 'mid', at:{ club:hxPlace(true), nation:hxPlace(false) }, slots:null };   // stop: Stop Here pressed, the result only just up; p: the share of its time gone; t: the seconds it has been up; mid: the halfway window open already; at: where each side stood; slots: the rows last drawn
+  try { return hxStep(); } catch (e) { return hxFail(e); }
+}
+/* A fault in a step ends the run on the hub, and the game goes on. The frame loop (src/boot.js) asks for its next frame last, so a fault let through to it stopped
+   every one after, a match begun later among them (the review of 26 Dec 2026). It is reported all the same, by itself. */
+function hxFail(e) {
+  const X = hxRun; hxRun = null; cbRun = null; setTimeout(() => { throw e; }, 0);
+  if (X && X.club) hcClubMode = true;
+  try { hcHome(); } catch (x) { goHome(); }
+  return false;
+}
+/* Where a side stands in its league or its Championship; 0 with nothing played, or no such table. */
+function hxPlace(club) {
+  if (club) return clubJob && clubGames(clubJob) ? clubPlaceNow(clubJob) : 0;
+  return headCoach && headCoach.season && headCoach.season.round ? careerPlace(headCoach.season) : 0;
+}
+/* On to the next result: played, saved, shown. */
+function hxStep() {
+  const X = hxRun; if (!X) return false;
+  const r = X.run.next(true);
+  if (r.done) { hxRun = null; return hxOver(r.value, X); }
+  save();
+  X.v = hxView(X, r.value); X.p = X.t = 0; X.said = false; X.calm = hwCalm();
+  hxDraw();
+  if (!X.up) { X.up = true; careerShow('s-coach-run'); hxAt = performance.now(); }
+  hxFit();
+  return true;
+}
+/* Its words sized, once it is up. Where a line of news under what matters is one more than the phone has room for (an iPhone X or mini, 375 tall with a bar at its
+   foot), it gives way, as it does on every shorter one (styles.css). */
+function hxFit() {
+  const v = hxRun.v, s = $('s-coach-run'), m = $('hx-matter');
+  s.classList.remove('hx-tight'); careerFit(s);
+  hxSay($('hx-where'), v.where); hxSay(m, v.matter); if (m) m.classList.toggle('bad', v.bad.includes(m.textContent));
+  hxWords();
+  if (s.scrollHeight > s.clientHeight + 1) s.classList.add('hx-tight');
+}
+/* Something said the longest way that fits its place (ways: the longest first): a small phone has no room for the ground's size, or a long name and Home. */
+function hxSay(e, ways) {
+  if (e) for (const t of ways) { if (e.textContent !== t) e.textContent = t; careerFit(e.parentNode || e); if (!fitOver(e)) return; }
+}
+const hxNeed = X => (hxFast ? HX.fast : HX.normal) + (X.v.more ? HX.more : 0);
+/* A finger down on the bar, or just lifted from it with its click still to come: what it presses is meant for the result it went down on, so the next one waits
+   (the review of 26 Dec 2026: Stop Here, pressed as the line filled, played one more game and took it away in a tenth of a second). */
+let hxPress = null;                                    // when the press that began on the bar went down (careerDownAt, src/career-life.js)
+const hxHeld = () => hxPress === careerDownAt && careerOwn && (careerUpAt === Infinity || performance.now() - careerUpAt < HX.lift);
+$('hx-foot').addEventListener('pointerdown', () => { hxPress = careerDownAt; });
+/* Once a frame (boot.js frame, while the page shows): the time a result has had, as a share of what it gets, so Faster never throws the line back. */
+function hcRunFrame(dt) { try { hxFrame(dt); } catch (e) { hxFail(e); } }
+function hxFrame(dt) {
+  const X = hxRun; if (!hxShown()) return;
+  if (!X.said) { X.said = true; $('hx-live').textContent = X.v.say; }   // once a result, and a frame after the page itself came up: a screen reader says what changes on a page that is already there
+  X.t += dt;
+  if (X.stop) { if (X.t >= HX.least) hxLeave(); return; }
+  if (X.paused || hxHeld()) return;
+  if ([...document.querySelectorAll('.modal')].some(m => m.hidden === false)) { hxPause(true); return; }   // a card over it: it waits
+  X.p += dt/hxNeed(X);
+  if (X.p >= 1) hxStep(); else hxLine();
+}
+/* All of it at once, to wherever it stops: the tools', by the page's own steps. What was played (clubSkip's summary, with what came before a dilemma). */
+function hxAll() { for (let g = 0; g < 400 && hxRun; g++) hxStep(); return hxDone; }
+/* It has stopped by itself: what for, on its own screen. */
+function hxOver(out, X) {
+  if (X.club) hcClubMode = true;                       // the job in use is the club's (hcJob), as Automatic began
+  if (!out) { cbRun = null; hcHome(); return false; }
+  const all = hxDone = X.club ? clubSkipAdd(cbRun, out) : out, at = out.stop ? out.stop.id : '';
+  cbRun = ['ask', 'squad', 'world'].includes(at) ? all : null;   // these two carry it on once answered
+  if (at === 'ask') { if (!clubAskOpen()) hcHome(); }
+  else if (cbRun) manageTeam();                        // Squad Day itself
+  else if (!at || at === 'locked') hxHome(all);        // the season's end, a window's, the Full Game's card: whatever the hub shows first
+  else { hkSkipped = all; hkSkipAt = performance.now(); hcSkippedShow(); }
+  if (at !== 'ask' && all.trophies.length) hxCame(X, 'applause', 1); else hxCame(X, 'message');
+  return true;
+}
+/* The hub, or what it has first: a nation's window's last screen, from which Continue carries Automatic on while the club has games left (hcOn, src/ui-coach.js). */
+function hxHome(all, advanced) { hcHome(advanced); if (all && clubLinked() && clubJob.stage === 'tests' && !$('s-coach-end').hidden) cbRun = all; }
+/* A screen the run has brought up, with its sound: every press on it, and on a card over it, held for a moment. With no result shown first, Automatic's own tap brought it. */
+function hxCame(X, sound, take) { menuSound(sound, take); if (X.up) hxSelf(); }
+const hxSelf = near => { for (const el of document.querySelectorAll('.screen, .modal')) if (!el.hidden) tapSelf(el, near); };
+
+/* ---------- its three buttons ---------- */
+/* Stop Here: the hub, at the next game. Nothing asks first, as nothing is lost. A result only just up was not the one it was pressed for, so it stays long enough to read. */
+function hxStop() { const X = hxRun; if (X.t < HX.least) { X.stop = true; hxWords(); } else hxLeave(true); }
+/* pressed: the hub comes up under the finger, where its Back arrow is, so a slow second tap there is held as well; a press anywhere else counts at once. */
+function hxLeave(pressed) {
+  const X = hxRun; hxRun = null; X.run.next(false); cbRun = null;
+  if (X.club) hcClubMode = true;
+  hcHome(); hxSelf(pressed);
+}
+function hxSpeed() { hxFast = !hxFast; hxWords(); }
+function hxPause(on) { if (!hxShown()) return; hxRun.paused = on; hxWords(); }
+/* The game's pause (src/ui-menus.js): the app hidden or left, the focus lost, the phone turned upright. True while this is the page, which then has nothing else to stop. */
+function hcRunHold() { if (!hxShown()) return false; if (!hxRun.paused) hxPause(true); return true; }
+const hxTap = (id, f) => $(id).addEventListener('click', e => { if (hxRun && !hxRun.stop && !careerTapEarly(e, hxAt)) f(); });
+hxTap('hx-stop', hxStop);
+hxTap('hx-fast', () => { hxSpeed(); tapHold($('hx-fast')); });   // tapHold: it says something else now, so the second of a quick double tap does not take the first back
+hxTap('hx-pause', () => { hxPause(!hxRun.paused); tapHold($('hx-pause')); });
+HC_BACK_SCREENS.push('s-coach-run');                   // Escape is its Pause (src/ui-club.js), never a way out
+DEFAULT_FOCUS['s-coach-run'] = () => $('hx-pause');
+if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => { if (hxShown()) hxFit(); });
+
+/* ---------- what a result shows ---------- */
+/* c: its card (hcLast's shape), the game in the book. Everything the page says of it, in plain parts: { res (w, d, l), word, eyebrow, title, where, sides:[{ side, pts, lo }],
+   matter, bad (those of matter that are bad news), news, past (your results before it, the latest first: { res, lbl, side, us, them }), T (the panel beside it: hxLeague,
+   hxWindow), moved, next, say, more }. where, matter and next are each the ways to say it, the longest first (hxSay); matter: none where nothing does. */
+function hxView(X, c) {
+  const club = c.kind === 'club', hc = club ? clubJob : headCoach, key = club ? 'club' : 'nation', won = c.us > c.them, lost = c.us < c.them;
+  const T = club ? hxLeague(hc, c) : hxWindow(hc, c), was = X.at[key], moved = was && T.place ? was - T.place : 0, word = hcResultSay(c);
+  const day = c.day && clubMoneyBand(hc) === 'full' ? c.day : null, tickets = day && T_('Tickets') + ' ' + clubMoneySigned(day.gate), crowd = day && T_('Home Crowd {0}', langNum(day.crowd)), turned = day && day.turned ? clubTurnedSay(day.turned) : '', at = c.home ? T_('Home##match') : T_('Away##match');
+  const place = club ? hxMatter(hc, T, was) : hxNatMatter(hc, T, was), mid = club && clubWindow(hc) === 'mid', opens = mid && clubMidCalls(hc), red = mid && !X.mid && !opens && clubMarketWhy(hc) === 'red';   // red: it opens, and there is nothing to be done in it, so Automatic goes on, and says why
+  const window1 = opens ? [T_('The transfer window is open')] : red ? [T_('The transfer window is open, but the club is in the red'), T_('The club is in the red: no transfers')] : [];
+  const matter = [...(place ? [[place.say, ...window1.slice(-1)].join(' · ')] : []), ...window1], bad = matter.filter((t, i) => (i || !place ? red : place.bad));   // with room for one, the window: the table shows the other
+  const news = [...(c.news || []), c.pom].filter(Boolean).map(l => pressSay(l))[0] || '', [me, opp] = c.sides;
+  const next = hxNext(X, opens), side = (t, pts, lo) => ({ side:t, pts, lo }), upDown = moved > 0 ? T_('Up {0}', moved) : moved < 0 ? T_('Down {0}', -moved) : '';
+  X.at[key] = T.place; if (club) X.mid = mid;
+  return { res:c.res > 0 ? 'w' : c.res < 0 ? 'l' : 'd', word, eyebrow:club ? clubLeague(hc) + ' · ' + T_('Season {0}', hc.year) : hcEyebrow(hc), title:c.label,
+    where:!day ? [at] : [[at, T_('Crowd {0} of {1}##who came, and what the ground holds', langNum(day.crowd), langNum(day.holds)), turned, tickets].filter(Boolean).join(' · '), ...(turned ? [crowd + ' · ' + turned] : []), crowd + ' · ' + tickets, crowd, at],   // turned: who a full ground had no room for, as the result's own card says (clubDaySay)
+    sides:[side(me, c.us, lost), side(opp, c.them, won)], matter, bad, news, past:T.past, T, moved, next, more:!!matter.length || !!T.ko,
+    say:[c.label, word, `${sideName(me)} ${c.us}, ${sideName(opp)} ${c.them}`, T.head || (T.place ? ordinal(T.place) + (upDown ? ', ' + upDown : '') : ''), matter[0]].filter(Boolean).join('. ') + '.' };
+}
+/* The rows of a table to show: HX.rows of them round yours, two over it where there are. */
+const hxRows = all => { const at = clamp(all.findIndex(r => r.me) - 2, 0, Math.max(0, all.length - HX.rows)); return all.map((r, k) => ({ ...r, n:k + 1 })).slice(at, at + HX.rows); };
+const hxPast = (lbl, side, us, them, res = us - them) => ({ lbl, side, us, them, res:res > 0 ? 'w' : res < 0 ? 'l' : 'd' });
+/* A club's league as of its game (c), the last in the book: { key, place, size, rows:[{ id, n, side, pts, me }], up, down (how many places would move you at either end:
+   clubMoves, src/club.js), past }. */
+function hxLeague(job, c) {
+  const i = clubYour(job), fx = clubFixtures(job, i), mine = r => fx[r].findIndex(p => p.includes(job.id)), all = clubTable(job, i, clubLastRound(job)), past = [];   // the table the hub has
+  for (let r = c.round - 1; r >= 0; r--) {
+    const f = mine(r), g = f < 0 || !job.mine[r] ? null : clubResult(job, i, r, f, fx); if (!g) continue;
+    const home = g.h === job.id; past.push(hxPast(T_('Round {0}', r + 1), clubTeam(job, home ? g.a : g.h), home ? g.hs : g.as, home ? g.as : g.hs));
+  }
+  return { key:'club' + job.year, place:all.findIndex(r => r.id === job.id) + 1, size:all.length, ...clubMoves(job, i), past,
+    rows:hxRows(all.map(r => ({ id:r.id, pts:r.Pts, me:r.id === job.id }))).map(r => ({ ...r, side:clubTeam(job, r.id) })) };
+}
+/* A nation's window as of its Test (c): the Championship's table; the Summer Tests as they stand (ties) under the target; or what the World Cup match meant (head, good), over the pool's
+   table or, in the knockouts (ko), that round's results. */
+function hxWindow(hc, c) {
+  const W = hc.season || hc.tests || hc.cup, T = W.teams, at = c.round, mine = (rd, u) => rd.find(m => m.h === u || m.a === u);
+  const tie = (m, u, lbl) => { const home = m.h === u; return hxPast(lbl, T[home ? m.a : m.h], home ? m.hs : m.as, home ? m.as : m.hs, m.w == null ? undefined : m.w === u ? 1 : -1); };
+  if (hc.season) {
+    const all = standings(W).map(r => ({ id:T[r.i].id, side:T[r.i], pts:r.Pts, me:r.i === W.user })), past = W.results.slice(0, at).map((rd, k) => tie(mine(rd, W.user), W.user, T_('Round {0}', k + 1))).reverse();
+    return { key:'nation' + hc.year, place:all.findIndex(r => r.me) + 1, size:all.length, up:0, down:0, past, rows:hxRows(all) };
+  }
+  if (hc.tests) return { key:'summer' + hc.year, place:0, past:[], rows:[], head:hc.target ? T_('Target') + ': ' + hcTargetText(hc.target) : '',
+    ties:W.fixtures.map(([h, a], k) => { const r = W.results[k], lbl = homeStage('Test ' + (k + 1) + ' of ' + W.fixtures.length); return { ...(r ? tie(r, 0, lbl) : { lbl, side:T[h ? h : a] }), now:k === at }; }) };
+  const u = careerCupUser(W), v = cupVerdict(W, at), o = at > 2 && !v.good ? hcOutcome(hc) : null, past = W.results.slice(0, at).map((rd, k) => (mine(rd, u) ? tie(mine(rd, u), u, cupSay(cupStage(W, k))) : null)).filter(Boolean).reverse(), base = { key:'world' + hc.year, place:0, past, head:v.text + (o && o.finish ? ' · ' + T_(o.finish) : ''), good:v.good };   // out in a knockout: how far that was (Quarter-Finalists)
+  if (at < 3) return { ...base, ko:W.results.length > 2, rows:cupPoolRows(W, W.pools.findIndex(p => p.includes(u))).map((r, k) => ({ id:T[r.i].id, n:k + 1, side:T[r.i], pts:r.Pts, me:r.i === u })) };
+  return { ...base, ko:true, rows:[], ties:W.results[at].map(m => ({ two:[T[m.h], T[m.a]], us:m.hs, them:m.as, now:m.h === u || m.a === u })) };
+}
+/* What a club's result has changed, where it matters: { say, bad (bad news) }, or null. was: the place before it (0: none). With a board that only cheers (Kids), only
+   what is good. In the lowest league the last two places go nowhere (clubMoves), but the board minds them, so they are said by where they are. */
+function hxMatter(job, T, was) {
+  const now = T.place, last = T.size - CLUB.down, good = say => ({ say, bad:false }), bad = say => (clubKindBoard(job) ? null : { say, bad:true });   // last: the last place clear of them
+  if (job.stage === 'done') { const o = clubOutcome(job); return o.champion ? good(T_('Champions')) : o.up ? good(T_('Promoted')) : o.down ? bad(T_('Relegated')) : null; }
+  if (!was || now === was) return null;
+  if (now === 1) return good(T_('Top of the table'));
+  if (now <= T.up && was > T.up) return good(T_('Into the promotion places'));
+  if (now <= last && was > last) return good(T.down ? T_('Out of the relegation places') : T_('Out of the bottom two'));
+  if (now > last && was <= last) return bad(T.down ? T_('Into the relegation places') : T_('Into the bottom two'));
+  return now > T.up && was <= T.up ? bad(T_('Out of the promotion places')) : null;
+}
+/* A nation's: the trophy its window has won, or the top of the Championship's table (a World Cup's says it over the pool: head). */
+function hxNatMatter(hc, T, was) {
+  const good = say => (say ? { say, bad:false } : null);
+  if (hc.stage === 'done' && !hc.cup) { const o = hcOutcome(hc); return good(o.won ? hcResultWord(hc, o) : o.triple ? T_('Triple Crown') : ''); }
+  return good(hc.season && was && was !== 1 && T.place === 1 ? T_('Top of the table') : '');
+}
+/* What comes next, as the hub says it (clubNextUp, clubOffSay, src/ui-club.js), each way there is room for, the longest first: with the round an odd league leaves you
+   out of before it, or Round 7 was followed by Round 9 without a word, and with where it is played. The last way is the bare words. */
+function hxNext(X, opens) {
+  const job = clubJob, hc = headCoach, both = X.club && clubNationDue(), end = () => T_('End of the {0}##a nation’s window', T_(HC_WINDOWS[hc.win] || HC_WINDOWS.champ)), next = t => T_('Next: {0}', t);
+  const N = X.club ? clubNextUp(job) : hc.stage === 'squad' ? { say:T_('Squad Day') } : hcAhead(hc) ? { say:hcFix(hc), f:hcAhead(hc) } : null, off = X.club && !both ? clubOffSay(job) : '';
+  const say = opens ? T_('Transfers') : (both || !X.club) && hc.stage === 'done' ? end() : N ? N.say : T_('Season’s End##what Automatic stops for'), at = !opens && N && N.f ? hkGround(N.f) : '';
+  const all = [...(at ? [next(say + ' · ' + at)] : []), next(say)], round = off && at ? next(T_('Round {0}', N.f.round + 1)) : '';   // round: the smallest phone has no room for the other side's name as well
+  return [...(off ? [...all, ...(round ? [round] : [])].map(t => off + ' · ' + t) : []), ...all, say];
+}
+
+/* ---------- drawn ---------- */
+function hxDraw() {
+  const X = hxRun, v = X.v;
+  $('hx-eyebrow').textContent = v.eyebrow; $('hx-title').textContent = v.title;
+  $('hx-main').innerHTML = hxMiddle(v, X.slots && X.slots.key === v.T.key ? X.slots.at : null);
+  X.slots = { key:v.T.key, at:new Map(v.T.rows.map((r, k) => [r.id, k])) };
+  hxLine();
+}
+/* The words on the bar. The buttons themselves are never drawn again. */
+function hxWords() {
+  const X = hxRun, put = (id, t) => { const e = $(id); if (e.textContent !== t) e.textContent = t; };
+  put('hx-fast', hxFast ? T_('Slower##the results of a season playing on') : T_('Faster##the results of a season playing on'));
+  put('hx-pause', X.paused ? T_('Carry On') : T_('Pause'));
+  const W = X.v.next; hxSay($('hx-next'), X.stop ? [T_('Stopping')] : X.paused ? [...W.slice(0, -1).map(t => T_('Paused') + ' · ' + t), T_('Paused')] : W);
+}
+function hxLine() { const X = hxRun; $('hx-fill').style.transform = `scaleX(${(X.calm ? Math.floor(X.p*HX.steps)/HX.steps : X.p).toFixed(4)})`; }
+/* The middle of the page, all of it, from hxView's parts: the result with your last few under it, and beside them the table round your place. was: the slot each row had on the last
+   result, which it slides from (null: a new table). */
+function hxMiddle(v, was) {
+  const W = { w:[T_('W##won'), T_('Won')], d:[T_('D##drawn'), T_('Drawn')], l:[T_('L##lost'), T_('Lost')] }, T = v.T, tile = r => `<i class="hx-k ${r}" role="img" aria-label="${W[r][1]}">${W[r][0]}</i>`;
+  const name = t => esc(listName(t)), chip = t => `<span class="hx-chip" style="--k:${HEX.test(t.kit) ? t.kit : '#888888'}"></span>`, score = (a, b) => `<b class="sc">${a} – ${b}</b>`;
+  const card = `<div class="hx-card ${v.res}"><p class="hx-won"><b>${v.word}</b><span id="hx-where" data-fit>${esc(v.where[0])}</span></p>${v.sides.map(s => `<div class="hx-side${s.lo ? ' lo' : ''}">${jersey(s.side)}<span class="nm" data-fit="whole">${name(s.side)}</span><b>${s.pts}</b></div>`).join('')}
+    <div class="hx-news">${v.matter.length ? `<p class="hx-matter${v.bad.includes(v.matter[0]) ? ' bad' : ''}" id="hx-matter" data-fit>${esc(v.matter[0])}</p>` : ''}${v.news ? `<p data-fit="wrap">${esc(v.news)}</p>` : ''}</div></div>`;
+  const past = v.past.slice(0, HX.past).map(r => `<li>${tile(r.res)}<span class="lb">${esc(r.lbl)}</span><span class="nm" data-fit="whole">${name(r.side)}</span>${score(r.us, r.them)}</li>`).join('');
+  const row = (r, k) => { const from = was ? was.get(r.id) : k; return `<li class="${r.me ? 'me' : ''}${from == null ? ' new' : ''}" style="--d:${from == null ? 0 : from - k}"><b class="rk">${r.n}</b>${chip(r.side)}<span class="nm"><span data-fit="whole">${name(r.side)}</span>${r.me ? hkDelta(v.moved) : ''}</span><b class="pts">${r.pts}</b></li>`; };
+  const tie = r => `<li class="${r.now ? 'me' : ''}">${r.two ? `<span class="nm h" data-fit="whole">${name(r.two[0])}</span>${score(r.us, r.them)}<span class="nm" data-fit="whole">${name(r.two[1])}</span>` : `${r.res ? tile(r.res) : '<i class="hx-k"></i>'}<span class="lb">${esc(r.lbl)}</span><span class="nm" data-fit="whole">${name(r.side)}</span>${r.res ? score(r.us, r.them) : '<b class="sc">–</b>'}`}</li>`;
+  const from = T.rows.length ? T.rows[0].n - 1 : 0, line = (n, cls) => (n > from && n < from + T.rows.length ? `<i class="hx-cut ${cls}" style="--at:${(n - from)/T.rows.length}"></i>` : '');   // where the places that go up end, and those that go down begin: none in the lowest league, which nobody of yours leaves by the bottom
+  const panel = `${T.head ? `<p class="hx-head${T.good === true ? ' good' : T.good === false ? ' bad' : ''}" data-fit>${esc(T.head)}</p>` : ''}${T.ties ? `<ol class="hx-ties${T.ties[0].two ? ' two' : ''}" style="--n:${T.ties.length}">${T.ties.map(tie).join('')}</ol>` : `<div class="hx-tbl"><ol style="--n:${T.rows.length}">${T.rows.map(row).join('')}</ol>${T.up ? line(T.up, 'up') : ''}${T.down ? line(T.size - T.down, 'down') : ''}</div>`}`;
+  return `<div class="hx-left">${card}${past ? `<ol class="hx-past">${past}</ol>` : ''}</div><div class="hx-side2${T.head ? ' headed' : ''}">${panel}</div>`;
+}
+/* =========================================================
    The Try Line app. What the game does differently inside the iOS and Android app (Capacitor, app/ at the repo root):
    - no service worker, and no Install Game, Updating or Offline Ready: the app carries its own files (offlineStart asks
      nativeOn first). Anything marked .web-only goes and .app-only comes in (nothing is since 2026-11-09: see nativeWebOnly).
@@ -55403,6 +55713,7 @@ function frame(now) {
   if (dayWatching()) { acc = 0; dayWatchFrame(dt); requestAnimationFrame(frame); return; }
   if (s3Hold(dt)) { acc = 0; updateHud(); requestAnimationFrame(frame); return; }   // a stolen ruck shown (src/scenes-3d.js): the world holds, in real time, as it does for the Big Hit below
   if (hwShown()) { hcWatchFrame(dt); requestAnimationFrame(frame); return; }   // Head Coach's Watch (src/ui-coach-watch.js): its own pitch, its own clock
+  if (!HX.hand) hcRunFrame(dt);                             // Automatic's results, one after another (src/ui-coach-run.js), over the demo as every page is
   if (M && M.demo && uprightPhone.matches) { acc = 0; updateHud(); requestAnimationFrame(frame); return; }   // under Turn Your Phone Sideways nobody can see the demo: it waits
   if (dayIntroOn()) acc = 0;
   else if (M && !M.paused && M.phase !== 'break' && M.phase !== 'menu') {
@@ -55448,6 +55759,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     LONG, PASS_LEN, passLenOn, passReach, passLine, passPlan, passFill, passMax, passSpeedLen, passRoll, ART_ARMS, pickReceiver, pickLong, passAim, shownPass, dummyTo, passOrBlock, doPass, blockSpec, RUNON, PASS_FLIGHT, SUPPORT, openShoulder, shoulderPoint, holdShoulder, runOn, leadPass, runOnTarget, passPace, passSpeed, handleUser, userStep,
     MOVES, setBoost, gestureStep, sideStep, dummyPass, pressure },
   skip:{ SKIP, on:skipOn, offer:skipOffer, start:skipStart, frame:skipFrame, running:() => !!skipRun },   // src/skip-time.js: Skip to Full Time
+  seasonRun:{ HX, state:() => hxRun, shown:hxShown, frame:hcRunFrame, step:hxStep, all:hxAll, done:() => hxDone, hold:hcRunHold, need:() => (hxRun ? hxNeed(hxRun) : 0), fast:v => (v == null ? hxFast : hxFast = !!v), view:hxView, middle:hxMiddle, draw:hxDraw, fit:hxFit, tapSelf, TAP_SELF },   // src/ui-coach-run.js: Automatic, a result at a time. HX.hand = true: the tool has the clock; all(): to its end at once
   running:{ on:runMoves, now:runNow, hand:runHand, fire:runFire },   // src/running-moves.js
   kick:{ KICK, CAM, toFrame, toWorld, frameVec, makeGoal, goalOf, windNow, makeWind, kickWind, launchOf, posAt, velAt, crossOf, judgeCross, scores, curlOf, clearPower, aimFor, aimAt, bandOf, strikeGoal, cpuKickInputs, gradeOf, verdictOf, layoutOf, kickCam, kickPose, ballAt, kickView, verdictLow, pr, cutTitle, goalLabels,
     dropZone, metresMade, projectHold, holdSteps, holdLead, kickLabel, rushersOf, rushAt, blockedBy, startDropCut, applyDrop, stopSpot, stageDrop, cpuDrop, cpuDropStrike, cpuDropOffer, kickBall, kickScene, arrowShow },
@@ -55515,7 +55827,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     ahead:hcAhead, man:hcMan, squadMen:hcSquadMen, squadPick:hcSquadPick, squadSet:hcSquadSet, announce:hcAnnounce, sheet:hcSheet, sheetOk:hcSheetOk, sheetSet:hcSheetSet, pickForMe:hcPickForMe, auto:hcAuto, kids:hcKids, swap:hcSwap, swapMen:hcSwapMen, places:hcPlaces, sheetPlaces:hcSheetPlaces, bench:hcBench, rested:hcRested, fitOf:hcFitOf, pickVal:hcPickVal, ownSeven:hcOwnSeven, switches:hcSwitches, outNow:hcOutNow, carry:hcCarry, carried:hcCarried, lastTest:hcLastTest, sheetSnap:hcSheetSnap, sheetRestore:hcSheetRestore, captain:hcCaptainSet, kicker:hcKickerSet, recordAs:hcRecord, openWindow:hcOpenWindow,
     shirtOptions:hcShirtOptions, mood:hcMood, blend:hcBlend, sideFor:hcSideFor, play:hcPlay, arm:hcArm, sim:hcSim, record:hcRecordResult, last:() => hcLast, outcome:hcOutcome, target:hcTargetFor, targetLine:hcTargetLine, targetText:hcTargetText,
     advance:hcAdvance, yearEnd:hcYearEnd, newYear:hcNewYear, repair:hcRepair, rename:hcRename, back:hcBack, teamStars:hcTeamStars, manName:hcManName,
-    LAYERS:HC_LAYERS, SKIP_TO:HC_SKIP_TO, STOPS:HC_STOPS, STOP_LINES:HC_STOP_LINES, seedFor:hcSeedFor, seeded:hcSeeded, liveMark:hcLiveMark, liveTick:hcLiveTick, LAST_PLAY:HC_LAST_PLAY, resolveLive:hcResolveLive, liveLoad:hcLiveLoad, liveClean:hcLiveClean, skip:hcSkip, skipClean:hcSkipClean, starIds:hcStarIds,
+    LAYERS:HC_LAYERS, SKIP_TO:HC_SKIP_TO, STOPS:HC_STOPS, STOP_LINES:HC_STOP_LINES, seedFor:hcSeedFor, seeded:hcSeeded, liveMark:hcLiveMark, liveTick:hcLiveTick, LAST_PLAY:HC_LAST_PLAY, resolveLive:hcResolveLive, liveLoad:hcLiveLoad, liveClean:hcLiveClean, skip:hcSkip, skipRun:hcSkipRun, skipClean:hcSkipClean, starIds:hcStarIds,
     skipOpen:hcSkipOpen, skipGo:hcSkipGo, skipState:() => hkSkip, skipped:() => hkSkipped, skippedShow:o => { hkSkipped = o; hcSkippedShow(); }, leftNew:() => hcLeftNew, first:id => DEFAULT_FOCUS[id](),
     hub:hcHubOpen, newOpen:hcNewOpen, draft:() => hkDraft, newGo:hcNewGo, homeNote:renderManageHome, fix:hcFix,
     squadOpen:hcSquadOpen, squadTap:hcSquadTap, squadCard:hqTap, squadShut:hqShut, squadUp:() => (hqBox ? hqMan : null), sel:() => hkSel, manOpen:hcManOpen, manSave:hcManSave, sheetOpen:hcSheetOpen, sheetTap:hzTap, sheetRow:hzRowTap, sheetGo:hzGo, sheetView:hzViewSet, viewNow:() => hzView, sheetLayer:hzLayerSet, sheetKick:hzKick, tacSpots, TAC_WORD, sheetAuto:hzAuto, sheetUndo:hzUndo, sheetLead:hzLeadOpen, sheetCancel:hzCancel, sheetMarks:hzMarks, sheetInfo:hzInfoOpen, sheetLayout:hzLayout, sheetDraw:hzPlain, sheetState:() => ({ pick:hkPick, cmp:hkCmp, lead:hkLead, note:hkNote, drag:!!hkDrag }), sheetList:() => hzList(hzState()), sheetBest:hzBestAt, squadFaceOf, SQUAD_SHEET, squadAuto:() => $('hq-auto').click(), padInfo:hkPadInfo, playGo:hcPlayGo, simGo:hcSimGo,
@@ -55534,7 +55846,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     J:CLUBJ, get job() { return clubJob; }, set job(v) { clubJob = v; }, get mode() { return hcClubMode; }, set mode(v) { hcClubMode = !!v; }, jobOf:hcJob, isClub:hcIsClub, jobNew:clubNew, start:clubStart, end:clubEnd, cleanJob:cleanClub, side:clubSide, team:clubTeam,
     sevenSide:clubSevenSide, ceiling:clubCeiling, devRow:clubDevRow, offersAt:clubOffersAt, ahead:clubAhead, games:clubGames, fitness:clubFitness, due:clubDue, pickVal:clubPickVal, pickSeven:clubPickSeven, targetFor:clubTargetFor,
     mood:clubMood, own:clubOwn, placeNow:clubPlaceNow, lastRound:clubLastRound, outcome:clubOutcome, advance:clubAdvance, sackOffers:clubSackOffers, take:clubTake, yearEnd:clubYearEnd, newSeason:clubNewSeason, fix:clubFix,
-    star3:clubStar3, skip:clubSkip, skipClean:clubSkipClean, SKIP_TO:CLUB_SKIP_TO, STOPS:CLUB_STOPS, liveLoad:clubLiveLoad, open:clubOpen, locked:clubLocked, free:storeClubFree, TARGET:CLUB_TARGET, MOOD:CLUB_MOOD, VERDICT:CLUB_VERDICT,
+    star3:clubStar3, skip:clubSkip, skipRun:clubSkipRun, skipClean:clubSkipClean, SKIP_TO:CLUB_SKIP_TO, STOPS:CLUB_STOPS, liveLoad:clubLiveLoad, open:clubOpen, locked:clubLocked, free:storeClubFree, TARGET:CLUB_TARGET, MOOD:CLUB_MOOD, VERDICT:CLUB_VERDICT,
     M:CLUBM, BOARDS:CLUB_BOARDS, LEDGER:CLUB_LEDGER, LEDGER_IN:CLUB_LEDGER_IN, LEDGER_OUT:CLUB_LEDGER_OUT, money:clubMoney, moneyNum:clubMoneyNum, coin:clubCoin, coinIn:clubCoinIn, band:clubMoneyBand, hasMoney:clubHasMoney, unit:clubUnit, level:clubLevel,
     manLevel:clubManLevel, wageOf:clubWageOf, bill:clubBill, usual:clubUsual, prize:clubPrize, wageCap:clubWageCap, moneyGame:clubMoneyGame, moneyClose:clubMoneyClose, moneyNew:clubMoneyNew, moneyCover:clubMoneyCover,
     contract:clubContract, contractsRun:clubContractsRun, contractsOpen:clubContractsOpen, contractsDone:clubContractsDone, ending:clubEnding, assist:clubAssist, bestSeven:clubBestSeven, renewSet:clubRenewSet, renewNext:clubRenewNext, dealsReady:clubDealsReady, moneyStart:clubMoneyStart, moneySettle:clubMoneySettle,

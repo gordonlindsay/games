@@ -435,9 +435,10 @@ await (async () => {
       await step('cb-info', 's-club-info'); await step('ci-back', 's-club');
       await step('cb-skip', 's-coach-skip');
       await page.evaluate(() => { const Q = window.__tryline.club.Q; Q.n = Q.kids = 0; });   // no dilemmas on the way (tools/club-deals.mjs has Automatic stopping for them)
-      await step('hf-auto', 's-coach-skipped');
-      await step('hg-go', 's-club-market'); await step('mk-back', 's-club'); await step('cb-skip', 's-coach-skip'); await step('hf-auto', 's-coach-skipped');   // the halfway window, its one stop on the way (25 Dec 2026)
-      await step('hg-go', 's-club-end');
+      // the rest of its results at once, to where it stops (tools/season-run.mjs has them one by one), and past the moment that screen is held for; a dilemma somebody's mood brought on answered on the way
+      const on = async want => { let at = ''; for (let g = 0; g < 12; g++) { await page.evaluate(() => window.__tryline.seasonRun.all()); await wait(400); at = await shown(page); if (at !== 's-club-ask') break; await tap(page, '#cq-opts [data-o="1"]'); } if (at !== want) faults.push(`Automatic stopped on ${at}, not ${want}`); };
+      await step('hf-auto', 's-coach-run'); await on('s-coach-skipped');
+      await step('hg-go', 's-club-market'); await step('mk-back', 's-club'); await step('cb-skip', 's-coach-skip'); await step('hf-auto', 's-coach-run'); await on('s-club-end');   // the halfway window, its one stop on the way (25 Dec 2026), and the season's end
       await step('cv-go', 's-club-paper'); await step('cp-go', 's-coach-close');
       const youth = await page.evaluate(() => ({ list:document.querySelectorAll('#s-coach-close .hy-u20s, #s-coach-close .hy-up').length, labels:[...document.querySelectorAll('#hy-body .hy-list > .lbl')].map(e => e.textContent) }));   // the lists' own words, not the tiles'
       ok(!youth.list && youth.labels.join() === 'Retired,Academy', `${kind}: a club's close season has its own retirements and academy, not the nation's Under-20s (${youth.labels.join(', ')})`);
@@ -514,7 +515,7 @@ await (async () => {
       await ctx.close();
     }
     // the free tier at 568x320, by touch: six games, the sixth's Next, the Unlock card over Manage; its Back, Escape and a controller's B each
-    // land on Manage; and Skip Ahead's Continue after the free games the same (the review of Club 2: the card closed onto the result again)
+    // land on Manage; and Automatic after the free games the same (the review of Club 2: the card closed onto the result again)
     {
       const ctx = await browser.newContext({ viewport:{ width:568, height:320 }, deviceScaleFactor:1, isMobile:true, hasTouch:true, serviceWorkers:'block' });
       const page = await ctx.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message));
@@ -536,10 +537,9 @@ await (async () => {
       ok(ways[0] === 's-manage' && ways.slice(1).every(a => a === 's-manage,m-store -> s-manage'), `free tier: the card's Back to Manage, Escape and a controller's B each land on Manage (${ways.join(' | ')})`);
       const sk = await page.evaluate(() => { const C = window.__tryline.club; C.job.mine = Object.fromEntries(Object.entries(C.job.mine).slice(0, 5)); C.job.round = 5; C.hubOpen(); return document.getElementById('s-club').hidden === false; });   // back to five played: one free game left for Skip Ahead
       await page.evaluate(() => { const Q = window.__tryline.club.Q; Q.n = Q.kids = 0; }); await tap(page, 'cb-skip'); await tap(page, 'hf-auto');
-      const line = await page.evaluate(() => document.getElementById('hg-line').textContent);
-      await tap(page, 'hg-go'); const cont = await shown(page);
+      const last = await page.evaluate(() => document.getElementById('s-coach-run').hidden ? '' : document.getElementById('hx-title').textContent); await page.evaluate(() => window.__tryline.seasonRun.all()); await wait(400); const cont = await shown(page);
       await tap(page, 'st-back'); const back = await shown(page);
-      ok(sk && cont === 's-manage,m-store' && back === 's-manage', `free tier: Skip Ahead stops for the Full Game ("${line}"), its Continue the card over Manage (${cont}), Back to Manage (${back})`);
+      ok(sk && /^Round [67] of/.test(last) && cont === 's-manage,m-store' && back === 's-manage', `free tier: Automatic shows the last free game (${last}) and stops for the Full Game, the card over Manage (${cont}), Back to Manage (${back})`);
       ok(!errors.length, `free tier: no page errors${errors.length ? ': ' + errors.slice(0, 3).join('; ') : ''}`);
       await ctx.close();
     }
