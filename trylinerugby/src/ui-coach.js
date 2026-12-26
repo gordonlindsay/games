@@ -798,7 +798,7 @@ function hzFitAll(root) {
     shrink();
     if (el.classList.contains('hz-nm') || (el.closest && el.closest('.hq-card'))) {   // a long name on a narrow card, or its line on the squad's: set closer
       for (let k = 1; over() && k <= 4; k++) el.style.letterSpacing = -0.2*k + 'px';
-      if (langCode !== 'en' && floor <= 10 && over()) el.style.fontSize = '9px';   // another language's small label, as src/lang.js has it; Japanese letters are never closed up
+      if (langCode !== 'en' && floor <= 11 && over()) for (const px of [10, 9]) if (over()) el.style.fontSize = px + 'px';   // another language's small label, as src/lang.js has it; Japanese letters are never closed up
     }
     if (how !== 'drop' || !over()) continue;
     const short = el.getAttribute('data-short');
