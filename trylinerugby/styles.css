@@ -4512,7 +4512,7 @@ marker.tc-run path{fill:var(--chalk)}
 #s-coach-sheet .mb-side{padding-left:4px}
 .hz-head.head > .hz-view:not([hidden]){display:grid;gap:0}
 .mb-side > .hz-acts{width:max(224px,calc(32vw - 5px));max-width:352px}
-@media (orientation:landscape) and (max-width:620px){ #s-coach-sheet .hz-head{grid-template-columns:minmax(0,1fr) auto auto var(--side);column-gap:6px}#s-coach-sheet .hz-head:has(.hz-view[hidden]){grid-template-columns:minmax(0,1fr) auto auto}#s-coach-sheet .hz-head .hz-vs{gap:3px;margin:0}#s-coach-sheet .hz-head .hz-vs .jersey{display:none}#s-coach-sheet .hz-head .hz-vs .ovr{position:static}#s-coach-sheet .hz-head .hz-vs .fx-v{margin:0} }   /* the smallest phone: the title and the round have the shirts' room, and the two ratings stay */
+@media (orientation:landscape) and (max-width:620px){ #s-coach-sheet .hz-head{grid-template-columns:minmax(0,1fr) auto var(--side)}#s-coach-sheet .hz-head:has(.hz-view[hidden]){grid-template-columns:minmax(0,1fr) auto}#s-coach-sheet .hz-head .hz-vs{display:none} }   /* the smallest phone: the title and the round have the shirts' room, and the two ratings follow the round (renderHcSheet) */
 /* The Club page: the club at the top, its six tiles in two rows of three over the rest of the screen */
 .cb-wrap{gap:10px}
 .cb-head{align-items:center;flex-wrap:nowrap}
