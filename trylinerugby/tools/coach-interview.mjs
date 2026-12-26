@@ -68,7 +68,7 @@ const SO = {
 
 /* ---------- one result, looked at ---------- */
 const KEPT = {}, SEEN = {}, WRONG = [], TWICE = [], FACES = [], WORDS = [], POOR = [], EARLY = [], RELOAD = [], ROW = {}; for (const d of ASKS) { KEPT[d.id] = []; SEEN[d.id] = 0; }
-const reals = q => { const val = ([k, t]) => (/Holds$/.test(t) ? [t.replace('Holds', 'Up').replace(/^(No Win Next: Reputation) Up$/, '$1 Down'), /^No Win/.test(t) ? 'down' : 'up'] : [t, k]), A = q.opts.map(o => o.chips.map(val)), up = a => a.filter(c => c[1] === 'up').map(c => c[0].replace('Ground Full: ', '')), down = a => a.filter(c => c[1] === 'down').map(c => c[0]);
+const reals = q => { const val = i => ([k, t]) => { if (!/Holds$/.test(t)) return [t, k]; const down = /^No Win/.test(t) || (!/Win Next/.test(t) && ask(q.id).opts[i].fx.rep < 0); return [t.replace('Holds', down ? 'Down' : 'Up'), down ? 'down' : 'up']; }, A = q.opts.map((o, i) => o.chips.map(val(i))), up = a => a.filter(c => c[1] === 'up').map(c => c[0].replace('Ground Full: ', '')), down = a => a.filter(c => c[1] === 'down').map(c => c[0]);
   return !A.some((a, i) => A.some((b, k) => i !== k && up(b).every(t => up(a).includes(t)) && down(a).every(t => down(b).includes(t)))); };   // by the chips alone, as a player reads them: no answer has all the good of another and none of its bad
 /* What the driver knows of a job as it goes, for the book the questions are held against. */
 const diary = () => ({ starts:[], book:[], logs:{}, faces:{}, asked:{}, since:0, at:-99 });
@@ -122,6 +122,18 @@ function natYear(hc, Q, as, TAKEN, way = null) { const y = hc.year; while (hc.ye
   ok(!WORDS.length, 'in its own words, every name in its place' + (WORDS.length ? ': ' + few(WORDS) : ''));
 }
 
+// only one question left to ask this season, so it comes up when it fits and nothing does when it does not
+const onlyLeft = (j, id, o = {}) => { j.iv = { n:1, due:1, log:ASKS.filter(d => !d.nat === C.isClub(j) && d.id !== id).map(d => [d.id, 0, 0, j.year]), ...o }; return j; };
+{
+  const out = []; let n = 0; const HOLDS = C.W.holds.slice();
+  // a poor crowd in a ground with room, and the same crowd in one it nearly fills: only the first is asked about
+  for (let sd = 1; sd <= 6; sd++) for (const full of [false, true]) { C.W.holds.splice(0, HOLDS.length, ...HOLDS); const j = club(SEED + 220 + sd, UNIONS[sd % 6]); while (H.ahead(j).home !== H.ahead(j).user) H.sim(); H.sim(); while (H.ahead(j).home !== H.ahead(j).user) H.sim(); j.fol = 0.6; if (full) C.W.holds[0] = Math.round(C.seats(j).crowd*1.2); onlyLeft(j, 'empty'); H.sim(); const c = H.last().day, q = I.now(); n++; if (!!q !== !full || (q && q.id !== 'empty')) out.push(`${c.crowd} of ${C.holds(j)}: ${q ? q.id : 'nothing'}`); }
+  C.W.holds.splice(0, HOLDS.length, ...HOLDS);
+  // a bigger crowd still to come, and a question with another in it
+  for (let sd = 1; sd <= 6; sd++) for (const still of [false, true]) { const j = club(SEED + 230 + sd, UNIONS[sd % 6]); H.sim(); while (H.ahead(j).home === H.ahead(j).user) H.sim(); onlyLeft(j, 'spirit', still ? { crowd:1 } : {}); H.sim(); const q = I.now(); n++; if (!!q === still || (still && !j.iv.crowd)) out.push(`a crowd ${still ? 'still to come' : 'not asked for'}: ${q ? q.id : 'nothing'}`); }
+  ok(!out.length && n === 24, 'nobody asks about an empty stand in a ground five sixths full, or offers a second crowd while the first is still to come' + (out.length ? ': ' + few(out) : ''));
+}
+
 // 3. none where none belongs
 {
   const due = j => { j.iv = { due:1 }; return j; }, clear = j => { delete j.iv; return j; }, bad = [];   // due already: only the rule can keep it away
@@ -143,6 +155,8 @@ function natYear(hc, Q, as, TAKEN, way = null) { const y = hc.year; while (hc.ye
   { const out = []; let n = 0; for (const isClub of [true, false]) for (let sd = 1; sd <= 6; sd++) { let j = isClub ? club(SEED + 20 + sd) : nation(SEED + 20 + sd); if (!isClub) natStep(j); H.sim(); due(j); const f = H.ahead(j), sh = H.sheet(j); j.live = { kind:f.kind, round:f.round, us:7, them:7, ut:1, tt:1, t:0.6, s:{ xi:sh.xi.slice(), c:sh.c, k:sh.k } }; if (sd % 2) j = load(undefined, isClub); else H.resolveLive(j); if (!H.last() || !H.last().left || I.now()) out.push(`left, ${sd % 2 ? 'the page closed' : 'by Quit'}: ` + (H.last() ? 'asked' : 'no card')); $('hr-go').click(); H.sim(); if (!I.now()) out.push('none after the next'); else n++; I.pass(); }
     ok(!out.length && n === 12, 'none on a match finished without you, left by Quit or the page closed; the next result has it' + (out.length ? ': ' + few(out) : '')); }
   { const big = copy(H.WHY); H.WHY.club.big = H.WHY.nation.big = 0; const out = []; for (const isClub of [true, false]) { const j = isClub ? club(SEED + 3) : nation(SEED + 3); if (!isClub) natStep(j); due(j); H.sim('watch'); if (!H.commentOn() || I.now()) out.push('with a talk to give'); H.comment('praise'); if (I.now()) out.push('once it is given'); H.sim(); if (!I.now()) out.push('none on the next result'); } Object.assign(H.WHY.club, big.club); Object.assign(H.WHY.nation, big.nation); ok(!out.length, 'none on a result with a team talk, given or not; the next one has it' + (out.length ? ': ' + few(out) : '')); }
+  // a result whose card brings back what you said: that is enough for one card, and the next one has it
+  { const out = []; let n = 0; for (const isClub of [true, false]) for (let sd = 1; sd <= 4; sd++) { const j = isClub ? club(SEED + 30 + sd) : nation(SEED + 30 + sd); if (!isClub) natStep(j); H.sim(); I.ask(isClub ? 'away' : 'ntarget'); I.pick(2); j.iv.due = 1; H.sim(); if (!H.last().said || I.now()) out.push('asked over it'); H.sim(); if (!I.now()) out.push('none on the next'); n++; } ok(!out.length && n === 8, 'none on a result that brings back what you said; the next one has it' + (out.length ? ': ' + few(out) : '')); }
   // the sack: nothing of the last club’s, and the next club’s first games left alone
   { const out = []; let n = 0; for (let sd = 1; sd <= 8 && n < 4; sd++) { const j = club(SEED + 40 + sd); while (j.stage === 'tests') H.sim(); j.iv = { n:9, due:4, log:[['up', 0, 1, 1]], mood:1, crowd:1, rep:6, uw:4 }; j.uw = 14; j.board.target.place = 1; j.board.strikes = 5; C.advance(); if (j.stage !== 'sacked') continue; const t = j.totals.tests; if (canon(Object.keys(j.iv)) !== '["due"]' || j.uw !== 0) out.push('kept ' + canon(j.iv) + ', Union Watch ' + j.uw); C.take(j.offers[0]); C.newSeason(); let g = 0, q = null; while (!q && g < 12) { H.sim(); g++; q = I.now(); } if (g < 3 || !q || j.totals.tests - t !== g) out.push(`game ${g}`); n++; } ok(!out.length && n === 4, 'after the sack: nothing said at the last club comes along, and nobody asks before the new one’s third game' + (out.length ? ': ' + few(out) : '')); }
   // the free game: nobody asks about a next one you cannot play
