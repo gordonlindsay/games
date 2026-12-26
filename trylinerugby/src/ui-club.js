@@ -52,11 +52,12 @@ function clubSackedOpen() {
   cnAt = performance.now(); renderClubNew(); careerShow('s-club-new');
 }
 /* After the sack: are the three clubs a level below the one you coached last season? Not at the very bottom, where they are its own (the
-   review of Club 2: sacked in the bottom league, the screen said "A level down" over three clubs of that same league). */
+   review of Club 2: sacked in the bottom league, the screen said "A level down" over three clubs of that same league). How many levels:
+   relegated and sacked, they are two below the league you were in. */
 function cnSackedDown() {
   const job = clubJob, h = (job.history || []).slice(-1)[0], id = (job.offers || [])[0];
   const at = id ? job.chain.findIndex(c => c.ids.includes(id)) : -1;
-  return !h || at < 0 || at < h.i;
+  return !h || at < 0 ? 1 : Math.max(0, h.i - at);
 }
 const cnOffers = () => (cnDraft.mode === 'sacked' ? clubJob.offers || [] : clubOffersAt(cnDraft.floor, cnDraft.seed));
 /* A club as the start screen shows it: its shirt, name, and rating, and the target its board would set (Win Promotion, Top Half, Stay Up),
@@ -84,7 +85,7 @@ function renderClubNew() {
   const d = cnDraft, sacked = d.mode === 'sacked', own = !sacked && d.own;
   $('cw-eyebrow').textContent = sacked ? sideName(clubSide(clubJob)) + ' · ' + T_('Sacked') : T_('Coach a Club');
   $('cw-title').textContent = own ? T_('Create Your Own Club') : sacked ? T_('Three Clubs Ask You') : T_('Pick Your Club');
-  $('cw-line').textContent = sacked ? (cnSackedDown() ? T_('A level down. Pick one to start again.') : T_('No league below this one. Pick one to start again.')) : ''; $('cw-line').hidden = !sacked;
+  $('cw-line').textContent = sacked ? (cnSackedDown() > 1 ? T_('Two levels down. Pick one to start again.') : cnSackedDown() ? T_('A level down. Pick one to start again.') : T_('No league below this one. Pick one to start again.')) : ''; $('cw-line').hidden = !sacked;
   $('cw-top').hidden = sacked || own;
   $('cw-clubs').hidden = own; $('cw-own').hidden = !own;
   $('cw-go').textContent = own ? T_('Found the Club') : T_('Take the Job');

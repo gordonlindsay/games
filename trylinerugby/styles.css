@@ -3268,6 +3268,7 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
   #s-club .cr-card{gap:8px}
   .cb-tbl{max-height:calc(7 * 30px + 34px)}
   .ci-hist{max-height:calc(6 * 24px)}
+  .ci-lists > :nth-child(2) .ci-hist{max-height:max(144px,calc(100dvh - 190px))}   /* Seasons has its column to itself: the room there is, or the fifth season's place was cut off with half the page empty */
 }
 @media (max-width:620px){
   .cn-top{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -3331,7 +3332,7 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
    how it stands, and the arrow on the right. Five of them leave the last a row to itself. */
 .cb-desk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .cb-desk > :last-child:nth-child(odd){grid-column:1 / -1}
-.hk-target.cb-tile{display:grid;grid-template-columns:auto auto minmax(0,1fr);align-content:center;gap:1px 6px;width:100%;min-height:46px;padding:4px 10px;font:inherit;color:inherit;text-align:left;cursor:pointer;border:1px solid var(--rule)}
+.hk-target.cb-tile{display:grid;grid-template-columns:auto auto minmax(9px,1fr);align-content:center;gap:1px 6px;width:100%;min-height:46px;padding:4px 10px;font:inherit;color:inherit;text-align:left;cursor:pointer;border:1px solid var(--rule)}
 .cb-tile .lbl{grid-area:1 / 1 / 2 / 4;min-width:0;margin-right:14px;overflow:hidden;white-space:nowrap}
 .cb-tile b{grid-row:2;min-width:0;white-space:nowrap}
 .cb-tile b:last-child{grid-column:1 / 4;margin-right:14px}   /* nothing beside it: the tile's width, less the arrow's, so its words are fitted inside the tile and never run out of it */
@@ -3446,8 +3447,8 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
 }
 @media (orientation:landscape) and (max-width:700px){
   .cm-close.hy-list{padding-inline:5px}
-  .cm-close .cb-desk{grid-template-columns:minmax(0,.95fr) minmax(0,.9fr) minmax(0,1.3fr) minmax(0,1fr) minmax(0,1.25fr)}
-  .cm-close .hk-target.cb-tile{padding:3px 6px}
+  .cm-close .cb-desk{grid-template-columns:minmax(0,1.12fr) minmax(0,.9fr) minmax(0,1.13fr) minmax(0,1fr) minmax(0,1.25fr)}
+  .cm-close .hk-target.cb-tile{grid-template-columns:auto auto minmax(0,1fr);padding:3px 6px}   /* no arrow to keep clear of */
   .cm-close .cb-tile::after{display:none}
   .cm-close .cb-tile .lbl{margin-right:0;letter-spacing:.02em}
   .cm-close .cb-tile b:last-child{margin-right:0}
