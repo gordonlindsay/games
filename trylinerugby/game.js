@@ -23087,11 +23087,14 @@ function driftRow(row, o = {}) {
    seed: the model's own stream (hcRng), never the game's rnd or Math.random, so the same seed and sides are the same match, whatever else
    has drawn. knockout: level at full time goes to golden point (ARCADE.golden.len, half a half): the first score wins it, a try (no
    conversion) or a goal; still level at its end, the draw stands and the cups engine settles it (cupDecide), as a played Test. start:
-   'golden' plays golden point alone, from level (from 1). levers: the tactics changes Stage 5's Watch
-   will make, [{ t, side, plan }] with t the share of the match (below) from which that side plays the plan (HCM_PLANS), at most
-   HCM.levers a half each, the rest ignored; [{ t, side, row }] gives a side a new row from t (a half-time talk's mood) and is not counted.
-   None at all is the Instant match. Watch logs its levers by e instead of t ({ e, h, side, plan } and { e, side, row }): due from the
-   first phase after e events, so every event already shown stands as it was, and counted in h, the half it was made in.
+   'golden' plays golden point alone, from level (from 1). levers: what a coach changes, [{ t, side, tac }] with t the share of the match
+   (below) from which that side plays those tactics (HC_TAC; the owner, 26 Dec 2026), as many as they like and t 0 from kick-off;
+   [{ t, side, plan }] a plan (HCM_PLANS), which Watch's logs held until then, at most HCM.levers a half each, the rest ignored; [{ t, side, row }]
+   gives a side a new row from t (a half-time talk's mood) and is not counted. None at all is the Instant match of a coach on the default
+   tactics. Watch logs its levers by e instead of t ({ e, h, side, tac }, and as e the others): due from the first phase after e events, so
+   every event already shown stands as it was, and a plan is counted in h, the half it was made in.
+   weak: which of side b's own sides is weak, 'left' or 'right' (hcmWeak gives a fixture's), the other then strong, or nothing for neither.
+   Only side a pushing left or right reads it.
 
    ask: a penalty side a wins is its coach's to call (the owner, 24 Dec 2026; src/coach-watch.js): ask(e, call, now) with e the events so far (the penalty
    the last) and call what is offered, { a, g, m, z }: a the call the side makes itself ('posts' or 'corner', drawn as ever), g a kick at
@@ -23141,6 +23144,7 @@ function driftRow(row, o = {}) {
      src/coach.js) tires HCM.load.per more for each start past it, at most HCM.load.max more; every few games off and it never bites, and
      never on Kids. The other side has no men named, so it carries HCM.load.side, a season's usual (until 25 Dec 2026 only yours tired, two wins in
      a hundred lost to it even with Pick For Me's rests).
+   - Tactics (HC_TAC, below; the owner, 26 Dec 2026): a shape, a push and a style move those same contests, for a side whose coach has set them.
    - No substitutions, ever, in any layer (the owner's decision).
    ========================================================= */
 const HCM = {
@@ -23166,10 +23170,12 @@ const HCM = {
   edge:{ by:1.75, soft:1 },                            // and what the overall gap counts for on top (hcmEdge): by times itself for a small gap, less as it (pips an ability) nears soft and passes it
   card:[0.03, -0.016, 0.208, -0.116, -0.104],           // what a pip of each ability wins here over an average one, as a share of a pip of all five (HC_KEYS order): taken back (hcmFit), so squads level on the cards are level in the match
   sim:[0.03, 0.03, 0.25, -0.1, -0.2],                   // the same for simMatch, which plays the round's other fixtures (hcmUp)
-  levers:2,                                            // tactics changes a half for each side (Stage 5)
+  levers:2,                                            // changes of plan a half for each side (Stage 5: a log from before 26 Dec 2026; tactics since have no limit)
+  tac:{ open:0.45, own:{ kick:0.42, run:0.18, flanks:-0.14 }, carry:2.2, meet:2.4, weak:0.3, strong:-0.33, odds:0.4 },   // tactics (HC_TAC, below): open a shape's line breaks at both ends (logit), own how much more or less it counts with the ball, by style and push; pushed down one side, carry and meet how many times their usual share your players there carry and theirs facing them tackle, weak and strong those carries' line breaks at a weak side and a strong one (logit); odds how often each of their sides is the weak one
 };
 const HCM_KINDS = ['ko', 'tackle', 'break', 'error', 'turnover', 'kick', 'scrum', 'lineout', 'penalty', 'tap', 'touch', 'try', 'conv', 'miss', 'goal', 'wide', 'out', 'half', 'full', 'golden'];
-/* The plans Stage 5's Tactics offers (CPU_PLANS' own names, src/opposition.js), each a trade-off that nets out (G4: held all match by one
+/* The plans Stage 5's Tactics offered until 26 Dec 2026 (since then Flanks, Kick and Run, HC_TAC below, and what a log from before it still plays;
+   CPU_PLANS' own names, src/opposition.js), each a trade-off that nets out (G4: held all match by one
    of two equal sides, each wins within half a point of Balanced at 4 a pip and within a point at 3 and 5, tools/coach-model.mjs): a lift
    and its cost, in logits on the contests above (lb a line break, err a knock-on, to a turnover), kick the chance of a kick for territory
    (zone: from inside this), gain its metres, fwd the forwards' share of the carries (none uses it: a lean to the backs or the forwards
@@ -23189,6 +23195,47 @@ const HCM_PLANS = {
   wide:{ lb:0.2, err:0.22, to:0.08 },                      // Play Wide: more line breaks, more knock-ons and turnovers
   territory:{ kick:1.6, zone:50, gain:2.05, kdt:0.5, cover:0.3 },   // Kick for Territory: kicks more, from further out, a little longer, each no longer than a phase, met by cover
 };
+/* Tactics (the owner, 26 Dec 2026: "Formation should allow basic tactics ie attack, neutral, defence. Push via a certain area - left right central
+   flanks. Pass v kick v run"): a shape, a push and a style in place of the four plans, changed as often as a coach likes. Each is a trade-off,
+   none is best all the time, and the three add up (hcmTac). The default moves nothing: every match on it is the one there was before, event
+   for event (T1). What the rest are worth is measured, T2 to T5 in tools/coach-model.mjs and tools/coach-watch.mjs.
+   - shape: Attack opens the game at both ends, more line breaks for you and as many more against you (HCM.tac.open); Defence closes it at both.
+     Level sides win as often either way. More of a game suits the better side, and the side behind with time running out; less of one the
+     weaker side, and the side ahead. own: a side that kicks has less of the ball and one that keeps it tight breaks less often, so with the ball
+     its shape counts for more, and for less when it goes wide, or Attack with Kick would lose 3 in 100 and Defence with Kick win 3.
+     What counts is the mean of the shape a side last played with the ball and the one it last played without it: half from the next phase, the
+     rest once the ball has changed hands, all of it from a half's kick-off. Counted at once, attacking with the ball and defending without
+     it, changed every time it changed hands, won 17 more in 100; so, it wins about 1.
+   - push: Left or Right sends about half the carries down that side (a third go there anyway), and your players there meet theirs who
+     face them, so it is worth more where yours are the better ones. Each fixture's other team has a weak side and a strong one or
+     neither (hcmWeak): carries at the weak side break the line more often, at the strong side as much less (HCM.tac.weak and strong).
+     Flanks is Play Wide as it was (HCM_PLANS.wide): more line breaks, more knock-ons and turnovers. Centre is the default.
+   - style: Kick is Kick for Territory as it was (HCM_PLANS.territory), Run is Keep It Tight (HCM_PLANS.direct), Pass the default. */
+const HC_TAC = { shape:['attack', 'neutral', 'defence'], push:['left', 'centre', 'right', 'flanks'], style:['pass', 'kick', 'run'] };
+const HC_TAC0 = { shape:'neutral', push:'centre', style:'pass' };
+/* Whole tactics from anything (a save, a lever): a part missing or not one of its three or four is the default's. */
+const hcTacClean = v => Object.fromEntries(Object.keys(HC_TAC).map(k => [k, v && HC_TAC[k].includes(v[k]) ? v[k] : HC_TAC0[k]]));
+const hcTacDiffer = (a, b) => Object.keys(HC_TAC).some(k => a[k] !== b[k]), hcTacOn = t => hcTacDiffer(t, HC_TAC0);   // on: anything but the default
+/* The shirts by channel, a side's own left and right. The other side's mirror them, so your left (1 and 6) meets their right (3 and 7). */
+const HC_CHANNEL = { left:[1, 6], centre:[2, 4, 5], right:[3, 7] }, HC_FACING = { left:'right', centre:'centre', right:'left' };
+const hcChannelOf = shirt => Object.keys(HC_CHANNEL).find(c => HC_CHANNEL[c].includes(shirt)) || null;
+/* Which of the other team's sides is weak in a fixture, 'left' or 'right' (their own), the other then strong, or null for neither (one in five):
+   from the fixture's seed (hcSeedFor, src/coach.js) by a stream of its own, never the match's, so the same fixture always has the same. */
+const hcmWeak = seed => { const u = hcRng((seed ^ 0x71C9A3B7) >>> 0)(), q = HCM.tac.odds; return u < q ? 'left' : u < 2*q ? 'right' : null; };
+/* Tactics as the match plays them, a plan's own fields with the three added up: lb, err and to in logits, the style's kicking, open the shape (1
+   Attack, -1 Defence) and own its weight with the ball, and for a push to one side its lane: whose it is, who carries and who meets them by
+   shirt, and what their line breaks gain or lose there. weak: hcmWeak's, for the side it is known to. */
+const HCM_TACS = { attack:1, defence:-1, flanks:HCM_PLANS.wide, kick:HCM_PLANS.territory, run:HCM_PLANS.direct };
+function hcmTac(tac, weak = null) {
+  const t = hcTacClean(tac), X = HCM.tac, style = HCM_TACS[t.style] || {}, push = HCM_TACS[t.push] || {};
+  const p = { ...style, open:HCM_TACS[t.shape] || 0, own:1 + (X.own[t.style] || 0) + (X.own[t.push] || 0) };
+  for (const k of ['lb', 'err', 'to']) p[k] = (style[k] || 0) + (push[k] || 0);
+  if (t.push === 'left' || t.push === 'right') {
+    const ours = HC_CHANNEL[t.push], face = HC_FACING[t.push], more = (w, shirts, x) => w.map((v, i) => (shirts.includes(i + 1) ? v*x : v));
+    p.lane = { ours, carry:more(HCM_CARRY, ours, X.carry), meet:more(HCM_TACKLE, HC_CHANNEL[face], X.meet), lb:weak === face ? X.weak : weak ? X.strong : 0 };
+  }
+  return p;
+}
 const HCM_CARRY = [1.0, 0.9, 1.0, 0.55, 0.7, 1.0, 0.9];   // who carries, by shirt (forwards' share moved by a plan's fwd)
 const HCM_TACKLE = [1.0, 1.0, 1.0, 0.8, 0.7, 1.0, 0.8];   // who makes the tackle
 const HCM_SIG = x => 1/(1 + Math.exp(-x));
@@ -23252,13 +23299,17 @@ function modelMatch(a, b, o = {}) {
   const rows = [a, b];
   // a lever is due at a share of the match (t) or, as Watch logs them, once so many events have been shown (e: from the next phase after
   // the e-th event, so all that was shown stands); a log is one or the other, in its own order
-  const levers = (Array.isArray(o.levers) ? o.levers : []).filter(L => L && (Number.isFinite(L.t) || Number.isInteger(L.e)) && (L.side === 0 || L.side === 1) && (HCM_PLANS[L.plan] || L.row)).slice().sort((x, y) => (Number.isInteger(x.e) ? x.e : x.t) - (Number.isInteger(y.e) ? y.e : y.t));
+  const levers = (Array.isArray(o.levers) ? o.levers : []).filter(L => L && (Number.isFinite(L.t) || Number.isInteger(L.e)) && (L.side === 0 || L.side === 1) && (HCM_PLANS[L.plan] || L.row || L.tac)).slice().sort((x, y) => (Number.isInteger(x.e) ? x.e : x.t) - (Number.isInteger(y.e) ? y.e : y.t));
   const used = {}, events = [], deeds = {};
   const pts0 = v => (Array.isArray(v) && v.length === 2 && v.every(q => Number.isInteger(q) && q >= 0) ? v.slice() : [0, 0]);
   const score = pts0(o.score), tries = pts0(o.tries);   // a Test finished from a checkpoint starts from its score
   for (const s of [0, 1]) for (let n = 1; n <= HC.xi; n++) deeds[s + '-' + n] = { team:s, n, tries:0, tackles:0, goals:0, breaks:0, turnovers:0, carries:0, metres:0, errors:0 };
   const D = (s, n) => deeds[s + '-' + n];
   let h = 1, c = 0, att = 0, x = 0, li = 0, hoot = 1, tapped = 0;   // x: metres from the side on the ball's own line
+  // the shape each side last played with the ball, and without it: the mean is what counts (HC_TAC). All of it from a half's kick-off (settle), for what was
+  // set before that kick-off was shown (kicked: the events by then), until a phase has been played
+  const shape = [[0, 0], [0, 0]], settle = i => { shape[i][0] = shape[i][1] = sides[i].plan.open || 0; }, shaped = i => (shape[i][0] + shape[i][1])/2;
+  let kicked = 0, played = false;
   const absX = () => Math.round(att === 0 ? x : 100 - x);
   const ev = (k, s, n, more) => { const e = { t:Math.round(hcmShare(h, c, gold)*10000)/10000, h, k, s, n, x:absX() }; if (more) Object.assign(e, more); events.push(e); return e; };
   const pick = (w, extra) => { let sum = 0; for (let i = 0; i < HC.xi; i++) sum += w[i]*(extra && i < 3 ? extra : 1); let r = R()*sum; for (let i = 0; i < HC.xi; i++) { r -= w[i]*(extra && i < 3 ? extra : 1); if (r < 0) return i; } return HC.xi - 1; };
@@ -23266,12 +23317,13 @@ function modelMatch(a, b, o = {}) {
   const fatT = S => HCM.tire.per*S.tireMean*(Math.min(c, 1 + HCM.last)**2 + HCM.tire.carry[Math.min(h, 3) - 1]);
   const fatP = S => HCM.tire.per*S.pack*(Math.min(c, 1 + HCM.last)**2 + HCM.tire.carry[Math.min(h, 3) - 1]);
   const lift = s => (sides[s].home - sides[1 - s].home)*HCM.home;
-  // the levers due by now, in order: a plan counts towards the half's limit, a row does not
+  // the levers due by now, in order: a plan counts towards the half's limit, tactics and a row do not
   const pull = () => {
     const t = hcmShare(h, c, gold), due = L => (Number.isInteger(L.e) ? events.length >= L.e : L.t <= t);
     while (li < levers.length && due(levers[li])) {
       const L = levers[li++], key = L.side + ':' + (L.h === 1 || L.h === 2 ? L.h : Math.min(h, 2));   // h: the half Watch made it in (a change at a half's last whistle is that half's)
       if (L.row) { const was = sides[L.side]; sides[L.side] = hcmSide({ ...rows[L.side], row:L.row }); sides[L.side].plan = was.plan; sides = hcmFit(sides[0], sides[1]); continue; }
+      if (L.tac) { sides[L.side].plan = hcmTac(L.tac, L.side === 0 ? o.weak : null); if (!played && !(L.e > kicked)) settle(L.side); continue; }
       if ((used[key] = (used[key] || 0) + 1) <= HCM.levers) sides[L.side].plan = HCM_PLANS[L.plan];
     }
   };
@@ -23324,6 +23376,7 @@ function modelMatch(a, b, o = {}) {
   // one phase for the side on the ball: 'on' to go on, 'dead' for a dead ball (it may end a half past its hooter), 'score' for a score
   const phase = () => {
     const s = att, A = sides[s], B = sides[1 - s], P = A.plan;
+    shape[s][0] = P.open || 0; shape[1 - s][1] = B.plan.open || 0; played = true;
     const zone = P.zone || HCM.kick.zone, run = tapped; tapped = 0;
     if (!run && x < zone && R() < HCM.kick.p*(P.kick || 1)) {                       // a kick for territory: the ball to the other side
       const f = HCM.kick.by - 1, kick = A.ab[3][f] - fat(A, f)*0.5;
@@ -23333,7 +23386,8 @@ function modelMatch(a, b, o = {}) {
       x = clamp(x + gain, x + 5, 95); turnOver(); c += HCM.dt.kick*(P.kdt || 1);
       return 'dead';
     }
-    const ci = pick(HCM_CARRY, P.fwd || 1), di = pick(HCM_TACKLE), ab = A.ab, bb = B.ab;
+    const L = P.lane, ci = pick(L ? L.carry : HCM_CARRY, P.fwd || 1), down = !!L && L.ours.includes(ci + 1), di = pick(down ? L.meet : HCM_TACKLE), ab = A.ab, bb = B.ab;   // down: a carry down the side pushed
+    const tac = HCM.tac.open*(shaped(s)*(P.own || 1) + shaped(1 - s)) + (down ? L.lb : 0);   // what both shapes and the lane do to a line break
     const fa = fat(A, ci), fd = fat(B, di), fta = fatT(A), ftb = fatT(B), home = lift(s);
     const pace = ab[0][ci] - fa, power = ab[1][ci] - fa, hands = ab[2][ci] - fa, dPace = bb[0][di] - fd, dPower = bb[1][di] - fd;
     const dHands = bb[2][di] - fd;
@@ -23341,7 +23395,7 @@ function modelMatch(a, b, o = {}) {
     const d = 0.5*(W[2]*dPace + W[3]*dPower + W[4]*dHands) + 0.5*(W[2]*B.mean[0] + W[3]*B.mean[1] + W[4]*B.mean[2] - ftb);
     D(s, ci + 1).carries++;
     c += HCM.dt.phase;
-    if (R() < HCM_SIG(HCM.lb.base + HCM.k*(q - d + home) + (A.burst[ci] ? HCM.lb.burst : 0) + (A.handoff[ci] ? HCM.lb.handoff : 0) + (P.lb || 0) + run)) {   // a line break
+    if (R() < HCM_SIG(HCM.lb.base + HCM.k*(q - d + home) + (A.burst[ci] ? HCM.lb.burst : 0) + (A.handoff[ci] ? HCM.lb.handoff : 0) + (P.lb || 0) + tac + run)) {   // a line break
       const gain = Math.max(8, HCM.lb.gain + R()*HCM.lb.spread + HCM.lb.per*(pace - dPace));
       D(s, ci + 1).breaks++;
       if (x + gain >= 100) {
@@ -23395,7 +23449,7 @@ function modelMatch(a, b, o = {}) {
   };
   // a period: kicked off by side ko, played to its hooter (end, in the clock) and on until the ball is dead
   const period = (ko, end, c0 = 0) => {
-    c = c0; hoot = end; tapped = 0; kickOff(ko);
+    c = c0; hoot = end; tapped = 0; kicked = events.length; played = false; settle(0); settle(1); kickOff(ko);
     for (let guard = 0; guard < 400; guard++) {
       pull();
       if (c >= end && score[att] > score[1 - att] && h < 3) { ev('out', att, sides[att].k, null); return; }   // ahead at the hooter: kicked out
@@ -23594,6 +23648,11 @@ function modelTally(events, win) {
      your own nation is your men (realSide still leaves t.hc alone).
    - The close season's screen says who moved (a rival up or down a point on the cards, your Championship's first) and one line of youth
      news (hc.report.world).
+   Tactics (the owner, 26 Dec 2026: "Formation should allow basic tactics ie attack, neutral, defence. Push via a certain area ... Pass v kick v
+   run"): a shape, a push and a style (HC_TAC, src/coach-model.js), set on the job (hc.tac, hcTacSet) and kept from match to match, a club's
+   apart from the nation's. Instant and Skip Ahead play with them from kick-off, Watch starts from them and can change them at any time
+   (hcWatchTac, src/coach-watch.js), and a match finished without you goes on with those in force. A job that has never set any has none, the
+   default, and plays every match as it did before. A match you Play has no part in them yet (the owner: Watch and Instant first). Kids have none.
    ========================================================= */
 const HC_WINDOWS = { champ:K_('Championship'), summer:K_('Summer Tests'), world:K_('World Cup') };
 const HC_STAGES = ['squad', 'tests', 'done', 'close'];
@@ -23976,6 +24035,31 @@ function hcSevenSide(hc) {
   return { ...side, ...hcBlendOf(xi, hcPickCaptain(xi), 0), hc:true };
 }
 
+/* ---------- tactics ---------- */
+/* The job's own tactics, whole: the default where none are set, and always on Kids (as Watch has no tactics there), whose own wait until Kids is off. */
+const hcTac = (hc = hcJob()) => hcTacClean(hc && !hcKidsOn() ? hc.tac : null);
+/* One part set (key: shape, push or style), and saved: it stays from match to match. False on Kids, in practice, with no job, or for a part or a
+   choice there is not. A match being watched has its own (hcWatchTac, src/coach-watch.js). */
+const hcTacIs = (key, value) => Object.hasOwn(HC_TAC, key) && HC_TAC[key].includes(value);
+function hcTacSet(hc, key, value) {
+  hc = hc || hcJob();
+  if (practice || !hc || hcKidsOn() || !hcTacIs(key, value)) return false;
+  hc.tac = { ...hcTac(hc), [key]:value };
+  save();
+  return true;
+}
+/* What is known of the next match's other team, or null: { push, side }, side the one of their sides that is weak and push yours that meets it
+   ("Their right side is weak. Push left."). One fixture in five has none; Kids are never told, having no tactics. */
+function hcTacTip(hc = hcJob()) {
+  const f = hcAhead(hc), side = f && !hcKidsOn() ? hcmWeak(hcSeedFor(hc, f.kind, f.round)) : null;
+  return side ? { push:HC_FACING[side], side } : null;
+}
+/* What the tactics add to a match the model plays right through or finishes (hcSim, hcResolveLive): the fixture's weak side, and the job's own from its start,
+   none for the default, so that match is the one it always was. */
+const hcTacPlay = (hc, f) => { const tac = hcTac(hc); return { weak:hcmWeak(hcSeedFor(hc, f.kind, f.round)), levers:hcTacOn(tac) ? [{ e:0, h:1, side:0, tac }] : [] }; };
+/* Tactics as a save keeps them, on the job and in Watch's log: only where there are some, so a save from before them reads back as it was. */
+const hcTacKept = v => (v && typeof v === 'object' && !Array.isArray(v) ? { tac:hcTacClean(v) } : null);
+
 /* ---------- a Test ---------- */
 function hcPlay() {                                    // Play on the team sheet
   const hc = hcJob(), f = hcAhead(hc);
@@ -24018,8 +24102,8 @@ function hcRecordResult() {
   save();
   return true;
 }
-/* Instant on the team sheet (Sim until Stage 2): the Test by the match model (simMatch until Stage 4) on the seven as they are, recorded as
-   a played one is, all of it drawn from the fixture's own seed (the model's own stream, and hcSeeded for the rest): the same fixture and the
+/* Instant on the team sheet (Sim until Stage 2): the Test by the match model (simMatch until Stage 4) on the seven as they are, with the job's
+   tactics from kick-off (26 Dec 2026), recorded as a played one is, all of it drawn from the fixture's own seed (the model's own stream, and hcSeeded for the rest): the same fixture and the
    same seven, the same result. Refused while a Test is under way or was left (hc.live: hcResolveLive finishes it). The card, or null.
    as: the layer the Test is credited to for growth (Stage 3): 'instant' (the default, the team sheet's Instant and Skip Ahead), or 'watch',
    Watch's own Test (Stage 5 shows this same seeded Test: watching with no input is the Instant result), or 'play', the tools' stand-in for a
@@ -24030,7 +24114,7 @@ function hcSim(as = 'instant', job = null) {           // job: the job to play i
   hcKids(hc);
   const s = hcSheet(hc), seed = hcSeedFor(hc, f.kind, f.round);
   const card = hcSeeded(seed, () => {
-    const m = modelMatch(hcModelUs(hc, f, s), hcModelThem(f), { seed, knockout:hcKO(f) });
+    const m = modelMatch(hcModelUs(hc, f, s), hcModelThem(f), { seed, knockout:hcKO(f), ...hcTacPlay(hc, f) });
     return hcRecord(hc, f, { us:m.score[0], them:m.score[1], ut:m.tries[0], tt:m.tries[1] }, { s, stats:null, model:m, layer });
   });
   if (!hcHush && layer === 'instant') hc.layer = 'instant';                  // Skip Ahead's Instants leave the button you last pressed as it was
@@ -24314,7 +24398,7 @@ function hcResolveLive(hc) {
   if (L.w) return hcWatchResolve(hc, true);           // a Test being watched: its lever log played out, exactly as watching on (Stage 5)
   if (practice || !f || hc.stage !== 'tests' || f.kind !== L.kind || f.round !== L.round) { hc.live = null; return null; }
   const s = L.s && hcSheetOk(hc, L.s) ? L.s : hcSheet(hc);
-  const us = hcModelUs(hc, f, s, L.hm), them = hcModelThem(f);   // a half-time talk's mood for what is left, all of it the second half or later (Stage 3)
+  const us = hcModelUs(hc, f, s, L.hm), them = hcModelThem(f), tac = hcTacPlay(hc, f);   // a half-time talk's mood for what is left, all of it the second half or later (Stage 3); the job's tactics for all of it
   hc.live = null;
   const golden = L.g != null && hcKO(f) && L.us === L.them;   // left level in golden point: played on to its first score
   // what is left, each side's: the other side's all of it; yours stops at the hooter of the half (or golden point) you left, its last play
@@ -24327,13 +24411,13 @@ function hcResolveLive(hc) {
     // decides who kicks a ball out at a hooter and whether golden point is needed; the scoring in each side's stretch counts. A knockout
     // left level when golden point is not then played (your score cut at your hooter) plays it whole, from its own stream
     const from = golden ? 1 + G*clamp(L.g, 0, 1) : L.t;
-    const m = modelMatch(us, them, { seed, knockout:hcKO(f), from, score:[L.us, L.them], tries:[L.ut, L.tt] });
+    const m = modelMatch(us, them, { seed, knockout:hcKO(f), from, score:[L.us, L.them], tries:[L.ut, L.tt], ...tac });
     const mine = golden ? [[from, 1 + G*(1 - glp)]] : L.t < 0.5 ? [[L.t, 0.5 - lp], [0.5, 1]] : [[L.t, 1 - lp]];
     const r = modelTally(m.events, [mine, [[from, golden ? 1 + G : 1]]]);
     const g = { us:L.us + r.score[0], them:L.them + r.score[1], ut:L.ut + r.tries[0], tt:L.tt + r.tries[1] };
     if (!golden && hcKO(f) && g.us === g.them) {
       // golden point: the model's own if its full time was level too, else golden point played whole from its own stream
-      const x = m.golden ? modelTally(m.events, [[[1, 1 + G]], [[1, 1 + G]]]) : modelTally(modelMatch(us, them, { seed:(seed ^ 0x68e31da4) >>> 0, start:'golden' }).events, [[[1, 1 + G]], [[1, 1 + G]]]);
+      const x = m.golden ? modelTally(m.events, [[[1, 1 + G]], [[1, 1 + G]]]) : modelTally(modelMatch(us, them, { seed:(seed ^ 0x68e31da4) >>> 0, start:'golden', ...tac }).events, [[[1, 1 + G]], [[1, 1 + G]]]);
       g.us += x.score[0]; g.them += x.score[1]; g.ut += x.tries[0]; g.tt += x.tries[1];
       for (const k of Object.keys(r.deeds)) for (const q of ['tries', 'tackles', 'goals', 'breaks', 'turnovers', 'carries', 'metres', 'errors']) r.deeds[k][q] += x.deeds[k][q];
     }
@@ -24981,6 +25065,7 @@ function cleanCoach(c) {
       nid:Math.max(hcIntOf(c.nid, 0, 1e6) ?? 0, ...pool.map(m => m.id), ...youth.map(m => m.id)), squad:null, sheet:null, pref:{ c:null, k:null }, season:null, tests:null, cup:null, target:null,
       history:[], trophies:[], totals:{ tests:0, won:0, drawn:0, lost:0, debuts:0 }, report:null, layer:HC_LAYERS.includes(c.layer) ? c.layer : 'play', live:null, skip:hcSkipClean(c.skip),
       talk:hcTalkClean(c.talk), youth };              // Stage 3's talk: an older save's job has none (no words carried, no repeat)
+    Object.assign(hc, hcTacKept(c.tac));              // the tactics (26 Dec 2026); a save from before them has none
     if (c.via === 'club') { hc.via = 'club'; hc.base = hcIntOf(c.base, 1, 9999) ?? 1; }   // the Call's (Club 3): woven into the club's calendar
     // an older save's players have no warning: each rolled as the last close season would have (Stage 6a)
     c.pool.slice(0, 40).forEach(raw => { const m = raw && typeof raw === 'object' && typeof raw.rt !== 'boolean' ? pool.find(x => x.id === raw.id) : null; if (m) m.rt = retireRoll(m, hcYearSeed(hc, stage === 'close' ? hc.year : hc.year - 1)); });
@@ -25160,15 +25245,18 @@ function hcTalkHalfOf(model) {
    model's own stream (hcRng) and the talks' own draws (hcTalkDraw), as Play's.
    - A Test's three ways in: Play, Watch and Instant. Watch is the fixture's own seeded match model (src/coach-model.js) shown as numbered
      dots: with no input it is the Instant match, event for event and result for result (G1, tools/coach-watch.mjs).
-   - Stepping in: up to HCM.levers (2) tactics changes a half through the model's plans (Balanced, Keep It Tight, Play Wide, Kick for
-     Territory), and the half-time talk (Play's own, the same draw), whose mood is the second half's row. No substitutions, ever.
+   - Stepping in: the tactics (the owner, 26 Dec 2026: a shape, a push and a style, HC_TAC in src/coach-model.js), any part changed at any time from
+     the next phase, as often as you like (hcWatchTac), and the half-time talk (Play's own, the same draw), whose mood is the second half's
+     row. No substitutions, ever. A match kicks off with the job's own tactics, and a change made in it is the job's too, so the next one starts
+     with it. Until that day it was the model's four plans (Balanced, Keep It Tight, Play Wide, Kick for Territory), at most HCM.levers (2) changes a half:
+     hcWatchPlan still makes one, and a log that holds them still plays exactly as it did.
    - Penalty calls (the owner, 24 Dec 2026): Decisions, a slider of three stops, says how much plays itself: Full Auto (never asked), Key
      Moments (the default: your penalties near enough to kick at goal with HC_CALL.close points or fewer between the sides, about 25 a season)
      and Every Moment (each one you win, about 40). Asked, the match waits for Posts (in range), Corner or Tap; the assistant's is marked, and
      it is what the match would have done, so calling it every time, or never being asked, is Instant exactly. A call is no tactics change.
      Kids: never asked, no slider. The best calls there are win about 6 more in 100 (tools/coach-calls.mjs).
-   - The lever log: hc.live.w holds the kick-off mood (m0), each change ({ e, h, plan }: from the e-th event shown, in half h) and the
-     half-time talk ({ e, id, out, fit, twice, m1 }) and each penalty called against the assistant ({ e, c }: cl, none where there is none). The whole match is the model's from the log, so leaving, closing the app or Finish
+   - The lever log: hc.live.w holds the kick-off mood (m0) and tactics (tac, none for the default), each change ({ e, h, tac }, the whole of them, or { e, h, plan }:
+     from the e-th event shown, in half h) and the half-time talk ({ e, id, out, fit, twice, m1 }) and each penalty called against the assistant ({ e, c }: cl, none where there is none). The whole match is the model's from the log, so leaving, closing the app or Finish
      Now from any moment is exactly watching on from there (hcWatchResolve, through hcResolveLive and hcLiveLoad).
    - Growth: a start under Watch is counted (sw, x1.05, hcGrowth), never on Kids. Kids: Watch with the talks, no tactics.
    - A club's league game (Club 2) is watched the same way: the job is hcJob()'s, the club's while its screens are up. With both jobs held
@@ -25191,14 +25279,15 @@ function hcWatchStart() {
   const s = hcSheet(hc);
   if (hc.live) return null;                            // a Test already under way is finished without you, never kicked off again
   hc.layer = 'watch';
-  hc.live = { kind:f.kind, round:f.round, us:0, them:0, ut:0, tt:0, t:0, s:{ xi:s.xi.slice(), c:s.c, k:s.k }, w:{ m0:hcMoodNow(hc, s), lv:[], ht:null, at:0 } };
+  hc.live = { kind:f.kind, round:f.round, us:0, them:0, ut:0, tt:0, t:0, s:{ xi:s.xi.slice(), c:s.c, k:s.k }, w:{ m0:hcMoodNow(hc, s), ...(hcTacOn(hcTac(hc)) ? { tac:hcTac(hc) } : null), lv:[], ht:null, at:0 } };
   if (settings.last !== 'coach') settings.last = 'coach';
   save();
   return hcWatchMatch(hc);
 }
-/* The levers as the model takes them: each change for your side (0) from its event, the half-time talk's mood as the second half's row. */
+/* The levers as the model takes them, all for your side (0): the tactics it kicked off with, each change from its event, the half-time talk's mood as
+   the second half's row. */
 function hcWatchLevers(hc, f, s, W) {
-  const out = (W.lv || []).map(x => ({ e:x.e, h:x.h, side:0, plan:x.plan }));
+  const out = [...(W.tac ? [{ e:0, h:1, side:0, tac:W.tac }] : []), ...(W.lv || []).map(x => ({ e:x.e, h:x.h, side:0, ...(x.tac ? { tac:x.tac } : { plan:x.plan }) }))];
   if (W.ht && Number.isFinite(W.ht.m1) && W.ht.m1 !== W.m0) out.push({ e:W.ht.e, side:0, row:hcSideFor(hc, f, s, W.ht.m1) });
   return out;
 }
@@ -25208,13 +25297,38 @@ function hcWatchMatch(hc = hcJob()) {
   const L = hcWatchLive(hc), f = hc && hcAhead(hc);
   if (!L || !f || f.kind !== L.kind || f.round !== L.round) return null;
   const s = L.s && hcSheetOk(hc, L.s) ? L.s : hcSheet(hc);
-  return modelMatch(hcModelUs(hc, f, s, L.w.m0), hcModelThem(f), { seed:hcSeedFor(hc, f.kind, f.round), knockout:hcKO(f), levers:hcWatchLevers(hc, f, s, L.w), ask:e => { const x = (L.w.cl || []).find(q => q.e === e); return x ? x.c : null; } });
+  const seed = hcSeedFor(hc, f.kind, f.round);
+  return modelMatch(hcModelUs(hc, f, s, L.w.m0), hcModelThem(f), { seed, weak:hcmWeak(seed), knockout:hcKO(f), levers:hcWatchLevers(hc, f, s, L.w), ask:e => { const x = (L.w.cl || []).find(q => q.e === e); return x ? x.c : null; } });
 }
-/* The plan your side plays now, and the changes left in a half. */
-const hcWatchPlanNow = (W, at = Infinity) => { let p = 'standard'; for (const x of (W && W.lv) || []) if (x.e <= at) p = x.plan; return p; };
+/* The tactics in force once at events have been shown (Infinity: the latest), from those the match kicked off with (W: hc.live.w). A plan in the log
+   is the tactics that play as it did (HC_PLAN_TAC). */
+const HC_PLAN_TAC = { standard:{}, direct:{ style:'run' }, wide:{ push:'flanks' }, territory:{ style:'kick' } };
+const hcWatchTacNow = (W, at = Infinity) => { let t = W && W.tac; for (const x of (W && W.lv) || []) if (x.e <= at) t = x.tac || HC_PLAN_TAC[x.plan]; return hcTacClean(t); };
+/* The plan your side plays now, or for tactics the plan nearest them, and the changes of plan left in a half. */
+const hcWatchPlanNow = (W, at = Infinity) => { const x = ((W && W.lv) || []).filter(q => q.e <= at).pop(), t = hcWatchTacNow(W, at); return x && x.plan ? x.plan : t.style === 'kick' ? 'territory' : t.style === 'run' ? 'direct' : t.push === 'flanks' ? 'wide' : 'standard'; };
 const hcWatchHalfOf = (events, at) => { const e = at > 0 ? events[at - 1] : null; return !e ? 1 : e.k === 'half' ? 2 : Math.min(e.h, 2); };   // a change at half time is the second half's
-const hcWatchLeft = (W, h) => Math.max(0, HCM.levers - ((W && W.lv) || []).filter(x => x.h === h).length);
-/* A tactics change, at the at-th event shown: the plan from the next phase. { ok, plan, left } once made; { same } for the plan already
+const hcWatchLeft = (W, h) => Math.max(0, HCM.levers - ((W && W.lv) || []).filter(x => x.plan && x.h === h).length);
+/* The tactics changed in a match being watched (the owner, 26 Dec 2026: at any time, no limit): one part (key: shape, push or style) from the next phase after
+   the at-th event shown, by default the one on the screen (hcWatchShown), so all that was shown stands, and the job's own with it, for the next
+   match. Any number of times: two at one moment are one change, the last. { ok, key, value, tac (all three now), at } once made; { same } with the same for
+   a part already so; null where Watch has none (Kids, after the whistle) or for a part or a choice there is not. */
+const hcWatchShown = W => (typeof hwShown === 'function' && hwShown() ? hkW.at : W.at);
+function hcWatchTac(key, value, at) {
+  const hc = hcJob(), L = hcWatchLive(hc);
+  if (!L || hcKidsOn() || !hcTacIs(key, value)) return null;
+  const W = L.w, m = hcWatchMatch(hc); if (!m) return null;
+  const last = W.lv[W.lv.length - 1], n = m.events.length, was = hcWatchTacNow(W), tac = { ...was, [key]:value };
+  at = clamp(Number.isInteger(at) ? at : hcWatchShown(W), Math.max(last ? last.e : 0, W.at), n);
+  if (at >= n) return null;                            // the final whistle has gone
+  if (was[key] === value) return { same:true, key, value, tac, at };
+  if (last && last.tac && last.e === at) W.lv.pop();
+  if (hcTacDiffer(hcWatchTacNow(W), tac)) W.lv.push({ e:at, h:hcWatchHalfOf(m.events, at), tac });
+  W.at = Math.max(W.at, at);
+  hc.tac = { ...tac };
+  save();
+  return { ok:true, key, value, tac, at };
+}
+/* A change of plan, as Watch made them until 26 Dec 2026, at the at-th event shown: the plan from the next phase. { ok, plan, left } once made; { same } for the plan already
    played (nothing counted); { refused, left:0 } past the half's limit (HCM.levers); null where Watch has none (Kids, after the whistle). */
 function hcWatchPlan(plan, at) {
   const hc = hcJob(), L = hcWatchLive(hc);
@@ -25300,22 +25414,24 @@ function hcWatchResolve(hc = hcJob(), left = false) {
   return card;
 }
 const hcWatchFinish = () => hcWatchResolve(hcJob(), false);
-/* A saved lever log, or null: the kick-off mood, the changes in order (at most HCM.levers a half), the half-time talk, what was shown. */
+/* A saved lever log, or null: the kick-off mood and tactics, the changes in order (plans at most HCM.levers a half, tactics at most one an event), the
+   half-time talk, what was shown. */
 function hcWatchClean(w) {
   if (!w || typeof w !== 'object' || Array.isArray(w)) return null;
   const lv = [];
-  for (const x of Array.isArray(w.lv) ? w.lv.slice(0, 8) : []) {
-    if (!x || !Number.isInteger(x.e) || x.e < 0 || x.e > 5000 || ![1, 2].includes(x.h) || !HCM_PLANS[x.plan]) continue;
+  for (const x of Array.isArray(w.lv) ? w.lv.slice(0, 400) : []) {
+    const tac = x && hcTacKept(x.tac);
+    if (!x || !Number.isInteger(x.e) || x.e < 0 || x.e > 5000 || ![1, 2].includes(x.h) || !(tac || HCM_PLANS[x.plan])) continue;
     if (lv.length && x.e < lv[lv.length - 1].e) continue;
-    if (lv.filter(y => y.h === x.h).length >= HCM.levers) continue;
-    lv.push({ e:x.e, h:x.h, plan:x.plan });
+    if (!tac && lv.filter(y => y.plan && y.h === x.h).length >= HCM.levers) continue;
+    lv.push({ e:x.e, h:x.h, ...(tac || { plan:x.plan }) });
   }
   const H = w.ht && typeof w.ht === 'object' ? w.ht : null;
   const ht = H && Number.isInteger(H.e) && H.e > 0 && H.e <= 5000 && HC_HALF[H.id] && [-1, 0, 1].includes(H.out) && Number.isFinite(H.m1)
     ? { e:H.e, id:H.id, out:H.out, fit:['right', 'even', 'wrong'].includes(H.fit) ? H.fit : 'even', twice:H.twice === true, m1:clamp(H.m1, -1, 1) } : null;
   const cl = [];
   for (const x of Array.isArray(w.cl) ? w.cl.slice(0, 60) : []) if (x && Number.isInteger(x.e) && x.e > (cl.length ? cl[cl.length - 1].e : 0) && x.e <= 5000 && Object.keys(HC_CALL.names).includes(x.c)) cl.push({ e:x.e, c:x.c });
-  return { ...(cl.length ? { cl } : null), m0:Number.isFinite(w.m0) ? clamp(w.m0, -1, 1) : null, lv, ht, at:Number.isInteger(w.at) ? clamp(w.at, 0, 5000) : 0 };
+  return { ...(cl.length ? { cl } : null), m0:Number.isFinite(w.m0) ? clamp(w.m0, -1, 1) : null, ...hcTacKept(w.tac), lv, ht, at:Number.isInteger(w.at) ? clamp(w.at, 0, 5000) : 0 };
 }
 
 /* ---------- what the screen shows, from the events shown ---------- */
@@ -25417,8 +25533,8 @@ const HC_HINTS = {
 };
 /* good, back: a carry's metres; the hints: events before the first, and since a plan came in; the plan's mean momentum; the share of the play at one
    end, how much play first, and how many of the last phases must bear it out; a good rating and a poor one (hcWatchRating, 4 to 9.5); how much faster than the seven's mean a man tires, and
-   how far into a half before it tells. */
-const HC_LIVE_AT = { good:8, back:0, first:8, plan:10, planMom:0.15, field:64, spots:12, near:8, fine:7.5, poor:5, tire:1.12, late:0.55 };
+   how far into a half before it tells; whether tactics are working (hcTacWorking): the fewest carries to go by, and the line breaks over or under the usual. */
+const HC_LIVE_AT = { good:8, back:0, first:8, plan:10, planMom:0.15, field:64, spots:12, near:8, fine:7.5, poor:5, tire:1.12, late:0.55, some:6, up:0.8, down:0.8 };
 /* The kind of line an event has (HC_LIVE's), or null for one that says nothing by itself (a set piece: the whistle before it has said it). */
 function hcLiveKind(e) {
   if (!e) return null;
@@ -25462,6 +25578,17 @@ function hcLiveHints(events, at, v, o = {}) {
   const last = at ? events[at - 1] : null, into = last ? (hcWatchClock(last).mins % 40)/40 : 0;
   if (o.tire && last && last.h <= 2 && into >= A.late) { const w = o.tire.indexOf(Math.max(...o.tire)); if (o.tire[w] >= A.tire) add('tired', 'down', w + 1); }
   return out;
+}
+/* Whether the tactics are working (the owner, 26 Dec 2026), for the live text and the panel: a reading of the events shown and nothing else, over your side's
+   carries down the channel you push (channel: tac.push; Flanks both wings, Centre the channel between them) since the tactics came in (from to at).
+   breaks is the line breaks they made there. 'good' is HC_LIVE_AT.up or more over what as many carries bring a side on those tactics against its
+   equal (the model's own odds, hcmTac), 'poor' HC_LIVE_AT.down or more under it, else 'even'; null before HC_LIVE_AT.some of them: too little to say. */
+function hcTacWorking(events, at, from, tac) {
+  const t = hcTacClean(tac), P = hcmTac(t), ours = t.push === 'flanks' ? [...HC_CHANNEL.left, ...HC_CHANNEL.right] : HC_CHANNEL[t.push];
+  const runs = events.slice(Math.max(0, from | 0), at).filter(e => e.s === 0 && ['tackle', 'break', 'error'].includes(e.k) && ours.includes(e.n)), breaks = runs.filter(e => e.k === 'break').length;
+  if (runs.length < HC_LIVE_AT.some) return null;
+  const over = breaks - runs.length*HCM_SIG(HCM.lb.base + P.lb + HCM.tac.open*P.open*P.own);
+  return { id:over >= HC_LIVE_AT.up ? 'good' : over <= -HC_LIVE_AT.down ? 'poor' : 'even', breaks, channel:t.push };
 }
 /* =========================================================
    Club mode, Club 1: the league engine (the plan's PR 6 in docs/head-coach/, as the owner's decisions of 21 Dec 2026 amend it). Headless:
@@ -28161,6 +28288,7 @@ function cleanClub(c) {
       layer:HC_LAYERS.includes(c.layer) ? c.layer : 'play', live:null, skip:clubSkipClean(c.skip), talk:hcTalkClean(c.talk), board:clubBoardClean(c.board),
       report:null, offers:null, totals:{ tests:0, won:0, drawn:0, lost:0, debuts:0 }, trophies:[], jobs:[], from:hcIntOf(c.from, 1, 9999) ?? 1,
       uw:hcIntOf(c.uw, 0, 100) ?? 0, offered:stage === 'close' && c.offered === true };   // Union Watch and the Call waiting (Club 3); none in a save before it
+    Object.assign(job, hcTacKept(c.tac));             // the tactics (26 Dec 2026, src/coach.js); a save from before them has none
     const P = c.pref && typeof c.pref === 'object' ? c.pref : {};
     job.pref = { c:ids.has(P.c) ? P.c : null, k:ids.has(P.k) ? P.k : null };
     const T = c.totals && typeof c.totals === 'object' ? c.totals : {};
@@ -54148,6 +54276,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     afterMatch:hcAfterMatch, on:hcOn, yearGo:hcYearGo, tableOpen:hcTableOpen, setLast:v => { hcLast = v; }, resultShow:hcResultShow,
     breakdown:hcBreakdown, reasons:hcReasons, traitsOf:hcTraitsOf, stageOf:hcStageOf, shirtLean:hcShirtLean, sevenSide:hcSevenSide, manBack:hcManBack, manCaptain:hcManCaptain, renameShow:hcRenameShow, keyOpen:hcKeyOpen, keyClose:hcKeyClose, manFrom:() => hkManFrom,
     HALF:HC_HALF, SAY:HC_SAY, TALK:HC_TALK, TALK_LINES:HC_TALK_LINES, talkClean:hcTalkClean, talkV:hcTalkV, talkFit:hcTalkFit, talkDraw:hcTalkDraw, halfTalkOn:hcHalfTalkOn, halfTalk:hcHalfTalk, talkUp:() => tkUp, talkAsk:hcTalkAsk, talkHalf:hcTalkHalf, talkDone:hcTalkDone, talkShut:hcTalkShut, talkDraw:() => { tkDraw(); careerFit($('m-talk')); }, talkPass:hcTalkPass, talkWhy:hcTalkWhy, talkStake:hcTalkStake, talkScene:hcTalkScene, talkState:hcTalkState, HALF_SCENES:HC_HALF_SCENES, FULL_SCENES:HC_FULL_SCENES, TALK_ROOM:HC_TALK_ROOM, TALK_ONE:HC_TALK_ONE, TALK_SAY:HC_TALK_SAY, WHY:HC_WHY, commentOn:hcCommentOn, comment:hcComment, talkLines:hcTalkLines,
+    TAC:HC_TAC, TAC0:HC_TAC0, tacClean:hcTacClean, tac:hcTac, tacSet:hcTacSet, tacTip:hcTacTip, tacWorking:hcTacWorking, CHANNEL:HC_CHANNEL, channelOf:hcChannelOf, watchTac:hcWatchTac, watchTacNow:hcWatchTacNow, modelTac:hcmTac, weakOf:hcmWeak,   // tactics (26 Dec 2026)
     model:modelMatch, edge:hcmUp, edge1:hcmUp1, modelUs:hcModelUs, modelThem:hcModelThem, modelTally, modelSide:hcmSide, modelPom:hcmPom, HCM, PLANS:HCM_PLANS, KINDS:HCM_KINDS, modelShare:hcmShare, goldShare:GOLD_SHARE,
     WATCH_PLANS:HC_WATCH_PLANS, WATCH_UNITS:HC_WATCH_UNITS, WATCH_STATES:HC_WATCH_STATES, watchStart:hcWatchStart, watchMatch:hcWatchMatch, watchLevers:hcWatchLevers, watchPlan:hcWatchPlan, watchPlanNow:hcWatchPlanNow, watchLeft:hcWatchLeft, watchHalfOf:hcWatchHalfOf,
     watchTalk:hcWatchTalk, watchTalkOn:hcWatchTalkOn, watchMark:hcWatchMark, watchResolve:hcWatchResolve, watchFinish:hcWatchFinish, watchClean:hcWatchClean, watchView:hcWatchView, watchRating:hcWatchRating, watchClock:hcWatchClock, watchKey:hcWatchKey, watchLive:hcWatchLive, watchAsks:hcWatchAsks, watchCall:hcWatchCall, watchCallTap:hwCall, watchDecide:hwDecide, CALL:HC_CALL,

@@ -18,6 +18,11 @@
 //   6. levers (Stage 5's tactics): none is the Instant match exactly, the match before the first lever unchanged, at most two plans a
 //      half each (a third ignored), a plan moves what it says (Kick for Territory kicks more), and G4: each plan held by one of two equal
 //      sides wins within half a point of Balanced at 4 a pip, from kick-off and from half time, and within a point at 3 and at 5
+//   6b. tactics (the owner, 26 Dec 2026: a shape, a push and a style): T1, on the default every match is the one there was before them, event for
+//      event (a fingerprint of 3,000 from the build before, logs of plans among them), and the plans they took the place of play as they did;
+//      T2, between level sides any one choice wins within 1 in 100 of level and any of the 36 together within 2.5; T3, pushing at the other
+//      side's weak side is worth 2 to 4 in 100, at its strong side costs 2 to 4; T5, the tries a match under Attack and Defence. The weak side
+//      by a fixture's seed two in five each way, one in five neither. T4, what coaching with them is worth: tools/coach-watch.mjs
 //   7. speed: under 2 ms a match (a Mac's)
 //   8. G9 (the design doc): a 12-year all-Instant run for six nations over 50 seeds, each nation's finishing place and the blend against
 //      its row; the model no further from rating rank than simMatch was (pinned below), the blend unchanged (the growth engine's); and
@@ -28,7 +33,7 @@
 // node tools/coach-model.mjs       (VERBOSE=1 lists every check)
 process.env.SEED ??= '11';
 const { T, rndCalls, reseed } = await import('./harness.mjs');
-const { readFileSync } = await import('node:fs');
+const { readFileSync } = await import('node:fs'), { createHash } = await import('node:crypto');
 const H = T.coach, X = T.teams, D = T.debug;
 let failed = 0, passed = 0;
 const ok = (cond, msg) => { if (cond) passed++; else failed++; if (!cond || process.env.VERBOSE) console.log(cond ? 'ok  ' : 'FAIL', msg); };
@@ -293,6 +298,60 @@ const reseedSim = i => reseed(i + 1);
   for (const plan of ['direct', 'wide', 'territory']) {
     const four = [g4(plan, 4, 0, 20000), g4(plan, 4, 0.5, 20000)], ends = [g4(plan, 3, 0, 15000), g4(plan, 5, 0, 15000)];
     ok(four.every(x => Math.abs(x - 0.5) <= 0.005) && ends.every(x => Math.abs(x - 0.5) <= 0.01), `G4 ${plan} against Balanced: ${four.map(pts).join(' and ')} points at 4 a pip from kick-off and from half time (within 0.5), ${ends.map(pts).join(' and ')} at 3 and at 5 (within 1)`);
+  }
+}
+
+// 6b. tactics
+{
+  const A = { row:row() }, B = { row:row() }, { TAC, TAC0 } = H, on = (t, more) => ({ levers:[{ e:0, h:1, side:0, tac:{ ...TAC0, ...t } }], ...more }), res = (m, s = 0) => (m.score[s] > m.score[1 - s] ? 1 : m.score[0] === m.score[1] ? 0.5 : 0);
+  const all = TAC.shape.flatMap(shape => TAC.push.flatMap(push => TAC.style.map(style => ({ shape, push, style })))), say = t => Object.keys(TAC).filter(k => t[k] !== TAC0[k]).map(k => t[k]).join('+');
+  // T1. The fingerprint is the build's before tactics (3f5afd8): worked out again only when the model itself is meant to change, never for them
+  const print = n => {
+    let z = 5; const R = () => { z = (z*1103515245 + 12345) & 0x7fffffff; return z/0x80000000; }, any = a => a[Math.floor(R()*a.length)], h = createHash('sha256'), P = Object.keys(H.PLANS);
+    const side = () => ({ row:Object.fromEntries(H.KEYS.map(k => [k, 1 + Math.round(R()*8)/2])), home:R() < 0.3, ...(R() < 0.5 ? { men:[1, 2, 3, 4, 5, 6, 7].map(pos => ({ id:pos, pos, alt:0, sk:H.KEYS.map(() => 20 + Math.floor(R()*80)), form:any([-1, 0, 1]), fit:any([0, 0, 1, 2]), rs:Math.floor(R()*8) })) } : null) });
+    for (let i = 0; i < n; i++) {
+      const a = side(), b = side(), e1 = Math.floor(R()*50), e2 = 70 + Math.floor(R()*40), old = R() < 0.4 ? [{ e:e1, h:1, side:0, plan:any(P) }, { e:e1 + 9, h:1, side:0, plan:any(P) }, { e:e2, side:0, row:{ ...a.row, pace:a.row.pace*0.99 } }, { e:e2 + 3, h:2, side:any([0, 1]), plan:any(P) }] : [];
+      h.update(canon(H.model(a, b, { seed:i, knockout:R() < 0.3, ...(R() < 0.2 ? { from:R(), score:[7, 5], tries:[1, 1] } : null), levers:old, weak:any([null, 'left', 'right']) })));
+    }
+    return h.digest('hex').slice(0, 24);
+  };
+  const PRINT = '038177c941de4856778f07bc', now = print(3000);
+  ok(now === PRINT, `T1: on the default 3,000 matches (rows and sevens, knockouts, finished from any moment, logs of plans and a talk, a weak side or none) are to the byte the ones before tactics (${now})`);
+  const PLAN = { direct:{ style:'run' }, wide:{ push:'flanks' }, territory:{ style:'kick' } }, n = 300; let none = 0, as = 0, level = 0, stood = 0, moved = 0;
+  for (let i = 0; i < n; i++) {
+    const m = canon(H.model(A, B, { seed:i })), e = i % 90, id = Object.keys(PLAN)[i % 3];
+    if (canon(H.model(A, B, { seed:i, weak:'left', levers:[{ e, h:1, side:0, tac:TAC0 }, { e:e + 5, h:1, side:1, tac:TAC0 }, { t:0.8, side:0, tac:{} }] })) === m) none++;
+    if (canon(H.model(A, B, { seed:i, levers:[{ e, h:1, side:0, tac:PLAN[id] }] })) === canon(H.model(A, B, { seed:i, levers:[{ e, h:1, side:0, plan:id }] }))) as++;
+    // Attack or Defence is the same match whichever of two equal sides is on it, so neither can win by it
+    const shape = i & 1 ? 'attack' : 'defence', lv = side => [{ e:0, h:1, side, tac:{ shape } }]; if (canon(H.model(A, B, { seed:i, levers:lv(0) })) === canon(H.model(A, B, { seed:i, levers:lv(1) }))) level++;
+    // any number of them, never counted against the plans' two a half, and none before its event
+    const lots = Array.from({ length:12 }, (_, k) => ({ e:4 + 5*k, h:1, side:0, tac:all[(i + 7*k) % 36] })), M = H.model(A, B, { seed:i, levers:lots }), L = H.model(A, B, { seed:i, levers:lots.slice(0, -1) }), at = lots[11].e; if (canon(M.events.slice(0, at)) === canon(L.events.slice(0, at))) stood++; if (canon(M) !== m) moved++;
+  }
+  ok(none === n, `T1: the default given as tactics, from any moment, is no tactics at all (${none} of ${n})`);
+  ok(as === n, `Run, Flanks and Kick are Keep It Tight, Play Wide and Kick for Territory as they were, to the byte (${as} of ${n})`);
+  ok(level === n, `T2: Attack and Defence are the same match whichever of two level sides plays them, so each is exactly level (${level} of ${n})`);
+  ok(stood === n && moved > 0.98*n, `twelve changes in a half all count, the last leaving the match before it alone (${stood} of ${n}; ${moved} other than the default's)`);
+  ok(canon(H.tacClean(null)) === canon(TAC0) && [7, 'x', [], {}, { shape:'shout', push:3, style:null }, { shape:'toString' }].every(v => canon(H.tacClean(v)) === canon(TAC0)) && canon(H.tacClean({ push:'left', style:'boot', extra:1 })) === canon({ ...TAC0, push:'left' }) && all.every(t => canon(H.tacClean(t)) === canon(t)), 'whole tactics from anything: a part missing or unknown is the default\'s');
+  ok([1, 2, 3, 4, 5, 6, 7].map(H.channelOf).join() === 'left,centre,right,centre,centre,left,right' && H.channelOf(8) === null && Object.values(H.CHANNEL).flat().sort().join() === '1,2,3,4,5,6,7', 'the shirts by channel: left 1 and 6, centre 2, 4 and 5, right 3 and 7');
+  { const seen = { left:0, right:0, null:0 }; for (let i = 0; i < 20000; i++) seen[H.weakOf((i*2654435761 + 9) >>> 0)]++; ok(Math.abs(seen.left - 8000) < 300 && Math.abs(seen.right - 8000) < 300 && Math.abs(seen.null - 4000) < 300, `the weak side by a fixture's seed: their left ${pc(seen.left/20000)}%, their right ${pc(seen.right/20000)}%, neither ${pc(seen.null/20000)}% (about 40, 40 and 20)`); }
+  // T2. Measured on 40,000 pairs each (side a and side b on the same seeds; 0.18 either way), points over level: Flanks -0.35, Kick +0.14, Run -0.05 (G4 above
+  // holds those three, the plans they are), Left -0.02, Right -0.11; the most of the 36 Defence with Kick +1.00 and Attack with Kick +0.98, the least Flanks with Run
+  // -0.60. At 3 a pip and at 5, 10,000 pairs, all within 1.3. Here the pushes, and of the rest the ones that move the most
+  {
+    const N = 4000, base = [], got = {}; let tries = 0; for (let i = 0; i < N; i++) { const m = H.model(A, B, { seed:i }); base.push(m); tries += m.tries[0] + m.tries[1]; }
+    const held = (t, n) => { let w = 0, k = 0, tr = 0; for (let i = 0; i < n; i++) for (const side of [0, 1]) { const m = H.model(A, B, { seed:i, levers:[{ e:0, h:1, side, tac:t }] }); w += res(m, side) - res(base[i], side); k++; tr += m.tries[0] + m.tries[1]; } got[say(t)] = tr/k; return 100*w/k; };
+    const f = x => (x >= 0 ? '+' : '') + x.toFixed(1), one = ['left', 'right'].map(push => ({ ...TAC0, push })).map(t => [say(t), held(t, N)]);
+    ok(one.every(([, x]) => Math.abs(x) <= 1), `T2: a push held all match with no side weak, over level: ${one.map(([k, x]) => k + ' ' + f(x)).join(', ')} (within 1)`);
+    const more = all.filter(t => t.shape !== 'neutral' && (t.push === 'flanks' ? t.style !== 'run' : t.push === 'centre' && t.style !== 'pass')).map(t => [say(t), held(t, N)]);
+    ok(more.length === 8 && more.every(([, x]) => Math.abs(x) <= 2.5), `T2: together, those that move the most of the 36: ${more.map(([k, x]) => k + ' ' + f(x)).join(', ')} (within 2.5)`);
+    held({ ...TAC0, shape:'attack' }, N/2); held({ ...TAC0, shape:'defence' }, N/2);
+    ok(got.attack >= 5.7 && got.attack <= 6.6 && got.defence >= 4 && got.defence <= 4.8, `T5: a side on Attack makes it ${got.attack.toFixed(2)} tries a match, on Defence ${got.defence.toFixed(2)}, against ${(tries/N).toFixed(2)} (still scores to believe)`);
+  }
+  // T3. Measured on 100,000 matches each (0.12 either way): at the weak side +3.21 pushing left and +3.22 right, at the strong side -3.09 and -2.82; at 3 a pip and at 5 +2.8 to +3.5 and
+  // -3.0 to -3.9. On real clubs and nations: tools/coach-watch.mjs section 5b
+  {
+    const N = 8000, g = { weak:0, strong:0 }; for (let i = 0; i < N; i++) { const seed = 40000 + i, b = res(H.model(A, B, { seed })); for (const push of ['left', 'right']) for (const [k, weak] of [['weak', push === 'left' ? 'right' : 'left'], ['strong', push]]) g[k] += (res(H.model(A, B, { seed, ...on({ push }, { weak }) })) - b)/2; }
+    const [w, s] = [100*g.weak/N, 100*g.strong/N]; ok(w >= 2 && w <= 4 && s <= -2 && s >= -4, `T3: a push at their weak side is worth ${w.toFixed(1)} wins in 100 between level sides (2 to 4), at their strong side ${s.toFixed(1)} (-2 to -4)`);
   }
 }
 

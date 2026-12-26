@@ -121,3 +121,9 @@ Later on 24 December 2026, the rest of the mechanics borrowed from other managem
 - **Club dilemmas:** build all eight. Six a season for adults and Juniors; three for Kids, with no money and only good results. New drawings in Career's style.
 - **Partnerships:** clubs only, not the national side.
 - **Merging:** each one is merged once every GitHub check is green, and the real screenshots are sent.
+
+## Answers of 26 December 2026
+
+- **Tactics:** "Formation should allow basic tactics ie attack, neutral, defence. Push via a certain area - left right central flanks. Pass v kick v run." They replace the four plans and the limit of two changes a half.
+- **When they change:** at any time in a match being watched, from the next phase, with no limit.
+- **Where they count:** Watch and Instant first. Matches you Play come later.

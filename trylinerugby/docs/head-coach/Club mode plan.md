@@ -746,6 +746,24 @@ Each item below is one pull request. I merge each one only after its checks are 
 - Watch: a battle's bar matches its word from the first minute.
 - Both jobs: Continue after a Championship names the club game it brings, and a coach sacked by the club sees Find a New Club on the nation's page. Market's Back goes to Money when it was opened there.
 
+### Tactics (26 Dec 2026)
+- A shape, a push and a style, for a club and a nation, in place of Watch's four plans. Kept on the job from match to match. Instant and Skip Ahead play with them from kick-off. In a match being watched any of them changes at any time from the next phase, with no limit, and the next match starts with what this one ended on. A match you Play has none yet. Never on Kids.
+
+  | Choice | What it does | Suits |
+  |---|---|---|
+  | Attack | More line breaks at both ends: 6.1 tries a match, not 5.2 | The better side, and the side behind late |
+  | Defence | Fewer at both ends: 4.4 tries a match | The weaker side, and the side ahead late |
+  | Left, Right | Half your carries go down that side, not a third, against the players who face them there | Your better side, or their weak one |
+  | Flanks | More line breaks, more knock-ons and turnovers (Play Wide) | |
+  | Kick | More kicks for territory, less of the ball (Kick for Territory) | |
+  | Run | Fewer knock-ons and turnovers, fewer line breaks (Keep It Tight) | |
+  | Neutral, Centre, Pass | The default: every match as it was before | |
+
+- Four fixtures in five the other team has a weak side and a strong one, from the fixture's own seed. Pushing at the weak one is worth about 3 more wins in 100, at the strong one 3 fewer. Their left faces your right.
+- What it is worth, in 100 matches between level sides: no one choice more than half a win either way, and no three together more than 1; pushing at the weak side in every fixture that has one 2.5; changing shape by the score from 60% of the match 1.6; the two together about 4, the best coaching found about 6, changing at random nothing. A weaker side gains most from Defence with Kick held all match (about 2.5), a stronger one from Attack (about 1, with Kick about 2).
+- A shape counts half from the next phase and in full once the ball has changed hands. With no limit on changes, Attack with the ball and Defence without it would otherwise win 17 more in 100.
+- Save: `job.tac`, only once set; `live.w.tac` (those it kicked off with) and `live.w.lv` (`{ e, h, tac }`). A log of plans from before still plays exactly as it did.
+
 ### Key paths
 - Repo (read only for this plan): /Users/gordon/Claude Files/games-hc2/trylinerugby
 - iPhone rewrite and its check: /Users/gordon/Claude Files/games-hc2/app/scripts/standalone.mjs and check-standalone.mjs

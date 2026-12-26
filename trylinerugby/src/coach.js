@@ -141,6 +141,11 @@
      your own nation is your men (realSide still leaves t.hc alone).
    - The close season's screen says who moved (a rival up or down a point on the cards, your Championship's first) and one line of youth
      news (hc.report.world).
+   Tactics (the owner, 26 Dec 2026: "Formation should allow basic tactics ie attack, neutral, defence. Push via a certain area ... Pass v kick v
+   run"): a shape, a push and a style (HC_TAC, src/coach-model.js), set on the job (hc.tac, hcTacSet) and kept from match to match, a club's
+   apart from the nation's. Instant and Skip Ahead play with them from kick-off, Watch starts from them and can change them at any time
+   (hcWatchTac, src/coach-watch.js), and a match finished without you goes on with those in force. A job that has never set any has none, the
+   default, and plays every match as it did before. A match you Play has no part in them yet (the owner: Watch and Instant first). Kids have none.
    ========================================================= */
 const HC_WINDOWS = { champ:K_('Championship'), summer:K_('Summer Tests'), world:K_('World Cup') };
 const HC_STAGES = ['squad', 'tests', 'done', 'close'];
@@ -523,6 +528,31 @@ function hcSevenSide(hc) {
   return { ...side, ...hcBlendOf(xi, hcPickCaptain(xi), 0), hc:true };
 }
 
+/* ---------- tactics ---------- */
+/* The job's own tactics, whole: the default where none are set, and always on Kids (as Watch has no tactics there), whose own wait until Kids is off. */
+const hcTac = (hc = hcJob()) => hcTacClean(hc && !hcKidsOn() ? hc.tac : null);
+/* One part set (key: shape, push or style), and saved: it stays from match to match. False on Kids, in practice, with no job, or for a part or a
+   choice there is not. A match being watched has its own (hcWatchTac, src/coach-watch.js). */
+const hcTacIs = (key, value) => Object.hasOwn(HC_TAC, key) && HC_TAC[key].includes(value);
+function hcTacSet(hc, key, value) {
+  hc = hc || hcJob();
+  if (practice || !hc || hcKidsOn() || !hcTacIs(key, value)) return false;
+  hc.tac = { ...hcTac(hc), [key]:value };
+  save();
+  return true;
+}
+/* What is known of the next match's other team, or null: { push, side }, side the one of their sides that is weak and push yours that meets it
+   ("Their right side is weak. Push left."). One fixture in five has none; Kids are never told, having no tactics. */
+function hcTacTip(hc = hcJob()) {
+  const f = hcAhead(hc), side = f && !hcKidsOn() ? hcmWeak(hcSeedFor(hc, f.kind, f.round)) : null;
+  return side ? { push:HC_FACING[side], side } : null;
+}
+/* What the tactics add to a match the model plays right through or finishes (hcSim, hcResolveLive): the fixture's weak side, and the job's own from its start,
+   none for the default, so that match is the one it always was. */
+const hcTacPlay = (hc, f) => { const tac = hcTac(hc); return { weak:hcmWeak(hcSeedFor(hc, f.kind, f.round)), levers:hcTacOn(tac) ? [{ e:0, h:1, side:0, tac }] : [] }; };
+/* Tactics as a save keeps them, on the job and in Watch's log: only where there are some, so a save from before them reads back as it was. */
+const hcTacKept = v => (v && typeof v === 'object' && !Array.isArray(v) ? { tac:hcTacClean(v) } : null);
+
 /* ---------- a Test ---------- */
 function hcPlay() {                                    // Play on the team sheet
   const hc = hcJob(), f = hcAhead(hc);
@@ -565,8 +595,8 @@ function hcRecordResult() {
   save();
   return true;
 }
-/* Instant on the team sheet (Sim until Stage 2): the Test by the match model (simMatch until Stage 4) on the seven as they are, recorded as
-   a played one is, all of it drawn from the fixture's own seed (the model's own stream, and hcSeeded for the rest): the same fixture and the
+/* Instant on the team sheet (Sim until Stage 2): the Test by the match model (simMatch until Stage 4) on the seven as they are, with the job's
+   tactics from kick-off (26 Dec 2026), recorded as a played one is, all of it drawn from the fixture's own seed (the model's own stream, and hcSeeded for the rest): the same fixture and the
    same seven, the same result. Refused while a Test is under way or was left (hc.live: hcResolveLive finishes it). The card, or null.
    as: the layer the Test is credited to for growth (Stage 3): 'instant' (the default, the team sheet's Instant and Skip Ahead), or 'watch',
    Watch's own Test (Stage 5 shows this same seeded Test: watching with no input is the Instant result), or 'play', the tools' stand-in for a
@@ -577,7 +607,7 @@ function hcSim(as = 'instant', job = null) {           // job: the job to play i
   hcKids(hc);
   const s = hcSheet(hc), seed = hcSeedFor(hc, f.kind, f.round);
   const card = hcSeeded(seed, () => {
-    const m = modelMatch(hcModelUs(hc, f, s), hcModelThem(f), { seed, knockout:hcKO(f) });
+    const m = modelMatch(hcModelUs(hc, f, s), hcModelThem(f), { seed, knockout:hcKO(f), ...hcTacPlay(hc, f) });
     return hcRecord(hc, f, { us:m.score[0], them:m.score[1], ut:m.tries[0], tt:m.tries[1] }, { s, stats:null, model:m, layer });
   });
   if (!hcHush && layer === 'instant') hc.layer = 'instant';                  // Skip Ahead's Instants leave the button you last pressed as it was
@@ -861,7 +891,7 @@ function hcResolveLive(hc) {
   if (L.w) return hcWatchResolve(hc, true);           // a Test being watched: its lever log played out, exactly as watching on (Stage 5)
   if (practice || !f || hc.stage !== 'tests' || f.kind !== L.kind || f.round !== L.round) { hc.live = null; return null; }
   const s = L.s && hcSheetOk(hc, L.s) ? L.s : hcSheet(hc);
-  const us = hcModelUs(hc, f, s, L.hm), them = hcModelThem(f);   // a half-time talk's mood for what is left, all of it the second half or later (Stage 3)
+  const us = hcModelUs(hc, f, s, L.hm), them = hcModelThem(f), tac = hcTacPlay(hc, f);   // a half-time talk's mood for what is left, all of it the second half or later (Stage 3); the job's tactics for all of it
   hc.live = null;
   const golden = L.g != null && hcKO(f) && L.us === L.them;   // left level in golden point: played on to its first score
   // what is left, each side's: the other side's all of it; yours stops at the hooter of the half (or golden point) you left, its last play
@@ -874,13 +904,13 @@ function hcResolveLive(hc) {
     // decides who kicks a ball out at a hooter and whether golden point is needed; the scoring in each side's stretch counts. A knockout
     // left level when golden point is not then played (your score cut at your hooter) plays it whole, from its own stream
     const from = golden ? 1 + G*clamp(L.g, 0, 1) : L.t;
-    const m = modelMatch(us, them, { seed, knockout:hcKO(f), from, score:[L.us, L.them], tries:[L.ut, L.tt] });
+    const m = modelMatch(us, them, { seed, knockout:hcKO(f), from, score:[L.us, L.them], tries:[L.ut, L.tt], ...tac });
     const mine = golden ? [[from, 1 + G*(1 - glp)]] : L.t < 0.5 ? [[L.t, 0.5 - lp], [0.5, 1]] : [[L.t, 1 - lp]];
     const r = modelTally(m.events, [mine, [[from, golden ? 1 + G : 1]]]);
     const g = { us:L.us + r.score[0], them:L.them + r.score[1], ut:L.ut + r.tries[0], tt:L.tt + r.tries[1] };
     if (!golden && hcKO(f) && g.us === g.them) {
       // golden point: the model's own if its full time was level too, else golden point played whole from its own stream
-      const x = m.golden ? modelTally(m.events, [[[1, 1 + G]], [[1, 1 + G]]]) : modelTally(modelMatch(us, them, { seed:(seed ^ 0x68e31da4) >>> 0, start:'golden' }).events, [[[1, 1 + G]], [[1, 1 + G]]]);
+      const x = m.golden ? modelTally(m.events, [[[1, 1 + G]], [[1, 1 + G]]]) : modelTally(modelMatch(us, them, { seed:(seed ^ 0x68e31da4) >>> 0, start:'golden', ...tac }).events, [[[1, 1 + G]], [[1, 1 + G]]]);
       g.us += x.score[0]; g.them += x.score[1]; g.ut += x.tries[0]; g.tt += x.tries[1];
       for (const k of Object.keys(r.deeds)) for (const q of ['tries', 'tackles', 'goals', 'breaks', 'turnovers', 'carries', 'metres', 'errors']) r.deeds[k][q] += x.deeds[k][q];
     }
@@ -1528,6 +1558,7 @@ function cleanCoach(c) {
       nid:Math.max(hcIntOf(c.nid, 0, 1e6) ?? 0, ...pool.map(m => m.id), ...youth.map(m => m.id)), squad:null, sheet:null, pref:{ c:null, k:null }, season:null, tests:null, cup:null, target:null,
       history:[], trophies:[], totals:{ tests:0, won:0, drawn:0, lost:0, debuts:0 }, report:null, layer:HC_LAYERS.includes(c.layer) ? c.layer : 'play', live:null, skip:hcSkipClean(c.skip),
       talk:hcTalkClean(c.talk), youth };              // Stage 3's talk: an older save's job has none (no words carried, no repeat)
+    Object.assign(hc, hcTacKept(c.tac));              // the tactics (26 Dec 2026); a save from before them has none
     if (c.via === 'club') { hc.via = 'club'; hc.base = hcIntOf(c.base, 1, 9999) ?? 1; }   // the Call's (Club 3): woven into the club's calendar
     // an older save's players have no warning: each rolled as the last close season would have (Stage 6a)
     c.pool.slice(0, 40).forEach(raw => { const m = raw && typeof raw === 'object' && typeof raw.rt !== 'boolean' ? pool.find(x => x.id === raw.id) : null; if (m) m.rt = retireRoll(m, hcYearSeed(hc, stage === 'close' ? hc.year : hc.year - 1)); });

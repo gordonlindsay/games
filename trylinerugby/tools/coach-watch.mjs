@@ -15,6 +15,12 @@
 //   5. G4: each plan a real trade-off: held from kick-off or from half time it wins within half a point of Balanced at 4 a pip, and it
 //      buys one thing for another (Keep It Tight fewer errors, fewer line breaks; Play Wide more breaks, more errors; Kick for Territory
 //      more territory, less of the ball)
+//   5b. tactics (the owner, 26 Dec 2026: a shape, a push and a style, changed at any time): kept on the job from match to match, a club's apart
+//      from the nation's, cleaned on load, none on Kids; the tip true; Instant plays them from kick-off and Watch with no input is that Instant to
+//      the byte; any number of changes, each leaving what was shown as it was, the job's own following; Finish Now, a match left and a reload go on with
+//      those in force; whether they are working, read from what was shown; T4, a sensible coach (the push told, and late in a match Attack
+//      behind, Defence ahead) wins 3 to 6 more in 100 than Instant on the default between level sides, a careless one loses little, and changing
+//      shape every time the ball changes hands is worth next to nothing; T3 on real clubs and nations, under 6 either way
 //   6. the lever cap: no talk moves an ability more than HC.mood (0.04) from the side with no mood; a plan carries no abilities at all
 //   7. at most two changes a half: a third refused, in words on the screen, the plan kept; the second half has its own two; the same
 //      plan again is no change. Half time holds until Second Half whatever panel is open: Tactics opened at the break and thought over
@@ -39,7 +45,7 @@
 import { langs } from './langs.mjs';
 process.env.SEED ??= '11';
 import fs from 'node:fs';
-const { T, reseed, fire, fireDoc } = await import('./harness.mjs');
+const { T, reseed, rndCalls, fire, fireDoc } = await import('./harness.mjs');
 const U = T.coach, X = T.teams, D = T.debug, $ = id => document.getElementById(id);
 let failed = 0, passed = 0;
 const ok = (cond, msg) => { if (cond) passed++; else failed++; if (!cond || process.env.VERBOSE) console.log(cond ? 'ok  ' : 'FAIL', msg); };
@@ -240,6 +246,108 @@ const until = (f, max = 20000) => { for (let i = 0; i < max && U.watchState() &&
     }
   }
   ok(true, `G4 over ${N} matches a line ${secs()}`);
+}
+
+// 5b. tactics
+{
+  const { TAC, TAC0 } = U, C = T.club, same = (a, b) => canon(a) === canon(b), KEYS = Object.keys(TAC), all = TAC.shape.flatMap(shape => TAC.push.flatMap(push => TAC.style.map(style => ({ shape, push, style }))));
+  const start = (nat, seed) => { U.end(); U.start({ nat, cat:'men', seed }); U.announce(); return U.get(); }, saved = () => JSON.parse(memory['tryline.v1']), load = raw => { $('s-coach-watch').hidden = true; U.set(null); X.restore(raw); $('s-coach-watch').hidden = false; };
+  // the job's own
+  {
+    const hc = start('ENG', 5);
+    ok(same(U.tac(hc), TAC0) && !('tac' in hc) && same(U.clean(JSON.parse(JSON.stringify(hc))), hc), 'a new job is on the default, with nothing in its save');
+    const was = [U.tacSet(hc, 'shape', 'attack'), U.tacSet(hc, 'push', 'left'), U.tacSet(hc, 'style', 'run')].every(Boolean);
+    ok(was && same(U.tac(hc), { shape:'attack', push:'left', style:'run' }) && same(saved().coach.tac, U.tac(hc)), 'each part set and saved');
+    ok([['shape', 'left'], ['pull', 'left'], ['toString', 'x'], ['push', null], ['constructor', undefined]].every(([k, v]) => U.tacSet(hc, k, v) === false) && same(U.tac(hc), { shape:'attack', push:'left', style:'run' }) && U.tacSet(null, 'style', 'kick') && U.tac(hc).style === 'kick', 'a part or a choice there is not is refused, and with no job given it is the one in use');
+    U.sim(); U.sim(); ok(same(U.tac(U.get()), { shape:'attack', push:'left', style:'kick' }), 'they stay from match to match');
+    load(saved()); ok(same(U.tac(U.get()), { shape:'attack', push:'left', style:'kick' }), 'and over a reload');
+    const raw = JSON.parse(JSON.stringify(U.get())), tac = v => U.clean({ ...raw, tac:v }); ok(['x', 7, null, [], true].every(v => !('tac' in tac(v)) && same(U.tac(tac(v)), TAC0)) && same(tac({ shape:'defence', push:'up', style:4 }).tac, { ...TAC0, shape:'defence' }), 'damaged ones are the default, part by part');
+    // Kids: none, whatever the job holds, and the job's own back after them
+    st.kids = true; st.diff = 0; ok(same(U.tac(), TAC0) && U.tacSet(U.get(), 'push', 'right') === false && U.tacTip() === null, 'Kids: the default, nothing set, nothing told'); st.kids = false; st.diff = 1; ok(U.tac().push === 'left', 'and yours are there again with Kids off');
+    // a club's are its own
+    const at = C.floorFor({ union:'ENG', county:'SUR' }), j = C.start({ union:'ENG', county:'SUR', seed:3, id:C.offersAt(at, 3)[0] }); C.mode = true;
+    ok(same(U.tac(), TAC0) && U.tacSet(j, 'push', 'flanks') && same(U.tac(j), { ...TAC0, push:'flanks' }) && U.tac(U.get()).push === 'left' && same(C.cleanJob(JSON.parse(JSON.stringify(C.job))), C.job) && same(saved().club.tac, { ...TAC0, push:'flanks' }), 'a club\'s tactics are apart from the nation\'s, saved with it');
+    ok(!('tac' in C.cleanJob(JSON.parse(JSON.stringify({ ...C.job, tac:undefined })))), 'and a club saved before them has none');
+    C.job = null; C.mode = false;
+  }
+  // the tip, the weak side by the fixture's seed: the same every time it is read, no draw of the game's
+  {
+    const seen = { left:0, right:0, null:0 }; let right = 0, n = 0;
+    for (const [q, nat] of ['ENG', 'FRA', 'NZL', 'JPN', 'WAL'].entries()) for (let sd = 1; sd <= 8; sd++) { const hc = start(nat, 100*q + sd); for (let g = 0; g < 5 && hc.stage === 'tests'; g++) { const f = U.ahead(hc), r1 = rndCalls(), t = U.tacTip(hc), side = U.weakOf(U.seedFor(hc, f.kind, f.round)); n++; seen[side]++; if (same(t, U.tacTip()) && rndCalls() === r1 && (side ? same(t, { push:side === 'left' ? 'right' : 'left', side }) : t === null)) right++; U.sim(); } }
+    ok(right === n && seen.left > 0.28*n && seen.right > 0.28*n && seen.null > 0.08*n, `the tip is the fixture's weak side and the push that meets it, ${right} of ${n} Tests (their left ${seen.left}, their right ${seen.right}, neither ${seen.null}: no tip)`);
+  }
+  // Instant from kick-off, and Watch with no input that Instant; a Test left early plays on with them
+  {
+    let inst = 0, g1 = 0, jobs = 0, moved = 0, left = 0, plain = 0, n = 0, k = 0;
+    for (const [nat, seed] of [['ENG', 5], ['FRA', 12], ['ITA', 7], ['NZL', 3], ['WAL', 9], ['SCO', 6]]) for (const tac of [{ shape:'attack', push:'left', style:'pass' }, { shape:'defence', push:'right', style:'kick' }, { shape:'neutral', push:'flanks', style:'run' }]) {
+      const hc = start(nat, seed); for (const q of KEYS) U.tacSet(hc, q, tac[q]); const snap = JSON.stringify(U.get()), f = U.ahead(hc), sd = U.seedFor(hc, f.kind, f.round), m = U.model(U.modelUs(hc, f, U.sheet(hc)), U.modelThem(f), { seed:sd, weak:U.weakOf(sd), levers:[{ e:0, h:1, side:0, tac }] }), plainM = U.model(U.modelUs(hc, f, U.sheet(hc)), U.modelThem(f), { seed:sd });
+      const a = U.sim(), ja = job(); n++; if (a.us === m.score[0] && a.them === m.score[1] && a.ut === m.tries[0] && a.tt === m.tries[1]) inst++; if (!same(m.score, plainM.score)) moved++;
+      fresh(snap); U.watchGo(); until(w => w.mode === 'full'); if (card(a) === card(U.last())) g1++; if (ja === job()) jobs++; U.watchFinishTap();
+      const live = t => { fresh(snap); const h = U.get(), s = U.sheet(h); if (!t) delete h.tac; h.live = { kind:f.kind, round:f.round, us:7, them:7, ut:1, tt:1, t:0.3, s:{ xi:s.xi.slice(), c:s.c, k:s.k }, len:240 }; return card(U.resolveLive(h)); }, L = live(true); k++; if (L !== live(false)) left++; if (L === live(true)) plain++;
+    }
+    ok(inst === n && moved > n/2, `Instant plays the job's tactics from kick-off, the fixture's weak side in it (${inst} of ${n}; ${moved} scores other than the default's)`);
+    ok(g1 === n && jobs === n, `G1 with tactics: watched with no input is that Instant to the byte, the card ${g1} and the job ${jobs} of ${n}`);
+    ok(left > k/2 && plain === k, `a Test you play and leave is finished with them (${left} of ${k} other than on the default), the same every time (${plain})`);
+  }
+  // in a match being watched: any part, any time, any number of times
+  {
+    const hc = start('ENG', 5); U.tacSet(hc, 'style', 'run'); U.watchGo(); until(w => w.at >= 6);
+    const W = U.watchState(), L = () => U.get().live.w; let kept = 0, made = 0, z = 3; const R = k => { z = (z*1103515245 + 12345) & 0x7fffffff; return z % k; };
+    ok(same(L().tac, { ...TAC0, style:'run' }) && same(U.watchTacNow(L()), { ...TAC0, style:'run' }) && U.watchPlanNow(L()) === 'direct', 'a match kicks off with the job\'s tactics, in its log');
+    const first = U.watchTac('push', 'left'); ok(first && first.ok && first.at === W.at && same(first.tac, { shape:'neutral', push:'left', style:'run' }) && same(L().lv, [{ e:W.at, h:1, tac:first.tac }]) && U.tac().push === 'left' && same(saved().coach.live.w.lv, L().lv), `a change is from the event on the screen (${first && first.at}), in the log and the save, and the job's own follow`);
+    ok(U.watchTac('push', 'left').same && L().lv.length === 1 && U.watchTac('push', 'up') === null && U.watchTac('pull', 'left') === null, 'the same again changes nothing, and what there is not is refused');
+    U.watchTac('push', 'right'); ok(L().lv.length === 1 && L().lv[0].tac.push === 'right', 'two at one moment are one change, the last'); U.watchTac('push', 'centre'); ok(L().lv.length === 0 && same(U.tac(), { ...TAC0, style:'run' }), 'and back as it was at that moment is none');
+    for (let i = 0; i < 200 && W.at < W.m.events.length - 8; i++) {   // something changed every few events to the end
+      const w = U.watchState(), before = canon(w.m.events.slice(0, w.at)), key = KEYS[R(3)], r = U.watchTac(key, TAC[key][R(TAC[key].length)]); if (r && r.ok) { made++; w.m = U.watchMatch(); if (canon(w.m.events.slice(0, w.at)) === before && same(U.watchTacNow(L()), r.tac) && same(U.watchTacNow(L(), w.at), r.tac) && same(U.tac(), r.tac)) kept++; }
+      if (w.mode === 'half') U.watchSecond(); const at = w.at; until(x => x.at > at || x.mode === 'half' || x.mode === 'full');
+    }
+    const lv = L().lv, went = canon(U.watchMatch()); ok(made >= 25 && kept === made && lv.every((x, i) => (!i || x.e > lv[i - 1].e) && !x.plan && (x.h === 1 || x.h === 2)) && U.watchLeft(L(), 1) === 2, `${made} changes in one match, no limit, every one leaving what was shown as it was and none a change of plan (${kept})`);
+    ok(lv.every((x, i) => same(U.watchTacNow(L(), x.e), x.tac) && (!i || same(U.watchTacNow(L(), x.e - 1), lv[i - 1].tac))) && same(U.watchTacNow(L(), lv[0].e - 1), L().tac), 'the tactics in force at any event, from those it kicked off with');
+    ok(canon(U.watchClean(JSON.parse(JSON.stringify(L())))) === canon(L()), 'the whole log reads back');
+    X.save(); const raw = saved(); until(w => w.mode === 'full'); const on = card(U.last()), onJob = job(); U.watchFinishTap(); ok(U.watchTac('push', 'left') === null, 'after the whistle there is nothing to change');
+    load(raw); ok(canon(U.watchMatch()) === went && U.liveLoad() && card(U.last()) === on && job() === onJob, `the app closed after them: the match that was on, played out as watching on would (${U.last().us}-${U.last().them})`);
+    const tac = U.tac(); U.watchGo(); ok(same(U.watchTacNow(U.get().live.w), tac), 'the next match starts with the tactics the last one ended on'); U.watchFinishTap();
+    // Finish Now from any moment, with those in force
+    let fin = 0, f = 0; for (const [nat, seed] of [['WAL', 9], ['RSA', 4]]) { const snap = JSON.stringify(start(nat, seed)); for (const stop of [10, 31, 60, 61, 85, 110]) { const go = (stop, end) => { fresh(snap); U.watchGo(); let q = 0; for (let i = 0; i < 40000; i++) { const w = U.watchState(); if (!w || w.mode === 'full' || w.at >= end) break; if (w.at >= 7*(q + 1) && w.at < stop) { q++; const key = KEYS[q % 3], r = U.watchTac(key, TAC[key][(q + (q >> 2)) % TAC[key].length]); if (r && r.ok) w.m = U.watchMatch(); } if (w.mode === 'half') U.watchSecond(); U.watchFrame(0.25); } if (U.watchState().mode === 'full') { const c = card(U.last()), j = job(); U.watchFinishTap(); return c + j; } U.watchFinishTap(); return card(U.last()) + job(); }; f++; if (go(stop, stop) === go(stop, Infinity)) fin++; } }
+    ok(fin === f, `Finish Now goes on with the tactics in force, as watching on (${fin} of ${f} moments)`);
+    // Watch's log of plans, from a save made before tactics, with a change made since: the plan's own tactics, and on from them
+    start('SCO', 6); const m0 = U.watchStart(); U.watchPlan('wide', 9); ok(same(U.watchTacNow(U.get().live.w), { ...TAC0, push:'flanks' }) && same(U.watchTacNow(U.get().live.w, 8), TAC0) && U.watchTac('style', 'kick', 20).ok && same(U.watchTacNow(U.get().live.w), { shape:'neutral', push:'flanks', style:'kick' }) && canon(U.watchMatch().events.slice(0, 9)) === canon(m0.events.slice(0, 9)), 'a log with a plan in it: the tactics that play as it did, and a change on from them'); U.watchFinish();
+    st.kids = true; st.diff = 0; start('ENG', 5); U.watchStart(); ok(U.watchTac('push', 'left', 9) === null && !('tac' in U.get().live.w), 'Kids: nothing to change in a match'); U.watchFinish(); st.kids = false; st.diff = 1;
+  }
+  // whether they are working: from your side's carries down that channel, nothing else
+  {
+    const at = (s, k, n) => ({ s, k, n, x:50, t:0.1, h:1 }), carries = (n, shirt, k = 'tackle', s = 0) => Array.from({ length:n }, () => at(s, k, shirt)), L = { ...TAC0, push:'left' }, say = (ev, tac = L, from = 0) => U.tacWorking(ev, ev.length, from, tac);
+    ok(say([]) === null && say([...carries(U.LIVE_AT.some - 1, 6), ...carries(9, 7), ...carries(9, 1, 'tackle', 1)]) === null, 'too little down that side to say, whatever goes on elsewhere');
+    const good = say([...carries(8, 1), ...carries(2, 6, 'break'), ...carries(3, 7, 'break')]), poor = say([...carries(8, 1), ...carries(9, 6)]), even = say([...carries(9, 1), ...carries(1, 6, 'break')]); ok(same(good, { id:'good', breaks:2, channel:'left' }) && same(poor, { id:'poor', breaks:0, channel:'left' }) && same(even, { id:'even', breaks:1, channel:'left' }), `two line breaks in ten carries down it is ${good && good.id}, none in 17 ${poor && poor.id}, one in ten ${even && even.id}`);
+    const ev = [...carries(3, 6, 'break'), ...carries(17, 1)]; ok(say(ev).id === 'good' && say(ev, L, 3).id === 'poor' && U.tacWorking(ev, 9, 0, L).breaks === 3, 'counted from the change, to what has been shown');
+    ok(say([...carries(5, 6), ...carries(5, 7), ...carries(1, 1, 'break'), ...carries(1, 3, 'break')], { ...TAC0, push:'flanks' }).breaks === 2 && say([...carries(8, 5), ...carries(2, 2, 'break')], TAC0).channel === 'centre', 'Flanks is both wings, Centre the channel between them');
+  }
+  // T4. Measured on 60,000 matches each (0.17 either way): the sensible coach +4.14 between level sides (+4.7 where a side is weak), +3.68 for one 4 better on the
+  // cards and +3.96 for one 4 worse; the push alone +2.5, the shape late alone +1.6, half of it from each of its two; the careless one +0.3; and the
+  // best found, changing any of the three after every phase, +6.1
+  {
+    const R4 = { name:'x', pace:4, power:4, handling:4, kicking:4, stamina:4 }, A = { row:R4 }, res = m => (m.score[0] > m.score[1] ? 1 : m.score[0] === m.score[1] ? 0.5 : 0), N = +process.env.T4_N || 9000, lead = (ev, at) => { let d = 0; for (let i = 0; i < at; i++) if (ev[i].p) d += ev[i].s ? -ev[i].p : ev[i].p; return d; };
+    /* A coach who pushes where the tip says all match and, from 60% of it, attacks behind, defends ahead and goes back to Neutral level, as soon as the score says so. */
+    const coach = (seed, a, b, from = 0.6) => { const weak = U.weakOf(seed), push = weak ? (weak === 'left' ? 'right' : 'left') : 'centre', lv = [{ e:0, h:1, side:0, tac:{ ...TAC0, push } }]; let m = U.model(a, b, { seed, weak, levers:lv }), cur = 'neutral', i = m.events.findIndex(e => e.t >= from);
+      for (; i >= 0 && i < m.events.length; i++) { const e = m.events[i], d = lead(m.events, i + 1), want = d < 0 ? 'attack' : d > 0 ? 'defence' : 'neutral'; if (want === cur || (e.k === 'try' && i + 1 < m.events.length)) continue; cur = want; lv.push({ e:i + 1, h:e.h, side:0, tac:{ shape:want, push, style:'pass' } }); m = U.model(a, b, { seed, weak, levers:lv }); } return res(m); };
+    let z = 7; const R = k => { z = (z*1103515245 + 12345) & 0x7fffffff; return (z >> 8) % k; };
+    let base = 0, good = 0, any = 0, flip = 0, fb = 0; const F = Math.round(N/7);
+    for (let i = 0; i < N; i++) { const seed = (i*2654435761 + 77) >>> 0, weak = U.weakOf(seed), m = U.model(A, A, { seed }), b = res(m); base += b; good += coach(seed, A, A); any += res(U.model(A, A, { seed, weak, levers:Array.from({ length:11 }, (_, k) => ({ e:12*k, h:1 + (k > 5), side:0, tac:all[R(36)] })) }));
+      if (i < F) { fb += b; const lv = []; let q = m, ball = null; for (let k = 1; k < q.events.length; k++) { const e = q.events[k], s = ['tackle', 'break'].includes(e.k) ? e.s : ['error', 'kick'].includes(e.k) ? 1 - e.s : ['turnover', 'scrum', 'lineout'].includes(e.k) ? e.s : ball; if (s === ball || s == null) continue; ball = s; lv.push({ e:k + 1, h:e.h, side:0, tac:{ ...TAC0, shape:s === 0 ? 'attack' : 'defence' } }); q = U.model(A, A, { seed, levers:lv }); } flip += res(q); } }
+    const g = 100*(good - base)/N, c = 100*(any - base)/N, x = 100*(flip - fb)/F, r1 = v => (v >= 0 ? '+' : '') + v.toFixed(1);
+    ok(g >= 3 && g <= 6, `T4: a sensible coach wins ${r1(g)} in 100 over Instant on the default, between level sides (3 to 6; ${N} matches) ${secs()}`);
+    ok(c >= -2 && c <= 2, `T4: a careless one, all three changed at random every dozen events, ${r1(c)} (loses little)`);
+    ok(x <= 5, `and Attack with the ball, Defence without it, changed every time it changes hands ${r1(x)} (17 more in 100 if a shape counted at once)`);
+  }
+  // T3 on real sides, their sevens named: a club's league games and nations' Tests. Measured over 54 of them, 20,000 matches each way (0.3 either way): at the weak side
+  // clubs +3.3 on average (2.7 to 4.1) and nations +2.8 (1.4 to 4.5, less the further apart the two sides are), at the strong side -3.1 (-2.3 to -3.8) and -2.6 (-1.4 to -4.0)
+  {
+    const fx = [], N = 2000, res = m => (m.score[0] > m.score[1] ? 1 : m.score[0] === m.score[1] ? 0.5 : 0), r1 = v => (v >= 0 ? '+' : '') + v.toFixed(1);
+    for (const nat of ['ENG', 'SCO', 'WAL', 'FIJ', 'JPN']) { const hc = start(nat, 1), f = U.ahead(hc); fx.push([`${nat} v ${f.teams[f.opp].id}`, U.modelUs(hc, f, U.sheet(hc)), U.modelThem(f)]); }
+    const at = C.floorFor({ union:'ENG', county:'SUR' }); for (let sd = 1; sd <= 5; sd++) { C.job = null; const j = C.start({ union:'ENG', county:'SUR', seed:sd, id:C.offersAt(at, sd)[sd % 3] }), f = U.ahead(j); C.mode = true; fx.push([`${f.teams[f.user].name} v ${f.teams[f.opp].name}`, U.modelUs(j, f, U.sheet(j)), U.modelThem(f)]); } C.job = null; C.mode = false;
+    const got = fx.map(([tag, a, b]) => { let w = 0, s = 0; for (let i = 0; i < N; i++) { const push = i & 1 ? 'left' : 'right', other = i & 1 ? 'right' : 'left', lv = [{ e:0, h:1, side:0, tac:{ ...TAC0, push } }], d = res(U.model(a, b, { seed:900000 + i })); w += res(U.model(a, b, { seed:900000 + i, weak:other, levers:lv })) - d; s += res(U.model(a, b, { seed:900000 + i, weak:push, levers:lv })) - d; } return [tag, 100*w/N, 100*s/N]; });
+    const mean = k => got.reduce((a, g) => a + g[k], 0)/got.length; ok(got.every(g => Math.abs(g[1]) < 6 && Math.abs(g[2]) < 6) && mean(1) >= 2 && mean(1) <= 4 && mean(2) <= -2 && mean(2) >= -4, `T3 on real sides: at the weak side ${r1(mean(1))} on average over ${got.length}, at the strong ${r1(mean(2))}, none 6 or more either way (the most ${r1(Math.max(...got.map(g => g[1])))} and ${r1(Math.min(...got.map(g => g[2])))}) ${secs()}`);
+  }
 }
 
 // 6. the lever cap

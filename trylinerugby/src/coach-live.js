@@ -38,8 +38,8 @@ const HC_HINTS = {
 };
 /* good, back: a carry's metres; the hints: events before the first, and since a plan came in; the plan's mean momentum; the share of the play at one
    end, how much play first, and how many of the last phases must bear it out; a good rating and a poor one (hcWatchRating, 4 to 9.5); how much faster than the seven's mean a man tires, and
-   how far into a half before it tells. */
-const HC_LIVE_AT = { good:8, back:0, first:8, plan:10, planMom:0.15, field:64, spots:12, near:8, fine:7.5, poor:5, tire:1.12, late:0.55 };
+   how far into a half before it tells; whether tactics are working (hcTacWorking): the fewest carries to go by, and the line breaks over or under the usual. */
+const HC_LIVE_AT = { good:8, back:0, first:8, plan:10, planMom:0.15, field:64, spots:12, near:8, fine:7.5, poor:5, tire:1.12, late:0.55, some:6, up:0.8, down:0.8 };
 /* The kind of line an event has (HC_LIVE's), or null for one that says nothing by itself (a set piece: the whistle before it has said it). */
 function hcLiveKind(e) {
   if (!e) return null;
@@ -83,4 +83,15 @@ function hcLiveHints(events, at, v, o = {}) {
   const last = at ? events[at - 1] : null, into = last ? (hcWatchClock(last).mins % 40)/40 : 0;
   if (o.tire && last && last.h <= 2 && into >= A.late) { const w = o.tire.indexOf(Math.max(...o.tire)); if (o.tire[w] >= A.tire) add('tired', 'down', w + 1); }
   return out;
+}
+/* Whether the tactics are working (the owner, 26 Dec 2026), for the live text and the panel: a reading of the events shown and nothing else, over your side's
+   carries down the channel you push (channel: tac.push; Flanks both wings, Centre the channel between them) since the tactics came in (from to at).
+   breaks is the line breaks they made there. 'good' is HC_LIVE_AT.up or more over what as many carries bring a side on those tactics against its
+   equal (the model's own odds, hcmTac), 'poor' HC_LIVE_AT.down or more under it, else 'even'; null before HC_LIVE_AT.some of them: too little to say. */
+function hcTacWorking(events, at, from, tac) {
+  const t = hcTacClean(tac), P = hcmTac(t), ours = t.push === 'flanks' ? [...HC_CHANNEL.left, ...HC_CHANNEL.right] : HC_CHANNEL[t.push];
+  const runs = events.slice(Math.max(0, from | 0), at).filter(e => e.s === 0 && ['tackle', 'break', 'error'].includes(e.k) && ours.includes(e.n)), breaks = runs.filter(e => e.k === 'break').length;
+  if (runs.length < HC_LIVE_AT.some) return null;
+  const over = breaks - runs.length*HCM_SIG(HCM.lb.base + P.lb + HCM.tac.open*P.open*P.own);
+  return { id:over >= HC_LIVE_AT.up ? 'good' : over <= -HC_LIVE_AT.down ? 'poor' : 'even', breaks, channel:t.push };
 }
