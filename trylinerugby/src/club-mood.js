@@ -61,7 +61,7 @@ function clubMoodGame(job, xi, run) {
       lo++;
       const claim = clubMoodClaim(job, m, hcMan(job, xi[m.pos - 1]));
       if (!claim) v = was + Math.sign(-was);
-      else if (lo > 1 && (lo - 2) % CLUBF.every[2 - claim] === 0) { v = was - 1 - (lo % 4 ? 0 : hot); if (claim < 2) v = Math.max(v, Math.min(was, CLUBF.out)); if (c === 'loy') v = Math.min(was, Math.max(CLUBF.out + 1, v)); }
+      else if (lo > 1 && (lo - 2) % CLUBF.every[2 - claim] === 0) { v = was - 1 - (lo % 4 ? 0 : hot); if (claim < 2) v = Math.max(v, Math.min(was, CLUBF.out)); else if (v === CLUBF.out) v--; if (c === 'loy') v = Math.min(was, Math.max(CLUBF.out + 1, v)); }
     }
     v = clamp(v, floor, CLUBF.hi);
     clubMoodSet(m, v, Math.min(99, lo));
@@ -78,7 +78,8 @@ function clubMoodTeam(job, s) {
   return clamp(T.up*up - T.down*down, T.min, T.max);
 }
 /* The players' year done, before the asks (clubContractsOpen): one who Wants Out, kept out by someone as good or better, and is now one of the best
-   seven, has the shirt to win and will sign (Unhappy). One a worse player kept out has gone lower than CLUBF.out, and will not. */
+   seven, has the shirt to win and will sign (Unhappy). CLUBF.out itself is kept for them: one a worse player kept out, or who Wants Out over an answer
+   (clubAskFeel, src/club-ask.js), is always lower, and will not. */
 function clubMoodClose(job) {
   if (!clubMoodOn(job)) return;
   const seven = clubBestSeven(job);

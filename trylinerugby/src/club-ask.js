@@ -165,9 +165,10 @@ function clubAskFx(job, o, who = null) {
   const m = o.by && who != null ? hcMan(job, who) : null, by = m && o.by[clubCharOf(job, m).id];
   return by ? { ...o.fx, ...by } : o.fx;
 }
-/* A player's mood after being told: 2 happy now, 1 better, -1 worse but never to Wants Out, -2 Unhappy at best, -3 as low as it goes. Loyal never Wants Out over an answer. */
+/* A player's mood after being told: 2 happy now, 1 better, -1 worse but never to Wants Out, -2 Unhappy at best, -3 as low as it goes. Loyal never Wants Out over an answer.
+   Wants Out from an answer is lower than CLUBF.out, so the summer never undoes it (clubMoodClose). */
 function clubAskFeel(job, m, n) {
-  const v = m.md | 0, to = n === 2 ? Math.max(v, CLUBF.happy) : n === 1 ? Math.max(v + 3, Math.min(0, CLUBF.low + 1)) : n === -1 ? Math.max(v - 3, Math.min(v, CLUBF.out + 1)) : n === -2 ? Math.min(v - 3, CLUBF.low) : n === -3 ? CLUBF.lo : v;
+  const v = m.md | 0, to = n === 2 ? Math.max(v, CLUBF.happy) : n === 1 ? Math.max(v + 3, Math.min(0, CLUBF.low + 1)) : n === -1 ? Math.max(v - 3, Math.min(v, CLUBF.out + 1)) : n === -2 ? Math.min(v - 3 - (v - 3 === CLUBF.out), CLUBF.low) : n === -3 ? CLUBF.lo : v;
   return clamp(n < 0 && clubCharOf(job, m).id === 'loy' ? Math.max(to, Math.min(v, CLUBF.out + 1)) : to, clubMoodFloor(job), CLUBF.hi);
 }
 const clubAskTold = (job, m, n) => { if (n && m && clubMoodOn(job)) clubMoodSet(m, clubAskFeel(job, m, n), m.lo | 0); };
