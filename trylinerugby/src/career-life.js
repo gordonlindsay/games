@@ -206,10 +206,10 @@ function careerLifeBarsHtml(cr) {                    // under the skill bars: En
    with a place to break after a phrase's particle: after を, after 、 or 。, and after に, で, は, が, と, の, へ or も when a kanji or
    katakana word comes before it. A name with no such place is made smaller to fit (careerFit), as the other Japanese buttons are. */
 const careerWbr = s => (langCode === 'ja' ? s.replace(/(を|[、。]|[\u3005\u4e00-\u9fff\u30a0-\u30ff][にではがとのへも])(?=.)/g, '$1<wbr>') : s);
-function careerDilemmaHtml(d, cr) {                  // a career path's context, and a choice's shown name, come already in the language (src/career-path.js)
+function careerDilemmaHtml(d, cr, side) {                  // a career path's context, and a choice's shown name, come already in the language (src/career-path.js)
   const look = cr ? careerLook(cr.look, careerCat(cr)) : null;
   return `<h3 class="cr-q" data-fit>${careerWbr(esc(T_(d.q)))}</h3>${d.context?'<p class="seven-context">'+esc(d.context)+'</p>':''}<div class="cr-opts" style="--n:${d.opts.length}">${d.opts.map((o, i) =>
-    `<button class="btn cr-opt" data-o="${i}">${dilemmaArt(d, i, look)}<span class="nm" data-fit>${careerWbr(esc(o.shown || T_(o.name)))}</span><span class="cr-chips">${Object.entries(o.fx).map(([k, v]) => careerLifeChip(k, v)).join('')}</span></button>`).join('')}</div>${cr ? careerAskLifeHtml(cr) : ''}<button class="btn cr-headback" id="cr-ask-back" data-back>${T_('Back to Menu')}</button>`;
+    `<button class="btn cr-opt" data-o="${i}">${dilemmaArt(d, i, look, side)}<span class="nm" data-fit>${careerWbr(esc(o.shown || T_(o.name)))}</span><span class="cr-chips">${Object.entries(o.fx).map(([k, v]) => careerLifeChip(k, v)).join('')}</span></button>`).join('')}</div>${cr ? careerAskLifeHtml(cr) : ''}<button class="btn cr-headback" id="cr-ask-back" data-back>${T_('Back to Menu')}</button>`;
 }
 /* Under the choices (20 Dec 2026): what the last match or session gave (careerLast: the hub's gain line, its skills only), and the three
    bars as they are now with what last moved them. The review: the card had hidden the hub, so a chip said Energy −15 with his Energy
@@ -227,7 +227,8 @@ function careerLifeRender(cr) {
   ask.hidden = !d; $('cr-hub').hidden = !!d;
   if (d) $('cr-line').hidden = true;                // the place in the table comes back with Play Match
   ask.style.cssText = t ? `--kit:${HEX.test(t.kit) ? t.kit : '#888888'};--trim:${HEX.test(t.trim) ? t.trim : '#f2efe6'}` : '';   // the pictures in his side's kit, as jersey() draws it
-  box.innerHTML = d ? careerDilemmaHtml(d, cr) : '';
+  box.innerHTML = d ? careerDilemmaHtml(d, cr, dilemmaPhotoSide(t)) : '';
+  photosDraw(box);
   for (const b of box.querySelectorAll('[data-o]')) b.addEventListener('click', e => { if (!careerTapEarly(e, careerAskAt)) careerLifePick(+b.dataset.o); });
   if (d) $('cr-ask-back').addEventListener('click', e => { if (!careerTapEarly(e, careerAskAt)) goHome($('b-career')); });   // back on Career, as the hub's Back to Menu
 }

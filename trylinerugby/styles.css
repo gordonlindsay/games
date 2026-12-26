@@ -916,7 +916,7 @@ body:has(#m-pause.cam-preview:not([hidden])) :is(#controls,#b-pause,#banner,.hc,
 .cq-run{white-space:nowrap}
 .cq-run::before{content:" · "}
 @media (max-width:720px){.cq-face:not([hidden]) ~ .cq-eyebrow .cq-run{display:block}.cq-face:not([hidden]) ~ .cq-eyebrow .cq-run::before{content:none}}   /* Automatic's run on a line of its own beside a player */
-.cr-opt .cq-photo{object-fit:cover;border-radius:4px;background:rgba(0,0,0,.3)}
+.cr-opt .cq-photo,.tk-pic .cq-photo{object-fit:cover;border-radius:4px;background:rgba(0,0,0,.3)}
 .cq-three .btn.cr-opt{padding:7px}
 #s-club-ask.cq-three .nm{font-size:clamp(16px,5.6vh,24px)}
 .cq-card .cr-chip .oc{color:inherit}
@@ -3877,6 +3877,8 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
 .wk-head b{font:900 20px/1.1 var(--display);text-transform:uppercase}
 .wk-two{display:flex;flex:1 1 0;align-items:stretch;gap:5px;min-height:0;max-height:120px;overflow:hidden}
 .wk-two .wk-art{flex:1 1 0;align-self:center;min-width:0;height:auto;max-height:100%;border-radius:6px}   /* its own shape while there is room: stretched tall, the sides and what stands there were cut (the review of Club 6) */
+.wk-two .cq-photo{object-fit:cover;background:rgba(0,0,0,.3)}
+svg[data-photo]{opacity:0}   /* a drawing its photo is on the way to: src/photo-strips.js */
 .wk-two .wk-art:only-child{max-width:60%;margin-inline:auto}
 .wk-to{align-self:center;color:var(--flood);font:900 14px/1 var(--body)}
 .wk-look{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(0,1fr);gap:12px;align-items:stretch}
