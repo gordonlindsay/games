@@ -40099,7 +40099,7 @@ function halfMap(points) {
     '<path d="M10 7H130V77H10ZM20 7V77M42 7V77M70 7V77M98 7V77M120 7V77" stroke="#78ae92" stroke-width=".65" fill="none"/>'+
     '<path d="M22 30.33H118M22 53.67H118" stroke="#82b398" stroke-width=".5" stroke-dasharray="2 3"/>'+
     '<path d="M60 3H80M77 .7L80 3L77 5.3" fill="none" stroke="#ffcf3d" stroke-width="1.2"/>'+
-    trails+'</svg><figcaption>'+esc(n === 1 ? T_('Your Last Catch') : n ? TN_(n, 'Last {0} catch', 'Last {0} catches') : T_('No catches'))+'</figcaption></figure>';
+    trails+'</svg><figcaption>'+esc(n === 1 ? T_('Your Last Catch') : TN_(n, 'Last {0} catch', 'Last {0} catches'))+'</figcaption></figure>';
 }
 
 // A close view with the same scale on both axes. Every runner follows the
@@ -40234,7 +40234,7 @@ function halfReview(kind) {
     return;
   }
   const pts = d.passMap || [], [headline, detail] = halfAdvice(pts);
-  el.innerHTML = halfMap(pts)+'<div><h3>'+esc(headline)+'</h3><p>'+esc(detail)+'</p></div>';
+  el.innerHTML = (pts.length ? halfMap(pts) : '')+'<div><h3>'+esc(headline)+'</h3><p>'+esc(detail)+'</p></div>';
 }
 
 const halfSheetOpen = () => !!(M && M.phase === 'break' && dayCurrent()?.sheet && !$('m-break').hidden);
@@ -46912,7 +46912,7 @@ function lockerCard(kind) {
   if (!medals.length && !awards.length && !M.pressNotice) { show(false); el.innerHTML = ''; return; }
   el.innerHTML = (M.two ? '<p class="lk-who"><i class="stag s0" aria-hidden="true">1</i>' + T_('Player 1') + '</p>' : '') + medals.map(m => `<p class="lk-won" aria-label="${T_(m.feat.name)}, ${T_(LOCKER_MEDALS[m.tier - 1])}${m.item ? ', ' + lockerItemName(m.item) : ''}">${lockerDisc(m.tier)}<b>${T_(m.feat.name)}</b>${m.item ? `<span class="lk-got">${lockerSwatch(m.item.kind, m.item)}${lockerItemName(m.item)}</span>` : ''}</p>`).join('')
     + (legends.length ? `<p class="lk-won lk-newleg"><b>${T_('New Legends')}</b>${legends.map(t => `<span class="lk-got">${jersey(t)}${esc(legendName(t))}</span>`).join('')}</p>` : '');
-  if(awards.length) el.innerHTML='<p class="lk-won award-flash"><b>'+T_('Unlocked · {0}',T_(awards[0].name))+(awards.length>1?' +'+(awards.length-1):'')+'</b></p>'+el.innerHTML;
+  if(awards.length) el.innerHTML='<p class="lk-won award-flash"><b>'+(awards.length>1?T_('Unlocked · {0} and {1} More',T_(awards[0].name),awards.length-1):T_('Unlocked · {0}',T_(awards[0].name)))+'</b></p>'+el.innerHTML;
   if(M.pressNotice) el.innerHTML+='<p class="lk-won"><b>'+T_('{0} · Scrapbook',T_(M.pressNotice))+'</b></p>';
   show(true);
   lockerMarkSeen(medals.map(m => m.feat.id));
@@ -48888,7 +48888,7 @@ const dkSeat = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"
 /* ---------- people ----------
    dkPlayer(x, y, o): a figure standing on (x, y), 50 units tall at s 1, facing right (f -1 faces left: the whole figure is mirrored).
    o: pose (DK_POSE), s, f, skin and hair (an index or a colour), style ('short', 'big', 'cap', 'tied'), shirt, trim, shorts, socks,
-   hold(x, y): a thing drawn over the front hand, mouth ('smile', 'open'), eyes ('shut' to sleep), rot (degrees about his feet), and cut (no legs: nothing is drawn that cannot be seen). Limbs are two strokes, ink under colour, so they keep the
+   hold(x, y): a thing drawn over the front hand, mouth ('smile', 'open', 'flat'), eyes ('shut' to sleep), rot (degrees about his feet), and cut (no legs: nothing is drawn that cannot be seen). Limbs are two strokes, ink under colour, so they keep the
    one outline; a sleeve is the shirt to the elbow. Back arm and legs first, then shorts, shirt, head and the front arm. */
 const DK_POSE = {   // [elbow, hand] of the back and front arms, [knee, foot] of the back and front legs, in the figure's own units
   stand:{ ab:[[-9, -24], [-10, -16]], af:[[9, -24], [10, -16]], lb:[[-4, -9], [-4, -2]], lf:[[4, -9], [4, -2]] },
@@ -48923,7 +48923,7 @@ function dkPlayer(x, y, o = {}) {
   else s += `<path fill="${hair}" stroke="none" d="M-8-44a8.4 8.4 0 0 1 16 1q-5-3-10-2z"/>`;
   s += o.eyes === 'shut' ? `<path fill="none" stroke-width="1.1" d="M.2-41.4q1.2 1.1 2.4 0M4.2-41.4q1.2 1.1 2.4 0"/>`   // asleep, never a Zzz: a picture has no letters
     : `<g stroke="none" fill="${DK.ink}"><circle cx="1.4" cy="-41.6" r="1.25"/><circle cx="5.4" cy="-41.6" r="1.25"/></g>`;   // dot eyes, looking the way he faces
-  s += o.mouth === 'open' ? `<path fill="${DK.ink}" stroke-width="1" d="M1.8-37.4h3.4q-.4 3-1.7 3t-1.7-3z"/>` : `<path fill="none" stroke-width="1.2" d="M1.6-37.4q1.9 1.7 3.8 0"/>`;
+  s += o.mouth === 'open' ? `<path fill="${DK.ink}" stroke-width="1" d="M1.8-37.4h3.4q-.4 3-1.7 3t-1.7-3z"/>` : `<path fill="none" stroke-width="1.2" d="${o.mouth === 'flat' ? 'M1.7-36.9h3.6' : 'M1.6-37.4q1.9 1.7 3.8 0'}"/>`;
   s += arm(6.5, P.af) + hand(P.af[1]) + (o.hold ? o.hold(P.af[1][0], P.af[1][1]) : '');   // what he holds goes over his hand
   return s + '</g>';
 }
@@ -51159,6 +51159,9 @@ Object.assign(DILEMMA_ART, {
     + dkMate(74, 95, { pose:'point', s:1.3, skin:2, hair:3, style:'cap', shirt:DK.coach, trim:DK.chalk, mouth:'open' }) + dkMate(152, 104, { cut:1, s:1.15, f:-1, skin:4, hair:0 }),
   'talk.word':() => dkIn(62) + dkSeat(65.7, 92, 1.2) + dkMate(72, 92, { pose:'sit', f:1, s:1.2, skin:2, hair:3, style:'cap', shirt:DK.coach, trim:DK.chalk }) + dkSeat(120.7, 92, 1.2) + dkMate(128, 92, { pose:'sit', f:-1, s:1.2, skin:5, hair:0 })   // A Quiet Word: two on a bench
     + dkBubble(78, 6, 44, 24, 90) + dkTalk(90, 15) + dkHeart(160, 32, DK.spirit, 1.1),
+  'talk.flat':() => dkIn(62) + dkSeat(19.7, 92, 1.05) + dkMate(26, 92, { pose:'sit', s:1.05, skin:4, hair:0, mouth:'flat' }) + dkSeat(51.7, 92, 1.05) + dkMate(58, 92, { pose:'sit', s:1.05, skin:0, hair:5, style:'tied', mouth:'flat' })   // it did nothing, or worse: a quiet room, the coach's words gone nowhere
+    + dkSeat(97.7, 92, 1.05) + dkMate(104, 92, { pose:'sit', f:-1, s:1.05, skin:2, hair:1, mouth:'flat' }) + dkBubble(112, 8, 40, 20, 142) + [124, 132, 140].map(x => `<circle cx="${x}" cy="18" r="2" fill="${DK.ink}" stroke="none"/>`).join('')
+    + dkMate(164, 95, { pose:'stand', f:-1, s:1.25, skin:2, hair:3, style:'cap', shirt:DK.coach, trim:DK.chalk, mouth:'flat' }),
 });
 /* The talk that is up: { half, step ('ask', 'who', 'said'), scene, seed, score, me, opp, give(id, man): the reaction, pass(), done(), art, said },
    and when its step came up (each step's buttons are held a moment, careerTapEarly). */
@@ -51189,6 +51192,9 @@ function tkChip(said) {
   const up = said.kind === 'word' ? -!!said.spill : said.d != null ? said.d : said.out;
   return up > 0 ? ['up', T_('Morale Up')] : up < 0 ? ['down', T_('Morale Down')] : ['plain', T_('Morale Holds')];
 }
+/* The picture after it: how it landed, not what was said. A talk that lifted nobody has the quiet room ("A few claps, then quiet" stood beside everybody
+   cheering: played through, 25 Dec 2026); a quiet word keeps its two on a bench. */
+const tkPic = (said, half, col) => (col !== 'up' && said.kind !== 'word' ? 'flat' : half ? said.id : said.kind);
 function tkDraw() {
   const W = tkUp, s = $('m-talk'), hc = hcJob();
   s.style.cssText = `--kit:${HEX.test(W.me.kit) ? W.me.kit : '#888888'};--trim:${HEX.test(W.me.trim) ? W.me.trim : '#f2efe6'}`;
@@ -51210,7 +51216,7 @@ function tkDraw() {
     const [first, ...rest] = hcTalkLines(W.said, W.half, W.seed, W.men, W.nth), [col, chip] = tkChip(W.said);
     $('tk-q').innerHTML = careerWbr(tkSay(first));
     body.className = 'tk-said';
-    body.innerHTML = `<div class="tk-pic">${pic(W.half ? W.said.id : W.said.kind)}</div><div class="tk-out"><span class="cr-chips"><span class="cr-chip" style="--k:${CQ_COL[col]}">${chip}</span></span>${rest.map(l => `<p>${careerWbr(tkSay(l))}</p>`).join('')}</div><button class="btn primary" id="tk-go" data-back>${T_('Continue')}</button>`;
+    body.innerHTML = `<div class="tk-pic">${pic(tkPic(W.said, W.half, col))}</div><div class="tk-out"><span class="cr-chips"><span class="cr-chip" style="--k:${CQ_COL[col]}">${chip}</span></span>${rest.map(l => `<p>${careerWbr(tkSay(l))}</p>`).join('')}</div><button class="btn primary" id="tk-go" data-back>${T_('Continue')}</button>`;
   }
   const each = (sel, f) => { for (const b of body.querySelectorAll ? body.querySelectorAll(sel) : []) b.addEventListener('click', e => { if (!careerTapEarly(e, tkAt)) f(b); }); };
   each('[data-talk]', b => hcTalkTap(b.dataset.talk));
@@ -52379,7 +52385,8 @@ function clubCloseHtml(job) {
 /* What Start Season does to the squad, under its words: how many leave. '' with nobody leaving, or no money. */
 function clubGoHtml(job) {
   const on = job.stage === 'close' && clubHasMoney(job), n = on ? clubLeaving(job).length : 0, bids = on ? clubBids(job).length : 0;   // and the bids not answered, which end with the summer (the owner, 23 Dec 2026)
-  const say = [n ? TN_(n, '{0} Player Leaves', '{0} Players Leave') : '', bids ? TN_(bids, '{0} Bid Ends', '{0} Bids End') : ''].filter(Boolean);
+  const first = job.stage === 'close' && clubLinked() && headCoach.base === job.year && headCoach.year === 1 && hcNation(headCoach) ? T_('You Coach {0} Too', sideName(catSide(hcNation(headCoach), hcCat(headCoach)))) : '';   // Take Both Jobs just now: the club's close season came up with nothing to say the nation's job was yours (played through, 25 Dec 2026)
+  const say = [first, n ? TN_(n, '{0} Player Leaves', '{0} Players Leave') : '', bids ? TN_(bids, '{0} Bid Ends', '{0} Bids End') : ''].filter(Boolean);
   return say.length ? `<span class="hsub">${esc(say.join(' · '))}</span>` : '';
 }
 function clubCloseWire() {
@@ -52440,10 +52447,17 @@ const clubNatBeforeClose = job => clubLinked() && headCoach.stage === 'squad' &&
 function clubJobCard(id, side, lbl, sub, next) {
   return `<button class="cb-job" id="${id}">${jersey(side)}<span class="cb-jt"><span class="lbl" data-fit>${lbl}</span><b data-fit>${esc(sideName(side))}</b><span class="cb-js" data-fit="wrap">${esc(sub)}</span>${next ? `<span class="cb-jn" data-fit="wrap">${esc(next)}</span>` : ''}</span></button>`;
 }
+/* When the nation's step is not the next one: who, and after which of the club's rounds, never "Round 1 v Wales" ten rounds ahead of it (played through,
+   25 Dec 2026). The Summer Tests and the World Cup come after the league. */
+function clubNatWhen(job, hc) {
+  if (clubNationDue() || job.stage !== 'tests' || hc.stage === 'close' || hc.stage === 'done') return hcFix(hc);
+  const [S, w] = hcKeyOf(hc, job), f = hcAhead(hc), when = S > job.year ? T_('Next Season') : w >= 80 ? T_('After the League') : T_('After Round {0}', Math.ceil(w));
+  return (f ? T_('v {0}', sideName(f.teams[f.opp])) + ' · ' : '') + when;
+}
 function clubTwoHtml(job, hc) {
   const place = job.stage === 'tests' && clubGames(job) ? ' · ' + ordinal(clubPlaceNow(job)) : '';
   const nat = catSide(hcNation(hc), hcCat(hc));
-  return `<div class="cb-two">${clubJobCard('cb-jclub', clubSide(job), T_("Club##the club's own page"), clubLeague(job) + place, clubFix(job))}${clubDeskHtml(job)}${clubJobCard('cb-jnat', nat, T_('Nation'), T_(HC_WINDOWS[hc.win] || HC_WINDOWS.champ) + ' · ' + T_('Year {0}', hc.year), hcFix(hc))}</div>`;
+  return `<div class="cb-two">${clubJobCard('cb-jclub', clubSide(job), T_("Club##the club's own page"), clubLeague(job) + place, clubFix(job))}${clubDeskHtml(job)}${clubJobCard('cb-jnat', nat, T_('Nation'), T_(HC_WINDOWS[hc.win] || HC_WINDOWS.champ) + ' · ' + T_('Year {0}', hc.year), clubNatWhen(job, hc))}</div>`;
 }
 /* Under the club's card without the national job: Union Watch's bar, or a national job held on its own. */
 function clubNationRow(job) {

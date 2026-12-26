@@ -135,7 +135,7 @@ function halfMap(points) {
     '<path d="M10 7H130V77H10ZM20 7V77M42 7V77M70 7V77M98 7V77M120 7V77" stroke="#78ae92" stroke-width=".65" fill="none"/>'+
     '<path d="M22 30.33H118M22 53.67H118" stroke="#82b398" stroke-width=".5" stroke-dasharray="2 3"/>'+
     '<path d="M60 3H80M77 .7L80 3L77 5.3" fill="none" stroke="#ffcf3d" stroke-width="1.2"/>'+
-    trails+'</svg><figcaption>'+esc(n === 1 ? T_('Your Last Catch') : n ? TN_(n, 'Last {0} catch', 'Last {0} catches') : T_('No catches'))+'</figcaption></figure>';
+    trails+'</svg><figcaption>'+esc(n === 1 ? T_('Your Last Catch') : TN_(n, 'Last {0} catch', 'Last {0} catches'))+'</figcaption></figure>';
 }
 
 // A close view with the same scale on both axes. Every runner follows the
@@ -270,7 +270,7 @@ function halfReview(kind) {
     return;
   }
   const pts = d.passMap || [], [headline, detail] = halfAdvice(pts);
-  el.innerHTML = halfMap(pts)+'<div><h3>'+esc(headline)+'</h3><p>'+esc(detail)+'</p></div>';
+  el.innerHTML = (pts.length ? halfMap(pts) : '')+'<div><h3>'+esc(headline)+'</h3><p>'+esc(detail)+'</p></div>';
 }
 
 const halfSheetOpen = () => !!(M && M.phase === 'break' && dayCurrent()?.sheet && !$('m-break').hidden);

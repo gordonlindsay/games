@@ -249,6 +249,11 @@ const maxGap = (a, b) => Math.max(...KEYS.map(k => Math.abs(a[k] - b[k])));
   { const out = M().hc.talk.out, at = out > 0 ? 0 : out < 0 ? 2 : 1, h = $('tk-body').innerHTML; ok(U.TALK_ROOM.lift[at].includes($('tk-q').innerHTML.replace(/<wbr>/g, '')) && h.includes(['Morale Up', 'Morale Holds', 'Morale Down'][at]) && h.includes('tk-go') && /<p>[^<]*\w/.test(h) && $('tk-side').hidden, `how it landed on the same card: "${$('tk-q').innerHTML}", then "${(h.match(/<p>([^<]*)/) || [])[1]}", the Morale chip and Continue`); }
   ok(!U.talkTap('keep') && M().hc.talk.id === 'lift', 'and a second talk is refused');
   U.talkDone(); ok(!up() && !U.talkUp() && !$('m-break').inert, 'Continue: the half-time card, free again');
+  { // the picture is how it landed (played through, 25 Dec 2026: "A few claps, then quiet" beside everybody cheering): what was said where it lifted them, else the quiet room; a quiet word its two on a bench
+    const art = id => T.careerLife.art({ id:'talk', opts:[] }, id), ask = (half, id, said) => { U.talkAsk({ half, score:[7, 0], seed:3, me:M().nat[0], opp:M().nat[1], men:['Pryce'], xi:[], give:() => said }); U.talkTap(id, 1); const h = $('tk-body').innerHTML; U.talkShut(); return h; }, bad = [];
+    for (const [half, id] of [[true, 'keep'], [true, 'lift'], [true, 'demand'], [false, 'praise'], [false, 'push']]) for (const out of [1, 0, -1]) { const h = ask(half, id, { id, kind:half ? 'half' : id, out, d:out }), want = out > 0 ? id : 'flat'; if (!h.includes(art(want))) bad.push(`${id} ${out}`); }
+    ok(!bad.length && art('flat') !== art('lift') && art('flat').length > 500, `a talk's picture is how it landed: its own where it lifted them, the quiet room where it did not (${bad.join(', ') || 'keep, lift, demand, praise and push, three ways each'})`);
+  }
   // both lines of how it landed, and the repeat's, in the player's language
   if (T.lang) {
     const was = T.lang.get(); T.lang.set('fr');
@@ -410,8 +415,8 @@ const maxGap = (a, b) => Math.max(...KEYS.map(k => Math.abs(a[k] - b[k])));
       const half = !!U.HALF[id], say = k => { const l = U.talkLines(half ? { id, out } : { kind:id, out }, half, 5, ['A'], k); return [l[0].k, l[1].k]; }, a = say(n), b = say(n + 1); if (a[0] === b[0] || a[1] === b[1]) same++; if (half) all.add(a.join()); }
     for (const [m] of Object.values(kinds)) for (let n = 0; n < 24; n++) if (U.talkScene(true, m, null, 5, n) === U.talkScene(true, m, null, 5, n + 1)) same++;
     ok(!same && Object.entries(U.TALK_ROOM).every(([id, r]) => r.length === 3 && r.every(l => l.length >= (U.HALF[id] ? 3 : 2))) && all.size === 81, `no words the same two talks running (${same}), and ${all.size} pairs of reactions at half time`); }
-  { const A = T.careerLife.ART, k = [...Object.keys(U.HALF), ...Object.keys(U.SAY)], art = k.map(x => A['talk.' + x] && A['talk.' + x]());
-    ok(art.every(a => a && !/<(?!\/?(?:g|path|circle|ellipse|rect)\b)[a-z]|\bid=|url\(|href|NaN|undefined/i.test(a)) && Object.keys(A).filter(x => x.startsWith('talk.')).length === k.length, 'a picture for each of the six choices, by the dilemma art\'s rules (no text, image, id or link)'); }
+  { const A = T.careerLife.ART, k = [...Object.keys(U.HALF), ...Object.keys(U.SAY), 'flat'], art = k.map(x => A['talk.' + x] && A['talk.' + x]());
+    ok(art.every(a => a && !/<(?!\/?(?:g|path|circle|ellipse|rect)\b)[a-z]|\bid=|url\(|href|NaN|undefined/i.test(a)) && Object.keys(A).filter(x => x.startsWith('talk.')).length === k.length, 'a picture for each of the six choices and the quiet room, by the dilemma art\'s rules (no text, image, id or link)'); }
   // the rule itself, one of each
   const N = T.teams.NATIONS, near = N.map(t => [t, KEYS.reduce((a, k) => a + t[k], 0)]).sort((a, b) => b[1] - a[1]), best = near[0][0], worst = near[near.length - 1][0], f = (a, b) => ({ kind:'champ', teams:[a, b], user:0, opp:1 });
   const why = (us, them, ht, stake, run, a = best, b = best) => U.talkWhy(f(a, b), { us, them }, Math.sign(us - them), ht, stake, run);

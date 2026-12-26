@@ -552,6 +552,7 @@ const away = { weeks:0, wrong:[], back:0, up:0, notes:0 };
   ok(!up('s-club-call') && up('s-coach-close') && canon(j) === was, 'a nation started from Manage while it waits: the club opens on its close season, not a Call that cannot be taken');
   X.save(); X.restore(JSON.parse(memory['tryline.v1'])); C.hubOpen(); ok(!up('s-club-call') && !C.linked(), 'nor after a reload, and the two jobs stay apart');
   H.end(); C.hubOpen(); ok(up('s-club-call') && C.callTake(), 'that job ended in the same close season: the Call is back, and can be taken');
+  C.hubOpen(); ok(up('s-coach-close') && $('hy-go').innerHTML.includes('You Coach England Too'), 'both jobs taken: the club\'s close season says the nation is yours, under Start Season (' + $('hy-go').innerHTML.replace(/<[^>]+>/g, ' ') + ')');
   // the nation's trophies in Skip Ahead's summary
   let won = 0, told = 0, worlds = 0; const wrong = [];
   for (let seed = 700; seed < 708; seed++) {
@@ -566,6 +567,12 @@ const away = { weeks:0, wrong:[], back:0, up:0, notes:0 };
     }
   }
   ok(won > 5 && told === won && !wrong.length, `Skip Ahead tells of every trophy the nation won, by its season, on the card too: ${told} of ${won} skips, ${worlds} World Cups among them${wrong.length ? '; ' + wrong.slice(0, 3).join('; ') : ''}`);
+  { // when the nation's next step comes, on its card (played through, 25 Dec 2026: "Round 1 v Wales" from the club's first week, ten rounds ahead of it); as it was once it is next
+    const q = both(166), say = () => { C.hubOpen(); return $('cb-card').innerHTML.replace(/<[^>]+>/g, '|'); }, m = say().match(/v [^|·]+ · After Round (\d+)/);
+    for (let k = 0; k < 40 && C.next().job === 'club' && q.stage === 'tests'; k++) H.sim(); const then = say();
+    const last = Math.max(...Object.keys(q.mine).map(Number)) + 1, next = C.ahead(q).round + 1;   // the table's numbers: the club may have had a week off
+    ok(m && last <= +m[1] && +m[1] < next && C.next().job === 'nation' && /Round 1 of 5|Round 1 v /.test(then) && !/After Round/.test(then), `the nation's card says after which round (${m && m[0]}), and Round 1 when it is next, between the club's Round ${last} and Round ${next}`);
+  }
   // where Back goes, what Continue brings, which job Start Fresh ends
   const b = both(162); C.hubOpen(); ok($('cb-reset').textContent === 'Start Fresh: Club', 'the hub of both says which job Start Fresh ends');
   $('cb-jnat').click(); ok(up('s-coach'), 'the nation\'s hub from its card');

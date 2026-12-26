@@ -473,7 +473,10 @@ td{padding:9px 8px;border-bottom:1px solid var(--rule);text-align:right;white-sp
 tr:last-child td{border-bottom:0}
 th.t,td.t{text-align:left}
 td.t{display:flex;align-items:center;gap:8px;font-weight:700}
-td.t .chip{width:10px;height:18px;border-radius:2px;background:var(--k);box-shadow:0 0 0 1px rgba(241,238,228,.35)}
+td.t .chip{flex:none;width:10px;min-width:0;height:18px;padding:0;border:0;border-radius:2px;background:var(--k);box-shadow:0 0 0 1px rgba(241,238,228,.35)}   /* a slim bar: the control words' .chip, further down, had made it a 44px block */
+.tbl td{border-bottom:0}
+.tbl tbody tr{border-bottom:1px solid var(--rule)}   /* the row's own line: the team's cell is laid out on its own, and its line sat a pixel off the rest */
+.tbl tbody tr:last-child{border-bottom:0}
 td.pts{font:900 20px/1 var(--display)}
 tr.me td{background:rgba(255,207,61,.09)}
 th.rk,td.rk{width:1.4em;padding-right:4px;color:var(--chalk-dim)}
@@ -2654,6 +2657,7 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 /* Team talk. The catch map is always a side view. */
 #m-break.has-analysis .card{width:min(560px,100%)}
 #br-analysis{display:grid;grid-template-columns:32% 1fr;align-items:center;gap:14px;border-top:1px solid var(--rule-hi);padding:9px 0}
+#br-analysis:not(:has(figure)){grid-template-columns:1fr}   /* no catches yet: the words alone, no empty pitch */
 #br-analysis figure{background:#112f21;border-radius:5px;padding:3px 0 6px;margin:0}
 #br-analysis svg{width:100%;display:block}
 #br-analysis figcaption{font:700 12px/1.1 var(--body);text-align:center;color:var(--chalk)}

@@ -486,7 +486,8 @@ function clubCloseHtml(job) {
 /* What Start Season does to the squad, under its words: how many leave. '' with nobody leaving, or no money. */
 function clubGoHtml(job) {
   const on = job.stage === 'close' && clubHasMoney(job), n = on ? clubLeaving(job).length : 0, bids = on ? clubBids(job).length : 0;   // and the bids not answered, which end with the summer (the owner, 23 Dec 2026)
-  const say = [n ? TN_(n, '{0} Player Leaves', '{0} Players Leave') : '', bids ? TN_(bids, '{0} Bid Ends', '{0} Bids End') : ''].filter(Boolean);
+  const first = job.stage === 'close' && clubLinked() && headCoach.base === job.year && headCoach.year === 1 && hcNation(headCoach) ? T_('You Coach {0} Too', sideName(catSide(hcNation(headCoach), hcCat(headCoach)))) : '';   // Take Both Jobs just now: the club's close season came up with nothing to say the nation's job was yours (played through, 25 Dec 2026)
+  const say = [first, n ? TN_(n, '{0} Player Leaves', '{0} Players Leave') : '', bids ? TN_(bids, '{0} Bid Ends', '{0} Bids End') : ''].filter(Boolean);
   return say.length ? `<span class="hsub">${esc(say.join(' · '))}</span>` : '';
 }
 function clubCloseWire() {
