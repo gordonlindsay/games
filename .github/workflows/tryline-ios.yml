@@ -138,6 +138,8 @@ jobs:
         part: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2       # the pull request merged into main, and that main behind it: tools/version.mjs tells from it whether the game changed
       - uses: actions/setup-node@v4
         with:
           node-version: 22

@@ -12492,8 +12492,10 @@ function unionPage() {                                   // the union's lines in
 let practice = null;
 /* The game's own version, small at the foot of Settings and on window.__tryline (the owner, 2026-11-11: "bump GAME_VERSION to 1.2", on
    top of main's 1.1 from PR #17, which showed it after the home's tagline; the tidied home has no tagline, so Settings is its one place).
-   The app's store version (app/package.json, 1.0.0) is the app's, and apart from this. */
-const GAME_VERSION = '1.11';
+   Since 1.12 it goes up by one with every change that goes live, so whoever is testing can say which copy they have (the owner, 26 Dec 2026:
+   "Version number is ok"; tools/version.mjs holds a pull request to it). The app's store version (app/package.json, 1.0.0) is the app's, and
+   apart from this. */
+const GAME_VERSION = '1.12';
 
 /* =========================================================
    Data
@@ -22781,36 +22783,77 @@ const hcFitOf = rs => ((rs | 0) >= HC.run[1] ? 2 : (rs | 0) >= HC.run[0] ? 1 : 0
 /* What Pick For Me reads him as at a shirt: his rating there today, less HC.rest when he is Tired or Spent, so a fresh man close to him
    plays and he rests. Who is picked only: the side plays at their ratings (hcBlend). */
 const hcPickVal = (m, shirt, rest = true) => hcRating(m, shirt) - (rest ? HC.rest[clamp(m.fit | 0, 0, 2)] : 0);
-/* The seven from these men: each shirt's own best first, then the rest by rating at the shirt, then any swap of two that helps, each man
-   read as Pick For Me reads him (hcPickVal: a tired man rested where cover is close). rest false (a window's last Test, hcLastTest): no
-   margin, each man at his rating today, Tired and Spent costs and all. A rest is worth its margin only for the Tests after it (a Tired man
-   played on is Spent next time, his run going on); after a window's last Test everyone is Fresh again anyway (the review of 22 Dec 2026:
-   a Tired 87 benched for an 84 in a Test with nothing after it). val: how a man is read at a shirt, a club's its own (clubPickSeven,
-   src/club.js). */
-function hcPickSeven(men, rest = true, val = hcPickVal) {
-  const can = men.filter(hcFree), xi = Array(HC.xi).fill(null), taken = new Set();
+/* The seven with everyone in his own position: each shirt's best who plays there as he is read (his rating today unless read says), null where none is
+   free. What a player out of position is measured against (hcSwitches). */
+const hcOwnSeven = (men, read = hcRating) => Array.from({ length:HC.xi }, (_, i) => men.filter(m => hcFree(m) && m.pos === i + 1).sort((a, b) => read(b, i + 1) - read(a, i + 1))[0] || null);
+/* Who in a seven (xi, by shirt) from these men is out of position, and what the side gains by it today (the owner, 26 Dec 2026: "Pick for me should
+   show if out of position but net positive"). Those who moved because of one another are one switch (a centre on the wing, the next centre in for
+   him): { at:its shirts, out:those with a player out of position, d }, d the ratings today at its shirts less those of the seven Pick For Me would
+   name with everyone in his own position (hcOwnSeven, as it reads them, so its own rests are nobody's cost: measured against the best rated, a player
+   the panel offered as +5 said -3 once he was on, the review). A shirt nobody free plays is a switch of its own, cover, d null: whoever has it is not
+   there for his own shirt, and the rest are measured without him. */
+function hcSwitches(xi, men, read = hcRating) {
+  const all = [], seen = new Set(); let left = men.filter(hcFree), own;
+  for (;;) {
+    own = hcOwnSeven(left, read);
+    const i = xi.findIndex((m, k) => m && m.pos !== k + 1 && !own[k] && !seen.has(k)); if (i < 0) break;
+    seen.add(i); left = left.filter(m => m !== xi[i]); all.push({ at:[i + 1], out:[i + 1], d:null });
+  }
+  xi.forEach((m, i) => {
+    if (!m || m.pos === i + 1 || seen.has(i)) return;
+    const at = [i]; seen.add(i);
+    for (const k of at) for (const j of [own.indexOf(xi[k]), xi.indexOf(own[k])]) if (j >= 0 && !seen.has(j)) { seen.add(j); at.push(j); }   // where the one here would be, and where the one who would be here is
+    at.sort((a, b) => a - b);
+    all.push({ at:at.map(k => k + 1), out:at.filter(k => xi[k].pos !== k + 1).map(k => k + 1), d:at.reduce((a, k) => a + hcRating(xi[k], k + 1) - hcRating(own[k], k + 1), 0) });
+  });
+  return all;
+}
+/* The seven from these men: each shirt's own best first, then the rest by rating at the shirt, then any change that helps (a man into a shirt, two
+   who trade, or one of the seven across with the next of his own shirt in for him), each man read as Pick For Me reads him (hcPickVal: a tired man
+   rested where cover is close). rest false (a window's last Test, hcLastTest): no margin, each man at his rating today, Tired and Spent costs and
+   all. A rest is worth its margin only for the Tests after it (a Tired man played on is Spent next time, his run going on); after a window's last
+   Test everyone is Fresh again anyway (the review of 22 Dec 2026: a Tired 87 benched for an 84 in a Test with nothing after it). val: how a man is
+   read at a shirt, a club's its own (clubPickSeven, src/club.js).
+   Out of position only where the side is better for it today, or nobody who plays there is free (the owner, 26 Dec 2026: "net positive"): the ratings
+   go up as well as Pick For Me's reading of them, nobody left out who plays there is as good there, and the whole switch is a gain (hcSwitches). One
+   that is not is refused (no: the man and the shirt) and the seven picked again. Until then a man was moved to rest another too, level or down on the
+   day. A rest is by one of the shirt's own. */
+function hcPickSeven(men, rest = true, val = hcPickVal, no = new Set()) {
+  const can = men.filter(hcFree), R = new Map(can.map(m => [m, Array.from({ length:HC.xi }, (_, i) => [val(m, i + 1, rest), hcRating(m, i + 1)])]));
+  const read = (m, n) => R.get(m)[n - 1][0], today = (m, n) => R.get(m)[n - 1][1], xi = Array(HC.xi).fill(null), taken = new Set();
   for (let s = 1; s <= HC.xi; s++) {
-    const own = can.filter(m => m.pos === s && !taken.has(m.id)).sort((a, b) => val(b, s, rest) - val(a, s, rest))[0];
+    const own = can.filter(m => m.pos === s && !taken.has(m.id)).sort((a, b) => read(b, s) - read(a, s))[0];
     if (own) { xi[s - 1] = own; taken.add(own.id); }
   }
   for (let s = 1; s <= HC.xi; s++) if (!xi[s - 1]) {
-    const best = can.filter(m => !taken.has(m.id)).sort((a, b) => val(b, s, rest) - val(a, s, rest))[0];
+    const best = can.filter(m => !taken.has(m.id)).sort((a, b) => read(b, s) - read(a, s))[0];
     if (best) { xi[s - 1] = best; taken.add(best.id); }
   }
-  for (let pass = 0; pass < 3; pass++) {               // a swap with a man left out, or between two shirts, that adds up to more
+  const fits = (m, n, t) => m.pos === n || (!no.has(m.id*8 + n) && !can.some(x => x.pos === n && !t.includes(x) && today(x, n) >= today(m, n)));
+  const up = (t, at, f) => at.reduce((a, n) => a + f(t[n - 1], n) - f(xi[n - 1], n), 0) > 0;
+  const take = (t, at) => {                            // the seven t for this one, the two different at these shirts
+    if (!up(t, at, read) || (at.some(n => t[n - 1].pos !== n) && !(up(t, at, today) && t.every((m, i) => !m || fits(m, i + 1, t))))) return false;
+    for (const n of at) xi[n - 1] = t[n - 1];
+    return true;
+  };
+  for (let pass = 0; pass < 3; pass++) {
     let better = false;
     for (let s = 1; s <= HC.xi; s++) {
       const cur = xi[s - 1]; if (!cur) continue;
       for (const m of can) {
         if (m === cur) continue;
-        const at = xi.indexOf(m);
-        const now = val(cur, s, rest) + (at >= 0 ? val(m, at + 1, rest) : 0), then = val(m, s, rest) + (at >= 0 ? val(cur, at + 1, rest) : 0);
-        if (then > now) { xi[s - 1] = m; if (at >= 0) xi[at] = cur; better = true; break; }
+        const a = xi.indexOf(m) + 1, t = xi.slice(); t[s - 1] = m; if (a) t[a - 1] = cur;
+        if (take(t, a ? [s, a] : [s])) { better = true; break; }
+        const next = a ? can.filter(x => x.pos === a && !xi.includes(x)).sort((x, y) => read(y, a) - read(x, a))[0] : null;
+        if (next) { t[a - 1] = next; if (take(t, [s, a])) { better = true; break; } }
       }
     }
     if (!better) break;
   }
-  return xi;
+  if (xi.every((m, i) => !m || m.pos === i + 1)) return xi;
+  const was = no.size;
+  for (const w of hcSwitches(xi, can, read)) for (const n of w.out) if ((w.d !== null && w.d <= 0) || !fits(xi[n - 1], n, xi)) no.add(xi[n - 1].id*8 + n);
+  return no.size > was ? hcPickSeven(men, rest, val, no) : xi;
 }
 /* The squad of HC.squad for a window: the best seven, then cover (a scrum-half, a fly-half, two forwards and a back). */
 function hcPickSquad(men) {
@@ -23914,6 +23957,12 @@ function hcLastTest(hc) {
   if (f.kind === 'summer') return f.round >= hc.tests.fixtures.length - 1;
   const K = careerCups(), x = K && hc.cup ? K.cupFixture(hc.cup) : null;
   return !!(x && x.ko && x.label === 'Final');
+}
+/* Each of the sheet's seven out of position, by shirt: what the side gains by it today in rating points (hcSwitches), null for cover, where nobody
+   who plays there is free. Pick For Me's own are always a gain or cover (hcPickSeven); a seven of yours is what you make it. */
+function hcOutNow(hc, s) {
+  const read = hcIsClub(hc) && typeof clubPickVal === 'function' ? clubPickVal : (m, n) => hcPickVal(m, n, !hcLastTest(hc));
+  return new Map(hcSwitches(s.xi.map(id => hcMan(hc, id)), hcSquadMen(hc), read).flatMap(w => w.out.map(n => [n, w.d])));
 }
 function hcPickForMe(hc) {                             // the seven, captain and kicker Pick For Me makes from the 12
   const men = hcSquadMen(hc), xi = hcIsClub(hc) && typeof clubPickSeven === 'function' ? clubPickSeven(men) : hcPickSeven(men, !hcLastTest(hc));   // a club's: a man on a long run of starts rested where another is close (src/club.js); a nation's: no rest margin in a window's last Test
@@ -49954,7 +50003,8 @@ const hkMe = hc => (hcIsClub(hc) ? clubSide(hc) : catSide(hcNation(hc), hcCat(hc
 let hkNatHub = false;                                  // both jobs (Club 3): the hub last on screen was the nation's, so Back from its squad, table, sheet or Skip Ahead is there
 /* Back to the hub of the job in use: a club's (src/ui-club.js) while club mode's screens are up, else the nation's. */
 const hcHome = advanced => (hcClubMode || (typeof clubLinked === 'function' && clubLinked()) ? clubHubOpen(advanced) : hcHubOpen(advanced));   // both jobs (Club 3): the club's hub is home to both
-const hcHubBack = () => (hkNatHub && clubLinked() ? hcHubOpen() : hcHome());   // a Back button: the hub it was opened from
+let hkFromClub = false;                                // both jobs: the club's own page was where its squad or table was opened from, so Back from them is there
+const hcHubBack = () => (hkFromClub ? clubInfoOpen() : hkNatHub && clubLinked() ? hcHubOpen() : hcHome());   // a Back button: the page it was opened from
 const hkFitWord = m => T_(HC_FIT_NAMES[clamp(m.fit, 0, 2)]);
 /* Form as a small arrow, its words for a screen reader (never a glyph from the arrows' block: tools/career.mjs). */
 function hkForm(m) {
@@ -50446,7 +50496,7 @@ const hzInfo = '<svg class="hz-i" viewBox="0 0 16 16" aria-hidden="true"><circle
 /* The sheet as it stands: the seven, the bench, the leaders, the stars. */
 function hzState() {
   const hc = hcJob(), s = hcSheet(hc), men = hcSheetMen(hc, s);
-  return { hc, s, men, bench:hcBench(hc, s), away:hzAway(hc), stars:hcStarsOf(men.xi), rested:new Set(hcRested(hc, s).map(m => m.id)) };
+  return { hc, s, men, bench:hcBench(hc, s), away:hzAway(hc), stars:hcStarsOf(men.xi), rested:new Set(hcRested(hc, s).map(m => m.id)), out:hkKids() ? new Map() : hcOutNow(hc, s) };   // out: who is out of position, and what the side gains by it
 }
 const hkKnock = m => (clubAskOff(hcIsClub(hcJob()) ? hcJob() : null, m.id) ? T_('Rested##given a game off') : T_('Knock'));   // given the game off by a club's dilemma, or a knock
 const hzKnockSay = hc => (hcIsClub(hc) ? T_('A Knock misses the next game.') : T_('A Knock misses the next Test.'));   // a club plays games, never Tests
@@ -50499,14 +50549,22 @@ function hzTop(P) {
 function hzSay0(m, n, S) {
   const stars = n ? (S.stars.get(n) || []).map(id => T_(TRAIT_BY[id].name)) : [];
   const who = n ? T_('No. {0}##shirt', n) + ' ' + hkShirtName(n) + ': ' + hcName(m) : T_('Bench: {0}', hcName(m)) + ', ' + hkShirtName(m.pos);
-  return [who, String(hcRating(m, n || m.pos)), S.away.includes(m) ? T_('Called Up##a club player away with the national side this week') : '', m.knock ? (clubAskOff(hcIsClub(S.hc) ? S.hc : null, m.id) ? T_('Rested##given a game off') : hzKnockSay(S.hc)) : T_(HC_FIT_NAMES[hkKids() ? 0 : clamp(m.fit, 0, 2)]),
+  const o = n && S.out.has(n) ? S.out.get(n) : undefined, out = o === undefined ? '' : T_('Out of Position') + ', ' + (o == null ? T_('Cover##a player out of position, with nobody else for the shirt') : T_('{0} for the side##by a player out of position', hzSign(o)));
+  return [who, String(hcRating(m, n || m.pos)), out, S.away.includes(m) ? T_('Called Up##a club player away with the national side this week') : '', m.knock ? (clubAskOff(hcIsClub(S.hc) ? S.hc : null, m.id) ? T_('Rested##given a game off') : hzKnockSay(S.hc)) : T_(HC_FIT_NAMES[hkKids() ? 0 : clamp(m.fit, 0, 2)]),
     m.form ? (m.form > 0 ? T_('In Form') : T_('Out of Form')) : '', stars.length ? T_('Special Skill: {0}', stars.join(', ')) : '',
     !n && S.rested.has(m.id) ? T_('Rested') : '', S.s.c === m.id ? T_('Captain') : '', S.s.k === m.id ? T_('Goal Kicker') : ''].filter(Boolean).join(', ');
 }
+/* Out of position, along the foot of the card in words, with what the side gains by it (the owner, 26 Dec 2026: "Pick for me should show if out of
+   position but net positive"): the change in rating points, as beside each name in the panel, or Cover where nobody who plays there is free. */
+function hzOut(n, S) {
+  if (!S.out.has(n)) return '';
+  const d = S.out.get(n);
+  return `<span class="hz-oo" data-hfit="drop" data-hfloor="11" data-short="${esc(T_('Out of Pos.##Out of Position, where it does not fit'))}">${T_('Out of Position')}</span><b class="${d == null ? 'cv' : d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${d == null ? T_('Cover##a player out of position, with nobody else for the shirt') : hzSign(d)}</b>`;
+}
 function hzCard(m, n, S, me) {
-  const cls = `hz-pl f${m.knock ? 3 : hkKids() ? 0 : clamp(m.fit, 0, 2)}`, star = (S.stars.get(n) || []).length ? hkStar : '', kick = S.s.k === m.id ? `<span class="hz-boot">${hkBoot}</span>` : '';
+  const out = hzOut(n, S), cls = `hz-pl f${m.knock ? 3 : hkKids() ? 0 : clamp(m.fit, 0, 2)}${out ? ' oop' : ''}`, star = (S.stars.get(n) || []).length ? hkStar : '', kick = S.s.k === m.id ? `<span class="hz-boot">${hkBoot}</span>` : '';
   const photo = SQUAD_SHEET.pitch && squadFacesOn();     // his photo in the shirt's place, his number on it; the shirt for children, as in the list
-  const inner = `${photo ? squadFace(m, me, n) + `<span class="hz-no" aria-hidden="true">${n}</span>` : careerShirt(me, n)}<span class="hz-tags">${kick}${star}${photo ? hkForm(m) : ''}</span><span class="hz-rt">${hcRating(m, n)}</span><span class="hz-nm" data-hfit="11">${esc(hcName(m))}</span><span class="hz-marks">${hzFit(m)}${photo ? '' : hkForm(m)}</span>${S.s.c === m.id ? `<span class="hk-arm hz-armb" aria-hidden="true">${T_('Captain')}</span>` : ''}`;
+  const inner = `${photo ? squadFace(m, me, n) + `<span class="hz-no" aria-hidden="true">${n}</span>` : careerShirt(me, n)}<span class="hz-tags">${kick}${star}${photo || out ? hkForm(m) : ''}</span><span class="hz-rt">${hcRating(m, n)}</span><span class="hz-nm" data-hfit="11">${esc(hcName(m))}</span><span class="hz-marks">${hzFit(m)}${photo || out ? '' : hkForm(m)}${out}</span>${S.s.c === m.id ? `<span class="hk-arm hz-armb" aria-hidden="true">${T_('Captain')}</span>` : ''}`;
   return `<button class="${cls}${photo ? ' hz-face' : ''}" data-id="${m.id}" data-n="${n}" aria-label="${esc(hzSay0(m, n, S))}"${hkKids() ? '' : ' aria-pressed="false"'}>${inner}</button>`;
 }
 /* A club's partnerships (src/club-pairs.js), a link under the cards of the front row and of the half-backs with its word on it. None yet, none drawn. */
@@ -50707,7 +50765,7 @@ function hzLayout() {
   const c = Math.max(60, Math.min(184, Math.floor((w - 2*pad - 2*g)/3))), hh = Math.max(36, Math.min(86, Math.floor((h - 2*pad - gap - low - step)/3)));
   const st = $('s-coach-sheet').style, sm = hh < 66;
   for (const [k, v] of [['--c', c], ['--h', hh], ['--sh', sm ? 18 : 26], ['--nm', sm ? 15 : 19], ['--rt', sm ? 17 : 22], ['--pd', sm ? 2 : 4]]) st.setProperty(k, v + 'px');
-  P.classList.toggle('short', sm);
+  P.classList.toggle('short', sm); P.classList.toggle('slim', c < 150); P.classList.toggle('tiny', c < 120);   // what a card has room for (Out of Position)
   const x0 = Math.floor((w - 3*c - 2*g)/2), y1 = Math.max(pad, Math.floor((h - 3*hh - gap - low - step)/2)), ys = [y1, y1 + hh + gap, y1 + 2*hh + gap + low];
   for (const el of hzCards(P)) {
     const n = +el.dataset.n, row = n <= 3 ? 0 : n <= 5 ? 1 : 2, col = row ? n % 2 : n - 1;
@@ -52548,7 +52606,7 @@ $('cw-back').addEventListener('click', e => {           // Create Your Own Club'
 
 /* ---------- the hub ---------- */
 function clubHubOpen(advanced = false) {
-  hcClubMode = true; hkNatHub = false; cbRun = null;   // the job in use is the club's (hcJob) on every screen from here; Automatic is over once the hub is up
+  hcClubMode = true; hkNatHub = hkFromClub = false; cbRun = null;   // the job in use is the club's (hcJob) on every screen from here; Automatic is over once the hub is up
   const job = clubJob;
   if (!job) { clubNewOpen(); return; }                 // a new club is always free (storeClubFree)
   if (hcLeftFirst(true)) return;                       // a game left when the app closed, finished without you as it loaded (clubLiveLoad): its card first, before the store's; with both jobs the nation's too (src/ui-coach.js)
@@ -52636,8 +52694,11 @@ function renderClubHub() {
   storeMark($('cb-skip'), 'coach', storeClubFree());
 }
 clubTap('cb-play', () => cbAt, () => clubNextGo());
-clubTap('cb-squad', () => cbAt, () => hcSquadOpen('view'));
-clubTap('cb-table', () => cbAt, () => clubTableOpen());
+/* Squad and Table are the job's whose step is next, as the title over them is (the owner, 26 Dec 2026: with both jobs they opened the club's under the
+   nation's name). Back is this hub, which has the club's job in use again. */
+const clubHubSide = open => { if (clubNationDue()) hcClubMode = false; open(); };
+clubTap('cb-squad', () => cbAt, () => clubHubSide(() => hcSquadOpen('view')));
+clubTap('cb-table', () => cbAt, () => clubHubSide(hcTableOpen));
 clubTap('cb-info', () => cbAt, () => clubInfoOpen());
 $('cb-card').addEventListener('click', clubDeskTap(() => cbAt));   // the card's tiles (drawn with it)
 clubTap('cb-skip', () => cbAt, () => hcSkipOpen());
@@ -52669,9 +52730,10 @@ function renderClubTable() {
 /* ---------- the club's own page ---------- */
 /* The board (its target, its mood and the rule it judges by), the seasons so far (the league, the place, up or down), the trophies and the
    clubs you have coached. Each list at most about 12 rows in view, the rest a scroll away. */
-function clubInfoOpen() { ciAt = performance.now(); renderClubInfo(); careerShow('s-club-info'); }
+function clubInfoOpen() { hkFromClub = false; ciAt = performance.now(); renderClubInfo(); careerShow('s-club-info'); }
 function renderClubInfo() {
   const job = clubJob, me = clubSide(job), b = job.board || {}, own = clubOwn(job);
+  for (const id of ['ci-squad', 'ci-table']) $(id).hidden = !clubLinked();   // with both jobs the hub's are the nation's while its step is next
   $('ci-eyebrow').textContent = clubLeague(job) + ' · ' + T_('Season {0}', job.year);
   $('ci-title').textContent = sideName(me);
   const kids = clubKindBoard(job), warn = !kids && !own && b.strikes > 0;
@@ -52692,6 +52754,8 @@ function renderClubInfo() {
   careerFit($('s-club-info'));
 }
 clubTap('ci-back', () => ciAt, () => clubHubOpen());
+clubTap('ci-squad', () => ciAt, () => { hkFromClub = true; hcSquadOpen('view'); });
+clubTap('ci-table', () => ciAt, () => { hkFromClub = true; clubTableOpen(); });
 
 /* ---------- the season's end ---------- */
 /* The place and the record, promoted, relegated or champions, the target met or missed and what the board makes of it; Continue to the
@@ -52888,11 +52952,13 @@ Object.assign(DEFAULT_FOCUS, { 's-manage':() => $(clubJob || !headCoach ? 'mg-cl
 /* =========================================================
    Club 3's screens (src/club-call.js): the Call, the two-card hub and the hub's Next across both jobs, the Union Watch bar.
    - The Call (s-club-call): a full screen in the nation's kit colours, its shirt and no flag. "{Nation} want you as Head Coach. Take the
-     job alongside {Club}?" Take Both Jobs, or Not Yet; a union with no side of its own picks one of the twelve on it. Its Back leaves it
+     job alongside {Club}?" Take Both Jobs, or Not Yet, and what Not Yet does (Union Watch to 60, the Call again at 100: the owner, 26 Dec 2026);
+     a union with no side of its own picks one of the twelve on it. Its Back leaves it
      waiting, for the next time the hub opens.
    - The hub with both jobs: two cards, the club's and the nation's, each with its next fixture (the club's opens the club's own page, the
      nation's the national hub), and one Next for whichever comes first in the calendar: Pick Team for a club game, Pick Squad or Pick
-     Team for the nation's Squad Day or Test, a window's end straight on its own screen.
+     Team for the nation's Squad Day or Test, a window's end straight on its own screen. Squad and Table are the job's whose turn it is, as
+     the title over them is; the club's are on its own page too (Club), whoever is next.
    - One close season: the club's, with the nation's in a few lines beside it and a button to the nation's own, where its Under-20s are
      promoted (Stage 6a) and its rivals' news is (Stage 6b). Start Season on either starts both.
    - Without the national job: a Union Watch bar under the club's card (a national job started on its own shows there instead), its rule
@@ -52953,6 +53019,7 @@ function clubHubCall(job) {
     $('cb-uw').addEventListener('click', e => { if (careerTapEarly(e, cbAt)) return; if (headCoach) hcHubOpen(); else clubInfoOpen(); });
   }
   $('s-club').classList.toggle('cb-both', two);
+  $('cb-table').textContent = clubNationDue() ? hcTableName(headCoach) : T_('Table##league');
   if (!clubNationDue()) { $('cb-play').textContent = T_('Pick Team'); return; }
   const hc = headCoach, f = hcAhead(hc);
   $('cb-eyebrow').textContent = hcEyebrow(hc);
@@ -52997,9 +53064,9 @@ function renderClubCall() {
   el.style.setProperty('--k', HEX.test(side.kit) ? side.kit : '#2050b0'); el.style.setProperty('--t', HEX.test(side.trim) ? side.trim : '#f2efe6');
   $('cc-eyebrow').textContent = T_('The Call');
   $('cc-title').innerHTML = careerWbr(esc(own ? T_('{0} want you as Head Coach.', sideName(side)) : T_('Pick a Nation to Coach')));   // Japanese breaks after a particle, never mid-word
-  $('cc-line').textContent = T_('Take the job alongside {0}?', sideName(clubSide(job)));
+  $('cc-line').innerHTML = `${esc(T_('Take the job alongside {0}?', sideName(clubSide(job))))}<span class="cc-later">${esc(T_('Not Yet drops Union Watch to {0}. The Call comes again at {1}.', CLUB_UW.back, CLUB_UW.max))}</span>`;   // what Not Yet does, before it is tapped (the owner, 26 Dec 2026)
   $('cc-body').innerHTML = own ? `<span class="cc-shirt">${jerseyRated(side)}</span>`
-    : `<div class="cc-nats" role="group" aria-label="${esc(T_('Pick a Nation to Coach'))}">${opts.map(n => { const s = catSide(n, job.cat); return `<button class="team cc-nat" data-n="${n.id}" aria-pressed="${n.id === t.id}">${jersey(s)}<span class="tname" data-fit>${esc(sideName(s))}</span></button>`; }).join('')}</div>`;
+    : `<div class="cc-nats" role="group" aria-label="${esc(T_('Pick a Nation to Coach'))}">${opts.map(n => { const s = catSide(n, job.cat); return `<button class="team cc-nat" data-n="${n.id}" aria-pressed="${n.id === t.id}">${jersey(s)}<span class="tname" data-fit>${esc(listName(s))}</span></button>`; }).join('')}</div>`;   // England for a women's club too: twelve names of Women ran out of their boxes at 568x320
   for (const b of $('cc-body').querySelectorAll ? $('cc-body').querySelectorAll('[data-n]') : []) b.addEventListener('click', e => { if (careerTapEarly(e, ccAt)) return; ccPick = b.dataset.n; renderClubCall(); });
   careerFit(el);
 }
@@ -54579,7 +54646,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     POOLS:HC_NAME_POOLS, FROM:HC_NAME_FROM, DENY:HC_NAME_DENY, SPONSOR:HC_NAME_SPONSOR, nameOk:hcNameOk, nameKey:hcNameKey, deny:hcDeny, nameDraw:hcNameDraw, name:hcName, rng:hcRng, row:hcRow, pts:hcPts, shown:hcShown, shownMove:hcShownMove, cap:hcCap,
     poolNew:hcPoolNew, calibrate:hcCalibrate, firstSeven:hcFirstSeven, blendOf:hcBlendOf, manAbility:hcManAbility, rating:hcRating, overall:hcOverall, pickSeven:hcPickSeven, pickSquad:hcPickSquad, starsOf:hcStarsOf, develop:hcDevelop, academy:hcAcademy, fitness:hcFitness, formPlayed:hcFormPlayed, kickers:hcKickers, pickKicker:hcPickKicker, pickCaptain:hcPickCaptain, calTarget:hcCalTarget, careerKicker, careerGoalNat,
     get:() => headCoach, set:v => { headCoach = v; }, clean:cleanCoach, nations:hcNations, nation:hcNation, defaultNation:hcDefaultNation, calendar:hcCalendar, create:hcNew, start:hcStart, end:hcEnd, open:hcOpen, locked:hcLocked, free:storeCoachFree,
-    ahead:hcAhead, man:hcMan, squadMen:hcSquadMen, squadPick:hcSquadPick, squadSet:hcSquadSet, announce:hcAnnounce, sheet:hcSheet, sheetOk:hcSheetOk, sheetSet:hcSheetSet, pickForMe:hcPickForMe, auto:hcAuto, kids:hcKids, swap:hcSwap, swapMen:hcSwapMen, places:hcPlaces, sheetPlaces:hcSheetPlaces, bench:hcBench, rested:hcRested, fitOf:hcFitOf, pickVal:hcPickVal, carry:hcCarry, carried:hcCarried, lastTest:hcLastTest, sheetSnap:hcSheetSnap, sheetRestore:hcSheetRestore, captain:hcCaptainSet, kicker:hcKickerSet, recordAs:hcRecord, openWindow:hcOpenWindow,
+    ahead:hcAhead, man:hcMan, squadMen:hcSquadMen, squadPick:hcSquadPick, squadSet:hcSquadSet, announce:hcAnnounce, sheet:hcSheet, sheetOk:hcSheetOk, sheetSet:hcSheetSet, pickForMe:hcPickForMe, auto:hcAuto, kids:hcKids, swap:hcSwap, swapMen:hcSwapMen, places:hcPlaces, sheetPlaces:hcSheetPlaces, bench:hcBench, rested:hcRested, fitOf:hcFitOf, pickVal:hcPickVal, ownSeven:hcOwnSeven, switches:hcSwitches, outNow:hcOutNow, carry:hcCarry, carried:hcCarried, lastTest:hcLastTest, sheetSnap:hcSheetSnap, sheetRestore:hcSheetRestore, captain:hcCaptainSet, kicker:hcKickerSet, recordAs:hcRecord, openWindow:hcOpenWindow,
     shirtOptions:hcShirtOptions, mood:hcMood, blend:hcBlend, sideFor:hcSideFor, play:hcPlay, arm:hcArm, sim:hcSim, record:hcRecordResult, last:() => hcLast, outcome:hcOutcome, target:hcTargetFor, targetLine:hcTargetLine, targetText:hcTargetText,
     advance:hcAdvance, yearEnd:hcYearEnd, newYear:hcNewYear, repair:hcRepair, rename:hcRename, back:hcBack, teamStars:hcTeamStars, manName:hcManName,
     LAYERS:HC_LAYERS, SKIP_TO:HC_SKIP_TO, STOPS:HC_STOPS, STOP_LINES:HC_STOP_LINES, seedFor:hcSeedFor, seeded:hcSeeded, liveMark:hcLiveMark, liveTick:hcLiveTick, LAST_PLAY:HC_LAST_PLAY, resolveLive:hcResolveLive, liveLoad:hcLiveLoad, liveClean:hcLiveClean, skip:hcSkip, skipClean:hcSkipClean, starIds:hcStarIds,
@@ -54599,7 +54666,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     youthRoom:hcYouthRoom, releasable:hcReleasable, releaseAuto:hcReleaseAuto, upClean:hcUpClean, swapOpen:hcSwapOpen, swapPick:hcSwapPick, swapClose:hcSwapClose, swapFor:() => hkSwapFor },   // the swap (22 Dec 2026)   // Head Coach (src/coach.js, coach-squad.js, coach-names.js)
   club:{ CLUB, UNION:CLUB_UNION, PYRAMID:CLUB_PYRAMID, DRIFT, driftRow, leagueName:clubLeagueName, world:clubWorld, div:clubDiv, norm:clubNorm, divName:clubDivName, pyramidOf:clubPyramidOf, floors:clubFloors, startOk:clubStartOk, floorOf:clubFloorOf, floorFor:clubFloorFor, chainKeys:clubChainKeys, offers:clubOffers, create:clubWorldNew, code:clubCode, rowOf:clubRowOf, academy:clubAcademy, seedFor:clubSeedFor, rounds:clubRounds, fixtures:clubFixtures, your:clubYour, result:clubResult, record:clubRecord, table:clubTable, pool:clubPool, seasonEnd:clubSeasonEnd, clean:clubWorldClean,
     J:CLUBJ, get job() { return clubJob; }, set job(v) { clubJob = v; }, get mode() { return hcClubMode; }, set mode(v) { hcClubMode = !!v; }, jobOf:hcJob, isClub:hcIsClub, jobNew:clubNew, start:clubStart, end:clubEnd, cleanJob:cleanClub, side:clubSide, team:clubTeam,
-    sevenSide:clubSevenSide, ceiling:clubCeiling, devRow:clubDevRow, offersAt:clubOffersAt, ahead:clubAhead, games:clubGames, fitness:clubFitness, due:clubDue, pickSeven:clubPickSeven, targetFor:clubTargetFor,
+    sevenSide:clubSevenSide, ceiling:clubCeiling, devRow:clubDevRow, offersAt:clubOffersAt, ahead:clubAhead, games:clubGames, fitness:clubFitness, due:clubDue, pickVal:clubPickVal, pickSeven:clubPickSeven, targetFor:clubTargetFor,
     mood:clubMood, own:clubOwn, placeNow:clubPlaceNow, lastRound:clubLastRound, outcome:clubOutcome, advance:clubAdvance, sackOffers:clubSackOffers, take:clubTake, yearEnd:clubYearEnd, newSeason:clubNewSeason, fix:clubFix,
     star3:clubStar3, skip:clubSkip, skipClean:clubSkipClean, SKIP_TO:CLUB_SKIP_TO, STOPS:CLUB_STOPS, liveLoad:clubLiveLoad, open:clubOpen, locked:clubLocked, free:storeClubFree, TARGET:CLUB_TARGET, MOOD:CLUB_MOOD, VERDICT:CLUB_VERDICT,
     M:CLUBM, BOARDS:CLUB_BOARDS, LEDGER:CLUB_LEDGER, LEDGER_IN:CLUB_LEDGER_IN, LEDGER_OUT:CLUB_LEDGER_OUT, money:clubMoney, moneyNum:clubMoneyNum, coin:clubCoin, coinIn:clubCoinIn, band:clubMoneyBand, hasMoney:clubHasMoney, unit:clubUnit, level:clubLevel,

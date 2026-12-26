@@ -43,7 +43,8 @@ const fresh = (nat, seed) => { H.end(); H.start({ nat, cat:'men', seed }); H.ann
     }
   }
   const line = per.map((P, i) => `Test ${i + 1}: ${(P.tired/P.n).toFixed(2)} Tired, ${(P.spent/P.n).toFixed(2)} Spent, ${(P.rested/P.n).toFixed(2)} rested`).join('; ');
-  ok(per.every(P => P.n >= 50 && (P.tired + P.spent)/P.n <= 2) && per[1].tired + per[1].spent === 0, `the seven Pick For Me sends out over a Championship (60 runs): ${line}`);
+  // (26 Dec 2026) 2 until then: a player out of position could rest another. Now a rest is by one of the shirt's own, and the five on the bench cover five shirts, so two of the seven play on (1.95 over 1,440 runs)
+  ok(per.every(P => P.n >= 50 && (P.tired + P.spent)/P.n <= 2.3) && per[1].tired + per[1].spent === 0, `the seven Pick For Me sends out over a Championship (60 runs): ${line}`);
   // one start never tires; a Test off and he is Fresh again
   fresh('ENG', 3); const s0 = sheet(), first = s0.xi[0]; H.sim();
   ok(man(first).rs === 1 && man(first).fit === 0, `one start: his run 1, Fresh (${man(first).rs}, ${man(first).fit})`);
@@ -458,6 +459,55 @@ const fresh = (nat, seed) => { H.end(); H.start({ nat, cat:'men', seed }); H.ann
   ok(n >= 6 && right === n, `a push the wrong way for this match is said as the page opens, and only then (${right} of ${n})`); H.end();
 }
 
+// 7g. out of position (the owner, 26 Dec 2026: "Pick for me should show if out of position but net positive"). Pick For Me moves a player out of his own
+// position only where the side gains by it today, or where nobody who plays there is free (cover); a rest is by one of the shirt's own. The gain is over
+// the seven it would name in their own positions, and is worked out again here another way: his shirt goes to the one who would have it, and any shirt that
+// one leaves, or that he has himself, the same way, until nobody is left to move. Nobody on the bench who plays there is as good there as he is; what the
+// panel offers as better for the side does not read as a loss once he is on; and no one change left undone would have been a gain. Your own picks say
+// what they cost, Kids nothing
+{
+  const C = T.club, n7 = [1, 2, 3, 4, 5, 6, 7], R = H.rating, seen = { sheets:0, with:0, gain:0, cover:0, two:0, offers:0, sour:0 }, bad = new Set(), cards = () => [...$('hz-pitch').innerHTML.matchAll(/<button class="(hz-pl[^"]*)" data-id="(\d+)" data-n="(\d)" aria-label="([^"]*)"[\s\S]*?<\/button>/g)].map(m => ({ oop:/\boop\b/.test(m[1]), n:+m[3], label:m[4], words:(m[0].match(/class="hz-oo"[^>]*>([^<]*)</) || [])[1] || '', num:(m[0].match(/<\/span><b class="(up|dn|cv|)">([^<]*)<\/b>/) || []).slice(1).join(' ') }));
+  const sum = (t, f) => t.reduce((a, m, i) => a + (m ? f(m, i + 1) : 0), 0), sign = d => (d > 0 ? '+' + d : d < 0 ? '\u2212' + -d : '\u00b10');
+  const best = (men, n, read) => men.filter(m => !m.knock && m.pos === n).sort((a, b) => read(b, n) - read(a, n))[0] || null;
+  // { gain, cover } by shirt for a seven: whoever covers is out of the reckoning for his own shirt
+  const work = (xi, men, read) => {
+    const out = n7.filter(n => xi[n - 1] && xi[n - 1].pos !== n), cover = new Set(); let left = men.slice(), more = true;
+    while (more) { more = false; for (const n of out) if (!cover.has(n) && !best(left, n, read)) { cover.add(n); left = left.filter(m => m !== xi[n - 1]); more = true; break; } }
+    const own = n7.map(n => best(left, n, read)), gain = new Map([...cover].map(n => [n, null]));
+    for (const from of out) if (!cover.has(from)) { const t = xi.slice(), todo = [from], did = new Set(); while (todo.length) { const n = todo.pop(), m = own[n - 1], off = t[n - 1]; if (did.has(n)) continue; did.add(n); const was = t.indexOf(m) + 1, his = own.indexOf(off) + 1; t[n - 1] = m; if (was) todo.push(was); if (his) todo.push(his); } gain.set(from, sum(xi, R) - sum(t, R)); }
+    return { out, gain, own };
+  };
+  const look = (job, tag, men, read) => {
+    const s = H.sheet(job), xi = s.xi.map(id => H.man(job, id)), said = H.outNow(job, s), W = work(xi, men, read); seen.sheets++; if (W.out.length) seen.with++; if (W.out.length > 1) seen.two++;
+    if (W.out.join() !== [...said.keys()].sort().join()) bad.add(`${tag}: ${W.out} out of position, ${[...said.keys()]} said`);
+    for (const n of W.out) { const d = said.get(n); if (d === null) seen.cover++; else { seen.gain++; if (!(d > 0)) bad.add(`${tag}: No. ${n} out of position for ${d}`); } if (d !== W.gain.get(n)) bad.add(`${tag}: No. ${n} says ${d}, worked out again ${W.gain.get(n)}`);
+      const as = men.find(x => !x.knock && x.pos === n && !xi.includes(x) && R(x, n) >= R(xi[n - 1], n)); if (as) bad.add(`${tag}: No. ${n} out of position with ${as.s} as good on the bench`); }
+    // one more change: anybody left out into a shirt, or one of the seven across with the next of his own shirt in for him, a gain read both ways and nobody as good left out
+    const fair = t => t.every((m, i) => m.pos === i + 1 || !men.some(x => !x.knock && x.pos === i + 1 && !t.includes(x) && R(x, i + 1) >= R(m, i + 1)));
+    if (xi.every(m => m && !m.knock)) for (const n of n7) for (const m of men) { if (m.knock || m === xi[n - 1]) continue; const t = xi.slice(), a = xi.indexOf(m) + 1; t[n - 1] = m; if (a) { t[a - 1] = best(men.filter(x => !xi.includes(x)), a, read); if (!t[a - 1]) continue; }
+      if (sum(t, read) > sum(xi, read) && sum(t, R) > sum(xi, R) && fair(t) && [...work(t, men, read).gain.values()].every(d => d === null || d > 0)) bad.add(`${tag}: ${m.s} at No. ${n} would have been a gain`); }
+    // the panel's offers for each shirt: whoever is better for the side there, out of his position, brought on
+    for (const n of n7) for (const p of H.sheetPlaces(s.xi[n - 1], job)) { const m = H.man(job, p.id); if (p.d <= 0 || s.xi.includes(p.id) || m.pos === n) continue; seen.offers++; const t = xi.slice(); t[n - 1] = m; const d = new Map(H.switches(t, men, read).flatMap(w => w.out.map(k => [k, w.d]))).get(n); if (d !== null && d <= 0) seen.sour++; }
+    return W.out.length;
+  };
+  for (const nat of ['ENG', 'FRA', 'IRE', 'ITA', 'JPN', 'FIJ']) for (let seed = 1; seed <= 10; seed++) { fresh(nat, seed); for (let r = 0; r < 5 && H.ahead(hc()) && H.ahead(hc()).kind === 'champ'; r++) { const rest = !H.lastTest(hc()); look(hc(), `${nat} ${seed}, Test ${r + 1}`, H.squadMen(hc()), (m, n) => H.pickVal(m, n, rest)); H.sim(); } } H.end();
+  const club = seed => { C.job = null; const at = [{ union:'ENG', county:'SUR' }, { union:'ENG', county:'CUM' }, { union:'FRA' }, { union:'WAL' }][seed % 4]; const j = C.start({ ...at, seed, id:C.offersAt(C.floorFor(at), seed)[0] }); C.mode = true; return j; };
+  let drawn = 0, wrong = 0;
+  for (let seed = 1; seed <= 24; seed++) { const j = club(seed); for (let g = 0; g < 14 && j.stage === 'tests'; g++) { const n = look(j, `club ${seed}, game ${g + 1}`, H.squadMen(j), C.pickVal);
+    if (n && g % 5 === 0) { H.sheetOpen(); const said = H.outNow(j, H.sheet(j)); drawn++; if (cards().length !== 7 || cards().some(c => c.oop !== said.has(c.n) || (c.oop ? c.words !== 'Out of Position' || c.num !== (said.get(c.n) == null ? 'cv Cover' : 'up ' + sign(said.get(c.n))) || !c.label.includes('Out of Position, ' + (said.get(c.n) == null ? 'Cover' : sign(said.get(c.n)) + ' for the side')) : c.words || /Out of Position/.test(c.label)))) wrong++; } H.sim(); } }
+  ok(!bad.size && seen.gain > 150 && seen.cover > 10 && seen.two > 20, `Pick For Me out of position only for a gain, or as cover, none missed (${seen.sheets} sevens, ${seen.with} with somebody, ${seen.gain} a gain, ${seen.cover} cover)${bad.size ? ': ' + [...bad].slice(0, 4).join('; ') + ` (${bad.size})` : ''}`);
+  ok(seen.offers > 200 && seen.sour <= 0.01*seen.offers, `what the panel offers as better for the side does not turn into a loss on his card (${seen.sour} of ${seen.offers})`);
+  ok(drawn > 20 && !wrong, `each such card says Out of Position and its gain, the others nothing (${drawn} sheets drawn, ${wrong} wrong)`);
+  // yours: two starters who trade shirts, what it costs on both, in red with its minus; put back, no word of it
+  C.job = null; C.mode = false; fresh('ENG', 4); H.sheetOpen(); const s = sheet(), clean = cards().filter(c => c.oop).length, snap = H.sheetSnap(); H.swapMen(s.xi[0], s.xi[6]); H.sheetOpen(); const mine = cards().filter(c => c.oop), d = R(man(s.xi[6]), 1) + R(man(s.xi[0]), 7) - R(man(s.xi[0]), 1) - R(man(s.xi[6]), 7);
+  ok(!clean && mine.map(c => c.n).join() === '1,7' && d < 0 && mine.every(c => c.num === 'dn ' + sign(d) && c.label.includes(sign(d) + ' for the side')), `your own swap of shirts 1 and 7 says what it costs on both cards (${mine.map(c => c.num.slice(3)).join(', ')})`);
+  H.sheetRestore(snap); H.sheetOpen(); ok(!cards().some(c => c.oop), 'and put back, no word of it');
+  // both fly-halves knocked: whoever covers says so, and a swap of yours elsewhere still says what it costs (the review: the whole seven said Cover)
+  for (const m of H.squadMen(hc())) if (m.pos === 5) m.knock = true; hc().sheet = null; H.sheetOpen(); const c5 = cards().find(c => c.n === 5), q = sheet(); ok(c5.oop && c5.num === 'cv Cover' && c5.label.includes('Out of Position, Cover'), `both fly-halves knocked: whoever covers says so (${c5.words} ${c5.num.slice(3)})`);
+  H.swapMen(q.xi[0], q.xi[3]); H.sheetOpen(); const two = cards().filter(c => c.oop); ok(two.map(c => c.n).join() === '1,4,5' && two[0].num.startsWith('dn ') && two[1].num === two[0].num && two[2].num === 'cv Cover', `and your swap of shirts 1 and 4 beside it says what it costs (${two.map(c => c.num.slice(3)).join(', ')})`);
+  st.kids = true; st.diff = 0; H.sheetOpen(); ok(cards().length === 7 && !cards().some(c => c.oop), 'Kids: no word of it'); st.kids = false; st.diff = 1; H.end();
+}
+
 // 8. the browser: the screens themselves
 await (async () => {
   const { createRequire } = await import('node:module'), http = (await import('node:http')).default, path = (await import('node:path')).default;
@@ -648,6 +698,7 @@ await (async () => {
           for (const e of s.querySelectorAll('#hz-panel button, #hz-acts button, #hz-view button, #hz-tac button, #hz-pitch .hz-pl, .hz-lead, .hz-undo')) if (on(e) && (r(e).height < 43.5 || r(e).width < 43.5)) bad.push(`${e.id || e.className} ${Math.round(r(e).width)}x${Math.round(r(e).height)}`);
           for (const e of s.querySelectorAll('#hz-panel *, #hz-tac *, #hz-acts *, #hz-view *')) if (on(e) && [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()) && parseFloat(getComputedStyle(e).fontSize) < (e.closest('.hz-st .k') ? 10 : 11) && e.closest('.hz-st i, .hk-pot') == null) bad.push(`${e.textContent.trim()} ${getComputedStyle(e).fontSize}`);
           for (const st of s.querySelectorAll('#hz-tray .hz-st')) if (on(st) && hit(r(st.querySelector('.k')), r(st.querySelector('.v')))) bad.push('on its number: ' + st.textContent); const yellow = [...s.querySelectorAll('.btn.primary')].filter(on).length, why = document.querySelector('#hz-tray .hz-do .hz-at'), cannot = !!why && on(why) && !on(document.getElementById('hz-acts')); if (yellow !== (cannot ? 0 : 1)) bad.push(yellow + ' main buttons');   // two side by side who cannot swap, on a short phone: why, and nothing to press but ×
+          for (const c of s.querySelectorAll('#hz-pitch:not(.picking) .hz-pl.oop')) { const q = k => c.querySelector(k), b = r(q('.hz-marks')), w = q('.hz-oo'), n = q('.hz-marks > b'); if (!on(c)) continue; if (b.left < r(c).left || b.right > r(c).right || b.bottom > r(c).bottom || r(q('.hz-nm')).bottom > b.top + 1 || (q('.hz-no') && r(q('.hz-no')).bottom > b.top + 0.5)) bad.push('the Out of Position band over its card: ' + c.textContent.trim().slice(0, 20)); if (!on(n) || r(n).right > b.right - 2 || (!on(w) && (r(c).width > 120 || c.matches('.f0'))) || (on(w) && (parseFloat(getComputedStyle(w).fontSize) < 11 || r(w).right > r(n).left || r(w).left < (on(q('.hz-fit')) ? r(q('.hz-fit')).right : b.left)))) bad.push('Out of Position not whole: ' + q('.hz-marks').textContent); }
           const cards = [...s.querySelectorAll('#hz-pitch .hz-pl, #hz-note > *')].filter(on); cards.forEach((a, i) => cards.slice(i + 1).forEach(b => { if (hit(r(a), r(b))) bad.push('one on another: ' + a.textContent.trim().slice(0, 12) + ' / ' + b.textContent.trim().slice(0, 12)); }));
           return [...new Set(bad)]; }); if (a.length || c.length) bad.push(`${tag}: ${[...a, ...c].join('; ')}`); };
       await at('the bench'); const name = await page.evaluate(() => document.getElementById('hz-bname').textContent), J = () => page.evaluate(() => window.__tryline.coach.sheetDraw());
@@ -656,6 +707,12 @@ await (async () => {
       await J(); for (const k of [0, 3]) { await page.evaluate(k => { const U = window.__tryline.coach; U.sheetDraw(); U.sheetTap(U.bench(window.__tryline.club.jobOf())[k].id); }, k); await at('a bench player'); }
       await page.evaluate(() => { const U = window.__tryline.coach, j = window.__tryline.club.jobOf(); U.sheetDraw(); const s = U.sheet(j); U.swapMen(s.xi[3], s.xi[0]); U.sheetDraw(); U.sheetTap(U.sheet(j).xi[0]); }); await at('one out of position');
       await page.evaluate(() => { const U = window.__tryline.coach, j = window.__tryline.club.jobOf(); U.bench(j)[2].knock = true; U.bench(j)[1].fit = 1; U.sheetDraw(); U.sheetTap(U.sheet(j).xi[2]); U.sheetRow(U.bench(j)[2].id); }); await at('one with a knock');
+      // out of position as cover, both fly-halves knocked, and on Juniors, a shirt and a form arrow in place of the photo: the words whole on the smallest card too (the review, 26 Dec 2026)
+      await page.evaluate(() => { const X = window.__tryline, U = X.coach, j = X.club.jobOf(); window.__was = [U.sheetSnap(), j.pool.filter(m => m.pos === 5 && !m.knock)]; for (const m of window.__was[1]) m.knock = true; j.sheet = null; U.sheetDraw(); }); await at('cover');
+      const covers = await page.evaluate(() => [...document.querySelectorAll('#hz-pitch .oop b.cv')].length);
+      await page.evaluate(() => { const X = window.__tryline, U = X.coach, j = X.club.jobOf(), st = X.debug.settings(); for (const m of window.__was[1]) m.knock = false; U.sheetRestore(window.__was[0]); window.__diff = st.diff; st.diff = 0; const s = U.sheet(j); U.swapMen(s.xi[0], s.xi[5]); for (const id of U.sheet(j).xi) { const m = U.man(j, id); m.form = m.form || 1; } U.sheetDraw(); }); await at('Juniors');
+      const shirts = await page.evaluate(() => { const X = window.__tryline, n = document.querySelectorAll('#hz-pitch .oop .cr-shirt').length; X.debug.settings().diff = window.__diff; X.coach.sheetRestore(window.__was[0]); X.coach.sheetDraw(); return n; });
+      if (covers < 1 || shirts < 2) bad.push(`the two cases not on the page (${covers} cover, ${shirts} in shirts)`);
       await page.evaluate(() => { const U = window.__tryline.coach, j = window.__tryline.club.jobOf(); U.sheetDraw(); U.sheetTap(U.sheet(j).xi[5]); U.sheetRow(U.bench(j)[0].id); U.sheetGo(); }); await at('brought on');
       for (const k of ['c', 'k']) { await page.evaluate(k => { const U = window.__tryline.coach; U.sheetDraw(); U.sheetLead(k); }, k); await at(k === 'c' ? 'the captain' : 'the kicker'); }
       // Formation: four sets of tactics, the shirts and the three rows whole, and what the assistant says under them (a fixture that has it)

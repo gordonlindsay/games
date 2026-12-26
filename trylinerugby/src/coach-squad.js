@@ -239,36 +239,77 @@ const hcFitOf = rs => ((rs | 0) >= HC.run[1] ? 2 : (rs | 0) >= HC.run[0] ? 1 : 0
 /* What Pick For Me reads him as at a shirt: his rating there today, less HC.rest when he is Tired or Spent, so a fresh man close to him
    plays and he rests. Who is picked only: the side plays at their ratings (hcBlend). */
 const hcPickVal = (m, shirt, rest = true) => hcRating(m, shirt) - (rest ? HC.rest[clamp(m.fit | 0, 0, 2)] : 0);
-/* The seven from these men: each shirt's own best first, then the rest by rating at the shirt, then any swap of two that helps, each man
-   read as Pick For Me reads him (hcPickVal: a tired man rested where cover is close). rest false (a window's last Test, hcLastTest): no
-   margin, each man at his rating today, Tired and Spent costs and all. A rest is worth its margin only for the Tests after it (a Tired man
-   played on is Spent next time, his run going on); after a window's last Test everyone is Fresh again anyway (the review of 22 Dec 2026:
-   a Tired 87 benched for an 84 in a Test with nothing after it). val: how a man is read at a shirt, a club's its own (clubPickSeven,
-   src/club.js). */
-function hcPickSeven(men, rest = true, val = hcPickVal) {
-  const can = men.filter(hcFree), xi = Array(HC.xi).fill(null), taken = new Set();
+/* The seven with everyone in his own position: each shirt's best who plays there as he is read (his rating today unless read says), null where none is
+   free. What a player out of position is measured against (hcSwitches). */
+const hcOwnSeven = (men, read = hcRating) => Array.from({ length:HC.xi }, (_, i) => men.filter(m => hcFree(m) && m.pos === i + 1).sort((a, b) => read(b, i + 1) - read(a, i + 1))[0] || null);
+/* Who in a seven (xi, by shirt) from these men is out of position, and what the side gains by it today (the owner, 26 Dec 2026: "Pick for me should
+   show if out of position but net positive"). Those who moved because of one another are one switch (a centre on the wing, the next centre in for
+   him): { at:its shirts, out:those with a player out of position, d }, d the ratings today at its shirts less those of the seven Pick For Me would
+   name with everyone in his own position (hcOwnSeven, as it reads them, so its own rests are nobody's cost: measured against the best rated, a player
+   the panel offered as +5 said -3 once he was on, the review). A shirt nobody free plays is a switch of its own, cover, d null: whoever has it is not
+   there for his own shirt, and the rest are measured without him. */
+function hcSwitches(xi, men, read = hcRating) {
+  const all = [], seen = new Set(); let left = men.filter(hcFree), own;
+  for (;;) {
+    own = hcOwnSeven(left, read);
+    const i = xi.findIndex((m, k) => m && m.pos !== k + 1 && !own[k] && !seen.has(k)); if (i < 0) break;
+    seen.add(i); left = left.filter(m => m !== xi[i]); all.push({ at:[i + 1], out:[i + 1], d:null });
+  }
+  xi.forEach((m, i) => {
+    if (!m || m.pos === i + 1 || seen.has(i)) return;
+    const at = [i]; seen.add(i);
+    for (const k of at) for (const j of [own.indexOf(xi[k]), xi.indexOf(own[k])]) if (j >= 0 && !seen.has(j)) { seen.add(j); at.push(j); }   // where the one here would be, and where the one who would be here is
+    at.sort((a, b) => a - b);
+    all.push({ at:at.map(k => k + 1), out:at.filter(k => xi[k].pos !== k + 1).map(k => k + 1), d:at.reduce((a, k) => a + hcRating(xi[k], k + 1) - hcRating(own[k], k + 1), 0) });
+  });
+  return all;
+}
+/* The seven from these men: each shirt's own best first, then the rest by rating at the shirt, then any change that helps (a man into a shirt, two
+   who trade, or one of the seven across with the next of his own shirt in for him), each man read as Pick For Me reads him (hcPickVal: a tired man
+   rested where cover is close). rest false (a window's last Test, hcLastTest): no margin, each man at his rating today, Tired and Spent costs and
+   all. A rest is worth its margin only for the Tests after it (a Tired man played on is Spent next time, his run going on); after a window's last
+   Test everyone is Fresh again anyway (the review of 22 Dec 2026: a Tired 87 benched for an 84 in a Test with nothing after it). val: how a man is
+   read at a shirt, a club's its own (clubPickSeven, src/club.js).
+   Out of position only where the side is better for it today, or nobody who plays there is free (the owner, 26 Dec 2026: "net positive"): the ratings
+   go up as well as Pick For Me's reading of them, nobody left out who plays there is as good there, and the whole switch is a gain (hcSwitches). One
+   that is not is refused (no: the man and the shirt) and the seven picked again. Until then a man was moved to rest another too, level or down on the
+   day. A rest is by one of the shirt's own. */
+function hcPickSeven(men, rest = true, val = hcPickVal, no = new Set()) {
+  const can = men.filter(hcFree), R = new Map(can.map(m => [m, Array.from({ length:HC.xi }, (_, i) => [val(m, i + 1, rest), hcRating(m, i + 1)])]));
+  const read = (m, n) => R.get(m)[n - 1][0], today = (m, n) => R.get(m)[n - 1][1], xi = Array(HC.xi).fill(null), taken = new Set();
   for (let s = 1; s <= HC.xi; s++) {
-    const own = can.filter(m => m.pos === s && !taken.has(m.id)).sort((a, b) => val(b, s, rest) - val(a, s, rest))[0];
+    const own = can.filter(m => m.pos === s && !taken.has(m.id)).sort((a, b) => read(b, s) - read(a, s))[0];
     if (own) { xi[s - 1] = own; taken.add(own.id); }
   }
   for (let s = 1; s <= HC.xi; s++) if (!xi[s - 1]) {
-    const best = can.filter(m => !taken.has(m.id)).sort((a, b) => val(b, s, rest) - val(a, s, rest))[0];
+    const best = can.filter(m => !taken.has(m.id)).sort((a, b) => read(b, s) - read(a, s))[0];
     if (best) { xi[s - 1] = best; taken.add(best.id); }
   }
-  for (let pass = 0; pass < 3; pass++) {               // a swap with a man left out, or between two shirts, that adds up to more
+  const fits = (m, n, t) => m.pos === n || (!no.has(m.id*8 + n) && !can.some(x => x.pos === n && !t.includes(x) && today(x, n) >= today(m, n)));
+  const up = (t, at, f) => at.reduce((a, n) => a + f(t[n - 1], n) - f(xi[n - 1], n), 0) > 0;
+  const take = (t, at) => {                            // the seven t for this one, the two different at these shirts
+    if (!up(t, at, read) || (at.some(n => t[n - 1].pos !== n) && !(up(t, at, today) && t.every((m, i) => !m || fits(m, i + 1, t))))) return false;
+    for (const n of at) xi[n - 1] = t[n - 1];
+    return true;
+  };
+  for (let pass = 0; pass < 3; pass++) {
     let better = false;
     for (let s = 1; s <= HC.xi; s++) {
       const cur = xi[s - 1]; if (!cur) continue;
       for (const m of can) {
         if (m === cur) continue;
-        const at = xi.indexOf(m);
-        const now = val(cur, s, rest) + (at >= 0 ? val(m, at + 1, rest) : 0), then = val(m, s, rest) + (at >= 0 ? val(cur, at + 1, rest) : 0);
-        if (then > now) { xi[s - 1] = m; if (at >= 0) xi[at] = cur; better = true; break; }
+        const a = xi.indexOf(m) + 1, t = xi.slice(); t[s - 1] = m; if (a) t[a - 1] = cur;
+        if (take(t, a ? [s, a] : [s])) { better = true; break; }
+        const next = a ? can.filter(x => x.pos === a && !xi.includes(x)).sort((x, y) => read(y, a) - read(x, a))[0] : null;
+        if (next) { t[a - 1] = next; if (take(t, [s, a])) { better = true; break; } }
       }
     }
     if (!better) break;
   }
-  return xi;
+  if (xi.every((m, i) => !m || m.pos === i + 1)) return xi;
+  const was = no.size;
+  for (const w of hcSwitches(xi, can, read)) for (const n of w.out) if ((w.d !== null && w.d <= 0) || !fits(xi[n - 1], n, xi)) no.add(xi[n - 1].id*8 + n);
+  return no.size > was ? hcPickSeven(men, rest, val, no) : xi;
 }
 /* The squad of HC.squad for a window: the best seven, then cover (a scrum-half, a fly-half, two forwards and a back). */
 function hcPickSquad(men) {

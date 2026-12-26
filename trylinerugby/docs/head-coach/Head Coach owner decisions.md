@@ -133,3 +133,7 @@ Later on 24 December 2026, the rest of the mechanics borrowed from other managem
 - **Width:** "Have consistent width - use the bottom screenshot as the standard." The team page has the watched match's columns, margins and buttons at the top.
 - **The way in:** one slider, Play, Watch, Instant, on Watch until moved, then his last choice, and Kick Off.
 - **Players and Formation:** a toggle over the pitch. The bench is shorter to make room.
+- **Out of position:** "Pick for me should show if out of position but net positive." The card says so with the gain, and Pick For Me does it for a gain or as cover, never to rest somebody.
+- **Not Yet on The Call:** it says it drops Union Watch to 60, and that the Call comes again at 100.
+- **Both jobs:** the hub's Squad and Table are the job's whose turn it is.
+- **Version:** a number at the foot of Settings, up by one with every change that goes live.

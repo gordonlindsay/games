@@ -183,7 +183,7 @@ $('cw-back').addEventListener('click', e => {           // Create Your Own Club'
 
 /* ---------- the hub ---------- */
 function clubHubOpen(advanced = false) {
-  hcClubMode = true; hkNatHub = false; cbRun = null;   // the job in use is the club's (hcJob) on every screen from here; Automatic is over once the hub is up
+  hcClubMode = true; hkNatHub = hkFromClub = false; cbRun = null;   // the job in use is the club's (hcJob) on every screen from here; Automatic is over once the hub is up
   const job = clubJob;
   if (!job) { clubNewOpen(); return; }                 // a new club is always free (storeClubFree)
   if (hcLeftFirst(true)) return;                       // a game left when the app closed, finished without you as it loaded (clubLiveLoad): its card first, before the store's; with both jobs the nation's too (src/ui-coach.js)
@@ -271,8 +271,11 @@ function renderClubHub() {
   storeMark($('cb-skip'), 'coach', storeClubFree());
 }
 clubTap('cb-play', () => cbAt, () => clubNextGo());
-clubTap('cb-squad', () => cbAt, () => hcSquadOpen('view'));
-clubTap('cb-table', () => cbAt, () => clubTableOpen());
+/* Squad and Table are the job's whose step is next, as the title over them is (the owner, 26 Dec 2026: with both jobs they opened the club's under the
+   nation's name). Back is this hub, which has the club's job in use again. */
+const clubHubSide = open => { if (clubNationDue()) hcClubMode = false; open(); };
+clubTap('cb-squad', () => cbAt, () => clubHubSide(() => hcSquadOpen('view')));
+clubTap('cb-table', () => cbAt, () => clubHubSide(hcTableOpen));
 clubTap('cb-info', () => cbAt, () => clubInfoOpen());
 $('cb-card').addEventListener('click', clubDeskTap(() => cbAt));   // the card's tiles (drawn with it)
 clubTap('cb-skip', () => cbAt, () => hcSkipOpen());
@@ -304,9 +307,10 @@ function renderClubTable() {
 /* ---------- the club's own page ---------- */
 /* The board (its target, its mood and the rule it judges by), the seasons so far (the league, the place, up or down), the trophies and the
    clubs you have coached. Each list at most about 12 rows in view, the rest a scroll away. */
-function clubInfoOpen() { ciAt = performance.now(); renderClubInfo(); careerShow('s-club-info'); }
+function clubInfoOpen() { hkFromClub = false; ciAt = performance.now(); renderClubInfo(); careerShow('s-club-info'); }
 function renderClubInfo() {
   const job = clubJob, me = clubSide(job), b = job.board || {}, own = clubOwn(job);
+  for (const id of ['ci-squad', 'ci-table']) $(id).hidden = !clubLinked();   // with both jobs the hub's are the nation's while its step is next
   $('ci-eyebrow').textContent = clubLeague(job) + ' · ' + T_('Season {0}', job.year);
   $('ci-title').textContent = sideName(me);
   const kids = clubKindBoard(job), warn = !kids && !own && b.strikes > 0;
@@ -327,6 +331,8 @@ function renderClubInfo() {
   careerFit($('s-club-info'));
 }
 clubTap('ci-back', () => ciAt, () => clubHubOpen());
+clubTap('ci-squad', () => ciAt, () => { hkFromClub = true; hcSquadOpen('view'); });
+clubTap('ci-table', () => ciAt, () => { hkFromClub = true; clubTableOpen(); });
 
 /* ---------- the season's end ---------- */
 /* The place and the record, promoted, relegated or champions, the target met or missed and what the board makes of it; Continue to the
