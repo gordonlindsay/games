@@ -377,7 +377,7 @@ function playTest(real, kicker) {
   D.goHome();
   U.start({ nat:'IRE', cat:'men', seed:4 }); D.goHome();
   ok(/^Continue · /.test($('manage-note').textContent) && $('manage-note').textContent === 'Continue · ' + U.fix(U.get()) && String($('b-manage').dataset.saidLabel).startsWith('Manage, Continue · ') && $('career-note').hidden && $('b-career').dataset.saidLabel === 'Career', 'a job alone: Manage\'s note is the job\'s, Career has none: ' + $('manage-note').textContent);
-  ok(step(nation) === 's-coach' && $('hk-play').textContent === 'Pick Squad', 'and Coach a Nation opens the job\'s hub, Pick Squad on Squad Day');
+  ok(step(nation) === 's-coach' && $('hk-title').textContent === 'Squad Day', 'and Coach a Nation opens the job\'s page, on Squad Day');
   clear(); ok(opens(() => $('b-career').click(), 's-career-new') && drew() === '', 'Career with a job and no career: New Player, the job left alone');
   const cr = C.create({ name:'Sam', pos:'B', num:5, club:X.CLUBS[0] }); C.set(cr); st.last = 'coach'; D.goHome();
   ok(/^Continue · /.test($('career-note').textContent) && $('career-note').textContent !== $('manage-note').textContent && $('manage-note').textContent === 'Continue · ' + U.fix(U.get()), 'both saved: each its own note, whichever was played last');
@@ -398,7 +398,7 @@ function playTest(real, kicker) {
   U.squadOpen('pick');
   const one = [...U.sel()][0]; U.squadTap(one); ok(U.sel().size === U.HC.squad - 1 && $('hq-go').disabled, 'one out: 11, Announce Squad off'); ok($('hq-line').textContent === '11 of 12 picked · Pick 1 More', 'and why, by the count: ' + $('hq-line').textContent); U.squadTap(one);
   { const extra = U.get().pool.find(m => !U.sel().has(m.id)); U.squadTap(extra.id); ok($('hq-go').disabled && $('hq-line').textContent === '13 of 12 picked · Take 1 Out', 'one too many: ' + $('hq-line').textContent); U.squadTap(extra.id); }
-  ok(step(() => $('hq-go').click()) === 's-coach' && U.get().stage === 'tests' && $('hk-play').textContent === 'Pick Team', 'announced: the hub, Pick Team');
+  ok(step(() => $('hq-go').click()) === 's-coach' && U.get().stage === 'tests' && /^Round 1/.test($('hk-title').textContent), 'announced: the nation\'s page, Round 1');
   const hc = U.get(), xi0 = U.sheet(hc).xi.slice(); hc.pool.find(m => m.id === xi0[2]).knock = true; hc.sheet = null;
   ok(step(() => U.sheetOpen()) === 's-coach-sheet' && !U.sheet(hc).xi.includes(xi0[2]) && new RegExp(`class="hz-pl hz-onb knock[^"]*" data-id="${xi0[2]}"[^>]*aria-label="[^"]*A Knock misses the next Test\\.`).test($('hz-blist').innerHTML), 'the team sheet (the match-day sheet since 22 Dec 2026): a first choice with a knock left out by Pick For Me, on the bench hatched and named unavailable');
   st.last = null;

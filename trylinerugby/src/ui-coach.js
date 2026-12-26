@@ -67,8 +67,12 @@ function mbarOn(id, on, bar, head, back) {
   const b = $(back), to = $(on ? bar : head); if (b.parentElement === to || !to.prepend) return;
   b.className = on ? 'btn mb-back' : 'btn cr-headback'; if (on) to.prepend(b); else to.append(b);
 }
+for (const id of ['s-club', 's-coach', 's-coach-sheet']) $(id).classList.add('has-bar');   // these three always
 /* The first page's name on the other two: the nation's where its page was the last of the two up, or there is no club. */
 const mbarHome = () => (hkNatHub || (!hcClubMode && !clubLinked()) ? T_('Nation') : T_("Club##the club's own page"));
+/* A tab: held by the page's own hold alone, which goes by place (tapUp, src/career-life.js): the second of a double tap does nothing on the page it brought up, and
+   a quick tap on another tab counts. */
+const barTap = (id, f) => $(id).addEventListener('click', () => f());
 /* Team: whoever plays next. With a club its game, or the nation's step where that comes first (src/ui-club-call.js); a nation alone, its Squad Day or its match. */
 function manageTeam() {
   const hc = hcJob(); if (!hc) return;
@@ -246,8 +250,8 @@ function renderHc() {
    Pick Team, Squad, Skip Ahead or Back (the review of Head Coach v2, 21 Dec 2026: Skip Ahead's Continue tapped twice opened the team sheet). */
 const hkHub = f => e => { if (!careerTapEarly(e, hkHubAt)) f(e); };
 const hkWaits = () => clubLinked() && !clubNationDue();   // the national hub with both jobs: the club's step is next (src/club-call.js)
-$('hk-play').addEventListener('click', hkHub(manageTeam));
-$('hk-squad').addEventListener('click', hkHub(() => hcSquadOpen('view')));
+barTap('hk-play', () => manageTeam());
+barTap('hk-squad', () => hcSquadOpen('view'));
 $('hk-table').addEventListener('click', hkHub(hcTableOpen));
 $('hk-skip').addEventListener('click', hkHub(() => { if (clubLinked()) hcClubMode = true; hcSkipOpen(); }));   // both jobs: the club's Skip Ahead, which runs both
 $('hk-back').addEventListener('click', hkHub(() => (clubLinked() ? clubHubOpen() : manageOpen('nation'))));   // back on Manage's choice, Coach a Nation in focus, as New's Back
@@ -1158,8 +1162,9 @@ function hzDragEnd() {                                 // the ghost away and not
   });
 }
 $('hz-auto').addEventListener('click', () => hzAuto());   // Pick For Me: held as the sheet comes up only by the screens' one hold (careerTapEarly, src/career-life.js), so a deliberate tap on it straight after Pick Team counts
-for (const id of ['hz-back', 'hz-home']) $(id).addEventListener('click', e => { if (!careerTapEarly(e, hkSheetAt)) hcHubBack(); });   // held as the sheet comes up: a double tap on a player's sheet's Back never takes the team sheet away too
-$('hz-squad').addEventListener('click', e => { if (careerTapEarly(e, hkSheetAt)) return; hzClear(); hcSquadOpen('view'); });
+$('hz-back').addEventListener('click', e => { if (!careerTapEarly(e, hkSheetAt)) hcHubBack(); });   // held as the sheet comes up: a double tap on a player's sheet's Back never takes the team sheet away too
+barTap('hz-home', () => hcHubBack());
+barTap('hz-squad', () => { hzClear(); hcSquadOpen('view'); });
 /* Play, Watch and Instant: locked (the Full Game's past year 1's Championship), the Unlock card, then on. */
 function hcGate(then) {
   if (hcOpen()) return true;

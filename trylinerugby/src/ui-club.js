@@ -199,7 +199,7 @@ function clubHubOpen(advanced = false) {
   clubWeekSweep();                                     // both jobs: a Test week's club game played since, by itself (Club 3, src/club-call.js)
   if (clubNationDue()) {                               // the nation's step first: its window's end on its own screen, else the hub with its Next
     if (headCoach.stage === 'done') { hcClubMode = false; hkEndAt = performance.now(); renderHcEnd(); careerShow('s-coach-end'); return; }
-    renderClubHub(); careerShow('s-club'); cbAt = performance.now();
+    clubHubShow();
     if (advanced === true) menuSound('message');
     return;
   }
@@ -212,7 +212,7 @@ function clubHubOpen(advanced = false) {
     return;
   }
   if (clubAskOpen()) { if (advanced === true) menuSound('message'); return; }   // a dilemma before the next game (src/ui-club-ask.js)
-  renderClubHub(); careerShow('s-club'); cbAt = performance.now();
+  clubHubShow();
   if (advanced === true) menuSound('message');
 }
 /* The Club page, first of the three along the foot (the owner, 26 Dec 2026: "Screen menu should have club, team, squad along the bottom to free up screen
@@ -286,16 +286,17 @@ function renderClubHub() {
   $('cb-line').textContent = line.map(t => t.replace(/ /g, '\u00a0')).join(' · '); $('cb-line').hidden = !line.length;   // each part whole on its line
   storeMark($('cb-play'), 'coach', storeClubFree());
   storeMark($('cb-skip'), 'coach', storeClubFree());
-  hzFitAll($('s-club'));
 }
+function clubHubShow() { renderClubHub(); careerShow('s-club'); hzFitAll($('s-club')); cbAt = performance.now(); }   // its words sized once it is up: a page not on the screen has no width
+if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => { if (!$('s-club').hidden) hzFitAll($('s-club')); });
 /* What comes next, said under the club's name: its own fixture, or with both jobs the nation's step where that is first (src/club-call.js). */
 function clubNextSay(job) {
   if (clubNationDue()) return T_('Next: {0}', sideName(hkMe(headCoach)) + ', ' + (headCoach.stage === 'squad' ? T_('Squad Day') : hcFix(headCoach)));
   return clubAhead(job) ? T_('Next: {0}', clubFix(job)) : '';
 }
 const CLUB_MORE = { 'cb-info':() => clubInfoOpen(), 'cb-uw':() => (headCoach ? hcHubOpen() : clubInfoOpen()), 'cb-jnat':() => hcHubOpen() };   // the tiles that are not the club's money or its running
-clubTap('cb-play', () => cbAt, () => clubNextGo());
-clubTap('cb-squad', () => cbAt, () => hcSquadOpen('view'));   // the club's, as the page is; the nation's are on its own page (the owner, 26 Dec 2026: with both jobs they opened the club's under the nation's name)
+barTap('cb-play', () => clubNextGo());
+barTap('cb-squad', () => hcSquadOpen('view'));   // the club's, as the page is; the nation's are on its own page (the owner, 26 Dec 2026: with both jobs they opened the club's under the nation's name)
 clubTap('cb-table', () => cbAt, () => hcTableOpen());
 clubTap('cb-history', () => cbAt, () => clubHistOpen(true));
 $('cb-card').addEventListener('click', clubDeskTap(() => cbAt));   // the money's and the running's tiles (drawn with the page)

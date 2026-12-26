@@ -37,7 +37,7 @@ function hqCard(hc, m, me) {
 /* The page: everyone's card, and the panel as it was. */
 function hqDraw(hc) {
   const me = hkMe(hc), by = [1, 2, 3, 4, 5, 6, 7].map(s => hc.pool.filter(m => m.pos === s).sort(cdBest)), n = hc.pool.length, ends = hcIsClub(hc) && clubHasMoney(hc) ? cdEnding(hc).length : 0;
-  const bids = hcIsClub(hc) && clubHasMoney(hc) ? clubBids(hc).length : 0; for (const [id, v] of [['hq-ndeals', ends], ['hq-nmarket', bids]]) { $(id).textContent = String(v || ''); $(id).hidden = !v; }   // how many contracts are ending, and how many bids wait
+  if (hcIsClub(hc) && clubHasMoney(hc)) for (const [id, l, v] of [['hq-deals', T_('Contracts'), ends], ['hq-market', T_('Transfers'), clubBids(hc).length]]) $(id).innerHTML = `<span>${l}</span>${v ? `<b class="mk-n">${v}</b>` : ''}`;   // how many contracts are ending, and how many bids wait
   const eb = $('hq-eyebrow'); eb.setAttribute('data-hfit', '11');   // one line: on two the cards had no room
   if (hcIsClub(hc)) eb.textContent = [...(clubLinked() ? [sideName(me)] : []), TN_(n, '{0} Player', '{0} Players'), ...(ends ? [TN_(ends, '{0} Ending', '{0} Ending##contracts')] : [])].join(' · ');   // whose: with both jobs the hub opens either
   const L = $('hq-cols'); if (L.style.setProperty) L.style.setProperty('--rows', Math.max(1, ...by.map(l => l.length)));
@@ -127,6 +127,7 @@ function hqNav(el, dx, dy, cands) {
 $('s-coach-squad').addEventListener('click', e => { if (hqBox && e.target && e.target.closest && !e.target.closest('#hq-side, button, .modal')) hqShut(); });   // a tap beside it
 $('hq-undo').addEventListener('click', e => { if (!careerTapEarly(e, hkSquadAt)) cdUndoGo(); });
 /* The two ways on from here, each on its own page and back here from it (src/ui-club-deals.js, src/ui-club-market.js), and the bar. */
-for (const [id, f] of [['hq-deals', () => { clubSquadUp = true; clubDealsOpen(); }], ['hq-market', () => { clubSquadUp = true; clubMarketOpen(); }], ['hq-home', () => hcHubBack()], ['hq-team', () => manageTeam()], ['hq-skip', () => { if (clubLinked()) hcClubMode = true; hcSkipOpen(); }]])
+for (const [id, f] of [['hq-deals', () => { clubSquadUp = true; clubDealsOpen(); }], ['hq-market', () => { clubSquadUp = true; clubMarketOpen(); }], ['hq-skip', () => { if (clubLinked()) hcClubMode = true; hcSkipOpen(); }]])
   $(id).addEventListener('click', e => { if (!careerTapEarly(e, hkSquadAt)) f(); });
+barTap('hq-home', () => hcHubBack()); barTap('hq-team', () => manageTeam());
 $('s-coach-squad').addEventListener('keydown', e => { if (e.repeat && (e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('button')) e.preventDefault(); });   // a key held down is one press, as on Contracts

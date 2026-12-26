@@ -704,13 +704,13 @@ await (async () => {
       ok(acts.map(a => a[0]).join() === 'hz-play,hz-watch,hz-sim,hz-kick' && acts.every(a => a[1] >= 44 && a[2]) && await page.evaluate(() => document.getElementById('hz-watch').getAttribute('aria-pressed')) === 'true', `${kind}: the team sheet's slider, on Watch, and Kick Off, each whole and 44px (${acts.map(a => a[1]).join('/')})`);
       const p = await page.evaluate(() => { const r = document.getElementById('hz-kick').getBoundingClientRect(); return { x:r.left + r.width/2, y:r.top + r.height/2 }; });
       await page.evaluate(() => window.__tryline.coach.sheetOpen()); await page.evaluate(() => document.getElementById('hz-acts').scrollIntoView({ block:'end' }));
-      const cols = (l, r, top) => page.evaluate(q => { const at = s => { const b = document.querySelector(s).getBoundingClientRect(); return [Math.round(b.left), Math.round(b.right)]; }; return [at(q[0])[0], ...at(q[1]), ...at(q[2])].join(' '); }, [l, r, top]), team = await cols('.hz-left', '.hz-right', '.hz-head .hk-headbtns');
+      const cols = (l, r, top) => page.evaluate(q => { const at = s => { const b = document.querySelector(s).getBoundingClientRect(); return [Math.round(b.left), Math.round(b.right)]; }; return [at(q[0])[0], ...at(q[1]), ...at(q[2])].join(' '); }, [l, r, top]), team = await cols('.hz-left', '.hz-right', '.hz-head .hz-view');
       await page.touchscreen.tap(p.x, p.y); await wait(60);
       ok(!(await state(page)).shown, `${kind}: a tap on Kick Off as the sheet comes up is held`);
       await wait(500); await page.touchscreen.tap(p.x, p.y); await wait(120);
       const s0 = await state(page);
       ok(s0.shown && s0.mode === 'stats', `${kind}: Kick Off opens the pitch from the stand`);
-      const match = await cols('.hw-left', '#hw-side', '.hw-btns'); ok(team === match, `${kind}: the team page and the match have the same columns, the buttons at the top over the right one (${team}${team === match ? '' : ', then ' + match})`);
+      const match = await cols('.hw-left', '#hw-side', '.hw-btns'); ok(team === match, `${kind}: the team page and the match have the same columns, what stands at the top over the right one (${team}${team === match ? '' : ', then ' + match})`);
       const q = await page.evaluate(() => { const r = document.getElementById('hw-tac').getBoundingClientRect(); return { x:r.left + r.width/2, y:r.top + r.height/2 }; });
       await page.touchscreen.tap(q.x, q.y); await wait(60);
       ok((await state(page)).mode === 'stats', `${kind}: a tap on Tactics as the screen comes up is held`);
