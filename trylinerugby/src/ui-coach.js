@@ -239,7 +239,7 @@ $('hk-reset').addEventListener('click', e => {          // a second tap ends the
   if (careerTapEarly(e, hkHubAt)) return;
   if (!hkResetArmed) { hkResetArmed = true; confirmArm(); $('hk-reset').textContent = T_('Tap Again to Start Fresh'); return; }
   if (confirmSoon()) return;
-  hkResetArmed = false; hcEnd(); goHome();
+  hkResetArmed = false; hcEnd(); manageOpen('nation');   // back where the job was picked, as the club's does: a club may still be yours there
 });
 
 /* ---------- Squad Day, and the squad ---------- */
@@ -1161,7 +1161,7 @@ $('hr-go').addEventListener('click', e => { if (careerTapEarly(e, hkResultAt)) r
 function renderHcEnd() {
   const hc = hcJob(), out = hcOutcome(hc), me = hkMe(hc);
   if (!out) return;
-  $('hv-shirt').innerHTML = `<span class="cr-shirt big">${jersey(me)}</span>`;
+  $('hv-shirt').innerHTML = trophyMarks([out.kind === 'champ' && out.won && 'league', out.triple && 'triple', out.kind === 'world' && out.won && 'world']) + `<span class="cr-shirt big">${jersey(me)}</span>`;   // as hcAdvance keeps them
   $('hv-eyebrow').textContent = sideName(me) + ' · ' + T_('Year {0}', hc.year);
   $('hv-title').textContent = hcResultWord(hc, out);
   $('hv-title').classList.toggle('gold', out.won || out.triple);

@@ -103,8 +103,8 @@ const flHeads = () => FL().cols.map(c => c.head).join();
   ok(H.tab() === 'team' && $('ts-name').textContent === 'My Team' && $('ts-shirt').hidden && $('b-my').getAttribute('aria-label') === 'Change My Profile', 'Team and Settings\' Team tab with no club: My Team, no shirt, Change to My Profile');
   $('b-my').click(); ok(shown() === 's-profile' && $('pf-team').textContent === 'Pick Your Club', 'which opens My Profile, Pick Your Club on its row');
   { const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8'), say = id => (new RegExp(`id="${id}"[^>]*>([^<]*)<`).exec(html) || [])[1];
-    ok(['pf-back', 'lk-back', 'cab-back'].every(id => say(id) === 'Back to Team'), `My Profile, the Locker and the Trophy Cabinet, each opened from the Team tab and going back to it: Back to Team, where it said Back to Menu (${['pf-back', 'lk-back', 'cab-back'].map(say).join(', ')})`); }
-  $('pf-back').click(); ok(shown() === 's-home' && H.step() === 'settings' && H.tab() === 'team', 'Back to Team: the Team tab again');
+    ok(['pf-back', 'lk-back', 'cab-back'].every(id => say(id) === 'Back to Settings'), `My Profile, the Locker and the Trophy Cabinet, each opened from the Team tab and going back to it: Back to Settings, where it said Back to Menu (${['pf-back', 'lk-back', 'cab-back'].map(say).join(', ')})`); }
+  $('pf-back').click(); ok(shown() === 's-home' && H.step() === 'settings' && H.tab() === 'team', 'Back to Settings: the Team tab again');
   $('my-box').click(); ok(H.step() === 'settings', 'the box with no club is not itself a button: pressing it leaves the tab as it was');
   D.goHome(); $('my-box').click(); ok(H.step() === null, 'and on the tiles does nothing (Pick Your Club inside it does)');
   // the Super Fan's purchase is a club choice
@@ -198,9 +198,9 @@ const flHeads = () => FL().cols.map(c => c.head).join();
   ok(!$('m-store').hidden && S.ui().feature === 'hard' && F.run().level === null && F.STEPS[F.run().step].id === 'level', 'Hard on the free tier: the Unlock card, nothing picked, the step waiting');
   ok($('st-back').textContent === 'Back to Difficulty', `the card's Back names the step it closes onto: Back to Difficulty (${$('st-back').textContent})`);
   S.close(); F.end(false); D.goHome(); $('b-set').click(); $('ts-tab-team').click(); $('b-import').click();
-  ok(!$('m-store').hidden && $('st-back').textContent === 'Back to Team', `Add Your Team's Unlock card from the Team tab: Back to Team (${$('st-back').textContent})`);
+  ok(!$('m-store').hidden && $('st-back').textContent === 'Back to Settings', `Add Your Team's Unlock card from the Team tab: Back to Settings (${$('st-back').textContent})`);
   S.close(); $('ts-tab-game').click(); document.querySelectorAll('.seg[data-key]').find(g => g.dataset.key === 'diff').children[3].click();
-  ok(!$('m-store').hidden && S.ui().feature === 'hard' && $('st-back').textContent === 'Back to Menu', `Hard's from the Game tab: Back to Menu, as Settings' was (${$('st-back').textContent})`);
+  ok(!$('m-store').hidden && S.ui().feature === 'hard' && $('st-back').textContent === 'Back to Settings', `Hard's from the Game tab: Back to Settings, where it lands (it said Back to Menu until 26 Dec 2026) (${$('st-back').textContent})`);
   S.close(); D.goHome(); F.open(); F.answer('adult'); S.setTier(null); F.answer('hard');
   ok(F.run().level === 'hard' && F.STEPS[F.run().step].id === 'club', 'Hard with the Full Game: picked');
   F.skip(); F.end(false); ok(st.diff === 2 && !st.kids, 'the setup ended on Hard');
@@ -237,7 +237,7 @@ const flHeads = () => FL().cols.map(c => c.head).join();
   fresh();
   // after the setup: Make Farnham My Team?, Change | Keep
   st.myClub = 'WIM'; D.goHome(); location.hash = '#club=FAR'; tidy.length = 0;
-  ok(L.boot().id === 'FAR' && L.card() && !$('m-link').hidden && $('ln-q').textContent === 'Make Farnham My Team?' && tidy.length === 1, 'a link to another club after the setup: Make Farnham My Team?, once');
+  ok(L.boot().id === 'FAR' && L.card() && !$('m-link').hidden && $('ln-q').textContent === 'Make Farnham My Team?' && $('ln-go').textContent === 'Change' && $('ln-keep').textContent === 'Keep' && tidy.length === 1, 'a link to another club after the setup: Make Farnham My Team?, Change | Keep, once');
   $('ln-keep').click(); ok(!L.card() && $('m-link').hidden && st.myClub === 'WIM', 'Keep: My Team as it was');
   const gap = D.CONFIRM.gap; D.CONFIRM.gap = 500;   // the game's own gap (the stand-in runs with none)
   location.hash = '#club=FAR'; L.boot(); $('ln-go').click();
@@ -245,7 +245,8 @@ const flHeads = () => FL().cols.map(c => c.head).join();
   D.CONFIRM.gap = gap; D.CONFIRM.at = 0; $('ln-go').click(); ok(!L.card() && st.myClub === 'FAR' && saved().settings.myClub === 'FAR' && $('my-name').textContent === 'Farnham', 'Change: Farnham is My Team, saved, on the home');
   location.hash = '#club=FAR'; L.boot(); ok(!L.card(), 'a link to My Team\'s own club asks nothing');
   st.myClub = null; D.goHome(); location.hash = '#club=bath'; L.boot();
-  ok(L.card() && $('ln-q').textContent === 'Make Bath My Team?', 'with no club yet: the same question'); L.close(false);
+  ok(L.card() && $('ln-q').textContent === 'Make Bath My Team?' && $('ln-go').textContent === 'Make This My Team' && $('ln-keep').textContent === 'Not Now', 'with no club yet: the same question, nothing to change or keep (' + $('ln-go').textContent + ' | ' + $('ln-keep').textContent + ')'); L.close(false);
+  st.myClubLegacy = true; D.goHome(); location.hash = '#club=bath'; L.boot(); ok(H.myClub().id === 'FAR' && L.card() && $('ln-go').textContent === 'Change' && $('ln-keep').textContent === 'Keep', `a save from before 1.10, whose club is Farnham though none was picked: Change | Keep (${$('ln-go').textContent} | ${$('ln-keep').textContent})`); L.close(false); st.myClubLegacy = false;
   location.hash = '#club=nowhere'; tidy.length = 0; ok(L.boot() === null && !L.card() && tidy.length === 1, 'an unknown club: ignored, the hash taken off all the same');
   location.hash = '#top'; tidy.length = 0; ok(L.boot() === null && !tidy.length, 'any other hash: left alone');
   location.hash = '#x=1&club=FAR'; ok(L.read().id === 'FAR', 'the club among other parts of a hash');

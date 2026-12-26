@@ -11,6 +11,8 @@
 //   --compare a.json b.json   two dumps, every difference printed. Exits 1 if there is one
 //   --game <folder>           another copy of the game (its index.html), such as the last release: one with no languages runs in English
 //   --jobs 6                  pages at once      --list   the scenes' names      --all   every place a fault shows, not only the first
+//   --fit                     English alone, and one question of every moment: is each main button (the yellow one) on the screen as its page opens?
+//                             (tools/short-phones.mjs asks it of the menus at Safari's sizes)
 // Exits 1 if a scene does not stage, a fault is found, a word was never translated, or two dumps differ.
 // The English proof:  --lang en --game <the last release> --dump a.json, then --lang en --dump b.json, then --compare a.json b.json
 // Not part of tools/check.mjs: it needs Playwright and a Chromium (npm i -g playwright && npx playwright install chromium), and says so and
@@ -230,6 +232,11 @@ function pageHelpers(T, env) {
     for (const a of document.getAnimations()) { try { const t = a.effect && a.effect.getComputedTiming(); if (t && Number.isFinite(t.endTime)) a.finish(); else a.cancel(); } catch (e) { /* it went with its element */ } }
   };
   /* A moment: the last frame drawn again, everything at rest, what must be showing showing, then measured (pageMeasure) and, for --shots, photographed. */
+  /* The main buttons under the edge of a page nobody has scrolled: each by its id or its words, and how far under. */
+  const lowButtons = () => [...document.querySelectorAll('.btn.primary')].filter(b => b.checkVisibility() && b.getBoundingClientRect().height > 0 && !b.closest('[data-scroll]')).map(b => {
+    let p = b.parentElement; while (p && !(p.scrollHeight > p.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(p).overflowY))) p = p.parentElement;
+    return [b.id || b.textContent.trim().slice(0, 24), p && p.scrollTop > 0 ? 0 : Math.round(b.getBoundingClientRect().bottom - innerHeight)];
+  }).filter(([, by]) => by > 1);
   const cap = H.cap = async (name, want, drawn, unlike) => {    // drawn: the frame on the screen is the one to take; unlike: see newFaults
     for (const id of [].concat(want || [])) must(id);
     if (env.only && !env.only(name)) return;
@@ -238,7 +245,7 @@ function pageHelpers(T, env) {
     if (!drawn) { turn.said.mark = turn.said.length; if (T.M) T.behind.frameDraw(0.0001, false); }
     still(); await document.fonts.ready; await turn.real(0); still();
     for (const id of [].concat(want || [])) must(id);
-    shots.push({ name, ...pageMeasure(), ...(unlike ? { unlike:[].concat(unlike).map(id => '#' + id) } : null) });
+    shots.push({ name, ...(env.fit ? { low:lowButtons() } : null), ...pageMeasure(), ...(unlike ? { unlike:[].concat(unlike).map(id => '#' + id) } : null) });
     if (env.shots) await window.__shot(name);
     turn.seed(luck);
   };
@@ -1065,7 +1072,7 @@ function pageScenes(T, H) {
     },
     'career-end': async () => {
       let cr; for (const p of [1, 2, 3, 6]) { cr = mk(); cr.year = 2; finish(cr, p); C.open(); await cap('league-' + p, 's-career-end'); }
-      click('ce-new'); await cap('start-new', 'ce-new');
+      cr = mk(); finish(cr, 2); T.store.setTier('free'); C.open(); click('ce-new'); await cap('start-new', 'ce-new'); T.store.setTier('full');   // a free first season's end, the one screen with Start New Career on it since 26 Dec 2026
       cr = euro(); crCup(cr, 20, 10); crCup(cr, 20, 10); C.open(); await cap('euro-won', 's-career-end'); cr = euro({ cat:'women' }); crCup(cr, 20, 10); crCup(cr, 10, 20); C.open(); await cap('euro-lost', 's-career-end');
       cr = mk(); cr.year = 3; skills(cr, 82); finish(cr, 2); C.open(); await cap('called-up', 's-career-end'); cr = mk({ cat:'women' }); cr.year = 3; skills(cr, 82); finish(cr, 2); C.open(); await cap('called-up-women', 's-career-end');
       cr = mk(); cr.year = 3; skills(cr, 82); finish(cr, 2); C.advance('WAL'); const T6 = cr.season.teams, at = id => T6.findIndex(t => t.id === id); finishOrder(cr, [at('FRA'), 0, at('IRE'), at('ENG'), at('SCO'), at('ITA')]); C.open(); await cap('triple-crown', 's-career-end');
@@ -1357,6 +1364,13 @@ function boothLines(dir) {
   return [...pack, ...booth, ...own].filter((l, i, A) => A.findIndex(o => o[0] === l[0] && o[1] === l[1]) === i);   // a line in both the pack and the booth, once
 }
 
+/* --fit: the main buttons a page may have under its edge, and where. */
+const FIT_OK = [
+  ['bd-save', /./],                                          // Create Team is one long page, Save at its foot
+  ['cw-go', / club\/own/],                                   // and so is Create Your Own Club
+  ['j-go', / two-join\//],                                   // the join screen has no way in since 2026-11-09, kept with the mode
+  ['im-go', /^568x320 import\//],                            // Add Your Team's twenty-four colours, 44px each, on the narrowest phone
+];
 async function main() {
   if (flag('compare')) { const i = argv.indexOf('--compare'); process.exit(compare(argv[i + 1], argv[i + 2])); }
   const only = list(value('only', '')), names = Object.keys(pageScenes());
@@ -1396,7 +1410,7 @@ async function main() {
         const H = pageHelpers(T, env); H.booth = env.booth; T.debug.setDev('touch'); T.debug.goHome(); window.__turn.tick(); window.__turn.seed(99); window.__turn.said.length = window.__turn.said.cover = 0; let error = '';
         try { await pageScenes(T, H)[scene](); } catch (e) { error = e && e.message ? e.message + ' ' + String(e.stack || '').split('\n').filter(l => /eval|<anonymous>/.test(l)).slice(0, 3).map(l => (/:(\d+):\d+\)?$/.exec(l) || [])[1]).join(',') : String(e); }
         return { error, taken:H.taken };
-      }, { code, scene, lang, env:{ shots:!!shots, results, booth }, moments:whole ? [] : moments }), new Promise((_, no) => setTimeout(() => no(Error('it took over four minutes')), 240000))]);
+      }, { code, scene, lang, env:{ shots:!!shots, results, booth, fit:flag('fit') }, moments:whole ? [] : moments }), new Promise((_, no) => setTimeout(() => no(Error('it took over four minutes')), 240000))]);
       for (const m of out.taken || []) taken[`${w}x${h} ${lang} ${scene}/${m.name}`] = m;
       if (out.error) fails.push(`${where}, after ${(out.taken || []).length ? out.taken[out.taken.length - 1].name : 'no moment'}: ${out.error}`); else if (!(out.taken || []).length && whole) fails.push(`${where}: it took no moment`);
       for (const e of errors) fails.push(`${where}: an error in the page: ${e}`);
@@ -1411,7 +1425,7 @@ async function main() {
     }));
   }
 
-  let langs = list(value('lang', 'all')), allow = [], bad = 0;
+  let langs = list(value('lang', flag('fit') ? 'en' : 'all')), allow = [], bad = 0;
   try {
     const probe = await browser.newPage(); await probe.addInitScript(pageSetup, { save:SAVE, seed:1 }); await probe.goto(base, { waitUntil:'load' });
     const has = await probe.evaluate(async () => { await window.__turn.ready(); const L = window.__tryline && window.__tryline.lang; return L ? L.LANGS.map(l => l[0]) : null; });
@@ -1422,6 +1436,12 @@ async function main() {
     for (const size of sizes) for (const lang of langs) { const t = Date.now(); await walk(lang, size); console.log(`${size.join('x')} ${lang}: ${Object.keys(taken).filter(k => k.startsWith(`${size.join('x')} ${lang} `)).length} moments in ${wanted.length} scenes, ${Math.round((Date.now() - t)/1000)}s`); }
   } finally { await browser.close(); server.close(); }
 
+  if (flag('fit')) {
+    const low = {}; for (const [key, m] of Object.entries(taken)) for (const [id, by] of m.low || []) { const [size, , ...at] = key.split(' '); if (!FIT_OK.some(([b, where]) => b === id && where.test(`${size} ${at.join(' ')}`))) (low[`${size} ${id}`] ||= []).push([by, at.join(' ')]); }
+    for (const f of fails) console.log('FAIL ' + f); for (const [k, L] of Object.entries(low)) { L.sort((a, b) => b[0] - a[0]); console.log(`FAIL ${k}: ${L[0][0]}px under the edge at ${L[0][1]}${L.length > 1 ? `, and ${L.length - 1} more` : ''}`); }
+    const n = fails.length + Object.keys(low).length; console.log(`${wanted.length} scenes, ${Object.keys(taken).length} moments at ${sizes.map(q => q.join('x')).join(', ')}: ${n ? n + ' main buttons under the edge or scenes not staged' : 'every main button on the screen as its page opens'}, ${Math.round((Date.now() - began)/1000)}s`);
+    return n ? 1 : 0;
+  }
   // the faults, each told once: the first place it shows, and how many more
   const told = new Map(), tell = (key, line, at) => { const t = told.get(key); if (t) t.at.push(at); else told.set(key, { line, at:[at] }); };
   // a name as it is written or in capitals; a code in capitals only, so Not or All in a line is never taken for one

@@ -13,6 +13,7 @@ const data = fs.readFileSync(new URL('data.js', root), 'utf8');
 run(data.match(/^const staminaOf .*\nconst abilityOf .*$/m)[0]);   // data.js's ability readers, which cleanTeam and cleanSide call
 run('const KITS = { on:true };\n' + fs.readFileSync(new URL('kit-design.js', root), 'utf8'));   // the kit designs (1.8): cleanTeam and cleanSide keep a side's design and third colour through kitClean
 run('const TEAM_LISTS=[];\n' + data.match(/^const POOL_OLD [\s\S]*?\n}$/m)[0] + '\n' + data.match(/^const TEAM_CATS .*\nconst catOf .*$/m)[0]);   // and its list keys and categories, which cleanSettings and cleanSide read
+run(fs.readFileSync(new URL('goal-kicks.js', root), 'utf8').match(/^const metresMade = .*$/m)[0]);   // the metres a card shows, which recordChampResult keeps
 let checks=0;
 const ok=(expr,msg)=>{assert.ok(run(expr),msg);checks++;};
 run(`newChamp(NATIONS[0],NATIONS.slice(1)); const initialId=champ.id; const detail={conv:{att:2,made:1},pen:{att:1,made:1},dg:{att:1,made:0},tk:{att:9,made:7},duelN:{att:3,won:2},gain:123.7};`);

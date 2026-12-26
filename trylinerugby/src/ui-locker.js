@@ -96,7 +96,7 @@ function renderLocker(news) {
     const kind = lockerTab === 1 ? 'ball' : 'boots', list = kind === 'ball' ? LOCKER_BALLS : LOCKER_BOOTS;
     body.innerHTML = list.map(it => {
       const has = lockerHas(kind, it.id), on = locker[kind] === it.id, src = lockerSource(kind, it.id);
-      const why = !has && src ? `<span class="lk-why">${lockerPip(src.tier, true)}${T_(src.feat.name)}</span>` : '';
+      const why = !has && src ? `<span class="lk-why"><span class="lk-tier">${[1, 2, 3].slice(0, src.tier).map(k => lockerPip(k, true)).join('')}</span>${T_(src.feat.name)}</span>` : '';   // the pips the feat's own tile must have: one for Bronze, two for Silver, never its colour alone
       const label = T_(it.name) + (has ? '' : ', ' + T_('locked, {0} {1}##a feat, its medal', T_(src.feat.name), T_(LOCKER_MEDALS[src.tier - 1])));
       return `<button class="btn lk-item${has ? '' : ' lk-off'}" data-kind="${kind}" data-id="${it.id}" aria-pressed="${on}" aria-label="${label}"${has ? '' : ' disabled'}>
         ${lockerSwatch(kind, it)}<span class="lk-iname">${T_(it.name)}</span>${why}</button>`;
@@ -106,7 +106,7 @@ function renderLocker(news) {
     const g = lockerGolds();                                 // the nth Gold, the nth side of each list (ten men's, five women's)
     const tile = (t, i) => i < g
       ? `<div class="lk-leg" data-legend="1" role="group" aria-label="${esc(legendName(t))}, ${T_('Overall {0}', overallOf(t))}">${jersey(t).replace(/<\/span>$/, `<span class="ovr">${overallOf(t)}</span></span>`)}<span class="lk-nat">${esc(T_(t.nation))}</span><span class="lk-yrow"><b class="lk-yr">${t.year}</b>${ratedStars(t)}</span></div>`
-      : `<div class="lk-leg lk-off" role="group" aria-label="${TN_(i + 1, 'Locked, {0} Gold Medal', 'Locked, {0} Gold Medals')}"><span class="lk-padlock">${LOCKER_LOCK}</span><span class="lk-need">${lockerPip(3, true)}${i + 1}</span></div>`;
+      : `<div class="lk-leg lk-off" role="group" aria-label="${TN_(i + 1, 'Locked, {0} Gold Medal', 'Locked, {0} Gold Medals')}"><span class="lk-padlock">${LOCKER_LOCK}</span><span class="lk-need">${lockerPip(3, true)}${i + 1} ${T_(LOCKER_MEDALS[2])}</span></div>`;
     body.innerHTML = ['men', 'women'].map(cat => `<p class="lbl">${cat === 'men' ? T_('Men') : T_('Women')}</p><div class="lk-legrow">${lockerList(cat).map(tile).join('')}</div>`).join('');
     for (const el of body.querySelectorAll('[data-legend]')) storeMark(el, 'legends');   // won on any tier, played with the Full Game: the lock the team screen shows (src/ui-store.js)
   }

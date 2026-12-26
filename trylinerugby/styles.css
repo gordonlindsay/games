@@ -78,6 +78,8 @@ h2.title{margin:0;font:900 clamp(34px,8vw,52px)/.9 var(--display);text-transform
 .seg button{appearance:none;border:0;background:transparent;min-height:44px;padding:0 6px;font-weight:700;color:var(--chalk-dim);cursor:pointer}
 .seg button+button{border-left:1.5px solid var(--rule-hi)}
 .seg button[aria-pressed="true"]{background:var(--chalk);color:var(--night)}
+.seg:not(.bd-design) button:is(:focus-visible,.padfocus){outline-offset:-4px}   /* a ring stays inside its segment: the strip clips anything outside it, and only a sliver of it showed */
+.seg:not(.bd-design) button:is([aria-pressed="true"],[aria-selected="true"]):is(:focus-visible,.padfocus){outline-color:var(--night)!important}   /* on the chalk of the one picked, in the night's ink: chalk on chalk was no ring at all */
 .resume-note{margin:0;font-size:13px;color:var(--chalk-dim);text-align:center}
 @media (orientation:landscape) and (max-height:560px){
   /* a phone held sideways: every screen closer to the edges */
@@ -1442,6 +1444,7 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
 .lang-why{margin:0;font-size:13px;line-height:1.3;color:var(--chalk-dim)}
 #b-lang{display:flex;align-items:center;justify-content:center;gap:8px}
 .lang-list .btn[aria-pressed="true"]{background:var(--chalk);color:var(--night);border-color:var(--chalk)}
+.lang-list .btn[aria-pressed="true"] .jw{filter:drop-shadow(0 0 1px var(--night)) drop-shadow(0 0 1px var(--night))}   /* a white shirt on the chalk, England's among them: an edge round it */
 #m-lang:has(.padfocus) .btn:focus-visible:not(.padfocus){outline:none}   /* a controller's ring is the one outline */
 @media (orientation:landscape) and (max-height:420px){   /* a phone held sideways: three rows of 44px shirts, the heading smaller, so the card fits 568x320 with no scroll */
   #m-lang{padding-block:8px}
@@ -1553,7 +1556,7 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
 .lk-item.lk-off svg{opacity:.3}
 .lk-item.lk-off .lk-iname{color:var(--chalk-dim)}
 .lk-why{display:flex;align-items:center;gap:4px;font-size:11px;line-height:1.1;color:var(--chalk-dim);white-space:nowrap}
-.lk-why .lk-pip{position:absolute;top:6px;left:6px;width:10px;height:10px;border-width:1.5px}   /* the medal's colour in the tile's corner, so its name has the whole width (Sharpshooter, On Fire Twice) */
+.lk-tier{position:absolute;top:6px;left:6px;display:flex;gap:2px}.lk-why .lk-pip{width:10px;height:10px;border-width:1.5px}   /* the medal's colour in the tile's corner, so its name has the whole width (Sharpshooter, On Fire Twice) */
 /* Legends: men's then women's, five a row; a locked side is a padlock and the Gold count it needs */
 .lk-t3 .lbl{display:block;margin:0 0 4px}
 .lk-legrow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
@@ -1574,16 +1577,17 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
 @media (orientation:landscape) and (max-height:560px){
   #s-locker .lk-wrap{max-width:900px;min-height:100%;grid-template-columns:minmax(124px,150px) minmax(0,1fr);grid-template-areas:"head body" "tabs body" "back body";grid-template-rows:auto 1fr auto;gap:10px 14px}
   #s-locker h2.title{font-size:40px}
+  #s-locker .btn.lk-back{padding-inline:4px}   /* Back to Settings on one line in the narrow column */
   .lk-tabs{grid-auto-flow:row;align-self:start}
   .lk-tabs button+button{border-left:0;border-top:1.5px solid var(--rule-hi)}
   .lk-body{align-self:center}
-  .lk-body.lk-t4{align-self:start;max-height:calc(100dvh - 24px);overflow-y:auto}   /* the 23 achievements scroll beside the tabs, so the tabs and Back to Team stay on the screen */
+  .lk-body.lk-t4{align-self:start;max-height:calc(100dvh - 24px);overflow-y:auto}   /* the 23 achievements scroll beside the tabs, so the tabs and Back to Settings stay on the screen */
   .lk-tally{gap:10px}
 }
 @media (orientation:landscape) and (max-width:620px){
   #s-locker .lk-wrap{grid-template-columns:124px minmax(0,1fr)}   /* the smallest phone: the tabs give the tiles their room */
   .lk-leg{padding-inline:0}
-  #s-locker .btn.lk-back{padding-inline:4px}
+  #s-locker .btn.lk-back{font-size:13px}
   .lk-why{padding-inline:2px;white-space:normal}   /* On Fire Twice takes two lines */
   #seven-detail .cr-traits{grid-template-columns:repeat(2,minmax(0,1fr))}   /* Safe Hands in half a small phone */
 }
@@ -1601,6 +1605,12 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
   .lk-pip{width:12px;height:12px}
   .lk-n{font-size:14px}
 }
+@media (orientation:landscape) and (max-height:350px){   /* Safari's 340 and 320 tall: the five tabs and Back in view with no scroll. The tally gives up its line (each medal has its pips on Medals) and the title its size */
+  #s-locker .lk-wrap{gap:6px 12px}
+  #s-locker .lk-tally{display:none}
+  #s-locker h2.title{font-size:24px;line-height:1}
+}
+@media (orientation:landscape) and (max-height:330px){#s-locker{padding-block:calc(env(safe-area-inset-top,0px) + 8px) calc(env(safe-area-inset-bottom,0px) + 8px)}#s-locker .lk-body.lk-t4{max-height:calc(100dvh - 16px)}#s-locker .lk-t0{gap:5px 6px}#s-locker .lk-feat{padding:3px 4px}}
 /* the full-time card: a row for each medal won (the medal in its colour, the feat, what it unlocked), then the new Legends. On a phone
    held sideways the card widens and they stand beside the score and the stats, so Continue stays on the screen: the left column is
    never under 350px, so the stats' key stays on one line as on the card without them, and they span exactly the rows shown above
@@ -1670,6 +1680,7 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
 .ck{display:inline-flex;align-items:baseline;gap:5px;white-space:nowrap}
 .ck[data-won]{color:var(--kc)}
 .cup-trophy{display:inline-block;flex:none;width:40px;height:40px;background:linear-gradient(150deg,var(--kc-hi),var(--kc) 55%,var(--kc-lo));-webkit-mask:var(--trophy) center/contain no-repeat;mask:var(--trophy) center/contain no-repeat}   /* its kind's trophy (data-kind), in its kind's metal */
+:is(#ce-shirt,#cv-shirt,#hv-shirt){display:flex;align-items:center;gap:12px}:is(#ce-shirt,#cv-shirt,#hv-shirt) .cup-trophy{width:56px;height:56px}   /* what was won, beside the shirt as a season ends: My Player's, a club's, a nation's */
 .cup-offer .btn.primary{display:flex;align-items:center;justify-content:center;gap:12px}
 .cup-offer .cup-trophy{width:28px;height:28px;background:var(--flood-ink)}
 .cup-hub{max-width:900px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 24px;align-items:start}
@@ -2022,8 +2033,6 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
 .hp-settings .set-sound,.hp-settings .set-commentary,.hp-settings .set-hints,.hp-settings .set-lang{grid-column:span 4}
 .hp-settings .set-diff{grid-column:1/-1}
 .hp-settings.settings{flex:0 1 auto;margin-block:auto}
-.hp-settings .seg button:focus-visible,.hp-settings .seg button.padfocus{outline-offset:-4px}   /* inside its segment, which clips anything outside it: the keyboard's focus and a controller's ring alike (the ring's top and bottom were cut off) */
-.hp-settings .seg button[aria-pressed="true"]:focus-visible,.hp-settings .seg button[aria-pressed="true"].padfocus{outline-color:var(--night)!important}   /* on the chalk of the one pressed, in the night's ink: chalk on chalk was no ring at all */
 body.dev-pad #hp-settings button:focus-visible:not(.padfocus),#hp-settings:has(.padfocus) button:focus-visible:not(.padfocus){outline:none}   /* a controller's ring is the one outline, as on the grown-up check (#m-gate): the DOM focus a controller leaves where Settings opened (Kids, say) would read as a second */
 .hp-settings.grown .set-sound,.hp-settings.grown .set-commentary,.hp-settings.grown .set-hints,.hp-settings #b-grown{grid-column:span 3}
 .hp-settings #b-grown{align-self:end;min-height:47px;padding-inline:8px;white-space:nowrap}
@@ -2324,6 +2333,7 @@ summary::-webkit-details-marker{display:none}
 @media (max-width:700px){.ctl-j{min-height:24px;padding:2px 7px;font-size:13px}.ctl-js.x{left:calc(var(--s)*158px + 4px)}.ctl-js.x.run{left:calc(var(--s)*96px)}}   /* up to 700 wide: Pass's five jobs and Kick's clear the stick's */
 @media (max-width:600px){.ctl-js.x.run{left:4px;transform:none}.run .ctl-j{padding-left:5px;padding-right:5px}body.desk .ctl{min-height:164px}.ctl-js.x.moves{column-gap:4px;left:calc(var(--s)*158px + 1px)}html[lang=ja] .run small{display:none}.moves .ctl-j{padding-left:5px;padding-right:5px}.ctl-up{grid-area:auto;align-self:start;position:absolute;left:calc(var(--s)*-158px + 6px);top:0;max-width:calc(var(--s)*158px - 12px)}}   /* 568 wide (it scrolls anyway): Run clear of Push, and which way is up over the ring, where the longest language has no room beside Kick's jobs */
 @media (max-width:420px){#s-help .scoring{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (orientation:landscape) and (max-height:350px){#s-help{padding-block:calc(env(safe-area-inset-top,0px) + 8px) calc(env(safe-area-inset-bottom,0px) + 8px)}#s-help .wrap{gap:6px}#s-help h2.title{font-size:26px}}   /* Safari's short phones (26 Dec 2026) */
 /* The profile (src/profile.js). The first launch's setup, a step a screen: Back (none on the first step, its slot kept) at the top left, Skip at the
    top right, the step's name as the title with a bar a step over it; Age Group as three big cards, each a picture on its own
    colour, a big word and, for an age group, its ages; Club the team screen (.pk-setup) and Your Look New Player's builder (.ck-setup), with
@@ -2793,7 +2803,7 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
  #home-audio .pz-switch[aria-pressed="true"] span:before{transform:translateX(12px)}
 }
 #hp-settings .set-age,#hp-settings .set-cam,#hp-settings .ver{display:none}
-#hp-settings.settings{background:transparent;border:none;gap:clamp(12px,5vh,30px) 20px;align-content:center;padding:0 3vw}
+#hp-settings.settings{background:transparent;border:none;border-radius:0;gap:clamp(12px,5vh,30px) 20px;align-content:center;padding:0 3vw}   /* no box drawn, so no rounded corner: on a phone 340 or 320 high the panel scrolls, and its corner cut the D of Difficulty (26 Dec 2026) */
 #hp-settings .set-diff{grid-column:1/-1}
 #hp-settings .set-half{grid-row:2;grid-column:1/9}
 #hp-settings .set-lang{grid-row:2;grid-column:9/-1}
@@ -2802,6 +2812,7 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 #hp-settings .seg,#ts-tabs,#t-cat{background:#0b211b;border:1px solid #38594c;border-radius:9px}
 :is(#hp-settings,#ts-tabs,#t-cat) .seg button,#ts-tabs button,#t-cat button{border:0;font-size:15px;color:#b5cbc1}
 :is(#hp-settings) .seg button[aria-pressed=true],#ts-tabs button[aria-selected=true],#t-cat button[aria-pressed=true]{background:#295744;color:#fff;border-radius:7px;box-shadow:inset 0 -3px #8fe2b6}
+:is(#hp-settings) .seg button[aria-pressed=true]:is(:focus-visible,.padfocus),#ts-tabs button[aria-selected=true]:is(:focus-visible,.padfocus),#t-cat button[aria-pressed=true]:is(:focus-visible,.padfocus){outline-color:var(--chalk)!important}   /* these are green, not chalk: the night's ink was lost on them */
 #s-teams.simple .pk-ctx,.simple .pk-fav span,.simple .pk-step,.simple .pk-league,.simple .pk-rate,.simple:not(.compare) :is(.tstars,.pk-stats){display:none!important}
 #s-teams.simple .pk-side{background:#122e25;border:1px solid #365a49;box-shadow:none;padding:6px 14px;gap:2px}
 #s-teams.simple .pk-card{background:none;border:none;box-shadow:none;padding:6px 12px}
@@ -3258,7 +3269,7 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
 #s-club .hk-stat{padding:5px 4px}
 #s-club .hk-stat .lbl{letter-spacing:.02em!important}
 .tbl tr.down td:first-child{box-shadow:inset 4px 0 0 var(--alert)}
-.cb-tbl{max-height:calc(12 * 34px + 40px);overflow-y:auto}   /* about 12 rows in view: a 16-club league scrolls inside its box */
+.cb-tbl{max-height:calc(12 * 39px + 40px);overflow-y:auto}   /* 12 rows in view, a whole 12-club league (it cut the last at 34 a row on a tablet and a laptop): a 16-club league scrolls inside its box */
 #s-club-end .chase.warn,#s-club-end #cv-line.warn{color:var(--alert)}
 .ci-lists{grid-template-columns:repeat(3,minmax(0,1fr))}
 .hy-list ul.ci-rows{display:flex;flex-direction:column}   /* one row a line, at every height (the close season's two-a-row is for its names) */
@@ -3279,6 +3290,7 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
   #s-club .cr-card{gap:8px}
   .cb-tbl{max-height:calc(7 * 30px + 34px)}
   .ci-hist{max-height:calc(6 * 24px)}
+  .ci-lists > :nth-child(2) .ci-hist{max-height:max(144px,calc(100dvh - 140px))}   /* Seasons has its column to itself: the room there is, or the fifth season's place was cut off with half the page empty */
 }
 @media (max-width:620px){
   .cn-top{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -3340,9 +3352,10 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
 /* ===== Club 4 (src/club-money.js, src/ui-club.js): the club's money ===== */
 /* What the club runs, a tile each under the target and the mood (or under the club's card with both jobs, or across the close season): its word over
    how it stands, and the arrow on the right. Five of them leave the last a row to itself. */
+#cb-line{text-wrap:wrap}   /* balanced, it broke between Lost and 2 with a round off after it */
 .cb-desk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .cb-desk > :last-child:nth-child(odd){grid-column:1 / -1}
-.hk-target.cb-tile{display:grid;grid-template-columns:auto auto minmax(0,1fr);align-content:center;gap:1px 6px;width:100%;min-height:46px;padding:4px 10px;font:inherit;color:inherit;text-align:left;cursor:pointer;border:1px solid var(--rule)}
+.hk-target.cb-tile{display:grid;grid-template-columns:auto auto minmax(9px,1fr);align-content:center;gap:1px 6px;width:100%;min-height:46px;padding:4px 10px;font:inherit;color:inherit;text-align:left;cursor:pointer;border:1px solid var(--rule)}
 .cb-tile .lbl{grid-area:1 / 1 / 2 / 4;min-width:0;margin-right:14px;overflow:hidden;white-space:nowrap}
 .cb-tile b{grid-row:2;min-width:0;white-space:nowrap}
 .cb-tile b:last-child{grid-column:1 / 4;margin-right:14px}   /* nothing beside it: the tile's width, less the arrow's, so its words are fitted inside the tile and never run out of it */
@@ -3457,8 +3470,9 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
 }
 @media (orientation:landscape) and (max-width:700px){
   .cm-close.hy-list{padding-inline:5px}
-  .cm-close .cb-desk{grid-template-columns:minmax(0,.95fr) minmax(0,.9fr) minmax(0,1.3fr) minmax(0,1fr) minmax(0,1.25fr)}
-  .cm-close .hk-target.cb-tile{padding:3px 6px}
+  .cm-close .cb-desk{grid-template-columns:minmax(0,1.16fr) minmax(0,.86fr) minmax(0,1.16fr) minmax(0,.95fr) minmax(0,1.27fr)}
+  :root:lang(ja) .cm-close .cb-desk{grid-template-columns:minmax(0,1.12fr) minmax(0,.77fr) minmax(0,1.32fr) minmax(0,.86fr) minmax(0,1.02fr)}   /* Japanese: Transfers wider, from Contracts, Sponsors and Staff & Ground, or オファー2件 (2 Bids) ran 5px past it at 568x320 (26 Dec 2026) */
+  .cm-close .hk-target.cb-tile{grid-template-columns:auto auto minmax(0,1fr);padding:3px 6px}   /* no arrow to keep clear of */
   .cm-close .cb-tile::after{display:none}
   .cm-close .cb-tile .lbl{margin-right:0;letter-spacing:.02em}
   .cm-close .cb-tile b:last-child{margin-right:0}
@@ -3485,37 +3499,70 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
   .cm-close .cb-tile .cb-moved{font-size:12px}
   .hy-nat .btn{min-height:44px;padding-block:6px}
   #hy-go .hsub{display:inline-block;margin:0 0 0 8px;vertical-align:middle;letter-spacing:0;text-transform:none;white-space:nowrap}   /* who leaves, beside Start Season: the button stays on the screen */
-  #s-club-end .cr-tiles{grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:6px}
-  #s-club-end .title{font-size:34px}
-  #s-club-end .wrap{gap:8px}
-  #s-club-end .cr-end{gap:6px}
-  #s-club-end .hv-press{font-size:13px;line-height:1.2}
+  :is(#s-club-end,#s-coach-end,#s-career-end) .cr-tiles{grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:6px}
+  :is(#s-club-end,#s-coach-end,#s-career-end) .title{font-size:34px}
+  :is(#s-club-end,#s-coach-end,#s-career-end) .wrap{gap:8px}
+  :is(#s-club-end,#s-coach-end,#s-career-end) .cr-end{gap:6px}
+  :is(#s-club-end,#s-coach-end,#s-career-end) .hv-press{font-size:13px;line-height:1.2}
 }
-/* The season's end on a phone on its side: Back to Manage and Table under Continue with no scroll, 62px down at 844x390 (the owner's test, 25 Dec 2026). */
+/* The season's end on a phone on its side: Back to Manage and Table under Continue with no scroll, 62px down at 844x390 (the owner's test, 25 Dec 2026).
+   A club's, then a nation's and My Player's too: Continue was under the edge at 320 tall (played through, 26 Dec 2026). */
 @media (orientation:landscape) and (max-height:560px){
-  #s-club-end .wrap{gap:10px}
-  #s-club-end .title{font-size:36px}
-  #s-club-end .cr-end{gap:8px}
-  #s-club-end .cr-tile{gap:3px;padding:8px 12px}
-  #s-club-end .cr-tile b{font-size:26px}
-  #s-club-end #cv-go{padding-block:8px}
+  :is(#s-club-end,#s-coach-end,#s-career-end) .wrap{gap:10px}
+  :is(#s-club-end,#s-coach-end,#s-career-end) .title{font-size:36px}
+  :is(#s-club-end,#s-coach-end,#s-career-end) .cr-end{gap:8px}
+  :is(#s-club-end,#s-coach-end,#s-career-end) .cr-tile{gap:3px;padding:8px 12px}
+  :is(#s-club-end,#s-coach-end,#s-career-end) .cr-tile b{font-size:26px}
+  :is(#s-club-end,#s-coach-end,#s-career-end) :is(#cv-go,#hv-go,#ce-go){padding-block:8px}
 }
 @media (orientation:landscape) and (max-height:380px){
-  #s-club-end .cr-tiles{grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:6px}
-  #s-club-end .wrap{gap:8px}
-  #s-club-end .cr-end{gap:6px}
+  :is(#s-club-end,#s-coach-end,#s-career-end) .cr-tiles{grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:6px}
+  :is(#s-club-end,#s-coach-end,#s-career-end) .wrap{gap:8px}
+  :is(#s-club-end,#s-coach-end,#s-career-end) .cr-end{gap:6px}
 }
 @media (orientation:landscape) and (max-height:345px){
-  #s-club-end{padding-block:calc(env(safe-area-inset-top,0px) + 8px) calc(env(safe-area-inset-bottom,0px) + 6px)}
-  #s-club-end .wrap{gap:6px}
-  #s-club-end .title{font-size:30px}
-  #s-club-end .cr-end{gap:4px}
-  #s-club-end .hv-press{font-size:13px;line-height:1.15}
-  #s-club-end .cr-tile{gap:1px;padding:4px 10px}
-  #s-club-end .cr-tile b{font-size:22px}
-  #s-club-end #cv-go{min-height:46px;padding-block:4px}
-  #s-club-end #cv-go .hsub{display:inline-block;margin:0 0 0 8px;vertical-align:middle}
-  #s-club-end .row2 .btn{min-height:44px;padding-block:4px}
+  :is(#s-club-end,#s-coach-end,#s-career-end){padding-block:calc(env(safe-area-inset-top,0px) + 8px) calc(env(safe-area-inset-bottom,0px) + 6px)}
+  :is(#s-club-end,#s-coach-end,#s-career-end) .wrap{gap:6px}
+  :is(#s-club-end,#s-coach-end,#s-career-end) .title{font-size:30px}
+  :is(#s-club-end,#s-coach-end,#s-career-end) .cr-end{gap:4px}
+  :is(#s-club-end,#s-coach-end,#s-career-end) .hv-press{font-size:13px;line-height:1.15}
+  :is(#s-club-end,#s-coach-end,#s-career-end) .cr-tile{gap:1px;padding:4px 10px}
+  :is(#s-club-end,#s-coach-end,#s-career-end) .cr-tile b{font-size:22px}
+  :is(#s-club-end,#s-coach-end,#s-career-end) :is(#cv-go,#hv-go,#ce-go){min-height:46px;padding-block:4px}
+  :is(#s-club-end,#s-coach-end,#s-career-end) :is(#cv-go,#hv-go,#ce-go) .hsub{display:inline-block;margin:0 0 0 8px;vertical-align:middle}
+  :is(#s-club-end,#s-coach-end,#s-career-end) .row2 .btn{min-height:44px;padding-block:4px}
+}
+/* My Player's own page the same way (26 Dec 2026): at Safari's 340 and 320 tall his card ran 16 and 31px under the edge, and at 568 wide it stood over
+   the match, so Play Match was off the screen. Tighter rows, and the two columns every other size has. */
+@media (orientation:landscape) and (max-height:350px){
+  #s-career{padding-block:calc(env(safe-area-inset-top,0px) + 8px) calc(env(safe-area-inset-bottom,0px) + 8px)}
+  #s-career .cr-card{gap:4px;padding:8px 12px}
+  #s-career .cr-skills{gap:1px}
+  #s-career .cr-life{gap:1px;padding-top:4px}
+  #s-career .seven-brief{gap:2px;padding:4px 0 0}
+  #s-career .cr-main{gap:8px}
+  #s-career .cr-main h2.title{font-size:32px}
+}
+@media (orientation:landscape) and (max-height:330px){   /* the card with six traits, a trophy of every kind and the three bars; the match with a line over it (2nd in Pool B) and what training gave */
+  #s-career .cr-main{gap:6px}
+  #s-career .cr-main h2.title{font-size:28px}
+  #s-career .cr-main .fixture{padding-block:6px}
+  #s-career .cr-main .btn{min-height:44px;padding-block:4px}
+  #s-career .cr-main .btn.primary{min-height:48px}
+  #s-career .cr-sk b{font-size:18px}
+  #s-career .cr-card .cr-shirt .jersey{width:48px;height:48px}
+  #s-career .cr-ovr b{font-size:30px}
+  #s-career .cr-traits{gap:3px}
+  #s-career .cr-trait{min-height:28px;padding-block:3px}
+}
+@media (orientation:landscape) and (max-width:620px){
+  #s-career .cr-hub{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:12px}
+  #s-career .cr-card{padding-inline:8px}
+  #s-career .cr-id{gap:8px}
+  #s-career .cr-ovr{min-width:56px;padding:5px 4px}
+  #s-career .cr-sk,#s-career .cr-lf{grid-template-columns:6em minmax(0,1fr) 1.7em 1.9em;gap:6px}
+  #s-career .cr-main .fixture{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px;padding:8px}
+  #s-career .cr-main .btn{padding-inline:6px}
 }
 /* ===== Club 5 (src/ui-club-market.js): the transfer market =====
    The money, the wages and the signings left in the head; the three views, with the shirts' filter beside them; the players down the left, scrolling
@@ -3542,6 +3589,7 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
 .mk-n{display:inline-block;min-width:18px;padding:3px 4px;border-radius:9px;background:var(--flood);color:var(--flood-ink);font:800 12px/1 var(--body);text-align:center}
 .mk-main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:12px;align-items:start}
 .mk-list{display:flex;flex-direction:column;gap:5px;margin:0;padding:0;list-style:none;max-height:max(196px,calc(100vh - 190px));overflow-y:auto}
+@media (min-height:600px){.mk-list{max-height:calc(100vh - 206px)}}   /* a tablet, a laptop: the taller title, so the list scrolls and the page does not */
 .mk-list li{min-width:0}
 .hy-player.mk-row{display:grid;grid-template-columns:22px minmax(0,1fr) auto 34px;grid-template-rows:auto auto;align-items:center;gap:2px 8px;padding:5px 8px;min-height:48px}
 .hy-player.mk-row[aria-pressed="true"]{border-color:var(--flood);box-shadow:inset 0 0 0 1.5px var(--flood)}
@@ -3561,6 +3609,7 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
 .mk-about{font:700 13px/1.25 var(--body);overflow-wrap:anywhere}
 .mk-left{color:var(--chalk-dim);font:700 12px/1.25 var(--body)}
 .mk-left.mk-pair{color:var(--gold)}
+.mk-left.dl-no{color:var(--alert)}   /* a stay refused, in the note's own place: the years stay under the finger that tapped them */
 .mk-vs,.mk-side .hz-st{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr);align-items:center;gap:0 6px}
 .mk-vs b,.mk-vs .lbl{min-width:0;overflow:hidden;white-space:nowrap}
 .mk-vs b{font:900 17px/1.1 var(--display);text-align:center;text-transform:uppercase}
@@ -4010,4 +4059,101 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
   .tk-out{gap:7px}
   .tk-out p{font-size:15px}
   .hw-tick{height:32px;font-size:14px}
+}
+
+/* ===== Safari's short phones (26 Dec 2026) =====
+   A link is played with the address bar up: 844x340 and 667x320, and 568x320 on the smallest phone. A sweep of every scene at those sizes found
+   main buttons cut by the edge that fit at 844x390. Rows closer and titles smaller, tallest screen first; nothing moved. tools/short-phones.mjs holds it. */
+@media (orientation:landscape) and (max-height:420px){
+  /* both jobs' close season: the nation's lines side by side (Start Season was 24px under the edge at 844x390) */
+  #s-coach-close:has(.hy-nat) .wrap,#s-coach-close:has(.hy-nat) .hy-lists{gap:8px}
+  #s-coach-close:has(.hy-nat) .cr-shirt.big .jersey{width:44px;height:44px}
+  #s-coach-close:has(.hy-nat) h2.title{font-size:30px}
+  #s-coach-close .hy-nat .hy-nt{flex-flow:row wrap;align-items:baseline;gap:1px 14px}
+  #s-coach-close:has(.hy-nat) #hy-go{min-height:46px;padding-block:4px}
+  #s-coach-close:has(.hy-nat) #hy-go .hsub{display:inline-block;margin:0 0 0 8px;vertical-align:middle}
+  /* My Player's card with a side's name on two lines (Whole Team: Bath Women) */
+  #s-career .cr-who h3{font-size:26px}
+  /* a name New Player will not take is told on the First Name line, so Start Career stays where it was */
+  #s-career-new .cr-form{position:relative}
+  #s-career-new #cn-note{position:absolute;top:0;right:0;max-width:calc(100% - 90px);margin:0;overflow:hidden;font-size:11px;line-height:12px;text-align:right;text-overflow:ellipsis;white-space:nowrap}
+}
+@media (orientation:landscape) and (max-height:400px){
+  /* the close season: the academy's three side by side, in two thirds of the width */
+  #s-coach-close .hy-lists:has(.cm-close){grid-template-columns:repeat(3,minmax(0,1fr))}
+  #s-coach-close .hy-lists:has(.cm-close) > .hy-list:nth-child(2):not(.cm-close):not(.hy-nat){grid-column:span 2}
+  #s-coach-close .hy-lists:has(.cm-close) > .hy-list:nth-child(2):not(.cm-close):not(.hy-nat) ul{grid-template-columns:repeat(auto-fit,minmax(98px,1fr))}
+}
+@media (orientation:landscape) and (max-height:350px){
+  :is(#s-career-new,#s-coach-squad,#s-coach-new,#s-club-new,#s-club-info,#s-cup,#s-career-draw,#s-career-train){padding-block:calc(env(safe-area-inset-top,0px) + 8px) calc(env(safe-area-inset-bottom,0px) + 8px)}
+  :is(#s-career-new,#s-coach-squad,#s-coach-new,#s-club-new,#s-club-info,#s-cup,#s-career-draw) .wrap{gap:6px 16px}
+  :is(#s-career-new,#s-coach-squad,#s-coach-new,#s-club-new,#s-club-info,#s-cup,#s-career-draw) h2.title{font-size:28px}
+  :is(#s-career-new,#s-coach-squad,#s-coach-new,#s-club-new) .btn.primary{min-height:46px;padding-block:4px}
+  /* New Player */
+  #s-career-new .cr-newgrid{gap:6px 16px}
+  #s-career-new :is(.cr-left,.cr-form){gap:5px}
+  #s-career-new .field{gap:2px}
+  #s-career-new .cr-yours{padding-block:3px}
+  #s-career-new .cr-yourbtns{gap:3px}
+  #s-career-new #cn-preview{height:86px}
+  /* Squad Day */
+  #s-coach-squad .hq-cols{gap:4px}
+  #s-coach-squad .hq-col{gap:3px}
+  #s-coach-squad .hq-pick .hq-row{min-height:46px;padding-block:3px}
+  /* a World Cup's bracket and pools, the game's own and a career's */
+  :is(#s-cup,#s-career-draw) :is(.cup-main,.cup-side){gap:6px}
+  :is(#s-cup,#s-career-draw) .cb-col{gap:4px}
+  :is(#s-cup,#s-career-draw) .cb-row{min-height:18px;padding-block:0;font-size:12px}
+  :is(#s-cup,#s-career-draw) .cb-tie.tbc{min-height:38px}
+  :is(#s-cup,#s-career-draw) .cup-pools{gap:4px}
+  :is(#s-cup,#s-career-draw) .cp-pool{padding:2px 8px}
+  :is(#s-cup,#s-career-draw) .cp-row:not(.cp-head){height:17px}
+  :is(#s-cup,#s-career-draw) .res{padding-block:3px}
+  #s-career .cr-main{gap:6px}
+  /* Add Your Team, its colours up */
+  #m-import{padding:6px}
+  #m-import .card{gap:6px 10px;padding:8px 12px}
+  #m-import h3{font-size:24px}
+  #m-import .preview .jersey{width:44px;height:44px}
+  #m-import .im-head > div{gap:3px}
+  #m-import .btn.primary{min-height:46px;padding-block:4px}
+}
+@media (orientation:landscape) and (max-height:330px){
+  #s-coach-close:has(.cm-close) .wrap,#s-coach-close:has(.cm-close) .hy-lists{gap:5px}
+  #s-coach-close:has(.cm-close) h2.title{font-size:26px}
+  #s-coach-close:has(.cm-close) .cr-shirt.big .jersey{width:36px;height:36px}
+  #s-career .cr-who h3{font-size:22px}
+  #s-career-new #cn-preview{height:78px}
+  #s-career-new .cr-newgrid{row-gap:4px}
+  #s-career-new #cn-num button{padding-block:2px}
+  #s-career-train .ct-list,#s-career-train .cr-drills{gap:5px}
+  #s-coach-squad .hq-head{min-height:20px}
+  #s-coach-new .hk-nations{gap:4px 6px}
+  :is(#s-cup,#s-career-draw) :is(.cup-main,.cup-side){gap:4px}
+  :is(#s-cup,#s-career-draw) .cb-col{gap:3px}
+  :is(#s-cup,#s-career-draw) .cb-row{min-height:17px}
+  :is(#s-cup,#s-career-draw) .cb-tie.tbc{min-height:36px}
+  :is(#s-cup,#s-career-draw) .cup-verdict{font-size:16px}
+  :is(#s-cup,#s-career-draw) .cup-poolbtn{margin-top:0}
+}
+/* the smallest phone, 568x320: the columns every other size has, and Announce Squad on the screen while its list scrolls under it */
+@media (orientation:landscape) and (max-width:620px){
+  #s-career-new .cr-newgrid{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);column-gap:10px}
+  #s-career-new .cr-yours{gap:4px;padding:3px 4px}
+  #s-career-new .cr-yourbtns .btn{padding-inline:5px;font-size:13px}
+  #s-club-new .cn-top{grid-template-columns:minmax(0,1fr) minmax(0,.9fr) minmax(0,1.15fr);gap:6px}
+  #s-club-new .cn-lg{grid-column:auto}
+  #s-club-new .cn-lg .cn-val{font-size:13px;line-height:1.05}   /* División de Honor B Grupo A on three lines in its box, which grew by 6px */
+  #s-club-new .head{flex-wrap:nowrap}#s-club-new .head > div{min-width:0}   /* Back beside a long line, not under it: in Japanese the three clubs after a sack put Take the Job 8px down */
+  #s-club-new .team.cn-club{min-height:60px;padding-block:4px}
+  #s-club-new .cn-clubs{gap:6px}
+  #s-coach-squad #hq-go{position:sticky;bottom:0;z-index:2;box-shadow:0 4px 0 8px var(--night)}
+  #s-career-train .cr-drills{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #s-career .cr-main .eyebrow{letter-spacing:.06em}
+  /* a full-time card with five medals won: Continue was 14px under the edge */
+  #m-break.lk-on #br-medals{gap:3px}
+  #m-break.lk-on .lk-won{gap:0 6px}
+  #m-break.lk-on .lk-won b{font-size:15px}
+  #m-break.lk-on .lk-got{font-size:12px}
+  #m-break.lk-on .award-flash b{font-size:14px}
 }

@@ -251,11 +251,14 @@ function clubPlaceNow(job, i = clubYour(job)) {
   const r = clubLastRound(job);
   return clubTable(job, i, r).findIndex(x => x.id === job.id) + 1;
 }
-/* The rounds the table counts: to the last you have played; the whole season once it is over, a last round you sat out (an odd league's
+/* The rounds the table counts: to the last you have played, and one you sit out straight after it; the whole season once it is over, a last round you sat out (an odd league's
    bye) too, or the table opened from the season's end disagreed with the place it gave (Codex on PR 83). */
 const clubLastRound = job => {
-  if (job.stage === 'done') return clubFixtures(job, clubYour(job)).length;
-  const ks = Object.keys(job.mine || {}).map(Number); return ks.length ? Math.max(...ks) + 1 : 0;
+  const fx = clubFixtures(job, clubYour(job));
+  if (job.stage === 'done') return fx.length;
+  const ks = Object.keys(job.mine || {}).map(Number); let r = ks.length ? Math.max(...ks) + 1 : 0;
+  while (r < fx.length && !fx[r].some(p => p.includes(job.id))) r++;   // the round you sit out, before your next game: the others have played it (26 Dec 2026: the hub on Round 3, the table on Round 1)
+  return r;
 };
 /* The season just played, for its end screen: { year, k, i, league, place, n, w, d, l, pts, up, down, low, champion, top, target, met, strike,
    verdict, press }, or null while a game is left. verdict: 'met', 'missed', 'warn', 'sack' (or 'kids' on Kids, 'own' at your own club for a

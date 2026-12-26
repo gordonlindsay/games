@@ -99,7 +99,7 @@ await (async () => {
     ok(/^Tap a player to see their contract\. Nothing changes until you press a button\.$/.test(text.how.trim()) && /contracts? (has|have) run out\. Tap (a|the) player to decide/.test(text.close), at + `Contracts say what a tap does (${text.how} ${text.close})`);
     ok(text.states.length > 0 && text.states.every(s => /^(Staying \d Years?|Leaving)$/.test(s)), at + `and how each one stands, as a state (${text.states})`);
     ok(text.market && text.back === 's-club' && text.closeBack === 's-coach-close', at + `Market's Back: ${text.back} in the season, ${text.closeBack} from the close season`);
-    ok(text.place === 1 && /^Champions \/ .+ · Promoted$/.test(text.champ), at + `champions are told they go up (${text.champ})`);
+    ok(text.place === 1 && /^Champions \/ .+ · Up to .+/.test(text.champ), at + `champions are told they go up (${text.champ})`);
     ok(/On Minis the board only cheers\./.test(text.mini), at + 'Minis by its name');
     // 7. both jobs, from a Championship's last game on
     const both = await page.evaluate(() => {

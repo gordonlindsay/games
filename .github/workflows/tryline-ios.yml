@@ -74,13 +74,16 @@ jobs:
           xcrun simctl install "$simulator" "$RUNNER_TEMP/tryline-sim/Build/Products/Debug-iphonesimulator/App.app"
           xcrun simctl launch "$simulator" ai.signcheck.tryline
           snapshot="$RUNNER_TEMP/tryline-first-launch.png"
-          for attempt in {1..12}; do
+          # By the clock, not by a count of pictures: on 26 Dec 2026 a slow Mac took 43 seconds to start the web view alone, and twelve
+          # pictures were over in 115 with the screen still blank; a green run the night before needed 121.
+          end=$((SECONDS + 300))
+          while [ "$SECONDS" -lt "$end" ]; do
             sleep 5
             xcrun simctl io "$simulator" screenshot "$snapshot"
             if "$RUNNER_TEMP/check-first-launch" "$snapshot"; then exit 0; fi
           done
           echo "The first-launch age group choices did not appear."
-          xcrun simctl spawn "$simulator" log show --last 2m --style compact \
+          xcrun simctl spawn "$simulator" log show --last 6m --style compact \
             --predicate 'process == "App" and (messageType == error or messageType == fault)' | tail -50
           exit 1
       - uses: actions/upload-artifact@v4

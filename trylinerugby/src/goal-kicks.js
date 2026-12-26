@@ -385,13 +385,20 @@ const HOLD_KEYS = ['x', 'y', 'vx', 'vy', 'fx', 'fy', 'down', 'tcd', 'side', 'hol
 function projectHold(c, lead) {
   const t = c.team, n = Math.max(0, Math.round(lead/STEP)), dt = n ? lead/n : 0, P = M.players;
   const saved = P.map(p => HOLD_KEYS.map(k => p[k])), steps0 = M.stats.steps, drop0 = c.drop;
+  const S = M.stats.gain, made = [S[0], S[1]], run0 = M.runStart, long0 = M.longestRun, life = M.careerLifeStats, metres0 = life && life.metres;
   if ((!isHuman(t) || proRun(c)) && !c.drop) c.drop = { t:1e9, g:null };   // a CPU kicker (Pro Mode: or your teammate) brakes through the wind-up, and never strikes inside the projection
   for (let i = 0; i < n; i++) moveAll(dt);
   const out = { x:c.x, y:c.y, vx:c.vx, vy:c.vy, opps:P.filter(q => q.team !== t && q.down <= 0).map(q => ({ q, x:q.x, y:q.y, vx:q.vx, vy:q.vy })) };
   P.forEach((p, i) => HOLD_KEYS.forEach((k, j) => { p[k] = saved[i][j]; }));
   M.stats.steps = steps0; c.drop = drop0;
+  M.runStart = run0; M.longestRun = long0; if (life) life.metres = metres0;
+  M.ahead ||= [0, 0]; for (const i of [0, 1]) M.ahead[i] += S[i] - made[i];
   return out;
 }
+/* The metres a side has really made. moveAll counts them as it goes, and the look ahead above runs it for ground nobody has run yet: the
+   Drop Goal label asks every frame, so a four-minute match read 1220 (26 Dec 2026). stats.gain keeps its count, which the pinned matches
+   hold (tools/calls.mjs, kids.mjs, locker.mjs); whatever shows the metres takes the looks ahead off it here. */
+const metresMade = i => (M.stats.gain ? M.stats.gain[i] - (M.ahead ? M.ahead[i] : 0) : undefined);
 // the chargers: every standing opponent within 15m of the kick spot ahead of it or level, and behind it only within the shoulder radius (a man on the
 // kicker's shoulder counts, a chaser deeper behind him does not, at the label and in the cut alike), the nearest three. Each is frozen where `proj` puts
 // him (or where he really stands), with his speed toward the kicker and his top speed. g.x/g.y is the kick spot, in the frame.

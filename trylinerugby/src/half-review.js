@@ -92,7 +92,7 @@ function halfCatch(f,p) {
 // The map is always drawn from the side, with the attack moving right.
 // Name the relevant touchline in the player's current camera.
 function halfAdvice(points) {
-  const { tk, gain, conv } = M.stats;
+  const { tk, conv } = M.stats;
   const n = points.length, missed = tk.att[0]-tk.made[0];
   if (missed >= 3 && missed*3 >= tk.att[0])
     return [T_('Close the gap'), T_('You missed {0} of {1} tackles. Stay inside the runner and close the gap before you dive.', missed, tk.att[0])];
@@ -113,7 +113,7 @@ function halfAdvice(points) {
     return [T_('Narrow the angle'), T_('You kicked {0} of {1} conversions. If you break clear, run towards the posts before scoring.', conv.made[0], conv.att[0])];
   if (n < 2)
     return [T_('Find support'), n ? T_('One completed pass. Run straight, then tap Pass to a free runner just behind you.') : T_('No completed passes. Run straight, then tap Pass to a free runner just behind you.')];
-  const metres = Math.round(gain[0]);
+  const metres = Math.round(metresMade(0));
   if (metres <= 0)
     return [T_('Take ground first'), T_('You made no net ground carrying the ball. Run forward before passing to the next free player.')];
   return [T_('Keep them guessing'), T_('You gained {0} m carrying the ball. Shape to pass, then step inside if the defender moves wide.', metres)];
@@ -198,7 +198,7 @@ function halfTalk(move) {
 // Interview text is in-game dialogue. Only use facts this match recorded.
 // Never attribute a line to a named real player.
 function halfQuestions(d) {
-  const [a,b] = M.score, [u,v] = M.tries, { tk, gain, conv } = M.stats;
+  const [a,b] = M.score, [u,v] = M.tries, { tk, conv } = M.stats;
   const [h,k] = d.halfScore || [0,0], result = Math.sign(a-b), was = Math.sign(h-k);
   const score = a+'–'+b, gap = Math.abs(h-k);
   const opening = !d.halfScore ? T_('We finished {0}.', score) :
@@ -232,7 +232,7 @@ function halfQuestions(d) {
   else if (pass) topics.push([T_('Width##interview topic, using the width of the pitch'),T_('What did you see in that pass at {0}?', pass.time),
     T_('We moved it {0} m across the pitch in one pass. I’d like us to look for that width when they bunch up.', pass.width)]);
   else {
-    const net = Math.round(gain[0]);
+    const net = Math.round(metresMade(0));
     topics.push([T_('Carrying'),T_('How do you see the battle for ground?'),
       net>0 ? T_('We gained {0} m with the ball. I’d look for a straight run before we move it wide.', net) :
       net<0 ? T_('We lost {0} m with the ball. I’d look for a straight run before we move it wide.', -net) :
