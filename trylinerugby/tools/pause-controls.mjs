@@ -158,6 +158,13 @@ eq(D.focus()?.id,'pz-h0','Hints is on the same row');
 T.navMove(0,0,-1);
 T.navMove(0,0,-1);
 eq(D.focus()?.id,'pz-resume','Up returns to Resume');
+{ // two players: a Hints each, on a row of their own under Sound and Commentary (the review of PR 122: Down from Sound went straight to Quit)
+  const two=$('pz-h1'), was=two.hidden; attrs(two); two.hidden=false; two.rect={left:112,top:56,width:100,height:44}; $('pz-h0').rect={left:0,top:56,width:100,height:44};
+  pause.querySelectorAll=selector=>selector.includes('.btn') ? [resume,sound,voice,$('pz-h0'),two,quit] : []; const way=[];
+  T.home.ring(resume); for (const [x,y] of [[0,1],[0,1],[1,0],[0,1],[0,-1],[0,-1],[0,-1]]) { T.navMove(0,x,y); way.push(D.focus()?.id); }
+  eq(way,['pz-sound','pz-h0','pz-h1','pz-quit','pz-h0','pz-sound','pz-resume'],'Two players: down the card through both Hints and back');
+  two.hidden=was;
+}
 pause.querySelectorAll=()=>[];
 paused('Sound off');
 voice.click(); audio(false,false,'Commentary off while muted');

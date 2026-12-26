@@ -256,7 +256,7 @@ function navLayer() {                                      // the top layer: the
   const mn = $('m-minis'); if (mn && !mn.hidden) return mn;   // then Leave Minis? (kids.js), over any card it was asked from
   const rm = $('m-remove'); if (rm && !rm.hidden) return rm;   // Remove {0}? (src/ui-players.js), over Who's Playing?
   const pz = $('m-pause'); if (pz && !pz.hidden) return pz;
-  if (ptUp) return $('m-tac');                             // Tactics on it, over the penalty card too (src/ui-coach-tactics.js)
+  if (typeof ptUp === 'boolean' && ptUp) return $('m-tac');   // Tactics on it, over the penalty card too (src/ui-coach-tactics.js)
   for (const m of document.querySelectorAll('.modal')) if (!m.hidden) return m;
   for (const s of document.querySelectorAll('.screen')) if (!s.hidden) return s;
   return null;
@@ -378,9 +378,9 @@ function navMove(seat, dx, dy) {                           // the nearest candid
   if (!focusEl || !cands.includes(focusEl)) { const d = DEFAULT_FOCUS[layer.id], el = d && d(); setFocus(el && cands.includes(el) ? el : cands[0]); return focusEl; }   // the first press puts the ring on the default button
   if (!dx && !dy) return focusEl;
   if (navScroll(focusEl, dy)) return focusEl;              // a list in its own box: scrolled while it has room that way
-  // The pause card's rows, top to bottom: Up and Down go to the next one's camera in use, or its first button.
+  // The pause card's rows, top to bottom (two players' Hints are a row of their own): Up and Down go to the next one's camera in use, or its first button.
   if (layer.id === 'm-pause' && dy && !layer.classList.contains('cam-preview')) {
-    const cams = $('pz-cam').querySelectorAll ? [...$('pz-cam').querySelectorAll('button')] : [], rows = [[$('pz-resume')], [$('pz-tac'), $('pz-skip')], [$('pz-sound'), $('pz-commentary'), $('pz-h0'), $('pz-h1')], cams, [$('pz-quit')]].map(r => r.filter(b => cands.includes(b))).filter(r => r.length);
+    const cams = $('pz-cam').querySelectorAll ? [...$('pz-cam').querySelectorAll('button')] : [], hints = [$('pz-h0'), $('pz-h1')], audio = [$('pz-sound'), $('pz-commentary')], rows = [[$('pz-resume')], [$('pz-tac'), $('pz-skip')], ...(cands.includes($('pz-h1')) ? [audio, hints] : [[...audio, ...hints]]), cams, [$('pz-quit')]].map(r => r.filter(b => cands.includes(b))).filter(r => r.length);
     const at = rows.findIndex(r => r.includes(focusEl)), next = at < 0 ? null : rows[at + dy];
     if (next) { const to = next.find(b => cams.includes(b) && b.getAttribute('aria-pressed') === 'true') || next[0]; setFocus(to); return to; }
     if (at >= 0) return focusEl;
