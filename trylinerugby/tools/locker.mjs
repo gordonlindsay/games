@@ -540,7 +540,7 @@ function champAt4(userWins) {
       && [...mr, ...wr].filter(t => t.off).every(t => t.label === 'Locked, ' + t.need + ' Gold ' + (t.need === 1 ? 'Medal' : 'Medals')) && !/undefined|NaN/.test(body),
       `${g} Golds: Men ${won(mr).length} won, padlocks at ${needs(mr).join(' ') || 'none'}; Women ${won(wr).length} won, padlocks at ${needs(wr).join(' ') || 'none'}`);
   }
-  $('lk-back').click(); ok(!$('s-home').hidden && $('s-locker').hidden, 'Back to Team goes home (Team and Settings\' Team tab, where its row is)');
+  $('lk-back').click(); ok(!$('s-home').hidden && $('s-locker').hidden, 'Back to Settings goes home (Team and Settings\' Team tab, where its row is)');
   // full time across Gold 5 and Gold 6: the New Legends line names each new Gold's sides, a women's one only while there is one
   for (const [before, names] of [[4, ['England 2003', 'England 2025 Women']], [5, ['South Africa 2007']]]) {
     golds(before); const feats = L.FEATS.filter(f => f.id !== 'star');            // the fifth and sixth non-star feats: Golden Try, Comeback
@@ -557,7 +557,7 @@ function champAt4(userWins) {
   }
   fresh();
   ok(/<div class="ts-row ts-my">[\s\S]*?<button class="btn" id="b-my">Edit Profile<\/button><\/div>\s*<div class="ts-row ts-pl">[\s\S]*?<button class="btn" id="b-players">Add Player<\/button><\/div>\s*<button class="btn ts-row im-home" id="b-import" hidden>Add Your Team<\/button>\s*<button class="btn ts-row lk-home" id="b-locker">Locker<\/button>/.test(html) && !/my-acts/.test(html), 'the home button reads Locker, a row on Team and Settings\' Team tab under My Team\'s Change, the player\'s row and Add Your Team (1.10: off the home\'s box, ui-menus.js; the player\'s row since 20 Dec 2026, several players)');
-  ok(/id="lk-back" data-back>Back to Team</.test(html) && /<div class="seg lk-tabs" id="lk-tabs"><button>Medals<\/button><button>Ball<\/button><button>Boots<\/button><button>Legends<\/button><button>Achievements<\/button><\/div>/.test(html), 'Back to Team is the Back button (a pad\'s B, Android\'s Back); the tabs are Title Case');
+  ok(/id="lk-back" data-back>Back to Settings</.test(html) && /<div class="seg lk-tabs" id="lk-tabs"><button>Medals<\/button><button>Ball<\/button><button>Boots<\/button><button>Legends<\/button><button>Achievements<\/button><\/div>/.test(html), 'Back to Settings is the Back button (a pad\'s B, Android\'s Back); the tabs are Title Case');
   ok(![src, css].some(s => /[\u2014\u2190-\u21ff]/.test(s)), 'no em dash and no arrow in the Locker\'s code or styles');
 }
 

@@ -402,7 +402,7 @@ for (const [age, cat, kids, diff] of [['mini','minis',true,0], ['junior','men',f
   F.gender('male'); ok(F.get().look.g === 0 && st.cat === 'men', 'Male: the look\'s body follows, and Men');
   $('pf-look').click(); ok(F.lookDraft().g === 0, 'Change Look: the body as it was');
   T.sidesOf.careerLookSet('g', 1); ok(F.get().look.g === 1 && F.get().gender === 'female' && st.cat === 'women', 'Female picked there: her body, Female, and Women');
-  $('ck-back').click(); $('pf-back').click(); ok(shown() === 's-home', 'Back to Team');
+  $('ck-back').click(); $('pf-back').click(); ok(shown() === 's-home', 'Back to Settings');
   // a player who has picked a side, filling in one question with the other blank: the side is kept (the review's cases, 2026-11-11)
   const once = (set, tap) => { fresh(); Object.assign(st, set); X.save(); $('b-my').click(); tap(); return { cat:st.cat, diff:st.diff, kids:st.kids, gate:!$('m-gate').hidden, barred:T.drills.barred('tackle') }; };
   const w = once({ cat:'women', diff:1 }, () => F.age('adult'));
