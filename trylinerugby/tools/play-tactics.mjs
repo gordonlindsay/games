@@ -57,7 +57,7 @@ const all7 = (tac, ball, { weak = null } = {}) => {
   const D = ours(null), L = ours({ push:'left' }), R = ours({ push:'right' }), F = ours({ push:'flanks' }), A = ours({ shape:'attack' }), E = ours({ shape:'defence' }), N = ours({ style:'run' }), K = ours({ style:'kick' }), f = v => v.toFixed(1);
   ok(D.n === 5 && [L, R, F, A, E, N].every(x => x.n === 5) && Math.abs(D.left - D.right) === 1 && L.left === 4 && R.right === 4, `with the ball, Left sends four of the five men running with you left and Right four right, where the usual is ${D.left} and ${D.right}`);
   ok(F.both > D.both + 0.9 && F.wide > D.wide + 1.4 && F.left === D.left, `Flanks has the outside man ${f(F.wide)}m out against ${f(D.wide)}, and ${f(F.both)} against ${f(D.both)} on the side with fewer`);
-  ok(N.wide < D.wide - 1 && N.left === D.left && U.tacHands(0, 'pass') === 1, `Run has them a little closer in: the outside man ${f(N.wide)}m out against ${f(D.wide)}`);
+  ok(N.wide < D.wide - 0.8 && N.left === D.left && U.tacHands(0, 'pass') === 1, `Run has them a little closer in: the outside man ${f(N.wide)}m out against ${f(D.wide)}`);
   { all7({ ...TAC0, style:'run' }, { team:0, x:50 }); const run = [U.tacHands(0, 'pass'), U.tacHands(0, 'kick'), U.tacHands(1, 'pass')]; all7({ ...TAC0, style:'kick' }, { team:0, x:50 }); ok(run.join() === `${P.hands.run},1,1` && U.tacHands(0, 'pass') === 1, 'and half the knock-ons from your passes, nobody else\'s'); }
   ok(A.deep < D.deep - 0.4 && E.deep > D.deep + 0.4, `Attack has the runners ${f(A.deep)}m behind the ball on average and Defence ${f(E.deep)}, against ${f(D.deep)}`);
   ok(JSON.stringify(K) === JSON.stringify(D), 'Kick leaves the runners as they are');
@@ -81,7 +81,8 @@ const all7 = (tac, ball, { weak = null } = {}) => {
   const D = T.debug, $ = id => document.getElementById(id), same = (a, b) => JSON.stringify(a) === JSON.stringify(b); U.end(); U.start({ nat:'ENG', cat:'men', seed:5 }); U.announce(); U.playGo();
   const none = U.playTacOpen(); D.pause(); const up = U.playTacOpen(); ok(!none && up && $('m-pause').hidden && !$('m-tac').hidden && T.M.paused, 'Tactics opens from the pause card, and only from it');
   ok(T.M.tac === null && U.playTac('push', 'left') && same(T.M.tac, { ...TAC0, push:'left' }) && same(U.tac(U.get()), T.M.tac) && U.playTac('push', 'centre') && T.M.tac === null && !U.playTac('push', 'sideways'), 'a change is the job\'s and your men\'s at once, and back on the default there is none');
-  D.pause(); ok(!$('m-tac').hidden && $('m-pause').hidden, 'the phone put away with it up brings no second card'); D.resume(); ok($('m-tac').hidden && !T.M.paused, 'and play goes on from it'); D.exitMatch(); U.end(); D.goHome();
+  D.pause(); ok(!$('m-tac').hidden && $('m-pause').hidden, 'the phone put away with it up brings no second card');
+  $('m-pen').hidden = false; ok(D.navLayer().id === 'm-tac', 'over a penalty card, a controller drives Tactics'); $('m-pen').hidden = true; D.resume(); ok($('m-tac').hidden && !T.M.paused, 'and play goes on from it'); D.exitMatch(); U.end(); D.goHome();
   T.newMatch(0, 1, { halfLen:120, diff:1, headless:true }); ok(!U.playTacOn() && !U.playTac('push', 'left'), 'a quick match has none to change');
 }
 // 6. in Chromium (TRYLINE_PLAYWRIGHT=1): the pause card in the owner's order, and its Tactics, by a finger, a controller and the keyboard

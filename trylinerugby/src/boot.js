@@ -55,7 +55,7 @@ function frameDraw(dt, sized) {
     return;
   }
   demoOwed = 0;
-  if (M && M.paused && !$('m-pause').hidden) {               // behind the pause card nothing moves: the picture stands until the camera, the size or the art changes it
+  if (M && M.paused && (ptUp || !$('m-pause').hidden)) {     // behind the pause card, or Tactics on it, nothing moves: the picture stands until the camera, the size or the art changes it
     const key = V.W + 'x' + V.H + 'x' + V.dpr + 'x' + settings.cam + ART.state;
     if (sized || key !== pauseKey) { pauseKey = key; pauseDraws = PAUSE_DRAWS; }
     if (pauseDraws <= 0) return;

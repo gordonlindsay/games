@@ -19128,7 +19128,7 @@ function wingShift(t) {                                     // metres along worl
      Pass is the usual.
    What each is worth is measured in tools/play-tactics.mjs.
    ========================================================= */
-const PTAC = { gap:{ flanks:7, run:6 }, hands:{ run:0.5 }, deep:{ attack:0.72, defence:1.35 }, back:{ attack:1.35, defence:0 }, off:{ defence:1.3 }, chasers:3, hold:0.2, side:25 };
+const PTAC = { gap:{ flanks:7, run:6.2 }, hands:{ run:0.5 }, deep:{ attack:0.72, defence:1.35 }, back:{ attack:1.35, defence:0 }, off:{ defence:1.3 }, chasers:3, hold:0.2, side:25 };
 const SLOT_ORDER = [1,-1,2,-2,3,-3,4,-4,5,-5,6,-6,7,-7,8,-8,9,-9];   // supportSlots' own: one each side of the ball in turn, nearest first
 const SLOT_PUSH = [1,2,-1,3,4,-2,5,6,-3,7,8,-4,9,-5,-6,-7,-8,-9];    // toward +y, your right as you attack (you always attack +x); the other way for the left
 const tacIn = t => (t === 0 && M && M.tac && !M.kids && !practice ? M.tac : null);
@@ -39445,6 +39445,7 @@ function navLayer() {                                      // the top layer: the
   const mn = $('m-minis'); if (mn && !mn.hidden) return mn;   // then Leave Minis? (kids.js), over any card it was asked from
   const rm = $('m-remove'); if (rm && !rm.hidden) return rm;   // Remove {0}? (src/ui-players.js), over Who's Playing?
   const pz = $('m-pause'); if (pz && !pz.hidden) return pz;
+  if (ptUp) return $('m-tac');                             // Tactics on it, over the penalty card too (src/ui-coach-tactics.js)
   for (const m of document.querySelectorAll('.modal')) if (!m.hidden) return m;
   for (const s of document.querySelectorAll('.screen')) if (!s.hidden) return s;
   return null;
@@ -54448,7 +54449,7 @@ function frameDraw(dt, sized) {
     return;
   }
   demoOwed = 0;
-  if (M && M.paused && !$('m-pause').hidden) {               // behind the pause card nothing moves: the picture stands until the camera, the size or the art changes it
+  if (M && M.paused && (ptUp || !$('m-pause').hidden)) {     // behind the pause card, or Tactics on it, nothing moves: the picture stands until the camera, the size or the art changes it
     const key = V.W + 'x' + V.H + 'x' + V.dpr + 'x' + settings.cam + ART.state;
     if (sized || key !== pauseKey) { pauseKey = key; pauseDraws = PAUSE_DRAWS; }
     if (pauseDraws <= 0) return;

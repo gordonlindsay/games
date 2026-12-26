@@ -15,7 +15,7 @@
      Pass is the usual.
    What each is worth is measured in tools/play-tactics.mjs.
    ========================================================= */
-const PTAC = { gap:{ flanks:7, run:6 }, hands:{ run:0.5 }, deep:{ attack:0.72, defence:1.35 }, back:{ attack:1.35, defence:0 }, off:{ defence:1.3 }, chasers:3, hold:0.2, side:25 };
+const PTAC = { gap:{ flanks:7, run:6.2 }, hands:{ run:0.5 }, deep:{ attack:0.72, defence:1.35 }, back:{ attack:1.35, defence:0 }, off:{ defence:1.3 }, chasers:3, hold:0.2, side:25 };
 const SLOT_ORDER = [1,-1,2,-2,3,-3,4,-4,5,-5,6,-6,7,-7,8,-8,9,-9];   // supportSlots' own: one each side of the ball in turn, nearest first
 const SLOT_PUSH = [1,2,-1,3,4,-2,5,6,-3,7,8,-4,9,-5,-6,-7,-8,-9];    // toward +y, your right as you attack (you always attack +x); the other way for the left
 const tacIn = t => (t === 0 && M && M.tac && !M.kids && !practice ? M.tac : null);
