@@ -176,9 +176,9 @@ const offers = j => C.SLOTS.flatMap(s => C.sponsorOffers(j, s));
   // Hands off, over four times the clubs (26 Dec 2026). Over 56 the average is only good to 0.09 W either way, and its limit, 1.6, stood 0.03 over what it measures (1.57 over
   // 659 seasons, 1.58 over 666 once Pick For Me changed): any change that dealt the results afresh failed it two times in five. Over 224 it is good to 0.04, and 1.7 catches a
   // guess 0.15 W worse as often as 1.6 did (19 times in 20), and a sound one once in a hundred. With crowds that follow how the club does (26 Dec 2026) more of a season's
-  // money comes from how it goes: 1.74 over 659 seasons, so the limit is 1.9
+  // money comes from how it goes: 1.74 over 1,310 seasons, so 1.85 keeps the margin it had
   const hands = [...idle.offs, ...(process.env.QUICK ? [] : run(false, Q + 1, 4*Q).offs)], off = avg(hands);
-  ok(off < 1.9 && busy.off < 2.4, `the likely figure half way through is within ${off.toFixed(2)} W of how the season ends hands off (${hands.length} seasons), ${busy.off.toFixed(2)} looked after, on average`);
+  ok(off < 1.85 && busy.off < 2.4, `the likely figure half way through is within ${off.toFixed(2)} W of how the season ends hands off (${hands.length} seasons), ${busy.off.toFixed(2)} looked after, on average`);
 }
 
 // 9. money never wins

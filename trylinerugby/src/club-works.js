@@ -50,6 +50,11 @@
      Everything about a crowd reads it (clubWant): the tickets, the ticket prices, the ground's picture, the season's forecast. Nothing bought moves it (no
      price, idea, member of staff or step of the ground), so nobody can pay for a crowd; and the sack starts a new club at the usual. A season that books
      nothing (Minis, Kids) neither moves it nor reads it. Where more want to come than the ground holds, how many are turned away is said (clubSeats).
+     Measured, the game before it against this one, over 48 clubs of ten seasons: a coach whose side plays 3 points better than its skills and who builds the
+     next stand as soon as he can pay for it has tickets of 8.9 against 12.0 W a season, 3.9 against 5.9 W left over, and 1.4 against 1.8 steps and hires.
+     A new stand's seats were 9% filled in its first year and 18% in its second, now 24% and 42%, and 47 of 74 stands had nobody in them all that first year,
+     now 19 of 77. The same coach's clubs that finish where they were asked to (or mid-table) about break even, -0.9 against -0.2 W, and one whose side plays
+     6 points worse ends as many seasons in the red, 46% against 45%.
    - Ticket prices (job.tix; the owner, 24 Dec 2026): Low, Normal or High, for the next home game, changed at any time up to its kick-off and kept
      until changed. Low brings a bigger crowd, and a bigger crowd lifts the squad's mood for that game (clubTixMood); High a smaller one, which
      dips it, and more money (CLUBW.tix). What moves the mood is the crowd that comes, so a ground already full gains nothing from Low, and one
