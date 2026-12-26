@@ -39567,10 +39567,11 @@ function navMove(seat, dx, dy) {                           // the nearest candid
   if (!focusEl || !cands.includes(focusEl)) { const d = DEFAULT_FOCUS[layer.id], el = d && d(); setFocus(el && cands.includes(el) ? el : cands[0]); return focusEl; }   // the first press puts the ring on the default button
   if (!dx && !dy) return focusEl;
   if (navScroll(focusEl, dy)) return focusEl;              // a list in its own box: scrolled while it has room that way
-  // The pause card's rows, top to bottom (two players' Hints are a row of their own): Up and Down go to the next one's camera in use, or its first button.
-  if (layer.id === 'm-pause' && dy && !layer.classList.contains('cam-preview')) {
+  // The pause card's rows, top to bottom (two players' Hints are a row of their own): Up and Down go to the next one's camera in use, or its first button, Left and Right along the row and no further.
+  if (layer.id === 'm-pause' && !layer.classList.contains('cam-preview')) {
     const cams = $('pz-cam').querySelectorAll ? [...$('pz-cam').querySelectorAll('button')] : [], hints = [$('pz-h0'), $('pz-h1')], audio = [$('pz-sound'), $('pz-commentary')], rows = [[$('pz-resume')], [$('pz-tac'), $('pz-skip')], ...(cands.includes($('pz-h1')) ? [audio, hints] : [[...audio, ...hints]]), cams, [$('pz-quit')]].map(r => r.filter(b => cands.includes(b))).filter(r => r.length);
-    const at = rows.findIndex(r => r.includes(focusEl)), next = at < 0 ? null : rows[at + dy];
+    const at = rows.findIndex(r => r.includes(focusEl)), next = at < 0 || !dy ? null : rows[at + dy];
+    if (at >= 0 && dx) { const to = rows[at][rows[at].indexOf(focusEl) + dx]; if (to) setFocus(to); return focusEl; }
     if (next) { const to = next.find(b => cams.includes(b) && b.getAttribute('aria-pressed') === 'true') || next[0]; setFocus(to); return to; }
     if (at >= 0) return focusEl;
   }
@@ -51454,11 +51455,11 @@ const tacJustSlid = () => performance.now() - tacLetGo < 300;   // the click a b
 const tacPress = (b, t) => (tacJustSlid() ? null : [b.dataset.tac, b.dataset.v === 'flanks' && t.push === 'flanks' ? 'centre' : b.dataset.v]);
 /* ---------- the seven lined up ---------- */
 /* Where each shirt stands, [across from the left touchline, down from the line they attack], in hundredths of the picture: up the pitch and
-   deep to run on to the ball; the same further back; or six in a flat line with the scrum-half sweeping behind it. The push leans them its way. */
+   deep to run on to the ball; the same further back; or all seven in the line, nobody kept back. The push leans them its way. */
 const TAC_SPOT = {
   attack:{ 1:[20, 38], 2:[40, 34], 3:[63, 38], 4:[52, 57], 5:[36, 62], 6:[17, 69], 7:[84, 58] },
   neutral:{ 1:[20, 49], 2:[40, 45], 3:[63, 49], 4:[52, 67], 5:[36, 72], 6:[17, 79], 7:[84, 68] },
-  defence:{ 6:[9, 65], 1:[25, 61], 2:[41, 60], 5:[58, 60], 3:[74, 61], 7:[91, 65], 4:[50, 86] } };
+  defence:{ 6:[8, 65], 1:[22, 61], 2:[36, 60], 5:[50, 59], 4:[64, 60], 3:[78, 61], 7:[92, 65] } };
 const TAC_LEAN = { left:x => x*0.88, right:x => 100 - (100 - x)*0.88, centre:x => 50 + (x - 50)*0.88, flanks:x => 50 + (x - 50)*1.04 };
 const tacSpots = t => Object.fromEntries(Object.entries(TAC_SPOT[t.shape]).map(([n, [x, y]]) => [n, [TAC_LEAN[t.push](x), y]]));
 /* Drawn in box: the arrows and lines in an svg, the shirts over it as discs in the kit, which glide to where the next choice has them. */

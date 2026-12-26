@@ -1649,6 +1649,7 @@ async function browserChecks() {
           await cdp.send('Input.dispatchTouchEvent', { type:'touchEnd', touchPoints:[] });
           await page.waitForTimeout(450);
           k = await page.evaluate(() => ({ i:window.__tryline.picker.view(0).i, set:window.__tryline.picker.state().sides[0].set }));
+          await page.evaluate(() => window.__tryline.careerLife.settle());   // the screen a while up, as for a person: it holds a tap till 350ms after it is drawn (tapMark, src/career-life.js), and on a machine 400ms late with its frames the wait above was not enough (26 Dec 2026)
           await page.tap('#t-side0 .pk-stats');
           const k3 = await page.evaluate(() => { const T = window.__tryline, set = T.picker.state().sides[0].set; T.debug.setTwo(false); return set; });
           ok(k.i === 1 && !k.set && k3, `${at}: a swipe from the bars changes the team, and a tap on them sets it, as anywhere on the card (${json(k)} ${k3})`);
