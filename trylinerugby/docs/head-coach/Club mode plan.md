@@ -709,6 +709,7 @@ Each item below is one pull request. I merge each one only after its checks are 
 - Nothing bought moves it: no price, idea, member of staff or step of the ground.
 - A full ground says how many it turned away: on the result, the Club page's Staff & Ground tile, Capacity and Money. Capacity shows the next home crowd and a season's tickets now and a step on.
 - The forecast on Money and the "Season Likely to End in the Red" warning read it.
+- A home match is seen in the ground you have built, as full as it is: watched from above, played, and in the replays. An away one is in the ground that league needs.
 - Save: `fol` (none is the usual, so an older save opens as it was).
 
 ### Penalty calls (24 Dec 2026)

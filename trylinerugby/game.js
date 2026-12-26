@@ -29738,6 +29738,7 @@ let turfSurface = null, turfProfile = null;
 const turfVenue = () => typeof dayVenue === 'function' ? dayVenue()?.id || 'international' : 'international';
 /* A club's own ground, as it has built it (dayGroundFor, src/grounds.js): a stand there or not, and how full it is (0 to 1; null: a match with no crowd of its own to show). */
 const turfStand = () => (typeof dayVenue === 'function' && dayVenue()?.stand) || 0, turfFill = () => { const f = typeof dayVenue === 'function' ? dayVenue()?.fill : null; return f == null ? null : clamp(f, 0, 1); };
+const turfHome = () => { const h = typeof dayVenue === 'function' ? dayVenue()?.home : null; return h === 0 || h === 1 ? h : null; };   // whose ground it is (0 you, 1 them): its people fill most of it. Null in any other match: half and half
 // A spatial hash, independent of both game randomness and the renderer clock.
 function turfHash(x, y) {
   let n = Math.imul(x + y*65537, 0x45d9f3b);
@@ -29924,7 +29925,7 @@ let terraceArt = null;
 function terraceStrip(night) {
   // A single cached strip for all four stands. Crowd density, roof and boundary
   // rail differ between a club ground and a full international.
-  const home = M.kit[0].fill, away = M.kit[1].fill, venue = turfVenue();
+  const own = turfHome(), home = M.kit[own ?? 0].fill, away = M.kit[own == null ? 1 : 1 - own].fill, venue = turfVenue(), split = own == null ? 96 : 170;
   const club = venue === 'club', county = venue === 'county', stand = turfStand(), fill = turfFill(), key = [home, away, night, venue, stand, fill == null ? '' : Math.round(fill*50)].join();
   if (terraceArt && terraceArt.key === key) return terraceArt.canvas;
   const c = terraceArt ? terraceArt.canvas : document.createElement('canvas');
@@ -29975,12 +29976,12 @@ function terraceStrip(night) {
     if (!(i % 12)) continue;
     const n = (Math.imul((i + 193*j) ^ 347, 0x45d9f3b) >>> 0), x = Math.floor(i*16/3) + (j & 1), y = 18 + 7*j + n%3;
     if (turfHash(i, j + 68) < gaps) continue;
-    const col = n%5 < 2 ? (i < 96 ? home : away) : palette[n%palette.length];
+    const col = n%5 < 2 ? (i < split ? home : away) : palette[n%palette.length];
     bar(x, y + 3, 4, 5, col); bar(x + 1, y, 2, 3, n & 4 ? '#d1ae94' : '#785d4b');
   }
   if (club && stand) for (const x0 of [40, 650]) for (let j = 0; j < 4; j++) for (let i = 0; i < 48; i++) {   // and the people in it
     if (i % 12 === 11 || turfHash(i + x0, j + 401) < gaps) continue;
-    const n = (Math.imul((i + x0 + 97*j) ^ 911, 0x45d9f3b) >>> 0), x = x0 + 5 + i*6 + (n & 1), y = 32 + 8*j; bar(x, y + 3, 4, 5, n%5 < 3 ? (x0 < 300 ? home : n%2 ? home : away) : palette[n%palette.length]); bar(x + 1, y, 2, 3, n & 4 ? '#d1ae94' : '#785d4b');
+    const n = (Math.imul((i + x0 + 97*j) ^ 911, 0x45d9f3b) >>> 0), x = x0 + 5 + i*6 + (n & 1), y = 32 + 8*j; bar(x, y + 3, 4, 5, n%5 < 3 ? home : palette[n%palette.length]); bar(x + 1, y, 2, 3, n & 4 ? '#d1ae94' : '#785d4b');
   }
   if (club) {
     for (let x = 0; x < 1024; x += 27) bar(x, 66, 2, 21, '#bec7bf');
@@ -30100,7 +30101,7 @@ function drawTerraces(view, top, night) {
   const k = cam ? cam.F/z : 0, base = cam ? cam.hz + cam.ch*k : view;
   if (base <= top && !cam) return;
   const club = terraceArt.venue === 'club', county = terraceArt.venue === 'county';
-  const roof = club ? 5.5 : county ? 6 : 7.5;
+  const roof = club ? 5.5 : county ? (turfHome() == null ? 6 : turfStand() ? 6.8 : 5) : 7.5;   // a club's own third step lower than a county final's stands, its fourth higher
   const h = cam ? k*roof : Math.min(base*(club ? 0.62 : county ? 0.7 : 0.86), W*0.16);
   const left = cam?.sideOn ? cam.Cx + 4 : cam ? (d > 0 ? cam.Cy + 4 : 74 - cam.Cy) : 0;
   const x = cam ? cam.cx - left*k : 0, w = cam ? span*k : W;
@@ -35607,7 +35608,7 @@ const DAY_GROUNDS = {
 };
 /* A club's league match (Head Coach's club mode) is on the ground that club has built (clubGroundSeen, src/club-works.js; the owner, 26 Dec 2026: "You're upgrading
    the stadium, you're not really seeing much change because of it"): its look, its sound and how full it is. Five steps: the rail and the pavilion; a small stand
-   beside it; stands down both sides, open and then roofed at the ends too; and two tiers all the way round. */
+   either side of it; low stands down both sides, and a few rows at the ends; higher ones, roofed at the ends too; and two tiers all the way round. */
 const DAY_CLUB_GROUNDS = [
   DAY_GROUNDS.club,
   { ...DAY_GROUNDS.club, stand:1, base:0.58, edge:0.6 },
@@ -37437,12 +37438,13 @@ function r3Ground(venue, night) {
     { at:(a, o, h) => [-4 - o, h, a], nor:[1, 0, 0], a0:-4, a1:74, end:true }, { at:(a, o, h) => [124 + o, h, a], nor:[-1, 0, 0], a0:-4, a1:74, end:true },
   ];
   const flat = (s, a0, a1, o0, h0, o1, h1, col, nor = s.nor, mitre = true) => { const k = mitre ? 1 : 0; r3Quad(m, [s.at(a0 - o0*k, o0, h0), s.at(a1 + o0*k, o0, h0), s.at(a1 + o1*k, o1, h1), s.at(a0 - o1*k, o1, h1)], nor, col); };
-  const fill = turfFill();                                 // a club's own crowd, as full as it is (src/conditions.js): the full rows give way to thin ones, eight metres at a time
+  const fill = turfFill(), own = turfHome();               // a club's own crowd (src/conditions.js): as full as it is, the full rows giving way to thin ones and to bare seats, eight metres at a time; and its own people everywhere but half of one end
   const crowd = (s, o, h, i, light, thin, mitre = true) => {
     const a0 = s.a0 - (mitre ? o : 0), a1 = s.a1 + (mitre ? o : 0), mid = (s.a0 + s.a1)/2;
     for (let a = Math.floor(a0/8)*8; a < a1; a += 8) {
       const x0 = Math.max(a0, a), x1 = Math.min(a1, a + 8); if (x1 - x0 < 0.05) continue;
-      const key = r3Hash(Math.round(a) + 400, i*17 + (s.end ? 7 : 3)), homeSide = s.end ? s.nor[0] > 0 : (a + 4 < mid), some = fill != null && !thin && r3Hash(Math.round(a) + 700, i*29 + (s.end ? 5 : 1)) > 0.12 + 0.9*fill, row = thin || some ? 6 + (key > 0.5 ? 1 : 0) : (homeSide ? 0 : 3) + Math.floor(key*2.999);
+      const key = r3Hash(Math.round(a) + 400, i*17 + (s.end ? 7 : 3)), homeSide = s.end ? s.nor[0] > 0 : (a + 4 < mid), some = fill != null && !thin && r3Hash(Math.round(a) + 700, i*29 + (s.end ? 5 : 1)) > 0.12 + 0.9*fill, mine = own == null ? homeSide : (own === 0) !== (!!s.end && s.nor[0] < 0 && a + 4 > mid), row = thin || some ? 6 + (key > 0.5 ? 1 : 0) : (mine ? 0 : 3) + Math.floor(key*2.999);
+      if (some && r3Hash(Math.round(a) + 811, i*23 + (s.end ? 9 : 2)) > 0.25 + fill) continue;
       const u0 = x0/16, u1 = x1/16, v0 = (row*64 + 1)/S, v1 = (row*64 + 62.5)/S;
       r3Quad(m, [s.at(x0, o, h), s.at(x1, o, h), s.at(x1, o, h + 1), s.at(x0, o, h + 1)], s.nor, [key, light*(0.88 + 0.24*r3Hash(i, Math.round(a) + 90)), 0], [u0, v1, u1, v1, u1, v0, u0, v0], 1);
     }
@@ -37476,13 +37478,15 @@ function r3Ground(venue, night) {
       }
       continue;
     }
-    const rows = county ? (s.end ? 4 : 12) : 14, o0 = 2.4, h0 = 1.0, dO = 0.82, dH = county && s.end ? 0.3 : 0.44, top = o0 + dO*rows, high = h0 + dH*rows, full = !county;
+    const big = own != null && turfStand(), roofed = !s.end || big;   // a club's own (src/grounds.js): its third step, lower stands and two or three rows at the ends; its fourth, higher ones and the ends roofed too
+    const rows = county ? (own == null ? (s.end ? 4 : 12) : big ? (s.end ? 9 : 14) : s.end ? 3 : 8) : 14, o0 = 2.4, h0 = 1.0, dO = 0.82, dH = county && !roofed ? 0.3 : 0.44, top = o0 + dO*rows, high = h0 + dH*rows, full = !county;
     flat(s, s.a0, s.a1, 2.0, 0, 2.0, h0, steel, s.nor, full);
     flat(s, s.a0, s.a1, 2.0, h0 - 0.02, top, high - 0.02, dark, [0, 1, 0], full);
     for (let i = 0; i < rows; i++) crowd(s, o0 + dO*i + 0.25, h0 + dH*i, i, county ? 1 : 1 - 0.018*i, county && s.end, full);
     if (county) {
-      flat(s, s.a0, s.a1, top, 0, top, s.end ? high + 1.2 : 10, dark, s.nor, false);
-      if (!s.end) { flat(s, s.a0, s.a1, 3.2, 9.4, top + 0.6, 10.4, dark, [0, -1, 0], false); flat(s, s.a0, s.a1, 3.2, 9.3, 3.2, 10.0, pale, s.nor, false); for (let a = s.a0 + 4; a < s.a1; a += 20) { const p = s.at(a, 4.2, 0); r3Pole(m, p[0], p[2], 0, 9.5, 0.12, steel, 6); } }
+      const up = own == null ? 10 : high + 3.6;               // the roof's height: a club's own by how high its rows go
+      flat(s, s.a0, s.a1, top, 0, top, roofed ? up : high + 1.2, dark, s.nor, false);
+      if (roofed) { flat(s, s.a0, s.a1, 3.2, up - 0.6, top + 0.6, up + 0.4, dark, [0, -1, 0], false); flat(s, s.a0, s.a1, 3.2, up - 0.7, 3.2, up, pale, s.nor, false); for (let a = s.a0 + 4; a < s.a1; a += 20) { const p = s.at(a, 4.2, 0); r3Pole(m, p[0], p[2], 0, up - 0.5, 0.12, steel, 6); } }
       continue;
     }
     // the upper tier over the back of the lower one, its front in the two sides' colours, and the roof
@@ -37620,7 +37624,7 @@ function r3Stage(shot) { const steps = r3StageSteps(shot); let s; do s = steps.n
 function* r3StageSteps(shot) {
   const begun = R3.making;
   if (begun) { R3.making = null; if (begun.gl === R3.gl) { let s; do s = begun.steps.next(); while (!s.done); } }
-  const gl = R3.gl, venue = turfVenue(), key = [shot.weather, venue, turfStand(), Math.round((turfFill() ?? 1)*20), M.kit[0].fill, M.kit[1].fill, lockerBall()?.id].join();
+  const gl = R3.gl, venue = turfVenue(), key = [shot.weather, venue, turfStand(), Math.round((turfFill() ?? 1)*20), turfHome(), M.kit[0].fill, M.kit[1].fill, lockerBall()?.id].join();
   let s = R3.stage;
   if (s && s.match === M && s.key === key) return s;
   let programs = s && s.programs;
@@ -55461,7 +55465,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
   opposition:{ plan:cpuPlan, identity:cpuIdentity, choice:cpuPlanChoice, styles:CPU_PLANS },
   ground3d:{ cfg:GROUND3D, state:G3, model:g3Model, camera:g3Camera, show:g3Show, frame:g3Frame, close:g3Close, slow:g3Slow, paint:g3Paint },
   scenes3d:{ cfg:SCENE3D, state:S3, frame:s3Frame, clips:s3Clips, ruck:s3Ruck, ruckFrame:s3RuckFrame, hold:s3Hold, warm:s3Warm, project:s3Project, paint:r3PaintFrame, cues:duelCues, cue:duelCue },
-  replay3d:{ cfg:REPLAY3D, state:R3, draw:r3Draw, scene:r3Scene, shot:r3Shot, clock:r3Clock, camera:r3Camera, pace:r3Pace, body:r3Body, bodyMesh:r3BodyMesh, hairMesh:r3HairMesh, clips:r3Clips, gait:r3Gait, stride:r3Stride, solve:r3Solve, builds:R3_BUILDS, styles:R3_STYLES, bones:R3_B, stride0:R3_STRIDE, pose:R3_POSE, near:r3Near, close:r3Close },
+  replay3d:{ cfg:REPLAY3D, state:R3, draw:r3Draw, ground:r3Ground, scene:r3Scene, shot:r3Shot, clock:r3Clock, camera:r3Camera, pace:r3Pace, body:r3Body, bodyMesh:r3BodyMesh, hairMesh:r3HairMesh, clips:r3Clips, gait:r3Gait, stride:r3Stride, solve:r3Solve, builds:R3_BUILDS, styles:R3_STYLES, bones:R3_B, stride0:R3_STRIDE, pose:R3_POSE, near:r3Near, close:r3Close },
   matchday:{ state:() => dayState, begin:matchdayBegin, end:matchdayEnd,
     venue:dayVenue, groundFor:dayGroundFor, mood:dayGroundMood,
     event:matchdayEvent, candidate:dayReceiver, conditions:matchConditions, tick:matchdayFrame, draw:drawMatchdayIntro,

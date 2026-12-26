@@ -10,7 +10,7 @@ const DAY_GROUNDS = {
 };
 /* A club's league match (Head Coach's club mode) is on the ground that club has built (clubGroundSeen, src/club-works.js; the owner, 26 Dec 2026: "You're upgrading
    the stadium, you're not really seeing much change because of it"): its look, its sound and how full it is. Five steps: the rail and the pavilion; a small stand
-   beside it; stands down both sides, open and then roofed at the ends too; and two tiers all the way round. */
+   either side of it; low stands down both sides, and a few rows at the ends; higher ones, roofed at the ends too; and two tiers all the way round. */
 const DAY_CLUB_GROUNDS = [
   DAY_GROUNDS.club,
   { ...DAY_GROUNDS.club, stand:1, base:0.58, edge:0.6 },
