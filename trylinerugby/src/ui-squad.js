@@ -37,6 +37,7 @@ function hqCard(hc, m, me) {
 /* The page: everyone's card, and the panel as it was. */
 function hqDraw(hc) {
   const me = hkMe(hc), by = [1, 2, 3, 4, 5, 6, 7].map(s => hc.pool.filter(m => m.pos === s).sort(cdBest)), n = hc.pool.length, ends = hcIsClub(hc) && clubHasMoney(hc) ? cdEnding(hc).length : 0;
+  const bids = hcIsClub(hc) && clubHasMoney(hc) ? clubBids(hc).length : 0; for (const [id, v] of [['hq-ndeals', ends], ['hq-nmarket', bids]]) { $(id).textContent = v || ''; $(id).hidden = !v; }   // how many contracts are ending, and how many bids wait
   const eb = $('hq-eyebrow'); eb.setAttribute('data-hfit', '11');   // one line: on two the cards had no room
   if (hcIsClub(hc)) eb.textContent = [...(clubLinked() ? [sideName(me)] : []), TN_(n, '{0} Player', '{0} Players'), ...(ends ? [TN_(ends, '{0} Ending', '{0} Ending##contracts')] : [])].join(' · ');   // whose: with both jobs the hub opens either
   const L = $('hq-cols'); if (L.style.setProperty) L.style.setProperty('--rows', Math.max(1, ...by.map(l => l.length)));
@@ -81,7 +82,7 @@ function hqFit() {                                      // what a card has room 
    a screen reader. */
 function hqCover() {
   const P = $('hq-side'), r = hqBox && P.getBoundingClientRect ? P.getBoundingClientRect() : null;
-  for (const b of [...hqCards(), $('hq-undo'), $('hq-key'), $('hq-back')]) {
+  for (const b of [...hqCards(), ...($('s-coach-squad').querySelectorAll ? $('s-coach-squad').querySelectorAll('.hk-headbtns .btn, .mbar .btn') : [])]) {
     const q = r && r.width && b.getBoundingClientRect ? b.getBoundingClientRect() : null, x = q && q.left + q.width/2, y = q && q.top + q.height/2;
     b.inert = !!q && x > r.left && x < r.right && y > r.top && y < r.bottom;
   }
@@ -125,4 +126,7 @@ function hqNav(el, dx, dy, cands) {
 }
 $('s-coach-squad').addEventListener('click', e => { if (hqBox && e.target && e.target.closest && !e.target.closest('#hq-side, button, .modal')) hqShut(); });   // a tap beside it
 $('hq-undo').addEventListener('click', e => { if (!careerTapEarly(e, hkSquadAt)) cdUndoGo(); });
+/* The two ways on from here, each on its own page and back here from it (src/ui-club-deals.js, src/ui-club-market.js), and the bar. */
+for (const [id, f] of [['hq-deals', () => clubDealsOpen()], ['hq-market', () => clubMarketOpen()], ['hq-home', () => hcHubBack()], ['hq-team', () => manageTeam()], ['hq-skip', () => { if (clubLinked()) hcClubMode = true; hcSkipOpen(); }]])
+  $(id).addEventListener('click', e => { if (!careerTapEarly(e, hkSquadAt)) f(); });
 $('s-coach-squad').addEventListener('keydown', e => { if (e.repeat && (e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('button')) e.preventDefault(); });   // a key held down is one press, as on Contracts

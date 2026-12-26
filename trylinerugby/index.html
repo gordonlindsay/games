@@ -460,11 +460,12 @@
 
 <section class="screen" id="s-coach-squad" hidden>
   <div class="wrap hk-wide">
-    <div class="head"><div><p class="eyebrow" id="hq-eyebrow">Head Coach</p><h2 class="title" id="hq-title">Squad Day</h2><p class="chase" id="hq-line"></p></div><div class="hk-headbtns"><button class="btn cr-headback" id="hq-undo" hidden>Undo</button><button class="btn cr-headback hk-keybtn" id="hq-key" aria-label="Key">?</button><button class="btn cr-headback" id="hq-auto">Pick For Me</button><button class="btn cr-headback" id="hq-back" data-back>Back</button></div></div>
+    <div class="head"><div><p class="eyebrow" id="hq-eyebrow">Head Coach</p><h2 class="title" id="hq-title">Squad Day</h2><p class="chase" id="hq-line"></p></div><div class="hk-headbtns" id="hq-btns"><button class="btn cr-headback" id="hq-undo" hidden>Undo</button><button class="btn cr-headback hq-to" id="hq-deals" hidden><span>Contracts</span><b class="mk-n" id="hq-ndeals" hidden></b></button><button class="btn cr-headback hq-to" id="hq-market" hidden><span>Transfers</span><b class="mk-n" id="hq-nmarket" hidden></b></button><button class="btn cr-headback hk-keybtn" id="hq-key" aria-label="Key">?</button><button class="btn cr-headback" id="hq-auto">Pick For Me</button><button class="btn cr-headback" id="hq-back" data-back aria-label="Back"><svg class="mb-b" viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2 2 10l8 8"/></svg><span>Back</span></button></div></div>
     <div class="hq-cols" id="hq-cols"></div>
     <button class="btn primary" id="hq-go">Announce Squad</button>
     <p class="hz-sr" id="hq-live" aria-live="polite"></p>
   </div>
+  <nav class="mbar" id="hq-bar" aria-label="Club, Team and Squad"><button class="btn mb-tab" id="hq-home"><svg class="mb-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V10l9-6 9 6v11M8 21v-7h8v7"/></svg><b id="hq-homew">Club</b></button><button class="btn mb-tab" id="hq-team"><svg class="mb-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 3 3 6l2 5 2.5-1.2V21h9V9.8L19 11l2-5-5.5-3c-.6 1.7-2 2.6-3.5 2.600S9.1 4.7 8.5 3z"/></svg><b>Team</b></button><span class="mb-tab" aria-current="page"><svg class="mb-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3.2"/><circle cx="16.5" cy="9" r="2.6"/><path d="M2 20c0-4 2.6-6.5 6-6.500s6 2.5 6 6.500M15 14c3.5 0 6.5 2 6.5 6"/></svg><b>Squad</b></span><div class="mb-side"><button class="btn" id="hq-skip">Skip Ahead</button></div></nav>
   <aside class="hq-side" id="hq-side" role="group" hidden></aside>
 </section>
 

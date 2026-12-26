@@ -50364,6 +50364,23 @@ let hkNatHub = false;                                  // both jobs (Club 3): th
 const hcHome = advanced => (hcClubMode || (typeof clubLinked === 'function' && clubLinked()) ? clubHubOpen(advanced) : hcHubOpen(advanced));   // both jobs (Club 3): the club's hub is home to both
 let hkFromClub = false;                                // both jobs: the club's own page was where its squad or table was opened from, so Back from them is there
 const hcHubBack = () => (hkFromClub ? clubInfoOpen() : hkNatHub && clubLinked() ? hcHubOpen() : hcHome());   // a Back button: the page it was opened from
+/* The bar along the foot of Manage's pages (the owner, 26 Dec 2026: "Screen menu should have club, team, squad along the bottom to free up screen space for
+   each submenu"; shown wireframes): the job's own page first (Club, or Nation), then Team and Squad; each says which is on, and what the page does is on the
+   right. On those pages alone: what they open has the whole screen and a Back, and so have Squad Day's picking, the close season's squad and one opened from
+   the club's own page. Back on Team and Squad is the first page, and there it is Manage.
+   mbarOn: a page with a bar of its own part of the time (Squad). Its Back stands first in the bar while it is there, else among the page's own buttons. */
+function mbarOn(id, on, bar, head, back) {
+  $(id).classList.toggle('has-bar', on);
+  const b = $(back), to = $(on ? bar : head); if (b.parentElement === to || !to.prepend) return;
+  b.className = on ? 'btn mb-back' : 'btn cr-headback'; if (on) to.prepend(b); else to.append(b);
+}
+/* The first page's name on the other two: the nation's where its page was the last of the two up, or there is no club. */
+const mbarHome = () => (hkNatHub || (!hcClubMode && !clubLinked()) ? T_('Nation') : T_("Club##the club's own page"));
+/* Team: whoever plays next. With a club its game, or the nation's step where that comes first (src/ui-club-call.js); a nation alone, its Squad Day or its match. */
+function manageTeam() {
+  const hc = hcJob(); if (!hc) return;
+  if (clubLinked() || hcIsClub(hc)) clubNextGo(); else if (hc.stage === 'squad') hcSquadOpen('pick'); else hcSheetOpen();
+}
 const hkFitWord = m => T_(HC_FIT_NAMES[clamp(m.fit, 0, 2)]);
 /* Form as a small arrow, its words for a screen reader (never a glyph from the arrows' block: tools/career.mjs). */
 function hkForm(m) {
@@ -50536,7 +50553,7 @@ function renderHc() {
    Pick Team, Squad, Skip Ahead or Back (the review of Head Coach v2, 21 Dec 2026: Skip Ahead's Continue tapped twice opened the team sheet). */
 const hkHub = f => e => { if (!careerTapEarly(e, hkHubAt)) f(e); };
 const hkWaits = () => clubLinked() && !clubNationDue();   // the national hub with both jobs: the club's step is next (src/club-call.js)
-$('hk-play').addEventListener('click', hkHub(() => { if (clubLinked()) clubNextGo(); else if (hcJob() && hcJob().stage === 'squad') hcSquadOpen('pick'); else hcSheetOpen(); }));
+$('hk-play').addEventListener('click', hkHub(manageTeam));
 $('hk-squad').addEventListener('click', hkHub(() => hcSquadOpen('view')));
 $('hk-table').addEventListener('click', hkHub(hcTableOpen));
 $('hk-skip').addEventListener('click', hkHub(() => { if (clubLinked()) hcClubMode = true; hcSkipOpen(); }));   // both jobs: the club's Skip Ahead, which runs both
@@ -50564,6 +50581,9 @@ function renderHcSquad() {
   $('hq-auto').hidden = !pick || kids; $('hq-go').hidden = !pick;
   $('hq-go').disabled = pick && hkSel.size !== HC.squad;
   $('s-coach-squad').classList.toggle('hq-view', !pick);
+  const bar = !pick && !hkFromClub && (hc.stage === 'tests' || hc.stage === 'squad'), club = !pick && hcIsClub(hc) && clubHasMoney(hc);
+  mbarOn('s-coach-squad', bar, 'hq-bar', 'hq-btns', 'hq-back'); $('hq-homew').textContent = mbarHome();
+  $('hq-deals').hidden = $('hq-market').hidden = !(club && bar);   // the close season has them on its own page
   if (!pick) { hqDraw(hc); return; }                   // the hub's Squad: a card each, and a panel (src/ui-squad.js)
   $('hq-side').hidden = $('hq-undo').hidden = true; hqCover();   // nothing left switched off by a panel
   const cols = [];
@@ -51105,7 +51125,7 @@ function hzFitAll(root) {
     shrink();
     if (el.classList.contains('hz-nm') || (el.closest && el.closest('.hq-card'))) {   // a long name on a narrow card, or its line on the squad's: set closer
       for (let k = 1; over() && k <= 4; k++) el.style.letterSpacing = -0.2*k + 'px';
-      if (langCode !== 'en' && floor <= 10 && over()) el.style.fontSize = '9px';   // another language's small label, as src/lang.js has it; Japanese letters are never closed up
+      if (langCode !== 'en' && floor <= 11 && over()) for (const px of [10, 9]) if (over()) el.style.fontSize = px + 'px';   // another language's small label, as src/lang.js has it; Japanese letters are never closed up
     }
     if (how !== 'drop' || !over()) continue;
     const short = el.getAttribute('data-short');
@@ -52041,12 +52061,12 @@ function hzScoutDraw() {
   const row = (k, i) => `<li><span class="sc-k" data-hfit="11">${T_(name[k])}</span><span class="sc-bar" aria-hidden="true" style="--t:${at(r.them[i])}%;--u:${at(r.us[i])}%"><i></i><u></u></span>${num(r.them[i], r.us[i])}${num(r.us[i], r.them[i])}</li>`;
   const stars = r.stars.slice(0, 4).map(s => `<span class="sc-star">${hkStar}<b>${s.n}</b>${esc(s.ids.map(id => T_(TRAIT_BY[id].name)).join(', '))}</span>`).join('') + (r.stars.length > 4 ? `<span class="sc-dim">${T_('{0} more', r.stars.length - 4)}</span>` : '');
   $('hz-scout').innerHTML = `<div class="sc-top"><b data-hfit="13">${esc(sideName(them))}</b>${r.rec ? `<span data-hfit="11">${esc(scRec(r.rec))}</span>` : ''}</div>
-    <ul class="sc-list"><li class="sc-h"><span></span><span></span><span class="t" data-hfit="10">${T_('Them##the other team')}</span><span class="u" data-hfit="10">${T_('You##your team')}</span></li>${HC_KEYS.map(row).join('')}</ul>
+    <ul class="sc-list"><li class="sc-h"><span></span><span></span><span class="t" data-hfit="11">${T_('Them##the other team')}</span><span class="u" data-hfit="11">${T_('You##your team')}</span></li>${HC_KEYS.map(row).join('')}</ul>
     ${r.level >= HC_SCOUT.level.stars ? `<p class="sc-stars"><span class="lbl">${T_('Their Stars##players with a special skill')}</span>${stars || `<span class="sc-dim">${T_('None to worry about.##players with a special skill')}</span>`}</p>` : ''}
     ${r.level < 5 ? `<p class="sc-more" data-hfit="11">${clubLv(hc, 'sc') > r.level ? T_('Your new scout’s first report comes after this match.') : T_(SC_MORE[r.level + 1])}</p>` : ''}`;
   // the pitch as you attack it: their right is on your left
   const weak = r.weak ? r.plan.push : null, zone = s => (weak === s ? `<span class="weak"><i class="sc-up" aria-hidden="true"></i><b data-hfit="11">${T_('Weak##a side of the other team')}</b></span>` : `<span${weak && s !== 'centre' ? ' class="strong"' : ''}><b data-hfit="11">${weak && s !== 'centre' ? T_('Strong##a side of the other team') : T_('Level##neither weak nor strong')}</b></span>`);
-  const cell = k => `<span class="sc-cell"><span class="lbl" data-hfit="10">${T_(TAC_ROW[k])}</span>${r.plan[k] ? `<b data-hfit="12">${T_(TAC_WORD[r.plan[k]])}</b>` : `<b class="off" aria-label="${T_('Not known')}">?</b>`}</span>`;
+  const cell = k => `<span class="sc-cell"><span class="lbl" data-hfit="11">${T_(TAC_ROW[k])}</span>${r.plan[k] ? `<b data-hfit="12">${T_(TAC_WORD[r.plan[k]])}</b>` : `<b class="off" aria-label="${T_('Not known')}">?</b>`}</span>`;
   const html = `<div class="sc-field" role="img" aria-label="${esc(weak ? tacTipSay({ push:weak }) : T_('Neither side is weak, so don’t favour one.'))}">${['left', 'centre', 'right'].map(zone).join('')}</div>
     <div class="sc-plan" role="group" aria-label="${T_('The Scout’s Plan')}">${['shape', 'push', 'style'].map(cell).join('')}</div><p class="sc-why" data-hfit="wrap" data-hfloor="11">${esc(scWhy(r))}</p>`;
   const P = $('hz-plan'), use = $('hz-use');
@@ -53077,7 +53097,7 @@ function clubTilesHtml(job) {
     const moved = clubLedgerNet(job.ledger), to = clubSponsorsWhy(job) ? 0 : CLUB_SLOTS.filter(s => !clubSponsorOf(job, s)).length, shirt = clubSponsorOf(job, 'shirt'), left = clubYourGames(job).length - clubGames(job);
     const sites = (job.sites || []).map(s => clubSite(job, s[0])), soon = Math.min(...sites), ready = job.ready || [], homes = clubHomes(job), h = clubNextHome(job, homes);
     out.push(tile('money', T_('Money'), clubCoin(job.funds), moved ? `<span class="cb-moved${moved < 0 ? ' down' : ''}">${esc(clubMoneySigned(moved))}</span> ${esc(T_('This Season'))}` : '', job.funds < 0 ? ' red' : ''));
-    out.push(tile('sponsors', T_('Sponsors'), spStand(job), esc(shirt ? T_('On the Shirt: {0}', shirt.n) : to ? T_('Before the First Game') : ''), to ? ' cm-going' : ''));
+    out.push(tile('sponsors', T_('Sponsors'), spStand(job), esc(shirt ? shirt.n : to ? T_('Before the First Game') : ''), to ? ' cm-going' : ''));
     out.push(tile('works', T_('Staff & Ground##a tile'), esc(T_('Reputation') + ' ' + clubRep(job, true) + '/5'), esc(ready.length ? T_('Finished: {0}', T_(WK_NAMES[ready[0]])) : !sites.length ? T_('Scout Level {0}', clubLv(job, 'sc')) : soon > left ? T_('Building##under way') : TN_(soon, 'Building: {0} Game Left', 'Building: {0} Games Left'))));
     if (full) out.push(tile('tix', T_('Match Day'), esc(evStand(job)), esc(h >= 0 ? T_('Next Home Game: Round {0}', homes[h].r + 1) : T_('No More Home Games'))));
   }
@@ -53873,12 +53893,13 @@ function hqLine(hc, m) {
 const hqIn = (hc, m) => hcIsClub(hc) || !hc.squad || !hc.squad.length || hc.squad.includes(m.id);
 function hqCard(hc, m, me) {
   const [line, how] = hqLine(hc, m), n = hcOverall(m), pot = hzPotOf(m), name = hcName(m), on = hqIn(hc, m), form = !m.form ? [] : [m.form > 0 ? T_('In Form') : T_('Out of Form')], stars = !pot ? [] : [T_('Potential {0} of 3', pot)], twelve = hcIsClub(hc) ? [] : [on ? T_('In the Squad##picked for these Tests') : T_('Not Picked##for these Tests')];
-  return `<button class="hq-man hq-row hq-card${on ? ' in' : ' not'}${how && how !== 'end' ? ' ' + how : ''}" data-id="${m.id}" aria-expanded="${hqMan === m.id}" aria-label="${esc([name, hkShirtName(m.pos), T_('Overall {0}', n), ...form, ...stars, ...twelve, line].join(', '))}">${squadFace(m, me, m.pos, '', SQUAD_FACE_BIG)}<span class="hq-hi">${pot ? hkPotStars(m) : ''}<b class="hq-rt">${hkForm(m)}${n}</b></span><span class="hq-lo"><span class="nm" data-hfit="10">${esc(name)}</span><span class="hq-ln ${how}" data-hfit="10">${esc(line)}</span></span></button>`;
+  return `<button class="hq-man hq-row hq-card${on ? ' in' : ' not'}${how && how !== 'end' ? ' ' + how : ''}" data-id="${m.id}" aria-expanded="${hqMan === m.id}" aria-label="${esc([name, hkShirtName(m.pos), T_('Overall {0}', n), ...form, ...stars, ...twelve, line].join(', '))}">${squadFace(m, me, m.pos, '', SQUAD_FACE_BIG)}<span class="hq-hi">${pot ? hkPotStars(m) : ''}<b class="hq-rt">${hkForm(m)}${n}</b></span><span class="hq-lo"><span class="nm" data-hfit="11">${esc(name)}</span><span class="hq-ln ${how}" data-hfit="11">${esc(line)}</span></span></button>`;
 }
 /* The page: everyone's card, and the panel as it was. */
 function hqDraw(hc) {
   const me = hkMe(hc), by = [1, 2, 3, 4, 5, 6, 7].map(s => hc.pool.filter(m => m.pos === s).sort(cdBest)), n = hc.pool.length, ends = hcIsClub(hc) && clubHasMoney(hc) ? cdEnding(hc).length : 0;
-  const eb = $('hq-eyebrow'); eb.setAttribute('data-hfit', '10');   // one line: on two the cards had no room
+  const bids = hcIsClub(hc) && clubHasMoney(hc) ? clubBids(hc).length : 0; for (const [id, v] of [['hq-ndeals', ends], ['hq-nmarket', bids]]) { $(id).textContent = v || ''; $(id).hidden = !v; }   // how many contracts are ending, and how many bids wait
+  const eb = $('hq-eyebrow'); eb.setAttribute('data-hfit', '11');   // one line: on two the cards had no room
   if (hcIsClub(hc)) eb.textContent = [...(clubLinked() ? [sideName(me)] : []), TN_(n, '{0} Player', '{0} Players'), ...(ends ? [TN_(ends, '{0} Ending', '{0} Ending##contracts')] : [])].join(' · ');   // whose: with both jobs the hub opens either
   const L = $('hq-cols'); if (L.style.setProperty) L.style.setProperty('--rows', Math.max(1, ...by.map(l => l.length)));
   L.innerHTML = by.map((men, i) => `<div class="hq-col"><p class="hq-head"><b>${i + 1}</b><span class="lbl" data-fit>${hkShirtName(i + 1)}</span></p>${men.map(m => hqCard(hc, m, me)).join('')}</div>`).join('');
@@ -53902,7 +53923,7 @@ function hqPanel(hc) {
   P.classList.toggle('at-left', m.pos > 4); P.classList.toggle('hq-asks', money && cdAsk); P.classList.toggle('plain', !money);
   P.setAttribute('aria-label', hcName(m));
   const full = `<button class="btn" id="hq-full"><span data-hfit="11">${T_('Full Profile##a player’s own page')}</span></button>`;
-  P.innerHTML = `<div class="hq-top">${squadFace(m, hkMe(hc), m.pos, 'big', SQUAD_FACE_BIG)}<div class="hq-id"><p class="eyebrow" data-hfit="10">${esc(hkShirtName(m.pos))}</p><h3 data-hfit="14">${esc(money && cdAsk ? T_('Release {0}?', hcName(m)) : hcName(m))}</h3><p class="hq-ov"><b aria-label="${T_('Overall {0}', hcOverall(m))}">${hcOverall(m)}</b>${hkForm(m)}<span>${T_('Age {0}', m.age)}</span>${hzPotOf(m) ? hkPotStars(m) : ''}</p></div>${x}</div>
+  P.innerHTML = `<div class="hq-top">${squadFace(m, hkMe(hc), m.pos, 'big', SQUAD_FACE_BIG)}<div class="hq-id"><p class="eyebrow" data-hfit="11">${esc(hkShirtName(m.pos))}</p><h3 data-hfit="14">${esc(money && cdAsk ? T_('Release {0}?', hcName(m)) : hcName(m))}</h3><p class="hq-ov"><b aria-label="${T_('Overall {0}', hcOverall(m))}">${hcOverall(m)}</b>${hkForm(m)}<span>${T_('Age {0}', m.age)}</span>${hzPotOf(m) ? hkPotStars(m) : ''}</p></div>${x}</div>
     ${hzStats(m, null, m.pos)}${mood ? `<div class="hq-feel"><p><span class="lbl">${T_('Character')}</span><b data-hfit="12">${T_(clubCharOf(hc, m).name)}</b></p><p class="${mood}"><span class="lbl">${T_('Mood')}</span><b data-hfit="12">${T_(CLUB_MOODS[mood])}</b></p></div><p class="hq-why" data-hfit="11">${esc(clubMoodWhy(hc, m))}</p>` : ''}
     <div class="hq-deal" id="hq-deal">${money ? '' : `<div class="hq-words">${line(club ? T_('Games') : T_('Caps'), m.caps) + line(club ? T_('Starts This Season') : T_('Starts This Year'), m.st | 0) + line(T_('Fitness'), m.knock ? hkKnock(m) : hkFitWord(m)) + (club ? '' : line(T_('Squad'), hqIn(hc, m) ? T_('In the Squad##picked for these Tests') : T_('Not Picked##for these Tests')))}</div><div class="mk-btns">${full}</div>`}</div>`;
   squadFaces(P);
@@ -53922,7 +53943,7 @@ function hqFit() {                                      // what a card has room 
    a screen reader. */
 function hqCover() {
   const P = $('hq-side'), r = hqBox && P.getBoundingClientRect ? P.getBoundingClientRect() : null;
-  for (const b of [...hqCards(), $('hq-undo'), $('hq-key'), $('hq-back')]) {
+  for (const b of [...hqCards(), ...($('s-coach-squad').querySelectorAll ? $('s-coach-squad').querySelectorAll('.hk-headbtns .btn, .mbar .btn') : [])]) {
     const q = r && r.width && b.getBoundingClientRect ? b.getBoundingClientRect() : null, x = q && q.left + q.width/2, y = q && q.top + q.height/2;
     b.inert = !!q && x > r.left && x < r.right && y > r.top && y < r.bottom;
   }
@@ -53966,6 +53987,9 @@ function hqNav(el, dx, dy, cands) {
 }
 $('s-coach-squad').addEventListener('click', e => { if (hqBox && e.target && e.target.closest && !e.target.closest('#hq-side, button, .modal')) hqShut(); });   // a tap beside it
 $('hq-undo').addEventListener('click', e => { if (!careerTapEarly(e, hkSquadAt)) cdUndoGo(); });
+/* The two ways on from here, each on its own page and back here from it (src/ui-club-deals.js, src/ui-club-market.js), and the bar. */
+for (const [id, f] of [['hq-deals', () => clubDealsOpen()], ['hq-market', () => clubMarketOpen()], ['hq-home', () => hcHubBack()], ['hq-team', () => manageTeam()], ['hq-skip', () => { if (clubLinked()) hcClubMode = true; hcSkipOpen(); }]])
+  $(id).addEventListener('click', e => { if (!careerTapEarly(e, hkSquadAt)) f(); });
 $('s-coach-squad').addEventListener('keydown', e => { if (e.repeat && (e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('button')) e.preventDefault(); });   // a key held down is one press, as on Contracts
 /* =========================================================
    The club's history on screen (the rules: src/club-history.js; the wireframes the owner approved, 24 Dec 2026):

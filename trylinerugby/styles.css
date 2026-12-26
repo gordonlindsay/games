@@ -3512,7 +3512,7 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
 /* ===== Club 4 (src/club-money.js, src/ui-club.js): the club's money ===== */
 /* What the club runs, a tile each across the close season: its word over how it stands, and the arrow on the right. The Club page has them larger (.cb-tiles). */
 .cb-desk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-.cb-desk > :last-child:nth-child(odd){grid-column:1 / -1}
+.cb-desk:not(.cb-tiles) > :last-child:nth-child(odd){grid-column:1 / -1}
 .hk-target.cb-tile{display:grid;grid-template-columns:auto auto minmax(9px,1fr);align-content:center;gap:1px 6px;width:100%;min-height:46px;padding:4px 10px;font:inherit;color:inherit;text-align:left;cursor:pointer;border:1px solid var(--rule)}
 .cb-tile .lbl{grid-area:1 / 1 / 2 / 4;min-width:0;margin-right:14px;overflow:hidden;white-space:nowrap}
 .cb-tile b{grid-row:2;min-width:0;white-space:nowrap}
@@ -4484,24 +4484,56 @@ marker.tc-run path{fill:var(--chalk)}
 .mb-side{display:flex;flex:1 1 auto;align-items:center;justify-content:flex-end;gap:8px;min-width:0;padding-left:8px}
 .mb-side > .btn{width:auto;min-height:44px;padding:2px 14px;font-size:14px;white-space:nowrap}
 @media (max-width:740px){ .mb-i{display:none} .btn.mb-back{width:46px} }
+/* Squad with the bar: its cards fill what the bar leaves, its Back stands first in the bar (mbarOn, src/ui-coach.js), and a player's panel lies over both */
+.hq-view.has-bar > .wrap{height:auto;min-height:0}
+#hq-back .mb-b{display:none}
+#hq-back.mb-back > .mb-b{display:block}
+#hq-back.mb-back > span{display:none}
+.hq-to{display:flex;align-items:center;gap:6px}
 /* The Club page: the club at the top, its six tiles in two rows of three over the rest of the screen */
 .cb-wrap{gap:10px}
 .cb-head{align-items:center;flex-wrap:nowrap}
 .cb-head > div:nth-child(2){flex:1 1 0}
 .cb-head .title{font-size:clamp(26px,4.4vw,40px);overflow:clip visible;white-space:nowrap}
 .cb-head .eyebrow{overflow:hidden;white-space:nowrap}
-.cb-shirt{flex:none}
+@media (max-width:740px){ .cb-head .eyebrow{letter-spacing:.06em} }
+.cb-shirt{display:flex;flex:none;margin-right:10px}   /* its rating stands out from it */
 .cb-shirt .jersey{width:48px;height:48px}
 #cb-line{text-wrap:wrap}   /* balanced, it broke between Lost and 2 with a round off after it */
 .cb-cab{flex:none}
 .cb-cab:empty{display:none}
 .cb-card{display:flex;flex:1 1 auto;min-height:0}
 .cb-desk.cb-tiles{flex:1 1 auto;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(76px,1fr);gap:8px;max-height:308px}
-.cb-tiles > :last-child:nth-child(odd){grid-column:auto}
+.cb-tiles > :last-child:nth-child(5){grid-column:span 2}   /* Juniors have no match day */
 .hk-target.cb-tile.cb-big{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:5px;min-height:0;padding:8px 14px;border:1.5px solid var(--rule-hi);border-radius:8px}
 .hk-target.cb-big::after{content:none}
 .hk-target.cb-big .lbl{margin:0}
 .hk-target.cb-big b,.hk-target.cb-big b:last-child{margin:0;overflow:clip visible;font:900 26px/1.05 var(--display);white-space:nowrap}
 .cb-sub{min-width:0;overflow:hidden;color:var(--chalk-dim);font:700 13px/1.25 var(--body);white-space:nowrap}
 .cb-big .cb-bar{margin:1px 0 2px}
-.cb-tiles > .hk-stats{grid-column:1 / -1;align-content:center}
+.cb-desk.cb-tiles:has(> .hk-stats){grid-template-columns:repeat(2,minmax(0,1fr))}   /* no money: the board, Union Watch, and the season's record under them */
+.cb-tiles > .hk-stats{grid-column:1 / -1;gap:8px}
+.cb-tiles .hk-stat{justify-content:center;padding:8px 14px}
+.cb-tiles .hk-stat b{font-size:26px}
+@media (orientation:landscape) and (max-height:380px){
+  #s-club{padding-top:calc(var(--sat) + 8px)}
+  .cb-wrap{gap:8px}
+  .cb-wrap{padding-bottom:8px}
+  .cb-head > div{gap:3px}
+  .cb-head .title{font-size:28px}
+  .cb-shirt .jersey{width:42px;height:42px}
+  #cb-line{font-size:13px;line-height:1.15}
+  .cb-desk.cb-tiles{grid-auto-rows:minmax(58px,1fr);gap:6px}
+  .hk-target.cb-tile.cb-big{gap:3px;padding:4px 11px}
+  .hk-target.cb-big b,.hk-target.cb-big b:last-child{font-size:23px}
+  .cb-sub{font-size:12px}
+  .cb-big .cb-bar{height:6px;margin:0}
+}
+@media (orientation:landscape) and (max-height:330px){
+  .cb-head .title{font-size:24px}
+  .cb-shirt .jersey{width:36px;height:36px}
+  .cb-shirt .ovr{font-size:14px;min-width:26px}
+  #cb-line{font-size:12px}
+  .hk-target.cb-tile.cb-big{gap:2px}
+  .hk-target.cb-big b,.hk-target.cb-big b:last-child{font-size:21px}
+}

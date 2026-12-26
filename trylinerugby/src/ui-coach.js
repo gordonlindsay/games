@@ -57,6 +57,23 @@ let hkNatHub = false;                                  // both jobs (Club 3): th
 const hcHome = advanced => (hcClubMode || (typeof clubLinked === 'function' && clubLinked()) ? clubHubOpen(advanced) : hcHubOpen(advanced));   // both jobs (Club 3): the club's hub is home to both
 let hkFromClub = false;                                // both jobs: the club's own page was where its squad or table was opened from, so Back from them is there
 const hcHubBack = () => (hkFromClub ? clubInfoOpen() : hkNatHub && clubLinked() ? hcHubOpen() : hcHome());   // a Back button: the page it was opened from
+/* The bar along the foot of Manage's pages (the owner, 26 Dec 2026: "Screen menu should have club, team, squad along the bottom to free up screen space for
+   each submenu"; shown wireframes): the job's own page first (Club, or Nation), then Team and Squad; each says which is on, and what the page does is on the
+   right. On those pages alone: what they open has the whole screen and a Back, and so have Squad Day's picking, the close season's squad and one opened from
+   the club's own page. Back on Team and Squad is the first page, and there it is Manage.
+   mbarOn: a page with a bar of its own part of the time (Squad). Its Back stands first in the bar while it is there, else among the page's own buttons. */
+function mbarOn(id, on, bar, head, back) {
+  $(id).classList.toggle('has-bar', on);
+  const b = $(back), to = $(on ? bar : head); if (b.parentElement === to || !to.prepend) return;
+  b.className = on ? 'btn mb-back' : 'btn cr-headback'; if (on) to.prepend(b); else to.append(b);
+}
+/* The first page's name on the other two: the nation's where its page was the last of the two up, or there is no club. */
+const mbarHome = () => (hkNatHub || (!hcClubMode && !clubLinked()) ? T_('Nation') : T_("Club##the club's own page"));
+/* Team: whoever plays next. With a club its game, or the nation's step where that comes first (src/ui-club-call.js); a nation alone, its Squad Day or its match. */
+function manageTeam() {
+  const hc = hcJob(); if (!hc) return;
+  if (clubLinked() || hcIsClub(hc)) clubNextGo(); else if (hc.stage === 'squad') hcSquadOpen('pick'); else hcSheetOpen();
+}
 const hkFitWord = m => T_(HC_FIT_NAMES[clamp(m.fit, 0, 2)]);
 /* Form as a small arrow, its words for a screen reader (never a glyph from the arrows' block: tools/career.mjs). */
 function hkForm(m) {
@@ -229,7 +246,7 @@ function renderHc() {
    Pick Team, Squad, Skip Ahead or Back (the review of Head Coach v2, 21 Dec 2026: Skip Ahead's Continue tapped twice opened the team sheet). */
 const hkHub = f => e => { if (!careerTapEarly(e, hkHubAt)) f(e); };
 const hkWaits = () => clubLinked() && !clubNationDue();   // the national hub with both jobs: the club's step is next (src/club-call.js)
-$('hk-play').addEventListener('click', hkHub(() => { if (clubLinked()) clubNextGo(); else if (hcJob() && hcJob().stage === 'squad') hcSquadOpen('pick'); else hcSheetOpen(); }));
+$('hk-play').addEventListener('click', hkHub(manageTeam));
 $('hk-squad').addEventListener('click', hkHub(() => hcSquadOpen('view')));
 $('hk-table').addEventListener('click', hkHub(hcTableOpen));
 $('hk-skip').addEventListener('click', hkHub(() => { if (clubLinked()) hcClubMode = true; hcSkipOpen(); }));   // both jobs: the club's Skip Ahead, which runs both
@@ -257,6 +274,9 @@ function renderHcSquad() {
   $('hq-auto').hidden = !pick || kids; $('hq-go').hidden = !pick;
   $('hq-go').disabled = pick && hkSel.size !== HC.squad;
   $('s-coach-squad').classList.toggle('hq-view', !pick);
+  const bar = !pick && !hkFromClub && (hc.stage === 'tests' || hc.stage === 'squad'), club = !pick && hcIsClub(hc) && clubHasMoney(hc);
+  mbarOn('s-coach-squad', bar, 'hq-bar', 'hq-btns', 'hq-back'); $('hq-homew').textContent = mbarHome();
+  $('hq-deals').hidden = $('hq-market').hidden = !(club && bar);   // the close season has them on its own page
   if (!pick) { hqDraw(hc); return; }                   // the hub's Squad: a card each, and a panel (src/ui-squad.js)
   $('hq-side').hidden = $('hq-undo').hidden = true; hqCover();   // nothing left switched off by a panel
   const cols = [];
