@@ -1,8 +1,8 @@
 /* =========================================================
    Staff and the ground's screen (Club 6; the rules: src/club-works.js). One screen, s-club-works, laid out as the market's (its .mk- styles):
    - Across the top the money, what the staff cost a season, and the next home crowd against what the ground holds; Back beside them.
-   - Capacity says how many a full ground turns away, and beside what it holds now and a step on, the next home crowd and a season's tickets in each: the
-     same twice where there is nobody waiting to come in, so nobody builds a stand for empty seats without being told (the owner, 26 Dec 2026).
+   - Capacity says how many a full ground turns away, and for the ground now and a step on, the next home crowd against what each holds, and a season's
+     tickets: the same twice where nobody is waiting to come in, so no stand is built for empty seats without a word (the owner, 26 Dec 2026).
    - Three views. Staff and Facilities: a row each of the four, with its level and what it costs. A tap shows what it does now and a level up, and for the
      ground a picture of each, side by side. Your Ground: the whole picture as it stands (src/club-ground-art.js; the owner, 24 Dec 2026: players like
      to see their world evolve), scaffolding on what is being built, and the trophy cabinet, a cup for each league won, with the club's reputation under it.
@@ -41,7 +41,7 @@ function wkDoes(job, id, n) {
   if (id === 'md') return [[T_('Knocks'), pc(CLUBW.knock[i])], [T_('Back Fresh after a Knock'), odds(CLUBW.fresh[i])]];
   if (id === 'me') return [[T_('Crowd'), pc(CLUBW.crowd[i])], [T_('Harm from a Bad Talk'), pc(CLUBW.talk[i])]];
   if (id === 'co') return [[T_('New Sponsors and Events'), pc(CLUBW.ads[i])]];
-  if (id === 'cap') { const S = clubSeats(job, i); return [[T_('Holds##a ground’s crowd'), clubMoneyNum(CLUBW.holds[i])], [T_('Next Home Crowd'), clubMoneyNum(S.crowd)], [T_('Tickets a Season'), clubMoneyNum(S.take)], [T_('Ad Boards'), String(clubBoardsN(clubLevel(job)) + Math.max(0, i - job.ground.had))]]; }
+  if (id === 'cap') { const S = clubSeats(job, i); return [[T_('Next Home Crowd'), clubMoneyNum(S.crowd) + ' / ' + clubMoneyNum(CLUBW.holds[i])], [T_('Tickets a Season'), clubMoneyNum(S.take)], [T_('Ad Boards'), String(clubBoardsN(clubLevel(job)) + Math.max(0, i - job.ground.had))]]; }
   if (id === 'pitch') return [[T_('Crowd'), pc(CLUBW.pitch[i])], [T_('Knocks at Home'), pc(CLUBW.home[i])]];
   if (id === 'train') return [[T_('Growth'), pc(CLUBW.train[i])], [T_('Fading from Age 30'), pc(CLUBW.fade[i])], [T_('Knocks'), pc(CLUBW.fitter[i])]];
   return [[T_('Fit for the Next Game'), odds(CLUBW.med[i])], [T_('Back Fresh after a Knock'), odds(CLUBW.rest[i])]];

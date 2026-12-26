@@ -3911,7 +3911,7 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
 @media (orientation:portrait) and (max-width:700px){ .cm-close .cb-desk{grid-template-columns:repeat(2,minmax(0,1fr))} }
 @media (orientation:landscape) and (min-width:701px){ #s-club-money .head{flex-wrap:nowrap} }
 @media (max-width:539px){ .wk-look{grid-template-columns:1fr} .wk-two{flex:none;height:92px} }
-@media (orientation:landscape) and (min-height:381px) and (max-height:430px){ #wk-side:has(> .wk-line:nth-child(6)){gap:5px} #wk-side:has(> .wk-line:nth-child(6)) .wk-line{padding:2px 0} }   /* five things to say, as the scout has: his buttons were under the edge */
+@media (orientation:landscape) and (min-height:381px) and (max-height:430px){ #wk-side:has(> .wk-line:nth-child(4)){gap:5px} #wk-side:has(> .wk-line:nth-child(4)) .wk-line{padding:2px 0} }   /* five things to say, as the scout has: his buttons were under the edge; from three (26 Dec 2026), so Capacity's two pictures and the Training Centre's keep their size */
 @media (orientation:landscape) and (max-height:380px) and (min-width:540px){ .wk-line{padding:2px 0;font-size:12px;line-height:1.05} .wk-head b{font-size:17px} }
 @media (orientation:landscape) and (max-height:340px) and (min-width:540px){   /* 568x320: the list gives its width to the side, so the buttons are always on the screen */
   .wk-wrap .mk-main{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
