@@ -26,6 +26,15 @@ function clubNextGo() {
   if (clubJob.stage !== 'tests') { clubHubOpen(); return; }   // sacked, or the season over: what the club's page shows
   hcClubMode = true; hcSheetOpen();                    // from the nation's page too
 }
+/* Both jobs: a Test week's club game still to play as a hub opens. Automatic was stopped on that week's Test, or the app closed there: every other way
+   a Test is played, its week's club game goes into the book with it and is told on its card. It plays itself now, and its own result is up first, as if
+   Instant had been pressed for it: never into the book without a word (the review of 26 Dec 2026). Its Next comes back to the hub. */
+function clubWeekFirst() {
+  const c = clubLinked() && clubWeekSweep(1)[0]; if (!c) return false;
+  hcClubMode = true; hcLast = c; hkFix = null;         // the club's card (hcJob), until its Next
+  hcResultShow();
+  return true;
+}
 /* At the club's season's end with both jobs: is the nation's summer still to come before the close season? Its Squad Day is what Continue
    brings (the review of Club 3: the button said Close Season). */
 const clubNatBeforeClose = job => clubLinked() && headCoach.stage === 'squad' && clubKeyLess(hcKeyOf(headCoach, job), [job.year, 99]);

@@ -3282,7 +3282,7 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
 .hk-row3 .btn{padding-inline:8px;line-height:1.1}
 @media (max-width:420px){ .hf-opts{flex-direction:column} }
 .btn.hf-opt{justify-content:center;gap:10px;min-height:190px;padding:12px}   /* Skip Ahead's two choices, as a dilemma's (.cr-opt): what each does under its name, and what stops Automatic */
-.hf-opt .hf-say{max-width:320px;color:var(--chalk-dim);font:700 15px/1.35 var(--body);white-space:normal}
+.hf-opt .hf-say{max-width:320px;color:var(--chalk-dim);font:700 15px/1.35 var(--body);white-space:normal;text-wrap:balance}
 .hf-opt .cr-chip{--k:var(--chalk-dim)}
 .hg-row{margin:0;min-width:0;font:700 14px/1.3 var(--body);color:var(--chalk)}
 .hg-row .lbl{margin:0 4px 0 0}
@@ -3295,6 +3295,9 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
 .hg-res td:nth-child(3){width:100%}   /* a year a row: its Championship's place, then the Summer Tests' or the World Cup's end, then the year's record */
 .hg-res td.miss{color:#ff8a65}
 .hg-res .hg-one td:first-child{width:100%;text-align:left;color:var(--chalk);white-space:normal}   /* one Test skipped: who, and the score */
+.hg-btns{display:grid;gap:10px}
+#hq-go .hsub{display:inline;margin:0 0 0 12px;vertical-align:middle}   /* beside Announce Squad, not under it: Squad Day has no line to spare at 390 */
+.hg-btns:has(#hg-on:not([hidden])){grid-template-columns:repeat(2,minmax(0,1fr))}   /* stopped for the halfway transfers: Transfers, or Carry On */
 
 .hr-news .hr-left{color:var(--chalk-dim)}
 @media (orientation:landscape) and (max-height:560px){
@@ -4583,6 +4586,8 @@ marker.tc-run path{fill:var(--chalk)}
 .hx-news{display:flex;flex-direction:column;gap:2px;min-width:0}
 .hx-news p{min-height:18px;margin:0;overflow:hidden;font:400 13px/18px var(--body);white-space:nowrap;text-wrap-style:balance}
 .hx-news .hx-matter{color:var(--flood);font-weight:700}
+.hx-news .hx-matter.bad{color:var(--alert)}   /* bad news in the red of a place lost, never the yellow of a win */
+.hx-tight .hx-matter + p{display:none}   /* no room for both lines (hxFit, src/ui-coach-run.js) */
 .hx-past,.hx-tbl ol,.hx-ties{margin:0;padding:0;list-style:none}
 .hx-past{display:grid;gap:4px}
 .hx-past li{display:grid;grid-template-columns:24px minmax(4.7em,auto) minmax(0,1fr) auto;align-items:center;gap:10px;min-height:24px;padding:1px 14px 1px 10px;border-radius:6px;background:var(--panel);color:var(--chalk-dim);font:400 13px/1.2 var(--body)}

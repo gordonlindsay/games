@@ -218,14 +218,15 @@ This plan merges the three designs and the judges' notes, and it follows every d
   - promotes the best Under-20s.
 
   It never buys, sells, builds or upgrades staff. Skipping keeps a club afloat but never improves it.
-- **Automatic stops**, each time, on that screen:
+- **Automatic stops** when it needs you:
 
 | Stop | What then |
 |---|---|
 | A dilemma | Your answer carries it on |
-| The transfer window at half way | As it opens. In the red, only if there is someone you can sign |
-| The nation's Squad Day, and the end of its window | With both jobs |
-| A target the nation has missed twice running | With both jobs |
+| The transfer window at half way | Once a season, as soon as there is something you can do in it: Transfers, or Carry On, on a page with how it has gone so far. In the red with nobody you can sign it goes on, and the result says why |
+| The nation's Squad Day | With both jobs, wherever you press Automatic. Announce Squad carries it on |
+| The end of the nation's window | With both jobs. Continue carries it on while the club has games left |
+| A target the nation has missed twice running | With both jobs, on that same page, then the window's end |
 | The season's end | Always, and never past it. The board's word, the contracts and the Call are yours |
 | Full Game needed | Its card comes up, and the club is kept |
 

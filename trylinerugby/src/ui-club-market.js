@@ -17,6 +17,7 @@ const MK_GROUPS = [[null, K_('All##the players')], ['front', K_('Front##the fron
 
 function clubMarketOpen() {
   if (!clubJob || !clubHasMoney(clubJob)) { clubHubOpen(); return false; }
+  if (clubMidTold(clubJob)) save();                    // the halfway window seen: Automatic need not stop for it now (src/club.js)
   mkView = 'free'; mkGroup = null; mkPick = null; mkArmed = false; mkSaid = ''; mkAt = performance.now();
   $('mk-list').innerHTML = '';                         // opened afresh: the list from its top
   renderClubMarket(); careerShow('s-club-market'); mkFit();

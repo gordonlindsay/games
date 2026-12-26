@@ -833,7 +833,7 @@ function pageScenes(T, H) {
       const playOn = async () => { CL.skipGo('auto'); for (let g = 0; g < 90 && (RUN.state() || CL.run()); g++) {
         if (!RUN.state()) { if (!had.has('automatic-ask')) { had.add('automatic-ask'); await cap('automatic-ask', 's-club-ask', false, 'cq-face'); } CL.askTap(1); continue; }   // the question is chance's, and one about nobody has no face
         const v = RUN.state().v; if (!await once('automatic') && await once('automatic-on', v.past.length > 2 && v.where.length > 1)) { RUN.fast(true); click('hx-pause'); await cap('automatic-paused', 's-coach-run'); RUN.fast(false); click('hx-pause'); }
-        await once('automatic-window', v.matter.length && CL.window(CL.job) === 'mid'); await once('automatic-last', CL.job.stage === 'done'); RUN.step(); } };
+        await once('automatic-window', v.matter.length && CL.window(CL.job) === 'mid'); await once('automatic-off', v.next.length > 4); await once('automatic-last', CL.job.stage === 'done'); RUN.step(); } };
       click('cb-skip'); await cap('skip', 's-coach-skip'); CL.Q.n = 6; await playOn(); CL.Q.n = 0; await cap('skipped', 's-coach-skipped');
       click('hg-go'); await cap('halfway', 's-club-market'); click('mk-back'); await cap('halfway-hub', 's-club'); await playOn(); if (had.size < 5) throw Error('Automatic showed only ' + [...had]); RUN.HX.hand = false;   // the halfway window, then on, to the season's end
       await cap('end', 's-club-end'); click('cv-table'); await cap('table-end', 's-coach-table'); click('hkt-back');
@@ -875,10 +875,11 @@ function pageScenes(T, H) {
       CL.mode = true; const keep = j.squad.slice(); j.squad = j.squad.filter(id => !j.pool.slice(0, 2).some(m => m.id === id)); HC.squadOpen(); await cap('called-up', 's-coach-squad'); click('hq-back');
       { const m = j.pool.find(x => j.squad.includes(x.id)), was = { ...m }; m.knock = 1; m.form = 1; m.caps = 0; HC.squadOpen(); await cap('knocked', 's-coach-squad'); for (const k of Object.keys(m)) if (!(k in was)) delete m[k]; Object.assign(m, was); }   // the word beside the form and the stars: the widest a row gets
       j.squad = keep; click('hq-back');
-      { const RUN = T.seasonRun; let seen = 0; RUN.HX.hand = true;   // Automatic over both: a Test, then that week's club game
-        for (let g = 0; g < 80 && seen < 2; g++) { if (RUN.state()) { const club = /^club/.test(RUN.state().v.T.key); RUN.frame(0); if (!club && !seen) { seen = 1; await cap('automatic-test', 's-coach-run'); } else if (club && seen) { seen = 2; await cap('automatic-week', 's-coach-run'); } RUN.step(); continue; } if (CL.run()) { CL.askTap(1); continue; }
+      { const RUN = T.seasonRun; let seen = 0, squad = false; RUN.HX.hand = true;   // Automatic over both: a Test, then that week's club game
+        for (let g = 0; g < 80 && seen < 2; g++) { if (RUN.state()) { const club = /^club/.test(RUN.state().v.T.key); RUN.frame(0); if (!club && !seen) { seen = 1; await cap('automatic-test', 's-coach-run'); } else if (club && seen) { seen = 2; await cap('automatic-week', 's-coach-run'); } RUN.step(); continue; } if (!$('s-club-ask').hidden) { CL.askTap(1); continue; }
+          if (!$('s-coach-squad').hidden && !squad) { squad = true; await cap('automatic-squad', 's-coach-squad'); }   // Squad Day, with Automatic waiting on it
           const N = HC.get(); if (CL.nationDue() && N.stage !== 'tests') { CL.mode = false; if (N.stage === 'squad') HC.announce(); else HC.advance(); CL.mode = true; } CL.hubOpen(); CL.skipGo('auto'); }
-        if (seen < 2) throw Error('no Test and club game in Automatic'); RUN.HX.hand = false; if (RUN.state()) click('hx-stop'); }
+        if (seen < 2) throw Error('no Test and club game in Automatic'); if (RUN.state()) { RUN.frame(1); click('hx-stop'); } RUN.HX.hand = false; }
       CL.hubOpen(); HC.skippedShow(CL.skip('season', {})); await cap('skipped-both', 's-coach-skipped');
       for (let g = 0; g < 6 && !(j.stage === 'close' && HC.get().stage === 'close'); g++) CL.skip('season', { move:false, star:false, youth:false, deal:false, market:false, world:false, captain:false, target:false });
       { const N = HC.get(); N.pool[1].rt = N.pool[4].rt = true; while (N.youth.length && !N.youth.some(m => m.age >= 21)) N.youth[0].age = 21; }

@@ -189,11 +189,11 @@ function clubAhead(job) {
 }
 /* Your game's result into the world (hcRecord, src/coach.js): home first as the fixture stands, and the round on. */
 function clubRecordGame(job, f, res) {
-  const home = f.home === 0 && clubBooks(job) && clubMoneyBand(job) === 'full', was = home ? { ...job.ledger } : {}, idea = home ? clubIdeaOn(job) : null, crowd = home ? Math.round(clubTixCrowd(job, clubByNow(job)*clubIdeaCrowd(job))) : 0;
+  const home = f.home === 0 && clubBooks(job) && clubMoneyBand(job) === 'full', was = home ? { ...job.ledger } : {}, idea = home ? clubIdeaOn(job) : null, crowd = home ? Math.round(clubTixCrowd(job, clubByNow(job)*clubIdeaCrowd(job))) : 0, holds = clubHolds(job);
   clubMoneyGame(job, f);                               // the gate, the boards and a share of the costs, the crowd as the game kicked off (src/club-money.js)
   clubRecord(job, f.round, res);
   if ((f.home === 0 ? res.hs - res.as : res.as - res.hs) > 0) clubSponsorWin(job);   // a sponsor's win bonus
-  const got = k => (job.ledger[k] | 0) - (was[k] | 0), day = home ? { crowd, gate:got('gate'), ads:got('ads'), idea, made:got('events') - got('extras') } : null;   // the home day, for the result's card (26 Dec 2026): who came and what it brought
+  const got = k => (job.ledger[k] | 0) - (was[k] | 0), day = home ? { crowd, holds, gate:got('gate'), ads:got('ads'), idea, made:got('events') - got('extras') } : null;   // the home day, for the result's card (26 Dec 2026): who came, of how many the ground held, and what it brought
   job.round = f.round + 1;                             // the next game's call-ups are worked out after its knocks (hcRecord)
   clubScoutTick(job); clubSitesTick(job); clubMidOpen(job);   // the scout's games, what is built by now, and the halfway window if this game brings it (the owner, 25 Dec 2026)
   return day;
@@ -246,6 +246,9 @@ function clubMood(job) {
   return place > t.place ? 'watching' : 'happy';
 }
 const clubOwn = job => !!(job.made && job.made.id === job.id);   // a club of your own: its board never sacks you
+/* The places that would move your club at a season's end: the first so many go up (none from the top league), the last so many go down. From the lowest
+   league of the chain nobody of yours can (clubSeasonEnd: its last two are swapped for others, never you), though the board minds the last two there. */
+const clubMoves = (job, i = clubYour(job)) => ({ up:i < job.chain.length - 1 ? CLUB.up : 0, down:i > 0 ? CLUB.down : 0 });
 /* Your place in the table after the rounds played so far (every club's games to the last round you have played). */
 function clubPlaceNow(job, i = clubYour(job)) {
   const r = clubLastRound(job);
@@ -267,7 +270,7 @@ function clubOutcome(job) {
   job = job || clubJob;
   if (!job || job.stage !== 'done') return null;
   const i = clubYour(job), n = job.chain.length, tbl = clubTable(job, i), place = tbl.findIndex(r => r.id === job.id) + 1, me = tbl[place - 1] || { W:0, D:0, L:0, Pts:0 };
-  const size = tbl.length, top = i === n - 1, up = i < n - 1 && place <= CLUB.up, down = i > 0 && place > size - CLUB.down, low = i === 0 && place > size - CLUB.down;
+  const size = tbl.length, top = i === n - 1, go = clubMoves(job, i), up = place <= go.up, down = place > size - go.down, low = i === 0 && place > size - CLUB.down;
   const t = (job.board && job.board.target) || { id:'stay', place:clubTargetPlace('stay', size) };
   const met = place <= t.place, kids = clubKindBoard(job), own = clubOwn(job), b = job.board || { strikes:0, since:0 };
   const o = { i, place, n:size }, red = !kids && clubRed(job, o), money = clubHasMoney(job) ? clubMoneyEndFunds(job, o) : null;   // the money target (Club 4): the full game only
@@ -392,7 +395,7 @@ const clubStar3 = m => !!m && !m.caps && m.age < HC.peak && (clubScoutSure(m) ? 
 /* ---------- Skip Ahead ---------- */
 function clubSkipClean(k) {
   const K = k && typeof k === 'object' && !Array.isArray(k) ? k : {}, S = K.stops && typeof K.stops === 'object' ? K.stops : {};
-  return { to:CLUB_SKIP_TO.includes(K.to) ? K.to : 'auto', stops:Object.fromEntries(Object.keys(CLUB_STOPS).map(id => [id, S[id] !== false])) };
+  return { to:CLUB_SKIP_TO.includes(K.to) ? K.to : 'auto', stops:Object.fromEntries(Object.keys(CLUB_STOPS).map(id => [id, S[id] !== false])), ...(hcIntOf(K.mid, 1, 9999) != null ? { mid:K.mid } : null) };   // mid: the season whose halfway window you have been told of (clubMidTold)
 }
 /* Skip Ahead's switches as its screen shows them: the club's, and with both jobs the nation's own three as its job keeps them. */
 function clubSkipStops(job) {
@@ -414,28 +417,39 @@ function clubSkipNation(hc, on, stopAt, stars, eyes, target) {
   if (on.star && starMan) stopAt('star', hcName(starMan));
   if (on.youth && kid) stopAt('u20', hcName(kid));
 }
-/* The halfway window open, with something to do in it: anything out of the red, and in it a free agent who can be signed to keep 14 (clubSignWhy). */
+/* The halfway window calls you: open, not told of yet, and something to do in it: anything out of the red, and in it a free agent who can be signed to
+   keep 14 (clubSignWhy). Told once Automatic has stopped for it, or Transfers has been opened while it is (clubMidTold, kept with the skip's own choices).
+   So however it was come by, by Stop Here on the very result that opened it, the app closed there, or a game of your own, Automatic stops for it once, and
+   never twice (the review of 26 Dec 2026: only a run that saw it open stopped, and the next one went past it without a word). */
 function clubMidCalls(job) {
-  if (clubWindow(job) !== 'mid') return false;
+  if (clubWindow(job) !== 'mid' || (job.skip && job.skip.mid === job.year)) return false;
   const why = clubMarketWhy(job);
   return !why || (why === 'red' && clubMarketFree(job).some(x => !clubSignWhy(job, x)));
 }
+function clubMidTold(job) {                            // true where that is news
+  if (clubWindow(job) !== 'mid' || (job.skip && job.skip.mid === job.year)) return false;
+  job.skip = { ...clubSkipClean(job.skip), mid:job.year };
+  return true;
+}
 /* Skip Ahead at a club: Instant in bulk to `to` (CLUB_SKIP_TO), the assistant picking every seven (Pick For Me) and running every close
-   season; 'auto' plays on to whatever needs you first and leaves it to you: a dilemma before a game (ask), the halfway transfer window as it opens
-   (window), the nation's Squad Day or a window's last screen with both jobs, or the season's end; stopping at the Full Game's refusal, the board's warning and the sack, and at each stop switched on (with both jobs the nation's own
-   three as well, CLUB_NAT_STOPS, by the rules of its own skip). It never buys, sells, answers a
-   bid or builds, so skipping keeps a club going and never improves it: only a squad under 14 is made up, with the cheapest free agents
+   season; 'auto' plays on to whatever needs you first and leaves it to you: a dilemma before a game (ask), the halfway transfer window, once
+   (window: clubMidCalls), the nation's Squad Day or a window's last screen with both jobs, or the season's end; stopping at the Full Game's
+   refusal, the board's warning and the sack, and at each stop switched on (with both jobs the nation's own three as well, CLUB_NAT_STOPS, by the
+   rules of its own skip). It never buys, sells, answers a bid or builds, so skipping keeps a club going and never improves it: only a squad under
+   14 is made up, with the cheapest free agents
    (signed: their names; clubMarketKeep, src/club-market.js). Saves once a season and at the end. The
    summary, or null when it cannot start (a game under way, practice, no job, a bad `to`):
    { to, from:{ year }, at:{ year, stage }, stop, stops:[{ id, line }], tests, w, d, l, seasons:[{ year, league, place, n, w, d, l, up, down, champion, met }],
      trophies:[{ kind, year, nat }] (nat: the nation's, with both jobs; year is always the season), debuts:[names], retired:[{ s, age, caps, pos }], risers:[{ s, pos, from, to }], ms } */
 function clubSkip(to, stops) { const run = clubSkipRun(to, stops); let r = run.next(); while (!r.done) r = run.next(true); return r.value; }   // all of it at once
-/* The same, a game at a time: each result handed over as it is in the book (its card, hcLast's shape), and on from there when asked; false ends it before the next. */
+/* The same, a game at a time: each result handed over as it goes into the book (its card, hcLast's shape), and on from there when asked; false ends it, with
+   nothing more played. With both jobs a Test week's club game is played once its Test has been looked at and not with it, so it is never in the book unseen:
+   ended on the Test, it waits, and plays itself as either hub opens, its result first (clubWeekFirst, src/ui-club-call.js; the review of 26 Dec 2026). */
 function* clubSkipRun(to, stops) {
   const job = clubJob;
   if (practice || !job || job.live || !CLUB_SKIP_TO.includes(to) || job.stage === 'sacked') return null;
   const was = hcClubMode; hcClubMode = true;           // the job in use is the club's while it runs (hcSim)
-  job.skip = clubSkipClean({ to, stops:stops || (job.skip && job.skip.stops) });
+  job.skip = clubSkipClean({ ...job.skip, to, stops:stops || (job.skip && job.skip.stops) });
   const eyes = clubLinked() ? hcSkipEyes(headCoach) : null;   // both jobs: the nation's captain and its targets missed
   if (eyes) {
     const N = hcSkipClean(headCoach.skip);
@@ -453,35 +467,33 @@ function* clubSkipRun(to, stops) {
   // stopped the season after next from starting)
   let free = job.stage === 'close' || job.stage === 'done';
   let steps = 0, seasons = 0, mine = { w:0, d:0, l:0 }, natMine = 0;   // natMine: the nation's Tests played in its window under way
-  let midWas = clubWindow(job) === 'mid';                // the halfway window open already as Automatic was pressed: no second stop for it
   let on1 = true;                                        // asked to go on
   const show = function* (c) { hcHush = false; hcClubMode = was; on1 = (yield c) !== false; hcHush = true; hcClubMode = true; };   // the game's own state back while the result is looked at
   hcHush = true;
   const count = c => { const res = c.res > 0 ? 'w' : c.res < 0 ? 'l' : 'd'; out.tests++; out[res]++; mine[res]++; };
+  const week = function* () { for (let c; on1 && (c = clubWeekSweep(1)[0]);) { count(c); job.sheet = null; delete job.away; yield* show(c); } };   // both jobs: a Test week's club game plays itself, and Pick For Me's from here on
   try {
     for (let guard = 0; guard < 4000 && !out.stop && on1; guard++) {
+      // both jobs (Club 3, src/club-call.js): a Test week's club game still to play, before anything else
+      yield* week(); if (!on1) break;
       // the halfway transfer window, whoever played the game that opened it: with both jobs a Test week's plays itself (the review: it went by unseen)
-      const midNow = clubWindow(job) === 'mid'; if (to === 'auto' && !midWas && clubMidCalls(job)) { stopAt('window'); break; } midWas = midNow;
-      // both jobs (Club 3, src/club-call.js): a Test week's club game plays itself, and the nation's step goes first where it is due
+      if (to === 'auto' && clubMidCalls(job)) { clubMidTold(job); stopAt('window'); break; }
+      // and the nation's step goes first where it is due
       if (typeof clubLinked === 'function' && clubLinked()) {
-        for (const c of clubWeekSweep()) { count(c); if (on1) yield* show(c); }
-        if (!on1) break;
         if (clubNationDue()) {
           const hc = headCoach;
           hcClubMode = false;
           try {
             if (hc.stage === 'squad') {
-              if (steps && on.world && hc.win === 'world') { stopAt('world'); break; }
-              if (steps && to === 'auto') { stopAt('squad'); break; }
+              if ((steps || to === 'auto') && on.world && hc.win === 'world') { stopAt('world'); break; }
+              if (to === 'auto') { stopAt('squad'); break; }   // pressed on Squad Day too: the card says it stops for it (the review of 26 Dec 2026: Pick For Me's squad played, never seen)
               if (!hcAnnounce(hcSquadPick(hc))) { stopAt('locked'); break; }
             } else if (hc.stage === 'tests') {
               eyes.test();
               const card = hcSim(); hc.sheet = null;   // Pick For Me from here on, as the nation's own skip (hcSkip)
-              const wk = clubWeekSweep(); if (wk.length) { job.sheet = null; delete job.away; }
               if (!card) { stopAt('locked'); break; }
               const res = card.res > 0 ? 'w' : card.res < 0 ? 'l' : 'd'; out.nat.tests++; out.nat[res]++; natMine++;
-              hcClubMode = false; yield* show(card); hcClubMode = false;
-              for (const c of wk) { count(c); if (on1) yield* show(c); hcClubMode = false; }
+              yield* show(card); yield* week();        // its week's club game, once it has been seen
               if (to === 'game' && hc.stage !== 'done') { steps++; break; }   // a Test that ends its window goes on to the window's end, to be counted there, as the nation's own skip
             } else if (hc.stage === 'done') {
               // what the window won, as the nation's own skip lists it (hcSkip): only one this skip played Tests in (the review of Club 3:

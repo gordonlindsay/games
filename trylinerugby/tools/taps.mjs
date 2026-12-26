@@ -8,7 +8,7 @@
 //      came up there: on the control now under the finger, or, where nothing is, on the new screen's nearest control. The second tap
 //      must press nothing (no click reaches any control) and leave the screen as the first tap brought it;
 //   3. the same control tapped 500ms after that second tap (and after the screen was drawn, on a busy machine) must be pressed (a click reaches
-//      it), so a deliberate tap still works;
+//      it), so a deliberate tap still works. After Automatic's Stop Here, whose place the club page's own Back has, a second later (LATER);
 //   4. a controller's A mashed on Pick Team, Pick Squad, Take the Job and My Career presses nothing on what comes up, until a pause;
 //   5. Two Player's one button (Pick Farnham, Pick Wimbledon, Kick Off) tapped three times quickly sets only the first side;
 //   6. on a slow phone (the processor slowed six times), a second tap as the team picked in the Filter comes up never starts the match under it,
@@ -85,7 +85,8 @@ const SEEDS = {
   clubDeals:`${CLUB_SUMMER} C.dealsOpen('all'); C.dealsPick(j.pool.find(m => m.c === 1 || m.c === 2).id)`,   // contracts, a player picked: Release and the rest beside them (25 Dec 2026)
   clubSquad:`${CLUB_SUMMER} C.newSeason(); H.squadOpen('view'); H.squadCard(j.pool.find(m => m.pos === 2).id)`,   // a player's panel over the squad, with their contract (26 Dec 2026)
   clubSkip:`${CLUB_SUMMER} C.newSeason(); C.hubOpen(); H.skipOpen()`,   // Skip Ahead's two choices (25 Dec 2026)
-  clubRun:`${CLUB_SUMMER} C.newSeason(); C.hubOpen(); if (C.askNow(j)) C.askPick(0); H.skipOpen(); C.skipGo('auto')`,   // Automatic, a result at a time (26 Dec 2026)
+  clubRun:`${CLUB_SUMMER} C.newSeason(); C.hubOpen(); if (C.askNow(j)) C.askPick(0); H.skipOpen(); C.skipGo('auto'); T.seasonRun.frame(1)`,   // Automatic, a result at a time (26 Dec 2026), one that has been up a second
+  clubStop:`${CLUB_SUMMER} C.newSeason(); C.Q.n = C.Q.kids = 0; C.hubOpen(); H.skipOpen(); C.skipGo('auto'); T.seasonRun.all()`,   // and stopped for the halfway transfers: Transfers, or Carry On
   clubHub:`${CLUB_SUMMER} C.newSeason(); C.hubOpen()`,   // the Club page: its six tiles, Table and History, and the bar (26 Dec 2026)
   clubAsk:`${CLUB_SUMMER} C.newSeason(); H.sim(); H.sim(); j.funds = 9000; j.ask = { y:j.year, used:[], at:-1, now:{ r:H.ahead(j).round, id:'dinner', who:null, young:null } }; C.hubOpen()`,   // a club dilemma (24 Dec 2026)
   clubWorks:`${CLUB_SUMMER} C.worksOpen()`,           // staff and the ground (Club 6, 24 Dec 2026)
@@ -98,6 +99,7 @@ const SEEDS = {
   half:"T.debug.openTeams('quick'); document.getElementById('t-go').click(); await new Promise(r => setTimeout(r, 1500)); document.getElementById('md-skip').click(); T.debug.showBreak('half')",   // the intro over, as it is 40 minutes in (its Skip intro, 3.8s long, was still up)
 };
 const SIZES = [[844, 390], [667, 375], [568, 320]], DELAYS = [30, 120, 210, 300];
+const LATER = { '#hx-stop':1000 };                       // ms after the second tap that a deliberate one counts, where it is not 500: a slow second tap on Stop Here left the club for Manage, so that one place is held for 0.9s (tapSelf, src/career-life.js)
 const LEAVE = /Language|Privacy|Support|Install|Delete|Remove|Reset|Restore|Buy|Unlock|Restore Purchases|£/i;   // leaves the page, pays, or wipes a save: not pressed here
 
 // in the page before the game: every press and every click that reaches the window (a click the hold stops goes no further than the document)
@@ -250,9 +252,9 @@ try {
       job.fp2 = r.fp; job.on = r.on; job.under = r.under;
       job.landed = clicks.filter(e => downs[1] && e[1] > downs[1][1]).map(e => e[2]);
       if (job.fp1 === t.from) { job.skip = 'no screen change at this size'; return; }
-      if (r.q && job.fp2 === job.fp1 && job.fp1 !== 'reloaded') {   // 500ms after the second tap, a deliberate tap on the new screen's control: it counts
+      if (r.q && job.fp2 === job.fp1 && job.fp1 !== 'reloaded') {   // 500ms after the second tap (LATER), a deliberate tap on the new screen's control: it counts
         await page.waitForFunction(() => window.__seen !== Infinity, null, { polling:10, timeout:10000 }).catch(() => {});
-        await wait(Math.max(0, 500 - (Date.now() - t2), 500 - await page.evaluate(() => (window.__seen ? performance.now() - window.__seen : 500))));
+        const ms = LATER[t.sel] || 500; await wait(Math.max(0, ms - (Date.now() - t2), ms - await page.evaluatems => (window.__seen ? performance.now() - window.__seen : ms), ms)));
         await page.evaluate(() => { window.__taps.length = 0; });
         await tap(r.q); await wait(150);
         job.third = await page.evaluate(`(() => ${FP} === 'reloaded' ? ['the page reloaded'] : window.__taps.filter(e => e[0] === 'click').map(e => e[2]))()`).catch(() => ['the page reloaded']);   // a language pressed loads the page again

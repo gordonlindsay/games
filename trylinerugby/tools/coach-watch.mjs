@@ -831,6 +831,16 @@ await (async () => {
         await page.touchscreen.tap(r.x, r.y); await wait(1500); const e = await look();
         ok(!e.paused && e.at > d.at && e.word === 'Pause', `${how}: Resume plays on (at ${d.at} to ${e.at})`);
       }
+      // Pause tapped twice quickly pauses: the second tap of the two is not for the Resume it has become (the review of 26 Dec 2026), and one after a moment is
+      {
+        const said = [], r = await page.evaluate(() => { const b = document.getElementById('hw-pause').getBoundingClientRect(); return { x:b.left + b.width/2, y:b.top + b.height/2 }; });
+        for (const gap of [60, 200, 300]) {
+          await page.touchscreen.tap(r.x, r.y); await wait(gap); await page.touchscreen.tap(r.x, r.y); await wait(100); const two = await look(); await wait(700);
+          await page.touchscreen.tap(r.x, r.y); await wait(100); const on = await look(); await wait(700);
+          if (!two.paused || two.word !== 'Resume' || on.paused || on.word !== 'Pause') said.push(`${gap}ms apart: ${two.word}, then ${on.word}`);
+        }
+        ok(!said.length, `Pause tapped twice, 60 to 300ms apart, pauses, and a tap on Resume after a moment plays on${said.length ? ': ' + said.join(' | ') : ''}`);
+      }
       ok(!errors.length, `stopped and played on: no page errors${errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''}`);
       await ctx.close();
     }
