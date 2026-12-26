@@ -182,6 +182,7 @@ function hzLayerSet(k) {
   const hc = hcJob(); if (!hc || !HC_LAYERS.includes(k) || k === hc.layer) return false;
   hcLayerTo(hc, k); save(); menuSound('press'); hzSlideDraw();
   if (hzView === 'formation') { hzTacDraw(); hzFitAll($('hz-tac')); }   // what a choice does is said for the match it is for
+  if (hzView === 'scout') { hzScoutDraw(); hzFitAll($('hz-scout')); hzFitAll($('hz-plan')); }   // and what the plan is worth
   return true;
 }
 function hzKick() { return { play:hcPlayGo, watch:hcWatchGo, instant:hcSimGo }[hzLayer()](); }

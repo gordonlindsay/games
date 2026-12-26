@@ -122,7 +122,7 @@ function pageMeasure() {
     return up.join('>');
   };
   const visible = el => el.checkVisibility({ checkOpacity:true, checkVisibilityCSS:true, opacityProperty:true, visibilityProperty:true });
-  const layer = el => { const l = el.closest('.modal, .screen'); return l ? l.id : 'play'; };   // the play's own (the score, the buttons, the hints, the banner) all share the pitch
+  const layer = el => { const l = el.closest('.modal, .hq-side, .screen'); return l ? l.id : 'play'; };   // a player's panel on the squad lies over the cards beside it, as a card does (src/ui-squad.js); the play's own (the score, the buttons, the hints, the banner) all share the pitch
   const hides = v => v === 'hidden' || v === 'clip', scrolls = v => v === 'auto' || v === 'scroll';
   const painted = el => { const c = css(el); return el.tagName === 'BUTTON' || (c.backgroundColor !== 'rgba(0, 0, 0, 0)' && c.backgroundColor !== 'transparent') || c.backgroundImage !== 'none' || parseFloat(c.borderTopWidth) > 0; };
   const runs = [], labels = [], faults = [], boxes = [], here = [];
@@ -823,7 +823,7 @@ function pageScenes(T, H) {
       { const j = CL.job, k0 = HC.HC.knock; HC.HC.knock = 0; HC.swapMen(HC.bench(j)[6].id, HC.sheet(j).xi[3]); HC.sim(); HC.HC.knock = k0; const m = HC.man(j, HC.sheet(j).xi[1]); m.knock = true; HC.carry(j); HC.sheetOpen(); await cap('sheet-carried', 'hz-note'); m.knock = false; HC.auto(); CL.hubOpen(); }
       click('cb-table'); await cap('table', 's-coach-table'); click('hkt-back');
       click('cb-info'); await cap('info', 's-club-info'); click('ci-back');
-      click('cb-squad'); await cap('squad', 's-coach-squad'); click(all('#hq-cols [data-id]')[0]); await cap('man', 's-coach-player'); click('hn-back'); click('hq-back');
+      click('cb-squad'); await cap('squad', 's-coach-squad'); click(all('#hq-cols [data-id]')[0]); await cap('squad-man', ['s-coach-squad', 'hq-side']); click('hq-full'); await cap('man', 's-coach-player'); click('hn-back'); click('hq-x'); click('hq-back');
       click('cb-skip'); await cap('skip', 's-coach-skip'); CL.skipGo('auto'); for (let g = 0; CL.run() && g < 20; g++) { if (!g) await cap('automatic-ask', 's-club-ask'); CL.askTap(1); } await cap('skipped', 's-coach-skipped');
       if (CL.job.stage === 'tests') { click('hg-go'); await cap('halfway', 's-club-market'); click('mk-back'); await cap('halfway-hub', 's-club'); CL.skipGo('auto'); for (let g = 0; CL.run() && g < 20; g++) CL.askTap(1); }   // the halfway window, then on
       click('hg-go'); await cap('end', 's-club-end'); click('cv-table'); await cap('table-end', 's-coach-table'); click('hkt-back');
@@ -988,7 +988,7 @@ function pageScenes(T, H) {
       const CL = T.club, HC = T.coach, P = T.profile.get(), age = P.age; P.age = 'adult'; CL.job = null; HC.set(null);
       const j = CL.start({ union:'ENG', county:'SUR', seed:5, id:CL.offersAt(CL.floorFor({ union:'ENG', county:'SUR' }), 5)[0] }); CL.mode = true; for (let g = 0; g < 8; g++) HC.sim();
       j.funds = 9000; const xi = HC.sheet(j).xi, who = HC.man(j, xi[5]), kid = j.pool.find(m => !xi.includes(m.id)), r = HC.ahead(j).round, was = [who.s, kid.s]; who.s = 'Featherstonehaugh'; kid.s = 'Weatherburn-Smith';
-      for (const d of CL.ASKS) { j.ask = { y:j.year, used:[], at:-1, now:{ r, id:d.id, who:d.who ? who.id : null, young:d.id === 'mentor' ? kid.id : null } }; CL.hubOpen(); await cap(d.id, 's-club-ask'); }
+      j.tix = 2; who.c = 1; for (const d of CL.ASKS) { j.ask = { y:j.year, used:[], at:-1, now:{ r, id:d.id, who:d.who ? who.id : null, young:d.two ? kid.id : null } }; CL.hubOpen(); await cap(d.id, 's-club-ask'); }
       j.ask = { y:j.year, used:[], at:-1, now:{ r, id:'rest', who:who.id, young:null } }; CL.askPick(0); CL.hubOpen(); click('cb-play'); await cap('rested', 's-coach-sheet');
       Object.assign(j.ledger, { photo:1240, extras:1240 }); CL.moneyShow('hub'); await cap('books', 's-club-money'); [who.s, kid.s] = was; P.age = age; CL.job = null;
     },

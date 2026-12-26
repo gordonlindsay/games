@@ -132,7 +132,7 @@ function clubWeekSweep() {
   const keep = hcLast, hush = hcHush;
   clubAutoOn = true; hcHush = true;
   try {
-    for (let g = 0; g < CLUB_CALL.tests && clubWeekAuto(job); g++) { const c = hcSim('instant', job); if (!c) break; cards.push(c); }
+    for (let g = 0; g < CLUB_CALL.tests && clubWeekAuto(job); g++) { clubAskSeat(job); const c = hcSim('instant', job); if (!c) break; cards.push(c); }
   } finally { clubAutoOn = false; hcHush = hush; hcLast = keep; }
   if (cards.length) {
     if (keep && keep.kind !== 'club') { const c = cards[cards.length - 1]; keep.week = clubWeekLine(c); keep.weekOf = { opp:c.sides[1].id, home:!!c.home, us:c.us, them:c.them }; }   // weekOf: the same with no words in it, for a card kept until it is seen (hcLeftKeep)

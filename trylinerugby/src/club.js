@@ -48,7 +48,7 @@ const CLUB_NAMES_OF = { eng:'ENG', fra:'FRA', esp:'ARG', ita:'ITA', jpn:'JPN', a
 const CLUB_TARGET = { title:K_('Win the League'), up:K_('Win Promotion'), half:K_('Top Half'), stay:K_('Stay Up') };
 const CLUB_MOOD = { happy:K_('Happy'), watching:K_('Watching'), warning:K_('Warning') };
 const CLUB_NEWS = { debut:K_('First game for {0}'), caps:K_('{0} reaches {1} games'), knock:K_('{0} takes a knock and misses the next game'),
-  form:K_('{0} is in form'), low:K_('{0} is unhappy'), out:K_('{0} wants to leave'), met:K_('Target met: {0}'), missed:K_('Target missed: {0}') };
+  form:K_('{0} is in form'), low:K_('{0} is unhappy'), out:K_('{0} wants to leave'), owed:K_('{0} was promised a start'), met:K_('Target met: {0}'), missed:K_('Target missed: {0}') };
 const CLUB_VERDICT = { met:K_('The board is pleased.'), missed:K_('The board expected more.'), warn:K_('The board has given you a warning.'),
   sack:K_('The board has sacked you.'), kids:K_('The club is proud of the season.'), own:K_('The members want more next season.') };
 const CLUB_SKIP_TO = ['game', 'auto', 'season', 1, 2, 3, 4, 5];   // the screen offers the first two (the owner, 25 Dec 2026: "either automatic and prompt for decisions and dilemmas and so on, or skip ahead next game"); the rest are the checks', and an old save's
@@ -217,7 +217,7 @@ const clubDue = m => !!m && !m.knock && (m.rs | 0) >= HCM.load.from;
    Tired or Spent from a knock is read a little under too. These are who is picked only: what the nation's Tired and Spent cost until the
    team sheet's review of 22 Dec 2026, kept here, since the nation's margins since (HC.rest) would rest a club's first choices more. */
 const clubPickVal = (m, shirt) => { const f = clubDue(m) ? 2 : clamp(m.fit | 0, 0, 2); return f ? hcRating({ ...m, fit:0, sk:m.sk.map(v => v - CLUBJ.rest[f]*98/4) }, shirt) : hcRating(m, shirt); };
-const clubPickSeven = men => hcPickSeven(men, true, clubPickVal);
+const clubPickSeven = (men, read = clubPickVal) => hcPickSeven(men, true, read);
 
 /* ---------- the board ---------- */
 const clubTargetPlace = (id, n) => (id === 'title' ? 1 : id === 'up' ? CLUB.up : id === 'half' ? Math.ceil(n/2) : Math.max(1, n - CLUB.down));
@@ -320,7 +320,7 @@ function clubSackOffers(job) {
 function clubTake(id) {
   const job = clubJob;
   if (practice || !job || job.stage !== 'sacked' || !(job.offers || []).includes(id)) return false;
-  job.id = id; job.offers = null; job.from = job.year; job.hist = clubHistNew(); delete job.ask; delete job.pairs;   // the new club's own history, and no question or partnership of the last one's
+  job.id = id; job.offers = null; job.from = job.year; job.hist = clubHistNew(); delete job.ask; delete job.pairs; delete job.arm; if (job.talk) { job.talk.v = 0; job.talk.run = 0; }   // the new club's own history, and no question or partnership of the last one's
   job.board = { target:null, strikes:0, since:0 };
   clubSquadNew(job);
   clubMoneyNew(job);                                   // the new club's own money
@@ -342,12 +342,12 @@ function clubYearEnd(job) {
   hcSeeded(clubSeedFor(job.seed, job.year, 21, 0, 0), () => {
     const crowded = () => job.pool.length > HC.pool;
     for (const m of job.pool.slice()) {
-      const age = m.age + 1, go = rnd() < (age >= 34 ? 1 : HC.retire[age] || 0) || (age >= HC.old && m.st === 0 && !(m.c > 0) && crowded() && rnd() < 0.5);
+      const age = m.age + 1, on = clubAskLast(job, m), would = rnd() < (age >= 34 ? 1 : HC.retire[age] || 0) || (age >= HC.old && m.st === 0 && !(m.c > 0) && crowded() && rnd() < 0.5), go = on === null ? would : !on;   // on: asked about it in the season (src/club-ask.js)
       if (go && job.pool.length > HC.xi) { clubHistLeft(job, m); retired.push(hcRetiredOf(m)); job.pool.splice(job.pool.indexOf(m), 1); }
     }
     let n = Math.max(HC.academy[0] + (rnd() < 0.5 ? 1 : 0), CLUBW.academy[scout - 1], HC.pool - job.pool.length);
     while (job.pool.length + n > HC.max) {
-      const m = job.pool.filter(x => x.age + 1 >= HC.peak + 5 && !(x.c > 0) && !x.hf).sort((a, b) => a.st - b.st || b.age - a.age || hcOverall(a) - hcOverall(b))[0];
+      const m = job.pool.filter(x => x.age + 1 >= HC.peak + 5 && !(x.c > 0) && !x.hf && clubAskLast(job, x) !== 1).sort((a, b) => a.st - b.st || b.age - a.age || hcOverall(a) - hcOverall(b))[0];
       if (!m) { n = Math.max(0, HC.max - job.pool.length); break; }
       clubHistLeft(job, m); retired.push(hcRetiredOf(m)); job.pool.splice(job.pool.indexOf(m), 1);
     }
@@ -491,7 +491,7 @@ function clubSkip(to, stops) {
       if (job.stage === 'tests') {
         if (!clubOpen()) { stopAt('locked'); break; }
         if (to === 'auto' && clubAskNow(job)) { stopAt('ask'); break; }
-        const card = hcSim();
+        clubAskSeat(job); const card = hcSim();
         job.sheet = null; delete job.away;             // Pick For Me picks every seven a skip plays after its first, as the nation's (hcSkip): a seven of your own carries only game by game
         if (!card) { stopAt('locked'); break; }
         count(card);
@@ -602,7 +602,7 @@ function cleanClub(c) {
     clubHistClean(job, c);                             // the records, the Hall of Fame and the paper (src/club-history.js)
     clubPairClean(job, c);                             // the partnerships (src/club-pairs.js)
     clubMoodClean(job, c.pool);                        // how each player feels (src/club-mood.js)
-    clubAskClean(job, c);                              // the dilemmas (src/club-ask.js)
+    clubAskClean(job, c); clubArmClean(job, c);                              // the dilemmas (src/club-ask.js)
     clubMoneyClean(job, c, c.pool);                    // the money and each player's contract (Club 4; a save from before it: a new club's)
     if (stage === 'tests' || stage === 'done') {
       // the round worked out again from the results: the first game of yours with none, so a save out of step never replays or skips one
@@ -613,7 +613,7 @@ function cleanClub(c) {
       if (stage === 'tests') {
         if (c.sheet && hcSheetOk(job, c.sheet)) job.sheet = { xi:c.sheet.xi.slice(), c:c.sheet.c, k:c.sheet.k };
         else clubSheetCover(job, c.sheet);             // a save from before Club 3, in a Test week: its seven with anyone called up covered
-        const A = (job.sheet && !job.away && Array.isArray(c.away) ? c.away : []).filter(p => Array.isArray(p) && p.length === 2 && ids.has(p[0]) && !job.sheet.xi.includes(p[0]) && job.sheet.xi.includes(p[1]));
+        const A = (job.sheet && !job.away && Array.isArray(c.away) ? c.away : []).filter(p => Array.isArray(p) && (p.length === 2 || (p.length === 3 && p[2] === 1)) && ids.has(p[0]) && !job.sheet.xi.includes(p[0]) && job.sheet.xi.includes(p[1]));
         if (A.length) job.away = A.slice(0, HC.xi).map(p => p.slice());
         job.live = hcLiveClean(c.live, job);
       }

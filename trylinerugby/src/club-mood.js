@@ -61,7 +61,7 @@ function clubMoodGame(job, xi, run) {
       lo++;
       const claim = clubMoodClaim(job, m, hcMan(job, xi[m.pos - 1]));
       if (!claim) v = was + Math.sign(-was);
-      else if (lo > 1 && (lo - 2) % CLUBF.every[2 - claim] === 0) { v = was - 1 - (lo % 4 ? 0 : hot); if (claim < 2) v = Math.max(v, Math.min(was, CLUBF.out)); if (c === 'loy') v = Math.min(was, Math.max(CLUBF.out + 1, v)); }
+      else if (lo > 1 && (lo - 2) % CLUBF.every[2 - claim] === 0) { v = was - 1 - (lo % 4 ? 0 : hot); if (claim < 2) v = Math.max(v, Math.min(was, CLUBF.out)); else if (v === CLUBF.out) v--; if (c === 'loy') v = Math.min(was, Math.max(CLUBF.out + 1, v)); }
     }
     v = clamp(v, floor, CLUBF.hi);
     clubMoodSet(m, v, Math.min(99, lo));
@@ -78,7 +78,8 @@ function clubMoodTeam(job, s) {
   return clamp(T.up*up - T.down*down, T.min, T.max);
 }
 /* The players' year done, before the asks (clubContractsOpen): one who Wants Out, kept out by someone as good or better, and is now one of the best
-   seven, has the shirt to win and will sign (Unhappy). One a worse player kept out has gone lower than CLUBF.out, and will not. */
+   seven, has the shirt to win and will sign (Unhappy). CLUBF.out itself is kept for them: one a worse player kept out, or who Wants Out over an answer
+   (clubAskFeel, src/club-ask.js), is always lower, and will not. */
 function clubMoodClose(job) {
   if (!clubMoodOn(job)) return;
   const seven = clubBestSeven(job);
@@ -89,9 +90,10 @@ function clubMoodSummer(job) { for (const m of job.pool) clubMoodSet(m, Math.tru
 /* Why, in a line under the word on the player's sheet. */
 function clubMoodWhy(job, m) {
   const lo = m.lo | 0, run = job.talk ? job.talk.run | 0 : 0, low = clubMoodLow(job, m);
+  const owed = clubAskOwes(job, m.id); if (owed) return T_('Promised a start by Round {0}.', owed.by + 1);   // src/club-ask.js
   if (lo > 1 && (low || (m.md | 0) < 0)) return TN_(lo, 'Left out {0} game running.', 'Left out {0} games running.');
   if (low) return clubCharOf(job, m).id === 'amb' && run <= -CLUBF.run ? T_('Fed up with losing.') : T_('Still sore, but coming round.');
-  if (clubMoodOf(job, m) === 'happy') return T_('Enjoying a run in the team.');
+  if (!lo && clubMoodOf(job, m) === 'happy') return T_('Enjoying a run in the team.');
   return T_('Nothing to complain about.');
 }
 /* The save's, put right (cleanClub): anything broken is a mood of nothing. */

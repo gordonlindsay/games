@@ -2,8 +2,8 @@
    Squad, from the hub (the owner, 26 Dec 2026: "From squad I should be able to click on the player and see them, their mood / profile and contract
    status. I should be ok to release from there or renew contract"; shown wireframes). Both jobs. Squad Day's picking is src/ui-coach.js's.
    - A card a player, in the seven shirts' columns, the best first, all of them in view: the photo, the Overall with form's arrow, a young one's
-     potential, the name, and one line: what keeps them out or wears them (a knock, a call-up, their fitness), else a low mood, else how long the
-     contract has left (Ending in gold), or for a nation their caps.
+     potential, the name, and one line: what keeps them out or wears them (a knock, a call-up, their fitness), else a start they are owed, else a low
+     mood, else how long the contract has left (Ending in gold, Retiring), or for a nation their caps, those out of the 12 greyed and Not Picked.
    - A tap on one only shows them: their panel comes up over the side of the page away from the card, so the card stays in view and the others beside
      it are a tap away. On it the photo, the position, age, Overall and potential, the five skills where there is the height, at a club the
      character and the mood with why, and the contract. That part is the Contracts page's own (cdSide, src/ui-club-deals.js): a year or two
@@ -20,20 +20,25 @@ function hqLine(hc, m) {
   if (away) return [T_('Called Up##a club player away with the national side this week'), 'amber'];
   if (m.knock) return [hkKnock(m), 'amber'];
   if (m.fit > 0) return [hkFitWord(m), 'amber'];
+  if (club && !hkKids() && clubAskOwes(hc, m.id) && !hcSheet(hc).xi.includes(m.id)) return [T_('Owed##a start promised to a player'), 'amber'];   // by which round is on the panel (clubMoodWhy)
   if (club && clubMoodLow(hc, m)) return [T_(CLUB_MOODS[clubMoodOf(hc, m)]), 'moody'];
-  if (!club) return [TN_(m.caps, '{0} Cap', '{0} Caps'), ''];
+  if (!club) return [hqIn(hc, m) ? TN_(m.caps, '{0} Cap', '{0} Caps') : T_('Not Picked##for these Tests'), ''];
   if (!clubHasMoney(hc) || !Number.isInteger(m.c)) return [TN_(m.caps, '{0} Game', '{0} Games'), ''];
+  if (m.c > 0 && clubAskGoing(hc, m.id)) return [T_('Retiring##this summer'), 'end'];
   if (m.c === 0) return m.rn > 0 ? [T_('Staying##a contract'), ''] : [T_('Leaving##a contract'), 'end'];
   return m.c === 1 && hc.stage !== 'close' ? [T_('Ending##contracts'), 'end'] : [cdYears(m.c), ''];
 }
+/* In the squad for these Tests: everyone at a club (a call-up is its own line), and with a nation the 12 picked on Squad Day, or everyone till they are. */
+const hqIn = (hc, m) => hcIsClub(hc) || !hc.squad || !hc.squad.length || hc.squad.includes(m.id);
 function hqCard(hc, m, me) {
-  const [line, how] = hqLine(hc, m), n = hcOverall(m), pot = hzPotOf(m), name = hcName(m), on = hcIsClub(hc) || !hc.squad || !hc.squad.length || hc.squad.includes(m.id);
-  return `<button class="hq-man hq-row hq-card${on ? ' in' : ''}${how && how !== 'end' ? ' ' + how : ''}" data-id="${m.id}" aria-expanded="${hqMan === m.id}" aria-label="${esc([name, hkShirtName(m.pos), T_('Overall {0}', n), line].join(', '))}">${squadFace(m, me, m.pos, '', SQUAD_FACE_BIG)}<span class="hq-hi">${pot ? hkPotStars(m) : ''}<b class="hq-rt">${hkForm(m)}${n}</b></span><span class="hq-lo"><span class="nm" data-hfit="11">${esc(name)}</span><span class="hq-ln ${how}" data-hfit="10">${esc(line)}</span></span></button>`;
+  const [line, how] = hqLine(hc, m), n = hcOverall(m), pot = hzPotOf(m), name = hcName(m), on = hqIn(hc, m), form = !m.form ? [] : [m.form > 0 ? T_('In Form') : T_('Out of Form')], stars = !pot ? [] : [T_('Potential {0} of 3', pot)], twelve = hcIsClub(hc) ? [] : [on ? T_('In the Squad##picked for these Tests') : T_('Not Picked##for these Tests')];
+  return `<button class="hq-man hq-row hq-card${on ? ' in' : ' not'}${how && how !== 'end' ? ' ' + how : ''}" data-id="${m.id}" aria-expanded="${hqMan === m.id}" aria-label="${esc([name, hkShirtName(m.pos), T_('Overall {0}', n), ...form, ...stars, ...twelve, line].join(', '))}">${squadFace(m, me, m.pos, '', SQUAD_FACE_BIG)}<span class="hq-hi">${pot ? hkPotStars(m) : ''}<b class="hq-rt">${hkForm(m)}${n}</b></span><span class="hq-lo"><span class="nm" data-hfit="10">${esc(name)}</span><span class="hq-ln ${how}" data-hfit="10">${esc(line)}</span></span></button>`;
 }
 /* The page: everyone's card, and the panel as it was. */
 function hqDraw(hc) {
   const me = hkMe(hc), by = [1, 2, 3, 4, 5, 6, 7].map(s => hc.pool.filter(m => m.pos === s).sort(cdBest)), n = hc.pool.length, ends = hcIsClub(hc) && clubHasMoney(hc) ? cdEnding(hc).length : 0;
-  if (hcIsClub(hc)) $('hq-eyebrow').textContent = [sideName(me), TN_(n, '{0} Player', '{0} Players'), ...(ends ? [TN_(ends, '{0} Ending', '{0} Ending##contracts')] : [])].join(' · ');   // whose: with both jobs the hub opens either
+  const eb = $('hq-eyebrow'); eb.setAttribute('data-hfit', '10');   // one line: on two the cards had no room
+  if (hcIsClub(hc)) eb.textContent = [...(clubLinked() ? [sideName(me)] : []), TN_(n, '{0} Player', '{0} Players'), ...(ends ? [TN_(ends, '{0} Ending', '{0} Ending##contracts')] : [])].join(' · ');   // whose: with both jobs the hub opens either
   const L = $('hq-cols'); if (L.style.setProperty) L.style.setProperty('--rows', Math.max(1, ...by.map(l => l.length)));
   L.innerHTML = by.map((men, i) => `<div class="hq-col"><p class="hq-head"><b>${i + 1}</b><span class="lbl" data-fit>${hkShirtName(i + 1)}</span></p>${men.map(m => hqCard(hc, m, me)).join('')}</div>`).join('');
   squadFaces(L);
@@ -56,9 +61,9 @@ function hqPanel(hc) {
   P.classList.toggle('at-left', m.pos > 4); P.classList.toggle('hq-asks', money && cdAsk); P.classList.toggle('plain', !money);
   P.setAttribute('aria-label', hcName(m));
   const full = `<button class="btn" id="hq-full"><span data-hfit="11">${T_('Full Profile##a player’s own page')}</span></button>`;
-  P.innerHTML = `<div class="hq-top">${squadFace(m, hkMe(hc), m.pos, 'big', SQUAD_FACE_BIG)}<div class="hq-id"><p class="eyebrow" data-hfit="10">${esc(hkShirtName(m.pos))}</p><h3 data-hfit="14">${esc(hcName(m))}</h3><p class="hq-ov"><b aria-label="${T_('Overall {0}', hcOverall(m))}">${hcOverall(m)}</b>${hkForm(m)}<span>${T_('Age {0}', m.age)}</span>${hzPotOf(m) ? hkPotStars(m) : ''}</p></div>${x}</div>
+  P.innerHTML = `<div class="hq-top">${squadFace(m, hkMe(hc), m.pos, 'big', SQUAD_FACE_BIG)}<div class="hq-id"><p class="eyebrow" data-hfit="10">${esc(hkShirtName(m.pos))}</p><h3 data-hfit="14">${esc(money && cdAsk ? T_('Release {0}?', hcName(m)) : hcName(m))}</h3><p class="hq-ov"><b aria-label="${T_('Overall {0}', hcOverall(m))}">${hcOverall(m)}</b>${hkForm(m)}<span>${T_('Age {0}', m.age)}</span>${hzPotOf(m) ? hkPotStars(m) : ''}</p></div>${x}</div>
     ${hzStats(m, null, m.pos)}${mood ? `<div class="hq-feel"><p><span class="lbl">${T_('Character')}</span><b data-hfit="12">${T_(clubCharOf(hc, m).name)}</b></p><p class="${mood}"><span class="lbl">${T_('Mood')}</span><b data-hfit="12">${T_(CLUB_MOODS[mood])}</b></p></div><p class="hq-why" data-hfit="11">${esc(clubMoodWhy(hc, m))}</p>` : ''}
-    <div class="hq-deal" id="hq-deal">${money ? '' : line(club ? T_('Games') : T_('Caps'), m.caps) + line(club ? T_('Starts This Season') : T_('Starts This Year'), m.st | 0) + line(T_('Fitness'), m.knock ? hkKnock(m) : hkFitWord(m)) + `<div class="mk-btns">${full}</div>`}</div>`;
+    <div class="hq-deal" id="hq-deal">${money ? '' : `<div class="hq-words">${line(club ? T_('Games') : T_('Caps'), m.caps) + line(club ? T_('Starts This Season') : T_('Starts This Year'), m.st | 0) + line(T_('Fitness'), m.knock ? hkKnock(m) : hkFitWord(m)) + (club ? '' : line(T_('Squad'), hqIn(hc, m) ? T_('In the Squad##picked for these Tests') : T_('Not Picked##for these Tests')))}</div><div class="mk-btns">${full}</div>`}</div>`;
   squadFaces(P);
   if (money) cdSide(hc, $('hq-deal'), full);
   tap('hq-x', hqShut); tap('hq-full', () => hcManOpen(m.id, { to:'view', open:m.id }));
@@ -67,7 +72,10 @@ function hqPanel(hc) {
 function hqFit() {                                      // what a card has room for goes by its size: four or five deep at a shirt, or a small phone
   const s = $('s-coach-squad'), c = hqCards()[0]; if (s.hidden || !c) return;
   const L = $('hq-cols').classList, h = c.clientHeight, w = c.clientWidth; L.toggle('short', h < 66); L.toggle('flat', h < 56); L.toggle('slim', w < 96); L.toggle('tiny', w < 80);
-  careerFit(s); hzFitAll(s); hqCover();
+  const P = $('hq-side'), W = P.querySelector ? P.querySelector('.hq-words') : null; P.classList.remove('t1', 't2');
+  careerFit(s); hzFitAll(s);
+  for (const t of ['t1', 't2']) if (W && W.scrollHeight > W.clientHeight + 1) { P.classList.add(t); careerFit(P); hzFitAll(P); }   // more said than there is room for: closer and smaller, and past that it scrolls. The buttons never move
+  hqCover();
 }
 /* What the panel lies over is switched off while it is there, a card or a button whose middle it has: a finger finds the panel, and so do the keyboard and
    a screen reader. */
@@ -101,11 +109,11 @@ function hqShut() {
   return true;
 }
 /* Something about a contract changed (cdDraw, src/ui-club-deals.js): the cards and the panel again, the ring and the keyboard on the same button,
-   or where it has gone on Keep, never on Release. */
+   or where it has gone on Keep, never on Release; with somebody gone on the ×, not on Undo: Enter pressed twice let them go and had them back. */
 function hqAgain() {
   const P = $('hq-side'), at = el => (el && P.contains && P.contains(el) ? el.id || (el.dataset.add ? `[data-add="${el.dataset.add}"]` : el.dataset.years ? `[data-years="${el.dataset.years}"]` : 'hq-x') : null), key = at(document.activeElement), ring = at(typeof focusEl !== 'undefined' ? focusEl : null);
   hqDraw(hcJob()); hqNew();                            // a card is under the finger that said yes to Release, and Full Profile under Keep
-  const to = q => (q && P.querySelector ? P.querySelector(q[0] === '[' ? q : '#' + q) || P.querySelector('#dl-keep') || P.querySelector('#hq-undo2') || $('hq-x') : null), k = to(key), r = to(ring);
+  const to = q => (q && P.querySelector ? P.querySelector(q[0] === '[' ? q : '#' + q) || P.querySelector('#dl-keep') || $('hq-x') : null), k = to(key), r = to(ring);
   if (k) k.focus({ preventScroll:true }); if (r) setFocus(r);
 }
 /* A controller: with the panel up the ring stays on it, B puts it away. */
@@ -117,3 +125,4 @@ function hqNav(el, dx, dy, cands) {
 }
 $('s-coach-squad').addEventListener('click', e => { if (hqBox && e.target && e.target.closest && !e.target.closest('#hq-side, button, .modal')) hqShut(); });   // a tap beside it
 $('hq-undo').addEventListener('click', e => { if (!careerTapEarly(e, hkSquadAt)) cdUndoGo(); });
+$('s-coach-squad').addEventListener('keydown', e => { if (e.repeat && (e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('button')) e.preventDefault(); });   // a key held down is one press, as on Contracts

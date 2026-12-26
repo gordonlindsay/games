@@ -908,6 +908,17 @@ body:has(#m-pause.cam-preview:not([hidden])) :is(#controls,#b-pause,#banner,.hc,
 .cr-opts{grid-area:opts;display:flex;gap:12px;min-height:0;align-self:stretch}
 .cr-dilemma.cq-card{grid-template-areas:"eye back" "q back" "opts opts";grid-template-rows:auto auto minmax(0,1fr)}   /* a club's: whose, before which round, then as Career's */
 .cq-eyebrow{grid-area:eye;margin:0}
+.cr-dilemma.cq-card:has(.cq-face:not([hidden])){grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"face eye back" "face q back" "opts opts opts"}   /* one about a player: their photo beside the question */
+.cq-face{grid-area:face;align-self:start}
+.cq-face .sq-face{width:56px;height:56px}
+.cq-eyebrow b{font-weight:inherit;color:var(--chalk)}
+.cq-eyebrow b.low{color:var(--alert)}
+.cq-run{white-space:nowrap}
+.cq-run::before{content:" · "}
+@media (max-width:720px){.cq-face:not([hidden]) ~ .cq-eyebrow .cq-run{display:block}.cq-face:not([hidden]) ~ .cq-eyebrow .cq-run::before{content:none}}   /* Automatic's run on a line of its own beside a player */
+.cr-opt .cq-photo{object-fit:cover;border-radius:4px;background:rgba(0,0,0,.3)}
+.cq-three .btn.cr-opt{padding:7px}
+#s-club-ask.cq-three .nm{font-size:clamp(16px,5.6vh,24px)}
 .cq-card .cr-chip .oc{color:inherit}
 .btn.cr-opt{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;min-width:0;min-height:0;padding:8px;border-width:2px;text-align:center}
 .cr-opt .dk-art{display:block;width:100%;height:auto;aspect-ratio:2/1;flex:0 1 auto;min-height:0}   /* 2:1 when there is room, shorter (and drawn narrower, centred) when there is not */
@@ -1242,6 +1253,9 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
    page away from the card. */
 #s-coach-squad.hq-view{overflow-x:hidden}
 .hq-view .wrap{height:100%}
+.hq-view .head{flex-wrap:nowrap}   /* Undo beside the ? and Back: the title stays on their line */
+.hq-view .head > div:first-child{flex:1 1 0;min-width:0}
+.hq-view #hq-eyebrow{min-width:0;overflow:hidden;white-space:nowrap}
 .hq-view .hq-cols{flex:1 1 auto;min-height:0;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:minmax(0,1fr);align-items:stretch}
 .hq-view .hq-col{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto repeat(var(--rows,3),minmax(44px,1fr));gap:5px;min-height:0;max-height:calc(24px + var(--rows,3)*125px)}
 .hq-view .hq-head{flex-direction:row;align-items:center;justify-content:flex-start}
@@ -1249,7 +1263,7 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
 .hq-card .sq-face{position:absolute;inset:0;width:100%;height:100%;border-radius:0;background:none}
 .hq-card .sq-face canvas{object-fit:cover;object-position:50% 12%;filter:brightness(1.22)}
 .hq-card .sq-face .cr-shirt{position:absolute;left:50%;top:4px;width:auto;height:62%;aspect-ratio:1;transform:translateX(-50%)}   /* no photo: Minis, Juniors and Kids, or till the sheet is there */
-.hq-card .sq-face .cr-shirt b{font-size:min(20px,3.4vh + 3px)}
+.hq-card .sq-face .cr-shirt b{display:none}   /* its number heads the column */
 .hq-card::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000 42%,#07110dcc 70%,#07110df2);pointer-events:none}
 .hq-hi,.hq-lo{position:absolute;z-index:1;left:6px;right:6px;pointer-events:none}
 .hq-hi{top:4px;display:flex;align-items:flex-start;justify-content:space-between;gap:4px}
@@ -1271,6 +1285,10 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
 .slim .hq-hi .hk-pot i:not(.on){display:none}
 .slim .hq-rt{padding-inline:3px;font-size:16px}
 .tiny .hq-hi .hk-pot + .hq-rt .hk-form{display:none}   /* a small phone: the stars or the arrow; both are on the panel */
+.tiny .hq-ln{letter-spacing:-.055em}   /* In scadenza, whole */
+.tiny .hq-head{gap:3px}
+.tiny .hq-head b{font-size:16px}
+.tiny .hq-head .lbl{letter-spacing:-.07em!important}   /* and Tallonatore over its own column */
 .flat .hq-hi{top:auto;bottom:3px}   /* four deep on a small phone, five on any: the name over the line and the rating, the stars left to the panel */
 .flat .hq-hi .hk-pot{display:none}
 .flat .hq-rt{padding:0;background:none;font-size:15px}
@@ -1278,12 +1296,14 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
 .flat .hq-lo{top:5px;align-content:space-between}
 .flat .hq-ln{max-width:calc(100% - 19px);letter-spacing:-.02em}
 .flat.tiny :is(.hq-hi,.hq-lo){left:4px;right:3px}
-.flat.tiny .hq-ln{letter-spacing:-.045em}
+.flat.tiny .hq-ln{letter-spacing:-.075em}
 .flat .hq-card::after{background:#07110da8}
+.hq-card.not .sq-face{opacity:.42;filter:grayscale(1)}   /* a nation's, out of the 12: its line says Not Picked too */
+.hq-card.not :is(.nm,.hq-ln){color:var(--chalk-dim)}
 .hq-card.amber{border-color:var(--gold)}
 .hq-card.moody{border-color:var(--alert)}
 .hq-card.sel{border-color:var(--flood);box-shadow:0 0 0 1.5px var(--flood)}
-.hq-side{position:fixed;z-index:11;top:max(8px,var(--sat));bottom:max(8px,var(--sab));right:max(8px,var(--sar));display:flex;flex-direction:column;gap:8px;width:clamp(250px,42vw,326px);padding:10px;overflow-y:auto;overscroll-behavior:contain;border:1.5px solid var(--rule-hi);border-radius:10px;background:var(--panel);box-shadow:0 0 0 100vmax #0000,0 10px 34px rgba(0,0,0,.65)}
+.hq-side{position:fixed;z-index:11;top:max(8px,var(--sat));bottom:max(8px,var(--sab));right:max(8px,var(--sar));display:flex;flex-direction:column;gap:8px;width:clamp(250px,42vw,326px);padding:10px;overflow:hidden;border:1.5px solid var(--rule-hi);border-radius:10px;background:var(--panel);box-shadow:0 0 0 100vmax #0000,0 10px 34px rgba(0,0,0,.65)}
 .hq-side.at-left{right:auto;left:max(8px,var(--sal))}
 .hq-side[hidden]{display:none}
 .hq-side.gone{bottom:auto}
@@ -1305,14 +1325,16 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
 .hq-feel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .hq-feel p{display:grid;gap:3px;min-width:0;margin:0;padding:6px 9px;border:1.5px solid var(--rule);border-radius:7px}
 .hq-feel .lbl{font-size:11px;letter-spacing:.06em}
-.hq-feel b{min-width:0;overflow:hidden;font:900 18px/1 var(--display);white-space:nowrap}
+.hq-feel b{min-width:0;overflow:clip visible;font:900 18px/1.1 var(--display);white-space:nowrap}   /* the tails of Unhappy whole */
 .hq-feel .happy b{color:var(--ok,#c4e65a)}
 .hq-feel :is(.low,.out) b{color:#ff9d88}
 .hq-why{margin:-2px 2px 0;min-width:0;overflow:hidden;color:var(--chalk-dim);font:700 12px/1.25 var(--body);white-space:nowrap}
-.hq-side .hq-deal{display:grid;flex:1 1 auto;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px;align-content:end}
-.hq-deal > *{grid-column:1/-1;margin:0;min-width:0}
+.hq-side .hq-deal{display:flex;flex:1 1 auto;flex-direction:column;justify-content:flex-end;gap:6px;min-height:0}   /* the buttons stand at the panel's foot whatever is said over them: Keep comes up where Release was */
+.hq-deal > *{flex:none;margin:0;min-width:0}
+.hq-deal .hq-words{display:grid;flex:0 1 auto;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px;align-content:start;min-height:0;overflow:hidden auto;overscroll-behavior:contain}   /* what gives way when there is too much of it (hqFit) */
+.hq-words > *{grid-column:1/-1;margin:0;min-width:0}
 .hq-deal .dl-line{padding-top:5px;font-size:14px}
-.hq-deal .dl-half{grid-column:auto}   /* the wage, and what they ask, on one line */
+.hq-words .dl-half{grid-column:auto}   /* the wage, and what they ask, on one line */
 .hq-side .hq-deal .mk-btns{gap:8px;margin:0}
 .hq-side .hq-deal .mk-btns .btn{flex:1 1 0;width:auto;min-width:0;min-height:44px;padding:2px 6px;font-size:15px}
 .hq-side .hq-deal .mk-btns .btn.primary{font-size:18px}
@@ -1322,17 +1344,30 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
 .hq-side .dl-years button{min-height:44px;padding-inline:2px;font-size:14px}
 .hq-deal .dl-end{color:var(--flood)}
 .hq-deal .mk-said{font-size:14px}
-.hq-side.hq-asks :is(.hz-stats,.hq-feel,.hq-why){display:none}
+.hq-side.hq-asks :is(.hz-stats,.hq-feel,.hq-why,.hq-id .eyebrow){display:none}
+.hq-asks .hq-id h3{font-size:22px;white-space:normal}   /* Release who? On two lines where the name is long */
+.hq-side.t1 :is(.hq-why,.mk-left:not(.dl-no,.mk-pair)){display:none}   /* t1, t2 (hqFit): the words are more than there is room for. First why they feel as they do goes, and what the lines beside it say too */
+.hq-side.t1{gap:5px}
+.hq-side.t1 .hq-deal{gap:4px}
+.hq-side.t1 .hq-words{gap:3px 12px}
+.hq-side.t1 .dl-line{padding-top:3px;font-size:13px}
+.hq-side.t1 .hq-top .sq-face{width:52px;height:52px}
+.hq-side.t2 .hq-words{row-gap:1px}
+.hq-side.t2 .dl-line{padding-top:1px;font-size:12px;line-height:1.1}
+.hq-side.t2 .mk-left{font-size:11px;line-height:1.15}
+.hq-side.t2 .hq-top .sq-face{width:44px;height:44px}
 .hq-gone{align-items:center;justify-content:space-between}
 @media (orientation:landscape) and (max-height:430px){
   .hq-side:not(.plain) .hz-stats{display:none}   /* a phone, with a contract to show: the five skills are on Full Profile */
 }
 @media (orientation:landscape) and (max-height:380px){
   .hq-side{gap:6px;padding:8px}
-  .hq-side .hq-deal{gap:4px 12px}
+  .hq-side .hq-deal{gap:4px}
+  .hq-side .hq-words{gap:4px 12px}
   .hq-deal .dl-line{padding-top:3px;font-size:13px}
   .hq-top .sq-face{width:62px;height:62px}
   .hq-id h3{font-size:22px}
+  .hq-asks .hq-id h3{font-size:19px}
   .hq-side .dl-years button{font-size:13px}
   .hq-ov b{font-size:21px}
   .hq-feel p{padding:4px 8px}
@@ -1340,12 +1375,11 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
 }
 @media (orientation:landscape) and (max-height:330px){
   .hq-side{gap:5px;padding-block:7px}
-  .hq-side .hq-deal{row-gap:3px}
+  .hq-side .hq-words{row-gap:3px}
   .hq-top .sq-face{width:54px;height:54px}
-  .hq-side:has(.mk-pair) .hq-why{display:none}   /* what letting them go would end has the room of why they feel as they do */
-  .hq-side.hq-asks{gap:3px}
-  .hq-asks .hq-top .sq-face{width:50px;height:50px}
-  .hq-deal:has(.dl-years) .mk-left:not(.dl-no,.mk-pair){display:none}   /* who stays, its four choices and Full Profile: the choice pressed says the rest */
+}
+@media (orientation:landscape) and (max-width:700px){
+  .hq-side .hz-stats{grid-template-columns:repeat(2,minmax(0,1fr))}   /* Jeu au pied and ハンドリング whole */
 }
 @media (orientation:portrait){
   .hq-side,.hq-side.at-left{top:auto;left:8px;right:8px;width:auto;max-height:70vh}
@@ -4109,7 +4143,7 @@ marker.tc-run path{fill:var(--chalk)}
 .tc-does{margin-top:-2px;color:var(--chalk-dim)}
 .tc-does:empty,.tc-tip:empty{min-height:0}
 /* Scout, the third view (src/ui-coach-scout.js): how they compare over the pitch's place, where to attack and the plan over the bench's. */
-.hz-scout{flex:1 1 auto;max-height:330px;justify-content:space-between;padding:8px 12px}
+.hz-panel.hz-scout{flex:1 1 auto;max-height:330px;justify-content:space-between;padding:8px 12px}
 .hz-scout[hidden],.hz-plan[hidden]{display:none}
 .sc-top{display:flex;align-items:baseline;gap:10px;min-width:0}
 .sc-top b{flex:0 1 auto;min-width:0;overflow:clip visible;font:900 20px/1 var(--display);text-transform:uppercase;white-space:nowrap}
@@ -4135,7 +4169,7 @@ marker.tc-run path{fill:var(--chalk)}
 .sc-star b{font:900 15px/1 var(--display)}
 .sc-dim,.sc-more{color:var(--chalk-dim)}
 .sc-more{margin:0;min-width:0;overflow:hidden;font:700 12px/1.2 var(--body);white-space:nowrap}
-.hz-plan{gap:8px;padding:8px}
+.hz-panel.hz-plan{gap:8px;padding:8px}
 .sc-say{display:flex;flex:1 1 auto;flex-direction:column;gap:8px;min-height:0}
 .sc-field{display:grid;flex:1 1 0;grid-template-columns:repeat(3,minmax(0,1fr));min-height:30px;max-height:84px;border-radius:6px;overflow:hidden;background:repeating-linear-gradient(180deg,#145139 0 14px,#124a34 14px 28px);box-shadow:inset 0 2px 0 #8fbfa9}
 .sc-field > span{display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;padding:4px 3px 2px;color:#b9d4c6}
@@ -4150,16 +4184,17 @@ marker.tc-run path{fill:var(--chalk)}
 .sc-cell b{min-width:0;overflow:hidden;font:900 17px/1 var(--display);text-transform:uppercase;white-space:nowrap}
 .sc-cell b.off{color:var(--chalk-dim)}
 .sc-why{flex:none;margin:0;font:700 13px/1.3 var(--body)}
+@media (min-height:600px){.sc-say{flex:0 1 auto}.sc-field{flex:none;height:84px}}   /* a tablet, a computer: Use This Plan right under the plan, and Kick Off where the other views have it */
 .btn.hz-use{flex:none;width:100%;min-height:44px;border-color:var(--flood);color:var(--flood)}
 .btn.hz-use.on{border-color:var(--rule-hi);color:var(--chalk)}
 .btn.hz-use.on::before{content:"";display:inline-block;width:5px;height:10px;margin:0 9px 3px 1px;border:solid var(--fresh);border-width:0 2.4px 2.4px 0;transform:rotate(45deg);vertical-align:middle}
 @media (orientation:landscape) and (max-height:350px){
-  .hz-scout{padding:6px 10px}
+  .hz-panel.hz-scout{padding:6px 10px}
   .sc-top b{font-size:17px}
   .sc-k{font-size:13px}
   .sc-n{font-size:17px}
-  .hz-plan,.sc-say{gap:6px}
-  .hz-plan{padding:6px}
+  .hz-panel.hz-plan,.sc-say{gap:6px}
+  .hz-panel.hz-plan{padding:6px}
   .sc-cell{padding:4px 3px 3px}
 }
 @media (orientation:landscape) and (max-width:700px){

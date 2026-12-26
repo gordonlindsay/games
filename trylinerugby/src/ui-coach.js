@@ -259,7 +259,7 @@ function renderHcSquad() {
   $('hq-go').disabled = pick && hkSel.size !== HC.squad;
   $('s-coach-squad').classList.toggle('hq-view', !pick);
   if (!pick) { hqDraw(hc); return; }                   // the hub's Squad: a card each, and a panel (src/ui-squad.js)
-  $('hq-side').hidden = $('hq-undo').hidden = true;
+  $('hq-side').hidden = $('hq-undo').hidden = true; hqCover();   // nothing left switched off by a panel
   const cols = [];
   for (let s = 1; s <= HC.xi; s++) {
     const men = hc.pool.filter(m => m.pos === s).sort((a, b) => hcOverall(b) - hcOverall(a) || a.id - b.id);
@@ -423,7 +423,7 @@ function hcManBack() {
   if (f.to === 'sheet' && hc.stage === 'tests' && hcAhead(hc)) { hcSheetOpen({ pick:f.pick || null, cmp:f.cmp || null, note:f.note || null }); at('s-coach-sheet'); return; }   // the player picked up there picked up again
   if (f.to === 'result' && hcLast) { hcResultShow(); at('s-coach-result'); return; }
   if (f.to === 'close' && hc.stage === 'close') { hkCloseAt = performance.now(); renderHcClose(); careerShow('s-coach-close'); at('s-coach-close'); return; }
-  if (f.to === 'view' || f.to === 'squad') { hcSquadOpen(f.to === 'squad' ? 'pick' : 'view'); at('s-coach-squad'); if (f.open != null) hqShow(f.open); return; }
+  if (f.to === 'view' || f.to === 'squad') { hcSquadOpen(f.to === 'squad' ? 'pick' : 'view'); if (f.open != null) hqShow(f.open); at('s-coach-squad'); return; }
   hcHome();
 }
 $('hn-go').addEventListener('click', e => { if (!careerTapEarly(e, hkManAt)) hcManSave(); });
@@ -566,8 +566,9 @@ const hzKnockSay = hc => (hcIsClub(hc) ? T_('A Knock misses the next game.') : T
 /* A club's players away with the national side this week (clubSquadSync): in the pool, not in the squad. */
 const hzAway = hc => (hcIsClub(hc) ? hc.pool.filter(m => !hc.squad.includes(m.id)) : []);
 const hzCan = (S, m) => hcFree(m) && !S.away.includes(m);
-/* Why someone may not play, in a word (called up, a Knock, given the game off, Spent, Tired), else ''. */
-const hzWhy = (S, m) => (S.away.includes(m) ? T_('Called Up##a club player away with the national side this week') : m.knock ? hkKnock(m) : !hkKids() && m.fit > 0 ? hkFitWord(m) : S.rested.has(m.id) ? T_('Rested') : '');
+/* Why someone may not play, in a word (called up, a Knock, given the game off, Spent, Tired), or that a start is owed (short: without its round, where a row has the change for the side to show as well); else ''. */
+const hzOwed = (S, m) => (hcIsClub(S.hc) && !hkKids() && !S.s.xi.includes(m.id) ? clubAskOwes(S.hc, m.id) : null);   // a start promised and not yet given (src/club-ask.js)
+const hzWhy = (S, m, short) => (S.away.includes(m) ? T_('Called Up##a club player away with the national side this week') : m.knock ? hkKnock(m) : hzOwed(S, m) ? (m.fit > 0 ? hkFitWord(m) + ' · ' + T_('Owed##a start promised to a player') : short ? T_('Owed##a start promised to a player') : T_('Owed · Round {0}', hzOwed(S, m).by + 1)) : !hkKids() && m.fit > 0 ? hkFitWord(m) : S.rested.has(m.id) ? T_('Rested') : '');
 /* The bench in order for a shirt: the best rating there first, level ones their own shirt first; whoever cannot come on last. */
 const hzByFit = (men, shirt, can = hcFree) => men.slice().sort((a, b) => can(b) - can(a) || hcRating(b, shirt) - hcRating(a, shirt) || (b.pos === shirt) - (a.pos === shirt) || a.id - b.id);
 /* The panel's list: { key, title, rows:[{ k, m, n }] }. k: 'bench' (nobody shown: by shirt, then rating), 'in' (who could come in at shirt n),
@@ -581,12 +582,12 @@ function hzList(S) {
 }
 /* A row: photo, name, own position, the rating at the shirt in question with the change for the side, and why he may not play. */
 function hzRow(r, S, me, by) {
-  const { k, m, n } = r, P = k === 'where' ? hcMan(S.hc, hkPick) : m, can = hzCan(S, k === 'where' ? P : m), why = k === 'where' ? '' : hzWhy(S, m), p = by.get(m.id), sh = S.s.xi.indexOf(m.id) + 1, v = hcRating(P, n);
+  const { k, m, n } = r, P = k === 'where' ? hcMan(S.hc, hkPick) : m, can = hzCan(S, k === 'where' ? P : m), why = k === 'where' ? '' : hzWhy(S, m, k !== 'bench'), p = by.get(m.id), sh = S.s.xi.indexOf(m.id) + 1, v = hcRating(P, n);
   const f = m.knock ? 3 : hkKids() ? 0 : clamp(m.fit, 0, 2), d = p && k !== 'bench' ? hzSign(p.d) : '';
   const label = (k === 'where' ? T_('No. {0}##shirt', n) + ' ' + hkShirtName(n) + ', ' + hcName(m) : hzSay0(m, k === 'swap' ? sh : 0, S)) + (d ? '. ' + T_('{0} at No. {1}, {2} for the side.', v, n, d) : '');
   const head = k === 'where' ? hkShirtName(n) : esc(hcName(m)), sub = k === 'where' ? esc(hcName(m)) : k === 'swap' ? T_('No. {0}##shirt', sh) + ' ' + hkShirtName(sh) : hkShirtName(m.pos);
   return `<button class="hz-pl hz-onb${m.knock ? ' knock' : ''}${can ? '' : ' off'} f${f}" data-id="${m.id}" data-n="0" aria-label="${esc(label)}"${hkKids() ? '' : ` aria-pressed="${m.id === hkCmp}"`}>
-    ${squadFace(m, me, k === 'where' ? n : m.pos)}<span class="hz-nm" data-hfit="11">${head}</span><span class="hz-sub"><span class="hz-pos" data-hfit="drop" data-hfloor="11" data-short="${esc(k === 'where' ? sub : T_('No. {0}##shirt', sh || m.pos))}">${sub}</span>${why ? `<span class="hz-why f${S.away.includes(m) ? 3 : f}" data-hfit="11">${why}</span>` : ''}</span><span class="hz-rt">${v}${k === 'bench' ? hkForm(m) : d ? `<small>${d}</small>` : ''}</span></button>`;
+    ${squadFace(m, me, k === 'where' ? n : m.pos)}<span class="hz-nm" data-hfit="11">${head}</span><span class="hz-sub"><span class="hz-pos" data-hfit="drop" data-hfloor="11" data-short="${esc(k === 'where' ? sub : T_('No. {0}##shirt', sh || m.pos))}">${sub}</span>${why ? `<span class="hz-why f${S.away.includes(m) ? 3 : hzOwed(S, m) ? Math.max(1, f) : f}" data-hfit="11">${why}</span>` : ''}</span><span class="hz-rt">${v}${k === 'bench' ? hkForm(m) : d ? `<small>${d}</small>` : ''}</span></button>`;
 }
 /* The list drawn, where it was scrolled to unless it is a new one, the one beside the man in the shirt in view. */
 function hzListDraw(S) {
@@ -615,7 +616,7 @@ function hzSay0(m, n, S) {
   const o = n && S.out.has(n) ? S.out.get(n) : undefined, out = o === undefined ? '' : T_('Out of Position') + ', ' + (o == null ? T_('Cover##a player out of position, with nobody else for the shirt') : T_('{0} for the side##by a player out of position', hzSign(o)));
   return [who, String(hcRating(m, n || m.pos)), out, S.away.includes(m) ? T_('Called Up##a club player away with the national side this week') : '', m.knock ? (clubAskOff(hcIsClub(S.hc) ? S.hc : null, m.id) ? T_('Rested##given a game off') : hzKnockSay(S.hc)) : T_(HC_FIT_NAMES[hkKids() ? 0 : clamp(m.fit, 0, 2)]),
     m.form ? (m.form > 0 ? T_('In Form') : T_('Out of Form')) : '', stars.length ? T_('Special Skill: {0}', stars.join(', ')) : '',
-    !n && S.rested.has(m.id) ? T_('Rested') : '', S.s.c === m.id ? T_('Captain') : '', S.s.k === m.id ? T_('Goal Kicker') : ''].filter(Boolean).join(', ');
+    !n && S.rested.has(m.id) ? T_('Rested') : '', !n && hzOwed(S, m) ? T_('Start Owed · Round {0}', hzOwed(S, m).by + 1) : '', S.s.c === m.id ? T_('Captain') : '', S.s.k === m.id ? T_('Goal Kicker') : ''].filter(Boolean).join(', ');
 }
 /* Out of position, along the foot of the card in words, with what the side gains by it (the owner, 26 Dec 2026: "Pick for me should show if out of
    position but net positive"): the change in rating points, as beside each name in the panel, or Cover where nobody who plays there is free. */
@@ -796,8 +797,9 @@ function hzFitAll(root) {
     }
     if (how === 'wrap') { wrap(); continue; }
     shrink();
-    if (el.classList.contains('hz-nm')) {                 // a long name on a narrow card: set closer
+    if (el.classList.contains('hz-nm') || (el.closest && el.closest('.hq-card'))) {   // a long name on a narrow card, or its line on the squad's: set closer
       for (let k = 1; over() && k <= 4; k++) el.style.letterSpacing = -0.2*k + 'px';
+      if (langCode !== 'en' && floor <= 10 && over()) el.style.fontSize = '9px';   // another language's small label, as src/lang.js has it; Japanese letters are never closed up
     }
     if (how !== 'drop' || !over()) continue;
     const short = el.getAttribute('data-short');
@@ -1496,7 +1498,7 @@ function renderHcTable() {
 $('hkt-back').addEventListener('click', () => hcHubBack());
 
 /* the first controller press lands on the screen's main action */
-Object.assign(DEFAULT_FOCUS, { 's-coach-new':() => $('hk-go'), 's-coach':() => $('hk-play'), 's-coach-squad':() => ($('hq-go').hidden ? $('hq-back') : $('hq-go')),
+Object.assign(DEFAULT_FOCUS, { 's-coach-new':() => $('hk-go'), 's-coach':() => $('hk-play'), 's-coach-squad':() => (hqBox ? $('hq-x') : $('hq-go').hidden ? $('hq-back') : $('hq-go')),
   's-coach-sheet':() => ($('hz-tray').hidden || hzView === 'formation' ? $('hz-kick') : (hkCmp && $('hz-go')) || (hkPick && hzCardOf(hkPick)) || $('hz-x')), 's-coach-result':() => $('hr-go'), 's-coach-end':() => $('hv-go'), 's-coach-close':() => $('hy-go'), 's-coach-player':() => ($('hn-name').hidden ? $('hn-back') : $('hn-go')), 'm-hkey':() => $('hk-keyclose'), 's-coach-table':() => $('hkt-back') });   // the sheet's ring starts on Kick Off, whatever the slider is on
 Object.assign(DEFAULT_FOCUS, { 's-coach-skip':() => $('hf-auto') || $('hf-back'), 's-coach-skipped':() => $('hg-go') });   // Stage 2's screens
 DEFAULT_FOCUS['m-hswap'] = () => ($('hs-list').querySelector ? $('hs-list').querySelector('[data-rel]') : null) || $('hs-cancel');   // the swap's Make Room: the first senior
