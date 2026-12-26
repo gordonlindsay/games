@@ -397,8 +397,8 @@ function clubLastGame(job) {
   return null;
 }
 function renderClubSkipped(names = HK_SKIP_NAMES, beside = false) {   // beside: who left the club in the second list, where the first has no room for them (hcSkippedFit)
-  const job = clubJob, o = hkSkipped, me = clubSide(job);
-  $('hg-eyebrow').textContent = sideName(me) + ' · ' + (o.from.year === o.at.year ? T_('Season {0}', o.at.year) : T_('Season {0} to Season {1}', o.from.year, o.at.year));
+  const job = clubJob, o = hkSkipped, me = clubSide(job), at = o.at.year - (o.at.stage === 'close'), from = Math.min(o.from.year, at);   // a close season is still the season it ends, though the job's year has moved on: a summer's Tests said Season 4 before season 3's close
+  $('hg-eyebrow').textContent = sideName(me) + ' · ' + (from === at ? T_('Season {0}', at) : T_('Season {0} to Season {1}', from, at));
   const why = o.stops.map(x => pressSay(x.line));
   $('hg-line').textContent = why.join(' · '); $('hg-line').hidden = !why.length;
   $('hg-go').innerHTML = T_('Continue') + (o.stop && o.stop.id === 'window' ? `<span class="hsub">${T_('Transfers')}</span>` : '');
@@ -406,7 +406,7 @@ function renderClubSkipped(names = HK_SKIP_NAMES, beside = false) {   // beside:
   const g1 = o.tests === 1 && !o.seasons.length ? clubLastGame(job) : null;   // Next Game: who it was against and the score, never "1 Game 1-0-0" alone (25 Dec 2026)
   const games = g1 ? `<tr><td data-fit>${esc(T_('v {0}', sideName(clubTeam(job, g1.opp))))}</td><td></td><td>${g1.us > g1.them ? T_('Won') : g1.us < g1.them ? T_('Lost') : T_('Drawn')}</td><td>${g1.us} \u2013 ${g1.them}</td></tr>` : o.tests && !o.seasons.length ? `<tr><td data-fit>${esc(TN_(o.tests, '{0} Game', '{0} Games'))}</td><td></td><td></td><td>${o.w}-${o.d}-${o.l}</td></tr>` : '';
   const N = o.nat || { tests:0 }, nat = N.tests && headCoach && hcNation(headCoach) ? `<tr><td>${esc(TN_(N.tests, '{0} Test', '{0} Tests'))}</td><td class="cb-lg">${esc(sideName(catSide(hcNation(headCoach), hcCat(headCoach))))}</td><td></td><td>${N.w}-${N.d}-${N.l}</td></tr>` : '';   // both jobs: the nation's Tests (Club 3)
-  const line = (lbl, list, none) => hkSkipLine(lbl, list, none, names);
+  const line = (lbl, list, none) => hkSkipLine(lbl, list, none, names), closed = o.from.year !== o.at.year || o.at.stage === 'close', yearly = (lbl, list, none) => (closed || list.length ? line(lbl, list, none) : '');   // as a nation's (renderHcSkipped)
   const cup = (name, list) => (list.length ? [TN_(list.length, '{1} (Season {2})', '{1} (Seasons {2})', name, hkYears(list.map(t => t.year)))] : []);
   // the club's, then the nation's with both jobs in a row of its own by name: in French and Italian a league and the Championship are the same word
   const cups = cup(T_('League'), o.trophies.filter(t => !t.nat)), natCups = HC_KINDS.flatMap((k, i) => cup(T_(['Championship', 'Triple Crown', 'World Cup'][i]), o.trophies.filter(t => t.nat && t.kind === k)));
@@ -414,7 +414,7 @@ function renderClubSkipped(names = HK_SKIP_NAMES, beside = false) {   // beside:
   const signed = (o.signed || []).length ? line(T_('Signed##free agents signed to keep the squad at 14'), o.signed, '') : '';   // Club 5: to keep 14 (clubMarketKeep)
   const left = (o.left || []).length ? line(T_('Left the Club##contracts not renewed'), o.left, '') : '';   // contracts not renewed as each season started (Club 4)
   $('hg-body').innerHTML = `<div class="hy-list"><p class="lbl">${T_('Results')}</p>${rows || games || nat ? `<table class="hg-res"><tbody>${(rows || games) + nat}</tbody></table>` : `<p class="hy-none">${T_('No games played.')}</p>`}${beside ? '' : left + signed}</div>
-    <div class="hy-list">${won}${line(T_('Debuts##first game for the club'), o.debuts, T_('None this time.'))}${line(T_('Retired'), o.retired.map(r => r.s), T_('Nobody retired.'))}${beside ? left + signed : ''}${(o.promoted || []).length ? line(T_('Promoted##players moved up from the Under-20s'), o.promoted, '') : ''}${(o.released || []).length ? line(T_('Released##players let go to make room for the Under-20s'), o.released, '') : ''}${line(T_('Biggest Risers'), o.risers.map(r => r.s + '\u00a0+' + (r.to - r.from)), T_('None this time.'))}</div>`;
+    <div class="hy-list">${won}${line(T_('Debuts##first game for the club'), o.debuts, T_('None this time.'))}${yearly(T_('Retired'), o.retired.map(r => r.s), T_('Nobody retired.'))}${beside ? left + signed : ''}${(o.promoted || []).length ? line(T_('Promoted##players moved up from the Under-20s'), o.promoted, '') : ''}${(o.released || []).length ? line(T_('Released##players let go to make room for the Under-20s'), o.released, '') : ''}${yearly(T_('Biggest Risers'), o.risers.map(r => r.s + '\u00a0+' + (r.to - r.from)), T_('None this time.'))}</div>`;
   careerFit($('s-coach-skipped'));
 }
 

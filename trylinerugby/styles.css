@@ -3060,6 +3060,7 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
 .hg-res td:last-child{text-align:right;padding-right:0}
 .hg-res td:nth-child(3){width:100%}   /* a year a row: its Championship's place, then the Summer Tests' or the World Cup's end, then the year's record */
 .hg-res td.miss{color:#ff8a65}
+.hg-res .hg-one td:first-child{width:100%;text-align:left;color:var(--chalk);white-space:normal}   /* one Test skipped: who, and the score */
 
 .hr-news .hr-left{color:var(--chalk-dim)}
 @media (orientation:landscape) and (max-height:560px){
@@ -3310,6 +3311,8 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
   #s-club .cb-uw{min-height:0;padding-block:4px}
 }
 @media (orientation:landscape) and (max-height:340px) and (min-width:600px){
+  #s-coach .cr-main{gap:6px}   /* a World Cup's hub has a line more (Top two in each pool go through): 21px over at 667x320 */
+  #s-coach .cr-main .fixture{padding-block:7px}
   #s-club .cr-card{gap:5px;padding-block:6px}
   #s-club .cr-id .cr-shirt .jersey{width:40px;height:40px}
   #s-club .cb-desk{gap:4px}

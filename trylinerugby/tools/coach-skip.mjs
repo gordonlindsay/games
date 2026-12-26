@@ -350,5 +350,23 @@ let eight = null, eightJob = null;
   H.end();
 }
 
+// 8. what the summary says of a short skip (played through, 25 Dec 2026): one Test tells its score and the other side, not "1 Test, 1-0-0"; within a
+//    window no row for what only a year's end brings (Retired, Promoted, Biggest Risers were always None); a target missed three running is not "twice"
+{
+  const $ = id => document.getElementById(id), body = () => $('hg-body').innerHTML;
+  fresh('SCO', 5); H.announce(); const f = H.ahead(H.get()); H.skipGo('test'); const o = H.skipped(), t = H.get().totals;
+  ok(o.tests === 1 && o.one && o.one.opp.name === f.teams[f.opp].name && body().includes('v ' + f.teams[f.opp].name) && body().includes(`${o.one.us} – ${o.one.them}`) && !/1 Test/.test(body()), `Next Test: "${body().replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60)}"`);
+  ok(!/Nobody retired|Promoted|Biggest Risers/.test(body()) && /Debuts/.test(body()), 'within a window: no Retired, Promoted or Biggest Risers, which only a year\'s end brings');
+  while (H.get().stage !== 'close') { H.skipGo('window'); if (H.get().stage === 'done') H.advance(); }
+  H.skipGo('window'); ok(/Nobody retired|Retired/.test(body()) && /Biggest Risers/.test(body()), 'past a year\'s end: they are back');
+  const said = {}; let wrong = 0;
+  for (const nat of ['ITA', 'WAL', 'SCO', 'IRE', 'ENG']) for (const seed of [9, 31]) { fresh(nat, seed); for (let i = 0; i < 40; i++) {
+    let n = 0; for (let k = H.get().history.length - 1; k >= 0 && H.get().history[k].met === false; k--) n++;
+    const r = H.skip('window', only('target')); if (r.stop && r.windows.length === 1) { const line = r.stops[0].line, w = JSON.stringify(line); n++; said[n] = w; if (n === 2 ? !/missed twice running/.test(w) : !(new RegExp('missed (\\{0\\}|' + n + ') times running').test(w) && w.includes(String(n)))) wrong++; }
+    if (H.get().stage === 'done') H.advance(); } }
+  ok(said[2] && said[3] && !wrong, `a target missed 2, 3 or more windows running is counted as it is (${Object.keys(said).join(', ')} running seen, ${wrong} said wrong)`);
+  H.end();
+}
+
 console.log(`Head Coach Skip Ahead: ${passed} passed, ${failed} failed`);
 process.exitCode = failed ? 1 : 0;
