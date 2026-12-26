@@ -10,8 +10,9 @@
 // pages of the clubs with a Pitchero site; a club without one gets its result from an opponent's page, or from the change in its table
 // line since last week's snapshot), and World Rugby's match and rankings feed for the nations. Every page is fetched politely and cached
 // (tools/results/fetch.mjs). docs/results-clubs.json says where each club plays (tools/results/discover.mjs writes it).
-// Nothing is written unless every check passes: the validator (tools/results/lib.mjs, docs/results-schema.md), fewer than 90% of last
-// week's entries, a league's games played going backwards for more than one club, two pages disagreeing on a score.
+// Nothing is written unless every check passes: the validator (tools/results/lib.mjs, docs/results-schema.md) and at least 90% of last week's
+// entries. One league in trouble (a name its table does not hold, its games played going backwards for more than one club, two pages
+// disagreeing on a score, no page) is held as last week's file had it, and the rest go ahead; more than HELD_MOST of them refuses the week.
 // The sources' terms: see README, Real results: the weekly job. Players' devices never touch any of them.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -29,6 +30,7 @@ const SNAP = path.join(GAME_ROOT, 'tools/results/last-tables.json');
 const MAP = path.join(GAME_ROOT, 'docs/results-clubs.json');
 const FEED = 'https://api.wr-rims-prod.pulselive.com/rugby/v3';
 const NATION_DAYS = 400;            // how far back a nation's last Test may be
+const HELD_MOST = 8;                // leagues a run may hold as they were, of 51: enough for every one read from Wikipedia and Essex's bulletin together (7); more is the run's own trouble
 const DEADLINE_MIN = 45;            // the run gives up fetching after this, and refuses with its summary written (the workflow's timeout is 60)
 const lines = [];
 const say = s => { lines.push(s); console.log(s); };
@@ -40,11 +42,33 @@ function summary(notes, problems) {
 }
 
 /* ---------- the clubs ---------- */
+/* A name in a match box that the table writes another way (Nottingham Rugby for Nottingham, Ding's Crusaders for Dings Crusaders): the table's one
+   team of the same words, once accents, apostrophes and dots are out of both, with Rugby, Football, Union, Club, RFC, RUFC and FC. None, or
+   two, and it stays as written, so its league is refused (and held). */
+const fold = n => String(n).normalize('NFD').replace(/[\u0300-\u036f'\u2019\u2018`\u00b4.]/g, '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').replace(/\b(rugby|football|union|club|rfc|rufc|fc)\b/g, ' ').replace(/\s+/g, ' ').trim();
+export function tableName(n, teams) {
+  if (teams.includes(n)) return n;
+  const f = fold(n), same = f ? teams.filter(t => fold(t) === f) : [];
+  return same.length === 1 ? same[0] : n;
+}
+/* One league in trouble is held (26 Dec 2026: two names in the top leagues, written another way for a week, had kept all 372 clubs' results back
+   since 8 December, and the owner's menu still showed the 5th's): its clubs keep last week's entries where those still pass the checks, nothing
+   read this week in their place. The game drops a club's line by itself once its next game is a week gone (RESULTS.late, src/results.js).
+   Returns how many it kept. */
+export function holdLeague(out, prev, clubsHere, known, today) {
+  let n = 0;
+  for (const [id] of clubsHere) {
+    const e = prev && prev.clubs && prev.clubs[id];
+    delete out.clubs[id];
+    if (e && !L.entryProblems(e, 'clubs', known, today).length) { out.clubs[id] = e; n++; }
+  }
+  return n;
+}
 /* One Wikipedia league: every mapped club's latest result, places before it from the results before its date. */
 export function wikiLeague(name, html, variants, clubsHere, idOf, today) {
   const notes = [], entries = {};
   const table = L.wikiTable(html), teams = table.map(t => t.name);
-  const fix = n => variants[n] || n;
+  const fix = n => tableName(variants[n] || n, teams);
   const all = L.wikiMatches(html).map(m => ({ ...m, home:fix(m.home), away:fix(m.away) })).filter(m => m.date && (m.home || m.away || m.hs != null) && !/standings|winner|loser|tbc|tbd/i.test(m.home + m.away));
   const odd = [...new Set(all.flatMap(m => [m.home, m.away]))].filter(n => !teams.includes(n));
   if (teams.length < 8 || odd.length) return { entries, notes:[`${name}: refused, ${teams.length < 8 ? 'no table' : 'names its table does not hold: ' + odd.join(', ')}`], refused:true };
@@ -248,14 +272,15 @@ async function main() {
   say(`Plan: ${Object.entries(planned).map(([h, n]) => `${n} from ${h}`).join(', ')}; at most about ${Math.ceil(est)} minutes, one request at a time, less what the cache holds.`);
 
   const out = { v:L.SCHEMA_V, generated, season, clubs:{}, men:{}, women:{} };
-  const notes = [], problems = [], tablesNow = {}, howMany = {};
+  const notes = [], problems = [], tablesNow = {}, howMany = {}, held = [];
+  const hold = (name, why) => { howMany[name] = holdLeague(out, prev, clubsIn(name), G.ids.clubs, today); held.push(name); say(`HELD ${name}, as last week's file had it: ${why}`); };
   /* Wikipedia */
   for (const [name, l] of leagues.filter(([, x]) => x.src === 'wikipedia')) {
     const r = await F.get('https://en.wikipedia.org/wiki/' + encodeURIComponent(l.wiki));
-    if (r.status !== 200) { problems.push(`${name}: Wikipedia answered ${r.status}`); continue; }
+    if (r.status !== 200) { hold(name, `Wikipedia answered ${r.status}`); continue; }
     const got = wikiLeague(name, r.body, (alias.variants || {})[l.wiki] || {}, clubsIn(name), idOf, today);
+    if (got.refused) { hold(name, got.notes.join('; ')); continue; }
     Object.assign(out.clubs, got.entries); notes.push(...got.notes);
-    if (got.refused) problems.push(...got.notes.filter(n => n.includes('refused')));
     howMany[name] = Object.keys(got.entries).length;
   }
   // The club-maintained Essex standings have missed whole rounds. The division's dated
@@ -266,7 +291,7 @@ async function main() {
       Object.assign(out.clubs, report.entries);
       howMany[essexLeague] = Object.keys(report.entries).length;
       say(essexLeague + ': RFU bulletin dated ' + report.day);
-    } catch (error) { problems.push(essexLeague + ': ' + error.message); }
+    } catch (error) { hold(essexLeague, error.message); }
   }
   /* Pitchero */
   const baseline = opt('--baseline'), fromBaseline = [];
@@ -280,6 +305,7 @@ async function main() {
     }
     if (!table) { notes.push(`${name}: no table this week`); continue; }
     tablesNow[name] = { at, tableId:l.tableId, rows:slim(table) };
+    const wrong = [];                              // what this league's own pages have against them
     let snap = baselineOf(snaps.leagues && snaps.leagues[name], today, season, l.tableId);
     if (!snap && baseline) {
       for (const v of l.via) {
@@ -291,7 +317,7 @@ async function main() {
     }
     if (snap) {
       const wasP = snap.rows.reduce((s, r) => s + (r.p || 0), 0), nowP = table.reduce((s, r) => s + (r.p || 0), 0);
-      problems.push(...L.runProblems({}, null, [{ league:name, now:table, was:snap.rows, days:L.daysBetween(L.ukDate(snap.at), today) }], overrides.shrink || []));
+      wrong.push(...L.runProblems({}, null, [{ league:name, now:table, was:snap.rows, days:L.daysBetween(L.ukDate(snap.at), today) }], overrides.shrink || []));
       tablesNow[name].prev = { at:snap.at, ...(snap.tableId != null ? { tableId:snap.tableId } : {}), rows:slim(snap.rows) };   // the next run's way back to this one's baseline
       if (nowP === wasP && snap.at && L.ukDate(snap.at) === today) { /* the same table: nothing new since */ }
     }
@@ -303,7 +329,9 @@ async function main() {
       if (list.length) pages[rowName] = list;
     }
     const got = pitcheroLeague(name, table, snap || null, pages, clubsIn(name), idOf, today);
-    Object.assign(out.clubs, got.entries); notes.push(...got.notes); problems.push(...got.problems);
+    notes.push(...got.notes); wrong.push(...got.problems);
+    if (wrong.length) { delete tablesNow[name]; hold(name, wrong.join('; ')); continue; }   // and last week's table stays the next run's baseline
+    Object.assign(out.clubs, got.entries);
     howMany[name] = Object.keys(got.entries).length;
     /* a club with nothing new keeps last week's result, with this week's table line */
     for (const id of got.quiet) {
@@ -335,6 +363,7 @@ async function main() {
   }
   /* order the keys, check, write */
   for (const k of ['clubs', 'men', 'women']) out[k] = Object.fromEntries(Object.entries(out[k]).sort((a, b) => (a[0] < b[0] ? -1 : 1)));
+  if (held.length > HELD_MOST) problems.push(`${held.length} leagues held as they were (${held.join(', ')}): more than ${HELD_MOST} in trouble at once`);
   for (const h of F.dead) problems.push(`${h}: given up after ${GIVE_UP} different pages failed in a row`);
   if (F.late) problems.push(`the run passed its ${minutes}-minute deadline: pages after it were not fetched`);
   problems.push(...L.validate(out, G.ids), ...L.runProblems(out, prev));
