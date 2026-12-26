@@ -550,7 +550,8 @@ async function browserChecks() {
           const T = window.__tryline, X = T.teams, R = T.real, st = T.debug.settings(), $ = id => document.getElementById(id), out = {};
           const box = el => el.getBoundingClientRect(), vis = el => !!el && !el.hidden && !el.closest('[hidden]') && box(el).width > 0;
           const day = real.generated.slice(0, 10);
-          R.RESULTS.late = 36500;                       // every club's line, a week or a month behind its next game: this is whether each fits, not whether it is due (section 2 has that)
+          const rule = { days:R.RESULTS.days, late:R.RESULTS.late }, any = { days:36500, late:36500 };   // every club's line, however old its result: this is whether each fits, not whether it is due (section 2 has that)
+          Object.assign(R.RESULTS, any);
           R.set(real, day);
           const ids = Object.keys(real.clubs).filter(id => X.ALL_TEAMS.some(t => t.id === id && !X.isNation(t)));
           let one = (id, placeOnly) => {
@@ -579,7 +580,7 @@ async function browserChecks() {
           { // a league place that is right with a result that is not (26 Dec 2026): your own last game in the result's band
             const shift = n => new Date(Date.parse(day + 'T12:00:00Z') + n*864e5).toISOString().slice(0, 10), mute = JSON.parse(JSON.stringify(real)), keep = T.home.form.get();
             for (const e of Object.values(mute.clubs)) { Object.assign(e, { date:shift(-40), from:shift(-39), until:shift(-34), read:day }); delete e.next; }
-            R.set(mute, day); pass('a place and no result', true); T.home.form.set(keep); R.set(real, day); }
+            Object.assign(R.RESULTS, rule); R.set(mute, day); pass('a place and no result', true); T.home.form.set(keep); Object.assign(R.RESULTS, any); R.set(real, day); }
           X.newChamp(X.NATIONS[0], X.NATIONS.slice(1)); const ch = X.champ(); for (let i = 0; i < 5; i++) { ch.results.push(ch.fixtures[i].map(p => ({ h:p[0], a:p[1], hs:20, as:10, ht:3, at:1 }))); ch.round++; } X.setChamp(ch); X.save(); X.load(); X.setChamp(null);
           T.debug.goHome(); out.cabinet = !$('b-cabinet').hidden && !$('home-side').contains($('b-cabinet'));
           const one0 = one; one = (id, placeOnly) => { for (const t of ['app-tools', 'b-install', 'offline-update']) $(t).hidden = false; return one0(id, placeOnly); };
