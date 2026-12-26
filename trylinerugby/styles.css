@@ -3250,7 +3250,7 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
 #s-club .hk-stat{padding:5px 4px}
 #s-club .hk-stat .lbl{letter-spacing:.02em!important}
 .tbl tr.down td:first-child{box-shadow:inset 4px 0 0 var(--alert)}
-.cb-tbl{max-height:calc(12 * 34px + 40px);overflow-y:auto}   /* about 12 rows in view: a 16-club league scrolls inside its box */
+.cb-tbl{max-height:calc(12 * 39px + 40px);overflow-y:auto}   /* 12 rows in view, a whole 12-club league (it cut the last at 34 a row on a tablet and a laptop): a 16-club league scrolls inside its box */
 #s-club-end .chase.warn,#s-club-end #cv-line.warn{color:var(--alert)}
 .ci-lists{grid-template-columns:repeat(3,minmax(0,1fr))}
 .hy-list ul.ci-rows{display:flex;flex-direction:column}   /* one row a line, at every height (the close season's two-a-row is for its names) */
@@ -3534,6 +3534,7 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
 .mk-n{display:inline-block;min-width:18px;padding:3px 4px;border-radius:9px;background:var(--flood);color:var(--flood-ink);font:800 12px/1 var(--body);text-align:center}
 .mk-main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:12px;align-items:start}
 .mk-list{display:flex;flex-direction:column;gap:5px;margin:0;padding:0;list-style:none;max-height:max(196px,calc(100vh - 190px));overflow-y:auto}
+@media (min-height:600px){.mk-list{max-height:calc(100vh - 206px)}}   /* a tablet, a laptop: the taller title, so the list scrolls and the page does not */
 .mk-list li{min-width:0}
 .hy-player.mk-row{display:grid;grid-template-columns:22px minmax(0,1fr) auto 34px;grid-template-rows:auto auto;align-items:center;gap:2px 8px;padding:5px 8px;min-height:48px}
 .hy-player.mk-row[aria-pressed="true"]{border-color:var(--flood);box-shadow:inset 0 0 0 1.5px var(--flood)}

@@ -396,6 +396,12 @@ await (async () => {
       const tbl = () => page.evaluate(() => { const b = document.querySelector('.cb-tbl'), rows = [...b.querySelectorAll('tbody tr')], br = b.getBoundingClientRect(), q = rows[rows.length - 1].getBoundingClientRect();
         const res = [...document.querySelectorAll('#hkt-body .results .res')].pop(), rr = res && res.getBoundingClientRect();
         return { over:b.scrollHeight > b.clientHeight + 1, last:q.top >= br.top - 1 && q.bottom <= br.bottom + 1 && q.bottom <= innerHeight + 1, res:!!rr && rr.top >= 0 && rr.bottom <= innerHeight + 1, top:b.scrollTop }; });
+      {   // a tablet: a 12-club league whole in its box, and Contracts scrolls its list, never the page (26 Dec 2026: the twelfth club was cut in half with a third of the screen empty)
+        const was = page.viewportSize(); await page.setViewportSize({ width:1024, height:768 }); await wait(200); const big = await tbl(), n = await page.evaluate(() => document.querySelectorAll('.cb-tbl tbody tr').length);
+        ok(n > 12 || !big.over, `${kind}: at 1024x768 the league of ${n} is whole in its box`);
+        const page0 = await page.evaluate(() => { window.__tryline.club.dealsOpen(); const e = document.getElementById('s-club-deals'), d = e.scrollHeight - e.clientHeight; document.getElementById('dl-back').click(); document.getElementById('cb-table').click(); return d; });
+        ok(page0 <= 1, `${kind}: at 1024x768 Contracts never scrolls the page (${page0})`);
+        await page.setViewportSize(was); await wait(200); }
       let seen = await tbl(), presses = 0; const t0 = seen;
       while (!(seen.last && seen.res) && presses < 14) { await page.evaluate(() => window.__tryline.navMove(0, 0, 1)); presses++; await wait(40); seen = await tbl(); }
       await page.evaluate(() => { const a = document.activeElement; if (a && a.blur) a.blur(); window.__tryline.navMove && document.querySelectorAll('.padfocus').forEach(e => e.classList.remove('padfocus')); document.querySelector('.cb-tbl').scrollTop = 0; });
