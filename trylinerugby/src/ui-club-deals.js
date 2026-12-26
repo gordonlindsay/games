@@ -29,7 +29,7 @@ const cdEnding = job => job.pool.filter(m => (job.stage === 'close' ? m.c === 0 
 const cdBest = (a, b) => hcOverall(b) - hcOverall(a) || a.id - b.id;
 const cdMen = job => { const end = new Set(cdEnding(job)); return cdView === 'end' ? [...end].sort(cdBest) : job.pool.slice().sort((a, b) => end.has(b) - end.has(a) || cdBest(a, b)); };
 /* How a contract stands: its seasons left, or what has been chosen for one that has run out. */
-const cdTerm = (job, m) => (m.c === 0 ? (m.rn > 0 ? TN_(m.rn, 'Staying {0} Year', 'Staying {0} Years') : T_('Leaving##a contract')) : m.c === 1 && job.stage !== 'close' ? T_('Ends This Season##a contract') : TN_(m.c, '{0} Year Left', '{0} Years Left'));
+const cdTerm = (job, m) => (m.c > 0 && clubAskGoing(job, m.id) ? T_('Retires This Summer') : m.c === 0 ? (m.rn > 0 ? TN_(m.rn, 'Staying {0} Year', 'Staying {0} Years') : T_('Leaving##a contract')) : m.c === 1 && job.stage !== 'close' ? T_('Ends This Season##a contract') : TN_(m.c, '{0} Year Left', '{0} Years Left'));
 const cdYears = n => TN_(n, '{0} Year', '{0} Years');
 
 function renderClubDeals() {
@@ -79,9 +79,9 @@ function cdSide(job) {
   } else {
     const ext = clubExtendWhy(job, m), ask = clubExtendAsk(job, m);
     body = (ext === 'no' ? line(T_('Contract'), esc(cdTerm(job, m))) : '') + line(T_('Wage'), clubCoin(m.w));
-    const no = ext === 'mood' ? T_('Won’t Sign a New Contract') : T_('Over the Wage Limit');
+    const no = ext === 'mood' ? T_('Won’t Sign a New Contract') : ext === 'last' ? T_('Retires This Summer') : T_('Over the Wage Limit');
     if (ext !== 'no') {
-      body += (ext === 'mood' ? '' : line(T_('Asks to Stay'), clubCoin(ask))) + feels;
+      body += (ext === 'mood' || ext === 'last' ? '' : line(T_('Asks to Stay'), clubCoin(ask))) + feels;
       btns += ext ? `<p class="mk-off">${no}</p>` : `<div class="mk-btns dl-more">${[1, 2].filter(y => y <= clubExtendYears(m)).map(y => `<button class="btn" data-add="${y}"><span class="dl-add" data-hfit="11">${TN_(y, 'Add {0} Year', 'Add {0} Years')}</span></button>`).join('')}</div>`;
     }
     btns += why ? `<p class="mk-left" data-fit="wrap">${why === 'squad' ? T_('The squad needs at least {0} players.', CLUBM.min) : why === 'money' ? T_('Not enough money to release.') : ''}</p>` : `<div class="mk-btns"><button class="btn warn" id="dl-rel">${T_('Release##let a player go')}</button></div>`;
