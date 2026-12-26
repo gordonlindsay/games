@@ -267,11 +267,12 @@ function r3Ground(venue, night) {
     { at:(a, o, h) => [-4 - o, h, a], nor:[1, 0, 0], a0:-4, a1:74, end:true }, { at:(a, o, h) => [124 + o, h, a], nor:[-1, 0, 0], a0:-4, a1:74, end:true },
   ];
   const flat = (s, a0, a1, o0, h0, o1, h1, col, nor = s.nor, mitre = true) => { const k = mitre ? 1 : 0; r3Quad(m, [s.at(a0 - o0*k, o0, h0), s.at(a1 + o0*k, o0, h0), s.at(a1 + o1*k, o1, h1), s.at(a0 - o1*k, o1, h1)], nor, col); };
+  const fill = turfFill();                                 // a club's own crowd, as full as it is (src/conditions.js): the full rows give way to thin ones, eight metres at a time
   const crowd = (s, o, h, i, light, thin, mitre = true) => {
     const a0 = s.a0 - (mitre ? o : 0), a1 = s.a1 + (mitre ? o : 0), mid = (s.a0 + s.a1)/2;
     for (let a = Math.floor(a0/8)*8; a < a1; a += 8) {
       const x0 = Math.max(a0, a), x1 = Math.min(a1, a + 8); if (x1 - x0 < 0.05) continue;
-      const key = r3Hash(Math.round(a) + 400, i*17 + (s.end ? 7 : 3)), homeSide = s.end ? s.nor[0] > 0 : (a + 4 < mid), row = thin ? 6 + (key > 0.5 ? 1 : 0) : (homeSide ? 0 : 3) + Math.floor(key*2.999);
+      const key = r3Hash(Math.round(a) + 400, i*17 + (s.end ? 7 : 3)), homeSide = s.end ? s.nor[0] > 0 : (a + 4 < mid), some = fill != null && !thin && r3Hash(Math.round(a) + 700, i*29 + (s.end ? 5 : 1)) > 0.12 + 0.9*fill, row = thin || some ? 6 + (key > 0.5 ? 1 : 0) : (homeSide ? 0 : 3) + Math.floor(key*2.999);
       const u0 = x0/16, u1 = x1/16, v0 = (row*64 + 1)/S, v1 = (row*64 + 62.5)/S;
       r3Quad(m, [s.at(x0, o, h), s.at(x1, o, h), s.at(x1, o, h + 1), s.at(x0, o, h + 1)], s.nor, [key, light*(0.88 + 0.24*r3Hash(i, Math.round(a) + 90)), 0], [u0, v1, u1, v1, u1, v0, u0, v0], 1);
     }
@@ -287,6 +288,13 @@ function r3Ground(venue, night) {
         const o = 15 + row*6 + 3*r3Hash(k, 31 + row), b = a + 3*r3Hash(k, 71 + row), i = Math.floor(4*r3Hash(k, 11 + row)), w = 4.4 + 1.2*r3Hash(k, 5), h = (9.5 + 4*r3Hash(k, 15 + row))*(1 + row*0.15);
         if (s.far && !row && Math.abs(b - 60) < 19) continue;
         r3Quad(m, [s.at(b - w, o, -0.3), s.at(b + w, o, -0.3), s.at(b + w, o, h), s.at(b - w, o, h)], s.nor, [1, 1, 1], [i/4 + 0.002, 0.998, i/4 + 0.248, 0.998, i/4 + 0.248, 0.627, i/4 + 0.002, 0.627], 4);
+      }
+      if (turfStand() && !s.end) for (const [a0, a1] of s.far ? [[4, 42], [78, 116]] : [[34, 86]]) {   // the first stand a club builds: five rows under a roof, either side of the pavilion and opposite it
+        const st = { ...s, a0, a1 }, n = 5, o0 = 2.4, dO = 0.85, dH = 0.46, top = o0 + dO*n, high = 0.9 + dH*n;
+        flat(st, a0, a1, 2, 0, 2, 0.9, steel, st.nor, false); flat(st, a0, a1, 2, 0.88, top, high - 0.02, dark, [0, 1, 0], false);
+        for (let i = 0; i < n; i++) crowd(st, o0 + dO*i + 0.25, 0.9 + dH*i, i + 40, 1, false, false);
+        flat(st, a0, a1, top, 0, top, 6.2, dark, st.nor, false); flat(st, a0 - 0.6, a1 + 0.6, 2.6, 5.7, top + 0.4, 6.4, dark, [0, -1, 0], false); flat(st, a0 - 0.6, a1 + 0.6, 2.6, 5.6, 2.6, 6.1, pale, st.nor, false);
+        for (let a = a0 + 2; a < a1; a += 11) { const p = st.at(a, 3, 0); r3Pole(m, p[0], p[2], 0, 5.8, 0.08, pale, 6); }
       }
       if (s.far) {
         const wall = night ? [0.09, 0.10, 0.12] : [0.46, 0.40, 0.29], roof = [0.06, 0.075, 0.085], z = -4 - 9;
@@ -442,7 +450,7 @@ function r3Stage(shot) { const steps = r3StageSteps(shot); let s; do s = steps.n
 function* r3StageSteps(shot) {
   const begun = R3.making;
   if (begun) { R3.making = null; if (begun.gl === R3.gl) { let s; do s = begun.steps.next(); while (!s.done); } }
-  const gl = R3.gl, venue = turfVenue(), key = [shot.weather, venue, M.kit[0].fill, M.kit[1].fill, lockerBall()?.id].join();
+  const gl = R3.gl, venue = turfVenue(), key = [shot.weather, venue, turfStand(), Math.round((turfFill() ?? 1)*20), M.kit[0].fill, M.kit[1].fill, lockerBall()?.id].join();
   let s = R3.stage;
   if (s && s.match === M && s.key === key) return s;
   let programs = s && s.programs;

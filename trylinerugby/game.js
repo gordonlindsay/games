@@ -24207,6 +24207,7 @@ function hcArm(hc, s, f) {
   const men = hcSheetMen(hc, s), kn = s.xi.indexOf(s.k) + 1;
   M.hc = { ids:s.xi.slice(), c:s.c, k:s.k, kind:f.kind, round:f.round, names:men.xi.map(hcName), stars:hcStarsOf(men.xi), done:false, mood:hcMoodNow(hc, s), talk:null,
     club:hcIsClub(hc), job:hcIsClub(hc) ? 'club' : 'nation' };   // club: a club's league game (hcJob reads the job from it while the game is under way)   // mood: the one it kicked off with (a half-time talk moves it, hcHalfTalk)
+  if (M.hc.club) { M.hc.ground = { ...clubGroundSeen(hc, f), home:f.home === f.user ? 0 : 1 }; if (typeof matchdayGround === 'function') matchdayGround(); }   // the ground it is played on, as that club has built it (src/grounds.js)
   hcTacArm(hc); M.tacWeak = hcmWeak(hcSeedFor(hc, f.kind, f.round));   // the job's tactics for your own men, and the other team's weak side (src/play-tactics.js)
   M.hc.kickerP = M.players.find(p => p.team === 0 && p.n === kn) || null;
   M.hc.kickNat = { ...M.nat[0], kicking:hcManAbility(men.k, kn, 'kicking') };
@@ -29735,6 +29736,8 @@ const dayScenery = () => !!(M && !M.demo && !practice && (dayCurrent() || settin
 const TURF_SCALE = 8;
 let turfSurface = null, turfProfile = null;
 const turfVenue = () => typeof dayVenue === 'function' ? dayVenue()?.id || 'international' : 'international';
+/* A club's own ground, as it has built it (dayGroundFor, src/grounds.js): a stand there or not, and how full it is (0 to 1; null: a match with no crowd of its own to show). */
+const turfStand = () => (typeof dayVenue === 'function' && dayVenue()?.stand) || 0, turfFill = () => { const f = typeof dayVenue === 'function' ? dayVenue()?.fill : null; return f == null ? null : clamp(f, 0, 1); };
 // A spatial hash, independent of both game randomness and the renderer clock.
 function turfHash(x, y) {
   let n = Math.imul(x + y*65537, 0x45d9f3b);
@@ -29922,7 +29925,7 @@ function terraceStrip(night) {
   // A single cached strip for all four stands. Crowd density, roof and boundary
   // rail differ between a club ground and a full international.
   const home = M.kit[0].fill, away = M.kit[1].fill, venue = turfVenue();
-  const club = venue === 'club', county = venue === 'county', key = home + away + night + venue;
+  const club = venue === 'club', county = venue === 'county', stand = turfStand(), fill = turfFill(), key = [home, away, night, venue, stand, fill == null ? '' : Math.round(fill*50)].join();
   if (terraceArt && terraceArt.key === key) return terraceArt.canvas;
   const c = terraceArt ? terraceArt.canvas : document.createElement('canvas');
   c.width = 1024; c.height = 96;
@@ -29949,6 +29952,12 @@ function terraceStrip(night) {
     g.beginPath(); g.moveTo(355, 34); g.lineTo(393, 13); g.lineTo(571, 13); g.lineTo(609, 34); g.fill();
     bar(550, 7, 9, 14, '#604337');
     bar(360, 34, 246, 2, '#e6e2ce');
+    if (stand) for (const x of [40, 650]) {                  // the first stand a club builds, either side of the pavilion: a back wall, three rows of seats in its colour, a roof on posts
+      bar(x, 24, 300, 42, night ? '#16232c' : '#3c4a50');
+      for (let j = 0; j < 4; j++) { bar(x, 34 + 8*j, 300, 7, mixHex(home, '#101a16', 0.55)); bar(x, 41 + 8*j, 300, 1, '#8a979b'); }
+      for (let i = 0; i <= 5; i++) bar(x + i*59, 18, 3, 48, '#9fb0b6');
+      bar(x - 6, 14, 312, 6, night ? '#0d1820' : '#26343b'); bar(x - 6, 20, 312, 1, '#dfe6e2');
+    }
   } else {
     bar(0, 0, 1024, 96, night ? '#122238' : county ? '#4b5f5e' : '#354754');
     bar(0, 2, 1024, 2, '#819298');
@@ -29961,12 +29970,17 @@ function terraceStrip(night) {
       for (let j = 0; j < 8; j++) bar(x, 21 + 7*j, 5, 2, '#839097');
     }
   }
+  const gaps = fill == null ? (club ? 0.61 : county ? 0.29 : 0.055) : 1 - clamp(fill, 0.08, 0.97);   // empty places among them: a club's own crowd as it is, else as such a ground usually has
   for (let j = club ? 6 : county ? 2 : 0; j < 8; j++) for (let i = 0; i < 192; i++) {
     if (!(i % 12)) continue;
     const n = (Math.imul((i + 193*j) ^ 347, 0x45d9f3b) >>> 0), x = Math.floor(i*16/3) + (j & 1), y = 18 + 7*j + n%3;
-    if (turfHash(i, j + 68) < (club ? 0.61 : county ? 0.29 : 0.055)) continue;
+    if (turfHash(i, j + 68) < gaps) continue;
     const col = n%5 < 2 ? (i < 96 ? home : away) : palette[n%palette.length];
     bar(x, y + 3, 4, 5, col); bar(x + 1, y, 2, 3, n & 4 ? '#d1ae94' : '#785d4b');
+  }
+  if (club && stand) for (const x0 of [40, 650]) for (let j = 0; j < 4; j++) for (let i = 0; i < 48; i++) {   // and the people in it
+    if (i % 12 === 11 || turfHash(i + x0, j + 401) < gaps) continue;
+    const n = (Math.imul((i + x0 + 97*j) ^ 911, 0x45d9f3b) >>> 0), x = x0 + 5 + i*6 + (n & 1), y = 32 + 8*j; bar(x, y + 3, 4, 5, n%5 < 3 ? (x0 < 300 ? home : n%2 ? home : away) : palette[n%palette.length]); bar(x + 1, y, 2, 3, n & 4 ? '#d1ae94' : '#785d4b');
   }
   if (club) {
     for (let x = 0; x < 1024; x += 27) bar(x, 66, 2, 21, '#bec7bf');
@@ -35591,7 +35605,18 @@ const DAY_GROUNDS = {
   international:{ id:'international', label:K_('International##ground: an international test stadium'), base:0.95, edge:0.73, swing:0.30, late:0.34,
     bass:90, treble:5100, space:0.114, returnGain:0.21, width:0.10 }
 };
+/* A club's league match (Head Coach's club mode) is on the ground that club has built (clubGroundSeen, src/club-works.js; the owner, 26 Dec 2026: "You're upgrading
+   the stadium, you're not really seeing much change because of it"): its look, its sound and how full it is. Five steps: the rail and the pavilion; a small stand
+   beside it; stands down both sides, open and then roofed at the ends too; and two tiers all the way round. */
+const DAY_CLUB_GROUNDS = [
+  DAY_GROUNDS.club,
+  { ...DAY_GROUNDS.club, stand:1, base:0.58, edge:0.6 },
+  { ...DAY_GROUNDS.county, label:DAY_GROUNDS.club.label, base:0.66, edge:0.72, returnGain:0.09 },
+  { ...DAY_GROUNDS.county, label:DAY_GROUNDS.club.label, stand:1 },
+  { ...DAY_GROUNDS.international, label:DAY_GROUNDS.club.label, base:0.9 },
+];
 function dayGroundFor(m, currentCup) {
+  if (m?.hc?.ground) return { ...DAY_CLUB_GROUNDS[m.hc.ground.step], fill:m.hc.ground.fill, home:m.hc.ground.home };
   if (m?.cup === 'tour') return DAY_GROUNDS.international;  // including the composite touring side
   if (m?.cup === 'county' && currentCup?.id === 'county' && currentCup.round === 2) return DAY_GROUNDS.county;
   return (m?.nations ?? (m?.nat?.length === 2 && m.nat.every(isNation))) ? DAY_GROUNDS.international : DAY_GROUNDS.club;
@@ -36093,6 +36118,7 @@ function matchdayEnd() {
   dayStopReplay(); daySkipIntro(); daySilence(); dayState = null; dayEndAt = -Infinity;   // the hold after a replay (dayHeld) is never the next match's
   s3End(); r3Rest();
 }
+function matchdayGround() { if (dayState && dayState.match === M) dayState.ground = dayGroundPick(); }   // a club's match says whose ground it is just after it starts (hcArm, src/coach.js)
 function matchdayBegin() {
   matchdayEnd();
   if (!M || M.demo || M.headless || M.auto || practice) return;
@@ -37411,11 +37437,12 @@ function r3Ground(venue, night) {
     { at:(a, o, h) => [-4 - o, h, a], nor:[1, 0, 0], a0:-4, a1:74, end:true }, { at:(a, o, h) => [124 + o, h, a], nor:[-1, 0, 0], a0:-4, a1:74, end:true },
   ];
   const flat = (s, a0, a1, o0, h0, o1, h1, col, nor = s.nor, mitre = true) => { const k = mitre ? 1 : 0; r3Quad(m, [s.at(a0 - o0*k, o0, h0), s.at(a1 + o0*k, o0, h0), s.at(a1 + o1*k, o1, h1), s.at(a0 - o1*k, o1, h1)], nor, col); };
+  const fill = turfFill();                                 // a club's own crowd, as full as it is (src/conditions.js): the full rows give way to thin ones, eight metres at a time
   const crowd = (s, o, h, i, light, thin, mitre = true) => {
     const a0 = s.a0 - (mitre ? o : 0), a1 = s.a1 + (mitre ? o : 0), mid = (s.a0 + s.a1)/2;
     for (let a = Math.floor(a0/8)*8; a < a1; a += 8) {
       const x0 = Math.max(a0, a), x1 = Math.min(a1, a + 8); if (x1 - x0 < 0.05) continue;
-      const key = r3Hash(Math.round(a) + 400, i*17 + (s.end ? 7 : 3)), homeSide = s.end ? s.nor[0] > 0 : (a + 4 < mid), row = thin ? 6 + (key > 0.5 ? 1 : 0) : (homeSide ? 0 : 3) + Math.floor(key*2.999);
+      const key = r3Hash(Math.round(a) + 400, i*17 + (s.end ? 7 : 3)), homeSide = s.end ? s.nor[0] > 0 : (a + 4 < mid), some = fill != null && !thin && r3Hash(Math.round(a) + 700, i*29 + (s.end ? 5 : 1)) > 0.12 + 0.9*fill, row = thin || some ? 6 + (key > 0.5 ? 1 : 0) : (homeSide ? 0 : 3) + Math.floor(key*2.999);
       const u0 = x0/16, u1 = x1/16, v0 = (row*64 + 1)/S, v1 = (row*64 + 62.5)/S;
       r3Quad(m, [s.at(x0, o, h), s.at(x1, o, h), s.at(x1, o, h + 1), s.at(x0, o, h + 1)], s.nor, [key, light*(0.88 + 0.24*r3Hash(i, Math.round(a) + 90)), 0], [u0, v1, u1, v1, u1, v0, u0, v0], 1);
     }
@@ -37431,6 +37458,13 @@ function r3Ground(venue, night) {
         const o = 15 + row*6 + 3*r3Hash(k, 31 + row), b = a + 3*r3Hash(k, 71 + row), i = Math.floor(4*r3Hash(k, 11 + row)), w = 4.4 + 1.2*r3Hash(k, 5), h = (9.5 + 4*r3Hash(k, 15 + row))*(1 + row*0.15);
         if (s.far && !row && Math.abs(b - 60) < 19) continue;
         r3Quad(m, [s.at(b - w, o, -0.3), s.at(b + w, o, -0.3), s.at(b + w, o, h), s.at(b - w, o, h)], s.nor, [1, 1, 1], [i/4 + 0.002, 0.998, i/4 + 0.248, 0.998, i/4 + 0.248, 0.627, i/4 + 0.002, 0.627], 4);
+      }
+      if (turfStand() && !s.end) for (const [a0, a1] of s.far ? [[4, 42], [78, 116]] : [[34, 86]]) {   // the first stand a club builds: five rows under a roof, either side of the pavilion and opposite it
+        const st = { ...s, a0, a1 }, n = 5, o0 = 2.4, dO = 0.85, dH = 0.46, top = o0 + dO*n, high = 0.9 + dH*n;
+        flat(st, a0, a1, 2, 0, 2, 0.9, steel, st.nor, false); flat(st, a0, a1, 2, 0.88, top, high - 0.02, dark, [0, 1, 0], false);
+        for (let i = 0; i < n; i++) crowd(st, o0 + dO*i + 0.25, 0.9 + dH*i, i + 40, 1, false, false);
+        flat(st, a0, a1, top, 0, top, 6.2, dark, st.nor, false); flat(st, a0 - 0.6, a1 + 0.6, 2.6, 5.7, top + 0.4, 6.4, dark, [0, -1, 0], false); flat(st, a0 - 0.6, a1 + 0.6, 2.6, 5.6, 2.6, 6.1, pale, st.nor, false);
+        for (let a = a0 + 2; a < a1; a += 11) { const p = st.at(a, 3, 0); r3Pole(m, p[0], p[2], 0, 5.8, 0.08, pale, 6); }
       }
       if (s.far) {
         const wall = night ? [0.09, 0.10, 0.12] : [0.46, 0.40, 0.29], roof = [0.06, 0.075, 0.085], z = -4 - 9;
@@ -37586,7 +37620,7 @@ function r3Stage(shot) { const steps = r3StageSteps(shot); let s; do s = steps.n
 function* r3StageSteps(shot) {
   const begun = R3.making;
   if (begun) { R3.making = null; if (begun.gl === R3.gl) { let s; do s = begun.steps.next(); while (!s.done); } }
-  const gl = R3.gl, venue = turfVenue(), key = [shot.weather, venue, M.kit[0].fill, M.kit[1].fill, lockerBall()?.id].join();
+  const gl = R3.gl, venue = turfVenue(), key = [shot.weather, venue, turfStand(), Math.round((turfFill() ?? 1)*20), M.kit[0].fill, M.kit[1].fill, lockerBall()?.id].join();
   let s = R3.stage;
   if (s && s.match === M && s.key === key) return s;
   let programs = s && s.programs;
