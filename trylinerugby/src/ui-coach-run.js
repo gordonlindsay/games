@@ -8,7 +8,7 @@
      Nothing here draws on the game's chance or moves a job, so the season is Instant's, one by one, to the byte (tools/season-run.mjs).
    - A result is up for HX.normal seconds, HX.fast with Faster pressed (kept till Slower, through a dilemma and into the next run), and
      HX.more longer where it matters (hxMatter): into or out of the places that go up or down, top of the table, a trophy, a knockout, the
-     transfer window opening.
+     transfer window opening, what you told the press come back (told: src/coach-interview.js).
    - Pause holds it till Carry On. So do Escape, a controller's B and Android's Back (Pause is the page's data-back), the app hidden, the
      focus lost, the phone turned upright (pause, src/ui-menus.js) and a card come up over it. Only Stop Here leaves the page, for the hub.
    - It stops where the skip stops, on that screen itself (hxOver): a dilemma, whose answer carries it on; the nation's Squad Day; a window's
@@ -49,7 +49,11 @@ function hxStep() {
   return true;
 }
 /* Its words sized, once it is up. */
-function hxFit() { const v = hxRun.v; careerFit($('s-coach-run')); hxSay($('hx-where'), v.where); hxSay($('hx-matter'), v.matter); hxWords(); }
+function hxFit() {
+  const v = hxRun.v; careerFit($('s-coach-run'));
+  for (const t of $('hx-main').querySelectorAll('.hx-told')) t.parentNode.classList.toggle('long', careerLines(t) > 1);   // what you told the press on two lines: the place, or the news, under it gives way (styles.css)
+  hxSay($('hx-where'), v.where); hxSay($('hx-matter'), v.matter); hxWords();
+}
 /* Something said the longest way that fits its place (ways: the longest first): a small phone has no room for the ground's size, or a long name and Home. */
 function hxSay(e, ways) {
   if (e) for (const t of ways) { if (e.textContent !== t) e.textContent = t; careerFit(e.parentNode || e); if (!fitOver(e)) return; }
@@ -107,7 +111,7 @@ if (typeof window !== 'undefined' && window.addEventListener) window.addEventLis
 
 /* ---------- what a result shows ---------- */
 /* c: its card (hcLast's shape), the game in the book. Everything the page says of it, in plain parts: { res (w, d, l), word, eyebrow, title, where, sides:[{ side, pts, lo }],
-   matter, news, past (your results before it, the latest first: { res, lbl, side, us, them }), T (the panel beside it: hxLeague, hxWindow), moved, next, say, more }.
+   told, matter, news, past (your results before it, the latest first: { res, lbl, side, us, them }), T (the panel beside it: hxLeague, hxWindow), moved, next, say, more }.
    where, matter and next are each the ways to say it, the longest first (hxSay); matter: none where nothing does. */
 function hxView(X, c, holds) {
   const club = c.kind === 'club', hc = club ? clubJob : headCoach, key = club ? 'club' : 'nation', won = c.us > c.them, lost = c.us < c.them;
@@ -116,13 +120,13 @@ function hxView(X, c, holds) {
   const word = won ? T_('Won') : lost ? T_('Lost') : c.by ? (c.res > 0 ? T_('Through##qualified') : T_('Out##eliminated')) : T_('Drawn');   // as its own card has it (renderHcResult)
   const day = c.day && clubMoneyBand(hc) === 'full' ? c.day : null, tickets = day && T_('Tickets') + ' ' + clubMoneySigned(day.gate), crowd = day && T_('Home Crowd {0}', langNum(day.crowd)), at = c.home ? T_('Home##match') : T_('Away##match');
   const place = club ? hxMatter(hc, T, was) : hxNatMatter(hc, T, was), window1 = opens ? T_('The transfer window is open') : '', matter = [...new Set([[place, window1].filter(Boolean).join(' · '), window1])].filter(Boolean);   // with room for one, the window: the table shows the other
-  const news = [...(c.news || []), c.pom].filter(Boolean).map(l => pressSay(l))[0] || '', [me, opp] = c.sides;
+  const news = [...(c.news || []), c.pom].filter(Boolean).map(l => pressSay(l))[0] || '', [me, opp] = c.sides, told = c.said ? c.said.text : '';   // told: what you said to the press, come back with this result (src/coach-interview.js)
   const next = hxNext(X, opens), side = (t, pts, lo) => ({ side:t, pts, lo }), upDown = moved > 0 ? T_('Up {0}', moved) : moved < 0 ? T_('Down {0}', -moved) : '';
   X.at[key] = T.place; if (club) X.mid = clubWindow(hc) === 'mid';
   return { res:c.res > 0 ? 'w' : c.res < 0 ? 'l' : 'd', word, eyebrow:club ? clubLeague(hc) + ' · ' + T_('Season {0}', hc.year) : hcEyebrow(hc), title:c.label,
     where:day ? [[at, T_('Crowd {0} of {1}##who came, and what the ground holds', langNum(day.crowd), langNum(holds)), tickets].join(' · '), crowd + ' · ' + tickets, crowd, at] : [at],
-    sides:[side(me, c.us, lost), side(opp, c.them, won)], matter, news, past:T.past, T, moved, next, more:!!matter.length || !!T.ko,
-    say:[c.label, word, `${sideName(me)} ${c.us}, ${sideName(opp)} ${c.them}`, T.head || (T.place ? ordinal(T.place) + (upDown ? ', ' + upDown : '') : ''), matter[0]].filter(Boolean).join('. ') + '.' };
+    sides:[side(me, c.us, lost), side(opp, c.them, won)], told, matter, news, past:T.past, T, moved, next, more:!!told || !!matter.length || !!T.ko,
+    say:[c.label, word, `${sideName(me)} ${c.us}, ${sideName(opp)} ${c.them}`, T.head || (T.place ? ordinal(T.place) + (upDown ? ', ' + upDown : '') : ''), told.replace(/\.$/, ''), matter[0]].filter(Boolean).join('. ') + '.' };
 }
 /* The rows of a table to show: HX.rows of them round yours, two over it where there are. */
 const hxRows = all => { const at = clamp(all.findIndex(r => r.me) - 2, 0, Math.max(0, all.length - HX.rows)); return all.map((r, k) => ({ ...r, n:k + 1 })).slice(at, at + HX.rows); };
@@ -204,7 +208,7 @@ function hxMiddle(v, was) {
   const W = { w:[T_('W##won'), T_('Won')], d:[T_('D##drawn'), T_('Drawn')], l:[T_('L##lost'), T_('Lost')] }, T = v.T, tile = r => `<i class="hx-k ${r}" role="img" aria-label="${W[r][1]}">${W[r][0]}</i>`;
   const name = t => esc(listName(t)), chip = t => `<span class="hx-chip" style="--k:${HEX.test(t.kit) ? t.kit : '#888888'}"></span>`, score = (a, b) => `<b class="sc">${a} – ${b}</b>`;
   const card = `<div class="hx-card ${v.res}"><p class="hx-won"><b>${v.word}</b><span id="hx-where" data-fit>${esc(v.where[0])}</span></p>${v.sides.map(s => `<div class="hx-side${s.lo ? ' lo' : ''}">${jersey(s.side)}<span class="nm" data-fit="whole">${name(s.side)}</span><b>${s.pts}</b></div>`).join('')}
-    <div class="hx-news">${v.matter.length ? `<p class="hx-matter" id="hx-matter" data-fit>${esc(v.matter[0])}</p>` : ''}${v.news ? `<p data-fit="wrap">${esc(v.news)}</p>` : ''}</div></div>`;
+    <div class="hx-news">${v.told ? `<p class="hx-matter hx-told" data-fit="wrap">${esc(v.told)}</p>` : ''}${v.matter.length ? `<p class="hx-matter" id="hx-matter" data-fit>${esc(v.matter[0])}</p>` : ''}${v.news && !(v.told && v.matter.length) ? `<p data-fit="wrap">${esc(v.news)}</p>` : ''}</div></div>`;
   const past = v.past.slice(0, HX.past).map(r => `<li>${tile(r.res)}<span class="lb">${esc(r.lbl)}</span><span class="nm" data-fit="whole">${name(r.side)}</span>${score(r.us, r.them)}</li>`).join('');
   const row = (r, k) => { const from = was ? was.get(r.id) : k; return `<li class="${r.me ? 'me' : ''}${from == null ? ' new' : ''}" style="--d:${from == null ? 0 : from - k}"><b class="rk">${r.n}</b>${chip(r.side)}<span class="nm"><span data-fit="whole">${name(r.side)}</span>${r.me ? hkDelta(v.moved) : ''}</span><b class="pts">${r.pts}</b></li>`; };
   const tie = r => `<li class="${r.now ? 'me' : ''}">${r.two ? `<span class="nm h" data-fit="whole">${name(r.two[0])}</span>${score(r.us, r.them)}<span class="nm" data-fit="whole">${name(r.two[1])}</span>` : `${r.res ? tile(r.res) : '<i class="hx-k"></i>'}<span class="lb">${esc(r.lbl)}</span><span class="nm" data-fit="whole">${name(r.side)}</span>${r.res ? score(r.us, r.them) : '<b class="sc">–</b>'}`}</li>`;

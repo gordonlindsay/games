@@ -40145,11 +40145,6 @@ function navMove(seat, dx, dy) {                           // the nearest candid
     if (next) { const to = next.find(b => cams.includes(b) && b.getAttribute('aria-pressed') === 'true') || next[0]; setFocus(to); return to; }
     if (at >= 0) return focusEl;
   }
-  if (layer.id === 'm-break' && dy && halfSheetOpen()) {
-    const to = dy > 0 && focusEl.id === 'br-back' ? $('br-q0') :
-      dy < 0 && focusEl.id === 'br-q0' ? $('br-back') : null;
-    if (to && cands.includes(to)) { setFocus(to); return to; }
-  }
   if (layer.id === 'm-break' && dy) {
     const to = dy < 0 && focusEl.id === 'br-go' ? $('br-replay') :
       dy > 0 && (focusEl.id === 'br-replay' || focusEl.id?.startsWith('br-reel-')) ? $('br-go') : null;
@@ -40171,6 +40166,7 @@ function navMove(seat, dx, dy) {                           // the nearest candid
   let best = layer.id === 's-setup' || layer.id === 's-profile' ? profileNav(cands, focusEl, dx, dy) : navNearest(skip ? cands.filter(el => !skip(el)) : cands, focusEl, dx, dy);   // the profile's screens: the nearest that way, or anywhere on that side (src/profile.js)
   if (dy < 0 && !dx && layer.id === 's-coach-close' && focusEl.id === 'hy-go') best = navOver(cands, focusEl, dy) || best;   // the close season: Up from the wide Start Season is what is right over it (a club's Market and Contracts), never past it to the academy
   if (dy && !dx && layer.id === 's-hub') best = navOver(cands, focusEl, dy) || best || navPast(cands, focusEl, dy);   // a championship: from Back, in the corner, Down is Play Match under it. It was past 60 degrees, so the ring went on to Start Fresh (the review of 26 Dec 2026)
+  if (dy && !dx && layer.id === 'm-interview') best = navOver(cands, focusEl, dy) || best;   // an interview: from No Comment, in the corner, Down is the first answer under it, never the second (over 60 degrees off, on the short phones)
   if (!best && dy && !dx) best = navOver(skip ? cands.filter(el => !skip(el)) : cands, focusEl, dy);   // Up and Down never stop short of what is right there but over 60 degrees off, on any screen: the wide Play under the sheet's cards, Cancel under Make Room's last row, a Back in the corner over a wide list (26 Dec 2026)
   if (best && typeof best.closest === 'function' && best.getAttribute('role') === 'tab') {   // into a tablist from outside it (the home's bar): on its chosen tab, as Tab lands, never the nearest one
     const list = best.closest('[role="tablist"]'), sel = list && !list.contains(focusEl) && list.querySelector('[role="tab"][aria-selected="true"]');
@@ -40242,6 +40238,7 @@ function showScreen(id) {
   for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== id;
   if (typeof pickFilterShut === 'function') pickFilterShut();   // the team screen's Filter never outlives it (src/ui-menus.js)
   if (typeof hcTalkShut === 'function') hcTalkShut();       // nor a team talk what it was over (src/ui-coach-talk.js)
+  if (typeof hcIvShut === 'function') hcIvShut();           // nor an interview the result it is about (src/ui-coach-interview.js)
   setFocus(null);
   if (id === 's-teams') fitNames();
   if (id === 's-cup' && typeof cupFit === 'function') cupFit($('s-cup'));   // the cup hub's long names, once it has a size (src/ui-cups.js)
@@ -40966,52 +40963,6 @@ function halfTalk(move) {
     T_('Gold carrier · Solid line shows the run.')];
 }
 
-// Interview text is in-game dialogue. Only use facts this match recorded.
-// Never attribute a line to a named real player.
-function halfQuestions(d) {
-  const [a,b] = M.score, [u,v] = M.tries, { tk, conv } = M.stats;
-  const [h,k] = d.halfScore || [0,0], result = Math.sign(a-b), was = Math.sign(h-k);
-  const score = a+'–'+b, gap = Math.abs(h-k);
-  const opening = !d.halfScore ? T_('We finished {0}.', score) :
-    was > 0 ? T_('We were ahead by {0} at the break.', gap) : was < 0 ? T_('We were behind by {0} at the break.', gap) : T_('We were level at the break.');
-  const context = was < 0 && result > 0 ? T_('You came from behind to win {0}. What stands out?', score) :
-    was > 0 && result < 0 ? T_('From a half-time lead to a {0} defeat. Where do you start?', score) :
-    result === 0 ? T_('All square at {0}. What might have tipped it?', score) :
-    result > 0 ? T_('A {0} win. What do you take from it?', score) : T_('A {0} defeat. What will you look at first?', score);
-  const verdict = u === v ? (u===0 ? T_('Neither side scored a try.') : TN_(u, 'We both scored {0} try.', 'We both scored {0} tries.')) :
-    TN_(u, 'We scored {0} try and conceded {1}.', 'We scored {0} tries and conceded {1}.', v);
-  const answer = u === v && a !== b ? T_('The kicks made the difference.') :
-    result > 0 && u>v ? T_('That edge in tries is worth building on.') :
-    v>u ? T_('I’d start by looking at the tries we conceded.') :
-    T_('I’d look at how we finish when we get close to the line.');
-  const topics = [[T_('Result##interview topic'),context,T_('{0} {1} {2}##three sentences of one answer', opening, verdict, answer)]];
-  const m = tk.made[0], n = tk.att[0], kicks = conv.att[0], extras = conv.made[0];
-  if (n) topics.push([T_('Defence'),T_('You made {0} of {1} tackles. What will you take into training?', m, n),
-    m===n ? T_('We made every tackle we attempted. I’d keep working in pairs so there’s always cover on the inside.') :
-    T_('We missed {0}. I’d work on closing the space first so we don’t have to dive from too far out.', n-m)]);
-  else topics.push([T_('Defence'),T_('No tackle attempts were recorded for your side. What can you judge?'),
-    T_('I’d check how we covered the width of the pitch and whether anyone was left isolated.')]);
-  const chance = d.coach?.miss, pass = d.coach?.pass, pick = d.coach?.pick;
-  if (chance) topics.push([T_('The pass'),T_('At {0}, was there a pass on before contact?', chance.time),
-    T_('Yes. We had support {0} m across before the tackle. An earlier pass might have put that runner in space.', chance.width)]);
-  else if (pick) topics.push([T_('Interception'),T_('What would you change about the interception at {0}?', pick.time),
-    T_('They picked it off {0} m from the passer. I’d hold it a fraction longer and make that defender commit.', pick.distance)]);
-  else if (kicks) topics.push([T_('Kicking'),T_('You kicked {0} of {1} conversions. How much did those kicks matter?', extras, kicks),
-    !extras ? T_('We didn’t add any points from conversions. If there’s room after a break, I’d try to get nearer the posts.') :
-    extras<kicks ? T_('That gave us {0} extra points. If there’s room after a break, I’d try to get nearer the posts.', extras*2) :
-    T_('That gave us {0} extra points. We took every chance we had from the tee after a try.', extras*2)]);
-  else if (pass) topics.push([T_('Width##interview topic, using the width of the pitch'),T_('What did you see in that pass at {0}?', pass.time),
-    T_('We moved it {0} m across the pitch in one pass. I’d like us to look for that width when they bunch up.', pass.width)]);
-  else {
-    const net = Math.round(metresMade(0));
-    topics.push([T_('Carrying'),T_('How do you see the battle for ground?'),
-      net>0 ? T_('We gained {0} m with the ball. I’d look for a straight run before we move it wide.', net) :
-      net<0 ? T_('We lost {0} m with the ball. I’d look for a straight run before we move it wide.', -net) :
-      T_('We made no net ground with the ball. I’d look for a straight run before we move it wide.')]);
-  }
-  return topics;
-}
-
 function halfReview(kind) {
   const d = dayCurrent(), eligible = !!d && halfEligible();
   const on = eligible && kind === 'half' && settings.hints;
@@ -41019,13 +40970,10 @@ function halfReview(kind) {
   $('br-scorecard').hidden = false;
   $('br-sheet').hidden = true;
   $('br-pitch').innerHTML = '';
-  if (eligible) {
-    d.sheet = null;
-    if (kind === 'half') d.halfScore = M.score.slice();
-  }
+  if (eligible) d.sheet = null;
   const w = d?.coach;
-  more.hidden = !(eligible && (kind === 'full' || (on && (w?.miss || w?.pick || w?.pass || w?.carry))));
-  more.textContent = kind === 'half' ? T_('Coach’s Board') : T_('Interview##after the match');
+  more.hidden = !(on && (w?.miss || w?.pick || w?.pass || w?.carry));   // half time alone: full time's Interview went (the owner, 26 Dec 2026: "the current interview button shows Q&A but with no real point to it"). The press ask over a result in Manage now (src/ui-coach-interview.js)
+  more.textContent = T_('Coach’s Board');
   el.hidden = !on;
   $('m-break').classList.toggle('has-analysis',on);
   if (!on) { el.innerHTML = ''; return; }
@@ -41058,17 +41006,6 @@ function halfShowMove(page) {
   $('br-board-tools').hidden = !animate && page.moves.length < 2;
 }
 
-function halfAsk(page,index) {
-  page.topics.forEach(([label],i) => {
-    const q = $('br-q'+i);
-    q.textContent = label;
-    q.setAttribute('aria-pressed',String(i===index));
-    q.setAttribute('aria-label',T_('{0}. {1}##an interview topic, then its question', label, page.topics[i][1]));
-  });
-  $('br-question').textContent = page.topics[index][1];
-  $('br-reply').textContent = page.topics[index][2];
-}
-
 function halfCloseSheet() {
   if (!halfSheetOpen()) return;
   const d = dayCurrent(), { pad, scroll } = d.sheet;
@@ -41084,22 +41021,12 @@ function halfCloseSheet() {
 $('br-more').addEventListener('click', () => {
   const d = dayCurrent();
   if (!d || d.sheet || M.phase !== 'break' || $('m-break').hidden || $('br-more').hidden || dayWatching()) return;
-  const board = breakKind === 'half', w = d.coach;
-  const page = { pad:!!focusEl, scroll:$('m-break').scrollTop };
-  if (board) {
-    page.moves = [w?.miss,w?.pick,w?.pass,w?.carry].filter(Boolean);
-    if (!page.moves.length) return;
-    page.at = 0;
-    halfShowMove(page);
-  } else {
-    page.topics = halfQuestions(d);
-    halfAsk(page,0);
-  }
+  const w = d.coach, page = { pad:!!focusEl, scroll:$('m-break').scrollTop, at:0, moves:[w?.miss,w?.pick,w?.pass,w?.carry].filter(Boolean) };
+  if (!page.moves.length) return;
+  halfShowMove(page);
   d.sheet = page;
-  $('br-heading').textContent = board ? T_('Coach’s Board') : T_('Pitchside interview');
-  $('br-period').textContent = (board?T_('Half time'):T_('Full time'))+' · '+M.score[0]+'–'+M.score[1];
-  $('br-board').hidden = !board;
-  $('br-interview').hidden = board;
+  $('br-heading').textContent = T_('Coach’s Board');
+  $('br-period').textContent = T_('Half time')+' · '+M.score[0]+'–'+M.score[1];
   $('br-scorecard').hidden = true;
   $('br-sheet').hidden = false;
   $('m-break').scrollTop = 0;
@@ -41112,10 +41039,6 @@ for (const id of ['br-next','br-again']) $(id).addEventListener('click',()=>{
   if (!page?.moves) return;
   if (id === 'br-next') page.at = (page.at+1)%page.moves.length;
   halfShowMove(page);
-});
-for (const i of [0,1,2]) $('br-q'+i).addEventListener('click',()=>{
-  const page = dayCurrent()?.sheet;
-  if (page?.topics) halfAsk(page,i);
 });
 $('br-sheet').addEventListener('keydown', e=>{
   if (e.code !== 'Tab' || !halfSheetOpen()) return;
@@ -51678,8 +51601,9 @@ function hcAfterMatch() {
   if (hcLast && (!hcLast.sim || hcLast.left) && hcJob()) { hcResultShow(); return; }
   if (hcJob()) hcHome(); else goHome();
 }
-/* The result on the screen; after a match worth talking about, the Full-Time Talk's pop-up over it (src/ui-coach-talk.js). */
-function hcResultShow() { hkResultAt = performance.now(); renderHcResult(); careerShow('s-coach-result'); hcTalkFull(); }
+/* The result on the screen; after a match worth talking about, the Full-Time Talk's pop-up over it (src/ui-coach-talk.js), and with no talk the interview's, when one is due
+   (src/ui-coach-interview.js). */
+function hcResultShow() { hkResultAt = performance.now(); renderHcResult(); careerShow('s-coach-result'); if (!hcTalkFull()) hcIvOpen(); }
 function renderHcResult() {
   const r = hcLast, fx = r.sides ? { me:r.sides[0], opp:r.sides[1] } : hkFix || {}, won = r.us > r.them, lost = r.us < r.them, settled = !won && !lost && r.by;   // a knockout simmed level: through or out on tries or the toss
   $('hr-eyebrow').textContent = (r.kind === 'club' ? r.league : T_(HC_WINDOWS[r.kind] || HC_WINDOWS.champ)) + ' · ' + r.label;   // a club's: its league
@@ -51688,10 +51612,11 @@ function renderHcResult() {
   const side = (t, name) => `<span class="fx-team">${t ? jersey(t) : ''}<span data-fit="wrap">${esc(t ? sideName(t) : name)}</span></span>`;
   $('hr-score').innerHTML = `<div class="fixture hr-fix">${side(fx.me, '')}<span class="hr-sc">${r.us} – ${r.them}</span>${side(fx.opp, r.opp).replace('class="fx-team"', 'class="fx-team r"')}</div>`;
   const how = settled && hcJob() && hcJob().cup && typeof cupVerdict === 'function' ? cupVerdict(hcJob().cup, r.round).text : '';   // Through to the Semi-Finals on Tries, Out on the Toss
-  const lines = [r.pom, ...(r.news || [])].filter(Boolean).slice(0, 1 + HC_NEWS - (how ? 1 : 0) - (r.left ? 1 : 0) - (r.week ? 1 : 0)), day = r.day && hcJob() ? clubDaySay(hcJob(), r.day) : '';
+  const said = r.said ? `<p class="hr-line hr-said${r.said.good ? '' : ' bad'}"><span data-fit="wrap">${esc(r.said.text)}</span></p>` : '';   // what you told the press after an earlier game, come back with this one (src/coach-interview.js): in the place of a line of news
+  const lines = [r.pom, ...(r.news || [])].filter(Boolean).slice(0, Math.max(0, 1 + HC_NEWS - (how ? 1 : 0) - (r.left ? 1 : 0) - (r.week ? 1 : 0) - (said ? 1 : 0))), day = r.day && hcJob() ? clubDaySay(hcJob(), r.day) : '';
   $('hr-day').innerHTML = day; $('hr-day').hidden = !day;   // a club's home day, beside Won or Lost: under the news it took the place of a knock, or a line the smallest phones have not got
   const pomMan = r.pomId && hcJob() ? hcMan(hcJob(), r.pomId) : null;   // your man: his sheet opens from the line
-  $('hr-news').innerHTML = (r.left ? `<p class="hr-line hr-left">${T_('Finished without you')}</p>` : '') + (how ? `<p class="hr-line">${esc(how)}</p>` : '') + lines.map((l, i) => (i === 0 && r.pom && pomMan ? `<button class="hr-pom hr-player" data-player="${pomMan.id}">${esc(pressSay(l))}</button>` : `<p class="${i === 0 && r.pom ? 'hr-pom' : 'hr-line'}">${esc(pressSay(l))}</p>`)).join('')
+  $('hr-news').innerHTML = (r.left ? `<p class="hr-line hr-left">${T_('Finished without you')}</p>` : '') + (how ? `<p class="hr-line">${esc(how)}</p>` : '') + said + lines.map((l, i) => (i === 0 && r.pom && pomMan ? `<button class="hr-pom hr-player" data-player="${pomMan.id}">${esc(pressSay(l))}</button>` : `<p class="${i === 0 && r.pom ? 'hr-pom' : 'hr-line'}">${esc(pressSay(l))}</p>`)).join('')
     + (r.week ? `<p class="hr-line hr-week">${esc(T_('Club Game: {0}', r.week))}</p>` : '');   // both jobs: this Test week's club game, played by itself (Club 3)
   for (const b of $('hr-news').querySelectorAll ? $('hr-news').querySelectorAll('[data-player]') : []) b.addEventListener('click', e => { if (!careerTapEarly(e, hkResultAt)) hcManOpen(+b.dataset.player, { to:'result' }); });
   careerFit($('s-coach-result'));
@@ -52407,14 +52332,128 @@ if (window.addEventListener) window.addEventListener('resize', () => { if (tkUp)
 $('m-talk').hidden = true;                             // closed until asked for (the tools' stand-in elements start open)
 DEFAULT_FOCUS['m-talk'] = () => $('tk-body').querySelector('.btn') || $('tk-side');
 /* =========================================================
-   An interview's pop-up (#m-interview; the owner, 26 Dec 2026), over a result. The rules, the questions and what an answer does: src/coach-interview.js.
-   To be built: this is its place.
+   An interview's pop-up (#m-interview; the owner, 26 Dec 2026: "every so often with questions to the media", "have an image or a few different ones for
+   media, journos, bloggers etc"), over a result with no team talk on it (hcResultShow, src/ui-coach.js). Which question and when, what an answer does and
+   every word but the frame's: src/coach-interview.js, which this asks (hcIvNow) and tells (hcIvPick, hcIvPass).
+   Two steps on one card, as a team talk has (src/ui-coach-talk.js): the question, with three answers, what each does, and No Comment; then the headline it
+   made, a line, what it did, and Continue.
+   - The owner was shown two layouts and has not picked. This is A, the big picture. ivInside alone draws the inside of the card, so B takes its place there
+     and in the one block at the end of styles.css, with nothing else here to change.
+   - Held as the talk is: every button of a step for a moment from when it comes up (careerTapEarly). A press begun before it came up never counts either,
+     however late it is lifted: a finger already on its way to the result's Next, or a second one left on the glass. Nor does Enter pressed twice, or held.
+   - What is under it takes no press and no Tab. On the headline Escape, a controller's B and Android's Back are Continue. On the question they do nothing,
+     as on a talk: No Comment is an answer too.
+   - It comes up with the result and goes with it (showScreen, src/ui-match.js), with nothing to wait for, so it is never seen over another screen.
    ========================================================= */
-let ivUp = null, ivAt = -Infinity;                     // the interview that is up: { q, step ('ask' or 'said'), said }; when its step came up (its buttons are held a moment, careerTapEarly)
-/* The interview waiting on the result just shown, put up over it. False with none. */
-function hcIvOpen() { return false; }
-function hcIvShut() { if (!ivUp) return false; ivUp = null; $('m-interview').hidden = true; return true; }
+let ivUp = null, ivAt = -Infinity, ivPic = null;       // the interview that is up: { q, step ('ask' or 'said'), said, res }; when its step came up; the photo, one picture for both steps, so it never blinks between them
+/* The interview waiting on the result just shown, put up over it. False with none, and on a match finished without you, which nobody saw. */
+function hcIvOpen() {
+  hcIvShut();
+  const r = hcLast, q = r && !r.left ? hcIvNow() : null; if (!q) return false;
+  ivUp = { q, step:'ask', said:null, res:$('hr-title').textContent + ' ' + r.us + '–' + r.them };   // Won 24–17, in the result's own word, which it covers
+  ivPhoto(q.face); ivStep('ask');
+  return true;
+}
+/* Its face. One that never comes leaves its place dark: the name on it, the question and the answers say it all. */
+function ivPhoto(face) {
+  const src = `assets/media/${face}.jpg`; if (typeof Image === 'undefined' || (ivPic && ivPic.dataset.src === src)) return;
+  const im = ivPic = new Image(); im.alt = ''; im.dataset.src = src;
+  im.addEventListener('error', () => { im.hidden = true; if (ivPic === im) ivPic = null; }, { once:true });   // asked for afresh the next time
+  im.src = src;
+}
+/* The card with a new step on it, the ring (a controller's) or the keyboard's focus on its first button. */
+function ivStep(step) {
+  const s = $('m-interview'); ivUp.step = step;
+  ivDraw(); if (s.hidden) s.hidden = false; else tapUp(s);   // a new step on a card already up is new under the finger too: the screens' one hold marks a card only as it comes up (src/career-life.js)
+  $('s-coach-result').inert = true; ivAt = performance.now();
+  ivFit(); ivSay();
+  const b = DEFAULT_FOCUS['m-interview']();
+  if (focusEl) setFocus(b); else if (lastPress === 'key' && b && b.focus) b.focus();
+}
+/* The inside of the card, both steps, and the only place it is drawn (layout A). Another layout keeps these and no more: .iv-pic, where the photo goes; data-iv, an
+   answer, with .iv-say, its words, and .cr-chips, what it does; #iv-no and #iv-go; and for its words to fit the phone (ivFit) .iv-q, the question, data-fit, words made
+   smaller to stay on their line, and .iv-fit, a box its words must stay inside. */
+function ivInside(W) {
+  const say = t => careerWbr(esc(t)), q = W.q, S = W.said;
+  const chips = c => `<span class="cr-chips">${c.map(([k, t]) => `<span class="cr-chip" style="--k:${CQ_COL[k] || CQ_COL.plain}">${say(t)}</span>`).join('')}</span>`;
+  const who = `<div class="iv-face"><span class="iv-pic"></span><p class="iv-who"><b data-fit>${say(q.who)}</b> <span>${say(q.note)}</span></p></div>`;
+  if (W.step === 'ask') return who + `<div class="iv-ask iv-fit"><p class="eyebrow" data-fit>${esc(T_('After the Match') + ' · ' + W.res)}</p><h2 class="iv-q" data-fit>${say(q.q)}</h2>
+    <div class="iv-ans iv-fit">${q.opts.map((o, i) => `<button class="btn" type="button" data-iv="${i}"><span class="iv-say">${say(o.say)}</span>${chips(o.chips)}</button>`).join('')}</div><button class="btn" id="iv-no" type="button">${T_('No Comment')}</button></div>`;
+  return who + `<div class="iv-out"><div class="iv-news iv-fit"><p class="eyebrow" data-fit>${say(S.over)}</p><h2 class="iv-head" data-fit>${say(S.head)}</h2><p>${say(S.line)}</p>${chips(S.chips)}</div><button class="btn primary" id="iv-go" type="button" data-back>${T_('Continue')}</button></div>`;
+}
+function ivDraw() {
+  const c = $('iv'), W = ivUp; c.innerHTML = ivInside(W);
+  const on = (sel, f) => { for (const b of c.querySelectorAll(sel)) b.addEventListener('click', e => { if (!ivEarly(e)) f(b); }); };
+  on('[data-iv]', b => ivPick(+b.dataset.iv)); on('#iv-no', () => { hcIvPass(); ivDone(); }); on('#iv-go', () => ivDone());
+  for (const p of c.querySelectorAll('.iv-pic')) if (ivPic) p.append(ivPic);
+}
+/* The step read out: a screen reader says what changes in a place that is already on the screen, so a frame after it comes up. */
+function ivSay() {
+  const W = ivUp, step = W.step, e = $('iv-live'); e.textContent = '';
+  requestAnimationFrame(() => { if (ivUp === W && W.step === step) e.textContent = (step === 'ask' ? [W.q.who, W.q.q] : [W.said.over, W.said.head, W.said.line]).join('. '); });
+}
+/* A press not meant for it: see the head of this file. The keyboard's Enter is a browser's own click (isTrusted) with no finger in it; a tool's click() is neither, and is never held. */
+function ivEarly(e) {
+  if (careerTapEarly(e, ivAt)) return true;
+  if (typeof navPressing !== 'undefined' && navPressing) return false;
+  return (careerTapN === careerClicks && careerDownAt <= ivAt) || (!!e.isTrusted && performance.now() - ivAt < CAREER_PICK_HOLD);
+}
+/* The words sized to the phone (styles.css has each step). A question a little too long for two lines goes a little smaller to be on two (--iv-two), and words too wide for their
+   line smaller to stay on it (careerFit). Where they still run to more lines than there is room for, all of them go a step smaller together (--iv-k), so that the three answers
+   stay alike, and only then is what the answers do set closer (.close, in another language: English never needs it). Last, an answer on three lines has more of its button, with
+   what it does on two lines instead (.more), if that leaves it fewer. */
+const IV_STEPS = [[1], [0.95], [0.9], [0.85], [0.9, 1], [0.85, 1], [0.8, 1], [0.75, 1], [0.7, 1], [0.65, 1]], IV_TWO = [1, 0.96, 0.92, 0.88, 0.85, 1];   // IV_TWO: the last, back as it was
+function ivFit() {
+  const c = $('iv'), all = sel => [...c.querySelectorAll(sel)], boxes = all('.iv-fit'), says = all('.iv-say'), qs = all('.iv-q');
+  const wide = e => e.scrollWidth > e.clientWidth + 1, over = () => says.some(wide) || boxes.some(b => wide(b) || b.scrollHeight > b.clientHeight + 1);
+  const more = (s, on) => { const b = s.closest('[data-iv]'); b.classList.toggle('more', on); for (const chip of b.querySelectorAll('.cr-chip')) ivChip(chip); };
+  for (const s of says) more(s, false);
+  for (const [k, close] of IV_STEPS) {
+    c.style.setProperty('--iv-k', String(k)); c.classList.toggle('close', !!close);
+    for (const q of qs) { q.style.fontSize = ''; for (const two of IV_TWO) { q.style.setProperty('--iv-two', String(two)); if (ivLines(q).length < 3) break; } }
+    for (const chip of all('.cr-chip')) ivChip(chip);
+    careerFit(c); if (!over()) break;
+  }
+  for (const s of says) { const n = ivLines(s).length; if (n > 2) { more(s, true); if (over() || ivLines(s).length >= n) more(s, false); } }
+}
+/* The lines an element's words are on, each as wide as it is: one line may be several pieces (Japanese, careerWbr). */
+function ivLines(e) {
+  const r = document.createRange(), L = new Map(); r.selectNodeContents(e);
+  for (const q of r.getClientRects()) { const y = Math.round(q.top), at = L.get(y) || [q.left, q.right]; L.set(y, [Math.min(at[0], q.left), Math.max(at[1], q.right)]); }
+  return [...L.values()].map(([a, b]) => b - a);
+}
+/* What an answer does, too long for its line, goes on two with its box drawn in round them: left alone it would stand as wide as the room there was. */
+function ivChip(chip) {
+  chip.style.width = ''; const lines = ivLines(chip), box = chip.getBoundingClientRect().width;
+  if (lines.length > 1 && box > 0) chip.style.width = Math.ceil(Math.max(...lines)) + 1 + box - chip.clientWidth + 2*parseFloat(getComputedStyle(chip).paddingLeft) + 'px';
+}
+/* An answer given: what it did, on the same card. One the rules no longer take (never left on a question with no way off it): on to the result. */
+function ivPick(i) {
+  if (!ivUp || ivUp.step !== 'ask') return false;
+  const said = hcIvPick(i); if (!said) return ivDone();
+  ivUp.said = said; menuSound('press'); ivStep('said');
+  return true;
+}
+/* Put away, by whatever it was over going, or after Continue or No Comment (ivDone: then the result's Next lights up for a controller or the keyboard). */
+function hcIvShut() {
+  if (!ivUp) return false;
+  ivUp = null; $('m-interview').hidden = true; $('s-coach-result').inert = false;
+  return true;
+}
+function ivDone() {
+  if (!hcIvShut()) return false;
+  const next = $('hr-go'); if (focusEl) setFocus(next); else if (lastPress === 'key' && next.focus) next.focus();
+  return true;
+}
+$('m-interview').addEventListener('keydown', e => { if (e.repeat && (e.key === 'Enter' || e.key === ' ') && e.preventDefault) e.preventDefault(); });   // a key held down is one press, as on Squad
+window.addEventListener('keydown', e => {              // Escape, as the talk has it: menus leave it to each card for one player
+  if (e.key !== 'Escape' || e.defaultPrevented || e.repeat || !ivUp || ivUp.step !== 'said' || (typeof navLayer === 'function' && navLayer() !== $('m-interview'))) return;
+  if (e.preventDefault) e.preventDefault();
+  ivDone();
+});
+if (window.addEventListener) window.addEventListener('resize', () => { if (ivUp) ivFit(); });
 $('m-interview').hidden = true;                        // closed until asked for (the tools' stand-in elements start open)
+DEFAULT_FOCUS['m-interview'] = () => [...$('iv').querySelectorAll('.btn')][0] || null;
 /* =========================================================
    Head Coach's Watch screen (s-coach-watch; Stage 5, the owner's decisions of 21 Dec 2026; the rules in src/coach-watch.js). You look down
    on the whole pitch from the stand: the fourteen as numbered dots in their kit colours (the game's own pitch, no flags or crests), the
@@ -54767,7 +54806,7 @@ DEFAULT_FOCUS['s-club-ask'] = () => $('s-club-ask').querySelector('[data-o]');
      Nothing here draws on the game's chance or moves a job, so the season is Instant's, one by one, to the byte (tools/season-run.mjs).
    - A result is up for HX.normal seconds, HX.fast with Faster pressed (kept till Slower, through a dilemma and into the next run), and
      HX.more longer where it matters (hxMatter): into or out of the places that go up or down, top of the table, a trophy, a knockout, the
-     transfer window opening.
+     transfer window opening, what you told the press come back (told: src/coach-interview.js).
    - Pause holds it till Carry On. So do Escape, a controller's B and Android's Back (Pause is the page's data-back), the app hidden, the
      focus lost, the phone turned upright (pause, src/ui-menus.js) and a card come up over it. Only Stop Here leaves the page, for the hub.
    - It stops where the skip stops, on that screen itself (hxOver): a dilemma, whose answer carries it on; the nation's Squad Day; a window's
@@ -54808,7 +54847,11 @@ function hxStep() {
   return true;
 }
 /* Its words sized, once it is up. */
-function hxFit() { const v = hxRun.v; careerFit($('s-coach-run')); hxSay($('hx-where'), v.where); hxSay($('hx-matter'), v.matter); hxWords(); }
+function hxFit() {
+  const v = hxRun.v; careerFit($('s-coach-run'));
+  for (const t of $('hx-main').querySelectorAll('.hx-told')) t.parentNode.classList.toggle('long', careerLines(t) > 1);   // what you told the press on two lines: the place, or the news, under it gives way (styles.css)
+  hxSay($('hx-where'), v.where); hxSay($('hx-matter'), v.matter); hxWords();
+}
 /* Something said the longest way that fits its place (ways: the longest first): a small phone has no room for the ground's size, or a long name and Home. */
 function hxSay(e, ways) {
   if (e) for (const t of ways) { if (e.textContent !== t) e.textContent = t; careerFit(e.parentNode || e); if (!fitOver(e)) return; }
@@ -54866,7 +54909,7 @@ if (typeof window !== 'undefined' && window.addEventListener) window.addEventLis
 
 /* ---------- what a result shows ---------- */
 /* c: its card (hcLast's shape), the game in the book. Everything the page says of it, in plain parts: { res (w, d, l), word, eyebrow, title, where, sides:[{ side, pts, lo }],
-   matter, news, past (your results before it, the latest first: { res, lbl, side, us, them }), T (the panel beside it: hxLeague, hxWindow), moved, next, say, more }.
+   told, matter, news, past (your results before it, the latest first: { res, lbl, side, us, them }), T (the panel beside it: hxLeague, hxWindow), moved, next, say, more }.
    where, matter and next are each the ways to say it, the longest first (hxSay); matter: none where nothing does. */
 function hxView(X, c, holds) {
   const club = c.kind === 'club', hc = club ? clubJob : headCoach, key = club ? 'club' : 'nation', won = c.us > c.them, lost = c.us < c.them;
@@ -54875,13 +54918,13 @@ function hxView(X, c, holds) {
   const word = won ? T_('Won') : lost ? T_('Lost') : c.by ? (c.res > 0 ? T_('Through##qualified') : T_('Out##eliminated')) : T_('Drawn');   // as its own card has it (renderHcResult)
   const day = c.day && clubMoneyBand(hc) === 'full' ? c.day : null, tickets = day && T_('Tickets') + ' ' + clubMoneySigned(day.gate), crowd = day && T_('Home Crowd {0}', langNum(day.crowd)), at = c.home ? T_('Home##match') : T_('Away##match');
   const place = club ? hxMatter(hc, T, was) : hxNatMatter(hc, T, was), window1 = opens ? T_('The transfer window is open') : '', matter = [...new Set([[place, window1].filter(Boolean).join(' · '), window1])].filter(Boolean);   // with room for one, the window: the table shows the other
-  const news = [...(c.news || []), c.pom].filter(Boolean).map(l => pressSay(l))[0] || '', [me, opp] = c.sides;
+  const news = [...(c.news || []), c.pom].filter(Boolean).map(l => pressSay(l))[0] || '', [me, opp] = c.sides, told = c.said ? c.said.text : '';   // told: what you said to the press, come back with this result (src/coach-interview.js)
   const next = hxNext(X, opens), side = (t, pts, lo) => ({ side:t, pts, lo }), upDown = moved > 0 ? T_('Up {0}', moved) : moved < 0 ? T_('Down {0}', -moved) : '';
   X.at[key] = T.place; if (club) X.mid = clubWindow(hc) === 'mid';
   return { res:c.res > 0 ? 'w' : c.res < 0 ? 'l' : 'd', word, eyebrow:club ? clubLeague(hc) + ' · ' + T_('Season {0}', hc.year) : hcEyebrow(hc), title:c.label,
     where:day ? [[at, T_('Crowd {0} of {1}##who came, and what the ground holds', langNum(day.crowd), langNum(holds)), tickets].join(' · '), crowd + ' · ' + tickets, crowd, at] : [at],
-    sides:[side(me, c.us, lost), side(opp, c.them, won)], matter, news, past:T.past, T, moved, next, more:!!matter.length || !!T.ko,
-    say:[c.label, word, `${sideName(me)} ${c.us}, ${sideName(opp)} ${c.them}`, T.head || (T.place ? ordinal(T.place) + (upDown ? ', ' + upDown : '') : ''), matter[0]].filter(Boolean).join('. ') + '.' };
+    sides:[side(me, c.us, lost), side(opp, c.them, won)], told, matter, news, past:T.past, T, moved, next, more:!!told || !!matter.length || !!T.ko,
+    say:[c.label, word, `${sideName(me)} ${c.us}, ${sideName(opp)} ${c.them}`, T.head || (T.place ? ordinal(T.place) + (upDown ? ', ' + upDown : '') : ''), told.replace(/\.$/, ''), matter[0]].filter(Boolean).join('. ') + '.' };
 }
 /* The rows of a table to show: HX.rows of them round yours, two over it where there are. */
 const hxRows = all => { const at = clamp(all.findIndex(r => r.me) - 2, 0, Math.max(0, all.length - HX.rows)); return all.map((r, k) => ({ ...r, n:k + 1 })).slice(at, at + HX.rows); };
@@ -54963,7 +55006,7 @@ function hxMiddle(v, was) {
   const W = { w:[T_('W##won'), T_('Won')], d:[T_('D##drawn'), T_('Drawn')], l:[T_('L##lost'), T_('Lost')] }, T = v.T, tile = r => `<i class="hx-k ${r}" role="img" aria-label="${W[r][1]}">${W[r][0]}</i>`;
   const name = t => esc(listName(t)), chip = t => `<span class="hx-chip" style="--k:${HEX.test(t.kit) ? t.kit : '#888888'}"></span>`, score = (a, b) => `<b class="sc">${a} – ${b}</b>`;
   const card = `<div class="hx-card ${v.res}"><p class="hx-won"><b>${v.word}</b><span id="hx-where" data-fit>${esc(v.where[0])}</span></p>${v.sides.map(s => `<div class="hx-side${s.lo ? ' lo' : ''}">${jersey(s.side)}<span class="nm" data-fit="whole">${name(s.side)}</span><b>${s.pts}</b></div>`).join('')}
-    <div class="hx-news">${v.matter.length ? `<p class="hx-matter" id="hx-matter" data-fit>${esc(v.matter[0])}</p>` : ''}${v.news ? `<p data-fit="wrap">${esc(v.news)}</p>` : ''}</div></div>`;
+    <div class="hx-news">${v.told ? `<p class="hx-matter hx-told" data-fit="wrap">${esc(v.told)}</p>` : ''}${v.matter.length ? `<p class="hx-matter" id="hx-matter" data-fit>${esc(v.matter[0])}</p>` : ''}${v.news && !(v.told && v.matter.length) ? `<p data-fit="wrap">${esc(v.news)}</p>` : ''}</div></div>`;
   const past = v.past.slice(0, HX.past).map(r => `<li>${tile(r.res)}<span class="lb">${esc(r.lbl)}</span><span class="nm" data-fit="whole">${name(r.side)}</span>${score(r.us, r.them)}</li>`).join('');
   const row = (r, k) => { const from = was ? was.get(r.id) : k; return `<li class="${r.me ? 'me' : ''}${from == null ? ' new' : ''}" style="--d:${from == null ? 0 : from - k}"><b class="rk">${r.n}</b>${chip(r.side)}<span class="nm"><span data-fit="whole">${name(r.side)}</span>${r.me ? hkDelta(v.moved) : ''}</span><b class="pts">${r.pts}</b></li>`; };
   const tie = r => `<li class="${r.now ? 'me' : ''}">${r.two ? `<span class="nm h" data-fit="whole">${name(r.two[0])}</span>${score(r.us, r.them)}<span class="nm" data-fit="whole">${name(r.two[1])}</span>` : `${r.res ? tile(r.res) : '<i class="hx-k"></i>'}<span class="lb">${esc(r.lbl)}</span><span class="nm" data-fit="whole">${name(r.side)}</span>${r.res ? score(r.us, r.them) : '<b class="sc">–</b>'}`}</li>`;
