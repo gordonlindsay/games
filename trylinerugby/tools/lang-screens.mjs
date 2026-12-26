@@ -890,7 +890,13 @@ function pageScenes(T, H) {
        with the momentum line and the talk said, full time and the result's Full-Time Talk after it; then Kids, which has no Tactics */
     'head-coach-watch': async () => {
       const HC = T.coach, to = mode => { for (let i = 0; i < 4000 && HC.watchState() && HC.watchState().mode !== mode; i++) HC.watchFrame(0.5); };
-      HC.end(); HC.start({ nat:'ENG', cat:'men', seed:4 }); HC.announce(); HC.watchGo(); st().calls = 1; for (let i = 0; i < 4000 && !HC.watchState().call; i++) HC.watchFrame(0.25); await cap('penalty-call', ['s-coach-watch', 'hw-side']); HC.watchCallTap('tap'); HC.watchFinishTap(); st().calls = 0;   // the rest with nothing asked
+      // the calls (26 Dec 2026; src/ui-coach-watch.js): a card of each kind, a try that came from one and full time naming one, in the first match that has it, every other question on the way answered
+      st().calls = 2; if ('standIn' in HC.CALL) HC.CALL.standIn = true;
+      const watched = async (f, name, o = {}) => { for (let seed = 4; seed < 60; seed++) { HC.end(); HC.start({ nat:'ENG', cat:o.cat || 'men', seed }); HC.announce(); HC.watchGo(); for (let i = 0; i < 9000; i++) { const W = HC.watchState(); if (f(W)) { for (let k = 0; k < 40 && W.call; k++) HC.watchFrame(0.05); await cap(name, ['s-coach-watch', o.on || 'hw-side']); return HC.watchState(); } if (W.mode === 'full') break; if (W.mode === 'half') HC.watchSecond(); else if (W.call) HC.watchCallTap(W.call.opts[W.at % W.call.opts.length].id); else HC.watchFrame(0.25); } HC.watchFinishTap(); } throw Error('no match had ' + name); };
+      for (const kind of ['scrum', 'through', 'pen']) { const W = await watched(w => w.call && w.call.q === kind, { scrum:'scrum-call', through:'through-call', pen:'penalty-call' }[kind]); W.call = null; HC.watchFinishTap(); }
+      { const W = await watched(w => { if (!(w.flash > 0 && /hw-fc/.test($('hw-flash').innerHTML))) return false; w.flash = 1e6; $('hw-flash').style.animation = 'none'; $('hw-side').style.visibility = 'hidden'; return true; }, 'try-flash-call', { on:'hw-flash' }); $('hw-side').style.visibility = ''; W.flash = 0.01; HC.watchFrame(0.1); HC.watchFinishTap(); }
+      await watched(w => w.mode === 'full' && w.credit && w.credit.best, 'full-time-call', { cat:'women', on:'hw-go' }); HC.watchFinishTap(); HC.talkShut();
+      if ('standIn' in HC.CALL) HC.CALL.standIn = false; st().calls = 0;   // the rest with nothing asked
       let seed = 5; for (; seed < 60; seed++) {          // a match with a try late in the first half, so one is still to come to flash (a fixed seed lost its try when the match model changed)
         HC.end(); HC.start({ nat:'ENG', cat:'men', seed }); HC.announce(); HC.watchGo(); const late = HC.watchState().m.events.some(e => e.k === 'try' && e.t > 0.38 && e.t < 0.48); HC.watchFinishTap(); if (late) break;
       }

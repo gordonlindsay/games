@@ -52,6 +52,7 @@
   "coach.js",
   "coach-talk.js",
   "coach-watch.js",
+  "coach-calls.js",
   "coach-scout.js",
   "coach-live.js",
   "club-world.js",
