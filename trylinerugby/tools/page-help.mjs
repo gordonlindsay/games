@@ -1,0 +1,331 @@
+// How a page works, behind its ? (src/page-help.js; the owner, 26 Dec 2026, on a line over Staff & Ground: "Remove the subtext here. It can pop up as a hint if needed for the overall page
+// otherwise it's clutter. Remove similar elsewhere and have a ? That a user can press if needed. For a first time user it can pop up as a hint here instead").
+// THE RULE (AGENTS.md): a page says what is: numbers, names, news, what a choice does, and on a button that cannot be pressed why not or when, in a few words. It never says how it works:
+// that is behind the page's ?. So no line on a page of Manage is a sentence, seven words or more, or five or more with a full stop, but where a sentence is the news itself (MAY, below, is
+// the whole list). A new one fails this, with the page, the words and the rule.
+// Headless, seeded:
+//   1. the table (PAGE_HELP) as it is written: a page's name, its one hint and its rows, a word or two and a line each; every phrase marked for the languages, short, with no em dash, no arrow
+//      and no he or she for a player
+//   2. every data-help in index.html and src/ is a page there is, and every page there is has one
+//   3. settings.helped: cleaned as the other lists are, kept in the save, a save from before it opened, emptied with the tutorial's (tutReset)
+//   4. the hint, with the check holding the clock: once a page, a moment after it is up, gone by itself; none with Hints off, over a card or on a page already left, and then it waits
+//   5. every page of Manage, as a club on the full game, on Juniors, on Minis, of your own, warned and in the red, a nation and both jobs have it: THE RULE over every line of it, and its ?
+//      pressed: the page's name and its rows, every row's condition and numbers run
+// and in the browser (TRYLINE_PLAYWRIGHT=1):
+//   6. THE RULE over what is drawn: every moment tools/lang-screens.mjs has of Manage
+//   7. at five phone sizes, two of them with an iPhone's margins, on every page with a ?: the first time, its hint under the ? and pointing at it, whole; the next press puts it away and still
+//      does what it was for; never a second time; the ? itself 44px, its card whole with no scroll, nothing cut and nothing under 11px, and nothing behind it to press
+//   8. what puts a hint away: a press on it (and nothing else pressed), a key, the page left, a turn of the phone, nine seconds; none with Hints off, nor over a card; said once
+//   9. the ? by touch, by the keyboard and with a controller; Close, Escape, a controller's B and Android's Back, each with the focus back on the ?
+//  10. a button that cannot be pressed yet (phOff): dashed, with why on it, pressed by nothing and reached by nobody's ring
+// node tools/page-help.mjs        (SEED 7; SUITE_PART=1/2 every other size, as GitHub shares them out, 6 in the first; HELP_SIZES=568x320 one size; VERBOSE=1 lists every check, SHOTS=dir keeps pictures)
+import fs from 'node:fs';
+import { langs, mine, firstPart } from './langs.mjs';
+import { phrases, scan } from './lang.mjs';
+process.env.SEED ??= '7';
+const { T, fireDoc } = await import('./harness.mjs');
+const C = T.club, H = T.coach, D = T.debug, X = T.teams, here = new URL('../', import.meta.url), file = f => fs.readFileSync(new URL(f, here), 'utf8');
+let failed = 0, passed = 0;
+const ok = (cond, msg) => { if (cond) passed++; else failed++; if (!cond || process.env.VERBOSE) console.log(cond ? 'ok  ' : 'FAIL', msg); };
+const few = (list, n = 6) => (list.length ? `: ${list.length}, ${list.slice(0, n).join(' | ')}` : '');
+const memory = {}, KEY = 'tryline.v1';
+globalThis.localStorage = { getItem:k => memory[k] ?? null, setItem(k, v) { memory[k] = v; }, removeItem(k) { delete memory[k]; } };
+const settings = D.settings(), setAge = v => { T.profile.get().age = v; }; D.CONFIRM.gap = -1; settings.played = 99; settings.kids = false; settings.diff = 1; setAge('adult'); T.store.setTier('full'); T.seasonRun.HX.hand = true;
+
+/* ---------- THE RULE ---------- */
+const RULE = 'a page says what is, never how it works: that goes behind its ? (PAGE_HELP, src/page-help.js), or in a few words on the thing itself (AGENTS.md)';
+/* Where a sentence is the news, or somebody speaking: [the place, by its path on the page, and what it is]. The whole list: a place is added here only where the line says what is. */
+const MAY = [
+  [/^#hr-news\b|\.hx-news\b|^#hx-matter$|^#(hg|cv|hv|cw)-line$|\.hv-press\b|\.hy-news\b|\.mk-said\b|\.sp-said\b|^#hz-note\b/, 'news: a result, the season\'s end, the sack, what was just done'],
+  [/^#hw-/, 'a match being watched'], [/^#hkt?-line$/, 'the target: what it takes to go through'],
+  [/\.hq-why\b|\.hn-(say|lean|rule)\b/, 'a player: their mood, their character, what their shirt and their star ask of them'],
+  [/\.sc-why\b|\.tc-(tip|does)\b/, 'what a scout says of this match, and what the choice just made does'],
+  [/^#cq-/, 'a dilemma'], [/^#tk-/, 'a team talk'], [/^#cc-/, 'The Call, and what Not Yet does'], [/^#mg-(club|nation)\b/, 'the choice of a job, each in a line'],
+  [/\.mk-risk\b|\.mk-pair\b|\.ci-rule\.warn\b/, 'a warning that stands, and what a sale or a release ends'], [/\.mk-off\b|\.hz-at\b/, 'why not, in the place of the button'],
+  [/^#mk-side>p\.mk-left\b/, 'who is left at the shirt'], [/^#wk-tix>p\.lbl\b/, 'the next home game, and what an event raised'],
+];
+/* The words a line has: a side's name is one, and so is a list of players. */
+const plain = t => t.replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&middot;/g, '·').replace(/[\u00a0\s]+/g, ' ').trim();
+const NAMES = (() => { const all = [...X.ALL_TEAMS, ...X.NATIONAL.flat(), ...(C.world().byId ? C.world().byId.values() : [])].flatMap(t => [t.name, X.listName(t), t.name + ' Women']).filter(n => n && n.includes(' ')); return new RegExp(`(?<![\\p{L}])(?:${[...new Set(all)].sort((a, b) => b.length - a.length).map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?![\\p{L}])`, 'gu'); })();
+const count = t => t.replace(NAMES, 'Side').replace(/\p{Lu}[\p{L}’'-]+(?:, \p{Lu}[\p{L}’'-]+)+/gu, 'Names').split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w)).length;
+const sentence = part => { const n = count(part); return n >= 7 || (n >= 5 && /[.!?]$/.test(part)); };
+/* The parts of a line that break THE RULE where it stands. at: its path on the page. */
+const breaks = (at, line) => (MAY.some(([re]) => re.test(at)) ? [] : line.split(' · ').map(p => p.trim()).filter(sentence));
+const broken = new Map(), tell = (page, who, at, words) => { const k = `${page} "${words}"`; if (!broken.has(k)) broken.set(k, { at, who:[] }); if (!broken.get(k).who.includes(who)) broken.get(k).who.push(who); };
+/* Each of them once, with where it was met: the page, the words and the rule. */
+const theRule = (how, more) => { for (const [k, b] of broken) console.log(`FAIL ${k}, at ${b.at}, met by ${b.who[0]}${b.who.length > 1 ? ` and ${b.who.length - 1} more` : ''}: ${RULE}`); ok(!broken.size, `THE RULE, ${how}: ${broken.size ? `${broken.size} lines on the pages of Manage say how something works (above)` : `no line on a page of Manage says how it works (${more})`}`); broken.clear(); };
+
+/* ---------- 1. the table ---------- */
+/* PAGE_HELP as it is written. The game keeps it to itself, so its own lines are read: K_ notes each phrase it is given, and a name of the game's (CLUBW) is only ever wanted inside a row's own
+   functions, which 5 runs for real, by the ? itself. */
+const SRC = file('src/page-help.js'), HTML = file('index.html'), marked = new Set(), early = [];
+const TABLE = (() => {
+  const a = SRC.indexOf('const PAGE_HELP = {'), b = SRC.indexOf('\n};', a); if (a < 0 || b < 0) return null;
+  const any = new Proxy(function () {}, { get:(t, k) => (k === Symbol.iterator ? () => [][Symbol.iterator]() : k === Symbol.toPrimitive ? () => '?' : any), apply:() => any });
+  const scope = new Proxy({}, { has:(t, k) => typeof k === 'string', get:(t, k) => (typeof k !== 'string' ? undefined : k === 'K_' ? p => (marked.add(p), p) : k === 'T_' || k === 'TN_' ? (...p) => { early.push(p.find(q => typeof q === 'string')); return any; } : any) });
+  return new Function('scope', `with (scope) { return ${SRC.slice(a + 'const PAGE_HELP = '.length, b + 2)}; }`)(scope);
+})();
+const IDS = Object.keys(TABLE || {}), bare = s => s.replace(/##.*$/s, ''), letters = s => bare(s).replace(/\{\d\}/g, '10').replace(/\s/g, '').length;
+/* A card has three to five rows. Fewer where the page has fewer rules to tell: [the least, why]. */
+const FEWER = {};
+{
+  ok(IDS.length > 0, `PAGE_HELP read from src/page-help.js: ${IDS.length} pages (${IDS.join(', ')})`);
+  const bad = [], word = (id, what, s, most, stop) => {
+    if (typeof s !== 'string' || !bare(s).trim()) { bad.push(`${id}: no ${what}`); return; }
+    const t = bare(s), say = m => bad.push(`${id}, ${what} "${t}": ${m}`);
+    if (!marked.has(s)) say('not marked for the languages (K_)');
+    if (stop ? letters(s) > most : t.split(' ').length > most) say(stop ? `${letters(s)} letters, ${most} at the most` : `more than ${most} words`);
+    if (stop !== /[.?]$/.test(t)) say(stop ? 'a line ends with a full stop' : 'a label has no full stop');
+    if (/[—–]/.test(t)) say('a dash'); if (/[\u2190-\u21ff\u25b2-\u25c5\u2794-\u27bf\u2b00-\u2bff]|->/.test(t)) say('an arrow');
+    if (/\b(he|she|his|her|hers|him|himself|herself|his\/her)\b/i.test(t)) say('he or she for a player: the name, or they');
+    if (/[<>"]|&[a-z]+;| {2}/.test(t) || t !== t.trim()) say('something a screen cannot show');
+  };
+  for (const [id, P] of Object.entries(TABLE || {})) {
+    word(id, 'name', P.name, 4, false); if (P.hint != null) word(id, 'hint', P.hint, 95, true);
+    const rows = Array.isArray(P.rows) ? P.rows : []; if (rows.length < (FEWER[id] || [3])[0]) bad.push(`${id}: ${rows.length} rows`);
+    for (const [k, line, when, vals] of rows) { word(id, 'row', k, 4, false); word(id, 'line', line, 95, true); if (when != null && typeof when !== 'function') bad.push(`${id}: a condition that is not one`); if (/\{\d\}/.test(String(line)) !== (typeof vals === 'function')) bad.push(`${id}, "${bare(String(line))}": its numbers and the places for them differ`); }
+    const heads = rows.map(r => r[0]); if (new Set(rows.map(r => r[1])).size !== rows.length) bad.push(`${id}: a line twice`); void heads;
+  }
+  ok(!bad.length, `each with a name, a hint and rows: a word or two and a line, 95 letters at the most, marked for the languages, no dash, no arrow, nobody he or she${few(bad)}`);
+  ok(!early.length, `none turned into a language as the game loads (T_ in the table)${few(early)}`);
+  ok(IDS.every(id => typeof TABLE[id].hint === 'string') || IDS.some(id => TABLE[id].hint), 'and hints to show the first time');
+}
+
+/* ---------- 2. every ? is a page there is ---------- */
+const USED = new Map(), use = (id, f) => { if (!USED.has(id)) USED.set(id, new Set()); USED.get(id).add(f); };
+for (const f of ['index.html', ...JSON.parse(file('src/manifest.json')).map(n => 'src/' + n)]) {
+  const s = f === 'index.html' ? HTML : file(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`\\])\/\/[^\n]*/g, '$1');
+  for (const m of s.matchAll(/data-help="([^"$]*)"/g)) use(m[1], f);
+  for (const m of s.matchAll(/(?:\.dataset\.help\s*=(?!=)|setAttribute\('data-help',|\bhelp:)\s*([^;\n]+)/g)) for (const q of m[1].matchAll(/'([a-z][\w-]*)'/g)) if (IDS.includes(q[1]) || !/\bhelp:/.test(m[0])) use(q[1], f);
+}
+{
+  const none = [...USED].filter(([id]) => !IDS.includes(id)).map(([id, f]) => `${id} in ${[...f]}`), lone = IDS.filter(id => !USED.has(id));
+  ok(!none.length, `every data-help is a page there is (${USED.size} of them)${few(none)}`); ok(!lone.length, `and every page there is has its ?${few(lone)}`);
+}
+
+/* ---------- the pages as they are written, read with no browser ---------- */
+/* The harness's stand-in page keeps what the game writes into an element and nothing of index.html's own markup, so each screen's section is read from there, and what has been written into an
+   element since stands in the place of its own words. Each element's last writing is noted (when), so words left over from an earlier drawing of what it is in are not read as today's. */
+const page0 = document.getElementById, kept = new WeakMap(); let writes = 0;
+const $ = id => {
+  const e = page0.call(document, id); if (kept.has(e)) return e;
+  const s = { html:e.innerHTML || null, text:e.innerHTML ? null : e.textContent || null, when:0, hid:e.hidden, hidWhen:0, attr:{} }; kept.set(e, s);
+  Object.defineProperties(e, {
+    innerHTML:{ configurable:true, get:() => s.html ?? '', set(v) { s.html = String(v); s.text = null; s.when = ++writes; } },
+    textContent:{ configurable:true, get:() => s.text ?? (s.html == null ? '' : plain(s.html.replace(/<[^>]*>/g, ' '))), set(v) { s.text = String(v); s.html = null; s.when = ++writes; } },
+    hidden:{ configurable:true, get:() => s.hid, set(v) { s.hid = !!v; s.hidWhen = ++writes; } } });
+  e.setAttribute = (k, v) => { s.attr[k] = String(v); }; e.getAttribute = k => s.attr[k] ?? null;
+  return e;
+};
+document.getElementById = $;
+/* Markup to a tree: { tag, at:{ its attributes }, kids:[nodes and runs of text] }. The game's own markup is regular, so this need not be a browser's. */
+function tree(text) {
+  const top = { tag:'', at:{}, kids:[] }, up = [top], lone = /^(br|hr|img|input|path|circle|ellipse|rect|line|use|polygon|polyline)$/;
+  for (const m of text.matchAll(/<!--[\s\S]*?-->|<(\/?)([a-zA-Z][\w-]*)((?:[^>"]|"[^"]*")*?)(\/?)>|([^<]+)/g)) {
+    if (m[5] != null) { up[up.length - 1].kids.push(m[5]); continue; } if (!m[2]) continue; const tag = m[2].toLowerCase();
+    if (m[1]) { let i = up.length - 1; while (i && up[i].tag !== tag) i--; if (i) up.length = i; continue; }
+    const n = { tag, at:Object.fromEntries([...m[3].matchAll(/([\w-]+)(?:="([^"]*)")?/g)].map(a => [a[1], a[2] ?? ''])), kids:[] }; up[up.length - 1].kids.push(n); if (!m[4] && !lone.test(tag)) up.push(n);
+  }
+  return top;
+}
+const SECTION = Object.fromEntries([...HTML.matchAll(/<section class="screen[^"]*" id="([^"]+)"[\s\S]*?<\/section>/g)].map(m => [m[1], tree(m[0]).kids[0]])), SCREENS = Object.keys(SECTION);
+const CARDS = [...HTML.matchAll(/class="modal[^"]*" id="([^"]+)"/g)].map(m => m[1]), qsa = document.querySelectorAll;
+document.querySelectorAll = sel => (sel === '.screen' ? SCREENS.map($) : sel === '.modal' ? CARDS.map($) : sel === '.screen, .modal' ? [...SCREENS, ...CARDS].map($) : qsa(sel));   // every screen and card of the page, so the one up is the only one up
+for (const m of HTML.matchAll(/<[a-z][^>]*\bid="([^"]+)"[^>]*\shidden(?=[\s>])/g)) $(m[1]).hidden = true;
+const on = () => SCREENS.filter(id => !$(id).hidden), card = () => CARDS.filter(id => !$(id).hidden);
+/* What a screen shows: every line as { at:its path, text } and every ? as { id:its data-help, el:its own id }. A line is an element's own words with those of what stands in them (a coin, a bold
+   word); a block inside it, or a button's second line, is a line of its own. */
+const BLOCK = /^(p|div|li|ul|ol|h1|h2|h3|button|section|table|tr|td|th|tbody|thead|small|label|article|aside|nav)$/, name = k => k.tag + (k.at.class ? '.' + k.at.class.trim().split(/\s+/).filter(c => !/^(on|off|in|out|spent)$/.test(c)).join('.') : '');
+function read(id) {
+  const lines = [], helps = [];
+  const go = (n, path, since) => {
+    let kids = n.kids, hid = 'hidden' in n.at; const own = n.at.id, s = own && kept.get($(own));
+    if (own) { if (since == null || s.hidWhen > since) hid = s.hid; if ((s.html != null || s.text != null) && s.when >= (since ?? 0)) { kids = s.html != null ? tree(s.html).kids : [s.text]; since = s.when; } }
+    if (hid || /\b(sr|hz-sr)\b/.test(n.at.class || '')) return;
+    const help = own && ($(own).dataset.help ?? s.attr['data-help']) || n.at['data-help']; if (help) helps.push({ id:help, el:own });
+    const down = k => (k.at.id ? '#' + k.at.id : path + '>' + name(k));
+    if (!kids.some(k => typeof k === 'string' && plain(k))) { for (const k of kids) if (typeof k !== 'string') go(k, down(k), since); return; }
+    let words = ''; const within = list => { for (const k of list) if (typeof k === 'string') words += k; else if (BLOCK.test(k.tag) || k.at.id || /\bhsub\b/.test(k.at.class || '')) go(k, down(k), since); else if (!('hidden' in k.at)) within(k.kids); };
+    within(kids); if (plain(words)) lines.push({ at:path, text:plain(words) });
+  };
+  go(SECTION[id], '#' + id, null); return { lines, helps };
+}
+
+/* ---------- 3. settings.helped ---------- */
+{
+  const has = () => JSON.stringify(settings.helped), one = IDS[0], two = IDS[1] || 'day';
+  settings.helped = []; X.restore({ settings:{ helped:[one, 7, null, one, { a:1 }, [], 'x'.repeat(400), two, true, ''] } });
+  ok(Array.isArray(settings.helped) && settings.helped.filter(v => v === one).length === 1 && settings.helped.includes(two) && settings.helped.every(v => typeof v === 'string' && v.length < 40), `junk in a save's list is dropped, each page once (${has()})`);
+  settings.helped = []; const odd = []; for (const v of ['works', 5, null, { 0:'works' }, true]) { try { X.restore({ settings:{ helped:v } }); if (has() !== '[]') odd.push(JSON.stringify(v) + ' gave ' + has()); } catch (e) { odd.push(e.message); } } ok(!odd.length, `one that is no list leaves it empty${few(odd)}`);
+  X.restore({ settings:{ helped:Array.from({ length:900 }, (_, i) => 'page' + i) } }); ok(settings.helped.length <= 60 && settings.helped.length < 900, `and one that never ends is cut (${settings.helped.length})`);
+  settings.helped = [one]; X.save(); const kept1 = JSON.parse(memory[KEY]).settings.helped; settings.helped = []; X.restore(JSON.parse(memory[KEY])); ok(JSON.stringify(kept1) === JSON.stringify([one]) && has() === JSON.stringify([one]), 'kept in the save, and read back');
+  settings.helped = []; const old = JSON.parse(memory[KEY]); delete old.settings.helped; X.restore(old); ok(has() === '[]' && !!settings.tut, 'a save from before it opens, with nothing helped yet');
+  settings.helped = [one]; const tut = settings.tut.slice(); D.tutReset(); ok(has() === '[]' && JSON.stringify(JSON.parse(memory[KEY]).settings.helped) === '[]', 'the tutorial asked for again: the hints too, in the save as well'); settings.tut = tut;
+}
+
+/* ---------- the clubs and the nations ---------- */
+/* Each is made by the game's own calls, with nothing here but its own names, so the browser makes the same ones (WORLD, below). club: seed, games played; o: { made } a club of your own. */
+const WORLD = {
+  bottom:seed => { const at = { union:'ENG', county:'SUR' }; return { ...at, seed, id:C.offersAt(C.floorFor(at), seed)[0] }; },
+  club:(seed = 5, games = 3, o = {}) => { D.goHome(); H.set(null); C.job = null; const at = WORLD.bottom(seed); if (o.made) delete at.id; const j = C.start({ ...at, ...o }); C.mode = true; C.Q.n = C.Q.kids = 0; WORLD.games(j, games); return j; },
+  games:(j, n = 99) => { C.mode = true; for (let g = 0; g < n && j.stage === 'tests'; g++) H.sim(); return j; },
+  mid:(seed = 5) => { const j = WORLD.club(seed, 0); while (C.window(j) !== 'mid') H.sim(); j.funds = Math.round(9*C.unit(j)); return j; },   // the halfway window, with money
+  summer:(seed = 5) => { const j = WORLD.club(seed, 0); for (let y = 0; y < 12; y++) { WORLD.games(j); j.board.strikes = 0; C.advance(); if (j.stage === 'sacked') { C.take(j.offers[0]); continue; } if (j.offered) C.callNotYet(); if (C.bids(j).length === 2) break; C.newSeason(); } j.funds = Math.round(9*C.unit(j)); j.last.gate = Math.round(j.last.gate*1.8); if (C.hist(j).news) C.hist(j).news = null; return j; },   // a close season with two bids, money and wages to spare, its paper read
+  nation:(seed = 5, stage = 'tests') => { D.goHome(); C.job = null; C.mode = false; H.set(null); H.start({ nat:'ENG', cat:'men', seed }); for (let g = 0; g < 400 && H.get().stage !== stage; g++) { const h = H.get(); if (h.stage === 'squad') H.announce(H.squadPick(h)); else if (h.stage === 'tests') H.sim(); else if (h.stage === 'done') H.advance(); else H.newYear(); } return H.get(); },
+  both:(seed = 9) => { const j = WORLD.club(seed, 0); for (let s = 1; s <= 2; s++) { WORLD.games(j); j.board.strikes = 0; C.advance(); if (s === 1) C.newSeason(); } j.offered = true; C.hist(j).news = null; C.callTake(); return j; },   // the Call just taken: the one close season for both
+};
+/* The pages that have a ?, by what the owner was shown and the list he gave (26 Dec 2026): [the page, the club or nation it is opened by (WORLD), how it is opened, and what is not so there]. */
+const PAGES = [
+  ['Staff & Ground', 'mid', () => C.worksOpen()], ['Match Day', 'mid', () => C.worksOpen('tix')], ['Money', 'mid', () => C.moneyShow()], ['the board\'s page', 'mid', () => C.infoOpen()], ['Skip Ahead', 'mid', () => { C.hubOpen(); H.skipOpen(); }],
+  ['Transfers', 'mid', () => C.marketOpen()], ['Contracts', 'mid', () => C.dealsOpen('all')], ['Sponsors', 'mid', () => C.sponsorsOpen()], ['History', 'mid', () => C.histOpen(true), { hint:false }],
+  ['Formation', 'mid', () => { H.sheetOpen(); H.sheetView('players'); H.sheetView('formation'); }], ['Scout', 'mid', () => { H.sheetOpen(); H.sheetView('players'); H.sheetView('scout'); }],
+  ['a club\'s close season', 'summer', () => C.hubOpen()], ['a nation\'s Skip Ahead', 'nation', () => { H.hub(); H.skipOpen(); }], ['a nation\'s close season', 'nationClose', () => H.hub()],
+  ['Skills Duel', 'none', () => T.sduel.open(null), { hint:false }],
+];
+WORLD.nationClose = (seed = 5) => WORLD.nation(seed, 'close'); WORLD.none = () => { D.goHome(); C.job = null; C.mode = false; H.set(null); return null; };
+
+/* ---------- 4. the hint, on the check's own clock ---------- */
+{
+  const real = [globalThis.setTimeout, globalThis.clearTimeout]; let now = 0, id = 0, due = [];
+  globalThis.setTimeout = (f, ms = 0) => { due.push({ id:++id, f, at:now + (+ms || 0) }); return id; }; globalThis.clearTimeout = n => { due = due.filter(t => t.id !== n); };
+  const pass = ms => { const end = now + ms; for (;;) { const t = due.filter(q => q.at <= end).sort((a, b) => a.at - b.at || a.id - b.id)[0]; if (!t) break; due = due.filter(q => q !== t); now = t.at; t.f(); } now = end; };
+  const hint = $('ph-hint'), up = () => !hint.hidden, says = () => plain(hint.textContent), S = $('s-club-works'), Q = { dataset:{ help:'works' }, getClientRects:() => [1], getBoundingClientRect:() => ({ left:700, right:744, top:10, bottom:54, width:44, height:44 }) };
+  S.querySelector = q => (q === '[data-help]' ? Q : null); const want = plain(bare(TABLE.works.hint)), visit = () => { C.hubOpen(); pass(2000); C.worksOpen(); };
+  WORLD.club(5); settings.coach = true; settings.helped = []; C.worksOpen(); const got = [up()]; pass(300); got.push(up()); pass(700); got.push(up(), says() === want, settings.helped.includes('works'), JSON.parse(memory[KEY]).settings.helped.includes('works'));
+  ok(got.join() === 'false,false,true,true,true,true', `the first time a page is opened its hint comes up by itself, a moment after the page, and is kept as seen ("${says()}"; ${got})`);
+  pass(8000); const late = up(); pass(3000); ok(late && !up(), 'by itself it goes after nine seconds or so'); visit(); pass(3000); ok(!up(), 'a second visit: no hint');
+  settings.helped = []; settings.coach = false; visit(); pass(3000); const off = [up(), settings.helped.length]; settings.coach = true; visit(); pass(1000); ok(off.join() === 'false,0' && up(), `with Hints off none, and it waits: Hints on, and the next visit has it (${off}, ${up()})`);
+  settings.helped = []; visit(); $('m-hkey').hidden = false; pass(3000); const under = [up(), settings.helped.length]; $('m-hkey').hidden = true; visit(); pass(1000); ok(under.join() === 'false,0' && up(), `with a card over the page none, and it waits for the next visit (${under}, ${up()})`);
+  settings.helped = []; visit(); pass(200); C.hubOpen(); pass(3000); const gone = [up(), settings.helped.includes('works')]; ok(gone.join() === 'false,false', `the page left before it comes: no hint over the next one, and it is still to come (${gone})`);
+  settings.helped = []; visit(); pass(1000); const was = up(); C.hubOpen(); ok(was && !up(), 'the page left while it is up: gone with it');
+  delete S.querySelector; [globalThis.setTimeout, globalThis.clearTimeout] = real; settings.coach = false; settings.helped = [];
+}
+
+/* ---------- 5. every page, whoever has it ---------- */
+let readings = 0, linesRead = 0; const allRead = new Set(), seen = new Map(), faults = [], pressed = [];   // seen: a data-help -> where its ? was met
+/* The page that is up: THE RULE over every line of it, then its ?, pressed as a finger would. who: whose, and where. */
+function look(who) {
+  readings++; const up = on(), shut = card().filter(id => id !== 'm-hkey'); if (up.length !== 1) { faults.push(`${who}: ${up.length} screens up (${up})`); return null; }
+  const V = read(up[0]); for (const { at, text } of V.lines) { linesRead++; allRead.add(text); for (const words of breaks(at, text)) tell(up[0], who, at, words); }
+  if (V.helps.length > 1) faults.push(`${who}: ${V.helps.length} of them on ${up[0]}`);
+  for (const h of V.helps) {
+    if (!seen.has(h.id)) seen.set(h.id, []); seen.get(h.id).push(who); let back = false, k = '';
+    const b = { dataset:{ help:h.id }, focus() { back = true; }, closest:q => (q === '[data-help]' ? b : null) }, e = { type:'click', target:b, preventDefault() {}, stopPropagation() {}, stopImmediatePropagation() {} };
+    try {
+      fireDoc('click', e); if ($('m-hkey').hidden) k = 'no card'; else {
+        const title = plain($('hk-keyq').textContent), rows = tree($('hk-keylist').innerHTML).kids.filter(n => n.tag === 'li').map(n => { const all = []; const t = q => { if (typeof q === 'string') all.push(q); else q.kids.forEach(t); }; return n.kids.filter(q => typeof q !== 'string').map(q => { all.length = 0; t(q); return plain(all.join('')); }); });
+        const P = TABLE[h.id], fits = ([a, b]) => P && P.rows.some(r => plain(bare(r[0])) === a && new RegExp('^' + plain(bare(r[1])).replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\{\d\}/g, '(.+)') + '$').test(b)), [least, most] = [(FEWER[h.id] || [3])[0], 5];
+        if (!P) k = 'no such page'; else if (title !== plain(bare(P.name))) k = `called "${title}"`; else if (rows.length < least || rows.length > most) k = `${rows.length} rows, not ${least} to ${most}: ${rows.map(r => r[0]).join(', ')}`; else if (new Set(rows.map(r => r[0])).size !== rows.length) k = `a row twice: ${rows.map(r => r[0])}`;
+        else { const odd = rows.find(r => r.length !== 2 || !fits(r) || /undefined|NaN|null|\{\d\}|\[object|Infinity/.test(r.join(' ')) || r[1].replace(/\s/g, '').length > 95); if (odd) k = `"${odd.join(': ')}"`; }
+        $('hk-keyclose').click(); if (!$('m-hkey').hidden) k = k || 'Close leaves it open'; else if (!back) k = k || 'the focus is not back on the ?';
+      }
+    } catch (x) { k = 'threw ' + x.message; $('m-hkey').hidden = true; }
+    pressed.push(h.id); if (k) faults.push(`${who}, the ? (${h.id}): ${k}`);
+  }
+  void shut; return V;
+}
+const visit = (who, steps) => { for (const [what, f] of steps) { try { if (f() === null) continue; } catch (x) { faults.push(`${who}, ${what}: threw ${x.message.split('\n')[0]}`); continue; } look(`${who}, ${what}`); } };
+const each = (list, what, f) => list.map(x => [`${what} ${x.id ?? x}`, () => f(x)]);
+/* Every page a club has in the season, and every way each can look. */
+const season = (who, j) => {
+  const money = C.hasMoney(j), full = C.band(j) === 'full', xi = () => H.sheet(j).xi, bench = () => H.bench(j)[0].id;
+  visit(who, [['the Club page', () => C.hubOpen()], ['the board\'s page', () => C.infoOpen()], ['the table', () => H.tableOpen()], ['History', () => C.histOpen(true)], ['Hall of Fame', () => C.histTab('hall')], ['Skip Ahead', () => { C.hubOpen(); H.skipOpen(); }], ['Manage', () => C.manageOpen('club')]]); C.mode = true;
+  visit(who, [['the team', () => { H.sheetOpen(); H.sheetView('players'); }], ['one of the seven', () => H.sheetTap(xi()[2])], ['two of them', () => H.sheetRow(H.bench(j).find(m => m.pos === 3)?.id ?? bench())], ['a leader', () => { H.sheetCancel(); H.sheetCancel(); H.sheetLead('k'); }]]); H.sheetCancel();
+  if (!settings.kids && T.profile.get().age !== 'mini') visit(who, [['Formation', () => H.sheetView('formation')], ...(money ? [1, 2, 3, 4, 5].map(n => [`a level ${n} scout`, () => { j.staff.sc = n; H.sheetView('players'); H.sheetView('scout'); }]) : [['Scout', () => H.sheetView('scout')]])]);
+  H.sheetView('players'); visit(who, [['the squad', () => H.squadOpen('view')], ...each(j.pool, 'the panel of', m => H.squadCard(m.id)), ...(money ? [['Release asked there', () => C.dealsAsk()], ['kept', () => C.dealsKeep()]] : [])]); H.squadShut();
+  visit(who, each(j.pool.slice(0, 4), 'the page of', m => H.manOpen(m.id, { to:'view' })));
+  if (money) works(who, j), market(who, j), deals(who, j), visit(who, [['Money', () => C.moneyShow()]]);
+  void full;
+};
+const works = (who, j) => {
+  const pick = (tab, ids) => ids.flatMap(id => [[`${tab} ${id}`, () => { C.worksTab(tab); C.worksPick(id); }]]), S0 = { ...j.staff }, G0 = { ...j.ground }, f = j.funds;
+  visit(who, [['Staff & Ground', () => C.worksOpen()], ...pick('staff', C.STAFF), ...pick('ground', C.GROUND), ['Your Ground', () => C.worksTab('look')], ['Tickets', () => (C.band(j) === 'full' ? C.worksTab('tix') : null)]]);
+  j.staff = Object.fromEntries(C.STAFF.map(k => [k, 5])); j.ground = { ...G0, cap:4, pitch:5, train:5, med:5 }; visit(who, [['Staff & Ground at the top', () => C.worksOpen()], ...pick('staff', C.STAFF), ...pick('ground', C.GROUND), ['Your Ground at the top', () => C.worksTab('look')]]); j.staff = S0; j.ground = G0;
+  j.funds = 1e6; visit(who, [['a role moved', () => { C.worksOpen(); C.worksTab('staff'); C.worksPick('md'); C.worksUp(); }], ['a step asked', () => { C.worksTab('ground'); C.worksPick('train'); C.worksBuild(); }]]); j.funds = 1; visit(who, [['no money for it', () => { C.worksOpen(); C.worksTab('ground'); C.worksPick('med'); }]]); j.funds = f;
+  visit(who, [['Match Day', () => C.worksOpen('tix')], ['Ideas', () => { C.worksTab('ideas'); if (C.worksState().tab !== 'ideas') return null; }], ['an idea picked', () => (C.worksState().tab === 'ideas' ? C.ideaTap('free') : null)], ['Fundraising', () => { C.worksTab('funds'); if (C.worksState().tab !== 'funds') return null; }], ['an event asked', () => (C.worksState().tab === 'funds' ? void C.fundTap('quiz') : null)]]);
+  visit(who, [['Sponsors', () => C.sponsorsOpen()], ...C.SLOTS.flatMap(v => [['the ' + v, () => C.sponsorsTab(v)], ...[0, 1, 2].map(k => [`offer ${v}${k}`, () => { C.sponsorsTab(v); C.sponsorsPick(v + k); }]), ['more asked', () => void C.sponsorsAsk(2)], ['a signature asked', () => void C.sponsorsGo()]])]);
+};
+const market = (who, j) => {
+  visit(who, [['Transfers', () => C.marketOpen()]]); if (C.market(j).why === 'stage' || C.market(j).why === 'new') return;
+  for (const [tab, list] of [['free', () => C.market(j).free], ['clubs', () => C.market(j).rivals], ['bids', () => C.market(j).bids]]) visit(who, [[`Transfers, ${tab}`, () => C.marketTab(tab)], ...list().flatMap(x => [[`${tab} ${x.id}`, () => C.marketPick(x.id)], [`${tab} ${x.id} asked`, () => void C.marketSign()]])]);
+};
+const deals = (who, j) => {
+  visit(who, [['Contracts', () => C.dealsOpen('all')], ...each(j.pool, 'the contract of', m => C.dealsPick(m.id)), ['Release asked', () => C.dealsAsk()], ['kept', () => C.dealsKeep()], ['Ending', () => C.dealsTab('end')]]);
+};
+/* The close season's: its own page, and those it leads to. */
+const close = (who, j) => { visit(who, [['the paper', () => (C.hist(j).news ? C.paperOpen() : null)], ['the close season', () => { if (C.hist(j).news) C.paperGo(); C.hubOpen(); }]]); market(who, j); deals(who, j); const end = C.ending(j)[0]; if (end) visit(who, [['one let go', () => { C.dealsOpen('end'); C.dealsPick(end.id); C.dealsRenew(0); }], ['one renewed', () => { C.dealsRenew(1); }]]); works(who, j); visit(who, [['Money in the close season', () => C.moneyShow()]]); };
+const nation = (who, hc) => {
+  const first = hc.pool.slice(0, 5), team = hc.stage === 'tests';
+  visit(who, [['the nation\'s page', () => H.hub()], ['the squad', () => (hc.stage === 'close' ? null : H.squadOpen(hc.stage === 'squad' ? 'pick' : 'view'))], ...(hc.stage === 'squad' || hc.stage === 'close' ? [] : each(hc.pool, 'the panel of', m => H.squadCard(m.id))), ...each(first, 'the page of', m => H.manOpen(m.id, { to:'view' }))]); H.squadShut();
+  if (team) { visit(who, [['the team', () => { H.sheetOpen(); H.sheetView('players'); }], ['one of the seven', () => H.sheetTap(H.sheet(hc).xi[2])]]); H.sheetCancel(); visit(who, [['Formation', () => H.sheetView('formation')], ['Scout', () => H.sheetView('scout')]]); H.sheetView('players'); }
+  if (team || hc.stage === 'squad') visit(who, [['the table', () => (hc.season || hc.tests || hc.cup ? H.tableOpen() : null)], ['Skip Ahead', () => { H.hub(); H.skipOpen(); }]]);
+};
+/* The states no season comes to by itself, or only by luck: each made by hand, for the words only it has. */
+function odd() {
+  const top = j => { const n = j.chain.length - 1, a = j.chain[C.your(j)].ids, b = j.chain[n].ids, x = b[3]; if (a !== b) { a[a.indexOf(j.id)] = x; b[3] = j.id; a.sort(); b.sort(); } }, tac = (k, v) => $('hz-tac').fire('click', { target:{ closest:() => ({ dataset:{ tac:k, v } }) } });
+  let j = WORLD.club(5); top(j); visit('a club in the top league', [['the board\'s page', () => C.infoOpen()], ['the Club page', () => C.hubOpen()]]);
+  // the team page: every choice of tactics, by both ways of playing, a new scout, a seven kept with a knock covered, one called up, one with a knock, and Pick For Me
+  j = WORLD.club(7); H.sheetOpen(); H.sheetView('formation'); for (const layer of ['watch', 'play']) { H.sheetLayer(layer); visit(`tactics, ${layer}`, [['shape', 'attack'], ['shape', 'defence'], ['shape', 'neutral'], ['push', 'left'], ['push', 'right'], ['push', 'flanks'], ['push', 'centre'], ['style', 'kick'], ['style', 'run'], ['style', 'pass']].map(([k, v]) => [v, () => void tac(k, v)])); } H.sheetLayer('watch'); H.sheetView('players');
+  j.funds = 1e6; C.staffMove('sc', 1); visit('the team', [['a scout just taken on', () => { H.sheetOpen(); H.sheetView('scout'); }]]); H.sheetView('players');
+  { const xi = () => H.sheet(j).xi, k0 = H.HC.knock; H.HC.knock = 0; H.swapMen(H.bench(j)[6].id, xi()[3]); H.sim(); H.HC.knock = k0; const m = H.man(j, xi()[1]); m.knock = true; H.carry(j); visit('the team', [['your seven kept, a knock covered', () => H.sheetOpen()], ['the one with the knock', () => H.sheetTap(m.id)]]); H.sheetCancel(); m.knock = false; visit('the team', [['Pick For Me', () => H.sheetAuto()]]);
+    const off = H.bench(j)[2].id, was = j.squad.slice(); j.squad = was.filter(id => id !== off); visit('the team', [['one called up', () => { H.sheetTap(xi()[4]); H.sheetRow(off); }]]); j.squad = was; H.sheetCancel(); H.sheetCancel(); }
+  // the ground and the sponsors: no home game left, a step that would end the season in the red, a place nobody has, and the answers to asking for more
+  while (j.stage === 'tests' && C.yourGames(j).slice(C.games(j)).some(g => g.p[0] === j.id)) H.sim(); if (j.stage === 'tests') visit('the last games, all away', [['Match Day', () => C.worksOpen('tix')], ['Ideas', () => C.worksTab('ideas')]]);
+  j = WORLD.club(5); { const deals0 = j.deals; j.deals = {}; for (const k of ['spon', 'sponsors']) if (j[k]) j[k] = {}; visit('nobody signed', C.SLOTS.map(v => ['the ' + v, () => { C.sponsorsOpen(); C.sponsorsTab(v); }])); j.deals = deals0; j.funds = 6000; j.staff = { sc:1, md:1, me:1, co:1 }; j.pool.forEach(m => { m.w *= 4; }); visit('a season that would end in the red', [['a role', () => { C.worksOpen(); C.worksTab('staff'); C.worksPick('sc'); }], ['a step of the ground', () => { C.worksTab('ground'); C.worksPick('med'); }], ['asked', () => void C.worksBuild()]]); }
+  for (let seed = 5; seed < 9; seed++) { WORLD.club(seed, 0); C.sponsorsOpen(); visit('more asked', C.SLOTS.flatMap(v => [0, 1, 2].map(k => [v + k, () => { C.sponsorsTab(v); C.sponsorsPick(v + k); C.sponsorsAsk(k); }]))); }
+  // the market and the contracts: nobody at a shirt, only just enough to keep, the limit with a bid to take, a release that shuts the window, one done, and a squad at its least
+  j = WORLD.summer(5); { const b = C.bids(j)[0], all = j.pool.slice(); for (const pos of [1, 2, 3, 4, 5, 6, 7]) { j.pool = all.filter(m => m.pos !== pos); const x = C.market(j).free.find(q => q.m.pos === pos); if (x) visit('nobody at the shirt', [[`a free agent at ${pos}`, () => { C.marketOpen(); C.marketPick(x.id); }]]); } j.pool = all.filter(m => m.pos !== b.m.pos || m.id === b.id); visit('nobody at the shirt', [['a bid', () => { C.marketOpen(); C.marketTab('bids'); C.marketPick(b.id); }], ['asked', () => void C.marketSign()]]); j.pool = all; }
+  { const g = j.last; j.last = { ...g, gate:0, ads:0, prize:0 }; j.from = -1; market('a close season at the wage limit', j); j.last = g; const f = j.funds; j.funds = 50; const m = j.pool.filter(q => q.c > 0).sort((a, b) => C.releaseCost(j, b) - C.releaseCost(j, a)).find(q => C.releaseSaves(j, q) > C.releaseCost(j, q)); if (m) visit('a release into the red', [['asked', () => { C.dealsOpen('all'); C.dealsPick(m.id); C.dealsAsk(); }]]); j.funds = 1e6; if (m) visit('a release', [['done', () => { C.dealsPick(m.id); C.dealsAsk(); C.dealsRelease(); }]]); j.funds = f; }
+  j = WORLD.summer(5); { const id = C.bids(j)[0].id; for (const m of j.pool) if (m.id !== id && C.staying(j) > 14) { m.c = 0; m.rn = 0; m.ask = 500; } visit('a squad at its least', [['a bid', () => { C.marketOpen(); C.marketTab('bids'); C.marketPick(id); }], ...each(j.pool, 'the contract of', m => { C.dealsOpen('all'); C.dealsPick(m.id); })]); j.funds = -1; j.pool = j.pool.filter(m => m.c > 0 || m.rn > 0).slice(0, 12); market('in the red, two short', j); }
+  j = WORLD.mid(5); { const m = j.pool.filter(q => q.c > 0 && q.c < 3)[0]; for (const q of j.pool.slice()) if (j.pool.length > 14 && q !== m) j.pool.splice(j.pool.indexOf(q), 1); j.squad = j.pool.map(q => q.id); visit('fourteen in the season', [...each(j.pool, 'the contract of', q => { C.dealsOpen('all'); C.dealsPick(q.id); }), ['the squad', () => H.squadOpen('view')], ...each(j.pool, 'the panel of', q => H.squadCard(q.id))]); H.squadShut(); }
+  j = WORLD.mid(5); C.mode = true; j.funds = -900; C.hubOpen(); H.skipOpen(); while (C.window(j) === 'mid') H.sim(); { const k = WORLD.club(5, 0); while (C.midAt(k)[0] - C.games(k) > 1) H.sim(); k.funds = -9000; C.hubOpen(); H.skipOpen(); C.skipGo('auto'); for (let g = 0; g < 3 && T.seasonRun.state(); g++) { T.seasonRun.frame(0); look('Automatic in the red'); T.seasonRun.step(); } }
+  // after the sack: how far down, and the club taken, whose first window is halfway through its season
+  j = WORLD.club(9, 99); j.stage = 'sacked'; j.offers = C.sackOffers(j); { const h = { i:0, year:j.year, k:j.chain[0].k, place:11 }; j.history = [...(j.history || []), h]; for (const i of [-1, 0, 1, 2]) { h.i = i; visit('sacked', [[`from ${i} up`, () => C.hubOpen()]]); } top(j); j.offers = j.chain[1].ids.slice(0, 3); h.i = 1; visit('sacked', [['in the league just won', () => C.hubOpen()]]); }
+  j = WORLD.summer(5); j.from = j.year; close('a club just taken', j);
+  // a nation's room to promote into, one place at a time, and a knock
+  for (const room of [0, 1, 2]) { const hc = WORLD.nation(5, 'close'); H.academy(hc, H.nation(hc), H.HC.max - room - hc.pool.length); visit(`a nation with room for ${room}`, [['its close season', () => H.hub()]]); }
+  { const hc = WORLD.nation(5, 'tests'), m = H.man(hc, H.sheet(hc).xi[1]); H.sheetSet(H.sheet(hc)); m.knock = true; H.carry(hc); visit('a nation', [['a knock covered', () => H.sheetOpen()], ['the one with the knock', () => H.sheetTap(m.id)]]); H.sheetCancel(); m.knock = false; }
+}
+{
+  // a club on the full game: early on, with the halfway window open, in the red, warned, and its close season
+  let j = WORLD.club(5); season('a club on the full game', j); j = WORLD.club(6, 0); season('a club before its first game', j);
+  j = WORLD.mid(5); season('a club at its halfway window', j); { const f = j.funds; j.funds = -900; season('a club in the red', j); j.funds = 0; market('a club with no money', j); j.funds = f; const g = j.last; j.last = { ...j.ledger, gate:1, ads:0, prize:0 }; market('a club at its wage limit', j); deals('a club at its wage limit', j); j.last = g; }
+  j = WORLD.club(7); j.board.strikes = 1; season('a club with a warning', j);
+  j = WORLD.summer(5); close('a close season', j); { const f = j.funds; j.funds = -900; close('a close season in the red', j); j.funds = f; }
+  C.newSeason(); WORLD.games(j); visit('the season over', [['its last page', () => C.hubOpen()], ['Transfers', () => C.marketOpen()], ['Staff & Ground', () => C.worksOpen()], ['Sponsors', () => C.sponsorsOpen()], ['Contracts', () => C.dealsOpen('all')]]);
+  j.stage = 'sacked'; j.offers = C.sackOffers(j); visit('sacked', [['the clubs that ask', () => C.hubOpen()]]);
+  // every dilemma, each result, and Automatic a result at a time
+  j = WORLD.club(5, 8); j.funds = 9000; { const xi = H.sheet(j).xi, who = H.man(j, xi[5]), kid = j.pool.find(m => !xi.includes(m.id)), r = H.ahead(j).round; for (const d of C.ASKS) visit('a dilemma', [[d.id, () => { j.ask = { y:j.year, used:[], at:-1, now:{ r, id:d.id, who:d.who ? who.id : null, young:d.two ? kid.id : null } }; C.hubOpen(); }]]); delete j.ask; }
+  visit('a result', [['Instant\'s', () => { C.mode = true; H.setLast(H.sim()); H.resultShow(); }]]); C.hubOpen(); H.skipOpen(); C.skipGo('auto'); for (let g = 0; g < 40 && T.seasonRun.state(); g++) { const round = $('hx-title').textContent; T.seasonRun.frame(0); look('Automatic, ' + round); T.seasonRun.step(); } visit('Automatic', [['where it stopped', () => {}]]);
+  // your own club, Juniors, Minis, Kids
+  j = WORLD.club(8, 3, { made:{ name:'Ashgrove Vale', id:'ASV', kit:'#2050b0', trim:'#f2efe6', design:'hoops' } }); season('your own club', j); setAge('junior'); j = WORLD.club(10); season('a club on Juniors', j); WORLD.games(j); j.board.strikes = 0; C.advance(); if (C.hist(j).news) C.hist(j).news = null; close('a close season on Juniors', j);
+  setAge('mini'); season('a club on Minis', WORLD.club(11)); setAge('adult'); settings.kids = true; settings.diff = 0; season('a club on the Kids level', WORLD.club(12)); settings.kids = false; settings.diff = 1;
+  // a nation at every stage, a World Cup, a full squad to promote into, and both jobs
+  for (const stage of ['squad', 'tests', 'done', 'close']) nation(`a nation, ${stage}`, WORLD.nation(5, stage));
+  { const hc = WORLD.nation(5, 'close'); H.academy(hc, H.nation(hc), H.HC.max - hc.pool.length); visit('a nation with a full squad', [['its close season', () => H.hub()]]); const kid = hc.youth[0]; if (kid) visit('a nation with a full squad', [['Make Room', () => { H.swapOpen(kid.id); $('m-hswap').hidden = true; }]]); hc.pool.splice(0, 5); visit('a nation short of players', [['its close season', () => H.hub()]]); }
+  { const hc = WORLD.nation(5, 'squad'); for (let g = 0; g < 400 && !(hc.year === 4 && hc.win === 'world' && hc.stage === 'tests'); g++) { if (hc.stage === 'squad') H.announce(H.squadPick(hc)); else if (hc.stage === 'tests') H.sim(); else if (hc.stage === 'done') H.advance(); else H.newYear(); } nation('a nation at a World Cup', hc); }
+  odd(); j = WORLD.both(); const N = H.get(); visit('both jobs', [['the club\'s close season', () => { C.mode = true; C.hubOpen(); }], ['the nation\'s', () => { C.mode = false; H.hub(); }]]); C.mode = true; C.newSeason(); season('both jobs', j); C.mode = false; nation('both jobs, the nation', N);
+  j = WORLD.both(); H.set(null); j.offered = true; visit('the Call', [['asked', () => { C.mode = true; C.hubOpen(); }]]); WORLD.none(); visit('nobody yet', [['Manage', () => C.manageOpen()], ['a new club', () => C.newOpen()], ['a new nation', () => H.newOpen()]]);
+  ok(!faults.length, `${readings} pages looked at, for a club on the full game, on Juniors, on Minis, of your own, warned and in the red, a nation and both jobs: each opens, and each ? (${pressed.length} pressed) brings up its card, its name and its rows, every condition and number run${few(faults)}`);
+  ok(readings > 600 && linesRead > 20000, `${linesRead} lines read`);
+}
+/* And none that was never met: a sentence written for these pages (src/ui-club*, ui-coach*, ui-squad) was read above, or it is not on a page: [the function it is written in, what it is]. */
+const OFF_PAGE = [[/^(hcKeyHtml|hcSwapOpen)$/, 'on a card: the Key, Make Room'], [/^(hw|HW|tk|TK)/, 'in a match being watched, and a team talk'], [/^(hzMarks|hzRow|hzSwap)$/, 'said to a screen reader'], [/^(scWhy|hzScoutDraw|hzAuto|hkSquadNote|HK_TRAIT_SAY|hxView)$/, 'a scout\'s reason, a star, news: whichever came up']];
+{
+  scan(); const met = [...new Set(allRead)].join('\n'), src = {}, un = []; let n = 0;
+  const inside = (f, line) => { const L = src[f] ||= file('src/' + f).split('\n'); for (let i = line - 1; i >= 0; i--) { const m = /^(?:async )?(?:function\*? |const |let )(\w+)/.exec(L[i]); if (m) return m[1]; } return ''; };
+  for (const [phrase, places] of phrases) { const at = [...places].map(p => p.split(':')).filter(([f]) => /^ui-(club|coach|squad)/.test(f)); if (!at.length || !bare(phrase).split(' · ').some(sentence)) continue; n++;
+    if (new RegExp(plain(bare(phrase)).replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\{\d\}/g, '.+')).test(met)) continue; for (const [f, line] of at) { const fn = inside(f, +line); if (!OFF_PAGE.some(([re]) => re.test(fn))) { un.push(`"${bare(phrase)}" (src/${f}:${line}, ${fn})`); break; } } }
+  ok(!un.length, `every sentence written for a page of Manage was met there (${n} of them)${un.length ? `: ${un.length} not, so nobody knows whether it breaks THE RULE: open the page that has it in 5, or say in OFF_PAGE where it is. ${un.join(' | ')}` : ''}`);
+}
+/* Each page that is to have its ?, and none of them left out of the table. */
+{
+  const bare1 = [], no = [];
+  for (const [what, by, open, o] of PAGES) { WORLD[by](); open(); const up = on()[0], V = up ? read(up) : { helps:[] }; if (V.helps.length !== 1) bare1.push(`${what} (${up})`); else { const P = TABLE[V.helps[0].id]; if (P && (o || {}).hint !== false && !P.hint) no.push(what); } }
+  ok(!bare1.length, `the ? is on every page that is to have one, ${PAGES.length} of them; none on${few(bare1, 20)}`); ok(!no.length, `and each has a hint for the first time but ${PAGES.filter(p => p[3]).map(p => p[0]).join(' and ')}${few(no, 20)}`);
+  const never = IDS.filter(id => !seen.has(id)); ok(!never.length, `every page in the table was met with its ? on it${few(never)}`);
+  theRule('in every page as it is written', `${linesRead} lines of ${readings} pages`);
+}
+
+console.log(`How a page works: ${passed} passed, ${failed} failed`);
+process.exit(failed ? 1 : 0);
