@@ -433,7 +433,8 @@ function renderCareerEnd() {
   const out = careerOutcome(cr), team = careerTeamNow(cr);
   if (!out) return;                                  // careerOpen puts right a phase with nothing to show before it gets here
   const next = out.next, first = next.phase === 'intl' && next.first;
-  $('ce-shirt').innerHTML = careerShirt(team, cr.num, 'big');
+  const won = first || typeof trophyMetal !== 'function' ? [] : [...(out.won ? [cr.season ? 'league' : out.kind] : []), ...(out.triple ? ['triple'] : [])];   // what goes in his cabinet (careerBank), beside his shirt: a cup won said so in one word and showed nothing (played through, 26 Dec 2026)
+  $('ce-shirt').innerHTML = won.map(k => `<span class="cup-trophy" data-kind="${k}" data-metal="${trophyMetal(k)}" aria-hidden="true"></span>`).join('') + careerShirt(team, cr.num, 'big');
   $('ce-eyebrow').textContent = careerEyebrow(cr);
   title.textContent = first ? T_('Called Up') : careerResult(cr, out);
   title.classList.toggle('gold', first || out.won || out.triple);

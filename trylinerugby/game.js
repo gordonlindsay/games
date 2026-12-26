@@ -39321,9 +39321,9 @@ function navNearest(cands, el, dx, dy) {
   }
   return best;
 }
-/* Head Coach's match-day sheet (src/ui-coach.js): a card with nothing within 60 degrees of straight up or down goes to the nearest control
-   it lies over that way, the one it overlaps most on a tie (the review of 22 Dec 2026: at 844x390 Down stopped on the bench cards over the
-   wide Play and over the line between Play and Watch). */
+/* A control with nothing within 60 degrees of straight up or down goes to the nearest one it lies over that way, the one it overlaps most
+   on a tie (the review of 22 Dec 2026, Head Coach's match-day sheet: at 844x390 Down stopped on the bench cards over the wide Play and
+   over the line between Play and Watch; every screen since 26 Dec). */
 function navOver(cands, el, dy) {
   const r0 = el.getBoundingClientRect();
   let best = null, bs = 1e9;
@@ -39387,7 +39387,7 @@ function navMove(seat, dx, dy) {                           // the nearest candid
   let best = layer.id === 's-setup' || layer.id === 's-profile' ? profileNav(cands, focusEl, dx, dy) : navNearest(skip ? cands.filter(el => !skip(el)) : cands, focusEl, dx, dy);   // the profile's screens: the nearest that way, or anywhere on that side (src/profile.js)
   if (dy < 0 && !dx && layer.id === 's-coach-close' && focusEl.id === 'hy-go') best = navOver(cands, focusEl, dy) || best;   // the close season: Up from the wide Start Season is what is right over it (a club's Market and Contracts), never past it to the academy
   if (dy && !dx && layer.id === 's-hub') best = navOver(cands, focusEl, dy) || best;   // a championship: from Back, in the corner, Down is Play Match under it. It was past 60 degrees, so the ring went on to Start Fresh (the review of 26 Dec 2026)
-  if (!best && dy && !dx && (layer.id === 's-coach-sheet' || (focusEl.hasAttribute && focusEl.hasAttribute('data-scroll')))) best = navOver(cands, focusEl, dy);   // the match-day sheet: Down from a card over a wide button never stops short; and a wide list under a Back in the corner (My Player's table): Up never stops on the list (26 Dec 2026)
+  if (!best && dy && !dx) best = navOver(skip ? cands.filter(el => !skip(el)) : cands, focusEl, dy);   // Up and Down never stop short of what is right there but over 60 degrees off, on any screen: the wide Play under the sheet's cards, Cancel under Make Room's last row, a Back in the corner over a wide list (26 Dec 2026)
   if (best && typeof best.closest === 'function' && best.getAttribute('role') === 'tab') {   // into a tablist from outside it (the home's bar): on its chosen tab, as Tab lands, never the nearest one
     const list = best.closest('[role="tablist"]'), sel = list && !list.contains(focusEl) && list.querySelector('[role="tab"][aria-selected="true"]');
     if (sel && cands.includes(sel)) best = sel;
@@ -46904,7 +46904,7 @@ function renderLocker(news) {
     const kind = lockerTab === 1 ? 'ball' : 'boots', list = kind === 'ball' ? LOCKER_BALLS : LOCKER_BOOTS;
     body.innerHTML = list.map(it => {
       const has = lockerHas(kind, it.id), on = locker[kind] === it.id, src = lockerSource(kind, it.id);
-      const why = !has && src ? `<span class="lk-why">${lockerPip(src.tier, true)}${T_(src.feat.name)}</span>` : '';
+      const why = !has && src ? `<span class="lk-why"><span class="lk-tier">${[1, 2, 3].slice(0, src.tier).map(k => lockerPip(k, true)).join('')}</span>${T_(src.feat.name)}</span>` : '';   // the pips the feat's own tile must have: one for Bronze, two for Silver, never its colour alone
       const label = T_(it.name) + (has ? '' : ', ' + T_('locked, {0} {1}##a feat, its medal', T_(src.feat.name), T_(LOCKER_MEDALS[src.tier - 1])));
       return `<button class="btn lk-item${has ? '' : ' lk-off'}" data-kind="${kind}" data-id="${it.id}" aria-pressed="${on}" aria-label="${label}"${has ? '' : ' disabled'}>
         ${lockerSwatch(kind, it)}<span class="lk-iname">${T_(it.name)}</span>${why}</button>`;
@@ -46914,7 +46914,7 @@ function renderLocker(news) {
     const g = lockerGolds();                                 // the nth Gold, the nth side of each list (ten men's, five women's)
     const tile = (t, i) => i < g
       ? `<div class="lk-leg" data-legend="1" role="group" aria-label="${esc(legendName(t))}, ${T_('Overall {0}', overallOf(t))}">${jersey(t).replace(/<\/span>$/, `<span class="ovr">${overallOf(t)}</span></span>`)}<span class="lk-nat">${esc(T_(t.nation))}</span><span class="lk-yrow"><b class="lk-yr">${t.year}</b>${ratedStars(t)}</span></div>`
-      : `<div class="lk-leg lk-off" role="group" aria-label="${TN_(i + 1, 'Locked, {0} Gold Medal', 'Locked, {0} Gold Medals')}"><span class="lk-padlock">${LOCKER_LOCK}</span><span class="lk-need">${lockerPip(3, true)}${i + 1}</span></div>`;
+      : `<div class="lk-leg lk-off" role="group" aria-label="${TN_(i + 1, 'Locked, {0} Gold Medal', 'Locked, {0} Gold Medals')}"><span class="lk-padlock">${LOCKER_LOCK}</span><span class="lk-need">${lockerPip(3, true)}${i + 1} ${T_(LOCKER_MEDALS[2])}</span></div>`;
     body.innerHTML = ['men', 'women'].map(cat => `<p class="lbl">${cat === 'men' ? T_('Men') : T_('Women')}</p><div class="lk-legrow">${lockerList(cat).map(tile).join('')}</div>`).join('');
     for (const el of body.querySelectorAll('[data-legend]')) storeMark(el, 'legends');   // won on any tier, played with the Full Game: the lock the team screen shows (src/ui-store.js)
   }
@@ -48740,7 +48740,8 @@ function renderCareerEnd() {
   const out = careerOutcome(cr), team = careerTeamNow(cr);
   if (!out) return;                                  // careerOpen puts right a phase with nothing to show before it gets here
   const next = out.next, first = next.phase === 'intl' && next.first;
-  $('ce-shirt').innerHTML = careerShirt(team, cr.num, 'big');
+  const won = first || typeof trophyMetal !== 'function' ? [] : [...(out.won ? [cr.season ? 'league' : out.kind] : []), ...(out.triple ? ['triple'] : [])];   // what goes in his cabinet (careerBank), beside his shirt: a cup won said so in one word and showed nothing (played through, 26 Dec 2026)
+  $('ce-shirt').innerHTML = won.map(k => `<span class="cup-trophy" data-kind="${k}" data-metal="${trophyMetal(k)}" aria-hidden="true"></span>`).join('') + careerShirt(team, cr.num, 'big');
   $('ce-eyebrow').textContent = careerEyebrow(cr);
   title.textContent = first ? T_('Called Up') : careerResult(cr, out);
   title.classList.toggle('gold', first || out.won || out.triple);

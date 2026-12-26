@@ -20,6 +20,7 @@ const { readGameSource } = await import('./source.mjs');
 const C = T.career, X = T.teams, D = T.debug, L = T.careerLife, $ = id => document.getElementById(id);
 let passed = 0, failed = 0;
 const ok = (cond, msg) => { if (cond) passed++; else { failed++; console.log('FAIL', msg); } };
+const beside = () => [...document.getElementById('ce-shirt').innerHTML.matchAll(/cup-trophy" data-kind="(\w+)"/g)].map(m => m[1]).join();   // the trophies beside his shirt as a phase ends
 C.UNION.on = false;                                          // sections 1 to 15 check the career as it was before unions; section 15b turns them on
 const json = v => JSON.stringify(v);
 const json2 = v => JSON.parse(JSON.stringify(v));   // a plain copy, as a save reads back
@@ -271,7 +272,7 @@ C.setCups(false);                                    // no cups unless a section
   out = C.outcome(cr);
   ok(out.place === 2 && out.triple && !out.won, 'second, but Wales beat the other three home nations: the Triple Crown');
   C.renderEnd();
-  ok($('ce-title').textContent === 'Triple Crown' && $('ce-title').classList.contains('gold'), 'the screen says so');
+  ok($('ce-title').textContent === 'Triple Crown' && $('ce-title').classList.contains('gold') && beside() === 'triple', 'the screen says so, the crown beside his shirt');
   C.advance();
   ok(cr.trophies.at(-1).kind === 'triple' && cr.trophies.at(-1).name === 'Wales' && cr.trophies.at(-1).year === 5, 'and it is in his cabinet');
   ok(LOCKER || medals.join() === 'triple', `and the Locker hears of it, once, as it is banked (${medals})`);
@@ -323,7 +324,7 @@ C.setCups(false);                                    // no cups unless a section
   out = C.outcome(bath);
   ok(out.kind === 'euro' && out.won && out.next.phase === 'transfer', 'European Cup won; not rated for the window');
   C.renderEnd();
-  ok($('ce-title').textContent === 'Winners' && $('ce-eyebrow').textContent === 'European Cup · Year 2', 'the screen: Winners');
+  ok($('ce-title').textContent === 'Winners' && $('ce-eyebrow').textContent === 'European Cup · Year 2' && beside() === 'euro', 'the screen: Winners, its trophy beside his shirt (26 Dec 2026: only the word)');
   C.advance();
   ok(bath.trophies.map(t => t.kind).join() === 'league,euro' && bath.phase === 'transfer', 'and the European Cup is in his cabinet');
   ok(LOCKER || medals.length === 0, `its medal is the cups engine's (cupRecord), never the career's too (${medals})`);
@@ -332,7 +333,7 @@ C.setCups(false);                                    // no cups unless a section
   C.play(); T.M.half = 2; T.M.score = [3, 20]; T.M.tries = [0, 4]; T.arcade.endHalf(); D.exitMatch();
   out = C.outcome(lost);
   ok(lost.phase === 'cup' && out && !out.won && C.ahead(lost) === null, 'Toulouse go out in the Semi-Final');
-  C.renderEnd(); ok($('ce-title').textContent === 'Knocked Out', 'Knocked Out');
+  C.renderEnd(); ok($('ce-title').textContent === 'Knocked Out' && !beside(), 'Knocked Out, and no trophy');
   C.advance(); ok(lost.trophies.map(t => t.kind).join() === 'league', 'nothing more banked');
   for (const club of [X.AUSTRALIA[0], X.SCOTLAND[0], X.JAPAN[0], X.NEW_ZEALAND[0], X.CLUBS[0]]) {
     const p = C.create({ pos:'B', num:7, club }); C.set(p); finish(p, 1);
@@ -986,7 +987,7 @@ C.setCups(false);                                    // no cups unless a section
     `each cup in its kind's metal from the cups engine's map, as the Trophy Cabinet's, and named in words (${cups.join(', ')})`);
   // between phases
   finish(cr, 1); C.open();
-  ok(shown() === 's-career-end' && $('ce-title').textContent === 'Grand Slam' && $('ce-title').classList.contains('gold') && /id="ce-go">Continue</.test($('ce-act').innerHTML) && $('ce-body').innerHTML.includes('>Transfers<'), 'a season won: Grand Slam, the next phase (Transfers) and Continue');
+  ok(shown() === 's-career-end' && $('ce-title').textContent === 'Grand Slam' && $('ce-title').classList.contains('gold') && /id="ce-go">Continue</.test($('ce-act').innerHTML) && $('ce-body').innerHTML.includes('>Transfers<') && beside() === 'league', 'a season won: Grand Slam, its trophy, the next phase (Transfers) and Continue');
   ok($('ce-eyebrow').textContent === '<img src=x> · Year 1' && $('ce-line').textContent === '<img src=x> finish 1st', 'with the club and its place');
   skillsTo(cr, 80); C.renderEnd();
   const picks = () => ($('ce-body').innerHTML.match(/data-n="([A-Z]{3})"/g) || []).map(m => m.slice(8, 11)).join();

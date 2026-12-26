@@ -1556,7 +1556,7 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
 .lk-item.lk-off svg{opacity:.3}
 .lk-item.lk-off .lk-iname{color:var(--chalk-dim)}
 .lk-why{display:flex;align-items:center;gap:4px;font-size:11px;line-height:1.1;color:var(--chalk-dim);white-space:nowrap}
-.lk-why .lk-pip{position:absolute;top:6px;left:6px;width:10px;height:10px;border-width:1.5px}   /* the medal's colour in the tile's corner, so its name has the whole width (Sharpshooter, On Fire Twice) */
+.lk-tier{position:absolute;top:6px;left:6px;display:flex;gap:2px}.lk-why .lk-pip{width:10px;height:10px;border-width:1.5px}   /* the medal's colour in the tile's corner, so its name has the whole width (Sharpshooter, On Fire Twice) */
 /* Legends: men's then women's, five a row; a locked side is a padlock and the Gold count it needs */
 .lk-t3 .lbl{display:block;margin:0 0 4px}
 .lk-legrow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
@@ -1605,6 +1605,12 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
   .lk-pip{width:12px;height:12px}
   .lk-n{font-size:14px}
 }
+@media (orientation:landscape) and (max-height:350px){   /* Safari's 340 and 320 tall: the five tabs and Back in view with no scroll. The tally gives up its line (each medal has its pips on Medals) and the title its size */
+  #s-locker .lk-wrap{gap:6px 12px}
+  #s-locker .lk-tally{display:none}
+  #s-locker h2.title{font-size:24px;line-height:1}
+}
+@media (orientation:landscape) and (max-height:330px){#s-locker{padding-block:calc(env(safe-area-inset-top,0px) + 8px) calc(env(safe-area-inset-bottom,0px) + 8px)}#s-locker .lk-body.lk-t4{max-height:calc(100dvh - 16px)}#s-locker .lk-t0{gap:5px 6px}#s-locker .lk-feat{padding:3px 4px}}
 /* the full-time card: a row for each medal won (the medal in its colour, the feat, what it unlocked), then the new Legends. On a phone
    held sideways the card widens and they stand beside the score and the stats, so Continue stays on the screen: the left column is
    never under 350px, so the stats' key stays on one line as on the card without them, and they span exactly the rows shown above
@@ -1674,6 +1680,7 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
 .ck{display:inline-flex;align-items:baseline;gap:5px;white-space:nowrap}
 .ck[data-won]{color:var(--kc)}
 .cup-trophy{display:inline-block;flex:none;width:40px;height:40px;background:linear-gradient(150deg,var(--kc-hi),var(--kc) 55%,var(--kc-lo));-webkit-mask:var(--trophy) center/contain no-repeat;mask:var(--trophy) center/contain no-repeat}   /* its kind's trophy (data-kind), in its kind's metal */
+#ce-shirt{display:flex;align-items:center;gap:12px}#ce-shirt .cup-trophy{width:56px;height:56px}   /* a cup or a league won in My Player: its trophy beside his shirt */
 .cup-offer .btn.primary{display:flex;align-items:center;justify-content:center;gap:12px}
 .cup-offer .cup-trophy{width:28px;height:28px;background:var(--flood-ink)}
 .cup-hub{max-width:900px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 24px;align-items:start}
