@@ -46,6 +46,7 @@ jobs:
           - { name: 'browser: team picker (1)', suites: 'picker:1/2' }
           - { name: 'browser: team picker (2)', suites: 'picker:2/2 profile' }
           - { name: 'browser: match', suites: 'calls maul kits stick results-game ground-3d' }
+          - { name: 'browser: short phones', suites: 'short-phones' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

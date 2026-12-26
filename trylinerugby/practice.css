@@ -45,10 +45,24 @@
 .pr-stars i.on svg{fill:var(--flood);stroke:var(--flood)}
 @media (orientation:landscape) and (max-height:420px){
   #m-practice{padding:8px}
-  #m-practice .card{gap:8px;padding:12px 16px 14px;max-height:100%;overflow:auto}
+  #m-practice .card{gap:8px;padding:10px 16px 12px;max-height:100%;overflow:auto}
   #m-practice .pr-title .dc-icon{width:36px;height:36px}
   .pr-stars i{width:32px;height:32px}
   #m-practice .btn.primary{min-height:50px}
+}
+/* Safari's short phones (26 Dec 2026, as styles.css has them): the card wider, so its words take fewer lines and Back to Skill Games stays in view. */
+@media (orientation:landscape) and (max-height:385px){
+  #m-practice .card{width:min(560px,100%);max-width:560px;gap:7px;padding:8px 14px 10px}
+  #m-practice h2{font-size:30px}
+}
+@media (orientation:landscape) and (max-height:350px){
+  #m-practice .card{gap:5px}
+  #m-practice h2{font-size:26px}
+  #m-practice .pr-title .dc-icon{width:30px;height:30px}
+  #m-practice .pr-stars i{width:28px;height:28px}
+  #m-practice .stack{gap:6px}
+  #m-practice .btn{min-height:44px;padding-block:4px}
+  #m-practice .btn.primary{min-height:46px}
 }
 #drill-hud{position:fixed;z-index:5;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:6px 12px;min-height:34px;border:1px solid var(--rule-hi);border-radius:8px;background:rgba(11,19,14,.88);pointer-events:none}
 #dh-pips{display:flex;align-items:center;gap:6px}

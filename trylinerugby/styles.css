@@ -4058,3 +4058,101 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
   .tk-out p{font-size:15px}
   .hw-tick{height:32px;font-size:14px}
 }
+
+/* ===== Safari's short phones (26 Dec 2026) =====
+   A link is played with the address bar up: 844x340 and 667x320, and 568x320 on the smallest phone. A sweep of every scene at those sizes found
+   main buttons cut by the edge that fit at 844x390. Rows closer and titles smaller, tallest screen first; nothing moved. tools/short-phones.mjs holds it. */
+@media (orientation:landscape) and (max-height:420px){
+  /* both jobs' close season: the nation's lines side by side (Start Season was 24px under the edge at 844x390) */
+  #s-coach-close:has(.hy-nat) .wrap,#s-coach-close:has(.hy-nat) .hy-lists{gap:8px}
+  #s-coach-close:has(.hy-nat) .cr-shirt.big .jersey{width:44px;height:44px}
+  #s-coach-close:has(.hy-nat) h2.title{font-size:30px}
+  #s-coach-close .hy-nat .hy-nt{flex-flow:row wrap;align-items:baseline;gap:1px 14px}
+  #s-coach-close:has(.hy-nat) #hy-go{min-height:46px;padding-block:4px}
+  #s-coach-close:has(.hy-nat) #hy-go .hsub{display:inline-block;margin:0 0 0 8px;vertical-align:middle}
+  /* My Player's card with a side's name on two lines (Whole Team: Bath Women) */
+  #s-career .cr-who h3{font-size:26px}
+  /* a name New Player will not take is told on the First Name line, so Start Career stays where it was */
+  #s-career-new .cr-form{position:relative}
+  #s-career-new #cn-note{position:absolute;top:0;right:0;max-width:calc(100% - 90px);margin:0;overflow:hidden;font-size:11px;line-height:12px;text-align:right;text-overflow:ellipsis;white-space:nowrap}
+}
+@media (orientation:landscape) and (max-height:400px){
+  /* the close season: the academy's three side by side, in two thirds of the width */
+  #s-coach-close .hy-lists:has(.cm-close){grid-template-columns:repeat(3,minmax(0,1fr))}
+  #s-coach-close .hy-lists:has(.cm-close) > .hy-list:nth-child(2):not(.cm-close):not(.hy-nat){grid-column:span 2}
+  #s-coach-close .hy-lists:has(.cm-close) > .hy-list:nth-child(2):not(.cm-close):not(.hy-nat) ul{grid-template-columns:repeat(auto-fit,minmax(98px,1fr))}
+}
+@media (orientation:landscape) and (max-height:350px){
+  :is(#s-career-new,#s-coach-squad,#s-coach-new,#s-club-new,#s-club-info,#s-cup,#s-career-draw,#s-career-train,#s-help){padding-block:calc(env(safe-area-inset-top,0px) + 8px) calc(env(safe-area-inset-bottom,0px) + 8px)}
+  :is(#s-career-new,#s-coach-squad,#s-coach-new,#s-club-new,#s-club-info,#s-cup,#s-career-draw) .wrap{gap:6px 16px}
+  :is(#s-career-new,#s-coach-squad,#s-coach-new,#s-club-new,#s-club-info,#s-cup,#s-career-draw) h2.title{font-size:28px}
+  :is(#s-career-new,#s-coach-squad,#s-coach-new,#s-club-new) .btn.primary{min-height:46px;padding-block:4px}
+  /* New Player */
+  #s-career-new .cr-newgrid{gap:6px 16px}
+  #s-career-new :is(.cr-left,.cr-form){gap:5px}
+  #s-career-new .field{gap:2px}
+  #s-career-new .cr-yours{padding-block:3px}
+  #s-career-new .cr-yourbtns{gap:3px}
+  #s-career-new #cn-preview{height:86px}
+  /* Squad Day */
+  #s-coach-squad .hq-cols{gap:4px}
+  #s-coach-squad .hq-col{gap:3px}
+  #s-coach-squad .hq-pick .hq-row{min-height:46px;padding-block:3px}
+  /* a World Cup's bracket and pools, the game's own and a career's */
+  :is(#s-cup,#s-career-draw) :is(.cup-main,.cup-side){gap:6px}
+  :is(#s-cup,#s-career-draw) .cb-col{gap:4px}
+  :is(#s-cup,#s-career-draw) .cb-row{min-height:18px;padding-block:0;font-size:12px}
+  :is(#s-cup,#s-career-draw) .cb-tie.tbc{min-height:38px}
+  :is(#s-cup,#s-career-draw) .cup-pools{gap:4px}
+  :is(#s-cup,#s-career-draw) .cp-pool{padding:2px 8px}
+  :is(#s-cup,#s-career-draw) .cp-row:not(.cp-head){height:17px}
+  :is(#s-cup,#s-career-draw) .res{padding-block:3px}
+  #s-career .cr-main{gap:6px}
+  /* How to Play */
+  #s-help .wrap{gap:6px}
+  #s-help h2.title{font-size:26px}
+  /* Add Your Team, its colours up */
+  #m-import{padding:6px}
+  #m-import .card{gap:6px 10px;padding:8px 12px}
+  #m-import h3{font-size:24px}
+  #m-import .preview .jersey{width:44px;height:44px}
+  #m-import .im-head > div{gap:3px}
+  #m-import .btn.primary{min-height:46px;padding-block:4px}
+}
+@media (orientation:landscape) and (max-height:330px){
+  #s-coach-close:has(.cm-close) .wrap,#s-coach-close:has(.cm-close) .hy-lists{gap:5px}
+  #s-coach-close:has(.cm-close) h2.title{font-size:26px}
+  #s-coach-close:has(.cm-close) .cr-shirt.big .jersey{width:36px;height:36px}
+  #s-career .cr-who h3{font-size:22px}
+  #s-career-new #cn-preview{height:78px}
+  #s-career-new .cr-newgrid{row-gap:4px}
+  #s-career-new #cn-num button{padding-block:2px}
+  #s-career-train .ct-list,#s-career-train .cr-drills{gap:5px}
+  #s-coach-squad .hq-head{min-height:20px}
+  #s-coach-new .hk-nations{gap:4px 6px}
+  :is(#s-cup,#s-career-draw) :is(.cup-main,.cup-side){gap:4px}
+  :is(#s-cup,#s-career-draw) .cb-col{gap:3px}
+  :is(#s-cup,#s-career-draw) .cb-row{min-height:17px}
+  :is(#s-cup,#s-career-draw) .cb-tie.tbc{min-height:36px}
+  :is(#s-cup,#s-career-draw) .cup-verdict{font-size:16px}
+  :is(#s-cup,#s-career-draw) .cup-poolbtn{margin-top:0}
+}
+/* the smallest phone, 568x320: the columns every other size has, and Announce Squad on the screen while its list scrolls under it */
+@media (orientation:landscape) and (max-width:620px){
+  #s-career-new .cr-newgrid{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);column-gap:10px}
+  #s-career-new .cr-yours{gap:4px;padding:3px 4px}
+  #s-career-new .cr-yourbtns .btn{padding-inline:5px;font-size:13px}
+  #s-club-new .cn-top{grid-template-columns:minmax(0,1fr) minmax(0,.9fr) minmax(0,1.15fr);gap:6px}
+  #s-club-new .cn-lg{grid-column:auto}
+  #s-club-new .team.cn-club{min-height:60px;padding-block:4px}
+  #s-club-new .cn-clubs{gap:6px}
+  #s-coach-squad #hq-go{position:sticky;bottom:0;z-index:2;box-shadow:0 4px 0 8px var(--night)}
+  #s-career-train .cr-drills{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #s-career .cr-main .eyebrow{letter-spacing:.06em}
+  /* a full-time card with five medals won: Continue was 14px under the edge */
+  #m-break.lk-on #br-medals{gap:3px}
+  #m-break.lk-on .lk-won{gap:0 6px}
+  #m-break.lk-on .lk-won b{font-size:15px}
+  #m-break.lk-on .lk-got{font-size:12px}
+  #m-break.lk-on .award-flash b{font-size:14px}
+}
