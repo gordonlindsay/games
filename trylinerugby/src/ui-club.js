@@ -499,6 +499,7 @@ const clubPairLostLine = (job, m) => { const L = clubPairLost(job, m); return L 
 function renderClubMoney() {
   const job = clubJob, me = clubSide(job), band = clubMoneyBand(job), close = job.stage === 'close';
   $('cm-eyebrow').textContent = sideName(me) + ' · ' + clubWhen(job);
+  const price = wkPriced(job); $('cm-tix').hidden = !price; $('cm-tix').innerHTML = price ? `${T_('Ticket Prices')}<span class="hsub">${T_(WK_PRICES[clubTix(job)])}</span>` : '';   // what a ticket costs, set from here (src/ui-club-works.js; the owner, 26 Dec 2026: "Put it behind the money button and facilities")
   $('cm-line').textContent = band === 'simple' ? T_('On Juniors the money never runs out.') : T_('The board wants the club out of the red at every season’s end.');
   const deals = CLUB_SLOTS.map(s => [s, clubSponsorOf(job, s)]).filter(x => x[1]).map(([, d]) => `<li class="cm-board"><span data-fit>${esc(d.n)}</span></li>`).join(''), end = band === 'full' && (job.stage === 'tests' || (close && clubMoneyBase() === 'full')) ? clubEndGuess(job) : null;   // who you have signed, and the money the season is likely to end with (the owner, 25 Dec 2026: he could not tell how to turn a profit)
   const bill = clubBill(job, close), cap = band === 'full' ? clubWageCap(job) : null;
@@ -522,6 +523,7 @@ function cmFit() {
 }
 if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => { if (!$('s-club-money').hidden) cmFit(); });
 clubTap('cm-back', () => cmAt, () => clubHubOpen());   // the hub, or at the close season its screen (clubHubOpen opens it)
+clubTap('cm-tix', () => cmAt, () => clubWorksOpen('price'));
 /* The close season's tiles (Head Coach's screen, renderHcClose, src/ui-coach.js): the money and what last season did to it, the contracts that have
    run out, or how many of those players leave as things stand, the Market with the bids waiting, and Staff & Ground. Start Season says how many
    leave too (clubGoHtml; the review of Club 4: only the contracts ending were counted, and seven players went without a word). Nothing with no money. */
