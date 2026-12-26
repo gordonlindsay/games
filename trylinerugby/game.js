@@ -24349,23 +24349,27 @@ function hcLeftKeep(hc, card, full = false) {
   const C = card.talk, opp = card.sides && card.sides[1];
   if (!opp || typeof opp.id !== 'string') return;
   hc.leftCard = { kind:card.kind, round:card.round, opp:opp.id, home:!!card.home, us:card.us, them:card.them, ut:card.ut, tt:card.tt, res:card.res, by:card.by || null, pom:card.pom || '', pomId:card.pomId ?? null, news:card.news.slice(),
-    ...(card.weekOf ? { week:{ ...card.weekOf } } : null), ...(C ? { talk:C.xi.map(id => [id, (C.perf && C.perf[id]) || 0]), why:C.why } : null), ...(full ? { full:true } : null) };
+    ...(card.weekOf ? { week:{ ...card.weekOf } } : null), ...(card.day ? { day:{ ...card.day } } : null), ...(C ? { talk:C.xi.map(id => [id, (C.perf && C.perf[id]) || 0]), why:C.why } : null), ...(full ? { full:true } : null) };
 }
 /* It as saved, or null: every part checked, a man of the match or of the talk who is not in the pool left out. */
 function hcLeftWeek(w) {                               // both jobs: the week's club game told on it
   const us = w && typeof w === 'object' ? ptsOf(w.us) : null, them = us == null ? null : ptsOf(w.them);
   return them == null || typeof w.opp !== 'string' || w.opp.length > 24 ? null : { opp:w.opp, home:w.home === true, us, them };
 }
+function hcLeftDay(d) {                                // a club's home day told on it (clubRecordGame): the crowd and what it brought, or null
+  const whole = (v, lo) => (Number.isInteger(v) && v >= lo && v <= CLUBM.most ? v : null), n = d && typeof d === 'object' ? [whole(d.crowd, 0), whole(d.gate, 0), whole(d.ads, 0), whole(d.made, -CLUBM.most)] : [null];
+  return n.includes(null) ? null : { crowd:n[0], gate:n[1], ads:n[2], idea:CLUB_IDEAS.includes(d.idea) ? d.idea : null, made:n[3] };
+}
 function hcLeftClean(L, hc) {
   if (!L || typeof L !== 'object' || Array.isArray(L) || !(hcIsClub(hc) ? ['club'] : ['champ', 'summer', 'world']).includes(L.kind) || typeof L.opp !== 'string' || L.opp.length > 24) return null;
   const round = hcIntOf(L.round, 0, 99), us = ptsOf(L.us), them = ptsOf(L.them), ut = ptsOf(L.ut), tt = ptsOf(L.tt), ids = new Set(hc.pool.map(m => m.id));
   if (round == null || us == null || them == null || ut == null || tt == null || ![-1, 0, 1].includes(L.res)) return null;
-  const week = L.kind === 'club' ? null : hcLeftWeek(L.week);
+  const week = L.kind === 'club' ? null : hcLeftWeek(L.week), day = L.kind === 'club' && L.home === true ? hcLeftDay(L.day) : null;
   const talk = Array.isArray(L.talk) ? L.talk.filter(x => Array.isArray(x) && ids.has(x[0]) && Number.isFinite(x[1])).slice(0, HC.xi).map(x => [x[0], clamp(x[1], -999, 999)]) : [];
   const why = Object.prototype.hasOwnProperty.call(HC_FULL_SCENES, L.why) ? L.why : null, said = talk.length && why;   // a card saved before 25 Dec 2026 has no why: its talk goes with the rule that asked after every match
   if (L.full === true && !said) return null;
   return { kind:L.kind, round, opp:L.opp, home:L.home === true, us, them, ut, tt, res:L.res, by:['tries', 'toss'].includes(L.by) ? L.by : null, pom:pressClean(L.pom), pomId:ids.has(L.pomId) ? L.pomId : null,
-    news:(Array.isArray(L.news) ? L.news : []).slice(0, HC_NEWS).map(x => pressClean(x)).filter(Boolean), ...(week ? { week } : null), ...(said ? { talk, why } : null), ...(L.full === true ? { full:true } : null) };
+    news:(Array.isArray(L.news) ? L.news : []).slice(0, HC_NEWS).map(x => pressClean(x)).filter(Boolean), ...(week ? { week } : null), ...(day ? { day } : null), ...(said ? { talk, why } : null), ...(L.full === true ? { full:true } : null) };
 }
 /* The card itself again (hcLast's shape), or null when its match is not in the book any more (a window dropped from a damaged save). */
 function hcLeftCard(hc) {
@@ -24377,7 +24381,7 @@ function hcLeftCard(hc) {
   const label = club ? T_('Round {0} of {1}', L.round + 1, n) : L.kind === 'champ' ? T_('Round {0} of 5', L.round + 1) : L.kind === 'summer' ? T_('Test {0} of {1}', L.round + 1, HC_SUMMER.tests)
     : (typeof cupSay === 'function' ? cupSay : T_)(cupStage(hc.cup, L.round));
   const w = L.week && clubLinked() && clubWorld().byId.has(L.week.opp) ? clubWeekLine({ ...L.week, sides:[clubSide(clubJob), clubTeam(clubJob, L.week.opp)] }) : '';
-  return { kind:L.kind, label, round:L.round, home:L.home, us:L.us, them:L.them, ut:L.ut, tt:L.tt, res:L.res, by:L.by, opp:sides[1].name, sim:true, sides, pom:L.pom || null, pomId:L.pomId, news:L.news.slice(), ...(club ? { league:clubLeague(hc) } : null), ...(w ? { week:w, weekOf:{ ...L.week } } : null), left:!L.full,
+  return { kind:L.kind, label, round:L.round, home:L.home, us:L.us, them:L.them, ut:L.ut, tt:L.tt, res:L.res, by:L.by, opp:sides[1].name, sim:true, sides, pom:L.pom || null, pomId:L.pomId, news:L.news.slice(), ...(club ? { league:clubLeague(hc) } : null), ...(w ? { week:w, weekOf:{ ...L.week } } : null), ...(L.day ? { day:{ ...L.day } } : null), left:!L.full,
     ...(L.talk ? { talk:{ seed:hcSeedFor(hc, L.kind, L.round), res:L.res, margin:L.us - L.them, xi:L.talk.map(x => x[0]), perf:Object.fromEntries(L.talk), why:L.why, said:null } } : null) };
 }
 /* As the game loads (start, src/boot.js): a Test left when the app closed or crashed is finished now. True when one was, so its card can be
@@ -50805,9 +50809,6 @@ function hcAfterMatch() {
 }
 /* The result on the screen; after a match worth talking about, the Full-Time Talk's pop-up over it (src/ui-coach-talk.js). */
 function hcResultShow() { hkResultAt = performance.now(); renderHcResult(); careerShow('s-coach-result'); hcTalkFull(); }
-/* A club's home day (clubRecordGame): who came, and what the tickets, the sponsors and the idea picked for it brought. A coach could not tell what any of
-   it was worth (played through, 25 Dec 2026). */
-const hkDaySay = d => [`<b>${esc(T_('Home Crowd {0}', langNum(d.crowd)))}</b>`, ...[['gate', T_('Tickets')], ['ads', T_('Sponsors')], ['made', d.idea ? T_(EV_NAMES[d.idea]) : '']].filter(([k, l]) => l && d[k]).map(([k, l]) => esc(l) + ' ' + esc(clubMoneySigned(d[k])))].join(' · ');
 function renderHcResult() {
   const r = hcLast, fx = r.sides ? { me:r.sides[0], opp:r.sides[1] } : hkFix || {}, won = r.us > r.them, lost = r.us < r.them, settled = !won && !lost && r.by;   // a knockout simmed level: through or out on tries or the toss
   $('hr-eyebrow').textContent = (r.kind === 'club' ? r.league : T_(HC_WINDOWS[r.kind] || HC_WINDOWS.champ)) + ' · ' + r.label;   // a club's: its league
@@ -50819,7 +50820,7 @@ function renderHcResult() {
   const lines = [r.pom, ...(r.news || [])].filter(Boolean).slice(0, 1 + HC_NEWS - (how ? 1 : 0) - (r.left ? 1 : 0) - (r.week ? 1 : 0) - (r.day ? 1 : 0));
   const pomMan = r.pomId && hcJob() ? hcMan(hcJob(), r.pomId) : null;   // your man: his sheet opens from the line
   $('hr-news').innerHTML = (r.left ? `<p class="hr-line hr-left">${T_('Finished without you')}</p>` : '') + (how ? `<p class="hr-line">${esc(how)}</p>` : '') + lines.map((l, i) => (i === 0 && r.pom && pomMan ? `<button class="hr-pom hr-player" data-player="${pomMan.id}">${esc(pressSay(l))}</button>` : `<p class="${i === 0 && r.pom ? 'hr-pom' : 'hr-line'}">${esc(pressSay(l))}</p>`)).join('')
-    + (r.day ? `<p class="hr-line hr-day" data-fit>${hkDaySay(r.day)}</p>` : '')
+    + (r.day ? `<p class="hr-line hr-day" data-fit>${clubDaySay(r.day)}</p>` : '')
     + (r.week ? `<p class="hr-line hr-week">${esc(T_('Club Game: {0}', r.week))}</p>` : '');   // both jobs: this Test week's club game, played by itself (Club 3)
   for (const b of $('hr-news').querySelectorAll ? $('hr-news').querySelectorAll('[data-player]') : []) b.addEventListener('click', e => { if (!careerTapEarly(e, hkResultAt)) hcManOpen(+b.dataset.player, { to:'result' }); });
   careerFit($('s-coach-result'));
@@ -53152,6 +53153,9 @@ function evStand(job) {
   const on = clubIdeaOn(job), ready = !clubEventsWhy(job) && clubNextHome(job) >= 0 && CLUB_IDEAS.some(id => !clubIdeaRest(job, id));
   return on ? T_(EV_NAMES[on]) : ready ? T_('Pick an Idea') : T_(WK_PRICES[clubTix(job)]);
 }
+/* A club's home day (clubRecordGame): who came, and what the tickets, the sponsors and the idea picked for it brought. A coach could not tell what any of
+   it was worth (played through, 25 Dec 2026). Here, not with the result's screen (src/ui-coach.js): a nation's job never speaks of money. */
+const clubDaySay = d => [`<b>${esc(T_('Home Crowd {0}', langNum(d.crowd)))}</b>`, ...[['gate', T_('Tickets')], ['ads', T_('Sponsors')], ['made', d.idea ? T_(EV_NAMES[d.idea]) : '']].filter(([k, l]) => l && d[k]).map(([k, l]) => esc(l) + ' ' + esc(clubMoneySigned(d[k])))].join(' · ');
 function evIdeas(job) {
   const V = clubTickets(job), on = clubIdeaOn(job), home = clubNextHome(job) >= 0;
   $('wk-tix').classList.add('ev-ideas');

@@ -13,6 +13,9 @@ function evStand(job) {
   const on = clubIdeaOn(job), ready = !clubEventsWhy(job) && clubNextHome(job) >= 0 && CLUB_IDEAS.some(id => !clubIdeaRest(job, id));
   return on ? T_(EV_NAMES[on]) : ready ? T_('Pick an Idea') : T_(WK_PRICES[clubTix(job)]);
 }
+/* A club's home day (clubRecordGame): who came, and what the tickets, the sponsors and the idea picked for it brought. A coach could not tell what any of
+   it was worth (played through, 25 Dec 2026). Here, not with the result's screen (src/ui-coach.js): a nation's job never speaks of money. */
+const clubDaySay = d => [`<b>${esc(T_('Home Crowd {0}', langNum(d.crowd)))}</b>`, ...[['gate', T_('Tickets')], ['ads', T_('Sponsors')], ['made', d.idea ? T_(EV_NAMES[d.idea]) : '']].filter(([k, l]) => l && d[k]).map(([k, l]) => esc(l) + ' ' + esc(clubMoneySigned(d[k])))].join(' · ');
 function evIdeas(job) {
   const V = clubTickets(job), on = clubIdeaOn(job), home = clubNextHome(job) >= 0;
   $('wk-tix').classList.add('ev-ideas');

@@ -140,6 +140,13 @@ club(); walk('a club, two seasons', true, j => (j.stage === 'done' ? C.advance()
   const win = copy(good); win.season = null; { const raw = JSON.parse(memory['tryline.v1']); raw.coach = win; memory['tryline.v1'] = JSON.stringify(raw); wipe(); load(); H.hub(); ok(!up() && !H.get().leftCard && H.get().season, 'its window lost from the save: no card, and the hub opens with a new one'); }
   const none = () => !('leftCard' in saved()) && !('leftCard' in H.get());
   nation({ seed:2 }); H.sim(); X.save(); const a = none(); H.watchStart(); H.watchFinish(); X.save(); ok(a && none(), 'nothing of it in the save after a match simmed or watched to the end');
+  { // a club's home day on it (26 Dec 2026): on the card however many loads later, and a damaged one left off, never the card with it
+    const c = club(); for (let g = 0; g < 9 && H.ahead(c).home !== 0; g++) H.sim(); C.ideaPick('barbecue'); leave(c); load(); const kept = copy(saved(true)), d = kept.leftCard.day, odd = [], show = day => { const raw = JSON.parse(memory['tryline.v1']); raw.club = { ...copy(kept), leftCard:{ ...copy(kept.leftCard), day } }; memory['tryline.v1'] = JSON.stringify(raw); wipe(); load(); C.hubOpen(); const h = up() && $('hr-news').innerHTML.replace(/<[^>]+>/g, ''); if (h) $('hr-go').click(); return h; };
+    const well = show(d); if (!d || !(d.gate > 0) || !(well && well.includes(`Home Crowd ${d.crowd}`) && well.includes('Barbecue +'))) odd.push('whole: ' + well);
+    for (const q of ['x', 7, [], {}, { ...d, crowd:-1 }, { ...d, gate:'449' }, { ...d, ads:1.5 }, { ...d, made:1e12 }]) { const h = show(q); if (!h || /Home Crowd|undefined|NaN/.test(h)) odd.push(JSON.stringify(q) + ': ' + h); }
+    const no = show({ ...d, idea:'<img src=x>' }); if (!no || !/Home Crowd/.test(no) || /Barbecue|img|undefined/.test(no)) odd.push('an idea there is not: ' + no);
+    ok(!odd.length, `a club's home day kept with its card, a damaged one left off and the card shown${odd.length ? ': ' + odd.slice(0, 3).join(' | ') : ''}`);
+  }
   ok(canon(H.clean(copy(good))) === canon(good), 'read back as it was saved'); ok(JSON.stringify(L).length < 900, `small: ${JSON.stringify(L).length} characters`);
 }
 
