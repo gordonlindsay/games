@@ -1277,11 +1277,11 @@ async function seasonEndThrough(browser, base, SAVE) {
     c.results = c.fixtures.slice(0, 4).map(rd => rd.map(([h, a]) => (rk(h) < rk(a) ? { h, a, hs:20, as:0, ht:4, at:0 } : { h, a, hs:0, as:20, ht:0, at:4 }))); c.round = 4;
     T.career.open(); if (T.careerLife.dilemma(cr)) T.careerLife.pick(0); T.careerLife.settle(); T.career.play(); }, START);
   const FLOWS = {
-    'the last round\'s full time Continue': { btn:'#br-go', setup:async page => {
+    'the last round\'s full time Continue': { btn:'#br-go', restart:true, setup:async page => {
       await lastRound(page);
       await wait(300); await page.evaluate(() => { const T = window.__tryline, M = T.kits.M(); M.score[0] = 30; M.score[1] = 0; M.tries[0] = 6; M.tries[1] = 0; T.clarity.finishMatch(); }); await wait(300);
     } },
-    'the season\'s end Continue': { btn:'#ce-go', setup:page => page.evaluate(S0 => { const T = window.__tryline; T.store.setTier('full'); T.career.start({ ...S0, club:T.teams.CLUBS[3] }); const cr = T.career.get(), c = cr.season;
+    'the season\'s end Continue': { btn:'#ce-go', restart:false, setup:page => page.evaluate(S0 => { const T = window.__tryline; T.store.setTier('full'); T.career.start({ ...S0, club:T.teams.CLUBS[3] }); const cr = T.career.get(), c = cr.season;
       const order = [1, 2, 3, 4, 5]; order.splice(0, 0, c.user); const rk = i => order.indexOf(i);
       c.results = c.fixtures.map(rd => rd.map(([h, a]) => (rk(h) < rk(a) ? { h, a, hs:20, as:0, ht:4, at:0 } : { h, a, hs:0, as:20, ht:0, at:4 }))); c.round = 5;
       for (const k in cr.skills) cr.skills[k] = 50; T.career.open(); }, START) },
@@ -1305,7 +1305,8 @@ async function seasonEndThrough(browser, base, SAVE) {
       for (let i = 0; i < n; i++) { await page.touchscreen.tap(p.x, p.y); await wait(gap); }
       await wait(700 - gap); const got = await read(page);
       ok(got === one, `${kind}: ${how} does what one tap does (${got === one ? JSON.parse(one)[0] : one + ' -> ' + got})`);
-      if (n === 6 && JSON.parse(one)[0] === 's-career-end') {   // a pause, then Start New Career still takes two taps
+      if (n === 6 && JSON.parse(one)[0] === 's-career-end' && !F.restart) ok((await box(page, '#ce-new')).h === 0, `${kind}: the Full Game's next screen between phases has no Start New Career`);
+      if (n === 6 && JSON.parse(one)[0] === 's-career-end' && F.restart) {   // the free first season's end: a pause, then Start New Career still takes two taps
         const b = await box(page, '#ce-new'), q = { x:b.l + b.w/2, y:b.t + b.h/2 };
         await page.touchscreen.tap(q.x, q.y); await wait(700); const armed = JSON.parse(await read(page));
         await page.touchscreen.tap(q.x, q.y); await wait(500); const gone = JSON.parse(await read(page));
