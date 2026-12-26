@@ -144,7 +144,7 @@ function cupVerdict(c, k) {
     const end = k === c.results.length - 1 && cupDone(c) ? (cupWinner(c) === c.user ? T_('Series Won {0} – {1}', mine, theirs) : T_('Series Lost {0} – {1}', mine, theirs)) : T_('Series {0} – {1}', mine, theirs);
     return { text:cupHow(m, won ? T_('Test Won') : T_('Test Lost')) + ' · ' + end, good:won };
   }
-  if (!won) return { text:cupHow(m, T_('Out##eliminated')), good:false };
+  if (!won) return { text:cupHow(m, cupStage(c, k) === 'Final' ? T_('Runners-Up') : T_('Out##eliminated')), good:false };   // a lost final is second, never Out
   if (cupDone(c) && k === c.results.length - 1) return { text:cupHow(m, T_('{0} Winners', cupTitle(c))), good:true };
   return { text:cupHow(m, T_(CUP_THROUGH[cupStage(c, k + 1)])), good:true };
 }

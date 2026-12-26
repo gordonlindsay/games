@@ -510,6 +510,13 @@ const listKey = t => X.TEAM_LISTS.find(l => l.tier === 1 && l.teams.some(s => s.
   ok(K.cupDone(c) && K.cupWinner(c) === c.user && $('cup-title').textContent === 'Winners' && $('cup-title').classList.contains('gold') && /cup-win/.test($('cup-next').innerHTML) && /id="cup-new"/.test($('cup-next').innerHTML), 'the winner\'s card, gold, and New Championship');
   ok(K.history().length === 1 && K.history()[0].kind === 'world' && K.history()[0].id === c.uid, 'and the cup is in the Trophy Cabinet');
   ok(/id="cup-new"[^>]*>New Competition<\/button>/.test($('cup-next').innerHTML), 'the hub\'s button is cup-new, New Competition');
+  { // a final lost is second, on the full-time card and in the hub: never Out, the word for the rounds before it
+    const was = K.get(), say = () => $('br-pts').textContent, e = K.cupNew('euro', { user:X.ENGLAND[0] }); K.set(e);
+    const run = (us, them) => { K.play(); T.M.half = 2; T.M.score = [us, them]; T.M.tries = [us/5, them/5]; T.arcade.endHalf(); const t = say(); D.exitMatch(); return t; };
+    const semi = run(20, 5), final = run(5, 20); ok(/Through to the Final/.test(semi) && final === 'Runners-Up' && $('cup-title').textContent === 'Runners-Up' && !/>Out</.test($('cup-last').innerHTML), `a final lost: Runners-Up (${final})`);
+    const e3 = K.cupNew('euro', { user:X.ENGLAND[0] }); K.set(e3); const out = run(5, 20); ok(out === 'Out', `a semi-final lost: Out (${out})`);
+    K.setHistory(K.history().filter(h => h.id !== e.uid && h.id !== e3.uid)); K.set(was);
+  }
   { // the panel's builders, for another screen (Career's): its own ids and its own words, so a hidden hub's old panel never answers $() for it
     const e2 = K.cupNew('euro', { user:X.ENGLAND[0] }), fx2 = K.cupFixture(e2), play = K.fixtureHtml(e2, fx2, 'cc'), end = K.winHtml(c, 'cc', 'Next Season');
     ok(/id="cc-play"[^>]*>Play Match<\/button>/.test(play) && /id="cc-new"[^>]*>Next Season<\/button>/.test(end) && !/id="cup-/.test(play + end) && !/New Competition/.test(end), 'the fixture and winner\'s cards take a prefix for their ids and a label for the button');

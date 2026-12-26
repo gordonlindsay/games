@@ -200,7 +200,7 @@ const flHeads = () => FL().cols.map(c => c.head).join();
   S.close(); F.end(false); D.goHome(); $('b-set').click(); $('ts-tab-team').click(); $('b-import').click();
   ok(!$('m-store').hidden && $('st-back').textContent === 'Back to Team', `Add Your Team's Unlock card from the Team tab: Back to Team (${$('st-back').textContent})`);
   S.close(); $('ts-tab-game').click(); document.querySelectorAll('.seg[data-key]').find(g => g.dataset.key === 'diff').children[3].click();
-  ok(!$('m-store').hidden && S.ui().feature === 'hard' && $('st-back').textContent === 'Back to Menu', `Hard's from the Game tab: Back to Menu, as Settings' was (${$('st-back').textContent})`);
+  ok(!$('m-store').hidden && S.ui().feature === 'hard' && $('st-back').textContent === 'Back to Settings', `Hard's from the Game tab: Back to Settings, where it lands (it said Back to Menu until 26 Dec 2026) (${$('st-back').textContent})`);
   S.close(); D.goHome(); F.open(); F.answer('adult'); S.setTier(null); F.answer('hard');
   ok(F.run().level === 'hard' && F.STEPS[F.run().step].id === 'club', 'Hard with the Full Game: picked');
   F.skip(); F.end(false); ok(st.diff === 2 && !st.kids, 'the setup ended on Hard');
