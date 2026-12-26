@@ -26,6 +26,7 @@ function commitTackle(q, c, mode) {                        // mode: 'ai' (an AI 
   const behind = (q.x - c.x)*d < -0.3, sideOn = !behind && Math.abs(cosF) < 0.5;
   let p = mode === 'ankle' ? CONTACT.ankle : tackleChance(q, c, mode);
   if (sideOn && mode !== 'ankle') p = Math.min(0.95, p*CONTACT.side);
+  { const h = tacHold(c); if (h !== 1 && mode !== 'ankle') p = Math.min(0.95, p*h); }   // down the side your coach has you push, at their weak side or their strong one (src/play-tactics.js)
   const p0 = p;                                            // the hold without a Hand-Off
   p *= traitHold(c, mode);                                 // a Hand-Off carrier breaks more (src/traits.js)
   q.tcd = 1.0;

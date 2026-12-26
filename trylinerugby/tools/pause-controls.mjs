@@ -61,7 +61,7 @@ function attrs(node){
   node.focus=()=>{document.activeElement=node;};
   return node;
 }
-const hints=$('pz-h0').children;
+const hints=[$('pz-h0')];
 const homeSound=document.querySelectorAll('.seg[data-key]').find(el=>el.dataset.key==='sound');
 const homeVoice=document.querySelectorAll('.seg[data-key]').find(el=>el.dataset.key==='commentary');
 const quick=[$('home-sound'),$('home-commentary')];
@@ -121,19 +121,21 @@ paused('Pause button');
 ok(!sound.hidden && !voice.hidden && !$('pz-cam').hidden,'All controls available in one-player pause');
 audio(true,false,'Saved');
 // Small DOM fixture for the controller's press on each audio button. The harness has no layout.
-for (const [i,node] of [sound,voice].entries()) {
+for (const [i,node] of [sound,voice,...hints].entries()) {
   node.rect={left:i*112,top:0,width:100,height:44};
 }
-resume.rect={left:0,top:-55,width:212,height:45};
-for (const [i,node] of hints.entries()) {
-  node.rect={left:112*i,top:56,width:100,height:44};
-  node.closest=selector=>selector==='#pz-h0'?$('pz-h0'):null;
-}
-pause.querySelectorAll=selector=>selector.includes('.btn') ? [resume,sound,voice,...hints] : [];
+resume.rect={left:0,top:-110,width:336,height:45};
+const skip=$('pz-skip'), quit=$('pz-quit');
+ok(!skip.hidden && $('pz-tac').hidden,'A quick match has Skip to Full Time and no Tactics');
+attrs(skip); skip.rect={left:0,top:-55,width:336,height:44}; quit.rect={left:0,top:112,width:336,height:44};
+for (const [i,node] of row.children.entries()) node.rect={left:i*66,top:56,width:60,height:44};
+pause.querySelectorAll=selector=>selector.includes('.btn') ? [resume,skip,sound,voice,...hints,...row.children,quit] : [];
 T.navMove(0,0,0);
 eq(D.focus()?.id,'pz-resume','First focus goes to Resume');
 T.navMove(0,0,1);
-eq(D.focus()?.id,'pz-sound','Down from Resume selects Sound');
+eq(D.focus()?.id,'pz-skip','Down from Resume selects Skip to Full Time');
+T.navMove(0,0,1);
+eq(D.focus()?.id,'pz-sound','Then Sound');
 T.navMove(0,1,0);
 eq(D.focus()?.id,'pz-commentary','Controller reaches the other toggle');
 ok(T.navPress(0),'Controller can activate commentary');
@@ -143,11 +145,26 @@ eq(D.focus()?.id,'pz-sound','Controller returns to sound');
 ok(T.navPress(0),'Controller can activate sound');
 audio(false,true,'Sound off');
 T.navMove(0,0,1);
-eq(D.focus()?.id,hints.find(b=>pressed(b)==='true')?.id,'Down reaches selected Hints value');
+ok(row.children.includes(D.focus()) && pressed(D.focus())==='true','Down reaches the camera in use');
+T.navMove(0,0,1);
+eq(D.focus()?.id,'pz-quit','Then Quit Match');
+T.navMove(0,0,1);
+eq(D.focus()?.id,'pz-quit','And no further');
 T.navMove(0,0,-1);
-eq(D.focus()?.id,'pz-sound','Up from Hints returns to Sound');
+T.navMove(0,0,-1);
+eq(D.focus()?.id,'pz-sound','Up from the camera returns to Sound');
+T.navMove(0,1,0); T.navMove(0,1,0);
+eq(D.focus()?.id,'pz-h0','Hints is on the same row');
+T.navMove(0,0,-1);
 T.navMove(0,0,-1);
 eq(D.focus()?.id,'pz-resume','Up returns to Resume');
+{ // two players: a Hints each, on a row of their own under Sound and Commentary (the review of PR 122: Down from Sound went straight to Quit)
+  const two=$('pz-h1'), was=two.hidden; attrs(two); two.hidden=false; two.rect={left:112,top:56,width:100,height:44}; $('pz-h0').rect={left:0,top:56,width:100,height:44};
+  pause.querySelectorAll=selector=>selector.includes('.btn') ? [resume,sound,voice,$('pz-h0'),two,quit] : []; const way=[];
+  T.home.ring(resume); for (const [x,y] of [[0,1],[0,1],[1,0],[0,1],[0,-1],[0,-1],[0,-1]]) { T.navMove(0,x,y); way.push(D.focus()?.id); }
+  eq(way,['pz-sound','pz-h0','pz-h1','pz-quit','pz-h0','pz-sound','pz-resume'],'Two players: down the card through both Hints and back');
+  two.hidden=was;
+}
 pause.querySelectorAll=()=>[];
 paused('Sound off');
 voice.click(); audio(false,false,'Commentary off while muted');

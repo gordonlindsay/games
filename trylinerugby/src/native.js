@@ -348,7 +348,7 @@ function nativeBack() {
   const gate = $('m-gate'), pz = $('m-pause');
   if (!(gate && !gate.hidden) && playing() && !(practice && (practice.done || practice.ready))) {
     if (!M.paused) { pause(); if (M.paused) return; }
-    else if (pz && !pz.hidden) { resume(); return; }
+    else if ((pz && !pz.hidden) || ptUp) { resume(); return; }
   }
   if (navBack(0)) return;
   const home = $('s-home');

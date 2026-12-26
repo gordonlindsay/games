@@ -55,6 +55,7 @@ const jobs = [
   ['edge', ['tools/edge.mjs']],                             // Easy's edge: who has it, each lever's size, the Line Break, On Fire's Easy numbers, EDGE off as 90353c3
   ['adults-match', ['tools/adults-match.mjs']],
   ['last-play', ['tools/last-play.mjs']],
+  ['play-tactics', ['tools/play-tactics.mjs']],             // the coach's tactics in a match you play (26 Dec 2026): who has them, the default untouched, where each man is sent, the weak side, the pause card's Tactics
   ['skip-time', ['tools/skip-time.mjs']],                   // Skip to Full Time (25 Dec 2026): where it is offered, asked once, from every close-up to full time by the engine, recorded as played, nothing personal from the computer's play (its browser part runs where Playwright is installed)
   ['matchday', ['tools/matchday.mjs']],
   ['pause-controls', ['tools/pause-controls.mjs']],
@@ -102,7 +103,7 @@ if (twice.length || notes.length) {
 
 /* One part of it: the build's check first in every part, then the suites dealt out longest first, each to the part with the least to do so far.
    Seconds on GitHub's machine, 25 Dec 2026; any other is taken as 3. A suite missing here, or slower since, only makes a part longer. */
-const SECONDS = { 'club-market':144, 'coach-watch':113, coach:100, 'scenes-3d':98, 'coach-model':92, chase:72, 'career-life':53, locker:53, 'club-call':50, club:45, players:44, 'running-moves':41, 'career-pro':40, 'club-money':39, camera:35, 'club-works':34, kids:32, knock:27, edge:25, calls:22, training:21, 'career-season':19, maul:17, 'results-game':15, 'coach-skip':15, pressure:14, home:14, cups:14, 'replay-3d':12, 'pass-length':12, career:12, 'coach-calls':11, 'skip-time':10, 'coach-talks':9, kits:9, traits:8, 'club-sponsors':8, hints:8, whistles:8, 'club-ask':7 };
+const SECONDS = { 'club-market':144, 'play-tactics':8, 'coach-watch':113, coach:100, 'scenes-3d':98, 'coach-model':92, chase:72, 'career-life':53, locker:53, 'club-call':50, club:45, players:44, 'running-moves':41, 'career-pro':40, 'club-money':39, camera:35, 'club-works':34, kids:32, knock:27, edge:25, calls:22, training:21, 'career-season':19, maul:17, 'results-game':15, 'coach-skip':15, pressure:14, home:14, cups:14, 'replay-3d':12, 'pass-length':12, career:12, 'coach-calls':11, 'skip-time':10, 'coach-talks':9, kits:9, traits:8, 'club-sponsors':8, hints:8, whistles:8, 'club-ask':7 };
 if (part[1] > 1) {
   const load = new Array(part[1]).fill(0), mine = new Set(['Build']);
   for (const [name] of jobs.slice(1).sort((a, b) => (SECONDS[b[0]] || 3) - (SECONDS[a[0]] || 3))) { const at = load.indexOf(Math.min(...load)); load[at] += SECONDS[name] || 3; if (at === part[0] - 1) mine.add(name); }

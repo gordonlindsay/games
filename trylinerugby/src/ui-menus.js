@@ -124,7 +124,7 @@ function pause() {
   if (typeof hcWatchHold === 'function' && hcWatchHold()) return;   // Head Coach's Watch has its own Pause, and stops by it (src/ui-coach-watch.js)
   if (demoOn()) { demoStop(); return; }                    // Watch How has no pause card: a hidden app, a lost focus or a turned phone ends it on the ready card, so nothing can stay held or paused
   if (practice && (practice.done || practice.ready)) return;
-  if (!playing() || M.over || M.phase === 'break' || M.skip) return;
+  if (!playing() || M.over || M.phase === 'break' || M.skip || ptUp) return;   // ptUp: its Tactics card is up, so it is paused already (src/ui-coach-tactics.js)
   matchdayPause();
   M.paused = true;
   $('pz-score').textContent = practice ? T_(practice.name) : sideName(M.nat[0]) + ' ' + M.score[0] + '\u00a0–\u2060\u00a0' + M.score[1] + ' ' + sideName(M.nat[1]);   // the score never splits across lines (the joiner stops a break after the dash); a drill has no score, so its name
@@ -145,7 +145,7 @@ function pause() {
 function resume() {
   if (practice && (practice.done || practice.ready)) return;
   if (!M) return;
-  M.paused = false; $('m-pause').hidden = true;
+  M.paused = false; $('m-pause').hidden = true; ptShut();
   pauseCameraPreview(false);
   for (const inp of inputs) { inp.keys.clear(); inp.aPressed = inp.bPressed = inp.cPressed = false; inp.cDown = false; inp.flick = 0; inp.gest = null; }
   clearCharge(); // a Kick released on the pause card must not fire when play resumes

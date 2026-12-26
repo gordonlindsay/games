@@ -30,6 +30,7 @@
   "chase.js",
   "space.js",
   "tactics.js",
+  "play-tactics.js",
   "opposition.js",
   "stamina.js",
   "ball.js",

@@ -829,18 +829,27 @@
     <h3 id="pz-score">England 0 – 0 France</h3>
     <p id="pz-seat" hidden></p>
     <button class="btn primary" id="pz-resume">Resume</button>
-    <div id="pz-audio" role="group" aria-label="Audio">
+    <div class="row2" id="pz-leave"><button class="btn" id="pz-tac" type="button" hidden>Tactics</button><button class="btn" id="pz-skip" type="button">Skip to Full Time</button></div>
+    <div id="pz-audio" role="group" aria-label="Sound and Hints">
       <button class="btn pz-switch" id="pz-sound" type="button" aria-pressed="true" title="Turn all game audio on or off">Sound<span aria-hidden="true"></span></button>
       <button class="btn pz-switch" id="pz-commentary" type="button" aria-pressed="false" title="Play commentary when sound is on">Commentary<span aria-hidden="true"></span></button>
+      <button class="btn pz-switch" id="pz-h0" type="button" aria-pressed="true"><i id="pz-hl0">Hints</i><span aria-hidden="true"></span></button>
+      <button class="btn pz-switch" id="pz-h1" type="button" aria-pressed="true" hidden><i>Player 2 Hints</i><span aria-hidden="true"></span></button>
     </div>
     <button class="btn" id="pz-cam-back" aria-label="Back to pause menu" hidden>Back</button>
     <div id="pz-hints">
-      <div class="set"><span class="lbl" id="pz-hl0">Hints</span><div class="seg" id="pz-h0"><button>On</button><button>Off</button></div></div>
-      <div class="set" id="pz-hrow1" hidden><span class="lbl">Player 2 Hints</span><div class="seg" id="pz-h1"><button>On</button><button>Off</button></div></div>
       <div class="set" id="pz-cam" hidden><span class="lbl">Camera</span><div class="seg" data-key="cam" role="group" aria-label="Camera"><button>Top</button><button>Low</button><button>Mid</button><button>High</button><button data-note="camera: the touchline view">Side</button></div></div>
     </div>
     <p class="pz-cam-note" id="pz-cam-note" hidden>The Camera Changes After This Close-Up</p>
-    <div class="row2" id="pz-leave"><button class="btn" id="pz-skip" type="button">Skip to Full Time</button><button class="btn warn" id="pz-quit">Quit Match</button></div>
+    <button class="btn warn" id="pz-quit">Quit Match</button>
+  </div>
+</div>
+
+<div class="modal" id="m-tac" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="pt-title">
+    <h3 id="pt-title">Tactics</h3>
+    <div id="pt-rows"></div>
+    <button class="btn primary" id="pt-go" type="button" data-back>Back to the Match</button>
   </div>
 </div>
 

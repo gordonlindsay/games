@@ -16213,6 +16213,7 @@ function catchBall(p, kind) {
   if (long) k += LONG.knock;                               // a floater is a little harder to take
   if (onFire(p.team)) k *= ARCADE.fire.hands;            // On Fire: surer hands
   if (M.kids && isHuman(p.team)) k *= KIDS.hands;         // Kids: your side hardly ever knocks on
+  if (M.tac) k *= tacHands(p.team, kind);                  // a coach's Run: your passes shorter, so surer (src/play-tactics.js)
   if (M.career) k *= careerLifeHands(p, kind, f);          // a career match: Team Spirit, on a pass to or from your player
   const r = rnd(), pk = traitHands(p, k);                  // one draw whatever the chance (tools/knock.mjs)
   if (globalThis.__knockSpy) globalThis.__knockSpy('catch', p, { kind, base, marked, long, k, pk, r });   // the tools sort every catch by its cause
@@ -16597,6 +16598,7 @@ function commitTackle(q, c, mode) {                        // mode: 'ai' (an AI 
   const behind = (q.x - c.x)*d < -0.3, sideOn = !behind && Math.abs(cosF) < 0.5;
   let p = mode === 'ankle' ? CONTACT.ankle : tackleChance(q, c, mode);
   if (sideOn && mode !== 'ankle') p = Math.min(0.95, p*CONTACT.side);
+  { const h = tacHold(c); if (h !== 1 && mode !== 'ankle') p = Math.min(0.95, p*h); }   // down the side your coach has you push, at their weak side or their strong one (src/play-tactics.js)
   const p0 = p;                                            // the hold without a Hand-Off
   p *= traitHold(c, mode);                                 // a Hand-Off carrier breaks more (src/traits.js)
   q.tcd = 1.0;
@@ -19109,6 +19111,44 @@ function wingShift(t) {                                     // metres along worl
   const commit = M.cpuIdentity === 'direct' ? 0.7 : M.cpuIdentity === 'wide' ? 1 : 0.85;
   return shift * commit * (1 - 0.25*cpuTeamLoad());
 }
+/* =========================================================
+   The coach's tactics in a match you play (the owner, 26 Dec 2026: "Formation should allow basic tactics ie attack, neutral, defence. Push via a
+   certain area - left right central flanks. Pass v kick v run"; Watch and Instant first, then this). Your own men line up and run as the team
+   page's Formation shows them. The ball, the stick and every choice are still yours.
+   - Who: your side of a nation's or a club's match you play (M.tac, from the job as it kicks off: hcArm, src/coach.js), whichever of them you are not
+     steering. Never on Kids, never the other side. On the default there is no M.tac and nothing here is read, so every other match plays
+     as it did, draw for draw; none of this draws a random number, and nobody runs faster for it.
+   - Shape: Attack has your runners up close behind the ball, and without it your last man further back, for the counter: more tries for you.
+     Defence has your runners deeper, and without the ball nobody kept back and the line a stride off: fewer tries for both.
+   - Push, with the ball: which side your runners fill first (supportSlots). Left and Right put two out that way for each one the other; Flanks
+     opens the gaps between them, so there is a man wide on both sides; Centre is the usual, one each side in turn.
+     The other team's weak side is this fixture's own, as in Watch (hcmWeak): pushing that way, a tackle down that side of the pitch holds you a
+     little less often, and down their strong side a little more.
+   - Style: Run has your runners a little closer in, and half as many of your passes knocked on for it. Kick sends a third man after your kicks.
+     Pass is the usual.
+   What each is worth is measured in tools/play-tactics.mjs.
+   ========================================================= */
+const PTAC = { gap:{ flanks:7, run:6.2 }, hands:{ run:0.5 }, deep:{ attack:0.72, defence:1.35 }, back:{ attack:1.35, defence:0 }, off:{ defence:1.3 }, chasers:3, hold:0.2, side:25 };
+const SLOT_ORDER = [1,-1,2,-2,3,-3,4,-4,5,-5,6,-6,7,-7,8,-8,9,-9];   // supportSlots' own: one each side of the ball in turn, nearest first
+const SLOT_PUSH = [1,2,-1,3,4,-2,5,6,-3,7,8,-4,9,-5,-6,-7,-8,-9];    // toward +y, your right as you attack (you always attack +x); the other way for the left
+const tacIn = t => (t === 0 && M && M.tac && !M.kids && !practice ? M.tac : null);
+/* How your runners stand behind the ball, or null for as they always have. */
+function tacRunners(t) {
+  const c = tacIn(t); if (!c) return null;
+  return { order:c.push === 'right' ? SLOT_PUSH : c.push === 'left' ? SLOT_PUSH.map(k => -k) : SLOT_ORDER, gap:PTAC.gap[c.style] || PTAC.gap[c.push] || 6.5, deep:PTAC.deep[c.shape] || 1 };
+}
+/* How far back your last man stands without it, a share of the usual; 0 for nobody kept back. Null for as he always has. */
+function tacLast(t) { const c = tacIn(t); return c && c.shape !== 'neutral' ? PTAC.back[c.shape] : null; }
+/* How far off the men it marks your line stands, a share of the usual. */
+function tacOff(t) { const c = tacIn(t); return (c && PTAC.off[c.shape]) || 1; }
+/* What a knock-on's chance is worth of what it was, as your man takes a pass (catchBall, src/match.js). */
+const tacHands = (t, kind) => { const c = kind === 'pass' ? tacIn(t) : null; return (c && PTAC.hands[c.style]) || 1; };
+const tacChasers = t => { const c = tacIn(t); return c && c.style === 'kick' ? PTAC.chasers : 2; };   // after your own kick
+/* What a tackle on c is worth of what it was (commitTackle, src/contact.js): less down the side you push where the other team is weak there, more where it is strong. */
+function tacHold(c) {
+  const t = tacIn(c.team), w = t && M.tacWeak; if (!w || (t.push !== 'left' && t.push !== 'right') || (t.push === 'left' ? c.y > PTAC.side : c.y < 70 - PTAC.side)) return 1;
+  return w === (t.push === 'left' ? 'right' : 'left') ? 1 - PTAC.hold : 1 + PTAC.hold;
+}
 /* The team's existing ratings determine its plan. The low-level simulator
    can pin a single plan for comparisons. No pace bonuses or input reads. */
 const CPU_PLANS = {
@@ -19380,12 +19420,12 @@ function updateLoose(dt) {
    The open shoulder is the side the nearest defender up on the ball is not on; head-on, it is the side with more
    room to touch. He slides wider, then a little deeper, while a defender is inside SUPPORT.clear — never forward,
    and never outside the Key Pass box. A neutral stick picks that man when he is free; past a small tilt the stick still overrides, and the ring names him Free or Marked. */
-function supportSlots(fx, fy, d, n, depth, skipNear, spread = 0) {
-  const out = [];
-  for (const k of [1,-1,2,-2,3,-3,4,-4,5,-5,6,-6,7,-7,8,-8,9,-9]) {
+function supportSlots(fx, fy, d, n, depth, skipNear, spread = 0, lay = null) {   // lay: the coach's tactics (src/play-tactics.js), or null
+  const out = [], gap = lay ? lay.gap : 6.5; if (lay) depth *= lay.deep;
+  for (const k of lay ? lay.order : SLOT_ORDER) {
     if (out.length >= n) break;
     if (skipNear && k === skipNear) continue;             // the near slot on the open side: the held runner stands there instead
-    const y = fy + k*6.5 + clamp(k,-2,2)*spread; if (y < 3 || y > 67) continue;
+    const y = fy + k*gap + clamp(k,-2,2)*spread; if (y < 3 || y > 67) continue;
     out.push({ x:clamp(fx - d*(depth + 1.3*Math.abs(k)), 1, 119), y });
   }
   while (out.length < n) out.push({ x:clamp(fx - d*depth, 1, 119), y:clamp(fy,3,67) });
@@ -19467,10 +19507,10 @@ function commitPoint(p, carrier, lv, dA) {
 }
 function assignMarks(T, D, pts, dA, fx, fy, lineX, mode, sweep, shift) {
   if (!D.length) return;
-  let rest = D.slice();
-  if (sweep !== false && rest.length >= 4) {
+  const back = tacLast(D[0].team), off = tacOff(D[0].team); let rest = D.slice();     // the coach's shape without the ball (src/play-tactics.js): null and 1 for the usual
+  if (sweep !== false && back !== 0 && rest.length >= 4) {
     const own = dA > 0 ? 110 : 10;
-    let fbx = fx + dA*(mode === 'kick' ? 10 : 18);
+    let fbx = fx + dA*(mode === 'kick' ? 10 : 18)*(back || 1);
     fbx = dA > 0 ? Math.min(fbx, own+3) : Math.max(fbx, own-3);
     const fby = 35 + (fy-35)*0.5;
     const fb = nearestOf(rest, fbx, fby);
@@ -19488,7 +19528,7 @@ function assignMarks(T, D, pts, dA, fx, fy, lineX, mode, sweep, shift) {
     const a = ps[i]; let x;
     if (lineX != null) x = lineX;
     else if (mode === 'kick') x = a.x + dA*7;
-    else { x = a.x + dA*4.5; x = dA > 0 ? Math.max(x, fx+2.5) : Math.min(x, fx-2.5); }
+    else { x = a.x + dA*4.5*off; x = dA > 0 ? Math.max(x, fx+2.5) : Math.min(x, fx-2.5); }
     const lean = !shift || p.offside > 0 ? 0 : shift * WING.line;
     T.set(p, { x:clamp(x,1,119), y:clamp(a.y + (fy-a.y)*0.12 + lean, 2, 68), s:maxSpeed(p)*0.86 });
   });
@@ -19517,7 +19557,8 @@ function matchTargets() {
     const may = b.state === 'loose' && callsLv('fit') ? canPlay : null;   // a loose ball: only men who may play it go for it (src/calls.js)
     for (const side of [A, D]) {
       const s = (may ? side.filter(may) : side.slice()).sort((p,q) => hyp(p.x-fx, p.y-fy) - hyp(q.x-fx, q.y-fy));
-      for (const p of s.slice(0,2)) T.set(p, { x:fx, y:fy, s:maxSpeed(p), a:16 });
+      const after = side === D && s.length && b.state === 'air' && b.f.kind === 'kick' ? tacChasers(s[0].team) : 2;   // your kick, in the air: a third man after it on Kick
+      for (const p of s.slice(0,after)) T.set(p, { x:fx, y:fy, s:maxSpeed(p), a:16 });
     }
     A = A.filter(p => !T.has(p)); D = D.filter(p => !T.has(p));
   } else if (mode === 'pass') {
@@ -19545,7 +19586,7 @@ function matchTargets() {
   // Keep the first receiver, open shoulder and set pieces unchanged.
   const spread = reset ? 1 : M.cpuPlan === 'team' && att === 1 && (mode === 'held' || mode === 'pass') &&
     !M.contact && wingEligible(0) ? cpuTeamSpread() : 0;
-  const slots = supportSlots(fx, fy, dA, rest.length, depth, pod ? pod.skip : 0, spread);
+  const slots = supportSlots(fx, fy, dA, rest.length, depth, pod ? pod.skip : 0, spread, tacRunners(att));
   const lead = mode === 'pass' && b.f.target ? dA*maxSpeed(b.f.target)*0.95*RUNON.line : 0;   // the line keeps running while the ball is in the air, instead of pulling up round the landing spot
   assignByY(T, rest, slots, lead);
   if (pod) T.set(pod.holder, { x:clamp(pod.at.x + lead, 1, 119), y:pod.at.y, s:maxSpeed(pod.holder) });
@@ -24060,6 +24101,13 @@ function hcTacSet(hc, key, value) {
   save();
   return true;
 }
+/* The match being played has the job's tactics for your own men (src/play-tactics.js), null on the default; hcPlayTac changes one from its pause card,
+   from the moment play goes on: the job's too, as from the team page. */
+function hcTacArm(hc) { const t = hcTac(hc); M.tac = hcTacOn(t) ? t : null; }
+function hcPlayTac(key, value) {
+  const hc = hcJob(); if (!hc || !M || !M.hc || M.over || M.kids || !hcTacSet(hc, key, value)) return false;
+  hcTacArm(hc); return true;
+}
 /* What is known of the next match's other team, or null: { push, side }, side the one of their sides that is weak and push yours that meets it
    ("Their right side is weak. Push left."). One fixture in five has none; Kids are never told, having no tactics. */
 function hcTacTip(hc = hcJob()) {
@@ -24093,6 +24141,7 @@ function hcArm(hc, s, f) {
   const men = hcSheetMen(hc, s), kn = s.xi.indexOf(s.k) + 1;
   M.hc = { ids:s.xi.slice(), c:s.c, k:s.k, kind:f.kind, round:f.round, names:men.xi.map(hcName), stars:hcStarsOf(men.xi), done:false, mood:hcMoodNow(hc, s), talk:null,
     club:hcIsClub(hc), job:hcIsClub(hc) ? 'club' : 'nation' };   // club: a club's league game (hcJob reads the job from it while the game is under way)   // mood: the one it kicked off with (a half-time talk moves it, hcHalfTalk)
+  hcTacArm(hc); M.tacWeak = hcmWeak(hcSeedFor(hc, f.kind, f.round));   // the job's tactics for your own men, and the other team's weak side (src/play-tactics.js)
   M.hc.kickerP = M.players.find(p => p.team === 0 && p.n === kn) || null;
   M.hc.kickNat = { ...M.nat[0], kicking:hcManAbility(men.k, kn, 'kicking') };
   M.pressStats = {};
@@ -39100,7 +39149,7 @@ function releaseTouch() {                                  // the phone turned, 
    when the browser makes no click of its own. A browser's click that comes anyway, before the next touch and at the tap, is eaten. The
    tutorial card's tap anywhere is the card's own click. A mouse, the keys and a controller click as before; a menu outside play is
    untouched. */
-const TAP = { layers:'#m-tut, #m-pen, #m-break, #m-talk, #m-pause, #md-skip, #md-replay-close, #m-practice, #b-pause, .hc, #demo-skip', slop:12, move:16, near:48, gap:500, from:new Map(), eat:false, x:0, y:0, at:0 };
+const TAP = { layers:'#m-tut, #m-pen, #m-break, #m-talk, #m-pause, #m-tac, #md-skip, #md-replay-close, #m-practice, #b-pause, .hc, #demo-skip', slop:12, move:16, near:48, gap:500, from:new Map(), eat:false, x:0, y:0, at:0 };
 function tapTarget(start) {                                // what a touch begun on start clicks when it lifts: a shown, enabled button in play, or the tutorial card itself
   const layer = start && typeof start.closest === 'function' ? start.closest(TAP.layers) : null;
   if (!layer || layer.closest('[hidden]')) return null;
@@ -39396,6 +39445,7 @@ function navLayer() {                                      // the top layer: the
   const mn = $('m-minis'); if (mn && !mn.hidden) return mn;   // then Leave Minis? (kids.js), over any card it was asked from
   const rm = $('m-remove'); if (rm && !rm.hidden) return rm;   // Remove {0}? (src/ui-players.js), over Who's Playing?
   const pz = $('m-pause'); if (pz && !pz.hidden) return pz;
+  if (typeof ptUp === 'boolean' && ptUp) return $('m-tac');   // Tactics on it, over the penalty card too (src/ui-coach-tactics.js)
   for (const m of document.querySelectorAll('.modal')) if (!m.hidden) return m;
   for (const s of document.querySelectorAll('.screen')) if (!s.hidden) return s;
   return null;
@@ -39517,15 +39567,12 @@ function navMove(seat, dx, dy) {                           // the nearest candid
   if (!focusEl || !cands.includes(focusEl)) { const d = DEFAULT_FOCUS[layer.id], el = d && d(); setFocus(el && cands.includes(el) ? el : cands[0]); return focusEl; }   // the first press puts the ring on the default button
   if (!dx && !dy) return focusEl;
   if (navScroll(focusEl, dy)) return focusEl;              // a list in its own box: scrolled while it has room that way
-  // The two switches form a row between Resume and the selected Hints button.
+  // The pause card's rows, top to bottom (two players' Hints are a row of their own): Up and Down go to the next one's camera in use, or its first button.
   if (layer.id === 'm-pause' && dy && !layer.classList.contains('cam-preview')) {
-    const audio = focusEl.id === 'pz-sound' || focusEl.id === 'pz-commentary';
-    const firstHint = cands.find(el => el.closest?.('#pz-h0') && el.getAttribute('aria-pressed') === 'true');
-    let to;
-    if (focusEl.id === 'pz-resume' && dy > 0) to = $('pz-sound');
-    else if (audio) to = dy < 0 ? $('pz-resume') : firstHint;
-    else if (dy < 0 && focusEl.closest?.('#pz-h0')) to = $('pz-sound');
-    if (to && cands.includes(to)) { setFocus(to); return to; }
+    const cams = $('pz-cam').querySelectorAll ? [...$('pz-cam').querySelectorAll('button')] : [], hints = [$('pz-h0'), $('pz-h1')], audio = [$('pz-sound'), $('pz-commentary')], rows = [[$('pz-resume')], [$('pz-tac'), $('pz-skip')], ...(cands.includes($('pz-h1')) ? [audio, hints] : [[...audio, ...hints]]), cams, [$('pz-quit')]].map(r => r.filter(b => cands.includes(b))).filter(r => r.length);
+    const at = rows.findIndex(r => r.includes(focusEl)), next = at < 0 ? null : rows[at + dy];
+    if (next) { const to = next.find(b => cams.includes(b) && b.getAttribute('aria-pressed') === 'true') || next[0]; setFocus(to); return to; }
+    if (at >= 0) return focusEl;
   }
   if (layer.id === 'm-break' && dy && halfSheetOpen()) {
     const to = dy > 0 && focusEl.id === 'br-back' ? $('br-q0') :
@@ -40002,8 +40049,8 @@ function renderHint(s, h) {
 }
 function renderHintSwitches() {                            // the pause card's rows, the join cards' ticks, the penalty card's tick and sublines
   const pair = !!(M && M.two && mode === 'match');
-  $('pz-hl0').textContent = pair ? T_('Player 1 Hints') : T_('Hints'); $('pz-hrow1').hidden = !pair; $('pz-cam').hidden = pair || !!practice;
-  for (const s of [0, 1]) { const seg = $('pz-h' + s); if (seg && seg.children) [...seg.children].forEach((b, i) => b.setAttribute('aria-pressed', String((i === 0) === hintsOn(s)))); }
+  $('pz-hl0').textContent = pair ? T_('Player 1 Hints') : T_('Hints'); $('pz-h1').hidden = !pair; $('pz-cam').hidden = pair || !!practice;
+  for (const s of [0, 1]) $('pz-h' + s).setAttribute('aria-pressed', String(hintsOn(s)));
   for (const s of [0, 1]) $('jt' + s).classList.toggle('off', !settings.twoHints[two.swapped ? 1 - s : s]);
   const ps = penCtx && M && M.two ? seatOfTeam(penCtx.team) : 0, on = hintsOn(ps);
   $('m-pen').classList.toggle('nohints', !on); $('ht-pen').classList.toggle('off', !on);
@@ -40065,7 +40112,7 @@ function tutPlay() {                                        // Play (or Skip): t
 for (const s of [0, 1]) {
   $('ht' + s).addEventListener('click', () => setHints(s, false));
   $('jt' + s).addEventListener('click', () => setHints(s, !hintsOn(s)));
-  [...($('pz-h' + s).children || [])].forEach((b, i) => b.addEventListener('click', () => setHints(s, i === 0)));
+  $('pz-h' + s).addEventListener('click', () => setHints(s, !hintsOn(s)));
 }
 $('ht-pen').addEventListener('click', () => { const s = penCtx && M && M.two ? seatOfTeam(penCtx.team) : 0; setHints(s, !hintsOn(s)); });
 $('m-tut').addEventListener('click', e => { if (e.target && e.target.closest && e.target.closest('button')) return; tutAdvance(); });   // a tap anywhere advances; the buttons speak for themselves
@@ -40632,7 +40679,7 @@ function pause() {
   if (typeof hcWatchHold === 'function' && hcWatchHold()) return;   // Head Coach's Watch has its own Pause, and stops by it (src/ui-coach-watch.js)
   if (demoOn()) { demoStop(); return; }                    // Watch How has no pause card: a hidden app, a lost focus or a turned phone ends it on the ready card, so nothing can stay held or paused
   if (practice && (practice.done || practice.ready)) return;
-  if (!playing() || M.over || M.phase === 'break' || M.skip) return;
+  if (!playing() || M.over || M.phase === 'break' || M.skip || ptUp) return;   // ptUp: its Tactics card is up, so it is paused already (src/ui-coach-tactics.js)
   matchdayPause();
   M.paused = true;
   $('pz-score').textContent = practice ? T_(practice.name) : sideName(M.nat[0]) + ' ' + M.score[0] + '\u00a0–\u2060\u00a0' + M.score[1] + ' ' + sideName(M.nat[1]);   // the score never splits across lines (the joiner stops a break after the dash); a drill has no score, so its name
@@ -40653,7 +40700,7 @@ function pause() {
 function resume() {
   if (practice && (practice.done || practice.ready)) return;
   if (!M) return;
-  M.paused = false; $('m-pause').hidden = true;
+  M.paused = false; $('m-pause').hidden = true; ptShut();
   pauseCameraPreview(false);
   for (const inp of inputs) { inp.keys.clear(); inp.aPressed = inp.bPressed = inp.cPressed = false; inp.cDown = false; inp.flick = 0; inp.gest = null; }
   clearCharge(); // a Kick released on the pause card must not fire when play resumes
@@ -43353,10 +43400,10 @@ const skipOn = () => !!(playing() && !practice && !M.two && !M.auto && !M.over &
 function skipLabel() {
   $('pz-skip').innerHTML = skipArmed ? esc(isDesk() ? T_('Press Again to Skip') : T_('Tap Again to Skip')) + '<small class="hsub">' + esc(T_('{0} Now. The Result Stands', M.score[0] + '\u00a0–\u00a0' + M.score[1])) + '</small>' : esc(T_('Skip to Full Time'));
 }
-function skipOffer() {                                     // the pause card has come up
-  const on = skipOn();
+function skipOffer() {                                     // the pause card has come up: Tactics (src/ui-coach-tactics.js) and Skip to Full Time, whichever there are, side by side under Resume
+  const on = skipOn(), tac = ptOn();
   skipArmed = false;
-  $('pz-skip').hidden = !on; $('pz-leave').classList.toggle('one', !on);
+  $('pz-skip').hidden = !on; $('pz-tac').hidden = !tac; $('pz-leave').hidden = !on && !tac; $('pz-leave').classList.toggle('one', !on || !tac);
   if (on) skipLabel();
 }
 function skipDisarm() { if (skipArmed) { skipArmed = false; skipLabel(); } }
@@ -51344,7 +51391,7 @@ DEFAULT_FOCUS['m-hswap'] = () => ($('hs-list').querySelector ? $('hs-list').quer
    - Players | Formation over the pitch. Players is the seven and the bench (src/ui-coach.js). Formation is the seven lined up as the tactics
      have them, with where they push and how, and the tactics where the bench was: Shape, Push and Style, one of each. The pitch is a picture:
      a tap on it changes nothing. Under them, what the assistant has seen of the other side (hcTacTip), and what the choice just made does
-     (TAC_DOES); with the slider on Play, that they are for Watch and Instant. Not on Kids, who have no tactics.
+     (TAC_DOES; with the slider on Play, how your own men line up for it, TAC_PLAYS). Not on Kids, who have no tactics.
    - Each of the three is a knob on a line with the usual game in the middle: Defence to Attack, Left to Right, Kick to Run. The knob goes with
      the finger or the mouse and the choice with it; a tap, a key or a controller picks a stop, which is a button of its own. Both Flanks is
      beside Push, and puts a knob at each end; pressed again it is back in the middle.
@@ -51358,6 +51405,11 @@ const TAC_WORD = { attack:K_('Attack##how a team lines up'), neutral:K_('Neutral
 const TAC_DOES = { attack:K_('More line breaks for you, and for them.'), neutral:K_('No extra risk at either end.'), defence:K_('Fewer line breaks for them, and for you.'),
   left:K_('More of the ball goes down your left.'), centre:K_('Your usual game, no side favoured.'), right:K_('More of the ball goes down your right.'), flanks:K_('More line breaks, more knock-ons.'),
   pass:K_('Your usual game, ball in hand.'), kick:K_('More territory, less of the ball.'), run:K_('Fewer knock-ons, fewer line breaks.') };
+/* And in a match you play, where they are how your own men line up (src/play-tactics.js). */
+const TAC_PLAYS = { attack:K_('Runners up close. One hangs back to cover.'), neutral:K_('Your usual line.'), defence:K_('Runners deeper. Everyone in the line.'),
+  left:K_('More of your runners on the left.'), centre:K_('Runners on each side of you in turn.'), right:K_('More of your runners on the right.'), flanks:K_('Runners spread wide on both sides.'),
+  pass:K_('Your usual spacing.'), kick:K_('A third runner chases your kicks.'), run:K_('Runners closer in. Fewer knock-ons.') };
+const tacDoes = v => T_((hzLayer() === 'play' ? TAC_PLAYS : TAC_DOES)[v]);
 const tacSay = t => Object.keys(HC_TAC).map(k => T_(TAC_WORD[t[k]])).join(' · ');
 /* The stops along each line, the usual game (HC_TAC0) in the middle. A push on neither side nor the centre is both flanks: a knob at each end. */
 const TAC_LINE = { shape:['defence', 'neutral', 'attack'], push:['left', 'centre', 'right'], style:['kick', 'pass', 'run'] };
@@ -51455,7 +51507,7 @@ function hzViewDraw() {
 }
 function hzTacDraw() {
   const hc = hcJob(), t = hcTac(hc), f = hcAhead(hc), tip = hcTacTip(hc), box = $('hz-tac');
-  const play = hzLayer() === 'play', say = play ? T_('For Watch and Instant.') : tip ? tacTipSay(tip) : '', does = play ? T_('In Play, you call it on the pitch.') : hzTacNew ? T_(TAC_DOES[hzTacNew]) : '', html = tacRows(t, 'hz-t', 'data-hfit="11"') + `<p class="tc-tip" data-hfit="11">${say}</p><p class="tc-does" data-hfit="11">${does}</p>`;
+  const say = tip ? tacTipSay(tip) : '', does = hzTacNew ? tacDoes(hzTacNew) : '', html = tacRows(t, 'hz-t', 'data-hfit="11"') + `<p class="tc-tip" data-hfit="11">${say}</p><p class="tc-does" data-hfit="11">${does}</p>`;
   if (box.querySelector && box.querySelector('[data-tac]')) {
     tacRowsDraw(box, t);
     for (const [q, w] of [['.tc-tip', say], ['.tc-does', does]]) { const p = box.querySelector(q); if (p.textContent !== w) p.textContent = w; }
@@ -51464,15 +51516,40 @@ function hzTacDraw() {
   tacBoard($('hz-form'), t, f.teams[f.user]);
 }
 /* As the page opens: a push kept from the last match that is the wrong way for this one (the weak side is this fixture's own), or null. */
-const tacWrongWay = hc => { const tip = hcTacTip(hc), t = hcTac(hc); return tip && hzLayer() !== 'play' && t.push !== tip.push && ['left', 'right'].includes(t.push) ? tacTipSay(tip) : null; };
-/* What the pitch said as the page opened, said again for what has been chosen since: the wrong way's advice goes once it is taken, or Play is picked. */
+const tacWrongWay = hc => { const tip = hcTacTip(hc), t = hcTac(hc); return tip && t.push !== tip.push && ['left', 'right'].includes(t.push) ? tacTipSay(tip) : null; };
+/* What the pitch said as the page opened, said again for what has been chosen since: the wrong way's advice goes once it is taken. */
 function hzNoteAgain() { const hc = hcJob(); if (hkNote && hkNote.open) hkNote = hzOpenNote(hc, hcSheet(hc)); }
 const tacTipSay = tip => (tip.push === 'left' ? T_('Their right side is weak. Push left.') : T_('Their left side is weak. Push right.'));
 function hzTacSet(key, v) {
   if (!hcTacSet(hcJob(), key, v)) return false;
-  hzTacNew = v; hzNoteAgain(); menuSound('press'); hzTacDraw(); hzFitAll($('hz-tac')); hzSay(tacSay(hcTac(hcJob())) + '. ' + (hzLayer() === 'play' ? $('hz-tac').querySelector('.tc-does').textContent : T_(TAC_DOES[v])));
+  hzTacNew = v; hzNoteAgain(); menuSound('press'); hzTacDraw(); hzFitAll($('hz-tac')); hzSay(tacSay(hcTac(hcJob())) + '. ' + tacDoes(v));
   return true;
 }
+/* ---------- in a match you play ----------
+   Tactics on the pause card (the owner, 26 Dec 2026, shown two places for it: "On the pause menu"): the same three lines on a card of their own, for
+   your own men from the moment play goes on (hcPlayTac, src/coach.js). Every way out of it is back to the match: its button, Escape, P and a
+   controller's B. */
+let ptUp = false, ptNew = null, ptAt = -Infinity;       // the card is up; the choice just made; when it came up
+const ptOn = () => !!(M && M.hc && !M.over && !M.kids && !practice && hcJob());
+function ptOpen() {
+  if (!ptOn() || !M.paused) return false;
+  ptUp = true; ptNew = null; ptAt = performance.now(); $('m-pause').hidden = true; $('m-tac').hidden = false; ptDraw();
+  if (focusEl) setFocus(DEFAULT_FOCUS['m-tac']());
+  return true;
+}
+function ptShut() { if (ptUp) { ptUp = false; $('m-tac').hidden = true; } }   // as play goes on (resume, src/ui-menus.js)
+function ptDraw() {
+  const t = hcTac(hcJob()), w = M.tacWeak, box = $('pt-rows'), say = w ? tacTipSay({ push:HC_FACING[w] }) : '', does = ptNew ? T_(TAC_PLAYS[ptNew]) : '';
+  if (box.querySelector && box.querySelector('[data-tac]')) { tacRowsDraw(box, t); box.querySelector('.tc-tip').textContent = say; box.querySelector('.tc-does').textContent = does; }   // the rows stay up from one match to the next, whose weak side is its own
+  else box.innerHTML = tacRows(t, 'pt', 'data-hfit="11"') + `<p class="tc-tip" data-hfit="11">${say}</p><p class="tc-does" data-hfit="11" role="status">${does}</p>`;
+  hzFitAll(box);
+}
+function ptSet(key, v) { if (!hcPlayTac(key, v)) return false; ptNew = v; menuSound('press'); ptDraw(); return true; }
+DEFAULT_FOCUS['m-tac'] = () => ($('pt-rows').querySelector && $('pt-rows').querySelector('[aria-pressed="true"]')) || $('pt-go');
+$('pz-tac').addEventListener('click', () => ptOpen());
+$('pt-go').addEventListener('click', e => { if (!careerTapEarly(e, ptAt)) resume(); });
+$('pt-rows').addEventListener('click', e => { if (careerTapEarly(e, ptAt)) return; const b = e.target && e.target.closest ? e.target.closest('[data-tac]') : null, p = b && tacPress(b, hcTac(hcJob())); if (p) ptSet(...p); });
+tacDrag($('pt-rows'), { since:() => ptAt, now:() => hcTac(hcJob()), set:ptSet });
 /* The slider: where it is, moved, and what Kick Off does. */
 const hzLayer = () => { const l = (hcJob() || {}).layer; return HC_LAYERS.includes(l) ? l : 'watch'; };
 const HZ_STOPS = { play:'hz-play', watch:'hz-watch', instant:'hz-sim' };
@@ -51482,8 +51559,8 @@ function hzSlideDraw() {
 }
 function hzLayerSet(k) {
   const hc = hcJob(); if (!hc || !HC_LAYERS.includes(k) || k === hc.layer) return false;
-  hcLayerTo(hc, k); save(); menuSound('press'); hzSlideDraw(); hzNoteAgain();
-  if (hzView === 'formation') { hzTacDraw(); hzFitAll($('hz-tac')); } else hzRefresh();   // the tactics are not for a match you play yet: it says so
+  hcLayerTo(hc, k); save(); menuSound('press'); hzSlideDraw();
+  if (hzView === 'formation') { hzTacDraw(); hzFitAll($('hz-tac')); }   // what a choice does is said for the match it is for
   return true;
 }
 function hzKick() { return { play:hcPlayGo, watch:hcWatchGo, instant:hcSimGo }[hzLayer()](); }
@@ -54078,7 +54155,7 @@ function nativeBack() {
   const gate = $('m-gate'), pz = $('m-pause');
   if (!(gate && !gate.hidden) && playing() && !(practice && (practice.done || practice.ready))) {
     if (!M.paused) { pause(); if (M.paused) return; }
-    else if (pz && !pz.hidden) { resume(); return; }
+    else if ((pz && !pz.hidden) || ptUp) { resume(); return; }
   }
   if (navBack(0)) return;
   const home = $('s-home');
@@ -54372,7 +54449,7 @@ function frameDraw(dt, sized) {
     return;
   }
   demoOwed = 0;
-  if (M && M.paused && !$('m-pause').hidden) {               // behind the pause card nothing moves: the picture stands until the camera, the size or the art changes it
+  if (M && M.paused && (ptUp || !$('m-pause').hidden)) {     // behind the pause card, or Tactics on it, nothing moves: the picture stands until the camera, the size or the art changes it
     const key = V.W + 'x' + V.H + 'x' + V.dpr + 'x' + settings.cam + ART.state;
     if (sized || key !== pauseKey) { pauseKey = key; pauseDraws = PAUSE_DRAWS; }
     if (pauseDraws <= 0) return;
@@ -54511,7 +54588,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     afterMatch:hcAfterMatch, on:hcOn, yearGo:hcYearGo, tableOpen:hcTableOpen, setLast:v => { hcLast = v; }, resultShow:hcResultShow,
     breakdown:hcBreakdown, reasons:hcReasons, traitsOf:hcTraitsOf, stageOf:hcStageOf, shirtLean:hcShirtLean, sevenSide:hcSevenSide, manBack:hcManBack, manCaptain:hcManCaptain, renameShow:hcRenameShow, keyOpen:hcKeyOpen, keyClose:hcKeyClose, manFrom:() => hkManFrom,
     HALF:HC_HALF, SAY:HC_SAY, TALK:HC_TALK, TALK_LINES:HC_TALK_LINES, talkClean:hcTalkClean, talkV:hcTalkV, talkFit:hcTalkFit, talkDraw:hcTalkDraw, halfTalkOn:hcHalfTalkOn, halfTalk:hcHalfTalk, talkUp:() => tkUp, talkAsk:hcTalkAsk, talkHalf:hcTalkHalf, talkDone:hcTalkDone, talkShut:hcTalkShut, talkDraw:() => { tkDraw(); careerFit($('m-talk')); }, talkPass:hcTalkPass, talkWhy:hcTalkWhy, talkStake:hcTalkStake, talkScene:hcTalkScene, talkState:hcTalkState, HALF_SCENES:HC_HALF_SCENES, FULL_SCENES:HC_FULL_SCENES, TALK_ROOM:HC_TALK_ROOM, TALK_ONE:HC_TALK_ONE, TALK_SAY:HC_TALK_SAY, WHY:HC_WHY, commentOn:hcCommentOn, comment:hcComment, talkLines:hcTalkLines,
-    TAC:HC_TAC, TAC0:HC_TAC0, tacClean:hcTacClean, tac:hcTac, tacSet:hcTacSet, tacTip:hcTacTip, tacWorking:hcTacWorking, watchTacs:hcWatchTacs, CHANNEL:HC_CHANNEL, channelOf:hcChannelOf, watchTac:hcWatchTac, watchTacNow:hcWatchTacNow, modelTac:hcmTac, weakOf:hcmWeak,   // tactics (26 Dec 2026)
+    PTAC, tacRunners, tacLast, tacOff, tacHands, playTac:hcPlayTac, playTacOpen:ptOpen, playTacOn:ptOn, tacChasers, tacHold, TAC:HC_TAC, TAC0:HC_TAC0, tacClean:hcTacClean, tac:hcTac, tacSet:hcTacSet, tacTip:hcTacTip, tacWorking:hcTacWorking, watchTacs:hcWatchTacs, CHANNEL:HC_CHANNEL, channelOf:hcChannelOf, watchTac:hcWatchTac, watchTacNow:hcWatchTacNow, modelTac:hcmTac, weakOf:hcmWeak,   // tactics (26 Dec 2026)
     model:modelMatch, edge:hcmUp, edge1:hcmUp1, modelUs:hcModelUs, modelThem:hcModelThem, modelTally, modelSide:hcmSide, modelPom:hcmPom, HCM, PLANS:HCM_PLANS, KINDS:HCM_KINDS, modelShare:hcmShare, goldShare:GOLD_SHARE,
     WATCH_UNITS:HC_WATCH_UNITS, WATCH_STATES:HC_WATCH_STATES, watchStart:hcWatchStart, watchMatch:hcWatchMatch, watchLevers:hcWatchLevers, watchPlan:hcWatchPlan, watchPlanNow:hcWatchPlanNow, watchLeft:hcWatchLeft, watchHalfOf:hcWatchHalfOf,
     watchTalk:hcWatchTalk, watchTalkOn:hcWatchTalkOn, watchMark:hcWatchMark, watchResolve:hcWatchResolve, watchFinish:hcWatchFinish, watchClean:hcWatchClean, watchView:hcWatchView, watchRating:hcWatchRating, watchClock:hcWatchClock, watchKey:hcWatchKey, watchLive:hcWatchLive, watchAsks:hcWatchAsks, watchCall:hcWatchCall, watchCallTap:hwCall, watchDecide:hwDecide, CALL:HC_CALL,
