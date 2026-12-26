@@ -17419,10 +17419,7 @@ function dropZone(c) {                                     // is this carrier of
   if (!inp || c !== ctrlOf(t) || b.state !== 'held' || b.carrier !== c || M.phase !== 'play' || M.cut || c.hold < 0.3 || c.bind) return off();
   const j = frameVec(t, inp.world());
   if (Math.abs(j.y) > 0.55 || j.x < -0.3) return off();   // pointing at touch, or back: the button is today's kick
-  const S = M.stats.gain, life = M.careerLifeStats, made = [S[0], S[1], M.runStart, M.longestRun, life && life.metres];   // the button asks this every frame, and the step it runs ahead (moveAll) counts the metres made as it goes:
-  const proj = projectHold(c, holdLead());                 // ground he has not run yet is put back with him, for the full-time card, the longest carry and a career's target. (A CPU kicker's one look ahead as he strikes still counts: tools/calls.mjs's pins hold its stats)
-  [S[0], S[1], M.runStart, M.longestRun] = made; if (life) life.metres = made[4];
-  const f = toFrame(t, proj.x, proj.y), D = hyp(110 - f.x, 35 - f.y);
+  const proj = projectHold(c, holdLead()), f = toFrame(t, proj.x, proj.y), D = hyp(110 - f.x, 35 - f.y);
   if (f.x < 70 || f.x > 104 || D > 42 || Math.abs(Math.atan2(35 - f.y, 110 - f.x)) > 40*D2R) return off();
   const g = goalOf(t, proj.x, proj.y, 'drop', c, CALM);
   const on = g.mClear <= k.range;                          // in range: a calm pure strike reaches the bar
@@ -17450,13 +17447,20 @@ const HOLD_KEYS = ['x', 'y', 'vx', 'vy', 'fx', 'fy', 'down', 'tcd', 'side', 'hol
 function projectHold(c, lead) {
   const t = c.team, n = Math.max(0, Math.round(lead/STEP)), dt = n ? lead/n : 0, P = M.players;
   const saved = P.map(p => HOLD_KEYS.map(k => p[k])), steps0 = M.stats.steps, drop0 = c.drop;
+  const S = M.stats.gain, made = [S[0], S[1]], run0 = M.runStart, long0 = M.longestRun, life = M.careerLifeStats, metres0 = life && life.metres;
   if ((!isHuman(t) || proRun(c)) && !c.drop) c.drop = { t:1e9, g:null };   // a CPU kicker (Pro Mode: or your teammate) brakes through the wind-up, and never strikes inside the projection
   for (let i = 0; i < n; i++) moveAll(dt);
   const out = { x:c.x, y:c.y, vx:c.vx, vy:c.vy, opps:P.filter(q => q.team !== t && q.down <= 0).map(q => ({ q, x:q.x, y:q.y, vx:q.vx, vy:q.vy })) };
   P.forEach((p, i) => HOLD_KEYS.forEach((k, j) => { p[k] = saved[i][j]; }));
   M.stats.steps = steps0; c.drop = drop0;
+  M.runStart = run0; M.longestRun = long0; if (life) life.metres = metres0;
+  M.ahead ||= [0, 0]; for (const i of [0, 1]) M.ahead[i] += S[i] - made[i];
   return out;
 }
+/* The metres a side has really made. moveAll counts them as it goes, and the look ahead above runs it for ground nobody has run yet: the
+   Drop Goal label asks every frame, so a four-minute match read 1220 (26 Dec 2026). stats.gain keeps its count, which the pinned matches
+   hold (tools/calls.mjs, kids.mjs, locker.mjs); whatever shows the metres takes the looks ahead off it here. */
+const metresMade = i => (M.stats.gain ? M.stats.gain[i] - (M.ahead ? M.ahead[i] : 0) : undefined);
 // the chargers: every standing opponent within 15m of the kick spot ahead of it or level, and behind it only within the shoulder radius (a man on the
 // kicker's shoulder counts, a chaser deeper behind him does not, at the label and in the cut alike), the nearest three. Each is frozen where `proj` puts
 // him (or where he really stands), with his speed toward the kicker and his top speed. g.x/g.y is the kick spot, in the frame.
@@ -20518,7 +20522,7 @@ function recordChampResult() {
       const made = key === 'duelN' ? 'won' : 'made';
       detail[key] = { att:S[key]?.att?.[0], [made]:S[key]?.[made]?.[0] };
     }
-    detail.gain = S.gain?.[0];
+    detail.gain = metresMade(0);
     const valid = cleanSeasonStats(detail);
     if (valid) mine.stats = valid;
   }
@@ -40367,7 +40371,7 @@ function fillMatchStats() {
   rows.push(row(T_('Tackles'), of(S.tk.made[0], S.tk.att[0]), of(S.tk.made[1], S.tk.att[1])));
   const duel = t => isHuman(t) ? of(S.duelN.won[t], S.duelN.att[t]) : '\u2013';
   rows.push(row(T_('Duels'), duel(0), duel(1)));
-  const metres = t => { const n = Math.round(S.gain[t]); return n < 0 ? '\u2212' + (-n) : String(n); };
+  const metres = t => { const n = Math.round(metresMade(t)); return n < 0 ? '\u2212' + (-n) : String(n); };
   rows.push(row(T_('Metres Made'), metres(0), metres(1)));
   const head = t => `<th scope="col">${esc(M.nat[t].id)}</th>`;
   el.innerHTML = `<table><thead><tr><th scope="col"></th>${head(0)}${head(1)}</tr></thead><tbody>${rows.join('')}</tbody></table><p class="key">${T_('Made / attempted. Metres Made is ground gained with the ball.')}</p>`;
@@ -54049,7 +54053,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
   skip:{ SKIP, on:skipOn, offer:skipOffer, start:skipStart, frame:skipFrame, running:() => !!skipRun },   // src/skip-time.js: Skip to Full Time
   running:{ on:runMoves, now:runNow, hand:runHand, fire:runFire },   // src/running-moves.js
   kick:{ KICK, CAM, toFrame, toWorld, frameVec, makeGoal, goalOf, windNow, makeWind, kickWind, launchOf, posAt, velAt, crossOf, judgeCross, scores, curlOf, clearPower, aimFor, aimAt, bandOf, strikeGoal, cpuKickInputs, gradeOf, verdictOf, layoutOf, kickCam, kickPose, ballAt, kickView, verdictLow, pr, cutTitle, goalLabels,
-    dropZone, projectHold, holdSteps, holdLead, kickLabel, rushersOf, rushAt, blockedBy, startDropCut, applyDrop, stopSpot, stageDrop, cpuDrop, cpuDropStrike, cpuDropOffer, kickBall, kickScene, arrowShow },
+    dropZone, metresMade, projectHold, holdSteps, holdLead, kickLabel, rushersOf, rushAt, blockedBy, startDropCut, applyDrop, stopSpot, stageDrop, cpuDrop, cpuDropStrike, cpuDropOffer, kickBall, kickScene, arrowShow },
   sidesOf:{ teamSide, sidesMeet, MIXED_THROUGH, careerNewOpen, careerNewGo, careerLookSet, careerLookOpen, careerLook, CAREER_LOOK, CAREER_BUILDS, CAREER_STYLE_NAMES, CAREER_HAIR_NAMES, CAREER_STYLE_ORDER, CAREER_HAIR_ORDER, lookTab:() => lookTab, navTabStep, renderCareerEnd, draft:() => careerDraft, teamList:() => teamList, quickPick:() => quickPick, artPreview, deleteTeam:() => $('bd-del').click(), saveBuilder:() => $('bd-save').click() },
   ratings:{ BUNDLED:RATINGS_BUNDLED, CLUB_RATED, starsOfOverall, starsOf, starsWords, starsHtml, TEAM_LEVELS, teamLevelOf, teamBudget, abilitiesFor, sumOfOverall, sumOfRated, PART_SUM, clean:ratingsClean, sync:ratingsSync, fetch:ratingsFetch, boot:ratingsBoot, line:ratingsLine, now:() => ratingsNow, waiting:() => ratingsWaiting, reset:() => { ratingsNow = RATINGS_BUNDLED; ratingsWaiting = null; } },
   real:{ RESULTS, SITE:RESULTS_SITE, KEPT:RESULTS_KEPT, clean:resultsClean, entry:realEntry, news:realNews, delta:realDelta, side:realSide, base:realBase, open:realOpen, today:realToday, london:londonDate, day:realDay, add:realAdd, form:realForm, said:realFormSaid, line:realLine, opp:realOpp,
