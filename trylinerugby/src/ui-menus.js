@@ -1405,7 +1405,7 @@ let pickFrom = null;                                       // the home's button 
 function openTeams(m, comp, o) {
   const how = (o && o.dev) || (focusEl ? 'pad' : lastPress === 'key' ? 'kb' : pickFilterHow(null, null));   // how it was asked for, for a Filter opened at the top: a controller's ring, a key, a computer's mouse or a finger (pickFilter)
   resultsSync();                                             // a results file that came while the home was not showing (src/results.js)
-  $('s-teams').classList.remove('compare');$('compare').hidden=m!=='quick';$('compare').textContent=T_('Compare stats');$('compare').setAttribute('aria-pressed','false');
+  $('s-teams').classList.remove('compare');$('compare').hidden=m!=='quick';$('compare').textContent=T_('Compare Stats');$('compare').setAttribute('aria-pressed','false');
   pickMode = m; quickPick = null; pick = { sides:[pickSide(), pickSide()], on:0, opener:0, made:null, lifter:null }; pickView = [null, null];
   pickFrom = (o && o.from) || null;
   champCounty = m === 'champ' && comp === 'county';         // Other County (LOCAL): every county on the ladder, your county first in view
@@ -1510,7 +1510,7 @@ function pickFit() {
   const go = $('t-go'), back = $('t-back'), foot = go.parentNode;
   let short = false; try { short = matchMedia('(max-height:440px)').matches; } catch (e) { /* none */ }
   if (pickMode!=='quick' && foot && foot.insertBefore && (back.nextElementSibling === go) !== short) foot.insertBefore(short ? back : go, short ? go : back);   // the order on screen is the order for Tab
-  else if (pickMode === 'quick' && foot && foot.insertBefore && foot.firstElementChild !== back) foot.insertBefore(back, foot.firstElementChild);   // Quick Match: Back | Compare stats | Kick off, as the page has them, whatever a one-side screen moved before it
+  else if (pickMode === 'quick' && foot && foot.insertBefore && foot.firstElementChild !== back) foot.insertBefore(back, foot.firstElementChild);   // Quick Match: Back | Compare Stats | Kick off, as the page has them, whatever a one-side screen moved before it
   go.style.fontSize = '';
   for (let px = parseFloat(getComputedStyle(go).fontSize) || 22; go.scrollWidth > go.clientWidth + 0.5 && px > 14; ) { px -= 1; go.style.fontSize = px + 'px'; }   // Pick Wolverhampton on one line
   const groups = [...scr.querySelectorAll('.btn.pk-group')];
@@ -1961,7 +1961,7 @@ function pickClick(e) {
   }
 }
 for (const s of [0, 1]) $('t-side' + s).addEventListener('click', pickClick);
-$('compare').addEventListener('click',()=>{const show=$('s-teams').classList.toggle('compare');$('compare').textContent=show?T_('Hide stats'):T_('Compare stats');$('compare').setAttribute('aria-pressed',String(show));pickFit()});
+$('compare').addEventListener('click',()=>{const show=$('s-teams').classList.toggle('compare');$('compare').textContent=show?T_('Hide Stats'):T_('Compare Stats');$('compare').setAttribute('aria-pressed',String(show));pickFit()});
 $('t-go').addEventListener('click', () => { ac(); pickGo(); });
 $('t-find').addEventListener('click', e => { if (pickFilter(pick.on, '', { dev:pickFilterHow(e, $('t-find')), from:'find' })) flTapGuard(e); });   // the search icon: the Filter for the side being set
 $('t-back').addEventListener('click', () => {

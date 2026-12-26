@@ -951,7 +951,8 @@ function hcRecord(hc, f, r, o) {
   delete hc.leftCard;                                  // the card of an earlier one left: done with
   const stake = hcTalkStake(hc, f);                    // what rides on it, before it goes in the book (src/coach-talk.js)
   const home = f.home === f.user, hs = home ? r.us : r.them, as = home ? r.them : r.us, ht = home ? r.ut : r.tt, at = home ? r.tt : r.ut;
-  if (f.kind === 'club') clubRecordGame(hc, f, { hs, as, ht, at });   // a club's league game: its table and its next round (src/club.js)
+  let day = null;
+  if (f.kind === 'club') day = clubRecordGame(hc, f, { hs, as, ht, at });   // a club's league game: its table and its next round, and a home day's crowd and money (src/club.js)
   else if (f.kind === 'champ') {
     const c = hc.season, { pair } = userFixture(c), rd = [{ h:pair[0], a:pair[1], hs, as, ht, at }];
     for (const p of c.fixtures[c.round]) if (p !== pair) rd.push(simMatch(c, p[0], p[1], 1, 1, hcmUp));   // a gap counts there as it does in yours (hcmUp)
@@ -995,7 +996,7 @@ function hcRecord(hc, f, r, o) {
   hc.talk = hcTalkClean(hc.talk); hc.talk.v = 0;        // your last full-time words were for this Test: used
   hc.talk.run = res > 0 ? Math.max(0, hc.talk.run) + 1 : res < 0 ? Math.min(0, hc.talk.run) - 1 : 0;
   hcLast = { kind:f.kind, label:f.label, round:f.round, home, us:r.us, them:r.them, ut:r.ut, tt:r.tt, res, by, opp:f.teams[f.opp].name, sim:!o.stats, sides:[f.teams[f.user], f.teams[f.opp]],
-    pom:pom.line, pomId:pom.id, news:[...lines.debut, ...lines.knock, ...lines.caps, ...lines.form].slice(0, HC_NEWS), ...(club ? { league:f.league || '' } : null) };
+    pom:pom.line, pomId:pom.id, news:[...lines.debut, ...lines.knock, ...lines.caps, ...lines.form].slice(0, HC_NEWS), ...(club ? { league:f.league || '' } : null), ...(day ? { day } : null) };
   const why = layer !== 'instant' ? hcTalkWhy(f, r, res, o.ht || hcTalkHalfOf(o.model), hcTalkRode(hc, f, stake, res), hc.talk.run) : null;
   if (why) hcLast.talk = { seed:hcSeedFor(hc, f.kind, f.round), res, margin:r.us - r.them, xi:xi.map(m => m.id), perf, why, said:null };   // the full-time words are open (hcComment)
   return hcLast;

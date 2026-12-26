@@ -3875,6 +3875,8 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
 .hz-at.best{color:var(--flood)}
 .hz-tlab{display:flex;flex:1 1 auto;align-items:center;gap:8px;min-width:0;margin:0;font:900 18px/1 var(--display);text-transform:uppercase;white-space:nowrap}
 .hz-tlab > span:last-child{min-width:0;overflow:hidden}
+.hz-tl{flex:1 1 auto;min-width:0;display:grid;gap:4px}
+.hz-thint{margin:0;font:400 13px/1 var(--body);color:var(--chalk-dim);white-space:nowrap;overflow:hidden}
 .hz-tlab .hk-arm{font-size:11px}
 .hz-tray .hz-stats{grid-template-columns:repeat(3,auto);gap:3px 10px;padding:0;border:0;background:none}
 .hz-tray.two .hz-stats{grid-template-columns:repeat(2,auto);gap:3px 12px}

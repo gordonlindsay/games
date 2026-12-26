@@ -2057,12 +2057,10 @@ LANG_WORDS.fr = {
   "Full time":"Fin du match",
   "Close the gap":"Réduis la distance",
   "You missed {0} of {1} tackles. Stay inside the runner and close the gap before you dive.":"Plaquages manqués : {0} sur {1}. Reste à l’intérieur du porteur et réduis la distance avant de plonger.",
-  "My club":"Mon club",
-  "Choose my club":"Choisir mon club",
+  "Choose My Club":"Choisir mon club",
   "Settings":"Réglages",
-  "My profile":"Mon profil",
   "Real contact skills need a club coach and planned, supervised sessions. The Kids level and Minis hide Contact Games, and a Mini is asked to be sure before leaving Minis. The game asks an age group (Mini, Junior or Adult), which can be skipped, to set its level. It asks no gender: making a male or female player sets the teams, Men or Women, and that can be skipped too. Both stay on this device. Mini turns on the Kids level and Minis. A first name or nickname can be given to tell players apart, and stays on this device too. Mini hides Contact Games at any level, and Driving waits for Adult.":"Les vrais gestes de contact demandent un éducateur de club et des séances préparées et encadrées. Le niveau Enfants et les Minis masquent les Jeux de contact, et le jeu demande confirmation à un Mini avant de quitter les Minis. Le jeu demande une tranche d’âge (Mini, Junior ou Adulte), une question que l’on peut ignorer, pour régler son niveau. Il ne demande pas le genre : créer un joueur ou une joueuse détermine les équipes, Hommes ou Femmes, et ce choix peut aussi être ignoré. Les deux restent sur cet appareil. Mini active le niveau Enfants et les Minis. Un prénom ou un surnom peut être indiqué pour distinguer les joueurs ; il reste lui aussi sur cet appareil. Mini masque les Jeux de contact à tous les niveaux, et Poussée n’est proposé qu’à la tranche Adulte.",
-  "Edit profile":"Modifier le profil",
+  "Edit Profile":"Modifier le profil",
   "Side##camera: the touchline view":"Latérale",
   "Playing Role":"Poste",
   "Journal":"Journal",
@@ -2179,7 +2177,7 @@ LANG_WORDS.fr = {
   "Switch position":"Changer de poste",
   "Unlocked · {0}":"Débloqué · {0}",
   "{0} · Scrapbook":"{0} · Album",
-  "Compare stats":"Comparer les stats",
+  "Compare Stats":"Comparer les stats",
   "Choose teams":"Choisir les équipes",
   "Change opponent":"Changer d’adversaire",
   "Change your team":"Changer ton équipe",
@@ -2187,7 +2185,7 @@ LANG_WORDS.fr = {
   "Kick off":"Jouer",
   "Find an opponent":"Chercher un adversaire",
   "Find your team":"Chercher ton équipe",
-  "Hide stats":"Masquer les stats",
+  "Hide Stats":"Masquer les stats",
   "{0} {1}-{2} v {3}##your last game: Won 24-17 v Guildfordians":"{0} {1}-{2} c. {3}",
   "Last Game":"Dernier match",
   "Last Game: {0}":"Dernier match : {0}",
@@ -5110,12 +5108,10 @@ LANG_WORDS.es = {
   "Full time":"Fin del partido",
   "Close the gap":"Cerrar el espacio",
   "You missed {0} of {1} tackles. Stay inside the runner and close the gap before you dive.":"Erraste {0} de {1} tackles. Quedarse por dentro del corredor y cerrar el espacio antes de tirarse.",
-  "My club":"Mi club",
-  "Choose my club":"Elegir mi club",
+  "Choose My Club":"Elegir mi club",
   "Settings":"Ajustes",
-  "My profile":"Mi perfil",
   "Real contact skills need a club coach and planned, supervised sessions. The Kids level and Minis hide Contact Games, and a Mini is asked to be sure before leaving Minis. The game asks an age group (Mini, Junior or Adult), which can be skipped, to set its level. It asks no gender: making a male or female player sets the teams, Men or Women, and that can be skipped too. Both stay on this device. Mini turns on the Kids level and Minis. A first name or nickname can be given to tell players apart, and stays on this device too. Mini hides Contact Games at any level, and Driving waits for Adult.":"Las destrezas de contacto reales necesitan un entrenador de club y sesiones planificadas y supervisadas. El nivel Infantil y la categoría Infantil ocultan los juegos de contacto, y con la edad Infantil se pide confirmar antes de salir de la categoría Infantil. El juego pregunta la edad (Infantil, Juvenil o Adulto) para definir el nivel, y la pregunta se puede omitir. No pregunta el género: al crear un jugador o una jugadora se definen los equipos, Masculino o Femenino, y eso también se puede omitir. Las dos cosas quedan en este dispositivo. La edad Infantil activa el nivel Infantil y la categoría Infantil. Se puede poner un nombre o un apodo para distinguir a los jugadores, y también queda en este dispositivo. La edad Infantil también oculta los juegos de contacto en cualquier nivel, y Empuje queda para la edad Adulto.",
-  "Edit profile":"Editar perfil",
+  "Edit Profile":"Editar perfil",
   "Side##camera: the touchline view":"Lateral",
   "Playing Role":"Puesto",
   "Journal":"Diario",
@@ -5232,7 +5228,7 @@ LANG_WORDS.es = {
   "Switch position":"Cambiar de puesto",
   "Unlocked · {0}":"Logro desbloqueado · {0}",
   "{0} · Scrapbook":"{0} · Álbum",
-  "Compare stats":"Comparar estadísticas",
+  "Compare Stats":"Comparar estadísticas",
   "Choose teams":"Elegir equipos",
   "Change opponent":"Cambiar rival",
   "Change your team":"Cambiar tu equipo",
@@ -5240,7 +5236,7 @@ LANG_WORDS.es = {
   "Kick off":"Empezar",
   "Find an opponent":"Buscar rival",
   "Find your team":"Buscar tu equipo",
-  "Hide stats":"Ocultar estadísticas",
+  "Hide Stats":"Ocultar estadísticas",
   "{0} {1}-{2} v {3}##your last game: Won 24-17 v Guildfordians":"{0} {1}-{2} vs. {3}",
   "Last Game":"Último partido",
   "Last Game: {0}":"Último partido: {0}",
@@ -8163,12 +8159,10 @@ LANG_WORDS.it = {
   "Full time":"Fine partita",
   "Close the gap":"Chiudi lo spazio",
   "You missed {0} of {1} tackles. Stay inside the runner and close the gap before you dive.":"Placcaggi mancati: {0} su {1}. Resta all’interno di chi corre e chiudi lo spazio prima di tuffarti.",
-  "My club":"Il mio club",
-  "Choose my club":"Scegli il tuo club",
+  "Choose My Club":"Scegli il tuo club",
   "Settings":"Opzioni",
-  "My profile":"Il mio profilo",
   "Real contact skills need a club coach and planned, supervised sessions. The Kids level and Minis hide Contact Games, and a Mini is asked to be sure before leaving Minis. The game asks an age group (Mini, Junior or Adult), which can be skipped, to set its level. It asks no gender: making a male or female player sets the teams, Men or Women, and that can be skipped too. Both stay on this device. Mini turns on the Kids level and Minis. A first name or nickname can be given to tell players apart, and stays on this device too. Mini hides Contact Games at any level, and Driving waits for Adult.":"Le vere tecniche di contatto richiedono un allenatore del club e sedute programmate e sorvegliate. Il livello Mini e le squadre Mini nascondono i Giochi di contatto, e nella fascia d’età Mini si chiede conferma prima di lasciare le squadre Mini. Il gioco chiede una fascia d’età (Mini, Junior o Adulto), che si può saltare, per scegliere il livello. Non chiede il genere: creare un giocatore o una giocatrice imposta le squadre, Maschile o Femminile, e anche questo si può saltare. Entrambe le scelte restano su questo dispositivo. La fascia d’età Mini attiva il livello Mini e le squadre Mini. Si può indicare un nome o un soprannome per distinguere i giocatori, e anche questo resta su questo dispositivo. La fascia d’età Mini nasconde i Giochi di contatto a qualsiasi livello, e Spinta arriva solo con Adulto.",
-  "Edit profile":"Modifica profilo",
+  "Edit Profile":"Modifica profilo",
   "Side##camera: the touchline view":"Laterale",
   "Playing Role":"Ruolo",
   "Journal":"Diario",
@@ -8285,7 +8279,7 @@ LANG_WORDS.it = {
   "Switch position":"Cambia ruolo",
   "Unlocked · {0}":"Sbloccato · {0}",
   "{0} · Scrapbook":"{0} · Album",
-  "Compare stats":"Confronta statistiche",
+  "Compare Stats":"Confronta statistiche",
   "Choose teams":"Scegli le squadre",
   "Change opponent":"Cambia avversari",
   "Change your team":"Cambia la tua squadra",
@@ -8293,7 +8287,7 @@ LANG_WORDS.it = {
   "Kick off":"Si parte!",
   "Find an opponent":"Cerca gli avversari",
   "Find your team":"Cerca la tua squadra",
-  "Hide stats":"Nascondi statistiche",
+  "Hide Stats":"Nascondi statistiche",
   "{0} {1}-{2} v {3}##your last game: Won 24-17 v Guildfordians":"{0} {1}-{2} vs {3}",
   "Last Game":"Ultima partita",
   "Last Game: {0}":"Ultima partita: {0}",
@@ -11216,12 +11210,10 @@ LANG_WORDS.ja = {
   "Full time":"ノーサイド",
   "Close the gap":"間をつめよう",
   "You missed {0} of {1} tackles. Stay inside the runner and close the gap before you dive.":"タックルは{1}回中{0}回ミス。ランナーの内側にいて、飛びこむ前に間をつめよう。",
-  "My club":"マイクラブ",
-  "Choose my club":"マイクラブを選ぶ",
+  "Choose My Club":"マイクラブを選ぶ",
   "Settings":"設定",
-  "My profile":"マイプロフィール",
   "Real contact skills need a club coach and planned, supervised sessions. The Kids level and Minis hide Contact Games, and a Mini is asked to be sure before leaving Minis. The game asks an age group (Mini, Junior or Adult), which can be skipped, to set its level. It asks no gender: making a male or female player sets the teams, Men or Women, and that can be skipped too. Both stay on this device. Mini turns on the Kids level and Minis. A first name or nickname can be given to tell players apart, and stays on this device too. Mini hides Contact Games at any level, and Driving waits for Adult.":"本物のコンタクトスキルを身につけるには、クラブのコーチによる、計画的で大人が見守る練習が必要です。難易度がミニのときと、ミニのチームのときは、コンタクトゲームは表示されません。年齢グループがミニの場合、ミニのチームをやめる前に確認が出ます。ゲームは、レベルを決めるために年齢グループ（ミニ、ジュニア、大人）をたずねます。答えずに進むこともできます。性別はたずねません。男子か女子の選手を作ると、チームが男子か女子に決まります。これも選ばずに進めます。どちらもこの端末に保存されます。ミニを選ぶと、難易度もチームもミニになります。プレーヤーを見分けるために名前やニックネームを入れることもでき、これもこの端末に保存されます。ミニでは、どの難易度でもコンタクトゲームは表示されず、「スクラム押し」は年齢グループが大人のときだけ遊べます。",
-  "Edit profile":"プロフィールを編集",
+  "Edit Profile":"プロフィールを編集",
   "Side##camera: the touchline view":"横",
   "Playing Role":"ポジション",
   "Journal":"日誌",
@@ -11338,7 +11330,7 @@ LANG_WORDS.ja = {
   "Switch position":"ポジション変更",
   "Unlocked · {0}":"実績解除 · {0}",
   "{0} · Scrapbook":"{0} · スクラップ帳",
-  "Compare stats":"能力をくらべる",
+  "Compare Stats":"能力をくらべる",
   "Choose teams":"チームを選ぶ",
   "Change opponent":"対戦相手を変更",
   "Change your team":"自分のチームを変更",
@@ -11346,7 +11338,7 @@ LANG_WORDS.ja = {
   "Kick off":"キックオフ",
   "Find an opponent":"対戦相手をさがす",
   "Find your team":"自分のチームをさがす",
-  "Hide stats":"能力をかくす",
+  "Hide Stats":"能力をかくす",
   "{0} {1}-{2} v {3}##your last game: Won 24-17 v Guildfordians":"{3}戦 {1}-{2} {0}",
   "Last Game":"前回の試合",
   "Last Game: {0}":"前回の試合: {0}",
@@ -24403,7 +24395,8 @@ function hcRecord(hc, f, r, o) {
   delete hc.leftCard;                                  // the card of an earlier one left: done with
   const stake = hcTalkStake(hc, f);                    // what rides on it, before it goes in the book (src/coach-talk.js)
   const home = f.home === f.user, hs = home ? r.us : r.them, as = home ? r.them : r.us, ht = home ? r.ut : r.tt, at = home ? r.tt : r.ut;
-  if (f.kind === 'club') clubRecordGame(hc, f, { hs, as, ht, at });   // a club's league game: its table and its next round (src/club.js)
+  let day = null;
+  if (f.kind === 'club') day = clubRecordGame(hc, f, { hs, as, ht, at });   // a club's league game: its table and its next round, and a home day's crowd and money (src/club.js)
   else if (f.kind === 'champ') {
     const c = hc.season, { pair } = userFixture(c), rd = [{ h:pair[0], a:pair[1], hs, as, ht, at }];
     for (const p of c.fixtures[c.round]) if (p !== pair) rd.push(simMatch(c, p[0], p[1], 1, 1, hcmUp));   // a gap counts there as it does in yours (hcmUp)
@@ -24447,7 +24440,7 @@ function hcRecord(hc, f, r, o) {
   hc.talk = hcTalkClean(hc.talk); hc.talk.v = 0;        // your last full-time words were for this Test: used
   hc.talk.run = res > 0 ? Math.max(0, hc.talk.run) + 1 : res < 0 ? Math.min(0, hc.talk.run) - 1 : 0;
   hcLast = { kind:f.kind, label:f.label, round:f.round, home, us:r.us, them:r.them, ut:r.ut, tt:r.tt, res, by, opp:f.teams[f.opp].name, sim:!o.stats, sides:[f.teams[f.user], f.teams[f.opp]],
-    pom:pom.line, pomId:pom.id, news:[...lines.debut, ...lines.knock, ...lines.caps, ...lines.form].slice(0, HC_NEWS), ...(club ? { league:f.league || '' } : null) };
+    pom:pom.line, pomId:pom.id, news:[...lines.debut, ...lines.knock, ...lines.caps, ...lines.form].slice(0, HC_NEWS), ...(club ? { league:f.league || '' } : null), ...(day ? { day } : null) };
   const why = layer !== 'instant' ? hcTalkWhy(f, r, res, o.ht || hcTalkHalfOf(o.model), hcTalkRode(hc, f, stake, res), hc.talk.run) : null;
   if (why) hcLast.talk = { seed:hcSeedFor(hc, f.kind, f.round), res, margin:r.us - r.them, xi:xi.map(m => m.id), perf, why, said:null };   // the full-time words are open (hcComment)
   return hcLast;
@@ -26061,11 +26054,13 @@ function clubUsual(job, i = clubLevel(job)) {
 }
 const clubPrize = (job, i, place, n) => (n < 2 ? 0 : Math.round(CLUBM.prize*clubUnit(job, i)*(n - place)/(n - 1)));
 /* The wage limit for next season (or this one, mid-season): CLUBM.cap of last season's income; the level's usual for a first season, or
-   after one that had money for only part of it (last.part), whose few lines would let nobody be renewed. */
+   after one that had money for only part of it (last.part), whose few lines would let nobody be renewed. In a coach's first season the limit has
+   what a dear squad costs over the usual on top, as the board pays it (clubMoneyCover, in job.back): 4 clubs in 112 were handed over with
+   wages past their own limit, so nobody could be signed at halfway (played through, 25 Dec 2026). */
 function clubWageCap(job) {
-  const L = job.last;
+  const L = job.last, cover = !L && job.back ? Math.max(0, job.back - Math.round(CLUBM.back*clubUnit(job))) : 0;
   const income = L && !L.part ? CLUB_LEDGER_IN.reduce((a, k) => a + (k === 'board' ? 0 : L[k] | 0), 0) : clubUsual(job).income;   // never the first season's backing: it is not there to pay the next one's wages
-  return Math.round(CLUBM.cap*income);
+  return Math.round(CLUBM.cap*income + cover);
 }
 function clubBook(job, k, v) {                         // money in (an income key) or out (a cost key), into the ledger and the funds
   v = Math.round(v); if (!v) return;
@@ -26447,7 +26442,8 @@ const clubSponsorSure = job => CLUB_SLOTS.reduce((a, s) => { const d = clubSpons
      under the division's norm at their shirt to 2 over, rarely over.
    - Players at other clubs (clubMarketRivals): each club of your division and the one above has one or more of its squad listed (about 24 in
      all), made from that club's own row this season as its squad would be; a club with the best academy (2) lists a youngster half the time.
-     A list shows the best 6, 9 or 12 by the scout's level (Club 6), of everyone or of the Front, the Halves or the Backs. They keep the contract they have: its years left.
+     A list shows the best 6 to 12 by the scout's level (Club 6), of everyone or of the Front, the Halves or the Backs, half of them at a
+     wage the level usually pays where there are as many. They keep the contract they have: its years left.
    - The fee (clubFee): twice the yearly wage the quality earns, times the years left (1: 0.5, 2: 1, 3: 1.5), times the age (23 or under 1.5, 24
      to 29 1, 30 or over 0.5). No haggling. From the division above they want half as much again in wages, less with a better reputation (CLUBW.drop, Club 6).
    - Bids for yours (clubBids): 0 to 2 a summer, for players better than the division's norm at their shirt, from a club of your division or the one
@@ -26473,6 +26469,7 @@ const CLUBT = {
   mid:{ signings:2, games:3, free:[4, 6], listed:16, bid:0.5 },   // the halfway window: the most signed; how many of your games it is open for; its free agents, its listed players, and the chance of its one bid
   free:[6, 8], from:[-6, 2], lean:1.5,                 // free agents a summer; their rating against the division's norm; how far that leans to the lower end (1: evenly)
   listed:24,                                           // about how many players the other clubs list between them (how many a list shows is the scout's: CLUBW.shown)
+  usual:[1, 2],                                        // what the level usually pays, in W: the wage, and the fee (half of a list shown: clubMarketRivals)
   fee:2, left:[0, 0.5, 1, 1.5],                        // the fee: yearly wages; by the years left
   age:[[23, 1.5], [29, 1], [99, 0.5]],                 // and by age, up to and including
   bids:[0.3, 0.7], bid:[0.8, 1.05],                    // no bid under the first, one under the second, else two; a bid against the fee
@@ -26624,10 +26621,14 @@ function clubMarketLists(job) {
 }
 const clubListBest = (a, b) => hcOverall(b.m) - hcOverall(a.m) || a.fee - b.fee || (a.id < b.id ? -1 : 1);
 const clubMarketFree = job => clubMarketLists(job).free.filter(x => !clubGoneIs(job, x.id)).sort(clubListBest);   // the free agents still there, the best first
-/* The other clubs' players still there, the best of them, as many as the scout finds (clubMarketShown, src/club-works.js): of everyone, or of a group (CLUB_GROUPS: front, halves, backs). */
+/* The other clubs' players still there, the best of them, as many as the scout finds (clubMarketShown, src/club-works.js): of everyone, or of a group (CLUB_GROUPS: front, halves, backs).
+   Half of those shown, where the lists have as many, ask what the level usually pays (CLUBT.usual): the best alone are the dearest, and at more than half
+   of clubs a coach's first summer showed six and all six were over the wage limit (played through, 25 Dec 2026). Never by the money there is, so a signing,
+   a sale or a release moves nobody on the list. Best first, as ever. */
 function clubMarketRivals(job, group = null) {
-  const shirts = CLUB_GROUPS[group];
-  return clubMarketLists(job).rivals.filter(x => (!shirts || shirts.includes(x.m.pos)) && !clubGoneIs(job, x.id)).sort(clubListBest).slice(0, clubMarketShown(job));
+  const shirts = CLUB_GROUPS[group], n = clubMarketShown(job), W = clubUnit(job), all = clubMarketLists(job).rivals.filter(x => (!shirts || shirts.includes(x.m.pos)) && !clubGoneIs(job, x.id)).sort(clubListBest);
+  const usual = all.filter(x => x.wage <= CLUBT.usual[0]*W && x.fee <= CLUBT.usual[1]*W).slice(0, n >> 1);
+  return [...usual, ...all.filter(x => !usual.includes(x)).slice(0, n - usual.length)].sort(clubListBest);
 }
 function clubMarketFind(job, id) { const L = clubMarketLists(job); return [...L.free, ...L.rivals].find(x => x.id === id && !clubGoneIs(job, id)) || null; }
 
@@ -27753,11 +27754,14 @@ function clubAhead(job) {
 }
 /* Your game's result into the world (hcRecord, src/coach.js): home first as the fixture stands, and the round on. */
 function clubRecordGame(job, f, res) {
+  const home = f.home === 0 && clubBooks(job) && clubMoneyBand(job) === 'full', was = home ? { ...job.ledger } : {}, idea = home ? clubIdeaOn(job) : null, crowd = home ? Math.round(clubTixCrowd(job, clubByNow(job)*clubIdeaCrowd(job))) : 0;
   clubMoneyGame(job, f);                               // the gate, the boards and a share of the costs, the crowd as the game kicked off (src/club-money.js)
   clubRecord(job, f.round, res);
   if ((f.home === 0 ? res.hs - res.as : res.as - res.hs) > 0) clubSponsorWin(job);   // a sponsor's win bonus
+  const got = k => (job.ledger[k] | 0) - (was[k] | 0), day = home ? { crowd, gate:got('gate'), ads:got('ads'), idea, made:got('events') - got('extras') } : null;   // the home day, for the result's card (26 Dec 2026): who came and what it brought
   job.round = f.round + 1;                             // the next game's call-ups are worked out after its knocks (hcRecord)
   clubScoutTick(job); clubSitesTick(job); clubMidOpen(job);   // the scout's games, what is built by now, and the halfway window if this game brings it (the owner, 25 Dec 2026)
+  return day;
 }
 const clubGames = job => (job && job.mine ? Object.keys(job.mine).length : 0);   // league games played this season
 /* After a club game (hcRecord): a knock as a Test's (none on Kids), served by the game after; a man a knock left Spent is Tired the game
@@ -41722,7 +41726,7 @@ let pickFrom = null;                                       // the home's button 
 function openTeams(m, comp, o) {
   const how = (o && o.dev) || (focusEl ? 'pad' : lastPress === 'key' ? 'kb' : pickFilterHow(null, null));   // how it was asked for, for a Filter opened at the top: a controller's ring, a key, a computer's mouse or a finger (pickFilter)
   resultsSync();                                             // a results file that came while the home was not showing (src/results.js)
-  $('s-teams').classList.remove('compare');$('compare').hidden=m!=='quick';$('compare').textContent=T_('Compare stats');$('compare').setAttribute('aria-pressed','false');
+  $('s-teams').classList.remove('compare');$('compare').hidden=m!=='quick';$('compare').textContent=T_('Compare Stats');$('compare').setAttribute('aria-pressed','false');
   pickMode = m; quickPick = null; pick = { sides:[pickSide(), pickSide()], on:0, opener:0, made:null, lifter:null }; pickView = [null, null];
   pickFrom = (o && o.from) || null;
   champCounty = m === 'champ' && comp === 'county';         // Other County (LOCAL): every county on the ladder, your county first in view
@@ -41827,7 +41831,7 @@ function pickFit() {
   const go = $('t-go'), back = $('t-back'), foot = go.parentNode;
   let short = false; try { short = matchMedia('(max-height:440px)').matches; } catch (e) { /* none */ }
   if (pickMode!=='quick' && foot && foot.insertBefore && (back.nextElementSibling === go) !== short) foot.insertBefore(short ? back : go, short ? go : back);   // the order on screen is the order for Tab
-  else if (pickMode === 'quick' && foot && foot.insertBefore && foot.firstElementChild !== back) foot.insertBefore(back, foot.firstElementChild);   // Quick Match: Back | Compare stats | Kick off, as the page has them, whatever a one-side screen moved before it
+  else if (pickMode === 'quick' && foot && foot.insertBefore && foot.firstElementChild !== back) foot.insertBefore(back, foot.firstElementChild);   // Quick Match: Back | Compare Stats | Kick off, as the page has them, whatever a one-side screen moved before it
   go.style.fontSize = '';
   for (let px = parseFloat(getComputedStyle(go).fontSize) || 22; go.scrollWidth > go.clientWidth + 0.5 && px > 14; ) { px -= 1; go.style.fontSize = px + 'px'; }   // Pick Wolverhampton on one line
   const groups = [...scr.querySelectorAll('.btn.pk-group')];
@@ -42278,7 +42282,7 @@ function pickClick(e) {
   }
 }
 for (const s of [0, 1]) $('t-side' + s).addEventListener('click', pickClick);
-$('compare').addEventListener('click',()=>{const show=$('s-teams').classList.toggle('compare');$('compare').textContent=show?T_('Hide stats'):T_('Compare stats');$('compare').setAttribute('aria-pressed',String(show));pickFit()});
+$('compare').addEventListener('click',()=>{const show=$('s-teams').classList.toggle('compare');$('compare').textContent=show?T_('Hide Stats'):T_('Compare Stats');$('compare').setAttribute('aria-pressed',String(show));pickFit()});
 $('t-go').addEventListener('click', () => { ac(); pickGo(); });
 $('t-find').addEventListener('click', e => { if (pickFilter(pick.on, '', { dev:pickFilterHow(e, $('t-find')), from:'find' })) flTapGuard(e); });   // the search icon: the Filter for the side being set
 $('t-back').addEventListener('click', () => {
@@ -50373,7 +50377,7 @@ function hzTray(S) {
   const x = `<button class="btn hz-x" id="hz-x" aria-label="${T_('Cancel')}">\u00d7</button>`;
   if (hkLead) {
     tray.setAttribute('aria-label', hkLead === 'c' ? T_('Make Captain') : T_('Goal Kicker'));
-    tray.innerHTML = `<div class="hz-id"><p class="hz-tlab">${hkLead === 'c' ? `<span class="hk-arm">${T_('Captain')}</span><span data-hfit="11">${T_('Make Captain')}</span>` : `<span class="hz-boot">${hkBoot}</span><span data-hfit="11">${T_('Goal Kicker')}</span>`}</p>${x}</div>`;
+    tray.innerHTML = `<div class="hz-id"><div class="hz-tl"><p class="hz-tlab">${hkLead === 'c' ? `<span class="hk-arm">${T_('Captain')}</span><span data-hfit="11">${T_('Make Captain')}</span>` : `<span class="hz-boot">${hkBoot}</span><span data-hfit="11">${T_('Goal Kicker')}</span>`}</p><p class="hz-thint" data-hfit="11">${T_('Tap one of your seven')}</p></div>${x}</div>`;   // the bench lists on under it, and nobody there can be picked
     return;
   }
   const me = hkMe(S.hc), who = (m, cls) => {
@@ -50801,6 +50805,9 @@ function hcAfterMatch() {
 }
 /* The result on the screen; after a match worth talking about, the Full-Time Talk's pop-up over it (src/ui-coach-talk.js). */
 function hcResultShow() { hkResultAt = performance.now(); renderHcResult(); careerShow('s-coach-result'); hcTalkFull(); }
+/* A club's home day (clubRecordGame): who came, and what the tickets, the sponsors and the idea picked for it brought. A coach could not tell what any of
+   it was worth (played through, 25 Dec 2026). */
+const hkDaySay = d => [`<b>${esc(T_('Home Crowd {0}', langNum(d.crowd)))}</b>`, ...[['gate', T_('Tickets')], ['ads', T_('Sponsors')], ['made', d.idea ? T_(EV_NAMES[d.idea]) : '']].filter(([k, l]) => l && d[k]).map(([k, l]) => esc(l) + ' ' + esc(clubMoneySigned(d[k])))].join(' · ');
 function renderHcResult() {
   const r = hcLast, fx = r.sides ? { me:r.sides[0], opp:r.sides[1] } : hkFix || {}, won = r.us > r.them, lost = r.us < r.them, settled = !won && !lost && r.by;   // a knockout simmed level: through or out on tries or the toss
   $('hr-eyebrow').textContent = (r.kind === 'club' ? r.league : T_(HC_WINDOWS[r.kind] || HC_WINDOWS.champ)) + ' · ' + r.label;   // a club's: its league
@@ -50809,9 +50816,10 @@ function renderHcResult() {
   const side = (t, name) => `<span class="fx-team">${t ? jersey(t) : ''}<span data-fit="wrap">${esc(t ? sideName(t) : name)}</span></span>`;
   $('hr-score').innerHTML = `<div class="fixture hr-fix">${side(fx.me, '')}<span class="hr-sc">${r.us} – ${r.them}</span>${side(fx.opp, r.opp).replace('class="fx-team"', 'class="fx-team r"')}</div>`;
   const how = settled && hcJob() && hcJob().cup && typeof cupVerdict === 'function' ? cupVerdict(hcJob().cup, r.round).text : '';   // Through to the Semi-Finals on Tries, Out on the Toss
-  const lines = [r.pom, ...(r.news || [])].filter(Boolean).slice(0, 1 + HC_NEWS - (how ? 1 : 0) - (r.left ? 1 : 0) - (r.week ? 1 : 0));
+  const lines = [r.pom, ...(r.news || [])].filter(Boolean).slice(0, 1 + HC_NEWS - (how ? 1 : 0) - (r.left ? 1 : 0) - (r.week ? 1 : 0) - (r.day ? 1 : 0));
   const pomMan = r.pomId && hcJob() ? hcMan(hcJob(), r.pomId) : null;   // your man: his sheet opens from the line
   $('hr-news').innerHTML = (r.left ? `<p class="hr-line hr-left">${T_('Finished without you')}</p>` : '') + (how ? `<p class="hr-line">${esc(how)}</p>` : '') + lines.map((l, i) => (i === 0 && r.pom && pomMan ? `<button class="hr-pom hr-player" data-player="${pomMan.id}">${esc(pressSay(l))}</button>` : `<p class="${i === 0 && r.pom ? 'hr-pom' : 'hr-line'}">${esc(pressSay(l))}</p>`)).join('')
+    + (r.day ? `<p class="hr-line hr-day" data-fit>${hkDaySay(r.day)}</p>` : '')
     + (r.week ? `<p class="hr-line hr-week">${esc(T_('Club Game: {0}', r.week))}</p>` : '');   // both jobs: this Test week's club game, played by itself (Club 3)
   for (const b of $('hr-news').querySelectorAll ? $('hr-news').querySelectorAll('[data-player]') : []) b.addEventListener('click', e => { if (!careerTapEarly(e, hkResultAt)) hcManOpen(+b.dataset.player, { to:'result' }); });
   careerFit($('s-coach-result'));
@@ -52345,7 +52353,7 @@ function renderClubMoney() {
   const top = `<ul class="ci-rows"><li class="cm-funds${job.funds < 0 ? ' red' : ''}"><span data-fit>${T_('Money')}</span><b data-fit>${clubCoin(job.funds, clubMoney(job.funds))}</b></li>${end == null ? '' : `<li class="cm-end${end < 0 ? ' red' : ''}"><span data-fit>${close ? T_('Likely after Next Season') : T_('Likely at Season’s End')}</span><b data-fit>${clubCoin(Math.round(end/10)*10)}</b></li>`}`   // the one place the coin is named beside its picture
     + `<li><span data-fit>${cap != null ? T_('Wages / Limit') : T_('Wage Bill')}</span><b data-fit>${clubCoin(bill)}${cap != null ? ' / ' + esc(clubMoneyNum(cap)) : ''}</b></li></ul>${cap != null ? `<p class="ci-rule cm-caprule" data-fit="wrap">${esc(clubFirstFree(job) ? T_('Only your first free agent can go over the wage limit.') : T_('No signing or renewal can take wages over the limit.'))}</p>` : ''}`;
   const now = clubGames(job) || Object.values(job.ledger || {}).some(Boolean) ? `<ul class="ci-rows">${clubLedgerRows(job.ledger)}</ul>` : `<p class="hy-none">${T_('No games yet.')}</p>`;
-  const L = job.last, last = L ? `<ul class="ci-rows">${clubLedgerRows(L)}</ul>` : `<p class="hy-none">${job.year > (job.from || 1) ? '–' : T_('Your first season.')}</p>`;   // none kept: a season with no money (Kids), or a club from before Club 4
+  const L = job.last, last = L ? `<ul class="ci-rows">${clubLedgerRows(L)}</ul>` : `<p class="hy-none">${job.year > (job.from || 1) ? '–' : T_('Your first season.') + (band === 'full' && job.back && !close ? ' ' + clubCoinIn(q => T_('The board adds {0} over its home games.', q), job.back) : '')}</p>`;   // none kept: a season with no money (Kids), or a club from before Club 4
   $('cm-body').innerHTML = `<div class="hy-list"><p class="lbl">${T_('Money')}</p>${top}<p class="lbl ci-h2">${T_('Sponsors')}</p>${deals ? `<ul class="ci-rows cm-boards">${deals}</ul>` : `<p class="hy-none">${T_('None signed yet.')}</p>`}</div>
     <div class="hy-list"><p class="lbl">${T_('This Season')}</p>${now}</div>
     <div class="hy-list"><p class="lbl">${T_('Previous Season')}</p>${last}</div>`;
@@ -52573,7 +52581,7 @@ const mkName = x => (x.ini ? x.ini + '.\u00a0' : '') + hcName(x.m);   // a liste
 const mkClub = (job, id) => sideName(clubTeam(job, id));
 
 function renderClubMarket() {
-  const job = clubJob, V = clubMarket(job, mkGroup), shut = V.why === 'stage' || V.why === 'new', list = mkView === 'free' ? V.free : mkView === 'clubs' ? V.rivals : V.bids;
+  const job = clubJob, V = clubMarket(job, mkGroup), shut = V.why === 'stage' || V.why === 'new', list = mkView === 'bids' ? V.bids : (a => [...a.filter(x => !x.why), ...a.filter(x => x.why)])(mkView === 'free' ? V.free : V.rivals);   // those who can be signed first: a small phone shows three, and all three could be over the wage limit
   const sum = (lbl, v, cls = '') => `<li class="${cls}"><span class="lbl" data-fit>${lbl}</span><b data-fit>${v}</b></li>`;   // v: HTML, a coin's amount or a plain number
   $('mk-eyebrow').textContent = sideName(clubSide(job));   // no season's number: the close season is between two (clubWhen, src/ui-club.js)
   $('mk-sums').innerHTML = sum(T_('Money'), clubCoin(V.money), V.money < 0 ? 'red' : '') + sum(V.cap != null ? T_('Wages / Limit') : T_('Wages'), clubCoin(V.bill) + (V.cap != null ? ' / ' + esc(clubMoneyNum(V.cap)) : '')) + (shut ? '' : sum(T_('Signings Left'), String(V.left)));
@@ -52602,7 +52610,7 @@ function mkSide(V, list) {
   const job = clubJob, x = list.find(q => q.id === mkPick), side = $('mk-side');
   if (!x) {
     const red = V.why === 'red' && (mkView === 'bids' ? T_('No bids come while the club is in the red.') : V.free.some(q => !q.why) ? T_('Sign free agents until {0} players are staying.', CLUBM.min) : T_('Nobody can be signed while the club is in the red.'));
-    side.innerHTML = `<div class="mk-help">${mkSaid ? `<p class="mk-said">${esc(mkSaid)}</p>` : ''}<p>${red ? red : mkView === 'bids' ? (list.length ? T_('Other clubs want these players. Say no and nothing changes.') : T_('Other clubs bid for players better than your league.')) : T_('Sign players to make your squad better. Tap one to see them beside your best.')}</p>${mkView !== 'bids' && !red && clubListRep(job) > 1 ? `<p>${esc(T_('Reputation') + ' ' + clubListRep(job) + '/5. ' + wkRepSay(clubListRep(job)))}</p>` : ''}${V.first && mkView !== 'bids' ? `<p>${T_('Only your first free agent can go over the wage limit.')}</p>` : ''}<p>${V.window === 'mid' ? T_('The window shuts after Round {0}.', clubMidRounds(job).shuts) : T_('The window shuts when you start the season.')}</p></div>`;
+    side.innerHTML = `<div class="mk-help">${mkSaid ? `<p class="mk-said">${esc(mkSaid)}</p>` : ''}<p>${red ? red : mkView === 'bids' ? (list.length ? T_('Other clubs want these players. Say no and nothing changes.') : T_('Other clubs bid for players better than your league.')) : T_('Sign players to make your squad better. Tap one to see them beside your best.') + (V.window === 'mid' ? ' ' + T_('Signed now, a player is paid only for the games left.') : '')}</p>${mkView !== 'bids' && !red && clubListRep(job) > 1 ? `<p>${esc(T_('Reputation') + ' ' + clubListRep(job) + '/5. ' + wkRepSay(clubListRep(job)))}</p>` : ''}${V.first && mkView !== 'bids' ? `<p>${T_('Only your first free agent can go over the wage limit.')}</p>` : ''}<p>${V.window === 'mid' ? T_('The window shuts after Round {0}.', clubMidRounds(job).shuts) : T_('The window shuts when you start the season.')}</p></div>`;
     return;
   }
   const bid = mkView === 'bids', A = mkFresh(x.m), men = mkMen(job, A.pos, A.id), B = men[0] || null, after = clubCoinIn(q => T_('Money After: {0}', q), job.funds + (bid ? x.amount : -x.fee));
@@ -54084,7 +54092,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     skipOpen:hcSkipOpen, skipGo:hcSkipGo, skipState:() => hkSkip, skipped:() => hkSkipped, skippedShow:o => { hkSkipped = o; hcSkippedShow(); }, leftNew:() => hcLeftNew, first:id => DEFAULT_FOCUS[id](),
     hub:hcHubOpen, newOpen:hcNewOpen, draft:() => hkDraft, newGo:hcNewGo, homeNote:renderManageHome, fix:hcFix,
     squadOpen:hcSquadOpen, squadTap:hcSquadTap, sel:() => hkSel, manOpen:hcManOpen, manSave:hcManSave, sheetOpen:hcSheetOpen, sheetTap:hzTap, sheetRow:hzRowTap, sheetGo:hzGo, sheetAuto:hzAuto, sheetUndo:hzUndo, sheetLead:hzLeadOpen, sheetCancel:hzCancel, sheetMarks:hzMarks, sheetInfo:hzInfoOpen, sheetLayout:hzLayout, sheetDraw:hzPlain, sheetState:() => ({ pick:hkPick, cmp:hkCmp, lead:hkLead, note:hkNote, drag:!!hkDrag }), sheetList:() => hzList(hzState()), sheetBest:hzBestAt, squadFaceOf, SQUAD_SHEET, squadAuto:() => $('hq-auto').click(), padInfo:hkPadInfo, playGo:hcPlayGo, simGo:hcSimGo,
-    afterMatch:hcAfterMatch, on:hcOn, yearGo:hcYearGo, tableOpen:hcTableOpen, setLast:v => { hcLast = v; },
+    afterMatch:hcAfterMatch, on:hcOn, yearGo:hcYearGo, tableOpen:hcTableOpen, setLast:v => { hcLast = v; }, resultShow:hcResultShow,
     breakdown:hcBreakdown, reasons:hcReasons, traitsOf:hcTraitsOf, stageOf:hcStageOf, shirtLean:hcShirtLean, sevenSide:hcSevenSide, manBack:hcManBack, manCaptain:hcManCaptain, renameShow:hcRenameShow, keyOpen:hcKeyOpen, keyClose:hcKeyClose, manFrom:() => hkManFrom,
     HALF:HC_HALF, SAY:HC_SAY, TALK:HC_TALK, TALK_LINES:HC_TALK_LINES, talkClean:hcTalkClean, talkV:hcTalkV, talkFit:hcTalkFit, talkDraw:hcTalkDraw, halfTalkOn:hcHalfTalkOn, halfTalk:hcHalfTalk, talkUp:() => tkUp, talkAsk:hcTalkAsk, talkHalf:hcTalkHalf, talkDone:hcTalkDone, talkShut:hcTalkShut, talkDraw:() => { tkDraw(); careerFit($('m-talk')); }, talkPass:hcTalkPass, talkWhy:hcTalkWhy, talkStake:hcTalkStake, talkScene:hcTalkScene, talkState:hcTalkState, HALF_SCENES:HC_HALF_SCENES, FULL_SCENES:HC_FULL_SCENES, TALK_ROOM:HC_TALK_ROOM, TALK_ONE:HC_TALK_ONE, TALK_SAY:HC_TALK_SAY, WHY:HC_WHY, commentOn:hcCommentOn, comment:hcComment, talkLines:hcTalkLines,
     model:modelMatch, edge:hcmUp, edge1:hcmUp1, modelUs:hcModelUs, modelThem:hcModelThem, modelTally, modelSide:hcmSide, modelPom:hcmPom, HCM, PLANS:HCM_PLANS, KINDS:HCM_KINDS, modelShare:hcmShare, goldShare:GOLD_SHARE,
