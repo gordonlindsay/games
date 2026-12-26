@@ -35,7 +35,8 @@
 //   8. no substitutions offered anywhere: nothing on the screen, in its markup or in its words
 //   9. Kids: Watch with the half-time talk and no Tactics; no plan taken; no start counted for growth
 //  10. the words: no money word, nothing gendered, no em dash, every new phrase in French, Spanish, Italian and Japanese
-//  11. in Chromium at 844x390, 667x375 and 568x320: the team sheet's Watch (held as the sheet comes up), the screen fits with nothing cut
+//  11. in Chromium at 844x390, 667x375 and 568x320: the team sheet's Watch (held as the sheet comes up), its columns where the match's are,
+//      the screen fits with nothing cut
 //      and every button 44px, a controller reaches Tactics and a plan, Escape and B close the panel then pause, Tactics at half time
 //      holds the break (frames running), half time's talk by controller after it, full time on to the result and its Full-Time Talk;
 //      the panel moves on in place (a mouse click held across an update lands); no dot covers another's number at 568x320 or 844x390;
@@ -698,11 +699,13 @@ await (async () => {
       ok(acts.map(a => a[0]).join() === 'hz-play,hz-watch,hz-sim,hz-kick' && acts.every(a => a[1] >= 44 && a[2]) && await page.evaluate(() => document.getElementById('hz-watch').getAttribute('aria-pressed')) === 'true', `${kind}: the team sheet's slider, on Watch, and Kick Off, each whole and 44px (${acts.map(a => a[1]).join('/')})`);
       const p = await page.evaluate(() => { const r = document.getElementById('hz-kick').getBoundingClientRect(); return { x:r.left + r.width/2, y:r.top + r.height/2 }; });
       await page.evaluate(() => window.__tryline.coach.sheetOpen()); await page.evaluate(() => document.getElementById('hz-acts').scrollIntoView({ block:'end' }));
+      const cols = (l, r, top) => page.evaluate(q => { const at = s => { const b = document.querySelector(s).getBoundingClientRect(); return [Math.round(b.left), Math.round(b.right)]; }; return [at(q[0])[0], ...at(q[1]), ...at(q[2])].join(' '); }, [l, r, top]), team = await cols('.hz-left', '.hz-right', '.hz-head .hk-headbtns');
       await page.touchscreen.tap(p.x, p.y); await wait(60);
       ok(!(await state(page)).shown, `${kind}: a tap on Kick Off as the sheet comes up is held`);
       await wait(500); await page.touchscreen.tap(p.x, p.y); await wait(120);
       const s0 = await state(page);
       ok(s0.shown && s0.mode === 'stats', `${kind}: Kick Off opens the pitch from the stand`);
+      const match = await cols('.hw-left', '#hw-side', '.hw-btns'); ok(team === match, `${kind}: the team page and the match have the same columns, the buttons at the top over the right one (${team}${team === match ? '' : ', then ' + match})`);
       const q = await page.evaluate(() => { const r = document.getElementById('hw-tac').getBoundingClientRect(); return { x:r.left + r.width/2, y:r.top + r.height/2 }; });
       await page.touchscreen.tap(q.x, q.y); await wait(60);
       ok((await state(page)).mode === 'stats', `${kind}: a tap on Tactics as the screen comes up is held`);

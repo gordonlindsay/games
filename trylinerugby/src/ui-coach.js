@@ -805,7 +805,7 @@ function hzLayout() {
   if (hzView === 'formation') { hzTacDraw(); hzFitAll($('s-coach-sheet')); return; }
   const w = P.clientWidth, h = P.clientHeight; if (!w || !h) return;
   const bonds = [...P.querySelectorAll('.hz-bond')], g = 6, pad = h < 220 ? 6 : 8, step = h < 220 ? 3 : 5, gap = bonds.length ? 14 : 9, low = bonds.some(e => e.dataset.k === 'h') ? gap + step : gap;   // a club's partnerships: room for the front row's link and the half-backs' between the rows
-  const c = Math.max(60, Math.min(150, Math.floor((w - 2*pad - 2*g)/3))), hh = Math.max(36, Math.min(86, Math.floor((h - 2*pad - gap - low - step)/3)));
+  const c = Math.max(60, Math.min(184, Math.floor((w - 2*pad - 2*g)/3))), hh = Math.max(36, Math.min(86, Math.floor((h - 2*pad - gap - low - step)/3)));
   const st = $('s-coach-sheet').style, sm = hh < 66;
   for (const [k, v] of [['--c', c], ['--h', hh], ['--sh', sm ? 18 : 26], ['--nm', sm ? 15 : 19], ['--rt', sm ? 17 : 22], ['--pd', sm ? 2 : 4]]) st.setProperty(k, v + 'px');
   P.classList.toggle('short', sm);

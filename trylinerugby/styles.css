@@ -993,7 +993,7 @@ body:has(#m-pause.cam-preview:not([hidden])) :is(#controls,#b-pause,#banner,.hc,
 .hq-man.amber .hq-meta{flex-wrap:wrap;row-gap:2px}   /* Knock beside the form or the stars: under them where the row has no room (Italian's Acciaccato at 568x320 ran 19px out of it) */
 .btn.hk-dim[disabled]{opacity:.38}
 /* the team sheet */
-.head > .hz-vs{display:flex;flex-direction:row;align-items:center;gap:8px;margin-left:auto}
+.head > .hz-vs{display:flex;flex-direction:row;align-items:center;gap:8px;margin:0 8px 0 auto}   /* its last rating stands out from the shirt: clear of the ? */
 .hz-vs .jersey{width:34px;height:34px}
 .hz-vs .fx-v{margin-left:6px}   /* clear of the first side's rating */
 .hz-k{position:absolute;left:36px;bottom:4px;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--chalk);pointer-events:none}
@@ -1002,8 +1002,11 @@ body:has(#m-pause.cam-preview:not([hidden])) :is(#controls,#b-pause,#banner,.hc,
    and Instant's place while a player is picked up. The pitch is grass in bands with chalk lines, attacking up the screen. */
 #s-coach-sheet,#m-hkey{--fresh:#5fd38a}
 #s-coach-sheet:not([hidden]){display:flex;flex-direction:column}
-#s-coach-sheet .wrap.hz-wrap{flex:1 1 auto;min-height:0;width:100%;max-width:900px;gap:6px}
-.hz-head{flex:none;flex-wrap:nowrap;align-items:center}
+#s-coach-sheet .wrap.hz-wrap{flex:1 1 auto;min-height:0;width:100%;max-width:1100px;gap:6px}
+.hz-head.head{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto var(--side);align-items:center;gap:8px}   /* the title and the two shirts over the pitch, the buttons over the column */
+.hz-head .hk-headbtns{display:flex;min-width:0;margin:0;justify-content:flex-end}
+#s-coach-sheet .hz-head .btn.cr-headback:not(.hk-keybtn){min-width:52px;padding-inline:6px;font-size:14px}   /* the watched match's three, on this page */
+.hz-head .btn#hz-auto{flex:1 1 auto;min-width:0;white-space:nowrap}
 .hz-head > div:first-child{flex:1 1 0;min-width:0}
 .hz-head .eyebrow,.hz-head h2.title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 :root:lang(ja) .hz-head h2.title{overflow:clip visible}   /* a club's name stays in small letters in Japanese, and the box cut the tail of a g */
@@ -1110,9 +1113,14 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
   .hz-pl.flash,.hq-pick.flash{animation:none}
 }
 /* Watch (Stage 5, src/ui-coach-watch.js): the whole screen, the pitch beside the panel, nothing over the pitch */
+/* The team page and the watched match are one layout (the owner, 26 Dec 2026: "Have consistent width - use the bottom screenshot as the standard", the watched match):
+   the same margins, the pitch on the left and the same column on the right, so nothing changes width from one to the other. */
+#s-coach-sheet,.screen.hw-screen{padding-block:calc(env(safe-area-inset-top,0px) + 8px) calc(env(safe-area-inset-bottom,0px) + 8px);padding-inline:max(8px,env(safe-area-inset-left,0px)) max(8px,env(safe-area-inset-right,0px))}
+#s-coach-sheet,#s-coach-watch{--side:max(224px,32%)}
 .screen.hw-screen{overflow:hidden;padding-block:calc(env(safe-area-inset-top,0px) + 8px) calc(env(safe-area-inset-bottom,0px) + 8px);padding-inline:max(8px,env(safe-area-inset-left,0px)) max(8px,env(safe-area-inset-right,0px))}
 .hw{height:100%;max-width:1100px;margin:0 auto;display:grid;grid-template-rows:auto minmax(0,1fr);gap:6px}
-.hw-top{display:flex;align-items:center;gap:6px;min-width:0}
+.hw-top{display:flex;align-items:center;gap:8px;min-width:0}
+.hw-btns{flex:none;display:flex;gap:6px;width:var(--side);min-width:0}   /* over the column, whatever they say */
 .hw-score{display:flex;align-items:center;gap:6px;flex:none;font:900 26px/1 var(--display);font-variant-numeric:tabular-nums}
 .hw-team{display:flex;align-items:center;gap:5px}
 .hw-team .jersey{width:26px;height:26px}
@@ -1124,11 +1132,9 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
 .hw-mom::after{content:'';position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--chalk-dim)}
 .hw-mom i{position:absolute;top:0;bottom:0;transition:left .3s,width .3s}
 @media (prefers-reduced-motion:reduce){.hw-mom i{transition:none}}   /* the momentum bar jumps, as the dots do */
-.btn.hw-tb{width:auto;flex:0 1 auto;min-width:44px;min-height:44px;padding:4px 10px;font-size:14px;white-space:nowrap}
-.btn.hw-speed{min-width:96px;max-width:150px}
-#hw-finish{max-width:150px}
+.btn.hw-tb{width:auto;flex:1 1 auto;min-width:44px;min-height:44px;padding:4px 6px;font-size:14px;white-space:nowrap}
 .hw-tb span{display:block;white-space:nowrap;overflow:hidden}
-.hw-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,32%);gap:8px;min-height:0}
+.hw-main{display:grid;grid-template-columns:minmax(0,1fr) var(--side);gap:8px;min-height:0}
 .hw-left{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:4px;min-height:0;min-width:0}
 #hw-pitch{width:100%;height:100%;min-height:0;display:block;border-radius:6px;background:#0e2414}
 .hw-side{display:flex;flex-direction:column;gap:6px;min-height:0;min-width:0;overflow:hidden}
@@ -1167,6 +1173,8 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
 .btn.hw-tac{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:44px;padding:5px 10px;text-align:left;min-width:0}
 .hw-tac .lbl{font-size:10px;letter-spacing:.08em;white-space:nowrap}
 .hw-tac b{font:800 14px/1.1 var(--body);white-space:nowrap;max-width:100%}
+.hw-tac.two{gap:1px;padding:4px 6px 3px}
+.hw-tac.two b{font-size:12px;line-height:1.08;white-space:normal;text-wrap:balance}
 .btn.hw-go{min-height:44px;padding:6px 10px}
 .hw-go span{display:block;white-space:nowrap}
 .hw-ph{margin:0;white-space:nowrap}
@@ -1182,12 +1190,12 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
 .hw-chart{display:block;width:100%;height:44px;border-radius:4px}
 .hw-chart.big{height:auto;flex:1 1 60px;min-height:44px}
 .hw-foot .btn{width:auto;min-width:0}
+@media (max-width:700px){
+  .btn.hw-tb{padding:4px 3px;font-size:13px}   /* three in the smallest column */
+}
 @media (max-width:620px){
-  .hw-main{grid-template-columns:minmax(0,1fr) 196px}
   .hw-score{font-size:22px;gap:4px}
   .hw-team .jersey{width:22px;height:22px}
-  .btn.hw-tb{padding:4px 7px;font-size:13px}
-  .btn.hw-speed{min-width:84px}
 }
 /* the result, a window's end, the close season, a man */
 .hr-wrap{max-width:640px}
@@ -3896,16 +3904,16 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
 
 /* The team sheet's panel (part 5, picking the team; the owner, 25 Dec 2026; src/ui-coach.js): the pitch and Play, Watch and Instant on the left,
    the panel on the right as tall as both, a list that scrolls in it: the one thing on the sheet that does. A photo is src/squad-face.js's. */
-.hz-body{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1.32fr) minmax(0,1fr);gap:8px}
+.hz-body{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) var(--side);gap:8px}
 .hz-left,.hz-right{display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0}
 /* The way in and the tactics (the owner, 26 Dec 2026, wireframes 1 and 2A; src/ui-coach-tactics.js): Players | Formation over the pitch, the
    slider and Kick Off under the panel. The slider is the strip of choices every setting has, round, with its chalk a knob that slides. */
 .hz-view,.hz-acts{flex:none}
-.hz-acts{display:grid;grid-template-columns:minmax(0,1.36fr) minmax(0,1fr);gap:7px}
-#s-coach-sheet #hz-kick{min-width:0;min-height:47px;padding:2px 6px;font-size:22px;white-space:nowrap}
-.seg.hz-slide{position:relative;border-radius:24px;background:var(--panel-hi);touch-action:none}
-.seg.hz-slide::before{content:"";position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/3);border-radius:20px;background:var(--chalk);transform:translateX(calc(var(--at,1)*100%));transition:transform .16s ease-out}
-.seg.hz-slide button{position:relative;padding:0 2px;border:0;border-radius:22px;font-size:14px;white-space:nowrap}
+.hz-acts{display:grid;grid-template-columns:minmax(0,1.68fr) minmax(0,1fr);gap:6px}
+#s-coach-sheet #hz-kick{min-width:0;min-height:47px;padding:2px 4px;font-size:21px;white-space:nowrap}
+.seg.hz-slide{position:relative;border-radius:15px;background:var(--panel-hi);touch-action:none}
+.seg.hz-slide::before{content:"";position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/3);border-radius:12px;background:var(--chalk);transform:translateX(calc(var(--at,1)*100%));transition:transform .16s ease-out}
+.seg.hz-slide button{position:relative;padding:0;border:0;border-radius:13px;font-size:13px;white-space:nowrap}
 .seg.hz-slide button[aria-pressed="true"]{background:none}
 .hz-right > .hz-panel{flex:1 1 auto}
 .hz-form{position:relative;flex:1 1 auto;min-height:120px;max-height:330px;border-radius:8px;overflow:hidden;cursor:pointer;
@@ -3943,18 +3951,17 @@ marker.tc-run path{fill:var(--chalk)}
   .tc-row .lbl{letter-spacing:.02em}
   .tc-row .seg button{font-size:13px}
 }
-@media (orientation:landscape) and (max-height:360px) and (max-width:700px){   /* in a watched match the pitch keeps its width, and the choices say what they are; the names stay for a screen reader */
+@media (orientation:landscape) and (max-height:360px) and (max-width:700px){   /* a short and narrow phone: the choices say what they are; the rows' names stay for a screen reader */
   .hw-tacs{gap:5px}
-  .hw-tacs .tc-row{grid-template-columns:minmax(0,1fr)}
-  .hw-tacs .tc-row .lbl{display:none}
+  .tc-row{grid-template-columns:minmax(0,1fr)}
+  .tc-row .lbl{display:none}
 }
-@media (orientation:landscape) and (max-width:620px){
-  .hz-acts{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:5px}
+@media (orientation:landscape) and (max-width:700px){
+  .hz-acts{grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:5px}   /* the longest of the three clear of its knob's edges */
   #s-coach-sheet #hz-kick{padding-inline:2px;font-size:18px}
-  .seg.hz-slide button{padding:0;font-size:12px}
-  .hz-tac .tc-row{grid-template-columns:38px minmax(0,1fr)}
-  .tc-row .lbl{letter-spacing:0}
-  .tc-row .seg button{padding:0;font-size:12px}
+  .seg.hz-slide button{font-size:12px}
+  #s-coach-sheet .hz-head .btn.cr-headback:not(.hk-keybtn){padding-inline:4px;font-size:13px}
+  .tc-row .seg button{padding:0;font-size:13px}
 }
 .hz-panel{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0;max-height:640px;padding:6px;border:1.5px solid var(--rule);border-radius:8px;background:var(--panel)}
 .hz-bench{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
@@ -4055,7 +4062,6 @@ marker.tc-run path{fill:var(--chalk)}
 .btn.hz-undo{min-height:44px;min-width:64px}
 @media (orientation:landscape) and (max-width:700px){
   #s-coach-sheet .hz-head .hz-vs .fx-v{margin-left:2px}
-  .hz-body{gap:6px}
   .hz-left{gap:6px}
   .hz-panel{padding:5px;gap:5px}
   .hz-pl.hz-onb{height:44px;column-gap:6px;padding-right:6px}
