@@ -48733,6 +48733,9 @@ function careerOn(country) {
   const advanced = careerAdvance(country);
   careerOpen(advanced);
 }
+/* What a season, a cup or a window has just put in the cabinet, beside the shirt on its last screen, here and at a club's and a nation's: a cup won
+   said so in one word and showed nothing (played through, 26 Dec 2026). kinds: TROPHY_SHAPE's, a falsy one left out. */
+const trophyMarks = kinds => (typeof trophyMetal === 'function' ? kinds.filter(Boolean).map(k => `<span class="cup-trophy" data-kind="${k}" data-metal="${trophyMetal(k)}" aria-hidden="true"></span>`).join('') : '');
 function renderCareerEnd() {
   const cr = career, title = $('ce-title'), body = $('ce-body'), act = $('ce-act');
   careerRestartArmed = false; $('ce-new').textContent = T_('Start New Career');
@@ -48740,8 +48743,7 @@ function renderCareerEnd() {
   const out = careerOutcome(cr), team = careerTeamNow(cr);
   if (!out) return;                                  // careerOpen puts right a phase with nothing to show before it gets here
   const next = out.next, first = next.phase === 'intl' && next.first;
-  const won = first || typeof trophyMetal !== 'function' ? [] : [...(out.won ? [cr.season ? 'league' : out.kind] : []), ...(out.triple ? ['triple'] : [])];   // what goes in his cabinet (careerBank), beside his shirt: a cup won said so in one word and showed nothing (played through, 26 Dec 2026)
-  $('ce-shirt').innerHTML = won.map(k => `<span class="cup-trophy" data-kind="${k}" data-metal="${trophyMetal(k)}" aria-hidden="true"></span>`).join('') + careerShirt(team, cr.num, 'big');
+  $('ce-shirt').innerHTML = trophyMarks(first ? [] : [out.won && (cr.season ? 'league' : out.kind), out.triple && 'triple']) + careerShirt(team, cr.num, 'big');   // as careerBank keeps them
   $('ce-eyebrow').textContent = careerEyebrow(cr);
   title.textContent = first ? T_('Called Up') : careerResult(cr, out);
   title.classList.toggle('gold', first || out.won || out.triple);
@@ -50858,7 +50860,7 @@ $('hr-go').addEventListener('click', e => { if (careerTapEarly(e, hkResultAt)) r
 function renderHcEnd() {
   const hc = hcJob(), out = hcOutcome(hc), me = hkMe(hc);
   if (!out) return;
-  $('hv-shirt').innerHTML = `<span class="cr-shirt big">${jersey(me)}</span>`;
+  $('hv-shirt').innerHTML = trophyMarks([out.kind === 'champ' && out.won && 'league', out.triple && 'triple', out.kind === 'world' && out.won && 'world']) + `<span class="cr-shirt big">${jersey(me)}</span>`;   // as hcAdvance keeps them
   $('hv-eyebrow').textContent = sideName(me) + ' · ' + T_('Year {0}', hc.year);
   $('hv-title').textContent = hcResultWord(hc, out);
   $('hv-title').classList.toggle('gold', out.won || out.triple);
@@ -52259,7 +52261,7 @@ clubTap('ci-back', () => ciAt, () => clubHubOpen());
 function renderClubEnd() {
   const job = clubJob, out = clubOutcome(job), me = clubSide(job);
   if (!out) return;
-  $('cv-shirt').innerHTML = `<span class="cr-shirt big">${jersey(me)}</span>`;
+  $('cv-shirt').innerHTML = trophyMarks([out.champion && 'league']) + `<span class="cr-shirt big">${jersey(me)}</span>`;
   $('cv-eyebrow').textContent = sideName(me) + ' · ' + T_('Season {0}', job.year);
   $('cv-title').textContent = clubOutcomeWord(out);
   $('cv-title').classList.toggle('gold', out.champion || out.up);

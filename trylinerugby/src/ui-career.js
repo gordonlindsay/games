@@ -426,6 +426,9 @@ function careerOn(country) {
   const advanced = careerAdvance(country);
   careerOpen(advanced);
 }
+/* What a season, a cup or a window has just put in the cabinet, beside the shirt on its last screen, here and at a club's and a nation's: a cup won
+   said so in one word and showed nothing (played through, 26 Dec 2026). kinds: TROPHY_SHAPE's, a falsy one left out. */
+const trophyMarks = kinds => (typeof trophyMetal === 'function' ? kinds.filter(Boolean).map(k => `<span class="cup-trophy" data-kind="${k}" data-metal="${trophyMetal(k)}" aria-hidden="true"></span>`).join('') : '');
 function renderCareerEnd() {
   const cr = career, title = $('ce-title'), body = $('ce-body'), act = $('ce-act');
   careerRestartArmed = false; $('ce-new').textContent = T_('Start New Career');
@@ -433,8 +436,7 @@ function renderCareerEnd() {
   const out = careerOutcome(cr), team = careerTeamNow(cr);
   if (!out) return;                                  // careerOpen puts right a phase with nothing to show before it gets here
   const next = out.next, first = next.phase === 'intl' && next.first;
-  const won = first || typeof trophyMetal !== 'function' ? [] : [...(out.won ? [cr.season ? 'league' : out.kind] : []), ...(out.triple ? ['triple'] : [])];   // what goes in his cabinet (careerBank), beside his shirt: a cup won said so in one word and showed nothing (played through, 26 Dec 2026)
-  $('ce-shirt').innerHTML = won.map(k => `<span class="cup-trophy" data-kind="${k}" data-metal="${trophyMetal(k)}" aria-hidden="true"></span>`).join('') + careerShirt(team, cr.num, 'big');
+  $('ce-shirt').innerHTML = trophyMarks(first ? [] : [out.won && (cr.season ? 'league' : out.kind), out.triple && 'triple']) + careerShirt(team, cr.num, 'big');   // as careerBank keeps them
   $('ce-eyebrow').textContent = careerEyebrow(cr);
   title.textContent = first ? T_('Called Up') : careerResult(cr, out);
   title.classList.toggle('gold', first || out.won || out.triple);

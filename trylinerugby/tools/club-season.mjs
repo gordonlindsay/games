@@ -90,7 +90,8 @@ let oneSeason = null;
   // promotion and relegation, the board: a club top of its league goes up, its next target Stay Up; bottom twice, below a Win Promotion target, sacked
   const up = fresh({ seed:4, id:bottomOffer('ENG', 4, 'SUR') }), ui = C.your(up);
   up.pool.forEach(m => { m.sk = m.sk.map(() => 99); });
-  season(up); const uo = C.outcome(up); C.mode = true; C.hubOpen(); const upSaid = document.getElementById('cv-body').innerHTML.match(/<p class="hv-press">([^<]*)/)[1]; C.advance();
+  season(up); const uo = C.outcome(up); C.mode = true; C.hubOpen(); const upSaid = document.getElementById('cv-body').innerHTML.match(/<p class="hv-press">([^<]*)/)[1], cup = /cup-trophy" data-kind="league"/.test(document.getElementById('cv-shirt').innerHTML); C.advance();
+  ok(cup === uo.champion, `champions: the league's trophy beside the shirt (${uo.place}, ${cup})`);
   ok(uo.place <= C.CLUB.up && uo.up && up.history[0].move > 0 && C.your(up) === ui + 1, `a side of 99s wins promotion: ${uo.place}${uo.champion ? ', champions' : ''}, a level up`);
   ok(up.trophies.length === 1 || !uo.champion, 'a league won is a trophy in the cabinet');
   C.newSeason(); ok(up.board.target.id === 'stay', `just promoted: the board asks to Stay Up (${up.board.target.id})`);

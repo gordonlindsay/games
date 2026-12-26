@@ -1680,7 +1680,7 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
 .ck{display:inline-flex;align-items:baseline;gap:5px;white-space:nowrap}
 .ck[data-won]{color:var(--kc)}
 .cup-trophy{display:inline-block;flex:none;width:40px;height:40px;background:linear-gradient(150deg,var(--kc-hi),var(--kc) 55%,var(--kc-lo));-webkit-mask:var(--trophy) center/contain no-repeat;mask:var(--trophy) center/contain no-repeat}   /* its kind's trophy (data-kind), in its kind's metal */
-#ce-shirt{display:flex;align-items:center;gap:12px}#ce-shirt .cup-trophy{width:56px;height:56px}   /* a cup or a league won in My Player: its trophy beside his shirt */
+:is(#ce-shirt,#cv-shirt,#hv-shirt){display:flex;align-items:center;gap:12px}:is(#ce-shirt,#cv-shirt,#hv-shirt) .cup-trophy{width:56px;height:56px}   /* what was won, beside the shirt as a season ends: My Player's, a club's, a nation's */
 .cup-offer .btn.primary{display:flex;align-items:center;justify-content:center;gap:12px}
 .cup-offer .cup-trophy{width:28px;height:28px;background:var(--flood-ink)}
 .cup-hub{max-width:900px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 24px;align-items:start}
@@ -3497,37 +3497,70 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
   .cm-close .cb-tile .cb-moved{font-size:12px}
   .hy-nat .btn{min-height:44px;padding-block:6px}
   #hy-go .hsub{display:inline-block;margin:0 0 0 8px;vertical-align:middle;letter-spacing:0;text-transform:none;white-space:nowrap}   /* who leaves, beside Start Season: the button stays on the screen */
-  #s-club-end .cr-tiles{grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:6px}
-  #s-club-end .title{font-size:34px}
-  #s-club-end .wrap{gap:8px}
-  #s-club-end .cr-end{gap:6px}
-  #s-club-end .hv-press{font-size:13px;line-height:1.2}
+  :is(#s-club-end,#s-coach-end,#s-career-end) .cr-tiles{grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:6px}
+  :is(#s-club-end,#s-coach-end,#s-career-end) .title{font-size:34px}
+  :is(#s-club-end,#s-coach-end,#s-career-end) .wrap{gap:8px}
+  :is(#s-club-end,#s-coach-end,#s-career-end) .cr-end{gap:6px}
+  :is(#s-club-end,#s-coach-end,#s-career-end) .hv-press{font-size:13px;line-height:1.2}
 }
-/* The season's end on a phone on its side: Back to Manage and Table under Continue with no scroll, 62px down at 844x390 (the owner's test, 25 Dec 2026). */
+/* The season's end on a phone on its side: Back to Manage and Table under Continue with no scroll, 62px down at 844x390 (the owner's test, 25 Dec 2026).
+   A club's, then a nation's and My Player's too: Continue was under the edge at 320 tall (played through, 26 Dec 2026). */
 @media (orientation:landscape) and (max-height:560px){
-  #s-club-end .wrap{gap:10px}
-  #s-club-end .title{font-size:36px}
-  #s-club-end .cr-end{gap:8px}
-  #s-club-end .cr-tile{gap:3px;padding:8px 12px}
-  #s-club-end .cr-tile b{font-size:26px}
-  #s-club-end #cv-go{padding-block:8px}
+  :is(#s-club-end,#s-coach-end,#s-career-end) .wrap{gap:10px}
+  :is(#s-club-end,#s-coach-end,#s-career-end) .title{font-size:36px}
+  :is(#s-club-end,#s-coach-end,#s-career-end) .cr-end{gap:8px}
+  :is(#s-club-end,#s-coach-end,#s-career-end) .cr-tile{gap:3px;padding:8px 12px}
+  :is(#s-club-end,#s-coach-end,#s-career-end) .cr-tile b{font-size:26px}
+  :is(#s-club-end,#s-coach-end,#s-career-end) :is(#cv-go,#hv-go,#ce-go){padding-block:8px}
 }
 @media (orientation:landscape) and (max-height:380px){
-  #s-club-end .cr-tiles{grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:6px}
-  #s-club-end .wrap{gap:8px}
-  #s-club-end .cr-end{gap:6px}
+  :is(#s-club-end,#s-coach-end,#s-career-end) .cr-tiles{grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:6px}
+  :is(#s-club-end,#s-coach-end,#s-career-end) .wrap{gap:8px}
+  :is(#s-club-end,#s-coach-end,#s-career-end) .cr-end{gap:6px}
 }
 @media (orientation:landscape) and (max-height:345px){
-  #s-club-end{padding-block:calc(env(safe-area-inset-top,0px) + 8px) calc(env(safe-area-inset-bottom,0px) + 6px)}
-  #s-club-end .wrap{gap:6px}
-  #s-club-end .title{font-size:30px}
-  #s-club-end .cr-end{gap:4px}
-  #s-club-end .hv-press{font-size:13px;line-height:1.15}
-  #s-club-end .cr-tile{gap:1px;padding:4px 10px}
-  #s-club-end .cr-tile b{font-size:22px}
-  #s-club-end #cv-go{min-height:46px;padding-block:4px}
-  #s-club-end #cv-go .hsub{display:inline-block;margin:0 0 0 8px;vertical-align:middle}
-  #s-club-end .row2 .btn{min-height:44px;padding-block:4px}
+  :is(#s-club-end,#s-coach-end,#s-career-end){padding-block:calc(env(safe-area-inset-top,0px) + 8px) calc(env(safe-area-inset-bottom,0px) + 6px)}
+  :is(#s-club-end,#s-coach-end,#s-career-end) .wrap{gap:6px}
+  :is(#s-club-end,#s-coach-end,#s-career-end) .title{font-size:30px}
+  :is(#s-club-end,#s-coach-end,#s-career-end) .cr-end{gap:4px}
+  :is(#s-club-end,#s-coach-end,#s-career-end) .hv-press{font-size:13px;line-height:1.15}
+  :is(#s-club-end,#s-coach-end,#s-career-end) .cr-tile{gap:1px;padding:4px 10px}
+  :is(#s-club-end,#s-coach-end,#s-career-end) .cr-tile b{font-size:22px}
+  :is(#s-club-end,#s-coach-end,#s-career-end) :is(#cv-go,#hv-go,#ce-go){min-height:46px;padding-block:4px}
+  :is(#s-club-end,#s-coach-end,#s-career-end) :is(#cv-go,#hv-go,#ce-go) .hsub{display:inline-block;margin:0 0 0 8px;vertical-align:middle}
+  :is(#s-club-end,#s-coach-end,#s-career-end) .row2 .btn{min-height:44px;padding-block:4px}
+}
+/* My Player's own page the same way (26 Dec 2026): at Safari's 340 and 320 tall his card ran 16 and 31px under the edge, and at 568 wide it stood over
+   the match, so Play Match was off the screen. Tighter rows, and the two columns every other size has. */
+@media (orientation:landscape) and (max-height:350px){
+  #s-career{padding-block:calc(env(safe-area-inset-top,0px) + 8px) calc(env(safe-area-inset-bottom,0px) + 8px)}
+  #s-career .cr-card{gap:4px;padding:8px 12px}
+  #s-career .cr-skills{gap:1px}
+  #s-career .cr-life{gap:1px;padding-top:4px}
+  #s-career .seven-brief{gap:2px;padding:4px 0 0}
+  #s-career .cr-main{gap:8px}
+  #s-career .cr-main h2.title{font-size:32px}
+}
+@media (orientation:landscape) and (max-height:330px){   /* the card with six traits, a trophy of every kind and the three bars; the match with a line over it (2nd in Pool B) and what training gave */
+  #s-career .cr-main{gap:6px}
+  #s-career .cr-main h2.title{font-size:28px}
+  #s-career .cr-main .fixture{padding-block:6px}
+  #s-career .cr-main .btn{min-height:44px;padding-block:4px}
+  #s-career .cr-main .btn.primary{min-height:48px}
+  #s-career .cr-sk b{font-size:18px}
+  #s-career .cr-card .cr-shirt .jersey{width:48px;height:48px}
+  #s-career .cr-ovr b{font-size:30px}
+  #s-career .cr-traits{gap:3px}
+  #s-career .cr-trait{min-height:28px;padding-block:3px}
+}
+@media (orientation:landscape) and (max-width:620px){
+  #s-career .cr-hub{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:12px}
+  #s-career .cr-card{padding-inline:8px}
+  #s-career .cr-id{gap:8px}
+  #s-career .cr-ovr{min-width:56px;padding:5px 4px}
+  #s-career .cr-sk,#s-career .cr-lf{grid-template-columns:6em minmax(0,1fr) 1.7em 1.9em;gap:6px}
+  #s-career .cr-main .fixture{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px;padding:8px}
+  #s-career .cr-main .btn{padding-inline:6px}
 }
 /* ===== Club 5 (src/ui-club-market.js): the transfer market =====
    The money, the wages and the signings left in the head; the three views, with the shirts' filter beside them; the players down the left, scrolling
