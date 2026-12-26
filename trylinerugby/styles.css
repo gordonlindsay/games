@@ -1573,6 +1573,7 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
   #s-locker .lk-wrap{grid-template-columns:124px minmax(0,1fr)}   /* the smallest phone: the tabs give the tiles their room */
   .lk-leg{padding-inline:0}
   #s-locker .btn.lk-back{padding-inline:4px}
+  .lk-why{padding-inline:2px;white-space:normal}   /* On Fire Twice takes two lines */
   #seven-detail .cr-traits{grid-template-columns:repeat(2,minmax(0,1fr))}   /* Safe Hands in half a small phone */
 }
 @media (orientation:landscape) and (max-height:420px){
