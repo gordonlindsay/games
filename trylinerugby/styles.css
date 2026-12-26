@@ -3813,6 +3813,12 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
   .mk-btns .btn.armed:has(.mk-risk){padding-block:2px;font-size:18px;line-height:1}
 }
 @media (orientation:landscape) and (max-height:400px){   /* Release asked with a partnership it ends under it: the name whole, squashed to half its height until 25 Dec 2026 */
+  #mk-side{gap:2px;padding-block:5px}   /* ten lines, two names and Sign, over an iPhone's home bar */
+  #mk-side .hz-st{padding:0}
+  #mk-side .hz-st .v,#mk-side .hz-st.own .v{font-size:15px;line-height:1.05}
+  #mk-side .hz-st.at .v{font-size:17px}
+  #mk-side .mk-vs b{font-size:16px;line-height:1.05}
+  #mk-side .mk-btns .btn{min-height:44px;padding-block:2px}
   #dl-side:has(.mk-pair,.dl-saved):has(#dl-yes){gap:1px;padding-block:4px}
   #dl-side:has(.mk-pair,.dl-saved):has(#dl-yes) .dl-name{font-size:19px}
   #dl-side:has(.mk-pair,.dl-saved):has(#dl-yes) .dl-line{padding-top:1px;font-size:13px;line-height:1.1}
@@ -3861,8 +3867,10 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
   .mk-ovr{font-size:23px}
   .mk-side{gap:2px;padding:4px 8px}
   .mk-side:has(.mk-pair){gap:1px;padding-block:2px}
-  .mk-side:has(.mk-pair) .hz-st .v,.mk-side:has(.mk-pair) .hz-st.own .v{font-size:13px;line-height:1}
-  .mk-side:has(.mk-pair) .hz-st.at .v{font-size:15px}
+  #mk-side .hz-st .v,#mk-side .hz-st.own .v{font-size:14px;line-height:1}
+  #mk-side:has(.mk-left){gap:1px;padding-block:3px}
+  #mk-side:has(.mk-left) .hz-st .v,#mk-side:has(.mk-left) .hz-st.own .v{font-size:13px;line-height:1}
+  #mk-side:has(.mk-left) .hz-st.at .v{font-size:15px}
   .mk-side .hz-st{padding:0}
   .mk-side .hz-st .k{font-size:11px;line-height:1}
   .mk-side .hz-st .v{font-size:14px;line-height:1}
@@ -3872,7 +3880,7 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
   .mk-vs b{font-size:15px;line-height:1}
   .mk-btns .btn{min-height:44px;padding:2px 6px}
   .mk-btns .btn.primary{font-size:17px}
-  .mk-btns .hsub{font-size:10px;line-height:1.05;margin-top:1px}
+  .mk-btns .hsub{font-size:11px;line-height:1.05;margin-top:1px}
   .mk-off{font-size:12px;line-height:1.2}
   .mk-help{font-size:13px;line-height:1.3}
 }
