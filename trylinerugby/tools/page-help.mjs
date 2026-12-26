@@ -34,15 +34,17 @@ const settings = D.settings(), setAge = v => { T.profile.get().age = v; }; D.CON
 
 /* ---------- THE RULE ---------- */
 const RULE = 'a page says what is, never how it works: that goes behind its ? (PAGE_HELP, src/page-help.js), or in a few words on the thing itself (AGENTS.md)';
-/* Where a sentence is the news, or somebody speaking: [the place, by its path on the page, and what it is]. The whole list: a place is added here only where the line says what is. */
+/* Where a sentence is the news, or somebody speaking: [the place, by its path on the page, and what it is, and where a place has more than one kind of line, how that one starts]. The whole list: a place is added here only where the line says what is. */
 const MAY = [
-  [/^#hr-news\b|\.hx-news\b|^#hx-matter$|^#(hg|cv|hv|cw)-line$|\.hv-press\b|\.hy-news\b|\.mk-said\b|\.sp-said\b|^#hz-note\b/, 'news: a result, the season\'s end, the sack, what was just done'],
+  [/^#hr-news\b|\.hx-news\b|^#hx-matter$|^#(hg|cv|hv|cw)-line$|\.hv-press\b|\.hy-news\b|^#hg-body\b.*\.hg-names\b|\.mk-said\b|\.sp-said\b|^#hz-note\b/, 'news: a result, the season\'s end, the sack, what was just done'],
   [/^#hw-/, 'a match being watched'], [/^#hkt?-line$/, 'the target: what it takes to go through'],
   [/\.hq-why\b|\.hn-(say|lean|rule)\b/, 'a player: their mood, their character, what their shirt and their star ask of them'],
+  [/\.hn-line\b/, 'what a player gained last year, and from your coaching', /^Last Year /],
   [/\.sc-why\b|\.tc-(tip|does)\b/, 'what a scout says of this match, and what the choice just made does'],
   [/^#cq-/, 'a dilemma'], [/^#tk-/, 'a team talk'], [/^#cc-/, 'The Call, and what Not Yet does'], [/^#mg-(club|nation)\b/, 'the choice of a job, each in a line'],
   [/\.mk-risk\b|\.mk-pair\b|\.ci-rule\.warn\b/, 'a warning that stands, and what a sale or a release ends'], [/\.mk-off\b|\.hz-at\b/, 'why not, in the place of the button'],
-  [/^#mk-side>p\.mk-left\b/, 'who is left at the shirt'], [/^#mk-shut$/, 'when the window opens, the page\'s only news while it is shut'], [/^#wk-tix>p\.lbl\b/, 'the next home game, and what an event raised'],
+  [/^#(mk|dl)-side>p\.mk-left\b/, 'the partnership a sale or a release ends', /^Ends a /],
+  [/^#mk-side>p\.mk-left\b/, 'who is left at the shirt'], [/^#mk-(shut|red)$/, 'when the window opens, the page\'s only news while it is shut, and what a club in the red may do there'], [/^#wk-tix>p\.lbl\b/, 'the next home game, and what an event raised'],
 ];
 /* The words a line has: a side's name is one, and so is a list of players. */
 const plain = t => t.replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&middot;/g, '·').replace(/[\u00a0\s]+/g, ' ').trim();
@@ -50,7 +52,7 @@ const NAMES = (() => { const all = [...X.ALL_TEAMS, ...X.NATIONAL.flat(), ...(C.
 const count = t => t.replace(NAMES, 'Side').replace(/\p{Lu}[\p{L}’'-]+(?:, \p{Lu}[\p{L}’'-]+)+/gu, 'Names').split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w)).length;
 const sentence = part => { const n = count(part); return n >= 7 || (n >= 5 && /[.!?]$/.test(part)); };
 /* The parts of a line that break THE RULE where it stands. at: its path on the page. */
-const breaks = (at, line) => (MAY.some(([re]) => re.test(at)) ? [] : line.split(' · ').map(p => p.trim()).filter(sentence));
+const breaks = (at, line) => (MAY.some(([re, , words]) => re.test(at) && (!words || words.test(line))) ? [] : line.split(' · ').map(p => p.trim()).filter(sentence));
 const broken = new Map(), tell = (page, who, at, words) => { const k = `${page} "${words}"`; if (!broken.has(k)) broken.set(k, { at, who:[] }); if (!broken.get(k).who.includes(who)) broken.get(k).who.push(who); };
 /* Each of them once, with where it was met: the page, the words and the rule. */
 const theRule = (how, more) => { for (const [k, b] of broken) console.log(`FAIL ${k}, at ${b.at}, met by ${b.who[0]}${b.who.length > 1 ? ` and ${b.who.length - 1} more` : ''}: ${RULE}`); ok(!broken.size, `THE RULE, ${how}: ${broken.size ? `${broken.size} lines on the pages of Manage say how something works (above)` : `no line on a page of Manage says how it works (${more})`}`); broken.clear(); };
@@ -77,7 +79,7 @@ const FEWER = { board:[2, 1, 'how it judges you, and Union Watch until a nation 
     if (!marked.has(s)) say('not marked for the languages (K_)');
     if (stop ? letters(s) > most : t.split(' ').length > most) say(stop ? `${letters(s)} letters, ${most} at the most` : `more than ${most} words`);
     if (stop !== /[.?]$/.test(t)) say(stop ? 'a line ends with a full stop' : 'a label has no full stop');
-    if (/[—–]/.test(t)) say('a dash'); if (/[\u2190-\u21ff\u25b2-\u25c5\u2794-\u27bf\u2b00-\u2bff]|->/.test(t)) say('an arrow');
+    if (/[\u2013\u2014]/.test(t)) say('a dash'); if (/[\u2190-\u21ff\u25b2-\u25c5\u2794-\u27bf\u2b00-\u2bff]|->/.test(t)) say('an arrow');
     if (/\b(he|she|his|her|hers|him|himself|herself|his\/her)\b/i.test(t)) say('he or she for a player: the name, or they');
     if (/[<>"]|&[a-z]+;| {2}/.test(t) || t !== t.trim()) say('something a screen cannot show');
   };
@@ -310,10 +312,22 @@ function odd() {
   ok(!faults.length, `${readings} pages looked at, for a club on the full game, on Juniors, on Minis, of your own, warned and in the red, a nation and both jobs: each opens, and each ? (${pressed.length} pressed) brings up its card, its name and its rows, every condition and number run${few(faults)}`);
   ok(readings > 600 && linesRead > 20000, `${linesRead} lines read`);
 }
+/* What a button that cannot be pressed says (phOff), and the short words that took a sentence's place: each where it belongs, made to come up. */
+{
+  scan();
+  const bad = [], off = id => [...$(id).innerHTML.matchAll(/<button class="btn ph-off" disabled>([\s\S]*?)<\/button>/g)].map(m => plain(m[1].replace(/<\/span>/g, ' ').replace(/<[^>]*>/g, ''))), want = (what, got, words) => { if (!got.includes(words)) bad.push(`${what}: ${got.length ? got.map(q => `"${q}"`).join(', ') : 'none'}, not "${words}"`); }, least = j => { for (const q of j.pool.slice()) if (j.pool.length > 14) j.pool.splice(j.pool.indexOf(q), 1); j.squad = j.pool.map(q => q.id); };
+  let j = WORLD.mid(5), m = j.pool.find(q => q.c > 1), panel = q => { H.squadOpen('view'); H.squadCard(q.id); return off('hq-deal'); }; C.dealsOpen('all'); C.dealsPick(m.id); want('Contracts, a year too soon to add to', off('dl-side'), 'Add a Year In the Last Season');
+  j.funds = 0; m = j.pool.slice().sort((a, b) => C.releaseCost(j, b) - C.releaseCost(j, a))[0]; C.dealsOpen('all'); C.dealsPick(m.id); want('Contracts, a release too dear', off('dl-side'), 'Release Not Enough Money'); if (/id="dl-rel"/.test($('dl-side').innerHTML)) bad.push('a Release to press beside it'); want('Squad, a release too dear', panel(m), 'Release Not Enough Money'); H.squadShut();
+  j.funds = 1e6; least(j); m = j.pool.find(q => q.c > 0); C.dealsOpen('all'); C.dealsPick(m.id); want('Contracts, fourteen left', off('dl-side'), 'Release Squad of 14 at Least'); want('Squad, fourteen left', panel(m), 'Release Squad of 14 at Least'); H.squadShut();
+  j = WORLD.summer(5); { const id = C.bids(j)[0].id; for (const q of j.pool) if (q.id !== id && C.staying(j) > 14) { q.c = 0; q.rn = 0; q.ask = 500; } C.marketOpen(); C.marketTab('bids'); C.marketPick(id); want('a bid, fourteen left', off('mk-side'), 'Accept Squad of 14 at Least'); if (!$('mk-list').innerHTML.includes('>Squad of 14 at Least<')) bad.push('a bid, fourteen left: not on its row'); if (!/id="mk-no"/.test($('mk-side').innerHTML)) bad.push('a bid, fourteen left: no Decline'); }
+  j = WORLD.club(7); j.funds = 1e6; C.staffMove('sc', 1); H.sheetOpen(); H.sheetView('scout'); if (!read(on()[0]).lines.some(l => l.text === 'New Scout from the Next Match')) bad.push('a scout just taken on: not said'); H.sheetView('players');
+  for (const gone of ['Everyone is a year older.', 'The squad needs at least {0} players.', 'Can be renewed in its last season.##a contract', 'Tap a player to see them beside your best.']) if (phrases.has(gone)) bad.push(`"${gone}" is back`);
+  ok(!bad.length, `a button that cannot be pressed says why or when: Add a Year in the last season, Release for the money and for a squad of 14, on Contracts and on Squad, a bid for one of the last 14 on its row and on Accept${bad.length ? '. Not: ' + bad.join(' | ') : ''}`);
+}
 /* And none that was never met: a sentence written for these pages (src/ui-club*, ui-coach*, ui-squad) was read above, or it is not on a page: [the function it is written in, what it is]. */
 const OFF_PAGE = [[/^(hcKeyHtml|hcSwapOpen)$/, 'on a card: the Key, Make Room'], [/^(hw|HW|tk|TK)/, 'in a match being watched, and a team talk'], [/^(hzMarks|hzRow|hzSwap)$/, 'said to a screen reader'], [/^(scWhy|hzScoutDraw|hzAuto|hkSquadNote|HK_TRAIT_SAY|hxView)$/, 'a scout\'s reason, a star, news: whichever came up']];
 {
-  scan(); const met = [...new Set(allRead)].join('\n'), src = {}, un = []; let n = 0;
+  const met = [...new Set(allRead)].join('\n'), src = {}, un = []; let n = 0;
   const inside = (f, line) => { const L = src[f] ||= file('src/' + f).split('\n'); for (let i = line - 1; i >= 0; i--) { const m = /^(?:async )?(?:function\*? |const |let )(\w+)/.exec(L[i]); if (m) return m[1]; } return ''; };
   for (const [phrase, places] of phrases) { const at = [...places].map(p => p.split(':')).filter(([f]) => /^ui-(club|coach|squad)/.test(f)); if (!at.length || !bare(phrase).split(' · ').some(sentence)) continue; n++;
     if (new RegExp(plain(bare(phrase)).replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\{\d\}/g, '.+')).test(met)) continue; for (const [f, line] of at) { const fn = inside(f, +line); if (!OFF_PAGE.some(([re]) => re.test(fn))) { un.push(`"${bare(phrase)}" (src/${f}:${line}, ${fn})`); break; } } }
