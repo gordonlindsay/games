@@ -411,6 +411,7 @@ function pageScenes(T, H) {
   const open = (at = 60) => { const m = M(); m.phase = 'play'; m.set = null; m.cut = null; m.contact = null; m.clock = 40; m.players.forEach((p, i) => { Object.assign(p, { vx:0, vy:0, down:0, tcd:0, bind:null, offside:0, x:p.team ? at + 22 + (i % 7)*2 : at - 8 - (i % 7)*2, y:6 + (i % 7)*9 }); }); return m; };
   const hold = (m, t, i = 1) => { const p = m.players.filter(q => q.team === t)[i]; m.ball.state = 'held'; m.ball.carrier = p; m.ball.f = null; m.ball.last = t; m.poss = t; if (t === 0) T.sides.setCtrl ? T.sides.side(0).ctrl = p : null; return p; };
   const hud = () => { D.render(T.STEP); D.updateHud(); };
+  const help = async name => { click(all('.screen:not([hidden]) [data-help]').find(H.vis)); await cap(name, ['m-hkey', 'hk-keylist']); click('hk-keyclose'); };   // how the page works, behind its ? (src/page-help.js; 26 Dec 2026)
   // careers, as tools/career-season.mjs sets them up
   const mk = o => { const cr = C.create({ name:'Alfie', pos:'B', num:7, club:team('BTH'), ...o }); C.set(cr); return cr; };
   const finishOrder = (cr, order) => { const c = cr.season, rk = i => order.indexOf(i); c.results = c.fixtures.map(rd => rd.map(([h, a]) => (rk(h) < rk(a) ? { h, a, hs:20, as:0, ht:4, at:0 } : { h, a, hs:0, as:20, ht:0, at:4 }))); c.round = 5; };
@@ -776,7 +777,7 @@ function pageScenes(T, H) {
       const j = HC.get(), warn = j.pool.slice().sort((a, b) => b.age - a.age || a.id - b.id)[0]; warn.rt = true;
       while (j.youth.length < HC.HC.u20.max) HC.youthIntake(j, { n:1, row:HC.row(HC.nation(j)), nat:j.nat, seed:j.youth.length + 40 });
       j.youth[0].age = HC.HC.u20.out;                    // one on his last chance
-      HC.hub(); await cap('close', 's-coach-close');
+      HC.hub(); await cap('close', 's-coach-close'); await help('close-help');
       $('hy-prog').scrollIntoView(); await cap('close-list', 'hy-prog');
       for (const m of j.youth.slice(0, 3)) HC.promoteTap(m.id);
       await cap('close-promoted', 'hy-prog');
@@ -970,7 +971,7 @@ function pageScenes(T, H) {
       CL.hubOpen(); if (CL.askNow(j)) CL.askPick(1); CL.hubOpen(); click('cb-squad'); click('hq-market'); await cap('shut', 's-club-market'); click('mk-back'); click('hq-back');
       for (let y = 0; y < 12; y++) { while (j.stage === 'tests') HC.sim(); j.board.strikes = 0; CL.advance(); if (j.stage === 'sacked') { CL.take(j.offers[0]); continue; } if (CL.bids(j).length === 2) break; CL.newSeason(); }
       j.funds = Math.round(9*CL.unit(j)); j.last.gate = Math.round(j.last.gate*1.8);
-      CL.paperGo(); await cap('close', 's-coach-close'); click('hy-market'); await cap('free', 's-club-market');
+      CL.paperGo(); await cap('close', 's-coach-close'); click('hy-market'); await cap('free', 's-club-market'); await help('help');
       click(all('#mk-list .mk-row')[0]); await cap('picked', 's-club-market'); click('mk-go'); await cap('sign', 's-club-market'); click('mk-go'); await cap('signed', 's-club-market');
       click(all('#mk-bar [data-view]')[1]); await cap('clubs', 's-club-market'); for (const [i, n] of [[1, 'front'], [2, 'halves'], [3, 'backs']]) { click(all('#mk-bar [data-group]')[i]); await cap(n, 's-club-market'); } click(all('#mk-bar [data-group]')[0]);
       const x = CL.market(j).rivals.find(q => q.drop && !q.why); click(row(x.id)); await cap('drop', 's-club-market'); click('mk-go'); await cap('drop-sign', 's-club-market'); click('mk-go');
@@ -1031,7 +1032,7 @@ function pageScenes(T, H) {
       const j = CL.start({ union:'ENG', county:'SUR', seed:5, id:CL.offersAt(CL.floorFor({ union:'ENG', county:'SUR' }), 5)[0] }); CL.mode = true;
       CL.hubOpen(); if (CL.askNow(j)) CL.askPick(1); CL.hubOpen(); click('cb-works'); await cap('shut', 's-club-works'); click('wk-back');
       for (let y = 0; y < 12; y++) { while (j.stage === 'tests') HC.sim(); j.board.strikes = 0; CL.advance(); if (j.stage === 'sacked') { CL.take(j.offers[0]); continue; } if (CL.bids(j).length === 2) break; CL.newSeason(); }
-      j.funds = 125000; CL.paperGo(); await cap('close', 's-coach-close'); click('hy-works'); if (CL.worksState().tab === 'ground') { await cap('wanted', 's-club-works'); click(all('#wk-bar [data-view]')[0]); } await cap('staff', 's-club-works');   // people turned away: it opens on the step of the ground (26 Dec 2026)
+      j.funds = 125000; CL.paperGo(); await cap('close', 's-coach-close'); click('hy-works'); if (CL.worksState().tab === 'ground') { await cap('wanted', 's-club-works'); click(all('#wk-bar [data-view]')[0]); } await cap('staff', 's-club-works'); await help('help');   // people turned away: it opens on the step of the ground (26 Dec 2026)
       for (const id of ['md', 'me', 'co', 'sc']) await pick(id); click('wk-go'); await cap('up', 's-club-works'); click('wk-down'); await cap('back', 's-club-works'); j.staff = { sc:4, md:5, me:2, co:3 }; for (const id of ['sc', 'md', 'me', 'co']) await pick(id, id + '-high');
       click(all('#wk-bar [data-view]')[1]); for (const id of ['cap', 'pitch', 'train', 'med']) await pick(id); click('wk-go'); await cap('build', 's-club-works'); click('wk-go'); await cap('built', 's-club-works');
       j.ground = { ...j.ground, cap:4, pitch:5, train:4, med:5 }; for (const id of ['cap', 'pitch', 'train', 'med']) await pick(id, id + '-top');
@@ -1040,6 +1041,7 @@ function pageScenes(T, H) {
       CL.tixOpen(); await cap('tickets', 's-club-works'); click(all('#wk-tix .wk-price')[2]); await cap('tickets-high', 's-club-works'); delete j.tix; CL.worksOpen();
       click(all('#wk-bar [data-view="look"]')[0]); await cap('look', 's-club-works'); { const T0 = j.trophies, G0 = j.ground; j.ground = { ...G0, cap:4, pitch:5, train:5, med:5 }; j.trophies = [2, 3, 5, 6, 7, 9, 10, 12, 14].map(year => ({ kind:'league', year, name:'Counties 1' })); j.works = { season:j.year, staff:j.staff, built:['cap', 'med'] }; CL.worksOpen(); click(all('#wk-bar [data-view="look"]')[0]); await cap('look-full', 's-club-works'); j.trophies = T0; j.ground = G0; delete j.works; }
       P.age = 'junior'; CL.job = null; const k = CL.start({ union:'ENG', county:'SUR', seed:10, id:CL.offersAt(CL.floorFor({ union:'ENG', county:'SUR' }), 10)[0] }); CL.mode = true; while (k.stage === 'tests') HC.sim(); k.board.strikes = 0; CL.advance(); CL.worksOpen(); await cap('juniors', 's-club-works');
+      st().coach = true; st().helped = []; CL.hubOpen(); CL.worksOpen(); H.later(900); await window.__turn.real(350); await cap('hint', ['s-club-works', 'ph-hint']); st().coach = false; CL.hubOpen();   // the one hint, a first time there
       P.age = age; CL.job = null;
     },
     /* Sponsors, match-day ideas and fundraising (25 Dec 2026): each place's three offers, a yes, a no and one that walked away, signed; the ideas, one
