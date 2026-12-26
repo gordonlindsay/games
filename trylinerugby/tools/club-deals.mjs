@@ -9,8 +9,9 @@
 //      season after it; never for one with longer left, on Kids, or with a game under way
 //   4. the close season: Let Go or 1 to 3 Years, the choice shown pressed and what Start Season then does; refused, it says why in five languages
 //   5. the hub's tiles: each opens its screen, says how it stands, and none on Kids or Minis
-//   6. Automatic: stops for every dilemma of the season with nothing played past it, carries on from the answer, ends at the season's end; the same
-//      season to the byte as one played a game at a time with the same answers; its summary adds up; Back ends it; both jobs stop at Squad Day
+//   6. Automatic (a result at a time, tools/season-run.mjs; here each run at once to where it stops): stops for every dilemma of the season with nothing
+//      played past it, carries on from the answer, ends on the season's end; the same season to the byte as one played a game at a time with the
+//      same answers; what it played adds up; Back ends it; both jobs stop at Squad Day
 //   7. the screens by touch at 844x390, 667x375 and 568x320 in five languages (TRYLINE_PLAYWRIGHT=1; NO_BROWSER=1 skips it): nothing cut, the panel
 //      whole with no scroll, double taps, a controller, Escape
 // node tools/club-deals.mjs        (VERBOSE=1 lists every check)
@@ -30,6 +31,7 @@ const canon = v => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !A
 const settings = D.settings(); settings.played = 99; settings.half = 0; settings.diff = 1; settings.kids = false;
 const setAge = v => { T.profile.get().age = v; }; setAge('adult');
 const $ = id => document.getElementById(id), text = id => $(id).innerHTML.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
+{ const ids = [...fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8').matchAll(/class="screen[^"]*" id="([^"]+)"/g)].map(m => m[1]), qsa = document.querySelectorAll; document.querySelectorAll = sel => (sel === '.screen' ? ids.map($) : qsa(sel)); }   // every screen of the page, so the one up is the only one up (the harness knows a few)
 const fresh = (seed, o = {}) => { C.job = null; H.set(null); const at = C.floorFor({ union:'ENG', county:'SUR' }), j = C.start({ union:'ENG', county:'SUR', seed, id:C.offersAt(at, seed)[seed % 3], ...o }); C.mode = true; return j; };
 const play = (j, n = 99) => { for (let g = 0; g < n && j.stage === 'tests'; g++) H.sim(); };
 const summer = seed => { const j = fresh(seed); play(j); j.board.strikes = 0; C.advance(); return j; };
@@ -123,24 +125,25 @@ const side = () => text('dl-side'), rows = () => $('dl-list').innerHTML.split('<
 // 6. Automatic
 {
   const answers = [1, 0, 1, 1, 0, 0, 1, 0], strip = j => { const q = copy(j); delete q.skip; delete q.layer; return canon(q); };   // layer: the team sheet's button last pressed, which a skip leaves alone
+  const go = () => { C.skipGo('auto'); T.seasonRun.all(); }, tap = i => { C.askTap(i); T.seasonRun.all(); };   // every result of the run at once, to where it stops (src/ui-coach-run.js)
   let dil = 0, bad = [], late = 0;
   for (let seed = 71; seed < 77; seed++) {
     // a game at a time, the dilemmas answered as they come
     const a = fresh(seed); let i = 0; const asked = []; while (a.stage === 'tests') { const q = C.askNow(a); if (q) { asked.push(q.r); C.askPick(answers[i++ % 8]); } a.sheet = null; delete a.away; H.sim(); a.sheet = null; delete a.away; } X.save();
     // Automatic, by its own buttons
     const b = fresh(seed); let k = 0; const stops = []; C.hubOpen(); H.skipOpen(); ok(!$('s-coach-skip').hidden && /id="hf-next"/.test($('hf-opts').innerHTML) && /id="hf-auto"/.test($('hf-opts').innerHTML) && !/hf-stop|hf-yrs/.test($('hf-opts').innerHTML), 'Skip Ahead: Next Game and Automatic, and nothing else to set');
-    C.skipGo('auto'); while (C.run() && k < 20) { const q = C.askNow(b); stops.push(q.r); if ($('s-club-ask').hidden || H.ahead(b).round !== q.r) late++; const R = C.run(); if (R.tests && !$('cq-eyebrow').innerHTML.includes(`${R.tests} Game`)) late++; C.askTap(answers[k++ % 8]); }
+    go(); while (C.run() && k < 20) { const q = C.askNow(b); stops.push(q.r); if ($('s-club-ask').hidden || H.ahead(b).round !== q.r) late++; const R = C.run(); if (R.tests && !$('cq-eyebrow').innerHTML.includes(`${R.tests} Game`)) late++; tap(answers[k++ % 8]); }
     // the halfway transfer window: its own stop, once; Automatic again from there
     const half = H.skipped(); if (!half.stop || half.stop.id !== 'window' || half.tests !== C.midAt(b)[0] || C.games(b) !== half.tests || $('s-coach-skipped').hidden || !/window is open/.test($('hg-line').textContent) || !/Transfers/.test($('hg-go').innerHTML)) bad.push(`${seed}: halfway ${JSON.stringify([half.stop, half.tests])}`);
-    C.hubOpen(); if (C.askNow(b)) { stops.push(C.askNow(b).r); C.askPick(answers[k++ % 8]); } C.skipGo('auto'); while (C.run() && k < 20) { const q = C.askNow(b); stops.push(q.r); if ($('s-club-ask').hidden || H.ahead(b).round !== q.r) late++; C.askTap(answers[k++ % 8]); }
-    dil += stops.length; const S = H.skipped(); S.tests += half.tests; for (const q of ['w', 'd', 'l']) S[q] += half[q]; if (strip(a) !== strip(b)) bad.push(seed + ' differs in ' + Object.keys(a).filter(q => !['skip', 'layer'].includes(q) && canon(a[q]) !== canon(b[q])).join()); if (stops.join() !== asked.join()) bad.push(`${seed} stopped at ${stops}, asked at ${asked}`);
-    if (b.stage !== 'done' || $('s-coach-skipped').hidden || S.tests !== C.yourGames(b).length || S.w + S.d + S.l !== S.tests || S.w !== C.outcome(b).w || S.seasons.length !== 1 || S.from.year !== 1) bad.push(`${seed}: ${b.stage} ${JSON.stringify([S.tests, S.w, S.d, S.l, S.seasons.length])}`);
+    C.hubOpen(); if (C.askNow(b)) { stops.push(C.askNow(b).r); C.askPick(answers[k++ % 8]); } go(); while (C.run() && k < 20) { const q = C.askNow(b); stops.push(q.r); if ($('s-club-ask').hidden || H.ahead(b).round !== q.r) late++; tap(answers[k++ % 8]); }
+    dil += stops.length; const S = T.seasonRun.done(); S.tests += half.tests; for (const q of ['w', 'd', 'l']) S[q] += half[q]; if (strip(a) !== strip(b)) bad.push(seed + ' differs in ' + Object.keys(a).filter(q => !['skip', 'layer'].includes(q) && canon(a[q]) !== canon(b[q])).join()); if (stops.join() !== asked.join()) bad.push(`${seed} stopped at ${stops}, asked at ${asked}`);
+    if (b.stage !== 'done' || !$('s-coach-skipped').hidden || $('s-club-end').hidden || S.tests !== C.yourGames(b).length || S.w + S.d + S.l !== S.tests || S.w !== C.outcome(b).w || S.seasons.length !== 1 || S.from.year !== 1) bad.push(`${seed}: ${b.stage} ${JSON.stringify([S.tests, S.w, S.d, S.l, S.seasons.length])}`);
   }
   ok(dil >= 18 && !bad.length && !late, `Automatic over six seasons: ${dil} dilemmas, each stopped for before its game with how it has gone over it, carried on from the answer to the season's end; the same season to the byte as one played a game at a time (${bad.join(' | ')}${late ? ' late ' + late : ''})`);
-  const j = fresh(81); C.hubOpen(); H.skipOpen(); C.skipGo('auto'); ok(!!C.run() && !$('s-club-ask').hidden, 'a dilemma up in Automatic'); const at = C.games(j); C.hubOpen(); C.askPick(0); C.hubOpen(); ok(!C.run() && C.games(j) === at && !$('s-club').hidden, 'left for the hub and answered from there: Automatic is over, nothing more played');
+  const j = fresh(81); C.hubOpen(); H.skipOpen(); go(); ok(!!C.run() && !$('s-club-ask').hidden, 'a dilemma up in Automatic'); const at = C.games(j); C.hubOpen(); C.askPick(0); C.hubOpen(); ok(!C.run() && C.games(j) === at && !$('s-club').hidden, 'left for the hub and answered from there: Automatic is over, nothing more played');
   H.skipOpen(); C.skipGo('game'); ok(C.games(j) === at + 1 && H.skipped().tests === 1, 'Next Game: one');
   // the season's end leaves the close season to you
-  const e = fresh(82); for (let q = 0; q < 2; q++) { C.skipGo('auto'); for (let g = 0; C.run() && g < 20; g++) C.askTap(0); if (!q) ok(e.stage === 'tests' && C.window(e) === 'mid', 'it stops at halfway, for the transfers'); if (C.askNow(e)) C.askPick(0); } ok(e.stage === 'done' && e.year === 1, 'it stops on the season\'s end: the contracts and the market are yours to see to');
+  const e = fresh(82); for (let q = 0; q < 2; q++) { go(); for (let g = 0; C.run() && g < 20; g++) tap(0); if (!q) ok(e.stage === 'tests' && C.window(e) === 'mid', 'it stops at halfway, for the transfers'); if (C.askNow(e)) C.askPick(0); } ok(e.stage === 'done' && e.year === 1, 'it stops on the season\'s end, on its own screen: the contracts and the market are yours to see to');
   // both jobs: the nation's Squad Day
   let two = null; for (let s = 90; s < 120 && !two; s++) { const q = fresh(s); for (let y = 1; y <= 2; y++) { play(q); if (y === 2) q.uw = 100; q.board.strikes = 0; C.advance(); if (y === 1) C.newSeason(); } if (q.stage === 'close' && q.offered && C.callTake() && C.newSeason()) two = q; }
   ok(!!two && C.linked(), 'both jobs held'); const hc = H.get(); let squads = 0, wrong = 0, halves = 0; two.funds = Math.max(two.funds, 1e5);

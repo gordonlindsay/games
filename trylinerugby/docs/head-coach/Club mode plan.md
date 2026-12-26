@@ -210,7 +210,7 @@ This plan merges the three designs and the judges' notes, and it follows every d
 - **Growth:** men who start grow ×1.10 under Play and ×1.05 under Watch. Talks are capped at +0.04. Instant gets no bonus. The growth line reads "From Your Coaching".
 - **Results are locked at kick-off.** If you leave a game early, it finishes without you. Watch with no input gives the Instant result.
 - **The Easy edge stays off** in club games, as it does in Tests.
-- **Skip Ahead** can go to the next game, the end of the block, the end of the season, or 1 to 5 seasons. Its assistant:
+- **Skip Ahead** has two choices: Next Game, and Automatic (his words of 25 and 26 Dec 2026; the plan had the next game, the end of the block, the end of the season, or 1 to 5 seasons). Automatic plays the season on by itself. Every result shows for a couple of seconds with your place in the table, then the next match plays. Pause, Faster and Stop Here are along the foot. Its assistant:
   - picks the team;
   - renews the best men for 2 years if money allows;
   - lets the rest leave when their contracts end;
@@ -218,7 +218,18 @@ This plan merges the three designs and the judges' notes, and it follows every d
   - promotes the best Under-20s.
 
   It never buys, sells, builds or upgrades staff. Skipping keeps a club afloat but never improves it.
-- **Skip Ahead stops:**
+- **Automatic stops**, each time, on that screen:
+
+| Stop | What then |
+|---|---|
+| A dilemma | Your answer carries it on |
+| The transfer window at half way | As it opens. In the red, only if there is someone you can sign |
+| The nation's Squad Day, and the end of its window | With both jobs |
+| A target the nation has missed twice running | With both jobs |
+| The season's end | Always, and never past it. The board's word, the contracts and the Call are yours |
+| Full Game needed | Its card comes up, and the club is kept |
+
+- **The longer runs** (a season, 1 to 5 seasons) are kept for the checks. They stop for:
 
 | Stop | Can you switch it off? |
 |---|---|

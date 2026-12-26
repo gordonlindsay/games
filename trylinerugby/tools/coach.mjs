@@ -433,13 +433,13 @@ function playTest(real, kicker) {
 // 9b. club mode (Club 4): its money words allowed (money, wages, contract, ticket, prize money, ad boards, in the red, and since the owner asked
 // to sign them, 25 Dec 2026, sponsors and their Win Bonus, all in the made-up coin, Ovals through the
 // one formatter), never a word that sells it or rewards it, never a real currency or an amount written into a phrase, never a flag, crest,
-// professional competition or em dash; every phrase of club*.js and ui-club*.js, the s-club screens and the club as saved. Then the
+// professional competition or em dash; every phrase of club*.js, ui-club*.js and the season playing on by itself (ui-coach-run.js), the s-club screens and the club as saved. Then the
 // structure: club files never touch the store's purchase (storeHas only in clubOpen), the store never reads the club's money, no advert
 // code anywhere in the game or the app, and the ad boards' names invented (not a real brand, a sponsor, a club, a league or a place)
 {
   const BANNED = /\b(purchases?|purchased|buy|buying|bought|in-app|app store|real money|top(ped)? up|coins?|gems?|credits?|premium|rewards?|rewarded|unlock(s|ed)?|watch an ad|adverts?|advertisements?|(?<!^Win )bonus(es)?|pounds?|dollars?|euros?|yen|pesos?|rand|cents?|pence|quid)\b|[£$€¥₩₹]|\d\s*(k|m)\b/i;
-  const html = read('index.html'), screens = [...html.matchAll(/<section class="screen" id="s-(?:club|manage)[\s\S]*?<\/section>/g)].map(m => m[0]).join('\n');
-  const files = fs.readdirSync(new URL('../src/', import.meta.url)).filter(f => /^(ui-)?club[a-z-]*\.js$/.test(f) && f !== 'clubs-local.js');
+  const html = read('index.html'), screens = [...html.matchAll(/<section class="screen(?: has-bar)?" id="s-(?:club|manage|coach-run)[\s\S]*?<\/section>/g)].map(m => m[0]).join('\n');
+  const files = fs.readdirSync(new URL('../src/', import.meta.url)).filter(f => (/^(ui-)?club[a-z-]*\.js$/.test(f) && f !== 'clubs-local.js') || f === 'ui-coach-run.js');
   const src = files.map(f => read('src/' + f)).join('\n');
   const said = [...src.matchAll(/\b(?:K_|T_|TN_)\(\s*(['"])((?:\\.|(?!\1).)*)\1/g)].map(m => m[2].replace(/##.*/, ''));
   const shown = screens.replace(/<[^>]*>/g, ' ');
@@ -1078,8 +1078,11 @@ function playTest(real, kicker) {
   await new Promise(r => setTimeout(r, hold + 30));
   $('hk-skip').fire('click', { detail:1 }); ok($('hf-eyebrow').textContent && /data-to="test"/.test($('hf-opts').innerHTML) && /data-to="window"/.test($('hf-opts').innerHTML) && (($('hf-opts').innerHTML.match(/data-to/g)) || []).length === 2, 'then it opens Skip Ahead: Next Test and Automatic, and nothing else');
   const tests0 = U.get().totals.tests;                 // the two are drawn as HTML, so their hold is the browser's (tools/club-deals.mjs)
-  U.skipGo('window'); ok(U.get().totals.tests > tests0 && $('hg-eyebrow').textContent, `Automatic: played on (${U.get().totals.tests - tests0} Tests), its summary`);
-  $('hg-go').fire('click', { detail:1 }); ok(U.get().totals.tests > tests0, 'just up, a tap on Continue is held');
+  U.skipGo('test'); ok(U.get().totals.tests === tests0 + 1 && $('hg-eyebrow').textContent, 'Next Test: one Test, its summary');
+  $('hg-go').fire('click', { detail:1 }); ok(!!U.skipped(), 'just up, a tap on Continue is held');
+  U.hub(); U.skipOpen(); U.skipGo('window'); const one = U.get().totals.tests - tests0; T.seasonRun.all();   // Automatic: a result at a time (src/ui-coach-run.js; tools/season-run.mjs)
+  ok(one === 2 && U.get().totals.tests > tests0 + 2 && U.get().stage === 'done', `Automatic: a result at a time, to the window's end (${U.get().totals.tests - tests0 - 1} Tests)`);
+  $('hv-go').fire('click', { detail:1 }); ok(U.get().stage === 'done', 'just up, a tap on Continue there is held');
   U.end(); st.kids = was[0]; st.diff = was[1]; st.last = null; D.goHome();
 }
 

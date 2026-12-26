@@ -1402,8 +1402,8 @@ $('hy-squad').addEventListener('click', e => { if (!careerTapEarly(e, hkCloseAt)
 /* ---------- Skip Ahead ---------- */
 /* The hub's Skip Ahead: two choices, each a button that goes at once (the owner, 25 Dec 2026: "it should only really be skip ahead either automatic
    and prompt for decisions and dilemmas and so on, or skip ahead next game"; until then a place to stop, 1 to 5 years and a list of stops to switch).
-   Next Test, or Automatic: the window's Tests to its last screen (hcSkip's 'window'; a club's plays on to whatever needs you first, src/ui-club.js).
-   Every stop is on. Its summary after it. */
+   Next Test, then its summary; or Automatic, the window's Tests to its last screen, a result at a time (hcSkip's 'window', src/ui-coach-run.js; a
+   club's plays on to whatever needs you first, src/ui-club.js). Every stop is on. */
 let hkSkip = null, hkSkipAt = -Infinity, hkSkipped = null;
 const HK_SKIP_NAMES = 4;                               // the summary's names a row at most, the rest counted (+3); fewer where four do not fit (hcSkippedShow)
 const HK_SKIP_ROWS = 6;                                // the summary's results: a year a row, six rows in 320 (five years and the one it started in; any earlier summed in the first)
@@ -1429,7 +1429,7 @@ function renderHcSkip() {
   $('hf-eyebrow').textContent = hcEyebrow(hc);
   $('hf-line').textContent = T_('Pick For Me picks and Instant plays every Test.');   // a club's says games (renderClubSkip)
   hkSkipCards([{ id:'next', to:'test', name:T_('Next Test'), say:hc.stage === 'squad' || !f ? T_('Pick For Me picks the squad and the first Test is played.') : hkSkipNext(f), chips:[] },
-    { id:'auto', to:'window', name:T_('Automatic##skip ahead'), say:T_('Plays on by itself to the end of the window.'), chips:[T_(HC_WINDOWS[hc.win] || HC_WINDOWS.champ)] }]);
+    { id:'auto', to:'window', name:T_('Automatic##skip ahead'), say:T_('Plays on a result at a time to the end of the window.'), chips:[T_(HC_WINDOWS[hc.win] || HC_WINDOWS.champ)] }]);
 }
 /* Skip Ahead: the skip run, its summary. Locked (past year 1's Championship without the Full Game): the Unlock card first, as Continue is. */
 function hcSkipGo(to = hkSkip && hkSkip.to) {
@@ -1437,6 +1437,7 @@ function hcSkipGo(to = hkSkip && hkSkip.to) {
   hkSkip = { to };
   if (hcIsClub(hc)) return clubSkipGo(to);             // a club's (src/ui-club.js)
   if (!storeCoachFree() && !storeHas('coach')) { storeOpen({ mode:'unlock', feature:'coach', then:() => hcSkipGo(to), msg:STORE_MSG.coach, backTo:'Head Coach' }); return false; }
+  if (to === 'window') return hcRunGo(hcSkipRun(to, {}));   // Automatic: a result at a time (src/ui-coach-run.js)
   const out = hcSkip(to, {});                          // {}: every stop on
   if (!out) { hcHome(); return false; }
   hkSkipped = out; hkSkipAt = performance.now();

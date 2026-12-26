@@ -85,6 +85,7 @@ const SEEDS = {
   clubDeals:`${CLUB_SUMMER} C.dealsOpen('all'); C.dealsPick(j.pool.find(m => m.c === 1 || m.c === 2).id)`,   // contracts, a player picked: Release and the rest beside them (25 Dec 2026)
   clubSquad:`${CLUB_SUMMER} C.newSeason(); H.squadOpen('view'); H.squadCard(j.pool.find(m => m.pos === 2).id)`,   // a player's panel over the squad, with their contract (26 Dec 2026)
   clubSkip:`${CLUB_SUMMER} C.newSeason(); C.hubOpen(); H.skipOpen()`,   // Skip Ahead's two choices (25 Dec 2026)
+  clubRun:`${CLUB_SUMMER} C.newSeason(); C.hubOpen(); if (C.askNow(j)) C.askPick(0); H.skipOpen(); C.skipGo('auto')`,   // Automatic, a result at a time (26 Dec 2026)
   clubHub:`${CLUB_SUMMER} C.newSeason(); C.hubOpen()`,   // the Club page: its six tiles, Table and History, and the bar (26 Dec 2026)
   clubAsk:`${CLUB_SUMMER} C.newSeason(); H.sim(); H.sim(); j.funds = 9000; j.ask = { y:j.year, used:[], at:-1, now:{ r:H.ahead(j).round, id:'dinner', who:null, young:null } }; C.hubOpen()`,   // a club dilemma (24 Dec 2026)
   clubWorks:`${CLUB_SUMMER} C.worksOpen()`,           // staff and the ground (Club 6, 24 Dec 2026)
@@ -131,7 +132,7 @@ async function load(page) {
 }
 async function at(page, seed, path, settle = false) {   // a fresh page, the seed, then the path's buttons pressed by the game's own click (no pointer: nothing held)
   await load(page); await page.evaluate(() => document.fonts.ready);
-  await page.evaluate(s => new Function('T', 'return (async () => { ' + s + ' })()')(window.__tryline), SEEDS[seed]);
+  await page.evaluate(s => new Function('T', 'return (async () => { T.seasonRun.HX.hand = true; ' + s + ' })()')(window.__tryline), SEEDS[seed]);   // hand: Automatic's results wait for the walk (src/ui-coach-run.js), or the page would move on under the finger
   for (const s of path) { if (!await page.evaluate(s => { const e = document.querySelector(s); if (!e) return false; e.click(); return true; }, s)) return false; await wait(60); }
   await page.evaluate(() => { window.__tapsMark = 1; });   // gone if a press reloads the page (a language, another player)
   await wait(settle ? 600 : 80);   // as a person looks before pressing: the card's and Squad Day's own holds (careerAskAt, hkSquadAt) start with any call

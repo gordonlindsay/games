@@ -315,6 +315,10 @@ function tapUp(el) {                                 // and what it is in: a ste
    Player's team screen: Pick Farnham, then Pick Wimbledon, then Kick Off, all one button, so three quick taps picked both sides and kicked
    off before the second player chose. Such a button is held as a screen that has just come up is (pickGo, src/ui-menus.js). */
 function tapHold(el) { const mark = el && tapMark(); if (mark) tapShown.set(el, mark); }
+/* A screen that comes up by itself (a season playing on: a dilemma, the season's end) has no press behind it, but a finger may be on its way to a button of
+   the one before, or resting on it. Every press on it is held for TAP_SELF, and one that began before it came up for good. Called once it is up. */
+const TAP_SELF = 900;
+function tapSelf(el) { const now = performance.now(); if (el) tapShown.set(el, { at:now, seen:now + TAP_SELF - CAREER_PICK_HOLD, from:null, self:true }); }
 { const H = typeof HTMLElement === 'function' && Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'hidden');
   if (H && H.set && typeof document !== 'undefined' && document.querySelectorAll)   // each one's hidden, as the browser has it, and tapUp the moment it goes false
     for (const el of document.querySelectorAll(TAP_LAYERS)) Object.defineProperty(el, 'hidden', { configurable:true, get() { return H.get.call(this); }, set(v) {
@@ -351,7 +355,7 @@ document.addEventListener('click', e => {           // after the window's count 
   if (!m) return;
   const pad = typeof navPressing !== 'undefined' && navPressing;
   if (!pad && m.from && tapDown && careerDownAt > m.at && Math.hypot(tapDown.x - m.from.x, tapDown.y - m.from.y) > TAP_NEAR) return;   // a press begun since, somewhere else: meant
-  if (careerTapEarly(e, m.at, m.seen)) { if (e.preventDefault) e.preventDefault(); e.stopImmediatePropagation(); }
+  if (careerTapEarly(e, m.at, m.seen) || (m.self && !pad && careerTapN === careerClicks && careerDownAt <= m.at)) { if (e.preventDefault) e.preventDefault(); e.stopImmediatePropagation(); }
 }, true);
 /* (20 Dec 2026) The review: Play Match comes back where the card was, so a fast second tap on a choice (568x320, the picture's half)
    or Enter held on it (the key's repeat, once the focus has moved) started the match, past the hub and the reply. For a moment after

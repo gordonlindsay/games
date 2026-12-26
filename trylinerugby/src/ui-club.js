@@ -397,8 +397,8 @@ function clubSeasonGo() {
 }
 
 /* ---------- Skip Ahead (Head Coach's screens, a club's choices) ---------- */
-/* Next Game, or Automatic: it plays on to whatever needs you first (clubSkip's 'auto', src/club.js). A dilemma comes up at once, with how it has
-   gone so far over it, and the answer carries it on; its Back ends it. Anything else it stops for, and the season's end, is on the summary. */
+/* Next Game, then its summary; or Automatic, a result at a time (src/ui-coach-run.js) to whatever needs you first (clubSkip's 'auto', src/club.js). A
+   dilemma comes up at once, with how it has gone so far over it, and the answer carries it on; its Back ends it. */
 let cbRun = null;                                      // Automatic under way, a dilemma up: what it has played since it was pressed (clubSkip's summaries added up)
 function renderClubSkip() {
   const job = clubJob, both = clubLinked(), nat = both && clubNationDue(), hc = nat ? headCoach : job, f = hcAhead(hc);
@@ -406,20 +406,20 @@ function renderClubSkip() {
   const free = !nat && clubHasMoney(job) && !clubSponsorsWhy(job) && CLUB_SLOTS.some(s => !clubSponsorOf(job, s));   // the season's first game takes the choice away (clubSponsorsFill), so it is said before the tap (the owner, 25 Dec 2026: "I wasn't involved in signing anything or anyone")
   $('hf-line').textContent = T_('Pick For Me picks and Instant plays every game.') + (free ? ' ' + T_('A sponsor’s place left free goes to its Steady offer.') : '');
   hkSkipCards([{ id:'next', to:'game', name:nat ? T_('Next Test') : T_('Next Game##the next league game'), say:!f ? T_('Pick For Me picks the squad and the first Test is played.') : hkSkipNext(f), chips:[] },
-    { id:'auto', to:'auto', name:T_('Automatic##skip ahead'), say:T_('Plays on by itself and stops when it needs you.'), chips:[T_('Dilemmas##what Automatic stops for'), ...(clubHasMoney(job) && mkOpens(job) ? [T_('Transfers')] : []), ...(both ? [T_('Squad Day')] : []), T_('Season’s End##what Automatic stops for')] }], storeClubFree());
+    { id:'auto', to:'auto', name:T_('Automatic##skip ahead'), say:T_('Plays on a result at a time and stops when it needs you.'), chips:[T_('Dilemmas##what Automatic stops for'), ...(clubHasMoney(job) && mkOpens(job) ? [T_('Transfers')] : []), ...(both ? [T_('Squad Day')] : []), T_('Season’s End##what Automatic stops for')] }], storeClubFree());
 }
 /* Automatic's summaries added up, a dilemma answered between them. */
 const clubSkipAdd = (a, b) => (!a ? b : { ...b, from:a.from, tests:a.tests + b.tests, w:a.w + b.w, d:a.d + b.d, l:a.l + b.l, ms:a.ms + b.ms, nat:Object.fromEntries(Object.keys(b.nat).map(k => [k, a.nat[k] + b.nat[k]])),
   ...Object.fromEntries(['seasons', 'trophies', 'debuts', 'retired', 'left', 'signed', 'promoted', 'released'].map(k => [k, a[k].concat(b[k])])), risers:b.risers.length ? b.risers : a.risers });
 function clubSkipGo(to = hkSkip ? hkSkip.to : 'auto') {
   if (!clubOpen()) { cbRun = null; storeOpen({ mode:'unlock', feature:'coach', then:() => clubSkipGo(to), msg:STORE_MSG.club, backTo:'Club' }); return false; }
-  const out = clubSkip(to, Object.fromEntries([...Object.keys(CLUB_STOPS), ...CLUB_NAT_STOPS].map(id => [id, true])));   // every stop on, whatever an older save had switched off
+  const stops = Object.fromEntries([...Object.keys(CLUB_STOPS), ...CLUB_NAT_STOPS].map(id => [id, true]));   // every stop on, whatever an older save had switched off
+  if (to === 'auto') return hcRunGo(clubSkipRun(to, stops));   // a result at a time (src/ui-coach-run.js)
+  const out = clubSkip(to, stops);
   if (!out) { clubHubOpen(); return false; }
-  const all = to === 'auto' ? clubSkipAdd(cbRun, out) : out;
-  if (to === 'auto' && out.stop && out.stop.id === 'ask') { cbRun = all; if (clubAskOpen()) { menuSound('message'); return true; } }
-  cbRun = null; hkSkipped = all; hkSkipAt = performance.now();
+  cbRun = null; hkSkipped = out; hkSkipAt = performance.now();
   hcSkippedShow();
-  if (all.trophies.length) menuSound('applause', 1); else menuSound('message');
+  if (out.trophies.length) menuSound('applause', 1); else menuSound('message');
   return true;
 }
 /* Your last game played this season: who against, and the score, yours first (as the result's screen has it). */

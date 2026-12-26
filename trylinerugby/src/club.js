@@ -414,6 +414,12 @@ function clubSkipNation(hc, on, stopAt, stars, eyes, target) {
   if (on.star && starMan) stopAt('star', hcName(starMan));
   if (on.youth && kid) stopAt('u20', hcName(kid));
 }
+/* The halfway window open, with something to do in it: anything out of the red, and in it a free agent who can be signed to keep 14 (clubSignWhy). */
+function clubMidCalls(job) {
+  if (clubWindow(job) !== 'mid') return false;
+  const why = clubMarketWhy(job);
+  return !why || (why === 'red' && clubMarketFree(job).some(x => !clubSignWhy(job, x)));
+}
 /* Skip Ahead at a club: Instant in bulk to `to` (CLUB_SKIP_TO), the assistant picking every seven (Pick For Me) and running every close
    season; 'auto' plays on to whatever needs you first and leaves it to you: a dilemma before a game (ask), the halfway transfer window as it opens
    (window), the nation's Squad Day or a window's last screen with both jobs, or the season's end; stopping at the Full Game's refusal, the board's warning and the sack, and at each stop switched on (with both jobs the nation's own
@@ -423,7 +429,9 @@ function clubSkipNation(hc, on, stopAt, stars, eyes, target) {
    summary, or null when it cannot start (a game under way, practice, no job, a bad `to`):
    { to, from:{ year }, at:{ year, stage }, stop, stops:[{ id, line }], tests, w, d, l, seasons:[{ year, league, place, n, w, d, l, up, down, champion, met }],
      trophies:[{ kind, year, nat }] (nat: the nation's, with both jobs; year is always the season), debuts:[names], retired:[{ s, age, caps, pos }], risers:[{ s, pos, from, to }], ms } */
-function clubSkip(to, stops) {
+function clubSkip(to, stops) { const run = clubSkipRun(to, stops); let r = run.next(); while (!r.done) r = run.next(true); return r.value; }   // all of it at once
+/* The same, a game at a time: each result handed over as it is in the book (its card, hcLast's shape), and on from there when asked; false ends it before the next. */
+function* clubSkipRun(to, stops) {
   const job = clubJob;
   if (practice || !job || job.live || !CLUB_SKIP_TO.includes(to) || job.stage === 'sacked') return null;
   const was = hcClubMode; hcClubMode = true;           // the job in use is the club's while it runs (hcSim)
@@ -446,15 +454,18 @@ function clubSkip(to, stops) {
   let free = job.stage === 'close' || job.stage === 'done';
   let steps = 0, seasons = 0, mine = { w:0, d:0, l:0 }, natMine = 0;   // natMine: the nation's Tests played in its window under way
   let midWas = clubWindow(job) === 'mid';                // the halfway window open already as Automatic was pressed: no second stop for it
+  let on1 = true;                                        // asked to go on
+  const show = function* (c) { hcHush = false; hcClubMode = was; on1 = (yield c) !== false; hcHush = true; hcClubMode = true; };   // the game's own state back while the result is looked at
   hcHush = true;
   const count = c => { const res = c.res > 0 ? 'w' : c.res < 0 ? 'l' : 'd'; out.tests++; out[res]++; mine[res]++; };
   try {
-    for (let guard = 0; guard < 4000 && !out.stop; guard++) {
+    for (let guard = 0; guard < 4000 && !out.stop && on1; guard++) {
       // the halfway transfer window, whoever played the game that opened it: with both jobs a Test week's plays itself (the review: it went by unseen)
-      const midNow = clubWindow(job) === 'mid'; if (to === 'auto' && midNow && !midWas && !clubMarketWhy(job)) { stopAt('window'); break; } midWas = midNow;
+      const midNow = clubWindow(job) === 'mid'; if (to === 'auto' && !midWas && clubMidCalls(job)) { stopAt('window'); break; } midWas = midNow;
       // both jobs (Club 3, src/club-call.js): a Test week's club game plays itself, and the nation's step goes first where it is due
       if (typeof clubLinked === 'function' && clubLinked()) {
-        for (const c of clubWeekSweep()) count(c);
+        for (const c of clubWeekSweep()) { count(c); if (on1) yield* show(c); }
+        if (!on1) break;
         if (clubNationDue()) {
           const hc = headCoach;
           hcClubMode = false;
@@ -469,7 +480,8 @@ function clubSkip(to, stops) {
               const wk = clubWeekSweep(); if (wk.length) { job.sheet = null; delete job.away; }
               if (!card) { stopAt('locked'); break; }
               const res = card.res > 0 ? 'w' : card.res < 0 ? 'l' : 'd'; out.nat.tests++; out.nat[res]++; natMine++;
-              for (const c of wk) count(c);
+              hcClubMode = false; yield* show(card); hcClubMode = false;
+              for (const c of wk) { count(c); if (on1) yield* show(c); hcClubMode = false; }
               if (to === 'game' && hc.stage !== 'done') { steps++; break; }   // a Test that ends its window goes on to the window's end, to be counted there, as the nation's own skip
             } else if (hc.stage === 'done') {
               // what the window won, as the nation's own skip lists it (hcSkip): only one this skip played Tests in (the review of Club 3:
@@ -494,7 +506,7 @@ function clubSkip(to, stops) {
         clubAskSeat(job); const card = hcSim();
         job.sheet = null; delete job.away;             // Pick For Me picks every seven a skip plays after its first, as the nation's (hcSkip): a seven of your own carries only game by game
         if (!card) { stopAt('locked'); break; }
-        count(card);
+        count(card); yield* show(card);
         if (to === 'game' && job.stage !== 'done') { steps++; break; }
       } else if (job.stage === 'done') {
         const o = clubOutcome(job), played = mine.w + mine.d + mine.l > 0;
@@ -503,7 +515,7 @@ function clubSkip(to, stops) {
           if (o.champion) out.trophies.push({ kind:'league', year:o.year });
         }
         mine = { w:0, d:0, l:0 };
-        if ((to === 'game' || to === 'auto' || to === 'season') && steps) break;   // stopped on the season's end screen, its verdict to see
+        if (to === 'auto' || ((to === 'game' || to === 'season') && steps)) break;   // stopped on the season's end screen, its verdict to see: Automatic never goes past one unseen, wherever it is pressed
         if (!clubAdvance()) { stopAt('locked'); break; }
         clubHistRead(job);                             // the summary tells the seasons a skip plays, not the paper
         if (o.verdict === 'sack') { stopAt('sack'); break; }
