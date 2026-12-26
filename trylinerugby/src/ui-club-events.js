@@ -25,7 +25,7 @@ const clubDaySay = (job, d) => (clubMoneyBand(job) !== 'full' ? '' : `<b>${esc(d
 function evIdeas(job) {
   const V = clubTickets(job), on = clubIdeaOn(job), home = clubNextHome(job) >= 0;
   $('wk-tix').classList.add('ev-ideas');
-  $('wk-tix').innerHTML = `<p class="lbl wk-for" data-fit>${home && V.opp ? esc(T_('Next Home Game: {0}', sideName(V.opp))) : T_('No home game left this season.')}</p>` + CLUB_IDEAS.map(id => {
+  $('wk-tix').innerHTML = `<p class="lbl wk-for" data-fit>${home && V.opp ? esc(T_('Next Home Game: {0}', sideName(V.opp))) : T_('No Home Games Left')}</p>` + CLUB_IDEAS.map(id => {
     const x = CLUBE.ideas[id], rest = clubIdeaRest(job, id), no = !home || rest > 0, v = clubEventMoney(job, Math.abs(x.gain));
     const money = x.gain > 0 ? evLine('up', clubCoinIn(q => T_('Earns {0}##a dilemma', q), v)) : evLine('down', clubCoinIn(q => T_('Costs {0}##a dilemma', q), v));
     const grows = by => Math.round(clubTixCrowd(job, by*x.crowd)) > Math.round(clubTixCrowd(job, by));   // not where the ground is full already
@@ -35,7 +35,7 @@ function evIdeas(job) {
 }
 function evFunds(job) {
   $('wk-tix').classList.remove('ev-ideas');
-  $('wk-tix').innerHTML = `<p class="lbl wk-for" data-fit>${esc(evSaid || T_('Each once a season'))}</p>` + CLUB_FUNDS.map(id => {
+  $('wk-tix').innerHTML = (evSaid ? `<p class="lbl wk-for" data-fit>${esc(evSaid)}</p>` : '') + CLUB_FUNDS.map(id => {
     const x = CLUBE.funds[id], wait = clubFundWait(job, id), [a, b] = clubFundRange(job, id), arm = evArm === id && !wait;
     const brings = a === b ? clubCoinIn(q => T_('Raises {0}', q), a) : clubCoinIn(q => T_('Raises up to {0}', q), b);
     const cost = x.tired ? evLine('down', TN_(x.tired, '{0} Player Tired', '{0} Players Tired')) : a < 0 ? evLine('down', T_('Can Lose a Little')) : evLine('', T_('No Cost'));
