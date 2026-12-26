@@ -50853,6 +50853,8 @@ $('hv-back').addEventListener('click', e => { if (!careerTapEarly(e, hkEndAt)) m
 $('hv-table').addEventListener('click', e => { if (!careerTapEarly(e, hkEndAt)) hcTableOpen(); });
 
 /* ---------- the close season ---------- */
+/* A youngster's name with the Overall today beside it: the stars say how good he could be, never who is ready now (played through, 25 Dec 2026). */
+const hyNow = m => `<span class="hy-now"><b data-fit>${esc(hcName(m))}</b><em aria-label="${T_('Overall {0}', hcOverall(m))}">${hcOverall(m)}</em></span>`;
 function renderHcClose() {
   const hc = hcJob(), R = hc.report || { year:hc.year, retired:[], academy:[] }, me = hkMe(hc), club = hcIsClub(hc), kids = hkKids() || club;   // a club's: seasons and games, and its own academy (src/club.js), no Under-20s yet, as on Kids
   $('hy-shirt').innerHTML = `<span class="cr-shirt big">${jersey(me)}</span>`;
@@ -50864,7 +50866,7 @@ function renderHcClose() {
   const thinking = warned.length ? `<p class="hy-rt" data-fit="wrap">${esc(T_('Thinking of Retiring: {0}', warned.join(', ')))}</p>` : '';
   const youth = kids ? [] : (hc.youth || []), up = new Set(R.up || []), can = !kids && up.size < HC.u20.promote;   // past the squad's room, Promote offers a swap
   let right;
-  const young = (R.academy || []).map(id => hcMan(hc, id)).filter(Boolean).map(m => `<li><button class="hy-player" data-player="${m.id}"><b data-fit>${esc(hcName(m))}</b><span data-fit>${esc(hkShirtName(m.pos) + ' · ' + T_('Age {0}', m.age))}${hkPot(m)}</span></button></li>`).join('');
+  const young = (R.academy || []).map(id => hcMan(hc, id)).filter(Boolean).map(m => `<li><button class="hy-player" data-player="${m.id}">${hyNow(m)}<span data-fit>${esc(hkShirtName(m.pos) + ' · ' + T_('Age {0}', m.age))}${hkPot(m)}</span></button></li>`).join('');
   if (kids) {                                          // Kids as it was: the academy's new players
     right = `<div class="hy-list"><p class="lbl">${T_('Academy')}</p>${young ? `<ul>${young}</ul>` : `<p class="hy-none">${T_('Nobody new this year.')}</p>`}</div>`;
   } else {                                             // the Under-20s: their season, their player of the year, and the rule; the list is under the buttons
@@ -50880,7 +50882,7 @@ function renderHcClose() {
   const nat = NR ? clubNatHtml(N) : '';                // src/ui-club-call.js
   $('hy-body').innerHTML = `<div class="hy-list"><p class="lbl">${T_('Retired')}</p>${gone ? `<ul>${gone}</ul>` : `<p class="hy-none">${T_('Nobody retired.')}</p>`}${thinking}</div>${right}${club ? clubCloseHtml(hc) : ''}${nat}`;   // the money: a club's own part (Club 4, src/ui-club.js), kept out of the national job's words
   // the Under-20s a row each, youngest last, a Promote button beside each (Stage 6a)
-  const rows = youth.slice().sort((a, b) => b.age - a.age || a.pos - b.pos || a.id - b.id).map(m => `<li class="hy-yrow"><button class="hy-player" data-player="${m.id}"><b data-fit>${esc(hcName(m))}</b><span data-fit>${esc(hkShirtName(m.pos) + ' · ' + T_('Age {0}', m.age))}${hkPot(m)}${m.age >= HC.u20.out ? `<em class="hy-last">${T_('Last Chance')}</em>` : ''}</span></button><button class="btn hy-up" data-up="${m.id}" aria-pressed="${up.has(m.id)}"${!up.has(m.id) && !can ? ' disabled' : ''}>${up.has(m.id) ? T_('Promoted##the Promote button, pressed') : T_('Promote')}</button></li>`).join('');
+  const rows = youth.slice().sort((a, b) => b.age - a.age || a.pos - b.pos || a.id - b.id).map(m => `<li class="hy-yrow"><button class="hy-player" data-player="${m.id}">${hyNow(m)}<span data-fit>${esc(hkShirtName(m.pos) + ' · ' + T_('Age {0}', m.age))}${hkPot(m)}${m.age >= HC.u20.out ? `<em class="hy-last">${T_('Last Chance')}</em>` : ''}</span></button><button class="btn hy-up" data-up="${m.id}" aria-pressed="${up.has(m.id)}"${!up.has(m.id) && !can ? ' disabled' : ''}>${up.has(m.id) ? T_('Promoted##the Promote button, pressed') : T_('Promote')}</button></li>`).join('');
   // who is to be released for those promoted (the swap), under the label; kept as the picks change (hkUpMark)
   const list = rows ? `<div class="hy-list hy-moves hy-u20s"><p class="lbl">${T_('Promote up to {0}', HC.u20.promote)}</p><p class="hy-none hy-rule hy-rel" id="hy-rel" data-fit="wrap" hidden></p><ul>${rows}</ul></div>` : '';
   // the academy, under the list (the review of Stage 6a: never told): an older save's close season, whose academy came at the close season

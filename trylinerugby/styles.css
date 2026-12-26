@@ -1803,6 +1803,14 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
 .cr-offer.ask{border-color:var(--flood)}
 .cr-offer.ask .lbl{color:var(--flood)}   /* tapped once: Tap Again to Sign */
 @media (max-width:620px){ .cr-offers{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (orientation:landscape) and (max-width:620px){   /* the smallest phone on its side: two offers and Stay in one row, three and Stay two by two, and the buttons under them on the screen */
+  .cr-offers[style*="--n:3"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #s-career-end .cr-offers{gap:6px}
+  #s-career-end .team.cr-offer{min-height:62px;padding:6px 10px;gap:3px 10px}
+  #s-career-end:has(.cr-offers) .wrap{gap:6px}
+  #s-career-end #ce-act:empty{display:none}
+  #s-career-end:has(.cr-offers) .row2 .btn{min-height:44px;padding-block:4px}
+}
 /* a phone 380px tall or less (667x375): the card's sections 6px apart, so the trophy row fits with the skills, traits and bars */
 @media (orientation:landscape) and (max-height:380px){ .cr-card{gap:6px} }
 /* the first call-up's twelve: four across on a phone held sideways, so they fit under Called Up at 667x375 */
@@ -3162,6 +3170,9 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
    retiring under the Retired list; the warning on a player's sheet beside his stage */
 .hy-u20s .hy-yrow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch;gap:4px}
 .hy-u20s .hy-yrow .hy-player{min-width:0}
+.hy-now{display:flex;align-items:baseline;justify-content:space-between;gap:8px;width:100%;min-width:0}
+.hy-now b{min-width:0}
+.hy-now em{flex:none;font:900 18px/1 var(--display);font-style:normal;font-variant-numeric:tabular-nums}
 .btn.hy-up{min-height:44px;min-width:6.4em;padding:4px 10px;font-size:14px;line-height:1.1;white-space:nowrap}   /* one width pressed or not, in each language */
 .btn.hy-up[aria-pressed="true"]{background:var(--flood);border-color:var(--flood);color:var(--flood-ink)}
 .btn.hy-up:disabled{opacity:.45}
