@@ -222,6 +222,12 @@ const withId = (cr, id) => { cr.season.id = id; return cr; };
   ok(story.length >= 36 && keys.size === 58 && !none.length, `every choice its picture: ${Ds.length} season dilemmas' and ${story.length} career story choices, ${keys.size} pictures (none for: ${none.map(([d, i]) => d.opts[i].name).join(', ') || 'none'})`);
   const art = [...keys].map(k => [k, L.ART[k]()]), banned = art.filter(([, a]) => /<(?!\/?(?:g|path|circle|ellipse|rect)\b)[a-z]|\bid=|url\(|href|NaN|undefined/i.test(a));
   ok(!banned.length && Object.keys(L.ART).filter(k => !/^(club|talk)\./.test(k)).length === keys.size, `each picture only paths, circles, ellipses and rects, no text, image, id or link (${banned.map(([k]) => k).join(', ') || 'all ' + art.length}), and no picture without a choice (a club's own: tools/club-ask.mjs; a team talk's: tools/coach-talks.mjs)`);
+  // and its photo for adults (the owner, 26 Dec 2026), one 640x320 cell each, small, there offline, and none without a choice or a talk
+  { const fs = (await import('node:fs')).default, size = b => { for (let p = 2; p < b.length;) { const m = b[p + 1], n = b.readUInt16BE(p + 2); if (m >= 0xc0 && m <= 0xc2) return [b.readUInt16BE(p + 7), b.readUInt16BE(p + 5)]; p += 2 + n; } return [0, 0]; }, sw = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), dir = new URL('../assets/scenes/', import.meta.url), files = fs.readdirSync(dir), side = { kit:'#112233', trim:'#aabbcc' }, want = new Set(), off = [];
+    for (const [d, i] of asked) { const m = L.art(d, i, null, side).match(/ data-photo="scenes\/([a-z0-9-]+)\|0\|#112233\|#aabbcc"/); if (m) want.add(m[1] + '.jpg'); else off.push(L.artKey(d, i)); }
+    for (const k of Object.keys(L.ART).filter(k => k.startsWith('talk.'))) want.add(k.replace('.', '-') + '.jpg');
+    for (const f of new Set([...want, ...files])) { const b = want.has(f) && files.includes(f) && fs.readFileSync(new URL(f, dir)); if (!b || size(b).join() !== '640,320' || b.length > 90e3 || !sw.includes('assets/scenes/' + f)) off.push(f); }
+    ok(!off.length && files.length === 62 && !/data-photo/.test(L.art(Ds[0], 0, null)), `every choice and every talk its photo, ${files.length} of them, and the drawing alone where no kit is given${off.length ? ': ' + off : ''}`); }
   ok(L.art(Ds[0], 0, { skin:5, hair:4, style:5 }) !== L.art(Ds[0], 0, { skin:0, hair:0, style:0 }), 'you in your own look: the picture follows the career\'s skin and hair');
   // the picker's styles past the art's twelve (20 Dec 2026): drawn as the match art draws them (lookArtStyle), never all as short hair
   const sty = st => L.art(Ds[0], 0, { skin:2, hair:1, style:st });
@@ -550,7 +556,7 @@ const withId = (cr, id) => { cr.season.id = id; return cr; };
   // down only a word wider than the button. Each button opens with its picture, drawn in code (src/dilemma-art.js), for the eye only
   const nmCss = (src.match(/\.cr-opt \.nm\{([^}]*)\}/) || [])[1] || '';
   ok((box.match(/<span class="nm" data-fit>/g) || []).length === 2 && /text-wrap:balance/.test(nmCss) && /overflow-wrap:normal/.test(nmCss) && !/white-space:nowrap/.test(nmCss) && /align-self:stretch/.test(nmCss) && /min-width:0/.test(nmCss), 'each name as wide as its button, on two lines if it must (never a word broken), stepped down by careerFit only for a word wider than the button');
-  ok((box.match(/<button class="btn cr-opt" data-o="\d"><svg class="dk-art" viewBox="0 0 200 100" aria-hidden="true" focusable="false">/g) || []).length === 2, 'each choice opens with its picture, hidden from a screen reader (the name says the choice)');
+  ok((box.match(/<button class="btn cr-opt" data-o="\d"><svg class="dk-art" viewBox="0 0 200 100" aria-hidden="true" focusable="false"(?: data-photo="scenes\/[a-z0-9-]+\|0\|#[0-9a-fA-F]{6}\|#[0-9a-fA-F]{6}")?>/g) || []).length === 2, 'each choice opens with its picture, hidden from a screen reader (the name says the choice)');
   ok(/<\/div><button class="btn cr-headback" id="cr-ask-back" data-back>Back to Menu<\/button>$/.test(box) && box.indexOf('<button ') === box.indexOf('<button class="btn cr-opt" data-o="0">'), 'Back to Menu on the card, after its choices: the first press and Tab land on the first choice');
   $('cr-ask-back').click();
   ok(shown() === 's-home', 'Back on the card goes to the menu, as the hub\'s does: never into a match without an answer');
