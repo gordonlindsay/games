@@ -509,10 +509,10 @@ const listKey = t => X.TEAM_LISTS.find(l => l.tier === 1 && l.teams.some(s => s.
   c = K.get();
   ok(K.cupDone(c) && K.cupWinner(c) === c.user && $('cup-title').textContent === 'Winners' && $('cup-title').classList.contains('gold') && /cup-win/.test($('cup-next').innerHTML) && /id="cup-new"/.test($('cup-next').innerHTML), 'the winner\'s card, gold, and New Championship');
   ok(K.history().length === 1 && K.history()[0].kind === 'world' && K.history()[0].id === c.uid, 'and the cup is in the Trophy Cabinet');
-  ok(/id="cup-new"[^>]*>New Championship<\/button>/.test($('cup-next').innerHTML), 'the hub\'s button is cup-new, New Championship');
+  ok(/id="cup-new"[^>]*>New Competition<\/button>/.test($('cup-next').innerHTML), 'the hub\'s button is cup-new, New Competition');
   { // the panel's builders, for another screen (Career's): its own ids and its own words, so a hidden hub's old panel never answers $() for it
     const e2 = K.cupNew('euro', { user:X.ENGLAND[0] }), fx2 = K.cupFixture(e2), play = K.fixtureHtml(e2, fx2, 'cc'), end = K.winHtml(c, 'cc', 'Next Season');
-    ok(/id="cc-play"[^>]*>Play Match<\/button>/.test(play) && /id="cc-new"[^>]*>Next Season<\/button>/.test(end) && !/id="cup-/.test(play + end) && !/New Championship/.test(end), 'the fixture and winner\'s cards take a prefix for their ids and a label for the button');
+    ok(/id="cc-play"[^>]*>Play Match<\/button>/.test(play) && /id="cc-new"[^>]*>Next Season<\/button>/.test(end) && !/id="cup-/.test(play + end) && !/New Competition/.test(end), 'the fixture and winner\'s cards take a prefix for their ids and a label for the button');
   }
   D.goHome();
   ok($('b-champ').textContent === 'Final Result' && / · Winners$/.test(noteText()), `home: Final Result (${noteText()})`);
@@ -601,7 +601,7 @@ const listKey = t => X.TEAM_LISTS.find(l => l.tier === 1 && l.teams.some(s => s.
     K.set(c); D.goHome(); T.home.open('champ');
     const note = $('champ-note').innerHTML;
     for (let n = 0; n < 12 && !K.cupDone(c); n++) win(c);
-    const card = K.winHtml(c, 'cc', 'New Championship');
+    const card = K.winHtml(c, 'cc', 'New Competition');
     marks.push([id, note.startsWith(`<span class="cup-trophy" data-kind="${id}" data-metal="${K.trophyMetal(id)}" aria-hidden="true"></span>`),
       K.cupDone(c) && new RegExp(`<div class="cup-win mine" data-kind="${id}" data-metal="${K.trophyMetal(id)}">\\s*<span class="cup-trophy" data-kind="${id}" data-metal="${K.trophyMetal(id)}" aria-hidden="true"></span>`).test(card)]);
   }

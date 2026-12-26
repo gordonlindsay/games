@@ -556,8 +556,8 @@ h2.title.gold{color:var(--flood)}
 #banner{position:fixed;left:0;right:0;top:30%;z-index:7;display:flex;justify-content:center;pointer-events:none;padding:0 16px}
 #banner .msg{padding:10px 18px;border-left:8px solid var(--k,var(--flood));background:rgba(8,14,10,.86);font:900 clamp(30px,7vw,46px)/1 var(--display);text-transform:uppercase;letter-spacing:.03em;animation:pop .22s ease-out}
 #banner .msg.small{font-size:24px;padding:8px 14px;border-left-width:6px}
-#banner .msg.coach{font:700 18px/1.25 var(--body);text-transform:none;letter-spacing:0;padding:8px 14px;max-width:min(28em,92vw)}
-#banner .msg.big{border:0;background:none;padding:0;font-size:clamp(84px,22vw,170px);color:var(--chalk);text-shadow:0 5px 0 var(--k,#000),0 8px 0 rgba(0,0,0,.45),0 0 40px rgba(0,0,0,.5)}
+#banner .msg.coach{font:700 18px/1.25 var(--body);text-transform:none;letter-spacing:0;padding:8px 14px;max-width:min(24em,92vw);text-wrap:balance}   /* a long line in two even halves, over less of the play */
+#banner .msg.big{text-align:center;border:0;background:none;padding:0;font-size:clamp(84px,22vw,170px);color:var(--chalk);text-shadow:0 5px 0 var(--k,#000),0 8px 0 rgba(0,0,0,.45),0 0 40px rgba(0,0,0,.5)}
 #banner .msg.fire{color:#ffcf3d;text-shadow:0 5px 0 #ff5a14,0 8px 0 rgba(0,0,0,.45),0 0 48px rgba(255,90,20,.65)}   /* On Fire */
 #banner .msg.big .grade{text-shadow:0 2px 0 rgba(0,0,0,.6),0 0 12px rgba(0,0,0,.5)}   /* a word over a big banner (On Fire lit by a Line Break): the small grade without the big letters' drop */
 #banner .msg.hit{animation:pop .22s ease-out,thud .3s ease-out}   /* Big Hit lands with a jolt */
@@ -579,6 +579,7 @@ h2.title.gold{color:var(--flood)}
 .act.c span{opacity:.6}
 .act.c.ready{border-color:var(--flood);color:var(--flood)}
 .act.c.ready span{opacity:1}
+.act.b,.act.c{font-size:16px;letter-spacing:.02em}   /* Switch and Sprint inside a 68px button, and Sprint clear of its ring */
 .act.press{transform:scale(.9)}
 .act.idle{opacity:.45}
 .act.b.two span{display:block;width:54px;font-size:15px;line-height:1.05;text-align:center;white-space:normal}   /* "Drop Goal" on two lines inside the 68px button */
@@ -650,6 +651,7 @@ body.desk .desk-only{display:block}
 .hc.two{max-width:min(340px,calc(50% - 140px))}
 .hc.two .hc-title{font-size:clamp(15px,2.6vw,22px)}   /* a narrow laptop window shrinks the title rather than run it under the tick */   /* two player: the scorebug's seat tags reach 116px either side of centre, so the limit is 12px short of them (Player 1 touched the tags at 683 wide) */
 .hc.s1{left:auto;right:calc(max(10px,env(safe-area-inset-right,0px)) + 52px);max-width:min(340px,calc(50% - 190px));border-left-color:var(--p2)}   /* 62px in from the right (the pause button): the same 12px gap to the tags (it reached FRA at 683 wide) */
+@media (max-width:660px){.hc.s1:not(.kick){top:calc(env(safe-area-inset-top,0px) + 56px);right:max(10px,env(safe-area-inset-right,0px));max-width:min(340px,calc(50% - 90px))}}   /* a small phone: no room for Player 2's words between the scorebug and the pause button, so his card stands under the button */
 .hc.badged .hc-rows{margin-top:7px}   /* keycap and pad badges stand 9px above their chips: room for them, off the rule line */
 .hc.kick{top:calc(7vh + 56px)}
 .hc.dim{opacity:.25}
@@ -1602,6 +1604,13 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
   #m-break.lk-on .card > *{grid-column:1}
   #m-break.lk-on #br-medals{grid-column:2;grid-row:1 / span var(--lk-rows,4);align-self:center;padding:0 0 0 18px;border-top:0;border-left:1px solid var(--rule)}
   #m-break.lk-on #br-actions,#m-break.lk-on #br-row{grid-column:1 / -1}
+  /* Two Player's full time: Rematch, Change Teams and Back to Menu in one row, so all three show with every row of the stats up */
+  #m-break .card:has(#br-row:not([hidden])){width:min(520px,100%);display:grid;grid-template-columns:1fr 2fr;column-gap:10px}
+  #m-break.lk-on .card:has(#br-row:not([hidden])){width:min(780px,100%);grid-template-columns:minmax(350px,1fr) minmax(150px,1fr);column-gap:20px}
+  #m-break:not(.lk-on) .card:has(#br-row:not([hidden])) > *{grid-column:1 / -1}
+  #m-break .card:has(#br-row:not([hidden])) > #br-actions{grid-column:1}
+  #m-break .card:has(#br-row:not([hidden])) > #br-row{grid-column:2}
+  #m-break .card:has(#br-row:not([hidden])) :is(#br-actions,#br-row) .btn{min-height:48px;height:100%;padding-inline:6px}
 }
 @media (orientation:landscape) and (max-height:560px) and (max-width:760px){
   /* a narrower phone (667x375): the medals' column is about 230px, so each row steps down a size to keep its name and its unlock on
@@ -1659,6 +1668,8 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
 .cb-row b{font:800 15px/1 var(--display)}
 .cb-tie.tbc{min-height:46px;justify-content:center;padding:0 8px;font-size:13px;color:var(--chalk-dim);opacity:.7}   /* two rows' height */
 .cb-nm{min-width:0;overflow-wrap:anywhere;line-height:1.1}
+.cb-by{white-space:nowrap;font-size:11px;font-weight:400;color:var(--chalk-dim)}
+@media (max-width:760px){.cup-bracket{column-gap:6px}.cb-row{gap:4px;padding-inline:4px;grid-template-columns:8px minmax(0,1fr) auto}.cb-by{margin-left:-1px}}   /* the narrowest three columns: ARG, Tries and 20 on one line */
 .cup-chip{display:inline-block;width:8px;height:16px;border-radius:2px;background:var(--k);box-shadow:0 0 0 1px rgba(241,238,228,.35);flex:none}
 .cup-pools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .cp-pool{display:flex;flex-direction:column;padding:8px 10px;border:1px solid var(--rule);border-radius:6px;background:var(--panel)}
@@ -1986,7 +1997,8 @@ body.dev-pad #hp-settings button:focus-visible:not(.padfocus),#hp-settings:has(.
 .lk-leg.locked::after{position:absolute;top:6px;left:6px;margin:0;width:11px;height:14px;color:var(--chalk)}   /* top left: the jersey's overall badge sits on its right */
 /* the Trophy Cabinet, its own screen now; a World Cup's Pools, a plain button; no disclosure triangle on any summary */
 #s-cabinet .cabinet{display:flex;flex-direction:column;gap:6px}
-.cup-poolbtn{min-height:44px}
+.cup-poolbtn{min-height:44px;margin-top:6px}
+@media (max-width:760px){.cup-poolbtn{margin-top:2px}}
 summary{list-style:none}
 summary::-webkit-details-marker{display:none}
 .cabinet summary,.season-details summary,.match-details summary{display:flex;align-items:center;min-height:44px;padding:6px 12px;margin:2px 0;border:1.5px solid var(--rule-hi);border-radius:6px;background:var(--panel-hi);width:max-content;max-width:100%}
@@ -2607,6 +2619,7 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 @media(max-height:360px){
   #m-pause:not(.cam-preview) .card{gap:4px;padding-block:6px}
   #m-pause:not(.cam-preview) #pz-hints{row-gap:4px}
+  #m-pause:not(.cam-preview) .card:has(#pz-cam-note:not([hidden])) #pz-score{font-size:19px}   /* a close-up's camera note is a line more: the longest names in one line, so Skip and Quit stay up */
 }
 @media(max-width:455px){
   #pz-audio{gap:6px;grid-template-columns:minmax(0,4fr) minmax(0,5fr)}
@@ -2677,9 +2690,21 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
   #br-sheet figcaption{font-size:12px}
   .br-explain{gap:9px}
 }
+@media (orientation:landscape) and (max-height:400px){   /* full time on a phone: six rows of stats, the highlights' buttons and the way on, with nothing under the edge */
+  #m-break #br-stats th,#m-break #br-stats td{padding-block:1px}
+  #m-break #br-stats td{font-size:17px}
+  #m-break #br-stats .key{margin-top:3px;line-height:1.2}
+  #m-break .card:has(#br-stats:not([hidden])){row-gap:5px;padding-block:9px}
+  #m-break .card:has(#br-stats:not([hidden])) .final .big{font-size:34px}
+}
 @media(max-height:340px){
   #m-break #br-stats th,#m-break #br-stats td{padding-block:1px}
-  #m-break #br-stats .key{margin-top:2px;line-height:1.15}
+  #m-break #br-stats .key{margin-top:1px;line-height:1.1}
+  #m-break #br-stats td{font-size:16px;line-height:1}
+  #m-break:has(#br-stats:not([hidden])){padding-block:4px}
+  #m-break .card:has(#br-stats:not([hidden])){row-gap:2px;padding-block:5px}
+  #m-break .card:has(#br-stats:not([hidden])) .final .big{font-size:28px}
+  #m-break .card:has(#br-stats:not([hidden])) :is(#br-actions,#br-row) .btn{min-height:44px}
 }
 
 /* Matchday and Quick Match layout */
@@ -2808,7 +2833,7 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 .award.won strong,.award b,.award-flash,.lk-t4 header b,.awards-open header b{color:var(--flood)}
 .lk-t4 header,.awards-open header{margin:10px 0;font:16px/1.3 var(--body);text-transform:none}
 #seven-tabs button,#lk-tabs button{font-size:clamp(13px,1.9vw,17px);padding-inline:4px;letter-spacing:0}
-.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25;text-transform:none;font:16px/1.3 var(--body);overflow-wrap:anywhere}
+article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25;text-transform:none;font:16px/1.3 var(--body);overflow-wrap:anywhere}
 .press header{font-weight:850;border-bottom:2px solid;padding-bottom:5px}
 .press strong{font-size:23px;line-height:1.04}
 .press.paper{background:#eee9d9;color:#202720;font-family:Georgia,serif}

@@ -229,7 +229,7 @@ function cupWinHtml(c, pre, label) {                       // the winner's card,
 function cupTieHtml(c, k, i, short) {
   const pair = c.fixtures[k] && c.fixtures[k][i], m = c.results[k] && c.results[k][i];
   if (!pair) return `<div class="cb-tie tbc"><span class="cb-nm">${cupDone(c) ? T_('Not Needed') : T_('To Come')}</span></div>`;
-  const row = (t, sc) => `<span class="cb-row${t === c.user ? ' me' : ''}${m && m.w === t ? ' win' : ''}">${cupChip(c.teams[t])}<span class="cb-nm">${esc(short ? c.teams[t].id : listName(c.teams[t]))}</span><b>${m ? sc : ''}</b></span>`;
+  const row = (t, sc) => `<span class="cb-row${t === c.user ? ' me' : ''}${m && m.w === t ? ' win' : ''}">${cupChip(c.teams[t])}<span class="cb-nm">${esc(short ? c.teams[t].id : listName(c.teams[t]))}${m && m.w === t && m.by ? ` <small class="cb-by">${m.by === 'tries' ? T_('Tries') : T_('Toss')}</small>` : ''}</span><b>${m ? sc : ''}</b></span>`;   // level on points: how he went through, or 20 and 20 with one side bright says nothing
   return `<div class="cb-tie">${row(pair[0], m && m.hs)}${row(pair[1], m && m.as)}</div>`;
 }
 function cupBracketHtml(c) {                               // the knockouts (or a tour's Tests) as columns of ties, each round's name over its column
@@ -267,7 +267,7 @@ function renderCup() {
   $('cup-title').classList.toggle('gold', won);
   $('cup-line').textContent = cupLine(c);
   $('cup-line').classList.toggle('payoff', won);
-  $('cup-next').innerHTML = fx ? cupFixtureHtml(c, fx, 'cup') : cupWinHtml(c, 'cup', T_('New Championship'));
+  $('cup-next').innerHTML = fx ? cupFixtureHtml(c, fx, 'cup') : cupWinHtml(c, 'cup', T_('New Competition'));
   if (fx) $('cup-play').addEventListener('click', cupPlay);
   else $('cup-new').addEventListener('click', () => { cupRetain(cup); cup = null; save(); homeShow('champ'); });   // the competitions are on the home
   $('cup-last').innerHTML = cupLastHtml(c);

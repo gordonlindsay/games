@@ -107,7 +107,12 @@ function hintOpenPick(s, t, la, lb) {                       // which open-play c
 function hintOpenStep(s, t, la, lb) {
   const H = HO[s]; if (!H) return;
   if (!(M.phase === 'play' && !M.cut && !M.tut && hintsOn(s)) || practice) { H.cur = null; return; }   // a drill names its own controls in the cue at the top, where an open-play card would sit on it
-  if (H.cur) { if (M.dclock < H.until) return; H.cur = null; }
+  if (H.cur) {
+    const lost = H.cur !== 'sprint' && M.ball.state === 'held' && M.ball.carrier.team !== t;   // a carrier's move, and the other side has the ball now: never a Goose Step card beside Stop Them
+    if (!lost && M.dclock < H.until) return;
+    H.cur = null;
+    if (lost) return;
+  }
   if (M.dclock < H.last + OPEN_GAP || careerCaption()) return;   // and so does the card
   const id = hintOpenPick(s, t, la, lb);
   if (!id) return;
