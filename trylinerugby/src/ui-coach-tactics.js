@@ -26,9 +26,9 @@ const TAC_DOES = { attack:K_('More line breaks for you, and for them.'), neutral
   left:K_('More of the ball goes down your left.'), centre:K_('Your usual game, no side favoured.'), right:K_('More of the ball goes down your right.'), flanks:K_('More line breaks, more knock-ons.'),
   pass:K_('Your usual game, ball in hand.'), kick:K_('More territory, less of the ball.'), run:K_('Fewer knock-ons, fewer line breaks.') };
 /* And in a match you play, where they are how your own men line up (src/play-tactics.js). */
-const TAC_PLAYS = { attack:K_('Runners up close. Your last man hangs back.'), neutral:K_('Your usual line.'), defence:K_('Runners deeper. Every man in the line.'),
+const TAC_PLAYS = { attack:K_('Runners up close. One hangs back to cover.'), neutral:K_('Your usual line.'), defence:K_('Runners deeper. Everyone in the line.'),
   left:K_('More of your runners on the left.'), centre:K_('Runners on each side of you in turn.'), right:K_('More of your runners on the right.'), flanks:K_('Runners spread wide on both sides.'),
-  pass:K_('Your usual spacing.'), kick:K_('A third man chases your kicks.'), run:K_('Runners closer in. Fewer knock-ons.') };
+  pass:K_('Your usual spacing.'), kick:K_('A third runner chases your kicks.'), run:K_('Runners closer in. Fewer knock-ons.') };
 const tacDoes = v => T_((hzLayer() === 'play' ? TAC_PLAYS : TAC_DOES)[v]);
 const tacSay = t => Object.keys(HC_TAC).map(k => T_(TAC_WORD[t[k]])).join(' · ');
 /* The stops along each line, the usual game (HC_TAC0) in the middle. A push on neither side nor the centre is both flanks: a knob at each end. */
@@ -160,7 +160,7 @@ function ptOpen() {
 function ptShut() { if (ptUp) { ptUp = false; $('m-tac').hidden = true; } }   // as play goes on (resume, src/ui-menus.js)
 function ptDraw() {
   const t = hcTac(hcJob()), w = M.tacWeak, box = $('pt-rows'), say = w ? tacTipSay({ push:HC_FACING[w] }) : '', does = ptNew ? T_(TAC_PLAYS[ptNew]) : '';
-  if (box.querySelector && box.querySelector('[data-tac]')) { tacRowsDraw(box, t); box.querySelector('.tc-does').textContent = does; }
+  if (box.querySelector && box.querySelector('[data-tac]')) { tacRowsDraw(box, t); box.querySelector('.tc-tip').textContent = say; box.querySelector('.tc-does').textContent = does; }   // the rows stay up from one match to the next, whose weak side is its own
   else box.innerHTML = tacRows(t, 'pt', 'data-hfit="11"') + `<p class="tc-tip" data-hfit="11">${say}</p><p class="tc-does" data-hfit="11" role="status">${does}</p>`;
   hzFitAll(box);
 }
