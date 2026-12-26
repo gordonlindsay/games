@@ -2332,6 +2332,7 @@ summary::-webkit-details-marker{display:none}
 @media (max-width:700px){.ctl-j{min-height:24px;padding:2px 7px;font-size:13px}.ctl-js.x{left:calc(var(--s)*158px + 4px)}.ctl-js.x.run{left:calc(var(--s)*96px)}}   /* up to 700 wide: Pass's five jobs and Kick's clear the stick's */
 @media (max-width:600px){.ctl-js.x.run{left:4px;transform:none}.run .ctl-j{padding-left:5px;padding-right:5px}body.desk .ctl{min-height:164px}.ctl-js.x.moves{column-gap:4px;left:calc(var(--s)*158px + 1px)}html[lang=ja] .run small{display:none}.moves .ctl-j{padding-left:5px;padding-right:5px}.ctl-up{grid-area:auto;align-self:start;position:absolute;left:calc(var(--s)*-158px + 6px);top:0;max-width:calc(var(--s)*158px - 12px)}}   /* 568 wide (it scrolls anyway): Run clear of Push, and which way is up over the ring, where the longest language has no room beside Kick's jobs */
 @media (max-width:420px){#s-help .scoring{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (orientation:landscape) and (max-height:350px){#s-help{padding-block:calc(env(safe-area-inset-top,0px) + 8px) calc(env(safe-area-inset-bottom,0px) + 8px)}#s-help .wrap{gap:6px}#s-help h2.title{font-size:26px}}   /* Safari's short phones (26 Dec 2026) */
 /* The profile (src/profile.js). The first launch's setup, a step a screen: Back (none on the first step, its slot kept) at the top left, Skip at the
    top right, the step's name as the title with a bar a step over it; Age Group as three big cards, each a picture on its own
    colour, a big word and, for an age group, its ages; Club the team screen (.pk-setup) and Your Look New Player's builder (.ck-setup), with
@@ -4084,7 +4085,7 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
   #s-coach-close .hy-lists:has(.cm-close) > .hy-list:nth-child(2):not(.cm-close):not(.hy-nat) ul{grid-template-columns:repeat(auto-fit,minmax(98px,1fr))}
 }
 @media (orientation:landscape) and (max-height:350px){
-  :is(#s-career-new,#s-coach-squad,#s-coach-new,#s-club-new,#s-club-info,#s-cup,#s-career-draw,#s-career-train,#s-help){padding-block:calc(env(safe-area-inset-top,0px) + 8px) calc(env(safe-area-inset-bottom,0px) + 8px)}
+  :is(#s-career-new,#s-coach-squad,#s-coach-new,#s-club-new,#s-club-info,#s-cup,#s-career-draw,#s-career-train){padding-block:calc(env(safe-area-inset-top,0px) + 8px) calc(env(safe-area-inset-bottom,0px) + 8px)}
   :is(#s-career-new,#s-coach-squad,#s-coach-new,#s-club-new,#s-club-info,#s-cup,#s-career-draw) .wrap{gap:6px 16px}
   :is(#s-career-new,#s-coach-squad,#s-coach-new,#s-club-new,#s-club-info,#s-cup,#s-career-draw) h2.title{font-size:28px}
   :is(#s-career-new,#s-coach-squad,#s-coach-new,#s-club-new) .btn.primary{min-height:46px;padding-block:4px}
@@ -4109,9 +4110,6 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
   :is(#s-cup,#s-career-draw) .cp-row:not(.cp-head){height:17px}
   :is(#s-cup,#s-career-draw) .res{padding-block:3px}
   #s-career .cr-main{gap:6px}
-  /* How to Play */
-  #s-help .wrap{gap:6px}
-  #s-help h2.title{font-size:26px}
   /* Add Your Team, its colours up */
   #m-import{padding:6px}
   #m-import .card{gap:6px 10px;padding:8px 12px}
@@ -4147,6 +4145,8 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
   #s-career-new .cr-yourbtns .btn{padding-inline:5px;font-size:13px}
   #s-club-new .cn-top{grid-template-columns:minmax(0,1fr) minmax(0,.9fr) minmax(0,1.15fr);gap:6px}
   #s-club-new .cn-lg{grid-column:auto}
+  #s-club-new .cn-lg .cn-val{font-size:13px;line-height:1.05}   /* División de Honor B Grupo A on three lines in its box, which grew by 6px */
+  #s-club-new .head{flex-wrap:nowrap}#s-club-new .head > div{min-width:0}   /* Back beside a long line, not under it: in Japanese the three clubs after a sack put Take the Job 8px down */
   #s-club-new .team.cn-club{min-height:60px;padding-block:4px}
   #s-club-new .cn-clubs{gap:6px}
   #s-coach-squad #hq-go{position:sticky;bottom:0;z-index:2;box-shadow:0 4px 0 8px var(--night)}
