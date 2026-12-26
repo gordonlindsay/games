@@ -132,11 +132,12 @@ ok(JSON.stringify(S.pool()) === JSON.stringify(IDS), 'on Normal, Men, with no ag
 const lockerBefore = JSON.stringify(T.locker.state()), careerBefore = JSON.stringify(T.career.get()), champBefore = JSON.stringify(T.teams.champ());
 set.drillSeen = []; set.sduel = null;
 const settingsBefore = JSON.stringify(set);
+let lastUp = null;                                          // whose turn was played last, a rematch's too: he is holding the phone
 function play(plan) {                                       // every turn until the result card; plan(gameIndex, who) gives the stars
   const log = []; let guard = 0;
   while (S.state() && S.state().view === 'pass' && guard++ < 30) {
-    const Dd = S.state(), g = Dd.games[Dd.g], who = S.who(Dd, g, Dd.turn), name = Dd.names[who];
-    ok($('du-start').textContent === name + ': Tap to Start' && $('du-who').textContent === (Dd.g && !Dd.turn ? name + ' Keeps the Phone' : 'Pass the Phone to ' + name), 'the pass screen names whose turn it is, and passes the phone only when it changes hands (' + $('du-start').textContent + ')');
+    const Dd = S.state(), g = Dd.games[Dd.g], who = S.who(Dd, g, Dd.turn), name = Dd.names[who]; if (!Dd.g && !Dd.turn && !Dd.last) lastUp = null;
+    ok($('du-start').textContent === name + ': Tap to Start' && $('du-who').textContent === (lastUp === name ? name + ' Keeps the Phone' : 'Pass the Phone to ' + name), 'the pass screen names whose turn it is, and passes the phone only when it changes hands (' + $('du-start').textContent + ')');
     $('du-start').click();
     const st = P.state();
     ok(st && st.ready && !st.demo && st.sduel && st.sduel.seed === g.seed && st.id === g.id, 'Tap to Start opens the drawn game on its ready card, on the game\'s seed, with no Watch How by itself');
@@ -145,7 +146,7 @@ function play(plan) {                                       // every turn until 
     const stars = plan(Dd.g, who); P.finish(stars > 0, 'Line ' + stars, stars);
     ok($('pr-retry').hidden && $('pr-next').hidden && $('pr-select').textContent === 'Continue' && $('pr-select').classList.contains('primary'), 'the result card: no Try Again, no Next Game, one way on, Continue');
     ok($('pr-result').textContent === (stars > 0 ? 'Well Played' : 'Good Effort'), 'no Have Another Go in a duel, where there is none (' + $('pr-result').textContent + ')');
-    log.push([g.id, who, stars]);
+    log.push([g.id, who, stars]); lastUp = name;
     $('pr-select').click();
   }
   return log;
@@ -179,6 +180,7 @@ ok(JSON.stringify({ ...JSON.parse(settingsBefore), sduel:{ names:['Sam', 'Alex']
 ok(writes.length === 1, 'and nothing written after Start Duel (' + writes.length + ' writes)');
 $('du-again').click();
 ok(S.state() && S.state().view === 'pass' && S.state().games.length === 1 && S.state().names.join() === 'Sam,Alex' && S.state().len === 3 && S.state().g === 0, 'Rematch: the same names and length, a new duel on the pass screen');
+ok($('du-who').textContent === 'Sam Keeps the Phone' && $('du-start').textContent === 'Sam: Tap to Start', `and after four games Sam, who played the last turn, keeps the phone (${$('du-who').textContent})`);
 // a Best of 3 won 2–0 stops there
 play((gi, who) => (who === 1 ? 3 : 0));
 ok(S.state().view === 'end' && S.state().games.length === 2 && $('du-title').textContent === 'Alex Wins', 'Alex 2–0: the third game is not played');

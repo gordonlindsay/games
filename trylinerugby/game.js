@@ -27833,7 +27833,7 @@ const clubLastRound = job => {
   const fx = clubFixtures(job, clubYour(job));
   if (job.stage === 'done') return fx.length;
   const ks = Object.keys(job.mine || {}).map(Number); let r = ks.length ? Math.max(...ks) + 1 : 0;
-  while (r && r < fx.length && !fx[r].some(p => p.includes(job.id))) r++;   // the round you sit out, before your next game: the others have played it (26 Dec 2026: the hub on Round 3, the table on Round 1)
+  while (r < fx.length && !fx[r].some(p => p.includes(job.id))) r++;   // the round you sit out, before your next game: the others have played it (26 Dec 2026: the hub on Round 3, the table on Round 1)
   return r;
 };
 /* The season just played, for its end screen: { year, k, i, league, place, n, w, d, l, pts, up, down, low, champion, top, target, met, strike,
@@ -39281,10 +39281,12 @@ function navScroll(el, dy) {
    and below a Back in the corner sits outside the ring's 60 degrees). */
 function navListBetween(cands, el, dy, best) {
   if (!dy || !el) return best;
+  const over = c => { const q = c.getBoundingClientRect(), e = el.getBoundingClientRect(); return Math.min(q.right, e.right) > Math.max(q.left, e.left); };
   const cy = r => r.top + r.height/2, y0 = cy(el.getBoundingClientRect()), lim = best ? (cy(best.getBoundingClientRect()) - y0)*dy : Infinity;
   let pick = best, at = lim;
   for (const c of cands) {
     if (c === el || !c.hasAttribute || !c.hasAttribute('data-scroll')) continue;
+    if (best && over(best) && !over(c)) continue;          // beside the way, never on it: the Locker's tabs run down past the list on their right
     const a = (cy(c.getBoundingClientRect()) - y0)*dy;
     if (a > 0 && a < at) { at = a; pick = c; }
   }
@@ -39316,7 +39318,7 @@ function navNearest(cands, el, dx, dy) {
     const r = c.getBoundingClientRect(), ex = r.left + r.width/2 - cx, ey = r.top + r.height/2 - cy;
     const along = ex*dx + ey*dy, side = Math.abs(ex*dy - ey*dx);
     if (along <= 0 || side > along*1.732) continue;
-    const s = along + 2*side - (dx && side < 4 ? 1e6 : 0);  // the same row: its middle level with this one's
+    const s = along + 2*side - (dx && side < Math.min(r0.height, r.height)/2 ? 1e6 : 0);  // the same row: its middle inside this one's half height, so the nearest on it comes first
     if (s < bs) { bs = s; best = c; }
   }
   return best;
@@ -39335,6 +39337,11 @@ function navOver(cands, el, dy) {
     if (s < bs) { bs = s; best = c; }
   }
   return best;
+}
+/* A page in one column whose controls stand left and right of each other (a championship's: a round's stats line, then Start Fresh on the right): the next one down it, or up it, wherever it stands. */
+function navPast(cands, el, dy) {
+  const r0 = el.getBoundingClientRect(), gap = c => { const r = c.getBoundingClientRect(); return dy > 0 ? r.top - r0.bottom : r0.top - r.bottom; };
+  return cands.filter(c => c !== el && gap(c) >= -1).sort((a, b) => gap(a) - gap(b))[0] || null;
 }
 /* Your Look's tabs, Hair Style | Hair Colour | Skin (src/ui-career.js): Left and Right step along them, a controller's and the arrow keys alike. The
    nearest that way would often be a portrait in the grid under them, which sits nearer a wide tab's side than the next tab's middle does. */
@@ -39386,7 +39393,7 @@ function navMove(seat, dx, dy) {                           // the nearest candid
   const skip = layer.id === 's-teams' && typeof pickSkip === 'function' ? pickSkip : null;   // the team screen: a ring lifted off a card passes over the cards (src/ui-menus.js)
   let best = layer.id === 's-setup' || layer.id === 's-profile' ? profileNav(cands, focusEl, dx, dy) : navNearest(skip ? cands.filter(el => !skip(el)) : cands, focusEl, dx, dy);   // the profile's screens: the nearest that way, or anywhere on that side (src/profile.js)
   if (dy < 0 && !dx && layer.id === 's-coach-close' && focusEl.id === 'hy-go') best = navOver(cands, focusEl, dy) || best;   // the close season: Up from the wide Start Season is what is right over it (a club's Market and Contracts), never past it to the academy
-  if (dy && !dx && layer.id === 's-hub') best = navOver(cands, focusEl, dy) || best;   // a championship: from Back, in the corner, Down is Play Match under it. It was past 60 degrees, so the ring went on to Start Fresh (the review of 26 Dec 2026)
+  if (dy && !dx && layer.id === 's-hub') best = navOver(cands, focusEl, dy) || best || navPast(cands, focusEl, dy);   // a championship: from Back, in the corner, Down is Play Match under it. It was past 60 degrees, so the ring went on to Start Fresh (the review of 26 Dec 2026)
   if (!best && dy && !dx) best = navOver(skip ? cands.filter(el => !skip(el)) : cands, focusEl, dy);   // Up and Down never stop short of what is right there but over 60 degrees off, on any screen: the wide Play under the sheet's cards, Cancel under Make Room's last row, a Back in the corner over a wide list (26 Dec 2026)
   if (best && typeof best.closest === 'function' && best.getAttribute('role') === 'tab') {   // into a tablist from outside it (the home's bar): on its chosen tab, as Tab lands, never the nearest one
     const list = best.closest('[role="tablist"]'), sel = list && !list.contains(focusEl) && list.querySelector('[role="tab"][aria-selected="true"]');
@@ -40077,7 +40084,7 @@ function halfCatch(f,p) {
 // The map is always drawn from the side, with the attack moving right.
 // Name the relevant touchline in the player's current camera.
 function halfAdvice(points) {
-  const { tk, gain, conv } = M.stats;
+  const { tk, conv } = M.stats;
   const n = points.length, missed = tk.att[0]-tk.made[0];
   if (missed >= 3 && missed*3 >= tk.att[0])
     return [T_('Close the gap'), T_('You missed {0} of {1} tackles. Stay inside the runner and close the gap before you dive.', missed, tk.att[0])];
@@ -40098,7 +40105,7 @@ function halfAdvice(points) {
     return [T_('Narrow the angle'), T_('You kicked {0} of {1} conversions. If you break clear, run towards the posts before scoring.', conv.made[0], conv.att[0])];
   if (n < 2)
     return [T_('Find support'), n ? T_('One completed pass. Run straight, then tap Pass to a free runner just behind you.') : T_('No completed passes. Run straight, then tap Pass to a free runner just behind you.')];
-  const metres = Math.round(gain[0]);
+  const metres = Math.round(metresMade(0));
   if (metres <= 0)
     return [T_('Take ground first'), T_('You made no net ground carrying the ball. Run forward before passing to the next free player.')];
   return [T_('Keep them guessing'), T_('You gained {0} m carrying the ball. Shape to pass, then step inside if the defender moves wide.', metres)];
@@ -40183,7 +40190,7 @@ function halfTalk(move) {
 // Interview text is in-game dialogue. Only use facts this match recorded.
 // Never attribute a line to a named real player.
 function halfQuestions(d) {
-  const [a,b] = M.score, [u,v] = M.tries, { tk, gain, conv } = M.stats;
+  const [a,b] = M.score, [u,v] = M.tries, { tk, conv } = M.stats;
   const [h,k] = d.halfScore || [0,0], result = Math.sign(a-b), was = Math.sign(h-k);
   const score = a+'–'+b, gap = Math.abs(h-k);
   const opening = !d.halfScore ? T_('We finished {0}.', score) :
@@ -40217,7 +40224,7 @@ function halfQuestions(d) {
   else if (pass) topics.push([T_('Width##interview topic, using the width of the pitch'),T_('What did you see in that pass at {0}?', pass.time),
     T_('We moved it {0} m across the pitch in one pass. I’d like us to look for that width when they bunch up.', pass.width)]);
   else {
-    const net = Math.round(gain[0]);
+    const net = Math.round(metresMade(0));
     topics.push([T_('Carrying'),T_('How do you see the battle for ground?'),
       net>0 ? T_('We gained {0} m with the ball. I’d look for a straight run before we move it wide.', net) :
       net<0 ? T_('We lost {0} m with the ball. I’d look for a straight run before we move it wide.', -net) :
@@ -40939,7 +40946,7 @@ function linkAsk(t) {
   linkCard = { team:t, back:ring || act, ring:!!ring, inert:[] };
   const m = $('m-link'), body = document.body;
   $('ln-q').textContent = T_('Make {0} My Team?', t.name);
-  const none = !settings.myClub; $('ln-go').textContent = none ? T_('Make This My Team') : T_('Change'); $('ln-keep').textContent = none ? T_('Not Now') : T_('Keep');   // no club yet: nothing to change or keep, so Add Your Team's own pair
+  const none = !myClubTeam(); $('ln-go').textContent = none ? T_('Make This My Team') : T_('Change'); $('ln-keep').textContent = none ? T_('Not Now') : T_('Keep');   // no club yet: nothing to change or keep, so Add Your Team's own pair
   if (pad && act && act.blur) act.blur();
   if (body && body.children) for (const el of body.children) if (el !== m && el.id !== 'rotate' && !el.inert) { el.inert = true; linkCard.inert.push(el); }   // Turn Your Phone Sideways stays live
   m.hidden = false;
@@ -42861,8 +42868,9 @@ function renderHub() {
       <td class="t"><span class="chip" style="--k:${HEX.test(T[r.i].kit) ? T[r.i].kit : '#888888'}"></span>${esc(sideName(T[r.i]))}</td>
       <td>${r.P}</td><td>${r.W}</td><td>${r.D}</td><td>${r.L}</td><td>${r.PD > 0 ? '+' : ''}${r.PD}</td><td>${r.BP}</td><td class="pts">${r.Pts}</td>
     </tr>`).join('');
+  // a round is a stop for a controller's ring, or its Recorded Match Stats is where there is one: with the whole list a stop, the ring went through it past every one of them (the review of 26 Dec 2026)
   $('hub-results').innerHTML = c.results.map((rd, k) => ({ rd, k })).reverse().map(({ rd, k }) => `
-    <div class="rd"><p class="eyebrow">${T_('Round {0}', k+1)}</p>
+    <div class="rd"${rd.some(r => r.stats && (r.h === c.user || r.a === c.user)) ? '' : ` data-scroll tabindex="0" role="group" aria-label="${T_('Round {0}', k + 1)}"`}><p class="eyebrow">${T_('Round {0}', k+1)}</p>
       ${rd.map(r => { const mine = r.h === c.user || r.a === c.user; return `<div class="result-entry"><div class="res${mine ? ' me' : ''}"><span class="h">${esc(sideName(T[r.h]))}</span><span class="sc">${r.hs} – ${r.as}</span><span>${esc(sideName(T[r.a]))}</span></div>${mine && r.stats ? `<details class="match-details"><summary>${T_('Recorded Match Stats')}</summary>${recordedStatsHtml(r.stats)}</details>` : ''}</div>`; }).join('')}
     </div>`).join('');
   $('hub-reset').textContent = T_('Start Fresh'); resetArmed = false;
@@ -45020,7 +45028,7 @@ function storeCardRender() {
   $('st-restore').hidden = !app; $('st-restore').disabled = u.busy;
   $('st-row').classList.toggle('one', !app);
   $('st-back').textContent = u.backTo === 'Career' ? T_('Back to Career') : u.backTo === 'Head Coach' ? T_('Back to {0}', T_('Head Coach')) : u.backTo === 'Club' ? T_('Back to {0}', T_('Manage')) : !$('s-teams').hidden ? T_('Back to Teams') : !$('s-join').hidden ? T_('Back to Players') : typeof profileRun !== 'undefined' && profileRun && !$('s-setup').hidden ? T_('Back to {0}', $('su-title').textContent || T_('Setup'))
-    : !$('s-home').hidden && typeof homeStep !== 'undefined' && homeStep === 'settings' ? T_('Back to Settings') : T_('Back to Menu');   // the card closes onto the screen it opened from: the setup's step (Back to Difficulty) and Settings, either tab
+    : !$('s-home').hidden && typeof homeStep !== 'undefined' && HOME_STEPS[homeStep] ? (homeStep === 'settings' ? T_('Back to Settings') : T_('Back to {0}', T_(HOME_STEPS[homeStep].title))) : $('s-home').hidden && !$('s-manage').hidden ? T_('Back to {0}', T_('Manage')) : T_('Back to Menu');   // the card closes onto the screen it opened from: the setup's step (Back to Difficulty), the home's (Competitions, Play, Settings) or Manage
   const card = $('m-store').querySelector ? $('m-store').querySelector('.card') : null;
   if (card) { card.classList.toggle('solo', !$('st-offers').innerHTML); if (!$('m-store').hidden) careerFit(card); }   // nothing on offer: one column; a long title steps down to fit (careerFit, ui-career.js)
 }
@@ -47397,7 +47405,7 @@ function sduelLeave() {                                     // Leave Duel or Bac
   sduel = null;
   if (one) homeShow('drills', $('pr-' + one)); else homeShow('match', $('b-duel'));
 }
-function sduelRematch() { if (sduel) sduelFresh(sduel.names, sduel.len, sduel.one); }   // the same names and length (or game), a new draw
+function sduelRematch() { if (sduel) { const D = sduel, last = D.names[sduelWho(D, D.games[D.g], 1)]; sduelFresh(D.names, D.len, D.one); sduel.last = last; sduelView('pass'); } }   // the same names and length (or game), a new draw
 /* ---------- the screen ---------- */
 function sduelView(v) {
   if (sduel) sduel.view = v;
@@ -47421,7 +47429,7 @@ function sduelView(v) {
     $('du-last').textContent = D.turn === 1 ? T_('{0} Scored {1}', D.names[sduelWho(D, g, 0)], sduelStars(g.res[sduelWho(D, g, 0)])) : prev ? sduelGameName(prev) + ': ' + sduelOutcome(D, prev) : '';
     $('du-last').hidden = !$('du-last').textContent;
     $('du-icon').innerHTML = drillIconSvg(g.id); $('du-game').textContent = sduelGameName(g);
-    $('du-who').textContent = prev && D.turn === 0 ? T_('{0} Keeps the Phone', D.names[who]) : T_('Pass the Phone to {0}', D.names[who]);   // who goes first swaps, so the one who has just played starts the next game
+    $('du-who').textContent = (prev || D.last === D.names[who]) && D.turn === 0 ? T_('{0} Keeps the Phone', D.names[who]) : T_('Pass the Phone to {0}', D.names[who]);   // who goes first swaps, so the one who has just played starts the next game
     $('du-start').textContent = T_('{0}: Tap to Start', D.names[who]);
   }
   if (end) {
@@ -51988,7 +51996,7 @@ function clubSackedOpen() {
 function cnSackedDown() {
   const job = clubJob, h = (job.history || []).slice(-1)[0], id = (job.offers || [])[0];
   const at = id ? job.chain.findIndex(c => c.ids.includes(id)) : -1;
-  return !h || at < 0 ? 1 : Math.max(0, h.i - at);
+  return !h || at < 0 ? 1 : at > 0 && at >= h.i ? -1 : Math.max(0, h.i - at);   // -1: promoted, but sacked for the money: the three are in the league he has just won
 }
 const cnOffers = () => (cnDraft.mode === 'sacked' ? clubJob.offers || [] : clubOffersAt(cnDraft.floor, cnDraft.seed));
 /* A club as the start screen shows it: its shirt, name, and rating, and the target its board would set (Win Promotion, Top Half, Stay Up),
@@ -52016,7 +52024,7 @@ function renderClubNew() {
   const d = cnDraft, sacked = d.mode === 'sacked', own = !sacked && d.own;
   $('cw-eyebrow').textContent = sacked ? sideName(clubSide(clubJob)) + ' · ' + T_('Sacked') : T_('Coach a Club');
   $('cw-title').textContent = own ? T_('Create Your Own Club') : sacked ? T_('Three Clubs Ask You') : T_('Pick Your Club');
-  $('cw-line').textContent = sacked ? (cnSackedDown() > 1 ? T_('Two levels down. Pick one to start again.') : cnSackedDown() ? T_('A level down. Pick one to start again.') : T_('No league below this one. Pick one to start again.')) : ''; $('cw-line').hidden = !sacked;
+  $('cw-line').textContent = sacked ? (cnSackedDown() > 1 ? T_('Two levels down. Pick one to start again.') : cnSackedDown() < 0 ? T_('The league you were in. Pick one to start again.') : cnSackedDown() ? T_('A level down. Pick one to start again.') : T_('No league below this one. Pick one to start again.')) : ''; $('cw-line').hidden = !sacked;
   $('cw-top').hidden = sacked || own;
   $('cw-clubs').hidden = own; $('cw-own').hidden = !own;
   $('cw-go').textContent = own ? T_('Found the Club') : T_('Take the Job');

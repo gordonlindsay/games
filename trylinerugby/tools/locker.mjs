@@ -937,9 +937,9 @@ async function browserChecks() {
         const mark = () => { const box = b.getBoundingClientRect(); all.forEach((e, i) => { const r = e.getBoundingClientRect(); if (r.top >= box.top - 1 && r.bottom <= Math.min(box.bottom, innerHeight) + 1) ever.add(i); }); };
         mark(); const first = ever.size; T.navMove(0, 0, 0); for (let i = 0; i < 3 && D.focus() !== b; i++) T.navMove(0, 1, 0); const on = D.focus() === b; for (let i = 0; i < 40; i++) { T.navMove(0, 0, 1); mark(); }
         for (let i = 0; i < 40 && b.scrollTop > 0; i++) T.navMove(0, 0, -1); const top = b.scrollTop; T.navMove(0, -1, 0); const tab = D.focus() && D.focus().closest('#lk-tabs') ? 1 : 0;
-        const label = b.getAttribute('aria-label'); T.locker.open(0); const off = b.hasAttribute('data-scroll') || b.hasAttribute('tabindex'); D.goHome(); return { all:all.length, first, on, ever:ever.size, top, tab, label, off };
+        T.home.ring($('lk-tabs').children[1]); const down = []; for (let i = 0; i < 4; i++) { T.navMove(0, 0, 1); down.push(D.focus().id || D.focus().textContent); } const label = b.getAttribute('aria-label'); T.locker.open(0); const off = b.hasAttribute('data-scroll') || b.hasAttribute('tabindex'); D.goHome(); return { all:all.length, first, on, ever:ever.size, top, tab, label, off, down:down.join() };
       });
-      ok(list.all > 10 && list.first < list.all && list.on && list.ever === list.all && list.top === 0 && list.tab && list.label === 'Achievements' && !list.off, `${w}x${h}: a controller reads every achievement, ${list.first} of ${list.all} in view as it opens (${json(list)})`);
+      ok(list.all > 10 && list.first < list.all && list.on && list.ever === list.all && list.top === 0 && list.tab && list.label === 'Achievements' && !list.off && list.down === 'Boots,Legends,Achievements,lk-back', `${w}x${h}: a controller reads every achievement, ${list.first} of ${list.all} in view as it opens (${json(list)})`);
       // full time with four medals and two new Legends: Continue on the screen without a scroll. Build 11 (src/achievements.js) adds a row of its own
       // above them for a personal best newly earned (Unlocked · Over the line +3 here, from no bests at all), so the card is checked with that row on it too:
       // the four medals and the Legends' row as before, and the achievement's one row over them
