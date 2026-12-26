@@ -256,6 +256,7 @@ function navLayer() {                                      // the top layer: the
   const mn = $('m-minis'); if (mn && !mn.hidden) return mn;   // then Leave Minis? (kids.js), over any card it was asked from
   const rm = $('m-remove'); if (rm && !rm.hidden) return rm;   // Remove {0}? (src/ui-players.js), over Who's Playing?
   const pz = $('m-pause'); if (pz && !pz.hidden) return pz;
+  if (ptUp) return $('m-tac');                             // Tactics on it, over the penalty card too (src/ui-coach-tactics.js)
   for (const m of document.querySelectorAll('.modal')) if (!m.hidden) return m;
   for (const s of document.querySelectorAll('.screen')) if (!s.hidden) return s;
   return null;
