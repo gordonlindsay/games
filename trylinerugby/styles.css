@@ -3448,7 +3448,7 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
 }
 @media (orientation:landscape) and (max-width:700px){
   .cm-close.hy-list{padding-inline:5px}
-  .cm-close .cb-desk{grid-template-columns:minmax(0,1.12fr) minmax(0,.9fr) minmax(0,1.13fr) minmax(0,1fr) minmax(0,1.25fr)}
+  .cm-close .cb-desk{grid-template-columns:minmax(0,1.1fr) minmax(0,.86fr) minmax(0,1.3fr) minmax(0,.95fr) minmax(0,1.19fr)}
   .cm-close .hk-target.cb-tile{grid-template-columns:auto auto minmax(0,1fr);padding:3px 6px}   /* no arrow to keep clear of */
   .cm-close .cb-tile::after{display:none}
   .cm-close .cb-tile .lbl{margin-right:0;letter-spacing:.02em}
