@@ -454,7 +454,7 @@ const maxGap = (a, b) => Math.max(...KEYS.map(k => Math.abs(a[k] - b[k])));
     const C = T.club, calls = st.calls; st.calls = 0; C.job = null; U.set(null); C.mode = true;   // Full Auto: no penalty stops to answer
     const j = C.start({ union:'ENG', county:'SUR', seed:31, id:C.offersAt(C.floorFor({ union:'ENG', county:'SUR' }), 31)[0] });
     for (let s = 1; s <= 2; s++) { for (let g = 0; j.stage === 'tests' && g < 60; g++) U.sim(); j.board.strikes = 0; if (s === 2) j.uw = 200; C.advance(); if (s === 1) C.newSeason(); }
-    const linked = C.callTake() && C.linked(), t = { nation:[0, 0], club:[0, 0] }, wrong = []; let halves = 0, games = 0;
+    j.offered = true; const linked = C.callTake() && C.linked(), t = { nation:[0, 0], club:[0, 0] }, wrong = []; let halves = 0, games = 0;
     const again = () => { X.save(); U.talkShut(); const s = memory['tryline.v1']; U.set(null); C.job = null; X.restore(JSON.parse(s)); U.liveLoad(); C.liveLoad(); };
     for (let g = 0; g < 90; g++) {
       const nx = C.next(); if (!nx) break;

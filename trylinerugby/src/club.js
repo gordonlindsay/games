@@ -627,6 +627,7 @@ function cleanClub(c) {
       job.offers = got.length === want.length ? got : want;
       job.report = { year:Math.max(1, job.year - 1), retired:[], academy:[] };
     }
+    clubUwClean(job);                                  // Union Watch and the Call by the rule as it is now (src/club-call.js)
     clubMarketClean(job, c); clubMidOpen(job);         // what the transfer window has seen done (Club 5; none in a save before it)
     const L = stage === 'tests' || stage === 'done' ? hcLeftClean(c.leftCard, job) : null; if (L) job.leftCard = L;   // a game finished without you, its card not seen yet (src/coach.js)
     return job;

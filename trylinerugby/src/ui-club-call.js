@@ -18,13 +18,15 @@ let ccAt = -Infinity, ccPick = null;
 /* Team, with a club: its game, or the nation's step where it comes first. */
 function clubNextGo() {
   if (clubNationDue()) {
-    hcClubMode = false;                                // the national job's screens (hcJob)
+    hcClubMode = false; hkNatHub = true;               // the national job's screens (hcJob), and its page the first of the three: the bar says whose match this is
     const hc = headCoach;
     if (hc.stage === 'squad') hcSquadOpen('pick'); else if (hc.stage === 'tests') hcSheetOpen(); else hcHubOpen();   // a window's end or the close season: the nation's own screen
     return;
   }
   if (clubJob.stage !== 'tests') { clubHubOpen(); return; }   // sacked, or the season over: what the club's page shows
-  hcClubMode = true; hcSheetOpen();                    // from the nation's page too
+  hcClubMode = true; hkNatHub = false;                 // from the nation's page too: the club's from here (the reviewer of 1.16: its squad stood under a Nation tab)
+  if (clubAskOpen()) return;                           // a dilemma waiting comes first, whichever page this was opened from: from the nation's it went by unseen (the same)
+  hcSheetOpen();
 }
 /* At the club's season's end with both jobs: is the nation's summer still to come before the close season? Its Squad Day is what Continue
    brings (the review of Club 3: the button said Close Season). */
