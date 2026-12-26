@@ -12495,7 +12495,7 @@ let practice = null;
    Since 1.12 it goes up by one with every change that goes live, so whoever is testing can say which copy they have (the owner, 26 Dec 2026:
    "Version number is ok"; tools/version.mjs holds a pull request to it). The app's store version (app/package.json, 1.0.0) is the app's, and
    apart from this. */
-const GAME_VERSION = '1.13';
+const GAME_VERSION = '1.14';
 
 /* =========================================================
    Data
@@ -14453,7 +14453,7 @@ function ratingsBoot() {
    RESULTS='{"on":false}' (tools/harness.mjs) is the game without any of it; RESULTS='{"table":{...},"now":"2026-11-17"}' loads a table
    and a fixed UK date for the tools, as T.real.set(table, now) does.
    ========================================================= */
-const RESULTS = { on:true, days:30, late:7 };   // days: how long after the match the result line stays on My Team's box (then the box is as it was until the next); late: how long after the club's next game, with that one's result still not in
+const RESULTS = { on:true, days:30, late:7, read:10 };   // days: how long after the match the result line stays on My Team's box (then the box is as it was until the next); late: how long after the club's next game, with that one's result still not in; read: how long after the job read a league its places stand, where no next game is known
 // RESULTS_TUNE
 const RESULTS_SITE = 'https://gordonlindsay.github.io/games/trylinerugby/';   // the game's own site: where the app asks for the file (the web asks the page's own folder)
 const RESULTS_KEPT = 'tryline.results';            // the app's last good file (it has no service worker); never part of the save
@@ -14523,6 +14523,7 @@ function resultsEntry(e, kind, day) {
   if (has('next') && (!realIso(e.next) || e.next <= e.date || (e.why !== 'none' && e.until >= e.next))) return null;   // a window ends before the next fixture (none: no room, and no boost)
   Object.assign(out, { boost:e.boost, from:e.from, until:e.until });
   if (has('next')) out.next = e.next;
+  if (has('read')) { if (!out.league || !realIso(e.read) || e.read < e.date || e.read > day) return null; out.read = e.read; }   // the day its league line is right as of
   return out;
 }
 /* The whole file, or null: then the copy held stands. held: the table in use, whose generated a newer file must not be older than. */
@@ -14558,15 +14559,26 @@ function realEntry(t) {
   if (isNation(t)) return cat === 'minis' ? null : realNow[cat === 'women' ? 'women' : 'men'][t.id] || null;
   return cat === 'men' ? realNow.clubs[t.id] || null : null;
 }
-/* The club's or the country's news, for My Team's box: its result whatever category the player is on (a Minis player's club played
-   too), while it is fresh (RESULTS.days after the match). cat: the category a nation is read in (women for the women's Tests).
-   (26 Dec 2026, the owner: "They are not accurate nor current") And never once its next game is a week gone with nothing newer in the file (RESULTS.late):
-   the weekly job had not got through since 8 December, and the menu still said 2nd, 28 Pts and Won 40-12 on the 26th. Then the box is as it is with no
-   result: last season's place and your own last game. */
+/* What the menu may still say of a club (26 Dec 2026, the owner, of 2nd, 28 Pts and Won 40-12 three weeks on, the weekly job stopped since the 8th:
+   "They are not accurate nor current"). Three things, each with its own age:
+   - its place and points stand until a week after its next game (RESULTS.late), at most RESULTS.days after the job read its league (realRead: the
+     entry's own read, else the day the file was made); where no next game is known, or it had gone by when the league was read, RESULTS.read after it;
+   - its last result as long as its place does, and never past RESULTS.days after the match, or a week after a next game that nothing newer came in for:
+     a game was played since, whatever the league line says;
+   - the league it plays in this season, all season: 146 of the 460 clubs have moved since the last.
+   Then the box is as it is with no result: last season's place, for a club still in that league, and your own last game. */
+const realRead = e => e.read || londonDate(Date.parse(realNow.generated));
+const realUntil = e => { const read = realRead(e), most = realAdd(read, RESULTS.days), due = e.next && e.next >= read ? realAdd(e.next, RESULTS.late) : realAdd(read, RESULTS.read); return due < most ? due : most; };
+const realClub = t => (RESULTS.on && realNow && realBuiltIn(t) && !isNation(t) && realNow.clubs[t.id]) || null;
+function realPlace(t) { const e = realClub(t); return e && e.league && realToday() <= realUntil(e) ? e : null; }
+function realLeague(t) { const e = realClub(t), y = realNow && /^(\d{4})-/.exec(realNow.season || ''); return e && e.league && y && realToday() < `${+y[1] + 1}-07-01` ? e.league : ''; }
+const realMoved = t => { const l = realLeague(t); return !!l && l !== String(t.league || '').replace(/^English /, ''); };   // the pages call the English Championship and Premiership by one word
+/* The club's or the country's last result, for My Team's box, whatever category the player is on (a Minis player's club played too), while it is the
+   latest there is (above). cat: the category a nation is read in (women for the women's Tests). */
 function realNews(t, cat) {
   if (!RESULTS.on || !realNow || !realBuiltIn(t)) return null;
   const e = isNation(t) ? realNow[cat === 'women' ? 'women' : 'men'][t.id] : realNow.clubs[t.id], today = realToday();
-  return e && today <= realAdd(e.date, RESULTS.days) && !(e.next && today > realAdd(e.next, RESULTS.late)) ? e : null;
+  return e && today <= realAdd(e.date, RESULTS.days) && !(e.next && today > realAdd(e.next, RESULTS.late)) && (isNation(t) || today <= realUntil(e)) ? e : null;
 }
 const realOpen = (e, today = realToday()) => !!e && !!e.boost && e.from <= today && today <= e.until;
 /* The week's Form for a side: its boost while the window is open, else 0. Nobody has one at the Kids level. */
@@ -41554,10 +41566,10 @@ const FORM_LETTER = { W:K_('W##won'), D:K_('D##drawn'), L:K_('L##lost') };   // 
    v Old Alleynians), then its date with this week's Form beside it; Home or Away and the Form's last day in its title and read out. The
    Form shows only where the player's matches would have it: the club's Men side, never at the Kids level. Your Games then heads the
    games played in the game, so the club's real record and yours are never read as one. No result: the box exactly as it was. */
-function myReal(c, e) {
+function myReal(c, e, place = e) {             // place: its place this season, which can stand when no result does (src/results.js): Your Games then heads your own all the same
   const box = $('my-real'), cat = settings.cat || 'men', d = e && cat === 'men' ? realDelta(c) : 0;
-  $('my-box').classList.toggle('real', !!e);
-  box.hidden = $('my-sub').hidden = !e;
+  $('my-box').classList.toggle('real', !!(e || place));
+  $('my-sub').hidden = !(e || place); box.hidden = !e;
   if (!e) { box.innerHTML = ''; box.title = ''; return; }
   const o = e.res, opp = realOpp(e), until = f => T_('{0} until {1}', f, realDay(e.until)), where = e.ha === 'h' ? T_('Home##match') : e.ha === 'a' ? T_('Away##match') : T_('Neutral##match');
   box.innerHTML = `<span aria-hidden="true" class="rr-shown"><b class="rr-line"><span class="rr-out ${o.toLowerCase()}">${T_(REAL_WORD[o])}</span> ${esc(realScore(e))} <span class="rr-v">${T_('v##versus')}</span> ${esc(opp)}</b>`
@@ -41603,10 +41615,11 @@ function myHome() {
   if (typeof profileHomePic === 'function') profileHomePic(c);   // your player in My Team's kit in the shirt's place, once there is a look and the art is in (src/profile.js)
   $('my-name').textContent = listName(c);
   $('my-stars').innerHTML = ratedStars(c);
-  const re = realNews(c, 'men');   // the club's result and this season's place from results.json while the result is fresh; last season's line otherwise
-  $('my-league').innerHTML = re && re.league ? `<span>${esc(re.league)}</span><span class="sep"> · </span><span>${esc(ordinal(re.pos))}${re.pts != null ? `<span class="pts">${esc(' · ' + T_('{0} Pts', re.pts))}</span>` : ''}</span>`
+  const re = realNews(c, 'men'), rp = realPlace(c), moved = realMoved(c);   // the club's last result and its place this season from results.json, each while it stands (src/results.js); last season's line otherwise, its place left out for a club in another league now
+  $('my-league').innerHTML = rp ? `<span>${esc(rp.league)}</span><span class="sep"> · </span><span>${esc(ordinal(rp.pos))}${rp.pts != null ? `<span class="pts">${esc(' · ' + T_('{0} Pts', rp.pts))}</span>` : ''}</span>`
+    : moved ? `<span>${esc(realLeague(c))}</span>`
     : c.league ? `<span>${esc(c.custom ? c.league : T_(c.league))}</span><span class="sep"> · </span><span>${esc(T_('{0} Last Season', ordinal(c.place)))}</span>` : '';   // myLeagueLine, the league over its place
-  myReal(c, re);
+  myReal(c, re, rp);
   myLast(re ? null : f);
   $('my-rec').innerHTML = [[T_('Played##matches'), played(f)], [T_('Won##matches'), f.w], [T_('Drawn##matches'), f.d], [T_('Lost##matches'), f.l]].map(([w, v]) => `<div><dt>${w}</dt><dd>${v}</dd></div>`).join('');
   const last = f.last.split('');
@@ -41620,7 +41633,7 @@ function myHome() {
   /* Team and Settings' Team tab: My Team's row, the shirt, the name and the league with its place (this season's while a result is fresh),
      and Change, which opens My Profile (src/profile.js), whose own Change is My Team's picker. */
   $('ts-shirt').innerHTML = jersey(c); $('ts-shirt').hidden = false; $('ts-name').textContent = listName(c);
-  $('ts-league').textContent = re && re.league ? re.league + ' · ' + ordinal(re.pos) : c.league ? (c.custom ? c.league : T_(c.league)) + ' · ' + T_('{0} Last Season', ordinal(c.place)) : '';
+  $('ts-league').textContent = rp ? rp.league + ' · ' + ordinal(rp.pos) : moved ? realLeague(c) : c.league ? (c.custom ? c.league : T_(c.league)) + ' · ' + T_('{0} Last Season', ordinal(c.place)) : '';
   homeSay($('b-my'), 'Label', T_('Change My Profile: {0}, {1}', listName(c), listName(n)));
   homeFit();
 }
@@ -42288,7 +42301,7 @@ function pickPanel(s) {
   let card;
   if (!real) card = `<button class="team pk-pick pk-make" data-act="pick" data-make="${t.act}"><span class="plus${t.act === 'import' ? ' link' : ''}" aria-hidden="true">${t.act === 'import' ? '' : '+'}</span><span class="tname">${esc(T_(t.name))}</span></button>`;
   else {
-    const stars = teamTraitNames(t), re = t.league ? realNews(t, 'men') : null, line = re && re.league ? re.league : pickHomeLine(t, cat), rc = realCard(t, cat);   // a club's league this season from results.json while its result is fresh: clubs have moved
+    const stars = teamTraitNames(t), line = (t.league && realLeague(t)) || pickHomeLine(t, cat), rc = realCard(t, cat);   // a club's league this season from results.json, all season: clubs have moved
     card = `<button class="team pk-pick" data-act="pick"${t.legend ? ' data-legend="1"' : pickPaid(t) ? ' data-teams="1"' : ''} aria-pressed="${st.set}">${jerseyRated(t, 'big')}<span class="tid"><span class="tname">${esc(listName(t))}</span><span class="pk-rate">${ratedStars(t)}${pickTag(s, t)}${realChip(rc.d)}</span>${line ? `<span class="pk-league${line === T_(g.name) && !rc.d ? ' dup' : ''}">${rc.d ? realChip(rc.d, ' pk-lf') + `<span class="pk-lt">${esc(line)}</span>` : esc(line)}</span>` : rc.d ? `<span class="pk-league pk-lfo">${realChip(rc.d, ' pk-lf')}</span>` : ''}${stars.length ? `<span class="tstars" aria-label="${T_('Star Traits: {0}', esc(stars.join(', ')))}" data-names="${esc(stars.join('|'))}">${pickTraitsHtml(stars)}</span>` : ''}</span></button>`
       + `<span class="pk-stats">${ABILITIES.map(([k, l]) => { const a = abilityOf(t, k), b = rc.d ? abilityOf(rc.side, k) : a, dv = Math.round((b - a)*10)/10, pip = v => langNum(Math.round(v*10)/10);   // the real change, to a tenth: +1.5 is +1 on one ability and +0.5 on the next (realSide)
           if (!dv) return `<span class="pk-st"><span class="lbl">${T_(l)}</span><span class="pk-bar" role="img" aria-label="${T_('{0} {1} of 5', T_(l), langNum(Math.round(a*100)/100))}"><i style="--v:${(a/5).toFixed(2)}"></i></span></span>`;   // a part point (Counties 5's 41 and 42: PART_SUM) shown and said as it is, Pace 1.75 of 5
@@ -42842,7 +42855,7 @@ document.addEventListener('keydown', e => {
 DEFAULT_FOCUS['m-filter'] = () => flFirst() || $('fl-close');   // a controller's first press: the side's own mark
 
 /* ---------- input: touch and the mouse, the keyboard, a controller ---------- */
-let pickSwiped = -Infinity, pickSwiper = null, pickHold = null;   // when the last swipe or long press was read or let go; the press that swiped, while it is down
+let pickSwiped = -Infinity, pickSwiper = null; const pickHolds = new Map();   // when the last swipe or long press was read or let go; the press that swiped, while it is down; every press on a card or its buttons, by its finger (2 Players: both at once)
 const pickHit = e => {                                       // the control a tap or a press is on: anywhere on a card bar Edit is its team (the shirt, the name, the bars)
   const t = e.target && e.target.closest ? e.target : null; if (!t) return null;
   const b = t.closest('[data-act]'); if (b) return b;
@@ -42888,27 +42901,29 @@ $('t-skip').addEventListener('click', () => profileSkip());
 /* A swipe across a card: left for the next team, right for the one before; down it for the next group (the owner: "Swipe down for drill
    down", "Next Group Down"), the card coming in from above with the finger, up it for the one before. A long press on Previous or Next jumps
    a country. */
+const pickHoldDrop = id => { const h = pickHolds.get(id); if (h && h.timer) clearTimeout(h.timer); pickHolds.delete(id); return h; };   // each finger's own: one pressed while another held Next left that one's timer running, and it jumped a country after a tap (26 Dec 2026)
 $('t-sides').addEventListener('pointerdown', e => {
   pickSwiped = -Infinity; pickSwiper = null;                // a new press is its own: a team swiped to and tapped at once is set (26 Dec 2026: within 400ms of the swipe the tap was lost)
   const b = pickHit(e), at = b && pickAt(b);
+  pickHoldDrop(e.pointerId);
   if (!at) return;
-  if (at.act === 'pick') pickHold = { id:e.pointerId, s:at.s, x:e.clientX, y:e.clientY, swipe:true };
+  if (at.act === 'pick') pickHolds.set(e.pointerId, { id:e.pointerId, s:at.s, x:e.clientX, y:e.clientY, swipe:true });
   else if (at.act === 'prev' || at.act === 'next') {
     const d = at.act === 'next' ? 1 : -1;
-    const h = pickHold = { id:e.pointerId, s:at.s, fired:false, timer:0 };
+    const h = { id:e.pointerId, s:at.s, fired:false, timer:0 }; pickHolds.set(e.pointerId, h);
     if (PICK_CHEV[b.dataset.act]) Object.assign(h, { x:e.clientX, y:e.clientY, swipe:true });   // a card's chevron is the card's edge: a swipe from it is the card's (a tap and a long press stay Previous's and Next's)
     h.timer = setTimeout(() => { h.fired = true; h.timer = 0; pickSwiped = performance.now(); pickCountry(at.s, d); }, PICK.hold);
   }
 });
 $('t-sides').addEventListener('pointermove', e => {
-  const h = pickHold; if (!h || h.id !== e.pointerId || !h.swipe || h.fired) return;
+  const h = pickHolds.get(e.pointerId); if (!h || !h.swipe || h.fired) return;
   const dx = e.clientX - h.x, dy = e.clientY - h.y, ax = Math.abs(dx), ay = Math.abs(dy);
   const scr = $('s-teams'), scrolls = scr.scrollHeight > scr.clientHeight + 1;
-  const done = () => { pickHold = null; pickSwiper = h.id; pickSwiped = performance.now(); if (h.timer) { clearTimeout(h.timer); h.timer = 0; } };   // a swipe from a chevron: no long press after it
+  const done = () => { pickHoldDrop(h.id); pickSwiper = h.id; pickSwiped = performance.now(); };   // a swipe from a chevron: no long press after it
   if (ax >= PICK.swipe && ax > ay*PICK.ratio) { done(); pickStep(h.s, dx < 0 ? 1 : -1); }
   else if (!scrolls && ay >= PICK.swipe && ay > ax*PICK.ratio) { done(); pickGroupStep(h.s, dy > 0 ? 1 : -1, dy > 0 ? 'up' : 'down'); }
 });
-const pickLetGo = e => { const h = pickHold; if (h && h.id === e.pointerId) { if (h.timer) clearTimeout(h.timer); if (h.fired) pickSwiped = performance.now(); pickHold = null; } else if (pickSwiper === e.pointerId && e.type !== 'pointerleave') { pickSwiper = null; pickSwiped = performance.now(); } };   // a long press let go: the click it ends with is not a step as well
+const pickLetGo = e => { const h = pickHoldDrop(e.pointerId); if (h) { if (h.fired) pickSwiped = performance.now(); } else if (pickSwiper === e.pointerId && e.type !== 'pointerleave') { pickSwiper = null; pickSwiped = performance.now(); } };   // a long press let go: the click it ends with is not a step as well
 for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) $('t-sides').addEventListener(ev, pickLetGo);
 /* The keyboard, one player (2 Players' halves come through navKey): the arrows act on the side the focus is in (or the active side when
    nothing is focused), Page Up and Page Down jump a country; a letter or a digit opens the Filter with it typed, for the side the focus
@@ -54928,7 +54943,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     dropZone, metresMade, projectHold, holdSteps, holdLead, kickLabel, rushersOf, rushAt, blockedBy, startDropCut, applyDrop, stopSpot, stageDrop, cpuDrop, cpuDropStrike, cpuDropOffer, kickBall, kickScene, arrowShow },
   sidesOf:{ teamSide, sidesMeet, MIXED_THROUGH, careerNewOpen, careerNewGo, careerLookSet, careerLookOpen, careerLook, CAREER_LOOK, CAREER_BUILDS, CAREER_STYLE_NAMES, CAREER_HAIR_NAMES, CAREER_STYLE_ORDER, CAREER_HAIR_ORDER, lookTab:() => lookTab, navTabStep, renderCareerEnd, draft:() => careerDraft, teamList:() => teamList, quickPick:() => quickPick, artPreview, deleteTeam:() => $('bd-del').click(), saveBuilder:() => $('bd-save').click() },
   ratings:{ BUNDLED:RATINGS_BUNDLED, CLUB_RATED, starsOfOverall, starsOf, starsWords, starsHtml, TEAM_LEVELS, teamLevelOf, teamBudget, abilitiesFor, sumOfOverall, sumOfRated, PART_SUM, clean:ratingsClean, sync:ratingsSync, fetch:ratingsFetch, boot:ratingsBoot, line:ratingsLine, now:() => ratingsNow, waiting:() => ratingsWaiting, reset:() => { ratingsNow = RATINGS_BUNDLED; ratingsWaiting = null; } },
-  real:{ RESULTS, SITE:RESULTS_SITE, KEPT:RESULTS_KEPT, clean:resultsClean, entry:realEntry, news:realNews, delta:realDelta, side:realSide, base:realBase, open:realOpen, today:realToday, london:londonDate, day:realDay, add:realAdd, form:realForm, said:realFormSaid, line:realLine, opp:realOpp,
+  real:{ RESULTS, SITE:RESULTS_SITE, KEPT:RESULTS_KEPT, clean:resultsClean, entry:realEntry, news:realNews, place:realPlace, league:realLeague, moved:realMoved, until:realUntil, delta:realDelta, side:realSide, base:realBase, open:realOpen, today:realToday, london:londonDate, day:realDay, add:realAdd, form:realForm, said:realFormSaid, line:realLine, opp:realOpp,
     sync:resultsSync, fetch:resultsFetch, boot:resultsBoot, now:() => realNow, waiting:() => realWaiting, set:(table, now) => { RESULTS.now = now || null; realWaiting = null; realNow = table == null ? null : resultsClean(table, realClock(), null); return realNow; } },
   names:{ LIST:NAME_LIST, ROT:NAME_ROT, ALLOW:NAME_ALLOW, SAY:NAME_SAY, SIZE:SQUAD_SIZE, ROLES:SQUAD_ROLES, ok:nameOk, words:nameWords, text:nameText, entry:squadEntry, clean:squadClean, count:squadCount, name:squadName, kick:() => nameKick, champSide, open:squadOpen, go:squadGo, close:squadClose, at:() => squadAt, keep:squadKeep, builderOk:builderNamesOk, careerGo:careerNewGo, autoCode, setKick:p => { nameKick = p; } },   // Name Your Squad and the name check (src/names.js)
   yourTeam:{ teamList:() => teamList, IMPORT_POOL, poolTeams, openBuilder, finishBuilder:() => $('bd-save').click(), delTeam:() => $('bd-del').click(), commitImport:importCommit, importUi:() => importUi, careerDraft:() => careerDraft },
