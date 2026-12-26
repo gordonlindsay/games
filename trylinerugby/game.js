@@ -23605,7 +23605,7 @@ const HC_LAYERS = ['play', 'watch', 'instant'];        // the team sheet's three
 const HC_SKIP_TO = ['test', 'window', 'year', 1, 2, 3, 4, 5];
 const HC_STOPS = { world:K_('World Cup Squad Day'), star:K_('A Special Skill Earned'), captain:K_('Captain Retiring'), target:K_('Target Missed Twice'), youth:K_('A 3-Star Youngster') };
 const HC_STOP_LINES = { world:K_('Stopped for the World Cup Squad Day'), star:K_('{0} has earned a special skill'), captain:K_('Your captain, {0}, has retired'),
-  target:K_('Target missed twice running'), locked:K_('The Full Game is needed to go on'), youth:K_('{0} joins the Under-20s with three stars') };
+  target:K_('Target missed twice running'), targets:K_('Target missed {0} times running'), locked:K_('The Full Game is needed to go on'), youth:K_('{0} joins the Under-20s with three stars') };
 const HC_U20_GAMES = 5;                                // the Under-20s' season (Stage 6a): five games, one line
 /* Stage 3: the half-time talk's three choices and the full-time words (Nothing is not a button: Next says nothing). */
 const HC_HALF = { keep:K_('Keep Going'), lift:K_('Lift It'), demand:K_('Not Good Enough') };
@@ -24776,7 +24776,8 @@ function hcSkip(to, stops) {
   // review of PR 74, 21 Dec 2026: a man who joined during the skip and earned one later never stopped it), so joining with one does not stop it
   const stars = new Map(hc.pool.map(m => [m.id, hcStarIds(m).length]));
   const out = { to, from:{ year:hc.year, win:hc.win }, at:null, stop:null, stops:[], tests:0, w:0, d:0, l:0, windows:[], trophies:[], debuts:[], retired:[], promoted:[], released:[], risers:[], ms:0 };
-  const stopAt = (id, name) => { out.stops.push({ id, line:name == null ? pressLine(HC_STOP_LINES[id]) : pressLine(HC_STOP_LINES[id], name) }); out.stop = out.stops[0]; };
+  const stopAt = (id, name, say = HC_STOP_LINES[id]) => { out.stops.push({ id, line:name == null ? pressLine(say) : pressLine(say, name) }); out.stop = out.stops[0]; };
+  const missAt = n => (n > 2 ? stopAt('target', n, HC_STOP_LINES.targets) : stopAt('target'));   // three running said "twice" (played through, 25 Dec 2026)
   // N years from the close season: it is a year's end already, as a Squad Day is a year's start, so the new year it opens is not one of
   // them (the review, 21 Dec 2026: 1 Year from there played no Test, stopping at the next Squad Day; End of Year from there plays the year)
   const fromClose = hc.stage === 'close';
@@ -24796,6 +24797,7 @@ function hcSkip(to, stops) {
         if (!card) { stopAt('locked'); break; }
         const res = card.res > 0 ? 'w' : card.res < 0 ? 'l' : 'd';
         out.tests++; out[res]++; mine[res]++;
+        out.one = out.tests === 1 ? { opp:card.sides[1], us:card.us, them:card.them, res:card.res } : null;   // a skip of one Test tells its score
         if (to === 'test' && hc.stage !== 'done') { steps++; break; }   // a Test that ends its window goes on to the window's end, to be counted there
       } else if (hc.stage === 'done') {
         // the window's end: in the summary when this skip played Tests in it, with those Tests, and only then (the Codex review of PR 74,
@@ -24812,7 +24814,7 @@ function hcSkip(to, stops) {
         }
         mine = { w:0, d:0, l:0 };
         if ((to === 'window' || to === 'test') && steps) {   // stopped on its last screen, and for a target missed twice running if it was
-          if (on.target && played && miss >= 2) stopAt('target');
+          if (on.target && played && miss >= 2) missAt(miss);
           break;
         }
         if (!hcAdvance()) { stopAt('locked'); break; }
@@ -24827,14 +24829,14 @@ function hcSkip(to, stops) {
           for (const m of hc.pool) stars.set(m.id, Math.max(stars.get(m.id), hcStarIds(m).length));
           // every stop that comes here, each told (the review, 21 Dec 2026: a target or the captain stopping it hid a special skill earned
           // the same close season, as the count above has moved past it and the next skip counts from there)
-          if (targetStop) stopAt('target');
+          if (targetStop) missAt(miss);
           if (on.captain && capGone != null) stopAt('captain', capGone);
           if (on.star && starMan) stopAt('star', hcName(starMan));
           if (on.youth && kid) stopAt('youth', hcName(kid));
           eyes.year();
           if (out.stop) break;
           if (to === 'year') { steps++; break; }
-        } else if (targetStop) { stopAt('target'); break; }
+        } else if (targetStop) { missAt(miss); break; }
       } else if (hc.stage === 'close') {
         if (to === 'year' && steps) break;
         // Stage 6a: Pick For Me's promotions, unless you picked on the close season's screen; who they were for the summary
@@ -25370,13 +25372,15 @@ function hcWatchRating(d) {
    ========================================================= */
 const HC_LIVE = {
   ko:[K_('{0} gets it under way.'), K_('{0} kicks off, high and deep.'), K_('Up it goes from {0}.')],
-  carry:[K_('{0} takes it into contact.'), K_('{0} carries hard.'), K_('{0} has the ball and runs straight.')],
+  carry:[K_('{0} takes it into contact.'), K_('{0} carries hard.'), K_('{0} has the ball and runs straight.'), K_('{0} tests the line.'), K_('{0} is brought down.'), K_('{0} runs at them and is held.')],   // the commonest: twice as many ways to say it
+  tap:[K_('{0} taps and goes!'), K_('Quick tap from {0}!'), K_('{0} takes it quickly.')],
   good:[K_('{0} makes good ground.'), K_('{0} is pushing forward.'), K_('{0} drives on, and on.')],
   back:[K_('{0} is stopped dead.'), K_('{0} gets nowhere.'), K_('Big hit on {0}. Nothing gained.')],
   break:[K_('{0} breaks the line!'), K_('{0} is through a gap!'), K_('{0} is away!')],
   error:[K_('{0} knocks it on.'), K_('{0} drops it.'), K_('The ball spills from {0}.')],
   turnover:[K_('{0} steals the ball!'), K_('{0} wins it back!'), K_('Turnover! {0} has it.')],
   kick:[K_('{0} kicks for territory.'), K_('{0} puts boot to ball.'), K_('{0} sends it up the field.')],
+  touch:[K_('{0} finds touch.'), K_('{0} kicks it into touch.'), K_('{0} puts it into touch.')],
   penalty:[K_('Penalty to {0}.'), K_('The whistle goes. Penalty, {0}.'), K_('A penalty, and it goes to {0}.')],
   try:[K_('{0} scores!'), K_('{0} is over the line!'), K_('{0} gets it down!')],
   over:[K_('{0} knocks it over.'), K_('{0} makes no mistake with the kick.'), K_('Straight between the posts from {0}.')],
@@ -25401,8 +25405,7 @@ const HC_LIVE_AT = { good:8, back:0, first:8, plan:10, planMom:0.15, field:64, s
 function hcLiveKind(e) {
   if (!e) return null;
   if (e.k === 'tackle') return (e.m || 0) >= HC_LIVE_AT.good ? 'good' : (e.m || 0) <= HC_LIVE_AT.back ? 'back' : 'carry';
-  if (e.k === 'tap') return 'carry';
-  if (e.k === 'touch' || e.k === 'out') return 'kick';
+  if (e.k === 'out') return 'touch';                     // ahead at the hooter: kicked out, never "kicks for territory"
   if (e.k === 'conv' || e.k === 'goal') return 'over';
   if (e.k === 'miss') return 'wide';
   return HC_LIVE[e.k] ? e.k : null;
@@ -25418,7 +25421,7 @@ function hcLiveTire(men, kids) {
 /* Which end the last few phases were at: above 0 theirs, below it ours. */
 function hcLiveEnd(events, at) {
   let n = 0, sum = 0;
-  for (let i = at - 1; i >= 0 && n < HC_LIVE_AT.near; i--) if (HC_LIVE[events[i].k] && !['ko', 'try', 'over', 'wide'].includes(events[i].k) || events[i].k === 'tackle') { n++; sum += Math.sign(events[i].x - 50); }
+  for (let i = at - 1; i >= 0 && n < HC_LIVE_AT.near; i--) if (HC_LIVE[events[i].k] && !['ko', 'try', 'over', 'wide', 'tap', 'touch'].includes(events[i].k) || events[i].k === 'tackle') { n++; sum += Math.sign(events[i].x - 50); }
   return sum;
 }
 /* The hints that are true now, each { key, id, to, n? }: key its own (a battle and which way), id and to its words in HC_HINTS, n the shirt it
@@ -28585,7 +28588,7 @@ const LOCKER_FEATS = [
   { id:'drop',     name:K_('Drop Goal'),     line:K_('Score a drop goal.'),              unlock:['ball:pink', 'boots:pink'] },
   { id:'fire',     name:K_('On Fire Twice'), line:K_('Go On Fire twice in a match.'),    unlock:['boots:neon', 'ball:neon'] },
   { id:'champ',    name:K_('Champions'),     line:K_('Win a Championship.'),             unlock:['boots:silver', 'ball:gold'] },
-  { id:'star',     name:K_('Star Pupil'),    line:K_('Get 3 stars in a mini game.'),     unlock:['boots:purple', 'ball:stripes'] },
+  { id:'star',     name:K_('Star Pupil'),    line:K_('Get 3 stars in a Skill Game.'),     unlock:['boots:purple', 'ball:stripes'] },
   { id:'silver',   name:K_('Silverware'),    line:K_('Win a cup or a crown.'),           unlock:['ball:silver', 'boots:gold'] },
   { id:'callup',   name:K_('Call-Up'),       line:K_('Get called up.'),                  unlock:['boots:rainbow', 'ball:rainbow'] },
 ];
@@ -31467,7 +31470,7 @@ function drawMeter(g, g0, tf) {
 function drawWindChip(g, cam, g0) {
   const { H } = g0, W = g.W, x = 16, y = 0.07*H + 6, r = 22, cx = x + r, cy = y + r, calm = W.mph < KICK.wind.calm;
   // A compact dark backplate keeps the wind legible on bright sky or seats.
-  if (dayCurrent() && !M.two && !M.kids) {
+  if (practice || dayCurrent() && !M.two && !M.kids) {   // a skill game is always under a bright sky
     ctx.fillStyle = 'rgba(5,20,28,.86)'; rrect(x-2,y-1,116,r*2+2,5);ctx.fill();
     ctx.fillStyle = '#ffce47'; ctx.fillRect(x-2,y+5,2,r*2-10);
   }
@@ -41936,11 +41939,11 @@ function flAz(L, n, sorted = true) {
   for (const gi of gis) L[gi].teams.forEach((t, i) => { const k = pickKey(t); if (t.act || (clubs && isNation(t)) || seen.has(k)) return; seen.add(k); out.push({ t, gi, i }); });
   return sorted ? out.sort((a, b) => flAzName(a.t).localeCompare(flAzName(b.t), 'en-GB')) : out;
 }
-const flCount = (L, n) => (FL.top ? flAz(L, n, false).length : n.kids ? n.kids.length : L[n.gi].teams.length);   // at the top, a count of clubs
+const flCount = (L, n) => (FL.top ? flAz(L, n, false).length : n.kids ? n.kids.length : L[n.gi].teams.filter(t => !t.act).length);   // at the top, a count of clubs. Create Team and Add Your Team are not sides
 function flRowHtml(L, c, n, i, on) {
   const k = flCount(L, n), w = FL_NOUN[FL.top ? (pickFindWord() === 'Clubs' ? 'club' : 'team') : n.kids ? n.kids[0].kind : 'team'](k);
   const nm = n.kind === 'area' && n.name === PICK_HEMI[n.hemi] ? pickHemiHtml(n.hemi) : esc(T_(n.name));   // an area: Northern Hemi where the column is narrow (styles.css); its label, the full name
-  const num = FL.top && !k ? '' : `<span class="fl-n" aria-hidden="true">${langNum(k)}</span>`;   // at the top, no 0 beside My Clubs before a team is made
+  const num = !k ? '' : `<span class="fl-n" aria-hidden="true">${langNum(k)}</span>`;   // no 0 beside My Clubs or Made Teams before a team is made
   return `<button class="fl-r" data-col="${c}" data-i="${i}"${on ? ' aria-current="true"' : ''} tabindex="${on ? 0 : -1}" aria-label="${esc(T_(n.name))}, ${w}"><b>${nm}</b>${num}</button>`;
 }
 function flTeamHtml(s, t, attrs, path) {                    // a team's row: its shirt, its name (and where it lives, in the matches), My Team where the card says it, its stars
@@ -44338,7 +44341,7 @@ function importRender() {
   const c = pre && u.data.club, sides = pre ? importSides(u.data, u.level) : [], n = sides.length;
   $('im-title').textContent = mine ? u.club.name : web ? T_('Works in the Try Line App') : pre ? (c ? importShort(c.name) : T_('My League')) : T_('Paste Your Link');
   $('im-mine').hidden = !mine; $('im-row').hidden = mine;
-  $('im-back').textContent = u.from === 'home' ? T_('Back to Menu') : T_('Back to Teams');
+  $('im-back').textContent = u.from === 'home' ? T_('Back to Team') : T_('Back to Teams');
   $('im-line').hidden = !web;
   $('im-field').hidden = web || pre || mine;
   $('im-url').disabled = busy;
@@ -46004,7 +46007,8 @@ const drillDrive = {
     ctx.fillText((good ? T_('Strong##body shape') : c.shape > K.band[1] ? T_('Get Low') : T_('Too Low##body shape')).toUpperCase(), B.x + B.w/2, B.y - 2);
     ctx.restore();
   },
-  cue() { const c = M.cut; return c && c.kind === 'scrum' && !c.result && !c.engaged ? [T_('Get Low'), T_('Stay in the green and tap {0} on Set.', drillName(K_('Push'), 'a'))] : c && c.kind === 'scrum' && !c.result ? [T_('Drive##push in a scrum'), T_('Stay in the green and keep tapping {0}.', drillName(K_('Push'), 'a'))] : null; },
+  cue() { const c = M.cut; if (hintShown[0] && hintShown[0].title) return null;   // its own hint card says the same, and stands where this line does
+    return c && c.kind === 'scrum' && !c.result && !c.engaged ? [T_('Get Low'), T_('Stay in the green and tap {0} on Set.', drillName(K_('Push'), 'a'))] : c && c.kind === 'scrum' && !c.result ? [T_('Drive##push in a scrum'), T_('Stay in the green and keep tapping {0}.', drillName(K_('Push'), 'a'))] : null; },
   howTo() { return drillIsKeys() ? T_('Stay low in the green with W and S. Tap {0} on Set, then keep tapping.', drillName(K_('Push'), 'a')) : T_('Stay low in the green with the stick. Tap {0} on Set, then keep tapping.', drillName(K_('Push'), 'a')); },
   tip() { const R = practice.drive; return R.all && R.good/R.all >= 0.6 ? T_('Low and strong: that is what moved them.') : T_('Get low and strong, and stay in the green.'); },
   result() { return { skill:'power' }; },
@@ -47158,16 +47162,16 @@ const DEMO_PILOT = {
       const ahead = them.x > me.x;
       if (T.lunge && !D.n.side) D.n.side = me.y >= K.cam[1] ? -1 : 1;   // towards the middle, where there is room
       if (!ahead) D.n.side = 0;
-      if (T.lunge || (D.n.side && T.rest > 0)) { D.slow = true; D.go(0.45, D.n.side*0.9); D.step(T_('Keep##keep your tags'), demoMove(T_('Press {0} to change direction as they go for you.', drillKey('m')), T_('Push the stick to change direction as they go for you.'))); }
-      else if (ahead) { D.go(1, 0); D.step(T_('Keep##keep your tags'), T_('Run at them. Wait for them to go.')); }
-      else { D.go(1, 0); D.step(T_('Keep##keep your tags'), T_('They went past. Run for the line.')); }
+      if (T.lunge || (D.n.side && T.rest > 0)) { D.slow = true; D.go(0.45, D.n.side*0.9); D.step(T_('Keep Your Tags'), demoMove(T_('Press {0} to change direction as they go for you.', drillKey('m')), T_('Push the stick to change direction as they go for you.'))); }
+      else if (ahead) { D.go(1, 0); D.step(T_('Keep Your Tags'), T_('Run at them. Wait for them to go.')); }
+      else { D.go(1, 0); D.step(T_('Keep Your Tags'), T_('They went past. Run for the line.')); }
       return;
     }
     const side = me.y >= them.y ? 1 : -1, tx = them.x + them.vx*0.35, ty = them.y + them.vy*0.35 + side*1.15, dx = tx - me.x, dy = ty - me.y, m = hyp(dx, dy) || 1;   // to a spot at their hip
     if (m > 0.2) D.go(dx/m*Math.min(1, m/0.8), dy/m*Math.min(1, m/0.8));
-    D.step(T_('Pull##pull the tag'), T_('Go for a hip, not the front.'));
+    D.step(T_('Pull the Tag'), T_('Go for a hip, not the front.'));
     if (dist(me, them) < 5) D.slow = true;
-    if (tagCanPull(T)) { D.mark('pull'); D.step(T_('Pull##pull the tag'), T_('Tap {0} to take the tag.', demoName(K_('Pull Tag'), 'a'))); D.tap('a'); }
+    if (tagCanPull(T)) { D.mark('pull'); D.step(T_('Pull the Tag'), T_('Tap {0} to take the tag.', demoName(K_('Pull Tag'), 'a'))); D.tap('a'); }
   },
   back(D) {                                                // one good rep, each part named
     const T = practice.back, K = DRILL_BACK, s = T.stage;
@@ -48698,10 +48702,12 @@ function renderCareerEnd() {
   const tiles = (out.place ? careerTile(T_('Place##table'), ordinal(out.place)) : '') + careerTile(T_('Overall'), out.ovr) + careerNextTile(cr, next);
   body.innerHTML = first ? '' : `<div class="cr-tiles" style="--n:${out.place ? 3 : 2}">${tiles}</div>`;
   if (first) {                                       // his first call-up: the country is the choice, and the choice starts the window (no tiles: Called Up and the twelve fill the screen)
-    body.innerHTML += `<p class="lbl cr-pick">${T_('Pick Your Country')}</p>
-      <div class="cr-nations">${careerCallUps(cr).map(t => `<button class="team cr-club" data-n="${t.id}">${jersey(t)}<span class="tid"><span class="tname" data-fit>${esc(listName(t))}</span>${ratedStars(t)}</span></button>`).join('')}</div>`;
+    const calls = careerCallUps(cr);
+    body.innerHTML += `<p class="lbl cr-pick">${calls.length > 1 ? T_('Pick Your Country') : T_('Your Country')}</p>
+      <div class="cr-nations">${calls.map(t => `<button class="team cr-club" data-n="${t.id}">${jersey(t)}<span class="tid"><span class="tname" data-fit>${esc(listName(t))}</span>${ratedStars(t)}</span></button>`).join('')}</div>`;
     for (const b of body.querySelectorAll('[data-n]')) { storeMark(b, 'career'); b.addEventListener('click', e => { if (!careerHeld(e)) careerOn(b.dataset.n); }); }
-    act.innerHTML = '';
+    act.innerHTML = calls.length > 1 ? '' : `<button class="btn primary" id="ce-go">${T_('Play for {0}', esc(listName(calls[0])))}</button>`;   // one country is no choice: the main button takes it
+    if (calls.length === 1) { storeMark($('ce-go'), 'career'); $('ce-go').addEventListener('click', e => { if (!careerHeld(e)) careerOn(calls[0].id); }); }
     return true;   // the first call-up asks the player to pick a country
   }
   act.innerHTML = `<button class="btn primary" id="ce-go">${T_('Continue')}</button>`;
@@ -48717,10 +48723,20 @@ function renderCareerMove() {
   $('ce-shirt').innerHTML = careerShirt(team, cr.num, 'big');
   $('ce-eyebrow').textContent = careerEyebrow(cr);
   $('ce-title').textContent = T_('Transfer Window'); $('ce-title').classList.remove('gold');
-  $('ce-line').textContent = T_('Overall {0}', careerOverall(cr.skills));
+  $('ce-line').textContent = T_('Overall {0}', careerOverall(cr.skills)) + ' · ' + T_('Pick Your Club for Year {0}', cr.year + 1);
   const offers = (cr.offers || []).map(careerClubById).filter(Boolean);
   body.innerHTML = `<div class="cr-offers" style="--n:${offers.length + 1}">${offers.map(t => careerOfferHtml(catSide(t, cat), t.id, T_(careerLeagueName(careerListOf(t).key)))).join('')}${careerOfferHtml(team, '', T_('Stay'))}</div>`;
-  for (const b of body.querySelectorAll('[data-sign]')) b.addEventListener('click', e => { if (!careerHeld(e)) careerOpen(careerSign(b.dataset.sign)); });
+  let armed = null;                                  // the offer tapped once: a new club takes a second tap, as Start New Career does (there is no way back from it). Stay is one tap
+  for (const b of body.querySelectorAll('[data-sign]')) b.addEventListener('click', e => {
+    if (careerHeld(e)) return;
+    if (b.dataset.sign && armed !== b) {
+      if (armed) { armed.classList.remove('ask'); armed.lastElementChild.textContent = armed.dataset.lbl; }
+      armed = b; b.classList.add('ask'); b.dataset.lbl = b.lastElementChild.textContent; b.lastElementChild.textContent = T_('Tap Again to Sign'); confirmArm();
+      return;
+    }
+    if (b.dataset.sign && confirmSoon()) return;
+    careerOpen(careerSign(b.dataset.sign));
+  });
   $('ce-act').innerHTML = '';
 }
 /* Start New Career wipes the career and its trophies, so it takes a second tap, as Start Fresh does. */
@@ -49892,7 +49908,8 @@ function renderHcSquad() {
   const hc = hcJob(), pick = hkSquadMode === 'pick', kids = hkKids(), squad = new Set(hc.squad || []);
   $('hq-eyebrow').textContent = hc.stage === 'close' ? sideName(hkMe(hc)) + ' · ' + T_('Close Season') : hcEyebrow(hc);
   $('hq-title').textContent = pick ? T_('Squad Day') : T_('Squad');
-  $('hq-line').textContent = pick ? hkSquadNote || T_('{0} of {1} picked', hkSel.size, HC.squad) : ''; $('hq-line').hidden = !pick; hkSquadNote = null;
+  const over = pick ? hkSel.size - HC.squad : 0, off = over > 0 ? ' · ' + T_('Take {0} Out', over) : over < 0 ? ' · ' + T_('Pick {0} More', -over) : '';   // why Announce Squad is off
+  $('hq-line').textContent = pick ? hkSquadNote || T_('{0} of {1} picked', hkSel.size, HC.squad) + off : ''; $('hq-line').hidden = !pick; hkSquadNote = null;
   $('hq-auto').hidden = !pick || kids; $('hq-go').hidden = !pick;
   $('hq-go').disabled = pick && hkSel.size !== HC.squad;
   const cols = [];
@@ -50066,7 +50083,7 @@ const hkBoot = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2h4v4.5h
 const hkStar = `<svg class="hk-star" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 .8 7.6 4.2 11.3 4.6 8.5 7.1 9.3 10.8 6 8.9 2.7 10.8 3.5 7.1.7 4.6 4.4 4.2z"/></svg>`;
 function hcKeyHtml() {
   const row = (mark, name, say) => `<li><span class="hk-km">${mark}</span><span class="hk-kt"><b data-fit>${name}</b><span>${say}</span></span></li>`;
-  return [row(`<span class="hk-arm">${T_('Captain')}</span>`, T_('Captain'), T_('Lifts the whole side a little. Make Captain on a player’s sheet or in the shirt picker.')),
+  return [row(`<span class="hk-arm">${T_('Captain')}</span>`, T_('Captain'), T_('Lifts the whole side a little. Tap Captain beside your team to change.')),
     row(`<span class="hz-fit f1"><i aria-hidden="true"><b></b><b></b><b></b></i>${T_('Tired')}</span>`, T_('Fitness'), hcIsClub(hcJob()) ? T_('Tired and Spent play below their best. A Knock misses the next game.') : T_('Tired after three Tests in a row, Fresh after a Test off. A Knock misses the next Test.')),   /* a club's own line: a start never tires a player there (clubFitness, src/club.js). (22 Dec 2026) the rule now, and what a Knock means (the review: the first build's Key had lost it); beside the armband, the other four-line row, so the two-column Key keeps its height at 568x320 in French */
     row(`<span class="hz-k">${hkBoot}</span>`, T_('Goal Kicker'), T_('Takes the conversions and penalties.')),
     row(`<svg class="hk-form up" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1 9.5 8.5H.5z"/></svg><svg class="hk-form dn" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 9 9.5 1.5H.5z"/></svg>`, T_('Form'), T_('In form, a little better; out of form, a little worse.')),
@@ -51057,11 +51074,13 @@ function renderHcSkipped(names = HK_SKIP_NAMES) {
   const sum = cut.flatMap(y => y.ws).reduce(add, none);
   const early = cut.length ? `<tr class="hg-early"><td colspan="3">${esc(T_('Year {0} to Year {1}', cut[0].year, cut[cut.length - 1].year) + ' · ' + TN_(sum.w + sum.d + sum.l, '{0} Test', '{0} Tests'))}</td><td>${wdl(sum)}</td></tr>` : '';
   const rows = early + shown.map(y => `<tr><td>${esc(T_('Year {0}', y.year))}</td>${cell(y.ws.find(w => w.kind === 'champ'))}${cell(y.ws.find(w => w.kind !== 'champ'))}<td>${wdl(y.ws.reduce(add, none))}</td></tr>`).join('');
-  const tests = o.tests && !o.windows.length ? `<tr><td data-fit>${esc(TN_(o.tests, '{0} Test', '{0} Tests'))}</td><td></td><td></td><td>${wdl(o)}</td></tr>` : '';
-  const line = (lbl, list, none) => hkSkipLine(lbl, list, none, names);
+  const one = o.one ? `<tr class="hg-one"><td colspan="3">${esc((!o.one.res ? T_('Drawn') : o.one.us === o.one.them ? (o.one.res > 0 ? T_('Through##qualified') : T_('Out##eliminated')) : o.one.res > 0 ? T_('Won') : T_('Lost')) + ' · ' + T_('v {0}', sideName(o.one.opp)))}</td><td>${o.one.us} – ${o.one.them}</td></tr>` : '';   // "1 Test, 1-0-0" never said who or what (played through, 25 Dec 2026)
+  const tests = one ? one : o.tests && !o.windows.length ? `<tr><td data-fit>${esc(TN_(o.tests, '{0} Test', '{0} Tests'))}</td><td></td><td></td><td>${wdl(o)}</td></tr>` : '';
+  const line = (lbl, list, none) => hkSkipLine(lbl, list, none, names), closed = o.from.year !== o.at.year || o.at.stage === 'close';   // a year's end in the skip or not: within a window nobody retires, is promoted or rises, so those rows, always None, are left out
+  const yearly = (lbl, list, none) => (closed || list.length ? line(lbl, list, none) : '');
   const cups = HC_KINDS.map(k => o.trophies.filter(t => t.kind === k).map(t => t.year)).map((ys, i) => (ys.length ? TN_(ys.length, '{1} (Year {2})', '{1} (Years {2})', T_(['Championship', 'Triple Crown', 'World Cup'][i]), hkYears(ys)) : '')).filter(Boolean);   // Championship (Years 2, 5): never "Championship 5", which read as five of them; its years kept on one line
-  $('hg-body').innerHTML = `<div class="hy-list"><p class="lbl">${T_('Results')}</p>${rows || tests ? `<table class="hg-res"><tbody>${rows || tests}</tbody></table>` : `<p class="hy-none">${T_('No Tests played.')}</p>`}${hkSkipCups(cups)}</div>
-    <div class="hy-list">${line(T_('Debuts'), o.debuts, T_('None this time.'))}${line(T_('Retired'), o.retired.map(r => r.s), T_('Nobody retired.'))}${line(T_('Promoted##players moved up from the Under-20s'), o.promoted || [], T_('None this time.'))}${o.released && o.released.length ? line(T_('Released##players let go to make room for the Under-20s'), o.released, '') : ''}${line(T_('Biggest Risers'), o.risers.map(r => r.s + '\u00a0+' + (r.to - r.from)), T_('None this time.'))}</div>`;
+  $('hg-body').innerHTML = `<div class="hy-list"><p class="lbl">${T_('Results')}</p>${rows || tests ? `<table class="hg-res"><tbody>${rows ? rows + one : tests}</tbody></table>` : `<p class="hy-none">${T_('No Tests played.')}</p>`}${hkSkipCups(cups)}</div>
+    <div class="hy-list">${line(T_('Debuts'), o.debuts, T_('None this time.'))}${yearly(T_('Retired'), o.retired.map(r => r.s), T_('Nobody retired.'))}${yearly(T_('Promoted##players moved up from the Under-20s'), o.promoted || [], T_('None this time.'))}${o.released && o.released.length ? line(T_('Released##players let go to make room for the Under-20s'), o.released, '') : ''}${yearly(T_('Biggest Risers'), o.risers.map(r => r.s + '\u00a0+' + (r.to - r.from)), T_('None this time.'))}</div>`;
   careerFit($('s-coach-skipped'));
 }
 $('hg-go').addEventListener('click', e => { if (careerTapEarly(e, hkSkipAt)) return; const win = hcClubMode && hkSkipped && hkSkipped.stop && hkSkipped.stop.id === 'window'; hkSkipped = null; if (win) clubMarketOpen(); else hcHome(true); });   // a club's halfway window: straight to the transfers
@@ -51074,7 +51093,7 @@ function hcTableOpen() {
 }
 function renderHcTable() {
   const hc = hcJob(), K = careerCups(), body = $('hkt-body');
-  $('hkt-eyebrow').textContent = hcEyebrow(hc);
+  $('hkt-eyebrow').textContent = hc.tests ? sideName(hkMe(hc)) + ' · ' + T_('Year {0}', hc.year) : hcEyebrow(hc);   // the title says Summer Tests: once
   $('hkt-title').textContent = hcTableName(hc);
   const line = hc.cup ? careerCupLine({ cup:hc.cup }) : ''; $('hkt-line').textContent = line; $('hkt-line').hidden = !line; $('hkt-line').classList.remove('keep');
   if (hc.season) {
@@ -51266,8 +51285,8 @@ const HW_SPEEDS = { key:K_('Highlights'), normal:K_('Normal##speed'), fast:K_('F
 /* The live text (the owner, 25 Dec 2026): a line stays up long enough to read, at every speed: read (seconds: a start, one more for so many letters, a
    Japanese one for two, between a least and a most), whatever comes in the meantime waiting its turn; only what the whole ground looks at (now) goes
    straight up. big: what may wait three events for its turn (wait), where a carry gives way to the next. After hint lines of play, a hint, if one is true;
-   and one after rest seconds with nothing new to say. flash: how long a try's flash is up, the match held for it, so never two in a second. */
-const HW_LIVE = { read:{ base:0.8, per:26, min:1.5, max:3.2 }, hint:2, rest:1, wait:3, flash:1.2 };
+   and one after rest seconds with nothing new to say. soon: about how long a carry's line takes to read (hwSoon). flash: how long a try's flash is up, the match held for it, so never two in a second. */
+const HW_LIVE = { read:{ base:0.8, per:26, min:1.5, max:3.2 }, hint:2, rest:1, wait:3, soon:1.8, flash:1.2 };
 const HW_NOW = { try:1, conv:1, miss:1, goal:1, wide:1, golden:1, half:1, full:1 }, HW_BIG = { break:1, error:1, turnover:1, penalty:1 }, HW_TOLD = { try:1, goal:1, golden:1, half:1, full:1 };   // told: a screen reader's, the rest would never stop
 let hkW = null, hkWatchAt = -Infinity, hkWPanelAt = -Infinity;
 const hwCalm = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
@@ -51420,12 +51439,21 @@ function hwLive(dt) {
   const hints = L.hint || L.t >= L.need ? hwHints() : [];
   if (L.hint && !hints.some(h => h.key === L.hint)) L.t = Math.max(L.t, L.need);   // no longer so: not a moment longer
   if (L.t < L.need) return;
+  if (L.wait) { const now = W.m.events[W.at - 1]; if (now.s !== L.wait.e.s && now.k !== 'scrum') L.wait = null; }   // the other side plays on already (past a knock-on's scrum): not said late
   if (!L.wait || (L.plays >= HW_LIVE.hint && !L.wait.kind)) {
     const h = L.wait || L.t >= L.need + HW_LIVE.rest || (L.hint && !hints.some(q => q.key === L.hint)) ? hwHintNext(hints) : null;
     if (h) { L.plays = 0; hwLiveUp(h.text, null, h.key); L.last = [h.key, ...L.last].slice(0, 3); return; }
   }
-  if (L.wait) { const e = L.wait.e; L.wait = null; L.plays++; hwLiveUp(hwLine(e), e.s); }
+  if (L.wait && (L.wait.kind || !W.said || !hwSoon())) { const e = L.wait.e; L.wait = null; L.plays++; hwLiveUp(hwLine(e), e.s); }
   else if (L.hint && !hints.some(q => q.key === L.hint)) hwLiveUp(hwLine(hwLastTold()), hwLastTold().s);
+}
+/* A break, a knock-on, a turnover or a penalty before a carry's line could be read: the carry's is not begun, so the bigger one goes up as it happens. It
+   used to wait its turn, and "drops it" came with the other side already on the ball (played through, 25 Dec 2026: half of Highlights' knock-ons). As
+   hwLasts, only when a line goes up is decided here. */
+function hwSoon() {
+  const W = hkW, ev = W.m.events, end = W.p + HW_LIVE.soon*HW.normal*(W.speed === 'normal' ? 1 : HW.fast);
+  for (let i = W.at; i < ev.length && ev[i].t <= end; i++) if (HW_BIG[ev[i].k]) return true;
+  return false;
 }
 /* The last thing that happened with a line of its own. */
 const hwLastTold = () => { const W = hkW; for (let i = W.at - 1; i >= 0; i--) if (hcLiveKind(W.m.events[i])) return W.m.events[i]; return W.m.events[0]; };
@@ -52063,6 +52091,8 @@ function clubCardHtml(job) {
    the last one), the contracts with how many leave as things stand, or how many end, the transfers with when a window is open and the bids waiting, the staff and
    the ground with what is finished or being built. at: 'cb' or 'hy', the
    screen's own ids. Nothing with no money (Minis, Kids: the season's record is there instead). */
+/* A long word on a tile breaks after its colon first (Building: over 3 Games Left), where what follows is short enough for a line. */
+const cbLong = t => t.replace(/: ?(.{1,16})$/, (m, w) => ': ' + w.replace(/ /g, '\u00a0'));
 function clubDeskHtml(job, at = 'cb') {
   if (!clubHasMoney(job)) return '';
   const close = job.stage === 'close', moved = close ? (job.last ? clubLedgerNet(job.last) : 0) : clubLedgerNet(job.ledger), end = cdEnding(job).length, going = close ? clubLeaving(job).length : 0, bids = clubBids(job).length, sites = (job.sites || []).map(s => clubSite(job, s[0])), soon = Math.min(...sites), ready = job.ready || [];
@@ -52070,7 +52100,7 @@ function clubDeskHtml(job, at = 'cb') {
   return `<div class="cb-desk">${tile('money', T_('Money'), clubCoin(job.funds), job.funds < 0 ? ' red' : '', moved ? also(clubMoneySigned(moved), moved < 0 ? ' down' : '', (close ? T_('Previous Season') : T_('This Season')) + ' ' + clubMoneySigned(moved)) : '')}`
     + tile('deals', T_('Contracts'), esc(going ? TN_(going, '{0} Leaving', '{0} Leaving##players') : end ? TN_(end, '{0} Ending', '{0} Ending##contracts') : TN_(job.pool.length, '{0} Player', '{0} Players')), going ? ' cm-going' : '')
     + tile('market', T_('Transfers'), esc(mkWhen(job)), '', bids ? also(TN_(bids, '{0} Bid', '{0} Bids##for your players')) : '')
-    + (!close && clubMoneyBand(job) === 'full' ? tile('tix', T_('Match Day'), esc(evStand(job))) : '') + tile('sponsors', T_('Sponsors'), spStand(job), clubSponsorsWhy(job) || !CLUB_SLOTS.some(s => !clubSponsorOf(job, s)) ? '' : ' cm-going') + tile('works', T_('Staff & Ground##a tile'), esc(ready.length ? T_('Finished: {0}', T_(WK_NAMES[ready[0]])) : !sites.length ? T_('Reputation') + ' ' + clubRep(job, true) + '/5' : soon > clubYourGames(job).length - clubGames(job) ? T_('Building##under way') : TN_(soon, 'Building: {0} Game Left', 'Building: {0} Games Left'))) + '</div>';
+    + (!close && clubMoneyBand(job) === 'full' ? tile('tix', T_('Match Day'), esc(evStand(job))) : '') + tile('sponsors', T_('Sponsors'), spStand(job), clubSponsorsWhy(job) || !CLUB_SLOTS.some(s => !clubSponsorOf(job, s)) ? '' : ' cm-going') + tile('works', T_('Staff & Ground##a tile'), cbLong(esc(ready.length ? T_('Finished: {0}', T_(WK_NAMES[ready[0]])) : !sites.length ? T_('Reputation') + ' ' + clubRep(job, true) + '/5' : soon > clubYourGames(job).length - clubGames(job) ? T_('Building##under way') : TN_(soon, 'Building: {0} Game Left', 'Building: {0} Games Left'))), ready.length || sites.length ? ' cb-long' : '') + '</div>';
 }
 const CLUB_DESK = { money:() => clubMoneyShow(), deals:() => clubDealsOpen(), market:() => clubMarketOpen(), tix:() => clubWorksOpen('tix'), sponsors:() => clubSponsorsOpen(), works:() => clubWorksOpen() };
 /* A controller among the tiles: along the row, then the row above or below, the one over or under it. Past the edge, the usual way (navMove). The last
@@ -52230,16 +52260,26 @@ function clubSkipGo(to = hkSkip ? hkSkip.to : 'auto') {
   if (all.trophies.length) menuSound('applause', 1); else menuSound('message');
   return true;
 }
+/* Your last game played this season: who against, and the score, yours first (as the result's screen has it). */
+function clubLastGame(job) {
+  const i = clubYour(job), fx = i < 0 ? [] : clubFixtures(job, i);
+  for (let r = clubLastRound(job) - 1; r >= 0; r--) {
+    const f = fx[r].findIndex(x => x.includes(job.id)), g = f < 0 ? null : clubResult(job, i, r, f); if (!g) continue;
+    const home = fx[r][f][0] === job.id; return { opp:fx[r][f][home ? 1 : 0], us:home ? g.hs : g.as, them:home ? g.as : g.hs };
+  }
+  return null;
+}
 function renderClubSkipped(names = HK_SKIP_NAMES, beside = false) {   // beside: who left the club in the second list, where the first has no room for them (hcSkippedFit)
-  const job = clubJob, o = hkSkipped, me = clubSide(job);
-  $('hg-eyebrow').textContent = sideName(me) + ' · ' + (o.from.year === o.at.year ? T_('Season {0}', o.at.year) : T_('Season {0} to Season {1}', o.from.year, o.at.year));
+  const job = clubJob, o = hkSkipped, me = clubSide(job), at = o.at.year - (o.at.stage === 'close'), from = Math.min(o.from.year, at);   // a close season is still the season it ends, though the job's year has moved on: a summer's Tests said Season 4 before season 3's close
+  $('hg-eyebrow').textContent = sideName(me) + ' · ' + (from === at ? T_('Season {0}', at) : T_('Season {0} to Season {1}', from, at));
   const why = o.stops.map(x => pressSay(x.line));
   $('hg-line').textContent = why.join(' · '); $('hg-line').hidden = !why.length;
   $('hg-go').innerHTML = T_('Continue') + (o.stop && o.stop.id === 'window' ? `<span class="hsub">${T_('Transfers')}</span>` : '');
   const rows = o.seasons.slice(-HK_SKIP_ROWS).map(s => `<tr><td>${esc(T_('Season {0}', s.year))}</td><td class="cb-lg">${esc(s.league)}</td><td${s.met ? '' : ' class="miss"'}>${ordinal(s.place)}${s.up ? ' ▲' : s.down ? ' ▼' : ''}</td><td>${s.w}-${s.d}-${s.l}</td></tr>`).join('');
-  const games = o.tests && !o.seasons.length ? `<tr><td data-fit>${esc(TN_(o.tests, '{0} Game', '{0} Games'))}</td><td></td><td></td><td>${o.w}-${o.d}-${o.l}</td></tr>` : '';
+  const g1 = o.tests === 1 && !o.seasons.length ? clubLastGame(job) : null;   // Next Game: who it was against and the score, never "1 Game 1-0-0" alone (25 Dec 2026)
+  const games = g1 ? `<tr><td data-fit>${esc(T_('v {0}', sideName(clubTeam(job, g1.opp))))}</td><td></td><td>${g1.us > g1.them ? T_('Won') : g1.us < g1.them ? T_('Lost') : T_('Drawn')}</td><td>${g1.us} \u2013 ${g1.them}</td></tr>` : o.tests && !o.seasons.length ? `<tr><td data-fit>${esc(TN_(o.tests, '{0} Game', '{0} Games'))}</td><td></td><td></td><td>${o.w}-${o.d}-${o.l}</td></tr>` : '';
   const N = o.nat || { tests:0 }, nat = N.tests && headCoach && hcNation(headCoach) ? `<tr><td>${esc(TN_(N.tests, '{0} Test', '{0} Tests'))}</td><td class="cb-lg">${esc(sideName(catSide(hcNation(headCoach), hcCat(headCoach))))}</td><td></td><td>${N.w}-${N.d}-${N.l}</td></tr>` : '';   // both jobs: the nation's Tests (Club 3)
-  const line = (lbl, list, none) => hkSkipLine(lbl, list, none, names);
+  const line = (lbl, list, none) => hkSkipLine(lbl, list, none, names), closed = o.from.year !== o.at.year || o.at.stage === 'close', yearly = (lbl, list, none) => (closed || list.length ? line(lbl, list, none) : '');   // as a nation's (renderHcSkipped)
   const cup = (name, list) => (list.length ? [TN_(list.length, '{1} (Season {2})', '{1} (Seasons {2})', name, hkYears(list.map(t => t.year)))] : []);
   // the club's, then the nation's with both jobs in a row of its own by name: in French and Italian a league and the Championship are the same word
   const cups = cup(T_('League'), o.trophies.filter(t => !t.nat)), natCups = HC_KINDS.flatMap((k, i) => cup(T_(['Championship', 'Triple Crown', 'World Cup'][i]), o.trophies.filter(t => t.nat && t.kind === k)));
@@ -52247,7 +52287,7 @@ function renderClubSkipped(names = HK_SKIP_NAMES, beside = false) {   // beside:
   const signed = (o.signed || []).length ? line(T_('Signed##free agents signed to keep the squad at 14'), o.signed, '') : '';   // Club 5: to keep 14 (clubMarketKeep)
   const left = (o.left || []).length ? line(T_('Left the Club##contracts not renewed'), o.left, '') : '';   // contracts not renewed as each season started (Club 4)
   $('hg-body').innerHTML = `<div class="hy-list"><p class="lbl">${T_('Results')}</p>${rows || games || nat ? `<table class="hg-res"><tbody>${(rows || games) + nat}</tbody></table>` : `<p class="hy-none">${T_('No games played.')}</p>`}${beside ? '' : left + signed}</div>
-    <div class="hy-list">${won}${line(T_('Debuts##first game for the club'), o.debuts, T_('None this time.'))}${line(T_('Retired'), o.retired.map(r => r.s), T_('Nobody retired.'))}${beside ? left + signed : ''}${(o.promoted || []).length ? line(T_('Promoted##players moved up from the Under-20s'), o.promoted, '') : ''}${(o.released || []).length ? line(T_('Released##players let go to make room for the Under-20s'), o.released, '') : ''}${line(T_('Biggest Risers'), o.risers.map(r => r.s + '\u00a0+' + (r.to - r.from)), T_('None this time.'))}</div>`;
+    <div class="hy-list">${won}${line(T_('Debuts##first game for the club'), o.debuts, T_('None this time.'))}${yearly(T_('Retired'), o.retired.map(r => r.s), T_('Nobody retired.'))}${beside ? left + signed : ''}${(o.promoted || []).length ? line(T_('Promoted##players moved up from the Under-20s'), o.promoted, '') : ''}${(o.released || []).length ? line(T_('Released##players let go to make room for the Under-20s'), o.released, '') : ''}${yearly(T_('Biggest Risers'), o.risers.map(r => r.s + '\u00a0+' + (r.to - r.from)), T_('None this time.'))}</div>`;
   careerFit($('s-coach-skipped'));
 }
 
@@ -52260,7 +52300,7 @@ function clubMoneyShow() {
   if (!clubJob || !clubHasMoney(clubJob)) { clubHubOpen(); return; }
   $('cm-body').innerHTML = '';                         // opened afresh: from its top
   clubDealsReady(clubJob);
-  cmAt = performance.now(); renderClubMoney(); careerShow('s-club-money');
+  cmAt = performance.now(); renderClubMoney(); careerShow('s-club-money'); cmFit();   // fitted once it shows: hidden, it has no height
 }
 /* When it is, over the Money screen: Close Season between seasons, where the season just played and the one to come both have a claim to the
    number (the review of Club 5: Season 1 on the Close Season, Season 2 here and on the Market, which has the club's name alone), else the season. */
@@ -52297,8 +52337,16 @@ function renderClubMoney() {
   $('cm-body').innerHTML = `<div class="hy-list"><p class="lbl">${T_('Money')}</p>${top}<p class="lbl ci-h2">${T_('Sponsors')}</p>${deals ? `<ul class="ci-rows cm-boards">${deals}</ul>` : `<p class="hy-none">${T_('None signed yet.')}</p>`}</div>
     <div class="hy-list"><p class="lbl">${T_('This Season')}</p>${now}</div>
     <div class="hy-list"><p class="lbl">${T_('Previous Season')}</p>${last}</div>`;
-  careerFit($('s-club-money'));
+  cmFit();
 }
+/* Every line of both seasons on the screen with no scroll: a season a club was really run in has eleven to fifteen of them, and the Total was under the
+   screen at 844x390 (the owner's test, 25 Dec 2026). Closer first (cm-tight), then closer still (cm-tighter), only as far as it takes. */
+function cmFit() {
+  const s = $('s-club-money'), over = () => s.scrollHeight > s.clientHeight;
+  s.classList.remove('cm-tight', 'cm-tighter'); careerFit(s);
+  for (const c of ['cm-tight', 'cm-tighter']) { if (!over()) break; s.classList.add(c); careerFit(s); }
+}
+if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => { if (!$('s-club-money').hidden) cmFit(); });
 clubTap('cm-back', () => cmAt, () => clubHubOpen());   // the hub, or at the close season its screen (clubHubOpen opens it)
 /* The close season's tiles (Head Coach's screen, renderHcClose, src/ui-coach.js): the money and what last season did to it, the contracts that have
    run out, or how many of those players leave as things stand, the Market with the bids waiting, and Staff & Ground. Start Season says how many
@@ -52698,7 +52746,7 @@ function cdSide(job) {
   const head = `<p class="dl-name" data-hfit>${esc(cdAsk ? T_('Release {0}?', name) : name)}</p>`, why = clubReleaseWhy(job, m);
   if (cdAsk) {                                         // Release, asked first: what it costs and what it ends
     const cost = clubReleaseCost(job, m), left = job.funds - cost, pair = clubPairLostLine(job, m), shuts = clubShutsSay(job, cost).replace(/^ · /, '');
-    side.innerHTML = head + line(T_('Cost##of a release'), clubCoin(cost)) + line(T_('Money After##a sum'), clubCoin(left)) + (left < 0 ? line(T_('Wages Saved'), clubCoin(clubReleaseSaves(job, m))) : '')
+    side.innerHTML = head + line(T_('Cost##of a release'), clubCoin(cost)) + line(T_('Money After##a sum'), clubCoin(left)) + (left < 0 ? line(T_('Wages Saved'), clubCoin(clubReleaseSaves(job, m))).replace('dl-line', 'dl-line dl-saved') : '')
       + line(T_('Next Best##at the same shirt'), next ? esc(hcName(next)) + '\u00a0' + hcOverall(next) : T_('Nobody'))
       + (pair || shuts ? `<p class="mk-left mk-pair" data-fit="wrap">${esc([pair, shuts].filter(Boolean).join(' · '))}</p>` : '')
       + `<div class="mk-btns dl-two"><button class="btn warn" id="dl-yes">${T_('Release##let a player go')}</button><button class="btn primary" id="dl-keep"><span class="mk-go" data-hfit>${esc(T_('Keep {0}', name))}</span></button></div>`;
@@ -52984,7 +53032,8 @@ function wkSide(V, x) {
   const head = `<div class="wk-line wk-head"><b data-fit="wrap">${T_(WK_NAMES[x.id])}</b><span data-hfit>${T_('Level {0}', x.level)}</span>${next ? `<span class="up" data-hfit>${T_('Level {0}', x.level + 1)}</span>` : ''}</div>`;
   const does = now.map(([k, v], i) => `<div class="wk-line"><span data-fit="wrap">${esc(k)}</span><b data-fit="wrap">${esc(v)}</b>${next ? `<b class="${next[i][1] === v ? '' : 'up'}" data-fit="wrap">${esc(next[i][1])}</b>` : ''}</div>`).join('');
   const why = staff ? (x.up === 'end' && x.down === 'settle' ? 'settle' : x.up) : x.why, risk = on && !why && clubWorksRed(job, x.id), season = job.stage !== 'close';
-  const say = !on ? '' : why === 'settle' ? x.late ? T_('Can change again when the season ends.') : TN_(x.wait, 'Can change again in {0} game.', 'Can change again in {0} games.') : why === 'busy' ? wkReady(x.site, x.late) : why === 'end' ? T_('Nothing more to add.') : wkWhySay(why);
+  const back = why === 'settle' && x.level !== x.was && !x.down ? (season ? T_('You can put this back until the next game.') : T_('You can change this until the season starts.')) + ' ' : '';   // just moved: Down beside it still works, so say so first (25 Dec 2026: "Can change again in 5 games" stood beside a button that worked)
+  const say = !on ? '' : why === 'settle' ? back + (x.late ? T_('Can change again when the season ends.') : TN_(x.wait, 'Can change again in {0} game.', 'Can change again in {0} games.')) : why === 'busy' ? wkReady(x.site, x.late) : why === 'end' ? T_('Nothing more to add.') : wkWhySay(why);
   const under = staff ? `<span>+${clubCoinIn(q => T_('{0} a Season', q), x.more)}</span>` : wkArmed ? `<span>${clubCoinIn(q => T_('Money After: {0}', q), V.money - x.price)}</span>` : `<span>${clubCoin(x.price)}</span>${season && !risk ? ` <span>${esc(wkReady(CLUBW.build[x.id], x.late))}</span>` : ''}`;
   const go = on && !why ? `<button class="btn primary${wkArmed ? ' armed' : ''}" id="wk-go"><span class="mk-go" data-hfit>${staff ? T_('Up to Level {0}', x.level + 1) : wkArmed ? T_('Tap Again to Build') : T_('Build##a step of the ground')}</span><span class="hsub">${under}${risk ? `<b class="mk-risk">${esc(T_('Season Likely to End in the Red'))}</b>` : ''}</span></button>` : say ? `<p class="mk-off${why === 'settle' || why === 'busy' ? ' calm' : ''}">${esc(say)}</p>` : '';   // calm: a wait, nothing wrong
   const down = on && staff && !x.down ? `<button class="btn" id="wk-down"><span class="mk-go" data-hfit>${T_('Down to {0}##a level', x.level - 1)}</span><span class="hsub"><span>\u2212${clubCoin(x.less)}</span></span></button>` : '';
