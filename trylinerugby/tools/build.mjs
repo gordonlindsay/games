@@ -35,7 +35,9 @@ const playerArt = () => { const dir = path.join(gameDirectory, 'assets/players')
 // offline has them once the game has been opened online, and the app carries them (app/scripts/copy-www.mjs copies shellAssets). None is fine:
 // every sound has its recipe in src/sound.js. LICENCES.md beside them is the list of sources, not a file the game loads
 export const soundFiles = () => { const dir = path.join(gameDirectory, 'assets/sounds'); return fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => /^[a-z]+-\d+\.[0-9a-f]{10}\.m4a$/.test(f)).sort().map(f => 'assets/sounds/' + f) : []; };
-export const shellAssets = ['index.html', 'game.js', 'styles.css', 'practice.css', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'assets/press.jpg', 'assets/press-grounds.jpg', 'assets/press-players.jpg', 'assets/squad-faces.jpg', ...playerArt(), ...soundFiles()];
+// The club dilemmas' photos, a strip a card (src/ui-club-ask.js; tools/ask-photos.py cuts them), there offline as the squad's faces are
+export const askPhotos = () => fs.readdirSync(path.join(gameDirectory, 'assets/dilemmas')).filter(f => /^[a-z]+\.jpg$/.test(f)).sort().map(f => 'assets/dilemmas/' + f);
+export const shellAssets = ['index.html', 'game.js', 'styles.css', 'practice.css', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'assets/press.jpg', 'assets/press-grounds.jpg', 'assets/press-players.jpg', 'assets/squad-faces.jpg', ...askPhotos(), ...playerArt(), ...soundFiles()];
 export function assembleWorker(bundle = assembleBundle().bundle) {
   const template = fs.readFileSync(path.join(gameDirectory, 'src/service-worker.js'), 'utf8');
   const hash = createHash('sha256').update(template);

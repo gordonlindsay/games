@@ -79,7 +79,7 @@ function cdSide(job) {
   } else {
     const ext = clubExtendWhy(job, m), ask = clubExtendAsk(job, m);
     body = (ext === 'no' ? line(T_('Contract'), esc(cdTerm(job, m))) : '') + line(T_('Wage'), clubCoin(m.w));
-    const no = ext === 'mood' ? T_('Won’t Sign a New Contract') : T_('Over the Wage Limit');
+    const no = ext === 'mood' ? T_('Won’t Sign a New Contract') : ext === 'last' ? T_('Retires This Summer') : T_('Over the Wage Limit');
     if (ext !== 'no') {
       body += (ext === 'mood' ? '' : line(T_('Asks to Stay'), clubCoin(ask))) + feels;
       btns += ext ? `<p class="mk-off">${no}</p>` : `<div class="mk-btns dl-more">${[1, 2].filter(y => y <= clubExtendYears(m)).map(y => `<button class="btn" data-add="${y}"><span class="dl-add" data-hfit="11">${TN_(y, 'Add {0} Year', 'Add {0} Years')}</span></button>`).join('')}</div>`;

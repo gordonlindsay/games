@@ -362,6 +362,7 @@ function hcLastTest(hc) {
 function hcPickForMe(hc) {                             // the seven, captain and kicker Pick For Me makes from the 12
   const men = hcSquadMen(hc), xi = hcIsClub(hc) && typeof clubPickSeven === 'function' ? clubPickSeven(men) : hcPickSeven(men, !hcLastTest(hc));   // a club's: a man on a long run of starts rested where another is close (src/club.js); a nation's: no rest margin in a window's last Test
   for (let s = 1; s <= HC.xi; s++) if (!xi[s - 1]) xi[s - 1] = men.filter(m => !xi.includes(m)).sort((a, b) => hcRating(b, s) - hcRating(a, s))[0] || null;   // more knocked than the 12 can cover: one plays on
+  if (hcIsClub(hc)) { const owed = clubAskOwed(hc), held = new Set(owed.map(m => m.id)); for (const m of owed) if (!xi.includes(m) && men.includes(m)) { const i = clubAskShirt(xi, m, held); if (i >= 0) xi[i] = m; } }   // a promise due in this game kept (src/club-ask.js)
   const ids = xi.map(m => m && m.id);
   return { xi:ids, c:(hcPickCaptain(xi) || {}).id, k:(hcPickKicker(xi) || {}).id };
 }
@@ -1030,6 +1031,7 @@ function hcRecord(hc, f, r, o) {
   if (stats) men.xi.forEach((m, i) => { const row = m && stats['0-' + (i + 1)]; if (row) hcTally(m, [row.tries, row.tackles, row.goals, 0]); });
   if (club) clubPairGame(hc, o.s.xi);                  // one more start together (src/club-pairs.js)
   const felt = club ? clubMoodGame(hc, o.s.xi, res < 0 ? 1 - Math.min(0, hcTalkClean(hc.talk).run) : 0) : [];   // how each player feels about it (src/club-mood.js), before its knocks
+  if (club) felt.push(...clubAskGame(hc, f, o.s.xi, o.s.c, felt.filter(x => x[0] === CLUB_NEWS.out).map(x => x[1])));   // the promises it keeps or breaks (src/club-ask.js)
   if (club) clubHistGame(hc, r, men.xi, stats);        // the club's records (src/club-history.js)
   for (const m of xi) if (m.form === 1 && !upBefore.has(m)) lines.form.push(pressLine(HC_NEWS_LINES.form, hcName(m)));
   for (const m of club ? clubFitness(hc.pool, xi, !!hcAhead(hc), clubCare(hc, home, clubAskBog(hc, f.round))) : hcFitness(hcSquadMen(hc), xi, !!hcAhead(hc))) lines.knock.push(pressLine(NL.knock, hcName(m)));   // a club's whole pool: a man called up still mends (Club 3)   // a club: a knock, never Tired from a start (its season's tiredness is the match model's, src/club.js)   // no knock in the window's last Test: the break serves it

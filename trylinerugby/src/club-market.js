@@ -299,6 +299,7 @@ function clubBidAccept(id) {
 function clubBidDecline(id) {                          // Decline: nothing else changes
   const job = clubJob; if (practice || !job || !clubBids(job).some(x => x.id === id)) return false;
   clubMarketMine(job).done.push(id);
+  clubAskLater(job, 'bid', id);                        // and has something to say about it (src/club-ask.js)
   save();
   return true;
 }

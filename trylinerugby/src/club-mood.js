@@ -89,9 +89,10 @@ function clubMoodSummer(job) { for (const m of job.pool) clubMoodSet(m, Math.tru
 /* Why, in a line under the word on the player's sheet. */
 function clubMoodWhy(job, m) {
   const lo = m.lo | 0, run = job.talk ? job.talk.run | 0 : 0, low = clubMoodLow(job, m);
+  const owed = clubAskOwes(job, m.id); if (owed) return T_('Promised a start by Round {0}.', owed.by + 1);   // src/club-ask.js
   if (lo > 1 && (low || (m.md | 0) < 0)) return TN_(lo, 'Left out {0} game running.', 'Left out {0} games running.');
   if (low) return clubCharOf(job, m).id === 'amb' && run <= -CLUBF.run ? T_('Fed up with losing.') : T_('Still sore, but coming round.');
-  if (clubMoodOf(job, m) === 'happy') return T_('Enjoying a run in the team.');
+  if (clubMoodOf(job, m) === 'happy') return lo ? T_('Happy after your talk.') : T_('Enjoying a run in the team.');
   return T_('Nothing to complain about.');
 }
 /* The save's, put right (cleanClub): anything broken is a mood of nothing. */
