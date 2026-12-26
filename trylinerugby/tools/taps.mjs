@@ -86,7 +86,7 @@ const SEEDS = {
   clubSquad:`${CLUB_SUMMER} C.newSeason(); H.squadOpen('view'); H.squadCard(j.pool.find(m => m.pos === 2).id)`,   // a player's panel over the squad, with their contract (26 Dec 2026)
   clubSkip:`${CLUB_SUMMER} C.newSeason(); C.hubOpen(); H.skipOpen()`,   // Skip Ahead's two choices (25 Dec 2026)
   clubRun:`${CLUB_SUMMER} C.newSeason(); C.hubOpen(); if (C.askNow(j)) C.askPick(0); H.skipOpen(); C.skipGo('auto'); T.seasonRun.frame(1)`,   // Automatic, a result at a time (26 Dec 2026), one that has been up a second
-  clubStop:`${CLUB_SUMMER} C.newSeason(); C.Q.n = C.Q.kids = 0; C.hubOpen(); H.skipOpen(); C.skipGo('auto'); T.seasonRun.all()`,   // and stopped for the halfway transfers: Transfers, or Carry On
+  clubStop:`${CLUB_SUMMER} C.newSeason(); C.Q.n = C.Q.kids = 0; C.hubOpen(); H.skipOpen(); C.skipGo('auto'); T.seasonRun.all(); await new Promise(r => setTimeout(r, 500))`,   // and stopped for the halfway transfers: Transfers, or Carry On, a page that came up by itself and holds every press for its first 0.9 seconds (tapSelf, src/career-life.js)
   clubHub:`${CLUB_SUMMER} C.newSeason(); C.hubOpen()`,   // the Club page: its six tiles, Table and History, and the bar (26 Dec 2026)
   clubAsk:`${CLUB_SUMMER} C.newSeason(); H.sim(); H.sim(); j.funds = 9000; j.ask = { y:j.year, used:[], at:-1, now:{ r:H.ahead(j).round, id:'dinner', who:null, young:null } }; C.hubOpen()`,   // a club dilemma (24 Dec 2026)
   clubWorks:`${CLUB_SUMMER} C.worksOpen()`,           // staff and the ground (Club 6, 24 Dec 2026)
