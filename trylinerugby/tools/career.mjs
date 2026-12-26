@@ -1175,7 +1175,7 @@ async function browserChecks() {
       // the Table: Back to Career beside its title, on the screen as it opens (25 Dec 2026: it was under the table, off the bottom)
       const table = await page.evaluate(() => { const $ = id => document.getElementById(id); $('cr-table').click(); const r = $('cl-back').getBoundingClientRect(); const o = { top:Math.round(r.top), bottom:Math.round(r.bottom), h:r.height }; $('cl-back').click(); return { ...o, hub:!$('s-career').hidden }; });
       ok(table.top >= 0 && table.bottom <= 80 && table.h >= 44 && table.hub, `${kind}: the Table opens with Back to Career beside its title, on screen, and it goes back (${JSON.stringify(table)})`);
-      const brief = await page.evaluate(() => { const l = document.querySelector('.seven-brief .lbl'), was = l.textContent; l.textContent = 'National Squad · 10 Caps · 5/5 Form · National Squad'; const w = l.clientWidth, box = document.querySelector('.seven-brief').clientWidth; l.textContent = was; return { w, box }; });
+      const brief = await page.evaluate(() => { const card = document.getElementById('cr-card'), el = document.createElement('div'); el.className = 'seven-brief'; el.innerHTML = '<span class="lbl">National Squad · 10 Caps · 5/5 Form · National Squad</span>'; card.appendChild(el); const o = { w:el.firstChild.clientWidth, box:el.clientWidth }; el.remove(); return o; });
       ok(brief.w <= brief.box, `${kind}: the squad line is held to its card, so a long one is fitted, not run off it (${JSON.stringify(brief)})`);
       // the transfer window: a new club takes two taps, moving to another offer starts again, Stay one
       const move = [];
