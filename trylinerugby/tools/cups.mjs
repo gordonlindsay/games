@@ -764,14 +764,16 @@ async function browserChecks() {
       // and the table and the results are stops of their own, so the whole page can be read
       const hub = await page.evaluate(async () => {
         const T = window.__tryline, X = T.teams, D = T.debug, $ = id => document.getElementById(id), at = () => (D.focus() ? D.focus().id || D.focus().className : null), seen = new Set(), S = $('s-hub'), out = {};
-        X.newChamp(X.NATIONS[0], X.NATIONS.slice(1, 6)); const c = X.champ(); for (let i = 0; i < 3; i++) { c.results.push(c.fixtures[i].map(([a, b]) => ({ h:a, a:b, hs:20, as:10, ht:3, at:1 }))); c.round++; } D.goHome(); T.home.open('champ'); $('b-champ').click(); await window.__frames();
+        X.newChamp(X.NATIONS[0], X.NATIONS.slice(1, 6)); const c = X.champ(); const own = { conv:{ att:2, made:1 }, pen:{ att:1, made:1 }, dg:{ att:1, made:0 }, tk:{ att:9, made:7 }, duelN:{ att:3, won:2 }, gain:123 };   // your match in rounds 1 and 3, a simulated round 2: its stats line where there is one, else the round itself
+        for (let i = 0; i < 3; i++) { c.results.push(c.fixtures[i].map(([a, b]) => ({ h:a, a:b, hs:20, as:10, ht:3, at:1, ...(i !== 1 && (a === c.user || b === c.user) ? { stats:own } : null) }))); c.round++; } D.goHome(); T.home.open('champ'); $('b-champ').click(); await window.__frames();
+        const lines = [...document.querySelectorAll('#hub-results summary')], hit = new Set();
         T.navMove(0, 0, 0); out.first = at(); T.setFocus($('hub-back')); T.navMove(0, 0, 1); out.down = at();
-        const rows = [...document.querySelectorAll('#hub-table tr, #hub-results .res, #hub-results li, #hub-results p')], mark = () => rows.forEach((e, i) => { const r = e.getBoundingClientRect(); if (r.height && r.top >= -1 && r.bottom <= innerHeight + 1) seen.add(i); }), way = [];
-        mark(); for (let i = 0; i < 24; i++) { T.navMove(0, 0, 1); mark(); if (way[way.length - 1] !== at()) way.push(at()); } out.way = way; out.rows = [seen.size, rows.length]; out.over = S.scrollHeight - S.clientHeight;
+        const rows = [...document.querySelectorAll('#hub-table tr, #hub-results .res, #hub-results .rd > p')], mark = () => rows.forEach((e, i) => { const r = e.getBoundingClientRect(); if (r.height && r.top >= -1 && r.bottom <= innerHeight + 1) seen.add(i); }), way = [];
+        mark(); for (let i = 0; i < 24; i++) { T.navMove(0, 0, 1); mark(); if (lines.includes(D.focus())) hit.add(D.focus()); if (way[way.length - 1] !== at()) way.push(at()); } out.lines = [hit.size, lines.length]; out.way = way; out.rows = [seen.size, rows.length]; out.over = S.scrollHeight - S.clientHeight;
         T.setFocus($('hub-play')); T.navMove(0, 0, -1); out.up = at(); X.setChamp(null); D.goHome(); return out;
       });
       ok(hub.first === 'hub-play' && hub.down === 'hub-play' && hub.up === 'hub-back', `${w}x${h}: a controller on a championship's page starts on Play Match, and Down from Back to Menu is Play Match (${json([hub.first, hub.down, hub.up])})`);
-      ok(hub.rows[0] === hub.rows[1] && hub.rows[1] >= 8 && hub.way[hub.way.length - 1] === 'hub-reset', `${w}x${h}: and it can read the whole table and every result on its way down to Start Fresh (${json([hub.rows, hub.way])})`);
+      ok(hub.rows[0] === hub.rows[1] && hub.rows[1] >= 8 && hub.lines.join() === '2,2' && hub.way[hub.way.length - 1] === 'hub-reset', `${w}x${h}: and it can read the whole table, every result and each match's stats line on its way down to Start Fresh (${json([hub.rows, hub.lines, hub.way])})`);
       ok(!errors.length, `${w}x${h}: no page errors (${errors.join('; ')})`);
       await ctx.close();
     }

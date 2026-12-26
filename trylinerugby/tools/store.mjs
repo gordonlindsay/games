@@ -177,6 +177,7 @@ const SHARE_WORDS = '% of what we receive for every Super Fan unlock goes to the
   ok(JSON.stringify(X.champ()) === c0 && JSON.stringify(C.get()) === cr0, 'the championship and the career are untouched in memory');
   X.save();
   ok(JSON.stringify(saved().champ) === c0 && JSON.stringify(saved().career) === cr0, 'and in the save');
+  { const says = []; for (const [step, btn] of [['champ', 'b-champ'], ['match', 'b-gcont']]) { D.goHome(); T.home.open(step); $(btn).click(); says.push($('m-store').hidden ? 'no card' : $('st-back').textContent); S.close(); } ok(says.join() === 'Back to Competitions,Back to Play', `the Unlock card's Back names the step it closes onto (${says.join(', ')}; Back to Menu until 26 Dec 2026)`); }
   S.setTier(null); D.goHome();
   ok(!$('b-champ').classList.contains('locked') && !$('b-career').classList.contains('locked') && !$('b-comps').classList.contains('locked') && !$('b-match').classList.contains('locked') && /^Continue · /.test($('game-note').textContent) && $('b-grown').hidden && !$('hp-settings').classList.contains('grown'), 'back on the full tier the locks and Grown-Ups go (Game, where the home\'s Continue was before 1.10, unlocked with its Continue note)');
   $('b-champ').click();
