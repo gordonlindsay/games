@@ -6,7 +6,7 @@
 import fs from 'node:fs';
 import * as L from './results/lib.mjs';
 import { robotsRules, robotsAllows, cacheKey, Fetcher, GAP_MS, GIVE_UP, MAX_HOPS } from './results/fetch.mjs';
-import { pitcheroLeague, wikiLeague, nationEntries, baselineOf, roundEve, tableName, holdLeague } from './results/update.mjs';
+import { pitcheroLeague, wikiLeague, nationEntries, baselineOf, roundEve, tableName, holdLeague, keptAs } from './results/update.mjs';
 import { gameTeams } from './results/teams.mjs';
 
 let passed = 0, failed = 0;
@@ -249,6 +249,11 @@ ok(L.runProblems({ generated:'2026-11-08T22:17:00Z', clubs:{}, men:{}, women:{} 
   const n = holdLeague(week, last, [['DCR', 'Dings Crusaders'], ['RAM', 'Rams'], ['CAM', 'Cambridge']], known, '2026-11-22');
   eq([n, Object.keys(week.clubs).sort(), JSON.stringify(week.clubs.DCR) === JSON.stringify(last.clubs.DCR), JSON.stringify(week.clubs.WIM) === wim], [1, ['DCR', 'WIM'], true, true], 'a league held: last week\'s entry kept where it still passes the checks (one 78 days old does not), nothing of it read this week, no other league touched');
   eq(holdLeague({ clubs:{} }, null, [['DCR', 'Dings Crusaders']], known, '2026-11-22'), 0, 'and with no file before, nothing to hold');
+  // an entry from a file older than read says that file's day once it is carried on (the review of PR 126: old standings in a new file were today's again)
+  const bare = { ...last.clubs.DCR }; delete bare.read; const old = { generated:'2026-11-15T22:17:00Z', clubs:{ DCR:bare } }, one = { clubs:{} }, two = { clubs:{} }, D = [['DCR', 'Dings Crusaders']];
+  holdLeague(one, old, D, known, '2026-11-22'); holdLeague(two, { generated:'2026-11-22T22:17:00Z', clubs:one.clubs }, D, known, '2026-11-29');
+  eq([one.clubs.DCR.read, two.clubs.DCR.read, one.clubs.DCR.pos === bare.pos, L.entryProblems(one.clubs.DCR, 'clubs', known, '2026-11-22'), 'read' in bare], ['2026-11-15', '2026-11-15', true, [], false], 'held from a file with no read: the day that file was made, and the same day however many weeks it is held');
+  const nat = { date:'2026-11-14', src:'worldrugby' }, said = { ...bare, read:'2026-11-14' }; ok(keptAs(nat, old) === nat && keptAs(said, old) === said && keptAs(bare, null) === bare && keptAs({ ...bare, date:'2026-11-21' }, old).read === undefined, 'a nation has no league line to date, a day already said stands, and never one before the match');
 }
 
 // 8. polite fetching
