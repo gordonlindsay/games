@@ -6,7 +6,10 @@
 import fs from 'node:fs';
 import * as L from './results/lib.mjs';
 import { robotsRules, robotsAllows, cacheKey, Fetcher, GAP_MS, GIVE_UP, MAX_HOPS } from './results/fetch.mjs';
-import { pitcheroLeague, wikiLeague, nationEntries, baselineOf, roundEve } from './results/update.mjs';
+import { execFileSync } from 'node:child_process';
+import os from 'node:os';
+import { fileURLToPath } from 'node:url';
+import { pitcheroLeague, wikiLeague, nationEntries, baselineOf, roundEve, tableName, holdLeague } from './results/update.mjs';
 import { gameTeams } from './results/teams.mjs';
 
 let passed = 0, failed = 0;
@@ -120,8 +123,15 @@ eq([E2.entries.WPA.prePos, E2.entries.WPA.oppPos, E2.entries.WPA.boost, E2.entri
 ok(E2.entries.LLI.p === 10 && E2.entries.LLI.l >= 1, 'the loser\'s line counts the match too');
 const e2Undated = wikiLeague('National League 2 East', e2.replace(/Updated to match\(es\) played on [^<]*/, ''), V2, [['DOR', 'Dorking']], () => null, '2026-11-15');
 eq([e2Undated.entries.DOR.f, 'league' in e2Undated.entries.DOR, 'prePos' in e2Undated.entries.DOR], [36, false, false], 'with no date under its table: the result, but no line and no places (the table could be from before it)');
-const noVariant = wikiLeague('National League 1', wl, {}, [['RAM', 'Rams']], () => null, '2026-11-15');
-ok(noVariant.refused && !Object.keys(noVariant.entries).length, 'a name the table does not hold, with no variant, refuses the league');
+const noVariant = wikiLeague('National League 1', wl, {}, [['RAM', 'Rams'], ['CAM', 'Cambridge']], () => null, '2026-11-15');
+eq([noVariant.refused, JSON.stringify(noVariant.entries) === JSON.stringify(NL1.entries)], [false, true], 'a name written another way (Bishops Stortford, Sale) is the table\'s one team of the same words, with no variant listed for it');
+const strange = wikiLeague('National League 1', wl.replace('Bishops Stortford', 'Bishops Stortfrod'), {}, [['RAM', 'Rams']], () => null, '2026-11-15');
+ok(strange.refused && !Object.keys(strange.entries).length, 'a name the table does not hold in any spelling refuses the league');
+// 26 Dec 2026: Nottingham Rugby and Ding's Crusaders had stopped every week since 8 December
+const TOP = ['Nottingham', 'Dings Crusaders', 'Sale FC', 'Doncaster Knights', "Bishop's Stortford", 'Rosslyn Park'];
+eq(['Nottingham Rugby', "Ding's Crusaders", 'Ding\u2019s Crusaders RFC', 'Sale', 'Rosslyn Park F.C.', 'Bishops Stortford', 'Nottingham'].map(n => tableName(n, TOP)), ['Nottingham', 'Dings Crusaders', 'Dings Crusaders', 'Sale FC', 'Rosslyn Park', "Bishop's Stortford", 'Nottingham'], 'Nottingham Rugby is Nottingham, Ding\'s Crusaders is Dings Crusaders');
+eq(['Nottingham University', 'Doncaster', 'Rugby', 'Rugby Union Football Club'].map(n => tableName(n, TOP)), ['Nottingham University', 'Doncaster', 'Rugby', 'Rugby Union Football Club'], 'another club, part of a name, or no name at all: as written, never a guess');
+eq(tableName('Sale Rugby', ['Sale', 'Sale FC']), 'Sale Rugby', 'two teams of the same words: as written');
 const t = L.tableFrom([{ date:'2026-09-05', home:'A', away:'B', hs:20, as:18, hbp:0, abp:1 }, { date:'2026-09-12', home:'B', away:'C', hs:40, as:0, hbp:1, abp:0 }], ['A', 'B', 'C']);
 eq([...t.values()].map(r => [r.name, r.pos, r.pts]), [['A', 2, 4], ['B', 1, 6], ['C', 3, 0]], 'a table from results: 4 a win, and the bonus points the page marks (B: a losing bonus, then a win with a try bonus)');
 eq([...L.tableFrom([], ['X'], null).values()][0].p, 0, 'no results, no games');
@@ -233,6 +243,22 @@ eq(L.runProblems({}, null, [{ league:'X', now:jumpy, was:now.rows, days:28 }]), 
 const ageing = { generated:'2026-11-15T22:17:00Z', clubs:many(85), men:{}, women:{} }, prevAged = { generated:'2026-11-08T22:17:00Z', clubs:{ ...many(85), ...Object.fromEntries(G.clubs.slice(85, 100).map(c => [c.id, { ...F, date:'2026-09-05' }])) }, men:{}, women:{} };
 eq(L.runProblems(ageing, prevAged), [], 'entries that aged past 60 days are not counted as lost');
 ok(L.runProblems({ generated:'2026-11-08T22:17:00Z', clubs:{}, men:{}, women:{} }, { generated:'2026-11-15T22:17:00Z', clubs:{}, men:{}, women:{} }).length === 1, 'an older run than the file held is refused');
+// one league in trouble is held as last week's file had it, and the rest go ahead (26 Dec 2026)
+{
+  const entry = (date, league) => ({ ...good.clubs.FAR, date, from:L.addDays(date, 1), until:L.addDays(date, 6), next:undefined, league }), known = G.ids.clubs;
+  const last = { clubs:{ DCR:entry('2026-11-14', 'National League 1'), RAM:entry('2026-09-05', 'National League 1'), FAR:entry('2026-11-14', 'Regional 1 South Central') } };
+  for (const e of Object.values(last.clubs)) delete e.next;
+  const week = { clubs:{ RAM:entry('2026-11-21', 'National League 1'), WIM:entry('2026-11-21', 'Regional 1 South Central') } }, wim = JSON.stringify(week.clubs.WIM);
+  const n = holdLeague(week, last, [['DCR', 'Dings Crusaders'], ['RAM', 'Rams'], ['CAM', 'Cambridge']], known, '2026-11-22');
+  eq([n, Object.keys(week.clubs).sort(), JSON.stringify(week.clubs.DCR) === JSON.stringify(last.clubs.DCR), JSON.stringify(week.clubs.WIM) === wim], [1, ['DCR', 'WIM'], true, true], 'a league held: last week\'s entry kept where it still passes the checks (one 78 days old does not), nothing of it read this week, no other league touched');
+  eq(holdLeague({ clubs:{} }, null, [['DCR', 'Dings Crusaders']], known, '2026-11-22'), 0, 'and with no file before, nothing to hold');
+  // the run itself, with no page to be had: it holds what it can, refuses because that is most of them, says so in its summary, and writes nothing
+  const dir = fs.mkdtempSync(os.tmpdir() + '/tryline-results-'), sum = dir + '/summary.md', was = fs.readFileSync(root('results.json'), 'utf8'); let code = 0, said = '';
+  try { execFileSync(process.execPath, [fileURLToPath(root('tools/results/update.mjs')), '--offline', '--cache', dir, '--summary', sum], { stdio:['ignore', 'pipe', 'pipe'], timeout:60000 }); } catch (e) { code = e.status; said = String(e.stderr); }
+  const told = fs.existsSync(sum) ? fs.readFileSync(sum, 'utf8') : '';
+  ok(code === 1 && /Nothing written/.test(said) && /HELD National League 1, as last week's file had it/.test(told) && /Refused, nothing written/.test(told) && fs.readFileSync(root('results.json'), 'utf8') === was, `a run with no page to be had holds, refuses and writes nothing (${code}, ${said.trim().split('\n').slice(-3).join(' | ').slice(0, 260)})`);
+  fs.rmSync(dir, { recursive:true, force:true });
+}
 
 // 8. polite fetching
 const rr = robotsRules(fx('pitchero-robots.txt'));

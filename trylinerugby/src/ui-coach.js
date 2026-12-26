@@ -55,7 +55,8 @@ const hkMe = hc => (hcIsClub(hc) ? clubSide(hc) : catSide(hcNation(hc), hcCat(hc
 let hkNatHub = false;                                  // both jobs (Club 3): the hub last on screen was the nation's, so Back from its squad, table, sheet or Skip Ahead is there
 /* Back to the hub of the job in use: a club's (src/ui-club.js) while club mode's screens are up, else the nation's. */
 const hcHome = advanced => (hcClubMode || (typeof clubLinked === 'function' && clubLinked()) ? clubHubOpen(advanced) : hcHubOpen(advanced));   // both jobs (Club 3): the club's hub is home to both
-const hcHubBack = () => (hkNatHub && clubLinked() ? hcHubOpen() : hcHome());   // a Back button: the hub it was opened from
+let hkFromClub = false;                                // both jobs: the club's own page was where its squad or table was opened from, so Back from them is there
+const hcHubBack = () => (hkFromClub ? clubInfoOpen() : hkNatHub && clubLinked() ? hcHubOpen() : hcHome());   // a Back button: the page it was opened from
 const hkFitWord = m => T_(HC_FIT_NAMES[clamp(m.fit, 0, 2)]);
 /* Form as a small arrow, its words for a screen reader (never a glyph from the arrows' block: tools/career.mjs). */
 function hkForm(m) {
@@ -554,7 +555,7 @@ const hzInfo = '<svg class="hz-i" viewBox="0 0 16 16" aria-hidden="true"><circle
 /* The sheet as it stands: the seven, the bench, the leaders, the stars. */
 function hzState() {
   const hc = hcJob(), s = hcSheet(hc), men = hcSheetMen(hc, s);
-  return { hc, s, men, bench:hcBench(hc, s), away:hzAway(hc), stars:hcStarsOf(men.xi), rested:new Set(hcRested(hc, s).map(m => m.id)) };
+  return { hc, s, men, bench:hcBench(hc, s), away:hzAway(hc), stars:hcStarsOf(men.xi), rested:new Set(hcRested(hc, s).map(m => m.id)), out:hkKids() ? new Map() : hcOutNow(hc, s) };   // out: who is out of position, and what the side gains by it
 }
 const hkKnock = m => (clubAskOff(hcIsClub(hcJob()) ? hcJob() : null, m.id) ? T_('Rested##given a game off') : T_('Knock'));   // given the game off by a club's dilemma, or a knock
 const hzKnockSay = hc => (hcIsClub(hc) ? T_('A Knock misses the next game.') : T_('A Knock misses the next Test.'));   // a club plays games, never Tests
@@ -607,14 +608,22 @@ function hzTop(P) {
 function hzSay0(m, n, S) {
   const stars = n ? (S.stars.get(n) || []).map(id => T_(TRAIT_BY[id].name)) : [];
   const who = n ? T_('No. {0}##shirt', n) + ' ' + hkShirtName(n) + ': ' + hcName(m) : T_('Bench: {0}', hcName(m)) + ', ' + hkShirtName(m.pos);
-  return [who, String(hcRating(m, n || m.pos)), S.away.includes(m) ? T_('Called Up##a club player away with the national side this week') : '', m.knock ? (clubAskOff(hcIsClub(S.hc) ? S.hc : null, m.id) ? T_('Rested##given a game off') : hzKnockSay(S.hc)) : T_(HC_FIT_NAMES[hkKids() ? 0 : clamp(m.fit, 0, 2)]),
+  const o = n && S.out.has(n) ? S.out.get(n) : undefined, out = o === undefined ? '' : T_('Out of Position') + ', ' + (o == null ? T_('Cover##a player out of position, with nobody else for the shirt') : T_('{0} for the side##by a player out of position', hzSign(o)));
+  return [who, String(hcRating(m, n || m.pos)), out, S.away.includes(m) ? T_('Called Up##a club player away with the national side this week') : '', m.knock ? (clubAskOff(hcIsClub(S.hc) ? S.hc : null, m.id) ? T_('Rested##given a game off') : hzKnockSay(S.hc)) : T_(HC_FIT_NAMES[hkKids() ? 0 : clamp(m.fit, 0, 2)]),
     m.form ? (m.form > 0 ? T_('In Form') : T_('Out of Form')) : '', stars.length ? T_('Special Skill: {0}', stars.join(', ')) : '',
     !n && S.rested.has(m.id) ? T_('Rested') : '', S.s.c === m.id ? T_('Captain') : '', S.s.k === m.id ? T_('Goal Kicker') : ''].filter(Boolean).join(', ');
 }
+/* Out of position, along the foot of the card in words, with what the side gains by it (the owner, 26 Dec 2026: "Pick for me should show if out of
+   position but net positive"): the change in rating points, as beside each name in the panel, or Cover where nobody who plays there is free. */
+function hzOut(n, S) {
+  if (!S.out.has(n)) return '';
+  const d = S.out.get(n);
+  return `<span class="hz-oo" data-hfit="drop" data-hfloor="11" data-short="${esc(T_('Out of Pos.##Out of Position, where it does not fit'))}">${T_('Out of Position')}</span><b class="${d == null ? 'cv' : d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${d == null ? T_('Cover##a player out of position, with nobody else for the shirt') : hzSign(d)}</b>`;
+}
 function hzCard(m, n, S, me) {
-  const cls = `hz-pl f${m.knock ? 3 : hkKids() ? 0 : clamp(m.fit, 0, 2)}`, star = (S.stars.get(n) || []).length ? hkStar : '', kick = S.s.k === m.id ? `<span class="hz-boot">${hkBoot}</span>` : '';
+  const out = hzOut(n, S), cls = `hz-pl f${m.knock ? 3 : hkKids() ? 0 : clamp(m.fit, 0, 2)}${out ? ' oop' : ''}`, star = (S.stars.get(n) || []).length ? hkStar : '', kick = S.s.k === m.id ? `<span class="hz-boot">${hkBoot}</span>` : '';
   const photo = SQUAD_SHEET.pitch && squadFacesOn();     // his photo in the shirt's place, his number on it; the shirt for children, as in the list
-  const inner = `${photo ? squadFace(m, me, n) + `<span class="hz-no" aria-hidden="true">${n}</span>` : careerShirt(me, n)}<span class="hz-tags">${kick}${star}${photo ? hkForm(m) : ''}</span><span class="hz-rt">${hcRating(m, n)}</span><span class="hz-nm" data-hfit="11">${esc(hcName(m))}</span><span class="hz-marks">${hzFit(m)}${photo ? '' : hkForm(m)}</span>${S.s.c === m.id ? `<span class="hk-arm hz-armb" aria-hidden="true">${T_('Captain')}</span>` : ''}`;
+  const inner = `${photo ? squadFace(m, me, n) + `<span class="hz-no" aria-hidden="true">${n}</span>` : careerShirt(me, n)}<span class="hz-tags">${kick}${star}${photo || out ? hkForm(m) : ''}</span><span class="hz-rt">${hcRating(m, n)}</span><span class="hz-nm" data-hfit="11">${esc(hcName(m))}</span><span class="hz-marks">${hzFit(m)}${photo || out ? '' : hkForm(m)}${out}</span>${S.s.c === m.id ? `<span class="hk-arm hz-armb" aria-hidden="true">${T_('Captain')}</span>` : ''}`;
   return `<button class="${cls}${photo ? ' hz-face' : ''}" data-id="${m.id}" data-n="${n}" aria-label="${esc(hzSay0(m, n, S))}"${hkKids() ? '' : ' aria-pressed="false"'}>${inner}</button>`;
 }
 /* A club's partnerships (src/club-pairs.js), a link under the cards of the front row and of the half-backs with its word on it. None yet, none drawn. */
@@ -815,7 +824,7 @@ function hzLayout() {
   const c = Math.max(60, Math.min(184, Math.floor((w - 2*pad - 2*g)/3))), hh = Math.max(36, Math.min(86, Math.floor((h - 2*pad - gap - low - step)/3)));
   const st = $('s-coach-sheet').style, sm = hh < 66;
   for (const [k, v] of [['--c', c], ['--h', hh], ['--sh', sm ? 18 : 26], ['--nm', sm ? 15 : 19], ['--rt', sm ? 17 : 22], ['--pd', sm ? 2 : 4]]) st.setProperty(k, v + 'px');
-  P.classList.toggle('short', sm);
+  P.classList.toggle('short', sm); P.classList.toggle('slim', c < 150); P.classList.toggle('tiny', c < 120);   // what a card has room for (Out of Position)
   const x0 = Math.floor((w - 3*c - 2*g)/2), y1 = Math.max(pad, Math.floor((h - 3*hh - gap - low - step)/2)), ys = [y1, y1 + hh + gap, y1 + 2*hh + gap + low];
   for (const el of hzCards(P)) {
     const n = +el.dataset.n, row = n <= 3 ? 0 : n <= 5 ? 1 : 2, col = row ? n % 2 : n - 1;

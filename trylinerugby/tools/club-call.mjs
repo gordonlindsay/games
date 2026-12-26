@@ -109,7 +109,8 @@ const linkUp = (seed, o = {}) => {
   ok(j.stage === 'close' && j.offered && j.year === 3, `the Call at season 2's close (offered ${j.offered}, season ${j.year})`);
   ok(C.callNations(j).map(t => t.id).join() === 'ENG', 'the union\'s own side calls: England');
   ok(!C.next() || C.next().job === 'club', 'the calendar is the club\'s alone before it is taken');
-  ok(C.callNotYet() && j.uw === 60 && !j.offered, 'Not Yet: the bar back to 60, the Call gone');
+  C.callOpen(); ok(document.getElementById('cc-line').innerHTML.includes(`Not Yet drops Union Watch to ${C.UW.back}. The Call comes again at ${C.UW.max}.`), 'the Call says what Not Yet does before it is tapped (the owner, 26 Dec 2026)');
+  ok(C.callNotYet() && j.uw === C.UW.back && j.uw === 60 && !j.offered, 'Not Yet: the bar back to 60, the Call gone');
   j.offered = true; j.uw = 100;
   ok(C.callTake() && H.get() && H.get().via === 'club' && H.get().base === 3 && H.get().nat === 'ENG' && H.get().year === 1 && H.get().stage === 'squad', 'Take Both Jobs: England from season 3, its year 1, Squad Day first');
   ok(C.linked() && !j.offered && C.seasonOf(H.get()) === 3, 'both jobs held, one calendar');
@@ -574,6 +575,17 @@ const away = { weeks:0, wrong:[], back:0, up:0, notes:0 };
     ok(m && last <= +m[1] && +m[1] < next && C.next().job === 'nation' && /Round 1 of 5|Round 1 v /.test(then) && !/After Round/.test(then), `the nation's card says after which round (${m && m[0]}), and Round 1 when it is next, between the club's Round ${last} and Round ${next}`);
   }
   { const q = both(168, { cat:'women' }); C.hubOpen(); const t = $('cb-card').innerHTML.replace(/<[^>]+>/g, '|'), m = t.match(/\|v ([^|·]+) · After Round/); ok(q.cat === 'women' && m && !/Women/.test(m[1]) && /Round 1 v (?![^|]*Women)/.test(t), `a women's side: who is next is said the same way on both cards (${m && m[1]})`); }
+  { // Squad and Table are the job's whose turn it is, as the title over them is (the owner, 26 Dec 2026: they were the club's under the nation's name); the club's are on its own page as well
+    const q = both(169); C.hubOpen(); $('cb-info').click(); const club = $('ci-title').textContent; $('ci-back').click();
+    const look = (go, scr, head, back) => { $(go).click(); const w = $(head).textContent, r = [up(scr), w.includes(club) ? 'club' : /England/.test(w) ? 'nation' : '?']; $(back).click(); return r.join(' '); };
+    const home = () => { C.hubOpen(); if (!$('s-club-paper').hidden) C.paperGo(); }, hub = () => { home(); return [look('cb-squad', 's-coach-squad', 'hq-eyebrow', 'hq-back'), up('s-club') && C.jobOf() === q, look('cb-table', 's-coach-table', 'hkt-eyebrow', 'hkt-back'), up('s-club') && C.jobOf() === q, $('cb-table').textContent].join(', '); };
+    const page = () => { home(); $('cb-info').click(); const r = [$('ci-squad').hidden || $('ci-table').hidden ? 'hidden' : 'there', look('ci-squad', 's-coach-squad', 'hq-eyebrow', 'hq-back'), up('s-club-info'), look('ci-table', 's-coach-table', 'hkt-eyebrow', 'hkt-back'), up('s-club-info')]; $('ci-back').click(); return [...r, up('s-club')].join(', '); };
+    const his = C.next().job, a = [hub(), page()]; while (!C.nationDue()) H.sim(); const b1 = [hub(), page(), hub()]; C.mode = false; H.announce(H.squadPick(H.get())); const b2 = hub();
+    ok(until(() => C.next().job === 'nation' && H.get().win === 'summer' && H.get().stage === 'squad'), 'on to the nation\'s summer'); const b3 = hub();
+    const mine = 'true club, true, true club, true, Table', theirs = 'true nation, true, true nation, true, ', own = 'there, true club, true, true club, true, true';
+    ok(his === 'club' && a[0] === mine && b1[0] === theirs + 'Table' && b1[2] === b1[0] && b2 === b1[0] && b3 === theirs + 'Summer Tests', `the hub's Squad and Table: the club's on its turn, the nation's on its own (${a[0]} / ${b1[0]} / ${b2} / ${b3})`);
+    ok(a[1] === own && b1[1] === own, `the club's own page has the club's Squad and Table whoever is next, and Back from them is that page (${b1[1]})`);
+  }
   // where Back goes, what Continue brings, which job Start Fresh ends: it is on Manage, under each job's own card, and on neither hub (the owner, 26 Dec 2026)
   const b = both(162); { const page = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8'), part = id => (page.match(new RegExp(`<section class="screen" id="${id}"[\\s\\S]*?</section>`)) || [''])[0]; ok(['s-club', 's-coach', 's-hub', 's-cup'].every(id => part(id).length > 200 && !/Start Fresh|btn warn/.test(part(id))) && /id="cb-reset" aria-describedby="mg-club"[\s\S]*id="hk-reset" aria-describedby="mg-nation"/.test(part('s-manage')), 'no page you play from has a Start Fresh; Manage has one under each job'); }
   C.hubOpen();
@@ -592,7 +604,7 @@ const away = { weeks:0, wrong:[], back:0, up:0, notes:0 };
     $('cb-reset').click(); C.manageOpen('club'); ok($('cb-reset').textContent === 'Start Fresh', 'left armed and opened again, it asks again'); $('cb-reset').click(); $('cb-reset').click(); ok(!C.job && up('s-manage') && $('cb-reset').hidden && $('hk-reset').hidden, 'the club started fresh: neither job, and no Start Fresh');
   }
   const alone = fresh({ seed:163, id:bottomOffer('ENG', 163, 'SUR') }); while (alone.stage === 'tests') H.sim(); C.hubOpen();
-  ok(/Close Season/.test($('cv-go').innerHTML), 'a club alone: Close Season, as before'); C.advance(); C.newSeason(); C.hubOpen(); $('cb-back').click(); ok(!$('cb-reset').hidden && $('hk-reset').hidden, 'and on Manage, Start Fresh under the club alone');
+  ok(/Close Season/.test($('cv-go').innerHTML), 'a club alone: Close Season, as before'); C.advance(); C.newSeason(); C.hubOpen(); $('cb-info').click(); ok($('ci-squad').hidden && $('ci-table').hidden, 'and no Squad or Table on its own page: the hub has them'); $('ci-back').click(); $('cb-back').click(); ok(!$('cb-reset').hidden && $('hk-reset').hidden, 'and on Manage, Start Fresh under the club alone');
   // damaged saves
   const d = both(164); while (!C.nationDue()) H.sim(); X.save(); const good = memory['tryline.v1'], read = f => { const s = JSON.parse(good); f(s); C.job = null; H.set(null); X.restore(s); };
   read(() => {}); ok(C.linked() && canon(C.job) === canon(d) && H.get().base === 3, 'a sound save of both is left as it was');
@@ -802,10 +814,12 @@ await (async () => {
     const wide = []; const look = async name => { if (!await fits()) wide.push(name); };
     await load();
     await page.evaluate(() => { const T = window.__tryline, C = T.club, H = T.coach, j = C.start({ union:'ENG', county:'SUR', seed:9, id:C.offersAt(C.floorFor({ union:'ENG', county:'SUR' }), 9)[0] }); C.mode = true;
-      for (let s = 1; s <= 2; s++) { while (j.stage === 'tests') H.sim(); if (s === 2) j.uw = 100; C.advance(); if (s === 1) C.newSeason(); } C.paperGo(); });
+      for (let s = 1; s <= 2; s++) { while (j.stage === 'tests') H.sim(); if (s === 2) j.uw = 1000; C.advance(); if (s === 1) C.newSeason(); } C.paperGo(); });
     ok(await on() === 's-club-call', at + 'the Call, full screen'); await look('call');
     ok(await tap('#cc-take') === 's-coach-close' && await tap('#hy-go') === 's-club' && await page.locator('.cb-job').count() === 2, at + 'Take Both Jobs, Start Season: the hub of two cards'); await look('hub');
     await page.evaluate(() => { const T = window.__tryline; while (!T.club.nationDue()) T.coach.sim(); T.club.hubOpen(); });
+    { const eyebrow = id => page.locator(id).textContent(), a = [await tap('#cb-squad'), await eyebrow('#hq-eyebrow'), await tap('#hq-back'), await tap('#cb-table'), await eyebrow('#hkt-eyebrow'), await tap('#hkt-back')], b = [await tap('#cb-info')]; await look('the club\'s page with both jobs'); b.push(await tap('#ci-squad'), await eyebrow('#hq-eyebrow'), await tap('#hq-back'), await tap('#ci-table'), await eyebrow('#hkt-eyebrow')); await page.keyboard.press('Escape'); await wait(150); b.push(await on(), await tap('#ci-back'));
+      ok([0, 2, 3, 5].map(i => a[i]).join() === 's-coach-squad,s-club,s-coach-table,s-club' && /^England/.test(a[1]) && /^England/.test(a[4]) && [0, 1, 3, 4, 6, 7].map(i => b[i]).join() === 's-club-info,s-coach-squad,s-club-info,s-coach-table,s-club-info,s-club' && !/England/.test(b[2] + b[5]), at + `the nation next: Squad and Table are England's, the club's on its own page, Back where each came from (${a[1]}; ${b[2]})`); }
     ok(await tap('#cb-play') === 's-coach-squad' && await tap('#hq-go') === 's-club' && await tap('#cb-play') === 's-coach-sheet', at + 'Pick Squad, Announce Squad, Pick Team: the Test\'s sheet'); await look('sheet');
     ok(await tap('#hz-sim') === 's-coach-sheet' && await tap('#hz-kick') === 's-coach-result' && /Club Game: /.test(await page.locator('.hr-week').textContent()), at + 'Instant: the Test, and the week\'s club game on its card'); await look('result');
     ok(await tap('#hr-go') === 's-club', at + 'Next: the hub');
@@ -821,7 +835,7 @@ await (async () => {
     ok(await tap('#hy-go') === 's-club' && await page.evaluate(() => { const T = window.__tryline; return T.club.seasonOf(T.coach.get()) === T.club.job.year && T.coach.get().year === 2; }), at + 'Start Season starts both');
     // a nation started from Manage while the Call waits; Back in the nation's hub; Continue's words (the review of 23 Dec 2026)
     await page.evaluate(() => { const T = window.__tryline, C = T.club, H = T.coach; T.debug.goHome(); H.set(null); C.job = null; const j = C.start({ union:'ENG', county:'SUR', seed:9, id:C.offersAt(C.floorFor({ union:'ENG', county:'SUR' }), 9)[0] }); C.mode = true;
-      for (let s = 1; s <= 2; s++) { while (j.stage === 'tests') H.sim(); if (s === 2) j.uw = 100; C.advance(); if (s === 1) C.newSeason(); } C.paperGo(); });
+      for (let s = 1; s <= 2; s++) { while (j.stage === 'tests') H.sim(); if (s === 2) j.uw = 1000; C.advance(); if (s === 1) C.newSeason(); } C.paperGo(); });
     ok(await on() === 's-club-call' && await tap('#cc-back') === 's-manage' && await tap('#mg-nation') === 's-coach-new' && await tap('#hk-go') === 's-coach', at + 'the Call left waiting, a nation started from Manage');
     ok(await tap('#hk-back') === 's-manage' && await tap('#mg-club') === 's-coach-close', at + 'Coach a Club: the close season, not the Call again');
     await page.evaluate(() => { const T = window.__tryline, C = T.club, H = T.coach; H.end(); C.callTake(); C.newSeason(); C.hubOpen(); }); await look('the hub of both');
@@ -849,7 +863,7 @@ await (async () => {
     ok(await tap('#mg-club') === 's-club-new' && await tap('#cw-go') === 's-club' && await page.locator('.cb-job').count() === 2 && /Pick Team/i.test(await page.locator('#cb-play').textContent()) && await page.evaluate(() => { const T = window.__tryline; return T.club.linked() && T.club.next().job === 'nation' && T.club.job.year === T.club.seasonOf(T.coach.get()) + 1; }), at + 'the next club taken: the hub of both, the nation\'s Test next'); await look('hub, the next club waiting');
     if (process.env.SHOTS) await page.screenshot({ path:`${process.env.SHOTS}/next-club-${w}x${h}.png` });
     // a double tap on each button that brings a new screen up: the second (120 ms on, at the same place) never presses anything there
-    const CALL = `const T = window.__tryline, C = T.club, H = T.coach; T.debug.goHome(); H.set(null); C.job = null; const j = C.start({ union:'ENG', county:'SUR', seed:9, id:C.offersAt(C.floorFor({ union:'ENG', county:'SUR' }), 9)[0] }); C.mode = true; for (let s = 1; s <= 2; s++) { while (j.stage === 'tests') H.sim(); if (s === 2) j.uw = 100; else { C.advance(); C.newSeason(); } }`;
+    const CALL = `const T = window.__tryline, C = T.club, H = T.coach; T.debug.goHome(); H.set(null); C.job = null; const j = C.start({ union:'ENG', county:'SUR', seed:9, id:C.offersAt(C.floorFor({ union:'ENG', county:'SUR' }), 9)[0] }); C.mode = true; for (let s = 1; s <= 2; s++) { while (j.stage === 'tests') H.sim(); if (s === 2) j.uw = 1000; else { C.advance(); C.newSeason(); } }`;
     const TWO = CALL + ' C.advance(); C.callTake(); C.newSeason(); while (!C.nationDue()) H.sim();', CLOSE = CALL + " C.advance(); C.callTake(); C.newSeason(); for (let g = 0; g < 6 && !(j.stage === 'close' && H.get().stage === 'close'); g++) C.skip('season', { move:false, star:false, youth:false, deal:false, market:false, world:false, captain:false, target:false });";
     const twice = [];
     for (const [name, setup, sel, want] of [['Continue to the Call', CALL + ' C.hubOpen();', '#cv-go', 's-club-paper'], ['the paper, on to the Call', CALL + ' C.advance(); C.hubOpen();', '#cp-go', 's-club-call'], ['Take Both Jobs', CALL + ' C.advance(); C.paperGo();', '#cc-take', 's-coach-close'], ['Not Yet', CALL + ' C.advance(); C.paperGo();', '#cc-not', 's-coach-close'],
