@@ -8,7 +8,18 @@ const DAY_GROUNDS = {
   international:{ id:'international', label:K_('International##ground: an international test stadium'), base:0.95, edge:0.73, swing:0.30, late:0.34,
     bass:90, treble:5100, space:0.114, returnGain:0.21, width:0.10 }
 };
+/* A club's league match (Head Coach's club mode) is on the ground that club has built (clubGroundSeen, src/club-works.js; the owner, 26 Dec 2026: "You're upgrading
+   the stadium, you're not really seeing much change because of it"): its look, its sound and how full it is. Five steps: the rail and the pavilion; a small stand
+   either side of it; low stands down both sides, and a few rows at the ends; higher ones, roofed at the ends too; and two tiers all the way round. */
+const DAY_CLUB_GROUNDS = [
+  DAY_GROUNDS.club,
+  { ...DAY_GROUNDS.club, stand:1, base:0.58, edge:0.6 },
+  { ...DAY_GROUNDS.county, label:DAY_GROUNDS.club.label, base:0.66, edge:0.72, returnGain:0.09 },
+  { ...DAY_GROUNDS.county, label:DAY_GROUNDS.club.label, stand:1 },
+  { ...DAY_GROUNDS.international, label:DAY_GROUNDS.club.label, base:0.9 },
+];
 function dayGroundFor(m, currentCup) {
+  if (m?.hc?.ground) return { ...DAY_CLUB_GROUNDS[m.hc.ground.step], fill:m.hc.ground.fill, home:m.hc.ground.home };
   if (m?.cup === 'tour') return DAY_GROUNDS.international;  // including the composite touring side
   if (m?.cup === 'county' && currentCup?.id === 'county' && currentCup.round === 2) return DAY_GROUNDS.county;
   return (m?.nations ?? (m?.nat?.length === 2 && m.nat.every(isNation))) ? DAY_GROUNDS.international : DAY_GROUNDS.club;
