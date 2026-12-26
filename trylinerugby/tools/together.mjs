@@ -177,6 +177,8 @@ const champBefore = JSON.stringify(X.champ());
   s.kidsR = 0.42; S.open({ mode:'grown' });
   const page = (await import('node:fs')).readFileSync(new URL('../index.html', import.meta.url), 'utf8');   // the harness's stand-in elements carry no text: read the label from the page
   ok(!$('st-reset').hidden && /<button class="btn" id="st-reset" hidden>Reset Minis Level<\/button>/.test(page) && $('st-links').classList.contains('three'), 'once it has, Grown-Ups shows Reset Kids Level under Privacy and Support');
+  S.close(); D.goHome(); T.home.open('settings'); $('ts-tab-game').click(); $('b-grown').click();
+  ok($('st-back').textContent === 'Back to Settings', `opened from Settings, it goes back to Settings and says so (${$('st-back').textContent})`);
   $('st-reset').click();
   ok(!K.gate() && !K.minis.open() && s.kidsR === 0 && !$('m-store').hidden && $('st-msg').textContent === 'Minis level is back to the start.' && $('st-reset').hidden, 'pressed: no grown-up check, the rating back to the start at once, said, and the button goes');
   S.close();

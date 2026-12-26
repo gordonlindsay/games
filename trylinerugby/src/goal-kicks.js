@@ -357,7 +357,10 @@ function dropZone(c) {                                     // is this carrier of
   if (!inp || c !== ctrlOf(t) || b.state !== 'held' || b.carrier !== c || M.phase !== 'play' || M.cut || c.hold < 0.3 || c.bind) return off();
   const j = frameVec(t, inp.world());
   if (Math.abs(j.y) > 0.55 || j.x < -0.3) return off();   // pointing at touch, or back: the button is today's kick
-  const proj = projectHold(c, holdLead()), f = toFrame(t, proj.x, proj.y), D = hyp(110 - f.x, 35 - f.y);
+  const S = M.stats.gain, life = M.careerLifeStats, made = [S[0], S[1], M.runStart, M.longestRun, life && life.metres];   // the button asks this every frame, and the step it runs ahead (moveAll) counts the metres made as it goes:
+  const proj = projectHold(c, holdLead());                 // ground he has not run yet is put back with him, for the full-time card, the longest carry and a career's target. (A CPU kicker's one look ahead as he strikes still counts: tools/calls.mjs's pins hold its stats)
+  [S[0], S[1], M.runStart, M.longestRun] = made; if (life) life.metres = made[4];
+  const f = toFrame(t, proj.x, proj.y), D = hyp(110 - f.x, 35 - f.y);
   if (f.x < 70 || f.x > 104 || D > 42 || Math.abs(Math.atan2(35 - f.y, 110 - f.x)) > 40*D2R) return off();
   const g = goalOf(t, proj.x, proj.y, 'drop', c, CALM);
   const on = g.mClear <= k.range;                          // in range: a calm pure strike reaches the bar
@@ -385,13 +388,11 @@ const HOLD_KEYS = ['x', 'y', 'vx', 'vy', 'fx', 'fy', 'down', 'tcd', 'side', 'hol
 function projectHold(c, lead) {
   const t = c.team, n = Math.max(0, Math.round(lead/STEP)), dt = n ? lead/n : 0, P = M.players;
   const saved = P.map(p => HOLD_KEYS.map(k => p[k])), steps0 = M.stats.steps, drop0 = c.drop;
-  const made = [M.stats.gain[0], M.stats.gain[1], M.runStart, M.longestRun], life = M.careerLifeStats, metres0 = life && life.metres;   // moveAll counts the metres made as it goes: ground he has not run yet is never his
   if ((!isHuman(t) || proRun(c)) && !c.drop) c.drop = { t:1e9, g:null };   // a CPU kicker (Pro Mode: or your teammate) brakes through the wind-up, and never strikes inside the projection
   for (let i = 0; i < n; i++) moveAll(dt);
   const out = { x:c.x, y:c.y, vx:c.vx, vy:c.vy, opps:P.filter(q => q.team !== t && q.down <= 0).map(q => ({ q, x:q.x, y:q.y, vx:q.vx, vy:q.vy })) };
   P.forEach((p, i) => HOLD_KEYS.forEach((k, j) => { p[k] = saved[i][j]; }));
   M.stats.steps = steps0; c.drop = drop0;
-  [M.stats.gain[0], M.stats.gain[1], M.runStart, M.longestRun] = made; if (life) life.metres = metres0;
   return out;
 }
 // the chargers: every standing opponent within 15m of the kick spot ahead of it or level, and behind it only within the shoulder radius (a man on the

@@ -164,6 +164,8 @@ await (async () => {
       $('pz-resume').click();
       // On Fire: whose
       T.clarity.say('On Fire', 'big fire', 1); out.fire = $('banner').textContent;
+      // the Golden Try, by its own way in: one line inside the screen, with its rule over it
+      T.clarity.say('Golden Try', 'big', null, 'Next Score Wins'); { const m = $('banner').firstChild, w = m.offsetWidth, top = $('banner').getBoundingClientRect().top + m.offsetTop; out.gold = { words:m.textContent, in:w <= innerWidth && top + m.offsetHeight <= innerHeight, lines:Math.round(m.offsetHeight/parseFloat(getComputedStyle(m).fontSize)) }; }
       // the scrum's Set, before it is answered and after
       const P = CanvasRenderingContext2D.prototype, was = P.fillText; let said = []; P.fillText = function (t, ...a) { said.push(String(t).toUpperCase()); return was.call(this, t, ...a); };
       T.scrum(0, 60, 35); for (let n = 0; n < 200 && !(T.M.cut && T.M.cut.kind === 'scrum'); n++) await frame();
@@ -184,6 +186,7 @@ await (async () => {
     ok(r.held, at + 'a button held down keeps its own letters'); ok(r.room.every(n => n >= 0), at + `Switch inside its button and Sprint inside its ring (${r.room})`);
     ok(r.pause.up && r.pause.over <= 0 && r.pause.seen === 3 && r.pause.names > 38, at + `the pause card in a close-up, the longest names: Resume, Skip to Full Time and Quit in view (${j(r.pause)})`);
     ok(r.set[0] && !r.set[1], at + `the scrum's Set shows until it is answered, then Good Timing has its place (${r.set})`);
+    ok(r.gold.in && r.gold.lines === 1 && r.gold.words === 'Next Score WinsGolden Try', at + `Golden Try on one line, all of it on the screen, its rule over it (${j(r.gold)})`);
     ok(/FRA|NZL/.test(r.fire), at + `On Fire says whose (${r.fire})`);
     ok(r.cup.by.startsWith('Tries,Toss') && r.cup.tall < 30, at + `a level knockout says Tries or Toss, on one line (${j(r.cup)})`);
     ok(!errors.length, at + 'no page errors (' + errors.join('; ') + ')'); await ctx.close();
