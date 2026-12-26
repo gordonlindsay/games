@@ -74,7 +74,7 @@ h2.title{margin:0;font:900 clamp(34px,8vw,52px)/.9 var(--display);text-transform
 .tag{margin:0;color:var(--chalk-dim);max-width:34ch}
 .set{display:grid;grid-template-columns:7.5em 1fr;align-items:center;gap:12px}
 .lbl{font:700 12px/1.2 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--chalk-dim)}
-.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1.5px solid var(--rule-hi);border-radius:6px;overflow:hidden;min-width:0}
+.seg{background:var(--panel);display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1.5px solid var(--rule-hi);border-radius:6px;overflow:hidden;min-width:0}
 .seg button{appearance:none;border:0;background:transparent;min-height:44px;padding:0 6px;font-weight:700;color:var(--chalk-dim);cursor:pointer}
 .seg button+button{border-left:1.5px solid var(--rule-hi)}
 .seg button[aria-pressed="true"]{background:var(--chalk);color:var(--night)}
@@ -225,7 +225,7 @@ span.pk-group{flex:0 1 auto;min-width:0;font:800 16px/1.1 var(--body);text-align
 .pk-bar{height:8px;border-radius:4px;background:var(--rule-hi);overflow:hidden}
 .pk-bar i{display:block;height:100%;background:var(--chalk);transform-origin:left center;transform:scaleX(var(--v))}
 .pk-step{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px}
-.pk-step .btn{min-height:44px}
+.pk-step .btn{min-height:44px;padding-inline:6px}   /* Previous and its chevron in half a phone (Two Player at 568 and 667) */
 /* the lift's hint (pickHint, src/ui-menus.js): a controller's chip under the count, X: Buttons or X: Team, the hint chip's look in Title
    Case. Previous and Next span both rows, so the row keeps its 44px, and give up padding, never their words, to the chip's width (568 wide).
    Both wordings share one cell, the other hidden, so the chip is always the wider's width and Previous and Next never shift as X is pressed */
@@ -840,7 +840,7 @@ body:has(#m-pause.cam-preview:not([hidden])) :is(#controls,#b-pause,#banner,.hc,
 .cr-trait{position:relative;display:flex;align-items:center;min-width:0;min-height:30px;padding:5px 6px;border:1.5px solid var(--k);border-radius:4px;color:var(--k)}   /* one line: the name; a locked one's number sits in the corner */
 .cr-trait b,.cr-trait span{display:block;min-width:0;font:700 13px/1.1 var(--body);white-space:nowrap}
 .cr-trait b{flex:1 1 auto}
-.cr-trait span{position:absolute;top:1px;right:3px;font-variant-numeric:tabular-nums}
+.cr-trait span{position:absolute;top:1px;right:6px;font-variant-numeric:tabular-nums}
 .cr-trait.off{align-items:flex-end;padding-bottom:4px;border-color:color-mix(in srgb,var(--k) 45%,var(--rule-hi));color:var(--chalk-dim);opacity:.8}   /* its skill's colour, faint: which skill earns it */
 .cr-trait.off span{font-size:10px;font-weight:700;line-height:1;color:var(--k)}
 /* Train: the Skill Games' tiles, each its picture and name with the skill it trains under them; the open games in rows of four,
@@ -1536,7 +1536,7 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
 .lk-n{margin-left:4px;font:800 15px/1 var(--display);letter-spacing:.02em;font-variant-numeric:tabular-nums}
 /* Ball and Boots: each drawn in its colours; a locked one dimmed, with the pip and name of the medal that unlocks it */
 .lk-t1,.lk-t2{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;--per:5}   /* rows centred, so 13 make 5, 5 and 3 (7 and 6 on a wider screen) */
-#s-locker .btn.lk-item{flex:0 0 calc((100% - (var(--per) - 1)*8px)/var(--per));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:80px;padding:8px 4px;text-align:center}
+#s-locker .btn.lk-item{flex:0 0 calc((100% - (var(--per) - 1)*8px)/var(--per));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:80px;padding:8px 0;text-align:center;position:relative}
 .lk-item svg{display:block;width:54px;height:36px}
 .lk-iname{font:700 13px/1.1 var(--body)}
 #s-locker .btn.lk-item[aria-pressed="true"]{border-color:var(--flood);box-shadow:inset 0 0 0 2px var(--flood)}
@@ -1544,7 +1544,7 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
 .lk-item.lk-off svg{opacity:.3}
 .lk-item.lk-off .lk-iname{color:var(--chalk-dim)}
 .lk-why{display:flex;align-items:center;gap:4px;font-size:11px;line-height:1.1;color:var(--chalk-dim);white-space:nowrap}
-.lk-why .lk-pip{width:10px;height:10px;border-width:1.5px}
+.lk-why .lk-pip{position:absolute;top:6px;left:6px;width:10px;height:10px;border-width:1.5px}   /* the medal's colour in the tile's corner, so its name has the whole width (Sharpshooter, On Fire Twice) */
 /* Legends: men's then women's, five a row; a locked side is a padlock and the Gold count it needs */
 .lk-t3 .lbl{display:block;margin:0 0 4px}
 .lk-legrow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
@@ -1568,7 +1568,15 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
   .lk-tabs{grid-auto-flow:row;align-self:start}
   .lk-tabs button+button{border-left:0;border-top:1.5px solid var(--rule-hi)}
   .lk-body{align-self:center}
+  .lk-body.lk-t4{align-self:start;max-height:calc(100dvh - 24px);overflow-y:auto}   /* the 23 achievements scroll beside the tabs, so the tabs and Back to Team stay on the screen */
   .lk-tally{gap:10px}
+}
+@media (orientation:landscape) and (max-width:620px){
+  #s-locker .lk-wrap{grid-template-columns:124px minmax(0,1fr)}   /* the smallest phone: the tabs give the tiles their room */
+  .lk-leg{padding-inline:0}
+  #s-locker .btn.lk-back{padding-inline:4px}
+  .lk-why{padding-inline:2px;white-space:normal}   /* On Fire Twice takes two lines */
+  #seven-detail .cr-traits{grid-template-columns:repeat(2,minmax(0,1fr))}   /* Safe Hands in half a small phone */
 }
 @media (orientation:landscape) and (max-height:420px){
   #s-locker .lk-wrap{gap:8px 12px}
@@ -1781,6 +1789,8 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
 .cr-offers.wide .cr-offer .lbl{grid-column:1/-1}
 .cr-offer.stay{border-style:dashed}
 .cr-offer.stay .lbl{color:var(--chalk)}
+.cr-offer.ask{border-color:var(--flood)}
+.cr-offer.ask .lbl{color:var(--flood)}   /* tapped once: Tap Again to Sign */
 @media (max-width:620px){ .cr-offers{grid-template-columns:repeat(2,minmax(0,1fr))} }
 /* a phone 380px tall or less (667x375): the card's sections 6px apart, so the trophy row fits with the skills, traits and bars */
 @media (orientation:landscape) and (max-height:380px){ .cr-card{gap:6px} }
@@ -1952,6 +1962,10 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
 .hc-comps.n8 .btn.hc-comp,.hc-comps.n9 .btn.hc-comp{min-height:60px;font-size:15px}
 .hc-comp .cup-trophy{width:16px;height:16px;flex:none}
 .hc-comp.locked::after{flex:none}   /* the lock keeps its size: the name wraps, never the lock */
+@media (orientation:landscape) and (max-width:620px){
+  .hc-comps:is(.n1,.n2,.n3) .btn.hc-comp{font-size:18px}   /* Championship and its lock */
+  .hc-comps.n8 .btn.hc-comp,.hc-comps.n9 .btn.hc-comp{font-size:14px}
+}
 .hp-drills .drills{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}   /* PR #14's ten games in rows of four: seven and How to Play, then the three contact games and For Grown-Ups */
 .hp-drills .btn.drill{min-height:70px;padding:5px 6px;gap:3px;font-size:14px;line-height:1.1}
 .hp-drills .dc-icon{width:28px;height:28px}
@@ -2789,7 +2803,7 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 /* Career. Keep match actions on the hub and move the record and reset into My career. */
 #cn-num button{display:flex;flex-direction:column;justify-content:center;align-items:center;line-height:1.05;white-space:normal;font-size:clamp(12px,1.7vw,16px);padding:4px 2px;overflow-wrap:normal}
 #cn-num small{font:850 17px/1 var(--display);margin-bottom:2px}
-.seven-brief{display:grid;gap:4px;border-top:1px solid var(--rule-hi);padding:7px 0 1px;font:700 15px/1.15 var(--body)}
+.seven-brief{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;border-top:1px solid var(--rule-hi);padding:7px 0 1px;font:700 15px/1.15 var(--body)}
 .seven-brief .lbl{color:var(--flood);white-space:nowrap}
 .seven-context{margin:0;color:var(--chalk);font:400 16px/1.2 var(--body);text-transform:none}
 .seven-wrap{max-width:920px}

@@ -498,7 +498,9 @@ function pageScenes(T, H) {
     },
     'home-tools': async () => {                               // beside the wordmark: the offline line, Install Game, Updating
       own('FAR'); home(); for (const id of ['app-tools', 'offline-status', 'b-install', 'offline-update']) $(id).hidden = false;
-      await cap('updating', ['b-install', 'offline-update']); $('offline-update').hidden = true; await cap('offline', ['b-install', 'offline-status']);
+      await cap('updating', ['b-install', 'offline-update']); $('offline-update').hidden = true;
+      if (innerHeight <= 340) $('b-install').hidden = true;    // on Safari's bars Offline Ready gives way to Install Game (styles.css): it is up only without it
+      await cap('offline', innerHeight <= 340 ? 'offline-status' : ['b-install', 'offline-status']);
     },
     'home-app': async () => {                                 // the iPhone app, free
       own('FAR'); native(); await cap('free', 's-home');
