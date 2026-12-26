@@ -3441,6 +3441,7 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
   .hk-hub .cb-two{gap:4px}
   .hk-hub .cb-job{padding:1px 7px;gap:6px}
   .hk-hub .cb-job .jersey{width:28px;height:28px}
+  .hk-hub .cb-both .cb-jn,.hk-hub .cb-two .cb-jn{font-size:12px;line-height:1.05}   /* two jobs, both opponents' names on two lines (French) */
   .cb-both .cb-js{display:none}
   .hk-hub .cr-main{gap:5px}
   .hk-hub .cr-main .title{font-size:26px}
