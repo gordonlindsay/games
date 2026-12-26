@@ -54215,7 +54215,7 @@ function cdSide(job, side = $('dl-side'), more = '') {
   const wont = clubMoodOut(job, m), feels = !more && clubMoodLow(job, m) ? line(T_('Mood'), T_(CLUB_MOODS[clubMoodOf(job, m)])).replace('dl-line', 'dl-line dl-mood') : '';   // only when it is low (src/club-mood.js)
   if (m.c === 0) {                                     // run out: who stays, changed as often as you like until the season starts
     const most = clubYearsMax(m), ends = m.rn > 0 ? '' : clubPairLostLine(job, m), opt = (y, l) => `<button data-years="${y}" aria-pressed="${(m.rn | 0) === y}"><span data-hfit="11">${l}</span></button>`;
-    body = line(T_('Contract'), T_('Run Out##a contract')) + (wont ? '' : line(T_('Asks##for a season'), clubCoin(m.ask))) + feels + (wont ? '' : cdNo ? `<p class="mk-left dl-no">${esc(cdNo)}</p>` : ends ? `<p class="mk-left mk-pair" data-fit="wrap">${esc(ends)}</p>` : '');
+    body = line(T_('Contract'), T_('Run Out##a contract')) + (wont ? '' : line(T_('Asks##for a season'), clubCoin(m.ask))) + feels + (wont ? '' : cdNo ? `<p class="mk-left dl-no">${esc(cdNo)}</p>` : ends ? `<p class="mk-left mk-pair" data-fit="wrap">${esc(ends)}</p>` : `<p class="mk-left" aria-hidden="true">\u00a0</p>`);   // the place a refusal comes up in is kept, so the years stay under the finger
     btns = (wont ? `<p class="mk-off">${T_('Won’t Sign a New Contract')}</p>` : `<div class="seg dl-years" role="group" aria-label="${T_('Contract')}">${opt(0, T_('Let Go'))}${[1, 2, 3].filter(y => y <= most).map(y => opt(y, cdYears(y))).join('')}</div>`) + (more ? `<div class="mk-btns">${more}</div>` : '');
   } else {
     const ext = clubExtendWhy(job, m), ask = clubExtendAsk(job, m);
