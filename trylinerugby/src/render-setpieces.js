@@ -423,7 +423,8 @@ function drawScrum(c, g) {
   cutBall(mid - shF*0.5*sc*(1 - roll), Math.min(ground + (0.06 - 0.075*roll)*H, by - 7 - Math.max(5, fs*0.17)*0.62), fs, roll*6);
   // calls
   const call = t < 0.75 ? K_('Crouch##scrum call') : t < 1.3 ? K_('Bind##scrum call') : t < 1.9 ? 'Set' : null;
-  if (call && t > CUT_IN) cutText(call === 'Set' ? T_('Set##scrum call') : call, H*(packed ? 0.29 : 0.37), H*(call === 'Set' ? 0.17 : 0.13), call === 'Set' ? 1 : 0.92);
+  const spoken = t - (c.noteAt ?? -9) < 0.9;   // Good Timing or Early is up (scrumPush), where Set would stand: one at a time
+  if (call && t > CUT_IN && !(call === 'Set' && spoken)) cutText(call === 'Set' ? T_('Set##scrum call') : call, H*(packed ? 0.29 : 0.37), H*(call === 'Set' ? 0.17 : 0.13), call === 'Set' ? 1 : 0.92);
   ctx.fillStyle = 'rgba(8,14,10,.8)'; rrect(bx - 3, by - 3, bw + 6, bh + 6, 4); ctx.fill();
   ctx.fillStyle = M.two ? (frac >= 0 ? ringCol(0) : ringCol(1)) : (frac >= 0 ? C.ctrl : showCol(1));   // two player: each pack's gain in its player's colour
   if (frac > 0) ctx.fillRect(W*0.5, by, bw/2*frac, bh); else if (frac < 0) ctx.fillRect(W*0.5 + bw/2*frac, by, -bw/2*frac, bh);

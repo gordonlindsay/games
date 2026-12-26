@@ -75,6 +75,21 @@ const NAME = ['Low', 'Normal', 'High'], homeNext = j => { for (let g = 0; j.stag
     for (const [bad, tix] of [[7, undefined], ['2', undefined], [null, undefined], [1, undefined], [{}, undefined], [0, 0]]) { const s = JSON.parse(memory['tryline.v1']); s.club = { ...s.club, tix:bad }; X.restore(s); setAge('adult'); ok(C.job && C.job.tix === tix, `damaged: ${JSON.stringify(bad)}`); } }
 }
 
+// 5b. the home day on the result's card (played through, 25 Dec 2026: a coach could not tell what the crowd, the sponsors or an idea were worth): exactly what
+//     the game put in the books, the crowd the screen said; nothing away, for Juniors, or for the Kids level
+{
+  let home = 0, away = 0; const bad = [];
+  for (const seed of [5, 9, 31]) { const j = fresh(seed), ideas = C.IDEAS.slice(); C.Q.n = C.Q.kids = 0;
+    for (let g = 0; g < 40 && j.stage === 'tests'; g++) {
+      const at = H.ahead(j).home === 0, id = at ? ideas[g % ideas.length] : null, picked = id && C.ideaPick(id), said = at ? C.tickets(j).prices.find(p => p.on).crowd : 0, was = { ...j.ledger }, r = H.sim(), d = r && r.day, got = k => (j.ledger[k] | 0) - (was[k] | 0);
+      if (!at) { away++; if (d) bad.push('a day away'); continue; } home++;
+      if (!d || d.crowd !== said || d.gate !== got('gate') || d.ads !== got('ads') || d.made !== got('events') - got('extras') || (d.idea || null) !== (picked ? id : null)) bad.push(`${seed} game ${g}: ${canon(d)} v ${said} ${got('gate')} ${got('ads')}`);
+      if (home === 1) { H.setLast(r); H.resultShow(); const t = document.getElementById('hr-news').innerHTML.replace(/<[^>]+>/g, ''); if (!t.includes(`Home Crowd ${said}`) || !t.includes('Tickets +') || !t.includes('Sponsors +') || !t.includes('Barbecue +') && picked && id === 'barbecue') bad.push('said: ' + t); }
+    } }
+  setAge('junior'); { const j = fresh(5); j.band = 'simple'; homeNext(j); if ((H.sim() || {}).day) bad.push('a day on Juniors'); } setAge('adult');
+  ok(home > 25 && away > 25 && !bad.length, `${home} home games on their cards as they went in the books, and nothing on ${away} away ones or for Juniors${bad.length ? ': ' + bad.slice(0, 3).join('; ') : ''}`);
+}
+
 // 6. the screen
 {
   const $ = id => document.getElementById(id), j = fresh(81); C.hubOpen(); ok(/id="cb-tix"/.test($('cb-card').innerHTML) && /Match Day/.test($('cb-card').innerHTML), 'the club\'s card has Match Day'); C.tixOpen();

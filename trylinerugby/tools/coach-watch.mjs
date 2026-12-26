@@ -415,7 +415,7 @@ const until = (f, max = 20000) => { for (let i = 0; i < max && U.watchState() &&
   const LIVE = Object.values(U.LIVE), HINTS = Object.values(U.HINTS).flatMap(x => Object.values(x));
   ok(LIVE.every(l => l.length >= 3 && new Set(l).size === l.length) && HINTS.every(l => l.length >= 3 && new Set(l).size === l.length), `at least three wordings for each of the ${LIVE.length} kinds of play and ${HINTS.length} hints (${LIVE.flat().length + HINTS.flat().length} in all)`);
   const bad = {}, note = (k, x) => { (bad[k] = bad[k] || []).push(x); }, H = U.HW_LIVE, seen = new Set(); let lines = 0, hints = 0, tries = 0, flashes = 0, told = 0, twice = 0, matches = 0, secs = 0;
-  for (const speed of ['key', 'normal', 'fast']) for (const [nat, seed] of [['NZL', 3], ['ENG', 5], ['WAL', 9], ['ITA', 7]]) {
+  for (const speed of ['key', 'normal', 'fast']) for (const [nat, seed] of [['NZL', 3], ['ENG', 5], ['WAL', 9], ['ITA', 7], ['SCO', 4], ['FIJ', 8]]) {
     U.end(); U.start({ nat, cat:'men', seed }); U.announce(); U.watchGo(); while (U.watchState().speed !== speed) U.watchSpeed(); matches++;
     const W = U.watchState(), said = [], tag = `${speed} ${nat}`; let cur = null, clock = 0, on = false, lastFlash = -9, flashAt = 0, tried = 0, spoken = '';
     for (let i = 0; i < 60000 && W.mode !== 'full'; i++) {
@@ -428,6 +428,7 @@ const until = (f, max = 20000) => { for (let i = 0; i < max && U.watchState() &&
         if (cur && !now && !false0 && cur.t < cur.need - 0.051) note('short', `${tag} "${cur.said}" ${cur.t.toFixed(2)}s`);
         lines++; if (W.live.hint) { hints++; seen.add(W.live.hint.split(' ')[0]); if (said.includes(W.said)) twice++; said.push(W.said); }
         else if (W.at && W.said !== 'Half Time' && !W.m.events.slice(Math.max(0, W.at - 6), W.at).some(e => U.watchLines(e).includes(W.said)) && !U.watchLines(W.m.events[W.at - 1]).includes(W.said)) note('stale', `${tag} at ${W.at} "${W.said}"`);
+        if (!W.live.hint && W.at) { const now = W.m.events[W.at - 1], of = W.m.events.slice(Math.max(0, W.at - 6), W.at).reverse().find(e => U.watchLines(e).includes(W.said)); if (of && of.s !== now.s && now.k !== 'scrum' && !['half', 'full', 'golden'].includes(now.k)) note('past', `${tag} at ${W.at} "${W.said}" with ${now.k} for the other side`); }
         cur = { key, said:W.said, hint:W.live.hint };
       }
       cur.t = W.live.t; cur.need = W.live.need;
@@ -448,7 +449,7 @@ const until = (f, max = 20000) => { for (let i = 0; i < max && U.watchState() &&
     }
     secs += clock; U.watchFinishTap();
   }
-  for (const k of ['short', 'hint', 'stale', 'untrue', 'name', 'flash']) ok(!bad[k], `the live text, ${{ short:'every line up long enough to read, or a score took its place', hint:'a hint always stays long enough to read, whatever comes', stale:'a line of play is of the last few events', untrue:'a hint is never against the panel', name:'a player hint names the player', flash:'each try one flash, a second or more, the side and the scorer on it, the match held' }[k]}${bad[k] ? `: ${bad[k].length}, ${bad[k].slice(0, 3).join('; ')}` : ''}`);
+  for (const k of ['short', 'hint', 'stale', 'past', 'untrue', 'name', 'flash']) ok(!bad[k], `the live text, ${{ short:'every line up long enough to read, or a score took its place', hint:'a hint always stays long enough to read, whatever comes', stale:'a line of play is of the last few events', past:'a line of play never comes once the other side plays on with the ball', untrue:'a hint is never against the panel', name:'a player hint names the player', flash:'each try one flash, a second or more, the side and the scorer on it, the match held' }[k]}${bad[k] ? `: ${bad[k].length}, ${bad[k].slice(0, 3).join('; ')}` : ''}`);
   ok(hints/matches >= 5 && lines/matches >= 30 && seen.size >= 5 && !twice, `${matches} matches: ${Math.round(lines/matches)} lines and ${Math.round(hints/matches)} hints a match, of ${seen.size} kinds (${[...seen].join(', ')}), no hint twice in a match (${twice}), a line every ${(secs/lines).toFixed(1)}s`);
   ok(flashes === tries && tries > 20, `every try flashed, once (${flashes} of ${tries})`);
   ok(told/matches < 16 && told > 0, `a screen reader is told ${Math.round(told/matches)} things a match: the scores and the whistles`);

@@ -73,7 +73,8 @@ function drawMaul(c, g) {
   }
   const G = maulGeom(W, H, safeInsets(), M.two);
   const call = t < MAUL.set ? K_('Bind##scrum call') : t < MAUL.set + 0.6 && !c.result ? 'Drive' : null;
-  if (call && t > CUT_IN) cutText(call === 'Drive' ? T_('Drive##maul call') : call, G.call.y, call === 'Drive' ? G.call.size : H*0.13, call === 'Drive' ? 1 : 0.92);
+  const spoken = t - (c.noteAt ?? -9) < 0.9;   // Good Timing or Early is up, where Drive would stand: one at a time, as in the scrum
+  if (call && t > CUT_IN && !(call === 'Drive' && spoken)) cutText(call === 'Drive' ? T_('Drive##maul call') : call, G.call.y, call === 'Drive' ? G.call.size : H*0.13, call === 'Drive' ? 1 : 0.92);
   drawMaulBar(c, G.bar, H);
   drawMaulStrip(c, G.strip);
 }

@@ -90,7 +90,7 @@ function startScrum(s) {
 function scrumPush(c, s, dt) {                             // a human pack's shove this step: a timed hit on Set, then the taps of the last quarter second or so. The stick is not read
   const t = c.t, inp = inputOf(s), d = dirOf(s);
   if (inp && inp.aPressed) {
-    const note = text => { if (M.two) c.msg[s] = { text, at:t }; else say(text, 'small'); };   // two player: a tag over that pack in its seat colour, so two hits at once don't fight over the banner
+    const note = text => { if (M.two) c.msg[s] = { text, at:t }; else { say(text, 'small'); c.noteAt = t; } };   // two player: a tag over that pack in its seat colour, so two hits at once don't fight over the banner
     if (t < SCRUM_SET - 0.08) { if (!c.early[s] && !c.hit[s]) { c.early[s] = true; c.pos -= 0.25*d; note(K_('Early')); } }
     else if (!c.hit[s] && !c.early[s] && t <= SCRUM_SET + 0.28) { c.hit[s] = true; c.pos += 0.35*d; note(K_('Good Timing')); buzz(25, s); }
     if (t >= SCRUM_SET) { c.rate[s] += practice && !practice.demo ? drillRate() : 1; c.taps[s]++; }   // a live drill's clock runs slow, so a real tap counts for less and the same thumb makes the same shove. A demo's pilot taps on the drill's own clock

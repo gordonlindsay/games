@@ -20,10 +20,10 @@ const TUT_IDS = ['past', 'pass', 'tackle', 'block', 'scrum', 'lineout', 'goal', 
 const DRILL_IDS = ['egg', 'circle', 'cones', 'tackle', 'kick', 'scrum', 'defend', 'pass', 'tag', 'back'];   // drillSeen: the drills whose Watch How has played on this device, each opened with it once (drill-demo.js)
 const COACH_IDS = ['offload', 'step', 'tackle', 'duel', 'kick', 'pass', 'sprint', 'ruck'];   // fleeting moments first, then the ones that stay available. Appended only: a save's list is kept in this order
 const COACH_LINE = {
-  offload: K_('Tap Pass \u2014 offload!'),
+  offload: K_('Tap Pass: offload!'),
   step: K_('Flick one way, then the other: side step'),
-  flick: K_('Flick across \u2014 side step'),              // the old input's line, with MOVES.run off (coachShow)
-  tackle: K_('Tap Tackle \u2014 they\u2019re in reach'),
+  flick: K_('Flick across: side step'),              // the old input's line, with MOVES.run off (coachShow)
+  tackle: K_('Tap Tackle: they\u2019re in reach'),
   duel: K_('Wait for gold, then go'),
   kick: K_('Hold it, let go in the gold'),
   pass: K_('Tap Pass to move it'),

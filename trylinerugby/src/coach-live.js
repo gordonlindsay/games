@@ -11,13 +11,15 @@
    ========================================================= */
 const HC_LIVE = {
   ko:[K_('{0} gets it under way.'), K_('{0} kicks off, high and deep.'), K_('Up it goes from {0}.')],
-  carry:[K_('{0} takes it into contact.'), K_('{0} carries hard.'), K_('{0} has the ball and runs straight.')],
+  carry:[K_('{0} takes it into contact.'), K_('{0} carries hard.'), K_('{0} has the ball and runs straight.'), K_('{0} tests the line.'), K_('{0} is brought down.'), K_('{0} runs at them and is held.')],   // the commonest: twice as many ways to say it
+  tap:[K_('{0} taps and goes!'), K_('Quick tap from {0}!'), K_('{0} takes it quickly.')],
   good:[K_('{0} makes good ground.'), K_('{0} is pushing forward.'), K_('{0} drives on, and on.')],
   back:[K_('{0} is stopped dead.'), K_('{0} gets nowhere.'), K_('Big hit on {0}. Nothing gained.')],
   break:[K_('{0} breaks the line!'), K_('{0} is through a gap!'), K_('{0} is away!')],
   error:[K_('{0} knocks it on.'), K_('{0} drops it.'), K_('The ball spills from {0}.')],
   turnover:[K_('{0} steals the ball!'), K_('{0} wins it back!'), K_('Turnover! {0} has it.')],
   kick:[K_('{0} kicks for territory.'), K_('{0} puts boot to ball.'), K_('{0} sends it up the field.')],
+  touch:[K_('{0} finds touch.'), K_('{0} kicks it into touch.'), K_('{0} puts it into touch.')],
   penalty:[K_('Penalty to {0}.'), K_('The whistle goes. Penalty, {0}.'), K_('A penalty, and it goes to {0}.')],
   try:[K_('{0} scores!'), K_('{0} is over the line!'), K_('{0} gets it down!')],
   over:[K_('{0} knocks it over.'), K_('{0} makes no mistake with the kick.'), K_('Straight between the posts from {0}.')],
@@ -42,8 +44,7 @@ const HC_LIVE_AT = { good:8, back:0, first:8, plan:10, planMom:0.15, field:64, s
 function hcLiveKind(e) {
   if (!e) return null;
   if (e.k === 'tackle') return (e.m || 0) >= HC_LIVE_AT.good ? 'good' : (e.m || 0) <= HC_LIVE_AT.back ? 'back' : 'carry';
-  if (e.k === 'tap') return 'carry';
-  if (e.k === 'touch' || e.k === 'out') return 'kick';
+  if (e.k === 'out') return 'touch';                     // ahead at the hooter: kicked out, never "kicks for territory"
   if (e.k === 'conv' || e.k === 'goal') return 'over';
   if (e.k === 'miss') return 'wide';
   return HC_LIVE[e.k] ? e.k : null;
@@ -59,7 +60,7 @@ function hcLiveTire(men, kids) {
 /* Which end the last few phases were at: above 0 theirs, below it ours. */
 function hcLiveEnd(events, at) {
   let n = 0, sum = 0;
-  for (let i = at - 1; i >= 0 && n < HC_LIVE_AT.near; i--) if (HC_LIVE[events[i].k] && !['ko', 'try', 'over', 'wide'].includes(events[i].k) || events[i].k === 'tackle') { n++; sum += Math.sign(events[i].x - 50); }
+  for (let i = at - 1; i >= 0 && n < HC_LIVE_AT.near; i--) if (HC_LIVE[events[i].k] && !['ko', 'try', 'over', 'wide', 'tap', 'touch'].includes(events[i].k) || events[i].k === 'tackle') { n++; sum += Math.sign(events[i].x - 50); }
   return sum;
 }
 /* The hints that are true now, each { key, id, to, n? }: key its own (a battle and which way), id and to its words in HC_HINTS, n the shirt it

@@ -50,7 +50,7 @@ function dayShowReplay(watch) {                            // list: the clips to
   if (!watch.live) $('m-break').inert = true;
   document.body?.classList?.add('md-watching');
   const close = $('md-replay-close');
-  close.textContent = watch.live || watch.auto ? T_('Skip') : T_('Back to score');
+  close.textContent = watch.live || watch.auto ? T_('Skip') : T_('Back to Score');
   close.hidden = false;
   close.focus?.({preventScroll:true});
 }

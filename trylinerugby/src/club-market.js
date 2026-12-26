@@ -13,7 +13,8 @@
      under the division's norm at their shirt to 2 over, rarely over.
    - Players at other clubs (clubMarketRivals): each club of your division and the one above has one or more of its squad listed (about 24 in
      all), made from that club's own row this season as its squad would be; a club with the best academy (2) lists a youngster half the time.
-     A list shows the best 6, 9 or 12 by the scout's level (Club 6), of everyone or of the Front, the Halves or the Backs. They keep the contract they have: its years left.
+     A list shows the best 6 to 12 by the scout's level (Club 6), of everyone or of the Front, the Halves or the Backs, half of them at a
+     wage the level usually pays where there are as many. They keep the contract they have: its years left.
    - The fee (clubFee): twice the yearly wage the quality earns, times the years left (1: 0.5, 2: 1, 3: 1.5), times the age (23 or under 1.5, 24
      to 29 1, 30 or over 0.5). No haggling. From the division above they want half as much again in wages, less with a better reputation (CLUBW.drop, Club 6).
    - Bids for yours (clubBids): 0 to 2 a summer, for players better than the division's norm at their shirt, from a club of your division or the one
@@ -39,6 +40,7 @@ const CLUBT = {
   mid:{ signings:2, games:3, free:[4, 6], listed:16, bid:0.5 },   // the halfway window: the most signed; how many of your games it is open for; its free agents, its listed players, and the chance of its one bid
   free:[6, 8], from:[-6, 2], lean:1.5,                 // free agents a summer; their rating against the division's norm; how far that leans to the lower end (1: evenly)
   listed:24,                                           // about how many players the other clubs list between them (how many a list shows is the scout's: CLUBW.shown)
+  usual:[1, 2],                                        // what the level usually pays, in W: the wage, and the fee (half of a list shown: clubMarketRivals)
   fee:2, left:[0, 0.5, 1, 1.5],                        // the fee: yearly wages; by the years left
   age:[[23, 1.5], [29, 1], [99, 0.5]],                 // and by age, up to and including
   bids:[0.3, 0.7], bid:[0.8, 1.05],                    // no bid under the first, one under the second, else two; a bid against the fee
@@ -190,10 +192,14 @@ function clubMarketLists(job) {
 }
 const clubListBest = (a, b) => hcOverall(b.m) - hcOverall(a.m) || a.fee - b.fee || (a.id < b.id ? -1 : 1);
 const clubMarketFree = job => clubMarketLists(job).free.filter(x => !clubGoneIs(job, x.id)).sort(clubListBest);   // the free agents still there, the best first
-/* The other clubs' players still there, the best of them, as many as the scout finds (clubMarketShown, src/club-works.js): of everyone, or of a group (CLUB_GROUPS: front, halves, backs). */
+/* The other clubs' players still there, the best of them, as many as the scout finds (clubMarketShown, src/club-works.js): of everyone, or of a group (CLUB_GROUPS: front, halves, backs).
+   Half of those shown, where the lists have as many, ask what the level usually pays (CLUBT.usual): the best alone are the dearest, and at more than half
+   of clubs a coach's first summer showed six and all six were over the wage limit (played through, 25 Dec 2026). Never by the money there is, so a signing,
+   a sale or a release moves nobody on the list. Best first, as ever. */
 function clubMarketRivals(job, group = null) {
-  const shirts = CLUB_GROUPS[group];
-  return clubMarketLists(job).rivals.filter(x => (!shirts || shirts.includes(x.m.pos)) && !clubGoneIs(job, x.id)).sort(clubListBest).slice(0, clubMarketShown(job));
+  const shirts = CLUB_GROUPS[group], n = clubMarketShown(job), W = clubUnit(job), all = clubMarketLists(job).rivals.filter(x => (!shirts || shirts.includes(x.m.pos)) && !clubGoneIs(job, x.id)).sort(clubListBest);
+  const usual = all.filter(x => x.wage <= CLUBT.usual[0]*W && x.fee <= CLUBT.usual[1]*W).slice(0, n >> 1);
+  return [...usual, ...all.filter(x => !usual.includes(x)).slice(0, n - usual.length)].sort(clubListBest);
 }
 function clubMarketFind(job, id) { const L = clubMarketLists(job); return [...L.free, ...L.rivals].find(x => x.id === id && !clubGoneIs(job, id)) || null; }
 

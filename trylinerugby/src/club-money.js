@@ -199,11 +199,13 @@ function clubUsual(job, i = clubLevel(job)) {
 }
 const clubPrize = (job, i, place, n) => (n < 2 ? 0 : Math.round(CLUBM.prize*clubUnit(job, i)*(n - place)/(n - 1)));
 /* The wage limit for next season (or this one, mid-season): CLUBM.cap of last season's income; the level's usual for a first season, or
-   after one that had money for only part of it (last.part), whose few lines would let nobody be renewed. */
+   after one that had money for only part of it (last.part), whose few lines would let nobody be renewed. In a coach's first season the limit has
+   what a dear squad costs over the usual on top, as the board pays it (clubMoneyCover, in job.back): 4 clubs in 112 were handed over with
+   wages past their own limit, so nobody could be signed at halfway (played through, 25 Dec 2026). */
 function clubWageCap(job) {
-  const L = job.last;
+  const L = job.last, cover = !L && job.back ? Math.max(0, job.back - Math.round(CLUBM.back*clubUnit(job))) : 0;
   const income = L && !L.part ? CLUB_LEDGER_IN.reduce((a, k) => a + (k === 'board' ? 0 : L[k] | 0), 0) : clubUsual(job).income;   // never the first season's backing: it is not there to pay the next one's wages
-  return Math.round(CLUBM.cap*income);
+  return Math.round(CLUBM.cap*income + cover);
 }
 function clubBook(job, k, v) {                         // money in (an income key) or out (a cost key), into the ledger and the funds
   v = Math.round(v); if (!v) return;

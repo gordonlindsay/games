@@ -727,7 +727,11 @@ P.choose(); ok(!$('pr-contact').hidden, 'at other levels the picker shows the gr
 { // Driving's own hint card, and none on its ready card
   const s = D.settings(), was = s.hints; s.hints = true; P.start('scrum');
   ok(!D.hintFor(0), 'Driving\'s ready card has no hint card over it'); $('pr-retry').click(); const c = T.M.cut; c.t = 1; const h = D.hintFor(0);
-  ok(h && h.title === 'Driving' && /Low in the Green/.test(h.rule) && !JSON.stringify(h).includes('Hit'), 'in play the card is Driving\'s own, and names the green: ' + JSON.stringify(h && [h.title, h.rule])); s.hints = was; P.leave(); }
+  ok(h && h.title === 'Driving' && /Low in the Green/.test(h.rule) && !JSON.stringify(h).includes('Hit'), 'in play the card is Driving\'s own, and names the green: ' + JSON.stringify(h && [h.title, h.rule]));
+  // the line at the top gives way to the card, which says the same: with both up the card covered its left end (25 Dec 2026)
+  D.syncHints();
+  ok(D.hintShown()[0] && X.KIT.scrum.cue() === null, 'with Driving\'s card up, no second line beside it'); s.hints = false; D.syncHints(); ok(!D.hintShown()[0] && X.KIT.scrum.cue()[0] === 'Get Low', 'with hints off the line is there');
+  s.hints = was; P.leave(); }
 { // a shape as well as a colour, wherever the safe choice is shown
   const marks = fn => { const paths = []; let cur = null; globalThis.__ctxSpy = (k) => { if (k === 'beginPath') { cur = { m:0, l:0 }; paths.push(cur); } if (cur && k === 'moveTo') cur.m++; if (cur && k === 'lineTo') cur.l++; }; try { fn(); } finally { globalThis.__ctxSpy = null; } return paths; };
   D.view(844, 390); P.start('tackle'); $('pr-retry').click(); { const Tk = P.state().tackle; Tk.stage = 'head'; Tk.t = 0.3; const p = marks(() => D.render(1/60)); ok(p.filter(q => q.m === 1 && q.l === 2).length >= 2 && p.filter(q => q.m === 2 && q.l === 2).length >= 2, 'Head Side: one spot has a tick and the other a cross'); } P.leave();

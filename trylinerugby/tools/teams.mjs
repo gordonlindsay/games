@@ -65,6 +65,27 @@ const WORLD = X.TEAM_LISTS.filter(l => l.world);   // the world's amateur league
   ok(own.fill === far.kit && own.hoops === true, 'a hooped side keeps its hoops when it plays in its own colours (England v Farnham)');
   const swapped = X.awayKit(X.NATIONS[1], far);
   ok(swapped.fill === far.trim && swapped.hoops === true, 'and keeps them when it swaps its colours (France v Farnham)');
+  // hoops at home show both their colours: an away side that has to change is clear of the hoops too wherever any kit it could change into is (played
+  // through, 26 Dec 2026: Creighton's navy and red hoops met Kirkby Lonsdale changed into plain red). Whether it changes is as it was
+  const cri = all.find(t => t.id === 'CRI'), klo = all.find(t => t.id === 'KLO'), kk = X.awayKit(cri, klo), near = (c, d) => X.colorDist(c, d) < 100, missed = [];
+  ok(kk.fill === '#f2efe6' && kk.trim === klo.kit && !near(kk.fill, cri.trim), `Creighton's navy and red hoops v Kirkby Lonsdale's black: Kirkby in white, not red (${kk.fill} ${kk.trim})`);
+  let hoops = 0, moved = 0;
+  for (const l of X.TEAM_LISTS) for (const a of l.teams) for (const b of l.teams) {
+    if (a === b || T.kits.designOf(a) !== 'hoops' || ['halves', 'quarters'].includes(T.kits.designOf(b))) continue; hoops++;   // a split shirt has its own rule (tools/kits.mjs)
+    const k = X.awayKit(a, b), change = X.colorDist(a.kit, b.kit) < 140; if (!change) { if (k.fill !== b.kit) missed.push(`${a.id} v ${b.id} changed for nothing`); continue; } moved++;
+    if (near(k.fill, a.trim) && [b.alt, b.trim, '#f2efe6', '#1c1c1c'].some(c => c && X.colorDist(a.kit, c) >= 140 && !near(c, a.trim))) missed.push(`${a.id} v ${b.id} ${k.fill}`);
+  }
+  ok(hoops > 4000 && moved > 900 && !missed.length, `${hoops} league pairings with hoops at home, ${moved} of them changed: never into the hoops' own colour where another kit is clear of both (${missed.slice(0, 5).join('; ') || 'none'})`);
+}
+
+// 2b. the scoreboard's two bars, and every mark in a side's colour, are never alike, in every league pairing (played through, 26 Dec 2026: 1,393 of 17,226 were)
+{
+  let n = 0, own = 0; const alike = [];
+  for (const l of X.TEAM_LISTS) for (const a of l.teams) for (const b of l.teams) {
+    if (a === b) continue; n++; T.newMatch(a, b, { halfLen:60, headless:true, humans:[true, false] });
+    const c = [X.showCol(0), X.showCol(1)], k = T.M.kit; if (X.colorDist(...c) < 60) alike.push(`${a.id} v ${b.id} ${c}`); if (c.every((x, i) => x === k[i].fill || x === k[i].trim)) own++;
+  }
+  ok(n > 15000 && !alike.length && own > n*0.9, `${n} league pairings: two colours you can tell apart on the scoreboard, a side's own in ${own} (${alike.slice(0, 4).join('; ') || 'none alike'})`);
 }
 
 // 3. matches with clubs and a team you made
@@ -177,7 +198,9 @@ function playOut() {
   ok(T.M.kit[1].fill === '#1a1a1a' && X.showCol(1) === '#f2efe6', 'a black away shirt shows on the dark plates in its trim');
   const night = X.cleanTeam({ name: 'Night', kit: '#1c1c1c', trim: '#1c1c1c' }, 0);
   T.newMatch(X.NATIONS[0], night, { halfLen: 60, diff: 1, headless: true, duels: 'off' });
-  ok(X.showCol(1) === '#f1eee4', 'black on black falls back to chalk');
+  ok(X.colorDist(X.showCol(1), X.showCol(0)) >= 70 && X.showCol(1) === '#71706c', `black on black v England's white: a grey, no longer chalk beside white (${X.showCol(0)} ${X.showCol(1)})`);   // re-pinned 26 Dec 2026: the two were alike
+  T.newMatch(X.NATIONS[5], night, { halfLen: 60, diff: 1, headless: true, duels: 'off' });
+  ok(T.M.kit[1].fill === night.kit && X.showCol(1) === '#f1eee4', `black on black falls back to chalk (v ${X.NATIONS[5].name}'s red)`);
 }
 
 // 6. a championship saved before clubs existed still loads
@@ -382,7 +405,7 @@ function settle(pick) {
   ok(X.chaseTitle(c, rows) === 'Runners-Up' && X.chaseLine(c, rows) === 'Farnham finish 2nd, 7 points short of ' + c.teams[1].name, `second reads as the gap to the champion (${X.chaseLine(c, rows)})`);
   X.renderHub();
   X.renderHome();
-  ok(document.getElementById('hub-title').textContent === 'Runners-Up' && !document.getElementById('hub-title').classList.contains('gold') && !document.getElementById('hub-chase').classList.contains('payoff') && document.getElementById('hub-next').innerHTML.includes('New Championship') && !document.getElementById('hub-next').innerHTML.includes('Play Match'), 'a finished season headlines the place, and offers a new one');
+  ok(document.getElementById('hub-title').textContent === 'Runners-Up' && !document.getElementById('hub-title').classList.contains('gold') && !document.getElementById('hub-chase').classList.contains('payoff') && document.getElementById('hub-next').innerHTML.includes('New Competition') && !document.getElementById('hub-next').innerHTML.includes('Play Match'), 'a finished season headlines the place, and offers a new one');
   ok(document.getElementById('b-champ').textContent === 'Final Table' && document.getElementById('champ-note').innerHTML === '<span class="rn-name">Farnham · </span>Runners-Up' && document.getElementById('champ-note').hidden === false, 'home keeps the finished season as Final Table (the team\'s name a span a phone held sideways leaves out)');
 
   X.newChamp(X.CLUBS[0], X.CLUBS.slice(1));
@@ -851,14 +874,14 @@ function settle(pick) {
   // and Back; the ladder in its own sheet, behind each side's group button
   // and, since the profile (2026-11-11), the first launch's Back and Skip either side, hidden in every mode but its Club step (src/profile.js);
   // and since the Filter (2026-11-11), its search icon before Men | Women | Minis, and the Filter in the sheet's place, a labelled dialog;
-  // and since build 11, Quick Match's Compare stats between Back and the primary, a toggle (aria-pressed), hidden in every other mode
-  ok(html.includes('<div class="pk-top"><button class="btn pk-sback" id="t-sback" data-back hidden>Back</button><div class="pk-name"><p class="eyebrow" id="t-eyebrow">Quick Match</p><h2 class="title" id="t-title">Pick Your Team</h2></div>\n      <button class="btn pk-find" id="t-find" aria-label="Filter Teams" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span>Filter</span></button><div class="seg cat" id="t-cat" aria-label="Men, Women or Minis"></div><button class="btn pk-skip" id="t-skip" hidden>Skip</button></div>') && html.includes('<div class="pk-side" id="t-side0" data-side="0" role="group"></div>\n      <div class="pk-v" id="t-v" aria-hidden="true">V</div>\n      <div class="pk-side" id="t-side1" data-side="1" role="group"></div>') && html.includes('<div class="pk-foot"><button class="btn" id="t-back" data-back>Back to Menu</button><button class="btn" id="compare" aria-pressed="false">Compare stats</button><button class="btn primary" id="t-go"></button></div>') && html.includes('<div class="modal" id="m-filter" hidden role="dialog" aria-modal="true" aria-label="Your Team">') && !html.includes('m-ladder'), 'Men | Women | Minis beside the title, the search icon before it with its word, Filter (1.8.1), Your Team V the Opponent, one primary, Compare stats and Back; the ladder in the Filter, a dialog');
+  // and since build 11, Quick Match's Compare Stats between Back and the primary, a toggle (aria-pressed), hidden in every other mode
+  ok(html.includes('<div class="pk-top"><button class="btn pk-sback" id="t-sback" data-back hidden>Back</button><div class="pk-name"><p class="eyebrow" id="t-eyebrow">Quick Match</p><h2 class="title" id="t-title">Pick Your Team</h2></div>\n      <button class="btn pk-find" id="t-find" aria-label="Filter Teams" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span>Filter</span></button><div class="seg cat" id="t-cat" aria-label="Men, Women or Minis"></div><button class="btn pk-skip" id="t-skip" hidden>Skip</button></div>') && html.includes('<div class="pk-side" id="t-side0" data-side="0" role="group"></div>\n      <div class="pk-v" id="t-v" aria-hidden="true">V</div>\n      <div class="pk-side" id="t-side1" data-side="1" role="group"></div>') && html.includes('<div class="pk-foot"><button class="btn" id="t-back" data-back>Back to Menu</button><button class="btn" id="compare" aria-pressed="false">Compare Stats</button><button class="btn primary" id="t-go"></button></div>') && html.includes('<div class="modal" id="m-filter" hidden role="dialog" aria-modal="true" aria-label="Your Team">') && !html.includes('m-ladder'), 'Men | Women | Minis beside the title, the search icon before it with its word, Filter (1.8.1), Your Team V the Opponent, one primary, Compare Stats and Back; the ladder in the Filter, a dialog');
   ok(!html.includes('data-key="pool"'), 'the old five-list control has gone');
   const css = fs.readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
   // re-pinned for the side-by-side screen: each side's Previous and Next in equal halves (the count between); taller, the primary on its own
   // row over Back; on a phone held sideways Back | the primary in equal halves, Back first in the order there too (pickFit), for Tab;
-  // re-pinned for build 11's Quick Match (.simple): its foot is one row at every size, Back, Compare stats and Kick off, as the page has them
-  ok(X.TEAM_LISTS.filter(l => l.tier === 1 && !l.world).length === 9 && css.includes('.pk-step{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px}') && css.includes('.pk-foot{display:flex;flex-direction:column;gap:8px}') && /@media \(max-height:440px\)\{\s*\.pk-foot\{flex-direction:row\}\s*\.pk-foot \.btn\{flex:1 1 0;/.test(css) && menus.includes("if (pickMode!=='quick' && foot && foot.insertBefore && (back.nextElementSibling === go) !== short) foot.insertBefore(short ? back : go, short ? go : back);") && css.includes('#s-teams.simple .pk-foot{display:grid;grid-template-columns:1fr 1fr 1.45fr}'), 'Previous and Next in equal halves, the count between; the primary over Back, or on a phone held sideways Back | the primary in equal halves, in that order for Tab; Quick Match (build 11) Back, Compare stats and Kick off on one row, in that order');
+  // re-pinned for build 11's Quick Match (.simple): its foot is one row at every size, Back, Compare Stats and Kick off, as the page has them
+  ok(X.TEAM_LISTS.filter(l => l.tier === 1 && !l.world).length === 9 && css.includes('.pk-step{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px}') && css.includes('.pk-foot{display:flex;flex-direction:column;gap:8px}') && /@media \(max-height:440px\)\{\s*\.pk-foot\{flex-direction:row\}\s*\.pk-foot \.btn\{flex:1 1 0;/.test(css) && menus.includes("if (pickMode!=='quick' && foot && foot.insertBefore && (back.nextElementSibling === go) !== short) foot.insertBefore(short ? back : go, short ? go : back);") && css.includes('#s-teams.simple .pk-foot{display:grid;grid-template-columns:1fr 1fr 1.45fr}'), 'Previous and Next in equal halves, the count between; the primary over Back, or on a phone held sideways Back | the primary in equal halves, in that order for Tab; Quick Match (build 11) Back, Compare Stats and Kick off on one row, in that order');
   const small = new Set(['a', 'an', 'the', 'and', 'or', 'of', 'on', 'to', 'in', 'for', 'as', 'at', 'by']);
   // WORLD (21 Dec 2026): a world league's own name keeps its language's small words (División de Honor), and only a world league's
   const worldLeague = new Set(WORLD.flatMap(l => l.teams.map(t => t.league)).flatMap(n => [n, T.local.WORLD_DATA.shorts[n]]).filter(Boolean));
@@ -1155,7 +1178,7 @@ function settle(pick) {
   const screen = menus.slice(menus.indexOf('/* ---------- The team screen: Your Team v Opponent'), menus.indexOf('function myPick'));
   ok(!/[←-↙⇐-⇙▲-◿—]/.test(screen + body.slice(body.indexOf('id="s-teams"'), body.indexOf('id="s-build"'))) && !/summary|details/.test(body.slice(body.indexOf('id="s-teams"'), body.indexOf('id="s-build"'))), 'no arrow, triangle or em dash, and no disclosure summary');
   ok(/const motionOn = \(\) => \{ try \{ return !matchMedia\('\(prefers-reduced-motion: reduce\)'\)\.matches;/.test(menus) && /if \(!how \|\| !motionOn\(\)\) return;/.test(menus) && /el\.animate\(\[\{ opacity:0, transform:from \}, \{ opacity:1, transform:'none' \}\], \{ duration:PICK\.ms,/.test(menus) && /PICK = \{ ms:200,/.test(menus), 'the motion is opacity and transform only, 200ms, and none with reduced motion');
-  ok(/\.btn\.pk-group,\.btn\.pk-fav,\.btn\.pk-edit\{width:auto;flex:none;min-height:44px/.test(css) && /\.pk-step \.btn\{min-height:44px\}/.test(css) && /\.btn\.pk-fav\{[^}]*min-width:44px/.test(css), 'every target 44px: the group\'s button, Favourite, Edit, Previous and Next');
+  ok(/\.btn\.pk-group,\.btn\.pk-fav,\.btn\.pk-edit\{width:auto;flex:none;min-height:44px/.test(css) && /\.pk-step \.btn\{min-height:44px[;}]/.test(css) && /\.btn\.pk-fav\{[^}]*min-width:44px/.test(css), 'every target 44px: the group\'s button, Favourite, Edit, Previous and Next');
   s.pick = [null, null]; D.openTeams('quick');
   ok(/<button class="btn pk-fav" data-act="fav" aria-pressed="false" aria-label="Favourite"><i aria-hidden="true"><\/i><span>Favourite<\/span><\/button>/.test(P.panel(0)), 'Favourite: a toggle (aria-pressed), named Favourite');
   ok(new RegExp(`<button class="btn" data-act="prev"><svg class="pk-ico l" viewBox="0 0 11 16" aria-hidden="true" focusable="false"><path d="M8 2 3 8l5 6"/></svg>Previous</button><span class="pk-n">1 of ${SUR.length - 1}</span><button class="btn" data-act="next">Next<svg class="pk-ico r" viewBox="0 0 11 16" aria-hidden="true" focusable="false"><path d="M3 2l5 6-5 6"/></svg></button>`).test(P.panel(0)), `Previous and Next, each with its chevron pointing the way it goes (1.8.1), the count between them: 1 of ${SUR.length - 1} (Surrey, LOCAL)`);

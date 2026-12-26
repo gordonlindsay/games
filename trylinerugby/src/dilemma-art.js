@@ -52,7 +52,7 @@ const dkSeat = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"
 /* ---------- people ----------
    dkPlayer(x, y, o): a figure standing on (x, y), 50 units tall at s 1, facing right (f -1 faces left: the whole figure is mirrored).
    o: pose (DK_POSE), s, f, skin and hair (an index or a colour), style ('short', 'big', 'cap', 'tied'), shirt, trim, shorts, socks,
-   hold(x, y): a thing drawn over the front hand, mouth ('smile', 'open'), eyes ('shut' to sleep), rot (degrees about his feet), and cut (no legs: nothing is drawn that cannot be seen). Limbs are two strokes, ink under colour, so they keep the
+   hold(x, y): a thing drawn over the front hand, mouth ('smile', 'open', 'flat'), eyes ('shut' to sleep), rot (degrees about his feet), and cut (no legs: nothing is drawn that cannot be seen). Limbs are two strokes, ink under colour, so they keep the
    one outline; a sleeve is the shirt to the elbow. Back arm and legs first, then shorts, shirt, head and the front arm. */
 const DK_POSE = {   // [elbow, hand] of the back and front arms, [knee, foot] of the back and front legs, in the figure's own units
   stand:{ ab:[[-9, -24], [-10, -16]], af:[[9, -24], [10, -16]], lb:[[-4, -9], [-4, -2]], lf:[[4, -9], [4, -2]] },
@@ -87,7 +87,7 @@ function dkPlayer(x, y, o = {}) {
   else s += `<path fill="${hair}" stroke="none" d="M-8-44a8.4 8.4 0 0 1 16 1q-5-3-10-2z"/>`;
   s += o.eyes === 'shut' ? `<path fill="none" stroke-width="1.1" d="M.2-41.4q1.2 1.1 2.4 0M4.2-41.4q1.2 1.1 2.4 0"/>`   // asleep, never a Zzz: a picture has no letters
     : `<g stroke="none" fill="${DK.ink}"><circle cx="1.4" cy="-41.6" r="1.25"/><circle cx="5.4" cy="-41.6" r="1.25"/></g>`;   // dot eyes, looking the way he faces
-  s += o.mouth === 'open' ? `<path fill="${DK.ink}" stroke-width="1" d="M1.8-37.4h3.4q-.4 3-1.7 3t-1.7-3z"/>` : `<path fill="none" stroke-width="1.2" d="M1.6-37.4q1.9 1.7 3.8 0"/>`;
+  s += o.mouth === 'open' ? `<path fill="${DK.ink}" stroke-width="1" d="M1.8-37.4h3.4q-.4 3-1.7 3t-1.7-3z"/>` : `<path fill="none" stroke-width="1.2" d="${o.mouth === 'flat' ? 'M1.7-36.9h3.6' : 'M1.6-37.4q1.9 1.7 3.8 0'}"/>`;
   s += arm(6.5, P.af) + hand(P.af[1]) + (o.hold ? o.hold(P.af[1][0], P.af[1][1]) : '');   // what he holds goes over his hand
   return s + '</g>';
 }
