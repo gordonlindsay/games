@@ -135,11 +135,18 @@ Later on 24 December 2026, the rest of the mechanics borrowed from other managem
 - **Players and Formation:** a toggle over the pitch. The bench is shorter to make room.
 - **Out of position:** "Pick for me should show if out of position but net positive." The card says so with the gain, and Pick For Me does it for a gain or as cover, never to rest somebody.
 - **Not Yet on The Call:** it says it drops Union Watch to 60, and that the Call comes again at 100.
-- **Both jobs:** the hub's Squad and Table are the job's whose turn it is.
+- **Both jobs:** Squad and Table are the job's whose page you are on, as the title is.
 - **Version:** a number at the foot of Settings, up by one with every change that goes live.
 - **Scout:** "Pre match scout report to help decide on tactics." On the team page beside Players and Formation. A better scout at a club tells more; a national team has the whole report. One tap uses its plan.
 - **Squad:** "From squad I should be able to click on the player and see them, their mood / profile and contract status. I should be ok to release from there or renew contract." Shown wireframes. A tap only shows them, and Release asks once more, as he let two players go by accident before.
-- **Club, Team and Squad along the bottom:** "to free up screen space for each submenu." Shown two wireframes, A (small tabs with the way in and Kick Off beside them) and B (three wide tabs); his pick is awaited, and nothing of it goes live before it.
+- **Club, Team and Squad along the bottom:** "to free up screen space for each submenu." Shown two wireframes, A (small tabs with the way in and Kick Off beside them) and B (three wide tabs), then A built: "A: as in the picture". Contracts and Transfers are buttons on Squad, not a toggle, as they open pages of their own.
+
+After playing several seasons, the same afternoon:
+
+- **Crowds and money:** "they're not filling enough ... they should fill faster for overachievement, and that will drive revenue"; after a promotion or two he was "treading water financially". Beating the board's target should pay for about one big improvement a season, all the way up.
+- **Skip Ahead:** "I could skip forward a number of years very quickly, which was a bit too far". The season plays on by itself, every result shown for a couple of seconds, with pause, speed and stop; it stops for decisions and always at the season's end.
+- **The national call:** never from a lower division. Only once the club is in the top division and has finished in the top four or won a trophy there.
+- **Development:** "was okay". Left as it is.
 
 Later on 26 December 2026, a richer scenario and player management part for clubs. Layouts approved from pictures of the real screens, each stage its own pull request:
 

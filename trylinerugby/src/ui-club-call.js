@@ -4,20 +4,18 @@
      job alongside {Club}?" Take Both Jobs, or Not Yet, and what Not Yet does (Union Watch to 60, the Call again at 100: the owner, 26 Dec 2026);
      a union with no side of its own picks one of the twelve on it. Its Back leaves it
      waiting, for the next time the hub opens.
-   - The hub with both jobs: two cards, the club's and the nation's, each with its next fixture (the club's opens the club's own page, the
-     nation's the national hub), and one Next for whichever comes first in the calendar: Pick Team for a club game, Pick Squad or Pick
-     Team for the nation's Squad Day or Test, a window's end straight on its own screen. Squad and Table are the job's whose turn it is, as
-     the title over them is; the club's are on its own page too (Club), whoever is next.
+   - The Club page with both jobs: the nation is its sixth tile, with when it plays next (the national hub), and what comes next is said under the
+     club's name. Team is whichever comes first in the calendar: a club game, or the nation's Squad Day or Test, a window's end straight on its own
+     screen. Squad and Table are the club's, as the page is; the nation's are on its own page.
    - One close season: the club's, with the nation's in a few lines beside it and a button to the nation's own, where its Under-20s are
      promoted (Stage 6a) and its rivals' news is (Stage 6b). Start Season on either starts both.
-   - Without the national job: a Union Watch bar under the club's card (a national job started on its own shows there instead), its rule
-     on the club's own page.
+   - Without the national job: Union Watch there (a national job started on its own shows there instead), its rule on the club's own page.
    Every button is held for a moment as its screen comes up (careerTapEarly); Back is data-back, so Escape and a controller's B reach it.
    ========================================================= */
 let ccAt = -Infinity, ccPick = null;
 
 /* ---------- the hub ---------- */
-/* Next on the hub: the club's game, or the nation's step where it comes first. */
+/* Team, with a club: its game, or the nation's step where it comes first. */
 function clubNextGo() {
   if (clubNationDue()) {
     hcClubMode = false;                                // the national job's screens (hcJob)
@@ -25,16 +23,12 @@ function clubNextGo() {
     if (hc.stage === 'squad') hcSquadOpen('pick'); else if (hc.stage === 'tests') hcSheetOpen(); else hcHubOpen();   // a window's end or the close season: the nation's own screen
     return;
   }
-  hcSheetOpen();
+  if (clubJob.stage !== 'tests') { clubHubOpen(); return; }   // sacked, or the season over: what the club's page shows
+  hcClubMode = true; hcSheetOpen();                    // from the nation's page too
 }
 /* At the club's season's end with both jobs: is the nation's summer still to come before the close season? Its Squad Day is what Continue
    brings (the review of Club 3: the button said Close Season). */
 const clubNatBeforeClose = job => clubLinked() && headCoach.stage === 'squad' && clubKeyLess(hcKeyOf(headCoach, job), [job.year, 99]);
-/* What the club runs sits under the club's card (clubDeskHtml, src/ui-club.js: its money, contracts and the rest, a tile each), never on the nation's.
-   A job's card in the two-card hub: its shirt, which job, its name, where it stands and its next fixture. */
-function clubJobCard(id, side, lbl, sub, next) {
-  return `<button class="cb-job" id="${id}">${jersey(side)}<span class="cb-jt"><span class="lbl" data-fit>${lbl}</span><b data-fit>${esc(sideName(side))}</b><span class="cb-js" data-fit="wrap">${esc(sub)}</span>${next ? `<span class="cb-jn" data-fit="wrap">${esc(next)}</span>` : ''}</span></button>`;
-}
 /* When the nation's step is not the next one: who, and after which of the club's rounds, never "Round 1 v Wales" ten rounds ahead of it (played through,
    25 Dec 2026). The Summer Tests and the World Cup come after the league. */
 function clubNatWhen(job, hc) {
@@ -42,42 +36,6 @@ function clubNatWhen(job, hc) {
   const [S, w] = hcKeyOf(hc, job), f = hcAhead(hc), when = S > job.year ? T_('Next Season') : w >= 80 ? T_('After the League') : T_('After Round {0}', Math.ceil(w));
   return (f ? T_('v {0}', listName(f.teams[f.opp])) + ' · ' : '') + when;
 }
-function clubTwoHtml(job, hc) {
-  const place = job.stage === 'tests' && clubGames(job) ? ' · ' + ordinal(clubPlaceNow(job)) : '';
-  const nat = catSide(hcNation(hc), hcCat(hc));
-  return `<div class="cb-two">${clubJobCard('cb-jclub', clubSide(job), T_("Club##the club's own page"), clubLeague(job) + place, clubFix(job))}${clubDeskHtml(job)}${clubJobCard('cb-jnat', nat, T_('Nation'), T_(HC_WINDOWS[hc.win] || HC_WINDOWS.champ) + ' · ' + T_('Year {0}', hc.year), clubNatWhen(job, hc))}</div>`;
-}
-/* Under the club's card without the national job: Union Watch's bar, or a national job held on its own. */
-function clubNationRow(job) {
-  if (headCoach && hcNation(headCoach)) {
-    const nat = catSide(hcNation(headCoach), hcCat(headCoach));
-    return `<button class="cb-uw" id="cb-uw"><span class="lbl" data-fit>${T_('Nation')}</span><b data-fit>${esc(sideName(nat))}</b></button>`;
-  }
-  const v = clamp(job.uw | 0, 0, CLUB_UW.max);
-  return `<button class="cb-uw" id="cb-uw" aria-label="${esc(T_('Union Watch {0} of 100', v))}"><span class="lbl" data-fit>${T_('Union Watch')}</span><span class="cb-bar" aria-hidden="true"><i style="width:${v}%"></i></span><b aria-hidden="true">${v}</b></button>`;
-}
-/* The hub's left side and its Next, as the calendar has them (renderClubHub, src/ui-club.js). */
-function clubHubCall(job) {
-  const two = clubLinked();
-  if (two) {
-    $('cb-card').innerHTML = clubTwoHtml(job, headCoach);
-    $('cb-jclub').addEventListener('click', e => { if (!careerTapEarly(e, cbAt)) clubInfoOpen(); });
-    $('cb-jnat').addEventListener('click', e => { if (!careerTapEarly(e, cbAt)) hcHubOpen(); });
-  } else {
-    $('cb-card').insertAdjacentHTML('beforeend', clubNationRow(job));
-    $('cb-uw').addEventListener('click', e => { if (careerTapEarly(e, cbAt)) return; if (headCoach) hcHubOpen(); else clubInfoOpen(); });
-  }
-  $('s-club').classList.toggle('cb-both', two);
-  $('cb-table').textContent = clubNationDue() ? hcTableName(headCoach) : T_('Table##league');
-  if (!clubNationDue()) { $('cb-play').textContent = T_('Pick Team'); return; }
-  const hc = headCoach, f = hcAhead(hc);
-  $('cb-eyebrow').textContent = hcEyebrow(hc);
-  $('cb-title').textContent = hc.stage === 'squad' ? T_('Squad Day') : f ? f.label : T_('Year {0}', hc.year);
-  $('cb-line').textContent = ''; $('cb-line').hidden = true;
-  $('cb-next').innerHTML = f ? careerFixtureHtml(f).replace(/data-fit>([^<]*)</g, (x, n) => `data-fit="wrap">${hkWbr(n)}<`) : '';
-  $('cb-play').textContent = hc.stage === 'squad' ? T_('Pick Squad') : T_('Pick Team');
-}
-
 /* ---------- one close season for both jobs ---------- */
 /* On the club's close season (renderHcClose, src/ui-coach.js): the nation's in a few lines, who retired and who is thinking of it, who of its
    Under-20s has a last chance, and a way into the nation's own (its Under-20s to promote, the swap, its rivals, its Progress), where Start

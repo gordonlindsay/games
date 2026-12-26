@@ -163,7 +163,7 @@ function mkNo() {                                      // Decline: nothing else 
   mkSay(T_('Bid declined: {0} stays.', hcName(x.m)), 'message');
   return true;
 }
-clubTap('mk-back', () => mkAt, () => clubHubOpen());   // the close season, or the hub (clubHubOpen opens whichever it is)
+clubTap('mk-back', () => mkAt, () => clubListBack());   // Squad, where it was opened from there (src/ui-club-deals.js)
 clubTap('mk-deals', () => mkAt, () => clubDealsOpen());
 CLUB_SCREENS.push('s-club-market');                    // Escape is its Back (src/ui-club.js)
 if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => mkFit());

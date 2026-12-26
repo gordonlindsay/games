@@ -927,11 +927,11 @@ function pageScenes(T, H) {
       HC.squadOpen('view'); await cap('squad', 's-coach-squad'); for (const [m, n] of [[CL.job.pool.find(m => m.c === 1), 'ending'], [CL.job.pool.find(m => m.c > 1), 'under-contract']]) { HC.squadCard(m.id); await cap('squad-' + n, ['s-coach-squad', 'hq-side']); } CL.dealsAsk(); await cap('squad-release', ['s-coach-squad', 'hq-side']); CL.dealsKeep(); HC.squadShut();
       HC.sheetOpen(); HC.sheetView('scout'); await cap('scout', ['hz-scout', 'hz-plan']); HC.sheetView('players'); CL.hubOpen();
       const deal = id => click(all('#dl-list .dl-row').find(b => +b.dataset.id === id));
-      { const j = CL.job, last = j.pool.find(m => m.c === 1), long = j.pool.find(m => m.c > 1); click('cb-deals'); await cap('contracts', 's-club-deals'); deal(long.id); await cap('contract', 's-club-deals'); deal(last.id); await cap('last-year', 's-club-deals');
+      { const j = CL.job, last = j.pool.find(m => m.c === 1), long = j.pool.find(m => m.c > 1); click('cb-squad'); click('hq-deals'); await cap('contracts', 's-club-deals'); deal(long.id); await cap('contract', 's-club-deals'); deal(last.id); await cap('last-year', 's-club-deals');
         click('dl-rel'); await cap('release', 's-club-deals'); CL.dealsKeep(); click(all('#dl-bar [data-view]')[1]); await cap('ending', 's-club-deals'); click(all('#dl-bar [data-view]')[0]);
         // in the red: a release that saves more by the season's end than it costs, and one refused; then one done, with Undo
         const was = j.funds; j.funds = -100; const yes = j.pool.find(m => !CL.releaseWhy(j, m)), no = j.pool.find(m => CL.releaseWhy(j, m) === 'money'); deal(yes.id); CL.dealsAsk(); await cap('release-red', 's-club-deals'); if (no) { deal(no.id); await cap('release-red-refused', 's-club-deals'); } j.funds = was;
-        const gap = T.debug.CONFIRM.gap; T.debug.CONFIRM.gap = -1; deal(yes.id); CL.dealsAsk(); CL.dealsRelease(); await cap('released', 's-club-deals'); CL.dealsUndo(); await cap('undone', 's-club-deals'); T.debug.CONFIRM.gap = gap; click('dl-back'); }
+        const gap = T.debug.CONFIRM.gap; T.debug.CONFIRM.gap = -1; deal(yes.id); CL.dealsAsk(); CL.dealsRelease(); await cap('released', 's-club-deals'); CL.dealsUndo(); await cap('undone', 's-club-deals'); T.debug.CONFIRM.gap = gap; click('dl-back'); await cap('squad-again', 's-coach-squad'); click('hq-home'); await cap('hub-again', 's-club'); }   // Back from Contracts is Squad, where they were opened; Club is along the bottom (26 Dec 2026)
       click('cb-info'); await cap('info', 's-club-info'); click('ci-back');
       for (let q = 0; q < 3 && CL.job.stage === 'tests'; q++) { CL.skipGo('auto'); for (let g = 0; CL.run() && g < 20; g++) CL.askTap(1); } click('hg-go'); await cap('end', 's-club-end');
       click('cv-go'); await cap('paper', 's-club-paper'); click('cp-go'); await cap('close', 's-coach-close');
@@ -952,7 +952,7 @@ function pageScenes(T, H) {
       const CL = T.club, HC = T.coach, P = T.profile.get(), age = P.age, row = id => all('#mk-list .mk-row').find(b => b.dataset.id === String(id));
       P.age = 'adult'; CL.job = null; HC.set(null);
       const j = CL.start({ union:'ENG', county:'SUR', seed:5, id:CL.offersAt(CL.floorFor({ union:'ENG', county:'SUR' }), 5)[0] }); CL.mode = true;
-      CL.hubOpen(); if (CL.askNow(j)) CL.askPick(1); CL.hubOpen(); click('cb-market'); await cap('shut', 's-club-market'); click('mk-back');
+      CL.hubOpen(); if (CL.askNow(j)) CL.askPick(1); CL.hubOpen(); click('cb-squad'); click('hq-market'); await cap('shut', 's-club-market'); click('mk-back'); click('hq-back');
       for (let y = 0; y < 12; y++) { while (j.stage === 'tests') HC.sim(); j.board.strikes = 0; CL.advance(); if (j.stage === 'sacked') { CL.take(j.offers[0]); continue; } if (CL.bids(j).length === 2) break; CL.newSeason(); }
       j.funds = Math.round(9*CL.unit(j)); j.last.gate = Math.round(j.last.gate*1.8);
       CL.paperGo(); await cap('close', 's-coach-close'); click('hy-market'); await cap('free', 's-club-market');
