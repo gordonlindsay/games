@@ -95,7 +95,7 @@ await (async () => {
     ok(/\d+ games? for you/.test(text.left), at + 'the paper: a leaver’s games for you, not every game played');
     ok(text.table === '2 up, 2 down', at + `the table says ${text.table}`);
     ok(/40 games or more/.test(text.hall) && !text.rec, at + `the Hall of Fame says who gets in (${text.hall})`);
-    ok(/At 100 a national team asks you to coach it\./.test(text.uw), at + 'Union Watch says what it brings');
+    ok(/Up to 20 in this league\. A top-four finish in the top one makes it 100, and a national team calls\./.test(text.uw), at + 'Union Watch says what it brings');
     ok(/^Tap a player to see their contract\. Nothing changes until you press a button\.$/.test(text.how.trim()) && /contracts? (has|have) run out\. Tap (a|the) player to decide/.test(text.close), at + `Contracts say what a tap does (${text.how} ${text.close})`);
     ok(text.states.length > 0 && text.states.every(s => /^(Staying \d Years?|Leaving)$/.test(s)), at + `and how each one stands, as a state (${text.states})`);
     ok(text.market && text.back === 's-club' && text.closeBack === 's-coach-close', at + `Market's Back: ${text.back} in the season, ${text.closeBack} from the close season`);
@@ -104,7 +104,7 @@ await (async () => {
     // 7. both jobs, from a Championship's last game on
     const both = await page.evaluate(() => {
       const T = window.__tryline, C = T.club, H = T.coach, $ = window.id, out = { ends:[] }; let j = null;
-      for (let seed = 31; seed < 60; seed++) { j = window.up({ seed }); for (let s = 1; s <= 2; s++) { while (j.stage === 'tests') H.sim(); j.board.strikes = 0; if (s === 2) j.uw = 100; C.advance(); if (s === 1) C.newSeason(); } if (j.stage === 'close' && j.offered && C.callTake()) break; }
+      for (let seed = 31; seed < 60; seed++) { j = window.up({ seed }); for (let s = 1; s <= 2; s++) { while (j.stage === 'tests') H.sim(); j.board.strikes = 0; if (s === 2) j.uw = 100; C.advance(); if (s === 1) C.newSeason(); } if (j.stage === 'close' && (j.offered = true) && C.callTake()) break; }
       if (!C.linked()) return { no:true };
       C.newSeason();
       for (let g = 0; g < 80 && out.ends.length < 1 && j.stage !== 'close'; g++) {

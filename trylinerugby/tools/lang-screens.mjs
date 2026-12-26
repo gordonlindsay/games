@@ -844,7 +844,7 @@ function pageScenes(T, H) {
       const two = (o = {}) => {
         CL.job = null; HC.set(null);
         const j = CL.start({ union:'ENG', county:'SUR', seed:9, id:CL.offersAt(CL.floorFor({ union:o.union || 'ENG', county:o.county === undefined ? 'SUR' : o.county }), 9)[0], ...o }); CL.mode = true;
-        for (let s = 1; s <= 2; s++) { for (let g = 0; g < 60 && j.stage === 'tests'; g++) HC.sim(); if (s === 2) j.uw = 1000; CL.advance(); if (s === 1) CL.newSeason(); }
+        for (let s = 1; s <= 2; s++) { for (let g = 0; g < 60 && j.stage === 'tests'; g++) HC.sim(); if (s === 2) j.uw = 1000; CL.advance(); if (s === 1) CL.newSeason(); } j.offered = true;
         CL.hist(j).news = null;   // its paper read (club-history's)
         return j;
       };

@@ -365,7 +365,7 @@ const copy = v => JSON.parse(JSON.stringify(v));
 const linkUp = (seed, o = {}) => {                       // two seasons at a club, the Call at the second's close, both jobs taken. Union Watch at 1000, held to 100 as the season ends: at 100 a relegation took 30 off and the nation never called (26 Dec 2026)
   const j = fresh({ seed, id:C.offersAt(floor(), seed)[0], ...o });
   for (let s = 1; s <= 2; s++) { season(j); if (s === 2) { j.uw = 1000; j.funds = Math.max(j.funds, 1e4); } j.board.strikes = 0; C.advance(); if (s === 1) C.newSeason(); }
-  C.callTake(); return j;
+  j.offered = true; C.callTake(); return j;
 };
 const both = (seed, o) => { const j = linkUp(seed, o); C.newSeason(); return j; };
 const turn = () => {
@@ -623,7 +623,7 @@ await (async () => {
     const on = () => page.evaluate(() => { const s = [...document.querySelectorAll('.screen')].find(x => !x.hidden); return s ? s.id : ''; });
     const tap = async sel => { await wait(600); const el = page.locator(sel).first(); await el.scrollIntoViewIfNeeded(); await el.tap(); await wait(150); return on(); };
     const CLUB = `const T = window.__tryline, C = T.club, H = T.coach; T.debug.goHome(); H.set(null); C.job = null; const j = C.start({ union:'ENG', county:'SUR', seed:9, id:C.offersAt(C.floorFor({ union:'ENG', county:'SUR' }), 9)[0] }); C.mode = true;`;
-    const TWO = CLUB + ` for (let s = 1; s <= 2; s++) { while (j.stage === 'tests') H.sim(); if (s === 2) j.uw = 1000; j.board.strikes = 0; C.advance(); if (s === 1) C.newSeason(); } C.callTake(); C.newSeason();`;
+    const TWO = CLUB + ` for (let s = 1; s <= 2; s++) { while (j.stage === 'tests') H.sim(); if (s === 2) j.uw = 1000; j.board.strikes = 0; C.advance(); if (s === 1) C.newSeason(); } j.offered = true; C.callTake(); C.newSeason();`;
     const go = s => page.evaluate(x => new Function(x)(), s);
     const pool = () => page.evaluate(() => window.__tryline.club.job.pool.length);
     await load();

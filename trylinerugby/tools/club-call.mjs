@@ -57,7 +57,11 @@ const t0 = Date.now();
   ok(P({ met:true, target:tg, place:6 }) === 10 && P({ met:true, target:tg, place:3 }) === 20 && P({ met:true, target:tg, place:4 }) === 10, 'the target met +10, beaten by 3 places or more +10 more');
   ok(P({ down:true, target:tg, place:10 }) === -30 && P({ verdict:'sack', target:tg, place:10 }) === null, 'relegation -30, the sack back to 0');
   const j = fresh({ seed:3, id:bottomOffer('ENG', 3, 'SUR') });
-  j.uw = 90; C.uwOn(j, { up:true, target:tg, place:2, met:true }); ok(j.uw === 100, 'the bar stops at 100');
+  const n = j.chain.length, at = (i, o, was = 0) => { j.uw = was; C.uwOn(j, { i, top:i === n - 1, target:tg, ...o }); return j.uw; };
+  ok(P({ top:true, place:4, met:true, target:tg }) === 40 && P({ top:true, place:5, met:true, target:tg }) === 10, 'a top-four finish in the top league +30');
+  ok(at(n - 1, { place:2, met:true }, 90) === 100 && at(n - 1, { place:4 }, 70) === 100, 'the bar stops at 100, and only a top-four finish in the top league takes it there');
+  const most = j.chain.map((c, i) => at(i, { up:i < n - 1, champion:i < n - 1, met:true, place:i < n - 1 ? 1 : 5 }, C.uwMost(i, n))); ok(most.join() === '20,30,40,50,60,70,70', `a promotion as champions fills it no further than its league: ${most}`);
+  ok(at(n - 1, { place:5, met:true }, 90) === 90, 'what it holds is never taken back for want of one');
   j.uw = 10; C.uwOn(j, { down:true, target:tg, place:12 }); ok(j.uw === 0, 'and at 0');
   j.uw = 70; C.uwOn(j, { verdict:'sack', target:tg, place:12 }); ok(j.uw === 0, 'the sack empties it');
   ok(C.UW.max === 100 && C.UW.back === 60 && C.UW.from === 2, 'the Call at 100, from season 2; Not Yet back to 60');
@@ -83,25 +87,26 @@ const late = () => { const a = firstCall.instant, pc = f => Math.round(100*a.fil
         H.recordAs(j, f, w ? { us:28, them:10, ut:4, tt:1 } : d ? { us:14, them:14, ut:2, tt:2 } : { us:5, them:31, ut:1, tt:5 }, { s:H.sheet(j), stats:null, layer:'instant' });
       }
       C.advance();
-      if (j.offered) { ok(s >= 2, `${mode} ${seed}: never before season 2's end (season ${s})`); return s; }
+      if (j.offered) { const h = j.history[j.history.length - 1]; ok(h.i === j.chain.length - 1 && h.place <= 4, `${mode} ${seed}: called after a top-four finish in the top league only (${h.i}, ${h.place})`); ok(s >= 2, `${mode} ${seed}: never before season 2's end (season ${s})`); return s; }
     }
     return null;
   };
-  for (let seed = 1; seed <= 8; seed++) firstCall.strong.push(run(seed, 'strong', 6));
+  for (let seed = 1; seed <= 8; seed++) firstCall.strong.push(run(seed, 'strong', 14));
   for (let seed = 1; seed <= Number(process.env.N || 400); seed++) firstCall.instant.push(run(100 + seed, 'instant', 12));
   for (let seed = 1; seed <= 4; seed++) firstCall.down.push(run(200 + seed, 'down', 12));
-  ok(firstCall.strong.every(s => s != null && s >= 2 && s <= 3), `a strong club (70% wins) is called in seasons 2 to 3: ${firstCall.strong.join(',')}`);
+  ok(firstCall.strong.every(s => s != null && s >= 7 && s <= 13), `a strong club (70% wins) climbs England's seven leagues and is called in seasons 7 to 13: ${firstCall.strong.join(',')}`);
   const got = firstCall.instant.map(s => s ?? 13), m = median(got);
-  ok(m >= 4 && m <= 7, `an Instant-only club is called in seasons 4 to 7, the median: ${m} (${late()})`);
+  ok(firstCall.instant.every(s => s == null), `an Instant-only club never reaches the top of England's seven in 12 seasons, so no nation calls: ${late()}`); void m;
   ok(firstCall.down.every(s => s == null), `a club losing every game is never called in 12 seasons: ${firstCall.down.map(s => s ?? '-').join(',')}`);
 }
 
 // 3. the Call
+const offer = j => { if (j.stage !== 'close') return; const h = j.history[j.history.length - 1]; h.i = j.chain.length - 1; h.k = j.chain[h.i].k; h.place = 1; j.uw = 100; j.offered = true; };   // the Call by hand, as a season at the top would bring it: nobody gets there in two
 let linkedSeed = 31;
 const linkUp = (seed, o = {}) => {
   reseed(seed);
   const j = fresh({ seed, id:bottomOffer(o.union || 'ENG', seed, o.county ?? 'SUR'), ...o });
-  for (let s = 1; s <= 2; s++) { let g = 0; while (j.stage === 'tests' && g++ < 60) H.sim(); j.board.strikes = 0; if (s === 2) j.uw = 200; C.advance(); if (s === 1) C.newSeason(); }   // the Call whatever the season was: no warning carried over (the sack), and room over 100 for going down
+  for (let s = 1; s <= 2; s++) { let g = 0; while (j.stage === 'tests' && g++ < 60) H.sim(); j.board.strikes = 0; if (s === 2) j.uw = 200; C.advance(); if (s === 1) C.newSeason(); } offer(j);   // the Call whatever the season was: no warning carried over (the sack), and room over 100 for going down
   return j;
 };
 {
@@ -220,8 +225,8 @@ const weave = { weekGames:0, seasons:0, tests:0, auto:0, clash:[], refused:0, ca
   ok(o2 && j.stage === 'close' && H.get().stage === 'close' && tests2 === 3, `the next: the Summer Tests after the league, then one close season for both (${tests2} Tests; the club ${j.stage}, the nation ${H.get().stage})`);
   ok(C.newSeason() && j.year === 4 && j.stage === 'tests' && H.get().stage === 'squad' && H.get().year === 2 && C.seasonOf(H.get()) === 4, 'Start Season 4 starts both: the league and the nation\'s year 2');
   ok(H.skip && H.skip('year', {}) === null, 'the nation\'s own Skip Ahead hands over to the club\'s while both are held');
-  const k = linkUp(52); k.offered = false; k.uw = 95; C.newSeason();
-  k.uw = 100; const s = C.skip(3, OFF);
+  const k = linkUp(52); k.offered = false; C.newSeason(); { const a = k.chain[C.your(k)].ids, b = k.chain[k.chain.length - 1].ids, x = b[3]; if (a !== b) { a[a.indexOf(k.id)] = x; b[3] = k.id; a.sort(); b.sort(); } } for (const m of k.pool) m.sk = m.sk.map(() => 99);
+  k.uw = 70; const s = C.skip(3, OFF);
   ok(s && s.stop && s.stop.id === 'call' && k.offered && k.stage === 'close', `Skip Ahead stops for the Call (stop ${s && s.stop && s.stop.id}, season ${k.year - 1}'s close)`);
 }
 

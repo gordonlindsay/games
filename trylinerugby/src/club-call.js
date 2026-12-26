@@ -35,7 +35,7 @@
    A national job started directly (Coach a Nation) keeps its own calendar, exactly as before: only a job the Call gave (via 'club') is
    woven in.
    ========================================================= */
-const CLUB_UW = { up:40, title:20, cup:10, met:10, beat:10, down:-30, max:100, back:60, from:2, by:3 };   // by: places better than the target for the extra +10
+const CLUB_UW = { up:40, title:20, cup:10, met:10, beat:10, four:30, down:-30, max:100, back:60, from:2, by:3, show:4, wait:70, rung:10 };   // by: places better than the target for the extra +10; show, four: a finish in the top so many of the top league, and what it is worth; wait: the most without one, rung less for each league under the one below the top
 const CLUB_CALL = { at:0.45, tests:5, part:3, last:999, men:{ top:2, next:1 }, dip:{ top:0.5, next:0.25 } };   // at: the share of the season's rounds before the first Test week; part: at most one round in this many is in a Test week; last: the last season a club's save can be in (clubNew, clubWorldClean); dip: pips off a rival's row in a Test week
 const CLUB_TEST_ROUNDS = [[], [2], [1, 3], [0, 2, 4], [0, 1, 3, 4], [0, 1, 2, 3, 4]];   // which of the five Tests (0 to 4) have a league round in their week, by how many do
 const CLUB_CALL_STOP = K_('The Call has come.');
@@ -151,10 +151,27 @@ function clubUwPoints(o) {
   if (o.champion) v += CLUB_UW.title;
   if (o.met) v += CLUB_UW.met;
   if (o.target && o.place <= o.target.place - CLUB_UW.by) v += CLUB_UW.beat;
+  if (o.top && o.place <= CLUB_UW.show) v += CLUB_UW.four;
   if (o.down) v += CLUB_UW.down;
   return v;
 }
-function clubUwOn(job, o) { const v = clubUwPoints(o); job.uw = v == null ? 0 : clamp((job.uw | 0) + v, 0, CLUB_UW.max); return job.uw; }
+/* Something shown at the top (the owner, 26 Dec 2026: a nation called a coach in the second league up from the bottom, "not realistic"): a season in the
+   pyramid's top league finished in its first CLUB_UW.show, a title among them. i, place: that season's; n: the leagues of the chain. */
+const clubUwShown = (i, place, n) => i === n - 1 && place > 0 && place <= CLUB_UW.show;
+/* The most the bar holds without one: CLUB_UW.wait in the top two leagues, CLUB_UW.rung less for each one under them (England's seven: 20, 30, 40, 50, 60, 70, 70). */
+const clubUwMost = (i, n) => CLUB_UW.wait - CLUB_UW.rung*Math.max(0, n - 2 - i);
+function clubUwOn(job, o) {
+  const v = clubUwPoints(o), was = job.uw | 0, n = job.chain.length, i = o && Number.isInteger(o.i) ? o.i : clubYour(job);
+  job.uw = v == null ? 0 : clamp(was + v, 0, clubUwShown(i, o.place, n) ? CLUB_UW.max : Math.max(was, clubUwMost(i, n)));
+  return job.uw;
+}
+/* As a save is read: one from before that rule may hold more than its league does now, and a Call waiting in it. The bar comes down to what its league holds,
+   and the Call goes unless the season just played earned it. A nation already coached is left alone. */
+function clubUwClean(job) {
+  const n = job.chain.length, H = job.history || [], h = H[H.length - 1], shown = x => !!x && clubUwShown(x.i, x.place, n);
+  if (!H.some(shown)) job.uw = Math.min(job.uw, clubUwMost(clubYour(job), n));
+  if (job.offered && !(h && h.year === job.year - 1 && shown(h))) job.offered = false;
+}
 /* The nations that can call: the union's own side in the club's category, else the twelve (Career's call-up by residence). */
 function clubCallNations(job = clubJob) {
   const cat = job && job.cat === 'women' ? 'women' : 'men', own = job ? hcNationOf(job.union, cat) : null;
@@ -162,7 +179,7 @@ function clubCallNations(job = clubJob) {
 }
 /* After the season's end has opened the close season: the Call, at 100, from season 2's end on, with no national job held. */
 function clubCallCheck(job, o) {
-  job.offered = !!(job.stage === 'close' && !headCoach && (job.uw | 0) >= CLUB_UW.max && o && o.year >= CLUB_UW.from && clubCallNations(job).length);
+  job.offered = !!(job.stage === 'close' && !headCoach && (job.uw | 0) >= CLUB_UW.max && o && o.year >= CLUB_UW.from && clubUwShown(o.i, o.place, job.chain.length) && clubCallNations(job).length);
   return job.offered;
 }
 /* The Call waiting to be answered: never on screen while a nation is held (the review of Club 3: one started from Manage with the Call
