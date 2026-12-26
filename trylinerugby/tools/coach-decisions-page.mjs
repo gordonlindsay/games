@@ -6,7 +6,7 @@
 //      with no number; the assistant marked at a penalty alone; the line under the pitch, and a screen reader told all of it; men and women, clubs and nations
 //   2. the match waits; nothing covers the card; a call goes on at once, paused or not, the line and a screen reader saying it, Tactics back if it was open; only a
 //      call that is on the card, and once
-//   3. the page never moves the match: the same calls given to the rules with no screen are the same result, and what was shown stands
+//   3. the page never moves the match: the same calls given to the rules with no screen are the same result, what was shown stands, and Finish Now answers no card
 //   4. the pitch: a scrum packed nearer its short side, a wide man each side with theirs facing; the run after it down the side called; a man through where he went
 //      through, and nothing of how far he gets till it is answered; no number covered at a phone's size
 //   5. a try from a call says Your Call and what it was, and is held long enough to read; no other try does
@@ -127,6 +127,15 @@ if (whole) {
     begin(); U.watchStart(); const took = made.every(([at, c]) => U.watchCall(c, at)); U.watchFinish(); n++; calls += made.length; if (took && card(U.last()) === shown) same++; else bad.push(`${kind} ${seed}${took ? '' : ' (a call refused)'}`);
   }
   ok(same === n && calls > 30, `the same calls with no screen at all: the same result, ${same} of ${n} matches, ${calls} calls${bad.length ? ': not ' + bad.join(', ') : ''}`);
+  { // Finish Now with a card still up is no answer to it: with nothing called it is Instant's match, after some calls it is theirs
+    const kinds = { pen:0, scrum:0, through:0 }, off = []; let ends = 0;
+    for (let seed = 1; seed <= 12; seed++) for (const most of [0, 3]) {
+      const made = []; club(seed); U.watchGo(); const W = run(w => w.call && made.length >= most, q => { const c = pick(q); made.push([q.at, c]); return c; }); if (!W) { U.watchFinishTap(); continue; }
+      const kind = W.call.q; kinds[kind]++; ends++; U.watchFinishTap(); const shown = card(U.last()), gone = !U.watchState();
+      club(seed); if (made.length) { U.watchStart(); for (const [at, c] of made) U.watchCall(c, at); U.watchFinish(); } else U.sim(); if (!gone || card(U.last()) !== shown) off.push(`club ${seed}, a ${kind} card after ${made.length} calls`);
+    }
+    ok(!off.length && ends > 18 && Object.values(kinds).every(Boolean), `Finish Now with a card still up answers nothing: Instant's match with no call made, the calls' own after some (${ends} matches, ${canon(kinds)})${off.length ? `; ${off.length} not: ${off.slice(0, 3).join(', ')}` : ''}`);
+  }
   const src = read('src/ui-coach-watch.js').replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, ''); ok(!/\brnd\(|Math\.random|hcRng|modelMatch\(|\.w\.(cl|lv)\s*=|\bsave\(\)/.test(src), 'the page draws no random number, plays no match of its own and writes nothing in the log');
 }
 
