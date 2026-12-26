@@ -17747,7 +17747,7 @@ function startScrum(s) {
 function scrumPush(c, s, dt) {                             // a human pack's shove this step: a timed hit on Set, then the taps of the last quarter second or so. The stick is not read
   const t = c.t, inp = inputOf(s), d = dirOf(s);
   if (inp && inp.aPressed) {
-    const note = text => { if (M.two) c.msg[s] = { text, at:t }; else say(text, 'small'); };   // two player: a tag over that pack in its seat colour, so two hits at once don't fight over the banner
+    const note = text => { if (M.two) c.msg[s] = { text, at:t }; else { say(text, 'small'); c.noteAt = t; } };   // two player: a tag over that pack in its seat colour, so two hits at once don't fight over the banner
     if (t < SCRUM_SET - 0.08) { if (!c.early[s] && !c.hit[s]) { c.early[s] = true; c.pos -= 0.25*d; note(K_('Early')); } }
     else if (!c.hit[s] && !c.early[s] && t <= SCRUM_SET + 0.28) { c.hit[s] = true; c.pos += 0.35*d; note(K_('Good Timing')); buzz(25, s); }
     if (t >= SCRUM_SET) { c.rate[s] += practice && !practice.demo ? drillRate() : 1; c.taps[s]++; }   // a live drill's clock runs slow, so a real tap counts for less and the same thumb makes the same shove. A demo's pilot taps on the drill's own clock
@@ -17999,7 +17999,7 @@ function maulOver(C) {                                     // the verdict, when 
 function maulPush(C, s, dt) {                              // a human pack's shove this step, as scrumPush: a timed first shove on Drive, then the taps of the last quarter second or so
   const t = C.t, inp = inputOf(s), sign = s === C.team ? 1 : -1;
   if (inp && inp.aPressed && t > CUT_IN) {
-    const note = text => { if (M.two) C.msg[s] = { text, at:t }; else say(text, 'small'); };
+    const note = text => { if (M.two) C.msg[s] = { text, at:t }; else { say(text, 'small'); C.noteAt = t; } };
     if (t < MAUL.set - 0.08) { if (!C.early[s] && !C.hit[s]) { C.early[s] = true; note(K_('Early')); } }   // a press in the Bind call forfeits the timed shove, nothing more
     else if (!C.hit[s] && !C.early[s] && t <= MAUL.set + 0.28) { C.hit[s] = true; C.fwd += MAUL.hit*sign; note(K_('Good Timing')); buzz(25, s); }
     if (t >= MAUL.set) { C.rate[s] += 1; C.taps[s]++; }
@@ -30232,8 +30232,8 @@ function drawScrum(c, g) {
   cutBall(mid - shF*0.5*sc*(1 - roll), Math.min(ground + (0.06 - 0.075*roll)*H, by - 7 - Math.max(5, fs*0.17)*0.62), fs, roll*6);
   // calls
   const call = t < 0.75 ? K_('Crouch##scrum call') : t < 1.3 ? K_('Bind##scrum call') : t < 1.9 ? 'Set' : null;
-  const answered = !M.two && (c.hit.includes(true) || c.early.includes(true));   // Set goes once it is answered: Good Timing or Early stands where it was. In Two Player those are tags over the packs
-  if (call && t > CUT_IN && !(call === 'Set' && answered)) cutText(call === 'Set' ? T_('Set##scrum call') : call, H*(packed ? 0.29 : 0.37), H*(call === 'Set' ? 0.17 : 0.13), call === 'Set' ? 1 : 0.92);
+  const spoken = t - (c.noteAt ?? -9) < 0.9;   // Good Timing or Early is up (scrumPush), where Set would stand: one at a time
+  if (call && t > CUT_IN && !(call === 'Set' && spoken)) cutText(call === 'Set' ? T_('Set##scrum call') : call, H*(packed ? 0.29 : 0.37), H*(call === 'Set' ? 0.17 : 0.13), call === 'Set' ? 1 : 0.92);
   ctx.fillStyle = 'rgba(8,14,10,.8)'; rrect(bx - 3, by - 3, bw + 6, bh + 6, 4); ctx.fill();
   ctx.fillStyle = M.two ? (frac >= 0 ? ringCol(0) : ringCol(1)) : (frac >= 0 ? C.ctrl : showCol(1));   // two player: each pack's gain in its player's colour
   if (frac > 0) ctx.fillRect(W*0.5, by, bw/2*frac, bh); else if (frac < 0) ctx.fillRect(W*0.5 + bw/2*frac, by, -bw/2*frac, bh);
@@ -30373,7 +30373,8 @@ function drawMaul(c, g) {
   }
   const G = maulGeom(W, H, safeInsets(), M.two);
   const call = t < MAUL.set ? K_('Bind##scrum call') : t < MAUL.set + 0.6 && !c.result ? 'Drive' : null;
-  if (call && t > CUT_IN) cutText(call === 'Drive' ? T_('Drive##maul call') : call, G.call.y, call === 'Drive' ? G.call.size : H*0.13, call === 'Drive' ? 1 : 0.92);
+  const spoken = t - (c.noteAt ?? -9) < 0.9;   // Good Timing or Early is up, where Drive would stand: one at a time, as in the scrum
+  if (call && t > CUT_IN && !(call === 'Drive' && spoken)) cutText(call === 'Drive' ? T_('Drive##maul call') : call, G.call.y, call === 'Drive' ? G.call.size : H*0.13, call === 'Drive' ? 1 : 0.92);
   drawMaulBar(c, G.bar, H);
   drawMaulStrip(c, G.strip);
 }

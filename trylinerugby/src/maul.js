@@ -136,7 +136,7 @@ function maulOver(C) {                                     // the verdict, when 
 function maulPush(C, s, dt) {                              // a human pack's shove this step, as scrumPush: a timed first shove on Drive, then the taps of the last quarter second or so
   const t = C.t, inp = inputOf(s), sign = s === C.team ? 1 : -1;
   if (inp && inp.aPressed && t > CUT_IN) {
-    const note = text => { if (M.two) C.msg[s] = { text, at:t }; else say(text, 'small'); };
+    const note = text => { if (M.two) C.msg[s] = { text, at:t }; else { say(text, 'small'); C.noteAt = t; } };
     if (t < MAUL.set - 0.08) { if (!C.early[s] && !C.hit[s]) { C.early[s] = true; note(K_('Early')); } }   // a press in the Bind call forfeits the timed shove, nothing more
     else if (!C.hit[s] && !C.early[s] && t <= MAUL.set + 0.28) { C.hit[s] = true; C.fwd += MAUL.hit*sign; note(K_('Good Timing')); buzz(25, s); }
     if (t >= MAUL.set) { C.rate[s] += 1; C.taps[s]++; }

@@ -314,6 +314,7 @@ begin('results');
   fresh(); cut = call(bind({ cx:60, cy:35, mate:2.5 }, 'wrap'));
   run(() => cut.t >= MAUL.set, 200); said.length = 0; const f0 = cut.fwd; inputs[0].aPressed = true; T.update(STEP);
   ok(cut.hit[0] && near(cut.fwd - f0, MAUL.hit, 0.15) && said.includes('Good Timing'), `a press on Drive: Good Timing, ${MAUL.hit}m (${(cut.fwd - f0).toFixed(2)})`);
+  { const seen = []; globalThis.__ctxSpy = (k, a) => { if (k === 'fillText') seen.push(String(a[0]).toUpperCase()); }; D.render(STEP); globalThis.__ctxSpy = null; ok(!seen.includes('DRIVE') && seen.length > 0, 'Good Timing is up: Drive is not drawn under it'); }
   playCut(cut);
   fresh(); cut = call(bind({ cx:60, cy:35, mate:2.5 }, 'wrap'));
   run(() => cut.t >= 0.5, 200); said.length = 0; inputs[0].aPressed = true; T.update(STEP); run(() => cut.t >= MAUL.set + 0.05, 100); inputs[0].aPressed = true; T.update(STEP);

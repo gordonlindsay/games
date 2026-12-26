@@ -155,8 +155,8 @@ await (async () => {
       // the scrum's Set, before it is answered and after
       const P = CanvasRenderingContext2D.prototype, was = P.fillText; let said = []; P.fillText = function (t, ...a) { said.push(String(t).toUpperCase()); return was.call(this, t, ...a); };
       T.scrum(0, 60, 35); for (let n = 0; n < 200 && !(T.M.cut && T.M.cut.kind === 'scrum'); n++) await frame();
-      const heard = async hit => { const c = T.M.cut; c.hit[0] = hit; c.t = 1.5; said = []; await frame(); return said.includes('SET'); };
-      out.set = [await heard(false), await heard(true)]; P.fillText = was; D.exitMatch();
+      const heard = async hit => { const c = T.M.cut; c.t = 1.42; if (hit) T.input.aPressed = true; await frame(); said = []; await frame(); return said.includes('SET'); };
+      out.set = [await heard(false), await heard(true), $('banner').textContent]; P.fillText = was; D.exitMatch();
       // a level knockout
       const K = T.cups, cup = K.cupNew('world', { user:nat('ENG') });
       for (let n = 0; n < 6 && !K.cupDone(cup); n++) { const f = K.cupFixture(cup), home = f.home === cup.user; K.cupRecord(cup, { score:home ? [40, 0] : [0, 40], tries:home ? [6, 0] : [0, 6] }); }
