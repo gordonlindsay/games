@@ -56,7 +56,7 @@ const CLUB_SKIP_TO = ['game', 'auto', 'season', 1, 2, 3, 4, 5];   // the screen 
 const CLUB_STOPS = { move:K_('Promoted or Relegated'), star:K_('A Special Skill Earned'), youth:K_('A 3-Star Youngster Arrives'), deal:K_('A Top-Three Contract Ends'), market:K_('The Market Opens') };
 const CLUB_STOP_LINES = { move:K_('Stopped for promotion or relegation'), star:K_('{0} has earned a special skill'), youth:K_('{0} has joined, a 3-star youngster'), u20:K_('{0} joins the Under-20s with three stars'),
   warn:K_('The board has given you a warning.'), sack:K_('The board has sacked you.'), locked:K_('The Full Game is needed to go on'), call:K_('The Call has come.'),
-  red:K_('The season ended in the red'), deal:K_('{0}: contract ending'), market:K_('The transfer window is open'), window:K_('The transfer window is open'), ask:K_('A dilemma needs your answer'), squad:K_('Squad Day: the nation’s squad to pick') };
+  red:K_('The season ended in the red'), deal:K_('{0}: contract ending'), market:K_('The transfer window is open'), window:K_('The transfer window is open'), ask:K_('A dilemma needs your answer'), big:K_('A big game next: {0}'), squad:K_('Squad Day: the nation’s squad to pick') };
 const CLUB_NAT_STOPS = ['world', 'captain', 'target'];   // both jobs: the nation's own stops (HC_STOPS, src/coach.js) in the club's Skip Ahead, kept on the nation's job (hc.skip) as its own Skip Ahead keeps them; a special skill and a 3-star youngster are one switch for both
 const CLUB_STAGES = ['tests', 'done', 'close', 'sacked'];
 let clubLeftNew = false;                               // a game left when the app closed, finished as the game loaded: its card first as the hub opens
@@ -197,7 +197,8 @@ function clubRecordGame(job, f, res) {
   if ((f.home === 0 ? res.hs - res.as : res.as - res.hs) > 0) clubSponsorWin(job);   // a sponsor's win bonus
   const got = k => (job.ledger[k] | 0) - (was[k] | 0), day = home ? { crowd:seats.crowd, holds, turned:seats.turned, gate:got('gate'), ads:got('ads'), idea, made:got('events') - got('extras') } : null;   // the home day, for the result's card (26 Dec 2026): who came, of how many the ground holds, and what it brought
   job.round = f.round + 1;                             // the next game's call-ups are worked out after its knocks (hcRecord)
-  clubScoutTick(job); clubSitesTick(job); clubMidOpen(job);   // the scout's games, what is built by now, and the halfway window if this game brings it (the owner, 25 Dec 2026)
+  clubDerbyDone(job, f, res); clubShortTick(job);      // the rival's record, and the shortlist watched (src/club-news.js, src/club-scout.js)
+  clubScoutTick(job); clubSitesTick(job); clubMidOpen(job); clubMovesTick(job);   // the scout's games, what is built by now, and the halfway window if this game brings it (the owner, 25 Dec 2026)
   return day;
 }
 const clubGames = job => (job && job.mine ? Object.keys(job.mine).length : 0);   // league games played this season
@@ -298,13 +299,14 @@ function clubAdvance() {
   if (out.verdict !== 'sack') clubHistSeason(job, out);   // the finish and the season-end paper (src/club-history.js)
   clubMoneyClose(job, out);                            // the prize money in, the season's ledger kept as last season's (src/club-money.js)
   if (out.verdict !== 'sack') clubContractsRun(job);   // a year off every contract
-  clubSeasonEnd(job);                                  // the world: the year on, the chain moved, your line in the history
+  const end = clubSeasonEnd(job);                      // the world: the year on, the chain moved, your line in the history
   clubMidShut(job);                                    // the halfway window's signings and sales on the other clubs' strength, whoever coaches there next
+  clubOthersYear(job, end);                            // who went up and down, the rival, last season's transfers done with (src/club-moves.js)
   if (out.verdict === 'sack') {
     job.jobs = [...(job.jobs || []), { id:was, name:clubTeam(job, was).name, from:job.from || 1, to:out.year, why:'sack' }].slice(-CLUBJ.jobs);
     job.offers = clubSackOffers(job); job.stage = 'sacked'; job.report = { year:out.year, retired:[], academy:[] }; clubWorksOver(job); clubEventsOver(job); hcIvNew(job);
   } else {                                             // the players' year, then the contracts that have run out, the assistant's choices ready
-    clubYearEnd(job); clubWorksEnd(job); clubEventsOver(job); clubHistPaper(job); hcIvOver(job, press); clubContractsOpen(job);
+    clubYearEnd(job); clubWorksEnd(job); clubEventsOver(job); clubHistPaper(job); hcIvOver(job, press); clubContractsOpen(job); clubWindowOpens(job);
     if (typeof clubCallCheck === 'function') clubCallCheck(job, out);   // the Call, at 100 (src/club-call.js)
   }
   hcLast = null;
@@ -325,7 +327,7 @@ function clubSackOffers(job) {
 function clubTake(id) {
   const job = clubJob;
   if (practice || !job || job.stage !== 'sacked' || !(job.offers || []).includes(id)) return false;
-  job.id = id; job.offers = null; job.from = job.year; job.hist = clubHistNew(); delete job.ask; delete job.pairs; delete job.arm; if (job.talk) { job.talk.v = 0; job.talk.run = 0; }   // the new club's own history, and no question or partnership of the last one's
+  job.id = id; job.offers = null; job.from = job.year; job.hist = clubHistNew(); clubOthersTake(job); delete job.ask; delete job.pairs; delete job.arm; if (job.talk) { job.talk.v = 0; job.talk.run = 0; }   // the new club's own history, and no question or partnership of the last one's
   job.board = { target:null, strikes:0, since:0 };
   clubSquadNew(job);
   clubMoneyNew(job);                                   // the new club's own money
@@ -372,6 +374,7 @@ function clubNewSeason() {                             // Start Season N on the 
   clubContractsDone(job);                              // renewed, or gone
   clubHist(job).left = null;                           // the paper tells who left in the season or retired at its end, never last summer's
   const was = clubWorksDid(job).staff, now = job.staff; delete job.works;   // the summer's staff and building done (Club 6)
+  clubMovesSummer(job);                                // the other clubs' transfers (src/club-moves.js)
   clubMarketShut(job);                                 // the summer's signings and sales on the other clubs' strength (Club 5)
   clubSeasonOpen(job); job.offered = false; clubWorksSeason(job, was, now);
   if (both) hcNewYearOwn();
@@ -394,7 +397,7 @@ const clubStar3 = m => !!m && !m.caps && m.age < HC.peak && (clubScoutSure(m) ? 
 /* ---------- Skip Ahead ---------- */
 function clubSkipClean(k) {
   const K = k && typeof k === 'object' && !Array.isArray(k) ? k : {}, S = K.stops && typeof K.stops === 'object' ? K.stops : {};
-  return { to:CLUB_SKIP_TO.includes(K.to) ? K.to : 'auto', stops:Object.fromEntries(Object.keys(CLUB_STOPS).map(id => [id, S[id] !== false])), ...(hcIntOf(K.mid, 1, 9999) != null ? { mid:K.mid } : null) };   // mid: the season whose halfway window you have been told of (clubMidTold)
+  return { to:CLUB_SKIP_TO.includes(K.to) ? K.to : 'auto', stops:Object.fromEntries(Object.keys(CLUB_STOPS).map(id => [id, S[id] !== false])), ...(hcIntOf(K.mid, 1, 9999) != null ? { mid:K.mid } : null), ...(hcIntOf(K.big, 1, 999999) != null ? { big:K.big } : null) };   // mid: the season whose halfway window you have been told of (clubMidTold); big: the last big game stopped for (clubBigTold, src/club-news.js)
 }
 /* Skip Ahead's switches as its screen shows them: the club's, and with both jobs the nation's own three as its job keeps them. */
 function clubSkipStops(job) {
@@ -431,14 +434,14 @@ function clubMidTold(job) {                            // true where that is new
   return true;
 }
 /* Skip Ahead at a club: Instant in bulk to `to` (CLUB_SKIP_TO), the assistant picking every seven (Pick For Me) and running every close
-   season; 'auto' plays on to whatever needs you first and leaves it to you: a dilemma before a game (ask), the halfway transfer window, once
+   season; 'auto' plays on to whatever needs you first and leaves it to you: a dilemma before a game (ask), a big game, once each (big: clubBigGame, src/club-news.js; asked again it plays it and goes on), the halfway transfer window, once
    (window: clubMidCalls), the nation's Squad Day or a window's last screen with both jobs, or the season's end; stopping at the Full Game's
    refusal, the board's warning and the sack, and at each stop switched on (with both jobs the nation's own three as well, CLUB_NAT_STOPS, by the
    rules of its own skip). It never buys, sells, answers a bid or builds, so skipping keeps a club going and never improves it: only a squad under
    14 is made up, with the cheapest free agents
    (signed: their names; clubMarketKeep, src/club-market.js). Saves once a season and at the end. The
    summary, or null when it cannot start (a game under way, practice, no job, a bad `to`):
-   { to, from:{ year }, at:{ year, stage }, stop, stops:[{ id, line }], tests, w, d, l, seasons:[{ year, league, place, n, w, d, l, up, down, champion, met }],
+   { to, from:{ year }, at:{ year, stage }, stop, stops:[{ id, line, big (a big game's: { round, opp, why }) }], tests, w, d, l, seasons:[{ year, league, place, n, w, d, l, up, down, champion, met }],
      trophies:[{ kind, year, nat }] (nat: the nation's, with both jobs; year is always the season), debuts:[names], retired:[{ s, age, caps, pos }], risers:[{ s, pos, from, to }], ms } */
 function clubSkip(to, stops) { const run = clubSkipRun(to, stops); let r = run.next(); while (!r.done) r = run.next(true); return r.value; }   // all of it at once
 /* The same, a game at a time: each result handed over as it goes into the book (its card, hcLast's shape), and on from there when asked; false ends it, with
@@ -514,6 +517,7 @@ function* clubSkipRun(to, stops) {
       if (job.stage === 'tests') {
         if (!clubOpen()) { stopAt('locked'); break; }
         if (to === 'auto' && clubAskNow(job)) { stopAt('ask'); break; }
+        const big = to === 'auto' ? clubBigCalls(job) : null; if (big) { clubBigTold(job); stopAt('big', pressSide(big.side.name)); out.stops[out.stops.length - 1].big = { round:big.round, opp:big.opp, why:big.why }; break; }
         clubAskSeat(job); const card = hcSim();
         job.sheet = null; delete job.away;             // Pick For Me picks every seven a skip plays after its first, as the nation's (hcSkip): a seven of your own carries only game by game
         if (!card) { stopAt('locked'); break; }
@@ -626,6 +630,7 @@ function cleanClub(c) {
     clubHistClean(job, c);                             // the records, the Hall of Fame and the paper (src/club-history.js)
     clubPairClean(job, c);                             // the partnerships (src/club-pairs.js)
     clubMoodClean(job, c.pool);                        // how each player feels (src/club-mood.js)
+    clubOthersClean(job, c);                           // the other clubs' players and moves, the shortlist, the rival (src/club-scout.js)
     clubAskClean(job, c); clubArmClean(job, c);                              // the dilemmas (src/club-ask.js)
     clubMoneyClean(job, c, c.pool);                    // the money and each player's contract (Club 4; a save from before it: a new club's)
     if (stage === 'tests' || stage === 'done') {

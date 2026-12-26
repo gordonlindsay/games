@@ -521,9 +521,9 @@ function hcMood(hc, s) {
   return men.length ? (men.reduce((a, m) => a + m.form, 0) + (c ? c.form : 0))/(men.length + (c ? 1 : 0)) : 0;
 }
 /* The mood a Test kicks off with: the squad's (hcMood), the carry from your last full-time words (hc.talk.v) and, at a club, what the ticket
-   price does to a home crowd (clubTixMood, src/club-works.js) the last dilemma's answer (clubAskMood, src/club-ask.js) and its partnerships (clubPairMood, src/club-pairs.js) and how its players feel (clubMoodTeam, src/club-mood.js), and what
+   price does to a home crowd (clubTixMood, src/club-works.js) the last dilemma's answer (clubAskMood, src/club-ask.js) and its partnerships (clubPairMood, src/club-pairs.js), how its players feel (clubMoodTeam, src/club-mood.js) and the derby just played (clubDerbyMood, src/club-news.js), and what
    was said in an interview (hcIvMood, src/coach-interview.js), one sum held to -1 to 1, so its part in every ability stays within HC.mood. */
-const hcMoodNow = (hc, s) => clamp(hcMood(hc, s) + hcTalkV(hc) + hcIvMood(hc) + (hcIsClub(hc) ? clubTixMood(hc) + clubIdeaMood(hc) + clubAskMood(hc) + clubPairMood(hc, s) + clubMoodTeam(hc, s) : 0), -1, 1);
+const hcMoodNow = (hc, s) => clamp(hcMood(hc, s) + hcTalkV(hc) + hcIvMood(hc) + (hcIsClub(hc) ? clubTixMood(hc) + clubIdeaMood(hc) + clubAskMood(hc) + clubPairMood(hc, s) + clubMoodTeam(hc, s) + clubDerbyMood(hc) : 0), -1, 1);
 /* The seven's abilities with the mood they kick off with, or with mood (-1 to 1) where one is given: a half-time talk's, for what is left
    of a Test left after it (hcResolveLive). */
 function hcBlend(hc, s, mood = null) { hc = hc || hcJob(); s = s || hcSheet(hc); const men = hcSheetMen(hc, s), b = hcBlendOf(men.xi, men.c, Number.isFinite(mood) ? clamp(mood, -1, 1) : hcMoodNow(hc, s)), up = hcIsClub(hc) ? clubAskStam(hc) : 0; if (up) b.stamina = clamp(b.stamina + up, 1, 5); return b; }   // up: a club dilemma's rest (src/club-ask.js)
@@ -1519,6 +1519,7 @@ function hcManClean(m, seed = 0, club = false) {
   if (r) out.r = r;
   if (k) out.k = k;
   if (hcIntOf(m.yr, 1, 9999) != null) out.yr = m.yr;
+  if (club && typeof m.nt === 'string' && CLUB_LANDS[m.nt]) out.nt = m.nt;   // the country one signed from abroad came from (src/club-scout.js)
   if (club && hcIntOf(m.g, 1, 9999) != null) out.g = m.g;   // his games for you (src/club-history.js)
   return out;
 }

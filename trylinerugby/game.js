@@ -23021,7 +23021,7 @@ function hcDevelop(m, row, more = 1, fade = 1) {      // fade: how much of the y
 /* Academy players: young men at the shirts the pool is thinnest at, a pip under the shirt's men now, with the most to come. Since Stage 6a
    only where the pool runs short (src/coach.js hcNewYear), and on Kids as before. Never a name the Under-20s have. */
 function hcAcademy(hc, nat, n) {
-  const R = hcRng((hc.seed ^ Math.imul(hc.year + 1, 2654435761)) >>> 0), row = hcRow(nat), used = new Set(hc.pool.concat(hc.youth || []).map(m => hcNameKey(m.s))), out = [];
+  const R = hcRng((hc.seed ^ Math.imul(hc.year + 1, 2654435761)) >>> 0), row = hcRow(nat), used = new Set([...hc.pool.concat(hc.youth || []).map(m => hcNameKey(m.s)), ...(typeof clubShortNames === 'function' ? clubShortNames(hc) : [])]), out = [];   // nor anybody's on a club's shortlist (src/club-scout.js)
   for (let j = 0; j < n; j++) {
     const count = s => hc.pool.filter(m => m.pos === s).length;
     const shirt = [1, 2, 3, 4, 5, 6, 7].sort((a, b) => count(a) - count(b) || a - b)[0];
@@ -24284,9 +24284,9 @@ function hcMood(hc, s) {
   return men.length ? (men.reduce((a, m) => a + m.form, 0) + (c ? c.form : 0))/(men.length + (c ? 1 : 0)) : 0;
 }
 /* The mood a Test kicks off with: the squad's (hcMood), the carry from your last full-time words (hc.talk.v) and, at a club, what the ticket
-   price does to a home crowd (clubTixMood, src/club-works.js) the last dilemma's answer (clubAskMood, src/club-ask.js) and its partnerships (clubPairMood, src/club-pairs.js) and how its players feel (clubMoodTeam, src/club-mood.js), and what
+   price does to a home crowd (clubTixMood, src/club-works.js) the last dilemma's answer (clubAskMood, src/club-ask.js) and its partnerships (clubPairMood, src/club-pairs.js), how its players feel (clubMoodTeam, src/club-mood.js) and the derby just played (clubDerbyMood, src/club-news.js), and what
    was said in an interview (hcIvMood, src/coach-interview.js), one sum held to -1 to 1, so its part in every ability stays within HC.mood. */
-const hcMoodNow = (hc, s) => clamp(hcMood(hc, s) + hcTalkV(hc) + hcIvMood(hc) + (hcIsClub(hc) ? clubTixMood(hc) + clubIdeaMood(hc) + clubAskMood(hc) + clubPairMood(hc, s) + clubMoodTeam(hc, s) : 0), -1, 1);
+const hcMoodNow = (hc, s) => clamp(hcMood(hc, s) + hcTalkV(hc) + hcIvMood(hc) + (hcIsClub(hc) ? clubTixMood(hc) + clubIdeaMood(hc) + clubAskMood(hc) + clubPairMood(hc, s) + clubMoodTeam(hc, s) + clubDerbyMood(hc) : 0), -1, 1);
 /* The seven's abilities with the mood they kick off with, or with mood (-1 to 1) where one is given: a half-time talk's, for what is left
    of a Test left after it (hcResolveLive). */
 function hcBlend(hc, s, mood = null) { hc = hc || hcJob(); s = s || hcSheet(hc); const men = hcSheetMen(hc, s), b = hcBlendOf(men.xi, men.c, Number.isFinite(mood) ? clamp(mood, -1, 1) : hcMoodNow(hc, s)), up = hcIsClub(hc) ? clubAskStam(hc) : 0; if (up) b.stamina = clamp(b.stamina + up, 1, 5); return b; }   // up: a club dilemma's rest (src/club-ask.js)
@@ -25282,6 +25282,7 @@ function hcManClean(m, seed = 0, club = false) {
   if (r) out.r = r;
   if (k) out.k = k;
   if (hcIntOf(m.yr, 1, 9999) != null) out.yr = m.yr;
+  if (club && typeof m.nt === 'string' && CLUB_LANDS[m.nt]) out.nt = m.nt;   // the country one signed from abroad came from (src/club-scout.js)
   if (club && hcIntOf(m.g, 1, 9999) != null) out.g = m.g;   // his games for you (src/club-history.js)
   return out;
 }
@@ -27172,7 +27173,7 @@ function clubMoneyGame(job, f) {
   clubSponsorsFill(job);                               // a place still free as the season starts (src/club-sponsors.js)
   if (h >= 0) {
     const size = job.chain[i].ids.length, place = clubGames(job) ? clubPlaceNow(job, i) : 0;
-    const take = clubTixTake(job, clubCrowd(place, size)*clubIdeaGame(job));   // the crowd, never more than the ground holds (Club 6), at the ticket price
+    const derby = clubDerbyCrowd(job), take = clubTixTake(job, clubCrowd(place, size)*derby*clubIdeaGame(job));   // the crowd, never more than the ground holds (Club 6), at the ticket price
     clubBook(job, 'gate', clubShare(CLUBM.gate*W, h, homes.length)*take);
     clubSponsorPay(job, h, homes.length);
     if ((job.band || clubMoneyBase()) === 'full') clubBook(job, 'board', clubShare(job.back | 0, h, homes.length));   // the first season alone
@@ -27413,7 +27414,7 @@ function clubMoneyClean(job, c, raw) {
   for (const m of job.pool) {
     const r = by.get(m.id) || {}, cc = int(r.c, 0, 3), w = int(r.w, 0, CLUBM.most);
     if (cc == null || w == null || (cc === 0 && job.stage !== 'close')) { clubContract(job, m, null); continue; }
-    m.c = cc; m.w = w; m.jn = int(r.jn, 1, 9999) ?? job.year;
+    m.c = cc; m.w = w; m.jn = int(r.jn, 1, 9999) ?? job.year; if (r.sf != null && int(r.sf, 0, CLUBM.most) != null) m.sf = int(r.sf, 0, CLUBM.most);   // sf: what was paid for him (src/club-market.js)
     if (m.c === 0) { m.ask = int(r.ask, 0, CLUBM.most) ?? clubWageOf(job, m); m.rn = clamp(int(r.rn, 0, 3) ?? 0, 0, clubYearsMax(m)); }
   }
   const funds = typeof c.funds === 'number' ? int(c.funds, -CLUBM.most, CLUBM.most) : null, on = job.stage === 'tests' || job.stage === 'done';
@@ -27604,7 +27605,8 @@ const clubMarketKey = job => (job.stage === 'close' ? 'market' : 'mid');   // ea
 const clubMarketDid = job => { const M = job[clubMarketKey(job)]; return M && M.season === job.year ? M : CLUB_MARKET_NONE; };   // what was done in this window, to read
 function clubMarketMine(job) {                         // and to write
   const k = clubMarketKey(job);
-  if (k === 'mid') clubMidOpen(job); else if (!job.market || job.market.season !== job.year) job.market = { season:job.year, gone:[], done:[], off:[], dr:{} };
+  if (k === 'mid') clubMidOpen(job); else if (!job.market || job.market.season !== job.year) job.market = { season:job.year, gone:[], done:[], off:[], dr:{}, bids:clubBidsDraw(job) };
+  if (!job[k].bids) job[k].bids = clubBidsDraw(job);    // a window opened before the bids were kept (26 Dec 2026)
   return job[k];
 }
 /* The halfway window as it opens (clubRecordGame, the game that brings it): the scout and the reputation its lists are drawn by, kept, so hiring
@@ -27612,6 +27614,7 @@ function clubMarketMine(job) {                         // and to write
 function clubMidOpen(job) {
   if (clubWindow(job) !== 'mid' || (job.mid && job.mid.season === job.year)) return;
   job.mid = { season:job.year, gone:[], done:[], off:[], dr:{}, sc:clubLv(job, 'sc'), rep:clubRep(job, true) };
+  job.mid.bids = clubBidsDraw(job); clubWindowOpens(job); clubBidsBack(job);   // the bids for yours, and who is after those on your shortlist (src/club-moves.js)
 }
 const clubMidKept = (job, k, or) => (job.mid && job.mid.season === job.year && job.mid[k]) || or;
 const clubListScout = job => (job.stage === 'close' ? clubScout(job) : clubMidKept(job, 'sc', clubLv(job, 'sc')));   // the scout and the reputation the lists are drawn by: as the window opened
@@ -27703,21 +27706,22 @@ function clubMarketLists(job) {
     clubMarketScout(job, 'free' + n, m);
     return { id:'free' + n, kind, club:null, m, ini:clubMarketIni(job, m.s), years:1, wage:asks(m, false), fee:0, drop:false, share:0 };
   });
-  // the other clubs': as many each as makes about CLUBT.listed, the shirts dealt round so every group has its share
-  const V = driftRng(clubSeedFor(job.seed, job.year, 72 + salt, 0, 0)), clubs = at.flatMap(j => job.chain[j].ids.filter(id => id !== job.id).map(id => ({ id, j })));
-  const each = clamp(Math.round(CLUBT.listed/Math.max(1, clubs.length)), 1, 3), deal = shuffled(clubs.flatMap(c => Array.from({ length:each }, (_, n) => ({ ...c, n }))), V).slice(0, mid ? CLUBT.mid.listed : Infinity);
-  const rivals = deal.map((c, n) => {
-    if (n % 7 === 0) shirts = shuffled([1, 2, 3, 4, 5, 6, 7], V);
-    const pos = shirts[n % 7], row = HC_KEYS.map(k => abilityOf(clubRowOf(job, c.id), k)), u = V(), young = clubAcademy(job, c.id) === 2 && u < 0.5;
-    const r = young ? 2 : V() < 0.5 ? 0 : 1;           // a youngster (its third at the shirt), else its first or its second
-    const m = clubMarketMan(job, V, row, pos, { gap:HC.gap[r], used, age:r === 2 ? [19, 22] : r ? [22, 31] : [24, 32], pot:r === 2 ? [60, 100] : r ? [0, 20] : [0, 10] });
-    const years = Math.min(hcInt(V, 1, 3), clubYearsMax(m)), drop = c.j > i;
-    clubMarketScout(job, c.id + c.n, m);
-    return { id:c.id + c.n, kind:young ? 'youth' : 'club', club:c.id, m, ini:clubMarketIni(job, m.s), years, wage:asks(m, drop), fee:clubFee(job, m, years), drop, share:clubShareOf(pos, r ? 0 : HC.gap[1]) };
-  });
+  // the other clubs': as many each as makes about CLUBT.listed, of the players they would sell (src/club-scout.js), who are the same people from one window to the
+  // next; picked by their places as the window opened, so one who signs for another club while it is open goes, and nobody takes his line
+  const clubs = at.flatMap(j => job.chain[j].ids.filter(id => id !== job.id)), each = clamp(Math.round(CLUBT.listed/Math.max(1, clubs.length)), 1, 3), moved = clubMovedNow(job), turn = (id, q) => clubSeedFor(job.seed, job.year, 135 + salt, clubIdHash(id), q), rivals = [], had = [0, 0, 0, 0, 0, 0, 0];
+  for (const id of clubs.slice().sort((a, b) => turn(a, 99) - turn(b, 99)).slice(0, mid ? Math.ceil(CLUBT.mid.listed/each) : clubs.length)) {
+    const slots = Array.from({ length:14 }, (_, q) => q).filter(q => clubSeedFor(job.seed, job.year, 133, clubIdHash(id), q)/4294967296 < CLUBX.keen).sort((a, b) => had[a >> 1] - had[b >> 1] || turn(id, a) - turn(id, b));   // the shirts listed least first, so every group has its share
+    let n = 0; for (const slot of slots) {
+      const [code, off] = clubAt(job, id, slot), P = clubManOf(job, code); if (n >= each) break;
+      if (moved.has(code) || P.n > job.year*2) { n++; had[slot >> 1]++; continue; }   // gone since the window opened, or come in for one who has
+      const x = clubListing(job, code, id, slot, off); if (!x.keen || x.ended || used.has(x.name)) continue;
+      used.add(x.name); rivals.push(clubStarred(job, x)); n++; had[slot >> 1]++;
+    }
+  }
   clubMarketKept = { key, lists:{ free, rivals } };
   return clubMarketKept.lists;
 }
+const clubIsFree = x => !x.club && !x.land;                // a free agent: no club, and not from abroad either
 const clubListBest = (a, b) => hcOverall(b.m) - hcOverall(a.m) || a.fee - b.fee || (a.id < b.id ? -1 : 1);
 const clubMarketFree = job => clubMarketLists(job).free.filter(x => !clubGoneIs(job, x.id)).sort(clubListBest);   // the free agents still there, the best first
 /* The other clubs' players still there, the best of them, as many as the scout finds (clubMarketShown, src/club-works.js): of everyone, or of a group (CLUB_GROUPS: front, halves, backs).
@@ -27729,7 +27733,8 @@ function clubMarketRivals(job, group = null) {
   const usual = all.filter(x => x.wage <= CLUBT.usual[0]*W && x.fee <= CLUBT.usual[1]*W).slice(0, n >> 1);
   return [...usual, ...all.filter(x => !usual.includes(x)).slice(0, n - usual.length)].sort(clubListBest);
 }
-function clubMarketFind(job, id) { const L = clubMarketLists(job); return [...L.free, ...L.rivals].find(x => x.id === id && !clubGoneIs(job, id)) || null; }
+/* A player by the id a list has him under: a free agent in the window, or anybody's (his code), whoever's list he is on and with no window open too (src/club-scout.js). */
+function clubMarketFind(job, id) { return typeof id !== 'string' || clubGoneIs(job, id) ? null : CLUB_CODE.test(id) ? clubManFind(job, id) : (clubWindow(job) && clubMarketLists(job).free.find(x => x.id === id)) || null; }
 
 /* ---------- signing ---------- */
 /* Your first windows at a club, the halfway one and the summer after it, nobody signed yet: a free agent may be that first signing over the wage limit
@@ -27762,19 +27767,23 @@ const clubWageNow = (job, x) => Math.round(x.wage*clubLeftShare(job));
    while fewer than 14 could stay; 'own': fewer are staying, but only because you let go some you could renew), 'most' (this window's signings made), 'squad' (24 staying), 'limit' (past the wage limit; never a free agent as the first signing of your first summer, clubFirstFree), 'money' (the fee is
    more than the money). */
 function clubSignWhy(job, x) {
-  if (!x) return 'gone';
+  if (!x || (x.key && clubMovedNow(job).has(x.id))) return 'gone';   // or he has signed for another club this season
   const shut = clubMarketWhy(job), staying = clubStaying(job);
-  if (shut && !(shut === 'red' && !x.club && staying < CLUBM.min)) return shut;
+  if (shut && !(shut === 'red' && clubIsFree(x) && staying < CLUBM.min)) return shut;
   if (shut && clubCouldStay(job) >= CLUBM.min) return 'own';
   if (clubMarketDid(job).gone.length >= clubSignings(job)) return 'most';
   if (staying >= HC.max) return 'squad';
-  if (clubMoneyBand(job) === 'full' && !(!x.club && clubFirstFree(job)) && clubBill(job, true) + clubWageNow(job, x) > clubWageCap(job)) return 'limit';
+  if (clubMoneyBand(job) === 'full' && !(clubIsFree(x) && clubFirstFree(job)) && clubBill(job, true) + clubWageNow(job, x) > clubWageCap(job)) return 'limit';
   return x.fee > Math.max(0, job.funds) ? 'money' : '';
 }
 function clubSignNow(job, x) {                         // the signing itself, once nothing stands in its way: under contract, the fee booked
   const M = clubMarketMine(job), id = ++job.nid;
-  const m = { ...x.m, id, sk:x.m.sk.slice(), ...hcManNew(), pk:hcPeakOf(job.seed, id), c:x.years, w:x.wage, jn:job.year + (job.stage === 'close' ? 0 : 1), yr:job.year };   // yr: his first season here is the one about to start (Seasons at the Club)
-  job.pool.push(m); M.gone.push([x.id, id]);
+  const m = { ...x.m, id, sk:x.m.sk.slice(), ...hcManNew(), pk:hcPeakOf(job.seed, id), c:x.years, w:x.wage, jn:job.year + (job.stage === 'close' ? 0 : 1), yr:job.year, sf:x.fee };   // sf: what was paid, for the bids (clubBidMost)
+  if (job.pool.some(q => hcNameKey(q.s) === hcNameKey(m.s))) m.s = nameText(x.ini + ' ' + m.s, SQUAD_SURNAME);   // two of a name: this one with an initial
+    // yr: his first season here is the one about to start (Seasons at the Club)
+  job.pool.push(m); M.gone.push([x.id, id]); const O = job.others;
+  if (O && clubShortOf(job, x.id)) clubShortOff(job, x.id); if (O && O.want) { O.want = O.want.filter(w => w[0] !== x.id); if (!O.want.length) delete O.want; } clubOthersNone(job);
+  if (x.fee > ((O && O.rec) || [])[clubLevel(job)]) O.rec[clubLevel(job)] = x.fee;   // the league's record
   if (x.fee) { clubBook(job, 'buys', x.fee); clubHistFee(job, 'paid', x.fee); }
   if (x.club) clubMarketMove(M, x.club, -x.share);
   clubSquadSync(job);
@@ -27794,18 +27803,6 @@ function clubSign(id) {
 /* ---------- bids for yours ---------- */
 /* Can he be bid for: under contract past this summer, a year or more at the club, and better than the division's norm at his shirt. */
 const clubBidFor = (job, m) => (m.c | 0) > 0 && (m.jn || 1) < job.year && hcOverall(m) > clubNormRating(job.chain[clubLevel(job)].k, m.pos);
-/* This summer's bids still to answer: [{ id (your player's), m, club, amount }]. Who is bid for is a draw of each one's own, read over those
-   done with too, so answering one, or releasing a player, never brings another in. */
-function clubBids(job) {
-  if (clubMarketWhy(job)) return [];
-  const mid = job.stage !== 'close', salt = clubSalt(job), done = clubMarketDid(job).done, u = driftRng(clubSeedFor(job.seed, job.year, 74 + salt, 0, 0))(), n = mid ? (u < CLUBT.mid.bid ? 1 : 0) : u < CLUBT.bids[0] ? 0 : u < CLUBT.bids[1] ? 1 : 2;
-  const can = job.pool.filter(m => clubBidFor(job, m)).map(m => m.id), draw = id => clubSeedFor(job.seed, job.year, 75 + salt, id, 0);
-  const i = clubLevel(job), clubs = [i, i + 1].filter(j => job.chain[j]).flatMap(j => job.chain[j].ids).filter(id => id !== job.id);
-  return [...new Set([...can, ...done])].sort((a, b) => draw(a) - draw(b) || a - b).slice(0, n).filter(id => can.includes(id) && !done.includes(id)).map(id => {
-    const m = hcMan(job, id), R = driftRng(clubSeedFor(job.seed, job.year, 76 + salt, id, 0));
-    return { id, m, club:clubs[Math.floor(R()*clubs.length)], amount:clubRound(clubFee(job, m, (clubMarketDid(job).yr || {})[id] ?? m.c)*(CLUBT.bid[0] + (CLUBT.bid[1] - CLUBT.bid[0])*R())) };
-  });
-}
 /* A new deal signed while a window is open (clubExtend): the bids stay on the years he had, or a year's contract made three was three times the bid for nothing. */
 function clubBidKeep(job, m) { if (clubWindow(job) && clubHasMoney(job) && !clubMarketWhy(job)) { const M = clubMarketMine(job); M.yr = { ...M.yr, [m.id]:(M.yr || {})[m.id] ?? m.c }; } }
 const clubBidWhy = job => (clubStaying(job) <= CLUBM.min ? 'squad' : '');   // why no bid can be accepted: 14 staying, the fewest a squad keeps
@@ -27826,7 +27823,8 @@ function clubBidAccept(id) {
 }
 function clubBidDecline(id) {                          // Decline: nothing else changes
   const job = clubJob; if (practice || !job || !clubBids(job).some(x => x.id === id)) return false;
-  clubMarketMine(job).done.push(id);
+  const b = clubBids(job).find(x => x.id === id);
+  clubMarketMine(job).done.push(id); clubBidMayBack(job, b);
   clubAskLater(job, 'bid', id);                        // and has something to say about it (src/club-ask.js)
   save();
   return true;
@@ -27868,7 +27866,7 @@ function clubMarketKeep(job) {
    so each year's pull towards the level's norm wears them off), and nothing of it left in the save. */
 function clubMarketShut(job) { const M = clubMarketDid(job); clubMarketMoves(job, M); clubLeft(job, M.off); delete job.market; }
 /* The halfway window's, once the season's tables are final and the year has moved on (clubAdvance). */
-function clubMidShut(job) { const M = job.mid; if (M && M.season === job.year - 1) { clubMarketMoves(job, M); clubLeft(job, M.off); } delete job.mid; }
+function clubMidShut(job) { const M = job.mid; if (M && M.season === job.year - 1) { clubSignedIn(job, M.gone); clubMarketMoves(job, M); clubLeft(job, M.off); } delete job.mid; }
 function clubMarketMoves(job, M) {
   for (const [id, d] of Object.entries(M.dr)) {
     if (id === job.id || !d) continue;
@@ -27885,15 +27883,668 @@ function clubMarketMoves(job, M) {
 function clubMarketClean(job, c) {
   const close = job.stage === 'close', M = c && (close ? c.market : c.mid);
   if ((!close && job.stage !== 'tests' && job.stage !== 'done') || !M || typeof M !== 'object' || M.season !== job.year) return;
-  const list = v => (Array.isArray(v) ? v : []), clubs = new Set(job.chain.flatMap(x => x.ids)), out = { season:job.year, gone:[], done:[], off:[], dr:{} };
-  for (const g of list(M.gone)) if (Array.isArray(g) && typeof g[0] === 'string' && /^(free\d|[A-Z]{3}\d)$/.test(g[0]) && Number.isInteger(g[1]) && g[1] > 0 && g[1] <= job.nid && !out.gone.some(q => q[0] === g[0] || q[1] === g[1]) && out.gone.length < clubSignings(job)) out.gone.push([g[0], g[1]]);
+  const list = v => (Array.isArray(v) ? v : []), clubs = new Set(job.chain.flatMap(x => x.ids)), out = { season:job.year, gone:[], done:[], off:[], dr:{}, ...(Array.isArray(M.bids) ? { bids:clubBidsClean(job, M.bids) } : null) };
+  for (const g of list(M.gone)) if (Array.isArray(g) && typeof g[0] === 'string' && /^(?:free\d|[A-Z]{3}(?:\d|[a-n][0-9A-Za-z]{2})|[a-z]{3}\d[a-n][0-9A-Za-z]{2})$/.test(g[0]) && Number.isInteger(g[1]) && g[1] > 0 && g[1] <= job.nid && !out.gone.some(q => q[0] === g[0] || q[1] === g[1]) && out.gone.length < clubSignings(job)) out.gone.push([g[0], g[1]]);
   out.done = [...new Set(list(M.done))].filter(id => Number.isInteger(id) && id > 0 && id <= job.nid).slice(0, HC.max);
   out.off = list(M.off).filter(s => typeof s === 'string' && s && s.length <= 24).slice(0, HC.max);
   for (const [id, v] of Object.entries(M.dr && typeof M.dr === 'object' && !Array.isArray(M.dr) ? M.dr : {})) if (clubs.has(id) && id !== job.id && Number.isFinite(v) && v) out.dr[id] = clamp(v, -2, 2);
   const yr = Object.entries(M.yr && typeof M.yr === 'object' ? M.yr : {}).filter(([id, y]) => job.pool.some(m => m.id === +id) && [1, 2, 3].includes(y)); if (yr.length) out.yr = Object.fromEntries(yr);
   if (!close) { const lv = (v, hi) => (Number.isInteger(v) && v >= 1 && v <= hi ? v : 1); job.mid = { ...out, sc:lv(M.sc, CLUB_TOP), rep:lv(M.rep, 5) }; return; }
-  if (out.gone.length || out.done.length || out.off.length || out.yr) job.market = out;
+  if (out.gone.length || out.done.length || out.off.length || out.yr || out.bids) job.market = out;
 }
+/* =========================================================
+   Club mode: who is out there, the search and the shortlist (the owner, 26 Dec 2026: "Allow me to scout and shortlist players outside the window by
+   searching for position", "a wider range including foreign players once in a higher league", "Certain scout and reputation level unlocks local then
+   continent then worldwide players"). The rules only, for a screen through clubSearch, clubPlaces and clubShort. The other clubs' moves and the bids are
+   src/club-moves.js, the news src/club-news.js, the market itself src/club-market.js.
+
+   - The players: every club has two at each shirt, its first and its second, who last. One of them is a code, and nothing else: the club, the place in it
+     (a to n: shirt 1's first and second, shirt 2's and so on) and when he came (two letters or numbers of base 62: the year twice over, one more for halfway;
+     00 was there from the start): TRIa00. Everything about him (name, age, potential, contract, how good against the club's row) is drawn from that and the
+     job's seed (clubManOf), so he is the same person from one week and one window to the next, a year older each summer, and nothing of him is saved.
+   - He leaves by age (HC.old to HC.last), or by a transfer, and somebody else has his place (clubAt). Only who is not where they started, once
+     somebody has moved, is in the save (job.others.at), a few letters each.
+   - How good: the club's row as it is this season, as a squad's of its own would be (clubMarketMan's rule), so a club that rises has better players. Never past
+     the ceiling. Rows still decide the matches.
+   - Where to look (clubPlaces): Local always, your league and the one each side of it; Continent at scout level 3 and reputation 3, your country's
+     other leagues about your level (the CLUBX.land nearest) and the other countries near it; Worldwide at scout level 5 and reputation 4, everybody else's. Someone abroad has a
+     country, no club, and is as good as one of the leagues from yours to two above it.
+   - The search (clubSearch): how many it finds is the scout's (CLUBX.found), the best first, half of them at what the level usually pays (CLUBT.usual) where
+     there are as many. Nobody with the surname of one of yours, of one who has lately left you or of another on the shortlist.
+   - The terms are the market's: the fee by the wage his quality earns, his years left and his age (clubFee), half as much again where the club would
+     rather keep him (CLUBX.keen, CLUBX.hard; settled for a season), nothing where his contract has just run out and he has not signed again (CLUBX.free; in its last season he is said to be leaving); the
+     wage less by your reputation and more for each league he would drop (clubAskFor).
+   - The shortlist (clubShort): up to CLUBX.most, at any time, kept by who they are. Two of your games on it (CLUBX.watch) and his stars are certain. Where he
+     stands: the fee, his contract ending, a club that wants him too, or signed for another, who stays until the season ends.
+   - Never with no money (Minis, Kids), and never for the nation.
+   The save, job.others (none until there is something): { at:{ club or country: the places not as they started }, short:[[who, your games watched]],
+   want, back, mv, rec (src/club-moves.js), rv, vs, last, seen (src/club-news.js) }.
+   ========================================================= */
+const CLUBX = {
+  found:[8, 10, 12, 15, 18], most:10, watch:2,         // how many a search finds, by scout level; the most on the shortlist; the games of yours until the stars are certain
+  open:{ land:[3, 3], world:[5, 4] },                  // the scout level and the reputation a place needs
+  keen:0.45, hard:1.5, free:0.3, up:2, land:8,         // the share their club would sell; what the others cost, times the fee; how many leave with no new deal as their contract runs out; how far above your league those abroad go; how many of your country's other leagues Continent has
+  young:[1.2, 24], fade:1.5, off:2.5,                  // skill points a skill: a year short of 24, a year past HC.old, and how far one is from the usual for his place
+};
+const CLUB_AGES = { any:[0, 99], young:[0, 23], prime:[24, 29], old:[30, 99] };
+const CLUB_WHERE = { local:K_('Local##where to look for players'), land:K_('Continent##where to look for players'), world:K_('Worldwide##where to look for players') };
+/* The countries the game has names for, and which are near each other: its name, its part of the world, the names' country. */
+const CLUB_LANDS = { ENG:[K_('England'), 'eu'], WAL:[K_('Wales'), 'eu'], SCO:[K_('Scotland'), 'eu'], IRE:[K_('Ireland'), 'eu'], FRA:[K_('France'), 'eu'], ITA:[K_('Italy'), 'eu'], ESP:[K_('Spain'), 'eu', 'ARG'],
+  ARG:[K_('Argentina'), 'am'], USA:[K_('USA'), 'am'], CDN:[K_('Canada'), 'am'], JPN:[K_('Japan'), 'pa'], AUS:[K_('Australia'), 'pa'], NZL:[K_('New Zealand'), 'pa'], FIJ:[K_('Fiji'), 'pa'], TGA:[K_('Tonga'), 'pa'], SAM:[K_('Samoa'), 'pa'], RSA:[K_('South Africa'), 'af'] };
+const CLUB_LAND_OF = { eng:'ENG', fra:'FRA', esp:'ESP', ita:'ITA', jpn:'JPN', arg:'ARG', rsa:'RSA', uni:'RSA' };   // a pyramid's country
+/* The clubs' players' names, wider than a national squad's: 500 of them, and a country has 38 to 50 of its own, 21 of them in your squad. */
+const CLUB_NAME_MIX = { ENG:[['eng', 5], ['wal', 2], ['iri', 2], ['sco', 2]], FRA:[['fra', 6], ['arg', 1], ['ita', 1], ['fij', 1]], ITA:[['ita', 7], ['arg', 2]], ARG:[['arg', 7], ['ita', 3]], JPN:[['jpn', 7], ['tga', 1], ['nzl', 1], ['sam', 1]], RSA:[['saf', 7], ['eng', 2], ['iri', 1]] };
+const CLUB_CODE = /^([A-Z]{3}|[a-z]{3}\d)([a-n])([0-9A-Za-z]{2})$/, CLUB_62 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+const clubWhenCode = n => { n = clamp(n, 0, 3843); return CLUB_62[Math.floor(n/62)] + CLUB_62[n % 62]; };
+const clubScoutOn = job => !!job && job.stage !== 'sacked' && clubYour(job) >= 0 && clubHasMoney(job);
+const clubOthers = job => job.others || (job.others = {});
+
+/* ---------- a player ---------- */
+const clubNameLists = new Map();
+function clubNamesFrom(nat) {                          // the names a country's players have, each pool's allowed ones, with its weight
+  if (!clubNameLists.has(nat)) clubNameLists.set(nat, (CLUB_NAME_MIX[nat] || HC_NAME_FROM[nat] || CLUB_NAME_MIX.ENG).map(([k, w]) => [HC_NAME_POOLS[k].filter(hcNameOk), w]));
+  return clubNameLists.get(nat);
+}
+/* What never changes about a player, from his code: { home, slot, pos, second, y0 (his first year there), a0 (his age in it), last (the last age he plays at),
+   q (against the usual), jit, pot, alt, s, ini, key }. Kept, as a search reads thousands. */
+const clubMenKept = new Map();
+function clubManOf(job, code) {
+  const key = (job.seed >>> 0) + code; let P = clubMenKept.get(key); if (P) return P;
+  const [, home, l, at] = CLUB_CODE.exec(code), n = CLUB_62.indexOf(at[0])*62 + CLUB_62.indexOf(at[1]), slot = l.charCodeAt(0) - 97, second = slot & 1, pos = (slot >> 1) + 1;
+  const R = driftRng(clubSeedFor(job.seed, 0, 130, clubIdHash(code), 0)), last = hcInt(R, HC.old + 1, HC.last - 1), land = home[3] ? home.slice(0, 3).toUpperCase() : null;
+  const nat = land ? (CLUB_LANDS[land] || [])[2] || land : clubNameOf(job), from = clubNamesFrom(nat), inis = CLUB_INITIALS[nat] || CLUB_INITIALS.ENG;
+  P = { home, slot, pos, second, land, n, y0:n ? n >> 1 : 1, a0:n ? (second ? hcInt(R, 19, 25) : hcInt(R, 21, 27)) : hcInt(R, second ? 19 : 21, last), last, q:(R()*2 - 1)*CLUBX.off, jit:HC_KEYS.map(() => R()*6 - 3), pot:R() };
+  let w = R()*from.reduce((a, x) => a + x[1], 0), pool = from[0][0]; for (const [list, x] of from) { w -= x; if (w < 0) { pool = list; break; } }
+  P.s = pool[Math.floor(R()*pool.length)]; P.key = hcNameKey(P.s); P.ini = inis[Math.floor(R()*inis.length)]; P.alt = R() < 0.6 ? HC_ALT[pos][Math.floor(R()*HC_ALT[pos].length)] : 0;
+  if (clubMenKept.size > 9000) clubMenKept.clear();
+  clubMenKept.set(key, P);
+  return P;
+}
+/* His contract: { left (this season's one of them), fresh (it starts this season: the one before has just run out), len }. From his code alone, a deal after a deal. */
+function clubManDeal(job, code, y = job.year) {
+  const P = clubManOf(job, code), R = driftRng(clubSeedFor(job.seed, 0, 131, clubIdHash(code), 0));
+  let s = P.y0 - (P.n ? 0 : hcInt(R, 0, 2)), len = 0;
+  for (let g = 0; g < 60; g++) { len = P.a0 + s - P.y0 >= CLUBM.old ? 1 : hcInt(R, CLUBM.years[0], CLUBM.years[1]); if (s + len > y) break; s += len; }
+  return { left:Math.max(1, s + len - y), fresh:s === y && s > P.y0, len };
+}
+/* Does his contract run out as a summer comes (y the season after it) with no new one: he can be had for no fee that summer. The rest have signed again with their club. */
+const clubManFree = (job, code, y = job.year) => clubManDeal(job, code, y).fresh && clubSeedFor(job.seed, y, 136, clubIdHash(code), 0)/4294967296 < CLUBX.free;
+const clubManAge = (P, y) => P.a0 + y - P.y0;
+const clubManNew = (job, P) => P.n > 0 && P.y0 >= job.year;   // he came this season: his club does not sell him again in it
+
+/* ---------- who is where ---------- */
+/* The places of a club (or a country's side) that are not as they started: { place: [his code, off] }, off how much better he is than the usual there, in skill
+   points, for one who came from another club (so a transfer never changes how good he is). Read from its letters: a place, then a time (one of its own) or a
+   whole code and a letter for off. */
+const clubSlotsKept = new Map(), CLUB_NOBODY = {};
+function clubSlots(job, key) {
+  const v = job.others && job.others.at && job.others.at[key]; if (!v) return CLUB_NOBODY;
+  const k = key + v; let S = clubSlotsKept.get(k); if (S) return S;
+  S = {}; for (const t of v.split(' ')) S[t.charCodeAt(0) - 97] = t.length === 3 ? [key + t, 0] : [t.slice(1, -1), CLUB_62.indexOf(t[t.length - 1]) - 31];
+  if (clubSlotsKept.size > 600) clubSlotsKept.clear();
+  clubSlotsKept.set(k, S);
+  return S;
+}
+/* Who is at a place in a year: whoever was last put there, or was there from the start, and whoever came as each left by age. [code, off] */
+function clubAt(job, key, slot, y = job.year, own = false) {
+  const l = String.fromCharCode(97 + slot); let [code, off] = (!own && clubSlots(job, key)[slot]) || [key + l + '00', 0];
+  for (let g = 0; g < 200; g++) { const P = clubManOf(job, code), end = P.y0 + P.last + 1 - P.a0; if (end > y) break; code = key + l + clubWhenCode(end*2); off = 0; }
+  return [code, off];
+}
+/* Somebody put at a place (or, with no code, whoever comes in for the one who has gone). Nothing kept where it is who would be there anyway. */
+function clubPut(job, key, slot, code, off = 0) {
+  const l = String.fromCharCode(97 + slot), O = clubOthers(job), S = { ...clubSlots(job, key) };
+  if (!code) { const [was] = clubAt(job, key, slot), P = clubManOf(job, was); let n = job.year*2 + 1; if (P.home === key && P.slot === slot) n = Math.max(n, P.n + 1); code = key + l + clubWhenCode(n); }
+  delete S[slot]; const usual = clubAt(job, key, slot, job.year, true)[0];
+  if (usual !== code || off) S[slot] = [code, off];
+  const text = Object.keys(S).map(Number).sort((a, b) => a - b).map(q => { const [c, o] = S[q], P = CLUB_CODE.exec(c); return P[1] === key && P[2].charCodeAt(0) - 97 === q && !o ? P[2] + P[3] : String.fromCharCode(97 + q) + c + CLUB_62[clamp(Math.round(o), -31, 30) + 31]; }).join(' ');
+  O.at = { ...O.at }; if (text) O.at[key] = text; else delete O.at[key];
+  if (!Object.keys(O.at).length) delete O.at;
+}
+/* Where a player is now: { key, slot, off }, or null for one who has stopped playing (or come to you). */
+function clubWhereIs(job, code) {
+  const p = CLUB_CODE.exec(code); if (!p) return null;
+  const home = p[1], own = p[2].charCodeAt(0) - 97, at = (key, slot) => { const q = clubAt(job, key, slot); return q[0] === code ? { key, slot, off:q[1] } : null; };
+  const near = at(home, own); if (near) return near;
+  for (const [key, v] of Object.entries((job.others && job.others.at) || {})) if (v.includes(code)) for (const slot of Object.keys(clubSlots(job, key))) { const q = at(key, +slot); if (q) return q; }
+  return null;
+}
+/* A summer gone: places whose player has left by age go back to who would be there anyway, where that is somebody just come (never one who has been seen elsewhere). */
+function clubAtTidy(job) {
+  const O = job.others; if (!O || !O.at) return;
+  const near = new Set([-1, 0, 1].flatMap(d => (job.chain[clubLevel(job) + d] || { ids:[] }).ids)), keep = new Set((O.short || []).map(s => s[0]));
+  const away = new Set(Object.keys(O.at).flatMap(key => Object.values(clubSlots(job, key)).filter(([c]) => clubManOf(job, c).home !== key).map(x => x[0])));   // at a club that is not where they started
+  for (const key of Object.keys(O.at)) {
+    const S = clubSlots(job, key), chain = job.chain.some(c => c.ids.includes(key));
+    if (chain && !near.has(key) && !Object.keys(S).some(q => keep.has(S[q][0]) || away.has(clubAt(job, key, +q, job.year, true)[0]))) { delete O.at[key]; continue; }   // two leagues away: nobody can look, and it is a new squad by the time you are back
+    for (const slot of Object.keys(S).map(Number)) {
+      const [code, off] = clubAt(job, key, slot), usual = clubAt(job, key, slot, job.year, true)[0];
+      if (code === S[slot][0]) continue;               // still there
+      clubPut(job, key, slot, clubManOf(job, usual).y0 >= job.year - 1 ? usual : code, off);
+    }
+  }
+  if (O.at && !Object.keys(O.at).length) delete O.at;
+}
+
+/* ---------- a player as the scout lists him ---------- */
+/* What a player asks to come to you: the wage his quality earns, less by your reputation as the lists have it, more for each league he would drop. */
+function clubAskFor(job, m, down = 0) {
+  const rep = clubListRep(job), v = clubWageOf(job, m)*Math.pow(CLUBW.drop[rep - 1], down);
+  return typeof clubAsked === 'function' ? clubAsked(job, v, rep) : rep > 1 ? Math.round(v*CLUBW.ask[rep - 1]/10)*10 : clubRound(v);
+}
+/* The league a club plays at, as a place in your chain (0 its lowest), or a country's side's. */
+function clubLvlOf(job, key) {
+  if (key[3]) return clamp(+key[3], 0, job.chain.length - 1);
+  const i = job.chain.findIndex(c => c.ids.includes(key)); if (i >= 0) return i;
+  const d = clubDiv(clubWorld().of.get(key)); return d ? clamp(job.chain.length - 1 - d.t, 0, job.chain.length - 1) : 0;
+}
+const clubLandRows = new Map();
+function clubKeyRow(job, key) {                        // a club's row, or a country's side's: its league's norm, a little its own
+  if (!key[3]) return HC_KEYS.map(k => abilityOf(clubRowOf(job, key), k));
+  const c = job.chain[clubLvlOf(job, key)].k, id = (job.seed >>> 0) + key + c;
+  if (!clubLandRows.has(id)) { const R = driftRng(clubSeedFor(job.seed, 0, 132, clubIdHash(key), 0)), n = clubNorm(c); clubLandRows.set(id, HC_KEYS.map(k => clamp(abilityOf(n, k) + (R()*2 - 1)*0.12, 1, 5))); }
+  return clubLandRows.get(id);
+}
+/* His skills now, at a place: the row there at his shirt, the second's gap, his own difference, his age. */
+function clubManSkills(job, code, key, slot, off, row = clubKeyRow(job, key), ceil = clubCeiling(job)) {
+  const P = clubManOf(job, code), age = clubManAge(P, job.year), by = P.q + off - (slot & 1 ? HC.gap[1]*98/4 : 0) - Math.max(0, CLUBX.young[1] - age)*CLUBX.young[0] - Math.max(0, age - HC.old)*CLUBX.fade;
+  return HC_KEYS.map((k, i) => clamp(Math.round(hcPts(row[i] + HC_PROFILE[P.pos][i]) + by + P.jit[i]), 1, Math.min(99, Math.round(hcPts(Math.min(5, ceil[i] + HC_PROFILE[P.pos][i]))))));
+}
+let clubListed = { sig:'', by:new Map(), rows:new Map(), ceil:null };   // this season's (or summer's) listings, kept while nothing that prices them has moved
+function clubListedNow(job) {
+  const sig = [job.seed >>> 0, job.id, job.year, job.stage === 'close', job.cat, clubListRep(job), JSON.stringify(job.drift), job.made ? job.made.id + HC_KEYS.map(k => job.made.row[k]) : '', job.chain.map(c => c.ids.join('')).join()].join('/');
+  if (clubListed.sig !== sig) clubListed = { sig, by:new Map(), rows:new Map(), ceil:clubCeiling(job) };
+  return clubListed;
+}
+/* { id (his code), kind ('club' or 'abroad'), club (its code, or null), land (his country's code, or null), m (the player; id 0 till signed), ovr, ini, years, wage, fee,
+   drop, down (how many leagues he would drop), keen (his club would sell), ended (his contract has just run out), left (seasons on it), share, key, slot }.
+   The same object until something moves: never changed by whoever reads it. */
+function clubListing(job, code, key, slot, off = 0) {
+  const L = clubListedNow(job), id = code + key + slot + '/' + off; let x = L.by.get(id); if (x) return x;
+  if (!L.rows.has(key)) L.rows.set(key, clubKeyRow(job, key));
+  const P = clubManOf(job, code), age = clubManAge(P, job.year), D = clubManDeal(job, code), summer = job.stage === 'close', ended = summer && D.fresh && clubManFree(job, code), down = Math.max(0, clubLvlOf(job, key) - clubLevel(job));
+  const pot = Math.round(age <= 22 ? 60 + 45*P.pot - 8*Math.max(0, age - 19) : age < HC.peak ? 10 + 20*P.pot : 10*P.pot);
+  const m = { id:0, s:P.s, age, pos:P.pos, alt:P.alt, sk:clubManSkills(job, code, key, slot, off, L.rows.get(key), L.ceil), pot, caps:0, form:0, fit:0, knock:false, st:0, ...hcManNew(), pk:HC.pk[1], ...(P.land ? { nt:P.land } : null) };
+  const keen = ended || (!clubManNew(job, P) && clubSeedFor(job.seed, job.year, 133, clubIdHash(key), slot)/4294967296 < CLUBX.keen), years = Math.min(ended ? D.len : D.left, clubYearsMax(m));
+  x = { id:code, kind:P.land ? 'abroad' : 'club', club:key[3] ? null : key, land:P.land, m, ovr:hcOverall(m), ini:P.ini, years, wage:clubAskFor(job, m, down), fee:ended ? 0 : clubRound(clubFee(job, m, years)*(keen ? 1 : CLUBX.hard)), drop:down > 0, down, keen, ended, left:D.left,
+    ending:!summer && D.left === 1 && age < P.last && clubManFree(job, code, job.year + 1), share:key[3] ? 0 : clubShareOf(P.pos, slot & 1 ? HC.gap[1] : 0), key, slot, name:P.key };
+  L.by.set(id, x);
+  return x;
+}
+/* His stars as the scout has them, kept once signed (pz), from his own potential: certain with a scout good enough, or once watched for two of your games. */
+function clubStarred(job, x) {
+  if (x.m.age >= HC.peak || !x.key) return x;
+  const lv = clubLvPaid(job, 'sc'), s = clubShortOf(job, x.id), sure = x.m.age >= CLUBW.sure[lv - 1] || (!!s && s[1] >= CLUBX.watch), v = x.m.pot + (sure ? 0 : clubSeedFor(job.seed, 0, 134, clubIdHash(x.id), 0) % 21 - 10);
+  return { ...x, sure, m:{ ...x.m, pz:v >= 90 ? HC.u20.stars[1] + 10 : v >= 70 ? HC.u20.stars[0] + 12 : HC.u20.stars[0] - 12 } };
+}
+/* Who has signed for another club since the season (or this summer) began, by code: not to be had again until the next one. */
+const clubMovedNow = job => new Set(((job.others || {}).mv || []).map(v => v[1]));
+/* A listed player by his code, wherever he is, or null: gone from the game, or yours already. */
+function clubManFind(job, id) {
+  if (!clubScoutOn(job) || !CLUB_CODE.test(id) || clubGoneIs(job, id)) return null;
+  const at = clubWhereIs(job, id); return at ? clubStarred(job, clubListing(job, id, at.key, at.slot, at.off)) : null;
+}
+
+/* ---------- where to look ---------- */
+const clubLandOf = job => CLUB_LAND_OF[job.p] || 'ENG';
+const clubLandName = id => (CLUB_LANDS[id] ? T_(CLUB_LANDS[id][0]) : '');
+/* The scout and the reputation the places go by: the scout as he has been paid for a game (one moved up can be put back until it is played), the reputation now. */
+const clubReach = job => [clubLvPaid(job, 'sc'), clubRep(job, true)];
+/* Where a coach can look: [{ id ('local', 'land', 'world'), open, need:[scout, reputation] or null, you:[scout, reputation] }]. */
+function clubPlaces(job) {
+  const you = clubReach(job);
+  return Object.keys(CLUB_WHERE).map(id => { const need = CLUBX.open[id] || null; return { id, open:!need || (you[0] >= need[0] && you[1] >= need[1]), need, you }; });
+}
+/* The clubs and the countries' sides of a place. */
+function clubKeysAt(job, where) {
+  const i = clubLevel(job), n = job.chain.length;
+  if (where === 'local') return [i - 1, i, i + 1].flatMap(j => (job.chain[j] ? job.chain[j].ids : [])).filter(id => id !== job.id);
+  const own = clubLandOf(job), part = CLUB_LANDS[own][1], lands = Object.keys(CLUB_LANDS).filter(c => c !== own && (where === 'world' || CLUB_LANDS[c][1] === part));
+  const abroad = lands.flatMap(c => Array.from({ length:CLUBX.up + 1 }, (_, u) => i + u).filter(j => j < n).map(j => c.toLowerCase() + j));
+  if (where === 'world') return abroad;
+  const ps = [job.p, ...Object.entries(CLUB_LAND_OF).filter(([p, c]) => c === own && p !== job.p).map(x => x[0])], inn = new Set(job.chain.flatMap(c => c.ids)), t = n - 1 - i;
+  const ups = k => { const out = []; for (let d = clubDiv(k); d; d = d.up ? clubDiv(d.up) : null) out.push(d.k); return out; }, mine = ups(job.chain[i].k), far = k => { const q = ups(k).findIndex(u => mine.includes(u)); return q < 0 ? 99 : q; };   // how far up the leagues it is until the two meet
+  const near = [...clubWorld().divs.values()].filter(d => ps.includes(d.p) && Math.abs(d.t - t) <= 1 && !job.chain.some(c => c.k === d.k)).sort((a, b) => far(a.k) - far(b.k) || (a.k < b.k ? -1 : 1)).slice(0, CLUBX.land);
+  return [...new Set(near.flatMap(d => d.ids))].filter(id => !inn.has(id)).concat(abroad);
+}
+/* Look for players: o { pos (1 to 7, or none for every shirt), where ('local', 'land', 'world'), age (a key of CLUB_AGES) }. The best first, each { ...clubListing's (or a
+   free agent's, clubMarketLists'), sure, short (on the shortlist), why (clubSignWhy's: '' where he can be signed now) }. [] in a place that is not open. Nothing drawn,
+   nothing saved. */
+function clubSearch(job, o = {}) {
+  const where = CLUB_WHERE[o.where] ? o.where : 'local', place = clubScoutOn(job) && clubPlaces(job).find(p => p.id === where); if (!place || !place.open) return [];
+  const pos = hcIntOf(o.pos, 1, 7), [lo, hi] = CLUB_AGES[o.age] || CLUB_AGES.any, moved = clubMovedNow(job), short = new Set(((job.others || {}).short || []).map(s => s[0])), W = clubUnit(job), all = [];
+  const names = clubNamesOff(job), on = new Set([...short].filter(id => CLUB_CODE.test(id)).map(id => clubManOf(job, id).key));
+  for (const key of clubKeysAt(job, where)) for (let slot = pos ? pos*2 - 2 : 0, end = pos ? pos*2 : 14; slot < end; slot++) {
+    const [code, off] = clubAt(job, key, slot), P = clubManOf(job, code), age = clubManAge(P, job.year);
+    if (age < lo || age > hi || moved.has(code) || clubGoneIs(job, code) || names.has(P.key) || (on.has(P.key) && !short.has(code))) continue;
+    all.push(clubListing(job, code, key, slot, off));
+  }
+  const open = clubMarketWhy(job); if (where === 'local' && (!open || open === 'red')) all.push(...clubMarketFree(job).filter(x => (!pos || x.m.pos === pos) && x.m.age >= lo && x.m.age <= hi).map(x => ({ ...x, ovr:hcOverall(x.m) })));
+  const best = (a, b) => b.ovr - a.ovr || a.fee - b.fee || (a.id < b.id ? -1 : 1), seen = new Set(), n = CLUBX.found[clubLvPaid(job, 'sc') - 1];
+  const list = all.sort(best).filter(x => { const k = x.ini + x.m.s; return !seen.has(k) && seen.add(k); });   // two of the same name and initial: the better of them
+  const usual = list.filter(x => x.wage <= CLUBT.usual[0]*W && x.fee <= CLUBT.usual[1]*W).slice(0, n >> 1), pick = new Set(usual);
+  return [...usual, ...list.filter(x => !pick.has(x)).slice(0, n - usual.length)].sort(best).map(x => ({ ...clubStarred(job, x), short:short.has(x.id), why:clubSignWhy(job, x) }));
+}
+/* The surnames a search leaves out: your squad's, and those of the last to leave you while the country has enough of its own. */
+function clubNamesOff(job) {
+  const did = clubMarketDid(job);
+  return new Set([...job.pool.map(m => hcNameKey(m.s)), ...did.off.map(hcNameKey), ...(job.ex || []).map(hcNameKey)]);
+}
+
+/* ---------- the shortlist ---------- */
+const clubShortOf = (job, id) => ((job.others || {}).short || []).find(s => s[0] === id) || null;
+/* A player on the shortlist or off it (id: his code, or a free agent's in this window). False where it cannot be: full, on it already, nobody of that code. */
+function clubShortAdd(id) {
+  const job = clubJob; if (practice || !clubScoutOn(job) || job.live || clubShortOf(job, id)) return false;
+  const O = clubOthers(job), x = clubMarketFind(job, id); if (!x || clubMovedNow(job).has(id) || (O.short || []).length >= CLUBX.most) return false;
+  O.short = [...(O.short || []), [id, 0]];
+  clubWantDraw(job, id);                               // with a window open, another club may be after him (src/club-moves.js)
+  save();
+  return true;
+}
+function clubShortDrop(id) {
+  const job = clubJob; if (practice || !job || !clubShortOf(job, id)) return false;
+  clubShortOff(job, id); save();
+  return true;
+}
+function clubShortOff(job, id) { const O = job.others; O.short = O.short.filter(s => s[0] !== id); if (!O.short.length) delete O.short; }
+/* The shortlist for a screen, as it was made: each { ...clubSearch's, state, to, seen, say, note }. state: 'fee' (nothing to add: his fee), 'free' (a free agent), 'ending' (his contract:
+   this season its last, or run out this summer), 'wanted' (to: the club after him too), 'signed' (to: the club he has gone to; no more to be done), 'retired'. seen: your games watched.
+   say: where he stands, in words ('' for 'fee'); note: 'No Fee in Summer' where that is so. */
+function clubShort(job) {
+  if (!clubScoutOn(job)) return [];
+  const O = job.others || {}, mv = O.mv || [];
+  return (O.short || []).map(([id, seen]) => {
+    const x = clubMarketFind(job, id), gone = mv.find(v => v[1] === id), want = !gone && (O.want || []).find(w => w[0] === id), side = c => sideName(clubTeam(job, c));
+    if (!x) { const P = CLUB_CODE.test(id) ? clubManOf(job, id) : null; return P ? { id, kind:'gone', club:null, land:P.land, m:null, ini:P.ini, s:P.s, pos:P.pos, state:'retired', to:null, seen, say:T_('Retired'), note:'', why:'gone', short:true } : null; }
+    const state = gone ? 'signed' : want ? 'wanted' : !x.key ? 'free' : x.ending || x.ended ? 'ending' : 'fee', to = gone ? gone[2] : want ? want[1] : null;
+    const say = state === 'signed' ? T_('Signed for {0}##a player, another club', side(to)) : state === 'wanted' ? T_('{0} Want Them Too##a player on the shortlist', side(to)) : state === 'free' ? T_('Free Agent') : state === 'ending' ? (x.ended ? T_('Contract Ended') : T_('Contract Ending')) : '';
+    return { ...x, state, to, seen, say, note:state !== 'signed' && x.ending ? T_('No Fee in Summer') : '', why:gone ? 'gone' : clubSignWhy(job, x), short:true };
+  }).filter(Boolean);
+}
+/* One of your games: everybody on it watched once more. */
+function clubShortTick(job) { const O = job.others; if (O && O.short && clubHasMoney(job)) O.short = O.short.map(([id, n]) => [id, Math.min(CLUBX.watch, n + 1)]); }
+/* A window over: its free agents are gone, and so off the list. The season over (all): those signed elsewhere or retired too. */
+function clubShortOver(job, all = false) {
+  const O = job.others; if (!O || !O.short) return;
+  const moved = all ? clubMovedNow(job) : new Set();
+  O.short = O.short.filter(([id]) => CLUB_CODE.test(id) && !moved.has(id) && (!all || clubWhereIs(job, id)));
+  if (!O.short.length) delete O.short;
+}
+/* The surnames on it, for the academy (hcAcademy): nobody comes through with one of them. */
+const clubShortNames = job => ((job.others || {}).short || []).filter(s => CLUB_CODE.test(s[0])).map(s => clubManOf(job, s[0]).key);
+
+/* ---------- the save ---------- */
+/* job.others as a save reads it back (cleanClub): places and codes of the right shape, clubs and countries there are, no more of anything than there can be. */
+function clubOthersClean(job, c) {
+  const o = c && c.others; if (!o || typeof o !== 'object' || Array.isArray(o)) return;
+  const out = {}, list = v => (Array.isArray(v) ? v.filter(Array.isArray) : []), club = id => typeof id === 'string' && /^[A-Z]{3}$/.test(id) && (clubWorld().byId.has(id) || (job.made && job.made.id === id));
+  const key = k => club(k) || (/^[a-z]{3}\d$/.test(k) && !!CLUB_LANDS[k.slice(0, 3).toUpperCase()]), code = s => { const p = typeof s === 'string' && CLUB_CODE.exec(s); return !!p && key(p[1]); }, int = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
+  const at = {}; for (const [k, v] of Object.entries(o.at && typeof o.at === 'object' && !Array.isArray(o.at) ? o.at : {})) {
+    if (!key(k) || typeof v !== 'string') continue;
+    const got = new Set(), ts = v.split(' ').filter(t => /^[a-n]/.test(t) && !got.has(t[0]) && (t.length === 3 ? /^[a-n][0-9A-Za-z]{2}$/.test(t) : code(t.slice(1, -1)) && /[0-9A-Za-z]$/.test(t) && (t.slice(1, -1).match(CLUB_CODE)[2].charCodeAt(0) - 97 >> 1) === (t.charCodeAt(0) - 97 >> 1)) && got.add(t[0])).sort();
+    if (ts.length) at[k] = ts.join(' ');
+  }
+  if (Object.keys(at).length) out.at = at;
+  const once = a => a.filter((x, i) => a.findIndex(y => y[0] === x[0]) === i), year = job.stage === 'close' || job.stage === 'tests' || job.stage === 'done';
+  const short = once(list(o.short).filter(s => (code(s[0]) || /^free\d$/.test(s[0])) && int(s[1], 0, CLUBX.watch)).map(s => s.slice(0, 2))).slice(0, CLUBX.most); if (short.length && year) out.short = short;
+  const want = once(list(o.want).filter(s => (code(s[0])) && club(s[1]) && int(s[2], 0, 99)).map(s => s.slice(0, 3))).slice(0, CLUBX.most); if (want.length && year) out.want = want;
+  const back = once(list(o.back).filter(s => int(s[0], 1, job.nid) && club(s[1]) && int(s[2], 1, CLUBM.most) && int(s[3], -1, 99)).map(s => s.slice(0, 4))).slice(0, 6); if (back.length && year) out.back = back;
+  const mv = list(o.mv).filter(s => int(s[0], 0, 99) && code(s[1]) && club(s[2]) && int(s[3], 0, CLUBM.most) && int(s[4], 0, 7) && (s.length < 6 || key(s[5]))).map(s => s.slice(0, 6)).slice(0, CLUBV.keep); if (mv.length && year) out.mv = mv;
+  const rec = Array.isArray(o.rec) ? o.rec.slice(0, job.chain.length).map(v => (int(v, 0, CLUBM.most) ? v : 0)) : []; if (rec.some(Boolean)) out.rec = rec;
+  if (club(o.rv) && o.rv !== job.id && job.chain[clubLevel(job)].ids.includes(o.rv)) { out.rv = o.rv; if (Array.isArray(o.vs) && o.vs.length === 4 && o.vs.slice(0, 3).every(v => int(v, 0, 999)) && int(o.vs[3], -999, 999)) out.vs = o.vs.slice(); }
+  const L = o.last && typeof o.last === 'object' ? o.last : null, two = v => (Array.isArray(v) ? v.filter(club).slice(0, 2) : []); if (L && club(L.top)) out.last = { top:L.top, up:two(L.up), down:two(L.down) };
+  if (int(o.seen, 1, 99999)) out.seen = o.seen;
+  if (Object.keys(out).length) job.others = out;
+}
+/* =========================================================
+   Club mode: the other clubs' transfers, and their bids for yours (the owner, 26 Dec 2026: "Other clubs should be more active with transfers and bids"; "Other
+   clubs show some but there should be a wider range"). The rules only. The players are src/club-scout.js's, what is said of it all src/club-news.js.
+
+   - Between them (clubMovesMake): CLUBV.summer (8 to 12) moves a summer among the clubs of your league and the one each side of it, done as the season starts,
+     and CLUBV.mid (3 to 5) at halfway, done after each of the window's games of yours. A club signs somebody better than who it has at a shirt, from its own
+     league or a neighbour; the first few are the best there are to be had, for a club near the top. He is as good after it as before, somebody comes in for
+     him at the club he left, and whoever he replaced leaves the game.
+   - Each changes the two clubs' strength by a sale's own rule (clubShareOf), the summer's as the season starts and halfway's once it is over (never while it
+     is on: a result already seen would change). What a league as a whole gains or loses by it is given back by the clubs that dealt, so no league drifts.
+   - Somebody on your shortlist (clubWantDraw): as a window opens, or as he goes on the list with one open, another club wants him about one time in
+     three, never more than a third of the list. The list says so (Want Them Too), and he goes to them unless you sign him first: in the summer as the season
+     starts, at halfway after a game of yours at the soonest.
+   - The record fee in each league (rec) stands until it is beaten, yours counted.
+   - Bids for yours (clubBidsDraw): CLUBV.bids: 1 to 4 a summer and 0 to 2 at halfway, more for a club doing well, likelier for better players; at CLUBT.bid of
+     the fee. Never for one who came in the last year. For one you signed, no more than he has cost you, fee and wages, until he has been here CLUBV.own
+     seasons: buying to sell on makes nothing. Drawn as the window opens and kept with it (bids in job.market or job.mid) once anything is done.
+   - Accept, Decline (src/club-market.js), or Ask for More (clubBidAsk): once a bid, CLUBV.more of it more, or they walk away about one time in three. One turned down may
+     come back once, better (CLUBV.back): a summer's at halfway, one at halfway after your next game while the window is open.
+   The save: job.others.want [[who, the club after him, your games as it was said]], mv [[your games then (0 as the season started), who, to, the fee, 1 big 2 a league record
+   4 off your shortlist, from (where it is not the club he started at)]] this season's, rec [by league, lowest first], back [[your player, the club, the bid, your games then, -1 the summer]].
+   ========================================================= */
+const CLUBV = {
+  summer:[8, 12], mid:[3, 5], big:3, better:[1, 9], old:29, keep:24,   // moves a window; how many of them are big; how much better than who he replaces, in rating; the age from which one steps down a league; the most kept
+  want:0.3, share:1/3,                                 // how often a player on your shortlist is wanted; the most of the list at once
+  rec:4.5,                                             // a league's record fee to start with, in its W
+  best:5, bids:{ close:[0.3, 0.65, 0.9], mid:[0.3, 0.8], well:0.2 },   // how many of your best a bid can be for, whatever the league; a bid more past each of these; how far doing well moves the draw
+  more:[1.1, 1.2], walk:1/3, back:0.4, own:3,          // Ask for More; how often they walk away from it, and one turned down comes back; the seasons one you signed never brings more than he cost
+};
+const clubMovesOn = job => clubScoutOn(job) && clubBooks(job);
+
+/* ---------- between the clubs ---------- */
+/* n moves, the first few big, those wanted off your shortlist (take) before any: who goes where, the news of it, and each club's change in strength, in pips. */
+function clubMovesMake(job, n, salt, take = []) {
+  const O = clubOthers(job), i = clubLevel(job), R = driftRng(clubSeedFor(job.seed, job.year, 140, salt, 0)), at = [i - 1, i, i + 1].filter(j => job.chain[j]), dr = {}, g = job.stage === 'close' ? 0 : clubGames(job);
+  const clubs = at.flatMap(j => job.chain[j].ids.filter(id => id !== job.id).map(id => ({ id, j }))), rate = new Map(clubs.map(c => [c.id, rateOf(clubRowOf(job, c.id))])), pick = a => a[Math.floor(R()*a.length)];
+  const off = new Set([...clubMovedNow(job), ...clubMarketDid(job).gone.map(x => x[0]), ...(O.short || []).map(s => s[0]), ...(O.want || []).map(w => w[0])]);
+  const names = new Set((O.mv || []).map(v => clubManOf(job, v[1])).map(P => P.ini + P.key)), named = x => x.ini + x.name;   // never two of a name among a season's transfers
+  const there = (key, slot) => { const [code, o] = clubAt(job, key, slot); return clubListing(job, code, key, slot, o); };
+  const go = (x, to, slot, flag) => {                  // x to a place at a club
+    const was = there(to, slot), first = clubListing(job, x.id, to, slot, 0), gap = Math.max(0, clubManVal(x.m) - clubManVal(was.m)), j = clubLvlOf(job, to), from = x.key, share = clubShareOf(x.m.pos, gap);
+    const home = clubManOf(job, x.id).home, rec = (O.rec || [])[j] || Math.round(CLUBV.rec*clubUnit(job, j)); if (x.fee > rec) { flag |= 2; O.rec = job.chain.map((c, q) => (q === j ? x.fee : (O.rec || [])[q] || 0)); }
+    clubPut(job, from, x.slot, null);
+    let o = Math.round((x.ovr - first.ovr)*98/59), best = null;
+    for (const d of [0, 1, -1, 2, -2, 3, -3]) { const e = Math.abs(hcOverall({ pos:x.m.pos, sk:clubManSkills(job, x.id, to, slot, o + d) }) - x.ovr); if (!best || e < best[0]) best = [e, o + d]; }
+    clubPut(job, to, slot, x.id, best[1]);
+    O.mv = [...(O.mv || []), [g, x.id, to, x.fee, flag, ...(home === from ? [] : [from])]].slice(-CLUBV.keep); off.add(x.id); names.add(named(x));
+    if (rate.has(from)) dr[from] = (dr[from] || 0) - share; if (rate.has(to)) dr[to] = (dr[to] || 0) + share;
+  };
+  let made = 0;
+  for (const [id, to] of take) {
+    const w = clubWhereIs(job, id); if (!w || clubGoneIs(job, id) || w.key === to) continue;
+    const x = clubListing(job, id, w.key, w.slot, w.off), s = (x.m.pos - 1)*2, slot = there(to, s).ovr <= there(to, s + 1).ovr ? s : s + 1; go(x, to, slot, 4); made++;
+  }
+  for (let t = 0; t < n*30 && made < n; t++) {
+    const big = made < Math.min(CLUBV.big, n - 1) && t < n*12, B = pick(clubs); if (big && rate.get(B.id) < [...rate.values()].reduce((a, v) => a + v, 0)/rate.size) continue;
+    const pos = 1 + Math.floor(R()*7), slot = (pos - 1)*2 + (R() < 0.55 ? 1 : 0), was = there(B.id, slot); if (off.has(was.id)) continue;
+    const can = clubs.filter(c => c.id !== B.id && Math.abs(c.j - B.j) <= 1).flatMap(c => [0, 1].map(r => ({ c, x:there(c.id, (pos - 1)*2 + r) })))
+      .filter(({ c, x }) => !off.has(x.id) && !names.has(named(x)) && !clubManNew(job, clubManOf(job, x.id)) && x.ovr >= was.ovr + CLUBV.better[0] && x.ovr <= was.ovr + CLUBV.better[1] && (c.j <= B.j || (x.slot & 1) || x.m.age >= CLUBV.old));
+    if (!can.length) continue;
+    const { x } = big ? can.sort((a, b) => b.x.fee - a.x.fee || (a.x.id < b.x.id ? -1 : 1))[Math.floor(R()*Math.min(3, can.length))] : pick(can);
+    go(x, B.id, slot, big ? 1 : 0); made++;
+  }
+  for (const j of at) {                                // the league as a whole as strong as it was
+    const ids = Object.keys(dr).filter(id => job.chain[j].ids.includes(id)), net = ids.reduce((a, id) => a + dr[id], 0)/Math.max(1, ids.length); for (const id of ids) dr[id] -= net;
+  }
+  return Object.fromEntries(Object.entries(dr).map(([id, v]) => [id, Math.round(v*1000)/1000]).filter(x => x[1]));
+}
+/* The summer's, as the season starts (clubNewSeason, before the market shuts): on the clubs' strength at once. And somebody comes in for each one you signed. */
+function clubMovesSummer(job) {
+  if (clubMovesOn(job)) {
+    const O = clubOthers(job), R = driftRng(clubSeedFor(job.seed, job.year, 141, 0, 0)), take = (O.want || []).map(w => w.slice(0, 2)); delete O.want;
+    clubMarketMoves(job, { dr:clubMovesMake(job, hcInt(R, ...CLUBV.summer), 0, take) });
+  }
+  clubSignedIn(job); clubShortOver(job); clubOthersNone(job);
+}
+/* The clubs those you signed came from: somebody in their place (the window's record with them in it goes next). */
+function clubSignedIn(job, gone = clubMarketDid(job).gone) {
+  for (const [id] of gone) if (CLUB_CODE.test(id)) { const w = clubWhereIs(job, id); if (w) clubPut(job, w.key, w.slot, null); }
+}
+/* Halfway: after each of your games with the window open or just shut. */
+function clubMovesTick(job) {
+  if (!job.mid || job.mid.season !== job.year || !clubMovesOn(job)) return;
+  const [a, b] = clubMidAt(job), g = clubGames(job); if (g <= a || g > b) return;
+  const O = clubOthers(job), n = hcInt(driftRng(clubSeedFor(job.seed, job.year, 141, 1, 0)), ...CLUBV.mid), did = (O.mv || []).filter(v => v[0] > a).length;
+  const due = w => g >= b || g >= w[2] + 1 + clubIdHash(w[0] + job.year) % 2, take = (O.want || []).filter(due); if (take.length) { O.want = O.want.filter(w => !due(w)); if (!O.want.length) delete O.want; }
+  const now = Math.max(take.length, Math.round(n*(g - a)/(b - a)) - did);
+  if (now > 0) for (const [id, v] of Object.entries(clubMovesMake(job, now, g, take.map(w => w.slice(0, 2))))) clubMarketMove(job.mid, id, v);
+  clubBidsBack(job);
+  if (g >= b) { clubShortOver(job); delete O.back; }
+  clubOthersNone(job);
+}
+const clubOthersNone = job => { if (job.others && !Object.keys(job.others).length) delete job.others; };   // nothing kept, nothing in the save
+
+/* ---------- after yours ---------- */
+/* Another club after a player on your shortlist, with a window open: one draw for each a window. */
+function clubWantDraw(job, id) {
+  if (!clubMovesOn(job) || !clubWindow(job) || clubMarketWhy(job) === 'new' || !CLUB_CODE.test(id)) return false;
+  const O = clubOthers(job), W = O.want || [], n = (O.short || []).length, salt = clubSalt(job), g = job.stage === 'close' ? 0 : clubGames(job), R = driftRng(clubSeedFor(job.seed, job.year, 142 + salt, clubIdHash(id), 0));
+  if (W.some(w => w[0] === id) || W.length >= Math.max(1, Math.round(n*CLUBV.share)) || R() >= CLUBV.want) return false;
+  const at = clubWhereIs(job, id), i = clubLevel(job), clubs = [i, i + 1].filter(j => job.chain[j]).flatMap(j => job.chain[j].ids).filter(c => c !== job.id && (!at || c !== at.key));
+  if (!at || clubManOf(job, id).last < clubManAge(clubManOf(job, id), job.year)) return false;
+  O.want = [...W, [id, clubs[Math.floor(R()*clubs.length)], g]];
+  return true;
+}
+/* A window opens (clubAdvance, clubMidOpen): who is wanted off your shortlist, in the order they went on it. */
+function clubWindowOpens(job) { for (const [id] of (job.others || {}).short || []) clubWantDraw(job, id); }
+/* The year on (clubAdvance, once the league tables are final): last season's moves done with, and who has gone off the shortlist. end: clubSeasonEnd's. */
+function clubOthersYear(job, end) {
+  clubNewsYear(job, end);                              // who went up and down, and the rival (src/club-news.js)
+  clubShortOver(job, true); const O = job.others; if (!O) return;
+  delete O.mv; delete O.want; delete O.back;
+  clubAtTidy(job); clubOthersNone(job);
+}
+/* A new club after the sack: the world as it was, and nothing of the last club's. */
+function clubOthersTake(job) { const O = job.others; if (!O) return; job.others = { ...(O.at ? { at:O.at } : null), ...(O.rec ? { rec:O.rec } : null) }; clubOthersNone(job); }
+
+/* ---------- bids for yours ---------- */
+/* The most anyone bids for one you signed: what he has cost you, until he has been here CLUBV.own seasons. */
+const clubBidMost = (job, m) => (m.sf == null || job.year - (m.jn || 1) >= CLUBV.own ? Infinity : m.sf + (m.w | 0)*Math.max(0, job.year - (m.jn || 1)));
+/* A window's bids as they are made: [[your player's id, the club, the bid, 0]]. From the seed, the year and the squad as it stands. */
+function clubBidsDraw(job) {
+  if (!clubHasMoney(job)) return [];
+  const mid = job.stage !== 'close', salt = clubSalt(job), did = clubMarketDid(job), i = clubLevel(job), h = (job.history || [])[(job.history || []).length - 1], place = mid ? clubPlaceNow(job, i) : h ? h.place : 0, size = mid ? job.chain[i].ids.length : h ? h.n : 0;
+  const well = !size ? 0 : !mid && h.move > 0 ? 1 : 1 - 2*(place - 1)/Math.max(1, size - 1), u = driftRng(clubSeedFor(job.seed, job.year, 74 + salt, 0, 0))() + CLUBV.bids.well*well, n = (mid ? CLUBV.bids.mid : CLUBV.bids.close).filter(v => u >= v).length + (mid ? 0 : 1);
+  const norm = m => hcOverall(m) - clubNormRating(job.chain[i].k, m.pos), here = m => (m.c | 0) > 0 && (m.jn || 1) < job.year && clubFee(job, m) > 0 && clubBidMost(job, m) >= 0.5*clubFee(job, m), best = job.pool.filter(here).sort((a, b) => norm(b) - norm(a) || a.id - b.id);
+  const can = best.filter((m, q) => q < CLUBV.best || norm(m) > 0);   // the best you have, and anybody better than the league's norm
+  const clubs = [i, i + 1].filter(j => job.chain[j]).flatMap(j => job.chain[j].ids).filter(id => id !== job.id), key = m => Math.log(driftRng(clubSeedFor(job.seed, job.year, 75 + salt, m.id, 0))() + 1e-9)/(1 + Math.max(0, norm(m))/3);
+  return can.map(m => [m, key(m)]).sort((a, b) => b[1] - a[1] || a[0].id - b[0].id).slice(0, n).filter(([m]) => !did.done.includes(m.id)).map(([m]) => {
+    const R = driftRng(clubSeedFor(job.seed, job.year, 76 + salt, m.id, 0)), club = clubs[Math.floor(R()*clubs.length)];
+    return [m.id, club, clubRound(Math.min(clubBidMost(job, m)/CLUBV.more[1], clubFee(job, m, (did.yr || {})[m.id] ?? m.c)*(CLUBT.bid[0] + (CLUBT.bid[1] - CLUBT.bid[0])*R()))), 0];
+  }).filter(b => b[2] > 0);
+}
+const clubBidList = job => clubMarketDid(job).bids || clubBidsDraw(job);
+/* The bids still to answer: [{ id (your player's), m, club, amount, asked (they have been asked for more), back (turned down once, and better) }]. */
+function clubBids(job) {
+  if (clubMarketWhy(job)) return [];
+  const done = clubMarketDid(job).done;
+  return clubBidList(job).filter(b => !done.includes(b[0])).map(([id, club, amount, st]) => ({ id, m:hcMan(job, id), club, amount, asked:!!(st & 1), back:!!(st & 2) })).filter(b => b.m);
+}
+/* Ask for More: { amount } the better bid, { walked:true } where they have walked away, or null where it cannot be asked (once a bid). */
+function clubBidAsk(id) {
+  const job = clubJob; if (practice || !job || job.live) return null;
+  clubDealsReady(job);
+  const b = clubBids(job).find(x => x.id === id); if (!b || b.asked) return null;
+  const M = clubMarketMine(job), R = driftRng(clubSeedFor(job.seed, job.year, 143 + clubSalt(job), id, b.back ? 1 : 0));
+  if (R() < CLUBV.walk) { M.done.push(id); save(); return { walked:true }; }
+  const amount = Math.max(b.amount + 50, clubRound(b.amount*(CLUBV.more[0] + (CLUBV.more[1] - CLUBV.more[0])*R()))); M.bids = M.bids.map(x => (x[0] === id ? [id, x[1], amount, x[3] | 1] : x));
+  save();
+  return { amount };
+}
+/* One turned down (clubBidDecline): it may be back. */
+function clubBidMayBack(job, b) {
+  if (b.back || driftRng(clubSeedFor(job.seed, job.year, 144 + clubSalt(job), b.id, 0))() >= CLUBV.back) return;
+  const O = clubOthers(job); O.back = [...(O.back || []), [b.id, b.club, b.amount, job.stage === 'close' ? -1 : clubGames(job)]];
+}
+/* Those turned down who are back: a summer's as the halfway window opens, one at halfway after the next game. */
+function clubBidsBack(job) {
+  const O = job.others, M = job.mid; if (!O || !O.back || !M || clubWindow(job) !== 'mid') return;
+  const g = clubGames(job), due = O.back.filter(b => b[3] < g); O.back = O.back.filter(b => b[3] >= g); if (!O.back.length) delete O.back;
+  for (const [id, club, was] of due) {
+    const m = hcMan(job, id); if (!m || !(m.c > 0) || !job.chain.some(c => c.ids.includes(club)) || M.bids.some(b => b[0] === id && !M.done.includes(id))) continue;
+    const R = driftRng(clubSeedFor(job.seed, job.year, 145, id, 0)), amount = clubRound(Math.min(clubBidMost(job, m)/CLUBV.more[1], was*(CLUBV.more[0] + (CLUBV.more[1] - CLUBV.more[0])*R())));
+    if (amount <= was) continue;                       // no better: not worth coming back for
+    M.bids = [...M.bids.filter(b => b[0] !== id), [id, club, amount, 2]]; M.done = M.done.filter(q => q !== id);
+  }
+}
+/* A saved window's bids (clubMarketClean). */
+const clubBidsClean = (job, v) => (Array.isArray(v) ? v : []).filter(b => Array.isArray(b) && Number.isInteger(b[0]) && b[0] > 0 && b[0] <= job.nid && b[1] !== job.id && job.chain.some(c => c.ids.includes(b[1])) && Number.isInteger(b[2]) && b[2] > 0 && b[2] <= CLUBM.most && [0, 1, 2, 3].includes(b[3])).filter((b, i, a) => a.findIndex(x => x[0] === b[0]) === i).map(b => b.slice(0, 4)).slice(0, 8);
+/* =========================================================
+   Club mode: the news, the rival and the big games (the owner, 26 Dec 2026: "News about other clubs and major transfers and rivalries should be mentioned
+   ongoing"; Skip Ahead, "Stop at big games"). The rules only, for a screen through clubNews, clubRivalOf and clubBigGame.
+
+   - The rival (clubRivalOf): one club of your league, the same one for as long as you share it. Of your county first, then of the same league to start with, then
+     the closest to you in last season's table (the closest in strength, with none played); chosen again once the leagues part you.
+   - Both games with them are derbies: CLUBN.derby more people want to come to yours (never more than the ground holds), and the squad's mood for the game
+     after it is up by CLUBN.lift for a win, down by CLUBN.dip for a defeat (clubDerbyMood, inside the limit every mood shares). How it has gone between you is kept: vs.
+   - A big game (clubBigGame): a derby; and from your last CLUBN.last games one whose result can settle something for you: going up, the title, going down. Read from
+     the points alone, the round's other games going either way: "Win and you go up" is said only where nobody else's result can stop it.
+   - The news (clubNews): after each of your games and as each window opens and shuts, the CLUBN.each (3) most worth reading, the season's last CLUBN.keep (30): big
+     transfers and league records, runs, a new leader, upsets, who went up and down, bids for yours, who else wants a player on your shortlist, what your rival did,
+     the derby to come. Nothing of it is saved but the transfers (src/club-moves.js), who went up and down and how far you have read: the rest is worked out
+     from the results, which are the same after a reload. Minis and Kids have no transfers in it, and no talk of going down.
+   The save, in job.others: rv the rival (once a season has been played), vs [won, drawn, lost, how many running: wins over 0, defeats under], last { top, up, down } of the league you
+   were in, seen: how far the news has been read (the year times a hundred, and which of its times).
+   ========================================================= */
+const CLUBN = { derby:1.15, lift:0.12, dip:0.15, last:5, each:3, keep:30, runs:[4, 6, 8, 10, 12, 15, 20], from:4, big:25 };   // from: the rounds played before a table says anything; big: a heavy defeat, in points
+const CLUB_NEWS_KIND = { derby:K_('Derby##a kind of news'), transfer:K_('Transfer##a kind of news'), result:K_('Result##a kind of news'), bid:K_('Bid##a kind of news'), rival:K_('Rival##a kind of news'), table:K_('Table##a kind of news'), list:K_('Shortlist##a kind of news') };
+const CLUB_SAID = {
+  sign:K_('{0} sign {1} from {2} for {3}##a transfer: a club, a player, a club or country, a fee'), record:K_('{0} sign {1} from {2} for {3}, a league record##a transfer'), nofee:K_('{0} sign {1} from {2} for no fee##a transfer'),
+  bid:K_('{0} bid {1} for {2}##a club, an amount, a player of yours'), want:K_('{0} want {1}, on your shortlist##a club, a player'),
+  lead:K_('{0} go top##a club, of the table'), win:K_('{0} {1}, {2} {3}. {4} wins in a row for {0}##a result, then a run'), lose:K_('{0} {1}, {2} {3}. {4} defeats in a row for {2}##a result, then a run'),
+  upset:K_('{0} beat {1}, top of the table, {2}–{3}##a result'), over:K_('{0} go above you##a club, in the table'), under:K_('You go above {0}##a club, in the table'),
+  heavy:K_('{0} lose {1}–{2} to {3}##a result'), beat:K_('{0} win {1}–{2} against {3}##a result'),
+  next:K_('{0} next: the derby##a club, the next game'), theirs:K_('{0} next. They have won the last {1} against you##a club, the derby to come'), yours:K_('{0} next. You have won the last {1} against them##a club, the derby to come'),
+  champ:K_('{0} are champions##a club, last season'), ups:K_('{0} and {1} go up##two clubs'), downs:K_('{0} and {1} go down##two clubs'), up:K_('{0} go up##a club'), down:K_('{0} go down##a club'),
+};
+/* What a big game settles, by what for: with a win for certain, with a defeat for certain, what a win could do, what a defeat could. */
+const CLUB_STAKES = {
+  title:[K_('Win and you are champions'), K_('Lose and the title is gone'), K_('A win could bring the title'), K_('A defeat could end your title hopes')],
+  up:[K_('Win and you go up'), K_('Lose and you cannot go up'), K_('A win could send you up'), K_('A defeat could cost you promotion')],
+  down:[K_('Win and you stay up'), K_('Lose and you go down'), K_('A win could keep you up'), K_('A defeat could send you down')],
+};
+const CLUB_BIG = { title:K_('Title Decider##a big game'), up:K_('Promotion Decider##a big game'), down:K_('Relegation Decider##a big game'), derby:K_('Derby##a big game') };
+
+/* ---------- the rival ---------- */
+function clubRivalPick(job, table = null) {
+  const i = clubYour(job); if (i < 0) return null;
+  const W = clubWorld(), id = job.id, cty = CLUB_COUNTY[id] || (job.made && job.made.id === id ? job.county : null), of = W.of.get(id), place = v => (table ? table.indexOf(v) : -1), me = place(id), r = rateOf(job.made && job.made.id === id ? job.made.row : clubRowOf(job, id));
+  const score = v => [cty && CLUB_COUNTY[v] === cty ? 0 : 1, of && W.of.get(v) === of ? 0 : 1, me >= 0 && place(v) >= 0 ? Math.abs(place(v) - me) : 99, Math.abs(rateOf(clubRowOf(job, v)) - r)];
+  return job.chain[i].ids.filter(v => v !== id).map(v => [v, score(v)]).sort((a, b) => { for (let q = 0; q < 4; q++) if (Math.abs(a[1][q] - b[1][q]) > 1e-9) return a[1][q] - b[1][q]; return a[0] < b[0] ? -1 : 1; })[0]?.[0] || null;
+}
+/* Your rival's code this season, or null. */
+let clubRivalKept = { key:'', id:null };
+function clubRival(job) {
+  if (!job || job.stage === 'sacked') return null; const O = job.others, i = clubYour(job); if (i < 0) return null;
+  if (O && O.rv && O.rv !== job.id && job.chain[i].ids.includes(O.rv)) return O.rv;
+  const key = [job.seed >>> 0, job.id, job.year, job.chain[i].ids.join('')].join('/'); if (clubRivalKept.key !== key) clubRivalKept = { key, id:clubRivalPick(job) };
+  return clubRivalKept.id;
+}
+/* For a screen: { id, side, won, drawn, lost, run (wins over them running; under 0, defeats), next (the derby's round to come, 1 the first, or 0) }, or null. */
+function clubRivalOf(job) {
+  const id = clubRival(job); if (!id) return null;
+  const [won, drawn, lost, run] = (job.others && job.others.vs) || [0, 0, 0, 0], g = job.stage === 'tests' ? clubYourGames(job).find(x => x.r >= (job.round | 0) && !(job.mine && job.mine[x.r]) && x.p.includes(id)) : null;
+  return { id, side:clubTeam(job, id), won, drawn, lost, run, next:g ? g.r + 1 : 0 };
+}
+const clubIsDerby = (job, f) => { const id = clubRival(job); return !!f && !!id && f.teams[f.opp].id === id; };
+/* The derby's part in the next home crowd (clubSeats, clubTickets), and in the one being booked (clubMoneyGame). */
+const clubDerbyCrowd = job => { const g = clubHomes(job)[clubNextHome(job)]; return g && g.p[1] === clubRival(job) ? CLUBN.derby : 1; };
+/* What the last derby does to the mood of the game after it (hcMoodNow, src/coach.js). */
+function clubDerbyMood(job) {
+  const ks = Object.keys(job.mine || {}); if (job.stage !== 'tests' || !ks.length || !clubMoodOn(job)) return 0;
+  const r = Math.max(...ks.map(Number)), p = (clubFixtures(job, clubYour(job))[r] || []).find(q => q.includes(job.id)); if (!p || !p.includes(clubRival(job))) return 0;
+  const v = (p[0] === job.id ? 1 : -1)*(job.mine[r].hs - job.mine[r].as); return v > 0 ? CLUBN.lift : v < 0 ? -CLUBN.dip : 0;
+}
+/* A derby in the book (clubRecordGame): how it has gone between you. */
+function clubDerbyDone(job, f, res) {
+  if (!clubIsDerby(job, f)) return;
+  const v = Math.sign((f.home === 0 ? 1 : -1)*(res.hs - res.as)), O = clubOthers(job), s = (O.vs || [0, 0, 0, 0]).slice(); s[v > 0 ? 0 : v < 0 ? 2 : 1] = Math.min(999, s[v > 0 ? 0 : v < 0 ? 2 : 1] + 1);
+  s[3] = v > 0 ? Math.max(0, s[3]) + 1 : v < 0 ? Math.min(0, s[3]) - 1 : 0; O.rv = clubRival(job); O.vs = s;
+}
+/* The season's tables final and the year moved on (clubOthersYear). */
+function clubNewsYear(job, end) {
+  const O = clubOthers(job), i = end.you.i, T = end.tables[i] ? end.tables[i].map(r => r.id) : [], was = O.rv || null, now = clubYour(job);
+  if (T.length) O.last = { top:T[0], up:end.up[i].slice(0, 2), down:(i ? end.down[i] : end.out).slice(0, 2) };
+  const still = was && now >= 0 && job.chain[now].ids.includes(was) ? was : clubRivalPick(job, T);
+  if (still !== was) delete O.vs;
+  if (still) O.rv = still; else delete O.rv;
+}
+
+/* ---------- the big games ---------- */
+/* The next game, where it is a big one, or null: { round (1 the first), opp (its club's code), side, home, derby, why ('title', 'up', 'down' or 'derby': the first of whys), whys, stakes (a line: what
+   it settles, or how the derby has gone; '' for a first derby), name (Title Decider, Derby), you, them (each { place, pts }, of n), left (your games after it) }. */
+function clubBigGame(job, f = clubAhead(job)) {
+  if (!f || f.kind !== 'club' || job.stage !== 'tests') return null;
+  const derby = clubIsDerby(job, f), games = clubYourGames(job), left = games.filter(g => g.r > f.round).length, opp = f.teams[f.opp].id; if (!derby && left >= CLUBN.last) return null;
+  const i = clubYour(job), T = clubTable(job, i, clubLastRound(job)), n = T.length, whys = [], lines = [], at = id => { const q = T.findIndex(x => x.id === id); return { place:q + 1, pts:T[q].Pts, n }; }, you = at(job.id), them = at(opp);
+  if (left < CLUBN.last) {
+    const fx = clubFixtures(job, i), more = new Map(T.map(x => [x.id, 0])), on = new Set((fx[f.round] || []).flat()); for (let r = f.round + 1; r < fx.length; r++) for (const id of fx[r].flat()) more.set(id, more.get(id) + 1);
+    const go = clubMoves(job, i), others = T.filter(x => x.id !== job.id), P = you.pts, A = left, F = 5, of = new Map(others.map(x => [x.id, x])), count = t => others.filter(t).length;   // F: the most a game brings
+    const most = x => x.Pts + F*more.get(x.id), rest = (fx[f.round] || []).filter(p => !p.includes(job.id)).map(p => p.map(id => of.get(id)));
+    /* How many of the others pass a test once this round is played, at the least (Math.min) or the most: each other game won by either side or drawn, with (F, 2) all
+       the bonus points there could be or (4, 0) none; theirs is what your opponent takes. */
+    const after = (test, how, hi, theirs) => count(x => !on.has(x.id) && test(x, 0)) + (test(of.get(opp), theirs) ? 1 : 0)
+      + rest.reduce((a, [x, y]) => a + how(...(hi ? [[F, 2], [2, F], [3, 3]] : [[4, 0], [0, 4], [2, 2]]).map(([p, q]) => (test(x, p) ? 1 : 0) + (test(y, q) ? 1 : 0))), 0);
+    const settle = (why, k) => {                       // the first k places: what a win or a defeat here settles for them
+      if (k < 1 || k >= n || count(x => most(x) + (on.has(x.id) ? F : 0) >= P) < k || count(x => x.Pts > P + F*(A + 1)) >= k) return;   // settled already
+      const reach = v => (x, got) => most(x) + got >= P + v, past = v => (x, got) => x.Pts + got > P + v + F*A;
+      const q = after(reach(4), Math.max, true, 2) < k ? 0 : after(past(2), Math.min, false, 4) >= k ? 1 : after(reach(F), Math.min, false, 0) < k ? 2 : after(past(0), Math.max, true, F) >= k ? 3 : -1;
+      if (q >= 0) { whys.push(why); lines.push(T_(CLUB_STAKES[why][q])); }
+    };
+    settle('title', 1); if (go.up) settle('up', go.up); if (go.down && !clubKindBoard(job)) settle('down', n - go.down);
+    if (whys[0] === 'title' && whys[1] === 'up' && you.place > 1) { whys.reverse(); lines.reverse(); }   // not top: going up is the nearer
+  }
+  if (derby) whys.push('derby');
+  if (!whys.length) return null;
+  const run = derby ? clubRivalOf(job).run : 0, stakes = lines[0] || (run <= -2 ? T_('They have won the last {0} against you', -run) : run === -1 ? T_('They won the last one') : run === 1 ? T_('You won the last one') : run >= 2 ? T_('You have won the last {0} against them', run) : '');
+  return { round:f.round + 1, opp, side:f.teams[f.opp], home:f.home === f.user, derby, why:whys[0], whys, stakes, name:T_(CLUB_BIG[whys[0]]), you, them, left };
+}
+/* Which of the season's games Skip Ahead has said is a big one (job.skip.big): said once, so it goes on from there. */
+const clubBigKey = (job, f) => job.year*100 + f.round;
+function clubBigCalls(job) { const f = clubAhead(job); return f && !(job.skip && job.skip.big === clubBigKey(job, f)) ? clubBigGame(job, f) : null; }
+function clubBigTold(job) { const f = clubAhead(job); if (f) job.skip = { ...clubSkipClean(job.skip), big:clubBigKey(job, f) }; }
+
+/* ---------- the news ---------- */
+/* The times news comes at, one after another: the season over (0), its close season (1), the season started (2) and after each of your games (3 on). */
+const clubNewsAt = job => (job.stage === 'close' ? 1 : 2 + clubGames(job));
+/* What the results say after each of your games: a list for each, { p (how much it is worth), kind, line, args, club }. */
+let clubNewsKept = { key:'', by:[] };
+function clubNewsResults(job) {
+  const i = clubYour(job), last = clubLastRound(job), ks = Object.entries(job.mine || {}), key = [job.seed >>> 0, job.id, job.year, job.stage === 'close', last, clubRival(job), ks.map(([r, v]) => r + ':' + v.hs + ',' + v.as + ',' + v.ht + ',' + v.at).join(), JSON.stringify(job.drift)].join('/');
+  if (clubNewsKept.key === key) return clubNewsKept.by;
+  const by = [], fx = clubFixtures(job, i), rows = new Map(job.chain[i].ids.map(id => [id, { id, Pts:0, d:0, t:0, run:0 }])), rival = clubRival(job), side = id => pressSide(clubTeam(job, id).name), said = (g, p, kind, line, args, club, round) => { (by[g] = by[g] || []).push({ p, kind, line, args, club, round }); };
+  let g = 0, lead = null, over = null;
+  const order = () => [...rows.values()].sort((a, b) => b.Pts - a.Pts || b.d - a.d || b.t - a.t || (a.id < b.id ? -1 : 1)).map(x => x.id);
+  for (let r = 0; r < last; r++) {
+    const mine = !!(job.mine && job.mine[r]); if (mine) g++; const at = Math.max(1, g), was = order(), top = was[0];
+    fx[r].forEach((p, f) => {
+      const m = clubResult(job, i, r, f, fx), H = rows.get(m.h), A = rows.get(m.a), w = m.hs > m.as ? 1 : m.hs < m.as ? -1 : 0; H.d += m.hs - m.as; A.d += m.as - m.hs; H.t += m.ht; A.t += m.at;
+      H.Pts += (w > 0 ? 4 : w ? 0 : 2) + (m.ht >= 4 ? 1 : 0) + (w < 0 && m.as - m.hs <= 7 ? 1 : 0); A.Pts += (w < 0 ? 4 : w ? 0 : 2) + (m.at >= 4 ? 1 : 0) + (w > 0 && m.hs - m.as <= 7 ? 1 : 0);
+      for (const [x, v] of [[H, w], [A, -w]]) x.run = v > 0 ? Math.max(0, x.run) + 1 : v < 0 ? Math.min(0, x.run) - 1 : 0;
+      if (!w || p.includes(job.id)) return;            // yours: you were there
+      const [W, L, a, b] = w > 0 ? [m.h, m.a, m.hs, m.as] : [m.a, m.h, m.as, m.hs], x = rows.get(W), y = rows.get(L), riv = v => (v === rival ? 'rival' : 'result');
+      if (CLUBN.runs.includes(x.run)) said(at, (W === rival ? 58 : 42) + x.run, riv(W), CLUB_SAID.win, [side(W), a, side(L), b, x.run], W, r + 1);
+      else if (CLUBN.runs.includes(-y.run)) said(at, (L === rival ? 56 : 38) - y.run, riv(L), CLUB_SAID.lose, [side(W), a, side(L), b, -y.run], L, r + 1);
+      else if (r >= CLUBN.from && L === top && was.indexOf(W) >= was.length - 3) said(at, 55, riv(W), CLUB_SAID.upset, [side(W), side(L), a, b], W, r + 1);
+      else if (L === rival && a - b >= CLUBN.big) said(at, 50, 'rival', CLUB_SAID.heavy, [side(L), b, a, side(W)], L, r + 1);
+      else if (W === rival && a - b >= CLUBN.big) said(at, 46, 'rival', CLUB_SAID.beat, [side(W), a, b, side(L)], W, r + 1);
+    });
+    const now = order(); if (r + 1 < CLUBN.from) { lead = now[0]; continue; }
+    if (lead && now[0] !== lead && now[0] !== job.id) said(at, now[0] === rival ? 60 : 52, now[0] === rival ? 'rival' : 'table', CLUB_SAID.lead, [side(now[0])], now[0], r + 1);
+    lead = now[0]; const up = rival && now.indexOf(rival) < now.indexOf(job.id); if (over != null && up !== over) said(at, 48, 'rival', up ? CLUB_SAID.over : CLUB_SAID.under, [side(rival)], rival, r + 1); over = up;
+  }
+  clubNewsKept = { key, by };
+  return by;
+}
+/* The news: { list, fresh }: list the season's, the latest first, each { round (the round it came after, the derby's its own; 0 for the summer), kind (a key of CLUB_NEWS_KIND), line (its
+   English phrase), args, club (its code, or null), at, fresh (not read yet), text } text is it in the game's language; fresh: how many are not read. */
+function clubNews(job) {
+  if (!job || job.stage === 'sacked' || clubYour(job) < 0) return { list:[], fresh:0 };
+  const O = job.others || {}, by = new Map(), at = clubNewsAt(job), money = clubHasMoney(job), rival = clubRival(job), games = clubYourGames(job), side = id => pressSide(clubTeam(job, id).name), rnd1 = g => (g > 0 && games[g - 1] ? games[g - 1].r + 1 : 0);
+  const say = (t, p, kind, line, args, club, round) => { if (t <= at) by.set(t, [...(by.get(t) || []), { p, kind, line, args, club, round }]); };
+  const name = code => { const P = clubManOf(job, code); return P.ini + '.\u00a0' + P.s; }, from = v => { const k = v[5] || clubManOf(job, v[1]).home; return k[3] ? clubLandName(k.slice(0, 3).toUpperCase()) : side(k); };
+  if (O.last) { const L = O.last, two = (ids, a, b, p) => { ids = ids.filter(id => id !== job.id); if (ids.length) say(0, p, 'table', ids.length > 1 ? CLUB_SAID[a] : CLUB_SAID[b], ids.map(side), ids[0], 0); }; two(L.up, 'ups', 'up', 30); two(L.down, 'downs', 'down', 28); if (L.top !== job.id) say(0, 32, 'table', CLUB_SAID.champ, [side(L.top)], L.top, 0); }
+  if (money) {
+    for (const v of O.mv || []) { const rv = v[2] === rival || (v[5] || clubManOf(job, v[1]).home) === rival; say(2 + v[0], (v[4] & 4 ? 95 : v[4] & 2 ? 90 : v[4] & 1 ? 70 : 34) + (rv ? 6 : 0) + v[3]/1e9, v[4] & 4 ? 'list' : rv ? 'rival' : 'transfer', v[3] ? (v[4] & 2 ? CLUB_SAID.record : CLUB_SAID.sign) : CLUB_SAID.nofee, [side(v[2]), name(v[1]), from(v), ...(v[3] ? [{ ovals:v[3] }] : [])], v[2], rnd1(v[0])); }
+    const open = clubWindow(job), g = open === 'mid' ? clubMidAt(job)[0] : 0, t0 = open === 'mid' ? 2 + g : 1;
+    for (const w of O.want || []) say(open === 'summer' ? 1 : 2 + w[2], 97, 'list', CLUB_SAID.want, [side(w[1]), name(w[0])], w[1], open === 'summer' ? 0 : rnd1(w[2]));
+    if (open) for (const b of clubBids(job)) say(b.back ? at : t0, 92 + b.amount/1e9, 'bid', CLUB_SAID.bid, [side(b.club), { ovals:b.amount }, hcName(b.m)], b.club, b.back ? rnd1(clubGames(job)) : rnd1(g));
+  }
+  if (job.stage !== 'close') {
+    clubNewsResults(job).forEach((L, g) => { for (const x of L) say(2 + g, x.p, x.kind, x.line, x.args, x.club, x.round); });
+    const f = clubAhead(job); games.forEach((x, g) => { if (!x.p.includes(rival) || g > clubGames(job)) return; const next = !!f && f.round === x.r, run = next ? clubRivalOf(job).run : 0; if (next || g < clubGames(job)) say(2 + g, 94, 'derby', next && run <= -2 ? CLUB_SAID.theirs : next && run >= 2 ? CLUB_SAID.yours : CLUB_SAID.next, [side(rival), ...(Math.abs(run) >= 2 ? [Math.abs(run)] : [])], rival, x.r + 1); });
+  }
+  const seen = O.seen | 0, list = [...by.entries()].sort((a, b) => b[0] - a[0]).flatMap(([t, L]) => L.map((x, q) => [x, q]).sort((a, b) => b[0].p - a[0].p || a[1] - b[1]).slice(0, CLUBN.each).map(([{ p, ...x }]) => ({ ...x, at:t, fresh:job.year*100 + t > seen, text:clubNewsText(x) }))).slice(0, CLUBN.keep);
+  return { list, fresh:list.filter(x => x.fresh).length };
+}
+/* A piece of news in words: money as the club's is shown. */
+const clubNewsText = x => pressSay({ k:x.line, v:x.args.map(v => (v && v.ovals ? clubMoneyNum(v.ovals) : v)) });
+/* Read: none of it is new now. */
+function clubNewsRead() {
+  const job = clubJob; if (practice || !job || job.stage === 'sacked') return false;
+  const n = job.year*100 + clubNewsAt(job); if (((job.others || {}).seen | 0) >= n) return false;
+  clubOthers(job).seen = n; save();
+  return true;
+}
+/* The one line for Skip Ahead's result page: the best of what came with your last game, or null. */
+const clubNewsTop = job => { const t = job ? clubNewsAt(job) : 0; return clubNews(job).list.find(x => x.at === t) || null; };
 /* =========================================================
    Club history (the owner, 24 Dec 2026: "history first"; docs/head-coach/Club mode plan.md): the club's records, its Hall of Fame and the
    season-end paper. All of it fills itself from what the game already counts, draws no random number and is read by nothing a match, the
@@ -28237,7 +28888,7 @@ function clubTixMood(job) {
 /* The next home crowd at the price and with the idea picked, in the ground as it is or a step of it on (cap): { crowd, turned (how many it has no room
    for), take (a season's tickets at crowds like it) }. */
 function clubSeats(job, cap = job.ground.cap) {
-  const j = cap === job.ground.cap ? job : { ...job, ground:{ ...job.ground, cap } }, at = clubByNow(job), by = at*clubIdeaCrowd(job), crowd = Math.round(clubTixCrowd(j, by));
+  const j = cap === job.ground.cap ? job : { ...job, ground:{ ...job.ground, cap } }, at = clubByNow(job), by = at*clubIdeaCrowd(job)*clubDerbyCrowd(job), crowd = Math.round(clubTixCrowd(j, by));
   return { crowd, turned:Math.max(0, Math.round(clubWant(j, by*CLUBW.tix[clubTix(job)][0])) - crowd), take:Math.round(clubUsual(job).gate*clubTixTake(j, at)) };
 }
 /* The ground a match is played on, as it is seen round the pitch (the owner, 26 Dec 2026: "You're upgrading the stadium, you're not really seeing much change
@@ -28261,7 +28912,7 @@ function clubTixSet(tix) {
 /* For the screen: { opp (the next home game's other side, or null: none left this season), prices:[{ tix, on, crowd, take (that game's tickets, in Ovals),
    mood (1 up, 0 none, -1 down) }] }. */
 function clubTickets(job) {
-  const by = clubByNow(job)*clubIdeaCrowd(job), homes = clubHomes(job), h = clubNextHome(job, homes), next = homes[h], usual = clubShare(CLUBM.gate*clubUnit(job), Math.max(0, h), Math.max(1, homes.length));
+  const by = clubByNow(job)*clubIdeaCrowd(job)*clubDerbyCrowd(job), homes = clubHomes(job), h = clubNextHome(job, homes), next = homes[h], usual = clubShare(CLUBM.gate*clubUnit(job), Math.max(0, h), Math.max(1, homes.length));
   return { opp:next ? clubTeam(job, next.p[1]) : null, prices:[0, 1, 2].map(tix => ({ tix, on:clubTix(job) === tix, crowd:Math.round(clubTixCrowd(job, by, tix)), take:Math.round(usual*clubTixTake(job, by, tix)), mood:Math.sign(Math.round(100*clubTixLift(job, tix))) })) };
 }
 /* The next step's price, in Ovals to two figures; 0 with nothing left to build. */
@@ -29096,7 +29747,7 @@ const CLUB_SKIP_TO = ['game', 'auto', 'season', 1, 2, 3, 4, 5];   // the screen 
 const CLUB_STOPS = { move:K_('Promoted or Relegated'), star:K_('A Special Skill Earned'), youth:K_('A 3-Star Youngster Arrives'), deal:K_('A Top-Three Contract Ends'), market:K_('The Market Opens') };
 const CLUB_STOP_LINES = { move:K_('Stopped for promotion or relegation'), star:K_('{0} has earned a special skill'), youth:K_('{0} has joined, a 3-star youngster'), u20:K_('{0} joins the Under-20s with three stars'),
   warn:K_('The board has given you a warning.'), sack:K_('The board has sacked you.'), locked:K_('The Full Game is needed to go on'), call:K_('The Call has come.'),
-  red:K_('The season ended in the red'), deal:K_('{0}: contract ending'), market:K_('The transfer window is open'), window:K_('The transfer window is open'), ask:K_('A dilemma needs your answer'), squad:K_('Squad Day: the nation’s squad to pick') };
+  red:K_('The season ended in the red'), deal:K_('{0}: contract ending'), market:K_('The transfer window is open'), window:K_('The transfer window is open'), ask:K_('A dilemma needs your answer'), big:K_('A big game next: {0}'), squad:K_('Squad Day: the nation’s squad to pick') };
 const CLUB_NAT_STOPS = ['world', 'captain', 'target'];   // both jobs: the nation's own stops (HC_STOPS, src/coach.js) in the club's Skip Ahead, kept on the nation's job (hc.skip) as its own Skip Ahead keeps them; a special skill and a 3-star youngster are one switch for both
 const CLUB_STAGES = ['tests', 'done', 'close', 'sacked'];
 let clubLeftNew = false;                               // a game left when the app closed, finished as the game loaded: its card first as the hub opens
@@ -29237,7 +29888,8 @@ function clubRecordGame(job, f, res) {
   if ((f.home === 0 ? res.hs - res.as : res.as - res.hs) > 0) clubSponsorWin(job);   // a sponsor's win bonus
   const got = k => (job.ledger[k] | 0) - (was[k] | 0), day = home ? { crowd:seats.crowd, holds, turned:seats.turned, gate:got('gate'), ads:got('ads'), idea, made:got('events') - got('extras') } : null;   // the home day, for the result's card (26 Dec 2026): who came, of how many the ground holds, and what it brought
   job.round = f.round + 1;                             // the next game's call-ups are worked out after its knocks (hcRecord)
-  clubScoutTick(job); clubSitesTick(job); clubMidOpen(job);   // the scout's games, what is built by now, and the halfway window if this game brings it (the owner, 25 Dec 2026)
+  clubDerbyDone(job, f, res); clubShortTick(job);      // the rival's record, and the shortlist watched (src/club-news.js, src/club-scout.js)
+  clubScoutTick(job); clubSitesTick(job); clubMidOpen(job); clubMovesTick(job);   // the scout's games, what is built by now, and the halfway window if this game brings it (the owner, 25 Dec 2026)
   return day;
 }
 const clubGames = job => (job && job.mine ? Object.keys(job.mine).length : 0);   // league games played this season
@@ -29338,13 +29990,14 @@ function clubAdvance() {
   if (out.verdict !== 'sack') clubHistSeason(job, out);   // the finish and the season-end paper (src/club-history.js)
   clubMoneyClose(job, out);                            // the prize money in, the season's ledger kept as last season's (src/club-money.js)
   if (out.verdict !== 'sack') clubContractsRun(job);   // a year off every contract
-  clubSeasonEnd(job);                                  // the world: the year on, the chain moved, your line in the history
+  const end = clubSeasonEnd(job);                      // the world: the year on, the chain moved, your line in the history
   clubMidShut(job);                                    // the halfway window's signings and sales on the other clubs' strength, whoever coaches there next
+  clubOthersYear(job, end);                            // who went up and down, the rival, last season's transfers done with (src/club-moves.js)
   if (out.verdict === 'sack') {
     job.jobs = [...(job.jobs || []), { id:was, name:clubTeam(job, was).name, from:job.from || 1, to:out.year, why:'sack' }].slice(-CLUBJ.jobs);
     job.offers = clubSackOffers(job); job.stage = 'sacked'; job.report = { year:out.year, retired:[], academy:[] }; clubWorksOver(job); clubEventsOver(job); hcIvNew(job);
   } else {                                             // the players' year, then the contracts that have run out, the assistant's choices ready
-    clubYearEnd(job); clubWorksEnd(job); clubEventsOver(job); clubHistPaper(job); hcIvOver(job, press); clubContractsOpen(job);
+    clubYearEnd(job); clubWorksEnd(job); clubEventsOver(job); clubHistPaper(job); hcIvOver(job, press); clubContractsOpen(job); clubWindowOpens(job);
     if (typeof clubCallCheck === 'function') clubCallCheck(job, out);   // the Call, at 100 (src/club-call.js)
   }
   hcLast = null;
@@ -29365,7 +30018,7 @@ function clubSackOffers(job) {
 function clubTake(id) {
   const job = clubJob;
   if (practice || !job || job.stage !== 'sacked' || !(job.offers || []).includes(id)) return false;
-  job.id = id; job.offers = null; job.from = job.year; job.hist = clubHistNew(); delete job.ask; delete job.pairs; delete job.arm; if (job.talk) { job.talk.v = 0; job.talk.run = 0; }   // the new club's own history, and no question or partnership of the last one's
+  job.id = id; job.offers = null; job.from = job.year; job.hist = clubHistNew(); clubOthersTake(job); delete job.ask; delete job.pairs; delete job.arm; if (job.talk) { job.talk.v = 0; job.talk.run = 0; }   // the new club's own history, and no question or partnership of the last one's
   job.board = { target:null, strikes:0, since:0 };
   clubSquadNew(job);
   clubMoneyNew(job);                                   // the new club's own money
@@ -29412,6 +30065,7 @@ function clubNewSeason() {                             // Start Season N on the 
   clubContractsDone(job);                              // renewed, or gone
   clubHist(job).left = null;                           // the paper tells who left in the season or retired at its end, never last summer's
   const was = clubWorksDid(job).staff, now = job.staff; delete job.works;   // the summer's staff and building done (Club 6)
+  clubMovesSummer(job);                                // the other clubs' transfers (src/club-moves.js)
   clubMarketShut(job);                                 // the summer's signings and sales on the other clubs' strength (Club 5)
   clubSeasonOpen(job); job.offered = false; clubWorksSeason(job, was, now);
   if (both) hcNewYearOwn();
@@ -29434,7 +30088,7 @@ const clubStar3 = m => !!m && !m.caps && m.age < HC.peak && (clubScoutSure(m) ? 
 /* ---------- Skip Ahead ---------- */
 function clubSkipClean(k) {
   const K = k && typeof k === 'object' && !Array.isArray(k) ? k : {}, S = K.stops && typeof K.stops === 'object' ? K.stops : {};
-  return { to:CLUB_SKIP_TO.includes(K.to) ? K.to : 'auto', stops:Object.fromEntries(Object.keys(CLUB_STOPS).map(id => [id, S[id] !== false])), ...(hcIntOf(K.mid, 1, 9999) != null ? { mid:K.mid } : null) };   // mid: the season whose halfway window you have been told of (clubMidTold)
+  return { to:CLUB_SKIP_TO.includes(K.to) ? K.to : 'auto', stops:Object.fromEntries(Object.keys(CLUB_STOPS).map(id => [id, S[id] !== false])), ...(hcIntOf(K.mid, 1, 9999) != null ? { mid:K.mid } : null), ...(hcIntOf(K.big, 1, 999999) != null ? { big:K.big } : null) };   // mid: the season whose halfway window you have been told of (clubMidTold); big: the last big game stopped for (clubBigTold, src/club-news.js)
 }
 /* Skip Ahead's switches as its screen shows them: the club's, and with both jobs the nation's own three as its job keeps them. */
 function clubSkipStops(job) {
@@ -29471,14 +30125,14 @@ function clubMidTold(job) {                            // true where that is new
   return true;
 }
 /* Skip Ahead at a club: Instant in bulk to `to` (CLUB_SKIP_TO), the assistant picking every seven (Pick For Me) and running every close
-   season; 'auto' plays on to whatever needs you first and leaves it to you: a dilemma before a game (ask), the halfway transfer window, once
+   season; 'auto' plays on to whatever needs you first and leaves it to you: a dilemma before a game (ask), a big game, once each (big: clubBigGame, src/club-news.js; asked again it plays it and goes on), the halfway transfer window, once
    (window: clubMidCalls), the nation's Squad Day or a window's last screen with both jobs, or the season's end; stopping at the Full Game's
    refusal, the board's warning and the sack, and at each stop switched on (with both jobs the nation's own three as well, CLUB_NAT_STOPS, by the
    rules of its own skip). It never buys, sells, answers a bid or builds, so skipping keeps a club going and never improves it: only a squad under
    14 is made up, with the cheapest free agents
    (signed: their names; clubMarketKeep, src/club-market.js). Saves once a season and at the end. The
    summary, or null when it cannot start (a game under way, practice, no job, a bad `to`):
-   { to, from:{ year }, at:{ year, stage }, stop, stops:[{ id, line }], tests, w, d, l, seasons:[{ year, league, place, n, w, d, l, up, down, champion, met }],
+   { to, from:{ year }, at:{ year, stage }, stop, stops:[{ id, line, big (a big game's: { round, opp, why }) }], tests, w, d, l, seasons:[{ year, league, place, n, w, d, l, up, down, champion, met }],
      trophies:[{ kind, year, nat }] (nat: the nation's, with both jobs; year is always the season), debuts:[names], retired:[{ s, age, caps, pos }], risers:[{ s, pos, from, to }], ms } */
 function clubSkip(to, stops) { const run = clubSkipRun(to, stops); let r = run.next(); while (!r.done) r = run.next(true); return r.value; }   // all of it at once
 /* The same, a game at a time: each result handed over as it goes into the book (its card, hcLast's shape), and on from there when asked; false ends it, with
@@ -29554,6 +30208,7 @@ function* clubSkipRun(to, stops) {
       if (job.stage === 'tests') {
         if (!clubOpen()) { stopAt('locked'); break; }
         if (to === 'auto' && clubAskNow(job)) { stopAt('ask'); break; }
+        const big = to === 'auto' ? clubBigCalls(job) : null; if (big) { clubBigTold(job); stopAt('big', pressSide(big.side.name)); out.stops[out.stops.length - 1].big = { round:big.round, opp:big.opp, why:big.why }; break; }
         clubAskSeat(job); const card = hcSim();
         job.sheet = null; delete job.away;             // Pick For Me picks every seven a skip plays after its first, as the nation's (hcSkip): a seven of your own carries only game by game
         if (!card) { stopAt('locked'); break; }
@@ -29666,6 +30321,7 @@ function cleanClub(c) {
     clubHistClean(job, c);                             // the records, the Hall of Fame and the paper (src/club-history.js)
     clubPairClean(job, c);                             // the partnerships (src/club-pairs.js)
     clubMoodClean(job, c.pool);                        // how each player feels (src/club-mood.js)
+    clubOthersClean(job, c);                           // the other clubs' players and moves, the shortlist, the rival (src/club-scout.js)
     clubAskClean(job, c); clubArmClean(job, c);                              // the dilemmas (src/club-ask.js)
     clubMoneyClean(job, c, c.pool);                    // the money and each player's contract (Club 4; a save from before it: a new club's)
     if (stage === 'tests' || stage === 'done') {
@@ -57069,6 +57725,8 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     releaseCost:clubReleaseCost, releaseSaves:clubReleaseSaves, leaving:clubLeaving, moneyBase:clubMoneyBase, over:clubOver, releaseWhy:clubReleaseWhy, release:clubRelease, moneyClean:clubMoneyClean, red:clubRed, endFunds:clubMoneyEndFunds, yourGames:clubYourGames, MONEY_TARGET:CLUB_MONEY_TARGET,
     T:CLUBT, GROUPS:CLUB_GROUPS, market:clubMarket, marketWhy:clubMarketWhy, marketLists:clubMarketLists, marketFree:clubMarketFree, marketRivals:clubMarketRivals, marketFind:clubMarketFind, marketMan:clubMarketMan, marketKeep:clubMarketKeep, marketShut:clubMarketShut, marketClean:clubMarketClean, window:clubWindow, midAt:clubMidAt, midRounds:clubMidRounds, signings:clubSignings, endGuess:clubEndGuess, wageNow:clubWageNow, hired:clubHired, site:clubSite, scoutYear:clubScoutYear, S:CLUBSP, SLOTS:CLUB_SLOTS, sponsorOffers:clubSponsorOffers, haggle:clubHaggle, dealSign:clubSponsorSign, sponsorOf:clubSponsorOf, sponsorsWhy:clubSponsorsWhy, E:CLUBE, IDEAS:CLUB_IDEAS, FUNDS:CLUB_FUNDS, ideaPick:clubIdeaPick, ideaOn:clubIdeaOn, ideaRest:clubIdeaRest, ideaMood:clubIdeaMood, fundGo:clubFundGo, fundWait:clubFundWait, fundRange:clubFundRange, eventsWhy:clubEventsWhy, ideaTap:evIdeaTap, fundTap:evFundTap, eventMoney:clubEventMoney, homesPlayed:clubHomesPlayed, sponsorsOpen:clubSponsorsOpen, sponsorsTab:spTab, sponsorsAsk:spAsk, sponsorsGo:spGo, sponsorsPick:id => { spPick = id; spArmed = false; renderClubSponsors(); }, sponsorSure:clubSponsorSure, sponsorBase:clubSponsorBase, sponsorGuess:clubSponsorGuess, sponsorEnd:clubSponsorEnd, marketShown:clubMarketShown,
     signWhy:clubSignWhy, firstFree:clubFirstFree, redAhead:clubRedAhead, sign:clubSign, bids:clubBids, bidFor:clubBidFor, bidWhy:clubBidWhy, bidAccept:clubBidAccept, bidDecline:clubBidDecline, fee:clubFee, staying:clubStaying, couldStay:clubCouldStay, normRating:clubNormRating, shareOf:clubShareOf,   // the market (src/club-market.js; Club 5)
+    X:CLUBX, V:CLUBV, N:CLUBN, WHERE:CLUB_WHERE, AGES:CLUB_AGES, LANDS:CLUB_LANDS, NEWS_KIND:CLUB_NEWS_KIND, search:clubSearch, places:clubPlaces, landName:clubLandName, shortlist:clubShort, shortAdd:clubShortAdd, shortDrop:clubShortDrop, shortOf:clubShortOf, manFind:clubManFind, manOf:clubManOf, manAt:clubAt, whereIs:clubWhereIs, manDeal:clubManDeal, listing:clubListing, keysAt:clubKeysAt, codeOk:id => CLUB_CODE.test(id), othersClean:clubOthersClean, scoutOn:clubScoutOn,   // who is out there, and the shortlist (src/club-scout.js)
+    bidAsk:clubBidAsk, bidList:clubBidList, bidMost:clubBidMost, wantDraw:clubWantDraw, movesMake:clubMovesMake, news:clubNews, newsRead:clubNewsRead, newsTop:clubNewsTop, rivalOf:clubRivalOf, rival:clubRival, bigGame:clubBigGame, bigCalls:clubBigCalls, bigTold:clubBigTold, derbyMood:clubDerbyMood, derbyCrowd:clubDerbyCrowd,   // the other clubs' moves, the bids, the news, the rival and the big games (src/club-moves.js, src/club-news.js)
     marketOpen:clubMarketOpen, marketTab:mkTab, marketPick:mkPickTap, marketSign:mkGo, marketState:() => ({ tab:mkView, group:mkGroup, pick:mkPick, armed:mkArmed, said:mkSaid }),   // its screen (src/ui-club-market.js)
     HALL, hist:clubHist, histLeft:clubHistLeft, histOpen:clubHistOpen, histTab:clubHistTab, paperOpen:clubPaperOpen, paperPhoto:clubPaperPhoto, paperGo:clubPaperGo,   // the club's history (src/club-history.js, src/ui-club-history.js)
     W:CLUBW, STAFF:CLUB_STAFF, GROUND:CLUB_GROUND, works:clubWorks, worksWhy:clubWorksWhy, worksNew:clubWorksNew, worksRed:clubWorksRed, staffMove:clubStaffMove, staffWhy:clubStaffWhy, staffPay:clubStaffPay, build:clubBuild, buildWhy:clubBuildWhy, buildPrice:clubBuildPrice, groundNew:clubGroundNew,
