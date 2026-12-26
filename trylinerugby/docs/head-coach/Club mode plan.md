@@ -850,6 +850,26 @@ Each item below is one pull request. I merge each one only after its checks are 
 - A shape counts half from the next phase and in full once the ball has changed hands. With no limit on changes, Attack with the ball and Defence without it would otherwise win 17 more in 100.
 - Save: `job.tac`, only once set; `live.w.tac` (those it kicked off with) and `live.w.lv` (`{ e, h, tac }`). A log of plans from before still plays exactly as it did.
 
+### Interviews after a match (26 Dec 2026)
+- The owner: "post match interview can help with team performance / reputation - every so often with questions to the media... the current interview button shows Q&A but with no real point to it". For a club and a nation, Juniors too; never Kids or Minis. The rules and the words are `src/coach-interview.js`; the pop-up over the result, `src/ui-coach-interview.js`.
+- **When.** About one in four of the results you take yourself (Play, Watch, Instant): 3 to 6 results after the last one, from the job's seed, the year and a count, so a reload says the same. Where that result has a team talk, was finished without you, or brings back something you said, it waits for the next. Never Skip Ahead's, never a Test week's club game, never a job's first game (a new club after the sack too), never two running of either job, and never with no game to follow.
+- **Who and what.** Four outlets, two faces each, who take turns: television (going up, a title, the drop, the national job), the paper (the club, its money, its crowds, its board), a blogger (players, selection, style), a podcaster (people). 35 questions at a club and 16 with a nation, each with when it fits and who it is about, by the save alone. One about what has just happened comes before one for any day. None twice in a season; in other words the next time.
+- **The answers.** Three, each doing something different, and none as good as another at everything as things stand (`hcIvReal`). No Comment does nothing.
+
+  | It does | How much | Where it goes |
+  |---|---|---|
+  | Morale up or down | A dilemma's (0.25), for the next game | `hcMoodNow`, inside the limit every mood shares |
+  | Reputation up or down | 2 of the points its five levels are counted in (`CLUBW.rep`: a level is about 16), never more than 8 either way in all; Union Watch the same, never past what the league holds | `clubRep`, `hcIvRep` |
+  | A bigger next crowd | A tenth more, once, at the next home game (full money only) | `clubIdeaCrowd`, as a match-day idea. No room: Reputation, and the chip says so |
+  | A player's mood | As a dilemma, by character. With a nation, a step of form | `clubAskFeel` |
+  | A promised start | The next game, kept or broken as a dilemma's promise is | `clubAskGame` |
+  | Win next, no win next | Any of the first two (a player's form with a nation), by the job's next game, whoever plays it | `hcIvGame` |
+
+- **It comes back** with that result, in one line on its card: "You said a win would pick the music. You won: Reputation Up." On the Test's card for a Test week's club game, on the summary after Next Game, and kept with the card of a match left. One bold answer at a time.
+- **It helps, it does not decide.** 60 clubs, three seasons, always the same answer: at most 0.17 of a place and 0.32 W a season from saying nothing (three seeds). As a season ends, half of what was said for the club's name is left. Union Watch's points for the season and the Call are worked out without it (`hcIvUwOut`, `hcIvOver`), so no interview brings the Call or keeps it away.
+- Save: `iv` on the job, `{ n, due, log, now, bet, mood, crowd, rep, uw }`, each only when there is something in it, gone when there is nothing; about 300 characters at most. While a question is up its result's card is kept beside it (`leftCard`), so a page loaded again asks the same one. A save from before opens as it was, and an old job may be asked after its first match.
+- Check: `node tools/coach-interview.mjs` (`LIST=1` prints every question and its answers).
+
 ### Key paths
 - Repo (read only for this plan): /Users/gordon/Claude Files/games-hc2/trylinerugby
 - iPhone rewrite and its check: /Users/gordon/Claude Files/games-hc2/app/scripts/standalone.mjs and check-standalone.mjs

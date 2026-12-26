@@ -219,8 +219,8 @@ function clubAskLater(job, id, who) {
   A.had = [...had, key]; A.wait = [...(A.wait || []), { id, who }].slice(-CLUBQ.more);
 }
 /* A game recorded (hcRecord, after clubMoodGame): the promises it keeps or breaks, and the armband. xi: the ids by shirt; c the captain's; out: who went
-   to Wants Out in it. The news it makes: [line, player]. */
-function clubAskGame(job, f, xi, c, out = []) {
+   to Wants Out in it. The news it makes: [line, player]. broke: those whose promise was broken in it are added, by id (hcIvGame, src/coach-interview.js). */
+function clubAskGame(job, f, xi, c, out = [], broke = []) {
   const news = [], A = job.ask && job.ask.y === job.year ? job.ask : null, next = clubAskAhead(job, f.round + 1);
   if (A && A.wait) { A.wait = A.wait.filter(w => !(w.id === 'broken' && xi.includes(w.who))); if (!A.wait.length) delete A.wait; }   // started since: put right, so never asked about
   if (!clubMoodOn(job)) {                              // Kids switched on for a while: a start there keeps a promise, and one due there waits for the next game
@@ -233,6 +233,7 @@ function clubAskGame(job, f, xi, c, out = []) {
       if (f.round < o.by) return true;
       if ((m.knock || !(job.squad || []).includes(m.id)) && next.length) { o.by = next[0]; return true; }   // could not play: the next one
       if (m.knock || !(job.squad || []).includes(m.id)) return false;
+      broke.push(m.id);
       const low = clubMoodLow(job, m), v = m.md | 0; clubAskTold(job, m, o.n > 1 ? -3 : -2);
       if (o.n < 2) clubMoodSet(m, Math.max(m.md | 0, Math.min(v, CLUBF.out + 1)), m.lo | 0);   // the first one broken is the warning
       if (!low || o.n > 1) news.push([clubMoodOut(job, m) ? CLUB_NEWS.out : CLUB_NEWS.owed, m]);

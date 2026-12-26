@@ -26,7 +26,8 @@
    - The price is the plan's, and never under CLUBW.least of the level's W, so nothing pays for itself inside a season at a rich club.
      Upkeep is CLUBM.upkeep W and CLUBW.keep (5%) a season of what you have paid to build.
    - Reputation (clubRep; the owner, 24 Dec 2026: "Better facilities add to the team reputation and make signings easier"): 1 to 5, from every step you
-     have built and the leagues won at this club. Players ask less to sign (CLUBW.ask), those from the division above less of the extra they want to drop
+     have built and the leagues won at this club, and a little from what you say in interviews (the owner, 26 Dec 2026; hcIvRep, src/coach-interview.js: only after
+     a game, and halved as the season ends, so a window's lists stay as they opened). Players ask less to sign (CLUBW.ask), those from the division above less of the extra they want to drop
      a level (CLUBW.drop), and the best free agents are a little better (CLUBW.free). As the window opened: what is built after it counts from the next, so
      the lists and prices never move under you. Fees, renewals and what you sell for are untouched: no buying cheap to sell dear.
    - Money never wins a match, but for the ticket price's part in the squad's mood (clubTixMood). The rest reaches the pitch by who is fit, how fast players grow and who can be paid.
@@ -114,7 +115,7 @@ function clubScoutYear(job) { const [n, ...at] = job.scn || [0]; return !clubBoo
 function clubRep(job, now = false) {
   if (!clubBooks(job) || !job.ground) return 1;
   const g = job.ground, late = !now && job.works && job.works.season === job.year ? job.works.built.length : 0, steps = Math.max(0, g.cap - g.had) + g.pitch + g.train + g.med - 3 - late;
-  const won = (job.trophies || []).filter(t => t.kind === 'league' && t.year >= (job.from || 1)).length, R = CLUBW.rep, pts = R.base + R.step*steps + R.won*Math.min(R.most, won);
+  const won = (job.trophies || []).filter(t => t.kind === 'league' && t.year >= (job.from || 1)).length, R = CLUBW.rep, pts = R.base + R.step*steps + R.won*Math.min(R.most, won) + ((job.iv && job.iv.rep) | 0);   // iv: what you have said after matches (hcIvRep, src/coach-interview.js)
   return R.at.filter(p => pts >= p).length;
 }
 /* Is a player of yours known for certain: his stars are his potential's, no guess (hkPotOf, src/ui-coach.js). */
