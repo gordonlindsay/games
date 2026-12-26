@@ -120,6 +120,7 @@
   "career-life.js",
   "squad-face.js",
   "ui-coach.js",
+  "ui-coach-tactics.js",
   "ui-coach-talk.js",
   "ui-coach-watch.js",
   "ui-club.js",

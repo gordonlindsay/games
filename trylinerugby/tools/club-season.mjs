@@ -406,9 +406,9 @@ await (async () => {
       await step('mg-club', 's-club-new');
       await step('cw-go', 's-club');
       const job0 = await page.evaluate(() => { const j = window.__tryline.club.job; return j && { id:j.id, year:j.year, round:j.round }; });
-      for (let g = 0; g < 2; g++) { await step('cb-play', 's-coach-sheet'); await step('hz-sim', 's-coach-result'); await step('hr-go', 's-club'); }
+      for (let g = 0; g < 2; g++) { await step('cb-play', 's-coach-sheet'); await step('hz-sim', 's-coach-sheet'); await step('hz-kick', 's-coach-result'); await step('hr-go', 's-club'); }
       // and the third watched: the pitch from above, then Finish Now
-      await step('cb-play', 's-coach-sheet'); await step('hz-watch', 's-coach-watch'); await wait(1500);
+      await step('cb-play', 's-coach-sheet'); await step('hz-watch', 's-coach-sheet'); await step('hz-kick', 's-coach-watch'); await wait(1500);
       if (process.env.SHOTS) await page.screenshot({ path:`${process.env.SHOTS}/club-watch-${kind}.png` });
       const dots = await page.evaluate(() => { const W = window.__tryline.coach.watchState(), j = window.__tryline.club.job; return !!W && !!j.live && W.me.name === window.__tryline.club.side(j).name; });
       await step('hw-finish', 's-coach-result'); await step('hr-go', 's-club');
@@ -523,7 +523,7 @@ await (async () => {
       await page.evaluate(() => { window.__tryline.store.setTier('free'); window.__tryline.debug.goHome(); });
       await tap(page, 'b-manage'); await tap(page, 'mg-club'); await tap(page, 'cw-go');
       const after = [];
-      for (let g = 0; g < 6; g++) { await tap(page, 'cb-play'); await tap(page, 'hz-sim'); await tap(page, 'hr-go'); after.push(await shown(page)); }
+      for (let g = 0; g < 6; g++) { await tap(page, 'cb-play'); await tap(page, 'hz-sim'); await tap(page, 'hz-kick'); await tap(page, 'hr-go'); after.push(await shown(page)); }
       const card = after[5], cardBack = await page.evaluate(() => document.getElementById('st-back').textContent);
       ok(after.slice(0, 5).every(a => a === 's-club') && card === 's-manage,m-store', `free tier: games 1 to 5 back to the hub, the sixth's Next the Unlock card over Manage (${card}, "${cardBack}")`);
       const ways = [];

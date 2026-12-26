@@ -121,3 +121,14 @@ Later on 24 December 2026, the rest of the mechanics borrowed from other managem
 - **Club dilemmas:** build all eight. Six a season for adults and Juniors; three for Kids, with no money and only good results. New drawings in Career's style.
 - **Partnerships:** clubs only, not the national side.
 - **Merging:** each one is merged once every GitHub check is green, and the real screenshots are sent.
+
+## Answers of 26 December 2026
+
+- **Tactics:** "Formation should allow basic tactics ie attack, neutral, defence. Push via a certain area - left right central flanks. Pass v kick v run." They replace the four plans and the limit of two changes a half.
+- **When they change:** at any time in a match being watched, from the next phase, with no limit.
+- **Where they count:** Watch and Instant first. Matches you Play come later.
+- **Formation:** Shape, Push and Style beside the pitch, the pitch redrawn to match. Chosen from two wireframes; the other had the push on the pitch alone.
+- **Sliders:** "Look at alternative UI approaches for the right hand side selections. Sliders?" Shown four, he chose a knob on a line for each of the three, the usual game in the middle, and Both Flanks a small button by Push. The others were the way in's own slider three times, the push on the pitch, and a choice changed from either side.
+- **Width:** "Have consistent width - use the bottom screenshot as the standard." The team page has the watched match's columns, margins and buttons at the top.
+- **The way in:** one slider, Play, Watch, Instant, on Watch until moved, then his last choice, and Kick Off.
+- **Players and Formation:** a toggle over the pitch. The bench is shorter to make room.

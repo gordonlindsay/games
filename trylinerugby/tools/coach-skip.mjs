@@ -291,7 +291,7 @@ let eight = null, eightJob = null;
   ok(canon(H.get().skip) === canon({ to:'test', stops:{ world:false, star:true, captain:false, target:true, youth:false } }), 'Skip Ahead\'s choices are the job\'s, kept in the save');
   const old = JSON.parse(JSON.stringify(H.get())); delete old.skip; delete old.layer; delete old.live;
   const c = H.clean(old);
-  ok(c && canon(c.skip) === canon({ to:'window', stops:{ world:true, star:true, captain:true, target:true, youth:true } }) && c.layer === 'play' && c.live === null, 'a job saved before Stage 2: End of Window, every stop on, Play, nothing under way');
+  ok(c && canon(c.skip) === canon({ to:'window', stops:{ world:true, star:true, captain:true, target:true, youth:true } }) && c.layer === 'watch' && c.live === null, 'a job saved before Stage 2: End of Window, every stop on, Watch, nothing under way');
   ok(H.clean({ ...old, skip:{ to:'forever', stops:{ world:'no', star:false } } }).skip.to === 'window' && H.clean({ ...old, skip:{ to:3, stops:{ star:false } } }).skip.stops.star === false, 'a broken choice put right, a stop switched off kept off');
   H.end();
 }
