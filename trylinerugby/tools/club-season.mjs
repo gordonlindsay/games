@@ -190,6 +190,11 @@ let saveBytes = 0;
   const w = j.history.map(h => h.i + (h.move > 0 ? '+' : h.move < 0 ? '-' : '') + '@' + h.place).join(' ');
   console.log('the ten seasons (level, up or down, place): ' + w);
   ok(C.skip(9, OFF) === null && C.skip('nope', OFF) === null, 'a bad target skips nothing');
+  // one game skipped (Next Game) says who it was against and the score, never "1 Game 1-0-0" alone (the owner's test, 25 Dec 2026)
+  { const k = fresh({ seed:31, id:bottomOffer('ENG', 31, 'SUR') }), ways = new Set(); C.mode = true; C.Q.n = C.Q.kids = 0; let bad = '';
+    for (let q = 0; q < 14 && k.stage === 'tests'; q++) { const o = C.skip('game', OFF); if (!o || o.tests !== 1 || o.seasons.length) break; H.skippedShow(o); const t = document.getElementById('hg-body').innerHTML.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '), m = t.match(/v \S.*? (Won|Lost|Drawn) (\d+) \u2013 (\d+)/);
+      if (!m || m[1] !== (o.w ? 'Won' : o.l ? 'Lost' : 'Drawn') || (m[1] === 'Won') !== (+m[2] > +m[3])) bad = t.slice(0, 90); else ways.add(m[1]); }
+    ok(!bad && ways.size > 1, `one game skipped: who against and the score, yours first (${[...ways].join(', ')})${bad ? ': ' + bad : ''}`); }
   // N Seasons plays N, from wherever it starts (the review of Club 2: 1 played 2 and 5 played 6), and stops at the next season's first round
   const counts = [];
   for (const to of [1, 2, 5]) for (const at of ['new', 'mid', 'end', 'close']) {
