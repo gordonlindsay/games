@@ -574,8 +574,9 @@ const away = { weeks:0, wrong:[], back:0, up:0, notes:0 };
     ok(m && last <= +m[1] && +m[1] < next && C.next().job === 'nation' && /Round 1 of 5|Round 1 v /.test(then) && !/After Round/.test(then), `the nation's card says after which round (${m && m[0]}), and Round 1 when it is next, between the club's Round ${last} and Round ${next}`);
   }
   { const q = both(168, { cat:'women' }); C.hubOpen(); const t = $('cb-card').innerHTML.replace(/<[^>]+>/g, '|'), m = t.match(/\|v ([^|·]+) · After Round/); ok(q.cat === 'women' && m && !/Women/.test(m[1]) && /Round 1 v (?![^|]*Women)/.test(t), `a women's side: who is next is said the same way on both cards (${m && m[1]})`); }
-  // where Back goes, what Continue brings, which job Start Fresh ends
-  const b = both(162); C.hubOpen(); ok($('cb-reset').textContent === 'Start Fresh: Club', 'the hub of both says which job Start Fresh ends');
+  // where Back goes, what Continue brings, which job Start Fresh ends: it is on Manage, under each job's own card, and on neither hub (the owner, 26 Dec 2026)
+  const b = both(162); { const page = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8'), part = id => (page.match(new RegExp(`<section class="screen" id="${id}"[\\s\\S]*?</section>`)) || [''])[0]; ok(['s-club', 's-coach', 's-hub', 's-cup'].every(id => part(id).length > 200 && !/Start Fresh|btn warn/.test(part(id))) && /id="cb-reset" aria-describedby="mg-club"[\s\S]*id="hk-reset" aria-describedby="mg-nation"/.test(part('s-manage')), 'no page you play from has a Start Fresh; Manage has one under each job'); }
+  C.hubOpen();
   $('cb-jnat').click(); ok(up('s-coach'), 'the nation\'s hub from its card');
   for (const [go, scr, back] of [['hk-squad', 's-coach-squad', 'hq-back'], ['hk-table', 's-coach-table', 'hkt-back'], ['hk-skip', 's-coach-skip', 'hf-back']]) { $(go).click(); const there = up(scr); $(back).click(); ok(there && up('s-coach') && C.jobOf() === H.get(), `Back from ${scr} is the nation's hub`); }
   $('hk-back').click(); ok(up('s-club') && C.jobOf() === b, 'and Back from that is the hub of both');
@@ -583,12 +584,15 @@ const away = { weeks:0, wrong:[], back:0, up:0, notes:0 };
   ok(until(() => b.stage === 'done' && C.next().job === 'club'), 'the club\'s season over'); C.hubOpen();
   ok(up('s-club-end') && /Squad Day/.test($('cv-go').innerHTML) && !/Close Season/.test($('cv-go').innerHTML), 'its Continue says Squad Day, the nation\'s summer coming first');
   C.onGo(); ok(up('s-club-paper'), 'the season\'s paper first'); C.paperGo(); ok(up('s-club') && $('cb-title').textContent === 'Squad Day', 'and that is what comes');
-  { // Start Fresh from the nation's own hub: back at Manage, where the club still is, as the club's goes (played through, 26 Dec 2026: it went to the home screen)
-    const q = both(167); C.hubOpen(); $('cb-jnat').click(); $('hk-reset').click(); const armed = !!H.get(); $('hk-reset').click();
-    ok(armed && !H.get() && C.job === q && up('s-manage') && /Pick a nation/.test($('mg-nation').innerHTML), 'the nation started fresh: Manage, with the club still there');
+  { // Start Fresh on Manage with both: each under its own card, one armed at a time, and it ends its own job alone
+    const q = both(167); C.hubOpen(); $('cb-back').click(); ok(up('s-manage') && !$('cb-reset').hidden && !$('hk-reset').hidden, 'Manage with both jobs: a Start Fresh under each');
+    $('cb-reset').click(); const first = $('cb-reset').textContent; $('hk-reset').click();
+    ok(first === 'Tap Again to Start Fresh' && $('cb-reset').textContent === 'Start Fresh' && $('hk-reset').textContent === 'Tap Again to Start Fresh' && C.job === q && !!H.get(), 'one tapped, then the other: the first is as it was, and both jobs are still there');
+    $('hk-reset').click(); ok(!H.get() && C.job === q && up('s-manage') && /Pick a nation/.test($('mg-nation').innerHTML) && $('hk-reset').hidden && !$('cb-reset').hidden, 'the nation started fresh: Manage, with the club still there, and Start Fresh under the club alone');
+    $('cb-reset').click(); C.manageOpen('club'); ok($('cb-reset').textContent === 'Start Fresh', 'left armed and opened again, it asks again'); $('cb-reset').click(); $('cb-reset').click(); ok(!C.job && up('s-manage') && $('cb-reset').hidden && $('hk-reset').hidden, 'the club started fresh: neither job, and no Start Fresh');
   }
   const alone = fresh({ seed:163, id:bottomOffer('ENG', 163, 'SUR') }); while (alone.stage === 'tests') H.sim(); C.hubOpen();
-  ok(/Close Season/.test($('cv-go').innerHTML), 'a club alone: Close Season, as before'); C.advance(); C.newSeason(); C.hubOpen(); ok($('cb-reset').textContent === 'Start Fresh', 'and Start Fresh');
+  ok(/Close Season/.test($('cv-go').innerHTML), 'a club alone: Close Season, as before'); C.advance(); C.newSeason(); C.hubOpen(); $('cb-back').click(); ok(!$('cb-reset').hidden && $('hk-reset').hidden, 'and on Manage, Start Fresh under the club alone');
   // damaged saves
   const d = both(164); while (!C.nationDue()) H.sim(); X.save(); const good = memory['tryline.v1'], read = f => { const s = JSON.parse(good); f(s); C.job = null; H.set(null); X.restore(s); };
   read(() => {}); ok(C.linked() && canon(C.job) === canon(d) && H.get().base === 3, 'a sound save of both is left as it was');
@@ -820,7 +824,7 @@ await (async () => {
       for (let s = 1; s <= 2; s++) { while (j.stage === 'tests') H.sim(); if (s === 2) j.uw = 100; C.advance(); if (s === 1) C.newSeason(); } C.paperGo(); });
     ok(await on() === 's-club-call' && await tap('#cc-back') === 's-manage' && await tap('#mg-nation') === 's-coach-new' && await tap('#hk-go') === 's-coach', at + 'the Call left waiting, a nation started from Manage');
     ok(await tap('#hk-back') === 's-manage' && await tap('#mg-club') === 's-coach-close', at + 'Coach a Club: the close season, not the Call again');
-    await page.evaluate(() => { const T = window.__tryline, C = T.club, H = T.coach; H.end(); C.callTake(); C.newSeason(); C.hubOpen(); }); await look('hub, Start Fresh: Club');
+    await page.evaluate(() => { const T = window.__tryline, C = T.club, H = T.coach; H.end(); C.callTake(); C.newSeason(); C.hubOpen(); }); await look('the hub of both');
     ok(await tap('#cb-jnat') === 's-coach' && await tap('#hk-squad') === 's-coach-squad' && await tap('#hq-back') === 's-coach' && await tap('#hk-table') === 's-coach-table' && await tap('#hkt-back') === 's-coach' && await tap('#hk-back') === 's-club', at + 'Back from the nation\'s squad and table is the nation\'s hub, then the hub of both');
     await page.evaluate(() => { const T = window.__tryline, C = T.club, H = T.coach; for (let g = 0; g < 200 && C.job.stage !== 'done'; g++) { const h = H.get(); if (C.next().job === 'nation') { C.mode = false; if (h.stage === 'squad') H.announce(H.squadPick(h)); else if (h.stage === 'tests') H.sim(); else H.advance(); } else { C.mode = true; H.sim(); } } C.hubOpen(); });
     ok(await on() === 's-club-end' && /Squad Day/i.test(await page.locator('#cv-go').textContent()) && await tap('#cv-go') === 's-club-paper' && await tap('#cp-go') === 's-club' && /Squad Day/i.test(await page.locator('#cb-title').textContent()), at + 'the season\'s end: Continue says Squad Day, and brings it after the paper');
@@ -837,10 +841,10 @@ await (async () => {
       await tap('#hf-back');
     }
     await tongue('en');
-    // Start Fresh: Club with a Test week under way, the nation from Manage between the clubs, and the next club joined to it
+    // the club started fresh from Manage with a Test week under way, the nation from Manage between the clubs, and the next club joined to it
     await page.evaluate(() => { const T = window.__tryline, C = T.club, H = T.coach; C.skip('season', { move:false, star:false, youth:false, deal:false, market:false, world:false, captain:false, target:false }); if (C.job.stage === 'sacked') C.take(C.job.offers[0]); if (C.job.stage === 'close' && H.get().stage === 'close') C.newSeason(); while (!(C.next().job === 'nation' && H.get().stage === 'tests')) { if (C.next().job === 'nation') { C.mode = false; H.announce(H.squadPick(H.get())); } else { C.mode = true; H.sim(); } } C.mode = false; H.sim(); C.hubOpen(); });
     const nat0 = await page.evaluate(() => JSON.stringify(window.__tryline.coach.get()));
-    ok(await tap('#cb-reset') === 's-club' && await tap('#cb-reset') === 's-manage' && await page.evaluate(() => !window.__tryline.club.job && JSON.stringify(window.__tryline.coach.get())) === nat0, at + 'Start Fresh: Club, twice: Manage, the nation as it was');
+    ok(await tap('#cb-back') === 's-manage' && await tap('#cb-reset') === 's-manage' && await page.evaluate(() => !!window.__tryline.club.job) && await tap('#cb-reset') === 's-manage' && await page.evaluate(() => !window.__tryline.club.job && JSON.stringify(window.__tryline.coach.get())) === nat0, at + 'Start Fresh under the club on Manage, twice: the club gone, the nation as it was');
     ok(await tap('#mg-nation') === 's-coach' && /Pick Team/i.test(await page.locator('#hk-play').textContent()) && await tap('#hk-back') === 's-manage', at + 'the nation from Manage, its next Test ready to play');
     ok(await tap('#mg-club') === 's-club-new' && await tap('#cw-go') === 's-club' && await page.locator('.cb-job').count() === 2 && /Pick Team/i.test(await page.locator('#cb-play').textContent()) && await page.evaluate(() => { const T = window.__tryline; return T.club.linked() && T.club.next().job === 'nation' && T.club.job.year === T.club.seasonOf(T.coach.get()) + 1; }), at + 'the next club taken: the hub of both, the nation\'s Test next'); await look('hub, the next club waiting');
     if (process.env.SHOTS) await page.screenshot({ path:`${process.env.SHOTS}/next-club-${w}x${h}.png` });

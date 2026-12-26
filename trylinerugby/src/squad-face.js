@@ -13,8 +13,9 @@
      part of each cell to show (shares of the cell, about square), and for men and for women the cells of each skin tone in LOOK_SKIN's order,
      the lightest first, any number of each (cell 0 is the top left, counted along the rows). Its hair and shirts are the same colour keys:
      magenta hair, a blue shirt with cyan piping. */
-const SQUAD_SHEET = { src:'assets/press-players.jpg', cols:4, rows:3, crop:{ x:0.25, y:0, w:0.65, h:0.98 },
-  men:[[0], [1], [4], [5], [8], [9]], women:[[2], [3], [6], [7], [10], [11]] };
+const SQUAD_SHEET = { src:'assets/squad-faces.jpg', cols:8, rows:6, crop:{ x:1/6, y:0, w:2/3, h:1 },   // tools/squad-sheet.py cuts it: 48 people made up for the game, nobody real
+  men:[[0, 1, 2, 3], [8, 9, 10, 11, 17], [16, 18, 19], [24, 25, 26, 27], [32, 33, 34, 35], [40, 41, 42, 43]],
+  women:[[4, 5, 6, 7], [12, 13, 14, 15], [20, 21, 22, 23], [28, 29, 30, 31], [36, 37, 38, 39], [44, 45, 46, 47]], pitch:true };   // pitch: the photos on the pitch's seven too, not the list alone
 const SQUAD_HAIR = [[0, 2, 4, 1, 5, 3], [1, 3, 0, 2, 5, 4], [0, 2, 1, 3], [0, 1, 2], [0, 1], [0, 1]];   // the hair each tone is dealt, by LOOK_HAIR
 const SQUAD_FACE_PX = 112;                              // a photo's side in the cache: sharp at 56px on a phone's screen
 const squadArt = new Map();                             // photo, hair and kit: the recoloured picture, made once, so a list of 17 scrolls smoothly

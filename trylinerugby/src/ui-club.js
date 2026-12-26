@@ -5,7 +5,7 @@
    Every button is held for a moment as its screen comes up (careerTapEarly), so a double tap on whatever opened it never presses it; every
    screen has a Back that Escape and a controller's B reach (data-back).
    ========================================================= */
-let cnDraft = null, cnAt = -Infinity, cbAt = -Infinity, ceAt = -Infinity, ciAt = -Infinity, mgAt = -Infinity, cbResetArmed = false;
+let cnDraft = null, cnAt = -Infinity, cbAt = -Infinity, ceAt = -Infinity, ciAt = -Infinity, mgAt = -Infinity, mgArmed = '';
 const clubTap = (el, at, f) => $(el).addEventListener('click', e => { if (!careerTapEarly(e, at())) f(e); });
 
 /* ---------- Manage: Coach a Club or Coach a Nation ---------- */
@@ -25,8 +25,19 @@ function renderManage() {
   $('mg-nation').innerHTML = card(T_('Coach a Nation'), nat, nat ? sideName(nat) + ' · ' + hcFix(h) : T_('Pick a nation and win its Tests.'));
   storeMark($('mg-club'), 'coach', storeClubFree());
   storeMark($('mg-nation'), 'coach', storeCoachFree());
+  manageFresh();
   careerFit($('s-manage'));
 }
+/* Start Fresh, under the card of each job you have, and not on its hub (the owner, 26 Dec 2026, of a career's: "Strange place to have it constantly
+   able to quit"): the second tap ends that job and no other, and the choice of a job stays up. One tapped puts the other back as it was. */
+function manageFresh() { mgArmed = ''; for (const [id, job] of [['cb-reset', clubJob], ['hk-reset', headCoach]]) { $(id).textContent = T_('Start Fresh'); $(id).hidden = !job; } }
+function manageEnd(id, end, at) {
+  if (mgArmed !== id) { manageFresh(); mgArmed = id; confirmArm(); $(id).textContent = T_('Tap Again to Start Fresh'); return; }
+  if (confirmSoon()) return;
+  end(); manageOpen(at);
+}
+clubTap('cb-reset', () => mgAt, () => manageEnd('cb-reset', clubEnd, 'club'));
+clubTap('hk-reset', () => mgAt, () => manageEnd('hk-reset', hcEnd, 'nation'));
 clubTap('mg-club', () => mgAt, () => clubHubOpen());
 clubTap('mg-nation', () => mgAt, () => hcHubOpen());
 $('mg-back').addEventListener('click', () => goHome($('b-manage')));
@@ -183,7 +194,7 @@ function clubHubOpen(advanced = false) {
   }
   if (hcKids(job)) save();
   if (clubLinked() && hcRepair(headCoach)) save();     // both jobs: a window of the nation's dropped on load, drawn again now, as its own hub does (Next did nothing without one)
-  hzClear(); cbResetArmed = false;
+  hzClear();
   if (clubPaperWaiting(job)) { clubPaperOpen(advanced === true); return; }   // the season's paper, once, before whatever comes next (src/ui-club-history.js)
   clubWeekSweep();                                     // both jobs: a Test week's club game played since, by itself (Club 3, src/club-call.js)
   if (clubNationDue()) {                               // the nation's step first: its window's end on its own screen, else the hub with its Next
@@ -255,7 +266,6 @@ function renderClubHub() {
   const off = f && f.round && !clubFixtures(job, clubYour(job))[f.round - 1].some(p => p.includes(job.id)) ? [T_('No Game in Round {0}', f.round)] : [];   // an odd league's round off passes by itself: said, or Round 1 was followed by Round 3
   $('cb-line').textContent = [...(place ? [ordinal(place)] : []), ...(T ? [T_('Won') + ' ' + T.w, ...(T.d ? [T_('Drawn') + ' ' + T.d] : []), T_('Lost') + ' ' + T.l] : [])].join(' · ') + off.map(t => (place ? '\u00a0· ' : '') + t.replace(/ /g, '\u00a0')).join(''); $('cb-line').hidden = !$('cb-line').textContent;
   $('cb-next').innerHTML = f ? careerFixtureHtml(f).replace(/data-fit>/g, 'data-fit="wrap">') : '';   // a long name on two lines, never over the next (Old Caterhamians Women)
-  $('cb-reset').textContent = clubLinked() ? T_('Start Fresh: Club') : T_('Start Fresh'); cbResetArmed = false;
   clubHubCall(job);                                    // Club 3: the two cards, Union Watch, and Next across both jobs (src/ui-club-call.js)
   storeMark($('cb-play'), 'coach', storeClubFree());
   storeMark($('cb-skip'), 'coach', storeClubFree());
@@ -267,12 +277,6 @@ clubTap('cb-info', () => cbAt, () => clubInfoOpen());
 $('cb-card').addEventListener('click', clubDeskTap(() => cbAt));   // the card's tiles (drawn with it)
 clubTap('cb-skip', () => cbAt, () => hcSkipOpen());
 clubTap('cb-back', () => cbAt, () => manageOpen('club'));
-$('cb-reset').addEventListener('click', e => {          // a second tap ends the club, as Head Coach's Start Fresh
-  if (careerTapEarly(e, cbAt)) return;
-  if (!cbResetArmed) { cbResetArmed = true; confirmArm(); $('cb-reset').textContent = T_('Tap Again to Start Fresh'); return; }
-  if (confirmSoon()) return;
-  cbResetArmed = false; clubEnd(); manageOpen('club');
-});
 
 /* ---------- the table ---------- */
 /* The league as it stands after the rounds you have played (Head Coach's table screen): the places that go up and down marked, your row

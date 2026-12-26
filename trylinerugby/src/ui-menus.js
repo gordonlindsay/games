@@ -159,10 +159,11 @@ function resume() {
   else if (c && c.kind === 'maul' && !c.after) maulResume(c);   // src/maul.js
 }
 /* A two-tap confirm (Quit, Delete Team, Start Fresh, Start New Career, Remove League): the first tap asks again, and the second
-   counts only once CONFIRM.gap has passed, so a quick double tap (a child mashing, or one tap read twice) only asks. */
+   counts only once CONFIRM.gap has passed since the last one, so a quick double tap (one tap read twice) only asks, and so does a mash, for as
+   long as it goes on (six taps in a second ended a career: the review of 26 Dec 2026). */
 const CONFIRM = { gap:500, at:0 };
 function confirmArm() { CONFIRM.at = Date.now(); }
-const confirmSoon = () => Date.now() - CONFIRM.at < CONFIRM.gap;
+const confirmSoon = () => { const soon = Date.now() - CONFIRM.at < CONFIRM.gap; if (soon) confirmArm(); return soon; };
 /* A held Enter repeats: what it armed it never confirms as well (the review of 26 Dec 2026: held for a second it asked and signed). A new press does. */
 let confirmKeyAt = 0;
 if (document.addEventListener) document.addEventListener('keydown', e => {
@@ -824,7 +825,7 @@ function champHome() {
   const saved = !!cup || !!live || !!done;
   $('hc-go').hidden = !saved; $('hc-new').hidden = saved;
   if (cup && typeof cupHomeNote === 'function') {           // a cup under way, or finished and not yet put away (src/ui-cups.js)
-    $('b-champ').textContent = cupFixture(cup) ? T_('Continue Championship') : T_('Final Result');
+    $('b-champ').textContent = cupFixture(cup) ? T_('Continue {0}##a cup or a tour under way', cupTitle(cup)) : T_('Final Result');   // by its own name: Competitions offers a Championship, a World Cup and a Tour as three things, and all three read Continue Championship (26 Dec 2026)
     cupHomeNote(note, cup);
   } else if (live) {
     $('b-champ').textContent = T_('Continue Championship');
@@ -867,7 +868,7 @@ function champGo() {
 }
 $('b-champ').addEventListener('click', () => champGo());
 /* New Championship (the owner, 15 Nov 2026: "Choosing game needs to allow a new game here"): under Continue, the saved championship or cup
-   put away as its hub's Start Fresh does, then the tiers and competitions. One with matches left asks again first (the two-tap confirm);
+   put away, then the tiers and competitions: the one way out of it since 26 Dec 2026, when Start Fresh went from its hub. One with matches left asks again first (the two-tap confirm);
    a finished one goes at once, as its hub's own New Championship does. */
 let freshArmed = false;
 $('hc-fresh').addEventListener('click', () => {
@@ -2524,13 +2525,6 @@ function renderHub() {
     <div class="rd"${rd.some(r => r.stats && (r.h === c.user || r.a === c.user)) ? '' : ` data-scroll tabindex="0" role="group" aria-label="${T_('Round {0}', k + 1)}"`}><p class="eyebrow">${T_('Round {0}', k+1)}</p>
       ${rd.map(r => { const mine = r.h === c.user || r.a === c.user; return `<div class="result-entry"><div class="res${mine ? ' me' : ''}"><span class="h">${esc(sideName(T[r.h]))}</span><span class="sc">${r.hs} – ${r.as}</span><span>${esc(sideName(T[r.a]))}</span></div>${mine && r.stats ? `<details class="match-details"><summary>${T_('Recorded Match Stats')}</summary>${recordedStatsHtml(r.stats)}</details>` : ''}</div>`; }).join('')}
     </div>`).join('');
-  $('hub-reset').textContent = T_('Start Fresh'); resetArmed = false;
 }
-let resetArmed = false;
 $('hub-back').addEventListener('click', goHome);
-$('hub-reset').addEventListener('click', () => {
-  if (!resetArmed) { resetArmed = true; confirmArm(); $('hub-reset').textContent = T_('Tap Again to Start Fresh'); return; }
-  if (confirmSoon()) return;
-  archiveChampionship(champ); champ = null; save(); goHome();
-});
 

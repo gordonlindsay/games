@@ -37,12 +37,10 @@ ok($('hub-summary').innerHTML.includes('5 recorded matches') && $('hub-summary')
 ok($('hub-results').innerHTML.includes('Recorded Match Stats'), 'reloaded results expose saved match details');
 X.renderHub(); X.save();
 ok(saved().champHistory.length === 1, 'reopening the hub and saving do not duplicate the archive');
-$('hub-reset').click();
-ok(X.champ() !== null, 'Start Fresh requires its second press');
-$('hub-reset').click();
-ok(saved().champ === null && saved().champHistory.length === 1, 'Start Fresh clears the active season and retains its archive');
+$('hc-fresh').click();
+ok(saved().champ === null && saved().champHistory.length === 1, 'New Competition puts a finished season away at once and retains its archive (one with matches left asks again: tools/home.mjs)');
 X.load(); X.renderHome();
-ok(X.champ() === null && !$('b-cabinet').hidden, 'home cabinet (Championship\'s Trophy Cabinet) remains available after reloading Start Fresh');
+ok(X.champ() === null && !$('b-cabinet').hidden, 'home cabinet (Championship\'s Trophy Cabinet) remains available after it');
 X.restore({ settings:{ sound:false } }); X.save();
 ok(saved().champHistory.length === 1 && saved().champHistory[0].id === seasonId, 'a partial settings restore preserves completed history');
 const beforeRandom = rndCalls(); X.save(); X.renderHome();

@@ -346,7 +346,7 @@ function careerRepair(cr) {
   careerEnter(cr, { phase:'transfer' });             // a cup that could not be kept: on to the window
   return true;
 }
-function careerEnd() { if (practice) return; career = null; careerLast = null; save(); }   // Start New Career, or Start Fresh
+function careerEnd() { if (practice) return; career = null; careerLast = null; save(); }   // Start New Career
 
 /* ---------- training ---------- */
 function careerDrills(cr) {                          // the games that exist right now, in the Skill Games' order; no contact game for the youngest and no Driving for a Junior (practiceBarred)

@@ -333,9 +333,7 @@ const fresh = (club = 'FAR') => {
   ok(!$('hc-go').hidden && $('hc-new').hidden && $('b-champ').textContent === 'Continue Championship' && !$('champ-note').hidden, 'a championship under way: Competitions shows Continue Championship, with its note, and the competitions wait');
   $('b-champ').click(); ok(shown() === 's-hub', 'which goes to its hub');
   H.champPick('eng'); ok(shown() === 's-hub' && X.champ().teams[0].id === 'ENG', 'and a competition pressed now goes there too, the championship kept');
-  $('hub-reset').click(); $('hub-reset').click();
-  ok(X.champ() === null && shown() === 's-home', 'Start Fresh: home');
-  H.open('champ'); ok(!$('hc-new').hidden && $('b-cabinet').hidden, 'the competitions are back; no Trophy Cabinet until a season is finished');
+  X.setChamp(null); X.save(); D.goHome(); H.open('champ'); ok(!$('hc-new').hidden && $('b-cabinet').hidden, 'the competitions are back; no Trophy Cabinet until a season is finished');
   // New Championship under Continue (the owner, 15 Nov 2026): one with matches left asks again, then the competitions; nothing kept
   X.newChamp(X.NATIONS[0], X.NATIONS.slice(1, 6)); D.goHome(); H.open('champ');
   ok(!$('hc-go').hidden && $('hc-fresh').textContent === 'New Competition', 'a championship under way: New Competition under Continue');
@@ -353,7 +351,7 @@ const fresh = (club = 'FAR') => {
   $('b-cabinet').click(); ok(shown() === 's-cabinet' && /England/.test($('home-history').innerHTML), 'the row opens the Trophy Cabinet on its own screen');
   $('cab-back').click(); ok(shown() === 's-home' && H.step() === 'settings' && H.tab() === 'team', 'and Back to Settings comes back to the Team tab, where its row is');
   K.set(K.cupNew('world', { user:X.natList('men')[4], cat:'men' })); D.goHome(); H.open('champ');
-  ok(!$('hc-go').hidden && $('hc-new').hidden && /data-kind="world"[\s\S]*World Cup · <\/span>Pool [ABCD]$/.test($('champ-note').innerHTML) && $('b-champ').textContent === 'Continue Championship', 'a cup under way: Continue Championship, its note the cup');
+  ok(!$('hc-go').hidden && $('hc-new').hidden && /data-kind="world"[\s\S]*World Cup · <\/span>Pool [ABCD]$/.test($('champ-note').innerHTML) && $('b-champ').textContent === 'Continue World Cup', 'a cup under way: Continue World Cup, by its own name, and its note');
   $('b-champ').click(); ok(shown() === 's-cup', 'which goes to the cup');
   K.set(null);
   // My League: Local, with an import
@@ -402,9 +400,10 @@ const fresh = (club = 'FAR') => {
   K.set(K.cupNew('euro', { user:X.ENGLAND[0], cat:'men' })); D.goHome();
   const fx = K.cupFixture(K.get());
   ok(H.under() === 'champ' && $('game-note').textContent === 'Continue · Semi-Final v ' + K.get().teams[fx.opp].name, `a cup: Continue · Semi-Final v ${K.get().teams[fx.opp].name} (${$('game-note').textContent})`);
-  $('b-match').click(); $('b-gcont').click(); ok(shown() === 's-cup', 'Game, then Continue Championship on its step, opens the cup');
+  $('b-match').click(); ok($('b-gcont').textContent === 'Continue European Cup', `Play's step names it: ${$('b-gcont').textContent}`); $('b-gcont').click(); ok(shown() === 's-cup', 'and opens the cup');
   K.set(K.cupNew('tour', { user:K.cupTourSide('men'), n:0, host:'NZL' })); D.goHome();
   ok(/^Continue · Test 1 v /.test($('game-note').textContent) && !/ of \d/.test($('game-note').textContent), `a tour: Continue · Test 1 v its host, no "of 3" (${$('game-note').textContent})`);
+  $('b-match').click(); ok($('b-gcont').textContent === 'Continue Home Nations Tour', `and Play's step: ${$('b-gcont').textContent}`); D.goHome();
   K.set(null);
   C.start({ name:'Sam', pos:'B', num:7, club:X.CLUBS[0] }); D.goHome();
   const f = C.ahead(C.get()), copp = f.teams[f.home === f.user ? f.away : f.home];

@@ -1981,7 +1981,7 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
 .hp-match .hm-go{grid-column:1/-1;min-height:48px}
 .hs-panel .btn.primary{min-height:72px;font-size:30px}
 .hl-go{display:flex;flex-direction:column;gap:10px}
-.hl-go .resume-note{margin-top:-4px}
+.hl-go .resume-note{margin-top:0}   /* clear of the ring a controller or the keyboard puts round the button over it (26 Dec 2026: at -4px the ring cut through its words) */
 .hc-new{display:flex;flex-direction:column;gap:8px}
 .hc-comps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .hc-comps.n8{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -2047,7 +2047,6 @@ body.dev-pad #hp-settings button:focus-visible:not(.padfocus),#hp-settings:has(.
 .team.locked:not(.pk-make) .pk-rate{margin-right:26px}   /* and its stars' line (Stronger Side, My Team, Form): where the name is fitted small (568x320) that line rises level with the lock, which sat on Stronger Side (2026-12-09, a side outside the free tier's) */
 .lk-leg.locked{position:relative}
 .lk-leg.locked::after{position:absolute;top:6px;left:6px;margin:0;width:11px;height:14px;color:var(--chalk)}   /* top left: the jersey's overall badge sits on its right */
-#s-hub #hub-reset{width:calc(50% - 5px);margin-left:auto}   /* where it always was, at the foot on the right; Back is beside the title */
 /* the Trophy Cabinet, its own screen now; a World Cup's Pools, a plain button; no disclosure triangle on any summary */
 #s-cabinet .cabinet{display:flex;flex-direction:column;gap:6px}
 .cup-poolbtn{min-height:44px;margin-top:6px}
@@ -2851,6 +2850,7 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 .seven-wrap{max-width:920px}
 .seven-split{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
 .seven-split>div{min-width:0}
+#s-seven #cr-reset{position:sticky;bottom:0;z-index:2;width:calc((100% - 18px)*1.14/2.14);min-width:min(260px,100%);box-shadow:0 4px 0 8px var(--night)}   /* Start New Career at the foot of the screen, the Journal scrolling under it: after five matches it was 711px down a 340px screen (the review of 26 Dec 2026) */
 .seven-roles{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:8px}
 .seven-roles .btn{font-size:18px;min-height:44px;padding:6px;letter-spacing:0}
 .seven-roles [aria-pressed=true]{background:var(--flood);color:var(--night);border-color:var(--flood)}
@@ -3233,6 +3233,7 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
    Club, four across, two at 568 wide); the club's hub as Head Coach's with four tiles under Pick Team; the table's places up and down
    marked; the club's page three lists, each scrolling past about 12 rows. */
 .mg-jobs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#cb-reset,#hk-reset{grid-row:2;min-height:44px}#hk-reset{grid-column:2}   /* Start Fresh under its own job, wherever the other has none */
 .btn.mg-job{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;min-height:96px;padding:12px 16px;text-align:left;text-transform:none;letter-spacing:0}
 .mg-job .jersey{width:56px;height:56px}
 .mg-job .jersey.mg-blank{background:var(--panel-hi);border:1.5px dashed var(--rule-hi)}
@@ -3925,6 +3926,12 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
 .hz-pl.hz-onb[aria-pressed="true"]{border-color:var(--flood);box-shadow:inset 0 0 0 1px var(--flood)}
 .sq-face{position:relative;display:block;width:38px;height:38px;border-radius:6px;overflow:hidden;background:var(--panel)}
 .sq-face canvas{position:absolute;inset:0;width:100%;height:100%}
+.head > div.hn-who{flex-direction:row;align-items:center;gap:10px;flex:1 1 0;min-width:0}   /* a player's own page: his photo beside his name */
+.hn-who > div{display:flex;flex-direction:column;gap:6px;min-width:0}
+#hn-face:empty{display:none}
+#hn-face .sq-face{width:56px;height:56px}
+#hn-face .cr-shirt b{font-size:20px}
+@media (orientation:landscape) and (max-height:350px){#hn-face .sq-face{width:44px;height:44px}.head > div.hn-who{gap:8px}.hn-who .eyebrow{letter-spacing:.06em}}   /* a short phone: N.° 1 · Pilar izquierdo · 27 años on one line, and the page no taller for the photo */
 .sq-face canvas[hidden]{display:none}
 .sq-face .cr-shirt,.sq-face .cr-shirt .jersey{width:100%;height:100%;display:block}
 .sq-face .cr-shirt b{font-size:15px}
@@ -3977,6 +3984,14 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
 .hz-pitch .hz-rt{grid-column:3}
 .hz-tags{grid-row:1;grid-column:2;display:flex;align-items:center;gap:4px;min-width:0}
 .hz-tags .hk-star{width:13px;height:13px;flex:none}
+.hz-pitch .hz-pl.hz-face{padding-left:4px;column-gap:7px}
+.hz-pitch .hz-face .sq-face{grid-row:1/4;grid-column:1;align-self:start;width:min(calc(var(--h)*.64),calc(var(--c)*.32));height:min(calc(var(--h) - 11px),calc(var(--c)*.42));border-radius:5px}
+.hz-pitch .hz-face .sq-face canvas{object-fit:cover}
+.hz-pitch .hz-face .hz-nm,.hz-pitch .hz-face .hz-marks{grid-column:2/4}
+.hz-pitch .hz-face .hz-fit{letter-spacing:.01em}   /* Tired and Spent whole beside the photo at 667x375; his form goes up beside the rating */
+.hz-pitch.short .hz-pl.hz-face{padding-right:5px;column-gap:4px}
+.hz-pitch.short .hz-face .sq-face{width:min(calc(var(--h)*.54),calc(var(--c)*.32))}   /* a small phone: the names have the room (Colquhoun) */
+.hz-no{position:absolute;left:4px;bottom:5px;min-width:17px;padding:1px 3px;border-radius:0 5px 0 5px;background:var(--night);color:var(--chalk);font:900 14px/1 var(--display);text-align:center;font-variant-numeric:tabular-nums}
 .hz-pitch.short .hz-pl{column-gap:4px;row-gap:0}
 .hz-pitch.short .hz-pl .hz-fit{letter-spacing:0;text-transform:none}
 .hz-pitch.short .hz-pl.cand .hz-fit > span{display:none}   /* a lit place on a small phone: the bars and their colour, the badge where the word was */
@@ -4135,6 +4150,9 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
   :is(#s-cup,#s-career-draw) .cb-tie.tbc{min-height:36px}
   :is(#s-cup,#s-career-draw) .cup-verdict{font-size:16px}
   :is(#s-cup,#s-career-draw) .cup-poolbtn{margin-top:0}
+  #s-club-works .wrap{gap:5px}   /* the four staff whole under These can change at the season's end: the last ran 4px under the edge */
+  :root:lang(es) #s-club-works .title{font-size:24px}   /* Personal y estadio, on two lines, no taller than Back beside it */
+  :is(#s-cup,#s-career-draw){padding-bottom:calc(env(safe-area-inset-bottom,0px) + 5px)}   /* a World Cup you are out of, its last result over the knockouts and Pools, was 2px over */
 }
 /* the smallest phone, 568x320: the columns every other size has, and Announce Squad on the screen while its list scrolls under it */
 @media (orientation:landscape) and (max-width:620px){

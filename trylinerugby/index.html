@@ -280,7 +280,6 @@
       <tbody id="hub-table"></tbody>
     </table></div>
     <div class="results" id="hub-results"></div>
-    <button class="btn warn" id="hub-reset">Start Fresh</button>
   </div>
 </section>
 
@@ -289,7 +288,7 @@
     <div class="cup-main">
       <div class="head"><div><p class="eyebrow" id="cup-eyebrow">European Cup</p><h2 class="title" id="cup-title">Semi-Final</h2><p class="chase" id="cup-line"></p></div></div>
       <div id="cup-next"></div>
-      <div class="row2"><button class="btn" id="cup-back" data-back>Back to Menu</button><button class="btn warn" id="cup-reset">Start Fresh</button></div>
+      <button class="btn" id="cup-back" data-back>Back to Menu</button>
     </div>
     <div class="cup-side"><div id="cup-last"></div><div id="cup-draw"></div></div>
   </div>
@@ -455,7 +454,7 @@
       <div id="hk-next"></div>
       <button class="btn primary" id="hk-play">Pick Team</button>
       <div class="row2 hk-row3"><button class="btn" id="hk-squad">Squad</button><button class="btn" id="hk-table" data-note="league">Table</button><button class="btn" id="hk-skip">Skip Ahead</button></div>
-      <div class="row2"><button class="btn" id="hk-back" data-back>Back to Manage</button><button class="btn warn" id="hk-reset">Start Fresh</button></div>
+      <button class="btn" id="hk-back" data-back>Back to Manage</button>
     </div>
   </div>
 </section>
@@ -528,7 +527,7 @@
 
 <section class="screen" id="s-coach-player" hidden>
   <div class="wrap hk-wide hn-wrap">
-    <div class="head"><div><p class="eyebrow" id="hn-eyebrow">Head Coach</p><h2 class="title" id="hn-title"></h2></div><div class="hk-headbtns"><button class="btn cr-headback hk-keybtn" id="hn-key" aria-label="Key">?</button><button class="btn cr-headback" id="hn-rename" aria-pressed="false">Rename</button><button class="btn cr-headback" id="hn-back" data-back>Back</button></div></div>
+    <div class="head"><div class="hn-who"><span id="hn-face"></span><div><p class="eyebrow" id="hn-eyebrow">Head Coach</p><h2 class="title" id="hn-title"></h2></div></div><div class="hk-headbtns"><button class="btn cr-headback hk-keybtn" id="hn-key" aria-label="Key">?</button><button class="btn cr-headback" id="hn-rename" aria-pressed="false">Rename</button><button class="btn cr-headback" id="hn-back" data-back>Back</button></div></div>
     <div class="hn-card" id="hn-card"></div>
     <div class="hn-grid" id="hn-name" hidden>
       <div class="cr-form">
@@ -566,7 +565,7 @@
 <section class="screen" id="s-manage" hidden>
   <div class="wrap">
     <div class="head"><div><p class="eyebrow">Manage</p><h2 class="title">Pick a Job</h2></div><button class="btn cr-headback" id="mg-back" data-back>Back to Menu</button></div>
-    <div class="mg-jobs"><button class="btn mg-job" id="mg-club">Coach a Club</button><button class="btn mg-job" id="mg-nation">Coach a Nation</button></div>
+    <div class="mg-jobs"><button class="btn mg-job" id="mg-club">Coach a Club</button><button class="btn mg-job" id="mg-nation">Coach a Nation</button><button class="btn warn" id="cb-reset" aria-describedby="mg-club" hidden>Start Fresh</button><button class="btn warn" id="hk-reset" aria-describedby="mg-nation" hidden>Start Fresh</button></div>
   </div>
 </section>
 
@@ -604,7 +603,7 @@
       <div id="cb-next"></div>
       <button class="btn primary" id="cb-play">Pick Team</button>
       <div class="row2 cb-row4"><button class="btn" id="cb-squad">Squad</button><button class="btn" id="cb-table" data-note="league">Table</button><button class="btn" id="cb-info" data-note="the club's own page">Club</button><button class="btn" id="cb-skip">Skip Ahead</button></div>
-      <div class="row2"><button class="btn" id="cb-back" data-back>Back to Manage</button><button class="btn warn" id="cb-reset">Start Fresh</button></div>
+      <button class="btn" id="cb-back" data-back>Back to Manage</button>
     </div>
   </div>
 </section>

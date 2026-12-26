@@ -1018,6 +1018,8 @@ C.setCups(false);                                    // no cups unless a section
   ok(shown() === 's-career' && $('cr-reset').textContent === 'Start New Career', 'a career under way opens on its hub; Start New Career is in My Career');
   $('cr-reset').click(); now += 120; $('cr-reset').click();
   ok(C.get() === mash && saved().career && shown() === 's-career' && $('cr-reset').textContent === 'Tap Again to Start New Career', 'tapped twice 120 ms apart it only asks: the career stays, saved');
+  for (let i = 0; i < 8; i++) { now += 150; $('cr-reset').click(); }
+  ok(C.get() === mash && saved().career, 'and so does a mash, a tap every 150 ms for more than a second');
   now += 600; $('cr-reset').click();
   ok(C.get() === null && saved().career === null && shown() === 's-career-new', 'a second tap after a beat ends it and opens New Player');
   const end = C.create({ pos:'B', num:4, club:X.CLUBS[0] }); C.set(end); X.save(); finish(end, 2); C.open(); noRestart('with the Full Game, the first season\'s end');
@@ -1258,6 +1260,10 @@ async function pagesFit(browser, base, SAVE) {
       C.set(null); T.profile.get().age = 'adult'; H.end(); H.start({ nat:'NZL', cat:'men', seed:9 }); for (let g = 0; g < 60; g++) { const j = H.get(), o = j.stage === 'done' && H.outcome(j); if (o && o.won && o.kind !== 'summer') break; if (j.stage === 'done' || j.stage === 'close') H.advance(); else if (j.stage === 'squad') H.announce(); else H.sim(); } H.hub(); await look('a nation\'s window won', 's-coach-end', 'hv-go'); H.end();
       return out;
     });
+    // the Journal, long: Start New Career is at the foot of the screen as it opens, with nothing over it, and the list scrolls under it (the review of 26 Dec 2026)
+    const journal = await page.evaluate(async () => { const T = window.__tryline, C = T.career, $ = id => document.getElementById(id), rest = () => new Promise(r => setTimeout(r, 700)); T.debug.goHome(); C.start({ name:'Sam', pos:'B', num:7, league:'sur', cat:'men', proMode:false, club:T.teams.CLUBS[3] }); const cr = C.get(); C.open(); if (T.careerLife.dilemma(cr)) T.careerLife.pick(0); T.careerLife.settle(); C.open(); await rest(); cr.path.log = Array.from({ length:14 }, () => cr.path.log[0]); $('cr-player').click(); $('seven-tabs').children[1].click(); await rest();
+      const b = $('cr-reset'), r = b.getBoundingClientRect(), s = $('s-seven'), on = document.elementFromPoint(r.left + r.width/2, r.top + r.height/2) === b; s.scrollTop = 9999; await rest(); const q = b.getBoundingClientRect(), last = document.querySelector('#seven-list p:last-child').getBoundingClientRect(); return { log:document.querySelectorAll('#seven-list p').length, scrolls:s.scrollHeight - s.clientHeight, bottom:Math.round(r.bottom - innerHeight), h:Math.round(r.height), on, end:Math.round(last.bottom - q.top) }; });
+    ok(journal.log === 14 && journal.scrolls > 100 && journal.bottom <= 0 && journal.h >= 44 && journal.on && journal.end <= 0, `${w}x${h}: Start New Career in view on a long Journal, its last line clear of it (${JSON.stringify(journal)})`);
     seen += got.length; for (const [name, over, main] of got) if (over !== 0 || !main) bad.push(`${w}x${h} ${name}: ${over}${main ? '' : ', the main button under the edge'}`);
     await ctx.close();
   }
@@ -1284,7 +1290,7 @@ async function seasonEndThrough(browser, base, SAVE) {
     'the season\'s end Continue': { btn:'#ce-go', restart:false, setup:page => page.evaluate(S0 => { const T = window.__tryline; T.store.setTier('full'); T.career.start({ ...S0, club:T.teams.CLUBS[3] }); const cr = T.career.get(), c = cr.season;
       const order = [1, 2, 3, 4, 5]; order.splice(0, 0, c.user); const rk = i => order.indexOf(i);
       c.results = c.fixtures.map(rd => rd.map(([h, a]) => (rk(h) < rk(a) ? { h, a, hs:20, as:0, ht:4, at:0 } : { h, a, hs:0, as:20, ht:0, at:4 }))); c.round = 5;
-      for (const k in cr.skills) cr.skills[k] = 50; T.career.open(); }, START) },
+      for (const k in cr.skills) cr.skills[k] = 50; T.career.open(); }, START).then(() => wait(600)) },   // past the hold on the screen it opens, or the tap presses nothing at all (the review of 26 Dec 2026)
   };
   const read = page => page.evaluate(() => { const T = window.__tryline, c = T.career.get(), s = JSON.parse(localStorage.getItem('tryline.v1') || '{}');
     return JSON.stringify([[...document.querySelectorAll('.screen')].filter(e => !e.hidden).map(e => e.id).join(), c && [c.name, c.year, c.phase, c.club && c.club.id], s.career ? [s.career.name, s.career.year, s.career.phase] : null, document.getElementById('ce-new').textContent]); });
@@ -1299,13 +1305,14 @@ async function seasonEndThrough(browser, base, SAVE) {
   for (const [w, h] of [[844, 390], [667, 375], [568, 320]]) for (const [name, F] of Object.entries(FLOWS)) for (const fx of [0.2, 0.5, 0.85]) {
     const kind = `${w}x${h} ${name} at ${Math.round(fx*100)}% across`, at = b => ({ x:b.l + b.w*fx, y:b.t + b.h/2 });
     let { ctx, page, errors } = await open(w, h); await F.setup(page); let p = at(await box(page, F.btn));
+    ok(F.restart || (await box(page, '#ce-new')).h === 0, `${kind}: the Full Game's season's end has no Start New Career`);
     await page.touchscreen.tap(p.x, p.y); await wait(700); const one = await read(page); await ctx.close();
+    ok(JSON.parse(one)[0] === (F.restart ? 's-career-end' : 's-career'), `${kind}: one tap goes on (${JSON.parse(one)[0]})`);
     for (const [how, n, gap] of [['a double tap 100ms apart', 2, 100], ['a mash of six taps 150ms apart', 6, 150]]) {
       ({ ctx, page, errors } = await open(w, h)); await F.setup(page); p = at(await box(page, F.btn));
       for (let i = 0; i < n; i++) { await page.touchscreen.tap(p.x, p.y); await wait(gap); }
       await wait(700 - gap); const got = await read(page);
       ok(got === one, `${kind}: ${how} does what one tap does (${got === one ? JSON.parse(one)[0] : one + ' -> ' + got})`);
-      if (n === 6 && JSON.parse(one)[0] === 's-career-end' && !F.restart) ok((await box(page, '#ce-new')).h === 0, `${kind}: the Full Game's next screen between phases has no Start New Career`);
       if (n === 6 && JSON.parse(one)[0] === 's-career-end' && F.restart) {   // the free first season's end: a pause, then Start New Career still takes two taps
         const b = await box(page, '#ce-new'), q = { x:b.l + b.w/2, y:b.t + b.h/2 };
         await page.touchscreen.tap(q.x, q.y); await wait(700); const armed = JSON.parse(await read(page));

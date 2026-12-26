@@ -490,7 +490,7 @@ const listKey = t => X.TEAM_LISTS.find(l => l.tier === 1 && l.teams.some(s => s.
   D.exitMatch();
   ok(shown() === 's-cup' && /cup-last/.test($('cup-last').innerHTML) && /28 – 7|7 – 28/.test($('cup-last').innerHTML), 'back to the cup hub, the result card on it');
   D.goHome();
-  ok($('b-champ').textContent === 'Continue Championship' && /^Canada Women · World Cup · Pool [ABCD]$/.test(noteText()) && /<span class="rn-name">Canada Women · <\/span>/.test($('champ-note').innerHTML) && !$('champ-note').hidden, `home: Continue Championship, the cup in its note, the name in its span (${noteText()})`);
+  ok($('b-champ').textContent === 'Continue World Cup' && /^Canada Women · World Cup · Pool [ABCD]$/.test(noteText()) && /<span class="rn-name">Canada Women · <\/span>/.test($('champ-note').innerHTML) && !$('champ-note').hidden, `home: Continue World Cup, the side and the round in its note, the name in its span (${noteText()})`);
   $('b-champ').click();
   ok(shown() === 's-cup', 'which goes back to the cup hub');
   K.play(); T.M.half = 2; T.M.score = [40, 0]; T.M.tries = [6, 0]; T.arcade.endHalf(); D.exitMatch();
@@ -532,8 +532,8 @@ const listKey = t => X.TEAM_LISTS.find(l => l.tier === 1 && l.teams.some(s => s.
   $('t-go').click();
   c = K.get();
   ok(c && c.id === 'tour' && c.teams[1].id === 'NZL' && c.user === 0 && K.turn() === 1 && $('cup-eyebrow').textContent === 'Tour of New Zealand' && $('cup-title').textContent === 'Test 1 of 3', 'a tour of New Zealand, Test 1 of 3');
-  $('cup-reset').click(); $('cup-reset').click();
-  ok(K.get() === null && shown() === 's-home' && K.history().length === 1, 'Start Fresh, two taps: the tour gone, nothing unfinished in the cabinet');
+  D.goHome(); T.home.open('champ'); $('hc-fresh').click(); ok(K.get() === c, 'New Competition asks again first'); $('hc-fresh').click();
+  ok(K.get() === null && shown() === 's-home' && K.history().length === 1, 'New Competition, two taps: the tour gone, nothing unfinished in the cabinet (the one way out of a cup since 26 Dec 2026)');
   H.champPick('tour');
   ok($('t-go').textContent === 'Tour South Africa', 'next time the host in turn is South Africa');
   D.pickTeam(nat('AUS'));
@@ -760,7 +760,7 @@ async function browserChecks() {
       });
       ok(cups.length === 8 && cups.every(([, good]) => good), `${w}x${h}: each cup's own trophy in its shape and metal: the home's note, the winner's card, the leagues' European Cup and Play European Cup (${cups.filter(c => !c[1]).map(c => c[0]).join(', ') || 'all eight'})`);
       // a championship's page with a controller (the review of 26 Dec 2026: with Back beside the title, A went back to the menu and Down went past
-      // Play Match to Start Fresh): the ring starts on Play Match, Down from Back is Play Match, Start Fresh is never the next stop from either,
+      // Play Match to the foot of the page): the ring starts on Play Match, Down from Back is Play Match,
       // and the table and the results are stops of their own, so the whole page can be read
       const hub = await page.evaluate(async () => {
         const T = window.__tryline, X = T.teams, D = T.debug, $ = id => document.getElementById(id), at = () => (D.focus() ? D.focus().id || D.focus().className : null), seen = new Set(), S = $('s-hub'), out = {};
@@ -773,7 +773,7 @@ async function browserChecks() {
         T.setFocus($('hub-play')); T.navMove(0, 0, -1); out.up = at(); X.setChamp(null); D.goHome(); return out;
       });
       ok(hub.first === 'hub-play' && hub.down === 'hub-play' && hub.up === 'hub-back', `${w}x${h}: a controller on a championship's page starts on Play Match, and Down from Back to Menu is Play Match (${json([hub.first, hub.down, hub.up])})`);
-      ok(hub.rows[0] === hub.rows[1] && hub.rows[1] >= 8 && hub.lines.join() === '2,2' && hub.way[hub.way.length - 1] === 'hub-reset', `${w}x${h}: and it can read the whole table, every result and each match's stats line on its way down to Start Fresh (${json([hub.rows, hub.lines, hub.way])})`);
+      ok(hub.rows[0] === hub.rows[1] && hub.rows[1] >= 8 && hub.lines.join() === '2,2', `${w}x${h}: and it can read the whole table, every result and each match's stats line on its way down (${json([hub.rows, hub.lines, hub.way])})`);
       ok(!errors.length, `${w}x${h}: no page errors (${errors.join('; ')})`);
       await ctx.close();
     }

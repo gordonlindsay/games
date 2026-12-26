@@ -21354,7 +21354,7 @@ function careerRepair(cr) {
   careerEnter(cr, { phase:'transfer' });             // a cup that could not be kept: on to the window
   return true;
 }
-function careerEnd() { if (practice) return; career = null; careerLast = null; save(); }   // Start New Career, or Start Fresh
+function careerEnd() { if (practice) return; career = null; careerLast = null; save(); }   // Start New Career
 
 /* ---------- training ---------- */
 function careerDrills(cr) {                          // the games that exist right now, in the Skill Games' order; no contact game for the youngest and no Driving for a Junior (practiceBarred)
@@ -22207,19 +22207,21 @@ function pressShirt(data,kit,trim){
     }
   }
 }
-let pressSheet;
+const PRESS_SHEET={src:'assets/press-players.jpg',cols:4,rows:3},pressSheets={};   // the career's own dozen; a club's player has his photo from the team sheet's (src/squad-face.js)
 function drawPressPortrait(root,r){
   const cv=root.querySelector?.('.press-model'),p=r.photo;
   if(!cv||!p)return;
+  const own=Number.isInteger(p.cell),S=own?SQUAD_SHEET:PRESS_SHEET;
+  let pressSheet=pressSheets[S.src];
   if(!pressSheet){
-    pressSheet=new Image();
-    pressSheet.src='assets/press-players.jpg';
+    pressSheet=pressSheets[S.src]=new Image();
+    pressSheet.src=S.src;
   }
   const draw=()=>{
     if(!cv.isConnected)return;
-    const g=cv.getContext('2d'),n=Number.isInteger(p.cell)?p.cell:pressFace(p.look);   // cell: a club's player, his own photo (src/squad-face.js)
-    const w=pressSheet.naturalWidth/4,h=pressSheet.naturalHeight/3;
-    g.drawImage(pressSheet,n%4*w+2,Math.floor(n/4)*h+2,w-4,h-4,0,0,cv.width,cv.height);
+    const g=cv.getContext('2d'),n=own?p.cell:pressFace(p.look),in_=own?0:2;
+    const w=pressSheet.naturalWidth/S.cols,h=pressSheet.naturalHeight/S.rows;
+    g.drawImage(pressSheet,n%S.cols*w+in_,Math.floor(n/S.cols)*h+in_,w-2*in_,h-2*in_,0,0,cv.width,cv.height);
     const pixels=g.getImageData(0,0,cv.width,cv.height);
     pressHair(pixels.data,p.look.hair);
     pressShirt(pixels.data,p.kit,p.trim);
@@ -39271,10 +39273,15 @@ function navScroll(el, dy) {
   }
   const r = el.getBoundingClientRect(), H = innerHeight, past = dy > 0 ? r.bottom - H : -r.top;
   if (past <= 1) return false;
+  return navPage(el, Math.sign(dy)*Math.min(past, step(H)));
+}
+/* The page el stands in, scrolled by so much. Past the last stop that way it is what a press does, so what lies under it (a championship's first
+   round, under its own stats line, with Start Fresh gone from the foot: 26 Dec 2026) can still be read, and a title over the first one. */
+function navPage(el, by) {
   let p = el.parentElement;
   while (p && !(navScrolls(p) && /auto|scroll/.test(getComputedStyle(p).overflowY))) p = p.parentElement;
   if (!p) return false;
-  const was = p.scrollTop; p.scrollTop += Math.sign(dy)*Math.min(past, step(H));
+  const was = p.scrollTop; p.scrollTop += by;
   return p.scrollTop !== was;
 }
 /* Up or Down never passes over a list on the way: the nearest list that way, nearer than the ring's next stop, is the stop (a list wide
@@ -39405,6 +39412,7 @@ function navMove(seat, dx, dy) {                           // the nearest candid
   }
   if (!dx) best = navListBetween(cands, focusEl, dy, best);
   if (best) setFocus(best);
+  else if (dy && !dx && navPage(focusEl, dy*Math.round(innerHeight*0.6))) return focusEl;
   return best;
 }
 let navPressing = false;                                   // a controller's press is clicking: careerTapEarly (src/career-life.js) holds one that comes too soon
@@ -40508,10 +40516,11 @@ function resume() {
   else if (c && c.kind === 'maul' && !c.after) maulResume(c);   // src/maul.js
 }
 /* A two-tap confirm (Quit, Delete Team, Start Fresh, Start New Career, Remove League): the first tap asks again, and the second
-   counts only once CONFIRM.gap has passed, so a quick double tap (a child mashing, or one tap read twice) only asks. */
+   counts only once CONFIRM.gap has passed since the last one, so a quick double tap (one tap read twice) only asks, and so does a mash, for as
+   long as it goes on (six taps in a second ended a career: the review of 26 Dec 2026). */
 const CONFIRM = { gap:500, at:0 };
 function confirmArm() { CONFIRM.at = Date.now(); }
-const confirmSoon = () => Date.now() - CONFIRM.at < CONFIRM.gap;
+const confirmSoon = () => { const soon = Date.now() - CONFIRM.at < CONFIRM.gap; if (soon) confirmArm(); return soon; };
 /* A held Enter repeats: what it armed it never confirms as well (the review of 26 Dec 2026: held for a second it asked and signed). A new press does. */
 let confirmKeyAt = 0;
 if (document.addEventListener) document.addEventListener('keydown', e => {
@@ -41173,7 +41182,7 @@ function champHome() {
   const saved = !!cup || !!live || !!done;
   $('hc-go').hidden = !saved; $('hc-new').hidden = saved;
   if (cup && typeof cupHomeNote === 'function') {           // a cup under way, or finished and not yet put away (src/ui-cups.js)
-    $('b-champ').textContent = cupFixture(cup) ? T_('Continue Championship') : T_('Final Result');
+    $('b-champ').textContent = cupFixture(cup) ? T_('Continue {0}##a cup or a tour under way', cupTitle(cup)) : T_('Final Result');   // by its own name: Competitions offers a Championship, a World Cup and a Tour as three things, and all three read Continue Championship (26 Dec 2026)
     cupHomeNote(note, cup);
   } else if (live) {
     $('b-champ').textContent = T_('Continue Championship');
@@ -41216,7 +41225,7 @@ function champGo() {
 }
 $('b-champ').addEventListener('click', () => champGo());
 /* New Championship (the owner, 15 Nov 2026: "Choosing game needs to allow a new game here"): under Continue, the saved championship or cup
-   put away as its hub's Start Fresh does, then the tiers and competitions. One with matches left asks again first (the two-tap confirm);
+   put away, then the tiers and competitions: the one way out of it since 26 Dec 2026, when Start Fresh went from its hub. One with matches left asks again first (the two-tap confirm);
    a finished one goes at once, as its hub's own New Championship does. */
 let freshArmed = false;
 $('hc-fresh').addEventListener('click', () => {
@@ -42873,15 +42882,8 @@ function renderHub() {
     <div class="rd"${rd.some(r => r.stats && (r.h === c.user || r.a === c.user)) ? '' : ` data-scroll tabindex="0" role="group" aria-label="${T_('Round {0}', k + 1)}"`}><p class="eyebrow">${T_('Round {0}', k+1)}</p>
       ${rd.map(r => { const mine = r.h === c.user || r.a === c.user; return `<div class="result-entry"><div class="res${mine ? ' me' : ''}"><span class="h">${esc(sideName(T[r.h]))}</span><span class="sc">${r.hs} – ${r.as}</span><span>${esc(sideName(T[r.a]))}</span></div>${mine && r.stats ? `<details class="match-details"><summary>${T_('Recorded Match Stats')}</summary>${recordedStatsHtml(r.stats)}</details>` : ''}</div>`; }).join('')}
     </div>`).join('');
-  $('hub-reset').textContent = T_('Start Fresh'); resetArmed = false;
 }
-let resetArmed = false;
 $('hub-back').addEventListener('click', goHome);
-$('hub-reset').addEventListener('click', () => {
-  if (!resetArmed) { resetArmed = true; confirmArm(); $('hub-reset').textContent = T_('Tap Again to Start Fresh'); return; }
-  if (confirmSoon()) return;
-  archiveChampionship(champ); champ = null; save(); goHome();
-});
 
 /* =========================================================
    Silverware in Championship mode (README, Silverware): the World Cup and the Home Nations Tour, chosen on the home's Championship
@@ -42897,7 +42899,6 @@ const CUP_THROUGH = { 'Semi-Final':K_('Through to the Semi-Finals'), 'Quarter-Fi
 const CUP_REACH = { 'Semi-Final':K_('Win to reach the Semi-Finals'), 'Quarter-Final':K_('Win to reach the Quarter-Finals'), Final:K_('Win to reach the Final') };
 let champComp = 'league';                                  // the competition the home sent the team screen: a league's, or a cup's
 let cupEuroSkip = null;                                    // Not Now: the league season whose European Cup offer was put off, this visit
-let cupResetArmed = false;
 
 function cupCompSet(id) { champComp = CUP_COMPS.includes(id) ? id : 'league'; }
 const cupEuroLeague = key => CUPS.euro.lists.includes(key);   // a league whose winner goes on to the European Cup (its trophy on the home's button)
@@ -42928,7 +42929,7 @@ function cupTeamsView() {
 function cupBegin(id, opts) {
   const c = cupNew(id, opts);
   if (!c) return false;
-  cup = c; cupResetArmed = false;
+  cup = c;
   save(); renderCup(); showScreen('s-cup'); $('s-cup').scrollTop = 0;
   return true;
 }
@@ -43158,7 +43159,6 @@ function renderCup() {
   $('cup-last').innerHTML = cupLastHtml(c);
   $('cup-last').hidden = !$('cup-last').innerHTML;
   cupPoolsOn = false; $('cup-draw').innerHTML = cupDrawHtml(c); cupDrawBind();
-  $('cup-reset').textContent = T_('Start Fresh'); cupResetArmed = false;
   cupFit($('s-cup'));
 }
 /* A long name (South Africa, Home Nations) steps down in size until its longest word fits its box, never under the edge of a jersey. */
@@ -43170,11 +43170,6 @@ function cupFit(root) {
   }
 }
 $('cup-back').addEventListener('click', goHome);
-$('cup-reset').addEventListener('click', () => {
-  if (!cupResetArmed) { cupResetArmed = true; confirmArm(); $('cup-reset').textContent = T_('Tap Again to Start Fresh'); return; }
-  if (confirmSoon()) return;
-  cupRetain(cup); cup = null; save(); goHome();
-});
 
 /* A finished cup in the Trophy Cabinet (renderCabinet, src/ui-menus.js). */
 function cupEntryHtml(e, i, tag) {
@@ -44954,7 +44949,7 @@ function storeRefresh(granted) {
   if (!$('s-home').hidden) renderHome();
   if (!$('s-teams').hidden) renderTeams();
   if (!$('s-join').hidden) renderJoin();
-  if (!$('s-career-end').hidden) storeMark($('ce-go'), 'career');   // Continue after the free first season: its lock goes as the unlock arrives
+  if (!$('s-career-end').hidden) { if ($('ce-go')) storeMark($('ce-go'), 'career'); careerEndLock(); }   // Continue after the free first season: its lock goes as the unlock arrives, and Start New Career beside Back to Menu with it
   if ($('m-store').hidden) return;
   if (storeUi.unpriced && storePrices[storeUi.unpriced]) { storeUi.unpriced = null; storeUi.msg = ''; }   // the store answered after all: its out-of-reach message goes
   if (granted && !storeUi.busy) {
@@ -48742,7 +48737,7 @@ const trophyMarks = kinds => (typeof trophyMetal === 'function' ? kinds.filter(B
 function renderCareerEnd() {
   const cr = career, title = $('ce-title'), body = $('ce-body'), act = $('ce-act');
   careerRestartOff();
-  const locked = !storeHas('career'); $('ce-new').hidden = !locked; $('ce-row').classList.toggle('one', !locked);
+  careerEndLock();
   if (cr.phase === 'transfer') { renderCareerMove(); return; }
   const out = careerOutcome(cr), team = careerTeamNow(cr);
   if (!out) return;                                  // careerOpen puts right a phase with nothing to show before it gets here
@@ -48795,6 +48790,7 @@ function renderCareerMove() {
 /* Start New Career wipes the career and its trophies, so it takes a second tap, as Start Fresh does. It is in My Career, under the Journal, and
    not on the screens between phases (the owner, 26 Dec 2026: "Strange place to have it constantly able to quit"), but for the one where
    Continue is locked: the end of a free first season, where another first season is the only free way on (storeSeasonFree, src/store.js). */
+function careerEndLock() { const locked = !storeHas('career'); $('ce-new').hidden = !locked; $('ce-row').classList.toggle('one', !locked); }   // and as the Full Game arrives, or goes, with that screen up (storeRefresh)
 function careerRestartOff() { careerRestartArmed = false; $('cr-reset').textContent = $('ce-new').textContent = T_('Start New Career'); }
 function careerRestart(b = $('ce-new')) {
   if (!careerRestartArmed) { careerRestartArmed = true; confirmArm(); b.textContent = T_('Tap Again to Start New Career'); return false; }
@@ -49650,8 +49646,9 @@ function careerLifePick(i) {                         // a tap on a choice: its e
      part of each cell to show (shares of the cell, about square), and for men and for women the cells of each skin tone in LOOK_SKIN's order,
      the lightest first, any number of each (cell 0 is the top left, counted along the rows). Its hair and shirts are the same colour keys:
      magenta hair, a blue shirt with cyan piping. */
-const SQUAD_SHEET = { src:'assets/press-players.jpg', cols:4, rows:3, crop:{ x:0.25, y:0, w:0.65, h:0.98 },
-  men:[[0], [1], [4], [5], [8], [9]], women:[[2], [3], [6], [7], [10], [11]] };
+const SQUAD_SHEET = { src:'assets/squad-faces.jpg', cols:8, rows:6, crop:{ x:1/6, y:0, w:2/3, h:1 },   // tools/squad-sheet.py cuts it: 48 people made up for the game, nobody real
+  men:[[0, 1, 2, 3], [8, 9, 10, 11, 17], [16, 18, 19], [24, 25, 26, 27], [32, 33, 34, 35], [40, 41, 42, 43]],
+  women:[[4, 5, 6, 7], [12, 13, 14, 15], [20, 21, 22, 23], [28, 29, 30, 31], [36, 37, 38, 39], [44, 45, 46, 47]], pitch:true };   // pitch: the photos on the pitch's seven too, not the list alone
 const SQUAD_HAIR = [[0, 2, 4, 1, 5, 3], [1, 3, 0, 2, 5, 4], [0, 2, 1, 3], [0, 1, 2], [0, 1], [0, 1]];   // the hair each tone is dealt, by LOOK_HAIR
 const SQUAD_FACE_PX = 112;                              // a photo's side in the cache: sharp at 56px on a phone's screen
 const squadArt = new Map();                             // photo, hair and kit: the recoloured picture, made once, so a list of 17 scrolls smoothly
@@ -49750,7 +49747,7 @@ function squadFaces(root) {
      of Retiring; a tap on one releases him at Start Year and promotes the youngster, Cancel (B, Escape) leaves everything as it was. Who is
      to be released is said under the list, and a second tap on Promoted takes back both. Skip Ahead's summary lists those released.
    ========================================================= */
-let hkDraft = null, hkSel = null, hkSquadMode = 'view', hkManId = null, hkResetArmed = false, hkFix = null;
+let hkDraft = null, hkSel = null, hkSquadMode = 'view', hkManId = null, hkFix = null;
 let hkManFrom = null, hkMan = null, hkManAt = -Infinity, hkResultAt = -Infinity, hkCloseAt = -Infinity, hkKeyAt = -Infinity, hkKeyBack = null;   // the sheet's caller and its man (a retired one is not in the pool); when each screen or panel last came up (careerTapEarly)
 let hkHubAt = -Infinity, hkSheetAt = -Infinity, hkEndAt = -Infinity;   // when the hub, the team sheet and a window's end last came up: a double tap on whatever opened them (Continue, Back, Pick Team) never lands on their own buttons (careerTapEarly)
 const hkKids = () => typeof kidsLevel === 'function' && kidsLevel();
@@ -49890,7 +49887,7 @@ function hcHubOpen(advanced = false) {
   const fixed = hcRepair(hc), kids = hcKids(hc);       // a window dropped on load: drawn again now; Kids switched on: its rules now
   if (fixed || kids) save();
   if (hc.live && hc.live.w && !hwShown() && hcResolveLive(hc) && hcLeftShow(hc)) return;   // a Test left mid-Watch: finished as watching on would (Stage 5), its card first
-  hzClear(); hkResetArmed = false;
+  hzClear();
   // both jobs (Club 3): a window's end or the close season waits for the club's turn, and the club's hub says what is next
   if (clubLinked() && (hc.stage === 'done' || hc.stage === 'close') && !clubNationDue()) { clubHubOpen(advanced); return; }
   if (hc.stage === 'done') { hkEndAt = performance.now(); renderHcEnd(); careerShow('s-coach-end'); return; }
@@ -49927,7 +49924,6 @@ function renderHc() {
   $('hk-play').textContent = wait ? (clubJob.stage === 'sacked' ? T_('Find a New Club') : clubJob.stage === 'tests' ? T_('Club Game First') : T_('Back to Club##the club’s hub')) : squad ? T_('Pick Squad') : T_('Pick Team');
   $('hk-back').textContent = clubLinked() ? T_('Back') : T_('Back to Manage');
   $('hk-table').textContent = hcTableName(hc);
-  $('hk-reset').textContent = T_('Start Fresh'); hkResetArmed = false;
 }
 /* Every button of the hub held for a moment after it comes up (hkHubAt): a double tap on Next, Continue or Announce Squad never lands on
    Pick Team, Squad, Skip Ahead or Back (the review of Head Coach v2, 21 Dec 2026: Skip Ahead's Continue tapped twice opened the team sheet). */
@@ -49938,12 +49934,6 @@ $('hk-squad').addEventListener('click', hkHub(() => hcSquadOpen('view')));
 $('hk-table').addEventListener('click', hkHub(hcTableOpen));
 $('hk-skip').addEventListener('click', hkHub(() => { if (clubLinked()) hcClubMode = true; hcSkipOpen(); }));   // both jobs: the club's Skip Ahead, which runs both
 $('hk-back').addEventListener('click', hkHub(() => (clubLinked() ? clubHubOpen() : manageOpen('nation'))));   // back on Manage's choice, Coach a Nation in focus, as New's Back
-$('hk-reset').addEventListener('click', e => {          // a second tap ends the job, as Career's Start Fresh
-  if (careerTapEarly(e, hkHubAt)) return;
-  if (!hkResetArmed) { hkResetArmed = true; confirmArm(); $('hk-reset').textContent = T_('Tap Again to Start Fresh'); return; }
-  if (confirmSoon()) return;
-  hkResetArmed = false; hcEnd(); manageOpen('nation');   // back where the job was picked, as the club's does: a club may still be yours there
-});
 
 /* ---------- Squad Day, and the squad ---------- */
 /* mode 'pick' on Squad Day: the 12 picked, each man's tick box in or out, Announce Squad at 12; a tap anywhere else on his row opens his
@@ -50046,6 +50036,7 @@ function renderHcMan(m) {
   const hc = hcJob(), retired = !!m.retired, skillName = Object.fromEntries(careerSkills()), shirt = hkManShirt(m), young = !retired && !!hcYouthMan(hc, m.id);
   $('hn-eyebrow').textContent = T_('No. {0}##shirt', m.pos) + ' · ' + hkShirtName(m.pos) + ' · ' + T_('Age {0}', m.age) + (retired ? ' · ' + T_('Retired##a player who has stopped playing') : young ? ' · ' + T_('Under-20s') : '');
   $('hn-title').textContent = hcName(m);
+  $('hn-face').innerHTML = retired ? '' : squadFace(m, hkMe(hc), m.pos); squadFaces($('hn-face'));
   $('hn-rename').hidden = retired;
   const ovr = m.sk ? hcOverall(m) : null, chip = (lbl, v) => `<span class="hk-stat"><span class="lbl" data-fit="wrap">${lbl}</span><b data-fit>${v}</b></span>`;
   // the left column: his Overall, today's number and why, the counts (his fitness among them unless it is already a reason, with its
@@ -50312,8 +50303,9 @@ function hzSay0(m, n, S) {
 }
 function hzCard(m, n, S, me) {
   const cls = `hz-pl f${m.knock ? 3 : hkKids() ? 0 : clamp(m.fit, 0, 2)}`, star = (S.stars.get(n) || []).length ? hkStar : '', kick = S.s.k === m.id ? `<span class="hz-boot">${hkBoot}</span>` : '';
-  const inner = `${careerShirt(me, n)}<span class="hz-tags">${kick}${star}</span><span class="hz-rt">${hcRating(m, n)}</span><span class="hz-nm" data-hfit="11">${esc(hcName(m))}</span><span class="hz-marks">${hzFit(m)}${hkForm(m)}</span>${S.s.c === m.id ? `<span class="hk-arm hz-armb" aria-hidden="true">${T_('Captain')}</span>` : ''}`;
-  return `<button class="${cls}" data-id="${m.id}" data-n="${n}" aria-label="${esc(hzSay0(m, n, S))}"${hkKids() ? '' : ' aria-pressed="false"'}>${inner}</button>`;
+  const photo = SQUAD_SHEET.pitch && squadFacesOn();     // his photo in the shirt's place, his number on it; the shirt for children, as in the list
+  const inner = `${photo ? squadFace(m, me, n) + `<span class="hz-no" aria-hidden="true">${n}</span>` : careerShirt(me, n)}<span class="hz-tags">${kick}${star}${photo ? hkForm(m) : ''}</span><span class="hz-rt">${hcRating(m, n)}</span><span class="hz-nm" data-hfit="11">${esc(hcName(m))}</span><span class="hz-marks">${hzFit(m)}${photo ? '' : hkForm(m)}</span>${S.s.c === m.id ? `<span class="hk-arm hz-armb" aria-hidden="true">${T_('Captain')}</span>` : ''}`;
+  return `<button class="${cls}${photo ? ' hz-face' : ''}" data-id="${m.id}" data-n="${n}" aria-label="${esc(hzSay0(m, n, S))}"${hkKids() ? '' : ' aria-pressed="false"'}>${inner}</button>`;
 }
 /* A club's partnerships (src/club-pairs.js), a link under the cards of the front row and of the half-backs with its word on it. None yet, none drawn. */
 function hzBonds(S) {
@@ -50331,7 +50323,7 @@ function renderHcSheet() {
   const own = !kids && !hc.sheet;                     // Pick For Me picks the seven for every Test (no seven of your own set): its button pressed
   $('hz-auto').setAttribute('aria-pressed', String(own)); $('hz-auto').classList.toggle('on', own);
   $('hz-pitch').innerHTML = S.men.xi.map((m, i) => (m ? hzCard(m, i + 1, S, me) : '')).join('') + hzBonds(S) + `<div class="hz-note" id="hz-note">${hzNoteHtml(S)}</div>`;
-  $('hz-pitch').setAttribute('aria-label', T_('Your Seven'));
+  $('hz-pitch').setAttribute('aria-label', T_('Your Seven')); squadFaces($('hz-pitch'));
   hzMarks(S);
   for (const id of hkFlash) { const el = hzCardOf(id), L = $('hz-blist'); if (!el) continue; el.classList.add('flash'); if (L.contains(el)) L.scrollTop = el.offsetTop - 4; }   // whoever came off in view on the bench
   hkFlash = [];
@@ -51940,7 +51932,7 @@ DEFAULT_FOCUS['s-coach-watch'] = () => (hkW && hkW.mode === 'call' ? hwQ('[data-
    Every button is held for a moment as its screen comes up (careerTapEarly), so a double tap on whatever opened it never presses it; every
    screen has a Back that Escape and a controller's B reach (data-back).
    ========================================================= */
-let cnDraft = null, cnAt = -Infinity, cbAt = -Infinity, ceAt = -Infinity, ciAt = -Infinity, mgAt = -Infinity, cbResetArmed = false;
+let cnDraft = null, cnAt = -Infinity, cbAt = -Infinity, ceAt = -Infinity, ciAt = -Infinity, mgAt = -Infinity, mgArmed = '';
 const clubTap = (el, at, f) => $(el).addEventListener('click', e => { if (!careerTapEarly(e, at())) f(e); });
 
 /* ---------- Manage: Coach a Club or Coach a Nation ---------- */
@@ -51960,8 +51952,19 @@ function renderManage() {
   $('mg-nation').innerHTML = card(T_('Coach a Nation'), nat, nat ? sideName(nat) + ' · ' + hcFix(h) : T_('Pick a nation and win its Tests.'));
   storeMark($('mg-club'), 'coach', storeClubFree());
   storeMark($('mg-nation'), 'coach', storeCoachFree());
+  manageFresh();
   careerFit($('s-manage'));
 }
+/* Start Fresh, under the card of each job you have, and not on its hub (the owner, 26 Dec 2026, of a career's: "Strange place to have it constantly
+   able to quit"): the second tap ends that job and no other, and the choice of a job stays up. One tapped puts the other back as it was. */
+function manageFresh() { mgArmed = ''; for (const [id, job] of [['cb-reset', clubJob], ['hk-reset', headCoach]]) { $(id).textContent = T_('Start Fresh'); $(id).hidden = !job; } }
+function manageEnd(id, end, at) {
+  if (mgArmed !== id) { manageFresh(); mgArmed = id; confirmArm(); $(id).textContent = T_('Tap Again to Start Fresh'); return; }
+  if (confirmSoon()) return;
+  end(); manageOpen(at);
+}
+clubTap('cb-reset', () => mgAt, () => manageEnd('cb-reset', clubEnd, 'club'));
+clubTap('hk-reset', () => mgAt, () => manageEnd('hk-reset', hcEnd, 'nation'));
 clubTap('mg-club', () => mgAt, () => clubHubOpen());
 clubTap('mg-nation', () => mgAt, () => hcHubOpen());
 $('mg-back').addEventListener('click', () => goHome($('b-manage')));
@@ -52118,7 +52121,7 @@ function clubHubOpen(advanced = false) {
   }
   if (hcKids(job)) save();
   if (clubLinked() && hcRepair(headCoach)) save();     // both jobs: a window of the nation's dropped on load, drawn again now, as its own hub does (Next did nothing without one)
-  hzClear(); cbResetArmed = false;
+  hzClear();
   if (clubPaperWaiting(job)) { clubPaperOpen(advanced === true); return; }   // the season's paper, once, before whatever comes next (src/ui-club-history.js)
   clubWeekSweep();                                     // both jobs: a Test week's club game played since, by itself (Club 3, src/club-call.js)
   if (clubNationDue()) {                               // the nation's step first: its window's end on its own screen, else the hub with its Next
@@ -52190,7 +52193,6 @@ function renderClubHub() {
   const off = f && f.round && !clubFixtures(job, clubYour(job))[f.round - 1].some(p => p.includes(job.id)) ? [T_('No Game in Round {0}', f.round)] : [];   // an odd league's round off passes by itself: said, or Round 1 was followed by Round 3
   $('cb-line').textContent = [...(place ? [ordinal(place)] : []), ...(T ? [T_('Won') + ' ' + T.w, ...(T.d ? [T_('Drawn') + ' ' + T.d] : []), T_('Lost') + ' ' + T.l] : [])].join(' · ') + off.map(t => (place ? '\u00a0· ' : '') + t.replace(/ /g, '\u00a0')).join(''); $('cb-line').hidden = !$('cb-line').textContent;
   $('cb-next').innerHTML = f ? careerFixtureHtml(f).replace(/data-fit>/g, 'data-fit="wrap">') : '';   // a long name on two lines, never over the next (Old Caterhamians Women)
-  $('cb-reset').textContent = clubLinked() ? T_('Start Fresh: Club') : T_('Start Fresh'); cbResetArmed = false;
   clubHubCall(job);                                    // Club 3: the two cards, Union Watch, and Next across both jobs (src/ui-club-call.js)
   storeMark($('cb-play'), 'coach', storeClubFree());
   storeMark($('cb-skip'), 'coach', storeClubFree());
@@ -52202,12 +52204,6 @@ clubTap('cb-info', () => cbAt, () => clubInfoOpen());
 $('cb-card').addEventListener('click', clubDeskTap(() => cbAt));   // the card's tiles (drawn with it)
 clubTap('cb-skip', () => cbAt, () => hcSkipOpen());
 clubTap('cb-back', () => cbAt, () => manageOpen('club'));
-$('cb-reset').addEventListener('click', e => {          // a second tap ends the club, as Head Coach's Start Fresh
-  if (careerTapEarly(e, cbAt)) return;
-  if (!cbResetArmed) { cbResetArmed = true; confirmArm(); $('cb-reset').textContent = T_('Tap Again to Start Fresh'); return; }
-  if (confirmSoon()) return;
-  cbResetArmed = false; clubEnd(); manageOpen('club');
-});
 
 /* ---------- the table ---------- */
 /* The league as it stands after the rounds you have played (Head Coach's table screen): the places that go up and down marked, your row

@@ -157,19 +157,21 @@ function pressShirt(data,kit,trim){
     }
   }
 }
-let pressSheet;
+const PRESS_SHEET={src:'assets/press-players.jpg',cols:4,rows:3},pressSheets={};   // the career's own dozen; a club's player has his photo from the team sheet's (src/squad-face.js)
 function drawPressPortrait(root,r){
   const cv=root.querySelector?.('.press-model'),p=r.photo;
   if(!cv||!p)return;
+  const own=Number.isInteger(p.cell),S=own?SQUAD_SHEET:PRESS_SHEET;
+  let pressSheet=pressSheets[S.src];
   if(!pressSheet){
-    pressSheet=new Image();
-    pressSheet.src='assets/press-players.jpg';
+    pressSheet=pressSheets[S.src]=new Image();
+    pressSheet.src=S.src;
   }
   const draw=()=>{
     if(!cv.isConnected)return;
-    const g=cv.getContext('2d'),n=Number.isInteger(p.cell)?p.cell:pressFace(p.look);   // cell: a club's player, his own photo (src/squad-face.js)
-    const w=pressSheet.naturalWidth/4,h=pressSheet.naturalHeight/3;
-    g.drawImage(pressSheet,n%4*w+2,Math.floor(n/4)*h+2,w-4,h-4,0,0,cv.width,cv.height);
+    const g=cv.getContext('2d'),n=own?p.cell:pressFace(p.look),in_=own?0:2;
+    const w=pressSheet.naturalWidth/S.cols,h=pressSheet.naturalHeight/S.rows;
+    g.drawImage(pressSheet,n%S.cols*w+in_,Math.floor(n/S.cols)*h+in_,w-2*in_,h-2*in_,0,0,cv.width,cv.height);
     const pixels=g.getImageData(0,0,cv.width,cv.height);
     pressHair(pixels.data,p.look.hair);
     pressShirt(pixels.data,p.kit,p.trim);

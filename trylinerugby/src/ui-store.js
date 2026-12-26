@@ -165,7 +165,7 @@ function storeRefresh(granted) {
   if (!$('s-home').hidden) renderHome();
   if (!$('s-teams').hidden) renderTeams();
   if (!$('s-join').hidden) renderJoin();
-  if (!$('s-career-end').hidden) storeMark($('ce-go'), 'career');   // Continue after the free first season: its lock goes as the unlock arrives
+  if (!$('s-career-end').hidden) { if ($('ce-go')) storeMark($('ce-go'), 'career'); careerEndLock(); }   // Continue after the free first season: its lock goes as the unlock arrives, and Start New Career beside Back to Menu with it
   if ($('m-store').hidden) return;
   if (storeUi.unpriced && storePrices[storeUi.unpriced]) { storeUi.unpriced = null; storeUi.msg = ''; }   // the store answered after all: its out-of-reach message goes
   if (granted && !storeUi.busy) {
