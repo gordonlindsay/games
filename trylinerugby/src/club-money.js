@@ -332,7 +332,7 @@ const clubBestSeven = job => new Set(hcPickSeven(job.pool.map(m => ({ ...m, knoc
 function clubAssist(job) {
   const end = clubEnding(job), cap = clubMoneyBand(job) === 'full' ? clubWageCap(job) : Infinity;
   for (const m of end) m.rn = 0;
-  const staying = job.pool.filter(m => m.c > 0), seven = clubBestSeven(job), top = m => (seven.has(m.id) ? 1 : 0);
+  const staying = job.pool.filter(m => m.c > 0), seven = clubBestSeven(job), top = m => (clubAskLast(job, m) ? 2 : seven.has(m.id) ? 1 : 0);   // asked for one more year: first of all
   for (const m of end.slice().sort((a, b) => top(b) - top(a) || hcOverall(b) - hcOverall(a) || a.id - b.id)) {
     const better = staying.filter(x => x.pos === m.pos && hcOverall(x) >= hcOverall(m)).length;
     if (clubMoodOut(job, m) || (better >= 2 && !top(m)) || clubBill(job, true) + m.ask > cap) continue;
@@ -360,12 +360,13 @@ function clubRenewNext(job, id) {
 }
 /* A new deal before the old one runs out: in the last year of a contract, in the season or its close season, a year or two more (one from
    CLUBM.old), at the wage the player's quality earns now, a tenth more for one who has started more than half the games so far, and paid from
-   now on. clubExtendWhy: '' where it can be signed, 'no' (not the last year, or a game under way), 'mood' (Wants Out: src/club-mood.js), or 'limit' (past the wage limit). */
+   now on. clubExtendWhy: '' where it can be signed, 'no' (not the last year, or a game under way), 'mood' (Wants Out: src/club-mood.js), 'last' (retires this summer), or 'limit' (past the wage limit). */
 const clubExtendYears = m => (m && m.age >= CLUBM.old ? 1 : 2);
 const clubExtendAsk = (job, m) => clubRound(clubWageOf(job, m)*(job.stage === 'tests' && (m.st | 0)*2 > clubGames(job) ? 1 + CLUBM.rise : 1)*clubMoodAsk(job, m));
 function clubExtendWhy(job, m) {
   if (!m || m.c !== 1 || job.live || (job.stage !== 'tests' && job.stage !== 'close') || !clubHasMoney(job)) return 'no';
   if (clubMoodOut(job, m)) return 'mood';
+  if (clubAskGoing(job, m.id)) return 'last';          // a farewell season (src/club-ask.js)
   const ask = clubExtendAsk(job, m), more = Math.round((ask - (m.w | 0))*clubLeftShare(job));   // one who asks for no more than now adds nothing, whatever the bill is already
   return more > 0 && clubMoneyBand(job) === 'full' && clubBill(job, job.stage === 'close') + more > clubWageCap(job) ? 'limit' : '';
 }

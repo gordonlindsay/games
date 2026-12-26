@@ -729,6 +729,38 @@ Each item below is one pull request. I merge each one only after its checks are 
 - A question left unanswered does nothing. Skip Ahead is never asked, so it neither spends money nor changes anyone's form.
 - Save: `job.ask`. A player given the game off reads Rested, not Knock, and has the shirt back after it.
 
+### More dilemmas, promises and photos (26 Dec 2026)
+- 24 cards, up from eight. Two or three answers each. The sixteen new ones are about people: how they feel, what they want and what you said last time.
+- The same six a season, plus up to three you brought on yourself. Never two rounds running, never twice in a season, and last season's cards come after the rest.
+
+  | Card | Comes up when | Answers |
+  |---|---|---|
+  | Wants to Start | A bench player with a claim has missed two of your games | Promise a Start, Be Honest, Earn It |
+  | Pushing for a Place | A player of 21 or under is outside the seven | Promise a Start, Extra Coaching, Wait a Year |
+  | Wants a New Contract | One of your best four is in the last year | Sign It, Wait for the Summer |
+  | Thinking of Retiring | Someone of 31 or over, the season a third gone | One More Year, A Farewell Season, Teach a youngster |
+  | Late for Training | Any time, a Hot-Headed player more often | Extra Laps, A Quiet Word, Let It Go |
+  | Two Fall Out | Any time | Back one, back the other, Sit Them Down |
+  | Homesick | A player of 22 or under | A Few Days at Home, Invite the Family, Keep Busy |
+  | Not Settling In | Someone who joined this season | Ask a senior to Help, Extra Training, Give It Time |
+  | Lost Confidence | A starter is Out of Form | Back Them, Kicking Practice, A Week Off |
+  | On a Losing Run | Three defeats running | Team Meeting, Train Harder, Games Night |
+  | Tickets Cost Too Much | Your price is High, before a home game | Back to Normal, Children Go Free, Keep the Price |
+  | A Sponsor Wants Two Players | You have a sponsor | Send them, Not Before a Game |
+  | You Promised a Start | You broke a promise | Start Next Game, Say Sorry, No Excuses |
+  | Lost the Armband | You moved it from a captain of three games or more | Give It Back, Explain Why |
+  | You Turned Down a Bid | You did | Raise the Wage, We Need You Here |
+  | Moaned to the Paper | Someone Wants Out, once a season | Talk It Out, Ban for a Game |
+
+- **Promises.** A start promised is owed within three of your games. The team sheet says Owed and the round, and the player's sheet says it in full. Pick For Me keeps it on the last of them. In a game that plays itself they borrow the shirt for that one game.
+- A knock, a game off or a call-up on the last one gives them the next game instead. Broken, they are Unhappy and it comes back as a question, unless you start them first. Broken twice, they Want Out; a Loyal player or a Junior stays Unhappy.
+- **Character decides how it lands.** Be Honest is taken well by a Loyal or Professional player and badly by an Ambitious or Hot-Headed one. The chips show that player's own reaction before you pick, so nothing is hidden.
+- **One More Year** puts them first when contracts are renewed in the summer, as far as the wage limit goes; letting them go is still yours. After A Farewell Season they sign nothing more.
+- A Loyal player never Wants Out over an answer. For Juniors nobody goes lower than Unhappy. Kids and Minis have the same three cards as before, with drawings and only good results.
+- **Pictures.** 59 photos, one an answer, the shirts in the club's colours. Made up, nobody real, seen from behind or at a distance, no maker's mark. Cut, and faces and marks painted out, from the sheets they were made on by `tools/ask-photos.py`. They are in the offline list, about 1.9 MB in all.
+- Save: `job.ask` gains `was`, `more`, `wait`, `had`, `owe` and `last`; `job.arm` is the captain and for how many games. A save from before opens as it was.
+- Next: leaders and feuds.
+
 ### Partnerships (24 Dec 2026)
 - Clubs only. The half-backs (4 and 5) and the front row (1, 2, 3) are counted by who starts together, whichever of those shirts each one wears.
 - Settled from 8 starts together, Trusted from 20. Settled adds 15% of the most the mood can be, Trusted 30%, all inside the mood's own limit.
@@ -757,7 +789,7 @@ Each item below is one pull request. I merge each one only after its checks are 
   | Hot-Headed | Down and up faster |
   | Professional | Form never drops for it |
 
-- Unhappy costs a step of form once, and 15% more is asked for a new contract. Wants Out signs none, in the season or the summer, and the assistant cannot renew them either. A new contract is a fresh start, and a summer halves what is left.
+- Unhappy from being left out or losing costs a step of form once (an answer to a dilemma does not), and 15% more is asked for a new contract. Wants Out signs none, in the season or the summer, and the assistant cannot renew them either. A new contract is a fresh start, and a summer halves what is left.
 - Kept out by someone as good, a player who has grown into your best seven by the summer will sign after all. Kept out by a worse one, they will not.
 - The news after a game says when someone becomes unhappy or wants to leave. The squad's list marks only those two.
 - Happy starters and unhappy players move the team's mood a little, inside the mood's own limit.

@@ -31,7 +31,7 @@ const cdEnding = job => job.pool.filter(m => (job.stage === 'close' ? m.c === 0 
 const cdBest = (a, b) => hcOverall(b) - hcOverall(a) || a.id - b.id;
 const cdMen = job => { const end = new Set(cdEnding(job)); return cdView === 'end' ? [...end].sort(cdBest) : job.pool.slice().sort((a, b) => end.has(b) - end.has(a) || cdBest(a, b)); };
 /* How a contract stands: its seasons left, or what has been chosen for one that has run out. */
-const cdTerm = (job, m) => (m.c === 0 ? (m.rn > 0 ? TN_(m.rn, 'Staying {0} Year', 'Staying {0} Years') : T_('Leaving##a contract')) : m.c === 1 && job.stage !== 'close' ? T_('Ends This Season##a contract') : TN_(m.c, '{0} Year Left', '{0} Years Left'));
+const cdTerm = (job, m) => (m.c > 0 && clubAskGoing(job, m.id) ? T_('Retires This Summer') : m.c === 0 ? (m.rn > 0 ? TN_(m.rn, 'Staying {0} Year', 'Staying {0} Years') : T_('Leaving##a contract')) : m.c === 1 && job.stage !== 'close' ? T_('Ends This Season##a contract') : TN_(m.c, '{0} Year Left', '{0} Years Left'));
 const cdYears = n => TN_(n, '{0} Year', '{0} Years');
 
 function renderClubDeals() {
@@ -82,11 +82,12 @@ function cdSide(job, side = $('dl-side'), more = '') {
     btns = (wont ? `<p class="mk-off">${T_('Won’t Sign a New Contract')}</p>` : `<div class="seg dl-years" role="group" aria-label="${T_('Contract')}">${opt(0, T_('Let Go'))}${[1, 2, 3].filter(y => y <= most).map(y => opt(y, cdYears(y))).join('')}</div>`) + (more ? `<div class="mk-btns">${more}</div>` : '');
   } else {
     const ext = clubExtendWhy(job, m), ask = clubExtendAsk(job, m);
-    body = (ext === 'no' || more ? line(T_('Contract'), esc(cdTerm(job, m))).replace('<b>', m.c === 1 && !close ? '<b class="dl-end">' : '<b>') : '') + half(line(T_('Wage'), clubCoin(m.w)), !ext || ext === 'limit');
-    const no = ext === 'mood' ? T_('Won’t Sign a New Contract') : T_('Over the Wage Limit');
+    const asks = !ext || ext === 'limit';                // the rest sign nothing, so ask for nothing
+    body = (ext === 'no' || more ? line(T_('Contract'), esc(cdTerm(job, m))).replace('<b>', m.c === 1 && !close ? '<b class="dl-end">' : '<b>') : '') + half(line(T_('Wage'), clubCoin(m.w)), asks);
+    const no = ext === 'mood' ? T_('Won’t Sign a New Contract') : ext === 'last' ? T_('Retires This Summer') : T_('Over the Wage Limit');
     if (ext !== 'no') {
-      body += (ext === 'mood' ? '' : half(line(more ? T_('Asks##for a season') : T_('Asks to Stay'), clubCoin(ask)))) + feels;
-      btns += ext ? `<p class="mk-off">${no}</p>` : `<div class="mk-btns dl-more">${[1, 2].filter(y => y <= clubExtendYears(m)).map(y => `<button class="btn" data-add="${y}"><span class="dl-add" data-hfit="11">${TN_(y, 'Add {0} Year', 'Add {0} Years')}</span></button>`).join('')}</div>`;
+      body += (asks ? half(line(more ? T_('Asks##for a season') : T_('Asks to Stay'), clubCoin(ask))) : '') + feels;
+      btns += ext ? (more && ext === 'last' ? '' : `<p class="mk-off">${no}</p>`) : `<div class="mk-btns dl-more">${[1, 2].filter(y => y <= clubExtendYears(m)).map(y => `<button class="btn" data-add="${y}"><span class="dl-add" data-hfit="11">${TN_(y, 'Add {0} Year', 'Add {0} Years')}</span></button>`).join('')}</div>`;
     }
     if (more && ext === 'no' && m.c > 1 && !job.live) body += `<p class="mk-left" data-fit="wrap">${T_('Can be renewed in its last season.##a contract')}</p>`;
     const rel = why ? '' : `<button class="btn warn" id="dl-rel">${T_('Release##let a player go')}</button>`;

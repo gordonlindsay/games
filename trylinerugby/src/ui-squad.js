@@ -2,8 +2,8 @@
    Squad, from the hub (the owner, 26 Dec 2026: "From squad I should be able to click on the player and see them, their mood / profile and contract
    status. I should be ok to release from there or renew contract"; shown wireframes). Both jobs. Squad Day's picking is src/ui-coach.js's.
    - A card a player, in the seven shirts' columns, the best first, all of them in view: the photo, the Overall with form's arrow, a young one's
-     potential, the name, and one line: what keeps them out or wears them (a knock, a call-up, their fitness), else a low mood, else how long the
-     contract has left (Ending in gold), or for a nation their caps.
+     potential, the name, and one line: what keeps them out or wears them (a knock, a call-up, their fitness), else a start they are owed, else a low
+     mood, else how long the contract has left (Ending in gold, Retiring), or for a nation their caps.
    - A tap on one only shows them: their panel comes up over the side of the page away from the card, so the card stays in view and the others beside
      it are a tap away. On it the photo, the position, age, Overall and potential, the five skills where there is the height, at a club the
      character and the mood with why, and the contract. That part is the Contracts page's own (cdSide, src/ui-club-deals.js): a year or two
@@ -20,9 +20,11 @@ function hqLine(hc, m) {
   if (away) return [T_('Called Up##a club player away with the national side this week'), 'amber'];
   if (m.knock) return [hkKnock(m), 'amber'];
   if (m.fit > 0) return [hkFitWord(m), 'amber'];
+  if (club && !hkKids() && clubAskOwes(hc, m.id) && !hcSheet(hc).xi.includes(m.id)) return [T_('Owed##a start promised to a player'), 'amber'];   // by which round is on the panel (clubMoodWhy)
   if (club && clubMoodLow(hc, m)) return [T_(CLUB_MOODS[clubMoodOf(hc, m)]), 'moody'];
   if (!club) return [TN_(m.caps, '{0} Cap', '{0} Caps'), ''];
   if (!clubHasMoney(hc) || !Number.isInteger(m.c)) return [TN_(m.caps, '{0} Game', '{0} Games'), ''];
+  if (m.c > 0 && clubAskGoing(hc, m.id)) return [T_('Retiring##this summer'), 'end'];
   if (m.c === 0) return m.rn > 0 ? [T_('Staying##a contract'), ''] : [T_('Leaving##a contract'), 'end'];
   return m.c === 1 && hc.stage !== 'close' ? [T_('Ending##contracts'), 'end'] : [cdYears(m.c), ''];
 }

@@ -55,6 +55,8 @@ const out = (q, n, run = 0) => { const news = []; for (let i = 0; i < n; i++) ne
 
 // 3. each character
 {
+  // whatever the games left out, one a worse player kept out who Wants Out still does come summer, though one of the best seven (Codex on #125: at 11 games he signed)
+  for (const c of ['pro', 'amb', 'hot']) { let n = 0; const bad = []; for (let g = 1; g <= 22; g++) { const q = ID(c); like(q, -3); q.m.sk = q.m.sk.map(() => 99); out(q, g); if (C.moodOf(q.j, q.m) !== 'out' || !C.bestSeven(q.j).has(q.m.id)) continue; n++; C.moodClose(q.j); if (C.moodOf(q.j, q.m) !== 'out') bad.push(g); } ok(n > 8 && !bad.length, `${c}: kept out by a worse player for any of ${n} lengths, Wants Out come summer` + (bad.length ? ', but not after ' + bad : '')); }
   const at = (c, gap) => { const q = ID(c); like(q, gap); return C.moodClaim(q.j, q.m, q.on); };
   let g = 0; for (let k = 1; k < 20; k++) if (at('amb', k) && !at('pro', k)) g++; ok(g > 0, `Ambitious: a claim from further off (${g} ratings more)`);
   const l = ID('loy'); like(l, -3); out(l, 30); ok(C.moodOf(l.j, l.m) === 'low', 'Loyal: Unhappy at the worst');

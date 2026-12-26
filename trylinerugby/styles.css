@@ -908,6 +908,17 @@ body:has(#m-pause.cam-preview:not([hidden])) :is(#controls,#b-pause,#banner,.hc,
 .cr-opts{grid-area:opts;display:flex;gap:12px;min-height:0;align-self:stretch}
 .cr-dilemma.cq-card{grid-template-areas:"eye back" "q back" "opts opts";grid-template-rows:auto auto minmax(0,1fr)}   /* a club's: whose, before which round, then as Career's */
 .cq-eyebrow{grid-area:eye;margin:0}
+.cr-dilemma.cq-card:has(.cq-face:not([hidden])){grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"face eye back" "face q back" "opts opts opts"}   /* one about a player: their photo beside the question */
+.cq-face{grid-area:face;align-self:start}
+.cq-face .sq-face{width:56px;height:56px}
+.cq-eyebrow b{font-weight:inherit;color:var(--chalk)}
+.cq-eyebrow b.low{color:var(--alert)}
+.cq-run{white-space:nowrap}
+.cq-run::before{content:" · "}
+@media (max-width:720px){.cq-face:not([hidden]) ~ .cq-eyebrow .cq-run{display:block}.cq-face:not([hidden]) ~ .cq-eyebrow .cq-run::before{content:none}}   /* Automatic's run on a line of its own beside a player */
+.cr-opt .cq-photo{object-fit:cover;border-radius:4px;background:rgba(0,0,0,.3)}
+.cq-three .btn.cr-opt{padding:7px}
+#s-club-ask.cq-three .nm{font-size:clamp(16px,5.6vh,24px)}
 .cq-card .cr-chip .oc{color:inherit}
 .btn.cr-opt{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;min-width:0;min-height:0;padding:8px;border-width:2px;text-align:center}
 .cr-opt .dk-art{display:block;width:100%;height:auto;aspect-ratio:2/1;flex:0 1 auto;min-height:0}   /* 2:1 when there is room, shorter (and drawn narrower, centred) when there is not */
