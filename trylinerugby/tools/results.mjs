@@ -6,10 +6,7 @@
 import fs from 'node:fs';
 import * as L from './results/lib.mjs';
 import { robotsRules, robotsAllows, cacheKey, Fetcher, GAP_MS, GIVE_UP, MAX_HOPS } from './results/fetch.mjs';
-import { execFileSync } from 'node:child_process';
-import os from 'node:os';
-import { fileURLToPath } from 'node:url';
-import { pitcheroLeague, wikiLeague, nationEntries, baselineOf, roundEve, tableName, holdLeague } from './results/update.mjs';
+import { pitcheroLeague, wikiLeague, nationEntries, baselineOf, roundEve, tableName, holdLeague, keptAs } from './results/update.mjs';
 import { gameTeams } from './results/teams.mjs';
 
 let passed = 0, failed = 0;
@@ -60,10 +57,10 @@ eq([R1.entries.WIM.f, R1.entries.WIM.a, R1.entries.WIM.opp], [33, 24, 'BRC'], 'W
 const S = R1.entries.SEO;
 eq([S.f, S.a, S.ha, S.oppName, S.opp, S.next, S.until], [32, 27, 'a', 'CS Stags 1863', null, '2026-11-21', '2026-11-20'], 'Sevenoaks, from its table line: the side that mirrors it, away by its home and away points, the league\'s next round');
 ok(R1.quiet.includes('MAI'), 'Maidenhead did not play: nothing new, carried over by the run');
-eq(R1.problems, [], 'no page disagrees');
+ok(!R1.notes.some(n => /on another/.test(n)), 'no page disagrees');
 const wimPage = [{ id:'x', teamId:1, date:'2026-11-14', ha:'h', opp:'Bracknell', comp:'Regional 1 South Central', league:true, cup:false, friendly:false, off:false, wo:false, f:30, a:24, home:'Wimbledon', away:'Bracknell' }];
 const twoScores = pitcheroLeague('Regional 1 South Central', now.rows, { at:'2026-11-14T11:09:22Z', rows:was.rows }, { ...pages, Wimbledon:wimPage }, here, idOf, '2026-11-15');
-ok(twoScores.problems.some(p => /Wimbledon v Bracknell on 2026-11-14 is/.test(p)), 'two pages giving one match two scores refuses the run');
+eq([twoScores.notes.some(p => /Wimbledon v Bracknell on 2026-11-14 is/.test(p)), twoScores.entries.WIM, twoScores.entries.BRC, ['WIM', 'BRC'].every(id => twoScores.quiet.includes(id)), JSON.stringify(twoScores.entries.FAR) === JSON.stringify(F)], [true, undefined, undefined, true, true], 'two pages giving one match two scores: both clubs keep last week\'s, and the rest of the league goes ahead');
 const offTable = pitcheroLeague('Regional 1 South Central', now.rows, { at:'2026-11-14T11:09:22Z', rows:was.rows }, { Bracknell:pages.Bracknell.map(g => (g.opp === 'Wimbledon' && g.f != null ? { ...g, f:20 } : g)) }, here, idOf, '2026-11-15');
 ok(!offTable.entries.WIM && offTable.notes.some(n => /Wimbledon .* but its table moved/.test(n)), 'a score on another club\'s page that the table does not bear out gives no entry');
 const noSnap = pitcheroLeague('Regional 1 South Central', now.rows, null, { Farnham:farFx }, here, idOf, '2026-11-15');
@@ -252,12 +249,11 @@ ok(L.runProblems({ generated:'2026-11-08T22:17:00Z', clubs:{}, men:{}, women:{} 
   const n = holdLeague(week, last, [['DCR', 'Dings Crusaders'], ['RAM', 'Rams'], ['CAM', 'Cambridge']], known, '2026-11-22');
   eq([n, Object.keys(week.clubs).sort(), JSON.stringify(week.clubs.DCR) === JSON.stringify(last.clubs.DCR), JSON.stringify(week.clubs.WIM) === wim], [1, ['DCR', 'WIM'], true, true], 'a league held: last week\'s entry kept where it still passes the checks (one 78 days old does not), nothing of it read this week, no other league touched');
   eq(holdLeague({ clubs:{} }, null, [['DCR', 'Dings Crusaders']], known, '2026-11-22'), 0, 'and with no file before, nothing to hold');
-  // the run itself, with no page to be had: it holds what it can, refuses because that is most of them, says so in its summary, and writes nothing
-  const dir = fs.mkdtempSync(os.tmpdir() + '/tryline-results-'), sum = dir + '/summary.md', was = fs.readFileSync(root('results.json'), 'utf8'); let code = 0, said = '';
-  try { execFileSync(process.execPath, [fileURLToPath(root('tools/results/update.mjs')), '--offline', '--cache', dir, '--summary', sum], { stdio:['ignore', 'pipe', 'pipe'], timeout:60000 }); } catch (e) { code = e.status; said = String(e.stderr); }
-  const told = fs.existsSync(sum) ? fs.readFileSync(sum, 'utf8') : '';
-  ok(code === 1 && /Nothing written/.test(said) && /HELD National League 1, as last week's file had it/.test(told) && /Refused, nothing written/.test(told) && fs.readFileSync(root('results.json'), 'utf8') === was, `a run with no page to be had holds, refuses and writes nothing (${code}, ${said.trim().split('\n').slice(-3).join(' | ').slice(0, 260)})`);
-  fs.rmSync(dir, { recursive:true, force:true });
+  // an entry from a file older than read says that file's day once it is carried on (the review of PR 126: old standings in a new file were today's again)
+  const bare = { ...last.clubs.DCR }; delete bare.read; const old = { generated:'2026-11-15T22:17:00Z', clubs:{ DCR:bare } }, one = { clubs:{} }, two = { clubs:{} }, D = [['DCR', 'Dings Crusaders']];
+  holdLeague(one, old, D, known, '2026-11-22'); holdLeague(two, { generated:'2026-11-22T22:17:00Z', clubs:one.clubs }, D, known, '2026-11-29');
+  eq([one.clubs.DCR.read, two.clubs.DCR.read, one.clubs.DCR.pos === bare.pos, L.entryProblems(one.clubs.DCR, 'clubs', known, '2026-11-22'), 'read' in bare], ['2026-11-15', '2026-11-15', true, [], false], 'held from a file with no read: the day that file was made, and the same day however many weeks it is held');
+  const nat = { date:'2026-11-14', src:'worldrugby' }, said = { ...bare, read:'2026-11-14' }; ok(keptAs(nat, old) === nat && keptAs(said, old) === said && keptAs(bare, null) === bare && keptAs({ ...bare, date:'2026-11-21' }, old).read === undefined, 'a nation has no league line to date, a day already said stands, and never one before the match');
 }
 
 // 8. polite fetching

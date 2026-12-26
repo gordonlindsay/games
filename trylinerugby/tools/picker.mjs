@@ -191,6 +191,13 @@ const W = home => WORLD.filter(l => l.home === home).flatMap(l => [...new Set(l.
   { fresh(); D.setTwo(true); D.openTeams('two'); const t = el(0, 'pick'), press = { pointerId:9, target:t, clientX:300, clientY:200 };
     swipe(0, -60, 0); P.click({ target:t, detail:1 }); const own = P.state().sides[0].set; $('t-sides').fire('pointerdown', press); $('t-sides').fire('pointerup', press); P.click({ target:t, detail:1 });
     ok(!own && view(0).i === 1 && P.state().sides[0].set, `a swipe, then a tap at once: the swipe's own click sets nothing, the tap sets the team it brought (${[own, view(0).i, P.state().sides[0].set].join(' ')})`); D.setTwo(false); fresh(); D.openTeams('quick'); }
+  // 2 Players, both at once: Player 1 taps Next with Player 2's finger down on theirs, and is a team on, never a country (26 Dec 2026: the second finger left the first's long press running)
+  { fresh(); D.setTwo(true); D.openTeams('two'); const real = globalThis.setTimeout, stop = globalThis.clearTimeout, live = new Map(); let id = 0;
+    globalThis.setTimeout = (f, ms) => { live.set(++id, { f, ms }); return id; }; globalThis.clearTimeout = n => { live.delete(n); };
+    const at = view(0).group.key, one = { pointerId:11, target:el(0, 'next'), clientX:200, clientY:300 }, other = { pointerId:12, target:el(1, 'pick'), clientX:600, clientY:200 };
+    $('t-sides').fire('pointerdown', one); const held = [...live.values()].filter(t => t.ms === 500).length; $('t-sides').fire('pointerdown', other); $('t-sides').fire('pointerup', one); const left = [...live.values()].filter(t => t.ms === 500); $('t-sides').fire('pointerup', other);
+    globalThis.setTimeout = real; globalThis.clearTimeout = stop; for (const t of left) t.f();
+    ok(held === 1 && !left.length && view(0).group.key === at, `two fingers, one on each side: letting go of Next ends its long press (${held} running, ${left.length} left, ${view(0).group.key})`); D.setTwo(false); fresh(); D.openTeams('quick'); }
   // a swipe from a card's chevron is the card's (its edge); one from Previous or Next under the card is not, a tap's and a long press's alone
   fresh(); D.openTeams('quick');
   const swipeOn = (s, act, dx, dy) => { const t = el(s, act); $('t-sides').fire('pointerdown', { pointerId:8, target:t, clientX:300, clientY:200 }); $('t-sides').fire('pointermove', { pointerId:8, target:t, clientX:300 + dx, clientY:200 + dy }); $('t-sides').fire('pointerup', { pointerId:8, target:t }); };

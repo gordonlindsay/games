@@ -30,6 +30,17 @@ jobs:
           node-version: 22
       - name: Install the RFU bulletin reader
         run: command -v pdftotext || (sudo apt-get update && sudo apt-get install -y poppler-utils)
+      - name: Start from this week's file where an earlier run's pull request is still open (never from an older week's, nor one older than main's)
+        run: |
+          u=$(TZ=Europe/London date +%u)
+          week=$(TZ=Europe/London date -d "$(( u % 7 - 1 )) days ago" +%F)
+          if git fetch -q --depth=1 origin "refs/heads/results/$week"; then
+            git show FETCH_HEAD:trylinerugby/results.json > "$RUNNER_TEMP/week.json"
+            if node -e 'const at = f => Date.parse(JSON.parse(require("fs").readFileSync(f, "utf8")).generated); process.exit(at(process.argv[1]) > at("results.json") ? 0 : 1)' "$RUNNER_TEMP/week.json"; then
+              git checkout -q FETCH_HEAD -- results.json tools/results/last-tables.json
+              echo "Started from results/$week."
+            fi
+          fi
       - name: Gather the week's results (writes nothing unless every check passes)
         run: node tools/results/update.mjs --cache "$RUNNER_TEMP/results-cache" --summary "$RUNNER_TEMP/summary.md"
       - name: The run's summary, refused or not

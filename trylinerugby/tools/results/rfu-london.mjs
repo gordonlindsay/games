@@ -60,12 +60,12 @@ export function bulletinEntries(current, previous, clubs, idOf, held, today, kno
   for (const [id, team] of clubs) {
     const row = byName.get(team);
     if (!row) throw new Error('RFU table has no ' + team);
-    const line = { league, pos:row.rank, of:byName.size, p:row.p, w:row.w, d:row.d, l:row.l, pts:row.pts };
+    const line = { league, pos:row.rank, of:byName.size, p:row.p, w:row.w, d:row.d, l:row.l, pts:row.pts, read:current.day };   // right as of the bulletin's day
     const games = calendar.filter(m => m.home === team || m.away === team);
     const played = games.filter(m => m.h !== null).at(-1);
     if (!played || (held?.[id] && held[id].date > played.date)) {
       if (held?.[id]) {
-        const entry = { ...held[id], ...line };
+        const entry = { ...held[id], ...(held[id].date > current.day ? null : line) };   // a result from after the bulletin keeps the line it came with
         if (!entryProblems(entry, 'clubs', known, today).length) entries[id] = entry;
       }
       continue;

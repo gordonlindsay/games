@@ -209,6 +209,7 @@ export function entryOf(m) {
   if (m.league && Number.isInteger(m.pos) && Number.isInteger(m.of)) {
     e.league = String(m.league).slice(0, 60); e.pos = m.pos; e.of = m.of;
     if ([m.p, m.w, m.d, m.l, m.pts].every(Number.isInteger)) Object.assign(e, { p:m.p, w:m.w, d:m.d, l:m.l, pts:m.pts });
+    if (m.read && m.read >= m.date) e.read = m.read;        // the day the league line is right as of
   }
   const settled = (m.preP == null || m.preP >= 2) && (m.oppPreP == null || m.oppPreP >= 2);   // the first two rounds: nobody is higher placed, so no places
   if (settled && Number.isInteger(m.prePos) && Number.isInteger(m.oppPos) && m.prePos !== m.oppPos) Object.assign(e, { prePos:m.prePos, oppPos:m.oppPos });
@@ -222,7 +223,7 @@ export function entryOf(m) {
 
 /* ---------- the validator: the job refuses to write a file this finds anything wrong with ---------- */
 const WHY = { win:[1, 'W'], big:[1.5, 'W'], higher:[1.5, 'W'], loss:[-1, 'L'], draw:[0, 'D'], none:[0, null] };
-const KEYS = new Set(['date', 'ha', 'res', 'f', 'a', 'opp', 'oppName', 'comp', 'wo', 'league', 'pos', 'of', 'p', 'w', 'd', 'l', 'pts', 'prePos', 'oppPos', 'rank', 'oppRank', 'boost', 'why', 'from', 'until', 'next', 'src']);
+const KEYS = new Set(['date', 'ha', 'res', 'f', 'a', 'opp', 'oppName', 'comp', 'wo', 'league', 'pos', 'of', 'p', 'w', 'd', 'l', 'pts', 'prePos', 'oppPos', 'rank', 'oppRank', 'boost', 'why', 'from', 'until', 'next', 'read', 'src']);
 const plain = (s, max) => typeof s === 'string' && s.length >= 1 && s.length <= max && PLAIN.test(s) && s.trim() === s;
 const int = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
 /* One entry. kind: 'clubs' | 'men' | 'women'. known: Set of ids the opponent may be. today: generated's UK date. Returns problems. */
@@ -253,8 +254,9 @@ export function entryProblems(e, kind, known, today) {
     }
     if ('prePos' in e || 'oppPos' in e) { if (!int(e.prePos, 1, 24) || !int(e.oppPos, 1, 24) || e.prePos === e.oppPos) p.push(`places ${e.prePos} ${e.oppPos}`); }
     if ('rank' in e || 'oppRank' in e) p.push('rank on a club');
+    if ('read' in e && (!('league' in e) || !realDay(e.read) || e.read < e.date || (today && e.read > today))) p.push(`read ${e.read}`);
   } else {
-    if (table.length || 'league' in e || 'pos' in e || 'of' in e || 'prePos' in e || 'oppPos' in e) p.push('a table on a nation');
+    if (table.length || 'league' in e || 'pos' in e || 'of' in e || 'prePos' in e || 'oppPos' in e || 'read' in e) p.push('a table on a nation');
     if ('rank' in e || 'oppRank' in e) { if (!int(e.rank, 1, 120) || !int(e.oppRank, 1, 120) || e.rank === e.oppRank) p.push(`ranks ${e.rank} ${e.oppRank}`); }
   }
   const w = WHY[e.why];
@@ -277,6 +279,13 @@ export function entryProblems(e, kind, known, today) {
   }
   if (!['pitchero', 'wikipedia', 'worldrugby', 'rfu-london'].includes(e.src)) p.push(`src ${e.src}`);
   return p;
+}
+/* Last week's file without the entries that no longer pass (an id the game has dropped, a rule made since): the rest still stand, to compare with and to
+   hold a league from. Returns the ids taken out. */
+export function sift(file, ids) {
+  const out = [], today = file && realTime(file.generated) ? ukDate(file.generated) : null;
+  for (const kind of ['clubs', 'men', 'women']) for (const [id, e] of Object.entries((file && file[kind]) || {})) if (!ids[kind].has(id) || entryProblems(e, kind, ids[kind], today).length) { delete file[kind][id]; out.push(id); }
+  return out;
 }
 /* The whole file. ids: { clubs:Set, men:Set, women:Set }. Returns problems, each naming its entry. */
 export function validate(file, ids) {
