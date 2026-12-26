@@ -12495,7 +12495,7 @@ let practice = null;
    Since 1.12 it goes up by one with every change that goes live, so whoever is testing can say which copy they have (the owner, 26 Dec 2026:
    "Version number is ok"; tools/version.mjs holds a pull request to it). The app's store version (app/package.json, 1.0.0) is the app's, and
    apart from this. */
-const GAME_VERSION = '1.19';
+const GAME_VERSION = '1.20';
 
 /* =========================================================
    Data
@@ -22289,6 +22289,49 @@ function drawPressPortrait(root,r){
   else pressSheet.addEventListener('load',draw,{once:true});
 }
 /* =========================================================
+   The game's photos, drawn on a card (the owner, 26 Dec 2026: "Make sure all images in the game are updated via gamma including things like
+   stadium upgrades"). One reader for all of them: the club's dilemmas (assets/dilemmas, tools/ask-photos.py), the steps of the ground
+   (assets/ground: a strip a part, a cell a level and a last one while it is built), and the career's dilemmas, its stories and the team
+   talks (assets/scenes: a photo a choice), the last two cut by tools/scene-photos.py. Each cell is 640 x 320.
+   - The people are made up and nobody real, seen from behind. The shirts and the ground's roofs are a colour key, royal blue with cyan piping,
+     put in the club's own colours here (pressShirt, src/press-local.js).
+   - A picture that has a photo carries data-photo="strip|cell|kit|trim". A canvas is drawn on; a drawing (an svg) is kept out of sight and
+     gives its place to the photo as it arrives, or shows itself if the photo never does.
+   - The photos are of adults: on Kids, Minis and Juniors the drawings stay, as the squad's shirts do (squadFacesOn, src/squad-face.js). The
+     ground's show buildings, with nobody's face, so they are for everyone who has a ground.
+   Drawing only: nothing is saved and the match's random stream is never touched.
+   ========================================================= */
+const PHOTO_CELL = [640, 320], PHOTO_KEEP = 8, photoStrips = new Map(), photoArt = new Map();   // the strips as they load; the last few cells in a kit's colours
+const photoTag = (strip, cell, side) => (side && HEX.test(side.kit) && HEX.test(side.trim) ? ` data-photo="${strip}|${cell}|${side.kit}|${side.trim}"` : '');
+/* Every photo waiting under root drawn, now or as its strip arrives. */
+function photosDraw(root) {
+  if (typeof Image === 'undefined' || !root || !root.querySelectorAll) return;
+  for (const el of root.querySelectorAll('[data-photo]')) {
+    const key = el.dataset.photo, [strip, cell, kit, trim] = key.split('|'), [w, h] = PHOTO_CELL; let im = photoStrips.get(strip);
+    if (!im) {
+      im = new Image(); photoStrips.set(strip, im);
+      im.addEventListener('load', () => { im.ok = true; photosDraw(document); }, { once:true });
+      im.addEventListener('error', () => { photoStrips.delete(strip); for (const e of document.querySelectorAll(`svg[data-photo^="${strip}|"]`)) e.removeAttribute('data-photo'); }, { once:true });   // not there: the drawing, and the next card asks again
+      im.src = `assets/${strip}.jpg`;
+    }
+    if (!im.ok) continue;
+    let art = photoArt.get(key);
+    if (!art) {
+      art = document.createElement('canvas'); art.width = w; art.height = h;
+      const g = art.getContext('2d', { willReadFrequently:true }); g.drawImage(im, cell*w, 0, w, h, 0, 0, w, h);
+      if (HEX.test(kit) && HEX.test(trim)) { const px = g.getImageData(0, 0, w, h); pressShirt(px.data, kit, trim); g.putImageData(px, 0, 0); }
+      if (photoArt.size >= PHOTO_KEEP) photoArt.clear();
+      photoArt.set(key, art);
+    }
+    let cv = el;
+    if (el.tagName.toLowerCase() !== 'canvas') {
+      cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.setAttribute('class', el.getAttribute('class') + ' cq-photo'); cv.setAttribute('aria-hidden', 'true');
+      el.replaceWith(cv);
+    }
+    cv.getContext('2d').drawImage(art, 0, 0); cv.removeAttribute('data-photo');
+  }
+}
+/* =========================================================
    Pro Mode: a career played as your player alone (2026-11-08, the owner's "control only your player").
    The choice is made with the career (Play as Whole Team | My Player, Whole Team first and the default) and kept in
    career.proMode (a career saved before club seasons kept its Pro Club side in `pro`; cleanCareer makes that side its club). careerArm sets M.careerPro in a career match with it on.
@@ -28174,7 +28217,9 @@ function clubMoodClean(job, raw) {
    ========================================================= */
 const CLUB_ART_VIEW = { all:'0 0 640 270', cap:'130 20 380 150', pitch:'150 130 340 134', train:'0 122 174 84', med:'490 124 150 84' };
 const clubArtN = (n, m) => { let h = Math.imul(n + 17, 0x9E3779B1) ^ Math.imul(m + 31, 0x85EBCA6B); h = Math.imul(h ^ (h >>> 15), 0x2C1B3C6D); return ((h ^ (h >>> 13)) >>> 0)/4294967296; };   // a fixed scatter: the same every time
-function clubGroundArt(o, view = 'all') {
+/* Which photo of a part it is (assets/ground, src/photo-strips.js): its level, or the last of the strip while it is being built. */
+const clubGroundCell = (o, k) => ((o.works || []).includes(k) ? 5 : k === 'cap' ? o.cap : o[k] - 1);
+function clubGroundArt(o, view = 'all', photo = false) {
   const kit = /^#[0-9a-f]{3,8}$/i.test(o.kit) ? o.kit : '#2050b0', trim = /^#[0-9a-f]{3,8}$/i.test(o.trim) ? o.trim : '#f2efe6', works = o.works || [];
   const r = (x, y, w, h, f, more = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"${more}/>`, p = (d, f, more = '') => `<path d="${d}" fill="${f}"${more}/>`;
   const line = (d, c, w = 1.5) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
@@ -28239,7 +28284,7 @@ function clubGroundArt(o, view = 'all') {
   else if (o.med === 3) s += r(538, 154, 76, 36, '#f2efe6') + r(532, 148, 88, 7, '#8d9a96') + r(546, 162, 18, 13, '#7fb2c4') + r(592, 164, 14, 26, '#39443f') + cross(578, 170, 2.2);
   else s += r(524, 134, 106, 58, '#f2f4f0') + r(524, 128, 106, 7, '#2f9e6a') + [530, 600].map(x => r(x, 142, 22, 12, '#7fb2c4') + r(x, 160, 22, 12, '#7fb2c4')).join('') + r(566, 164, 22, 28, '#39443f') + r(560, 160, 34, 4, '#8d9a96') + cross(577, 149, 3) + (o.med === 5 ? r(500, 150, 26, 42, '#dfe6e1') + r(500, 145, 26, 6, '#2f9e6a') + r(505, 157, 15, 10, '#7fb2c4') + r(586, 188, 34, 14, '#ffffff', ' rx="2"') + p('M620 191h9l6 6v5h-15z', '#ffffff') + r(622, 192.5, 7, 4.5, '#7fb2c4') + r(586, 196, 49, 2.4, '#2f9e6a') + cross(601, 193, 1) + '<circle cx="596" cy="203" r="3.6" fill="#2b312f"/><circle cx="625" cy="203" r="3.6" fill="#2b312f"/>' + r(612, 185.5, 5, 3, '#2b6cb0') : '');
   if (works.includes('med')) s += frame(o.med === 5 ? 498 : o.med === 4 ? 522 : 532, o.med >= 4 ? 126 : 142, o.med === 5 ? 134 : o.med === 4 ? 110 : 88, o.med >= 4 ? 66 : 48);
-  return `<svg class="wk-art" viewBox="${CLUB_ART_VIEW[view] || CLUB_ART_VIEW.all}" preserveAspectRatio="${view === 'all' ? 'xMidYMax meet' : view === 'train' || view === 'med' ? 'xMidYMax slice' : 'xMidYMid slice'}" aria-hidden="true" focusable="false">${s}</svg>`;   // the whole never loses its sides: the sky goes on above it (.wk-pic)
+  return `<svg class="wk-art" viewBox="${CLUB_ART_VIEW[view] || CLUB_ART_VIEW.all}" preserveAspectRatio="${view === 'all' ? 'xMidYMax meet' : view === 'train' || view === 'med' ? 'xMidYMax slice' : 'xMidYMid slice'}" aria-hidden="true" focusable="false"${photo ? photoTag('ground/' + view, clubGroundCell(o, view), { kit, trim }) : ''}>${s}</svg>`;   // the whole never loses its sides: the sky goes on above it (.wk-pic)
 }
 /* The trophy cabinet: two shelves of a lit case, a gold cup for each title, the latest first, an empty place for each still to win. at: the most
    it holds; the seasons under them. Its words are beside it. */
@@ -49948,11 +49993,14 @@ function dilemmaArtKey(d, i) {
   if (['trial', 'return', 'lessons'].includes(o.code)) return 'path.' + o.code;
   return 'path.' + String(o.name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 }
-function dilemmaArt(d, i, look) {
-  const f = DILEMMA_ART[dilemmaArtKey(d, i)];
+/* side: the kit its photo is put in, where it has one to show (dilemmaPhotoSide): the drawing then waits behind it (src/photo-strips.js). */
+const SCENE_SAME = { 'minis.1':'captain.1', 'path.extra-training':'pizza.0', 'path.coach-the-juniors':'minis.0' };   // the choices that share a photo, as they share a drawing
+const dilemmaPhotoSide = side => (squadFacesOn() ? side : null);   // adults alone, as the squad's photos are
+function dilemmaArt(d, i, look, side) {
+  const k = dilemmaArtKey(d, i), f = DILEMMA_ART[k];
   if (!f) return '';
   if (look) dkLook = { skin:look.skin, hair:look.hair, style:look.style };
-  return `<svg class="dk-art" viewBox="0 0 200 100" aria-hidden="true" focusable="false">${DK_G}${f()}</g></svg>`;
+  return `<svg class="dk-art" viewBox="0 0 200 100" aria-hidden="true" focusable="false"${side ? photoTag('scenes/' + (SCENE_SAME[k] || k).replace('.', '-'), 0, side) : ''}>${DK_G}${f()}</g></svg>`;
 }
 /* =========================================================
    The club dilemmas' six drawn pictures (src/club-ask.js), an answer each to the three cards Kids and Minis have, in Career's drawing kit and by its
@@ -50182,10 +50230,10 @@ function careerLifeBarsHtml(cr) {                    // under the skill bars: En
    with a place to break after a phrase's particle: after を, after 、 or 。, and after に, で, は, が, と, の, へ or も when a kanji or
    katakana word comes before it. A name with no such place is made smaller to fit (careerFit), as the other Japanese buttons are. */
 const careerWbr = s => (langCode === 'ja' ? s.replace(/(を|[、。]|[\u3005\u4e00-\u9fff\u30a0-\u30ff][にではがとのへも])(?=.)/g, '$1<wbr>') : s);
-function careerDilemmaHtml(d, cr) {                  // a career path's context, and a choice's shown name, come already in the language (src/career-path.js)
+function careerDilemmaHtml(d, cr, side) {                  // a career path's context, and a choice's shown name, come already in the language (src/career-path.js)
   const look = cr ? careerLook(cr.look, careerCat(cr)) : null;
   return `<h3 class="cr-q" data-fit>${careerWbr(esc(T_(d.q)))}</h3>${d.context?'<p class="seven-context">'+esc(d.context)+'</p>':''}<div class="cr-opts" style="--n:${d.opts.length}">${d.opts.map((o, i) =>
-    `<button class="btn cr-opt" data-o="${i}">${dilemmaArt(d, i, look)}<span class="nm" data-fit>${careerWbr(esc(o.shown || T_(o.name)))}</span><span class="cr-chips">${Object.entries(o.fx).map(([k, v]) => careerLifeChip(k, v)).join('')}</span></button>`).join('')}</div>${cr ? careerAskLifeHtml(cr) : ''}<button class="btn cr-headback" id="cr-ask-back" data-back>${T_('Back to Menu')}</button>`;
+    `<button class="btn cr-opt" data-o="${i}">${dilemmaArt(d, i, look, side)}<span class="nm" data-fit>${careerWbr(esc(o.shown || T_(o.name)))}</span><span class="cr-chips">${Object.entries(o.fx).map(([k, v]) => careerLifeChip(k, v)).join('')}</span></button>`).join('')}</div>${cr ? careerAskLifeHtml(cr) : ''}<button class="btn cr-headback" id="cr-ask-back" data-back>${T_('Back to Menu')}</button>`;
 }
 /* Under the choices (20 Dec 2026): what the last match or session gave (careerLast: the hub's gain line, its skills only), and the three
    bars as they are now with what last moved them. The review: the card had hidden the hub, so a chip said Energy −15 with his Energy
@@ -50203,7 +50251,8 @@ function careerLifeRender(cr) {
   ask.hidden = !d; $('cr-hub').hidden = !!d;
   if (d) $('cr-line').hidden = true;                // the place in the table comes back with Play Match
   ask.style.cssText = t ? `--kit:${HEX.test(t.kit) ? t.kit : '#888888'};--trim:${HEX.test(t.trim) ? t.trim : '#f2efe6'}` : '';   // the pictures in his side's kit, as jersey() draws it
-  box.innerHTML = d ? careerDilemmaHtml(d, cr) : '';
+  box.innerHTML = d ? careerDilemmaHtml(d, cr, dilemmaPhotoSide(t)) : '';
+  photosDraw(box);
   for (const b of box.querySelectorAll('[data-o]')) b.addEventListener('click', e => { if (!careerTapEarly(e, careerAskAt)) careerLifePick(+b.dataset.o); });
   if (d) $('cr-ask-back').addEventListener('click', e => { if (!careerTapEarly(e, careerAskAt)) goHome($('b-career')); });   // back on Career, as the hub's Back to Menu
 }
@@ -52285,7 +52334,7 @@ function tkDraw() {
   const W = tkUp, s = $('m-talk'), hc = hcJob();
   s.style.cssText = `--kit:${HEX.test(W.me.kit) ? W.me.kit : '#888888'};--trim:${HEX.test(W.me.trim) ? W.me.trim : '#f2efe6'}`;
   $('tk-eyebrow').textContent = (W.half ? T_('Half Time') : T_('Full Time')) + ' · ' + sideName(W.me) + ' ' + W.score[0] + ' – ' + W.score[1] + ' ' + sideName(W.opp);
-  const body = $('tk-body'), side = $('tk-side'), pic = id => dilemmaArt({ id:'talk', opts:[] }, id);
+  const body = $('tk-body'), side = $('tk-side'), pic = id => dilemmaArt({ id:'talk', opts:[] }, id, null, dilemmaPhotoSide(W.me));
   side.hidden = W.step === 'said';
   if (W.step === 'ask') {
     const L = W.half ? HC_HALF : HC_SAY;
@@ -52304,6 +52353,7 @@ function tkDraw() {
     body.className = 'tk-said';
     body.innerHTML = `<div class="tk-pic">${pic(tkPic(W.said, W.half, col))}</div><div class="tk-out"><span class="cr-chips"><span class="cr-chip" style="--k:${CQ_COL[col]}">${chip}</span></span>${rest.map(l => `<p>${careerWbr(tkSay(l))}</p>`).join('')}</div><button class="btn primary" id="tk-go" data-back>${T_('Continue')}</button>`;
   }
+  photosDraw(body);
   const each = (sel, f) => { for (const b of body.querySelectorAll ? body.querySelectorAll(sel) : []) b.addEventListener('click', e => { if (!careerTapEarly(e, tkAt)) f(b); }); };
   each('[data-talk]', b => hcTalkTap(b.dataset.talk));
   each('[data-word]', b => hcTalkWord(+b.dataset.word));
@@ -54383,8 +54433,9 @@ function wkSide(V, x) {
   const under = staff ? `<span>+${clubCoinIn(q => T_('{0} a Season', q), x.more)}</span>` : wkArmed ? `<span>${clubCoinIn(q => T_('Money After: {0}', q), V.money - x.price)}</span>` : `<span>${clubCoin(x.price)}</span>${season && !risk ? ` <span>${esc(wkReady(CLUBW.build[x.id], x.late))}</span>` : ''}`;
   const go = on && !why ? `<button class="btn primary${wkArmed ? ' armed' : ''}" id="wk-go"><span class="mk-go" data-hfit>${staff ? T_('Up to Level {0}', x.level + 1) : wkArmed ? T_('Tap Again to Build') : T_('Build##a step of the ground')}</span><span class="hsub">${under}${risk ? `<b class="mk-risk">${esc(T_('Season Likely to End in the Red'))}</b>` : ''}</span></button>` : say ? `<p class="mk-off${why === 'settle' || why === 'busy' ? ' calm' : ''}">${esc(say)}</p>` : '';   // calm: a wait, nothing wrong
   const down = on && staff && !x.down ? `<button class="btn" id="wk-down"><span class="mk-go" data-hfit>${T_('Down to {0}##a level', x.level - 1)}</span><span class="hsub"><span>\u2212${clubCoin(x.less)}</span></span></button>` : '';
-  const pics = staff ? '' : `<div class="wk-two">${clubGroundArt(wkArt(job), x.id)}${next ? `<i class="wk-to" aria-hidden="true">▸</i>${clubGroundArt(wkArt(job, x.id), x.id)}` : ''}</div>`;   // now, and with this built
+  const pics = staff ? '' : `<div class="wk-two">${clubGroundArt(wkArt(job), x.id, true)}${next ? `<i class="wk-to" aria-hidden="true">▸</i>${clubGroundArt(wkArt(job, x.id), x.id, true)}` : ''}</div>`;   // now, and with this built
   $('wk-side').innerHTML = `${head}${does}${pics}${x.id !== 'cap' ? '' : `<p class="mk-left" data-fit="wrap">${clubCoinIn(q => T_('Upkeep: {0} a season, and more as you build.', q), V.upkeep)}</p>`}<div class="mk-btns">${go}${down}</div>`;
+  photosDraw($('wk-side'));
   const b = $('wk-side').querySelector ? $('wk-side').querySelector('#wk-go') : null, d = $('wk-side').querySelector ? $('wk-side').querySelector('#wk-down') : null;
   if (b) b.addEventListener('click', e => { if (!careerTapEarly(e, wkAt) && !(wkArmed && careerTapEarly(e, wkArmAt))) (staff ? wkUp : wkBuild)(); });
   if (d) d.addEventListener('click', e => { if (!careerTapEarly(e, wkAt)) wkDown(); });
@@ -54601,38 +54652,13 @@ Object.assign(DEFAULT_FOCUS, { 's-club-sponsors':() => $('s-club-sponsors').quer
    src/career-life.js): the question with Back beside it, then two or three big buttons, each its picture, its name and what it does. One about a player
    has their photo beside the question, and their name, character and mood over it (the owner, 26 Dec 2026).
    The pictures are photos (assets/dilemmas/<card>.jpg, a strip of one 640x320 cell an answer, cut by tools/ask-photos.py), the shirts put in the club's
-   colours (pressShirt, src/press-local.js). Kids and Minis keep the drawings (src/club-ask-art.js), as Career does.
+   colours (src/photo-strips.js). Kids and Minis keep the drawings (src/club-ask-art.js), as Career does.
    The club's hub opens on it while one waits (clubHubOpen, src/ui-club.js), and comes back when it is answered.
    ========================================================= */
 let cqAt = -Infinity;
 const CQ_COL = { up:'var(--ok,#c4e65a)', down:'#ff8466', plain:'var(--chalk-dim)', money:'var(--flood)' };
-/* ---------- the photos ---------- */
-const CQ_CELL = [640, 320], cqStrips = new Map(), cqArt = new Map();   // a card's strip as it loads; its cells in a kit's colours
-const cqPhoto = (d, i, me) => `<canvas class="dk-art cq-photo" width="${CQ_CELL[0]}" height="${CQ_CELL[1]}" data-photo="${d.id}|${i}|${me.kit}|${me.trim}" aria-hidden="true"></canvas>`;
-const cqStripOf = id => `assets/dilemmas/${id}.jpg`;
-/* Every photo waiting on the card drawn, now or as its strip arrives. One that never does leaves its place dark: the name and the chips say it all. */
-function cqPhotos(root) {
-  if (typeof Image === 'undefined' || !root.querySelectorAll) return;
-  for (const cv of root.querySelectorAll('canvas[data-photo]')) {
-    const key = cv.dataset.photo, [id, i, kit, trim] = key.split('|'), [w, h] = CQ_CELL; let im = cqStrips.get(id);
-    if (!im) {
-      im = new Image(); cqStrips.set(id, im);
-      im.addEventListener('load', () => { im.ok = true; cqPhotos($('s-club-ask')); }, { once:true });
-      im.addEventListener('error', () => cqStrips.delete(id), { once:true });
-      im.src = cqStripOf(id);
-    }
-    if (!im.ok) continue;
-    let art = cqArt.get(key);
-    if (!art) {
-      art = document.createElement('canvas'); art.width = w; art.height = h;
-      const g = art.getContext('2d', { willReadFrequently:true }); g.drawImage(im, i*w, 0, w, h, 0, 0, w, h);
-      if (HEX.test(kit) && HEX.test(trim)) { const px = g.getImageData(0, 0, w, h); pressShirt(px.data, kit, trim); g.putImageData(px, 0, 0); }
-      if (cqArt.size >= 6) cqArt.clear();
-      cqArt.set(key, art);
-    }
-    cv.getContext('2d').drawImage(art, 0, 0); cv.removeAttribute('data-photo');
-  }
-}
+/* ---------- the photos (src/photo-strips.js) ---------- */
+const cqPhoto = (d, i, me) => `<canvas class="dk-art cq-photo" width="${PHOTO_CELL[0]}" height="${PHOTO_CELL[1]}" data-photo="dilemmas/${d.id}|${i}|${me.kit}|${me.trim}" aria-hidden="true"></canvas>`;   // one that never arrives leaves its place dark: the name and the chips say it all
 /* What a word does to a player's mood, as they will feel it: [colour, text]. name: said where the card is about someone else too. */
 function cqFeel(job, m, n, name) {
   if (n == null || !m || !clubMoodOn(job)) return null;
@@ -54683,7 +54709,7 @@ function renderClubAsk() {
   $('cq-eyebrow').innerHTML = (m ? [esc(hcName(m)), T_(clubCharOf(job, m).name), `<b class="${clubMoodLow(job, m) ? 'low' : ''}">${T_(CLUB_MOODS[mood])}</b>`].join(' · ') : esc(sideName(me) + ' · ' + T_('Before Round {0}', q.r + 1))) + (run ? `<span class="cq-run">${esc(run)}</span>` : '');
   $('cq-q').innerHTML = careerWbr(cqSay(job, q, d.q));
   $('cq-opts').innerHTML = d.opts.map((o, i) => `<button class="btn cr-opt" data-o="${i}">${kids ? dilemmaArt({ id:'club.' + d.id, opts:d.opts }, i) : cqPhoto(d, i, me)}<span class="nm" data-fit>${careerWbr(cqSay(job, q, o.name))}</span><span class="cr-chips">${cqChips(job, q, o).map(([c, t]) => `<span class="cr-chip" style="--k:${CQ_COL[c]}">${t}</span>`).join('')}</span></button>`).join('');
-  s.classList.toggle('cq-three', d.opts.length > 2); if (m) squadFaces($('cq-face')); if (!kids) cqPhotos(s);
+  s.classList.toggle('cq-three', d.opts.length > 2); if (m) squadFaces($('cq-face')); if (!kids) photosDraw(s);
   for (const b of s.querySelectorAll('[data-o]')) b.addEventListener('click', e => { if (!careerTapEarly(e, cqAt)) cqPick(+b.dataset.o); });
   return true;
 }
