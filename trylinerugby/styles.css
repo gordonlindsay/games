@@ -3565,6 +3565,8 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
   #s-club-money .cm-lists .ci-rows li span{font-size:12px;line-height:1.1}
 }
 #cm-line{max-width:none}
+#s-club-money .hk-headbtns{flex:none;align-items:stretch}
+#cm-tix .hsub{margin-top:3px;font-size:13px;letter-spacing:0;text-transform:none;color:var(--flood);opacity:1}   /* the price as it is */
 /* The Money screen, closer, only where a season's lines need it (cmFit, src/ui-club.js). */
 #s-club-money.cm-tight .wrap{gap:8px}
 #s-club-money.cm-tight .head .title{font-size:32px}

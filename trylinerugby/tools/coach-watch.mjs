@@ -802,7 +802,7 @@ await (async () => {
         await page.evaluate(() => { const C = window.__tryline.coach; C.watchPanel('stats'); C.watchPanel('tactics'); }); await wait(650);
         const look = () => page.evaluate(() => { const C = window.__tryline.coach, e = document.querySelector('#hw-side [data-tac="push"]').closest('.tc-line'), r = e.getBoundingClientRect(), n = e.querySelector('.tc-knob').getBoundingClientRect(); return { x:r.left + 12, w:r.width - 24, y:r.top + 13, at:(n.left + n.width/2 - r.left - 12)/(r.width - 24)*2, push:C.watchTacNow(C.watchLive().w).push, e:C.watchState().at, mode:C.watchState().mode }; });
         const a = await look(); await page.mouse.move(a.x + a.w/2, a.y); await page.mouse.down(); for (let i = 1; i <= 6; i++) await page.mouse.move(a.x + a.w*(0.5 + 0.4*i/6), a.y);
-        const held = []; for (let i = 0; i < 12; i++) { await wait(100); held.push(await look()); }
+        const held = []; for (let i = 0; i < 12 || (i < 80 && held[held.length - 1].e - held[0].e < 2); i++) { await wait(100); held.push(await look()); }   // for 1.2 seconds, and until two more events are up: a busy machine takes longer over them
         await page.mouse.up(); await wait(300); const z = await look(), on = held[held.length - 1].e - held[0].e;
         ok(a.push === 'centre' && held.every(h => Math.abs(h.at - 1.8) < 0.03 && h.push === 'right' && h.mode === 'tactics') && on >= 2 && z.push === 'right' && Math.abs(z.at - 2) < 0.06, `Push slid to Right and held while ${on} more events were shown: the knob stayed in the hand (${held.map(h => h.at.toFixed(1)).join(' ')}), and let go it sits on Right (${z.at.toFixed(1)})`);
       }

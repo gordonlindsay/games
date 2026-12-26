@@ -688,7 +688,7 @@ Each item below is one pull request. I merge each one only after its checks are 
 - Morale is the squad mood there was (`hcMoodNow`), inside its limit of 0.04 on an ability. In an even game at home a price is worth about half a win in 100 either way. This is the one place the club's money choices reach a match, by the owner's decision.
 - The board's target never reads the price.
 - The full money game only: Juniors are always on Normal, Minis and Kids have no tickets.
-- In a Tickets tab in Staff & Ground, and a Tickets button beside Money on the club's card. The header's "Crowd / Holds" is now "Capacity".
+- Three ways in: a Tickets view in Staff & Ground, beside Facilities; `Ticket Prices` on the Money screen, which says the price and which Back returns to; and Match Day, with the ideas. Match Day was the only one on 25 and 26 December: "The money management piece from the ground ticket sales has gone missing. Put it behind the money button and facilities" (the owner, 26 Dec 2026). The header's "Crowd / Holds" is now "Capacity".
 - Save: `tix` (0 or 2; none is Normal).
 
 ### Crowds that follow how the club does (26 Dec 2026)
