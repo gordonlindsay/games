@@ -163,6 +163,12 @@ function resume() {
 const CONFIRM = { gap:500, at:0 };
 function confirmArm() { CONFIRM.at = Date.now(); }
 const confirmSoon = () => Date.now() - CONFIRM.at < CONFIRM.gap;
+/* A held Enter repeats: what it armed it never confirms as well (the review of 26 Dec 2026: held for a second it asked and signed). A new press does. */
+let confirmKeyAt = 0;
+if (document.addEventListener) document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  if (!e.repeat) confirmKeyAt = Date.now(); else if (CONFIRM.at >= confirmKeyAt) e.preventDefault();
+}, true);
 let quitArmed = false;
 $('b-pause').addEventListener('click', pause);
 $('pz-resume').addEventListener('click', resume);

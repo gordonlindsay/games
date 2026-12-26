@@ -275,11 +275,11 @@
     <div class="honours" id="hub-hon" hidden></div>
     <div class="season-summary" id="hub-summary"></div>
     <details class="cabinet" id="hub-cabinet"><summary>Trophy Cabinet</summary><div id="hub-history"></div></details>
-    <div class="tbl"><table>
+    <div class="tbl" data-scroll tabindex="0" role="region" aria-label="Table"><table>
       <thead><tr><th class="rk">#</th><th class="t">Team</th><th data-note="played">P</th><th data-note="won">W</th><th data-note="drawn">D</th><th data-note="lost">L</th><th>PD</th><th>BP</th><th>Pts</th></tr></thead>
       <tbody id="hub-table"></tbody>
     </table></div>
-    <div class="results" id="hub-results"></div>
+    <div class="results" id="hub-results" data-scroll tabindex="0" role="region" aria-label="Results"></div>
     <button class="btn warn" id="hub-reset">Start Fresh</button>
   </div>
 </section>
@@ -406,11 +406,11 @@
 <section class="screen" id="s-career-table" hidden>
   <div class="wrap">
     <div class="head"><div><p class="eyebrow" id="cl-eyebrow">Career</p><h2 class="title" data-note="league">Table</h2></div><button class="btn cr-headback" id="cl-back" data-back>Back to Career</button></div>
-    <div class="tbl"><table>
+    <div class="tbl" data-scroll tabindex="0" role="region" aria-label="Table"><table>
       <thead><tr><th class="rk">#</th><th class="t">Team</th><th data-note="played">P</th><th data-note="won">W</th><th data-note="drawn">D</th><th data-note="lost">L</th><th>PD</th><th>BP</th><th>Pts</th></tr></thead>
       <tbody id="cl-table"></tbody>
     </table></div>
-    <div class="results" id="cl-results"></div>
+    <div class="results" id="cl-results" data-scroll tabindex="0" role="region" aria-label="Results"></div>
   </div>
 </section>
 
@@ -500,7 +500,7 @@
 
 <section class="screen" id="s-coach-result" hidden>
   <div class="wrap hr-wrap">
-    <div class="head"><div><p class="eyebrow" id="hr-eyebrow">Head Coach</p><h2 class="title" id="hr-title">Won</h2></div></div>
+    <div class="head"><div><p class="eyebrow" id="hr-eyebrow">Head Coach</p><h2 class="title" id="hr-title">Won</h2></div><p class="hr-day" id="hr-day" hidden></p></div>
     <div id="hr-score"></div>
     <div class="hr-news" id="hr-news"></div>
     <button class="btn primary" id="hr-go">Next</button>

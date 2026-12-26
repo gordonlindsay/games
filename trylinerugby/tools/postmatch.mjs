@@ -148,6 +148,20 @@ await (async () => {
         out.pts[kind] = { medals:$('m-break').classList.contains('lk-on'), over:$('m-break').scrollHeight - $('m-break').clientHeight, seen:inView('br-go'), points:$('br-pts').textContent, beside:Math.abs(p.top - t.top) < 4 || p.bottom < t.top, clear:p.left >= t.right + 6 || p.bottom < t.top };
         $('m-break').hidden = true; D.exitMatch();
       }
+      // and the longest names there are, men's, women's and nations': the points' words never over the result's, and the card never taller than the screen
+      { const sides = []; for (const t of X.ALL_TEAMS) if (!X.isNation(t)) sides.push(t, X.catTeam(t, 'women')); for (const c of ['men', 'women']) sides.push(...X.natList(c)); const long = sides.filter(Boolean).sort((a, b) => b.name.length - a.name.length).slice(0, 80);
+        D.startMatch(nat('RSA'), nat('NZL'), false); document.body.classList.remove('md-intro'); const M = T.M; for (const k of ['conv', 'pen', 'dg', 'tk']) { M.stats[k].made = [3, 1]; M.stats[k].att = [4, 3]; } M.champ = true; Object.assign(M, { score:[24, 27], tries:[4, 4], half:2 }); M.lkFrom = null; out.names = { sides:long.length, longest:long[0].name, over:0, tall:0 };
+        for (const t of long) { M.nat[1] = t; D.showBreak('full'); for (const id of ['br-reel', 'br-reel-prev', 'br-replay', 'br-reel-next', 'br-reel-all']) $(id).hidden = false; $('br-film-name').textContent = 'NZL 40:00'; $('br-film-count').textContent = 'Penalty · H1';
+          const a = words($('br-tries')), b = words($('br-pts')), m = $('m-break'); if (!b.width || (b.left < a.right + 4 && b.top < a.bottom - 2 && a.top < b.bottom - 2)) out.names.over++; if (m.scrollHeight > m.clientHeight) out.names.tall++; } $('m-break').hidden = true; D.exitMatch(); }
+      // Two Player's second match of the same pair, played to the whistle: its series line, the highlights' buttons, and the three buttons under them
+      D.series().w = [0, 0]; D.series().d = 0; D.goHome(); D.setTwo(true); D.twoSel().teams = [nat('ENG'), nat('FRA')]; out.series = [];
+      for (let m = 0; m < 2; m++) {
+        D.startMatch(nat('ENG'), nat('FRA'), false, { two:true, levels:[1, 1] }); const s = $('md-skip'); if (s && !s.hidden) s.click(); await new Promise(f => setTimeout(f, 300));
+        for (const k of ['conv', 'pen', 'dg', 'tk']) { T.M.stats[k].made = [2, 1]; T.M.stats[k].att = [4, 3]; } T.M.phase = 'play'; T.M.half = 2; T.arcade.scoreTry(T.M.players.find(p => p.team === 0)); await frame(); Object.assign(T.M, { score:[20, 10], tries:[3, 1], half:2 }); T.arcade.endHalf(); await new Promise(f => setTimeout(f, 400));
+        const c = $('md-replay-close'); if (c && !c.hidden) { c.click(); await new Promise(f => setTimeout(f, 400)); }
+        for (const id of ['br-reel', 'br-reel-prev', 'br-replay', 'br-reel-next', 'br-reel-all']) $(id).hidden = false; $('br-film-name').textContent = 'FRA 40:00'; $('br-film-count').textContent = 'Penalty · H1'; await frame();
+        out.series.push({ up:!$('m-break').hidden, reel:!$('br-reel').hidden, line:$('br-series').hidden ? '' : $('br-series').textContent, over:$('m-break').scrollHeight - $('m-break').clientHeight, seen:['br-go', 'br-teams', 'br-menu'].filter(inView).length }); $('m-break').hidden = true;
+      } D.exitMatch(); D.setTwo(false);
       L.set(L.clean({})); X.newChamp(X.NATIONS[0], X.NATIONS.slice(1, 6)); D.goHome(); D.setTwo(true); D.startMatch(nat('ENG'), nat('FRA'), false, { two:true, levels:[1, 1] });
       // Player 2's hint card
       document.body.classList.remove('md-intro'); $('hc1').classList.add('two', 'badged'); $('hc1').hidden = false; $('hc1-t').textContent = 'Goose Step'; $('hc1-r').textContent = 'Beats a Chaser'; $('hc1-b').innerHTML = '<div class="hc-row"><span class="chip">Stick</span><span>Left Twice</span></div>';
@@ -180,6 +194,8 @@ await (async () => {
     const j = JSON.stringify;
     ok(r.two.over <= 0 && r.two.rows === 6 && r.two.seen === 3, at + `Two Player's full time, all six rows and the highlights: no scroll, and Rematch, Change Teams and Back to Menu in view (${j(r.two)})`);
     for (const [k, v] of Object.entries(r.pts)) ok(v.medals === (k === 'medals') && v.over <= 0 && v.seen && v.beside && v.clear && /Win, Try Bonus/.test(v.points), at + `full time with table points, ${k === 'medals' ? 'medals won' : 'no medals'}: the points beside the result, Continue in view (${j(v)})`);
+    ok(r.names.sides === 80 && !r.names.over && !r.names.tall, at + `the 80 longest names there are: the table points never over the result, no card over the screen (${j(r.names)})`);
+    ok(r.series.length === 2 && !r.series[0].line && r.series[1].line && r.series.every(m => m.up && m.reel && m.over <= 0 && m.seen === 3), at + `Two Player's second match, its series line and highlights up: no scroll, and all three buttons in view (${j(r.series)})`);
     ok(r.hint.tick <= 0 && !r.hint.pause && !r.hint.bug && !r.hint.off, at + `Player 2's hint: its words clear of the tick, and the card of the pause button and his tag (${j(r.hint)})`);
     ok(r.held, at + 'a button held down keeps its own letters'); ok(r.room.every(n => n >= 0), at + `Switch inside its button and Sprint inside its ring (${r.room})`);
     ok(r.pause.up && r.pause.over <= 0 && r.pause.seen === 3 && r.pause.names > 38, at + `the pause card in a close-up, the longest names: Resume, Skip to Full Time and Quit in view (${j(r.pause)})`);

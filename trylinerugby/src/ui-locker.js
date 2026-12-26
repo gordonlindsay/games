@@ -81,6 +81,8 @@ function renderLocker(news) {
   [...$('lk-tabs').children].forEach((b, i) => b.setAttribute('aria-pressed', String(i === lockerTab)));
   const body = $('lk-body');
   body.className = 'lk-body lk-t' + lockerTab;
+  const list = { 'data-scroll':'', tabindex:'0', role:'region', 'aria-label':T_('Achievements') };   // the one tab whose list scrolls in its own box: a stop for a controller's ring and for Tab, to scroll it (src/input-devices.js navScroll)
+  for (const k in list) if (lockerTab === 4) body.setAttribute(k, list[k]); else if (body.removeAttribute) body.removeAttribute(k);
   if (lockerTab === 4) { awardPanel(body); return; }
   if (lockerTab === 0) {
     body.innerHTML = lockerFanHtml(news) + LOCKER_FEATS.map(f => {

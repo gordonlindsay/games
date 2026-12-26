@@ -15,7 +15,8 @@ function evStand(job) {
 }
 /* A club's home day (clubRecordGame): who came, and what the tickets, the sponsors and the idea picked for it brought. A coach could not tell what any of
    it was worth (played through, 25 Dec 2026). Here, not with the result's screen (src/ui-coach.js): a nation's job never speaks of money. */
-const clubDaySay = d => [`<b>${esc(T_('Home Crowd {0}', langNum(d.crowd)))}</b>`, ...[['gate', T_('Tickets')], ['ads', T_('Sponsors')], ['made', d.idea ? T_(EV_NAMES[d.idea]) : '']].filter(([k, l]) => l && d[k]).map(([k, l]) => esc(l) + ' ' + esc(clubMoneySigned(d[k])))].join(' · ');
+const clubDaySay = (job, d) => (clubMoneyBand(job) !== 'full' ? '' : `<b>${esc(T_('Home Crowd {0}', langNum(d.crowd)))}</b><span>` + [['gate', T_('Tickets')], ['ads', T_('Sponsors')], ['made', d.idea ? T_(EV_NAMES[d.idea]) : '']].filter(([k, l]) => l && d[k])
+  .map(([k, l]) => `<i>${esc(l)} ${esc(clubMoneySigned(d[k]))}</i>`).join(' · ') + '</span>');   // nothing where money is not shown: a game left on the full game and opened on Kids
 function evIdeas(job) {
   const V = clubTickets(job), on = clubIdeaOn(job), home = clubNextHome(job) >= 0;
   $('wk-tix').classList.add('ev-ideas');

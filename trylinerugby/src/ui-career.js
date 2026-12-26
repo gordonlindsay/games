@@ -470,7 +470,7 @@ function renderCareerMove() {
     if (careerHeld(e)) return;
     if (b.dataset.sign && armed !== b) {
       if (armed) { armed.classList.remove('ask'); armed.lastElementChild.textContent = armed.dataset.lbl; }
-      armed = b; b.classList.add('ask'); b.dataset.lbl = b.lastElementChild.textContent; b.lastElementChild.textContent = T_('Tap Again to Sign'); confirmArm();
+      armed = b; b.classList.add('ask'); b.dataset.lbl = b.lastElementChild.textContent; b.lastElementChild.textContent = T_('Tap Again to Sign'); careerFit(body); confirmArm();
       return;
     }
     if (b.dataset.sign && confirmSoon()) return;

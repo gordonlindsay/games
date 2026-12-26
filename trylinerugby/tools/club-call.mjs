@@ -658,6 +658,14 @@ const say = x => T.lang.T(x.line.k, ...(x.line.v || []));
   }
   ok(fired >= 3 && !wrong.length && once === fired && stepped === step, `a target missed twice running stops it on the window that missed it, once, and only then (${fired} jobs stopped, ${quiet} went five seasons; a game at a time the same in ${stepped} of ${step})${wrong.length ? ': ' + wrong.slice(0, 4).join('; ') : ''}`);
 
+  // and how many: a third window missed is never "twice" (the nation's own skip has said so since 25 Dec 2026; with both jobs it did not until the review of 26 Dec):
+  // to the season's end, and a game at a time, which stops on the window's last screen
+  { const heard = [], want = n => (n > 2 ? `Target missed ${n} times running` : 'Target missed twice running');
+    for (const before of [1, 2, 3]) for (const to of ['season', 'game']) { j = both(175, own); h = H.get(); until(() => h.stage === 'tests' && h.win === 'summer');
+      h.history = Array.from({ length:before }, () => ({ year:1, kind:'champ', place:6, w:0, d:0, l:5, won:false, met:false })); h.target = { id:'summer', n:3 }; for (const t of h.tests.teams.slice(1)) for (const k of H.KEYS) t[k] = 5;
+      let w = null; for (let g = 0; g < 60 && !(w && w.stop); g++) w = C.skip(to, only('target')); const t = w && w.stops.find(x => x.id === 'target'); heard.push([to, before + 1, t ? say(t) : null]); }
+    ok(heard.length === 6 && heard.every(([, n, words]) => words === want(n)), `a target missed 2, 3 or 4 windows running is counted as it is, with both jobs (${canon(heard)})`); }
+
   // two at once, each told
   j = both(175, own); h = H.get(); until(() => h.stage === 'tests' && h.win === 'summer'); cap = H.man(h, H.sheet(h).c); cap.age = 35; h.pref.c = cap.id;
   h.history = [{ year:1, kind:'champ', place:6, w:0, d:0, l:5, won:false, met:false }]; h.target = { id:'summer', n:3 };

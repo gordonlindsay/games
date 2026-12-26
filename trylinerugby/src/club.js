@@ -396,11 +396,13 @@ function clubSkipStops(job) {
   const nat = clubLinked() ? hcSkipClean(headCoach.skip).stops : null;
   return { ...clubSkipClean(job.skip).stops, ...(nat ? Object.fromEntries(CLUB_NAT_STOPS.map(id => [id, nat[id]])) : null) };
 }
+/* The nation's target missed n windows running, as its own skip says it (hcSkip): twice, or how many. */
+const clubMissAt = (stopAt, n) => (n > 2 ? stopAt('target', n, HC_STOP_LINES.targets) : stopAt('target'));
 /* Both jobs: the nation's close season in a club's skip, every stop that comes told, in its own skip's order (hcSkip): its target missed
-   twice (target), its captain retired, and the two the jobs share (a special skill earned, a 3-star youngster) for its players too. */
+   twice or more (target: how many running, 0 for none), its captain retired, and the two the jobs share (a special skill earned, a 3-star youngster) for its players too. */
 function clubSkipNation(hc, on, stopAt, stars, eyes, target) {
   const capGone = eyes.captainGone();
-  if (target) stopAt('target');
+  if (target) clubMissAt(stopAt, target);
   if (on.captain && capGone != null) stopAt('captain', capGone);
   eyes.year();
   const starMan = hc.pool.find(m => stars.has(m.id) && hcStarIds(m).length > stars.get(m.id));
@@ -433,7 +435,7 @@ function clubSkip(to, stops) {
   const before = new Map(job.pool.map(m => [m.id, { ovr:hcOverall(m), caps:m.caps }])), stars = new Map(job.pool.map(m => [m.id, hcStarIds(m).length]));
   const out = { to, from:{ year:job.year }, at:null, stop:null, stops:[], tests:0, w:0, d:0, l:0, seasons:[], trophies:[], debuts:[], retired:[], left:[], signed:[], promoted:[], released:[], risers:[], ms:0, nat:{ tests:0, w:0, d:0, l:0 } };   // nat: the national job's Tests, promoted and released its Under-20s' moves, with both jobs (Club 3)
   const natStars = new Map(clubLinked() ? headCoach.pool.map(m => [m.id, hcStarIds(m).length]) : []);
-  const stopAt = (id, name) => { const say = CLUB_STOP_LINES[id] || HC_STOP_LINES[id]; out.stops.push({ id, line:name == null ? pressLine(say) : pressLine(say, name) }); out.stop = out.stops[0]; };   // the nation's own three in its own words
+  const stopAt = (id, name, say = CLUB_STOP_LINES[id] || HC_STOP_LINES[id]) => { out.stops.push({ id, line:name == null ? pressLine(say) : pressLine(say, name) }); out.stop = out.stops[0]; };   // the nation's own three in its own words
   // N seasons: the season under way (or about to start) is the first, and the skip stops as the Nth's close season opens the next one, at
   // its first round (the nation's N years stop at the next Squad Day). From the season's end screen or the close season the one just played
   // is over, so the season opened first is the first of the N (the review of Club 2: 1 Season played 2, 5 played 6, as the count only
@@ -469,13 +471,13 @@ function clubSkip(to, stops) {
             } else if (hc.stage === 'done') {
               // what the window won, as the nation's own skip lists it (hcSkip): only one this skip played Tests in (the review of Club 3:
               // the nation's trophies were never told, a World Cup's summary saying "None this time.")
-              const o = hcOutcome(hc), miss = eyes.misses(o), target = on.target && natMine > 0 && miss >= 2;
+              const o = hcOutcome(hc), miss = eyes.misses(o), target = on.target && natMine > 0 && miss >= 2 ? miss : 0;
               if (natMine) { const year = hcSeasonOf(hc); for (const [kind, won] of [['league', o.kind === 'champ' && o.won], ['triple', o.triple], ['world', o.kind === 'world' && o.won]]) if (won) out.trophies.push({ kind, year, nat:true }); }
               natMine = 0;
-              if ((to === 'game' || to === 'auto') && steps) { if (target) stopAt('target'); break; }   // stopped on the window's last screen
+              if ((to === 'game' || to === 'auto') && steps) { if (target) clubMissAt(stopAt, target); break; }   // stopped on the window's last screen
               if (!hcAdvance()) { stopAt('locked'); break; }
               eyes.window(miss);
-              if (hc.stage === 'close') clubSkipNation(hc, on, stopAt, natStars, eyes, target); else if (target) stopAt('target');
+              if (hc.stage === 'close') clubSkipNation(hc, on, stopAt, natStars, eyes, target); else if (target) clubMissAt(stopAt, target);
             }
             else break;
           } finally { hcClubMode = true; }

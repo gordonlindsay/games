@@ -1175,6 +1175,14 @@ async function browserChecks() {
       // the Table: Back to Career beside its title, on the screen as it opens (25 Dec 2026: it was under the table, off the bottom)
       const table = await page.evaluate(() => { const $ = id => document.getElementById(id); $('cr-table').click(); const r = $('cl-back').getBoundingClientRect(); const o = { top:Math.round(r.top), bottom:Math.round(r.bottom), h:r.height }; $('cl-back').click(); return { ...o, hub:!$('s-career').hidden }; });
       ok(table.top >= 0 && table.bottom <= 80 && table.h >= 44 && table.hub, `${kind}: the Table opens with Back to Career beside its title, on screen, and it goes back (${JSON.stringify(table)})`);
+      // with a controller the whole of it, the results under the table too (the review of 26 Dec 2026: its one stop was Back, so the last rounds were never seen)
+      const read = await page.evaluate(() => {
+        const T = window.__tryline, D = T.debug, $ = id => document.getElementById(id), cr = T.career.get(), c = cr.season, keep = [c.results, c.round];
+        c.results = c.fixtures.slice(0, 4).map(rd => rd.map(([a, b]) => ({ h:a, a:b, hs:20, as:10, ht:3, at:1 }))); c.round = 4; $('cr-table').click(); const rows = [...document.querySelectorAll('#cl-table tr, #cl-results .res')], seen = new Set();
+        const mark = () => rows.forEach((e, i) => { const r = e.getBoundingClientRect(); if (r.height && r.top >= -1 && r.bottom <= innerHeight + 1) seen.add(i); }); mark(); const first = seen.size; T.navMove(0, 0, 0); for (let i = 0; i < 12; i++) { T.navMove(0, 0, 1); mark(); }
+        for (let i = 0; i < 12; i++) T.navMove(0, 0, -1); const back = D.focus() && D.focus().id; $('cl-back').click(); [c.results, c.round] = keep; return { rows:rows.length, first, seen:seen.size, back };
+      });
+      ok(read.rows >= 10 && read.seen === read.rows && read.back === 'cl-back', `${kind}: a controller reads the whole Table and every result, and goes back up to Back to Career (${JSON.stringify(read)})`);
       const brief = await page.evaluate(() => { const card = document.getElementById('cr-card'), el = document.createElement('div'); el.className = 'seven-brief'; el.innerHTML = '<span class="lbl">National Squad · 10 Caps · 5/5 Form · National Squad</span>'; card.appendChild(el); const o = { w:el.firstChild.clientWidth, box:el.clientWidth }; el.remove(); return o; });
       ok(brief.w <= brief.box, `${kind}: the squad line is held to its card, so a long one is fitted, not run off it (${JSON.stringify(brief)})`);
       // the transfer window: a new club takes two taps, moving to another offer starts again, Stay one
@@ -1191,13 +1199,38 @@ async function browserChecks() {
         await cards.nth(0).click(); await page.waitForTimeout(700); await cards.nth(1).click(); move.push(await at()); await page.waitForTimeout(700); await cards.nth(1).click(); move.push(await at());
       }
       ok(move[0].year === 1 && move[0].words[1] === 'Tap Again to Sign' && move[0].words[0] !== move[0].words[1] && move[1].year === 2 && move[1].club !== move[2].club && move[2].year === 2, `${kind}: a move takes a second tap on the same club, and Stay one (${JSON.stringify(move.map(m => [m.year, m.club, m.words[1]]))})`);
+      // a key held down repeats: it asks, and never signs as well; pressed again it does
+      if (!touch) {
+        const offer = () => page.evaluate(() => { const T = window.__tryline, C = T.career, X = T.teams; const cr = C.create({ name:'Sam', pos:'B', num:7, club:X.CLUBS[3] }); cr.season = null; cr.phase = 'transfer'; cr.offers = X.NATIONAL[0].slice(0, 2).map(t => t.id); C.set(cr); C.open(); }), year = () => page.evaluate(() => [window.__tryline.career.get().year, document.querySelectorAll('.cr-offer.ask').length]), held = [];
+        for (const key of ['Enter', 'Space']) {
+          await offer(); await page.waitForTimeout(700); await page.locator('#ce-body [data-sign]').first().focus(); await page.keyboard.down(key); await page.waitForTimeout(550); for (let i = 0; i < 12; i++) { await page.keyboard.down(key); await page.waitForTimeout(33); } await page.keyboard.up(key); held.push([key, ...await year()]);
+          if (key === 'Enter') { await page.waitForTimeout(600); await page.keyboard.press(key); held.push(['again', ...await year()]); }
+        }
+        ok(JSON.stringify(held) === JSON.stringify([['Enter', 1, 1], ['again', 2, 0], ['Space', 1, 1]]), `${kind}: Enter held down asks and never signs, a second press does (${JSON.stringify(held)})`);
+      }
       await page.evaluate(() => { const T = window.__tryline; T.career.set(null); document.body.classList.remove('desk'); });
       ok(!errors.length, `${kind}: no page errors (${errors.join('; ')})`);
       await ctx.close();
     }
+    await signFits(browser, base, SAVE);
     await tapThrough(browser, base, SAVE);
     await seasonEndThrough(browser, base, SAVE);
   } finally { await browser.close(); server.close(); }
+}
+/* 16b. (26 Dec 2026, the review of the play-through) the words of a move's second tap, "Tap Again to Sign", are fitted to the card as the club's own are:
+   they ran out of it. Three offers, the longest names in the National leagues, at three phones' sizes. */
+async function signFits(browser, base, SAVE) {
+  const got = [];
+  for (const [w, h] of [[844, 390], [667, 375], [568, 320]]) {
+    const ctx = await browser.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:1, isMobile:true, hasTouch:true, serviceWorkers:'block' }), page = await ctx.newPage();
+    await page.addInitScript(s => { try { localStorage.setItem('tryline.v1', JSON.stringify(s)); } catch (e) { /* blocked */ } }, SAVE);
+    await page.goto(base + 'index.html', { waitUntil:'load' }); await page.evaluate(() => document.fonts.ready);
+    await page.evaluate(() => { const T = window.__tryline, C = T.career, X = T.teams; const cr = C.create({ name:'Sam', pos:'B', num:7, club:X.CLUBS[3] }); cr.season = null; cr.phase = 'transfer'; cr.offers = X.NATIONAL[0].slice().sort((a, b) => b.name.length - a.name.length).slice(0, 3).map(t => t.id); C.set(cr); C.open(); });
+    await page.waitForTimeout(700);
+    got.push(await page.evaluate(() => { const b = document.querySelector('#ce-body [data-sign]'); b.click(); const l = b.lastElementChild, g = document.createRange(); g.selectNodeContents(l); const r = g.getBoundingClientRect(), q = b.getBoundingClientRect(); return { at:innerWidth, words:l.textContent, over:Math.round(Math.max(q.left - r.left, r.right - q.right, r.bottom - q.bottom, l.scrollWidth - l.clientWidth)) }; }));
+    await ctx.close();
+  }
+  ok(got.length === 3 && got.every(o => o.words === 'Tap Again to Sign' && o.over <= 0), `a move's second tap says so inside its card, at three sizes (${JSON.stringify(got)})`);
 }
 /* 16c. (21 Dec 2026, the review of the T1 and T2 fix) careerOpen's other screens. After the last league round full time's Continue brings the
    season's end, whose Start New Career sits under its right half at 844x390 and 667x375: a mash (a tap every 150ms) armed it and then wiped

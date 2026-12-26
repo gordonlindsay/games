@@ -917,6 +917,16 @@ async function browserChecks() {
         return out;
       });
       ok(json(pad) === json(['Medals', 'Ball', 1, 'classic', 'white', 'white', true]), `${w}x${h}: a controller reaches the tabs and the swatches, picks a ball, and Back goes home (${json(pad)})`);
+      // the Achievements list scrolls in its own box: a stop for the ring, which scrolls it to the last one, and Up from its top goes back to the tabs
+      // (the review of 26 Dec 2026: with a controller only the first few could ever be seen)
+      const list = await page.evaluate(() => {
+        const T = window.__tryline, D = T.debug, $ = id => document.getElementById(id); T.locker.open(4); const b = $('lk-body'), all = [...b.querySelectorAll('.award')], ever = new Set();
+        const mark = () => { const box = b.getBoundingClientRect(); all.forEach((e, i) => { const r = e.getBoundingClientRect(); if (r.top >= box.top - 1 && r.bottom <= Math.min(box.bottom, innerHeight) + 1) ever.add(i); }); };
+        mark(); const first = ever.size; T.navMove(0, 0, 0); for (let i = 0; i < 3 && D.focus() !== b; i++) T.navMove(0, 1, 0); const on = D.focus() === b; for (let i = 0; i < 40; i++) { T.navMove(0, 0, 1); mark(); }
+        for (let i = 0; i < 40 && b.scrollTop > 0; i++) T.navMove(0, 0, -1); const top = b.scrollTop; T.navMove(0, -1, 0); const tab = D.focus() && D.focus().closest('#lk-tabs') ? 1 : 0;
+        const label = b.getAttribute('aria-label'); T.locker.open(0); const off = b.hasAttribute('data-scroll') || b.hasAttribute('tabindex'); D.goHome(); return { all:all.length, first, on, ever:ever.size, top, tab, label, off };
+      });
+      ok(list.all > 10 && list.first < list.all && list.on && list.ever === list.all && list.top === 0 && list.tab && list.label === 'Achievements' && !list.off, `${w}x${h}: a controller reads every achievement, ${list.first} of ${list.all} in view as it opens (${json(list)})`);
       // full time with four medals and two new Legends: Continue on the screen without a scroll. Build 11 (src/achievements.js) adds a row of its own
       // above them for a personal best newly earned (Unlocked · Over the line +3 here, from no bests at all), so the card is checked with that row on it too:
       // the four medals and the Legends' row as before, and the achievement's one row over them
