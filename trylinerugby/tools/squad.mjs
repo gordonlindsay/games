@@ -27,7 +27,7 @@ const card = m => ($('hq-cols').innerHTML.split('<button').find(b => b.includes(
   const j = club(), m = j.pool.find(x => x.c === 2 && !x.knock); m.fit = 0; delete m.md;
   const say = f => { f(); H.squadOpen('view'); return line(m); }, got = [say(() => {}), say(() => { m.c = 1; }), say(() => { m.md = -8; }), say(() => { m.fit = 1; }), say(() => { m.knock = true; }), say(() => { j.squad = j.squad.filter(id => id !== m.id); })];
   ok(got[0] === ':2 Years' && got[1] === 'end:Ending' && got[2] === 'moody:Unhappy' && /^amber:/.test(got[3]) && /^amber:Knock/.test(got[4]) && got[5] === 'amber:Called Up', `one line a card, the most pressing: ${got.join(' | ')}`);
-  ok(/21 Players|2\d Players|1\d Players/.test($('hq-eyebrow').textContent) && /\d+ Ending/.test($('hq-eyebrow').textContent) && $('hq-eyebrow').textContent.startsWith(j.name || H.ahead(j) && H.ahead(j).teams[0].name), `how many, and how many contracts are ending (${$('hq-eyebrow').textContent})`);
+  ok(/21 Players|2\d Players|1\d Players/.test($('hq-eyebrow').textContent) && /\d+ Ending/.test($('hq-eyebrow').textContent) && !$('hq-eyebrow').textContent.includes(H.ahead(j).teams[0].name), `how many, and how many contracts are ending (${$('hq-eyebrow').textContent})`);
   ok((j.pool.length) === ($('hq-cols').innerHTML.match(/class="hq-man hq-row hq-card/g) || []).length, 'a card for everyone');
   { // what a dilemma's answer leaves behind (src/club-ask.js): a start owed, and a farewell season
     const q = club(6), xi = H.sheet(q).xi, o = q.pool.find(x => !xi.includes(x.id) && !x.knock && x.c > 1), g = q.pool.find(x => x !== o && !x.knock && x.c === 1); for (const x of [o, g]) { x.fit = 0; delete x.md; } const f = H.ahead(q);
