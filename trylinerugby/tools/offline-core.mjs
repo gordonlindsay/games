@@ -7,7 +7,7 @@ const root = new URL('../', import.meta.url);
 const scope = 'https://example.test/games/rugby/';
 let source = assembleWorker().worker;
 function harness({ fail, badBytes, putFailure, clients = [], fetchFor = {} } = {}) {
-  const stores = new Map(); const events = {}; let skipped = 0;
+  const stores = new Map(); const events = {}, fetched = []; let skipped = 0;
   const caches = {
     keys: async () => [...stores.keys()],
     delete: async key => stores.delete(key),
@@ -18,12 +18,12 @@ function harness({ fail, badBytes, putFailure, clients = [], fetchFor = {} } = {
     }
   };
   const context = { self: { clients: { matchAll: async () => clients }, registration: { scope }, addEventListener: (name, fn) => events[name] = fn, skipWaiting: async () => { skipped++; } }, caches, URL, Request, Response, Set, Uint8Array, crypto: webcrypto,
-    fetch: async request => { const asset = request.url.slice(scope.length); if (fetchFor[asset]) return fetchFor[asset](); if (asset === fail) throw Error('Offline'); return new Response(badBytes === asset ? 'mixed deployment' : fs.readFileSync(new URL(asset, root))); }
+    fetch: async request => { const asset = request.url.slice(scope.length); fetched.push(asset); if (fetchFor[asset]) return fetchFor[asset](); if (asset === fail) throw Error('Offline'); return new Response(badBytes === asset ? 'mixed deployment' : fs.readFileSync(new URL(asset, root))); }
   };
   vm.runInNewContext(source, context);
   async function lifecycle(type, extra = {}) { const promises = []; events[type]({ waitUntil: promise => promises.push(promise), ...extra }); await Promise.all(promises); }
   async function get(url, mode = 'cors', method = 'GET') { let response; events.fetch({ request: { url, mode, method }, respondWith: promise => response = promise }); return response ? await response : null; }
-  return { stores, lifecycle, get, skipped: () => skipped };
+  return { stores, lifecycle, get, fetched, skipped: () => skipped };
 }
 const h = harness();
 h.stores.set('other-game-shell', new Map());
@@ -167,6 +167,19 @@ for (const [name, clients, kept] of [['two game windows', [scope, scope + 'index
   await tabs.lifecycle('install'); await tabs.lifecycle('activate');
   assert.equal(tabs.stores.has('tryline-shell-%2Fgames%2Frugby%2F-old'), kept, name + (kept ? ': the older generation is kept' : ': the older generation goes'));
 }
+// An update takes from the older generation every file it holds byte for byte, and downloads the rest: the whole game each time was 17.7 MB (26 Dec 2026)
+{
+  const old = 'tryline-shell-%2Fgames%2Frugby%2F-old', real = asset => new Response(fs.readFileSync(new URL(asset, root))), filled = skip => new Map(shellAssets.filter(a => a !== skip).map(a => [scope + a, real(a)]));
+  const grow = async (store, extra) => { const u = harness(extra); if (store) u.stores.set(old, store); await u.lifecycle('install'); const now = [...u.stores].find(([k]) => k !== old && k.startsWith('tryline-shell-'))[1]; return { u, now }; };
+  const first = await grow(null); assert.deepEqual([...first.u.fetched].sort(), [...shellAssets].sort(), 'a first visit downloads every file');
+  const store = filled('index.html'); store.set(scope + 'game.js', new Response('the last version')); store.set(scope + 'styles.css', new Response('the last version'));
+  const next = await grow(store); assert.deepEqual([...next.u.fetched].sort(), ['game.js', 'index.html', 'styles.css'], 'an update downloads what changed, and what the last version did not have');
+  for (const a of shellAssets) assert(Buffer.from(await next.now.get(scope + a).clone().arrayBuffer()).equals(fs.readFileSync(new URL(a, root))), a + ': the new generation holds this version of it');
+  assert.equal(await store.get(scope + 'game.js').clone().text(), 'the last version', 'the older generation, which may be on the screen, is left as it was');
+  const other = harness(); other.stores.set('another-game', filled()); await other.lifecycle('install'); assert.equal(other.fetched.length, shellAssets.length, 'no other game\'s files are read');
+  const torn = filled(); torn.get = () => { throw Error('unreadable'); }; const read = await grow(torn); assert.equal(read.u.fetched.length, shellAssets.length, 'an older generation that cannot be read is no fault: the network has it');
+  const off = harness({ fail:'game.js' }); const part = filled(); part.set(scope + 'game.js', new Response('the last version')); off.stores.set(old, part); await assert.rejects(off.lifecycle('install')); assert.deepEqual([...off.stores.keys()], [old], 'one changed file missing: nothing of the update is kept');
+}
 const evicted = harness(); await evicted.lifecycle('install'); evicted.stores.clear();
 assert((await evicted.get(scope, 'navigate')).ok);
 assert((await evicted.get(scope+'game.js')).ok);
@@ -179,4 +192,4 @@ const expected = assembleWorker().version;
 const css = new URL('practice.css',root); const bytes=fs.readFileSync(css);
 try { fs.appendFileSync(css,'\n/* drift probe */\n'); assert.notEqual(assembleWorker().version,expected); }
 finally { fs.writeFileSync(css,bytes); }
-console.log('Offline core: atomic install, byte verification, immutable shell, navigation, exclusions, cache isolation, readiness, an update only for a lone game window (counted first, switching nothing), content drift, the ratings file and the results file passed.');
+console.log('Offline core: atomic install, byte verification, immutable shell, navigation, exclusions, cache isolation, readiness, an update only for a lone game window (counted first, switching nothing), content drift, an update that downloads only what changed, the ratings file and the results file passed.');

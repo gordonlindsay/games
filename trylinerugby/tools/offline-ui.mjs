@@ -292,6 +292,20 @@ for (const [name, press, mend] of [
     frames(400); ok(t.asked() === 1, `${name}: 1.5 s after the release, it applies`);   // the home looks every 250 ms
   }
 }
+// 1b. a version coming in while this page runs the last one: Updating shows from its first moment, so whoever is on the home knows to wait (the owner,
+//     26 Dec 2026, on the last version still), until it applies, or cannot; a first visit's own files are no update
+{
+  const incoming = t => { const w = t.worker(); w.state = 'installing'; t.registration.installing = w; t.registration.emit('updatefound'); return w; };
+  const land = (t, w, state = 'installed') => { w.state = state; t.registration.installing = null; if (state === 'installed') { w.postMessage = t.next.postMessage.bind(t.next); t.registration.waiting = w; } w.emit('statechange'); };
+  let t = setup({ waiting:false }); await tick(); ok(!t.updating, 'nothing coming in: nothing said');
+  let w = incoming(t); ok(t.updating && t.reloads === 0, 'a newer version starts to come in: Updating');
+  t.advance(20000); ok(t.updating && t.counted() === 0, 'for as long as it takes');
+  land(t, w); ok(t.updating, 'it is in: still Updating while the home is quiet'); t.advance(IDLE + 300); ok(t.updating && t.asked() === 1, 'and as it is asked to take over'); t.switchTo(w); ok(t.reloads === 1, 'then the reload');
+  t = setup({ waiting:false }); await tick(); w = incoming(t); t.offline.screen(null); ok(!t.updating, 'off the home it says nothing'); land(t, w); t.offline.screen('s-home'); ok(t.updating, 'back on the home with it in: Updating'); t.advance(IDLE + 300); ok(t.asked() === 1, 'and it applies');
+  t = setup({ waiting:false }); await tick(); w = incoming(t); land(t, w, 'redundant'); ok(!t.updating && t.reloads === 0, 'it could not come in whole: Updating goes');
+  t = setup({ waiting:false }); t.windows = 2; await tick(); w = incoming(t); land(t, w); t.advance(IDLE + 300); ok(!t.updating && t.asked() === 0, 'held back by another window: Updating goes, and it waits');
+  t = setup({ waiting:false, controlled:false }); await tick(); w = incoming(t); ok(!t.updating, 'a first visit, no version under this page: its own files coming in are no update');
+}
 // 5. several windows: the worker takes over only for the game's only window (sw.js counts them). Told no, nothing shows and it asks
 //    again 5 s later, still only from a quiet home
 {

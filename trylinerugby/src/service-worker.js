@@ -56,17 +56,31 @@ async function resultsResponse() {
 async function verifiedResponse(url, asset) {
   const response = await fetch(new Request(url, { cache: 'reload', credentials: 'same-origin' }));
   if (!response.ok || response.redirected || (response.type && !['basic', 'default'].includes(response.type))) throw new Error('Shell asset unavailable: ' + url);
-  const digest = await crypto.subtle.digest('SHA-256', await response.clone().arrayBuffer());
-  const hex = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
-  if (hex !== DIGESTS[asset]) throw new Error('Shell version mismatch: ' + url);
+  if (await digestOf(response) !== DIGESTS[asset]) throw new Error('Shell version mismatch: ' + url);
   return response;
+}
+async function digestOf(response) {
+  const digest = await crypto.subtle.digest('SHA-256', await response.clone().arrayBuffer());
+  return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+}
+// A file an older generation of this game holds, byte for byte the one this generation needs: its digest is checked as a download's is. An
+// update then fetches what changed and not the whole game, 17.7 MB of it on 26 Dec 2026, which left a phone on the old version for as long.
+async function heldResponse(url, asset, older) {
+  for (const cache of older) {
+    try {
+      const response = await cache.match(url);
+      if (response && await digestOf(response) === DIGESTS[asset]) return response;
+    } catch (_) { /* Unreadable: the network has it. */ }
+  }
+  return null;
 }
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
-    const existed = (await caches.keys()).includes(CACHE_NAME);
+    const names = await caches.keys(), existed = names.includes(CACHE_NAME);
     try {
-      // Fetch the whole generation before exposing any of it to a fetch handler.
-      const responses = await Promise.all(URLS.map((url, index) => verifiedResponse(url, ASSETS[index])));
+      const older = await Promise.all(names.filter(name => name.startsWith(CACHE_PREFIX) && name !== CACHE_NAME).map(name => caches.open(name)));
+      // Have the whole generation in hand before exposing any of it to a fetch handler.
+      const responses = await Promise.all(URLS.map(async (url, index) => (await heldResponse(url, ASSETS[index], older)) || verifiedResponse(url, ASSETS[index])));
       const cache = await caches.open(CACHE_NAME);
       await Promise.all(URLS.map((url, index) => cache.put(url, responses[index])));
     } catch (error) {

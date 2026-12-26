@@ -2850,6 +2850,8 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 .seven-wrap{max-width:920px}
 .seven-split{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
 .seven-split>div{min-width:0}
+/* a button kept at the foot of the screen: the dark strip round it is its own, so a tap there never opens the player hidden behind it */
+#s-seven #cr-reset::before{content:'';position:absolute;inset:-4px 0 -12px}   /* ::after is a locked button's lock. Only on a button that is pinned (this one, and #hy-go and #hq-go where they are): one that is not holds nothing of its own, so the strip lay over the whole page and took every tap (the close season's Promote, 26 Dec 2026) */
 #s-seven #cr-reset{position:sticky;bottom:0;z-index:2;width:calc((100% - 18px)*1.14/2.14);min-width:min(260px,100%);box-shadow:0 4px 0 8px var(--night)}   /* Start New Career at the foot of the screen, the Journal scrolling under it: after five matches it was 711px down a 340px screen (the review of 26 Dec 2026) */
 .seven-roles{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:8px}
 .seven-roles .btn{font-size:18px;min-height:44px;padding:6px;letter-spacing:0}
@@ -4098,6 +4100,14 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
   #s-coach-close .hy-lists:has(.cm-close){grid-template-columns:repeat(3,minmax(0,1fr))}
   #s-coach-close .hy-lists:has(.cm-close) > .hy-list:nth-child(2):not(.cm-close):not(.hy-nat){grid-column:span 2}
   #s-coach-close .hy-lists:has(.cm-close) > .hy-list:nth-child(2):not(.cm-close):not(.hy-nat) ul{grid-template-columns:repeat(auto-fit,minmax(98px,1fr))}
+  /* (the review of 26 Dec 2026, over 160 seasons played) the retired one under another in their third, a name past its card before; a rating beside its
+     name, never under it; and Start Season at the foot of the screen, the lists under it: with four from the academy and two retired it was off it */
+  #s-coach-close .hy-lists:has(.cm-close) > .hy-list:first-child ul{grid-template-columns:minmax(0,1fr)}
+  #s-coach-close:has(.cm-close) .hy-now{gap:4px}
+  #s-coach-close:has(.cm-close) .hy-list .hy-player > .hy-now{flex-wrap:nowrap}
+  #s-coach-close:has(.cm-close){scroll-padding-bottom:64px}
+  #s-coach-close:has(.cm-close) #hy-go{position:sticky;bottom:0;z-index:2;box-shadow:0 4px 0 8px var(--night)}
+  #s-coach-close:has(.cm-close) #hy-go::before{content:'';position:absolute;inset:-4px 0 -12px}
 }
 @media (orientation:landscape) and (max-height:350px){
   :is(#s-career-new,#s-coach-squad,#s-coach-new,#s-club-new,#s-club-info,#s-cup,#s-career-draw,#s-career-train){padding-block:calc(env(safe-area-inset-top,0px) + 8px) calc(env(safe-area-inset-bottom,0px) + 8px)}
@@ -4136,20 +4146,23 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
 @media (orientation:landscape) and (max-height:330px){
   #s-coach-close:has(.cm-close) .wrap,#s-coach-close:has(.cm-close) .hy-lists{gap:5px}
   #s-coach-close:has(.cm-close) h2.title{font-size:26px}
+  #s-coach-close:has(.cm-close):has(.hy-nat) h2.title{font-size:22px}
+  #s-coach-close:has(.cm-close):has(.hy-nat) .wrap,#s-coach-close:has(.cm-close):has(.hy-nat) .hy-lists{gap:4px}   /* both jobs' fullest: the nation's last line clear of Start Season in Italian too */
   #s-coach-close:has(.cm-close) .cr-shirt.big .jersey{width:36px;height:36px}
   #s-career .cr-who h3{font-size:22px}
   #s-career-new #cn-preview{height:78px}
   #s-career-new .cr-newgrid{row-gap:4px}
   #s-career-new #cn-num button{padding-block:2px}
   #s-career-train .ct-list,#s-career-train .cr-drills{gap:5px}
-  #s-coach-squad .hq-head{min-height:20px}
+  #s-coach-squad .hq-head{min-height:21px}   /* two lines of Loosehead Prop, so the seven columns start level */
   #s-coach-new .hk-nations{gap:4px 6px}
-  :is(#s-cup,#s-career-draw) :is(.cup-main,.cup-side){gap:4px}
-  :is(#s-cup,#s-career-draw) .cb-col{gap:3px}
+  :is(#s-cup,#s-career-draw) .cup-main{gap:4px}
+  :is(#s-cup,#s-career-draw) .cup-side{gap:2px}
+  :is(#s-cup,#s-career-draw) .cb-col{gap:2px}
   :is(#s-cup,#s-career-draw) .cb-row{min-height:17px}
   :is(#s-cup,#s-career-draw) .cb-tie.tbc{min-height:36px}
-  :is(#s-cup,#s-career-draw) .cup-verdict{font-size:16px}
-  :is(#s-cup,#s-career-draw) .cup-poolbtn{margin-top:0}
+  :is(#s-cup,#s-career-draw) .cup-verdict{font-size:15px;line-height:1}
+  :is(#s-cup,#s-career-draw) .cup-poolbtn{margin-top:3px}   /* clear of the last tie, and of its own ring */
   #s-club-works .wrap{gap:5px}   /* the four staff whole under These can change at the season's end: the last ran 4px under the edge */
   :root:lang(es) #s-club-works .title{font-size:24px}   /* Personal y estadio, on two lines, no taller than Back beside it */
   :is(#s-cup,#s-career-draw){padding-bottom:calc(env(safe-area-inset-bottom,0px) + 5px)}   /* a World Cup you are out of, its last result over the knockouts and Pools, was 2px over */
@@ -4165,7 +4178,10 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
   #s-club-new .head{flex-wrap:nowrap}#s-club-new .head > div{min-width:0}   /* Back beside a long line, not under it: in Japanese the three clubs after a sack put Take the Job 8px down */
   #s-club-new .team.cn-club{min-height:60px;padding-block:4px}
   #s-club-new .cn-clubs{gap:6px}
+  #s-coach-squad{scroll-padding-bottom:64px}
   #s-coach-squad #hq-go{position:sticky;bottom:0;z-index:2;box-shadow:0 4px 0 8px var(--night)}
+  #s-coach-squad #hq-go::before{content:'';position:absolute;inset:-4px 0 -12px}
+  #s-coach-new .hk-newtop{grid-template-columns:repeat(2,minmax(0,1fr))}   /* Team and Take the Job side by side, as at every other size: the row of nations under the edge shows there is more */
   #s-career-train .cr-drills{grid-template-columns:repeat(4,minmax(0,1fr))}
   #s-career .cr-main .eyebrow{letter-spacing:.06em}
   /* a full-time card with five medals won: Continue was 14px under the edge */

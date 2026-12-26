@@ -91,6 +91,11 @@ const HC_LEAD = HC_KEYS.map((k, i) => [1, 2, 3, 4, 5, 6, 7].reduce((a, sh) => (H
 const HC_FIT_NAMES = [K_('Fresh'), K_('Tired'), K_('Spent')];
 const hcFwd = s => s >= 1 && s <= 3;
 const hcPts = a => 1 + (clamp(a, 1, 5) - 1)*98/4;    // a team ability (1 to 5) as a career rating (1 to 99): careerAbil the other way
+/* A player's skill as Manage shows it: his 1 to 99 on the 40 to 99 his rating is on (the owner, 26 Dec 2026: a player rated 43 read Pace 1 and
+   Kicking 1). It is the rating's own sum for one skill, so a player with the same skill throughout is rated what each of them reads, and how
+   his rating is made adds up from the numbers beside it. Only what is shown: the skill itself, and how he plays, are as they were. */
+const hcShown = v => Math.round(40 + (clamp(v, 1, 99) - 1)*59/98);
+const hcShownMove = (v, d) => hcShown(v) - hcShown(v - d);   // and a change of d that brought it to v
 const hcRow = nat => HC_KEYS.map(k => abilityOf(nat, k));   // the nation's row as the game rates it now
 /* A seeded stream for the pool and the academy (mulberry32), so a seed is always the same men; the season's draws are the game's rnd. */
 function hcRng(seed) {
@@ -278,10 +283,10 @@ function hcPickSquad(men) {
    shirt that kicks most (the fly-half first), never by the skill on his page alone: a Spent fly-half is not the side's best kicker. */
 const hcPickCaptain = xi => xi.filter(Boolean).slice().sort((a, b) => b.caps - a.caps || b.age - a.age || a.id - b.id)[0] || null;
 const hcKicking = (m, shirt) => hcManAbility(m, shirt, 'kicking');
-/* The seven's kickers, best first: [{ m, shirt, v }], v his Kicking today on the 1 to 99 of his page. */
+/* The seven's kickers, best first: [{ m, shirt, v }], v his Kicking today as his page shows it (hcShown). */
 function hcKickers(xi) {
   return xi.map((m, i) => (m ? { m, shirt:i + 1, a:hcKicking(m, i + 1) } : null)).filter(Boolean)
-    .sort((x, y) => y.a - x.a || HC_W.kicking[y.shirt - 1] - HC_W.kicking[x.shirt - 1] || x.m.id - y.m.id).map(x => ({ m:x.m, shirt:x.shirt, v:Math.round(hcPts(x.a)) }));
+    .sort((x, y) => y.a - x.a || HC_W.kicking[y.shirt - 1] - HC_W.kicking[x.shirt - 1] || x.m.id - y.m.id).map(x => ({ m:x.m, shirt:x.shirt, v:hcShown(hcPts(x.a)) }));
 }
 const hcPickKicker = xi => (hcKickers(xi)[0] || {}).m || null;
 /* The men a shirt can have from these, best first, with nobody knocked (n of them; every one by default). */
