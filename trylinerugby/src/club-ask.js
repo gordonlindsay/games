@@ -243,12 +243,16 @@ function clubAskGame(job, f, xi, c, out = []) {
 /* Told they retire this summer: they sign nothing more (clubExtendWhy). */
 const clubAskGoing = (job, id) => !!(job.ask && job.ask.last && job.ask.last.y === job.year && job.ask.last.id === id && !job.ask.last.on);
 const clubAskOwed = job => { const f = clubAhead(job), A = job.ask; return f && A && A.y === job.year && A.owe && clubMoodOn(job) ? A.owe.filter(o => o.by <= f.round).map(o => hcMan(job, o.id)).filter(m => m && !m.knock) : []; };
+/* How Pick For Me reads a club's players with a promise due in this game: whoever is owed it first of all in their own shirt, so the other six are the
+   best round them and nobody is moved out of position for a side that is not the one that plays. of: which of them to count. */
+const clubReadOwed = (job, of = () => true) => { const ids = new Set(clubAskOwed(job).filter(of).map(m => m.id)); return ids.size ? (m, n) => clubPickVal(m, n) + (n === m.pos && ids.has(m.id) ? 1000 : 0) : clubPickVal; };
 /* A game that plays itself (Skip Ahead, a club game in a Test week) from a seven you picked: a promise due in it kept there too, for the one
-   game: whose shirt it was goes in job.away, so hcCarry gives it back, as after a knock. */
+   game: whose shirt it was goes in job.away, so hcCarry gives it back, as after a knock,
+   with the armband (1) if they had it. */
 function clubAskSeat(job) {
   const s = job && job.sheet; if (!s || hcKidsOn() || !hcSheetOk(job, s)) return;
   const owed = clubAskOwed(job).filter(m => !s.xi.includes(m.id) && (job.squad || []).includes(m.id)), held = new Set(clubAskOwed(job).map(m => m.id));
-  for (const m of owed) { const i = clubAskShirt(s.xi.map(id => hcMan(job, id)), m, held); if (i < 0) continue; const off = s.xi[i], was = (job.away || []).find(p => p[1] === off); s.xi[i] = m.id; held.add(m.id); if (was) was[1] = m.id; else job.away = [...(job.away || []), [off, m.id]]; if (s.c === off) s.c = (hcPickCaptain(s.xi.map(id => hcMan(job, id))) || {}).id; if (s.k === off) s.k = (hcPickKicker(s.xi.map(id => hcMan(job, id))) || {}).id; }
+  for (const m of owed) { const i = clubAskShirt(s.xi.map(id => hcMan(job, id)), m, held); if (i < 0) continue; const off = s.xi[i], was = (job.away || []).find(p => p[1] === off); s.xi[i] = m.id; held.add(m.id); if (was) was[1] = m.id; else job.away = [...(job.away || []), s.c === off ? [off, m.id, 1] : [off, m.id]]; if (s.c === off) s.c = (hcPickCaptain(s.xi.map(id => hcMan(job, id))) || {}).id; if (s.k === off) s.k = (hcPickKicker(s.xi.map(id => hcMan(job, id))) || {}).id; }
 }
 /* The shirt for a player owed a start: their own, or where they are best if another player owed one has it. xi: players by shirt; held: ids not to move. */
 function clubAskShirt(xi, m, held) {

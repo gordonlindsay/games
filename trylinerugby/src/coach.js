@@ -362,13 +362,13 @@ function hcLastTest(hc) {
 /* Each of the sheet's seven out of position, by shirt: what the side gains by it today in rating points (hcSwitches), null for cover, where nobody
    who plays there is free. Pick For Me's own are always a gain or cover (hcPickSeven); a seven of yours is what you make it. */
 function hcOutNow(hc, s) {
-  const read = hcIsClub(hc) && typeof clubPickVal === 'function' ? clubPickVal : (m, n) => hcPickVal(m, n, !hcLastTest(hc));
+  const read = hcIsClub(hc) && typeof clubPickVal === 'function' ? clubReadOwed(hc, m => s.xi[m.pos - 1] === m.id) : (m, n) => hcPickVal(m, n, !hcLastTest(hc));
   return new Map(hcSwitches(s.xi.map(id => hcMan(hc, id)), hcSquadMen(hc), read).flatMap(w => w.out.map(n => [n, w.d])));
 }
 function hcPickForMe(hc) {                             // the seven, captain and kicker Pick For Me makes from the 12
-  const men = hcSquadMen(hc), xi = hcIsClub(hc) && typeof clubPickSeven === 'function' ? clubPickSeven(men) : hcPickSeven(men, !hcLastTest(hc));   // a club's: a man on a long run of starts rested where another is close (src/club.js); a nation's: no rest margin in a window's last Test
+  const men = hcSquadMen(hc), xi = hcIsClub(hc) && typeof clubPickSeven === 'function' ? clubPickSeven(men, clubReadOwed(hc)) : hcPickSeven(men, !hcLastTest(hc));   // a club's: a man on a long run of starts rested where another is close (src/club.js); a nation's: no rest margin in a window's last Test
   for (let s = 1; s <= HC.xi; s++) if (!xi[s - 1]) xi[s - 1] = men.filter(m => !xi.includes(m)).sort((a, b) => hcRating(b, s) - hcRating(a, s))[0] || null;   // more knocked than the 12 can cover: one plays on
-  if (hcIsClub(hc)) { const owed = clubAskOwed(hc), held = new Set(owed.map(m => m.id)); for (const m of owed) if (!xi.includes(m) && men.includes(m)) { const i = clubAskShirt(xi, m, held); if (i >= 0) xi[i] = m; } }   // a promise due in this game kept (src/club-ask.js)
+  if (hcIsClub(hc)) { const owed = clubAskOwed(hc), held = new Set(owed.map(m => m.id)); for (const m of owed) if (!xi.includes(m) && men.includes(m)) { const i = clubAskShirt(xi, m, held); if (i >= 0) xi[i] = m; } }   // a promise due in this game kept (src/club-ask.js): the seven is picked round them (clubReadOwed), so this is for two owed the same shirt
   const ids = xi.map(m => m && m.id);
   return { xi:ids, c:(hcPickCaptain(xi) || {}).id, k:(hcPickKicker(xi) || {}).id };
 }
@@ -403,15 +403,16 @@ function hcAuto() {
    to Pick For Me's for the rest of the season). */
 const hcCarriedBy = new WeakMap(), hcCarried = (hc = hcJob()) => { const r = hc && hc.sheet && hcCarriedBy.get(hc); return r && r.xi === hc.sheet.xi.join() ? r : null; };
 function hcCarry(hc) {
+  let arm = null;
   const s = hc.sheet, f = hcAhead(hc), was = hc.away || [], last = hcCarried(hc), had = f && last && last.at === f.kind + ':' + f.round ? last : null;   // had: carried once already for this game, then a player given it off
   hcCarriedBy.delete(hc);
   hc.sheet = null; delete hc.away;
   if (!s || !f || hcKidsOn()) return;
   const xi = s.xi.slice(), ko = had ? had.ko.slice() : [], up = had ? had.up.slice() : [], back = had ? had.back.slice() : [], rest = [], in12 = id => (hc.squad || []).includes(id), away = [];
   // a club's (Club 3): one called up who is back takes the shirt from whoever covered for them, while the cover still has it
-  for (const [off, on] of was) {
+  for (const [off, on, led] of was) {                  // led: who had the armband as well, until then (clubAskSeat)
     const i = xi.indexOf(on); if (i < 0 || xi.includes(off) || !hcMan(hc, off)) continue;
-    if (in12(off) && hcFree(hcMan(hc, off))) { xi[i] = off; back.push([on, off]); } else away.push([off, on]);
+    if (in12(off) && hcFree(hcMan(hc, off))) { xi[i] = off; back.push([on, off]); if (led) arm = off; } else away.push(led ? [off, on, led] : [off, on]);
   }
   for (let i = 0; i < xi.length; i++) {
     if (in12(xi[i]) && hcFree(hcMan(hc, xi[i]))) continue;
@@ -424,7 +425,7 @@ function hcCarry(hc) {
     xi[i] = b.id;
   }
   const men = xi.map(id => hcMan(hc, id)), p = hc.pref || {};
-  const next = { xi, c:p.c != null && xi.includes(p.c) ? p.c : xi.includes(s.c) ? s.c : hcPickCaptain(men).id, k:p.k != null && xi.includes(p.k) ? p.k : hcPickKicker(men).id };
+  const next = { xi, c:p.c != null && xi.includes(p.c) ? p.c : arm != null && xi.includes(arm) ? arm : xi.includes(s.c) ? s.c : hcPickCaptain(men).id, k:p.k != null && xi.includes(p.k) ? p.k : hcPickKicker(men).id };
   if (!hcSheetOk(hc, next)) return;
   hc.sheet = next;
   if (away.length) hc.away = away;

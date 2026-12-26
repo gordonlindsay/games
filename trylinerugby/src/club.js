@@ -217,7 +217,7 @@ const clubDue = m => !!m && !m.knock && (m.rs | 0) >= HCM.load.from;
    Tired or Spent from a knock is read a little under too. These are who is picked only: what the nation's Tired and Spent cost until the
    team sheet's review of 22 Dec 2026, kept here, since the nation's margins since (HC.rest) would rest a club's first choices more. */
 const clubPickVal = (m, shirt) => { const f = clubDue(m) ? 2 : clamp(m.fit | 0, 0, 2); return f ? hcRating({ ...m, fit:0, sk:m.sk.map(v => v - CLUBJ.rest[f]*98/4) }, shirt) : hcRating(m, shirt); };
-const clubPickSeven = men => hcPickSeven(men, true, clubPickVal);
+const clubPickSeven = (men, read = clubPickVal) => hcPickSeven(men, true, read);
 
 /* ---------- the board ---------- */
 const clubTargetPlace = (id, n) => (id === 'title' ? 1 : id === 'up' ? CLUB.up : id === 'half' ? Math.ceil(n/2) : Math.max(1, n - CLUB.down));
@@ -613,7 +613,7 @@ function cleanClub(c) {
       if (stage === 'tests') {
         if (c.sheet && hcSheetOk(job, c.sheet)) job.sheet = { xi:c.sheet.xi.slice(), c:c.sheet.c, k:c.sheet.k };
         else clubSheetCover(job, c.sheet);             // a save from before Club 3, in a Test week: its seven with anyone called up covered
-        const A = (job.sheet && !job.away && Array.isArray(c.away) ? c.away : []).filter(p => Array.isArray(p) && p.length === 2 && ids.has(p[0]) && !job.sheet.xi.includes(p[0]) && job.sheet.xi.includes(p[1]));
+        const A = (job.sheet && !job.away && Array.isArray(c.away) ? c.away : []).filter(p => Array.isArray(p) && (p.length === 2 || (p.length === 3 && p[2] === 1)) && ids.has(p[0]) && !job.sheet.xi.includes(p[0]) && job.sheet.xi.includes(p[1]));
         if (A.length) job.away = A.slice(0, HC.xi).map(p => p.slice());
         job.live = hcLiveClean(c.live, job);
       }
