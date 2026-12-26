@@ -25375,6 +25375,33 @@ function hcTalkHalfOf(model) {
   return i >= 0 ? hcWatchView(model.events, i + 1).score : null;
 }
 /* =========================================================
+   Interviews after a match (the owner, 26 Dec 2026: "post match interview can help with team performance / reputation - every so often with questions to the media... the
+   current interview button shows Q&A but with no real point to it"). The rules; the pop-up is src/ui-coach-interview.js.
+   A STAND-IN for now: three questions going round, asked after every match, so that the pop-up can be built beside the rules.
+   ========================================================= */
+const HC_IV = { faces:{ tv:['tv1', 'tv2'], paper:['paper1', 'paper2'], blog:['blog1', 'blog2'], pod:['pod1', 'pod2'] } };
+let hcIvUp = null;
+const HC_IV_SAMPLES = [
+  { id:'up', out:'tv', face:'tv1', who:'TV Reporter', note:'Live from the Ground', q:'Three wins running. Are you going up?', opts:[{ say:'“It is all down to these players.”', chips:[['up', 'Morale Up']] }, { say:'“One game at a time.”', chips:[['up', 'Reputation Up']] }, { say:'“We are going up. Get your tickets.”', chips:[['up', 'Bigger Next Crowd'], ['down', 'Lose Next: Morale Down']] }],
+    over:'Tonight’s Headline', done:[['“It is down to these players”', 'The squad liked that.'], ['“One game at a time”', 'Calm, and people noticed.'], ['“We are going up”', 'The phones are ringing for tickets. Lose the next one, and they will remind you.']] },
+  { id:'fans', out:'paper', face:'paper1', who:'Local Paper', note:'Has Seen Every Game Since 1974', q:'Three defeats in a row. What do you tell the fans?', opts:[{ say:'“Blame me, not the players.”', chips:[['up', 'Morale Up'], ['down', 'Reputation Down']] }, { say:'“That was not good enough.”', chips:[['up', 'Reputation Up'], ['down', 'Morale Down']] }, { say:'“Come next week. We will put it right.”', chips:[['up', 'Bigger Next Crowd'], ['down', 'Lose Next: Reputation Down']] }],
+    over:'Tomorrow’s Back Page', done:[['“Blame me”', 'The players will remember it.'], ['“Not good enough”', 'The fans agree. The dressing room is quieter.'], ['“We will put it right”', 'They will be back to see if you do.']] },
+  { id:'left', out:'blog', face:'blog2', who:'Fan Blogger', note:'4,000 Followers and Counting', q:'Moengangongo was left out again. Why?', opts:[{ say:'“Moengangongo starts next week.”', chips:[['up', 'Moengangongo Happier'], ['down', 'Must Start Next Game']] }, { say:'“Nobody walks into this team.”', chips:[['up', 'Morale Up'], ['down', 'Moengangongo Less Happy']] }, { say:'“That stays in the dressing room.”', chips:[['up', 'Reputation Up']] }],
+    over:'Posted Just Now', done:[['“Moengangongo starts next week”', 'That is a promise now.'], ['“Nobody walks into this team”', 'Shared 200 times by breakfast.'], ['“That stays in the dressing room”', 'No story there, and the players respect it.']] },
+];
+/* The interview waiting on the last result, or null: { id, out, face, who, note, q, opts:[{ say, chips:[[up|down|plain, text], ...] }, x3] }. Words in the game's language, not escaped. */
+function hcIvNow(hc = hcJob()) {
+  if (!hc || !hcLast || hcLast.talk || hcLast.iv === 0 || hcKidsOn()) return null;
+  if (!hcIvUp || hcIvUp.of !== hcLast) hcIvUp = { of:hcLast, q:HC_IV_SAMPLES[(hc.totals.tests | 0) % HC_IV_SAMPLES.length] };
+  return hcIvUp.q;
+}
+/* An answer given: what it did, done and saved. { over, head, line, chips } or null. */
+function hcIvPick(i) { const q = hcIvNow(); if (!q || !q.opts[i]) return null; hcLast.iv = 0; save(); return { over:q.over, head:q.done[i][0], line:q.done[i][1], chips:q.opts[i].chips }; }
+/* No Comment. */
+function hcIvPass() { if (!hcIvNow()) return false; hcLast.iv = 0; save(); return true; }
+/* For the tools: this question on the last result, whatever is due. */
+function hcIvAsk(id) { const q = HC_IV_SAMPLES.find(x => x.id === id) || HC_IV_SAMPLES[0]; if (!hcLast) return false; delete hcLast.iv; delete hcLast.talk; hcIvUp = { of:hcLast, q }; return true; }
+/* =========================================================
    Head Coach v2 Stage 5: Watch (the owner's decisions of 21 Dec 2026; docs/head-coach/Club mode plan.md, "PR 3: Stage 5, Watch", and
    Head Coach v2 design.md, 1.3). The rules here, the screen in src/ui-coach-watch.js; nothing here draws a random number except the match
    model's own stream (hcRng) and the talks' own draws (hcTalkDraw), as Play's.
@@ -52380,6 +52407,15 @@ if (window.addEventListener) window.addEventListener('resize', () => { if (tkUp)
 $('m-talk').hidden = true;                             // closed until asked for (the tools' stand-in elements start open)
 DEFAULT_FOCUS['m-talk'] = () => $('tk-body').querySelector('.btn') || $('tk-side');
 /* =========================================================
+   An interview's pop-up (#m-interview; the owner, 26 Dec 2026), over a result. The rules, the questions and what an answer does: src/coach-interview.js.
+   To be built: this is its place.
+   ========================================================= */
+let ivUp = null, ivAt = -Infinity;                     // the interview that is up: { q, step ('ask' or 'said'), said }; when its step came up (its buttons are held a moment, careerTapEarly)
+/* The interview waiting on the result just shown, put up over it. False with none. */
+function hcIvOpen() { return false; }
+function hcIvShut() { if (!ivUp) return false; ivUp = null; $('m-interview').hidden = true; return true; }
+$('m-interview').hidden = true;                        // closed until asked for (the tools' stand-in elements start open)
+/* =========================================================
    Head Coach's Watch screen (s-coach-watch; Stage 5, the owner's decisions of 21 Dec 2026; the rules in src/coach-watch.js). You look down
    on the whole pitch from the stand: the fourteen as numbered dots in their kit colours (the game's own pitch, no flags or crests), the
    match model's events played out at the speed you pick. Phone first, landscape: nothing covers the pitch, even at 568x320.
@@ -55728,6 +55764,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     growth:hcGrowth, grow:hcGrow, deeds:hcDeeds, moodNow:hcMoodNow, manNew:hcManNew, manClean:hcManClean, talkTap:hcTalkTap, talkWord:hcTalkWord, talkWordClose:hcTalkWordClose, talkWordOpen:() => !!tkUp && tkUp.step === 'who', yearChange:hkYearChange, coaching:hkCoaching, delta:hkDelta,
     youthIntake, youthPromote, retireRoll, retireOdds:hcRetireOdds, peakOf:hcPeakOf, yearSeed:hcYearSeed, youthStars:hcYouthStars, youthMan:hcYouthMan, youthCan:hcYouthCan, youthPick:hcYouthPick, youthAuto:hcYouthAuto, youthOn:hcYouthOn, youthSeason:hcYouthSeason, youthStart:hcYouthStart, U20_GAMES:HC_U20_GAMES, promoteTap:hcPromoteTap, closeRender:renderHcClose, potOf:hkPotOf,
     youthRoom:hcYouthRoom, releasable:hcReleasable, releaseAuto:hcReleaseAuto, upClean:hcUpClean, swapOpen:hcSwapOpen, swapPick:hcSwapPick, swapClose:hcSwapClose, swapFor:() => hkSwapFor },   // the swap (22 Dec 2026)   // Head Coach (src/coach.js, coach-squad.js, coach-names.js)
+  interview:{ IV:HC_IV, now:hcIvNow, pick:hcIvPick, pass:hcIvPass, ask:hcIvAsk, open:hcIvOpen, shut:hcIvShut, up:() => ivUp },   // interviews after a match (src/coach-interview.js, src/ui-coach-interview.js)
   club:{ CLUB, UNION:CLUB_UNION, PYRAMID:CLUB_PYRAMID, DRIFT, driftRow, leagueName:clubLeagueName, world:clubWorld, div:clubDiv, norm:clubNorm, divName:clubDivName, pyramidOf:clubPyramidOf, floors:clubFloors, startOk:clubStartOk, floorOf:clubFloorOf, floorFor:clubFloorFor, chainKeys:clubChainKeys, offers:clubOffers, create:clubWorldNew, code:clubCode, rowOf:clubRowOf, academy:clubAcademy, seedFor:clubSeedFor, rounds:clubRounds, fixtures:clubFixtures, your:clubYour, result:clubResult, record:clubRecord, table:clubTable, pool:clubPool, seasonEnd:clubSeasonEnd, clean:clubWorldClean,
     J:CLUBJ, get job() { return clubJob; }, set job(v) { clubJob = v; }, get mode() { return hcClubMode; }, set mode(v) { hcClubMode = !!v; }, jobOf:hcJob, isClub:hcIsClub, jobNew:clubNew, start:clubStart, end:clubEnd, cleanJob:cleanClub, side:clubSide, team:clubTeam,
     sevenSide:clubSevenSide, ceiling:clubCeiling, devRow:clubDevRow, offersAt:clubOffersAt, ahead:clubAhead, games:clubGames, fitness:clubFitness, due:clubDue, pickVal:clubPickVal, pickSeven:clubPickSeven, targetFor:clubTargetFor,
