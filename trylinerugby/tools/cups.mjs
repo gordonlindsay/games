@@ -490,7 +490,7 @@ const listKey = t => X.TEAM_LISTS.find(l => l.tier === 1 && l.teams.some(s => s.
   D.exitMatch();
   ok(shown() === 's-cup' && /cup-last/.test($('cup-last').innerHTML) && /28 – 7|7 – 28/.test($('cup-last').innerHTML), 'back to the cup hub, the result card on it');
   D.goHome();
-  ok($('b-champ').textContent === 'Continue Championship' && /^Canada Women · World Cup · Pool [ABCD]$/.test(noteText()) && /<span class="rn-name">Canada Women · <\/span>/.test($('champ-note').innerHTML) && !$('champ-note').hidden, `home: Continue Championship, the cup in its note, the name in its span (${noteText()})`);
+  ok($('b-champ').textContent === 'Continue World Cup' && /^Canada Women · World Cup · Pool [ABCD]$/.test(noteText()) && /<span class="rn-name">Canada Women · <\/span>/.test($('champ-note').innerHTML) && !$('champ-note').hidden, `home: Continue World Cup, the side and the round in its note, the name in its span (${noteText()})`);
   $('b-champ').click();
   ok(shown() === 's-cup', 'which goes back to the cup hub');
   K.play(); T.M.half = 2; T.M.score = [40, 0]; T.M.tries = [6, 0]; T.arcade.endHalf(); D.exitMatch();

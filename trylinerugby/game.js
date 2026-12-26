@@ -41173,7 +41173,7 @@ function champHome() {
   const saved = !!cup || !!live || !!done;
   $('hc-go').hidden = !saved; $('hc-new').hidden = saved;
   if (cup && typeof cupHomeNote === 'function') {           // a cup under way, or finished and not yet put away (src/ui-cups.js)
-    $('b-champ').textContent = cupFixture(cup) ? T_('Continue Championship') : T_('Final Result');
+    $('b-champ').textContent = cupFixture(cup) ? T_('Continue {0}##a cup or a tour under way', cupTitle(cup)) : T_('Final Result');   // by its own name: Competitions offers a Championship, a World Cup and a Tour as three things, and all three read Continue Championship (26 Dec 2026)
     cupHomeNote(note, cup);
   } else if (live) {
     $('b-champ').textContent = T_('Continue Championship');

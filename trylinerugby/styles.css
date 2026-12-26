@@ -1981,7 +1981,7 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
 .hp-match .hm-go{grid-column:1/-1;min-height:48px}
 .hs-panel .btn.primary{min-height:72px;font-size:30px}
 .hl-go{display:flex;flex-direction:column;gap:10px}
-.hl-go .resume-note{margin-top:-4px}
+.hl-go .resume-note{margin-top:0}   /* clear of the ring a controller or the keyboard puts round the button over it (26 Dec 2026: at -4px the ring cut through its words) */
 .hc-new{display:flex;flex-direction:column;gap:8px}
 .hc-comps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .hc-comps.n8{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -4137,6 +4137,8 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
   :is(#s-cup,#s-career-draw) .cb-tie.tbc{min-height:36px}
   :is(#s-cup,#s-career-draw) .cup-verdict{font-size:16px}
   :is(#s-cup,#s-career-draw) .cup-poolbtn{margin-top:0}
+  #s-club-works .wrap{gap:5px}   /* the four staff whole under These can change at the season's end: the last ran 4px under the edge */
+  :is(#s-cup,#s-career-draw){padding-bottom:calc(env(safe-area-inset-bottom,0px) + 5px)}   /* a World Cup you are out of, its last result over the knockouts and Pools, was 2px over */
 }
 /* the smallest phone, 568x320: the columns every other size has, and Announce Squad on the screen while its list scrolls under it */
 @media (orientation:landscape) and (max-width:620px){
