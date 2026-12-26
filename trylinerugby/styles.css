@@ -4755,4 +4755,6 @@ marker.tc-run path{fill:var(--chalk)}
 .ph-tap{margin:auto;text-align:center}
 .mk-btns .ph-off .hsub{font-size:11px}
 .btn.ph-off,.btn.ph-off:disabled{opacity:1;border-style:dashed;background:none;color:var(--chalk-dim);cursor:default}
+@media (orientation:landscape) and (max-height:560px){ #s-coach-sheet .hz-head .btn.hk-keybtn{min-height:44px;margin-block:-4px} }   /* whole under a thumb, the page's head no taller for it */
+@media (orientation:landscape) and (max-height:345px){ .hk-keylist.ph-rows{gap:4px}.hk-keylist.ph-rows li{font-size:13px;line-height:1.25} }   /* clear of an iPhone's home bar */
 @media (max-width:740px){ .hk-keylist.ph-rows li{grid-template-columns:104px minmax(0,1fr);gap:10px;font-size:13px}.ph-rows b{font-size:15px}.hk-keylist.ph-rows{gap:7px} }

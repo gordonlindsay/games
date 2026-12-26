@@ -52123,7 +52123,8 @@ const PAGE_HELP = {
     [K_('Free Agents'), K_('No fee, only a wage. Only your first can go over the wage limit.'), () => clubFirstFree(clubJob)],
     [K_('Other Clubs'), K_('A fee now, and then a wage. A player wants more to drop a level.')],
     [K_('Bids##for your players'), K_('Other clubs bid for players better than your league. Say no and nothing changes.')],
-    [K_('Wage Limit'), K_('No signing can go over it. Let someone go in Contracts to make room.'), phFull],
+    [K_('Wage Limit'), K_('No signing can go over it. Let someone go in Contracts to make room.'), () => phFull() && clubJob.funds >= 0],
+    [K_('The Red##owing money'), K_('Free agents only, and only to keep {0} players.'), () => phFull() && clubJob.funds < 0, () => [CLUBM.min]],
     [K_('The Window##when players can be signed'), K_('Open in the summer and halfway through a season. Halfway, a player is paid only for the games left.')]] },
   deals:{ name:K_('Contracts'), hint:K_('Tap a player to see their contract. Nothing changes until you press a button.'), rows:[
     [K_('Renew##a contract'), K_('In the last season of a contract you can add a year or two.')],
@@ -53996,7 +53997,7 @@ function mkWhen(job) {
 function mkShutSay(why) {
   const r = why === 'stage' ? mkOpens(clubJob) : 0;
   return why === 'stage' ? (r ? T_('The transfer window opens after Round {0}.', r) : T_('The transfer window opens at the season’s end.')) : why === 'new' ? T_('The transfer window opens halfway through your first season here.')
-    : why === 'red' ? T_('In the red: free agents only, up to {0} players', CLUBM.min) : '';
+    : why === 'red' ? T_('In the Red: Free Agents Only') : '';
 }
 /* Why a player cannot be signed, or a bid accepted, on its row (clubSignWhy, clubBidWhy). */
 function mkWhySay(why, bid) {
