@@ -3550,6 +3550,7 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
 .mk-about{font:700 13px/1.25 var(--body);overflow-wrap:anywhere}
 .mk-left{color:var(--chalk-dim);font:700 12px/1.25 var(--body)}
 .mk-left.mk-pair{color:var(--gold)}
+.mk-left.dl-no{color:var(--alert)}   /* a stay refused, in the note's own place: the years stay under the finger that tapped them */
 .mk-vs,.mk-side .hz-st{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr);align-items:center;gap:0 6px}
 .mk-vs b,.mk-vs .lbl{min-width:0;overflow:hidden;white-space:nowrap}
 .mk-vs b{font:900 17px/1.1 var(--display);text-align:center;text-transform:uppercase}
