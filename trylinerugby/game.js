@@ -53685,7 +53685,8 @@ Object.assign(DEFAULT_FOCUS, { 's-club-deals':() => ($('s-club-deals').querySele
      Back from it is here again with the panel open.
    - Its ×, Escape, a controller's B and a tap beside it put it away.
    ========================================================= */
-let hqMan = null, hqBox = false, hqUp = -Infinity;      // whose panel is up; up at all (somebody released has gone, and it says so); when it came up
+let hqMan = null, hqBox = false;                        // whose panel is up; up at all (somebody released has gone, and it says so)
+const hqNew = () => tapUp($('s-coach-squad'));          // the page says new things under the finger: the second of a double tap there is held, one meant for somewhere else is not (tapMark, src/career-life.js)
 const hqCards = () => { const L = $('hq-cols'); return L.querySelectorAll ? [...L.querySelectorAll('.hq-card')] : []; };
 /* The card's one line: [words, how it looks]. */
 function hqLine(hc, m) {
@@ -53710,7 +53711,7 @@ function hqDraw(hc) {
   const L = $('hq-cols'); if (L.style.setProperty) L.style.setProperty('--rows', Math.max(1, ...by.map(l => l.length)));
   L.innerHTML = by.map((men, i) => `<div class="hq-col"><p class="hq-head"><b>${i + 1}</b><span class="lbl" data-fit>${hkShirtName(i + 1)}</span></p>${men.map(m => hqCard(hc, m, me)).join('')}</div>`).join('');
   squadFaces(L);
-  for (const b of hqCards()) b.addEventListener('click', e => { if (!careerTapEarly(e, Math.max(hkSquadAt, hqUp))) hqTap(+b.dataset.id); });
+  for (const b of hqCards()) b.addEventListener('click', e => { if (!careerTapEarly(e, hkSquadAt)) hqTap(+b.dataset.id); });
   hqPanel(hc); hqFit();
 }
 /* The panel. */
@@ -53719,11 +53720,11 @@ function hqPanel(hc) {
   for (const b of hqCards()) { const on = !!m && +b.dataset.id === m.id; b.classList.toggle('sel', on); b.setAttribute('aria-expanded', String(on)); }
   $('hq-undo').hidden = !cdUndo; P.hidden = !hqBox;
   if (!hqBox) { P.innerHTML = ''; hqCover(); return; }
-  const tap = (id, f) => { const b = $(id); if (b && b.addEventListener) b.addEventListener('click', e => { if (!careerTapEarly(e, hqUp)) f(e); }); };
+  const tap = (id, f) => { const b = $(id); if (b && b.addEventListener) b.addEventListener('click', () => f()); };
   P.classList.toggle('gone', !m);
   if (!m) {                                            // released: said, with Undo
-    P.innerHTML = `<div class="hq-top hq-gone"><p class="mk-said">${esc(cdSaid)}</p>${x}</div><div class="mk-btns"><button class="btn" id="hq-back2">${T_('Undo')}</button></div>`;
-    tap('hq-x', hqShut); tap('hq-back2', cdUndoGo); hqFit(); return;
+    P.innerHTML = `<div class="hq-top hq-gone"><p class="mk-said">${esc(cdSaid)}</p>${x}</div><div class="mk-btns"><button class="btn" id="hq-undo2">${T_('Undo')}</button></div>`;
+    tap('hq-x', hqShut); tap('hq-undo2', cdUndoGo); hqFit(); return;
   }
   const club = hcIsClub(hc), money = club && clubHasMoney(hc), mood = club && clubMoodOn(hc) ? clubMoodOf(hc, m) : null, line = (l, v) => `<p class="dl-line"><span>${l}</span><b>${v}</b></p>`;
   P.classList.toggle('at-left', m.pos > 4); P.classList.toggle('hq-asks', money && cdAsk); P.classList.toggle('plain', !money);
@@ -53759,7 +53760,7 @@ function hqShow(id) {
   const key = document.activeElement && document.activeElement.closest && document.activeElement.closest('.hq-card') && lastPress === 'key';
   hqMan = id; hqBox = true;
   if (hcIsClub(hc)) { cdHost = 'squad'; cdPick = id; cdAsk = false; cdSaid = ''; cdNo = ''; }
-  menuSound('press'); hqPanel(hc); hqUp = cdAt = performance.now();   // held from when it is up, not from when it began to be drawn: on a busy phone the second of a double tap came after the hold
+  cdAt = -Infinity; menuSound('press'); hqPanel(hc); hqNew();
   if (typeof focusEl !== 'undefined' && focusEl) setFocus($('hq-x')); if (key) $('hq-x').focus({ preventScroll:true });   // a controller's ring and the keyboard go in with it, on its ×
   return true;
 }
@@ -53768,7 +53769,7 @@ function hqShut() {
   if (!hqBox) return false;
   const id = hqMan, P = $('hq-side'), key = P.contains && P.contains(document.activeElement);
   hqMan = null; hqBox = false; cdAsk = false; cdSaid = ''; if (cdHost === 'squad') cdPick = null;
-  hqPanel(hcJob()); hkSquadAt = performance.now();     // and the page's own buttons held for a moment: Back is where the × was, and a double tap on it left the page
+  hqPanel(hcJob()); hqNew();                           // Back is where the × was: a double tap on it left the page
   const card = hqCards().find(b => +b.dataset.id === id) || hqCards()[0];
   if (card) { if (typeof focusEl !== 'undefined' && focusEl) setFocus(card); if (key) card.focus({ preventScroll:true }); }
   return true;
@@ -53777,8 +53778,8 @@ function hqShut() {
    or where it has gone on Keep, never on Release. */
 function hqAgain() {
   const P = $('hq-side'), at = el => (el && P.contains && P.contains(el) ? el.id || (el.dataset.add ? `[data-add="${el.dataset.add}"]` : el.dataset.years ? `[data-years="${el.dataset.years}"]` : 'hq-x') : null), key = at(document.activeElement), ring = at(typeof focusEl !== 'undefined' ? focusEl : null);
-  hqDraw(hcJob()); hqUp = performance.now();            // held as when it came up: a card is under the finger that said yes to Release, and Full Profile under Keep
-  const to = q => (q && P.querySelector ? P.querySelector(q[0] === '[' ? q : '#' + q) || P.querySelector('#dl-keep') || P.querySelector('#hq-back2') || $('hq-x') : null), k = to(key), r = to(ring);
+  hqDraw(hcJob()); hqNew();                            // a card is under the finger that said yes to Release, and Full Profile under Keep
+  const to = q => (q && P.querySelector ? P.querySelector(q[0] === '[' ? q : '#' + q) || P.querySelector('#dl-keep') || P.querySelector('#hq-undo2') || $('hq-x') : null), k = to(key), r = to(ring);
   if (k) k.focus({ preventScroll:true }); if (r) setFocus(r);
 }
 /* A controller: with the panel up the ring stays on it, B puts it away. */
@@ -53788,7 +53789,7 @@ function hqNav(el, dx, dy, cands) {
   if (!own.includes(el)) return own.find(c => c.id === 'hq-x') || own[0] || null;
   return navNearest(own, el, dx, dy) || (dy ? navOver(own, el, dy) : null) || el;
 }
-$('s-coach-squad').addEventListener('click', e => { if (hqBox && e.target && e.target.closest && !e.target.closest('#hq-side, button, .modal') && !careerTapEarly(e, hqUp)) hqShut(); });   // a tap beside it
+$('s-coach-squad').addEventListener('click', e => { if (hqBox && e.target && e.target.closest && !e.target.closest('#hq-side, button, .modal')) hqShut(); });   // a tap beside it
 $('hq-undo').addEventListener('click', e => { if (!careerTapEarly(e, hkSquadAt)) cdUndoGo(); });
 /* =========================================================
    The club's history on screen (the rules: src/club-history.js; the wireframes the owner approved, 24 Dec 2026):
