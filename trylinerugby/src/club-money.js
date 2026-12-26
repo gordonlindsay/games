@@ -25,7 +25,8 @@
      each level up roughly doubles crowds, wages, ad boards and prize money. A club stronger than its division's middle pays more than
      14 W, a weaker one less. Every figure is in W of the level the club plays at (CLUBM).
    - Income: tickets at each home game (a mid-table season's CLUBM.gate W shared over the home games, a fifth more in the top three, a
-     sixth less in the bottom three; in a smaller league its top and bottom quarter), the ad boards (CLUBM.ads W a season shared over the home games, round more boards the higher the
+     sixth less in the bottom three; in a smaller league its top and bottom quarter; and all of it times the club's following, which grows while it is above
+     the board's target: clubFol, src/club-works.js), the ad boards (CLUBM.ads W a season shared over the home games, round more boards the higher the
      level; their names invented: src/club-boards.js) and prize money at the season's end, sliding evenly from the champions' CLUBM.prize
      W to nothing for last.
    - Costs: wages, shared over the season's games; the staff by their levels and the ground's upkeep (Club 6, src/club-works.js).
