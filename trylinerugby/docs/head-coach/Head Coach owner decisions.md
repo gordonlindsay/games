@@ -81,7 +81,7 @@ After Club 3, the Call (all 23 December 2026):
 
 - **Short leagues:** at most a third of a season's rounds fall in Test weeks, so in the shortest leagues some Tests have a week with no league round. This amends "the league carries on through Test weeks".
 - **Skip Ahead with both jobs:** it also offers the nation's own stops: World Cup Squad Day, the captain retiring, the target missed twice.
-- **How soon the Call comes with Instant only:** kept as it is (about 74% of clubs by season 7).
+- **How soon the Call comes with Instant only:** kept as it is (about 74% of clubs by season 7). Replaced on 26 December: a nation calls only from the top league.
 - **Start Fresh at the club while holding both jobs:** the nation stays joined, the same as after a sack, so the next club shares its season.
 
 After Club 4, club money (23 December 2026):

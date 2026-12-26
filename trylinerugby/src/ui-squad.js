@@ -40,7 +40,9 @@ function hqDraw(hc) {
   const me = hkMe(hc), by = [1, 2, 3, 4, 5, 6, 7].map(s => hc.pool.filter(m => m.pos === s).sort(cdBest)), n = hc.pool.length, ends = hcIsClub(hc) && clubHasMoney(hc) ? cdEnding(hc).length : 0;
   if (hcIsClub(hc) && clubHasMoney(hc)) for (const [id, l, v] of [['hq-deals', T_('Contracts'), ends], ['hq-market', T_('Transfers'), clubBids(hc).length]]) $(id).innerHTML = `<span>${l}</span>${v ? `<b class="mk-n">${v}</b>` : ''}`;   // how many contracts are ending, and how many bids wait
   const eb = $('hq-eyebrow'); eb.setAttribute('data-hfit', '11');   // one line: on two the cards had no room
-  if (hcIsClub(hc)) eb.innerHTML = (clubLinked() ? `<span class="hq-whose">${esc(sideName(me))}</span> · ` : '') + esc([TN_(n, '{0} Player', '{0} Players'), ...(ends && !clubLinked() ? [TN_(ends, '{0} Ending', '{0} Ending##contracts')] : [])].join(' · '));   // with both jobs whose, in the room of how many end, which the Contracts button says; a long name gives way to the number
+  const many = TN_(n, '{0} Player', '{0} Players');
+  if (hcIsClub(hc) && clubLinked()) eb.innerHTML = `<span class="hq-whose">${esc(sideName(me))}</span> · ${esc(many)}`;   // with both jobs whose, in the room of how many end, which the Contracts button says; a long name gives way to the number
+  else if (hcIsClub(hc)) eb.textContent = [many, ...(ends ? [TN_(ends, '{0} Ending', '{0} Ending##contracts')] : [])].join(' · ');
   const L = $('hq-cols'); if (L.style.setProperty) L.style.setProperty('--rows', Math.max(1, ...by.map(l => l.length)));
   L.innerHTML = by.map((men, i) => `<div class="hq-col"><p class="hq-head"><b>${i + 1}</b><span class="lbl" data-fit>${hkShirtName(i + 1)}</span></p>${men.map(m => hqCard(hc, m, me)).join('')}</div>`).join('');
   squadFaces(L);

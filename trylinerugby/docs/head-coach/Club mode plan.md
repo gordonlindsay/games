@@ -196,10 +196,12 @@ This plan merges the three designs and the judges' notes, and it follows every d
 | Cup win | +10 |
 | Board target met | +10 |
 | Board target beaten by 3 places or more | +10 |
+| Top four in the top league | +30 |
 | Relegation | −30 |
 | Sacked | back to 0 |
 
-- **The Call** comes at a close season once the bar reaches 100, and never before the end of season 2. It is a full-screen card in your nation's kit colours, with no flag: "{Union} want you as Head Coach. Take the job alongside {Club}?"
+- **Only the top league brings a nation** (the owner, 26 Dec 2026: England called him "whilst I'm still in the second division, which is not realistic"). Without a top-four finish in the top league the bar stops at 70 in the top two leagues and 10 lower in each one under them.
+- **The Call** comes at the close season after such a finish, once the bar is at 100. It is a full-screen card in your nation's kit colours, with no flag: "{Union} want you as Head Coach. Take the job alongside {Club}?"
   - **Take Both Jobs** starts the national job exactly as it works today, from the next Championship.
   - **Not Yet** drops the bar to 60, and the Call comes back when it reaches 100 again.
 - **Two jobs, one calendar.** The squads stay separate. With both jobs, the hub shows a Club card and a Nation card, each with its next fixture.
@@ -499,12 +501,12 @@ Each item below is one pull request. I merge each one only after its checks are 
 ### PR 8: Club 3, the Call
 - **Union Watch.**
   - `club.uw` changes by the points table.
-  - The offer comes at uw ≥ 100 and season ≥ 2. Not Yet sets 60.
+  - The offer comes at uw ≥ 100 after a top-four season in the top league (26 Dec 2026; until then at uw ≥ 100 and season ≥ 2 in any league). Not Yet sets 60.
 - **Starting the national job.** `hcNew` plus `coach.via='club'`. Unions with no side in the category pick from the twelve, as Career does.
 - **Calendar.** `clubNext()` interleaves both calendars and merges the close seasons. The two-card hub. Skip Ahead stops for the Call.
 - **Checks:**
-  - a strong bot (70% wins) gets the offer in seasons 2 to 3;
-  - an Instant-only bot in seasons 4 to 7;
+  - a strong bot (70% wins) gets the offer only once it is in the top league, in England from about season 7 (26 Dec 2026; until then in seasons 2 to 3);
+  - no bot gets it from a lower league;
   - never while relegated every year;
   - 12-year interleave with no clash;
   - club sack keeps the nation;

@@ -110,12 +110,12 @@ await (async () => {
       for (let g = 0; g < 80 && out.ends.length < 1 && j.stage !== 'close'; g++) {
         C.sweep(); const hc = H.get();
         if (C.nationDue()) { C.mode = false; if (hc.stage === 'squad') H.announce(H.squadPick(hc)); else if (hc.stage === 'tests') H.sim(); else if (hc.stage === 'done') { C.mode = true; C.hubOpen(); out.ends.push([hc.win, j.stage, $('hv-go').querySelector('.hsub').textContent]); C.mode = false; H.advance(); C.mode = true; C.hubOpen(); out.ends[out.ends.length - 1].push([...document.querySelectorAll('.screen')].find(s => !s.hidden).id, $('cb-line').textContent.replace(/\u00a0/g, ' ').split('Next: ')[1] || '');
-          if (j.stage === 'tests' && !C.nationDue()) { const hub = () => { C.mode = false; H.hub(); return $('hk-line').textContent.split(' · ').pop(); }; out.first = hub(); j.stage = 'sacked'; j.offers = C.sackOffers(j); out.sacked = C.nationDue() ? 'due' : hub(); j.stage = 'tests'; j.offers = null; } } C.mode = true; }
+          if (j.stage === 'tests' && !C.nationDue()) { const hub = () => { C.mode = false; H.hub(); return $('hk-now').textContent; }; out.first = hub(); j.stage = 'sacked'; j.offers = C.sackOffers(j); out.sacked = C.nationDue() ? 'due' : hub(); j.stage = 'tests'; j.offers = null; } } C.mode = true; }
         else if (j.stage === 'tests') H.sim(); else if (j.stage === 'done') { j.board.strikes = 0; C.advance(); }
       }
       return out; });
     ok(!both.no && both.ends.length && both.ends[0][0] === 'champ' && both.ends[0][1] === 'tests' && both.ends[0][3] === 's-club' && /^Round \d+$/.test(both.ends[0][2].split(' v ')[0]) && both.ends[0][4].startsWith(both.ends[0][2].split(' v ')[0] + ' '), at + `the Championship's Continue names the club's game it brings (${JSON.stringify(both.ends && both.ends[0])})`);
-    ok(both.first === 'Club Game First' && both.sacked === 'Find a New Club', at + `the nation's page while the club's step is first: ${both.first}, and sacked by the club ${both.sacked}`);
+    ok(both.first === 'Club Game First' && both.sacked === 'Find a New Club', at + `the nation's gold button while the club's step is first: ${both.first}, and sacked by the club ${both.sacked}`);
     ok(!errors.length, at + 'no page errors' + (errors.length ? ': ' + errors[0] : '')); await ctx.close();
   }));
   await browser.close(); server.close();
