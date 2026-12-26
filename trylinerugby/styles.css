@@ -1248,7 +1248,8 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
 .hq-man.hq-card{position:relative;display:block;height:100%;padding:0;overflow:hidden;border:1.5px solid var(--rule-hi);border-radius:7px;background:var(--panel-hi);color:var(--chalk)}
 .hq-card .sq-face{position:absolute;inset:0;width:100%;height:100%;border-radius:0;background:none}
 .hq-card .sq-face canvas{object-fit:cover;object-position:50% 12%;filter:brightness(1.22)}
-.hq-card .sq-face .cr-shirt{position:absolute;left:50%;top:4px;width:44%;height:auto;transform:translateX(-50%);opacity:.75}
+.hq-card .sq-face .cr-shirt{position:absolute;left:50%;top:4px;width:auto;height:62%;aspect-ratio:1;transform:translateX(-50%)}   /* no photo: Minis, Juniors and Kids, or till the sheet is there */
+.hq-card .sq-face .cr-shirt b{font-size:min(20px,3.4vh + 3px)}
 .hq-card::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000 42%,#07110dcc 70%,#07110df2);pointer-events:none}
 .hq-hi,.hq-lo{position:absolute;z-index:1;left:6px;right:6px;pointer-events:none}
 .hq-hi{top:4px;display:flex;align-items:flex-start;justify-content:space-between;gap:4px}
@@ -3932,6 +3933,7 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
 @media (orientation:portrait) and (max-width:700px){ .cm-close .cb-desk{grid-template-columns:repeat(2,minmax(0,1fr))} }
 @media (orientation:landscape) and (min-width:701px){ #s-club-money .head{flex-wrap:nowrap} }
 @media (max-width:539px){ .wk-look{grid-template-columns:1fr} .wk-two{flex:none;height:92px} }
+@media (orientation:landscape) and (min-height:381px) and (max-height:430px){ #wk-side:has(> .wk-line:nth-child(6)){gap:5px} #wk-side:has(> .wk-line:nth-child(6)) .wk-line{padding:2px 0} }   /* five things to say, as the scout has: his buttons were under the edge */
 @media (orientation:landscape) and (max-height:380px) and (min-width:540px){ .wk-line{padding:2px 0;font-size:12px;line-height:1.05} .wk-head b{font-size:17px} }
 @media (orientation:landscape) and (max-height:340px) and (min-width:540px){   /* 568x320: the list gives its width to the side, so the buttons are always on the screen */
   .wk-wrap .mk-main{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
