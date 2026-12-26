@@ -58,12 +58,18 @@ export function tableName(n, teams) {
    since 8 December, and the owner's menu still showed the 5th's): its clubs keep last week's entries where those still pass the checks, nothing
    read this week in their place. Each says the day its league line was read (read), so the game drops it by itself once it is old
    (realUntil, src/results.js). Returns how many it kept. */
+/* An entry kept as last week's file had it. One from a file older than read says that file's own day now: with none the game goes by the day of the file
+   it is in, so old standings carried into a new one would have been today's again, week after week (the review of PR 126). */
+export function keptAs(e, prev) {
+  const day = prev && prev.generated ? L.ukDate(Date.parse(prev.generated)) : ''; if (!e.league || e.read || !day || day < e.date) return e;
+  const { src, ...rest } = e; return { ...rest, read:day, ...(src ? { src } : null) };
+}
 export function holdLeague(out, prev, clubsHere, known, today) {
   let n = 0;
   for (const [id] of clubsHere) {
     const e = prev && prev.clubs && prev.clubs[id];
     delete out.clubs[id];
-    if (e && !L.entryProblems(e, 'clubs', known, today).length) { out.clubs[id] = e; n++; }
+    if (e && !L.entryProblems(e, 'clubs', known, today).length) { out.clubs[id] = keptAs(e, prev); n++; }
   }
   return n;
 }
@@ -297,7 +303,7 @@ async function main() {
     const ok = e => !L.entryProblems(e, 'clubs', G.ids.clubs, today).length, bad = Object.entries(entries).flatMap(([id, e]) => L.entryProblems(e, 'clubs', G.ids.clubs, today).map(p => `${id}: ${p}`));
     if (bad.length) { hold(name, bad.join('; ')); return false; }
     Object.assign(out.clubs, entries);
-    for (const id of quiet) { const e = prev && prev.clubs[id], line = e && rowOf(id), c = line ? { ...e, ...line } : e; if (c && ok(c)) out.clubs[id] = c; else if (e && ok(e)) out.clubs[id] = e; }
+    for (const id of quiet) { const e = prev && prev.clubs[id], line = e && rowOf(id), c = line ? { ...e, ...line } : e; if (c && ok(c)) out.clubs[id] = c; else if (e && ok(e)) out.clubs[id] = keptAs(e, prev); }
     howMany[name] = clubsIn(name).filter(([id]) => out.clubs[id]).length;
     return true;
   };
