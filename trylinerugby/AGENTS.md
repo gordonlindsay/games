@@ -49,5 +49,6 @@ page in `../tryline/`.
 
 - Show the owner a new layout, or a moved one, before building it.
 - Screenshot at 375px wide and, for the game, at 844x390 and 568x320.
+- Put `GAME_VERSION` (`src/data.js`) up by one if the game itself changed.
 - Run `node tools/check.mjs`. If you edited `src/`, run `node tools/build.mjs`
   first and commit what it writes.
