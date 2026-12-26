@@ -24068,9 +24068,9 @@ function hcMood(hc, s) {
   return men.length ? (men.reduce((a, m) => a + m.form, 0) + (c ? c.form : 0))/(men.length + (c ? 1 : 0)) : 0;
 }
 /* The mood a Test kicks off with: the squad's (hcMood), the carry from your last full-time words (hc.talk.v) and, at a club, what the ticket
-   price does to a home crowd (clubTixMood, src/club-works.js) the last dilemma's answer (clubAskMood, src/club-ask.js) and its partnerships (clubPairMood, src/club-pairs.js), one sum held to -1 to 1,
+   price does to a home crowd (clubTixMood, src/club-works.js) the last dilemma's answer (clubAskMood, src/club-ask.js) and its partnerships (clubPairMood, src/club-pairs.js) and how its players feel (clubMoodTeam, src/club-mood.js), one sum held to -1 to 1,
    so its part in every ability stays within HC.mood. */
-const hcMoodNow = (hc, s) => clamp(hcMood(hc, s) + hcTalkV(hc) + (hcIsClub(hc) ? clubTixMood(hc) + clubIdeaMood(hc) + clubAskMood(hc) + clubPairMood(hc, s) : 0), -1, 1);
+const hcMoodNow = (hc, s) => clamp(hcMood(hc, s) + hcTalkV(hc) + (hcIsClub(hc) ? clubTixMood(hc) + clubIdeaMood(hc) + clubAskMood(hc) + clubPairMood(hc, s) + clubMoodTeam(hc, s) : 0), -1, 1);
 /* The seven's abilities with the mood they kick off with, or with mood (-1 to 1) where one is given: a half-time talk's, for what is left
    of a Test left after it (hcResolveLive). */
 function hcBlend(hc, s, mood = null) { hc = hc || hcJob(); s = s || hcSheet(hc); const men = hcSheetMen(hc, s), b = hcBlendOf(men.xi, men.c, Number.isFinite(mood) ? clamp(mood, -1, 1) : hcMoodNow(hc, s)), up = hcIsClub(hc) ? clubAskStam(hc) : 0; if (up) b.stamina = clamp(b.stamina + up, 1, 5); return b; }   // up: a club dilemma's rest (src/club-ask.js)
@@ -24585,6 +24585,7 @@ function hcRecord(hc, f, r, o) {
   if (stats) hcFormPlayed(men.xi, stats, res);
   if (stats) men.xi.forEach((m, i) => { const row = m && stats['0-' + (i + 1)]; if (row) hcTally(m, [row.tries, row.tackles, row.goals, 0]); });
   if (club) clubPairGame(hc, o.s.xi);                  // one more start together (src/club-pairs.js)
+  const felt = club ? clubMoodGame(hc, o.s.xi, res < 0 ? 1 - Math.min(0, hcTalkClean(hc.talk).run) : 0) : [];   // how each player feels about it (src/club-mood.js), before its knocks
   if (club) clubHistGame(hc, r, men.xi, stats);        // the club's records (src/club-history.js)
   for (const m of xi) if (m.form === 1 && !upBefore.has(m)) lines.form.push(pressLine(HC_NEWS_LINES.form, hcName(m)));
   for (const m of club ? clubFitness(hc.pool, xi, !!hcAhead(hc), clubCare(hc, home, clubAskBog(hc, f.round))) : hcFitness(hcSquadMen(hc), xi, !!hcAhead(hc))) lines.knock.push(pressLine(NL.knock, hcName(m)));   // a club's whole pool: a man called up still mends (Club 3)   // a club: a knock, never Tired from a start (its season's tiredness is the match model's, src/club.js)   // no knock in the window's last Test: the break serves it
@@ -24598,7 +24599,7 @@ function hcRecord(hc, f, r, o) {
   hc.talk = hcTalkClean(hc.talk); hc.talk.v = 0;        // your last full-time words were for this Test: used
   hc.talk.run = res > 0 ? Math.max(0, hc.talk.run) + 1 : res < 0 ? Math.min(0, hc.talk.run) - 1 : 0;
   hcLast = { kind:f.kind, label:f.label, round:f.round, home, us:r.us, them:r.them, ut:r.ut, tt:r.tt, res, by, opp:f.teams[f.opp].name, sim:!o.stats, sides:[f.teams[f.user], f.teams[f.opp]],
-    pom:pom.line, pomId:pom.id, news:[...lines.knock, ...lines.debut, ...lines.caps, ...lines.form].slice(0, HC_NEWS), ...(club ? { league:f.league || '' } : null), ...(day ? { day } : null) };
+    pom:pom.line, pomId:pom.id, news:[...lines.knock, ...felt.map(([k, m]) => pressLine(k, hcName(m))), ...lines.debut, ...lines.caps, ...lines.form].slice(0, HC_NEWS), ...(club ? { league:f.league || '' } : null), ...(day ? { day } : null) };
   const why = layer !== 'instant' ? hcTalkWhy(f, r, res, o.ht || hcTalkHalfOf(o.model), hcTalkRode(hc, f, stake, res), hc.talk.run) : null;
   if (why) hcLast.talk = { seed:hcSeedFor(hc, f.kind, f.round), res, margin:r.us - r.them, xi:xi.map(m => m.id), perf, why, said:null };   // the full-time words are open (hcComment)
   return hcLast;
@@ -26377,7 +26378,8 @@ function clubContractsRun(job) {
    before the season starts, the assistant chooses then, clubDealsReady). */
 function clubContractsOpen(job) {
   for (const m of job.pool) if (!Number.isInteger(m.c)) clubContract(job, m, 3);
-  for (const m of job.pool) if (m.c === 0) { m.ask = clubRound(clubWageOf(job, m)*(m.hf ? 1 + CLUBM.rise : 1)); delete m.hf; m.rn = 0; }
+  clubMoodClose(job);                                  // one who has grown into the best seven will sign after all (src/club-mood.js)
+  for (const m of job.pool) if (m.c === 0) { m.ask = clubRound(clubWageOf(job, m)*(m.hf ? 1 + CLUBM.rise : 1)*clubMoodAsk(job, m)); delete m.hf; m.rn = 0; }
   delete job.auto;
   if (!clubHasMoney(job)) { clubRenewAll(job); job.auto = true; return; }
   clubAssist(job); clubMoneyBack(job);
@@ -26401,7 +26403,7 @@ function clubAssist(job) {
   const staying = job.pool.filter(m => m.c > 0), seven = clubBestSeven(job), top = m => (seven.has(m.id) ? 1 : 0);
   for (const m of end.slice().sort((a, b) => top(b) - top(a) || hcOverall(b) - hcOverall(a) || a.id - b.id)) {
     const better = staying.filter(x => x.pos === m.pos && hcOverall(x) >= hcOverall(m)).length;
-    if ((better >= 2 && !top(m)) || clubBill(job, true) + m.ask > cap) continue;
+    if (clubMoodOut(job, m) || (better >= 2 && !top(m)) || clubBill(job, true) + m.ask > cap) continue;
     m.rn = Math.min(CLUBM.assist, clubYearsMax(m)); staying.push(m);
   }
 }
@@ -26411,6 +26413,7 @@ function clubRenewSet(job, id, years) {
   const m = hcMan(job, id);
   if (!m || m.c !== 0 || job.stage !== 'close') return false;
   const y = clamp(years | 0, 0, clubYearsMax(m));
+  if (y > 0 && clubMoodOut(job, m)) return false;      // Wants Out signs nothing (src/club-mood.js)
   if (y > 0 && !(m.rn > 0) && clubMoneyBand(job) === 'full' && clubBill(job, true) + m.ask > clubWageCap(job)) return false;   // one already renewed is in the bill: only the years change
   if (y > 0 && !(m.rn > 0) && clubStaying(job) >= HC.max) return false;
   m.rn = y;
@@ -26425,11 +26428,12 @@ function clubRenewNext(job, id) {
 }
 /* A new deal before the old one runs out: in the last year of a contract, in the season or its close season, a year or two more (one from
    CLUBM.old), at the wage the player's quality earns now, a tenth more for one who has started more than half the games so far, and paid from
-   now on. clubExtendWhy: '' where it can be signed, 'no' (not the last year, or a game under way), or 'limit' (past the wage limit). */
+   now on. clubExtendWhy: '' where it can be signed, 'no' (not the last year, or a game under way), 'mood' (Wants Out: src/club-mood.js), or 'limit' (past the wage limit). */
 const clubExtendYears = m => (m && m.age >= CLUBM.old ? 1 : 2);
-const clubExtendAsk = (job, m) => clubRound(clubWageOf(job, m)*(job.stage === 'tests' && (m.st | 0)*2 > clubGames(job) ? 1 + CLUBM.rise : 1));
+const clubExtendAsk = (job, m) => clubRound(clubWageOf(job, m)*(job.stage === 'tests' && (m.st | 0)*2 > clubGames(job) ? 1 + CLUBM.rise : 1)*clubMoodAsk(job, m));
 function clubExtendWhy(job, m) {
   if (!m || m.c !== 1 || job.live || (job.stage !== 'tests' && job.stage !== 'close') || !clubHasMoney(job)) return 'no';
+  if (clubMoodOut(job, m)) return 'mood';
   const ask = clubExtendAsk(job, m), more = Math.round((ask - (m.w | 0))*clubLeftShare(job));   // one who asks for no more than now adds nothing, whatever the bill is already
   return more > 0 && clubMoneyBand(job) === 'full' && clubBill(job, job.stage === 'close') + more > clubWageCap(job) ? 'limit' : '';
 }
@@ -26438,6 +26442,7 @@ function clubExtend(id, years) {
   if (practice || !m || clubExtendWhy(job, m)) return false;
   clubBidKeep(job, m);                                 // a bid already made is for the contract he had
   m.w = clubExtendAsk(job, m); m.c = 1 + clamp(years | 0, 1, clubExtendYears(m));
+  clubMoodSet(m, Math.max(0, m.md | 0), 0);            // wanted: a fresh start (src/club-mood.js)
   save();
   return true;
 }
@@ -26452,11 +26457,12 @@ function clubContractsDone(job) {
   if (!clubHasMoney(job)) clubRenewAll(job);
   for (const m of job.pool.slice()) {
     if (m.c !== 0) continue;
-    if (m.rn > 0) { m.c = m.rn; m.w = m.ask | 0; delete m.ask; delete m.rn; continue; }
+    if (m.rn > 0) { m.c = m.rn; m.w = m.ask | 0; delete m.ask; delete m.rn; clubMoodSet(m, Math.max(0, m.md | 0), 0); continue; }   // a new contract, a fresh start
     clubMarketFreed(job, m);                           // the summer's free agents stay as they were listed
     clubHistLeft(job, m);
     gone.push(hcName(m)); job.pool.splice(job.pool.indexOf(m), 1);
   }
+  clubMoodSummer(job);                                 // before anyone new comes (src/club-mood.js)
   if (job.pref) for (const k of ['c', 'k']) if (!hcMan(job, job.pref[k])) job.pref[k] = null;
   clubKept = clubMarketKeep(job);
   if (job.pool.length < CLUBM.min) {
@@ -27688,6 +27694,107 @@ function clubPairClean(job, c) {
   if (out.h.length || out.f.length) job.pairs = out;
 }
 /* =========================================================
+   Character and mood (the owner, 26 Dec 2026: "build a richer scenario and player management element", clubs only; the choices he made that day:
+   everyone's character always shown, and at worst an unhappy player refuses a new contract). A special skill is called a trait in the code, so this is
+   never called one.
+
+   The rules, all of them here (the numbers are in CLUBF):
+   - Everyone at a club has one character for as long as they are there, from the club's seed and their id, so an older save has them too and nothing
+     is drawn: Ambitious, Loyal, Hot-Headed or Professional.
+   - Mood runs from CLUBF.lo to CLUBF.hi and shows as a word: Happy, Fine, Unhappy or Wants Out. It moves once a game, played, watched, Instant or
+     skipped alike (clubMoodGame, from hcRecord). A start lifts it. Left out for a second game running or more, it falls for a player with a claim to
+     the shirt: every game for one better than whoever has it, every other for one as good or close (CLUBF.near, CLUBF.every). With no claim, a low mood mends by itself.
+     A knock, a game off or a call-up is never being left out.
+   - Ambitious: a claim from further off, and a losing run hurts. Loyal: a claim only when at least as good, and never Wants Out for being left out. Hot-Headed:
+     up and down faster. Professional: form never drops for it.
+   - What it does: going Unhappy costs a step of form, once, and CLUBF.ask on what is asked for a new contract; Wants Out signs none. In the team's
+     mood each happy starter and each unhappy player counts a little (clubMoodTeam), inside the limit every mood shares (hcMoodNow, src/coach.js),
+     so it never decides a game.
+   - Over the summer, one who Wants Out and has grown into the best seven will sign after all, unless a worse player had kept them out (clubMoodClose).
+     Start Season halves every mood, and a new contract is a fresh start.
+   - Kids and Minis: none of it, kept or shown. Juniors: no lower than Unhappy, so nobody there refuses.
+
+   The save, on each player: md the mood and lo the games left out running, neither there at 0.
+   ========================================================= */
+const CLUBF = { lo:-12, hi:8, happy:5, low:-6, out:-10, up:2, every:[1, 2], hot:1, near:{ amb:4, loy:0, hot:2, pro:2 }, young:21, run:3, ask:0.15, team:{ up:0.03, down:0.04, max:0.15, min:-0.25 } };
+const CLUB_CHARS = [
+  { id:'amb', name:K_('Ambitious##a character'), say:K_('Wants to start and to win.') },
+  { id:'loy', name:K_('Loyal##a character'), say:K_('Patient, and slow to leave.') },
+  { id:'hot', name:K_('Hot-Headed##a character'), say:K_('Quick to sulk, quick to forgive.') },
+  { id:'pro', name:K_('Professional##a character'), say:K_('Never lets it show on the pitch.') },
+];
+const CLUB_MOODS = { happy:K_('Happy##a player’s mood'), fine:K_('Fine##a player’s mood'), low:K_('Unhappy##a player’s mood'), out:K_('Wants Out##a player’s mood') };
+const clubCharOf = (job, m) => CLUB_CHARS[clubIdHash(`${job.seed}/char/${m.id}`) % CLUB_CHARS.length];
+const clubMoodOn = job => !hcKidsOn() && clubMoneyBand(job) !== 'none';
+const clubMoodFloor = job => (clubMoneyBand(job) === 'full' ? CLUBF.lo : CLUBF.out + 1);   // Juniors: Unhappy at the worst
+const clubMoodStep = v => (v >= CLUBF.happy ? 'happy' : v <= CLUBF.out ? 'out' : v <= CLUBF.low ? 'low' : 'fine');
+/* How a player feels, a key of CLUB_MOODS: Fine where there is none of it. */
+const clubMoodOf = (job, m) => (clubMoodOn(job) ? clubMoodStep(Math.max(m.md | 0, clubMoodFloor(job))) : 'fine');
+const clubMoodLow = (job, m) => ['low', 'out'].includes(clubMoodOf(job, m));
+const clubMoodOut = (job, m) => clubMoodOf(job, m) === 'out';   // signs nothing (clubRenewSet, clubExtendWhy, clubAssist)
+const clubMoodAsk = (job, m) => (clubMoodLow(job, m) ? 1 + CLUBF.ask : 1);
+function clubMoodSet(m, v, lo) { if (v) m.md = v; else delete m.md; if (lo) m.lo = lo; else delete m.lo; }
+/* A player's claim to their shirt against whoever started in it: 2 better, 1 as good or close, 0 none. Their form and fitness that day apart. */
+function clubMoodClaim(job, m, on) {
+  if (!on) return 0;
+  const gap = hcRating({ ...on, form:0, fit:0, knock:false }, m.pos) - hcOverall(m), c = clubCharOf(job, m).id;
+  return gap < 0 ? 2 : gap <= CLUBF.near[c] - (m.age < CLUBF.young ? 2 : 0) ? 1 : 0;
+}
+/* A game done (hcRecord, before its knocks): everyone's mood moved on. xi: the ids by shirt; res 1, 0 or -1; run: the games lost running, this one in.
+   The news it makes, the worst first: [line, player]. */
+function clubMoodGame(job, xi, run) {
+  if (!clubMoodOn(job)) return [];
+  const here = new Set(job.squad || []), floor = clubMoodFloor(job), news = [];
+  for (const m of job.pool) {
+    const c = clubCharOf(job, m).id, was = clamp(m.md | 0, floor, CLUBF.hi), started = xi.includes(m.id), hot = c === 'hot' ? CLUBF.hot : 0;
+    let v = was, lo = m.lo | 0;
+    if (started) {
+      lo = 0;
+      v = c === 'amb' && run >= CLUBF.run ? Math.min(was, Math.max(CLUBF.out + 1, was - 1)) : was + (was < 0 ? CLUBF.up + hot : 1);
+    } else if (m.knock || !here.has(m.id)) {}            // hurt, given the game off, or away with the nation
+    else {
+      lo++;
+      const claim = clubMoodClaim(job, m, hcMan(job, xi[m.pos - 1]));
+      if (!claim) v = was + Math.sign(-was);
+      else if (lo > 1 && (lo - 2) % CLUBF.every[2 - claim] === 0) { v = was - 1 - (lo % 4 ? 0 : hot); if (claim < 2) v = Math.max(v, Math.min(was, CLUBF.out)); if (c === 'loy') v = Math.min(was, Math.max(CLUBF.out + 1, v)); }
+    }
+    v = clamp(v, floor, CLUBF.hi);
+    clubMoodSet(m, v, Math.min(99, lo));
+    const a = clubMoodStep(was), b = clubMoodStep(v);
+    if (b === 'low' && (a === 'fine' || a === 'happy')) { if (c !== 'pro') m.form = Math.max(-1, m.form - 1); news.push([CLUB_NEWS.low, m]); }
+    if (b === 'out' && a !== 'out') news.unshift([CLUB_NEWS.out, m]);
+  }
+  return news;
+}
+/* What it adds to the mood a seven kicks off with. */
+function clubMoodTeam(job, s) {
+  if (!s || !clubMoodOn(job)) return 0;
+  const T = CLUBF.team, up = s.xi.filter(id => { const m = hcMan(job, id); return m && clubMoodOf(job, m) === 'happy'; }).length, down = job.pool.filter(m => clubMoodLow(job, m)).length;
+  return clamp(T.up*up - T.down*down, T.min, T.max);
+}
+/* The players' year done, before the asks (clubContractsOpen): one who Wants Out, kept out by someone as good or better, and is now one of the best
+   seven, has the shirt to win and will sign (Unhappy). One a worse player kept out has gone lower than CLUBF.out, and will not. */
+function clubMoodClose(job) {
+  if (!clubMoodOn(job)) return;
+  const seven = clubBestSeven(job);
+  for (const m of job.pool) if ((m.md | 0) === CLUBF.out && seven.has(m.id)) clubMoodSet(m, CLUBF.out + 1, m.lo | 0);
+}
+/* Start Season (clubContractsDone): the summer halves it. */
+function clubMoodSummer(job) { for (const m of job.pool) clubMoodSet(m, Math.trunc((m.md | 0)/2), 0); }
+/* Why, in a line under the word on the player's sheet. */
+function clubMoodWhy(job, m) {
+  const lo = m.lo | 0, run = job.talk ? job.talk.run | 0 : 0, low = clubMoodLow(job, m);
+  if (lo > 1 && (low || (m.md | 0) < 0)) return TN_(lo, 'Left out {0} game running.', 'Left out {0} games running.');
+  if (low) return clubCharOf(job, m).id === 'amb' && run <= -CLUBF.run ? T_('Fed up with losing.') : T_('Still sore, but coming round.');
+  if (clubMoodOf(job, m) === 'happy') return T_('Enjoying a run in the team.');
+  return T_('Nothing to complain about.');
+}
+/* The save's, put right (cleanClub): anything broken is a mood of nothing. */
+function clubMoodClean(job, raw) {
+  const by = new Map((Array.isArray(raw) ? raw : []).filter(m => m && typeof m === 'object').map(m => [m.id, m]));
+  for (const m of job.pool) { const r = by.get(m.id) || {}; clubMoodSet(m, hcIntOf(r.md, CLUBF.lo, CLUBF.hi) ?? 0, hcIntOf(r.lo, 0, 99) ?? 0); }
+}
+/* =========================================================
    The picture of a club's ground (Club 6; the owner, 24 Dec 2026: "For stadium and facility upgrades we need a representative picture to show
    progress / status. Players like to see their world evolve with trophy cabinets etc"). One drawing, flat shapes only, from what the club has:
    clubGroundArt(o) is the whole of it, clubGroundPart(o, k) a close look at one part (CLUB_ART_VIEW), so now and next can stand side by side.
@@ -27825,7 +27932,7 @@ const CLUB_NAMES_OF = { eng:'ENG', fra:'FRA', esp:'ARG', ita:'ITA', jpn:'JPN', a
 const CLUB_TARGET = { title:K_('Win the League'), up:K_('Win Promotion'), half:K_('Top Half'), stay:K_('Stay Up') };
 const CLUB_MOOD = { happy:K_('Happy'), watching:K_('Watching'), warning:K_('Warning') };
 const CLUB_NEWS = { debut:K_('First game for {0}'), caps:K_('{0} reaches {1} games'), knock:K_('{0} takes a knock and misses the next game'),
-  form:K_('{0} is in form'), met:K_('Target met: {0}'), missed:K_('Target missed: {0}') };
+  form:K_('{0} is in form'), low:K_('{0} is unhappy'), out:K_('{0} wants to leave'), met:K_('Target met: {0}'), missed:K_('Target missed: {0}') };
 const CLUB_VERDICT = { met:K_('The board is pleased.'), missed:K_('The board expected more.'), warn:K_('The board has given you a warning.'),
   sack:K_('The board has sacked you.'), kids:K_('The club is proud of the season.'), own:K_('The members want more next season.') };
 const CLUB_SKIP_TO = ['game', 'auto', 'season', 1, 2, 3, 4, 5];   // the screen offers the first two (the owner, 25 Dec 2026: "either automatic and prompt for decisions and dilemmas and so on, or skip ahead next game"); the rest are the checks', and an old save's
@@ -28378,6 +28485,7 @@ function cleanClub(c) {
     clubLeft(job, (Array.isArray(c.ex) ? c.ex : []).filter(s => typeof s === 'string' && s && s.length <= 24));   // the names of those who left lately (Club 5)
     clubHistClean(job, c);                             // the records, the Hall of Fame and the paper (src/club-history.js)
     clubPairClean(job, c);                             // the partnerships (src/club-pairs.js)
+    clubMoodClean(job, c.pool);                        // how each player feels (src/club-mood.js)
     clubAskClean(job, c);                              // the dilemmas (src/club-ask.js)
     clubMoneyClean(job, c, c.pool);                    // the money and each player's contract (Club 4; a save from before it: a new club's)
     if (stage === 'tests' || stage === 'done') {
@@ -50158,9 +50266,9 @@ function renderHcSquad() {
   for (let s = 1; s <= HC.xi; s++) {
     const men = hc.pool.filter(m => m.pos === s).sort((a, b) => hcOverall(b) - hcOverall(a) || a.id - b.id);
     cols.push(`<div class="hq-col"><p class="hq-head"><b>${s}</b><span class="lbl" data-fit>${hkShirtName(s)}</span></p>${men.map(m => {
-      const on = pick ? hkSel.has(m.id) : squad.has(m.id), called = !pick && hcIsClub(hc) && hc.stage === 'tests' && !on, tired = !pick && (m.fit > 0 || m.knock || called), name = esc(hcName(m));   // called: away with the nation this week (Club 3), the word in place of form and potential, which a small phone has no room for beside it
-      const row = `<span class="nm" data-fit>${name}</span><span class="hq-meta"><b>${hcOverall(m)}</b>${called ? '' : hkForm(m) + hkPot(m)}${tired ? `<em>${called ? T_('Called Up##a club player away with the national side this week') : m.knock ? hkKnock(m) : hkFitWord(m)}</em>` : ''}</span>`;
-      if (!pick) return `<button class="hq-man hq-row${on ? ' in' : ''}${tired ? ' amber' : ''}" data-id="${m.id}">${row}</button>`;
+      const on = pick ? hkSel.has(m.id) : squad.has(m.id), called = !pick && hcIsClub(hc) && hc.stage === 'tests' && !on, tired = !pick && (m.fit > 0 || m.knock || called), moody = !pick && !tired && hcIsClub(hc) && clubMoodLow(hc, m), name = esc(hcName(m));   // called: away with the nation this week (Club 3), the word in place of form and potential, which a small phone has no room for beside it
+      const row = `<span class="nm" data-fit>${name}</span><span class="hq-meta"><b>${hcOverall(m)}</b>${called ? '' : hkForm(m) + hkPot(m)}${moody ? `<em class="hq-mood">${T_(CLUB_MOODS[clubMoodOf(hc, m)])}</em>` : ''}${tired ? `<em>${called ? T_('Called Up##a club player away with the national side this week') : m.knock ? hkKnock(m) : hkFitWord(m)}</em>` : ''}</span>`;
+      if (!pick) return `<button class="hq-man hq-row${on ? ' in' : ''}${tired ? ' amber' : moody ? ' moody' : ''}" data-id="${m.id}">${row}</button>`;
       return `<div class="hq-man hq-pick${on ? ' in' : ''}${hkSquadFlash.includes(m.id) ? ' flash' : ''}"><button class="hq-row" data-id="${m.id}">${row}</button><button class="hq-tick" data-tick="${m.id}" aria-pressed="${on}" aria-label="${esc(T_('Pick {0}', hcName(m)))}"${kids ? ' disabled' : ''}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5"/></svg></button></div>`;
     }).join('')}</div>`);
   }
@@ -50269,11 +50377,18 @@ function renderHcMan(m) {
   const trait = t => `<li class="hn-trait${t.on ? '' : ' off'}" style="--k:${CAREER_COL[t.tr.skill]}"><span class="cr-trait${t.on ? '' : ' off'}"><b data-fit>${T_(t.tr.name)}</b></span>
       <span class="hn-say" data-fit="wrap">${say(t)}</span></li>`;
   const rest = retired ? [] : TRAITS.filter(tr => tr.shirts.includes(m.pos) && !traits.some(t => t.tr === tr));
-  const right = !m.sk ? '' : `<p class="lbl hn-h" data-fit>${T_('Special Skills')}</p>${traits.length ? `<ul class="hn-traits">${traits.map(trait).join('')}</ul>` : `<p class="hn-none">${retired ? T_('None.##special skills') : T_('None yet.##special skills')}</p>`}
+  // at a club, the character and how the player feels first (the owner, 26 Dec 2026; src/club-mood.js): a word each, and why
+  const feel = !retired && !young && hcIsClub(hc) && clubMoodOn(hc) ? hkFeel(hc, m) : '';
+  const right = !m.sk ? '' : `${feel}<p class="lbl hn-h" data-fit>${T_('Special Skills')}</p>${traits.length ? `<ul class="hn-traits">${traits.map(trait).join('')}</ul>` : `<p class="hn-none">${retired ? T_('None.##special skills') : T_('None yet.##special skills')}</p>`}
     ${rest.length ? `<p class="hn-rule">${rest.map(tr => `<span data-fit="wrap">${esc(T_('{0}: earned with {1} {2}.', T_(tr.name), T_(skillName[tr.skill]), hcShown(HC.star)))}</span>`).join('')}</p>` : ''}`;
   $('hn-card').innerHTML = `<div class="hn-col hn-id">${left}</div><div class="hn-col hn-bd${grew ? ' grew' : ''}">${mid}</div>${right ? `<div class="hn-col hn-tr">${right}</div>` : ''}`;
   const cb = $('hn-cap'); if (cb) cb.addEventListener('click', e => { if (!careerTapEarly(e, hkManAt)) hcManCaptain(); });
   if (!$('s-coach-player').hidden) careerFit($('s-coach-player'));
+}
+const HK_MOOD_COL = { happy:'var(--ok,#c4e65a)', fine:'var(--chalk-dim)', low:'var(--alert)', out:'var(--alert)' };
+function hkFeel(job, m) {
+  const c = clubCharOf(job, m), mood = clubMoodOf(job, m), row = (col, word, say) => `<li class="hn-trait" style="--k:${col}"><span class="cr-trait"><b data-fit>${T_(word)}</b></span><span class="hn-say" data-fit="wrap">${esc(say)}</span></li>`;
+  return `<p class="lbl hn-h" data-fit>${T_('Character')}</p><ul class="hn-traits hn-feel">${row('var(--chalk)', c.name, T_(c.say))}${row(HK_MOOD_COL[mood], CLUB_MOODS[mood], clubMoodWhy(job, m))}</ul>`;
 }
 /* Make Captain on his sheet: the armband to him for the next Test (hcCaptainSet), and the sheet says so. Not on Kids (Pick For Me's
    captain), and not for the man who has it. */
@@ -53262,16 +53377,18 @@ function cdSide(job) {
   }
   const n = clubGames(job), starts = !close && n ? `<p class="dl-line dl-more-room"><span>${T_('Started##games')}</span><b>${T_('{0} of {1}', m.st | 0, n)}</b></p>` : '';   // the shirt, the age and the Overall are on the row beside it
   let body = '', btns = '';
+  const wont = clubMoodOut(job, m), feels = clubMoodLow(job, m) ? line(T_('Mood'), T_(CLUB_MOODS[clubMoodOf(job, m)])).replace('dl-line', 'dl-line dl-mood') : '';   // only when it is low (src/club-mood.js)
   if (m.c === 0) {                                     // run out: who stays, changed as often as you like until the season starts
     const most = clubYearsMax(m), ends = m.rn > 0 ? '' : clubPairLostLine(job, m), opt = (y, l) => `<button data-years="${y}" aria-pressed="${(m.rn | 0) === y}"><span data-hfit="11">${l}</span></button>`;
-    body = line(T_('Contract'), T_('Run Out##a contract')) + line(T_('Asks##for a season'), clubCoin(m.ask)) + (cdNo ? `<p class="mk-left dl-no">${esc(cdNo)}</p>` : ends ? `<p class="mk-left mk-pair" data-fit="wrap">${esc(ends)}</p>` : `<p class="mk-left" data-fit="wrap">${T_('You can change this until the season starts.')}</p>`);
-    btns = `<div class="seg dl-years" role="group" aria-label="${T_('Contract')}">${opt(0, T_('Let Go'))}${[1, 2, 3].filter(y => y <= most).map(y => opt(y, cdYears(y))).join('')}</div>`;
+    body = line(T_('Contract'), T_('Run Out##a contract')) + (wont ? '' : line(T_('Asks##for a season'), clubCoin(m.ask))) + feels + (wont ? '' : cdNo ? `<p class="mk-left dl-no">${esc(cdNo)}</p>` : ends ? `<p class="mk-left mk-pair" data-fit="wrap">${esc(ends)}</p>` : `<p class="mk-left" data-fit="wrap">${T_('You can change this until the season starts.')}</p>`);
+    btns = wont ? `<p class="mk-off">${T_('Won’t Sign a New Contract')}</p>` : `<div class="seg dl-years" role="group" aria-label="${T_('Contract')}">${opt(0, T_('Let Go'))}${[1, 2, 3].filter(y => y <= most).map(y => opt(y, cdYears(y))).join('')}</div>`;
   } else {
     const ext = clubExtendWhy(job, m), ask = clubExtendAsk(job, m);
     body = (ext === 'no' ? line(T_('Contract'), esc(cdTerm(job, m))) : '') + line(T_('Wage'), clubCoin(m.w));
+    const no = ext === 'mood' ? T_('Won’t Sign a New Contract') : T_('Over the Wage Limit');
     if (ext !== 'no') {
-      body += line(T_('Asks to Stay'), clubCoin(ask));
-      btns += ext ? `<p class="mk-off">${T_('Over the Wage Limit')}</p>` : `<div class="mk-btns dl-more">${[1, 2].filter(y => y <= clubExtendYears(m)).map(y => `<button class="btn" data-add="${y}"><span class="dl-add" data-hfit="11">${TN_(y, 'Add {0} Year', 'Add {0} Years')}</span></button>`).join('')}</div>`;
+      body += (ext === 'mood' ? '' : line(T_('Asks to Stay'), clubCoin(ask))) + feels;
+      btns += ext ? `<p class="mk-off">${no}</p>` : `<div class="mk-btns dl-more">${[1, 2].filter(y => y <= clubExtendYears(m)).map(y => `<button class="btn" data-add="${y}"><span class="dl-add" data-hfit="11">${TN_(y, 'Add {0} Year', 'Add {0} Years')}</span></button>`).join('')}</div>`;
     }
     btns += why ? `<p class="mk-left" data-fit="wrap">${why === 'squad' ? T_('The squad needs at least {0} players.', CLUBM.min) : why === 'money' ? T_('Not enough money to release.') : ''}</p>` : `<div class="mk-btns"><button class="btn warn" id="dl-rel">${T_('Release##let a player go')}</button></div>`;
   }
@@ -54612,6 +54729,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     HALL, hist:clubHist, histLeft:clubHistLeft, histOpen:clubHistOpen, histTab:clubHistTab, paperOpen:clubPaperOpen, paperPhoto:clubPaperPhoto, paperGo:clubPaperGo,   // the club's history (src/club-history.js, src/ui-club-history.js)
     W:CLUBW, STAFF:CLUB_STAFF, GROUND:CLUB_GROUND, works:clubWorks, worksWhy:clubWorksWhy, worksNew:clubWorksNew, worksRed:clubWorksRed, staffMove:clubStaffMove, staffWhy:clubStaffWhy, staffPay:clubStaffPay, build:clubBuild, buildWhy:clubBuildWhy, buildPrice:clubBuildPrice, groundNew:clubGroundNew,
     upkeep:clubUpkeep, holds:clubHolds, gate:clubGate, full:clubFull, boardsNow:clubBoardsNow, usualCrowd:clubUsualCrowd, care:clubCare, train:clubTrain, fade:clubFade, talkSoft:clubTalkSoft, rep:clubRep, scout:clubScout, scoutSure:clubScoutSure, shown:clubMarketShown, lv:clubLv,   // staff and the ground (src/club-works.js; Club 6)
+    F:CLUBF, CHARS:CLUB_CHARS, MOODS:CLUB_MOODS, charOf:clubCharOf, moodOf:clubMoodOf, moodGame:clubMoodGame, moodClaim:clubMoodClaim, moodTeam:clubMoodTeam, moodWhy:clubMoodWhy, moodSummer:clubMoodSummer, moodClose:clubMoodClose, moodClean:clubMoodClean,
     tickets:clubTickets, tixSet:clubTixSet, tixTake:clubTixTake, tixCrowd:clubTixCrowd, tixMood:clubTixMood, tixLift:clubTixLift, P:CLUBP, pairStarts:clubPairStarts, pairStep:clubPairStep, pairMood:clubPairMood, pairGame:clubPairGame, pairLost:clubPairLost, pairSay:clubPairLostSay, pairClean:clubPairClean, askNow:clubAskNow, askPick:clubAskPick, askOpen:clubAskOpen, askTap:cqPick, askRounds:clubAskRounds, askFits:clubAskFits, askMoney:clubAskMoney, askMood:clubAskMood, askStam:clubAskStam, askBog:clubAskBog, askOff:clubAskOff, askGrow:clubAskGrow, askClean:clubAskClean, askChips:cqChips, askOrder:clubAskOrder, ASKS:CLUB_ASKS, Q:CLUBQ, tixPick:wkTix, tixOpen:() => { const r = clubWorksOpen('tix'); wkTab('tix'); return r; },   // ticket prices (src/club-works.js)
     worksOpen:clubWorksOpen, worksTab:wkTab, worksPick:wkPickTap, worksUp:wkUp, worksDown:wkDown, worksBuild:wkBuild, groundArt:clubGroundArt, cabinetArt:clubCabinetArt, worksArt:wkArt, worksState:() => ({ tab:wkView, pick:wkPick, armed:wkArmed }),   // its screen (src/ui-club-works.js)
     moneyOpen:clubMoneyOpen, moneyShow:clubMoneyShow, crowd:clubCrowd, extend:clubExtend, extendWhy:clubExtendWhy, extendAsk:clubExtendAsk, extendYears:clubExtendYears,

@@ -352,7 +352,7 @@ function playTest(real, kicker) {
 
 // 7. the engine reads Head Coach only behind M.hc; the copy keeps the iPhone build's rules
 {
-  const files = JSON.parse(read('src/manifest.json')).filter(f => !/^coach|^club(-call|-money|-market|-works|-ground-art|-history|-ask|-pairs|-sponsors|-events)?\.js$|^squad-face\.js$|^ui-|^boot\.js$|^lang/.test(f));   // club.js: club mode's job, Head Coach's own family (Club 2); club-call.js: its Call and both jobs (Club 3); club-money.js: its money (Club 4); club-market.js: its transfer market (Club 5); club-history.js: its records; club-ask.js: its questions; club-pairs.js: its partnerships; squad-face.js: its players' photos (25 Dec 2026)
+  const files = JSON.parse(read('src/manifest.json')).filter(f => !/^coach|^club(-call|-money|-market|-works|-ground-art|-history|-ask|-pairs|-mood|-sponsors|-events)?\.js$|^squad-face\.js$|^ui-|^boot\.js$|^lang/.test(f));   // club.js: club mode's job, Head Coach's own family (Club 2); club-call.js: its Call and both jobs (Club 3); club-money.js: its money (Club 4); club-market.js: its transfer market (Club 5); club-history.js: its records; club-ask.js: its questions; club-pairs.js: its partnerships; squad-face.js: its players' photos (25 Dec 2026)
   const lines = files.flatMap(f => read('src/' + f).split('\n').filter(l => /headCoach|\bhc[A-Z]\w*\(/.test(l) && !/^\s*(\/\*|\*|\/\/)/.test(l)).map(l => f + ': ' + l.trim()));
   ok(lines.every(l => /M\.hc|typeof hc|cleanCoach|headCoach = null|headCoach \|\| undefined|storeCoachFree|let headCoach/.test(l)), `every read of Head Coach outside its files is behind M.hc or the save${lines.length ? '' : ''}`);
   const own = ['src/coach.js', 'src/coach-squad.js', 'src/coach-names.js', 'src/ui-coach.js'].map(read).join('\n');
