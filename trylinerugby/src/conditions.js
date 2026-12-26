@@ -374,7 +374,8 @@ function drawTerraces(view, top, night) {
   if (base <= top && !cam) return;
   const club = terraceArt.venue === 'club', county = terraceArt.venue === 'county';
   const roof = club ? 5.5 : county ? (turfHome() == null ? 6 : turfStand() ? 6.8 : 5) : 7.5;   // a club's own third step lower than a county final's stands, its fourth higher
-  const h = cam ? k*roof : Math.min(base*(club ? 0.62 : county ? 0.7 : 0.86), W*0.16);
+  const tall = club || turfHome() == null ? 1 : roof/6;    // no camera (a kick at goal, a set piece and a duel give the horizon alone): a club's own stands as high for their step as they are in play
+  const h = cam ? k*roof : Math.min(base*(club ? 0.62 : county ? 0.7*tall : 0.86), W*0.16*tall);
   const left = cam?.sideOn ? cam.Cx + 4 : cam ? (d > 0 ? cam.Cy + 4 : 74 - cam.Cy) : 0;
   const x = cam ? cam.cx - left*k : 0, w = cam ? span*k : W;
   // The Wide camera can see over the roof. Use a continuous backdrop even
