@@ -8,7 +8,7 @@
 //      came up there: on the control now under the finger, or, where nothing is, on the new screen's nearest control. The second tap
 //      must press nothing (no click reaches any control) and leave the screen as the first tap brought it;
 //   3. the same control tapped 500ms after that second tap (and after the screen was drawn, on a busy machine) must be pressed (a click reaches
-//      it), so a deliberate tap still works. After Automatic's Stop Here, whose place the club page's own Back has, a second later (LATER);
+//      it), so a deliberate tap still works. After Skip Ahead's Stop Here, whose place the club page's own Back has, and after its Continue, which may bring a dilemma, a second later (LATER);
 //   4. a controller's A mashed on Pick Team, Pick Squad, Take the Job and My Career presses nothing on what comes up, until a pause;
 //   5. Two Player's one button (Pick Farnham, Pick Wimbledon, Kick Off) tapped three times quickly sets only the first side;
 //   6. on a slow phone (the processor slowed six times), a second tap as the team picked in the Filter comes up never starts the match under it,
@@ -99,7 +99,7 @@ const SEEDS = {
   half:"T.debug.openTeams('quick'); document.getElementById('t-go').click(); await new Promise(r => setTimeout(r, 1500)); document.getElementById('md-skip').click(); T.debug.showBreak('half')",   // the intro over, as it is 40 minutes in (its Skip intro, 3.8s long, was still up)
 };
 const SIZES = [[844, 390], [667, 375], [568, 320]], DELAYS = [30, 120, 210, 300];
-const LATER = { '#hx-stop':1000 };                       // ms after the second tap that a deliberate one counts, where it is not 500: a slow second tap on Stop Here left the club for Manage, so that one place is held for 0.9s (tapSelf, src/career-life.js)
+const LATER = { '#hx-stop':1000, '#hx-go':1000 };        // ms after the second tap that a deliberate one counts, where it is not 500: a slow second tap on Stop Here left the club for Manage, so that one place is held for 0.9s (tapSelf, src/career-life.js); and so is what comes up in place of a result, a dilemma or the season's end, as somebody tapping Continue through a season would have answered it
 const LEAVE = /Language|Privacy|Support|Install|Delete|Remove|Reset|Restore|Buy|Unlock|Restore Purchases|£/i;   // leaves the page, pays, or wipes a save: not pressed here
 
 // in the page before the game: every press and every click that reaches the window (a click the hold stops goes no further than the document)
