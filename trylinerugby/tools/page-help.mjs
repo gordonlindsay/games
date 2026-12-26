@@ -180,7 +180,7 @@ const WORLD = {
 /* The pages that have a ?, by what the owner was shown and the list he gave (26 Dec 2026): [the page, the club or nation it is opened by (WORLD), how it is opened, and what is not so there]. */
 const PAGES = [
   ['Staff & Ground', 'mid', () => C.worksOpen()], ['Match Day', 'mid', () => C.worksOpen('tix')], ['Money', 'mid', () => C.moneyShow()], ['the board\'s page', 'mid', () => C.infoOpen()], ['Skip Ahead', 'mid', () => { C.hubOpen(); H.skipOpen(); }],
-  ['Transfers', 'mid', () => C.marketOpen()], ['Contracts', 'mid', () => C.dealsOpen('all')], ['Sponsors', 'mid', () => C.sponsorsOpen()], ['History', 'mid', () => C.histOpen(true), { hint:false }],
+  ['Transfers', 'mid', () => C.marketOpen()], ['Contracts', 'mid', () => C.dealsOpen('all')], ['Sponsors', 'summer', () => C.sponsorsOpen()], ['History', 'mid', () => C.histOpen(true), { hint:false }],
   ['Formation', 'mid', () => { H.sheetOpen(); H.sheetView('players'); H.sheetView('formation'); }], ['Scout', 'mid', () => { H.sheetOpen(); H.sheetView('players'); H.sheetView('scout'); }],
   ['a club\'s close season', 'summer', () => C.hubOpen()], ['a nation\'s Skip Ahead', 'nation', () => { H.hub(); H.skipOpen(); }], ['a nation\'s close season', 'nationClose', () => H.hub()],
   ['Skills Duel', 'none', () => T.sduel.open(null), { hint:false }],
@@ -201,7 +201,17 @@ WORLD.nationClose = (seed = 5) => WORLD.nation(seed, 'close'); WORLD.none = () =
   settings.helped = []; visit(); $('m-hkey').hidden = false; pass(3000); const under = [up(), settings.helped.length]; $('m-hkey').hidden = true; visit(); pass(1000); ok(under.join() === 'false,0' && up(), `with a card over the page none, and it waits for the next visit (${under}, ${up()})`);
   settings.helped = []; visit(); pass(200); C.hubOpen(); pass(3000); const gone = [up(), settings.helped.includes('works')]; ok(gone.join() === 'false,false', `the page left before it comes: no hint over the next one, and it is still to come (${gone})`);
   settings.helped = []; visit(); pass(1000); const was = up(); C.hubOpen(); ok(was && !up(), 'the page left while it is up: gone with it');
-  delete S.querySelector; [globalThis.setTimeout, globalThis.clearTimeout] = real; settings.coach = false; settings.helped = [];
+  delete S.querySelector;
+  // only where it helps: [the page, its state, whether a hint comes]. None on a page with nothing to be done on it yet, and none that is not so there
+  const say = (made, open) => { made(); settings.helped = []; C.mode = !!C.job; open(); const id = on()[0], q = read(id).helps[0], e = $(id), was = e.querySelector; e.querySelector = s => (s === '[data-help]' && q ? { ...Q, dataset:{ help:q.id } } : null); pass(1200); const came = up() ? settings.helped.join() : ''; if (was) e.querySelector = was; else delete e.querySelector; hint.hidden = true; return came; };
+  const mid = () => WORLD.mid(5), sum = () => WORLD.summer(5), early = () => WORLD.club(5), aged = (age, f) => () => { setAge(age); const j = f(); return j; }, sheet = v => () => { H.sheetOpen(); H.sheetView('players'); H.sheetView(v); }, bad = [], when = [
+    ['Transfers in the window', mid, () => C.marketOpen(), 'market'], ['Transfers while it is shut', early, () => C.marketOpen(), ''], ['Transfers in the red', () => { mid().funds = -900; }, () => C.marketOpen(), ''],
+    ['Sponsors in the summer', sum, () => C.sponsorsOpen(), 'sponsors'], ['Sponsors in the season', mid, () => C.sponsorsOpen(), ''], ['Match Day in the season', mid, () => C.worksOpen('tix'), 'day'], ['Match Day in the summer', sum, () => C.worksOpen('tix'), ''],
+    ['Staff & Ground', mid, () => C.worksOpen(), 'works'], ['ticket prices, from Money', sum, () => { C.moneyShow(); pass(20); hint.hidden = true; C.tixOpen(); }, ''], ['the board', early, () => C.infoOpen(), 'board'], ['the board, a warning standing', () => { early().board.strikes = 1; }, () => C.infoOpen(), ''], ['the board on Juniors', aged('junior', early), () => C.infoOpen(), ''],
+    ['Money', mid, () => C.moneyShow(), 'money'], ['Money on Juniors', aged('junior', early), () => C.moneyShow(), ''], ['a club\'s Scout', mid, sheet('scout'), 'scout'], ['a nation\'s Scout', () => WORLD.nation(5), sheet('scout'), ''], ['Formation', mid, sheet('formation'), 'tactics'] ];
+  for (const [what, made, open, want] of when) { const got = say(made, open); setAge('adult'); if (got !== want) bad.push(`${what}: ${got || 'none'}, not ${want || 'none'}`); }
+  ok(!bad.length, `a hint only where it helps, ${when.length} pages and states: none on Transfers while it is shut or in the red, Sponsors in the season, Match Day in the summer, ticket prices from Money, a warning, Juniors' money or a nation's scout${few(bad)}`);
+  [globalThis.setTimeout, globalThis.clearTimeout] = real; settings.coach = false; settings.helped = [];
 }
 
 /* ---------- 5. every page, whoever has it ---------- */
