@@ -60,6 +60,7 @@ function matchdayEnd() {
   dayStopReplay(); daySkipIntro(); daySilence(); dayState = null; dayEndAt = -Infinity;   // the hold after a replay (dayHeld) is never the next match's
   s3End(); r3Rest();
 }
+function matchdayGround() { if (dayState && dayState.match === M) dayState.ground = dayGroundPick(); }   // a club's match says whose ground it is just after it starts (hcArm, src/coach.js)
 function matchdayBegin() {
   matchdayEnd();
   if (!M || M.demo || M.headless || M.auto || practice) return;
