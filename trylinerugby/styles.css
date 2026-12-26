@@ -1619,11 +1619,19 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
   #m-break .card:has(#br-row:not([hidden])) > #br-actions{grid-column:1}
   #m-break .card:has(#br-row:not([hidden])) > #br-row{grid-column:2}
   #m-break .card:has(#br-row:not([hidden])) :is(#br-actions,#br-row) .btn{min-height:48px;height:100%;padding-inline:6px}
+  /* table points and a cup's line (Championship, cups, My Player, Head Coach): beside the result, or over the medals, never a row of their own, which put Continue under the edge once the highlights' buttons were up (played through, 26 Dec 2026) */
+  #m-break:not(.lk-on) .card:has(#br-pts:not([hidden])){width:min(560px,100%);display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;align-items:baseline}
+  #m-break:not(.lk-on) .card:has(#br-pts:not([hidden])) > *{grid-column:1 / -1}
+  #m-break:not(.lk-on) .card:has(#br-pts:not([hidden])) > #br-tries{grid-column:1;grid-row:3}
+  #m-break:not(.lk-on) .card > #br-pts{grid-column:2;grid-row:3;text-align:right}
+  #m-break.lk-on .card > #br-pts{grid-column:2;grid-row:1;align-self:center;padding-left:18px}
+  #m-break.lk-on .card:has(#br-pts:not([hidden])) > #br-medals{grid-row:2 / span calc(var(--lk-rows,5) - 2)}
 }
 @media (orientation:landscape) and (max-height:560px) and (max-width:760px){
   /* a narrower phone (667x375): the medals' column is about 230px, so each row steps down a size to keep its name and its unlock on
      one line where they fit; one that does not puts its unlock on the line below */
   #m-break.lk-on #br-medals{gap:5px;padding-left:14px}
+  #m-break.lk-on .card > #br-pts{padding-left:14px;font-size:13px;line-height:1.15}
   #m-break.lk-on .lk-won{gap:2px 6px}
   #m-break.lk-on .lk-won b{font-size:17px}
   #m-break.lk-on .lk-got{gap:4px;font-size:13px}

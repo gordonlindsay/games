@@ -65,6 +65,27 @@ const WORLD = X.TEAM_LISTS.filter(l => l.world);   // the world's amateur league
   ok(own.fill === far.kit && own.hoops === true, 'a hooped side keeps its hoops when it plays in its own colours (England v Farnham)');
   const swapped = X.awayKit(X.NATIONS[1], far);
   ok(swapped.fill === far.trim && swapped.hoops === true, 'and keeps them when it swaps its colours (France v Farnham)');
+  // hoops at home show both their colours: an away side that has to change is clear of the hoops too wherever any kit it could change into is (played
+  // through, 26 Dec 2026: Creighton's navy and red hoops met Kirkby Lonsdale changed into plain red). Whether it changes is as it was
+  const cri = all.find(t => t.id === 'CRI'), klo = all.find(t => t.id === 'KLO'), kk = X.awayKit(cri, klo), near = (c, d) => X.colorDist(c, d) < 100, missed = [];
+  ok(kk.fill === '#f2efe6' && kk.trim === klo.kit && !near(kk.fill, cri.trim), `Creighton's navy and red hoops v Kirkby Lonsdale's black: Kirkby in white, not red (${kk.fill} ${kk.trim})`);
+  let hoops = 0, moved = 0;
+  for (const l of X.TEAM_LISTS) for (const a of l.teams) for (const b of l.teams) {
+    if (a === b || T.kits.designOf(a) !== 'hoops' || ['halves', 'quarters'].includes(T.kits.designOf(b))) continue; hoops++;   // a split shirt has its own rule (tools/kits.mjs)
+    const k = X.awayKit(a, b), change = X.colorDist(a.kit, b.kit) < 140; if (!change) { if (k.fill !== b.kit) missed.push(`${a.id} v ${b.id} changed for nothing`); continue; } moved++;
+    if (near(k.fill, a.trim) && [b.alt, b.trim, '#f2efe6', '#1c1c1c'].some(c => c && X.colorDist(a.kit, c) >= 140 && !near(c, a.trim))) missed.push(`${a.id} v ${b.id} ${k.fill}`);
+  }
+  ok(hoops > 4000 && moved > 900 && !missed.length, `${hoops} league pairings with hoops at home, ${moved} of them changed: never into the hoops' own colour where another kit is clear of both (${missed.slice(0, 5).join('; ') || 'none'})`);
+}
+
+// 2b. the scoreboard's two bars, and every mark in a side's colour, are never alike, in every league pairing (played through, 26 Dec 2026: 1,393 of 17,226 were)
+{
+  let n = 0, own = 0; const alike = [];
+  for (const l of X.TEAM_LISTS) for (const a of l.teams) for (const b of l.teams) {
+    if (a === b) continue; n++; T.newMatch(a, b, { halfLen:60, headless:true, humans:[true, false] });
+    const c = [X.showCol(0), X.showCol(1)], k = T.M.kit; if (X.colorDist(...c) < 60) alike.push(`${a.id} v ${b.id} ${c}`); if (c.every((x, i) => x === k[i].fill || x === k[i].trim)) own++;
+  }
+  ok(n > 15000 && !alike.length && own > n*0.9, `${n} league pairings: two colours you can tell apart on the scoreboard, a side's own in ${own} (${alike.slice(0, 4).join('; ') || 'none alike'})`);
 }
 
 // 3. matches with clubs and a team you made
@@ -177,7 +198,9 @@ function playOut() {
   ok(T.M.kit[1].fill === '#1a1a1a' && X.showCol(1) === '#f2efe6', 'a black away shirt shows on the dark plates in its trim');
   const night = X.cleanTeam({ name: 'Night', kit: '#1c1c1c', trim: '#1c1c1c' }, 0);
   T.newMatch(X.NATIONS[0], night, { halfLen: 60, diff: 1, headless: true, duels: 'off' });
-  ok(X.showCol(1) === '#f1eee4', 'black on black falls back to chalk');
+  ok(X.colorDist(X.showCol(1), X.showCol(0)) >= 70 && X.showCol(1) === '#71706c', `black on black v England's white: a grey, no longer chalk beside white (${X.showCol(0)} ${X.showCol(1)})`);   // re-pinned 26 Dec 2026: the two were alike
+  T.newMatch(X.NATIONS[5], night, { halfLen: 60, diff: 1, headless: true, duels: 'off' });
+  ok(T.M.kit[1].fill === night.kit && X.showCol(1) === '#f1eee4', `black on black falls back to chalk (v ${X.NATIONS[5].name}'s red)`);
 }
 
 // 6. a championship saved before clubs existed still loads
@@ -1155,7 +1178,7 @@ function settle(pick) {
   const screen = menus.slice(menus.indexOf('/* ---------- The team screen: Your Team v Opponent'), menus.indexOf('function myPick'));
   ok(!/[←-↙⇐-⇙▲-◿—]/.test(screen + body.slice(body.indexOf('id="s-teams"'), body.indexOf('id="s-build"'))) && !/summary|details/.test(body.slice(body.indexOf('id="s-teams"'), body.indexOf('id="s-build"'))), 'no arrow, triangle or em dash, and no disclosure summary');
   ok(/const motionOn = \(\) => \{ try \{ return !matchMedia\('\(prefers-reduced-motion: reduce\)'\)\.matches;/.test(menus) && /if \(!how \|\| !motionOn\(\)\) return;/.test(menus) && /el\.animate\(\[\{ opacity:0, transform:from \}, \{ opacity:1, transform:'none' \}\], \{ duration:PICK\.ms,/.test(menus) && /PICK = \{ ms:200,/.test(menus), 'the motion is opacity and transform only, 200ms, and none with reduced motion');
-  ok(/\.btn\.pk-group,\.btn\.pk-fav,\.btn\.pk-edit\{width:auto;flex:none;min-height:44px/.test(css) && /\.pk-step \.btn\{min-height:44px\}/.test(css) && /\.btn\.pk-fav\{[^}]*min-width:44px/.test(css), 'every target 44px: the group\'s button, Favourite, Edit, Previous and Next');
+  ok(/\.btn\.pk-group,\.btn\.pk-fav,\.btn\.pk-edit\{width:auto;flex:none;min-height:44px/.test(css) && /\.pk-step \.btn\{min-height:44px[;}]/.test(css) && /\.btn\.pk-fav\{[^}]*min-width:44px/.test(css), 'every target 44px: the group\'s button, Favourite, Edit, Previous and Next');
   s.pick = [null, null]; D.openTeams('quick');
   ok(/<button class="btn pk-fav" data-act="fav" aria-pressed="false" aria-label="Favourite"><i aria-hidden="true"><\/i><span>Favourite<\/span><\/button>/.test(P.panel(0)), 'Favourite: a toggle (aria-pressed), named Favourite');
   ok(new RegExp(`<button class="btn" data-act="prev"><svg class="pk-ico l" viewBox="0 0 11 16" aria-hidden="true" focusable="false"><path d="M8 2 3 8l5 6"/></svg>Previous</button><span class="pk-n">1 of ${SUR.length - 1}</span><button class="btn" data-act="next">Next<svg class="pk-ico r" viewBox="0 0 11 16" aria-hidden="true" focusable="false"><path d="M3 2l5 6-5 6"/></svg></button>`).test(P.panel(0)), `Previous and Next, each with its chevron pointing the way it goes (1.8.1), the count between them: 1 of ${SUR.length - 1} (Surrey, LOCAL)`);

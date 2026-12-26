@@ -15821,8 +15821,17 @@ const CALM = { x:0, y:0, mph:0 };
 
 function hexRgb(h) { const n = parseInt(h.slice(1), 16); return [n>>16&255, n>>8&255, n&255]; }
 function colorDist(a,b) { const x = hexRgb(a), y = hexRgb(b); return hyp(x[0]-y[0], x[1]-y[1], x[2]-y[2]); }
-/* A team's colour for marks on the dark scoreboard and plates: the shirt, or the trim if the shirt is near black, or chalk. */
-function showCol(team) { const k = M.kit[team]; return colorDist(k.fill, '#0f1a12') >= 60 ? k.fill : colorDist(k.trim, '#0f1a12') >= 60 ? k.trim : '#f1eee4'; }
+/* A team's colour for marks on the dark scoreboard and plates: the shirt, or the trim if the shirt is near black, or chalk. The two sides' are
+   never alike (played through, 26 Dec 2026: navy and red hoops v red showed two red bars, England v New Zealand two white ones; one league
+   pairing in twelve): each side's own two colours first, then its shirt lightened, the home side's clear of the shirt the away side wears.
+   KITS off: 1.7's, each side's alone. */
+const SHOW = { plate:'#0f1a12', chalk:'#f1eee4', see:60, apart:70 };
+function showCol(team) {
+  const ways = k => { const own = [k.fill, k.trim].filter(c => colorDist(c, SHOW.plate) >= SHOW.see); return [...(own.length ? own : [SHOW.chalk]), ...[0.4, 0.55, 0.7].map(u => mixHex(k.fill, SHOW.chalk, u)), SHOW.chalk]; };
+  const pick = (k, other) => { const w = ways(k); return KITS.on && w.find(c => colorDist(c, other) >= SHOW.apart) || w[0]; };
+  const home = pick(M.kit[0], M.kit[1].fill);
+  return team ? pick(M.kit[1], home) : home;
+}
 
 /* The away side changes when the shirts are too alike: its change kit, then its colours swapped, then white or black. The shirt colours
    decide, as ever (the tests pin it). A split shirt (halves, quarters, 1.8) shows one half at a time side on, so it reads as either of its
@@ -15848,7 +15857,10 @@ function awayKit(n0, n1) {
   const hs = new Set(home), same = o => { const s = new Set(kitShows(o[0], o[1], o[2])); return s.size === hs.size && [...s].every(c => hs.has(c)); };
   const rank = o => [apart(o), same(o) ? 0 : 1, colorDist(n0.kit, o[0])], ahead = (a, b) => a[0] > b[0] || (a[0] === b[0] && (a[1] > b[1] || (a[1] === b[1] && a[2] > b[2])));
   let best = opts[0], br = null;
-  for (const o of opts) {
+  /* Hoops show both their colours, so an away side that has to change changes into a kit clear of the hoops too, where it has one (played
+     through, 26 Dec 2026: black trimmed red, away to navy and red hoops, came out in plain red). Whether it has to is the shirts' alone, as ever. */
+  const clear = d0 === 'hoops' && n0.trim && apart(own) < 140 ? opts.find(o => o !== own && apart(o) >= 140 && kitNear([n0.trim], kitShows(o[0], o[1], o[2])) >= 100) : null;
+  for (const o of clear ? [clear] : opts) {
     const r = rank(o);
     if (r[0] >= 140) { best = o; break; }
     if (!br || ahead(r, br)) { br = r; best = o; }

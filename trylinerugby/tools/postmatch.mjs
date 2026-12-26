@@ -137,6 +137,18 @@ await (async () => {
       for (const id of ['br-reel', 'br-reel-prev', 'br-replay', 'br-reel-next', 'br-reel-all']) $(id).hidden = false; $('br-film-name').textContent = 'FRA 40:00'; $('br-film-count').textContent = 'Penalty · H1'; await frame();
       out.two = { over:$('m-break').scrollHeight - $('m-break').clientHeight, rows:$('br-stats').querySelectorAll('tbody tr').length, seen:['br-go', 'br-teams', 'br-menu'].filter(inView).length };
       $('m-break').hidden = true;
+      // a match with table points, the longest name in the game and both bonuses, with medals won beside the stats and without: the points beside the result, Continue in view
+      const L = T.locker, all = X.ALL_TEAMS.filter(t => !X.isNation(t)).slice().sort((a, b) => b.name.length - a.name.length); out.pts = {}; D.exitMatch(); D.setTwo(false);
+      for (const kind of ['medals', 'plain']) {
+        L.set(L.clean(kind === 'medals' ? {} : { n:Object.fromEntries(L.FEATS.map(f => [f.id, 99])), drills:T.drills.DRILLS.map(d => d.id) }));
+        X.newChamp(all[0], all.slice(1, 6)); D.goHome(); T.home.open('champ'); $('b-champ').click(); $('hub-play').click();
+        for (const k of ['conv', 'pen', 'dg', 'tk']) { T.M.stats[k].made = [3, 1]; T.M.stats[k].att = [4, 3]; } Object.assign(T.M, { score:[24, 20], tries:[4, 4], half:2 }); T.arcade.endHalf();
+        for (const id of ['br-reel', 'br-reel-prev', 'br-replay', 'br-reel-next', 'br-reel-all']) $(id).hidden = false; $('br-film-name').textContent = 'FRA 40:00'; $('br-film-count').textContent = 'Penalty · H1'; await frame();
+        const p = words($('br-pts')), t = words($('br-tries'));
+        out.pts[kind] = { medals:$('m-break').classList.contains('lk-on'), over:$('m-break').scrollHeight - $('m-break').clientHeight, seen:inView('br-go'), points:$('br-pts').textContent, beside:Math.abs(p.top - t.top) < 4 || p.bottom < t.top, clear:p.left >= t.right + 6 || p.bottom < t.top };
+        $('m-break').hidden = true; D.exitMatch();
+      }
+      L.set(L.clean({})); X.newChamp(X.NATIONS[0], X.NATIONS.slice(1, 6)); D.goHome(); D.setTwo(true); D.startMatch(nat('ENG'), nat('FRA'), false, { two:true, levels:[1, 1] });
       // Player 2's hint card
       document.body.classList.remove('md-intro'); $('hc1').classList.add('two', 'badged'); $('hc1').hidden = false; $('hc1-t').textContent = 'Goose Step'; $('hc1-r').textContent = 'Beats a Chaser'; $('hc1-b').innerHTML = '<div class="hc-row"><span class="chip">Stick</span><span>Left Twice</span></div>';
       const c = box($('hc1')), meets = b => b.width > 0 && c.left < b.right && b.left < c.right && c.top < b.bottom && b.top < c.bottom;
@@ -167,6 +179,7 @@ await (async () => {
     });
     const j = JSON.stringify;
     ok(r.two.over <= 0 && r.two.rows === 6 && r.two.seen === 3, at + `Two Player's full time, all six rows and the highlights: no scroll, and Rematch, Change Teams and Back to Menu in view (${j(r.two)})`);
+    for (const [k, v] of Object.entries(r.pts)) ok(v.medals === (k === 'medals') && v.over <= 0 && v.seen && v.beside && v.clear && /Win, Try Bonus/.test(v.points), at + `full time with table points, ${k === 'medals' ? 'medals won' : 'no medals'}: the points beside the result, Continue in view (${j(v)})`);
     ok(r.hint.tick <= 0 && !r.hint.pause && !r.hint.bug && !r.hint.off, at + `Player 2's hint: its words clear of the tick, and the card of the pause button and his tag (${j(r.hint)})`);
     ok(r.held, at + 'a button held down keeps its own letters'); ok(r.room.every(n => n >= 0), at + `Switch inside its button and Sprint inside its ring (${r.room})`);
     ok(r.pause.up && r.pause.over <= 0 && r.pause.seen === 3 && r.pause.names > 38, at + `the pause card in a close-up, the longest names: Resume, Skip to Full Time and Quit in view (${j(r.pause)})`);
