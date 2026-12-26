@@ -254,7 +254,7 @@ try {
       if (job.fp1 === t.from) { job.skip = 'no screen change at this size'; return; }
       if (r.q && job.fp2 === job.fp1 && job.fp1 !== 'reloaded') {   // 500ms after the second tap (LATER), a deliberate tap on the new screen's control: it counts
         await page.waitForFunction(() => window.__seen !== Infinity, null, { polling:10, timeout:10000 }).catch(() => {});
-        const ms = LATER[t.sel] || 500; await wait(Math.max(0, ms - (Date.now() - t2), ms - await page.evaluatems => (window.__seen ? performance.now() - window.__seen : ms), ms)));
+        const ms = LATER[t.sel] || 500; await wait(Math.max(0, ms - (Date.now() - t2), ms - await page.evaluate(ms => (window.__seen ? performance.now() - window.__seen : ms), ms)));
         await page.evaluate(() => { window.__taps.length = 0; });
         await tap(r.q); await wait(150);
         job.third = await page.evaluate(`(() => ${FP} === 'reloaded' ? ['the page reloaded'] : window.__taps.filter(e => e[0] === 'click').map(e => e[2]))()`).catch(() => ['the page reloaded']);   // a language pressed loads the page again
