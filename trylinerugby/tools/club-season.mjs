@@ -326,7 +326,7 @@ const botRuns = {};
 {
   const html = read('index.html'), hub = (html.match(/<section class="screen" id="s-club"[\s\S]*?<\/section>/) || [''])[0];
   const tiles = [...hub.matchAll(/<button[^>]*id="(cb-[a-z0-9-]+)"/g)].map(m => m[1]).filter(id => !['cb-back', 'cb-reset', 'cb-play'].includes(id));
-  ok(hub && tiles.join() === 'cb-table,cb-history,cb-squad,cb-skip' && /id="cb-play"/.test(hub), `the Club page's own buttons: Team, and ${tiles.join(' ')}`);
+  ok(hub && tiles.join() === 'cb-window,cb-table,cb-history,cb-squad,cb-skip,cb-go' && /id="cb-play"/.test(hub), `the Club page's own buttons, the open transfer window's and what comes next among them: Team, and ${tiles.join(' ')}`);
   const ui = read('src/ui-club.js') + read('src/ui-club-market.js') + read('src/ui-club-deals.js') + read('src/ui-club-works.js') + read('src/ui-club-sponsors.js') + read('src/ui-club-events.js') + read('src/ui-club-history.js') + read('src/ui-club-ask.js'), ids = [...new Set([...html.matchAll(/<section class="screen" id="s-(?:club|manage)[\s\S]*?<\/section>/g)].flatMap(m => [...m[0].matchAll(/<button[^>]*id="([a-z0-9-]+)"/g)].map(x => x[1])))];
   const held = ids.filter(id => ui.includes(`clubTap('${id}'`) || ui.includes(`barTap('${id}'`) || (ui.indexOf(`$('${id}').addEventListener('click', e =>`) >= 0 && ui.slice(ui.indexOf(`$('${id}').addEventListener('click', e =>`), ui.indexOf(`$('${id}').addEventListener('click', e =>`) + 220).includes('careerTapEarly')));
   const loose = ids.filter(id => !held.includes(id) && !['mg-back'].includes(id));
