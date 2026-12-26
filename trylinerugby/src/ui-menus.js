@@ -1942,7 +1942,7 @@ document.addEventListener('keydown', e => {
 DEFAULT_FOCUS['m-filter'] = () => flFirst() || $('fl-close');   // a controller's first press: the side's own mark
 
 /* ---------- input: touch and the mouse, the keyboard, a controller ---------- */
-let pickSwiped = 0, pickHold = null;
+let pickSwiped = -Infinity, pickSwiper = null, pickHold = null;   // when the last swipe or long press was read or let go; the press that swiped, while it is down
 const pickHit = e => {                                       // the control a tap or a press is on: anywhere on a card bar Edit is its team (the shirt, the name, the bars)
   const t = e.target && e.target.closest ? e.target : null; if (!t) return null;
   const b = t.closest('[data-act]'); if (b) return b;
@@ -1952,7 +1952,7 @@ const pickHit = e => {                                       // the control a ta
 function pickClick(e) {
   const b = pickHit(e); if (!b) return;
   const at = pickAt(b); if (!at) return;
-  if (e.detail !== 0 && performance.now() - pickSwiped < 400) return;   // the click a swipe or a long press ends with (a controller's A or a key's is never one)
+  if (e.detail !== 0 && performance.now() - pickSwiped < 400) return;   // the click a swipe or a long press ends with, never a new press's own (pointerdown, below; a controller's A or a key's is never one)
   const s = at.s, wasTyped = document.activeElement === b, wasRing = focusEl === b;
   if (at.act === 'prev' || at.act === 'next') pickStep(s, at.act === 'next' ? 1 : -1);
   else if (at.act === 'sheet') { if (pickFilter(s, '', { dev:pickFilterHow(e, b), from:'sheet' })) flTapGuard(e); }
@@ -1989,6 +1989,7 @@ $('t-skip').addEventListener('click', () => profileSkip());
    down", "Next Group Down"), the card coming in from above with the finger, up it for the one before. A long press on Previous or Next jumps
    a country. */
 $('t-sides').addEventListener('pointerdown', e => {
+  pickSwiped = -Infinity; pickSwiper = null;                // a new press is its own: a team swiped to and tapped at once is set (26 Dec 2026: within 400ms of the swipe the tap was lost)
   const b = pickHit(e), at = b && pickAt(b);
   if (!at) return;
   if (at.act === 'pick') pickHold = { id:e.pointerId, s:at.s, x:e.clientX, y:e.clientY, swipe:true };
@@ -2003,11 +2004,11 @@ $('t-sides').addEventListener('pointermove', e => {
   const h = pickHold; if (!h || h.id !== e.pointerId || !h.swipe || h.fired) return;
   const dx = e.clientX - h.x, dy = e.clientY - h.y, ax = Math.abs(dx), ay = Math.abs(dy);
   const scr = $('s-teams'), scrolls = scr.scrollHeight > scr.clientHeight + 1;
-  const done = () => { pickHold = null; pickSwiped = performance.now(); if (h.timer) { clearTimeout(h.timer); h.timer = 0; } };   // a swipe from a chevron: no long press after it
+  const done = () => { pickHold = null; pickSwiper = h.id; pickSwiped = performance.now(); if (h.timer) { clearTimeout(h.timer); h.timer = 0; } };   // a swipe from a chevron: no long press after it
   if (ax >= PICK.swipe && ax > ay*PICK.ratio) { done(); pickStep(h.s, dx < 0 ? 1 : -1); }
   else if (!scrolls && ay >= PICK.swipe && ay > ax*PICK.ratio) { done(); pickGroupStep(h.s, dy > 0 ? 1 : -1, dy > 0 ? 'up' : 'down'); }
 });
-const pickLetGo = e => { const h = pickHold; if (h && h.id === e.pointerId) { if (h.timer) clearTimeout(h.timer); if (h.fired) pickSwiped = performance.now(); pickHold = null; } };   // a long press let go: the click it ends with is not a step as well
+const pickLetGo = e => { const h = pickHold; if (h && h.id === e.pointerId) { if (h.timer) clearTimeout(h.timer); if (h.fired) pickSwiped = performance.now(); pickHold = null; } else if (pickSwiper === e.pointerId && e.type !== 'pointerleave') { pickSwiper = null; pickSwiped = performance.now(); } };   // a long press let go: the click it ends with is not a step as well
 for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) $('t-sides').addEventListener(ev, pickLetGo);
 /* The keyboard, one player (2 Players' halves come through navKey): the arrows act on the side the focus is in (or the active side when
    nothing is focused), Page Up and Page Down jump a country; a letter or a digit opens the Filter with it typed, for the side the focus

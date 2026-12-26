@@ -20,7 +20,7 @@
    RESULTS='{"on":false}' (tools/harness.mjs) is the game without any of it; RESULTS='{"table":{...},"now":"2026-11-17"}' loads a table
    and a fixed UK date for the tools, as T.real.set(table, now) does.
    ========================================================= */
-const RESULTS = { on:true, days:30 };   // days: how long after the match the result line stays on My Team's box (then the box is as it was until the next)
+const RESULTS = { on:true, days:30, late:7 };   // days: how long after the match the result line stays on My Team's box (then the box is as it was until the next); late: how long after the club's next game, with that one's result still not in
 // RESULTS_TUNE
 const RESULTS_SITE = 'https://gordonlindsay.github.io/games/trylinerugby/';   // the game's own site: where the app asks for the file (the web asks the page's own folder)
 const RESULTS_KEPT = 'tryline.results';            // the app's last good file (it has no service worker); never part of the save
@@ -126,11 +126,14 @@ function realEntry(t) {
   return cat === 'men' ? realNow.clubs[t.id] || null : null;
 }
 /* The club's or the country's news, for My Team's box: its result whatever category the player is on (a Minis player's club played
-   too), while it is fresh (RESULTS.days after the match). cat: the category a nation is read in (women for the women's Tests). */
+   too), while it is fresh (RESULTS.days after the match). cat: the category a nation is read in (women for the women's Tests).
+   (26 Dec 2026, the owner: "They are not accurate nor current") And never once its next game is a week gone with nothing newer in the file (RESULTS.late):
+   the weekly job had not got through since 8 December, and the menu still said 2nd, 28 Pts and Won 40-12 on the 26th. Then the box is as it is with no
+   result: last season's place and your own last game. */
 function realNews(t, cat) {
   if (!RESULTS.on || !realNow || !realBuiltIn(t)) return null;
   const e = isNation(t) ? realNow[cat === 'women' ? 'women' : 'men'][t.id] : realNow.clubs[t.id], today = realToday();
-  return e && today <= realAdd(e.date, RESULTS.days) ? e : null;
+  return e && today <= realAdd(e.date, RESULTS.days) && !(e.next && today > realAdd(e.next, RESULTS.late)) ? e : null;
 }
 const realOpen = (e, today = realToday()) => !!e && !!e.boost && e.from <= today && today <= e.until;
 /* The week's Form for a side: its boost while the window is open, else 0. Nobody has one at the Kids level. */

@@ -173,7 +173,9 @@ const ok = (cond, msg) => { if (cond) passed++; else { failed++; console.log('FA
   R.set(mar, '2026-04-03T22:59:59Z'); const last = R.delta(FAR()); R.set(mar, '2026-04-03T23:00:00Z'); const gone = R.delta(FAR());
   ok(before === 0 && opened === 1 && last === 1 && gone === 0, 'across the March change: open at 00:00 UTC (GMT), closed at 23:00 UTC on until (BST)');
   for (const [day, want] of [['2026-11-14', 0], ['2026-11-15', 1], ['2026-11-17', 1], ['2026-11-20', 1], ['2026-11-21', 0], ['2026-11-22', 0]]) { R.set(FILE(), day); ok(R.delta(FAR()) === want, `Farnham's +1 on ${day}: ${want} (${R.delta(FAR())})`); }
-  R.set(FILE(), '2026-12-14'); ok(!!R.news(FAR(), 'men'), 'the result line stays 30 days after the match (14 Dec)'); R.set(FILE(), '2026-12-15'); ok(R.news(FAR(), 'men') === null, 'and is gone on the 31st day: the box as it was');
+  // how long the result line stays: until its next game (21 Nov) is a week gone with nothing newer in (26 Dec 2026, the owner: "not accurate nor current"); 30 days where no next game is known
+  R.set(FILE(), '2026-11-28'); ok(!!R.news(FAR(), 'men'), 'the result line stays until a week after the next game, for its result to come in (28 Nov)'); R.set(FILE(), '2026-11-29'); ok(R.news(FAR(), 'men') === null, 'and is gone the day after, with nothing newer in: an old place never shows as this week\'s');
+  { const lone = () => { const f = FILE(); delete f.clubs.FAR.next; return f; }; R.set(lone(), '2026-12-14'); ok(!!R.news(FAR(), 'men'), 'no next game known: it stays 30 days after the match (14 Dec)'); R.set(lone(), '2026-12-15'); ok(R.news(FAR(), 'men') === null, 'and is gone on the 31st day: the box as it was'); }
   ok(R.day('2026-11-14') === 'Sat 14 Nov' && R.day('2026-11-20') === 'Fri 20 Nov', 'dates read Sat 14 Nov');
   R.set(null);
 }
@@ -329,9 +331,9 @@ const ok = (cond, msg) => { if (cond) passed++; else { failed++; console.log('FA
   ok(asked.every(([u, o]) => u === 'results.json' && o.credentials === 'same-origin' && o.cache === 'no-cache'), 'on the web it only ever asks for its own relative results.json');
   // arrival: the home on show redraws; anywhere else it waits for goHome or openTeams
   S.myClub = 'FAR'; D.goHome();
-  const days = R.RESULTS.days; R.RESULTS.days = 36500;   // the file's match is 14 November 2026's, and a result leaves the box 30 days on: shown here whatever day this runs
+  const { days, late } = R.RESULTS; R.RESULTS.days = R.RESULTS.late = 36500;   // the file's match is 14 November 2026's, and a result leaves the box 30 days on, or a week after the next game: shown here whatever day this runs
   ok(await R.fetch(stub(() => res(FILE()))) === true && R.now() && R.waiting() === null && !$('my-real').hidden, 'a good file while the home shows: used at once, the box redrawn');
-  R.RESULTS.days = days;
+  Object.assign(R.RESULTS, { days, late });
   R.set(null); D.goHome(); D.startMatch(FAR(), WIM(), false);
   ok(await R.fetch(stub(() => res(FILE()))) === true && R.waiting() && R.now() === null && !T.M.nat[0].real, 'one that comes during a match is held: the match never changes in play');
   D.exitMatch(); ok(R.now() && !R.waiting(), 'and used from the next goHome');
@@ -530,6 +532,7 @@ async function browserChecks() {
           const T = window.__tryline, X = T.teams, R = T.real, st = T.debug.settings(), $ = id => document.getElementById(id), out = {};
           const box = el => el.getBoundingClientRect(), vis = el => !!el && !el.hidden && !el.closest('[hidden]') && box(el).width > 0;
           const day = real.generated.slice(0, 10);
+          R.RESULTS.late = 36500;                       // every club's line, a week or a month behind its next game: this is whether each fits, not whether it is due (section 2 has that)
           R.set(real, day);
           const ids = Object.keys(real.clubs).filter(id => X.ALL_TEAMS.some(t => t.id === id && !X.isNation(t)));
           let one = id => {
