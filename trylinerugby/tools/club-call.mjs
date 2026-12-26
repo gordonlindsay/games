@@ -484,6 +484,10 @@ const away = { weeks:0, wrong:[], back:0, up:0, notes:0 };
   ok(!j.sheet && !h.sheet, 'both sevens Pick For Me\'s after a skip');
   let seen = null; for (let g = 0; g < 14 && !seen; g++) { const r = C.skip(5, { ...OFF, youth:true }); if (r && r.stops.some(x => x.id === 'u20')) seen = r; }
   ok(seen && h.stage === 'close' && j.stage === 'close' && h.report.fresh.some(id => H.youthStars(H.youthMan(h, id)) === 3), 'a 3-star youngster in the nation\'s intake stops it at the close season of both');
+  // the summer's Tests are still the season just ended (played through, 25 Dec 2026: "Season 4" before season 3's own close season)
+  C.newSeason(); for (let g = 0; g < 90 && !(j.stage === 'close' && h.win !== 'champ' && h.stage !== 'close'); g++) { if (j.stage === 'done') C.advance(); else if (h.stage === 'done') H.advance(); else C.skip('game', OFF); }
+  const at = j.stage === 'close' && h.stage !== 'close', sum = at ? C.skip('auto', OFF) : null; if (sum) H.skippedShow(sum);
+  ok(sum && sum.nat.tests && j.stage === 'close' && document.getElementById('hg-eyebrow').textContent.endsWith('Season ' + (j.year - 1)), `the nation's summer after season ${j.year - 1}: "${document.getElementById('hg-eyebrow').textContent}"`);
 }
 
 // 14. saves made by main before Club 3 (tools/fixtures/club3-main-saves.mjs): a club, a nation, and both started apart

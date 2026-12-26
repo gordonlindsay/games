@@ -24801,6 +24801,7 @@ function hcSkip(to, stops) {
         if (!card) { stopAt('locked'); break; }
         const res = card.res > 0 ? 'w' : card.res < 0 ? 'l' : 'd';
         out.tests++; out[res]++; mine[res]++;
+        out.one = out.tests === 1 ? { opp:card.sides[1], us:card.us, them:card.them, res:card.res } : null;   // a skip of one Test tells its score
         if (to === 'test' && hc.stage !== 'done') { steps++; break; }   // a Test that ends its window goes on to the window's end, to be counted there
       } else if (hc.stage === 'done') {
         // the window's end: in the summary when this skip played Tests in it, with those Tests, and only then (the Codex review of PR 74,
@@ -25375,13 +25376,15 @@ function hcWatchRating(d) {
    ========================================================= */
 const HC_LIVE = {
   ko:[K_('{0} gets it under way.'), K_('{0} kicks off, high and deep.'), K_('Up it goes from {0}.')],
-  carry:[K_('{0} takes it into contact.'), K_('{0} carries hard.'), K_('{0} has the ball and runs straight.')],
+  carry:[K_('{0} takes it into contact.'), K_('{0} carries hard.'), K_('{0} has the ball and runs straight.'), K_('{0} tests the line.'), K_('{0} is brought down.'), K_('{0} runs at them and is held.')],   // the commonest: twice as many ways to say it
+  tap:[K_('{0} taps and goes!'), K_('Quick tap from {0}!'), K_('{0} takes it quickly.')],
   good:[K_('{0} makes good ground.'), K_('{0} is pushing forward.'), K_('{0} drives on, and on.')],
   back:[K_('{0} is stopped dead.'), K_('{0} gets nowhere.'), K_('Big hit on {0}. Nothing gained.')],
   break:[K_('{0} breaks the line!'), K_('{0} is through a gap!'), K_('{0} is away!')],
   error:[K_('{0} knocks it on.'), K_('{0} drops it.'), K_('The ball spills from {0}.')],
   turnover:[K_('{0} steals the ball!'), K_('{0} wins it back!'), K_('Turnover! {0} has it.')],
   kick:[K_('{0} kicks for territory.'), K_('{0} puts boot to ball.'), K_('{0} sends it up the field.')],
+  touch:[K_('{0} finds touch.'), K_('{0} kicks it into touch.'), K_('{0} puts it into touch.')],
   penalty:[K_('Penalty to {0}.'), K_('The whistle goes. Penalty, {0}.'), K_('A penalty, and it goes to {0}.')],
   try:[K_('{0} scores!'), K_('{0} is over the line!'), K_('{0} gets it down!')],
   over:[K_('{0} knocks it over.'), K_('{0} makes no mistake with the kick.'), K_('Straight between the posts from {0}.')],
@@ -25406,8 +25409,7 @@ const HC_LIVE_AT = { good:8, back:0, first:8, plan:10, planMom:0.15, field:64, s
 function hcLiveKind(e) {
   if (!e) return null;
   if (e.k === 'tackle') return (e.m || 0) >= HC_LIVE_AT.good ? 'good' : (e.m || 0) <= HC_LIVE_AT.back ? 'back' : 'carry';
-  if (e.k === 'tap') return 'carry';
-  if (e.k === 'touch' || e.k === 'out') return 'kick';
+  if (e.k === 'out') return 'touch';                     // ahead at the hooter: kicked out, never "kicks for territory"
   if (e.k === 'conv' || e.k === 'goal') return 'over';
   if (e.k === 'miss') return 'wide';
   return HC_LIVE[e.k] ? e.k : null;
@@ -25423,7 +25425,7 @@ function hcLiveTire(men, kids) {
 /* Which end the last few phases were at: above 0 theirs, below it ours. */
 function hcLiveEnd(events, at) {
   let n = 0, sum = 0;
-  for (let i = at - 1; i >= 0 && n < HC_LIVE_AT.near; i--) if (HC_LIVE[events[i].k] && !['ko', 'try', 'over', 'wide'].includes(events[i].k) || events[i].k === 'tackle') { n++; sum += Math.sign(events[i].x - 50); }
+  for (let i = at - 1; i >= 0 && n < HC_LIVE_AT.near; i--) if (HC_LIVE[events[i].k] && !['ko', 'try', 'over', 'wide', 'tap', 'touch'].includes(events[i].k) || events[i].k === 'tackle') { n++; sum += Math.sign(events[i].x - 50); }
   return sum;
 }
 /* The hints that are true now, each { key, id, to, n? }: key its own (a battle and which way), id and to its words in HC_HINTS, n the shirt it
@@ -51055,11 +51057,12 @@ function renderHcSkipped(names = HK_SKIP_NAMES) {
   const sum = cut.flatMap(y => y.ws).reduce(add, none);
   const early = cut.length ? `<tr class="hg-early"><td colspan="3">${esc(T_('Year {0} to Year {1}', cut[0].year, cut[cut.length - 1].year) + ' · ' + TN_(sum.w + sum.d + sum.l, '{0} Test', '{0} Tests'))}</td><td>${wdl(sum)}</td></tr>` : '';
   const rows = early + shown.map(y => `<tr><td>${esc(T_('Year {0}', y.year))}</td>${cell(y.ws.find(w => w.kind === 'champ'))}${cell(y.ws.find(w => w.kind !== 'champ'))}<td>${wdl(y.ws.reduce(add, none))}</td></tr>`).join('');
-  const tests = o.tests && !o.windows.length ? `<tr><td data-fit>${esc(TN_(o.tests, '{0} Test', '{0} Tests'))}</td><td></td><td></td><td>${wdl(o)}</td></tr>` : '';
+  const one = o.one ? `<tr class="hg-one"><td colspan="3">${esc((!o.one.res ? T_('Drawn') : o.one.us === o.one.them ? (o.one.res > 0 ? T_('Through##qualified') : T_('Out##eliminated')) : o.one.res > 0 ? T_('Won') : T_('Lost')) + ' · ' + T_('v {0}', sideName(o.one.opp)))}</td><td>${o.one.us} – ${o.one.them}</td></tr>` : '';   // "1 Test, 1-0-0" never said who or what (played through, 25 Dec 2026)
+  const tests = one ? one : o.tests && !o.windows.length ? `<tr><td data-fit>${esc(TN_(o.tests, '{0} Test', '{0} Tests'))}</td><td></td><td></td><td>${wdl(o)}</td></tr>` : '';
   const line = (lbl, list, none) => hkSkipLine(lbl, list, none, names), closed = o.from.year !== o.at.year || o.at.stage === 'close';   // a year's end in the skip or not: within a window nobody retires, is promoted or rises, so those rows, always None, are left out
   const yearly = (lbl, list, none) => (closed || list.length ? line(lbl, list, none) : '');
   const cups = HC_KINDS.map(k => o.trophies.filter(t => t.kind === k).map(t => t.year)).map((ys, i) => (ys.length ? TN_(ys.length, '{1} (Year {2})', '{1} (Years {2})', T_(['Championship', 'Triple Crown', 'World Cup'][i]), hkYears(ys)) : '')).filter(Boolean);   // Championship (Years 2, 5): never "Championship 5", which read as five of them; its years kept on one line
-  $('hg-body').innerHTML = `<div class="hy-list"><p class="lbl">${T_('Results')}</p>${rows || tests ? `<table class="hg-res"><tbody>${rows || tests}</tbody></table>` : `<p class="hy-none">${T_('No Tests played.')}</p>`}${hkSkipCups(cups)}</div>
+  $('hg-body').innerHTML = `<div class="hy-list"><p class="lbl">${T_('Results')}</p>${rows || tests ? `<table class="hg-res"><tbody>${rows ? rows + one : tests}</tbody></table>` : `<p class="hy-none">${T_('No Tests played.')}</p>`}${hkSkipCups(cups)}</div>
     <div class="hy-list">${line(T_('Debuts'), o.debuts, T_('None this time.'))}${yearly(T_('Retired'), o.retired.map(r => r.s), T_('Nobody retired.'))}${yearly(T_('Promoted##players moved up from the Under-20s'), o.promoted || [], T_('None this time.'))}${o.released && o.released.length ? line(T_('Released##players let go to make room for the Under-20s'), o.released, '') : ''}${yearly(T_('Biggest Risers'), o.risers.map(r => r.s + '\u00a0+' + (r.to - r.from)), T_('None this time.'))}</div>`;
   careerFit($('s-coach-skipped'));
 }
@@ -52239,15 +52242,15 @@ function clubSkipGo(to = hkSkip ? hkSkip.to : 'auto') {
   return true;
 }
 function renderClubSkipped(names = HK_SKIP_NAMES, beside = false) {   // beside: who left the club in the second list, where the first has no room for them (hcSkippedFit)
-  const job = clubJob, o = hkSkipped, me = clubSide(job);
-  $('hg-eyebrow').textContent = sideName(me) + ' · ' + (o.from.year === o.at.year ? T_('Season {0}', o.at.year) : T_('Season {0} to Season {1}', o.from.year, o.at.year));
+  const job = clubJob, o = hkSkipped, me = clubSide(job), at = o.at.year - (o.at.stage === 'close'), from = Math.min(o.from.year, at);   // a close season is still the season it ends, though the job's year has moved on: a summer's Tests said Season 4 before season 3's close
+  $('hg-eyebrow').textContent = sideName(me) + ' · ' + (from === at ? T_('Season {0}', at) : T_('Season {0} to Season {1}', from, at));
   const why = o.stops.map(x => pressSay(x.line));
   $('hg-line').textContent = why.join(' · '); $('hg-line').hidden = !why.length;
   $('hg-go').innerHTML = T_('Continue') + (o.stop && o.stop.id === 'window' ? `<span class="hsub">${T_('Transfers')}</span>` : '');
   const rows = o.seasons.slice(-HK_SKIP_ROWS).map(s => `<tr><td>${esc(T_('Season {0}', s.year))}</td><td class="cb-lg">${esc(s.league)}</td><td${s.met ? '' : ' class="miss"'}>${ordinal(s.place)}${s.up ? ' ▲' : s.down ? ' ▼' : ''}</td><td>${s.w}-${s.d}-${s.l}</td></tr>`).join('');
   const games = o.tests && !o.seasons.length ? `<tr><td data-fit>${esc(TN_(o.tests, '{0} Game', '{0} Games'))}</td><td></td><td></td><td>${o.w}-${o.d}-${o.l}</td></tr>` : '';
   const N = o.nat || { tests:0 }, nat = N.tests && headCoach && hcNation(headCoach) ? `<tr><td>${esc(TN_(N.tests, '{0} Test', '{0} Tests'))}</td><td class="cb-lg">${esc(sideName(catSide(hcNation(headCoach), hcCat(headCoach))))}</td><td></td><td>${N.w}-${N.d}-${N.l}</td></tr>` : '';   // both jobs: the nation's Tests (Club 3)
-  const line = (lbl, list, none) => hkSkipLine(lbl, list, none, names);
+  const line = (lbl, list, none) => hkSkipLine(lbl, list, none, names), closed = o.from.year !== o.at.year || o.at.stage === 'close', yearly = (lbl, list, none) => (closed || list.length ? line(lbl, list, none) : '');   // as a nation's (renderHcSkipped)
   const cup = (name, list) => (list.length ? [TN_(list.length, '{1} (Season {2})', '{1} (Seasons {2})', name, hkYears(list.map(t => t.year)))] : []);
   // the club's, then the nation's with both jobs in a row of its own by name: in French and Italian a league and the Championship are the same word
   const cups = cup(T_('League'), o.trophies.filter(t => !t.nat)), natCups = HC_KINDS.flatMap((k, i) => cup(T_(['Championship', 'Triple Crown', 'World Cup'][i]), o.trophies.filter(t => t.nat && t.kind === k)));
@@ -52255,7 +52258,7 @@ function renderClubSkipped(names = HK_SKIP_NAMES, beside = false) {   // beside:
   const signed = (o.signed || []).length ? line(T_('Signed##free agents signed to keep the squad at 14'), o.signed, '') : '';   // Club 5: to keep 14 (clubMarketKeep)
   const left = (o.left || []).length ? line(T_('Left the Club##contracts not renewed'), o.left, '') : '';   // contracts not renewed as each season started (Club 4)
   $('hg-body').innerHTML = `<div class="hy-list"><p class="lbl">${T_('Results')}</p>${rows || games || nat ? `<table class="hg-res"><tbody>${(rows || games) + nat}</tbody></table>` : `<p class="hy-none">${T_('No games played.')}</p>`}${beside ? '' : left + signed}</div>
-    <div class="hy-list">${won}${line(T_('Debuts##first game for the club'), o.debuts, T_('None this time.'))}${line(T_('Retired'), o.retired.map(r => r.s), T_('Nobody retired.'))}${beside ? left + signed : ''}${(o.promoted || []).length ? line(T_('Promoted##players moved up from the Under-20s'), o.promoted, '') : ''}${(o.released || []).length ? line(T_('Released##players let go to make room for the Under-20s'), o.released, '') : ''}${line(T_('Biggest Risers'), o.risers.map(r => r.s + '\u00a0+' + (r.to - r.from)), T_('None this time.'))}</div>`;
+    <div class="hy-list">${won}${line(T_('Debuts##first game for the club'), o.debuts, T_('None this time.'))}${yearly(T_('Retired'), o.retired.map(r => r.s), T_('Nobody retired.'))}${beside ? left + signed : ''}${(o.promoted || []).length ? line(T_('Promoted##players moved up from the Under-20s'), o.promoted, '') : ''}${(o.released || []).length ? line(T_('Released##players let go to make room for the Under-20s'), o.released, '') : ''}${yearly(T_('Biggest Risers'), o.risers.map(r => r.s + '\u00a0+' + (r.to - r.from)), T_('None this time.'))}</div>`;
   careerFit($('s-coach-skipped'));
 }
 
