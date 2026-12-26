@@ -85,6 +85,7 @@ const SEEDS = {
   clubDeals:`${CLUB_SUMMER} C.dealsOpen('all'); C.dealsPick(j.pool.find(m => m.c === 1 || m.c === 2).id)`,   // contracts, a player picked: Release and the rest beside them (25 Dec 2026)
   clubSquad:`${CLUB_SUMMER} C.newSeason(); H.squadOpen('view'); H.squadCard(j.pool.find(m => m.pos === 2).id)`,   // a player's panel over the squad, with their contract (26 Dec 2026)
   clubSkip:`${CLUB_SUMMER} C.newSeason(); C.hubOpen(); H.skipOpen()`,   // Skip Ahead's two choices (25 Dec 2026)
+  clubHub:`${CLUB_SUMMER} C.newSeason(); C.hubOpen()`,   // the Club page: its six tiles, Table and History, and the bar (26 Dec 2026)
   clubAsk:`${CLUB_SUMMER} C.newSeason(); H.sim(); H.sim(); j.funds = 9000; j.ask = { y:j.year, used:[], at:-1, now:{ r:H.ahead(j).round, id:'dinner', who:null, young:null } }; C.hubOpen()`,   // a club dilemma (24 Dec 2026)
   clubWorks:`${CLUB_SUMMER} C.worksOpen()`,           // staff and the ground (Club 6, 24 Dec 2026)
   clubTickets:`${CLUB_SUMMER} C.tixOpen()`,   // ticket prices (24 Dec 2026)

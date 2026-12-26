@@ -30,7 +30,8 @@ belong to the game and are not clutter to tidy away:
   written and checked in one pass before a release (`tools/langs.mjs`).
 - Say a thing in one place. No line under a title that only repeats it.
 - A new control copies one that exists. Do not add a third style of label or
-  selected state.
+  selected state. (Manage's bar has its own, the page you are on lit along its
+  top: the owner chose it from a picture, 26 Dec 2026. Nothing else uses it.)
 
 ## Web pages
 

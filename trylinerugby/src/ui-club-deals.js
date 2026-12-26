@@ -169,7 +169,9 @@ function cdNav(el, dx, dy, cands) {
   const row = dx < 0 && el.closest('#dl-side') && !side.some(b => b !== el && Math.abs(b.getBoundingClientRect().top - el.getBoundingClientRect().top) < 4 && b.getBoundingClientRect().left < el.getBoundingClientRect().left) ? $('dl-list').querySelector('.dl-row[aria-pressed="true"]') : null;
   return row && cands.includes(row) ? row : null;
 }
-clubTap('dl-back', () => cdAt, () => { cdUndo = null; clubHubOpen(); });   // the hub, or in the close season its screen
+let clubSquadUp = false;                               // Contracts or Transfers opened from Squad: Back from either is there (clubHubOpen forgets it)
+const clubListBack = () => (clubSquadUp && clubJob && clubJob.stage === 'tests' ? hcSquadOpen('view') : clubHubOpen());   // else the club's page, or in the close season its own
+clubTap('dl-back', () => cdAt, () => { cdUndo = null; clubListBack(); });
 clubTap('dl-market', () => cdAt, () => { cdUndo = null; clubMarketOpen(); });
 CLUB_SCREENS.push('s-club-deals');                     // Escape is its Back (src/ui-club.js)
 if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => cdFit());
