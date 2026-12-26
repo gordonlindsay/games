@@ -2802,7 +2802,7 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
  #home-audio .pz-switch[aria-pressed="true"] span:before{transform:translateX(12px)}
 }
 #hp-settings .set-age,#hp-settings .set-cam,#hp-settings .ver{display:none}
-#hp-settings.settings{background:transparent;border:none;gap:clamp(12px,5vh,30px) 20px;align-content:center;padding:0 3vw}
+#hp-settings.settings{background:transparent;border:none;border-radius:0;gap:clamp(12px,5vh,30px) 20px;align-content:center;padding:0 3vw}   /* no box drawn, so no rounded corner: on a phone 340 or 320 high the panel scrolls, and its corner cut the D of Difficulty (26 Dec 2026) */
 #hp-settings .set-diff{grid-column:1/-1}
 #hp-settings .set-half{grid-row:2;grid-column:1/9}
 #hp-settings .set-lang{grid-row:2;grid-column:9/-1}
