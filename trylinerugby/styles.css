@@ -2851,7 +2851,7 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 .seven-split{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
 .seven-split>div{min-width:0}
 /* a button kept at the foot of the screen: the dark strip round it is its own, so a tap there never opens the player hidden behind it */
-:is(#hq-go,#hy-go,#cr-reset)::before{content:'';position:absolute;inset:-4px -8px -12px}   /* ::after is a locked button's lock */
+#s-seven #cr-reset::before{content:'';position:absolute;inset:-4px 0 -12px}   /* ::after is a locked button's lock. Only on a button that is pinned (this one, and #hy-go and #hq-go where they are): one that is not holds nothing of its own, so the strip lay over the whole page and took every tap (the close season's Promote, 26 Dec 2026) */
 #s-seven #cr-reset{position:sticky;bottom:0;z-index:2;width:calc((100% - 18px)*1.14/2.14);min-width:min(260px,100%);box-shadow:0 4px 0 8px var(--night)}   /* Start New Career at the foot of the screen, the Journal scrolling under it: after five matches it was 711px down a 340px screen (the review of 26 Dec 2026) */
 .seven-roles{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:8px}
 .seven-roles .btn{font-size:18px;min-height:44px;padding:6px;letter-spacing:0}
@@ -4107,6 +4107,7 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
   #s-coach-close:has(.cm-close) .hy-list .hy-player > .hy-now{flex-wrap:nowrap}
   #s-coach-close:has(.cm-close){scroll-padding-bottom:64px}
   #s-coach-close:has(.cm-close) #hy-go{position:sticky;bottom:0;z-index:2;box-shadow:0 4px 0 8px var(--night)}
+  #s-coach-close:has(.cm-close) #hy-go::before{content:'';position:absolute;inset:-4px 0 -12px}
 }
 @media (orientation:landscape) and (max-height:350px){
   :is(#s-career-new,#s-coach-squad,#s-coach-new,#s-club-new,#s-club-info,#s-cup,#s-career-draw,#s-career-train){padding-block:calc(env(safe-area-inset-top,0px) + 8px) calc(env(safe-area-inset-bottom,0px) + 8px)}
@@ -4145,6 +4146,8 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
 @media (orientation:landscape) and (max-height:330px){
   #s-coach-close:has(.cm-close) .wrap,#s-coach-close:has(.cm-close) .hy-lists{gap:5px}
   #s-coach-close:has(.cm-close) h2.title{font-size:26px}
+  #s-coach-close:has(.cm-close):has(.hy-nat) h2.title{font-size:22px}
+  #s-coach-close:has(.cm-close):has(.hy-nat) .wrap,#s-coach-close:has(.cm-close):has(.hy-nat) .hy-lists{gap:4px}   /* both jobs' fullest: the nation's last line clear of Start Season in Italian too */
   #s-coach-close:has(.cm-close) .cr-shirt.big .jersey{width:36px;height:36px}
   #s-career .cr-who h3{font-size:22px}
   #s-career-new #cn-preview{height:78px}
@@ -4177,6 +4180,7 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
   #s-club-new .cn-clubs{gap:6px}
   #s-coach-squad{scroll-padding-bottom:64px}
   #s-coach-squad #hq-go{position:sticky;bottom:0;z-index:2;box-shadow:0 4px 0 8px var(--night)}
+  #s-coach-squad #hq-go::before{content:'';position:absolute;inset:-4px 0 -12px}
   #s-coach-new .hk-newtop{grid-template-columns:repeat(2,minmax(0,1fr))}   /* Team and Take the Job side by side, as at every other size: the row of nations under the edge shows there is more */
   #s-career-train .cr-drills{grid-template-columns:repeat(4,minmax(0,1fr))}
   #s-career .cr-main .eyebrow{letter-spacing:.06em}

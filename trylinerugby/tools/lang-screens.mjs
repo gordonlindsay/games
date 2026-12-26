@@ -174,6 +174,14 @@ function pageMeasure() {
       if (q.right - q.left > 2 && q.bottom - q.top > 2) boxes.push({ ...q, el, n, text, layer:layer(el) });
     }
   }
+  // a button pinned to the foot of a page that scrolls (Start Season, Announce Squad, Start New Career) hides what goes under it: of those words only what shows over it is compared
+  for (const p of [...document.querySelectorAll('button')].filter(e => css(e).position === 'sticky' && visible(e))) {
+    const b = p.getBoundingClientRect(), l = layer(p);
+    for (const q of boxes) {
+      const x0 = Math.max(q.left, b.left), x1 = Math.min(q.right, b.right), y0 = Math.max(q.top, b.top), y1 = Math.min(q.bottom, b.bottom);
+      if (q.layer === l && !p.contains(q.el) && x1 > x0 && y1 > y0 && p.contains(document.elementFromPoint((x0 + x1)/2, (y0 + y1)/2))) q.bottom = b.top;   // the button is what is seen there, never the words
+    }
+  }
   for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
     const a = boxes[i], b = boxes[j];
     if (a.n === b.n || a.layer !== b.layer) continue;
@@ -237,6 +245,14 @@ function pageHelpers(T, env) {
     let p = b.parentElement; while (p && !(p.scrollHeight > p.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(p).overflowY))) p = p.parentElement;
     return [b.id || b.textContent.trim().slice(0, 24), p && p.scrollTop > 0 ? 0 : Math.round(b.getBoundingClientRect().bottom - innerHeight)];
   }).filter(([, by]) => by > 1);
+  /* A button with something of its own page over its middle, so a tap on it presses that (26 Dec 2026: the strip round a pinned button lay over the whole close
+     season). A card over the page is another layer; a button that is pinned covers what scrolls under it, which scrolls out from it */
+  const coveredButtons = () => [...document.querySelectorAll('button')].filter(b => b.checkVisibility({ visibilityProperty:true, opacityProperty:true })).map(b => {
+    const r = b.getBoundingClientRect(), x = r.left + r.width/2, y = r.top + r.height/2, on = r.width > 1 && x > 0 && y > 0 && x < innerWidth && y < innerHeight ? document.elementFromPoint(x, y) : null;
+    if (!on || b.contains(on) || on.contains(b) || (on.closest('.modal, .screen') || null) !== (b.closest('.modal, .screen') || null)) return null;
+    for (let p = b.parentElement; p; p = p.parentElement) if (/auto|scroll|hidden|clip/.test(getComputedStyle(p).overflowY)) { const q = p.getBoundingClientRect(); if (y < q.top || y > q.bottom) return null; }   // scrolled out of its own list
+    const over = on.closest('button') || on; return getComputedStyle(over).position === 'sticky' ? null : [b.id || b.textContent.trim().slice(0, 24), over.id || String(over.className).slice(0, 24) || over.tagName];
+  }).filter(Boolean);
   const cap = H.cap = async (name, want, drawn, unlike) => {    // drawn: the frame on the screen is the one to take; unlike: see newFaults
     for (const id of [].concat(want || [])) must(id);
     if (env.only && !env.only(name)) return;
@@ -245,7 +261,7 @@ function pageHelpers(T, env) {
     if (!drawn) { turn.said.mark = turn.said.length; if (T.M) T.behind.frameDraw(0.0001, false); }
     still(); await document.fonts.ready; await turn.real(0); still();
     for (const id of [].concat(want || [])) must(id);
-    shots.push({ name, ...(env.fit ? { low:lowButtons() } : null), ...pageMeasure(), ...(unlike ? { unlike:[].concat(unlike).map(id => '#' + id) } : null) });
+    shots.push({ name, ...(env.fit ? { low:lowButtons(), covered:coveredButtons() } : null), ...pageMeasure(), ...(unlike ? { unlike:[].concat(unlike).map(id => '#' + id) } : null) });
     if (env.shots) await window.__shot(name);
     turn.seed(luck);
   };
@@ -1440,8 +1456,10 @@ async function main() {
 
   if (flag('fit')) {
     const low = {}; for (const [key, m] of Object.entries(taken)) for (const [id, by] of m.low || []) { const [size, , ...at] = key.split(' '); if (!FIT_OK.some(([b, where]) => b === id && where.test(`${size} ${at.join(' ')}`))) (low[`${size} ${id}`] ||= []).push([by, at.join(' ')]); }
+    const hid = {}; for (const [key, m] of Object.entries(taken)) for (const [id, by] of m.covered || []) { const [size, , ...at] = key.split(' '); (hid[`${size} ${id} under ${by}`] ||= []).push(at.join(' ')); }
+    for (const [k, L] of Object.entries(hid)) console.log(`FAIL ${k}, so a tap on it presses that, at ${L[0]}${L.length > 1 ? `, and ${L.length - 1} more` : ''}`);
     for (const f of fails) console.log('FAIL ' + f); for (const [k, L] of Object.entries(low)) { L.sort((a, b) => b[0] - a[0]); console.log(`FAIL ${k}: ${L[0][0]}px under the edge at ${L[0][1]}${L.length > 1 ? `, and ${L.length - 1} more` : ''}`); }
-    const n = fails.length + Object.keys(low).length; console.log(`${wanted.length} scenes, ${Object.keys(taken).length} moments at ${sizes.map(q => q.join('x')).join(', ')}: ${n ? n + ' main buttons under the edge or scenes not staged' : 'every main button on the screen as its page opens'}, ${Math.round((Date.now() - began)/1000)}s`);
+    const n = fails.length + Object.keys(low).length + Object.keys(hid).length; console.log(`${wanted.length} scenes, ${Object.keys(taken).length} moments at ${sizes.map(q => q.join('x')).join(', ')}: ${n ? n + ' main buttons under the edge, buttons covered or scenes not staged' : 'every main button on the screen as its page opens, no button covered'}, ${Math.round((Date.now() - began)/1000)}s`);
     return n ? 1 : 0;
   }
   // the faults, each told once: the first place it shows, and how many more
