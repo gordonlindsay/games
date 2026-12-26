@@ -509,10 +509,10 @@ const listKey = t => X.TEAM_LISTS.find(l => l.tier === 1 && l.teams.some(s => s.
   c = K.get();
   ok(K.cupDone(c) && K.cupWinner(c) === c.user && $('cup-title').textContent === 'Winners' && $('cup-title').classList.contains('gold') && /cup-win/.test($('cup-next').innerHTML) && /id="cup-new"/.test($('cup-next').innerHTML), 'the winner\'s card, gold, and New Championship');
   ok(K.history().length === 1 && K.history()[0].kind === 'world' && K.history()[0].id === c.uid, 'and the cup is in the Trophy Cabinet');
-  ok(/id="cup-new"[^>]*>New Championship<\/button>/.test($('cup-next').innerHTML), 'the hub\'s button is cup-new, New Championship');
+  ok(/id="cup-new"[^>]*>New Competition<\/button>/.test($('cup-next').innerHTML), 'the hub\'s button is cup-new, New Competition');
   { // the panel's builders, for another screen (Career's): its own ids and its own words, so a hidden hub's old panel never answers $() for it
     const e2 = K.cupNew('euro', { user:X.ENGLAND[0] }), fx2 = K.cupFixture(e2), play = K.fixtureHtml(e2, fx2, 'cc'), end = K.winHtml(c, 'cc', 'Next Season');
-    ok(/id="cc-play"[^>]*>Play Match<\/button>/.test(play) && /id="cc-new"[^>]*>Next Season<\/button>/.test(end) && !/id="cup-/.test(play + end) && !/New Championship/.test(end), 'the fixture and winner\'s cards take a prefix for their ids and a label for the button');
+    ok(/id="cc-play"[^>]*>Play Match<\/button>/.test(play) && /id="cc-new"[^>]*>Next Season<\/button>/.test(end) && !/id="cup-/.test(play + end) && !/New Competition/.test(end), 'the fixture and winner\'s cards take a prefix for their ids and a label for the button');
   }
   D.goHome();
   ok($('b-champ').textContent === 'Final Result' && / · Winners$/.test(noteText()), `home: Final Result (${noteText()})`);
@@ -601,7 +601,7 @@ const listKey = t => X.TEAM_LISTS.find(l => l.tier === 1 && l.teams.some(s => s.
     K.set(c); D.goHome(); T.home.open('champ');
     const note = $('champ-note').innerHTML;
     for (let n = 0; n < 12 && !K.cupDone(c); n++) win(c);
-    const card = K.winHtml(c, 'cc', 'New Championship');
+    const card = K.winHtml(c, 'cc', 'New Competition');
     marks.push([id, note.startsWith(`<span class="cup-trophy" data-kind="${id}" data-metal="${K.trophyMetal(id)}" aria-hidden="true"></span>`),
       K.cupDone(c) && new RegExp(`<div class="cup-win mine" data-kind="${id}" data-metal="${K.trophyMetal(id)}">\\s*<span class="cup-trophy" data-kind="${id}" data-metal="${K.trophyMetal(id)}" aria-hidden="true"></span>`).test(card)]);
   }
@@ -752,6 +752,19 @@ async function browserChecks() {
         return out;
       });
       ok(cups.length === 8 && cups.every(([, good]) => good), `${w}x${h}: each cup's own trophy in its shape and metal: the home's note, the winner's card, the leagues' European Cup and Play European Cup (${cups.filter(c => !c[1]).map(c => c[0]).join(', ') || 'all eight'})`);
+      // a championship's page with a controller (the review of 26 Dec 2026: with Back beside the title, A went back to the menu and Down went past
+      // Play Match to Start Fresh): the ring starts on Play Match, Down from Back is Play Match, Start Fresh is never the next stop from either,
+      // and the table and the results are stops of their own, so the whole page can be read
+      const hub = await page.evaluate(async () => {
+        const T = window.__tryline, X = T.teams, D = T.debug, $ = id => document.getElementById(id), at = () => (D.focus() ? D.focus().id || D.focus().className : null), seen = new Set(), S = $('s-hub'), out = {};
+        X.newChamp(X.NATIONS[0], X.NATIONS.slice(1, 6)); const c = X.champ(); for (let i = 0; i < 3; i++) { c.results.push(c.fixtures[i].map(([a, b]) => ({ h:a, a:b, hs:20, as:10, ht:3, at:1 }))); c.round++; } D.goHome(); T.home.open('champ'); $('b-champ').click(); await window.__frames();
+        T.navMove(0, 0, 0); out.first = at(); T.setFocus($('hub-back')); T.navMove(0, 0, 1); out.down = at();
+        const rows = [...document.querySelectorAll('#hub-table tr, #hub-results .res, #hub-results li, #hub-results p')], mark = () => rows.forEach((e, i) => { const r = e.getBoundingClientRect(); if (r.height && r.top >= -1 && r.bottom <= innerHeight + 1) seen.add(i); }), way = [];
+        mark(); for (let i = 0; i < 24; i++) { T.navMove(0, 0, 1); mark(); if (way[way.length - 1] !== at()) way.push(at()); } out.way = way; out.rows = [seen.size, rows.length]; out.over = S.scrollHeight - S.clientHeight;
+        T.setFocus($('hub-play')); T.navMove(0, 0, -1); out.up = at(); X.setChamp(null); D.goHome(); return out;
+      });
+      ok(hub.first === 'hub-play' && hub.down === 'hub-play' && hub.up === 'hub-back', `${w}x${h}: a controller on a championship's page starts on Play Match, and Down from Back to Menu is Play Match (${json([hub.first, hub.down, hub.up])})`);
+      ok(hub.rows[0] === hub.rows[1] && hub.rows[1] >= 8 && hub.way[hub.way.length - 1] === 'hub-reset', `${w}x${h}: and it can read the whole table and every result on its way down to Start Fresh (${json([hub.rows, hub.way])})`);
       ok(!errors.length, `${w}x${h}: no page errors (${errors.join('; ')})`);
       await ctx.close();
     }

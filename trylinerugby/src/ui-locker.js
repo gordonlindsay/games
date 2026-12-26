@@ -81,6 +81,8 @@ function renderLocker(news) {
   [...$('lk-tabs').children].forEach((b, i) => b.setAttribute('aria-pressed', String(i === lockerTab)));
   const body = $('lk-body');
   body.className = 'lk-body lk-t' + lockerTab;
+  const list = { 'data-scroll':'', tabindex:'0', role:'region', 'aria-label':T_('Achievements') };   // the one tab whose list scrolls in its own box: a stop for a controller's ring and for Tab, to scroll it (src/input-devices.js navScroll)
+  for (const k in list) if (lockerTab === 4) body.setAttribute(k, list[k]); else if (body.removeAttribute) body.removeAttribute(k);
   if (lockerTab === 4) { awardPanel(body); return; }
   if (lockerTab === 0) {
     body.innerHTML = lockerFanHtml(news) + LOCKER_FEATS.map(f => {
@@ -132,7 +134,7 @@ function lockerCard(kind) {
   if (!medals.length && !awards.length && !M.pressNotice) { show(false); el.innerHTML = ''; return; }
   el.innerHTML = (M.two ? '<p class="lk-who"><i class="stag s0" aria-hidden="true">1</i>' + T_('Player 1') + '</p>' : '') + medals.map(m => `<p class="lk-won" aria-label="${T_(m.feat.name)}, ${T_(LOCKER_MEDALS[m.tier - 1])}${m.item ? ', ' + lockerItemName(m.item) : ''}">${lockerDisc(m.tier)}<b>${T_(m.feat.name)}</b>${m.item ? `<span class="lk-got">${lockerSwatch(m.item.kind, m.item)}${lockerItemName(m.item)}</span>` : ''}</p>`).join('')
     + (legends.length ? `<p class="lk-won lk-newleg"><b>${T_('New Legends')}</b>${legends.map(t => `<span class="lk-got">${jersey(t)}${esc(legendName(t))}</span>`).join('')}</p>` : '');
-  if(awards.length) el.innerHTML='<p class="lk-won award-flash"><b>'+T_('Unlocked · {0}',T_(awards[0].name))+(awards.length>1?' +'+(awards.length-1):'')+'</b></p>'+el.innerHTML;
+  if(awards.length) el.innerHTML='<p class="lk-won award-flash"><b>'+(awards.length>1?T_('Unlocked · {0} and {1} More',T_(awards[0].name),awards.length-1):T_('Unlocked · {0}',T_(awards[0].name)))+'</b></p>'+el.innerHTML;
   if(M.pressNotice) el.innerHTML+='<p class="lk-won"><b>'+T_('{0} · Scrapbook',T_(M.pressNotice))+'</b></p>';
   show(true);
   lockerMarkSeen(medals.map(m => m.feat.id));

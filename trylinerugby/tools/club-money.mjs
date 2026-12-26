@@ -671,6 +671,30 @@ await (async () => {
     ok(!errors.length, at + 'no page errors' + (errors.length ? ': ' + errors[0] : ''));
     await ctx.close();
   }
+  // a whole season's words in their places, in English at the five sizes (the owner's test, 25 Dec 2026): the Total and the buttons under Continue were under
+  // the screen, Building: 2 Games Left ran out of its tile, and Release <name>? was cut to half its height
+  for (const [w, h] of [[844, 390], [844, 340], [667, 375], [667, 320], [568, 320]]) {
+    const ctx = await browser.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:1, isMobile:true, hasTouch:true, serviceWorkers:'block' }), page = await ctx.newPage();
+    await page.addInitScript(s => { if (!localStorage.getItem('tryline.v1')) localStorage.setItem('tryline.v1', JSON.stringify(s)); }, { settings:{ union:'ENG', tut:['past', 'pass', 'tackle', 'block', 'scrum', 'lineout', 'goal', 'drop'], coach:false, played:9 } });
+    await page.goto(base + 'index.html', { waitUntil:'load' }); await page.evaluate(() => document.fonts.ready); await wait(300);
+    const bad = await page.evaluate(() => {
+      const T = window.__tryline, C = T.club, H = T.coach, out = [], $ = id => document.getElementById(id), at = { union:'ENG', county:'SUR' }; T.debug.goHome(); C.Q.n = C.Q.kids = 0;
+      const j = C.start({ ...at, seed:9, id:C.offersAt(C.floorFor(at), 9)[0] }); C.mode = true; T.profile.get().age = 'adult';
+      const scrolls = (id, say) => { const s = $(id); if (s.hidden) out.push(say + ' not shown'); if (s.scrollHeight > s.clientHeight + 1) out.push(`${say} scrolls ${s.scrollHeight - s.clientHeight}`); };
+      const tile = (id, say) => { const b = $(id), q = b.querySelector('b'), r = document.createRange(); r.selectNodeContents(q); const a = r.getBoundingClientRect(), t = b.getBoundingClientRect(), pad = getComputedStyle(b, '::after').display === 'none' ? 4 : 16; if (a.right > t.right - pad || a.bottom > t.bottom || !a.width) out.push(`${say} runs out of its tile: ${q.textContent}`); };
+      for (let g = 0; g < 3; g++) H.sim();
+      j.ready = ['train']; C.hubOpen(); tile('cb-works', 'the hub, finished'); scrolls('s-club', 'the hub'); delete j.ready;
+      j.funds = 1e5; C.build('med'); C.hubOpen(); if (!/Building/.test($('cb-works').textContent)) out.push('nothing being built'); tile('cb-works', 'the hub, building'); scrolls('s-club', 'the hub, building');
+      const full = { gate:5110, ads:3164, events:810, board:1182, prize:1452, cup:300, sales:1500, photo:180, wages:9575, release:700, staff:1664, upkeep:740, build:1500, buys:1200, extras:170 }; j.ledger = { ...full }; j.last = { ...full, end:900, year:1 };
+      C.moneyShow(); scrolls('s-club-money', 'Money with every line'); for (const e of $('s-club-money').querySelectorAll('span, b')) if (e.offsetWidth && parseFloat(getComputedStyle(e).fontSize) < 11) { out.push('Money under 11px'); break; } delete j.last;
+      C.dealsOpen(); for (const m of j.pool) { C.dealsPick(m.id); C.dealsAsk(); const p = document.querySelector('#dl-side .dl-name'); if (!p || !$('dl-yes')) { C.dealsKeep(); continue; } if (p.scrollHeight > p.clientHeight + 2) { out.push(`${p.textContent} cut ${p.scrollHeight - p.clientHeight}`); break; } C.dealsKeep(); }
+      { const m = j.pool.find(x => !C.releaseWhy(j, x)); C.dealsPick(m.id); C.dealsAsk(); const s = $('dl-side'), p = document.createElement('p'); p.className = 'mk-left mk-pair'; p.textContent = 'Ends a Settled Front Row: With Hebden and Fennessy'; s.insertBefore(p, s.querySelector('.mk-btns')); const n = s.querySelector('.dl-name'); if (n.scrollHeight > n.clientHeight + 2 || s.scrollHeight > s.clientHeight + 1) out.push(`${n.textContent} over a partnership: cut ${n.scrollHeight - n.clientHeight}, scrolls ${s.scrollHeight - s.clientHeight}`); }
+      while (j.stage === 'tests') H.sim(); C.hubOpen(); scrolls('s-club-end', 'Season Over');
+      return out;
+    });
+    ok(!bad.length, `${w}x${h}: a whole season on Money, Season Over, the works tile and Release fit in English${bad.length ? ': ' + bad.join(' | ') : ''}`);
+    await ctx.close();
+  }
   await browser.close(); server.close();
 })();
 

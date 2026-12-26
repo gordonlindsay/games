@@ -556,7 +556,7 @@ function champAt4(userWins) {
     D.exitMatch();
   }
   fresh();
-  ok(/<div class="ts-row ts-my">[\s\S]*?<button class="btn" id="b-my">Edit profile<\/button><\/div>\s*<div class="ts-row ts-pl">[\s\S]*?<button class="btn" id="b-players">Add Player<\/button><\/div>\s*<button class="btn ts-row im-home" id="b-import" hidden>Add Your Team<\/button>\s*<button class="btn ts-row lk-home" id="b-locker">Locker<\/button>/.test(html) && !/my-acts/.test(html), 'the home button reads Locker, a row on Team and Settings\' Team tab under My Team\'s Change, the player\'s row and Add Your Team (1.10: off the home\'s box, ui-menus.js; the player\'s row since 20 Dec 2026, several players)');
+  ok(/<div class="ts-row ts-my">[\s\S]*?<button class="btn" id="b-my">Edit Profile<\/button><\/div>\s*<div class="ts-row ts-pl">[\s\S]*?<button class="btn" id="b-players">Add Player<\/button><\/div>\s*<button class="btn ts-row im-home" id="b-import" hidden>Add Your Team<\/button>\s*<button class="btn ts-row lk-home" id="b-locker">Locker<\/button>/.test(html) && !/my-acts/.test(html), 'the home button reads Locker, a row on Team and Settings\' Team tab under My Team\'s Change, the player\'s row and Add Your Team (1.10: off the home\'s box, ui-menus.js; the player\'s row since 20 Dec 2026, several players)');
   ok(/id="lk-back" data-back>Back to Team</.test(html) && /<div class="seg lk-tabs" id="lk-tabs"><button>Medals<\/button><button>Ball<\/button><button>Boots<\/button><button>Legends<\/button><button>Achievements<\/button><\/div>/.test(html), 'Back to Team is the Back button (a pad\'s B, Android\'s Back); the tabs are Title Case');
   ok(![src, css].some(s => /[\u2014\u2190-\u21ff]/.test(s)), 'no em dash and no arrow in the Locker\'s code or styles');
 }
@@ -771,6 +771,24 @@ async function browserChecks() {
       });
       ok(tabs.every(r => r.fits), `${w}x${h}: every tab of the Locker fits without a scroll, nothing, some or everything earned`);
       ok(tabs.every(r => !r.small && !r.clipped), `${w}x${h}: every control at least 44px, and no label cut off`);
+      // the words under a ball, a pair of boots and a Legend stay inside their tile, whole, here and on the smallest phone (25 Dec 2026: Sharpshooter and On Fire Twice ran out at every size)
+      for (const [vw, vh] of [[w, h], [568, 320]]) {
+        await page.setViewportSize({ width:vw, height:vh });
+        const out = await page.evaluate(() => {
+          const L = window.__tryline.locker, bad = [], all = { n:Object.fromEntries(['hat', 'sharp', 'hit', 'clean', 'golden', 'comeback', 'drop', 'fire', 'champ', 'silver', 'callup'].map(k => [k, 12])), drills:window.__tryline.drills.DRILLS.map(d => d.id) };
+          for (const [v, t] of [[null, 1], [null, 2], [all, 3]]) {
+            L.set(L.clean(v)); L.open(t);
+            for (const e of document.querySelectorAll('#lk-body .lk-iname, #lk-body .lk-why, #lk-body .lk-nat')) {
+              const g = document.createRange(); g.selectNodeContents(e);
+              const r = g.getBoundingClientRect(), q = e.closest('.lk-item, .lk-leg').getBoundingClientRect();
+              if (r.left < q.left + 1 || r.right > q.right - 1 || e.scrollWidth > e.clientWidth + 1) bad.push(e.textContent);
+            }
+          }
+          return bad;
+        });
+        ok(!out.length, `${vw}x${vh}: every word under a ball, a pair of boots and a Legend is inside its tile (${[...new Set(out)].join(', ') || 'all'})`);
+      }
+      await page.setViewportSize({ width:w, height:h });
       // a Super Fan in the app: the Medals tab with the trophy and Join the Supporters' Wall still fits, nothing, some or everything earned;
       // the Supporters' Wall card fits at both its steps; the Grown-Ups panel with it fits; the Trophy Cabinet shows the trophy first
       const fan = await page.evaluate(async () => {
@@ -899,6 +917,16 @@ async function browserChecks() {
         return out;
       });
       ok(json(pad) === json(['Medals', 'Ball', 1, 'classic', 'white', 'white', true]), `${w}x${h}: a controller reaches the tabs and the swatches, picks a ball, and Back goes home (${json(pad)})`);
+      // the Achievements list scrolls in its own box: a stop for the ring, which scrolls it to the last one, and Up from its top goes back to the tabs
+      // (the review of 26 Dec 2026: with a controller only the first few could ever be seen)
+      const list = await page.evaluate(() => {
+        const T = window.__tryline, D = T.debug, $ = id => document.getElementById(id); T.locker.open(4); const b = $('lk-body'), all = [...b.querySelectorAll('.award')], ever = new Set();
+        const mark = () => { const box = b.getBoundingClientRect(); all.forEach((e, i) => { const r = e.getBoundingClientRect(); if (r.top >= box.top - 1 && r.bottom <= Math.min(box.bottom, innerHeight) + 1) ever.add(i); }); };
+        mark(); const first = ever.size; T.navMove(0, 0, 0); for (let i = 0; i < 3 && D.focus() !== b; i++) T.navMove(0, 1, 0); const on = D.focus() === b; for (let i = 0; i < 40; i++) { T.navMove(0, 0, 1); mark(); }
+        for (let i = 0; i < 40 && b.scrollTop > 0; i++) T.navMove(0, 0, -1); const top = b.scrollTop; T.navMove(0, -1, 0); const tab = D.focus() && D.focus().closest('#lk-tabs') ? 1 : 0;
+        const label = b.getAttribute('aria-label'); T.locker.open(0); const off = b.hasAttribute('data-scroll') || b.hasAttribute('tabindex'); D.goHome(); return { all:all.length, first, on, ever:ever.size, top, tab, label, off };
+      });
+      ok(list.all > 10 && list.first < list.all && list.on && list.ever === list.all && list.top === 0 && list.tab && list.label === 'Achievements' && !list.off, `${w}x${h}: a controller reads every achievement, ${list.first} of ${list.all} in view as it opens (${json(list)})`);
       // full time with four medals and two new Legends: Continue on the screen without a scroll. Build 11 (src/achievements.js) adds a row of its own
       // above them for a personal best newly earned (Unlocked · Over the line +3 here, from no bests at all), so the card is checked with that row on it too:
       // the four medals and the Legends' row as before, and the achievement's one row over them

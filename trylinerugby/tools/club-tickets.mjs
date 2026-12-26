@@ -75,6 +75,31 @@ const NAME = ['Low', 'Normal', 'High'], homeNext = j => { for (let g = 0; j.stag
     for (const [bad, tix] of [[7, undefined], ['2', undefined], [null, undefined], [1, undefined], [{}, undefined], [0, 0]]) { const s = JSON.parse(memory['tryline.v1']); s.club = { ...s.club, tix:bad }; X.restore(s); setAge('adult'); ok(C.job && C.job.tix === tix, `damaged: ${JSON.stringify(bad)}`); } }
 }
 
+// 5b. the home day on the result's card (played through, 25 Dec 2026: a coach could not tell what the crowd, the sponsors or an idea were worth): exactly what
+//     the game put in the books, the crowd the screen said; nothing away, for Juniors, or for the Kids level
+{
+  let home = 0, away = 0; const bad = [];
+  for (const seed of [5, 9, 31]) { const j = fresh(seed), ideas = C.IDEAS.slice(); C.Q.n = C.Q.kids = 0;
+    for (let g = 0; g < 40 && j.stage === 'tests'; g++) {
+      const at = H.ahead(j).home === 0, id = at ? ideas[g % ideas.length] : null, picked = id && C.ideaPick(id), said = at ? C.tickets(j).prices.find(p => p.on).crowd : 0, was = { ...j.ledger }, r = H.sim(), d = r && r.day, got = k => (j.ledger[k] | 0) - (was[k] | 0);
+      if (!at) { away++; if (d) bad.push('a day away'); continue; } home++;
+      if (!d || d.crowd !== said || d.gate !== got('gate') || d.ads !== got('ads') || d.made !== got('events') - got('extras') || (d.idea || null) !== (picked ? id : null)) bad.push(`${seed} game ${g}: ${canon(d)} v ${said} ${got('gate')} ${got('ads')}`);
+      if (home === 1) { H.setLast(r); H.resultShow(); const t = document.getElementById('hr-day').innerHTML.replace(/<[^>]+>/g, ''); if (!t.includes(`Home Crowd ${said}`) || !t.includes('Tickets +') || !t.includes('Sponsors +') || !t.includes('Barbecue +') && picked && id === 'barbecue') bad.push('said: ' + t);
+        H.setLast({ ...r, home:false, day:undefined }); H.resultShow(); if (!document.getElementById('hr-day').hidden) bad.push('still up on the next card'); }
+    } }
+  setAge('junior'); { const j = fresh(5); j.band = 'simple'; homeNext(j); if ((H.sim() || {}).day) bad.push('a day on Juniors'); } setAge('adult');
+  ok(home > 25 && away > 25 && !bad.length, `${home} home games on their cards as they went in the books, and nothing on ${away} away ones or for Juniors${bad.length ? ': ' + bad.slice(0, 3).join('; ') : ''}`);
+  // it never takes a line of the news with it: beside the title it has a place of its own, and a man hurt is told before anything else. Kids switched on
+  // before the card is opened: the card, and not a word of money (the review of 26 Dec 2026)
+  const $ = id => document.getElementById(id), text = id => $(id).innerHTML.replace(/<[^>]+>/g, ' '); let hurt = 0, told = 0, days = 0, cut = 0;
+  for (const seed of [5, 9, 31, 77]) { const j = fresh(seed); C.Q.n = C.Q.kids = 0;
+    for (let g = 0; g < 40 && j.stage === 'tests'; g++) { const r = H.sim(), down = j.pool.filter(m => m.knock); H.setLast(r); H.resultShow(); if (r.day) days++; const news = text('hr-news');
+      if (r.day && ($('hr-news').innerHTML.match(/class="hr-(line|pom)/g) || []).length < (r.pom ? 1 : 0) + r.news.length) cut++; if (down.length) { hurt++; if ((news.match(/takes a knock/g) || []).length === Math.min(2, down.length) && down.some(m => news.includes(H.name(m)))) told++; } } }
+  ok(days > 25 && !cut && hurt > 5 && told === hurt, `${days} home days on the card and no line of news given up for one (${cut}); every man hurt told first, in ${told} of ${hurt} games`);
+  { const j = homeNext(fresh(9)), r = H.sim(), up = () => { H.setLast(r); H.resultShow(); return !$('hr-day').hidden; }, was = up(); settings.kids = true; settings.diff = 0; const kids = up(), said = $('hr-day').innerHTML; settings.kids = false; settings.diff = 1;
+    ok(r.day && was && !kids && !said, `a home game finished on the full game, its card opened on Kids: no crowd, no money${kids || said ? ': ' + said : ''}`); }
+}
+
 // 6. the screen
 {
   const $ = id => document.getElementById(id), j = fresh(81); C.hubOpen(); ok(/id="cb-tix"/.test($('cb-card').innerHTML) && /Match Day/.test($('cb-card').innerHTML), 'the club\'s card has Match Day'); C.tixOpen();
@@ -109,6 +134,23 @@ await (async () => {
     await wait(700); await page.locator('[data-tix="2"]').focus(); await page.keyboard.press('Enter'); ok(await tix() === 2 && await page.evaluate(() => document.activeElement.dataset.tix) === '2', at + 'the keyboard');
     for (const l of langs(['en', 'fr', 'es', 'it', 'ja'])) { await page.evaluate(q => window.__tryline.lang.set(q), l); await go('const C = window.__tryline.club; C.job.funds = -12400; C.hubOpen();'); await wait(80); bad = await hub(); ok(!bad.length, at + `${l}: the club's card fits${bad.length ? ': ' + bad.slice(0, 5) : ''}`); await shot('hub-' + l); await go('window.__tryline.club.tixOpen();'); await wait(80); bad = await fits(); ok(!bad.length, at + `${l}: fits${bad.length ? ': ' + bad.slice(0, 5) : ''}`); await shot(l); }
     ok(!errors.length, at + 'no page errors' + (errors.length ? ': ' + errors[0] : '')); await ctx.close();
+  }));
+  // the result of a home game, at five phones' sizes: the player of the match, a man hurt and another line, the longest league there is, a full house and the
+  // dearest idea, nothing cut, nothing over anything, and no scroll to Next (the review of 26 Dec 2026)
+  await Promise.all([[844, 390], [667, 375], [844, 340], [667, 320], [568, 320]].map(async ([w, h]) => {
+    const ctx = await browser.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:process.env.SHOTS ? 2 : 1, isMobile:true, hasTouch:true, serviceWorkers:'block' }), page = await ctx.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message));
+    await page.addInitScript(s => { localStorage.setItem('tryline.v1', JSON.stringify(s)); }, { settings:{ union:'ENG', tut:['past', 'pass', 'tackle', 'block', 'scrum', 'lineout', 'goal', 'drop'], coach:false, played:9 } });
+    await page.goto(base + 'index.html', { waitUntil:'load' }); await page.evaluate(() => document.fonts.ready); await wait(300);
+    const got = await page.evaluate(async () => {
+      const T = window.__tryline, C = T.club, H = T.coach, $ = id => document.getElementById(id), at = { union:'ENG', county:'CUM' }, out = [], rest = () => new Promise(r => setTimeout(r, 150)); T.debug.goHome(); C.Q.n = C.Q.kids = 0; T.profile.get().age = 'adult';
+      const j = C.start({ ...at, seed:9, id:C.offersAt(C.floorFor(at), 9)[0] }); C.mode = true; let g = 0; while (g++ < 6 && H.ahead(j).home !== 0) H.sim(); C.ideaPick('show'); const r = H.sim(), line = k => ({ k, v:[H.name(j.pool[0])] });
+      r.pomId = j.pool[1].id; r.pom = { k:'Player of the match · {0}', v:[H.name(j.pool[1])] }; r.news = [line('{0} takes a knock and misses the next game'), line('{0} is in form')];
+      const words = e => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect(); };
+      const look = how => { H.setLast(r); H.resultShow(); return rest().then(() => { const s = $('s-coach-result'), d = words($('hr-day')), t = words($('hr-title')), e = words($('hr-eyebrow')), next = $('hr-go').getBoundingClientRect(); out.push({ how, over:s.scrollHeight - s.clientHeight, next:next.bottom <= innerHeight && next.height >= 44, day:!$('hr-day').hidden && d.width > 0, clear:d.left >= t.right + 4 && (d.top >= e.bottom - 2 || d.left >= e.right + 4), inside:d.right <= innerWidth && $('hr-day').scrollWidth <= $('hr-day').clientWidth + 1, news:$('hr-news').children.length }); }); };
+      await look('usual'); r.league = 'Counties 1 Durham & Northumberland'; r.label = 'Round 18 of 26'; r.day = { crowd:12345, gate:479500, ads:260300, idea:'reunion', made:70400 }; await look('longest'); return out;
+    });
+    ok(got.length === 2 && got.every(o => o.over <= 0 && o.next && o.day && o.clear && o.inside && o.news === 3) && !errors.length, `${w}x${h}: a home game's result, usual and at its longest: the day beside the title, three lines of news, Next in view with no scroll (${JSON.stringify(got)}${errors.join('; ')})`);
+    if (process.env.SHOTS) await page.screenshot({ path:`${process.env.SHOTS}/day-${w}x${h}.png` }); await ctx.close();
   }));
   await browser.close(); server.close();
 })();

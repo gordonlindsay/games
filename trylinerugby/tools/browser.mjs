@@ -116,7 +116,7 @@ try {
     const SCREENS = [
       ['the home (My Team\'s box)', `S.myClub = 'NTH'; D.goHome();`, 1],
       // re-pinned for Quick Match's simple team screen (1.0 build 9, Matchday menus): it shows each side's shirt and overall, no star rating
-      // (.simple .pk-rate is hidden; Compare stats adds the ability bars), so these six draw none. Earlier:
+      // (.simple .pk-rate is hidden; Compare Stats adds the ability bars), so these six draw none. Earlier:
       // re-pinned for the side-by-side team screen (2026-11-11): one team a side, so a state draws two sets of stars (one in the one-side modes)
       ['Quick Match, both sides', `S.myClub = 'FAR'; S.pick = [null, null]; D.openTeams('quick');`, 0],   // My Team's club Farnham, a fixture (1.10: none by default)
       ['a nation on each side', `const P = T.picker, at = (n, k) => P.group(n, P.view(n).ladder.findIndex(g => g.key === k) - P.view(n).gi); at(0, 'nat.rsa'); at(1, 'nat.nzl');`, 0],

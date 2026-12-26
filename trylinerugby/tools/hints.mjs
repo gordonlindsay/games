@@ -269,6 +269,8 @@ begin('open play');
   // Offload and Drop Goal read the labels the HUD computed
   ({ m } = carry(12, null)); h = sync('Offload', 'Kick'); ok(H().cur === 'offload' && h[0].title === 'Offload', 'the Offload label lit: the Offload card');
   ({ m } = carry(12, null)); h = sync('Pass', 'Drop Goal'); ok(H().cur === 'drop' && h[0].title === 'Drop Goal', 'the small button reading Drop Goal: the Drop Goal card');
+  // the other side takes the ball while a carrier's card is up: it goes at once, never a Goose Step beside Stop Them (26 Dec 2026)
+  ({ m } = carry(4.5, null)); h = sync(); ok(H().cur === 'step' && h[0], 'the Side Step card is up'); m.ball.carrier = m.players.find(q => q.team === 1); h = sync(); ok(H().cur == null && h[0] == null, `they have the ball: the card is gone (${H().cur})`);
   // never in a close-up or a set piece; Hints Off shows none
   ({ m } = carry(4.5, null)); D.stage('past'); T.update(STEP); h = sync(); ok(M().phase === 'cut' && H().cur == null && h[0] && h[0].title === 'Get Past', 'a cut: the duel card, no open-play card');
   runUntil(() => M().phase !== 'cut', 900);

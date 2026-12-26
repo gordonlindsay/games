@@ -1137,7 +1137,7 @@ async function browserChecks() {
           ok(heard[0].includes('Player 1 · Northern Hemisphere · England') && !heard[0].includes('Local') && heard[1].includes('Player 1 · Northern Hemisphere · Ireland') && /^Northern Hemi(sphere)? · Ireland$/.test(heard[2]), `${at}: a screen reader hears the full name on a card, where it shows as Northern Hemi and where the area is left off (${json(heard)})`);
           // the keyboard: the arrows on the side with the focus, Page Down a country, Tab to the next control. Re-pinned for build 11's Quick
           // Match: Enter on a card is a tap on it, its Change (the Filter for that side), Escape back on Change with nothing set; the foot is
-          // Back, Compare stats and Kick off, in that order for Tab; Enter on Kick off sets both sides as shown and plays them
+          // Back, Compare Stats and Kick off, in that order for Tab; Enter on Kick off sets both sides as shown and plays them
           await page.evaluate(() => { const T = window.__tryline; T.debug.settings().pick = [null, null]; T.debug.openTeams('quick'); });
           await page.focus('#t-side0 .pk-pick');
           await page.keyboard.press('ArrowRight');
@@ -1164,7 +1164,7 @@ async function browserChecks() {
           for (let n = 0; n < 3; n++) { await page.keyboard.press('Shift+Tab'); tabs.push((await kbNow()).focus); }
           for (let n = 0; n < 3; n++) await page.keyboard.press('Tab');
           const k2 = await page.evaluate(() => document.activeElement.id);
-          ok(k0 === 'Kick off' && json(tabs.slice(0, 2)) === json(['compare', 't-back']) && /^t-side1 /.test(tabs[2]) && k2 === 't-go', `${at}: Tab follows the screen: back from Kick off is Compare stats, then Back (on their left), then the Opponent's side, and on again to Kick off (${k0} ${json(tabs)} ${k2})`);
+          ok(k0 === 'Kick off' && json(tabs.slice(0, 2)) === json(['compare', 't-back']) && /^t-side1 /.test(tabs[2]) && k2 === 't-go', `${at}: Tab follows the screen: back from Kick off is Compare Stats, then Back (on their left), then the Opponent's side, and on again to Kick off (${k0} ${json(tabs)} ${k2})`);
           const want = await page.evaluate(() => [0, 1].map(n => window.__tryline.picker.view(n).team.id));
           await page.keyboard.press('Enter');
           k = await page.evaluate(() => { const M = window.__tryline.M; return M && !M.demo ? M.nat.map(n => n.id) : null; });
@@ -1459,8 +1459,8 @@ async function browserChecks() {
             P.lift(0); out.back = f() && f().dataset.act;                                            // Y again: back on the card
             T.navMove(0, 1, 0); out.drive = P.view(0).i - i0;                                          // where the d-pad drives it again
             // the bottom row: Back | the primary on a phone held sideways (Championship's one side, Back | Play as), in that order for Tab too,
-            // and Left from the primary is Back; build 11's Quick Match Back | Compare stats | Kick off, in that order whatever screen came
-            // before it (a one-side screen sideways put Back before the primary, so after Compare stats)
+            // and Left from the primary is Back; build 11's Quick Match Back | Compare Stats | Kick off, in that order whatever screen came
+            // before it (a one-side screen sideways put Back before the primary, so after Compare Stats)
             D.settings().pick = [null, null]; D.openTeams('champ', 'sur'); T.home.ring($('t-go'));
             T.navMove(0, -1, 0); out.left = f() && f().id; T.navMove(0, 1, 0); out.right = f() && f().id;
             out.order = [...$('t-go').parentNode.children].filter(b => !b.hidden).map(b => b.id).join();
@@ -1473,7 +1473,7 @@ async function browserChecks() {
           });
           ok(k.lift === 'sheet' && k.up === 'men' && k.cat === 'women' && /^(prev|next|t-back|t-go)$/.test(k.down) && k.moved === 'next' && k.back === 'pick' && k.drive === 2, `${at}: Y lifts the ring onto the group's button, Up reaches Men | Women | Minis (Men, chosen) and A on Women presses it, Down passes over the card to the buttons under it, A on Next steps the team, Y puts the ring back on the card to drive it (${json(k)})`);
           ok(k.left === 't-back' && k.right === 't-go' && k.order === 't-back,t-go', `${at}: the bottom row Back | the primary: Left from it is Back, Right back again, and Back first for Tab (${json(k)})`);
-          ok(k.qleft === 'compare' && k.qleft2 === 't-back' && k.qright === 't-go' && k.qorder === 't-back,compare,t-go', `${at}: Quick Match's bottom row Back | Compare stats | Kick off (build 11), in that order for Tab and the ring after a one-side screen too (${json(k)})`);
+          ok(k.qleft === 'compare' && k.qleft2 === 't-back' && k.qright === 't-go' && k.qorder === 't-back,compare,t-go', `${at}: Quick Match's bottom row Back | Compare Stats | Kick off (build 11), in that order for Tab and the ring after a one-side screen too (${json(k)})`);
           // the lift's hint (the owner, 2026-11-11: "Keep, Show a Hint"), driven by a pad's own presses: a chip under the count of the side
           // the ring is on, X: Buttons on the card and X: Team off it; gone on a touch or a key, kept by a mouse; none in 2 Players. Wherever
           // it shows (either side, either wording, one side alone) it overlaps nothing, a button's ring included, cuts no word, keeps the
@@ -1641,7 +1641,7 @@ async function browserChecks() {
           });
           ok(k.was === 'L03' && k.open && k.afterKeys === 'L03' && k.afterPad === k.g, `${at}: with the Unlock card over England 2003, the arrows, Page Down and a shoulder leave the side as it was (${json(k)})`);
           // the whole card: a swipe from the bars, and a tap on them, as on the shirt (on 2 Players: build 11's Quick Match draws its bars only
-          // for Compare stats, and a tap on its card is its Change)
+          // for Compare Stats, and a tap on its card is its Change)
           await page.evaluate(() => { const T = window.__tryline; T.debug.settings().pick = [null, null]; T.debug.openJoin(); T.debug.openTeams('two'); });
           const bars = await page.evaluate(() => { const r = document.querySelector('#t-side0 .pk-stats').getBoundingClientRect(); return { x:r.left + r.width/2, y:r.top + r.height/2 }; });
           await cdp.send('Input.dispatchTouchEvent', { type:'touchStart', touchPoints:[bars] });

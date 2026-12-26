@@ -234,7 +234,7 @@ const until = (stage, cap = 400) => { for (let g = 0; g < cap && H.get().stage !
   // on no list, and the panel said only "Nobody in the Under-20s.")
   { const k = JSON.parse(JSON.stringify(cj)); const added = H.academy(k, H.nation(k), 3); k.report.academy = added.map(m => m.id);
     const ok2 = H.clean(strip(k)); H.set(ok2); H.hub(); const html = $('hy-prog').innerHTML, names = added.map(m => H.name(m));
-    ok(/hy-acads"><p class="lbl">Academy</.test(html) && added.every(m => html.includes(`data-player="${m.id}"><b data-fit>${H.name(m)}</b>`)), `an older save's close season lists its academy, a row each: ${names.join(', ')}`); }
+    ok(/hy-acads"><p class="lbl">Academy</.test(html) && added.every(m => html.includes(`data-player="${m.id}"><span class="hy-now"><b data-fit>${H.name(m)}</b><em aria-label="Overall ${H.overall(m)}">${H.overall(m)}</em>`)), `an older save's close season lists its academy, a row each, with today's Overall: ${names.join(', ')}`); }
   H.set(oc); ok(H.newYear() && H.get().pool.length >= H.HC.pool && H.get().youth.length === 0, 'and Start Year from there: the pool filled, no Under-20s until the next close season');
   // the close season with picks, saved and read back
   clock(); H.start({ nat:'WAL', cat:'men', seed:7 }); until('close'); const cs = H.get(); H.youthPick(cs.youth[0].id);

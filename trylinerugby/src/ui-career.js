@@ -441,10 +441,12 @@ function renderCareerEnd() {
   const tiles = (out.place ? careerTile(T_('Place##table'), ordinal(out.place)) : '') + careerTile(T_('Overall'), out.ovr) + careerNextTile(cr, next);
   body.innerHTML = first ? '' : `<div class="cr-tiles" style="--n:${out.place ? 3 : 2}">${tiles}</div>`;
   if (first) {                                       // his first call-up: the country is the choice, and the choice starts the window (no tiles: Called Up and the twelve fill the screen)
-    body.innerHTML += `<p class="lbl cr-pick">${T_('Pick Your Country')}</p>
-      <div class="cr-nations">${careerCallUps(cr).map(t => `<button class="team cr-club" data-n="${t.id}">${jersey(t)}<span class="tid"><span class="tname" data-fit>${esc(listName(t))}</span>${ratedStars(t)}</span></button>`).join('')}</div>`;
+    const calls = careerCallUps(cr);
+    body.innerHTML += `<p class="lbl cr-pick">${calls.length > 1 ? T_('Pick Your Country') : T_('Your Country')}</p>
+      <div class="cr-nations">${calls.map(t => `<button class="team cr-club" data-n="${t.id}">${jersey(t)}<span class="tid"><span class="tname" data-fit>${esc(listName(t))}</span>${ratedStars(t)}</span></button>`).join('')}</div>`;
     for (const b of body.querySelectorAll('[data-n]')) { storeMark(b, 'career'); b.addEventListener('click', e => { if (!careerHeld(e)) careerOn(b.dataset.n); }); }
-    act.innerHTML = '';
+    act.innerHTML = calls.length > 1 ? '' : `<button class="btn primary" id="ce-go">${T_('Play for {0}', esc(listName(calls[0])))}</button>`;   // one country is no choice: the main button takes it
+    if (calls.length === 1) { storeMark($('ce-go'), 'career'); $('ce-go').addEventListener('click', e => { if (!careerHeld(e)) careerOn(calls[0].id); }); }
     return true;   // the first call-up asks the player to pick a country
   }
   act.innerHTML = `<button class="btn primary" id="ce-go">${T_('Continue')}</button>`;
@@ -460,10 +462,20 @@ function renderCareerMove() {
   $('ce-shirt').innerHTML = careerShirt(team, cr.num, 'big');
   $('ce-eyebrow').textContent = careerEyebrow(cr);
   $('ce-title').textContent = T_('Transfer Window'); $('ce-title').classList.remove('gold');
-  $('ce-line').textContent = T_('Overall {0}', careerOverall(cr.skills));
+  $('ce-line').textContent = T_('Overall {0}', careerOverall(cr.skills)) + ' · ' + T_('Pick Your Club for Year {0}', cr.year + 1);
   const offers = (cr.offers || []).map(careerClubById).filter(Boolean);
   body.innerHTML = `<div class="cr-offers" style="--n:${offers.length + 1}">${offers.map(t => careerOfferHtml(catSide(t, cat), t.id, T_(careerLeagueName(careerListOf(t).key)))).join('')}${careerOfferHtml(team, '', T_('Stay'))}</div>`;
-  for (const b of body.querySelectorAll('[data-sign]')) b.addEventListener('click', e => { if (!careerHeld(e)) careerOpen(careerSign(b.dataset.sign)); });
+  let armed = null;                                  // the offer tapped once: a new club takes a second tap, as Start New Career does (there is no way back from it). Stay is one tap
+  for (const b of body.querySelectorAll('[data-sign]')) b.addEventListener('click', e => {
+    if (careerHeld(e)) return;
+    if (b.dataset.sign && armed !== b) {
+      if (armed) { armed.classList.remove('ask'); armed.lastElementChild.textContent = armed.dataset.lbl; }
+      armed = b; b.classList.add('ask'); b.dataset.lbl = b.lastElementChild.textContent; b.lastElementChild.textContent = T_('Tap Again to Sign'); careerFit(body); confirmArm();
+      return;
+    }
+    if (b.dataset.sign && confirmSoon()) return;
+    careerOpen(careerSign(b.dataset.sign));
+  });
   $('ce-act').innerHTML = '';
 }
 /* Start New Career wipes the career and its trophies, so it takes a second tap, as Start Fresh does. */

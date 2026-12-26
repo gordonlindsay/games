@@ -20,6 +20,9 @@ Object.assign(DILEMMA_ART, {
     + dkMate(74, 95, { pose:'point', s:1.3, skin:2, hair:3, style:'cap', shirt:DK.coach, trim:DK.chalk, mouth:'open' }) + dkMate(152, 104, { cut:1, s:1.15, f:-1, skin:4, hair:0 }),
   'talk.word':() => dkIn(62) + dkSeat(65.7, 92, 1.2) + dkMate(72, 92, { pose:'sit', f:1, s:1.2, skin:2, hair:3, style:'cap', shirt:DK.coach, trim:DK.chalk }) + dkSeat(120.7, 92, 1.2) + dkMate(128, 92, { pose:'sit', f:-1, s:1.2, skin:5, hair:0 })   // A Quiet Word: two on a bench
     + dkBubble(78, 6, 44, 24, 90) + dkTalk(90, 15) + dkHeart(160, 32, DK.spirit, 1.1),
+  'talk.flat':() => dkIn(62) + dkSeat(19.7, 92, 1.05) + dkMate(26, 92, { pose:'sit', s:1.05, skin:4, hair:0, mouth:'flat' }) + dkSeat(51.7, 92, 1.05) + dkMate(58, 92, { pose:'sit', s:1.05, skin:0, hair:5, style:'tied', mouth:'flat' })   // it did nothing, or worse: a quiet room, the coach's words gone nowhere
+    + dkSeat(97.7, 92, 1.05) + dkMate(104, 92, { pose:'sit', f:-1, s:1.05, skin:2, hair:1, mouth:'flat' }) + dkBubble(112, 8, 40, 20, 142) + [124, 132, 140].map(x => `<circle cx="${x}" cy="18" r="2" fill="${DK.ink}" stroke="none"/>`).join('')
+    + dkMate(164, 95, { pose:'stand', f:-1, s:1.25, skin:2, hair:3, style:'cap', shirt:DK.coach, trim:DK.chalk, mouth:'flat' }),
 });
 /* The talk that is up: { half, step ('ask', 'who', 'said'), scene, seed, score, me, opp, give(id, man): the reaction, pass(), done(), art, said },
    and when its step came up (each step's buttons are held a moment, careerTapEarly). */
@@ -50,6 +53,9 @@ function tkChip(said) {
   const up = said.kind === 'word' ? -!!said.spill : said.d != null ? said.d : said.out;
   return up > 0 ? ['up', T_('Morale Up')] : up < 0 ? ['down', T_('Morale Down')] : ['plain', T_('Morale Holds')];
 }
+/* The picture after it: how it landed, not what was said. A talk that lifted nobody has the quiet room ("A few claps, then quiet" stood beside everybody
+   cheering: played through, 25 Dec 2026); a quiet word keeps its two on a bench. */
+const tkPic = (said, half, col) => (col !== 'up' && said.kind !== 'word' ? 'flat' : half ? said.id : said.kind);
 function tkDraw() {
   const W = tkUp, s = $('m-talk'), hc = hcJob();
   s.style.cssText = `--kit:${HEX.test(W.me.kit) ? W.me.kit : '#888888'};--trim:${HEX.test(W.me.trim) ? W.me.trim : '#f2efe6'}`;
@@ -71,7 +77,7 @@ function tkDraw() {
     const [first, ...rest] = hcTalkLines(W.said, W.half, W.seed, W.men, W.nth), [col, chip] = tkChip(W.said);
     $('tk-q').innerHTML = careerWbr(tkSay(first));
     body.className = 'tk-said';
-    body.innerHTML = `<div class="tk-pic">${pic(W.half ? W.said.id : W.said.kind)}</div><div class="tk-out"><span class="cr-chips"><span class="cr-chip" style="--k:${CQ_COL[col]}">${chip}</span></span>${rest.map(l => `<p>${careerWbr(tkSay(l))}</p>`).join('')}</div><button class="btn primary" id="tk-go" data-back>${T_('Continue')}</button>`;
+    body.innerHTML = `<div class="tk-pic">${pic(tkPic(W.said, W.half, col))}</div><div class="tk-out"><span class="cr-chips"><span class="cr-chip" style="--k:${CQ_COL[col]}">${chip}</span></span>${rest.map(l => `<p>${careerWbr(tkSay(l))}</p>`).join('')}</div><button class="btn primary" id="tk-go" data-back>${T_('Continue')}</button>`;
   }
   const each = (sel, f) => { for (const b of body.querySelectorAll ? body.querySelectorAll(sel) : []) b.addEventListener('click', e => { if (!careerTapEarly(e, tkAt)) f(b); }); };
   each('[data-talk]', b => hcTalkTap(b.dataset.talk));

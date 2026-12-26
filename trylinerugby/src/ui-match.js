@@ -21,6 +21,7 @@ function clearBanner() { clearTimeout(bannerTimer); const el = document.getEleme
 function say(text, size, team, grade, low, who) {   // who: the named man's name under the word (Name Your Squad, src/names.js), or nothing
   if (!M || M.demo || M.headless) return;
   if (text === 'Line Break' || grade === 'Line Break') matchdayEvent('break');
+  if (text === 'On Fire' && team != null && !who) who = M.nat[team].id;   // whose, by the scorebug's own code: the word is the same yellow for both sides
   sayNote(text, size, team);                                // On Fire waits for this one if it was lit in this step (src/calls.js)
   const el = $('banner');
   const k = team != null ? bannerInk(text, team) : 'var(--flood)';   // Intercepted and Turnover lightened where the side's colour would not show on the plate (src/calls.js)
