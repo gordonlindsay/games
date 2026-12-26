@@ -119,7 +119,7 @@ const ok = (cond, msg) => { if (cond) passed++; else { failed++; console.log('FA
     'games that do not add up':['clubs', 'FAR', { ...far(), w:5 }], 'half a table line':['clubs', 'FAR', { ...far(), pts:undefined }], 'points below -50':['clubs', 'FAR', { ...far(), pts:-51 }], 'one place before the match':['clubs', 'FAR', { ...far(), oppPos:undefined }], 'rankings on a club':['clubs', 'FAR', { ...far(), rank:5, oppRank:6 }], 'a league on a nation':['men', 'ENG', { ...eng(), league:'Six Nations', pos:1, of:6 }],
     'a boost of 3':['clubs', 'FAR', { ...far(), boost:3 }], 'a boost the reason does not give':['clubs', 'FAR', { ...far(), boost:2 }], 'a big win given the old +2':['men', 'ENG', { ...eng(), boost:2 }], 'a higher win given the old +2':['clubs', 'FAR', { ...far(), why:'higher', oppPos:4, boost:2 }], 'a big win given +1.5 as a string':['men', 'ENG', { ...eng(), boost:'1.5' }], 'an unknown reason':['clubs', 'FAR', { ...far(), why:'great' }], 'a reason off the prototype':['clubs', 'FAR', { ...far(), why:'toString' }], 'a loss boosted':['clubs', 'WIM', { ...f().clubs.WIM, boost:1, why:'win' }],
     'a big win by 4':['clubs', 'FAR', { ...far(), why:'big', boost:1.5 }], 'higher placed by 15':['men', 'ENG', { ...eng(), why:'higher' }], 'a draw boosted':['clubs', 'NTH', { ...f().clubs.NTH, boost:1, why:'win' }], 'a walkover boosted':['clubs', 'FAR', { ...far(), wo:true }], 'a walkover flag that is not true':['clubs', 'FAR', { ...far(), wo:1 }],
-    'from on the match day':['clubs', 'FAR', { ...far(), from:'2026-11-14' }], 'until past seven days':['clubs', 'FAR', { ...far(), until:'2026-11-22', next:undefined }], 'until before from':['clubs', 'FAR', { ...far(), until:'2026-11-14' }], 'until on the next fixture':['clubs', 'FAR', { ...far(), until:'2026-11-21', next:'2026-11-21' }], 'next before the match':['clubs', 'FAR', { ...far(), next:'2026-11-13' }], 'no until':['clubs', 'FAR', { ...far(), until:undefined }],
+    'from on the match day':['clubs', 'FAR', { ...far(), from:'2026-11-14' }], 'until past seven days':['clubs', 'FAR', { ...far(), until:'2026-11-22', next:undefined }], 'until before from':['clubs', 'FAR', { ...far(), until:'2026-11-14' }], 'until on the next fixture':['clubs', 'FAR', { ...far(), until:'2026-11-21', next:'2026-11-21' }], 'next before the match':['clubs', 'FAR', { ...far(), next:'2026-11-13' }], 'a league read before the match':['clubs', 'FAR', { ...far(), read:'2026-11-13' }], 'a league read after the file was made':['clubs', 'FAR', { ...far(), read:'2026-11-16' }], 'a league read on no real day':['clubs', 'FAR', { ...far(), read:'2026-11-31' }], 'a nation\'s league read':['men', 'ENG', { ...eng(), read:'2026-11-15' }], 'no until':['clubs', 'FAR', { ...far(), until:undefined }],
     'a win by 15 given +1':['clubs', 'FAR', { ...far(), f:49 }], 'higher over a side placed lower':['clubs', 'FAR', { ...far(), why:'higher', boost:1.5 }], 'higher with no places':['clubs', 'FAR', (e => { delete e.prePos; delete e.oppPos; return { ...e, why:'higher', boost:1.5 }; })(far())],
     'a win over a side placed higher given +1':['clubs', 'FAR', { ...far(), oppPos:4 }], 'two clubs on one place before the match':['clubs', 'FAR', { ...far(), oppPos:far().prePos }], 'two nations on one ranking':['men', 'ENG', { ...eng(), oppRank:eng().rank }], 'a Test win over a higher ranking given +1':['women', 'ENG', { ...f().women.ENG, why:'win', boost:1 }],
     'a draw\'s window over the next fixture':['clubs', 'NTH', { ...f().clubs.NTH, next:'2026-11-03' }], 'a draw\'s until before from':['clubs', 'NTH', { ...f().clubs.NTH, until:'2026-10-31' }],
@@ -175,7 +175,18 @@ const ok = (cond, msg) => { if (cond) passed++; else { failed++; console.log('FA
   for (const [day, want] of [['2026-11-14', 0], ['2026-11-15', 1], ['2026-11-17', 1], ['2026-11-20', 1], ['2026-11-21', 0], ['2026-11-22', 0]]) { R.set(FILE(), day); ok(R.delta(FAR()) === want, `Farnham's +1 on ${day}: ${want} (${R.delta(FAR())})`); }
   // how long the result line stays: until its next game (21 Nov) is a week gone with nothing newer in (26 Dec 2026, the owner: "not accurate nor current"); 30 days where no next game is known
   R.set(FILE(), '2026-11-28'); ok(!!R.news(FAR(), 'men'), 'the result line stays until a week after the next game, for its result to come in (28 Nov)'); R.set(FILE(), '2026-11-29'); ok(R.news(FAR(), 'men') === null, 'and is gone the day after, with nothing newer in: an old place never shows as this week\'s');
-  { const lone = () => { const f = FILE(); delete f.clubs.FAR.next; return f; }; R.set(lone(), '2026-12-14'); ok(!!R.news(FAR(), 'men'), 'no next game known: it stays 30 days after the match (14 Dec)'); R.set(lone(), '2026-12-15'); ok(R.news(FAR(), 'men') === null, 'and is gone on the 31st day: the box as it was'); }
+  { // the place, the result and the league each go by their own age (26 Dec 2026). The file was made on 15 November; each case: the entry, then the last day its place and its result show
+    const last = (o, f) => { let d = '2026-11-15', out = ''; for (let i = 0; i < 70; i++, d = R.add(d, 1)) { const v = FILE(); v.clubs.FAR = { ...v.clubs.FAR, ...o }; for (const k of Object.keys(o)) if (o[k] == null) delete v.clubs.FAR[k]; v.generated = o.read && o.read > '2026-11-15' ? o.read + 'T22:00:00Z' : v.generated; if (o.read && d < o.read) continue; R.set(v, d); if (f()) out = d; } return out; };
+    const place = o => last(o, () => R.place(FAR())), news = o => last(o, () => R.news(FAR(), 'men'));
+    ok(place({}) === '2026-11-28' && news({}) === '2026-11-28', `a next game to come (21 Nov): both until a week after it (${place({})}, ${news({})})`);
+    ok(place({ next:null }) === '2026-11-25' && news({ next:null }) === '2026-11-25', `no next game known, as on a Wikipedia page: both ten days from the day the file was made (${place({ next:null })}, ${news({ next:null })})`);
+    ok(place({ read:'2026-11-22' }) === '2026-12-02' && news({ read:'2026-11-22' }) === '2026-11-28', `its league read on 22 Nov, with nothing found for the 21st: the place is right and stays ten days from then, the result goes a week after the game it missed (${place({ read:'2026-11-22' })}, ${news({ read:'2026-11-22' })})`);
+    ok(place({ next:'2027-01-09' }) === '2026-12-15' && news({ next:'2027-01-09' }) === '2026-12-14', `a next game weeks away: the place 30 days from the day it was read at the most, the result 30 from the match (${place({ next:'2027-01-09' })}, ${news({ next:'2027-01-09' })})`);
+    ok(place({ league:null, pos:null, of:null, p:null, w:null, d:null, l:null, pts:null }) === '' && news({ league:null, pos:null, of:null, p:null, w:null, d:null, l:null, pts:null }) === '2026-11-28', 'no league line in the file: no place, the result as ever');
+    const eng = FILE(); delete eng.men.ENG.next; R.set(eng, R.add(eng.men.ENG.date, 30)); const on = !!R.news(nat('ENG'), 'men'); R.set(eng, R.add(eng.men.ENG.date, 31)); ok(on && R.news(nat('ENG'), 'men') === null, 'a nation with no Test to come: 30 days after its last, however old the file');
+    const moved = FILE(); moved.clubs.FAR.league = 'Regional 2 Thames'; R.set(FILE(), '2027-02-01'); const stayed = [R.league(FAR()), R.moved(FAR())]; R.set(moved, '2027-06-30'); const went = [R.league(FAR()), R.moved(FAR()), R.place(FAR())]; R.set(moved, '2027-07-01');
+    ok(json([stayed, went, R.league(FAR())]) === '[["Regional 1 South Central",false],["Regional 2 Thames",true,null],""]', `the league a club is in stands all season, to the end of June, its place long gone (${json([stayed, went, R.league(FAR())])})`);
+    const top = FILE(); top.clubs.NOT = { ...top.clubs.FAR, league:'Championship' }; R.set(top, '2026-11-17'); ok(!R.moved(by('NOT')) && R.place(by('NOT')), 'the pages\' Championship is the game\'s English Championship: nobody has moved'); }
   ok(R.day('2026-11-14') === 'Sat 14 Nov' && R.day('2026-11-20') === 'Fri 20 Nov', 'dates read Sat 14 Nov');
   R.set(null);
 }
@@ -284,9 +295,16 @@ const ok = (cond, msg) => { if (cond) passed++; else { failed++; console.log('FA
   const lost = FILE(); lost.clubs.FAR = { ...lost.clubs.WIM, oppName:'Tunbridge Wells & Juddians', opp:null }; R.set(lost, '2026-11-17'); D.goHome();
   ok(/<span class="rr-out l">Lost<\/span> 17-24 <span class="rr-v">v<\/span> Tunbridge Wells &amp; Juddians/.test($('my-real').innerHTML) && /gap form down">Form −1</.test($('my-real').innerHTML) && /Form minus 1/.test($('my-real').innerHTML), 'a loss: Lost in coral, a name not in the game as the file has it, escaped, and Form −1 with a real minus sign, read as minus 1');
   S.myClub = 'BRC'; R.set(FILE(), '2026-11-17'); D.goHome(); ok($('my-real').hidden && /Last Season/.test($('my-league').innerHTML), 'a club with no entry: the box as it was'); S.myClub = 'FAR';
+  { // a place that is right with a result that is not: the place, no result, your own last game in its band, and Your Games over your own; then neither
+    const read = FILE(); read.generated = '2026-11-29T22:17:00Z'; read.clubs.FAR = { ...read.clubs.FAR, read:'2026-11-29', pos:3, p:9, w:6, l:3, pts:24 }; const F = T.home.form, keep = F.get(); F.set([{ k:F.key(FAR()), w:1, d:0, l:2, last:'WLL', sc:[12, 24], vs:'Wimbledon' }]);
+    R.set(read, '2026-11-30'); D.goHome(); ok($('my-real').hidden && !$('my-sub').hidden && $('my-box').classList.contains('real') && />3rd<span class="pts"> · 24 Pts</.test($('my-league').innerHTML) && !$('my-last').hidden && /12-24/.test($('my-last').innerHTML), `the league line of a club whose last result is missing: 3rd · 24 Pts, no result, your own Last Game, and Your Games over your own (${$('my-league').innerHTML})`);
+    R.set(read, '2026-12-10'); D.goHome(); ok($('my-real').hidden && $('my-sub').hidden && !$('my-box').classList.contains('real') && /7th Last Season/.test($('my-league').innerHTML), 'eleven days on, with no newer file: last season\'s place, the box as it was');
+    read.clubs.FAR.league = 'Regional 2 Thames'; R.set(read, '2026-12-10'); D.goHome(); ok($('my-league').innerHTML === '<span>Regional 2 Thames</span>' && $('ts-league').textContent === 'Regional 2 Thames', `and for a club in another league now, that league alone: last season's place was in the other (${$('my-league').innerHTML})`);
+    F.set(keep); }
   // the cards
   R.set(null); S.pick = [{ id:'FAR', cat:'men', g:null }, { id:'WIM', cat:'men', g:null }]; D.openTeams('quick');
   const before = [$('t-side0').innerHTML, $('t-side1').innerHTML];
+  { const away = FILE(); away.clubs.FAR.league = 'Regional 2 Thames'; R.set(away, '2027-03-01'); D.openTeams('quick'); ok(/Regional 2 Thames/.test($('t-side0').innerHTML) && !/Form/.test($('t-side0').innerHTML), 'the picker\'s card has the league it is in this season, months after its last result in the file'); }
   R.set(FILE(), '2026-11-17'); D.openTeams('quick');
   const [c0, c1] = [$('t-side0').innerHTML, $('t-side1').innerHTML];
   ok(/Farnham/.test(c0) && /<span class="gap mine">My Team<\/span><span class="gap form up"><span aria-hidden="true">Form \+1<\/span><span class="sr">Form plus 1<\/span><\/span>/.test(c0), 'Farnham\'s card: My Team, then Form +1, read as Form plus 1');
@@ -535,10 +553,12 @@ async function browserChecks() {
           R.RESULTS.late = 36500;                       // every club's line, a week or a month behind its next game: this is whether each fits, not whether it is due (section 2 has that)
           R.set(real, day);
           const ids = Object.keys(real.clubs).filter(id => X.ALL_TEAMS.some(t => t.id === id && !X.isNation(t)));
-          let one = id => {
+          let one = (id, placeOnly) => {
+            const t = X.ALL_TEAMS.find(x => x.id === id);
+            if (placeOnly) T.home.form.set([{ k:T.home.form.key(t), w:12, d:3, l:10, last:'WLLDW', sc:[112, 104], vs:'United Services, Portsmouth' }]);   // your own last game, the longest line it can be
             st.myClub = id; T.debug.goHome(); T.home.fit();
-            const e = R.news(X.ALL_TEAMS.find(t => t.id === id), 'men');
-            if (!e || !vis($('my-real'))) return null;
+            const e = placeOnly ? R.place(t) : R.news(t, 'men');
+            if (!e || vis($('my-real')) === !!placeOnly || (placeOnly && (R.news(t, 'men') || !vis($('my-last'))))) return null;
             const b = $('my-box'), bb = box(b), lg = $('my-league'), first = lg.firstElementChild, last = lg.lastElementChild, sc = document.scrollingElement, why = [];
             if (!vis($('my-sub'))) why.push('no Your Games');
             if (!vis(last) || !/^\d+(st|nd|rd|th)( · -?\d+ Pts)?$/.test(last.innerText.trim())) why.push('no place line');
@@ -550,15 +570,19 @@ async function browserChecks() {
             if ([...b.children].filter(vis).filter(x => !x.classList.contains('my-marks')).some(x => { const r = box(x); return r.top < bb.top - 0.5 || r.bottom > bb.bottom + 0.5 || r.left < bb.left - 0.5 || r.right > bb.right + 0.5; })) why.push('outside the box');
             return { fit:b.dataset.fit || '0', why };
           };
-          const pass = name => {
+          const pass = (name, placeOnly) => {
             const r = { shown:0, bad:[], fits:{} };
-            for (const id of ids) { const x = one(id); if (!x) continue; r.shown++; r.fits[x.fit] = (r.fits[x.fit] || 0) + 1; if (x.why.length) r.bad.push(id + ' (' + x.why.join(', ') + ', level ' + x.fit + ')'); }
+            for (const id of ids) { const x = one(id, placeOnly); if (!x) continue; r.shown++; r.fits[x.fit] = (r.fits[x.fit] || 0) + 1; if (x.why.length) r.bad.push(id + ' (' + x.why.join(', ') + ', level ' + x.fit + ')'); }
             out[name] = r;
           };
           pass('plain');
+          { // a league place that is right with a result that is not (26 Dec 2026): your own last game in the result's band
+            const shift = n => new Date(Date.parse(day + 'T12:00:00Z') + n*864e5).toISOString().slice(0, 10), mute = JSON.parse(JSON.stringify(real)), keep = T.home.form.get();
+            for (const e of Object.values(mute.clubs)) { Object.assign(e, { date:shift(-40), from:shift(-39), until:shift(-34), read:day }); delete e.next; }
+            R.set(mute, day); pass('a place and no result', true); T.home.form.set(keep); R.set(real, day); }
           X.newChamp(X.NATIONS[0], X.NATIONS.slice(1)); const ch = X.champ(); for (let i = 0; i < 5; i++) { ch.results.push(ch.fixtures[i].map(p => ({ h:p[0], a:p[1], hs:20, as:10, ht:3, at:1 }))); ch.round++; } X.setChamp(ch); X.save(); X.load(); X.setChamp(null);
           T.debug.goHome(); out.cabinet = !$('b-cabinet').hidden && !$('home-side').contains($('b-cabinet'));
-          const one0 = one; one = id => { for (const t of ['app-tools', 'b-install', 'offline-update']) $(t).hidden = false; return one0(id); };
+          const one0 = one; one = (id, placeOnly) => { for (const t of ['app-tools', 'b-install', 'offline-update']) $(t).hidden = false; return one0(id, placeOnly); };
           pass('with Install and Updating');
           for (const t of ['app-tools', 'b-install', 'offline-update']) $(t).hidden = true;
           out.clubs = ids.length;
@@ -567,9 +591,9 @@ async function browserChecks() {
         ok(!errors.length, `${kind} census: no page error (${errors[0] || ''})`);
         ok(c.cabinet, `${kind} census: a Trophy Cabinet won, its row on the Team tab, never in the box's column (1.10)`);
         console.log(`${kind} census: ${c.plain.shown} clubs, fit levels plain ${json(c.plain.fits)}, with Install and Updating ${json(c['with Install and Updating'].fits)}`);
-        for (const name of ['plain', 'with Install and Updating']) {
+        for (const name of ['plain', 'a place and no result', 'with Install and Updating']) {
           const r = c[name];
-          ok(r.shown >= 300 && !r.bad.length, `${kind} census, ${name}: all ${r.shown} clubs whose real result shows (of ${c.clubs}) keep Your Games and the place line, the league whole and never joined, no page scroll, everything inside the box (fit levels ${json(r.fits)}${r.bad.length ? '; ' + r.bad.length + ' not: ' + r.bad.slice(0, 6).join('; ') : ''})`);
+          ok(r.shown >= 300 && !r.bad.length, `${kind} census, ${name}: all ${r.shown} clubs with one to show (of ${c.clubs}) keep Your Games and the place line, the league whole and never joined, no page scroll, everything inside the box (fit levels ${json(r.fits)}${r.bad.length ? '; ' + r.bad.length + ' not: ' + r.bad.slice(0, 6).join('; ') : ''})`);
         }
         await ctx.close();
       }
