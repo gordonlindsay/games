@@ -65,7 +65,7 @@ function hqPanel(hc) {
 }
 function hqFit() {                                      // what a card has room for goes by its size: four or five deep at a shirt, or a small phone
   const s = $('s-coach-squad'), c = hqCards()[0]; if (s.hidden || !c) return;
-  $('hq-cols').classList.toggle('short', c.clientHeight < 66); $('hq-cols').classList.toggle('slim', c.clientWidth < 84);
+  const L = $('hq-cols').classList, h = c.clientHeight, w = c.clientWidth; L.toggle('short', h < 66); L.toggle('flat', h < 56); L.toggle('slim', w < 96); L.toggle('tiny', w < 80);
   careerFit(s); hzFitAll(s);
 }
 if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => { if (hkSquadMode === 'view') hqFit(); });

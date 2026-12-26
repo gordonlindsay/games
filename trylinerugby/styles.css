@@ -1268,8 +1268,17 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
 .slim .hq-hi,.slim .hq-lo{left:5px;right:5px}
 .slim .hq-hi .hk-pot{padding-inline:1px;font-size:9px}
 .slim .hq-hi .hk-pot i:not(.on){display:none}
-.slim .hq-hi .hk-pot + .hq-rt .hk-form{display:none}   /* a small phone: the stars or the arrow; both are on the panel */
 .slim .hq-rt{padding-inline:3px;font-size:16px}
+.tiny .hq-hi .hk-pot + .hq-rt .hk-form{display:none}   /* a small phone: the stars or the arrow; both are on the panel */
+.flat .hq-hi{top:auto;bottom:3px}   /* four deep on a small phone, five on any: the name over the line and the rating, the stars left to the panel */
+.flat .hq-hi .hk-pot{display:none}
+.flat .hq-rt{padding:0;background:none;font-size:15px}
+.flat .hq-rt .hk-form{display:none}
+.flat .hq-lo{top:5px;align-content:space-between}
+.flat .hq-ln{max-width:calc(100% - 19px);letter-spacing:-.02em}
+.flat.tiny :is(.hq-hi,.hq-lo){left:4px;right:3px}
+.flat.tiny .hq-ln{letter-spacing:-.045em}
+.flat .hq-card::after{background:#07110da8}
 .hq-card.amber{border-color:var(--gold)}
 .hq-card.moody{border-color:var(--alert)}
 .hq-card.sel{border-color:var(--flood);box-shadow:0 0 0 1.5px var(--flood)}
@@ -1329,6 +1338,12 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
   .hq-feel b{font-size:16px}
 }
 @media (orientation:landscape) and (max-height:330px){
+  .hq-side{gap:5px;padding-block:7px}
+  .hq-side .hq-deal{row-gap:3px}
+  .hq-top .sq-face{width:54px;height:54px}
+  .hq-side:has(.mk-pair) .hq-why{display:none}   /* what letting them go would end has the room of why they feel as they do */
+  .hq-side.hq-asks{gap:3px}
+  .hq-asks .hq-top .sq-face{width:50px;height:50px}
   .hq-deal:has(.dl-years) .mk-left:not(.dl-no,.mk-pair){display:none}   /* who stays, its four choices and Full Profile: the choice pressed says the rest */
 }
 @media (orientation:portrait){
