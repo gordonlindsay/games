@@ -401,6 +401,7 @@ function navMove(seat, dx, dy) {                           // the nearest candid
   if (layer.id === 'm-filter' && typeof pickFilterNav === 'function') { const to = pickFilterNav(focusEl, dx, dy); if (to !== undefined) { if (to) setFocus(to); return to; } }   // the team screen's Filter: its rows and columns, the field passed over (src/ui-menus.js)
   if (layer.id === 's-coach-watch' && typeof hwNav === 'function') { const to = hwNav(focusEl, dx, dy); if (to) return to; }   // Watch's Decisions slider (src/ui-coach-watch.js)
   if (layer.id === 's-coach-sheet' && typeof hzNav === 'function' && focusEl.closest && !focusEl.closest('[hidden]')) { const to = hzNav(focusEl, dx, dy, cands); if (to) { setFocus(to); return to; } }   // the match-day sheet: the pitch, and the panel's list beside it (src/ui-coach.js)
+  if (layer.id === 's-coach-squad' && typeof hqNav === 'function') { const to = hqNav(focusEl, dx, dy, cands); if (to) { setFocus(to); return to; } }   // the squad's panel (src/ui-squad.js)
   if (layer.id === 's-club-works' && typeof wkNav === 'function') { const to = wkNav(focusEl, dx, dy, cands); if (to) { setFocus(to); return to; } }   // staff and the ground, the same way (src/ui-club-works.js)
   if ((layer.id === 's-club' || layer.id === 's-coach-close') && typeof clubDeskNav === 'function') { const to = clubDeskNav(focusEl, dx, dy, cands); if (to) { setFocus(to); return to; } }   // the club's tiles (src/ui-club.js)
   if (layer.id === 's-club-sponsors' && typeof spNav === 'function') { const to = spNav(focusEl, dx, dy, cands); if (to) { setFocus(to); return to; } }   // the sponsors, the same way (src/ui-club-sponsors.js)
@@ -445,6 +446,7 @@ function navBack(seat, key) {                             // key: Escape from th
   if (!navOwner(seat) && !(layer && layer.id === 'm-filter')) return false;   // the team screen's Filter: either seat's B closes it, though only its side's seat drives it (src/ui-menus.js)
   if (!layer) return false;
   if (layer.id === 's-teams' && typeof pickBack === 'function' && pickBack(seat)) return true;   // 2 Players: B frees the seat's own side first
+  if (layer.id === 's-coach-squad' && typeof hqShut === 'function' && hqShut()) return true;   // the squad: a player's panel first (src/ui-squad.js)
   if (layer.id === 's-coach-sheet' && typeof hzCancel === 'function' && hzCancel()) return true;   // Head Coach's match-day sheet: B puts down what is picked up first (src/ui-coach.js)
   for (const el of layer.querySelectorAll('[data-back]')) if (!el.hidden && !(el.closest && el.closest('[hidden]'))) { if (el.click) { if (key) el.click(); else navClick(el); } return true; }
   return false;

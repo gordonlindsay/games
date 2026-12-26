@@ -37,8 +37,8 @@ jobs:
           - { name: 'browser: transfers', suites: 'club-market club-seen' }
           - { name: 'browser: ground and sponsors', suites: 'club-works club-sponsors club-tickets club-ask' }
           - { name: 'browser: both jobs', suites: 'club-call club-pairs club-mood left-card' }
-          - { name: 'browser: club money', suites: 'club-money club-season club-deals club-history' }
-          - { name: 'browser: team sheet', suites: 'coach-sheet coach-talks' }
+          - { name: 'browser: club money', suites: 'club-money club-season club-deals club-history squad' }
+          - { name: 'browser: team sheet', suites: 'coach-sheet coach-talks coach-scout' }
           - { name: 'browser: watch', suites: 'coach-watch coach-calls coach-youth skip-time play-tactics' }
           - { name: 'browser: coach and career', suites: 'coach career career-season' }
           - { name: 'browser: home (1)', suites: 'home:1/2 players' }

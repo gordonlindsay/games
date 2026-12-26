@@ -83,6 +83,7 @@ const SEEDS = {
   clubHistory:`${CLUB_SUMMER} C.histOpen()`,
   clubMarket:`${CLUB_SUMMER} C.marketOpen()`,
   clubDeals:`${CLUB_SUMMER} C.dealsOpen('all'); C.dealsPick(j.pool.find(m => m.c === 1 || m.c === 2).id)`,   // contracts, a player picked: Release and the rest beside them (25 Dec 2026)
+  clubSquad:`${CLUB_SUMMER} C.newSeason(); H.squadOpen('view'); H.squadCard(j.pool.find(m => m.pos === 2).id)`,   // a player's panel over the squad, with their contract (26 Dec 2026)
   clubSkip:`${CLUB_SUMMER} C.newSeason(); C.hubOpen(); H.skipOpen()`,   // Skip Ahead's two choices (25 Dec 2026)
   clubAsk:`${CLUB_SUMMER} C.newSeason(); H.sim(); H.sim(); j.funds = 9000; j.ask = { y:j.year, used:[], at:-1, now:{ r:H.ahead(j).round, id:'dinner', who:null, young:null } }; C.hubOpen()`,   // a club dilemma (24 Dec 2026)
   clubWorks:`${CLUB_SUMMER} C.worksOpen()`,           // staff and the ground (Club 6, 24 Dec 2026)
@@ -107,9 +108,9 @@ const LOG = () => {
   addEventListener('click', () => { if (window.__seen === 0) { window.__seen = Infinity; requestAnimationFrame(() => setTimeout(() => { window.__seen = performance.now(); }, 0)); } });   // when what the first tap brought was drawn: a slow screen's hold counts from then
 };
 const FP = `(() => { if (!window.__tryline || window.__tapsMark !== 1) return 'reloaded'; const T = window.__tryline, scr = [...document.querySelectorAll('.screen')].find(s => !s.hidden), mods = [...document.querySelectorAll('.modal')].filter(m => !m.hidden).map(m => m.id);
-  const step = scr && scr.id === 's-home' ? (T.home.step() || 'modes') + (T.home.step() === 'settings' ? ':' + T.home.tab() : T.home.step() === 'match' && !document.getElementById('b-gcont').hidden ? ':saved' : '') : scr && scr.id === 's-career' && !document.getElementById('cr-ask').hidden ? 'card' : scr && scr.id === 's-coach' ? T.coach.get().stage : scr && scr.id === 's-coach-close' && T.club.mode ? 'club' : scr && scr.id === 's-coach-close' && T.coach.get().pool.length >= T.coach.HC.max ? 'full' : scr && scr.id === 's-coach-squad' ? (document.getElementById('hq-go').hidden ? 'view' : 'pick') : scr && scr.id === 's-setup' && T.profile.run() ? 'step' + T.profile.run().step : '';   // the card over the hub; Head Coach's hub at each stage (Pick Squad, then Pick Team), its close season with the squad full (the swap's Make Room), its squad to pick or to look at; the setup's step
+  const step = scr && scr.id === 's-home' ? (T.home.step() || 'modes') + (T.home.step() === 'settings' ? ':' + T.home.tab() : T.home.step() === 'match' && !document.getElementById('b-gcont').hidden ? ':saved' : '') : scr && scr.id === 's-career' && !document.getElementById('cr-ask').hidden ? 'card' : scr && scr.id === 's-coach' ? T.coach.get().stage : scr && scr.id === 's-coach-close' && T.club.mode ? 'club' : scr && scr.id === 's-coach-close' && T.coach.get().pool.length >= T.coach.HC.max ? 'full' : scr && scr.id === 's-coach-squad' ? (!document.getElementById('hq-side').hidden ? 'view:man' : document.getElementById('hq-go').hidden ? 'view' : 'pick') : scr && scr.id === 's-setup' && T.profile.run() ? 'step' + T.profile.run().step : '';   // the card over the hub; Head Coach's hub at each stage (Pick Squad, then Pick Team), its close season with the squad full (the swap's Make Room), its squad to pick or to look at; the setup's step
   return [scr ? scr.id : '-', step, mods.join('+'), T.M && !T.M.demo ? 'match' : ''].join('|'); })()`;
-const VIS = `const vis = e => !e.hidden && !e.closest('[hidden]') && !e.disabled && e.getBoundingClientRect().width > 0 && getComputedStyle(e).visibility !== 'hidden';
+const VIS = `const vis = e => !e.hidden && !e.closest('[hidden], [inert]') && !e.disabled && e.getBoundingClientRect().width > 0 && getComputedStyle(e).visibility !== 'hidden';
   const CTRL = 'button, a[href], [role=button], [role=tab], summary, label, input[type=checkbox], input[type=radio], [data-id], [data-o], [data-v]';
   const layerOf = () => window.__tryline.debug.navLayer() || [...document.querySelectorAll('.screen')].find(s => !s.hidden);`;
 const CANDS = `(() => { ${VIS} const layer = layerOf(); if (!layer) return [];
@@ -200,7 +201,7 @@ try {
   ok(!lost.length, `every screen reached could be mapped (${lost.length} lost: ${lost.slice(0, 3).join('; ')})`);
   for (const want of ['s-coach|squad||  #hk-play', 's-coach|tests||  #hk-play', 's-coach-new|||  #hk-go', 's-coach|squad||  #hk-squad', 's-coach-squad|pick||  #hq-go', 's-career|||  #cr-player', 's-seven|||  #seven-back'])
     ok(map.some(t => `${t.from}  ${t.sel}` === want), `the map has ${want.replace(/\|+/, ' ').replace(/\|/g, '')}, one the playtest found`);
-  ok(map.some(t => t.from === 's-coach-squad|view||' && t.to.startsWith('s-coach-player')), 'the map has Head Coach\'s Squad opening a man\'s page, one the playtest found');
+  ok(map.some(t => t.from === 's-coach-squad|view||' && t.to === 's-coach-squad|view:man||') && map.some(t => t.from === 's-coach-squad|view:man||' && t.to.startsWith('s-coach-player')), 'the map has Head Coach\'s Squad opening a player\'s panel, and that their page, one the playtest found');
   { const on = name => map.some(t => t.from === 's-setup|step0||' && t.name === name); ok(on('New Zealand') && !on('Argentina'), 'each screen is opened on a clean tab: in the setup New Zealand goes straight on, and Argentina loads the page again in Spanish'); }
   // a long list of like buttons (the Filter's clubs, the training games) tested by its first, a middle and its last
   const groups = new Map();
