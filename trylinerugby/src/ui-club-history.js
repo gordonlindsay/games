@@ -11,7 +11,8 @@ const hlScore = (a, b) => a + '\u2013' + b;
 const hlRow = (label, what, more = '') => `<li><span data-fit>${label}</span><b data-fit>${what}${more ? ` <small>${more}</small>` : ''}</b></li>`;
 const HL_NONE = '\u2013';
 
-function clubHistOpen() { hlView = 'rec'; hlAt = performance.now(); renderClubHist(); careerShow('s-club-history'); }
+let hlHub = false;                                     // opened from the Club page itself, so Back is there; else the board's page
+function clubHistOpen(hub = false) { hlHub = hub === true; hlView = 'rec'; hlAt = performance.now(); renderClubHist(); careerShow('s-club-history'); }
 function clubHistTab(view) { if (view === hlView) return; hlView = view; renderClubHist(); careerFit($('s-club-history')); }
 function renderClubHist() {
   const job = clubJob;
@@ -71,7 +72,7 @@ function renderClubPaper() {
 function clubPaperGo() { if (!clubJob) return; clubHistRead(clubJob); save(); clubHubOpen(true); }
 
 clubTap('ci-history', () => ciAt, () => clubHistOpen());
-clubTap('hl-back', () => hlAt, () => clubInfoOpen());
+clubTap('hl-back', () => hlAt, () => (hlHub ? clubHubOpen() : clubInfoOpen()));
 clubTap('hl-rec', () => hlAt, () => clubHistTab('rec'));
 clubTap('hl-hall', () => hlAt, () => clubHistTab('hall'));
 clubTap('cp-go', () => cpAt, () => clubPaperGo());

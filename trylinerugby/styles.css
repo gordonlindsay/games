@@ -3436,11 +3436,6 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
 .cn-own{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:12px}
 .cn-ownl,.cn-ownr{display:flex;flex-direction:column;gap:8px;min-width:0}
 .cn-jersey .jersey{width:56px;height:56px}
-.row2.cb-row4{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}   /* four tiles, each an equal share */
-.cb-row4 .btn{padding-inline:6px;line-height:1.1}
-@media (max-width:740px){ .cb-row4 .btn{padding-inline:2px;font-size:13px} }   /* Knockouts, on the nation's turn */
-.cb-board{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:6px}
-.cb-board > :only-child{grid-column:1 / -1}
 .cb-mood.watching b{color:var(--gold)}
 .cb-mood.warning{background:color-mix(in srgb,var(--alert) 18%,var(--panel-hi))}
 .cb-mood.warning b{color:var(--alert)}
@@ -3463,9 +3458,7 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
 .ci-rule.warn{color:var(--alert)}
 @media (orientation:landscape) and (max-height:560px){
   .btn.mg-job{min-height:80px}
-  #s-club .cb-board:has(> :nth-child(2)){grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}   /* the longest target (Mantener la categoría) on one line */
   .team.cn-club{min-height:72px;padding:6px}
-  #s-club .cr-card{gap:8px}
   .cb-tbl{max-height:calc(7 * 30px + 34px)}
   .ci-hist{max-height:calc(6 * 24px)}
   .ci-lists > :nth-child(2) .ci-hist{max-height:max(144px,calc(100dvh - 140px))}   /* Seasons has its column to itself: the room there is, or the fifth season's place was cut off with half the page empty */
@@ -3500,17 +3493,6 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
 .cc-nat .jersey{width:26px;height:26px}
 .cc-nat .tname{font:800 13px/1.1 var(--body);text-transform:none;letter-spacing:0;white-space:nowrap;overflow-wrap:normal;min-width:0}
 .cc-nat[aria-pressed="true"]{border-color:var(--flood);box-shadow:inset 0 0 0 1.5px var(--flood)}
-.cb-two{display:flex;flex-direction:column;gap:8px}
-.cb-job{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;padding:8px 10px;border:1.5px solid var(--rule);border-radius:8px;background:var(--panel-hi);color:inherit;text-align:left;font:inherit;cursor:pointer;min-width:0}
-.cb-job .jersey{width:44px;height:44px}
-.cb-jt{display:flex;flex-direction:column;gap:2px;min-width:0}
-.cb-jt b{font:900 18px/1.05 var(--display);text-transform:uppercase;white-space:nowrap;overflow-wrap:normal}
-.cb-js{color:var(--chalk-dim);font:700 12px/1.2 var(--body)}
-.cb-jn{color:var(--flood);font:700 13px/1.2 var(--body)}
-#s-club.cb-both .cr-card{padding:8px}
-.cb-uw{min-height:44px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 8px;border:1px solid var(--rule);border-radius:6px;background:var(--panel-hi);color:inherit;font:inherit;cursor:pointer;min-width:0}
-.cb-uw .lbl{white-space:nowrap}
-.cb-uw b{font:800 15px/1 var(--display);white-space:nowrap;overflow-wrap:normal;min-width:0}
 .cb-bar{height:8px;border-radius:4px;background:var(--panel);overflow:hidden;min-width:40px}
 .cb-bar i{display:block;height:100%;background:var(--gold)}
 .hr-week{color:var(--chalk-dim)}
@@ -3519,9 +3501,6 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
 .hy-nat .hy-none{margin:0}
 .hy-nat .btn{min-width:128px}
 @media (orientation:landscape) and (max-height:380px){
-  .cb-job{padding:5px 8px;gap:8px}
-  .cb-job .jersey{width:36px;height:36px}
-  .cb-jt b{font-size:16px}
   .cc-card{gap:8px;padding:10px 12px}
   .cc-shirt .jersey{width:64px;height:64px}
   .team.cc-nat{min-height:34px;padding:3px 5px}
@@ -3530,9 +3509,7 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
 }
 @media (orientation:landscape) and (max-height:340px) and (max-width:600px){ #cc-take{font-size:22px;padding-inline:8px} }   /* 568x320: Take Both Jobs on two lines, not three, in Spanish and Italian, with what Not Yet does over it */
 /* ===== Club 4 (src/club-money.js, src/ui-club.js): the club's money ===== */
-/* What the club runs, a tile each under the target and the mood (or under the club's card with both jobs, or across the close season): its word over
-   how it stands, and the arrow on the right. Five of them leave the last a row to itself. */
-#cb-line{text-wrap:wrap}   /* balanced, it broke between Lost and 2 with a round off after it */
+/* What the club runs, a tile each across the close season: its word over how it stands, and the arrow on the right. The Club page has them larger (.cb-tiles). */
 .cb-desk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .cb-desk > :last-child:nth-child(odd){grid-column:1 / -1}
 .hk-target.cb-tile{display:grid;grid-template-columns:auto auto minmax(9px,1fr);align-content:center;gap:1px 6px;width:100%;min-height:46px;padding:4px 10px;font:inherit;color:inherit;text-align:left;cursor:pointer;border:1px solid var(--rule)}
@@ -3543,60 +3520,19 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
 @media (orientation:landscape) and (max-height:380px){ .hk-target.cb-tile.cb-long b{font-size:12px;line-height:1} }
 .cb-tile .cb-moved{grid-row:2;min-width:0;align-self:center}
 .cb-tile::after{content:'\203A';grid-area:1 / 3 / 3 / 4;align-self:center;justify-self:end;font-size:1.3em;line-height:1;opacity:.7}
-@media (orientation:landscape) and (max-height:380px) and (min-width:600px){   /* 667x375, 844x340, 667x320: the target and the board a line each, so the club's page never scrolls */
-  #s-club .cr-card{gap:6px;padding-block:8px}
-  #s-club .cb-board .hk-target{flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:0 7px;padding:4px 9px}
-  #s-club .cb-board .hk-target b{font-size:15px}
-  #s-club .cb-desk{gap:5px}
-  #s-club .cb-tile{min-height:44px;padding-block:2px}
-  #s-club .cb-uw{min-height:0;padding-block:4px}
-}
 @media (orientation:landscape) and (max-height:340px) and (min-width:600px){
   #s-coach .cr-main{gap:6px}   /* a World Cup's hub has a line more (Top two in each pool go through): 21px over at 667x320 */
   #s-coach .cr-main .fixture{padding-block:7px}
-  #s-club .cr-card{gap:5px;padding-block:6px}
-  #s-club .cr-id .cr-shirt .jersey{width:40px;height:40px}
-  #s-club .cb-desk{gap:4px}
-  #s-club .cb-two{gap:5px}
-  #s-club.cb-both .cb-js{display:none}   /* its league and place are beside it, over the round */
-  #s-club .cb-board{grid-template-columns:auto minmax(0,1fr);gap:4px}
-  #s-club .cb-board .hk-target{gap:0 5px;padding:3px 7px}
-  #s-club .cb-board .hk-target b{font-size:13px}
-  #s-club .cb-board .lbl{letter-spacing:.02em}
-  #s-club .cb-job{padding:3px 8px}
-  #s-club .cb-job .jersey{width:30px;height:30px}
-  #s-club .cr-main{gap:5px}
-  #s-club .cr-main .title{font-size:30px}
-  #s-club .cr-main .chase{line-height:1.1}
-  #s-club .cr-main .btn{min-height:44px;padding-block:4px}
-  #s-club .cr-main .fixture{padding-block:4px}
-  #s-club .cr-main .row2{gap:6px}
 }
-/* 568x320: the club's and the nation's pages in two halves as on every other phone, the main button beside the card. One under the other, Pick Team was a
-   screen further down (the owner, 25 Dec 2026: "I felt a little bit stuck"). */
+/* 568x320: the nation's page in two halves as on every other phone, its card beside its next match (the owner, 25 Dec 2026: "I felt a little bit stuck", with
+   one under the other). */
 @media (orientation:landscape) and (max-width:620px) and (max-height:380px){
   .hk-hub{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
-  .hk-hub .cr-card,#s-club .cr-card{gap:4px;padding:6px 7px}
+  .hk-hub .cr-card{gap:4px;padding:6px 7px}
   .hk-hub .cr-id{gap:7px}
   .hk-hub .cr-id .cr-shirt .jersey{width:36px;height:36px}
-  .hk-hub .cb-board{gap:4px}
-  .hk-hub .cb-board .hk-target{padding:3px 7px;gap:0 5px}
-  .hk-hub .cb-board .hk-target b{font-size:12px}
-  .hk-hub .cb-board .lbl{letter-spacing:.02em}
-  .hk-hub .cb-desk{gap:4px}
-  .hk-hub .hk-target.cb-tile{min-height:44px;padding:2px 7px}
-  .hk-hub .cb-tile .lbl{letter-spacing:0;margin-right:10px}
-  .hk-hub .cb-tile b{font-size:14px}
-  .hk-hub .cb-tile b:last-child{margin-right:10px}
-  .hk-hub .cb-moved{font-size:12px}
   .hk-hub .cr-ovr{min-width:52px;padding:3px 6px}
   .hk-hub .cr-ovr b{font-size:28px}
-  .hk-hub .cb-uw{min-height:44px;padding-block:3px}
-  .hk-hub .cb-two{gap:4px}
-  .hk-hub .cb-job{padding:1px 7px;gap:6px}
-  .hk-hub .cb-job .jersey{width:28px;height:28px}
-  .hk-hub .cb-both .cb-jn,.hk-hub .cb-two .cb-jn{font-size:12px;line-height:1.05}   /* two jobs, both opponents' names on two lines (French) */
-  .cb-both .cb-js{display:none}
   .hk-hub .cr-main{gap:5px}
   .hk-hub .cr-main .title{font-size:26px}
   .hk-hub .cr-main .chase{line-height:1.1}
@@ -3605,7 +3541,6 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
   .hk-hub .cr-main .fixture .jersey{width:26px;height:26px}
   .hk-hub .cr-main .fixture .side{gap:4px;min-width:0}
   .hk-hub .cr-main .row2{gap:5px}
-  .hk-hub .cr-main .cb-row4 .btn{padding-inline:2px;font-size:11px}
 }
 .oc{font-style:normal;white-space:nowrap}   /* the club's money: the gold coin, then the amount (clubCoin, src/club-money.js) */
 .oc svg{display:inline-block;width:.95em;height:.95em;margin-right:.22em;vertical-align:-.1em}
@@ -4526,3 +4461,46 @@ marker.tc-run path{fill:var(--chalk)}
   #m-break.lk-on .lk-got{font-size:12px}
   #m-break.lk-on .award-flash b{font-size:14px}
 }
+
+/* ===== Manage's bar and the Club page (the owner, 26 Dec 2026: "Screen menu should have club, team, squad along the bottom to free up screen space for each
+   submenu"; shown wireframes) ===== */
+/* A page with the bar: the bar is its last row, at the foot of the screen whatever the page does (it scrolls under it where it is too long), over the home
+   bar of an iPhone and out to both edges. Back, the page you are on (lit, with floodlight along its top), the other two, and on the right what the page does. */
+:root{--mbar:50px}
+.screen.has-bar{--mpad:16px;display:flex;flex-direction:column;padding-bottom:0}
+.has-bar > .wrap{flex:1 0 auto;width:100%;padding-bottom:10px}
+.screen:not(.has-bar) > .mbar{display:none}
+.mbar{position:sticky;bottom:0;z-index:5;display:flex;flex:none;align-items:stretch;min-height:calc(var(--mbar) + var(--sab));margin-inline:calc(-1*max(var(--mpad),var(--sal))) calc(-1*max(var(--mpad),var(--sar)));padding:0 max(8px,var(--sar)) var(--sab) var(--sal);border-top:1.5px solid var(--rule);background:#0a1711}
+.btn.mb-back,.mb-tab{display:flex;flex:none;align-items:center;justify-content:center;gap:8px;width:auto;min-width:44px;min-height:0;padding:3px 14px 0;border:0;border-right:1.5px solid var(--rule);border-radius:0;background:none;color:var(--chalk-dim);font:700 15px/1 var(--body)}
+.btn.mb-back{width:52px;padding:0;color:var(--chalk)}
+.mb-tab{padding-inline:clamp(9px,2vw,20px)}
+.mb-tab[aria-current]{background:var(--panel-hi);box-shadow:inset 0 3px 0 var(--flood);color:var(--chalk)}
+.mb-tab b{font-weight:700;white-space:nowrap}
+.mbar svg{flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mb-i{width:20px;height:20px}
+.mb-b{width:11px;height:18px;stroke-width:2.4!important}
+.mbar .btn:focus-visible,.mbar .btn.padfocus{outline-offset:-4px}   /* a ring stays inside its tab */
+.mb-side{display:flex;flex:1 1 auto;align-items:center;justify-content:flex-end;gap:8px;min-width:0;padding-left:8px}
+.mb-side > .btn{width:auto;min-height:44px;padding:2px 14px;font-size:14px;white-space:nowrap}
+@media (max-width:740px){ .mb-i{display:none} .btn.mb-back{width:46px} }
+/* The Club page: the club at the top, its six tiles in two rows of three over the rest of the screen */
+.cb-wrap{gap:10px}
+.cb-head{align-items:center;flex-wrap:nowrap}
+.cb-head > div:nth-child(2){flex:1 1 0}
+.cb-head .title{font-size:clamp(26px,4.4vw,40px);overflow:clip visible;white-space:nowrap}
+.cb-head .eyebrow{overflow:hidden;white-space:nowrap}
+.cb-shirt{flex:none}
+.cb-shirt .jersey{width:48px;height:48px}
+#cb-line{text-wrap:wrap}   /* balanced, it broke between Lost and 2 with a round off after it */
+.cb-cab{flex:none}
+.cb-cab:empty{display:none}
+.cb-card{display:flex;flex:1 1 auto;min-height:0}
+.cb-desk.cb-tiles{flex:1 1 auto;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(76px,1fr);gap:8px;max-height:308px}
+.cb-tiles > :last-child:nth-child(odd){grid-column:auto}
+.hk-target.cb-tile.cb-big{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:5px;min-height:0;padding:8px 14px;border:1.5px solid var(--rule-hi);border-radius:8px}
+.hk-target.cb-big::after{content:none}
+.hk-target.cb-big .lbl{margin:0}
+.hk-target.cb-big b,.hk-target.cb-big b:last-child{margin:0;overflow:clip visible;font:900 26px/1.05 var(--display);white-space:nowrap}
+.cb-sub{min-width:0;overflow:hidden;color:var(--chalk-dim);font:700 13px/1.25 var(--body);white-space:nowrap}
+.cb-big .cb-bar{margin:1px 0 2px}
+.cb-tiles > .hk-stats{grid-column:1 / -1;align-content:center}

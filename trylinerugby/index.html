@@ -446,17 +446,16 @@
   </div>
 </section>
 
-<section class="screen" id="s-coach" hidden>
+<section class="screen has-bar" id="s-coach" hidden>
   <div class="wrap cr-hub hk-hub">
     <div class="cr-card hk-card" id="hk-card"></div>
     <div class="cr-main">
       <div class="head"><div><p class="eyebrow" id="hk-eyebrow">Head Coach</p><h2 class="title" id="hk-title">Squad Day</h2><p class="chase" id="hk-line"></p></div></div>
       <div id="hk-next"></div>
-      <button class="btn primary" id="hk-play">Pick Team</button>
-      <div class="row2 hk-row3"><button class="btn" id="hk-squad">Squad</button><button class="btn" id="hk-table" data-note="league">Table</button><button class="btn" id="hk-skip">Skip Ahead</button></div>
-      <button class="btn" id="hk-back" data-back>Back to Manage</button>
+      <button class="btn" id="hk-table" data-note="league">Table</button>
     </div>
   </div>
+  <nav class="mbar" aria-label="Nation, Team and Squad"><button class="btn mb-back" id="hk-back" data-back aria-label="Back to Manage"><svg class="mb-b" viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2 2 10l8 8"/></svg></button><span class="mb-tab" aria-current="page"><svg class="mb-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V10l9-6 9 6v11M8 21v-7h8v7"/></svg><b>Nation</b></span><button class="btn mb-tab" id="hk-play"><svg class="mb-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 3 3 6l2 5 2.5-1.2V21h9V9.8L19 11l2-5-5.5-3c-.6 1.7-2 2.6-3.5 2.600S9.1 4.7 8.5 3z"/></svg><b>Team</b></button><button class="btn mb-tab" id="hk-squad"><svg class="mb-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3.2"/><circle cx="16.5" cy="9" r="2.6"/><path d="M2 20c0-4 2.6-6.5 6-6.500s6 2.5 6 6.500M15 14c3.5 0 6.5 2 6.5 6"/></svg><b>Squad</b></button><div class="mb-side"><button class="btn" id="hk-skip">Skip Ahead</button></div></nav>
 </section>
 
 <section class="screen" id="s-coach-squad" hidden>
@@ -596,17 +595,12 @@
   </div>
 </section>
 
-<section class="screen" id="s-club" hidden>
-  <div class="wrap cr-hub hk-hub">
-    <div class="cr-card hk-card" id="cb-card"></div>
-    <div class="cr-main">
-      <div class="head"><div><p class="eyebrow" id="cb-eyebrow">Coach a Club</p><h2 class="title" id="cb-title"></h2><p class="chase" id="cb-line"></p></div></div>
-      <div id="cb-next"></div>
-      <button class="btn primary" id="cb-play">Pick Team</button>
-      <div class="row2 cb-row4"><button class="btn" id="cb-squad">Squad</button><button class="btn" id="cb-table" data-note="league">Table</button><button class="btn" id="cb-info" data-note="the club's own page">Club</button><button class="btn" id="cb-skip">Skip Ahead</button></div>
-      <button class="btn" id="cb-back" data-back>Back to Manage</button>
-    </div>
+<section class="screen has-bar" id="s-club" hidden>
+  <div class="wrap hk-wide cb-wrap">
+    <div class="head cb-head"><span class="cb-shirt" id="cb-shirt" aria-hidden="true"></span><div><p class="eyebrow" id="cb-eyebrow" data-hfit="10">Coach a Club</p><h2 class="title" id="cb-title" data-hfit="20"></h2><p class="chase" id="cb-line"></p></div><div class="cb-cab" id="cb-cab"></div><div class="hk-headbtns"><button class="btn cr-headback" id="cb-table" data-note="league">Table</button><button class="btn cr-headback" id="cb-history">History</button></div></div>
+    <div class="cb-card" id="cb-card"></div>
   </div>
+  <nav class="mbar" aria-label="Club, Team and Squad"><button class="btn mb-back" id="cb-back" data-back aria-label="Back to Manage"><svg class="mb-b" viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2 2 10l8 8"/></svg></button><span class="mb-tab" aria-current="page"><svg class="mb-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V10l9-6 9 6v11M8 21v-7h8v7"/></svg><b data-note="the club's own page">Club</b></span><button class="btn mb-tab" id="cb-play"><svg class="mb-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 3 3 6l2 5 2.5-1.2V21h9V9.8L19 11l2-5-5.5-3c-.6 1.7-2 2.6-3.5 2.600S9.1 4.7 8.5 3z"/></svg><b>Team</b></button><button class="btn mb-tab" id="cb-squad"><svg class="mb-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3.2"/><circle cx="16.5" cy="9" r="2.6"/><path d="M2 20c0-4 2.6-6.5 6-6.500s6 2.5 6 6.500M15 14c3.5 0 6.5 2 6.5 6"/></svg><b>Squad</b></button><div class="mb-side"><button class="btn" id="cb-skip">Skip Ahead</button></div></nav>
 </section>
 
 <section class="screen" id="s-club-end" hidden>

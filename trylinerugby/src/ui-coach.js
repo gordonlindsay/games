@@ -219,18 +219,17 @@ function renderHc() {
   $('hk-eyebrow').textContent = hcEyebrow(hc);
   $('hk-title').textContent = squad ? T_('Squad Day') : f ? f.label : T_('Year {0}', hc.year);
   const line = hc.cup ? careerCupLine({ cup:hc.cup }) : hc.season && hc.season.round ? ordinal(careerPlace(hc.season)) : '';
-  $('hk-line').textContent = line; $('hk-line').hidden = !line;
+  const wait = !hkWaits() ? '' : clubJob.stage === 'sacked' ? T_('Find a New Club') : clubJob.stage === 'tests' ? T_('Club Game First') : T_('Back to Club##the club’s hub'), say = [line, wait].filter(Boolean).join(' · ');   // both jobs (Club 3): the club's step comes first in the calendar, and Team is that
+  $('hk-line').textContent = say; $('hk-line').hidden = !say;
   $('hk-next').innerHTML = f ? careerFixtureHtml(f).replace(/data-fit>([^<]*)</g, (x, n) => `data-fit="wrap">${hkWbr(n)}<`) : '';   // smaller on one line first, イングランド whole, then two lines (at 女子 only, hkWbr)
-  const wait = hkWaits();                               // both jobs (Club 3): the club's game comes first in the calendar
-  $('hk-play').textContent = wait ? (clubJob.stage === 'sacked' ? T_('Find a New Club') : clubJob.stage === 'tests' ? T_('Club Game First') : T_('Back to Club##the club’s hub')) : squad ? T_('Pick Squad') : T_('Pick Team');
-  $('hk-back').textContent = clubLinked() ? T_('Back') : T_('Back to Manage');
+  $('hk-back').setAttribute('aria-label', clubLinked() ? T_('Back') : T_('Back to Manage'));
   $('hk-table').textContent = hcTableName(hc);
 }
 /* Every button of the hub held for a moment after it comes up (hkHubAt): a double tap on Next, Continue or Announce Squad never lands on
    Pick Team, Squad, Skip Ahead or Back (the review of Head Coach v2, 21 Dec 2026: Skip Ahead's Continue tapped twice opened the team sheet). */
 const hkHub = f => e => { if (!careerTapEarly(e, hkHubAt)) f(e); };
 const hkWaits = () => clubLinked() && !clubNationDue();   // the national hub with both jobs: the club's step is next (src/club-call.js)
-$('hk-play').addEventListener('click', hkHub(() => { if (hkWaits()) clubHubOpen(); else if (hcJob() && hcJob().stage === 'squad') hcSquadOpen('pick'); else hcSheetOpen(); }));
+$('hk-play').addEventListener('click', hkHub(() => { if (clubLinked()) clubNextGo(); else if (hcJob() && hcJob().stage === 'squad') hcSquadOpen('pick'); else hcSheetOpen(); }));
 $('hk-squad').addEventListener('click', hkHub(() => hcSquadOpen('view')));
 $('hk-table').addEventListener('click', hkHub(hcTableOpen));
 $('hk-skip').addEventListener('click', hkHub(() => { if (clubLinked()) hcClubMode = true; hcSkipOpen(); }));   // both jobs: the club's Skip Ahead, which runs both
