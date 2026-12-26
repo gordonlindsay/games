@@ -110,8 +110,24 @@ let oneSeason = null;
     C.mode = true; C.hubOpen(); const line = document.getElementById('cw-line').textContent, h = down.history[down.history.length - 1];
     const was = h.i; h.i = was + 1; C.hubOpen(); const line2 = document.getElementById('cw-line').textContent; h.i = was;
     ok(lvl === 0 && was === 0 && /^No league below this one\./.test(line) && /^A level down\./.test(line2), `sacked at the bottom: "${line}"; from a level up: "${line2}"`);
+    h.i = was + 2; C.hubOpen(); const line3 = document.getElementById('cw-line').textContent; h.i = was; ok(/^Two levels down\./.test(line3), `relegated and sacked, the three are two levels under the league he was in: "${line3}"`);
   }
   ok(C.take(offer) && down.id === offer && down.stage === 'tests' && down.board.strikes === 0 && down.year === 3, `Take the Job: ${offer}, season ${down.year}, the board's slate clean`);
+  { // a round off (an odd league's bye), played through 26 Dec 2026: Round 1 was followed by Round 3 with nothing said, over a table still on Round 1
+    const bad = []; let seen = 0;
+    for (const seed of [2, 3, 4, 5]) {
+      const j = fresh({ seed, id:bottomOffer('ENG', seed, 'SUR') }), i = C.your(j), fx = C.fixtures(j, i); C.mode = true;
+      for (let g = 0; g < 14; g++) {
+        const f = C.ahead(j); if (!f) break;
+        const off = f.round > 0 && !fx[f.round - 1].some(p => p.includes(j.id)); C.Q.n = C.Q.kids = 0; C.hubOpen(); const t = document.getElementById('cb-line').textContent.replace(/\u00a0/g, ' ');
+        if (off !== t.includes(`No Game in Round ${f.round}`)) bad.push(`${seed}/${f.round}: ${t}`);
+        if (g && C.lastRound(j) !== f.round) bad.push(`${seed}: the table to round ${C.lastRound(j)} before round ${f.round + 1}`);
+        if (off && g) { seen++; const row = C.table(j, i, C.lastRound(j)); if (row.find(r => r.id === j.id).P !== g || row.reduce((n, r) => n + r.P, 0) !== f.round*(row.length - 1)) bad.push(`${seed}: the others' games of round ${f.round} not in the table`); }
+        H.sim();
+      }
+    }
+    ok(seen > 1 && !bad.length, `a round off is said on the hub and the table counts it: ${seen} of them (${bad.slice(0, 3).join('; ')})`);
+  }
   // your own club: rated as the floor's weakest, at the floor's foot; its board never sacks you
   const own = fresh({ seed:8, made:{ name:'Ashgrove Vale', id:'ASV', kit:'#2050b0', trim:'#f2efe6', design:'hoops' } });
   const ofloor = own.chain[0].ids.filter(x => x !== own.id).map(x => rate(C.team(own, x)));
@@ -472,9 +488,9 @@ await (async () => {
       for (const name of ['', 'Fuck City']) {
         await page.fill('#cw-name', name); await page.evaluate(() => document.getElementById('cw-name').blur());
         await tap(page, 'cw-go'); await wait(200);
-        seen.push(await page.evaluate(() => { const n = document.getElementById('cw-note'), q = n.getBoundingClientRect(); return { shown:!n.hidden && !!n.textContent, top:Math.round(q.top), inView:q.top >= 0 && q.bottom <= innerHeight, job:!!window.__tryline.club.job }; }));
+        seen.push(await page.evaluate(() => { const n = document.getElementById('cw-note'), q = n.getBoundingClientRect(); return { say:n.textContent, shown:!n.hidden && !!n.textContent, top:Math.round(q.top), inView:q.top >= 0 && q.bottom <= innerHeight, job:!!window.__tryline.club.job }; }));
       }
-      ok(seen.every(x => x.shown && x.inView && !x.job), `568x320: Found the Club with no name, and with a rude one, says why in view (note at ${seen.map(x => x.top).join(' and ')}px)`);
+      ok(seen.every(x => x.shown && x.inView && !x.job) && seen[0].say === 'Type a name first.' && seen[1].say !== seen[0].say, `568x320: Found the Club with no name, and with a rude one, says why in view (note at ${seen.map(x => x.top).join(' and ')}px)`);
       // a controller alone: the ring lands on the name field, A opens it for typing, Down reaches the short name, and on to Found the Club
       // (the review of Club 2: the two fields were never reached, so a controller could not found a club)
       await page.fill('#cw-name', ''); await page.evaluate(() => { document.getElementById('cw-name').blur(); document.querySelectorAll('.padfocus').forEach(e => e.classList.remove('padfocus')); });

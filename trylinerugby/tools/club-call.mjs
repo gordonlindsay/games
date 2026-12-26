@@ -573,6 +573,7 @@ const away = { weeks:0, wrong:[], back:0, up:0, notes:0 };
     const last = Math.max(...Object.keys(q.mine).map(Number)) + 1, next = C.ahead(q).round + 1;   // the table's numbers: the club may have had a week off
     ok(m && last <= +m[1] && +m[1] < next && C.next().job === 'nation' && /Round 1 of 5|Round 1 v /.test(then) && !/After Round/.test(then), `the nation's card says after which round (${m && m[0]}), and Round 1 when it is next, between the club's Round ${last} and Round ${next}`);
   }
+  { const q = both(168, { cat:'women' }); C.hubOpen(); const t = $('cb-card').innerHTML.replace(/<[^>]+>/g, '|'), m = t.match(/\|v ([^|·]+) · After Round/); ok(q.cat === 'women' && m && !/Women/.test(m[1]) && /Round 1 v (?![^|]*Women)/.test(t), `a women's side: who is next is said the same way on both cards (${m && m[1]})`); }
   // where Back goes, what Continue brings, which job Start Fresh ends
   const b = both(162); C.hubOpen(); ok($('cb-reset').textContent === 'Start Fresh: Club', 'the hub of both says which job Start Fresh ends');
   $('cb-jnat').click(); ok(up('s-coach'), 'the nation\'s hub from its card');
@@ -582,6 +583,10 @@ const away = { weeks:0, wrong:[], back:0, up:0, notes:0 };
   ok(until(() => b.stage === 'done' && C.next().job === 'club'), 'the club\'s season over'); C.hubOpen();
   ok(up('s-club-end') && /Squad Day/.test($('cv-go').innerHTML) && !/Close Season/.test($('cv-go').innerHTML), 'its Continue says Squad Day, the nation\'s summer coming first');
   C.onGo(); ok(up('s-club-paper'), 'the season\'s paper first'); C.paperGo(); ok(up('s-club') && $('cb-title').textContent === 'Squad Day', 'and that is what comes');
+  { // Start Fresh from the nation's own hub: back at Manage, where the club still is, as the club's goes (played through, 26 Dec 2026: it went to the home screen)
+    const q = both(167); C.hubOpen(); $('cb-jnat').click(); $('hk-reset').click(); const armed = !!H.get(); $('hk-reset').click();
+    ok(armed && !H.get() && C.job === q && up('s-manage') && /Pick a nation/.test($('mg-nation').innerHTML), 'the nation started fresh: Manage, with the club still there');
+  }
   const alone = fresh({ seed:163, id:bottomOffer('ENG', 163, 'SUR') }); while (alone.stage === 'tests') H.sim(); C.hubOpen();
   ok(/Close Season/.test($('cv-go').innerHTML), 'a club alone: Close Season, as before'); C.advance(); C.newSeason(); C.hubOpen(); ok($('cb-reset').textContent === 'Start Fresh', 'and Start Fresh');
   // damaged saves
