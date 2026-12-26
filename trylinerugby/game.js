@@ -39294,6 +39294,7 @@ function navSide(seat) {                                   // the one button a r
   return null;
 }
 /* The nearest of cands from el in the direction (dx, dy): within 60 degrees of it, by the distance along it plus twice the sideways offset.
+   Left and Right take the next one on the same row first (Skip to Full Time to Quit Match, never up to the camera row, which sits nearer).
    The ring's move, and the home's arrow keys (src/ui-menus.js). */
 function navNearest(cands, el, dx, dy) {
   const r0 = el.getBoundingClientRect(), cx = r0.left + r0.width/2, cy = r0.top + r0.height/2;
@@ -39303,7 +39304,7 @@ function navNearest(cands, el, dx, dy) {
     const r = c.getBoundingClientRect(), ex = r.left + r.width/2 - cx, ey = r.top + r.height/2 - cy;
     const along = ex*dx + ey*dy, side = Math.abs(ex*dy - ey*dx);
     if (along <= 0 || side > along*1.732) continue;
-    const s = along + 2*side;
+    const s = along + 2*side - (dx && side < 4 ? 1e6 : 0);  // the same row: its middle level with this one's
     if (s < bs) { bs = s; best = c; }
   }
   return best;

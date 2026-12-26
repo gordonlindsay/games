@@ -133,6 +133,13 @@ await (async () => {
     ok(b.w >= 44 && b.h >= 44 && b.y >= 0 && b.b <= h && !b.cut, at + 'your try replayed at once, its Skip a real button on the screen');
     await page.tap('#md-replay-close'); await till(() => __tryline.M.cut?.kind === 'goal'); ok(true, at + 'then the conversion');
     await page.tap('#b-pause'); await wait(150);
+    // a controller: Right from Skip to Full Time is Quit Match beside it, never the camera row above, and the ring on a picked half (Hints On) is whole and in the night's ink, never chalk on chalk (26 Dec 2026)
+    const ring = await page.evaluate(() => {
+      const T = __tryline, $ = id => document.getElementById(id), id = e => e && (e.id || e.textContent), at = e => { T.home.ring(e); const c = getComputedStyle(e); return [parseFloat(c.outlineOffset) <= -3, c.outlineColor !== c.backgroundColor]; };
+      T.home.ring($('pz-skip')); const right = id(T.navMove(0, 1, 0)), left = id(T.navMove(0, -1, 0));
+      const on = [...document.querySelectorAll('#pz-h0 button')].filter(b => b.offsetHeight), out = { right, left, on:on.map(at) }; T.home.ring(null); return out;
+    });
+    ok(ring.right === 'pz-quit' && ring.left === 'pz-skip' && ring.on.length === 2 && ring.on.flat().every(Boolean), at + 'a controller: Skip to Quit and back, and its ring shows on Hints On and Off (' + JSON.stringify(ring) + ')');
     for (const asked of [false, true]) { if (asked) { await page.tap('#pz-skip'); await wait(100); } const s = await box('pz-skip'), q = await box('pz-quit'), over = await page.evaluate(() => { const m = document.getElementById('m-pause'); return m.scrollHeight - m.clientHeight; });
       await shot(asked ? 'asked' : 'pause'); ok(over <= 0 && Math.abs(s.w - q.w) < 1 && Math.abs(s.h - q.h) < 1 && s.h >= 43.9 && !s.cut && !q.cut && s.size >= 11, at + (asked ? 'asked' : 'the pause card') + `: Skip and Quit equal halves, nothing scrolls (${s.w.toFixed(0)}x${s.h.toFixed(0)}, ${over})`); }
     await page.tap('#pz-resume'); await score(1); await page.evaluate(() => { const m = __tryline.M; Object.assign(m, { phase:'play', set:null, cut:null }); __tryline.arcade.endHalf(); });

@@ -78,6 +78,8 @@ h2.title{margin:0;font:900 clamp(34px,8vw,52px)/.9 var(--display);text-transform
 .seg button{appearance:none;border:0;background:transparent;min-height:44px;padding:0 6px;font-weight:700;color:var(--chalk-dim);cursor:pointer}
 .seg button+button{border-left:1.5px solid var(--rule-hi)}
 .seg button[aria-pressed="true"]{background:var(--chalk);color:var(--night)}
+.seg:not(.bd-design) button:is(:focus-visible,.padfocus){outline-offset:-4px}   /* a ring stays inside its segment: the strip clips anything outside it, and only a sliver of it showed */
+.seg:not(.bd-design) button:is([aria-pressed="true"],[aria-selected="true"]):is(:focus-visible,.padfocus){outline-color:var(--night)!important}   /* on the chalk of the one picked, in the night's ink: chalk on chalk was no ring at all */
 .resume-note{margin:0;font-size:13px;color:var(--chalk-dim);text-align:center}
 @media (orientation:landscape) and (max-height:560px){
   /* a phone held sideways: every screen closer to the edges */
@@ -2014,8 +2016,6 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
 .hp-settings .set-sound,.hp-settings .set-commentary,.hp-settings .set-hints,.hp-settings .set-lang{grid-column:span 4}
 .hp-settings .set-diff{grid-column:1/-1}
 .hp-settings.settings{flex:0 1 auto;margin-block:auto}
-.hp-settings .seg button:focus-visible,.hp-settings .seg button.padfocus{outline-offset:-4px}   /* inside its segment, which clips anything outside it: the keyboard's focus and a controller's ring alike (the ring's top and bottom were cut off) */
-.hp-settings .seg button[aria-pressed="true"]:focus-visible,.hp-settings .seg button[aria-pressed="true"].padfocus{outline-color:var(--night)!important}   /* on the chalk of the one pressed, in the night's ink: chalk on chalk was no ring at all */
 body.dev-pad #hp-settings button:focus-visible:not(.padfocus),#hp-settings:has(.padfocus) button:focus-visible:not(.padfocus){outline:none}   /* a controller's ring is the one outline, as on the grown-up check (#m-gate): the DOM focus a controller leaves where Settings opened (Kids, say) would read as a second */
 .hp-settings.grown .set-sound,.hp-settings.grown .set-commentary,.hp-settings.grown .set-hints,.hp-settings #b-grown{grid-column:span 3}
 .hp-settings #b-grown{align-self:end;min-height:47px;padding-inline:8px;white-space:nowrap}
@@ -2793,6 +2793,7 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 #hp-settings .seg,#ts-tabs,#t-cat{background:#0b211b;border:1px solid #38594c;border-radius:9px}
 :is(#hp-settings,#ts-tabs,#t-cat) .seg button,#ts-tabs button,#t-cat button{border:0;font-size:15px;color:#b5cbc1}
 :is(#hp-settings) .seg button[aria-pressed=true],#ts-tabs button[aria-selected=true],#t-cat button[aria-pressed=true]{background:#295744;color:#fff;border-radius:7px;box-shadow:inset 0 -3px #8fe2b6}
+:is(#hp-settings) .seg button[aria-pressed=true]:is(:focus-visible,.padfocus),#ts-tabs button[aria-selected=true]:is(:focus-visible,.padfocus),#t-cat button[aria-pressed=true]:is(:focus-visible,.padfocus){outline-color:var(--chalk)!important}   /* these are green, not chalk: the night's ink was lost on them */
 #s-teams.simple .pk-ctx,.simple .pk-fav span,.simple .pk-step,.simple .pk-league,.simple .pk-rate,.simple:not(.compare) :is(.tstars,.pk-stats){display:none!important}
 #s-teams.simple .pk-side{background:#122e25;border:1px solid #365a49;box-shadow:none;padding:6px 14px;gap:2px}
 #s-teams.simple .pk-card{background:none;border:none;box-shadow:none;padding:6px 12px}
