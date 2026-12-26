@@ -130,7 +130,7 @@ function hqNav(el, dx, dy, cands) {
 $('s-coach-squad').addEventListener('click', e => { if (hqBox && e.target && e.target.closest && !e.target.closest('#hq-side, button, .modal')) hqShut(); });   // a tap beside it
 $('hq-undo').addEventListener('click', e => { if (!careerTapEarly(e, hkSquadAt)) cdUndoGo(); });
 /* The two ways on from here, each on its own page and back here from it (src/ui-club-deals.js, src/ui-club-market.js), and the bar. */
-for (const [id, f] of [['hq-deals', () => { clubSquadUp = true; clubDealsOpen(); }], ['hq-market', () => { clubSquadUp = true; clubMarketOpen(); }], ['hq-skip', () => { if (clubLinked()) hcClubMode = true; hcSkipOpen(); }]])
+for (const [id, f] of [['hq-deals', () => { clubSquadUp = true; clubDealsOpen(); }], ['hq-market', () => { clubSquadUp = true; clubMarketOpen(); }], ['hq-skip', () => { const club = hcClubMode; if (clubLinked()) hcClubMode = true; hcSkipOpen(); hkSkipSquad = { club }; }]])
   $(id).addEventListener('click', e => { if (!careerTapEarly(e, hkSquadAt)) f(); });
 barTap('hq-home', () => hcHubBack()); barTap('hq-team', () => manageTeam());
 $('s-coach-squad').addEventListener('keydown', e => { if (e.repeat && (e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('button')) e.preventDefault(); });   // a key held down is one press, as on Contracts
