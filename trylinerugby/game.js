@@ -12495,7 +12495,7 @@ let practice = null;
    Since 1.12 it goes up by one with every change that goes live, so whoever is testing can say which copy they have (the owner, 26 Dec 2026:
    "Version number is ok"; tools/version.mjs holds a pull request to it). The app's store version (app/package.json, 1.0.0) is the app's, and
    apart from this. */
-const GAME_VERSION = '1.23';
+const GAME_VERSION = '1.24';
 
 /* =========================================================
    Data
@@ -50809,7 +50809,7 @@ function renderHcSquad() {
   const over = pick ? hkSel.size - HC.squad : 0, off = over > 0 ? ' · ' + T_('Take {0} Out', over) : over < 0 ? ' · ' + T_('Pick {0} More', -over) : '';   // why Announce Squad is off
   $('hq-line').textContent = pick ? hkSquadNote || T_('{0} of {1} picked', hkSel.size, HC.squad) + off : ''; $('hq-line').hidden = !pick; hkSquadNote = null;
   $('hq-auto').hidden = !pick || kids; $('hq-go').hidden = !pick;
-  $('hq-go').disabled = pick && hkSel.size !== HC.squad; $('hq-go').innerHTML = T_('Announce Squad') + (cbRun ? `<span class="hsub">${T_('Automatic Carries On')}</span>` : '');   // cbRun: Automatic brought it up, and the announcement answers it
+  $('hq-go').disabled = pick && hkSel.size !== HC.squad; $('hq-go').innerHTML = T_('Announce Squad') + (cbRun ? `<span class="hsub">${T_('Skip Ahead Carries On')}</span>` : '');   // cbRun: Automatic brought it up, and the announcement answers it
   $('s-coach-squad').classList.toggle('hq-view', !pick);
   const bar = !pick && !hkFromClub && mbarUp(hc), club = !pick && hcIsClub(hc) && clubHasMoney(hc);
   mbarOn('s-coach-squad', bar, 'hq-bar', 'hq-btns', 'hq-back'); $('hq-homew').textContent = mbarHome();
@@ -51938,7 +51938,7 @@ $('hy-squad').addEventListener('click', e => { if (!careerTapEarly(e, hkCloseAt)
 /* ---------- Skip Ahead ---------- */
 /* The hub's Skip Ahead: two choices, each a button that goes at once (the owner, 25 Dec 2026: "it should only really be skip ahead either automatic
    and prompt for decisions and dilemmas and so on, or skip ahead next game"; until then a place to stop, 1 to 5 years and a list of stops to switch).
-   Next Test, then its summary; or Automatic, the window's Tests to its last screen, a result at a time (hcSkip's 'window', src/ui-coach-run.js; a
+   Next Test, then its summary; or Test by Test, the window's Tests to its last screen, a result at a time (hcSkip's 'window', src/ui-coach-run.js; a
    club's plays on to whatever needs you first, src/ui-club.js). Every stop is on. */
 let hkSkip = null, hkSkipAt = -Infinity, hkSkipped = null, hkSkipSquad = null;   // hkSkipSquad: opened from Squad's bar, and whether that was the club's squad (src/ui-squad.js)
 const HK_SKIP_NAMES = 4;                               // the summary's names a row at most, the rest counted (+3); fewer where four do not fit (hcSkippedShow)
@@ -51965,7 +51965,7 @@ function renderHcSkip() {
   $('hf-eyebrow').textContent = hcEyebrow(hc);
   $('hf-line').textContent = T_('Pick For Me picks and Instant plays every Test.');   // a club's says games (renderClubSkip)
   hkSkipCards([{ id:'next', to:'test', name:T_('Next Test'), say:hc.stage === 'squad' || !f ? T_('Pick For Me picks the squad and the first Test is played.') : hkSkipNext(f), chips:[] },
-    { id:'auto', to:'window', name:T_('Automatic##skip ahead'), say:T_('Plays on, one result at a time, to the end of the window.'), chips:[T_(HC_WINDOWS[hc.win] || HC_WINDOWS.champ)] }]);
+    { id:'auto', to:'window', name:T_('Test by Test##skip ahead'), say:T_('Plays on, one result at a time, to the end of the window.'), chips:[T_(HC_WINDOWS[hc.win] || HC_WINDOWS.champ)] }]);
 }
 /* Skip Ahead: the skip run, its summary. Locked (past year 1's Championship without the Full Game): the Unlock card first, as Continue is. */
 function hcSkipGo(to = hkSkip && hkSkip.to) {
@@ -53563,7 +53563,7 @@ function clubSeasonGo() {
 }
 
 /* ---------- Skip Ahead (Head Coach's screens, a club's choices) ---------- */
-/* Next Game, then its summary; or Automatic, a result at a time (src/ui-coach-run.js) to whatever needs you first (clubSkip's 'auto', src/club.js). A
+/* Next Game, then its summary; or Game by Game (the owner, 26 Dec 2026: "I am expecting to have to at least look at each game or result"; Automatic until then), a result at a time (src/ui-coach-run.js) to whatever needs you first (clubSkip's 'auto', src/club.js). A
    dilemma comes up at once, with how it has gone so far over it, and the answer carries it on; its Back ends it. So do the nation's Squad Day and its window's last
    screen with both jobs: Announce Squad and Continue carry it on (the review of 26 Dec 2026: from there it was three taps to get the season going again). */
 let cbRun = null;                                      // Automatic waiting on one of those: what it has played since it was pressed (clubSkip's summaries added up). Over once a hub or Manage is up
@@ -53573,7 +53573,7 @@ function renderClubSkip() {
   const free = !nat && clubHasMoney(job) && !clubSponsorsWhy(job) && CLUB_SLOTS.some(s => !clubSponsorOf(job, s));   // the season's first game takes the choice away (clubSponsorsFill), so it is said before the tap (the owner, 25 Dec 2026: "I wasn't involved in signing anything or anyone")
   $('hf-line').textContent = T_('Pick For Me picks and Instant plays every game.') + (free ? ' ' + T_('A sponsor’s place left free goes to its Steady offer.') : '');
   hkSkipCards([{ id:'next', to:'game', name:nat ? T_('Next Test') : T_('Next Game##the next league game'), say:!f || (nat && hc.stage === 'squad') ? T_('Pick For Me picks the squad and the first Test is played.') : hkSkipNext(f), chips:[] },
-    { id:'auto', to:'auto', name:T_('Automatic##skip ahead'), say:T_('Plays on, one result at a time, until it needs you.'), chips:[T_('Dilemmas##what Automatic stops for'), ...(clubHasMoney(job) && (mkOpens(job) || clubMidCalls(job)) ? [T_('Transfers')] : []), ...(both ? [T_('Squad Day')] : []), T_('Season’s End##what Automatic stops for')] }], storeClubFree());
+    { id:'auto', to:'auto', name:T_('Game by Game##skip ahead'), say:T_('Plays on, one result at a time, until it needs you.'), chips:[T_('Dilemmas##what Automatic stops for'), ...(clubHasMoney(job) && (mkOpens(job) || clubMidCalls(job)) ? [T_('Transfers')] : []), ...(both ? [T_('Squad Day')] : []), T_('Season’s End##what Automatic stops for')] }], storeClubFree());
 }
 /* Automatic's summaries added up, a dilemma answered between them. */
 const clubSkipAdd = (a, b) => (!a ? b : { ...b, from:a.from, tests:a.tests + b.tests, w:a.w + b.w, d:a.d + b.d, l:a.l + b.l, ms:a.ms + b.ms, nat:Object.fromEntries(Object.keys(b.nat).map(k => [k, a.nat[k] + b.nat[k]])),
@@ -54809,9 +54809,9 @@ CLUB_SCREENS.push('s-club-ask');
 if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => { if (!$('s-club-ask').hidden) careerFit($('s-club-ask')); });
 DEFAULT_FOCUS['s-club-ask'] = () => $('s-club-ask').querySelector('[data-o]');
 /* =========================================================
-   Automatic plays on a result at a time (s-coach-run; the owner, 26 Dec 2026: "Skipping ahead, I think you should still stop for results,
-   moments to get, to be able to see what's going on with the season. Effectively, automatically just continue rather than skip right to the
-   end"; asked how, "Every result, by itself"). Skip Ahead's Automatic for a club, a nation and both jobs, over the skip's own steps
+   Skip Ahead plays on a result at a time (s-coach-run; the owner, 26 Dec 2026: "Skipping ahead, I think you should still stop for results,
+   moments to get, to be able to see what's going on with the season"; and, once each came up by itself for 2.6 seconds, "Skip ahead still feels very
+   fast - I am expecting to have to at least look at each game or result"). Its Game by Game for a club, a nation and both jobs, over the skip's own steps
    (clubSkipRun, src/club.js; hcSkipRun, src/coach.js): each plays a game by Instant, hands over its card and waits. Next Game and Next Test
    are as they were.
    - Each result is in the save before it is seen, and nothing after it is, so the app can be closed on any of them: the game opens again on the
@@ -54819,33 +54819,36 @@ DEFAULT_FOCUS['s-club-ask'] = () => $('s-club-ask').querySelector('[data-o]');
      stopped on that week's Test, the hub plays it and has its result up first (clubWeekFirst, src/ui-club-call.js).
    - Nothing here draws on the game's chance or moves a job, so the season is Instant's, one by one with Pick For Me's seven, to the byte
      (tools/season-run.mjs). A seven of your own plays the first of them, as Skip Ahead has always had it.
-   - A result is up for HX.normal seconds, HX.fast with Faster pressed (kept till Slower, through a dilemma and into the next run), and
-     HX.more longer where it matters (hxMatter): into or out of the places that go up or down, top of the table, a trophy, a knockout, the
-     transfer window opening. A finger down on the bar holds the time (hxHeld), as its press is meant for the result it went down on.
-   - Pause holds it till Carry On. So do Escape, a controller's B and Android's Back (Pause is the page's data-back), the app hidden, the
-     focus lost, the phone turned upright (pause, src/ui-menus.js) and a card come up over it. Only Stop Here leaves the page, for the hub, and a
-     result that has only just come up stays HX.least seconds first.
+   - A result stays until Continue. Nothing takes it away by itself, and a press just as it came up was meant for the one before it (careerTapEarly,
+     src/career-life.js), so none is gone before it is seen.
+   - Auto is for a coach who would rather watch: each result is then up for HX.auto seconds, and HX.more longer where it matters (hxMatter): into or
+     out of the places that go up or down, top of the table, a trophy, a knockout, the transfer window opening; Continue is there all the same. A finger
+     down on the bar holds the time (hxHeld), as its press is meant for the result it went down on. It is off as each run begins, is kept through a
+     dilemma or a Squad Day, and goes off with Pause, the app hidden, the focus lost, the phone turned upright (pause, src/ui-menus.js) and a card come
+     up over it: the result then waits, as any other does.
+   - Stop Here leaves the page, for the hub, and so do Escape, a controller's B and Android's Back. Nothing is lost by it.
    - It stops where the skip stops (hxOver). A dilemma, the nation's Squad Day and a window's last screen come up themselves, and while the club
      has games left it carries on from the answer, Announce Squad or Continue (cbRun, src/ui-club.js). The halfway transfers and a target missed
      twice running have the summary page, which has the words for them, with a Carry On of its own at the transfers. The season's end, never
      past it, and the Full Game's card end it.
    - What it brings up has no press behind it, so every press on it is held for a moment, Escape too, and one begun before it for good (tapSelf,
      src/career-life.js): a finger tapping at the run answers no dilemma.
-   - The three buttons are the page's own and never drawn again: a tap, the focus and a controller's ring stay where they are as results change.
+   - Its three buttons are the page's own and never drawn again: a tap, the focus and a controller's ring stay where they are as results change.
    What a result shows is gathered by hxView, with nothing drawn in it, and hxMiddle alone draws the middle of the page (the owner has a second
    layout to choose from: one big result, your place, and a strip of W and L, which is hxView's past).
    ========================================================= */
-const HX = { normal:2.6, fast:1.2, more:0.9, least:0.7, lift:300, past:3, rows:6, steps:4, hand:false };   // seconds a result is up, and the least it is once Stop Here is pressed; ms a lifted finger's click is waited for; how many past results and rows of the table; the line's jumps with reduced motion asked for; hand: a tool has the clock (hcRunFrame, hxAll)
-let hxRun = null, hxFast = false, hxAt = -Infinity, hxDone = null;   // the run under way; Faster pressed; when its page last came up; what the last one played (the tools')
+const HX = { auto:5, more:2, least:0.7, lift:300, past:3, rows:6, steps:4, hand:false };   // seconds a result is up with Auto on, and longer where it matters; the least it is once Stop Here is pressed; ms a lifted finger's click is waited for; how many past results and rows of the table; the line's jumps with reduced motion asked for; hand: a tool has the clock (hcRunFrame, hxAll)
+let hxRun = null, hxAuto = false, hxAt = -Infinity, hxUp = -Infinity, hxDone = null;   // the run under way; Auto pressed; when its page last came up, and the result on it; what the last one played (the tools')
 const hxShown = () => !!hxRun && hxRun.up && !$('s-coach-run').hidden;
 
 /* ---------- the run ---------- */
-/* Automatic pressed, or a dilemma answered on the way. run: the skip, a game at a time. Its first result is up at once. */
+/* Game by Game pressed, or a dilemma answered on the way. run: the skip, a game at a time. Its first result is up at once. */
 function hcRunGo(run) {
-  hxRun = { run, club:hcClubMode, up:false, paused:false, stop:false, p:0, t:0, v:null, mid:!!clubJob && clubWindow(clubJob) === 'mid', at:{ club:hxPlace(true), nation:hxPlace(false) }, slots:null };   // stop: Stop Here pressed, the result only just up; p: the share of its time gone; t: the seconds it has been up; mid: the halfway window open already; at: where each side stood; slots: the rows last drawn
+  if (!cbRun) hxAuto = false;                          // cbRun: carried on from an answer, so as it was
+  hxRun = { run, club:hcClubMode, up:false, stop:false, p:0, t:0, v:null, mid:!!clubJob && clubWindow(clubJob) === 'mid', at:{ club:hxPlace(true), nation:hxPlace(false) }, slots:null };   // stop: Stop Here pressed, the result only just up; p: the share of its time gone; t: the seconds it has been up; mid: the halfway window open already; at: where each side stood; slots: the rows last drawn
   try { return hxStep(); } catch (e) { return hxFail(e); }
 }
-/* A fault in a step ends the run on the hub, and the game goes on. The frame loop (src/boot.js) asks for its next frame last, so a fault let through to it stopped
+/* A fault in a step ends the run on the hub, and the game goes on, Continue's as much as Auto's. The frame loop (src/boot.js) asks for its next frame last, so a fault let through to it stopped
    every one after, a match begun later among them (the review of 26 Dec 2026). It is reported all the same, by itself. */
 function hxFail(e) {
   const X = hxRun; hxRun = null; cbRun = null; setTimeout(() => { throw e; }, 0);
@@ -54867,6 +54870,7 @@ function hxStep() {
   X.v = hxView(X, r.value); X.p = X.t = 0; X.said = false; X.calm = hwCalm();
   hxDraw();
   if (!X.up) { X.up = true; careerShow('s-coach-run'); hxAt = performance.now(); }
+  hxUp = performance.now();
   hxFit();
   return true;
 }
@@ -54884,21 +54888,21 @@ function hxFit() {
 function hxSay(e, ways) {
   if (e) for (const t of ways) { if (e.textContent !== t) e.textContent = t; careerFit(e.parentNode || e); if (!fitOver(e)) return; }
 }
-const hxNeed = X => (hxFast ? HX.fast : HX.normal) + (X.v.more ? HX.more : 0);
+const hxNeed = X => HX.auto + (X.v.more ? HX.more : 0);
 /* A finger down on the bar, or just lifted from it with its click still to come: what it presses is meant for the result it went down on, so the next one waits
    (the review of 26 Dec 2026: Stop Here, pressed as the line filled, played one more game and took it away in a tenth of a second). */
 let hxPress = null;                                    // when the press that began on the bar went down (careerDownAt, src/career-life.js)
 const hxHeld = () => hxPress === careerDownAt && careerOwn && (careerUpAt === Infinity || performance.now() - careerUpAt < HX.lift);
 $('hx-foot').addEventListener('pointerdown', () => { hxPress = careerDownAt; });
-/* Once a frame (boot.js frame, while the page shows): the time a result has had, as a share of what it gets, so Faster never throws the line back. */
+/* Once a frame (boot.js frame, while the page shows): the time a result has had and, with Auto on, the share of what it gets. */
 function hcRunFrame(dt) { try { hxFrame(dt); } catch (e) { hxFail(e); } }
 function hxFrame(dt) {
   const X = hxRun; if (!hxShown()) return;
   if (!X.said) { X.said = true; $('hx-live').textContent = X.v.say; }   // once a result, and a frame after the page itself came up: a screen reader says what changes on a page that is already there
   X.t += dt;
   if (X.stop) { if (X.t >= HX.least) hxLeave(); return; }
-  if (X.paused || hxHeld()) return;
-  if ([...document.querySelectorAll('.modal')].some(m => m.hidden === false)) { hxPause(true); return; }   // a card over it: it waits
+  if (!hxAuto || hxHeld()) return;                     // it waits for Continue
+  if ([...document.querySelectorAll('.modal')].some(m => m.hidden === false)) { hxSet(false); return; }   // a card over it: it waits
   X.p += dt/hxNeed(X);
   if (X.p >= 1) hxStep(); else hxLine();
 }
@@ -54932,16 +54936,17 @@ function hxLeave(pressed) {
   if (X.club) hcClubMode = true;
   hcHome(); hxSelf(pressed);
 }
-function hxSpeed() { hxFast = !hxFast; hxWords(); }
-function hxPause(on) { if (!hxShown()) return; hxRun.paused = on; hxWords(); }
+/* Auto on or off, the result up having its whole time from here. */
+function hxSet(on) { if (!hxShown() || hxAuto === on) return; hxAuto = on; hxRun.p = 0; hxWords(); hxLine(); }
 /* The game's pause (src/ui-menus.js): the app hidden or left, the focus lost, the phone turned upright. True while this is the page, which then has nothing else to stop. */
-function hcRunHold() { if (!hxShown()) return false; if (!hxRun.paused) hxPause(true); return true; }
-const hxTap = (id, f) => $(id).addEventListener('click', e => { if (hxRun && !hxRun.stop && !careerTapEarly(e, hxAt)) f(); });
+function hcRunHold() { if (!hxShown()) return false; hxSet(false); return true; }
+const hxTap = (id, f, at = () => hxAt) => $(id).addEventListener('click', e => { if (hxRun && !hxRun.stop && !careerTapEarly(e, at())) f(); });
 hxTap('hx-stop', hxStop);
-hxTap('hx-fast', () => { hxSpeed(); tapHold($('hx-fast')); });   // tapHold: it says something else now, so the second of a quick double tap does not take the first back
-hxTap('hx-pause', () => { hxPause(!hxRun.paused); tapHold($('hx-pause')); });
-HC_BACK_SCREENS.push('s-coach-run');                   // Escape is its Pause (src/ui-club.js), never a way out
-DEFAULT_FOCUS['s-coach-run'] = () => $('hx-pause');
+hxTap('hx-auto', () => { hxSet(!hxAuto); tapHold($('hx-auto')); });   // tapHold: it says something else now, so the second of a quick double tap does not take the first back
+hxTap('hx-go', () => { try { hxStep(); } catch (e) { hxFail(e); } }, () => hxUp);                    // Continue, held as each result comes up: a quick double tap, or a finger a moment behind Auto, would take one away unseen
+$('s-coach-run').addEventListener('keydown', e => { if (e.repeat && (e.key === 'Enter' || e.key === ' ')) e.preventDefault(); });   // a key held down is one press, or it would run through a season
+HC_BACK_SCREENS.push('s-coach-run');                   // Escape is its Stop Here (src/ui-club.js)
+DEFAULT_FOCUS['s-coach-run'] = () => $('hx-go');
 if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => { if (hxShown()) hxFit(); });
 
 /* ---------- what a result shows ---------- */
@@ -55031,9 +55036,9 @@ function hxDraw() {
 /* The words on the bar. The buttons themselves are never drawn again. */
 function hxWords() {
   const X = hxRun, put = (id, t) => { const e = $(id); if (e.textContent !== t) e.textContent = t; };
-  put('hx-fast', hxFast ? T_('Slower##the results of a season playing on') : T_('Faster##the results of a season playing on'));
-  put('hx-pause', X.paused ? T_('Carry On') : T_('Pause'));
-  const W = X.v.next; hxSay($('hx-next'), X.stop ? [T_('Stopping')] : X.paused ? [...W.slice(0, -1).map(t => T_('Paused') + ' · ' + t), T_('Paused')] : W);
+  put('hx-auto', hxAuto ? T_('Pause') : T_('Auto##results that go on by themselves'));
+  $('hx-foot').classList.toggle('auto', hxAuto);       // the line, only while it fills
+  hxSay($('hx-next'), X.stop ? [T_('Stopping')] : X.v.next);
 }
 function hxLine() { const X = hxRun; $('hx-fill').style.transform = `scaleX(${(X.calm ? Math.floor(X.p*HX.steps)/HX.steps : X.p).toFixed(4)})`; }
 /* The middle of the page, all of it, from hxView's parts: the result with your last few under it, and beside them the table round your place. was: the slot each row had on the last
@@ -55714,7 +55719,7 @@ function frame(now) {
   if (dayWatching()) { acc = 0; dayWatchFrame(dt); requestAnimationFrame(frame); return; }
   if (s3Hold(dt)) { acc = 0; updateHud(); requestAnimationFrame(frame); return; }   // a stolen ruck shown (src/scenes-3d.js): the world holds, in real time, as it does for the Big Hit below
   if (hwShown()) { hcWatchFrame(dt); requestAnimationFrame(frame); return; }   // Head Coach's Watch (src/ui-coach-watch.js): its own pitch, its own clock
-  if (!HX.hand) hcRunFrame(dt);                             // Automatic's results, one after another (src/ui-coach-run.js), over the demo as every page is
+  if (!HX.hand) hcRunFrame(dt);                             // Skip Ahead's results, one after another (src/ui-coach-run.js), over the demo as every page is
   if (M && M.demo && uprightPhone.matches) { acc = 0; updateHud(); requestAnimationFrame(frame); return; }   // under Turn Your Phone Sideways nobody can see the demo: it waits
   if (dayIntroOn()) acc = 0;
   else if (M && !M.paused && M.phase !== 'break' && M.phase !== 'menu') {
@@ -55760,7 +55765,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     LONG, PASS_LEN, passLenOn, passReach, passLine, passPlan, passFill, passMax, passSpeedLen, passRoll, ART_ARMS, pickReceiver, pickLong, passAim, shownPass, dummyTo, passOrBlock, doPass, blockSpec, RUNON, PASS_FLIGHT, SUPPORT, openShoulder, shoulderPoint, holdShoulder, runOn, leadPass, runOnTarget, passPace, passSpeed, handleUser, userStep,
     MOVES, setBoost, gestureStep, sideStep, dummyPass, pressure },
   skip:{ SKIP, on:skipOn, offer:skipOffer, start:skipStart, frame:skipFrame, running:() => !!skipRun },   // src/skip-time.js: Skip to Full Time
-  seasonRun:{ HX, state:() => hxRun, shown:hxShown, frame:hcRunFrame, step:hxStep, all:hxAll, done:() => hxDone, hold:hcRunHold, need:() => (hxRun ? hxNeed(hxRun) : 0), fast:v => (v == null ? hxFast : hxFast = !!v), view:hxView, middle:hxMiddle, draw:hxDraw, fit:hxFit, tapSelf, TAP_SELF },   // src/ui-coach-run.js: Automatic, a result at a time. HX.hand = true: the tool has the clock; all(): to its end at once
+  seasonRun:{ HX, state:() => hxRun, shown:hxShown, frame:hcRunFrame, step:hxStep, all:hxAll, done:() => hxDone, hold:hcRunHold, need:() => (hxRun ? hxNeed(hxRun) : 0), auto:v => { if (v != null) hxSet(!!v); return hxAuto; }, view:hxView, middle:hxMiddle, draw:hxDraw, fit:hxFit, tapSelf, TAP_SELF },   // src/ui-coach-run.js: Skip Ahead's Game by Game, a result at a time. HX.hand = true: the tool has the clock; all(): to its end at once
   running:{ on:runMoves, now:runNow, hand:runHand, fire:runFire },   // src/running-moves.js
   kick:{ KICK, CAM, toFrame, toWorld, frameVec, makeGoal, goalOf, windNow, makeWind, kickWind, launchOf, posAt, velAt, crossOf, judgeCross, scores, curlOf, clearPower, aimFor, aimAt, bandOf, strikeGoal, cpuKickInputs, gradeOf, verdictOf, layoutOf, kickCam, kickPose, ballAt, kickView, verdictLow, pr, cutTitle, goalLabels,
     dropZone, metresMade, projectHold, holdSteps, holdLead, kickLabel, rushersOf, rushAt, blockedBy, startDropCut, applyDrop, stopSpot, stageDrop, cpuDrop, cpuDropStrike, cpuDropOffer, kickBall, kickScene, arrowShow },

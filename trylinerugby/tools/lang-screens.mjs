@@ -828,11 +828,11 @@ function pageScenes(T, H) {
       click('cb-table'); await cap('table', 's-coach-table'); click('hkt-back');
       click('cb-info'); await cap('info', 's-club-info'); click('ci-back');
       click('cb-squad'); await cap('squad', 's-coach-squad'); click(all('#hq-cols [data-id]')[0]); await cap('squad-man', ['s-coach-squad', 'hq-side']); click('hq-full'); await cap('man', 's-coach-player'); click('hn-back'); click('hq-x'); click('hq-back');
-      // Automatic, a result at a time (26 Dec 2026): the first, one with three under it, paused and hurried, a dilemma, the result that opens the halfway window, and the season's last
+      // Automatic, a result at a time (26 Dec 2026): the first, one with three under it, with Auto on, a dilemma, the result that opens the halfway window, and the season's last
       const RUN = T.seasonRun, had = new Set(), once = async (name, yes = true, want = 's-coach-run') => { if (!yes || had.has(name)) return false; had.add(name); RUN.frame(0); await cap(name, want); return true; }; RUN.HX.hand = true;   // hand: a result waits to be seen
       const playOn = async () => { CL.skipGo('auto'); for (let g = 0; g < 90 && (RUN.state() || CL.run()); g++) {
         if (!RUN.state()) { if (!had.has('automatic-ask')) { had.add('automatic-ask'); await cap('automatic-ask', 's-club-ask', false, 'cq-face'); } CL.askTap(1); continue; }   // the question is chance's, and one about nobody has no face
-        const v = RUN.state().v; if (!await once('automatic') && await once('automatic-on', v.past.length > 2 && v.where.length > 1)) { RUN.fast(true); click('hx-pause'); await cap('automatic-paused', 's-coach-run'); RUN.fast(false); click('hx-pause'); }
+        const v = RUN.state().v; if (!await once('automatic') && await once('automatic-on', v.past.length > 2 && v.where.length > 1)) { click('hx-auto'); await cap('automatic-auto', 's-coach-run'); click('hx-auto'); }
         await once('automatic-window', v.matter.length && CL.window(CL.job) === 'mid'); await once('automatic-off', v.next.length > 4); await once('automatic-last', CL.job.stage === 'done'); RUN.step(); } };
       click('cb-skip'); await cap('skip', 's-coach-skip'); CL.Q.n = 6; await playOn(); CL.Q.n = 0; await cap('skipped', 's-coach-skipped');
       click('hg-go'); await cap('halfway', 's-club-market'); click('mk-back'); await cap('halfway-hub', 's-club'); await playOn(); if (had.size < 5) throw Error('Automatic showed only ' + [...had]); RUN.HX.hand = false;   // the halfway window, then on, to the season's end
