@@ -146,12 +146,12 @@
             <li><b>Cones:</b> footwork and clean changes of direction.</li>
             <li><b>Create a Gap:</b> running at a defender, then passing at the right moment, with more players a side as the rounds go on.</li>
             <li><b>Kicking:</b> aiming first, then a controlled strike.</li>
-            <li><b>Defend a Breakaway:</b> getting across to help when a team-mate is beaten, and reading a support runner. At the Kids level, on Minis and for a Mini it ends with a tag, not a tackle.</li>
+            <li><b>Defend a Breakaway:</b> getting across to help when a team-mate is beaten, and reading a support runner. At the Minis level, with Minis teams and for a Mini it ends with a tag, not a tackle.</li>
             <li><b>Tackling:</b> head behind the ball carrier, eyes up, aiming low at the legs and well below the chest, arms round and legs driving.</li>
             <li><b>Driving:</b> a low, strong body shape with the hips lower than the shoulders, and timing the push.</li>
             <li><b>Ball Back:</b> a safe two-handed hold, falling without an arm out to stop the fall, and getting the ball back to the team.</li>
           </ul>
-          <p><span id="gu-starts">Contact starts at under-9 with the tackle only. Under-9s have no scrums and pass the ball on when tackled, so Driving and the placing in Ball Back go further than under-9s play.</span> Real contact skills need a club coach and planned, supervised sessions. The Kids level and Minis hide Contact Games, and a Mini is asked to be sure before leaving Minis. The game asks an age group (Mini, Junior or Adult), which can be skipped, to set its level. It asks no gender: making a male or female player sets the teams, Men or Women, and that can be skipped too. Both stay on this device. Mini turns on the Kids level and Minis. A first name or nickname can be given to tell players apart, and stays on this device too. Mini hides Contact Games at any level, and Driving waits for Adult.</p>
+          <p><span id="gu-starts">Contact starts at under-9 with the tackle only. Under-9s have no scrums and pass the ball on when tackled, so Driving and the placing in Ball Back go further than under-9s play.</span> Real contact skills need a club coach and planned, supervised sessions. The Minis level and Minis teams hide Contact Games, and a Mini is asked to be sure before leaving them. The game asks an age group (Mini, Junior or Adult), which can be skipped, to set its level. It asks no gender: making a male or female player sets the teams, Men or Women, and that can be skipped too. Both stay on this device. Mini turns on the Minis level and Minis teams. A first name or nickname can be given to tell players apart, and stays on this device too. Mini hides Contact Games at any level, and Driving waits for Adult.</p>
           <p><b>Head knocks:</b> <span id="gu-knocks">if anyone may have a concussion, they stop playing straight away and see a doctor or call NHS 111 within a day. No sport for at least 24 hours, and no match for at least 21 days, with a phased return in between.</span></p>
           <p class="pr-line">Coaching Tips Written Independently, in Line With Rugby Governing Body Guidance. Not Endorsed by Any Rugby Body. Not a Substitute for a Qualified Coach.</p>
           <button class="btn" id="pr-grown-back" data-back>Back to Skill Games</button>
@@ -270,17 +270,17 @@
 
 <section class="screen" id="s-hub" hidden>
   <div class="wrap">
-    <div class="head"><div><p class="eyebrow" id="hub-eyebrow">Championship</p><h2 class="title" id="hub-title">Round 1 of 5</h2><p class="chase" id="hub-chase"></p></div></div>
+    <div class="head"><div><p class="eyebrow" id="hub-eyebrow">Championship</p><h2 class="title" id="hub-title">Round 1 of 5</h2><p class="chase" id="hub-chase"></p></div><button class="btn cr-headback" id="hub-back" data-back>Back to Menu</button></div>
     <div id="hub-next"></div>
     <div class="honours" id="hub-hon" hidden></div>
     <div class="season-summary" id="hub-summary"></div>
     <details class="cabinet" id="hub-cabinet"><summary>Trophy Cabinet</summary><div id="hub-history"></div></details>
-    <div class="tbl"><table>
+    <div class="tbl" data-scroll tabindex="0" role="region" aria-label="Table"><table>
       <thead><tr><th class="rk">#</th><th class="t">Team</th><th data-note="played">P</th><th data-note="won">W</th><th data-note="drawn">D</th><th data-note="lost">L</th><th>PD</th><th>BP</th><th>Pts</th></tr></thead>
       <tbody id="hub-table"></tbody>
     </table></div>
-    <div class="results" id="hub-results"></div>
-    <div class="row2"><button class="btn" id="hub-back" data-back>Back to Menu</button><button class="btn warn" id="hub-reset">Start Fresh</button></div>
+    <div class="results" id="hub-results" data-scroll tabindex="0" role="region" aria-label="Results"></div>
+    <button class="btn warn" id="hub-reset">Start Fresh</button>
   </div>
 </section>
 
@@ -314,7 +314,7 @@
 
 <section class="screen" id="s-profile" tabindex="-1" aria-labelledby="pf-title" hidden>
   <div class="pf">
-    <div class="su-head pf-head"><button class="btn su-back" id="pf-back" data-back>Back to Team</button><div class="su-name"><h2 class="title" id="pf-title">My Profile</h2></div></div>
+    <div class="su-head pf-head"><button class="btn su-back" id="pf-back" data-back>Back to Settings</button><div class="su-name"><h2 class="title" id="pf-title">My Profile</h2></div></div>
     <div class="pf-body">
       <div class="pf-me">
         <div class="cr-lookpic pf-pic"><canvas id="pf-cv" width="126" height="158" aria-hidden="true" hidden></canvas><span id="pf-shirt"></span></div>
@@ -406,11 +406,11 @@
 <section class="screen" id="s-career-table" hidden>
   <div class="wrap">
     <div class="head"><div><p class="eyebrow" id="cl-eyebrow">Career</p><h2 class="title" data-note="league">Table</h2></div><button class="btn cr-headback" id="cl-back" data-back>Back to Career</button></div>
-    <div class="tbl"><table>
+    <div class="tbl" data-scroll tabindex="0" role="region" aria-label="Table"><table>
       <thead><tr><th class="rk">#</th><th class="t">Team</th><th data-note="played">P</th><th data-note="won">W</th><th data-note="drawn">D</th><th data-note="lost">L</th><th>PD</th><th>BP</th><th>Pts</th></tr></thead>
       <tbody id="cl-table"></tbody>
     </table></div>
-    <div class="results" id="cl-results"></div>
+    <div class="results" id="cl-results" data-scroll tabindex="0" role="region" aria-label="Results"></div>
   </div>
 </section>
 
@@ -500,7 +500,7 @@
 
 <section class="screen" id="s-coach-result" hidden>
   <div class="wrap hr-wrap">
-    <div class="head"><div><p class="eyebrow" id="hr-eyebrow">Head Coach</p><h2 class="title" id="hr-title">Won</h2></div></div>
+    <div class="head"><div><p class="eyebrow" id="hr-eyebrow">Head Coach</p><h2 class="title" id="hr-title">Won</h2></div><p class="hr-day" id="hr-day" hidden></p></div>
     <div id="hr-score"></div>
     <div class="hr-news" id="hr-news"></div>
     <button class="btn primary" id="hr-go">Next</button>
@@ -710,7 +710,7 @@
     <div class="scoring">
       <div><b>5</b><span>Try</span></div><div><b>2</b><span>Conversion</span></div><div><b>3</b><span>Penalty</span></div><div><b>3</b><span>Drop Goal</span></div>
     </div>
-    <button class="btn" id="h-back" data-back>Back to Menu</button>
+    <button class="btn" id="h-back" data-back>Back to Skill Games</button>
   </div>
 </section>
 
@@ -955,7 +955,7 @@
   <div class="wrap">
     <div class="head"><div><p class="eyebrow">Championship</p><h2 class="title">Trophy Cabinet</h2></div></div>
     <div class="cabinet home-cabinet" id="home-history"></div>
-    <button class="btn" id="cab-back" data-back>Back to Team</button>
+    <button class="btn" id="cab-back" data-back>Back to Settings</button>
   </div>
 </section>
 <section class="screen" id="s-duel" hidden>
@@ -988,7 +988,7 @@
     <div class="head lk-head"><div><p class="eyebrow lk-tally" id="lk-tally"></p><h2 class="title">Locker</h2></div></div>
     <div class="seg lk-tabs" id="lk-tabs"><button>Medals</button><button>Ball</button><button>Boots</button><button>Legends</button><button>Achievements</button></div>
     <div class="lk-body" id="lk-body"></div>
-    <button class="btn lk-back" id="lk-back" data-back>Back to Team</button>
+    <button class="btn lk-back" id="lk-back" data-back>Back to Settings</button>
   </div>
 </section>
 <div id="practice-cue" hidden aria-live="polite"><strong id="pr-objective"></strong><span id="pr-cue"></span></div>

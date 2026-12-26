@@ -265,7 +265,7 @@ function navCands(layer) {
   for (const el of layer.querySelectorAll('.btn, .team, .seg button, .sw, .ck-tile, .step, summary, .app-action, .fl-r, .my-box[role="button"], .hq-row, .hq-tick, .hz-pl, .hz-lead, .hz-who, .hr-player, .hy-player, .wk-price, .cb-tile, .hw-range, [data-scroll], .pad-field')) {   // [data-scroll]: a list that scrolls in its own box (club mode's table and its page's lists), so a controller can land on it and scroll it; .pad-field: a name field (Create Team's, Create Your Own Club's), which A opens for typing   // Head Coach's men (src/ui-coach.js): Squad Day's rows and tick boxes, the match-day sheet's players, leaders and the tray's two names, the player of the match and the close season's names, so a man's sheet opens with a controller too; .fl-r: the team screen's Filter's rows; the home's My Team box, one button (src/ui-menus.js); .ck-tile: Your Look's portraits, locks and faces (src/ui-career.js)
     if (el.disabled || el.hidden || el.getAttribute('aria-disabled') === 'true' || (el.closest && el.closest('[hidden]'))) continue;
     const r = el.getBoundingClientRect(); if (!r.width || !r.height) continue;
-    if (el.hasAttribute && el.hasAttribute('data-scroll') && !navScrolls(el) && r.top >= 0 && r.bottom <= (typeof innerHeight === "number" ? innerHeight : Infinity)) continue;   // a short list all in view: nothing to scroll or bring into view, so never a stop
+    if (el !== focusEl && el.hasAttribute && el.hasAttribute('data-scroll') && !navScrolls(el) && r.top >= 0 && r.bottom <= (typeof innerHeight === "number" ? innerHeight : Infinity)) continue;   // a short list all in view: nothing to scroll or bring into view, so never a stop, but where the ring is already: brought into view by it, the list was dropped and Down went back to the top (26 Dec 2026)
     out.push(el);
   }
   if (layer.id === 'm-filter' && layer.classList && layer.classList.contains('fl-embed')) for (const id of ['t-sback', 't-skip']) { const b = $(id); if (b && !b.hidden && b.getBoundingClientRect().width) out.push(b); }   // the setup's Club holds its Filter in the step: the step's Back and Skip are in reach (src/ui-menus.js)
@@ -312,13 +312,14 @@ function setFocus(el) {
   }
   if (typeof pickHint === 'function') pickHint();          // the team screen's hint for the lift follows the ring (src/ui-menus.js)
 }
-const DEFAULT_FOCUS = { 's-home':() => $('b-quickgame'), 's-join':() => $('j-go'), 'm-pen':() => ($('p-goal').disabled ? $('p-touch') : $('p-goal')), 'm-break':() => $('br-go'), 'm-pause':() => $('pz-resume') };
+const DEFAULT_FOCUS = { 's-home':() => $('b-quickgame'), 's-hub':() => ['hub-play', 'hub-euro', 'hub-new'].map(id => $(id)).find(e => e && e.isConnected !== false) || $('hub-back'), 's-join':() => $('j-go'), 'm-pen':() => ($('p-goal').disabled ? $('p-touch') : $('p-goal')), 'm-break':() => $('br-go'), 'm-pause':() => $('pz-resume') };
 let navOnly = null;                                        // two player: the one seat that may act on the top layer (the team pick, the penalty card), or null for either
 function navOwner(seat) { return (M && M.paused) || navOnly == null || seat == null || seat === navOnly; }   // the pause card is anyone's, whatever card it covers
 function navSide(seat) {                                   // the one button a restricted seat may still press: none since the team screen gave each seat its own side (2026-11-11)
   return null;
 }
 /* The nearest of cands from el in the direction (dx, dy): within 60 degrees of it, by the distance along it plus twice the sideways offset.
+   Left and Right take the next one on the same row first (Skip to Full Time to Quit Match, never up to the camera row, which sits nearer).
    The ring's move, and the home's arrow keys (src/ui-menus.js). */
 function navNearest(cands, el, dx, dy) {
   const r0 = el.getBoundingClientRect(), cx = r0.left + r0.width/2, cy = r0.top + r0.height/2;
@@ -328,7 +329,7 @@ function navNearest(cands, el, dx, dy) {
     const r = c.getBoundingClientRect(), ex = r.left + r.width/2 - cx, ey = r.top + r.height/2 - cy;
     const along = ex*dx + ey*dy, side = Math.abs(ex*dy - ey*dx);
     if (along <= 0 || side > along*1.732) continue;
-    const s = along + 2*side;
+    const s = along + 2*side - (dx && side < 4 ? 1e6 : 0);  // the same row: its middle level with this one's
     if (s < bs) { bs = s; best = c; }
   }
   return best;
@@ -398,7 +399,8 @@ function navMove(seat, dx, dy) {                           // the nearest candid
   const skip = layer.id === 's-teams' && typeof pickSkip === 'function' ? pickSkip : null;   // the team screen: a ring lifted off a card passes over the cards (src/ui-menus.js)
   let best = layer.id === 's-setup' || layer.id === 's-profile' ? profileNav(cands, focusEl, dx, dy) : navNearest(skip ? cands.filter(el => !skip(el)) : cands, focusEl, dx, dy);   // the profile's screens: the nearest that way, or anywhere on that side (src/profile.js)
   if (dy < 0 && !dx && layer.id === 's-coach-close' && focusEl.id === 'hy-go') best = navOver(cands, focusEl, dy) || best;   // the close season: Up from the wide Start Season is what is right over it (a club's Market and Contracts), never past it to the academy
-  if (!best && dy && !dx && layer.id === 's-coach-sheet') best = navOver(cands, focusEl, dy);   // the match-day sheet: Down from a card over a wide button never stops short
+  if (dy && !dx && layer.id === 's-hub') best = navOver(cands, focusEl, dy) || best;   // a championship: from Back, in the corner, Down is Play Match under it. It was past 60 degrees, so the ring went on to Start Fresh (the review of 26 Dec 2026)
+  if (!best && dy && !dx && (layer.id === 's-coach-sheet' || (focusEl.hasAttribute && focusEl.hasAttribute('data-scroll')))) best = navOver(cands, focusEl, dy);   // the match-day sheet: Down from a card over a wide button never stops short; and a wide list under a Back in the corner (My Player's table): Up never stops on the list (26 Dec 2026)
   if (best && typeof best.closest === 'function' && best.getAttribute('role') === 'tab') {   // into a tablist from outside it (the home's bar): on its chosen tab, as Tab lands, never the nearest one
     const list = best.closest('[role="tablist"]'), sel = list && !list.contains(focusEl) && list.querySelector('[role="tab"][aria-selected="true"]');
     if (sel && cands.includes(sel)) best = sel;

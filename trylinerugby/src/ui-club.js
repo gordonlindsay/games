@@ -52,11 +52,12 @@ function clubSackedOpen() {
   cnAt = performance.now(); renderClubNew(); careerShow('s-club-new');
 }
 /* After the sack: are the three clubs a level below the one you coached last season? Not at the very bottom, where they are its own (the
-   review of Club 2: sacked in the bottom league, the screen said "A level down" over three clubs of that same league). */
+   review of Club 2: sacked in the bottom league, the screen said "A level down" over three clubs of that same league). How many levels:
+   relegated and sacked, they are two below the league you were in. */
 function cnSackedDown() {
   const job = clubJob, h = (job.history || []).slice(-1)[0], id = (job.offers || [])[0];
   const at = id ? job.chain.findIndex(c => c.ids.includes(id)) : -1;
-  return !h || at < 0 || at < h.i;
+  return !h || at < 0 ? 1 : Math.max(0, h.i - at);
 }
 const cnOffers = () => (cnDraft.mode === 'sacked' ? clubJob.offers || [] : clubOffersAt(cnDraft.floor, cnDraft.seed));
 /* A club as the start screen shows it: its shirt, name, and rating, and the target its board would set (Win Promotion, Top Half, Stay Up),
@@ -84,7 +85,7 @@ function renderClubNew() {
   const d = cnDraft, sacked = d.mode === 'sacked', own = !sacked && d.own;
   $('cw-eyebrow').textContent = sacked ? sideName(clubSide(clubJob)) + ' · ' + T_('Sacked') : T_('Coach a Club');
   $('cw-title').textContent = own ? T_('Create Your Own Club') : sacked ? T_('Three Clubs Ask You') : T_('Pick Your Club');
-  $('cw-line').textContent = sacked ? (cnSackedDown() ? T_('A level down. Pick one to start again.') : T_('No league below this one. Pick one to start again.')) : ''; $('cw-line').hidden = !sacked;
+  $('cw-line').textContent = sacked ? (cnSackedDown() > 1 ? T_('Two levels down. Pick one to start again.') : cnSackedDown() ? T_('A level down. Pick one to start again.') : T_('No league below this one. Pick one to start again.')) : ''; $('cw-line').hidden = !sacked;
   $('cw-top').hidden = sacked || own;
   $('cw-clubs').hidden = own; $('cw-own').hidden = !own;
   $('cw-go').textContent = own ? T_('Found the Club') : T_('Take the Job');
@@ -151,7 +152,7 @@ function clubNewGo() {
   if (d.own) {
     const name = $('cw-name').value.replace(/\s+/g, ' ').trim(), code = clubCode(name, $('cw-code').value);
     if (!name || !nameOk(name) || !code) {               // why not, brought into view: on a short phone it sits above the fold (the review of Club 2)
-      const n = $('cw-note'); n.textContent = T_(NAME_SAY); n.hidden = false;
+      const n = $('cw-note'); n.textContent = name ? T_(NAME_SAY) : T_('Type a name first.'); n.hidden = false;
       if (n.scrollIntoView) n.scrollIntoView({ block:'center' });   // the name field above it in view too
       return false;
     }
@@ -251,7 +252,8 @@ function renderClubHub() {
   $('cb-eyebrow').textContent = clubLeague(job);
   $('cb-title').textContent = f ? f.label : T_('Season {0}', job.year);
   const place = clubGames(job) ? clubPlaceNow(job) : 0, T = place && clubHasMoney(job) ? clubTotals(job) : null;   // the record beside the place where the card has the club's tiles in its room
-  $('cb-line').textContent = !place ? '' : [ordinal(place), ...(T ? [T_('Won') + ' ' + T.w, ...(T.d ? [T_('Drawn') + ' ' + T.d] : []), T_('Lost') + ' ' + T.l] : [])].join(' · '); $('cb-line').hidden = !place;
+  const off = f && f.round && !clubFixtures(job, clubYour(job))[f.round - 1].some(p => p.includes(job.id)) ? [T_('No Game in Round {0}', f.round)] : [];   // an odd league's round off passes by itself: said, or Round 1 was followed by Round 3
+  $('cb-line').textContent = [...(place ? [ordinal(place)] : []), ...(T ? [T_('Won') + ' ' + T.w, ...(T.d ? [T_('Drawn') + ' ' + T.d] : []), T_('Lost') + ' ' + T.l] : [])].join(' · ') + off.map(t => (place ? '\u00a0· ' : '') + t.replace(/ /g, '\u00a0')).join(''); $('cb-line').hidden = !$('cb-line').textContent;
   $('cb-next').innerHTML = f ? careerFixtureHtml(f).replace(/data-fit>/g, 'data-fit="wrap">') : '';   // a long name on two lines, never over the next (Old Caterhamians Women)
   $('cb-reset').textContent = clubLinked() ? T_('Start Fresh: Club') : T_('Start Fresh'); cbResetArmed = false;
   clubHubCall(job);                                    // Club 3: the two cards, Union Watch, and Next across both jobs (src/ui-club-call.js)
@@ -337,7 +339,8 @@ function renderClubEnd() {
   const tiles = careerTile(T_('Place##table'), ordinal(out.place)) + careerTile(T_('Won'), out.w) + careerTile(T_('Drawn'), out.d) + careerTile(T_('Lost'), out.l);
   /* out.money - job.funds: what Continue will book, the prize money and the sponsors' finish bonuses, so this and the close season's tile say the same. */
   const cash = out.money == null ? '' : `<p class="hv-press cv-cash${out.red ? ' warn' : ''}">${clubCoinIn(q => T_('Money: {0} · This Season {1}', q, clubMoneySigned(clubLedgerNet(job.ledger) + out.money - job.funds)), out.money)}</p>`;
-  $('cv-body').innerHTML = `<p class="hv-press">${esc(out.league + (out.up && clubOutcomeWord(out) !== T_('Promoted') ? ' · ' + T_('Promoted') : out.down && clubOutcomeWord(out) !== T_('Relegated') ? ' · ' + T_('Relegated') : ''))}</p><div class="cr-tiles" style="--n:4">${tiles}</div><p class="hv-press">${esc(out.press.map(p => pressSay(p)).join(' · '))}</p>${cash}`;   // the place and the money targets on one line, so Continue stays in view
+  const to = job.chain[out.i + (out.up ? 1 : out.down ? -1 : 0)], next = (out.up || out.down) && to && out.verdict !== 'sack' ? clubDivName(to.k) : '';   // the league you go to: it was not named until the season after had started (played through, 26 Dec 2026)
+  $('cv-body').innerHTML = `<p class="hv-press">${esc(out.league + (next ? ' · ' + (out.up ? T_('Up to {0}', next) : T_('Down to {0}', next)) : out.up ? ' · ' + T_('Promoted') : out.down ? ' · ' + T_('Relegated') : ''))}</p><div class="cr-tiles" style="--n:4">${tiles}</div><p class="hv-press">${esc(out.press.map(p => pressSay(p)).join(' · '))}</p>${cash}`;   // the place and the money targets on one line, so Continue stays in view
   $('cv-go').innerHTML = `${T_('Continue')}<span class="hsub">${esc(out.verdict === 'sack' ? T_('Find a New Club') : clubNatBeforeClose(job) ? T_('Squad Day') : T_('Close Season'))}</span>`;
   storeMark($('cv-go'), 'coach', clubOpen());
   careerFit($('s-club-end'));

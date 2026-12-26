@@ -115,6 +115,7 @@ for (const seed of [5, 23, 61]) {
 }
 { // who left: never last summer's; and no fee on Kids
   const j = summer(5), gone = C.ending(j)[0]; gone.g = 900; C.renewSet(j, gone.id, 0); C.newSeason(); season(j); j.board.strikes = 0; C.advance(); const n = C.hist(j).news; ok(n && (!n.left || n.left.g < 900), 'who was let go last summer is not in this season\'s paper');
+  { const H = C.hist(j); H.p.goals = { id:0, s:'Tester', n:56, y:j.year }; n.rec = { k:'goals', n:56 }; C.paperOpen(); ok(/Most Goals\s*Tester 56/.test(text('cp-paper')), 'a player\'s record says whose it is, not the top player\'s over it'); n.rec = { k:'win', n:34, m:0 }; C.paperOpen(); ok(/Biggest Win\s*34/.test(text('cp-paper')), 'a win\'s has no name'); }
   n.rec = { k:'paid', n:3000 }; C.paperOpen(); const adult = /Highest Fee Paid/.test(text('cp-paper')); settings.kids = true; settings.diff = 0; j.kids = true; C.paperOpen(); ok(adult && (C.band(j) !== 'none' || !/Fee/.test(text('cp-paper'))) && C.band(j) === 'none', 'a fee\'s record is in an adults\' paper, and gone with Kids switched on');
   settings.kids = false; settings.diff = 1; const k = fresh(6); settings.kids = true; settings.diff = 0; C.hist(k).paid = { n:3000, y:k.year }; season(k); k.board.strikes = 0; const h = C.hist(k); h.win = null; h.run = { now:0, n:0, y:0 }; for (const q of KINDS) if (h.p[q]) h.p[q].y = 0; C.advance(); ok(C.band(k) !== 'none' || !h.news || !h.news.rec, 'nor made on Kids'); settings.kids = false; settings.diff = 1;
 }

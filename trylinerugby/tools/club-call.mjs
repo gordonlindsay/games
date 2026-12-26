@@ -573,6 +573,7 @@ const away = { weeks:0, wrong:[], back:0, up:0, notes:0 };
     const last = Math.max(...Object.keys(q.mine).map(Number)) + 1, next = C.ahead(q).round + 1;   // the table's numbers: the club may have had a week off
     ok(m && last <= +m[1] && +m[1] < next && C.next().job === 'nation' && /Round 1 of 5|Round 1 v /.test(then) && !/After Round/.test(then), `the nation's card says after which round (${m && m[0]}), and Round 1 when it is next, between the club's Round ${last} and Round ${next}`);
   }
+  { const q = both(168, { cat:'women' }); C.hubOpen(); const t = $('cb-card').innerHTML.replace(/<[^>]+>/g, '|'), m = t.match(/\|v ([^|·]+) · After Round/); ok(q.cat === 'women' && m && !/Women/.test(m[1]) && /Round 1 v (?![^|]*Women)/.test(t), `a women's side: who is next is said the same way on both cards (${m && m[1]})`); }
   // where Back goes, what Continue brings, which job Start Fresh ends
   const b = both(162); C.hubOpen(); ok($('cb-reset').textContent === 'Start Fresh: Club', 'the hub of both says which job Start Fresh ends');
   $('cb-jnat').click(); ok(up('s-coach'), 'the nation\'s hub from its card');
@@ -582,6 +583,10 @@ const away = { weeks:0, wrong:[], back:0, up:0, notes:0 };
   ok(until(() => b.stage === 'done' && C.next().job === 'club'), 'the club\'s season over'); C.hubOpen();
   ok(up('s-club-end') && /Squad Day/.test($('cv-go').innerHTML) && !/Close Season/.test($('cv-go').innerHTML), 'its Continue says Squad Day, the nation\'s summer coming first');
   C.onGo(); ok(up('s-club-paper'), 'the season\'s paper first'); C.paperGo(); ok(up('s-club') && $('cb-title').textContent === 'Squad Day', 'and that is what comes');
+  { // Start Fresh from the nation's own hub: back at Manage, where the club still is, as the club's goes (played through, 26 Dec 2026: it went to the home screen)
+    const q = both(167); C.hubOpen(); $('cb-jnat').click(); $('hk-reset').click(); const armed = !!H.get(); $('hk-reset').click();
+    ok(armed && !H.get() && C.job === q && up('s-manage') && /Pick a nation/.test($('mg-nation').innerHTML), 'the nation started fresh: Manage, with the club still there');
+  }
   const alone = fresh({ seed:163, id:bottomOffer('ENG', 163, 'SUR') }); while (alone.stage === 'tests') H.sim(); C.hubOpen();
   ok(/Close Season/.test($('cv-go').innerHTML), 'a club alone: Close Season, as before'); C.advance(); C.newSeason(); C.hubOpen(); ok($('cb-reset').textContent === 'Start Fresh', 'and Start Fresh');
   // damaged saves
@@ -657,6 +662,14 @@ const say = x => T.lang.T(x.line.k, ...(x.line.v || []));
     } else if (at < 0) quiet++; else wrong.push(`${id}: two missed running and no stop (${canon(h.history.map(x => x.met))})`);
   }
   ok(fired >= 3 && !wrong.length && once === fired && stepped === step, `a target missed twice running stops it on the window that missed it, once, and only then (${fired} jobs stopped, ${quiet} went five seasons; a game at a time the same in ${stepped} of ${step})${wrong.length ? ': ' + wrong.slice(0, 4).join('; ') : ''}`);
+
+  // and how many: a third window missed is never "twice" (the nation's own skip has said so since 25 Dec 2026; with both jobs it did not until the review of 26 Dec):
+  // to the season's end, and a game at a time, which stops on the window's last screen
+  { const heard = [], want = n => (n > 2 ? `Target missed ${n} times running` : 'Target missed twice running');
+    for (const before of [1, 2, 3]) for (const to of ['season', 'game']) { j = both(175, own); h = H.get(); until(() => h.stage === 'tests' && h.win === 'summer');
+      h.history = Array.from({ length:before }, () => ({ year:1, kind:'champ', place:6, w:0, d:0, l:5, won:false, met:false })); h.target = { id:'summer', n:3 }; for (const t of h.tests.teams.slice(1)) for (const k of H.KEYS) t[k] = 5;
+      let w = null; for (let g = 0; g < 60 && !(w && w.stop); g++) w = C.skip(to, only('target')); const t = w && w.stops.find(x => x.id === 'target'); heard.push([to, before + 1, t ? say(t) : null]); }
+    ok(heard.length === 6 && heard.every(([, n, words]) => words === want(n)), `a target missed 2, 3 or 4 windows running is counted as it is, with both jobs (${canon(heard)})`); }
 
   // two at once, each told
   j = both(175, own); h = H.get(); until(() => h.stage === 'tests' && h.win === 'summer'); cap = H.man(h, H.sheet(h).c); cap.age = 35; h.pref.c = cap.id;

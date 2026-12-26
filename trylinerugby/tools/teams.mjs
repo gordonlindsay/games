@@ -230,6 +230,7 @@ function playOut() {
   ok(/<button class="btn bx" id="b-quickgame" autofocus>[\s\S]*?<span class="bx-name">Quick Match<\/span>/.test(html) && !html.includes('id="b-continue"') && !html.includes('id="b-quick"') && /<button class="btn bx" id="b-match">[\s\S]*?<span class="bx-name">Play<\/span>/.test(html), 'Quick Match takes the focus; Play is its own mode');
   ok(!html.includes('data-key="duels"'), 'the Duels switch is gone');
   ok(html.includes("duels:'live'"), 'a match you play passes live duels');
+  ok(/<p class="chase" id="hub-chase"><\/p><\/div><button class="btn cr-headback" id="hub-back" data-back>Back to Menu<\/button><\/div>\s*<div id="hub-next">/.test(html), 'the way out of a championship is beside its title, on the screen as it opens (26 Dec 2026: it was under the results, 500px off a phone held sideways)');
   ok(!/<dt[^>]*>Saving<\/dt>/.test(html) && /<button class="btn warn" id="hub-reset">Start Fresh<\/button>/.test(html), 'Start Fresh is the table\'s own button (re-pinned 2026-11-09: How to Play\'s Saving entry, which explained it, went with the prose)');
 
   X.newChamp(X.NATIONS[0], X.NATIONS.slice(1));

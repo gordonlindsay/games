@@ -401,6 +401,7 @@ const until = (f, max = 20000) => { for (let i = 0; i < max && U.watchState() &&
       U.end(); U.start({ nat:'ENG', cat:'men', seed:5 }); U.announce(); if (lone) watchAll(speed, lone); else ok(false, `a golden point ${want} found`);
     }
   }
+  ok(/first score wins/.test(U.watchLines({ k:'golden' })[0]), 'golden point says how it is won: a try or a goal, whichever comes first');
   const kinds = Object.keys(look);
   ok(['try', 'goal', 'wide', 'golden', 'break', 'touch', 'last play', 'past the hooter'].every(k => ['key', 'normal', 'fast'].every(sp => kinds.some(x => x.startsWith(sp + ' ' + k)))), `every kind seen at every speed: ${kinds.map(k => `${k} ${look[k]}`).join(', ')}`);
   for (const k of kinds) ok(!worst[k], `${k}: each of ${look[k]} held at least ${least[k].toFixed(2)}s, in words, ${k.includes('try before') ? 'the scorer over the line, ' : ''}the crowd up${worst[k] ? ' (one ' + worst[k] + ')' : ''}`);

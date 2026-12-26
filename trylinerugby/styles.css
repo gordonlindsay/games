@@ -78,6 +78,8 @@ h2.title{margin:0;font:900 clamp(34px,8vw,52px)/.9 var(--display);text-transform
 .seg button{appearance:none;border:0;background:transparent;min-height:44px;padding:0 6px;font-weight:700;color:var(--chalk-dim);cursor:pointer}
 .seg button+button{border-left:1.5px solid var(--rule-hi)}
 .seg button[aria-pressed="true"]{background:var(--chalk);color:var(--night)}
+.seg:not(.bd-design) button:is(:focus-visible,.padfocus){outline-offset:-4px}   /* a ring stays inside its segment: the strip clips anything outside it, and only a sliver of it showed */
+.seg:not(.bd-design) button:is([aria-pressed="true"],[aria-selected="true"]):is(:focus-visible,.padfocus){outline-color:var(--night)!important}   /* on the chalk of the one picked, in the night's ink: chalk on chalk was no ring at all */
 .resume-note{margin:0;font-size:13px;color:var(--chalk-dim);text-align:center}
 @media (orientation:landscape) and (max-height:560px){
   /* a phone held sideways: every screen closer to the edges */
@@ -1201,6 +1203,12 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
 .hr-news{display:flex;flex-direction:column;gap:6px}
 .hr-news p{margin:0;padding:8px 12px;border-radius:6px;background:var(--panel);font:700 15px/1.3 var(--body)}
 .hr-news .hr-pom{color:var(--flood)}
+#s-coach-result .head{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:end;gap:0 16px}
+#s-coach-result .head > div{display:contents}   /* the league and round over the whole width; the home day beside the title alone */
+#s-coach-result .head .eyebrow{grid-column:1 / -1}
+.hr-day{margin:0;text-align:right;text-wrap:balance;font:700 13px/1.25 var(--body);color:var(--chalk-dim)}   /* a club's home day, beside Won or Lost: who came, and what it brought */
+.hr-day b{display:block;color:var(--chalk);font-size:15px}
+.hr-day i{font-style:normal;white-space:nowrap}
 .hv-press{margin:0;color:var(--chalk-dim);font:700 15px/1.3 var(--body)}
 .hy-lists{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .hy-list{display:flex;flex-direction:column;gap:6px;min-width:0;padding:10px 12px;border:1.5px solid var(--rule);border-radius:8px;background:var(--panel)}
@@ -1436,6 +1444,7 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
 .lang-why{margin:0;font-size:13px;line-height:1.3;color:var(--chalk-dim)}
 #b-lang{display:flex;align-items:center;justify-content:center;gap:8px}
 .lang-list .btn[aria-pressed="true"]{background:var(--chalk);color:var(--night);border-color:var(--chalk)}
+.lang-list .btn[aria-pressed="true"] .jw{filter:drop-shadow(0 0 1px var(--night)) drop-shadow(0 0 1px var(--night))}   /* a white shirt on the chalk, England's among them: an edge round it */
 #m-lang:has(.padfocus) .btn:focus-visible:not(.padfocus){outline:none}   /* a controller's ring is the one outline */
 @media (orientation:landscape) and (max-height:420px){   /* a phone held sideways: three rows of 44px shirts, the heading smaller, so the card fits 568x320 with no scroll */
   #m-lang{padding-block:8px}
@@ -1568,16 +1577,17 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
 @media (orientation:landscape) and (max-height:560px){
   #s-locker .lk-wrap{max-width:900px;min-height:100%;grid-template-columns:minmax(124px,150px) minmax(0,1fr);grid-template-areas:"head body" "tabs body" "back body";grid-template-rows:auto 1fr auto;gap:10px 14px}
   #s-locker h2.title{font-size:40px}
+  #s-locker .btn.lk-back{padding-inline:4px}   /* Back to Settings on one line in the narrow column */
   .lk-tabs{grid-auto-flow:row;align-self:start}
   .lk-tabs button+button{border-left:0;border-top:1.5px solid var(--rule-hi)}
   .lk-body{align-self:center}
-  .lk-body.lk-t4{align-self:start;max-height:calc(100dvh - 24px);overflow-y:auto}   /* the 23 achievements scroll beside the tabs, so the tabs and Back to Team stay on the screen */
+  .lk-body.lk-t4{align-self:start;max-height:calc(100dvh - 24px);overflow-y:auto}   /* the 23 achievements scroll beside the tabs, so the tabs and Back to Settings stay on the screen */
   .lk-tally{gap:10px}
 }
 @media (orientation:landscape) and (max-width:620px){
   #s-locker .lk-wrap{grid-template-columns:124px minmax(0,1fr)}   /* the smallest phone: the tabs give the tiles their room */
   .lk-leg{padding-inline:0}
-  #s-locker .btn.lk-back{padding-inline:4px}
+  #s-locker .btn.lk-back{font-size:13px}
   .lk-why{padding-inline:2px;white-space:normal}   /* On Fire Twice takes two lines */
   #seven-detail .cr-traits{grid-template-columns:repeat(2,minmax(0,1fr))}   /* Safe Hands in half a small phone */
 }
@@ -1622,11 +1632,15 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
   #m-break .card:has(#br-row:not([hidden])) > #br-actions{grid-column:1}
   #m-break .card:has(#br-row:not([hidden])) > #br-row{grid-column:2}
   #m-break .card:has(#br-row:not([hidden])) :is(#br-actions,#br-row) .btn{min-height:48px;height:100%;padding-inline:6px}
+  /* and from the second match on, the series on the result's own line: a row of its own put the three buttons 12px under the edge at 320 tall */
+  #m-break .card:has(#br-row:not([hidden])) > #br-tries,#m-break .card:has(#br-row:not([hidden])) > #br-series{grid-row:3}
+  #m-break .card:has(#br-row:not([hidden])) > #br-series{text-align:right}
+  #m-break.lk-on .card:has(#br-row:not([hidden])):has(#br-series:not([hidden])) > #br-medals{grid-row:1 / span calc(var(--lk-rows,5) - 1)}
   /* table points and a cup's line (Championship, cups, My Player, Head Coach): beside the result, or over the medals, never a row of their own, which put Continue under the edge once the highlights' buttons were up (played through, 26 Dec 2026) */
   #m-break:not(.lk-on) .card:has(#br-pts:not([hidden])){width:min(560px,100%);display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;align-items:baseline}
   #m-break:not(.lk-on) .card:has(#br-pts:not([hidden])) > *{grid-column:1 / -1}
-  #m-break:not(.lk-on) .card:has(#br-pts:not([hidden])) > #br-tries{grid-column:1;grid-row:3}
-  #m-break:not(.lk-on) .card > #br-pts{grid-column:2;grid-row:3;text-align:right}
+  #m-break:not(.lk-on) .card:has(#br-pts:not([hidden])) > #br-tries{grid-column:1;grid-row:3;font-size:13px}
+  #m-break:not(.lk-on) .card:has(#br-pts:not([hidden])) > #br-pts{grid-column:2;grid-row:3;text-align:right;font-size:13px}   /* as strong as the rule over it: with the longest names it lay across the result (the review of 26 Dec 2026) */
   #m-break.lk-on .card > #br-pts{grid-column:2;grid-row:1;align-self:center;padding-left:18px}
   #m-break.lk-on .card:has(#br-pts:not([hidden])) > #br-medals{grid-row:2 / span calc(var(--lk-rows,5) - 2)}
 }
@@ -2012,8 +2026,6 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
 .hp-settings .set-sound,.hp-settings .set-commentary,.hp-settings .set-hints,.hp-settings .set-lang{grid-column:span 4}
 .hp-settings .set-diff{grid-column:1/-1}
 .hp-settings.settings{flex:0 1 auto;margin-block:auto}
-.hp-settings .seg button:focus-visible,.hp-settings .seg button.padfocus{outline-offset:-4px}   /* inside its segment, which clips anything outside it: the keyboard's focus and a controller's ring alike (the ring's top and bottom were cut off) */
-.hp-settings .seg button[aria-pressed="true"]:focus-visible,.hp-settings .seg button[aria-pressed="true"].padfocus{outline-color:var(--night)!important}   /* on the chalk of the one pressed, in the night's ink: chalk on chalk was no ring at all */
 body.dev-pad #hp-settings button:focus-visible:not(.padfocus),#hp-settings:has(.padfocus) button:focus-visible:not(.padfocus){outline:none}   /* a controller's ring is the one outline, as on the grown-up check (#m-gate): the DOM focus a controller leaves where Settings opened (Kids, say) would read as a second */
 .hp-settings.grown .set-sound,.hp-settings.grown .set-commentary,.hp-settings.grown .set-hints,.hp-settings #b-grown{grid-column:span 3}
 .hp-settings #b-grown{align-self:end;min-height:47px;padding-inline:8px;white-space:nowrap}
@@ -2028,6 +2040,7 @@ body.dev-pad #hp-settings button:focus-visible:not(.padfocus),#hp-settings:has(.
 .team.locked:not(.pk-make) .pk-rate{margin-right:26px}   /* and its stars' line (Stronger Side, My Team, Form): where the name is fitted small (568x320) that line rises level with the lock, which sat on Stronger Side (2026-12-09, a side outside the free tier's) */
 .lk-leg.locked{position:relative}
 .lk-leg.locked::after{position:absolute;top:6px;left:6px;margin:0;width:11px;height:14px;color:var(--chalk)}   /* top left: the jersey's overall badge sits on its right */
+#s-hub #hub-reset{width:calc(50% - 5px);margin-left:auto}   /* where it always was, at the foot on the right; Back is beside the title */
 /* the Trophy Cabinet, its own screen now; a World Cup's Pools, a plain button; no disclosure triangle on any summary */
 #s-cabinet .cabinet{display:flex;flex-direction:column;gap:6px}
 .cup-poolbtn{min-height:44px;margin-top:6px}
@@ -2791,6 +2804,7 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 #hp-settings .seg,#ts-tabs,#t-cat{background:#0b211b;border:1px solid #38594c;border-radius:9px}
 :is(#hp-settings,#ts-tabs,#t-cat) .seg button,#ts-tabs button,#t-cat button{border:0;font-size:15px;color:#b5cbc1}
 :is(#hp-settings) .seg button[aria-pressed=true],#ts-tabs button[aria-selected=true],#t-cat button[aria-pressed=true]{background:#295744;color:#fff;border-radius:7px;box-shadow:inset 0 -3px #8fe2b6}
+:is(#hp-settings) .seg button[aria-pressed=true]:is(:focus-visible,.padfocus),#ts-tabs button[aria-selected=true]:is(:focus-visible,.padfocus),#t-cat button[aria-pressed=true]:is(:focus-visible,.padfocus){outline-color:var(--chalk)!important}   /* these are green, not chalk: the night's ink was lost on them */
 #s-teams.simple .pk-ctx,.simple .pk-fav span,.simple .pk-step,.simple .pk-league,.simple .pk-rate,.simple:not(.compare) :is(.tstars,.pk-stats){display:none!important}
 #s-teams.simple .pk-side{background:#122e25;border:1px solid #365a49;box-shadow:none;padding:6px 14px;gap:2px}
 #s-teams.simple .pk-card{background:none;border:none;box-shadow:none;padding:6px 12px}
@@ -3247,7 +3261,7 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
 #s-club .hk-stat{padding:5px 4px}
 #s-club .hk-stat .lbl{letter-spacing:.02em!important}
 .tbl tr.down td:first-child{box-shadow:inset 4px 0 0 var(--alert)}
-.cb-tbl{max-height:calc(12 * 34px + 40px);overflow-y:auto}   /* about 12 rows in view: a 16-club league scrolls inside its box */
+.cb-tbl{max-height:calc(12 * 39px + 40px);overflow-y:auto}   /* 12 rows in view, a whole 12-club league (it cut the last at 34 a row on a tablet and a laptop): a 16-club league scrolls inside its box */
 #s-club-end .chase.warn,#s-club-end #cv-line.warn{color:var(--alert)}
 .ci-lists{grid-template-columns:repeat(3,minmax(0,1fr))}
 .hy-list ul.ci-rows{display:flex;flex-direction:column}   /* one row a line, at every height (the close season's two-a-row is for its names) */
@@ -3268,6 +3282,7 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
   #s-club .cr-card{gap:8px}
   .cb-tbl{max-height:calc(7 * 30px + 34px)}
   .ci-hist{max-height:calc(6 * 24px)}
+  .ci-lists > :nth-child(2) .ci-hist{max-height:max(144px,calc(100dvh - 140px))}   /* Seasons has its column to itself: the room there is, or the fifth season's place was cut off with half the page empty */
 }
 @media (max-width:620px){
   .cn-top{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -3329,9 +3344,10 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
 /* ===== Club 4 (src/club-money.js, src/ui-club.js): the club's money ===== */
 /* What the club runs, a tile each under the target and the mood (or under the club's card with both jobs, or across the close season): its word over
    how it stands, and the arrow on the right. Five of them leave the last a row to itself. */
+#cb-line{text-wrap:wrap}   /* balanced, it broke between Lost and 2 with a round off after it */
 .cb-desk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .cb-desk > :last-child:nth-child(odd){grid-column:1 / -1}
-.hk-target.cb-tile{display:grid;grid-template-columns:auto auto minmax(0,1fr);align-content:center;gap:1px 6px;width:100%;min-height:46px;padding:4px 10px;font:inherit;color:inherit;text-align:left;cursor:pointer;border:1px solid var(--rule)}
+.hk-target.cb-tile{display:grid;grid-template-columns:auto auto minmax(9px,1fr);align-content:center;gap:1px 6px;width:100%;min-height:46px;padding:4px 10px;font:inherit;color:inherit;text-align:left;cursor:pointer;border:1px solid var(--rule)}
 .cb-tile .lbl{grid-area:1 / 1 / 2 / 4;min-width:0;margin-right:14px;overflow:hidden;white-space:nowrap}
 .cb-tile b{grid-row:2;min-width:0;white-space:nowrap}
 .cb-tile b:last-child{grid-column:1 / 4;margin-right:14px}   /* nothing beside it: the tile's width, less the arrow's, so its words are fitted inside the tile and never run out of it */
@@ -3446,8 +3462,8 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
 }
 @media (orientation:landscape) and (max-width:700px){
   .cm-close.hy-list{padding-inline:5px}
-  .cm-close .cb-desk{grid-template-columns:minmax(0,.95fr) minmax(0,.9fr) minmax(0,1.3fr) minmax(0,1fr) minmax(0,1.25fr)}
-  .cm-close .hk-target.cb-tile{padding:3px 6px}
+  .cm-close .cb-desk{grid-template-columns:minmax(0,1.1fr) minmax(0,.86fr) minmax(0,1.3fr) minmax(0,.95fr) minmax(0,1.19fr)}
+  .cm-close .hk-target.cb-tile{grid-template-columns:auto auto minmax(0,1fr);padding:3px 6px}   /* no arrow to keep clear of */
   .cm-close .cb-tile::after{display:none}
   .cm-close .cb-tile .lbl{margin-right:0;letter-spacing:.02em}
   .cm-close .cb-tile b:last-child{margin-right:0}
@@ -3531,6 +3547,7 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
 .mk-n{display:inline-block;min-width:18px;padding:3px 4px;border-radius:9px;background:var(--flood);color:var(--flood-ink);font:800 12px/1 var(--body);text-align:center}
 .mk-main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:12px;align-items:start}
 .mk-list{display:flex;flex-direction:column;gap:5px;margin:0;padding:0;list-style:none;max-height:max(196px,calc(100vh - 190px));overflow-y:auto}
+@media (min-height:600px){.mk-list{max-height:calc(100vh - 206px)}}   /* a tablet, a laptop: the taller title, so the list scrolls and the page does not */
 .mk-list li{min-width:0}
 .hy-player.mk-row{display:grid;grid-template-columns:22px minmax(0,1fr) auto 34px;grid-template-rows:auto auto;align-items:center;gap:2px 8px;padding:5px 8px;min-height:48px}
 .hy-player.mk-row[aria-pressed="true"]{border-color:var(--flood);box-shadow:inset 0 0 0 1.5px var(--flood)}
@@ -3550,6 +3567,7 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
 .mk-about{font:700 13px/1.25 var(--body);overflow-wrap:anywhere}
 .mk-left{color:var(--chalk-dim);font:700 12px/1.25 var(--body)}
 .mk-left.mk-pair{color:var(--gold)}
+.mk-left.dl-no{color:var(--alert)}   /* a stay refused, in the note's own place: the years stay under the finger that tapped them */
 .mk-vs,.mk-side .hz-st{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr);align-items:center;gap:0 6px}
 .mk-vs b,.mk-vs .lbl{min-width:0;overflow:hidden;white-space:nowrap}
 .mk-vs b{font:900 17px/1.1 var(--display);text-align:center;text-transform:uppercase}
