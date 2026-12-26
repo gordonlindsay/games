@@ -377,7 +377,8 @@ function hwStands(w, h, s, ox, oy, dpr) {
   // each side: its middle, along it, out from the pitch, its length, the room outside it
   const sides = [[ox + X/2, oy, 1, 0, 0, -1, X, oy], [ox + X/2, oy + Y, 1, 0, 0, 1, X, h - oy - Y], [ox, oy + Y/2, 0, 1, -1, 0, Y, ox], [ox + X, oy + Y/2, 0, 1, 1, 0, Y, w - ox - X]];
   sides.forEach(([mx, my, ax, ay, nx, ny, long, room], q) => {
-    const avail = room - apron - dpr, want = HW_ROWS[G.step], row = clamp(avail/want, 2.5*dpr, 1.1*s), rows = Math.min(want, Math.floor(avail/row + 1e-6)); if (rows < 1) return;
+    const avail = room - apron - dpr, most = HW_ROWS[HW_ROWS.length - 1], row = clamp(avail/most, 2.2*dpr, 1.1*s), fit = Math.floor(avail/row + 1e-6); if (fit < 1) return;
+    const rows = fit >= most ? HW_ROWS[G.step] : Math.max(1, Math.round(fit*HW_ROWS[G.step]/most));   // where the biggest ground does not fit, a share of what does: every step is deeper than the last on any phone
     const at = (a, o) => [mx + ax*a + nx*o, my + ay*a + ny*o], bowl = G.step > 2, half = o => long*HW_SPAN[G.step]/2 + (bowl ? o : 0);
     const strip = (o0, o1, col) => { const e = half(o0), f = half(o1), P = [at(-e, o0), at(e, o0), at(f, o1), at(-f, o1)]; g.beginPath(); P.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.fillStyle = col; g.fill(); };
     const deep = apron + rows*row;

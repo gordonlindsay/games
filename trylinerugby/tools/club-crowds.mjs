@@ -74,6 +74,17 @@ const homeNext = j => { for (let g = 0; j.stage === 'tests' && H.ahead(j).home !
   { const q = all(fresh(31), true); q.board.strikes = 0; C.advance(); if (q.offered) C.callNotYet(); C.folSet(q, F.at[1]); C.paperGo(); C.hubOpen(); const t = (document.getElementById('hy-body').innerHTML.match(/<button[^>]*id="hy-works"[\s\S]*?<\/button>/) || [''])[0]; ok(q.stage === 'close' && C.seats(q).turned > 0 && /cm-going/.test(t) && /Ground Full/.test(says(t)), `and the close season's page (${says(t)})`); }
 }
 
+// 3b. the ground a match is seen in (clubGroundSeen, src/club-works.js; the owner, 26 Dec 2026: "You're upgrading the stadium, you're not really seeing much change")
+{
+  const bad = [], away = j => { for (let g = 0; j.stage === 'tests' && H.ahead(j).home === 0 && g < 9; g++) H.sim(); return j; }, look = ['club', 'club', 'county', 'county', 'international'];
+  for (let cap = 0; cap < 5; cap++) { const j = homeNext(fresh(9)); j.ground = { ...j.ground, cap }; const S = C.seats(j), G = C.groundSeen(j, H.ahead(j)); if (G.step !== cap || Math.abs(G.fill - S.crowd/W.holds[cap]) > 1e-9 || !G.own) bad.push(`at home with step ${cap}: ${JSON.stringify(G)}`);
+    const w = H.watchGo() && H.watchState(); if (!w || w.ground.step !== cap || w.ground.home !== 0 || Math.abs(w.ground.fill - G.fill) > 1e-9) bad.push(`watched with step ${cap}`); H.watchFinish(); }
+  for (let cap = 0; cap < 5; cap++) { const j = homeNext(fresh(9)); j.ground = { ...j.ground, cap }; const G = C.groundSeen(j, H.ahead(j)); if (!H.play()) { bad.push('would not play'); break; } const v = T.matchday.venue(), g = T.M.hc.ground; if (!g || g.step !== cap || v.id !== look[cap] || v.label !== 'Club ground' || Math.abs(v.fill - G.fill) > 1e-9 || v.home !== 0) bad.push(`played with step ${cap}: ${v.id}, ${v.label}, ${v.fill}`); D.goHome(); }
+  { const j = away(fresh(9)), f = H.ahead(j), n = C.groundSeen(j, f), own = C.groundNew(j).cap; j.ground = { ...j.ground, cap:4 }; const G = C.groundSeen(j, f); if (f.home !== 1 || G.own || G.step !== own || G.step !== n.step || !(G.fill > 0.2 && G.fill <= 1)) bad.push(`away: ${JSON.stringify(G)}, the league's step ${own}`); }
+  setAge('mini'); { const j = homeNext(fresh(9)), G = C.groundSeen(j, H.ahead(j)); if (G.own || G.step !== C.groundNew(j).cap || !(G.fill > 0.2 && G.fill <= 1)) bad.push(`Minis: ${JSON.stringify(G)}`); } setAge('adult');
+  ok(!bad.length, `a match at home is seen in the ground as built and as full as it is, watched and played, each step its own look; away and on Minis the league's own${bad.length ? ': ' + bad.join('; ') : ''}`);
+}
+
 // 4. up, over the summer, and the sack
 {
   let went = 0, bigger = 0; const kept = [];
