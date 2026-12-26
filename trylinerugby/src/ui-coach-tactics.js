@@ -74,11 +74,11 @@ const tacJustSlid = () => performance.now() - tacLetGo < 300;   // the click a b
 const tacPress = (b, t) => (tacJustSlid() ? null : [b.dataset.tac, b.dataset.v === 'flanks' && t.push === 'flanks' ? 'centre' : b.dataset.v]);
 /* ---------- the seven lined up ---------- */
 /* Where each shirt stands, [across from the left touchline, down from the line they attack], in hundredths of the picture: up the pitch and
-   deep to run on to the ball; the same further back; or six in a flat line with the scrum-half sweeping behind it. The push leans them its way. */
+   deep to run on to the ball; the same further back; or all seven in the line, nobody kept back. The push leans them its way. */
 const TAC_SPOT = {
   attack:{ 1:[20, 38], 2:[40, 34], 3:[63, 38], 4:[52, 57], 5:[36, 62], 6:[17, 69], 7:[84, 58] },
   neutral:{ 1:[20, 49], 2:[40, 45], 3:[63, 49], 4:[52, 67], 5:[36, 72], 6:[17, 79], 7:[84, 68] },
-  defence:{ 6:[9, 65], 1:[25, 61], 2:[41, 60], 5:[58, 60], 3:[74, 61], 7:[91, 65], 4:[50, 86] } };
+  defence:{ 6:[8, 65], 1:[22, 61], 2:[36, 60], 5:[50, 59], 4:[64, 60], 3:[78, 61], 7:[92, 65] } };
 const TAC_LEAN = { left:x => x*0.88, right:x => 100 - (100 - x)*0.88, centre:x => 50 + (x - 50)*0.88, flanks:x => 50 + (x - 50)*1.04 };
 const tacSpots = t => Object.fromEntries(Object.entries(TAC_SPOT[t.shape]).map(([n, [x, y]]) => [n, [TAC_LEAN[t.push](x), y]]));
 /* Drawn in box: the arrows and lines in an svg, the shirts over it as discs in the kit, which glide to where the next choice has them. */
