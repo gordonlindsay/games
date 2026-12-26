@@ -1,17 +1,18 @@
 /* Optional browser installation and cached play. A new version applies by itself, on the home menu only: once the home has
    been quiet for OFFLINE.idle (no pointer, key or controller input, and nothing still held down) with nothing open over it,
    and this is the game's only window, the waiting worker takes over and the page reloads on the new version ('Updating'
-   shows meanwhile). A match, a drill or any other screen never reloads: the version waits for the next home. Saves are
+   shows meanwhile, and from when the version starts to come in, so whoever is on the home knows to wait for it: the owner, 26 Dec 2026, on
+   the last version still). A match, a drill or any other screen never reloads: the version waits for the next home. Saves are
    written before the home shows. */
 const OFFLINE = { idle:1500, tick:250, again:5000, check:3600e3, answer:4000 };   // ms: the quiet a home needs; how often it looks while a version waits; the wait after another window held it back; between checks for a new version; for the worker's answer
-const offlineApp = { started:false, live:false, home:false, ready:false, readinessRequest:0, prompt:null, prompting:false, waiting:null, asking:null, requested:false, changed:false, reloaded:false,
+const offlineApp = { started:false, live:false, home:false, ready:false, readinessRequest:0, prompt:null, prompting:false, waiting:null, asking:null, requested:false, loading:false, changed:false, reloaded:false,
   controller:null, registration:null, homeAt:0, inputAt:0, retryAt:0, checkedAt:0, timer:0, held:new Map(), touches:0 };
 const offlineNow = () => Date.now();
 function offlineRender() {
   const bar = $('app-tools'), install = $('b-install'), updating = $('offline-update'), status = $('offline-status');
   if (!bar || !install || !updating || !status) return;
   install.hidden = !offlineApp.prompt;
-  updating.hidden = !offlineApp.requested;
+  updating.hidden = !(offlineApp.requested || offlineApp.loading);
   status.hidden = !offlineApp.ready;
   bar.hidden = !offlineApp.home || (install.hidden && updating.hidden && status.hidden);
   if (typeof homeFit === 'function') homeFit();             // beside the wordmark: My Team's box fitted again under it (src/ui-menus.js)
@@ -112,7 +113,7 @@ function offlineApply() {
   if (!worker || typeof MessageChannel === 'undefined') return;
   offlineApp.asking = worker;
   const stop = () => { offlineApp.asking = null; };
-  const later = () => { stop(); offlineApp.retryAt = offlineNow() + OFFLINE.again; offlineSoon(); };
+  const later = () => { stop(); offlineApp.retryAt = offlineNow() + OFFLINE.again; if (offlineApp.loading) { offlineApp.loading = false; offlineRender(); } offlineSoon(); };   // held back by another window: nothing says Updating while it waits
   offlineAsk(worker, { type:'GAME_WINDOWS' }, data => {
     if (!data || data.type !== 'GAME_WINDOWS' || typeof data.count !== 'number' || data.count > 1) { later(); return; }
     if (offlineApp.waiting !== worker || !offlineQuiet()) { stop(); offlineSoon(); return; }   // the player moved, or left the home, while it woke
@@ -169,8 +170,10 @@ function offlineRegistration(registration) {
   };
   const watch = worker => {
     if (!worker || typeof worker.addEventListener !== 'function') return;
+    if (worker === registration.installing && offlineControlled()) { offlineApp.loading = true; offlineRender(); }   // a newer version coming in, over one this page runs; the first visit's is no update
     worker.addEventListener('statechange', () => {
       if (worker.state === 'installed' || worker.state === 'activated') refresh();
+      else if (worker.state === 'redundant' && offlineApp.loading) { offlineApp.loading = false; offlineRender(); }   // it could not come in whole: the next check tries again
     });
   };
   refresh(); watch(registration.installing); watch(registration.waiting);
