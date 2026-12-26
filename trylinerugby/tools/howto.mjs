@@ -1,10 +1,10 @@
 // How to Play (2026-11-09, Gordon: "it's a block of text - better to show controls from a UI perspective and leave it there"): a picture
 // of the match screen sideways, the stick and the three action buttons where they sit in play and in their own colours, each part named
 // with its jobs (the stick's how in the words of the device: Tap Across and Tap Back on a computer's keys); the scoring strip; on a
-// computer or with a controller, the keys and the pad's buttons; Back to Menu alone. Replay Tutorial, which only forgot the tutorial
+// computer or with a controller, the keys and the pad's buttons; Back to Skill Games alone. Replay Tutorial, which only forgot the tutorial
 // (a press showed nothing), is gone, and tutReset stays for the tools. In Chromium (where Playwright is installed): one screen with no
 // scroll at 844x390 and 667x375, touch and desk, with an iPhone's insets too, and at 640x360, 740x360, an iPhone X's 812x375 and a
-// controller on a Pro Max's 926x428; nothing over anything; the keyboard and a controller reach Back to Menu.
+// controller on a Pro Max's 926x428; nothing over anything; the keyboard and a controller reach Back to Skill Games.
 //   node tools/howto.mjs   Exits 1 on any failure.
 import { langs } from './langs.mjs';
 process.env.SEED ??= '5';
@@ -69,15 +69,15 @@ const titled = s => s.split(/\s+/).filter(Boolean).every((w, i) => (i && SMALL.h
   ok(/width:124px/.test(stick) && /width:calc\(var\(--s\)\*124px\)/.test(ring) && /width:54px/.test(knob) && /width:calc\(var\(--s\)\*54px\)/.test(rk) && /\.ctl-p\{[^}]*width:calc\(var\(--s\)\*44px\)/.test(css) && /\.pause\{[^}]*width:44px/.test(css), 'the stick, its knob and the pause button at their sizes in play, scaled');
 }
 
-// 2. the rest of the screen: the scoring strip, the two rows on a computer, Back to Menu alone; nothing else
+// 2. the rest of the screen: the scoring strip, the two rows on a computer, Back to Skill Games alone; nothing else
 {
   const score = [...help.matchAll(/<div><b>(\d)<\/b><span>([^<]+)<\/span><\/div>/g)].map(m => m[2] + ' ' + m[1]);
   ok(score.join() === 'Try 5,Conversion 2,Penalty 3,Drop Goal 3', `the scoring strip: ${score.join(', ')}`);
   const pts = (js.match(/const POINTS_NORMAL = \{ try:(\d), conversion:(\d), penalty:(\d), dropGoal:(\d) \};/) || []).slice(1);   // the Normal rule set's points (RULES, src/data.js): every match adds from its rule set
   ok(pts.join() === score.map(s => s.slice(-1)).join() && /M\.score\[team\] \+= M\.rules\.points\.try; M\.tries/.test(js) && /M\.score\[team\] \+= M\.rules\.points\[kind === 'conversion' \? 'conversion' : kind === 'drop' \? 'dropGoal' : 'penalty'\]/.test(js) && /M\.score\[team\] \+= M\.rules\.points\.dropGoal; say\('Drop Goal'/.test(js), 'and they are the points the game adds');
   ok(/<div class="ctl-keys desk-only" id="h-keys"><div class="ctl-krow" id="h-kb"><span class="lbl">Keyboard<\/span><\/div><div class="ctl-krow" id="h-pad"><span class="lbl">Controller<\/span><\/div><\/div>/.test(help), 'the Keyboard and Controller rows, on a computer or with a controller only (desk-only)');
-  ok(help.indexOf('id="h-pic"') < help.indexOf('id="h-keys"') && help.indexOf('id="h-keys"') < help.indexOf('class="scoring"') && help.indexOf('class="scoring"') < help.indexOf('id="h-back"'), 'in order: the picture, the rows, the scoring strip, Back to Menu');
-  ok((help.match(/<button/g) || []).length === 1 && /<button class="btn" id="h-back" data-back>Back to Menu<\/button>\s*<\/div>\s*$/.test(help) && !/row2/.test(help), 'Back to Menu is the only button, a row to itself');
+  ok(help.indexOf('id="h-pic"') < help.indexOf('id="h-keys"') && help.indexOf('id="h-keys"') < help.indexOf('class="scoring"') && help.indexOf('class="scoring"') < help.indexOf('id="h-back"'), 'in order: the picture, the rows, the scoring strip, Back to Skill Games');
+  ok((help.match(/<button/g) || []).length === 1 && /<button class="btn" id="h-back" data-back>Back to Skill Games<\/button>\s*<\/div>\s*$/.test(help) && !/row2/.test(help), 'Back to Skill Games is the only button, a row to itself');
   ok(!/<dl|<dt|<dd|<p[ >]|Replay|Tutorial|Hints|Table|First Matches|50:22|Coach|The Ball|Install|Saving|2 Players|Player 1|web-only|app-only/.test(help), 'nothing else: no prose row, no Replay Tutorial, no Two Players, no browser or app entry');
   // its CSS is one block under its marker, whatever block another change puts after it; nothing of it outside the block
   const mark = '/* ===== how to play ===== */', mi = css.indexOf(mark), mj = css.indexOf('/* =====', mi + mark.length), block = css.slice(mi, mj < 0 ? css.length : mj), rest = css.slice(0, mi) + (mj < 0 ? '' : css.slice(mj));
@@ -103,8 +103,8 @@ const titled = s => s.split(/\s+/).filter(Boolean).every((w, i) => (i && SMALL.h
   const sw = js.slice(js.indexOf('function renderHintSwitches'), js.indexOf('/* the tutorial */'));
   ok(sw.length > 100 && !/h-replay|tut/.test(sw), 'renderHintSwitches touches no Replay Tutorial');
   D.settings().tut = D.TUT_IDS.slice(); D.tutReset(); ok(typeof D.tutReset === 'function' && D.settings().tut.length === 0, 'tutReset stays, unused by the game, for the tools');
-  ok(/\$\('b-help'\)\.addEventListener\('click', \(\) => \{ renderHowTo\(\); showScreen\('s-help'\); \}\);/.test(js) && /\$\('h-back'\)\.addEventListener\('click', \(\) => goHome\(\$\('b-help'\)\)\);/.test(js), 'How to Play opens through renderHowTo, and Back to Menu goes home onto its button');
-  $('h-back').click(); ok($('s-help').hidden && !$('s-home').hidden, 'Back to Menu goes home');
+  ok(/\$\('b-help'\)\.addEventListener\('click', \(\) => \{ renderHowTo\(\); showScreen\('s-help'\); \}\);/.test(js) && /\$\('h-back'\)\.addEventListener\('click', \(\) => goHome\(\$\('b-help'\)\)\);/.test(js), 'How to Play opens through renderHowTo, and Back to Skill Games goes home onto its button');
+  $('h-back').click(); ok($('s-help').hidden && !$('s-home').hidden, 'Back to Skill Games goes there');
 }
 
 await browserChecks();
@@ -120,8 +120,8 @@ function chromium() {
 }
 // 4. In Chromium: one screen with no scroll at 844x390 and 667x375 (touch, desk, an iPhone's insets), and at 640x360 and 740x360 (a
 //    360-tall phone), an iPhone X's 812x375 with its insets and a Pro Max's 926x428 with them, nothing over anything and all in the
-//    frame, nothing under 12px, Back to Menu full width at 48px; at 568x320 a scroll but still nothing over anything; the stick's words
-//    the device's; Tab and a controller reach Back to Menu, and it goes home.
+//    frame, nothing under 12px, Back to Skill Games full width at 48px; at 568x320 a scroll but still nothing over anything; the stick's words
+//    the device's; Tab and a controller reach Back to Skill Games, and it goes home.
 async function browserChecks() {
   if (process.env.GAME || process.env.NO_BROWSER) { console.log('skip the browser checks (GAME or NO_BROWSER set)'); return; }
   const chrome = chromium();
@@ -176,9 +176,9 @@ async function browserChecks() {
       const m = await page.evaluate(measure), kind = `${w}x${h}${insets ? ' insets' : ''} ${desk ? 'desk' : 'touch'}`;
       if (w === 568) ok(!m.over.length && !m.out.length && m.wide <= 0, `${kind}: a scroll is allowed here (${m.scroll}px), but nothing sits over anything, all in the frame, no sideways scroll (${[...m.over, ...m.out].join('; ') || 'clear'})`);
       else {
-        ok(m.scroll <= 0 && m.wide <= 0 && m.backIn, `${kind}: one screen, no scroll (${m.scroll}px over), Back to Menu on it`);
+        ok(m.scroll <= 0 && m.wide <= 0 && m.backIn, `${kind}: one screen, no scroll (${m.scroll}px over), Back to Skill Games on it`);
         ok(!m.over.length && !m.out.length, `${kind}: nothing in the picture sits over anything, and all of it in the frame (${[...m.over, ...m.out].join('; ') || 'clear'}; the picture ${m.pic.join('x')})`);
-        ok(m.back[0] === m.back[2] && m.back[1] >= 48, `${kind}: Back to Menu is the screen's full width and 48px tall (${m.back.join('/')})`);
+        ok(m.back[0] === m.back[2] && m.back[1] >= 48, `${kind}: Back to Skill Games is the screen's full width and 48px tall (${m.back.join('/')})`);
         ok(desk ? m.rows.length === 2 && m.rows.every(r => r <= 30) : !m.rows.length, `${kind}: ${desk ? 'the two rows, each on one line' : 'no keys or pad rows on a phone'} (${m.rows.join(', ') || 'none'})`);
       }
       ok(!m.small.length, `${kind}: nothing under 12px (${m.small.join(', ') || 'none'})`);
@@ -192,14 +192,14 @@ async function browserChecks() {
       ok(!y.over.length && !y.out.length && (w === 568 || y.scroll <= 0), `${kind}, the switch off: nothing over anything there either (${[...y.over, ...y.out].join('; ') || 'clear'})`);
       const said = desk ? 'Run, Tap Across Side Step, Tap Back Dummy' : 'Drag Run, Flick Across Side Step, Pull Back Dummy';
       ok(y.stick === said, `${kind}, the switch off: the stick reads ${said} (${y.stick})`);
-      if (w === 844 && !insets) {   // the keyboard's Tab and a controller reach Back to Menu, and it goes home; the hint switches render with no Replay Tutorial
+      if (w === 844 && !insets) {   // the keyboard's Tab and a controller reach Back to Skill Games, and it goes home; the hint switches render with no Replay Tutorial
         await page.keyboard.press('Tab');
         const tab = await page.evaluate(() => document.activeElement && document.activeElement.id);
         await page.keyboard.press('Enter');
         const home = await page.evaluate(() => !document.getElementById('s-home').hidden && document.getElementById('s-help').hidden);
-        ok(tab === 'h-back' && home, `${kind}: Tab lands on Back to Menu (${tab}) and Enter goes home`);
+        ok(tab === 'h-back' && home, `${kind}: Tab lands on Back to Skill Games (${tab}) and Enter goes home`);
         const pad = await page.evaluate(() => { const T = window.__tryline, D = T.debug; document.getElementById('b-help').click(); T.navMove(0, 0, 1); const f = D.focus(); const id = f && f.id; T.navPress(0); D.renderHintSwitches(); return { id, home:!document.getElementById('s-home').hidden, replay:!!document.getElementById('h-replay') }; });
-        ok(pad.id === 'h-back' && pad.home && !pad.replay, `${kind}: a controller's first press rings Back to Menu (${pad.id}) and the button goes home; renderHintSwitches with no #h-replay`);
+        ok(pad.id === 'h-back' && pad.home && !pad.replay, `${kind}: a controller's first press rings Back to Skill Games (${pad.id}) and the button goes home; renderHintSwitches with no #h-replay`);
         if (desk) {   // the stick's words follow the device that acted last, while the screen is up
           const as = async d => { await page.evaluate(d => { window.__tryline.debug.setDev(d); if (document.getElementById('s-help').hidden) document.getElementById('b-help').click(); }, d); return (await page.evaluate(measure)).stick; };
           const dev = { pad:await as('pad'), kb:await as('kb') };

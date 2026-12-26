@@ -39299,6 +39299,7 @@ function navSide(seat) {                                   // the one button a r
   return null;
 }
 /* The nearest of cands from el in the direction (dx, dy): within 60 degrees of it, by the distance along it plus twice the sideways offset.
+   Left and Right take the next one on the same row first (Skip to Full Time to Quit Match, never up to the camera row, which sits nearer).
    The ring's move, and the home's arrow keys (src/ui-menus.js). */
 function navNearest(cands, el, dx, dy) {
   const r0 = el.getBoundingClientRect(), cx = r0.left + r0.width/2, cy = r0.top + r0.height/2;
@@ -39308,7 +39309,7 @@ function navNearest(cands, el, dx, dy) {
     const r = c.getBoundingClientRect(), ex = r.left + r.width/2 - cx, ey = r.top + r.height/2 - cy;
     const along = ex*dx + ey*dy, side = Math.abs(ex*dy - ey*dx);
     if (along <= 0 || side > along*1.732) continue;
-    const s = along + 2*side;
+    const s = along + 2*side - (dx && side < 4 ? 1e6 : 0);  // the same row: its middle level with this one's
     if (s < bs) { bs = s; best = c; }
   }
   return best;
@@ -40928,6 +40929,7 @@ function linkAsk(t) {
   linkCard = { team:t, back:ring || act, ring:!!ring, inert:[] };
   const m = $('m-link'), body = document.body;
   $('ln-q').textContent = T_('Make {0} My Team?', t.name);
+  const none = !settings.myClub; $('ln-go').textContent = none ? T_('Make This My Team') : T_('Change'); $('ln-keep').textContent = none ? T_('Not Now') : T_('Keep');   // no club yet: nothing to change or keep, so Add Your Team's own pair
   if (pad && act && act.blur) act.blur();
   if (body && body.children) for (const el of body.children) if (el !== m && el.id !== 'rotate' && !el.inert) { el.inert = true; linkCard.inert.push(el); }   // Turn Your Phone Sideways stays live
   m.hidden = false;
@@ -44373,7 +44375,7 @@ function importRender() {
   const c = pre && u.data.club, sides = pre ? importSides(u.data, u.level) : [], n = sides.length;
   $('im-title').textContent = mine ? u.club.name : web ? T_('Works in the Try Line App') : pre ? (c ? importShort(c.name) : T_('My League')) : T_('Paste Your Link');
   $('im-mine').hidden = !mine; $('im-row').hidden = mine;
-  $('im-back').textContent = u.from === 'home' ? T_('Back to Team') : T_('Back to Teams');
+  $('im-back').textContent = u.from === 'home' ? T_('Back to Settings') : T_('Back to Teams');
   $('im-line').hidden = !web;
   $('im-field').hidden = web || pre || mine;
   $('im-url').disabled = busy;
@@ -45008,7 +45010,7 @@ function storeCardRender() {
   $('st-restore').hidden = !app; $('st-restore').disabled = u.busy;
   $('st-row').classList.toggle('one', !app);
   $('st-back').textContent = u.backTo === 'Career' ? T_('Back to Career') : u.backTo === 'Head Coach' ? T_('Back to {0}', T_('Head Coach')) : u.backTo === 'Club' ? T_('Back to {0}', T_('Manage')) : !$('s-teams').hidden ? T_('Back to Teams') : !$('s-join').hidden ? T_('Back to Players') : typeof profileRun !== 'undefined' && profileRun && !$('s-setup').hidden ? T_('Back to {0}', $('su-title').textContent || T_('Setup'))
-    : !$('s-home').hidden && typeof homeStep !== 'undefined' && homeStep === 'settings' && homeTab === 'team' ? T_('Back to Team') : T_('Back to Menu');   // the card closes onto the screen it opened from: the setup's step (Back to Difficulty), Team and Settings' Team tab
+    : !$('s-home').hidden && typeof homeStep !== 'undefined' && homeStep === 'settings' && homeTab === 'team' ? T_('Back to Settings') : T_('Back to Menu');   // the card closes onto the screen it opened from: the setup's step (Back to Difficulty), Team and Settings' Team tab
   const card = $('m-store').querySelector ? $('m-store').querySelector('.card') : null;
   if (card) { card.classList.toggle('solo', !$('st-offers').innerHTML); if (!$('m-store').hidden) careerFit(card); }   // nothing on offer: one column; a long title steps down to fit (careerFit, ui-career.js)
 }
@@ -46747,7 +46749,7 @@ function practiceFinish(won, feedback, stars) {
   $('pr-watch').hidden = true; $('pr-go').classList.add('one');
   $('pr-next').hidden = !!practice.opts;                   // a caller picks the next drill itself
   practiceLeaveLabel();
-  $('pr-result').textContent = won ? T_('Well Played') : T_('Have Another Go');
+  $('pr-result').textContent = won ? T_('Well Played') : practice.sduel ? T_('Good Effort') : T_('Have Another Go');   // one go each in a duel
   $('pr-stars').innerHTML = drillStarsHtml(stars); $('pr-stars').setAttribute('aria-label', TN_(stars, '{0} Star', '{0} Stars')); $('pr-stars').hidden = false;
   $('pr-feedback').textContent = feedback;
   { const kit = DRILL_KIT[practice.id], tip = kit && kit.tip ? kit.tip() : ''; $('pr-tip').textContent = tip; $('pr-tip').hidden = !tip; }   // a short line on what worked
@@ -47394,7 +47396,7 @@ function sduelView(v) {
   const one = D ? D.one : sduelOne, home = one ? T_('Back to Skill Games') : T_('Back to Play'), oneName = one ? T_(PRACTICE_DRILLS.find(x => x.id === one).name) : '';
   $('du-back').hidden = end; $('du-back').textContent = set ? home : T_('Leave Duel'); $('du-done').textContent = home; sduelArmed = 0;
   if (set) {
-    const lvl = T_([K_('Kids##difficulty'), K_('Easy##difficulty'), K_('Normal##difficulty'), K_('Hard##difficulty')][kidsSegIndex()]);
+    const lvl = T_(PROFILE_LEVELS[kidsSegIndex()].name);   // the Difficulty row's own five names (src/profile.js)
     $('du-eyebrow').textContent = one ? T_('2 Players') : T_('Play'); $('du-title').textContent = one ? oneName : T_('Skills Duel');
     $('du-len').hidden = !!one;
     for (const n of SDUEL.lens) $('du-l' + n).setAttribute('aria-pressed', String(n === sduelLen));
@@ -47409,7 +47411,7 @@ function sduelView(v) {
     $('du-last').textContent = D.turn === 1 ? T_('{0} Scored {1}', D.names[sduelWho(D, g, 0)], sduelStars(g.res[sduelWho(D, g, 0)])) : prev ? sduelGameName(prev) + ': ' + sduelOutcome(D, prev) : '';
     $('du-last').hidden = !$('du-last').textContent;
     $('du-icon').innerHTML = drillIconSvg(g.id); $('du-game').textContent = sduelGameName(g);
-    $('du-who').textContent = T_('Pass the Phone to {0}', D.names[who]);
+    $('du-who').textContent = prev && D.turn === 0 ? T_('{0} Keeps the Phone', D.names[who]) : T_('Pass the Phone to {0}', D.names[who]);   // who goes first swaps, so the one who has just played starts the next game
     $('du-start').textContent = T_('{0}: Tap to Start', D.names[who]);
   }
   if (end) {

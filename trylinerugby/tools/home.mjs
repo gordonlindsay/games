@@ -351,7 +351,7 @@ const fresh = (club = 'FAR') => {
   D.goHome(); ok(K.history().length === 1 && !$('b-cabinet').hidden, 'a season won: the Trophy Cabinet\'s row on Team and Settings\' Team tab (1.10)');
   ok(/data-kind="league" data-metal="silver"/.test($('tc-list').innerHTML) && /<\/span>1<span class="tc-w">&nbsp;Title<\/span>/.test($('tc-list').innerHTML) && /data-kind="triple" data-metal="silver"/.test($('tc-list').innerHTML) && $('b-cabinet').getAttribute('aria-label') === 'Trophy Cabinet: 1 Title, 1 Triple Crown', `each trophy in its shape and metal, and its count: England's Six Nations won, 1 Title and 1 Triple Crown (${$('b-cabinet').getAttribute('aria-label')})`);
   $('b-cabinet').click(); ok(shown() === 's-cabinet' && /England/.test($('home-history').innerHTML), 'the row opens the Trophy Cabinet on its own screen');
-  $('cab-back').click(); ok(shown() === 's-home' && H.step() === 'settings' && H.tab() === 'team', 'and Back to Team comes back to the Team tab, where its row is');
+  $('cab-back').click(); ok(shown() === 's-home' && H.step() === 'settings' && H.tab() === 'team', 'and Back to Settings comes back to the Team tab, where its row is');
   K.set(K.cupNew('world', { user:X.natList('men')[4], cat:'men' })); D.goHome(); H.open('champ');
   ok(!$('hc-go').hidden && $('hc-new').hidden && /data-kind="world"[\s\S]*World Cup · <\/span>Pool [ABCD]$/.test($('champ-note').innerHTML) && $('b-champ').textContent === 'Continue Championship', 'a cup under way: Continue Championship, its note the cup');
   $('b-champ').click(); ok(shown() === 's-cup', 'which goes to the cup');
@@ -443,7 +443,7 @@ const fresh = (club = 'FAR') => {
   ok(v6().ladder.filter(g => g.key.startsWith('nat.')).length === (MORE_ON ? 14 : 12) && !v6().ladder.some(g => g.teams.some(t => t.legend)), 'the countries: the category\'s twelve' + (MORE_ON ? ' and Tonga and Samoa' : '') + ', no Legend');
   to6(0, 'nat.wal'); P6.go();
   ok(D.settings().myNat === 'WAL' && D.settings().myClub === 'BTH' && mineTag(0) && $('t-go').textContent === 'Done', 'a nation picked: the country, marked, the club kept');
-  P6.go(); ok(shown() === 's-profile', 'Done: back to My Profile, where it was opened'); $('pf-back').click(); ok(shown() === 's-home' && H.step() === 'settings' && H.tab() === 'team', 'and Back to Team: Team and Settings\' Team tab');
+  P6.go(); ok(shown() === 's-profile', 'Done: back to My Profile, where it was opened'); $('pf-back').click(); ok(shown() === 's-home' && H.step() === 'settings' && H.tab() === 'team', 'and Back to Settings: Team and Settings\' Team tab');
   X.catPick('women'); H.myPick(X.natList('women').find(t => t.id === 'CDN')); X.catPick('men');
   ok(D.settings().myNat === 'CDN' && H.myNat('men') === null && H.myNat('women').id === 'CDN' && H.myNat(null).id === 'CDN', 'Canada, from the women\'s twelve: no side on the men\'s list, Canada still on the home');
   H.myPick(X.natList('men').find(t => t.id === 'WAL'));
@@ -620,7 +620,7 @@ const fresh = (club = 'FAR') => {
   fresh();
   ok(!$('b-import').hidden && /id="b-import" hidden>Add Your Team</.test(html), 'on the web as shipped: Add Your Team shows in My Team\'s box (its card says it works in the app)');
   $('b-import').click();
-  ok(!$('m-import').hidden && I.state().step === 'web' && I.state().from === 'home' && $('im-back').textContent === 'Back to Team' && $('im-title').textContent === 'Works in the Try Line App' && /aria-labelledby="im-eyebrow im-title">\s*<div class="im-head">\s*<div><p class="eyebrow" id="im-eyebrow">Add Your Team<\/p><h3 id="im-title">/.test(html), 'it opens the Add Your Team card over the home (Works in the Try Line App, the card named by both), Back to Menu');
+  ok(!$('m-import').hidden && I.state().step === 'web' && I.state().from === 'home' && $('im-back').textContent === 'Back to Settings' && $('im-title').textContent === 'Works in the Try Line App' && /aria-labelledby="im-eyebrow im-title">\s*<div class="im-head">\s*<div><p class="eyebrow" id="im-eyebrow">Add Your Team<\/p><h3 id="im-title">/.test(html), 'it opens the Add Your Team card over the home (Works in the Try Line App, the card named by both), Back to Menu');
   $('im-back').click(); ok($('m-import').hidden && shown() === 's-home', 'and closes back home');
   const offer = () => {                                      // a club and its league in, as the app's import hands them over
     I.open(); const u = I.state(); u.step = 'preview';
