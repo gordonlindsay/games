@@ -333,9 +333,7 @@ const fresh = (club = 'FAR') => {
   ok(!$('hc-go').hidden && $('hc-new').hidden && $('b-champ').textContent === 'Continue Championship' && !$('champ-note').hidden, 'a championship under way: Competitions shows Continue Championship, with its note, and the competitions wait');
   $('b-champ').click(); ok(shown() === 's-hub', 'which goes to its hub');
   H.champPick('eng'); ok(shown() === 's-hub' && X.champ().teams[0].id === 'ENG', 'and a competition pressed now goes there too, the championship kept');
-  $('hub-reset').click(); $('hub-reset').click();
-  ok(X.champ() === null && shown() === 's-home', 'Start Fresh: home');
-  H.open('champ'); ok(!$('hc-new').hidden && $('b-cabinet').hidden, 'the competitions are back; no Trophy Cabinet until a season is finished');
+  X.setChamp(null); X.save(); D.goHome(); H.open('champ'); ok(!$('hc-new').hidden && $('b-cabinet').hidden, 'the competitions are back; no Trophy Cabinet until a season is finished');
   // New Championship under Continue (the owner, 15 Nov 2026): one with matches left asks again, then the competitions; nothing kept
   X.newChamp(X.NATIONS[0], X.NATIONS.slice(1, 6)); D.goHome(); H.open('champ');
   ok(!$('hc-go').hidden && $('hc-fresh').textContent === 'New Competition', 'a championship under way: New Competition under Continue');

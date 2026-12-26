@@ -867,7 +867,7 @@ function champGo() {
 }
 $('b-champ').addEventListener('click', () => champGo());
 /* New Championship (the owner, 15 Nov 2026: "Choosing game needs to allow a new game here"): under Continue, the saved championship or cup
-   put away as its hub's Start Fresh does, then the tiers and competitions. One with matches left asks again first (the two-tap confirm);
+   put away, then the tiers and competitions: the one way out of it since 26 Dec 2026, when Start Fresh went from its hub. One with matches left asks again first (the two-tap confirm);
    a finished one goes at once, as its hub's own New Championship does. */
 let freshArmed = false;
 $('hc-fresh').addEventListener('click', () => {
@@ -2524,13 +2524,6 @@ function renderHub() {
     <div class="rd"${rd.some(r => r.stats && (r.h === c.user || r.a === c.user)) ? '' : ` data-scroll tabindex="0" role="group" aria-label="${T_('Round {0}', k + 1)}"`}><p class="eyebrow">${T_('Round {0}', k+1)}</p>
       ${rd.map(r => { const mine = r.h === c.user || r.a === c.user; return `<div class="result-entry"><div class="res${mine ? ' me' : ''}"><span class="h">${esc(sideName(T[r.h]))}</span><span class="sc">${r.hs} – ${r.as}</span><span>${esc(sideName(T[r.a]))}</span></div>${mine && r.stats ? `<details class="match-details"><summary>${T_('Recorded Match Stats')}</summary>${recordedStatsHtml(r.stats)}</details>` : ''}</div>`; }).join('')}
     </div>`).join('');
-  $('hub-reset').textContent = T_('Start Fresh'); resetArmed = false;
 }
-let resetArmed = false;
 $('hub-back').addEventListener('click', goHome);
-$('hub-reset').addEventListener('click', () => {
-  if (!resetArmed) { resetArmed = true; confirmArm(); $('hub-reset').textContent = T_('Tap Again to Start Fresh'); return; }
-  if (confirmSoon()) return;
-  archiveChampionship(champ); champ = null; save(); goHome();
-});
 

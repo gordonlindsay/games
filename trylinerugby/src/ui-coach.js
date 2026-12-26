@@ -47,7 +47,7 @@
      of Retiring; a tap on one releases him at Start Year and promotes the youngster, Cancel (B, Escape) leaves everything as it was. Who is
      to be released is said under the list, and a second tap on Promoted takes back both. Skip Ahead's summary lists those released.
    ========================================================= */
-let hkDraft = null, hkSel = null, hkSquadMode = 'view', hkManId = null, hkResetArmed = false, hkFix = null;
+let hkDraft = null, hkSel = null, hkSquadMode = 'view', hkManId = null, hkFix = null;
 let hkManFrom = null, hkMan = null, hkManAt = -Infinity, hkResultAt = -Infinity, hkCloseAt = -Infinity, hkKeyAt = -Infinity, hkKeyBack = null;   // the sheet's caller and its man (a retired one is not in the pool); when each screen or panel last came up (careerTapEarly)
 let hkHubAt = -Infinity, hkSheetAt = -Infinity, hkEndAt = -Infinity;   // when the hub, the team sheet and a window's end last came up: a double tap on whatever opened them (Continue, Back, Pick Team) never lands on their own buttons (careerTapEarly)
 const hkKids = () => typeof kidsLevel === 'function' && kidsLevel();
@@ -187,7 +187,7 @@ function hcHubOpen(advanced = false) {
   const fixed = hcRepair(hc), kids = hcKids(hc);       // a window dropped on load: drawn again now; Kids switched on: its rules now
   if (fixed || kids) save();
   if (hc.live && hc.live.w && !hwShown() && hcResolveLive(hc) && hcLeftShow(hc)) return;   // a Test left mid-Watch: finished as watching on would (Stage 5), its card first
-  hzClear(); hkResetArmed = false;
+  hzClear();
   // both jobs (Club 3): a window's end or the close season waits for the club's turn, and the club's hub says what is next
   if (clubLinked() && (hc.stage === 'done' || hc.stage === 'close') && !clubNationDue()) { clubHubOpen(advanced); return; }
   if (hc.stage === 'done') { hkEndAt = performance.now(); renderHcEnd(); careerShow('s-coach-end'); return; }
@@ -224,7 +224,6 @@ function renderHc() {
   $('hk-play').textContent = wait ? (clubJob.stage === 'sacked' ? T_('Find a New Club') : clubJob.stage === 'tests' ? T_('Club Game First') : T_('Back to Club##the club’s hub')) : squad ? T_('Pick Squad') : T_('Pick Team');
   $('hk-back').textContent = clubLinked() ? T_('Back') : T_('Back to Manage');
   $('hk-table').textContent = hcTableName(hc);
-  $('hk-reset').textContent = T_('Start Fresh'); hkResetArmed = false;
 }
 /* Every button of the hub held for a moment after it comes up (hkHubAt): a double tap on Next, Continue or Announce Squad never lands on
    Pick Team, Squad, Skip Ahead or Back (the review of Head Coach v2, 21 Dec 2026: Skip Ahead's Continue tapped twice opened the team sheet). */
@@ -235,12 +234,6 @@ $('hk-squad').addEventListener('click', hkHub(() => hcSquadOpen('view')));
 $('hk-table').addEventListener('click', hkHub(hcTableOpen));
 $('hk-skip').addEventListener('click', hkHub(() => { if (clubLinked()) hcClubMode = true; hcSkipOpen(); }));   // both jobs: the club's Skip Ahead, which runs both
 $('hk-back').addEventListener('click', hkHub(() => (clubLinked() ? clubHubOpen() : manageOpen('nation'))));   // back on Manage's choice, Coach a Nation in focus, as New's Back
-$('hk-reset').addEventListener('click', e => {          // a second tap ends the job, as Career's Start Fresh
-  if (careerTapEarly(e, hkHubAt)) return;
-  if (!hkResetArmed) { hkResetArmed = true; confirmArm(); $('hk-reset').textContent = T_('Tap Again to Start Fresh'); return; }
-  if (confirmSoon()) return;
-  hkResetArmed = false; hcEnd(); manageOpen('nation');   // back where the job was picked, as the club's does: a club may still be yours there
-});
 
 /* ---------- Squad Day, and the squad ---------- */
 /* mode 'pick' on Squad Day: the 12 picked, each man's tick box in or out, Announce Squad at 12; a tap anywhere else on his row opens his

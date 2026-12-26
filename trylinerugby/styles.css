@@ -2047,7 +2047,6 @@ body.dev-pad #hp-settings button:focus-visible:not(.padfocus),#hp-settings:has(.
 .team.locked:not(.pk-make) .pk-rate{margin-right:26px}   /* and its stars' line (Stronger Side, My Team, Form): where the name is fitted small (568x320) that line rises level with the lock, which sat on Stronger Side (2026-12-09, a side outside the free tier's) */
 .lk-leg.locked{position:relative}
 .lk-leg.locked::after{position:absolute;top:6px;left:6px;margin:0;width:11px;height:14px;color:var(--chalk)}   /* top left: the jersey's overall badge sits on its right */
-#s-hub #hub-reset{width:calc(50% - 5px);margin-left:auto}   /* where it always was, at the foot on the right; Back is beside the title */
 /* the Trophy Cabinet, its own screen now; a World Cup's Pools, a plain button; no disclosure triangle on any summary */
 #s-cabinet .cabinet{display:flex;flex-direction:column;gap:6px}
 .cup-poolbtn{min-height:44px;margin-top:6px}
@@ -3232,6 +3231,7 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
    Club, four across, two at 568 wide); the club's hub as Head Coach's with four tiles under Pick Team; the table's places up and down
    marked; the club's page three lists, each scrolling past about 12 rows. */
 .mg-jobs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#cb-reset,#hk-reset{grid-row:2;min-height:44px}#hk-reset{grid-column:2}   /* Start Fresh under its own job, wherever the other has none */
 .btn.mg-job{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;min-height:96px;padding:12px 16px;text-align:left;text-transform:none;letter-spacing:0}
 .mg-job .jersey{width:56px;height:56px}
 .mg-job .jersey.mg-blank{background:var(--panel-hi);border:1.5px dashed var(--rule-hi)}

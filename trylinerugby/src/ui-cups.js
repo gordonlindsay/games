@@ -12,7 +12,6 @@ const CUP_THROUGH = { 'Semi-Final':K_('Through to the Semi-Finals'), 'Quarter-Fi
 const CUP_REACH = { 'Semi-Final':K_('Win to reach the Semi-Finals'), 'Quarter-Final':K_('Win to reach the Quarter-Finals'), Final:K_('Win to reach the Final') };
 let champComp = 'league';                                  // the competition the home sent the team screen: a league's, or a cup's
 let cupEuroSkip = null;                                    // Not Now: the league season whose European Cup offer was put off, this visit
-let cupResetArmed = false;
 
 function cupCompSet(id) { champComp = CUP_COMPS.includes(id) ? id : 'league'; }
 const cupEuroLeague = key => CUPS.euro.lists.includes(key);   // a league whose winner goes on to the European Cup (its trophy on the home's button)
@@ -43,7 +42,7 @@ function cupTeamsView() {
 function cupBegin(id, opts) {
   const c = cupNew(id, opts);
   if (!c) return false;
-  cup = c; cupResetArmed = false;
+  cup = c;
   save(); renderCup(); showScreen('s-cup'); $('s-cup').scrollTop = 0;
   return true;
 }
@@ -273,7 +272,6 @@ function renderCup() {
   $('cup-last').innerHTML = cupLastHtml(c);
   $('cup-last').hidden = !$('cup-last').innerHTML;
   cupPoolsOn = false; $('cup-draw').innerHTML = cupDrawHtml(c); cupDrawBind();
-  $('cup-reset').textContent = T_('Start Fresh'); cupResetArmed = false;
   cupFit($('s-cup'));
 }
 /* A long name (South Africa, Home Nations) steps down in size until its longest word fits its box, never under the edge of a jersey. */
@@ -285,11 +283,6 @@ function cupFit(root) {
   }
 }
 $('cup-back').addEventListener('click', goHome);
-$('cup-reset').addEventListener('click', () => {
-  if (!cupResetArmed) { cupResetArmed = true; confirmArm(); $('cup-reset').textContent = T_('Tap Again to Start Fresh'); return; }
-  if (confirmSoon()) return;
-  cupRetain(cup); cup = null; save(); goHome();
-});
 
 /* A finished cup in the Trophy Cabinet (renderCabinet, src/ui-menus.js). */
 function cupEntryHtml(e, i, tag) {

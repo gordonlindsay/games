@@ -607,7 +607,7 @@ function pageScenes(T, H) {
     'champ-hub': async () => {
       const others = six('men').filter(t => t.id !== 'ENG');
       for (const as of ['', 'W', 'WW', 'WWW', 'WWWW', 'WWWWW', 'L', 'LL', 'WLW', 'WWLW', 'WLWWW', 'LLLL', 'LLLLL', 'DWB', 'DDDDD', 'WWWWD', 'LWWWW', 'WWWWL']) { champ(nat('ENG'), others, as); hub(); await cap(as || 'start', 's-hub'); }
-      champ(nat('ENG'), others, 'WWWWW'); hub(); $('hub-cabinet').open = true; await cap('cabinet', 'hub-history'); click('hub-reset'); await cap('start-fresh', 'hub-reset');
+      champ(nat('ENG'), others, 'WWWWW'); hub(); $('hub-cabinet').open = true; await cap('cabinet', 'hub-history');
     },
     'champ-hub-more': async () => {
       const wom = six('women'), me = wom.find(t => t.id === 'ENG'); for (const as of ['', 'WWWWW']) { champ(me, wom.filter(t => t !== me), as, 'women'); hub(); await cap('women-' + (as || 'start'), 's-hub'); }
@@ -621,7 +621,7 @@ function pageScenes(T, H) {
       await go('world', K.cupNew('world', { user:nat('ENG') }), 'WWWWW'); await go('world-out', K.cupNew('world', { user:nat('ITA') }), 'LLL'); await go('world-final-lost', K.cupNew('world', { user:nat('WAL') }), 'WDWWL');
       await go('tour', K.cupNew('tour', { user:K.cupTourSide('men') }), 'WLW'); await go('tour-lost', K.cupNew('tour', { user:K.cupTourSide('women'), cat:'women' }), 'LLL'); await go('tour-clean', K.cupNew('tour', { user:K.cupTourSide('men') }), 'WWW');
       await go('county', K.cupNew('county', { user:team('FAR') }), 'WWW'); await go('county-out', K.cupNew('county', { user:team('FAR') }), 'L');
-      const w = K.cupNew('world', { user:nat('ENG', 'women'), cat:'women' }); K.set(w); cupShow(); await cap('world-women', 's-cup'); click('cup-reset'); await cap('start-fresh', 'cup-reset');
+      const w = K.cupNew('world', { user:nat('ENG', 'women'), cat:'women' }); K.set(w); cupShow(); await cap('world-women', 's-cup');
     },
     'cabinet': async () => { home(); H.screen('s-cabinet'); K.setHistory([]); K.renderCabinet('home-history'); await cap('empty', 's-cabinet'); H.trophies(); home(); HM.open('settings', null, 'team'); click('b-cabinet'); await cap('full', 's-cabinet'); $('s-cabinet').scrollTop = 99999; await cap('full-end', 's-cabinet'); for (const d of all('#s-cabinet details')) d.open = true; await cap('details', 's-cabinet'); },
 

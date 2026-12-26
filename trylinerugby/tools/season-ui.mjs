@@ -39,7 +39,7 @@ assert.match(html,/<button class="btn ts-row tc-strip" id="b-cabinet" hidden><sp
 assert.match(html,/<details[^>]+id="hub-cabinet"/);
 assert.match(source,/b = \$\('b-cabinet'\);\s*b\.hidden = !champHistory\.length && !fans\.length;/);   // a finished season or cup, or a Super Fan trophy
 assert.match(source,/renderCabinet\('home-history'\); showScreen\('s-cabinet'\)/);
-assert.match(source,/archiveChampionship\(champ\); champ = null; save\(\); goHome\(\)/);
+assert.match(source,/archiveChampionship\(champ\); champ = null; \}\s*save\(\); homeOpen\('champ'\)/);   // New Competition keeps the season it puts away (Start Fresh on its page did until 26 Dec 2026)
 assert.match(source,/mine && r.stats \?/);
 // Exercise the production controller functions, including their real candidate selector.
 const inputSource = fs.readFileSync(new URL('../src/input-devices.js', import.meta.url), 'utf8');
