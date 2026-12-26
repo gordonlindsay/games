@@ -291,7 +291,7 @@ function renderHcSquad() {
   const over = pick ? hkSel.size - HC.squad : 0, off = over > 0 ? ' · ' + T_('Take {0} Out', over) : over < 0 ? ' · ' + T_('Pick {0} More', -over) : '';   // why Announce Squad is off
   $('hq-line').textContent = pick ? hkSquadNote || T_('{0} of {1} picked', hkSel.size, HC.squad) + off : ''; $('hq-line').hidden = !pick; hkSquadNote = null;
   $('hq-auto').hidden = !pick || kids; $('hq-go').hidden = !pick;
-  $('hq-go').disabled = pick && hkSel.size !== HC.squad; $('hq-go').innerHTML = T_('Announce Squad') + (cbRun ? `<span class="hsub">${T_('Automatic Carries On')}</span>` : '');   // cbRun: Automatic brought it up, and the announcement answers it
+  $('hq-go').disabled = pick && hkSel.size !== HC.squad; $('hq-go').innerHTML = T_('Announce Squad') + (cbRun ? `<span class="hsub">${T_('Skip Ahead Carries On')}</span>` : '');   // cbRun: Automatic brought it up, and the announcement answers it
   $('s-coach-squad').classList.toggle('hq-view', !pick);
   const bar = !pick && !hkFromClub && mbarUp(hc), club = !pick && hcIsClub(hc) && clubHasMoney(hc);
   mbarOn('s-coach-squad', bar, 'hq-bar', 'hq-btns', 'hq-back'); $('hq-homew').textContent = mbarHome();
@@ -1420,7 +1420,7 @@ $('hy-squad').addEventListener('click', e => { if (!careerTapEarly(e, hkCloseAt)
 /* ---------- Skip Ahead ---------- */
 /* The hub's Skip Ahead: two choices, each a button that goes at once (the owner, 25 Dec 2026: "it should only really be skip ahead either automatic
    and prompt for decisions and dilemmas and so on, or skip ahead next game"; until then a place to stop, 1 to 5 years and a list of stops to switch).
-   Next Test, then its summary; or Automatic, the window's Tests to its last screen, a result at a time (hcSkip's 'window', src/ui-coach-run.js; a
+   Next Test, then its summary; or Test by Test, the window's Tests to its last screen, a result at a time (hcSkip's 'window', src/ui-coach-run.js; a
    club's plays on to whatever needs you first, src/ui-club.js). Every stop is on. */
 let hkSkip = null, hkSkipAt = -Infinity, hkSkipped = null, hkSkipSquad = null;   // hkSkipSquad: opened from Squad's bar, and whether that was the club's squad (src/ui-squad.js)
 const HK_SKIP_NAMES = 4;                               // the summary's names a row at most, the rest counted (+3); fewer where four do not fit (hcSkippedShow)
@@ -1447,7 +1447,7 @@ function renderHcSkip() {
   $('hf-eyebrow').textContent = hcEyebrow(hc);
   $('hf-line').textContent = T_('Pick For Me picks and Instant plays every Test.');   // a club's says games (renderClubSkip)
   hkSkipCards([{ id:'next', to:'test', name:T_('Next Test'), say:hc.stage === 'squad' || !f ? T_('Pick For Me picks the squad and the first Test is played.') : hkSkipNext(f), chips:[] },
-    { id:'auto', to:'window', name:T_('Automatic##skip ahead'), say:T_('Plays on, one result at a time, to the end of the window.'), chips:[T_(HC_WINDOWS[hc.win] || HC_WINDOWS.champ)] }]);
+    { id:'auto', to:'window', name:T_('Test by Test##skip ahead'), say:T_('Plays on, one result at a time, to the end of the window.'), chips:[T_(HC_WINDOWS[hc.win] || HC_WINDOWS.champ)] }]);
 }
 /* Skip Ahead: the skip run, its summary. Locked (past year 1's Championship without the Full Game): the Unlock card first, as Continue is. */
 function hcSkipGo(to = hkSkip && hkSkip.to) {

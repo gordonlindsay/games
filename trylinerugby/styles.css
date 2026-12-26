@@ -4572,9 +4572,9 @@ marker.tc-run path{fill:var(--chalk)}
   .hk-target.cb-big b,.hk-target.cb-big b:last-child{font-size:21px}
 }
 
-/* ===== Automatic, a result at a time (the owner, 26 Dec 2026: "you should still stop for results ... to be able to see what's going on with the season"; src/ui-coach-run.js) =====
-   The result and your last few on the left, the table round your place on the right, and along the foot, in the bar of Manage's pages (.mbar), Stop Here, what comes next with its line
-   filling, Faster and Pause. The rows slide to their new places; with reduced motion asked for they are simply there. */
+/* ===== Skip Ahead's Game by Game, a result at a time (the owner, 26 Dec 2026: "you should still stop for results ... to be able to see what's going on with the season"; src/ui-coach-run.js) =====
+   The result and your last few on the left, the table round your place on the right, and along the foot, in the bar of Manage's pages (.mbar), Stop Here, what comes next (with Auto on,
+   its line filling), Auto and Continue. The rows slide to their new places; with reduced motion asked for they are simply there. */
 #s-coach-run.has-bar{overflow:hidden auto;padding-bottom:0;padding-inline:max(var(--mpad),var(--sal)) max(var(--mpad),var(--sar))}
 .hx-wrap{gap:10px}
 .hx-wrap .head > div{flex:1 1 0}
@@ -4643,10 +4643,11 @@ marker.tc-run path{fill:var(--chalk)}
 .hx-foot{align-items:center;gap:8px;padding-left:max(8px,var(--sal))}
 .hx-foot .btn{flex:none;width:auto;min-height:44px;padding:2px 14px;font-size:14px;white-space:nowrap}
 #hx-stop{min-width:96px}
-#hx-fast{min-width:78px}
+#hx-auto{min-width:78px}
 .hx-foot .btn.primary{min-width:112px;font-size:19px}
 .hx-next{display:flex;flex:1 1 0;flex-direction:column;justify-content:center;gap:5px;min-width:0;padding:0 10px}
 #hx-next{overflow:hidden;color:var(--chalk-dim);font:400 13px/1.25 var(--body);white-space:nowrap}
+.hx-foot:not(.auto) .hx-line{display:none}
 .hx-line{display:block;height:5px;overflow:hidden;border-radius:3px;background:var(--rule-hi)}
 #hx-fill{display:block;height:100%;border-radius:3px;background:var(--flood);transform:scaleX(0);transform-origin:0 50%}
 @keyframes hx-slide{from{transform:translateY(calc(var(--d)*100%))}}
@@ -4696,7 +4697,7 @@ marker.tc-run path{fill:var(--chalk)}
   .hx-ties .lb{font-size:12px}
   .hx-foot .btn{padding-inline:10px}
   #hx-stop{min-width:86px}
-  #hx-fast{min-width:70px}
+  #hx-auto{min-width:70px}
   .hx-foot .btn.primary{min-width:100px;font-size:18px}
   .hx-next{padding-inline:4px}
   #hx-next{font-size:12px}
