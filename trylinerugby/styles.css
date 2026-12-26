@@ -3035,6 +3035,7 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 .hg-res td:last-child{text-align:right;padding-right:0}
 .hg-res td:nth-child(3){width:100%}   /* a year a row: its Championship's place, then the Summer Tests' or the World Cup's end, then the year's record */
 .hg-res td.miss{color:#ff8a65}
+.hg-res .hg-one td:first-child{width:100%;text-align:left;color:var(--chalk);white-space:normal}   /* one Test skipped: who, and the score */
 
 .hr-news .hr-left{color:var(--chalk-dim)}
 @media (orientation:landscape) and (max-height:560px){
