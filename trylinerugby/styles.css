@@ -3330,6 +3330,7 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
 /* ===== Club 4 (src/club-money.js, src/ui-club.js): the club's money ===== */
 /* What the club runs, a tile each under the target and the mood (or under the club's card with both jobs, or across the close season): its word over
    how it stands, and the arrow on the right. Five of them leave the last a row to itself. */
+#cb-line{text-wrap:wrap}   /* balanced, it broke between Lost and 2 with a round off after it */
 .cb-desk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .cb-desk > :last-child:nth-child(odd){grid-column:1 / -1}
 .hk-target.cb-tile{display:grid;grid-template-columns:auto auto minmax(9px,1fr);align-content:center;gap:1px 6px;width:100%;min-height:46px;padding:4px 10px;font:inherit;color:inherit;text-align:left;cursor:pointer;border:1px solid var(--rule)}

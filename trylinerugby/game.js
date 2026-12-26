@@ -49912,7 +49912,7 @@ $('hk-reset').addEventListener('click', e => {          // a second tap ends the
   if (careerTapEarly(e, hkHubAt)) return;
   if (!hkResetArmed) { hkResetArmed = true; confirmArm(); $('hk-reset').textContent = T_('Tap Again to Start Fresh'); return; }
   if (confirmSoon()) return;
-  hkResetArmed = false; hcEnd(); goHome();
+  hkResetArmed = false; hcEnd(); manageOpen('nation');   // back where the job was picked, as the club's does: a club may still be yours there
 });
 
 /* ---------- Squad Day, and the squad ---------- */
@@ -51445,7 +51445,7 @@ function hwLine(e) {
   const W = hkW;
   if (e.k === 'half') return T_('Half Time');
   if (e.k === 'full') return T_('Full Time');
-  if (e.k === 'golden') return T_('Golden Try');
+  if (e.k === 'golden') return T_('Level at full time. The first score wins.');   // Golden Try is under the clock already, and a penalty wins it too
   const k = hcLiveKind(e); if (!k) return '';
   // the wording goes round, from the fixture's seed on, each time its kind is said, so none comes twice in a row
   const u = W.live.used, n = u[k] = (u[k] || 0) + 1, L = HC_LIVE[k];
@@ -52057,7 +52057,7 @@ function clubNewGo() {
   if (d.own) {
     const name = $('cw-name').value.replace(/\s+/g, ' ').trim(), code = clubCode(name, $('cw-code').value);
     if (!name || !nameOk(name) || !code) {               // why not, brought into view: on a short phone it sits above the fold (the review of Club 2)
-      const n = $('cw-note'); n.textContent = T_(NAME_SAY); n.hidden = false;
+      const n = $('cw-note'); n.textContent = name ? T_(NAME_SAY) : T_('Type a name first.'); n.hidden = false;
       if (n.scrollIntoView) n.scrollIntoView({ block:'center' });   // the name field above it in view too
       return false;
     }
@@ -52158,7 +52158,7 @@ function renderClubHub() {
   $('cb-title').textContent = f ? f.label : T_('Season {0}', job.year);
   const place = clubGames(job) ? clubPlaceNow(job) : 0, T = place && clubHasMoney(job) ? clubTotals(job) : null;   // the record beside the place where the card has the club's tiles in its room
   const off = f && f.round && !clubFixtures(job, clubYour(job))[f.round - 1].some(p => p.includes(job.id)) ? [T_('No Game in Round {0}', f.round)] : [];   // an odd league's round off passes by itself: said, or Round 1 was followed by Round 3
-  $('cb-line').textContent = !place && !off.length ? '' : [...off, ...(place ? [ordinal(place)] : []), ...(T && !off.length ? [T_('Won') + ' ' + T.w, ...(T.d ? [T_('Drawn') + ' ' + T.d] : []), T_('Lost') + ' ' + T.l] : [])].join(' · '); $('cb-line').hidden = !$('cb-line').textContent;
+  $('cb-line').textContent = [...(place ? [ordinal(place)] : []), ...(T ? [T_('Won') + ' ' + T.w, ...(T.d ? [T_('Drawn') + ' ' + T.d] : []), T_('Lost') + ' ' + T.l] : [])].join(' · ') + off.map(t => (place ? '\u00a0· ' : '') + t.replace(/ /g, '\u00a0')).join(''); $('cb-line').hidden = !$('cb-line').textContent;
   $('cb-next').innerHTML = f ? careerFixtureHtml(f).replace(/data-fit>/g, 'data-fit="wrap">') : '';   // a long name on two lines, never over the next (Old Caterhamians Women)
   $('cb-reset').textContent = clubLinked() ? T_('Start Fresh: Club') : T_('Start Fresh'); cbResetArmed = false;
   clubHubCall(job);                                    // Club 3: the two cards, Union Watch, and Next across both jobs (src/ui-club-call.js)
@@ -52214,7 +52214,7 @@ function renderClubInfo() {
   // Club 3: the nation you coach as well, or Union Watch and its rule
   const nat = headCoach && hcNation(headCoach) ? sideName(catSide(hcNation(headCoach), hcCat(headCoach))) : '';
   const uw = nat ? `<li><span data-fit>${T_('Nation')}</span><b data-fit>${esc(nat)}</b></li>` : `<li><span data-fit>${T_('Union Watch')}</span><b data-fit>${clamp(job.uw | 0, 0, CLUB_UW.max)}/${CLUB_UW.max}</b></li>`;
-  const uwRule = nat ? '' : `<p class="ci-rule" data-fit="wrap">${esc(T_('Promotion, titles and targets met fill it. At 100 a national team asks you to coach it.'))}</p>`;
+  const uwRule = nat ? '' : `<p class="ci-rule" data-fit="wrap">${esc(T_('Promotion, titles and targets met fill Union Watch. At 100 a national team asks for you.'))}</p>`;
   const rule = kids ? T_('On Minis the board only cheers.') : own ? T_('Your own club: the board never sacks you.') : warn ? T_('A warning stands: miss badly again and you are out.') : clubMoneyBand(job) === 'full' ? T_('Miss a target badly, or end a season in the red, twice and you are out.') : T_('Miss the target badly twice and you are out.');
   const board = `<div class="hy-list"><p class="lbl">${T_('Board')}</p><ul class="ci-rows">
       <li><span data-fit>${T_('Target')}</span><b data-fit>${esc(clubTargetText(b.target) || '–')}</b></li>

@@ -162,7 +162,7 @@ function hwLine(e) {
   const W = hkW;
   if (e.k === 'half') return T_('Half Time');
   if (e.k === 'full') return T_('Full Time');
-  if (e.k === 'golden') return T_('Golden Try');
+  if (e.k === 'golden') return T_('Level at full time. The first score wins.');   // Golden Try is under the clock already, and a penalty wins it too
   const k = hcLiveKind(e); if (!k) return '';
   // the wording goes round, from the fixture's seed on, each time its kind is said, so none comes twice in a row
   const u = W.live.used, n = u[k] = (u[k] || 0) + 1, L = HC_LIVE[k];
