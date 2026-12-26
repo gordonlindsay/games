@@ -51789,13 +51789,13 @@ $('hy-squad').addEventListener('click', e => { if (!careerTapEarly(e, hkCloseAt)
    and prompt for decisions and dilemmas and so on, or skip ahead next game"; until then a place to stop, 1 to 5 years and a list of stops to switch).
    Next Test, or Automatic: the window's Tests to its last screen (hcSkip's 'window'; a club's plays on to whatever needs you first, src/ui-club.js).
    Every stop is on. Its summary after it. */
-let hkSkip = null, hkSkipAt = -Infinity, hkSkipped = null, hkSkipSquad = false;   // hkSkipSquad: opened from Squad's bar
+let hkSkip = null, hkSkipAt = -Infinity, hkSkipped = null, hkSkipSquad = null;   // hkSkipSquad: opened from Squad's bar, and whether that was the club's squad (src/ui-squad.js)
 const HK_SKIP_NAMES = 4;                               // the summary's names a row at most, the rest counted (+3); fewer where four do not fit (hcSkippedShow)
 const HK_SKIP_ROWS = 6;                                // the summary's results: a year a row, six rows in 320 (five years and the one it started in; any earlier summed in the first)
 function hcSkipOpen() {
   const hc = hcJob(); if (!hc || hc.live) { hcHome(); return; }
   const club = hcIsClub(hc);                           // a club's choices (src/ui-club.js)
-  hkSkip = { to:club ? 'auto' : 'window' }; hkSkipSquad = !$('s-coach-squad').hidden;
+  hkSkip = { to:club ? 'auto' : 'window' }; hkSkipSquad = null;
   hkSkipAt = performance.now();
   if (club) renderClubSkip(); else renderHcSkip();
   careerShow('s-coach-skip');
@@ -51829,7 +51829,7 @@ function hcSkipGo(to = hkSkip && hkSkip.to) {
   if (out.trophies.length) menuSound('applause', 1); else menuSound('message');
   return true;
 }
-$('hf-back').addEventListener('click', e => { if (careerTapEarly(e, hkSkipAt)) return; if (hkSkipSquad) hcSquadOpen('view'); else hcHubBack(); });   // where it was opened from: Squad, or the job's own page
+$('hf-back').addEventListener('click', e => { if (careerTapEarly(e, hkSkipAt)) return; if (hkSkipSquad) { hcClubMode = hkSkipSquad.club; hcSquadOpen('view'); } else hcHubBack(); });   // where it was opened from: Squad, or the job's own page
 /* The summary on the screen, a nation's or a club's, fitted so nothing scrolls (the review of Stage 6b, 23 Dec 2026: in French at 568x320
    more than half of the five-year summaries did): every name row at four names, else three, two or one, the rest counted; else the same
    again a few pixels closer (.hg-tight: every stop at once over a full cabinet). Where nothing fits (a phone upright), four and a scroll.
@@ -53243,7 +53243,8 @@ function renderClubHub() {
   const place = clubGames(job) ? clubPlaceNow(job) : 0, T = place && clubHasMoney(job) && !open ? clubTotals(job) : null;   // with no money the record is among the tiles; an open window's button takes its room, and Table has it
   const off = f && f.round && !clubFixtures(job, clubYour(job))[f.round - 1].some(p => p.includes(job.id)) ? [T_('No Game in Round {0}', f.round)] : [];   // an odd league's round off passes by itself: said, or Round 1 was followed by Round 3
   const line = [...(place ? [ordinal(place)] : []), ...(T ? [T_('Won') + ' ' + T.w, ...(T.d ? [T_('Drawn') + ' ' + T.d] : []), T_('Lost') + ' ' + T.l] : []), ...off, ...(clubNextSay(job) ? [clubNextSay(job)] : [])];
-  $('cb-line').textContent = line.map(t => t.replace(/ /g, '\u00a0')).join(' · '); $('cb-line').hidden = !line.length;   // each part whole on its line
+  const thin = open && typeof innerWidth === 'number' && innerWidth <= 620;   // the smallest phone with the window's button there: words may go to the next line one by one (Journée 12 contre Graulhet)
+  $('cb-line').textContent = line.map(t => (thin ? t : t.replace(/ /g, '\u00a0'))).join(' · '); $('cb-line').hidden = !line.length;   // each part whole on its line
   mbarBids('cb-bids', 'cb-squad', job);
   const due = clubNationDue(); mbarGo('cb-go', due && headCoach.stage === 'squad' ? T_('Pick Squad') : T_('Pick Team'), due ? sideName(hkMe(headCoach)) : '');   // with both jobs whose, where it is the nation's
   for (const id of ['cb-play', 'cb-go', 'cb-skip']) storeMark($(id), 'coach', storeClubFree());
@@ -54092,7 +54093,7 @@ function hqNav(el, dx, dy, cands) {
 $('s-coach-squad').addEventListener('click', e => { if (hqBox && e.target && e.target.closest && !e.target.closest('#hq-side, button, .modal')) hqShut(); });   // a tap beside it
 $('hq-undo').addEventListener('click', e => { if (!careerTapEarly(e, hkSquadAt)) cdUndoGo(); });
 /* The two ways on from here, each on its own page and back here from it (src/ui-club-deals.js, src/ui-club-market.js), and the bar. */
-for (const [id, f] of [['hq-deals', () => { clubSquadUp = true; clubDealsOpen(); }], ['hq-market', () => { clubSquadUp = true; clubMarketOpen(); }], ['hq-skip', () => { if (clubLinked()) hcClubMode = true; hcSkipOpen(); }]])
+for (const [id, f] of [['hq-deals', () => { clubSquadUp = true; clubDealsOpen(); }], ['hq-market', () => { clubSquadUp = true; clubMarketOpen(); }], ['hq-skip', () => { const club = hcClubMode; if (clubLinked()) hcClubMode = true; hcSkipOpen(); hkSkipSquad = { club }; }]])
   $(id).addEventListener('click', e => { if (!careerTapEarly(e, hkSquadAt)) f(); });
 barTap('hq-home', () => hcHubBack()); barTap('hq-team', () => manageTeam());
 $('s-coach-squad').addEventListener('keydown', e => { if (e.repeat && (e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('button')) e.preventDefault(); });   // a key held down is one press, as on Contracts
