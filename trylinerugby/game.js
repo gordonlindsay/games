@@ -27649,6 +27649,14 @@ function clubAskStill(job, d, who, f) {
   if (d.id === 'bid') return clubHasMoney(job) && (clubMoneyBand(job) !== 'full' || clubBill(job) + clubAskRaise(m) - (m.w | 0) <= clubWageCap(job));
   return !m.knock && clubMoodLow(job, m) && hcFreeCount(job) > HC.xi + 1;
 }
+/* Whether the one waiting still stands. Back leaves a question, and the coach can settle it elsewhere: sign them in Contracts, bring the price down, give
+   the armband back, or spend the room a raise needs. Then it goes as if answered, with no other in its place: "Sign It" for somebody signed did nothing. */
+function clubAskStands(job, d, who) {
+  if (d.id === 'deal') return !clubExtendWhy(job, hcMan(job, who));
+  if (d.id === 'prices') return clubTix(job) === 2;
+  if (d.id === 'armband') return !(job.pref && job.pref.c === who);
+  return d.id !== 'bid' || clubAskStill(job, d, who);
+}
 const clubAskRaise = m => clubRound((m.w | 0)*CLUBQ.raise);
 /* The question waiting before the next game, drawn once and kept in the save: { r, id, who, young }, or null. */
 function clubAskNow(job) {
@@ -27656,7 +27664,7 @@ function clubAskNow(job) {
   const f = clubAhead(job); if (!f) return null;
   const A = job.ask && job.ask.y === job.year ? job.ask : { used:[], at:-1 }, kids = clubAskKind(job), plan = clubAskRounds(job);
   let keep = false;                                    // an adults' card waiting while on Kids: another is shown in its place, and it stays for later
-  if (A.now && A.now.r === f.round) { const d = clubAskOf(A.now.id); keep = !!d && kids && !d.kids; if (d && !keep && (A.now.who == null || hcMan(job, A.now.who)) && (A.now.young == null || hcMan(job, A.now.young)) && clubAskPays(job, d, kids)) return A.now; }
+  if (A.now && A.now.r === f.round) { const d = clubAskOf(A.now.id); keep = !!d && kids && !d.kids; if (d && !keep && (A.now.who == null || hcMan(job, A.now.who)) && (A.now.young == null || hcMan(job, A.now.young)) && clubAskPays(job, d, kids)) { if (kids || clubAskStands(job, d, A.now.who)) return A.now; if (d.after) { A.wait = (A.wait || []).filter(w => !(w.id === d.id && w.who === A.now.who)); if (!A.wait.length) delete A.wait; } else A.used.push(d.id); A.at = f.round; delete A.now; return null; } }
   else if (A.at >= f.round) return null;
   if (!keep && !kids && (A.wait || []).length) {       // one you brought on yourself: on top of the six, with no question on either side of it; a broken promise can take a planned round
     const g = clubYourGames(job).map(x => x.r), i = g.indexOf(f.round), on = plan.includes(f.round);

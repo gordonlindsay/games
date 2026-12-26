@@ -754,6 +754,7 @@ Each item below is one pull request. I merge each one only after its checks are 
 
 - **Promises.** A start promised is owed within three of your games. The team sheet says Owed and the round, and the player's sheet says it in full. Pick For Me keeps it on the last of them. In a game that plays itself they borrow the shirt for that one game.
 - A knock, a game off or a call-up on the last one gives them the next game instead. Broken, they are Unhappy and it comes back as a question, unless you start them first. Broken twice, they Want Out; a Loyal player or a Junior stays Unhappy.
+- **Back leaves a question waiting.** Settle it yourself meanwhile (sign them in Contracts, bring the price down, give the armband back) and it goes as if answered, with no other in its place.
 - **Character decides how it lands.** Be Honest is taken well by a Loyal or Professional player and badly by an Ambitious or Hot-Headed one. The chips show that player's own reaction before you pick, so nothing is hidden.
 - **One More Year** puts them first when contracts are renewed in the summer, as far as the wage limit goes; letting them go is still yours. After A Farewell Season they sign nothing more.
 - A Loyal player never Wants Out over an answer. For Juniors nobody goes lower than Unhappy. Kids and Minis have the same three cards as before, with drawings and only good results.
