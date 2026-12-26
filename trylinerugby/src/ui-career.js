@@ -8,7 +8,7 @@ const CAREER_COL = { pace:'#5fb8ff', power:'#ff6b5a', handling:'#5fd38a', kickin
    src/cups.js: a shield, a tankard (a county cup), a cup with big handles, a cup with a ball on top, a plate, a crown; gold or silver, as in the Trophy Cabinet),
    and how many, in CAREER_KINDS order; each trophy's own label names its kind. */
 const CAREER_KIND_NAME = { league:K_('League'), county:K_('County Cup'), euro:K_('European Cup'), world:K_('World Cup'), tour:K_('Home Nations Tour'), triple:K_('Triple Crown') };
-let careerDraft = null, careerResetArmed = false, careerRestartArmed = false;
+let careerDraft = null, careerRestartArmed = false;
 const careerPosWord = pos => (pos === 'F' ? T_('Forward') : T_('Back##position'));
 function careerShirt(t, num, cls) {                  // the kit with his number on it
   return `<span class="cr-shirt${cls ? ' ' + cls : ''}">${jersey(t)}<b>${num}</b></span>`;
@@ -272,7 +272,8 @@ function careerClubPick(t, list) {                   // a club picked: his, with
 }
 /* ---------- the hub ---------- */
 /* (21 Dec 2026, the review of T1 and T2) careerOpen's screens come up where the last screen's button was: full time's Continue after the last
-   round brings the season's end, whose Start New Career sits under it (a mash armed it, then wiped the career), Back to Menu or Continue;
+   round brings the season's end, whose Start New Career, there at a free first season's end alone since 26 Dec 2026, sits under it (a mash
+   armed it, then wiped the career), Back to Menu or Continue;
    and the season's end's Continue brings the hub, whose Training, Draw or Play Match took the second tap. Every button careerOpen puts up
    holds a pointer's or a controller's press for CAREER_PICK_HOLD, and a mash for as long as it goes on (careerTapEarly, src/career-life.js). */
 let careerOpenAt = -Infinity;
@@ -341,7 +342,7 @@ function renderCareer() {
   const draw = careerDrawOn(cr);                     // a cup's Table is its draw; without the cups' screens, Train takes the row
   $('cr-table').textContent = draw ? careerDrawName(cr.cup) : T_('Table##league');
   $('cr-table').hidden = cup && !draw; $('cr-trow').classList.toggle('one', cup && !draw);
-  $('cr-reset').textContent = T_('Start Fresh'); careerResetArmed = false;
+  careerRestartOff();
   careerLifeRender(cr);
   $('cr-player').textContent=cr.path?.trial ? T_('Position Trial') : T_('My Career');                              // the bars on the card, and this round's dilemma (src/career-life.js)
 }
@@ -355,12 +356,6 @@ $('cr-table').addEventListener('click', e => {
   if (!career.season) return; renderCareerTable(); careerShow('s-career-table');
 });
 $('cr-back').addEventListener('click', e => { if (!careerHeld(e)) goHome($('b-career')); });   // back on Career, as New's Back
-$('cr-reset').addEventListener('click', e => {
-  if (careerHeld(e)) return;
-  if (!careerResetArmed) { careerResetArmed = true; confirmArm(); $('cr-reset').textContent = T_('Tap Again to Start Fresh'); return; }
-  if (confirmSoon()) return;                               // a quick double tap only asks (CONFIRM, ui-menus.js)
-  careerEnd(); goHome();
-});
 
 /* ---------- training ---------- */
 function careerChips(keys) {
@@ -431,7 +426,8 @@ function careerOn(country) {
 const trophyMarks = kinds => (typeof trophyMetal === 'function' ? kinds.filter(Boolean).map(k => `<span class="cup-trophy" data-kind="${k}" data-metal="${trophyMetal(k)}" aria-hidden="true"></span>`).join('') : '');
 function renderCareerEnd() {
   const cr = career, title = $('ce-title'), body = $('ce-body'), act = $('ce-act');
-  careerRestartArmed = false; $('ce-new').textContent = T_('Start New Career');
+  careerRestartOff();
+  const locked = !storeHas('career'); $('ce-new').hidden = !locked; $('ce-row').classList.toggle('one', !locked);
   if (cr.phase === 'transfer') { renderCareerMove(); return; }
   const out = careerOutcome(cr), team = careerTeamNow(cr);
   if (!out) return;                                  // careerOpen puts right a phase with nothing to show before it gets here
@@ -481,17 +477,17 @@ function renderCareerMove() {
   });
   $('ce-act').innerHTML = '';
 }
-/* Start New Career wipes the career and its trophies, so it takes a second tap, as Start Fresh does. */
-function careerRestart() {
-  if (!careerRestartArmed) { careerRestartArmed = true; confirmArm(); $('ce-new').textContent = T_('Tap Again to Start New Career'); return false; }
-  if (confirmSoon()) return false;
+/* Start New Career wipes the career and its trophies, so it takes a second tap, as Start Fresh does. It is in My Career, under the Journal, and
+   not on the screens between phases (the owner, 26 Dec 2026: "Strange place to have it constantly able to quit"), but for the one where
+   Continue is locked: the end of a free first season, where another first season is the only free way on (storeSeasonFree, src/store.js). */
+function careerRestartOff() { careerRestartArmed = false; $('cr-reset').textContent = $('ce-new').textContent = T_('Start New Career'); }
+function careerRestart(b = $('ce-new')) {
+  if (!careerRestartArmed) { careerRestartArmed = true; confirmArm(); b.textContent = T_('Tap Again to Start New Career'); return false; }
+  if (confirmSoon()) return false;                         // a quick double tap only asks (CONFIRM, ui-menus.js)
   careerRestartArmed = false; careerEnd(); careerNewOpen();
   return true;
 }
-$('ce-new').addEventListener('click', e => {
-  if (!careerHeld(e)) { careerRestart(); return; }
-  if (careerRestartArmed) { careerRestartArmed = false; $('ce-new').textContent = T_('Start New Career'); }   // a held press never leaves it armed
-});
+for (const id of ['cr-reset', 'ce-new']) $(id).addEventListener('click', e => { if (careerHeld(e)) careerRestartOff(); else careerRestart($(id)); });   // a held press never leaves it armed
 $('ce-back').addEventListener('click', e => { if (!careerHeld(e)) goHome(); });
 
 /* the first controller press lands on the screen's main action: his own club on the club screen, Stay in the transfer window (a
@@ -507,7 +503,7 @@ function sevenOpen(journal=false,pick=0){
   const cr=career;if(!cr||!careerAhead(cr))return;
   if(!cr.path){sevenMigrate(cr);save();}
   const a=cr.path,box=$('seven-detail'),list=$('seven-list'),n=pick||cr.num,t=cr.totals;
-  careerResetArmed=false;$('cr-reset').textContent=T_('Start Fresh');
+  careerRestartOff();
   $('cr-reset').hidden=Number(journal)!==1;
   $('seven-head').textContent=(cr.name||cr.club.name)+' · '+T_(SEVEN[cr.num][0])+' · '+T_('Year {0}',cr.year);
   [...$('seven-tabs').children].forEach((el,i)=>el.setAttribute('aria-pressed',String(i===Number(journal))));

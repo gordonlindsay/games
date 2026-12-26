@@ -843,7 +843,7 @@ C.setCups(false);                                    // no cups unless a section
   ok(!/[←-↙⇐-⇙]/.test(career), 'no arrow glyph on the career screens');
   for (const id of SCREENS) ok(new RegExp(`id="${id}"[\\s\\S]*?data-back>Back to (Menu|Career|New Player)<`).test(html), `${id} has a Back button`);
   ok(/id="cr-play">Play Match</.test(career) && /<div class="row2" id="cr-trow"><button class="btn" id="cr-train" data-note="verb">Train<\/button><button class="btn" id="cr-table" data-note="league">Table<\/button><\/div>/.test(career), 'the hub: Play Match on its own, Train and Table as equal halves');
-  ok(/<div class="row2"><button class="btn" id="ce-back" data-back>Back to Menu<\/button><button class="btn warn" id="ce-new">Start New Career<\/button><\/div>/.test(career), 'between phases: Back to Menu and Start New Career as equal halves, as the hub\'s Back to Menu and Start Fresh');
+  ok(/<div class="row2 one" id="ce-row"><button class="btn" id="ce-back" data-back>Back to Menu<\/button><button class="btn warn" id="ce-new" hidden>Start New Career<\/button><\/div>/.test(career) && /id="cr-reset">Start New Career</.test(career), 'between phases: Back to Menu across the row, and Start New Career in My Career (the owner, 26 Dec 2026), beside it only at a free first season\'s end');
   // home
   C.set(null); X.setChamp(null); C.renderHome();
   ok($('career-note').hidden, 'home: the Career box with no note before a career starts');
@@ -985,17 +985,18 @@ C.setCups(false);                                    // no cups unless a section
   const cups = [...cab.matchAll(/class="cr-cup" data-kind="(\w+)" data-metal="(\w+)" role="img" aria-label="[^"]+" title="([^"]+)"/g)].map(m => m.slice(1).join(' '));
   ok(cups.join() === 'league silver League,world gold World Cup,triple silver Triple Crown' && cups.every(c => c.split(' ')[1] === T.cups.trophyMetal(c.split(' ')[0])) && !/CAREER_CUP_COL|--k:#/.test(cab + src.slice(src.indexOf('function careerCabinetHtml'), src.indexOf('function careerTraitChips'))),
     `each cup in its kind's metal from the cups engine's map, as the Trophy Cabinet's, and named in words (${cups.join(', ')})`);
-  // between phases
-  finish(cr, 1); C.open();
+  // between phases: no Start New Career on any of them (the owner, 26 Dec 2026: "Strange place to have it constantly able to quit"); it is in My Career
+  const noRestart = where => ok(shown() === 's-career-end' && $('ce-new').hidden && $('ce-row').classList.contains('one'), `${where}: Back to Menu alone in its row, no Start New Career`);
+  finish(cr, 1); C.open(); noRestart('a season\'s end');
   ok(shown() === 's-career-end' && $('ce-title').textContent === 'Grand Slam' && $('ce-title').classList.contains('gold') && /id="ce-go">Continue</.test($('ce-act').innerHTML) && $('ce-body').innerHTML.includes('>Transfers<') && beside() === 'league', 'a season won: Grand Slam, its trophy, the next phase (Transfers) and Continue');
   ok($('ce-eyebrow').textContent === '<img src=x> · Year 1' && $('ce-line').textContent === '<img src=x> finish 1st', 'with the club and its place');
-  skillsTo(cr, 80); C.renderEnd();
+  skillsTo(cr, 80); C.renderEnd(); noRestart('a call-up');
   const picks = () => ($('ce-body').innerHTML.match(/data-n="([A-Z]{3})"/g) || []).map(m => m.slice(8, 11)).join();
   ok($('ce-title').textContent === 'Called Up' && picks() === X.NAT_MEN.join() && $('ce-act').innerHTML === '' && !$('ce-body').innerHTML.includes('cr-tiles'), `called up: all twelve countries are the choice, the men's in table order, with nothing else on the screen (${picks()})`);
   cr.cat = 'women'; C.renderEnd();
   ok(picks() === Object.keys(X.NAT_WOMEN).join() && $('ce-body').innerHTML.includes('>Canada<') && !$('ce-body').innerHTML.includes(' Women<'), `a women's career picks from the women's twelve, by the nation's name (${picks()})`);
   cr.cat = 'men'; skillsTo(cr, 50);
-  C.advance(); C.open();
+  C.advance(); C.open(); noRestart('the transfer window');
   const body = $('ce-body').innerHTML;
   ok(shown() === 's-career-end' && $('ce-title').textContent === 'Transfer Window' && $('ce-line').textContent === 'Overall ' + C.overall(cr.skills) + ' · Pick Your Club for Year 2' && $('ce-act').innerHTML === '', 'the transfer window: its title, his overall and what to do');
   ok(cr.offers.every(id => body.includes(`data-sign="${id}"`)) && (body.match(/class="team cr-offer"/g) || []).length === cr.offers.length && /class="team cr-offer stay" data-sign="">[\s\S]*?>Stay</.test(body) && body.includes(`style="--n:${cr.offers.length + 1}"`), 'each offer a club\'s card, and his own club\'s to Stay, in equal parts');
@@ -1009,24 +1010,26 @@ C.setCups(false);                                    // no cups unless a section
   const b = C.create({ pos:'B', num:7, club:X.ENGLAND[0] }); C.set(b); finish(b, 1); C.advance(); C.open();
   ok(shown() === 's-career' && $('cr-eyebrow').textContent === 'European Cup · Semi-Final' && $('cr-title').textContent === 'Year 1' && $('cr-table').hidden && $('cr-trow').classList.contains('one') && $('cr-line').hidden, 'the European Cup on the hub without the cups\' screens: its stage, the year, Train across the row');
   C.setCups(false);
-  // Start Fresh, and Start New Career between phases: a second tap, after a beat
+  // Start New Career, in My Career and at a free first season's end: a second tap, after a beat
   C.end();
-  ok(C.get() === null && saved().career === null, 'Start Fresh ends the career');
+  ok(C.get() === null && saved().career === null, 'ending a career leaves none, saved');
   const realNow = Date.now; let now = 1e12; Date.now = () => now; D.CONFIRM.gap = 500;
   const mash = C.create({ pos:'B', num:4, club:X.CLUBS[0] }); C.set(mash); X.save(); C.open();
-  ok(shown() === 's-career' && $('cr-reset').textContent === 'Start Fresh', 'a career under way opens on its hub, with Start Fresh');
+  ok(shown() === 's-career' && $('cr-reset').textContent === 'Start New Career', 'a career under way opens on its hub; Start New Career is in My Career');
   $('cr-reset').click(); now += 120; $('cr-reset').click();
-  ok(C.get() === mash && saved().career && shown() === 's-career' && $('cr-reset').textContent === 'Tap Again to Start Fresh', 'Start Fresh tapped twice 120 ms apart only asks: the career stays, saved');
+  ok(C.get() === mash && saved().career && shown() === 's-career' && $('cr-reset').textContent === 'Tap Again to Start New Career', 'tapped twice 120 ms apart it only asks: the career stays, saved');
   now += 600; $('cr-reset').click();
-  ok(C.get() === null && saved().career === null && shown() === 's-home', 'a second tap after a beat ends it');
-  const end = C.create({ pos:'B', num:4, club:X.CLUBS[0] }); C.set(end); X.save(); finish(end, 2); C.open();
-  ok(shown() === 's-career-end' && $('ce-new').textContent === 'Start New Career', 'between phases: Start New Career');
+  ok(C.get() === null && saved().career === null && shown() === 's-career-new', 'a second tap after a beat ends it and opens New Player');
+  const end = C.create({ pos:'B', num:4, club:X.CLUBS[0] }); C.set(end); X.save(); finish(end, 2); C.open(); noRestart('with the Full Game, the first season\'s end');
+  T.store.setTier('free'); C.renderEnd();   // where Continue is locked, another first season is the only free way on
+  ok(shown() === 's-career-end' && !$('ce-new').hidden && !$('ce-row').classList.contains('one') && $('ce-new').textContent === 'Start New Career', 'a free first season\'s end, Continue locked: Start New Career beside Back to Menu');
   ok(C.restart() === false && C.get() === end && saved().career && $('ce-new').textContent === 'Tap Again to Start New Career' && shown() === 's-career-end', 'one tap only asks again');
   C.renderEnd();
   ok($('ce-new').textContent === 'Start New Career' && C.restart() === false && C.get() === end, 'and drawing the screen again asks again');
   ok((now += 120, C.restart() === false) && C.get() === end, 'tapped twice 120 ms apart it only asks');
   now += 600;
   ok(C.restart() === true && C.get() === null && saved().career === null && shown() === 's-career-new', 'the second tap after a beat ends the career and opens New Player');
+  T.store.setTier(null);
   Date.now = realNow; D.CONFIRM.gap = 0;
 }
 
@@ -1264,11 +1267,12 @@ async function pagesFit(browser, base, SAVE) {
    season's end, whose Start New Career sits under its right half at 844x390 and 667x375: a mash (a tap every 150ms) armed it and then wiped
    the career, and a double tap landed on its Back to Menu or Continue; and the season's end's Continue brings the hub, whose Training or
    Draw took the second tap. At 844x390, 667x375 and 568x320, touch, at three points across each button: a double tap 100ms apart and a mash
-   of six taps 150ms apart leave the screen and the career as one tap does. Then, after a pause, Start New Career still takes two taps. */
+   of six taps 150ms apart leave the screen and the career as one tap does. Then, after a pause, Start New Career still takes two taps.
+   Since 26 Dec 2026 that button is there at a free first season's end alone, so the full time played into it is the free version's. */
 async function seasonEndThrough(browser, base, SAVE) {
   const wait = ms => new Promise(r => setTimeout(r, ms));
   const START = { name:'Sam', pos:'B', num:10, league:'sur', cat:'men', proMode:false };
-  const lastRound = page => page.evaluate(S0 => { const T = window.__tryline; T.store.setTier('full'); T.career.start({ ...S0, club:T.teams.CLUBS[3] }); const cr = T.career.get(), c = cr.season;
+  const lastRound = page => page.evaluate(S0 => { const T = window.__tryline; T.store.setTier('free'); T.career.start({ ...S0, club:T.teams.CLUBS[3] }); const cr = T.career.get(), c = cr.season;
     const order = [1, 2, 3, 4, 5]; order.splice(0, 0, c.user); const rk = i => order.indexOf(i);
     c.results = c.fixtures.slice(0, 4).map(rd => rd.map(([h, a]) => (rk(h) < rk(a) ? { h, a, hs:20, as:0, ht:4, at:0 } : { h, a, hs:0, as:20, ht:0, at:4 }))); c.round = 4;
     T.career.open(); if (T.careerLife.dilemma(cr)) T.careerLife.pick(0); T.careerLife.settle(); T.career.play(); }, START);

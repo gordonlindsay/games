@@ -1072,7 +1072,7 @@ function pageScenes(T, H) {
     },
     'career-end': async () => {
       let cr; for (const p of [1, 2, 3, 6]) { cr = mk(); cr.year = 2; finish(cr, p); C.open(); await cap('league-' + p, 's-career-end'); }
-      click('ce-new'); await cap('start-new', 'ce-new');
+      cr = mk(); finish(cr, 2); T.store.setTier('free'); C.open(); click('ce-new'); await cap('start-new', 'ce-new'); T.store.setTier('full');   // a free first season's end, the one screen with Start New Career on it since 26 Dec 2026
       cr = euro(); crCup(cr, 20, 10); crCup(cr, 20, 10); C.open(); await cap('euro-won', 's-career-end'); cr = euro({ cat:'women' }); crCup(cr, 20, 10); crCup(cr, 10, 20); C.open(); await cap('euro-lost', 's-career-end');
       cr = mk(); cr.year = 3; skills(cr, 82); finish(cr, 2); C.open(); await cap('called-up', 's-career-end'); cr = mk({ cat:'women' }); cr.year = 3; skills(cr, 82); finish(cr, 2); C.open(); await cap('called-up-women', 's-career-end');
       cr = mk(); cr.year = 3; skills(cr, 82); finish(cr, 2); C.advance('WAL'); const T6 = cr.season.teams, at = id => T6.findIndex(t => t.id === id); finishOrder(cr, [at('FRA'), 0, at('IRE'), at('ENG'), at('SCO'), at('ITA')]); C.open(); await cap('triple-crown', 's-career-end');
