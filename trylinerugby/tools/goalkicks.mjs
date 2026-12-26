@@ -995,6 +995,9 @@ begin('label projection');
   const before = M().players.map(p => [p.x, p.y, p.vx, p.vy, p.fx, p.fy, p.down, p.tcd, p.side, p.hold, p.turn, p.lastA, p.boost].join(',')).join('|'), r0n = rndCalls();
   let pj = K.projectHold(c, K.holdLead()); K.dropZone(c);
   ok(M().players.map(p => [p.x, p.y, p.vx, p.vy, p.fx, p.fy, p.down, p.tcd, p.side, p.hold, p.turn, p.lastA, p.boost].join(',')).join('|') === before && rndCalls() === r0n && pj.x > c.x + 0.9, `projectHold and dropZone leave every player where he was and draw no random number (${rndCalls() - r0n} drawn)`);
+  // nor does it count a metre: the label asks every frame, so the full-time card read 1220 metres for one side of a four-minute match (26 Dec 2026)
+  { const m = M(); m.careerLifeStats = { passes:0, metres:4 }; m.runStart = { player:c, x:c.x - 5 }; m.longestRun = 5; const now = () => JSON.stringify([K.metresMade(0).toFixed(6), K.metresMade(1).toFixed(6), m.longestRun, m.runStart.x, m.careerLifeStats]), was = now(); for (let i = 0; i < 60; i++) K.dropZone(c);
+    ok(now() === was && m.stats.gain[0] > 20 && m.runStart.player === c, `a second of Drop Goal labels adds no metres made, no longest carry and no career metres (${was} to ${now()})`); }
   // the kicker's own run: standing with the stick forward he is 0.37m further on at the freeze, with the stick let go at 8 m/s he brakes; the projection says both
   freshD(1); c = K.stageDrop({ x:85, y:35 }, []);
   pj = K.projectHold(c, K.holdLead()); inp.bPressed = inp.bDown = true; run(() => M().phase === 'cut', holdSteps);

@@ -34,6 +34,6 @@ function startGolden() {
   for (const t of [0, 1]) fireOut(t);
   st('golden');                                              // no hooter (the owner, 2026-12-19): endHalf's long whistle has just marked it
   restart('halfStart', M.firstKick);
-  say(K_('Golden Try'), 'big');
+  say(K_('Golden Try'), 'big', null, K_('Next Score Wins'));   // the rule with the name: any score ends it
 }
 function goldenScored() { if (M.golden) M.hooter = true; }   // any score in extra time wins it: the next dead ball ends the match
