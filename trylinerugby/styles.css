@@ -1668,6 +1668,8 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
 .cb-row b{font:800 15px/1 var(--display)}
 .cb-tie.tbc{min-height:46px;justify-content:center;padding:0 8px;font-size:13px;color:var(--chalk-dim);opacity:.7}   /* two rows' height */
 .cb-nm{min-width:0;overflow-wrap:anywhere;line-height:1.1}
+.cb-by{white-space:nowrap;font-size:11px;font-weight:400;color:var(--chalk-dim)}
+@media (max-width:760px){.cup-bracket{column-gap:6px}.cb-row{gap:4px;padding-inline:4px;grid-template-columns:8px minmax(0,1fr) auto}.cb-by{margin-left:-1px}}   /* the narrowest three columns: ARG, Tries and 20 on one line */
 .cup-chip{display:inline-block;width:8px;height:16px;border-radius:2px;background:var(--k);box-shadow:0 0 0 1px rgba(241,238,228,.35);flex:none}
 .cup-pools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .cp-pool{display:flex;flex-direction:column;padding:8px 10px;border:1px solid var(--rule);border-radius:6px;background:var(--panel)}
@@ -1995,7 +1997,8 @@ body.dev-pad #hp-settings button:focus-visible:not(.padfocus),#hp-settings:has(.
 .lk-leg.locked::after{position:absolute;top:6px;left:6px;margin:0;width:11px;height:14px;color:var(--chalk)}   /* top left: the jersey's overall badge sits on its right */
 /* the Trophy Cabinet, its own screen now; a World Cup's Pools, a plain button; no disclosure triangle on any summary */
 #s-cabinet .cabinet{display:flex;flex-direction:column;gap:6px}
-.cup-poolbtn{min-height:44px}
+.cup-poolbtn{min-height:44px;margin-top:6px}
+@media (max-width:760px){.cup-poolbtn{margin-top:2px}}
 summary{list-style:none}
 summary::-webkit-details-marker{display:none}
 .cabinet summary,.season-details summary,.match-details summary{display:flex;align-items:center;min-height:44px;padding:6px 12px;margin:2px 0;border:1.5px solid var(--rule-hi);border-radius:6px;background:var(--panel-hi);width:max-content;max-width:100%}
