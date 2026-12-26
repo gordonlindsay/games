@@ -3925,6 +3925,11 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
 .hz-pl.hz-onb[aria-pressed="true"]{border-color:var(--flood);box-shadow:inset 0 0 0 1px var(--flood)}
 .sq-face{position:relative;display:block;width:38px;height:38px;border-radius:6px;overflow:hidden;background:var(--panel)}
 .sq-face canvas{position:absolute;inset:0;width:100%;height:100%}
+.head > div.hn-who{flex-direction:row;align-items:center;gap:10px}   /* a player's own page: his photo beside his name */
+.hn-who > div{display:flex;flex-direction:column;gap:6px;min-width:0}
+#hn-face:empty{display:none}
+#hn-face .sq-face{width:56px;height:56px}
+#hn-face .cr-shirt b{font-size:20px}
 .sq-face canvas[hidden]{display:none}
 .sq-face .cr-shirt,.sq-face .cr-shirt .jersey{width:100%;height:100%;display:block}
 .sq-face .cr-shirt b{font-size:15px}
@@ -3977,6 +3982,14 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
 .hz-pitch .hz-rt{grid-column:3}
 .hz-tags{grid-row:1;grid-column:2;display:flex;align-items:center;gap:4px;min-width:0}
 .hz-tags .hk-star{width:13px;height:13px;flex:none}
+.hz-pitch .hz-pl.hz-face{padding-left:4px;column-gap:7px}
+.hz-pitch .hz-face .sq-face{grid-row:1/4;grid-column:1;align-self:start;width:min(calc(var(--h)*.64),calc(var(--c)*.32));height:min(calc(var(--h) - 11px),calc(var(--c)*.42));border-radius:5px}
+.hz-pitch .hz-face .sq-face canvas{object-fit:cover}
+.hz-pitch .hz-face .hz-nm,.hz-pitch .hz-face .hz-marks{grid-column:2/4}
+.hz-pitch .hz-face .hz-fit{letter-spacing:.01em}   /* Tired and Spent whole beside the photo at 667x375; his form goes up beside the rating */
+.hz-pitch.short .hz-pl.hz-face{padding-right:5px;column-gap:4px}
+.hz-pitch.short .hz-face .sq-face{width:min(calc(var(--h)*.54),calc(var(--c)*.32))}   /* a small phone: the names have the room (Colquhoun) */
+.hz-no{position:absolute;left:4px;bottom:5px;min-width:17px;padding:1px 3px;border-radius:0 5px 0 5px;background:var(--night);color:var(--chalk);font:900 14px/1 var(--display);text-align:center;font-variant-numeric:tabular-nums}
 .hz-pitch.short .hz-pl{column-gap:4px;row-gap:0}
 .hz-pitch.short .hz-pl .hz-fit{letter-spacing:0;text-transform:none}
 .hz-pitch.short .hz-pl.cand .hz-fit > span{display:none}   /* a lit place on a small phone: the bars and their colour, the badge where the word was */
