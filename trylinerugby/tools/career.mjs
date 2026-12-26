@@ -20,6 +20,7 @@ const { readGameSource } = await import('./source.mjs');
 const C = T.career, X = T.teams, D = T.debug, L = T.careerLife, $ = id => document.getElementById(id);
 let passed = 0, failed = 0;
 const ok = (cond, msg) => { if (cond) passed++; else { failed++; console.log('FAIL', msg); } };
+const beside = () => [...document.getElementById('ce-shirt').innerHTML.matchAll(/cup-trophy" data-kind="(\w+)"/g)].map(m => m[1]).join();   // the trophies beside his shirt as a phase ends
 C.UNION.on = false;                                          // sections 1 to 15 check the career as it was before unions; section 15b turns them on
 const json = v => JSON.stringify(v);
 const json2 = v => JSON.parse(JSON.stringify(v));   // a plain copy, as a save reads back
@@ -271,7 +272,7 @@ C.setCups(false);                                    // no cups unless a section
   out = C.outcome(cr);
   ok(out.place === 2 && out.triple && !out.won, 'second, but Wales beat the other three home nations: the Triple Crown');
   C.renderEnd();
-  ok($('ce-title').textContent === 'Triple Crown' && $('ce-title').classList.contains('gold'), 'the screen says so');
+  ok($('ce-title').textContent === 'Triple Crown' && $('ce-title').classList.contains('gold') && beside() === 'triple', 'the screen says so, the crown beside his shirt');
   C.advance();
   ok(cr.trophies.at(-1).kind === 'triple' && cr.trophies.at(-1).name === 'Wales' && cr.trophies.at(-1).year === 5, 'and it is in his cabinet');
   ok(LOCKER || medals.join() === 'triple', `and the Locker hears of it, once, as it is banked (${medals})`);
@@ -323,7 +324,7 @@ C.setCups(false);                                    // no cups unless a section
   out = C.outcome(bath);
   ok(out.kind === 'euro' && out.won && out.next.phase === 'transfer', 'European Cup won; not rated for the window');
   C.renderEnd();
-  ok($('ce-title').textContent === 'Winners' && $('ce-eyebrow').textContent === 'European Cup · Year 2', 'the screen: Winners');
+  ok($('ce-title').textContent === 'Winners' && $('ce-eyebrow').textContent === 'European Cup · Year 2' && beside() === 'euro', 'the screen: Winners, its trophy beside his shirt (26 Dec 2026: only the word)');
   C.advance();
   ok(bath.trophies.map(t => t.kind).join() === 'league,euro' && bath.phase === 'transfer', 'and the European Cup is in his cabinet');
   ok(LOCKER || medals.length === 0, `its medal is the cups engine's (cupRecord), never the career's too (${medals})`);
@@ -332,7 +333,7 @@ C.setCups(false);                                    // no cups unless a section
   C.play(); T.M.half = 2; T.M.score = [3, 20]; T.M.tries = [0, 4]; T.arcade.endHalf(); D.exitMatch();
   out = C.outcome(lost);
   ok(lost.phase === 'cup' && out && !out.won && C.ahead(lost) === null, 'Toulouse go out in the Semi-Final');
-  C.renderEnd(); ok($('ce-title').textContent === 'Knocked Out', 'Knocked Out');
+  C.renderEnd(); ok($('ce-title').textContent === 'Knocked Out' && !beside(), 'Knocked Out, and no trophy');
   C.advance(); ok(lost.trophies.map(t => t.kind).join() === 'league', 'nothing more banked');
   for (const club of [X.AUSTRALIA[0], X.SCOTLAND[0], X.JAPAN[0], X.NEW_ZEALAND[0], X.CLUBS[0]]) {
     const p = C.create({ pos:'B', num:7, club }); C.set(p); finish(p, 1);
@@ -986,7 +987,7 @@ C.setCups(false);                                    // no cups unless a section
     `each cup in its kind's metal from the cups engine's map, as the Trophy Cabinet's, and named in words (${cups.join(', ')})`);
   // between phases
   finish(cr, 1); C.open();
-  ok(shown() === 's-career-end' && $('ce-title').textContent === 'Grand Slam' && $('ce-title').classList.contains('gold') && /id="ce-go">Continue</.test($('ce-act').innerHTML) && $('ce-body').innerHTML.includes('>Transfers<'), 'a season won: Grand Slam, the next phase (Transfers) and Continue');
+  ok(shown() === 's-career-end' && $('ce-title').textContent === 'Grand Slam' && $('ce-title').classList.contains('gold') && /id="ce-go">Continue</.test($('ce-act').innerHTML) && $('ce-body').innerHTML.includes('>Transfers<') && beside() === 'league', 'a season won: Grand Slam, its trophy, the next phase (Transfers) and Continue');
   ok($('ce-eyebrow').textContent === '<img src=x> · Year 1' && $('ce-line').textContent === '<img src=x> finish 1st', 'with the club and its place');
   skillsTo(cr, 80); C.renderEnd();
   const picks = () => ($('ce-body').innerHTML.match(/data-n="([A-Z]{3})"/g) || []).map(m => m.slice(8, 11)).join();
@@ -1213,6 +1214,7 @@ async function browserChecks() {
       await ctx.close();
     }
     await signFits(browser, base, SAVE);
+    await pagesFit(browser, base, SAVE);
     await tapThrough(browser, base, SAVE);
     await seasonEndThrough(browser, base, SAVE);
   } finally { await browser.close(); server.close(); }
@@ -1231,6 +1233,32 @@ async function signFits(browser, base, SAVE) {
     await ctx.close();
   }
   ok(got.length === 3 && got.every(o => o.words === 'Tap Again to Sign' && o.over <= 0), `a move's second tap says so inside its card, at three sizes (${JSON.stringify(got)})`);
+}
+/* 16b2. (26 Dec 2026, played through on short phones) My Player's own page and what a phase ends on fit five phones with no scroll, the main button in
+   view: at Safari's 340 and 320 tall his card ran under the edge, at 568 wide Play Match did, and at 320 a season's end hid Continue, a nation's as well.
+   Each at its fullest: a trophy of every kind and the six traits, a World Cup's line, the season's three tiles, a cup, three offers and Stay. */
+async function pagesFit(browser, base, SAVE) {
+  const bad = []; let seen = 0;
+  for (const [w, h] of [[844, 390], [667, 375], [844, 340], [667, 320], [568, 320]]) {
+    const ctx = await browser.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:1, isMobile:true, hasTouch:true, serviceWorkers:'block' }), page = await ctx.newPage();
+    await page.addInitScript(s => { try { localStorage.setItem('tryline.v1', JSON.stringify(s)); } catch (e) { /* blocked */ } }, SAVE);
+    await page.goto(base + 'index.html', { waitUntil:'load' }); await page.evaluate(() => document.fonts.ready);
+    const got = await page.evaluate(async () => {
+      const T = window.__tryline, C = T.career, X = T.teams, K = T.cups, H = T.coach, L = T.club, out = [], $ = id => document.getElementById(id), rest = () => new Promise(r => setTimeout(r, 120)); T.store.setTier('full');
+      const look = async (name, screen, btn) => { await rest(); const s = $(screen), b = btn && $(btn).getBoundingClientRect(); out.push([name, s.hidden ? 'not up' : s.scrollHeight - s.clientHeight, !btn || (b.bottom <= innerHeight && b.height >= 44)]); };
+      const ready = cr => { C.set(cr); if (T.careerLife.dilemma(cr)) T.careerLife.pick(0); T.careerLife.settle(); C.open(); }, long = X.ALL_TEAMS.filter(t => !X.isNation(t)).sort((a, b) => b.name.length - a.name.length)[0], cups = () => [].concat(...C.KINDS.map(k => Array.from({ length:12 }, (_, i) => ({ kind:k, year:i + 1, name:'Bath' }))));
+      let cr = C.create({ name:'Montgomery', pos:'B', num:7, club:long }); cr.year = 9; cr.trophies = cups(); ready(cr); await look('his page, six traits and every trophy', 's-career', 'cr-play');
+      C.start({ name:'Montgomery', pos:'B', num:7, league:'sur', cat:'men', proMode:false, club:long }); cr = C.get(); cr.year = 9; cr.trophies = cups(); ready(cr); await look('his page', 's-career', 'cr-play');
+      cr.nation = 'RSA'; cr.season = null; cr.phase = 'intl'; cr.cup = K.cupNew('world', { user:X.natList('men').find(t => t.id === 'RSA') }); { const f = K.cupFixture(cr.cup); K.cupRecord(cr.cup, f.home === cr.cup.user ? { score:[30, 10], tries:[4, 1] } : { score:[10, 30], tries:[1, 4] }); } ready(cr); await look('a World Cup', 's-career', 'cr-play');
+      C.start({ name:'Sam', pos:'B', num:7, league:'sur', cat:'men', proMode:false, club:X.CLUBS[3] }); cr = C.get(); { const c = cr.season, order = [0, 1, 2, 3, 4, 5].filter(i => i !== c.user); order.unshift(c.user); const rk = i => order.indexOf(i); c.results = c.fixtures.map(rd => rd.map(([a, b]) => (rk(a) < rk(b) ? { h:a, a:b, hs:20, as:0, ht:4, at:0 } : { h:a, a:b, hs:0, as:20, ht:0, at:4 }))); c.round = 5; } ready(cr); await look('a season won', 's-career-end', 'ce-go');
+      cr = C.create({ name:'Sam', pos:'B', num:7, club:X.CLUBS[3] }); cr.season = null; cr.phase = 'transfer'; cr.offers = X.NATIONAL[0].slice().sort((a, b) => b.name.length - a.name.length).slice(0, 3).map(t => t.id); C.set(cr); C.open(); await look('the transfer window', 's-career-end');
+      C.set(null); T.profile.get().age = 'adult'; H.end(); H.start({ nat:'NZL', cat:'men', seed:9 }); for (let g = 0; g < 60; g++) { const j = H.get(), o = j.stage === 'done' && H.outcome(j); if (o && o.won && o.kind !== 'summer') break; if (j.stage === 'done' || j.stage === 'close') H.advance(); else if (j.stage === 'squad') H.announce(); else H.sim(); } H.hub(); await look('a nation\'s window won', 's-coach-end', 'hv-go'); H.end();
+      return out;
+    });
+    seen += got.length; for (const [name, over, main] of got) if (over !== 0 || !main) bad.push(`${w}x${h} ${name}: ${over}${main ? '' : ', the main button under the edge'}`);
+    await ctx.close();
+  }
+  ok(seen === 30 && !bad.length, `My Player's page and the end of a season, a cup and a nation's window fit five phones, the main button in view (${bad.join('; ') || seen})`);
 }
 /* 16c. (21 Dec 2026, the review of the T1 and T2 fix) careerOpen's other screens. After the last league round full time's Continue brings the
    season's end, whose Start New Career sits under its right half at 844x390 and 667x375: a mash (a tap every 150ms) armed it and then wiped

@@ -510,6 +510,13 @@ const listKey = t => X.TEAM_LISTS.find(l => l.tier === 1 && l.teams.some(s => s.
   ok(K.cupDone(c) && K.cupWinner(c) === c.user && $('cup-title').textContent === 'Winners' && $('cup-title').classList.contains('gold') && /cup-win/.test($('cup-next').innerHTML) && /id="cup-new"/.test($('cup-next').innerHTML), 'the winner\'s card, gold, and New Championship');
   ok(K.history().length === 1 && K.history()[0].kind === 'world' && K.history()[0].id === c.uid, 'and the cup is in the Trophy Cabinet');
   ok(/id="cup-new"[^>]*>New Competition<\/button>/.test($('cup-next').innerHTML), 'the hub\'s button is cup-new, New Competition');
+  { // a final lost says so on the full-time card, and Runners-Up in the hub: never Out, the word for the rounds before it
+    const was = K.get(), say = () => $('br-pts').textContent, e = K.cupNew('euro', { user:X.ENGLAND[0] }); K.set(e);
+    const run = (us, them) => { K.play(); T.M.half = 2; T.M.score = [us, them]; T.M.tries = [us/5, them/5]; T.arcade.endHalf(); const t = say(); D.exitMatch(); return t; };
+    const semi = run(20, 5), final = run(5, 20); ok(/Through to the Final/.test(semi) && final === 'Final Lost' && $('cup-title').textContent === 'Runners-Up' && !/>Out</.test($('cup-last').innerHTML), `a final lost: Final Lost, and Runners-Up in the hub (${final})`);
+    const e3 = K.cupNew('euro', { user:X.ENGLAND[0] }); K.set(e3); const out = run(5, 20); ok(out === 'Out', `a semi-final lost: Out (${out})`);
+    K.setHistory(K.history().filter(h => h.id !== e.uid && h.id !== e3.uid)); K.set(was);
+  }
   { // the panel's builders, for another screen (Career's): its own ids and its own words, so a hidden hub's old panel never answers $() for it
     const e2 = K.cupNew('euro', { user:X.ENGLAND[0] }), fx2 = K.cupFixture(e2), play = K.fixtureHtml(e2, fx2, 'cc'), end = K.winHtml(c, 'cc', 'Next Season');
     ok(/id="cc-play"[^>]*>Play Match<\/button>/.test(play) && /id="cc-new"[^>]*>Next Season<\/button>/.test(end) && !/id="cup-/.test(play + end) && !/New Competition/.test(end), 'the fixture and winner\'s cards take a prefix for their ids and a label for the button');
@@ -757,14 +764,16 @@ async function browserChecks() {
       // and the table and the results are stops of their own, so the whole page can be read
       const hub = await page.evaluate(async () => {
         const T = window.__tryline, X = T.teams, D = T.debug, $ = id => document.getElementById(id), at = () => (D.focus() ? D.focus().id || D.focus().className : null), seen = new Set(), S = $('s-hub'), out = {};
-        X.newChamp(X.NATIONS[0], X.NATIONS.slice(1, 6)); const c = X.champ(); for (let i = 0; i < 3; i++) { c.results.push(c.fixtures[i].map(([a, b]) => ({ h:a, a:b, hs:20, as:10, ht:3, at:1 }))); c.round++; } D.goHome(); T.home.open('champ'); $('b-champ').click(); await window.__frames();
+        X.newChamp(X.NATIONS[0], X.NATIONS.slice(1, 6)); const c = X.champ(); const own = { conv:{ att:2, made:1 }, pen:{ att:1, made:1 }, dg:{ att:1, made:0 }, tk:{ att:9, made:7 }, duelN:{ att:3, won:2 }, gain:123 };   // your match in rounds 1 and 3, a simulated round 2: its stats line where there is one, else the round itself
+        for (let i = 0; i < 3; i++) { c.results.push(c.fixtures[i].map(([a, b]) => ({ h:a, a:b, hs:20, as:10, ht:3, at:1, ...(i !== 1 && (a === c.user || b === c.user) ? { stats:own } : null) }))); c.round++; } D.goHome(); T.home.open('champ'); $('b-champ').click(); await window.__frames();
+        const lines = [...document.querySelectorAll('#hub-results summary')], hit = new Set();
         T.navMove(0, 0, 0); out.first = at(); T.setFocus($('hub-back')); T.navMove(0, 0, 1); out.down = at();
-        const rows = [...document.querySelectorAll('#hub-table tr, #hub-results .res, #hub-results li, #hub-results p')], mark = () => rows.forEach((e, i) => { const r = e.getBoundingClientRect(); if (r.height && r.top >= -1 && r.bottom <= innerHeight + 1) seen.add(i); }), way = [];
-        mark(); for (let i = 0; i < 24; i++) { T.navMove(0, 0, 1); mark(); if (way[way.length - 1] !== at()) way.push(at()); } out.way = way; out.rows = [seen.size, rows.length]; out.over = S.scrollHeight - S.clientHeight;
+        const rows = [...document.querySelectorAll('#hub-table tr, #hub-results .res, #hub-results .rd > p')], mark = () => rows.forEach((e, i) => { const r = e.getBoundingClientRect(); if (r.height && r.top >= -1 && r.bottom <= innerHeight + 1) seen.add(i); }), way = [];
+        mark(); for (let i = 0; i < 24; i++) { T.navMove(0, 0, 1); mark(); if (lines.includes(D.focus())) hit.add(D.focus()); if (way[way.length - 1] !== at()) way.push(at()); } out.lines = [hit.size, lines.length]; out.way = way; out.rows = [seen.size, rows.length]; out.over = S.scrollHeight - S.clientHeight;
         T.setFocus($('hub-play')); T.navMove(0, 0, -1); out.up = at(); X.setChamp(null); D.goHome(); return out;
       });
       ok(hub.first === 'hub-play' && hub.down === 'hub-play' && hub.up === 'hub-back', `${w}x${h}: a controller on a championship's page starts on Play Match, and Down from Back to Menu is Play Match (${json([hub.first, hub.down, hub.up])})`);
-      ok(hub.rows[0] === hub.rows[1] && hub.rows[1] >= 8 && hub.way[hub.way.length - 1] === 'hub-reset', `${w}x${h}: and it can read the whole table and every result on its way down to Start Fresh (${json([hub.rows, hub.way])})`);
+      ok(hub.rows[0] === hub.rows[1] && hub.rows[1] >= 8 && hub.lines.join() === '2,2' && hub.way[hub.way.length - 1] === 'hub-reset', `${w}x${h}: and it can read the whole table, every result and each match's stats line on its way down to Start Fresh (${json([hub.rows, hub.lines, hub.way])})`);
       ok(!errors.length, `${w}x${h}: no page errors (${errors.join('; ')})`);
       await ctx.close();
     }

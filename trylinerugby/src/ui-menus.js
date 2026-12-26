@@ -36,7 +36,7 @@ function fillMatchStats() {
   rows.push(row(T_('Tackles'), of(S.tk.made[0], S.tk.att[0]), of(S.tk.made[1], S.tk.att[1])));
   const duel = t => isHuman(t) ? of(S.duelN.won[t], S.duelN.att[t]) : '\u2013';
   rows.push(row(T_('Duels'), duel(0), duel(1)));
-  const metres = t => { const n = Math.round(S.gain[t]); return n < 0 ? '\u2212' + (-n) : String(n); };
+  const metres = t => { const n = Math.round(metresMade(t)); return n < 0 ? '\u2212' + (-n) : String(n); };
   rows.push(row(T_('Metres Made'), metres(0), metres(1)));
   const head = t => `<th scope="col">${esc(M.nat[t].id)}</th>`;
   el.innerHTML = `<table><thead><tr><th scope="col"></th>${head(0)}${head(1)}</tr></thead><tbody>${rows.join('')}</tbody></table><p class="key">${T_('Made / attempted. Metres Made is ground gained with the ball.')}</p>`;
@@ -597,7 +597,7 @@ function linkAsk(t) {
   linkCard = { team:t, back:ring || act, ring:!!ring, inert:[] };
   const m = $('m-link'), body = document.body;
   $('ln-q').textContent = T_('Make {0} My Team?', t.name);
-  const none = !settings.myClub; $('ln-go').textContent = none ? T_('Make This My Team') : T_('Change'); $('ln-keep').textContent = none ? T_('Not Now') : T_('Keep');   // no club yet: nothing to change or keep, so Add Your Team's own pair
+  const none = !myClubTeam(); $('ln-go').textContent = none ? T_('Make This My Team') : T_('Change'); $('ln-keep').textContent = none ? T_('Not Now') : T_('Keep');   // no club yet: nothing to change or keep, so Add Your Team's own pair
   if (pad && act && act.blur) act.blur();
   if (body && body.children) for (const el of body.children) if (el !== m && el.id !== 'rotate' && !el.inert) { el.inert = true; linkCard.inert.push(el); }   // Turn Your Phone Sideways stays live
   m.hidden = false;
@@ -2519,8 +2519,9 @@ function renderHub() {
       <td class="t"><span class="chip" style="--k:${HEX.test(T[r.i].kit) ? T[r.i].kit : '#888888'}"></span>${esc(sideName(T[r.i]))}</td>
       <td>${r.P}</td><td>${r.W}</td><td>${r.D}</td><td>${r.L}</td><td>${r.PD > 0 ? '+' : ''}${r.PD}</td><td>${r.BP}</td><td class="pts">${r.Pts}</td>
     </tr>`).join('');
+  // a round is a stop for a controller's ring, or its Recorded Match Stats is where there is one: with the whole list a stop, the ring went through it past every one of them (the review of 26 Dec 2026)
   $('hub-results').innerHTML = c.results.map((rd, k) => ({ rd, k })).reverse().map(({ rd, k }) => `
-    <div class="rd"><p class="eyebrow">${T_('Round {0}', k+1)}</p>
+    <div class="rd"${rd.some(r => r.stats && (r.h === c.user || r.a === c.user)) ? '' : ` data-scroll tabindex="0" role="group" aria-label="${T_('Round {0}', k + 1)}"`}><p class="eyebrow">${T_('Round {0}', k+1)}</p>
       ${rd.map(r => { const mine = r.h === c.user || r.a === c.user; return `<div class="result-entry"><div class="res${mine ? ' me' : ''}"><span class="h">${esc(sideName(T[r.h]))}</span><span class="sc">${r.hs} – ${r.as}</span><span>${esc(sideName(T[r.a]))}</span></div>${mine && r.stats ? `<details class="match-details"><summary>${T_('Recorded Match Stats')}</summary>${recordedStatsHtml(r.stats)}</details>` : ''}</div>`; }).join('')}
     </div>`).join('');
   $('hub-reset').textContent = T_('Start Fresh'); resetArmed = false;

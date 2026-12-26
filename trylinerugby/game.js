@@ -17447,13 +17447,20 @@ const HOLD_KEYS = ['x', 'y', 'vx', 'vy', 'fx', 'fy', 'down', 'tcd', 'side', 'hol
 function projectHold(c, lead) {
   const t = c.team, n = Math.max(0, Math.round(lead/STEP)), dt = n ? lead/n : 0, P = M.players;
   const saved = P.map(p => HOLD_KEYS.map(k => p[k])), steps0 = M.stats.steps, drop0 = c.drop;
+  const S = M.stats.gain, made = [S[0], S[1]], run0 = M.runStart, long0 = M.longestRun, life = M.careerLifeStats, metres0 = life && life.metres;
   if ((!isHuman(t) || proRun(c)) && !c.drop) c.drop = { t:1e9, g:null };   // a CPU kicker (Pro Mode: or your teammate) brakes through the wind-up, and never strikes inside the projection
   for (let i = 0; i < n; i++) moveAll(dt);
   const out = { x:c.x, y:c.y, vx:c.vx, vy:c.vy, opps:P.filter(q => q.team !== t && q.down <= 0).map(q => ({ q, x:q.x, y:q.y, vx:q.vx, vy:q.vy })) };
   P.forEach((p, i) => HOLD_KEYS.forEach((k, j) => { p[k] = saved[i][j]; }));
   M.stats.steps = steps0; c.drop = drop0;
+  M.runStart = run0; M.longestRun = long0; if (life) life.metres = metres0;
+  M.ahead ||= [0, 0]; for (const i of [0, 1]) M.ahead[i] += S[i] - made[i];
   return out;
 }
+/* The metres a side has really made. moveAll counts them as it goes, and the look ahead above runs it for ground nobody has run yet: the
+   Drop Goal label asks every frame, so a four-minute match read 1220 (26 Dec 2026). stats.gain keeps its count, which the pinned matches
+   hold (tools/calls.mjs, kids.mjs, locker.mjs); whatever shows the metres takes the looks ahead off it here. */
+const metresMade = i => (M.stats.gain ? M.stats.gain[i] - (M.ahead ? M.ahead[i] : 0) : undefined);
 // the chargers: every standing opponent within 15m of the kick spot ahead of it or level, and behind it only within the shoulder radius (a man on the
 // kicker's shoulder counts, a chaser deeper behind him does not, at the label and in the cut alike), the nearest three. Each is frozen where `proj` puts
 // him (or where he really stands), with his speed toward the kicker and his top speed. g.x/g.y is the kick spot, in the frame.
@@ -18723,7 +18730,7 @@ function startGolden() {
   for (const t of [0, 1]) fireOut(t);
   st('golden');                                              // no hooter (the owner, 2026-12-19): endHalf's long whistle has just marked it
   restart('halfStart', M.firstKick);
-  say(K_('Golden Try'), 'big');
+  say(K_('Golden Try'), 'big', null, K_('Next Score Wins'));   // the rule with the name: any score ends it
 }
 function goldenScored() { if (M.golden) M.hooter = true; }   // any score in extra time wins it: the next dead ball ends the match
 /* ---------- the edge: Easy, you against the CPU ----------
@@ -20515,7 +20522,7 @@ function recordChampResult() {
       const made = key === 'duelN' ? 'won' : 'made';
       detail[key] = { att:S[key]?.att?.[0], [made]:S[key]?.[made]?.[0] };
     }
-    detail.gain = S.gain?.[0];
+    detail.gain = metresMade(0);
     const valid = cleanSeasonStats(detail);
     if (valid) mine.stats = valid;
   }
@@ -27828,7 +27835,7 @@ const clubLastRound = job => {
   const fx = clubFixtures(job, clubYour(job));
   if (job.stage === 'done') return fx.length;
   const ks = Object.keys(job.mine || {}).map(Number); let r = ks.length ? Math.max(...ks) + 1 : 0;
-  while (r && r < fx.length && !fx[r].some(p => p.includes(job.id))) r++;   // the round you sit out, before your next game: the others have played it (26 Dec 2026: the hub on Round 3, the table on Round 1)
+  while (r < fx.length && !fx[r].some(p => p.includes(job.id))) r++;   // the round you sit out, before your next game: the others have played it (26 Dec 2026: the hub on Round 3, the table on Round 1)
   return r;
 };
 /* The season just played, for its end screen: { year, k, i, league, place, n, w, d, l, pts, up, down, low, champion, top, target, met, strike,
@@ -39276,10 +39283,12 @@ function navScroll(el, dy) {
    and below a Back in the corner sits outside the ring's 60 degrees). */
 function navListBetween(cands, el, dy, best) {
   if (!dy || !el) return best;
+  const over = c => { const q = c.getBoundingClientRect(), e = el.getBoundingClientRect(); return Math.min(q.right, e.right) > Math.max(q.left, e.left); };
   const cy = r => r.top + r.height/2, y0 = cy(el.getBoundingClientRect()), lim = best ? (cy(best.getBoundingClientRect()) - y0)*dy : Infinity;
   let pick = best, at = lim;
   for (const c of cands) {
     if (c === el || !c.hasAttribute || !c.hasAttribute('data-scroll')) continue;
+    if (best && over(best) && !over(c)) continue;          // beside the way, never on it: the Locker's tabs run down past the list on their right
     const a = (cy(c.getBoundingClientRect()) - y0)*dy;
     if (a > 0 && a < at) { at = a; pick = c; }
   }
@@ -39311,14 +39320,14 @@ function navNearest(cands, el, dx, dy) {
     const r = c.getBoundingClientRect(), ex = r.left + r.width/2 - cx, ey = r.top + r.height/2 - cy;
     const along = ex*dx + ey*dy, side = Math.abs(ex*dy - ey*dx);
     if (along <= 0 || side > along*1.732) continue;
-    const s = along + 2*side - (dx && side < 4 ? 1e6 : 0);  // the same row: its middle level with this one's
+    const s = along + 2*side - (dx && side < Math.min(r0.height, r.height)/2 ? 1e6 : 0);  // the same row: its middle inside this one's half height, so the nearest on it comes first
     if (s < bs) { bs = s; best = c; }
   }
   return best;
 }
-/* Head Coach's match-day sheet (src/ui-coach.js): a card with nothing within 60 degrees of straight up or down goes to the nearest control
-   it lies over that way, the one it overlaps most on a tie (the review of 22 Dec 2026: at 844x390 Down stopped on the bench cards over the
-   wide Play and over the line between Play and Watch). */
+/* A control with nothing within 60 degrees of straight up or down goes to the nearest one it lies over that way, the one it overlaps most
+   on a tie (the review of 22 Dec 2026, Head Coach's match-day sheet: at 844x390 Down stopped on the bench cards over the wide Play and
+   over the line between Play and Watch; every screen since 26 Dec). */
 function navOver(cands, el, dy) {
   const r0 = el.getBoundingClientRect();
   let best = null, bs = 1e9;
@@ -39330,6 +39339,11 @@ function navOver(cands, el, dy) {
     if (s < bs) { bs = s; best = c; }
   }
   return best;
+}
+/* A page in one column whose controls stand left and right of each other (a championship's: a round's stats line, then Start Fresh on the right): the next one down it, or up it, wherever it stands. */
+function navPast(cands, el, dy) {
+  const r0 = el.getBoundingClientRect(), gap = c => { const r = c.getBoundingClientRect(); return dy > 0 ? r.top - r0.bottom : r0.top - r.bottom; };
+  return cands.filter(c => c !== el && gap(c) >= -1).sort((a, b) => gap(a) - gap(b))[0] || null;
 }
 /* Your Look's tabs, Hair Style | Hair Colour | Skin (src/ui-career.js): Left and Right step along them, a controller's and the arrow keys alike. The
    nearest that way would often be a portrait in the grid under them, which sits nearer a wide tab's side than the next tab's middle does. */
@@ -39381,8 +39395,8 @@ function navMove(seat, dx, dy) {                           // the nearest candid
   const skip = layer.id === 's-teams' && typeof pickSkip === 'function' ? pickSkip : null;   // the team screen: a ring lifted off a card passes over the cards (src/ui-menus.js)
   let best = layer.id === 's-setup' || layer.id === 's-profile' ? profileNav(cands, focusEl, dx, dy) : navNearest(skip ? cands.filter(el => !skip(el)) : cands, focusEl, dx, dy);   // the profile's screens: the nearest that way, or anywhere on that side (src/profile.js)
   if (dy < 0 && !dx && layer.id === 's-coach-close' && focusEl.id === 'hy-go') best = navOver(cands, focusEl, dy) || best;   // the close season: Up from the wide Start Season is what is right over it (a club's Market and Contracts), never past it to the academy
-  if (dy && !dx && layer.id === 's-hub') best = navOver(cands, focusEl, dy) || best;   // a championship: from Back, in the corner, Down is Play Match under it. It was past 60 degrees, so the ring went on to Start Fresh (the review of 26 Dec 2026)
-  if (!best && dy && !dx && (layer.id === 's-coach-sheet' || (focusEl.hasAttribute && focusEl.hasAttribute('data-scroll')))) best = navOver(cands, focusEl, dy);   // the match-day sheet: Down from a card over a wide button never stops short; and a wide list under a Back in the corner (My Player's table): Up never stops on the list (26 Dec 2026)
+  if (dy && !dx && layer.id === 's-hub') best = navOver(cands, focusEl, dy) || best || navPast(cands, focusEl, dy);   // a championship: from Back, in the corner, Down is Play Match under it. It was past 60 degrees, so the ring went on to Start Fresh (the review of 26 Dec 2026)
+  if (!best && dy && !dx) best = navOver(skip ? cands.filter(el => !skip(el)) : cands, focusEl, dy);   // Up and Down never stop short of what is right there but over 60 degrees off, on any screen: the wide Play under the sheet's cards, Cancel under Make Room's last row, a Back in the corner over a wide list (26 Dec 2026)
   if (best && typeof best.closest === 'function' && best.getAttribute('role') === 'tab') {   // into a tablist from outside it (the home's bar): on its chosen tab, as Tab lands, never the nearest one
     const list = best.closest('[role="tablist"]'), sel = list && !list.contains(focusEl) && list.querySelector('[role="tab"][aria-selected="true"]');
     if (sel && cands.includes(sel)) best = sel;
@@ -39477,6 +39491,9 @@ function say(text, size, team, grade, low, who) {   // who: the named man's name
   el.appendChild(m);
   if (langCode !== 'en' && size !== 'coach') m.style.whiteSpace = 'nowrap';   // another language's banner on one line, as the English always is, then smaller to fit
   langFit(m, 18, () => { const o = el.getBoundingClientRect(), x = o.left + (el.clientWidth - m.offsetWidth)/2, r = { left:x, right:x + m.offsetWidth, top:o.top + m.offsetTop, bottom:o.top + m.offsetTop + m.offsetHeight, width:m.offsetWidth }; return m.offsetWidth <= el.clientWidth - 32 && r.bottom <= innerHeight - 4 && !['btnA', 'btnB', 'btnC', 'stick'].some(id => { const c = $(id); return c && !c.hidden && langMeet(r, c.getBoundingClientRect()); }); });   /* measured as laid out, not as the pop animation has it scaled */   // a long word in another language: smaller, inside the screen and clear of the controls (src/lang.js)
+  if (langCode === 'en' && /^big/.test(size || '')) {      // the big letters stay on one line too: Golden Try broke in two on a small phone and TRY ran off the bottom
+    m.style.whiteSpace = 'nowrap'; const room = el.clientWidth - 32, w = m.offsetWidth; if (w > room && room > 0) m.style.fontSize = Math.floor(parseFloat(getComputedStyle(m).fontSize)*room/w) + 'px';
+  }
   clearTimeout(bannerTimer);
   const ms = size === 'big' ? 1700 : size === 'coach' ? 1600 : size === 'small' ? 900 : 1300;
   bannerTimer = setTimeout(() => { el.innerHTML = ''; }, size === 'coach' ? ms : ms/matchPace());   // a banner lasts as long against the play as it always did. A coach line is for reading, and stays in real time with coachUntil
@@ -40069,7 +40086,7 @@ function halfCatch(f,p) {
 // The map is always drawn from the side, with the attack moving right.
 // Name the relevant touchline in the player's current camera.
 function halfAdvice(points) {
-  const { tk, gain, conv } = M.stats;
+  const { tk, conv } = M.stats;
   const n = points.length, missed = tk.att[0]-tk.made[0];
   if (missed >= 3 && missed*3 >= tk.att[0])
     return [T_('Close the gap'), T_('You missed {0} of {1} tackles. Stay inside the runner and close the gap before you dive.', missed, tk.att[0])];
@@ -40090,7 +40107,7 @@ function halfAdvice(points) {
     return [T_('Narrow the angle'), T_('You kicked {0} of {1} conversions. If you break clear, run towards the posts before scoring.', conv.made[0], conv.att[0])];
   if (n < 2)
     return [T_('Find support'), n ? T_('One completed pass. Run straight, then tap Pass to a free runner just behind you.') : T_('No completed passes. Run straight, then tap Pass to a free runner just behind you.')];
-  const metres = Math.round(gain[0]);
+  const metres = Math.round(metresMade(0));
   if (metres <= 0)
     return [T_('Take ground first'), T_('You made no net ground carrying the ball. Run forward before passing to the next free player.')];
   return [T_('Keep them guessing'), T_('You gained {0} m carrying the ball. Shape to pass, then step inside if the defender moves wide.', metres)];
@@ -40175,7 +40192,7 @@ function halfTalk(move) {
 // Interview text is in-game dialogue. Only use facts this match recorded.
 // Never attribute a line to a named real player.
 function halfQuestions(d) {
-  const [a,b] = M.score, [u,v] = M.tries, { tk, gain, conv } = M.stats;
+  const [a,b] = M.score, [u,v] = M.tries, { tk, conv } = M.stats;
   const [h,k] = d.halfScore || [0,0], result = Math.sign(a-b), was = Math.sign(h-k);
   const score = a+'–'+b, gap = Math.abs(h-k);
   const opening = !d.halfScore ? T_('We finished {0}.', score) :
@@ -40209,7 +40226,7 @@ function halfQuestions(d) {
   else if (pass) topics.push([T_('Width##interview topic, using the width of the pitch'),T_('What did you see in that pass at {0}?', pass.time),
     T_('We moved it {0} m across the pitch in one pass. I’d like us to look for that width when they bunch up.', pass.width)]);
   else {
-    const net = Math.round(gain[0]);
+    const net = Math.round(metresMade(0));
     topics.push([T_('Carrying'),T_('How do you see the battle for ground?'),
       net>0 ? T_('We gained {0} m with the ball. I’d look for a straight run before we move it wide.', net) :
       net<0 ? T_('We lost {0} m with the ball. I’d look for a straight run before we move it wide.', -net) :
@@ -40370,7 +40387,7 @@ function fillMatchStats() {
   rows.push(row(T_('Tackles'), of(S.tk.made[0], S.tk.att[0]), of(S.tk.made[1], S.tk.att[1])));
   const duel = t => isHuman(t) ? of(S.duelN.won[t], S.duelN.att[t]) : '\u2013';
   rows.push(row(T_('Duels'), duel(0), duel(1)));
-  const metres = t => { const n = Math.round(S.gain[t]); return n < 0 ? '\u2212' + (-n) : String(n); };
+  const metres = t => { const n = Math.round(metresMade(t)); return n < 0 ? '\u2212' + (-n) : String(n); };
   rows.push(row(T_('Metres Made'), metres(0), metres(1)));
   const head = t => `<th scope="col">${esc(M.nat[t].id)}</th>`;
   el.innerHTML = `<table><thead><tr><th scope="col"></th>${head(0)}${head(1)}</tr></thead><tbody>${rows.join('')}</tbody></table><p class="key">${T_('Made / attempted. Metres Made is ground gained with the ball.')}</p>`;
@@ -40931,7 +40948,7 @@ function linkAsk(t) {
   linkCard = { team:t, back:ring || act, ring:!!ring, inert:[] };
   const m = $('m-link'), body = document.body;
   $('ln-q').textContent = T_('Make {0} My Team?', t.name);
-  const none = !settings.myClub; $('ln-go').textContent = none ? T_('Make This My Team') : T_('Change'); $('ln-keep').textContent = none ? T_('Not Now') : T_('Keep');   // no club yet: nothing to change or keep, so Add Your Team's own pair
+  const none = !myClubTeam(); $('ln-go').textContent = none ? T_('Make This My Team') : T_('Change'); $('ln-keep').textContent = none ? T_('Not Now') : T_('Keep');   // no club yet: nothing to change or keep, so Add Your Team's own pair
   if (pad && act && act.blur) act.blur();
   if (body && body.children) for (const el of body.children) if (el !== m && el.id !== 'rotate' && !el.inert) { el.inert = true; linkCard.inert.push(el); }   // Turn Your Phone Sideways stays live
   m.hidden = false;
@@ -42853,8 +42870,9 @@ function renderHub() {
       <td class="t"><span class="chip" style="--k:${HEX.test(T[r.i].kit) ? T[r.i].kit : '#888888'}"></span>${esc(sideName(T[r.i]))}</td>
       <td>${r.P}</td><td>${r.W}</td><td>${r.D}</td><td>${r.L}</td><td>${r.PD > 0 ? '+' : ''}${r.PD}</td><td>${r.BP}</td><td class="pts">${r.Pts}</td>
     </tr>`).join('');
+  // a round is a stop for a controller's ring, or its Recorded Match Stats is where there is one: with the whole list a stop, the ring went through it past every one of them (the review of 26 Dec 2026)
   $('hub-results').innerHTML = c.results.map((rd, k) => ({ rd, k })).reverse().map(({ rd, k }) => `
-    <div class="rd"><p class="eyebrow">${T_('Round {0}', k+1)}</p>
+    <div class="rd"${rd.some(r => r.stats && (r.h === c.user || r.a === c.user)) ? '' : ` data-scroll tabindex="0" role="group" aria-label="${T_('Round {0}', k + 1)}"`}><p class="eyebrow">${T_('Round {0}', k+1)}</p>
       ${rd.map(r => { const mine = r.h === c.user || r.a === c.user; return `<div class="result-entry"><div class="res${mine ? ' me' : ''}"><span class="h">${esc(sideName(T[r.h]))}</span><span class="sc">${r.hs} – ${r.as}</span><span>${esc(sideName(T[r.a]))}</span></div>${mine && r.stats ? `<details class="match-details"><summary>${T_('Recorded Match Stats')}</summary>${recordedStatsHtml(r.stats)}</details>` : ''}</div>`; }).join('')}
     </div>`).join('');
   $('hub-reset').textContent = T_('Start Fresh'); resetArmed = false;
@@ -43013,7 +43031,7 @@ function cupVerdict(c, k) {
     const end = k === c.results.length - 1 && cupDone(c) ? (cupWinner(c) === c.user ? T_('Series Won {0} – {1}', mine, theirs) : T_('Series Lost {0} – {1}', mine, theirs)) : T_('Series {0} – {1}', mine, theirs);
     return { text:cupHow(m, won ? T_('Test Won') : T_('Test Lost')) + ' · ' + end, good:won };
   }
-  if (!won) return { text:cupHow(m, T_('Out##eliminated')), good:false };
+  if (!won) return { text:cupHow(m, cupStage(c, k) === 'Final' ? T_('Final Lost') : T_('Out##eliminated')), good:false };   // a lost final is second, never Out: as Test Lost, since the full-time card sets it under the other side's name
   if (cupDone(c) && k === c.results.length - 1) return { text:cupHow(m, T_('{0} Winners', cupTitle(c))), good:true };
   return { text:cupHow(m, T_(CUP_THROUGH[cupStage(c, k + 1)])), good:true };
 }
@@ -45012,7 +45030,7 @@ function storeCardRender() {
   $('st-restore').hidden = !app; $('st-restore').disabled = u.busy;
   $('st-row').classList.toggle('one', !app);
   $('st-back').textContent = u.backTo === 'Career' ? T_('Back to Career') : u.backTo === 'Head Coach' ? T_('Back to {0}', T_('Head Coach')) : u.backTo === 'Club' ? T_('Back to {0}', T_('Manage')) : !$('s-teams').hidden ? T_('Back to Teams') : !$('s-join').hidden ? T_('Back to Players') : typeof profileRun !== 'undefined' && profileRun && !$('s-setup').hidden ? T_('Back to {0}', $('su-title').textContent || T_('Setup'))
-    : !$('s-home').hidden && typeof homeStep !== 'undefined' && homeStep === 'settings' && homeTab === 'team' ? T_('Back to Settings') : T_('Back to Menu');   // the card closes onto the screen it opened from: the setup's step (Back to Difficulty), Team and Settings' Team tab
+    : !$('s-home').hidden && typeof homeStep !== 'undefined' && HOME_STEPS[homeStep] ? (homeStep === 'settings' ? T_('Back to Settings') : T_('Back to {0}', T_(HOME_STEPS[homeStep].title))) : $('s-home').hidden && !$('s-manage').hidden ? T_('Back to {0}', T_('Manage')) : T_('Back to Menu');   // the card closes onto the screen it opened from: the setup's step (Back to Difficulty), the home's (Competitions, Play, Settings) or Manage
   const card = $('m-store').querySelector ? $('m-store').querySelector('.card') : null;
   if (card) { card.classList.toggle('solo', !$('st-offers').innerHTML); if (!$('m-store').hidden) careerFit(card); }   // nothing on offer: one column; a long title steps down to fit (careerFit, ui-career.js)
 }
@@ -46896,7 +46914,7 @@ function renderLocker(news) {
     const kind = lockerTab === 1 ? 'ball' : 'boots', list = kind === 'ball' ? LOCKER_BALLS : LOCKER_BOOTS;
     body.innerHTML = list.map(it => {
       const has = lockerHas(kind, it.id), on = locker[kind] === it.id, src = lockerSource(kind, it.id);
-      const why = !has && src ? `<span class="lk-why">${lockerPip(src.tier, true)}${T_(src.feat.name)}</span>` : '';
+      const why = !has && src ? `<span class="lk-why"><span class="lk-tier">${[1, 2, 3].slice(0, src.tier).map(k => lockerPip(k, true)).join('')}</span>${T_(src.feat.name)}</span>` : '';   // the pips the feat's own tile must have: one for Bronze, two for Silver, never its colour alone
       const label = T_(it.name) + (has ? '' : ', ' + T_('locked, {0} {1}##a feat, its medal', T_(src.feat.name), T_(LOCKER_MEDALS[src.tier - 1])));
       return `<button class="btn lk-item${has ? '' : ' lk-off'}" data-kind="${kind}" data-id="${it.id}" aria-pressed="${on}" aria-label="${label}"${has ? '' : ' disabled'}>
         ${lockerSwatch(kind, it)}<span class="lk-iname">${T_(it.name)}</span>${why}</button>`;
@@ -46906,7 +46924,7 @@ function renderLocker(news) {
     const g = lockerGolds();                                 // the nth Gold, the nth side of each list (ten men's, five women's)
     const tile = (t, i) => i < g
       ? `<div class="lk-leg" data-legend="1" role="group" aria-label="${esc(legendName(t))}, ${T_('Overall {0}', overallOf(t))}">${jersey(t).replace(/<\/span>$/, `<span class="ovr">${overallOf(t)}</span></span>`)}<span class="lk-nat">${esc(T_(t.nation))}</span><span class="lk-yrow"><b class="lk-yr">${t.year}</b>${ratedStars(t)}</span></div>`
-      : `<div class="lk-leg lk-off" role="group" aria-label="${TN_(i + 1, 'Locked, {0} Gold Medal', 'Locked, {0} Gold Medals')}"><span class="lk-padlock">${LOCKER_LOCK}</span><span class="lk-need">${lockerPip(3, true)}${i + 1}</span></div>`;
+      : `<div class="lk-leg lk-off" role="group" aria-label="${TN_(i + 1, 'Locked, {0} Gold Medal', 'Locked, {0} Gold Medals')}"><span class="lk-padlock">${LOCKER_LOCK}</span><span class="lk-need">${lockerPip(3, true)}${i + 1} ${T_(LOCKER_MEDALS[2])}</span></div>`;
     body.innerHTML = ['men', 'women'].map(cat => `<p class="lbl">${cat === 'men' ? T_('Men') : T_('Women')}</p><div class="lk-legrow">${lockerList(cat).map(tile).join('')}</div>`).join('');
     for (const el of body.querySelectorAll('[data-legend]')) storeMark(el, 'legends');   // won on any tier, played with the Full Game: the lock the team screen shows (src/ui-store.js)
   }
@@ -47389,7 +47407,7 @@ function sduelLeave() {                                     // Leave Duel or Bac
   sduel = null;
   if (one) homeShow('drills', $('pr-' + one)); else homeShow('match', $('b-duel'));
 }
-function sduelRematch() { if (sduel) sduelFresh(sduel.names, sduel.len, sduel.one); }   // the same names and length (or game), a new draw
+function sduelRematch() { if (sduel) { const D = sduel, last = D.names[sduelWho(D, D.games[D.g], 1)]; sduelFresh(D.names, D.len, D.one); sduel.last = last; sduelView('pass'); } }   // the same names and length (or game), a new draw
 /* ---------- the screen ---------- */
 function sduelView(v) {
   if (sduel) sduel.view = v;
@@ -47413,7 +47431,7 @@ function sduelView(v) {
     $('du-last').textContent = D.turn === 1 ? T_('{0} Scored {1}', D.names[sduelWho(D, g, 0)], sduelStars(g.res[sduelWho(D, g, 0)])) : prev ? sduelGameName(prev) + ': ' + sduelOutcome(D, prev) : '';
     $('du-last').hidden = !$('du-last').textContent;
     $('du-icon').innerHTML = drillIconSvg(g.id); $('du-game').textContent = sduelGameName(g);
-    $('du-who').textContent = prev && D.turn === 0 ? T_('{0} Keeps the Phone', D.names[who]) : T_('Pass the Phone to {0}', D.names[who]);   // who goes first swaps, so the one who has just played starts the next game
+    $('du-who').textContent = (prev || D.last === D.names[who]) && D.turn === 0 ? T_('{0} Keeps the Phone', D.names[who]) : T_('Pass the Phone to {0}', D.names[who]);   // who goes first swaps, so the one who has just played starts the next game
     $('du-start').textContent = T_('{0}: Tap to Start', D.names[who]);
   }
   if (end) {
@@ -48725,6 +48743,9 @@ function careerOn(country) {
   const advanced = careerAdvance(country);
   careerOpen(advanced);
 }
+/* What a season, a cup or a window has just put in the cabinet, beside the shirt on its last screen, here and at a club's and a nation's: a cup won
+   said so in one word and showed nothing (played through, 26 Dec 2026). kinds: TROPHY_SHAPE's, a falsy one left out. */
+const trophyMarks = kinds => (typeof trophyMetal === 'function' ? kinds.filter(Boolean).map(k => `<span class="cup-trophy" data-kind="${k}" data-metal="${trophyMetal(k)}" aria-hidden="true"></span>`).join('') : '');
 function renderCareerEnd() {
   const cr = career, title = $('ce-title'), body = $('ce-body'), act = $('ce-act');
   careerRestartArmed = false; $('ce-new').textContent = T_('Start New Career');
@@ -48732,7 +48753,7 @@ function renderCareerEnd() {
   const out = careerOutcome(cr), team = careerTeamNow(cr);
   if (!out) return;                                  // careerOpen puts right a phase with nothing to show before it gets here
   const next = out.next, first = next.phase === 'intl' && next.first;
-  $('ce-shirt').innerHTML = careerShirt(team, cr.num, 'big');
+  $('ce-shirt').innerHTML = trophyMarks(first ? [] : [out.won && (cr.season ? 'league' : out.kind), out.triple && 'triple']) + careerShirt(team, cr.num, 'big');   // as careerBank keeps them
   $('ce-eyebrow').textContent = careerEyebrow(cr);
   title.textContent = first ? T_('Called Up') : careerResult(cr, out);
   title.classList.toggle('gold', first || out.won || out.triple);
@@ -50852,7 +50873,7 @@ $('hr-go').addEventListener('click', e => { if (careerTapEarly(e, hkResultAt)) r
 function renderHcEnd() {
   const hc = hcJob(), out = hcOutcome(hc), me = hkMe(hc);
   if (!out) return;
-  $('hv-shirt').innerHTML = `<span class="cr-shirt big">${jersey(me)}</span>`;
+  $('hv-shirt').innerHTML = trophyMarks([out.kind === 'champ' && out.won && 'league', out.triple && 'triple', out.kind === 'world' && out.won && 'world']) + `<span class="cr-shirt big">${jersey(me)}</span>`;   // as hcAdvance keeps them
   $('hv-eyebrow').textContent = sideName(me) + ' · ' + T_('Year {0}', hc.year);
   $('hv-title').textContent = hcResultWord(hc, out);
   $('hv-title').classList.toggle('gold', out.won || out.triple);
@@ -51980,7 +52001,7 @@ function clubSackedOpen() {
 function cnSackedDown() {
   const job = clubJob, h = (job.history || []).slice(-1)[0], id = (job.offers || [])[0];
   const at = id ? job.chain.findIndex(c => c.ids.includes(id)) : -1;
-  return !h || at < 0 ? 1 : Math.max(0, h.i - at);
+  return !h || at < 0 ? 1 : at > 0 && at >= h.i ? -1 : Math.max(0, h.i - at);   // -1: promoted, but sacked for the money: the three are in the league he has just won
 }
 const cnOffers = () => (cnDraft.mode === 'sacked' ? clubJob.offers || [] : clubOffersAt(cnDraft.floor, cnDraft.seed));
 /* A club as the start screen shows it: its shirt, name, and rating, and the target its board would set (Win Promotion, Top Half, Stay Up),
@@ -52008,7 +52029,7 @@ function renderClubNew() {
   const d = cnDraft, sacked = d.mode === 'sacked', own = !sacked && d.own;
   $('cw-eyebrow').textContent = sacked ? sideName(clubSide(clubJob)) + ' · ' + T_('Sacked') : T_('Coach a Club');
   $('cw-title').textContent = own ? T_('Create Your Own Club') : sacked ? T_('Three Clubs Ask You') : T_('Pick Your Club');
-  $('cw-line').textContent = sacked ? (cnSackedDown() > 1 ? T_('Two levels down. Pick one to start again.') : cnSackedDown() ? T_('A level down. Pick one to start again.') : T_('No league below this one. Pick one to start again.')) : ''; $('cw-line').hidden = !sacked;
+  $('cw-line').textContent = sacked ? (cnSackedDown() > 1 ? T_('Two levels down. Pick one to start again.') : cnSackedDown() < 0 ? T_('The league you were in. Pick one to start again.') : cnSackedDown() ? T_('A level down. Pick one to start again.') : T_('No league below this one. Pick one to start again.')) : ''; $('cw-line').hidden = !sacked;
   $('cw-top').hidden = sacked || own;
   $('cw-clubs').hidden = own; $('cw-own').hidden = !own;
   $('cw-go').textContent = own ? T_('Found the Club') : T_('Take the Job');
@@ -52253,7 +52274,7 @@ clubTap('ci-back', () => ciAt, () => clubHubOpen());
 function renderClubEnd() {
   const job = clubJob, out = clubOutcome(job), me = clubSide(job);
   if (!out) return;
-  $('cv-shirt').innerHTML = `<span class="cr-shirt big">${jersey(me)}</span>`;
+  $('cv-shirt').innerHTML = trophyMarks([out.champion && 'league']) + `<span class="cr-shirt big">${jersey(me)}</span>`;
   $('cv-eyebrow').textContent = sideName(me) + ' · ' + T_('Season {0}', job.year);
   $('cv-title').textContent = clubOutcomeWord(out);
   $('cv-title').classList.toggle('gold', out.champion || out.up);
@@ -54068,7 +54089,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
   skip:{ SKIP, on:skipOn, offer:skipOffer, start:skipStart, frame:skipFrame, running:() => !!skipRun },   // src/skip-time.js: Skip to Full Time
   running:{ on:runMoves, now:runNow, hand:runHand, fire:runFire },   // src/running-moves.js
   kick:{ KICK, CAM, toFrame, toWorld, frameVec, makeGoal, goalOf, windNow, makeWind, kickWind, launchOf, posAt, velAt, crossOf, judgeCross, scores, curlOf, clearPower, aimFor, aimAt, bandOf, strikeGoal, cpuKickInputs, gradeOf, verdictOf, layoutOf, kickCam, kickPose, ballAt, kickView, verdictLow, pr, cutTitle, goalLabels,
-    dropZone, projectHold, holdSteps, holdLead, kickLabel, rushersOf, rushAt, blockedBy, startDropCut, applyDrop, stopSpot, stageDrop, cpuDrop, cpuDropStrike, cpuDropOffer, kickBall, kickScene, arrowShow },
+    dropZone, metresMade, projectHold, holdSteps, holdLead, kickLabel, rushersOf, rushAt, blockedBy, startDropCut, applyDrop, stopSpot, stageDrop, cpuDrop, cpuDropStrike, cpuDropOffer, kickBall, kickScene, arrowShow },
   sidesOf:{ teamSide, sidesMeet, MIXED_THROUGH, careerNewOpen, careerNewGo, careerLookSet, careerLookOpen, careerLook, CAREER_LOOK, CAREER_BUILDS, CAREER_STYLE_NAMES, CAREER_HAIR_NAMES, CAREER_STYLE_ORDER, CAREER_HAIR_ORDER, lookTab:() => lookTab, navTabStep, renderCareerEnd, draft:() => careerDraft, teamList:() => teamList, quickPick:() => quickPick, artPreview, deleteTeam:() => $('bd-del').click(), saveBuilder:() => $('bd-save').click() },
   ratings:{ BUNDLED:RATINGS_BUNDLED, CLUB_RATED, starsOfOverall, starsOf, starsWords, starsHtml, TEAM_LEVELS, teamLevelOf, teamBudget, abilitiesFor, sumOfOverall, sumOfRated, PART_SUM, clean:ratingsClean, sync:ratingsSync, fetch:ratingsFetch, boot:ratingsBoot, line:ratingsLine, now:() => ratingsNow, waiting:() => ratingsWaiting, reset:() => { ratingsNow = RATINGS_BUNDLED; ratingsWaiting = null; } },
   real:{ RESULTS, SITE:RESULTS_SITE, KEPT:RESULTS_KEPT, clean:resultsClean, entry:realEntry, news:realNews, delta:realDelta, side:realSide, base:realBase, open:realOpen, today:realToday, london:londonDate, day:realDay, add:realAdd, form:realForm, said:realFormSaid, line:realLine, opp:realOpp,

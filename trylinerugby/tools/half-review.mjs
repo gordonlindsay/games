@@ -62,4 +62,8 @@ D.exitMatch();
 m=start();Object.assign(m.stats.conv,{att:[2,0],made:[1,0]});
 D.showBreak('half');assert.match(text(),/1 of 2 conversions/);
 D.exitMatch();
+// the metres it speaks of are the ones the full-time card shows: never the look ahead's too (the review of 26 Dec 2026: "You gained 1154 m", really 251)
+m=start();for(let i=0;i<4;i++)ball(40+i*4,12+i*16);m.stats.gain=[500,0];m.ahead=[454,0];
+D.showBreak('half');assert.match(text(),/You gained 46 m carrying the ball/);
+D.exitMatch();
 console.log('Half-time analysis passed. Verified pass map, exclusions, coaching choices and restart.');

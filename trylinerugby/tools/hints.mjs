@@ -314,7 +314,7 @@ begin('cards');
   // re-pinned 2026-11-09, How to Play a picture of the controls: its Hints prose went (the card's tick and Settings' Match Help, both pinned here, switch them), and Replay Tutorial, which showed nothing, with it
   const help = html.slice(html.indexOf('id="s-help"'), html.indexOf('</section>', html.indexOf('id="s-help"')));
   ok(!/<dt>|<dl|Hints/.test(help), 'How to Play has no Hints entry, nor any prose row');
-  ok(/<button class="btn" id="h-back" data-back>Back to Menu<\/button>\s*<\/div>\s*$/.test(help) && (help.match(/<button/g) || []).length === 1 && !/class="row2"/.test(help), 'Back to Menu takes its row alone, the one button on How to Play');
+  ok(/<button class="btn" id="h-back" data-back>Back to Skill Games<\/button>\s*<\/div>\s*$/.test(help) && (help.match(/<button/g) || []).length === 1 && !/class="row2"/.test(help), 'Back to Skill Games takes its row alone, the one button on How to Play');
   ok(![...html.matchAll(/<button[^>]*>([\s\S]*?)<\/button>/g)].some(m => /Replay Tutorial/.test(m[1])), 'no button reads Replay Tutorial');
   ok(/id="jt0"/.test(html) && /id="jt1"/.test(html), 'each join card has a Hints tick');
   const labels = [...html.matchAll(/<button class="hc-tick" id="[a-z0-9-]+" aria-label="([^"]+)"><i><\/i><span>([^<]+)<\/span><\/button>/g)].map(m => m[2]);

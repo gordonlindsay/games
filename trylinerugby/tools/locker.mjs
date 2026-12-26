@@ -195,7 +195,7 @@ const MEN_IDS = ['L87', 'L91', 'L95', 'L99', 'L03', 'L07', 'L11', 'L15', 'L19', 
 const golds = n => { fresh(); L.FEATS.filter(f => f.id !== 'star').slice(0, n).forEach(f => { L.state().n[f.id] = 10; }); };
 // the Legends tab's markup (the harness keeps it as a string): each row's tiles, won or a padlock with the Gold count it needs
 const legRows = body => body.split('<div class="lk-legrow">').slice(1).map(row => [...row.matchAll(/<div class="lk-leg( lk-off)?"[^>]*aria-label="([^"]*)">([\s\S]*?)(?=<div class="lk-leg|<p class="lbl"|$)/g)]
-  .map(([, off, label, inner]) => ({ off:!!off, label, need:off ? +(/<span class="lk-need">[\s\S]*?<\/i>(\d+)<\/span>/.exec(inner) || [])[1] : null })));
+  .map(([, off, label, inner]) => ({ off:!!off, label, need:off ? +(/<span class="lk-need">[\s\S]*?<\/i>(\d+) Gold<\/span>/.exec(inner) || [])[1] : null })));
 {
   fresh();
   ok(L.legends('men').length === 0 && L.legends('women').length === 0, 'no Gold, no Legends');
@@ -524,7 +524,7 @@ function champAt4(userWins) {
   ok(/lk-off[^>]*data-id="red"[\s\S]*?lk-why[\s\S]*?Big Hitter/.test(balls) && /aria-pressed="true"[^>]*aria-label="Classic"/.test(balls), 'a locked ball is dimmed with the medal that unlocks it; the picked one is pressed');
   L.open(3); const leg = $('lk-body').innerHTML;
   // one Gold: nine men's padlocks and four women's, 13 (re-pinned 2026-11-09 from 18, nine and nine, when the women's became five)
-  ok(/New Zealand/.test(leg) && /1987/.test(leg) && (leg.match(/lk-leg lk-off/g) || []).length === 13 && /lk-padlock/.test(leg) && /lk-need[^<]*<i class="lk-pip t3 on"[^>]*><\/i>2</.test(leg), 'Legends: the unlocked sides, the rest a padlock and the Gold count each needs');
+  ok(/New Zealand/.test(leg) && /1987/.test(leg) && (leg.match(/lk-leg lk-off/g) || []).length === 13 && /lk-padlock/.test(leg) && /lk-need[^<]*<i class="lk-pip t3 on"[^>]*><\/i>2 Gold</.test(leg), 'Legends: the unlocked sides, the rest a padlock and the Gold count each needs');
   { const R = T.ratings, won = (leg.match(/class="lk-leg" data-legend/g) || []).length, nz = L.LEGENDS.find(t => t.cat === 'men' && t.year === 1987);
     ok(won === 2 && (leg.match(/class="lk-yr">\d+<\/b><svg class="rstars"/g) || []).length === won && leg.includes('>1987</b>' + R.starsHtml(R.starsOf(nz)) + '</span></div>') && R.starsHtml(R.starsOf(nz)).includes('aria-label="' + R.starsWords(R.starsOf(nz)) + '"'), `each won Legend shows its stars beside its year, under its name, with their words, as every listed side has beside its overall (${won})`); }
   // the Legends tab at 0, 3 and 7 Golds: ten men's tiles and five women's, the nth of each list won with the nth Gold, every other a
@@ -771,6 +771,19 @@ async function browserChecks() {
       });
       ok(tabs.every(r => r.fits), `${w}x${h}: every tab of the Locker fits without a scroll, nothing, some or everything earned`);
       ok(tabs.every(r => !r.small && !r.clipped), `${w}x${h}: every control at least 44px, and no label cut off`);
+      // the shortest phones too (26 Dec 2026: Back to Settings was 38px under the edge at 320 tall): all five tabs, nothing, some or everything earned, no scroll and Back in view;
+      // and what a locked thing needs is told without its colour: one pip for Bronze, two for Silver, and Gold in a word
+      if (w === 844) for (const [vw, vh] of [[844, 340], [667, 320], [568, 320]]) {
+        await page.setViewportSize({ width:vw, height:vh });
+        const low = await page.evaluate(() => {
+          const L = window.__tryline.locker, ids = ['hat', 'sharp', 'hit', 'clean', 'golden', 'comeback', 'drop', 'fire', 'champ', 'silver', 'callup'], bad = [], $ = id => document.getElementById(id);
+          for (const n of [0, 2, 12]) for (let t = 0; t < 5; t++) { L.set(L.clean({ n:Object.fromEntries(ids.map(k => [k, n])) })); L.open(t); const s = $('s-locker'), r = $('lk-back').getBoundingClientRect(); if (s.scrollHeight > s.clientHeight || r.bottom > innerHeight || r.height < 44 || [...$('lk-tabs').children].some(b => b.getBoundingClientRect().height < 44)) bad.push([n, t, s.scrollHeight - s.clientHeight, Math.round(r.bottom)]); }
+          L.set(L.clean(null)); L.open(1); const pips = [...document.querySelectorAll('#lk-body .lk-off')].map(b => [b.querySelectorAll('.lk-pip').length, /Silver$/.test(b.getAttribute('aria-label')) ? 2 : 1]); L.open(3); const need = [...document.querySelectorAll('#lk-body .lk-need')].map(e => e.textContent); return { bad, pips, need };
+        });
+        ok(!low.bad.length, `${vw}x${vh}: every tab of the Locker fits, Back to Settings in view (${json(low.bad)})`);
+        ok(low.pips.length > 8 && low.pips.every(([a, b]) => a === b) && new Set(low.pips.map(String)).size === 2 && low.need.length === 15 && low.need.every(t => /^\d+ Gold$/.test(t)), `${vw}x${vh}: a locked ball has a pip for Bronze and two for Silver, a locked Legend its Golds in words (${low.need.slice(0, 2)})`);
+      }
+      await page.setViewportSize({ width:w, height:h });
       // the words under a ball, a pair of boots and a Legend stay inside their tile, whole, here and on the smallest phone (25 Dec 2026: Sharpshooter and On Fire Twice ran out at every size)
       for (const [vw, vh] of [[w, h], [568, 320]]) {
         await page.setViewportSize({ width:vw, height:vh });
@@ -924,9 +937,9 @@ async function browserChecks() {
         const mark = () => { const box = b.getBoundingClientRect(); all.forEach((e, i) => { const r = e.getBoundingClientRect(); if (r.top >= box.top - 1 && r.bottom <= Math.min(box.bottom, innerHeight) + 1) ever.add(i); }); };
         mark(); const first = ever.size; T.navMove(0, 0, 0); for (let i = 0; i < 3 && D.focus() !== b; i++) T.navMove(0, 1, 0); const on = D.focus() === b; for (let i = 0; i < 40; i++) { T.navMove(0, 0, 1); mark(); }
         for (let i = 0; i < 40 && b.scrollTop > 0; i++) T.navMove(0, 0, -1); const top = b.scrollTop; T.navMove(0, -1, 0); const tab = D.focus() && D.focus().closest('#lk-tabs') ? 1 : 0;
-        const label = b.getAttribute('aria-label'); T.locker.open(0); const off = b.hasAttribute('data-scroll') || b.hasAttribute('tabindex'); D.goHome(); return { all:all.length, first, on, ever:ever.size, top, tab, label, off };
+        T.home.ring($('lk-tabs').children[1]); const down = []; for (let i = 0; i < 4; i++) { T.navMove(0, 0, 1); down.push(D.focus().id || D.focus().textContent); } const label = b.getAttribute('aria-label'); T.locker.open(0); const off = b.hasAttribute('data-scroll') || b.hasAttribute('tabindex'); D.goHome(); return { all:all.length, first, on, ever:ever.size, top, tab, label, off, down:down.join() };
       });
-      ok(list.all > 10 && list.first < list.all && list.on && list.ever === list.all && list.top === 0 && list.tab && list.label === 'Achievements' && !list.off, `${w}x${h}: a controller reads every achievement, ${list.first} of ${list.all} in view as it opens (${json(list)})`);
+      ok(list.all > 10 && list.first < list.all && list.on && list.ever === list.all && list.top === 0 && list.tab && list.label === 'Achievements' && !list.off && list.down === 'Boots,Legends,Achievements,lk-back', `${w}x${h}: a controller reads every achievement, ${list.first} of ${list.all} in view as it opens (${json(list)})`);
       // full time with four medals and two new Legends: Continue on the screen without a scroll. Build 11 (src/achievements.js) adds a row of its own
       // above them for a personal best newly earned (Unlocked · Over the line +3 here, from no bests at all), so the card is checked with that row on it too:
       // the four medals and the Legends' row as before, and the achievement's one row over them

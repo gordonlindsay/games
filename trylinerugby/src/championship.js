@@ -201,7 +201,7 @@ function recordChampResult() {
       const made = key === 'duelN' ? 'won' : 'made';
       detail[key] = { att:S[key]?.att?.[0], [made]:S[key]?.[made]?.[0] };
     }
-    detail.gain = S.gain?.[0];
+    detail.gain = metresMade(0);
     const valid = cleanSeasonStats(detail);
     if (valid) mine.stats = valid;
   }

@@ -365,6 +365,10 @@ let eight = null, eightJob = null;
     const r = H.skip('window', only('target')); if (r.stop && r.windows.length === 1) { const line = r.stops[0].line, w = JSON.stringify(line); n++; said[n] = w; if (n === 2 ? !/missed twice running/.test(w) : !(new RegExp('missed (\\{0\\}|' + n + ') times running').test(w) && w.includes(String(n)))) wrong++; }
     if (H.get().stage === 'done') H.advance(); } }
   ok(said[2] && said[3] && !wrong, `a target missed 2, 3 or more windows running is counted as it is (${Object.keys(said).join(', ')} running seen, ${wrong} said wrong)`);
+  // what a window won stands beside the shirt on its last screen: exactly what goes in the cabinet as it is left, and nothing for one that won nothing or a summer (26 Dec 2026)
+  { const got = {}, off = []; for (const nat of ['NZL', 'IRE', 'ENG']) for (const seed of [9, 31]) { fresh(nat, seed); for (let i = 0; i < 16; i++) { H.skip('window', only('locked')); if (H.get().stage !== 'done') continue;
+      H.hub(); const up = [...$('hv-shirt').innerHTML.matchAll(/cup-trophy" data-kind="(\w+)"/g)].map(m => m[1]).sort().join(), had = H.get().trophies.length; H.advance(); const kept = H.get().trophies.slice(had).map(t => t.kind).sort().join(); got[kept || 'none'] = (got[kept || 'none'] || 0) + 1; if (up !== kept) off.push(`${up} for ${kept}`); } }
+    ok(got.none && Object.keys(got).length > 2 && !off.length, `the trophies beside the shirt are the ones kept (${canon(got)}${off.length ? '; ' + off.slice(0, 3) : ''})`); }
   H.end();
 }
 

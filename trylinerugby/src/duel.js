@@ -147,7 +147,7 @@ function sduelLeave() {                                     // Leave Duel or Bac
   sduel = null;
   if (one) homeShow('drills', $('pr-' + one)); else homeShow('match', $('b-duel'));
 }
-function sduelRematch() { if (sduel) sduelFresh(sduel.names, sduel.len, sduel.one); }   // the same names and length (or game), a new draw
+function sduelRematch() { if (sduel) { const D = sduel, last = D.names[sduelWho(D, D.games[D.g], 1)]; sduelFresh(D.names, D.len, D.one); sduel.last = last; sduelView('pass'); } }   // the same names and length (or game), a new draw
 /* ---------- the screen ---------- */
 function sduelView(v) {
   if (sduel) sduel.view = v;
@@ -171,7 +171,7 @@ function sduelView(v) {
     $('du-last').textContent = D.turn === 1 ? T_('{0} Scored {1}', D.names[sduelWho(D, g, 0)], sduelStars(g.res[sduelWho(D, g, 0)])) : prev ? sduelGameName(prev) + ': ' + sduelOutcome(D, prev) : '';
     $('du-last').hidden = !$('du-last').textContent;
     $('du-icon').innerHTML = drillIconSvg(g.id); $('du-game').textContent = sduelGameName(g);
-    $('du-who').textContent = prev && D.turn === 0 ? T_('{0} Keeps the Phone', D.names[who]) : T_('Pass the Phone to {0}', D.names[who]);   // who goes first swaps, so the one who has just played starts the next game
+    $('du-who').textContent = (prev || D.last === D.names[who]) && D.turn === 0 ? T_('{0} Keeps the Phone', D.names[who]) : T_('Pass the Phone to {0}', D.names[who]);   // who goes first swaps, so the one who has just played starts the next game
     $('du-start').textContent = T_('{0}: Tap to Start', D.names[who]);
   }
   if (end) {

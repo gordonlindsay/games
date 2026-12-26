@@ -90,7 +90,8 @@ let oneSeason = null;
   // promotion and relegation, the board: a club top of its league goes up, its next target Stay Up; bottom twice, below a Win Promotion target, sacked
   const up = fresh({ seed:4, id:bottomOffer('ENG', 4, 'SUR') }), ui = C.your(up);
   up.pool.forEach(m => { m.sk = m.sk.map(() => 99); });
-  season(up); const uo = C.outcome(up); C.mode = true; C.hubOpen(); const upSaid = document.getElementById('cv-body').innerHTML.match(/<p class="hv-press">([^<]*)/)[1]; C.advance();
+  season(up); const uo = C.outcome(up); C.mode = true; C.hubOpen(); const upSaid = document.getElementById('cv-body').innerHTML.match(/<p class="hv-press">([^<]*)/)[1], cup = /cup-trophy" data-kind="league"/.test(document.getElementById('cv-shirt').innerHTML); C.advance();
+  ok(cup === uo.champion, `champions: the league's trophy beside the shirt (${uo.place}, ${cup})`);
   ok(uo.place <= C.CLUB.up && uo.up && up.history[0].move > 0 && C.your(up) === ui + 1, `a side of 99s wins promotion: ${uo.place}${uo.champion ? ', champions' : ''}, a level up`);
   ok(up.trophies.length === 1 || !uo.champion, 'a league won is a trophy in the cabinet');
   C.newSeason(); ok(up.board.target.id === 'stay', `just promoted: the board asks to Stay Up (${up.board.target.id})`);
@@ -116,20 +117,23 @@ let oneSeason = null;
     h.i = was + 2; C.hubOpen(); const line3 = document.getElementById('cw-line').textContent; h.i = was; ok(/^Two levels down\./.test(line3), `relegated and sacked, the three are two levels under the league he was in: "${line3}"`);
   }
   ok(C.take(offer) && down.id === offer && down.stage === 'tests' && down.board.strikes === 0 && down.year === 3, `Take the Job: ${offer}, season ${down.year}, the board's slate clean`);
+  { // sacked for the money in the season he won promotion: the three clubs are in the league he was in, with others under it (the review of 26 Dec 2026: "No league below this one")
+    const rich = fresh({ seed:4, id:bottomOffer('ENG', 4, 'SUR') }), best = () => rich.pool.forEach(m => { m.sk = m.sk.map(() => 99); }); best(); season(rich); C.advance(); C.newSeason(); best(); season(rich); rich.funds = -1e7; rich.board.strikes = 1; rich.board.since = rich.year; const o2 = C.outcome(rich), was = o2.i; C.advance(); C.mode = true; C.hubOpen(); const said = document.getElementById('cw-line').textContent, at = rich.chain.findIndex(c => c.ids.includes(rich.offers[0]));
+    ok(o2.up && o2.verdict === 'sack' && rich.stage === 'sacked' && at === was && at > 0 && /^The league you were in\./.test(said), `sacked for the money while going up: "${said}" (offers in league ${at}, the season's ${was})`); }
   { // a round off (an odd league's bye), played through 26 Dec 2026: Round 1 was followed by Round 3 with nothing said, over a table still on Round 1
-    const bad = []; let seen = 0;
-    for (const seed of [2, 3, 4, 5]) {
-      const j = fresh({ seed, id:bottomOffer('ENG', seed, 'SUR') }), i = C.your(j), fx = C.fixtures(j, i); C.mode = true;
+    const bad = []; let seen = 0, first = 0;
+    for (let seed = 2; seed < 60 && (seed < 6 || !first); seed++) {   // and on to one whose first round is the one off (the review of 26 Dec 2026: the hub said No Game in Round 1 over a table on 0)
+      const j = fresh({ seed, id:bottomOffer('ENG', seed, 'SUR') }), i = C.your(j), fx = C.fixtures(j, i), opens = !fx[0].some(p => p.includes(j.id)); C.mode = true; if (seed > 5 && !opens) continue; first += opens ? 1 : 0;
       for (let g = 0; g < 14; g++) {
         const f = C.ahead(j); if (!f) break;
         const off = f.round > 0 && !fx[f.round - 1].some(p => p.includes(j.id)); C.Q.n = C.Q.kids = 0; C.hubOpen(); const t = document.getElementById('cb-line').textContent.replace(/\u00a0/g, ' ');
         if (off !== t.includes(`No Game in Round ${f.round}`)) bad.push(`${seed}/${f.round}: ${t}`);
-        if (g && C.lastRound(j) !== f.round) bad.push(`${seed}: the table to round ${C.lastRound(j)} before round ${f.round + 1}`);
-        if (off && g) { seen++; const row = C.table(j, i, C.lastRound(j)); if (row.find(r => r.id === j.id).P !== g || row.reduce((n, r) => n + r.P, 0) !== f.round*(row.length - 1)) bad.push(`${seed}: the others' games of round ${f.round} not in the table`); }
+        if (C.lastRound(j) !== f.round) bad.push(`${seed}: the table to round ${C.lastRound(j)} before round ${f.round + 1}`);
+        if (off) { seen++; const row = C.table(j, i, C.lastRound(j)); if (row.find(r => r.id === j.id).P !== g || row.reduce((n, r) => n + r.P, 0) !== f.round*(row.length - 1)) bad.push(`${seed}: the others' games of round ${f.round} not in the table`); }
         H.sim();
       }
     }
-    ok(seen > 1 && !bad.length, `a round off is said on the hub and the table counts it: ${seen} of them (${bad.slice(0, 3).join('; ')})`);
+    ok(seen > 1 && first && !bad.length, `a round off is said on the hub and the table counts it, the season's first too: ${seen} of them (${bad.slice(0, 3).join('; ')})`);
   }
   // your own club: rated as the floor's weakest, at the floor's foot; its board never sacks you
   const own = fresh({ seed:8, made:{ name:'Ashgrove Vale', id:'ASV', kit:'#2050b0', trim:'#f2efe6', design:'hoops' } });
