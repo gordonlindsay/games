@@ -39271,10 +39271,15 @@ function navScroll(el, dy) {
   }
   const r = el.getBoundingClientRect(), H = innerHeight, past = dy > 0 ? r.bottom - H : -r.top;
   if (past <= 1) return false;
+  return navPage(el, Math.sign(dy)*Math.min(past, step(H)));
+}
+/* The page el stands in, scrolled by so much. Past the last stop that way it is what a press does, so what lies under it (a championship's first
+   round, under its own stats line, with Start Fresh gone from the foot: 26 Dec 2026) can still be read, and a title over the first one. */
+function navPage(el, by) {
   let p = el.parentElement;
   while (p && !(navScrolls(p) && /auto|scroll/.test(getComputedStyle(p).overflowY))) p = p.parentElement;
   if (!p) return false;
-  const was = p.scrollTop; p.scrollTop += Math.sign(dy)*Math.min(past, step(H));
+  const was = p.scrollTop; p.scrollTop += by;
   return p.scrollTop !== was;
 }
 /* Up or Down never passes over a list on the way: the nearest list that way, nearer than the ring's next stop, is the stop (a list wide
@@ -39405,6 +39410,7 @@ function navMove(seat, dx, dy) {                           // the nearest candid
   }
   if (!dx) best = navListBetween(cands, focusEl, dy, best);
   if (best) setFocus(best);
+  else if (dy && !dx && navPage(focusEl, dy*Math.round(innerHeight*0.6))) return focusEl;
   return best;
 }
 let navPressing = false;                                   // a controller's press is clicking: careerTapEarly (src/career-life.js) holds one that comes too soon
