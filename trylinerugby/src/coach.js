@@ -526,7 +526,9 @@ function hcMood(hc, s) {
 const hcMoodNow = (hc, s) => clamp(hcMood(hc, s) + hcTalkV(hc) + hcIvMood(hc) + (hcIsClub(hc) ? clubTixMood(hc) + clubIdeaMood(hc) + clubAskMood(hc) + clubPairMood(hc, s) + clubMoodTeam(hc, s) : 0), -1, 1);
 /* The seven's abilities with the mood they kick off with, or with mood (-1 to 1) where one is given: a half-time talk's, for what is left
    of a Test left after it (hcResolveLive). */
-function hcBlend(hc, s, mood = null) { hc = hc || hcJob(); s = s || hcSheet(hc); const men = hcSheetMen(hc, s), b = hcBlendOf(men.xi, men.c, Number.isFinite(mood) ? clamp(mood, -1, 1) : hcMoodNow(hc, s)), up = hcIsClub(hc) ? clubAskStam(hc) : 0; if (up) b.stamina = clamp(b.stamina + up, 1, 5); return b; }   // up: a club dilemma's rest (src/club-ask.js)
+function hcBlend(hc, s, mood = null) { hc = hc || hcJob(); s = s || hcSheet(hc); const men = hcSheetMen(hc, s), b = hcBlendOf(men.xi, men.c, Number.isFinite(mood) ? clamp(mood, -1, 1) : hcMoodNow(hc, s)); return hcLift(hc, b); }
+/* What the next game has on top of the blend: a club dilemma's rest (src/club-ask.js), and the session before it (trnLift, src/club-train.js). */
+function hcLift(hc, b) { const up = hcIsClub(hc) ? clubAskStam(hc) : 0; if (up) b.stamina = clamp(b.stamina + up, 1, 5); return trnLift(hc, b); }
 /* Your side for this Test: the window's copy (its name, kit and code) with the seven's abilities. hc marks it, so this week's real Form
    (realSide, src/results.js) never moves a squad of made-up men. */
 const hcSideFor = (hc, f, s, mood = null) => ({ ...f.teams[f.user], ...hcBlend(hc, s, mood), hc:true });
@@ -597,7 +599,7 @@ function hcArm(hc, s, f) {
   if (M.hc.club) { M.hc.ground = { ...clubGroundSeen(hc, f), home:f.home === f.user ? 0 : 1 }; if (typeof matchdayGround === 'function') matchdayGround(); }   // the ground it is played on, as that club has built it (src/grounds.js)
   hcTacArm(hc); M.tacWeak = hcmWeak(hcSeedFor(hc, f.kind, f.round));   // the job's tactics for your own men, and the other team's weak side (src/play-tactics.js)
   M.hc.kickerP = M.players.find(p => p.team === 0 && p.n === kn) || null;
-  M.hc.kickNat = { ...M.nat[0], kicking:hcManAbility(men.k, kn, 'kicking') };
+  M.hc.kickNat = { ...M.nat[0], kicking:clamp(hcManAbility(men.k, kn, 'kicking') + trnUp(hc, 'kicking'), 1, 5) };
   M.pressStats = {};
   if (settings.last !== 'coach') { settings.last = 'coach'; save(); }   // the job played last, kept in the save so it round-trips (persistence.js HOME_LAST); since 20 Dec 2026 (the owner's five-mode menu, no Player or Head Coach chooser) the home reads it nowhere, only homeUnder for the tools, as no Career
   traitsArm();                                         // the stars on the named men (hcStarsOf)
@@ -627,6 +629,7 @@ function hcSim(as = 'instant', job = null) {           // job: the job to play i
   const hc = job || hcJob(), f = hcAhead(hc), layer = ['play', 'watch'].includes(as) ? as : 'instant';
   if (practice || !f || hc.stage !== 'tests' || !hcOpen(hc) || hc.live || !hcTurn(hc)) return null;
   hcKids(hc);
+  if (hcHush || job) trnAuto(hc);                      // nobody there to train for it: the coach takes the session (src/club-train.js)
   const s = hcSheet(hc), seed = hcSeedFor(hc, f.kind, f.round);
   const card = hcSeeded(seed, () => {
     const m = modelMatch(hcModelUs(hc, f, s), hcModelThem(f), { seed, knockout:hcKO(f), ...hcTacPlay(hc, f) });
@@ -782,7 +785,7 @@ function hcHalfTalk(id) {
   if (d) {
     const men = H.ids.map(x => hcMan(hc, x)), c = hcMan(hc, H.c);
     if (men.every(Boolean)) {
-      const b = hcBlendOf(men, c, m1);
+      const b = hcLift(hc, hcBlendOf(men, c, m1));     // with the rest and the training it kicked off with: until 26 Dec 2026 any talk that moved the mood lost them
       for (const k of HC_KEYS) M.nat[0][k] = b[k];
       if (H.kickNat) H.kickNat = { ...M.nat[0], kicking:H.kickNat.kicking };   // the kicker's own Kicking as before; the rest as the side's now
     }
@@ -1519,6 +1522,7 @@ function hcManClean(m, seed = 0, club = false) {
   if (r) out.r = r;
   if (k) out.k = k;
   if (hcIntOf(m.yr, 1, 9999) != null) out.yr = m.yr;
+  { const tp = trnParts(m.tp); if (tp) out.tp = tp; }   // training's parts of a point (src/club-train.js)
   if (club && hcIntOf(m.g, 1, 9999) != null) out.g = m.g;   // his games for you (src/club-history.js)
   return out;
 }
@@ -1593,6 +1597,7 @@ function cleanCoach(c) {
       history:[], trophies:[], totals:{ tests:0, won:0, drawn:0, lost:0, debuts:0 }, report:null, ...hcLayerOf(c), live:null, skip:hcSkipClean(c.skip),
       talk:hcTalkClean(c.talk), youth };              // Stage 3's talk: an older save's job has none (no words carried, no repeat)
     Object.assign(hc, hcTacKept(c.tac));              // the tactics (26 Dec 2026); a save from before them has none
+    trnClean(c.trn, hc);                              // the session before the next game (src/club-train.js); none in a save before it
     if (c.via === 'club') { hc.via = 'club'; hc.base = hcIntOf(c.base, 1, 9999) ?? 1; }   // the Call's (Club 3): woven into the club's calendar
     // an older save's players have no warning: each rolled as the last close season would have (Stage 6a)
     c.pool.slice(0, 40).forEach(raw => { const m = raw && typeof raw === 'object' && typeof raw.rt !== 'boolean' ? pool.find(x => x.id === raw.id) : null; if (m) m.rt = retireRoll(m, hcYearSeed(hc, stage === 'close' ? hc.year : hc.year - 1)); });

@@ -401,6 +401,7 @@ function navMove(seat, dx, dy) {                           // the nearest candid
   if ((layer.id === 's-club' || layer.id === 's-coach-close') && typeof clubDeskNav === 'function') { const to = clubDeskNav(focusEl, dx, dy, cands); if (to) { setFocus(to); return to; } }   // the club's tiles (src/ui-club.js)
   if (layer.id === 's-club-leagues' && typeof lgNav === 'function') { const to = lgNav(focusEl, dx, dy, cands); if (to) { setFocus(to); return to; } }   // Leagues: the ladder, and the table across from it (src/ui-club-leagues.js)
   if (layer.id === 's-club-sponsors' && typeof spNav === 'function') { const to = spNav(focusEl, dx, dy, cands); if (to) { setFocus(to); return to; } }   // the sponsors, the same way (src/ui-club-sponsors.js)
+  if (layer.id === 's-club-train' && typeof tnNav === 'function') { const to = tnNav(focusEl, dx, dy, cands); if (to) { setFocus(to); return to; } }   // training: the six, or the squad, and what is beside them (src/ui-club-train.js)
   if (layer.id === 's-club-deals' && typeof cdNav === 'function') { const to = cdNav(focusEl, dx, dy, cands); if (to) { setFocus(to); return to; } }   // contracts, the same way (src/ui-club-deals.js)
   if (layer.id === 's-club-market' && typeof mkNav === 'function') { const to = mkNav(focusEl, dx, dy, cands); if (to) { setFocus(to); return to; } }   // the transfer market: a row across to Sign, and back (src/ui-club-market.js)
   { const to = navTabStep(focusEl, dx, dy); if (to && cands.includes(to)) { setFocus(to); return to; } }   // along Your Look's tabs

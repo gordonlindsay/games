@@ -4967,3 +4967,71 @@ marker.tc-run path{fill:var(--chalk)}
   .hx-news.long .hx-told{font-size:12px;line-height:14px}
   .hx-card:has(.hx-news.long){padding-block:3px}
 }
+
+/* =========================================================
+   Training (src/ui-club-train.js): the six to pick from on the left, who for and what it brings on the right, filling what the screen has.
+   ========================================================= */
+.mb-side > .btn.mb-train{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;flex:0 1 auto;min-width:64px;line-height:1.05}
+.mb-side > .btn.mb-train[hidden]{display:none}
+.mb-train .hsub{margin:0;font-size:11px;color:var(--ok,#c4e65a);opacity:1}
+#s-coach-sheet .mb-side > .btn.mb-train{padding-inline:8px;margin-right:auto}
+#s-club-train{overflow:hidden}
+#s-club-train > .wrap{height:100%}
+.tn-wrap .head{flex-wrap:nowrap;align-items:center}
+.tn-wrap .head > div:first-child{flex:1 1 0;min-width:0}
+.tn-wrap .eyebrow{overflow:hidden;white-space:nowrap}
+.tn-main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px;flex:1 1 0;min-height:0;max-height:420px}
+.tn-games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(44px,1fr);gap:8px;min-height:0}
+.tn-games[hidden],.tn-list[hidden]{display:none}
+.btn.tn-game{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;min-width:0;min-height:44px;padding:4px 14px;overflow:hidden;text-align:left}
+.tn-game b{max-width:100%;font:900 24px/1 var(--display);text-transform:uppercase;white-space:nowrap;overflow:hidden}
+:root:lang(ja) .tn-game b{overflow:clip visible}
+.tn-game span{max-width:100%;overflow:hidden;color:var(--chalk-dim);font:700 13px/1.15 var(--body);white-space:nowrap}
+.tn-game[aria-pressed="true"]{border-color:var(--flood);box-shadow:inset 0 0 0 1px var(--flood)}
+.tn-game[aria-pressed="true"] span{color:var(--flood)}
+.tn-game:nth-child(odd):last-child{grid-column:1 / -1}   /* the youngest have five: Rest Day along the foot */
+.tn-game:disabled{opacity:.45}
+.tn-game[aria-pressed="true"]:disabled{opacity:1}
+.tn-list{display:flex;flex-direction:column;gap:5px;min-height:0;margin:0;padding:0;list-style:none;overflow-y:auto}
+.tn-man{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;min-height:48px;padding:4px 12px 4px 5px;text-align:left}
+.tn-man[aria-pressed="true"]{border-color:var(--flood)}
+.tn-man.off{opacity:.55}
+.tn-man em{font-style:normal;color:var(--alert)}
+.tn-who{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;text-align:left}
+.tn-who b{max-width:100%;font:900 20px/1 var(--display);text-transform:uppercase;white-space:nowrap;overflow:hidden}
+:root:lang(ja) .tn-who b{overflow:clip visible}
+.tn-who span{max-width:100%;overflow:hidden;color:var(--chalk-dim);font:700 13px/1.15 var(--body);white-space:nowrap}
+.tn-n{font:900 22px/1 var(--display);font-variant-numeric:tabular-nums}
+.tn-side{display:flex;flex-direction:column;gap:9px;min-width:0;min-height:0;padding:11px 12px;border:1.5px solid var(--rule);border-radius:8px;background:var(--panel)}
+.tn-side > *{flex:none}
+.tn-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;min-width:0}
+.tn-row .sq-face{width:62px;height:62px;border-radius:8px}
+.tn-row .sq-face .cr-shirt b{font-size:22px}
+.tn-row > .jersey{width:52px;height:52px}
+.tn-row > .btn{width:auto;min-height:44px;padding:2px 14px;font-size:14px}
+.tn-boxes{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin:0;padding:0;list-style:none}
+.tn-boxes li{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;padding:7px 4px;border:1.5px solid var(--rule);border-radius:6px;text-align:center}
+.tn-boxes span{max-width:100%;overflow:hidden;color:var(--chalk-dim);font:700 12px/1.1 var(--body);white-space:nowrap}
+.tn-boxes b{max-width:100%;font:900 21px/1 var(--display);white-space:nowrap}
+.tn-btns{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:8px;margin-top:auto}
+.tn-btns > .btn{width:100%;min-width:0;min-height:48px;padding:2px 8px}
+.tn-btns > .btn:only-child{grid-column:1 / -1}
+.tn-btns #tn-coach{font-size:14px;line-height:1.1}
+.tn-btns .ph-off{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.tn-btns .ph-off .hsub{margin:0}
+.tn-top{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+.tn-h{margin:0;min-width:0;overflow:hidden;font:900 26px/1 var(--display);text-transform:uppercase;white-space:nowrap}
+.tn-stars{display:flex;flex:none;gap:4px}
+.tn-stars i{width:24px;height:24px}
+.tn-stars svg{display:block;width:100%;height:100%;fill:none;stroke:var(--chalk-dim);stroke-width:1.4;stroke-linejoin:round}
+.tn-stars .on svg{fill:var(--flood);stroke:var(--flood)}
+@media (max-height:360px){
+  #s-club-train{padding-block:calc(env(safe-area-inset-top,0px) + 8px) calc(env(safe-area-inset-bottom,0px) + 7px)}
+  .tn-wrap{gap:7px}.tn-side{gap:6px;padding:8px 9px}.tn-games{gap:6px}
+  .tn-row .sq-face{width:50px;height:50px}.tn-row > .jersey{width:44px;height:44px}
+  .tn-boxes li{padding:5px 3px;gap:3px}.tn-boxes b{font-size:18px}.tn-game b{font-size:21px}
+}
+@media (max-width:700px){
+  .tn-main{gap:8px}.btn.tn-game{padding-inline:10px}.tn-game b{font-size:20px}
+  .tn-row{gap:8px}.tn-row > .btn{padding-inline:10px}.tn-who b{font-size:18px}
+}
