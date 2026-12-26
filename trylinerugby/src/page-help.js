@@ -65,14 +65,14 @@ const PAGE_HELP = {
     [K_('Ask for More##of a sponsor'), K_('Once for each offer. A big ask can end the offer.')],
     [K_('When##a sponsor signs'), K_('Sponsors sign between the season’s end and the first game.')]] },
   // Skip Ahead, a club's and a nation's (src/ui-club.js, src/ui-coach.js)
-  skip:{ name:K_('Skip Ahead'), hint:K_('Automatic plays the season on, one result at a time. Stop it whenever you like.'), rows:[
+  skip:{ name:K_('Skip Ahead'), hint:K_('Game by Game plays the season on. Each result waits for you.'), rows:[
     [K_('Next Game##the next league game'), K_('Pick For Me picks the team, and the result comes at once.')],
-    [K_('Automatic##skip ahead'), K_('Plays on until it needs you: a dilemma, the transfers or the season’s end.')],
+    [K_('Game by Game##skip ahead'), K_('Every result, one at a time, until a dilemma, the transfers or the season’s end.')],
     [K_('Your Own Team##one you picked yourself'), K_('It plays the first game. After that, Pick For Me picks.')],
     [K_('Sponsors'), K_('A sponsor’s place left free goes to its Steady offer.'), () => clubHasMoney(clubJob) && !clubSponsorsWhy(clubJob) && CLUB_SLOTS.some(s => !clubSponsorOf(clubJob, s))]] },
-  nskip:{ name:K_('Skip Ahead'), hint:K_('Automatic plays the Tests on, one result at a time. Stop it whenever you like.'), rows:[
+  nskip:{ name:K_('Skip Ahead'), hint:K_('Test by Test plays the window on. Each result waits for you.'), rows:[
     [K_('Next Test'), K_('Pick For Me picks the team, and the result comes at once.')],
-    [K_('Automatic##skip ahead'), K_('Plays on to the end of the window, one result at a time.')],
+    [K_('Test by Test##skip ahead'), K_('Every result, one at a time, to the end of the window.')],
     [K_('Your Own Team##one you picked yourself'), K_('It plays the first Test. After that, Pick For Me picks.')]] },
   // the summer, a club's and a nation's (src/ui-coach.js)
   close:{ name:K_('Close Season'), hint:K_('Contracts, transfers, sponsors and staff: see to them here, before the new season.'), on:() => phFull(), rows:[
