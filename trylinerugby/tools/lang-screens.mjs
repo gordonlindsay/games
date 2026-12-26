@@ -245,13 +245,20 @@ function pageHelpers(T, env) {
     let p = b.parentElement; while (p && !(p.scrollHeight > p.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(p).overflowY))) p = p.parentElement;
     return [b.id || b.textContent.trim().slice(0, 24), p && p.scrollTop > 0 ? 0 : Math.round(b.getBoundingClientRect().bottom - innerHeight)];
   }).filter(([, by]) => by > 1);
-  /* A button with something of its own page over its middle, so a tap on it presses that (26 Dec 2026: the strip round a pinned button lay over the whole close
-     season). A card over the page is another layer; a button that is pinned covers what scrolls under it, which scrolls out from it */
+  /* A button with something of its own page over all of it, so no tap reaches it (26 Dec 2026: the strip round a pinned button lay over the whole close season).
+     Asked at its middle and at four points round it: a tick box over the end of a row (Squad Day) leaves the row the rest. A card over the page is another
+     layer; a button that is pinned covers what scrolls under it, which scrolls out from it */
   const coveredButtons = () => [...document.querySelectorAll('button')].filter(b => b.checkVisibility({ visibilityProperty:true, opacityProperty:true })).map(b => {
-    const r = b.getBoundingClientRect(), x = r.left + r.width/2, y = r.top + r.height/2, on = r.width > 1 && x > 0 && y > 0 && x < innerWidth && y < innerHeight ? document.elementFromPoint(x, y) : null;
-    if (!on || b.contains(on) || on.contains(b) || (on.closest('.modal, .screen') || null) !== (b.closest('.modal, .screen') || null)) return null;
-    for (let p = b.parentElement; p; p = p.parentElement) if (/auto|scroll|hidden|clip/.test(getComputedStyle(p).overflowY)) { const q = p.getBoundingClientRect(); if (y < q.top || y > q.bottom) return null; }   // scrolled out of its own list
-    const over = on.closest('button') || on; return getComputedStyle(over).position === 'sticky' ? null : [b.id || b.textContent.trim().slice(0, 24), over.id || String(over.className).slice(0, 24) || over.tagName];
+    const r = b.getBoundingClientRect(), own = b.closest('.modal, .screen'); if (r.width <= 1 || r.height <= 1) return null;
+    let top = 0, low = innerHeight; for (let p = b.parentElement; p; p = p.parentElement) if (/auto|scroll|hidden|clip/.test(getComputedStyle(p).overflowY)) { const q = p.getBoundingClientRect(); top = Math.max(top, q.top); low = Math.min(low, q.bottom); }   // what of it shows in its own list
+    let by = null;
+    for (const [u, v] of [[0.5, 0.5], [0.2, 0.25], [0.8, 0.25], [0.2, 0.75], [0.8, 0.75]]) {
+      const x = r.left + r.width*u, y = r.top + r.height*v; if (x <= 0 || x >= innerWidth || y <= top || y >= low) continue;
+      const on = document.elementFromPoint(x, y); if (!on || b.contains(on) || on.contains(b) || on.closest('.modal, .screen') !== own) return null;
+      const over = on.closest('button') || on; if (getComputedStyle(over).position === 'sticky') return null;
+      by = by || over;
+    }
+    return by && [b.id || b.textContent.trim().slice(0, 24), by.id || String(by.className).slice(0, 24) || by.tagName];
   }).filter(Boolean);
   const cap = H.cap = async (name, want, drawn, unlike) => {    // drawn: the frame on the screen is the one to take; unlike: see newFaults
     for (const id of [].concat(want || [])) must(id);
