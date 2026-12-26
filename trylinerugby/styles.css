@@ -3546,16 +3546,20 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
   .mk-btns .btn.armed:has(.mk-risk){padding-block:2px;font-size:18px;line-height:1}
 }
 @media (orientation:landscape) and (max-height:400px){   /* Release asked with a partnership it ends under it: the name whole, squashed to half its height until 25 Dec 2026 */
-  #dl-side:has(.mk-pair):has(#dl-yes){gap:1px;padding-block:4px}
-  #dl-side:has(.mk-pair):has(#dl-yes) .dl-line{padding-top:1px;line-height:1.1}
-  #dl-side:has(.mk-pair):has(#dl-yes) .mk-btns{gap:5px}
+  #dl-side:has(.mk-pair,.dl-saved):has(#dl-yes){gap:1px;padding-block:4px}
+  #dl-side:has(.mk-pair,.dl-saved):has(#dl-yes) .dl-name{font-size:19px}
+  #dl-side:has(.mk-pair,.dl-saved):has(#dl-yes) .dl-line{padding-top:1px;font-size:13px;line-height:1.1}
+  #dl-side:has(.mk-pair,.dl-saved):has(#dl-yes) .mk-btns{gap:4px}
+  #dl-side:has(.mk-pair,.dl-saved):has(#dl-yes) .mk-btns .btn{min-height:45px;padding-block:2px}
 }
 @media (orientation:landscape) and (max-height:345px){
-  #dl-side:has(.mk-pair):has(#dl-yes){gap:0;padding-block:3px}
-  #dl-side:has(.mk-pair):has(#dl-yes) .dl-name{font-size:16px}
-  #dl-side:has(.mk-pair):has(#dl-yes) .dl-line{padding-top:0;font-size:12px}
-  #dl-side:has(.mk-pair):has(#dl-yes) .mk-pair{font-size:11px;line-height:1.1}
-  #dl-side:has(.mk-pair):has(#dl-yes) .mk-btns{gap:4px}
+  #dl-side:has(.mk-pair,.dl-saved):has(#dl-yes){gap:0;padding-block:2px}
+  #dl-side:has(.mk-pair,.dl-saved):has(#dl-yes) .dl-saved{display:none}   /* the least of what a release into the red says, where there is no room for it all */
+  #dl-side:has(.mk-pair,.dl-saved):has(#dl-yes) .dl-name{font-size:16px}
+  #dl-side:has(.mk-pair,.dl-saved):has(#dl-yes) .dl-line{padding-top:0;font-size:12px}
+  #dl-side:has(.mk-pair,.dl-saved):has(#dl-yes) .mk-pair{font-size:11px;line-height:1.1}
+  #dl-side:has(.mk-pair,.dl-saved):has(#dl-yes) .mk-btns{gap:3px}
+  #dl-side:has(.mk-pair,.dl-saved):has(#dl-yes) .mk-btns .btn{min-height:44px}
 }
 @media (orientation:landscape) and (max-width:700px){
   .mk-wrap .head .title{font-size:28px}
