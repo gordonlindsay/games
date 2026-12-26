@@ -62,7 +62,7 @@ function tnMenDraw(job, me) {
 }
 const tnTeam = me => `<div class="tn-row">${jersey(me)}<div class="tn-who"><b data-hfit="14">${esc(sideName(me))}</b><span data-hfit="11">${T_('Next Game Only##how long the training lasts')}</span></div></div>`;
 const tnBoxes = vals => `<ul class="tn-boxes">${vals.map(([l, v]) => `<li><span data-hfit="11">${l}</span><b data-hfit="14">${v}</b></li>`).join('')}</ul>`;
-const tnWho = (job, m, me, k, change) => `<div class="tn-row">${squadFace(m, me, m.pos, 'big', SQUAD_FACE_BIG)}<div class="tn-who"><b data-hfit="14">${esc(hcName(m))}</b><span data-hfit="11">${esc(hkShirtName(m.pos))} · ${T_('Age {0}', m.age)}</span><span data-hfit="11">${tnSkill(k)} ${hcShown(m.sk[HC_KEYS.indexOf(k)])}</span></div>${change ? `<button class="btn" id="tn-change" aria-expanded="${tnPick}">${tnPick ? T_('Close') : T_('Change##pick another player')}</button>` : ''}</div>`;
+const tnWho = (job, m, me, k, change) => `<div class="tn-row">${squadFace(m, me, m.pos, 'big', SQUAD_FACE_BIG)}<div class="tn-who"><b data-hfit="14">${esc(hcName(m))}</b><span data-hfit="11">${esc(hkShirtName(m.pos))}</span><p class="tn-bits"><span>${T_('Age {0}', m.age)}</span><span data-hfit="11">${tnSkill(k)} ${hcShown(m.sk[HC_KEYS.indexOf(k)])}</span></p></div>${change ? `<button class="btn" id="tn-change" aria-expanded="${tnPick}">${tnPick ? T_('Close') : T_('Change##pick another player')}</button>` : ''}</div>`;
 function tnSideHtml(job, me) {
   const g = trnGame(tnG);
   if (!g.k) {
@@ -133,4 +133,6 @@ $('tn-back').addEventListener('click', e => { if (!careerTapEarly(e, tnAt)) club
 $('hz-train').addEventListener('click', e => { if (!careerTapEarly(e, hkSheetAt)) clubTrainOpen('sheet'); });
 $('hq-train').addEventListener('click', e => { if (!careerTapEarly(e, hkSquadAt)) clubTrainOpen('squad'); });
 if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', tnFit);
+CLUB_SCREENS.push('s-club-train');                     // Escape is its Back (src/ui-club.js)
+$('s-club-train').addEventListener('keydown', e => { if (e.repeat && (e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('button')) e.preventDefault(); });   // a key held down is one press
 Object.assign(DEFAULT_FOCUS, { 's-club-train':() => $('tn-go') || $('tn-on') || $('tn-back') });

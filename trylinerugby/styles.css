@@ -4993,14 +4993,17 @@ marker.tc-run path{fill:var(--chalk)}
 .tn-game:disabled{opacity:.45}
 .tn-game[aria-pressed="true"]:disabled{opacity:1}
 .tn-list{display:flex;flex-direction:column;gap:5px;min-height:0;margin:0;padding:0;list-style:none;overflow-y:auto}
-.tn-man{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;min-height:48px;padding:4px 12px 4px 5px;text-align:left}
+.hy-player.tn-man{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;min-height:48px;padding:4px 12px 4px 5px;text-align:left}
 .tn-man[aria-pressed="true"]{border-color:var(--flood)}
 .tn-man.off{opacity:.55}
+.hy-player.tn-man > .tn-who{align-items:flex-start;gap:3px;color:var(--chalk)}
 .tn-man em{font-style:normal;color:var(--alert)}
 .tn-who{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;text-align:left}
 .tn-who b{max-width:100%;font:900 20px/1 var(--display);text-transform:uppercase;white-space:nowrap;overflow:hidden}
 :root:lang(ja) .tn-who b{overflow:clip visible}
 .tn-who span{max-width:100%;overflow:hidden;color:var(--chalk-dim);font:700 13px/1.15 var(--body);white-space:nowrap}
+.tn-bits{display:flex;flex-wrap:wrap;gap:2px 9px;max-width:100%;margin:0}
+.tn-bits span:last-child{color:var(--chalk)}
 .tn-n{font:900 22px/1 var(--display);font-variant-numeric:tabular-nums}
 .tn-side{display:flex;flex-direction:column;gap:9px;min-width:0;min-height:0;padding:11px 12px;border:1.5px solid var(--rule);border-radius:8px;background:var(--panel)}
 .tn-side > *{flex:none}
@@ -5029,7 +5032,7 @@ marker.tc-run path{fill:var(--chalk)}
   #s-club-train{padding-block:calc(env(safe-area-inset-top,0px) + 8px) calc(env(safe-area-inset-bottom,0px) + 7px)}
   .tn-wrap{gap:7px}.tn-side{gap:6px;padding:8px 9px}.tn-games{gap:6px}
   .tn-row .sq-face{width:50px;height:50px}.tn-row > .jersey{width:44px;height:44px}
-  .tn-boxes li{padding:5px 3px;gap:3px}.tn-boxes b{font-size:18px}.tn-game b{font-size:21px}
+  .tn-row .tn-who{gap:2px}.tn-bits{gap:1px 8px}.tn-boxes li{padding:4px 3px;gap:3px}.tn-boxes b{font-size:18px}.tn-game b{font-size:21px}
 }
 @media (max-width:700px){
   .tn-main{gap:8px}.btn.tn-game{padding-inline:10px}.tn-game b{font-size:20px}
