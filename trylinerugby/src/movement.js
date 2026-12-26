@@ -3,12 +3,12 @@
    The open shoulder is the side the nearest defender up on the ball is not on; head-on, it is the side with more
    room to touch. He slides wider, then a little deeper, while a defender is inside SUPPORT.clear — never forward,
    and never outside the Key Pass box. A neutral stick picks that man when he is free; past a small tilt the stick still overrides, and the ring names him Free or Marked. */
-function supportSlots(fx, fy, d, n, depth, skipNear, spread = 0) {
-  const out = [];
-  for (const k of [1,-1,2,-2,3,-3,4,-4,5,-5,6,-6,7,-7,8,-8,9,-9]) {
+function supportSlots(fx, fy, d, n, depth, skipNear, spread = 0, lay = null) {   // lay: the coach's tactics (src/play-tactics.js), or null
+  const out = [], gap = lay ? lay.gap : 6.5; if (lay) depth *= lay.deep;
+  for (const k of lay ? lay.order : SLOT_ORDER) {
     if (out.length >= n) break;
     if (skipNear && k === skipNear) continue;             // the near slot on the open side: the held runner stands there instead
-    const y = fy + k*6.5 + clamp(k,-2,2)*spread; if (y < 3 || y > 67) continue;
+    const y = fy + k*gap + clamp(k,-2,2)*spread; if (y < 3 || y > 67) continue;
     out.push({ x:clamp(fx - d*(depth + 1.3*Math.abs(k)), 1, 119), y });
   }
   while (out.length < n) out.push({ x:clamp(fx - d*depth, 1, 119), y:clamp(fy,3,67) });
@@ -90,10 +90,10 @@ function commitPoint(p, carrier, lv, dA) {
 }
 function assignMarks(T, D, pts, dA, fx, fy, lineX, mode, sweep, shift) {
   if (!D.length) return;
-  let rest = D.slice();
-  if (sweep !== false && rest.length >= 4) {
+  const back = tacLast(D[0].team), off = tacOff(D[0].team); let rest = D.slice();     // the coach's shape without the ball (src/play-tactics.js): null and 1 for the usual
+  if (sweep !== false && back !== 0 && rest.length >= 4) {
     const own = dA > 0 ? 110 : 10;
-    let fbx = fx + dA*(mode === 'kick' ? 10 : 18);
+    let fbx = fx + dA*(mode === 'kick' ? 10 : 18)*(back || 1);
     fbx = dA > 0 ? Math.min(fbx, own+3) : Math.max(fbx, own-3);
     const fby = 35 + (fy-35)*0.5;
     const fb = nearestOf(rest, fbx, fby);
@@ -111,7 +111,7 @@ function assignMarks(T, D, pts, dA, fx, fy, lineX, mode, sweep, shift) {
     const a = ps[i]; let x;
     if (lineX != null) x = lineX;
     else if (mode === 'kick') x = a.x + dA*7;
-    else { x = a.x + dA*4.5; x = dA > 0 ? Math.max(x, fx+2.5) : Math.min(x, fx-2.5); }
+    else { x = a.x + dA*4.5*off; x = dA > 0 ? Math.max(x, fx+2.5) : Math.min(x, fx-2.5); }
     const lean = !shift || p.offside > 0 ? 0 : shift * WING.line;
     T.set(p, { x:clamp(x,1,119), y:clamp(a.y + (fy-a.y)*0.12 + lean, 2, 68), s:maxSpeed(p)*0.86 });
   });
@@ -140,7 +140,8 @@ function matchTargets() {
     const may = b.state === 'loose' && callsLv('fit') ? canPlay : null;   // a loose ball: only men who may play it go for it (src/calls.js)
     for (const side of [A, D]) {
       const s = (may ? side.filter(may) : side.slice()).sort((p,q) => hyp(p.x-fx, p.y-fy) - hyp(q.x-fx, q.y-fy));
-      for (const p of s.slice(0,2)) T.set(p, { x:fx, y:fy, s:maxSpeed(p), a:16 });
+      const after = side === D && s.length && b.state === 'air' && b.f.kind === 'kick' ? tacChasers(s[0].team) : 2;   // your kick, in the air: a third man after it on Kick
+      for (const p of s.slice(0,after)) T.set(p, { x:fx, y:fy, s:maxSpeed(p), a:16 });
     }
     A = A.filter(p => !T.has(p)); D = D.filter(p => !T.has(p));
   } else if (mode === 'pass') {
@@ -168,7 +169,7 @@ function matchTargets() {
   // Keep the first receiver, open shoulder and set pieces unchanged.
   const spread = reset ? 1 : M.cpuPlan === 'team' && att === 1 && (mode === 'held' || mode === 'pass') &&
     !M.contact && wingEligible(0) ? cpuTeamSpread() : 0;
-  const slots = supportSlots(fx, fy, dA, rest.length, depth, pod ? pod.skip : 0, spread);
+  const slots = supportSlots(fx, fy, dA, rest.length, depth, pod ? pod.skip : 0, spread, tacRunners(att));
   const lead = mode === 'pass' && b.f.target ? dA*maxSpeed(b.f.target)*0.95*RUNON.line : 0;   // the line keeps running while the ball is in the air, instead of pulling up round the landing spot
   assignByY(T, rest, slots, lead);
   if (pod) T.set(pod.holder, { x:clamp(pod.at.x + lead, 1, 119), y:pod.at.y, s:maxSpeed(pod.holder) });

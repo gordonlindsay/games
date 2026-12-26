@@ -377,15 +377,12 @@ function navMove(seat, dx, dy) {                           // the nearest candid
   if (!focusEl || !cands.includes(focusEl)) { const d = DEFAULT_FOCUS[layer.id], el = d && d(); setFocus(el && cands.includes(el) ? el : cands[0]); return focusEl; }   // the first press puts the ring on the default button
   if (!dx && !dy) return focusEl;
   if (navScroll(focusEl, dy)) return focusEl;              // a list in its own box: scrolled while it has room that way
-  // The two switches form a row between Resume and the selected Hints button.
+  // The pause card's rows, top to bottom: Up and Down go to the next one's camera in use, or its first button.
   if (layer.id === 'm-pause' && dy && !layer.classList.contains('cam-preview')) {
-    const audio = focusEl.id === 'pz-sound' || focusEl.id === 'pz-commentary';
-    const firstHint = cands.find(el => el.closest?.('#pz-h0') && el.getAttribute('aria-pressed') === 'true');
-    let to;
-    if (focusEl.id === 'pz-resume' && dy > 0) to = $('pz-sound');
-    else if (audio) to = dy < 0 ? $('pz-resume') : firstHint;
-    else if (dy < 0 && focusEl.closest?.('#pz-h0')) to = $('pz-sound');
-    if (to && cands.includes(to)) { setFocus(to); return to; }
+    const cams = $('pz-cam').querySelectorAll ? [...$('pz-cam').querySelectorAll('button')] : [], rows = [[$('pz-resume')], [$('pz-tac'), $('pz-skip')], [$('pz-sound'), $('pz-commentary'), $('pz-h0'), $('pz-h1')], cams, [$('pz-quit')]].map(r => r.filter(b => cands.includes(b))).filter(r => r.length);
+    const at = rows.findIndex(r => r.includes(focusEl)), next = at < 0 ? null : rows[at + dy];
+    if (next) { const to = next.find(b => cams.includes(b) && b.getAttribute('aria-pressed') === 'true') || next[0]; setFocus(to); return to; }
+    if (at >= 0) return focusEl;
   }
   if (layer.id === 'm-break' && dy && halfSheetOpen()) {
     const to = dy > 0 && focusEl.id === 'br-back' ? $('br-q0') :

@@ -2654,8 +2654,21 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 #md-caption{position:fixed;z-index:6;bottom:max(10px,calc(4vh + var(--sab)));left:50%;transform:translateX(-50%);max-width:42vw;text-align:center;padding:4px 10px;font:700 clamp(12px,3vh,17px)/1.25 var(--body);background:#081511e8;border-left:3px solid var(--flood);pointer-events:none}
 /* Sound mutes the whole game. The commentary switch retains its own preference. */
 #m-pause:not(.cam-preview) .card{width:min(480px,100%)}
-#pz-audio{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-#pz-audio .pz-switch{display:flex;justify-content:space-between;align-items:center;gap:6px;min-width:0;min-height:46px;padding:8px 14px;text-transform:none;font:700 16px/1.1 var(--body);background:#152e23;border-color:#40634f}
+/* Sound, Commentary and Hints in one row, small and without boxes, under what a match is paused for (the owner, 26 Dec 2026: "Tactics and skip should be
+   above the sound toggles which should be smaller"). Each is still 44px to press. Two players have a Hints each: two rows of two. */
+#pz-audio{display:flex;justify-content:space-between;gap:4px;margin-block:-4px}
+#pz-audio:has(#pz-h1:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 10px}
+#pz-audio .pz-switch{flex:0 1 auto;display:flex;justify-content:space-between;align-items:center;gap:9px;width:auto;min-width:0;min-height:44px;padding:0 6px;border:0;background:none;box-shadow:none;text-transform:none;font:700 14px/1.1 var(--body);white-space:nowrap}
+#pz-audio .pz-switch[hidden]{display:none}
+#pz-audio .pz-switch i{font-style:normal}
+#pz-audio .pz-switch span{width:30px;height:18px}
+#pz-audio .pz-switch span:before{width:12px;height:12px}
+#pz-audio .pz-switch[aria-pressed="true"] span:before{transform:translateX(12px)}
+#pz-leave[hidden]{display:none}
+/* Tactics on it (src/ui-coach-tactics.js): the team page's three lines on a card */
+#m-tac .card{width:min(440px,100%);gap:10px}
+#pt-rows{display:grid;gap:8px;min-width:0}
+#pt-rows .tc-tip{margin-top:2px}
 .pz-switch span{display:block;position:relative;flex:none;width:38px;height:22px;border-radius:22px;background:#597065}
 .pz-switch span:before{content:"";position:absolute;inset:3px auto auto 3px;width:16px;height:16px;border-radius:50%;background:var(--chalk)}
 .pz-switch[aria-pressed="true"] span{background:var(--flood)}
@@ -2666,7 +2679,6 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
   #m-pause:not(.cam-preview) .eyebrow{display:none}
   #m-pause:not(.cam-preview) h3{font-size:24px}
   #m-pause:not(.cam-preview) #pz-hints{row-gap:6px}
-  #pz-audio .pz-switch{min-height:44px;padding-block:4px}
   #m-pause:not(.cam-preview) .btn{min-height:44px;padding-block:3px}
 }
 @media(max-height:360px){
@@ -2674,14 +2686,18 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
   #m-pause:not(.cam-preview) #pz-hints{row-gap:4px}
   #m-pause:not(.cam-preview) .card:has(#pz-cam-note:not([hidden])) #pz-score{font-size:19px}   /* a close-up's camera note is a line more: the longest names in one line, so Skip and Quit stay up */
 }
-@media(max-width:455px){
-  #pz-audio{gap:6px;grid-template-columns:minmax(0,4fr) minmax(0,5fr)}
-  #pz-audio .pz-switch{font-size:14px;padding-inline:7px;gap:4px}
-  #pz-audio .pz-switch span{width:32px;height:18px}
-  #pz-audio .pz-switch span:before{width:12px;height:12px}
-  #pz-audio .pz-switch[aria-pressed="true"] span:before{transform:translateX(14px)}
+@media(max-height:480px){
+  #m-tac{padding:8px}
+  #m-tac .card{gap:7px;padding:8px 16px 10px}
+  #m-tac h3{font-size:24px}
+  #m-tac #pt-go{min-height:48px;padding-block:3px}
 }
-@media(max-width:365px){#pz-audio{grid-template-columns:1fr}}
+@media(max-height:360px){
+  #m-tac .card{gap:6px;padding:8px 14px}
+  #m-tac h3{font-size:22px}
+  #pt-rows{gap:5px}
+}
+@media(max-width:455px){#pz-audio .pz-switch{font-size:13px;padding-inline:3px;gap:5px}}
 /* Team talk. The catch map is always a side view. */
 #m-break.has-analysis .card{width:min(560px,100%)}
 #br-analysis{display:grid;grid-template-columns:32% 1fr;align-items:center;gap:14px;border-top:1px solid var(--rule-hi);padding:9px 0}

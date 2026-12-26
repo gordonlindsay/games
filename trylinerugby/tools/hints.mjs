@@ -43,10 +43,10 @@ begin('settings');
   // pause row, a join tick, and the home row, which stores a boolean (not the button's index, which would read as Off)
   const stored = () => JSON.parse(mem['tryline.v1']).settings;
   s.hints = true; s.twoHints = [true, true]; D.setTwo(false); fresh(); $('ht0').click(); ok(s.hints === false && stored().hints === false, 'the card\'s tick saves Hints Off at once');
-  $('pz-h0').children[0].click(); ok(s.hints === true && stored().hints === true, 'the pause card\'s On saves');
-  $('pz-h0').children[1].click(); ok(s.hints === false && stored().hints === false, 'and its Off');
+  $('pz-h0').click(); ok(s.hints === true && stored().hints === true, 'the pause card\'s Hints switched on saves');
+  $('pz-h0').click(); ok(s.hints === false && stored().hints === false, 'and off');
   D.setTwo(true); D.resetSeats(); $('jt1').click(); ok(s.twoHints.join() === 'true,false' && stored().twoHints.join() === 'true,false', 'a join tick saves that half');
-  $('pz-h1').children[0].click(); ok(stored().twoHints.join() === 'true,true', 'Player 2\'s pause row saves his half'); D.setTwo(false);
+  $('pz-h1').click(); ok(stored().twoHints.join() === 'true,true', 'Player 2\'s switch on the pause card saves his half'); D.setTwo(false);
   const home = document.querySelectorAll('.seg[data-key]').find(g => g.dataset.key === 'hints');
   ok(!!home && home.children.length === 2, 'the home screen has a Hints row with On and Off');
   home.children[1].click(); ok(s.hints === false && stored().hints === false, 'the home row\'s Off stores false');
@@ -294,9 +294,9 @@ begin('cards');
   $('ht-pen').click(); ok(settings().hints === true && !$('m-pen').classList.contains('nohints'), 'and back on');
   $('p-tap').click(); M().headless = true; runUntil(() => M().phase === 'play', 400);
   M().headless = false; D.openPenaltyFor(0, 20, 35, 0); ok($('p-goal').disabled === true && $('p-goal-s').textContent === 'Out of Range', `out of range: ${$('p-goal-s').textContent}`); $('p-tap').click(); M().headless = true;
-  // the pause card's rows: one in one player, Player 1 and Player 2 in two player
-  D.pause(); ok(M().paused && $('pz-hl0').textContent === 'Hints' && $('pz-hrow1').hidden, 'one player paused: one Hints row'); D.resume();
-  fresh({ humans:[true, true], levels:[1, 1] }); D.pause(); ok($('pz-hl0').textContent === 'Player 1 Hints' && !$('pz-hrow1').hidden, 'two player paused: a row each'); D.resume(); D.setTwo(false);
+  // the pause card's switches: one in one player, Player 1's and Player 2's in two player
+  D.pause(); ok(M().paused && $('pz-hl0').textContent === 'Hints' && $('pz-h1').hidden, 'one player paused: one Hints'); D.resume();
+  fresh({ humans:[true, true], levels:[1, 1] }); D.pause(); ok($('pz-hl0').textContent === 'Player 1 Hints' && !$('pz-h1').hidden, 'two player paused: one each'); D.resume(); D.setTwo(false);
   // the markup: the home's fourth row, the pause rows, the penalty sublines, the two cards, How to Play's Back to Menu alone
   const home = html.slice(html.indexOf('id="s-home"'), html.indexOf('id="s-teams"'));
   const rows = [...home.matchAll(/<div class="set(?: set-[a-z]+)?"><span class="lbl">([^<]+)<\/span><div class="seg" data-key="([a-z]+)"[^>]*>/g)].map(m => m[1] + ':' + m[2]);
@@ -304,9 +304,9 @@ begin('cards');
   ok(/<div class="hs-panel hp-settings settings" id="hp-settings"[^>]*>[\s\S]*<div class="set set-half"><span class="lbl">Half Length<\/span><div class="seg" data-key="half"><button>2 Min<\/button><button>4 Min<\/button><button>6 Min<\/button><\/div><\/div>/.test(home) && !/id="b-more"|id="set-more"/.test(home) && T.debug.settings().half === 0, 'Half Length is in Settings under the others (it was behind More Settings), 2 Min the default');
   ok(T.debug.settings && JSON.parse(JSON.stringify(T.debug.settings())).half !== undefined, 'settings carry a half length');
   ok(/<div class="hc" id="hc0" hidden>/.test(html) && /<div class="hc s1" id="hc1" hidden>/.test(html) && /id="ht0"/.test(html) && /id="ht1"/.test(html), 'two cards, #hc0 and #hc1, each with its tick');
-  ok(/id="pz-h0"/.test(html) && /id="pz-h1"/.test(html) && /Player 2 Hints/.test(html), 'the pause card carries the Hints rows');
-  // Quit Match shares its row with Skip to Full Time since 25 Dec 2026 (src/skip-time.js), so the row stands where the button did
-  ok(/<div id="pz-hints">\s*<div class="set"><span class="lbl" id="pz-hl0">Hints<\/span>[\s\S]*?<div class="set" id="pz-hrow1" hidden>[\s\S]*?<\/div>\s*(?:<div class="set" id="pz-cam" hidden>[\s\S]*?<\/div><\/div>\s*)?<\/div>\s*(?:<p class="pz-cam-note" id="pz-cam-note" hidden>[^<]*<\/p>\s*)?<div class="row2" id="pz-leave">[^\n]*<button class="btn warn" id="pz-quit">/.test(html) && /#pz-hints\{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:14px 12px\}[^\n]*\n#pz-hints \.set\{display:contents\}\n#pz-hints \.set\[hidden\]\{display:none\}/.test(html), 'the two Hints rows share one grid (one label column), so both On | Off controls start on the same line');
+  ok(/id="pz-h0"/.test(html) && /id="pz-h1"/.test(html) && /Player 2 Hints/.test(html), 'the pause card carries both Hints');
+  // the pause card, top to bottom (the owner, 26 Dec 2026: "Tactics and skip should be above the sound toggles which should be smaller")
+  ok(/id="pz-resume">Resume<\/button>\s*<div class="row2" id="pz-leave"><button class="btn" id="pz-tac" type="button" hidden>Tactics<\/button><button class="btn" id="pz-skip" type="button">Skip to Full Time<\/button><\/div>\s*<div id="pz-audio"[^>]*>\s*<button class="btn pz-switch" id="pz-sound"[\s\S]*?<button class="btn pz-switch" id="pz-commentary"[\s\S]*?<button class="btn pz-switch" id="pz-h0"[\s\S]*?<button class="btn pz-switch" id="pz-h1"[^>]*hidden>[\s\S]*?<\/div>[\s\S]*?id="pz-cam" hidden>[\s\S]*?<button class="btn warn" id="pz-quit">Quit Match<\/button>/.test(html), 'the pause card: Resume, Tactics and Skip to Full Time, the switches in one row, the camera, Quit Match');
   ok(/\.hc\.s1\{[^}]*max-width:min\(340px,calc\(50% - 190px\)\)/.test(html) && /\.hc\.two\{max-width:min\(340px,calc\(50% - 140px\)\)\}/.test(html) && /\.hc\{[^}]*max-width:min\(340px,calc\(50% - 116px\)\)/.test(html) && /\.hc-row\{display:flex;flex-wrap:wrap;/.test(html) && !/\.hc-rule\{[^}]*white-space:nowrap/.test(html), 'in two player each card stops 12px short of the scorebug\'s seat tags (Player 1 from 12px in, Player 2 from 62px in, by the pause button), and a bound card wraps its rule and rows rather than spilling');
   fresh({ humans:[true, true], levels:[1, 1] }); D.stage('past', 1); T.update(STEP); sync(); ok($('hc0').classList.contains('two') && $('hc1').classList.contains('two'), 'the cards carry the two-player class in a two-player match'); runUntil(() => M().phase !== 'cut', 900);
   D.setTwo(false); fresh(); D.stage('past'); T.update(STEP); sync(); ok(!$('hc0').classList.contains('two'), 'and not in one player'); runUntil(() => M().phase !== 'cut', 900);

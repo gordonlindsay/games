@@ -450,11 +450,11 @@ const fresh = (nat, seed) => { H.end(); H.start({ nat, cat:'men', seed }); H.ann
   ok(!bad.length && seen.size === 12, `every shape and push lines up seven, none touching, each its own picture (${seen.size})${bad.length ? ': ' + [...new Set(bad)].join('; ') : ''}`);
 }
 
-// 7f. a push kept from the last match that is the wrong way for this one is said as the page opens; the right way, none, or on Play, nothing
+// 7f. a push kept from the last match that is the wrong way for this one is said as the page opens, whichever way in it is on; the right way or none, nothing
 {
   H.end(); let n = 0, right = 0; const other = { left:'right', right:'left' }, note = () => { H.sheetOpen(); const s = H.sheetState(); return (s.note && s.note.text) || ''; };
   for (let seed = 1; seed <= 12; seed++) { H.end(); H.start({ nat:'ENG', cat:'men', seed }); H.announce(); const hc = H.get(), t = H.tacTip(hc); if (!t) continue; n++; const says = /side is weak\. Push (left|right)\./;
-    const none = !says.test(note()); H.tacSet(hc, 'push', t.push); const good = !says.test(note()); H.tacSet(hc, 'push', other[t.push]); const m = note().match(says); H.sheetLayer('play'); const play = !says.test(note()); H.sheetLayer('watch'); if (none && good && m && m[1] === t.push && play) right++; }
+    const none = !says.test(note()); H.tacSet(hc, 'push', t.push); const good = !says.test(note()); H.tacSet(hc, 'push', other[t.push]); const m = note().match(says); H.sheetLayer('play'); const play = says.test(note()); H.sheetLayer('watch'); if (none && good && m && m[1] === t.push && play) right++; }
   ok(n >= 6 && right === n, `a push the wrong way for this match is said as the page opens, and only then (${right} of ${n})`); H.end();
 }
 
@@ -662,7 +662,7 @@ await (async () => {
       await page.evaluate(() => { const U = window.__tryline.coach, C = window.__tryline.club; for (let i = 0; i < 6 && !U.tacTip(C.jobOf()); i++) U.sim(); U.sheetOpen(); U.sheetView('formation'); }); let tip = '';
       for (const c of [['neutral', 'centre', 'pass'], ['attack', 'left', 'pass'], ['attack', 'flanks', 'kick'], ['defence', 'right', 'run']]) { tip = await page.evaluate(c => { ['shape', 'push', 'style'].forEach((k, i) => document.querySelector(`#hz-tac [data-tac="${k}"][data-v="${c[i]}"]`).click()); return document.querySelector('#hz-tac .tc-tip').textContent; }, c); await wait(260); await at('Formation, ' + c.join(' ')); }
       const does = await page.evaluate(() => document.querySelector('#hz-tac .tc-does').textContent); if (union === 'ENG' && does !== 'Fewer knock-ons, fewer line breaks.') bad.push(`nothing said of the choice made ("${does}")`);
-      { const w = await page.evaluate(async () => { const U = window.__tryline.coach, q = c => document.querySelector('#hz-tac ' + c).textContent; U.sheetLayer('play'); const p = [q('.tc-tip'), q('.tc-does')]; U.sheetLayer('watch'); return [...p, q('.tc-tip')]; }); if (union === 'ENG' && (w[0] !== 'For Watch and Instant.' || w[1] !== 'In Play, you call it on the pitch.' || !/side is weak/.test(w[2]))) bad.push('on Play it says ' + w.join(' / ')); await page.evaluate(() => window.__tryline.coach.sheetLayer('play')); await at('Formation, on Play'); await page.evaluate(() => window.__tryline.coach.sheetLayer('watch')); }
+      { const w = await page.evaluate(async () => { const U = window.__tryline.coach, q = c => document.querySelector('#hz-tac ' + c).textContent; U.sheetLayer('play'); const p = [q('.tc-tip'), q('.tc-does')]; U.sheetLayer('watch'); return [...p, q('.tc-tip')]; }); if (union === 'ENG' && (w[0] !== w[2] || w[1] !== 'Runners closer in. Fewer knock-ons.' || !/side is weak/.test(w[2]))) bad.push('on Play it says ' + w.join(' / ')); await page.evaluate(() => window.__tryline.coach.sheetLayer('play')); await at('Formation, on Play'); await page.evaluate(() => window.__tryline.coach.sheetLayer('watch')); }
       if (union === 'ENG' && !/^Their (left|right) side is weak\. Push (right|left)\.$/.test(tip)) bad.push(`no word from the assistant ("${tip}")`);
       ok(!bad.length && name === word, `${union} ${w}x${h}, ${who}: in every state on one screen, only the list scrolling, every word whole, every target 44px, one main button ("${name}")${bad.length ? ': ' + bad.slice(0, 5).join(' | ') : ''}`);
       ok(!o.errors.length, `${union} ${w}x${h}, ${who}: no page errors (${o.errors.join('; ')})`);

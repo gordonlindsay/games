@@ -1,7 +1,7 @@
 // Skip to Full Time (src/skip-time.js; the owner, 25 Dec 2026: "let's just skip the rest of the game, whatever the result is, and
 // continue"). Headless, seeded:
 //   1. where it is offered: Quick Match, a Championship, a cup, a career, a Head Coach Test and Kids; never Two Player, Skill Games, a
-//      tutorial card or a match that is over; and beside Quit only then
+//      tutorial card or a match that is over; under Resume, beside Tactics in a match you coach (26 Dec 2026)
 //   2. it asks once: the score now and that the result stands, a double tap only asks, and Quit and Skip never both armed
 //   3. from anywhere: open play, a ruck, each close-up (the four duels, a scrum, a lineout, a maul, a goal kick aimed, a goal kick watched,
 //      a drop goal), the penalty card and a try just scored, it always reaches full time, by the engine's own steps, in slices, nothing
@@ -9,7 +9,8 @@
 //   4. full time is recorded as a played match is: the Championship's round, the cup, the career's fixture, the Test
 //   5. nothing personal from the computer's play: records, medals, your career player's deeds and the Kids level, and what you had done kept
 //   6. in Chromium (TRYLINE_PLAYWRIGHT=1), at 844x390, 667x375 and 568x320 in five languages, by taps and the game's own loop: the pause card
-//      whole with nothing scrolling, before and after it is asked, Skip and Quit equal halves of 44px or more; your own try replayed with
+//      whole with nothing scrolling, before and after it is asked, Skip and Quit as wide as each other and 44px or more, Resume, Skip, the
+//      switches, the camera and Quit in that order; your own try replayed with
 //      its Skip button inside the screen, then the conversion; half time's reel, a double tap on Skip not pressing Second Half; then
 //      Skip to Full Time to the full-time screen. SHOTS=<dir> keeps the pictures
 // node tools/skip-time.mjs       (SEED=7 unless set; VERBOSE=1 lists every check)
@@ -32,9 +33,10 @@ const skip = () => { D.pause(); $('pz-skip').click(); later(); $('pz-skip').clic
 /* 1. where */
 {
   begin(1); D.pause();
-  ok(K.on() && !$('pz-skip').hidden && !$('pz-leave').classList.contains('one'), 'Quick Match offers it on the pause card, beside Quit');
+  ok(K.on() && !$('pz-skip').hidden && $('pz-tac').hidden && !$('pz-leave').hidden && $('pz-leave').classList.contains('one'), 'Quick Match offers it on the pause card, a row to itself');
   M().tut = { id:'past', seat:0, step:0 }; K.offer(); ok(!K.on() && $('pz-skip').hidden, 'not while a tutorial card is up'); M().tut = null; D.resume();
-  begin(2, { two:true }); D.pause(); ok(!K.on() && $('pz-skip').hidden && $('pz-leave').classList.contains('one') && !K.start(), 'never in Two Player: Quit has the row'); D.exitMatch();
+  begin(2, { two:true }); D.pause(); ok(!K.on() && $('pz-skip').hidden && $('pz-leave').hidden && !K.start(), 'never in Two Player: no row for it'); D.exitMatch();
+  { const U = T.coach; U.end(); U.start({ nat:'ENG', cat:'men', seed:5 }); U.announce(); U.playGo(); D.pause(); ok(K.on() && !$('pz-skip').hidden && !$('pz-tac').hidden && !$('pz-leave').hidden && !$('pz-leave').classList.contains('one'), 'a Test you play: Tactics and Skip to Full Time side by side'); D.resume(); D.exitMatch(); U.end(); D.goHome(); }
   T.practice.start('kick'); ok(!K.on() && !K.start(), 'never in Skill Games'); T.practice.leave();
   S.kids = true; S.diff = 0; begin(3); ok(M().kids && K.on(), 'Kids too'); D.exitMatch(); S.kids = false; S.diff = 1;
   D.goHome(); ok(!K.on(), 'nor over the menus');
@@ -133,13 +135,14 @@ await (async () => {
     ok(b.w >= 44 && b.h >= 44 && b.y >= 0 && b.b <= h && !b.cut, at + 'your try replayed at once, its Skip a real button on the screen');
     await page.tap('#md-replay-close'); await till(() => __tryline.M.cut?.kind === 'goal'); ok(true, at + 'then the conversion');
     await page.tap('#b-pause'); await wait(150);
-    // a controller: Right from Skip to Full Time is Quit Match beside it, never the camera row above, and the ring on a picked half (Hints On) is whole and in the night's ink, never chalk on chalk (26 Dec 2026)
+    // a controller: Down from Skip to Full Time is Sound, Right from it Commentary and Hints, Down from any of them the camera in use, then Quit Match; the ring whole on each switch
     const ring = await page.evaluate(() => {
       const T = __tryline, $ = id => document.getElementById(id), id = e => e && (e.id || e.textContent), at = e => { T.home.ring(e); const c = getComputedStyle(e); return [parseFloat(c.outlineOffset) <= -3, c.outlineColor !== c.backgroundColor]; };
-      T.home.ring($('pz-skip')); const right = id(T.navMove(0, 1, 0)), left = id(T.navMove(0, -1, 0));
-      const on = [...document.querySelectorAll('#pz-h0 button')].filter(b => b.offsetHeight), out = { right, left, on:on.map(at) }; T.home.ring(null); return out;
+      T.home.ring($('pz-skip')); const way = [[0, 1], [1, 0], [1, 0], [0, 1], [0, 1], [0, -1], [0, -1], [0, -1], [0, -1]].map(([x, y]) => { const e = T.navMove(0, x, y); return e && e.closest('#pz-cam') ? 'camera ' + e.getAttribute('aria-pressed') : id(e); });
+      const on = ['pz-sound', 'pz-commentary', 'pz-h0'].map($), out = { way, on:on.map(at), rows:['pz-resume', 'pz-skip', 'pz-sound', 'pz-cam', 'pz-quit'].map(i => Math.round((i === 'pz-cam' ? $(i).querySelector('button') : $(i)).getBoundingClientRect().top)), small:parseFloat(getComputedStyle($('pz-sound')).fontSize) < parseFloat(getComputedStyle($('pz-skip')).fontSize) }; T.home.ring(null); return out;
     });
-    ok(ring.right === 'pz-quit' && ring.left === 'pz-skip' && ring.on.length === 2 && ring.on.flat().every(Boolean), at + 'a controller: Skip to Quit and back, and its ring shows on Hints On and Off (' + JSON.stringify(ring) + ')');
+    ok(ring.way.join() === 'pz-sound,pz-commentary,pz-h0,camera true,pz-quit,camera true,pz-sound,pz-skip,pz-resume' && ring.on.flat().every(Boolean), at + 'a controller goes down the pause card and back up, and its ring shows on each switch (' + JSON.stringify(ring.way) + ')');
+    ok(ring.rows.every((y, i) => !i || y > ring.rows[i - 1] + 30) && ring.small, at + `Resume, Skip, the smaller switches, the camera, Quit, in that order (${ring.rows})`);
     for (const asked of [false, true]) { if (asked) { await page.tap('#pz-skip'); await wait(100); } const s = await box('pz-skip'), q = await box('pz-quit'), over = await page.evaluate(() => { const m = document.getElementById('m-pause'); return m.scrollHeight - m.clientHeight; });
       await shot(asked ? 'asked' : 'pause'); ok(over <= 0 && Math.abs(s.w - q.w) < 1 && Math.abs(s.h - q.h) < 1 && s.h >= 43.9 && !s.cut && !q.cut && s.size >= 11, at + (asked ? 'asked' : 'the pause card') + `: Skip and Quit equal halves, nothing scrolls (${s.w.toFixed(0)}x${s.h.toFixed(0)}, ${over})`); }
     await page.tap('#pz-resume'); await score(1); await page.evaluate(() => { const m = __tryline.M; Object.assign(m, { phase:'play', set:null, cut:null }); __tryline.arcade.endHalf(); });

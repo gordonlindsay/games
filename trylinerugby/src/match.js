@@ -439,6 +439,7 @@ function catchBall(p, kind) {
   if (long) k += LONG.knock;                               // a floater is a little harder to take
   if (onFire(p.team)) k *= ARCADE.fire.hands;            // On Fire: surer hands
   if (M.kids && isHuman(p.team)) k *= KIDS.hands;         // Kids: your side hardly ever knocks on
+  if (M.tac) k *= tacHands(p.team, kind);                  // a coach's Run: your passes shorter, so surer (src/play-tactics.js)
   if (M.career) k *= careerLifeHands(p, kind, f);          // a career match: Team Spirit, on a pass to or from your player
   const r = rnd(), pk = traitHands(p, k);                  // one draw whatever the chance (tools/knock.mjs)
   if (globalThis.__knockSpy) globalThis.__knockSpy('catch', p, { kind, base, marked, long, k, pk, r });   // the tools sort every catch by its cause

@@ -23,10 +23,10 @@ const skipOn = () => !!(playing() && !practice && !M.two && !M.auto && !M.over &
 function skipLabel() {
   $('pz-skip').innerHTML = skipArmed ? esc(isDesk() ? T_('Press Again to Skip') : T_('Tap Again to Skip')) + '<small class="hsub">' + esc(T_('{0} Now. The Result Stands', M.score[0] + '\u00a0–\u00a0' + M.score[1])) + '</small>' : esc(T_('Skip to Full Time'));
 }
-function skipOffer() {                                     // the pause card has come up
-  const on = skipOn();
+function skipOffer() {                                     // the pause card has come up: Tactics (src/ui-coach-tactics.js) and Skip to Full Time, whichever there are, side by side under Resume
+  const on = skipOn(), tac = ptOn();
   skipArmed = false;
-  $('pz-skip').hidden = !on; $('pz-leave').classList.toggle('one', !on);
+  $('pz-skip').hidden = !on; $('pz-tac').hidden = !tac; $('pz-leave').hidden = !on && !tac; $('pz-leave').classList.toggle('one', !on || !tac);
   if (on) skipLabel();
 }
 function skipDisarm() { if (skipArmed) { skipArmed = false; skipLabel(); } }
