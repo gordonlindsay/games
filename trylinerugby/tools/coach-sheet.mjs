@@ -315,10 +315,11 @@ const fresh = (nat, seed) => { H.end(); H.start({ nat, cat:'men', seed }); H.ann
   // potential, the ones that differ kept; one alike, or none, and the five are shown as ever; past the growing years no potential is claimed
   { const cells = () => ($('hz-tray').innerHTML.match(/class="hz-st( at| pot| age)?"/g) || []).map(x => (/ pot/.test(x) ? 'P' : / age/.test(x) ? 'A' : / at/.test(x) ? 'R' : 's')).join('');
     const a = cm(cs().xi[4]), keep = JSON.stringify(j.pool);
-    const look = d => { for (const m of j.pool) { m.sk = [40, 40, 40, 40, 40].map((v, i) => (m !== a && i < d ? v - 1 : v)); m.age = m === a ? 31 : 21; m.pot = m === a ? 5 : 99; }   // everyone else alike, so whoever is the best fit is this one
+    const look = (d, by = 3) => { for (const m of j.pool) { m.sk = [40, 40, 40, 40, 40].map((v, i) => (m !== a && i < d ? v - by : v)); m.age = m === a ? 31 : 21; m.pot = m === a ? 5 : 99; }   // everyone else alike, so whoever is the best fit is this one
       H.sheetTap(a.id); H.sheetRow(ids()[0]); const c = cells(), t = $('hz-tray').innerHTML; H.sheetCancel(); H.sheetCancel(); return c + (/class="v"><span>31<\/span><span>21<\/span>/.test(t) ? ' ages' : '') + (/>–<\/span>/.test(t) ? ' none' : ''); };
-    const got = [0, 1, 2, 3, 4, 5].map(look); JSON.parse(keep).forEach((m, i) => Object.assign(j.pool[i], m));
-    ok(got.join() === 'RAP ages none,RsAP ages none,RssAP ages none,RsssAP ages none,Rsssss,Rsssss', `skills alike give way to age and potential, two or more of them; past the growing years no potential is claimed (none to all five differing: ${got.join(', ')})`); }
+    const got = [0, 1, 2, 3, 4, 5].map(d => look(d)), near = look(5, 1); JSON.parse(keep).forEach((m, i) => Object.assign(j.pool[i], m));
+    ok(got.join() === 'RAP ages none,RsAP ages none,RssAP ages none,RsssAP ages none,Rsssss,Rsssss', `skills alike give way to age and potential, two or more of them; past the growing years no potential is claimed (none to all five differing: ${got.join(', ')})`);
+    ok(near === got[0], `and so do skills a point apart that read the same: 39 and 40 are both 63 as shown (${near})`); }
   // a bench player shown: the seven shirts, the one they are best at first; a tap on a shirt, there or on the pitch, the two side by side; the
   // panel's button brings them on, and only that
   { H.sheetOpen(); const id = ids()[9], m = cm(id), was = canon(cs()); H.sheetTap(id); const L = rows('where'), sorted = L.length === 7 && L.every((r, i) => !i || H.rating(m, L[i - 1].n) >= H.rating(m, r.n)), off = cs().xi[5];

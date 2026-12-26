@@ -504,7 +504,7 @@ function playTest(real, kicker) {
   // b. the goal kicker by his Kicking today: a Spent fly-half below a fresh centre three points worse on his page
   const xi = H.firstSeven(H.poolNew(H.nations('men').find(t => t.id === 'WAL'), 4).men).map(m => ({ ...m, sk:m.sk.slice() }));
   xi[5].sk[3] = xi[4].sk[3] - 3; xi[4].fit = 2;
-  ok(H.pickKicker(xi) === xi[5] && H.kickers(xi)[0].m === xi[5] && H.kickers(xi)[0].v === Math.round(H.pts(H.manAbility(xi[5], 6, 'kicking'))), 'Pick For Me\'s kicker and the kickers\' order by Kicking as he kicks today: a Spent fly-half after a fresh centre');
+  ok(H.pickKicker(xi) === xi[5] && H.kickers(xi)[0].m === xi[5] && H.kickers(xi)[0].v === H.shown(H.pts(H.manAbility(xi[5], 6, 'kicking'))), 'Pick For Me\'s kicker and the kickers\' order by Kicking as he kicks today: a Spent fly-half after a fresh centre');
 
   // c. form in a played Test: the count against the seven's mean, so a tackle each is no reason to be in form, and played Tests move men
   // both ways (every starter in form after one Test, before)
@@ -628,6 +628,10 @@ function playTest(real, kicker) {
     }
     ok(n === 70000 && !bad.length, `a man's rating as five parts, every shirt for ten thousand random men: whole, none below nought, biggest first, adding up to his rating there (${n} of 70000)${bad.length ? ': ' + bad.join('; ') : ''}`);
     ok(own === 10000, `and at his own shirt to his Overall, as Squad Day shows it (${own} of 10000)`);
+    // a skill as shown (the owner, 26 Dec 2026: a player rated 43 read Pace 1 and Kicking 1): on the rating's own 40 to 99, so a player with one
+    // skill throughout is rated, at the shirt they play, what each of the five reads; every skill in order, none under 40; and his page says those numbers
+    const all = Array.from({ length:99 }, (_, i) => i + 1), flat = all.filter(v => [1, 2, 3, 4, 5, 6, 7].every(s => H.rating(man({ pos:s, sk:[v, v, v, v, v] }), s) === H.shown(v)));
+    ok(flat.length === 99 && H.shown(1) === 40 && H.shown(36) === 61 && H.shown(99) === 99 && all.every(v => v === 1 || H.shown(v) >= H.shown(v - 1)), `a skill reads as the rating it would make alone: 1 is 40, 36 is 61, 99 is 99 (${flat.length} of 99)`);
     // the design's worked examples (Head Coach v2 design, its appendix), from the game's own formula
     const fly = U.breakdown(man({ pos:5, sk:[70, 50, 75, 85, 65] })), wing = U.breakdown(man({ pos:7, sk:[88, 60, 62, 55, 70] }));
     ok(fly.map(x => x.k + ' ' + x.add).join() === 'kicking 43,handling 18,pace 11,stamina 9,power 4' && H.overall(man({ pos:5, sk:[70, 50, 75, 85, 65] })) === 85, 'the fly-half 70/50/75/85/65: 85, Kicking 43, Handling 18, Pace 11, Stamina 9, Power 4: ' + fly.map(x => x.k + ' ' + x.add).join(', '));
@@ -693,10 +697,14 @@ function playTest(real, kicker) {
     U.manOpen(has.id, { to:'view' }); ok(/<li class="hn-trait" [^>]*><span class="cr-trait"><b data-fit>Crunch<\/b>/.test($('hn-card').innerHTML), 'and lit on the sheet of the man whose card has it');
     // the words: what earns each special skill, by its own skill
     const centre = H.man(U.get(), s7.xi[5]); centre.sk[PW] = 70; centre.sk[KEYS.indexOf('handling')] = 97; U.manOpen(centre.id, { to:'view' });
-    ok($('hn-card').innerHTML.includes('Hand-Off: earned with Power 95.') && !/Hand-Off<\/b>/.test($('hn-card').innerHTML), 'a centre with Handling 97 and Power 70: "Hand-Off: earned with Power 95.", not lit');
+    ok($('hn-card').innerHTML.includes('Hand-Off: earned with Power 97.') && !/Hand-Off<\/b>/.test($('hn-card').innerHTML), 'a centre with Handling 97 and Power 70: "Hand-Off: earned with Power 97." (95 as shown), not lit');
     p1.sk[PW] = 60; p1.sk[KEYS.indexOf('stamina')] = 60; U.manOpen(p1.id, { to:'view' });
-    ok($('hn-card').innerHTML.includes('Crunch: earned with Power 95.') && $('hn-card').innerHTML.includes('Engine: earned with Stamina 95.'), 'a loosehead: "Crunch: earned with Power 95." and "Engine: earned with Stamina 95."');
-    U.keyOpen($('hn-key')); ok($('hk-keylist').innerHTML.includes('Earned with 95 in the skill it needs, in a shirt that has it.') && !/needs most/.test($('hk-keylist').innerHTML), 'the Key: a special skill is "Earned with 95 in the skill it needs, in a shirt that has it."'); U.keyClose();
+    ok($('hn-card').innerHTML.includes('Crunch: earned with Power 97.') && $('hn-card').innerHTML.includes('Engine: earned with Stamina 97.'), 'a loosehead: "Crunch: earned with Power 97." and "Engine: earned with Stamina 97."');
+    { const m = p1, sk = m.sk.slice(), dl = m.dl, dc = m.dc; m.sk = [1, 36, 1, 1, 60]; m.dl = [0, 10, 0, 0, -5]; m.dc = [0, 4, 0, 0, 0]; U.manOpen(m.id, { to:'view' });
+      const html = $('hn-card').innerHTML, v = [...html.matchAll(/class="hn-v">(\d+)</g)].map(x => +x[1]), d = [...html.matchAll(/class="hn-dl">(.*?)<\/span><b>/g)].map(x => (x[1].match(/aria-label="([^"]+)"/) || [, ''])[1]).filter(Boolean);
+      ok(v.slice().sort((a, b) => a - b).join() === '40,40,40,61,76' && d.sort().join() === 'Down 3,Up 6' && /From Your Coaching: \+2\u00a0Power/.test(html), `his page: the five as shown, and last year's changes on the same scale (${v.join(' ')}; ${d.join(', ')}; ${(html.match(/From Your Coaching: [^<]+/) || [''])[0]})`);
+      m.sk = sk; m.dl = dl; m.dc = dc; }
+    U.keyOpen($('hn-key')); ok($('hk-keylist').innerHTML.includes('Earned with 97 in the skill it needs, in a shirt that has it.') && !/needs most/.test($('hk-keylist').innerHTML), 'the Key: a special skill is "Earned with 97 in the skill it needs, in a shirt that has it."'); U.keyClose();
     // a retired man: "None." when he had none, nothing about skills when an older save never kept them
     const j = JSON.parse(JSON.stringify(U.get())); j.stage = 'close'; j.report = { year:1, retired:[{ s:'Ashdown', age:34, caps:40, pos:2, sk:[60, 60, 60, 60, 60] }, { s:'Corbett', age:33, caps:20, pos:5 }], academy:[] }; U.set(H.clean(j));
     U.manOpen(0, { to:'close', ret:0 }); const r0 = $('hn-card').innerHTML; U.manOpen(0, { to:'close', ret:1 }); const r1 = $('hn-card').innerHTML;
