@@ -267,7 +267,7 @@ function renderCup() {
   $('cup-title').classList.toggle('gold', won);
   $('cup-line').textContent = cupLine(c);
   $('cup-line').classList.toggle('payoff', won);
-  $('cup-next').innerHTML = fx ? cupFixtureHtml(c, fx, 'cup') : cupWinHtml(c, 'cup', T_('New Championship'));
+  $('cup-next').innerHTML = fx ? cupFixtureHtml(c, fx, 'cup') : cupWinHtml(c, 'cup', T_('New Competition'));
   if (fx) $('cup-play').addEventListener('click', cupPlay);
   else $('cup-new').addEventListener('click', () => { cupRetain(cup); cup = null; save(); homeShow('champ'); });   // the competitions are on the home
   $('cup-last').innerHTML = cupLastHtml(c);

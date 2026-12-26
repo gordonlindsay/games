@@ -817,7 +817,6 @@ LANG_WORDS.fr = {
   "Pick Your County":"Choisir ton comté",
   "Continue Championship":"Continuer le championnat",
   "Final Result":"Résultat final",
-  "New Championship":"Nouveau championnat",
   "Press Again to Start New":"Appuie encore pour recommencer",
   "Tap Again to Start New":"Appuie encore pour recommencer",
   "Overall {0}":"Note générale {0}",
@@ -3871,7 +3870,6 @@ LANG_WORDS.es = {
   "Pick Your County":"Elegir condado",
   "Continue Championship":"Continuar campeonato",
   "Final Result":"Resultado final",
-  "New Championship":"Nuevo campeonato",
   "Press Again to Start New":"Otra vez para empezar de cero",
   "Tap Again to Start New":"Tocar otra vez para empezar de cero",
   "Overall {0}":"Valoración general {0}",
@@ -6925,7 +6923,6 @@ LANG_WORDS.it = {
   "Pick Your County":"Scegli la contea",
   "Continue Championship":"Continua il campionato",
   "Final Result":"Risultato finale",
-  "New Championship":"Nuovo campionato",
   "Press Again to Start New":"Premi ancora per ricominciare",
   "Tap Again to Start New":"Tocca ancora per ricominciare",
   "Overall {0}":"Valore {0}",
@@ -9979,7 +9976,6 @@ LANG_WORDS.ja = {
   "Pick Your County":"カウンティを選ぶ",
   "Continue Championship":"選手権をつづける",
   "Final Result":"最終結果",
-  "New Championship":"新しい選手権",
   "Press Again to Start New":"もう一度押すと新しく開始",
   "Tap Again to Start New":"もう一度タップで新しく開始",
   "Overall {0}":"総合{0}",
@@ -39740,7 +39736,12 @@ function hintOpenPick(s, t, la, lb) {                       // which open-play c
 function hintOpenStep(s, t, la, lb) {
   const H = HO[s]; if (!H) return;
   if (!(M.phase === 'play' && !M.cut && !M.tut && hintsOn(s)) || practice) { H.cur = null; return; }   // a drill names its own controls in the cue at the top, where an open-play card would sit on it
-  if (H.cur) { if (M.dclock < H.until) return; H.cur = null; }
+  if (H.cur) {
+    const lost = H.cur !== 'sprint' && M.ball.state === 'held' && M.ball.carrier.team !== t;   // a carrier's move, and the other side has the ball now: never a Goose Step card beside Stop Them
+    if (!lost && M.dclock < H.until) return;
+    H.cur = null;
+    if (lost) return;
+  }
   if (M.dclock < H.last + OPEN_GAP || careerCaption()) return;   // and so does the card
   const id = hintOpenPick(s, t, la, lb);
   if (!id) return;
@@ -41128,7 +41129,7 @@ function champHome() {
   } else { $('b-champ').textContent = T_('Continue Championship'); note.hidden = true; }
   storeMark($('b-champ'), 'champ');
   $('b-gcont').hidden = !saved; $('b-gcont').textContent = $('b-champ').textContent; storeMark($('b-gcont'), 'champ'); $('hp-match').classList.toggle('go', saved);   // Play's step: the same Continue on top
-  $('hc-fresh').textContent = T_('New Championship'); freshArmed = false;
+  $('hc-fresh').textContent = T_('New Competition'); freshArmed = false;
   if (homeTier == null) homeTier = poolTier(myPool() || 'sur');
   for (const b of $('hc-tier').querySelectorAll('[data-tier]')) b.setAttribute('aria-pressed', String(+b.dataset.tier === homeTier));
   const comps = champComps(homeTier), key = comps.map(c => c.join(':')).join() + (storeLive() && !storeHas('champ') ? ':locked' : '');
@@ -42800,7 +42801,7 @@ function renderHub() {
   } else {
     if (typeof cupEuroHub === 'function' && cupEuroHub(c, rows)) { /* won a European league: Play European Cup or Not Now (src/ui-cups.js) */ }
     else {
-      $('hub-next').innerHTML = `<button class="btn primary" id="hub-new">${T_('New Championship')}</button>`;
+      $('hub-next').innerHTML = `<button class="btn primary" id="hub-new">${T_('New Competition')}</button>`;
       $('hub-new').addEventListener('click', () => { archiveChampionship(champ); champ = null; save(); homeShow('champ'); });   // the competitions are on the home
     }
     $('hub-hon').innerHTML = honours(c, rows).map(([t, i, gold]) => `<div class="hon${gold ? ' gold' : ''}"><span class="eyebrow">${T_(t)}</span><b>${esc(sideName(T[i]))}</b></div>`).join('');
@@ -43095,7 +43096,7 @@ function renderCup() {
   $('cup-title').classList.toggle('gold', won);
   $('cup-line').textContent = cupLine(c);
   $('cup-line').classList.toggle('payoff', won);
-  $('cup-next').innerHTML = fx ? cupFixtureHtml(c, fx, 'cup') : cupWinHtml(c, 'cup', T_('New Championship'));
+  $('cup-next').innerHTML = fx ? cupFixtureHtml(c, fx, 'cup') : cupWinHtml(c, 'cup', T_('New Competition'));
   if (fx) $('cup-play').addEventListener('click', cupPlay);
   else $('cup-new').addEventListener('click', () => { cupRetain(cup); cup = null; save(); homeShow('champ'); });   // the competitions are on the home
   $('cup-last').innerHTML = cupLastHtml(c);

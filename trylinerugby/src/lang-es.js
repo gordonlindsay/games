@@ -592,7 +592,6 @@ LANG_WORDS.es = {
   "Pick Your County":"Elegir condado",
   "Continue Championship":"Continuar campeonato",
   "Final Result":"Resultado final",
-  "New Championship":"Nuevo campeonato",
   "Press Again to Start New":"Otra vez para empezar de cero",
   "Tap Again to Start New":"Tocar otra vez para empezar de cero",
   "Overall {0}":"Valoración general {0}",

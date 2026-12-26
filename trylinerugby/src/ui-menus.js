@@ -828,7 +828,7 @@ function champHome() {
   } else { $('b-champ').textContent = T_('Continue Championship'); note.hidden = true; }
   storeMark($('b-champ'), 'champ');
   $('b-gcont').hidden = !saved; $('b-gcont').textContent = $('b-champ').textContent; storeMark($('b-gcont'), 'champ'); $('hp-match').classList.toggle('go', saved);   // Play's step: the same Continue on top
-  $('hc-fresh').textContent = T_('New Championship'); freshArmed = false;
+  $('hc-fresh').textContent = T_('New Competition'); freshArmed = false;
   if (homeTier == null) homeTier = poolTier(myPool() || 'sur');
   for (const b of $('hc-tier').querySelectorAll('[data-tier]')) b.setAttribute('aria-pressed', String(+b.dataset.tier === homeTier));
   const comps = champComps(homeTier), key = comps.map(c => c.join(':')).join() + (storeLive() && !storeHas('champ') ? ':locked' : '');
@@ -2500,7 +2500,7 @@ function renderHub() {
   } else {
     if (typeof cupEuroHub === 'function' && cupEuroHub(c, rows)) { /* won a European league: Play European Cup or Not Now (src/ui-cups.js) */ }
     else {
-      $('hub-next').innerHTML = `<button class="btn primary" id="hub-new">${T_('New Championship')}</button>`;
+      $('hub-next').innerHTML = `<button class="btn primary" id="hub-new">${T_('New Competition')}</button>`;
       $('hub-new').addEventListener('click', () => { archiveChampionship(champ); champ = null; save(); homeShow('champ'); });   // the competitions are on the home
     }
     $('hub-hon').innerHTML = honours(c, rows).map(([t, i, gold]) => `<div class="hon${gold ? ' gold' : ''}"><span class="eyebrow">${T_(t)}</span><b>${esc(sideName(T[i]))}</b></div>`).join('');

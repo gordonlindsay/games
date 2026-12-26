@@ -592,7 +592,6 @@ LANG_WORDS.it = {
   "Pick Your County":"Scegli la contea",
   "Continue Championship":"Continua il campionato",
   "Final Result":"Risultato finale",
-  "New Championship":"Nuovo campionato",
   "Press Again to Start New":"Premi ancora per ricominciare",
   "Tap Again to Start New":"Tocca ancora per ricominciare",
   "Overall {0}":"Valore {0}",

@@ -592,7 +592,6 @@ LANG_WORDS.fr = {
   "Pick Your County":"Choisir ton comté",
   "Continue Championship":"Continuer le championnat",
   "Final Result":"Résultat final",
-  "New Championship":"Nouveau championnat",
   "Press Again to Start New":"Appuie encore pour recommencer",
   "Tap Again to Start New":"Appuie encore pour recommencer",
   "Overall {0}":"Note générale {0}",

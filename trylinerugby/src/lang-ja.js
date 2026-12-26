@@ -592,7 +592,6 @@ LANG_WORDS.ja = {
   "Pick Your County":"カウンティを選ぶ",
   "Continue Championship":"選手権をつづける",
   "Final Result":"最終結果",
-  "New Championship":"新しい選手権",
   "Press Again to Start New":"もう一度押すと新しく開始",
   "Tap Again to Start New":"もう一度タップで新しく開始",
   "Overall {0}":"総合{0}",
