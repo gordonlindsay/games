@@ -3375,6 +3375,13 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
   .cc-nat .jersey{width:22px;height:22px}
   .cc-nat .tname{font-size:12px}
 }
+@media (orientation:landscape) and (max-height:340px) and (max-width:600px){   /* 568x320: Take Both Jobs on two lines, not three, in Spanish and Italian, over what Not Yet does; and both jobs' next games on two lines each (a long club's name, in French), with the page still */
+  #cc-take{font-size:22px;padding-inline:8px}
+  #s-club.cb-both .cr-card{padding:6px 8px}
+  .cb-job{padding-block:3px}
+  .cb-jt{gap:1px}
+  .cb-jn{line-height:1.1}
+}
 /* ===== Club 4 (src/club-money.js, src/ui-club.js): the club's money ===== */
 /* What the club runs, a tile each under the target and the mood (or under the club's card with both jobs, or across the close season): its word over
    how it stands, and the arrow on the right. Five of them leave the last a row to itself. */

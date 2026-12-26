@@ -214,11 +214,14 @@ const chains = [['ENG'], ['FRA'], ['ESP'], ['ITA'], ['JPN'], ['ARG'], ['RSA']].m
 }
 
 // 10. ten seasons of building and hiring: a careful coach, who keeps 3 W back, and one who heeds only the warning and spends to nothing (24 Dec 2026:
-// with five steps, so cheaper ones, the second ended 5 to 6% of seasons in the red over 100 clubs, the first 3%, with as much built)
-for (const [who, keep, most, all] of [['careful', 3, 0.05], ['spends to nothing', 0, 0.09], ['builds and hires all season', 3, 0.06, true]]) {
+// with five steps, so cheaper ones, the second ended 5 to 6% of seasons in the red over 100 clubs, the first 3%, with as much built). The careful one
+// over three times the clubs (26 Dec 2026): he ends 3.2 to 3.4% in the red (1,200 clubs, the version before Pick For Me changed and the one after), and
+// over 50 that is only good to 0.9% either way, so his 5% failed a sound game one time in twenty or so. Over 150 it is good to 0.5%: one in several hundred, and
+// twice as many in the red is still always caught
+for (const [who, keep, most, all, clubs = 50] of [['careful', 3, 0.05, false, 150], ['spends to nothing', 0, 0.09], ['builds and hires all season', 3, 0.06, true]]) {
   const works = j => { let below = 0, spent = 0, warned = 0; for (const k of C.full(j) ? ['cap', 'train', 'pitch', 'med'] : ['train', 'pitch', 'med']) { const p = C.buildPrice(j, k); if (C.buildWhy(j, k)) continue; if (C.worksRed(j, k)) { warned++; continue; } if (p > 0.6*j.funds || j.funds - p < keep*C.unit(j)) continue; spent += p; C.build(k); if (j.funds < 0) below++; }
     for (const k of ['md', 'sc']) if (j.funds > 8*C.unit(j) && !C.worksRed(j, k)) C.staffMove(k, 1); return { below, spent, warned }; };
-  let reds = 0, played = 0, sacks = 0, spent = 0, below = 0, warned = 0; const N = process.env.QUICK ? 12 : 50;
+  let reds = 0, played = 0, sacks = 0, spent = 0, below = 0, warned = 0; const N = process.env.QUICK ? 12 : clubs;
   for (let s = 1; s <= N; s++) { const j = fresh(600 + s); for (let y = 0; y < 10; y++) { if (all) for (let g = 0; j.stage === 'tests'; g++) { if (g % 3 === 2) { const r = works(j); spent += r.spent; below += r.below; warned += r.warned; } H.sim(); } else season(j); const o = C.outcome(j); played++; if (o.red) reds++; C.advance(); if (j.stage === 'sacked') { sacks++; C.take(j.offers[0]); continue; }
     { const r = works(j); spent += r.spent; below += r.below; warned += r.warned; } C.newSeason(); } }
   console.log(`Club works: a coach who ${who === 'careful' ? 'keeps 3 W back' : who}: ${sacks} sacks in ${N} clubs of ten seasons, in the red ${reds} of ${played} seasons, ${Math.round(spent/N)} Ovals built a club, ${warned} warned off`);

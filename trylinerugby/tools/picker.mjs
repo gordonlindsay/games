@@ -187,6 +187,10 @@ const W = home => WORLD.filter(l => l.home === home).flatMap(l => [...new Set(l.
   swipe(0, 30, 28); ok(view(0).group.key === 'sur' && view(0).i === 0, 'a short or slanting drag: nothing');
   swipe(1, -60, 0); P.click({ target:el(1, 'pick') });
   ok(!P.state().sides[1].set, 'the click a swipe ends with sets nothing');
+  // a tap straight after a swipe is a new press, so it is its own (26 Dec 2026: within 400ms of the swipe it was taken for the swipe's click, and lost)
+  { fresh(); D.setTwo(true); D.openTeams('two'); const t = el(0, 'pick'), press = { pointerId:9, target:t, clientX:300, clientY:200 };
+    swipe(0, -60, 0); P.click({ target:t, detail:1 }); const own = P.state().sides[0].set; $('t-sides').fire('pointerdown', press); $('t-sides').fire('pointerup', press); P.click({ target:t, detail:1 });
+    ok(!own && view(0).i === 1 && P.state().sides[0].set, `a swipe, then a tap at once: the swipe's own click sets nothing, the tap sets the team it brought (${[own, view(0).i, P.state().sides[0].set].join(' ')})`); D.setTwo(false); fresh(); D.openTeams('quick'); }
   // a swipe from a card's chevron is the card's (its edge); one from Previous or Next under the card is not, a tap's and a long press's alone
   fresh(); D.openTeams('quick');
   const swipeOn = (s, act, dx, dy) => { const t = el(s, act); $('t-sides').fire('pointerdown', { pointerId:8, target:t, clientX:300, clientY:200 }); $('t-sides').fire('pointermove', { pointerId:8, target:t, clientX:300 + dx, clientY:200 + dy }); $('t-sides').fire('pointerup', { pointerId:8, target:t }); };
@@ -1650,9 +1654,20 @@ async function browserChecks() {
           await page.waitForTimeout(450);
           k = await page.evaluate(() => ({ i:window.__tryline.picker.view(0).i, set:window.__tryline.picker.state().sides[0].set }));
           await page.evaluate(() => window.__tryline.careerLife.settle());   // the screen a while up, as for a person: it holds a tap till 350ms after it is drawn (tapMark, src/career-life.js), and on a machine 400ms late with its frames the wait above was not enough (26 Dec 2026)
-          await page.tap('#t-side0 .pk-stats');
-          const k3 = await page.evaluate(() => { const T = window.__tryline, set = T.picker.state().sides[0].set; T.debug.setTwo(false); return set; });
+          await tapSure(page, '#t-side0 .pk-stats');         // not page.tap: read straight after it, the click had not come yet (or, on a busy machine, never came: tapSure, above)
+          const setNow = () => page.evaluate(() => ({ i:window.__tryline.picker.view(0).i, set:window.__tryline.picker.state().sides[0].set })), k3 = (await setNow()).set;
           ok(k.i === 1 && !k.set && k3, `${at}: a swipe from the bars changes the team, and a tap on them sets it, as anywhere on the card (${json(k)} ${k3})`);
+          // the tap at once, with no wait: its own press, never the swipe's click; and a mouse's drag held a while, then let go: still the drag's click, so nothing is set
+          const again = () => page.evaluate(() => { const T = window.__tryline; T.debug.settings().pick = [null, null]; T.debug.openJoin(); T.debug.openTeams('two'); T.careerLife.settle(); });
+          await again();
+          await cdp.send('Input.dispatchTouchEvent', { type:'touchStart', touchPoints:[bars] });
+          for (let st = 1; st <= 4; st++) await cdp.send('Input.dispatchTouchEvent', { type:'touchMove', touchPoints:[{ x:bars.x - 60*st/4, y:bars.y + 3 }] });
+          await cdp.send('Input.dispatchTouchEvent', { type:'touchEnd', touchPoints:[] });
+          await tapSure(page, '#t-side0 .pk-stats'); const k4 = await setNow();
+          await again();
+          await page.mouse.move(bars.x, bars.y); await page.mouse.down(); await page.mouse.move(bars.x - 60, bars.y + 2, { steps:4 }); await page.waitForTimeout(500); await page.mouse.up(); await page.waitForTimeout(50); const k5 = await setNow();
+          await page.evaluate(() => window.__tryline.debug.setTwo(false));
+          ok(k4.i === 1 && k4.set && k5.i === 1 && !k5.set, `${at}: a tap straight after a swipe sets the team it brought, and a mouse's drag held half a second, then let go, sets none (${json(k4)} ${json(k5)})`);
           // the keyboard's focus is never dropped by a button switched off under it (Next on a group of one)
           await page.evaluate(() => { const T = window.__tryline, P = T.picker; T.debug.settings().pick = [null, null]; T.debug.openTeams('my'); P.group(0, P.view(0).ladder.findIndex(g => g.key === 'nat.ire') - P.view(0).gi + 1); });   // My Team's one side: build 11's Quick Match has no Next
           await page.focus('#t-side0 [data-act="next"]'); await page.keyboard.press('ArrowUp');
