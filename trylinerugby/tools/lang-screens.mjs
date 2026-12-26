@@ -673,7 +673,7 @@ function pageScenes(T, H) {
         HC.sheetTap(b); await cap('sheet-compare', 'hz-panel'); HC.sheetCancel(); HC.sheetCancel(); HC.sheetLead('k'); await cap('sheet-kicker', 's-coach-sheet'); HC.sheetCancel();
         click('hz-auto'); await cap('sheet-auto', 'hz-note'); }
       click('hz-sim'); click('hz-kick'); await cap('result', 's-coach-result'); click('hr-go'); click('hk-table'); await cap('table', 's-coach-table');
-      HC.squadOpen('view'); click(all('#hq-cols [data-id]')[0]); await cap('man', 's-coach-player');
+      HC.squadOpen('view'); await cap('squad', 's-coach-squad'); click(all('#hq-cols [data-id]')[0]); await cap('squad-man', ['s-coach-squad', 'hq-side']); click('hq-full'); await cap('man', 's-coach-player');
       // the carried seven (the review of 22 Dec 2026): a seven of your own from the last Test and a knock covered, said on the pitch; a Tired player on their card
       { const j = HC.get(), k0 = HC.HC.knock; HC.HC.knock = 0; HC.swapMen(HC.bench(j)[0].id, HC.sheet(j).xi[3]); HC.sim(); HC.HC.knock = k0;
         if (HC.ahead(j)) { HC.man(j, HC.sheet(j).xi[1]).knock = true; HC.carry(j); const t = HC.man(j, HC.sheet(j).xi[0]), f0 = t.fit; t.fit = 1; HC.sheetOpen(); await cap('sheet-carried', 'hz-note'); await cap('sheet-carried-bench', 'hz-bench'); t.fit = f0; HC.hub(); } }
@@ -894,7 +894,7 @@ function pageScenes(T, H) {
       let seed = 5; for (; seed < 60; seed++) {          // a match with a try late in the first half, so one is still to come to flash (a fixed seed lost its try when the match model changed)
         HC.end(); HC.start({ nat:'ENG', cat:'men', seed }); HC.announce(); HC.watchGo(); const late = HC.watchState().m.events.some(e => e.k === 'try' && e.t > 0.38 && e.t < 0.48); HC.watchFinishTap(); if (late) break;
       }
-      HC.end(); HC.start({ nat:'ENG', cat:'men', seed }); HC.announce(); HC.sheetOpen(); await cap('sheet', ['s-coach-sheet', 'hz-kick']); click('hz-v-formation'); await cap('sheet-formation', ['hz-form', 'hz-tac']); for (const [k, v] of [['shape', 'attack'], ['push', 'flanks'], ['style', 'kick']]) all(`#hz-tac [data-tac="${k}"][data-v="${v}"]`)[0].click(); await cap('sheet-tactics', 'hz-tac'); click('hz-v-players');
+      HC.end(); HC.start({ nat:'ENG', cat:'men', seed }); HC.announce(); HC.sheetOpen(); await cap('sheet', ['s-coach-sheet', 'hz-kick']); click('hz-v-formation'); await cap('sheet-formation', ['hz-form', 'hz-tac']); for (const [k, v] of [['shape', 'attack'], ['push', 'flanks'], ['style', 'kick']]) all(`#hz-tac [data-tac="${k}"][data-v="${v}"]`)[0].click(); await cap('sheet-tactics', 'hz-tac'); click('hz-v-scout'); await cap('sheet-scout', ['hz-scout', 'hz-plan']); click('hz-v-players');
       click('hz-watch'); click('hz-kick'); for (let i = 0; i < 40; i++) HC.watchFrame(0.5); await cap('watching', ['s-coach-watch', 'hw-tac']);
       { const W = HC.watchState(), all3 = [...Object.values(HC.LIVE).flat().map(p => T.lang.T(p, 'New Zealand No. 5')), ...Object.values(HC.HINTS).flatMap(x => Object.values(x)).flat().map(p => T.lang.T(p, 'Moengangongo'))]; W.said = all3.reduce((a, b) => (b.length > a.length ? b : a)); $('hw-tick').textContent = W.said; await cap('live-longest', ['s-coach-watch', 'hw-tick']); }
       for (let i = 0; i < 4000 && !(HC.watchState().flash > 0); i++) HC.watchFrame(0.1); HC.watchState().flash = 1e6; $('hw-flash').style.animation = 'none'; $('hw-side').style.visibility = 'hidden'; await cap('try-flash', ['s-coach-watch', 'hw-flash']); $('hw-side').style.visibility = ''; HC.watchState().flash = 0.01; HC.watchFrame(0.1);
@@ -923,6 +923,9 @@ function pageScenes(T, H) {
       for (let g = 0; g < 3; g++) HC.sim();
       CL.hubOpen(); await cap('hub', 's-club');
       click('cb-money'); await cap('money', 's-club-money'); click('cm-back');
+      // the squad, a player's panel in its states, and the scout's report (26 Dec 2026)
+      HC.squadOpen('view'); await cap('squad', 's-coach-squad'); for (const [m, n] of [[CL.job.pool.find(m => m.c === 1), 'ending'], [CL.job.pool.find(m => m.c > 1), 'under-contract']]) { HC.squadCard(m.id); await cap('squad-' + n, ['s-coach-squad', 'hq-side']); } CL.dealsAsk(); await cap('squad-release', ['s-coach-squad', 'hq-side']); CL.dealsKeep(); HC.squadShut();
+      HC.sheetOpen(); HC.sheetView('scout'); await cap('scout', ['hz-scout', 'hz-plan']); HC.sheetView('players'); CL.hubOpen();
       const deal = id => click(all('#dl-list .dl-row').find(b => +b.dataset.id === id));
       { const j = CL.job, last = j.pool.find(m => m.c === 1), long = j.pool.find(m => m.c > 1); click('cb-deals'); await cap('contracts', 's-club-deals'); deal(long.id); await cap('contract', 's-club-deals'); deal(last.id); await cap('last-year', 's-club-deals');
         click('dl-rel'); await cap('release', 's-club-deals'); CL.dealsKeep(); click(all('#dl-bar [data-view]')[1]); await cap('ending', 's-club-deals'); click(all('#dl-bar [data-view]')[0]);

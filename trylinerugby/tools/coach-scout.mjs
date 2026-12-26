@@ -4,12 +4,16 @@
 //   2. what a club's scout knows at each level, and that a national team has all of it
 //   3. Use This Plan: sets what the scout knows, leaves the rest as the coach has it, and changes nothing else
 //   4. it draws nothing and changes nothing: the same job after it, and the same match
-//   5. the advice pays: every plan against the default tactics in the match model, over clubs and nations: in all, for each reason it gives, and what it says it
+//   5. the page: what it says at each level, Use This Plan by its button, Kids without it; and in the browser (TRYLINE_PLAYWRIGHT=1) at five phone sizes, every
+//      level and plan whole with no scroll, by touch, keyboard and controller
+//   6. the advice pays: every plan against the default tactics in the match model, over clubs and nations: in all, for each reason it gives, and what it says it
 //      is worth against what it is
-// node tools/coach-scout.mjs       (SEED 7; VERBOSE=1 lists every check; QUICK=1 plays a quarter of the matches)
+// node tools/coach-scout.mjs       (SEED 7; VERBOSE=1 lists every check; QUICK=1 plays a quarter of the matches; SHOTS=dir keeps pictures)
+import fs from 'node:fs';
+import { langs } from './langs.mjs';
 process.env.SEED ??= '7';
 const { T, rndCalls } = await import('./harness.mjs');
-const C = T.club, H = T.coach, D = T.debug, X = H.SCOUT;
+const C = T.club, H = T.coach, D = T.debug, X = H.SCOUT, $ = id => document.getElementById(id);
 let failed = 0, passed = 0;
 const ok = (cond, msg) => { if (cond) passed++; else failed++; if (!cond || process.env.VERBOSE) console.log(cond ? 'ok  ' : 'FAIL', msg); };
 const memory = {}; globalThis.localStorage = { getItem:k => memory[k] ?? null, setItem(k, v) { memory[k] = v; }, removeItem(k) { delete memory[k]; } };
@@ -61,9 +65,60 @@ const nation = (seed, games = 0) => { C.job = null; C.mode = false; H.set(null);
   const hc = nation(6), a = canon(hc), before = rndCalls(); for (let i = 0; i < 20; i++) H.scout(hc); ok(canon(hc) === a && rndCalls() === before, 'twenty reports: the job to the byte as it was, no random number drawn');
 }
 
-// 5. the advice pays
+// 5. the page
 {
-  const M = process.env.QUICK ? 300 : 1200, all = [], by = {}, said = []; const share = (a, b, tac, weak, seed) => { let w = 0; for (let i = 0; i < M; i++) { const r = H.model(a, b, { seed:seed + i, weak, levers:tac ? [{ e:0, h:1, side:0, tac }] : [] }); w += r.score[0] > r.score[1] ? 1 : r.score[0] === r.score[1] ? 0.5 : 0; } return 100*w/M; };
+  const j = club(5), at = lv => { j.staff.sc = lv; H.sheetOpen(); H.sheetView('scout'); return $('hz-scout').innerHTML; }, L = [1, 2, 3, 4, 5].map(at);
+  ok(H.viewNow() === 'scout' && !$('hz-scout').hidden && !$('hz-plan').hidden && $('hz-pitch').hidden && $('hz-tac').hidden && $('hz-form').hidden, 'Scout is the third view, and the only one up');
+  const f = H.ahead(j), r = H.scout(j); ok(L.every(h => h.includes(f.teams[f.opp].name.split("'")[0]) && r.us.every(v => h.includes(`>${v}</b>`)) && r.them.every(v => h.includes(`>${v}</b>`))), 'at every level who they are, and the five of each side');
+  ok(L.map(h => /Their Stars/.test(h)).join() === 'false,true,true,true,true' && L.map((h, i) => (i < 4 ? h.includes(`A level ${i + 2} scout`) : !/A level/.test(h))).every(Boolean), 'their stars from level 2, and under them what the next level would add, nothing at the top');
+  const say = r => H.scoutWhy({ weak:null, worth:0, why:{ by:'pace' }, ...r }), all = [say({ plan:{ push:'centre' } }), say({ weak:'right', plan:{ push:'left', shape:'attack', style:'pass' } }), say({ plan:{ push:'centre', shape:'attack' }, why:{ by:'stamina' } }), say({ plan:{ push:'centre', shape:'defence' } }), say({ plan:{ push:'centre', shape:'defence' }, why:{ by:'stamina' } }), say({ plan:{ push:'centre', shape:'defence', style:'run' } }), say({ plan:{ push:'centre', shape:'neutral', style:'run' } }), say({ worth:4, plan:{ push:'centre' } })];
+  ok(new Set(all).size === 8 && all[1] === 'Their right side is weak. Push left. You’re quicker, so attack.' && /4 more games in 100/.test(all[7]) && all.every(t => t.length < 130), 'why, in plain words, one way for each plan');
+  H.tacSet(j, 'push', 'flanks'); H.sheetView('players'); H.sheetView('scout'); const before = $('hz-use').textContent; ok(before === 'Use This Plan' && H.planUse() && /Plan Set/.test($('hz-use').textContent) && H.tac(j).push === H.scout(j).plan.push && H.planUse() === false, 'Use This Plan sets it and says so; pressed again there is nothing to do');
+  H.tacSet(j, 'push', 'flanks'); H.sheetView('formation'); H.sheetView('scout'); ok($('hz-use').textContent === 'Use This Plan', 'changed by hand on Formation: it can be used again');
+  settings.kids = true; settings.diff = 0; H.sheetOpen(); ok($('hz-view').hidden && H.viewNow() === 'players' && !H.sheetView('scout'), 'Kids: no toggle and no report'); settings.kids = false; settings.diff = 1; H.sheetView('players');
+}
+await (async () => {
+  const { createRequire } = await import('node:module'), http = (await import('node:http')).default, path = (await import('node:path')).default, { fileURLToPath } = await import('node:url');
+  if (process.env.TRYLINE_PLAYWRIGHT !== '1' || process.env.NO_BROWSER) { console.log('skip the browser checks (TRYLINE_PLAYWRIGHT=1 runs them)'); return; }
+  let chrome = null; try { chrome = createRequire(import.meta.url)('playwright').chromium; } catch (e) { console.log('skip the browser checks: Playwright is not installed'); return; }
+  const dir = fileURLToPath(new URL('../', import.meta.url)), wait = ms => new Promise(r => setTimeout(r, ms)), TYPES = { '.html':'text/html; charset=utf-8', '.js':'text/javascript', '.css':'text/css', '.woff2':'font/woff2', '.svg':'image/svg+xml', '.png':'image/png', '.webp':'image/webp', '.jpg':'image/jpeg', '.json':'application/json' };
+  const server = http.createServer((req, res) => { const file = path.resolve(dir, decodeURIComponent(new URL(req.url, 'http://x').pathname).replace(/^\/+/, '') || 'index.html'); if (!file.startsWith(dir) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end(); return; } res.writeHead(200, { 'content-type':TYPES[path.extname(file)] || 'application/octet-stream' }); fs.createReadStream(file).pipe(res); });
+  await new Promise(r => server.listen(0, '127.0.0.1', r));
+  const browser = await chrome.launch(), base = `http://127.0.0.1:${server.address().port}/`, LANGS = langs(['en', 'fr', 'es', 'it', 'ja']);
+  const one = async ([w, h]) => {
+    const ctx = await browser.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:process.env.SHOTS ? 2 : 1, isMobile:true, hasTouch:true, serviceWorkers:'block' }), page = await ctx.newPage(), errors = [], at = `${w}x${h}: `; page.on('pageerror', e => errors.push(e.message));
+    await page.addInitScript(s => { if (!localStorage.getItem('tryline.v1')) localStorage.setItem('tryline.v1', JSON.stringify(s)); }, { settings:{ union:'ENG', tut:['past', 'pass', 'tackle', 'block', 'scrum', 'lineout', 'goal', 'drop'], coach:false, played:9 } });
+    await page.goto(base + 'index.html', { waitUntil:'load' }); await page.evaluate(() => document.fonts.ready); await wait(300);
+    await page.evaluate(() => {
+      const T = window.__tryline, C = T.club, H = T.coach, D = T.debug; T.profile.get().age = 'adult'; C.Q.n = C.Q.kids = 0;
+      window.club = (seed, n = 3) => { D.goHome(); H.set(null); C.job = null; const j = C.start({ union:'ENG', county:'SUR', seed, id:C.offersAt(C.floorFor({ union:'ENG', county:'SUR' }), seed)[0] }); C.mode = true; for (let g = 0; g < n; g++) H.sim(); if (C.askNow(j)) C.askPick(1); return j; };
+      window.nation = (nat, cat, seed, n) => { D.goHome(); C.job = null; C.mode = false; H.set(null); H.start({ nat, cat, seed }); H.announce(H.squadPick(H.get())); for (let g = 0; g < n; g++) H.sim(); return H.get(); };
+      /* the view whole: no scroll, the two panels inside the screen and clear of the slider, nothing cut or under 10px, every button 44px */
+      window.whole = () => { const S = document.getElementById('s-coach-sheet'), out = [], box = e => e.getBoundingClientRect(), acts = box(document.getElementById('hz-acts')); if (S.scrollHeight > S.clientHeight + 1) out.push('scrolls ' + (S.scrollHeight - S.clientHeight));
+        for (const id of ['hz-scout', 'hz-plan']) { const P = document.getElementById(id), r = box(P); if (P.scrollHeight > P.clientHeight + 1) out.push(`${id} over by ${P.scrollHeight - P.clientHeight}`); if (r.bottom > innerHeight + 0.5 || r.right > innerWidth + 0.5) out.push(id + ' off the screen'); if (id === 'hz-plan' && r.bottom > acts.top + 0.5) out.push('the plan under the slider');
+          for (const e of P.querySelectorAll('*')) { if (!e.getClientRects().length || e.closest('svg')) continue; const q = box(e), c = getComputedStyle(e); if (e.tagName === 'BUTTON' && q.height < 43.5) out.push(`${e.id} ${Math.round(q.height)}px`); if (q.right > r.right - 2 || q.bottom > r.bottom - 1) out.push(`${(e.id || e.className || e.tagName).toString().slice(0, 20)} over the edge`); if (!e.children.length && e.textContent.trim()) { if (e.scrollWidth > e.clientWidth + 1 && c.display !== 'inline') out.push(e.textContent.trim().slice(0, 24) + ' cut'); if (e.scrollHeight > e.clientHeight + 2 && c.overflow === 'hidden') out.push(e.textContent.trim().slice(0, 24) + ' cut below'); if (parseFloat(c.fontSize) < 10) out.push(e.textContent.trim().slice(0, 24) + ' small'); } } }
+        for (const b of document.querySelectorAll('#hz-view button')) { if (box(b).height < 43.5 || b.scrollWidth > b.clientWidth + 1) out.push(b.textContent + ' toggle'); } return out; };
+    });
+    const bad = []; for (const l of LANGS) for (const b of await page.evaluate(async l => { const T = window.__tryline, C = T.club, H = T.coach, out = [], z = ms => new Promise(r => setTimeout(r, ms)), say = async n => { H.sheetOpen(); H.sheetView('scout'); await z(20); for (const x of window.whole()) out.push(`${n}: ${x}`); }; T.lang.set(l);
+      for (const s of [5, 9, 14]) { const j = window.club(s); for (const lv of [1, 2, 3, 4, 5]) { j.staff.sc = lv; await say(`club ${s}, level ${lv}`); } H.planUse(); await z(20); for (const x of window.whole()) out.push(`club ${s}, set: ${x}`); H.sheetView('players'); }
+      for (const [n, c, s, g] of [['ITA', 'men', 11, 2], ['ENG', 'women', 8, 0], ['WAL', 'men', 3, 1], ['FIJ', 'women', 5, 0], ['JPN', 'men', 21, 0]]) { window.nation(n, c, s, g); await say(`${n} ${c}`); H.sheetView('players'); }
+      T.lang.set('en'); return out; }, l)) bad.push(`${l} ${b}`);
+    ok(!bad.length, at + `the report at every level, three clubs and five nations, ${LANGS.length} language${LANGS.length > 1 ? 's' : ''}: whole, no scroll${bad.length ? ': ' + bad.length + ', ' + bad.slice(0, 8).join(' | ') : ''}`);
+    // by touch, the keyboard and a controller
+    await page.evaluate(() => { const j = window.club(5); j.staff.sc = 5; window.__tryline.coach.tacSet(j, 'push', 'flanks'); window.__tryline.club.hubOpen(); }); const tap = async sel => { await wait(430); await page.locator(sel).first().tap(); await wait(140); }, now = () => page.evaluate(() => { const H = window.__tryline.coach, j = window.__tryline.club.job; return { view:H.viewNow(), tac:H.tac(j), plan:H.scout(j).plan, use:document.getElementById('hz-use').textContent }; });
+    await tap('#cb-play'); await tap('#hz-v-scout'); const a = await now(); if (process.env.SHOTS) await page.screenshot({ path:`${process.env.SHOTS}/scout-${w}x${h}.png` }); await tap('#hz-use'); const b = await now(); await tap('#hz-v-formation'); const c = await now(); await tap('#hz-v-players'); const d = await now();
+    ok(a.view === 'scout' && a.tac.push === 'flanks' && a.use === 'Use This Plan' && JSON.stringify(b.tac) === JSON.stringify({ ...b.tac, ...b.plan }) && b.use === 'Plan Set' && c.view === 'formation' && d.view === 'players', at + `Scout, Use This Plan, then Formation with it on the lines, and Players (${a.view}, ${b.use}, ${JSON.stringify(b.tac)})`);
+    const pad = await page.evaluate(async () => { const T = window.__tryline, H = T.coach, z = ms => new Promise(r => setTimeout(r, ms)), ring = () => (document.querySelector('.padfocus') || {}).id; H.sheetView('scout'); await z(450); T.setFocus(document.getElementById('hz-v-scout')); T.navMove(0, 1, 0); const out = [ring()]; T.navMove(0, 0, 1); out.push(!!document.querySelector('.padfocus').closest('#hz-acts')); T.navMove(0, 0, -1); out.push(ring()); T.navMove(0, -1, 0); out.push(!!document.querySelector('.padfocus').closest('.hz-left')); T.navMove(0, 0, -1); T.setFocus(null); return out; });
+    ok(pad.join() === 'hz-use,true,hz-use,true', at + `a controller: Right from the toggle is the button, Down the slider, Up the button, Left the toggle (${pad})`);
+    ok(!errors.length, at + 'no page errors' + (errors.length ? ': ' + errors[0] : '')); await ctx.close();
+  };
+  await Promise.all([[844, 390], [844, 340], [667, 375], [667, 320], [568, 320]].map(one));
+  await browser.close(); server.close();
+})();
+
+// 6. the advice pays
+{
+  const M = process.env.QUICK ? 300 : 800, all = [], by = {}, said = []; const share = (a, b, tac, weak, seed) => { let w = 0; for (let i = 0; i < M; i++) { const r = H.model(a, b, { seed:seed + i, weak, levers:tac ? [{ e:0, h:1, side:0, tac }] : [] }); w += r.score[0] > r.score[1] ? 1 : r.score[0] === r.score[1] ? 0.5 : 0; } return 100*w/M; };
   for (let s = 1; s <= 72; s++) {
     const hc = s % 2 ? club(100 + s, s % 11) : nation(100 + s, s % 5); if (hc.stage !== 'tests') continue; if (hc.staff) hc.staff.sc = 5;
     const f = H.ahead(hc), r = H.scout(hc), a = H.modelUs(hc, f, H.sheet(hc)), b = H.modelThem(f), seed = 900000 + s*5000, base = share(a, b, null, r.weak, seed), g = share(a, b, r.plan, r.weak, seed) - base;

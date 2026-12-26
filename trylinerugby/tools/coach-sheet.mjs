@@ -636,7 +636,7 @@ await (async () => {
         const r = await page.evaluate(async HOLD => { const X = window.__tryline, U = X.coach, J = () => X.club.jobOf(), L = document.getElementById('s-coach-sheet'), key = el => (el ? (el.dataset.id ? (el.closest('#hz-pitch') ? 'p' : 'b') + el.dataset.id : el.id || el.className.replace(' padfocus', '')) : ''), z = ms => new Promise(q => setTimeout(q, ms));
           const walk = () => { X.home.ring(null); X.navMove(0, 0, 0); const first = document.querySelector('.padfocus'), seen = new Set([key(first)]), q = [first]; while (q.length) { const el = q.shift(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { X.home.ring(el); const to = X.navMove(0, dx, dy); if (to && L.contains(to) && !seen.has(key(to))) { seen.add(key(to)); q.push(to); } } } return seen; };
           U.sheetDraw(); const all = walk(), j = J(), xi = U.sheet(j).xi.slice(), bench = U.bench(j).map(m => m.id), stuck = [], up = [];
-          const missed = [...xi.map(id => 'p' + id), ...bench.map(id => 'b' + id), 'hz-play', 'hz-watch', 'hz-sim', 'hz-kick', 'hz-v-players', 'hz-v-formation', 'hz-c', 'hz-k', 'hz-back', 'hz-key', 'hz-auto'].filter(k => !all.has(k));
+          const missed = [...xi.map(id => 'p' + id), ...bench.map(id => 'b' + id), 'hz-play', 'hz-watch', 'hz-sim', 'hz-kick', 'hz-v-players', 'hz-v-formation', 'hz-v-scout', 'hz-c', 'hz-k', 'hz-back', 'hz-key', 'hz-auto'].filter(k => !all.has(k));
           for (const c of L.querySelectorAll('.hz-pl')) { let el = c; for (let i = 0; i < 24 && !el.closest('#hz-acts'); i++) { X.home.ring(el); const to = X.navMove(0, 0, 1); if (!to || to === el) break; el = to; } if (!el.closest('#hz-acts')) stuck.push(key(c)); }
           for (const id of ['hz-play', 'hz-watch', 'hz-sim', 'hz-kick']) { X.home.ring(document.getElementById(id)); const to = X.navMove(0, 0, -1); if (!to || !to.closest('.hz-pl, .hz-lead')) up.push(id); }
           const id = bench[bench.length - 1], A = () => X.navPress(0), at = () => key(document.querySelector('.padfocus')), step = (n, dx) => { X.home.ring(L.querySelector(`#hz-pitch .hz-pl[data-n="${n}"]`)); const to = X.navMove(0, dx, 0); return to && to.dataset.n; }, along = [step(1, 1), step(2, 1), step(4, 1), step(6, 1), step(7, -1)].join();   // along each row of the pitch, though No. 7 stands a few pixels lower than No. 6 (the review of 26 Dec 2026)
@@ -959,7 +959,7 @@ await (async () => {
       const reach = await page.evaluate(() => { const X = window.__tryline, L = document.getElementById('s-coach-sheet'), key = el => (el ? el.dataset.id || el.id || el.className : '');
         X.home.ring(document.getElementById('hz-play')); const seen = new Set(['hz-play']), q = [document.getElementById('hz-play')];
         while (q.length) { const el = q.shift(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { X.home.ring(el); const to = X.navMove(0, dx, dy); if (to && L.contains(to) && !seen.has(key(to))) { seen.add(key(to)); q.push(to); } } }
-        return ['hz-play', 'hz-watch', 'hz-sim', 'hz-kick', 'hz-v-players', 'hz-v-formation'].every(id => seen.has(id)); });
+        return ['hz-play', 'hz-watch', 'hz-sim', 'hz-kick', 'hz-v-players', 'hz-v-formation', 'hz-v-scout'].every(id => seen.has(id)); });
       const tab = await page.evaluate(() => { const w = document.getElementById('hz-watch'); w.focus(); return document.activeElement === w; });
       ok(reach && tab, `${who}: a controller's ring reaches the slider's three, Kick Off, Players and Formation (${reach}), and the keyboard's focus Watch (${tab})`);
       { const box = await page.evaluate(() => { const r = document.getElementById('hz-slide').getBoundingClientRect(); return { l:r.left, w:r.width, y:r.top + r.height/2 }; }), stop = i => ({ x:box.l + box.w*(i + 0.5)/3, y:box.y }), now = () => page.evaluate(() => window.__tryline.coach.get().layer), seen = [];
@@ -985,7 +985,7 @@ await (async () => {
       const k = await page.evaluate(async () => { const X = window.__tryline, U = X.coach, st = X.debug.settings(); st.kids = true; st.diff = 0; U.kids(U.get()); U.sheetOpen(); await new Promise(z => setTimeout(z, 500));
         const ids = [...document.querySelectorAll('#hz-acts button, #hz-view button')].filter(b => b.offsetParent).map(b => b.id).join(); document.getElementById('hz-watch').click(); document.getElementById('hz-kick').click(); await new Promise(z => setTimeout(z, 60));
         const tac = document.getElementById('hw-tac'); return { ids, watch:!document.getElementById('s-coach-watch').hidden, tactics:!!tac && !!tac.offsetParent }; });
-      ok(k.ids === 'hz-play,hz-watch,hz-sim,hz-kick' && k.watch && !k.tactics, `Kids 568x320: the slider and Kick Off on the sheet, no Formation (${k.ids}); Watch kicks off, with no Tactics (talks only)`);
+      ok(k.ids === 'hz-play,hz-watch,hz-sim,hz-kick' && k.watch && !k.tactics, `Kids 568x320: the slider and Kick Off on the sheet, no Formation or Scout (${k.ids}); Watch kicks off, with no Tactics (talks only)`);
       ok(!o.errors.length, `Kids Watch: no page errors (${o.errors.join('; ')})`);
       await o.ctx.close();
     }
