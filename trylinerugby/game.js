@@ -25076,7 +25076,7 @@ function* hcSkipRun(to, stops) {
         if (!card) { stopAt('locked'); break; }
         const res = card.res > 0 ? 'w' : card.res < 0 ? 'l' : 'd';
         out.tests++; out[res]++; mine[res]++;
-        out.one = out.tests === 1 ? { opp:card.sides[1], us:card.us, them:card.them, res:card.res } : null;   // a skip of one Test tells its score
+        out.one = out.tests === 1 ? { opp:card.sides[1], us:card.us, them:card.them, res:card.res, by:card.by || null } : null;   // a skip of one Test tells its score, and how a level knockout was settled (hcResultSay)
         hcHush = false; on1 = (yield card) !== false; hcHush = true;
         if (to === 'test' && hc.stage !== 'done') { steps++; break; }   // a Test that ends its window goes on to the window's end, to be counted there
       } else if (hc.stage === 'done') {
@@ -54875,6 +54875,7 @@ function hxStep() {
 function hxFit() {
   const v = hxRun.v, s = $('s-coach-run'), m = $('hx-matter');
   s.classList.remove('hx-tight'); careerFit(s);
+  for (const n of s.querySelectorAll('.hx-news [data-fit="wrap"]')) if (fitOver(n)) n.style.whiteSpace = 'normal';   // on two lines by its words' own width: a box is measured in whole pixels, and half a pixel too many cut the last letter (GitHub's browser, 26 Dec 2026)
   hxSay($('hx-where'), v.where); hxSay(m, v.matter); if (m) m.classList.toggle('bad', v.bad.includes(m.textContent));
   hxWords();
   if (s.scrollHeight > s.clientHeight + 1) s.classList.add('hx-tight');
