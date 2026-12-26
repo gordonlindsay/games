@@ -179,6 +179,15 @@ function clubSeats(job, cap = job.ground.cap) {
   const j = cap === job.ground.cap ? job : { ...job, ground:{ ...job.ground, cap } }, at = clubByNow(job), by = at*clubIdeaCrowd(job), crowd = Math.round(clubTixCrowd(j, by));
   return { crowd, turned:Math.max(0, Math.round(clubWant(j, by*CLUBW.tix[clubTix(job)][0])) - crowd), take:Math.round(clubUsual(job).gate*clubTixTake(j, at)) };
 }
+/* The ground a match is played on, as it is seen round the pitch (the owner, 26 Dec 2026: "You're upgrading the stadium, you're not really seeing much change
+   because of it"): { step (0 to 4, by what it holds), fill (0 to 1, how full), own }. At home the club's own, as built, with the crowd this game brings; away the
+   ground the other club's league needs, and its usual crowd for where that club stands. With no money (Minis, Kids) the league's own at home too. */
+function clubGroundSeen(job, f) {
+  const i = clubLevel(job), top = CLUBW.holds.length - 1;
+  if (f.home === 0 && clubHasMoney(job)) return { step:clamp(job.ground.cap | 0, 0, top), fill:clamp(clubSeats(job).crowd/clubHolds(job), 0, 1), own:true };
+  const step = clubGroundNew(job).cap, id = f.teams[f.home === 0 ? f.user : f.opp].id, n = job.chain[i].ids.length, at = clubGames(job) ? clubTable(job, i, clubLastRound(job)).findIndex(x => x.id === id) + 1 : 0;
+  return { step, fill:clamp(clubUsualCrowd(i)*clubCrowd(at, n)/CLUBW.holds[step], 0, 1), own:false };
+}
 /* Is a bigger ground wanted: people turned away from the next home game, a step of it left to build, and none being built. */
 const clubWanted = job => clubMoneyBand(job) === 'full' && !(job.sites || []).some(s => s[0] === 'cap') && clubBuildPrice(job, 'cap') > 0 && clubSeats(job).turned > 0;
 function clubTixSet(tix) {

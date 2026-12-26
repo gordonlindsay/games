@@ -27453,6 +27453,15 @@ function clubSeats(job, cap = job.ground.cap) {
   const j = cap === job.ground.cap ? job : { ...job, ground:{ ...job.ground, cap } }, at = clubByNow(job), by = at*clubIdeaCrowd(job), crowd = Math.round(clubTixCrowd(j, by));
   return { crowd, turned:Math.max(0, Math.round(clubWant(j, by*CLUBW.tix[clubTix(job)][0])) - crowd), take:Math.round(clubUsual(job).gate*clubTixTake(j, at)) };
 }
+/* The ground a match is played on, as it is seen round the pitch (the owner, 26 Dec 2026: "You're upgrading the stadium, you're not really seeing much change
+   because of it"): { step (0 to 4, by what it holds), fill (0 to 1, how full), own }. At home the club's own, as built, with the crowd this game brings; away the
+   ground the other club's league needs, and its usual crowd for where that club stands. With no money (Minis, Kids) the league's own at home too. */
+function clubGroundSeen(job, f) {
+  const i = clubLevel(job), top = CLUBW.holds.length - 1;
+  if (f.home === 0 && clubHasMoney(job)) return { step:clamp(job.ground.cap | 0, 0, top), fill:clamp(clubSeats(job).crowd/clubHolds(job), 0, 1), own:true };
+  const step = clubGroundNew(job).cap, id = f.teams[f.home === 0 ? f.user : f.opp].id, n = job.chain[i].ids.length, at = clubGames(job) ? clubTable(job, i, clubLastRound(job)).findIndex(x => x.id === id) + 1 : 0;
+  return { step, fill:clamp(clubUsualCrowd(i)*clubCrowd(at, n)/CLUBW.holds[step], 0, 1), own:false };
+}
 /* Is a bigger ground wanted: people turned away from the next home game, a step of it left to build, and none being built. */
 const clubWanted = job => clubMoneyBand(job) === 'full' && !(job.sites || []).some(s => s[0] === 'cap') && clubBuildPrice(job, 'cap') > 0 && clubSeats(job).turned > 0;
 function clubTixSet(tix) {
@@ -52392,6 +52401,7 @@ function hwOpen(m) {
     names:hcSheetMen(hc, L.s && hcSheetOk(hc, L.s) ? L.s : hcSheet(hc)).xi.map(hcName), pos:null, ball:null, said:'', talk:null, mark:0, lastSaid:null, view:null };
   const k1 = hkW.kit[1]; hkW.worn = { id:opp.id, kit:k1.fill, trim:k1.trim, design:k1.design, hoops:k1.hoops, third:k1.third, edge:k1.edge };   // their shirt in the strip as worn: the change kit where the two clash, as the dots
   hkW.ink = hwInks(hkW.kit);
+  hkW.ground = { ...(hcIsClub(hc) ? clubGroundSeen(hc, f) : { step:HW_ROWS.length - 1, fill:0.97, own:false }), home:f.home === f.user ? 0 : 1 };   // the ground round the pitch (hwStands)
   hkW.p = hkW.at ? m.events[hkW.at - 1].t : 0;
   hkW.live = { t:Infinity, need:0, wait:null, plays:0, used:{}, hint:null, last:[], tire:hcLiveTire(hcSheetMen(hc, L.s && hcSheetOk(hc, L.s) ? L.s : hcSheet(hc)).xi, hkW.kids) };
   $('hw-flash').hidden = true; $('hw-live').textContent = '';
@@ -52568,7 +52578,7 @@ function hwFlash(e) {
   const W = hkW, el = $('hw-flash'), k = W.kit[e.s], on = luma(k.fill) > 0.55 ? '#111111' : '#ffffff';
   el.style.cssText = `--kit:${k.fill};--trim:${HEX.test(k.trim) ? k.trim : on};--on:${on}`;
   el.innerHTML = `<b>${T_('Try')}</b><span class="hw-fs"><span data-fit>${esc(sideName(e.s === 0 ? W.me : W.opp))}</span></span><span class="hw-fw">${esc(hwWho(e.s, e.n))}</span>`;
-  el.hidden = true; void el.offsetWidth; el.hidden = false; W.flash = HW_LIVE.flash;
+  el.hidden = true; void el.offsetWidth; el.hidden = false; W.flash = HW_LIVE.flash; W.upFor = e.s;   // the crowd up for it too, if it is the home side's (hwStands)
   careerFit(el);
 }
 /* The crowd's excitement: the ball's nearness to the line its side attacks. */
@@ -52677,6 +52687,43 @@ function hwStep(dt) {
   for (const s of [0, 1]) for (let i = 0; i < 7; i++) for (const j of [0, 1]) W.pos[s][i][j] += (tgt.p[s][i][j] - W.pos[s][i][j])*k;
   for (const j of [0, 1]) W.ball[j] += (tgt.ball[j] - W.ball[j])*Math.min(1, k*1.6);
 }
+/* The ground round the pitch, as it is built and as full as it is (clubGroundSeen, src/club-works.js; the owner, 26 Dec 2026: "You're upgrading the stadium,
+   you're not really seeing much change because of it"): on every side with room for them, more rows for each step. First a line of people at the rail; then stands,
+   their empty seats in the home side's colour, longer and deeper; a roof over the back rows from the third step, and the corners filled from the fourth. Painted
+   once for a size (a watched match draws sixty times a second), again with the crowd on its feet while a try of the home side's is up. */
+const HW_ROWS = [1, 2, 4, 6, 9], HW_SPAN = [0.72, 0.62, 0.84, 1, 1], HW_FOLK = ['#cbc9b9', '#d8d2c2', '#943526', '#466084', '#7d8f7f', '#996e3d', '#8c8271', '#c7a46a'];
+let hwGround = null;
+function hwStands(w, h, s, ox, oy, dpr) {
+  const W = hkW, G = W.ground, up = !!(W.flash > 0 && W.upFor === G.home) && !hwCalm(), key = [w, h, G.step, Math.round(G.fill*100), G.home, W.kit[0].fill, W.kit[1].fill, up].join();
+  if (hwGround && hwGround.key === key) return hwGround.canvas;
+  const c = hwGround ? hwGround.canvas : document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext && c.getContext('2d'); if (!g) { hwGround = null; return null; }
+  const home = W.kit[G.home], away = W.kit[1 - G.home], stand = G.step > 0, X = 120*s, Y = 70*s, apron = Math.max(3*dpr, 0.8*s), seat = mixHex(home.fill, '#13231a', 0.7), bank = '#22332a';
+  // each side: its middle, along it, out from the pitch, its length, the room outside it
+  const sides = [[ox + X/2, oy, 1, 0, 0, -1, X, oy], [ox + X/2, oy + Y, 1, 0, 0, 1, X, h - oy - Y], [ox, oy + Y/2, 0, 1, -1, 0, Y, ox], [ox + X, oy + Y/2, 0, 1, 1, 0, Y, w - ox - X]];
+  sides.forEach(([mx, my, ax, ay, nx, ny, long, room], q) => {
+    const avail = room - apron - dpr, want = HW_ROWS[G.step], row = clamp(avail/want, 2.5*dpr, 1.1*s), rows = Math.min(want, Math.floor(avail/row + 1e-6)); if (rows < 1) return;
+    const at = (a, o) => [mx + ax*a + nx*o, my + ay*a + ny*o], bowl = G.step > 2, half = o => long*HW_SPAN[G.step]/2 + (bowl ? o : 0);
+    const strip = (o0, o1, col) => { const e = half(o0), f = half(o1), P = [at(-e, o0), at(e, o0), at(f, o1), at(-f, o1)]; g.beginPath(); P.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.fillStyle = col; g.fill(); };
+    const deep = apron + rows*row;
+    if (stand) { strip(apron, deep, bank); strip(deep, deep + Math.max(dpr, 0.25*s), 'rgba(244,241,232,.34)'); }
+    else strip(apron - 1.5*dpr, apron - 0.8*dpr, 'rgba(244,241,232,.5)');      // the rail
+    for (let r = 0; r < rows; r++) {
+      const o = apron + (r + 0.5)*row, e = half(o), gap = Math.max(row*0.92, 2.6*dpr), n = Math.floor(2*e/gap), rad = Math.min(row*0.4, gap*0.42);
+      for (let i = 0; i < n; i++) {
+        const a = -e + (i + 0.5)*2*e/n, k = i*7 + r*131 + q*977, aisle = stand && i % 14 === 13; if (aisle) continue;
+        const [x, y] = at(a + (stand ? 0 : (turfHash(k, 3) - 0.5)*gap*0.7), o), here = turfHash(k, 11) < G.fill;
+        if (!here) { if (stand) { g.fillStyle = seat; g.fillRect(x - rad*0.7, y - rad*0.7, rad*1.4, rad*1.4); } continue; }
+        const them = q === 3 && a > e*0.5, fan = turfHash(k, 17); g.fillStyle = them ? away.fill : fan < 0.5 ? home.fill : fan < 0.62 ? home.trim : HW_FOLK[Math.floor(turfHash(k, 23)*HW_FOLK.length)];
+        const jump = up && !them && turfHash(k, 29) < 0.6 ? row*0.3 : 0; g.beginPath(); g.arc(x, y - jump, rad, 0, Math.PI*2); g.fill();
+        g.fillStyle = LOOK_SKIN[Math.floor(turfHash(k, 37)*LOOK_SKIN.length)]; g.beginPath(); g.arc(x, y - jump, rad*0.52, 0, Math.PI*2); g.fill();   // a face over the coat, or a navy side's people were lost against its seats
+      }
+    }
+    if (G.step > 1 && rows > 2) { strip(apron + 2*row, deep, 'rgba(5,13,9,.24)'); strip(apron + 2*row, apron + 2*row + Math.max(dpr, 0.18*s), 'rgba(244,241,232,.42)'); }   // under a roof, its front edge
+  });
+  hwGround = { key, canvas:c };
+  return c;
+}
 /* The pitch from above, as the match draws it (render-pitch.js drawPitch: its surround, its stripes, its lines and posts, each in-goal
    tinted with its side's kit), then the dots: kit colour, the shirt number in black or white for contrast, the ball carrier ringed. */
 function hwDraw() {
@@ -52688,6 +52735,7 @@ function hwDraw() {
   const s = Math.min(w/124, h/74), ox = (w - 120*s)/2, oy = (h - 70*s)/2, P = (x, y) => [ox + x*s, oy + y*s];
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.fillStyle = C.surround; g.fillRect(0, 0, w, h);
+  const round = W.ground && hwStands(w, h, s, ox, oy, dpr); if (round) g.drawImage(round, 0, 0);
   for (let i = 0; i < 12; i++) { g.fillStyle = i % 2 ? C.grassA : C.grassB; g.fillRect(ox + i*10*s, oy, 10*s + 0.5, 70*s); }
   g.globalAlpha = 0.14; g.fillStyle = W.kit[0].fill; g.fillRect(ox, oy, 10*s, 70*s); g.fillStyle = W.kit[1].fill; g.fillRect(ox + 110*s, oy, 10*s, 70*s); g.globalAlpha = 1;
   g.strokeStyle = C.line; g.lineWidth = Math.max(1, 0.32*s);
