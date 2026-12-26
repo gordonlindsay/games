@@ -39,7 +39,7 @@
 //      the screen fits with nothing cut
 //      and every button 44px, a controller reaches Tactics and a plan, Escape and B close the panel then pause, Tactics at half time
 //      holds the break (frames running), half time's talk by controller after it, full time on to the result and its Full-Time Talk;
-//      the panel moves on in place (a mouse click held across an update lands); no dot covers another's number at 568x320 or 844x390;
+//      the panel moves on in place (a mouse click held across an update lands, a knob in the hand stays there); no dot covers another's number at 568x320 or 844x390;
 //      the dots and the momentum bar jump with reduced motion; the phone turned upright, the focus lost or the page hidden stops it till
 //      Resume; no page errors
 // node tools/coach-watch.mjs        (SEED=11 unless set; VERBOSE=1 lists every check; NO_BROWSER=1 skips part 11). Exits 1 on any failure.
@@ -320,11 +320,15 @@ const TAP = { wide:['push', 'flanks'], direct:['style', 'run'], territory:['styl
   }
   // whether they are working: from your side's carries down that channel, nothing else
   {
-    const at = (s, k, n) => ({ s, k, n, x:50, t:0.1, h:1 }), carries = (n, shirt, k = 'tackle', s = 0) => Array.from({ length:n }, () => at(s, k, shirt)), L = { ...TAC0, push:'left' }, say = (ev, tac = L, from = 0) => U.tacWorking(ev, ev.length, from, tac);
+    const at = (s, k, n) => ({ s, k, n, x:50, t:0.1, h:1 }), carries = (n, shirt, k = 'tackle', s = 0) => Array.from({ length:n }, () => at(s, k, shirt)), L = { ...TAC0, push:'left' }, say = (ev, tac = L, from = 0, spells = [{ e:from, tac }]) => U.tacWorking(ev, ev.length, { tac, from, spells });
     ok(say([]) === null && say([...carries(U.LIVE_AT.some - 1, 6), ...carries(9, 7), ...carries(9, 1, 'tackle', 1)]) === null, 'too little down that side to say, whatever goes on elsewhere');
     const good = say([...carries(8, 1), ...carries(2, 6, 'break'), ...carries(3, 7, 'break')]), poor = say([...carries(8, 1), ...carries(9, 6)]), even = say([...carries(9, 1), ...carries(1, 6, 'break')]); ok(same(good, { id:'good', breaks:2, channel:'left' }) && same(poor, { id:'poor', breaks:0, channel:'left' }) && same(even, { id:'even', breaks:1, channel:'left' }), `two line breaks in ten carries down it is ${good && good.id}, none in 17 ${poor && poor.id}, one in ten ${even && even.id}`);
-    const ev = [...carries(3, 6, 'break'), ...carries(17, 1)]; ok(say(ev).id === 'good' && say(ev, L, 3).id === 'poor' && U.tacWorking(ev, 9, 0, L).breaks === 3, 'counted from the change, to what has been shown');
-    ok(say([...carries(5, 6), ...carries(5, 7), ...carries(1, 1, 'break'), ...carries(1, 3, 'break')], { ...TAC0, push:'flanks' }).breaks === 2 && say([...carries(8, 5), ...carries(2, 2, 'break')], TAC0).channel === 'centre', 'Flanks is both wings, Centre the channel between them');
+    const ev = [...carries(3, 6, 'break'), ...carries(17, 1)]; ok(say(ev).id === 'good' && say(ev, L, 3).id === 'poor' && U.tacWorking(ev, 9, { tac:L, from:0, spells:[{ e:0, tac:L }] }).breaks === 3, 'counted from the change, to what has been shown');
+    ok(say([...carries(5, 6), ...carries(5, 7), ...carries(1, 1, 'break'), ...carries(1, 3, 'break')], { ...TAC0, push:'flanks' }).breaks === 2 && same(say([...carries(7, 5), ...carries(1, 6), ...carries(2, 2, 'break'), ...carries(1, 7, 'break')], TAC0), { id:'good', breaks:3, channel:'centre' }), 'Flanks is both wings; Centre favours neither side, so it is every carry');
+    // a change of shape or style starts no new count, and each carry is held to the tactics it was made on
+    const run = { ...L, style:'run' }, att = { ...L, shape:'attack' }, two = [...carries(6, 1), ...carries(1, 6, 'break'), ...carries(7, 6)], W = (tac, lv) => U.watchTacs({ ...(tac ? { tac } : null), lv });
+    ok(say(two, run, 0, [{ e:0, tac:L }, { e:9, tac:run }]).breaks === 1 && say([...carries(20, 1), ...carries(1, 6, 'break')], att, 0, [{ e:0, tac:L }, { e:1, tac:att }]).id === 'poor' && say([...carries(20, 1), ...carries(1, 6, 'break')], run, 0, [{ e:0, tac:L }, { e:1, tac:run }]).id === 'even', 'a change of shape or style keeps the count, each carry against its own tactics');
+    ok(same(W(null, []), { tac:TAC0, from:0, spells:[{ e:0, tac:TAC0 }] }) && same(W(L, [{ e:12, tac:run }]), { tac:run, from:0, spells:[{ e:0, tac:L }, { e:12, tac:run }] }) && same(W(TAC0, [{ e:8, tac:L }, { e:12, tac:run }, { e:20, tac:{ ...run, push:'right' } }]), { tac:{ ...run, push:'right' }, from:20, spells:[{ e:20, tac:{ ...run, push:'right' } }] }) && W(null, [{ e:9, plan:'wide' }]).from === 9, 'and counts since the push came in');
   }
   // T4. Measured on 60,000 matches each (0.17 either way): the sensible coach +4.14 between level sides (+4.7 where a side is weak), +3.68 for one 4 better on the
   // cards and +3.96 for one 4 worse; the push alone +2.5, the shape late alone +1.6, half of it from each of its two; the careless one +0.3; and the
@@ -390,12 +394,12 @@ const TAP = { wide:['push', 'flanks'], direct:['style', 'run'], territory:['styl
   const side = () => $('hw-side').innerHTML, said = () => (side().match(/id="hw-said"[^>]*>([^<]*)</) || [])[1] || '', pressed = () => [...side().matchAll(/data-v="(\w+)" aria-pressed="true"/g)].map(m => m[1]).join();
   ok(pressed() === 'neutral,centre,pass' && /Back to the Match/.test(side()), `Tactics opens on what the match has (${pressed()}), with Back to the Match`);
   const want = { shape:'neutral', push:'centre', style:'pass' }, did = [];
-  for (const [k, v] of [['push', 'left'], ['shape', 'attack'], ['style', 'kick'], ['push', 'flanks'], ['shape', 'defence'], ['style', 'run']]) { want[k] = v; U.watchTacSet(k, v); did.push(pressed() === Object.values(want).join() && said() === 'From the next phase.'); const n = U.watchState().at + 1; until(w => w.at >= n); }
-  ok(did.length === 6 && did.every(Boolean), `six changes in one half, each made and said (${did.join(' ')})`);
-  const read = (k, v) => { U.watchTacSet(k, v); const from = U.watchState().at; let r = null; until(w => w.mode === 'half' || w.mode === 'full' || (r = U.tacWorking(w.m.events, w.at, from, U.tac()))); return r && { ...r, said:said() }; };
-  const words = [], ways = { left:/ down the left\.$/, right:/ down the right\.$/, flanks:/ out wide\.$/, centre:/ through the middle\.$/ }, first = { good:/^Working: /, even:/^Even so far: /, poor:/^Not working: / };
+  for (const [k, v] of [['push', 'left'], ['shape', 'attack'], ['style', 'kick'], ['push', 'flanks'], ['shape', 'defence'], ['style', 'run']]) { want[k] = v; U.watchTacSet(k, v); const now = pressed() === Object.values(want).join() && said() === 'From the next phase.'; const n = U.watchState().at + 1; until(w => w.at >= n); did.push(now && said() !== 'From the next phase.'); }
+  ok(did.length === 6 && did.every(Boolean), `six changes in one half, each made and said to be in from the next phase till that phase has come (${did.join(' ')})`);
+  const read = (k, v) => { U.watchTacSet(k, v); let r = null; until(w => w.mode === 'half' || w.mode === 'full' || (r = U.tacWorking(w.m.events, w.at, U.watchTacs(U.get().live.w)))); return r && { ...r, said:said() }; };
+  const words = [], ways = { left:/ down the left\.$/, right:/ down the right\.$/, flanks:/ out wide\.$/, centre:/ line breaks?\.$/ }, first = { good:/^Working: /, even:/^Even so far: /, poor:/^Not working: / };
   for (const push of ['left', 'centre', 'right', 'flanks']) { let r = null; for (let seed = 5; seed < 9 && !r; seed++) { U.watchFinishTap(); U.end(); U.start({ nat:'ENG', cat:'men', seed }); U.announce(); if (push === 'centre') U.tacSet(U.get(), 'push', 'left'); U.watchGo(); until(w => w.at >= 4); U.watchPanel('tactics'); r = read('push', push); }
-    if (r && first[r.id].test(r.said) && ways[push].test(r.said) && new RegExp(`: ${r.breaks} line break${r.breaks === 1 ? '' : 's'} `).test(r.said)) words.push(r.said); }
+    if (r && first[r.id].test(r.said) && ways[push].test(r.said) && new RegExp(`: ${r.breaks} line break${r.breaks === 1 ? '' : 's'}[ .]`).test(r.said)) words.push(r.said); }
   ok(words.length === 4, `then whether they are working, by the line breaks shown down the way they push: ${words.join(' ')}`);
   until(w => w.mode === 'half'); U.talkShut(); U.watchPanel('tactics');
   ok(/>Back</.test(side()) && !/Back to the Match/.test(side()), 'at half time Back goes to the break');
@@ -533,7 +537,7 @@ const TAP = { wide:['push', 'flanks'], direct:['style', 'run'], territory:['styl
   ok(LIVE.every(l => l.length >= 3 && new Set(l).size === l.length) && HINTS.every(l => l.length >= 3 && new Set(l).size === l.length), `at least three wordings for each of the ${LIVE.length} kinds of play and ${HINTS.length} hints (${LIVE.flat().length + HINTS.flat().length} in all)`);
   const bad = {}, note = (k, x) => { (bad[k] = bad[k] || []).push(x); }, H = U.HW_LIVE, seen = new Set(); let lines = 0, hints = 0, tries = 0, flashes = 0, told = 0, twice = 0, matches = 0, secs = 0;
   for (const speed of ['key', 'normal', 'fast']) for (const [nat, seed] of [['NZL', 3], ['ENG', 5], ['WAL', 9], ['ITA', 7], ['SCO', 4], ['FIJ', 8]]) {
-    U.end(); U.start({ nat, cat:'men', seed }); U.announce(); U.watchGo(); while (U.watchState().speed !== speed) U.watchSpeed(); matches++;
+    U.end(); U.start({ nat, cat:'men', seed }); U.announce(); const push = { WAL:'left', ITA:'flanks', SCO:'right' }[nat]; if (push) U.tacSet(U.get(), 'push', push); U.watchGo(); while (U.watchState().speed !== speed) U.watchSpeed(); matches++;   // half of them push, and the hint of it is only for those
     const W = U.watchState(), said = [], tag = `${speed} ${nat}`; let cur = null, clock = 0, on = false, lastFlash = -9, flashAt = 0, tried = 0, spoken = '';
     for (let i = 0; i < 60000 && W.mode !== 'full'; i++) {
       if (W.mode === 'half') { U.watchSecond(); cur = null; continue; }
@@ -553,6 +557,7 @@ const TAP = { wide:['push', 'flanks'], direct:['style', 'run'], territory:['styl
         const [id, to, n] = W.live.hint.split(' '), v = W.view, u = ['front', 'halves', 'wide'].indexOf(id), rate = n && U.watchRating(v.deeds['0-' + n]);
         if (u >= 0 && v.battles[u].state !== to) note('untrue', `${tag} "${W.said}" with ${v.battles[u].state}`);
         if (id === 'man' && (to === 'up' ? rate < 7.5 : rate > 5)) note('untrue', `${tag} "${W.said}" with ${rate}`);
+        if (id === 'plan') { const w = push && U.tacWorking(W.m.events, W.at, U.watchTacs(U.get().live.w)); if (!w || w.id !== { up:'good', down:'poor' }[to]) note('untrue', `${tag} "${W.said}" with ${w ? w.id : 'nothing pushed'}`); }
         if (id === 'field' && (v.territory[0] > 50) !== (to === 'up')) note('untrue', `${tag} "${W.said}" with ${v.territory}`);
         if (id === 'field' && cur.t < 0.06) { const near = W.m.events.slice(0, W.at).filter(e => ['ko', 'tackle', 'break', 'error', 'kick', 'penalty', 'turnover'].includes(e.k)).slice(-7), a = near.filter(e => e.x > 50).length; if (to === 'up' ? a < 2 : near.length - a < 2) note('untrue', `${tag} "${W.said}" with the last play at the other end`); }
         if (n && !W.said.includes(W.names[n - 1])) note('name', W.said);
@@ -676,7 +681,7 @@ await (async () => {
   const fits = page => page.evaluate(() => {
     const vis = e => e && !e.hidden && e.offsetParent !== null && e.getBoundingClientRect().width > 0, out = [], S = document.getElementById('s-coach-watch');
     if (S.scrollHeight - S.clientHeight > 1 || S.scrollWidth - S.clientWidth > 1) out.push('the screen scrolls');
-    for (const e of S.querySelectorAll('.btn, .seg button, [data-fit], .lbl, .hw-said, .hw-note, .hw-stats dt, .hw-unit span')) {
+    for (const e of S.querySelectorAll('.btn, .seg button, .tc-line button, .tc-both, [data-fit], .lbl, .hw-said, .hw-note, .hw-stats dt, .hw-unit span')) {
       if (!vis(e)) continue; const r = e.getBoundingClientRect();
       if (e.scrollWidth > e.clientWidth + 1 || r.right > innerWidth + 1 || r.left < -1 || r.bottom > innerHeight + 1) out.push((e.id || e.dataset.v || e.dataset.talk || e.className) + ' cut');
       if (e.matches('button') && r.height < 43.5) out.push((e.id || e.dataset.v || e.dataset.talk || e.dataset.unit) + ' ' + Math.round(r.height) + 'px tall');
@@ -790,6 +795,16 @@ await (async () => {
         }
         clicks[sel] = `${opened} of ${tries}`;
         ok(tries >= 6 && opened === tries, `a mouse click held 120 ms on ${sel === '#hw-tac' ? 'Tactics' : 'a battle'} at Fast opens it: ${opened} of ${tries}`);
+      }
+      // a knob of the tactics in the hand while the match runs on and the panel is brought up to date under it: it stays with the mouse, the stop
+      // it reaches is picked at once, and let go it sits there
+      {
+        await page.evaluate(() => { const C = window.__tryline.coach; C.watchPanel('stats'); C.watchPanel('tactics'); }); await wait(650);
+        const look = () => page.evaluate(() => { const C = window.__tryline.coach, e = document.querySelector('#hw-side [data-tac="push"]').closest('.tc-line'), r = e.getBoundingClientRect(), n = e.querySelector('.tc-knob').getBoundingClientRect(); return { x:r.left + 12, w:r.width - 24, y:r.top + 13, at:(n.left + n.width/2 - r.left - 12)/(r.width - 24)*2, push:C.watchTacNow(C.watchLive().w).push, e:C.watchState().at, mode:C.watchState().mode }; });
+        const a = await look(); await page.mouse.move(a.x + a.w/2, a.y); await page.mouse.down(); for (let i = 1; i <= 6; i++) await page.mouse.move(a.x + a.w*(0.5 + 0.4*i/6), a.y);
+        const held = []; for (let i = 0; i < 12; i++) { await wait(100); held.push(await look()); }
+        await page.mouse.up(); await wait(300); const z = await look(), on = held[held.length - 1].e - held[0].e;
+        ok(a.push === 'centre' && held.every(h => Math.abs(h.at - 1.8) < 0.03 && h.push === 'right' && h.mode === 'tactics') && on >= 2 && z.push === 'right' && Math.abs(z.at - 2) < 0.06, `Push slid to Right and held while ${on} more events were shown: the knob stayed in the hand (${held.map(h => h.at.toFixed(1)).join(' ')}), and let go it sits on Right (${z.at.toFixed(1)})`);
       }
       ok(!errors.length, `the clicks: no page errors${errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''}`);
       await ctx.close();

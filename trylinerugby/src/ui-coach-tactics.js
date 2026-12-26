@@ -1,15 +1,20 @@
 /* =========================================================
    The team page's ways in and its tactics (the owner, 26 Dec 2026: "Play, watch, instant should be a smaller slider. It should be watch by
    default. Have player view and an option to view formation via a toggle ... Formation should allow basic tactics ie attack, neutral,
-   defence. Push via a certain area - left right central flanks. Pass v kick v run"). Shown wireframes, he chose the buttons beside the pitch,
-   tactics in Watch and Instant first, changing them at any time in a watched match, and a slider that stays on his last choice.
+   defence. Push via a certain area - left right central flanks. Pass v kick v run"). Shown wireframes, he chose the tactics beside the pitch,
+   in Watch and Instant first, changing them at any time in a watched match, and a slider that stays on his last choice. The tactics were
+   buttons for a morning; he asked for "alternative UI approaches for the right hand side selections. Sliders?" and, shown four, chose the
+   knobs on a line below.
    What each choice does to a match is src/coach-model.js's (HC_TAC); here is what you see and press:
    - The slider, Play | Watch | Instant, under the panel with Kick Off, the page's one yellow button. It is kept with the job (hc.layer) as it
      moves, so the next match opens on it; till it is moved it is on Watch (hcLayerOf). A finger slides it, a tap or a key picks.
    - Players | Formation over the pitch. Players is the seven and the bench (src/ui-coach.js). Formation is the seven lined up as the tactics
-     have them, with where they push and how, and the tactics where the bench was: Shape, Push and Style, one of each. A tap on the pitch
-     picks its side as Push does. Under them, what the assistant has seen of the other side (hcTacTip), and what the choice just made does
-     (TAC_DOES); with the slider on Play, that they are not for a match you play. Not on Kids, who have no tactics.
+     have them, with where they push and how, and the tactics where the bench was: Shape, Push and Style, one of each. The pitch is a picture:
+     a tap on it changes nothing. Under them, what the assistant has seen of the other side (hcTacTip), and what the choice just made does
+     (TAC_DOES); with the slider on Play, that they are for Watch and Instant. Not on Kids, who have no tactics.
+   - Each of the three is a knob on a line with the usual game in the middle: Defence to Attack, Left to Right, Kick to Run. The knob goes with
+     the finger or the mouse and the choice with it; a tap, a key or a controller picks a stop, which is a button of its own. Both Flanks is
+     beside Push, and puts a knob at each end; pressed again it is back in the middle.
    - The same three rows are Watch's Tactics (src/ui-coach-watch.js), with whether they are working.
    ========================================================= */
 const TAC_ROW = { shape:K_('Shape##how a team lines up'), push:K_('Push##where a team attacks'), style:K_('Style##how a team attacks') };
@@ -21,10 +26,47 @@ const TAC_DOES = { attack:K_('More line breaks for you, and for them.'), neutral
   left:K_('More of the ball goes down your left.'), centre:K_('Your usual game, no side favoured.'), right:K_('More of the ball goes down your right.'), flanks:K_('More line breaks, more knock-ons.'),
   pass:K_('Your usual game, ball in hand.'), kick:K_('More territory, less of the ball.'), run:K_('Fewer knock-ons, fewer line breaks.') };
 const tacSay = t => Object.keys(HC_TAC).map(k => T_(TAC_WORD[t[k]])).join(' · ');
-/* The three rows, each a name and its choices, the one picked pressed. fit: the attribute the screen's own fitting reads. */
+/* The stops along each line, the usual game (HC_TAC0) in the middle. A push on neither side nor the centre is both flanks: a knob at each end. */
+const TAC_LINE = { shape:['defence', 'neutral', 'attack'], push:['left', 'centre', 'right'], style:['kick', 'pass', 'run'] };
+const tacAt = (k, v) => Math.max(0, TAC_LINE[k].indexOf(v)), tacBoth = (k, v) => !TAC_LINE[k].includes(v);
+/* The three rows, each a name and its line, the stop the knob is on pressed. fit: the attribute the screen's own fitting reads. */
 function tacRows(t, id, fit) {
-  return Object.keys(HC_TAC).map(k => `<div class="tc-row"><p class="lbl" id="${id}-${k}" ${fit}>${T_(TAC_ROW[k])}</p><div class="seg" role="group" aria-labelledby="${id}-${k}">${HC_TAC[k].map(v => `<button data-tac="${k}" data-v="${v}" aria-pressed="${t[k] === v}"><span ${fit}>${T_(TAC_WORD[v])}</span></button>`).join('')}</div></div>`).join('');
+  const stop = (k, v, cls, w) => `<button${cls} data-tac="${k}" data-v="${v}" aria-pressed="${t[k] === v}"><span ${fit}>${T_(w)}</span></button>`;
+  return Object.keys(TAC_LINE).map(k => `<div class="tc-row"><p class="lbl" id="${id}-${k}" ${fit}>${T_(TAC_ROW[k])}</p><div class="tc-set${k === 'push' ? ' more' : ''}" role="group" aria-labelledby="${id}-${k}"><div class="tc-line${tacBoth(k, t[k]) ? ' both' : ''}" style="--at:${tacAt(k, t[k])}"><i class="tc-rail" aria-hidden="true"></i><i class="tc-knob" aria-hidden="true"></i><i class="tc-knob two" aria-hidden="true"></i>${TAC_LINE[k].map(v => stop(k, v, '', TAC_WORD[v])).join('')}</div>${k === 'push' ? stop(k, 'flanks', ' class="tc-both"', K_('Both Flanks##both sides of the pitch, where a team attacks')) : ''}</div></div>`).join('');
 }
+/* The rows already up brought to t in place, so the ring, the focus and a press or a knob under way stay where they are. */
+function tacRowsDraw(box, t) {
+  for (const b of box.querySelectorAll('[data-tac]')) b.setAttribute('aria-pressed', String(t[b.dataset.tac] === b.dataset.v));
+  for (const line of box.querySelectorAll('.tc-line')) if (!tacHeld || !tacHeld.on || tacHeld.line !== line) tacLineDraw(line, t);
+}
+function tacLineDraw(line, t) { const k = line.querySelector('[data-tac]').dataset.tac; line.style.setProperty('--at', tacAt(k, t[k])); line.classList.toggle('both', tacBoth(k, t[k])); }
+/* A knob taken along its line, by a finger or the mouse. The stop nearest it is picked as it goes, so the pitch shows it at once; let go, it
+   sits on that stop. on: the screen's own way of picking (key, value), the tactics as they stand, and when it came up (nothing is taken in the
+   moment a double tap on the way in lands). */
+let tacHeld = null, tacLetGo = -1e9;
+function tacDrag(box, on) {
+  box.addEventListener('pointerdown', e => {
+    const line = e.target && e.target.closest ? e.target.closest('.tc-line') : null;
+    tacHeld = line && performance.now() - on.since() >= CAREER_PICK_HOLD && !tapHeldOn(e.target) ? { id:e.pointerId, x:e.clientX, line, on:false, key:line.querySelector('[data-tac]').dataset.tac, by:on } : null;
+  });
+}
+document.addEventListener('pointermove', e => {
+  const H = tacHeld; if (!H || e.pointerId !== H.id) return;
+  const r = H.line.getBoundingClientRect(); if (!r.width) { tacHeld = null; return; }   // the panel moved on under it
+  if (!H.on && Math.abs(e.clientX - H.x) <= 6) return;
+  const at = clamp((e.clientX - r.left - 12)/Math.max(1, r.width - 24)*2, 0, 2), v = TAC_LINE[H.key][Math.round(at)];
+  if (!H.on) { H.on = true; H.v = H.by.now()[H.key]; H.line.classList.add('held'); H.line.classList.remove('both'); }
+  H.line.style.setProperty('--at', at.toFixed(3));
+  if (v !== H.v) { H.v = v; H.by.set(H.key, v); }
+});
+for (const k of ['pointerup', 'pointercancel']) document.addEventListener(k, e => {
+  const H = tacHeld; if (!H || e.pointerId !== H.id) return;
+  tacHeld = null; if (!H.on) return;
+  tacLetGo = performance.now(); H.line.classList.remove('held'); tacLineDraw(H.line, H.by.now());
+});
+const tacJustSlid = () => performance.now() - tacLetGo < 300;   // the click a browser sends as a slide ends, on the button it began on
+/* What a press on b picks: its stop, or the middle for Both Flanks pressed again. Null for the click that ends a slide. */
+const tacPress = (b, t) => (tacJustSlid() ? null : [b.dataset.tac, b.dataset.v === 'flanks' && t.push === 'flanks' ? 'centre' : b.dataset.v]);
 /* ---------- the seven lined up ---------- */
 /* Where each shirt stands, [across from the left touchline, down from the line they attack], in hundredths of the picture: up the pitch and
    deep to run on to the ball; the same further back; or six in a flat line with the scrum-half sweeping behind it. The push leans them its way. */
@@ -80,9 +122,9 @@ function hzViewDraw() {
 }
 function hzTacDraw() {
   const hc = hcJob(), t = hcTac(hc), f = hcAhead(hc), tip = hcTacTip(hc), box = $('hz-tac');
-  const play = hzLayer() === 'play', say = play ? T_('For Watch and Instant only.') : tip ? tacTipSay(tip) : '', does = play ? T_('In Play, you call it on the pitch.') : hzTacNew ? T_(TAC_DOES[hzTacNew]) : '', html = tacRows(t, 'hz-t', 'data-hfit="11"') + `<p class="tc-tip" data-hfit="11">${say}</p><p class="tc-does" data-hfit="11">${does}</p>`;
-  if (box.querySelector && box.querySelector('[data-tac]')) {   // the same buttons, so the ring, the focus and a press under way stay on them
-    for (const b of box.querySelectorAll('[data-tac]')) b.setAttribute('aria-pressed', String(t[b.dataset.tac] === b.dataset.v));
+  const play = hzLayer() === 'play', say = play ? T_('For Watch and Instant.') : tip ? tacTipSay(tip) : '', does = play ? T_('In Play, you call it on the pitch.') : hzTacNew ? T_(TAC_DOES[hzTacNew]) : '', html = tacRows(t, 'hz-t', 'data-hfit="11"') + `<p class="tc-tip" data-hfit="11">${say}</p><p class="tc-does" data-hfit="11">${does}</p>`;
+  if (box.querySelector && box.querySelector('[data-tac]')) {
+    tacRowsDraw(box, t);
     for (const [q, w] of [['.tc-tip', say], ['.tc-does', does]]) { const p = box.querySelector(q); if (p.textContent !== w) p.textContent = w; }
   } else box.innerHTML = html;
   $('hz-form').setAttribute('aria-label', T_('Formation') + ': ' + tacSay(t));
@@ -90,10 +132,12 @@ function hzTacDraw() {
 }
 /* As the page opens: a push kept from the last match that is the wrong way for this one (the weak side is this fixture's own), or null. */
 const tacWrongWay = hc => { const tip = hcTacTip(hc), t = hcTac(hc); return tip && hzLayer() !== 'play' && t.push !== tip.push && ['left', 'right'].includes(t.push) ? tacTipSay(tip) : null; };
+/* What the pitch said as the page opened, said again for what has been chosen since: the wrong way's advice goes once it is taken, or Play is picked. */
+function hzNoteAgain() { const hc = hcJob(); if (hkNote && hkNote.open) hkNote = hzOpenNote(hc, hcSheet(hc)); }
 const tacTipSay = tip => (tip.push === 'left' ? T_('Their right side is weak. Push left.') : T_('Their left side is weak. Push right.'));
 function hzTacSet(key, v) {
   if (!hcTacSet(hcJob(), key, v)) return false;
-  hzTacNew = v; menuSound('press'); hzTacDraw(); hzFitAll($('hz-tac')); hzSay(tacSay(hcTac(hcJob())) + '. ' + (hzLayer() === 'play' ? $('hz-tac').querySelector('.tc-does').textContent : T_(TAC_DOES[v])));
+  hzTacNew = v; hzNoteAgain(); menuSound('press'); hzTacDraw(); hzFitAll($('hz-tac')); hzSay(tacSay(hcTac(hcJob())) + '. ' + (hzLayer() === 'play' ? $('hz-tac').querySelector('.tc-does').textContent : T_(TAC_DOES[v])));
   return true;
 }
 /* The slider: where it is, moved, and what Kick Off does. */
@@ -105,23 +149,23 @@ function hzSlideDraw() {
 }
 function hzLayerSet(k) {
   const hc = hcJob(); if (!hc || !HC_LAYERS.includes(k) || k === hc.layer) return false;
-  hcLayerTo(hc, k); save(); menuSound('press'); hzSlideDraw();
-  if (hzView === 'formation') { hzTacDraw(); hzFitAll($('hz-tac')); }   // the tactics are not for a match you play yet: it says so
+  hcLayerTo(hc, k); save(); menuSound('press'); hzSlideDraw(); hzNoteAgain();
+  if (hzView === 'formation') { hzTacDraw(); hzFitAll($('hz-tac')); } else hzRefresh();   // the tactics are not for a match you play yet: it says so
   return true;
 }
 function hzKick() { return { play:hcPlayGo, watch:hcWatchGo, instant:hcSimGo }[hzLayer()](); }
 {
   const late = f => e => { if (!careerTapEarly(e, hkSheetAt)) f(e); };   // a double tap on Pick Team presses nothing on the page it opens
-  for (const k of HC_LAYERS) $(HZ_STOPS[k]).addEventListener('click', late(() => hzLayerSet(k)));
+  for (const k of HC_LAYERS) $(HZ_STOPS[k]).addEventListener('click', late(() => { if (!tacJustSlid()) hzLayerSet(k); }));
   $('hz-kick').addEventListener('click', late(() => hzKick()));
   $('hz-v-players').addEventListener('click', late(() => hzViewSet('players')));
   $('hz-v-formation').addEventListener('click', late(() => hzViewSet('formation')));
-  $('hz-tac').addEventListener('click', late(e => { const b = e.target && e.target.closest ? e.target.closest('[data-tac]') : null; if (b) hzTacSet(b.dataset.tac, b.dataset.v); }));
-  $('hz-form').addEventListener('click', late(e => { const r = $('hz-form').getBoundingClientRect(); if (r.width) hzTacSet('push', ['left', 'centre', 'right'][clamp(Math.floor((e.clientX - r.left)/r.width*3), 0, 2)]); }));
-  // a finger or the mouse along the slider moves it as it goes; lifted, the click on the stop under it is the same choice
+  $('hz-tac').addEventListener('click', late(e => { const b = e.target && e.target.closest ? e.target.closest('[data-tac]') : null, p = b && tacPress(b, hcTac(hcJob())); if (p) hzTacSet(...p); }));
+  tacDrag($('hz-tac'), { since:() => hkSheetAt, now:() => hcTac(hcJob()), set:hzTacSet });
+  // a finger or the mouse along the slider moves it as it goes; the click that ends a short slide, on the stop it began on, is not a tap on that stop
   const bar = $('hz-slide'); let by = null;
   const slide = e => { const r = bar.getBoundingClientRect(); if (r.width) hzLayerSet(HC_LAYERS[clamp(Math.floor((e.clientX - r.left)/r.width*3), 0, 2)]); };
   bar.addEventListener('pointerdown', e => { by = performance.now() - hkSheetAt < CAREER_PICK_HOLD || tapHeldOn(e.target) ? null : { id:e.pointerId, x:e.clientX }; });
   document.addEventListener('pointermove', e => { if (by && e.pointerId === by.id && !$('s-coach-sheet').hidden && (by.on || Math.abs(e.clientX - by.x) > 6)) { by.on = true; slide(e); } });
-  for (const k of ['pointerup', 'pointercancel']) document.addEventListener(k, e => { if (by && e.pointerId === by.id) by = null; });
+  for (const k of ['pointerup', 'pointercancel']) document.addEventListener(k, e => { if (by && e.pointerId === by.id) { if (by.on) tacLetGo = performance.now(); by = null; } });
 }

@@ -37,7 +37,7 @@ const HC_HINTS = {
   tired:{ down:[K_('{0} is blowing hard.'), K_('{0} is starting to tire.'), K_('{0} looks heavy-legged.')] },
 };
 /* The tactics in a hint, by where they push: the {0} of "{0} is paying off". */
-const HC_TAC_NAME = { left:K_('Pushing left##tactics: ... is paying off'), centre:K_('Going through the middle##tactics: ... is paying off'), right:K_('Pushing right##tactics: ... is paying off'), flanks:K_('Going wide##tactics: ... is paying off') };
+const HC_TAC_NAME = { left:K_('Pushing left##tactics: ... is paying off'), right:K_('Pushing right##tactics: ... is paying off'), flanks:K_('Going wide##tactics: ... is paying off') };
 /* good, back: a carry's metres; the hints: events before the first, and since a plan came in; the plan's mean momentum; the share of the play at one
    end, how much play first, and how many of the last phases must bear it out; a good rating and a poor one (hcWatchRating, 4 to 9.5); how much faster than the seven's mean a man tires, and
    how far into a half before it tells; whether tactics are working (hcTacWorking): the fewest carries to go by, and the line breaks over or under the usual. */
@@ -71,7 +71,7 @@ function hcLiveHints(events, at, v, o = {}) {
   const A = HC_LIVE_AT, out = [], add = (id, to, n) => out.push({ key:id + ' ' + to + (n ? ' ' + n : ''), id, to, ...(n ? { n } : null) });
   if (at < A.first) return out;
   HC_WATCH_UNITS.forEach((u, i) => { const s = v.battles[i].state; if (s !== 'even') add(u.id, s); });
-  if (o.from != null) { const w = hcTacWorking(events, at, o.from, o.tac); if (w && w.id !== 'even') add('plan', w.id === 'good' ? 'up' : 'down'); }   // the tactics, as the panel reads them
+  if (o.tacs && o.tacs.tac.push !== 'centre') { const w = hcTacWorking(events, at, o.tacs); if (w && w.id !== 'even') add('plan', w.id === 'good' ? 'up' : 'down'); }   // the push, as the panel reads it; on Centre none is favoured, so there is nothing to name
   if (v.spots >= A.spots && Math.max(...v.territory) >= A.field) {   // the panel's Territory, and the play of the last minutes still at that end: these say where it is now
     const us = v.territory[0] > v.territory[1], here = hcLiveEnd(events, at); if (us ? here > 0 : here < 0) add('field', us ? 'up' : 'down');
   }
@@ -84,13 +84,19 @@ function hcLiveHints(events, at, v, o = {}) {
   return out;
 }
 /* Whether the tactics are working (the owner, 26 Dec 2026), for the live text and the panel: a reading of the events shown and nothing else, over your side's
-   carries down the channel you push (channel: tac.push; Flanks both wings, Centre the channel between them) since the tactics came in (from to at).
-   breaks is the line breaks they made there. 'good' is HC_LIVE_AT.up or more over what as many carries bring a side on those tactics against its
-   equal (the model's own odds, hcmTac), 'poor' HC_LIVE_AT.down or more under it, else 'even'; null before HC_LIVE_AT.some of them: too little to say. */
-function hcTacWorking(events, at, from, tac) {
-  const t = hcTacClean(tac), P = hcmTac(t), ours = t.push === 'flanks' ? [...HC_CHANNEL.left, ...HC_CHANNEL.right] : HC_CHANNEL[t.push];
-  const runs = events.slice(Math.max(0, from | 0), at).filter(e => e.s === 0 && ['tackle', 'break', 'error'].includes(e.k) && ours.includes(e.n)), breaks = runs.filter(e => e.k === 'break').length;
-  if (runs.length < HC_LIVE_AT.some) return null;
-  const over = breaks - runs.length*HCM_SIG(HCM.lb.base + P.lb + HCM.tac.open*P.open*P.own);
-  return { id:over >= HC_LIVE_AT.up ? 'good' : over <= -HC_LIVE_AT.down ? 'poor' : 'even', breaks, channel:t.push };
+   carries down the side you push (channel: Flanks both; Centre favours none, so every carry), since that push came in: a change of shape or
+   style starts no new count (the review, 26 Dec 2026: tapping Run put "2 line breaks down the left" back to none). tacs: hcWatchTacs', what
+   was in force when. breaks is the line breaks they made. 'good' is HC_LIVE_AT.up or more over what as many carries bring a side against its
+   equal, each on the shape and style it was made on (the model's own odds, hcmTac), 'poor' HC_LIVE_AT.down or more under it, else 'even'; null
+   before HC_LIVE_AT.some of them: too little to say. */
+function hcTacWorking(events, at, tacs) {
+  const push = tacs.tac.push, ours = push === 'centre' ? null : hcPushed(push), odds = tacs.spells.map(s => { const P = hcmTac(s.tac); return HCM_SIG(HCM.lb.base + P.lb + HCM.tac.open*P.open*P.own); });
+  let runs = 0, breaks = 0, due = 0, k = 0;
+  for (let i = tacs.from; i < at; i++) {
+    const e = events[i]; while (k + 1 < odds.length && tacs.spells[k + 1].e <= i) k++;
+    if (e.s !== 0 || !['tackle', 'break', 'error'].includes(e.k) || (ours && !ours.includes(e.n))) continue;
+    runs++; due += odds[k]; if (e.k === 'break') breaks++;
+  }
+  if (runs < HC_LIVE_AT.some) return null;
+  return { id:breaks - due >= HC_LIVE_AT.up ? 'good' : breaks - due <= -HC_LIVE_AT.down ? 'poor' : 'even', breaks, channel:push };
 }

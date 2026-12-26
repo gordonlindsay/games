@@ -317,9 +317,9 @@ const reseedSim = i => reseed(i + 1);
   };
   const PRINT = '038177c941de4856778f07bc', now = print(3000);
   ok(now === PRINT, `T1: on the default 3,000 matches (rows and sevens, knockouts, finished from any moment, logs of plans and a talk, a weak side or none) are to the byte the ones before tactics (${now})`);
-  const PLAN = { direct:{ style:'run' }, wide:{ push:'flanks' }, territory:{ style:'kick' } }, n = 300; let none = 0, as = 0, level = 0, stood = 0, moved = 0;
+  const PLAN = { direct:{ style:'run' }, territory:{ style:'kick' } }, n = 300; let none = 0, as = 0, level = 0, stood = 0, moved = 0;
   for (let i = 0; i < n; i++) {
-    const m = canon(H.model(A, B, { seed:i })), e = i % 90, id = Object.keys(PLAN)[i % 3];
+    const m = canon(H.model(A, B, { seed:i })), e = i % 90, id = Object.keys(PLAN)[(i >> 1) % 2];
     if (canon(H.model(A, B, { seed:i, weak:'left', levers:[{ e, h:1, side:0, tac:TAC0 }, { e:e + 5, h:1, side:1, tac:TAC0 }, { t:0.8, side:0, tac:{} }] })) === m) none++;
     if (canon(H.model(A, B, { seed:i, levers:[{ e, h:1, side:0, tac:PLAN[id] }] })) === canon(H.model(A, B, { seed:i, levers:[{ e, h:1, side:0, plan:id }] }))) as++;
     // Attack or Defence is the same match whichever of two equal sides is on it, so neither can win by it
@@ -328,15 +328,18 @@ const reseedSim = i => reseed(i + 1);
     const lots = Array.from({ length:12 }, (_, k) => ({ e:4 + 5*k, h:1, side:0, tac:all[(i + 7*k) % 36] })), M = H.model(A, B, { seed:i, levers:lots }), L = H.model(A, B, { seed:i, levers:lots.slice(0, -1) }), at = lots[11].e; if (canon(M.events.slice(0, at)) === canon(L.events.slice(0, at))) stood++; if (canon(M) !== m) moved++;
   }
   ok(none === n, `T1: the default given as tactics, from any moment, is no tactics at all (${none} of ${n})`);
-  ok(as === n, `Run, Flanks and Kick are Keep It Tight, Play Wide and Kick for Territory as they were, to the byte (${as} of ${n})`);
+  ok(as === n, `Run and Kick are Keep It Tight and Kick for Territory as they were, to the byte (${as} of ${n})`);
+  // where each push sends the ball: a side of the pitch about half, both flanks about four in five; nothing pushed, two in three go wide anyway
+  { const went = push => { const c = { left:0, centre:0, right:0 }; let k = 0; for (let i = 0; i < 400; i++) for (const e of H.model(A, B, { seed:i, ...on({ push }) }).events) if (e.s === 0 && ['tackle', 'break', 'error'].includes(e.k)) { c[H.channelOf(e.n)]++; k++; } return Object.values(c).map(v => Math.round(100*v/k)); }, W = Object.fromEntries(TAC.push.map(p => [p, went(p)]));
+    ok(W.left[0] >= 48 && W.left[0] <= 56 && W.right[2] >= 47 && W.right[2] <= 55 && W.flanks[1] >= 17 && W.flanks[1] <= 23 && Math.abs(W.flanks[0] - W.flanks[2]) <= 6 && W.centre.every(v => v >= 28 && v <= 39), `each push goes where it says, left/centre/right in 100: ${Object.entries(W).map(([k, v]) => k + ' ' + v.join('/')).join(', ')}`); }
   ok(level === n, `T2: Attack and Defence are the same match whichever of two level sides plays them, so each is exactly level (${level} of ${n})`);
   ok(stood === n && moved > 0.98*n, `twelve changes in a half all count, the last leaving the match before it alone (${stood} of ${n}; ${moved} other than the default's)`);
   ok(canon(H.tacClean(null)) === canon(TAC0) && [7, 'x', [], {}, { shape:'shout', push:3, style:null }, { shape:'toString' }].every(v => canon(H.tacClean(v)) === canon(TAC0)) && canon(H.tacClean({ push:'left', style:'boot', extra:1 })) === canon({ ...TAC0, push:'left' }) && all.every(t => canon(H.tacClean(t)) === canon(t)), 'whole tactics from anything: a part missing or unknown is the default\'s');
   ok([1, 2, 3, 4, 5, 6, 7].map(H.channelOf).join() === 'left,centre,right,centre,centre,left,right' && H.channelOf(8) === null && Object.values(H.CHANNEL).flat().sort().join() === '1,2,3,4,5,6,7', 'the shirts by channel: left 1 and 6, centre 2, 4 and 5, right 3 and 7');
   { const seen = { left:0, right:0, null:0 }; for (let i = 0; i < 20000; i++) seen[H.weakOf((i*2654435761 + 9) >>> 0)]++; ok(Math.abs(seen.left - 8000) < 300 && Math.abs(seen.right - 8000) < 300 && Math.abs(seen.null - 4000) < 300, `the weak side by a fixture's seed: their left ${pc(seen.left/20000)}%, their right ${pc(seen.right/20000)}%, neither ${pc(seen.null/20000)}% (about 40, 40 and 20)`); }
-  // T2. Measured on 40,000 pairs each (side a and side b on the same seeds; 0.18 either way), points over level: Flanks -0.35, Kick +0.14, Run -0.05 (G4 above
-  // holds those three, the plans they are), Left -0.02, Right -0.11; the most of the 36 Defence with Kick +1.00 and Attack with Kick +0.98, the least Flanks with Run
-  // -0.60. At 3 a pip and at 5, 10,000 pairs, all within 1.3. Here the pushes, and of the rest the ones that move the most
+  // T2. Measured on 40,000 pairs each (side a and side b on the same seeds; 0.18 either way), points over level: Flanks -0.56, Kick +0.14, Run -0.05 (G4 above
+  // holds those two, the plans they are), Left -0.02, Right -0.11; the most of the 36 Defence with Kick +1.00 and Attack with Kick +0.98, the least Attack with
+  // Flanks -0.66. At 3 a pip and at 5, 10,000 pairs, all within 1.3. Here the pushes, and of the rest the ones that move the most
   {
     const N = 4000, base = [], got = {}; let tries = 0; for (let i = 0; i < N; i++) { const m = H.model(A, B, { seed:i }); base.push(m); tries += m.tries[0] + m.tries[1]; }
     const held = (t, n) => { let w = 0, k = 0, tr = 0; for (let i = 0; i < n; i++) for (const side of [0, 1]) { const m = H.model(A, B, { seed:i, levers:[{ e:0, h:1, side, tac:t }] }); w += res(m, side) - res(base[i], side); k++; tr += m.tries[0] + m.tries[1]; } got[say(t)] = tr/k; return 100*w/k; };

@@ -23214,7 +23214,8 @@ const HCM_PLANS = {
    - push: Left or Right sends about half the carries down that side (a third go there anyway), and your players there meet theirs who
      face them, so it is worth more where yours are the better ones. Each fixture's other team has a weak side and a strong one or
      neither (hcmWeak): carries at the weak side break the line more often, at the strong side as much less (HCM.tac.weak and strong).
-     Flanks is Play Wide as it was (HCM_PLANS.wide): more line breaks, more knock-ons and turnovers. Centre is the default.
+     Flanks sends about four carries in five wide, down either side, where two in three go anyway, to meet their wide men, with what Play Wide
+     brought and cost (HCM_PLANS.wide): more line breaks, more knock-ons and turnovers. Centre is the default, no side favoured.
    - style: Kick is Kick for Territory as it was (HCM_PLANS.territory), Run is Keep It Tight (HCM_PLANS.direct), Pass the default. */
 const HC_TAC = { shape:['attack', 'neutral', 'defence'], push:['left', 'centre', 'right', 'flanks'], style:['pass', 'kick', 'run'] };
 const HC_TAC0 = { shape:'neutral', push:'centre', style:'pass' };
@@ -23224,20 +23225,22 @@ const hcTacDiffer = (a, b) => Object.keys(HC_TAC).some(k => a[k] !== b[k]), hcTa
 /* The shirts by channel, a side's own left and right. The other side's mirror them, so your left (1 and 6) meets their right (3 and 7). */
 const HC_CHANNEL = { left:[1, 6], centre:[2, 4, 5], right:[3, 7] }, HC_FACING = { left:'right', centre:'centre', right:'left' };
 const hcChannelOf = shirt => Object.keys(HC_CHANNEL).find(c => HC_CHANNEL[c].includes(shirt)) || null;
+const hcPushed = push => (push === 'flanks' ? [...HC_CHANNEL.left, ...HC_CHANNEL.right] : HC_CHANNEL[push]);   // the shirts a push sends the ball to
 /* Which of the other team's sides is weak in a fixture, 'left' or 'right' (their own), the other then strong, or null for neither (one in five):
    from the fixture's seed (hcSeedFor, src/coach.js) by a stream of its own, never the match's, so the same fixture always has the same. */
 const hcmWeak = seed => { const u = hcRng((seed ^ 0x71C9A3B7) >>> 0)(), q = HCM.tac.odds; return u < q ? 'left' : u < 2*q ? 'right' : null; };
 /* Tactics as the match plays them, a plan's own fields with the three added up: lb, err and to in logits, the style's kicking, open the shape (1
-   Attack, -1 Defence) and own its weight with the ball, and for a push to one side its lane: whose it is, who carries and who meets them by
-   shirt, and what their line breaks gain or lose there. weak: hcmWeak's, for the side it is known to. */
+   Attack, -1 Defence) and own its weight with the ball, and for a push its lane: whose it is, who carries and who meets them by
+   shirt, and what their line breaks gain or lose there (on both flanks nothing, their weak side and their strong one each met as often).
+   weak: hcmWeak's, for the side it is known to. */
 const HCM_TACS = { attack:1, defence:-1, flanks:HCM_PLANS.wide, kick:HCM_PLANS.territory, run:HCM_PLANS.direct };
 function hcmTac(tac, weak = null) {
   const t = hcTacClean(tac), X = HCM.tac, style = HCM_TACS[t.style] || {}, push = HCM_TACS[t.push] || {};
   const p = { ...style, open:HCM_TACS[t.shape] || 0, own:1 + (X.own[t.style] || 0) + (X.own[t.push] || 0) };
   for (const k of ['lb', 'err', 'to']) p[k] = (style[k] || 0) + (push[k] || 0);
-  if (t.push === 'left' || t.push === 'right') {
-    const ours = HC_CHANNEL[t.push], face = HC_FACING[t.push], more = (w, shirts, x) => w.map((v, i) => (shirts.includes(i + 1) ? v*x : v));
-    p.lane = { ours, carry:more(HCM_CARRY, ours, X.carry), meet:more(HCM_TACKLE, HC_CHANNEL[face], X.meet), lb:weak === face ? X.weak : weak ? X.strong : 0 };
+  if (t.push !== 'centre') {
+    const ours = hcPushed(t.push), face = HC_FACING[t.push], more = (w, shirts, x) => w.map((v, i) => (shirts.includes(i + 1) ? v*x : v));
+    p.lane = { ours, carry:more(HCM_CARRY, ours, X.carry), meet:more(HCM_TACKLE, face ? HC_CHANNEL[face] : ours, X.meet), lb:!face || !weak ? 0 : weak === face ? X.weak : X.strong };
   }
   return p;
 }
@@ -25312,6 +25315,13 @@ function hcWatchMatch(hc = hcJob()) {
    is the tactics that play as it did (HC_PLAN_TAC). */
 const HC_PLAN_TAC = { standard:{}, direct:{ style:'run' }, wide:{ push:'flanks' }, territory:{ style:'kick' } };
 const hcWatchTacNow = (W, at = Infinity) => { let t = W && W.tac; for (const x of (W && W.lv) || []) if (x.e <= at) t = x.tac || HC_PLAN_TAC[x.plan]; return hcTacClean(t); };
+/* The tactics now (tac), the event the push in them came in at (from, 0 for the one it kicked off with) and what has been in force since, each
+   from its event (spells: { e, tac }). */
+function hcWatchTacs(W) {
+  let spells = [{ e:0, tac:hcWatchTacNow(W, -1) }];
+  for (const x of (W && W.lv) || []) { const tac = hcTacClean(x.tac || HC_PLAN_TAC[x.plan]), on = tac.push === spells[0].tac.push; spells = on ? [...spells, { e:x.e, tac }] : [{ e:x.e, tac }]; }
+  return { tac:spells[spells.length - 1].tac, from:spells[0].e, spells };
+}
 /* The plan your side plays now, or for tactics the plan nearest them, and the changes of plan left in a half. */
 const hcWatchPlanNow = (W, at = Infinity) => { const x = ((W && W.lv) || []).filter(q => q.e <= at).pop(), t = hcWatchTacNow(W, at); return x && x.plan ? x.plan : t.style === 'kick' ? 'territory' : t.style === 'run' ? 'direct' : t.push === 'flanks' ? 'wide' : 'standard'; };
 const hcWatchHalfOf = (events, at) => { const e = at > 0 ? events[at - 1] : null; return !e ? 1 : e.k === 'half' ? 2 : Math.min(e.h, 2); };   // a change at half time is the second half's
@@ -25540,7 +25550,7 @@ const HC_HINTS = {
   tired:{ down:[K_('{0} is blowing hard.'), K_('{0} is starting to tire.'), K_('{0} looks heavy-legged.')] },
 };
 /* The tactics in a hint, by where they push: the {0} of "{0} is paying off". */
-const HC_TAC_NAME = { left:K_('Pushing left##tactics: ... is paying off'), centre:K_('Going through the middle##tactics: ... is paying off'), right:K_('Pushing right##tactics: ... is paying off'), flanks:K_('Going wide##tactics: ... is paying off') };
+const HC_TAC_NAME = { left:K_('Pushing left##tactics: ... is paying off'), right:K_('Pushing right##tactics: ... is paying off'), flanks:K_('Going wide##tactics: ... is paying off') };
 /* good, back: a carry's metres; the hints: events before the first, and since a plan came in; the plan's mean momentum; the share of the play at one
    end, how much play first, and how many of the last phases must bear it out; a good rating and a poor one (hcWatchRating, 4 to 9.5); how much faster than the seven's mean a man tires, and
    how far into a half before it tells; whether tactics are working (hcTacWorking): the fewest carries to go by, and the line breaks over or under the usual. */
@@ -25574,7 +25584,7 @@ function hcLiveHints(events, at, v, o = {}) {
   const A = HC_LIVE_AT, out = [], add = (id, to, n) => out.push({ key:id + ' ' + to + (n ? ' ' + n : ''), id, to, ...(n ? { n } : null) });
   if (at < A.first) return out;
   HC_WATCH_UNITS.forEach((u, i) => { const s = v.battles[i].state; if (s !== 'even') add(u.id, s); });
-  if (o.from != null) { const w = hcTacWorking(events, at, o.from, o.tac); if (w && w.id !== 'even') add('plan', w.id === 'good' ? 'up' : 'down'); }   // the tactics, as the panel reads them
+  if (o.tacs && o.tacs.tac.push !== 'centre') { const w = hcTacWorking(events, at, o.tacs); if (w && w.id !== 'even') add('plan', w.id === 'good' ? 'up' : 'down'); }   // the push, as the panel reads it; on Centre none is favoured, so there is nothing to name
   if (v.spots >= A.spots && Math.max(...v.territory) >= A.field) {   // the panel's Territory, and the play of the last minutes still at that end: these say where it is now
     const us = v.territory[0] > v.territory[1], here = hcLiveEnd(events, at); if (us ? here > 0 : here < 0) add('field', us ? 'up' : 'down');
   }
@@ -25587,15 +25597,21 @@ function hcLiveHints(events, at, v, o = {}) {
   return out;
 }
 /* Whether the tactics are working (the owner, 26 Dec 2026), for the live text and the panel: a reading of the events shown and nothing else, over your side's
-   carries down the channel you push (channel: tac.push; Flanks both wings, Centre the channel between them) since the tactics came in (from to at).
-   breaks is the line breaks they made there. 'good' is HC_LIVE_AT.up or more over what as many carries bring a side on those tactics against its
-   equal (the model's own odds, hcmTac), 'poor' HC_LIVE_AT.down or more under it, else 'even'; null before HC_LIVE_AT.some of them: too little to say. */
-function hcTacWorking(events, at, from, tac) {
-  const t = hcTacClean(tac), P = hcmTac(t), ours = t.push === 'flanks' ? [...HC_CHANNEL.left, ...HC_CHANNEL.right] : HC_CHANNEL[t.push];
-  const runs = events.slice(Math.max(0, from | 0), at).filter(e => e.s === 0 && ['tackle', 'break', 'error'].includes(e.k) && ours.includes(e.n)), breaks = runs.filter(e => e.k === 'break').length;
-  if (runs.length < HC_LIVE_AT.some) return null;
-  const over = breaks - runs.length*HCM_SIG(HCM.lb.base + P.lb + HCM.tac.open*P.open*P.own);
-  return { id:over >= HC_LIVE_AT.up ? 'good' : over <= -HC_LIVE_AT.down ? 'poor' : 'even', breaks, channel:t.push };
+   carries down the side you push (channel: Flanks both; Centre favours none, so every carry), since that push came in: a change of shape or
+   style starts no new count (the review, 26 Dec 2026: tapping Run put "2 line breaks down the left" back to none). tacs: hcWatchTacs', what
+   was in force when. breaks is the line breaks they made. 'good' is HC_LIVE_AT.up or more over what as many carries bring a side against its
+   equal, each on the shape and style it was made on (the model's own odds, hcmTac), 'poor' HC_LIVE_AT.down or more under it, else 'even'; null
+   before HC_LIVE_AT.some of them: too little to say. */
+function hcTacWorking(events, at, tacs) {
+  const push = tacs.tac.push, ours = push === 'centre' ? null : hcPushed(push), odds = tacs.spells.map(s => { const P = hcmTac(s.tac); return HCM_SIG(HCM.lb.base + P.lb + HCM.tac.open*P.open*P.own); });
+  let runs = 0, breaks = 0, due = 0, k = 0;
+  for (let i = tacs.from; i < at; i++) {
+    const e = events[i]; while (k + 1 < odds.length && tacs.spells[k + 1].e <= i) k++;
+    if (e.s !== 0 || !['tackle', 'break', 'error'].includes(e.k) || (ours && !ours.includes(e.n))) continue;
+    runs++; due += odds[k]; if (e.k === 'break') breaks++;
+  }
+  if (runs < HC_LIVE_AT.some) return null;
+  return { id:breaks - due >= HC_LIVE_AT.up ? 'good' : breaks - due <= -HC_LIVE_AT.down ? 'poor' : 'even', breaks, channel:push };
 }
 /* =========================================================
    Club mode, Club 1: the league engine (the plan's PR 6 in docs/head-coach/, as the owner's decisions of 21 Dec 2026 amend it). Headless:
@@ -39386,7 +39402,7 @@ function navLayer() {                                      // the top layer: the
 }
 function navCands(layer) {
   const out = [];
-  for (const el of layer.querySelectorAll('.btn, .team, .seg button, .sw, .ck-tile, .step, summary, .app-action, .fl-r, .my-box[role="button"], .hq-row, .hq-tick, .hz-pl, .hz-lead, .hz-who, .hr-player, .hy-player, .wk-price, .cb-tile, .hw-range, [data-scroll], .pad-field')) {   // [data-scroll]: a list that scrolls in its own box (club mode's table and its page's lists), so a controller can land on it and scroll it; .pad-field: a name field (Create Team's, Create Your Own Club's), which A opens for typing   // Head Coach's men (src/ui-coach.js): Squad Day's rows and tick boxes, the match-day sheet's players, leaders and the tray's two names, the player of the match and the close season's names, so a man's sheet opens with a controller too; .fl-r: the team screen's Filter's rows; the home's My Team box, one button (src/ui-menus.js); .ck-tile: Your Look's portraits, locks and faces (src/ui-career.js)
+  for (const el of layer.querySelectorAll('.btn, .team, .seg button, .sw, .ck-tile, .step, summary, .app-action, .fl-r, .my-box[role="button"], .hq-row, .hq-tick, .hz-pl, .hz-lead, .hz-who, .hr-player, .hy-player, .wk-price, .cb-tile, .hw-range, .tc-set button, [data-scroll], .pad-field')) {   // [data-scroll]: a list that scrolls in its own box (club mode's table and its page's lists), so a controller can land on it and scroll it; .pad-field: a name field (Create Team's, Create Your Own Club's), which A opens for typing   // Head Coach's men (src/ui-coach.js): Squad Day's rows and tick boxes, the match-day sheet's players, leaders and the tray's two names, the player of the match and the close season's names, so a man's sheet opens with a controller too; .fl-r: the team screen's Filter's rows; the home's My Team box, one button (src/ui-menus.js); .ck-tile: Your Look's portraits, locks and faces (src/ui-career.js)
     if (el.disabled || el.hidden || el.getAttribute('aria-disabled') === 'true' || (el.closest && el.closest('[hidden]'))) continue;
     const r = el.getBoundingClientRect(); if (!r.width || !r.height) continue;
     if (el !== focusEl && el.hasAttribute && el.hasAttribute('data-scroll') && !navScrolls(el) && r.top >= 0 && r.bottom <= (typeof innerHeight === "number" ? innerHeight : Infinity)) continue;   // a short list all in view: nothing to scroll or bring into view, so never a stop, but where the ring is already: brought into view by it, the list was dropped and Down went back to the top (26 Dec 2026)
@@ -50371,7 +50387,7 @@ function hzOpenNote(hc, s) {
   if (!hc.sheet) { const r = hcRested(hc, s); if (r.length) say.push(T_('Rested: {0}', r.map(hcName).join(', '))); }
   // short: the knocks alone in the fewest words, where even the whole corner has no room for all of it (four in one game at 568x320, the review of 23 Dec 2026)
   const short = [...extra, ...(C && C.ko.length ? [T_('Knock: {0}', C.ko.map(pair).join(', '))] : [])].join(langCode === 'ja' ? '' : ' ');
-  return say.length ? { text:say.join(langCode === 'ja' ? '' : ' '), short, undo:null } : null;   // Japanese sentences run on with no space
+  return say.length ? { text:say.join(langCode === 'ja' ? '' : ' '), short, undo:null, open:true } : null;   // Japanese sentences run on with no space
 }
 /* The fitness chip: bars, a word and a colour (Fresh, Tired, Spent, Knock). */
 function hzFit(m) {
@@ -51318,15 +51334,20 @@ DEFAULT_FOCUS['m-hswap'] = () => ($('hs-list').querySelector ? $('hs-list').quer
 /* =========================================================
    The team page's ways in and its tactics (the owner, 26 Dec 2026: "Play, watch, instant should be a smaller slider. It should be watch by
    default. Have player view and an option to view formation via a toggle ... Formation should allow basic tactics ie attack, neutral,
-   defence. Push via a certain area - left right central flanks. Pass v kick v run"). Shown wireframes, he chose the buttons beside the pitch,
-   tactics in Watch and Instant first, changing them at any time in a watched match, and a slider that stays on his last choice.
+   defence. Push via a certain area - left right central flanks. Pass v kick v run"). Shown wireframes, he chose the tactics beside the pitch,
+   in Watch and Instant first, changing them at any time in a watched match, and a slider that stays on his last choice. The tactics were
+   buttons for a morning; he asked for "alternative UI approaches for the right hand side selections. Sliders?" and, shown four, chose the
+   knobs on a line below.
    What each choice does to a match is src/coach-model.js's (HC_TAC); here is what you see and press:
    - The slider, Play | Watch | Instant, under the panel with Kick Off, the page's one yellow button. It is kept with the job (hc.layer) as it
      moves, so the next match opens on it; till it is moved it is on Watch (hcLayerOf). A finger slides it, a tap or a key picks.
    - Players | Formation over the pitch. Players is the seven and the bench (src/ui-coach.js). Formation is the seven lined up as the tactics
-     have them, with where they push and how, and the tactics where the bench was: Shape, Push and Style, one of each. A tap on the pitch
-     picks its side as Push does. Under them, what the assistant has seen of the other side (hcTacTip), and what the choice just made does
-     (TAC_DOES); with the slider on Play, that they are not for a match you play. Not on Kids, who have no tactics.
+     have them, with where they push and how, and the tactics where the bench was: Shape, Push and Style, one of each. The pitch is a picture:
+     a tap on it changes nothing. Under them, what the assistant has seen of the other side (hcTacTip), and what the choice just made does
+     (TAC_DOES); with the slider on Play, that they are for Watch and Instant. Not on Kids, who have no tactics.
+   - Each of the three is a knob on a line with the usual game in the middle: Defence to Attack, Left to Right, Kick to Run. The knob goes with
+     the finger or the mouse and the choice with it; a tap, a key or a controller picks a stop, which is a button of its own. Both Flanks is
+     beside Push, and puts a knob at each end; pressed again it is back in the middle.
    - The same three rows are Watch's Tactics (src/ui-coach-watch.js), with whether they are working.
    ========================================================= */
 const TAC_ROW = { shape:K_('Shape##how a team lines up'), push:K_('Push##where a team attacks'), style:K_('Style##how a team attacks') };
@@ -51338,10 +51359,47 @@ const TAC_DOES = { attack:K_('More line breaks for you, and for them.'), neutral
   left:K_('More of the ball goes down your left.'), centre:K_('Your usual game, no side favoured.'), right:K_('More of the ball goes down your right.'), flanks:K_('More line breaks, more knock-ons.'),
   pass:K_('Your usual game, ball in hand.'), kick:K_('More territory, less of the ball.'), run:K_('Fewer knock-ons, fewer line breaks.') };
 const tacSay = t => Object.keys(HC_TAC).map(k => T_(TAC_WORD[t[k]])).join(' · ');
-/* The three rows, each a name and its choices, the one picked pressed. fit: the attribute the screen's own fitting reads. */
+/* The stops along each line, the usual game (HC_TAC0) in the middle. A push on neither side nor the centre is both flanks: a knob at each end. */
+const TAC_LINE = { shape:['defence', 'neutral', 'attack'], push:['left', 'centre', 'right'], style:['kick', 'pass', 'run'] };
+const tacAt = (k, v) => Math.max(0, TAC_LINE[k].indexOf(v)), tacBoth = (k, v) => !TAC_LINE[k].includes(v);
+/* The three rows, each a name and its line, the stop the knob is on pressed. fit: the attribute the screen's own fitting reads. */
 function tacRows(t, id, fit) {
-  return Object.keys(HC_TAC).map(k => `<div class="tc-row"><p class="lbl" id="${id}-${k}" ${fit}>${T_(TAC_ROW[k])}</p><div class="seg" role="group" aria-labelledby="${id}-${k}">${HC_TAC[k].map(v => `<button data-tac="${k}" data-v="${v}" aria-pressed="${t[k] === v}"><span ${fit}>${T_(TAC_WORD[v])}</span></button>`).join('')}</div></div>`).join('');
+  const stop = (k, v, cls, w) => `<button${cls} data-tac="${k}" data-v="${v}" aria-pressed="${t[k] === v}"><span ${fit}>${T_(w)}</span></button>`;
+  return Object.keys(TAC_LINE).map(k => `<div class="tc-row"><p class="lbl" id="${id}-${k}" ${fit}>${T_(TAC_ROW[k])}</p><div class="tc-set${k === 'push' ? ' more' : ''}" role="group" aria-labelledby="${id}-${k}"><div class="tc-line${tacBoth(k, t[k]) ? ' both' : ''}" style="--at:${tacAt(k, t[k])}"><i class="tc-rail" aria-hidden="true"></i><i class="tc-knob" aria-hidden="true"></i><i class="tc-knob two" aria-hidden="true"></i>${TAC_LINE[k].map(v => stop(k, v, '', TAC_WORD[v])).join('')}</div>${k === 'push' ? stop(k, 'flanks', ' class="tc-both"', K_('Both Flanks##both sides of the pitch, where a team attacks')) : ''}</div></div>`).join('');
 }
+/* The rows already up brought to t in place, so the ring, the focus and a press or a knob under way stay where they are. */
+function tacRowsDraw(box, t) {
+  for (const b of box.querySelectorAll('[data-tac]')) b.setAttribute('aria-pressed', String(t[b.dataset.tac] === b.dataset.v));
+  for (const line of box.querySelectorAll('.tc-line')) if (!tacHeld || !tacHeld.on || tacHeld.line !== line) tacLineDraw(line, t);
+}
+function tacLineDraw(line, t) { const k = line.querySelector('[data-tac]').dataset.tac; line.style.setProperty('--at', tacAt(k, t[k])); line.classList.toggle('both', tacBoth(k, t[k])); }
+/* A knob taken along its line, by a finger or the mouse. The stop nearest it is picked as it goes, so the pitch shows it at once; let go, it
+   sits on that stop. on: the screen's own way of picking (key, value), the tactics as they stand, and when it came up (nothing is taken in the
+   moment a double tap on the way in lands). */
+let tacHeld = null, tacLetGo = -1e9;
+function tacDrag(box, on) {
+  box.addEventListener('pointerdown', e => {
+    const line = e.target && e.target.closest ? e.target.closest('.tc-line') : null;
+    tacHeld = line && performance.now() - on.since() >= CAREER_PICK_HOLD && !tapHeldOn(e.target) ? { id:e.pointerId, x:e.clientX, line, on:false, key:line.querySelector('[data-tac]').dataset.tac, by:on } : null;
+  });
+}
+document.addEventListener('pointermove', e => {
+  const H = tacHeld; if (!H || e.pointerId !== H.id) return;
+  const r = H.line.getBoundingClientRect(); if (!r.width) { tacHeld = null; return; }   // the panel moved on under it
+  if (!H.on && Math.abs(e.clientX - H.x) <= 6) return;
+  const at = clamp((e.clientX - r.left - 12)/Math.max(1, r.width - 24)*2, 0, 2), v = TAC_LINE[H.key][Math.round(at)];
+  if (!H.on) { H.on = true; H.v = H.by.now()[H.key]; H.line.classList.add('held'); H.line.classList.remove('both'); }
+  H.line.style.setProperty('--at', at.toFixed(3));
+  if (v !== H.v) { H.v = v; H.by.set(H.key, v); }
+});
+for (const k of ['pointerup', 'pointercancel']) document.addEventListener(k, e => {
+  const H = tacHeld; if (!H || e.pointerId !== H.id) return;
+  tacHeld = null; if (!H.on) return;
+  tacLetGo = performance.now(); H.line.classList.remove('held'); tacLineDraw(H.line, H.by.now());
+});
+const tacJustSlid = () => performance.now() - tacLetGo < 300;   // the click a browser sends as a slide ends, on the button it began on
+/* What a press on b picks: its stop, or the middle for Both Flanks pressed again. Null for the click that ends a slide. */
+const tacPress = (b, t) => (tacJustSlid() ? null : [b.dataset.tac, b.dataset.v === 'flanks' && t.push === 'flanks' ? 'centre' : b.dataset.v]);
 /* ---------- the seven lined up ---------- */
 /* Where each shirt stands, [across from the left touchline, down from the line they attack], in hundredths of the picture: up the pitch and
    deep to run on to the ball; the same further back; or six in a flat line with the scrum-half sweeping behind it. The push leans them its way. */
@@ -51397,9 +51455,9 @@ function hzViewDraw() {
 }
 function hzTacDraw() {
   const hc = hcJob(), t = hcTac(hc), f = hcAhead(hc), tip = hcTacTip(hc), box = $('hz-tac');
-  const play = hzLayer() === 'play', say = play ? T_('For Watch and Instant only.') : tip ? tacTipSay(tip) : '', does = play ? T_('In Play, you call it on the pitch.') : hzTacNew ? T_(TAC_DOES[hzTacNew]) : '', html = tacRows(t, 'hz-t', 'data-hfit="11"') + `<p class="tc-tip" data-hfit="11">${say}</p><p class="tc-does" data-hfit="11">${does}</p>`;
-  if (box.querySelector && box.querySelector('[data-tac]')) {   // the same buttons, so the ring, the focus and a press under way stay on them
-    for (const b of box.querySelectorAll('[data-tac]')) b.setAttribute('aria-pressed', String(t[b.dataset.tac] === b.dataset.v));
+  const play = hzLayer() === 'play', say = play ? T_('For Watch and Instant.') : tip ? tacTipSay(tip) : '', does = play ? T_('In Play, you call it on the pitch.') : hzTacNew ? T_(TAC_DOES[hzTacNew]) : '', html = tacRows(t, 'hz-t', 'data-hfit="11"') + `<p class="tc-tip" data-hfit="11">${say}</p><p class="tc-does" data-hfit="11">${does}</p>`;
+  if (box.querySelector && box.querySelector('[data-tac]')) {
+    tacRowsDraw(box, t);
     for (const [q, w] of [['.tc-tip', say], ['.tc-does', does]]) { const p = box.querySelector(q); if (p.textContent !== w) p.textContent = w; }
   } else box.innerHTML = html;
   $('hz-form').setAttribute('aria-label', T_('Formation') + ': ' + tacSay(t));
@@ -51407,10 +51465,12 @@ function hzTacDraw() {
 }
 /* As the page opens: a push kept from the last match that is the wrong way for this one (the weak side is this fixture's own), or null. */
 const tacWrongWay = hc => { const tip = hcTacTip(hc), t = hcTac(hc); return tip && hzLayer() !== 'play' && t.push !== tip.push && ['left', 'right'].includes(t.push) ? tacTipSay(tip) : null; };
+/* What the pitch said as the page opened, said again for what has been chosen since: the wrong way's advice goes once it is taken, or Play is picked. */
+function hzNoteAgain() { const hc = hcJob(); if (hkNote && hkNote.open) hkNote = hzOpenNote(hc, hcSheet(hc)); }
 const tacTipSay = tip => (tip.push === 'left' ? T_('Their right side is weak. Push left.') : T_('Their left side is weak. Push right.'));
 function hzTacSet(key, v) {
   if (!hcTacSet(hcJob(), key, v)) return false;
-  hzTacNew = v; menuSound('press'); hzTacDraw(); hzFitAll($('hz-tac')); hzSay(tacSay(hcTac(hcJob())) + '. ' + (hzLayer() === 'play' ? $('hz-tac').querySelector('.tc-does').textContent : T_(TAC_DOES[v])));
+  hzTacNew = v; hzNoteAgain(); menuSound('press'); hzTacDraw(); hzFitAll($('hz-tac')); hzSay(tacSay(hcTac(hcJob())) + '. ' + (hzLayer() === 'play' ? $('hz-tac').querySelector('.tc-does').textContent : T_(TAC_DOES[v])));
   return true;
 }
 /* The slider: where it is, moved, and what Kick Off does. */
@@ -51422,25 +51482,25 @@ function hzSlideDraw() {
 }
 function hzLayerSet(k) {
   const hc = hcJob(); if (!hc || !HC_LAYERS.includes(k) || k === hc.layer) return false;
-  hcLayerTo(hc, k); save(); menuSound('press'); hzSlideDraw();
-  if (hzView === 'formation') { hzTacDraw(); hzFitAll($('hz-tac')); }   // the tactics are not for a match you play yet: it says so
+  hcLayerTo(hc, k); save(); menuSound('press'); hzSlideDraw(); hzNoteAgain();
+  if (hzView === 'formation') { hzTacDraw(); hzFitAll($('hz-tac')); } else hzRefresh();   // the tactics are not for a match you play yet: it says so
   return true;
 }
 function hzKick() { return { play:hcPlayGo, watch:hcWatchGo, instant:hcSimGo }[hzLayer()](); }
 {
   const late = f => e => { if (!careerTapEarly(e, hkSheetAt)) f(e); };   // a double tap on Pick Team presses nothing on the page it opens
-  for (const k of HC_LAYERS) $(HZ_STOPS[k]).addEventListener('click', late(() => hzLayerSet(k)));
+  for (const k of HC_LAYERS) $(HZ_STOPS[k]).addEventListener('click', late(() => { if (!tacJustSlid()) hzLayerSet(k); }));
   $('hz-kick').addEventListener('click', late(() => hzKick()));
   $('hz-v-players').addEventListener('click', late(() => hzViewSet('players')));
   $('hz-v-formation').addEventListener('click', late(() => hzViewSet('formation')));
-  $('hz-tac').addEventListener('click', late(e => { const b = e.target && e.target.closest ? e.target.closest('[data-tac]') : null; if (b) hzTacSet(b.dataset.tac, b.dataset.v); }));
-  $('hz-form').addEventListener('click', late(e => { const r = $('hz-form').getBoundingClientRect(); if (r.width) hzTacSet('push', ['left', 'centre', 'right'][clamp(Math.floor((e.clientX - r.left)/r.width*3), 0, 2)]); }));
-  // a finger or the mouse along the slider moves it as it goes; lifted, the click on the stop under it is the same choice
+  $('hz-tac').addEventListener('click', late(e => { const b = e.target && e.target.closest ? e.target.closest('[data-tac]') : null, p = b && tacPress(b, hcTac(hcJob())); if (p) hzTacSet(...p); }));
+  tacDrag($('hz-tac'), { since:() => hkSheetAt, now:() => hcTac(hcJob()), set:hzTacSet });
+  // a finger or the mouse along the slider moves it as it goes; the click that ends a short slide, on the stop it began on, is not a tap on that stop
   const bar = $('hz-slide'); let by = null;
   const slide = e => { const r = bar.getBoundingClientRect(); if (r.width) hzLayerSet(HC_LAYERS[clamp(Math.floor((e.clientX - r.left)/r.width*3), 0, 2)]); };
   bar.addEventListener('pointerdown', e => { by = performance.now() - hkSheetAt < CAREER_PICK_HOLD || tapHeldOn(e.target) ? null : { id:e.pointerId, x:e.clientX }; });
   document.addEventListener('pointermove', e => { if (by && e.pointerId === by.id && !$('s-coach-sheet').hidden && (by.on || Math.abs(e.clientX - by.x) > 6)) { by.on = true; slide(e); } });
-  for (const k of ['pointerup', 'pointercancel']) document.addEventListener(k, e => { if (by && e.pointerId === by.id) by = null; });
+  for (const k of ['pointerup', 'pointercancel']) document.addEventListener(k, e => { if (by && e.pointerId === by.id) { if (by.on) tacLetGo = performance.now(); by = null; } });
 }
 /* =========================================================
    A team talk's pop-up (#m-talk; the owner, 25 Dec 2026: "a question or a scenario more as a pop-out closer to a dilemma"), laid out as a club's
@@ -51790,8 +51850,8 @@ function hwSoon() {
 /* The last thing that happened with a line of its own. */
 const hwLastTold = () => { const W = hkW; for (let i = W.at - 1; i >= 0; i--) if (hcLiveKind(W.m.events[i])) return W.m.events[i]; return W.m.events[0]; };
 function hwHints(at = hkW.at, view = hkW.view) {
-  const W = hkW, w = hcWatchLive(), lv = w ? w.w.lv : [];
-  return hcLiveHints(W.m.events, at, view, { from:W.kids || !w ? null : lv.length ? lv[lv.length - 1].e : 0, tac:w ? hcWatchTacNow(w.w) : null, tire:W.live.tire });
+  const W = hkW, w = hcWatchLive();
+  return hcLiveHints(W.m.events, at, view, { tacs:W.kids || !w ? null : hcWatchTacs(w.w), tire:W.live.tire });
 }
 /* What comes while a hint would be up: how long it can stay, by key (seconds are the match's: secs*HW.normal at this speed), before a score or a call
    takes its place or it is no longer so. Only whether to put it up now or later is decided here; its words are of what has been shown. One
@@ -52047,7 +52107,7 @@ function hwPanel(W, v) {
   const half = W.mode === 'half', tac = W.kids ? '' : `<button class="btn hw-tac${half ? ' two' : ''}" id="hw-tac"${L ? '' : ' disabled'}><span class="lbl" data-fit>${T_('Tactics')}</span><b data-fit${half ? '="wrap"' : ''}>${tacSay(t)}</b></button>`;   // at half time it shares its row with Second Half, so its three words may take two lines
   if (W.mode === 'tactics') {
     return `<p class="lbl hw-ph" data-fit>${T_('Tactics')}</p><div class="hw-tacs">${tacRows(t, 'hw-t', 'data-fit')}</div>
-      <p class="hw-said" id="hw-said" role="status" data-fit="wrap">${esc(hwTacSay(L, t))}</p>
+      <p class="hw-said" id="hw-said" role="status" data-fit="wrap">${esc(hwTacSay(L))}</p>
       <button class="btn primary hw-go" id="hw-back" data-back><span data-fit>${W.brk ? T_('Back') : T_('Back to the Match')}</span></button>`;
   }
   if (W.mode === 'unit') {
@@ -52091,11 +52151,12 @@ function hwMorph(box, html) {
   const same = (a, b) => a.childNodes.length === b.childNodes.length && [...a.childNodes].every((c, i) => key(c) === key(b.childNodes[i]) && same(c, b.childNodes[i]));
   if (!same(box, t.content)) { box.innerHTML = html; return true; }
   const keep = (a, name) => (name === 'style' && a.hasAttribute('data-fit')) || (a.nodeName === 'CANVAS' && (name === 'width' || name === 'height'));
+  const held = a => tacHeld && tacHeld.on && tacHeld.line === a;   // a tactics line whose knob is in the hand (src/ui-coach-tactics.js): left as it is
   const sync = (a, b) => {
     if (a.nodeType !== 1) { if (a.nodeValue !== b.nodeValue) a.nodeValue = b.nodeValue; return; }
     const ring = a.classList.contains('padfocus');
-    for (const { name } of [...a.attributes]) if (!b.hasAttribute(name) && !keep(a, name) && !(ring && name === 'class')) a.removeAttribute(name);
-    for (const { name, value } of [...b.attributes]) { const v = ring && name === 'class' ? value + ' padfocus' : value; if (a.getAttribute(name) !== v) a.setAttribute(name, v); }
+    if (!held(a)) for (const { name } of [...a.attributes]) if (!b.hasAttribute(name) && !keep(a, name) && !(ring && name === 'class')) a.removeAttribute(name);
+    if (!held(a)) for (const { name, value } of [...b.attributes]) { const v = ring && name === 'class' ? value + ' padfocus' : value; if (a.getAttribute(name) !== v) a.setAttribute(name, v); }
     if (ring && !a.classList.contains('padfocus')) a.classList.add('padfocus');
     a.childNodes.forEach((c, i) => sync(c, b.childNodes[i]));
   };
@@ -52110,7 +52171,7 @@ function hwWire() {
   each('[data-unit]', b => hwPanelSet('unit', +b.dataset.unit));
   each('#hw-tac', () => hwPanelSet('tactics'));
   each('#hw-back', () => hwPanelSet(hkW.brk ? 'half' : 'stats'));
-  each('[data-tac]', b => hwTac(b.dataset.tac, b.dataset.v));
+  each('[data-tac]', b => { const p = tacPress(b, hwTacNow()); if (p) hwTac(...p); });
   each('[data-call]', b => hwCall(b.dataset.call));
   const dec = hwQ('#hw-dec');
   if (dec && dec.addEventListener) { dec.addEventListener('input', () => hwDecide(+dec.value)); dec.addEventListener('click', () => { if (navPressing) hwDecide((settings.calls + 1) % 3); }); }   // a controller's A moves it on, its Left and Right step it (hwNav)
@@ -52122,28 +52183,30 @@ function hwPanelSet(mode, unit) {
   if (W.call) mode = 'call';                             // the call waits, whatever is pressed
   if (W.brk ? mode !== 'half' && mode !== 'tactics' : mode === 'half') mode = W.brk ? 'half' : 'stats';   // at half time only its card or Tactics, till Second Half
   W.mode = mode; if (unit != null) W.unit = unit;
-  if (mode !== 'tactics') W.tacSaid = '';
   hkWPanelAt = performance.now();
   hwRender();
   const first = mode === 'tactics' ? hwQ('[aria-pressed="true"]') : mode === 'unit' ? hwQ('#hw-back') : mode === 'half' ? hwQ('#hw-go') : hwQ('#hw-tac') || hwQ('[data-unit]');
   if (focusEl && first) setFocus(first);              // a controller's ring follows into the panel and back
 }
 /* One of the tactics picked: from the next phase, the match recomputed (what was shown stands). At any time, as often as you like. */
+const hwTacNow = () => { const L = hcWatchLive(); return L ? hcWatchTacNow(L.w) : HC_TAC0; };
 function hwTac(key, v) {
   const W = hkW; if (!W) return false;
   const r = hcWatchTac(key, v, W.at);
   if (!r || !r.ok) return false;
-  W.m = hcWatchMatch(); hwView(); W.tacSaid = T_('From the next phase.'); menuSound('magnet');
+  W.m = hcWatchMatch(); hwView(); menuSound('magnet');
   hwRender();
   return true;
 }
-/* Under them, whether they are working (hcTacWorking, src/coach-live.js: read from what has been shown since they came in), with the line breaks down the
-   side they push; till there is enough to go on, that the change is in from the next phase, or that it is early. */
-function hwTacSay(L, t) {
-  const W = hkW, last = L && L.w.lv.length ? L.w.lv[L.w.lv.length - 1].e : 0, w = L ? hcTacWorking(W.m.events, W.at, last, t) : null;
-  if (!w) return W.tacSaid || T_('Too early to say.');
+/* Under them, that a change is in from the next phase, till that phase comes; then whether they are working (hcTacWorking, src/coach-live.js: read from
+   what has been shown since the push came in), with the line breaks down the side they push, or that it is early. */
+function hwTacSay(L) {
+  const W = hkW, lv = L ? L.w.lv : [];
+  if (lv.length && lv[lv.length - 1].e >= W.at) return T_('From the next phase.');
+  const w = L ? hcTacWorking(W.m.events, W.at, hcWatchTacs(L.w)) : null;
+  if (!w) return T_('Too early to say.');
   const n = w.breaks, on = w.channel === 'left' ? TN_(n, '{0} line break down the left', '{0} line breaks down the left') : w.channel === 'right' ? TN_(n, '{0} line break down the right', '{0} line breaks down the right')
-    : w.channel === 'flanks' ? TN_(n, '{0} line break out wide', '{0} line breaks out wide') : TN_(n, '{0} line break through the middle', '{0} line breaks through the middle');
+    : w.channel === 'flanks' ? TN_(n, '{0} line break out wide', '{0} line breaks out wide') : TN_(n, '{0} line break##the whole side, no side of the pitch favoured', '{0} line breaks##the whole side, no side of the pitch favoured');
   return w.id === 'good' ? T_('Working: {0}.##the tactics, and what they have brought', on) : w.id === 'poor' ? T_('Not working: {0}.##the tactics, and what they have brought', on) : T_('Even so far: {0}.##the tactics, and what they have brought', on);
 }
 /* The call made: the match recomputed from the penalty (what was shown stands), and on at once, paused or not, as Second Half does; back in
@@ -52152,7 +52215,7 @@ function hwCall(c) {
   const W = hkW; if (!W || !W.call || !hcWatchCall(c, W.at)) return false;
   W.call = null; W.m = hcWatchMatch(); W.mode = W.from === 'tactics' ? 'tactics' : 'stats'; W.paused = false; hwLiveUp(T_(HC_CALL.names[c]), 0);
   hkWPanelAt = performance.now(); menuSound('magnet'); hwView(); hwRender();
-  if (focusEl) setFocus(DEFAULT_FOCUS['s-coach-watch']());
+  if (focusEl) setFocus((W.mode === 'tactics' && hwQ('[aria-pressed="true"]')) || DEFAULT_FOCUS['s-coach-watch']());   // back in Tactics, the ring too: it went to the speed button
   return true;
 }
 /* The Decisions slider moved. */
@@ -52220,6 +52283,7 @@ window.addEventListener('keydown', e => {
 $('hw-pause').addEventListener('click', e => { if (!careerTapEarly(e, hkWatchAt)) hwPauseTap(); });
 $('hw-speed').addEventListener('click', e => { if (!careerTapEarly(e, hkWatchAt)) hwSpeedTap(); });
 $('hw-finish').addEventListener('click', e => { if (!careerTapEarly(e, hkWatchAt)) hwFinish(); });
+tacDrag($('hw-side'), { since:() => Math.max(hkWatchAt, hkWPanelAt), now:hwTacNow, set:hwTac });
 DEFAULT_FOCUS['s-coach-watch'] = () => (hkW && hkW.mode === 'call' ? hwQ('[data-own]') || $('hw-speed') : hkW && hkW.mode === 'half' ? $('hw-go') : hkW && hkW.mode === 'full' ? $('hw-go') : $('hw-tac') || $('hw-speed'));
 /* =========================================================
    Club mode's screens (Club 2, src/club.js): Manage's choice of job, a new club, the club's hub, the season's end, the club's own page,
@@ -54447,7 +54511,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     afterMatch:hcAfterMatch, on:hcOn, yearGo:hcYearGo, tableOpen:hcTableOpen, setLast:v => { hcLast = v; }, resultShow:hcResultShow,
     breakdown:hcBreakdown, reasons:hcReasons, traitsOf:hcTraitsOf, stageOf:hcStageOf, shirtLean:hcShirtLean, sevenSide:hcSevenSide, manBack:hcManBack, manCaptain:hcManCaptain, renameShow:hcRenameShow, keyOpen:hcKeyOpen, keyClose:hcKeyClose, manFrom:() => hkManFrom,
     HALF:HC_HALF, SAY:HC_SAY, TALK:HC_TALK, TALK_LINES:HC_TALK_LINES, talkClean:hcTalkClean, talkV:hcTalkV, talkFit:hcTalkFit, talkDraw:hcTalkDraw, halfTalkOn:hcHalfTalkOn, halfTalk:hcHalfTalk, talkUp:() => tkUp, talkAsk:hcTalkAsk, talkHalf:hcTalkHalf, talkDone:hcTalkDone, talkShut:hcTalkShut, talkDraw:() => { tkDraw(); careerFit($('m-talk')); }, talkPass:hcTalkPass, talkWhy:hcTalkWhy, talkStake:hcTalkStake, talkScene:hcTalkScene, talkState:hcTalkState, HALF_SCENES:HC_HALF_SCENES, FULL_SCENES:HC_FULL_SCENES, TALK_ROOM:HC_TALK_ROOM, TALK_ONE:HC_TALK_ONE, TALK_SAY:HC_TALK_SAY, WHY:HC_WHY, commentOn:hcCommentOn, comment:hcComment, talkLines:hcTalkLines,
-    TAC:HC_TAC, TAC0:HC_TAC0, tacClean:hcTacClean, tac:hcTac, tacSet:hcTacSet, tacTip:hcTacTip, tacWorking:hcTacWorking, CHANNEL:HC_CHANNEL, channelOf:hcChannelOf, watchTac:hcWatchTac, watchTacNow:hcWatchTacNow, modelTac:hcmTac, weakOf:hcmWeak,   // tactics (26 Dec 2026)
+    TAC:HC_TAC, TAC0:HC_TAC0, tacClean:hcTacClean, tac:hcTac, tacSet:hcTacSet, tacTip:hcTacTip, tacWorking:hcTacWorking, watchTacs:hcWatchTacs, CHANNEL:HC_CHANNEL, channelOf:hcChannelOf, watchTac:hcWatchTac, watchTacNow:hcWatchTacNow, modelTac:hcmTac, weakOf:hcmWeak,   // tactics (26 Dec 2026)
     model:modelMatch, edge:hcmUp, edge1:hcmUp1, modelUs:hcModelUs, modelThem:hcModelThem, modelTally, modelSide:hcmSide, modelPom:hcmPom, HCM, PLANS:HCM_PLANS, KINDS:HCM_KINDS, modelShare:hcmShare, goldShare:GOLD_SHARE,
     WATCH_UNITS:HC_WATCH_UNITS, WATCH_STATES:HC_WATCH_STATES, watchStart:hcWatchStart, watchMatch:hcWatchMatch, watchLevers:hcWatchLevers, watchPlan:hcWatchPlan, watchPlanNow:hcWatchPlanNow, watchLeft:hcWatchLeft, watchHalfOf:hcWatchHalfOf,
     watchTalk:hcWatchTalk, watchTalkOn:hcWatchTalkOn, watchMark:hcWatchMark, watchResolve:hcWatchResolve, watchFinish:hcWatchFinish, watchClean:hcWatchClean, watchView:hcWatchView, watchRating:hcWatchRating, watchClock:hcWatchClock, watchKey:hcWatchKey, watchLive:hcWatchLive, watchAsks:hcWatchAsks, watchCall:hcWatchCall, watchCallTap:hwCall, watchDecide:hwDecide, CALL:HC_CALL,

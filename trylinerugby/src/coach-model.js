@@ -143,7 +143,8 @@ const HCM_PLANS = {
    - push: Left or Right sends about half the carries down that side (a third go there anyway), and your players there meet theirs who
      face them, so it is worth more where yours are the better ones. Each fixture's other team has a weak side and a strong one or
      neither (hcmWeak): carries at the weak side break the line more often, at the strong side as much less (HCM.tac.weak and strong).
-     Flanks is Play Wide as it was (HCM_PLANS.wide): more line breaks, more knock-ons and turnovers. Centre is the default.
+     Flanks sends about four carries in five wide, down either side, where two in three go anyway, to meet their wide men, with what Play Wide
+     brought and cost (HCM_PLANS.wide): more line breaks, more knock-ons and turnovers. Centre is the default, no side favoured.
    - style: Kick is Kick for Territory as it was (HCM_PLANS.territory), Run is Keep It Tight (HCM_PLANS.direct), Pass the default. */
 const HC_TAC = { shape:['attack', 'neutral', 'defence'], push:['left', 'centre', 'right', 'flanks'], style:['pass', 'kick', 'run'] };
 const HC_TAC0 = { shape:'neutral', push:'centre', style:'pass' };
@@ -153,20 +154,22 @@ const hcTacDiffer = (a, b) => Object.keys(HC_TAC).some(k => a[k] !== b[k]), hcTa
 /* The shirts by channel, a side's own left and right. The other side's mirror them, so your left (1 and 6) meets their right (3 and 7). */
 const HC_CHANNEL = { left:[1, 6], centre:[2, 4, 5], right:[3, 7] }, HC_FACING = { left:'right', centre:'centre', right:'left' };
 const hcChannelOf = shirt => Object.keys(HC_CHANNEL).find(c => HC_CHANNEL[c].includes(shirt)) || null;
+const hcPushed = push => (push === 'flanks' ? [...HC_CHANNEL.left, ...HC_CHANNEL.right] : HC_CHANNEL[push]);   // the shirts a push sends the ball to
 /* Which of the other team's sides is weak in a fixture, 'left' or 'right' (their own), the other then strong, or null for neither (one in five):
    from the fixture's seed (hcSeedFor, src/coach.js) by a stream of its own, never the match's, so the same fixture always has the same. */
 const hcmWeak = seed => { const u = hcRng((seed ^ 0x71C9A3B7) >>> 0)(), q = HCM.tac.odds; return u < q ? 'left' : u < 2*q ? 'right' : null; };
 /* Tactics as the match plays them, a plan's own fields with the three added up: lb, err and to in logits, the style's kicking, open the shape (1
-   Attack, -1 Defence) and own its weight with the ball, and for a push to one side its lane: whose it is, who carries and who meets them by
-   shirt, and what their line breaks gain or lose there. weak: hcmWeak's, for the side it is known to. */
+   Attack, -1 Defence) and own its weight with the ball, and for a push its lane: whose it is, who carries and who meets them by
+   shirt, and what their line breaks gain or lose there (on both flanks nothing, their weak side and their strong one each met as often).
+   weak: hcmWeak's, for the side it is known to. */
 const HCM_TACS = { attack:1, defence:-1, flanks:HCM_PLANS.wide, kick:HCM_PLANS.territory, run:HCM_PLANS.direct };
 function hcmTac(tac, weak = null) {
   const t = hcTacClean(tac), X = HCM.tac, style = HCM_TACS[t.style] || {}, push = HCM_TACS[t.push] || {};
   const p = { ...style, open:HCM_TACS[t.shape] || 0, own:1 + (X.own[t.style] || 0) + (X.own[t.push] || 0) };
   for (const k of ['lb', 'err', 'to']) p[k] = (style[k] || 0) + (push[k] || 0);
-  if (t.push === 'left' || t.push === 'right') {
-    const ours = HC_CHANNEL[t.push], face = HC_FACING[t.push], more = (w, shirts, x) => w.map((v, i) => (shirts.includes(i + 1) ? v*x : v));
-    p.lane = { ours, carry:more(HCM_CARRY, ours, X.carry), meet:more(HCM_TACKLE, HC_CHANNEL[face], X.meet), lb:weak === face ? X.weak : weak ? X.strong : 0 };
+  if (t.push !== 'centre') {
+    const ours = hcPushed(t.push), face = HC_FACING[t.push], more = (w, shirts, x) => w.map((v, i) => (shirts.includes(i + 1) ? v*x : v));
+    p.lane = { ours, carry:more(HCM_CARRY, ours, X.carry), meet:more(HCM_TACKLE, face ? HC_CHANNEL[face] : ours, X.meet), lb:!face || !weak ? 0 : weak === face ? X.weak : X.strong };
   }
   return p;
 }

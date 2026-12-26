@@ -62,6 +62,13 @@ function hcWatchMatch(hc = hcJob()) {
    is the tactics that play as it did (HC_PLAN_TAC). */
 const HC_PLAN_TAC = { standard:{}, direct:{ style:'run' }, wide:{ push:'flanks' }, territory:{ style:'kick' } };
 const hcWatchTacNow = (W, at = Infinity) => { let t = W && W.tac; for (const x of (W && W.lv) || []) if (x.e <= at) t = x.tac || HC_PLAN_TAC[x.plan]; return hcTacClean(t); };
+/* The tactics now (tac), the event the push in them came in at (from, 0 for the one it kicked off with) and what has been in force since, each
+   from its event (spells: { e, tac }). */
+function hcWatchTacs(W) {
+  let spells = [{ e:0, tac:hcWatchTacNow(W, -1) }];
+  for (const x of (W && W.lv) || []) { const tac = hcTacClean(x.tac || HC_PLAN_TAC[x.plan]), on = tac.push === spells[0].tac.push; spells = on ? [...spells, { e:x.e, tac }] : [{ e:x.e, tac }]; }
+  return { tac:spells[spells.length - 1].tac, from:spells[0].e, spells };
+}
 /* The plan your side plays now, or for tactics the plan nearest them, and the changes of plan left in a half. */
 const hcWatchPlanNow = (W, at = Infinity) => { const x = ((W && W.lv) || []).filter(q => q.e <= at).pop(), t = hcWatchTacNow(W, at); return x && x.plan ? x.plan : t.style === 'kick' ? 'territory' : t.style === 'run' ? 'direct' : t.push === 'flanks' ? 'wide' : 'standard'; };
 const hcWatchHalfOf = (events, at) => { const e = at > 0 ? events[at - 1] : null; return !e ? 1 : e.k === 'half' ? 2 : Math.min(e.h, 2); };   // a change at half time is the second half's
