@@ -159,10 +159,11 @@ function resume() {
   else if (c && c.kind === 'maul' && !c.after) maulResume(c);   // src/maul.js
 }
 /* A two-tap confirm (Quit, Delete Team, Start Fresh, Start New Career, Remove League): the first tap asks again, and the second
-   counts only once CONFIRM.gap has passed, so a quick double tap (a child mashing, or one tap read twice) only asks. */
+   counts only once CONFIRM.gap has passed since the last one, so a quick double tap (one tap read twice) only asks, and so does a mash, for as
+   long as it goes on (six taps in a second ended a career: the review of 26 Dec 2026). */
 const CONFIRM = { gap:500, at:0 };
 function confirmArm() { CONFIRM.at = Date.now(); }
-const confirmSoon = () => Date.now() - CONFIRM.at < CONFIRM.gap;
+const confirmSoon = () => { const soon = Date.now() - CONFIRM.at < CONFIRM.gap; if (soon) confirmArm(); return soon; };
 /* A held Enter repeats: what it armed it never confirms as well (the review of 26 Dec 2026: held for a second it asked and signed). A new press does. */
 let confirmKeyAt = 0;
 if (document.addEventListener) document.addEventListener('keydown', e => {

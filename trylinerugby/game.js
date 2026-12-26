@@ -21354,7 +21354,7 @@ function careerRepair(cr) {
   careerEnter(cr, { phase:'transfer' });             // a cup that could not be kept: on to the window
   return true;
 }
-function careerEnd() { if (practice) return; career = null; careerLast = null; save(); }   // Start New Career, or Start Fresh
+function careerEnd() { if (practice) return; career = null; careerLast = null; save(); }   // Start New Career
 
 /* ---------- training ---------- */
 function careerDrills(cr) {                          // the games that exist right now, in the Skill Games' order; no contact game for the youngest and no Driving for a Junior (practiceBarred)
@@ -22207,19 +22207,21 @@ function pressShirt(data,kit,trim){
     }
   }
 }
-let pressSheet;
+const PRESS_SHEET={src:'assets/press-players.jpg',cols:4,rows:3},pressSheets={};   // the career's own dozen; a club's player has his photo from the team sheet's (src/squad-face.js)
 function drawPressPortrait(root,r){
   const cv=root.querySelector?.('.press-model'),p=r.photo;
   if(!cv||!p)return;
+  const own=Number.isInteger(p.cell),S=own?SQUAD_SHEET:PRESS_SHEET;
+  let pressSheet=pressSheets[S.src];
   if(!pressSheet){
-    pressSheet=new Image();
-    pressSheet.src='assets/press-players.jpg';
+    pressSheet=pressSheets[S.src]=new Image();
+    pressSheet.src=S.src;
   }
   const draw=()=>{
     if(!cv.isConnected)return;
-    const g=cv.getContext('2d'),n=Number.isInteger(p.cell)?p.cell:pressFace(p.look);   // cell: a club's player, his own photo (src/squad-face.js)
-    const w=pressSheet.naturalWidth/4,h=pressSheet.naturalHeight/3;
-    g.drawImage(pressSheet,n%4*w+2,Math.floor(n/4)*h+2,w-4,h-4,0,0,cv.width,cv.height);
+    const g=cv.getContext('2d'),n=own?p.cell:pressFace(p.look),in_=own?0:2;
+    const w=pressSheet.naturalWidth/S.cols,h=pressSheet.naturalHeight/S.rows;
+    g.drawImage(pressSheet,n%S.cols*w+in_,Math.floor(n/S.cols)*h+in_,w-2*in_,h-2*in_,0,0,cv.width,cv.height);
     const pixels=g.getImageData(0,0,cv.width,cv.height);
     pressHair(pixels.data,p.look.hair);
     pressShirt(pixels.data,p.kit,p.trim);
@@ -40514,10 +40516,11 @@ function resume() {
   else if (c && c.kind === 'maul' && !c.after) maulResume(c);   // src/maul.js
 }
 /* A two-tap confirm (Quit, Delete Team, Start Fresh, Start New Career, Remove League): the first tap asks again, and the second
-   counts only once CONFIRM.gap has passed, so a quick double tap (a child mashing, or one tap read twice) only asks. */
+   counts only once CONFIRM.gap has passed since the last one, so a quick double tap (one tap read twice) only asks, and so does a mash, for as
+   long as it goes on (six taps in a second ended a career: the review of 26 Dec 2026). */
 const CONFIRM = { gap:500, at:0 };
 function confirmArm() { CONFIRM.at = Date.now(); }
-const confirmSoon = () => Date.now() - CONFIRM.at < CONFIRM.gap;
+const confirmSoon = () => { const soon = Date.now() - CONFIRM.at < CONFIRM.gap; if (soon) confirmArm(); return soon; };
 /* A held Enter repeats: what it armed it never confirms as well (the review of 26 Dec 2026: held for a second it asked and signed). A new press does. */
 let confirmKeyAt = 0;
 if (document.addEventListener) document.addEventListener('keydown', e => {
@@ -44946,7 +44949,7 @@ function storeRefresh(granted) {
   if (!$('s-home').hidden) renderHome();
   if (!$('s-teams').hidden) renderTeams();
   if (!$('s-join').hidden) renderJoin();
-  if (!$('s-career-end').hidden) storeMark($('ce-go'), 'career');   // Continue after the free first season: its lock goes as the unlock arrives
+  if (!$('s-career-end').hidden) { if ($('ce-go')) storeMark($('ce-go'), 'career'); careerEndLock(); }   // Continue after the free first season: its lock goes as the unlock arrives, and Start New Career beside Back to Menu with it
   if ($('m-store').hidden) return;
   if (storeUi.unpriced && storePrices[storeUi.unpriced]) { storeUi.unpriced = null; storeUi.msg = ''; }   // the store answered after all: its out-of-reach message goes
   if (granted && !storeUi.busy) {
@@ -48734,7 +48737,7 @@ const trophyMarks = kinds => (typeof trophyMetal === 'function' ? kinds.filter(B
 function renderCareerEnd() {
   const cr = career, title = $('ce-title'), body = $('ce-body'), act = $('ce-act');
   careerRestartOff();
-  const locked = !storeHas('career'); $('ce-new').hidden = !locked; $('ce-row').classList.toggle('one', !locked);
+  careerEndLock();
   if (cr.phase === 'transfer') { renderCareerMove(); return; }
   const out = careerOutcome(cr), team = careerTeamNow(cr);
   if (!out) return;                                  // careerOpen puts right a phase with nothing to show before it gets here
@@ -48787,6 +48790,7 @@ function renderCareerMove() {
 /* Start New Career wipes the career and its trophies, so it takes a second tap, as Start Fresh does. It is in My Career, under the Journal, and
    not on the screens between phases (the owner, 26 Dec 2026: "Strange place to have it constantly able to quit"), but for the one where
    Continue is locked: the end of a free first season, where another first season is the only free way on (storeSeasonFree, src/store.js). */
+function careerEndLock() { const locked = !storeHas('career'); $('ce-new').hidden = !locked; $('ce-row').classList.toggle('one', !locked); }   // and as the Full Game arrives, or goes, with that screen up (storeRefresh)
 function careerRestartOff() { careerRestartArmed = false; $('cr-reset').textContent = $('ce-new').textContent = T_('Start New Career'); }
 function careerRestart(b = $('ce-new')) {
   if (!careerRestartArmed) { careerRestartArmed = true; confirmArm(); b.textContent = T_('Tap Again to Start New Career'); return false; }
@@ -49642,8 +49646,9 @@ function careerLifePick(i) {                         // a tap on a choice: its e
      part of each cell to show (shares of the cell, about square), and for men and for women the cells of each skin tone in LOOK_SKIN's order,
      the lightest first, any number of each (cell 0 is the top left, counted along the rows). Its hair and shirts are the same colour keys:
      magenta hair, a blue shirt with cyan piping. */
-const SQUAD_SHEET = { src:'assets/press-players.jpg', cols:4, rows:3, crop:{ x:0.25, y:0, w:0.65, h:0.98 },
-  men:[[0], [1], [4], [5], [8], [9]], women:[[2], [3], [6], [7], [10], [11]] };
+const SQUAD_SHEET = { src:'assets/squad-faces.jpg', cols:8, rows:6, crop:{ x:1/6, y:0, w:2/3, h:1 },   // tools/squad-sheet.py cuts it: 48 people made up for the game, nobody real
+  men:[[0, 1, 2, 3], [8, 9, 10, 11, 17], [16, 18, 19], [24, 25, 26, 27], [32, 33, 34, 35], [40, 41, 42, 43]],
+  women:[[4, 5, 6, 7], [12, 13, 14, 15], [20, 21, 22, 23], [28, 29, 30, 31], [36, 37, 38, 39], [44, 45, 46, 47]], pitch:true };   // pitch: the photos on the pitch's seven too, not the list alone
 const SQUAD_HAIR = [[0, 2, 4, 1, 5, 3], [1, 3, 0, 2, 5, 4], [0, 2, 1, 3], [0, 1, 2], [0, 1], [0, 1]];   // the hair each tone is dealt, by LOOK_HAIR
 const SQUAD_FACE_PX = 112;                              // a photo's side in the cache: sharp at 56px on a phone's screen
 const squadArt = new Map();                             // photo, hair and kit: the recoloured picture, made once, so a list of 17 scrolls smoothly
@@ -50031,6 +50036,7 @@ function renderHcMan(m) {
   const hc = hcJob(), retired = !!m.retired, skillName = Object.fromEntries(careerSkills()), shirt = hkManShirt(m), young = !retired && !!hcYouthMan(hc, m.id);
   $('hn-eyebrow').textContent = T_('No. {0}##shirt', m.pos) + ' · ' + hkShirtName(m.pos) + ' · ' + T_('Age {0}', m.age) + (retired ? ' · ' + T_('Retired##a player who has stopped playing') : young ? ' · ' + T_('Under-20s') : '');
   $('hn-title').textContent = hcName(m);
+  $('hn-face').innerHTML = retired ? '' : squadFace(m, hkMe(hc), m.pos); squadFaces($('hn-face'));
   $('hn-rename').hidden = retired;
   const ovr = m.sk ? hcOverall(m) : null, chip = (lbl, v) => `<span class="hk-stat"><span class="lbl" data-fit="wrap">${lbl}</span><b data-fit>${v}</b></span>`;
   // the left column: his Overall, today's number and why, the counts (his fitness among them unless it is already a reason, with its
@@ -50297,8 +50303,9 @@ function hzSay0(m, n, S) {
 }
 function hzCard(m, n, S, me) {
   const cls = `hz-pl f${m.knock ? 3 : hkKids() ? 0 : clamp(m.fit, 0, 2)}`, star = (S.stars.get(n) || []).length ? hkStar : '', kick = S.s.k === m.id ? `<span class="hz-boot">${hkBoot}</span>` : '';
-  const inner = `${careerShirt(me, n)}<span class="hz-tags">${kick}${star}</span><span class="hz-rt">${hcRating(m, n)}</span><span class="hz-nm" data-hfit="11">${esc(hcName(m))}</span><span class="hz-marks">${hzFit(m)}${hkForm(m)}</span>${S.s.c === m.id ? `<span class="hk-arm hz-armb" aria-hidden="true">${T_('Captain')}</span>` : ''}`;
-  return `<button class="${cls}" data-id="${m.id}" data-n="${n}" aria-label="${esc(hzSay0(m, n, S))}"${hkKids() ? '' : ' aria-pressed="false"'}>${inner}</button>`;
+  const photo = SQUAD_SHEET.pitch && squadFacesOn();     // his photo in the shirt's place, his number on it; the shirt for children, as in the list
+  const inner = `${photo ? squadFace(m, me, n) + `<span class="hz-no" aria-hidden="true">${n}</span>` : careerShirt(me, n)}<span class="hz-tags">${kick}${star}${photo ? hkForm(m) : ''}</span><span class="hz-rt">${hcRating(m, n)}</span><span class="hz-nm" data-hfit="11">${esc(hcName(m))}</span><span class="hz-marks">${hzFit(m)}${photo ? '' : hkForm(m)}</span>${S.s.c === m.id ? `<span class="hk-arm hz-armb" aria-hidden="true">${T_('Captain')}</span>` : ''}`;
+  return `<button class="${cls}${photo ? ' hz-face' : ''}" data-id="${m.id}" data-n="${n}" aria-label="${esc(hzSay0(m, n, S))}"${hkKids() ? '' : ' aria-pressed="false"'}>${inner}</button>`;
 }
 /* A club's partnerships (src/club-pairs.js), a link under the cards of the front row and of the half-backs with its word on it. None yet, none drawn. */
 function hzBonds(S) {
@@ -50316,7 +50323,7 @@ function renderHcSheet() {
   const own = !kids && !hc.sheet;                     // Pick For Me picks the seven for every Test (no seven of your own set): its button pressed
   $('hz-auto').setAttribute('aria-pressed', String(own)); $('hz-auto').classList.toggle('on', own);
   $('hz-pitch').innerHTML = S.men.xi.map((m, i) => (m ? hzCard(m, i + 1, S, me) : '')).join('') + hzBonds(S) + `<div class="hz-note" id="hz-note">${hzNoteHtml(S)}</div>`;
-  $('hz-pitch').setAttribute('aria-label', T_('Your Seven'));
+  $('hz-pitch').setAttribute('aria-label', T_('Your Seven')); squadFaces($('hz-pitch'));
   hzMarks(S);
   for (const id of hkFlash) { const el = hzCardOf(id), L = $('hz-blist'); if (!el) continue; el.classList.add('flash'); if (L.contains(el)) L.scrollTop = el.offsetTop - 4; }   // whoever came off in view on the bench
   hkFlash = [];

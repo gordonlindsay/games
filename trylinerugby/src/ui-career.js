@@ -427,7 +427,7 @@ const trophyMarks = kinds => (typeof trophyMetal === 'function' ? kinds.filter(B
 function renderCareerEnd() {
   const cr = career, title = $('ce-title'), body = $('ce-body'), act = $('ce-act');
   careerRestartOff();
-  const locked = !storeHas('career'); $('ce-new').hidden = !locked; $('ce-row').classList.toggle('one', !locked);
+  careerEndLock();
   if (cr.phase === 'transfer') { renderCareerMove(); return; }
   const out = careerOutcome(cr), team = careerTeamNow(cr);
   if (!out) return;                                  // careerOpen puts right a phase with nothing to show before it gets here
@@ -480,6 +480,7 @@ function renderCareerMove() {
 /* Start New Career wipes the career and its trophies, so it takes a second tap, as Start Fresh does. It is in My Career, under the Journal, and
    not on the screens between phases (the owner, 26 Dec 2026: "Strange place to have it constantly able to quit"), but for the one where
    Continue is locked: the end of a free first season, where another first season is the only free way on (storeSeasonFree, src/store.js). */
+function careerEndLock() { const locked = !storeHas('career'); $('ce-new').hidden = !locked; $('ce-row').classList.toggle('one', !locked); }   // and as the Full Game arrives, or goes, with that screen up (storeRefresh)
 function careerRestartOff() { careerRestartArmed = false; $('cr-reset').textContent = $('ce-new').textContent = T_('Start New Career'); }
 function careerRestart(b = $('ce-new')) {
   if (!careerRestartArmed) { careerRestartArmed = true; confirmArm(); b.textContent = T_('Tap Again to Start New Career'); return false; }

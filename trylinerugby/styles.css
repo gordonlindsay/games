@@ -2850,6 +2850,7 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 .seven-wrap{max-width:920px}
 .seven-split{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
 .seven-split>div{min-width:0}
+#s-seven #cr-reset{position:sticky;bottom:0;z-index:2;width:calc((100% - 18px)*1.14/2.14);min-width:min(260px,100%);box-shadow:0 4px 0 8px var(--night)}   /* Start New Career at the foot of the screen, the Journal scrolling under it: after five matches it was 711px down a 340px screen (the review of 26 Dec 2026) */
 .seven-roles{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:8px}
 .seven-roles .btn{font-size:18px;min-height:44px;padding:6px;letter-spacing:0}
 .seven-roles [aria-pressed=true]{background:var(--flood);color:var(--night);border-color:var(--flood)}
