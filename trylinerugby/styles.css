@@ -990,7 +990,8 @@ body:has(#m-pause.cam-preview:not([hidden])) :is(#controls,#b-pause,#banner,.hc,
 .hq-meta{display:flex;align-items:center;gap:4px;font:700 12px/1 var(--body);white-space:nowrap}
 .hq-meta b{font:900 15px/1 var(--display);font-variant-numeric:tabular-nums}
 .hq-meta em{font-style:normal;color:var(--gold);font-size:10px;letter-spacing:.04em;text-transform:uppercase}
-.hq-man.amber .hq-meta{flex-wrap:wrap;row-gap:2px}   /* Knock beside the form or the stars: under them where the row has no room (Italian's Acciaccato at 568x320 ran 19px out of it) */
+.hq-meta em.hq-mood{color:var(--alert);font:700 11px/1 var(--body);letter-spacing:0;text-transform:none}   /* Unhappy or Wants Out (src/club-mood.js): nobody else's row says a mood */
+.hq-man.amber .hq-meta,.hq-man.moody .hq-meta{flex-wrap:wrap;row-gap:2px}   /* Knock beside the form or the stars: under them where the row has no room (Italian's Acciaccato at 568x320 ran 19px out of it) */
 .btn.hk-dim[disabled]{opacity:.38}
 /* the team sheet */
 .head > .hz-vs{display:flex;flex-direction:row;align-items:center;gap:8px;margin:0 8px 0 auto}   /* its last rating stands out from the shirt: clear of the ? */
@@ -1289,6 +1290,12 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
 .hn-trait{display:flex;flex-direction:column;gap:2px;min-width:0}
 .hn-trait .cr-trait{align-self:flex-start;min-height:24px;padding:3px 6px;max-width:100%}
 .hn-trait .cr-trait.off{align-items:center;padding-bottom:3px}
+.hn-feel{gap:3px}
+.hn-feel .hn-trait{gap:1px}
+.dl-mood b{color:var(--alert)}
+@media (orientation:landscape) and (max-height:400px){ #dl-side:has(.dl-mood) .dl-more-room{display:none} }   /* how many started, the least of it where a mood is said too */
+@media (orientation:landscape) and (max-height:345px),(orientation:landscape) and (max-width:700px){ .hn-feel{flex-direction:row;flex-wrap:wrap;gap:3px 4px} .hn-feel .hn-trait{display:contents} .hn-feel .hn-say{flex:0 0 100%} .hn-feel .hn-trait:first-child .hn-say{display:none} .hn-feel .cr-trait{min-height:20px;padding:2px 5px;font-size:12px} .hn-feel:has(~ .hn-traits > :nth-child(3)) .hn-say{display:none} }   /* a small phone: the two words side by side, and why the mood under them, but for one with three special skills */
+@media (orientation:landscape) and (max-width:600px){ .hn-tr:has(.hn-feel ~ .hn-traits > :nth-child(3)) .hn-say{display:none} }   /* and there, on the smallest, the names alone */
 .hn-say{color:var(--chalk-dim);font:700 12px/1.2 var(--body);white-space:nowrap;overflow-wrap:normal;min-width:0}
 .hn-trait.off .hn-say{color:var(--k)}
 #hn-name .cr-form{max-width:420px}

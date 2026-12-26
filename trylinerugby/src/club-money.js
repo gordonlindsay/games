@@ -310,7 +310,8 @@ function clubContractsRun(job) {
    before the season starts, the assistant chooses then, clubDealsReady). */
 function clubContractsOpen(job) {
   for (const m of job.pool) if (!Number.isInteger(m.c)) clubContract(job, m, 3);
-  for (const m of job.pool) if (m.c === 0) { m.ask = clubRound(clubWageOf(job, m)*(m.hf ? 1 + CLUBM.rise : 1)); delete m.hf; m.rn = 0; }
+  clubMoodClose(job);                                  // one who has grown into the best seven will sign after all (src/club-mood.js)
+  for (const m of job.pool) if (m.c === 0) { m.ask = clubRound(clubWageOf(job, m)*(m.hf ? 1 + CLUBM.rise : 1)*clubMoodAsk(job, m)); delete m.hf; m.rn = 0; }
   delete job.auto;
   if (!clubHasMoney(job)) { clubRenewAll(job); job.auto = true; return; }
   clubAssist(job); clubMoneyBack(job);
@@ -334,7 +335,7 @@ function clubAssist(job) {
   const staying = job.pool.filter(m => m.c > 0), seven = clubBestSeven(job), top = m => (seven.has(m.id) ? 1 : 0);
   for (const m of end.slice().sort((a, b) => top(b) - top(a) || hcOverall(b) - hcOverall(a) || a.id - b.id)) {
     const better = staying.filter(x => x.pos === m.pos && hcOverall(x) >= hcOverall(m)).length;
-    if ((better >= 2 && !top(m)) || clubBill(job, true) + m.ask > cap) continue;
+    if (clubMoodOut(job, m) || (better >= 2 && !top(m)) || clubBill(job, true) + m.ask > cap) continue;
     m.rn = Math.min(CLUBM.assist, clubYearsMax(m)); staying.push(m);
   }
 }
@@ -344,6 +345,7 @@ function clubRenewSet(job, id, years) {
   const m = hcMan(job, id);
   if (!m || m.c !== 0 || job.stage !== 'close') return false;
   const y = clamp(years | 0, 0, clubYearsMax(m));
+  if (y > 0 && clubMoodOut(job, m)) return false;      // Wants Out signs nothing (src/club-mood.js)
   if (y > 0 && !(m.rn > 0) && clubMoneyBand(job) === 'full' && clubBill(job, true) + m.ask > clubWageCap(job)) return false;   // one already renewed is in the bill: only the years change
   if (y > 0 && !(m.rn > 0) && clubStaying(job) >= HC.max) return false;
   m.rn = y;
@@ -358,11 +360,12 @@ function clubRenewNext(job, id) {
 }
 /* A new deal before the old one runs out: in the last year of a contract, in the season or its close season, a year or two more (one from
    CLUBM.old), at the wage the player's quality earns now, a tenth more for one who has started more than half the games so far, and paid from
-   now on. clubExtendWhy: '' where it can be signed, 'no' (not the last year, or a game under way), or 'limit' (past the wage limit). */
+   now on. clubExtendWhy: '' where it can be signed, 'no' (not the last year, or a game under way), 'mood' (Wants Out: src/club-mood.js), or 'limit' (past the wage limit). */
 const clubExtendYears = m => (m && m.age >= CLUBM.old ? 1 : 2);
-const clubExtendAsk = (job, m) => clubRound(clubWageOf(job, m)*(job.stage === 'tests' && (m.st | 0)*2 > clubGames(job) ? 1 + CLUBM.rise : 1));
+const clubExtendAsk = (job, m) => clubRound(clubWageOf(job, m)*(job.stage === 'tests' && (m.st | 0)*2 > clubGames(job) ? 1 + CLUBM.rise : 1)*clubMoodAsk(job, m));
 function clubExtendWhy(job, m) {
   if (!m || m.c !== 1 || job.live || (job.stage !== 'tests' && job.stage !== 'close') || !clubHasMoney(job)) return 'no';
+  if (clubMoodOut(job, m)) return 'mood';
   const ask = clubExtendAsk(job, m), more = Math.round((ask - (m.w | 0))*clubLeftShare(job));   // one who asks for no more than now adds nothing, whatever the bill is already
   return more > 0 && clubMoneyBand(job) === 'full' && clubBill(job, job.stage === 'close') + more > clubWageCap(job) ? 'limit' : '';
 }
@@ -371,6 +374,7 @@ function clubExtend(id, years) {
   if (practice || !m || clubExtendWhy(job, m)) return false;
   clubBidKeep(job, m);                                 // a bid already made is for the contract he had
   m.w = clubExtendAsk(job, m); m.c = 1 + clamp(years | 0, 1, clubExtendYears(m));
+  clubMoodSet(m, Math.max(0, m.md | 0), 0);            // wanted: a fresh start (src/club-mood.js)
   save();
   return true;
 }
@@ -385,11 +389,12 @@ function clubContractsDone(job) {
   if (!clubHasMoney(job)) clubRenewAll(job);
   for (const m of job.pool.slice()) {
     if (m.c !== 0) continue;
-    if (m.rn > 0) { m.c = m.rn; m.w = m.ask | 0; delete m.ask; delete m.rn; continue; }
+    if (m.rn > 0) { m.c = m.rn; m.w = m.ask | 0; delete m.ask; delete m.rn; clubMoodSet(m, Math.max(0, m.md | 0), 0); continue; }   // a new contract, a fresh start
     clubMarketFreed(job, m);                           // the summer's free agents stay as they were listed
     clubHistLeft(job, m);
     gone.push(hcName(m)); job.pool.splice(job.pool.indexOf(m), 1);
   }
+  clubMoodSummer(job);                                 // before anyone new comes (src/club-mood.js)
   if (job.pref) for (const k of ['c', 'k']) if (!hcMan(job, job.pref[k])) job.pref[k] = null;
   clubKept = clubMarketKeep(job);
   if (job.pool.length < CLUBM.min) {
