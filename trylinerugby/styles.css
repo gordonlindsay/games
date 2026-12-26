@@ -3318,6 +3318,7 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
   .hk-hub .hk-target.cb-tile{min-height:44px;padding:2px 7px}
   .hk-hub .cb-tile .lbl{letter-spacing:0;margin-right:10px}
   .hk-hub .cb-tile b{font-size:14px}
+  .hk-hub .cb-tile b:last-child{margin-right:10px}
   .hk-hub .cb-moved{font-size:12px}
   .hk-hub .cr-ovr{min-width:52px;padding:3px 6px}
   .hk-hub .cr-ovr b{font-size:28px}
