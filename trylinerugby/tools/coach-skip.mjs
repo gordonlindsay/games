@@ -357,8 +357,8 @@ let eight = null, eightJob = null;
   fresh('SCO', 5); H.announce(); const f = H.ahead(H.get()); H.skipGo('test'); const o = H.skipped(), t = H.get().totals;
   ok(o.tests === 1 && o.one && o.one.opp.name === f.teams[f.opp].name && body().includes('v ' + f.teams[f.opp].name) && body().includes(`${o.one.us} – ${o.one.them}`) && !/1 Test/.test(body()), `Next Test: "${body().replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60)}"`);
   ok(!/Nobody retired|Promoted|Biggest Risers/.test(body()) && /Debuts/.test(body()), 'within a window: no Retired, Promoted or Biggest Risers, which only a year\'s end brings');
-  while (H.get().stage !== 'close') { H.skipGo('window'); if (H.get().stage === 'done') H.advance(); }
-  H.skipGo('window'); ok(/Nobody retired|Retired/.test(body()) && /Biggest Risers/.test(body()), 'past a year\'s end: they are back');
+  while (H.get().stage !== 'close') { H.skipGo('window'); T.seasonRun.all(); if (H.get().stage === 'done') H.advance(); }   // Automatic: a result at a time, to the window's last screen (src/ui-coach-run.js), with no summary since 26 Dec 2026
+  H.skipGo('test'); ok(H.skipped().from.year === 1 && H.skipped().at.year === 2 && /Nobody retired|Retired/.test(body()) && /Biggest Risers/.test(body()), 'Next Test over a year\'s end: they are back');
   const said = {}; let wrong = 0;
   for (const nat of ['ITA', 'WAL', 'SCO', 'IRE', 'ENG']) for (const seed of [9, 31]) { fresh(nat, seed); for (let i = 0; i < 40; i++) {
     let n = 0; for (let k = H.get().history.length - 1; k >= 0 && H.get().history[k].met === false; k--) n++;

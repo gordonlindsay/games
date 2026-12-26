@@ -1385,7 +1385,9 @@ function hcSkipEyes(hc) {
    Each window whose end the skip reached having played Tests in it, its w, d and l those Tests (so the windows add up to the skip's own),
    its place, won, met and finish the window's as it ended; its trophies with it. stop: the first of stops, every stop that came at once
    (a close season can see a target missed twice, the captain retiring and a special skill earned together: each is told). */
-function hcSkip(to, stops) {
+function hcSkip(to, stops) { const run = hcSkipRun(to, stops); let r = run.next(); while (!r.done) r = run.next(true); return r.value; }   // all of it at once
+/* The same, a Test at a time (clubSkipRun, src/club.js). */
+function* hcSkipRun(to, stops) {
   const hc = headCoach;
   if (practice || !hc || hc.live || !HC_SKIP_TO.includes(to) || (typeof clubLinked === 'function' && clubLinked())) return null;   // both jobs: the club's Skip Ahead runs them (Club 3)
   hc.skip = hcSkipClean({ to, stops:stops || (hc.skip && hc.skip.stops) });
@@ -1402,9 +1404,10 @@ function hcSkip(to, stops) {
   const fromClose = hc.stage === 'close';
   let steps = 0, years = 0, mine = { w:0, d:0, l:0 };   // mine: this skip's Tests in the window under way
   const eyes = hcSkipEyes(hc);
+  let on1 = true;
   hcHush = true;
   try {
-    for (let guard = 0; guard < 2000 && !out.stop; guard++) {
+    for (let guard = 0; guard < 2000 && !out.stop && on1; guard++) {
       if (hc.stage === 'squad') {
         if (typeof to === 'number' && years >= to) break;
         if (steps && on.world && hc.win === 'world') { stopAt('world'); break; }
@@ -1417,6 +1420,7 @@ function hcSkip(to, stops) {
         const res = card.res > 0 ? 'w' : card.res < 0 ? 'l' : 'd';
         out.tests++; out[res]++; mine[res]++;
         out.one = out.tests === 1 ? { opp:card.sides[1], us:card.us, them:card.them, res:card.res } : null;   // a skip of one Test tells its score
+        hcHush = false; on1 = (yield card) !== false; hcHush = true;
         if (to === 'test' && hc.stage !== 'done') { steps++; break; }   // a Test that ends its window goes on to the window's end, to be counted there
       } else if (hc.stage === 'done') {
         // the window's end: in the summary when this skip played Tests in it, with those Tests, and only then (the Codex review of PR 74,

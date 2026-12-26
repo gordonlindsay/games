@@ -122,6 +122,7 @@ $('pz-cam-back').addEventListener('click', () => {
 });
 function pause() {
   if (typeof hcWatchHold === 'function' && hcWatchHold()) return;   // Head Coach's Watch has its own Pause, and stops by it (src/ui-coach-watch.js)
+  if (typeof hcRunHold === 'function' && hcRunHold()) return;   // and so has a season playing on, a result at a time (src/ui-coach-run.js)
   if (demoOn()) { demoStop(); return; }                    // Watch How has no pause card: a hidden app, a lost focus or a turned phone ends it on the ready card, so nothing can stay held or paused
   if (practice && (practice.done || practice.ready)) return;
   if (!playing() || M.over || M.phase === 'break' || M.skip || ptUp) return;   // ptUp: its Tactics card is up, so it is paused already (src/ui-coach-tactics.js)

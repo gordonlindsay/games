@@ -137,6 +137,7 @@
   "ui-club-events.js",
   "ui-club-sponsors.js",
   "ui-club-ask.js",
+  "ui-coach-run.js",
   "native.js",
   "offline-client.js",
   "boot.js"

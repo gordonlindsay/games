@@ -718,7 +718,8 @@ function pageScenes(T, H) {
       HC.end();
     },
     /* Head Coach, Stage 2 (21 Dec 2026): the hub's Skip Ahead, its choices and two of its summaries (one year with nothing stopping it, and
-       five years stopped at the World Cup's Squad Day), the team sheet with Instant last pressed, and a Test finished without you (quit) */
+       five years stopped at the World Cup's Squad Day), the team sheet with Instant last pressed, a Test finished without you (quit), and
+       Automatic a result at a time (26 Dec 2026): the Championship's table, the Summer Tests, a World Cup's pool and a knockout round */
     'head-coach-skip': async () => {
       const HC = T.coach;
       HC.end(); HC.start({ nat:'ENG', cat:'men', seed:5 }); HC.hub(); await cap('hub', 's-coach');
@@ -729,7 +730,10 @@ function pageScenes(T, H) {
       HC.skippedShow(HC.skip(5, { ...FOUR, world:true, youth:true })); await cap('summary-world', 's-coach-skipped');
       click('hg-go'); on(); if (HC.get().stage === 'squad') HC.announce(); HC.hub(); HC.sheetOpen(); click('hz-sim'); click('hz-kick'); click('hr-go'); HC.sheetOpen(); await cap('sheet-instant', 's-coach-sheet');
       HC.get().live = { kind:HC.ahead(HC.get()).kind, round:HC.ahead(HC.get()).round, us:7, them:3, ut:1, tt:0, t:0.4, s:HC.sheet(HC.get()) }; HC.resolveLive(); HC.afterMatch(); await cap('left', 's-coach-result');
-      HC.end();
+      const RUN = T.seasonRun, had = new Set(), kinds = { nation:v => v.past.length > 2, summer:v => v.T.ties.filter(t => t.res).length === 2, pool:v => v.past.length === 1, knockout:() => true }; RUN.HX.hand = true; HC.end(); HC.start({ nat:'NZL', cat:'men', seed:5 });
+      for (let g = 0; g < 90 && had.size < 4; g++) { const j = HC.get(); if (j.stage === 'close') { HC.newYear(); continue; } if (j.stage === 'done') { HC.advance(); continue; } HC.hub(); HC.skipGo('window');
+        while (RUN.state()) { const v = RUN.state().v, k = /^world/.test(v.T.key) ? (v.T.ties ? 'knockout' : 'pool') : v.T.key.replace(/\d+/, ''); if (!had.has(k) && kinds[k](v)) { had.add(k); RUN.frame(0); await cap('automatic-' + k, 's-coach-run'); } RUN.step(); } }
+      if (had.size < 4) throw Error('Automatic showed only ' + [...had]); RUN.HX.hand = false; HC.end();
     },
     /* Head Coach, Stage 3 (the owner's decisions of 21 Dec 2026): the half-time team talk on the break card and how it landed, the result's
        Full-Time Talk, A Quiet Word's list of the seven and the reaction, the close season's Progress list and a player's year on his sheet
@@ -824,9 +828,15 @@ function pageScenes(T, H) {
       click('cb-table'); await cap('table', 's-coach-table'); click('hkt-back');
       click('cb-info'); await cap('info', 's-club-info'); click('ci-back');
       click('cb-squad'); await cap('squad', 's-coach-squad'); click(all('#hq-cols [data-id]')[0]); await cap('squad-man', ['s-coach-squad', 'hq-side']); click('hq-full'); await cap('man', 's-coach-player'); click('hn-back'); click('hq-x'); click('hq-back');
-      click('cb-skip'); await cap('skip', 's-coach-skip'); CL.skipGo('auto'); for (let g = 0; CL.run() && g < 20; g++) { if (!g) await cap('automatic-ask', 's-club-ask'); CL.askTap(1); } await cap('skipped', 's-coach-skipped');
-      if (CL.job.stage === 'tests') { click('hg-go'); await cap('halfway', 's-club-market'); click('mk-back'); await cap('halfway-hub', 's-club'); CL.skipGo('auto'); for (let g = 0; CL.run() && g < 20; g++) CL.askTap(1); }   // the halfway window, then on
-      click('hg-go'); await cap('end', 's-club-end'); click('cv-table'); await cap('table-end', 's-coach-table'); click('hkt-back');
+      // Automatic, a result at a time (26 Dec 2026): the first, one with three under it, paused and hurried, a dilemma, the result that opens the halfway window, and the season's last
+      const RUN = T.seasonRun, had = new Set(), once = async (name, yes = true, want = 's-coach-run') => { if (!yes || had.has(name)) return false; had.add(name); RUN.frame(0); await cap(name, want); return true; }; RUN.HX.hand = true;   // hand: a result waits to be seen
+      const playOn = async () => { CL.skipGo('auto'); for (let g = 0; g < 90 && (RUN.state() || CL.run()); g++) {
+        if (!RUN.state()) { if (!had.has('automatic-ask')) { had.add('automatic-ask'); await cap('automatic-ask', 's-club-ask', false, 'cq-face'); } CL.askTap(1); continue; }   // the question is chance's, and one about nobody has no face
+        const v = RUN.state().v; if (!await once('automatic') && await once('automatic-on', v.past.length > 2 && v.where.length > 1)) { RUN.fast(true); click('hx-pause'); await cap('automatic-paused', 's-coach-run'); RUN.fast(false); click('hx-pause'); }
+        await once('automatic-window', v.matter.length && CL.window(CL.job) === 'mid'); await once('automatic-last', CL.job.stage === 'done'); RUN.step(); } };
+      click('cb-skip'); await cap('skip', 's-coach-skip'); CL.Q.n = 6; await playOn(); CL.Q.n = 0; await cap('skipped', 's-coach-skipped');
+      click('hg-go'); await cap('halfway', 's-club-market'); click('mk-back'); await cap('halfway-hub', 's-club'); await playOn(); if (had.size < 5) throw Error('Automatic showed only ' + [...had]); RUN.HX.hand = false;   // the halfway window, then on, to the season's end
+      await cap('end', 's-club-end'); click('cv-table'); await cap('table-end', 's-coach-table'); click('hkt-back');
       click('cv-go'); await cap('paper', 's-club-paper'); click('cp-go'); await cap('close', 's-coach-close'); click('hy-go'); await cap('hub-2', 's-club');
       click('cb-info'); await cap('info-2', 's-club-info'); click('ci-back');
       const j = CL.job; j.stage = 'sacked'; j.offers = CL.sackOffers(j); CL.hubOpen(); await cap('sacked', 's-club-new');   // at the bottom league: none below
@@ -837,8 +847,8 @@ function pageScenes(T, H) {
     },
     /* Club 3 (22 Dec 2026): Union Watch under the club's card and on its page, the Call in the nation's kit (the union's own side; a pick of
        the twelve for a union with none), Not Yet, Take Both Jobs, the two-card hub and its Next for the nation's Squad Day and Test, the
-       national hub waiting on the club's game, a Test's card with the week's club game, a man called up, Skip Ahead over both jobs, and the
-       one close season for both */
+       national hub waiting on the club's game, a Test's card with the week's club game, a man called up, Skip Ahead over both jobs (its summary,
+       and Automatic's Test with that week's club game after it), and the one close season for both */
     'club-call': async () => {
       const CL = T.club, HC = T.coach;
       const two = (o = {}) => {
@@ -865,6 +875,10 @@ function pageScenes(T, H) {
       CL.mode = true; const keep = j.squad.slice(); j.squad = j.squad.filter(id => !j.pool.slice(0, 2).some(m => m.id === id)); HC.squadOpen(); await cap('called-up', 's-coach-squad'); click('hq-back');
       { const m = j.pool.find(x => j.squad.includes(x.id)), was = { ...m }; m.knock = 1; m.form = 1; m.caps = 0; HC.squadOpen(); await cap('knocked', 's-coach-squad'); for (const k of Object.keys(m)) if (!(k in was)) delete m[k]; Object.assign(m, was); }   // the word beside the form and the stars: the widest a row gets
       j.squad = keep; click('hq-back');
+      { const RUN = T.seasonRun; let seen = 0; RUN.HX.hand = true;   // Automatic over both: a Test, then that week's club game
+        for (let g = 0; g < 80 && seen < 2; g++) { if (RUN.state()) { const club = /^club/.test(RUN.state().v.T.key); RUN.frame(0); if (!club && !seen) { seen = 1; await cap('automatic-test', 's-coach-run'); } else if (club && seen) { seen = 2; await cap('automatic-week', 's-coach-run'); } RUN.step(); continue; } if (CL.run()) { CL.askTap(1); continue; }
+          const N = HC.get(); if (CL.nationDue() && N.stage !== 'tests') { CL.mode = false; if (N.stage === 'squad') HC.announce(); else HC.advance(); CL.mode = true; } CL.hubOpen(); CL.skipGo('auto'); }
+        if (seen < 2) throw Error('no Test and club game in Automatic'); RUN.HX.hand = false; if (RUN.state()) click('hx-stop'); }
       CL.hubOpen(); HC.skippedShow(CL.skip('season', {})); await cap('skipped-both', 's-coach-skipped');
       for (let g = 0; g < 6 && !(j.stage === 'close' && HC.get().stage === 'close'); g++) CL.skip('season', { move:false, star:false, youth:false, deal:false, market:false, world:false, captain:false, target:false });
       { const N = HC.get(); N.pool[1].rt = N.pool[4].rt = true; while (N.youth.length && !N.youth.some(m => m.age >= 21)) N.youth[0].age = 21; }
@@ -933,7 +947,7 @@ function pageScenes(T, H) {
         const was = j.funds; j.funds = -100; const yes = j.pool.find(m => !CL.releaseWhy(j, m)), no = j.pool.find(m => CL.releaseWhy(j, m) === 'money'); deal(yes.id); CL.dealsAsk(); await cap('release-red', 's-club-deals'); if (no) { deal(no.id); await cap('release-red-refused', 's-club-deals'); } j.funds = was;
         const gap = T.debug.CONFIRM.gap; T.debug.CONFIRM.gap = -1; deal(yes.id); CL.dealsAsk(); CL.dealsRelease(); await cap('released', 's-club-deals'); CL.dealsUndo(); await cap('undone', 's-club-deals'); T.debug.CONFIRM.gap = gap; click('dl-back'); await cap('squad-again', 's-coach-squad'); click('hq-home'); await cap('hub-again', 's-club'); }   // Back from Contracts is Squad, where they were opened; Club is along the bottom (26 Dec 2026)
       click('cb-info'); await cap('info', 's-club-info'); click('ci-back');
-      for (let q = 0; q < 3 && CL.job.stage === 'tests'; q++) { CL.skipGo('auto'); for (let g = 0; CL.run() && g < 20; g++) CL.askTap(1); } click('hg-go'); await cap('end', 's-club-end');
+      for (let q = 0; q < 3 && CL.job.stage === 'tests'; q++) { CL.skipGo('auto'); T.seasonRun.all(); for (let g = 0; CL.run() && g < 20; g++) { CL.askTap(1); T.seasonRun.all(); } } await cap('end', 's-club-end');
       click('cv-go'); await cap('paper', 's-club-paper'); click('cp-go'); await cap('close', 's-coach-close');
       { const j = CL.job, was = j.funds; j.funds = -1200; CL.hubOpen(); await cap('close-red', 's-coach-close'); j.funds = was; CL.hubOpen(); }
       click('hy-money'); await cap('close-money', 's-club-money'); click('cm-back'); click('hy-deals'); await cap('close-contracts', 's-club-deals');
