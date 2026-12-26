@@ -102,14 +102,14 @@ if (!SCREEN) {
 // wage limit): half of those shown ask what the level usually pays, where the lists have as many, and no club is handed over past its own limit
 {
   let n = 0, none = 0, was = 0, over = 0, short = 0;
-  for (const [union, county] of [['ENG', 'SUR'], ['ENG', 'CUM'], ['FRA'], ['JPN'], ['ITA'], ['ARG'], ['RSA']]) for (let s = 1; s <= 6; s++) {
+  for (const [union, county] of [['ENG', 'SUR'], ['ENG', 'CUM'], ['FRA'], ['JPN'], ['ITA'], ['ARG'], ['RSA']]) for (let s = 1; s <= 24; s++) {
     const j = fresh(6100 + s, { union, county, id:C.offersAt(floor(union, county), s)[0] }); if (C.bill(j) > C.wageCap(j)) over++;
     season(j); j.board.strikes = 0; C.advance(); if (j.stage !== 'close' || C.marketWhy(j)) continue; n++;
     const V = C.market(j), all = C.marketLists(j).rivals.slice().sort((a, b) => H.overall(b.m) - H.overall(a.m) || a.fee - b.fee || (a.id < b.id ? -1 : 1)), usual = x => x.wage <= R.usual[0]*C.unit(j) && x.fee <= R.usual[1]*C.unit(j);
     if (!V.rivals.some(x => !x.why)) none++; if (!all.slice(0, V.rivals.length).some(x => !C.signWhy(j, x))) was++;
     if (V.rivals.filter(usual).length < Math.min(V.rivals.length >> 1, all.filter(usual).length)) short++;
   }
-  ok(n >= 36 && !over && !short && none < was, `the first summer at ${n} clubs: half of those shown at a wage the level usually pays; nobody to sign at ${none}, ${was} with the best alone; none of 42 handed over past its wage limit (${over})`);
+  ok(n >= 144 && !over && !short && none < was, `the first summer at ${n} clubs: half of those shown at a wage the level usually pays; nobody to sign at ${none}, ${was} with the best alone; none of 168 handed over past its wage limit (${over})`);
 }
 
 // 2b. names (the review of Club 5: the same surnames came back each summer as other people, those just let go among them)

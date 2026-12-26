@@ -80,7 +80,7 @@ This plan merges the three designs and the judges' notes, and it follows every d
 | **Left over** | **+£1k** | **+£2k** | **+£4k** | **+£11k** | **+£24k** |
 
 **How income moves:**
-- **Gate.** The crowd goes up by a fifth when you sit in the top three, and drops by about a sixth in the bottom three. It can never be bigger than your ground.
+- **Gate.** The crowd goes up by a fifth when you sit in the top three, and drops by about a sixth in the bottom three. It can never be bigger than your ground. (Since 26 Dec 2026 it also follows how the club does against the board's target: below.)
 - **Prize money** slides evenly from the champions' figure down to nothing for last place.
 - **County cup:** the winners get double a top man's wage at that level, and the runners-up get one wage.
 - **Starting money:** £2k.
@@ -690,6 +690,26 @@ Each item below is one pull request. I merge each one only after its checks are 
 - The full money game only: Juniors are always on Normal, Minis and Kids have no tickets.
 - In a Tickets tab in Staff & Ground, and a Tickets button beside Money on the club's card. The header's "Crowd / Holds" is now "Capacity".
 - Save: `tix` (0 or 2; none is Normal).
+
+### Crowds that follow how the club does (26 Dec 2026)
+- After playing several seasons the owner said the ground was not filling, a bigger one changed little, and after a promotion or two he was "treading water financially". He chose "One big step a season": beating the board's target pays for about one big improvement each season, all the way up.
+- The following is how many come, against the level's usual crowd. It replaces nothing: the fifth more in the top three and the sixth less in the bottom three stay, and so do the pitch, media, prices and ideas.
+
+  | | |
+  |---|---|
+  | Moves | after each of your games, a tenth of the way to where the table puts it (less in a season's first five) |
+  | Each place above the board's target | a tenth more people |
+  | Each place below it | a twentieth fewer |
+  | A league of under twelve | each place counts for more |
+  | A board asking for more than mid-table | judged against mid-table |
+  | Limits | 80% and 160% of the usual |
+  | Going up, the summer | it goes with the club |
+  | The sack | the next club starts at the usual |
+
+- Nothing bought moves it: no price, idea, member of staff or step of the ground.
+- A full ground says how many it turned away: on the result, the Club page's Staff & Ground tile, Capacity and Money. Capacity shows the next home crowd and a season's tickets now and a step on.
+- The forecast on Money and the "Season Likely to End in the Red" warning read it.
+- Save: `fol` (none is the usual, so an older save opens as it was).
 
 ### Penalty calls (24 Dec 2026)
 - In Watch, for a club and a nation: at a penalty you win the match can wait for Posts (in range, with its chance), Corner or Tap. The assistant's call is marked.

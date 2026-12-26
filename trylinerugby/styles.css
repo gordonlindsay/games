@@ -3577,6 +3577,8 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
 #s-club-money.cm-tight .hy-list .ci-rows li.cm-total{margin-top:1px;padding-top:1px}
 #s-club-money.cm-tighter{padding-block:calc(env(safe-area-inset-top,0px) + 8px) calc(env(safe-area-inset-bottom,0px) + 6px)}
 #s-club-money.cm-tighter .wrap{gap:5px}
+#s-club-money.cm-tighter .cm-why{display:none}   /* on the smallest phone the figures alone */
+#s-club-money.cm-least .cm-caprule{display:none}   /* and where a language's words are longest (French, 568x320), the limit's figure without its sentence */
 #s-club-money.cm-tighter .head .title{font-size:26px}
 #s-club-money.cm-tighter .head .chase{font-size:12px;line-height:1.1}
 #s-club-money.cm-tighter .hy-list{gap:1px;padding:4px 7px}
@@ -3910,7 +3912,7 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
 @media (orientation:portrait) and (max-width:700px){ .cm-close .cb-desk{grid-template-columns:repeat(2,minmax(0,1fr))} }
 @media (orientation:landscape) and (min-width:701px){ #s-club-money .head{flex-wrap:nowrap} }
 @media (max-width:539px){ .wk-look{grid-template-columns:1fr} .wk-two{flex:none;height:92px} }
-@media (orientation:landscape) and (min-height:381px) and (max-height:430px){ #wk-side:has(> .wk-line:nth-child(6)){gap:5px} #wk-side:has(> .wk-line:nth-child(6)) .wk-line{padding:2px 0} }   /* five things to say, as the scout has: his buttons were under the edge */
+@media (orientation:landscape) and (min-height:381px) and (max-height:430px){ #wk-side:has(> .wk-line:nth-child(4)){gap:5px} #wk-side:has(> .wk-line:nth-child(4)) .wk-line{padding:2px 0} }   /* five things to say, as the scout has: his buttons were under the edge; from three (26 Dec 2026), so Capacity's two pictures and the Training Centre's keep their size */
 @media (orientation:landscape) and (max-height:380px) and (min-width:540px){ .wk-line{padding:2px 0;font-size:12px;line-height:1.05} .wk-head b{font-size:17px} }
 @media (orientation:landscape) and (max-height:340px) and (min-width:540px){   /* 568x320: the list gives its width to the side, so the buttons are always on the screen */
   .wk-wrap .mk-main{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
@@ -4576,3 +4578,4 @@ marker.tc-run path{fill:var(--chalk)}
 #hq-eyebrow:has(.hq-whose){display:flex;white-space:pre}
 .hq-whose{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 #s-club .cb-tiles .hk-stat{padding:6px 14px}   /* Minis' record in line with the tiles over it (the hub's own rule for the boxes was closer to the edge) */
+.cb-wanted .cb-sub{color:var(--flood)}   /* a full ground, with a step of it left to build */

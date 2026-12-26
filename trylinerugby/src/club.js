@@ -189,11 +189,12 @@ function clubAhead(job) {
 }
 /* Your game's result into the world (hcRecord, src/coach.js): home first as the fixture stands, and the round on. */
 function clubRecordGame(job, f, res) {
-  const home = f.home === 0 && clubBooks(job) && clubMoneyBand(job) === 'full', was = home ? { ...job.ledger } : {}, idea = home ? clubIdeaOn(job) : null, crowd = home ? Math.round(clubTixCrowd(job, clubByNow(job)*clubIdeaCrowd(job))) : 0;
+  const home = f.home === 0 && clubBooks(job) && clubMoneyBand(job) === 'full', was = home ? { ...job.ledger } : {}, idea = home ? clubIdeaOn(job) : null, seats = home ? clubSeats(job) : null, holds = clubHolds(job);
   clubMoneyGame(job, f);                               // the gate, the boards and a share of the costs, the crowd as the game kicked off (src/club-money.js)
   clubRecord(job, f.round, res);
+  clubFolGame(job);                                    // the crowds to come, by the table with this game in it (src/club-works.js)
   if ((f.home === 0 ? res.hs - res.as : res.as - res.hs) > 0) clubSponsorWin(job);   // a sponsor's win bonus
-  const got = k => (job.ledger[k] | 0) - (was[k] | 0), day = home ? { crowd, gate:got('gate'), ads:got('ads'), idea, made:got('events') - got('extras') } : null;   // the home day, for the result's card (26 Dec 2026): who came and what it brought
+  const got = k => (job.ledger[k] | 0) - (was[k] | 0), day = home ? { crowd:seats.crowd, holds, turned:seats.turned, gate:got('gate'), ads:got('ads'), idea, made:got('events') - got('extras') } : null;   // the home day, for the result's card (26 Dec 2026): who came, of how many the ground holds, and what it brought
   job.round = f.round + 1;                             // the next game's call-ups are worked out after its knocks (hcRecord)
   clubScoutTick(job); clubSitesTick(job); clubMidOpen(job);   // the scout's games, what is built by now, and the halfway window if this game brings it (the owner, 25 Dec 2026)
   return day;
