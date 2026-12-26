@@ -2455,13 +2455,12 @@ function renderCabinet(id) {
   const won = on => (on ? ' data-won' : '');
   const kindTag = (k, on) => `<span class="cup-kind" data-kind="${k}" data-metal="${metal(k)}"${won(on)}>${T_({ league:K_('League'), euro:K_('European Cup'), world:K_('World Cup'), tour:K_('Home Nations Tour'), county:K_('County Cup') }[k])}</span>`;
   $(id).innerHTML = (typeof lockerFanCabinet === 'function' ? lockerFanCabinet() : '')   // Super Fan trophies first, their own kind, never in the tally (src/ui-locker.js)
-    + `<p class="stat-note">${T_('Last 10 completed seasons and 10 cups · saved on this device.')}</p>`
     + (history.length ? `<p class="cabinet-tally">${tally.map(([k, n, say]) => `<span class="ck" data-kind="${k}" data-metal="${metal(k)}"${won(n > 0)}>${say(n)}</span>`).join(' · ')}</p>` + history.map((c, i) => {
       if (c.kind && c.kind !== 'league') return cupEntryHtml(c, i, kindTag(c.kind, cupWinner(c.cup) === c.cup.user));
       const rows = standings(c), place = rows.findIndex(r => r.i === c.user) + 1, s = seasonSummary(c);
       const awards = honours(c, rows).filter(h => h[1] === c.user).map(h => h[0]);
       return `<article class="season-entry"><p class="eyebrow">${kindTag('league', awards.includes('Champions') || awards.includes('Grand Slam'))}${i === 0 ? T_('Most Recent') : T_('Earlier Season')}</p><h3>${esc(sideName(c.teams[c.user]))} · ${ordinal(place)}</h3><p>${s.played ? seasonRecord(s) : T_('No matches played')}</p><p>${T_('Points {0} for / {1} against', s.pointsFor, s.pointsAgainst)} · ${T_('Tries {0} for / {1} against', s.triesFor, s.triesAgainst)}</p><p class="season-awards">${awards.length ? awards.map(h => T_(h)).join(' · ') : T_('No honours')}</p></article>`;
-    }).join('') : `<p class="stat-note">${T_('Complete a championship to record your first season here.')}</p>`);
+    }).join('') : `<p class="stat-note">${T_('None yet.##trophies')}</p>`);
 }
 function renderSeasonSummary(c) {
   const s = seasonSummary(c);

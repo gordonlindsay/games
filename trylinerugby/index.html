@@ -518,7 +518,7 @@
 
 <section class="screen" id="s-coach-close" hidden>
   <div class="wrap">
-    <div class="head"><div><p class="eyebrow" id="hy-eyebrow">Head Coach</p><h2 class="title">Close Season</h2><p class="chase" id="hy-line"></p></div><span id="hy-shirt"></span></div>
+    <div class="head"><div><p class="eyebrow" id="hy-eyebrow">Head Coach</p><h2 class="title">Close Season</h2></div><div class="hk-headbtns"><button class="btn cr-headback hk-keybtn" id="hy-help" data-help="nclose" aria-label="Help">?</button></div><span id="hy-shirt"></span></div>
     <div class="hy-lists" id="hy-body"></div>
     <button class="btn primary" id="hy-go"></button>
     <div class="row2"><button class="btn" id="hy-back" data-back>Back to Manage</button><button class="btn" id="hy-squad">Squad</button></div>
@@ -543,7 +543,7 @@
 
 <section class="screen" id="s-coach-skip" hidden>
   <div class="wrap hk-wide">
-    <div class="head"><div><p class="eyebrow" id="hf-eyebrow">Head Coach</p><h2 class="title">Skip Ahead</h2><p class="chase" id="hf-line">Pick For Me picks and Instant plays every Test.</p></div><button class="btn cr-headback" id="hf-back" data-back>Back</button></div>
+    <div class="head"><div><p class="eyebrow" id="hf-eyebrow">Head Coach</p><h2 class="title">Skip Ahead</h2></div><div class="hk-headbtns"><button class="btn cr-headback hk-keybtn" id="hf-help" data-help="skip" aria-label="Help">?</button><button class="btn cr-headback" id="hf-back" data-back>Back</button></div></div>
     <div class="cr-opts hf-opts" id="hf-opts"></div>
   </div>
 </section>
@@ -624,22 +624,21 @@
 
 <section class="screen" id="s-club-money" hidden>
   <div class="wrap hk-wide">
-    <div class="head"><div><p class="eyebrow" id="cm-eyebrow">Coach a Club</p><h2 class="title" id="cm-title" data-note="the club money">Money</h2><p class="chase" id="cm-line"></p></div><div class="hk-headbtns"><button class="btn cr-headback" id="cm-tix" hidden>Ticket Prices</button><button class="btn cr-headback" id="cm-back" data-back>Back</button></div></div>
+    <div class="head"><div><p class="eyebrow" id="cm-eyebrow">Coach a Club</p><h2 class="title" id="cm-title" data-note="the club money">Money</h2></div><div class="hk-headbtns"><button class="btn cr-headback hk-keybtn" id="cm-help" data-help="money" aria-label="Help">?</button><button class="btn cr-headback" id="cm-tix" hidden>Ticket Prices</button><button class="btn cr-headback" id="cm-back" data-back>Back</button></div></div>
     <div class="hy-lists ci-lists cm-lists" id="cm-body"></div>
   </div>
 </section>
 <section class="screen" id="s-club-market" hidden>
   <div class="wrap hk-wide mk-wrap">
-    <div class="head"><div><p class="eyebrow" id="mk-eyebrow">Coach a Club</p><h2 class="title" id="mk-title">Transfers</h2></div><ul class="mk-sums" id="mk-sums"></ul><div class="hk-headbtns"><button class="btn cr-headback" id="mk-deals">Contracts</button><button class="btn cr-headback" id="mk-back" data-back>Back</button></div></div>
+    <div class="head"><div><p class="eyebrow" id="mk-eyebrow">Coach a Club</p><h2 class="title" id="mk-title">Transfers</h2></div><ul class="mk-sums" id="mk-sums"></ul><div class="hk-headbtns"><button class="btn cr-headback hk-keybtn" id="mk-help" data-help="market" aria-label="Help">?</button><button class="btn cr-headback" id="mk-deals">Contracts</button><button class="btn cr-headback" id="mk-back" data-back>Back</button></div></div>
     <p class="mk-shut" id="mk-shut" hidden></p>
-    <div class="mk-bar" id="mk-bar"></div>
-    <div class="mk-main" id="mk-main"><ul class="mk-list" id="mk-list" data-scroll tabindex="0" aria-label="Transfers"></ul><div class="mk-side" id="mk-side"></div></div>
+    <div class="mk-main" id="mk-main"><div class="mk-col"><p class="mk-shut warn" id="mk-red" hidden></p><div class="mk-bar" id="mk-bar"></div><ul class="mk-list" id="mk-list" data-scroll tabindex="0" aria-label="Transfers"></ul></div><div class="mk-side" id="mk-side"></div></div>
     <p class="hz-sr" id="mk-live" role="status" aria-live="polite"></p>
   </div>
 </section>
 <section class="screen" id="s-club-deals" hidden>
   <div class="wrap hk-wide mk-wrap dl-wrap">
-    <div class="head"><div><p class="eyebrow" id="dl-eyebrow">Coach a Club</p><h2 class="title" id="dl-title">Contracts</h2></div><ul class="mk-sums" id="dl-sums"></ul><div class="hk-headbtns"><button class="btn cr-headback" id="dl-market">Transfers</button><button class="btn cr-headback" id="dl-back" data-back>Back</button></div></div>
+    <div class="head"><div><p class="eyebrow" id="dl-eyebrow">Coach a Club</p><h2 class="title" id="dl-title">Contracts</h2></div><ul class="mk-sums" id="dl-sums"></ul><div class="hk-headbtns"><button class="btn cr-headback hk-keybtn" id="dl-help" data-help="deals" aria-label="Help">?</button><button class="btn cr-headback" id="dl-market">Transfers</button><button class="btn cr-headback" id="dl-back" data-back>Back</button></div></div>
     <div class="mk-bar" id="dl-bar"></div>
     <div class="mk-main" id="dl-main"><ul class="mk-list" id="dl-list" data-scroll tabindex="0" aria-label="Contracts"></ul><div class="mk-side" id="dl-side"></div></div>
     <p class="hz-sr" id="dl-live" role="status" aria-live="polite"></p>
@@ -647,7 +646,7 @@
 </section>
 <section class="screen" id="s-club-sponsors" hidden>
   <div class="wrap hk-wide mk-wrap sp-wrap">
-    <div class="head"><div><p class="eyebrow" id="sp-eyebrow">Coach a Club</p><h2 class="title" id="sp-title">Sponsors</h2></div><ul class="mk-sums" id="sp-sums"></ul><div class="hk-headbtns"><button class="btn cr-headback" id="sp-back" data-back>Back</button></div></div>
+    <div class="head"><div><p class="eyebrow" id="sp-eyebrow">Coach a Club</p><h2 class="title" id="sp-title">Sponsors</h2></div><ul class="mk-sums" id="sp-sums"></ul><div class="hk-headbtns"><button class="btn cr-headback hk-keybtn" id="sp-help" data-help="sponsors" aria-label="Help">?</button><button class="btn cr-headback" id="sp-back" data-back>Back</button></div></div>
     <div class="mk-bar" id="sp-bar"></div>
     <div class="mk-main" id="sp-main"><ul class="mk-list" id="sp-list" data-scroll tabindex="0" aria-label="Sponsors"></ul><div class="mk-side" id="sp-side"></div></div>
     <p class="hz-sr" id="sp-live" role="status" aria-live="polite"></p>
@@ -656,7 +655,7 @@
 
 <section class="screen" id="s-club-works" hidden>
   <div class="wrap hk-wide mk-wrap wk-wrap">
-    <div class="head"><div><p class="eyebrow" id="wk-eyebrow">Coach a Club</p><h2 class="title" id="wk-title">Staff &amp; Ground</h2></div><ul class="mk-sums" id="wk-sums"></ul><div class="hk-headbtns"><button class="btn cr-headback" id="wk-back" data-back>Back</button></div></div>
+    <div class="head"><div><p class="eyebrow" id="wk-eyebrow">Coach a Club</p><h2 class="title" id="wk-title">Staff &amp; Ground</h2></div><ul class="mk-sums" id="wk-sums"></ul><div class="hk-headbtns"><button class="btn cr-headback hk-keybtn" id="wk-help" data-help="works" aria-label="Help">?</button><button class="btn cr-headback" id="wk-back" data-back>Back</button></div></div>
     <p class="mk-shut" id="wk-shut" hidden></p>
     <div class="mk-bar" id="wk-bar"></div>
     <div class="wk-look" id="wk-look" hidden></div>
@@ -672,13 +671,13 @@
 </section>
 <section class="screen" id="s-club-info" hidden>
   <div class="wrap hk-wide">
-    <div class="head"><div><p class="eyebrow" id="ci-eyebrow">Coach a Club</p><h2 class="title" id="ci-title"></h2></div><div class="hk-headbtns"><button class="btn cr-headback" id="ci-squad" hidden>Squad</button><button class="btn cr-headback" id="ci-table" data-note="league" hidden>Table</button><button class="btn cr-headback" id="ci-history">History</button><button class="btn cr-headback" id="ci-back" data-back>Back</button></div></div>
+    <div class="head"><div><p class="eyebrow" id="ci-eyebrow">Coach a Club</p><h2 class="title" id="ci-title"></h2></div><div class="hk-headbtns"><button class="btn cr-headback hk-keybtn" id="ci-help" data-help="board" aria-label="Help">?</button><button class="btn cr-headback" id="ci-squad" hidden>Squad</button><button class="btn cr-headback" id="ci-table" data-note="league" hidden>Table</button><button class="btn cr-headback" id="ci-history">History</button><button class="btn cr-headback" id="ci-back" data-back>Back</button></div></div>
     <div class="hy-lists ci-lists" id="ci-body"></div>
   </div>
 </section>
 <section class="screen" id="s-club-history" hidden>
   <div class="wrap hk-wide hl-wrap">
-    <div class="head"><div><p class="eyebrow" id="hl-eyebrow">Coach a Club</p><h2 class="title">History</h2><p class="chase" id="hl-line" data-fit="wrap" hidden></p></div><div class="hk-headbtns" role="group" aria-label="History"><button class="btn cr-headback hl-tab" id="hl-rec" aria-pressed="true">Records</button><button class="btn cr-headback hl-tab" id="hl-hall" aria-pressed="false">Hall of Fame</button><button class="btn cr-headback" id="hl-back" data-back>Back</button></div></div>
+    <div class="head"><div><p class="eyebrow" id="hl-eyebrow">Coach a Club</p><h2 class="title">History</h2></div><div class="hk-headbtns" role="group" aria-label="History"><button class="btn cr-headback hk-keybtn" id="hl-help" data-help="history" aria-label="Help">?</button><button class="btn cr-headback hl-tab" id="hl-rec" aria-pressed="true">Records</button><button class="btn cr-headback hl-tab" id="hl-hall" aria-pressed="false">Hall of Fame</button><button class="btn cr-headback" id="hl-back" data-back>Back</button></div></div>
     <div id="hl-body"></div>
   </div>
 </section>
@@ -901,6 +900,8 @@
   </div>
 </div>
 
+<div class="ph-hint" id="ph-hint" role="status" hidden></div>
+
 <div class="modal" id="m-hkey" hidden>
   <div class="card hk-key" role="dialog" aria-modal="true" aria-labelledby="hk-keyq">
     <h3 id="hk-keyq">Key</h3>
@@ -973,7 +974,7 @@
 </section>
 <section class="screen" id="s-duel" hidden>
   <div class="du">
-    <div class="su-head du-head"><button class="btn su-back" id="du-back" data-back>Back to Play</button><div class="su-name"><p class="eyebrow" id="du-eyebrow">Play</p><h2 class="title" id="du-title">Skills Duel</h2></div></div>
+    <div class="su-head du-head"><button class="btn su-back" id="du-back" data-back>Back to Play</button><div class="su-name"><p class="eyebrow" id="du-eyebrow">Play</p><h2 class="title" id="du-title">Skills Duel</h2></div><button class="btn cr-headback hk-keybtn" id="du-help" data-help="duel" aria-label="Help">?</button></div>
     <div class="du-set" id="du-set">
       <div class="du-names">
         <label class="field"><span class="lbl">Player 1</span><input class="inp" id="du-n0" maxlength="12" placeholder="Player 1" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></label>
