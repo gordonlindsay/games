@@ -3578,6 +3578,7 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
 #s-club-money.cm-tighter{padding-block:calc(env(safe-area-inset-top,0px) + 8px) calc(env(safe-area-inset-bottom,0px) + 6px)}
 #s-club-money.cm-tighter .wrap{gap:5px}
 #s-club-money.cm-tighter .cm-why{display:none}   /* on the smallest phone the figures alone */
+#s-club-money.cm-least .cm-caprule{display:none}   /* and where a language's words are longest (French, 568x320), the limit's figure without its sentence */
 #s-club-money.cm-tighter .head .title{font-size:26px}
 #s-club-money.cm-tighter .head .chase{font-size:12px;line-height:1.1}
 #s-club-money.cm-tighter .hy-list{gap:1px;padding:4px 7px}
