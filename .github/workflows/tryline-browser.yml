@@ -39,7 +39,7 @@ jobs:
           - { name: 'browser: both jobs', suites: 'club-call club-pairs left-card' }
           - { name: 'browser: club money', suites: 'club-money club-season club-deals club-history' }
           - { name: 'browser: team sheet', suites: 'coach-sheet coach-talks' }
-          - { name: 'browser: watch', suites: 'coach-watch coach-calls coach-youth skip-time' }
+          - { name: 'browser: watch', suites: 'coach-watch coach-calls coach-youth skip-time play-tactics' }
           - { name: 'browser: coach and career', suites: 'coach career career-season' }
           - { name: 'browser: home (1)', suites: 'home:1/2 players' }
           - { name: 'browser: home (2)', suites: 'home:2/2 locker howto offline-ui links cups world' }

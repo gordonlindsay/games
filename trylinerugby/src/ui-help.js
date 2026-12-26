@@ -166,8 +166,8 @@ function renderHint(s, h) {
 }
 function renderHintSwitches() {                            // the pause card's rows, the join cards' ticks, the penalty card's tick and sublines
   const pair = !!(M && M.two && mode === 'match');
-  $('pz-hl0').textContent = pair ? T_('Player 1 Hints') : T_('Hints'); $('pz-hrow1').hidden = !pair; $('pz-cam').hidden = pair || !!practice;
-  for (const s of [0, 1]) { const seg = $('pz-h' + s); if (seg && seg.children) [...seg.children].forEach((b, i) => b.setAttribute('aria-pressed', String((i === 0) === hintsOn(s)))); }
+  $('pz-hl0').textContent = pair ? T_('Player 1 Hints') : T_('Hints'); $('pz-h1').hidden = !pair; $('pz-cam').hidden = pair || !!practice;
+  for (const s of [0, 1]) $('pz-h' + s).setAttribute('aria-pressed', String(hintsOn(s)));
   for (const s of [0, 1]) $('jt' + s).classList.toggle('off', !settings.twoHints[two.swapped ? 1 - s : s]);
   const ps = penCtx && M && M.two ? seatOfTeam(penCtx.team) : 0, on = hintsOn(ps);
   $('m-pen').classList.toggle('nohints', !on); $('ht-pen').classList.toggle('off', !on);
@@ -229,7 +229,7 @@ function tutPlay() {                                        // Play (or Skip): t
 for (const s of [0, 1]) {
   $('ht' + s).addEventListener('click', () => setHints(s, false));
   $('jt' + s).addEventListener('click', () => setHints(s, !hintsOn(s)));
-  [...($('pz-h' + s).children || [])].forEach((b, i) => b.addEventListener('click', () => setHints(s, i === 0)));
+  $('pz-h' + s).addEventListener('click', () => setHints(s, !hintsOn(s)));
 }
 $('ht-pen').addEventListener('click', () => { const s = penCtx && M && M.two ? seatOfTeam(penCtx.team) : 0; setHints(s, !hintsOn(s)); });
 $('m-tut').addEventListener('click', e => { if (e.target && e.target.closest && e.target.closest('button')) return; tutAdvance(); });   // a tap anywhere advances; the buttons speak for themselves

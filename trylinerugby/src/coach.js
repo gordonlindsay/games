@@ -545,6 +545,13 @@ function hcTacSet(hc, key, value) {
   save();
   return true;
 }
+/* The match being played has the job's tactics for your own men (src/play-tactics.js), null on the default; hcPlayTac changes one from its pause card,
+   from the moment play goes on: the job's too, as from the team page. */
+function hcTacArm(hc) { const t = hcTac(hc); M.tac = hcTacOn(t) ? t : null; }
+function hcPlayTac(key, value) {
+  const hc = hcJob(); if (!hc || !M || !M.hc || M.over || M.kids || !hcTacSet(hc, key, value)) return false;
+  hcTacArm(hc); return true;
+}
 /* What is known of the next match's other team, or null: { push, side }, side the one of their sides that is weak and push yours that meets it
    ("Their right side is weak. Push left."). One fixture in five has none; Kids are never told, having no tactics. */
 function hcTacTip(hc = hcJob()) {
@@ -578,6 +585,7 @@ function hcArm(hc, s, f) {
   const men = hcSheetMen(hc, s), kn = s.xi.indexOf(s.k) + 1;
   M.hc = { ids:s.xi.slice(), c:s.c, k:s.k, kind:f.kind, round:f.round, names:men.xi.map(hcName), stars:hcStarsOf(men.xi), done:false, mood:hcMoodNow(hc, s), talk:null,
     club:hcIsClub(hc), job:hcIsClub(hc) ? 'club' : 'nation' };   // club: a club's league game (hcJob reads the job from it while the game is under way)   // mood: the one it kicked off with (a half-time talk moves it, hcHalfTalk)
+  hcTacArm(hc); M.tacWeak = hcmWeak(hcSeedFor(hc, f.kind, f.round));   // the job's tactics for your own men, and the other team's weak side (src/play-tactics.js)
   M.hc.kickerP = M.players.find(p => p.team === 0 && p.n === kn) || null;
   M.hc.kickNat = { ...M.nat[0], kicking:hcManAbility(men.k, kn, 'kicking') };
   M.pressStats = {};
