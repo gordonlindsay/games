@@ -8,10 +8,13 @@
 const EV_NAMES = { cakes:K_('Cake Stall'), barbecue:K_('Barbecue'), reunion:K_('Old Players’ Day'), free:K_('Kids Go Free'), show:K_('Pre-Match Concert'), quiz:K_('Quiz Night'), run:K_('Sponsored Run'), auction:K_('Shirt Auction') };
 let evArm = null, evArmAt = -Infinity, evSaid = '';     // the event asked about, and what the last one raised
 const evLine = (cls, html) => `<span class="ev-l ${cls}" data-fit="wrap">${html}</span>`;
-/* The tile's word (clubDeskHtml): the idea picked for the next home game, or that one can be, or the price of a ticket. */
+/* The price of a ticket, in words: Tickets: Normal. On the Club page's own tile (the owner, 26 Dec 2026: "I found the existing ticket prices detail but could be more
+   obvious"), as Money's button and Staff & Ground's tab have it a tap further in. */
+const evPrice = job => T_('{0}: {1}##a label and what it holds', T_('Tickets'), T_(WK_PRICES[clubTix(job)]));
+/* The Match Day tile's word (clubTilesHtml): the idea picked for the next home game, or that one can be, or the price of a ticket. */
 function evStand(job) {
   const on = clubIdeaOn(job), ready = !clubEventsWhy(job) && clubNextHome(job) >= 0 && CLUB_IDEAS.some(id => !clubIdeaRest(job, id));
-  return on ? T_(EV_NAMES[on]) : ready ? T_('Pick an Idea') : T_(WK_PRICES[clubTix(job)]);
+  return on ? T_(EV_NAMES[on]) : ready ? T_('Pick an Idea') : evPrice(job);
 }
 /* How many a full ground has no room for: on the result, on Capacity and on the hub's tile (the owner, 26 Dec 2026: a bigger ground had to be seen to do something). */
 const clubTurnedSay = n => T_('{0} Turned Away##people a full ground has no room for', langNum(n));

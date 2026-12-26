@@ -12495,7 +12495,7 @@ let practice = null;
    Since 1.12 it goes up by one with every change that goes live, so whoever is testing can say which copy they have (the owner, 26 Dec 2026:
    "Version number is ok"; tools/version.mjs holds a pull request to it). The app's store version (app/package.json, 1.0.0) is the app's, and
    apart from this. */
-const GAME_VERSION = '1.21';
+const GAME_VERSION = '1.22';
 
 /* =========================================================
    Data
@@ -53331,7 +53331,7 @@ function clubTilesHtml(job) {
     // how full the ground is: the next home crowd against what it holds, and who a full one has no room for (the owner, 26 Dec 2026: "You're upgrading the stadium, you're not really seeing much change because of it")
     const S = full ? clubSeats(job) : null, holds = clubHolds(job);
     out.push(tile('works', T_('Staff & Ground##a tile'), esc(T_('Reputation') + ' ' + clubRep(job, true) + '/5'), esc(ready.length ? T_('Finished: {0}', T_(WK_NAMES[ready[0]])) : sites.length ? (soon > left ? T_('Building##under way') : TN_(soon, 'Building: {0} Game Left', 'Building: {0} Games Left')) : !S ? T_('Scout Level {0}', clubLv(job, 'sc')) : S.turned ? T_('Ground Full') + ' · ' + clubTurnedSay(S.turned) : T_('Crowd {0} of {1}##the next home crowd, and what the ground holds', langNum(S.crowd), langNum(holds))), !sites.length && !ready.length && clubWanted(job) ? ' cb-wanted' : '', S ? `<span class="cb-bar" aria-hidden="true"><i style="width:${Math.round(100*Math.min(1, S.crowd/holds))}%"></i></span>` : ''));
-    if (full) out.push(tile('tix', T_('Match Day'), esc(evStand(job)), esc(h >= 0 ? T_('Next Home Game: Round {0}', homes[h].r + 1) : summer ? T_('Next Season') : T_('No More Home Games'))));
+    if (full) out.push(tile('tix', T_('Match Day'), esc(evStand(job)), evStand(job) !== evPrice(job) ? `<span class="cb-moved">${esc(evPrice(job))}</span>` : esc(h >= 0 ? T_('Next Home Game: Round {0}', homes[h].r + 1) : summer ? T_('Next Season') : T_('No More Home Games'))));
   }
   out.push(tile('info', T_('Board'), T_(CLUB_MOOD[mood]), t ? esc(T_('Target: {0}', clubTargetText(t))) : '', ` cb-mood ${mood}`));
   if (clubLinked()) {
@@ -54515,10 +54515,13 @@ Object.assign(DEFAULT_FOCUS, { 's-club-works':() => (wkView === 'look' ? $('s-cl
 const EV_NAMES = { cakes:K_('Cake Stall'), barbecue:K_('Barbecue'), reunion:K_('Old Players’ Day'), free:K_('Kids Go Free'), show:K_('Pre-Match Concert'), quiz:K_('Quiz Night'), run:K_('Sponsored Run'), auction:K_('Shirt Auction') };
 let evArm = null, evArmAt = -Infinity, evSaid = '';     // the event asked about, and what the last one raised
 const evLine = (cls, html) => `<span class="ev-l ${cls}" data-fit="wrap">${html}</span>`;
-/* The tile's word (clubDeskHtml): the idea picked for the next home game, or that one can be, or the price of a ticket. */
+/* The price of a ticket, in words: Tickets: Normal. On the Club page's own tile (the owner, 26 Dec 2026: "I found the existing ticket prices detail but could be more
+   obvious"), as Money's button and Staff & Ground's tab have it a tap further in. */
+const evPrice = job => T_('{0}: {1}##a label and what it holds', T_('Tickets'), T_(WK_PRICES[clubTix(job)]));
+/* The Match Day tile's word (clubTilesHtml): the idea picked for the next home game, or that one can be, or the price of a ticket. */
 function evStand(job) {
   const on = clubIdeaOn(job), ready = !clubEventsWhy(job) && clubNextHome(job) >= 0 && CLUB_IDEAS.some(id => !clubIdeaRest(job, id));
-  return on ? T_(EV_NAMES[on]) : ready ? T_('Pick an Idea') : T_(WK_PRICES[clubTix(job)]);
+  return on ? T_(EV_NAMES[on]) : ready ? T_('Pick an Idea') : evPrice(job);
 }
 /* How many a full ground has no room for: on the result, on Capacity and on the hub's tile (the owner, 26 Dec 2026: a bigger ground had to be seen to do something). */
 const clubTurnedSay = n => T_('{0} Turned Away##people a full ground has no room for', langNum(n));

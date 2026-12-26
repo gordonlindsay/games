@@ -19,7 +19,8 @@ belong to the game and are not clutter to tidy away:
 ## Menus
 
 - Yellow is for the main button and what is picked. One main button a screen.
-- Every target is 44px or more. Buttons side by side are equal halves.
+- Every target is 44px or more. Two choices side by side are equal halves. In a
+  page's head Back keeps its own width, so it is the same size on every page.
 - New text is 11px or more, Apple's minimum on a phone.
 - Colour never says something alone: add a word or a shape.
 - Labels are Title Case. No arrow characters; the team screen's drawn chevrons
