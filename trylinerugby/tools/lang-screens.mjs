@@ -845,7 +845,9 @@ function pageScenes(T, H) {
       CL.hubOpen(); HC.skippedShow(CL.skip('season', {})); await cap('skipped-both', 's-coach-skipped');
       for (let g = 0; g < 6 && !(j.stage === 'close' && HC.get().stage === 'close'); g++) CL.skip('season', { move:false, star:false, youth:false, deal:false, market:false, world:false, captain:false, target:false });
       { const N = HC.get(); N.pool[1].rt = N.pool[4].rt = true; while (N.youth.length && !N.youth.some(m => m.age >= 21)) N.youth[0].age = 21; }
-      CL.hubOpen(); await cap('close-both', 's-coach-close'); click('hy-money'); await cap('close-both-money', 's-club-money'); click('cm-back'); click('hy-deals'); await cap('close-both-contracts', 's-club-deals'); click('dl-back');
+      CL.hubOpen(); await cap('close-both', 's-coach-close');
+      { const J = CL.job, was = J.report, long = J.pool.slice().sort((a, b) => b.s.length - a.s.length); J.report = { ...was, academy:long.slice(0, 4).map(m => m.id), retired:long.slice(4, 6).map(m => ({ s:m.s, age:34, caps:118, pos:m.pos, sk:m.sk.slice() })) }; CL.hubOpen(); await cap('close-both-full', 's-coach-close'); J.report = was; CL.hubOpen(); }   // the fullest it gets, four from the academy and two retired, with the longest names (the review of 26 Dec 2026: two and none hid Start Season going under the edge)
+      click('hy-money'); await cap('close-both-money', 's-club-money'); click('cm-back'); click('hy-deals'); await cap('close-both-contracts', 's-club-deals'); click('dl-back');
       click('hy-natgo'); await cap('close-nation', 's-coach-close'); if (all('.hy-up')[0]) { all('.hy-up')[0].scrollIntoView({ block:'center' }); click(all('.hy-up')[0]); } await cap('close-promote', 's-coach-close');
       click('hy-back'); CL.skip(3, { move:false, star:false, youth:false, deal:false, market:false, world:false, captain:false, target:false }); CL.hubOpen();
       HC.skippedShow(CL.skip(5, { move:false, star:false, youth:false, deal:false, market:false, world:false, captain:false, target:false })); await cap('skipped-long', 's-coach-skipped');

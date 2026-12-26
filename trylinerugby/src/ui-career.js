@@ -34,7 +34,7 @@ function careerFitEach(root) {
     const over = () => (whole ? fitOver(el) : el.scrollWidth > el.clientWidth + 0.5);
     if (lbl && over()) el.style.letterSpacing = '.04em';
     let px = parseFloat(getComputedStyle(el).fontSize) || 20;
-    const floor = lbl || el.classList.contains('cr-cab') ? 10 : el.closest && el.closest('.cn-club') ? 11 : 12;   // a starting club's card: Leamingtonians at 667 wide had 2px of its card to spare
+    const floor = lbl && el.closest && el.closest('.cr-yours') ? 11 : lbl || el.classList.contains('cr-cab') ? 10 : el.closest && el.closest('.cn-club') ? 11 : 12;   // a starting club's card: Leamingtonians at 667 wide had 2px of its card to spare
     while (over() && px > floor) { px -= 1; el.style.fontSize = px + 'px'; }
     if (el.classList.contains('cr-cab')) el.classList.toggle('tight', over());   // six kinds in two figures (a county cup's too) at 667x375: closer together, still one line at 10px
     if (over() && el.getAttribute('data-fit') === 'wrap') {
