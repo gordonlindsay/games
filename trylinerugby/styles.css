@@ -1322,7 +1322,7 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
 .hq-feel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .hq-feel p{display:grid;gap:3px;min-width:0;margin:0;padding:6px 9px;border:1.5px solid var(--rule);border-radius:7px}
 .hq-feel .lbl{font-size:11px;letter-spacing:.06em}
-.hq-feel b{min-width:0;overflow:hidden;font:900 18px/1 var(--display);white-space:nowrap}
+.hq-feel b{min-width:0;overflow:clip visible;font:900 18px/1.1 var(--display);white-space:nowrap}   /* the tails of Unhappy whole */
 .hq-feel .happy b{color:var(--ok,#c4e65a)}
 .hq-feel :is(.low,.out) b{color:#ff9d88}
 .hq-why{margin:-2px 2px 0;min-width:0;overflow:hidden;color:var(--chalk-dim);font:700 12px/1.25 var(--body);white-space:nowrap}
