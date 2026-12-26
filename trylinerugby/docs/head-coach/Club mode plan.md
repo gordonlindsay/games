@@ -80,7 +80,7 @@ This plan merges the three designs and the judges' notes, and it follows every d
 | **Left over** | **+£1k** | **+£2k** | **+£4k** | **+£11k** | **+£24k** |
 
 **How income moves:**
-- **Gate.** The crowd goes up by a fifth when you sit in the top three, and drops by about a sixth in the bottom three. It can never be bigger than your ground.
+- **Gate.** The crowd goes up by a fifth when you sit in the top three, and drops by about a sixth in the bottom three. It can never be bigger than your ground. (Since 26 Dec 2026 it also follows how the club does against the board's target: below.)
 - **Prize money** slides evenly from the champions' figure down to nothing for last place.
 - **County cup:** the winners get double a top man's wage at that level, and the runners-up get one wage.
 - **Starting money:** £2k.
@@ -196,10 +196,12 @@ This plan merges the three designs and the judges' notes, and it follows every d
 | Cup win | +10 |
 | Board target met | +10 |
 | Board target beaten by 3 places or more | +10 |
+| Top four in the top league | +30 |
 | Relegation | −30 |
 | Sacked | back to 0 |
 
-- **The Call** comes at a close season once the bar reaches 100, and never before the end of season 2. It is a full-screen card in your nation's kit colours, with no flag: "{Union} want you as Head Coach. Take the job alongside {Club}?"
+- **Only the top league brings a nation** (the owner, 26 Dec 2026: England called him "whilst I'm still in the second division, which is not realistic"). Without a top-four finish in the top league the bar stops at 70 in the top two leagues and 10 lower in each one under them.
+- **The Call** comes at the close season after such a finish, once the bar is at 100. It is a full-screen card in your nation's kit colours, with no flag: "{Union} want you as Head Coach. Take the job alongside {Club}?"
   - **Take Both Jobs** starts the national job exactly as it works today, from the next Championship.
   - **Not Yet** drops the bar to 60, and the Call comes back when it reaches 100 again.
 - **Two jobs, one calendar.** The squads stay separate. With both jobs, the hub shows a Club card and a Nation card, each with its next fixture.
@@ -511,12 +513,12 @@ Each item below is one pull request. I merge each one only after its checks are 
 ### PR 8: Club 3, the Call
 - **Union Watch.**
   - `club.uw` changes by the points table.
-  - The offer comes at uw ≥ 100 and season ≥ 2. Not Yet sets 60.
+  - The offer comes at uw ≥ 100 after a top-four season in the top league (26 Dec 2026; until then at uw ≥ 100 and season ≥ 2 in any league). Not Yet sets 60.
 - **Starting the national job.** `hcNew` plus `coach.via='club'`. Unions with no side in the category pick from the twelve, as Career does.
 - **Calendar.** `clubNext()` interleaves both calendars and merges the close seasons. The two-card hub. Skip Ahead stops for the Call.
 - **Checks:**
-  - a strong bot (70% wins) gets the offer in seasons 2 to 3;
-  - an Instant-only bot in seasons 4 to 7;
+  - a strong bot (70% wins) gets the offer only once it is in the top league, in England from about season 7 (26 Dec 2026; until then in seasons 2 to 3);
+  - no bot gets it from a lower league;
   - never while relegated every year;
   - 12-year interleave with no clash;
   - club sack keeps the nation;
@@ -698,8 +700,29 @@ Each item below is one pull request. I merge each one only after its checks are 
 - Morale is the squad mood there was (`hcMoodNow`), inside its limit of 0.04 on an ability. In an even game at home a price is worth about half a win in 100 either way. This is the one place the club's money choices reach a match, by the owner's decision.
 - The board's target never reads the price.
 - The full money game only: Juniors are always on Normal, Minis and Kids have no tickets.
-- In a Tickets tab in Staff & Ground, and a Tickets button beside Money on the club's card. The header's "Crowd / Holds" is now "Capacity".
+- Three ways in: a Tickets view in Staff & Ground, beside Facilities; `Ticket Prices` on the Money screen, which says the price and which Back returns to; and Match Day, with the ideas. Match Day was the only one on 25 and 26 December: "The money management piece from the ground ticket sales has gone missing. Put it behind the money button and facilities" (the owner, 26 Dec 2026). The header's "Crowd / Holds" is now "Capacity".
 - Save: `tix` (0 or 2; none is Normal).
+
+### Crowds that follow how the club does (26 Dec 2026)
+- After playing several seasons the owner said the ground was not filling, a bigger one changed little, and after a promotion or two he was "treading water financially". He chose "One big step a season": beating the board's target pays for about one big improvement each season, all the way up.
+- The following is how many come, against the level's usual crowd. It replaces nothing: the fifth more in the top three and the sixth less in the bottom three stay, and so do the pitch, media, prices and ideas.
+
+  | | |
+  |---|---|
+  | Moves | after each of your games, a tenth of the way to where the table puts it (less in a season's first five) |
+  | Each place above the board's target | a tenth more people |
+  | Each place below it | a twentieth fewer |
+  | A league of under twelve | each place counts for more |
+  | A board asking for more than mid-table | judged against mid-table |
+  | Limits | 80% and 160% of the usual |
+  | Going up, the summer | it goes with the club |
+  | The sack | the next club starts at the usual |
+
+- Nothing bought moves it: no price, idea, member of staff or step of the ground.
+- A full ground says how many it turned away: on the result, the Club page's Staff & Ground tile, Capacity and Money. Capacity shows the next home crowd and a season's tickets now and a step on.
+- The forecast on Money and the "Season Likely to End in the Red" warning read it.
+- A home match is seen in the ground you have built, as full as it is: watched from above, played, and in the replays. An away one is in the ground that league needs.
+- Save: `fol` (none is the usual, so an older save opens as it was).
 
 ### Penalty calls (24 Dec 2026)
 - In Watch, for a club and a nation: at a penalty you win the match can wait for Posts (in range, with its chance), Corner or Tap. The assistant's call is marked.

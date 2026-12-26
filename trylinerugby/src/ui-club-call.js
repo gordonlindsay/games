@@ -18,13 +18,15 @@ let ccAt = -Infinity, ccPick = null;
 /* Team, with a club: its game, or the nation's step where it comes first. */
 function clubNextGo() {
   if (clubNationDue()) {
-    hcClubMode = false;                                // the national job's screens (hcJob)
+    hcClubMode = false; hkNatHub = true;               // the national job's screens (hcJob), and its page the first of the three: the bar says whose match this is
     const hc = headCoach;
     if (hc.stage === 'squad') hcSquadOpen('pick'); else if (hc.stage === 'tests') hcSheetOpen(); else hcHubOpen();   // a window's end or the close season: the nation's own screen
     return;
   }
   if (clubJob.stage !== 'tests') { clubHubOpen(); return; }   // sacked, or the season over: what the club's page shows
-  hcClubMode = true; hcSheetOpen();                    // from the nation's page too
+  hcClubMode = true; hkNatHub = false;                 // from the nation's page too: the club's from here (the reviewer of 1.16: its squad stood under a Nation tab)
+  if (clubAskOpen()) return;                           // a dilemma waiting comes first, whichever page this was opened from: from the nation's it went by unseen (the same)
+  hcSheetOpen();
 }
 /* Both jobs: a Test week's club game still to play as a hub opens. Automatic was stopped on that week's Test, or the app closed there: every other way
    a Test is played, its week's club game goes into the book with it and is told on its card. It plays itself now, and its own result is up first, as if

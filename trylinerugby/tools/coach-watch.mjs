@@ -802,7 +802,7 @@ await (async () => {
         await page.evaluate(() => { const C = window.__tryline.coach; C.watchPanel('stats'); C.watchPanel('tactics'); }); await wait(650);
         const look = () => page.evaluate(() => { const C = window.__tryline.coach, e = document.querySelector('#hw-side [data-tac="push"]').closest('.tc-line'), r = e.getBoundingClientRect(), n = e.querySelector('.tc-knob').getBoundingClientRect(); return { x:r.left + 12, w:r.width - 24, y:r.top + 13, at:(n.left + n.width/2 - r.left - 12)/(r.width - 24)*2, push:C.watchTacNow(C.watchLive().w).push, e:C.watchState().at, mode:C.watchState().mode }; });
         const a = await look(); await page.mouse.move(a.x + a.w/2, a.y); await page.mouse.down(); for (let i = 1; i <= 6; i++) await page.mouse.move(a.x + a.w*(0.5 + 0.4*i/6), a.y);
-        const held = []; for (let i = 0; i < 12; i++) { await wait(100); held.push(await look()); }
+        const held = []; for (let i = 0; i < 12 || (i < 80 && held[held.length - 1].e - held[0].e < 2); i++) { await wait(100); held.push(await look()); }   // for 1.2 seconds, and until two more events are up: a busy machine takes longer over them
         await page.mouse.up(); await wait(300); const z = await look(), on = held[held.length - 1].e - held[0].e;
         ok(a.push === 'centre' && held.every(h => Math.abs(h.at - 1.8) < 0.03 && h.push === 'right' && h.mode === 'tactics') && on >= 2 && z.push === 'right' && Math.abs(z.at - 2) < 0.06, `Push slid to Right and held while ${on} more events were shown: the knob stayed in the hand (${held.map(h => h.at.toFixed(1)).join(' ')}), and let go it sits on Right (${z.at.toFixed(1)})`);
       }
@@ -877,6 +877,25 @@ await (async () => {
         return { name:cs.animationName, on:!el.hidden, tap:cs.pointerEvents, cut, big:r.width > innerWidth*0.9 && r.height > innerHeight*0.8 };
       });
       ok(f.on && f.big && !f.cut && f.tap === 'none' && f.name === (calm ? 'none' : 'hw-flash'), `${w}x${h}${calm ? ', reduced motion' : ''}: a try fills the screen, whole, ${calm ? 'still' : 'one fade'} (${f.name}), and stops no press`);
+      await ctx.close();
+    }
+    // the ground round the pitch (hwStands; the owner, 26 Dec 2026): more of it at every step a club builds, fuller with more people, nothing of it on the grass; painted once,
+    // not every frame; a home try has the crowd up, unless the phone asks for less motion
+    for (const [w, h] of [[844, 390], [667, 375], [568, 320]]) {
+      const { ctx, page, errors } = await open(w, h);
+      const r = await page.evaluate(() => {
+        const T = window.__tryline, C = T.club, H = T.coach; H.end(); C.job = null; T.profile.get().age = 'adult'; const j = C.start({ union:'ENG', county:'SUR', seed:5, id:C.offersAt(C.floorFor({ union:'ENG', county:'SUR' }), 5)[0] }); C.mode = true; C.Q.n = 0;
+        while (H.ahead(j).home !== 0) H.sim(); H.watchGo(); const W = H.watchState(), cv = document.getElementById('hw-pitch'), arc = CanvasRenderingContext2D.prototype.arc; let arcs = 0; CanvasRenderingContext2D.prototype.arc = function(...a) { arcs++; return arc.apply(this, a); }; W.paused = true;
+        const look = (step, fill, flash) => { W.ground = { ...W.ground, step, fill }; W.flash = flash ? 1 : 0; W.upFor = flash ? flash - 1 : null; arcs = 0; H.watchFrame(0.0001); const first = arcs; arcs = 0; H.watchFrame(0.0001); const again = arcs;
+          const { width:cw, height:ch } = cv, d = cv.getContext('2d').getImageData(0, 0, cw, ch).data, s = Math.min(cw/124, ch/74), ox = (cw - 120*s)/2, oy = (ch - 70*s)/2; let out = 0, grass = 0, sum = 0;
+          for (let y = 0; y < ch; y += 2) for (let x = 0; x < cw; x += 2) { const i = 4*(y*cw + x), pitch = x > ox + 1 && x < ox + 120*s - 1 && y > oy + 1 && y < oy + 70*s - 1, lit = Math.abs(d[i] - 14) + Math.abs(d[i + 1] - 36) + Math.abs(d[i + 2] - 20) > 24; if (!pitch && lit && (x < ox - 2 || x > ox + 120*s + 2 || y < oy - 2 || y > oy + 70*s + 2)) { out++; sum = (sum*31 + d[i] + 7*d[i + 1] + 13*d[i + 2]) % 1000003; } if (pitch) grass = (grass*31 + d[i] + 3*d[i + 1]) % 1000003; }
+          return { out, grass, sum, first, again }; };
+        const own = { ...W.ground }, steps = [0, 1, 2, 3, 4].map(q => look(q, 1)), thin = look(3, 0.2), calm = look(3, 0.9), theirs = look(3, 0.9, 2), up = look(3, 0.9, 1); CanvasRenderingContext2D.prototype.arc = arc; return { own, steps, thin, calm, theirs, up }; });
+      const n = r.steps.map(q => q.out);
+      ok(r.own.own && r.own.step === 0 && n.every((v, i) => !i || v > n[i - 1]*1.12), `${w}x${h}: each step built puts more round the pitch (${n.join(', ')} points of it)`);
+      ok(new Set(r.steps.map(q => q.grass)).size === 1 && r.thin.sum !== r.calm.sum && r.thin.first < r.steps[3].first*0.55, `${w}x${h}: nothing of it on the grass, and a thin crowd is thinner (${r.thin.first} drawn, not ${r.steps[3].first})`);
+      ok(r.steps.every(q => q.first > q.again && q.again < 40), `${w}x${h}: painted once, not every frame (${r.steps.map(q => q.first + ' then ' + q.again).join(', ')} circles)`);
+      ok(r.up.sum !== r.calm.sum && r.theirs.sum === r.calm.sum && !errors.length, `${w}x${h}: up for their own try, not the other side's`);
       await ctx.close();
     }
     // reduced motion: the dots jump to their places

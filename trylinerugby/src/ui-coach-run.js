@@ -140,7 +140,7 @@ if (typeof window !== 'undefined' && window.addEventListener) window.addEventLis
 function hxView(X, c) {
   const club = c.kind === 'club', hc = club ? clubJob : headCoach, key = club ? 'club' : 'nation', won = c.us > c.them, lost = c.us < c.them;
   const T = club ? hxLeague(hc, c) : hxWindow(hc, c), was = X.at[key], moved = was && T.place ? was - T.place : 0, word = hcResultSay(c);
-  const day = c.day && clubMoneyBand(hc) === 'full' ? c.day : null, tickets = day && T_('Tickets') + ' ' + clubMoneySigned(day.gate), crowd = day && T_('Home Crowd {0}', langNum(day.crowd)), at = c.home ? T_('Home##match') : T_('Away##match');
+  const day = c.day && clubMoneyBand(hc) === 'full' ? c.day : null, tickets = day && T_('Tickets') + ' ' + clubMoneySigned(day.gate), crowd = day && T_('Home Crowd {0}', langNum(day.crowd)), turned = day && day.turned ? clubTurnedSay(day.turned) : '', at = c.home ? T_('Home##match') : T_('Away##match');
   const place = club ? hxMatter(hc, T, was) : hxNatMatter(hc, T, was), mid = club && clubWindow(hc) === 'mid', opens = mid && clubMidCalls(hc), red = mid && !X.mid && !opens && clubMarketWhy(hc) === 'red';   // red: it opens, and there is nothing to be done in it, so Automatic goes on, and says why
   const window1 = opens ? [T_('The transfer window is open')] : red ? [T_('The transfer window is open, but the club is in the red'), T_('The club is in the red: no transfers')] : [];
   const matter = [...(place ? [[place.say, ...window1.slice(-1)].join(' · ')] : []), ...window1], bad = matter.filter((t, i) => (i || !place ? red : place.bad));   // with room for one, the window: the table shows the other
@@ -148,7 +148,7 @@ function hxView(X, c) {
   const next = hxNext(X, opens), side = (t, pts, lo) => ({ side:t, pts, lo }), upDown = moved > 0 ? T_('Up {0}', moved) : moved < 0 ? T_('Down {0}', -moved) : '';
   X.at[key] = T.place; if (club) X.mid = mid;
   return { res:c.res > 0 ? 'w' : c.res < 0 ? 'l' : 'd', word, eyebrow:club ? clubLeague(hc) + ' · ' + T_('Season {0}', hc.year) : hcEyebrow(hc), title:c.label,
-    where:day ? [[at, T_('Crowd {0} of {1}##who came, and what the ground holds', langNum(day.crowd), langNum(day.holds)), tickets].join(' · '), crowd + ' · ' + tickets, crowd, at] : [at],
+    where:!day ? [at] : [[at, T_('Crowd {0} of {1}##who came, and what the ground holds', langNum(day.crowd), langNum(day.holds)), turned, tickets].filter(Boolean).join(' · '), ...(turned ? [crowd + ' · ' + turned] : []), crowd + ' · ' + tickets, crowd, at],   // turned: who a full ground had no room for, as the result's own card says (clubDaySay)
     sides:[side(me, c.us, lost), side(opp, c.them, won)], matter, bad, news, past:T.past, T, moved, next, more:!!matter.length || !!T.ko,
     say:[c.label, word, `${sideName(me)} ${c.us}, ${sideName(opp)} ${c.them}`, T.head || (T.place ? ordinal(T.place) + (upDown ? ', ' + upDown : '') : ''), matter[0]].filter(Boolean).join('. ') + '.' };
 }

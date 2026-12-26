@@ -593,6 +593,7 @@ function hcArm(hc, s, f) {
   const men = hcSheetMen(hc, s), kn = s.xi.indexOf(s.k) + 1;
   M.hc = { ids:s.xi.slice(), c:s.c, k:s.k, kind:f.kind, round:f.round, names:men.xi.map(hcName), stars:hcStarsOf(men.xi), done:false, mood:hcMoodNow(hc, s), talk:null,
     club:hcIsClub(hc), job:hcIsClub(hc) ? 'club' : 'nation' };   // club: a club's league game (hcJob reads the job from it while the game is under way)   // mood: the one it kicked off with (a half-time talk moves it, hcHalfTalk)
+  if (M.hc.club) { M.hc.ground = { ...clubGroundSeen(hc, f), home:f.home === f.user ? 0 : 1 }; if (typeof matchdayGround === 'function') matchdayGround(); }   // the ground it is played on, as that club has built it (src/grounds.js)
   hcTacArm(hc); M.tacWeak = hcmWeak(hcSeedFor(hc, f.kind, f.round));   // the job's tactics for your own men, and the other team's weak side (src/play-tactics.js)
   M.hc.kickerP = M.players.find(p => p.team === 0 && p.n === kn) || null;
   M.hc.kickNat = { ...M.nat[0], kicking:hcManAbility(men.k, kn, 'kicking') };
@@ -964,8 +965,8 @@ function hcLeftWeek(w) {                               // both jobs: the week's 
 }
 function hcLeftDay(d) {                                // a club's home day told on it (clubRecordGame): the crowd and what it brought, or null
   const whole = (v, lo) => (Number.isInteger(v) && v >= lo && v <= CLUBM.most ? v : null), n = d && typeof d === 'object' ? [whole(d.crowd, 0), whole(d.gate, 0), whole(d.ads, 0), whole(d.made, -CLUBM.most)] : [null];
-  const holds = n.includes(null) ? null : whole(d.holds, Math.max(1, n[0]));   // what the ground held as it kicked off: not on a card kept before 26 Dec 2026
-  return n.includes(null) ? null : { crowd:n[0], ...(holds ? { holds } : null), gate:n[1], ads:n[2], idea:CLUB_IDEAS.includes(d.idea) ? d.idea : null, made:n[3] };
+  const holds = n.includes(null) ? null : whole(d.holds, Math.max(1, n[0])), turned = whole(holds && d.turned, 0);   // the ground it came to, and how many it had no room for: neither on a card kept before 26 Dec 2026
+  return n.includes(null) ? null : { crowd:n[0], ...(holds ? { holds, turned:turned || 0 } : null), gate:n[1], ads:n[2], idea:CLUB_IDEAS.includes(d.idea) ? d.idea : null, made:n[3] };
 }
 function hcLeftClean(L, hc) {
   if (!L || typeof L !== 'object' || Array.isArray(L) || !(hcIsClub(hc) ? ['club'] : ['champ', 'summer', 'world']).includes(L.kind) || typeof L.opp !== 'string' || L.opp.length > 24) return null;

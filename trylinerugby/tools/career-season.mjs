@@ -681,7 +681,7 @@ async function browserChecks() {
       const card = await page.evaluate(async src => {
         (0, eval)(src);
         const T = window.__tryline, $ = id => document.getElementById(id), screen = () => [...document.querySelectorAll('.screen')].find(x => !x.hidden).id, out = {};
-        out.open = !$('cr-ask').hidden && $('cr-hub').hidden && [...document.querySelectorAll('#cr-dilemma .cr-opt')].every(b => b.querySelector('svg.dk-art') && b.querySelector('svg.dk-art').getBoundingClientRect().height >= 60);
+        out.open = !$('cr-ask').hidden && $('cr-hub').hidden && [...document.querySelectorAll('#cr-dilemma .cr-opt')].every(b => b.querySelector('.dk-art') && b.querySelector('.dk-art').getBoundingClientRect().height >= 60);
         const first = T.navMove(0, 0, 0); out.first = first && first.dataset.o;
         T.navPress(0); out.held = !$('cr-ask').hidden && T.career.last()?.kind !== 'dilemma';
         await new Promise(r => setTimeout(r, T.careerLife.hold + 50));

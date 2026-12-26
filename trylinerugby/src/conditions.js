@@ -8,6 +8,9 @@ const dayScenery = () => !!(M && !M.demo && !practice && (dayCurrent() || settin
 const TURF_SCALE = 8;
 let turfSurface = null, turfProfile = null;
 const turfVenue = () => typeof dayVenue === 'function' ? dayVenue()?.id || 'international' : 'international';
+/* A club's own ground, as it has built it (dayGroundFor, src/grounds.js): a stand there or not, and how full it is (0 to 1; null: a match with no crowd of its own to show). */
+const turfStand = () => (typeof dayVenue === 'function' && dayVenue()?.stand) || 0, turfFill = () => { const f = typeof dayVenue === 'function' ? dayVenue()?.fill : null; return f == null ? null : clamp(f, 0, 1); };
+const turfHome = () => { const h = typeof dayVenue === 'function' ? dayVenue()?.home : null; return h === 0 || h === 1 ? h : null; };   // whose ground it is (0 you, 1 them): its people fill most of it. Null in any other match: half and half
 // A spatial hash, independent of both game randomness and the renderer clock.
 function turfHash(x, y) {
   let n = Math.imul(x + y*65537, 0x45d9f3b);
@@ -194,8 +197,8 @@ let terraceArt = null;
 function terraceStrip(night) {
   // A single cached strip for all four stands. Crowd density, roof and boundary
   // rail differ between a club ground and a full international.
-  const home = M.kit[0].fill, away = M.kit[1].fill, venue = turfVenue();
-  const club = venue === 'club', county = venue === 'county', key = home + away + night + venue;
+  const own = turfHome(), home = M.kit[own ?? 0].fill, away = M.kit[own == null ? 1 : 1 - own].fill, venue = turfVenue(), split = own == null ? 96 : 170;
+  const club = venue === 'club', county = venue === 'county', stand = turfStand(), fill = turfFill(), key = [home, away, night, venue, stand, fill == null ? '' : Math.round(fill*50)].join();
   if (terraceArt && terraceArt.key === key) return terraceArt.canvas;
   const c = terraceArt ? terraceArt.canvas : document.createElement('canvas');
   c.width = 1024; c.height = 96;
@@ -222,6 +225,12 @@ function terraceStrip(night) {
     g.beginPath(); g.moveTo(355, 34); g.lineTo(393, 13); g.lineTo(571, 13); g.lineTo(609, 34); g.fill();
     bar(550, 7, 9, 14, '#604337');
     bar(360, 34, 246, 2, '#e6e2ce');
+    if (stand) for (const x of [40, 650]) {                  // the first stand a club builds, either side of the pavilion: a back wall, three rows of seats in its colour, a roof on posts
+      bar(x, 24, 300, 42, night ? '#16232c' : '#3c4a50');
+      for (let j = 0; j < 4; j++) { bar(x, 34 + 8*j, 300, 7, mixHex(home, '#101a16', 0.55)); bar(x, 41 + 8*j, 300, 1, '#8a979b'); }
+      for (let i = 0; i <= 5; i++) bar(x + i*59, 18, 3, 48, '#9fb0b6');
+      bar(x - 6, 14, 312, 6, night ? '#0d1820' : '#26343b'); bar(x - 6, 20, 312, 1, '#dfe6e2');
+    }
   } else {
     bar(0, 0, 1024, 96, night ? '#122238' : county ? '#4b5f5e' : '#354754');
     bar(0, 2, 1024, 2, '#819298');
@@ -234,12 +243,17 @@ function terraceStrip(night) {
       for (let j = 0; j < 8; j++) bar(x, 21 + 7*j, 5, 2, '#839097');
     }
   }
+  const gaps = fill == null ? (club ? 0.61 : county ? 0.29 : 0.055) : 1 - clamp(fill, 0.08, 0.97);   // empty places among them: a club's own crowd as it is, else as such a ground usually has
   for (let j = club ? 6 : county ? 2 : 0; j < 8; j++) for (let i = 0; i < 192; i++) {
     if (!(i % 12)) continue;
     const n = (Math.imul((i + 193*j) ^ 347, 0x45d9f3b) >>> 0), x = Math.floor(i*16/3) + (j & 1), y = 18 + 7*j + n%3;
-    if (turfHash(i, j + 68) < (club ? 0.61 : county ? 0.29 : 0.055)) continue;
-    const col = n%5 < 2 ? (i < 96 ? home : away) : palette[n%palette.length];
+    if (turfHash(i, j + 68) < gaps) continue;
+    const col = n%5 < 2 ? (i < split ? home : away) : palette[n%palette.length];
     bar(x, y + 3, 4, 5, col); bar(x + 1, y, 2, 3, n & 4 ? '#d1ae94' : '#785d4b');
+  }
+  if (club && stand) for (const x0 of [40, 650]) for (let j = 0; j < 4; j++) for (let i = 0; i < 48; i++) {   // and the people in it
+    if (i % 12 === 11 || turfHash(i + x0, j + 401) < gaps) continue;
+    const n = (Math.imul((i + x0 + 97*j) ^ 911, 0x45d9f3b) >>> 0), x = x0 + 5 + i*6 + (n & 1), y = 32 + 8*j; bar(x, y + 3, 4, 5, n%5 < 3 ? home : palette[n%palette.length]); bar(x + 1, y, 2, 3, n & 4 ? '#d1ae94' : '#785d4b');
   }
   if (club) {
     for (let x = 0; x < 1024; x += 27) bar(x, 66, 2, 21, '#bec7bf');
@@ -359,8 +373,9 @@ function drawTerraces(view, top, night) {
   const k = cam ? cam.F/z : 0, base = cam ? cam.hz + cam.ch*k : view;
   if (base <= top && !cam) return;
   const club = terraceArt.venue === 'club', county = terraceArt.venue === 'county';
-  const roof = club ? 5.5 : county ? 6 : 7.5;
-  const h = cam ? k*roof : Math.min(base*(club ? 0.62 : county ? 0.7 : 0.86), W*0.16);
+  const roof = club ? 5.5 : county ? (turfHome() == null ? 6 : turfStand() ? 6.8 : 5) : 7.5;   // a club's own third step lower than a county final's stands, its fourth higher
+  const tall = club || turfHome() == null ? 1 : roof/6;    // no camera (a kick at goal, a set piece and a duel give the horizon alone): a club's own stands as high for their step as they are in play
+  const h = cam ? k*roof : Math.min(base*(club ? 0.62 : county ? 0.7*tall : 0.86), W*0.16*tall);
   const left = cam?.sideOn ? cam.Cx + 4 : cam ? (d > 0 ? cam.Cy + 4 : 74 - cam.Cy) : 0;
   const x = cam ? cam.cx - left*k : 0, w = cam ? span*k : W;
   // The Wide camera can see over the roof. Use a continuous backdrop even

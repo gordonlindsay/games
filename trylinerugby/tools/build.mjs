@@ -37,7 +37,9 @@ const playerArt = () => { const dir = path.join(gameDirectory, 'assets/players')
 export const soundFiles = () => { const dir = path.join(gameDirectory, 'assets/sounds'); return fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => /^[a-z]+-\d+\.[0-9a-f]{10}\.m4a$/.test(f)).sort().map(f => 'assets/sounds/' + f) : []; };
 // The club dilemmas' photos, a strip a card (src/ui-club-ask.js; tools/ask-photos.py cuts them), there offline as the squad's faces are
 export const askPhotos = () => fs.readdirSync(path.join(gameDirectory, 'assets/dilemmas')).filter(f => /^[a-z]+\.jpg$/.test(f)).sort().map(f => 'assets/dilemmas/' + f);
-export const shellAssets = ['index.html', 'game.js', 'styles.css', 'practice.css', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'assets/press.jpg', 'assets/press-grounds.jpg', 'assets/press-players.jpg', 'assets/squad-faces.jpg', ...askPhotos(), ...playerArt(), ...soundFiles()];
+// The ground's steps and the career's and the talks' scenes, in photos (src/photo-strips.js; tools/scene-photos.py cuts them), offline as those are
+export const scenePhotos = () => ['ground', 'scenes'].flatMap(d => fs.readdirSync(path.join(gameDirectory, 'assets', d)).filter(f => /^[a-z0-9-]+\.jpg$/.test(f)).sort().map(f => `assets/${d}/${f}`));
+export const shellAssets = ['index.html', 'game.js', 'styles.css', 'practice.css', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'assets/press.jpg', 'assets/press-grounds.jpg', 'assets/press-players.jpg', 'assets/squad-faces.jpg', ...askPhotos(), ...scenePhotos(), ...playerArt(), ...soundFiles()];
 export function assembleWorker(bundle = assembleBundle().bundle) {
   const template = fs.readFileSync(path.join(gameDirectory, 'src/service-worker.js'), 'utf8');
   const hash = createHash('sha256').update(template);

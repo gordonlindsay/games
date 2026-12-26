@@ -267,11 +267,13 @@ function r3Ground(venue, night) {
     { at:(a, o, h) => [-4 - o, h, a], nor:[1, 0, 0], a0:-4, a1:74, end:true }, { at:(a, o, h) => [124 + o, h, a], nor:[-1, 0, 0], a0:-4, a1:74, end:true },
   ];
   const flat = (s, a0, a1, o0, h0, o1, h1, col, nor = s.nor, mitre = true) => { const k = mitre ? 1 : 0; r3Quad(m, [s.at(a0 - o0*k, o0, h0), s.at(a1 + o0*k, o0, h0), s.at(a1 + o1*k, o1, h1), s.at(a0 - o1*k, o1, h1)], nor, col); };
+  const fill = turfFill(), own = turfHome();               // a club's own crowd (src/conditions.js): as full as it is, the full rows giving way to thin ones and to bare seats, the line of people at a rail to gaps in it, eight metres at a time; and its own people everywhere but half of one end
   const crowd = (s, o, h, i, light, thin, mitre = true) => {
     const a0 = s.a0 - (mitre ? o : 0), a1 = s.a1 + (mitre ? o : 0), mid = (s.a0 + s.a1)/2;
     for (let a = Math.floor(a0/8)*8; a < a1; a += 8) {
       const x0 = Math.max(a0, a), x1 = Math.min(a1, a + 8); if (x1 - x0 < 0.05) continue;
-      const key = r3Hash(Math.round(a) + 400, i*17 + (s.end ? 7 : 3)), homeSide = s.end ? s.nor[0] > 0 : (a + 4 < mid), row = thin ? 6 + (key > 0.5 ? 1 : 0) : (homeSide ? 0 : 3) + Math.floor(key*2.999);
+      const key = r3Hash(Math.round(a) + 400, i*17 + (s.end ? 7 : 3)), homeSide = s.end ? s.nor[0] > 0 : (a + 4 < mid), some = fill != null && !thin && r3Hash(Math.round(a) + 700, i*29 + (s.end ? 5 : 1)) > 0.12 + 0.9*fill, mine = own == null ? homeSide : (own === 0) !== (!!s.end && s.nor[0] < 0 && a + 4 > mid), row = thin || some ? 6 + (key > 0.5 ? 1 : 0) : (mine ? 0 : 3) + Math.floor(key*2.999);
+      if ((some || (thin && fill != null)) && r3Hash(Math.round(a) + 811, i*23 + (s.end ? 9 : 2)) > (thin ? 0.12 + 0.95*fill : 0.25 + fill)) continue;
       const u0 = x0/16, u1 = x1/16, v0 = (row*64 + 1)/S, v1 = (row*64 + 62.5)/S;
       r3Quad(m, [s.at(x0, o, h), s.at(x1, o, h), s.at(x1, o, h + 1), s.at(x0, o, h + 1)], s.nor, [key, light*(0.88 + 0.24*r3Hash(i, Math.round(a) + 90)), 0], [u0, v1, u1, v1, u1, v0, u0, v0], 1);
     }
@@ -288,6 +290,13 @@ function r3Ground(venue, night) {
         if (s.far && !row && Math.abs(b - 60) < 19) continue;
         r3Quad(m, [s.at(b - w, o, -0.3), s.at(b + w, o, -0.3), s.at(b + w, o, h), s.at(b - w, o, h)], s.nor, [1, 1, 1], [i/4 + 0.002, 0.998, i/4 + 0.248, 0.998, i/4 + 0.248, 0.627, i/4 + 0.002, 0.627], 4);
       }
+      if (turfStand() && !s.end) for (const [a0, a1] of s.far ? [[4, 42], [78, 116]] : [[34, 86]]) {   // the first stand a club builds: five rows under a roof, either side of the pavilion and opposite it
+        const st = { ...s, a0, a1 }, n = 5, o0 = 2.4, dO = 0.85, dH = 0.46, top = o0 + dO*n, high = 0.9 + dH*n;
+        flat(st, a0, a1, 2, 0, 2, 0.9, steel, st.nor, false); flat(st, a0, a1, 2, 0.88, top, high - 0.02, dark, [0, 1, 0], false);
+        for (let i = 0; i < n; i++) crowd(st, o0 + dO*i + 0.25, 0.9 + dH*i, i + 40, 1, false, false);
+        flat(st, a0, a1, top, 0, top, 6.2, dark, st.nor, false); flat(st, a0 - 0.6, a1 + 0.6, 2.6, 5.7, top + 0.4, 6.4, dark, [0, -1, 0], false); flat(st, a0 - 0.6, a1 + 0.6, 2.6, 5.6, 2.6, 6.1, pale, st.nor, false);
+        for (let a = a0 + 2; a < a1; a += 11) { const p = st.at(a, 3, 0); r3Pole(m, p[0], p[2], 0, 5.8, 0.08, pale, 6); }
+      }
       if (s.far) {
         const wall = night ? [0.09, 0.10, 0.12] : [0.46, 0.40, 0.29], roof = [0.06, 0.075, 0.085], z = -4 - 9;
         r3Quad(m, [[46, 0, z], [74, 0, z], [74, 4.2, z], [46, 4.2, z]], [0, 0, 1], wall);
@@ -298,13 +307,15 @@ function r3Ground(venue, night) {
       }
       continue;
     }
-    const rows = county ? (s.end ? 4 : 12) : 14, o0 = 2.4, h0 = 1.0, dO = 0.82, dH = county && s.end ? 0.3 : 0.44, top = o0 + dO*rows, high = h0 + dH*rows, full = !county;
+    const big = own != null && turfStand(), roofed = !s.end || big;   // a club's own (src/grounds.js): its third step, lower stands and two or three rows at the ends; its fourth, higher ones and the ends roofed too
+    const rows = county ? (own == null ? (s.end ? 4 : 12) : big ? (s.end ? 9 : 14) : s.end ? 3 : 8) : 14, o0 = 2.4, h0 = 1.0, dO = 0.82, dH = county && !roofed ? 0.3 : 0.44, top = o0 + dO*rows, high = h0 + dH*rows, full = !county;
     flat(s, s.a0, s.a1, 2.0, 0, 2.0, h0, steel, s.nor, full);
     flat(s, s.a0, s.a1, 2.0, h0 - 0.02, top, high - 0.02, dark, [0, 1, 0], full);
     for (let i = 0; i < rows; i++) crowd(s, o0 + dO*i + 0.25, h0 + dH*i, i, county ? 1 : 1 - 0.018*i, county && s.end, full);
     if (county) {
-      flat(s, s.a0, s.a1, top, 0, top, s.end ? high + 1.2 : 10, dark, s.nor, false);
-      if (!s.end) { flat(s, s.a0, s.a1, 3.2, 9.4, top + 0.6, 10.4, dark, [0, -1, 0], false); flat(s, s.a0, s.a1, 3.2, 9.3, 3.2, 10.0, pale, s.nor, false); for (let a = s.a0 + 4; a < s.a1; a += 20) { const p = s.at(a, 4.2, 0); r3Pole(m, p[0], p[2], 0, 9.5, 0.12, steel, 6); } }
+      const up = own == null ? 10 : high + 3.6;               // the roof's height: a club's own by how high its rows go
+      flat(s, s.a0, s.a1, top, 0, top, roofed ? up : high + 1.2, dark, s.nor, false);
+      if (roofed) { flat(s, s.a0, s.a1, 3.2, up - 0.6, top + 0.6, up + 0.4, dark, [0, -1, 0], false); flat(s, s.a0, s.a1, 3.2, up - 0.7, 3.2, up, pale, s.nor, false); for (let a = s.a0 + 4; a < s.a1; a += 20) { const p = s.at(a, 4.2, 0); r3Pole(m, p[0], p[2], 0, up - 0.5, 0.12, steel, 6); } }
       continue;
     }
     // the upper tier over the back of the lower one, its front in the two sides' colours, and the roof
@@ -442,7 +453,7 @@ function r3Stage(shot) { const steps = r3StageSteps(shot); let s; do s = steps.n
 function* r3StageSteps(shot) {
   const begun = R3.making;
   if (begun) { R3.making = null; if (begun.gl === R3.gl) { let s; do s = begun.steps.next(); while (!s.done); } }
-  const gl = R3.gl, venue = turfVenue(), key = [shot.weather, venue, M.kit[0].fill, M.kit[1].fill, lockerBall()?.id].join();
+  const gl = R3.gl, venue = turfVenue(), key = [shot.weather, venue, turfStand(), Math.round((turfFill() ?? 1)*20), turfHome(), M.kit[0].fill, M.kit[1].fill, lockerBall()?.id].join();
   let s = R3.stage;
   if (s && s.match === M && s.key === key) return s;
   let programs = s && s.programs;

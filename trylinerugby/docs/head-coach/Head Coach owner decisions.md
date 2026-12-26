@@ -81,7 +81,7 @@ After Club 3, the Call (all 23 December 2026):
 
 - **Short leagues:** at most a third of a season's rounds fall in Test weeks, so in the shortest leagues some Tests have a week with no league round. This amends "the league carries on through Test weeks".
 - **Skip Ahead with both jobs:** it also offers the nation's own stops: World Cup Squad Day, the captain retiring, the target missed twice.
-- **How soon the Call comes with Instant only:** kept as it is (about 74% of clubs by season 7).
+- **How soon the Call comes with Instant only:** kept as it is (about 74% of clubs by season 7). Replaced on 26 December: a nation calls only from the top league.
 - **Start Fresh at the club while holding both jobs:** the nation stays joined, the same as after a sack, so the next club shares its season.
 
 After Club 4, club money (23 December 2026):
@@ -143,7 +143,8 @@ Later on 24 December 2026, the rest of the mechanics borrowed from other managem
 
 After playing several seasons, the same afternoon:
 
-- **Crowds and money:** "they're not filling enough ... they should fill faster for overachievement, and that will drive revenue"; after a promotion or two he was "treading water financially". Beating the board's target should pay for about one big improvement a season, all the way up.
+- **Crowds and money:** "they're not filling enough ... they should fill faster for overachievement, and that will drive revenue"; after a promotion or two he was "treading water financially". Beating the board's target should pay for about one big improvement a season, all the way up. Built as a following: more people for each place above the target, a few fewer for each below, kept from season to season. A mid-table club keeps its small profit, and a badly run one still gets into trouble.
+- **Ticket prices:** "The money management piece from the ground ticket sales has gone missing. Put it behind the money button and facilities." A Ticket Prices button on Money, a Tickets view beside Facilities, and Match Day as it was. Then: "I found the existing ticket prices detail but could be more obvious": the price is on the Club page itself.
 - **Skip Ahead:** "I could skip forward a number of years very quickly, which was a bit too far". Asked how, he picked "Every result, by itself". The season plays on by itself, every result shown for a couple of seconds, with pause, speed and stop; it stops for decisions and always at the season's end. (Not asked yet: that it carries on by itself once he has announced a nation's squad or continued from its window's end, as it does from a dilemma's answer; and that a team he picked himself plays only the first game.) Shown two wireframes. A is built first: the result, the last three and the table. B can take its place if he prefers it: one big result, his place, and a strip of W and L.
 - **The national call:** never from a lower division. Only once the club is in the top division and has finished in the top four or won a trophy there.
 - **Development:** "was okay". Left as it is.

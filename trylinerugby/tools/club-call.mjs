@@ -57,7 +57,11 @@ const t0 = Date.now();
   ok(P({ met:true, target:tg, place:6 }) === 10 && P({ met:true, target:tg, place:3 }) === 20 && P({ met:true, target:tg, place:4 }) === 10, 'the target met +10, beaten by 3 places or more +10 more');
   ok(P({ down:true, target:tg, place:10 }) === -30 && P({ verdict:'sack', target:tg, place:10 }) === null, 'relegation -30, the sack back to 0');
   const j = fresh({ seed:3, id:bottomOffer('ENG', 3, 'SUR') });
-  j.uw = 90; C.uwOn(j, { up:true, target:tg, place:2, met:true }); ok(j.uw === 100, 'the bar stops at 100');
+  const n = j.chain.length, at = (i, o, was = 0) => { j.uw = was; C.uwOn(j, { i, top:i === n - 1, target:tg, ...o }); return j.uw; };
+  ok(P({ top:true, place:4, met:true, target:tg }) === 40 && P({ top:true, place:5, met:true, target:tg }) === 10, 'a top-four finish in the top league +30');
+  ok(at(n - 1, { place:2, met:true }, 90) === 100 && at(n - 1, { place:4 }, 70) === 100, 'the bar stops at 100, and only a top-four finish in the top league takes it there');
+  const most = j.chain.map((c, i) => at(i, { up:i < n - 1, champion:i < n - 1, met:true, place:i < n - 1 ? 1 : 5 }, C.uwMost(i, n))); ok(most.join() === '20,30,40,50,60,70,70', `a promotion as champions fills it no further than its league: ${most}`);
+  ok(at(n - 1, { place:5, met:true }, 90) === 90, 'what it holds is never taken back for want of one');
   j.uw = 10; C.uwOn(j, { down:true, target:tg, place:12 }); ok(j.uw === 0, 'and at 0');
   j.uw = 70; C.uwOn(j, { verdict:'sack', target:tg, place:12 }); ok(j.uw === 0, 'the sack empties it');
   ok(C.UW.max === 100 && C.UW.back === 60 && C.UW.from === 2, 'the Call at 100, from season 2; Not Yet back to 60');
@@ -83,25 +87,25 @@ const late = () => { const a = firstCall.instant, pc = f => Math.round(100*a.fil
         H.recordAs(j, f, w ? { us:28, them:10, ut:4, tt:1 } : d ? { us:14, them:14, ut:2, tt:2 } : { us:5, them:31, ut:1, tt:5 }, { s:H.sheet(j), stats:null, layer:'instant' });
       }
       C.advance();
-      if (j.offered) { ok(s >= 2, `${mode} ${seed}: never before season 2's end (season ${s})`); return s; }
+      if (j.offered) { const h = j.history[j.history.length - 1]; ok(h.i === j.chain.length - 1 && h.place <= 4, `${mode} ${seed}: called after a top-four finish in the top league only (${h.i}, ${h.place})`); ok(s >= 2, `${mode} ${seed}: never before season 2's end (season ${s})`); return s; }
     }
     return null;
   };
-  for (let seed = 1; seed <= 8; seed++) firstCall.strong.push(run(seed, 'strong', 6));
+  for (let seed = 1; seed <= 8; seed++) firstCall.strong.push(run(seed, 'strong', 14));
   for (let seed = 1; seed <= Number(process.env.N || 400); seed++) firstCall.instant.push(run(100 + seed, 'instant', 12));
   for (let seed = 1; seed <= 4; seed++) firstCall.down.push(run(200 + seed, 'down', 12));
-  ok(firstCall.strong.every(s => s != null && s >= 2 && s <= 3), `a strong club (70% wins) is called in seasons 2 to 3: ${firstCall.strong.join(',')}`);
-  const got = firstCall.instant.map(s => s ?? 13), m = median(got);
-  ok(m >= 4 && m <= 7, `an Instant-only club is called in seasons 4 to 7, the median: ${m} (${late()})`);
+  ok(firstCall.strong.every(s => s != null && s >= 7 && s <= 13), `a strong club (70% wins) climbs England's seven leagues and is called in seasons 7 to 13: ${firstCall.strong.join(',')}`);
+  ok(firstCall.instant.every(s => s == null), `an Instant-only club never reaches the top of England's seven in 12 seasons, so no nation calls: ${late()}`);
   ok(firstCall.down.every(s => s == null), `a club losing every game is never called in 12 seasons: ${firstCall.down.map(s => s ?? '-').join(',')}`);
 }
 
 // 3. the Call
+const offer = j => { if (j.stage !== 'close') return; const h = j.history[j.history.length - 1]; h.i = j.chain.length - 1; h.k = j.chain[h.i].k; h.place = 1; j.uw = 100; j.offered = true; };   // the Call by hand, as a season at the top would bring it: nobody gets there in two
 let linkedSeed = 31;
 const linkUp = (seed, o = {}) => {
   reseed(seed);
   const j = fresh({ seed, id:bottomOffer(o.union || 'ENG', seed, o.county ?? 'SUR'), ...o });
-  for (let s = 1; s <= 2; s++) { let g = 0; while (j.stage === 'tests' && g++ < 60) H.sim(); j.board.strikes = 0; if (s === 2) j.uw = 200; C.advance(); if (s === 1) C.newSeason(); }   // the Call whatever the season was: no warning carried over (the sack), and room over 100 for going down
+  for (let s = 1; s <= 2; s++) { let g = 0; while (j.stage === 'tests' && g++ < 60) H.sim(); j.board.strikes = 0; if (s === 2) j.uw = 200; C.advance(); if (s === 1) C.newSeason(); } offer(j);   // the Call whatever the season was: no warning carried over (the sack), and room over 100 for going down
   return j;
 };
 {
@@ -220,8 +224,8 @@ const weave = { weekGames:0, seasons:0, tests:0, auto:0, clash:[], refused:0, ca
   ok(o2 && j.stage === 'close' && H.get().stage === 'close' && tests2 === 3, `the next: the Summer Tests after the league, then one close season for both (${tests2} Tests; the club ${j.stage}, the nation ${H.get().stage})`);
   ok(C.newSeason() && j.year === 4 && j.stage === 'tests' && H.get().stage === 'squad' && H.get().year === 2 && C.seasonOf(H.get()) === 4, 'Start Season 4 starts both: the league and the nation\'s year 2');
   ok(H.skip && H.skip('year', {}) === null, 'the nation\'s own Skip Ahead hands over to the club\'s while both are held');
-  const k = linkUp(52); k.offered = false; k.uw = 95; C.newSeason();
-  k.uw = 100; const s = C.skip(3, OFF);
+  const k = linkUp(52); k.offered = false; C.newSeason(); { const a = k.chain[C.your(k)].ids, b = k.chain[k.chain.length - 1].ids, x = b[3]; if (a !== b) { a[a.indexOf(k.id)] = x; b[3] = k.id; a.sort(); b.sort(); } } for (const m of k.pool) m.sk = m.sk.map(() => 99);
+  k.uw = 70; const s = C.skip(3, OFF);
   ok(s && s.stop && s.stop.id === 'call' && k.offered && k.stage === 'close', `Skip Ahead stops for the Call (stop ${s && s.stop && s.stop.id}, season ${k.year - 1}'s close)`);
 }
 
@@ -808,18 +812,18 @@ await (async () => {
     const ctx = await browser.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:1, isMobile:true, hasTouch:true, serviceWorkers:'block' }), page = await ctx.newPage(), errors = [], at = `${w}x${h}: `;
     page.on('pageerror', e => errors.push(e.message));
     await page.addInitScript(s => { if (!localStorage.getItem('tryline.v1')) localStorage.setItem('tryline.v1', JSON.stringify(s)); }, { settings:{ union:'ENG', tut:['past', 'pass', 'tackle', 'block', 'scrum', 'lineout', 'goal', 'drop'], coach:false, calls:0, played:9 } });
-    const load = async () => { await page.goto(base + 'index.html', { waitUntil:'load' }); await page.evaluate(() => document.fonts.ready); await page.evaluate(() => { const Q = window.__tryline.club.Q; Q.n = Q.kids = 0; }); await wait(300); };   // no dilemmas on the way to the hub (tools/club-ask.mjs has them)
+    const load = async () => { await page.goto(base + 'index.html', { waitUntil:'load' }); await page.evaluate(() => document.fonts.ready); await page.evaluate(() => { const Q = window.__tryline.club.Q; Q.n = Q.kids = 0; window.offer = j => { const h = j.history[j.history.length - 1]; h.i = j.chain.length - 1; h.k = j.chain[h.i].k; h.place = 1; j.uw = 100; j.offered = true; }; }); await wait(300); };   // no dilemmas on the way to the hub (tools/club-ask.mjs has them); offer: the Call by hand, as above
     const on = () => page.evaluate(() => { const s = [...document.querySelectorAll('.screen')].find(x => !x.hidden); return s ? s.id : ''; });
     const tap = async sel => { await wait(600); const el = page.locator(sel).first(); await el.scrollIntoViewIfNeeded(); await el.tap(); await wait(150); return on(); };   // past the screen's own hold (careerTapEarly)
     const fits = () => page.evaluate(() => { const s = [...document.querySelectorAll('.screen')].find(x => !x.hidden); return s.scrollWidth <= s.clientWidth + 1 && [...s.querySelectorAll('button')].filter(b => b.offsetParent && !b.closest('[hidden]')).every(b => { const r = b.getBoundingClientRect(); return r.left >= -1 && r.right <= innerWidth + 1 && b.scrollWidth <= b.clientWidth + 1; }); });
     const wide = []; const look = async name => { if (!await fits()) wide.push(name); };
     await load();
     await page.evaluate(() => { const T = window.__tryline, C = T.club, H = T.coach, j = C.start({ union:'ENG', county:'SUR', seed:9, id:C.offersAt(C.floorFor({ union:'ENG', county:'SUR' }), 9)[0] }); C.mode = true;
-      for (let s = 1; s <= 2; s++) { while (j.stage === 'tests') H.sim(); if (s === 2) j.uw = 1000; C.advance(); if (s === 1) C.newSeason(); } C.paperGo(); });
+      for (let s = 1; s <= 2; s++) { while (j.stage === 'tests') H.sim(); C.advance(); if (s === 1) C.newSeason(); } offer(j); C.paperGo(); });
     ok(await on() === 's-club-call', at + 'the Call, full screen'); await look('call');
     ok(await tap('#cc-take') === 's-coach-close' && await tap('#hy-go') === 's-club' && await page.locator('#cb-jnat').count() === 1, at + 'Take Both Jobs, Start Season: the club\'s page, the nation one of its tiles'); await look('hub');
     await page.evaluate(() => { const T = window.__tryline; while (!T.club.nationDue()) T.coach.sim(); T.club.hubOpen(); });
-    { const eyebrow = id => page.locator(id).textContent(), a = [await tap('#cb-squad'), await eyebrow('#hq-eyebrow'), await tap('#hq-back'), await tap('#cb-table'), await eyebrow('#hkt-eyebrow'), await tap('#hkt-back')], n = [await tap('#cb-jnat'), await tap('#hk-squad'), await eyebrow('#hq-eyebrow'), await tap('#hq-home'), await tap('#hk-table'), await eyebrow('#hkt-eyebrow'), await tap('#hkt-back'), await tap('#hk-back')], b = [await tap('#cb-info')]; await look('the club\'s page with both jobs'); b.push(await tap('#ci-squad'), await eyebrow('#hq-eyebrow'), await tap('#hq-back'), await tap('#ci-table'), await eyebrow('#hkt-eyebrow')); await page.keyboard.press('Escape'); await wait(150); b.push(await on(), await tap('#ci-back'));
+    { const eyebrow = id => page.locator(id).textContent(), a = [await tap('#cb-squad'), await eyebrow('#hq-eyebrow'), await tap('#hq-back'), await tap('#cb-table'), await eyebrow('#hkt-eyebrow'), await tap('#hkt-back')], n = [await tap('#cb-jnat'), await tap('#hk-squad'), await eyebrow('#hq-eyebrow'), await tap('#hq-back'), await tap('#hk-table'), await eyebrow('#hkt-eyebrow'), await tap('#hkt-back'), await tap('#hk-back')], b = [await tap('#cb-info')]; await look('the club\'s page with both jobs'); b.push(await tap('#ci-squad'), await eyebrow('#hq-eyebrow'), await tap('#hq-back'), await tap('#ci-table'), await eyebrow('#hkt-eyebrow')); await page.keyboard.press('Escape'); await wait(150); b.push(await on(), await tap('#ci-back'));
       ok([0, 2, 3, 5].map(i => a[i]).join() === 's-coach-squad,s-club,s-coach-table,s-club' && !/England/.test(a[1] + a[4]) && [0, 1, 3, 4, 6, 7].map(i => n[i]).join() === 's-coach,s-coach-squad,s-coach,s-coach-table,s-coach,s-club' && /^England/.test(n[2]) && /^England/.test(n[5]) && [0, 1, 3, 4, 6, 7].map(i => b[i]).join() === 's-club-info,s-coach-squad,s-club-info,s-coach-table,s-club-info,s-club' && !/England/.test(b[2] + b[5]), at + `the nation next: Squad and Table are still the club's on the club's pages, England's on England's, Back where each came from (${a[1]}; ${n[2]}; ${b[2]})`); }
     ok(await tap('#cb-play') === 's-coach-squad' && await tap('#hq-go') === 's-club' && await tap('#cb-play') === 's-coach-sheet', at + 'Pick Squad, Announce Squad, Pick Team: the Test\'s sheet'); await look('sheet');
     ok(await tap('#hz-sim') === 's-coach-sheet' && await tap('#hz-kick') === 's-coach-result' && /Club Game: /.test(await page.locator('.hr-week').textContent()), at + 'Instant: the Test, and the week\'s club game on its card'); await look('result');
@@ -836,7 +840,7 @@ await (async () => {
     ok(await tap('#hy-go') === 's-club' && await page.evaluate(() => { const T = window.__tryline; return T.club.seasonOf(T.coach.get()) === T.club.job.year && T.coach.get().year === 2; }), at + 'Start Season starts both');
     // a nation started from Manage while the Call waits; Back in the nation's hub; Continue's words (the review of 23 Dec 2026)
     await page.evaluate(() => { const T = window.__tryline, C = T.club, H = T.coach; T.debug.goHome(); H.set(null); C.job = null; const j = C.start({ union:'ENG', county:'SUR', seed:9, id:C.offersAt(C.floorFor({ union:'ENG', county:'SUR' }), 9)[0] }); C.mode = true;
-      for (let s = 1; s <= 2; s++) { while (j.stage === 'tests') H.sim(); if (s === 2) j.uw = 1000; C.advance(); if (s === 1) C.newSeason(); } C.paperGo(); });
+      for (let s = 1; s <= 2; s++) { while (j.stage === 'tests') H.sim(); C.advance(); if (s === 1) C.newSeason(); } offer(j); C.paperGo(); });
     ok(await on() === 's-club-call' && await tap('#cc-back') === 's-manage' && await tap('#mg-nation') === 's-coach-new' && await tap('#hk-go') === 's-coach', at + 'the Call left waiting, a nation started from Manage');
     ok(await tap('#hk-back') === 's-manage' && await tap('#mg-club') === 's-coach-close', at + 'Coach a Club: the close season, not the Call again');
     await page.evaluate(() => { const T = window.__tryline, C = T.club, H = T.coach; H.end(); C.callTake(); C.newSeason(); C.hubOpen(); }); await look('the hub of both');
@@ -864,18 +868,18 @@ await (async () => {
     ok(await tap('#mg-club') === 's-club-new' && await tap('#cw-go') === 's-club' && await page.locator('#cb-jnat').count() === 1 && /Next:\s.*(Test|Round)/i.test(await page.locator('#cb-line').textContent()) && await page.evaluate(() => { const T = window.__tryline; return T.club.linked() && T.club.next().job === 'nation' && T.club.job.year === T.club.seasonOf(T.coach.get()) + 1; }), at + 'the next club taken: the hub of both, the nation\'s Test next'); await look('hub, the next club waiting');
     if (process.env.SHOTS) await page.screenshot({ path:`${process.env.SHOTS}/next-club-${w}x${h}.png` });
     // a double tap on each button that brings a new screen up: the second (120 ms on, at the same place) never presses anything there
-    const CALL = `const T = window.__tryline, C = T.club, H = T.coach; T.debug.goHome(); H.set(null); C.job = null; const j = C.start({ union:'ENG', county:'SUR', seed:9, id:C.offersAt(C.floorFor({ union:'ENG', county:'SUR' }), 9)[0] }); C.mode = true; for (let s = 1; s <= 2; s++) { while (j.stage === 'tests') H.sim(); if (s === 2) j.uw = 1000; else { C.advance(); C.newSeason(); } }`;
-    const TWO = CALL + ' C.advance(); C.callTake(); C.newSeason(); while (!C.nationDue()) H.sim();', CLOSE = CALL + " C.advance(); C.callTake(); C.newSeason(); for (let g = 0; g < 6 && !(j.stage === 'close' && H.get().stage === 'close'); g++) C.skip('season', { move:false, star:false, youth:false, deal:false, market:false, world:false, captain:false, target:false });";
+    const CALL = `const T = window.__tryline, C = T.club, H = T.coach; T.debug.goHome(); H.set(null); C.job = null; const j = C.start({ union:'ENG', county:'SUR', seed:9, id:C.offersAt(C.floorFor({ union:'ENG', county:'SUR' }), 9)[0] }); C.mode = true; for (let s = 1; s <= 2; s++) { while (j.stage === 'tests') H.sim(); if (s === 1) { C.advance(); C.newSeason(); } }`, CALLED = CALL + ' C.advance(); offer(j);';
+    const TWO = CALLED + ' C.callTake(); C.newSeason(); while (!C.nationDue()) H.sim();', CLOSE = CALLED + " C.callTake(); C.newSeason(); for (let g = 0; g < 6 && !(j.stage === 'close' && H.get().stage === 'close'); g++) C.skip('season', { move:false, star:false, youth:false, deal:false, market:false, world:false, captain:false, target:false });";
     const twice = [];
-    for (const [name, setup, sel, want] of [['Continue to the Call', CALL + ' C.hubOpen();', '#cv-go', 's-club-paper'], ['the paper, on to the Call', CALL + ' C.advance(); C.hubOpen();', '#cp-go', 's-club-call'], ['Take Both Jobs', CALL + ' C.advance(); C.paperGo();', '#cc-take', 's-coach-close'], ['Not Yet', CALL + ' C.advance(); C.paperGo();', '#cc-not', 's-coach-close'],
-      ['Pick Squad', TWO + ' C.hubOpen();', '#cb-play', 's-coach-squad'], ['the board\'s tile', TWO + ' C.hubOpen();', '#cb-info', 's-club-info'], ['the nation\'s card', TWO + ' C.hubOpen();', '#cb-jnat', 's-coach'], ['Under-20s', CLOSE + ' C.hubOpen();', '#hy-natgo', 's-coach-close'], ['Back from them', CLOSE + ' C.natClose();', '#hy-back', 's-coach-close'], ['Start Season', CLOSE + ' C.hubOpen();', '#hy-go', 's-club']]) {
+    for (const [name, setup, sel, want] of [['Continue to the Call', CALL + ' C.hubOpen();', '#cv-go', 's-club-paper'], ['the paper, on to the Call', CALLED + ' C.hubOpen();', '#cp-go', 's-club-call'], ['Take Both Jobs', CALLED + ' C.paperGo();', '#cc-take', 's-coach-close'], ['Not Yet', CALLED + ' C.paperGo();', '#cc-not', 's-coach-close'],
+      ['Pick Squad', TWO + ' C.hubOpen();', '#cb-go', 's-coach-squad'], ['Team', TWO + ' C.hubOpen();', '#cb-play', 's-coach-squad'], ['the nation\'s Pick Squad', TWO + ' H.hub();', '#hk-now', 's-coach-squad'], ['the board\'s tile', TWO + ' C.hubOpen();', '#cb-info', 's-club-info'], ['the nation\'s card', TWO + ' C.hubOpen();', '#cb-jnat', 's-coach'], ['Under-20s', CLOSE + ' C.hubOpen();', '#hy-natgo', 's-coach-close'], ['Back from them', CLOSE + ' C.natClose();', '#hy-back', 's-coach-close'], ['Start Season', CLOSE + ' C.hubOpen();', '#hy-go', 's-club']]) {
       await page.evaluate(s => new Function(s)(), setup); await wait(650);
       const el = page.locator(sel).first(); await el.scrollIntoViewIfNeeded(); const b = await el.boundingBox(), x = b.x + b.width/2, y = b.y + b.height/2;
       await page.touchscreen.tap(x, y); await wait(120); const mid = await page.evaluate(() => JSON.stringify([window.__tryline.club.job, window.__tryline.coach.get()])); await page.touchscreen.tap(x, y); await wait(200);
       const now = await on(), end = await page.evaluate(() => [JSON.stringify([window.__tryline.club.job, window.__tryline.coach.get()]), document.querySelectorAll('.modal:not([hidden])').length]);
       if (now !== want || end[0] !== mid || end[1]) twice.push(`${name}: ${now}${end[0] !== mid ? ', the jobs moved' : ''}`);
     }
-    ok(!twice.length, at + 'a double tap on any of nine buttons presses nothing on the screen it brings up' + (twice.length ? ': ' + twice.join('; ') : ''));
+    ok(!twice.length, at + 'a double tap on any of twelve buttons presses nothing on the screen it brings up' + (twice.length ? ': ' + twice.join('; ') : ''));
     ok(!wide.length, at + 'every screen within its width, no button\'s words cut' + (wide.length ? ': ' + wide.join(', ') : '')); ok(!errors.length, at + 'no page errors' + (errors.length ? ': ' + errors[0] : ''));
     await ctx.close();
   }
