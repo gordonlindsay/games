@@ -545,6 +545,7 @@ const NATMONEY = /\b(money|cash|fees?|wages?|salar(y|ies)|budgets?|contracts?|ov
   const n0 = n(), was = j.pool.length; ok(n0 > 1 && /cm-going/.test(strip()) && strip().includes(`>${n0} Leaving<`) && go().includes(`${n0} Players Leave`), `the close season: ${C.ending(j).length} contracts ending, ${n0} leaving, said on Contracts and on Start Season`);
   C.dealsOpen(); C.dealsTab('all'); const rows = [...$('dl-list').innerHTML.matchAll(/data-id="(\d+)"[\s\S]*?aria-label="Overall (\d+)"/g)];
   ok(rows.length === j.pool.length && rows.every(([, id, v]) => +v === H.overall(H.man(j, +id))), `every contract says how good the player is (${rows[0][2]})`);
+  for (const m of j.pool) delete m.md;   // nobody Wants Out (tools/club-mood.mjs has those)
   j.last.gate = 1e7; for (const m of C.ending(j)) C.renewSet(j, m.id, 1); C.hubOpen(); ok(!/Leaving/.test(strip()) && strip().includes(`>${C.ending(j).length} Ending<`) && !/Leave/.test(go()), 'all renewed: neither says a word of it, and Contracts how many end');
   C.renewSet(j, C.ending(j)[0].id, 0); C.hubOpen(); ok(strip().includes('>1 Leaving<') && go().includes('1 Player Leaves'), 'one let go: one');
   ok(C.newSeason() && j.pool.length === was - 1, 'and that is what Start Season does');

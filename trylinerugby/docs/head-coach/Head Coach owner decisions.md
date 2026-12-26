@@ -137,3 +137,11 @@ Later on 24 December 2026, the rest of the mechanics borrowed from other managem
 - **Not Yet on The Call:** it says it drops Union Watch to 60, and that the Call comes again at 100.
 - **Both jobs:** the hub's Squad and Table are the job's whose turn it is.
 - **Version:** a number at the foot of Settings, up by one with every change that goes live.
+
+Later on 26 December 2026, a richer scenario and player management part for clubs. Layouts approved from pictures of the real screens, each stage its own pull request:
+
+- **First version:** personality, mood and promises. Leaders and feuds later.
+- **Personality:** always visible. It is called Character on screen, as the special skills are traits in the code.
+- **At worst:** an unhappy player refuses a new contract, after a warning and a chance to put it right. Nobody asks to leave in the season.
+- **Dilemmas:** up to nine a season, not six: six as now and up to three your own choices bring. From 8 cards to 24, a third answer where it is a real choice.
+- **Pictures:** photos, as the squad portraits are, recoloured to the club, no faces, the player's own portrait beside the question. Career and Kids keep their drawings.
