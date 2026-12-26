@@ -16,7 +16,7 @@ function clubHistOpen(hub = false) { hlHub = hub === true; hlView = 'rec'; hlAt 
 function clubHistTab(view) { if (view === hlView) return; hlView = view; renderClubHist(); careerFit($('s-club-history')); }
 function renderClubHist() {
   const job = clubJob;
-  $('hl-eyebrow').textContent = clubLeague(job) + ' · ' + T_('Season {0}', job.year);
+  $('hl-eyebrow').textContent = T_('Season {0}', job.year);
   $('hl-rec').setAttribute('aria-pressed', String(hlView === 'rec')); $('hl-hall').setAttribute('aria-pressed', String(hlView === 'hall'));
   $('hl-body').className = hlView === 'rec' ? 'hy-lists hl-recs' : 'hl-hall';
   $('hl-body').innerHTML = hlView === 'rec' ? hlRecords(job) : hlHall(job);
