@@ -90,10 +90,13 @@ let oneSeason = null;
   // promotion and relegation, the board: a club top of its league goes up, its next target Stay Up; bottom twice, below a Win Promotion target, sacked
   const up = fresh({ seed:4, id:bottomOffer('ENG', 4, 'SUR') }), ui = C.your(up);
   up.pool.forEach(m => { m.sk = m.sk.map(() => 99); });
-  season(up); const uo = C.outcome(up); C.advance();
+  season(up); const uo = C.outcome(up); C.mode = true; C.hubOpen(); const upSaid = document.getElementById('cv-body').innerHTML.match(/<p class="hv-press">([^<]*)/)[1]; C.advance();
   ok(uo.place <= C.CLUB.up && uo.up && up.history[0].move > 0 && C.your(up) === ui + 1, `a side of 99s wins promotion: ${uo.place}${uo.champion ? ', champions' : ''}, a level up`);
   ok(up.trophies.length === 1 || !uo.champion, 'a league won is a trophy in the cabinet');
   C.newSeason(); ok(up.board.target.id === 'stay', `just promoted: the board asks to Stay Up (${up.board.target.id})`);
+  { // the season's end names the league you go to, up or down (26 Dec 2026: it said Promoted, and which league only once the next season had started)
+    const esc = t => t.replace(/&/g, '&amp;'), was = uo.league, now = C.ahead(up).league, dn = up; dn.board.target = { id:'stay', place:99 }; dn.board.strikes = 0; dn.funds = 1e6; lose(dn); const od = C.outcome(dn); C.hubOpen(); const downSaid = document.getElementById('cv-body').innerHTML.match(/<p class="hv-press">([^<]*)/)[1]; const sacked = od.verdict === 'sack'; C.advance(); C.newSeason(); const then = C.ahead(dn).league;
+    ok(upSaid === esc(`${was} · Up to ${now}`) && od.down && !sacked && downSaid === esc(`${now} · Down to ${then}`) && then === was, `the season's end names the league you go to: "${upSaid}", then "${downSaid}"`); }
   { let d = null; for (let q = 60; q < 120 && !d; q++) { const t = fresh({ seed:q, id:bottomOffer('ENG', q, 'SUR') }); season(t); t.funds = 1e6; const o = C.outcome(t); if (o.place >= 6 && !o.down && !o.low) d = t; }
     const at = (id, short) => { d.board.target = { id, place:C.outcome(d).place - short }; return C.outcome(d).strike; };
     const r = d && [at('up', 3), at('up', 4), at('up', 5), at('half', 2), at('half', 3), at('title', 3)]; ok(r && r.join() === 'false,false,true,false,true,true', `a strike: five places short of Win Promotion, three short of any other target (${r})`); }
