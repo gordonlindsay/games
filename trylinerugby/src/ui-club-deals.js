@@ -170,7 +170,7 @@ function cdNav(el, dx, dy, cands) {
   return row && cands.includes(row) ? row : null;
 }
 let clubSquadUp = false;                               // Contracts or Transfers opened from Squad: Back from either is there (clubHubOpen forgets it)
-const clubListBack = () => (clubSquadUp && clubJob && clubJob.stage === 'tests' ? hcSquadOpen('view') : clubHubOpen());   // else the club's page, or in the close season its own
+const clubListBack = () => (clubSquadUp && clubJob && mbarUp(clubJob) ? hcSquadOpen('view') : clubHubOpen());   // else the club's page, or in the close season its own
 clubTap('dl-back', () => cdAt, () => { cdUndo = null; clubListBack(); });
 clubTap('dl-market', () => cdAt, () => { cdUndo = null; clubMarketOpen(); });
 CLUB_SCREENS.push('s-club-deals');                     // Escape is its Back (src/ui-club.js)

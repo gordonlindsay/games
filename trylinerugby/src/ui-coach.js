@@ -73,6 +73,18 @@ const mbarHome = () => (hkNatHub || (!hcClubMode && !clubLinked()) ? T_('Nation'
 /* A tab: held by the page's own hold alone, which goes by place (tapUp, src/career-life.js): the second of a double tap does nothing on the page it brought up, and
    a quick tap on another tab counts. */
 const barTap = (id, f) => $(id).addEventListener('click', () => f());
+/* Is the job's own page one with the bar: a club's in its season, and with both jobs in the summer too, while the nation's Tests come before its close season
+   (the reviewer of 1.16, 26 Dec 2026: no way to its contracts or transfers until they had been played); a nation's from Squad Day on. */
+const mbarUp = hc => hc.stage === 'tests' || (hcIsClub(hc) ? clubLinked() && clubNationDue() : hc.stage === 'squad');
+/* What comes next, in the gold button at the right of the bar on the first page, beside Skip Ahead: it goes where Team goes, and says what is there (the
+   reviewer of 1.16: six tiles alike and nothing to press first, and "Club Game First" was grey text). who: the nation's name on the club's page. */
+const mbarGo = (id, say, who = '') => { $(id).innerHTML = `<span class="mb-w" data-hfit="12">${esc(say)}</span>${who ? `<span class="hsub" data-hfit="10">${esc(who)}</span>` : ''}`; };
+/* Bids waiting for the club's players, on the Squad tab (Transfers is there). */
+function mbarBids(id, tab, job) {
+  const n = job && clubHasMoney(job) ? clubBids(job).length : 0, b = $(tab);
+  $(id).textContent = n ? String(n) : ''; $(id).hidden = !n;
+  if (n) b.setAttribute('aria-label', T_('Squad') + ', ' + TN_(n, '{0} Bid', '{0} Bids##for your players')); else if (b.removeAttribute) b.removeAttribute('aria-label');
+}
 /* Team: whoever plays next. With a club its game, or the nation's step where that comes first (src/ui-club-call.js); a nation alone, its Squad Day or its match. */
 function manageTeam() {
   const hc = hcJob(); if (!hc) return;
@@ -240,8 +252,8 @@ function renderHc() {
   $('hk-eyebrow').textContent = hcEyebrow(hc);
   $('hk-title').textContent = squad ? T_('Squad Day') : f ? f.label : T_('Year {0}', hc.year);
   const line = hc.cup ? careerCupLine({ cup:hc.cup }) : hc.season && hc.season.round ? ordinal(careerPlace(hc.season)) : '';
-  const wait = !hkWaits() ? '' : clubJob.stage === 'sacked' ? T_('Find a New Club') : clubJob.stage === 'tests' ? T_('Club Game First') : T_('Back to Club##the club’s hub'), say = [line, wait].filter(Boolean).join(' · ');   // both jobs (Club 3): the club's step comes first in the calendar, and Team is that
-  $('hk-line').textContent = say; $('hk-line').hidden = !say;
+  $('hk-line').textContent = line; $('hk-line').hidden = !line;
+  mbarGo('hk-now', !hkWaits() ? (squad ? T_('Pick Squad') : T_('Pick Team')) : clubJob.stage === 'sacked' ? T_('Find a New Club') : clubJob.stage === 'tests' ? T_('Club Game First') : T_('Back to Club##the club’s hub'));   // both jobs (Club 3): the club's step comes first in the calendar, and Team is that
   $('hk-next').innerHTML = f ? careerFixtureHtml(f).replace(/data-fit>([^<]*)</g, (x, n) => `data-fit="wrap">${hkWbr(n)}<`) : '';   // smaller on one line first, イングランド whole, then two lines (at 女子 only, hkWbr)
   $('hk-back').setAttribute('aria-label', clubLinked() ? T_('Back') : T_('Back to Manage'));
   $('hk-table').textContent = hcTableName(hc);
@@ -251,7 +263,8 @@ function renderHc() {
 const hkHub = f => e => { if (!careerTapEarly(e, hkHubAt)) f(e); };
 const hkWaits = () => clubLinked() && !clubNationDue();   // the national hub with both jobs: the club's step is next (src/club-call.js)
 barTap('hk-play', () => manageTeam());
-barTap('hk-squad', () => hcSquadOpen('view'));
+$('hk-now').addEventListener('click', hkHub(() => manageTeam()));
+barTap('hk-squad', () => hcSquadOpen(hkWaits() ? 'view' : 'pick'));   // on Squad Day the picking, as Team is (hcSquadOpen: any other day it is the squad to look at)
 $('hk-table').addEventListener('click', hkHub(hcTableOpen));
 $('hk-skip').addEventListener('click', hkHub(() => { if (clubLinked()) hcClubMode = true; hcSkipOpen(); }));   // both jobs: the club's Skip Ahead, which runs both
 $('hk-back').addEventListener('click', hkHub(() => (clubLinked() ? clubHubOpen() : manageOpen('nation'))));   // back on Manage's choice, Coach a Nation in focus, as New's Back
@@ -278,7 +291,7 @@ function renderHcSquad() {
   $('hq-auto').hidden = !pick || kids; $('hq-go').hidden = !pick;
   $('hq-go').disabled = pick && hkSel.size !== HC.squad;
   $('s-coach-squad').classList.toggle('hq-view', !pick);
-  const bar = !pick && !hkFromClub && (hc.stage === 'tests' || hc.stage === 'squad'), club = !pick && hcIsClub(hc) && clubHasMoney(hc);
+  const bar = !pick && !hkFromClub && mbarUp(hc), club = !pick && hcIsClub(hc) && clubHasMoney(hc);
   mbarOn('s-coach-squad', bar, 'hq-bar', 'hq-btns', 'hq-back'); $('hq-homew').textContent = mbarHome();
   $('hq-deals').hidden = $('hq-market').hidden = !(club && bar);   // the close season has them on its own page
   if (!pick) { hqDraw(hc); return; }                   // the hub's Squad: a card each, and a panel (src/ui-squad.js)
@@ -547,7 +560,7 @@ function hcSheetOpen(open = 0) {                       // open: a player to have
   if (!keep) hkListWas = '';
   hzView = 'players'; hzTacNew = null;                 // it opens on the seven, however it was left
   hkNote = keep ? keep.note || null : hzOpenNote(hc, s);   // Back from a player's sheet: the note still up as he was opened, never one put away since
-  hkSheetAt = performance.now(); $('hz-homew').textContent = mbarHome(); renderHcSheet(); careerShow('s-coach-sheet'); hzLayout();
+  hkSheetAt = performance.now(); $('hz-homew').textContent = mbarHome(); mbarBids('hz-bids', 'hz-squad', hcIsClub(hc) ? hc : null); renderHcSheet(); careerShow('s-coach-sheet'); hzLayout();
   if (!keep) $('hz-blist').scrollTop = 0;               // from its top: a hidden list keeps where it was left, and drawing it there (hzListDraw) moves nothing
   if (!keep && hkNote) hzSay(hkNote.text);
 }
@@ -662,10 +675,11 @@ function hzBonds(S) {
 function renderHcSheet() {
   const hc = hcJob(), f = hcAhead(hc), S = hzState(), me = f.teams[f.user], kids = hkKids();
   const eb = $('hz-eyebrow');                         // the window and the round; where even 10px is too wide (568x320 in English and French, the review of 22 Dec 2026), the round alone (hzFitAll)
-  eb.textContent = hcIsClub(hc) ? f.label : T_(HC_WINDOWS[hc.win]) + ' · ' + f.label; delete eb.dataset.full; eb.style.display = ''; eb.setAttribute('data-hfit', 'drop'); eb.setAttribute('data-short', f.label);
+  const mine = hcSideFor(hc, f, S.s), tiny = typeof innerWidth === 'number' && innerWidth <= 620;   // the smallest phone's head has no room for the two shirts: their ratings follow the round
+  eb.textContent = tiny ? `${f.label} · ${overallOf(mine)} ${T_('V##fixture')} ${overallOf(f.teams[f.opp])}` : hcIsClub(hc) ? f.label : T_(HC_WINDOWS[hc.win]) + ' · ' + f.label; delete eb.dataset.full; eb.style.display = ''; eb.setAttribute('data-hfit', 'drop'); eb.setAttribute('data-short', f.label);
   const ti = $('hz-title'); ti.textContent = T_('v {0}', sideName(f.teams[f.opp])); ti.style.fontSize = '';
   ti.setAttribute('data-hfit', '14');                 // a women's nation too (vs Scozia Femminile, 25 Dec 2026); a club's long name (v Vitoria-Gasteiz) steps down to fit the head's one line; its league is on the hub
-  $('hz-vs').innerHTML = `${jerseyRated(hcSideFor(hc, f, S.s))}<span class="fx-v">${T_('V##fixture')}</span>${jerseyRated(f.teams[f.opp])}`;
+  $('hz-vs').innerHTML = `${jerseyRated(mine)}<span class="fx-v">${T_('V##fixture')}</span>${jerseyRated(f.teams[f.opp])}`;
   $('hz-auto').hidden = kids;
   const own = !kids && !hc.sheet;                     // Pick For Me picks the seven for every Test (no seven of your own set): its button pressed
   $('hz-auto').setAttribute('aria-pressed', String(own)); $('hz-auto').classList.toggle('on', own);
@@ -1404,13 +1418,13 @@ $('hy-squad').addEventListener('click', e => { if (!careerTapEarly(e, hkCloseAt)
    and prompt for decisions and dilemmas and so on, or skip ahead next game"; until then a place to stop, 1 to 5 years and a list of stops to switch).
    Next Test, or Automatic: the window's Tests to its last screen (hcSkip's 'window'; a club's plays on to whatever needs you first, src/ui-club.js).
    Every stop is on. Its summary after it. */
-let hkSkip = null, hkSkipAt = -Infinity, hkSkipped = null;
+let hkSkip = null, hkSkipAt = -Infinity, hkSkipped = null, hkSkipSquad = null;   // hkSkipSquad: opened from Squad's bar, and whether that was the club's squad (src/ui-squad.js)
 const HK_SKIP_NAMES = 4;                               // the summary's names a row at most, the rest counted (+3); fewer where four do not fit (hcSkippedShow)
 const HK_SKIP_ROWS = 6;                                // the summary's results: a year a row, six rows in 320 (five years and the one it started in; any earlier summed in the first)
 function hcSkipOpen() {
   const hc = hcJob(); if (!hc || hc.live) { hcHome(); return; }
   const club = hcIsClub(hc);                           // a club's choices (src/ui-club.js)
-  hkSkip = { to:club ? 'auto' : 'window' };
+  hkSkip = { to:club ? 'auto' : 'window' }; hkSkipSquad = null;
   hkSkipAt = performance.now();
   if (club) renderClubSkip(); else renderHcSkip();
   careerShow('s-coach-skip');
@@ -1444,7 +1458,7 @@ function hcSkipGo(to = hkSkip && hkSkip.to) {
   if (out.trophies.length) menuSound('applause', 1); else menuSound('message');
   return true;
 }
-$('hf-back').addEventListener('click', e => { if (!careerTapEarly(e, hkSkipAt)) hcHubBack(); });
+$('hf-back').addEventListener('click', e => { if (careerTapEarly(e, hkSkipAt)) return; if (hkSkipSquad) { hcClubMode = hkSkipSquad.club; hcSquadOpen('view'); } else hcHubBack(); });   // where it was opened from: Squad, or the job's own page
 /* The summary on the screen, a nation's or a club's, fitted so nothing scrolls (the review of Stage 6b, 23 Dec 2026: in French at 568x320
    more than half of the five-year summaries did): every name row at four names, else three, two or one, the rest counted; else the same
    again a few pixels closer (.hg-tight: every stop at once over a full cabinet). Where nothing fits (a phone upright), four and a scroll.
@@ -1524,7 +1538,7 @@ function renderHcTable() {
 $('hkt-back').addEventListener('click', () => hcHubBack());
 
 /* the first controller press lands on the screen's main action */
-Object.assign(DEFAULT_FOCUS, { 's-coach-new':() => $('hk-go'), 's-coach':() => $('hk-play'), 's-coach-squad':() => (hqBox ? $('hq-x') : $('hq-go').hidden ? $('hq-back') : $('hq-go')),
+Object.assign(DEFAULT_FOCUS, { 's-coach-new':() => $('hk-go'), 's-coach':() => $('hk-now'), 's-coach-squad':() => (hqBox ? $('hq-x') : $('hq-go').hidden ? $('hq-back') : $('hq-go')),
   's-coach-sheet':() => ($('hz-tray').hidden || hzView === 'formation' ? $('hz-kick') : (hkCmp && $('hz-go')) || (hkPick && hzCardOf(hkPick)) || $('hz-x')), 's-coach-result':() => $('hr-go'), 's-coach-end':() => $('hv-go'), 's-coach-close':() => $('hy-go'), 's-coach-player':() => ($('hn-name').hidden ? $('hn-back') : $('hn-go')), 'm-hkey':() => $('hk-keyclose'), 's-coach-table':() => $('hkt-back') });   // the sheet's ring starts on Kick Off, whatever the slider is on
 Object.assign(DEFAULT_FOCUS, { 's-coach-skip':() => $('hf-auto') || $('hf-back'), 's-coach-skipped':() => $('hg-go') });   // Stage 2's screens
 DEFAULT_FOCUS['m-hswap'] = () => ($('hs-list').querySelector ? $('hs-list').querySelector('[data-rel]') : null) || $('hs-cancel');   // the swap's Make Room: the first senior
