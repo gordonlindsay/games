@@ -339,7 +339,7 @@ if (!SCREEN) {
 
 // 10. both jobs
 {
-  const linkUp = seed => { const j = fresh(seed, { id:C.offersAt(floor(), seed)[0] }); for (let s = 1; s <= 2; s++) { season(j); if (s === 2) { j.uw = 100; j.funds = Math.max(j.funds, 1e4); } j.board.strikes = 0; C.advance(); if (s === 1) C.newSeason(); } C.callTake(); return j; };
+  const linkUp = seed => { const j = fresh(seed, { id:C.offersAt(floor(), seed)[0] }); for (let s = 1; s <= 2; s++) { season(j); if (s === 2) { j.uw = 1000; j.funds = Math.max(j.funds, 1e4); } j.board.strikes = 0; C.advance(); if (s === 1) C.newSeason(); } C.callTake(); return j; };
   const turn = () => { const nx = C.next(); if (!nx) return false; if (nx.job === 'nation') { C.mode = false; const h = H.get(); return h.stage === 'squad' ? H.announce(H.squadPick(h)) : h.stage === 'tests' ? !!H.sim() : h.stage === 'done' ? H.advance() : H.newYear(); } C.mode = true; const j = C.job; return j.stage === 'tests' ? !!H.sim() : j.stage === 'done' ? (j.board.strikes = 0, C.advance()) : j.stage === 'sacked' ? C.take(j.offers[0]) : C.newSeason(); };
   const until = f => { for (let g = 0; g < 400 && !f(); g++) if (!turn()) return false; return f(); };
   let j = linkUp(107); ok(C.linked() && C.marketWhy(j) === '', 'the Call taken: the club\'s market still open'); C.mode = true; C.newSeason();
@@ -586,7 +586,7 @@ await (async () => {
     // both jobs: the nation's Start Season starts the club's season too, so it says who leaves and the bids that end as the club's own does
     { const r = await page.evaluate(() => { const T = window.__tryline, C = T.club, H = T.coach, keep = JSON.stringify(C.job), stage = [];
         for (let seed = 107; seed < 116; seed++) { H.set(null); C.job = null; let j = C.start({ union:'ENG', county:'SUR', seed, id:C.offersAt(C.floorFor({ union:'ENG', county:'SUR' }), seed)[0] }); C.mode = true;
-          for (let s = 1; s <= 2; s++) { while (j.stage === 'tests') H.sim(); if (s === 2) { j.uw = 100; j.funds = Math.max(j.funds, 1e4); } j.board.strikes = 0; C.advance(); if (s === 1) C.newSeason(); } C.callTake(); C.newSeason();
+          for (let s = 1; s <= 2; s++) { while (j.stage === 'tests') H.sim(); if (s === 2) { j.uw = 1000; j.funds = Math.max(j.funds, 1e4); } j.board.strikes = 0; C.advance(); if (s === 1) C.newSeason(); } C.callTake(); C.newSeason();
           for (let g = 0; g < 400; g++) { const nx = C.next(); if (!nx) break; if (C.job.stage === 'close' && H.get() && H.get().stage === 'close') break; if (nx.job === 'nation') { C.mode = false; const h = H.get(); if (!(h.stage === 'squad' ? H.announce(H.squadPick(h)) : h.stage === 'tests' ? H.sim() : h.stage === 'done' ? H.advance() : H.newYear())) break; } else { C.mode = true; j = C.job; if (!(j.stage === 'tests' ? H.sim() : j.stage === 'done' ? (j.board.strikes = 0, C.advance()) : C.newSeason())) break; } }
           if (C.job.stage !== 'close' || H.get().stage !== 'close') continue; const say = () => { const q = document.querySelector('#hy-go .hsub'); return q ? q.textContent : ''; };
           C.mode = true; C.paperGo(); const club = say(), b = document.getElementById('hy-natgo'); if (!b) continue; const t0 = performance.now; performance.now = () => t0.call(performance) + 9e6; b.click(); performance.now = t0; if (C.mode) continue; const nation = say(); stage.push({ seed, club, nation, bids:C.bids(C.job).length }); if (/Bid/.test(club)) break; }

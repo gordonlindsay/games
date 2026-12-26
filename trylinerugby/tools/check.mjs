@@ -17,6 +17,7 @@ if (flags.has('--help')) {
 const cwd = fileURLToPath(new URL('../', import.meta.url));
 const jobs = [
   ['Build', ['tools/build.mjs', '--check']],
+  ['version', ['tools/version.mjs']],                       // the version at the foot of Settings: higher than main's wherever the game's files are not main's (26 Dec 2026)
   ...['offline-core', 'offline-ui', 'practice', 'polish', 'feedback', 'transitions', 'input-lifecycle', 'tutorial', 'hints', 'howto', 'postmatch', 'season-data', 'season-ui', 'season-flow', 'arcade', 'camera', 'stamina', 'career', 'career-pro', 'traits', 'cups', 'county', 'local', 'world', 'importer', 'import-service', 'drills', 'drilldemo', 'training', 'tagchase', 'together', 'kids', 'store', 'listing', 'native', 'ratings', 'yourteam', 'sides', 'sound', 'career-audio', 'crowd', 'whistles', 'clarity'].map(name => [name, [`tools/${name}.mjs`]]),
   ['career-life', ['tools/career-life.mjs']],               // the career's Energy, Morale, Team Spirit and dilemmas
   ['locker', ['tools/locker.mjs']],                         // medals, balls and boots, the Legends (its browser part runs where Playwright is installed)

@@ -90,7 +90,7 @@ So the checks are: `why` is one of the six; `win` and `big` and `higher` need `r
 
 - The boost applies on a day `d` when `from <= d <= until`, where `d` is the UK date (Europe/London, worked out by the BST rule) at the device's clock, so every device and the tools agree; for a player in the UK it is the local date. After `until` it is gone, even offline: the job never extends a window, and the game must not either.
 - Not at the Kids level and not to Minis or Women club sides (the result line still shows on the home). Women's nations take the `women` table.
-- The job writes a club's latest result for up to 60 days after it and a nation's whatever its age. How long the result line stays on the home is the game's choice (30 days after `date`).
+- The job writes a club's latest result for up to 60 days after it and a nation's whatever its age. How long the result line stays on the home is the game's choice (30 days after `date`, and never past a week after `next`: by then a newer one is due).
 
 ## How strict the job is
 

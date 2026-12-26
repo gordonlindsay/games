@@ -359,6 +359,12 @@ function hcLastTest(hc) {
   const K = careerCups(), x = K && hc.cup ? K.cupFixture(hc.cup) : null;
   return !!(x && x.ko && x.label === 'Final');
 }
+/* Each of the sheet's seven out of position, by shirt: what the side gains by it today in rating points (hcSwitches), null for cover, where nobody
+   who plays there is free. Pick For Me's own are always a gain or cover (hcPickSeven); a seven of yours is what you make it. */
+function hcOutNow(hc, s) {
+  const read = hcIsClub(hc) && typeof clubPickVal === 'function' ? clubPickVal : (m, n) => hcPickVal(m, n, !hcLastTest(hc));
+  return new Map(hcSwitches(s.xi.map(id => hcMan(hc, id)), hcSquadMen(hc), read).flatMap(w => w.out.map(n => [n, w.d])));
+}
 function hcPickForMe(hc) {                             // the seven, captain and kicker Pick For Me makes from the 12
   const men = hcSquadMen(hc), xi = hcIsClub(hc) && typeof clubPickSeven === 'function' ? clubPickSeven(men) : hcPickSeven(men, !hcLastTest(hc));   // a club's: a man on a long run of starts rested where another is close (src/club.js); a nation's: no rest margin in a window's last Test
   for (let s = 1; s <= HC.xi; s++) if (!xi[s - 1]) xi[s - 1] = men.filter(m => !xi.includes(m)).sort((a, b) => hcRating(b, s) - hcRating(a, s))[0] || null;   // more knocked than the 12 can cover: one plays on

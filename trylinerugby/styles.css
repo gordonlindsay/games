@@ -2835,7 +2835,8 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
  #home-audio .pz-switch span:before{width:10px;height:10px}
  #home-audio .pz-switch[aria-pressed="true"] span:before{transform:translateX(12px)}
 }
-#hp-settings .set-age,#hp-settings .set-cam,#hp-settings .ver{display:none}
+#hp-settings .set-age,#hp-settings .set-cam{display:none}
+#hp-settings .ver{grid-row:auto;grid-column:1/-1;justify-self:center;font-size:12px;letter-spacing:0;text-transform:none}   /* back at the foot since 26 Dec 2026: which copy of the game this is */
 #hp-settings.settings{background:transparent;border:none;border-radius:0;gap:clamp(12px,5vh,30px) 20px;align-content:center;padding:0 3vw}   /* no box drawn, so no rounded corner: on a phone 340 or 320 high the panel scrolls, and its corner cut the D of Difficulty (26 Dec 2026) */
 #hp-settings .set-diff{grid-column:1/-1}
 #hp-settings .set-half{grid-row:2;grid-column:1/9}
@@ -2871,6 +2872,10 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
  #s-teams.simple .pk-head{padding-bottom:0}
  #s-teams.simple .pk-who,#s-teams.simple .pk-group.btn{font-size:14px}
  #s-teams.simple .pk-pick{gap:17px}
+}
+@media(max-height:374px),(max-width:680px){            /* the version has no row of its own here, or the step scrolled (874x352, 844x340, 667x320, 568x320): over the last row's right end, on its label line, out of the grid's own placing */
+ #hp-settings.settings{position:relative}
+ #hp-settings .ver{position:absolute;grid-row:3;grid-column:9/-1;top:0;right:0;font-size:11px;line-height:16px}
 }
 #s-teams.simple:not(.compare) .pk-card{justify-content:center}
 #s-teams.simple:not(.compare) .team.pk-pick:not(.pk-make){align-items:center}
@@ -3298,6 +3303,7 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
 .cn-jersey .jersey{width:56px;height:56px}
 .row2.cb-row4{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}   /* four tiles, each an equal share */
 .cb-row4 .btn{padding-inline:6px;line-height:1.1}
+@media (max-width:740px){ .cb-row4 .btn{padding-inline:2px;font-size:13px} }   /* Knockouts, on the nation's turn */
 .cb-board{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:6px}
 .cb-board > :only-child{grid-column:1 / -1}
 .cb-mood.watching b{color:var(--gold)}
@@ -3349,6 +3355,7 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
 #s-club-call .title{font-size:clamp(22px,3.8vw,38px)}
 .cc-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,32%);gap:12px;align-items:center}
 .cc-btns{display:flex;flex-direction:column;gap:8px}
+.cc-later{display:block;margin-top:3px;color:var(--chalk);font:700 13px/1.25 var(--body)}   /* what Not Yet does, under the question */
 .cc-btns .cc-back{min-height:40px;font-size:13px}
 :root:lang(ja) #cc-title{word-break:keep-all;overflow-wrap:normal}
 .cc-body{display:flex;justify-content:center;min-width:0}
@@ -3386,6 +3393,7 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
   .cc-nat .jersey{width:22px;height:22px}
   .cc-nat .tname{font-size:12px}
 }
+@media (orientation:landscape) and (max-height:340px) and (max-width:600px){ #cc-take{font-size:22px;padding-inline:8px} }   /* 568x320: Take Both Jobs on two lines, not three, in Spanish and Italian, with what Not Yet does over it */
 /* ===== Club 4 (src/club-money.js, src/ui-club.js): the club's money ===== */
 /* What the club runs, a tile each under the target and the mood (or under the club's card with both jobs, or across the close season): its word over
    how it stands, and the arrow on the right. Five of them leave the last a row to itself. */
@@ -3462,7 +3470,7 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
   .hk-hub .cr-main .fixture .jersey{width:26px;height:26px}
   .hk-hub .cr-main .fixture .side{gap:4px;min-width:0}
   .hk-hub .cr-main .row2{gap:5px}
-  .hk-hub .cr-main .cb-row4 .btn{padding-inline:2px;font-size:12px}
+  .hk-hub .cr-main .cb-row4 .btn{padding-inline:2px;font-size:11px}
 }
 .oc{font-style:normal;white-space:nowrap}   /* the club's money: the gold coin, then the amount (clubCoin, src/club-money.js) */
 .oc svg{display:inline-block;width:.95em;height:.95em;margin-right:.22em;vertical-align:-.1em}
@@ -3850,6 +3858,8 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
 .hl-wrap .head,#s-club-info .head{flex-wrap:nowrap}
 .hl-wrap .head > div:first-child,#s-club-info .head > div:first-child{min-width:0}
 .hl-wrap .hk-headbtns,#s-club-info .hk-headbtns{flex:none}
+#s-club-info .head:has(#ci-squad:not([hidden])) h2.title{font-size:clamp(24px,4.2vw,36px)}   /* both jobs: four buttons beside the club's name, a women's long one on a line still */
+@media (max-width:700px){ #s-club-info .hk-headbtns:has(#ci-squad:not([hidden])){gap:5px} #s-club-info .hk-headbtns:has(#ci-squad:not([hidden])) .btn{padding-inline:8px;font-size:13px} }   /* both jobs: four of them beside the club's name on a small phone */
 .hl-recs .hy-list{gap:8px}
 .hl-recs .hy-list ul.ci-rows{gap:0}
 .hl-recs .hy-list .ci-rows li{flex-wrap:nowrap;padding:7px 0;border-top:1px solid var(--rule)}
@@ -3947,9 +3957,10 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
 .hz-acts{display:grid;grid-template-columns:minmax(0,1.68fr) minmax(0,1fr);gap:6px}
 #s-coach-sheet #hz-kick{min-width:0;min-height:47px;padding:2px 4px;font-size:21px;white-space:nowrap}
 .seg.hz-slide{position:relative;border-radius:15px;background:var(--panel-hi);touch-action:none}
-.seg.hz-slide::before{content:"";position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/3);border-radius:12px;background:var(--chalk);transform:translateX(calc(var(--at,1)*100%));transition:transform .16s ease-out}
+.seg.hz-slide::before{content:"";position:absolute;top:2px;bottom:2px;left:1px;width:calc(100%/3 - 2px);border-radius:13px;background:var(--chalk);transform:translateX(calc(var(--at,1)*(100% + 2px)));transition:transform .16s ease-out}
 .seg.hz-slide button{position:relative;padding:0;border:0;border-radius:13px;font-size:13px;white-space:nowrap}
 .seg.hz-slide button[aria-pressed="true"]{background:none}
+@media (max-width:760px){ .seg.hz-slide button{font-size:12px} }   /* Instant inside its knob */
 .hz-right > .hz-panel{flex:1 1 auto}
 .hz-form{position:relative;flex:1 1 auto;min-height:120px;max-height:330px;border-radius:8px;overflow:hidden;
   background:repeating-linear-gradient(180deg,#145139 0 26px,#124a34 26px 52px);box-shadow:inset 0 0 0 1.5px #0b3928}
@@ -4015,7 +4026,6 @@ marker.tc-run path{fill:var(--chalk)}
 @media (orientation:landscape) and (max-width:700px){
   .hz-acts{grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:5px}   /* the longest of the three clear of its knob's edges */
   #s-coach-sheet #hz-kick{padding-inline:2px;font-size:18px}
-  .seg.hz-slide button{font-size:12px}
   #s-coach-sheet .hz-head .btn.cr-headback:not(.hk-keybtn){padding-inline:4px;font-size:13px}
   #hz-auto.on::before{margin:0 5px 3px 0}
   .tc-set.more{grid-template-columns:minmax(0,1fr) 60px;gap:6px}
@@ -4108,6 +4118,22 @@ marker.tc-run path{fill:var(--chalk)}
 .hz-pitch.short .hz-face .sq-face{width:min(calc(var(--h)*.54),calc(var(--c)*.32))}   /* a small phone: the names have the room (Colquhoun) */
 .hz-no{position:absolute;left:4px;bottom:5px;min-width:17px;padding:1px 3px;border-radius:0 5px 0 5px;background:var(--night);color:var(--chalk);font:900 14px/1 var(--display);text-align:center;font-variant-numeric:tabular-nums}
 .hz-pitch.short .hz-pl{column-gap:4px;row-gap:0}
+/* Out of position (the owner, 26 Dec 2026): a band along the card's foot with the words and what the side gains by it, the bars of his fitness at its start */
+.hz-pitch .hz-pl.oop .hz-marks{position:absolute;grid-area:auto;left:0;right:0;bottom:0;height:16px;padding:0 6px;border-top:1px solid var(--rule-hi);border-radius:0 0 6px 6px;background:var(--night)}
+.hz-pitch .hz-pl.oop .hz-fit{flex:none}
+.hz-pitch.slim .hz-pl.oop .hz-fit > span{display:none}   /* a card with no room for both: the bars and their colour, the words' room to Out of Position */
+.hz-pitch.tiny .hz-pl.oop .hz-fit.f0{display:none}   /* 568 wide: nothing to say about Fresh at all */
+.hz-pitch.tiny .hz-pl.oop .hz-marks{padding:0 3px;gap:3px}
+.hz-pitch.tiny .hz-oo{letter-spacing:-.02em}
+.oop:has(.hz-badge) .hz-marks > :is(.hz-oo,b){visibility:hidden}   /* a place's badge has the corner meanwhile */
+.hz-oo{flex:1 1 0;min-width:0;overflow:hidden;font:700 11px/1.2 var(--body);text-align:right;white-space:nowrap}
+.oop .hz-marks > b{flex:none;margin-left:auto;font:800 12px/1 var(--body);font-variant-numeric:tabular-nums}
+.oop .hz-marks > b.cv{font:700 11px/1.2 var(--body)}
+.hz-pitch .hz-pl.oop:has(b.cv) .hz-fit.f0 > span{display:none}   /* Out of Position Cover, whole */
+.oop .hz-marks > b.up{color:var(--fresh)}
+.oop .hz-marks > b.dn{color:var(--alert)}
+.hz-pitch .hz-pl.oop .sq-face{height:calc(var(--h) - 23px)}
+.hz-pl.oop .hz-no{bottom:18px}
 .hz-pitch.short .hz-pl .hz-fit{letter-spacing:0;text-transform:none}
 .hz-pitch.short .hz-pl.cand .hz-fit > span{display:none}   /* a lit place on a small phone: the bars and their colour, the badge where the word was */
 .hz-pitch.short .hz-badge{right:3px;bottom:-5px}
