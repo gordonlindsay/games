@@ -41932,11 +41932,11 @@ function flAz(L, n, sorted = true) {
   for (const gi of gis) L[gi].teams.forEach((t, i) => { const k = pickKey(t); if (t.act || (clubs && isNation(t)) || seen.has(k)) return; seen.add(k); out.push({ t, gi, i }); });
   return sorted ? out.sort((a, b) => flAzName(a.t).localeCompare(flAzName(b.t), 'en-GB')) : out;
 }
-const flCount = (L, n) => (FL.top ? flAz(L, n, false).length : n.kids ? n.kids.length : L[n.gi].teams.length);   // at the top, a count of clubs
+const flCount = (L, n) => (FL.top ? flAz(L, n, false).length : n.kids ? n.kids.length : L[n.gi].teams.filter(t => !t.act).length);   // at the top, a count of clubs. Create Team and Add Your Team are not sides
 function flRowHtml(L, c, n, i, on) {
   const k = flCount(L, n), w = FL_NOUN[FL.top ? (pickFindWord() === 'Clubs' ? 'club' : 'team') : n.kids ? n.kids[0].kind : 'team'](k);
   const nm = n.kind === 'area' && n.name === PICK_HEMI[n.hemi] ? pickHemiHtml(n.hemi) : esc(T_(n.name));   // an area: Northern Hemi where the column is narrow (styles.css); its label, the full name
-  const num = FL.top && !k ? '' : `<span class="fl-n" aria-hidden="true">${langNum(k)}</span>`;   // at the top, no 0 beside My Clubs before a team is made
+  const num = !k ? '' : `<span class="fl-n" aria-hidden="true">${langNum(k)}</span>`;   // no 0 beside My Clubs or Made Teams before a team is made
   return `<button class="fl-r" data-col="${c}" data-i="${i}"${on ? ' aria-current="true"' : ''} tabindex="${on ? 0 : -1}" aria-label="${esc(T_(n.name))}, ${w}"><b>${nm}</b>${num}</button>`;
 }
 function flTeamHtml(s, t, attrs, path) {                    // a team's row: its shirt, its name (and where it lives, in the matches), My Team where the card says it, its stars
@@ -44334,7 +44334,7 @@ function importRender() {
   const c = pre && u.data.club, sides = pre ? importSides(u.data, u.level) : [], n = sides.length;
   $('im-title').textContent = mine ? u.club.name : web ? T_('Works in the Try Line App') : pre ? (c ? importShort(c.name) : T_('My League')) : T_('Paste Your Link');
   $('im-mine').hidden = !mine; $('im-row').hidden = mine;
-  $('im-back').textContent = u.from === 'home' ? T_('Back to Menu') : T_('Back to Teams');
+  $('im-back').textContent = u.from === 'home' ? T_('Back to Team') : T_('Back to Teams');
   $('im-line').hidden = !web;
   $('im-field').hidden = web || pre || mine;
   $('im-url').disabled = busy;
@@ -48695,10 +48695,12 @@ function renderCareerEnd() {
   const tiles = (out.place ? careerTile(T_('Place##table'), ordinal(out.place)) : '') + careerTile(T_('Overall'), out.ovr) + careerNextTile(cr, next);
   body.innerHTML = first ? '' : `<div class="cr-tiles" style="--n:${out.place ? 3 : 2}">${tiles}</div>`;
   if (first) {                                       // his first call-up: the country is the choice, and the choice starts the window (no tiles: Called Up and the twelve fill the screen)
-    body.innerHTML += `<p class="lbl cr-pick">${T_('Pick Your Country')}</p>
-      <div class="cr-nations">${careerCallUps(cr).map(t => `<button class="team cr-club" data-n="${t.id}">${jersey(t)}<span class="tid"><span class="tname" data-fit>${esc(listName(t))}</span>${ratedStars(t)}</span></button>`).join('')}</div>`;
+    const calls = careerCallUps(cr);
+    body.innerHTML += `<p class="lbl cr-pick">${calls.length > 1 ? T_('Pick Your Country') : T_('Your Country')}</p>
+      <div class="cr-nations">${calls.map(t => `<button class="team cr-club" data-n="${t.id}">${jersey(t)}<span class="tid"><span class="tname" data-fit>${esc(listName(t))}</span>${ratedStars(t)}</span></button>`).join('')}</div>`;
     for (const b of body.querySelectorAll('[data-n]')) { storeMark(b, 'career'); b.addEventListener('click', e => { if (!careerHeld(e)) careerOn(b.dataset.n); }); }
-    act.innerHTML = '';
+    act.innerHTML = calls.length > 1 ? '' : `<button class="btn primary" id="ce-go">${T_('Play for {0}', esc(listName(calls[0])))}</button>`;   // one country is no choice: the main button takes it
+    if (calls.length === 1) { storeMark($('ce-go'), 'career'); $('ce-go').addEventListener('click', e => { if (!careerHeld(e)) careerOn(calls[0].id); }); }
     return true;   // the first call-up asks the player to pick a country
   }
   act.innerHTML = `<button class="btn primary" id="ce-go">${T_('Continue')}</button>`;

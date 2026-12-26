@@ -441,10 +441,12 @@ function renderCareerEnd() {
   const tiles = (out.place ? careerTile(T_('Place##table'), ordinal(out.place)) : '') + careerTile(T_('Overall'), out.ovr) + careerNextTile(cr, next);
   body.innerHTML = first ? '' : `<div class="cr-tiles" style="--n:${out.place ? 3 : 2}">${tiles}</div>`;
   if (first) {                                       // his first call-up: the country is the choice, and the choice starts the window (no tiles: Called Up and the twelve fill the screen)
-    body.innerHTML += `<p class="lbl cr-pick">${T_('Pick Your Country')}</p>
-      <div class="cr-nations">${careerCallUps(cr).map(t => `<button class="team cr-club" data-n="${t.id}">${jersey(t)}<span class="tid"><span class="tname" data-fit>${esc(listName(t))}</span>${ratedStars(t)}</span></button>`).join('')}</div>`;
+    const calls = careerCallUps(cr);
+    body.innerHTML += `<p class="lbl cr-pick">${calls.length > 1 ? T_('Pick Your Country') : T_('Your Country')}</p>
+      <div class="cr-nations">${calls.map(t => `<button class="team cr-club" data-n="${t.id}">${jersey(t)}<span class="tid"><span class="tname" data-fit>${esc(listName(t))}</span>${ratedStars(t)}</span></button>`).join('')}</div>`;
     for (const b of body.querySelectorAll('[data-n]')) { storeMark(b, 'career'); b.addEventListener('click', e => { if (!careerHeld(e)) careerOn(b.dataset.n); }); }
-    act.innerHTML = '';
+    act.innerHTML = calls.length > 1 ? '' : `<button class="btn primary" id="ce-go">${T_('Play for {0}', esc(listName(calls[0])))}</button>`;   // one country is no choice: the main button takes it
+    if (calls.length === 1) { storeMark($('ce-go'), 'career'); $('ce-go').addEventListener('click', e => { if (!careerHeld(e)) careerOn(calls[0].id); }); }
     return true;   // the first call-up asks the player to pick a country
   }
   act.innerHTML = `<button class="btn primary" id="ce-go">${T_('Continue')}</button>`;

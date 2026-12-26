@@ -1634,11 +1634,11 @@ function flAz(L, n, sorted = true) {
   for (const gi of gis) L[gi].teams.forEach((t, i) => { const k = pickKey(t); if (t.act || (clubs && isNation(t)) || seen.has(k)) return; seen.add(k); out.push({ t, gi, i }); });
   return sorted ? out.sort((a, b) => flAzName(a.t).localeCompare(flAzName(b.t), 'en-GB')) : out;
 }
-const flCount = (L, n) => (FL.top ? flAz(L, n, false).length : n.kids ? n.kids.length : L[n.gi].teams.length);   // at the top, a count of clubs
+const flCount = (L, n) => (FL.top ? flAz(L, n, false).length : n.kids ? n.kids.length : L[n.gi].teams.filter(t => !t.act).length);   // at the top, a count of clubs. Create Team and Add Your Team are not sides
 function flRowHtml(L, c, n, i, on) {
   const k = flCount(L, n), w = FL_NOUN[FL.top ? (pickFindWord() === 'Clubs' ? 'club' : 'team') : n.kids ? n.kids[0].kind : 'team'](k);
   const nm = n.kind === 'area' && n.name === PICK_HEMI[n.hemi] ? pickHemiHtml(n.hemi) : esc(T_(n.name));   // an area: Northern Hemi where the column is narrow (styles.css); its label, the full name
-  const num = FL.top && !k ? '' : `<span class="fl-n" aria-hidden="true">${langNum(k)}</span>`;   // at the top, no 0 beside My Clubs before a team is made
+  const num = !k ? '' : `<span class="fl-n" aria-hidden="true">${langNum(k)}</span>`;   // no 0 beside My Clubs or Made Teams before a team is made
   return `<button class="fl-r" data-col="${c}" data-i="${i}"${on ? ' aria-current="true"' : ''} tabindex="${on ? 0 : -1}" aria-label="${esc(T_(n.name))}, ${w}"><b>${nm}</b>${num}</button>`;
 }
 function flTeamHtml(s, t, attrs, path) {                    // a team's row: its shirt, its name (and where it lives, in the matches), My Team where the card says it, its stars

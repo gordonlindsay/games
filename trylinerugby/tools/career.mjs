@@ -1040,7 +1040,10 @@ C.setCups(false);                                    // no cups unless a section
   ok(C.homeFits(T.teams.ALL_TEAMS.find(t => t.id === 'AYR')) && !C.homeFits(FAR) && !C.homeFits(T.teams.ALL_TEAMS.find(t => t.id === 'DUB')) && C.homeFits(made), 'under Scotland a career starts at a Scottish club or a team you made, never Farnham or Dublin');
   const s = C.create({ pos:'B', num:6, club:T.teams.ALL_TEAMS.find(t => t.id === 'AYR') });
   ok(s.union === 'SCO' && C.callUps(s).map(t => t.id).join() === 'SCO', 'a Scottish career is called up by Scotland alone');
-  C.set(s); skillsTo(s, overallAt(C.CALL.bar)); finish(s, 3); C.advance('FRA');
+  C.set(s); skillsTo(s, overallAt(C.CALL.bar)); finish(s, 3);
+  C.renderEnd();                                       // one country is no choice: the main button takes it (25 Dec 2026)
+  ok($('ce-title').textContent === 'Called Up' && $('ce-act').innerHTML.includes('id="ce-go">Play for Scotland<') && $('ce-body').innerHTML.includes('>Your Country<'), 'called up by one country: Play for Scotland is the main button (' + $('ce-act').innerHTML + ')');
+  C.advance('FRA');
   ok(s.country === 'SCO', 'and picking France changes nothing: Scotland it is');
   U.setUnion('ENG'); ok(C.clean(JSON.parse(JSON.stringify(s))).union === 'SCO' && C.callUps(s)[0].id === 'SCO', 'kept on the career: a later union in Settings never moves it');
   const w = C.create({ pos:'B', num:6, club:made, cat:'women', union:'ARG' });
