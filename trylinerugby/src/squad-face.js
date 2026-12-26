@@ -17,7 +17,7 @@ const SQUAD_SHEET = { src:'assets/squad-faces.jpg', cols:8, rows:6, crop:{ x:1/6
   men:[[0, 1, 2, 3], [8, 9, 10, 11, 17], [16, 18, 19], [24, 25, 26, 27], [32, 33, 34, 35], [40, 41, 42, 43]],
   women:[[4, 5, 6, 7], [12, 13, 14, 15], [20, 21, 22, 23], [28, 29, 30, 31], [36, 37, 38, 39], [44, 45, 46, 47]], pitch:true };   // pitch: the photos on the pitch's seven too, not the list alone
 const SQUAD_HAIR = [[0, 2, 4, 1, 5, 3], [1, 3, 0, 2, 5, 4], [0, 2, 1, 3], [0, 1, 2], [0, 1], [0, 1]];   // the hair each tone is dealt, by LOOK_HAIR
-const SQUAD_FACE_PX = 112;                              // a photo's side in the cache: sharp at 56px on a phone's screen
+const SQUAD_FACE_PX = 112, SQUAD_FACE_BIG = 192;        // a photo's side in the cache: sharp at 56px on a phone's screen; on a squad card, all the sheet has
 const squadArt = new Map();                             // photo, hair and kit: the recoloured picture, made once, so a list of 17 scrolls smoothly
 const SQUAD_ART_MAX = 96;
 let squadSheet = null, squadSheetOk = false;
@@ -33,22 +33,22 @@ function squadFaceOf(m, hc) {
   return { cell:cells[at % cells.length], hair:own.hair ?? SQUAD_HAIR[tone][at % SQUAD_HAIR[tone].length] };
 }
 /* The photo as a card or a row holds it: the shirt (side: the team, n: the number on it) until the canvas over it is drawn (squadFaces). */
-function squadFace(m, side, n, cls = '') {
+function squadFace(m, side, n, cls = '', px = SQUAD_FACE_PX) {
   const hc = hcJob(), on = squadFacesOn() && hc && kitHex(side.kit) && kitHex(side.trim), f = on ? squadFaceOf(m, hc) : null;
-  return `<span class="sq-face ${cls}" aria-hidden="true">${careerShirt(side, n)}${f ? `<canvas width="${SQUAD_FACE_PX}" height="${SQUAD_FACE_PX}" data-face="${f.cell}|${f.hair}|${side.kit}|${side.trim}" hidden></canvas>` : ''}</span>`;
+  return `<span class="sq-face ${cls}" aria-hidden="true">${careerShirt(side, n)}${f ? `<canvas width="${px}" height="${px}" data-face="${f.cell}|${f.hair}|${side.kit}|${side.trim}|${px}" hidden></canvas>` : ''}</span>`;
 }
 /* The picture for a key, from the cache or made now; null while the sheet is not there. */
 function squadFaceArt(key) {
   let art = squadArt.get(key);
   if (art) return art;
   if (!squadSheetOk) return null;
-  const [cell, hair, kit, trim] = key.split('|'), S = SQUAD_SHEET, w = squadSheet.naturalWidth/S.cols, h = squadSheet.naturalHeight/S.rows, P = SQUAD_FACE_PX;
+  const [cell, hair, kit, trim, px] = key.split('|'), S = SQUAD_SHEET, w = squadSheet.naturalWidth/S.cols, h = squadSheet.naturalHeight/S.rows, P = +px || SQUAD_FACE_PX;
   art = document.createElement('canvas'); art.width = art.height = P;
   const g = art.getContext('2d', { willReadFrequently:true });
   g.drawImage(squadSheet, (cell % S.cols + S.crop.x)*w, (Math.floor(cell/S.cols) + S.crop.y)*h, S.crop.w*w, S.crop.h*h, 0, 0, P, P);
-  const px = g.getImageData(0, 0, P, P);
-  pressHair(px.data, +hair); pressShirt(px.data, kit, trim);
-  g.putImageData(px, 0, 0);
+  const pic = g.getImageData(0, 0, P, P);
+  pressHair(pic.data, +hair); pressShirt(pic.data, kit, trim);
+  g.putImageData(pic, 0, 0);
   if (squadArt.size >= SQUAD_ART_MAX) squadArt.clear();
   squadArt.set(key, art);
   return art;
@@ -63,5 +63,15 @@ function squadFaces(root) {
     squadSheet.addEventListener('error', () => { squadSheet = null; }, { once:true });   // not there: the shirts stay, and the next draw asks again
     squadSheet.src = SQUAD_SHEET.src;
   }
-  for (const cv of all) { const art = squadFaceArt(cv.dataset.face); if (!art) return; cv.getContext('2d').drawImage(art, 0, 0); cv.hidden = false; }
+  squadFacesDraw(all);
+}
+/* As many as a frame has room for, the rest in the next: two dozen large ones made at once held the page for half a second on an old phone. Made
+   before, they all come at once. */
+const SQUAD_FACE_MS = 10;
+function squadFacesDraw(all) {
+  for (const t0 = performance.now(); all.length;) {
+    const cv = all.shift(), art = cv.isConnected === false ? null : squadFaceArt(cv.dataset.face);
+    if (art) { cv.getContext('2d').drawImage(art, 0, 0); cv.hidden = false; }
+    if (performance.now() - t0 > SQUAD_FACE_MS && all.length) { requestAnimationFrame(() => squadFacesDraw(all)); return; }
+  }
 }

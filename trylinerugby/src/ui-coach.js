@@ -245,8 +245,9 @@ function hcSquadOpen(mode) {
   if (hcKids(hc)) save();
   hkSquadMode = mode === 'pick' && hc.stage === 'squad' ? 'pick' : 'view';
   hkSel = hkSquadMode === 'pick' ? new Set(hc.squad || hcSquadPick(hc)) : null;
-  hkSquadAt = performance.now();
-  renderHcSquad(); careerShow('s-coach-squad');
+  hkSquadAt = performance.now(); hqMan = null; hqBox = false; cdUndo = null;   // nobody's panel up, nothing to undo (src/ui-squad.js)
+  if (hcIsClub(hc) && clubHasMoney(hc)) clubDealsReady(hc);
+  renderHcSquad(); careerShow('s-coach-squad'); if (hkSquadMode === 'view') hqFit();
 }
 function renderHcSquad() {
   const hc = hcJob(), pick = hkSquadMode === 'pick', kids = hkKids(), squad = new Set(hc.squad || []);
@@ -256,6 +257,9 @@ function renderHcSquad() {
   $('hq-line').textContent = pick ? hkSquadNote || T_('{0} of {1} picked', hkSel.size, HC.squad) + off : ''; $('hq-line').hidden = !pick; hkSquadNote = null;
   $('hq-auto').hidden = !pick || kids; $('hq-go').hidden = !pick;
   $('hq-go').disabled = pick && hkSel.size !== HC.squad;
+  $('s-coach-squad').classList.toggle('hq-view', !pick);
+  if (!pick) { hqDraw(hc); return; }                   // the hub's Squad: a card each, and a panel (src/ui-squad.js)
+  $('hq-side').hidden = $('hq-undo').hidden = true; hqCover();   // nothing left switched off by a panel
   const cols = [];
   for (let s = 1; s <= HC.xi; s++) {
     const men = hc.pool.filter(m => m.pos === s).sort((a, b) => hcOverall(b) - hcOverall(a) || a.id - b.id);
@@ -419,7 +423,7 @@ function hcManBack() {
   if (f.to === 'sheet' && hc.stage === 'tests' && hcAhead(hc)) { hcSheetOpen({ pick:f.pick || null, cmp:f.cmp || null, note:f.note || null }); at('s-coach-sheet'); return; }   // the player picked up there picked up again
   if (f.to === 'result' && hcLast) { hcResultShow(); at('s-coach-result'); return; }
   if (f.to === 'close' && hc.stage === 'close') { hkCloseAt = performance.now(); renderHcClose(); careerShow('s-coach-close'); at('s-coach-close'); return; }
-  if (f.to === 'view' || f.to === 'squad') { hcSquadOpen(f.to === 'squad' ? 'pick' : 'view'); at('s-coach-squad'); return; }
+  if (f.to === 'view' || f.to === 'squad') { hcSquadOpen(f.to === 'squad' ? 'pick' : 'view'); if (f.open != null) hqShow(f.open); at('s-coach-squad'); return; }
   hcHome();
 }
 $('hn-go').addEventListener('click', e => { if (!careerTapEarly(e, hkManAt)) hcManSave(); });
@@ -793,8 +797,9 @@ function hzFitAll(root) {
     }
     if (how === 'wrap') { wrap(); continue; }
     shrink();
-    if (el.classList.contains('hz-nm')) {                 // a long name on a narrow card: set closer
+    if (el.classList.contains('hz-nm') || (el.closest && el.closest('.hq-card'))) {   // a long name on a narrow card, or its line on the squad's: set closer
       for (let k = 1; over() && k <= 4; k++) el.style.letterSpacing = -0.2*k + 'px';
+      if (langCode !== 'en' && floor <= 11 && over()) for (const px of [10, 9]) if (over()) el.style.fontSize = px + 'px';   // another language's small label, as src/lang.js has it; Japanese letters are never closed up
     }
     if (how !== 'drop' || !over()) continue;
     const short = el.getAttribute('data-short');
@@ -819,7 +824,7 @@ function hzFitAll(root) {
    in the corner the backs leave, two rows high. Sizes as CSS variables for the cards. */
 function hzLayout() {
   const P = $('hz-pitch'); if (!P || $('s-coach-sheet').hidden || !P.getBoundingClientRect) return;
-  if (hzView === 'formation') { hzTacDraw(); hzFitAll($('s-coach-sheet')); return; }
+  if (hzView !== 'players') { if (hzView === 'formation') hzTacDraw(); hzFitAll($('s-coach-sheet')); return; }
   const w = P.clientWidth, h = P.clientHeight; if (!w || !h) return;
   const bonds = [...P.querySelectorAll('.hz-bond')], g = 6, pad = h < 220 ? 6 : 8, step = h < 220 ? 3 : 5, gap = bonds.length ? 14 : 9, low = bonds.some(e => e.dataset.k === 'h') ? gap + step : gap;   // a club's partnerships: room for the front row's link and the half-backs' between the rows
   const c = Math.max(60, Math.min(184, Math.floor((w - 2*pad - 2*g)/3))), hh = Math.max(36, Math.min(86, Math.floor((h - 2*pad - gap - low - step)/3)));
@@ -987,7 +992,7 @@ function hzInfoOpen(el) {
 function hzNav(el, dx, dy, cands) {
   const L = $('hz-blist'), rows = hzCards().filter(r => cands.includes(r)), at = rows.indexOf(el), box = L.getBoundingClientRect(), mid = e => { const r = e.getBoundingClientRect(); return r.top + r.height/2; };
   const near = (list, y) => list.reduce((a, c) => (!a || Math.abs(mid(c) - y) < Math.abs(mid(a) - y) ? c : a), null), seen = rows.filter(r => mid(r) > box.top && mid(r) < box.bottom);
-  const inside = sel => cands.filter(c => c.closest(sel)), acts = inside('#hz-acts'), left = inside('.hz-left'), tac = inside('#hz-tac'), head = inside('.hz-head'), kick = cands.includes($('hz-kick')) ? $('hz-kick') : null;   // away while two are side by side on a short phone
+  const inside = sel => cands.filter(c => c.closest(sel)), acts = inside('#hz-acts'), left = inside('.hz-left'), tac = inside('#hz-tac, #hz-plan'), head = inside('.hz-head'), kick = cands.includes($('hz-kick')) ? $('hz-kick') : null;   // away while two are side by side on a short phone
   const top = ['hz-go', 'hz-x'].map($).find(b => b && cands.includes(b)), names = cands.filter(c => c.classList.contains('hz-who'));
   if (acts.includes(el)) {                              // the slider and Kick Off
     if (dx) return navNearest(acts, el, dx, 0) || (dx < 0 && near(left, mid(el))) || el;
@@ -1493,7 +1498,7 @@ function renderHcTable() {
 $('hkt-back').addEventListener('click', () => hcHubBack());
 
 /* the first controller press lands on the screen's main action */
-Object.assign(DEFAULT_FOCUS, { 's-coach-new':() => $('hk-go'), 's-coach':() => $('hk-play'), 's-coach-squad':() => ($('hq-go').hidden ? $('hq-back') : $('hq-go')),
+Object.assign(DEFAULT_FOCUS, { 's-coach-new':() => $('hk-go'), 's-coach':() => $('hk-play'), 's-coach-squad':() => (hqBox ? $('hq-x') : $('hq-go').hidden ? $('hq-back') : $('hq-go')),
   's-coach-sheet':() => ($('hz-tray').hidden || hzView === 'formation' ? $('hz-kick') : (hkCmp && $('hz-go')) || (hkPick && hzCardOf(hkPick)) || $('hz-x')), 's-coach-result':() => $('hr-go'), 's-coach-end':() => $('hv-go'), 's-coach-close':() => $('hy-go'), 's-coach-player':() => ($('hn-name').hidden ? $('hn-back') : $('hn-go')), 'm-hkey':() => $('hk-keyclose'), 's-coach-table':() => $('hkt-back') });   // the sheet's ring starts on Kick Off, whatever the slider is on
 Object.assign(DEFAULT_FOCUS, { 's-coach-skip':() => $('hf-auto') || $('hf-back'), 's-coach-skipped':() => $('hg-go') });   // Stage 2's screens
 DEFAULT_FOCUS['m-hswap'] = () => ($('hs-list').querySelector ? $('hs-list').querySelector('[data-rel]') : null) || $('hs-cancel');   // the swap's Make Room: the first senior

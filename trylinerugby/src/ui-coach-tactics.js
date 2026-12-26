@@ -107,10 +107,10 @@ function tacBoard(box, t, kit) {
   return true;
 }
 /* ---------- the team page ---------- */
-let hzView = 'players', hzTacNew = null;                // Players or Formation; the choice just made, till the view changes
+let hzView = 'players', hzTacNew = null;                // Players, Formation or Scout (src/ui-coach-scout.js); the choice just made, till the view changes
 const hzTacOn = () => !hkKids();
 function hzViewSet(v) {
-  if (!['players', 'formation'].includes(v) || (v === 'formation' && !hzTacOn()) || v === hzView) return false;
+  if (!['players', 'formation', 'scout'].includes(v) || (v !== 'players' && !hzTacOn()) || v === hzView) return false;
   hzDragEnd(); hkSwallow = false; hzView = v; hzTacNew = null; hkPick = null; hkCmp = null; hkLead = null;   // whoever was shown is put away
   hzRedraw();
   return true;
@@ -118,12 +118,13 @@ function hzViewSet(v) {
 /* What the page shows of the two: called with every drawing of it (renderHcSheet). */
 function hzViewDraw() {
   if (!hzTacOn()) hzView = 'players';
-  const form = hzView === 'formation';
+  const form = hzView === 'formation', scout = hzView === 'scout';
   $('hz-view').hidden = !hzTacOn();
-  $('hz-v-players').setAttribute('aria-pressed', String(!form)); $('hz-v-formation').setAttribute('aria-pressed', String(form));
-  $('hz-pitch').hidden = $('hz-panel').hidden = form; $('hz-form').hidden = $('hz-tac').hidden = !form;
+  for (const v of ['players', 'formation', 'scout']) $('hz-v-' + v).setAttribute('aria-pressed', String(v === hzView));
+  $('hz-pitch').hidden = $('hz-panel').hidden = form || scout; $('hz-form').hidden = $('hz-tac').hidden = !form; $('hz-scout').hidden = $('hz-plan').hidden = !scout;
   hzSlideDraw();
   if (form) hzTacDraw();
+  if (scout) hzScoutDraw();
 }
 function hzTacDraw() {
   const hc = hcJob(), t = hcTac(hc), f = hcAhead(hc), tip = hcTacTip(hc), box = $('hz-tac');
@@ -181,6 +182,7 @@ function hzLayerSet(k) {
   const hc = hcJob(); if (!hc || !HC_LAYERS.includes(k) || k === hc.layer) return false;
   hcLayerTo(hc, k); save(); menuSound('press'); hzSlideDraw();
   if (hzView === 'formation') { hzTacDraw(); hzFitAll($('hz-tac')); }   // what a choice does is said for the match it is for
+  if (hzView === 'scout') { hzScoutDraw(); hzFitAll($('hz-scout')); hzFitAll($('hz-plan')); }   // and what the plan is worth
   return true;
 }
 function hzKick() { return { play:hcPlayGo, watch:hcWatchGo, instant:hcSimGo }[hzLayer()](); }

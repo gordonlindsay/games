@@ -137,6 +137,9 @@ Later on 24 December 2026, the rest of the mechanics borrowed from other managem
 - **Not Yet on The Call:** it says it drops Union Watch to 60, and that the Call comes again at 100.
 - **Both jobs:** the hub's Squad and Table are the job's whose turn it is.
 - **Version:** a number at the foot of Settings, up by one with every change that goes live.
+- **Scout:** "Pre match scout report to help decide on tactics." On the team page beside Players and Formation. A better scout at a club tells more; a national team has the whole report. One tap uses its plan.
+- **Squad:** "From squad I should be able to click on the player and see them, their mood / profile and contract status. I should be ok to release from there or renew contract." Shown wireframes. A tap only shows them, and Release asks once more, as he let two players go by accident before.
+- **Club, Team and Squad along the bottom:** "to free up screen space for each submenu." Shown two wireframes, A (small tabs with the way in and Kick Off beside them) and B (three wide tabs); his pick is awaited, and nothing of it goes live before it.
 
 Later on 26 December 2026, a richer scenario and player management part for clubs. Layouts approved from pictures of the real screens, each stage its own pull request:
 

@@ -151,8 +151,8 @@ const ok = (cond, msg) => { if (cond) passed++; else { failed++; console.log('FA
     ok(L.validate(raw, G.ids).length === 0, 'the real results.json passes the job\'s validator');
     const got = R.clean(raw, gen + 864e5, null), lost = got ? ['clubs', 'men', 'women'].flatMap(k => Object.keys(raw[k]).filter(id => !got[k][id]).map(id => k + ' ' + id)) : ['the whole file'];
     ok(got && lost.length === 0, `the game takes the real results.json whole: ${got ? ['clubs', 'men', 'women'].map(k => Object.keys(got[k]).length).join(' + ') : 0} entries (${lost.slice(0, 5).join(', ')})`);
-    const far = got && got.clubs.FAR, w = raw.clubs.FAR;
-    ok(!w || (far && json(far) === json(Object.fromEntries(Object.entries(w).filter(([k]) => !['why', 'src'].includes(k))))), 'the real Farnham entry kept field for field, less why and src');
+    const far = got && got.clubs.FAR, w = raw.clubs.FAR, flat = o => json(Object.fromEntries(Object.entries(o).filter(([k]) => !['why', 'src'].includes(k)).sort(([a], [b]) => (a < b ? -1 : 1))));   // whatever order they are written in: the job puts the day a league was read beside its line, the game after it
+    ok(!w || (far && flat(far) === flat(w)), 'the real Farnham entry kept field for field, less why and src');
   } else ok(true, 'no real results.json in the repository');
 }
 

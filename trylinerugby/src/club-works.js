@@ -77,9 +77,10 @@ const clubWorksOver = job => { delete job.hired; delete job.sites; delete job.sc
 /* ---------- what each level does ---------- */
 /* The level that counts for a season: 1 in one that books nothing. */
 const clubLv = (job, k) => (clubBooks(job) ? (CLUB_STAFF.includes(k) ? (job.staff || {})[k] : (job.ground || {})[k]) || 1 : 1);
-/* The commercial manager sponsors and fundraisers deal with: a move counts once a game has been played with it, as it can be put back until then (the
-   review of 25 Dec 2026: up for the signing and back down, three seasons were signed at a level never paid for). */
-function clubLvPaid(job) { const h = clubHired(job, 'co'); return !clubBooks(job) ? 1 : (job.stage === 'close' ? clubWorksDid(job).staff || {} : h && h.back ? { co:h.was } : job.staff || {}).co || 1; }
+/* The commercial manager sponsors and fundraisers deal with, and the scout whose report you read (src/coach-scout.js): a move counts once a game has
+   been played with it, as it can be put back until then (the reviews of 25 and 26 Dec 2026: up for the signing and back down, three seasons were signed
+   at a level never paid for; up for the report and back down, the whole plan was read for nothing). */
+function clubLvPaid(job, k = 'co') { const h = clubHired(job, k); return !clubBooks(job) ? 1 : (job.stage === 'close' ? clubWorksDid(job).staff || {} : h && h.back ? { [k]:h.was } : job.staff || {})[k] || 1; }
 /* The scout as the summer opened: who is hired in it starts with the season, so the lists and the stars never change under you. In the season, now. */
 const clubScout = job => (clubBooks(job) ? (job.works && job.works.season === job.year ? job.works.staff : job.staff || {}).sc || 1 : 1);
 const clubMarketShown = job => CLUBW.shown[clubListScout(job) - 1];

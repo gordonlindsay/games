@@ -519,6 +519,7 @@ document.addEventListener('keydown', e => {
   const on = [...CLUB_SCREENS, ...HC_BACK_SCREENS].find(id => $(id) && $(id).hidden === false); if (!on || [...document.querySelectorAll('.modal')].some(m => m.hidden === false)) return;
   const a = document.activeElement;
   if (a && (a.id === 'cw-name' || a.id === 'cw-code')) { if (e.preventDefault) e.preventDefault(); if (a.blur) a.blur(); return; }
+  if (on === 's-coach-squad' && hqShut()) { if (e.preventDefault) e.preventDefault(); return; }   // the player's panel first (src/ui-squad.js)
   const back = [...$(on).querySelectorAll('[data-back]')].find(b => !b.hidden && !(b.closest && b.closest('[hidden]')));
   if (back) { if (e.preventDefault) e.preventDefault(); back.click(); }
 });
