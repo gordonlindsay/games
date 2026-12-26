@@ -826,7 +826,7 @@ function pageScenes(T, H) {
       click('hz-sim'); click('hz-kick'); await cap('result', 's-coach-result'); click('hr-go');
       // your seven carried from the last game, a knock in it covered; then Pick For Me's again
       { const j = CL.job, k0 = HC.HC.knock; HC.HC.knock = 0; HC.swapMen(HC.bench(j)[6].id, HC.sheet(j).xi[3]); HC.sim(); HC.HC.knock = k0; const m = HC.man(j, HC.sheet(j).xi[1]); m.knock = true; HC.carry(j); HC.sheetOpen(); await cap('sheet-carried', 'hz-note'); m.knock = false; HC.auto(); CL.hubOpen(); }
-      click('cb-table'); await cap('table', 's-coach-table'); click('hkt-back');
+      click('cb-table'); await cap('table', 's-club-leagues'); CL.leagueTab('results'); await cap('table-results', 's-club-leagues'); CL.leagueTap(CL.job.chain.length - 1); await cap('table-top', 's-club-leagues'); click('lg-back');
       click('cb-info'); await cap('info', 's-club-info'); click('ci-back');
       click('cb-squad'); await cap('squad', 's-coach-squad'); click(all('#hq-cols [data-id]')[0]); await cap('squad-man', ['s-coach-squad', 'hq-side']); click('hq-full'); await cap('man', 's-coach-player'); click('hn-back'); click('hq-x'); click('hq-back');
       // Automatic, a result at a time (26 Dec 2026): the first, one with three under it, with Auto on, a dilemma, the result that opens the halfway window, and the season's last
@@ -837,7 +837,7 @@ function pageScenes(T, H) {
         await once('automatic-window', v.matter.length && CL.window(CL.job) === 'mid'); await once('automatic-off', v.next.length > 4); await once('automatic-last', CL.job.stage === 'done'); RUN.step(); } };
       click('cb-skip'); await cap('skip', 's-coach-skip'); CL.Q.n = 6; await playOn(); CL.Q.n = 0; await cap('skipped', 's-coach-skipped');
       click('hg-go'); await cap('halfway', 's-club-market'); click('mk-back'); await cap('halfway-hub', 's-club'); await playOn(); if (had.size < 5) throw Error('Automatic showed only ' + [...had]); RUN.HX.hand = false;   // the halfway window, then on, to the season's end
-      await cap('end', 's-club-end'); click('cv-table'); await cap('table-end', 's-coach-table'); click('hkt-back');
+      await cap('end', 's-club-end'); click('cv-table'); await cap('table-end', 's-club-leagues'); click('lg-back');
       click('cv-go'); await cap('paper', 's-club-paper'); click('cp-go'); await cap('close', 's-coach-close'); click('hy-go'); await cap('hub-2', 's-club');
       click('cb-info'); await cap('info-2', 's-club-info'); click('ci-back');
       const j = CL.job; j.stage = 'sacked'; j.offers = CL.sackOffers(j); CL.hubOpen(); await cap('sacked', 's-club-new');   // at the bottom league: none below

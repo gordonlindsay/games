@@ -130,6 +130,7 @@
   "ui-coach-talk.js",
   "ui-coach-watch.js",
   "ui-club.js",
+  "ui-club-leagues.js",
   "ui-club-call.js",
   "ui-club-market.js",
   "ui-club-deals.js",

@@ -83,7 +83,7 @@ await (async () => {
     const text = await page.evaluate(() => {
       const T = window.__tryline, C = T.club, H = T.coach, $ = window.id, out = {}, help = () => { document.querySelector('.screen:not([hidden]) [data-help]').click(); const c = $('m-hkey'), t = c.hidden ? '' : $('hk-keylist').textContent; $('hk-keyclose').click(); return t; }, seen = e => !!e && e.getClientRects().length > 0 && !!e.textContent.trim();
       let j = window.up(); for (let g = 0; g < 3; g++) H.sim();
-      C.tableOpen(); out.table = seen($('hkt-line')) && $('hkt-line').textContent;
+      C.tableOpen(); C.leagueTap(1); out.table = ['.lg-rung.me em', '.lg-list .up em', '.lg-list .down em'].map(q => { const e = document.querySelector(q); return seen(e) ? e.innerText.replace(/\s+/g, ' ').trim() : 'nothing'; }).join(', '); C.leagueTap(0);
       C.histOpen(); C.histTab('hall'); out.hall = help(); out.hallOn = $('s-club-history').textContent;
       C.infoOpen(); out.uw = help(); out.uwOn = $('ci-body').textContent;
       C.dealsOpen(); out.how = $('dl-side').textContent; out.howHelp = help(); $('dl-market').dispatchEvent(new MouseEvent('click', { bubbles:true, detail:0 })); out.market = !$('s-club-market').hidden; $('mk-back').dispatchEvent(new MouseEvent('click', { bubbles:true, detail:0 })); out.back = [...document.querySelectorAll('.screen')].find(s => !s.hidden).id;
@@ -93,7 +93,7 @@ await (async () => {
       const set = T.debug.settings(), was = [set.kids, set.diff]; set.kids = true; set.diff = 0; j = window.up({}, 'mini'); C.infoOpen(); out.mini = help(); [set.kids, set.diff] = was;
       return out; });
     ok(/\d+ games? for you/.test(text.left), at + 'the paper: a leaver’s games for you, not every game played');
-    ok(text.table === '2 up, 2 down', at + `the table says ${text.table}`);
+    ok(text.table === 'You 2 up, Up, Down', at + `the table says in words who goes up and down (${text.table})`);
     ok(/40 games or more/.test(text.hall) && !/games or more/.test(text.hallOn), at + `the Hall of Fame's ? says who gets in (${text.hall})`);
     ok(/Up to 20 in this league\. A top-four finish in the top one makes it 100, and a national team calls\./.test(text.uw) && !/national team calls/.test(text.uwOn), at + 'Union Watch says what it brings, behind the ?');
     ok(text.how.trim() === 'Tap a Player' && /^\d+ Contracts? (Has|Have) Run Out ?Tap a Player$/.test(text.close.trim()) && /Renew ?In the last season of a contract/.test(text.howHelp) && /Release ?It costs half the wages left/.test(text.howHelp), at + `Contracts: Tap a Player, how many have run out, and the rules behind the ? (${text.how} ${text.close})`);
