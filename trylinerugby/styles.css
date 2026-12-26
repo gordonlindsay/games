@@ -4470,7 +4470,8 @@ marker.tc-run path{fill:var(--chalk)}
 /* A page with the bar: the bar is its last row, at the foot of the screen whatever the page does (it scrolls under it where it is too long), over the home
    bar of an iPhone and out to both edges. Back, the page you are on (lit, with floodlight along its top), the other two, and on the right what the page does. */
 :root{--mbar:50px}
-.screen.has-bar{--mpad:16px;display:flex;flex-direction:column;padding-bottom:0}
+.screen.has-bar{--mpad:16px;display:flex;flex-direction:column}
+:is(#s-club,#s-coach,#s-coach-squad,#s-coach-sheet).has-bar{padding-bottom:0}   /* the bar has the foot, and the home bar's room is in it */
 .has-bar > .wrap{flex:1 0 auto;width:100%;padding-bottom:10px}
 .screen:not(.has-bar) > .mbar{display:none}
 .mbar{position:sticky;bottom:0;z-index:5;display:flex;flex:none;align-items:stretch;min-height:calc(var(--mbar) + var(--sab));margin-inline:calc(-1*max(var(--mpad),var(--sal))) calc(-1*max(var(--mpad),var(--sar)));padding:0 max(8px,var(--sar)) var(--sab) var(--sal);border-top:1.5px solid var(--rule);background:#0a1711}
@@ -4492,6 +4493,11 @@ marker.tc-run path{fill:var(--chalk)}
 #hq-back.mb-back > .mb-b{display:block}
 #hq-back.mb-back > span{display:none}
 .hq-to{display:flex;align-items:center;gap:6px}
+@media (orientation:landscape) and (max-height:330px){   /* four deep at a shirt, 44px each, over the bar */
+  #s-coach-squad.hq-view.has-bar > .wrap{gap:4px;padding-bottom:3px}
+  .hq-view.has-bar .hq-col{gap:3px}
+  .hq-view.has-bar .hq-head .lbl{line-height:.95}
+}
 /* Team with the bar: the slider and Kick Off stand in it under the column they were in, and the views at the top over the same column */
 #s-coach-sheet.has-bar{--mpad:8px}
 #s-coach-sheet.has-bar > .wrap{padding-bottom:7px}

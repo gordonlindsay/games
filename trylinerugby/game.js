@@ -53054,7 +53054,7 @@ $('cw-back').addEventListener('click', e => {           // Create Your Own Club'
 
 /* ---------- the hub ---------- */
 function clubHubOpen(advanced = false) {
-  hcClubMode = true; hkNatHub = hkFromClub = false; cbRun = null;   // the job in use is the club's (hcJob) on every screen from here; Automatic is over once the hub is up
+  hcClubMode = true; hkNatHub = hkFromClub = clubSquadUp = false; cbRun = null;   // the job in use is the club's (hcJob) on every screen from here; Automatic is over once the hub is up
   const job = clubJob;
   if (!job) { clubNewOpen(); return; }                 // a new club is always free (storeClubFree)
   if (hcLeftFirst(true)) return;                       // a game left when the app closed, finished without you as it loaded (clubLiveLoad): its card first, before the store's; with both jobs the nation's too (src/ui-coach.js)
@@ -53679,7 +53679,7 @@ function mkNo() {                                      // Decline: nothing else 
   mkSay(T_('Bid declined: {0} stays.', hcName(x.m)), 'message');
   return true;
 }
-clubTap('mk-back', () => mkAt, () => clubHubOpen());   // the close season, or the hub (clubHubOpen opens whichever it is)
+clubTap('mk-back', () => mkAt, () => clubListBack());   // Squad, where it was opened from there (src/ui-club-deals.js)
 clubTap('mk-deals', () => mkAt, () => clubDealsOpen());
 CLUB_SCREENS.push('s-club-market');                    // Escape is its Back (src/ui-club.js)
 if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => mkFit());
@@ -53855,7 +53855,9 @@ function cdNav(el, dx, dy, cands) {
   const row = dx < 0 && el.closest('#dl-side') && !side.some(b => b !== el && Math.abs(b.getBoundingClientRect().top - el.getBoundingClientRect().top) < 4 && b.getBoundingClientRect().left < el.getBoundingClientRect().left) ? $('dl-list').querySelector('.dl-row[aria-pressed="true"]') : null;
   return row && cands.includes(row) ? row : null;
 }
-clubTap('dl-back', () => cdAt, () => { cdUndo = null; clubHubOpen(); });   // the hub, or in the close season its screen
+let clubSquadUp = false;                               // Contracts or Transfers opened from Squad: Back from either is there (clubHubOpen forgets it)
+const clubListBack = () => (clubSquadUp && clubJob && clubJob.stage === 'tests' ? hcSquadOpen('view') : clubHubOpen());   // else the club's page, or in the close season its own
+clubTap('dl-back', () => cdAt, () => { cdUndo = null; clubListBack(); });
 clubTap('dl-market', () => cdAt, () => { cdUndo = null; clubMarketOpen(); });
 CLUB_SCREENS.push('s-club-deals');                     // Escape is its Back (src/ui-club.js)
 if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => cdFit());
@@ -53900,7 +53902,7 @@ function hqCard(hc, m, me) {
 /* The page: everyone's card, and the panel as it was. */
 function hqDraw(hc) {
   const me = hkMe(hc), by = [1, 2, 3, 4, 5, 6, 7].map(s => hc.pool.filter(m => m.pos === s).sort(cdBest)), n = hc.pool.length, ends = hcIsClub(hc) && clubHasMoney(hc) ? cdEnding(hc).length : 0;
-  const bids = hcIsClub(hc) && clubHasMoney(hc) ? clubBids(hc).length : 0; for (const [id, v] of [['hq-ndeals', ends], ['hq-nmarket', bids]]) { $(id).textContent = v || ''; $(id).hidden = !v; }   // how many contracts are ending, and how many bids wait
+  const bids = hcIsClub(hc) && clubHasMoney(hc) ? clubBids(hc).length : 0; for (const [id, v] of [['hq-ndeals', ends], ['hq-nmarket', bids]]) { $(id).textContent = String(v || ''); $(id).hidden = !v; }   // how many contracts are ending, and how many bids wait
   const eb = $('hq-eyebrow'); eb.setAttribute('data-hfit', '11');   // one line: on two the cards had no room
   if (hcIsClub(hc)) eb.textContent = [...(clubLinked() ? [sideName(me)] : []), TN_(n, '{0} Player', '{0} Players'), ...(ends ? [TN_(ends, '{0} Ending', '{0} Ending##contracts')] : [])].join(' · ');   // whose: with both jobs the hub opens either
   const L = $('hq-cols'); if (L.style.setProperty) L.style.setProperty('--rows', Math.max(1, ...by.map(l => l.length)));
@@ -53990,7 +53992,7 @@ function hqNav(el, dx, dy, cands) {
 $('s-coach-squad').addEventListener('click', e => { if (hqBox && e.target && e.target.closest && !e.target.closest('#hq-side, button, .modal')) hqShut(); });   // a tap beside it
 $('hq-undo').addEventListener('click', e => { if (!careerTapEarly(e, hkSquadAt)) cdUndoGo(); });
 /* The two ways on from here, each on its own page and back here from it (src/ui-club-deals.js, src/ui-club-market.js), and the bar. */
-for (const [id, f] of [['hq-deals', () => clubDealsOpen()], ['hq-market', () => clubMarketOpen()], ['hq-home', () => hcHubBack()], ['hq-team', () => manageTeam()], ['hq-skip', () => { if (clubLinked()) hcClubMode = true; hcSkipOpen(); }]])
+for (const [id, f] of [['hq-deals', () => { clubSquadUp = true; clubDealsOpen(); }], ['hq-market', () => { clubSquadUp = true; clubMarketOpen(); }], ['hq-home', () => hcHubBack()], ['hq-team', () => manageTeam()], ['hq-skip', () => { if (clubLinked()) hcClubMode = true; hcSkipOpen(); }]])
   $(id).addEventListener('click', e => { if (!careerTapEarly(e, hkSquadAt)) f(); });
 $('s-coach-squad').addEventListener('keydown', e => { if (e.repeat && (e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('button')) e.preventDefault(); });   // a key held down is one press, as on Contracts
 /* =========================================================

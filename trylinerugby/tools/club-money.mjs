@@ -632,7 +632,7 @@ await (async () => {
     ok(await page.locator('#cb-money').count() === 1 && await tap('#cb-money') === 's-club-money' && await tap('#cm-back') === 's-club', at + 'the hub\'s Money opens Money, and Back is the hub');
     // a double tap on what opens Money or Contracts changes nothing there (what a tap on a contract does: tools/club-deals.mjs)
     const twice = [];
-    for (const [name, setup, sel, scr] of [['the hub\'s Money', CLUB + ' C.hubOpen();', '#cb-money', 's-club-money'], ['the hub\'s Contracts', CLUB + ' C.hubOpen();', '#cb-deals', 's-club-deals'], ['the close season\'s Contracts', CLUB + ' while (j.stage === \'tests\') H.sim(); j.board.strikes = 0; C.advance(); C.paperGo();', '#hy-deals', 's-club-deals']]) {
+    for (const [name, setup, sel, scr] of [['the hub\'s Money', CLUB + ' C.hubOpen();', '#cb-money', 's-club-money'], ['Squad\'s Contracts', CLUB + ' C.hubOpen(); H.squadOpen(\'view\');', '#hq-deals', 's-club-deals'], ['the close season\'s Contracts', CLUB + ' while (j.stage === \'tests\') H.sim(); j.board.strikes = 0; C.advance(); C.paperGo();', '#hy-deals', 's-club-deals']]) {
       await go(setup); await wait(650); const el = page.locator(sel).first(); await el.scrollIntoViewIfNeeded(); const b = await el.boundingBox(), x = b.x + b.width/2, y = b.y + b.height/2, was = await page.evaluate(() => JSON.stringify(window.__tryline.club.job));
       await page.touchscreen.tap(x, y); await wait(120); await page.touchscreen.tap(x, y); await wait(200);
       if (await on() !== scr || await page.evaluate(() => JSON.stringify(window.__tryline.club.job)) !== was) twice.push(name);
