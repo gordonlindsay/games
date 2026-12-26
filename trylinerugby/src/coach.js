@@ -964,7 +964,8 @@ function hcLeftWeek(w) {                               // both jobs: the week's 
 }
 function hcLeftDay(d) {                                // a club's home day told on it (clubRecordGame): the crowd and what it brought, or null
   const whole = (v, lo) => (Number.isInteger(v) && v >= lo && v <= CLUBM.most ? v : null), n = d && typeof d === 'object' ? [whole(d.crowd, 0), whole(d.gate, 0), whole(d.ads, 0), whole(d.made, -CLUBM.most)] : [null];
-  return n.includes(null) ? null : { crowd:n[0], gate:n[1], ads:n[2], idea:CLUB_IDEAS.includes(d.idea) ? d.idea : null, made:n[3] };
+  const holds = n.includes(null) ? null : whole(d.holds, Math.max(1, n[0])), turned = whole(holds && d.turned, 0);   // the ground it came to, and how many it had no room for: neither on a card kept before 26 Dec 2026
+  return n.includes(null) ? null : { crowd:n[0], ...(holds ? { holds, turned:turned || 0 } : null), gate:n[1], ads:n[2], idea:CLUB_IDEAS.includes(d.idea) ? d.idea : null, made:n[3] };
 }
 function hcLeftClean(L, hc) {
   if (!L || typeof L !== 'object' || Array.isArray(L) || !(hcIsClub(hc) ? ['club'] : ['champ', 'summer', 'world']).includes(L.kind) || typeof L.opp !== 'string' || L.opp.length > 24) return null;
