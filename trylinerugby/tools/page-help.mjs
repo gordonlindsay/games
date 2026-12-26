@@ -44,7 +44,7 @@ const MAY = [
   [/^#cq-/, 'a dilemma'], [/^#tk-/, 'a team talk'], [/^#cc-/, 'The Call, and what Not Yet does'], [/^#mg-(club|nation)\b/, 'the choice of a job, each in a line'],
   [/\.mk-risk\b|\.mk-pair\b|\.ci-rule\.warn\b/, 'a warning that stands, and what a sale or a release ends'], [/\.mk-off\b|\.hz-at\b/, 'why not, in the place of the button'],
   [/^#(mk|dl)-side>p\.mk-left\b/, 'the partnership a sale or a release ends', /^Ends a /],
-  [/^#mk-side>p\.mk-left\b/, 'who is left at the shirt'], [/^#mk-(shut|red)$/, 'when the window opens, the page\'s only news while it is shut, and what a club in the red may do there'], [/^#wk-tix>p\.lbl\b/, 'the next home game, and what an event raised'],
+  [/^#mk-side>p\.mk-left\b/, 'who is left at the shirt'], [/^#mk-shut$/, 'when the window opens, the page\'s only news while it is shut'], [/^#wk-tix>p\.lbl\b/, 'the next home game, and what an event raised'],
 ];
 /* The words a line has: a side's name is one, and so is a list of players. */
 const plain = t => t.replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&middot;/g, '·').replace(/[\u00a0\s]+/g, ' ').trim();
