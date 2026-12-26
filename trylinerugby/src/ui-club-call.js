@@ -38,7 +38,7 @@ function clubJobCard(id, side, lbl, sub, next) {
 function clubNatWhen(job, hc) {
   if (clubNationDue() || job.stage !== 'tests' || hc.stage === 'close' || hc.stage === 'done') return hcFix(hc);
   const [S, w] = hcKeyOf(hc, job), f = hcAhead(hc), when = S > job.year ? T_('Next Season') : w >= 80 ? T_('After the League') : T_('After Round {0}', Math.ceil(w));
-  return (f ? T_('v {0}', sideName(f.teams[f.opp])) + ' · ' : '') + when;
+  return (f ? T_('v {0}', listName(f.teams[f.opp])) + ' · ' : '') + when;
 }
 function clubTwoHtml(job, hc) {
   const place = job.stage === 'tests' && clubGames(job) ? ' · ' + ordinal(clubPlaceNow(job)) : '';
