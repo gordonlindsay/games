@@ -122,7 +122,7 @@ function clubNew(o = {}) {
   if (!w) return null;
   if (Number.isInteger(o.year)) w.year = clamp(o.year, 1, 999);
   const job = { ...w, county:typeof o.county === 'string' ? o.county.slice(0, 8) : null, stage:'tests', round:0, pool:[], nid:0, squad:[], sheet:null, pref:{ c:null, k:null },
-    layer:'play', live:null, skip:clubSkipClean(null), talk:hcTalkClean(null), board:{ target:null, strikes:0, since:0 }, report:null, offers:null,
+    layer:'watch', live:null, skip:clubSkipClean(null), talk:hcTalkClean(null), board:{ target:null, strikes:0, since:0 }, report:null, offers:null,
     totals:{ tests:0, won:0, drawn:0, lost:0, debuts:0 }, trophies:[], jobs:[], from:w.year, uw:0, offered:false, hist:clubHistNew() };   // uw, offered: Union Watch and the Call (Club 3, src/club-call.js)
   clubSquadNew(job);
   clubMoneyNew(job);                                   // a new club's money, waiting for its season or not
@@ -580,9 +580,10 @@ function cleanClub(c) {
     let stage = CLUB_STAGES.includes(c.stage) ? c.stage : 'tests';
     const job = { ...w, county:typeof c.county === 'string' && /^[A-Z]{2,8}$/.test(c.county) ? c.county : null, stage, round:hcIntOf(c.round, 0, 99) ?? 0, pool,
       nid:Math.max(hcIntOf(c.nid, 0, 1e6) ?? 0, ...pool.map(m => m.id)), squad:pool.map(m => m.id), sheet:null, pref:{ c:null, k:null },
-      layer:HC_LAYERS.includes(c.layer) ? c.layer : 'play', live:null, skip:clubSkipClean(c.skip), talk:hcTalkClean(c.talk), board:clubBoardClean(c.board),
+      ...hcLayerOf(c), live:null, skip:clubSkipClean(c.skip), talk:hcTalkClean(c.talk), board:clubBoardClean(c.board),
       report:null, offers:null, totals:{ tests:0, won:0, drawn:0, lost:0, debuts:0 }, trophies:[], jobs:[], from:hcIntOf(c.from, 1, 9999) ?? 1,
       uw:hcIntOf(c.uw, 0, 100) ?? 0, offered:stage === 'close' && c.offered === true };   // Union Watch and the Call waiting (Club 3); none in a save before it
+    Object.assign(job, hcTacKept(c.tac));             // the tactics (26 Dec 2026, src/coach.js); a save from before them has none
     const P = c.pref && typeof c.pref === 'object' ? c.pref : {};
     job.pref = { c:ids.has(P.c) ? P.c : null, k:ids.has(P.k) ? P.k : null };
     const T = c.totals && typeof c.totals === 'object' ? c.totals : {};

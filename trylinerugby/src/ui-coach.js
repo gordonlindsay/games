@@ -30,7 +30,7 @@
    - The store: the job is the Full Game's ('coach'), year 1's Championship free (storeCoachFree), as Career's first season is. A locked
      job stays saved, Manage marked locked, and Manage opens the Unlock card, as a locked Career does; a new job is always free. The
      card closes Back to Head Coach.
-   - Stage 2 (21 Dec 2026): the team sheet's Play and Instant (Sim renamed), the one last pressed in yellow (hc.layer). A Test quit, or
+   - Stage 2 (21 Dec 2026): the team sheet's Play and Instant (Sim renamed), the last one kept (hc.layer). A Test quit, or
      closed with the app, is finished without you: its card says so, after the quit or as Manage next opens. The hub's Skip Ahead
      (s-coach-skip: where to, and the stops) and its summary (s-coach-skipped).
    - Stage 3 (the owner's decisions of 21 Dec 2026): after a Test you played right through, the result's Full-Time Talk beside the score
@@ -469,7 +469,8 @@ for (const id of ['hq-key', 'hz-key']) $(id).addEventListener('click', e => { if
    subs bench. Allow a drag and drop swap in or out. Hunting which subs or players can play in that position ... When selecting a player and
    then highlighting another ... show the comparison between them in stats". So the sheet is the seven on a pitch in their sevens shape (the
    front row 1, 2, 3 as the scrum, then 4 to 7 as the backline's staircase), the bench (the rest of the 12) on the touchline under it, and
-   Play, Watch and Instant under that (#hz-acts, kept whole; Watch since Stage 5, src/ui-coach-watch.js), the one last pressed in yellow.
+   the way in under that. Since 26 Dec 2026 (src/ui-coach-tactics.js) the way in is a slider, Play | Watch | Instant, and Kick Off under the
+   panel, and a toggle over the pitch shows the seven's Formation and tactics in its place.
    - Each card: the shirt (the slot's number), the name, the rating at that shirt today, fitness as bars, a word and a colour (never colour
      alone), form, the Captain armband, the goal kicker's boot and a star where a special skill counts there. A bench card shows the player's
      own shirt and position; a knocked one is hatched and cannot come on.
@@ -509,6 +510,7 @@ function hcSheetOpen(open = 0) {                       // open: a player to have
   if (hkDrag && hkDrag.hold && hkDrag.hold.remove) hkDrag.hold.remove();   // a ghost never outlives its sheet
   hkCmp = hkPick && s.xi.includes(hkPick) && keep.cmp !== hkPick ? here(keep.cmp) : null; hkLead = null; hkDrag = null; hkDown = null; hkHold = null; hkFlash = [];
   if (!keep) hkListWas = '';
+  hzView = 'players'; hzTacNew = null;                 // it opens on the seven, however it was left
   hkNote = keep ? keep.note || null : hzOpenNote(hc, s);   // Back from a player's sheet: the note still up as he was opened, never one put away since
   hkSheetAt = performance.now(); renderHcSheet(); careerShow('s-coach-sheet'); hzLayout();
   if (!keep) $('hz-blist').scrollTop = 0;               // from its top: a hidden list keeps where it was left, and drawing it there (hzListDraw) moves nothing
@@ -530,6 +532,7 @@ function hzOpenNote(hc, s) {
   if (C && C.back.length) extra.push(T_('Back: {0}.', C.back.map(pair).join(', ')));
   if (C && C.rest.length) extra.push(T_('Rested: {0}', C.rest.map(pair).join(', ')));   // given the game off (src/club-ask.js)
   say.push(...extra);
+  { const w = tacWrongWay(hc); if (w) say.push(w); }   // your push is from the last match, and this one's weak side is the other
   if (!hc.sheet) { const r = hcRested(hc, s); if (r.length) say.push(T_('Rested: {0}', r.map(hcName).join(', '))); }
   // short: the knocks alone in the fewest words, where even the whole corner has no room for all of it (four in one game at 568x320, the review of 23 Dec 2026)
   const short = [...extra, ...(C && C.ko.length ? [T_('Knock: {0}', C.ko.map(pair).join(', '))] : [])].join(langCode === 'ja' ? '' : ' ');
@@ -626,7 +629,7 @@ function renderHcSheet() {
   $('hz-pitch').setAttribute('aria-label', T_('Your Seven')); squadFaces($('hz-pitch'));
   hzMarks(S);
   for (const id of hkFlash) { const el = hzCardOf(id), L = $('hz-blist'); if (!el) continue; el.classList.add('flash'); if (L.contains(el)) L.scrollTop = el.offsetTop - 4; }   // whoever came off in view on the bench
-  hkFlash = [];
+  hkFlash = []; hzViewDraw();
   careerFit($('s-coach-sheet')); hzLayout();
 }
 /* The leaders' corner: a note (a swap, Pick For Me's answer) with Undo, and the captain and the goal kicker, each a button to move them. */
@@ -695,13 +698,13 @@ function hzBestAt(m) {
   return all.reduce((a, n) => { const r = hcRating(m, n); return r > a.r ? { n, r } : a; }, { n:m.pos, r:hcRating(m, m.pos) });
 }
 /* The top of the panel: nobody shown, nothing; one player, his photo, his line, his best shirt where he is out of it, and his numbers; two, side
-   by side with the button that makes the change (or why it cannot); a leader being chosen, what for. Play, Watch and Instant stay where they
-   are, and give up their yellow while the panel's button has it: one main button a screen. */
+   by side with the button that makes the change (or why it cannot); a leader being chosen, what for. Kick Off stays where it is, and gives up
+   its yellow while the panel's button has it: one main button a screen. */
 function hzTray(S) {
   const tray = $('hz-tray'), on = !hkKids() && (!!hkPick || !!hkLead), A = on && !hkLead ? hcMan(S.hc, hkPick) : null, n = A ? S.s.xi.indexOf(A.id) + 1 : 0, B = A && n && hkCmp ? hcMan(S.hc, hkCmp) : null;
   tray.hidden = !on; tray.classList.toggle('two', !!B);
-  const lay = HC_LAYERS.includes(S.hc.layer) ? S.hc.layer : 'play', can = !!B && hzCan(S, B) && hzCan(S, A);   // the button last pressed is the yellow one (hc.layer)
-  for (const [id, k] of [['hz-play', 'play'], ['hz-watch', 'watch'], ['hz-sim', 'instant']]) $(id).classList.toggle('primary', lay === k && !can);
+  const can = !!B && hzCan(S, B) && hzCan(S, A);
+  $('hz-kick').classList.toggle('primary', !can);
   if (!on) { tray.innerHTML = ''; return; }
   const x = `<button class="btn hz-x" id="hz-x" aria-label="${T_('Cancel')}">\u00d7</button>`;
   if (hkLead) {
@@ -799,6 +802,7 @@ function hzFitAll(root) {
    in the corner the backs leave, two rows high. Sizes as CSS variables for the cards. */
 function hzLayout() {
   const P = $('hz-pitch'); if (!P || $('s-coach-sheet').hidden || !P.getBoundingClientRect) return;
+  if (hzView === 'formation') { hzTacDraw(); hzFitAll($('s-coach-sheet')); return; }
   const w = P.clientWidth, h = P.clientHeight; if (!w || !h) return;
   const bonds = [...P.querySelectorAll('.hz-bond')], g = 6, pad = h < 220 ? 6 : 8, step = h < 220 ? 3 : 5, gap = bonds.length ? 14 : 9, low = bonds.some(e => e.dataset.k === 'h') ? gap + step : gap;   // a club's partnerships: room for the front row's link and the half-backs' between the rows
   const c = Math.max(60, Math.min(150, Math.floor((w - 2*pad - 2*g)/3))), hh = Math.max(36, Math.min(86, Math.floor((h - 2*pad - gap - low - step)/3)));
@@ -907,6 +911,7 @@ function hzAuto() {
   const hc = hcJob(); if (!hc || hkKids()) return false;
   const snap = hcSheetSnap(hc), was = hcSheet(hc);
   if (!hcAuto()) return false;
+  hzView = 'players'; hzTacNew = null;                 // from Formation too: its answer is on the seven
   const now = hcSheet(hc), shirts = now.xi.map((id, i) => (id !== was.xi[i] ? id : null)).filter(x => x != null);
   const n = shirts.length + (now.c !== was.c && now.xi.includes(was.c) ? 1 : 0) + (now.k !== was.k && now.xi.includes(was.k) ? 1 : 0);
   hkNote = { text:n ? TN_(n, 'Pick For Me: {0} change.', 'Pick For Me: {0} changes.') : T_('Pick For Me: no changes.'), undo:n ? snap : null };
@@ -959,21 +964,33 @@ function hzInfoOpen(el) {
   if (!id) return false;
   return hcManOpen(id, { to:'sheet', pick:hkPick, cmp:hkCmp, note:hkNote && !hkNote.undo ? hkNote : null });   // a swap's Undo would take back what he did there too (Make Captain)
 }
-/* A controller's way about the sheet (navMove, src/input-devices.js): the pitch and its buttons on the left, the panel on the right, its list a
-   row at a time, scrolling as it goes. Down past the last row is Play, Watch or Instant. Null leaves it to the usual rule. */
+/* A controller's way about the sheet (navMove, src/input-devices.js): the pitch and the toggle over it on the left; on the right the panel, its
+   list a row at a time, scrolling as it goes, or the tactics, a row of choices at a time; then the slider and Kick Off under both. Down past
+   the last of either side is Kick Off. Null leaves it to the usual rule. */
 function hzNav(el, dx, dy, cands) {
-  const L = $('hz-blist'), rows = hzCards().filter(r => cands.includes(r)), panel = $('hz-panel'), at = rows.indexOf(el), left = cands.filter(c => !panel.contains(c)), box = L.getBoundingClientRect(), mid = e => { const r = e.getBoundingClientRect(); return r.top + r.height/2; };
+  const L = $('hz-blist'), rows = hzCards().filter(r => cands.includes(r)), at = rows.indexOf(el), box = L.getBoundingClientRect(), mid = e => { const r = e.getBoundingClientRect(); return r.top + r.height/2; };
   const near = (list, y) => list.reduce((a, c) => (!a || Math.abs(mid(c) - y) < Math.abs(mid(a) - y) ? c : a), null), seen = rows.filter(r => mid(r) > box.top && mid(r) < box.bottom);
+  const inside = sel => cands.filter(c => c.closest(sel)), acts = inside('#hz-acts'), left = inside('.hz-left'), tac = inside('#hz-tac'), head = inside('.hz-head'), kick = cands.includes($('hz-kick')) ? $('hz-kick') : null;   // away while two are side by side on a short phone
   const top = ['hz-go', 'hz-x'].map($).find(b => b && cands.includes(b)), names = cands.filter(c => c.classList.contains('hz-who'));
-  if (!panel.contains(el)) {
-    const head = el.closest('.hz-head'), side = left.filter(c => !!c.closest('.hz-head') === !!head);
-    if (dx > 0) return navNearest(side, el, 1, 0) || (head ? el : names[0] || near(seen, mid(el)) || el);
-    return dx || !dy ? navNearest(side, el, dx, dy) || el : navNearest(left, el, 0, dy) || navOver(left, el, dy) || el;
+  if (acts.includes(el)) {                              // the slider and Kick Off
+    if (dx) return navNearest(acts, el, dx, 0) || (dx < 0 && near(left, mid(el))) || el;
+    return dy > 0 ? el : (tac.length ? navOver(tac, el, -1) || tac[tac.length - 1] : seen[seen.length - 1] || rows[rows.length - 1] || top || $('hz-back'));
   }
-  const across = at < 0 && dx ? navNearest(cands.filter(c => panel.contains(c) && !rows.includes(c)), el, dx, 0) : null;
-  if (dx) return dx > 0 ? across || el : across || near(cands.filter(c => c.closest('.hz-left')), mid(el)) || el;
-  if (at >= 0) return rows[at + dy] || (dy > 0 ? navNearest(cands.filter(c => c.closest('.hz-acts')), el, 0, 1) || $('hz-sim') : top || names[0] || $('hz-back'));
-  if (dy > 0) return el.classList.contains('hz-who') && $('hz-go') && cands.includes($('hz-go')) ? $('hz-go') : el.classList.contains('hz-who') && names.length > 1 && top ? top : seen[0] || rows[0] || $('hz-sim');
+  if (tac.includes(el)) {                               // the tactics: along a row, and the choice over or under in the next
+    if (dx) return navNearest(tac.filter(c => c.dataset.tac === el.dataset.tac), el, dx, 0) || (dx < 0 && near(left, mid(el))) || el;
+    return navOver(tac, el, dy) || (dy > 0 ? kick || el : navNearest(head, el, 0, -1) || $('hz-back'));
+  }
+  if (!el.closest('.hz-right')) {
+    const up = head.includes(el), side = up ? head : left;
+    if (dx > 0) return navNearest(side, el, 1, 0) || (up ? el : near(tac, mid(el)) || (el.closest('#hz-view') ? names[0] || seen[0] : names[0] || near(seen, mid(el))) || kick || el);
+    if (dx || !dy) return navNearest(side, el, dx, dy) || el;
+    if (up) return dy < 0 ? el : navNearest([...left, ...tac, ...names, ...seen], el, 0, 1) || navOver([...left, ...tac, ...names, ...seen], el, 1) || left[0] || el;
+    return navNearest(left, el, 0, dy) || navOver(left, el, dy) || (dy > 0 ? kick || el : navNearest(head, el, 0, -1) || navOver(head, el, -1) || $('hz-back'));
+  }
+  const across = at < 0 && dx ? navNearest(inside('#hz-panel').filter(c => !rows.includes(c)), el, dx, 0) : null;
+  if (dx) return dx > 0 ? across || el : across || near(left, mid(el)) || el;
+  if (at >= 0) return rows[at + dy] || (dy > 0 ? kick || el : top || names[0] || $('hz-back'));
+  if (dy > 0) return el.classList.contains('hz-who') && $('hz-go') && cands.includes($('hz-go')) ? $('hz-go') : el.classList.contains('hz-who') && names.length > 1 && top ? top : seen[0] || rows[0] || kick || el;
   return !el.classList.contains('hz-who') && names.length > 1 ? names[el.id === 'hz-x' ? 1 : 0] : $('hz-back');
 }
 /* Y or X on a controller: the player sheet of the one under the ring. True when it opened. */
@@ -1123,8 +1140,6 @@ function hcSimGo() {                                  // Instant (Sim until Stag
   if (card.res) menuSound(card.res > 0 ? 'cheer' : 'groan');   // only the Test the user just simulated, including a tie-break
   return true;
 }
-$('hz-play').addEventListener('click', e => { if (!careerTapEarly(e, hkSheetAt)) hcPlayGo(); });   // a double tap on Pick Team never kicks off or plays the Test
-$('hz-sim').addEventListener('click', e => { if (!careerTapEarly(e, hkSheetAt)) hcSimGo(); });
 
 /* ---------- the result ---------- */
 /* Back from a played Test (exitMatch, by hcBack): its card when it was played through or, quit, finished without you; else the hub. */
@@ -1462,6 +1477,6 @@ $('hkt-back').addEventListener('click', () => hcHubBack());
 
 /* the first controller press lands on the screen's main action */
 Object.assign(DEFAULT_FOCUS, { 's-coach-new':() => $('hk-go'), 's-coach':() => $('hk-play'), 's-coach-squad':() => ($('hq-go').hidden ? $('hq-back') : $('hq-go')),
-  's-coach-sheet':() => ($('hz-tray').hidden ? $({ instant:'hz-sim', watch:'hz-watch' }[(hcJob() || {}).layer] || 'hz-play') : (hkCmp && $('hz-go')) || (hkPick && hzCardOf(hkPick)) || $('hz-x')), 's-coach-result':() => $('hr-go'), 's-coach-end':() => $('hv-go'), 's-coach-close':() => $('hy-go'), 's-coach-player':() => ($('hn-name').hidden ? $('hn-back') : $('hn-go')), 'm-hkey':() => $('hk-keyclose'), 's-coach-table':() => $('hkt-back') });   // the sheet's ring starts on the yellow one, the last pressed of Play, Watch and Instant
+  's-coach-sheet':() => ($('hz-tray').hidden || hzView === 'formation' ? $('hz-kick') : (hkCmp && $('hz-go')) || (hkPick && hzCardOf(hkPick)) || $('hz-x')), 's-coach-result':() => $('hr-go'), 's-coach-end':() => $('hv-go'), 's-coach-close':() => $('hy-go'), 's-coach-player':() => ($('hn-name').hidden ? $('hn-back') : $('hn-go')), 'm-hkey':() => $('hk-keyclose'), 's-coach-table':() => $('hkt-back') });   // the sheet's ring starts on Kick Off, whatever the slider is on
 Object.assign(DEFAULT_FOCUS, { 's-coach-skip':() => $('hf-auto') || $('hf-back'), 's-coach-skipped':() => $('hg-go') });   // Stage 2's screens
 DEFAULT_FOCUS['m-hswap'] = () => ($('hs-list').querySelector ? $('hs-list').querySelector('[data-rel]') : null) || $('hs-cancel');   // the swap's Make Room: the first senior

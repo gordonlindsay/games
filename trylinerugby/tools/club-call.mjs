@@ -497,7 +497,7 @@ const away = { weeks:0, wrong:[], back:0, up:0, notes:0 };
   const clubSame = (now, was, but = []) => { const a = copy(now), b = copy(was); for (const m of a.pool) { delete m.c; delete m.w; delete m.jn; delete m.g; } delete a.hist; delete a.talk.run; delete a.skip.stops.deal; delete a.skip.stops.market;   // Club 5's switch, and Club 4's money and contracts, and Club 6's staff and ground (below), new to such a save: tools/club-money.mjs section 9, tools/club-works.mjs; the club's history: tools/club-history.mjs
     if (canon(a.scn) !== canon([Object.keys(a.mine).length, 0, 0, 0, 0])) return false;   // the scout's games: a save from before the halfway window has none, so it is filled as the scout there (level 1) all season (clubWorksOwn), and is left out below
     for (const k of ['uw', 'offered', 'funds', 'ledger', 'last', 'band', 'part', 'staff', 'ground', 'five', 'scn', ...but]) { delete a[k]; delete b[k]; } return canon(a) === canon(b); };
-  const natSame = (now, was) => { const a = copy(now), b = copy(was); delete a.world; delete a.talk.run;   // results running (the owner, 25 Dec 2026): nothing until the next match
+  const natSame = (now, was) => { const a = copy(now), b = copy(was); delete a.layer; delete b.layer; delete a.world; delete a.talk.run;   // the slider on Watch till it is moved (26 Dec 2026, tools/coach.mjs); results running (the owner, 25 Dec 2026): nothing until the next match
     if (a.report) delete a.report.world; for (const x of [a, b]) for (const m of x.pool) m.fit = 0; return canon(a) === canon(b); };   // moving rivals (Stage 6b) and fitness by starts in a row (the match-day sheet) came after main's save, and are those stages' own to check
   load(F.club); ok(C.job && !H.get() && clubSame(C.job, F.club.club) && C.job.uw === 0 && !C.job.offered && !C.linked(), 'a club alone loads as it was, its Union Watch at 0');
   load(F.nation); ok(!C.job && H.get() && natSame(H.get(), F.nation.coach) && !C.linked() && H.get().report.up.length === 2, 'a nation alone loads as it was, its two promotions still picked');
@@ -807,9 +807,9 @@ await (async () => {
     ok(await tap('#cc-take') === 's-coach-close' && await tap('#hy-go') === 's-club' && await page.locator('.cb-job').count() === 2, at + 'Take Both Jobs, Start Season: the hub of two cards'); await look('hub');
     await page.evaluate(() => { const T = window.__tryline; while (!T.club.nationDue()) T.coach.sim(); T.club.hubOpen(); });
     ok(await tap('#cb-play') === 's-coach-squad' && await tap('#hq-go') === 's-club' && await tap('#cb-play') === 's-coach-sheet', at + 'Pick Squad, Announce Squad, Pick Team: the Test\'s sheet'); await look('sheet');
-    ok(await tap('#hz-sim') === 's-coach-result' && /Club Game: /.test(await page.locator('.hr-week').textContent()), at + 'Instant: the Test, and the week\'s club game on its card'); await look('result');
+    ok(await tap('#hz-sim') === 's-coach-sheet' && await tap('#hz-kick') === 's-coach-result' && /Club Game: /.test(await page.locator('.hr-week').textContent()), at + 'Instant: the Test, and the week\'s club game on its card'); await look('result');
     ok(await tap('#hr-go') === 's-club', at + 'Next: the hub');
-    ok(await tap('#cb-play') === 's-coach-sheet' && await tap('#hz-watch') === 's-coach-watch', at + 'the second Test watched'); await wait(1500);
+    ok(await tap('#cb-play') === 's-coach-sheet' && await tap('#hz-watch') === 's-coach-sheet' && await tap('#hz-kick') === 's-coach-watch', at + 'the second Test watched'); await wait(1500);
     await load();
     ok(await tap('#b-manage') === 's-manage' && await tap('#mg-club') === 's-coach-result' && await page.locator('.hr-left').count() === 1 && await page.locator('.hr-week').count() === 1, at + 'the page closed mid-Watch: opened again, the club\'s way in shows the Test finished without you, its club game with it');
     ok(await tap('#hr-go') === 's-club' && await page.locator('#cb-jnat').count() === 1, at + 'and Next is the hub of both');

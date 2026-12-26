@@ -4,15 +4,18 @@
    model's own stream (hcRng) and the talks' own draws (hcTalkDraw), as Play's.
    - A Test's three ways in: Play, Watch and Instant. Watch is the fixture's own seeded match model (src/coach-model.js) shown as numbered
      dots: with no input it is the Instant match, event for event and result for result (G1, tools/coach-watch.mjs).
-   - Stepping in: up to HCM.levers (2) tactics changes a half through the model's plans (Balanced, Keep It Tight, Play Wide, Kick for
-     Territory), and the half-time talk (Play's own, the same draw), whose mood is the second half's row. No substitutions, ever.
+   - Stepping in: the tactics (the owner, 26 Dec 2026: a shape, a push and a style, HC_TAC in src/coach-model.js), any part changed at any time from
+     the next phase, as often as you like (hcWatchTac), and the half-time talk (Play's own, the same draw), whose mood is the second half's
+     row. No substitutions, ever. A match kicks off with the job's own tactics, and a change made in it is the job's too, so the next one starts
+     with it. Until that day it was the model's four plans (Balanced, Keep It Tight, Play Wide, Kick for Territory), at most HCM.levers (2) changes a half:
+     hcWatchPlan still makes one, and a log that holds them still plays exactly as it did.
    - Penalty calls (the owner, 24 Dec 2026): Decisions, a slider of three stops, says how much plays itself: Full Auto (never asked), Key
      Moments (the default: your penalties near enough to kick at goal with HC_CALL.close points or fewer between the sides, about 25 a season)
      and Every Moment (each one you win, about 40). Asked, the match waits for Posts (in range), Corner or Tap; the assistant's is marked, and
      it is what the match would have done, so calling it every time, or never being asked, is Instant exactly. A call is no tactics change.
      Kids: never asked, no slider. The best calls there are win about 6 more in 100 (tools/coach-calls.mjs).
-   - The lever log: hc.live.w holds the kick-off mood (m0), each change ({ e, h, plan }: from the e-th event shown, in half h) and the
-     half-time talk ({ e, id, out, fit, twice, m1 }) and each penalty called against the assistant ({ e, c }: cl, none where there is none). The whole match is the model's from the log, so leaving, closing the app or Finish
+   - The lever log: hc.live.w holds the kick-off mood (m0) and tactics (tac, none for the default), each change ({ e, h, tac }, the whole of them, or { e, h, plan }:
+     from the e-th event shown, in half h) and the half-time talk ({ e, id, out, fit, twice, m1 }) and each penalty called against the assistant ({ e, c }: cl, none where there is none). The whole match is the model's from the log, so leaving, closing the app or Finish
      Now from any moment is exactly watching on from there (hcWatchResolve, through hcResolveLive and hcLiveLoad).
    - Growth: a start under Watch is counted (sw, x1.05, hcGrowth), never on Kids. Kids: Watch with the talks, no tactics.
    - A club's league game (Club 2) is watched the same way: the job is hcJob()'s, the club's while its screens are up. With both jobs held
@@ -20,7 +23,6 @@
    - What the screen reads (hcWatchView): from the events shown, the score and clock, the battles (Up Front, Halves, Out Wide), tackles
      made of attempted, possession, territory, a momentum that decays (display only) and its line for the half-time and full-time chart.
    ========================================================= */
-const HC_WATCH_PLANS = { standard:K_('Balanced'), direct:K_('Keep It Tight'), wide:K_('Play Wide'), territory:K_('Kick for Territory') };
 const HC_WATCH_UNITS = [{ id:'front', name:K_('Up Front'), n:[1, 2, 3] }, { id:'halves', name:K_('Halves##the scrum-half and fly-half'), n:[4, 5] }, { id:'wide', name:K_('Out Wide'), n:[6, 7] }];
 const HC_CALL = { names:{ posts:K_('Posts##a penalty call'), corner:K_('Corner##a penalty call'), tap:K_('Tap##a penalty call') }, modes:[K_('Full Auto'), K_('Key Moments'), K_('Every Moment')], close:7 };
 const HC_WATCH_STATES = { up:K_('Winning##a battle on the pitch'), even:K_('Even##a battle on the pitch'), down:K_('Losing##a battle on the pitch') };
@@ -34,15 +36,16 @@ function hcWatchStart() {
   hcKids(hc);
   const s = hcSheet(hc);
   if (hc.live) return null;                            // a Test already under way is finished without you, never kicked off again
-  hc.layer = 'watch';
-  hc.live = { kind:f.kind, round:f.round, us:0, them:0, ut:0, tt:0, t:0, s:{ xi:s.xi.slice(), c:s.c, k:s.k }, w:{ m0:hcMoodNow(hc, s), lv:[], ht:null, at:0 } };
+  hcLayerTo(hc, 'watch');
+  hc.live = { kind:f.kind, round:f.round, us:0, them:0, ut:0, tt:0, t:0, s:{ xi:s.xi.slice(), c:s.c, k:s.k }, w:{ m0:hcMoodNow(hc, s), ...(hcTacOn(hcTac(hc)) ? { tac:hcTac(hc) } : null), lv:[], ht:null, at:0 } };
   if (settings.last !== 'coach') settings.last = 'coach';
   save();
   return hcWatchMatch(hc);
 }
-/* The levers as the model takes them: each change for your side (0) from its event, the half-time talk's mood as the second half's row. */
+/* The levers as the model takes them, all for your side (0): the tactics it kicked off with, each change from its event, the half-time talk's mood as
+   the second half's row. */
 function hcWatchLevers(hc, f, s, W) {
-  const out = (W.lv || []).map(x => ({ e:x.e, h:x.h, side:0, plan:x.plan }));
+  const out = [...(W.tac ? [{ e:0, h:1, side:0, tac:W.tac }] : []), ...(W.lv || []).map(x => ({ e:x.e, h:x.h, side:0, ...(x.tac ? { tac:x.tac } : { plan:x.plan }) }))];
   if (W.ht && Number.isFinite(W.ht.m1) && W.ht.m1 !== W.m0) out.push({ e:W.ht.e, side:0, row:hcSideFor(hc, f, s, W.ht.m1) });
   return out;
 }
@@ -52,13 +55,38 @@ function hcWatchMatch(hc = hcJob()) {
   const L = hcWatchLive(hc), f = hc && hcAhead(hc);
   if (!L || !f || f.kind !== L.kind || f.round !== L.round) return null;
   const s = L.s && hcSheetOk(hc, L.s) ? L.s : hcSheet(hc);
-  return modelMatch(hcModelUs(hc, f, s, L.w.m0), hcModelThem(f), { seed:hcSeedFor(hc, f.kind, f.round), knockout:hcKO(f), levers:hcWatchLevers(hc, f, s, L.w), ask:e => { const x = (L.w.cl || []).find(q => q.e === e); return x ? x.c : null; } });
+  const seed = hcSeedFor(hc, f.kind, f.round);
+  return modelMatch(hcModelUs(hc, f, s, L.w.m0), hcModelThem(f), { seed, weak:hcmWeak(seed), knockout:hcKO(f), levers:hcWatchLevers(hc, f, s, L.w), ask:e => { const x = (L.w.cl || []).find(q => q.e === e); return x ? x.c : null; } });
 }
-/* The plan your side plays now, and the changes left in a half. */
-const hcWatchPlanNow = (W, at = Infinity) => { let p = 'standard'; for (const x of (W && W.lv) || []) if (x.e <= at) p = x.plan; return p; };
+/* The tactics in force once at events have been shown (Infinity: the latest), from those the match kicked off with (W: hc.live.w). A plan in the log
+   is the tactics that play as it did (HC_PLAN_TAC). */
+const HC_PLAN_TAC = { standard:{}, direct:{ style:'run' }, wide:{ push:'flanks' }, territory:{ style:'kick' } };
+const hcWatchTacNow = (W, at = Infinity) => { let t = W && W.tac; for (const x of (W && W.lv) || []) if (x.e <= at) t = x.tac || HC_PLAN_TAC[x.plan]; return hcTacClean(t); };
+/* The plan your side plays now, or for tactics the plan nearest them, and the changes of plan left in a half. */
+const hcWatchPlanNow = (W, at = Infinity) => { const x = ((W && W.lv) || []).filter(q => q.e <= at).pop(), t = hcWatchTacNow(W, at); return x && x.plan ? x.plan : t.style === 'kick' ? 'territory' : t.style === 'run' ? 'direct' : t.push === 'flanks' ? 'wide' : 'standard'; };
 const hcWatchHalfOf = (events, at) => { const e = at > 0 ? events[at - 1] : null; return !e ? 1 : e.k === 'half' ? 2 : Math.min(e.h, 2); };   // a change at half time is the second half's
-const hcWatchLeft = (W, h) => Math.max(0, HCM.levers - ((W && W.lv) || []).filter(x => x.h === h).length);
-/* A tactics change, at the at-th event shown: the plan from the next phase. { ok, plan, left } once made; { same } for the plan already
+const hcWatchLeft = (W, h) => Math.max(0, HCM.levers - ((W && W.lv) || []).filter(x => x.plan && x.h === h).length);
+/* The tactics changed in a match being watched (the owner, 26 Dec 2026: at any time, no limit): one part (key: shape, push or style) from the next phase after
+   the at-th event shown, by default the one on the screen (hcWatchShown), so all that was shown stands, and the job's own with it, for the next
+   match. Any number of times: two at one moment are one change, the last. { ok, key, value, tac (all three now), at } once made; { same } with the same for
+   a part already so; null where Watch has none (Kids, after the whistle) or for a part or a choice there is not. */
+const hcWatchShown = W => (typeof hwShown === 'function' && hwShown() ? hkW.at : W.at);
+function hcWatchTac(key, value, at) {
+  const hc = hcJob(), L = hcWatchLive(hc);
+  if (!L || hcKidsOn() || !hcTacIs(key, value)) return null;
+  const W = L.w, m = hcWatchMatch(hc); if (!m) return null;
+  const last = W.lv[W.lv.length - 1], n = m.events.length, was = hcWatchTacNow(W), tac = { ...was, [key]:value };
+  at = clamp(Number.isInteger(at) ? at : hcWatchShown(W), Math.max(last ? last.e : 0, W.at), n);
+  if (at >= n) return null;                            // the final whistle has gone
+  if (was[key] === value) return { same:true, key, value, tac, at };
+  if (last && last.tac && last.e === at) W.lv.pop();
+  if (hcTacDiffer(hcWatchTacNow(W), tac)) W.lv.push({ e:at, h:hcWatchHalfOf(m.events, at), tac });
+  W.at = Math.max(W.at, at);
+  hc.tac = { ...tac };
+  save();
+  return { ok:true, key, value, tac, at };
+}
+/* A change of plan, as Watch made them until 26 Dec 2026, at the at-th event shown: the plan from the next phase. { ok, plan, left } once made; { same } for the plan already
    played (nothing counted); { refused, left:0 } past the half's limit (HCM.levers); null where Watch has none (Kids, after the whistle). */
 function hcWatchPlan(plan, at) {
   const hc = hcJob(), L = hcWatchLive(hc);
@@ -144,22 +172,24 @@ function hcWatchResolve(hc = hcJob(), left = false) {
   return card;
 }
 const hcWatchFinish = () => hcWatchResolve(hcJob(), false);
-/* A saved lever log, or null: the kick-off mood, the changes in order (at most HCM.levers a half), the half-time talk, what was shown. */
+/* A saved lever log, or null: the kick-off mood and tactics, the changes in order (plans at most HCM.levers a half, tactics at most one an event), the
+   half-time talk, what was shown. */
 function hcWatchClean(w) {
   if (!w || typeof w !== 'object' || Array.isArray(w)) return null;
   const lv = [];
-  for (const x of Array.isArray(w.lv) ? w.lv.slice(0, 8) : []) {
-    if (!x || !Number.isInteger(x.e) || x.e < 0 || x.e > 5000 || ![1, 2].includes(x.h) || !HCM_PLANS[x.plan]) continue;
+  for (const x of Array.isArray(w.lv) ? w.lv.slice(0, 400) : []) {
+    const tac = x && hcTacKept(x.tac);
+    if (!x || !Number.isInteger(x.e) || x.e < 0 || x.e > 5000 || ![1, 2].includes(x.h) || !(tac || HCM_PLANS[x.plan])) continue;
     if (lv.length && x.e < lv[lv.length - 1].e) continue;
-    if (lv.filter(y => y.h === x.h).length >= HCM.levers) continue;
-    lv.push({ e:x.e, h:x.h, plan:x.plan });
+    if (!tac && lv.filter(y => y.plan && y.h === x.h).length >= HCM.levers) continue;
+    lv.push({ e:x.e, h:x.h, ...(tac || { plan:x.plan }) });
   }
   const H = w.ht && typeof w.ht === 'object' ? w.ht : null;
   const ht = H && Number.isInteger(H.e) && H.e > 0 && H.e <= 5000 && HC_HALF[H.id] && [-1, 0, 1].includes(H.out) && Number.isFinite(H.m1)
     ? { e:H.e, id:H.id, out:H.out, fit:['right', 'even', 'wrong'].includes(H.fit) ? H.fit : 'even', twice:H.twice === true, m1:clamp(H.m1, -1, 1) } : null;
   const cl = [];
   for (const x of Array.isArray(w.cl) ? w.cl.slice(0, 60) : []) if (x && Number.isInteger(x.e) && x.e > (cl.length ? cl[cl.length - 1].e : 0) && x.e <= 5000 && Object.keys(HC_CALL.names).includes(x.c)) cl.push({ e:x.e, c:x.c });
-  return { ...(cl.length ? { cl } : null), m0:Number.isFinite(w.m0) ? clamp(w.m0, -1, 1) : null, lv, ht, at:Number.isInteger(w.at) ? clamp(w.at, 0, 5000) : 0 };
+  return { ...(cl.length ? { cl } : null), m0:Number.isFinite(w.m0) ? clamp(w.m0, -1, 1) : null, ...hcTacKept(w.tac), lv, ht, at:Number.isInteger(w.at) ? clamp(w.at, 0, 5000) : 0 };
 }
 
 /* ---------- what the screen shows, from the events shown ---------- */
