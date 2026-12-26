@@ -259,7 +259,7 @@ function renderHcSquad() {
   $('hq-go').disabled = pick && hkSel.size !== HC.squad;
   $('s-coach-squad').classList.toggle('hq-view', !pick);
   if (!pick) { hqDraw(hc); return; }                   // the hub's Squad: a card each, and a panel (src/ui-squad.js)
-  $('hq-side').hidden = $('hq-undo').hidden = true;
+  $('hq-side').hidden = $('hq-undo').hidden = true; hqCover();   // nothing left switched off by a panel
   const cols = [];
   for (let s = 1; s <= HC.xi; s++) {
     const men = hc.pool.filter(m => m.pos === s).sort((a, b) => hcOverall(b) - hcOverall(a) || a.id - b.id);
@@ -423,7 +423,7 @@ function hcManBack() {
   if (f.to === 'sheet' && hc.stage === 'tests' && hcAhead(hc)) { hcSheetOpen({ pick:f.pick || null, cmp:f.cmp || null, note:f.note || null }); at('s-coach-sheet'); return; }   // the player picked up there picked up again
   if (f.to === 'result' && hcLast) { hcResultShow(); at('s-coach-result'); return; }
   if (f.to === 'close' && hc.stage === 'close') { hkCloseAt = performance.now(); renderHcClose(); careerShow('s-coach-close'); at('s-coach-close'); return; }
-  if (f.to === 'view' || f.to === 'squad') { hcSquadOpen(f.to === 'squad' ? 'pick' : 'view'); at('s-coach-squad'); if (f.open != null) hqShow(f.open); return; }
+  if (f.to === 'view' || f.to === 'squad') { hcSquadOpen(f.to === 'squad' ? 'pick' : 'view'); if (f.open != null) hqShow(f.open); at('s-coach-squad'); return; }
   hcHome();
 }
 $('hn-go').addEventListener('click', e => { if (!careerTapEarly(e, hkManAt)) hcManSave(); });
@@ -797,7 +797,7 @@ function hzFitAll(root) {
     }
     if (how === 'wrap') { wrap(); continue; }
     shrink();
-    if (el.classList.contains('hz-nm')) {                 // a long name on a narrow card: set closer
+    if (el.classList.contains('hz-nm') || (el.classList.contains('nm') && el.closest('.hq-card'))) {   // a long name on a narrow card: set closer
       for (let k = 1; over() && k <= 4; k++) el.style.letterSpacing = -0.2*k + 'px';
     }
     if (how !== 'drop' || !over()) continue;
@@ -1497,7 +1497,7 @@ function renderHcTable() {
 $('hkt-back').addEventListener('click', () => hcHubBack());
 
 /* the first controller press lands on the screen's main action */
-Object.assign(DEFAULT_FOCUS, { 's-coach-new':() => $('hk-go'), 's-coach':() => $('hk-play'), 's-coach-squad':() => ($('hq-go').hidden ? $('hq-back') : $('hq-go')),
+Object.assign(DEFAULT_FOCUS, { 's-coach-new':() => $('hk-go'), 's-coach':() => $('hk-play'), 's-coach-squad':() => (hqBox ? $('hq-x') : $('hq-go').hidden ? $('hq-back') : $('hq-go')),
   's-coach-sheet':() => ($('hz-tray').hidden || hzView === 'formation' ? $('hz-kick') : (hkCmp && $('hz-go')) || (hkPick && hzCardOf(hkPick)) || $('hz-x')), 's-coach-result':() => $('hr-go'), 's-coach-end':() => $('hv-go'), 's-coach-close':() => $('hy-go'), 's-coach-player':() => ($('hn-name').hidden ? $('hn-back') : $('hn-go')), 'm-hkey':() => $('hk-keyclose'), 's-coach-table':() => $('hkt-back') });   // the sheet's ring starts on Kick Off, whatever the slider is on
 Object.assign(DEFAULT_FOCUS, { 's-coach-skip':() => $('hf-auto') || $('hf-back'), 's-coach-skipped':() => $('hg-go') });   // Stage 2's screens
 DEFAULT_FOCUS['m-hswap'] = () => ($('hs-list').querySelector ? $('hs-list').querySelector('[data-rel]') : null) || $('hs-cancel');   // the swap's Make Room: the first senior

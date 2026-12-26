@@ -1,13 +1,13 @@
 // The scout's report before a match (src/coach-scout.js; the owner, 26 Dec 2026: "Pre match scout report to help decide on tactics"). Headless, seeded,
 // through the game's own calls:
 //   1. when there is one, and what is in it: the five abilities of each side on the cards' scale, the weak side the match has, the stars its shirts have
-//   2. what a club's scout knows at each level, and that a national team has all of it
+//   2. what a club's scout knows at each level, one hired today from the match after this, and that a national team has all of it, as a season outside the books has
 //   3. Use This Plan: sets what the scout knows, leaves the rest as the coach has it, and changes nothing else
 //   4. it draws nothing and changes nothing: the same job after it, and the same match
 //   5. the page: what it says at each level, Use This Plan by its button, Kids without it; and in the browser (TRYLINE_PLAYWRIGHT=1) at five phone sizes, every
 //      level and plan whole with no scroll, by touch, keyboard and controller
 //   6. the advice pays: every plan against the default tactics in the match model, over clubs and nations: in all, for each reason it gives, and what it says it
-//      is worth against what it is
+//      is worth against what it is, plan by plan
 // node tools/coach-scout.mjs       (SEED 7; VERBOSE=1 lists every check; QUICK=1 plays a quarter of the matches; SHOTS=dir keeps pictures)
 import fs from 'node:fs';
 import { langs } from './langs.mjs';
@@ -49,7 +49,11 @@ const nation = (seed, games = 0) => { C.job = null; C.mode = false; H.set(null);
   ok(canon(L.map(r => Object.keys(r.plan).join())) === canon(['push', 'push', 'push,shape', 'push,shape,style', 'push,shape,style']) && canon(L.map(r => 'worth' in r)) === canon([false, false, false, false, true]), 'level 3 adds the shape, level 4 the style, level 5 what the plan is worth');
   const top = (() => { for (let s = 1; s < 80; s++) { C.job = null; H.set(null); const q = C.start({ union:'ENG', county:'SUR', seed:s, id:C.offersAt(0, s)[0] || C.offersAt(C.floorFor({ union:'ENG', county:'SUR' }), s)[0] }); C.mode = true; q.staff.sc = 5; if (H.scout(q).stars.length) return q; } return null; })();
   if (top) { top.staff.sc = 1; const one = H.scout(top).stars.length; top.staff.sc = 2; ok(!one && H.scout(top).stars.length > 0, 'level 2 adds their stars'); } else { const hc = nation(8); ok(H.scout(hc).level === 5, 'no club here has a side with a star to name'); }
+  { // up for the report and back down: nothing is read that was not paid for (the review of 26 Dec 2026)
+    const j = club(9, 2), was = j.staff.sc; j.funds = 1e6; const up = C.staffMove('sc', 1), now = H.scout(j).level; H.sheetOpen(); H.sheetView('scout'); const says = $('hz-scout').innerHTML; H.sheetView('players'); H.sim(); ok(up && j.staff.sc === was + 1 && now === was && /Your new scout’s first report comes after this match/.test(says) && !/A level/.test(says) && H.scout(j).level === was + 1, `a better scout hired today: this match's report is still level ${was}'s, and says so; the next is level ${was + 1}'s`);
+    const k = club(9, 2); k.funds = 1e6; C.staffMove('sc', 1); C.staffMove('sc', -1); ok(k.staff.sc === was && H.scout(k).level === was, 'up and back down again: nothing more read'); C.staffMove('sc', 1); H.sim(); const q = H.scout(k).level; for (let g = 0; g < 6 && k.stage === 'tests' && !C.staffMove('sc', -1); g++) H.sim(); ok(q === was + 1 && k.staff.sc === was && H.scout(k).level === was + 1, 'and one going down a level still gives this match the report he is paid for'); }
   ok(H.scout(nation(8)).level === 5 && Object.keys(H.scout(H.get()).plan).length === 3, 'a national team has all of it');
+  { settings.kids = true; settings.diff = 0; const j = club(6, 2); settings.kids = false; settings.diff = 1; H.sheetOpen(); H.sheetView('scout'); ok(!C.worksOpen() && H.scout(j).level === 5 && !/A level/.test($('hz-scout').innerHTML), 'and so has a season outside the books (begun on Kids): no staff to hire, so nothing kept back and no better scout spoken of'); H.sheetView('players'); }
 }
 
 // 3. Use This Plan
@@ -71,8 +75,9 @@ const nation = (seed, games = 0) => { C.job = null; C.mode = false; H.set(null);
   ok(H.viewNow() === 'scout' && !$('hz-scout').hidden && !$('hz-plan').hidden && $('hz-pitch').hidden && $('hz-tac').hidden && $('hz-form').hidden, 'Scout is the third view, and the only one up');
   const f = H.ahead(j), r = H.scout(j); ok(L.every(h => h.includes(f.teams[f.opp].name.split("'")[0]) && r.us.every(v => h.includes(`>${v}</b>`)) && r.them.every(v => h.includes(`>${v}</b>`))), 'at every level who they are, and the five of each side');
   ok(L.map(h => /Their Stars/.test(h)).join() === 'false,true,true,true,true' && L.map((h, i) => (i < 4 ? h.includes(`A level ${i + 2} scout`) : !/A level/.test(h))).every(Boolean), 'their stars from level 2, and under them what the next level would add, nothing at the top');
-  const say = r => H.scoutWhy({ weak:null, worth:0, why:{ by:'pace' }, ...r }), all = [say({ plan:{ push:'centre' } }), say({ weak:'right', plan:{ push:'left', shape:'attack', style:'pass' } }), say({ plan:{ push:'centre', shape:'attack' }, why:{ by:'stamina' } }), say({ plan:{ push:'centre', shape:'defence' } }), say({ plan:{ push:'centre', shape:'defence' }, why:{ by:'stamina' } }), say({ plan:{ push:'centre', shape:'defence', style:'run' } }), say({ plan:{ push:'centre', shape:'neutral', style:'run' } }), say({ worth:4, plan:{ push:'centre' } })];
+  H.sheetLayer('watch'); const say = r => H.scoutWhy({ weak:null, worth:0, why:{ by:'pace' }, ...r }), all = [say({ plan:{ push:'centre' } }), say({ weak:'right', plan:{ push:'left', shape:'attack', style:'pass' } }), say({ plan:{ push:'centre', shape:'attack' }, why:{ by:'stamina' } }), say({ plan:{ push:'centre', shape:'defence' } }), say({ plan:{ push:'centre', shape:'defence' }, why:{ by:'stamina' } }), say({ plan:{ push:'centre', shape:'defence', style:'run' } }), say({ plan:{ push:'centre', shape:'neutral', style:'run' } }), say({ worth:4, plan:{ push:'centre' } })];
   ok(new Set(all).size === 8 && all[1] === 'Their right side is weak. Push left. You’re quicker, so attack.' && /4 more games in 100/.test(all[7]) && all.every(t => t.length < 130), 'why, in plain words, one way for each plan');
+  { j.staff.sc = 5; H.sheetOpen(); H.sheetLayer('watch'); H.sheetView('scout'); const w = H.scoutWhy(H.scout(j)); H.sheetLayer('play'); const p = H.scoutWhy(H.scout(j)); H.sheetLayer('instant'); const i = H.scoutWhy(H.scout(j)); ok(/in 100/.test(w) && i === w && !/in 100/.test(p) && w.startsWith(p), 'what the plan is worth is said for Watch and Instant, and not for a match you play yourself'); }
   H.tacSet(j, 'push', 'flanks'); H.sheetView('players'); H.sheetView('scout'); const before = $('hz-use').textContent; ok(before === 'Use This Plan' && H.planUse() && /Plan Set/.test($('hz-use').textContent) && H.tac(j).push === H.scout(j).plan.push && H.planUse() === false, 'Use This Plan sets it and says so; pressed again there is nothing to do');
   H.tacSet(j, 'push', 'flanks'); H.sheetView('formation'); H.sheetView('scout'); ok($('hz-use').textContent === 'Use This Plan', 'changed by hand on Formation: it can be used again');
   settings.kids = true; settings.diff = 0; H.sheetOpen(); ok($('hz-view').hidden && H.viewNow() === 'players' && !H.sheetView('scout'), 'Kids: no toggle and no report'); settings.kids = false; settings.diff = 1; H.sheetView('players');
@@ -113,6 +118,11 @@ await (async () => {
     ok(!errors.length, at + 'no page errors' + (errors.length ? ': ' + errors[0] : '')); await ctx.close();
   };
   await Promise.all([[844, 390], [844, 340], [667, 375], [667, 320], [568, 320]].map(one));
+  for (const [w, h] of [[1024, 768], [1440, 900]]) {   // a tablet and a computer: the report no taller than it needs, Use This Plan right under the plan, Kick Off where the other views have it
+    const page = await (await browser.newContext({ viewport:{ width:w, height:h }, serviceWorkers:'block' })).newPage(); await page.goto(base + 'index.html', { waitUntil:'load' }); await page.evaluate(() => document.fonts.ready); await wait(300);
+    const r = await page.evaluate(async () => { const T = window.__tryline, C = T.club, H = T.coach, box = id => { const q = document.getElementById(id).getBoundingClientRect(); return [q.top, q.height].map(Math.round); }; T.profile.get().age = 'adult'; C.Q.n = C.Q.kids = 0; T.debug.goHome(); H.set(null); C.job = null; const j = C.start({ union:'ENG', county:'SUR', seed:5, id:C.offersAt(C.floorFor({ union:'ENG', county:'SUR' }), 5)[0] }); C.mode = true; H.sim(); j.staff.sc = 5; H.sheetOpen(); await new Promise(r => setTimeout(r, 100)); const kick = box('hz-kick'); H.sheetView('scout'); await new Promise(r => setTimeout(r, 100)); const why = document.querySelector('.sc-why').getBoundingClientRect(); return { report:box('hz-scout'), gap:Math.round(box('hz-use')[0] - why.bottom), kick, now:box('hz-kick') }; });
+    ok(r.report[1] <= 331 && r.gap >= 0 && r.gap <= 16 && String(r.kick) === String(r.now), `${w}x${h}: the report no taller than 330px, the button under the plan's reasons, Kick Off where it was (${JSON.stringify(r)})`); await page.context().close();
+  }
   await browser.close(); server.close();
 })();
 
@@ -130,6 +140,9 @@ await (async () => {
   ok(mean(by['push weak']) > 2, `a push at the weak side: ${mean(by['push weak']).toFixed(1)}`);
   for (const k of ['shape quicker', 'shape slower']) if ((by[k] || []).length >= 5) ok(mean(by[k]) > 0.2, `${k}: ${mean(by[k]).toFixed(1)}`);
   ok(Math.abs(mean(all) - mean(said)) < 1, `what a level 5 scout says it is worth is what it is: ${mean(said).toFixed(1)} said, ${mean(all).toFixed(1)} won`);
+  { // and the plan that promised most: defend and run it tight, against a much quicker side, was said to win 5.7 and won 4.4 (the review of 26 Dec 2026)
+    const claim = [], won = []; for (let s = 1; s < 500 && won.length < 24; s++) { const hc = s % 2 ? club(300 + s, s % 5) : nation(300 + s, s % 4); if (hc.stage !== 'tests') continue; if (hc.staff) hc.staff.sc = 5; const r = H.scout(hc); if (r.plan.style !== 'run' || r.plan.shape !== 'defence' || !r.weak) continue; const f = H.ahead(hc), a = H.modelUs(hc, f, H.sheet(hc)), b = H.modelThem(f), seed = 2e6 + s*5000; claim.push(r.worth); won.push(share(a, b, r.plan, r.weak, seed) - share(a, b, null, r.weak, seed)); }
+    console.log(`Scout: defend and run it tight: said ${mean(claim).toFixed(2)}, won ${say(won)}`); ok(won.length === 24 && Math.abs(mean(claim) - mean(won)) < 1, `and of ${won.length} plans to defend and run it tight: ${mean(claim).toFixed(1)} said, ${mean(won).toFixed(1)} won`); }
 }
 C.job = null; H.set(null);
 console.log(`Scout report: ${passed} passed, ${failed} failed`);

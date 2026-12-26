@@ -63,5 +63,15 @@ function squadFaces(root) {
     squadSheet.addEventListener('error', () => { squadSheet = null; }, { once:true });   // not there: the shirts stay, and the next draw asks again
     squadSheet.src = SQUAD_SHEET.src;
   }
-  for (const cv of all) { const art = squadFaceArt(cv.dataset.face); if (!art) return; cv.getContext('2d').drawImage(art, 0, 0); cv.hidden = false; }
+  squadFacesDraw(all);
+}
+/* As many as a frame has room for, the rest in the next: two dozen large ones made at once held the page for half a second on an old phone. Made
+   before, they all come at once. */
+const SQUAD_FACE_MS = 10;
+function squadFacesDraw(all) {
+  for (const t0 = performance.now(); all.length;) {
+    const cv = all.shift(), art = cv.isConnected === false ? null : squadFaceArt(cv.dataset.face);
+    if (art) { cv.getContext('2d').drawImage(art, 0, 0); cv.hidden = false; }
+    if (performance.now() - t0 > SQUAD_FACE_MS && all.length) { requestAnimationFrame(() => squadFacesDraw(all)); return; }
+  }
 }

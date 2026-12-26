@@ -10,13 +10,14 @@
    - Not on Kids, who have no tactics.
    ========================================================= */
 const SC_MORE = { 2:K_('A level 2 scout names their stars.'), 3:K_('A level 3 scout picks your shape too.'), 4:K_('A level 4 scout picks your style too.'), 5:K_('A level 5 scout says what the plan is worth.') };
-/* Why the plan is what it is: the push, then the shape and the style as one, then what it is worth where the scout knows. */
+/* Why the plan is what it is: the push, then the shape and the style as one, then what it is worth where the scout knows, in Watch and Instant: in a
+   match you play yourself that is mostly up to you. */
 function scWhy(r) {
-  const W = r.why, run = r.plan.style === 'run', out = [r.weak ? tacTipSay({ push:r.plan.push }) : T_('Neither side is weak. Push up the middle.')];
+  const W = r.why, run = r.plan.style === 'run', out = [r.weak ? tacTipSay({ push:r.plan.push }) : T_('Neither side is weak, so don’t favour one.')];
   if (r.plan.shape === 'attack') out.push(W.by === 'stamina' ? T_('You’ll last longer, so attack.') : T_('You’re quicker, so attack.'));
   else if (run) out.push(r.plan.shape === 'defence' ? T_('They’re much quicker, so defend and run it tight.') : T_('They’re much quicker, so run it tight.'));
   else if (r.plan.shape === 'defence') out.push(W.by === 'stamina' ? T_('They’ll last longer, so defend.') : T_('They’re quicker, so defend.'));
-  if (r.worth) out.push(TN_(r.worth, 'It wins about {0} more game in 100.', 'It wins about {0} more games in 100.'));
+  if (r.worth && hzLayer() !== 'play') out.push(TN_(r.worth, 'It wins about {0} more game in 100.', 'It wins about {0} more games in 100.'));
   return out.join(' ');
 }
 const scRec = rec => [ordinal(rec.place), T_('Won {0}', rec.W), ...(rec.D ? [T_('Drawn {0}', rec.D)] : []), T_('Lost {0}', rec.L)].join(' · ');
@@ -29,11 +30,11 @@ function hzScoutDraw() {
   $('hz-scout').innerHTML = `<div class="sc-top"><b data-hfit="13">${esc(sideName(them))}</b>${r.rec ? `<span data-hfit="11">${esc(scRec(r.rec))}</span>` : ''}</div>
     <ul class="sc-list"><li class="sc-h"><span></span><span></span><span class="t" data-hfit="10">${T_('Them##the other team')}</span><span class="u" data-hfit="10">${T_('You##your team')}</span></li>${HC_KEYS.map(row).join('')}</ul>
     ${r.level >= HC_SCOUT.level.stars ? `<p class="sc-stars"><span class="lbl">${T_('Their Stars##players with a special skill')}</span>${stars || `<span class="sc-dim">${T_('None to worry about.##players with a special skill')}</span>`}</p>` : ''}
-    ${r.level < 5 ? `<p class="sc-more" data-hfit="11">${T_(SC_MORE[r.level + 1])}</p>` : ''}`;
+    ${r.level < 5 ? `<p class="sc-more" data-hfit="11">${clubLv(hc, 'sc') > r.level ? T_('Your new scout’s first report comes after this match.') : T_(SC_MORE[r.level + 1])}</p>` : ''}`;
   // the pitch as you attack it: their right is on your left
   const weak = r.weak ? r.plan.push : null, zone = s => (weak === s ? `<span class="weak"><i class="sc-up" aria-hidden="true"></i><b data-hfit="11">${T_('Weak##a side of the other team')}</b></span>` : `<span${weak && s !== 'centre' ? ' class="strong"' : ''}><b data-hfit="11">${weak && s !== 'centre' ? T_('Strong##a side of the other team') : T_('Level##neither weak nor strong')}</b></span>`);
   const cell = k => `<span class="sc-cell"><span class="lbl" data-hfit="10">${T_(TAC_ROW[k])}</span>${r.plan[k] ? `<b data-hfit="12">${T_(TAC_WORD[r.plan[k]])}</b>` : `<b class="off" aria-label="${T_('Not known')}">?</b>`}</span>`;
-  const html = `<div class="sc-field" role="img" aria-label="${esc(weak ? tacTipSay({ push:weak }) : T_('Neither side is weak. Push up the middle.'))}">${['left', 'centre', 'right'].map(zone).join('')}</div>
+  const html = `<div class="sc-field" role="img" aria-label="${esc(weak ? tacTipSay({ push:weak }) : T_('Neither side is weak, so don’t favour one.'))}">${['left', 'centre', 'right'].map(zone).join('')}</div>
     <div class="sc-plan" role="group" aria-label="${T_('The Scout’s Plan')}">${['shape', 'push', 'style'].map(cell).join('')}</div><p class="sc-why" data-hfit="wrap" data-hfloor="11">${esc(scWhy(r))}</p>`;
   const P = $('hz-plan'), use = $('hz-use');
   if (P.querySelector) { let box = P.querySelector('.sc-say'); if (!box) { box = document.createElement('div'); box.className = 'sc-say'; P.insertBefore(box, use); } box.innerHTML = html; }   // the button stays where it is, so the ring and the focus do too
