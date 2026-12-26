@@ -14790,7 +14790,7 @@ const PICK_RECENT = 3, PICK_FAV = 12;   // Recent: a side's last three picks; Fa
 // Keep the saved-value readers usable on their own in season migrations.
 const CPU_PLAN_KEYS = ['standard', 'team', 'wide', 'direct', 'territory'];
 const cpuPlan = key => CPU_PLAN_KEYS.includes(key) ? key : 'standard';
-let settings = { half:0, diff:1, international:false, sound:true, commentary:false, weather:'auto', venue:'auto', duels:true, hints:true, twoHints:[true, true], tut:[], coach:true, tips:[], pool:'int', cat:'men', twoDiff:[1, 1], played:0, kids:false, kidsR:0, kidsTop:0, last:null, myClub:null, myClubLegacy:false, myNat:null, drillSeen:[], camPick:false, finished:0, pick:[null, null], recent:[[], []], fav:[], sduel:null, calls:1 };   // calls: Watch's Decisions, 0 Full Auto, 1 Key Moments, 2 Every Moment (src/coach-watch.js); sduel: the last Skills Duel's two names and its length, { names:[a, b], len:3|5 }, or null (src/duel.js); pool: the team screen's list (TEAM_LISTS); cat: Men | Women | Minis (TEAM_CATS); twoDiff: each player's Difficulty in two player; played: one-player matches started, for the gentler start; finished: one-player matches played to full time, for the Your Ball sign under the clock (ui-match.js); kids: the Kids level, a flag on Easy, and kidsR its hidden rating, 0 to 1 (kids.js); last: what the home's Continue picks up where a championship and a career are both under way, the one played last (HOME_LAST, ui-menus.js); myClub and myNat: My Team, a club's key and a nation's code, myClub null for no club (myClubTeam, ui-menus.js); myClubLegacy: a save from before 1.10, whose My Team with no club picked stays Farnham (cleanSettings); drillSeen: the games whose Watch How has played (drill-demo.js); camPick: the camera row has been used (cleanSettings)
+let settings = { half:0, diff:1, international:false, sound:true, commentary:false, weather:'auto', venue:'auto', duels:true, hints:true, twoHints:[true, true], tut:[], coach:true, tips:[], helped:[], pool:'int', cat:'men', twoDiff:[1, 1], played:0, kids:false, kidsR:0, kidsTop:0, last:null, myClub:null, myClubLegacy:false, myNat:null, drillSeen:[], camPick:false, finished:0, pick:[null, null], recent:[[], []], fav:[], sduel:null, calls:1 };   // calls: Watch's Decisions, 0 Full Auto, 1 Key Moments, 2 Every Moment (src/coach-watch.js); sduel: the last Skills Duel's two names and its length, { names:[a, b], len:3|5 }, or null (src/duel.js); pool: the team screen's list (TEAM_LISTS); cat: Men | Women | Minis (TEAM_CATS); twoDiff: each player's Difficulty in two player; played: one-player matches started, for the gentler start; finished: one-player matches played to full time, for the Your Ball sign under the clock (ui-match.js); kids: the Kids level, a flag on Easy, and kidsR its hidden rating, 0 to 1 (kids.js); last: what the home's Continue picks up where a championship and a career are both under way, the one played last (HOME_LAST, ui-menus.js); myClub and myNat: My Team, a club's key and a nation's code, myClub null for no club (myClubTeam, ui-menus.js); myClubLegacy: a save from before 1.10, whose My Team with no club picked stays Farnham (cleanSettings); drillSeen: the games whose Watch How has played (drill-demo.js); camPick: the camera row has been used (cleanSettings)
 // These switches let headless fixtures isolate open play. Never expose them
 // as preferences or copy them into a save, including a drill's snapshot.
 Object.defineProperties(settings, {
@@ -14964,6 +14964,7 @@ function cleanSettings(g) {
   if (Array.isArray(g.tut)) settings.tut = TUT_IDS.filter(id => g.tut.includes(id));   // only moments the game knows, each once, in the game's order
   if (typeof g.coach === 'boolean') settings.coach = g.coach;
   if (Array.isArray(g.tips)) settings.tips = COACH_IDS.filter(id => g.tips.includes(id));   // coach lines already heard, in the game's order, unknown ones dropped
+  if (Array.isArray(g.helped)) settings.helped = [...new Set(g.helped.filter(id => typeof id === 'string' && id.length < 16))].slice(0, 40);   // the pages whose hint has been up (src/page-help.js)
   if ('pool' in g) settings.pool = poolKey(g.pool);   // an old save's index goes to the list it was (POOL_OLD)
   if (TEAM_CATS.some(c => c.id === g.cat)) settings.cat = g.cat;   // a save from before Men | Women | Minis is Men
   if (Array.isArray(g.twoDiff) && g.twoDiff.length === 2 && g.twoDiff.every(v => v === 0 || v === 1 || v === 2)) settings.twoDiff = [g.twoDiff[0], g.twoDiff[1]];
@@ -15107,7 +15108,7 @@ function save() {
 }
 const tutSeen = id => settings.tut.includes(id);           // has this device had the moment's tutorial (or its first time with Hints off)?
 function tutMark(id) { if (!tutSeen(id)) { settings.tut.push(id); save(); } }
-function tutReset() { settings.tut = []; save(); }
+function tutReset() { settings.tut = []; settings.helped = []; save(); }
 const tipSeen = id => settings.tips.includes(id);          // has this device already heard this coach line?
 function coachMark(id) { if (!tipSeen(id)) { settings.tips.push(id); save(); } }
 
@@ -40281,6 +40282,7 @@ function showScreen(id) {
   if (id === 's-teams') fitNames();
   if (id === 's-cup' && typeof cupFit === 'function') cupFit($('s-cup'));   // the cup hub's long names, once it has a size (src/ui-cups.js)
   if (id !== 's-home') { const a = document.activeElement; if (a && typeof a.blur === 'function') a.blur(); }   // a focused menu button must not fire on Enter once it is hidden
+  if (typeof phUp === 'function') phUp(id);              // its hint, the first time (src/page-help.js)
   if (id && typeof tapUp === 'function') tapUp(document.getElementById(id));   // just up, even if it was up already (the setup's next step): the tap that brought it presses nothing on it (src/career-life.js)
 }
 function clearBanner() { clearTimeout(bannerTimer); const el = document.getElementById('banner'); if (el) el.innerHTML = ''; }
@@ -51003,9 +51005,11 @@ function hcKeyHtml() {
     row(`<span class="hk-pot"><i class="on">★</i><i class="on">★</i><i>★</i></span>`, T_('Potential'), T_('How good a young player could become.')),
     hcIsClub(hcJob()) ? row(`<span class="hz-bond b2 key"><span>${T_('Trusted##a partnership')}</span></span>`, T_('Partnerships'), T_('Half-backs, or a front row: Settled after {0} starts together, Trusted after {1}.', CLUBP.at[0], CLUBP.at[1]) + (hkKids() || clubMoneyBand(hcJob()) === 'none' ? '' : ' ' + T_('It lifts the side a little.##a partnership'))) : ''].join('');
 }
-function hcKeyOpen(from) {
+const hcKeyOpen = from => hcKeyCard(T_('Key'), hcKeyHtml(), from);
+/* The card itself: a title and its rows (cls: a page's help, src/page-help.js). */
+function hcKeyCard(title, rows, from, cls = '') {
   hkKeyBack = from || null; hkKeyAt = performance.now();
-  $('hk-keylist').innerHTML = hcKeyHtml();
+  $('hk-keyq').textContent = title; $('hk-keylist').className = 'hk-keylist' + (cls ? ' ' + cls : ''); $('hk-keylist').innerHTML = rows;
   $('m-hkey').hidden = false;
   careerFit($('m-hkey'));
   if (typeof lastDev !== 'undefined' && lastDev === 'pad') setFocus($('hk-keyclose')); else { const c = $('hk-keyclose'); if (c && c.focus) c.focus(); }
@@ -52067,6 +52071,59 @@ Object.assign(DEFAULT_FOCUS, { 's-coach-new':() => $('hk-go'), 's-coach':() => $
   's-coach-sheet':() => ($('hz-tray').hidden || hzView === 'formation' ? $('hz-kick') : (hkCmp && $('hz-go')) || (hkPick && hzCardOf(hkPick)) || $('hz-x')), 's-coach-result':() => $('hr-go'), 's-coach-end':() => $('hv-go'), 's-coach-close':() => $('hy-go'), 's-coach-player':() => ($('hn-name').hidden ? $('hn-back') : $('hn-go')), 'm-hkey':() => $('hk-keyclose'), 's-coach-table':() => $('hkt-back') });   // the sheet's ring starts on Kick Off, whatever the slider is on
 Object.assign(DEFAULT_FOCUS, { 's-coach-skip':() => $('hf-auto') || $('hf-back'), 's-coach-skipped':() => $('hg-go') });   // Stage 2's screens
 DEFAULT_FOCUS['m-hswap'] = () => ($('hs-list').querySelector ? $('hs-list').querySelector('[data-rel]') : null) || $('hs-cancel');   // the swap's Make Room: the first senior
+/* =========================================================
+   How a page works, behind its ? (the owner, 26 Dec 2026, on "You can put this back until the next game. Can change again in 5 games.": "Remove the subtext here. It can pop
+   up as a hint if needed for the overall page otherwise it's clutter. Remove similar elsewhere and have a ? that a user can press if needed. For a first time user it can pop
+   up as a hint").
+
+   A page says what is: numbers, names, news, what a choice does, and on a button that cannot be pressed yet why not, in two or three words (phOff). It never says how it
+   works. That is here, a page at a time (PAGE_HELP), by the id on the ? in the page's head (data-help):
+   - rows: what the ? brings up, on the Key's own card (m-hkey, src/ui-coach.js): a word or two, and a line about it. Three to five of them, and nothing scrolls.
+     on: a row (its third part) or a whole page only where it is true: Juniors' money never runs out, a board that only cheers.
+   - hint: the one thing to know on a first look, a line or two. It comes up under the ? by itself, once a page on this device (settings.helped), a moment after the page
+     does. It asks for nothing: the next press anywhere puts it away and still does what it was for (a press on the hint itself only puts it away), and so do a key, the page
+     going and PH.up seconds. Never with Hints off in Settings (settings.coach, which goes with it), in a skill game, or with a card over the page; it waits for the next visit.
+   Words about something in particular belong on it: the reason on the button, the sum in its row. Nothing here is needed to use a page.
+   ========================================================= */
+const PH = { after:650, up:9, wide:284 };              // ms the page has first; seconds a hint is up; px across, at most
+const PAGE_HELP = {
+  works:{ name:K_('Staff & Ground'), hint:K_('Staff are paid by the season. Facilities are paid for once, then built while you play.'), rows:[
+    [K_('Staff##of a club'), K_('Paid every season. After a change they settle in for {0} games. Until your next game you can still change your mind.'), null, () => [CLUBW.settle]],
+    [K_('Facilities'), K_('Paid for once, then built while you play. Every step adds to the upkeep.')],
+    [K_('Tickets'), K_('Dearer tickets bring in more from fewer people, and the squad likes them less.'), () => clubMoneyBand(clubJob) === 'full'],
+    [K_('Reputation'), K_('Build, and win leagues. The better your name, the less new players ask for.')]] },
+};
+
+/* ---------- the card ---------- */
+const phRows = id => PAGE_HELP[id].rows.filter(r => !r[2] || r[2]()).map(([k, line, , vals]) => `<li><b data-fit="wrap">${T_(k)}</b><span>${T_(line, ...(vals ? vals() : []))}</span></li>`).join('');
+/* The ? pressed: from is the button, which has the focus back at Close. */
+function phOpen(id, from) {
+  phShut(); if (!PAGE_HELP[id]) return false;
+  return hcKeyCard(T_(PAGE_HELP[id].name), phRows(id), from, 'ph-rows');
+}
+document.addEventListener('click', e => { const b = e.target && e.target.closest ? e.target.closest('[data-help]') : null; if (b) phOpen(b.dataset.help, b); });   // the one hold for a page just up is the document's (src/career-life.js), so nothing more is asked of the tap here
+
+/* ---------- the first time ---------- */
+let phWait = 0, phTimer = 0;                           // a page just up, its hint still to come; the one that is up
+/* A page is up (showScreen, src/ui-match.js), or another view of it. */
+function phUp(id) { phShut(); clearTimeout(phWait); phWait = setTimeout(() => phFirst(id), PH.after); }
+function phFirst(id) {
+  const s = $(id), b = s && !s.hidden && s.querySelector ? s.querySelector('[data-help]') : null, p = b && b.dataset ? b.dataset.help : '', H = PAGE_HELP[p];
+  if (!H || !H.hint || (H.on && !H.on()) || !b.getClientRects().length || !settings.coach || practice || settings.helped.includes(p) || [...document.querySelectorAll('.modal')].some(m => !m.hidden)) return;
+  settings.helped.push(p); save();
+  const h = $('ph-hint'), r = b.getBoundingClientRect(), side = Math.max(8, innerWidth - r.right - 6), wide = Math.min(PH.wide, innerWidth - side - 8);
+  h.textContent = T_(H.hint); h.style.width = wide + 'px'; h.style.right = side + 'px'; h.style.top = (r.bottom + 11) + 'px';
+  h.style.setProperty('--at', Math.round(innerWidth - side - r.left - r.width/2 - 7) + 'px');   // its point, under the middle of the ?
+  h.hidden = false; clearTimeout(phTimer); phTimer = setTimeout(phShut, PH.up*1000);
+}
+function phShut() { const h = $('ph-hint'); if (!h || h.hidden) return; clearTimeout(phTimer); h.hidden = true; }
+document.addEventListener('pointerdown', e => { if (!(e.target && e.target.id === 'ph-hint')) phShut(); }, true);   // before the press does what it is for
+$('ph-hint').addEventListener('click', phShut);
+document.addEventListener('keydown', phShut, true);
+if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', phShut);
+
+/* A button that cannot be pressed yet: there all the same, dashed, with what it would do and in a few words why not or when (the owner: a line beside it was clutter). */
+const phOff = (name, why) => `<button class="btn ph-off" disabled><span class="mk-go" data-hfit>${name}</span><span class="hsub" data-hfit="10">${why}</span></button>`;
 /* =========================================================
    The team page's ways in and its tactics (the owner, 26 Dec 2026: "Play, watch, instant should be a smaller slider. It should be watch by
    default. Have player view and an option to view formation via a toggle ... Formation should allow basic tactics ie attack, neutral,
@@ -54472,10 +54529,10 @@ function renderClubWorks() {
   $('wk-eyebrow').textContent = sideName(clubSide(job));
   $('wk-sums').innerHTML = sum(T_('Money'), clubCoin(V.money), V.money < 0 ? 'red' : '') + sum(T_('Staff a Season'), clubCoin(V.pay)) + sum(T_('Capacity'), esc(clubMoneyNum(V.crowd) + ' / ' + clubMoneyNum(V.holds)));
   const news = wkView === 'look' && wkNews.length > 0;
-  $('wk-shut').textContent = news ? T_('Work finished: {0}.', wkNews.map(k => T_(WK_NAMES[k])).join(', ')) : V.why === 'new' ? T_('These can change once your first season here starts.') : on ? '' : T_('These can change at the season’s end.');
+  $('wk-shut').textContent = news ? T_('Work finished: {0}.', wkNews.map(k => T_(WK_NAMES[k])).join(', ')) : '';   // news alone: when a thing can change is on its button (wkSide), and how it all works behind the ? (src/page-help.js)
   const keep = wkPlace();
   $('wk-title').textContent = wkDay ? T_('Match Day') : T_('Staff & Ground');
-  $('wk-shut').hidden = (on && !news) || wkCards();      // the prices and match day's own change all season
+  $('wk-shut').hidden = !news || wkCards();      // the prices and match day's own change all season
   $('wk-bar').innerHTML = `<div class="seg mk-tabs" role="group" aria-label="${wkDay ? T_('Match Day') : T_('Staff & Ground')}">${wkViews().map(([k, l]) => `<button data-view="${k}" aria-pressed="${wkView === k}"><span data-hfit>${T_(l)}</span></button>`).join('')}</div>`;
   const look = wkView === 'look', tix = wkCards(); $('wk-look').hidden = !look; $('wk-tix').hidden = !tix; $('wk-main').hidden = look || tix; if (!look) $('wk-look').innerHTML = '';
   if (tix) { $('wk-tix').classList.remove('ev-ideas'); (wkView === 'tix' ? wkTickets : wkView === 'ideas' ? evIdeas : evFunds)(job); wkTaps(); wkFit(); wkPut(keep); return; }
@@ -54502,15 +54559,15 @@ function wkTaps() {
 function wkSide(V, x) {
   const job = clubJob, staff = wkView === 'staff', max = staff ? CLUB_TOP : x.max, top = x.level >= max, now = wkDoes(job, x.id, x.level), next = top ? null : wkDoes(job, x.id, x.level + 1), on = !V.why;
   const head = `<div class="wk-line wk-head"><b data-fit="wrap">${T_(WK_NAMES[x.id])}</b><span data-hfit>${T_('Level {0}', x.level)}</span>${next ? `<span class="up" data-hfit>${T_('Level {0}', x.level + 1)}</span>` : ''}</div>`;
+  if (x.id === 'cap') { now.push([T_('Upkeep a Season'), clubMoneyNum(V.upkeep)]); if (next) next.push([T_('Upkeep a Season'), clubMoneyNum(V.upkeep + (x.site ? 0 : Math.round(CLUBW.keep*x.price)))]); }   // what all of it costs to keep, and with this step built (one being built is paid for, so it is in it already)
   const does = now.map(([k, v], i) => `<div class="wk-line"><span data-fit="wrap">${esc(k)}</span><b data-fit="wrap">${esc(v)}</b>${next ? `<b class="${next[i][1] === v ? '' : 'up'}" data-fit="wrap">${esc(next[i][1])}</b>` : ''}</div>`).join('');
   const why = staff ? (x.up === 'end' && x.down === 'settle' ? 'settle' : x.up) : x.why, risk = on && !why && clubWorksRed(job, x.id), season = job.stage !== 'close';
-  const back = why === 'settle' && x.level !== x.was && !x.down ? (season ? T_('You can put this back until the next game.') : T_('You can change this until the season starts.')) + ' ' : '';   // just moved: Down beside it still works, so say so first (25 Dec 2026: "Can change again in 5 games" stood beside a button that worked)
-  const say = !on ? '' : why === 'settle' ? back + (x.late ? T_('Can change again when the season ends.') : TN_(x.wait, 'Can change again in {0} game.', 'Can change again in {0} games.')) : why === 'busy' ? wkReady(x.site, x.late) : why === 'end' ? T_('Nothing more to add.') : wkWhySay(why);
+  const say = why === 'new' ? T_('From Your First Game') : !on ? T_('At the Season’s End') : why === 'settle' ? (x.late ? T_('Next Season') : TN_(x.wait, 'In {0} Game##when it can change again', 'In {0} Games##when it can change again')) : why === 'busy' ? wkReady(x.site, x.late) : wkWhySay(why);   // why not, or when, on the button itself (the owner, 26 Dec 2026: two lines about it beside the buttons were clutter)
   const under = staff ? `<span>+${clubCoinIn(q => T_('{0} a Season', q), x.more)}</span>` : wkArmed ? `<span>${clubCoinIn(q => T_('Money After: {0}', q), V.money - x.price)}</span>` : `<span>${clubCoin(x.price)}</span>${season && !risk ? ` <span>${esc(wkReady(CLUBW.build[x.id], x.late))}</span>` : ''}`;
-  const go = on && !why ? `<button class="btn primary${wkArmed ? ' armed' : ''}" id="wk-go"><span class="mk-go" data-hfit>${staff ? T_('Up to Level {0}', x.level + 1) : wkArmed ? T_('Tap Again to Build') : T_('Build##a step of the ground')}</span><span class="hsub">${under}${risk ? `<b class="mk-risk">${esc(T_('Season Likely to End in the Red'))}</b>` : ''}</span></button>` : say ? `<p class="mk-off${why === 'settle' || why === 'busy' ? ' calm' : ''}">${esc(say)}</p>` : '';   // calm: a wait, nothing wrong
+  const go = on && !why ? `<button class="btn primary${wkArmed ? ' armed' : ''}" id="wk-go"><span class="mk-go" data-hfit>${staff ? T_('Up to Level {0}', x.level + 1) : wkArmed ? T_('Tap Again to Build') : T_('Build##a step of the ground')}</span><span class="hsub">${under}${risk ? `<b class="mk-risk">${esc(T_('Season Likely to End in the Red'))}</b>` : ''}</span></button>` : top && why !== 'settle' ? (staff && !x.down ? '' : phOff(T_('Level {0}', x.level), T_('The Top Level'))) : phOff(!staff ? (x.site ? T_('Building##under way') : T_('Build##a step of the ground')) : top ? T_('Down to {0}##a level', x.level - 1) : T_('Up to Level {0}', x.level + 1), esc(say));
   const down = on && staff && !x.down ? `<button class="btn" id="wk-down"><span class="mk-go" data-hfit>${T_('Down to {0}##a level', x.level - 1)}</span><span class="hsub"><span>\u2212${clubCoin(x.less)}</span></span></button>` : '';
   const pics = staff ? '' : `<div class="wk-two">${clubGroundArt(wkArt(job), x.id, true)}${next ? `<i class="wk-to" aria-hidden="true">▸</i>${clubGroundArt(wkArt(job, x.id), x.id, true)}` : ''}</div>`;   // now, and with this built
-  $('wk-side').innerHTML = `${head}${does}${pics}${x.id !== 'cap' ? '' : `<p class="mk-left" data-fit="wrap">${clubCoinIn(q => T_('Upkeep: {0} a season, and more as you build.', q), V.upkeep)}</p>`}<div class="mk-btns">${go}${down}</div>`;
+  $('wk-side').innerHTML = `${head}${does}${pics}<div class="mk-btns">${go}${down}</div>`;
   photosDraw($('wk-side'));
   const b = $('wk-side').querySelector ? $('wk-side').querySelector('#wk-go') : null, d = $('wk-side').querySelector ? $('wk-side').querySelector('#wk-down') : null;
   if (b) b.addEventListener('click', e => { if (!careerTapEarly(e, wkAt) && !(wkArmed && careerTapEarly(e, wkArmAt))) (staff ? wkUp : wkBuild)(); });

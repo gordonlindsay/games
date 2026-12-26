@@ -4720,3 +4720,17 @@ marker.tc-run path{fill:var(--chalk)}
 .hq-whose{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 #s-club .cb-tiles .hk-stat{padding:6px 14px}   /* Minis' record in line with the tiles over it (the hub's own rule for the boxes was closer to the edge) */
 .cb-wanted .cb-sub{color:var(--flood)}   /* a full ground, with a step of it left to build */
+
+/* ===== How a page works, behind its ? (the owner, 26 Dec 2026: "it's clutter ... have a ? that a user can press if needed"; src/page-help.js) =====
+   The Key's own card with a page's rules, a word or two and a line about it; the first time, one hint under the ?; and a button that cannot be pressed yet, dashed, with why
+   not on it. */
+.hk-keylist.ph-rows{grid-template-columns:minmax(0,1fr);gap:9px}
+.hk-keylist.ph-rows li{grid-template-columns:132px minmax(0,1fr);align-items:baseline;gap:12px;color:var(--chalk);font:400 14px/1.35 var(--body)}
+.ph-rows b{color:var(--flood);font:900 17px/1.1 var(--display);text-transform:uppercase}
+.ph-hint{position:fixed;z-index:19;padding:11px 14px 12px;border:1.5px solid var(--flood);border-radius:10px;background:var(--panel-hi);box-shadow:0 10px 30px rgba(0,0,0,.5);color:var(--chalk);font:700 14px/1.35 var(--body);cursor:default;animation:ph-in .22s ease-out}
+.ph-hint[hidden]{display:none}
+.ph-hint::before{content:"";position:absolute;top:-8px;right:var(--at,14px);width:13px;height:13px;border:1.5px solid var(--flood);border-right:0;border-bottom:0;background:inherit;transform:rotate(45deg)}
+@keyframes ph-in{from{opacity:0;transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){ .ph-hint{animation:none} }
+.btn.ph-off,.btn.ph-off:disabled{opacity:1;border-style:dashed;background:none;color:var(--chalk-dim);cursor:default}
+@media (max-width:740px){ .hk-keylist.ph-rows li{grid-template-columns:104px minmax(0,1fr);gap:10px;font-size:13px}.ph-rows b{font-size:15px}.hk-keylist.ph-rows{gap:7px} }
