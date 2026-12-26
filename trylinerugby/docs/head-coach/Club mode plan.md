@@ -746,6 +746,26 @@ Each item below is one pull request. I merge each one only after its checks are 
 - Watch: a battle's bar matches its word from the first minute.
 - Both jobs: Continue after a Championship names the club game it brings, and a coach sacked by the club sees Find a New Club on the nation's page. Market's Back goes to Money when it was opened there.
 
+### Character and mood (26 Dec 2026)
+- Clubs only. Everyone has one of four characters for as long as they are there, always shown on their sheet: Ambitious, Loyal, Hot-Headed, Professional.
+- Their mood is a word: Happy, Fine, Unhappy, Wants Out. It moves once a game. A start lifts it. Being left out for a second game running lowers it, but only for a player with a claim to the shirt: every game for one better than whoever has it, every other for one as good or close.
+
+  | Character | What is different |
+  |---|---|
+  | Ambitious | Has a claim from further off, and minds a losing run (three or more) |
+  | Loyal | Has a claim only when at least as good, and never Wants Out for being left out |
+  | Hot-Headed | Down and up faster |
+  | Professional | Form never drops for it |
+
+- Unhappy costs a step of form once, and 15% more is asked for a new contract. Wants Out signs none, in the season or the summer, and the assistant cannot renew them either. A new contract is a fresh start, and a summer halves what is left.
+- Kept out by someone as good, a player who has grown into your best seven by the summer will sign after all. Kept out by a worse one, they will not.
+- The news after a game says when someone becomes unhappy or wants to leave. The squad's list marks only those two.
+- Happy starters and unhappy players move the team's mood a little, inside the mood's own limit.
+- A knock, a game off or a call-up is never being left out.
+- Left wholly to the assistant: one or two are unhappy by Round 10, nobody Wants Out in the first ten games, and about one contract is refused every two seasons, never by one of the best seven.
+- Kids and Minis: none of it. Juniors: no lower than Unhappy, so nobody there refuses.
+- Save: `md` and `lo` on each player, neither there at 0. A club from before this starts with everyone Fine.
+
 ### Tactics (26 Dec 2026)
 - A shape, a push and a style, for a club and a nation, in place of Watch's four plans. Kept on the job from match to match. Instant and Skip Ahead play with them from kick-off. In a match being watched any of them changes at any time from the next phase, with no limit, and the next match starts with what this one ended on. A match you Play has none yet. Never on Kids.
 
