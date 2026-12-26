@@ -52214,7 +52214,7 @@ function renderClubInfo() {
   // Club 3: the nation you coach as well, or Union Watch and its rule
   const nat = headCoach && hcNation(headCoach) ? sideName(catSide(hcNation(headCoach), hcCat(headCoach))) : '';
   const uw = nat ? `<li><span data-fit>${T_('Nation')}</span><b data-fit>${esc(nat)}</b></li>` : `<li><span data-fit>${T_('Union Watch')}</span><b data-fit>${clamp(job.uw | 0, 0, CLUB_UW.max)}/${CLUB_UW.max}</b></li>`;
-  const uwRule = nat ? '' : `<p class="ci-rule" data-fit="wrap">${esc(T_('Promotion, titles and targets met fill Union Watch. At 100 a national team asks for you.'))}</p>`;
+  const uwRule = nat ? '' : `<p class="ci-rule" data-fit="wrap">${esc(T_('Promotion, titles and targets met fill it. At 100 a national team asks you to coach it.'))}</p>`;
   const rule = kids ? T_('On Minis the board only cheers.') : own ? T_('Your own club: the board never sacks you.') : warn ? T_('A warning stands: miss badly again and you are out.') : clubMoneyBand(job) === 'full' ? T_('Miss a target badly, or end a season in the red, twice and you are out.') : T_('Miss the target badly twice and you are out.');
   const board = `<div class="hy-list"><p class="lbl">${T_('Board')}</p><ul class="ci-rows">
       <li><span data-fit>${T_('Target')}</span><b data-fit>${esc(clubTargetText(b.target) || '–')}</b></li>
