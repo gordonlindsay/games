@@ -156,10 +156,10 @@ function clubManSkills(job, code, key, slot, off, row = clubKeyRow(job, key), ce
   const P = clubManOf(job, code), age = clubManAge(P, job.year), by = P.q + off - (slot & 1 ? HC.gap[1]*98/4 : 0) - Math.max(0, CLUBX.young[1] - age)*CLUBX.young[0] - Math.max(0, age - HC.old)*CLUBX.fade;
   return HC_KEYS.map((k, i) => clamp(Math.round(hcPts(row[i] + HC_PROFILE[P.pos][i]) + by + P.jit[i]), 1, Math.min(99, Math.round(hcPts(Math.min(5, ceil[i] + HC_PROFILE[P.pos][i]))))));
 }
-let clubListed = { sig:'', by:new Map(), rows:new Map(), ceil:null };   // this season's (or summer's) listings, kept while nothing that prices them has moved
+let clubListed = { of:[], by:new Map(), rows:new Map(), ceil:null };   // this season's (or summer's) listings, kept while nothing that prices them has moved
 function clubListedNow(job) {
-  const sig = [job.seed >>> 0, job.id, job.year, job.stage === 'close', job.cat, clubListRep(job), JSON.stringify(job.drift), job.made ? job.made.id + HC_KEYS.map(k => job.made.row[k]) : '', job.chain.map(c => c.ids.join('')).join()].join('/');
-  if (clubListed.sig !== sig) clubListed = { sig, by:new Map(), rows:new Map(), ceil:clubCeiling(job) };
+  const of = [job.seed, job.id, job.year, job.stage === 'close', job.cat, clubListRep(job), job.drift, job.made, job.chain];   // the clubs' strength and the leagues are new objects whenever they change
+  if (of.some((v, i) => v !== clubListed.of[i])) clubListed = { of, by:new Map(), rows:new Map(), ceil:clubCeiling(job) };
   return clubListed;
 }
 /* { id (his code), kind ('club' or 'abroad'), club (its code, or null), land (his country's code, or null), m (the player; id 0 till signed), ovr, ini, years, wage, fee,

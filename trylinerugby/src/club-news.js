@@ -15,7 +15,7 @@
    The save, in job.others: rv the rival (once a season has been played), vs [won, drawn, lost, how many running: wins over 0, defeats under], last { top, up, down } of the league you
    were in, seen: how far the news has been read (the year times a hundred, and which of its times).
    ========================================================= */
-const CLUBN = { derby:1.15, lift:0.12, dip:0.15, last:5, each:3, keep:30, runs:[4, 6, 8, 10, 12, 15, 20], from:4, big:25 };   // from: the rounds played before a table says anything; big: a heavy defeat, in points
+const CLUBN = { stop:true, derby:1.15, lift:0.12, dip:0.15, last:5, each:3, keep:30, runs:[4, 6, 8, 10, 12, 15, 20], from:4, big:25 };   // stop: Skip Ahead stops before a big game (the tools of its other stops switch it off); from: the rounds played before a table says anything; big: a heavy defeat, in points
 const CLUB_NEWS_KIND = { derby:K_('Derby##a kind of news'), transfer:K_('Transfer##a kind of news'), result:K_('Result##a kind of news'), bid:K_('Bid##a kind of news'), rival:K_('Rival##a kind of news'), table:K_('Table##a kind of news'), list:K_('Shortlist##a kind of news') };
 const CLUB_SAID = {
   sign:K_('{0} sign {1} from {2} for {3}##a transfer: a club, a player, a club or country, a fee'), record:K_('{0} sign {1} from {2} for {3}, a league record##a transfer'), nofee:K_('{0} sign {1} from {2} for no fee##a transfer'),
@@ -110,7 +110,7 @@ function clubBigGame(job, f = clubAhead(job)) {
 }
 /* Which of the season's games Skip Ahead has said is a big one (job.skip.big): said once, so it goes on from there. */
 const clubBigKey = (job, f) => job.year*100 + f.round;
-function clubBigCalls(job) { const f = clubAhead(job); return f && !(job.skip && job.skip.big === clubBigKey(job, f)) ? clubBigGame(job, f) : null; }
+function clubBigCalls(job) { const f = CLUBN.stop ? clubAhead(job) : null; return f && !(job.skip && job.skip.big === clubBigKey(job, f)) ? clubBigGame(job, f) : null; }
 function clubBigTold(job) { const f = clubAhead(job); if (f) job.skip = { ...clubSkipClean(job.skip), big:clubBigKey(job, f) }; }
 
 /* ---------- the news ---------- */

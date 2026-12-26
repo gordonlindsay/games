@@ -75,7 +75,7 @@ const side = () => text('dl-side'), rows = () => $('dl-list').innerHTML.split('<
   C.dealsOpen(); C.dealsPick(k.pool[0].id); ok(new RegExp(`class="btn ph-off" disabled[\\s\\S]*Release[\\s\\S]*>Squad of ${M.min} at Least<`).test($('dl-side').innerHTML) && !/id="dl-rel"/.test($('dl-side').innerHTML), `at ${M.min} players a Release that cannot be pressed, with why on it`);
   // into the red: what it shuts and what it saves, said before the yes
   const c = summer(33); C.dealsOpen(); C.dealsTab('all'); const dear = c.pool.filter(q => q.c > 0).sort((a, b) => C.releaseCost(c, b) - C.releaseCost(c, a)).find(q => C.releaseSaves(c, q) > C.releaseCost(c, q)); c.funds = 50; C.dealsPick(dear.id); C.dealsAsk();
-  ok(/Shuts the Transfer Window/.test(side()) && side().includes(`Wages Saved ${C.moneyNum(C.releaseSaves(c, dear))}`), 'one that would put the club in the red says what it saves and that it shuts the market');
+  ok(/Shuts the (Transfer )?Window/.test(side()) && side().includes(`Wages Saved ${C.moneyNum(C.releaseSaves(c, dear))}`), 'one that would put the club in the red says what it saves and that it shuts the market');
 }
 
 // 3. a year or two more
@@ -126,6 +126,7 @@ const side = () => text('dl-side'), rows = () => $('dl-list').innerHTML.split('<
 {
   const answers = [1, 0, 1, 1, 0, 0, 1, 0], strip = j => { const q = copy(j); delete q.skip; delete q.layer; return canon(q); };   // layer: the team sheet's button last pressed, which a skip leaves alone
   const go = () => { C.skipGo('auto'); T.seasonRun.all(); }, tap = i => { C.askTap(i); T.seasonRun.all(); };   // every result of the run at once, to where it stops (src/ui-coach-run.js)
+  C.N.stop = false;                                    // its stop before a big game is tools/club-world-live.mjs's
   let dil = 0, bad = [], late = 0;
   for (let seed = 71; seed < 77; seed++) {
     // a game at a time, the dilemmas answered as they come

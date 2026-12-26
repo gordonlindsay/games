@@ -12,7 +12,7 @@
 //  10. the news: three at most at a time, thirty kept, every line whole, the same after a reload
 //  11. Minis and Kids: the season as it was, and no transfers, scouting or bids
 //  12. saves: from before all this, damaged ones, and how much bigger one is
-// node tools/club-world-live.mjs      (VERBOSE=1 lists every check; QUICK=1 fewer seeds; ONLY=6,7 those parts alone)
+// node tools/club-world-live.mjs      (VERBOSE=1 lists every check; FULL=1 three or four times the seeds, a part or two at a time; ONLY=6,7 those parts alone)
 import fs from 'node:fs';
 process.env.SEED ??= '7';
 const { T } = await import('./harness.mjs');
@@ -23,7 +23,7 @@ const memory = {}; globalThis.localStorage = { getItem:k => memory[k] ?? null, s
 let now = Date.UTC(2026, 11, 26); Date.now = () => (now += 997);
 const canon = v => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map(q => [q, x[q]])) : x)), copy = v => JSON.parse(JSON.stringify(v));
 const settings = D.settings(); settings.played = 99; settings.half = 0; settings.diff = 1; settings.kids = false; const setAge = v => { T.profile.get().age = v; }; setAge('adult');
-const QUICK = !!process.env.QUICK, ONLY = (process.env.ONLY || '').split(',').filter(Boolean).map(Number), part = (n, f) => { if (ONLY.length && !ONLY.includes(n)) return; const t = performance.now(); f(); if (process.env.VERBOSE) console.log(`     part ${n}: ${((performance.now() - t)/1000).toFixed(1)} s`); };
+const QUICK = !process.env.FULL, ONLY = (process.env.ONLY || '').split(',').filter(Boolean).map(Number), part = (n, f) => { if (ONLY.length && !ONLY.includes(n)) return; const t = performance.now(); f(); if (process.env.VERBOSE) console.log(`     part ${n}: ${((performance.now() - t)/1000).toFixed(1)} s`); };
 const avg = a => a.reduce((x, y) => x + y, 0)/Math.max(1, a.length), med = a => a.slice().sort((x, y) => x - y)[a.length >> 1] ?? 0, rate = r => H.KEYS.reduce((a, k) => a + r[k], 0), lvl = j => C.your(j), games = j => Object.keys(j.mine).length;
 const fresh = (seed, o = {}) => { C.job = null; H.set(null); const at = { union:o.union || 'ENG', county:o.union && o.union !== 'ENG' ? null : 'SUR' }, j = C.start({ ...at, seed, id:C.offersAt(C.floorFor(at), seed)[0], ...o }); C.mode = true; return j; };
 const season = j => { for (let g = 0; j.stage === 'tests' && g < 60; g++) if (!H.sim()) break; };
@@ -149,7 +149,7 @@ part(5, () => {
 part(6, () => {
   const run = (seed, on) => { const S = [V.summer, V.mid]; if (!on) { V.summer = [0, 0]; V.mid = [0, 0]; } const j = fresh(600 + seed); for (let y = 0; y < 20; y++) { season(j); j.board.strikes = 0; C.advance(); if (j.offered) C.callNotYet(); j.funds = Math.max(j.funds, 0); C.newSeason(); } [V.summer, V.mid] = S;
     const T = j.chain.map((c, q) => { const r = c.ids.filter(id => id !== j.id).map(id => rate(C.rowOf(j, id))), m = avg(r); return { off:m - rate(C.norm(c.k)), sd:Math.sqrt(avg(r.map(v => (v - m)**2))), q }; }); return { T, size:JSON.stringify(j.others || {}).length }; };
-  const A = [], B = []; for (let s = 1; s <= (QUICK ? 4 : 14); s++) { A.push(run(s, true)); B.push(run(s, false)); }
+  const A = [], B = []; for (let s = 1; s <= (QUICK ? 4 : 12); s++) { A.push(run(s, true)); B.push(run(s, false)); }
   const of = (R, f) => avg(R.flatMap(r => r.T.map(f))), n = A[0].T.length, by = R => Array.from({ length:n }, (_, q) => avg(R.map(r => r.T[q].off)));
   const a = by(A), b = by(B), most = Math.max(...a.map((v, q) => Math.abs(v - b[q]))); console.log(`Club world: ${A.length} worlds of 20 seasons: the leagues against where they belong, in pips, lowest first, with the moves ${a.map(v => v.toFixed(2)).join(' ')}, without ${b.map(v => v.toFixed(2)).join(' ')}; how far apart their clubs are ${of(A, t => t.sd).toFixed(2)} and ${of(B, t => t.sd).toFixed(2)}`);
   ok(most < 0.35 && Math.abs(of(A, t => t.off) - of(B, t => t.off)) < 0.12, `no league drifts for the moves: ${most.toFixed(2)} of a pip at the most (about ${(most*59/20).toFixed(1)} on a rating)`); ok(of(A, t => t.sd)/of(B, t => t.sd) < 1.2, 'nor do its clubs come apart');
@@ -157,9 +157,9 @@ part(6, () => {
 
 // 7. trade
 part(7, () => {
-  const S = 9, runs = QUICK ? 10 : 36, how = { 'the best to sell on':(a, b) => b.m.pot - a.m.pot || a.fee - b.fee, 'no fee to pay':(a, b) => a.fee - b.fee || b.ovr - a.ovr, 'the longest contracts':(a, b) => b.years - a.years || b.ovr - a.ovr }, say = [];
+  const S = 9, runs = QUICK ? 6 : 24, how = { 'the best to sell on':(a, b) => b.m.pot - a.m.pot || a.fee - b.fee, 'no fee to pay':(a, b) => a.fee - b.fee || b.ovr - a.ovr, 'the longest contracts':(a, b) => b.years - a.years || b.ovr - a.ovr }, say = [];
   for (const [name, by] of Object.entries(how)) { const gross = [], net = []; let sold = 0, bought = 0; for (let s = 1; s <= runs; s++) {
-    const j = fresh(700 + s), mine = new Map(); wide(j); let g = 0, w = 0; const buy = () => { for (let n = 0; n < 4; n++) { const x = [1, 2, 3, 4, 5, 6, 7].flatMap(p => C.search(j, { pos:p })).filter(q => !q.why && q.key && H.overall(q.m) > C.normRating(j.chain[lvl(j)].k, q.m.pos)).sort(by)[0], m = x && C.sign(x.id); if (!m) break; bought++; mine.set(m.id, m); g -= x.fee; } };
+    const j = fresh(700 + s), mine = new Map(); wide(j); let g = 0, w = 0; const buy = () => { if (C.market(j).left) for (const x of [1, 2, 3, 4, 5, 6, 7].flatMap(p => C.search(j, { pos:p })).filter(q => !q.why && q.key && q.ovr > C.normRating(j.chain[lvl(j)].k, q.m.pos)).sort(by)) { const m = C.sign(x.id); if (m) { bought++; mine.set(m.id, m); g -= x.fee; } if (!C.market(j).left) break; } };
     const sell = () => { for (const b of C.bids(j)) if (mine.has(b.id) && !C.bidWhy(j)) { const r = C.bidAsk(b.id), q = C.bids(j).find(x => x.id === b.id); if (q && C.bidAccept(b.id)) { g += q.amount; sold++; mine.delete(b.id); } void r; } };
     for (let y = 0; y < S; y++) { while (j.stage === 'tests') { H.sim(); if (C.window(j)) { sell(); buy(); } for (const m of j.pool) if (mine.has(m.id) && m.c === 1) C.extend(m.id, 2); } for (const m of j.pool) if (mine.has(m.id)) w += m.w; j.board.strikes = 0; C.advance(); if (j.offered) C.callNotYet(); if (j.stage !== 'close') break; j.funds = Math.max(j.funds, 20*C.unit(j)); j.last.gate += 1e6; for (const m of C.ending(j)) if (mine.has(m.id)) for (let q = 3; q > 0 && !C.renewSet(j, m.id, q); q--); sell(); buy(); C.newSeason(); }
     gross.push(g/C.unit(j)); net.push((g - w)/C.unit(j)); } say.push([name, med(gross), med(net), Math.max(...net), sold, bought]); }

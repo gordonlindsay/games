@@ -122,7 +122,7 @@ const clubBidMost = (job, m) => (m.sf == null || job.year - (m.jn || 1) >= CLUBV
 function clubBidsDraw(job) {
   if (!clubHasMoney(job)) return [];
   const mid = job.stage !== 'close', salt = clubSalt(job), did = clubMarketDid(job), i = clubLevel(job), h = (job.history || [])[(job.history || []).length - 1], place = mid ? clubPlaceNow(job, i) : h ? h.place : 0, size = mid ? job.chain[i].ids.length : h ? h.n : 0;
-  const well = !size ? 0 : !mid && h.move > 0 ? 1 : 1 - 2*(place - 1)/Math.max(1, size - 1), u = driftRng(clubSeedFor(job.seed, job.year, 74 + salt, 0, 0))() + CLUBV.bids.well*well, n = (mid ? CLUBV.bids.mid : CLUBV.bids.close).filter(v => u >= v).length + (mid ? 0 : 1);
+  const well = !size ? 0 : !mid && h.move > 0 ? 1 : 1 - 2*(place - 1)/Math.max(1, size - 1), u = driftRng(clubSeedFor(job.seed, job.year, 74 + salt, clubIdHash(job.id), 0))() + CLUBV.bids.well*well, n = (mid ? CLUBV.bids.mid : CLUBV.bids.close).filter(v => u >= v).length + (mid ? 0 : 1);
   const norm = m => hcOverall(m) - clubNormRating(job.chain[i].k, m.pos), here = m => (m.c | 0) > 0 && (m.jn || 1) < job.year && clubFee(job, m) > 0 && clubBidMost(job, m) >= 0.5*clubFee(job, m), best = job.pool.filter(here).sort((a, b) => norm(b) - norm(a) || a.id - b.id);
   const can = best.filter((m, q) => q < CLUBV.best || norm(m) > 0);   // the best you have, and anybody better than the league's norm
   const clubs = [i, i + 1].filter(j => job.chain[j]).flatMap(j => job.chain[j].ids).filter(id => id !== job.id), key = m => Math.log(driftRng(clubSeedFor(job.seed, job.year, 75 + salt, m.id, 0))() + 1e-9)/(1 + Math.max(0, norm(m))/3);

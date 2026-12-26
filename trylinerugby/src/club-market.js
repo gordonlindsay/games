@@ -12,16 +12,18 @@
      contracts ended, all from other clubs (never one you let go: yours leave as the season starts, after the market has shut). Rated from 6
      under the division's norm at their shirt to 2 over, rarely over, and the best of them 1 to 9 better by the club's reputation (CLUBW.free, Club 6).
    - Players at other clubs (clubMarketRivals): each club of your division and the one above has one or more of its squad listed (about 24 in
-     all), made from that club's own row this season as its squad would be; a club with the best academy (2) lists a youngster half the time.
+     all), of those it would sell. They are the same people from one window to the next (26 Dec 2026, src/club-scout.js, which also has everybody else's:
+     clubSearch looks through them all, at any time), as good as the club's row this season makes them.
      A list shows the best 6 to 12 by the scout's level (Club 6), of everyone or of the Front, the Halves or the Backs, half of them at a
      wage the level usually pays where there are as many. They keep the contract they have: its years left.
    - The fee (clubFee): twice the yearly wage the quality earns, times the years left (1: 0.5, 2: 1, 3: 1.5), times the age (23 or under 1.5, 24
      to 30 1, 31 or over 0.5). No haggling. From the division above they want half as much again in wages, less with a better reputation (CLUBW.drop, Club 6).
-   - Bids for yours (clubBids): 0 to 2 a summer, for players better than the division's norm at their shirt, from a club of your division or the one
-     above, at CLUBT.bid (0.8 to 1.05) of the fee. Accept, decline, or leave it: it goes as the season starts. Declining costs nothing.
+   - Bids for yours (clubBids, src/club-moves.js): 1 to 4 a summer and 0 to 2 at halfway, from a club of your division or the one above, at CLUBT.bid (0.8 to
+     1.05) of the fee. Accept, decline, ask for more, or leave it: it goes as the window shuts. Declining costs nothing.
    - Names (clubMarketName, clubMarketIni): the name pools are small (38 to 128 surnames a country), so the same surnames come round. Nobody
      listed has the surname of one of yours, or of one of the last CLUBT.ex to leave you (job.ex) while the country's names allow; and each
-     is listed with an initial, a new one each summer, so the same surname a year on is plainly someone else (the review of Club 5).
+     is listed with an initial: a free agent's a new one each summer, so the same surname a year on is plainly someone else (the review of Club 5); a club's player
+     keeps his name and his initial for good, as he is the same person.
    - Fair play: nobody signed or promoted is sold inside 12 months (jn, the season he joined: only from the next summer; one signed at halfway joins the next season's, so from the summer after); the squad 14 to 24
      (counting those staying); no signing past the wage limit or the money there is; in the red the market is shut, except free agents while
      fewer than 14 could stay: those you let go but could still renew count (clubCouldStay), or letting players go, signing and renewing them
@@ -33,17 +35,17 @@
    you did (job.market, in the close season once something was done): season (the year), gone (each signing: its id in the lists and in your
    squad), done (your players no longer to be bid for: sold, declined or released), off (the surnames of those gone: no listing ever
    has a name your squad had as the summer opened), dr (each club's change in strength, in pips, put on its drift as the season starts, so the
-   summer's lists never move under you). Beside it job.ex: the surnames of the last CLUBT.ex to leave the club, for the next lists.
+   summer's lists never move under you), bids (the window's own, src/club-moves.js: [your player's id, the club, the bid, 1 asked for more, 2 back again]). Beside it job.ex: the surnames of the last CLUBT.ex to leave the club, for the next lists.
    ========================================================= */
 const CLUBT = {
   signings:4,                                          // the most signed in a summer
-  mid:{ signings:2, games:3, free:[4, 6], listed:16, bid:0.5 },   // the halfway window: the most signed; how many of your games it is open for; its free agents, its listed players, and the chance of its one bid
+  mid:{ signings:2, games:3, free:[4, 6], listed:16 },   // the halfway window: the most signed; how many of your games it is open for; its free agents, its listed players
   free:[6, 8], from:[-6, 2], lean:1.5,                 // free agents a summer; their rating against the division's norm; how far that leans to the lower end (1: evenly)
   listed:24,                                           // about how many players the other clubs list between them (how many a list shows is the scout's: CLUBW.shown)
   usual:[1, 2],                                        // what the level usually pays, in W: the wage, and the fee (half of a list shown: clubMarketRivals)
   fee:2, left:[0, 0.5, 1, 1.5],                        // the fee: yearly wages; by the years left
   age:[[23, 1.5], [30, 1], [99, 0.5]],                 // and by age, up to and including: half from HC.old, once a player declines
-  bids:[0.3, 0.7], bid:[0.8, 1.05],                    // no bid under the first, one under the second, else two; a bid against the fee
+  bid:[0.8, 1.05],                                     // a bid against the fee (how many: CLUBV.bids, src/club-moves.js)
   ex:10,                                               // the last players to leave you whose surnames the lists keep off
   red:0.25,                                            // how far under nothing the season's end is guessed, in W, before a signing is warned of (clubRedAhead)
   over:[0.1, 0.5],                                     // how far over the next at his shirt a player is read, in pips (share)
