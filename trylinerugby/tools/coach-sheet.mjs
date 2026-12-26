@@ -1019,12 +1019,13 @@ await (async () => {
           U.kicker(xi[k]); U.sheetDraw(); await null; look();
         }
         U.sheetTap(xi[4]); await still(); look();
-        U.sheetCancel(); U.squadOpen(); await still();
-        const gaps = all('#hq-cols .hq-col').map(c => { const l = c.querySelector('.hq-head .lbl'), q = document.createRange(); q.selectNodeContents(l); const L = box(q), m = box(c.querySelector('.hq-man')); return m.top >= L.bottom ? null : [m.left - L.right, l.textContent]; }).filter(Boolean).sort((a, b) => a[0] - b[0]);
-        return { cards, bad:[...bad], gap:gaps[0] || null, beside:gaps.length };
+        const names = () => all('#hq-cols .hq-col').map(c => { const l = c.querySelector('.hq-head .lbl'), q = document.createRange(); q.selectNodeContents(l); const L = box(q), m = box(c.querySelector('.hq-man')); return m.top >= L.bottom ? null : [m.left - L.right, l.textContent]; }).filter(Boolean).sort((a, b) => a[0] - b[0]);
+        U.sheetCancel(); U.squadOpen('view'); await still(); const over = names().length;   // the hub's Squad: over their column at every size
+        const { nat, cat } = U.get(); U.end(); U.start({ nat, cat, seed:9 }); U.squadOpen('pick'); await still(); const gaps = names();   // Squad Day: beside their row on a narrow phone
+        return { cards, bad:[...bad], gap:gaps[0] || null, beside:gaps.length, over, pick:all('#hq-cols .hq-pick').length };
       });
       ok(r.cards > 500 && !r.bad.length, `${who}: every fitness word whole at 11px or more beside any marks (${r.cards} looked at${r.bad.length ? '; ' + r.bad.slice(0, 5).join('; ') : ''})`);
-      ok(w > 620 ? !r.beside : r.beside === 7 && r.gap[0] >= 3, `${who}: the squad's shirt names clear of the first card${r.gap ? ` (nearest ${r.gap[1]}, ${r.gap[0].toFixed(1)}px)` : ', which is under them'}`);
+      ok(r.over === 0 && r.pick > 14 && (w > 620 ? !r.beside : r.beside === 7 && r.gap[0] >= 3), `${who}: the squad's shirt names over their column, and on Squad Day clear of the first card${r.gap ? ` (nearest ${r.gap[1]}, ${r.gap[0].toFixed(1)}px)` : ', which is under them'}`);
       ok(!o.errors.length, `${who}: no page errors (${o.errors.join('; ')})`);
       await o.ctx.close();
     }));

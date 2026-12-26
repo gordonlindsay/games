@@ -254,7 +254,7 @@ function pageHelpers(T, env) {
     let by = null;
     for (const [u, v] of [[0.5, 0.5], [0.2, 0.25], [0.8, 0.25], [0.2, 0.75], [0.8, 0.75]]) {
       const x = r.left + r.width*u, y = r.top + r.height*v; if (x <= 0 || x >= innerWidth || y <= top || y >= low) continue;
-      const on = document.elementFromPoint(x, y); if (!on || b.contains(on) || on.contains(b) || on.closest('.modal, .screen') !== own) return null;
+      const on = b.closest('[inert]') ? null : document.elementFromPoint(x, y); if (!on || b.contains(on) || on.contains(b) || on.closest('.modal, .screen') !== own) return null;
       const over = on.closest('button') || on; if (getComputedStyle(over).position === 'sticky') return null;
       by = by || over;
     }

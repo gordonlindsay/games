@@ -131,7 +131,7 @@ function cdExtend(years) {
 }
 /* Release asked: Keep comes up where the finger is; and Keep, nothing done. */
 function cdAskGo() { cdAsk = true; cdAskAt = performance.now(); confirmArm(); cdDraw(); }
-function cdKeep() { cdAsk = false; cdDraw(); }
+function cdKeep() { cdAsk = false; cdDraw(); cdAt = performance.now(); }   // Release is where Keep was: a double tap on Keep asked again
 /* Release, answered yes: never the second of a double tap, and undone by Undo until something else is done. */
 function cdRelease() {
   const job = clubJob, m = hcMan(job, cdPick);
