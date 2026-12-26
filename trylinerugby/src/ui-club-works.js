@@ -1,6 +1,8 @@
 /* =========================================================
    Staff and the ground's screen (Club 6; the rules: src/club-works.js). One screen, s-club-works, laid out as the market's (its .mk- styles):
    - Across the top the money, what the staff cost a season, and the next home crowd against what the ground holds; Back beside them.
+   - Capacity says how many a full ground turns away, and beside what it holds now and a step on, the next home crowd and a season's tickets in each: the
+     same twice where there is nobody waiting to come in, so nobody builds a stand for empty seats without being told (the owner, 26 Dec 2026).
    - Three views. Staff and Facilities: a row each of the four, with its level and what it costs. A tap shows what it does now and a level up, and for the
      ground a picture of each, side by side. Your Ground: the whole picture as it stands (src/club-ground-art.js; the owner, 24 Dec 2026: players like
      to see their world evolve), scaffolding on what is being built, and the trophy cabinet, a cup for each league won, with the club's reputation under it.
@@ -26,7 +28,7 @@ function clubWorksOpen(view = null) {                  // view: 'tix' straight t
   if (!clubJob || !clubHasMoney(clubJob)) { clubHubOpen(); return false; }
   const tix = view === 'tix' && clubMoneyBand(clubJob) === 'full'; wkNews = tix ? [] : clubJob.ready || []; evArm = null; evSaid = '';
   if (wkNews.length) { delete clubJob.ready; save(); }
-  wkView = tix ? (clubIdeaOn(clubJob) || clubEventsWhy(clubJob) || !CLUB_IDEAS.some(id => !clubIdeaRest(clubJob, id)) || clubNextHome(clubJob) < 0 ? 'tix' : 'ideas') : wkNews.length || clubWorksWhy(clubJob) ? 'look' : 'staff'; wkPick = 'sc'; wkArmed = false; wkAt = performance.now();   // something new, or nothing that can change: the picture first
+  wkView = tix ? (clubIdeaOn(clubJob) || clubEventsWhy(clubJob) || !CLUB_IDEAS.some(id => !clubIdeaRest(clubJob, id)) || clubNextHome(clubJob) < 0 ? 'tix' : 'ideas') : wkNews.length || clubWorksWhy(clubJob) ? 'look' : clubWanted(clubJob) ? 'ground' : 'staff'; wkPick = wkView === 'ground' ? 'cap' : 'sc'; wkArmed = false; wkAt = performance.now();   // something new, or nothing that can change: the picture first; people turned away: the ground's next step
   $('wk-list').innerHTML = '';
   renderClubWorks(); careerShow('s-club-works'); wkFit();
   return true;
@@ -39,7 +41,7 @@ function wkDoes(job, id, n) {
   if (id === 'md') return [[T_('Knocks'), pc(CLUBW.knock[i])], [T_('Back Fresh after a Knock'), odds(CLUBW.fresh[i])]];
   if (id === 'me') return [[T_('Crowd'), pc(CLUBW.crowd[i])], [T_('Harm from a Bad Talk'), pc(CLUBW.talk[i])]];
   if (id === 'co') return [[T_('New Sponsors and Events'), pc(CLUBW.ads[i])]];
-  if (id === 'cap') return [[T_('Holds##a ground’s crowd'), clubMoneyNum(CLUBW.holds[i])], [T_('Ad Boards'), String(clubBoardsN(clubLevel(job)) + Math.max(0, i - job.ground.had))]];
+  if (id === 'cap') { const S = clubSeats(job, i); return [[T_('Holds##a ground’s crowd'), clubMoneyNum(CLUBW.holds[i])], [T_('Next Home Crowd'), clubMoneyNum(S.crowd)], [T_('Tickets a Season'), clubMoneyNum(S.take)], [T_('Ad Boards'), String(clubBoardsN(clubLevel(job)) + Math.max(0, i - job.ground.had))]]; }
   if (id === 'pitch') return [[T_('Crowd'), pc(CLUBW.pitch[i])], [T_('Knocks at Home'), pc(CLUBW.home[i])]];
   if (id === 'train') return [[T_('Growth'), pc(CLUBW.train[i])], [T_('Fading from Age 30'), pc(CLUBW.fade[i])], [T_('Knocks'), pc(CLUBW.fitter[i])]];
   return [[T_('Fit for the Next Game'), odds(CLUBW.med[i])], [T_('Back Fresh after a Knock'), odds(CLUBW.rest[i])]];
@@ -81,7 +83,7 @@ function renderClubWorks() {
   if (look) { wkLook(job); wkTaps(); wkFit(); wkPut(keep); return; }
   $('wk-list').innerHTML = rows.map(x => {
     const staff = wkView === 'staff', now = staff ? x.level !== x.was : x.built;
-    const note = now ? wkFrom(job) : x.site ? wkReady(x.site, x.late) : x.id === 'cap' && V.full ? T_('Full in a Good Season') : '';
+    const note = now ? wkFrom(job) : x.site ? wkReady(x.site, x.late) : x.id === 'cap' && V.turned ? clubTurnedSay(V.turned) : x.id === 'cap' && V.full ? T_('Full in a Good Season') : '';
     const cost = staff ? clubCoinIn(q => T_('{0} a Season', q), x.pay) : x.site ? esc(T_('Building##under way')) : x.price ? clubCoin(x.price) : esc(T_('Complete##a building'));
     return `<li><button class="hy-player mk-row wk-row" data-id="${x.id}" aria-pressed="${wkPick === x.id}"><span class="mk-top"><b class="mk-nm" data-hfit>${T_(WK_NAMES[x.id])}</b>${wkPips(x.level, staff ? CLUB_TOP : x.max)}</span><span class="mk-at${note ? ' wk-note' : ''}" data-hfit>${note || T_(WK_FOR[x.id])}</span><span class="mk-cost"><span data-fit>${cost}</span></span></button></li>`;
   }).join('');
