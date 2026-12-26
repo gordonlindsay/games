@@ -20,7 +20,7 @@
    RESULTS='{"on":false}' (tools/harness.mjs) is the game without any of it; RESULTS='{"table":{...},"now":"2026-11-17"}' loads a table
    and a fixed UK date for the tools, as T.real.set(table, now) does.
    ========================================================= */
-const RESULTS = { on:true, days:30, late:7 };   // days: how long after the match the result line stays on My Team's box (then the box is as it was until the next); late: how long after the club's next game, with that one's result still not in
+const RESULTS = { on:true, days:30, late:7, read:10 };   // days: how long after the match the result line stays on My Team's box (then the box is as it was until the next); late: how long after the club's next game, with that one's result still not in; read: how long after the job read a league its places stand, where no next game is known
 // RESULTS_TUNE
 const RESULTS_SITE = 'https://gordonlindsay.github.io/games/trylinerugby/';   // the game's own site: where the app asks for the file (the web asks the page's own folder)
 const RESULTS_KEPT = 'tryline.results';            // the app's last good file (it has no service worker); never part of the save
@@ -90,6 +90,7 @@ function resultsEntry(e, kind, day) {
   if (has('next') && (!realIso(e.next) || e.next <= e.date || (e.why !== 'none' && e.until >= e.next))) return null;   // a window ends before the next fixture (none: no room, and no boost)
   Object.assign(out, { boost:e.boost, from:e.from, until:e.until });
   if (has('next')) out.next = e.next;
+  if (has('read')) { if (!out.league || !realIso(e.read) || e.read < e.date || e.read > day) return null; out.read = e.read; }   // the day its league line is right as of
   return out;
 }
 /* The whole file, or null: then the copy held stands. held: the table in use, whose generated a newer file must not be older than. */
@@ -125,15 +126,26 @@ function realEntry(t) {
   if (isNation(t)) return cat === 'minis' ? null : realNow[cat === 'women' ? 'women' : 'men'][t.id] || null;
   return cat === 'men' ? realNow.clubs[t.id] || null : null;
 }
-/* The club's or the country's news, for My Team's box: its result whatever category the player is on (a Minis player's club played
-   too), while it is fresh (RESULTS.days after the match). cat: the category a nation is read in (women for the women's Tests).
-   (26 Dec 2026, the owner: "They are not accurate nor current") And never once its next game is a week gone with nothing newer in the file (RESULTS.late):
-   the weekly job had not got through since 8 December, and the menu still said 2nd, 28 Pts and Won 40-12 on the 26th. Then the box is as it is with no
-   result: last season's place and your own last game. */
+/* What the menu may still say of a club (26 Dec 2026, the owner, of 2nd, 28 Pts and Won 40-12 three weeks on, the weekly job stopped since the 8th:
+   "They are not accurate nor current"). Three things, each with its own age:
+   - its place and points stand until a week after its next game (RESULTS.late), at most RESULTS.days after the job read its league (realRead: the
+     entry's own read, else the day the file was made); where no next game is known, or it had gone by when the league was read, RESULTS.read after it;
+   - its last result as long as its place does, and never past RESULTS.days after the match, or a week after a next game that nothing newer came in for:
+     a game was played since, whatever the league line says;
+   - the league it plays in this season, all season: 146 of the 460 clubs have moved since the last.
+   Then the box is as it is with no result: last season's place, for a club still in that league, and your own last game. */
+const realRead = e => e.read || londonDate(Date.parse(realNow.generated));
+const realUntil = e => { const read = realRead(e), most = realAdd(read, RESULTS.days), due = e.next && e.next >= read ? realAdd(e.next, RESULTS.late) : realAdd(read, RESULTS.read); return due < most ? due : most; };
+const realClub = t => (RESULTS.on && realNow && realBuiltIn(t) && !isNation(t) && realNow.clubs[t.id]) || null;
+function realPlace(t) { const e = realClub(t); return e && e.league && realToday() <= realUntil(e) ? e : null; }
+function realLeague(t) { const e = realClub(t), y = realNow && /^(\d{4})-/.exec(realNow.season || ''); return e && e.league && y && realToday() < `${+y[1] + 1}-07-01` ? e.league : ''; }
+const realMoved = t => { const l = realLeague(t); return !!l && l !== String(t.league || '').replace(/^English /, ''); };   // the pages call the English Championship and Premiership by one word
+/* The club's or the country's last result, for My Team's box, whatever category the player is on (a Minis player's club played too), while it is the
+   latest there is (above). cat: the category a nation is read in (women for the women's Tests). */
 function realNews(t, cat) {
   if (!RESULTS.on || !realNow || !realBuiltIn(t)) return null;
   const e = isNation(t) ? realNow[cat === 'women' ? 'women' : 'men'][t.id] : realNow.clubs[t.id], today = realToday();
-  return e && today <= realAdd(e.date, RESULTS.days) && !(e.next && today > realAdd(e.next, RESULTS.late)) ? e : null;
+  return e && today <= realAdd(e.date, RESULTS.days) && !(e.next && today > realAdd(e.next, RESULTS.late)) && (isNation(t) || today <= realUntil(e)) ? e : null;
 }
 const realOpen = (e, today = realToday()) => !!e && !!e.boost && e.from <= today && today <= e.until;
 /* The week's Form for a side: its boost while the window is open, else 0. Nobody has one at the Kids level. */
