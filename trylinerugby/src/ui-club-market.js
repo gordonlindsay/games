@@ -34,11 +34,11 @@ function mkWhen(job) {
 function mkShutSay(why) {
   const r = why === 'stage' ? mkOpens(clubJob) : 0;
   return why === 'stage' ? (r ? T_('The transfer window opens after Round {0}.', r) : T_('The transfer window opens at the season’s end.')) : why === 'new' ? T_('The transfer window opens halfway through your first season here.')
-    : why === 'red' ? T_('The club is in the red: free agents only, and only to keep {0} players.', CLUBM.min) : '';
+    : why === 'red' ? T_('In the red: free agents only, up to {0} players', CLUBM.min) : '';
 }
 /* Why a player cannot be signed, or a bid accepted, on its row (clubSignWhy, clubBidWhy). */
 function mkWhySay(why, bid) {
-  return !why ? '' : bid ? T_('The squad needs at least {0} players.', CLUBM.min) : why === 'most' ? T_('{0} Signed This Window', clubSignings(clubJob)) : why === 'squad' ? T_('Squad Full ({0})', HC.max)
+  return !why ? '' : bid ? T_('Squad of {0} at Least', CLUBM.min) : why === 'most' ? T_('{0} Signed This Window', clubSignings(clubJob)) : why === 'squad' ? T_('Squad Full ({0})', HC.max)
     : why === 'limit' ? T_('Over the Wage Limit') : why === 'own' ? T_('Renew Your Own First') : why === 'money' ? T_('Not Enough Money') : T_('Club in the Red');
 }
 const mkFresh = m => ({ ...m, form:0, fit:0, knock:false });   // a rating as the player's own, not today's
@@ -51,7 +51,7 @@ function renderClubMarket() {
   const job = clubJob, V = clubMarket(job, mkGroup), shut = V.why === 'stage' || V.why === 'new', list = mkView === 'bids' ? V.bids : (a => [...a.filter(x => !x.why), ...a.filter(x => x.why)])(mkView === 'free' ? V.free : V.rivals);   // those who can be signed first: a small phone shows three, and all three could be over the wage limit
   const sum = (lbl, v, cls = '') => `<li class="${cls}"><span class="lbl" data-fit>${lbl}</span><b data-fit>${v}</b></li>`;   // v: HTML, a coin's amount or a plain number
   $('mk-eyebrow').textContent = sideName(clubSide(job));   // no season's number: the close season is between two (clubWhen, src/ui-club.js)
-  $('mk-sums').innerHTML = sum(T_('Money'), clubCoin(V.money), V.money < 0 ? 'red' : '') + sum(V.cap != null ? T_('Wages / Limit') : T_('Wages'), clubCoin(V.bill) + (V.cap != null ? ' / ' + esc(clubMoneyNum(V.cap)) : '')) + (shut ? '' : sum(T_('Signings Left'), String(V.left)));
+  $('mk-sums').innerHTML = sum(T_('Money'), clubCoin(V.money), V.money < 0 ? 'red' : '') + sum(V.cap != null ? T_('Wages / Limit') : T_('Wages'), clubCoin(V.bill) + (V.cap != null ? ' / ' + esc(clubMoneyNum(V.cap)) : '')) + (shut ? '' : sum(T_('Signings Left'), String(V.left)) + (V.window === 'mid' ? sum(T_('Window##when players can be signed'), esc(mkWhen(job)), 'mk-till') : ''));   // when it shuts, halfway through a season: in the summer it is the season's start
   const say = mkShutSay(V.why); $('mk-shut').textContent = say; $('mk-shut').classList.toggle('warn', V.why === 'red'); $('mk-shut').hidden = !say;
   $('mk-bar').hidden = $('mk-main').hidden = shut;
   if (shut) return;
@@ -72,25 +72,28 @@ function renderClubMarket() {
   tap('mk-list', '.mk-row', b => mkPickTap(mkView === 'bids' ? +b.dataset.id : b.dataset.id));
   mkSide(V, list); mkFit(); mkPut(keep);
 }
-/* The player picked beside yours, with Sign, or Accept and Decline (why not, where it is refused, in the button's place); with nobody picked, what was just done and what the market is for. */
+/* The player picked beside yours, with Sign, or Accept and Decline (why not, where it is refused, in the button's place); with nobody picked, what was just done. How it all works is behind the ? (src/page-help.js). */
 function mkSide(V, list) {
   const job = clubJob, x = list.find(q => q.id === mkPick), side = $('mk-side');
   if (!x) {
-    const red = V.why === 'red' && (mkView === 'bids' ? T_('No bids come while the club is in the red.') : V.free.some(q => !q.why) ? T_('Sign free agents until {0} players are staying.', CLUBM.min) : T_('Nobody can be signed while the club is in the red.'));
-    side.innerHTML = `<div class="mk-help">${mkSaid ? `<p class="mk-said">${esc(mkSaid)}</p>` : ''}<p>${red ? red : mkView === 'bids' ? (list.length ? T_('Other clubs want these players. Say no and nothing changes.') : T_('Other clubs bid for players better than your league.')) : T_('Sign players to make your squad better. Tap one to see them beside your best.') + (V.window === 'mid' ? ' ' + T_('Signed now, a player is paid only for the games left.') : '')}</p>${mkView !== 'bids' && !red && clubListRep(job) > 1 ? `<p>${esc(T_('Reputation') + ' ' + clubListRep(job) + '/5. ' + wkRepSay(clubListRep(job)))}</p>` : ''}${V.first && mkView !== 'bids' ? `<p>${T_('Only your first free agent can go over the wage limit.')}</p>` : ''}<p>${V.window === 'mid' ? T_('The window shuts after Round {0}.', clubMidRounds(job).shuts) : T_('The window shuts when you start the season.')}</p></div>`;
+    side.innerHTML = `<div class="mk-help">${mkSaid ? `<p class="mk-said">${esc(mkSaid)}</p>` : ''}${list.length ? `<p class="ph-tap">${T_('Tap a Player')}</p>` : ''}</div>`;
     return;
   }
   const bid = mkView === 'bids', A = mkFresh(x.m), men = mkMen(job, A.pos, A.id), B = men[0] || null, after = clubCoinIn(q => T_('Money After: {0}', q), job.funds + (bid ? x.amount : -x.fee));
-  const names = `<div class="mk-vs"><span class="lbl" data-hfit>${B ? (bid ? T_('Next Best##at the same shirt') : T_('Your Best##at the same shirt')) : ''}</span><b data-hfit>${esc(mkName(x))}</b>${B ? `<b data-hfit>${esc(hcName(B))}</b>` : ''}</div>`;
-  const about = bid ? '' : (x.club ? mkClub(job, x.club) + ' · ' : '') + (x.years === 1 && V.window === 'mid' ? T_('Ends This Season##a contract') : TN_(x.years, 'Contract: {0} Year', 'Contract: {0} Years'));
-  const left = bid ? (men.length ? T_('Left at No. {0}: {1}', A.pos, men.map(m => hcName(m) + '\u00a0' + hcOverall(m)).join(', ')) : T_('Nobody left at No. {0}.', A.pos)) : men.length ? '' : T_('You have nobody at No. {0}.', A.pos);
+  // both, line by line and always all of it (the owner, 26 Dec 2026: "Need to see age and other attributes of the next best squad member when selecting potential replacement transfer"): the age and the
+  // potential had come up only where two of their skills were alike, and a wage and a contract never for one of yours
+  const term = (y, now) => esc(y === 1 && now ? T_('Ending##contracts') : cdYears(y)), now = job.stage !== 'close', mine = m => term(m.c > 0 ? m.c : m.rn, now);
+  const own = [[T_('Wage'), clubCoin(bid ? A.w : x.wage), B ? clubCoin(B.w) : ''], [T_('Contract'), bid ? mine(A) : term(x.years, V.window === 'mid'), B ? mine(B) : '']];
+  const from = bid ? '' : x.club ? mkClub(job, x.club) : T_('Free Agent');   // over their name; over yours, which of yours it is
+  const names = `<div class="mk-vs"><span class="lbl mk-from" data-hfit="11">${esc(from)}</span><span class="lbl" data-hfit>${B ? (bid ? T_('Next Best##at the same shirt') : T_('Your Best##at the same shirt')) : ''}</span><b data-hfit>${esc(mkName(x))}</b>${B ? `<b data-hfit>${esc(hcName(B))}</b>` : ''}</div>`;
+  const left = men.length ? '' : bid ? T_('Nobody left at No. {0}.', A.pos) : T_('You have nobody at No. {0}.', A.pos);   // with somebody there, the best of them is beside him above
   const ends = bid ? clubPairLostLine(job, x.m) : '';   // a partnership it would end, in the place of who is left there (the best of them is named beside him above; nobody is still said): both, and Accept is off the panel
   const go = bid ? (mkArmed ? T_('Tap Again to Accept') : T_('Accept##a bid')) : mkArmed ? T_('Tap Again to Sign') : T_('Sign##a player');
   const risk = !bid && !x.why && clubRedAhead(job, x);   // the warning (the owner, 23 Dec 2026): on Sign, and again before the second tap. There it has a line, so of the two sums the one a signing moves most is kept: the money for a fee, the wages for a free agent
   const wages = bid ? '' : clubCoinIn(q => T_('Wages After: {0}', q), V.bill + clubWageNow(job, x));
   const under = (mkArmed ? (bid ? [after] : risk ? [x.fee ? after : wages] : [after, wages]) : bid ? [clubCoin(x.amount)] : x.drop ? [esc(T_('Wants More to Drop a Level'))] : []).map(q => `<span>${q}</span>`).join(' ') + (risk ? `<b class="mk-risk">${esc(T_('Season Likely to End in the Red'))}</b>` : '');
-  side.innerHTML = `${about ? `<p class="mk-about" data-fit="wrap">${esc(about)}</p>` : ''}${names}${hzStats(A, B, A.pos)}${ends ? `<p class="mk-left mk-pair" data-fit="wrap">${esc(men.length ? ends : left + ' ' + ends)}</p>` : left ? `<p class="mk-left" data-fit="wrap">${esc(left)}</p>` : ''}
-    <div class="mk-btns">${x.why ? `<p class="mk-off">${esc(mkWhySay(x.why, bid))}${x.why === 'limit' ? ` <span>${V.bids.some(b => !b.why) ? T_('Accept a bid, or let someone go in Contracts, to make room.') : T_('Let someone go in Contracts to make room.')}</span>` : ''}</p>` : `<button class="btn primary${mkArmed ? ' armed' : ''}" id="mk-go"><span class="mk-go" data-hfit>${go}</span>${under ? `<span class="hsub">${under}</span>` : ''}</button>`}${bid && !mkArmed ? `<button class="btn" id="mk-no">${T_('Decline##a bid')}</button>` : ''}</div>`;   // armed, Accept has the width: its words are long in French
+  side.innerHTML = `${names}${hzStats(A, B, A.pos, own)}${ends ? `<p class="mk-left mk-pair" data-fit="wrap">${esc(men.length ? ends : left + ' ' + ends)}</p>` : left ? `<p class="mk-left" data-fit="wrap">${esc(left)}</p>` : ''}
+    <div class="mk-btns">${x.why ? phOff(bid ? T_('Accept##a bid') : T_('Sign##a player'), esc(mkWhySay(x.why, bid))) : `<button class="btn primary${mkArmed ? ' armed' : ''}" id="mk-go"><span class="mk-go" data-hfit>${go}</span>${under ? `<span class="hsub">${under}</span>` : ''}</button>`}${bid && !mkArmed ? `<button class="btn" id="mk-no">${T_('Decline##a bid')}</button>` : ''}</div>`;   // armed, Accept has the width: its words are long in French
   if (!x.why) $('mk-go').addEventListener('click', e => { if (!careerTapEarly(e, mkAt) && !(mkArmed && careerTapEarly(e, mkArmAt))) mkGo(); });
   if (bid && !mkArmed) $('mk-no').addEventListener('click', e => { if (!careerTapEarly(e, mkAt)) mkNo(); });
 }

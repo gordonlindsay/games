@@ -13,12 +13,92 @@
    Words about something in particular belong on it: the reason on the button, the sum in its row. Nothing here is needed to use a page.
    ========================================================= */
 const PH = { after:650, up:9, wide:284 };              // ms the page has first; seconds a hint is up; px across, at most
+const phFull = () => clubMoneyBand(clubJob) === 'full', phJob = () => !clubKindBoard(clubJob) && !clubOwn(clubJob);
 const PAGE_HELP = {
+  // a club's staff and ground, and its match days (src/ui-club-works.js, src/ui-club-events.js)
   works:{ name:K_('Staff & Ground'), hint:K_('Staff are paid by the season. Facilities are paid for once, then built while you play.'), rows:[
     [K_('Staff##of a club'), K_('Paid every season. After a change they settle in for {0} games. Until your next game you can still change your mind.'), null, () => [CLUBW.settle]],
     [K_('Facilities'), K_('Paid for once, then built while you play. Every step adds to the upkeep.')],
-    [K_('Tickets'), K_('Dearer tickets bring in more from fewer people, and the squad likes them less.'), () => clubMoneyBand(clubJob) === 'full'],
+    [K_('Tickets'), K_('Dearer tickets bring in more from fewer people, and the squad likes them less.'), phFull],
     [K_('Reputation'), K_('Build, and win leagues. The better your name, the less new players ask for.')]] },
+  day:{ name:K_('Match Day'), hint:K_('Pick an idea for your next home game. Some bring in money, some lift the squad.'), rows:[
+    [K_('Tickets'), K_('Dearer tickets bring in more from fewer people, and the squad likes them less.')],
+    [K_('Ideas##for a match day'), K_('One for each home game. Then it rests for your next {0} home games.'), null, () => [CLUBE.rest]],
+    [K_('Fundraising'), K_('Each once a season, and at least {0} games apart. The money comes in at once.'), null, () => [CLUBE.gap]]] },
+  // its money, its board and its past (src/ui-club.js, src/ui-club-history.js)
+  money:{ name:K_('Money'), hint:K_('The board wants the club out of the red at every season’s end.'), on:phFull, rows:[
+    [K_('The Red##owing money'), K_('The board wants the club out of the red at every season’s end.'), phFull],
+    [K_('Juniors'), K_('On Juniors the money never runs out.'), () => !phFull()],
+    [K_('Season’s End##the money likely then'), K_('What you have now, with the games still to come counted in.'), phFull],
+    [K_('Wages'), K_('No signing or renewal can take wages over the limit.'), () => phFull() && !clubFirstFree(clubJob)],
+    [K_('Wages'), K_('Only your first free agent can go over the wage limit.'), () => phFull() && clubFirstFree(clubJob)],
+    [K_('Crowds'), K_('Above the board’s target more people come. Below it, fewer.')],
+    [K_('First Season'), K_('The board adds {0} over its home games.'), () => phFull() && !clubJob.last && !!clubJob.back && clubJob.stage !== 'close', () => [clubMoney(clubJob.back)]]] },
+  board:{ name:K_('The Board'), hint:K_('Meet the board’s target and your job is safe.'), on:phJob, rows:[
+    [K_('Target'), K_('On Minis the board only cheers.'), () => clubKindBoard(clubJob)],
+    [K_('Target'), K_('Your own club: the board never sacks you.'), () => !clubKindBoard(clubJob) && clubOwn(clubJob)],
+    [K_('Target'), K_('A warning stands: miss badly again and you are out.'), () => phJob() && clubJob.board.strikes > 0],
+    [K_('Target'), K_('Miss a target badly, or end a season in the red, twice and you are out.'), () => phJob() && !(clubJob.board.strikes > 0) && phFull()],
+    [K_('Target'), K_('Miss the target badly twice and you are out.'), () => phJob() && !(clubJob.board.strikes > 0) && !phFull()],
+    [K_('Union Watch'), K_('A top-four finish in this league fills it, and a national team asks you to coach it.'), () => !headCoach && clubYour(clubJob) === clubJob.chain.length - 1],
+    [K_('Union Watch'), K_('Up to {0} in this league. A top-four finish in the top one makes it 100, and a national team calls.'), () => !headCoach && clubYour(clubJob) < clubJob.chain.length - 1, () => [clubUwMost(clubYour(clubJob), clubJob.chain.length)]]] },
+  history:{ name:K_('History'), rows:[
+    [K_('Records'), K_('From the games you have coached here.')],
+    [K_('Hall of Fame'), K_('The best three at each shirt, from players who leave with {0} games or more.'), null, () => [HALL.games]]] },
+  // players in and out (src/ui-club-market.js, src/ui-club-deals.js) and the club's sponsors (src/ui-club-sponsors.js)
+  market:{ name:K_('Transfers'), hint:K_('Tap a player to see them beside your best in that shirt.'), rows:[
+    [K_('Free Agents'), K_('No fee, only a wage.'), () => !clubFirstFree(clubJob)],
+    [K_('Free Agents'), K_('No fee, only a wage. Only your first can go over the wage limit.'), () => clubFirstFree(clubJob)],
+    [K_('Other Clubs'), K_('A fee now, and then a wage. A player wants more to drop a level.')],
+    [K_('Bids##for your players'), K_('Other clubs bid for players better than your league. Say no and nothing changes.')],
+    [K_('Wage Limit'), K_('No signing can go over it. Let someone go in Contracts to make room.'), phFull],
+    [K_('The Window##when players can be signed'), K_('Open in the summer and halfway through a season. Halfway, a player is paid only for the games left.')]] },
+  deals:{ name:K_('Contracts'), hint:K_('Tap a player to see their contract. Nothing changes until you press a button.'), rows:[
+    [K_('Renew##a contract'), K_('In the last season of a contract you can add a year or two.')],
+    [K_('Release##let a player go'), K_('It costs half the wages left. The squad needs at least {0} players.'), null, () => [CLUBM.min]],
+    [K_('Ending##contracts'), K_('In the summer you decide who stays. You can change it until the season starts.')],
+    [K_('Mood'), K_('An unhappy player may not sign a new contract.')]] },
+  sponsors:{ name:K_('Sponsors'), hint:K_('Three places to fill. Each offer pays in its own way.'), rows:[
+    [K_('Steady##a sponsor’s offer'), K_('The same every season.')],
+    [K_('Win Bonus'), K_('Less for certain, more for every win.')],
+    [K_('Big Finish'), K_('Less for certain, more for the top half, and more again for the top three.')],
+    [K_('Ask for More##of a sponsor'), K_('Once for each offer. A big ask can end the offer.')],
+    [K_('When##a sponsor signs'), K_('Sponsors sign between the season’s end and the first game.')]] },
+  // Skip Ahead, a club's and a nation's (src/ui-club.js, src/ui-coach.js)
+  skip:{ name:K_('Skip Ahead'), hint:K_('Automatic plays the season on, one result at a time. Stop it whenever you like.'), rows:[
+    [K_('Next Game##the next league game'), K_('Pick For Me picks the team, and the result comes at once.')],
+    [K_('Automatic##skip ahead'), K_('Plays on until it needs you: a dilemma, the transfers or the season’s end.')],
+    [K_('Your Own Team##one you picked yourself'), K_('It plays the first game. After that, Pick For Me picks.')],
+    [K_('Sponsors'), K_('A sponsor’s place left free goes to its Steady offer.'), () => clubHasMoney(clubJob) && !clubSponsorsWhy(clubJob) && CLUB_SLOTS.some(s => !clubSponsorOf(clubJob, s))]] },
+  nskip:{ name:K_('Skip Ahead'), hint:K_('Automatic plays the Tests on, one result at a time. Stop it whenever you like.'), rows:[
+    [K_('Next Test'), K_('Pick For Me picks the team, and the result comes at once.')],
+    [K_('Automatic##skip ahead'), K_('Plays on to the end of the window, one result at a time.')],
+    [K_('Your Own Team##one you picked yourself'), K_('It plays the first Test. After that, Pick For Me picks.')]] },
+  // the summer, a club's and a nation's (src/ui-coach.js)
+  close:{ name:K_('Close Season'), hint:K_('Contracts, transfers, sponsors and staff: see to them here, before the new season.'), on:() => phFull(), rows:[
+    [K_('Contracts'), K_('Those that have run out leave at Start Season, unless you renew them.'), () => clubHasMoney(clubJob)],
+    [K_('Transfers'), K_('Open until you start the season. Bids for your players end then too.'), () => clubHasMoney(clubJob)],
+    [K_('Staff & Ground'), K_('Each can move one level a summer.'), () => clubHasMoney(clubJob)],
+    [K_('Under-20s'), K_('Promote up to 3. At 21, any not promoted leave.')],
+    [K_('Full Squad'), K_('With no room left, each promotion means releasing a player.')]] },
+  nclose:{ name:K_('Close Season'), hint:K_('Promote your best youngsters here, then start the new year.'), rows:[
+    [K_('Under-20s'), K_('Promote up to 3. At 21, any not promoted leave.')],
+    [K_('Full Squad'), K_('With no room left, each promotion means releasing a player.')],
+    [K_('Academy'), K_('New youngsters come at Start Year, to make {0}.'), null, () => [HC.pool]]] },
+  // the team page's two other views (src/ui-coach-tactics.js, src/ui-coach-scout.js); its first has the Key
+  tactics:{ name:K_('Tactics'), hint:K_('Move a slider and the pitch shows how the team will play.'), rows:[
+    [K_('Shape##how a team lines up'), K_('Attack brings more line breaks for both sides. Defence brings fewer.')],
+    [K_('Push##where a team attacks'), K_('Where more of the ball goes. Their weak side is the place. Both Flanks: more line breaks, more knock-ons.')],
+    [K_('Style##how a team attacks'), K_('Kick for more territory and less of the ball. Run for fewer knock-ons and fewer line breaks.')],
+    [K_('Play##a match you play yourself'), K_('Your own men line up for it. The rest is up to you.')]] },
+  scout:{ name:K_('Scout Report'), hint:K_('What your scout knows about them. A better scout tells you more.'), rows:[
+    [K_('Weak Side##of the other team'), K_('Push that way and you find more space.')],
+    [K_('Use This Plan'), K_('Sets the shape, push and style your scout would pick.')],
+    [K_('A Better Scout'), K_('Level 2 names their stars, 3 picks your shape, 4 your style, and 5 says what the plan is worth.'), () => hcIsClub(hcJob())]] },
+  // outside Manage (src/duel.js, src/ui-menus.js)
+  duel:{ name:K_('Skills Duel'), rows:[
+    [K_('One Phone'), K_('Passed between you, a go each.')],
+    [K_('Games'), K_('Drawn at random. You both play the same version of each.')]] },
 };
 
 /* ---------- the card ---------- */
@@ -50,4 +130,4 @@ document.addEventListener('keydown', phShut, true);
 if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', phShut);
 
 /* A button that cannot be pressed yet: there all the same, dashed, with what it would do and in a few words why not or when (the owner: a line beside it was clutter). */
-const phOff = (name, why) => `<button class="btn ph-off" disabled><span class="mk-go" data-hfit>${name}</span><span class="hsub" data-hfit="10">${why}</span></button>`;
+const phOff = (name, why) => `<button class="btn ph-off" disabled><span class="mk-go" data-hfit>${name}</span><span class="hsub" data-hfit="11">${why}</span></button>`;
