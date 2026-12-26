@@ -66,8 +66,9 @@ const TABLE = (() => {
   return new Function('scope', `with (scope) { return ${SRC.slice(a + 'const PAGE_HELP = '.length, b + 2)}; }`)(scope);
 })();
 const IDS = Object.keys(TABLE || {}), bare = s => s.replace(/##.*$/s, ''), letters = s => bare(s).replace(/\{\d\}/g, '10').replace(/\s/g, '').length;
-/* A card has three to five rows. Fewer where the page has fewer rules to tell: [the least, why]. */
-const FEWER = {};
+/* A card has three to five rows. Fewer where the page has fewer rules to tell: [the least in the table, the least on a card, why]. */
+const FEWER = { board:[2, 1, 'how it judges you, and Union Watch until a nation has called'], history:[2, 2, 'the records, and the Hall of Fame'], duel:[2, 2, 'the one phone, and how the games are drawn'],
+  money:[3, 2, 'on Juniors the money never runs out'], scout:[3, 2, 'a nation has no scout to better'] };
 {
   ok(IDS.length > 0, `PAGE_HELP read from src/page-help.js: ${IDS.length} pages (${IDS.join(', ')})`);
   const bad = [], word = (id, what, s, most, stop) => {
@@ -114,7 +115,7 @@ const $ = id => {
     innerHTML:{ configurable:true, get:() => s.html ?? '', set(v) { s.html = String(v); s.text = null; s.when = ++writes; } },
     textContent:{ configurable:true, get:() => s.text ?? (s.html == null ? '' : plain(s.html.replace(/<[^>]*>/g, ' '))), set(v) { s.text = String(v); s.html = null; s.when = ++writes; } },
     hidden:{ configurable:true, get:() => s.hid, set(v) { s.hid = !!v; s.hidWhen = ++writes; } } });
-  e.setAttribute = (k, v) => { s.attr[k] = String(v); }; e.getAttribute = k => s.attr[k] ?? null;
+  e.setAttribute = (k, v) => { s.attr[k] = String(v); }; e.removeAttribute = k => { delete s.attr[k]; }; e.getAttribute = k => s.attr[k] ?? null;
   return e;
 };
 document.getElementById = $;
@@ -214,7 +215,7 @@ function look(who) {
     try {
       fireDoc('click', e); if ($('m-hkey').hidden) k = 'no card'; else {
         const title = plain($('hk-keyq').textContent), rows = tree($('hk-keylist').innerHTML).kids.filter(n => n.tag === 'li').map(n => { const all = []; const t = q => { if (typeof q === 'string') all.push(q); else q.kids.forEach(t); }; return n.kids.filter(q => typeof q !== 'string').map(q => { all.length = 0; t(q); return plain(all.join('')); }); });
-        const P = TABLE[h.id], fits = ([a, b]) => P && P.rows.some(r => plain(bare(r[0])) === a && new RegExp('^' + plain(bare(r[1])).replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\{\d\}/g, '(.+)') + '$').test(b)), [least, most] = [(FEWER[h.id] || [3])[0], 5];
+        const P = TABLE[h.id], fits = ([a, b]) => P && P.rows.some(r => plain(bare(r[0])) === a && new RegExp('^' + plain(bare(r[1])).replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\{\d\}/g, '(.+)') + '$').test(b)), [least, most] = [(FEWER[h.id] || [3, 3])[1], 5];
         if (!P) k = 'no such page'; else if (title !== plain(bare(P.name))) k = `called "${title}"`; else if (rows.length < least || rows.length > most) k = `${rows.length} rows, not ${least} to ${most}: ${rows.map(r => r[0]).join(', ')}`; else if (new Set(rows.map(r => r[0])).size !== rows.length) k = `a row twice: ${rows.map(r => r[0])}`;
         else { const odd = rows.find(r => r.length !== 2 || !fits(r) || /undefined|NaN|null|\{\d\}|\[object|Infinity/.test(r.join(' ')) || r[1].replace(/\s/g, '').length > 95); if (odd) k = `"${odd.join(': ')}"`; }
         $('hk-keyclose').click(); if (!$('m-hkey').hidden) k = k || 'Close leaves it open'; else if (!back) k = k || 'the focus is not back on the ?';
@@ -305,7 +306,7 @@ function odd() {
   { const hc = WORLD.nation(5, 'close'); H.academy(hc, H.nation(hc), H.HC.max - hc.pool.length); visit('a nation with a full squad', [['its close season', () => H.hub()]]); const kid = hc.youth[0]; if (kid) visit('a nation with a full squad', [['Make Room', () => { H.swapOpen(kid.id); $('m-hswap').hidden = true; }]]); hc.pool.splice(0, 5); visit('a nation short of players', [['its close season', () => H.hub()]]); }
   { const hc = WORLD.nation(5, 'squad'); for (let g = 0; g < 400 && !(hc.year === 4 && hc.win === 'world' && hc.stage === 'tests'); g++) { if (hc.stage === 'squad') H.announce(H.squadPick(hc)); else if (hc.stage === 'tests') H.sim(); else if (hc.stage === 'done') H.advance(); else H.newYear(); } nation('a nation at a World Cup', hc); }
   odd(); j = WORLD.both(); const N = H.get(); visit('both jobs', [['the club\'s close season', () => { C.mode = true; C.hubOpen(); }], ['the nation\'s', () => { C.mode = false; H.hub(); }]]); C.mode = true; C.newSeason(); season('both jobs', j); C.mode = false; nation('both jobs, the nation', N);
-  j = WORLD.both(); H.set(null); j.offered = true; visit('the Call', [['asked', () => { C.mode = true; C.hubOpen(); }]]); WORLD.none(); visit('nobody yet', [['Manage', () => C.manageOpen()], ['a new club', () => C.newOpen()], ['a new nation', () => H.newOpen()]]);
+  j = WORLD.both(); H.set(null); j.offered = true; visit('the Call', [['asked', () => { C.mode = true; C.hubOpen(); }]]); WORLD.none(); visit('nobody yet', [['Manage', () => C.manageOpen()], ['a new club', () => C.newOpen()], ['a new nation', () => H.newOpen()], ['Skills Duel', () => T.sduel.open(null)]]);
   ok(!faults.length, `${readings} pages looked at, for a club on the full game, on Juniors, on Minis, of your own, warned and in the red, a nation and both jobs: each opens, and each ? (${pressed.length} pressed) brings up its card, its name and its rows, every condition and number run${few(faults)}`);
   ok(readings > 600 && linesRead > 20000, `${linesRead} lines read`);
 }
