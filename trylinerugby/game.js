@@ -22592,6 +22592,11 @@ const HC_LEAD = HC_KEYS.map((k, i) => [1, 2, 3, 4, 5, 6, 7].reduce((a, sh) => (H
 const HC_FIT_NAMES = [K_('Fresh'), K_('Tired'), K_('Spent')];
 const hcFwd = s => s >= 1 && s <= 3;
 const hcPts = a => 1 + (clamp(a, 1, 5) - 1)*98/4;    // a team ability (1 to 5) as a career rating (1 to 99): careerAbil the other way
+/* A player's skill as Manage shows it: his 1 to 99 on the 40 to 99 his rating is on (the owner, 26 Dec 2026: a player rated 43 read Pace 1 and
+   Kicking 1). It is the rating's own sum for one skill, so a player with the same skill throughout is rated what each of them reads, and how
+   his rating is made adds up from the numbers beside it. Only what is shown: the skill itself, and how he plays, are as they were. */
+const hcShown = v => Math.round(40 + (clamp(v, 1, 99) - 1)*59/98);
+const hcShownMove = (v, d) => hcShown(v) - hcShown(v - d);   // and a change of d that brought it to v
 const hcRow = nat => HC_KEYS.map(k => abilityOf(nat, k));   // the nation's row as the game rates it now
 /* A seeded stream for the pool and the academy (mulberry32), so a seed is always the same men; the season's draws are the game's rnd. */
 function hcRng(seed) {
@@ -22779,10 +22784,10 @@ function hcPickSquad(men) {
    shirt that kicks most (the fly-half first), never by the skill on his page alone: a Spent fly-half is not the side's best kicker. */
 const hcPickCaptain = xi => xi.filter(Boolean).slice().sort((a, b) => b.caps - a.caps || b.age - a.age || a.id - b.id)[0] || null;
 const hcKicking = (m, shirt) => hcManAbility(m, shirt, 'kicking');
-/* The seven's kickers, best first: [{ m, shirt, v }], v his Kicking today on the 1 to 99 of his page. */
+/* The seven's kickers, best first: [{ m, shirt, v }], v his Kicking today as his page shows it (hcShown). */
 function hcKickers(xi) {
   return xi.map((m, i) => (m ? { m, shirt:i + 1, a:hcKicking(m, i + 1) } : null)).filter(Boolean)
-    .sort((x, y) => y.a - x.a || HC_W.kicking[y.shirt - 1] - HC_W.kicking[x.shirt - 1] || x.m.id - y.m.id).map(x => ({ m:x.m, shirt:x.shirt, v:Math.round(hcPts(x.a)) }));
+    .sort((x, y) => y.a - x.a || HC_W.kicking[y.shirt - 1] - HC_W.kicking[x.shirt - 1] || x.m.id - y.m.id).map(x => ({ m:x.m, shirt:x.shirt, v:hcShown(hcPts(x.a)) }));
 }
 const hcPickKicker = xi => (hcKickers(xi)[0] || {}).m || null;
 /* The men a shirt can have from these, best first, with nobody knocked (n of them; every one by default). */
@@ -49783,7 +49788,7 @@ const hkYearChange = m => (m && m.sk && Array.isArray(m.dl) && m.dl.some(Boolean
 /* "From Your Coaching: +1 Pace": the part of last year's growth his coaching gave (dc), the biggest first; '' with none. */
 function hkCoaching(m) {
   const name = Object.fromEntries(careerSkills()), dc = m && Array.isArray(m.dc) ? m.dc : [];
-  const parts = HC_KEYS.map((k, i) => ({ k, v:dc[i] | 0, i })).filter(p => p.v > 0).sort((a, b) => b.v - a.v || a.i - b.i);
+  const parts = HC_KEYS.map((k, i) => ({ k, v:dc[i] ? hcShownMove(m.sk ? m.sk[i] : 99, dc[i] | 0) : 0, i })).filter(p => p.v > 0).sort((a, b) => b.v - a.v || a.i - b.i);
   return parts.length ? T_('From Your Coaching: {0}', parts.map(p => '+' + p.v + '\u00a0' + T_(name[p.k])).join(', ')) : '';
 }
 /* A women's side's name in Japanese may go over two lines only before 女子 (イングランド / 女子): the rest is kept whole (word-break:keep-all,
@@ -50057,7 +50062,7 @@ function renderHcMan(m) {
   const grew = !retired && Array.isArray(m.dl) && m.dl.some(Boolean), coaching = grew ? hkCoaching(m) : '';   // last close season's change (Stage 3): hidden while none is kept
   const mid = parts ? `<p class="lbl hn-h" data-fit>${T_('How the {0} Is Made', ovr)}</p>
     <div class="hn-bar" role="img" aria-label="${esc(parts.map(p => T_(skillName[p.k]) + ' ' + p.add).join(', '))}">${parts.map(p => `<i style="--k:${CAREER_COL[p.k]};flex:${p.add} 1 0"></i>`).join('')}</div>
-    <ul class="hn-parts${grew ? ' grew' : ''}">${parts.map(p => `<li style="--k:${CAREER_COL[p.k]}"><span class="lbl" data-fit>${T_(skillName[p.k])}</span><span class="hn-v">${p.v}</span>${grew ? `<span class="hn-dl">${hkDelta(m.dl[HC_KEYS.indexOf(p.k)])}</span>` : ''}<b>+${p.add}</b></li>`).join('')}</ul>
+    <ul class="hn-parts${grew ? ' grew' : ''}">${parts.map(p => `<li style="--k:${CAREER_COL[p.k]}"><span class="lbl" data-fit>${T_(skillName[p.k])}</span><span class="hn-v">${hcShown(p.v)}</span>${grew ? `<span class="hn-dl">${hkDelta(hcShownMove(p.v, m.dl[HC_KEYS.indexOf(p.k)] | 0))}</span>` : ''}<b>+${p.add}</b></li>`).join('')}</ul>
     <p class="hn-lean" data-fit="wrap">${esc(T_('At {0}, {1} counts most.', hkShirtName(m.pos), T_(skillName[hcShirtLean(m.pos)])))}</p>${alt}${grew ? `<p class="hn-line hn-last" data-fit="wrap">${esc(T_('Last Year##a player’s change over the last close season'))} ${hkDelta(hkYearChange(m)) || `<span class="hk-dl">${T_('No Change')}</span>`}${coaching ? `<span class="hn-coach">${esc(coaching)}</span>` : ''}</p>` : ''}` : `<p class="hn-lean">${esc(hcIsClub(hc) ? TN_(m.caps, 'Retired after {0} game.', 'Retired after {0} games.') : TN_(m.caps, 'Retired after {0} cap.', 'Retired after {0} caps.'))}</p>`;
   // the right: his special skills as his card has them (in the next Test's seven, as hcStarsOf shares them out), earned lit, one another
   // man in the seven holds dimmed with his name, his shirt's close ones dimmed with what they need; then what earns each of his shirt's
@@ -50066,12 +50071,12 @@ function renderHcMan(m) {
   const traits = m.sk ? hcTraitsOf(m, seven) : [];
   const say = t => (t.on ? esc(T_(HK_TRAIT_SAY[t.tr.id])) + (t.shirt !== here ? ' ' + esc(T_('At {0}.##the shirt a special skill belongs to', hkShirtName(t.shirt))) : '')
     : t.held != null ? esc(T_('{0} has it in this seven.##a special skill', hcName(hcMan(hc, t.held) || { s:'' })))
-    : esc(T_('{0} {1}, needs {2}', T_(skillName[t.tr.skill]), t.v, HC.star)));
+    : esc(T_('{0} {1}, needs {2}', T_(skillName[t.tr.skill]), hcShown(t.v), hcShown(HC.star))));
   const trait = t => `<li class="hn-trait${t.on ? '' : ' off'}" style="--k:${CAREER_COL[t.tr.skill]}"><span class="cr-trait${t.on ? '' : ' off'}"><b data-fit>${T_(t.tr.name)}</b></span>
       <span class="hn-say" data-fit="wrap">${say(t)}</span></li>`;
   const rest = retired ? [] : TRAITS.filter(tr => tr.shirts.includes(m.pos) && !traits.some(t => t.tr === tr));
   const right = !m.sk ? '' : `<p class="lbl hn-h" data-fit>${T_('Special Skills')}</p>${traits.length ? `<ul class="hn-traits">${traits.map(trait).join('')}</ul>` : `<p class="hn-none">${retired ? T_('None.##special skills') : T_('None yet.##special skills')}</p>`}
-    ${rest.length ? `<p class="hn-rule">${rest.map(tr => `<span data-fit="wrap">${esc(T_('{0}: earned with {1} {2}.', T_(tr.name), T_(skillName[tr.skill]), HC.star))}</span>`).join('')}</p>` : ''}`;
+    ${rest.length ? `<p class="hn-rule">${rest.map(tr => `<span data-fit="wrap">${esc(T_('{0}: earned with {1} {2}.', T_(tr.name), T_(skillName[tr.skill]), hcShown(HC.star)))}</span>`).join('')}</p>` : ''}`;
   $('hn-card').innerHTML = `<div class="hn-col hn-id">${left}</div><div class="hn-col hn-bd${grew ? ' grew' : ''}">${mid}</div>${right ? `<div class="hn-col hn-tr">${right}</div>` : ''}`;
   const cb = $('hn-cap'); if (cb) cb.addEventListener('click', e => { if (!careerTapEarly(e, hkManAt)) hcManCaptain(); });
   if (!$('s-coach-player').hidden) careerFit($('s-coach-player'));
@@ -50131,7 +50136,7 @@ function hcKeyHtml() {
     row(`<span class="hz-fit f1"><i aria-hidden="true"><b></b><b></b><b></b></i>${T_('Tired')}</span>`, T_('Fitness'), hcIsClub(hcJob()) ? T_('Tired and Spent play below their best. A Knock misses the next game.') : T_('Tired after three Tests in a row, Fresh after a Test off. A Knock misses the next Test.')),   /* a club's own line: a start never tires a player there (clubFitness, src/club.js). (22 Dec 2026) the rule now, and what a Knock means (the review: the first build's Key had lost it); beside the armband, the other four-line row, so the two-column Key keeps its height at 568x320 in French */
     row(`<span class="hz-k">${hkBoot}</span>`, T_('Goal Kicker'), T_('Takes the conversions and penalties.')),
     row(`<svg class="hk-form up" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1 9.5 8.5H.5z"/></svg><svg class="hk-form dn" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 9 9.5 1.5H.5z"/></svg>`, T_('Form'), T_('In form, a little better; out of form, a little worse.')),
-    row(hkStar, T_('Special Skill'), T_('Earned with {0} in the skill it needs, in a shirt that has it.', HC.star)),
+    row(hkStar, T_('Special Skill'), T_('Earned with {0} in the skill it needs, in a shirt that has it.', hcShown(HC.star))),
     row(`<span class="hk-pot"><i class="on">★</i><i class="on">★</i><i>★</i></span>`, T_('Potential'), T_('How good a young player could become.')),
     hcIsClub(hcJob()) ? row(`<span class="hz-bond b2 key"><span>${T_('Trusted##a partnership')}</span></span>`, T_('Partnerships'), T_('Half-backs, or a front row: Settled after {0} starts together, Trusted after {1}.', CLUBP.at[0], CLUBP.at[1]) + (hkKids() || clubMoneyBand(hcJob()) === 'none' ? '' : ' ' + T_('It lifts the side a little.##a partnership'))) : ''].join('');
 }
@@ -50372,11 +50377,11 @@ function hzMarks(S) {
   hzTray(S); hzListDraw(S); hzFitAll($('hz-panel'));
 }
 /* Where HZ_ALIKE or more of the two's five skills are the same (the bottom leagues' clubs are at the least the game has, so most of their
-   players' skills are too: 1 against 1 four times over), those give way to the two's ages and potential, which is how you choose between
+   players' skills are too: 40 against 40 four times over), those give way to the two's ages and potential, which is how you choose between
    them (the owner, 23 Dec 2026). One skill level is news of its own, and stays. */
 const HZ_ALIKE = 2;
 /* The numbers' cells after the rating: { k:the skill's place in HC_KEYS } for each shown, then 'age' and 'pot' where they are. */
-const hzCells = (A, B) => { const all = HC_KEYS.map((k, i) => i), differ = B ? all.filter(i => A.sk[i] !== B.sk[i]) : all; return all.length - differ.length >= HZ_ALIKE ? [...differ, 'age', 'pot'] : all; };
+const hzCells = (A, B) => { const all = HC_KEYS.map((k, i) => i), differ = B ? all.filter(i => hcShown(A.sk[i]) !== hcShown(B.sk[i])) : all; return all.length - differ.length >= HZ_ALIKE ? [...differ, 'age', 'pot'] : all; };
 /* A player's potential as a number of stars; past his growing years (HC.peak) none, a dash, as his sheet shows none. */
 const hzPotOf = m => (m.age < HC.peak ? hkPotOf(m) : 0);
 /* The numbers of two players side by side at shirt n, the better of each marked: the rating there, then hzCells' (B null: A's alone). The panel's,
@@ -50387,7 +50392,7 @@ function hzStats(A, B, n) {
   const stars = v => (v ? `<b>${v}</b><i aria-hidden="true">★</i>` : '–'), say = v => (v ? T_('Potential {0} of 3', v) : '–');
   const pot = (a, b) => `<div class="hz-st pot"><span class="k" data-hfit>${T_('Potential')}</span><span class="v">${[[a, b], [b, a]].map(([x, y]) => `<span class="${x > y ? 'up' : ''}" role="img" aria-label="${say(x)}">${stars(x)}</span>`).join('')}</span></div>`;
   const age = (a, b) => `<div class="hz-st age"><span class="k" data-hfit>${T_('Age##a player’s, beside another’s')}</span><span class="v"><span>${a}</span><span>${b}</span></span></div>`;   // neither better: young or seasoned is your call
-  return `<div class="hz-stats" style="--n:${cells.length + 1}">${cell(T_('No. {0}##shirt', n), hcRating(A, n), B ? hcRating(B, n) : null, true)}${cells.map(i => (i === 'age' ? age(A.age, B.age) : i === 'pot' ? pot(hzPotOf(A), hzPotOf(B)) : cell(T_(skill[HC_KEYS[i]]), A.sk[i], B ? B.sk[i] : null))).join('')}</div>`;
+  return `<div class="hz-stats" style="--n:${cells.length + 1}">${cell(T_('No. {0}##shirt', n), hcRating(A, n), B ? hcRating(B, n) : null, true)}${cells.map(i => (i === 'age' ? age(A.age, B.age) : i === 'pot' ? pot(hzPotOf(A), hzPotOf(B)) : cell(T_(skill[HC_KEYS[i]]), hcShown(A.sk[i]), B ? hcShown(B.sk[i]) : null))).join('')}</div>`;
 }
 /* The shirt he is best at today and his rating there: his own first of level ones, then his second. */
 function hzBestAt(m) {
@@ -54135,7 +54140,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     watch:dayStartReplay, reelPlay:dayReelPlay, tryDue:dayTryDue, skipReplay:daySkipReplay, SHOW:DAY_SHOW, REEL:DAY_REEL,  watching:dayWatching, stop:dayStopReplay, watchFrame:dayWatchFrame,
     skip:daySkipIntro, cue:dayCue, tuning:DAY_TUNE },
   coach:{ HC, W:HC_W, WORLD:HC_WORLD, WORLD_LINES:HC_WORLD_LINES, rivals:hcRivals, worldOf:hcWorldOf, rival:hcRival, worldYear:hcWorldYear, worldNew:hcWorldNew, worldClean:hcWorldClean, academies:hcAcademies, worldLo:hcWorldLo, worldHi:hcWorldHi, KEYS:HC_KEYS, PROFILE:HC_PROFILE, ALT:HC_ALT, FIT_NAMES:HC_FIT_NAMES, WINDOWS:HC_WINDOWS, STAGES:HC_STAGES, SUMMER:HC_SUMMER, TARGET:HC_TARGET, NEWS:HC_NEWS_LINES, EVERY:HC_EVERY,
-    POOLS:HC_NAME_POOLS, FROM:HC_NAME_FROM, DENY:HC_NAME_DENY, SPONSOR:HC_NAME_SPONSOR, nameOk:hcNameOk, nameKey:hcNameKey, deny:hcDeny, nameDraw:hcNameDraw, name:hcName, rng:hcRng, row:hcRow, pts:hcPts, cap:hcCap,
+    POOLS:HC_NAME_POOLS, FROM:HC_NAME_FROM, DENY:HC_NAME_DENY, SPONSOR:HC_NAME_SPONSOR, nameOk:hcNameOk, nameKey:hcNameKey, deny:hcDeny, nameDraw:hcNameDraw, name:hcName, rng:hcRng, row:hcRow, pts:hcPts, shown:hcShown, shownMove:hcShownMove, cap:hcCap,
     poolNew:hcPoolNew, calibrate:hcCalibrate, firstSeven:hcFirstSeven, blendOf:hcBlendOf, manAbility:hcManAbility, rating:hcRating, overall:hcOverall, pickSeven:hcPickSeven, pickSquad:hcPickSquad, starsOf:hcStarsOf, develop:hcDevelop, academy:hcAcademy, fitness:hcFitness, formPlayed:hcFormPlayed, kickers:hcKickers, pickKicker:hcPickKicker, pickCaptain:hcPickCaptain, calTarget:hcCalTarget, careerKicker, careerGoalNat,
     get:() => headCoach, set:v => { headCoach = v; }, clean:cleanCoach, nations:hcNations, nation:hcNation, defaultNation:hcDefaultNation, calendar:hcCalendar, create:hcNew, start:hcStart, end:hcEnd, open:hcOpen, locked:hcLocked, free:storeCoachFree,
     ahead:hcAhead, man:hcMan, squadMen:hcSquadMen, squadPick:hcSquadPick, squadSet:hcSquadSet, announce:hcAnnounce, sheet:hcSheet, sheetOk:hcSheetOk, sheetSet:hcSheetSet, pickForMe:hcPickForMe, auto:hcAuto, kids:hcKids, swap:hcSwap, swapMen:hcSwapMen, places:hcPlaces, sheetPlaces:hcSheetPlaces, bench:hcBench, rested:hcRested, fitOf:hcFitOf, pickVal:hcPickVal, carry:hcCarry, carried:hcCarried, lastTest:hcLastTest, sheetSnap:hcSheetSnap, sheetRestore:hcSheetRestore, captain:hcCaptainSet, kicker:hcKickerSet, recordAs:hcRecord, openWindow:hcOpenWindow,
