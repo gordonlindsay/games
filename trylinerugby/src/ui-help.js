@@ -25,7 +25,9 @@ function hintCut() { for (const s of [0, 1]) if (HO[s]) HO[s].cur = null; }   //
 function hintDev(s) { return two.on ? (seatScheme(s) ? 'kb' : 'pad') : lastDev; }   // one player: the last device that acted; two player: the seat's own
 const card = (title, rule, rows, kick) => ({ title, rule, rows, kick:!!kick });
 const row = (chips, text) => ({ chips, text });
-const chip = (act, label) => ({ act, label:label || T_(CHIP_LABEL[act]) });
+const chip = (act, label, at) => ({ act, label:label || T_(CHIP_LABEL[act]), at:at || padPlace(act) });   // at: where the button is on a controller (padPlace, src/input-devices.js), for its badge
+/* Tackle and Block are the right button, Switch the bottom one: named here in English, as the button is, for the badge (chip). */
+const chipOf = (act, word) => chip(act, T_(word), padPlace(act, word));
 function hintFor(s) {                                      // the card for seat s now, or null
   if (!M || M.demo || M.auto || !hintsOn(s)) return null;
   if (practice && (practice.ready || practice.done)) return null;   // a drill's ready and result cards: no card behind them (the Driving drill stages its scrum under the ready card)
@@ -38,8 +40,8 @@ function hintFor(s) {                                      // the card for seat 
       const own = seatOfTeam(c.own) === s, k = c.kind;
       if (own) return k === 'past' ? card(T_('Get Past'), T_('To Their Open Side'), [row([chip('x')], kb ? T_('Step on Gold##ring') : T_('Flick on Gold##ring'))])
         : k === 'pass' ? card(T_('Key Pass'), T_('Dummy If They Drift'), [row([chip('a', T_('Pass')), chip('b', T_('Dummy'))], T_('On Gold##ring'))])
-        : k === 'tackle' ? card(T_('Tackle##move'), T_('They May Step'), [row([chip('a', T_('Tackle'))], T_('On Gold##ring'))])
-        : card(T_('Block##move'), T_('They May Dummy'), [row([chip('a', T_('Block'))], T_('On Gold##ring'))]);
+        : k === 'tackle' ? card(T_('Tackle##move'), T_('They May Step'), [row([chipOf('a', K_('Tackle'))], T_('On Gold##ring'))])
+        : card(T_('Block##move'), T_('They May Dummy'), [row([chipOf('a', K_('Block'))], T_('On Gold##ring'))]);
       if (!M.two || c.locked) return null;                   // the chooser's card goes at his lock, as his bottom-bar cue does
       return k === 'past' ? card(T_('Get Past'), T_('Before Gold##ring'), [row([chip('x')], T_('Guard a Shoulder'))])
         : k === 'pass' ? card(T_('Key Pass'), T_('Before Gold##ring'), [row([chip('x')], T_('Drift or Rush##defence'))])
@@ -60,7 +62,7 @@ function hintFor(s) {                                      // the card for seat 
   }
   const o = HO[s] && HO[s].cur;
   if (!o) return null;
-  return o === 'long' ? card(T_('Long Pass'), T_('Skips a Player'), [row([chip('a', T_('Pass'))], T_('Hold It##button'))])
+  return o === 'long' ? card(T_('Long Pass'), T_('Skips a Player'), [dev === 'pad' ? row([chip('a', T_('Long##pass'), 'left')], T_('Tap It##button')) : row([chip('a', T_('Pass'))], T_('Hold It##button'))])   // a controller has a button of its own for it
     : o === 'sprint' ? card(T_('Sprint##move'), '', [row([chip('c', T_('Sprint'))], T_('Hold It##button'))])
     : runMoves() && (o === 'step' || o === 'dummy' || o === 'goose' || o === 'hand') ? runHint(s, o)
     : o === 'step' ? card(T_('Side Step'), T_('Near a Tackler'), [row([chip('v')], kb ? T_('Tap Across##key') : T_('Flick Across##stick'))])
@@ -68,14 +70,24 @@ function hintFor(s) {                                      // the card for seat 
     : o === 'offload' ? card(T_('Offload##move'), T_('As You’re Tackled'), [row([chip('a', T_('Offload'))], T_('Tap It##button'))])
     : card(T_('Drop Goal'), T_('In Range'), [row([chip('b', T_('Drop Goal'))], T_('Hold It##button'))]);
 }
-/* The runner's moves (src/running-moves.js) are named by where the stick goes on the screen, so the card is right on every camera and for
-   either side: up is the way he runs on the behind views, and across the screen on Top and in Two Player. */
+/* The runner's moves (src/running-moves.js) are named by where the flick goes on the screen, so the card is right on every camera and for
+   either side: up is the way he runs on the behind views, and across the screen on Top and in Two Player. A finger flicks Move, a controller
+   its right stick; the keys keep their two quick presses, which every keyboard seat has. */
+const RUN_FLICK = { u:K_('Flick Up'), d:K_('Flick Down'), l:K_('Flick Left'), r:K_('Flick Right') };
 const RUN_SAY = { u:{ one:K_('Up##stick'), two:K_('Up Twice') }, d:{ one:K_('Down##stick'), two:K_('Down Twice') }, l:{ one:K_('Left##stick'), two:K_('Left Twice') }, r:{ one:K_('Right##stick'), two:K_('Right Twice') } };
 function runScreen(s, dir) {                               // a runner's up, down, left or right, as seat s pushes it on the screen
   if (stickTurn(s)) return dir;
   return (dirOf(Math.max(0, teamOfSeat(s))) > 0 ? { u:'r', d:'l', l:'u', r:'d' } : { u:'l', d:'r', l:'d', r:'u' })[dir];
 }
 function runHint(s, o) {
+  const dev = hintDev(s);
+  if (dev !== 'kb') {
+    const way = o === 'goose' ? 'u' : o === 'hand' ? 'd' : (HO[s] && HO[s].side) || 'r', ch = [chip('mv', dev === 'pad' ? T_('Right Stick') : T_('Move##button'))], flick = T_(RUN_FLICK[runScreen(s, way)]);
+    return o === 'goose' ? card(T_('Goose Step'), T_('Beats a Chaser'), [row(ch, flick)])
+      : o === 'hand' ? card(T_('Hand-Off'), T_('As They Come In'), [row(ch, flick)])
+      : o === 'dummy' ? card(T_('Dummy##move'), T_('Toward a Teammate'), [row(ch, dev === 'pad' ? T_('Press It In##stick') : T_('Tap It##button'))])
+      : card(T_('Side Step'), T_('Beats Who’s in Front'), [row(ch, flick)]);
+  }
   const at = d => RUN_SAY[runScreen(s, d)], go = (HO[s] && HO[s].side) || 'r', from = go === 'r' ? 'l' : 'r';   // side: the way worth going when the card came up (hintOpenStep)
   return o === 'goose' ? card(T_('Goose Step'), T_('Beats a Chaser'), [row([chip('fwd')], T_(at('u').two))])
     : o === 'hand' ? card(T_('Hand-Off'), T_('As They Come In'), [row([chip('back')], T_(at('d').two))])
@@ -141,10 +153,15 @@ function keycapsFor(s, act) {                             // the keycaps a chip 
   const d = dirOf(Math.max(0, teamOfSeat(s)))*(fwd ? -1 : 1);   // back: the key toward his own line; fwd: the one toward theirs
   return kc(R ? (d > 0 ? 'ArrowLeft' : 'ArrowRight') : (d > 0 ? 'KeyA' : 'KeyD'));
 }
-const PAD_GLYPH = { a:'<i class="pad dia"><b></b><b></b><b class="on"></b><b></b></i>', b:'<i class="pad dia"><b></b><b class="on"></b><b></b><b></b></i>', c:'<i class="pad sh"></i>' };
+function padGlyph(at, id) {                                // a controller's part, drawn by its place: the diamond with one dot lit, the four at the top (Sprint's three lit, or L1 alone), the right stick, else the left. id: the join screen lights it while it is held
+  const d = id ? ` data-pad="${id}"` : '', on = '<b class="on"></b>', off = '<b></b>';
+  return PAD_SPOTS.includes(at) ? `<i class="pad dia"${d}>${padDots(at)}</i>`
+    : at === 'c' ? `<i class="pad sh"${d}>${on + on + off + on}</i>` : at === 'l1' ? `<i class="pad sh"${d}>${off + off + on + off}</i>`
+    : at === 'mv' ? `<i class="pad stick rs" translate="no"${d}>R</i>` : `<i class="pad stick"${d}></i>`;
+}
 function chipHtml(s, ch) {
-  const dev = hintDev(s), cls = ch.act === 'a' || ch.act === 'b' || ch.act === 'c' ? ch.act : 'x';
-  const badge = dev === 'kb' ? keycapsFor(s, ch.act) : dev === 'pad' ? (PAD_GLYPH[ch.act] || '<i class="pad stick"></i>') : '';
+  const dev = hintDev(s), cls = ch.act === 'a' || ch.act === 'b' || ch.act === 'c' ? ch.act : ch.act === 'mv' ? 'a' : 'x';   // Move is yellow, as on the pitch
+  const badge = dev === 'kb' ? keycapsFor(s, ch.act) : dev === 'pad' ? padGlyph(ch.at) : '';
   const wide = (badge.match(/<kbd/g) || []).length > 1 ? ' wide' : /pad sh/.test(badge) ? ' mid' : '';   // a two-keycap badge (A D, the arrow pair) or the shoulder glyph hangs over the chip's right end: the chip pads out so the badge never sits on its own label
   return `<span class="chip ${cls}${wide}">${esc(ch.label)}${badge ? '<span class="badges">' + badge + '</span>' : ''}</span>`;
 }
@@ -193,15 +210,15 @@ function tutStart(c) {
 function tutHtml(text) { return text.split(/(\{[A-Za-z0-9]+\})/).map(part => (/^\{[A-Za-z0-9]+\}$/.test(part) ? `<kbd class="kc">${esc(keyCap(part.slice(1, -1)) || part.slice(1, -1))}</kbd>` : esc(part))).join(''); }
 function tutCards(id, s) {
   const dev = hintDev(s), kb = dev === 'kb', pad = dev === 'pad', sch = seatScheme(s) || 'solo', R = sch === 'right';
-  const PAD = { a:T_('the Bottom Button'), b:T_('the Right Button'), c:T_('the Shoulder##controller') };
+  const PAD = { bottom:T_('the Bottom Button'), right:T_('the Right Button'), top:T_('the Top Button') };
   const key = act => '{' + KB[sch][act][0] + '}';
-  const name = (act, word) => (kb ? key(act) : pad ? PAD[act] : word);   // a keycap, the Bottom Button, or the button's own word
+  const name = (act, word, en) => (kb ? key(act) : pad ? PAD[padPlace(act, en)] : word);   // a keycap, the Bottom Button, or the button's own word. en: that word in English, where it moves the button (padPlace)
   const steer = kb ? (R ? T_('the Arrows') : T_('{0} and {1}', '{KeyA}', '{KeyD}')) : T_('the Stick'), aim = !(M && M.kids);   // Kids sets the aim
   switch (id) {
     case 'past': return [[T_('Get Past'), T_('Beat the Last Defender')], [T_('Get Past'), !kb ? T_('Flick the Stick Away From Them When the Ring Turns Gold') : R ? T_('Tap an Arrow Away From Them When the Ring Turns Gold') : T_('Tap {0} or {1} Away From Them When the Ring Turns Gold', '{KeyA}', '{KeyD}')]];
     case 'pass': return [[T_('Key Pass'), T_('Two on One')], [T_('Key Pass'), T_('Press {0} on Gold, or {1} If They Drift to Your Runner', name('a', T_('Pass')), name('b', T_('Dummy')))]];
-    case 'tackle': return [[T_('Tackle##move'), T_('You Are the Last Defender')], [T_('Tackle##move'), T_('Press {0} When the Ring Turns Gold. They May Step', name('a', T_('Tackle')))]];
-    case 'block': return [[T_('Block##move'), T_('Their Pass Crosses Your Player')], [T_('Block##move'), T_('Press {0} on the Real Release, Not the Dummy', name('a', T_('Block')))]];
+    case 'tackle': return [[T_('Tackle##move'), T_('You Are the Last Defender')], [T_('Tackle##move'), T_('Press {0} When the Ring Turns Gold. They May Step', name('a', T_('Tackle'), 'Tackle'))]];
+    case 'block': return [[T_('Block##move'), T_('Their Pass Crosses Your Player')], [T_('Block##move'), T_('Press {0} on the Real Release, Not the Dummy', name('a', T_('Block'), 'Block'))]];
     case 'scrum': return [[T_('Scrum'), T_('Crouch, Bind, Set')], [T_('Scrum'), T_('Press {0} on Set, Then Tap It Fast', name('a', T_('Push')))]];
     case 'lineout': return [[T_('Lineout'), T_('One Jumper Each')], [T_('Lineout'), T_('Press {0} So Your Jumper Is Up When the Ball Arrives', name('a', T_('Jump')))]];
     case 'maul': return maulTutCards(name, kb ? (stickTurn(s) ? (R ? T_('the Arrows') : T_('{0} and {1}', '{KeyA}', '{KeyD}')) : R ? T_('the Arrows') : T_('{0} and {1}', '{KeyW}', '{KeyS}')) : T_('the Stick'));   // src/maul.js: the stick's up and down (across the screen in a behind view)
@@ -239,16 +256,17 @@ $('tu-play').addEventListener('click', tutPlay);
 /* How to Play's two rows on a computer or with a controller (.desk-only): the solo map's first key for each job, as the buttons' corner
    keycaps show them (the arrows as CSS triangles, never a glyph), and the pad's glyphs by position, as the hint chips draw them */
 function renderHowTo() {
-  $('h-moves').hidden = !MOVES.run.on; $('h-flick').hidden = MOVES.run.on;   // the flick and the pull back only with the switch off (src/running-moves.js)
+  $('h-moves').hidden = !MOVES.run.on; $('h-flick').hidden = MOVES.run.on; $('h-move').hidden = !MOVES.run.on;   // the flick and the pull back only with the switch off (src/running-moves.js)
   $('h-hand').hidden = settings.cat === 'minis';           // tag rugby has no Hand-Off
   $('h-stepl').textContent = T_('Step Left##side step'); $('h-stepr').textContent = T_('Step Right##side step');   // the move: the close-up's Step Left is only "Left" in some languages
   const kc = code => (ARROW_KEY[code] ? `<kbd class="kc ar ${ARROW_KEY[code]}"></kbd>` : `<kbd class="kc">${esc(keyCap(code) || code.replace(/^Key/, ''))}</kbd>`);
   const caps = (codes, alt) => `<span class="ctl-kk${alt ? ' alt' : ''}">${codes.map(kc).join('')}</span>`, glyph = g => `<span class="ctl-kk">${g}</span>`;
-  const cell = (badge, label) => `<span class="ctl-k">${badge}${esc(label)}</span>`, K = KB.solo;
+  const cell = (badge, label) => `<span class="ctl-k">${badge}${esc(label)}</span>`, K = KB.solo, on = MOVES.run.on;
   $('h-kb').innerHTML = '<span class="lbl">' + T_('Keyboard') + '</span>' + cell(caps(K.m.slice(0, 4)) + caps(['ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight'], true), T_('Run'))
-    + cell(caps([K.a[0]]), T_('Pass')) + cell(caps([K.b[0]]), T_('Kick')) + cell(caps([K.c[0]]), T_('Sprint')) + cell(caps(['KeyP']), T_('Pause'));
-  $('h-pad').innerHTML = '<span class="lbl">' + T_('Controller') + '</span>' + cell(glyph('<i class="pad stick"></i>'), T_('Run')) + cell(glyph(PAD_GLYPH.a), T_('Pass'))
-    + cell(glyph(PAD_GLYPH.b), T_('Kick')) + cell(glyph(PAD_GLYPH.c), T_('Sprint')) + cell(glyph('<i class="pad st"></i>'), T_('Pause'));
+    + cell(caps([K.a[0]]), T_('Pass')) + cell(caps([K.b[0]]), T_('Kick')) + cell(caps([K.c[0]]), T_('Sprint')) + (on ? cell(caps([K.mv[0]]), T_('Move##button')) : '') + cell(caps(['KeyP']), T_('Pause'));
+  $('h-pad').innerHTML = '<span class="lbl">' + T_('Controller') + '</span>' + cell(glyph(padGlyph('x')), T_('Run')) + cell(glyph(padGlyph('bottom')), T_('Pass or Switch'))
+    + cell(glyph(padGlyph('left')), T_('Long Pass')) + cell(glyph(padGlyph('top')), T_('Kick')) + cell(glyph(padGlyph('right')), T_('Tackle')) + cell(glyph(padGlyph('l1')), T_('Switch')) + cell(glyph(padGlyph('c')), T_('Sprint'))
+    + (on ? cell(glyph(padGlyph('mv')), T_('Move##button')) : '') + cell(glyph('<i class="pad st"></i>'), T_('Pause'));
 }
 
 /* ---------- first-match coach (2026-10-30)
@@ -300,9 +318,13 @@ function coachPick() {
   for (const id of COACH_IDS) if (due.includes(id) && !tipSeen(id)) return id;
   return null;
 }
+function coachStep() {                                    // the Side Step's line, in the words of the device of whoever has the ball
+  const t = [0, 1].find(t => isHuman(t) && coachOpen(t).includes('step')), dev = hintDev(t == null ? 0 : seatOfTeam(t));
+  return !runMoves() ? 'flick' : dev === 'kb' ? 'stepKey' : dev === 'pad' ? 'stepPad' : 'step';
+}
 function coachShow(id) {
   coachMark(id);
-  coachLast = COACH_LINE[id === 'step' && !runMoves() ? 'flick' : id];
+  coachLast = COACH_LINE[id === 'step' ? coachStep() : id];
   say(coachLast, 'coach');
   coachUntil = performance.now() + 1700;
 }

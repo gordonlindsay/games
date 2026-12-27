@@ -1,9 +1,9 @@
 /* ---------- keyboard ----------
    By e.code, so the physical positions hold on any layout. One player (and the lone keyboard seat in two player) has the
    solo map; two seats on one keyboard take a half each: Player 1 on W A S D with F G H, Player 2 on the arrows with / . ,
-   (or Numpad 1 2 3). Ctrl, Cmd and Alt are never bound. */
+   (or Numpad 1 2 3). I is the runner's moves (src/running-moves.js), on the solo map alone. Ctrl, Cmd and Alt are never bound. */
 const KB = {
-  solo:  { m:['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'], a:['KeyJ', 'Space'], b:['KeyK', 'ShiftLeft', 'ShiftRight'], c:['KeyL'] },
+  solo:  { m:['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'], a:['KeyJ', 'Space'], b:['KeyK', 'ShiftLeft', 'ShiftRight'], c:['KeyL'], mv:['KeyI'] },
   left:  { m:['KeyW', 'KeyA', 'KeyS', 'KeyD'], a:['KeyF'], b:['KeyG'], c:['KeyH'] },
   right: { m:['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'], a:['Slash', 'Numpad1'], b:['Period', 'Numpad2'], c:['Comma', 'Numpad3'] },
 };
@@ -18,13 +18,13 @@ function seatScheme(s) {
 const ROUTES = new Map();
 function rebuildRoutes() {
   ROUTES.clear();
-  for (const s of [0, 1]) { const sch = seatScheme(s); if (!sch) continue; for (const act of ['m', 'a', 'b', 'c']) for (const code of KB[sch][act]) ROUTES.set(code, [s, act]); }
+  for (const s of [0, 1]) { const sch = seatScheme(s); if (!sch) continue; for (const act of ['m', 'a', 'b', 'c', 'mv']) for (const code of KB[sch][act] || []) ROUTES.set(code, [s, act]); }
   for (const code of ['KeyP', 'Escape']) ROUTES.set(code, [null, 'pause']);
 }
-const keyRoute = code => ROUTES.get(code) || null;         // [seat, act] with act one of m a b c pause, or null for an unbound key
+const keyRoute = code => ROUTES.get(code) || null;         // [seat, act] with act one of m a b c mv pause, or null for an unbound key
 function releaseAll() {                                    // a scheme change, or the window losing focus: nothing held can stick
   releaseTouch(); // a lost pointer release must not leave a button owned by an old finger
-  for (const inp of inputs) { inp.keys.clear(); inp.held.clear(); inp.src.a = inp.src.b = inp.src.c = 0; inp.aDown = inp.bDown = inp.cDown = false; inp.gest = null; }
+  for (const inp of inputs) { inp.keys.clear(); inp.held.clear(); inp.src.a = inp.src.b = inp.src.c = 0; inp.aDown = inp.bDown = inp.cDown = false; inp.gest = null; inp.mv = inp.mvKey = null; }
   rebuildRoutes();
 }
 rebuildRoutes();
@@ -62,7 +62,8 @@ function onKey(e, down) {
   if (two.on && r && r[0] != null) lightKey(code, down);
   if (!down) {
     for (const inp of inputs) { inp.keys.delete(code); inp.held.delete(code); }
-    if (r && r[0] != null && r[1] !== 'm') btn(inputs[r[0]], r[1], 1, false);
+    if (r && r[1] === 'mv') runKeyUp(inputs[r[0]]);
+    else if (r && r[0] != null && r[1] !== 'm') btn(inputs[r[0]], r[1], 1, false);
     return;
   }
   if (r) setDev('kb');
@@ -78,10 +79,13 @@ function onKey(e, down) {
   if (act === 'm') {
     if (e.repeat) return;                                 // keydown started on a card or during the introduction
     if (M.cut && M.cut.duel && !e.repeat && !inp.held.has(code)) { const d = KEYDIR[code]; if (d[0]) inp.flick = d[0]; }   // a step is a fresh sideways key during a duel
+    if (inp.mvKey && runKeyMove(inp, code)) return;        // I and a direction: a runner's move, and the key back toward his own line steers nothing
+    inp.lastKey = { code, at:performance.now() };
     inp.keys.add(code);
     return;
   }
   if (e.repeat) return;                                    // a repeat never presses
+  if (act === 'mv') { runKeyDown(inp); return; }
   btn(inp, act, 1, true);
 }
 function navKey(r, e) {                                    // two player only: the routed keys drive the menus and cards
@@ -97,11 +101,11 @@ window.addEventListener('keyup', e => onKey(e, false));
 
 /* ---------- controllers ----------
    Nothing runs until the first gamepadconnected, so phones pay nothing. Pads are polled once a frame, before the step loop.
-   Buttons are mapped by position (0 bottom, 1 right, 4-7 the shoulders and triggers, 9 Start, 12-15 the d-pad), never by
-   letter. In one player every pad drives slot 0; in two player a pad drives the seat it claimed. */
-const PADS = new Map();                                    // by gp.index: { b:[], stick, owner, used, std, act, navT, navDir }
+   Buttons are mapped by position (0 bottom, 1 right, 2 left, 3 top, 4-7 the shoulders and triggers, 9 Start, 11 the right stick
+   pressed, 12-15 the d-pad), never by letter. In one player every pad drives slot 0; in two player a pad drives the seat it claimed. */
+const PADS = new Map();                                    // by gp.index: { b:[], does, rs, stick, owner, used, std, act, navT, navDir }
 let padsOn = false;
-const BMAP = { big:0, small:1, start:9, dpad:{ 12:'PadUp', 13:'PadDown', 14:'PadLeft', 15:'PadRight' } };
+const BMAP = { big:0, small:1, left:2, top:3, l1:4, start:9, rs:11, dpad:{ 12:'PadUp', 13:'PadDown', 14:'PadLeft', 15:'PadRight' } };
 const isShoulder = i => i >= 4 && i <= 7;
 /* A PlayStation controller some browsers hand over as it comes, with no mapping (the owner, 27 Dec 2026, on a Mac: "it thinks square is X"): its own order is
    Square, X, Circle, Triangle, then the four shoulders, Share, Options, the two stick clicks, PS and the touchpad, and its d-pad is one dial (axis 9: -1 is up, round
@@ -122,9 +126,71 @@ function padButtons(gp, P) {                                // the buttons in th
   for (let k = 0; k < 4; k++) out.push((dial && dial[k]) || (last > 0 && padDown(gp.buttons[last + k], 12, false)) ? PAD_ON : PAD_UP);
   return out;
 }
+/* What each button is for (27 Dec 2026). The owner: "L1 should be change player. Triggers are either R1 or L2 or R2 should be sprint, that's
+   fine. X to be switch or pass. Circle to be tackle. And we need to think about kick. I think that should be triangle", and by pop-up "Square
+   for the longer pass", with the moves on the right stick. By position, so any make of pad is the same: X is the bottom one, Circle the
+   right, Square the left, Triangle the top.
+   padDoes is asked once, as a button goes down, and answers which of the slot's three it presses (a the big button's, b the small one's, c
+   Sprint) and what for, or null for nothing. The press keeps that answer until it is let go (padPress, padLift): a Pass whose ball is lost
+   under the thumb never becomes a change of player, and a release always reaches what the press began. In a close-up X is the big button and
+   Triangle the small one, Circle the big one too when the ball is theirs, and Triangle as well as X kicks at goal. The whole table is in the
+   README (Controls) and tools/controls.mjs holds it. A pad with no mapping of any kind (P.std) has only its first two buttons, the big and
+   the small, which do what the screen's do. */
+function cutBall(c) {                                      // whose ball it is in a close-up
+  if (c.duel) return c.kind === 'past' || c.kind === 'pass' ? c.own : 1 - c.own;
+  return c.kind === 'goal' ? c.g.team : c.kind === 'scrum' ? c.feed : c.team;
+}
+function padDoes(P, seat, i) {
+  if (!P.std) return i === BMAP.big ? ['a'] : i === BMAP.small ? ['b'] : null;
+  if (isShoulder(i) && i !== BMAP.l1) return ['c'];
+  const t = teamOfSeat(seat), c = M.cut;
+  if (i > BMAP.l1 || t < 0) return null;
+  if (M.tut) return i === BMAP.big ? ['a'] : i === BMAP.top ? ['b'] : null;   // the tutorial's card: X steps it on. A drop goal's Triangle may be down under it
+  if (c) {
+    if (i === BMAP.big) return ['a'];
+    if (i === BMAP.top) return c.kind === 'goal' && c.g.type !== 'drop' && !c.g.watch ? ['a'] : ['b'];
+    return i === BMAP.small && (c.after || cutBall(c) !== t) ? ['a'] : null;
+  }
+  if (practice && practice.space) return i === BMAP.big || i === BMAP.small ? ['a'] : i === BMAP.top ? ['b'] : null;   // a Skill Game with one button of its own: X, and Circle, which is Tackle
+  const ours = ourBall(t);
+  if (i === BMAP.big) return ours ? ['a', 'pass'] : proPinned(t) ? ['a', 'tackle'] : ['b', 'switch'];   // Pro Mode: he is always himself, so with nobody to change to it tackles too
+  if (i === BMAP.l1) return ours ? null : ['b', 'switch'];
+  if (i === BMAP.small) return ours ? null : ['a', 'tackle'];
+  return !ours ? null : i === BMAP.left ? ['a', 'long'] : ['b', 'kick'];
+}
+function padPress(P, inp, i, does, bit) {
+  const [k, as] = does;
+  if (k !== 'c') for (const j in P.does) if (P.does[j] === k) { delete P.does[j]; btn(inp, k, bit, false); }   // the later press has it: a pass is not held up by a thumb still on Tackle
+  P.does[i] = k;
+  if (k !== 'c' || !inp.cDown) btn(inp, k, bit, false);
+  btn(inp, k, bit, true, as);
+}
+function padLift(P, inp, i, bit) {
+  const k = P.does[i]; if (!k) return;
+  delete P.does[i];
+  if (!Object.values(P.does).includes(k)) btn(inp, k, bit, false);   // Sprint has three: held while any of them is
+}
+function padFlick(P, gp, inp, live) {                      // the right stick: one flick is one move (src/running-moves.js), and it comes back to the middle before the next. Its axes are 2 and 3, or 2 and 5 on a PlayStation controller as it comes, with its triggers between
+  const at = P.sony && gp.axes.length > 5 ? 5 : 3, x = gp.axes[2] || 0, y = gp.axes[at] || 0, m = hyp(x, y);
+  if (m < 0.35) P.rs = false;
+  if (m < 0.6 || P.rs || !P.std) return;
+  P.rs = true;
+  if (live) { setDev('pad'); runAsk(inp, { x, y }); }
+}
+/* Where a button is, for the words and the badges (padDots, padName): Tackle and its like on the right, a change of player at the bottom,
+   the big button's other jobs at the bottom too, and the small one's at the top. word: the English word on the button. */
+const PAD_RIGHT = new Set(['Tackle', 'Block', 'Pull Tag', 'Squeeze']);
+function padPlace(act, word) {
+  const w = String(word || '').split('##')[0];
+  return act === 'a' ? (PAD_RIGHT.has(w) ? 'right' : 'bottom') : act === 'b' ? (w === 'Switch' ? 'bottom' : 'top') : act;
+}
+const PAD_SPOTS = ['top', 'right', 'bottom', 'left'];
+const padDots = at => PAD_SPOTS.map(s => (s === at ? '<b class="on"></b>' : '<b></b>')).join('');   // the diamond, one of its four lit
+const PAD_NAMES = { bottom:K_('Bottom Button'), right:K_('Right Button'), top:K_('Top Button'), left:K_('Left Button'), c:K_('Trigger##controller button'), mv:K_('Right Stick') };
+const padName = (act, word) => T_(PAD_NAMES[padPlace(act, word)] || K_('Stick##joystick'));
 function padOf(gp) {
   let P = PADS.get(gp.index);
-  if (!P) { P = { index:gp.index, b:[], stick:false, owner:null, used:false, std:gp.mapping === 'standard' || padSony(gp), sony:padSony(gp), dial:false, act:null, navT:0, navDir:'' }; PADS.set(gp.index, P); }
+  if (!P) { P = { index:gp.index, b:[], does:{}, rs:true, stick:false, owner:null, used:false, std:gp.mapping === 'standard' || padSony(gp), sony:padSony(gp), dial:false, act:null, navT:0, navDir:'' }; PADS.set(gp.index, P); }
   return P;
 }
 const padSeat = P => (two.on ? P.owner : 0);
@@ -168,9 +234,11 @@ function pollPads() {
         if (i === BMAP.big || i === BMAP.start) daySkipIntro();
         continue;                                         // ignore simultaneous buttons on both pads even on the skip frame
       }
-      if (i === BMAP.big) { if (now && menu) navPress(seat); else btn(inp, 'a', bit, now); }
-      else if (i === BMAP.small) { if (now && menu) { if (M && M.paused) resume(); else navBack(seat); } else btn(inp, 'b', bit, now); }
-      else if (isShoulder(i)) { if (now && menu && typeof pickShoulder === 'function') pickShoulder(seat, i % 2 ? 1 : -1); if (!menu || !now) btn(inp, 'c', bit, now); }   // on the team screen a shoulder jumps a country: the left ones back, the right ones on
+      if (!now) padLift(P, inp, i, bit);
+      else if (!menu) { const does = padDoes(P, seat, i); if (does) padPress(P, inp, i, does, bit); else if (i === BMAP.rs && P.std) runAsk(inp, null); }   // the right stick pressed in: a Dummy
+      if (i === BMAP.big) { if (now && menu) navPress(seat); }
+      else if (i === BMAP.small) { if (now && menu) { if (M && M.paused) resume(); else navBack(seat); } }
+      else if (isShoulder(i)) { if (now && menu && typeof pickShoulder === 'function') pickShoulder(seat, i % 2 ? 1 : -1); }   // on the team screen a shoulder jumps a country: the left ones back, the right ones on
       else if (i === BMAP.start) { if (now) padStart(); }
       else if (i === 8) { if (now && playing() && typeof setHints === 'function') setHints(seat, !hintsOn(seat)); }   // Share: the hints in play off, and on again; their tick is for a finger or a mouse
       else if (i === 2 || i === 3) { if (now && menu) { if (typeof hkPadInfo === 'function' && hkPadInfo()) { /* the match-day sheet: the player sheet */ } else if (typeof pickLift === 'function') pickLift(seat); } }   // X or Y on the team screen: the ring off a card onto its side's buttons, and back; on Head Coach's match-day sheet, the player sheet of the one under the ring (src/ui-coach.js)
@@ -180,8 +248,10 @@ function pollPads() {
         else if (menu) navMove(seat, d[0], d[1]);
         else { if (M.cut && M.cut.duel && !inp.held.has(code)) { if (d[0]) inp.flick = d[0]; } inp.keys.add(code); }
       }
-      if (join) { if (i === BMAP.big) lightPad(seat, 'big', now); else if (i === BMAP.small) lightPad(seat, 'small', now); else if (isShoulder(i)) lightPad(seat, 'sh', now); }
+      if (join) { if (i === BMAP.big) lightPad(seat, 'big', now); else if (i === BMAP.small) lightPad(seat, 'right', now); else if (i === BMAP.top) lightPad(seat, 'small', now); else if (isShoulder(i) && i !== BMAP.l1) lightPad(seat, 'sh', now); }
     }
+    padFlick(P, gp, inp, !menu && !watching && !opening);
+    if (join && P.rs !== !!P.rsLit) { P.rsLit = P.rs; lightPad(seat, 'rs', P.rs); }
     // the left stick: a 0.20 radial dead zone, rescaled to 0..1; a latched stick writes nothing until it is back inside 0.25
     const ax = gp.axes[0] || 0, ay = gp.axes[1] || 0, m = hyp(ax, ay);
     if (watching || opening || P.waitCentre) {

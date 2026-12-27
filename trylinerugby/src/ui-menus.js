@@ -148,7 +148,7 @@ function resume() {
   if (!M) return;
   M.paused = false; $('m-pause').hidden = true; ptShut();
   pauseCameraPreview(false);
-  for (const inp of inputs) { inp.keys.clear(); inp.aPressed = inp.bPressed = inp.cPressed = false; inp.cDown = false; inp.flick = 0; inp.gest = null; }
+  for (const inp of inputs) { inp.keys.clear(); inp.aPressed = inp.bPressed = inp.cPressed = false; inp.cDown = false; inp.flick = 0; inp.gest = inp.mv = inp.mvKey = null; }
   clearCharge(); // a Kick released on the pause card must not fire when play resumes
   for (const s of M.side) s.pass = null;
   const c = M.cut;
@@ -903,11 +903,11 @@ const KEY_LEGEND = {
 };
 const ARROW_KEY = { ArrowUp:'u', ArrowLeft:'l', ArrowDown:'d', ArrowRight:'r' };
 function seatDev(s) { return seatScheme(s) ? T_('Keyboard') : T_('Controller'); }
-function legendHtml(s) {                                   // the seat's legend: four cells, Run Pass Kick Sprint, keycaps by the scheme (arrows as CSS triangles, never a glyph) or the pad's glyphs by position
+function legendHtml(s) {                                   // the seat's legend: Run Pass Kick Sprint, keycaps by the scheme (arrows as CSS triangles, never a glyph) or the pad's glyphs by position, with Tackle and Move, which have buttons of their own there
   const cell = (caps, label, four) => `<span class="lg"><span class="caps${four ? ' four' : ''}">${caps}</span><span class="lbl">${T_(label)}</span></span>`;
   const sch = seatScheme(s);
-  if (!sch) return cell('<i class="pad stick" data-pad="stick"></i>', K_('Run')) + cell('<i class="pad dia" data-pad="big"><b></b><b></b><b class="on"></b><b></b></i>', K_('Pass'))
-    + cell('<i class="pad dia" data-pad="small"><b></b><b class="on"></b><b></b><b></b></i>', K_('Kick')) + cell('<i class="pad sh" data-pad="sh"></i>', K_('Sprint'));
+  if (!sch) return cell(padGlyph('x', 'stick'), K_('Run')) + cell(padGlyph('bottom', 'big'), K_('Pass')) + cell(padGlyph('top', 'small'), K_('Kick'))
+    + cell(padGlyph('c', 'sh'), K_('Sprint')) + cell(padGlyph('right', 'right'), K_('Tackle')) + cell(padGlyph('mv', 'rs'), K_('Move##button'));
   const kc = code => (ARROW_KEY[code] ? `<kbd class="kc ar ${ARROW_KEY[code]}" data-code="${code}"></kbd>` : `<kbd class="kc" data-code="${code}">${keyCap(code)}</kbd>`);
   return KEY_LEGEND[sch].map(([label, codes]) => cell(codes.map(kc).join(''), label, codes.length > 1)).join('');
 }
@@ -920,7 +920,7 @@ function renderJoin() {
   for (const s of [0, 1]) {
     $('j-dev' + s).textContent = seatDev(s);
     $('j-kb' + s).hidden = two.seats[s].dev !== 'pad';   // its row keeps its height either way, so the two Difficulty rows stay level
-    $('j-leg' + s).innerHTML = legendHtml(s);
+    $('j-leg' + s).innerHTML = legendHtml(s); $('j-leg' + s).classList.toggle('six', !seatScheme(s));
     [...$('j-diff' + s).children].forEach((b, i) => b.setAttribute('aria-pressed', String(i === twoSel.levels[s])));
   }
   $('j-pad').hidden = two.seats[0].dev === 'pad' && two.seats[1].dev === 'pad';
