@@ -885,7 +885,7 @@ function pageScenes(T, H) {
       };
       CL.job = null; HC.set(null);
       let j = CL.start({ union:'ENG', county:'SUR', seed:9, id:CL.offersAt(CL.floorFor({ union:'ENG', county:'SUR' }), 9)[0] }); CL.mode = true; j.uw = 40;
-      CL.hubOpen(); await cap('hub-watch', 's-club'); click('cb-uw'); await cap('info-watch', 's-club-info'); click('ci-back');
+      CL.hubOpen(); await cap('hub-watch', 's-club'); click('cb-info'); await cap('info-watch', 's-club-info'); click('ci-back');
       j = two(); CL.hubOpen(); await cap('call', 's-club-call');
       click('cc-not'); await cap('not-yet', 's-coach-close');
       j.offered = true; j.uw = 100; CL.hubOpen(); click('cc-take'); await cap('taken', 's-coach-close');
@@ -1091,11 +1091,11 @@ function pageScenes(T, H) {
        picked and one resting; the events, asked, held and to wait for; staff and building in the season; Money with it all */
     'club-sponsors': async () => {
       const CL = T.club, HC = T.coach, P = T.profile.get(), age = P.age; P.age = 'adult'; CL.job = null; HC.set(null); const j = CL.start({ union:'ENG', county:'SUR', seed:8, id:CL.offersAt(CL.floorFor({ union:'ENG', county:'SUR' }), 8)[0] }); CL.mode = true; const W0 = CL.Q.n; CL.Q.n = 0;
-      CL.hubOpen(); await cap('hub', 's-club'); click('cb-sponsors'); for (const v of ['shirt', 'boards', 'ground']) { CL.sponsorsTab(v); for (const k of [0, 1, 2]) { CL.sponsorsPick(v + k); await cap(v + k, 's-club-sponsors'); } }
+      CL.hubOpen(); await cap('hub', 's-club'); click('cb-money'); click('cm-sponsors'); for (const v of ['shirt', 'boards', 'ground']) { CL.sponsorsTab(v); for (const k of [0, 1, 2]) { CL.sponsorsPick(v + k); await cap(v + k, 's-club-sponsors'); } }
       const said = {}; for (const v of ['shirt', 'boards', 'ground']) for (const k of [0, 1, 2]) { CL.sponsorsTab(v); CL.sponsorsPick(v + k); CL.sponsorsAsk(k); const h = j.hag && j.hag[v + k]; if (h && !said[h[1]]) { said[h[1]] = 1; await cap('answer' + h[1], 's-club-sponsors'); } }
-      CL.sponsorsTab('shirt'); const gap = T.debug.CONFIRM.gap; T.debug.CONFIRM.gap = -1; CL.sponsorsGo(); await cap('sign', 's-club-sponsors'); CL.sponsorsGo(); await cap('signed', 's-club-sponsors'); click('sp-back');
+      CL.sponsorsTab('shirt'); const gap = T.debug.CONFIRM.gap; T.debug.CONFIRM.gap = -1; CL.sponsorsGo(); await cap('sign', 's-club-sponsors'); CL.sponsorsGo(); await cap('signed', 's-club-sponsors'); click('sp-back'); CL.hubOpen();
       click('cb-tix'); await cap('ideas', 's-club-works'); CL.ideaTap('free'); await cap('idea', 's-club-works'); CL.worksTab('funds'); await cap('events', 's-club-works'); CL.fundTap('run'); await cap('event-ask', 's-club-works'); CL.fundTap('run'); await cap('event-held', 's-club-works'); T.debug.CONFIRM.gap = gap;
-      for (let g = 0; g < 3; g++) HC.sim(); CL.worksOpen('tix'); CL.worksTab('ideas'); await cap('idea-rests', 's-club-works'); click('wk-back'); await cap('hub-season', 's-club'); click('cb-money'); await cap('money', 's-club-money'); click('cm-tix'); await cap('money-tickets', 's-club-works'); click('wk-back'); if ($('s-club-money').hidden) throw Error('Back from the tickets is not Money'); click('cm-back'); click('cb-sponsors'); await cap('season', 's-club-sponsors'); click('sp-back');
+      for (let g = 0; g < 3; g++) HC.sim(); CL.worksOpen('tix'); CL.worksTab('ideas'); await cap('idea-rests', 's-club-works'); click('wk-back'); await cap('hub-season', 's-club'); click('cb-money'); await cap('money', 's-club-money'); click('cm-tix'); await cap('money-tickets', 's-club-works'); click('wk-back'); if ($('s-club-money').hidden) throw Error('Back from the tickets is not Money'); click('cm-sponsors'); await cap('season', 's-club-sponsors'); click('sp-back'); CL.hubOpen();
       j.funds = 60000; click('cb-works'); CL.worksTab('staff'); CL.worksUp(); await cap('staff-now', 's-club-works'); HC.sim(); CL.worksOpen(); await cap('staff-settled', 's-club-works'); CL.worksTab('ground'); await cap('build-season', 's-club-works'); CL.build('cap'); CL.build('pitch'); CL.worksOpen(); CL.worksTab('ground'); await cap('building', 's-club-works'); click('wk-back'); await cap('hub-building', 's-club');
       for (let g = 0; g < 2; g++) HC.sim(); CL.hubOpen(); await cap('hub-finished', 's-club'); click('cb-works'); await cap('finished', 's-club-works'); while (j.stage === 'tests') HC.sim(); CL.worksOpen(); CL.worksTab('staff'); await cap('done', 's-club-works'); CL.Q.n = W0; P.age = age; CL.job = null;
     },

@@ -36,7 +36,7 @@ const settings = D.settings(), setAge = v => { T.profile.get().age = v; }; D.CON
 const RULE = 'a page says what is, never how it works: that goes behind its ? (PAGE_HELP, src/page-help.js), or in a few words on the thing itself (AGENTS.md)';
 /* Where a sentence is the news, or somebody speaking: [the place, by its path on the page, and what it is, and where a place has more than one kind of line, how that one starts]. The whole list: a place is added here only where the line says what is. */
 const MAY = [
-  [/^#cb-say$|^#hx-world$/, 'the league\'s news, on the Club page and on a result in Skip Ahead: other clubs\' moves and results'],
+  [/^#hx-world$/, 'the league\'s news on a result in Skip Ahead: other clubs\' moves and results'],
   [/^#hr-news\b|\.hx-news\b|^#hx-matter$|^#(hg|cv|hv|cw)-line$|\.hv-press\b|\.hy-news\b|^#hg-body\b.*\.hg-names\b|\.mk-said\b|\.sp-said\b|^#hz-note\b/, 'news: a result, the season\'s end, the sack, what was just done'],
   [/^#hw-/, 'a match being watched'], [/^#hkt?-line$/, 'the target: what it takes to go through'],
   [/\.hq-why\b|\.hn-(say|lean|rule)\b/, 'a player: their mood, their character, what their shirt and their star ask of them'],

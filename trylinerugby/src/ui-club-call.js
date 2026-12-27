@@ -40,12 +40,13 @@ function clubWeekFirst() {
 /* At the club's season's end with both jobs: is the nation's summer still to come before the close season? Its Squad Day is what Continue
    brings (the review of Club 3: the button said Close Season). */
 const clubNatBeforeClose = job => clubLinked() && headCoach.stage === 'squad' && clubKeyLess(hcKeyOf(headCoach, job), [job.year, 99]);
-/* When the nation's step is not the next one: who, and after which of the club's rounds, never "Round 1 v Wales" ten rounds ahead of it (played through,
-   25 Dec 2026). The Summer Tests and the World Cup come after the league. */
+/* When the nation's step comes, for its button on the Club page: after which of the club's rounds, never "Round 1 v Wales" ten rounds ahead of it (played through,
+   25 Dec 2026), and nothing where it is the next one, which the card over the button is then. The Summer Tests and the World Cup come after the league. more: against whom. */
 function clubNatWhen(job, hc) {
-  if (clubNationDue() || job.stage !== 'tests' || hc.stage === 'close' || hc.stage === 'done') return hcFix(hc);
-  const [S, w] = hcKeyOf(hc, job), f = hcAhead(hc), when = S > job.year ? T_('Next Season') : w >= 80 ? T_('After the League') : T_('After Round {0}', Math.ceil(w));
-  return (f ? T_('v {0}', listName(f.teams[f.opp])) + ' · ' : '') + when;
+  if (clubNationDue()) return { when:'' };
+  if (job.stage !== 'tests' || hc.stage === 'close' || hc.stage === 'done') return { when:hcFix(hc) };
+  const [S, w] = hcKeyOf(hc, job), f = hcAhead(hc);
+  return { when:S > job.year ? T_('Next Season') : w >= 80 ? T_('After the League') : T_('After Round {0}', Math.ceil(w)), more:f ? T_('v {0}', listName(f.teams[f.opp])) : '' };
 }
 /* ---------- one close season for both jobs ---------- */
 /* On the club's close season (renderHcClose, src/ui-coach.js): the nation's in a few lines, who retired and who is thinking of it, who of its
