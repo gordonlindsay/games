@@ -947,6 +947,15 @@ python3 tools/blender/contact_sheet.py sheet.png      # a tinted contact sheet o
 - **The 2D close-up is the fallback**, as for the replay: no WebGL 2, a lost context, too slow, and always in Train Skills. `SCENE3D.on = false` (`// SCENE3D_TUNE`) is the game before it. The ground is made at kick-off (`s3Warm`), not as a ring closes, and its memory is kept until the match is left.
 - **Checked** by `node tools/scenes-3d.mjs` (default gate): the numbers in Node, and in Chrome the ring on the grass against the 2D one, pixel for pixel, with the boots standing in it uncovered. **Not measured:** a real iPhone, its speed, its heat or its memory.
 
+**How the 3D pictures are finished (2026-12-27).** The replay, the close-ups and the club's ground have texture: folds and a weave in the kit, a shine for each material, light through the edge of skin, blades of grass near the lens, wear and mud, puddles and dew that show the sky and the lamps, a shadow where each boot and body touches, turf and water thrown up, lamp beams at night and in the rain, cloud shadows over the club's ground, and a gentle grade for each weather. `src/look-3d.js`; `tools/look-3d.mjs` checks it.
+
+- **Each part is a switch in `LOOK3D`** (`cloth`, `shine`, `skin`, `blades`, `wet`, `contact`, `spray`, `beams`, `grade`). `LOOK3D.on = false` (`// LOOK3D_TUNE`) is the picture as it was, to the pixel.
+- **The cheap setting is that same picture.** A phone whose frames are slower than `REPLAY3D.drop` goes to it by itself, before its picture is made smaller. A driver that refuses a new shader gets it too.
+- **The same moment is the same picture.** What is in the air is worked out from the stride, the fall or the bounce, not kept from the frame before. No random number is read. Reduced Motion: nothing thrown up, no sway, no ripple.
+- **Nothing is downloaded for it.** Two small textures are made in the code as a match warms up. The blades have no depth of their own, so the ring and the shadows lie on them.
+- **What it costs.** Judge a change by timing the old and the new by turns in one browser. That browser draws without a graphics chip, where reading a texture is dear, so it is not a phone's own number. Men and stands that are out of the picture are no longer drawn, which pays for part of it.
+- **No motion blur.** It needs the whole picture drawn again.
+
 **The club's ground in 3D (2026-12-24, a first version).** The big picture on Your Ground (Staff & Ground, in club mode) is a model of the ground that the camera goes slowly round. `src/ground-3d.js`.
 
 - **The same ground.** It is made from the object the flat picture is made from (`wkArt`): each step of the stands, the pitch, the training centre and the medical room, the ad boards, how full it is, and scaffolding on what is being built this summer. Flags are plain halves of the club's two colours. No crest, no country's flag, no words.
@@ -1258,6 +1267,7 @@ The source files are **shared-closure sections, not independent ES modules**. Ea
 | `src/cups.js`, `src/ui-cups.js` | Silverware: the European Cup, World Cup, Home Nations Tour and Triple Crown, their screens and the Trophy Cabinet's kinds |
 | `src/render-*.js` | Pitch, players, close-up scenes and match drawing; `render-behind.js` is the optional behind views |
 | `src/replay-3d-men.js`, `src/replay-3d.js` | The 3D replay: the men as numbers, then the clip's clock, its camera and the WebGL 2 drawing (the 2D replay is `src/try-replay.js`) |
+| `src/look-3d.js` | How the 3D pictures are finished: cloth, skin, grass, wet turf, contact shadows, spray, beams and the grade, each with a switch |
 | `src/scenes-3d.js` | The duels in 3D, and the jackal at a stolen ruck (the 2D duels are `src/render-duels.js`) |
 | `src/ground-3d.js` | The club's ground in 3D on Your Ground (the flat picture is `src/club-ground-art.js`) |
 | `src/looks.js` | Player height, build, skin, hair and head style for the behind views |

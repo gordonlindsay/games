@@ -61,12 +61,12 @@ function s3Clips(B) {
    acts: [keys, u, w, legs] each laid over the last, u running along the keys (null is the stride again), w its weight, legs how much its legs count */
 function s3Man(p, o) {
   const look = lookOf(p), sc = look.h/1.8, B = r3Body(artBuild(look.b), look.g), C = r3Clips(B), g = r3Gait(o.v ?? 5.4), carry = o.carry || 0;
-  let q = r3Stride(new Float32Array(R3_POSE), B, artStrideStart(p) + (o.dist || 0)/(sc*g.length), g, carry, 0);
+  const phase = artStrideStart(p) + (o.dist || 0)/(sc*g.length); let q = r3Stride(new Float32Array(R3_POSE), B, phase, g, carry, 0);
   const still = 1 - r3Smooth(((o.v ?? 5.4) - 0.25)/0.7);
   if (still > 0) q = r3Mix(new Float32Array(R3_POSE), q, C.idle[0], still);
   for (const [keys, u, w = 1, legs = w] of o.acts || []) if (w > 0) q = r3Mix(new Float32Array(R3_POSE), q, r3Keys(new Float32Array(R3_POSE), q, keys, clamp(u, 0, keys.length - 1.001)), w, legs);
   if (o.look && !(o.down > 0.4)) { const a = r3Wrap(Math.atan2(o.look[1] - o.y, o.look[0] - o.x) - o.yaw); q[11] += (-clamp(a, -1.1, 1.1)*0.7 - q[11])*(1 - carry)*r3Smooth((2.7 - Math.abs(a))/0.5); }
-  return r3Stand({ x:o.x, y:o.y, yaw:o.yaw, bank:(o.bank || 0)*(1 - (o.down || 0)), speed:o.v ?? 5.4, carry, down:o.down || 0, lift:o.lift || 0, solid:!!o.solid, q, body:B, sc, wide:look.b/B.b, track:{ i:M.players.indexOf(p), p, look, sc } });
+  return r3Stand({ x:o.x, y:o.y, yaw:o.yaw, bank:(o.bank || 0)*(1 - (o.down || 0)), speed:o.v ?? 5.4, carry, down:o.down || 0, lift:o.lift || 0, solid:!!o.solid, step:{ phase, a:g.a, f:g.f, length:g.length }, q, body:B, sc, wide:look.b/B.b, track:{ i:M.players.indexOf(p), p, look, sc } });
 }
 const s3Seed = (x, y, k) => r3Hash(Math.round(x*37) + k*101, Math.round(y*41) + k*17);   // from where the moment happened: the same moment is the same picture
 const s3Way = c => (c.kind === 'past' && c.act) || (c.s3.v[1] < 0.5 ? -1 : 1);   // the side a runner goes to get by
@@ -273,7 +273,9 @@ function s3Frame(c, t, P, Pl, cam) {
     const show = S.past.has(p) ? 0 : S.look?.has(p) ? (S.look.get(p) ? 1 - r3Smooth((t - c.judged)/S3_GO) : 0) : 1, [x, y] = s3Still(p, t); if (show <= 0) continue;
     const m = s3Man(p, { x, y, yaw:Math.atan2(p.fy, p.fx), v:Math.min(v, 5), dist:v*0.35*t, look:[ball[0], ball[2]] }); m.show = show; men.push(m);
   }
-  return { men, ball, ...s3Axis(who, ball, held, t, b.fly ? r3Unit([c.P1 ? c.P1.x - c.P0.x : 0.1, 0, c.side || Math.sign(c.r0 ? c.r0.y - c.o0.y : 1) || 1]) : null), held, cam:wide, way:[dirOf(c.own), s3Side(wide)], keep:-1, time:t, cheer:c.good && t > c.judged ? r3Smooth((t - c.judged)/0.3) : 0.12, lens, cue:duelCues(c, P, t, s3Project(lens), lens.eye[1]) };
+  // where a man has come down, for the turf thrown up (src/look-3d.js)
+  const lands = [], landed = m => { const age = t - c.tk - 0.24; if (age >= 0 && age < 0.62 && m.down > 0.2) lands.push({ x:m.x, y:m.y, age, power:c.out === 'bighit' ? 0.9 : 0.6, dx:0, dy:0 }); }; if (c.out && t > c.tk) men.slice(0, 2).forEach(landed);
+  return { men, lands, ball, ...s3Axis(who, ball, held, t, b.fly ? r3Unit([c.P1 ? c.P1.x - c.P0.x : 0.1, 0, c.side || Math.sign(c.r0 ? c.r0.y - c.o0.y : 1) || 1]) : null), held, cam:wide, way:[dirOf(c.own), s3Side(wide)], keep:-1, time:t, cheer:c.good && t > c.judged ? r3Smooth((t - c.judged)/0.3) : 0.12, lens, cue:duelCues(c, P, t, s3Project(lens), lens.eye[1]) };
 }
 const s3Side = cam => (cam.eye[2] > cam.at[2] ? 1 : -1);
 function s3Axis(who, ball, held, t, fly) {                  // which way the ball points: across the man who has it, along its line in the air
