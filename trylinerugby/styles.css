@@ -1345,8 +1345,8 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
 .slim .hq-rt{padding-inline:3px;font-size:16px}
 .tiny .hq-hi .hk-pot + .hq-rt .hk-form{display:none}   /* a small phone: the stars or the arrow; both are on the panel */
 .tiny .hq-ln{letter-spacing:-.055em}   /* In scadenza, whole */
-.tiny .hq-head{gap:3px}
-.tiny .hq-head b{font-size:16px}
+.tiny .hq-head{gap:2px}
+.tiny .hq-head b{font-size:14px}
 .tiny .hq-head .lbl{letter-spacing:-.07em!important}   /* and Tallonatore over its own column */
 .flat .hq-hi{top:auto;bottom:3px}   /* four deep on a small phone, five on any: the name over the line and the rating, the stars left to the panel */
 .flat .hq-hi .hk-pot{display:none}
