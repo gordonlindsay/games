@@ -115,7 +115,7 @@ function proMark(r) {
     ctx.beginPath(); ctx.arc(sx, sy, r*(RM ? 1.9 : 1.5 + 1.4*u), 0, 7); ctx.stroke(); ctx.restore();   // reduced motion: it fades where it is
   }
   if (N && N.p && now - N.at < PRO.noT) {
-    const [sx, sy] = toS(...drawPos(N.p)), y = sy - r*2.7, R = Math.max(7, r*0.8), a = Math.min(1, 4*(1 - (now - N.at)/PRO.noT));
+    const [sx, sy] = toS(...drawPos(N.p)), y = sy - r*2.7 - (BV.tall ? BV.tall + (N.p === M.careerP ? 18 : 0) : 0), R = Math.max(7, r*0.8), a = Math.min(1, 4*(1 - (now - N.at)/PRO.noT));
     ctx.save(); ctx.globalAlpha = a;
     ctx.fillStyle = 'rgba(8,14,10,.88)'; ctx.beginPath(); ctx.arc(sx, y, R + 3, 0, 7); ctx.fill();
     ctx.strokeStyle = SUPPORT.tint; ctx.lineWidth = 3;

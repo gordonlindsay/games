@@ -969,12 +969,20 @@ python3 tools/blender/contact_sheet.py sheet.png      # a tinted contact sheet o
 - **A PlayStation controller's own order.** The owner, on a Mac: "it thinks square is X and some of the control mapping seems to be off". A browser that does not know the controller hands its buttons over in its own order, Square first, and the game read them by place: Square was Pass, X was Kick, and the rest did nothing. A controller with a dozen buttons and no mapping is read in that order now, its d-pad's dial too (`padSony`, `padButtons`, `src/input-devices.js`), which is most plain pads' order as well. The makes with an order of their own keep their first two buttons and the stick, as before.
 - **Hints with a controller.** "Some of the pop-ups that were showing hints, I was unable to select them with the controller": a page's first-time hint goes at any press, Share turns the hints in play off and on, and the Hints tick on a card can be reached.
 - **Checked** by `tools/people-3d.mjs` (every hoop's edge, five poses, two builds), `tools/look-people.mjs`, `tools/manage-bar.mjs`, `tools/club-crowds.mjs` and `tools/input-lifecycle.mjs` (every button, in each of the three ways a browser may give them).
+**Top in 3D (2026-12-27).** The owner, after the Skill Games: "Yes update top view also". Open play in Top has the match's players, in one player and Two Player. The controls, the camera and the game are as they were.
+
+- **How** (`topCam`, `src/render-match.js`): the grass is still seen from straight above, and the players stand on it as from High, half as large again and a little more (`TOP3D.size`). `topCam` is a camera so far off that nothing shrinks with distance, so the behind views' own drawing lays a player, a tackle and a ruck where Top's marks are.
+- **Marks:** the rings stay on the grass. The pointer, the words, the seat tags and your player's star stand clear of his head (`BV.tall`).
+- **The ball** is in the carrier's hands. In the air it leaves and meets them at their height.
+- **Still the figures seen from above:** until the 3D players are made, and if the graphics fail.
+- **Checked** by `tools/match-3d.mjs`: two matches in a row, the same match with them and without, his feet on his mark and one ball.
+
 **The Skill Games in 3D (2026-12-27, 1.39).** The owner, of a plan with samples: "Build Skill Games". All ten have the match's players, on the field and in the close-ups. The controls, the timing and the scoring are as they were.
 
 - **On the field** they come the way the match's do (`drawManBehind`, `m3Draw`). In a close-up `dvManAt` stands one by hand (`dvMan3`, `src/render-drill.js`): at his own height, so that the height bands stay true, with his shadow under him and the ball on him.
 - **When they come in** (`m3Quiet`): on the ready card, in Watch How, or in the first moment and a half of a go (or of a round, where a game counts each from nought), never later in one. Play pressed before they are made and drawn once: the pictures of before for that go. Another go, or the next game, keeps the ground and the kits of the last (`stage.drill`), so it has them from its first picture. The memory goes when the Skill Games are left.
 - **Ball Back** runs with the ball loose in one hand, then in both once Both Hands is pressed (the clip `hold`). **Driving** stands the packs closer, for these are slimmer. Training tops have no numbers, as before.
-- **Still the pictures of before:** the match behind the menus, which the home covers, and open play in Top.
+- **Still the pictures of before:** the match behind the menus, which the home covers (and open play in Top, until the entry above).
 - **Checked** by `tools/match-3d.mjs`: Watch How plays each game through with them and without, and every step and every random draw is the same.
 
 **The ball goes over in sight (2026-12-27, 1.38).** What the last review of 1.36 left for later. The owner: "keep going until 1.38 is live". `src/match-3d.js`.

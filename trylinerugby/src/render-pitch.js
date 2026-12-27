@@ -258,7 +258,7 @@ function passArms(p, sx, sy, r, kit) {
   ctx.beginPath(); ctx.moveTo(sx + nx, sy + ny); ctx.lineTo(hx, hy); ctx.moveTo(sx - nx, sy - ny); ctx.lineTo(hx, hy); ctx.stroke();
   ctx.globalAlpha = 1;
 }
-function drawBall(r) {
+function drawBall(r, men) {                              // men: among the 3D players, who are taller than the lift: it leaves and meets their hands at the height of them
   const b = M.ball, s = V.s;
   const [gx, gy] = toS(b.x, b.y);
   const rx = Math.max(4.4, 0.4*s);
@@ -267,7 +267,7 @@ function drawBall(r) {
   if (roll != null) { ctx.fillStyle = 'rgba(0,0,0,.12)'; ellipse(gx, gy, rx*(0.9 + 0.5*(1 - scG))*1.25, rx*(0.55 + 0.3*(1 - scG))*1.25); ctx.fill(); }   // a pass: a soft edge round the shadow, wider and fainter as the ball climbs off it
   ctx.fillStyle = 'rgba(0,0,0,.32)'; ctx.globalAlpha = 0.45 + 0.55*scG;
   ellipse(gx, gy, rx*0.9*scG, rx*0.55*scG); ctx.fill(); ctx.globalAlpha = 1;
-  const lift = b.z*s*0.55, sc = 1 + Math.min(b.z, 20)*0.035;
+  const lift = men ? s*(Math.min(b.z, 1.2)*1.5 + Math.max(0, b.z - 1.2)*0.55) : b.z*s*0.55, sc = 1 + Math.min(b.z, 20)*0.035;
   let ang = 0;
   if (b.state === 'held') { const [fx, fy] = svec(b.carrier.fx, b.carrier.fy); ang = Math.atan2(fy, fx); }
   else { const [vx, vy] = svec(b.vx, b.vy); if (hyp(vx, vy) > 0.5) ang = Math.atan2(vy, vx); }

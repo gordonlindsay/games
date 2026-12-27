@@ -571,6 +571,7 @@ function careerMark(r) {
   const p = M.careerP; if (!p) return;
   const [wx, wy] = drawPos(p), [sx, sy] = toS(wx, wy);
   if (sx < 0 || sx > V.W || sy < 0 || sy > V.H) { BV.edges.length = 0; edgeTag(sx, sy, careerEdgeCol(), 'star', safeInsets()); }
+  else if (BV.tall) careerStar(sx, sy - BV.tall - (p === ctrlOf(0) || p === ctrlOf(1) ? r*2.4 : r*1.75) - 9, 8, careerCol());   // in 3D over his head, and over his pointer, as in the other views
   else careerStar(sx, sy, r, careerCol());
   if (M.careerPro) proMark(r);                             // Pro Mode: the call's ring and the No sign (career-pro.js)
 }

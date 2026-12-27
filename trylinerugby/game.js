@@ -21636,6 +21636,7 @@ function careerMark(r) {
   const p = M.careerP; if (!p) return;
   const [wx, wy] = drawPos(p), [sx, sy] = toS(wx, wy);
   if (sx < 0 || sx > V.W || sy < 0 || sy > V.H) { BV.edges.length = 0; edgeTag(sx, sy, careerEdgeCol(), 'star', safeInsets()); }
+  else if (BV.tall) careerStar(sx, sy - BV.tall - (p === ctrlOf(0) || p === ctrlOf(1) ? r*2.4 : r*1.75) - 9, 8, careerCol());   // in 3D over his head, and over his pointer, as in the other views
   else careerStar(sx, sy, r, careerCol());
   if (M.careerPro) proMark(r);                             // Pro Mode: the call's ring and the No sign (career-pro.js)
 }
@@ -22447,7 +22448,7 @@ function proMark(r) {
     ctx.beginPath(); ctx.arc(sx, sy, r*(RM ? 1.9 : 1.5 + 1.4*u), 0, 7); ctx.stroke(); ctx.restore();   // reduced motion: it fades where it is
   }
   if (N && N.p && now - N.at < PRO.noT) {
-    const [sx, sy] = toS(...drawPos(N.p)), y = sy - r*2.7, R = Math.max(7, r*0.8), a = Math.min(1, 4*(1 - (now - N.at)/PRO.noT));
+    const [sx, sy] = toS(...drawPos(N.p)), y = sy - r*2.7 - (BV.tall ? BV.tall + (N.p === M.careerP ? 18 : 0) : 0), R = Math.max(7, r*0.8), a = Math.min(1, 4*(1 - (now - N.at)/PRO.noT));
     ctx.save(); ctx.globalAlpha = a;
     ctx.fillStyle = 'rgba(8,14,10,.88)'; ctx.beginPath(); ctx.arc(sx, y, R + 3, 0, 7); ctx.fill();
     ctx.strokeStyle = SUPPORT.tint; ctx.lineWidth = 3;
@@ -32252,7 +32253,7 @@ function passArms(p, sx, sy, r, kit) {
   ctx.beginPath(); ctx.moveTo(sx + nx, sy + ny); ctx.lineTo(hx, hy); ctx.moveTo(sx - nx, sy - ny); ctx.lineTo(hx, hy); ctx.stroke();
   ctx.globalAlpha = 1;
 }
-function drawBall(r) {
+function drawBall(r, men) {                              // men: among the 3D players, who are taller than the lift: it leaves and meets their hands at the height of them
   const b = M.ball, s = V.s;
   const [gx, gy] = toS(b.x, b.y);
   const rx = Math.max(4.4, 0.4*s);
@@ -32261,7 +32262,7 @@ function drawBall(r) {
   if (roll != null) { ctx.fillStyle = 'rgba(0,0,0,.12)'; ellipse(gx, gy, rx*(0.9 + 0.5*(1 - scG))*1.25, rx*(0.55 + 0.3*(1 - scG))*1.25); ctx.fill(); }   // a pass: a soft edge round the shadow, wider and fainter as the ball climbs off it
   ctx.fillStyle = 'rgba(0,0,0,.32)'; ctx.globalAlpha = 0.45 + 0.55*scG;
   ellipse(gx, gy, rx*0.9*scG, rx*0.55*scG); ctx.fill(); ctx.globalAlpha = 1;
-  const lift = b.z*s*0.55, sc = 1 + Math.min(b.z, 20)*0.035;
+  const lift = men ? s*(Math.min(b.z, 1.2)*1.5 + Math.max(0, b.z - 1.2)*0.55) : b.z*s*0.55, sc = 1 + Math.min(b.z, 20)*0.035;
   let ang = 0;
   if (b.state === 'held') { const [fx, fy] = svec(b.carrier.fx, b.carrier.fy); ang = Math.atan2(fy, fx); }
   else { const [vx, vy] = svec(b.vx, b.vy); if (hyp(vx, vy) > 0.5) ang = Math.atan2(vy, vx); }
@@ -34887,7 +34888,7 @@ const BV_PRESET = [null, { ch:7.5, back:19, fy:0.60 }, { ch:10, back:22, fy:0.58
 const BV_TIERS = [28, 64];                                  // sprite cells, in device pixels per metre
 const BV_CELL = { stand:{ w:1.4, h:2.3, ox:0.7, oy:2.1 }, lying:{ w:2.6, h:1.2, ox:0.6, oy:0.7 } };   // in T, with the feet at ox, oy: 0.1T clear of the tallest head style
 const BV_RING = 0.6;                                        // the ring's base radius in metres: a top-down ring's radius would swallow a standing man
-const BV = { on:false, cam:null, M:null, rt:0, tx:0, ty:0, order:[], cells:[], edges:[], men:new WeakMap(), bakes:0, baked:0, star:null, fontsReady:false, fontsArmed:false, fade:1 };
+const BV = { on:false, cam:null, M:null, rt:0, tx:0, ty:0, order:[], cells:[], edges:[], men:new WeakMap(), bakes:0, baked:0, star:null, tall:0, fontsReady:false, fontsArmed:false, fade:1 };
 const behindOn = () => settings.cam > 0 && playing() && !M.two && !M.auto && !practice;
 function stickTurn(seat) {                                  // the direction of the team this seat plays: 0 means the stick is read as it always was
   if (!behindOn()) return seat === 0 ? dvTurn() : 0;         // a Training Ground game may have a behind view of its own
@@ -36158,6 +36159,15 @@ function drawRuckBox() {                                  // the box and the pic
   ctx.beginPath(); ctx.moveTo(sp.x - 0.8, sp.y); ctx.lineTo(sp.x + 0.8, sp.y); ctx.moveTo(sp.x, sp.y - 0.8); ctx.lineTo(sp.x, sp.y + 0.8); ctx.stroke();
   ctx.restore();
 }
+/* The players in 3D on the Top view. The grass is seen from straight above and stays so; they stand on it as from the High camera, their feet on their marks,
+   and half as large again, for from up there they would be ants. topCam is a camera so far off that nothing gets smaller with distance: the behind
+   views' own drawing (render-behind.js) then lays a player, a tackle and a ruck exactly where toS puts them. */
+const TOP3D = { size:1.65, far:1e5 };
+function topCam() {
+  const s = V.s, cam = M.cam, far = TOP3D.far;
+  return { top:true, wide:true, shirtScale:TOP3D.size, sideOn:true, W:V.W, H:V.H, cx:V.W/2, F:s*far, ch:far, back:far, hz:V.H/2 - s*far, u:{ x:0, y:-1 }, r:{ x:1, y:0 }, Cx:cam.x, Cy:cam.y + far };
+}
+const topMen = () => M3.live && M3.M === M && !practice && artReady();
 function render(dt) {
   if (!M) return;
   const d = V.dpr;
@@ -36199,16 +36209,18 @@ function render(dt) {
     const fill = passLenOn() && b.state === 'held' && b.carrier === ctrls[t] ? passFill(sideOf(t).pass) : 0;   // a pass held: its length fills round his ring, from the top (PASS_LEN)
     if (fill > 0) { ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(cx, cy, r*2, -Math.PI/2, -Math.PI/2 + 2*Math.PI*fill); ctx.stroke(); ctx.lineCap = 'butt'; }
   }
+  const men = topMen(), tall = men ? Math.max(0, 1.95*MATCH3D.size*TOP3D.size*s + 3 - r*1.75) : 0;   // tall: how much further up a mark goes, to stand clear of his head
+  BV.tall = tall; const starred = p => (men && M.career && p && p === M.careerP ? 18 : 0);   // your player's star stands over his head too
   callFlash(dt, (p, u, col) => { const [fx, fy] = toS(...drawPos(p)); ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(fx, fy, r*(1.55 + 0.9*u), 0, 7); ctx.stroke(); });   // a possession call's flash: his ring going out and fading (src/calls.js)
   passArmsTrack();                                         // who has just thrown, for his follow-through (render-pitch.js)
-  const order = M.players.slice().sort((a, c) => toS(a.x, a.y)[1] - toS(c.x, c.y)[1]);
-  for (const p of order) drawPlayer(p, r);
+  if (men) { const c = topCam(); BV.fade = 1; BV.M = M; bvPrepareMen(c, dt); artPrepare(c); const mine = ctrls[0] || ctrls[1]; for (const p of BV.order) drawManBehind(c, p, mine); }
+  else for (const p of M.players.slice().sort((a, c) => toS(a.x, a.y)[1] - toS(c.x, c.y)[1])) drawPlayer(p, r);
   if (M.career && !M.cut) careerMark(r);                   // a career match: your player's ring and the star on his back, or an arrow to him
-  if (M.arcade) traitMarks(r);                             // a match you play: a gold star on each star player's shoulder (src/traits.js)
+  if (M.arcade && !men) traitMarks(r);                             // a match you play: a gold star on each star player's shoulder (src/traits.js)
   // A short cue only where a decision matters. A free shoulder man is named Free, and it stays when he is the target. Marked wins if a defender is on the man the ball is going to.
   // Suppress edge cues rather than detach a label from an off-screen player or cover the scorebug.
   const targetCue = (q, text, colour) => {
-    const [x, y] = toS(q.x, q.y), cy = y - r*1.6 - 13;
+    const [x, y] = toS(q.x, q.y), cy = y - (men ? r*1.75 + tall + (ctrls.includes(q) ? r*0.65 + 11 : 9) + starred(q) : r*1.6 + 13);   // over his own pointer too, if he has it
     if (x < 24 || x > V.W - 24 || cy < 83 || y > V.H - 20) return;
     ctx.save();
     ctx.font = `700 11px 'Atkinson Hyperlegible', sans-serif`;
@@ -36264,20 +36276,20 @@ function render(dt) {
     ctx.beginPath(); ctx.moveTo(lx-7, ly-7); ctx.lineTo(lx+7, ly+7); ctx.moveTo(lx+7, ly-7); ctx.lineTo(lx-7, ly+7); ctx.stroke();
     ctx.beginPath(); ctx.arc(lx, ly, 13, 0, 7); ctx.stroke();
   }
-  drawBall(r);
+  if (men && b.state !== 'held' && BV.ruck && BV.ruck.ball) bvRuckBall(BV.ruck); else if (!men || b.state !== 'held') drawBall(r, men);   // held, it is in his hands already
   const over = t => {                                      // a possession call, or his own word, stands over his pointer, or hangs under his ring (src/calls.js)
     const [wx, wy] = t.p && !t.word ? drawPos(t.p) : [t.x, t.y], [x, y] = toS(wx, wy);
-    return x < 0 || x > V.W || y < 0 || y > V.H ? null : { x, top:y - r*2.4 - (M.two ? 18 : 5), foot:y + (M.two ? r*2.1 + 13 : r*1.75 + 6), half:r*1.55 + (M.two ? 5 : 0) };   // Two Player: over his seat mark, under his cue, outside his Sprint arc
+    return x < 0 || x > V.W || y < 0 || y > V.H ? null : { x, top:y - r*2.4 - tall - starred(t.p || t.man) - (M.two ? 18 : 5), foot:y + (M.two ? r*2.1 + 13 : r*1.75 + 6), half:r*1.55 + (M.two ? 5 : 0) };   // Two Player: over his seat mark, under his cue, outside his Sprint arc
   };
   drawTags(dt, r, over);
   for (const t of [0, 1]) if (ctrls[t]) {
     let [cx, cy] = toS(ctrls[t].x, ctrls[t].y);
     const off = cx < 0 || cx > V.W || cy < 0 || cy > V.H;
-    cx = clamp(cx, 18, V.W-18); cy = clamp(cy, 18 + r*2.4, V.H-18);
+    cx = clamp(cx, 18, V.W-18); cy = clamp(cy, 18 + r*2.4 + (off ? 0 : tall), V.H-18);
     ctx.fillStyle = ringCol(t);
-    if (M.two) { drawSeatMark(t, cx, cy, r, off); continue; }
+    if (M.two) { drawSeatMark(t, cx, cy, r, off, tall); continue; }
     if (off) { ctx.beginPath(); ctx.arc(cx, cy, 7, 0, 7); ctx.fill(); }
-    else { ctx.beginPath(); ctx.moveTo(cx-6, cy-r*2.4); ctx.lineTo(cx+6, cy-r*2.4); ctx.lineTo(cx, cy-r*1.75); ctx.closePath(); ctx.fill(); }
+    else { ctx.beginPath(); const py = cy - tall; ctx.moveTo(cx-6, py-r*2.4); ctx.lineTo(cx+6, py-r*2.4); ctx.lineTo(cx, py-r*1.75); ctx.closePath(); ctx.fill(); }
   }
   drawCalls(dt, over);
   const g = ctx.createRadialGradient(V.W/2, V.H/2, Math.min(V.W, V.H)*0.35, V.W/2, V.H/2, Math.max(V.W, V.H)*0.75);
@@ -36289,11 +36301,11 @@ function render(dt) {
    numbered tag in his colour over his man where the pointer sits in one player, the Sprint meter as an arc round his ring (the button's
    ring in one player, dim exactly when a press would do nothing), and under him the word the button would read when it matters now */
 const TAG_INK = ['#1c1500', '#2a0a22'];
-function drawSeatMark(t, cx, cy, r, off) {
+function drawSeatMark(t, cx, cy, r, off, tall = 0) {
   const col = ringCol(t), s = seatOfTeam(t);
   ctx.fillStyle = col;
   if (off) { ctx.beginPath(); ctx.arc(cx, cy, 7, 0, 7); ctx.fill(); return; }
-  const w = 18, h = 16, y0 = cy - r*2.4 - h;
+  const w = 18, h = 16, y0 = cy - r*2.4 - tall - h;
   rrect(cx - w/2, y0, w, h, 3); ctx.fill();
   ctx.beginPath(); ctx.moveTo(cx-5, y0 + h); ctx.lineTo(cx+5, y0 + h); ctx.lineTo(cx, y0 + h + 6); ctx.closePath(); ctx.fill();
   ctx.fillStyle = TAG_INK[s]; ctx.font = `900 13px 'Big Shoulders Display', Impact, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -40920,12 +40932,12 @@ function s3Hold(dt) {
 /* ---------- the match's players in 3D (27 Dec 2026) ----------
    The owner, of samples beside the pictures of before: "Build the sturdier ones"; and "any modern phone is ok so no need to ... build an inferior low
    grade version". So there is one of it. The players of a match are the 3D replay's own people (src/people-3d.js), in its own finish, drawn as they are
-   needed: in open play and at a ruck in Low, Mid, High and Side, and in every view at a scrum, a lineout, a maul and a kick at goal.
+   needed: in open play and at a ruck in every view (Top's way of laying them is topCam, src/render-match.js), and in every view at a scrum, a lineout, a maul and a kick at goal.
    How: a player is asked for by the same clip and frame as before (artPose, src/render-art.js). What was asked for in one frame is drawn together at
    the start of the next, each in a cell of one WebGL picture, copied once to a plain canvas; the match then lays the cells down in its own order, so
    that the rings, the ball and the posts keep their places. A pose is one frame old, which nobody can see; where a player stands is this frame's.
    The Skill Games have them too (src/render-drill.js): there the ready card is the quiet, and a game's next go takes what the last one made.
-   The pictures of before are what shows until the people's file is in, with no WebGL 2, or if the graphics fail; and still behind the menus and with
+   The pictures of before are what shows until the people's file is in, with no WebGL 2, or if the graphics fail (in Top those are the figures seen from above); and still behind the menus and with
    more than sixteen on the pitch. MATCH3D={"on":false} is the game before it.
    Drawing only: no random number, player or clock of the match is touched. */
 const MATCH3D = { on:true, size:1.08, wide:1.1, edge:0.6, ball:1.35, rim:0.9, least:5, gap:12, far:44, turn:{ 1:[36, 44], '-1':[45, 50] } };   // size, wide: larger and broader than the replay's, to read from the high camera. edge: pixels of dark round them. gap: milliseconds between two drawings, so about sixty a second at most. far: under this many dots to a metre nobody can see a player's shadow on himself, and none is drawn
