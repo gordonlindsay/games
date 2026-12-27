@@ -84,7 +84,7 @@ const UNIONS = ['ENG', 'FRA', 'ESP', 'ITA', 'JPN', 'ARG', 'RSA'];
   const bad = [];
   for (const union of UNIONS) { const j = play(start({ union, seed:8 }), 6); let was = 0; C.tableOpen();
     j.chain.forEach((c, i) => { C.leagueTap(i); const [a, r, b, w, m, v] = side().bring, own = c.ids.map(id => X.overallOf(C.team(j, id))), mean = own.reduce((x, y) => x + y, 0)/own.length;
-      if ([a, b, m].join() !== 'Average Rating,Usual Crowd,Money a Season' || w !== C.moneyNum(C.usualCrowd(i)) || v !== C.moneyNum(C.usual(j, i).income)) bad.push(`${union} ${i}: ${[r, w, v]}`);
+      if ([a, b, m].join() !== 'Average Rating,Usual Crowd,Money a Season' || w !== C.people(j, C.usualCrowd(i), i).toLocaleString('en-GB') || v !== C.moneyNum(C.usual(j, i).income)) bad.push(`${union} ${i}: ${[r, w, v]}`);
       if (+r !== X.overallOf(C.norm(c.k)) || Math.abs(+r - mean) > 2.5 || +r < was) bad.push(`${union} ${i}: rated ${r}, its clubs ${mean.toFixed(1)}, the one under it ${was}`); was = +r; }); }
   ok(!bad.length, `what each league brings, in ${UNIONS.length} unions: the shirts' own scale, near its clubs' average and no less a league up; the usual crowd and money${few(bad)}`);
 }

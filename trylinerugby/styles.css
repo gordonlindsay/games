@@ -4036,6 +4036,8 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
 .wk-line > *{min-width:0}
 .wk-line > :nth-child(n+2){text-align:center}
 .wk-line b{font-weight:800}
+.wk-line .wk-of{white-space:nowrap;overflow:hidden}
+#wk-side .wk-line:has(> .wk-of){grid-template-columns:minmax(0,.76fr) minmax(0,1fr) minmax(0,1fr);gap:0 4px}
 .wk-line .up{color:var(--flood)}
 .wk-head{border-top:0;padding-top:0;white-space:nowrap}
 .wk-head > *{overflow:hidden}
@@ -4616,6 +4618,7 @@ marker.tc-run path{fill:var(--chalk)}
   :is(#s-cup,#s-career-draw) .cup-verdict{font-size:15px;line-height:1}
   :is(#s-cup,#s-career-draw) .cup-poolbtn{margin-top:3px}   /* clear of the last tie, and of its own ring */
   #s-club-works .wrap{gap:5px}   /* the four staff whole under These can change at the season's end: the last ran 4px under the edge */
+  :root:lang(en) #s-club-works .title{font-size:23px;white-space:nowrap}   /* beside 20,125 / 24,150 */
   :root:lang(es) #s-club-works .title{font-size:24px}   /* Personal y estadio, on two lines, no taller than Back beside it */
   :is(#s-cup,#s-career-draw){padding-bottom:calc(env(safe-area-inset-bottom,0px) + 5px)}   /* a World Cup you are out of, its last result over the knockouts and Pools, was 2px over */
 }
@@ -4958,6 +4961,7 @@ marker.tc-run path{fill:var(--chalk)}
 @media (orientation:landscape) and (max-height:560px){ #s-coach-sheet .hz-head .btn.hk-keybtn{min-height:44px;margin-block:-4px} }   /* whole under a thumb, the page's head no taller for it */
 @media (orientation:landscape) and (max-height:345px){ .hk-keylist.ph-rows{gap:4px}.hk-keylist.ph-rows li{font-size:13px;line-height:1.25} }   /* clear of an iPhone's home bar */
 @media (max-width:740px){ .hk-keylist.ph-rows li{grid-template-columns:104px minmax(0,1fr);gap:10px;font-size:13px}.ph-rows b{font-size:15px}.hk-keylist.ph-rows{gap:7px} }
+@media (orientation:landscape) and (max-height:345px){ .hk-keylist.ph-rows:has(> :nth-child(6)){gap:2px} }   /* Staff & Ground has six things to say */
 
 /* ===== An interview after a match (the owner, 26 Dec 2026; src/ui-coach-interview.js) =====
    Layout A, the big picture: who is asking down the left, their name on a dark foot; on the right the question with No Comment beside it, then three answers, what you say on the

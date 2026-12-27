@@ -1309,7 +1309,7 @@ await (async () => {
         while (q.length) { const el = q.shift(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { T.home.ring(el); const to = T.navMove(0, dx, dy); if (to && L.contains(to) && !seen.has(to)) { seen.set(to, key(to)); q.push(to); } } }
         return [...new Set(seen.values())]; });
       await wait(500); const team = await reach();
-      const pom = await page.evaluate(() => { const U = window.__tryline.coach; let b = null; for (let i = 0; i < 6 && !b && U.get().stage === 'tests'; i++) { U.sheetOpen(); U.simGo(); b = document.querySelector('#hr-news [data-player]'); } return !!b; });
+      const pom = await page.evaluate(() => { const U = window.__tryline.coach; let b = null; for (let i = 0; i < 6 && !b && U.get().stage === 'tests'; i++) { U.sheetOpen(); U.simGo(); b = document.querySelector('#hr-news [data-player]'); } const iv = window.__tryline.interview; if (iv.up()) { iv.pass(); iv.shut(); } return !!b; });   // an interview is due after some games, and has the ring to itself until it is answered (tools/coach-interview.mjs)
       await wait(500); const result = pom ? await walk() : [];
       await page.evaluate(() => { const U = window.__tryline.coach; while (U.get().stage === 'tests') U.sim(); U.advance(); U.announce(); while (U.get().stage === 'tests') U.sim(); U.advance(); U.hub(); });
       await wait(500); const close = await walk();
