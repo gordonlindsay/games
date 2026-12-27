@@ -150,6 +150,7 @@ After playing several seasons, the same afternoon:
 - **The national call:** never from a lower division. Only once the club is in the top division and has finished in the top four or won a trophy there.
 - **Development:** "was okay". Left as it is.
 - **Interviews:** "post match interview can help with team performance / reputation - every so often with questions to the media... the current interview button shows Q&A but with no real point to it", and "have an image or a few different ones for media, journos, bloggers etc". Told how it would work: after about one match in four, never on top of a team talk; each answer shows what it does first (morale, reputation, the next crowd or a player's mood); a bold answer comes back to him after the next result; the old Interview button goes. Shown two layouts, then the first of them, the big picture, on the real screens, he said yes (27 Dec 2026): live once its checks are green.
+- **Training:** "Incorporate training ie the training individual games for focused player or team improvement". Shown a picture: "Yes build all". One session before each game, the five Skill Games or a Rest Day, for one player for good or the whole team for the next game; the coach can take it.
 
 Later on 26 December 2026, a richer scenario and player management part for clubs. Layouts approved from pictures of the real screens, each stage its own pull request:
 

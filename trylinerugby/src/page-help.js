@@ -88,6 +88,13 @@ const PAGE_HELP = {
     [K_('Under-20s'), K_('Promote up to 3. At 21, any not promoted leave.')],
     [K_('Full Squad'), K_('With no room left, each promotion means releasing a player.')],
     [K_('Academy'), K_('New youngsters come at Start Year, to make {0}.'), null, () => [HC.pool]]] },
+  // the session before a game, a club's and a nation's (src/ui-club-train.js)
+  train:{ name:K_('Training'), hint:K_('One session before each game. Play it yourself, or let the coach take it.'), rows:[
+    [K_('One Session##of training'), K_('One before each game. It is spent once the game starts, even if you leave it.')],
+    [K_('One Player'), K_('The gain is for good, up to their potential and what they can reach here.')],
+    [K_('Whole Team'), K_('A lift for the next game only.')],
+    [K_('Coach Takes It##the training, without you'), K_('One star or two. Play it yourself for three.')],
+    [K_('Skip Ahead'), K_('The coach trains the player you picked last, for one star.')]] },
   // the team page's two other views (src/ui-coach-tactics.js, src/ui-coach-scout.js); its first has the Key
   tactics:{ name:K_('Tactics'), hint:K_('Move a slider and the pitch shows how the team will play.'), rows:[
     [K_('Shape##how a team lines up'), K_('Attack brings more line breaks for both sides. Defence brings fewer.')],
