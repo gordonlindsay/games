@@ -116,15 +116,16 @@
      his shirt's three, then any three-star youngster, with the pool full releasing for him the weakest senior who is neither the best at
      his shirt nor your captain, nor one whose going leaves his shirt below three), unless you have picked already; its summary lists who
      was released.
-   - Retirement: each player has a hidden peak age (pk, 31 to 33). At each close season, after everyone is a year older, retireRoll decides
+   - Retirement: each player has a hidden peak age (pk, 33 to 35). At each close season, after everyone is a year older, retireRoll decides
      who retires at the end of the coming season, and his sheet says "Thinking of Retiring" (rt) all season; at the next close season he goes.
-     35% after the season he plays at pk, 60% after pk+1, always after pk+2, and nobody plays past 35. A man forced out by his age with no
+     35% after the season he plays at pk, 60% after pk+1, always after pk+2, and nobody plays past 37 (the owner, 26 Dec 2026:
+     "Retirement should be closer to 35 than 30"; two years younger until then). A man forced out by his age with no
      warning (a save edited by hand) still goes. The age the close season shows for a retired player is his last
      season's (before Stage 6a, the age he would have been).
    - Skip Ahead also stops for a three-star youngster joining the Under-20s, and its summary lists who was promoted.
    - All of it from the job's seed and the year (hcYearSeed), so Skip Ahead and a save always give the same intake and the same warnings.
    - Kids: the owner's decisions say nothing of the Under-20s or retirement on Kids, so Kids stays as it was: no Under-20s and no warnings
-     shown, today's odds (32 to 34) and today's academy at every close season. Kids' odds are rolled a season ahead like the warnings, and
+     shown, its own odds (after the season at 33, 34 or 35) and its own academy at every close season. Kids' odds are rolled a season ahead like the warnings, and
      a warning is kept either way, so switching Kids on or off mid-career never retires an unwarned player on the adult game nor keeps a
      warned one (the review of Stage 6a). A list already held waits as it is on Kids (no ageing, growth, intake or promotion); Start Year
      on Kids promotes nobody, and a 21-year-old still goes.
@@ -520,12 +521,14 @@ function hcMood(hc, s) {
   return men.length ? (men.reduce((a, m) => a + m.form, 0) + (c ? c.form : 0))/(men.length + (c ? 1 : 0)) : 0;
 }
 /* The mood a Test kicks off with: the squad's (hcMood), the carry from your last full-time words (hc.talk.v) and, at a club, what the ticket
-   price does to a home crowd (clubTixMood, src/club-works.js) the last dilemma's answer (clubAskMood, src/club-ask.js) and its partnerships (clubPairMood, src/club-pairs.js) and how its players feel (clubMoodTeam, src/club-mood.js), one sum held to -1 to 1,
-   so its part in every ability stays within HC.mood. */
-const hcMoodNow = (hc, s) => clamp(hcMood(hc, s) + hcTalkV(hc) + (hcIsClub(hc) ? clubTixMood(hc) + clubIdeaMood(hc) + clubAskMood(hc) + clubPairMood(hc, s) + clubMoodTeam(hc, s) : 0), -1, 1);
+   price does to a home crowd (clubTixMood, src/club-works.js) the last dilemma's answer (clubAskMood, src/club-ask.js) and its partnerships (clubPairMood, src/club-pairs.js) and how its players feel (clubMoodTeam, src/club-mood.js), and what
+   was said in an interview (hcIvMood, src/coach-interview.js), one sum held to -1 to 1, so its part in every ability stays within HC.mood. */
+const hcMoodNow = (hc, s) => clamp(hcMood(hc, s) + hcTalkV(hc) + hcIvMood(hc) + (hcIsClub(hc) ? clubTixMood(hc) + clubIdeaMood(hc) + clubAskMood(hc) + clubPairMood(hc, s) + clubMoodTeam(hc, s) : 0), -1, 1);
 /* The seven's abilities with the mood they kick off with, or with mood (-1 to 1) where one is given: a half-time talk's, for what is left
    of a Test left after it (hcResolveLive). */
-function hcBlend(hc, s, mood = null) { hc = hc || hcJob(); s = s || hcSheet(hc); const men = hcSheetMen(hc, s), b = hcBlendOf(men.xi, men.c, Number.isFinite(mood) ? clamp(mood, -1, 1) : hcMoodNow(hc, s)), up = hcIsClub(hc) ? clubAskStam(hc) : 0; if (up) b.stamina = clamp(b.stamina + up, 1, 5); return b; }   // up: a club dilemma's rest (src/club-ask.js)
+function hcBlend(hc, s, mood = null) { hc = hc || hcJob(); s = s || hcSheet(hc); const men = hcSheetMen(hc, s), b = hcBlendOf(men.xi, men.c, Number.isFinite(mood) ? clamp(mood, -1, 1) : hcMoodNow(hc, s)); return hcLift(hc, b); }
+/* What the next game has on top of the blend: a club dilemma's rest (src/club-ask.js), and the session before it (trnLift, src/club-train.js). */
+function hcLift(hc, b) { const up = hcIsClub(hc) ? clubAskStam(hc) : 0; if (up) b.stamina = clamp(b.stamina + up, 1, 5); return trnLift(hc, b); }
 /* Your side for this Test: the window's copy (its name, kit and code) with the seven's abilities. hc marks it, so this week's real Form
    (realSide, src/results.js) never moves a squad of made-up men. */
 const hcSideFor = (hc, f, s, mood = null) => ({ ...f.teams[f.user], ...hcBlend(hc, s, mood), hc:true });
@@ -596,7 +599,7 @@ function hcArm(hc, s, f) {
   if (M.hc.club) { M.hc.ground = { ...clubGroundSeen(hc, f), home:f.home === f.user ? 0 : 1 }; if (typeof matchdayGround === 'function') matchdayGround(); }   // the ground it is played on, as that club has built it (src/grounds.js)
   hcTacArm(hc); M.tacWeak = hcmWeak(hcSeedFor(hc, f.kind, f.round));   // the job's tactics for your own men, and the other team's weak side (src/play-tactics.js)
   M.hc.kickerP = M.players.find(p => p.team === 0 && p.n === kn) || null;
-  M.hc.kickNat = { ...M.nat[0], kicking:hcManAbility(men.k, kn, 'kicking') };
+  M.hc.kickNat = { ...M.nat[0], kicking:clamp(hcManAbility(men.k, kn, 'kicking') + trnUp(hc, 'kicking'), 1, 5) };
   M.pressStats = {};
   if (settings.last !== 'coach') { settings.last = 'coach'; save(); }   // the job played last, kept in the save so it round-trips (persistence.js HOME_LAST); since 20 Dec 2026 (the owner's five-mode menu, no Player or Head Coach chooser) the home reads it nowhere, only homeUnder for the tools, as no Career
   traitsArm();                                         // the stars on the named men (hcStarsOf)
@@ -626,6 +629,7 @@ function hcSim(as = 'instant', job = null) {           // job: the job to play i
   const hc = job || hcJob(), f = hcAhead(hc), layer = ['play', 'watch'].includes(as) ? as : 'instant';
   if (practice || !f || hc.stage !== 'tests' || !hcOpen(hc) || hc.live || !hcTurn(hc)) return null;
   hcKids(hc);
+  if (hcHush || job) trnAuto(hc);                      // nobody there to train for it: the coach takes the session (src/club-train.js)
   const s = hcSheet(hc), seed = hcSeedFor(hc, f.kind, f.round);
   const card = hcSeeded(seed, () => {
     const m = modelMatch(hcModelUs(hc, f, s), hcModelThem(f), { seed, knockout:hcKO(f), ...hcTacPlay(hc, f) });
@@ -781,7 +785,7 @@ function hcHalfTalk(id) {
   if (d) {
     const men = H.ids.map(x => hcMan(hc, x)), c = hcMan(hc, H.c);
     if (men.every(Boolean)) {
-      const b = hcBlendOf(men, c, m1);
+      const b = hcLift(hc, hcBlendOf(men, c, m1));     // with the rest and the training it kicked off with: until 26 Dec 2026 any talk that moved the mood lost them
       for (const k of HC_KEYS) M.nat[0][k] = b[k];
       if (H.kickNat) H.kickNat = { ...M.nat[0], kicking:H.kickNat.kicking };   // the kicker's own Kicking as before; the rest as the side's now
     }
@@ -951,12 +955,13 @@ function hcResolveLive(hc) {
    label and the league are read from the window, still the same one, so they are right in the language it is opened in. talk: the seven and how
    each played, for the Full-Time Talk of a match you were watching, until you have said something. It goes as the hub opens past it.
    full: a match played or watched to the end with its Full-Time Talk still to give (the owner, 25 Dec 2026), kept the same way so that the talk
-   survives a page loaded again, and gone once it is given; its card says nothing of being finished without you. */
+   survives a page loaded again, and gone once it is given; its card says nothing of being finished without you. An interview's question is kept
+   by it too (hcIvPut, src/coach-interview.js; the owner, 26 Dec 2026), after any result you took yourself. said: what you told the press, come back with it. */
 function hcLeftKeep(hc, card, full = false) {
   const C = card.talk, opp = card.sides && card.sides[1];
   if (!opp || typeof opp.id !== 'string') return;
   hc.leftCard = { kind:card.kind, round:card.round, opp:opp.id, home:!!card.home, us:card.us, them:card.them, ut:card.ut, tt:card.tt, res:card.res, by:card.by || null, pom:card.pom || '', pomId:card.pomId ?? null, news:card.news.slice(),
-    ...(card.weekOf ? { week:{ ...card.weekOf } } : null), ...(card.day ? { day:{ ...card.day } } : null), ...(C ? { talk:C.xi.map(id => [id, (C.perf && C.perf[id]) || 0]), why:C.why } : null), ...(full ? { full:true } : null) };
+    ...(card.weekOf ? { week:{ ...card.weekOf } } : null), ...(card.day ? { day:{ ...card.day } } : null), ...(C ? { talk:C.xi.map(id => [id, (C.perf && C.perf[id]) || 0]), why:C.why } : null), ...(card.said && card.said.line ? { said:{ good:card.said.good, line:card.said.line } } : null), ...(full ? { full:true } : null) };
 }
 /* It as saved, or null: every part checked, a man of the match or of the talk who is not in the pool left out. */
 function hcLeftWeek(w) {                               // both jobs: the week's club game told on it
@@ -975,9 +980,10 @@ function hcLeftClean(L, hc) {
   const week = L.kind === 'club' ? null : hcLeftWeek(L.week), day = L.kind === 'club' && L.home === true ? hcLeftDay(L.day) : null;
   const talk = Array.isArray(L.talk) ? L.talk.filter(x => Array.isArray(x) && ids.has(x[0]) && Number.isFinite(x[1])).slice(0, HC.xi).map(x => [x[0], clamp(x[1], -999, 999)]) : [];
   const why = Object.prototype.hasOwnProperty.call(HC_FULL_SCENES, L.why) ? L.why : null, said = talk.length && why;   // a card saved before 25 Dec 2026 has no why: its talk goes with the rule that asked after every match
-  if (L.full === true && !said) return null;
+  if (L.full === true && !said && !(hc.iv && hc.iv.now)) return null;   // kept for a talk, or for an interview's question (src/coach-interview.js), and there is neither
+  const back = L.said && typeof L.said === 'object' ? pressClean(L.said.line) : '';
   return { kind:L.kind, round, opp:L.opp, home:L.home === true, us, them, ut, tt, res:L.res, by:['tries', 'toss'].includes(L.by) ? L.by : null, pom:pressClean(L.pom), pomId:ids.has(L.pomId) ? L.pomId : null,
-    news:(Array.isArray(L.news) ? L.news : []).slice(0, HC_NEWS).map(x => pressClean(x)).filter(Boolean), ...(week ? { week } : null), ...(day ? { day } : null), ...(said ? { talk, why } : null), ...(L.full === true ? { full:true } : null) };
+    news:(Array.isArray(L.news) ? L.news : []).slice(0, HC_NEWS).map(x => pressClean(x)).filter(Boolean), ...(week ? { week } : null), ...(day ? { day } : null), ...(said ? { talk, why } : null), ...(back && back.k ? { said:{ good:L.said.good === true, line:back } } : null), ...(L.full === true ? { full:true } : null) };
 }
 /* The card itself again (hcLast's shape), or null when its match is not in the book any more (a window dropped from a damaged save). */
 function hcLeftCard(hc) {
@@ -989,7 +995,7 @@ function hcLeftCard(hc) {
   const label = club ? T_('Round {0} of {1}', L.round + 1, n) : L.kind === 'champ' ? T_('Round {0} of 5', L.round + 1) : L.kind === 'summer' ? T_('Test {0} of {1}', L.round + 1, HC_SUMMER.tests)
     : (typeof cupSay === 'function' ? cupSay : T_)(cupStage(hc.cup, L.round));
   const w = L.week && clubLinked() && clubWorld().byId.has(L.week.opp) ? clubWeekLine({ ...L.week, sides:[clubSide(clubJob), clubTeam(clubJob, L.week.opp)] }) : '';
-  return { kind:L.kind, label, round:L.round, home:L.home, us:L.us, them:L.them, ut:L.ut, tt:L.tt, res:L.res, by:L.by, opp:sides[1].name, sim:true, sides, pom:L.pom || null, pomId:L.pomId, news:L.news.slice(), ...(club ? { league:clubLeague(hc) } : null), ...(w ? { week:w, weekOf:{ ...L.week } } : null), ...(L.day ? { day:{ ...L.day } } : null), left:!L.full,
+  return { kind:L.kind, label, round:L.round, home:L.home, us:L.us, them:L.them, ut:L.ut, tt:L.tt, res:L.res, by:L.by, opp:sides[1].name, sim:true, sides, pom:L.pom || null, pomId:L.pomId, news:L.news.slice(), ...(club ? { league:clubLeague(hc) } : null), ...(w ? { week:w, weekOf:{ ...L.week } } : null), ...(L.day ? { day:{ ...L.day } } : null), ...(L.said ? { said:{ good:L.said.good, text:pressSay(L.said.line), line:L.said.line } } : null), left:!L.full,
     ...(L.talk ? { talk:{ seed:hcSeedFor(hc, L.kind, L.round), res:L.res, margin:L.us - L.them, xi:L.talk.map(x => x[0]), perf:Object.fromEntries(L.talk), why:L.why, said:null } } : null) };
 }
 /* As the game loads (start, src/boot.js): a Test left when the app closed or crashed is finished now. True when one was, so its card can be
@@ -1005,6 +1011,7 @@ function hcLiveLoad() {
    the player of the match and the news. o.stats: the played Test's count by shirt (pressCredit), or null for a simmed one. */
 function hcRecord(hc, f, r, o) {
   delete hc.leftCard;                                  // the card of an earlier one left: done with
+  const hurt = hc.pool.filter(m => m.knock).map(m => m.id);   // who could not play in it, before it serves their knocks
   const stake = hcTalkStake(hc, f);                    // what rides on it, before it goes in the book (src/coach-talk.js)
   const home = f.home === f.user, hs = home ? r.us : r.them, as = home ? r.them : r.us, ht = home ? r.ut : r.tt, at = home ? r.tt : r.ut;
   let day = null;
@@ -1040,7 +1047,8 @@ function hcRecord(hc, f, r, o) {
   if (stats) men.xi.forEach((m, i) => { const row = m && stats['0-' + (i + 1)]; if (row) hcTally(m, [row.tries, row.tackles, row.goals, 0]); });
   if (club) clubPairGame(hc, o.s.xi);                  // one more start together (src/club-pairs.js)
   const felt = club ? clubMoodGame(hc, o.s.xi, res < 0 ? 1 - Math.min(0, hcTalkClean(hc.talk).run) : 0) : [];   // how each player feels about it (src/club-mood.js), before its knocks
-  if (club) felt.push(...clubAskGame(hc, f, o.s.xi, o.s.c, felt.filter(x => x[0] === CLUB_NEWS.out).map(x => x[1])));   // the promises it keeps or breaks (src/club-ask.js)
+  const broke = [];                                    // the promises broken in it, by whose they were
+  if (club) felt.push(...clubAskGame(hc, f, o.s.xi, o.s.c, felt.filter(x => x[0] === CLUB_NEWS.out).map(x => x[1]), broke));   // the promises it keeps or breaks (src/club-ask.js)
   if (club) clubHistGame(hc, r, men.xi, stats);        // the club's records (src/club-history.js)
   for (const m of xi) if (m.form === 1 && !upBefore.has(m)) lines.form.push(pressLine(HC_NEWS_LINES.form, hcName(m)));
   for (const m of club ? clubFitness(hc.pool, xi, !!hcAhead(hc), clubCare(hc, home, clubAskBog(hc, f.round))) : hcFitness(hcSquadMen(hc), xi, !!hcAhead(hc))) lines.knock.push(pressLine(NL.knock, hcName(m)));   // a club's whole pool: a man called up still mends (Club 3)   // a club: a knock, never Tired from a start (its season's tiredness is the match model's, src/club.js)   // no knock in the window's last Test: the break serves it
@@ -1057,6 +1065,8 @@ function hcRecord(hc, f, r, o) {
     pom:pom.line, pomId:pom.id, news:[...lines.knock, ...felt.map(([k, m]) => pressLine(k, hcName(m))), ...lines.debut, ...lines.caps, ...lines.form].slice(0, HC_NEWS), ...(club ? { league:f.league || '' } : null), ...(day ? { day } : null) };
   const why = layer !== 'instant' ? hcTalkWhy(f, r, res, o.ht || hcTalkHalfOf(o.model), hcTalkRode(hc, f, stake, res), hc.talk.run) : null;
   if (why) hcLast.talk = { seed:hcSeedFor(hc, f.kind, f.round), res, margin:r.us - r.them, xi:xi.map(m => m.id), perf, why, said:null };   // the full-time words are open (hcComment)
+  const said = hcIvGame(hc, res, o.s.xi, broke); if (said) hcLast.said = said;   // what you told the press, come back with it (src/coach-interview.js)
+  if (!hcHush) hcIvOf = { card:hcLast, xi:o.s.xi.slice(), hurt };   // one you took yourself: they may ask you about it (hcIvNow)
   return hcLast;
 }
 /* Each man's count in a played Test (pressCredit: 5 a try, 2 a goal, 1 a tackle) against the seven's mean, by id: how he played, for a quiet
@@ -1175,11 +1185,11 @@ function hcAdvance() {
 /* The close season. Since Stage 6a (above): the Under-20s' season on the list as it played it; the players warned last close season retire
    (and anyone his age forces out); everyone grows or declines and is a year older, the Under-20s half as fast again; the warnings for the
    coming season; the Under-20s' intake. Promotion, the 21-year-olds leaving and the academy wait for Start Year (hcYouthOn). On Kids it is
-   as before Stage 6a: retirements by today's odds (32, 33, 34: HC.retire) and room, then the academy, two or three, more if the pool is
+   as before Stage 6a: retirements by Kids' odds (hcKidsAge) and room, then the academy, two or three, more if the pool is
    short; Kids' odds are rolled a season ahead as the warnings are (never shown), so the warned go whichever level the next close season is
    played on. All drawn from the job's stream for the year (hcYearSeed). The report is for its one screen. */
-/* The warning for the coming season (rt): his own peak age, or on Kids today's odds (35% after the season at 31, 60% at 32, always at 33,
-   which are a peak of 31's), so a player warned is the one who goes whichever of the two the next close season is on (the review of
+/* The warning for the coming season (rt): his own peak age, or on Kids its own odds (35% after the season at 33, 60% at 34, always at 35,
+   which are a peak of 33's), so a player warned is the one who goes whichever of the two the next close season is on (the review of
    Stage 6a: a season on Kids cleared the warnings, and the season after it retired players nobody had warned). */
 const hcKidsAge = m => ({ id:m.id, age:m.age, pk:HC.pk[0] });
 const hcWarnRoll = (m, seed, kids) => retireRoll(kids ? hcKidsAge(m) : m, seed);
@@ -1192,18 +1202,13 @@ function hcYearEnd(hc) {
   let academy = [], fresh = [], u20 = null;
   const out = m => { retired.push(hcRetiredOf(m)); hc.pool.splice(hc.pool.indexOf(m), 1); };
   if (kids) {
-    // the warned go (warned on Kids at today's odds, or before Kids came on at their own), anyone 34 at this close season, and room as before
+    // the warned go (warned on Kids at its odds, or before Kids came on at their own), anyone 36 at this close season, and room as before
     const crowded = () => hc.pool.length > HC.pool;
     for (const m of hc.pool.slice()) {
-      const go = m.rt || hcRetireOdds(hcKidsAge(m)) >= 1 || (m.age + 1 >= HC.old && m.st === 0 && crowded() && R() < 0.5);
+      const go = m.rt || hcRetireOdds(hcKidsAge(m)) >= 1 || (m.age + 1 >= HC.pk[0] && m.st === 0 && crowded() && R() < 0.5);
       if (go && hc.pool.length > HC.xi) out(m);
     }
-    let n = Math.max(HC.academy[0] + (R() < 0.5 ? 1 : 0), HC.pool - hc.pool.length);
-    while (hc.pool.length + n > HC.max) {              // no room for the academy: the oldest of those with the fewest starts this year retires
-      const m = hc.pool.filter(x => x.age + 1 >= HC.peak + 5).sort((a, b) => a.st - b.st || b.age - a.age || hcOverall(a) - hcOverall(b))[0];
-      if (!m) { n = Math.max(0, HC.max - hc.pool.length); break; }
-      out(m);
-    }
+    const n = Math.max(0, Math.min(HC.max - hc.pool.length, Math.max(HC.academy[0] + (R() < 0.5 ? 1 : 0), HC.pool - hc.pool.length)));   // no room for them all: fewer come, and nobody stops early for it
     for (const m of hc.pool) hcDevelop(m, row);
     for (const m of hc.pool) m.rt = hcWarnRoll(m, seed, true);   // never shown on Kids: kept so a season after Kids is switched off is warned
     academy = n > 0 ? hcAcademy(hc, nat, n) : [];
@@ -1218,6 +1223,7 @@ function hcYearEnd(hc) {
     fresh = youthIntake(hc, { row, nat:nat.id, seed, avoid:retired.map(r => r.s) });
   }
   if (hc.talk) hc.talk.v = 0;                          // a new year: no words carried into it
+  hcIvOver(hc);                                        // nor anything said to the press (src/coach-interview.js)
   if (hc.pref) for (const k of ['c', 'k']) if (!hcMan(hc, hc.pref[k])) hc.pref[k] = null;   // your captain or kicker retired: Pick For Me's again
   const world = hcWorldYear(hc);                       // Stage 6b: the rivals a year on
   hc.report = { year:hc.year, retired:retired.slice(0, 12), academy:academy.map(m => m.id), fresh:fresh.map(m => m.id), up:[], rel:[], u20, world };
@@ -1404,7 +1410,7 @@ function* hcSkipRun(to, stops) {
   const fromClose = hc.stage === 'close';
   let steps = 0, years = 0, mine = { w:0, d:0, l:0 };   // mine: this skip's Tests in the window under way
   const eyes = hcSkipEyes(hc);
-  let on1 = true;
+  let on1 = true, back = null;                           // back: what you told the press, come back with a Test of it (src/coach-interview.js)
   hcHush = true;
   try {
     for (let guard = 0; guard < 2000 && !out.stop && on1; guard++) {
@@ -1419,6 +1425,7 @@ function* hcSkipRun(to, stops) {
         if (!card) { stopAt('locked'); break; }
         const res = card.res > 0 ? 'w' : card.res < 0 ? 'l' : 'd';
         out.tests++; out[res]++; mine[res]++;
+        if (card.said) back = card.said;
         out.one = out.tests === 1 ? { opp:card.sides[1], us:card.us, them:card.them, res:card.res, by:card.by || null } : null;   // a skip of one Test tells its score, and how a level knockout was settled (hcResultSay)
         hcHush = false; on1 = (yield card) !== false; hcHush = true;
         if (to === 'test' && hc.stage !== 'done') { steps++; break; }   // a Test that ends its window goes on to the window's end, to be counted there
@@ -1482,6 +1489,7 @@ function* hcSkipRun(to, stops) {
     if (b && hcOverall(m) > b.ovr) out.risers.push({ s:hcName(m), pos:m.pos, from:b.ovr, to:hcOverall(m) });
   }
   out.risers.sort((a, b) => (b.to - b.from) - (a.to - a.from) || b.to - a.to).splice(3);
+  if (back && to === 'test') out.stops.push({ id:'said', line:back.line });   // Next Test's result has no card but this summary (clubSkipRun, src/club.js)
   out.at = { year:hc.year, win:hc.win, stage:hc.stage };
   out.ms = Math.round(((typeof performance !== 'undefined' ? performance.now() : Date.now()) - t0)*10)/10;
   hcLast = null;
@@ -1504,15 +1512,17 @@ function hcManClean(m, seed = 0, club = false) {
   out.dl = ints(m.dl, 5, -98, 98) || out.dl; out.dc = ints(m.dc, 5, 0, 98) || out.dc; out.t = ints(m.t, 4, 0, 99999) || out.t;
   out.rs = hcIntOf(m.rs, 0, 99) ?? 0;                  // Stage 4's run of starts: an older save's man has none
   if (!club) out.fit = Math.min(out.fit, hcFitOf(out.rs));   // fitness from the run (the team sheet's review, 22 Dec 2026): a save from before, Tired after one start, loads Fresh. Never a club man's: his is a knock's (clubFitness), kept as it is
-  // Stage 6a: his peak age (an older save's from the seed and his id, as a new job's is), his warning (an older save's rolled by cleanCoach),
+  // Stage 6a: his peak age (always from the seed and his id, so a save from before the ages moved, 26 Dec 2026, has him play two years longer), his
+  // warning (an older save's rolled by cleanCoach; none before anyone retires now, so one given under the old ages is dropped),
   // and an Under-20's potential as he joined (pz: kept after promotion, for his stars)
-  out.pk = hcIntOf(m.pk, HC.pk[0], HC.pk[1]) ?? hcPeakOf(seed, id);
-  out.rt = m.rt === true;
+  out.pk = (club ? hcIntOf(m.pk, HC.pk[0], HC.pk[1]) : null) ?? hcPeakOf(seed, id);   // a club man's is never read (HC.retire is his), and kept as it is
+  out.rt = m.rt === true && out.age >= HC.pk[0];
   if (Number.isFinite(m.pz)) out.pz = clamp(Math.round(m.pz), 0, 500);
   const r = nameText(m.r, SQUAD_SURNAME), k = nameText(m.k, SQUAD_NICK);
   if (r) out.r = r;
   if (k) out.k = k;
   if (hcIntOf(m.yr, 1, 9999) != null) out.yr = m.yr;
+  { const tp = trnParts(m.tp); if (tp) out.tp = tp; }   // training's parts of a point (src/club-train.js)
   if (club && hcIntOf(m.g, 1, 9999) != null) out.g = m.g;   // his games for you (src/club-history.js)
   return out;
 }
@@ -1587,6 +1597,7 @@ function cleanCoach(c) {
       history:[], trophies:[], totals:{ tests:0, won:0, drawn:0, lost:0, debuts:0 }, report:null, ...hcLayerOf(c), live:null, skip:hcSkipClean(c.skip),
       talk:hcTalkClean(c.talk), youth };              // Stage 3's talk: an older save's job has none (no words carried, no repeat)
     Object.assign(hc, hcTacKept(c.tac));              // the tactics (26 Dec 2026); a save from before them has none
+    trnClean(c.trn, hc);                              // the session before the next game (src/club-train.js); none in a save before it
     if (c.via === 'club') { hc.via = 'club'; hc.base = hcIntOf(c.base, 1, 9999) ?? 1; }   // the Call's (Club 3): woven into the club's calendar
     // an older save's players have no warning: each rolled as the last close season would have (Stage 6a)
     c.pool.slice(0, 40).forEach(raw => { const m = raw && typeof raw === 'object' && typeof raw.rt !== 'boolean' ? pool.find(x => x.id === raw.id) : null; if (m) m.rt = retireRoll(m, hcYearSeed(hc, stage === 'close' ? hc.year : hc.year - 1)); });
@@ -1628,7 +1639,9 @@ function cleanCoach(c) {
     const T = c.totals && typeof c.totals === 'object' ? c.totals : {};
     for (const k of Object.keys(hc.totals)) hc.totals[k] = hcIntOf(T[k], 0, 1e6) ?? 0;
     if (stage === 'close' && !hc.report) hc.report = { year:hc.year, retired:[], academy:[], fresh:[], up:[], rel:[], u20:null, world:[] };
+    hcIvClean(hc, c);                                  // the interviews (26 Dec 2026, src/coach-interview.js); a save from before them has none
     const L = stage !== 'close' ? hcLeftClean(c.leftCard, hc) : null; if (L) hc.leftCard = L;   // a match finished without you, its card not seen yet
+    hcIvHold(hc);
     return hc;
   } catch (e) { return null; }
 }

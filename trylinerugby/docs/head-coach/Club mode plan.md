@@ -724,22 +724,70 @@ Each item below is one pull request. I merge each one only after its checks are 
 - A home match is seen in the ground you have built, as full as it is: watched from above, played, and in the replays. An away one is in the ground that league needs.
 - Save: `fol` (none is the usual, so an older save opens as it was).
 
-### Penalty calls (24 Dec 2026)
-- In Watch, for a club and a nation: at a penalty you win the match can wait for Posts (in range, with its chance), Corner or Tap. The assistant's call is marked.
+### Penalty calls (24 Dec 2026), scrums and a man through (26 Dec 2026)
+- In Watch, for a club and a nation, the match can wait for your call. First at penalties only. Then: "Like the decisions element, would be good if that was more frequent, like pass out of scrum left or right with gains % increased by that sides wingers ability, freshness etc" (the owner, 26 Dec 2026). He approved the plan with look B, from pictures, the same day: "I like it. Push."
+
+  | When | Answers | The number |
+  |---|---|---|
+  | A penalty you win | Posts (in range), Corner, Tap, Scrum. The assistant's is marked | How often Posts goes over |
+  | Your own scrum, won, the half not over | Left, Keep Hold, Right | The chance of a line break |
+  | A man of yours through, 15 to 85 in 100 to make the line himself | Go Alone, Pass | The chance of a try |
+
 - Decisions, a slider over Tactics, moved at any time and remembered:
 
   | Setting | Asks |
   |---|---|
   | Full Auto | never |
-  | Key Moments (the default) | penalties in kicking range with seven points or fewer in it, about 25 a season |
-  | Every Moment | every penalty you win, attacking or defending, about 80 a season |
+  | Key Moments (the default) | all three, but none within 8 events of the last one asked and at most 7 a match: about 5, usually 3 to 7 |
+  | Every Moment | every one: about 6 a match, usually 4 to 9 |
 
-- The assistant's call is what the side does anyway, so taking it every time, never being asked, or Finish Now is exactly Instant. A call is not a tactics change.
-- Tap: a line break is likelier on the next phase, and one in ten is lost at once.
-- What it is worth between equal sides, over the assistant, in 100 matches: the best calls found about 6, always Corner about 5, always Tap about 2 fewer, always Posts about 5 fewer. A weaker club gains more, about 8, as the assistant kicks at goal 85% of the time in range however long the odds; the strongest about 5. The owner kept lineouts at 86%, which is what makes Corner strong.
-- On a half's last play a kick is the end of it, and the button says so. Tap plays on.
+- Key Moments always asks two, whatever the count: the scrum you chose at a penalty, and a man through straight from a scrum you called.
+- What is asked follows from the saved calls and the events shown, so a match opened again asks the same.
+- Every number is the odds the match then plays, in whole points, and comes true as often as it says.
+
+**A scrum.** One side is the short side and the other the open side, by where the scrum is on the pitch. The three pull apart, so none is right all the time:
+
+  | | The ball | A line break | Lost | Else |
+  |---|---|---|---|---|
+  | Short side | No. 6 left or No. 7 right | about 15 in 100, up to 40 m | 11 in 100 | makes ground when stopped |
+  | Open side | the other of them | about 35, up to 70 m | 27, and the card says Riskier | caught behind it when stopped |
+  | Keep Hold | shirts 1 to 4, three carries | about 7 | 6: Safest | a few metres, more for a stronger pack, and five minutes off the clock |
+
+- What moves a wide man's number, the biggest two on the card with what each adds:
+  - his Pace and Handling against the man facing him (a pip of Pace about 20 points at the open side, less past a limit);
+  - who is fresher, each man against his own seven, with a season's Tired or Spent;
+  - their weak side or strong one, named only where the scout's report has it;
+  - Burst or Hand-Off;
+  - each time that side has been called already: they expect it.
+- The gap between the two squads is in neither wide number, so a weaker side's are as good as a stronger one's. Tactics add to all three the points they add to any phase, and count again if they change while the card is up.
+- The short side is right close to their line, or when its man is much the better one; the open side from further out, when its number is well past the short side's (18 or more); Keep Hold with a lead to sit on, or when neither wing is on.
+
+**A man through.** Go Alone is the run he makes anyway. Pass goes to the better placed of the other wide men, with a small chance of a drop. Go Alone falls away with distance; Pass does not, and rises when the other man is quicker or fresher. The bigger number is the better answer about 9 times in 10.
+
+**Scrum at a penalty.** Packed at the mark and kept 97 in 100, then the scrum's own question. Right within about 15 metres of their line, and late on with a lead. Called every time it costs about 2 wins in 100.
+
+- What the match does anyway is never logged and changes nothing: the assistant's penalty, Go Alone, and any question left alone. Taking those every time, never being asked, or Finish Now is exactly Instant. A call is not a tactics change, and never changes an event already shown.
+- Tap: a line break is likelier on the next phase, and one in ten is lost at once. On a half's last play a kick is the end of it, and the button says so. Tap and Scrum play on.
+- What penalties called well with Posts, Corner and Tap are worth between equal sides, over the assistant, in 100 matches: about 6, always Corner about 5, always Tap about 2 fewer, always Posts about 5 fewer. A weaker club gains more, about 8, as the assistant kicks at goal 85% of the time in range however long the odds; the strongest about 5. The owner kept lineouts at 86%, which is what makes Corner strong.
+- What the new questions add to that, wins in 100 at Every Moment (Read Well and Bigger Number over 200,000 matches a line, about 0.25 either way; the rest over 50,000, about 0.45; `tools/coach-decisions.mjs`):
+
+  | The two sides | Wins with the penalties called well | Read well | Always the bigger number | the open side | the short side | Keep Hold | the better wing |
+  |---|---|---|---|---|---|---|---|
+  | Clubs, as they meet | 58 in 100 | +3.1 | +0.9 | +0.1 | +0.9 | +0.6 | +0.8 |
+  | Nations, as they meet | 56 in 100 | +2.4 | +1.1 | +0.6 | +0.7 | +0.4 | +0.9 |
+  | You 15 worse on the cards | 21 in 100 | +2.5 | +0.9 | +0.5 | +0.8 | +0.9 | +1.0 |
+  | You 7 worse | 36 in 100 | +3.2 | +1.1 | +0.3 | +0.7 | +0.6 | +0.7 |
+  | Level | 58 in 100 | +3.0 | +1.0 | +0.1 | +0.9 | +0.7 | +0.7 |
+  | You 7 better | 78 in 100 | +2.2 | +0.5 | −0.3 | +0.7 | +0.2 | +0.4 |
+  | You 15 better | 89 in 100 | +1.2 | +0.2 | −0.1 | +0.5 | +0.3 | +0.6 |
+
+- A side worse on the cards gains at least as much as a better one. No rule followed without reading the card, whatever the tactics, is worth half of reading it.
+- Two marks of the plan are missed, both for sides already well on top, and nothing was loosened to hide it (26 Dec 2026):
+  - the open side is the best answer at 17 scrums in 100 for a side 7 better on the cards and 12 for one 15 better (the mark is 20 everywhere; other lines have 24 to 39). Ahead most of the time, they are right to hold;
+  - read well, the calls add 1.2 wins in 100 for a side 15 better (the mark is 2 to 4). It wins 89 already.
+- What your calls brought: each is followed to the end of its attack. A score belongs to the last call made in it, and full time names the one that moved the match most.
 - Kids: never asked, no slider. Watch's Key Moments speed is now Highlights.
-- Save: `live.w.cl`, only the calls that differ from the assistant's; `settings.calls`.
+- Save: `live.w.cl`, only the calls that differ from what the match does: `{ e, c }` a penalty's, `{ e, q, c }` the others', `q` the question; `settings.calls`.
 
 ### Club dilemmas (24 Dec 2026)
 - Before some league games a question comes up on its own screen, laid out as Career's: two answers, each with its picture and what it does. Six a season for adults and Juniors, three on Kids and at Minis.
@@ -851,6 +899,27 @@ Each item below is one pull request. I merge each one only after its checks are 
 - What it is worth, in 100 matches between level sides: no one choice more than half a win either way, and no three together more than 1; pushing at the weak side in every fixture that has one 2.5; changing shape by the score from 60% of the match 1.6; the two together about 4, the best coaching found about 6, changing at random nothing. A weaker side gains most from Defence with Kick held all match (about 2.5), a stronger one from Attack (about 1, with Kick about 2).
 - A shape counts half from the next phase and in full once the ball has changed hands. With no limit on changes, Attack with the ball and Defence without it would otherwise win 17 more in 100.
 - Save: `job.tac`, only once set; `live.w.tac` (those it kicked off with) and `live.w.lv` (`{ e, h, tac }`). A log of plans from before still plays exactly as it did.
+
+### Interviews after a match (26 Dec 2026)
+- The owner: "post match interview can help with team performance / reputation - every so often with questions to the media... the current interview button shows Q&A but with no real point to it". For a club and a nation, Juniors too; never Kids or Minis. The rules and the words are `src/coach-interview.js`; the pop-up over the result, `src/ui-coach-interview.js`.
+- **When.** About one in four of the results you take yourself (Play, Watch, Instant): 3 to 6 results after the last one, from the job's seed, the year and a count, so a reload says the same. Where that result has a team talk, was finished without you, or brings back something you said, it waits for the next. Never Skip Ahead's, never a Test week's club game, never a job's first game (a new club after the sack too), never two running of either job, and never with no game to follow.
+- **Who and what.** Four outlets, two faces each, who take turns: television (going up, a title, the drop, the national job), the paper (the club, its money, its crowds, its board), a blogger (players, selection, style), a podcaster (people). 35 questions at a club and 16 with a nation, each with when it fits and who it is about, by the save alone, and never about what is settled (`hcIvUnsettled`: a title won, a drop that is certain, promotion out of reach; `hcIvAim`: a nation's target met or missed). One about what has just happened comes before one for any day. None twice in a season; in other words the next time.
+- **The pop-up** (`#m-interview`). Over the result, as a team talk is: who is asking down the left, a photo 456 by 608 (`assets/media`, cut by `tools/media-photos.py` from the sheet it was made on; made up, nobody real), their name on a dark foot; on the right the question, No Comment beside it, and three answers of the page's full width with what each does. After one, the headline it made, a line, what it did, and Continue. Every button of a step is held for a moment (`careerTapEarly`), and a press begun before it came up never counts. It goes with the result, and is never over anything else. Nothing scrolls at the five sizes: the words are written to fit, two lines at most for a question or an answer with the longest name there can be, and only a question with a long name in it goes smaller for it, by 15 in 100 at the most. Layout A of the two he was shown, which he saw on the real screens and said yes to (27 Dec 2026); `ivInside` and the block at the end of `styles.css` are all of it.
+- **The answers.** Three, each doing something different, and none as good as another at everything as things stand (`hcIvReal`). No Comment does nothing.
+
+  | It does | How much | Where it goes |
+  |---|---|---|
+  | Morale up or down | A dilemma's (0.25), for the next game | `hcMoodNow`, inside the limit every mood shares |
+  | Reputation up or down | 1 of the points its five levels are counted in (`CLUBW.rep`: a level is about 16, a step of the ground 3.5, a league title 8), never more than 4 either way in all; Union Watch the same, never past what the league holds | `clubRep`, `hcIvRep` |
+  | A bigger home crowd | A tenth more, once, at the next home game (full money only) | `clubIdeaCrowd`, as a match-day idea. No room: Reputation, and the chip says so |
+  | A player's mood | As a dilemma, by character. With a nation, a step of form | `clubAskFeel` |
+  | A promised start | The next game, kept or broken as a dilemma's promise is | `clubAskGame` |
+  | Win next, no win next | Any of the first two (a player's form with a nation), by the job's next game, whoever plays it | `hcIvGame` |
+
+- **It comes back** with that result, in one line on its card: "You said a win would pick the music. You won: Reputation Up." On the Test's card for a Test week's club game, on the summary after Next Game, and kept with the card of a match left. One bold answer at a time.
+- **It helps, it does not decide.** 60 clubs, three seasons, always the same answer: at most 0.18 of a place and 0.37 W a season from saying nothing (three seeds). As a season ends, half of what was said for the club's name is left. Union Watch's points for the season and the Call are worked out without it (`hcIvUwOut`, `hcIvOver`), so no interview brings the Call or keeps it away.
+- Save: `iv` on the job, `{ n, due, log, now, bet, mood, crowd, rep, uw }`, each only when there is something in it, gone when there is nothing; about 730 characters at the very most, at a club that has been asked everything. While a question is up its result's card is kept beside it (`leftCard`), so a page loaded again asks the same one. A save from before opens as it was, and an old job may be asked after its first match.
+- Checks: `node tools/coach-interview.mjs`, the rules and the words (`LIST=1` prints every question and its answers); `tools/coach-interview-page.mjs`, the pop-up, in Chromium.
 
 ### Key paths
 - Repo (read only for this plan): /Users/gordon/Claude Files/games-hc2/trylinerugby

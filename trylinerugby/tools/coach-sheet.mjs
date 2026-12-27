@@ -236,17 +236,18 @@ const fresh = (nat, seed) => { H.end(); H.start({ nat, cat:'men', seed }); H.ann
 {
   const canon = v => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map(q => [q, x[q]])) : x));
   const card = c => c && canon({ ...c, talk:undefined, left:undefined, sim:undefined, layer:undefined });   // Watch's own marks aside, as G1's: a full-time talk still to give, and the card kept for it, included
-  const job = (j = hc()) => canon({ ...j, layer:undefined, live:undefined, leftCard:undefined, pool:j.pool.map(m => ({ ...m, sw:undefined })) });
+  const iv = () => { T.interview.now(); return canon(hc().iv || {}); };   // the interview its result puts up (src/coach-interview.js): Watch's result page has asked for it already, Instant's here has not been opened
+  const job = (j = hc()) => canon({ ...j, iv:undefined, layer:undefined, live:undefined, leftCard:undefined, pool:j.pool.map(m => ({ ...m, sw:undefined })) });
   const back = snap => H.set(H.clean(JSON.parse(snap)));
   const watchOut = () => { for (let i = 0; i < 40000 && H.watchState() && H.watchState().mode !== 'full'; i++) { if (H.watchState().mode === 'half') H.watchSecond(); else H.watchFrame(0.25); } const c = H.last(); H.watchFinishTap(); return c; };
   const k0 = HC.knock; HC.knock = 0;
   let g1 = 0, n = 0, kicked = 0;
   const one = (snap, tag) => {
-    back(snap); reseed(1234); const want = JSON.stringify(sheet()), a = H.sim(), ja = job();
+    back(snap); reseed(1234); const want = JSON.stringify(sheet()), a = H.sim(), ja = job(), ask = iv();
     back(snap); reseed(98765); H.watchGo();
     const L = hc().live, kept = !!L && JSON.stringify({ xi:L.s.xi, c:L.s.c, k:L.s.k }) === want; if (kept) kicked++; else ok(false, `${tag}: Watch kicks off with the sheet's seven`);
     const b = watchOut(); n++;
-    if (card(a) === card(b) && ja === job()) g1++; else ok(false, `${tag}: watched with no input, the Instant card and job`);
+    if (card(a) === card(b) && ja === job() && (b.talk || ask === iv())) g1++; else ok(false, `${tag}: watched with no input, the Instant card and job`);
   };
   for (const [nat, seed] of [['ENG', 5], ['FRA', 2], ['WAL', 9]]) {
     fresh(nat, seed); hc().sheet = null;
@@ -262,7 +263,7 @@ const fresh = (nat, seed) => { H.end(); H.start({ nat, cat:'men', seed }); H.ann
     back(JSON.stringify(hc())); H.watchGo(); watchOut();
     ok(!H.get().pool.find(m => m.id === hurt).rs, `${nat}: the knocked player watched from the bench, his run of starts 0`);
   }
-  ok(kicked === n && g1 === n, `Watch from the new sheet kicks off with the seven it picked in ${kicked} of ${n} Tests (a hand-picked seven, a carried one, a carried one with a knock covered; three nations), and watched with no input is Instant's card and job in ${g1} of ${n}`);
+  ok(kicked === n && g1 === n, `Watch from the new sheet kicks off with the seven it picked in ${kicked} of ${n} Tests (a hand-picked seven, a carried one, a carried one with a knock covered; three nations), and watched with no input is Instant's card, job and interview (none over a talk still to give) in ${g1} of ${n}`);
   // fitness rule B: the same seven watched three Tests in a row is Tired, Spent at a fourth; a Test off and Fresh again; the same as Instant
   const runOf = how => {
     fresh('IRE', 4); hc().sheet = null; H.swapMen(H.bench(hc())[0].id, sheet().xi[5]);
@@ -381,7 +382,7 @@ const fresh = (nat, seed) => { H.end(); H.start({ nat, cat:'men', seed }); H.ann
   // Instant's result and job
   {
     const k0 = HC.knock; HC.knock = 0;
-    const card = c => c && canon({ ...c, talk:undefined, left:undefined, sim:undefined, layer:undefined }), job = () => canon({ ...C.job, layer:undefined, live:undefined, leftCard:undefined, pool:C.job.pool.map(m => ({ ...m, sw:undefined })) });
+    const card = c => c && canon({ ...c, talk:undefined, left:undefined, sim:undefined, layer:undefined }), iv = () => { T.interview.now(); return canon(C.job.iv || {}); }, job = () => canon({ ...C.job, iv:undefined, layer:undefined, live:undefined, leftCard:undefined, pool:C.job.pool.map(m => ({ ...m, sw:undefined })) });
     const back = snap => { C.job = C.cleanJob(JSON.parse(snap)); C.mode = true; };
     const watchOut = () => { for (let i = 0; i < 40000 && H.watchState() && H.watchState().mode !== 'full'; i++) { if (H.watchState().mode === 'half') H.watchSecond(); else H.watchFrame(0.25); } const c = H.last(); H.watchFinishTap(); return c; };
     let n = 0, play = 0, watch = 0, instant = 0, same = 0;
@@ -389,13 +390,13 @@ const fresh = (nat, seed) => { H.end(); H.start({ nat, cat:'men', seed }); H.ann
       const snap = JSON.stringify(C.job); n++; back(snap); H.sheetOpen(); const want = cs(), shown = [...$('hz-pitch').innerHTML.matchAll(/data-id="(\d+)" data-n="([1-7])"/g)].sort((a, b) => a[2] - b[2]).map(m => +m[1]);
       const is = s => canon({ xi:s.xi, c:s.c, k:s.k }) === canon(want) && shown.join() === s.xi.join();
       reseed(55); if (H.play() && is({ xi:T.M.hc.ids, c:T.M.hc.c, k:T.M.hc.k }) && T.M.hc.club) play++; D.exitMatch();
-      back(snap); reseed(1234); const starts = new Map(C.job.pool.map(m => [m.id, m.caps])), a = H.sim(), ja = job(); if (C.job.pool.filter(m => m.caps > starts.get(m.id)).map(m => m.id).sort((x, y) => x - y).join() === want.xi.slice().sort((x, y) => x - y).join()) instant++;
-      back(snap); reseed(98765); H.watchGo(); const L = C.job.live; if (L && is(L.s)) watch++; const b = watchOut(); if (card(a) === card(b) && ja === job()) same++;
+      back(snap); reseed(1234); const starts = new Map(C.job.pool.map(m => [m.id, m.caps])), a = H.sim(), ja = job(), ask = iv(); if (C.job.pool.filter(m => m.caps > starts.get(m.id)).map(m => m.id).sort((x, y) => x - y).join() === want.xi.slice().sort((x, y) => x - y).join()) instant++;
+      back(snap); reseed(98765); H.watchGo(); const L = C.job.live; if (L && is(L.s)) watch++; const b = watchOut(); if (card(a) === card(b) && ja === job() && (b.talk || ask === iv())) same++;
       back(snap);
     };
     for (const seed of [5, 6, 9]) { club(seed); H.swapMen(H.bench(C.job)[11].id, cs().xi[4]); one(); H.sim(); one(); cm(cs().xi[2]).knock = true; H.carry(C.job); ok(H.carried().ko.length === 1, `a carried club seven with a knock covered (seed ${seed})`); one(); }
     ok(n === 9 && play === n && watch === n && instant === n, `a club's Play (${play}), Watch (${watch}) and Instant (${instant}) each kick off with the seven shown, of ${n}`);
-    ok(same === n, `a club game watched with no input is Instant's card and job in ${same} of ${n}`);
+    ok(same === n, `a club game watched with no input is Instant's card, job and interview (none over a talk still to give) in ${same} of ${n}`);
     HC.knock = k0;
   }
   // Kids at a club: a tap opens a player's sheet, nothing to change
@@ -752,9 +753,9 @@ await (async () => {
         const B = await page.evaluate(() => { const r = document.getElementById('hz-watch').getBoundingClientRect(); return { x:r.right, y:r.top + r.height/2 }; }); await slide(B.x - 4, B.x + 6, B.y); const w = await page.evaluate(() => [window.__tryline.club.jobOf().layer, document.getElementById('hz-sim').getAttribute('aria-pressed')]); await slide(B.x + 6, B.x - 6, B.y); const back = await page.evaluate(() => window.__tryline.club.jobOf().layer);
         ok(a === 'defence' && b === 'neutral' && Math.abs(c.at - 1) < 0.06 && w.join() === 'instant,true' && back === 'watch', `${kind}: a slide too short to leave the button it began on stays where the knob was let go, on the tactics and on the way in (${a} ${b}, ${w[0]} ${back})`); }
       if (!touch) { const got = await page.evaluate(async () => { const X = window.__tryline, z = ms => new Promise(r => setTimeout(r, ms)), id = () => { const e = document.querySelector('.padfocus'); return e ? e.id || (e.dataset.tac ? e.dataset.tac + ' ' + e.dataset.v : e.className) : ''; }, seen = new Set(), todo = ['hz-kick'], find = k => (k.includes(' ') ? document.querySelector(`#hz-tac [data-tac="${k.split(' ')[0]}"][data-v="${k.split(' ')[1]}"]`) : document.getElementById(k));
-          while (todo.length) { const k = todo.pop(); if (seen.has(k)) continue; seen.add(k); for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) { X.home.ring(find(k)); X.navMove(0, dx, dy); const n = id(); if (/^(shape|push|style|hz-(kick|play|watch|sim|v-players|v-formation|back|home|squad|auto|key))/.test(n)) todo.push(n); } }
+          while (todo.length) { const k = todo.pop(); if (seen.has(k)) continue; seen.add(k); for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) { X.home.ring(find(k)); X.navMove(0, dx, dy); const n = id(); if (/^(shape|push|style|hz-(kick|play|watch|sim|v-players|v-formation|back|home|squad|train|auto|key))/.test(n)) todo.push(n); } }
           X.home.ring(find('push right')); X.navMove(0, 1, 0); const next = id(); X.navPress(0); await z(60); const t = X.coach.tac(X.club.jobOf()).push; return { seen:[...seen], next, t }; });
-        ok(['shape defence', 'shape neutral', 'shape attack', 'push left', 'push centre', 'push right', 'push flanks', 'style kick', 'style pass', 'style run', 'hz-play', 'hz-watch', 'hz-sim', 'hz-v-players', 'hz-back', 'hz-home', 'hz-squad'].every(k => got.seen.includes(k)) && got.next === 'push flanks' && got.t === 'flanks', `${kind}: a controller reaches every stop, the way in and Players from Kick Off, and picks Both Flanks (${got.seen.length} places; ${got.next}, ${got.t})`);
+        ok(['shape defence', 'shape neutral', 'shape attack', 'push left', 'push centre', 'push right', 'push flanks', 'style kick', 'style pass', 'style run', 'hz-play', 'hz-watch', 'hz-sim', 'hz-v-players', 'hz-back', 'hz-home', 'hz-squad', 'hz-train'].every(k => got.seen.includes(k)) && got.next === 'push flanks' && got.t === 'flanks', `${kind}: a controller reaches every stop, the way in and Players from Kick Off, and picks Both Flanks (${got.seen.length} places; ${got.next}, ${got.t})`);
         await page.evaluate(() => { const X = window.__tryline; X.coach.tacSet(X.club.jobOf(), 'push', 'centre'); X.home.ring(null); X.coach.sheetDraw(); X.coach.sheetView('formation'); }); await wait(HOLD); }
       { const both = [], tap = async () => { await wait(330); await tapAt(o, await centre(page, '#hz-tac [data-v="flanks"]')); await wait(220); const n = await on(), L = await line('push'); both.push(`${n.t.push} ${L.two ? 'two' : 'one'} ${await page.evaluate(() => document.querySelector('#hz-tac [data-v="flanks"]').getAttribute('aria-pressed'))}`); }; await tap(); await tap(); ok(both.join() === 'flanks two true,centre one false', `${kind}: Both Flanks, and pressed again back in the middle (${both.join(', ')})`); }
       for (const [k, v] of [['shape', 'defence'], ['style', 'kick']]) { await wait(60); await tapAt(o, await centre(page, `#hz-tac [data-tac="${k}"][data-v="${v}"]`)); }

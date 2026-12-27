@@ -19,8 +19,9 @@ const PAGE_HELP = {
   works:{ name:K_('Staff & Ground'), hint:K_('Staff are paid by the season. Facilities are paid for once.'), on:() => wkView !== 'tix', rows:[
     [K_('Staff##of a club'), K_('Paid every season. After a change they settle in for {0} games. Until your next game you can still change your mind.'), null, () => [CLUBW.settle]],
     [K_('Facilities'), K_('Paid for once. A step takes a few games to build, or the summer. Every step adds to the upkeep.')],
+    [K_('Academy Talent##the chance of one a summer'), K_('The chance of a much better youngster each summer.')],
     [K_('Tickets'), K_('Dearer tickets bring fewer people, unless the ground is full. A small crowd dips the squad’s mood.'), phFull],
-    [K_('Reputation'), K_('Build, and win leagues. The better your name, the less new players ask for.')]] },
+    [K_('Reputation'), K_('Build, and win leagues. The better your name, the less players ask for, to join or to stay.')]] },
   day:{ name:K_('Match Day'), hint:K_('Pick an idea for your next home game. Some bring in money, some lift the squad.'), on:() => !clubEventsWhy(clubJob), rows:[
     [K_('Tickets'), K_('Dearer tickets bring fewer people, unless the ground is full. A small crowd dips the squad’s mood.')],
     [K_('Ideas##for a match day'), K_('One for each home game. Then it rests for your next {0} home games.'), null, () => [CLUBE.rest]],
@@ -87,6 +88,13 @@ const PAGE_HELP = {
     [K_('Under-20s'), K_('Promote up to 3. At 21, any not promoted leave.')],
     [K_('Full Squad'), K_('With no room left, each promotion means releasing a player.')],
     [K_('Academy'), K_('New youngsters come at Start Year, to make {0}.'), null, () => [HC.pool]]] },
+  // the session before a game, a club's and a nation's (src/ui-club-train.js)
+  train:{ name:K_('Training'), hint:K_('One session before each game. Play it yourself, or let the coach take it.'), rows:[
+    [K_('One Session##of training'), K_('One before each game. It is spent once the game starts, even if you leave it.')],
+    [K_('One Player'), K_('The gain is for good, up to their potential and what they can reach here.')],
+    [K_('Whole Team'), K_('A lift for the next game only.')],
+    [K_('Coach Takes It##the training, without you'), K_('One star or two. Play it yourself for three.')],
+    [K_('Skip Ahead'), K_('The coach trains the player you picked last, for one star.')]] },
   // the team page's two other views (src/ui-coach-tactics.js, src/ui-coach-scout.js); its first has the Key
   tactics:{ name:K_('Tactics'), hint:K_('Move a slider and the pitch shows how the team will play.'), rows:[
     [K_('Shape##how a team lines up'), K_('Attack brings more line breaks for both sides. Defence brings fewer.')],
