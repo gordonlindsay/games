@@ -960,6 +960,13 @@ python3 tools/blender/contact_sheet.py sheet.png      # a tinted contact sheet o
 - **Reduced Motion** keeps one steady camera at the side, wide enough from the start for a kick ahead. A goal kick keeps its own 2D view, and so does the opening pan.
 - **Checked** by `node tools/replay-3d.mjs` (default gate): the models, no pose more than a few centimetres into the ground, a planted foot that stays put, the camera inside the boards with the ball in the picture, the scorer down over the line, nobody jumping from one frame to the next, a slow phone's way back to 2D, the match and its luck unchanged, the 2D replay call for call without WebGL 2, and in Chrome each ground in each weather with the scorer, the ball and the turf where the camera says they are, a lost context and a page without WebGL 2. **Not measured:** a real iPhone.
 
+**The ball goes over in sight (2026-12-27, 1.38).** What the last review of 1.36 left for later. The owner: "keep going until 1.38 is live". `src/match-3d.js`.
+
+- **From one side of him to the other** the ball goes over in a few hundredths of a second, on the lens's side of him, and does not jump: stood with it in both hands and turning, a hand held out put away, or changed for the other (`m3Slip`). Turning on the spot it crossed 0.60 m in one picture; now 0.15 m at the most.
+- **A goose step to the left** is the mirror of one to the right, with the ball in his left arm. It lay on his back all the way through.
+- **The left hand held out**, turning back towards straight: the ball goes back beside him sooner (`MATCH3D.turn`), at 45 degrees and not 42.
+- **Checked** by `tools/match-3d.mjs`, whose pages now run side by side in a Chrome each: it had outgrown its own time limit on a slow machine.
+
 **Manage says less (2026-12-27, 1.37).** The owner: "Take out the subheaders and superfluous text. Make the UI cleaner. There's a lot of detail on a number of the screens that I think could overwhelm, specifically with the manager game", and, shown pictures of two looks, "build the trimmed layout with the bolder Club page". The rules are in `AGENTS.md`.
 
 - **The Club page** is the next match on one card and four rows: Money, Staff & Ground (Crowd, the next home one of what the ground holds), Match Day and Board, each one figure, with a dot where something needs the player. News is a button with how many are new. Sponsors is opened from Money (with how many places are open), Union Watch is on the Board page, and a nation's button or the transfer window's is at the foot of the card.
