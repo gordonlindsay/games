@@ -12,8 +12,8 @@
      three, never more than a third of the list. The list says so (Want Them Too), and he goes to them unless you sign him first: in the summer as the season
      starts, at halfway after a game of yours at the soonest.
    - The record fee in each league (rec) stands until it is beaten, yours counted.
-   - Bids for yours (clubBidsDraw): CLUBV.bids: 1 to 4 a summer and 0 to 2 at halfway, more for a club doing well, likelier for better players; at CLUBT.bid of
-     the fee. Never for one who came in the last year. For one you signed, no more than he has cost you, fee and wages, until he has been here CLUBV.own
+   - Bids for yours (clubBidsDraw): CLUBV.bids: 1 to 4 a summer and 0 to 2 at halfway, more for a club doing well, fewer for one that sold last season, likelier for better players; at
+     CLUBT.bid of the fee. Never for one who came in the last year. For one you signed, no more than he has cost you, fee and wages, until he has been here CLUBV.own
      seasons: buying to sell on makes nothing. Drawn as the window opens and kept with it (bids in job.market or job.mid) once anything is done.
    - Accept, Decline (src/club-market.js), or Ask for More (clubBidAsk): once a bid, CLUBV.more of it more, or they walk away about one time in three. One turned down may
      come back once, better (CLUBV.back): a summer's at halfway, one at halfway after your next game while the window is open.
@@ -24,26 +24,25 @@ const CLUBV = {
   summer:[8, 12], mid:[3, 5], big:3, better:[1, 9], old:29, keep:24,   // moves a window; how many of them are big; how much better than who he replaces, in rating; the age from which one steps down a league; the most kept
   want:0.3, share:1/3,                                 // how often a player on your shortlist is wanted; the most of the list at once
   rec:4.5,                                             // a league's record fee to start with, in its W
-  best:5, bids:{ close:[0.3, 0.65, 0.9], mid:[0.3, 0.8], well:0.2 },   // how many of your best a bid can be for, whatever the league; a bid more past each of these; how far doing well moves the draw
+  best:5, bids:{ close:[0.3, 0.65, 0.9], mid:[0.3, 0.8], well:0.2, sold:[0.4, 1.5] },   // how many of your best a bid can be for, whatever the league; a bid more past each of these; how far doing well moves the draw; and how far sales last season (all of it from so many W of them) move it down
   more:[1.1, 1.2], walk:1/3, back:0.4, own:3,          // Ask for More; how often they walk away from it, and one turned down comes back; the seasons one you signed never brings more than he cost
 };
 const clubMovesOn = job => clubScoutOn(job) && clubBooks(job);
 
 /* ---------- between the clubs ---------- */
-/* n moves, the first few big, those wanted off your shortlist (take) before any: who goes where, the news of it, and each club's change in strength, in pips. */
-function clubMovesMake(job, n, salt, take = []) {
+/* n moves, the first few big, those wanted off your shortlist (take) before any: who goes where, the news of it, and each club's change in strength, in pips.
+   rated: a list to put each and the rating he had in. */
+function clubMovesMake(job, n, salt, take = [], rated = null) {
   const O = clubOthers(job), i = clubLevel(job), R = driftRng(clubSeedFor(job.seed, job.year, 140, salt, 0)), at = [i - 1, i, i + 1].filter(j => job.chain[j]), dr = {}, g = job.stage === 'close' ? 0 : clubGames(job);
   const clubs = at.flatMap(j => job.chain[j].ids.filter(id => id !== job.id).map(id => ({ id, j }))), rate = new Map(clubs.map(c => [c.id, rateOf(clubRowOf(job, c.id))])), pick = a => a[Math.floor(R()*a.length)];
   const off = new Set([...clubMovedNow(job), ...clubMarketDid(job).gone.map(x => x[0]), ...(O.short || []).map(s => s[0]), ...(O.want || []).map(w => w[0])]);
   const names = new Set((O.mv || []).map(v => clubManOf(job, v[1])).map(P => P.ini + P.key)), named = x => x.ini + x.name;   // never two of a name among a season's transfers
   const there = (key, slot) => { const [code, o] = clubAt(job, key, slot); return clubListing(job, code, key, slot, o); };
   const go = (x, to, slot, flag) => {                  // x to a place at a club
-    const was = there(to, slot), first = clubListing(job, x.id, to, slot, 0), gap = Math.max(0, clubManVal(x.m) - clubManVal(was.m)), j = clubLvlOf(job, to), from = x.key, share = clubShareOf(x.m.pos, gap);
+    const was = there(to, slot), gap = Math.max(0, clubManVal(x.m) - clubManVal(was.m)), j = clubLvlOf(job, to), from = x.key, share = clubShareOf(x.m.pos, gap);
     const home = clubManOf(job, x.id).home, rec = (O.rec || [])[j] || Math.round(CLUBV.rec*clubUnit(job, j)); if (x.fee > rec) { flag |= 2; O.rec = job.chain.map((c, q) => (q === j ? x.fee : (O.rec || [])[q] || 0)); }
     clubPut(job, from, x.slot, null);
-    let o = Math.round((x.ovr - first.ovr)*98/59), best = null;
-    for (const d of [0, 1, -1, 2, -2, 3, -3]) { const e = Math.abs(hcOverall({ pos:x.m.pos, sk:clubManSkills(job, x.id, to, slot, o + d) }) - x.ovr); if (!best || e < best[0]) best = [e, o + d]; }
-    clubPut(job, to, slot, x.id, best[1]);
+    clubPut(job, to, slot, x.id, clubOffFor(job, x.id, to, slot, x.ovr)); if (rated) rated.push([x.id, x.ovr]);
     O.mv = [...(O.mv || []), [g, x.id, to, x.fee, flag, ...(home === from ? [] : [from])]].slice(-CLUBV.keep); off.add(x.id); names.add(named(x));
     if (rate.has(from)) dr[from] = (dr[from] || 0) - share; if (rate.has(to)) dr[to] = (dr[to] || 0) + share;
   };
@@ -69,8 +68,9 @@ function clubMovesMake(job, n, salt, take = []) {
 /* The summer's, as the season starts (clubNewSeason, before the market shuts): on the clubs' strength at once. And somebody comes in for each one you signed. */
 function clubMovesSummer(job) {
   if (clubMovesOn(job)) {
-    const O = clubOthers(job), R = driftRng(clubSeedFor(job.seed, job.year, 141, 0, 0)), take = (O.want || []).map(w => w.slice(0, 2)); delete O.want;
-    clubMarketMoves(job, { dr:clubMovesMake(job, hcInt(R, ...CLUBV.summer), 0, take) });
+    const O = clubOthers(job), R = driftRng(clubSeedFor(job.seed, job.year, 141, 0, 0)), take = (O.want || []).map(w => w.slice(0, 2)), rated = []; delete O.want;
+    clubMarketMoves(job, { dr:clubMovesMake(job, hcInt(R, ...CLUBV.summer), 0, take, rated) });
+    for (const [id, ovr] of rated) { const w = clubWhereIs(job, id); if (w) clubPut(job, w.key, w.slot, id, clubOffFor(job, id, w.key, w.slot, ovr)); }   // his new club a little stronger for him, and he no better
   }
   clubSignedIn(job); clubShortOver(job); clubOthersNone(job);
 }
@@ -122,7 +122,7 @@ const clubBidMost = (job, m) => (m.sf == null || job.year - (m.jn || 1) >= CLUBV
 function clubBidsDraw(job) {
   if (!clubHasMoney(job)) return [];
   const mid = job.stage !== 'close', salt = clubSalt(job), did = clubMarketDid(job), i = clubLevel(job), h = (job.history || [])[(job.history || []).length - 1], place = mid ? clubPlaceNow(job, i) : h ? h.place : 0, size = mid ? job.chain[i].ids.length : h ? h.n : 0;
-  const well = !size ? 0 : !mid && h.move > 0 ? 1 : 1 - 2*(place - 1)/Math.max(1, size - 1), u = driftRng(clubSeedFor(job.seed, job.year, 74 + salt, clubIdHash(job.id), 0))() + CLUBV.bids.well*well, n = (mid ? CLUBV.bids.mid : CLUBV.bids.close).filter(v => u >= v).length + (mid ? 0 : 1);
+  const well = !size ? 0 : !mid && h.move > 0 ? 1 : 1 - 2*(place - 1)/Math.max(1, size - 1), u = driftRng(clubSeedFor(job.seed, job.year, 74 + salt, clubIdHash(job.id), 0))() + CLUBV.bids.well*well - CLUBV.bids.sold[0]*Math.min(1, ((job.last && job.last.sales) | 0)/(CLUBV.bids.sold[1]*clubUnit(job))), n = (mid ? CLUBV.bids.mid : CLUBV.bids.close).filter(v => u >= v).length + (mid ? 0 : 1);
   const norm = m => hcOverall(m) - clubNormRating(job.chain[i].k, m.pos), here = m => (m.c | 0) > 0 && (m.jn || 1) < job.year && clubFee(job, m) > 0 && clubBidMost(job, m) >= 0.5*clubFee(job, m), best = job.pool.filter(here).sort((a, b) => norm(b) - norm(a) || a.id - b.id);
   const can = best.filter((m, q) => q < CLUBV.best || norm(m) > 0);   // the best you have, and anybody better than the league's norm
   const clubs = [i, i + 1].filter(j => job.chain[j]).flatMap(j => job.chain[j].ids).filter(id => id !== job.id), key = m => Math.log(driftRng(clubSeedFor(job.seed, job.year, 75 + salt, m.id, 0))() + 1e-9)/(1 + Math.max(0, norm(m))/3);

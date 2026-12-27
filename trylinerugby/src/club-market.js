@@ -258,7 +258,7 @@ function clubSignNow(job, x) {                         // the signing itself, on
   if (O && clubShortOf(job, x.id)) clubShortOff(job, x.id); if (O && O.want) { O.want = O.want.filter(w => w[0] !== x.id); if (!O.want.length) delete O.want; } clubOthersNone(job);
   if (x.fee > ((O && O.rec) || [])[clubLevel(job)]) O.rec[clubLevel(job)] = x.fee;   // the league's record
   if (x.fee) { clubBook(job, 'buys', x.fee); clubHistFee(job, 'paid', x.fee); }
-  if (x.club) clubMarketMove(M, x.club, -x.share);
+  if (x.club && job.chain.some(c => c.ids.includes(x.club))) clubMarketMove(M, x.club, -x.share);   // one of the clubs you could meet
   clubSquadSync(job);
   return m;
 }

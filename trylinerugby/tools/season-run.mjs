@@ -25,6 +25,7 @@ import { langs, mine } from './langs.mjs';
 process.env.SEED ??= '7';
 const { T, reseed, fire, fireDoc, helpSays } = await import('./harness.mjs');
 const C = T.club, H = T.coach, D = T.debug, X = T.teams, S = T.store, R = T.seasonRun, $ = id => document.getElementById(id);
+C.N.stop = false;                                      // its stop before a big game is tools/club-world-live.mjs's (26 Dec 2026)
 let failed = 0, passed = 0;
 const ok = (cond, msg) => { if (cond) passed++; else failed++; if (!cond || process.env.VERBOSE) console.log(cond ? 'ok  ' : 'FAIL', msg); };
 const memory = {}, KEY = 'tryline.v1'; let writes = 0;
@@ -295,7 +296,7 @@ await (async () => {
     const ctx = await browser.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:process.env.SHOTS ? 2 : 1, isMobile:true, hasTouch:true, serviceWorkers:'block' }), page = await ctx.newPage(), errors = [], at = `${w}x${h}: `; page.on('pageerror', e => errors.push(e.message));
     await page.addInitScript(s => { if (!localStorage.getItem('tryline.v1')) localStorage.setItem('tryline.v1', JSON.stringify(s)); }, { settings:{ union:'ENG', tut:['past', 'pass', 'tackle', 'block', 'scrum', 'lineout', 'goal', 'drop'], coach:false, played:9 } });
     await page.goto(base + 'index.html', { waitUntil:'load' }); await page.evaluate(() => document.fonts.ready); await wait(300); await page.evaluate(() => {
-      const T = window.__tryline, C = T.club, H = T.coach, D = T.debug, R = T.seasonRun, $ = id => document.getElementById(id); T.store.setTier('full'); T.profile.get().age = 'adult'; const Q0 = [C.Q.n, C.Q.kids]; R.HX.hand = true;
+      const T = window.__tryline, C = T.club, H = T.coach, D = T.debug, R = T.seasonRun, $ = id => document.getElementById(id); T.store.setTier('full'); T.profile.get().age = 'adult'; const Q0 = [C.Q.n, C.Q.kids]; R.HX.hand = true; C.N.stop = false;
       window.on = () => [...document.querySelectorAll('.screen, .modal')].filter(x => !x.hidden).map(x => x.id).join();
       window.asks = yes => { [C.Q.n, C.Q.kids] = yes ? Q0 : [0, 0]; };
       window.club = (seed = 5, union = 'ENG') => { D.goHome(); H.set(null); C.job = null; const at = { union, county:union === 'ENG' ? 'SUR' : null }, j = C.start({ ...at, seed, id:C.offersAt(C.floorFor(at), seed)[0] }); C.mode = true; return j; };

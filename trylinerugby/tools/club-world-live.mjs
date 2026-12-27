@@ -36,7 +36,7 @@ const seen = j => canon([...Object.values(ALL).map(o => brief(C.search(j, o))), 
 
 // 1. the players last
 part(1, () => {
-  const bad = new Set(), n = { met:0, moved:0, gone:0, years:0, shift:[] };
+  const bad = new Set(), n = { met:0, moved:0, gone:0, years:0, shift:[], kept:[] };
   for (let s = 1; s <= (QUICK ? 3 : 8); s++) {
     const j = fresh(100 + s, s % 4 === 3 ? { union:'FRA' } : s % 4 === 0 ? { union:'JPN' } : {}); let last = new Map(), lost = 0;
     for (let y = 0; y < 5; y++) for (const step of ['open', 'mid', 'end', 'summer']) {
@@ -46,12 +46,12 @@ part(1, () => {
         const [code, off] = C.manAt(j, key, q), x = C.listing(j, code, key, q, off); if (here.has(code)) bad.add('two places at once ' + code); here.set(code, { x, key, y:j.year, close:j.stage === 'close', off });
         if (x.m.pos !== (q >> 1) + 1 || x.m.age < 17 || x.m.age > H.HC.last || x.m.sk.some(v => v < 1 || v > 99)) bad.add('a player ' + code + ' of ' + x.m.age);
       }
-      for (const [code, a] of last) { const b = here.get(code); if (!b) { if (a.y === j.year && keys.includes(a.key) && !C.whereIs(j, code)) lost++; if (a.y !== j.year) n.gone++; continue; } n.met++; if (a.x.m.s !== b.x.m.s || a.x.ini !== b.x.ini || a.x.m.pos !== b.x.m.pos || b.x.m.age - a.x.m.age !== b.y - a.y) bad.add('somebody else ' + code); if (a.key !== b.key) { n.moved++; if (a.y === b.y) n.shift.push(Math.abs(a.x.ovr - b.x.ovr)); } }
+      for (const [code, a] of last) { const b = here.get(code); if (!b) { if (a.y === j.year && keys.includes(a.key) && !C.whereIs(j, code)) lost++; if (a.y !== j.year) n.gone++; continue; } n.met++; if (a.x.m.s !== b.x.m.s || a.x.ini !== b.x.ini || a.x.m.pos !== b.x.m.pos || b.x.m.age - a.x.m.age !== b.y - a.y) bad.add('somebody else ' + code); if (a.key !== b.key) { n.moved++; if (a.y === b.y) { n.shift.push(Math.abs(a.x.ovr - b.x.ovr)); if (a.key === C.manOf(j, code).home) n.kept.push(Math.max(...a.x.m.sk.map((v, q) => Math.abs(v - b.x.m.sk[q])))); } } }
       if (step === 'end' || step === 'summer') { if (lost > ((j.others || {}).mv || []).length && step === 'end') bad.add('gone in the season'); lost = 0; } last = here; void i; if (step === 'summer') { C.newSeason(); n.years++; }
     }
   }
   ok(!bad.size && n.met > 5000 && n.moved > 30, `${n.met} times met again over ${n.years} seasons, the same person each time, a year older each summer; ${n.moved} by then at another club, ${n.gone} gone by age${[...bad].slice(0, 5).map(x => '; ' + x).join('')}`);
-  ok(Math.max(0, ...n.shift) <= 2 && avg(n.shift) < 0.6, `as good after a transfer as before: ${avg(n.shift).toFixed(2)} of a rating off, ${Math.max(0, ...n.shift)} at most (${n.shift.length})`);
+  ok(Math.max(0, ...n.shift) <= 2 && avg(n.shift) < 0.6, `as good after a transfer as before: ${avg(n.shift).toFixed(2)} of a rating off, ${Math.max(0, ...n.shift)} at most (${n.shift.length})`); ok(n.kept.length > 20 && med(n.kept) <= 4 && Math.max(...n.kept) <= 20, `and the same skills: the one that moves most is ${med(n.kept)} off in the middle, ${Math.max(...n.kept)} at the most, of 98`);
 });
 
 // 2. where, how many, the terms

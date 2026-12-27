@@ -452,7 +452,7 @@ await (async () => {
       await step('lg-back', 's-club');
       await step('cb-info', 's-club-info'); await step('ci-back', 's-club');
       await step('cb-skip', 's-coach-skip');
-      await page.evaluate(() => { const Q = window.__tryline.club.Q; Q.n = Q.kids = 0; });   // no dilemmas on the way (tools/club-deals.mjs has Automatic stopping for them)
+      await page.evaluate(() => { const Q = window.__tryline.club.Q; Q.n = Q.kids = 0; window.__tryline.club.N.stop = false; });   // no dilemmas on the way (tools/club-deals.mjs has Automatic stopping for them)
       // the rest of its results at once, to where it stops (tools/season-run.mjs has them one by one), and past the moment that screen is held for; a dilemma somebody's mood brought on answered on the way
       const on = async want => { let at = ''; for (let g = 0; g < 12; g++) { await page.evaluate(() => window.__tryline.seasonRun.all()); await wait(400); at = await shown(page); if (at !== 's-club-ask') break; await tap(page, '#cq-opts [data-o="1"]'); } if (at !== want) faults.push(`Automatic stopped on ${at}, not ${want}`); };
       await step('hf-auto', 's-coach-run'); await on('s-coach-skipped');
@@ -554,7 +554,7 @@ await (async () => {
       }
       ok(ways[0] === 's-manage' && ways.slice(1).every(a => a === 's-manage,m-store -> s-manage'), `free tier: the card's Back to Manage, Escape and a controller's B each land on Manage (${ways.join(' | ')})`);
       const sk = await page.evaluate(() => { const C = window.__tryline.club; C.job.mine = Object.fromEntries(Object.entries(C.job.mine).slice(0, 5)); C.job.round = 5; C.hubOpen(); return document.getElementById('s-club').hidden === false; });   // back to five played: one free game left for Skip Ahead
-      await page.evaluate(() => { const Q = window.__tryline.club.Q; Q.n = Q.kids = 0; }); await tap(page, 'cb-skip'); await tap(page, 'hf-auto');
+      await page.evaluate(() => { const Q = window.__tryline.club.Q; Q.n = Q.kids = 0; window.__tryline.club.N.stop = false; }); await tap(page, 'cb-skip'); await tap(page, 'hf-auto');
       const last = await page.evaluate(() => document.getElementById('s-coach-run').hidden ? '' : document.getElementById('hx-title').textContent); await page.evaluate(() => window.__tryline.seasonRun.all()); await wait(400); const cont = await shown(page);
       await tap(page, 'st-back'); const back = await shown(page);
       ok(sk && /^Round [67] of/.test(last) && cont === 's-manage,m-store' && back === 's-manage', `free tier: Automatic shows the last free game (${last}) and stops for the Full Game, the card over Manage (${cont}), Back to Manage (${back})`);

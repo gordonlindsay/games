@@ -21,7 +21,7 @@
      rather keep him (CLUBX.keen, CLUBX.hard; settled for a season), nothing where his contract has just run out and he has not signed again (CLUBX.free; in its last season he is said to be leaving); the
      wage less by your reputation and more for each league he would drop (clubAskFor).
    - The shortlist (clubShort): up to CLUBX.most, at any time, kept by who they are. Two of your games on it (CLUBX.watch) and his stars are certain. Where he
-     stands: the fee, his contract ending, a club that wants him too, or signed for another, who stays until the season ends.
+     stands: the fee, his contract ending, a club that wants him too, or signed for another, who stays until the season ends; one who has retired is said to have, for the summer.
    - Never with no money (Minis, Kids), and never for the nation.
    The save, job.others (none until there is something): { at:{ club or country: the places not as they started }, short:[[who, your games watched]],
    want, back, mv, rec (src/club-moves.js), rv, vs, last, seen (src/club-news.js) }.
@@ -115,6 +115,12 @@ function clubWhereIs(job, code) {
   for (const [key, v] of Object.entries((job.others && job.others.at) || {})) if (v.includes(code)) for (const slot of Object.keys(clubSlots(job, key))) { const q = at(key, +slot); if (q) return q; }
   return null;
 }
+/* How much better than the usual there (off) makes a player at a place the rating he had, or the nearest to it. */
+function clubOffFor(job, code, key, slot, ovr) {
+  const pos = clubManOf(job, code).pos, row = clubKeyRow(job, key), ceil = clubCeiling(job); let best = null;
+  for (let o = -31; o <= 30; o++) { const e = Math.abs(hcOverall({ pos, sk:clubManSkills(job, code, key, slot, o, row, ceil) }) - ovr); if (!best || e < best[0] || (e === best[0] && Math.abs(o) < Math.abs(best[1]))) best = [e, o]; }
+  return best[1];
+}
 /* A summer gone: places whose player has left by age go back to who would be there anyway, where that is somebody just come (never one who has been seen elsewhere). */
 function clubAtTidy(job) {
   const O = job.others; if (!O || !O.at) return;
@@ -151,9 +157,11 @@ function clubKeyRow(job, key) {                        // a club's row, or a cou
   if (!clubLandRows.has(id)) { const R = driftRng(clubSeedFor(job.seed, 0, 132, clubIdHash(key), 0)), n = clubNorm(c); clubLandRows.set(id, HC_KEYS.map(k => clamp(abilityOf(n, k) + (R()*2 - 1)*0.12, 1, 5))); }
   return clubLandRows.get(id);
 }
-/* His skills now, at a place: the row there at his shirt, the second's gap, his own difference, his age. */
+/* His skills now, at a place: the row there at his shirt, the second's gap, his own difference, his age. One who came from another club is as strong as his new
+   one but keeps the skills he had, best to worst: the row's shape is that of the club he started at. */
 function clubManSkills(job, code, key, slot, off, row = clubKeyRow(job, key), ceil = clubCeiling(job)) {
-  const P = clubManOf(job, code), age = clubManAge(P, job.year), by = P.q + off - (slot & 1 ? HC.gap[1]*98/4 : 0) - Math.max(0, CLUBX.young[1] - age)*CLUBX.young[0] - Math.max(0, age - HC.old)*CLUBX.fade;
+  const P = clubManOf(job, code); if (P.home !== key) { const own = clubKeyRow(job, P.home), by = HC_KEYS.reduce((a, k, i) => a + row[i] - own[i], 0)/HC_KEYS.length; row = own.map(v => v + by); }
+  const age = clubManAge(P, job.year), by = P.q + off - (slot & 1 ? HC.gap[1]*98/4 : 0) - Math.max(0, CLUBX.young[1] - age)*CLUBX.young[0] - Math.max(0, age - HC.old)*CLUBX.fade;
   return HC_KEYS.map((k, i) => clamp(Math.round(hcPts(row[i] + HC_PROFILE[P.pos][i]) + by + P.jit[i]), 1, Math.min(99, Math.round(hcPts(Math.min(5, ceil[i] + HC_PROFILE[P.pos][i]))))));
 }
 let clubListed = { of:[], by:new Map(), rows:new Map(), ceil:null };   // this season's (or summer's) listings, kept while nothing that prices them has moved
@@ -270,11 +278,11 @@ function clubShort(job) {
 }
 /* One of your games: everybody on it watched once more. */
 function clubShortTick(job) { const O = job.others; if (O && O.short && clubHasMoney(job)) O.short = O.short.map(([id, n]) => [id, Math.min(CLUBX.watch, n + 1)]); }
-/* A window over: its free agents are gone, and so off the list. The season over (all): those signed elsewhere or retired too. */
+/* A window over: its free agents are gone, and so off the list, and anyone who has retired. The season over (all): those signed elsewhere. */
 function clubShortOver(job, all = false) {
   const O = job.others; if (!O || !O.short) return;
   const moved = all ? clubMovedNow(job) : new Set();
-  O.short = O.short.filter(([id]) => CLUB_CODE.test(id) && !moved.has(id) && (!all || clubWhereIs(job, id)));
+  O.short = O.short.filter(([id]) => CLUB_CODE.test(id) && !moved.has(id) && (all || clubWhereIs(job, id)));
   if (!O.short.length) delete O.short;
 }
 /* The surnames on it, for the academy (hcAcademy): nobody comes through with one of them. */
