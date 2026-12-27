@@ -1,7 +1,8 @@
 /* =========================================================
    A club's dilemma on its own screen, s-club-ask (the rules: src/club-ask.js; the owner, 24 Dec 2026), laid out as Career's card (.cr-dilemma,
    src/career-life.js): the question with Back beside it, then two or three big buttons, each its picture, its name and what it does. One about a player
-   has their photo beside the question, and their name, character and mood over it (the owner, 26 Dec 2026).
+   has their photo beside the question (the owner, 26 Dec 2026), which names them; under it their mood where it is low, and in Automatic how it has gone (the owner, 27 Dec 2026:
+   "take out the subheaders").
    The pictures are photos (assets/dilemmas/<card>.jpg, a strip of one 640x320 cell an answer, cut by tools/ask-photos.py), the shirts put in the club's
    colours (src/photo-strips.js). Kids and Minis keep the drawings (src/club-ask-art.js), as Career does.
    The club's hub opens on it while one waits (clubHubOpen, src/ui-club.js), and comes back when it is answered.
@@ -57,7 +58,8 @@ function renderClubAsk() {
   $('cq-face').innerHTML = m ? squadFace(m, me, m.pos) : ''; $('cq-face').hidden = !m; $('cq-opts').style.setProperty('--n', d.opts.length);
   const mood = m ? clubMoodOf(job, m) : '';
   const run = cbRun && cbRun.tests ? TN_(cbRun.tests, '{0} Game', '{0} Games') + ' ' + [cbRun.w, cbRun.d, cbRun.l].join('-') : '';   // in Automatic, how it has gone since it was pressed
-  $('cq-eyebrow').innerHTML = (m ? [esc(hcName(m)), T_(clubCharOf(job, m).name), `<b class="${clubMoodLow(job, m) ? 'low' : ''}">${T_(CLUB_MOODS[mood])}</b>`].join(' · ') : esc(sideName(me) + ' · ' + T_('Before Round {0}', q.r + 1))) + (run ? `<span class="cq-run">${esc(run)}</span>` : '');
+  $('cq-note').innerHTML = (m && clubMoodLow(job, m) ? `<b class="low">${T_(CLUB_MOODS[mood])}</b>` : '') + (run ? `<span class="cq-run">${esc(run)}</span>` : ''); $('cq-note').hidden = !$('cq-note').innerHTML;
+  $('cq-face').setAttribute('role', 'img'); $('cq-face').setAttribute('aria-label', m ? [hcName(m), T_(clubCharOf(job, m).name), T_(CLUB_MOODS[mood])].join(', ') : '');   // in full to a screen reader; their character is on Squad
   $('cq-q').innerHTML = careerWbr(cqSay(job, q, d.q));
   $('cq-opts').innerHTML = d.opts.map((o, i) => `<button class="btn cr-opt" data-o="${i}">${kids ? dilemmaArt({ id:'club.' + d.id, opts:d.opts }, i) : cqPhoto(d, i, me)}<span class="nm" data-fit>${careerWbr(cqSay(job, q, o.name))}</span><span class="cr-chips">${cqChips(job, q, o).map(([c, t]) => `<span class="cr-chip" style="--k:${CQ_COL[c]}">${t}</span>`).join('')}</span></button>`).join('');
   s.classList.toggle('cq-three', d.opts.length > 2); if (m) squadFaces($('cq-face')); if (!kids) photosDraw(s);

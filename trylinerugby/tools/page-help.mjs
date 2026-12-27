@@ -36,7 +36,7 @@ const settings = D.settings(), setAge = v => { T.profile.get().age = v; }; D.CON
 const RULE = 'a page says what is, never how it works: that goes behind its ? (PAGE_HELP, src/page-help.js), or in a few words on the thing itself (AGENTS.md)';
 /* Where a sentence is the news, or somebody speaking: [the place, by its path on the page, and what it is, and where a place has more than one kind of line, how that one starts]. The whole list: a place is added here only where the line says what is. */
 const MAY = [
-  [/^#cb-say$|^#hx-world$/, 'the league\'s news, on the Club page and on a result in Skip Ahead: other clubs\' moves and results'],
+  [/^#hx-world$/, 'the league\'s news on a result in Skip Ahead: other clubs\' moves and results'],
   [/^#hr-news\b|\.hx-news\b|^#hx-matter$|^#(hg|cv|hv|cw)-line$|\.hv-press\b|\.hy-news\b|^#hg-body\b.*\.hg-names\b|\.mk-said\b|\.sp-said\b|^#hz-note\b/, 'news: a result, the season\'s end, the sack, what was just done'],
   [/^#hw-/, 'a match being watched'], [/^#hkt?-line$/, 'the target: what it takes to go through'],
   [/\.hq-why\b|\.hn-(say|lean|rule)\b/, 'a player: their mood, their character, what their shirt and their star ask of them'],
@@ -71,7 +71,7 @@ const TABLE = (() => {
 const IDS = Object.keys(TABLE || {}), bare = s => s.replace(/##.*$/s, ''), letters = s => bare(s).replace(/\{\d\}/g, '10').replace(/\s/g, '').length;
 /* A card has three to five rows. Fewer where the page has fewer rules to tell: [the least in the table, the least on a card, why]. */
 const FEWER = { board:[2, 1, 'how it judges you, and Union Watch until a nation has called'], history:[2, 2, 'the records, and the Hall of Fame'], duel:[2, 2, 'the one phone, and how the games are drawn'],
-  money:[3, 2, 'on Juniors the money never runs out'], scout:[3, 2, 'a nation has no scout to better'] };
+  leagues:[3, 2, 'no money on Minis and Kids'], money:[3, 2, 'on Juniors the money never runs out'], scout:[3, 2, 'a nation has no scout to better'] };
 {
   ok(IDS.length > 0, `PAGE_HELP read from src/page-help.js: ${IDS.length} pages (${IDS.join(', ')})`);
   const bad = [], word = (id, what, s, most, stop) => {

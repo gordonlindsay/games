@@ -9,14 +9,13 @@ let hlAt = -Infinity, cpAt = -Infinity, hlView = 'rec';
 const hlCount = (of, n) => (of === 'tries' ? TN_(n, '{0} try', '{0} tries') : of === 'tackles' ? TN_(n, '{0} tackle', '{0} tackles') : TN_(n, '{0} goal', '{0} goals'));
 const hlScore = (a, b) => a + '\u2013' + b;
 const hlRow = (label, what, more = '') => `<li><span data-fit>${label}</span><b data-fit>${what}${more ? ` <small>${more}</small>` : ''}</b></li>`;
-const HL_NONE = '\u2013';
+const hlNone = () => `<p class="hy-none">${T_('None yet.##trophies')}</p>`;   // the page's own words, with nothing on it at all: a record not set yet, or a shirt with nobody, has no row (the owner, 27 Dec 2026: "make the UI cleaner")
 
 let hlHub = false;                                     // opened from the Club page itself, so Back is there; else the board's page
 function clubHistOpen(hub = false) { hlHub = hub === true; hlView = 'rec'; hlAt = performance.now(); renderClubHist(); careerShow('s-club-history'); }
 function clubHistTab(view) { if (view === hlView) return; hlView = view; renderClubHist(); careerFit($('s-club-history')); }
 function renderClubHist() {
   const job = clubJob;
-  $('hl-eyebrow').textContent = T_('Season {0}', job.year);
   $('hl-rec').setAttribute('aria-pressed', String(hlView === 'rec')); $('hl-hall').setAttribute('aria-pressed', String(hlView === 'hall'));
   $('hl-body').className = hlView === 'rec' ? 'hy-lists hl-recs' : 'hl-hall';
   $('hl-body').innerHTML = hlView === 'rec' ? hlRecords(job) : hlHall(job);
@@ -24,21 +23,22 @@ function renderClubHist() {
 function hlRecords(job) {
   const H = clubHist(job), season = y => (y ? esc(T_('Season {0}', y)) : '');
   const who = r => { const m = r.id && hcMan(job, r.id); return esc(m ? hcName(m) : r.s); };   // a player still here by the name he goes by now
-  const men = CLUB_REC.map(k => (H.p[k] ? hlRow(T_(CLUB_REC_NAMES[k]), who(H.p[k]), H.p[k].n) : hlRow(T_(CLUB_REC_NAMES[k]), HL_NONE))).join('');
-  const fee = k => hlRow(T_(CLUB_REC_NAMES[k]), H[k] ? clubCoin(H[k].n) : HL_NONE);
-  const club = hlRow(T_(CLUB_REC_NAMES.win), H.win ? hlScore(H.win.us, H.win.them) : HL_NONE, H.win ? season(H.win.y) : '')
-    + hlRow(T_(CLUB_REC_NAMES.run), H.run.n ? esc(TN_(H.run.n, '{0} game', '{0} games')) : HL_NONE)
-    + hlRow(T_('Highest Finish'), H.fin ? ordinal(H.fin.place) : HL_NONE, H.fin ? season(H.fin.y) : '') + (H.fin ? `<li class="hl-lg"><span data-fit="wrap">${esc(clubDivName(H.fin.k))}</span></li>` : '')   // the league it was in: 8th a level up is above 1st below it
+  const men = CLUB_REC.map(k => (H.p[k] ? hlRow(T_(CLUB_REC_NAMES[k]), who(H.p[k]), H.p[k].n) : '')).join('');
+  const fee = k => (H[k] ? hlRow(T_(CLUB_REC_NAMES[k]), clubCoin(H[k].n)) : '');
+  const club = (H.win ? hlRow(T_(CLUB_REC_NAMES.win), hlScore(H.win.us, H.win.them), season(H.win.y)) : '')
+    + (H.run.n ? hlRow(T_(CLUB_REC_NAMES.run), esc(TN_(H.run.n, '{0} game', '{0} games'))) : '')
+    + (H.fin ? hlRow(T_('Highest Finish'), ordinal(H.fin.place), season(H.fin.y)) : '') + (H.fin ? `<li class="hl-lg"><span data-fit="wrap">${esc(clubDivName(H.fin.k))}</span></li>` : '')   // the league it was in: 8th a level up is above 1st below it
     + (clubHasMoney(job) ? fee('paid') + fee('got') : '');
-  return `<div class="hy-list"><p class="lbl">${T_('Players')}</p><ul class="ci-rows">${men}</ul></div><div class="hy-list"><p class="lbl">${T_('Club##the club’s own records')}</p><ul class="ci-rows">${club}</ul></div>`;
+  const box = (lbl, rows) => (rows ? `<div class="hy-list"><p class="lbl">${lbl}</p><ul class="ci-rows">${rows}</ul></div>` : '');
+  return box(T_('Players'), men) + box(T_('Club##the club’s own records'), club) || hlNone();
 }
 function hlHall(job) {
   const hall = clubHist(job).hall, shirt = jersey(clubSide(job));
   return [1, 2, 3, 4, 5, 6, 7].map(pos => {
-    const at = clubHallAt(hall, pos), name = hkShirtName(pos);
-    const tile = x => (x ? `<li>${shirt}<b data-fit>${esc(x.s)}</b><span data-fit>${esc(TN_(x.g, '{0} game', '{0} games'))}</span></li>` : '<li class="none" aria-hidden="true"></li>');
-    return `<div class="hl-col"><p class="lbl" data-fit="wrap">${esc(name)}</p><ul aria-label="${esc(name)}">${Array.from({ length:HALL.keep }, (_, i) => tile(at[i])).join('')}</ul></div>`;
-  }).join('');
+    const at = clubHallAt(hall, pos).slice(0, HALL.keep), name = hkShirtName(pos); if (!at.length) return '';
+    const tile = x => `<li>${shirt}<b data-fit>${esc(x.s)}</b><span data-fit>${esc(TN_(x.g, '{0} game', '{0} games'))}</span></li>`;
+    return `<div class="hl-col"><p class="lbl" data-fit="wrap">${esc(name)}</p><ul aria-label="${esc(name)}">${at.map(tile).join('')}</ul></div>`;
+  }).join('') || hlNone();
 }
 
 /* ---------- the season-end paper ---------- */

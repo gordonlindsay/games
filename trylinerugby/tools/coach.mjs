@@ -396,8 +396,8 @@ function playTest(real, kicker) {
   ok(step(() => $('hq-back').fire('click', { detail:1 })) === 's-coach', 'the moment gone, a tap on Back goes to the hub');
   ok(step(() => U.squadOpen('pick')) === 's-coach-squad' && step(() => $('hq-back').fire('click', { detail:0 })) === 's-coach', 'Enter on Back the moment the screen is up goes at once');
   U.squadOpen('pick');
-  const one = [...U.sel()][0]; U.squadTap(one); ok(U.sel().size === U.HC.squad - 1 && $('hq-go').disabled, 'one out: 11, Announce Squad off'); ok($('hq-line').textContent === '11 of 12 picked · Pick 1 More', 'and why, by the count: ' + $('hq-line').textContent); U.squadTap(one);
-  { const extra = U.get().pool.find(m => !U.sel().has(m.id)); U.squadTap(extra.id); ok($('hq-go').disabled && $('hq-line').textContent === '13 of 12 picked · Take 1 Out', 'one too many: ' + $('hq-line').textContent); U.squadTap(extra.id); }
+  const one = [...U.sel()][0]; U.squadTap(one); ok(U.sel().size === U.HC.squad - 1 && $('hq-go').disabled, 'one out: 11, Announce Squad off'); ok($('hq-line').textContent === 'Ireland · 11 of 12 picked · Pick 1 More', 'and why, by the count: ' + $('hq-line').textContent); U.squadTap(one);
+  { const extra = U.get().pool.find(m => !U.sel().has(m.id)); U.squadTap(extra.id); ok($('hq-go').disabled && $('hq-line').textContent === 'Ireland · 13 of 12 picked · Take 1 Out', 'one too many: ' + $('hq-line').textContent); U.squadTap(extra.id); }
   ok(step(() => $('hq-go').click()) === 's-coach' && U.get().stage === 'tests' && /^Round 1/.test($('hk-title').textContent), 'announced: the nation\'s page, Round 1');
   const hc = U.get(), xi0 = U.sheet(hc).xi.slice(); hc.pool.find(m => m.id === xi0[2]).knock = true; hc.sheet = null;
   ok(step(() => U.sheetOpen()) === 's-coach-sheet' && !U.sheet(hc).xi.includes(xi0[2]) && new RegExp(`class="hz-pl hz-onb knock[^"]*" data-id="${xi0[2]}"[^>]*aria-label="[^"]*A Knock misses the next Test\\.`).test($('hz-blist').innerHTML), 'the team sheet (the match-day sheet since 22 Dec 2026): a first choice with a knock left out by Pick For Me, on the bench hatched and named unavailable');
@@ -705,10 +705,10 @@ function playTest(real, kicker) {
       ok(v.slice().sort((a, b) => a - b).join() === '40,40,40,61,76' && d.sort().join() === 'Down 3,Up 6' && /From Your Coaching: \+2\u00a0Power/.test(html), `his page: the five as shown, and last year's changes on the same scale (${v.join(' ')}; ${d.join(', ')}; ${(html.match(/From Your Coaching: [^<]+/) || [''])[0]})`);
       m.sk = sk; m.dl = dl; m.dc = dc; }
     U.keyOpen($('hn-key')); ok($('hk-keylist').innerHTML.includes('Earned with 97 in the skill it needs, in a shirt that has it.') && !/needs most/.test($('hk-keylist').innerHTML), 'the Key: a special skill is "Earned with 97 in the skill it needs, in a shirt that has it."'); U.keyClose();
-    // a retired man: "None." when he had none, nothing about skills when an older save never kept them
-    const j = JSON.parse(JSON.stringify(U.get())); j.stage = 'close'; j.report = { year:1, retired:[{ s:'Ashdown', age:34, caps:40, pos:2, sk:[60, 60, 60, 60, 60] }, { s:'Corbett', age:33, caps:20, pos:5 }], academy:[] }; U.set(H.clean(j));
-    U.manOpen(0, { to:'close', ret:0 }); const r0 = $('hn-card').innerHTML; U.manOpen(0, { to:'close', ret:1 }); const r1 = $('hn-card').innerHTML;
-    ok(/None\./.test(r0) && !/None yet/.test(r0) && !/earned with/.test(r0) && !/Special Skills|None yet/.test(r1), 'a retired man\'s sheet: "None." with no skills earned, and nothing about them when an older save never kept his');
+    // a retired man: a special skill he had is listed, and nothing is said of them when he had none (an empty list is not drawn: the owner, 27 Dec 2026) or an older save never kept them
+    const j = JSON.parse(JSON.stringify(U.get())); j.stage = 'close'; j.report = { year:1, retired:[{ s:'Ashdown', age:34, caps:40, pos:2, sk:[60, 60, 60, 60, 60] }, { s:'Corbett', age:33, caps:20, pos:5 }, { s:'Birch', age:34, caps:60, pos:2, sk:[60, 100, 60, 100, 100] }], academy:[] }; U.set(H.clean(j));
+    U.manOpen(0, { to:'close', ret:0 }); const r0 = $('hn-card').innerHTML; U.manOpen(0, { to:'close', ret:1 }); const r1 = $('hn-card').innerHTML; U.manOpen(0, { to:'close', ret:2 }); const r2 = $('hn-card').innerHTML;
+    ok(![r0, r1].some(r => /None|earned with|Special Skills|hn-tr"/.test(r)) && /How the \d+ Is Made/.test(r0) && /Special Skills/.test(r2) && /hn-trait/.test(r2) && !/earned with/.test(r2), 'a retired man\'s sheet: his special skills, and nothing about them with none earned or when an older save never kept his');
     ok(H.STOPS.star === 'A Special Skill Earned' && H.STOP_LINES.star === '{0} has earned a special skill', 'Skip Ahead\'s stop: "A Special Skill Earned", the words the rest of the game uses');
     U.end();
   }
@@ -731,7 +731,7 @@ function playTest(real, kicker) {
   }
   // d. the screens, as far as the stand-in page goes: which screen drew is read from its title, emptied first
   {
-    const TITLES = { 's-coach':'hk-title', 's-coach-squad':'hq-title', 's-coach-sheet':'hz-title', 's-coach-result':'hr-title', 's-coach-close':'hy-eyebrow', 's-coach-player':'hn-title' };
+    const TITLES = { 's-coach':'hk-title', 's-coach-squad':'hq-title', 's-coach-sheet':'hz-title', 's-coach-result':'hr-title', 's-coach-close':'hy-title', 's-coach-player':'hn-title' };
     const clear = () => { for (const id of Object.values(TITLES)) { $(id).textContent = ''; $(id).innerHTML = ''; } };
     const drew = fn => { clear(); fn(); return Object.keys(TITLES).filter(k => $(TITLES[k]).textContent || $(TITLES[k]).innerHTML).join(); };
     st.kids = false; st.diff = 1; T.career.set(null); U.set(null);
@@ -793,10 +793,10 @@ function playTest(real, kicker) {
     const R = U.get().report, ri = R.retired.findIndex(x => x.s === H.name(old));
     ok(drew(() => U.hub()) === 's-coach-close' && /data-ret="0"/.test($('hy-body').innerHTML) && U.get().youth.every(m => $('hy-prog').innerHTML.includes(`data-player="${m.id}"`)), 'the close season\'s names: each a button to his sheet (the Under-20s under the buttons, Stage 6a)');
     ok(R.world.length >= 1 && (R.world.length === ($('hy-prog').innerHTML.match(/class="hy-news"/g) || []).length) && /hy-rivals/.test($('hy-prog').innerHTML) && !$('hy-prog').hidden, `the close season's rivals (Stage 6b): ${R.world.length} lines above Progress (${$('hy-prog').innerHTML.split('class="hy-list hy-moves"')[0].replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()})`);
-    ok(drew(() => U.manOpen(0, { to:'close', ret:ri })) === 's-coach-player' && /Retired/.test($('hn-eyebrow').textContent) && $('hn-rename').hidden && $('hn-card').innerHTML.includes(`<b>${H.overall({ ...old, age:35 })}</b>`), `a retired man's sheet: ${$('hn-eyebrow').textContent}, his Overall, no Rename`);
+    ok(drew(() => U.manOpen(0, { to:'close', ret:ri })) === 's-coach-player' && /Retired/.test($('hn-line').textContent) && $('hn-rename').hidden && $('hn-card').innerHTML.includes(`<b>${H.overall({ ...old, age:35 })}</b>`), `a retired man's sheet: ${$('hn-line').textContent}, his Overall, no Rename`);
     ok(drew(() => U.manBack()) === 's-coach-close', 'Back: the close season');
     const kid = U.get().youth[0];
-    ok(drew(() => U.manOpen(kid.id, { to:'close' })) === 's-coach-player' && /Growing/.test($('hn-card').innerHTML) && /hk-pot/.test($('hn-card').innerHTML) && !$('hn-rename').hidden && /Under-20s/.test($('hn-eyebrow').textContent), `an Under-20's sheet: Growing, his potential, Under-20s (age ${kid.age})`);
+    ok(drew(() => U.manOpen(kid.id, { to:'close' })) === 's-coach-player' && /Growing/.test($('hn-card').innerHTML) && /hk-pot/.test($('hn-card').innerHTML) && !$('hn-rename').hidden && /Under-20s/.test($('hn-line').textContent), `an Under-20's sheet: Growing, his potential, Under-20s (age ${kid.age})`);
     ok(drew(() => U.manBack()) === 's-coach-close', 'Back: the close season');
     // an older save's retired man (no skills in its list): who he was, no breakdown
     const j = JSON.parse(JSON.stringify(U.get())); j.report.retired = [{ s:'Ashdown', age:33, caps:40, pos:2 }]; U.set(H.clean(j)); ok(drew(() => U.manOpen(0, { to:'close', ret:0 })) === 's-coach-player' && !/How the/.test($('hn-card').innerHTML) && /Retired after 40 caps/.test($('hn-card').innerHTML), 'an older save\'s retired man: who he was, no breakdown');
@@ -1073,12 +1073,12 @@ function playTest(real, kicker) {
   ok(U.clean({ ...pre, layer:'watch' }).layer === 'watch' && U.clean({ ...pre, layer:'instant' }).layer === 'instant' && U.clean({ ...pre, layer:'sim' }).layer === 'watch' && U.clean({ ...pre, chose:undefined, layer:'play' }).layer === 'watch' && U.clean({ ...pre, layer:'play', chose:true }).layer === 'play', 'a saved Watch or Instant stays, and Play where it was chosen; a Play from before the slider (26 Dec 2026: every job said it, chosen or not) and a layer the game never had are Watch');
   // the hub's Skip Ahead, and its screens held for a moment after they come up
   const hold = T.careerLife.hold;
-  U.hub(); $('hf-eyebrow').textContent = ''; $('hk-skip').fire('click', { detail:1 });
-  ok(!$('hf-eyebrow').textContent, `just up, a tap on the hub's Skip Ahead does nothing for ${hold}ms`);
+  U.hub(); $('hf-title').ariaLabel = ''; $('hk-skip').fire('click', { detail:1 });
+  ok(!$('hf-title').ariaLabel, `just up, a tap on the hub's Skip Ahead does nothing for ${hold}ms`);
   await new Promise(r => setTimeout(r, hold + 30));
-  $('hk-skip').fire('click', { detail:1 }); ok($('hf-eyebrow').textContent && /data-to="test"/.test($('hf-opts').innerHTML) && /data-to="window"/.test($('hf-opts').innerHTML) && (($('hf-opts').innerHTML.match(/data-to/g)) || []).length === 2, 'then it opens Skip Ahead: Next Test and Automatic, and nothing else');
+  $('hk-skip').fire('click', { detail:1 }); ok($('hf-title').ariaLabel && /data-to="test"/.test($('hf-opts').innerHTML) && /data-to="window"/.test($('hf-opts').innerHTML) && (($('hf-opts').innerHTML.match(/data-to/g)) || []).length === 2, 'then it opens Skip Ahead: Next Test and Automatic, and nothing else');
   const tests0 = U.get().totals.tests;                 // the two are drawn as HTML, so their hold is the browser's (tools/club-deals.mjs)
-  U.skipGo('test'); ok(U.get().totals.tests === tests0 + 1 && $('hg-eyebrow').textContent, 'Next Test: one Test, its summary');
+  U.skipGo('test'); ok(U.get().totals.tests === tests0 + 1 && $('hg-title').ariaLabel, 'Next Test: one Test, its summary');
   $('hg-go').fire('click', { detail:1 }); ok(!!U.skipped(), 'just up, a tap on Continue is held');
   U.hub(); U.skipOpen(); U.skipGo('window'); const one = U.get().totals.tests - tests0; T.seasonRun.all();   // Automatic: a result at a time (src/ui-coach-run.js; tools/season-run.mjs)
   ok(one === 2 && U.get().totals.tests > tests0 + 2 && U.get().stage === 'done', `Automatic: a result at a time, to the window's end (${U.get().totals.tests - tests0 - 1} Tests)`);
@@ -1228,7 +1228,7 @@ await (async () => {
         if (pom) { pom.click(); out.result = on(); $('hn-back').click(); out.resultBack = on(); $('hr-go').click(); }
         while (U.get().stage === 'tests') U.sim(); U.advance(); U.announce(); while (U.get().stage === 'tests') U.sim();
         const old = U.get().pool.slice().sort((a, b) => b.caps - a.caps)[0]; old.age = U.HC.last; U.advance(); U.hub();   // nobody plays past it (Stage 6a)
-        const ret = q('#hy-body [data-ret]'); if (ret) { ret.click(); out.retired = [on(), /Retired/.test($('hn-eyebrow').textContent), $('hn-rename').hidden]; $('hn-back').click(); out.retiredBack = on(); }
+        const ret = q('#hy-body [data-ret]'); if (ret) { ret.click(); out.retired = [on(), /Retired/.test($('hn-line').textContent), $('hn-rename').hidden]; $('hn-back').click(); out.retiredBack = on(); }
         const kid = q('#hy-prog .hy-u20s [data-player]'); if (kid) { kid.click(); out.academy = [on(), !!q('#hn-card .hk-pot')]; $('hn-back').click(); out.academyBack = on(); }   // an Under-20 (Stage 6a), where the academy's were
         return out;
       });

@@ -1,8 +1,8 @@
 /* =========================================================
    The news, the derby's mark and the big game's card on a club's pages (the owner, 26 Dec 2026: "News about other clubs and major transfers and rivalries should be mentioned
    ongoing"; Skip Ahead, "Stop at big games"; built as the pictures he approved, 5 and 6). What the news is, who the rival is and which games are big: src/club-news.js.
-   - The line on the Club page (#cb-news, clubNewsLine): the latest piece and how many are not read yet; never that the derby is next, which
-     the word beside the next game says already, unless it says how the last ones went. With none it is not there, and the tiles have its room.
+   - News in the Club page's head (#cb-news, clubNewsMark), with how many pieces are not read yet, as Contracts on Squad counts its own; until 27 Dec 2026 a line of its own said the latest one
+     ("make the UI cleaner"). With none it is not there.
    - Tapped, the News card: the season's last thirty, the latest first, in a list that scrolls inside the card. It is the Key's own card (hcKeyCard, src/ui-coach.js), so Close, Escape, a
      controller's B and the focus are as they are there. Opened, all of it is read.
    - Derby, or Rival where the club is not near (.derby), the word on red, beside the round: the next game on the Club page and the team page, and a result, on its own page and in Skip Ahead.
@@ -14,17 +14,16 @@
 /* ---------- the news ---------- */
 const NEWS_HOT = ['derby', 'rival'];                   // the kinds in red: what is between you and them. The word says it as well
 const clubNewsWhen = x => (x.round ? T_('Round {0}', x.round) : T_('Summer##when a piece of news came'));
-/* The line on the Club page. Its words are sized with the page's (hzFitAll). */
-function clubNewsLine(job) {
-  const N = clubNews(job), b = $('cb-news'), x = N.list.find(y => ![CLUB_SAID.next, CLUB_SAID.nextOf].includes(y.line)), n = N.fresh ? T_('{0} New##pieces of news not read yet', N.fresh) : '';
-  b.hidden = !x; if (!x) return;
-  $('cb-say').textContent = x.text; $('cb-new').textContent = n;
-  b.setAttribute('aria-label', [T_('News'), x.text, n].filter(Boolean).join('. '));
+/* News on the Club page, and how many are new. */
+function clubNewsMark(job) {
+  const N = clubNews(job), b = $('cb-news'); b.hidden = !N.list.length;
+  b.innerHTML = `<span>${T_('News')}</span>${N.fresh ? `<b class="mk-n">${N.fresh}</b>` : ''}`;
+  b.setAttribute('aria-label', T_('News') + (N.fresh ? ', ' + T_('{0} New##pieces of news not read yet', N.fresh) : ''));
 }
 function clubNewsOpen() {
   const N = clubNews(clubJob); if (!N.list.length) return false;
   const rows = N.list.map(x => `<li${NEWS_HOT.includes(x.kind) ? ' class="hot"' : ''}><i>${T_(CLUB_NEWS_KIND[x.kind])}</i><span>${esc(x.text)}</span><em>${esc(clubNewsWhen(x))}</em></li>`).join('');
-  clubNewsRead(); clubNewsLine(clubJob);               // read now: the line says so under the card
+  clubNewsRead(); clubNewsMark(clubJob);               // read now: no number under the card
   return hcKeyCard(T_('News'), rows, $('cb-news'), 'nw');
 }
 clubTap('cb-news', () => cbAt, clubNewsOpen);

@@ -231,7 +231,7 @@ const until = (stage, cap = 400) => { for (let g = 0; g < cap && H.get().stage !
   const oc = H.clean(strip(cj));
   ok(oc && oc.stage === 'close' && canon(oc.report.fresh) === '[]' && canon(oc.report.up) === '[]' && canon(oc.report.rel) === '[]' && oc.report.u20 === null && oc.youth.length === 0, 'an older save at the close season: its report with no intake, picks, swaps or Under-20s season');
   // the academy an older save's close season had already brought into the pool (the review of Stage 6a, from saves made by 90b49f2: it was
-  // on no list, and the panel said only "Nobody in the Under-20s.")
+  // on no list, and the panel, as it was then, said only "Nobody in the Under-20s.")
   { const k = JSON.parse(JSON.stringify(cj)); const added = H.academy(k, H.nation(k), 3); k.report.academy = added.map(m => m.id);
     const ok2 = H.clean(strip(k)); H.set(ok2); H.hub(); const html = $('hy-prog').innerHTML, names = added.map(m => H.name(m));
     ok(/hy-acads"><p class="lbl">Academy</.test(html) && added.every(m => html.includes(`data-player="${m.id}"><span class="hy-now"><b data-fit>${H.name(m)}</b><em aria-label="Overall ${H.overall(m)}">${H.overall(m)}</em>`)), `an older save's close season lists its academy, a row each, with today's Overall: ${names.join(', ')}`); }
@@ -370,7 +370,7 @@ const until = (stage, cap = 400) => { for (let g = 0; g < cap && H.get().stage !
   ok(/Thinking of Retiring/.test($('hn-card').innerHTML), `a warned player's sheet says so (${H.name(warn)}, ${warn.age}, peak ${warn.pk})`);
   H.manBack(); const kid = j.youth[0];
   H.manOpen(kid.id, { to:'close' });
-  ok(/Under-20s/.test($('hn-eyebrow').textContent) && /hk-pot/.test($('hn-card').innerHTML) && !/Thinking of Retiring/.test($('hn-card').innerHTML), `an Under-20's sheet: "${$('hn-eyebrow').textContent}", the stars, no warning`);
+  ok(/Under-20s/.test($('hn-line').textContent) && /hk-pot/.test($('hn-card').innerHTML) && !/Thinking of Retiring/.test($('hn-card').innerHTML), `an Under-20's sheet: "${$('hn-line').textContent}", the stars, no warning`);
   H.manBack();
   const picked = j.report.up.slice();
   ok(H.yearGo() && picked.length === 3 && picked.every(id => H.get().pool.some(p => p.id === id)) && !H.get().youth.some(m => picked.includes(m.id)), 'Start Year: the three picked in the squad, off the list');
@@ -414,7 +414,7 @@ const until = (stage, cap = 400) => { for (let g = 0; g < cap && H.get().stage !
   const MONEY = /\b(money|cash|fees?|wages?|salar(y|ies)|budgets?|transfers?|contracts?|sponsors?|sponsorship|pay|paid|prices?|buy|sell|sold|bought|coins?|funds?|bonus(es)?|deals?)\b|[£$€¥]\s*\d/i;
   const GENDER = /\b(?:he|his|him|himself|she|her|hers|herself|man|men|guy|guys|lad|lads|chap|boys?|girls?)\b/i;
   const NEW = [H.STOPS.youth, H.STOP_LINES.youth, 'Under-20s', 'Thinking of Retiring', 'Thinking of Retiring: {0}', 'Won {0} of {1}##the Under-20s’ season', 'Player of the Year: {0}',
-    'Nobody in the Under-20s.', 'Last Chance', 'Promote up to {0}', 'Promote', 'Promoted##the Promote button, pressed', 'Promoted##players moved up from the Under-20s',
+    'Last Chance', 'Promote up to {0}', 'Promote', 'Promoted##the Promote button, pressed', 'Promoted##players moved up from the Under-20s',
     '{0} Joins at Start Year', '{0} Join at Start Year',   // the review of Stage 6a
     'Promote up to 3. At 21, any not promoted leave.', 'With no room left, each promotion means releasing a player.', 'New youngsters come at Start Year, to make {0}.',   // the rules, behind the ? since 26 Dec 2026 (src/page-help.js)
     // the swap (22 Dec 2026): the rule past the room, Make Room's title and line, who goes at Start Year, the skip summary's line
@@ -423,7 +423,7 @@ const until = (stage, cap = 400) => { for (let g = 0; g < cap && H.get().stage !
   const GONE = ['The squad has room for {0} more. At 21, any not promoted leave.', 'The squad is full ({0}): nobody can be promoted. At 21, any not promoted leave.', 'Squad Full##no room to promote'];   // the swap's: no longer said
   const plain = NEW.map(p => p.replace(/##.*/, ''));
   { const src = [...new Set(JSON.parse(read('src/manifest.json')))].filter(f => /^(ui|page|coach)/.test(f)).map(f => read('src/' + f)).join('\n'), lost = NEW.filter(p => p !== H.STOPS.youth && p !== H.STOP_LINES.youth && !src.includes(p)); ok(!lost.length, `each still said${lost.length ? ' (not ' + lost.join(', ') + ')' : ''}`); }
-  ok(NEW.length === 24, `Stage 6a's ${NEW.length} new phrases (the swap's six among them)`);
+  ok(NEW.length === 23, `Stage 6a's ${NEW.length} new phrases (the swap's six among them; an empty list of them is not drawn since 27 Dec 2026)`);
   for (const code of ['fr', 'es', 'it', 'ja']) { const src = read(`src/lang-${code}.js`), left = GONE.filter(p => src.includes(JSON.stringify(p) + ':')); ok(!left.length, `${code}: the three phrases the swap retired are gone${left.length ? ' (still ' + left.join(', ') + ')' : ''}`); }
   ok(!plain.some(p => MONEY.test(p)), `no money word${plain.filter(p => MONEY.test(p)).map(p => ': ' + p).join('')}`);
   ok(!plain.some(p => GENDER.test(p)), `nothing gendered${plain.filter(p => GENDER.test(p)).map(p => ': ' + p).join('')}`);

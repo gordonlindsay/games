@@ -2,8 +2,9 @@
    Squad, from the hub (the owner, 26 Dec 2026: "From squad I should be able to click on the player and see them, their mood / profile and contract
    status. I should be ok to release from there or renew contract"; shown wireframes). Both jobs. Squad Day's picking is src/ui-coach.js's.
    - A card a player, in the seven shirts' columns, the best first, all of them in view: the photo, the Overall with form's arrow, a young one's
-     potential, the name, and one line: what keeps them out or wears them (a knock, a call-up, their fitness), else a start they are owed, else a low
-     mood, else how long the contract has left (Ending in gold, Retiring), or for a nation their caps, those out of the 12 greyed and Not Picked.
+     potential, the name, and a line only where there is something to see to (the owner, 27 Dec 2026: "make the UI cleaner"): what keeps them out or wears
+     them (a knock, a call-up, their fitness), else a start they are owed, else a low mood, else a contract that is Ending, or somebody Retiring; for a nation
+     those out of the 12 greyed and Not Picked. The years left, the games and the caps are on the panel, and said on the card to a screen reader.
    - A tap on one only shows them: their panel comes up over the side of the page away from the card, so the card stays in view and the others beside
      it are a tap away. On it the photo, the position, age, Overall and potential, the five skills where there is the height, at a club the
      character and the mood with why, and the contract. That part is the Contracts page's own (cdSide, src/ui-club-deals.js): a year or two
@@ -22,32 +23,34 @@ function hqLine(hc, m) {
   if (m.fit > 0) return [hkFitWord(m), 'amber'];
   if (club && !hkKids() && clubAskOwes(hc, m.id) && !hcSheet(hc).xi.includes(m.id)) return [T_('Owed##a start promised to a player'), 'amber'];   // by which round is on the panel (clubMoodWhy)
   if (club && clubMoodLow(hc, m)) return [T_(CLUB_MOODS[clubMoodOf(hc, m)]), 'moody'];
-  if (!club) return [hqIn(hc, m) ? TN_(m.caps, '{0} Cap', '{0} Caps') : T_('Not Picked##for these Tests'), ''];
-  if (!clubHasMoney(hc) || !Number.isInteger(m.c)) return [TN_(m.caps, '{0} Game', '{0} Games'), ''];
+  if (!club) return hqIn(hc, m) ? [TN_(m.caps, '{0} Cap', '{0} Caps'), null] : [T_('Not Picked##for these Tests'), ''];
+  if (!clubHasMoney(hc) || !Number.isInteger(m.c)) return [TN_(m.caps, '{0} Game', '{0} Games'), null];
   if (m.c > 0 && clubAskGoing(hc, m.id)) return [T_('Retiring##this summer'), 'end'];
   if (m.c === 0) return m.rn > 0 ? [T_('Staying##a contract'), ''] : [T_('Leaving##a contract'), 'end'];
-  return m.c === 1 && hc.stage !== 'close' ? [T_('Ending##contracts'), 'end'] : [cdYears(m.c), ''];
+  return m.c === 1 && hc.stage !== 'close' ? [T_('Ending##contracts'), 'end'] : [cdYears(m.c), null];
 }
 /* In the squad for these Tests: everyone at a club (a call-up is its own line), and with a nation the 12 picked on Squad Day, or everyone till they are (the
    last Tests' 12 are still on the job, and marked the rest Not Picked before anybody had picked: the reviewer of 1.16). */
 const hqIn = (hc, m) => hcIsClub(hc) || hc.stage === 'squad' || !hc.squad || !hc.squad.length || hc.squad.includes(m.id);
 function hqCard(hc, m, me) {
   const [line, how] = hqLine(hc, m), n = hcOverall(m), pot = hzPotOf(m), name = hcName(m), on = hqIn(hc, m), form = !m.form ? [] : [m.form > 0 ? T_('In Form') : T_('Out of Form')], stars = !pot ? [] : [T_('Potential {0} of 3', pot)], twelve = hcIsClub(hc) ? [] : [on ? T_('In the Squad##picked for these Tests') : T_('Not Picked##for these Tests')];
-  return `<button class="hq-man hq-row hq-card${on ? ' in' : ' not'}${how && how !== 'end' ? ' ' + how : ''}" data-id="${m.id}" aria-expanded="${hqMan === m.id}" aria-label="${esc([name, hkShirtName(m.pos), T_('Overall {0}', n), ...form, ...stars, ...twelve, line].join(', '))}">${squadFace(m, me, m.pos, '', SQUAD_FACE_BIG)}<span class="hq-hi">${pot ? hkPotStars(m) : ''}<b class="hq-rt">${hkForm(m)}${n}</b></span><span class="hq-lo"><span class="nm" data-hfit="11">${esc(name)}</span><span class="hq-ln ${how}" data-hfit="11">${esc(line)}</span></span></button>`;
+  return `<button class="hq-man hq-row hq-card${on ? ' in' : ' not'}${how && how !== 'end' ? ' ' + how : ''}" data-id="${m.id}" aria-expanded="${hqMan === m.id}" aria-label="${esc([name, hkShirtName(m.pos), T_('Overall {0}', n), ...form, ...stars, ...twelve, line].join(', '))}">${squadFace(m, me, m.pos, '', SQUAD_FACE_BIG)}<span class="hq-hi">${pot ? hkPotStars(m) : ''}<b class="hq-rt">${hkForm(m)}${n}</b></span><span class="hq-lo"><span class="nm" data-hfit="11">${esc(name)}</span>${how == null ? '' : `<span class="hq-ln ${how}" data-hfit="11">${esc(line)}</span>`}</span></button>`;
 }
+/* A column's name. In English the two props are Loosehead and Tighthead: there is no other of either. */
+const hqShirt = n => (langCode === 'en' ? hkShirtName(n).replace(/ prop$/, '') : hkShirtName(n));
 /* Over a column its shirt; at a club with money a button, to Search for players at it (clubMarketOpen, src/ui-club-market.js). */
 function hqHead(hc, n) {
-  const go = hcIsClub(hc) && clubScoutOn(hc) && hkSquadMode === 'view', in1 = `<b>${n}</b><span class="lbl" data-fit>${hkShirtName(n)}</span>`;
+  const go = hcIsClub(hc) && clubScoutOn(hc) && hkSquadMode === 'view', in1 = `<b>${n}</b><span class="lbl" data-fit>${hqShirt(n)}</span>`;
   return go ? `<button class="hq-head hq-find" data-find="${n}" aria-label="${esc(T_('Search: {0}##for players at a shirt', hkShirtName(n)))}">${in1}</button>` : `<p class="hq-head">${in1}</p>`;
 }
 /* The page: everyone's card, and the panel as it was. */
 function hqDraw(hc) {
   const me = hkMe(hc), by = [1, 2, 3, 4, 5, 6, 7].map(s => hc.pool.filter(m => m.pos === s).sort(cdBest)), n = hc.pool.length, ends = hcIsClub(hc) && clubHasMoney(hc) ? cdEnding(hc).length : 0;
-  if (hcIsClub(hc) && clubHasMoney(hc)) for (const [id, l, v] of [['hq-deals', T_('Contracts'), ends], ['hq-market', T_('Transfers'), clubBids(hc).length]]) $(id).innerHTML = `<span>${l}</span>${v ? `<b class="mk-n">${v}</b>` : ''}`;   // how many contracts are ending, and how many bids wait
-  const eb = $('hq-eyebrow'); eb.setAttribute('data-hfit', '11');   // one line: on two the cards had no room
-  const many = TN_(n, '{0} Player', '{0} Players');
-  if (hcIsClub(hc) && clubLinked()) eb.innerHTML = `<span class="hq-whose">${esc(sideName(me))}</span> · ${esc(many)}`;   // with both jobs whose, in the room of how many end, which the Contracts button says; a long name gives way to the number
-  else if (hcIsClub(hc)) eb.textContent = [many, ...(ends ? [TN_(ends, '{0} Ending', '{0} Ending##contracts')] : [])].join(' · ');
+  if (hcIsClub(hc) && clubHasMoney(hc)) for (const [id, l, v] of [['hq-deals', T_('Contracts'), ends], ['hq-market', T_('Transfers'), clubBids(hc).length]]) {
+    $(id).innerHTML = `<span>${l}</span>${v ? `<b class="mk-n">${v}</b>` : ''}`;   // how many contracts are ending, and how many bids wait: the number here, the word to a screen reader
+    $(id).setAttribute('aria-label', !v ? l : l + ', ' + (id === 'hq-deals' ? TN_(v, '{0} Ending', '{0} Ending##contracts') : TN_(v, '{0} Bid', '{0} Bids##for your players')));
+  }
+  hcTitle('hq-title', T_('Squad'), sideName(me), TN_(n, '{0} Player', '{0} Players'), ends ? TN_(ends, '{0} Ending', '{0} Ending##contracts') : '');   // how many end is on Contracts
   const L = $('hq-cols'); if (L.style.setProperty) L.style.setProperty('--rows', Math.max(1, ...by.map(l => l.length)));
   L.innerHTML = by.map((men, i) => `<div class="hq-col">${hqHead(hc, i + 1)}${men.map(m => hqCard(hc, m, me)).join('')}</div>`).join('');
   squadFaces(L);
@@ -71,7 +74,7 @@ function hqPanel(hc) {
   P.classList.toggle('at-left', m.pos > 4); P.classList.toggle('hq-asks', money && cdAsk); P.classList.toggle('plain', !money);
   P.setAttribute('aria-label', hcName(m));
   const full = `<button class="btn" id="hq-full"><span data-hfit="11">${T_('Full Profile##a player’s own page')}</span></button>`;
-  P.innerHTML = `<div class="hq-top">${squadFace(m, hkMe(hc), m.pos, 'big', SQUAD_FACE_BIG)}<div class="hq-id"><p class="eyebrow" data-hfit="11">${esc(hkShirtName(m.pos))}</p><h3 data-hfit="14">${esc(money && cdAsk ? T_('Release {0}?', hcName(m)) : hcName(m))}</h3><p class="hq-ov"><b aria-label="${T_('Overall {0}', hcOverall(m))}">${hcOverall(m)}</b>${hkForm(m)}<span>${T_('Age {0}', m.age)}</span>${hzPotOf(m) ? hkPotStars(m) : ''}</p></div>${x}</div>
+  P.innerHTML = `<div class="hq-top">${squadFace(m, hkMe(hc), m.pos, 'big', SQUAD_FACE_BIG)}<div class="hq-id"><h3 data-hfit="14">${esc(money && cdAsk ? T_('Release {0}?', hcName(m)) : hcName(m))}</h3><p class="hq-pos" data-hfit="11">${esc(hkShirtName(m.pos))}</p><p class="hq-ov"><b aria-label="${T_('Overall {0}', hcOverall(m))}">${hcOverall(m)}</b>${hkForm(m)}<span>${T_('Age {0}', m.age)}</span>${hzPotOf(m) ? hkPotStars(m) : ''}</p></div>${x}</div>
     ${hzStats(m, null, m.pos)}${mood ? `<div class="hq-feel"><p><span class="lbl">${T_('Character')}</span><b data-hfit="12">${T_(clubCharOf(hc, m).name)}</b></p><p class="${mood}"><span class="lbl">${T_('Mood')}</span><b data-hfit="12">${T_(CLUB_MOODS[mood])}</b></p></div><p class="hq-why" data-hfit="11">${esc(clubMoodWhy(hc, m))}</p>` : ''}
     <div class="hq-deal" id="hq-deal">${money ? '' : `<div class="hq-words">${line(club ? T_('Games') : T_('Caps'), m.caps) + line(club ? T_('Starts This Season') : T_('Starts This Year'), m.st | 0) + line(T_('Fitness'), m.knock ? hkKnock(m) : hkFitWord(m)) + (club ? '' : line(T_('Squad'), hqIn(hc, m) ? T_('In the Squad##picked for these Tests') : T_('Not Picked##for these Tests')))}</div><div class="mk-btns">${full}</div>`}</div>`;
   squadFaces(P);

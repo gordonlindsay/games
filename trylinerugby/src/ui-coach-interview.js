@@ -43,10 +43,11 @@ function ivStep(step) {
 function ivInside(W) {
   const say = t => careerWbr(esc(t)), q = W.q, S = W.said;
   const chips = c => `<span class="cr-chips">${c.map(([k, t]) => `<span class="cr-chip" style="--k:${CQ_COL[k] || CQ_COL.plain}">${say(t)}</span>`).join('')}</span>`;
+  // the result it is about, which it covers, under the question; which headline it is (S.over) is read out alone (ivSay): the owner, 27 Dec 2026, "Take out the subheaders"
   const who = `<div class="iv-face"><span class="iv-pic"></span><p class="iv-who"><b data-fit>${say(q.who)}</b> <span>${say(q.note)}</span></p></div>`;
-  if (W.step === 'ask') return who + `<div class="iv-ask iv-fit"><p class="eyebrow" data-fit>${esc(T_('After the Match') + ' · ' + W.res)}</p><h2 class="iv-q" data-fit>${say(q.q)}</h2>
+  if (W.step === 'ask') return who + `<div class="iv-ask iv-fit"><h2 class="iv-q" data-fit>${say(q.q)}</h2><p class="iv-res" data-fit>${esc(W.res)}</p>
     <div class="iv-ans iv-fit">${q.opts.map((o, i) => `<button class="btn" type="button" data-iv="${i}"><span class="iv-say">${say(o.say)}</span>${chips(o.chips)}</button>`).join('')}</div><button class="btn" id="iv-no" type="button">${T_('No Comment')}</button></div>`;
-  return who + `<div class="iv-out"><div class="iv-news iv-fit"><p class="eyebrow" data-fit>${say(S.over)}</p><h2 class="iv-head" data-fit>${say(S.head)}</h2><p>${say(S.line)}</p>${chips(S.chips)}</div><button class="btn primary" id="iv-go" type="button" data-back>${T_('Continue')}</button></div>`;
+  return who + `<div class="iv-out"><div class="iv-news iv-fit"><h2 class="iv-head" data-fit>${say(S.head)}</h2><p>${say(S.line)}</p>${chips(S.chips)}</div><button class="btn primary" id="iv-go" type="button" data-back>${T_('Continue')}</button></div>`;
 }
 function ivDraw() {
   const c = $('iv'), W = ivUp; c.innerHTML = ivInside(W);

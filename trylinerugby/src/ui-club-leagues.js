@@ -2,11 +2,11 @@
    Leagues, a club's table page (the owner, 26 Dec 2026: "I'm in national league 2 north it's unclear what the structure look like. Let me see the league above and
    what's happening nationally so I can see what progress can look like"; the picture he approved). One screen, s-club-leagues, opened by Table on the Club page, on the
    club's own page and at the season's end:
-   - On the left the ladder, the top league first: each league's place on it, who leads and how many go up, and yours in gold with where you stand. Every league of the
-     job's chain, the ones under yours too. It scrolls inside itself, and opens with yours in view.
+   - On the left the ladder, the top league first: each league's place on it and its name, and yours in gold and marked You (the owner, 27 Dec 2026: "make the UI cleaner"). Every
+     league of the job's chain, the ones under yours too. It scrolls inside itself, and opens with yours in view.
    - On the right the one tapped, yours to start with: its whole table (it scrolls inside itself, your own opened with your row in view) as it stands after as many rounds as yours has played, a line under the
-     places that go up and one over those that go down, each with its word, your row in gold; and under it what the league brings: the rating of its clubs (clubNorm, on
-     the scale of the shirts' numbers), its usual crowd (clubUsualCrowd) and its usual income a season (clubUsual). No money on Minis or Kids.
+     places that go up and one over those that go down, each with its word, your row in gold; and under it its usual crowd (clubUsualCrowd). The rating of its clubs (clubNorm, on
+     the scale of the shirts' numbers) and its usual income a season (clubUsual; no money on Minis or Kids) are behind the ? (src/page-help.js).
    - On yours, Results in the page's head has the season's games in the table's place, the latest first.
    Up and down are clubMoves' (src/club.js): none go up from the top league, none down from the lowest. A league of fewer rounds than yours ends first and says Final Table; with
    your season over they all have, as the ups and downs are settled by them (clubSeasonEnd). Every table is the game's own (clubTable: the fixtures' seeds), worked out as the
@@ -24,15 +24,7 @@ function lgOf(i) {
   return lgTables.get(i);
 }
 const lgRating = k => overallOf(clubNorm(k));          // the league's clubs, as the number on a shirt reads
-const lgTeam = id => clubTeam({ ...clubJob, cat:'men' }, id), lgName = id => sideName(lgTeam(id));   // a club by its own name: over a women's league every one of them would say Women, as the page's head does
-/* Who leads it, or where you are in yours. */
-function lgSays(i) {
-  const L = lgOf(i), mine = i === clubYour(clubJob), k = mine ? L.rows.findIndex(r => r.id === clubJob.id) : 0, r = L.rows[k], n = r.Pts;
-  if (!L.rounds) return TN_(L.rows.length, '{0} Club', '{0} Clubs');
-  if (!mine) return L.over ? TN_(n, '{1} won it, {0} point', '{1} won it, {0} points', lgName(r.id)) : TN_(n, '{1} lead, {0} point', '{1} lead, {0} points', lgName(r.id));
-  if (!k) return L.over ? TN_(n, 'You won it, {0} point', 'You won it, {0} points') : TN_(n, 'You lead, {0} point', 'You lead, {0} points');
-  return L.over ? TN_(n, 'You finished {1}, {0} point', 'You finished {1}, {0} points', ordinal(k + 1)) : TN_(n, 'You are {1}, {0} point', 'You are {1}, {0} points', ordinal(k + 1));
-}
+const lgTeam = id => clubTeam({ ...clubJob, cat:'men' }, id);   // a club by its own name: over a women's league every one of them would say Women
 const lgRound = i => { const L = lgOf(i); return !L.rounds ? T_('Before Round 1') : L.over ? T_('Final Table') : T_('After Round {0}', L.rounds); };
 
 function clubLeaguesOpen() {
@@ -54,28 +46,26 @@ if (typeof window !== 'undefined' && window.addEventListener) window.addEventLis
 
 function renderClubLeagues() {
   const job = clubJob, you = clubYour(job), n = job.chain.length;
-  $('lg-eyebrow').textContent = sideName(clubSide(job)) + ' · ' + T_('Season {0}', job.year);
   $('lg-ladder').innerHTML = job.chain.map((c, i) => {
-    const up = clubMoves(job, i).up, mine = i === you;
-    return `<li><button class="lg-rung${mine ? ' me' : ''}" data-lg="${i}" aria-pressed="${i === lgPick}"><i class="lg-n">${n - i}</i><b data-hfit="12">${esc(clubDivName(c.k))}</b><span class="lg-say" data-hfit="11">${esc(lgSays(i))}</span><em>${mine ? `<span>${T_('You##your league')}</span>` : ''}<span>${up ? T_('{0} up##clubs', up) : T_('Top##the highest league')}</span></em></button></li>`;
+    const mine = i === you;
+    return `<li><button class="lg-rung${mine ? ' me' : ''}" data-lg="${i}" aria-pressed="${i === lgPick}"><i class="lg-n">${n - i}</i><b data-hfit="12">${esc(clubDivName(c.k))}</b>${mine ? `<em>${T_('You##your league')}</em>` : ''}</button></li>`;
   }).reverse().join('');
   lgSide();
 }
-/* The league picked: its head, its table or your results, and what it brings. */
+/* The league picked: its head, its table or your results, and its usual crowd. */
 function lgSide() {
-  const job = clubJob, i = lgPick, mine = i === clubYour(job), k = job.chain[i].k, L = lgOf(i), res = mine && lgView === 'results';
+  const job = clubJob, i = lgPick, mine = i === clubYour(job), k = job.chain[i].k, L = lgOf(i), res = mine && lgView === 'results', me = mine ? clubTable(job, i, job.round).find(r => r.id === job.id) : null;   // your season so far, here once the Club page and the table say it no more
   $('lg-views').hidden = !mine || !L.rounds;
   for (const b of $('lg-views').querySelectorAll ? $('lg-views').querySelectorAll('[data-view]') : []) b.setAttribute('aria-pressed', String(b.dataset.view === lgView));
-  const facts = [[T_('Average Rating'), lgRating(k)], [T_('Usual Crowd'), langNum(clubPeople(job, clubUsualCrowd(i), i))], ...(clubHasMoney(job) ? [[T_('Money a Season'), clubCoin(clubUsual(job, i).income)]] : [])];
   $('lg-side').innerHTML = `<div class="lg-top"><b data-hfit="13">${esc(clubDivName(k))}</b><span>${esc(lgRound(i))}</span></div><ol class="lg-list" id="lg-list" data-scroll tabindex="0" aria-label="${esc(clubDivName(k) + ', ' + (res ? T_('Results') : T_('Table##league')))}">${res ? lgResults() : lgRows(i)}</ol>
-    <div class="lg-bring">${facts.map(([l, v]) => `<div><small data-hfit="11">${l}</small><b>${v}</b></div>`).join('')}</div>`;
+    ${me && me.W + me.D + me.L ? `<div class="lg-bring"><span data-hfit="11">${T_('Season {0}', job.year)}</span><b data-hfit="13">${[T_('Won {0}', me.W), me.D ? T_('Drawn {0}', me.D) : '', T_('Lost {0}', me.L)].filter(Boolean).join(' · ')}</b></div>` : ''}<div class="lg-bring"><span data-hfit="11">${T_('Usual Crowd')}</span><b>${langNum(clubPeople(job, clubUsualCrowd(i), i))}</b></div>`;
 }
 const lgBar = t => `<i class="lg-kit" style="--k:${HEX.test(t.kit) ? t.kit : '#888888'}"></i>`;
 function lgRows(i) {
   const job = clubJob, L = lgOf(i), go = clubMoves(job, i), n = L.rows.length;
   return L.rows.map((r, k) => {
     const t = lgTeam(r.id), line = !L.rounds ? '' : k === go.up - 1 ? 'up' : k === n - go.down ? 'down' : '';
-    return `<li class="${[r.id === job.id ? 'me' : '', line].filter(Boolean).join(' ')}"><span class="lg-r">${L.rounds ? k + 1 : '–'}</span>${lgBar(t)}<span class="lg-nm" data-hfit="11">${esc(sideName(t))}</span><span class="lg-w">${T_('{0} won##games', r.W)}</span><b>${r.Pts}</b>${line ? `<em>${line === 'up' ? T_('Up##promotion') : T_('Down##relegation')}</em>` : ''}</li>`;
+    return `<li class="${[r.id === job.id ? 'me' : '', line].filter(Boolean).join(' ')}"><span class="lg-r">${L.rounds ? k + 1 : '–'}</span>${lgBar(t)}<span class="lg-nm" data-hfit="11">${esc(sideName(t))}</span><b>${r.Pts}</b>${line ? `<em>${line === 'up' ? T_('Up##promotion') : T_('Down##relegation')}</em>` : ''}</li>`;
   }).join('');
 }
 /* Your games in the league so far, the latest first: the other club, the round and where, and how it went, your score first. */

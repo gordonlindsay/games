@@ -243,7 +243,7 @@ const maxGap = (a, b) => Math.max(...KEYS.map(k => Math.abs(a[k] - b[k])));
 {
   const hold = T.careerLife.hold, late = () => new Promise(r => setTimeout(r, hold + 30)), side = () => $('tk-side').fire('click', { detail:1 });
   ok(toHalf('WAL', 9), 'a Test to half time again');
-  ok(up() && /^Half Time · Wales \d+ – \d+ /.test($('tk-eyebrow').textContent) && Object.values(U.HALF_SCENES).flat().includes($('tk-q').innerHTML.replace(/<wbr>/g, '')), `the pop-up: "${$('tk-eyebrow').textContent}", "${$('tk-q').innerHTML}"`);
+  ok(up() && /^Half Time · Wales \d+ – \d+ /.test($('tk-score').textContent) && Object.values(U.HALF_SCENES).flat().includes($('tk-q').innerHTML.replace(/<wbr>/g, '')), `the pop-up: "${$('tk-score').textContent}", "${$('tk-q').innerHTML}"`);
   side(); ok(up() && U.halfTalkOn(), `just up, a tap on Say Nothing does nothing for ${hold}ms (careerTapEarly)`);
   ok(U.talkTap('lift') && M().hc.talk.id === 'lift' && U.talkUp().step === 'said', 'Lift It given');
   { const out = M().hc.talk.out, at = out > 0 ? 0 : out < 0 ? 2 : 1, h = $('tk-body').innerHTML; ok(U.TALK_ROOM.lift[at].includes($('tk-q').innerHTML.replace(/<wbr>/g, '')) && h.includes(['Morale Up', 'Morale Holds', 'Morale Down'][at]) && h.includes('tk-go') && /<p>[^<]*\w/.test(h) && $('tk-side').hidden, `how it landed on the same card: "${$('tk-q').innerHTML}", then "${(h.match(/<p>([^<]*)/) || [])[1]}", the Morale chip and Continue`); }
@@ -576,7 +576,7 @@ await (async () => {
       await page.evaluate(() => window.__tryline.navMove(0, 0, 1)); await wait(60);
       const r0 = await ring();
       const r1 = []; for (let i = 0; i < 4; i++) { await page.evaluate(() => window.__tryline.navMove(0, 0, 1)); await wait(60); r1.push(await ring()); }
-      ok(r0 && r0.id === 'hy-go' && r0.seen && r1.every(r => r && r.id === 'row' && r.seen), `${kind}: a controller's first press rings Start Year in view, then down walks the Progress list, each row in view (${r1.map(r => r && r.id + (r.seen ? '' : ' unseen')).join(', ')})`);
+      ok(r0 && r0.id === 'hy-go' && r0.seen && r1.every((r, i) => r && r.id === (i ? 'row' : 'hy-squad') && r.seen), `${kind}: a controller's first press rings Start Year in view, then down is Squad under it, the middle of the three since Resign came (1.37), and on down the Progress list, each in view (${r1.map(r => r && r.id + (r.seen ? '' : ' unseen')).join(', ')})`);
       // a player's sheet with last year's change: From Your Coaching on the screen with no scroll, in English, French, Spanish and Japanese,
       // for the player the year's coaching gave most and for the rare worst case, four skills coached and a second shirt (the review of
       // Stage 3, 21 Dec 2026: at 568x320 it was 15px below in French, 31px in Spanish)

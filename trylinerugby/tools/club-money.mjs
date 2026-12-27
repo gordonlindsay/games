@@ -347,7 +347,7 @@ const seasonNet = (job, i, place, bill) => {
   ok(seven.size === 7 && C.bestSeven(j).has(m.id), 'a knock or tired legs never put one of the seven out of it');
   ok(C.firstFree(j) && (C.moneyShow('close'), /Only your first free agent can go over the wage limit\./.test(helpSays('money'))), 'in the first summer the Money screen\'s ? says the first signing may go over');
   j.from = -1; C.moneyShow('close'); const html = document.getElementById('cm-body').innerHTML;
-  ok(/No signing or renewal can take wages over the limit\./.test(helpSays('money')) && /Wages \/ Limit/.test(html) && !/No signing or renewal/.test(html), 'the wages beside their limit on the Money screen, and what the limit does behind its ?');
+  ok(/No signing or renewal can take wages over the limit\./.test(helpSays('money')) && /Wages<\/span><b[^>]*>[\s\S]*? \/ [\d.,]+k?<\/b>/.test(html) && !/No signing or renewal/.test(html), 'the wages beside their limit on the Money screen, and what the limit does behind its ?');
 }
 {
   // a renewal the wage limit refuses changes nothing; one already renewed is in the bill, so its years still change and it can still go (what the
@@ -531,9 +531,9 @@ const NATMONEY = /\b(money|cash|fees?|wages?|salar(y|ies)|budgets?|contracts?|ov
   const row = i => T.kids.segSet(i), info = () => { C.infoRender(); return document.getElementById('ci-body').innerHTML; };
   setAge(null); row(1); const j = fresh({ seed:121, id:midClub(121) }); C.moneyShow('hub');
   const body = document.getElementById('cm-body').innerHTML, line = helpSays('money'), page = info();
-  ok(C.band(j) === 'simple' && j.funds >= M.simple*C.unit(j) - 1 && /never runs out/.test(line) && !/the red|over the (wage )?limit/i.test(line) && !/Wages \/ Limit|Stay Out of the Red/.test(body) && !/in the red|Stay Out of the Red/i.test(page) && !/the red/i.test(helpSays('board')), `no age group, Juniors on the Difficulty row: Juniors' money, with no limit, no target and no word of the red, on the page or behind its ? (${C.money(j.funds)})`);
+  ok(C.band(j) === 'simple' && j.funds >= M.simple*C.unit(j) - 1 && /never runs out/.test(line) && !/the red|over the (wage )?limit/i.test(line) && />Wages</.test(body) && !/ \/ [\d.,]+k?<\/b>|Stay Out of the Red/.test(body) && !/in the red|Stay Out of the Red/i.test(page) && !/the red/i.test(helpSays('board')), `no age group, Juniors on the Difficulty row: Juniors' money, with no limit, no target and no word of the red, on the page or behind its ? (${C.money(j.funds)})`);
   season(j); j.funds = -1e6; ok(!C.outcome(j).red, 'and never a strike for the red');
-  row(2); const a = fresh({ seed:121, id:midClub(121) }); C.moneyShow('hub'); ok(C.band(a) === 'full' && /Wages \/ Limit/.test(document.getElementById('cm-body').innerHTML), 'Adults on the row: the full game');
+  row(2); const a = fresh({ seed:121, id:midClub(121) }); C.moneyShow('hub'); ok(C.band(a) === 'full' && />Wages<\/span><b[^>]*>[\s\S]*? \/ [\d.,]+k?<\/b>/.test(document.getElementById('cm-body').innerHTML), 'Adults on the row: the full game');
   row(0); ok(C.band(fresh({ seed:121, id:midClub(121) })) === 'none', 'Minis on the row: no money');
   row(1); setAge('adult'); const x = C.band(fresh({ seed:121, id:midClub(121) })); row(3); setAge('junior'); const y = C.band(fresh({ seed:121, id:midClub(121) }));
   ok(x === 'full' && y === 'simple', 'an age group given goes before the row: an Adult on the easy level has the full game, a Junior on a hard one Juniors\''); row(2); setAge('adult');
@@ -683,7 +683,7 @@ await (async () => {
       const T = window.__tryline, C = T.club, H = T.coach, out = [], $ = id => document.getElementById(id), at = { union:'ENG', county:'SUR' }; T.debug.goHome(); C.Q.n = C.Q.kids = 0;
       const j = C.start({ ...at, seed:9, id:C.offersAt(C.floorFor(at), 9)[0] }); C.mode = true; T.profile.get().age = 'adult';
       const scrolls = (id, say) => { const s = $(id); if (s.hidden) out.push(say + ' not shown'); if (s.scrollHeight > s.clientHeight + 1) out.push(`${say} scrolls ${s.scrollHeight - s.clientHeight}`); };
-      const tile = (id, say) => { const b = $(id), q = b.querySelector('b'), r = document.createRange(); r.selectNodeContents(q); const a = r.getBoundingClientRect(), t = b.getBoundingClientRect(), pad = getComputedStyle(b, '::after').display === 'none' ? 4 : 16; if (a.right > t.right - pad || a.bottom > t.bottom || !a.width) out.push(`${say} runs out of its tile: ${q.textContent}`); };
+      const tile = (id, say) => { const b = $(id), q = b.querySelector('b'), r = document.createRange(); r.selectNodeContents(q); const a = r.getBoundingClientRect(), t = b.getBoundingClientRect(), pad = ['none', 'normal'].includes(getComputedStyle(b, '::after').content) ? 6 : 16; if (a.right > t.right - pad || a.bottom > t.bottom || !a.width) out.push(`${say} runs out of its tile: ${q.textContent}`); };
       for (let g = 0; g < 3; g++) H.sim();
       j.ready = ['train']; C.hubOpen(); tile('cb-works', 'the hub, finished'); scrolls('s-club', 'the hub'); delete j.ready;
       j.funds = 1e5; C.build('med'); C.hubOpen(); if (!/Building/.test($('cb-works').textContent)) out.push('nothing being built'); tile('cb-works', 'the hub, building'); scrolls('s-club', 'the hub, building');
