@@ -279,6 +279,7 @@ void main(){vec4 p=vec4(aP/16000.+aN*.004,1.);p=vec4(dot(uFit[0],p),dot(uFit[1],
 void main(){vec2 t=texture(uPic,vU).rg;float a=clamp((t.g-.42)/max(fwidth(t.g),.08)+.5,0.,1.);if(a<(uNear<1.?.5:.08))discard;vec3 n=normalize(vN),V=normalize(uEye-vW);
  float s=mix(1.,lit(vW,n),uShade),nl=dot(n,uSun),d=max(0.,nl*.7+.3)*mix(.25,1.,s),g=t.r/.43;vec3 c=uHair*pow(g,1.6)*(mix(uBounce,uSky,n.y*.5+.5)*.8+uSunC*d);
  c+=uSunC*(.035+.10*uHair)*pow(max(dot(n,normalize(uSun+V)),0.),16.)*g*s;c+=uSky*.10*pow(1.-max(dot(n,V),0.),3.)*uRim*g;o=vec4(tone(haze(c,vW)),uNear<1.?uNear:a);}`],
+    edge:[R3_HEAD_GLSL + bend + 'uniform float uOut;void main(){vec4 W;mat3 M;bend(W,M);W.xyz+=normalize(M*aN)*uOut;gl_Position=uView*W;gl_Position.z+=.03;}', R3_HEAD_GLSL + 'out vec4 o;void main(){o=vec4(.003,.014,.009,.66);}'],   // the dark round a player of the match (src/match-3d.js)
     shade:[R3_HEAD_GLSL + bend + 'void main(){vec4 W;mat3 M;bend(W,M);gl_Position=uView*W;}', R3_HEAD_GLSL + 'out vec4 o;void main(){o=vec4(1.);}'],
   };
 };
@@ -329,6 +330,10 @@ function p3Man(gl, m, view, light, frame, k, wear) {
   if (whole) gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
   for (const name of on) { const w = G.hair[name], c = R3_PARTS.indexOf(name === 'cap' || name === 'band' ? 'cap' : 'hair')*3; set(h, 'uHair', 'uniform3fv', k.cols.subarray(c, c + 3)); bind(7, w.t); gl.bindVertexArray(w.v); gl.drawElements(gl.TRIANGLES, w.n, gl.UNSIGNED_SHORT, 0); }
   if (whole) gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
+}
+function p3Edge(gl, m, view, out) {                         // a thin dark line round him: himself again, swollen by out metres and set back, so that it shows only where he ends
+  const pr = P3.gl.P.edge, at = pr.at; gl.useProgram(pr.p); gl.uniformMatrix4fv(at.uView, false, view); gl.uniformMatrix4fv(at.uModel, false, m.model); gl.uniform4fv(at.uBones, m.bones); gl.uniform1f(at.uOut, out);
+  gl.bindVertexArray(P3.gl.vao[m.body.name]); gl.drawElements(gl.TRIANGLES, P3.H.triangles*3, gl.UNSIGNED_SHORT, 0);
 }
 /* No two faces quite alike: his head a little longer, wider or deeper, by his shirt and his side. His hair goes with it */
 function p3Face(bones, joint, p) {

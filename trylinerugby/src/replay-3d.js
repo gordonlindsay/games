@@ -387,7 +387,7 @@ function r3Rest() {                                         // the watcher has g
 function r3Open() {
   if (R3.gl) return true;
   if (R3.off || typeof WebGL2RenderingContext === 'undefined') return false;
-  const canvas = document.createElement('canvas'), gl = canvas.getContext('webgl2', { alpha:false, antialias:true, depth:true, stencil:false, powerPreference:'high-performance' });
+  const canvas = document.createElement('canvas'), gl = canvas.getContext('webgl2', { alpha:true, antialias:true, depth:true, stencil:false, powerPreference:'high-performance' });
   if (!gl) return r3Fail('no WebGL 2');
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); if (R3.gl !== gl) return; R3.gl = null; R3.canvas = null; R3.stage = null; if ((dayWatching() || s3Busy()) && ++R3.lost > 2) R3.off = true; });   // a phone takes it back from an app in the background: only one lost under a clip counts
   R3.gl = gl; R3.canvas = canvas; R3.scale = R3.scale || 0;
@@ -589,7 +589,7 @@ function r3PaintFrame(shot, scene) {
   gl.bindVertexArray(stage.ground.vao); gl.drawArrays(gl.TRIANGLES, stage.stand, stage.ground.n - stage.stand);
   set(pr, 'uModel', 'uniformMatrix4fv', false, ballM); gl.bindVertexArray(stage.ball.vao); gl.drawArrays(gl.TRIANGLES, 0, stage.ball.n);
   gl.disable(gl.POLYGON_OFFSET_FILL);
-  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.colorMask(true, true, true, true); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.colorMask(true, true, true, false);   // whole from edge to edge: only the match's cells (src/match-3d.js) are seen through
   // the ground, then the men, then the sky where nothing stands
   bind(0, stage.shadow); bind(1, stage.set); bind(2, stage.turf || stage.set); bind(3, stage.kit); bind(4, stage.num);
   pr = use(P.man, view); light(pr); set(pr, 'uKit', 'uniform1i', 3); set(pr, 'uNum', 'uniform1i', 4); set(pr, 'uRim', 'uniform1f', sky.rim);
@@ -627,7 +627,7 @@ function r3PaintFrame(shot, scene) {
   gl.depthMask(true);
   if (ghosts.length) {                                      // depth first, then colour, so a faded man is one picture and not his own insides
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(P.man.p); pr = P.man;
-    for (const m of ghosts) { gl.colorMask(false, false, false, false); person(m); gl.colorMask(true, true, true, true); person(m); }
+    for (const m of ghosts) { gl.colorMask(false, false, false, false); person(m); gl.colorMask(true, true, true, false); person(m); }
   }
   gl.disable(gl.BLEND); gl.bindVertexArray(null);
   return { cam, look };

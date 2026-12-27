@@ -1,0 +1,91 @@
+// The match's players in 3D (src/match-3d.js). node tools/match-3d.mjs (NO_BROWSER=1 leaves Chrome out). In Node, as numbers: every clip and frame the match can ask for, on six bodies; the cells on the sheet; a slow phone.
+// In Chrome, a real match: they come in before play and not in the middle of it, are drawn with nothing round them, leave the match step for step as it was, keep still under a close-up, and give way when there is no file or no speed
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import http from 'node:http';
+import os from 'node:os';
+import path from 'node:path';
+import { spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+const { T } = await import('./harness.mjs');
+const root = fileURLToPath(new URL('../', import.meta.url)), P = T.people3d, R = T.replay3d, N = T.match3d;
+let checks = 0; const ok = (c, m) => { assert(c, m); checks++; };
+
+/* ---------- 1. a pose for everything the match asks for ---------- */
+const f = fs.readFileSync(path.join(root, P.cfg.file)); P.install(f.buffer.slice(f.byteOffset, f.byteOffset + f.length)); P.state.state = 'ready'; P.turn(true);
+const man = JSON.parse(fs.readFileSync(path.join(root, 'assets/players/players.json'), 'utf8')), still = R.clips(R.body('medium', 0)).idle[0]; let deep = 0, where = '';
+for (const b of Object.keys(R.builds)) for (const g of [0, 1]) { const B = R.body(b, g);
+  for (const [clip, c] of Object.entries(man.clips)) for (let i = 0; i < c.n; i++) for (const flip of [false, true]) for (const arm of [0, 1, -1]) {
+    if (arm && clip !== 'carry') continue; const q = N.pose(B, clip, i, i/c.n, 5, flip, arm); assert(q.length === R.pose && q.every(Number.isFinite), `${B.key} ${clip} ${i}: a pose of numbers`);
+    if (clip !== 'idle' && b === 'medium') assert(q.some((v, k) => Math.abs(v - still[k]) > 0.05), `${clip} ${i} has a pose of its own, and is not a man standing still`);
+    const l = P.low(R.solve(q, B).bones, B, 3), z = Math.min(l[0], l[1], l[2]); if (z < deep) { deep = z; where = `${B.key} ${clip} ${i}`; }
+  } checks++; }
+ok(deep > -0.06, `nobody more than a few centimetres into the turf (${(deep*100).toFixed(1)} cm: ${where})`);
+
+/* ---------- 2. the cells: none over another, none off the sheet, however near and however many ---------- */
+const clips = Object.keys(man.clips);
+for (const near of [20, 60, 120, 260, 700]) for (const n of [1, 5, 14, 16]) {
+  const all = Array.from({ length:n }, (_, i) => ({ clip:clips[(i*5 + n)%clips.length], px:near*(1 - 0.6*i/16) })).sort((a, b) => b.px*N.size(b.clip).tall - a.px*N.size(a.clip).tall); N.places(all, 1.3);
+  ok(all.every(a => a.at.x >= 0 && a.at.y >= 0 && a.at.x + a.at.w <= 1024 && a.at.y + a.at.h <= 1024), `${n} at ${near}: on the sheet`);
+  ok(all.every((a, i) => all.every((b, j) => i >= j || a.at.x + a.at.w <= b.at.x || b.at.x + b.at.w <= a.at.x || a.at.y + a.at.h <= b.at.y || b.at.y + b.at.h <= a.at.y)), `${n} at ${near}: each on his own`);
+}
+
+/* ---------- 3. a slow phone ---------- */
+{ const real = performance.now, S = N.state; let t = 1e6; performance.now = () => t; T.newMatch(0, 3, { halfLen:240, headless:true }); const run = (ms, n) => { for (let i = 0; i < n; i++) { t += ms; N.pace(); } }, start = () => Object.assign(S, { live:true, sharp:0, trial:0, sure:false, slow:false, last:0, gaps:[] });
+  T.M.phase = 'play'; start(); run(16, 400); ok(S.sharp === 0 && !S.trial && !S.slow, 'sixty frames a second: left alone');
+  start(); run(33, 130); ok(S.sharp === 2 && !S.trial, 'thirty: drawn with fewer dots first'); run(33, 70); ok(S.trial === 1, 'still thirty: the pictures of before are tried'); S.live = false; run(16, 70); ok(S.slow && !S.trial, 'and kept when they are quicker');
+  start(); run(33, 200); S.live = false; run(33, 70); ok(S.sure && !S.slow && S.trial === 2, 'no quicker: it was not the people'); T.M.phase = 'set'; run(33, 2); ok(!S.trial, 'and they come back at the next stop'); T.M.phase = 'play'; S.live = true; run(33, 400); ok(!S.trial && !S.slow, 'for good');
+  performance.now = real; start(); S.live = false; }
+console.log(`The match's players in 3D: ${checks} checks passed (the deepest anyone goes is ${(-deep*100).toFixed(1)} cm)`);
+
+/* ---------- 4. in Chrome ---------- */
+const chrome = [process.env.CHROME, '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find(p => p && fs.existsSync(p));
+if (process.env.NO_BROWSER || process.env.GAME || !chrome || typeof WebSocket === 'undefined') { console.log('The match in 3D in a browser: skipped'); process.exit(0); }
+const TYPES = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.json':'application/json', '.webp':'image/webp', '.png':'image/png' }; let gone = false;
+const server = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]).replace(/^\/$/, '/index.html'), p = path.join(root, u); if (u === '/sw.js' || (gone && u.includes('/people/')) || !p.startsWith(root) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type':TYPES[path.extname(p)] || 'application/octet-stream', 'cache-control':'no-store' }); fs.createReadStream(p).pipe(r); });
+await new Promise(go => server.listen(0, '127.0.0.1', go));
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tryline-m3-')), wait = ms => new Promise(go => setTimeout(go, ms));
+const browser = spawn(chrome, ['--headless=new', '--remote-debugging-port=0', '--user-data-dir=' + dir, '--no-first-run', '--no-default-browser-check', '--enable-unsafe-swiftshader', ...(process.platform === 'linux' ? ['--no-sandbox'] : []), 'about:blank'], { stdio:'ignore' });
+let failed = null, dead = null; browser.on('error', e => { dead = e; });
+try {
+  let port = 0; for (let i = 0; i < 300 && !port && !dead; i++) { await wait(200); try { port = +fs.readFileSync(path.join(dir, 'DevToolsActivePort'), 'utf8').split('\n')[0]; } catch {} }
+  if (!port) throw Error('Chrome did not start');
+  const tab = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method:'PUT' })).json(), ws = new WebSocket(tab.webSocketDebuggerUrl); await new Promise((go, no) => { ws.onopen = go; ws.onerror = () => no(Error('Chrome closed before it answered')); });
+  let id = 0; const pending = new Map(); ws.onmessage = e => { const m = JSON.parse(e.data); if (pending.has(m.id)) { pending.get(m.id).go(m); pending.delete(m.id); } }; const lose = why => { for (const p of pending.values()) p.no(Error(why)); pending.clear(); }; ws.onclose = () => lose('Chrome closed part of the way through'); setTimeout(() => lose('no answer in three minutes'), 180000).unref();
+  const send = (method, params = {}) => new Promise((go, no) => { pending.set(++id, { go, no }); ws.send(JSON.stringify({ id, method, params })); }), ev = async x => { const r = await send('Runtime.evaluate', { expression:x, returnByValue:true, awaitPromise:true }), e = r.result?.exceptionDetails; if (e || r.error) throw Error(r.error?.message || e.exception?.description || e.text); return r.result.result.value; };
+  await send('Page.enable'); await send('Emulation.setDeviceMetricsOverride', { width:844, height:390, deviceScaleFactor:1, mobile:true });
+  await send('Page.addScriptToEvaluateOnNewDocument', { source:'window.requestAnimationFrame = () => 0; window.__z = 1; window.__n = 0; Math.random = () => { __n++; __z = (Math.imul(__z, 1664525) + 1013904223) >>> 0; return __z/4294967296; };' });
+  const visit = async () => {
+    await send('Page.navigate', { url:`http://127.0.0.1:${server.address().port}/index.html?${Date.now()}` }); for (let i = 0; i < 200; i++) { await wait(150); if (await ev('!!window.__tryline && document.readyState === "complete"')) break; }
+    return JSON.parse(await ev(`(async () => { const T = __tryline, D = T.debug, A = T.matchday, X = T.scenes3d, R = T.replay3d, P = T.people3d, N = T.match3d, B = T.behind, S = D.settings(), out = {};
+      if (!document.createElement('canvas').getContext('webgl2')) return JSON.stringify({ none:true }); Object.assign(S, { sound:false, presentation:false, commentary:false, fieldCalls:false, cam:3 }); N.cfg.slow = 1e9;
+      const cv = document.querySelector('canvas'), g = cv.getContext('2d'), sum = () => { const d = g.getImageData(0, 0, cv.width, cv.height).data; let s = 0; for (let i = 0; i < d.length; i += 4) s = (Math.imul(s, 31) + d[i] + d[i+1]*3 + d[i+2]*7) >>> 0; return s; };
+      const open = () => { __z = 99; __n = 0; A.end(); T.newMatch(0, 3, { halfLen:240, diff:1, duels:'off', headless:false }); D.setMode('match'); D.setTwo(false); A.begin(); T.M.tut = null; };
+      B.artLoad?.(); for (let i = 0; i < 400 && B.ART.state !== 'ready'; i++) { D.setMode('match'); if (!T.M) open(); D.render(T.STEP); await new Promise(go => setTimeout(go, 20)); }
+      const warm = async () => { const was = T.M.phase; T.M.phase = 'set'; X.state.warm = null; X.warm(); X.state.from = 0; for (let n = 0; n < 900 && X.state.steps; n++) { X.warm(); if (P.state.state === 'loading') await new Promise(go => setTimeout(go, 15)); } T.M.phase = was; };
+      // begun before they are in: not in the middle of play, and at the next stop they are
+      open(); await warm(); T.M.phase = 'play'; for (let i = 0; i < 4; i++) D.render(T.STEP); out.mid = N.state.live; T.M.phase = 'set'; for (let i = 0; i < 4; i++) D.render(T.STEP); out.live = N.state.live; out.can = N.can();
+      // drawn, with nothing round them
+      T.M.phase = 'play'; D.render(0); D.render(0); const a = sum(); N.cfg.on = false; D.render(0); const b = sum(); N.cfg.on = true; out.other = a !== b; T.M.phase = 'set'; D.render(T.STEP); D.render(T.STEP);
+      if (N.state.sheet) { const d = N.state.sheet.getContext('2d').getImageData(0, 0, 1024, 1024).data; let clear = 0, solid = 0; for (let i = 3; i < d.length; i += 4) { if (!d[i]) clear++; else if (d[i] > 250) solid++; } out.sheet = { clear:clear/1048576, solid }; }
+      out.error = R.state.gl?.getError();
+      // the match, step for step, with them and without; and how many pictures of them that was
+      const play = async on => { open(); await warm(); N.cfg.on = on; const log = [], made = N.state.made; for (let i = 0; i < 2600; i++) { const inp = T.sides.inputOf(0); inp.jx = Math.sin(i/90) > -0.7 ? 1 : -0.4; inp.jy = Math.sin(i/37); if (i%97 === 0) inp.aPressed = true; T.update(T.STEP); A.tick(T.STEP); if (T.M.tut) T.M.tut = null; if (i%20 === 0) D.render(T.STEP*20); if (i%50 === 0) log.push(JSON.stringify([T.M.phase, T.M.clock, T.M.score, T.M.ball.x, T.M.ball.y, T.M.players.map(p => [p.x, p.y])])); } return { log:log.join('|'), n:__n, made:N.state.made - made }; };
+      const on = await play(true), off = await play(false); N.cfg.on = true; out.same = on.log === off.log && on.n === off.n; out.made = on.made; out.none = off.made;
+      // a close-up has the 3D picture to itself, and the people of the match wait under it; then they go on
+      open(); await warm(); T.M.phase = 'set'; for (let i = 0; i < 4; i++) D.render(T.STEP); T.M.phase = 'play'; const before = N.state.made, c = T.forceDuel('tackle'); T.M.tut = null; c.t = c.win[0]; for (let i = 0; i < 3; i++) { R.state.last = 0; D.render(T.STEP); } out.cut = { still:N.state.made === before, flat:!!c.flat, size:R.state.canvas?.width, why:R.state.why, clear:(() => { const q = document.createElement('canvas'); q.width = q.height = 40; const h = q.getContext('2d'); if (!R.state.canvas) return -1; R.state.last = 0; D.drawCut(); h.drawImage(R.state.canvas, 0, 0, 40, 40); return Math.min(...h.getImageData(0, 0, 40, 40).data.filter((_, i) => i%4 === 3)); })() };
+      T.M.cut = null; for (let i = 0; i < 4; i++) D.render(T.STEP); out.after = { more:N.state.made > before, live:N.state.live, error:R.state.gl?.getError() };
+      return JSON.stringify(out); })()`));
+  };
+  const r = await visit();
+  if (r.none) console.log('The match in 3D in a browser: skipped, this Chrome has no WebGL 2');
+  else {
+    const say = JSON.stringify(r); ok(!r.mid && r.live && r.can, `Chrome: they come in at a stop, and not in the middle of play (${say})`); ok(r.other && !r.error, `Chrome: they are drawn (${say})`);
+    ok(r.sheet && r.sheet.clear > 0.4 && r.sheet.solid > 2000, `Chrome: whole, with nothing round them (${say})`); ok(r.same && r.made > 60 && !r.none, `Chrome: the match is the same, step for step and draw for draw (${say})`);
+    ok(r.cut.still && !r.cut.flat && r.cut.clear === 255, `Chrome: a close-up has the 3D picture to itself, and it is seen through nowhere (${say})`); ok(r.after.more && r.after.live && !r.after.error, `Chrome: and they go on after it (${say})`);
+    gone = true; const q = await visit(); ok(!q.live && !q.made && q.same, `Chrome: when the file never comes, the pictures of before play (${JSON.stringify(q)})`);
+    console.log(`The match in 3D in Chrome: played. ${checks} checks passed in all`);
+  }
+} catch (e) { failed = e; } finally { browser.kill(); server.close(); await wait(300); try { fs.rmSync(dir, { recursive:true, force:true, maxRetries:5, retryDelay:100 }); } catch {} }
+if (failed) { console.error(failed); process.exit(1); }
+process.exit(0);

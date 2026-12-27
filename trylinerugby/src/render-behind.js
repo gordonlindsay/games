@@ -415,10 +415,11 @@ function drawManBehind(cam, p, ctrl) {
   if (k && !tackler) ang += (k.tier === 'soft' ? 0.15 : k.tier === 'dom' && k.t/k.T >= 0.4 ? -0.12 : 0)*(s.face);   // a bound carrier leans into a Soft tackle and recoils from a Big Hit
   const view = down ? 3 : s.view, flip = view >= 2 && s.face < 0;
   const place = () => { ctx.save(); ctx.translate(at.sx, at.sy); ctx.scale(look.b*sc, sc); if (ang) ctx.rotate(ang); };   // height, build and lean sit outside the figure, for sprites and live men alike
-  let drawn = false, pose = null;
+  let drawn = false, pose = null, own = false;              // own: a 3D player, with the ball and a hand held out on him
   if (artReady() && (pose = artPose(cam, p, s, k, tackler, carrier, sp, spr))) {
     if (BV.ruck && p === BV.ruck.carrier) bvPresent(cam, BV.ruck, at, pose, look, kk*sc);
-    drawn = !!artDraw(at, p, s, kk, sc, ang, pose, p === ctrl);
+    drawn = own = m3Draw(cam, at, p, s, kk, sc, ang, pose, carrier);
+    if (!own) drawn = !!artDraw(at, p, s, kk, sc, ang, pose, p === ctrl);
   }
   if (!drawn && !live) {
     const want = kk*V.dpr > 40 && !M.demo ? 1 : 0, mine = cellFor(p, s, view, frame, want), other = mine ? null : s.cells[bvCellKey(view, frame, 1 - want)], cell = mine || other;
@@ -436,12 +437,12 @@ function drawManBehind(cam, p, ctrl) {
     else paintMan(ctx, p, { k:kk, view:s.view, face:s.face, frame, arms:carrier ? 'carry' : 'run' });
     ctx.restore();
   }
-  const arm = runHand(p);
+  const arm = own ? null : runHand(p);
   if (arm) {                                                 // the fend: an arm out at shoulder height at the man he has just beaten, or a Hand-Off held out
     const a = arm.a, l = 0.95*(0.9 + 0.5*(1 - arm.u)), q0 = pr(cam, s.wx + Math.cos(a)*0.38, s.wy + Math.sin(a)*0.38, 1.3), q1 = pr(cam, s.wx + Math.cos(a)*l, s.wy + Math.sin(a)*l, 1.3);
     if (q0 && q1) { ctx.strokeStyle = M.kit[p.team].trim; ctx.lineWidth = Math.max(2, 0.2*kk); ctx.lineCap = 'round'; seg(q0.sx, q0.sy, q1.sx, q1.sy); }
   }
-  if (carrier) {                                             // straight after him, so a nearer man can cover it
+  if (carrier && !own) {                                     // straight after him, so a nearer man can cover it
     if (drawn && pose && pose.row.length > 12) {
       const hand = bvHands(at, pose, look, kk, sc, ang), m = pose.mirror ? -1 : 1;
       cutBall(hand.x, hand.y, kk*0.95, ang + (pose.deg === 90 ? 0.2*m : pose.deg === 0 || pose.deg === 180 ? 1.25 : 0.7*m));
@@ -714,6 +715,7 @@ function renderBehind(dt) {
   if (plain && M.career && M.careerPro) bvProCall(cam);      // on the grass with the ring, under the men
   bvPrepareMen(cam, dt);
   if (artReady()) artPrepare(cam);
+  if (!drill) m3Frame();                                     // the players in 3D (src/match-3d.js): what the last frame asked for
   const ctrlHuman = ctrls[0] || ctrls[1];
   if (drill) dvMen(cam, ctrlHuman, dt);
   else if (BV.fade > 0) for (const p of BV.order) drawManBehind(cam, p, ctrlHuman);
