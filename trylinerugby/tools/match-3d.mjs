@@ -115,6 +115,8 @@ try {
         out.over = { stood:over(60, (f, s) => { const d = 30 - f; stand(d, 0, 0); s.d8 = ((Math.round(d/45)%8) + 8)%8; return 'carryidle'; }), away:over(30, f => { stand(90, 6, f < 12 ? 1 : 0); return 'carry'; }), swap:over(30, f => { stand(90, 6, f < 12 ? 1 : -1); return 'carry'; }), back:over(30, f => { stand(-90, 6, f < 12 ? -1 : 0); return 'carry'; }), arms:over(60, f => { stand(35 - f*1.2, 6, 0); return 'carry'; }) };
         // the goose step, to the left as to the right
         out.goose = [90, 60, 30].map(d => [d, -d].map(e => Math.min(...[0, 1, 2].map(frame => { stand(e, 5, 0); const s = fresh(); s.d8 = ((Math.round(e/45)%8) + 8)%8; const u = paint({ ...s, m3:{ ...s.m3 } }, 0.42, 60, 'kick', frame, false), w = paint(s, 0.42, 60, 'kick', frame, true); let n = 0; for (let q = 0; q < u.length; q += 4) if (Math.abs(u[q] - w[q]) + Math.abs(u[q+1] - w[q+1]) + Math.abs(u[q+2] - w[q+2]) > 40) n++; return n; }))));
+        // heading a little left with the ball in his left arm, the step turns him to straight ahead: he keeps his arms and legs through it
+        { const s = fresh(), was = []; for (let f = 0; f < 40; f++) { stand(f < 12 ? -40 : -15, 5, 0); s.d8 = 0; N.state.now += 1/60; const go = f >= 20; paint(s, 0.42, 60, go ? 'kick' : 'carry', go ? [1, 2, 2, 1][Math.floor((f - 20)/5)] : 0, true); if (f >= 19) was.push(s.m3?.left); } out.gooseKeeps = was.join(''); }
         // and straight out of a tackle broken with a hand out, either one: the ball by his middle, never in the hand held out
         out.gooseHand = [1, -1].flatMap(arm => [0, 90, -90, 180].map(d => Math.max(...[0, 1, 2].map(frame => { stand(d, 5, arm); const s = fresh(); s.d8 = ((Math.round(d/45)%8) + 8)%8; paint(s, 0.42, 60, 'kick', frame, true); const c = s.m3?.cell?.seat; return c ? Math.round(100*Math.hypot(c[0], c[2]))/100 : 9; }))));
         // in two hands it stays in them, facing left as facing right
@@ -164,6 +166,7 @@ try {
     for (const [k, [least, at]] of Object.entries(r.round)) ok(least >= 35, `Chrome, ${k}: a hand held out, over a third of the ball is seen from every two degrees round (${least}% at ${at})`);
     ok(r.turn.every(([step, least]) => step > 0 && step < 0.12 && least > 100), `Chrome: turning with a hand held out, the ball is in every picture and does not jump (${JSON.stringify(r.turn)})`);
     for (const [k, [step, least]] of Object.entries(r.over)) ok(step < 0.18 && least > 100, `Chrome, ${k}: the ball goes over to his other side in sight, and does not jump (${step} m, ${least} dots)`);
+    ok(/^1+$/.test(r.gooseKeeps), `Chrome: a goose step a little left of straight keeps the ball in the arm it was in (${r.gooseKeeps})`);
     ok(r.gooseHand.every(v => v < 0.75), `Chrome: a goose step with a hand out has the ball by him, under the other arm (${r.gooseHand})`);
     ok(r.goose.every(([a, b]) => a > 150 && b > 150), `Chrome: a goose step shows the ball, to the left as to the right (${JSON.stringify(r.goose)})`);
     ok(r.stop.every(v => v > 0 && v < 0.12), `Chrome: he stops, and the ball goes into both hands without a jump (${r.stop})`);

@@ -148,7 +148,7 @@ function m3Open(cam, at, p, s, kk, sc, ang, pose, ball) {
     if (hand) { const x = Math.asin(Math.abs(Math.sin(m.yaw ?? yaw)))/D2R, [lo, hi] = MATCH3D.turn[hand]; m.front = m.arm !== hand ? x > (lo + hi)/2 : x > (m.front ? lo : hi); }
     m.arm = hand;
     // the ball goes under the arm nearer the lens, or his back would hide it: the left when he runs to the left of the picture. Well past straight before it changes, so that it does not go to and fro
-    { const x = Math.sin(m.yaw ?? yaw); if (x < -0.34) m.side = true; else if (x > -0.1) m.side = false; }
+    if (clip !== 'kick' || !m.key) { const x = Math.sin(m.yaw ?? yaw); if (x < -0.34) m.side = true; else if (x > -0.1) m.side = false; }   // held through a goose step, or he would change legs in the middle of it
     const one = clip === 'carry' || clip === 'kick' || !!hand, tuck = !!ball && (hand ? hand > 0 : one && m.side);   // never in the hand held out, standing in a tackle or not
     c = m3Ask('pitch', p, s, { clip, frame:pose.frame, yaw, ph:((m.ph ?? artStrideStart(p)) + (back ? -moved : moved)/len + 1000)%1, v, flip:clip === 'carry' ? tuck && !hand : (pose.mirror && ART.man.clips[clip].dirs.length === 8) || (clip === 'kick' && tuck && !hand), hand, aim, tuck, ball, one, side:m.side, front:!!hand && m.front, hoist:ball ? m3Hoist(cam, p) : 0, px:k*V.dpr, tilt:flat });
   }
