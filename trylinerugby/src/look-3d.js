@@ -84,12 +84,12 @@ void main(){
  if(part<1.5){base=texture(uKit,vec2(((vR.x+.5)*.98+.01+uTeam)*.5,(1.5-vR.z)/.6)).rgb;
   vec2 q=vec2(vR.x+.18,1.44-vR.z)/.36;
   if(vR.y<0.&&q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.){vec4 t=texture(uNum,(uCell+q)*.25);base=mix(base,t.rgb,t.a*smoothstep(0.,-.03,vR.y));}}
- bool side=abs(r.x)>.7;float lod=log2(max(1.,length(uEye-vW)*uTexel));
+ bool side=abs(r.x)>.7;float lod=max(0.,log2(max(1.,length(uEye-vW)*uTexel))-.6);
  vec4 grit=textureLod(uBump,(side?vR.yz+.37:vR.xz)*1.25+uSeed*vec2(.071,.113),lod);
 #ifdef CLOTH
- if(cloth){vec2 g=(grit.xy-.498)*(part==4.?.8:part==3.?1.75:1.5);
+ if(cloth){vec2 g=(grit.xy-.498)*(part==4.?.9:part==3.?2.0:2.1);
   if(lod<1.4){vec2 k=abs(fract(vec2(vR.x+vR.y,vR.z)*100.)-.5)-.25;g+=k*(part==3.?.2:.7)*(1.4-lod);}
-  n=normalize(N-(side?Y:vX)*g.x-vZ*g.y);base*=1.02-.10*min(1.,dot(g,g)*1.4);}
+  n=normalize(N-(side?Y:vX)*g.x-vZ*g.y);base*=1.03-.20*min(1.,dot(g,g)*2.2);}
 #else
  if(cloth){vec2 g=(grit.xy-.498)*.4;n=normalize(N-vX*g.x-vZ*g.y);}
 #endif
@@ -128,7 +128,7 @@ uniform mat4 uModel,uView;uniform float uTime,uCheer;out vec3 vW,vN,vC,vU,vO;
 void main(){vec4 W=uModel*vec4(aP,1.);if(aU.z>.5&&aU.z<1.5)W.y+=(max(0.,sin(uTime*(8.+3.*aC.x)+aC.x*40.))*.26*uCheer+sin(uTime*1.3+aC.x*50.)*.018);
  vW=W.xyz;vN=mat3(uModel)*aN;vC=aC;vU=aU;vO=aP;gl_Position=uView*W;}`,
   R3_HEAD_GLSL + R3_FINE_LIGHT + `
-in vec3 vW,vN,vC,vU,vO;out vec4 o;uniform sampler2D uSet,uBump;uniform vec3 uStand;uniform float uGloss,uRain;uniform mat4 uModel;
+in vec3 vW,vN,vC,vU,vO;out vec4 o;uniform sampler2D uSet;uniform vec3 uStand;uniform float uGloss,uRain;uniform mat4 uModel;
 void main(){vec3 n=normalize(vN),c;
  if(vU.z>1.5&&vU.z<2.5){o=vec4(tone(vC*1.5),1.);return;}
  if(vU.z>.5){vec4 t=texture(uSet,vU.xy);if(t.a<.42)discard;c=t.rgb*(vU.z<1.5?vC.y:1.)*uStand;if(vU.z>3.5)c=t.rgb*(uSky*.75+uSunC*.6);}
@@ -137,8 +137,7 @@ void main(){vec3 n=normalize(vN),c;
 #ifdef SHINE
   if(uGloss>.1){vec3 q=vO/vec3(.158,.102,.102);n=normalize(mat3(uModel)*(vO/vec3(.02496,.0104,.0104)));float a=atan(vO.y,vO.z);vec2 u=vec2(vO.x*8.,a*.8);
    vec2 k=abs(fract(vec2(u.x+u.y,u.x-u.y)*3.5)-.5)-.25;n=normalize(n+mat3(uModel)*vec3(k.x,k.y*vO.z*6.,-k.y*vO.y*6.)*.55);p=34.;g=.34;env=.16+.2*uRain;s=mix(1.,lit(vW,n),uShade*.7);}
-  else if(vU.x>.5&&vU.x<1.5){vec2 at=vec2(vW.x<60.?10.:110.,vW.z<35.?${KICK.upL.toFixed(3)}:${KICK.upR.toFixed(3)}),out0=normalize(vW.xz-at);if(n.y<.5)n=vec3(out0.x,0.,out0.y);float a=atan(out0.y,out0.x);vec4 t=texture(uBump,vec2(a*.42,vW.y*.55));vec2 k=t.xy-.498;n=normalize(n+vec3(-sin(a)*k.x,k.y,cos(a)*k.x)*.48);
-   float seam=smoothstep(.05,.0,abs(fract(a*.63662+.5)-.5)*.46);b*=1.-.35*seam;b*=.88+.24*t.z;b=mix(b,vec3(.10,.075,.04),.55*smoothstep(.42,.0,vW.y+.25*t.w-.12));p=26.;g=.22;env=.16+.25*uRain;s=mix(1.,lit(vW,n),uShade*.85);}
+  else if(vU.x>.5&&vU.x<1.5){vec2 at=vec2(vW.x<60.?10.:110.,vW.z<35.?${KICK.upL.toFixed(3)}:${KICK.upR.toFixed(3)}),out0=normalize(vW.xz-at);if(n.y<.5)n=vec3(out0.x,0.,out0.y);float a=atan(out0.y,out0.x);b*=1.-.22*smoothstep(.035,.0,abs(fract(a*.63662+.5)-.5)*.46);b=mix(b,vec3(.10,.075,.04),.40*smoothstep(.30,.0,vW.y));p=22.;g=.16;env=.14+.16*uRain;s=mix(1.,lit(vW,n),uShade*.85);}
   else if(vU.x>1.5){p=60.;g=.35;env=.10+.15*uRain;}
 #endif
   float d=max(0.,dot(n,uSun))*s,ao=vU.x>.5?mix(.5,1.,smoothstep(0.,.35,vW.y)):1.,nv=max(dot(n,V),0.);c=b*(mix(uBounce,uSky,n.y*.5+.5)*ao+uSunC*d);c+=uSunC*pow(max(dot(n,normalize(uSun+V)),0.),p)*g*s;
@@ -169,14 +168,14 @@ void main(){
  float fr=1.-max(V.y,0.);fr*=fr*fr*fr*fr;
 #ifdef WET
  float wet=max(uRain,uDew*k)*(1.-far);c+=uSky*fr*(.07+.10*uDew);
- if(wet>.01){float pud=uRain>.5?smoothstep(.57,.74,big.a*.72+mid.r*.30+bare*.16):0.;
+ if(wet>.01){float pud=uRain>.5?smoothstep(.55,.80,big.a*.80+mid.r*.20+bare*.16):0.;
  vec2 rp=g*mix(.9,.10,pud);
  if(pud>.02&&k>0.&&uTime>0.){vec2 q=p*5.5,i=floor(q);float h=cell(i),t=fract(uTime*1.1+h*7.),l=length(fract(q)-.5);rp+=(fract(q)-.5)/max(l,.02)*sin((l-t*.5)*60.)*smoothstep(.07,.0,abs(l-t*.45))*(1.-t)*.22*k;}
  vec3 rn=normalize(vec3(rp.x,1.,rp.y)),R=reflect(-V,rn);R.y=abs(R.y);
- float fw=1.-max(dot(rn,V),0.);fw*=fw;fw=.03+.97*fw*fw;vec3 env=mix(uFogC*.68,uSky*.62,smoothstep(.0,.5,R.y)),Q=normalize(R*vec3(1.,.42,1.));float shine=0.;
+ float fw=1.-max(dot(rn,V),0.);fw*=fw;fw=.03+.97*fw*fw;vec3 env=mix(uFogC*.62,uSky*.36,smoothstep(.0,.45,R.y)),Q=normalize(R*vec3(1.,.42,1.));float shine=0.;
  for(int i=0;i<(uRain>.5?3:2);i++){vec3 l=(uLamp[i].xyz-vW)*vec3(1.,.42,1.);float a=max(dot(Q,l),0.)*inversesqrt(dot(l,l));a*=a;a*=a;a*=a;a*=a;float b=a*a;b*=b;b*=b;shine+=mix(a*.07,b*.7,pud)*uLamp[i].w;}
- c*=1.-wet*mix(.20*uRain+.06*uDew,.50,pud);
- c=mix(c,env,clamp(pud*(.16+.80*fw),0.,1.));c+=shine*vec3(.86,.94,1.)*(.10+fw)*wet;
+ c*=1.-wet*mix(.20*uRain+.06*uDew,.62,pud);
+ c=mix(c,env,clamp(pud*(.10+1.25*fw),0.,.85));c+=shine*vec3(.86,.94,1.)*(.10+fw)*wet;
  c+=wet*k*(uSunC*.5+uSky)*smoothstep(.70,.92,tip.g*blade*1.5)*(.10+.5*fr)*(1.-pud)*(.3+.7*s);}
 #else
  c+=uSky*fr*(.10+.16*uNight);
@@ -189,7 +188,7 @@ void main(){float h=fract(sin(dot(iAt,vec2(12.99,78.23)))*4375.5);vec2 q=aP.xy;i
  vec2 p=iAt+q;float d=length(uEye-vec3(p.x,0.,p.y)),fade=(1.-smoothstep(uReach*.45,uReach,d))*smoothstep(.35,.9,d);
  bool on=p.x>0.&&p.x<120.&&p.y>0.&&p.y<70.;vec3 c=uHas>.5?textureLod(uTurf,clamp(p/vec2(120.,70.),.001,.999),0.).rgb:mix(vec3(.040,.135,.036),vec3(.036,.062,.036),uRain);
  float bare=smoothstep(.70,1.1,c.r/max(c.g,1e-3));vec4 big=textureLod(uNoise,p*.13,0.),mid=textureLod(uNoise,p*.83+.3,0.);
- if(p.x<-3.5||p.x>123.5||p.y<-3.5||p.y>73.5)fade=0.;fade*=1.-uRain*.85*smoothstep(.55,.68,big.a*.72+mid.r*.30+bare*.16);
+ if(p.x<-3.5||p.x>123.5||p.y<-3.5||p.y>73.5)fade=0.;fade*=1.-uRain*.85*smoothstep(.60,.76,big.a*.80+mid.r*.20+bare*.16);
  c*=1.+(big.r-.5)*.26+(mid.r-.5)*.24;c=mix(c,c*vec3(1.24,1.05,.74),smoothstep(.55,.85,big.a)*.42);if(on&&p.x<10.)c=mix(c,uEnd0*.5,.14);if(on&&p.x>110.)c=mix(c,uEnd1*.5,.14);
  float tall=(.030+.034*aQ.y)*(.65+.7*mid.a)*fade*(1.-.82*bare),wide=(.0030+.00115*d)*uThick,up=aP.w,ang=aP.z+h*6.28;
  vec2 dir=vec2(cos(ang),sin(ang)),lean=dir.yx*vec2(1.,-1.)*(.35+.5*aQ.y)*tall+vec2(sin(uTime*1.7+p.x*1.3+p.y*.7),cos(uTime*1.3+p.y))*.004*fade;
