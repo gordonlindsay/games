@@ -61,6 +61,7 @@ function dayOpening(d, t) {
   const x = 60+dirOf(shot.team)*5*(1-u), y = 31+4*u;
   const cam = { W,H,ch, F:k*back, Cx:x-back*dx, Cy:y-back*dy, u:{x:dx,y:dy},
     r:{x:-dy,y:dx}, cx:W*0.5, hz:H*0.54-ch*k };
+  shot.empty = t <= 0 && m3Soon(); shot.fade = RM ? 1 : clamp(t/0.35,0,1); shot.t = d.now;
   dayScene(shot,cam,t,0,0);
 }
 
@@ -68,6 +69,7 @@ function drawMatchdayIntro() {
   const d = dayCurrent();
   if (!d || !d.intro || !(V.W > 0 && V.H > 0)) return;
   const { W,H } = V, mid = W/2, t = DAY_TUNE.intro-d.intro;
+  m3Frame();                                                // the players in 3D (src/match-3d.js)
   dayOpening(d,t);
   const w = Math.min(W*0.82,H*1.58,980), s = w/560, left = mid-w/2;
   const reveal = RM ? 1 : easeIO(clamp((t-0.23)/0.42,0,1));

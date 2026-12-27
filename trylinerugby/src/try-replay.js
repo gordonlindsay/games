@@ -318,6 +318,17 @@ function dayReplayPosts(cam, team, ball) {
   }
 }
 
+// A player of the opening in 3D, standing in his place: false when the pictures of before should draw him
+function dayStander(cam, shot, { i, q, fx, fy }) {
+  const p = M.players[i], k = q.k, look = lookOf(p), flat = bvFlat(cam,q.z);
+  ctx.save(); ctx.globalAlpha = shot.fade;
+  try {
+    if (M3.live) { const w = 0.62*k, h = Math.max(0.10,0.42*flat)*k; ctx.drawImage(m3Shade(),q.sx-w,q.sy-h,2*w,2*h); }
+    if (!m3Figure(p,shot.art[i],q.sx,q.sy,k*look.h/1.8,{ clip:'idle',frame:0,yaw:Math.atan2(fx*cam.r.x + fy*cam.r.y,fx*cam.u.x + fy*cam.u.y),tilt:flat,sway:RM ? 0 : 0.5 + 0.5*Math.sin(shot.t*1.6 + i*1.9) })) return false;
+  } finally { ctx.restore(); }
+  return true;
+}
+
 function dayRunner(cam, shot, runner, index) {
   const frame = shot.frames[index];
   const { i, q, speed, dist, fx, fy } = runner;
@@ -433,7 +444,8 @@ function dayShowKick(shot, u) {
           clip = 'kick'; frame = tf >= 0.06 ? 2 : P.leg > 0.5 ? 1 : 0;
         } else if (o.stride > 0 && tf < 0.45) { clip = 'run'; frame = Math.floor(o.stride/1.6)&7; }
         else if (striker && P.held) clip = 'carryidle';
-        if (!m3Figure(p,shot.art[i],it.sx,it.sy,it.k*look.h/1.8,{ clip,frame,yaw:o.back ? 0 : Math.PI,ph:((o.stride || 0)/12.8)%1,v:6,tilt:bvFlat(cam,it.z ?? 9) })) artDraw(it,p,shot.art[i],it.k,look.h/1.8,0,artSprite(clip,frame,o.back ? 0 : 4,false,look),true);
+        if (M3.live) { const w = 0.62*k, h = Math.max(0.10,0.42*flat)*k; ctx.drawImage(m3Shade(),q.sx-w,q.sy-h,2*w,2*h); }
+    if (!m3Figure(p,shot.art[i],it.sx,it.sy,it.k*look.h/1.8,{ clip,frame,yaw:o.back ? 0 : Math.PI,ph:((o.stride || 0)/12.8)%1,v:6,tilt:bvFlat(cam,it.z ?? 9) })) artDraw(it,p,shot.art[i],it.k,look.h/1.8,0,artSprite(clip,frame,o.back ? 0 : 4,false,look),true);
       } else figFB(it.sx,it.sy,it.k,p.team,{ ...o, kit:kitOf(p.team,p), num:p.n });
       ctx.restore();
     }
@@ -480,7 +492,7 @@ function dayScene(shot, cam, t, index, sub) {
     dayReplayField(cam,shot);
     dayReplayPosts(cam,shot.team,ball);
     if (artReady()) ART.tick++;
-    for (const runner of order) dayRunner(cam,shot,runner,current);
+    for (const runner of shot.empty ? [] : order) if (!(shot.fade != null && dayStander(cam,shot,runner))) dayRunner(cam,shot,runner,current);
     if (frame.held < 0) {
       const k = ball.k*1.22, ang = index ? t*(frame.pass ? 4 : 9) : 0.26;
       ctx.fillStyle = 'rgba(0,9,9,.35)';

@@ -48,6 +48,7 @@ function renderPaced(dt) {
 }
 function frameDraw(dt, sized) {
   if (M && M.demo) {
+    if (!P3.tried && performance.now() > 4000) p3Load();     // the 3D players' file, in the quiet of the menus: the first match does not wait for it
     demoOwed += dt;
     if (demoOwed < DEMO_FRAME && !sized) return;             // a resize has just blanked the canvas, so that frame always draws
     const d = demoOwed; demoOwed = 0;
@@ -177,7 +178,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
   ground3d:{ cfg:GROUND3D, state:G3, model:g3Model, camera:g3Camera, show:g3Show, frame:g3Frame, close:g3Close, slow:g3Slow, paint:g3Paint },
   scenes3d:{ cfg:SCENE3D, state:S3, frame:s3Frame, clips:s3Clips, ruck:s3Ruck, ruckFrame:s3RuckFrame, hold:s3Hold, warm:s3Warm, project:s3Project, paint:r3PaintFrame, cues:duelCues, cue:duelCue },
   replay3d:{ cfg:REPLAY3D, state:R3, draw:r3Draw, ground:r3Ground, scene:r3Scene, shot:r3Shot, clock:r3Clock, camera:r3Camera, pace:r3Pace, body:r3Body, bodyMesh:r3BodyMesh, hairMesh:r3HairMesh, clips:r3Clips, gait:r3Gait, stride:r3Stride, solve:r3Solve, builds:R3_BUILDS, styles:R3_STYLES, bones:R3_B, stride0:R3_STRIDE, pose:R3_POSE, near:r3Near, close:r3Close },
-  match3d:{ cfg:MATCH3D, state:M3, frame:m3Frame, can:m3Can, clips:m3Clips, pose:m3Pose, places:m3Places, size:m3Size, held:m3Held, cellOf:m3Cell, draw:m3Draw, hands:m3Hands, fine:m3Fine, own:m3Own },   // src/match-3d.js
+  match3d:{ cfg:MATCH3D, state:M3, frame:m3Frame, can:m3Can, clips:m3Clips, pose:m3Pose, places:m3Places, size:m3Size, held:m3Held, cellOf:m3Cell, draw:m3Draw, hands:m3Hands, fine:m3Fine, own:m3Own, soon:m3Soon },   // src/match-3d.js
   people3d:{ cfg:PEOPLE3D, state:P3, install:p3Install, load:p3Load, turn:p3Turn, drop:p3Drop, body:p3Body, low:p3Low, step:p3Step, stood:m => r3Stood.get(m), wear:P3_WEAR },   // src/people-3d.js
   look3d:{ cfg:LOOK3D, fine:r3Fine, full:R3_FULL, detail:r3DetailData, marks:r3Marks, bits:r3Bits, lands:r3LandsAt, blades:r3Patches, most:R3_MOST, near:R3_NEAR, grades:R3_GRADES, matter:R3_MATTER, look:r3Look, skies:R3_SKIES },
   matchday:{ state:() => dayState, begin:matchdayBegin, end:matchdayEnd,

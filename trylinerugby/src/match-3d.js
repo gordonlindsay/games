@@ -30,6 +30,8 @@ function* m3Fit() {                                         // after the close-u
 const m3Can = () => MATCH3D.on && !M3.broken && !practice && !M.demo && P3.state === 'ready' && !!R3.gl && R3.stage?.match === M && p3Has(R3.gl, !!m3Fine()) && !!(m3Fine()?.P.set || R3.stage.programs.set) && m3May();
 // Two lots of them: on the pitch, and in a set piece's or a kick's own picture (cut) over it. A lot keeps still while nothing of it moves or a 3D scene has the graphics
 const m3Held = lot => (!!M.paused && !M3.turn) || s3Busy() || (lot === 'pitch' && (!!M.cut || dayWatching()));
+// Not here yet, but on their way: the opening waits for them (matchdayFrame). Not with no WebGL 2, nor when their file or their making has failed
+const m3Soon = () => m3May() && !m3Can() && typeof WebGL2RenderingContext !== 'undefined' && !(S3.warm === M && !S3.steps) && !(P3.tried && P3.state === 'idle');
 /* Once a frame, before any player is drawn: draw what the last frame asked for */
 function m3Frame() {
   if (M3.M !== M) { M3.M = M; M3.live = false; M3.asked.length = 0; M3.again = 0; }
@@ -191,6 +193,7 @@ function m3Stand(a) {
   const { p, m } = a, look = lookOf(p), B = r3Body(artBuild(look.b), look.g); let q = m3Pose(B, a.clip, a.frame, m.ph, a.v, a.flip, a.hand, a.aim);
   // a change of movement goes over into it, and does not jump: how far he is from it dies away in a few hundredths of a second, so that he is never behind a clip whose pictures last seven
   const fade = RM ? 0 : Math.exp(-m.owed*M3_EASE); m.owed = 0;   // owed: since he was last drawn, which on a fast screen is not every frame
+  if (a.sway != null) q = Float32Array.from(r3Mix(m3Blank(), q, r3Clips(B).idle[1], a.sway));   // standing about, he shifts his weight
   if (a.key !== m.key) { m.off = m.q && !RM ? m.q.map((v, i) => v - q[i]) : null; m.key = a.key; }
   if (m.off) { if (Math.max(...m.off.map(Math.abs))*fade < 0.004) m.off = null; else for (let i = 0; i < q.length; i++) q[i] += m.off[i] *= fade; }
   m.q = Float32Array.from(q); m.left = +!!a.tuck;   // the ball changes arms in one step, and never crosses his back
