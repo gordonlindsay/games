@@ -116,15 +116,16 @@
      his shirt's three, then any three-star youngster, with the pool full releasing for him the weakest senior who is neither the best at
      his shirt nor your captain, nor one whose going leaves his shirt below three), unless you have picked already; its summary lists who
      was released.
-   - Retirement: each player has a hidden peak age (pk, 31 to 33). At each close season, after everyone is a year older, retireRoll decides
+   - Retirement: each player has a hidden peak age (pk, 33 to 35). At each close season, after everyone is a year older, retireRoll decides
      who retires at the end of the coming season, and his sheet says "Thinking of Retiring" (rt) all season; at the next close season he goes.
-     35% after the season he plays at pk, 60% after pk+1, always after pk+2, and nobody plays past 35. A man forced out by his age with no
+     35% after the season he plays at pk, 60% after pk+1, always after pk+2, and nobody plays past 37 (the owner, 26 Dec 2026:
+     "Retirement should be closer to 35 than 30"; two years younger until then). A man forced out by his age with no
      warning (a save edited by hand) still goes. The age the close season shows for a retired player is his last
      season's (before Stage 6a, the age he would have been).
    - Skip Ahead also stops for a three-star youngster joining the Under-20s, and its summary lists who was promoted.
    - All of it from the job's seed and the year (hcYearSeed), so Skip Ahead and a save always give the same intake and the same warnings.
    - Kids: the owner's decisions say nothing of the Under-20s or retirement on Kids, so Kids stays as it was: no Under-20s and no warnings
-     shown, today's odds (32 to 34) and today's academy at every close season. Kids' odds are rolled a season ahead like the warnings, and
+     shown, its own odds (after the season at 33, 34 or 35) and its own academy at every close season. Kids' odds are rolled a season ahead like the warnings, and
      a warning is kept either way, so switching Kids on or off mid-career never retires an unwarned player on the adult game nor keeps a
      warned one (the review of Stage 6a). A list already held waits as it is on Kids (no ageing, growth, intake or promotion); Start Year
      on Kids promotes nobody, and a 21-year-old still goes.
@@ -1175,11 +1176,11 @@ function hcAdvance() {
 /* The close season. Since Stage 6a (above): the Under-20s' season on the list as it played it; the players warned last close season retire
    (and anyone his age forces out); everyone grows or declines and is a year older, the Under-20s half as fast again; the warnings for the
    coming season; the Under-20s' intake. Promotion, the 21-year-olds leaving and the academy wait for Start Year (hcYouthOn). On Kids it is
-   as before Stage 6a: retirements by today's odds (32, 33, 34: HC.retire) and room, then the academy, two or three, more if the pool is
+   as before Stage 6a: retirements by Kids' odds (hcKidsAge) and room, then the academy, two or three, more if the pool is
    short; Kids' odds are rolled a season ahead as the warnings are (never shown), so the warned go whichever level the next close season is
    played on. All drawn from the job's stream for the year (hcYearSeed). The report is for its one screen. */
-/* The warning for the coming season (rt): his own peak age, or on Kids today's odds (35% after the season at 31, 60% at 32, always at 33,
-   which are a peak of 31's), so a player warned is the one who goes whichever of the two the next close season is on (the review of
+/* The warning for the coming season (rt): his own peak age, or on Kids its own odds (35% after the season at 33, 60% at 34, always at 35,
+   which are a peak of 33's), so a player warned is the one who goes whichever of the two the next close season is on (the review of
    Stage 6a: a season on Kids cleared the warnings, and the season after it retired players nobody had warned). */
 const hcKidsAge = m => ({ id:m.id, age:m.age, pk:HC.pk[0] });
 const hcWarnRoll = (m, seed, kids) => retireRoll(kids ? hcKidsAge(m) : m, seed);
@@ -1192,18 +1193,13 @@ function hcYearEnd(hc) {
   let academy = [], fresh = [], u20 = null;
   const out = m => { retired.push(hcRetiredOf(m)); hc.pool.splice(hc.pool.indexOf(m), 1); };
   if (kids) {
-    // the warned go (warned on Kids at today's odds, or before Kids came on at their own), anyone 34 at this close season, and room as before
+    // the warned go (warned on Kids at its odds, or before Kids came on at their own), anyone 36 at this close season, and room as before
     const crowded = () => hc.pool.length > HC.pool;
     for (const m of hc.pool.slice()) {
-      const go = m.rt || hcRetireOdds(hcKidsAge(m)) >= 1 || (m.age + 1 >= HC.old && m.st === 0 && crowded() && R() < 0.5);
+      const go = m.rt || hcRetireOdds(hcKidsAge(m)) >= 1 || (m.age + 1 >= HC.pk[0] && m.st === 0 && crowded() && R() < 0.5);
       if (go && hc.pool.length > HC.xi) out(m);
     }
-    let n = Math.max(HC.academy[0] + (R() < 0.5 ? 1 : 0), HC.pool - hc.pool.length);
-    while (hc.pool.length + n > HC.max) {              // no room for the academy: the oldest of those with the fewest starts this year retires
-      const m = hc.pool.filter(x => x.age + 1 >= HC.peak + 5).sort((a, b) => a.st - b.st || b.age - a.age || hcOverall(a) - hcOverall(b))[0];
-      if (!m) { n = Math.max(0, HC.max - hc.pool.length); break; }
-      out(m);
-    }
+    const n = Math.max(0, Math.min(HC.max - hc.pool.length, Math.max(HC.academy[0] + (R() < 0.5 ? 1 : 0), HC.pool - hc.pool.length)));   // no room for them all: fewer come, and nobody stops early for it
     for (const m of hc.pool) hcDevelop(m, row);
     for (const m of hc.pool) m.rt = hcWarnRoll(m, seed, true);   // never shown on Kids: kept so a season after Kids is switched off is warned
     academy = n > 0 ? hcAcademy(hc, nat, n) : [];
@@ -1504,10 +1500,11 @@ function hcManClean(m, seed = 0, club = false) {
   out.dl = ints(m.dl, 5, -98, 98) || out.dl; out.dc = ints(m.dc, 5, 0, 98) || out.dc; out.t = ints(m.t, 4, 0, 99999) || out.t;
   out.rs = hcIntOf(m.rs, 0, 99) ?? 0;                  // Stage 4's run of starts: an older save's man has none
   if (!club) out.fit = Math.min(out.fit, hcFitOf(out.rs));   // fitness from the run (the team sheet's review, 22 Dec 2026): a save from before, Tired after one start, loads Fresh. Never a club man's: his is a knock's (clubFitness), kept as it is
-  // Stage 6a: his peak age (an older save's from the seed and his id, as a new job's is), his warning (an older save's rolled by cleanCoach),
+  // Stage 6a: his peak age (always from the seed and his id, so a save from before the ages moved, 26 Dec 2026, has him play two years longer), his
+  // warning (an older save's rolled by cleanCoach; none before anyone retires now, so one given under the old ages is dropped),
   // and an Under-20's potential as he joined (pz: kept after promotion, for his stars)
-  out.pk = hcIntOf(m.pk, HC.pk[0], HC.pk[1]) ?? hcPeakOf(seed, id);
-  out.rt = m.rt === true;
+  out.pk = (club ? hcIntOf(m.pk, HC.pk[0], HC.pk[1]) : null) ?? hcPeakOf(seed, id);   // a club man's is never read (HC.retire is his), and kept as it is
+  out.rt = m.rt === true && out.age >= HC.pk[0];
   if (Number.isFinite(m.pz)) out.pz = clamp(Math.round(m.pz), 0, 500);
   const r = nameText(m.r, SQUAD_SURNAME), k = nameText(m.k, SQUAD_NICK);
   if (r) out.r = r;

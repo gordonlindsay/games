@@ -16,7 +16,7 @@
 //   9. Skip Ahead: the stop (on to start with, switchable), never buys, sells or answers; under 14, the cheapest free agents only
 //  10. both jobs: one close season, a waiting club, the sack, Start Fresh; the nation never sees a market
 //  11. saves: from before the market, and damaged
-//  12. trade: buying and selling back never pays; an academy farm's sales at most a fifth of its income
+//  12. trade: buying and selling back never pays, nor with the best reputation; an academy farm's sales at most a fifth of its income
 //  13. a sensible coach against the assistant (who never signs): league places and years to climb, 120 seeds, 10 seasons; how tight money is
 //  14. a coach who spends everything: sacked how often within 5 seasons (the plan's 60%), with the "never below nothing" rule and without
 //  15. the screen, headless: Market on the close season and the Money screen, what it says when shut, every refusal on its row, Contracts and the
@@ -65,8 +65,8 @@ if (!SCREEN) {
   // a player good enough for the second level: the level's row at the shirt, whose wage is a unit doubled once
   const two = C.marketMan(j, () => 0.5, H.KEYS.map(k => C.norm(j.chain[1].k)[k]), 3, { used:new Set(), age:[26, 26], pot:[0, 0] }), w = C.wageOf(j, two);
   ok(Math.abs(w - 2*M.unit) <= 150 && C.fee(j, { ...two, age:26 }, 2) === 2*w, `the plan's example: 26, good enough for the second level (${w} a season), 2 years left: ${C.fee(j, { ...two, age:26 }, 2)}, twice the wage`);
-  for (const [age, a] of [[19, 1.5], [23, 1.5], [24, 1], [29, 1], [30, 0.5], [34, 0.5]]) for (const [years, y] of [[1, 0.5], [2, 1], [3, 1.5]]) { const f = C.fee(j, { ...m, age }, years); if (f !== Math.round(2*C.wageOf(j, m)*y*a/50)*50) up.push(`${age}/${years}: ${f}`); }
-  ok(!up.length, `the fee by age (23 or under 1.5, 24 to 29 1, 30 or over 0.5) and years left (0.5, 1, 1.5)${up.join('; ')}`);
+  for (const [age, a] of [[19, 1.5], [23, 1.5], [24, 1], [30, 1], [31, 0.5], [36, 0.5]]) for (const [years, y] of [[1, 0.5], [2, 1], [3, 1.5]]) { const f = C.fee(j, { ...m, age }, years); if (f !== Math.round(2*C.wageOf(j, m)*y*a/50)*50) up.push(`${age}/${years}: ${f}`); }
+  ok(!up.length, `the fee by age (23 or under 1.5, 24 to 30 1, 31 or over 0.5) and years left (0.5, 1, 1.5)${up.join('; ')}`);
   ok(C.fee(j, m, 0) === 0, 'nothing for one whose contract is up');
 }
 
@@ -85,17 +85,17 @@ if (!SCREEN) {
     if (new Set(every.map(x => x.m.s)).size !== every.length || every.some(x => j.pool.some(m => m.s === x.m.s))) bad.add('a name twice');
     for (const x of every) {
       const d = H.overall(x.m) - normAt(j, x.m.pos), w = C.wageOf(j, x.m); n.kinds[x.kind] = (n.kinds[x.kind] || 0) + 1;
-      if (!x.club) { n.all++; if (d > 0) n.over++; if (d < -6 || d > 2) bad.add(`a free agent ${d} from the norm`); if (x.fee || x.years !== 1 || x.wage !== w || x.drop) bad.add('a free agent\'s terms'); }
+      if (!x.club) { n.all++; if (d > 0) n.over++; if (d < -6 || d > 3) bad.add(`a free agent ${d} from the norm`); if (x.fee || x.years !== 1 || x.wage !== w || x.drop) bad.add('a free agent\'s terms'); }
       else {
         const above = j.chain[i + 1] && j.chain[i + 1].ids.includes(x.club); if (x.drop) n.drop++;
         if (!near.has(x.club) || x.club === j.id) bad.add('a club out of reach');
         if (x.drop !== !!above || x.wage !== (above ? Math.round(w*1.5/50)*50 : w)) bad.add('the wage to drop a level');
-        if (x.fee !== C.fee(j, x.m, x.years) || x.years < 1 || x.years > (x.m.age >= 31 ? 1 : 3)) bad.add('a player\'s terms');
+        if (x.fee !== C.fee(j, x.m, x.years) || x.years < 1 || x.years > (x.m.age >= C.M.old ? 1 : 3)) bad.add('a player\'s terms');
       }
       x.m.sk.forEach((q, a) => { if (q < 1 || q > 99 || q > Math.round(1 + (Math.min(5, cap[a] + H.PROFILE[x.m.pos][a]) - 1)*98/4)) bad.add('past the ceiling'); });
     }
   }
-  ok(lists >= 55 && !bad.size, `${lists} summers in 7 pyramids: ${Math.min(...n.free)} to ${Math.max(...n.free)} free agents from 6 under the norm to 2 over, at most 12 shown, each filter its own shirts, terms by the rules, nobody past the ceiling${[...bad].map(x => '; ' + x).join('')}`);
+  ok(lists >= 55 && !bad.size, `${lists} summers in 7 pyramids: ${Math.min(...n.free)} to ${Math.max(...n.free)} free agents from 6 under the norm to 3 over, at most 12 shown, each filter its own shirts, terms by the rules, nobody past the ceiling${[...bad].map(x => '; ' + x).join('')}`);
   ok(n.over/n.all > 0.03 && n.over/n.all < 0.25, `free agents rarely better than the norm: ${n.over} of ${n.all}`);
   ok(n.kinds.youth > 0 && n.kinds.old > 0 && n.kinds.ended > 0 && n.drop > 100, `youngsters, veterans, contracts ended, and ${n.drop} who would drop a level (${canon(n.kinds)})`);
   ok(ms/lists < 25, `a summer's lists made in ${(ms/lists).toFixed(1)} ms`);
@@ -270,12 +270,13 @@ if (!SCREEN) {
 
 // 6b. a full squad at the season's end (the review of Club 5: a first choice of 29 just paid for, with two years left, was gone as "retired")
 {
-  let kept = 0, reg = 0, n = 0, most = 0, went = 0; for (let s = 1; s <= 30; s++) {
+  let kept = 0, reg = 0, n = 0, most = 0, went = 0, gone = 0, come = 9; for (let s = 1; s <= 30; s++) {
     const j = fresh(8800 + s); const [a, b, c] = j.pool; for (const m of j.pool) { m.age = 20 + m.id % 5; m.c = 3; }
     a.age = 28; b.age = 28; b.c = 1; c.age = 28; c.c = 1; for (let g = 0; j.pool.length < 24; g++) { const m = copy(j.pool[3]); m.id = ++j.nid; m.s = 'Extra' + 'abcdefgh'[g]; j.pool.push(m); } j.squad = j.pool.map(m => m.id);
-    season(j); j.board.strikes = 0; b.st = 30; a.st = 1; c.st = 0; C.advance(); if (j.stage !== 'close') continue; n++; if (H.man(j, a.id)) kept++; if (H.man(j, b.id)) reg++; if (!H.man(j, c.id)) went++; most = Math.max(most, j.pool.length);
+    season(j); j.board.strikes = 0; b.st = 30; a.st = 1; c.st = 0; C.advance(); if (j.stage !== 'close') continue; n++; if (H.man(j, a.id)) kept++; if (H.man(j, b.id)) reg++; gone += j.report.retired.length; come = Math.min(come, j.report.academy.length); C.newSeason(); if (!H.man(j, c.id)) went++; most = Math.max(most, j.pool.length);
   }
-  ok(n >= 25 && kept === n && reg === n && went === n && most === 24, `24 in the squad as the season ends (${n} clubs): one of 28 under contract stays (${kept}), a regular whose contract is up is there to renew (${reg}), only one with neither makes room for the academy (${went})`);
+  // nobody of 28 stops playing for want of a contract (the owner, 26 Dec 2026: "Retirement should be closer to 35 than 30"): the academy comes, and one nobody renews goes as the season starts, let go
+  ok(n >= 25 && kept === n && reg === n && !gone && come >= 1 && went >= 0.9*n && most <= 24, `24 in the squad as the season ends (${n} clubs): one of 28 under contract stays (${kept}), a regular whose contract is up is there to renew (${reg}), nobody retires at 28 to make room (${gone}), and one with neither goes as the next season starts (${went}), with at most ${most} then`);
   const j = (() => { for (let s = 1; s < 80; s++) { const t = summer(700 + s); if (t.stage === 'close' && C.bids(t).length) return t; } })(), id = C.bids(j)[0].id; C.bidDecline(id); j.funds = 1e6; ok(C.release(id) && j.market.done.filter(x => x === id).length === 1, 'one released after his bid was declined: once in the save');
 }
 
@@ -423,12 +424,13 @@ const play = (seed, S, bot, one = false) => {           // S seasons, a new club
 // 12. trade
 {
   const N = QUICK ? 15 : 50, S = 8, over = (j, x) => H.overall(x.m) - normAt(j, x.m.pos);
-  const run = (pick, own, renew, wages = false) => {     // signs what pick says, takes every bid for them (own: for anyone): { profit, share }; wages: what they were paid counted in
+  const named = j => { j.ground = { ...j.ground, pitch:5, train:5, med:5 }; j.trophies = Array.from({ length:3 }, () => ({ kind:'league', year:j.year, name:'Counties 1' })); };   // the best reputation there is: players ask half, and the free agents are the best
+  const run = (pick, own, renew, wages = false, top = false) => {     // signs what pick says, takes every bid for them (own: for anyone): { profit, share }; wages: what they were paid counted in
     const out = { profit:[], share:[], sold:0 };
     for (let s = 1; s <= N; s++) {
-      const j = fresh(7000 + s), mine = new Set(); let profit = 0, sales = 0, income = 0;
+      const j = fresh(7000 + s), mine = new Set(); if (top) named(j); let profit = 0, sales = 0, income = 0;
       for (let y = 0; y < S; y++) {
-        season(j); C.advance(); income += C.LEDGER_IN.reduce((a, k) => a + j.last[k], 0); if (j.offered) C.callNotYet(); if (j.stage === 'sacked') { C.take(j.offers[0]); mine.clear(); continue; }
+        season(j); C.advance(); income += C.LEDGER_IN.reduce((a, k) => a + j.last[k], 0); if (j.offered) C.callNotYet(); if (j.stage === 'sacked') { C.take(j.offers[0]); mine.clear(); if (top) named(j); continue; } if (top) named(j);
         if (wages) for (const m of j.pool) if (mine.has(m.id)) profit -= m.w;
         for (const b of C.bids(j)) if ((own || mine.has(b.id)) && C.bidAccept(b.id)) { sales += b.amount; out.sold++; if (mine.has(b.id)) profit += b.amount; }
         for (const m of C.ending(j)) if (renew(m, mine)) for (let q = 3; q > 0 && !C.renewSet(j, m.id, q); q--);
@@ -442,6 +444,8 @@ const play = (seed, S, bot, one = false) => {           // S seasons, a new club
   const kept = (m, mine) => mine.has(m.id), say = [];
   for (const [name, pick] of [['long contracts', [x => x.club && x.years === 3, (a, b) => b.m.pot - a.m.pot]], ['last years', [x => x.club && x.years === 1, (a, b) => a.fee - b.fee]], ['free agents', [x => !x.club, (a, b) => H.overall(b.m) - H.overall(a.m)]]]) { const r = run(pick, false, kept, name === 'free agents'); say.push([name, med(r.profit), r.sold]); }
   ok(say.every(x => x[1] <= 0), `buying to sell back never pays, over ${S} seasons from ${N} seeds, fees alone, and for free agents, who have none, their wages: ${say.map(x => `${x[0]} median ${x[1].toFixed(1)} W (${x[2]} sold)`).join(', ')}`);
+  { const own = []; for (const [name, pick] of [['long contracts', [x => x.club && x.years === 3, (a, b) => b.m.pot - a.m.pot]], ['free agents', [x => !x.club, (a, b) => H.overall(b.m) - H.overall(a.m)]]]) { const r = run(pick, false, kept, name === 'free agents', true); own.push([name, med(r.profit), r.sold, Math.max(...r.profit)]); }
+    ok(own.every(x => x[1] <= 0), `nor with the best reputation, when players ask half and the free agents are the best: ${own.map(x => `${x[0]} median ${x[1].toFixed(1)} W, at most ${x[3].toFixed(1)} (${x[2]} sold)`).join(', ')}`); }
   const f = run(null, true, m => m.age <= 23); ok(med(f.share) <= 0.2 && Math.max(...f.share) <= 0.2, `the academy farmed, every bid taken: sales ${(100*med(f.share)).toFixed(1)}% of income at the median, ${(100*Math.max(...f.share)).toFixed(1)}% at the most (at most 20%), ${f.sold} sold`);
 }
 
@@ -455,7 +459,9 @@ const play = (seed, S, bot, one = false) => {           // S seasons, a new club
   // came to 0.33 before sponsors and 0.32 with them, give or take 0.03, and passed or failed by the draw. Held now on one scale, whatever the league
   // (1.07 and 1.03, give or take 0.05), with the league he ends in (0.78 and 0.85 better, give or take 0.1)
   ok(d(r => avg(r.abs)) > 0.7 && d(r => r.lvl) > 0.4, `one who signs well does better: ${d(r => r.lvl).toFixed(2)} of a league and ${d(r => r.ups).toFixed(2)} promotions over ${S} seasons, the seven ${d(r => avg(r.abs)).toFixed(2)} pips stronger, ${d(r => avg(r.over)).toFixed(2)} against the league it is in (${N} seeds)`);
-  ok(d(r => r.lvl) < 1 && d(r => r.ups) < 1.5, 'but not absurdly: under a league more');
+  // since 26 Dec 2026 the leagues he wins make his players ask less, so signing takes him further: 1.08 of a league, where it was 0.8. The six promotions a
+  // well-run club makes in about ten seasons are to come from building too (tools/club-works.mjs 10b), so signing alone is held to a quarter of them
+  ok(d(r => r.lvl) < 1.5 && d(r => r.ups) < 1.5, 'but not absurdly: a league and a half more at the most, a quarter of the way up');
   const w = B.reduce((a, r) => a + r.wanted, 0), sh = B.reduce((a, r) => a + r.short, 0); ok(sh/w > 0.4, `money tight enough to matter: in ${Math.round(100*sh/w)}% of summers something worth having could not be had`);
 }
 

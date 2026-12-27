@@ -191,13 +191,13 @@ const add = (sum, r) => { for (const k in r) sum[k] = (sum[k] || 0) + r[k]; };
   asks(true); let same = 0, n = 0, tests = 0, clubs = 0; const bad = [], stops = {}, sum = {};
   const over = () => C.job.stage === 'close' && H.get().stage === 'close';
   for (let seed = 1; seed <= 6; seed++) {
-    let j = both(seed); if (!j) continue; let i = 0; const before = H.get().totals.tests, inst = []; standDue(j, true);   // step by step: whoever is next, by Instant
+    let j = both(seed); if (!j) continue; let i = 0; const before = H.get().totals.tests, inst = [], G = C.yourGames(j).length; standDue(j, true);   // step by step: whoever is next, by Instant. G: this season's games, before the club may go up into a league of another size
     for (let g = 0; g < 300 && !over(); g++) {
       const hc = H.get(); stand();
       if (C.nationDue()) { C.mode = false; if (hc.stage === 'squad') H.announce(H.squadPick(hc)); else if (hc.stage === 'tests') { hc.sheet = null; inst.push(...instant(hc)); hc.sheet = null; j.sheet = null; delete j.away; } else turn(() => H.advance()); C.mode = true; continue; }
       if (j.stage === 'done') { turn(() => C.advance()); C.hubOpen(); if (on() === 's-club-paper') C.paperGo(); continue; } if (C.askNow(j)) C.askPick(ANSWERS[i++ % 8]); j.sheet = null; delete j.away; inst.push(...instant(j)); j.sheet = null; delete j.away;
     }
-    const one = [plain(j), plain(H.get())], G = C.yourGames(j).length, news = H.get().totals.tests; j = both(seed); if (!j) continue; standDue(j, true); n++; const r = through(seed + 20, over, inst);
+    const one = [plain(j), plain(H.get())], news = H.get().totals.tests; j = both(seed); if (!j) continue; standDue(j, true); n++; const r = through(seed + 20, over, inst);
     const t = r.seen.filter(x => !x.club).length, c = r.seen.length - t; tests += t; clubs += c; if (plain(C.job) === one[0] && plain(H.get()) === one[1]) same++; else bad.push(`${seed} differs in ${Object.keys(C.job).filter(k => canon(JSON.parse(one[0])[k]) !== canon(JSON.parse(plain(C.job))[k])).join()} / ${Object.keys(H.get()).filter(k => canon(JSON.parse(one[1])[k]) !== canon(JSON.parse(plain(H.get()))[k])).join()}`);
     bad.push(...r.bad.slice(0, 3).map(x => `${seed}: ${x}`)); if (c !== G || t !== news - before) bad.push(`${seed}: ${c} club games of ${G}, ${t} Tests of ${news - before}`); add(sum, r.did); add(stops, r.stops);
     const first = r.seen.findIndex(x => !x.club), order = r.seen.slice(first, first + 4).map(x => (x.club ? 'c' : 'T')).join(''); if (!/^Tc/.test(order)) bad.push(`${seed}: the first Test, then ${order}`);

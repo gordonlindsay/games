@@ -12,7 +12,7 @@
      level the club plays at): four at level 1 cost what the staff cost before Club 6. Each moves one level a summer, up or down, and back
      again until the season starts. None moves up while the club is in the red; down always.
      The scout: 2 or 3 from the academy a year, then always 3, with better potential at each level (the level he has been at for at least half of the
-     season's games: job.scn); how sure a youngster's stars are (a guess; exact
+     season's games: job.scn), and at each level a better chance that one of them is a real talent (below); how sure a youngster's stars are (a guess; exact
      from 21; exact); and how many of the other clubs' players the market shows. The physio: fewer knocks, and at level 3 half of those out
      come back Fresh. Media: bigger crowds, and a talk that goes wrong costs less (never past HC.mood). Commercial: more from sponsors, ideas and events.
    - The ground (job.ground): how many it holds (cap, a step of CLUBW.holds), the pitch, the training centre and the medical room, each level
@@ -21,15 +21,25 @@
      Holding more: the crowd is never bigger than the ground, and each step built brings an ad board. How many want to come is the club's following
      (below), so a step of it shows in the crowd once a club has done better than it was asked to. What each brings, by what it is for:
      earnings: capacity (the crowd it can hold, the boards) and the pitch (the crowd); injuries: the pitch (knocks at home) and training (knocks
-     anywhere); recovery: medical (fit for the next game after a knock, or back Fresh after missing it); development: training (faster growth in every
-     layer, never higher, and those of 30 and over fading slower). Never how anyone plays.
+     anywhere); recovery: medical (fit for the next game after a knock, or back Fresh after missing it); development: training (your players grow faster,
+     and higher: past the league's own level by CLUBW.high, still under the ceiling, clubDevRow in src/club.js; those of HC.old and over fade slower; and a
+     better chance of a real talent). Never how anyone plays on the day.
    - The price is the plan's, and never under CLUBW.least of the level's W, so nothing pays for itself inside a season at a rich club.
      Upkeep is CLUBM.upkeep W and CLUBW.keep (5%) a season of what you have paid to build.
+   - What a well-run club is for (the owner, 26 Dec 2026: "I've been unable to attract better players to be able to build and go beyond ... I actually got
+     demoted, even though my facilities are 4 or 5 out of 5, my staff are 4 or 5 out of 5"; asked what they should bring, he chose better players who
+     want to join, his own players growing, stars from the academy, and still a premium to drop a league; and about ten seasons for the six promotions
+     when a club is run well). Until then staff cost more than they gave, the training centre grew players faster but never higher, and a good name
+     saved nothing on a renewal: over 24 clubs of 16 seasons one that built and hired all it could was at level 3.2 of 7, and one that only bought
+     players at 4.2.
+     A real talent (clubTalents, as the academy's players come): from the scout's level and the training centre's, each its own chance (CLUBW.gem.odds), so up to two
+     a summer; CLUBW.gem.up skill points a skill better than the academy's usual, with CLUBW.gem.pot more potential, so always three stars.
    - Reputation (clubRep; the owner, 24 Dec 2026: "Better facilities add to the team reputation and make signings easier"): 1 to 5, from every step you
-     have built and the leagues won at this club. Players ask less to sign (CLUBW.ask), those from the division above less of the extra they want to drop
-     a level (CLUBW.drop), and the best free agents are a little better (CLUBW.free). As the window opened: what is built after it counts from the next, so
-     the lists and prices never move under you. Fees, renewals and what you sell for are untouched: no buying cheap to sell dear.
-   - Money never wins a match, but for the ticket price's part in the squad's mood (clubTixMood). The rest reaches the pitch by who is fit, how fast players grow and who can be paid.
+     have built and the leagues won at this club. Players ask less, to sign, to renew and for a new deal (CLUBW.ask, clubAsked), those from the division above
+     want less of the extra to drop a level, but always a quarter more than their wage (CLUBW.drop), and the best free agents are better (CLUBW.free). As
+     the window opened: what is built after it counts from the next, so the lists and prices never move under you. Fees and what you sell for are
+     untouched, as they go by quality alone: no buying cheap to sell dear.
+   - Money never wins a match, but for the ticket price's part in the squad's mood (clubTixMood). The rest reaches the pitch by who is fit, how fast and how high players grow, who comes from the academy and who can be paid.
    - The money game (clubMoneyBand): a season that books nothing (Minis, Kids) has everyone at level 1 and the ground's extras idle (clubLv), as
      nothing is paid for them. What Juniors' near-endless money pays for stays with it: the club's own staff and ground are put by and come back
      with its own money (clubWorksTo).
@@ -66,7 +76,7 @@
    ready]], scn [your games in the books, those with the scout at 2 or more, 3 or more, 4 or more, at 5], and ready (what was finished and not looked at yet).
    ========================================================= */
 const CLUBW = {
-  pay:[0.5, 1, 1.5, 2.25, 3],                          // one role's season by level, in W
+  pay:[0.5, 0.7, 0.9, 1.1, 1.3],                       // one role's season by level, in W (up to 3 until 26 Dec 2026: four at level 5 took 12 W of about 16 coming in)
   academy:[2, 2, 3, 3, 3], pot:[0, 4, 8, 12, 16], shown:[6, 7, 9, 10, 12], sure:[99, 23, 21, 20, 0],   // the scout: the fewest from the academy a year; their potential; the market's list; the age from which a youngster's stars are exact
   knock:[1, 0.88, 0.75, 0.62, 0.5], fresh:[0, 0, 0, 0.25, 0.5],             // the physio: the chance of a knock (of HC.knock); of coming back from one Fresh
   crowd:[1, 1.025, 1.05, 1.075, 1.1], talk:[1, 0.88, 0.75, 0.62, 0.5],           // media: the crowd; what is left of a talk that went wrong
@@ -75,12 +85,14 @@ const CLUBW = {
   fol:{ over:0.1, under:0.05, size:12, pace:0.1, from:5, at:[0.8, 1.6] },   // the following: more people for each place above what was asked, and fewer for each below, a place counting for more in a league of under this many clubs (size); how far of the way each game takes it, less in a season's first games (from); the least and the most, of the usual crowd
   holds:[300, 500, 900, 1700, 3300],                   // what the ground holds, by step
   pitch:[1, 1.03, 1.05, 1.08, 1.1], home:[1, 0.95, 0.9, 0.85, 0.8],   // the pitch: the crowd; the chance of a knock at home
-  train:[1, 1.03, 1.05, 1.08, 1.1], fade:[1, 0.9, 0.8, 0.7, 0.6], fitter:[1, 0.97, 0.95, 0.92, 0.9],   // training: growth; what those of 30 and over lose a year; the chance of a knock anywhere
+  train:[1, 1.1, 1.2, 1.35, 1.5], high:[0, 0.12, 0.25, 0.4, 0.55],    // training: how fast your players grow; how far above the league's own level they can, in pips (clubDevRow)
+  fade:[1, 0.9, 0.8, 0.7, 0.6], fitter:[1, 0.97, 0.95, 0.92, 0.9],    // and what those of HC.old and over lose a year; the chance of a knock anywhere
+  gem:{ odds:[0, 0.15, 0.3, 0.6, 1], up:20, pot:40 },  // a real talent from the academy: the chance by the scout's level, and again by the training centre's; how much better than the usual, in skill points a skill; how much more potential
   med:[0, 0.1, 0.25, 0.4, 0.5], rest:[0, 0.1, 0.2, 0.3, 0.4],         // medical: the chance a knock does not cost the next game; that one who misses it comes back Fresh
   price:{ cap:[2000, 8000, 20000, 50000], pitch:[1500, 3000, 6000, 12000], train:[3000, 6000, 12000, 25000], med:[1500, 3000, 6000, 12000] },   // each next step, in Ovals
   least:{ cap:[3, 3.5, 3.5, 4], pitch:[1, 1.5, 2, 3], train:[1.5, 2.5, 3.5, 5], med:[1, 1.5, 2, 3] },                                  // and never under this, in W
   rep:{ base:20, step:3.5, won:8, most:3, at:[0, 36, 52, 68, 84] },   // reputation, in points: to start with; for each step built; for each league won at the club, this many at most; what each of its five levels takes
-  ask:[1, 0.97, 0.94, 0.91, 0.88], drop:[1.5, 1.4, 1.3, 1.2, 1.1], free:[0, 0, 1, 1, 2],   // by reputation: the wage a signing asks; and to drop a level; how much better the best free agents are
+  ask:[1, 0.85, 0.72, 0.6, 0.5], drop:[1.5, 1.4, 1.35, 1.3, 1.25], free:[1, 3, 5, 7, 9],   // by reputation: the wage a player asks, signing or staying; and to drop a level; how much better the best free agents are
   keep:0.05,                                           // a season's upkeep of what was paid to build
   settle:5, build:{ cap:4, pitch:2, train:3, med:3 },  // in the season, in your games: before a member of staff moves again; how long a step of each part takes
   tix:[[1.15, 0.82], [1, 1], [0.85, 1.22]], lift:0.5,    // ticket prices, Low, Normal and High: the crowd, and the price; the most a price moves the mood (-1 to 1) either way, as much as a good talk (HC_TALK.step)
@@ -123,10 +135,20 @@ function clubScoutSure(m) {
   const h = clubHired(job, 'sc'), lv = h && h.back ? h.was : clubScout(job); if (m.age < CLUBW.sure[lv - 1]) return false;
   const q = hcMan(job, m.id); return !!q && q.s === m.s;
 }
+/* What a player asks for, from his wage by quality (v) and the reputation (rep): to the nearest 50, or 10 once the reputation brings it down, as to 50 a
+   few per cent of a starting club's wages was nothing (the review of Club 6). A signing's (src/club-market.js), a renewal's and a new deal's (src/club-money.js). */
+const clubAsked = (job, v, rep = clubRep(job)) => (rep > 1 ? Math.round(v*CLUBW.ask[rep - 1]/10)*10 : clubRound(v));
 const clubPotStars = pot => (pot >= 90 ? 3 : pot >= 70 ? 2 : 1);
 /* A game's knocks (clubFitness, src/club.js; bog: a dilemma's, src/club-ask.js): { knock: the chance for a starter, back: that it does not cost the next game, fresh: that he comes back Fresh }. */
 const clubCare = (job, home, bog = 1) => ({ knock:bog*HC.knock*CLUBW.knock[clubLv(job, 'md') - 1]*CLUBW.fitter[clubLv(job, 'train') - 1]*(home ? CLUBW.home[clubLv(job, 'pitch') - 1] : 1), back:CLUBW.med[clubLv(job, 'med') - 1], fresh:1 - (1 - CLUBW.fresh[clubLv(job, 'md') - 1])*(1 - CLUBW.rest[clubLv(job, 'med') - 1]) });   // the physio's chance and the medical room's, either one
 const clubTrain = job => CLUBW.train[clubLv(job, 'train') - 1], clubFade = job => CLUBW.fade[clubLv(job, 'train') - 1];
+const clubGrowTo = (job, lv) => { const row = clubDevRow(job, lv); return Math.round([1, 2, 3, 4, 5, 6, 7].reduce((a, pos) => a + hcOverall({ pos, sk:HC_KEYS.map((k, i) => hcCap(row, pos, i)) }), 0)/7); };   // the Overall your players can grow to here with the training centre at a level, over the seven shirts, for the screen
+/* The year's real talents (clubYearEnd, src/club.js; the chance from its own seed): of the academy's new players (men), one by the scout's year and one by the
+   training centre. row: the row the club's players grow towards, as growth still stops there (hcCap). */
+function clubTalents(men, row, scout, train) {
+  const G = CLUBW.gem; let n = 0;
+  for (const lv of [scout, train]) if (rnd() < G.odds[lv - 1] && n < men.length) { const m = men[n++]; m.pot += G.pot; m.sk = m.sk.map((v, i) => Math.max(v, Math.min(hcCap(row, m.pos, i), v + G.up))); }
+}
 const clubTalkSoft = (job, v) => (v < 0 ? v*CLUBW.talk[clubLv(job, 'me') - 1] : v);   // a talk that went wrong, the next game's mood (hcComment, src/coach.js)
 
 /* ---------- the money of it ---------- */
