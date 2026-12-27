@@ -12479,7 +12479,7 @@ let practice = null;
    Since 1.12 it goes up by one with every change that goes live, so whoever is testing can say which copy they have (the owner, 26 Dec 2026:
    "Version number is ok"; tools/version.mjs holds a pull request to it). The app's store version (app/package.json, 1.0.0) is the app's, and
    apart from this. */
-const GAME_VERSION = '1.33';
+const GAME_VERSION = '1.34';
 
 /* =========================================================
    Data
@@ -37793,7 +37793,7 @@ function boothCoverReplay(d,take,set,dt) {
    stick with a called runner while free. An opposite direction always overrides.
    A missed line is dropped: replaying an old instruction is worse than silence. */
 const DAY_TUNE = {
-  intro:3.8, scan:0.065, settle:0.12, callGap:7, callLife:0.65, minGap:9.5,
+  intro:3.8, wait:2.5, scan:0.065, settle:0.12, callGap:7, callLife:0.65, minGap:9.5,
   carrierGap:4.5, pitchEdge:3, clearLane:1.75, voiceGap:5, samePhrase:24
 };
 const DAY_CALLS = ['here','on','open'];
@@ -37855,7 +37855,7 @@ function matchdayBegin() {
   matchdayEnd();
   if (!M || M.demo || M.headless || M.auto || practice) return;
   const intro = settings.presentation ? DAY_TUNE.intro : 0;
-  dayState = { match:M, ground:dayGroundPick(), weather:dayChooseWeather(), now:0, intro, next:0, mixAt:0, token:0, talking:'',
+  dayState = { match:M, ground:dayGroundPick(), weather:dayChooseWeather(), now:0, intro, wait:0, next:0, mixAt:0, token:0, talking:'',
     last:{}, lastCall:-100, lastLine:-100, pending:null, since:0, lastKick:null, read:null,
     counts:{}, answer:null, replyOnAir:null, replyTimes:{}, lastReply:-100, hands:null,
     cue:null, candidate:null, callIndex:0, climax:0, second:false, close:false, captionUntil:0, mood:1, tryAsk:false, tryCall:null };
@@ -38229,8 +38229,12 @@ function matchdayFrame(dt) {
   if (d.talking === 'half' && M.phase !== 'break') daySilence();
   d.now += dt;
   if (d.captionUntil && (d.now >= d.captionUntil || M.cut || M.phase === 'break')) { $('md-caption').hidden = true; d.captionUntil = 0; }
+  const step = dt;
   if (d.intro > 0) {
-    if (d.intro <= dt) daySkipIntro();
+    // by the clock on the wall: a frame counts a twentieth of a second at most, and a phone slow to draw the 3D players would sit through a longer opening
+    const seen = performance.now(), dt = Math.max(step, Math.min(0.25, (seen - (d.seen ?? seen))/1000)); d.seen = seen;
+    if (d.wait < DAY_TUNE.wait && m3Soon()) d.wait += dt;     // the first moment holds, dark and empty, until the 3D players are made: nobody changes his body in the middle of it
+    else if (d.intro <= dt) daySkipIntro();
     else {
       d.intro -= dt;
       if (recordedMatch()) selectedIntro(d);
@@ -40752,7 +40756,9 @@ function s3Warm() {
   if (S3.warm !== M) { S3.warm = M; S3.steps = (function* () { yield* s3WarmSteps(); yield* m3Fit(); })(); S3.from = performance.now() + S3_WARM; S3.gl = null; }
   if (performance.now() < S3.from) return;
   if (S3.gl && S3.gl !== R3.gl) { S3.steps = null; return; }   // the phone took the memory back part of the way: made when it is wanted
-  try { if (S3.steps.next().done) S3.steps = null; S3.gl = R3.gl; } catch (e) { S3.steps = null; const off = ++R3.lost > 2; r3Fail(e); R3.off = off; }
+  // a piece a frame; as many as go into a few milliseconds while the opening waits for the players
+  const till = performance.now() + (dayIntroOn() && P3.state === 'ready' && m3Soon() ? 10 : 0);
+  try { do { if (S3.steps.next().done) S3.steps = null; S3.gl = R3.gl; } while (S3.steps && performance.now() < till && !m3Can()); } catch (e) { S3.steps = null; const off = ++R3.lost > 2; r3Fail(e); R3.off = off; }
 }
 
 /* ---------- a stolen ruck ----------
@@ -40869,6 +40875,8 @@ function* m3Fit() {                                         // after the close-u
 const m3Can = () => MATCH3D.on && !M3.broken && !practice && !M.demo && P3.state === 'ready' && !!R3.gl && R3.stage?.match === M && p3Has(R3.gl, !!m3Fine()) && !!(m3Fine()?.P.set || R3.stage.programs.set) && m3May();
 // Two lots of them: on the pitch, and in a set piece's or a kick's own picture (cut) over it. A lot keeps still while nothing of it moves or a 3D scene has the graphics
 const m3Held = lot => (!!M.paused && !M3.turn) || s3Busy() || (lot === 'pitch' && (!!M.cut || dayWatching()));
+// Not here yet, but on their way: the opening waits for them (matchdayFrame). Not with no WebGL 2, nor when their file or their making has failed
+const m3Soon = () => m3May() && !m3Can() && typeof WebGL2RenderingContext !== 'undefined' && !(S3.warm === M && !S3.steps) && !(P3.tried && P3.state === 'idle');
 /* Once a frame, before any player is drawn: draw what the last frame asked for */
 function m3Frame() {
   if (M3.M !== M) { M3.M = M; M3.live = false; M3.asked.length = 0; M3.again = 0; }
@@ -41030,6 +41038,7 @@ function m3Stand(a) {
   const { p, m } = a, look = lookOf(p), B = r3Body(artBuild(look.b), look.g); let q = m3Pose(B, a.clip, a.frame, m.ph, a.v, a.flip, a.hand, a.aim);
   // a change of movement goes over into it, and does not jump: how far he is from it dies away in a few hundredths of a second, so that he is never behind a clip whose pictures last seven
   const fade = RM ? 0 : Math.exp(-m.owed*M3_EASE); m.owed = 0;   // owed: since he was last drawn, which on a fast screen is not every frame
+  if (a.sway != null) q = Float32Array.from(r3Mix(m3Blank(), q, r3Clips(B).idle[1], a.sway));   // standing about, he shifts his weight
   if (a.key !== m.key) { m.off = m.q && !RM ? m.q.map((v, i) => v - q[i]) : null; m.key = a.key; }
   if (m.off) { if (Math.max(...m.off.map(Math.abs))*fade < 0.004) m.off = null; else for (let i = 0; i < q.length; i++) q[i] += m.off[i] *= fade; }
   m.q = Float32Array.from(q); m.left = +!!a.tuck;   // the ball changes arms in one step, and never crosses his back
@@ -41745,6 +41754,17 @@ function dayReplayPosts(cam, team, ball) {
   }
 }
 
+// A player of the opening in 3D, standing in his place: false when the pictures of before should draw him
+function dayStander(cam, shot, { i, q, fx, fy }) {
+  const p = M.players[i], k = q.k, look = lookOf(p), flat = bvFlat(cam,q.z);
+  ctx.save(); ctx.globalAlpha = shot.fade;
+  try {
+    if (M3.live) { const w = 0.62*k, h = Math.max(0.10,0.42*flat)*k; ctx.drawImage(m3Shade(),q.sx-w,q.sy-h,2*w,2*h); }
+    if (!m3Figure(p,shot.art[i],q.sx,q.sy,k*look.h/1.8,{ clip:'idle',frame:0,yaw:Math.atan2(fx*cam.r.x + fy*cam.r.y,fx*cam.u.x + fy*cam.u.y),tilt:flat,sway:RM ? 0 : 0.5 + 0.5*Math.sin(shot.t*1.6 + i*1.9) })) return false;
+  } finally { ctx.restore(); }
+  return true;
+}
+
 function dayRunner(cam, shot, runner, index) {
   const frame = shot.frames[index];
   const { i, q, speed, dist, fx, fy } = runner;
@@ -41860,7 +41880,8 @@ function dayShowKick(shot, u) {
           clip = 'kick'; frame = tf >= 0.06 ? 2 : P.leg > 0.5 ? 1 : 0;
         } else if (o.stride > 0 && tf < 0.45) { clip = 'run'; frame = Math.floor(o.stride/1.6)&7; }
         else if (striker && P.held) clip = 'carryidle';
-        if (!m3Figure(p,shot.art[i],it.sx,it.sy,it.k*look.h/1.8,{ clip,frame,yaw:o.back ? 0 : Math.PI,ph:((o.stride || 0)/12.8)%1,v:6,tilt:bvFlat(cam,it.z ?? 9) })) artDraw(it,p,shot.art[i],it.k,look.h/1.8,0,artSprite(clip,frame,o.back ? 0 : 4,false,look),true);
+        if (M3.live) { const w = 0.62*k, h = Math.max(0.10,0.42*flat)*k; ctx.drawImage(m3Shade(),q.sx-w,q.sy-h,2*w,2*h); }
+    if (!m3Figure(p,shot.art[i],it.sx,it.sy,it.k*look.h/1.8,{ clip,frame,yaw:o.back ? 0 : Math.PI,ph:((o.stride || 0)/12.8)%1,v:6,tilt:bvFlat(cam,it.z ?? 9) })) artDraw(it,p,shot.art[i],it.k,look.h/1.8,0,artSprite(clip,frame,o.back ? 0 : 4,false,look),true);
       } else figFB(it.sx,it.sy,it.k,p.team,{ ...o, kit:kitOf(p.team,p), num:p.n });
       ctx.restore();
     }
@@ -41907,7 +41928,7 @@ function dayScene(shot, cam, t, index, sub) {
     dayReplayField(cam,shot);
     dayReplayPosts(cam,shot.team,ball);
     if (artReady()) ART.tick++;
-    for (const runner of order) dayRunner(cam,shot,runner,current);
+    for (const runner of shot.empty ? [] : order) if (!(shot.fade != null && dayStander(cam,shot,runner))) dayRunner(cam,shot,runner,current);
     if (frame.held < 0) {
       const k = ball.k*1.22, ang = index ? t*(frame.pass ? 4 : 9) : 0.26;
       ctx.fillStyle = 'rgba(0,9,9,.35)';
@@ -42159,6 +42180,7 @@ function dayOpening(d, t) {
   const x = 60+dirOf(shot.team)*5*(1-u), y = 31+4*u;
   const cam = { W,H,ch, F:k*back, Cx:x-back*dx, Cy:y-back*dy, u:{x:dx,y:dy},
     r:{x:-dy,y:dx}, cx:W*0.5, hz:H*0.54-ch*k };
+  shot.empty = t <= 0 && m3Soon(); shot.fade = RM ? 1 : clamp(t/0.35,0,1); shot.t = d.now;
   dayScene(shot,cam,t,0,0);
 }
 
@@ -42166,6 +42188,7 @@ function drawMatchdayIntro() {
   const d = dayCurrent();
   if (!d || !d.intro || !(V.W > 0 && V.H > 0)) return;
   const { W,H } = V, mid = W/2, t = DAY_TUNE.intro-d.intro;
+  m3Frame();                                                // the players in 3D (src/match-3d.js)
   dayOpening(d,t);
   const w = Math.min(W*0.82,H*1.58,980), s = w/560, left = mid-w/2;
   const reveal = RM ? 1 : easeIO(clamp((t-0.23)/0.42,0,1));
@@ -59354,6 +59377,7 @@ function renderPaced(dt) {
 }
 function frameDraw(dt, sized) {
   if (M && M.demo) {
+    if (!P3.tried && performance.now() > 4000) p3Load();     // the 3D players' file, in the quiet of the menus: the first match does not wait for it
     demoOwed += dt;
     if (demoOwed < DEMO_FRAME && !sized) return;             // a resize has just blanked the canvas, so that frame always draws
     const d = demoOwed; demoOwed = 0;
@@ -59483,7 +59507,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
   ground3d:{ cfg:GROUND3D, state:G3, model:g3Model, camera:g3Camera, show:g3Show, frame:g3Frame, close:g3Close, slow:g3Slow, paint:g3Paint },
   scenes3d:{ cfg:SCENE3D, state:S3, frame:s3Frame, clips:s3Clips, ruck:s3Ruck, ruckFrame:s3RuckFrame, hold:s3Hold, warm:s3Warm, project:s3Project, paint:r3PaintFrame, cues:duelCues, cue:duelCue },
   replay3d:{ cfg:REPLAY3D, state:R3, draw:r3Draw, ground:r3Ground, scene:r3Scene, shot:r3Shot, clock:r3Clock, camera:r3Camera, pace:r3Pace, body:r3Body, bodyMesh:r3BodyMesh, hairMesh:r3HairMesh, clips:r3Clips, gait:r3Gait, stride:r3Stride, solve:r3Solve, builds:R3_BUILDS, styles:R3_STYLES, bones:R3_B, stride0:R3_STRIDE, pose:R3_POSE, near:r3Near, close:r3Close },
-  match3d:{ cfg:MATCH3D, state:M3, frame:m3Frame, can:m3Can, clips:m3Clips, pose:m3Pose, places:m3Places, size:m3Size, held:m3Held, cellOf:m3Cell, draw:m3Draw, hands:m3Hands, fine:m3Fine, own:m3Own },   // src/match-3d.js
+  match3d:{ cfg:MATCH3D, state:M3, frame:m3Frame, can:m3Can, clips:m3Clips, pose:m3Pose, places:m3Places, size:m3Size, held:m3Held, cellOf:m3Cell, draw:m3Draw, hands:m3Hands, fine:m3Fine, own:m3Own, soon:m3Soon },   // src/match-3d.js
   people3d:{ cfg:PEOPLE3D, state:P3, install:p3Install, load:p3Load, turn:p3Turn, drop:p3Drop, body:p3Body, low:p3Low, step:p3Step, stood:m => r3Stood.get(m), wear:P3_WEAR },   // src/people-3d.js
   look3d:{ cfg:LOOK3D, fine:r3Fine, full:R3_FULL, detail:r3DetailData, marks:r3Marks, bits:r3Bits, lands:r3LandsAt, blades:r3Patches, most:R3_MOST, near:R3_NEAR, grades:R3_GRADES, matter:R3_MATTER, look:r3Look, skies:R3_SKIES },
   matchday:{ state:() => dayState, begin:matchdayBegin, end:matchdayEnd,
