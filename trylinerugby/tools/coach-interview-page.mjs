@@ -1,17 +1,19 @@
 // The interview's pop-up (#m-interview, src/ui-coach-interview.js; the owner, 26 Dec 2026: "every so often with questions to the media", "have an image or a few
 // different ones for media, journos, bloggers etc"), in Chromium with real touches at five phone sizes, the two iPhone ones with its margins. Which question,
-// when, and what an answer does are src/coach-interview.js's and another check's: this one asks only what T.interview says, so it holds whatever the questions are.
+// when, and what an answer does are src/coach-interview.js's, and tools/coach-interview.mjs holds them: this one is how they look and what a press does.
 //   1. from a real result by touch (Team, Instant, Kick Off) that has a question of its own, one for each of the three answers and one for No Comment: the question,
 //      the headline, Continue, the result as it was, and on. A second tap 40 to 330ms after each step comes up, on the result's Next, on the answer or on Continue, does nothing
 //   2. each step whole: nothing cut, over another word, scrolling, in an iPhone's margins or under 11px, no button under 44px, one yellow button at most; the photo
 //      loaded, and no face of the eight past its edges or behind the foot with the name on it
 //   3. what is under it takes no press and no Tab; a finger down before it came up, a second finger, Enter pressed twice or held, all answer nothing
-//   4. the keyboard alone, a controller alone, Escape, a controller's B and Android's Back
+//   4. the keyboard alone, a controller alone, Escape, a controller's B and Android's Back; what a screen reader is told
 //   5. it comes up with a result and goes with it: never over another screen, over a team talk, on a match finished without you or in Automatic; once only
-//   6. the page loaded again with it up; the photo blocked; words a third longer with the longest names, two things on every answer; less motion asked for
+//   6. the page loaded again with it up: the same question on the same result; the photo blocked; words a third longer with the longest names, two things on every answer; less motion asked for
 //   7. a line on the result, and in Automatic, for what came back of an earlier answer (hcLast.said)
-//   8. every question there is with a player's name of 14 letters, and each answer's headline, at 568x320 and 844x340; the frame in five languages at 568x320
-// TRYLINE_PLAYWRIGHT=1 node tools/coach-interview-page.mjs     SIZES=568x320 one size; SHOTS=dir keeps pictures; VERBOSE=1 lists every check. About two minutes.
+//   8. every question there is, in both its wordings and answered every way, with the longest names there can be (a player's of 12 letters, the widest of them; a club's of 24), at 568x320
+//      and on an iPhone at 844x390: whole, the question and the answers on two lines at most, nothing smaller for it but a question with a long name in it, a headline on two, and what comes
+//      back whole on the result; with names of 14 letters, longer than any can be, whole at 568x320 and 844x340; the frame in five languages at 568x320
+// TRYLINE_PLAYWRIGHT=1 node tools/coach-interview-page.mjs     SIZES=568x320 one size; SHOTS=dir keeps pictures; VERBOSE=1 lists every check. Three to four minutes.
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
@@ -40,9 +42,9 @@ function inPage(FACES) {
   const step = () => ($('m-interview').hidden ? 'shut' : (I.up() || {}).step || 'nothing in it');
   W.now = () => ({ on:W.on(), step:step(), asks:!!I.now(), inert:!!$('s-coach-result').inert, at:document.activeElement && document.activeElement !== document.body ? document.activeElement.id || document.activeElement.dataset.iv || document.activeElement.tagName : '', ring:(r => (r ? r.id || r.dataset.iv || r.className : ''))(document.querySelector('.padfocus')), t:performance.now() });
   new MutationObserver(() => { const s = step(), last = W.log[W.log.length - 1]; if (!last || last.s !== s) W.log.push({ s, on:W.on(), t:performance.now() }); }).observe($('m-interview'), { attributes:true, attributeFilter:['hidden'], childList:true, subtree:true });   // every step as it comes up: over what, and when
-  W.job = (seed, games = 0, nation = false) => {
+  W.job = (seed, games = 0, nation = false, made = null) => {   // made: a club of your own, by its name
     T.debug.goHome(); H.set(null); C.job = null; C.mode = !nation;
-    if (nation) { H.start({ nat:'NZL', cat:'women', seed }); H.announce(H.squadPick(H.get())); } else C.start({ union:'ENG', county:'SUR', seed, id:C.offersAt(C.floorFor({ union:'ENG', county:'SUR' }), seed)[0] });
+    if (nation) { H.start({ nat:'NZL', cat:'women', seed }); H.announce(H.squadPick(H.get())); } else C.start({ union:'ENG', county:'SUR', seed, ...(made ? { made:{ name:made, id:'ADW', kit:'#2050b0', trim:'#f2efe6', design:'plain' } } : { id:C.offersAt(C.floorFor({ union:'ENG', county:'SUR' }), seed)[0] }) });
     for (let g = 0; g < games; g++) H.sim(); W.hub(nation); return true;
   };
   W.hub = nation => { if (nation) { H.hub(); return; } C.hubOpen(); for (let k = 0; k < 3 && C.askNow(C.job); k++) { C.askPick(1); C.hubOpen(); } };   // a dilemma that was waiting (an earlier one's sequel) answered: the hub itself
@@ -88,11 +90,31 @@ function inPage(FACES) {
   /* Where everything on the card is, for one card against another. */
   W.places = () => [...$('iv').querySelectorAll('.iv-face, .iv-who, .iv-who *, h2, .btn, .cr-chip, .eyebrow')].map(e => { const r = box(e); return [r.left, r.top, r.width, r.height].map(v => Math.round(v*10)/10).join(','); }).join(' ');
   /* The lines each of these runs to. */
-  W.lines = sel => [...$('iv').querySelectorAll(sel)].map(e => { const r = document.createRange(); r.selectNodeContents(e); return new Set([...r.getClientRects()].map(q => Math.round(q.top))).size; });
+  W.lines = sel => [...$('iv').querySelectorAll(sel)].map(e => { const r = document.createRange(); r.selectNodeContents(e); const t = [...r.getClientRects()].map(q => q.top).sort((a, b) => a - b); return t.filter((v, i) => !i || v - t[i - 1] > 4).length; });
+  /* Section 8. A job with the longest names there can be, two results in: a player's, the widest twelve letters there are, and a club's of twenty-four. What is wrong already. */
+  const NAME = 'Moengangongo', CLUB = 'Ashgrove Downs Wanderers', HOLDS = C.W.holds.slice(); let J = null;
+  W.longest = kind => { const nat = kind === 'nation'; W.job(nat ? 4 : 5, 0, nat, nat ? null : CLUB); W.play(); I.shut(); I.pass(); W.press('#hr-go'); W.play(); I.shut(); I.pass(); J = nat ? H.get() : C.job; for (const m of J.pool) m.s = NAME; H.resultShow(); I.shut(); return nat || $('hr-score').textContent.includes(CLUB) ? [] : ['the club’s name is not on the result']; };
+  /* The result under it, whole: nothing scrolls, Next in view, both sides' names and the line that came back (said) uncut. */
+  const under = (at, said) => { const S = $('s-coach-result'), out = [], cut = e => { const r = document.createRange(); r.selectNodeContents(e); const q = box(r), p = box(e); return q.right > p.right + 0.5 || q.left < p.left - 0.5 || parseFloat(getComputedStyle(e).fontSize) < 11; }, names = [...S.querySelectorAll('.hr-fix .fx-team > span:last-child')], line = S.querySelector('.hr-said span');
+    if (S.scrollHeight > S.clientHeight + 1 || box($('hr-go')).bottom > innerHeight) out.push(at + ': the result runs over'); if (names.length !== 2 || names.some(cut)) out.push(at + ': a side’s name is cut on the result'); if (said && (!line || line.textContent !== said || cut(line))) out.push(`${at}: “${said}” is ${line ? 'cut' : 'not there'}`); return out; };
+  /* One question in both its wordings and answered every way, No Comment too: { n, heads, backs, small how far a question went down to stay on two lines, out what is wrong }. The second
+     wording is asked in a ground with no room and with everybody unhappy, and the first about a player who takes things well: the longest chips there are. */
+  W.whole = async id => {
+    const d = I.ASKS.find(x => x.id === id), nat = !!d.nat, out = [], c = $('iv'), r = { n:0, heads:0, backs:0, small:1, out }, drawn = () => new Promise(r => setTimeout(r, 0));
+    for (const w of [0, 1]) { if (!nat) C.W.holds.splice(0, HOLDS.length, ...(w ? HOLDS.map(() => 60) : HOLDS)); for (const m of J.pool) { m.md = w ? -9 : 0; m.form = 0; }
+      for (const i of [0, 1, 2, 3]) { const at = `${id}, wording ${w + 1}`; I.shut(); J.iv = { n:1, due:999, log:[] }; I.ask(id); J.iv.log[0][1] = w; { const m = !nat && J.iv.now.who != null && J.pool.find(m => C.charOf(J, m).id === (w ? 'amb' : 'pro')); if (m) J.iv.now.who = m.id; } if (!I.open() || I.up().q.id !== id) { out.push(at + ': it would not come up'); break; }
+        if (!i) { await drawn(); r.n++; const q = c.querySelector('.iv-q'), two = +q.style.getPropertyValue('--iv-two') || 1, l = [...W.lines('.iv-q'), ...W.lines('.iv-say')]; r.small = Math.min(r.small, two); out.push(...W.look().map(x => `${at}: ${x}`)); if (Math.max(...l) > 2) out.push(`${at}: on ${l} lines`);
+          if (+c.style.getPropertyValue('--iv-k') !== 1 || c.classList.contains('close') || (two < 1 && !q.textContent.includes(NAME))) out.push(at + ': made smaller to fit'); if (/[{}]|undefined|null/.test(c.textContent)) out.push(`${at}: ${c.textContent}`); }
+        if (i === 3) { W.press('#iv-no'); if (I.up() || I.now()) out.push(at + ': No Comment, and still there'); out.push(...under(at)); continue; }
+        W.press(`[data-iv="${i}"]`); if (!I.up() || I.up().step !== 'said') { out.push(`${at}, answer ${i + 1}: no headline`); continue; } if (w) continue;
+        await drawn(); r.heads++; const as = `${id}, answer ${i + 1}`, h = W.lines('.iv-head')[0]; out.push(...W.look().map(x => `${as}: ${x}`)); if (h > 2 || +c.style.getPropertyValue('--iv-k') !== 1) out.push(`${as}: its headline on ${h} lines, or smaller`);
+        const o = d.opts[i], fx = o.fx.miss || {}, L = T.lang; if (!o.back) continue; const was = H.last(), said = L.T(o.back, NAME) + ' ' + (fx.rep ? L.T('You drew: Reputation Holds.') : fx.feel ? L.T('You drew: {0} Off Form.', NAME) : L.T('You drew: Morale Down.')); r.backs++; H.setLast({ ...was, said:{ good:false, text:said } }); H.resultShow(); I.shut(); out.push(...under(as + ', come back', said)); H.setLast(was); H.resultShow(); } }
+    I.shut(); C.W.holds.splice(0, HOLDS.length, ...HOLDS); return r;
+  };
   /* Its words made longer, or others, drawn in place: the frame is what is asked about. */
   W.words = o => { const c = $('iv'), name = 'Moengangongosa', long = t => (o.long ? t.replace(/\p{L}{4,}/gu, w => (w === name ? w : w + w.slice(-Math.max(1, Math.round(w.length*0.36))))) : t), put = (e, t) => { if (e) e.textContent = long(t); };
     put(c.querySelector('.iv-q'), o.q || c.querySelector('.iv-q').textContent); for (const e of c.querySelectorAll('.iv-who b, .iv-who span')) put(e, e.textContent);
-    [...c.querySelectorAll('[data-iv]')].forEach((b, i) => { const [say, chips] = (o.a || [[`“${name} starts next week, I promise.”`, [`${name} Happier`, 'Must Start Next Game']], ['“Nobody walks into this team for free.”', ['Reputation Up', `${name} Less Happy`]], ['“Come next week and we will put it right.”', ['Bigger Next Crowd', 'Lose Next: Reputation Down']]])[i]; put(b.querySelector('.iv-say'), say); const box = b.querySelector('.cr-chips'); box.replaceChildren(...chips.map((t, k) => { const e = document.createElement('span'); e.className = 'cr-chip'; e.style.setProperty('--k', k ? '#ff8466' : '#c4e65a'); e.textContent = long(t); return e; })); });
+    [...c.querySelectorAll('[data-iv]')].forEach((b, i) => { const [say, chips] = (o.a || [[`“${name} starts next week, I promise.”`, [`${name} Happier`, 'Must Start Next Game']], ['“Nobody walks into this team for free.”', ['Reputation Up', `${name} Less Happy`]], ['“Come next week and we will put it right.”', ['Bigger Next Crowd', 'No Win Next: Reputation Down']]])[i]; put(b.querySelector('.iv-say'), say); const box = b.querySelector('.cr-chips'); box.replaceChildren(...chips.map((t, k) => { const e = document.createElement('span'); e.className = 'cr-chip'; e.style.setProperty('--k', k ? '#ff8466' : '#c4e65a'); e.textContent = long(t); return e; })); });
     dispatchEvent(new Event('resize')); };
 }
 const PHONES = [[844, 390, true], [844, 340, true], [667, 375], [667, 320], [568, 320]].filter(([w, h]) => !process.env.SIZES || process.env.SIZES.split(',').includes(`${w}x${h}`));
@@ -124,8 +146,8 @@ const open = async ([w, h, inset], o = {}) => {
   return P;
 };
 
-/* The questions there are to look at, a club's and a nation's: those that come up by themselves over seasons played a game at a time (and all there are, where T.interview has the list). */
-const ids = { club:[], nation:[] }, every = { club:[], nation:[] }, asked = { club:[], nation:[] };   // asked: [seed, games before it], each result that had one
+/* The questions there are to look at, a club's and a nation's: those that come up by themselves over seasons played a game at a time (ids), and all there are (every). */
+const ids = { club:[], nation:[] }, every = { club:[], nation:[] }, asked = { club:[], nation:[] }; let bold = 0;   // asked: [seed, games before it], each result that had one; bold: how many answers have a line that comes back
 {
   const P = await open([667, 375]), r = await P.do(() => {
     const T = window.__tryline, I = T.interview, H = T.coach, W = window.iv, got = { club:new Map(), nation:new Map() }, asked = { club:[], nation:[] }, bad = [], shape = []; let games = 0, up = 0;
@@ -134,9 +156,9 @@ const ids = { club:[], nation:[] }, every = { club:[], nation:[] }, asked = { cl
         if (!!q !== !!u || (q && q.id !== u.q.id)) bad.push(`${q ? q.id : 'nothing'} due, ${u ? u.q.id : 'nothing'} up`);
         if (q) { up++; got[nation ? 'nation' : 'club'].set(q.id, 1); asked[nation ? 'nation' : 'club'].push([seed, g]); if (!q.who || !q.note || !q.q || q.opts.length !== 3 || q.opts.some(o => !o.say || !o.chips.length || o.chips.length > 2) || !/^[a-z]+\d$/.test(q.face)) shape.push(q.id); W.press('#iv-no'); if (I.now() || I.up()) bad.push(q.id + ' asked twice'); }
         W.press('#hr-go'); } }
-    const all = nat => (I.ASKS || []).filter(d => !d.nat === !nat).map(d => d.id);
-    return { club:[...got.club.keys()], nation:[...got.nation.keys()], asked, games, up, bad, shape, all:{ club:all(false), nation:all(true) } }; });
-  for (const k of ['club', 'nation']) { asked[k].push(...r.asked[k]); ids[k].push(...r[k]); every[k].push(...(r.all[k].length ? r.all[k] : r[k])); }
+    const all = nat => I.ASKS.filter(d => !d.nat === !nat).map(d => d.id);
+    return { club:[...got.club.keys()], nation:[...got.nation.keys()], asked, games, up, bad, shape, all:{ club:all(false), nation:all(true) }, bold:I.ASKS.flatMap(d => d.opts).filter(o => o.back).length }; });
+  for (const k of ['club', 'nation']) { asked[k].push(...r.asked[k]); ids[k].push(...r[k]); every[k].push(...r.all[k]); } bold = r.bold;
   ok(!r.bad.length && r.up > 0 && ids.club.length && ids.nation.length, `${r.games} results a game at a time: the pop-up is up after every one with a question due (${r.up}; ${ids.club.length} different at a club, ${ids.nation.length} with a nation), and after no other${list(r.bad)}`);
   ok(!r.shape.length, `each says who is asking, and has three answers with one or two things each${list(r.shape)}`);
   ok(!P.errors.length, 'no page errors on the way' + list(P.errors)); await P.ctx.close();
@@ -154,6 +176,7 @@ const phone = async (size, n) => {
     if (!s.inert || await P.do(([x, y]) => !!document.elementFromPoint(x, y).closest('#s-coach-result'), next)) bad.push('the result under it can be pressed');
     await page.waitForFunction(() => { const p = document.querySelector('#iv img'); return p && p.complete; }, null, { timeout:8000 }).catch(() => {});
     const q = await P.do(() => { const q = window.__tryline.interview.up().q; return { id:q.id, face:q.face, said:document.getElementById('iv').innerText, words:[q.who, q.note, q.q, ...q.opts.flatMap(o => [o.say, ...o.chips.map(c => c[1])])] }; }), said = q.said.replace(/\s+/g, ' ').toLowerCase();
+    { const live = await P.do(() => document.getElementById('iv-live').textContent); if (!live.includes(q.words[0]) || !live.includes(q.words[2])) bad.push(`${q.id}: a screen reader is told “${live}”`); }
     bad.push(...(await P.do(() => window.iv.look())).map(x => `${q.id}: ${x}`)); for (const w of q.words) if (!said.includes(w.replace(/\s+/g, ' ').toLowerCase())) bad.push(`${q.id}: “${w}” is not on it`);
     const pic = await P.do(() => window.iv.photo()); bad.push(...pic.bad); if (pic.got !== q.face + '.jpg') bad.push(`${q.face}'s photo is not there (${pic.got || 'nothing'})`);
     await P.shot(`${k + 1}-ask`);
@@ -161,7 +184,7 @@ const phone = async (size, n) => {
     else {
       const p = await P.tap(`[data-iv="${k}"]`); s = await P.until(s => s.step === 'said'); if (s.step !== 'said') { bad.push(`answer ${k + 1} pressed: ${s.step}`); break; }
       await P.again(p, GAPS[k]); s = await P.now(); if (s.step !== 'said') held.push(`answer ${k + 1} tapped twice, ${GAPS[k]}ms after the headline: ${s.step}`);
-      const r = await P.do(() => { const v = window.__tryline.interview.up().said, t = document.getElementById('iv').innerText.replace(/\s+/g, ' ').toLowerCase(); return [v.over, v.head, v.line, ...v.chips.map(c => c[1])].filter(w => !w || !t.includes(w.toLowerCase())); });
+      const r = await P.do(() => { const v = window.__tryline.interview.up().said, t = document.getElementById('iv').innerText.replace(/\s+/g, ' ').toLowerCase(); const all = [v.over, v.head, v.line, ...v.chips.map(c => c[1])], live = document.getElementById('iv-live').textContent; return [...all.filter(w => !w || !t.includes(w.toLowerCase())), ...all.filter(w => !live.includes(w)).map(w => w + ', to a screen reader,')]; });
       bad.push(...r.map(w => `${q.id}, answer ${k + 1}: “${w}” is not on it`), ...(await P.do(() => window.iv.look())).map(x => `${q.id}, answer ${k + 1}: ${x}`)); await P.shot(`${k + 1}-said`);
       const c = await P.tap('#iv-go'); await P.until(s => s.step === 'shut'); await P.again(c, GAPS[k]); s = await P.now(); if (s.step !== 'shut' || s.on !== 's-coach-result') held.push(`Continue tapped twice, ${GAPS[k]}ms after the result: ${s.on}, ${s.step}`);
     }
@@ -239,11 +262,12 @@ const phone = async (size, n) => {
     await P.shot('auto'); await P.do(() => { document.getElementById('hx-stop').click(); window.__tryline.seasonRun.HX.hand = false; });
     ok(!told.length, at + 'what an earlier answer brought, a line on the result and in Automatic, whole, read out and a moment longer, with nothing pushed off' + list(told)); }
 
-  // the page loaded again with it up: the same question on the same result, where the rules keep it, or the hub; never a page that is stuck
-  { const out = []; await P.do(() => { window.iv.job(41, 1); }); await P.tap('#cb-play'); await P.until(s => s.on === 's-coach-sheet'); await P.tap('#hz-kick'); let s = await P.until(s => s.on === 's-coach-result'); if (s.step === 'shut') await P.do(i => window.iv.ask(i), ids.club[n % ids.club.length]);
-    const was = await P.do(() => window.__tryline.interview.up().q.q); await P.load(); await P.tap('#b-manage'); await P.until(s => s.on === 's-manage'); await P.tap('#mg-club'); s = await P.until(s => s.on === 's-club' || s.on === 's-coach-result');
-    if (s.on === 's-coach-result') { if (s.step === 'ask') { const q = await P.do(() => window.__tryline.interview.up().q.q); if (q !== was) out.push(`another question: ${q}`); out.push(...await P.do(() => window.iv.look())); await P.tap('[data-iv="0"]'); await P.until(s => s.step === 'said'); await P.tap('#iv-go'); await P.until(s => s.step === 'shut'); } await P.tap('#hr-go'); s = await P.until(s => s.on === 's-club'); }
-    if (s.on !== 's-club' || s.step !== 'shut' || s.inert) out.push(JSON.stringify(s)); ok(!out.length, at + 'the page loaded again with it up: ' + (s.on === 's-club' ? 'on to the club' : s.on) + list(out)); }
+  // the page loaded again with it up: the same question, in the same words, on the same result; answered there, and on to the club
+  { const out = []; await P.do(([seed, g]) => window.iv.upTo(seed, false, g), asked.club[n % asked.club.length]); await P.tap('#cb-play'); await P.until(s => s.on === 's-coach-sheet'); await P.tap('#hz-sim'); await P.tap('#hz-kick'); let s = await P.until(s => s.on === 's-coach-result');
+    const card = () => P.do(() => { const q = window.__tryline.interview.up(); return JSON.stringify([q && q.q, document.getElementById('hr-title').textContent, document.getElementById('hr-score').textContent, document.getElementById('hr-news').textContent]); }), was = s.step === 'ask' ? await card() : 'nothing'; if (was === 'nothing') out.push('no question came up by itself');
+    await P.load(); await P.tap('#b-manage'); await P.until(s => s.on === 's-manage'); await P.tap('#mg-club'); s = await P.until(s => s.on === 's-club' || s.on === 's-coach-result');
+    if (s.on !== 's-coach-result' || s.step !== 'ask') out.push(`${s.step} on ${s.on}`); else { const is = await card(); if (is !== was) out.push(`${is} for ${was}`); out.push(...await P.do(() => window.iv.look())); await P.tap('[data-iv="0"]'); await P.until(s => s.step === 'said'); await P.tap('#iv-go'); await P.until(s => s.step === 'shut'); await P.tap('#hr-go'); s = await P.until(s => s.on === 's-club'); if (s.on !== 's-club' || s.step !== 'shut' || s.inert || s.asks) out.push(JSON.stringify(s)); }
+    ok(!out.length, at + 'the page loaded again with it up: the same question on the same result, answered there, and on to the club' + list(out)); }
   ok(!P.errors.length, at + 'no page errors' + list(P.errors)); await P.ctx.close();
 };
 /* Two phones at a time: a second tap is timed by the page's own clock, and four machines' worth of pages would still leave each one slow. */
@@ -264,7 +288,13 @@ for (const size of PHONES.filter(([w]) => w === 844 || w === 568).slice(-2)) {
   ok(!out.length && whole.pic && !whole.bad.length, at + 'a photo that never comes leaves its place dark and nothing else changed, one that comes late moves nothing, and nothing on it moves by itself' + list(out)); ok(!P.errors.length, at + 'and no page errors' + list(P.errors)); await P.ctx.close();
 }
 
-// 8. every question there is, each answer of it, on the smallest phone and the shortest iPhone; and the frame in five languages at 568x320 (the questions are in English for now, the frame's words where they have a line)
+// 8. every question there is, in both its wordings, each answer of it and what comes back of it later, with the longest names there can be: on the smallest phone, and on an iPhone
+for (const size of PHONES.filter(([w, h]) => w === 568 || (w === 844 && h === 390))) {
+  const P = await open(size), all = { n:0, heads:0, backs:0, small:1, out:[] }, N = every.club.length + every.nation.length;
+  for (const kind of ['club', 'nation']) { all.out.push(...await P.do(k => window.iv.longest(k), kind)); for (const id of every[kind]) { const r = await P.do(id => window.iv.whole(id), id); for (const k of ['n', 'heads', 'backs']) all[k] += r[k]; all.small = Math.min(all.small, r.small); all.out.push(...r.out); } }
+  ok(!all.out.length && all.n === 2*N && all.heads === 3*N && all.backs === bold && bold > 30, P.at + `every question there is in both its wordings, ${all.n}, each of its ${all.heads} headlines and the ${all.backs} lines that come back, whole, with a player's name of 12 letters and a club's of 24: two lines at most, and only a question with a long name in it smaller for it, to ${Math.round(100*all.small)} in 100${list(all.out)}`); ok(!P.errors.length, P.at + 'and no page errors' + list(P.errors)); await P.ctx.close();
+}
+// and with names longer than any can be, on the smallest phone and the shortest iPhone; then the frame in five languages at 568x320 (the questions are in English for now, the frame's words where they have a line)
 for (const size of PHONES.filter(([w, h]) => w === 568 || (w === 844 && h === 340))) {
   const P = await open(size), r = await P.do(async lists => { const T = window.__tryline, I = T.interview, W = window.iv, out = []; let n = 0, small = 0; const drawn = () => new Promise(r => setTimeout(r, 0));
     for (const [kind, list] of Object.entries(lists)) { W.job(kind === 'nation' ? 4 : 5, 0, kind === 'nation'); W.play(); W.play(); for (const m of (kind === 'nation' ? T.coach.get() : T.club.job).pool) m.s = 'Moengangongosa';   // the longest name there is

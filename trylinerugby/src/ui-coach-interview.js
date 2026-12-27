@@ -57,7 +57,7 @@ function ivDraw() {
 /* The step read out: a screen reader says what changes in a place that is already on the screen, so a frame after it comes up. */
 function ivSay() {
   const W = ivUp, step = W.step, e = $('iv-live'); e.textContent = '';
-  requestAnimationFrame(() => { if (ivUp === W && W.step === step) e.textContent = (step === 'ask' ? [W.q.who, W.q.q] : [W.said.over, W.said.head, W.said.line]).join('. '); });
+  requestAnimationFrame(() => { if (ivUp === W && W.step === step) e.textContent = (step === 'ask' ? [W.q.who, W.q.q] : [W.said.over, W.said.head, W.said.line, ...W.said.chips.map(c => c[1])]).join('. '); });
 }
 /* A press not meant for it: see the head of this file. The keyboard's Enter is a browser's own click (isTrusted) with no finger in it; a tool's click() is neither, and is never held. */
 function ivEarly(e) {

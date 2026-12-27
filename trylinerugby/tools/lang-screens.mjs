@@ -771,7 +771,7 @@ function pageScenes(T, H) {
     'head-coach-interview': async () => {
       const HC = T.coach, CL = T.club, I = T.interview, RUN = T.seasonRun; CL.Q.n = CL.Q.kids = 0;
       const seen = async () => { for (let i = 0; i < 500 && !(all('#iv img')[0] || { complete:true }).complete; i++) await window.__turn.real(10); };   // its photo, which loads in its own time
-      const result = () => { HC.sheetOpen(); HC.simGo(); bare(); }, list = nation => (I.ASKS ? I.ASKS.filter(d => !d.nat === !nation).map(d => d.id) : [I.now().id]);
+      const result = () => { HC.sheetOpen(); HC.simGo(); bare(); }, list = nation => I.ASKS.filter(d => !d.nat === !nation).map(d => d.id);
       const show = async (name, id, i) => { I.ask(id); I.open(); await seen(); await cap(name, ['m-interview', 'iv-no']); click(all('#iv [data-iv]')[i]); await cap(name + '-said', ['m-interview', 'iv-go']); click('iv-go'); };
       CL.job = null; HC.set(null); const j = CL.start({ union:'ENG', county:'SUR', seed:5, id:CL.offersAt(CL.floorFor({ union:'ENG', county:'SUR' }), 5)[0] }); CL.mode = true; for (let g = 0; g < 3; g++) result();
       await show('club', list(false)[0], 2);
@@ -779,10 +779,10 @@ function pageScenes(T, H) {
       const top = { q:[0], say:[0], head:[0] }, than = (k, n, ...v) => { if (n > top[k][0]) top[k] = [n, ...v]; };
       for (const id of list(false)) for (let i = 0; i < 3; i++) { I.ask(id); const q = I.now(), o = q.opts[i]; than('q', q.q.length, id, i); than('say', o.say.length + Math.max(...o.chips.map(c => c[1].length)), id, i); const s = I.pick(i); than('head', s.head.length + s.line.length, id, i); }
       for (const [k, [, id, i]] of Object.entries(top)) await show('longest-' + k, id, i);
-      // come back: an answer that waits on the next game, and that game; the stand-in rules have none, so its line is put there
-      let told = null; const made = { good:true, text:'You said you were going up. You won: Reputation Up.' }, back = () => { for (const id of list(false)) for (let i = 0; i < 3; i++) { if (j.stage !== 'tests') return null; result(); I.ask(id); I.pick(i); result(); if (HC.last().said) return [id, i]; if (list(false).length < 2) return null; } return null; };
-      result(); told = back(); if (!HC.last().said) HC.last().said = made; HC.resultShow(); bare(); await cap('came-back', 's-coach-result');
-      if (told) { result(); I.ask(told[0]); I.pick(told[1]); } RUN.HX.hand = true; CL.hubOpen(); CL.skipGo('auto'); if (!RUN.state().v.told) { RUN.state().v.told = made.text; RUN.draw(); RUN.fit(); } await cap('automatic-came-back', 's-coach-run'); click('hx-stop'); RUN.HX.hand = false;
+      // come back: an answer that waits on the next game, and that game, on its result and in Automatic
+      const bold = () => { const d = I.ASKS.find(d => !d.nat && d.opts.some(o => o.back)); I.ask(d.id); I.pick(d.opts.findIndex(o => o.back)); };
+      result(); bold(); result(); if (!HC.last().said) throw Error('an answer did not come back on its result'); HC.resultShow(); bare(); await cap('came-back', 's-coach-result');
+      bold(); RUN.HX.hand = true; CL.hubOpen(); CL.skipGo('auto'); if (!RUN.state().v.told) throw Error('an answer did not come back in Automatic'); await cap('automatic-came-back', 's-coach-run'); click('hx-stop'); RUN.HX.hand = false;
       CL.job = null; CL.mode = false; HC.start({ nat:'NZL', cat:'women', seed:4 }); HC.announce(); result(); await show('nation', list(true)[0], 0); HC.end();
     },
     /* Head Coach v2, Stage 6a (the owner's decisions of 21 Dec 2026): the close season with the Under-20s' season and Thinking of Retiring,
