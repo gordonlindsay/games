@@ -225,7 +225,7 @@ function m3Ball(man, yaw, m, cut, px, one, near) {
 /* From under one arm into both hands or the other arm, or from one side of him to the other, it goes over in a few hundredths of a second, and does not jump: on the lens's side of him, for behind him it would be lost. o: where it belongs, moved to where it is */
 function m3Slip(a, o) {
   const m = a.m, one = (a.one ?? true) ? 'arm' + m.left : 'hands' + !!a.side, dt = M3.now - m.slipAt; m.slipAt = M3.now;
-  if (m.one == null || dt > 0.4 || a.lot === 'cut') m.slip = [0, 0, 0]; else if (one !== m.one) m.slip = m.slip.map((v, i) => m.seat[i] - o[12 + i]); else m.slip = m.slip.map(v => v*Math.exp(-dt*M3_EASE));
+  if (m.one == null || dt > 0.4 || a.lot === 'cut') m.slip = [0, 0, 0]; else if (one !== m.one) m.slip = m.slip.map((v, i) => m.seat[i] - o[12 + i]); else { const l = hyp(...m.slip), k = l > 0 ? Math.max(Math.exp(-dt*M3_EASE), 1 - 7*dt/l) : 0; m.slip = m.slip.map(v => v*k); }   // and at 7 metres a second at most: from one arm to the other is most of a metre
   m.one = one; for (let i = 0; i < 3; i++) o[12 + i] += m.slip[i]; m.seat = [o[12], o[13], o[14]];
 }
 function m3Make(all, lot) {                                 // lot: which sheet they are for; null, one player on a canvas of his own
