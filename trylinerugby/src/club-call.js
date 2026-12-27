@@ -4,7 +4,8 @@
 
    - Union Watch (club.uw, 0 to 100): at each season's end (clubAdvance) promotion +40, the league title +20, the board's target met +10,
      beaten by 3 places or more +10 more, relegation -30, the sack back to 0 (CLUB_UW; a county cup's +10 waits for the cup). Kept in the
-     save; shown as a bar under the club's card, and on the club's own page with its rule.
+     save; shown as a bar under the club's card, and on the club's own page with its rule. An interview moves the bar a little (hcIvRep,
+     src/coach-interview.js), never past what the league holds; the seasons' own points, and with them the Call, are worked out without it.
    - The Call (club.offered): at a close season once the bar is at 100, never before the end of season 2, and never while you already
      coach a nation. Take Both Jobs starts the national job exactly as Coach a Nation does (hcNew), from the next Championship, marked
      via 'club' with the club season its year 1 falls in (base); your union's own side in the club's category, or, for a union with none,
@@ -135,7 +136,7 @@ function clubWeekSweep(most = CLUB_CALL.tests) {
     for (let g = 0; g < most && clubWeekAuto(job); g++) { clubAskSeat(job); const c = hcSim('instant', job); if (!c) break; cards.push(c); }
   } finally { clubAutoOn = false; hcHush = hush; hcLast = keep; }
   if (cards.length) {
-    if (keep && keep.kind !== 'club') { const c = cards[cards.length - 1]; keep.week = clubWeekLine(c); keep.weekOf = { opp:c.sides[1].id, home:!!c.home, us:c.us, them:c.them }; }   // weekOf: the same with no words in it, for a card kept until it is seen (hcLeftKeep)
+    if (keep && keep.kind !== 'club') { const c = cards[cards.length - 1]; keep.week = clubWeekLine(c); keep.weekOf = { opp:c.sides[1].id, home:!!c.home, us:c.us, them:c.them }; const back = cards.find(x => x.said); if (back && !keep.said) keep.said = back.said; }   // weekOf: the same with no words in it, for a card kept until it is seen (hcLeftKeep); said: what you told the press about the club, come back with its game, which has no card of its own
     if (!hush) save();
   }
   return cards;
@@ -202,7 +203,7 @@ function clubCallTake(nat) {
 function clubCallNotYet() {                            // Not Yet: the bar back to 60, the Call again at 100
   const job = clubJob;
   if (practice || !job || !job.offered) return false;
-  job.offered = false; job.uw = CLUB_UW.back;
+  hcIvUwOut(job); job.offered = false; job.uw = CLUB_UW.back;
   save();
   return true;
 }
@@ -232,4 +233,4 @@ function clubJobsFix(lost = false) {
   const base = (over && hc.stage === 'close' ? job.year - 1 : job.year) - hc.year + 1;
   if (base >= 1) hc.base = base; else clubUnlinkNation();
 }
-function clubNationGone() { if (clubJob) { clubJob.uw = 0; clubJob.offered = false; } }
+function clubNationGone() { if (clubJob) { hcIvUwOut(clubJob); clubJob.uw = 0; clubJob.offered = false; } }
