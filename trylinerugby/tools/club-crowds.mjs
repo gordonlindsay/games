@@ -10,6 +10,7 @@
 //   5. nothing bought moves it, nor a reload; Minis and Kids neither move it nor read it, Juniors do
 //   6. saves: to the byte, from before it, and damaged
 //   7. three seasons hands off at 112 clubs: crowds and tickets by how a season went against what was asked
+//   8b. the season's verdict says what the ground will hold in the league you go to, a stand still being built and all
 //   8. real people (27 Dec 2026): each country's own crowds, rising with the league; a full ground says it is full; and the money the same in every country
 // node tools/club-crowds.mjs       (VERBOSE=1 lists every check)
 process.env.SEED ??= '7';
@@ -143,6 +144,18 @@ const homeNext = j => { for (let g = 0; j.stage === 'tests' && H.ahead(j).home !
     const top = put(n - 1); C.folSet(top, 0.8); if (C.people(top, C.want(top, C.M.low)) < 0.6*usual[u][n - 1]) bad.push(`${u}: the foot of its top league draws ${C.people(top, C.want(top, C.M.low))}`); }
   for (const [u, i, v] of [['ENG', 6, 14800], ['ENG', 5, 2000], ['ENG', 4, 700], ['FRA', 3, 16100], ['FRA', 2, 6400], ['JPN', 3, 9200], ['RSA', 1, 10000]]) if (usual[u][i] !== v) bad.push(`${u} ${i}: ${usual[u][i]}, not ${v}`);
   ok(!bad.length, `real crowds: the Premiership ${usual.ENG[6]}, the Top 14 ${usual.FRA[3]}, more in every league up; how full a ground is said to be, the ticket prices and who is turned away as the seats have them${bad.length ? ': ' + bad.length + ' wrong, ' + bad.slice(0, 5).join('; ') : ''}`);
+}
+
+// 8b. the verdict's Capacity is what the ground holds once Continue is pressed: up and down, with a stand still being built and without
+{
+  const bad = []; let ups = 0, downs = 0, built = 0;
+  for (const u of ['ENG', 'FRA', 'RSA']) for (const seed of [5, 9]) for (const site of [false, true]) for (const up of [true, false]) {
+    const j = fresh(seed, u); if (!up) { all(j, true); on(j); if (C.level(j) !== 1) { bad.push(`${u} ${seed}: did not go up to come down`); continue; } }
+    const at = `${u} ${seed} ${up ? 'up' : 'down'}${site ? ', building' : ''}`; all(j, up);
+    if (site) { j.sites = [['cap', 1]]; built++; } j.board.strikes = 0; j.funds = 1e6; C.hubOpen(); const said = (document.getElementById('cv-body').innerHTML.match(/Capacity ([\d,]+)/) || [])[1], was = C.level(j), cap = j.ground.cap; C.advance(); if (j.offered) C.callNotYet(); const now2 = C.level(j);
+    if (now2 === was) continue; if (now2 > was) ups++; else downs++;
+    if (j.ground.cap !== cap + (site ? 1 : 0)) bad.push(`${at}: the step ${cap} to ${j.ground.cap}`); if (!said || +said.replace(/,/g, '') !== C.holds(j)) bad.push(`${at}: said ${said}, holds ${C.holds(j)}`); }
+  ok(!bad.length && ups >= 6 && downs >= 3 && built >= 6, `the season's verdict says what the ground will hold, a stand still being built and all (${ups} up, ${downs} down)${bad.length ? ': ' + bad.slice(0, 5).join('; ') : ''}`);
 }
 
 console.log(`Club crowds: ${passed} passed, ${failed} failed`);
