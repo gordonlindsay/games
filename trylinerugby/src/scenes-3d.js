@@ -68,7 +68,7 @@ function s3Man(p, o) {
   for (const [keys, u, w = 1, legs = w] of o.acts || []) if (w > 0) q = r3Mix(new Float32Array(R3_POSE), q, r3Keys(new Float32Array(R3_POSE), q, keys, clamp(u, 0, keys.length - 1.001)), w, legs);
   if (o.look && !(o.down > 0.4)) { const a = r3Wrap(Math.atan2(o.look[1] - o.y, o.look[0] - o.x) - o.yaw); q[11] += (-clamp(a, -1.1, 1.1)*0.7 - q[11])*(1 - carry)*r3Smooth((2.7 - Math.abs(a))/0.5); }
   if (o.grip) p3Grip(q, B, sc, o, o.grip.man, o.grip.w);
-  return r3Stand({ x:o.x, y:o.y, yaw:o.yaw, bank:(o.bank || 0)*(1 - (o.down || 0)), speed:o.v ?? 5.4, carry, down:o.down || 0, lift:o.lift || 0, solid:!!o.solid, step:{ phase, a:g.a, f:g.f, length:g.length }, q, body:B, sc, wide:look.b/B.b, track:{ i:M.players.indexOf(p), p, look, sc } });
+  return r3Stand({ x:o.x, y:o.y, yaw:o.yaw, bank:(o.bank || 0)*(1 - (o.down || 0)), speed:o.v ?? 5.4, carry, down:o.down || 0, lift:o.lift || 0, solid:!!o.solid, step:{ phase, a:g.a, f:g.f, length:g.length, back:g.back || 0 }, q, body:B, sc, wide:look.b/B.b, track:{ i:M.players.indexOf(p), p, look, sc } });
 }
 const s3Seed = (x, y, k) => r3Hash(Math.round(x*37) + k*101, Math.round(y*41) + k*17);   // from where the moment happened: the same moment is the same picture
 const s3Way = c => (c.kind === 'past' && c.act) || (c.s3.v[1] < 0.5 ? -1 : 1);   // the side a runner goes to get by
@@ -351,13 +351,22 @@ function* s3WarmSteps() {
 }
 function* s3WarmMen(shot) {                                 // whichever men it is to be, and one picture of them, which has the graphics chip finish its programs
   while (performance.now() - R3.last < 500) yield;          // never while a scene shows: nobody changes his body in the middle of one
-  p3Turn(); if (P3.on) { if (P3.making?.gl !== R3.gl) P3.making = { gl:R3.gl, steps:p3Steps(R3.gl) }; yield* P3.making.steps; P3.making = null; }
+  p3Turn(); if (P3.on && !p3Has(R3.gl, r3Fine())) { if (P3.making?.gl !== R3.gl) P3.making = { gl:R3.gl, steps:p3Steps(R3.gl) }; yield* P3.making.steps; P3.making = null; }
   const gl = R3.gl, men = [];
   for (const p of M.players) { men.push(s3Man(p, { x:p.x, y:p.y, yaw:0, v:0 })); const l = lookOf(p); s3Clips(r3Body(artBuild(l.b), l.g)); if (men.length%2 === 0) yield; }
   const S = r3Stage(shot);                                  // done already, unless something else was drawn in between
   for (const m of men) if (!m.body.pp && !S.meshes.has(m.body.key)) { r3Mesh3(gl, S, m.body.key, () => r3BodyMesh(m.body)); yield; }
   if (!P3.on) for (const { hair } of S.men) if (!S.meshes.has('hair.' + hair)) { r3Mesh3(gl, S, 'hair.' + hair, () => r3HairMesh(hair)); yield; }
-  r3PaintFrame(shot, { men, ball:[60, 1, 35], axis:[1, 0, 0], spin:0, held:1, cam:{ eye:[52, 3, 35], at:[60, 1, 35], fov:0.8 }, way:[1, 1], keep:-1, time:0, cheer:0, cue:{ lane:null, ring:{ x:V.W/2, y:V.H*0.6, rx:40, ry:12, fill:null, ink:[255, 255, 255, 1], wide:2 } } });
+  const picture = () => r3PaintFrame(shot, { men, ball:[60, 1, 35], axis:[1, 0, 0], spin:0, held:1, cam:{ eye:[52, 3, 35], at:[60, 1, 35], fov:0.8 }, way:[1, 1], keep:-1, time:0, cheer:0, cue:{ lane:null, ring:{ x:V.W/2, y:V.H*0.6, rx:40, ry:12, fill:null, ink:[255, 255, 255, 1], wide:2 } } });
+  if (!P3.on) { r3Old(gl, S, r3Fine()); yield; }
+  picture(); yield;
+  // the cheap setting's own things too, while the full one shows: a phone that goes to it in play has them all, drawn once (r3Pace)
+  if (!r3Fine()) return;
+  while (!r3SpareStep()) yield;
+  const people = P3.on ? P3.gl : null; if (R3.stage.lone || (R3.seen?.programs === S.programs && R3.seen.people === people)) return;
+  while (performance.now() - R3.last < 500) yield;
+  if (!r3Fine() || R3.gl !== gl) return;
+  R3.plain = true; try { picture(); } finally { R3.plain = false; } R3.seen = { programs:S.programs, people };
 }
 const S3_WARM = 450;                                        // milliseconds after a match comes up before it begins: past the press that started it, and a double tap's second
 function s3Warm() {

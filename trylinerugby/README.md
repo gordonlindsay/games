@@ -991,6 +991,12 @@ python3 tools/blender/contact_sheet.py sheet.png      # a tinted contact sheet o
 - **What it costs.** Judge a change by timing the old and the new by turns in one browser. That browser draws without a graphics chip, where reading a texture is dear, so it is not a phone's own number. Men and stands that are out of the picture are no longer drawn, which pays for part of it.
 - **No motion blur.** It needs the whole picture drawn again.
 
+**That finish on the new people (2026-12-27, 1.32).** The people have shaders of their own for the full setting (`p3Full`, `src/people-3d.js`): the ground's light and grade, a knit and the light on its nap, hollows of the folds darker, mud that is specks and smears, water on wet kit, light through the edge of skin, strands in the hair. The folds are the hung cloth's own. The dark on the turf is laid from their own joints (`p3Marks`, `src/look-3d.js`).
+- **The cheap setting is 1.31's people, to the pixel**, and pays nothing for the rest. `tools/people/as-1.31.js` is that drawing, frozen, for the check.
+- **A slow phone** gives up the finish first, then the size of the picture, then the new people. What the cheap setting needs is made in the quiet before play (`r3SpareStep`), so going to it in play makes nothing. If play came first, it is made a piece a frame behind the full picture.
+- **Where each picture sits on the graphics chip** is `R3_UNIT` (`src/replay-3d.js`): one place each. A new picture needs a new one.
+- **Checked** by `node tools/look-people.mjs` (default gate).
+
 **The club's ground in 3D (2026-12-24, a first version).** The big picture on Your Ground (Staff & Ground, in club mode) is a model of the ground that the camera goes slowly round. `src/ground-3d.js`.
 
 - **The same ground.** It is made from the object the flat picture is made from (`wkArt`): each step of the stands, the pitch, the training centre and the medical room, the ad boards, how full it is, and scaffolding on what is being built this summer. Flags are plain halves of the club's two colours. No crest, no country's flag, no words.

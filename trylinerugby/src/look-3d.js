@@ -136,7 +136,7 @@ void main(){vec3 n=normalize(vN),c;
  else{vec3 V=normalize(uEye-vW),b=vC;float s=1.,p=40.,g=uGloss,env=.05;
 #ifdef SHINE
   if(uGloss>.1){vec3 q=vO/vec3(.158,.102,.102);n=normalize(mat3(uModel)*(vO/vec3(.02496,.0104,.0104)));float a=atan(vO.y,vO.z);vec2 u=vec2(vO.x*8.,a*.8);
-   vec2 k=abs(fract(vec2(u.x+u.y,u.x-u.y)*3.5)-.5)-.25;n=normalize(n+mat3(uModel)*vec3(k.x,k.y*vO.z*6.,-k.y*vO.y*6.)*.55);p=34.;g=.34;env=.16+.2*uRain;s=mix(1.,lit(vW,n),uShade*.7);}
+   vec2 e=vec2(u.x+u.y,u.x-u.y)*3.5,k=(abs(fract(e)-.5)-.25)*(1.-smoothstep(.10,.45,max(fwidth(e.x),fwidth(e.y))));n=normalize(n+mat3(uModel)*vec3(k.x,k.y*vO.z*6.,-k.y*vO.y*6.)*.34);p=34.;g=.34;env=.16+.2*uRain;s=mix(1.,lit(vW,n),uShade*.7);}
   else if(vU.x>.5&&vU.x<1.5){vec2 at=vec2(vW.x<60.?10.:110.,vW.z<35.?${KICK.upL.toFixed(3)}:${KICK.upR.toFixed(3)}),out0=normalize(vW.xz-at);if(n.y<.5)n=vec3(out0.x,0.,out0.y);float a=atan(out0.y,out0.x);b*=1.-.22*smoothstep(.035,.0,abs(fract(a*.63662+.5)-.5)*.46);b=mix(b,vec3(.10,.075,.04),.40*smoothstep(.30,.0,vW.y));p=22.;g=.16;env=.14+.16*uRain;s=mix(1.,lit(vW,n),uShade*.85);}
   else if(vU.x>1.5){p=60.;g=.35;env=.10+.15*uRain;}
 #endif
@@ -153,7 +153,7 @@ void main(){
  float band=mod(floor(p.x/5.),2.)*2.-1.;
  if(uHas>.5){vec3 t=texture(uTurf,clamp(p/vec2(120.,70.),.001,.999)).rgb;c=on?t:mix(t,c,.55)*.86;}else c*=1.+.12*band;
  c*=1.+band*.13*dot(normalize(V.xz+1e-4),vec2(1.,0.))*(1.-uRain*.5);
- float k=1.-smoothstep(.007,.040,px);vec4 big=texture(uNoise,p*.13),mid=texture(uNoise,p*.83+.3),tip=vec4(.5);if(k>0.)tip=textureLod(uNoise,p*vec2(3.1,3.7),log2(max(1.,sqrt(f.x*f.y)*430.)));
+ float k=1.-smoothstep(.004,.026,px);vec4 big=texture(uNoise,p*.13),mid=texture(uNoise,p*.83+.3),tip=vec4(.5);if(k>0.)tip=textureLod(uNoise,mat2(2.62,-1.66,1.98,3.12)*p,log2(max(1.,sqrt(f.x*f.y)*430.)));
  float bare=smoothstep(.72,1.25,c.r/max(c.g,1e-3));
  float calm=1.-.80*smoothstep(.012,.07,px);c*=1.+(big.r-.5)*.26+(mid.r-.5)*.24*calm;c=mix(c,c*vec3(1.24,1.05,.74),smoothstep(.55,.85,big.a)*.42*(1.-bare));
  float blade=tip.b;c*=mix(1.,(.30+1.10*blade)*(.72+.56*tip.r),k*(1.-bare*.6));c+=k*(1.-bare)*vec3(.026,.045,.006)*smoothstep(.60,.92,blade);
@@ -200,16 +200,16 @@ void main(){float h=fract(sin(dot(iAt,vec2(12.99,78.23)))*4375.5);vec2 q=aP.xy;i
   mark:[R3_HEAD_GLSL + 'layout(location=0) in vec2 aP;layout(location=1) in vec4 iAt;layout(location=2) in vec3 iWay;uniform mat4 uView;out vec3 vP;void main(){vP=vec3(aP,iWay.z);vec2 q=aP*iAt.zw;gl_Position=uView*vec4(iAt.x+q.x*iWay.x-q.y*iWay.y,.014,iAt.y+q.x*iWay.y+q.y*iWay.x,1.);}',
   R3_HEAD_GLSL + 'in vec3 vP;out vec4 o;void main(){float d=length(vP.xy);o=vec4(0.,.012,.008,vP.z*pow(max(0.,1.-d),1.4));}'],
   bit:[R3_HEAD_GLSL + 'layout(location=0) in vec2 aP;layout(location=1) in vec4 iAt;layout(location=2) in vec4 iCol;layout(location=3) in vec4 iGo;uniform mat4 uView;uniform vec3 uR,uU;out vec3 vP;out vec4 vC;void main(){vP=vec3(aP,step(iGo.w,.5));vC=iCol;vec2 g=vec2(dot(iGo.xyz,uR),dot(iGo.xyz,uU));float l=length(g);vec2 a=l>1e-3?g/l:vec2(0.,1.),q=a*aP.y*(1.+iGo.w*l)+vec2(a.y,-a.x)*aP.x;gl_Position=uView*vec4(iAt.xyz+(uR*q.x+uU*q.y)*iAt.w,1.);}',
-  R3_HEAD_GLSL + 'in vec3 vP;in vec4 vC;out vec4 o;void main(){float a=atan(vP.y,vP.x),d=length(vP.xy)*(1.+vP.z*(.20*sin(a*3.+vC.r*90.)+.10*sin(a*5.+vC.g*70.)));float k=smoothstep(1.,.62,d)*vC.a;if(k<.01)discard;o=vec4(vC.rgb*(.72+.5*(vP.y*.5+.5)),k);}'],
+  R3_HEAD_GLSL + 'in vec3 vP;in vec4 vC;out vec4 o;void main(){float a=atan(vP.y,vP.x),d=length(vP.xy)*(1.+vP.z*(.15*sin(a*2.+vC.r*90.)+.07*sin(a*3.+vC.g*70.)+.04*sin(a*7.+vC.b*50.)));float k=smoothstep(1.,.62,d)*vC.a;if(k<.01)discard;o=vec4(vC.rgb*(.72+.5*(vP.y*.5+.5)),k);}'],
   beam:[R3_HEAD_GLSL + 'layout(location=0) in vec2 aP;uniform mat4 uView;uniform vec3 uFrom,uTo,uEye;uniform vec2 uWide;out vec3 vP;out vec3 vW;void main(){float t=aP.y*.5+.5;vec3 c=mix(uFrom,uTo,t),s=normalize(cross(uTo-uFrom,c-uEye));vP=vec3(aP.x,t,0.);vW=c+s*aP.x*mix(uWide.x,uWide.y,t);gl_Position=uView*vec4(vW,1.);}',
   R3_HEAD_GLSL + 'in vec3 vP;in vec3 vW;out vec4 o;uniform sampler2D uNoise;uniform float uPower,uTime;void main(){float e=max(0.,1.-vP.x*vP.x),n=texture(uNoise,vec2(vW.x+vW.z,vW.y*1.6)*.021+vec2(uTime*.006,-uTime*.003)).r;o=vec4(vec3(.74,.87,1.)*e*e*(1.-vP.y)*(.25+1.3*n)*uPower,1.);}'],
 };
 const r3Switches = () => ['cloth', 'shine', 'skin', 'wet'].filter(k => LOOK3D[k]).map(k => '#define ' + k.toUpperCase() + '\n').join('');
-const r3FullProgram = (gl, k) => r3Program(gl, R3_FULL_SHADERS[k].map(src => src.replace('#version 300 es\n', '#version 300 es\n' + r3Switches())));
+const r3FullProgram = (gl, k, from = R3_FULL_SHADERS) => r3Program(gl, from[k].map(src => src.replace('#version 300 es\n', '#version 300 es\n' + r3Switches())));
 
 /* ---------- what the full setting adds to the stage ---------- */
 const R3_NEAR = { tufts:120, reach:5.6, near:2.8, most:64 };           // blades: tufts to a metre, how near all of them are drawn (further off two in five, each wider), how far from the lens they stand, and the most metres of them
-const R3_MOST = { marks:160, bits:260 };
+const R3_MOST = { marks:260, bits:260 };
 function r3Many(gl, corners, sizes, most) {                 // a small shape drawn many times: its corners, then what each one has of its own
   const b = r3Buffer(gl, corners, sizes.corner), stride = sizes.each.reduce((a, v) => a + v, 0);
   b.each = gl.createBuffer(); b.stride = stride; b.data = new Float32Array(most*stride); gl.bindVertexArray(b.vao); gl.bindBuffer(gl.ARRAY_BUFFER, b.each); gl.bufferData(gl.ARRAY_BUFFER, b.data.byteLength, gl.DYNAMIC_DRAW);
@@ -224,7 +224,7 @@ function r3BladeMesh() {                                    // a metre of grass:
 function* r3FineSteps(gl, had) {                            // its shaders and textures, a piece at a time
   if (had) return had;
   const F = { P:{} };
-  for (const k of R3_FULL) { F.P[k] = r3FullProgram(gl, k); yield; }
+  for (const k of R3_FULL) if (k !== 'man' || !p3Coming()) { F.P[k] = r3FullProgram(gl, k); yield; }   // the men of before only if it is to be them (r3Old, src/replay-3d.js)
   const D = yield* r3DetailSteps(); yield;
   F.noise = r3DetailTexture(gl, D.noise); F.bump = r3DetailTexture(gl, D.bump); yield;
   const square = new Float32Array([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1]);
@@ -235,11 +235,27 @@ function* r3FineSteps(gl, had) {                            // its shaders and t
 
 /* ---------- where things touch the ground ---------- */
 const r3Joint = (m, bone, p) => { const b = m.bones, o = R3_B[bone]*12; return r3Point(m.model, [0, 1, 2].map(i => b[o+4*i]*p[0] + b[o+4*i+1]*p[1] + b[o+4*i+2]*p[2] + b[o+4*i+3])); };
+/* The new people (src/people-3d.js): under each boot, heel and toe on their own, and under whatever else of a man is near the turf, from joint to joint,
+   whatever he is doing. Joints as he is stood (r3Stood), so no bone is worked out again */
+const R3_LIMBS = [['pelvis', 'neck', 0.13, 0.26, 0.78], ['neck', 'head', 0.10, 0.17, 0.62], ...['R', 'L'].flatMap(s => [['thigh' + s, 'calf' + s, 0.075, 0.145, 0.55], ['calf' + s, 'foot' + s, 0.055, 0.115, 0.60], ['arm' + s, 'fore' + s, 0.045, 0.105, 0.50], ['fore' + s, 'hand' + s, 0.035, 0.095, 0.55]])];   // from, to, how far his skin is from the bone, how wide the shadow, how dark
+function p3Marks(put, m, J, near) {
+  const at = (b, v) => r3Point(m.model, v ? p3Add(J.at[b], p3Way(J.R[b], v)) : J.at[b]), sole = m.body.ankle;
+  const lay = (p, q, r, wide, dark, reach) => {              // the end that is down is where the shadow is; a limb along the turf has one as long as it is
+    const a = 1 - r3Smooth((p[1] - r)/reach), b = 1 - r3Smooth((q[1] - r)/reach), most = Math.max(a, b); if (most < 0.02) return;
+    const t = b/(a + b), dx = q[0] - p[0], dy = q[2] - p[2]; put(p[0] + dx*t, p[2] + dy*t, hyp(dx, dy)*0.62*Math.min(a, b)/most + wide, wide, Math.atan2(dy, dx), dark*most*near);
+  };
+  for (const s of ['R', 'L']) lay(at('foot' + s, [0, -0.035, 0.012 - sole]), at('toe' + s, [0, 0.045, 0]), 0.012, 0.115, 0.92, 0.11);
+  for (const [a, b, r, wide, dark] of R3_LIMBS) lay(at(a), at(b), r, wide, dark, 0.22);
+}
 function r3Marks(out, men, scene, eye) {                    // each: x, y, its half length and half width, which way it lies, how dark. Answers how many
   let n = 0; const put = (x, y, a, b, yaw, k) => { if (n < R3_MOST.marks && k > 0.01) { out.set([x, y, a, b, Math.cos(yaw), Math.sin(yaw), k], 7*n); n++; } };
   for (const m of men) {
     const near = m.near ?? 1, close = LOOK3D.contact && hyp(m.x - eye[0], m.y - eye[2]) < 17;
     if (!close) { put(m.x, m.y, 0.62 + 0.55*m.down, 0.52, m.yaw, 0.44*near); continue; }
+    const J = m.body.pp && r3Stood.get(m);
+    if (J) {                                                // the sky he keeps off the turf, under his trunk whichever way that lies
+      const p = r3Point(m.model, J.at.pelvis), q = r3Point(m.model, J.at.neck), dx = q[0] - p[0], dy = q[2] - p[2], flat = hyp(dx, dy)/(0.57*m.sc); put(p[0] + dx*0.4, p[2] + dy*0.4, 0.58 + 0.34*Math.min(1, flat), 0.50, flat > 0.1 ? Math.atan2(dy, dx) : m.yaw, 0.42*near); p3Marks(put, m, J, near); continue;
+    }
     put(m.x, m.y, 0.60 + 0.30*m.down, 0.50, m.yaw, 0.32*near);
     const touch = (bone, p, a, b, k) => { const q = r3Joint(m, bone, p), low = 1 - r3Smooth((q[1] - 0.04)/0.30); put(q[0], q[2], a, b, m.yaw, k*low*near); };
     for (const s of [-1, 1]) { const S = s < 0 ? 'L' : 'R', x = s*m.body.hx; touch('foot' + S, [x, 0.05, 0.04], 0.21, 0.115, 0.80); if (m.down > 0.1) { touch('shin' + S, [x, 0, m.body.knee - 0.05], 0.24, 0.17, 0.62); touch('fore' + S, [s*m.body.sx, 0, 0.95], 0.20, 0.14, 0.55); } }
@@ -261,15 +277,15 @@ function r3Bits(out, men, scene, weather, sky, eye) {       // each: x, height, 
     for (let i = 0; i < count; i++) {
       const R = k => r3Hash(i*13 + k*71 + 5, Math.round(key*7) + k*29), drop = i%(wet ? 5 : 9) > (wet ? 1 : 7), a = R(1)*6.283, out0 = spread*(0.25 + 0.75*R(2)), up = power*(0.45 + 0.75*R(3)), vx = dx*(0.35 + 0.5*R(4)) + Math.cos(a)*out0, vy = dy*(0.35 + 0.5*R(4)) + Math.sin(a)*out0, x0 = x + Math.cos(a)*wide*(0.4 + 0.6*R(8)), y0 = y + Math.sin(a)*wide*(0.4 + 0.6*R(8)), h = 0.03 + up*age - 4.9*age*age, vh = up - 9.8*age;
       const fade = 1 - r3Smooth((age/life - 0.65)/0.35);
-      if (drop) put(x0 + vx*age, y0 + vy*age, h, 0.005 + 0.006*R(5)*R(6), water, 0.70*fade, vx, vy, vh, 0.75);
-      else put(x0 + vx*age, y0 + vy*age, h, 0.010 + 0.026*R(5)*R(6), R(7) < (wet ? 0.30 : 0.55) ? green : dark, 0.96*fade, vx, vy, vh, 0.10);
+      if (drop) put(x0 + vx*age, y0 + vy*age, h, 0.003 + 0.005*R(5)*R(6), water, 0.55*fade, vx, vy, vh, 0.75);
+      else put(x0 + vx*age, y0 + vy*age, h, 0.006 + 0.017*R(5)*R(6), R(7) < (wet ? 0.30 : 0.55) ? green : dark, 0.96*fade, vx, vy, vh, 0.10);
     }
   };
   for (const m of men) {
     const g = m.step; if (!g || m.speed < 3 || m.down > 0.3 || (m.near ?? 1) < 0.5 || hyp(m.x - eye[0], m.y - eye[2]) > 13) continue;
     const turn = m.speed/(m.sc*g.length), c = Math.cos(m.yaw), s = Math.sin(m.yaw);
     for (const x of [1, -1]) {
-      const at = g.phase + (x > 0 ? 0 : 0.5) - g.f, foot = Math.floor(at), age = (at - foot)/turn, back = m.speed*age + g.a*0.9, side = x*0.10;
+      const at = g.phase + (x > 0 ? 0 : 0.5) - g.f, foot = Math.floor(at), age = (at - foot)/turn, pp = m.body.pp, back = m.speed*age + (pp ? (g.a + g.back - 0.15)*m.sc : g.a*0.9), side = x*(pp ? m.body.hx*0.68*m.sc : 0.10);   // where his toes left it
       throwUp(m.x - c*back - s*side, m.y - s*back + c*side, c*m.speed*0.30, s*m.speed*0.30, age, 1.2 + m.speed*0.17, wet ? 9 : 5, foot*3 + x + m.track.i*41, 0.55, 0.46);
     }
   }

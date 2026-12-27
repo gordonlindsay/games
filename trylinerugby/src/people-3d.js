@@ -38,6 +38,7 @@ function p3Load() {                                         // once a match, ove
     P3.pics = pics; P3.state = 'ready';
   })().catch(() => { P3.state = 'idle'; });                 // the next match tries again; the men of before play this one
 }
+const p3Coming = () => PEOPLE3D.on && !P3.slow && P3.state !== 'idle';   // here, or on their way
 function p3Turn(on = PEOPLE3D.on && P3.state === 'ready' && !P3.slow) {   // only as a scene begins: a man does not change his body in the middle of one
   if (P3.on === on) return;
   P3.on = on; R3.shots = new WeakMap();
@@ -282,13 +283,91 @@ void main(){vec2 t=texture(uPic,vU).rg;float a=clamp((t.g-.42)/max(fwidth(t.g),.
     shade:[R3_HEAD_GLSL + bend + 'void main(){vec4 W;mat3 M;bend(W,M);gl_Position=uView*W;}', R3_HEAD_GLSL + 'out vec4 o;void main(){o=vec4(1.);}'],
   };
 };
+/* The same man on the full setting (src/look-3d.js, and its switches): the ground's own light and grade; a knit in his kit, the hollows of its folds darker,
+   light on its nap, the sky in it when it is wet; light through the edge of his skin, and a shine on it that comes and goes; strands in his hair. The folds
+   are the hung cloth's own, from his normal map, so src/look-3d.js's are not laid on top. Its noise is read from the picture, where the cheap one works it out */
+const p3Full = () => ({
+  manFull:[p3Shaders().man[0], R3_HEAD_GLSL + R3_FINE_LIGHT + `
+in vec3 vW,vR,vT,vN,vA,vB,vC;in vec4 vI;in vec2 vU,vQ;out vec4 o;
+uniform sampler2D uKit,uNum,uNrm,uAlb,uBump;uniform vec2 uCell;uniform float uTeam,uMud,uWet,uNear,uRim,uSeed,uShaved;uniform vec3 uCol[${R3_PARTS.length}],uIris;
+void main(){
+ float part=floor(vI.x+.5),ao=vI.y/255.;bool cloth=part>.5&&part<4.5,skin=part<.5;vec3 V=normalize(uEye-vW),N=normalize(vN),nr=N,base,trim=uCol[2];
+ vec2 at=uSeed*vec2(.071,.113);vec4 grit=mix(texture(uBump,vR.xz*1.7+at,.7),texture(uBump,vR.yz*1.7+at+.37,.7),smoothstep(.45,.80,abs(N.x)));   // soft in z, fine in w: from the front and from the side, one going over into the other, a little blurred, so that it does not crawl
+ vec4 mat=vec4(14.,.035,.05,.34);float dip=0.;   // how tight the shine is, how strong, how much of the sky, and the light on the nap
+ if(part<5.5){vec3 t=texture(uNrm,vU).xyz*2.-1.,d=t-N;float k=part>.5&&part<3.5?.95:.22;nr=t+d*k+vT;dip=cloth?dot(d,d):0.;}
+ if(skin){vec3 t=texture(uAlb,vU).rgb;base=uCol[5]*.80*pow(max(t/.6,0.),vec3(1.6));mat=vec4(24.,.085,.10,0.);
+  float scalp=smoothstep(1.660,1.690,vR.z-.30*max(0.,vR.y-.02)+.10*smoothstep(.0,-.08,vR.y)-.02+.055*smoothstep(.02,-.05,vR.y))*step(1.5,vR.z);
+  base*=mix(vec3(.95,.91,.89),vec3(1.05,1.04,1.03),grit.z);base=mix(base,uCol[6],scalp*(uShaved>.5?.62+.30*grit.w:.97));}
+ else if(part<1.5){base=texture(uKit,vec2((clamp(vQ.x+.5,0.,1.)*.98+.01+uTeam)*.5,(1.5-vQ.y)/.6)).rgb;
+  vec2 q=vec2(vQ.x+.15,1.385-vQ.y)/.30;if(vR.y<0.&&vI.z<60.&&q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.){vec4 t=texture(uNum,(uCell+q)*.25);base=mix(base,t.rgb,t.a);}
+  base=mix(base,trim,smoothstep(.548,.554,vI.z/255.));}
+ else if(part<2.5)base=trim;
+ else if(part<3.5){base=uCol[3];mat=vec4(20.,.06,.09,.24);}
+ else if(part<4.5){base=mix(uCol[4],trim,smoothstep(.238,.232,vQ.y));base*=.93+.07*sin(atan(vR.y-.02,abs(vR.x)-.17)*46.);mat=vec4(9.,.015,.02,.44);}
+ else if(part<5.5){base=mix(uCol[7]*.35+.02,uCol[7],smoothstep(.014,.018,vQ.y));mat=vec4(44.,.26,.30,0.);}
+ else{vec2 e=(vU-.5)*2.;float r=length(e);base=vec3(.40,.36,.33);if(vU.x>0.){base=mix(base,uIris*.55,smoothstep(.70,.62,r));base=mix(base,vec3(.012),smoothstep(.36,.28,r));}base*=mix(1.,.45,smoothstep(.05,.45,e.y));mat=vec4(160.,.7,.30,0.);}
+#ifdef CLOTH
+ if(cloth){vec2 w=vU*900.;float k=1.-smoothstep(.15,.6,max(fwidth(w.x),fwidth(w.y)));vec2 c=sin(w*3.14);nr+=vec3(c.x,c.y,-c.x)*.10*k;base*=(1.-.12*k*(.5+.5*c.x*c.y))*(1.04-min(.34,dip*1.5))*(.90+.20*grit.w);}
+#endif
+ vec3 n=normalize(mat3(vA,vB,vC)*nr);
+ float m=0.;
+ if(uMud>0.&&part<5.5){float a=grit.z*.62+grit.w*.38,low=smoothstep(1.35,.15,vR.z),knee=1.-smoothstep(.0,.2,abs(vR.z-.5)),t=a+.22*low+.16*knee;
+  m=smoothstep(.80-.52*uMud,1.16-.42*uMud,t)*min(1.,.5+uMud);if(skin)m*=.55*(1.-.85*smoothstep(1.50,1.60,vR.z));base=mix(base,vec3(.105,.066,.034)*(.7+.6*grit.w),m*.86);}   // thin on skin, and next to none on a face
+ if(cloth)base/=(1.+.30*base)/(1.-.26*uWet);   // white cloth is not a lamp: its folds are still seen in the sun
+ float s=mix(1.,lit(vW,n),uShade),nl=dot(n,uSun),nv=max(dot(n,V),0.),fe=(1.-nv)*(1.-nv),open=mix(.35,1.,ao)*mix(.62,1.,smoothstep(0.,.55,vW.y)),shut=mix(.75,1.,ao);vec3 c;
+#ifdef SKIN
+ if(skin){vec3 w=vec3(.25,.15,.11),d=max((vec3(nl)+w)/(1.+w),0.);d*=pow(vec3(max(s,.02)),vec3(.80,.96,1.02));
+  c=base*(mix(uBounce,uSky,n.y*.5+.5)*vec3(1.02,1.,.98)*open+uSunC*d*shut)+uSunC*vec3(.34,.10,.05)*base*fe*(.35+.65*s)*(1.-.6*max(nl,0.))*.7;}
+ else
+#endif
+ {float d=max(0.,nl*.90+.10)*mix(.30,1.,s)*step(-.12,nl);d*=mix(s,1.,.12);c=base*(mix(uBounce,uSky,n.y*.5+.5)*open+uSunC*d*shut);if(skin)c+=base*vec3(.34,.10,.05)*uSunC*smoothstep(-.25,.15,nl)*smoothstep(.45,.0,nl)*.45*mix(.4,1.,s);}
+ float nh=max(dot(n,normalize(uSun+V)),0.);
+#ifdef SHINE
+ float wet=0.;
+#ifdef WET
+ wet=uWet*(1.-m*.5);
+#endif
+ float f=fe*fe,sp=(mat.y+wet*(skin?.10:.13))*(1.-m*.75)*(.55+.9*grit.w),up=reflect(-V,n).y;
+ c+=uSunC*pow(nh,mix(mat.x,max(mat.x,40.),wet*.7))*sp*s*ao;
+ c+=mix(uBounce,uSky*1.4,smoothstep(-.15,.45,up))*(mat.z+wet*.16)*(.20+f*1.2)*open*ao*(1.-m*.7);
+ c+=base*(uSky+uSunC*.35*s)*mat.w*fe*open*(1.-wet*.6);
+#else
+ c+=uSunC*pow(nh,14.)*.02*s*ao;
+#endif
+ c+=(uSky*.55+uSunC*.25)*fe*fe*uRim*(.35+.65*max(0.,n.y*.6+.4))*mix(vec3(1.),base,.55)*ao*(cloth?.55:.40);
+ o=vec4(tone(haze(c,vW)),uNear);}`],
+  hairFull:[p3Shaders().hair[0].replace('out vec2 vU;', 'out vec2 vU;out vec3 vZ;').replace('vU=aU;', 'vU=aU;vZ=mat3(uModel)*vec3(uHead[0].z,uHead[1].z,uHead[2].z);'), R3_HEAD_GLSL + R3_FINE_LIGHT + `in vec3 vW,vN,vZ;in vec2 vU;out vec4 o;uniform sampler2D uPic;uniform vec3 uHair;uniform float uNear,uRim,uWet,uCloth;
+void main(){vec2 t=texture(uPic,vU).rg;float a=clamp((t.g-.42)/max(fwidth(t.g),.08)+.5,0.,1.);if(a<(uNear<1.?.5:.08))discard;vec3 n=normalize(vN),V=normalize(uEye-vW),H=normalize(uSun+V);
+ float s=mix(1.,lit(vW,n),uShade),nl=dot(n,uSun),d=max(0.,nl*.7+.3)*mix(.25,1.,s),g=t.r/.43,nv=max(dot(n,V),0.),fe=(1.-nv)*(1.-nv),k=1.-.30*uWet;
+ float rich=(uHair.x-uHair.z)/max(uHair.x,1e-3);vec3 hue=mix(uHair,dot(uHair,vec3(.3,.59,.11))*vec3(1.42,.90,.30),.58*clamp(rich,0.,1.)*(1.-uCloth));   // no ginger or blond is as bright as paint
+ vec3 c=hue*k*pow(g,mix(1.7,1.5,uCloth))*(mix(uBounce,uSky,n.y*.5+.5)*mix(.62,.85,n.y*.5+.5)+uSunC*d);
+#ifdef SHINE
+ if(uCloth<.5){vec3 z=normalize(vZ-n*dot(vZ,n)+1e-4);float h=dot(normalize(z+n*(.06+.22*(g-1.))),H),j=dot(normalize(z-n*(.12-.22*(g-1.))),H),up=smoothstep(-.05,.35,nl)*s;   // two lights along the strands: the hair's outside, and through it, in its own colour
+  c+=uSunC*up*g*(vec3(.030+.05*uWet)*pow(max(0.,1.-h*h),40.)+hue*.22*pow(max(0.,1.-j*j),12.));}
+ else c+=uHair*(uSky+uSunC*.35*s)*.22*fe+uSunC*(.012+.05*uWet)*pow(max(dot(n,H),0.),18.)*s;
+#else
+ c+=uSunC*uHair*.06*pow(max(dot(n,H),0.),16.)*g*s;
+#endif
+ c+=uSky*.07*fe*fe*uRim*g;o=vec4(tone(haze(c,vW)),uNear<1.?uNear:a);}`],
+});
 const P3_IRIS = ['#5b3a22', '#4a6b7a', '#3a2415', '#5d6b45'];
+/* His programs: one shadow for both settings, and each setting's own man and hair. Only what is not there yet, and each kept as it is made */
+const p3Wants = fine => (fine ? ['shade', 'manFull', 'hairFull'] : ['shade', 'man', 'hair']), p3Has = (gl, fine) => P3.gl?.gl === gl && p3Wants(fine).every(k => P3.gl.P[k]);
+function* p3Make(G, fine = r3Fine()) {
+  const S = p3Shaders();
+  for (const k of p3Wants(fine)) if (!G.P[k]) {
+    if (!S[k]) try { G.P[k] = r3FullProgram(G.gl, k, p3Full()); } catch (e) { if (G.gl.isContextLost()) throw e; R3.plain = true; R3.why = String(e && e.message || e); yield* p3Make(G, false); return; }   // a phone whose driver won't have it: the cheap setting
+    else G.P[k] = r3Program(G.gl, S[k]);
+    yield;
+  }
+}
+function* p3Fit(gl, fine) { if (P3.gl?.gl === gl) yield* p3Make(P3.gl, fine); }
 /* On to the graphics chip: the programs, the corners and the pictures, a piece at a time (s3Warm), or all at once when a picture needs them now: what is left of them, if it was half way */
-function p3Open(gl) { const steps = P3.making?.gl === gl ? P3.making.steps : p3Steps(gl); P3.making = null; while (!steps.next().done); }
+function p3Open(gl) { const steps = P3.making?.gl === gl ? P3.making.steps : p3Steps(gl); P3.making = null; while (!steps.next().done); if (!p3Has(gl, r3Fine())) for (const _ of p3Make(P3.gl)); }
 function* p3Steps(gl) {
-  if (P3.gl?.gl === gl) return;
+  if (P3.gl?.gl === gl) { yield* p3Make(P3.gl); return; }
   const { H, A, pics, info } = P3, G = { gl, P:{}, vao:{}, hair:{}, tex:{}, lit:{} };
-  for (const [k, v] of Object.entries(p3Shaders())) { G.P[k] = r3Program(gl, v); yield; }
+  yield* p3Make(G);
   gl.bindVertexArray(null);
   const buffer = (kind, d) => { const b = gl.createBuffer(); gl.bindBuffer(kind, b); gl.bufferData(kind, d, gl.STATIC_DRAW); return b; }, on = (i, b, n, ty, norm = false) => { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, ty, norm, 0, 0); };
   const X = {}; for (const k of ['uv', 'bone', 'weight', 'pat', 'normal']) X[k] = buffer(gl.ARRAY_BUFFER, A[k]); X.info = buffer(gl.ARRAY_BUFFER, info); const index = buffer(gl.ELEMENT_ARRAY_BUFFER, A.index);
@@ -298,7 +377,7 @@ function* p3Steps(gl) {
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, index); gl.bindVertexArray(null);
   }
   yield;
-  const picture = (im, light) => { const t = gl.createTexture(), any = gl.getExtension('EXT_texture_filter_anisotropic'); gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, light ? gl.SRGB8_ALPHA8 : gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D);
+  const picture = (im, light) => { const t = gl.createTexture(), any = gl.getExtension('EXT_texture_filter_anisotropic'); gl.activeTexture(gl.TEXTURE0 + R3_UNIT.up); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, light ? gl.SRGB8_ALPHA8 : gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); if (any) gl.texParameterf(gl.TEXTURE_2D, any.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(4, gl.getParameter(any.MAX_TEXTURE_MAX_ANISOTROPY_EXT) || 1)); return t; };
   G.tex.normal = picture(pics.normal); G.tex.skin = picture(pics.skin); yield;
   for (const k in H.hair) {
@@ -307,14 +386,13 @@ function* p3Steps(gl) {
   }
   P3.gl = G;
 }
-/* One man, in the shadow (light is null) or in the light. frame: something new each picture, so the light and the lens are set once in it. The caller puts its own program back */
+/* One man, in the shadow (light is null) or in the light. frame: something new each picture, so the light and the lens are set once in it. wear.fine: the full setting. The caller has seen that his programs are there (p3Has), and puts its own back */
 function p3Man(gl, m, view, light, frame, k, wear) {
-  if (P3.gl?.gl !== gl) p3Open(gl);
-  const G = P3.gl, pr = G.P[light ? 'man' : 'shade'], set = (p, n, kind, ...v) => { const at = p.at[n]; if (at !== undefined && at !== null) gl[kind](at, ...v); }, bind = (u, t) => { gl.activeTexture(gl.TEXTURE0 + u); gl.bindTexture(gl.TEXTURE_2D, t); };
+  const G = P3.gl, which = light ? (wear.fine ? 'manFull' : 'man') : 'shade', pr = G.P[which], set = (p, n, kind, ...v) => { const at = p.at[n]; if (at !== undefined && at !== null) gl[kind](at, ...v); }, bind = (u, t) => { gl.activeTexture(gl.TEXTURE0 + u); gl.bindTexture(gl.TEXTURE_2D, t); };
   gl.useProgram(pr.p);
-  if (G.lit[light ? 'man' : 'shade'] !== frame) {
-    G.lit[light ? 'man' : 'shade'] = frame; set(pr, 'uView', 'uniformMatrix4fv', false, view);
-    if (light) { light(pr); set(pr, 'uRim', 'uniform1f', wear.rim); set(pr, 'uKit', 'uniform1i', 3); set(pr, 'uNum', 'uniform1i', 4); set(pr, 'uNrm', 'uniform1i', 5); set(pr, 'uAlb', 'uniform1i', 6); bind(5, G.tex.normal); bind(6, G.tex.skin); }
+  if (G.lit[which] !== frame) {
+    G.lit[which] = frame; set(pr, 'uView', 'uniformMatrix4fv', false, view);
+    if (light) { light(pr); set(pr, 'uRim', 'uniform1f', wear.rim); set(pr, 'uKit', 'uniform1i', 3); set(pr, 'uNum', 'uniform1i', 4); set(pr, 'uNrm', 'uniform1i', R3_UNIT.folds); set(pr, 'uAlb', 'uniform1i', R3_UNIT.skin); bind(R3_UNIT.folds, G.tex.normal); bind(R3_UNIT.skin, G.tex.skin); }
   }
   set(pr, 'uModel', 'uniformMatrix4fv', false, m.model); set(pr, 'uBones', 'uniform4fv', m.bones);
   if (light) {
@@ -323,11 +401,12 @@ function p3Man(gl, m, view, light, frame, k, wear) {
   }
   gl.bindVertexArray(G.vao[m.body.name]); gl.drawElements(gl.TRIANGLES, P3.H.triangles*3, gl.UNSIGNED_SHORT, 0);
   const on = light ? P3_WEAR[k.hair] || P3_WEAR.short : []; if (!on.length) return;
-  const h = G.P.hair, whole = (m.near ?? 1) >= 1; gl.useProgram(h.p);
-  if (G.lit.hair !== frame) { G.lit.hair = frame; light(h); set(h, 'uView', 'uniformMatrix4fv', false, view); set(h, 'uRim', 'uniform1f', wear.rim); set(h, 'uPic', 'uniform1i', 7); }
+  const top = wear.fine ? 'hairFull' : 'hair', h = G.P[top], whole = (m.near ?? 1) >= 1; gl.useProgram(h.p);
+  if (G.lit[top] !== frame) { G.lit[top] = frame; light(h); set(h, 'uView', 'uniformMatrix4fv', false, view); set(h, 'uRim', 'uniform1f', wear.rim); set(h, 'uPic', 'uniform1i', R3_UNIT.hair); }
+  set(h, 'uWet', 'uniform1f', wear.wet);
   set(h, 'uModel', 'uniformMatrix4fv', false, m.model); set(h, 'uHead', 'uniform4fv', m.bones.subarray(P3_B.head*12, P3_B.head*12 + 12)); set(h, 'uBack', 'uniform4fv', m.bones.subarray(P3_B.spine3*12, P3_B.spine3*12 + 12)); set(h, 'uFit', 'uniform4fv', P3.H.builds[m.body.name].hair); set(h, 'uNear', 'uniform1f', m.near ?? 1);
   if (whole) gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
-  for (const name of on) { const w = G.hair[name], c = R3_PARTS.indexOf(name === 'cap' || name === 'band' ? 'cap' : 'hair')*3; set(h, 'uHair', 'uniform3fv', k.cols.subarray(c, c + 3)); bind(7, w.t); gl.bindVertexArray(w.v); gl.drawElements(gl.TRIANGLES, w.n, gl.UNSIGNED_SHORT, 0); }
+  for (const name of on) { const w = G.hair[name], c = R3_PARTS.indexOf(name === 'cap' || name === 'band' ? 'cap' : 'hair')*3; set(h, 'uHair', 'uniform3fv', k.cols.subarray(c, c + 3)); set(h, 'uCloth', 'uniform1f', name === 'cap' || name === 'band' ? 1 : 0); bind(R3_UNIT.hair, w.t); gl.bindVertexArray(w.v); gl.drawElements(gl.TRIANGLES, w.n, gl.UNSIGNED_SHORT, 0); }
   if (whole) gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
 }
 /* No two faces quite alike: his head a little longer, wider or deeper, by his shirt and his side. His hair goes with it */
