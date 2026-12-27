@@ -521,9 +521,9 @@ function hcMood(hc, s) {
   return men.length ? (men.reduce((a, m) => a + m.form, 0) + (c ? c.form : 0))/(men.length + (c ? 1 : 0)) : 0;
 }
 /* The mood a Test kicks off with: the squad's (hcMood), the carry from your last full-time words (hc.talk.v) and, at a club, what the ticket
-   price does to a home crowd (clubTixMood, src/club-works.js) the last dilemma's answer (clubAskMood, src/club-ask.js) and its partnerships (clubPairMood, src/club-pairs.js) and how its players feel (clubMoodTeam, src/club-mood.js), one sum held to -1 to 1,
-   so its part in every ability stays within HC.mood. */
-const hcMoodNow = (hc, s) => clamp(hcMood(hc, s) + hcTalkV(hc) + (hcIsClub(hc) ? clubTixMood(hc) + clubIdeaMood(hc) + clubAskMood(hc) + clubPairMood(hc, s) + clubMoodTeam(hc, s) : 0), -1, 1);
+   price does to a home crowd (clubTixMood, src/club-works.js) the last dilemma's answer (clubAskMood, src/club-ask.js) and its partnerships (clubPairMood, src/club-pairs.js) and how its players feel (clubMoodTeam, src/club-mood.js), and what
+   was said in an interview (hcIvMood, src/coach-interview.js), one sum held to -1 to 1, so its part in every ability stays within HC.mood. */
+const hcMoodNow = (hc, s) => clamp(hcMood(hc, s) + hcTalkV(hc) + hcIvMood(hc) + (hcIsClub(hc) ? clubTixMood(hc) + clubIdeaMood(hc) + clubAskMood(hc) + clubPairMood(hc, s) + clubMoodTeam(hc, s) : 0), -1, 1);
 /* The seven's abilities with the mood they kick off with, or with mood (-1 to 1) where one is given: a half-time talk's, for what is left
    of a Test left after it (hcResolveLive). */
 function hcBlend(hc, s, mood = null) { hc = hc || hcJob(); s = s || hcSheet(hc); const men = hcSheetMen(hc, s), b = hcBlendOf(men.xi, men.c, Number.isFinite(mood) ? clamp(mood, -1, 1) : hcMoodNow(hc, s)), up = hcIsClub(hc) ? clubAskStam(hc) : 0; if (up) b.stamina = clamp(b.stamina + up, 1, 5); return b; }   // up: a club dilemma's rest (src/club-ask.js)
@@ -952,12 +952,13 @@ function hcResolveLive(hc) {
    label and the league are read from the window, still the same one, so they are right in the language it is opened in. talk: the seven and how
    each played, for the Full-Time Talk of a match you were watching, until you have said something. It goes as the hub opens past it.
    full: a match played or watched to the end with its Full-Time Talk still to give (the owner, 25 Dec 2026), kept the same way so that the talk
-   survives a page loaded again, and gone once it is given; its card says nothing of being finished without you. */
+   survives a page loaded again, and gone once it is given; its card says nothing of being finished without you. An interview's question is kept
+   by it too (hcIvPut, src/coach-interview.js; the owner, 26 Dec 2026), after any result you took yourself. said: what you told the press, come back with it. */
 function hcLeftKeep(hc, card, full = false) {
   const C = card.talk, opp = card.sides && card.sides[1];
   if (!opp || typeof opp.id !== 'string') return;
   hc.leftCard = { kind:card.kind, round:card.round, opp:opp.id, home:!!card.home, us:card.us, them:card.them, ut:card.ut, tt:card.tt, res:card.res, by:card.by || null, pom:card.pom || '', pomId:card.pomId ?? null, news:card.news.slice(),
-    ...(card.weekOf ? { week:{ ...card.weekOf } } : null), ...(card.day ? { day:{ ...card.day } } : null), ...(C ? { talk:C.xi.map(id => [id, (C.perf && C.perf[id]) || 0]), why:C.why } : null), ...(full ? { full:true } : null) };
+    ...(card.weekOf ? { week:{ ...card.weekOf } } : null), ...(card.day ? { day:{ ...card.day } } : null), ...(C ? { talk:C.xi.map(id => [id, (C.perf && C.perf[id]) || 0]), why:C.why } : null), ...(card.said && card.said.line ? { said:{ good:card.said.good, line:card.said.line } } : null), ...(full ? { full:true } : null) };
 }
 /* It as saved, or null: every part checked, a man of the match or of the talk who is not in the pool left out. */
 function hcLeftWeek(w) {                               // both jobs: the week's club game told on it
@@ -976,9 +977,10 @@ function hcLeftClean(L, hc) {
   const week = L.kind === 'club' ? null : hcLeftWeek(L.week), day = L.kind === 'club' && L.home === true ? hcLeftDay(L.day) : null;
   const talk = Array.isArray(L.talk) ? L.talk.filter(x => Array.isArray(x) && ids.has(x[0]) && Number.isFinite(x[1])).slice(0, HC.xi).map(x => [x[0], clamp(x[1], -999, 999)]) : [];
   const why = Object.prototype.hasOwnProperty.call(HC_FULL_SCENES, L.why) ? L.why : null, said = talk.length && why;   // a card saved before 25 Dec 2026 has no why: its talk goes with the rule that asked after every match
-  if (L.full === true && !said) return null;
+  if (L.full === true && !said && !(hc.iv && hc.iv.now)) return null;   // kept for a talk, or for an interview's question (src/coach-interview.js), and there is neither
+  const back = L.said && typeof L.said === 'object' ? pressClean(L.said.line) : '';
   return { kind:L.kind, round, opp:L.opp, home:L.home === true, us, them, ut, tt, res:L.res, by:['tries', 'toss'].includes(L.by) ? L.by : null, pom:pressClean(L.pom), pomId:ids.has(L.pomId) ? L.pomId : null,
-    news:(Array.isArray(L.news) ? L.news : []).slice(0, HC_NEWS).map(x => pressClean(x)).filter(Boolean), ...(week ? { week } : null), ...(day ? { day } : null), ...(said ? { talk, why } : null), ...(L.full === true ? { full:true } : null) };
+    news:(Array.isArray(L.news) ? L.news : []).slice(0, HC_NEWS).map(x => pressClean(x)).filter(Boolean), ...(week ? { week } : null), ...(day ? { day } : null), ...(said ? { talk, why } : null), ...(back && back.k ? { said:{ good:L.said.good === true, line:back } } : null), ...(L.full === true ? { full:true } : null) };
 }
 /* The card itself again (hcLast's shape), or null when its match is not in the book any more (a window dropped from a damaged save). */
 function hcLeftCard(hc) {
@@ -990,7 +992,7 @@ function hcLeftCard(hc) {
   const label = club ? T_('Round {0} of {1}', L.round + 1, n) : L.kind === 'champ' ? T_('Round {0} of 5', L.round + 1) : L.kind === 'summer' ? T_('Test {0} of {1}', L.round + 1, HC_SUMMER.tests)
     : (typeof cupSay === 'function' ? cupSay : T_)(cupStage(hc.cup, L.round));
   const w = L.week && clubLinked() && clubWorld().byId.has(L.week.opp) ? clubWeekLine({ ...L.week, sides:[clubSide(clubJob), clubTeam(clubJob, L.week.opp)] }) : '';
-  return { kind:L.kind, label, round:L.round, home:L.home, us:L.us, them:L.them, ut:L.ut, tt:L.tt, res:L.res, by:L.by, opp:sides[1].name, sim:true, sides, pom:L.pom || null, pomId:L.pomId, news:L.news.slice(), ...(club ? { league:clubLeague(hc) } : null), ...(w ? { week:w, weekOf:{ ...L.week } } : null), ...(L.day ? { day:{ ...L.day } } : null), left:!L.full,
+  return { kind:L.kind, label, round:L.round, home:L.home, us:L.us, them:L.them, ut:L.ut, tt:L.tt, res:L.res, by:L.by, opp:sides[1].name, sim:true, sides, pom:L.pom || null, pomId:L.pomId, news:L.news.slice(), ...(club ? { league:clubLeague(hc) } : null), ...(w ? { week:w, weekOf:{ ...L.week } } : null), ...(L.day ? { day:{ ...L.day } } : null), ...(L.said ? { said:{ good:L.said.good, text:pressSay(L.said.line), line:L.said.line } } : null), left:!L.full,
     ...(L.talk ? { talk:{ seed:hcSeedFor(hc, L.kind, L.round), res:L.res, margin:L.us - L.them, xi:L.talk.map(x => x[0]), perf:Object.fromEntries(L.talk), why:L.why, said:null } } : null) };
 }
 /* As the game loads (start, src/boot.js): a Test left when the app closed or crashed is finished now. True when one was, so its card can be
@@ -1006,6 +1008,7 @@ function hcLiveLoad() {
    the player of the match and the news. o.stats: the played Test's count by shirt (pressCredit), or null for a simmed one. */
 function hcRecord(hc, f, r, o) {
   delete hc.leftCard;                                  // the card of an earlier one left: done with
+  const hurt = hc.pool.filter(m => m.knock).map(m => m.id);   // who could not play in it, before it serves their knocks
   const stake = hcTalkStake(hc, f);                    // what rides on it, before it goes in the book (src/coach-talk.js)
   const home = f.home === f.user, hs = home ? r.us : r.them, as = home ? r.them : r.us, ht = home ? r.ut : r.tt, at = home ? r.tt : r.ut;
   let day = null;
@@ -1041,7 +1044,8 @@ function hcRecord(hc, f, r, o) {
   if (stats) men.xi.forEach((m, i) => { const row = m && stats['0-' + (i + 1)]; if (row) hcTally(m, [row.tries, row.tackles, row.goals, 0]); });
   if (club) clubPairGame(hc, o.s.xi);                  // one more start together (src/club-pairs.js)
   const felt = club ? clubMoodGame(hc, o.s.xi, res < 0 ? 1 - Math.min(0, hcTalkClean(hc.talk).run) : 0) : [];   // how each player feels about it (src/club-mood.js), before its knocks
-  if (club) felt.push(...clubAskGame(hc, f, o.s.xi, o.s.c, felt.filter(x => x[0] === CLUB_NEWS.out).map(x => x[1])));   // the promises it keeps or breaks (src/club-ask.js)
+  const broke = [];                                    // the promises broken in it, by whose they were
+  if (club) felt.push(...clubAskGame(hc, f, o.s.xi, o.s.c, felt.filter(x => x[0] === CLUB_NEWS.out).map(x => x[1]), broke));   // the promises it keeps or breaks (src/club-ask.js)
   if (club) clubHistGame(hc, r, men.xi, stats);        // the club's records (src/club-history.js)
   for (const m of xi) if (m.form === 1 && !upBefore.has(m)) lines.form.push(pressLine(HC_NEWS_LINES.form, hcName(m)));
   for (const m of club ? clubFitness(hc.pool, xi, !!hcAhead(hc), clubCare(hc, home, clubAskBog(hc, f.round))) : hcFitness(hcSquadMen(hc), xi, !!hcAhead(hc))) lines.knock.push(pressLine(NL.knock, hcName(m)));   // a club's whole pool: a man called up still mends (Club 3)   // a club: a knock, never Tired from a start (its season's tiredness is the match model's, src/club.js)   // no knock in the window's last Test: the break serves it
@@ -1058,6 +1062,8 @@ function hcRecord(hc, f, r, o) {
     pom:pom.line, pomId:pom.id, news:[...lines.knock, ...felt.map(([k, m]) => pressLine(k, hcName(m))), ...lines.debut, ...lines.caps, ...lines.form].slice(0, HC_NEWS), ...(club ? { league:f.league || '' } : null), ...(day ? { day } : null) };
   const why = layer !== 'instant' ? hcTalkWhy(f, r, res, o.ht || hcTalkHalfOf(o.model), hcTalkRode(hc, f, stake, res), hc.talk.run) : null;
   if (why) hcLast.talk = { seed:hcSeedFor(hc, f.kind, f.round), res, margin:r.us - r.them, xi:xi.map(m => m.id), perf, why, said:null };   // the full-time words are open (hcComment)
+  const said = hcIvGame(hc, res, o.s.xi, broke); if (said) hcLast.said = said;   // what you told the press, come back with it (src/coach-interview.js)
+  if (!hcHush) hcIvOf = { card:hcLast, xi:o.s.xi.slice(), hurt };   // one you took yourself: they may ask you about it (hcIvNow)
   return hcLast;
 }
 /* Each man's count in a played Test (pressCredit: 5 a try, 2 a goal, 1 a tackle) against the seven's mean, by id: how he played, for a quiet
@@ -1214,6 +1220,7 @@ function hcYearEnd(hc) {
     fresh = youthIntake(hc, { row, nat:nat.id, seed, avoid:retired.map(r => r.s) });
   }
   if (hc.talk) hc.talk.v = 0;                          // a new year: no words carried into it
+  hcIvOver(hc);                                        // nor anything said to the press (src/coach-interview.js)
   if (hc.pref) for (const k of ['c', 'k']) if (!hcMan(hc, hc.pref[k])) hc.pref[k] = null;   // your captain or kicker retired: Pick For Me's again
   const world = hcWorldYear(hc);                       // Stage 6b: the rivals a year on
   hc.report = { year:hc.year, retired:retired.slice(0, 12), academy:academy.map(m => m.id), fresh:fresh.map(m => m.id), up:[], rel:[], u20, world };
@@ -1400,7 +1407,7 @@ function* hcSkipRun(to, stops) {
   const fromClose = hc.stage === 'close';
   let steps = 0, years = 0, mine = { w:0, d:0, l:0 };   // mine: this skip's Tests in the window under way
   const eyes = hcSkipEyes(hc);
-  let on1 = true;
+  let on1 = true, back = null;                           // back: what you told the press, come back with a Test of it (src/coach-interview.js)
   hcHush = true;
   try {
     for (let guard = 0; guard < 2000 && !out.stop && on1; guard++) {
@@ -1415,6 +1422,7 @@ function* hcSkipRun(to, stops) {
         if (!card) { stopAt('locked'); break; }
         const res = card.res > 0 ? 'w' : card.res < 0 ? 'l' : 'd';
         out.tests++; out[res]++; mine[res]++;
+        if (card.said) back = card.said;
         out.one = out.tests === 1 ? { opp:card.sides[1], us:card.us, them:card.them, res:card.res, by:card.by || null } : null;   // a skip of one Test tells its score, and how a level knockout was settled (hcResultSay)
         hcHush = false; on1 = (yield card) !== false; hcHush = true;
         if (to === 'test' && hc.stage !== 'done') { steps++; break; }   // a Test that ends its window goes on to the window's end, to be counted there
@@ -1478,6 +1486,7 @@ function* hcSkipRun(to, stops) {
     if (b && hcOverall(m) > b.ovr) out.risers.push({ s:hcName(m), pos:m.pos, from:b.ovr, to:hcOverall(m) });
   }
   out.risers.sort((a, b) => (b.to - b.from) - (a.to - a.from) || b.to - a.to).splice(3);
+  if (back && to === 'test') out.stops.push({ id:'said', line:back.line });   // Next Test's result has no card but this summary (clubSkipRun, src/club.js)
   out.at = { year:hc.year, win:hc.win, stage:hc.stage };
   out.ms = Math.round(((typeof performance !== 'undefined' ? performance.now() : Date.now()) - t0)*10)/10;
   hcLast = null;
@@ -1625,7 +1634,9 @@ function cleanCoach(c) {
     const T = c.totals && typeof c.totals === 'object' ? c.totals : {};
     for (const k of Object.keys(hc.totals)) hc.totals[k] = hcIntOf(T[k], 0, 1e6) ?? 0;
     if (stage === 'close' && !hc.report) hc.report = { year:hc.year, retired:[], academy:[], fresh:[], up:[], rel:[], u20:null, world:[] };
+    hcIvClean(hc, c);                                  // the interviews (26 Dec 2026, src/coach-interview.js); a save from before them has none
     const L = stage !== 'close' ? hcLeftClean(c.leftCard, hc) : null; if (L) hc.leftCard = L;   // a match finished without you, its card not seen yet
+    hcIvHold(hc);
     return hc;
   } catch (e) { return null; }
 }

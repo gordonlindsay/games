@@ -26,14 +26,14 @@ function clubIdeaPick(id) {                            // the one picked again d
   if (clubIdeaOn(job) === id) delete job.idea; else job.idea = { r:clubHomesPlayed(job), id };
   save(); return true;
 }
-/* The next home crowd's part from the idea picked, for the screens (clubTickets, src/club-works.js). */
-const clubIdeaCrowd = job => (CLUBE.ideas[clubIdeaOn(job)] || {}).crowd || 1;
+/* The next home crowd's part from the idea picked, for the screens (clubTickets, src/club-works.js), and from what was said in an interview (hcIvCrowd, src/coach-interview.js). */
+const clubIdeaCrowd = job => ((CLUBE.ideas[clubIdeaOn(job)] || {}).crowd || 1)*hcIvCrowd(job);
 /* A home game booked (clubMoneyGame, before its tickets): the crowd's part, its money, and its rest begun. */
 function clubIdeaGame(job) {
-  const id = clubIdeaOn(job); if (!id) { delete job.idea; return 1; }   // picked, then Kids or Minis switched on: gone with its game
+  const said = hcIvCrowdGame(job), id = clubIdeaOn(job); if (!id) { delete job.idea; return said; }   // picked, then Kids or Minis switched on: gone with its game
   const x = CLUBE.ideas[id]; job.ideas = { ...job.ideas, [id]:clubHomesPlayed(job) }; delete job.idea;
   if (x.gain > 0) clubBook(job, 'events', clubEventMoney(job, x.gain)); else clubBook(job, 'extras', -clubEventMoney(job, x.gain));
-  return x.crowd || 1;
+  return (x.crowd || 1)*said;
 }
 /* What the idea does to the squad's mood, for the next game if it is that home game (hcMoodNow, src/coach.js). */
 function clubIdeaMood(job) { const id = clubIdeaOn(job), x = id && CLUBE.ideas[id], f = x && x.mood ? clubAhead(job) : null; return f && f.home === 0 ? CLUBQ.mood*x.mood : 0; }
