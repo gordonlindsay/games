@@ -134,10 +134,12 @@ for (const [kind, out, res, arm] of [['past', 'broken', 'late', true], ['tackle'
   ok(far < 0.115, `the ball goes across for a hand-off, ${far.toFixed(2)} m in a frame at most (${where})`);
 }
 // a man put on his back in a big hit: his legs are along the grass, and not through the neck of the man who put him there
-if (process.env.PEOPLE) for (const own of [0, 1]) for (const v of [0.1, 0.6]) {
-  open(own); const c = cutOf('tackle', own, 1), set = judge(c, 'bighit', 'perfect'); set(0); frame(c, 0); c.s3.v = [v, v, 0.5, 0.5]; let near = 9; const place = (m, b) => { const q = T.people3d.stood(m).at[b], w = m.model; return [0, 1, 2].map(i => w[i]*q[0] + w[4+i]*q[1] + w[8+i]*q[2] + w[12+i]); };
-  for (let t = c.tk + 0.4; t < c.tk + 1.2; t += 0.1) { set(t); const F = frame(c, t).F; for (const b of ['neck', 'head']) for (const S of ['R', 'L']) for (const [j, k] of [['calf', 'foot'], ['thigh', 'calf']]) { const n = place(F.men[0], b), a = place(F.men[1], j + S), z = place(F.men[1], k + S), d = z.map((x, i) => x - a[i]), u = Math.max(0, Math.min(1, d.reduce((s, x, i) => s + x*(n[i] - a[i]), 0)/d.reduce((s, x) => s + x*x, 0))); near = Math.min(near, Math.hypot(...n.map((x, i) => x - a[i] - d[i]*u))); } }
-  ok(near > 0.10, `a big hit, side ${own}: his legs are ${near.toFixed(2)} m clear of the tackler's neck`);
+if (process.env.PEOPLE) for (const g of [0, 1]) for (const own of [0, 1]) for (const v of [0.1, 0.6]) {
+  open(own); for (const p of T.M.players) T.behind.lookOf(p).g = g; const c = cutOf('tackle', own, 1), set = judge(c, 'bighit', 'perfect'); set(0); frame(c, 0); c.s3.v = [v, v, 0.5, 0.5]; let near = 9, arm = 9, up = -9;
+  const place = (m, b) => { const q = T.people3d.stood(m).at[b], w = m.model; return [0, 1, 2].map(i => w[i]*q[0] + w[4+i]*q[1] + w[8+i]*q[2] + w[12+i]); }, off = (n, a, z) => { const d = z.map((x, i) => x - a[i]), u = Math.max(0, Math.min(1, d.reduce((s, x, i) => s + x*(n[i] - a[i]), 0)/d.reduce((s, x) => s + x*x, 0))); return Math.hypot(...n.map((x, i) => x - a[i] - d[i]*u)); };
+  for (let t = c.tk + 0.4; t < c.tk + 1.2; t += 0.1) { set(t); const [A, K] = frame(c, t).F.men; ok(A.body.name.endsWith(g ? '.f' : '.m'), 'the build asked for');
+    for (const S of ['R', 'L']) { for (const b of ['neck', 'head']) for (const [j, k] of [['calf', 'foot'], ['thigh', 'calf']]) near = Math.min(near, off(place(A, b), place(K, j + S), place(K, k + S))); const e = place(A, 'fore' + S); arm = Math.min(arm, off(A.head, place(A, 'arm' + S), e), off(A.head, e, place(A, 'hand' + S))); up = Math.max(up, e[1] - A.head[1]); } }
+  ok(near > 0.10, `a big hit, side ${own}: his legs are ${near.toFixed(2)} m clear of the tackler's neck`); ok(arm > 0.12 && up < 0.05, `a big hit, side ${own}: the tackler's arms lie beside his head, ${arm.toFixed(2)} m from it, and no elbow stands up over it (${up.toFixed(2)} m)`);
 }
 for (const won of [true, false]) for (const y of [2, 30, 51, 68]) {
   const { m, s } = ruck(won, { y, dom:true }), calls = rndCalls(), was = JSON.stringify(m.players.map(p => [p.x, p.y, p.down])), G = X.ruck(s, won), name = `a ruck ${won ? 'stolen' : 'held'}, ${y} m across`; ok(G, name + ': shown');
