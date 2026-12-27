@@ -57,7 +57,7 @@ function tnMenDraw(job, me) {
   const g = trnGame(tnG), i = HC_KEYS.indexOf(g.k), row = trnRow(job), fit = trnMen(job), L = $('tn-list');
   const men = hcSquadMen(job).map(m => ({ m, room:trnRoom(job, m, i, row), can:fit.includes(m) })).sort((a, b) => (b.can && b.room > 0) - (a.can && a.room > 0) || a.m.pos - b.m.pos || hcOverall(b.m) - hcOverall(a.m) || a.m.id - b.m.id);
   L.setAttribute('aria-label', T_('Squad'));
-  L.innerHTML = men.map(({ m, room, can }) => { const off = !can ? hkKnock(m) : room > 0 ? '' : T_('At Their Limit##no more to gain in a skill'); return `<li><button class="hy-player tn-man${off ? ' off' : ''}" data-id="${m.id}" aria-pressed="${m.id === tnId}"${off ? ' disabled' : ''}>${squadFace(m, me, m.pos)}<span class="tn-who"><b data-hfit="13">${esc(hcName(m))}</b><span data-hfit="11">${esc(hkShirtName(m.pos))}${off ? ` · <em>${off}</em>` : ` · ${T_('Age {0}', m.age)}`}</span></span><b class="tn-n">${hcShown(m.sk[i])}</b></button></li>`; }).join('');
+  L.innerHTML = men.map(({ m, room, can }) => { const off = !can ? hkKnock(m) : room > 0 ? '' : T_('At Their Limit##no more to gain in a skill'); return `<li><button class="hy-player tn-pl${off ? ' off' : ''}" data-id="${m.id}" aria-pressed="${m.id === tnId}"${off ? ' disabled' : ''}>${squadFace(m, me, m.pos)}<span class="tn-who"><b data-hfit="13">${esc(hcName(m))}</b><span data-hfit="11">${esc(hkShirtName(m.pos))}${off ? ` · <em>${off}</em>` : ` · ${T_('Age {0}', m.age)}`}</span></span><b class="tn-n">${hcShown(m.sk[i])}</b></button></li>`; }).join('');
   squadFaces(L);
 }
 const tnTeam = me => `<div class="tn-row">${jersey(me)}<div class="tn-who"><b data-hfit="14">${esc(sideName(me))}</b><span data-hfit="11">${T_('Next Game Only##how long the training lasts')}</span></div></div>`;
@@ -86,8 +86,8 @@ function tnTaps() {
   const tap = (sel, f) => { for (const b of S.querySelectorAll(sel)) b.addEventListener('click', e => { if (!careerTapEarly(e, tnAt)) f(b); }); };
   tap('.tn-game', b => { if (tnGame(b.dataset.g)) { menuSound('press'); tnAgain(`[data-g="${b.dataset.g}"]`); } });
   tap('[data-w]', b => { if (tnW !== b.dataset.w) { tnW = b.dataset.w; tnPick = false; menuSound('press'); tnAgain(`[data-w="${tnW}"]`); } });
-  tap('#tn-change', () => { tnPick = !tnPick; menuSound('press'); tnAgain(tnPick ? '.tn-man[aria-pressed="true"]:not(:disabled), .tn-man:not(:disabled)' : '#tn-change'); });
-  tap('.tn-man', b => { tnId = +b.dataset.id; tnMine = true; tnPick = false; menuSound('magnet'); tnAgain('#tn-change'); });
+  tap('#tn-change', () => { tnPick = !tnPick; menuSound('press'); tnAgain(tnPick ? '.tn-pl[aria-pressed="true"]:not(:disabled), .tn-pl:not(:disabled)' : '#tn-change'); });
+  tap('.tn-pl', b => { tnId = +b.dataset.id; tnMine = true; tnPick = false; menuSound('magnet'); tnAgain('#tn-change'); });
   tap('#tn-go', tnGo); tap('#tn-coach', () => tnTake()); tap('#tn-on', () => clubTrainBack());
 }
 /* Drawn again with the ring and the keyboard where they are wanted (to). */
@@ -126,7 +126,7 @@ function tnNav(el, dx, dy) {
   if (!el || !el.closest || dy || !dx) return null;
   const S = $('s-club-train'), left = el.closest('.tn-list') || (el.closest('.tn-games') && (el.getBoundingClientRect().right > $('tn-games').getBoundingClientRect().right - 8)), side = el.closest('.tn-side');
   if (dx > 0 && left) return tnPick ? $('tn-change') : S.querySelector('#tn-go') || S.querySelector('#tn-on') || S.querySelector('.tn-seg [aria-pressed="true"]');
-  if (dx < 0 && side && el.getBoundingClientRect().left < side.getBoundingClientRect().left + 40) return S.querySelector(tnPick ? '.tn-man[aria-pressed="true"]:not(:disabled), .tn-man:not(:disabled)' : '.tn-game[aria-pressed="true"]:not(:disabled)');
+  if (dx < 0 && side && el.getBoundingClientRect().left < side.getBoundingClientRect().left + 40) return S.querySelector(tnPick ? '.tn-pl[aria-pressed="true"]:not(:disabled), .tn-pl:not(:disabled)' : '.tn-game[aria-pressed="true"]:not(:disabled)');
   return null;
 }
 $('tn-back').addEventListener('click', e => { if (!careerTapEarly(e, tnAt)) clubTrainBack(); });
