@@ -26,7 +26,22 @@ function p3Install(buf) {                                   // the numbers in it
     const p = [P[3*i]/16000, P[3*i+1]/16000, P[3*i+2]/16000]; info[4*i] = A.part[i]; info[4*i+1] = A.ao[i];
     if (A.part[i] === 1 && Math.abs(p[0]) > 0.2) { const [a, b] = J[p[0] > 0 ? 'armR' : 'armL'], d = p3Sub(b, a); info[4*i+2] = clamp(255*r3Dot(d, p3Sub(p, a))/r3Dot(d, d), 0, 255); }
   }
-  Object.assign(P3, { H, A, info, file:buf, base:at }); return H;
+  p3Cut(H, A, info); Object.assign(P3, { H, A, info, file:buf, base:at }); return H;
+}
+/* What a patterned shirt needs to know of the cloth (p3Sewn, below). H.flat: for each build, how a corner's height and side become its place on the flat shirt. info's fourth: how much of a corner is
+   sleeve, 0 to 255, evened out from corner to corner */
+function p3Cut(H, A, info) {
+  const N = H.corners, P = A['pos.medium.m'], shirt = []; for (let i = 0; i < N; i++) if (A.part[i] === 1) shirt.push(i);
+  H.flat = {}; for (const b in H.builds) {
+    const Q = A['pos.' + b]; let n = 0, z = 0, q = 0, zz = 0, zq = 0, xx = 0, xq = 0;
+    for (const i of shirt) if (Math.abs(P[3*i]) < 2400) { const h = Q[3*i+2]/16000, v = A.pat[2*i+1]/8192, x = Q[3*i]/16000; n++; z += h; q += v; zz += h*h; zq += h*v; xx += x*x; xq += x*A.pat[2*i]/8192; }
+    const a = (n*zq - z*q)/(n*zz - z*z); H.flat[b] = [a, (q - a*z)/n, xq/xx];
+  }
+  const same = new Map(), at = new Int32Array(N).fill(-1); let w = [], n = [];
+  for (const i of shirt) { const k = P[3*i] + ',' + P[3*i+1] + ',' + P[3*i+2]; if (!same.has(k)) { same.set(k, w.length); w.push(0); n.push(0); } const j = at[i] = same.get(k); n[j]++; for (let c = 0; c < 4; c++) if (/^(arm|fore)/.test(H.bones[A.bone[4*i+c]])) w[j] += A.weight[4*i+c]; }
+  w = w.map((v, j) => v/n[j]);
+  for (let go = 0; go < 3; go++) { const s = w.slice(), k = w.map(() => 1); for (let t = 0; t < A.index.length; t += 3) if (at[A.index[t]] >= 0) for (let c = 0; c < 3; c++) { const a = at[A.index[t+c]], b = at[A.index[t+(c+1)%3]]; s[a] += w[b]; s[b] += w[a]; k[a]++; k[b]++; } w = s.map((v, j) => v/k[j]); }
+  for (const i of shirt) info[4*i+3] = Math.round(w[at[i]]);
 }
 function p3Load() {                                         // once a match, over the network or from the service worker's precache
   if (!PEOPLE3D.on || P3.slow || P3.state !== 'idle' || P3.tried > 2 || typeof fetch !== 'function' || typeof createImageBitmap !== 'function') return;
@@ -295,6 +310,11 @@ const p3Full = () => ({
 in vec3 vW,vR,vT,vN,vA,vB,vC;in vec4 vI;in vec2 vU,vQ;out vec4 o;
 uniform sampler2D uKit,uNum,uNrm,uAlb,uBump;uniform vec2 uCell;uniform float uTeam,uMud,uWet,uNear,uRim,uSeed,uShaved,uBold;uniform vec3 uCol[${R3_PARTS.length}],uIris;
 ${P3_BAND}
+uniform vec4 uPat[12];uniform float uSewn;
+vec2 sewn(){vec4 P=vec4(vW,1.);int s=vQ.x>0.?6:9;float arm=max(0.,vI.w/242.-.05)*smoothstep(.02,.12,abs(vQ.x)),f=smoothstep(-.06,.06,vR.y);vec2 q=vQ;
+ mat3x2 T=mat3x2(dot(uPat[0],P),dot(uPat[1],P),dot(uPat[2],P),dot(uPat[3],P),dot(uPat[4],P),dot(uPat[5],P));vec3 A=vec3(dot(uPat[s],P),dot(uPat[s+1],P),dot(uPat[s+2],P));
+ for(int i=0;i<2;i++){vec3 w;w.x=mix(.82*(1.-smoothstep(.90,1.35,q.y)),.56*(1.-smoothstep(.98,1.42,q.y)),f);w.z=mix(smoothstep(.96,1.42,q.y),.18+.82*smoothstep(1.06,1.42,q.y),f);w.y=1.-w.x-w.z;q=mix(T*w,A.xy,arm);}
+ q.y=mix(q.y,1.415-.27*A.z,smoothstep(.45,.95,arm));return q;}
 void main(){
  float part=floor(vI.x+.5),ao=vI.y/255.;bool cloth=part>.5&&part<4.5,skin=part<.5;vec3 V=normalize(uEye-vW),N=normalize(vN),nr=N,base,trim=uCol[2];
  vec2 at=uSeed*vec2(.071,.113);vec4 grit=mix(texture(uBump,vR.xz*1.7+at,.7),texture(uBump,vR.yz*1.7+at+.37,.7),smoothstep(.45,.80,abs(N.x)));   // soft in z, fine in w: from the front and from the side, one going over into the other, a little blurred, so that it does not crawl
@@ -304,7 +324,7 @@ void main(){
   float scalp=smoothstep(1.660,1.690,vR.z-.30*max(0.,vR.y-.02)+.10*smoothstep(.0,-.08,vR.y)-.02+.055*smoothstep(.02,-.05,vR.y))*step(1.5,vR.z);
   base*=mix(vec3(.95,.91,.89),vec3(1.05,1.04,1.03),grit.z);top=scalp;float thick=.97;if(uShaved>.5&&scalp>0.)thick=.6+.8*(n3(vR*900.)*.5-.25)*(1.-smoothstep(1.5,5.,900.*max(step3.x,max(step3.y,step3.z))));   // stubble, a grain at a time, until a grain is smaller than a dot of the picture
   base=mix(base,hue(uCol[6],1.),scalp*thick);}
- else if(part<1.5){base=texture(uKit,vec2((clamp(vQ.x+.5,0.,1.)*.98+.01+uTeam)*.5,(1.5-vQ.y)/.6)).rgb;
+ else if(part<1.5){vec2 c=uSewn>.5?sewn():vQ;base=texture(uKit,vec2((clamp(c.x+.5,0.,1.)*.98+.01+uTeam)*.5,(1.5-c.y)/.6)).rgb;
   vec2 q=vec2(vQ.x+.15,1.385-vQ.y)/.30;if(vR.y<0.&&vI.z<60.&&q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.){vec4 t=texture(uNum,(uCell+q)*.25,-uBold);base=mix(base,t.rgb/mix(1.,max(t.a,.02),uBold),mix(t.a,smoothstep(.05,.5,t.a),uBold));}
   base=mix(base,trim,band(vI.z/255.,.551,.003));}
  else if(part<2.5)base=trim;
@@ -391,6 +411,18 @@ function* p3Steps(gl) {
   }
   P3.gl = G;
 }
+/* Where the cloth is on the flat shirt, for a shirt with a pattern. Kept at each corner and carried straight across, it steps: under the chest the shirt is long thin triangles, some longer than a hoop is
+   wide, and in a bend a long one cuts the corner its short neighbours go round. So it is worked out at each dot, from where the cloth is now, by the way back through each bone to the shirt as it hung.
+   Twelve rows for the shader (sewn, in p3Full): across and up by his hips, his waist and his chest; then, for each arm, across, up and how far down it */
+const p3Rows = new Float32Array(48);
+function p3Sewn(m) {
+  const { model:M, bones, body } = m, [a, b, c] = P3.H.flat[body.name], to = [0, 1, 2].map(i => { const x = M[4*i], y = M[4*i+1], z = M[4*i+2], l = x*x + y*y + z*z; return [x/l, y/l, z/l, -(x*M[12] + y*M[13] + z*M[14])/l]; });
+  const back = (bone, j) => { const o = P3_B[bone]*12, r = [0, 0, 0, 0]; for (let i = 0; i < 3; i++) { const k = bones[o+4*i+j]; for (let n = 0; n < 4; n++) r[n] += k*to[i][n]; r[3] -= k*bones[o+4*i+3]; } return r; };
+  const across = r => r.map(v => v*c), up = r => [r[0]*a, r[1]*a, r[2]*a, r[3]*a + b], put = (i, r) => p3Rows.set(r, 4*i), mid = j => { const u = back('spine1', j), v = back('spine2', j); return u.map((k, i) => 0.6*k + 0.4*v[i]); };
+  put(0, across(back('pelvis', 0))); put(1, up(back('pelvis', 2))); put(2, across(mid(0))); put(3, up(mid(2))); put(4, across(back('spine3', 0))); put(5, up(back('spine3', 2)));
+  for (const [i, S] of [[6, 'R'], [9, 'L']]) { const [p, q] = body.J['arm' + S], d = p3Sub(q, p), l = r3Dot(d, d), r = [0, 1, 2].map(j => back('arm' + S, j)); put(i, across(r[0])); put(i + 1, up(r[2])); put(i + 2, [0, 1, 2, 3].map(n => (d[0]*r[0][n] + d[1]*r[1][n] + d[2]*r[2][n] - (n > 2 ? r3Dot(p, d) : 0))/l)); }
+  return p3Rows;
+}
 /* One man, in the shadow (light is null) or in the light. frame: something new each picture, so the light and the lens are set once in it. wear.fine: the full setting. The caller has seen that his programs are there (p3Has), and puts its own back */
 function p3Man(gl, m, view, light, frame, k, wear) {
   const G = P3.gl, which = light ? (wear.fine ? 'manFull' : 'man') : 'shade', pr = G.P[which], set = (p, n, kind, ...v) => { const at = p.at[n]; if (at !== undefined && at !== null) gl[kind](at, ...v); }, bind = (u, t) => { gl.activeTexture(gl.TEXTURE0 + u); gl.bindTexture(gl.TEXTURE_2D, t); };
@@ -401,8 +433,9 @@ function p3Man(gl, m, view, light, frame, k, wear) {
   }
   set(pr, 'uModel', 'uniformMatrix4fv', false, m.model); set(pr, 'uBones', 'uniform4fv', m.bones);
   if (light) {
-    set(pr, 'uCol', 'uniform3fv', k.cols); set(pr, 'uIris', 'uniform3fv', r3Hex(P3_IRIS[k.dark ? 2 : m.track.i%4])); set(pr, 'uTeam', 'uniform1f', m.track.p.team); set(pr, 'uCell', 'uniform2fv', k.cell); set(pr, 'uSeed', 'uniform1f', k.seed%100);
+    set(pr, 'uCol', 'uniform3fv', k.cols); set(pr, 'uIris', 'uniform3fv', r3Hex(P3_IRIS[k.dark ? 2 : Math.max(0, m.track.i)%4])); set(pr, 'uTeam', 'uniform1f', m.track.p.team); set(pr, 'uCell', 'uniform2fv', k.cell); set(pr, 'uSeed', 'uniform1f', k.seed%100);
     set(pr, 'uNear', 'uniform1f', m.near ?? 1); set(pr, 'uMud', 'uniform1f', wear.mud); set(pr, 'uWet', 'uniform1f', wear.wet); set(pr, 'uBold', 'uniform1f', wear.bold || 0); set(pr, 'uShaved', 'uniform1f', k.hair === 'shaved' ? 1 : 0); set(pr, 'uCap', 'uniform1f', k.hair === 'cap' ? 1 : 0);
+    if (wear.fine) { const t = M.kit[m.track.p.team], on = (t.design || (t.hoops ? 'hoops' : 'plain')) !== 'plain'; set(pr, 'uSewn', 'uniform1f', on ? 1 : 0); if (on) set(pr, 'uPat', 'uniform4fv', p3Sewn(m)); }
   }
   gl.bindVertexArray(G.vao[m.body.name]); gl.drawElements(gl.TRIANGLES, P3.H.triangles*3, gl.UNSIGNED_SHORT, 0);
   const on = light ? P3_WEAR[k.hair] || P3_WEAR.short : []; if (!on.length) return;

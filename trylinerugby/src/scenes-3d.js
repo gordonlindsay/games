@@ -13,7 +13,7 @@ const SCENE3D = { on:true, ruck:true, gap:45, kept:1, steal:1.95, clear:1.75 }; 
 // SCENE3D_TUNE
 const S3 = { ruck:null, last:-1e9, half:0, kept:0, match:null, warm:null, steps:null, from:0, gl:null, at:0, cut:null };
 const s3Can = () => SCENE3D.on && REPLAY3D.on && !R3.off && !!M && !!dayCurrent() && M.players.length <= 16;
-const s3Keeps = () => SCENE3D.on && !!dayCurrent();         // a match being played keeps the 3D ground in memory between its close-ups
+const s3Keeps = () => SCENE3D.on && (!!dayCurrent() || !!practice);         // a match being played keeps the 3D ground in memory between its close-ups
 const s3Busy = () => !!S3.ruck || !!M?.cut?.duel;
 
 /* ---------- the poses the replay has no need of ---------- */
@@ -344,6 +344,7 @@ function* s3WarmSteps() {
   const shot = { weather:matchConditions(), art:M.players.map(() => ({ wearShot:0 })) }, stage = r3StageSteps(shot), first = stage.next();
   if (!first.done) { const mine = R3.making = { gl:R3.gl, steps:stage }; yield; while (R3.making === mine) { if (stage.next().done) { if (R3.making === mine) R3.making = null; } yield; } }
   for (let n = 0; P3.state === 'loading' && n < 240; n++) yield;   // four seconds at most: after the first match they come from the phone's own store
+  if (practice) { while (P3.state === 'loading') yield; return; }   // a Skill Game has no close-up in 3D: its players are made next (m3Fit)
   yield* s3WarmMen(shot);
   if (P3.on || P3.state !== 'loading') return;
   while (P3.state === 'loading') yield;                     // a slow line: they are made when they come, in the next quiet
@@ -371,7 +372,7 @@ function* s3WarmMen(shot) {                                 // whichever men it 
 const S3_WARM = 450;                                        // milliseconds after a match comes up before it begins: past the press that started it, and a double tap's second
 function s3Warm() {
   if (S3.warm === M && !S3.steps) return;
-  if (!(s3Can() || m3May()) || M.phase === 'play' || M.cut || M.paused) return;
+  if (!(s3Can() || m3May()) || (practice ? !m3Quiet() : M.phase === 'play' || M.cut || M.paused)) return;
   if (S3.warm !== M) { S3.warm = M; S3.steps = (function* () { yield* s3WarmSteps(); yield* m3Fit(); })(); S3.from = performance.now() + S3_WARM; S3.gl = null; }
   if (performance.now() < S3.from) return;
   if (S3.gl && S3.gl !== R3.gl) { S3.steps = null; return; }   // the phone took the memory back part of the way: made when it is wanted
