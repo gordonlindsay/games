@@ -205,12 +205,12 @@ WORLD.nationClose = (seed = 5) => WORLD.nation(seed, 'close'); WORLD.none = () =
   // only where it helps: [the page, its state, whether a hint comes]. None on a page with nothing to be done on it yet, and none that is not so there
   const say = (made, open) => { made(); settings.helped = []; C.mode = !!C.job; open(); const id = on()[0], q = read(id).helps[0], e = $(id), was = e.querySelector; e.querySelector = s => (s === '[data-help]' && q ? { ...Q, dataset:{ help:q.id } } : null); pass(1200); const came = up() ? settings.helped.join() : ''; if (was) e.querySelector = was; else delete e.querySelector; hint.hidden = true; return came; };
   const mid = () => WORLD.mid(5), sum = () => WORLD.summer(5), early = () => WORLD.club(5), aged = (age, f) => () => { setAge(age); const j = f(); return j; }, sheet = v => () => { H.sheetOpen(); H.sheetView('players'); H.sheetView(v); }, bad = [], when = [
-    ['Transfers in the window', mid, () => C.marketOpen(), 'market'], ['Transfers while it is shut', early, () => C.marketOpen(), ''], ['Transfers in the red', () => { mid().funds = -900; }, () => C.marketOpen(), ''],
+    ['Transfers in the window', mid, () => C.marketOpen(), 'market'], ['Transfers with no window open', early, () => C.marketOpen(), 'market'], ['Transfers in the red', () => { mid().funds = -900; }, () => C.marketOpen(), 'market'],
     ['Sponsors in the summer', sum, () => C.sponsorsOpen(), 'sponsors'], ['Sponsors in the season', mid, () => C.sponsorsOpen(), ''], ['Match Day in the season', mid, () => C.worksOpen('tix'), 'day'], ['Match Day in the summer', sum, () => C.worksOpen('tix'), ''],
     ['Staff & Ground', mid, () => C.worksOpen(), 'works'], ['ticket prices, from Money', sum, () => { C.moneyShow(); pass(20); hint.hidden = true; C.tixOpen(); }, ''], ['the board', early, () => C.infoOpen(), 'board'], ['the board, a warning standing', () => { early().board.strikes = 1; }, () => C.infoOpen(), ''], ['the board on Juniors', aged('junior', early), () => C.infoOpen(), ''],
     ['Money', mid, () => C.moneyShow(), 'money'], ['Money on Juniors', aged('junior', early), () => C.moneyShow(), ''], ['a club\'s Scout', mid, sheet('scout'), 'scout'], ['a nation\'s Scout', () => WORLD.nation(5), sheet('scout'), ''], ['Formation', mid, sheet('formation'), 'tactics'] ];
   for (const [what, made, open, want] of when) { const got = say(made, open); setAge('adult'); if (got !== want) bad.push(`${what}: ${got || 'none'}, not ${want || 'none'}`); }
-  ok(!bad.length, `a hint only where it helps, ${when.length} pages and states: none on Transfers while it is shut or in the red, Sponsors in the season, Match Day in the summer, ticket prices from Money, a warning, Juniors' money or a nation's scout${few(bad)}`);
+  ok(!bad.length, `a hint only where it helps, ${when.length} pages and states: one on Transfers with no window open too; none on Sponsors in the season, Match Day in the summer, ticket prices from Money, a warning, Juniors' money or a nation's scout${few(bad)}`);
   [globalThis.setTimeout, globalThis.clearTimeout] = real; settings.coach = false; settings.helped = [];
 }
 
@@ -259,8 +259,11 @@ const works = (who, j) => {
   visit(who, [['Sponsors', () => C.sponsorsOpen()], ...C.SLOTS.flatMap(v => [['the ' + v, () => C.sponsorsTab(v)], ...[0, 1, 2].map(k => [`offer ${v}${k}`, () => { C.sponsorsTab(v); C.sponsorsPick(v + k); }]), ['more asked', () => void C.sponsorsAsk(2)], ['a signature asked', () => void C.sponsorsGo()]])]);
 };
 const market = (who, j) => {
-  visit(who, [['Transfers', () => C.marketOpen()]]); if (C.market(j).why === 'stage' || C.market(j).why === 'new') return;
-  for (const [tab, list] of [['free', () => C.market(j).free], ['clubs', () => C.market(j).rivals], ['bids', () => C.market(j).bids]]) visit(who, [[`Transfers, ${tab}`, () => C.marketTab(tab)], ...list().flatMap(x => [[`${tab} ${x.id}`, () => C.marketPick(x.id)], [`${tab} ${x.id} asked`, () => void C.marketSign()]])]);
+  visit(who, [['Transfers', () => C.marketOpen()]]); if (!C.scoutOn(j)) return;
+  const some = list => list.flatMap(x => [[`${C.marketState().tab} ${x.id}`, () => C.marketPick(x.id)], [`${x.id} asked`, () => void C.marketSign()]]);
+  for (const pos of [0, 1, 2, 3, 4, 5, 6, 7]) visit(who, [[`Transfers, at ${pos}`, () => void C.marketLook({ pos, where:'local', age:'any' })], ...some(C.search(j, { pos })), ['put on the shortlist', () => void C.marketShort()]]);
+  visit(who, [['Search, nobody there', () => { for (const pos of [1, 2, 3, 4, 5, 6, 7]) for (const age of ['young', 'prime', 'old']) if (!C.search(j, { pos, age }).length) return void C.marketLook({ pos, age }); }], ['the shortlist', () => C.marketTab('short')], ...some(C.shortlist(j)), ['one taken off', () => void C.marketShort()], ['the bids', () => C.marketTab('bids')], ...some(C.bids(j)), ['more asked', () => void C.marketAsk()]]);
+  for (const s of C.shortlist(j)) C.shortDrop(s.id);
 };
 const deals = (who, j) => {
   visit(who, [['Contracts', () => C.dealsOpen('all')], ...each(j.pool, 'the contract of', m => C.dealsPick(m.id)), ['Release asked', () => C.dealsAsk()], ['kept', () => C.dealsKeep()], ['Ending', () => C.dealsTab('end')]]);
@@ -335,7 +338,7 @@ function odd() {
   ok(!bad.length, `a button that cannot be pressed says why or when: Add a Year in the last season, Release for the money and for a squad of 14, on Contracts and on Squad, a bid for one of the last 14 on its row and on Accept${bad.length ? '. Not: ' + bad.join(' | ') : ''}`);
 }
 /* And none that was never met: a sentence written for these pages (src/ui-club*, ui-coach*, ui-squad) was read above, or it is not on a page: [the function it is written in, what it is]. */
-const OFF_PAGE = [[/^(hcKeyHtml|hcSwapOpen)$/, 'on a card: the Key, Make Room'], [/^(hw|HW|tk|TK)/, 'in a match being watched, and a team talk'], [/^(hzMarks|hzRow|hzSwap)$/, 'said to a screen reader'], [/^(scWhy|hzScoutDraw|hzAuto|hkSquadNote|HK_TRAIT_SAY|hxView)$/, 'a scout\'s reason, a star, news: whichever came up']];
+const OFF_PAGE = [[/^(hcKeyHtml|hcSwapOpen|mkWhereSay)$/, 'on a card: the Key, Make Room, Where to Look'], [/^(mkShortGo|mkMore)$/, 'what was just done, for a screen reader or over nobody picked'], [/^(hw|HW|tk|TK)/, 'in a match being watched, and a team talk'], [/^(hzMarks|hzRow|hzSwap)$/, 'said to a screen reader'], [/^(scWhy|hzScoutDraw|hzAuto|hkSquadNote|HK_TRAIT_SAY|hxView)$/, 'a scout\'s reason, a star, news: whichever came up']];
 {
   const met = [...new Set(allRead)].join('\n'), src = {}, un = []; let n = 0;
   const inside = (f, line) => { const L = src[f] ||= file('src/' + f).split('\n'); for (let i = line - 1; i >= 0; i--) { const m = /^(?:async )?(?:function\*? |const |let )(\w+)/.exec(L[i]); if (m) return m[1]; } return ''; };
