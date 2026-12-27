@@ -263,7 +263,7 @@ function renderHc() {
   $('hk-back').setAttribute('aria-label', clubLinked() ? T_('Back') : T_('Back to Menu')); $('hk-back').classList.toggle('mb-menu', !clubLinked());   // both jobs: this page is a step in from the club's, and its < goes back there
   $('hk-table').textContent = hcTableName(hc); hkResignOff();
 }
-function hkResignOff() { hkLeaving = false; $('hk-resign').textContent = T_('Resign##leave the job of coaching a nation'); $('hk-resign').classList.remove('warn'); }
+function hkResignOff() { hkLeaving = false; for (const id of ['hk-resign', 'hy-resign']) { $(id).textContent = T_('Resign##leave the job of coaching a nation'); $(id).classList.remove('warn'); } }
 /* Every button of the hub held for a moment after it comes up (hkHubAt): a double tap on Next, Continue or Announce Squad never lands on
    Pick Team, Squad, Skip Ahead or Back (the review of Head Coach v2, 21 Dec 2026: Skip Ahead's Continue tapped twice opened the team sheet). */
 const hkHub = f => e => { if (!careerTapEarly(e, hkHubAt)) f(e); };
@@ -274,11 +274,12 @@ barTap('hk-squad', () => hcSquadOpen(hkWaits() ? 'view' : 'pick'));   // on Squa
 $('hk-table').addEventListener('click', hkHub(hcTableOpen));
 /* Resign, on the nation's own page (the owner, 27 Dec 2026: "Allow me to resign from national coach too"): two taps, as Start Fresh on Manage, which did
    it until then and never said so. A nation the club's call gave: the club carries on, its Union Watch from 0 (hcEnd), so a nation can call again. */
-$('hk-resign').addEventListener('click', hkHub(() => {
-  if (!hkLeaving) { hkLeaving = true; confirmArm(); $('hk-resign').textContent = T_('Tap Again to Resign'); $('hk-resign').classList.add('warn'); return; }
+function hkResign(id) {
+  if (!hkLeaving) { hkLeaving = true; confirmArm(); $(id).textContent = T_('Tap Again to Resign'); $(id).classList.add('warn'); return; }
   if (confirmSoon()) return;
   const both = clubLinked(); hkLeaving = false; hcEnd(); if (both) clubHubOpen(); else manageOpen('nation');
-}));
+}
+$('hk-resign').addEventListener('click', hkHub(() => hkResign('hk-resign')));
 $('hk-skip').addEventListener('click', hkHub(() => { if (clubLinked()) hcClubMode = true; hcSkipOpen(); }));   // both jobs: the club's Skip Ahead, which runs both
 $('hk-back').addEventListener('click', hkHub(() => (clubLinked() ? clubHubOpen() : goHome($('b-manage')))));   // Menu, as the club's page has it
 
@@ -299,7 +300,7 @@ function renderHcSquad() {
   const hc = hcJob(), pick = hkSquadMode === 'pick', kids = hkKids(), squad = new Set(hc.squad || []);
   hcTitle('hq-title', pick ? T_('Squad Day') : T_('Squad'), hc.stage === 'close' ? sideName(hkMe(hc)) + ' · ' + T_('Close Season') : hcWhose(hc));
   const over = pick ? hkSel.size - HC.squad : 0, off = over > 0 ? ' · ' + T_('Take {0} Out', over) : over < 0 ? ' · ' + T_('Pick {0} More', -over) : '';   // why Announce Squad is off
-  $('hq-line').textContent = pick ? hkSquadNote || T_('{0} of {1} picked', hkSel.size, HC.squad) + off : ''; $('hq-line').hidden = !pick; hkSquadNote = null;
+  $('hq-line').textContent = pick ? hkSquadNote || sideName(hkMe(hc)) + ' · ' + T_('{0} of {1} picked', hkSel.size, HC.squad) + off : ''; $('hq-line').hidden = !pick; hkSquadNote = null;
   $('hq-auto').hidden = !pick || kids; $('hq-go').hidden = !pick;
   $('hq-go').disabled = pick && hkSel.size !== HC.squad; $('hq-go').innerHTML = T_('Announce Squad') + (cbRun ? `<span class="hsub">${T_('Skip Ahead Carries On')}</span>` : '');   // cbRun: Automatic brought it up, and the announcement answers it
   $('s-coach-squad').classList.toggle('hq-view', !pick);
@@ -788,15 +789,15 @@ function hzTray(S) {
     return;
   }
   const me = hkMe(S.hc), who = (m, cls) => {
-    const sh = S.s.xi.indexOf(m.id) + 1, stars = sh && (S.stars.get(sh) || []).length ? hkStar : '', at = B ? hkShirtName(sh || m.pos) : sh ? T_('No. {0}##shirt', sh) + ' ' + hkShirtName(sh) : T_('Bench') + ' · ' + hkShirtName(m.pos);
+    const sh = S.s.xi.indexOf(m.id) + 1, stars = sh && (S.stars.get(sh) || []).length ? hkStar : '', off = !B && sh && S.out.has(sh) ? T_('Out of Position') + ' · ' + hzOutSay(S.out.get(sh)) : '', at = off ? off : B ? hkShirtName(sh || m.pos) : sh ? T_('No. {0}##shirt', sh) + ' ' + hkShirtName(sh) : T_('Bench') + ' · ' + hkShirtName(m.pos);
     return `${squadFace(m, me, sh || m.pos, B ? '' : 'big')}<button class="hz-who ${cls}" data-player="${m.id}" aria-label="${esc(T_('Player Sheet: {0}', hcName(m)))}"><span class="top"><span class="n" data-hfit="11">${esc(hcName(m))}</span>${hzInfo}</span>
-      <span class="where" data-hfit="drop" data-hfloor="11" data-short="${esc(B ? T_('No. {0}##shirt', sh || m.pos) : hkShirtName(sh || m.pos))}">${at}</span>${B ? '' : `<span class="where age"><span>${T_('Age {0}', m.age)}</span>${m.age < HC.peak ? hkPotStars(m) : ''}</span>`}<span class="sub">${S.away.includes(m) ? `<span class="hz-why f3" data-hfit="11">${hzWhy(S, m)}</span>` : hzFit(m)}${hkForm(m)}${stars}</span></button>`;
+      <span class="where" data-hfit="drop" data-hfloor="11" data-short="${esc(off ? T_('Out of Position') + ' ' + (S.out.get(sh) == null ? T_('Cover##a player out of position, with nobody else for the shirt') : hzSign(S.out.get(sh))) : B ? T_('No. {0}##shirt', sh || m.pos) : hkShirtName(sh || m.pos))}">${at}</span>${B ? '' : `<span class="where age"><span>${T_('Age {0}', m.age)}</span>${m.age < HC.peak ? hkPotStars(m) : ''}</span>`}<span class="sub">${S.away.includes(m) ? `<span class="hz-why f3" data-hfit="11">${hzWhy(S, m)}</span>` : hzFit(m)}${hkForm(m)}${stars}</span></button>`;
   };
   tray.setAttribute('aria-label', B ? hcName(A) + ' / ' + hcName(B) : hcName(A));
   if (!B) {
     const best = hzBestAt(A), here = n ? hcRating(A, n) : 0, lost = n && best.n !== n && best.r > here, out = n && S.out.has(n);
     const bestSay = lost ? T_('Best at {0}: {1}##a shirt, and the rating there', hkShirtName(best.n), best.r) : '', no = hzCannot(S, A);
-    tray.innerHTML = `<div class="hz-id">${who(A, 'a')}${x}</div>${out ? `<p class="hz-at" data-hfit="11">${T_('Out of Position')} · ${hzOutSay(S.out.get(n))}</p>` : ''}${lost ? `<p class="hz-at best" data-hfit="drop" data-hfloor="11" data-short="${esc(bestSay)}">${n !== A.pos && !out ? T_('Out of Position') + ' · ' : ''}${bestSay}</p>` : ''}${no ? `<p class="hz-at" data-hfit="11">${no}</p>` : ''}${hzStats(A, null, n || A.pos)}`;
+    tray.innerHTML = `<div class="hz-id">${who(A, 'a')}${x}</div>${lost ? `<p class="hz-at best" data-hfit="drop" data-hfloor="11" data-short="${esc(bestSay)}">${n !== A.pos && !out ? T_('Out of Position') + ' · ' : ''}${bestSay}</p>` : ''}${no ? `<p class="hz-at" data-hfit="11">${no}</p>` : ''}${hzStats(A, null, n || A.pos)}`;
     squadFaces(tray); return;
   }
   const sb = S.s.xi.indexOf(B.id) + 1, no = hzCannot(S, B) || hzCannot(S, A);
@@ -1332,6 +1333,7 @@ function renderHcClose() {
   for (const b of $('hy-prog').querySelectorAll ? $('hy-prog').querySelectorAll('.hy-up') : []) b.addEventListener('click', e => { if (!careerTapEarly(e, hkCloseAt)) hcPromoteTap(+b.dataset.up); });
   hkUpMark();
   const both = clubLinked();                          // both jobs: Start Season starts the club's season and the nation's year; the nation's Back is the club's close season (src/ui-club-call.js)
+  hkResignOff(); $('hy-resign').hidden = club;          // a nation's close season alone
   $('hy-back').textContent = both && !club ? T_('Back') : T_('Back to Manage');
   if (nat) clubNatBind();
   $('hy-go').textContent = club || both ? T_('Start Season {0}', both ? clubJob.year : hc.year) : T_('Start Year {0}', hc.year + 1);   // a club's year is already the next (clubSeasonEnd)
@@ -1434,6 +1436,7 @@ function hcYearGo() {
 $('hy-go').addEventListener('click', e => { if (!careerTapEarly(e, hkCloseAt)) hcYearGo(); });   // held as it comes up: Skip Ahead's Continue tapped twice never starts the next year unseen
 $('hy-back').addEventListener('click', e => { if (careerTapEarly(e, hkCloseAt)) return; if (clubLinked() && !hcClubMode) clubHubOpen(); else manageOpen(hcClubMode ? 'club' : 'nation'); });   // Back to Manage, a club's close season and a nation's, its job's card in focus (the review of Club 2: it went to the home)
 $('hy-squad').addEventListener('click', e => { if (!careerTapEarly(e, hkCloseAt)) hcSquadOpen('view'); });
+$('hy-resign').addEventListener('click', e => { if (!careerTapEarly(e, hkCloseAt)) hkResign('hy-resign'); });   // in its close season too, when its own page is not to be had
 
 /* ---------- Skip Ahead ---------- */
 /* The hub's Skip Ahead: two choices, each a button that goes at once (the owner, 25 Dec 2026: "it should only really be skip ahead either automatic

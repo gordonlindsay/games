@@ -456,8 +456,8 @@ await (async () => {
       await step('hf-auto', 's-coach-run'); await on('s-coach-skipped');
       await step('hg-go', 's-club-market'); await step('mk-back', 's-club'); await step('cb-skip', 's-coach-skip'); await step('hf-auto', 's-coach-run'); await on('s-club-end');   // the halfway window, its one stop on the way (25 Dec 2026), and the season's end
       await step('cv-go', 's-club-paper'); await step('cp-go', 's-coach-close');
-      const youth = await page.evaluate(() => ({ list:document.querySelectorAll('#s-coach-close .hy-u20s, #s-coach-close .hy-up').length, labels:[...document.querySelectorAll('#hy-body .hy-list > .lbl')].map(e => e.textContent) }));   // the lists' own words, not the tiles'
-      ok(!youth.list && youth.labels.join() === 'Retired,Academy', `${kind}: a club's close season has its own retirements and academy, not the nation's Under-20s (${youth.labels.join(', ')})`);
+      const youth = await page.evaluate(() => ({ list:document.querySelectorAll('#s-coach-close .hy-u20s, #s-coach-close .hy-up').length, labels:[...document.querySelectorAll('#hy-body .hy-list > .lbl')].map(e => e.textContent), gone:((window.__tryline.club.job.report || {}).retired || []).length }));   // the lists' own words, not the tiles'
+      ok(!youth.list && youth.labels.join() === (youth.gone ? 'Retired,Academy' : 'Academy'), `${kind}: a club's close season has its own retirements and academy, not the nation's Under-20s (${youth.labels.join(', ')})`);
       await step('hy-go', 's-club');
       const job1 = await page.evaluate(() => { const j = window.__tryline.club.job; return j && { year:j.year, round:j.round, stage:j.stage, hist:j.history.length, title:document.getElementById('cb-title').textContent }; });
       ok(job0 && job1 && job1.year === 2 && job1.stage === 'tests' && job1.round === 0 && job1.hist === 1, `${kind}: home, Manage, Coach a Club, Take the Job (${job0 && job0.id}), two games and one watched, the table, the club's page, Skip Ahead to the season's end, Continue, the close season and season 2's hub (${job1 && job1.title})`);

@@ -88,7 +88,7 @@ function mkSide(V, list) {
   const job = clubJob, x = list.find(q => q.id === mkPick), side = $('mk-side'), shut = mkShut(V.why), pair = (l, v) => T_('{0}: {1}##a label and what it holds', l, v), left0 = pair(T_('Signings Left'), V.left);
   side.hidden = !x && !mkSaid && !list.length;
   if (!x) {
-    const win = shut && V.why === 'stage' && mkOpens(job) ? T_('Window Opens in Round {0}', clubMidRounds(job).from) : shut || V.window === 'mid' ? pair(T_('Window##when players can be signed'), mkWhen(job)) : '';   // in the summer it is open until the season starts
+    const when = mkWhen(job), r = clubMidRounds(job).from, win = shut && when === T_('From Round {0}', r) ? T_('Window Opens in Round {0}', r) : shut || V.window === 'mid' ? pair(T_('Window##when players can be signed'), when) : '';   // in the summer it is open until the season starts
     side.innerHTML = `<div class="mk-help">${mkSaid ? `<p class="mk-said">${esc(mkSaid)}</p>` : ''}${list.length ? `<p class="ph-tap">${T_('Tap a Player')}</p>` : ''}${mkView === 'bids' ? '' : [V.why ? '' : left0, win].filter(Boolean).map(t => `<p class="mk-win">${esc(t)}</p>`).join('')}</div>`;
     return;
   }

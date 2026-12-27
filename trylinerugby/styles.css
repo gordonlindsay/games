@@ -3460,7 +3460,7 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
    marked; the club's page three lists, each scrolling past about 12 rows. */
 .mg-jobs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 #cb-reset,#hk-reset{grid-row:2;min-height:44px}#hk-reset{grid-column:2}   /* Start Fresh under its own job, wherever the other has none */
-.hk-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.hk-pair .btn{min-height:44px;white-space:nowrap}   /* the nation's own page: its table, and the way out of the job */
+.hk-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.hk-pair .btn{min-width:0;min-height:44px;padding-block:2px;line-height:1.1;text-wrap:balance}   /* the nation's own page: its table, and the way out of the job */
 .btn.mg-job{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;min-height:96px;padding:12px 16px;text-align:left;text-transform:none;letter-spacing:0}
 .mg-job .jersey{width:56px;height:56px}
 .mg-job .jersey.mg-blank{background:var(--panel-hi);border:1.5px dashed var(--rule-hi)}
@@ -3631,6 +3631,7 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
 @media (orientation:landscape) and (max-width:700px){
   .cm-close.hy-list{padding-inline:5px}
   .cm-close .cb-desk{grid-template-columns:minmax(0,1.16fr) minmax(0,.86fr) minmax(0,1.16fr) minmax(0,.95fr) minmax(0,1.27fr)}
+  :root:lang(es) .cm-close .cb-desk{grid-template-columns:minmax(0,1.14fr) minmax(0,.84fr) minmax(0,1.24fr) minmax(0,.94fr) minmax(0,1.24fr)}   /* Spanish: 2 ofertas (2 Bids) ran 2px past Transfers (27 Dec 2026) */
   :root:lang(ja) .cm-close .cb-desk{grid-template-columns:minmax(0,1.12fr) minmax(0,.77fr) minmax(0,1.32fr) minmax(0,.86fr) minmax(0,1.02fr)}   /* Japanese: Transfers wider, from Contracts, Sponsors and Staff & Ground, or オファー2件 (2 Bids) ran 5px past it at 568x320 (26 Dec 2026) */
   .cm-close .hk-target.cb-tile{padding:3px 6px}
   .cm-close .cb-tile .lbl{letter-spacing:.02em}
@@ -3773,6 +3774,7 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
 .lg-bring{display:flex;flex:none;align-items:baseline;justify-content:space-between;gap:10px;padding:8px 14px;border-top:1.5px solid var(--rule)}   /* one fact, on a line */
 .lg-bring span{min-width:0;overflow:hidden;color:var(--chalk-dim);font:700 13px/1.1 var(--body);white-space:nowrap}
 .lg-bring b{font:900 18px/1 var(--display)}
+.lg-bring span:first-child{flex:none}.lg-bring b:last-child{min-width:0;overflow:clip visible;white-space:nowrap}   /* the season whole, and its record fitted beside it (Spanish and Italian, with a draw in it) */
 @media (orientation:landscape) and (max-height:560px){   /* a phone on its side: the page never scrolls; the two boxes take the height left */
   #s-club-leagues{overflow:hidden;padding-block:calc(env(safe-area-inset-top,0px) + 12px) calc(env(safe-area-inset-bottom,0px) + 10px)}
   .lg-wrap{gap:10px}
@@ -4786,6 +4788,7 @@ marker.tc-run path{fill:var(--chalk)}
 .cb-lbl{flex:none;color:var(--chalk);font:700 16px/1.2 var(--body);white-space:nowrap}
 .cb-need{flex:0 1 auto;min-width:0;overflow:hidden;color:var(--flood);font:700 13px/1.2 var(--body);white-space:nowrap}
 .hk-target.cb-big b,.hk-target.cb-big b:last-child{flex:1 1 0;min-width:0;margin:0;overflow:clip visible;font:900 25px/1.05 var(--display);text-align:right;text-transform:uppercase;white-space:nowrap}
+.cb-big b small{margin-right:.05em;color:var(--chalk-dim);font:700 13px/1 var(--body);text-transform:none}   /* what the figure is */
 .cb-dot{flex:none;width:9px;height:9px;border-radius:50%;background:var(--flood)}   /* something here needs you: what, the words beside it say */
 .hk-target.cb-big:has(.cb-bar){padding-bottom:12px}
 .cb-big .cb-bar{position:absolute;right:16px;bottom:6px;left:16px;height:4px;border-radius:2px}
@@ -4818,6 +4821,9 @@ marker.tc-run path{fill:var(--chalk)}
   .cb-big .cb-bar{bottom:4px}
 }
 @media (max-width:620px){
+  .cb-big b small{font-size:11px}
+  .cb-big:has(small) .cb-lbl{font-size:14px}
+  .hk-target.cb-tile.cb-big:has(small){gap:5px;padding-inline:9px}
   .cb-shirt{margin-right:8px}
   .cb-shirt .jersey{width:36px;height:36px}
   .cb-shirt .ovr{min-width:26px;font-size:14px}
@@ -4827,6 +4833,7 @@ marker.tc-run path{fill:var(--chalk)}
   .cb-vs:has(+ .cb-foot[hidden]) .jersey{width:72px;height:72px}
 }
 @media (orientation:landscape) and (max-height:345px){ .cb-desk.cb-tiles{gap:4px}.cb-wrap{gap:6px;padding-bottom:6px}.cb-head .title{font-size:28px} }   /* 844x340 with an iPhone's home bar under the bar: 21px less */
+@media (orientation:landscape) and (max-height:345px) and (max-width:740px){ #s-club{padding-top:calc(var(--sat) + 3px)}#s-club .cb-wrap{gap:4px;padding-bottom:3px}.cb-next{padding-block:5px}.cb-foot{margin-top:3px}.cb-vs:has(+ .cb-foot[hidden]) .jersey{width:64px;height:64px} }   /* the same on a narrower phone */
 
 /* ===== Skip Ahead's Game by Game, a result at a time (the owner, 26 Dec 2026: "you should still stop for results ... to be able to see what's going on with the season"; src/ui-coach-run.js) =====
    The result and your last few on the left, the table round your place on the right, and along the foot, in the bar of Manage's pages (.mbar), Stop Here, what comes next (with Auto on,
@@ -5240,6 +5247,8 @@ marker.tc-run path{fill:var(--chalk)}
 /* Staff & Ground: a narrow list and a wide panel, its pictures as large as it has room for (the owner, 27 Dec 2026: "The facilities screen should have the pictures larger. Move the
    vertical divider further left as there is plenty of dead space between the items and their cost") */
 #wk-main{grid-template-columns:minmax(0,.7fr) minmax(0,1fr)}
+@media (max-width:740px){ :root:not(:lang(en)) #wk-main{grid-template-columns:minmax(0,.95fr) minmax(0,1fr)} }   /* longer names than the English ones */
+@media (max-width:740px){ #wk-main.wk-crew{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr)} }   /* a wage a season is longer than a building's price, and staff have no pictures: Commercial was cut at 568 */
 #wk-main .wk-two{max-height:none;gap:8px;margin-bottom:6px}
 .wk-fig{position:relative;flex:1 1 0;min-width:0;margin:0;overflow:hidden;border-radius:8px}
 #wk-main .wk-fig .wk-art{display:block;width:100%;height:100%;border-radius:8px}
@@ -5247,6 +5256,8 @@ marker.tc-run path{fill:var(--chalk)}
 .wk-fig.up figcaption{color:var(--flood)}
 #wk-side .wk-two + .wk-line{border-top:0}
 #wk-side .mk-btns{padding-top:4px}
+#s-coach-close .row2:has(> #hy-resign:not([hidden])){grid-template-columns:repeat(3,minmax(0,1fr))}
+.lg-bring + .lg-bring{padding-top:0;border-top:0}
 /* Money: what there is now, as large as its panel has room for beside the season's lines */
 @media (orientation:landscape){
   .cm-lists.ci-n2 > :first-child{display:flex;flex-direction:column}
@@ -5255,6 +5266,8 @@ marker.tc-run path{fill:var(--chalk)}
   #s-club-money:not(.cm-mid,.cm-tight) .cm-lists.ci-n2 > :first-child .ci-rows li b{font-size:26px;white-space:nowrap}
   #s-club-money:not(.cm-mid,.cm-tight) .cm-lists.ci-n2 > :first-child .ci-rows li span{font-size:17px}
 }
+.hy-player.mk-row:not(.said):has(> .mk-at > .mk-why) > .mk-at{grid-column:2 / 4}   /* why not beside the age, under the fee as well: whole in the longest language */
+.hy-player.mk-row:not(.said):has(> .mk-at > .mk-why) > .mk-cost{grid-row:1}
 /* Transfers: the lines of the two players spread down the panel, not squeezed at its top */
 @media (orientation:landscape){
   #mk-side .hz-stats{flex:1 1 auto}

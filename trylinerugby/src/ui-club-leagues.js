@@ -54,11 +54,11 @@ function renderClubLeagues() {
 }
 /* The league picked: its head, its table or your results, and its usual crowd. */
 function lgSide() {
-  const job = clubJob, i = lgPick, mine = i === clubYour(job), k = job.chain[i].k, L = lgOf(i), res = mine && lgView === 'results';
+  const job = clubJob, i = lgPick, mine = i === clubYour(job), k = job.chain[i].k, L = lgOf(i), res = mine && lgView === 'results', me = mine ? clubTable(job, i, job.round).find(r => r.id === job.id) : null;   // your season so far, here once the Club page and the table say it no more
   $('lg-views').hidden = !mine || !L.rounds;
   for (const b of $('lg-views').querySelectorAll ? $('lg-views').querySelectorAll('[data-view]') : []) b.setAttribute('aria-pressed', String(b.dataset.view === lgView));
   $('lg-side').innerHTML = `<div class="lg-top"><b data-hfit="13">${esc(clubDivName(k))}</b><span>${esc(lgRound(i))}</span></div><ol class="lg-list" id="lg-list" data-scroll tabindex="0" aria-label="${esc(clubDivName(k) + ', ' + (res ? T_('Results') : T_('Table##league')))}">${res ? lgResults() : lgRows(i)}</ol>
-    <div class="lg-bring"><span data-hfit="11">${T_('Usual Crowd')}</span><b>${langNum(clubPeople(job, clubUsualCrowd(i), i))}</b></div>`;
+    ${me && me.W + me.D + me.L ? `<div class="lg-bring"><span data-hfit="11">${T_('Season {0}', job.year)}</span><b data-hfit="13">${[T_('Won {0}', me.W), me.D ? T_('Drawn {0}', me.D) : '', T_('Lost {0}', me.L)].filter(Boolean).join(' · ')}</b></div>` : ''}<div class="lg-bring"><span data-hfit="11">${T_('Usual Crowd')}</span><b>${langNum(clubPeople(job, clubUsualCrowd(i), i))}</b></div>`;
 }
 const lgBar = t => `<i class="lg-kit" style="--k:${HEX.test(t.kit) ? t.kit : '#888888'}"></i>`;
 function lgRows(i) {
