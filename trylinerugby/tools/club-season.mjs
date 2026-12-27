@@ -9,6 +9,8 @@
 //   5. a 10-season Skip Ahead, sacks taken as they come
 //   6. an Instant bot from mid-pyramid moves a median of 0 levels (+-1) in 10 seasons (and the figure from the bottom, printed)
 //   7. growth: Play >= Watch >= Instant, from the same squad and the same close season
+//  7a. retirement (the owner, 26 Dec 2026: "Retirement should be closer to 35 than 30"): nobody before 33, as often at each age as said, everyone by
+//      37, at 35 on average give or take half a year; one asked for another year plays it, never past 37
 //  7b. Watch at a club: no input is Instant's game, closed mid-Watch it finishes the same, Kids no tactics, the nation's job untouched
 //   8. no flag, crest or professional name and no em dash in anything club mode says; every phrase neutral (its money words are Club 4's,
 //      allowed and checked by tools/coach.mjs section 9b and tools/club-money.mjs)
@@ -306,6 +308,21 @@ const botRuns = {};
     ok(six && seven === null && Object.keys(f.mine).length === 6, 'on the iPhone the sixth free game is watched to its end, the seventh is the Full Game\'s');
   }
   C.job = null; C.mode = false;
+}
+
+// 7a. retirement (the owner, 26 Dec 2026: "Retirement should be closer to 35 than 30"): the age he turns at the close season
+{
+  const n = {}, gone = {}; let asked = 0, past = 0;
+  for (let s = 1; s <= 24; s++) {
+    const j = fresh({ seed:900 + s, id:C.offersAt(C.floorFor({ union:'ENG', county:'SUR' }), 900 + s)[0] }); season(j); j.board.strikes = 0; j.pool.forEach((m, i) => { m.age = 31 + (i + s) % 7; m.c = 3; m.st = i % 2 ? 0 : 9; });   // played or not, it is his age that decides
+    const was = j.pool.map(m => [m.id, m.age + 1]), one = j.pool.find(m => m.age === 35), last = j.pool.find(m => m.age === 37); j.ask = { ...j.ask, last:{ y:j.year, id:s % 2 ? one.id : last.id, on:1 } };
+    C.advance(); if (j.stage !== 'close') continue;
+    for (const [id, age] of was) { const off = !H.man(j, id); if (id === j.ask?.last?.id || id === (s % 2 ? one.id : last.id)) { if (s % 2) asked += off ? 1 : 0; else past += off ? 0 : 1; continue; } n[age] = (n[age] || 0) + 1; if (off) gone[age] = (gone[age] || 0) + 1; }
+  }
+  const r = a => (gone[a] || 0)/n[a], want = a => (a >= H.HC.last ? 1 : H.HC.retire[a] || 0), ages = Object.keys(n).map(Number), says = ages.map(a => `${a} ${Math.round(100*r(a))}% of ${n[a]}`).join(', ');
+  ok(ages.length === 7 && ages.every(a => n[a] >= 30 && (want(a) === 0 || want(a) === 1 ? r(a) === want(a) : Math.abs(r(a) - want(a)) <= 3*Math.sqrt(want(a)*(1 - want(a))/n[a]))), `retired as they turn each age: ${says}`);
+  let left = 1, mean = 0; for (let a = 30; a <= H.HC.last; a++) { mean += a*left*want(a); left *= 1 - want(a); } ok(Math.abs(mean - 35) <= 0.5 && left === 0, `on average at ${mean.toFixed(1)}, closer to 35 than 30, and nobody past ${H.HC.last}`);
+  ok(!asked && !past, 'one asked for another year plays it, but never past 37');
 }
 
 // 8. no flag or crest, no professional name, no em dash, every phrase neutral (the money: tools/coach.mjs 9b, Club 4)

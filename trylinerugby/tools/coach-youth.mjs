@@ -3,11 +3,11 @@
 //   1. the helpers on a plain job (club mode will reuse them): youthIntake (17 or 18, uncapped, potential in its range, the room left of
 //      8, names nobody else has), youthPromote (at most 3, while the pool has room, each with his first year), retireRoll (one answer a
 //      player and a seed, whatever was drawn before it), and the same seed the same intake
-//   2. retirement's odds on their own: the hidden peak age 31 to 33, a third each; 35% after the season at pk, 60% after pk+1, always after
-//      pk+2, nobody past 35; whole careers rolled a year at a time, at least 5% playing at 35 and none at 36
+//   2. retirement's odds on their own: the hidden peak age 33 to 35, a third each; 35% after the season at pk, 60% after pk+1, always after
+//      pk+2, nobody past 37; whole careers rolled a year at a time, the last season at 35 on average, at least 5% playing at 37 and none at 38
 //   3. in the game, ten years on 24 jobs: every retirement warned a season ahead and every warning coming true, the warnings' rates by age
-//      against the peak as the spec has them, at least 5% of those who play at 31 (in years 1 to 6, so four more seasons are seen) playing
-//      at 35, nobody in any squad past 35
+//      against the peak as the spec has them, at least 5% of those who play at 33 (in years 1 to 6, so four more seasons are seen) playing
+//      at 37, nobody in any squad past 37
 //   4. the list's limits in the game: never more than 8, 17 to 20 through the season (21 only at the close season, Last Chance), the intake
 //      17 or 18, at most 3 promoted a close season, gone at 21 unless promoted; Promote by hand (a fourth refused, a second tap taking it
 //      back, refused with the pool full); the academy filling the pool where it is short
@@ -66,7 +66,7 @@ const until = (stage, cap = 400) => { for (let g = 0; g < cap && H.get().stage !
   const nat = nation('FRA'), row = H.row(nat), mk = () => { const { men, nid } = H.poolNew(nat, 77); return { seed:77, year:3, nid, pool:men, youth:[] }; };
   const J = mk(), ids0 = new Set(J.pool.map(m => m.id));
   const got = H.youthIntake(J, { n:3, potLo:60, potHi:120, row, nat:'FRA' });
-  ok(got.length === 3 && J.youth.length === 3 && got.every(m => m.age >= 17 && m.age <= 18 && m.caps === 0 && m.pz >= 60 && m.pz <= 120 && m.pot === m.pz && m.pk >= 31 && m.pk <= 33 && m.rt === false && !J.pool.includes(m) && !ids0.has(m.id)),
+  ok(got.length === 3 && J.youth.length === 3 && got.every(m => m.age >= 17 && m.age <= 18 && m.caps === 0 && m.pz >= 60 && m.pz <= 120 && m.pot === m.pz && m.pk >= 33 && m.pk <= 35 && m.rt === false && !J.pool.includes(m) && !ids0.has(m.id)),
     `youthIntake on a plain job: three, 17 or 18, uncapped, potential 60 to 120, outside the pool (${got.map(m => `${H.name(m)} ${m.age} pos ${m.pos} pz ${m.pz}`).join(', ')})`);
   const names = J.pool.concat(J.youth).map(m => H.nameKey(m.s));
   ok(new Set(names).size === names.length && J.youth.every(m => H.nameOk(m.s)), 'their names: nobody else\'s in the pool or the list, each one the name check passes');
@@ -84,39 +84,39 @@ const until = (stage, cap = 400) => { for (let g = 0; g < cap && H.get().stage !
   ok(canon(A.youth) === canon(B.youth), 'the same seed and year: the same intake, whatever was drawn before it');
   const C = mk(); C.year = 4; H.youthIntake(C, { row, nat:'FRA' });
   ok(canon(C.youth.map(m => m.s)) !== canon(A.youth.map(m => m.s)), 'another year: another intake');
-  const man = { id:12, age:32, pk:32 }, a = H.retireRoll(man, 555); reseed(9); const b = H.retireRoll(man, 555);
+  const man = { id:12, age:34, pk:34 }, a = H.retireRoll(man, 555); reseed(9); const b = H.retireRoll(man, 555);
   ok(a === b && [1, 2, 3, 4].every(() => H.retireRoll(man, 555) === a), 'retireRoll: one answer for a player and a seed, whatever was drawn before it');
 }
 
 // 2. retirement's odds on their own
 {
   const n = [0, 0, 0]; let bad = 0;
-  for (let id = 1; id <= 30000; id++) { const p = H.peakOf(1000 + (id % 13), id); if (p < 31 || p > 33) bad++; else n[p - 31]++; }
-  ok(!bad && n.every(c => Math.abs(c/30000 - 1/3) < 0.02), `the peak age: 31 to 33, a third each (${n.map(c => pct(c, 30000)).join(', ')})`);
+  for (let id = 1; id <= 30000; id++) { const p = H.peakOf(1000 + (id % 13), id); if (p < 33 || p > 35) bad++; else n[p - 33]++; }
+  ok(!bad && n.every(c => Math.abs(c/30000 - 1/3) < 0.02), `the peak age: 33 to 35, a third each (${n.map(c => pct(c, 30000)).join(', ')})`);
   const N = 20000, rate = (pk, age) => { let y = 0; for (let i = 0; i < N; i++) if (H.retireRoll({ id:i + 1, age, pk }, 7000 + pk*100 + age)) y++; return y/N; };
   const rows = [];
-  for (const pk of [31, 32, 33]) rows.push({ pk, before:rate(pk, pk - 1), at:rate(pk, pk), next:rate(pk, pk + 1), after:rate(pk, pk + 2) });
+  for (const pk of [33, 34, 35]) rows.push({ pk, before:rate(pk, pk - 1), at:rate(pk, pk), next:rate(pk, pk + 1), after:rate(pk, pk + 2) });
   ok(rows.every(r => r.before === 0), 'nobody retires before the season he plays at his peak age');
   ok(rows.every(r => Math.abs(r.at - 0.35) < 0.012 && Math.abs(r.next - 0.6) < 0.012 && r.after === 1),
     `35% after the season at pk (going at pk+1), 60% after pk+1, always after pk+2: ${rows.map(r => `pk ${r.pk}: ${pct(r.at*N, N)}, ${pct(r.next*N, N)}, ${pct(r.after*N, N)}`).join('; ')}`);
-  ok([31, 32, 33].every(pk => rate(pk, 35) === 1) && H.retireOdds({ age:35, pk:40 }) === 1, 'at 35 every player retires at the season\'s end, whatever his peak');
+  ok([33, 34, 35].every(pk => rate(pk, 37) === 1) && H.retireOdds({ age:37, pk:40 }) === 1, 'at 37 every player retires at the season\'s end, whatever his peak');
   // whole careers, a year at a time from 25
-  let at35 = 0, past = 0, last = new Map();
+  let at37 = 0, past = 0, sum = 0, last = new Map();
   for (let id = 1; id <= 20000; id++) {
     const m = { id, pk:H.peakOf(31337, id), age:25 };
     for (let y = 0; y < 15; y++) { if (H.retireRoll(m, 900 + y)) break; m.age++; }
-    if (m.age === 35) at35++; if (m.age > 35) past++; last.set(m.age, (last.get(m.age) || 0) + 1);
+    if (m.age === 37) at37++; if (m.age > 37) past++; sum += m.age; last.set(m.age, (last.get(m.age) || 0) + 1);
   }
-  ok(at35/20000 >= 0.05 && !past, `whole careers: ${pct(at35, 20000)} play a season at 35, none past it (last seasons: ${[...last].sort((a, b) => a[0] - b[0]).map(([a, c]) => a + ' ' + pct(c, 20000)).join(', ')})`);
+  ok(at37/20000 >= 0.05 && !past && Math.abs(sum/20000 - 35) < 0.5, `whole careers: the last season at ${(sum/20000).toFixed(1)} on average (the owner, 26 Dec 2026: "closer to 35 than 30"), ${pct(at37, 20000)} play one at 37, none past it (last seasons: ${[...last].sort((a, b) => a[0] - b[0]).map(([a, c]) => a + ' ' + pct(c, 20000)).join(', ')})`);
 }
 
 // 3. in the game: warnings, retirements, ages
 {
-  let warns = 0, came = 0, unwarned = [], untrue = [], oldest = 0, past = [], at31 = new Set(), at35 = new Set();
+  let warns = 0, came = 0, unwarned = [], untrue = [], oldest = 0, past = [], at33 = new Set(), at37 = new Set();
   const elig = { 0:[0, 0], 1:[0, 0], 2:[0, 0] };       // warned of those at pk, pk+1, pk+2 as the warning is rolled
-  const seen = j => { for (const m of j.pool) { oldest = Math.max(oldest, m.age); if (m.age > 35) past.push(`${H.name(m)} ${m.age}`); const k = jobs + ':' + m.id; if (m.age === 31 && yr <= 6) at31.add(k); if (m.age === 35 && at31.has(k)) at35.add(k); } };
+  const seen = j => { for (const m of j.pool) { oldest = Math.max(oldest, m.age); if (m.age > 37) past.push(`${H.name(m)} ${m.age}`); const k = jobs + ':' + m.id; if (m.age === 33 && yr <= 6) at33.add(k); if (m.age === 37 && at33.has(k)) at37.add(k); } };
   const tally = j => { for (const m of j.pool) { const d = m.age - m.pk; if (d in elig) { elig[d][0]++; if (m.rt) elig[d][1]++; } } };
-  let jobs = 0, yr = 1;                               // a player 31 in year 6 or before has four more seasons to be seen at 35 in ten years
+  let jobs = 0, yr = 1;                               // a player 33 in year 6 or before has four more seasons to be seen at 37 in ten years
   for (const [cat, nat] of [['men', 'ENG'], ['men', 'NZL'], ['men', 'JPN'], ['men', 'FIJ'], ['women', 'FRA'], ['women', 'ENG'], ['men', 'ITA'], ['women', 'SCO']]) for (const k of [1, 2, 3]) {
     const seed = 100 + jobs*7 + k;                     // a seed each: the peak ages and the rolls are the seed's and the ids', whatever the nation
     reseed(300 + seed); clock(); fresh(nat, seed, cat); jobs++;
@@ -137,7 +137,7 @@ const until = (stage, cap = 400) => { for (let g = 0; g < cap && H.get().stage !
   const r = d => elig[d][1]/Math.max(1, elig[d][0]);
   ok(Math.abs(r(0) - 0.35) < 0.07 && Math.abs(r(1) - 0.6) < 0.09 && r(2) === 1,
     `the warnings' rates in the game: at pk ${pct(elig[0][1], elig[0][0])} of ${elig[0][0]}, at pk+1 ${pct(elig[1][1], elig[1][0])} of ${elig[1][0]}, at pk+2 ${pct(elig[2][1], elig[2][0])} of ${elig[2][0]} (35%, 60%, always)`);
-  ok(at35.size/Math.max(1, at31.size) >= 0.05 && oldest <= 35 && !past.length, `of the ${at31.size} who played a season at 31 in years 1 to 6, ${pct(at35.size, at31.size)} played one at 35 (at least 5%); the oldest in any squad ${oldest}${past.length ? ': ' + past.join(', ') : ''}`);
+  ok(at37.size/Math.max(1, at33.size) >= 0.05 && oldest <= 37 && !past.length, `of the ${at33.size} who played a season at 33 in years 1 to 6, ${pct(at37.size, at33.size)} played one at 37 (at least 5%); the oldest in any squad ${oldest}${past.length ? ': ' + past.join(', ') : ''}`);
 }
 
 // 4. the list's limits in the game
@@ -275,16 +275,16 @@ const until = (stage, cap = 400) => { for (let g = 0; g < cap && H.get().stage !
   const acad = R.academy.map(id => H.man(j, id));
   ok(!R.fresh.length && R.u20 === null && R.academy.length >= H.HC.academy[0] && acad.every(m => m && m.caps === 0 && m.age >= H.HC.youth[0] && m.age <= H.HC.youth[1]),
     `Kids' close season as it was: the academy (${R.academy.length}, aged ${acad.map(m => m.age).join(', ')}), no intake, no Under-20s season`);
-  ok(j.pool.length >= H.HC.pool && j.pool.length <= H.HC.max && R.retired.every(r => r.age >= 31 || r.age >= 29), `the pool after it (${j.pool.length}), today's retirements (${R.retired.map(r => r.age).join(', ') || 'none'})`);
+  ok(j.pool.length >= H.HC.pool && j.pool.length <= H.HC.max && R.retired.every(r => r.age >= 32), `the pool after it (${j.pool.length}), its retirements, none under 32 (${R.retired.map(r => r.age).join(', ') || 'none'})`);
   ok(!H.youthPick(1) && H.youthAuto(j).length === 0, 'Kids: no Promote, and Pick For Me promotes nobody');
   H.hub(); const body = $('hy-body').innerHTML;
   ok(/Academy/.test(body) && !/Under-20s/.test(body) && !$('hy-prog').innerHTML.includes('hy-up'), 'Kids: the close season shows the academy, no Under-20s and no Promote');
   const kw = j.pool.find(m => m.rt) || Object.assign(j.pool[0], { rt:true }); H.hub();
   ok(!/Thinking of Retiring/.test($('hy-body').innerHTML), 'Kids: no warning on the close season');
   H.manOpen(kw.id, { to:'close' }); ok(!/Thinking of Retiring/.test($('hn-card').innerHTML), 'Kids: none on a player\'s sheet'); H.manBack();
-  // Kids' odds are today's, rolled a season ahead like the warnings (the review of Stage 6a): on Kids, ten years on 24 jobs, the share
-  // rolled to go by age is 35% at 31, 60% at 32 and all at 33 (today's 32, 33 and 34 at the close season), every one of them goes, and
-  // nobody plays at 34; each share within three standard errors of its odds (on 8 jobs the share at 31 was 47% of 70, by chance; on 48,
+  // Kids' odds are its own, two years on from what they were (26 Dec 2026), rolled a season ahead like the warnings (the review of Stage 6a): on Kids, ten years on 24 jobs, the share
+  // rolled to go by age is 35% at 33, 60% at 34 and all at 35 (34, 35 and 36 at the close season), every one of them goes, and
+  // nobody plays at 36; each share within three standard errors of its odds (on 8 jobs the share at 31 was 47% of 70, by chance; on 48,
   // 37.6% of 354)
   { const by = new Map(), add = (a, y) => { const c = by.get(a) || [0, 0]; c[0]++; if (y) c[1]++; by.set(a, c); }; let rolled = 0, went = 0, oldest = 0;
     for (let seed = 1; seed <= 24; seed++) {
@@ -296,8 +296,8 @@ const until = (stage, cap = 400) => { for (let g = 0; g < cap && H.get().stage !
       }
     }
     const r = a => (by.get(a) || [0, 0]), share = a => r(a)[1]/Math.max(1, r(a)[0]), near = (a, p) => r(a)[0] >= 20 && Math.abs(share(a) - p) <= 3*Math.sqrt(p*(1 - p)/r(a)[0]);   // within three standard errors
-    ok(near(31, 0.35) && near(32, 0.6) && share(33) === 1 && [...by].every(([a, c]) => a >= 31 || !c[1]) && rolled === went && oldest <= 33,
-      `Kids' odds rolled a season ahead: at 31 ${pct(r(31)[1], r(31)[0])} of ${r(31)[0]}, at 32 ${pct(r(32)[1], r(32)[0])} of ${r(32)[0]}, at 33 ${pct(r(33)[1], r(33)[0])} of ${r(33)[0]}, none younger; ${went} of ${rolled} went at the next close season; the oldest ${oldest}`); }
+    ok(near(33, 0.35) && near(34, 0.6) && share(35) === 1 && [...by].every(([a, c]) => a >= 33 || !c[1]) && rolled === went && oldest <= 35,
+      `Kids' odds rolled a season ahead: at 33 ${pct(r(33)[1], r(33)[0])} of ${r(33)[0]}, at 34 ${pct(r(34)[1], r(34)[0])} of ${r(34)[0]}, at 35 ${pct(r(35)[1], r(35)[0])} of ${r(35)[0]}, none younger; ${went} of ${rolled} went at the next close season; the oldest ${oldest}`); }
   // a season on Kids mid-career and back (the review of Stage 6a: Kids cleared the warnings, so 4 warned players stayed and the season after
   // retired one nobody had warned): every warning still comes true and every retirement is still warned
   { let w5 = 0, w5gone = 0, after = 0, warnedGone = 0, w6 = 0, w6gone = 0;
@@ -581,7 +581,7 @@ const until = (stage, cap = 400) => { for (let g = 0; g < cap && H.get().stage !
   const back = held.map(h => ({ h, m:H.youthMan(k, h.id) }));
   ok(back.every(({ h, m }) => m && m.age === h.age + 1 && m.sk.reduce((x, v) => x + v, 0) >= h.sk.reduce((x, v) => x + v, 0)) && back.some(({ h, m }) => m.sk.some((v, i) => v > h.sk[i])) && k.report.fresh.length >= 1 && k.report.u20,
     `Kids off: the list resumes where it left off, each a year older (${back.map(({ m }) => m.age).join(', ')}), growing again, the intake (${k.report.fresh.length}) and the Under-20s' season (${canon(k.report.u20)}) back`);
-  ok(H.youthPick(held[0].id) && k.report.up.length === 1, 'and Promote works again');
+  ok(H.youthPick(held[0].id, k.pool.length >= H.HC.max ? H.releasable(k)[0].id : undefined) && k.report.up.length === 1, 'and Promote works again (somebody making room for him where the squad is full: fewer retire than did)');
 }
 
 // 12. in Chromium

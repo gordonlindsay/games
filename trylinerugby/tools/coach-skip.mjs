@@ -97,10 +97,10 @@ let eight = null, eightJob = null;
   fresh('NZL', 7); const fh2 = H.get().pool.find(m => m.id === fh.id); fh2.sk[H.KEYS.indexOf('kicking')] = H.HC.star - 1; fh2.age = 20; fh2.pot = 60; fh2.caps = 5;
   o = H.skip(1, OFF); ok(!o.stop && H.get().year === 2 && H.starIds(H.man(H.get(), fh.id)).length > 0, 'switched off: the star is earned and it goes on');
   // the captain retiring: the seven's captain made 35 (nobody plays past 35, Stage 6a; until then 33, as retiring at 34 was certain)
-  fresh(); H.announce(); const s = H.sheet(H.get()), cap = H.man(H.get(), s.c); cap.age = 35; cap.caps = 999;
+  fresh(); H.announce(); const s = H.sheet(H.get()), cap = H.man(H.get(), s.c); cap.age = H.HC.last; cap.caps = 999;
   o = H.skip(3, only('captain')); j = H.get();
   ok(o.stop && o.stop.id === 'captain' && j.stage === 'close' && !H.man(j, cap.id) && o.retired.some(r => r.s === H.name(cap)), `the captain retiring stops it at the close season: ${o.stop && T.lang.T(o.stop.line.k, ...(o.stop.line.v || []))}`);
-  fresh(); H.announce(); const cap2 = H.man(H.get(), H.sheet(H.get()).c); cap2.age = 35; cap2.caps = 999;
+  fresh(); H.announce(); const cap2 = H.man(H.get(), H.sheet(H.get()).c); cap2.age = H.HC.last; cap2.caps = 999;
   o = H.skip(1, OFF); ok(!o.stop && H.get().year === 2 && !H.man(H.get(), cap2.id), 'switched off: the captain retires and it goes on');
   // a target missed twice running: the weakest of the Women's twelve, whose targets are modest but whose results are not
   let fired = 0, quiet = 0, tries = 0;
