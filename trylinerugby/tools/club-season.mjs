@@ -464,13 +464,13 @@ await (async () => {
       const job1 = await page.evaluate(() => { const j = window.__tryline.club.job; return j && { year:j.year, round:j.round, stage:j.stage, hist:j.history.length, title:document.getElementById('cb-title').textContent }; });
       ok(job0 && job1 && job1.year === 2 && job1.stage === 'tests' && job1.round === 0 && job1.hist === 1, `${kind}: home, Manage, Coach a Club, Take the Job (${job0 && job0.id}), two games and one watched, the table, the club's page, Skip Ahead to the season's end, Continue, the close season and season 2's hub (${job1 && job1.title})`);
       ok(!faults.length, `${kind}: every step opened its screen, nothing off the edge${faults.length ? ': ' + faults.slice(0, 4).join('; ') : ''}`);
-      await step('cb-back', 's-manage'); await step('mg-back', 's-home');
+      await step('cb-back', 's-home');
       const focus = await page.evaluate(() => document.activeElement && document.activeElement.id);
-      ok(focus === 'b-manage', `${kind}: Back to Manage, then Back to Menu, the focus on Manage (${focus})`);
+      ok(focus === 'b-manage', `${kind}: Menu, in one tap, the focus on Manage (${focus})`);
       // Escape from each club screen goes back
       await page.evaluate(() => window.__tryline.club.hubOpen()); await wait(700);
       await page.keyboard.press('Escape'); await wait(200);
-      ok((await shown(page)).includes('s-manage'), `${kind}: Escape on the club's hub goes Back to Manage`);
+      ok((await shown(page)).includes('s-home'), `${kind}: Escape on the club's hub is Menu`);
       ok(!errors.length, `${kind}: no page errors${errors.length ? ': ' + errors.slice(0, 3).join('; ') : ''}`);
       await ctx.close();
     }
@@ -499,7 +499,7 @@ await (async () => {
       const esc = async () => { await wait(650); await page.keyboard.press('Escape'); await wait(200); return shown(page); };
       const went = [];
       for (const [id, want] of [['cb-table', 's-club'], ['cb-skip', 's-club'], ['cb-squad', 's-club'], ['cb-play', 's-club']]) { await tap(page, id); const from = await shown(page); const to = await esc(); went.push(`${from}>${to}`); if (to !== want) went.push('!'); }
-      await tap(page, 'cb-back'); await tap(page, 'mg-nation'); const from = await shown(page); went.push(`${from}>${await esc()}`);
+      await tap(page, 'cb-back'); await tap(page, 'b-manage'); await tap(page, 'mg-nation'); const from = await shown(page); went.push(`${from}>${await esc()}`);
       ok(!went.includes('!') && went[went.length - 1] === 's-coach-new>s-manage', `Escape on Head Coach's screens goes Back: ${went.join(' ')}`);
       // the close season's Back is Back to Manage, the club's card in focus (the review of Club 2: it went to the home)
       await page.evaluate(() => { const C = window.__tryline.club; C.mode = true; let g = 0; while (C.job.stage === 'tests' && g++ < 80) window.__tryline.coach.sim(); C.advance(); C.paperGo(); });

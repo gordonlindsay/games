@@ -325,7 +325,7 @@ clubTap('cb-table', () => cbAt, () => hcTableOpen());
 clubTap('cb-history', () => cbAt, () => clubHistOpen(true));
 $('cb-card').addEventListener('click', clubDeskTap(() => cbAt));   // the money's and the running's tiles (drawn with the page)
 clubTap('cb-skip', () => cbAt, () => hcSkipOpen());
-clubTap('cb-back', () => cbAt, () => manageOpen('club'));
+clubTap('cb-back', () => cbAt, () => goHome($('b-manage')));   // Menu: out of Manage in one tap (the owner, 27 Dec 2026: "how do i exit manager mode to main menu? doesn't seem obvious"). The choice of jobs is Manage's own first page, from there
 
 /* ---------- the club's own page ---------- */
 /* The board (its target, its mood and the rule it judges by), the seasons so far (the league, the place, up or down), the trophies and the

@@ -53574,7 +53574,7 @@ function renderHc() {
   $('hk-line').textContent = line; $('hk-line').hidden = !line;
   mbarGo('hk-now', !hkWaits() ? (squad ? T_('Pick Squad') : T_('Pick Team')) : clubJob.stage === 'sacked' ? T_('Find a New Club') : clubJob.stage === 'tests' ? T_('Club Game First') : T_('Back to Club##the club’s hub'));   // both jobs (Club 3): the club's step comes first in the calendar, and Team is that
   $('hk-next').innerHTML = f ? careerFixtureHtml(f).replace(/data-fit>([^<]*)</g, (x, n) => `data-fit="wrap">${hkWbr(n)}<`) : '';   // smaller on one line first, イングランド whole, then two lines (at 女子 only, hkWbr)
-  $('hk-back').setAttribute('aria-label', clubLinked() ? T_('Back') : T_('Back to Manage'));
+  $('hk-back').setAttribute('aria-label', clubLinked() ? T_('Back') : T_('Back to Menu')); $('hk-back').classList.toggle('mb-menu', !clubLinked());   // both jobs: this page is a step in from the club's, and its < goes back there
   $('hk-table').textContent = hcTableName(hc);
 }
 /* Every button of the hub held for a moment after it comes up (hkHubAt): a double tap on Next, Continue or Announce Squad never lands on
@@ -53586,7 +53586,7 @@ $('hk-now').addEventListener('click', hkHub(() => manageTeam()));
 barTap('hk-squad', () => hcSquadOpen(hkWaits() ? 'view' : 'pick'));   // on Squad Day the picking, as Team is (hcSquadOpen: any other day it is the squad to look at)
 $('hk-table').addEventListener('click', hkHub(hcTableOpen));
 $('hk-skip').addEventListener('click', hkHub(() => { if (clubLinked()) hcClubMode = true; hcSkipOpen(); }));   // both jobs: the club's Skip Ahead, which runs both
-$('hk-back').addEventListener('click', hkHub(() => (clubLinked() ? clubHubOpen() : manageOpen('nation'))));   // back on Manage's choice, Coach a Nation in focus, as New's Back
+$('hk-back').addEventListener('click', hkHub(() => (clubLinked() ? clubHubOpen() : goHome($('b-manage')))));   // Menu, as the club's page has it
 
 /* ---------- Squad Day, and the squad ---------- */
 /* mode 'pick' on Squad Day: the 12 picked, each man's tick box in or out, Announce Squad at 12; a tap anywhere else on his row opens his
@@ -56742,7 +56742,7 @@ clubTap('cb-table', () => cbAt, () => hcTableOpen());
 clubTap('cb-history', () => cbAt, () => clubHistOpen(true));
 $('cb-card').addEventListener('click', clubDeskTap(() => cbAt));   // the money's and the running's tiles (drawn with the page)
 clubTap('cb-skip', () => cbAt, () => hcSkipOpen());
-clubTap('cb-back', () => cbAt, () => manageOpen('club'));
+clubTap('cb-back', () => cbAt, () => goHome($('b-manage')));   // Menu: out of Manage in one tap (the owner, 27 Dec 2026: "how do i exit manager mode to main menu? doesn't seem obvious"). The choice of jobs is Manage's own first page, from there
 
 /* ---------- the club's own page ---------- */
 /* The board (its target, its mood and the rule it judges by), the seasons so far (the league, the place, up or down), the trophies and the
