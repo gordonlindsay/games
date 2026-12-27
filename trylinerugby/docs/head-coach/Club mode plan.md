@@ -724,22 +724,70 @@ Each item below is one pull request. I merge each one only after its checks are 
 - A home match is seen in the ground you have built, as full as it is: watched from above, played, and in the replays. An away one is in the ground that league needs.
 - Save: `fol` (none is the usual, so an older save opens as it was).
 
-### Penalty calls (24 Dec 2026)
-- In Watch, for a club and a nation: at a penalty you win the match can wait for Posts (in range, with its chance), Corner or Tap. The assistant's call is marked.
+### Penalty calls (24 Dec 2026), scrums and a man through (26 Dec 2026)
+- In Watch, for a club and a nation, the match can wait for your call. First at penalties only. Then: "Like the decisions element, would be good if that was more frequent, like pass out of scrum left or right with gains % increased by that sides wingers ability, freshness etc" (the owner, 26 Dec 2026). He approved the plan with look B, from pictures, the same day: "I like it. Push."
+
+  | When | Answers | The number |
+  |---|---|---|
+  | A penalty you win | Posts (in range), Corner, Tap, Scrum. The assistant's is marked | How often Posts goes over |
+  | Your own scrum, won, the half not over | Left, Keep Hold, Right | The chance of a line break |
+  | A man of yours through, 15 to 85 in 100 to make the line himself | Back Himself, Pass | The chance of a try |
+
 - Decisions, a slider over Tactics, moved at any time and remembered:
 
   | Setting | Asks |
   |---|---|
   | Full Auto | never |
-  | Key Moments (the default) | penalties in kicking range with seven points or fewer in it, about 25 a season |
-  | Every Moment | every penalty you win, attacking or defending, about 80 a season |
+  | Key Moments (the default) | all three, but none within 8 events of the last one asked and at most 7 a match: about 5, usually 3 to 7 |
+  | Every Moment | every one: about 6 a match, usually 4 to 9 |
 
-- The assistant's call is what the side does anyway, so taking it every time, never being asked, or Finish Now is exactly Instant. A call is not a tactics change.
-- Tap: a line break is likelier on the next phase, and one in ten is lost at once.
-- What it is worth between equal sides, over the assistant, in 100 matches: the best calls found about 6, always Corner about 5, always Tap about 2 fewer, always Posts about 5 fewer. A weaker club gains more, about 8, as the assistant kicks at goal 85% of the time in range however long the odds; the strongest about 5. The owner kept lineouts at 86%, which is what makes Corner strong.
-- On a half's last play a kick is the end of it, and the button says so. Tap plays on.
+- Key Moments always asks two, whatever the count: the scrum you chose at a penalty, and a man through straight from a scrum you called.
+- What is asked follows from the saved calls and the events shown, so a match opened again asks the same.
+- Every number is the odds the match then plays, in whole points, and comes true as often as it says.
+
+**A scrum.** One side is the short side and the other the open side, by where the scrum is on the pitch. The three pull apart, so none is right all the time:
+
+  | | The ball | A line break | Lost | Else |
+  |---|---|---|---|---|
+  | Short side | No. 6 left or No. 7 right | about 15 in 100, up to 40 m | 11 in 100 | makes ground when stopped |
+  | Open side | the other of them | about 35, up to 70 m | 27, and the card says Riskier | caught behind it when stopped |
+  | Keep Hold | shirts 1 to 4, three carries | about 7 | 6: Safest | a few metres, more for a stronger pack, and five minutes off the clock |
+
+- What moves a wide man's number, the biggest two on the card with what each adds:
+  - his Pace and Handling against the man facing him (a pip of Pace about 20 points at the open side, less past a limit);
+  - who is fresher, each man against his own seven, with a season's Tired or Spent;
+  - their weak side or strong one, named only where the scout's report has it;
+  - Burst or Hand-Off;
+  - each time that side has been called already: they expect it.
+- The gap between the two squads is in neither wide number, so a weaker side's are as good as a stronger one's. Tactics add to all three the points they add to any phase, and count again if they change while the card is up.
+- The short side is right close to their line, or when its man is much the better one; the open side from further out, when its number is well past the short side's (18 or more); Keep Hold with a lead to sit on, or when neither wing is on.
+
+**A man through.** Back Himself is the run he makes anyway. Pass goes to the better placed of the other wide men, with a small chance of a drop. Back Himself falls away with distance; Pass does not, and rises when the other man is quicker or fresher. The bigger number is the better answer about 9 times in 10.
+
+**Scrum at a penalty.** Packed at the mark and kept 97 in 100, then the scrum's own question. Right within about 15 metres of their line, and late on with a lead. Called every time it costs about 2 wins in 100.
+
+- What the match does anyway is never logged and changes nothing: the assistant's penalty, Back Himself, and any question left alone. Taking those every time, never being asked, or Finish Now is exactly Instant. A call is not a tactics change, and never changes an event already shown.
+- Tap: a line break is likelier on the next phase, and one in ten is lost at once. On a half's last play a kick is the end of it, and the button says so. Tap and Scrum play on.
+- What penalties called well with Posts, Corner and Tap are worth between equal sides, over the assistant, in 100 matches: about 6, always Corner about 5, always Tap about 2 fewer, always Posts about 5 fewer. A weaker club gains more, about 8, as the assistant kicks at goal 85% of the time in range however long the odds; the strongest about 5. The owner kept lineouts at 86%, which is what makes Corner strong.
+- What the new questions add to that, wins in 100 at Every Moment (Read Well and Bigger Number over 200,000 matches a line, about 0.25 either way; the rest over 50,000, about 0.45; `tools/coach-decisions.mjs`):
+
+  | The two sides | Wins with the penalties called well | Read well | Always the bigger number | the open side | the short side | Keep Hold | the better wing |
+  |---|---|---|---|---|---|---|---|
+  | Clubs, as they meet | 58 in 100 | +3.1 | +0.9 | +0.1 | +0.9 | +0.6 | +0.8 |
+  | Nations, as they meet | 56 in 100 | +2.4 | +1.1 | +0.6 | +0.7 | +0.4 | +0.9 |
+  | You 15 worse on the cards | 21 in 100 | +2.5 | +0.9 | +0.5 | +0.8 | +0.9 | +1.0 |
+  | You 7 worse | 36 in 100 | +3.2 | +1.1 | +0.3 | +0.7 | +0.6 | +0.7 |
+  | Level | 58 in 100 | +3.0 | +1.0 | +0.1 | +0.9 | +0.7 | +0.7 |
+  | You 7 better | 78 in 100 | +2.2 | +0.5 | −0.3 | +0.7 | +0.2 | +0.4 |
+  | You 15 better | 89 in 100 | +1.2 | +0.2 | −0.1 | +0.5 | +0.3 | +0.6 |
+
+- A side worse on the cards gains at least as much as a better one. No rule followed without reading the card, whatever the tactics, is worth half of reading it.
+- Two marks of the plan are missed, both for sides already well on top, and nothing was loosened to hide it (26 Dec 2026):
+  - the open side is the best answer at 17 scrums in 100 for a side 7 better on the cards and 12 for one 15 better (the mark is 20 everywhere; other lines have 24 to 39). Ahead most of the time, they are right to hold;
+  - read well, the calls add 1.2 wins in 100 for a side 15 better (the mark is 2 to 4). It wins 89 already.
+- What your calls brought: each is followed to the end of its attack. A score belongs to the last call made in it, and full time names the one that moved the match most.
 - Kids: never asked, no slider. Watch's Key Moments speed is now Highlights.
-- Save: `live.w.cl`, only the calls that differ from the assistant's; `settings.calls`.
+- Save: `live.w.cl`, only the calls that differ from what the match does: `{ e, c }` a penalty's, `{ e, q, c }` the others', `q` the question; `settings.calls`.
 
 ### Club dilemmas (24 Dec 2026)
 - Before some league games a question comes up on its own screen, laid out as Career's: two answers, each with its picture and what it does. Six a season for adults and Juniors, three on Kids and at Minis.

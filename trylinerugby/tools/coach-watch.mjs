@@ -643,7 +643,9 @@ const TAP = { wide:['push', 'flanks'], direct:['style', 'run'], territory:['styl
   const words = [...new Set(NEW)], plain = words.map(p => p.replace(/##.*/, ''));
   ok(words.length >= 40, `Stage 5's ${words.length} phrases found`);
   ok(!plain.some(p => MONEY.test(p)), `no money word${plain.filter(p => MONEY.test(p)).map(p => ': ' + p).join('')}`);
-  ok(!plain.some(p => GENDER.test(p)), `nothing gendered${plain.filter(p => GENDER.test(p)).map(p => ': ' + p).join('')}`);
+  // a player through who goes on alone, and who scored (the calls, 26 Dec 2026: Back Himself, He scored) have a phrase for the men's game and one for the women's, never one without the other
+  const theirs = p => p.replace(/\b(Himself|Herself|He|She)\b/g, x => ({ Himself:'Herself', Herself:'Himself', He:'She', She:'He' }[x])), one = plain.filter(p => GENDER.test(p) && (theirs(p) === p || !plain.includes(theirs(p))));
+  ok(!one.length, `nothing gendered, but where the men's words and the women's are both there${one.map(p => ': ' + p).join('')}`);
   ok(!words.some(p => /\u2014/.test(p)), 'no em dash');
   for (const code of langs(['fr', 'es', 'it', 'ja'])) {
     const W = T.lang.WORDS[code] || {}, miss = words.filter(p => !Object.hasOwn(W, p));
