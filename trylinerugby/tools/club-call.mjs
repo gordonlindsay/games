@@ -491,7 +491,8 @@ const away = { weeks:0, wrong:[], back:0, up:0, notes:0 };
   ok(seen && h.stage === 'close' && j.stage === 'close' && h.report.fresh.some(id => H.youthStars(H.youthMan(h, id)) === 3), 'a 3-star youngster in the nation\'s intake stops it at the close season of both');
   // the summer's Tests are still the season just ended (played through, 25 Dec 2026: "Season 4" before season 3's own close season)
   C.newSeason(); for (let g = 0; g < 90 && !(j.stage === 'close' && h.win !== 'champ' && h.stage !== 'close'); g++) { if (j.stage === 'done') C.advance(); else if (h.stage === 'done') H.advance(); else C.skip('game', OFF); }
-  const at = j.stage === 'close' && h.stage !== 'close', sum = at ? C.skip('auto', OFF) : null; if (sum) H.skippedShow(sum);
+  const at = j.stage === 'close' && h.stage !== 'close', day = at && h.stage === 'squad' ? C.skip('auto', OFF) : null; ok(at && (!day || (day.stop.id === 'squad' && !day.nat.tests && h.stage === 'squad')), 'Automatic on the summer\'s Squad Day stops for it: the squad is yours to pick (26 Dec 2026)');
+  if (day) H.announce(H.squadPick(h)); const sum = at ? C.skip('auto', OFF) : null; if (sum) H.skippedShow(sum);
   ok(sum && sum.nat.tests && j.stage === 'close' && document.getElementById('hg-eyebrow').textContent.endsWith('Season ' + (j.year - 1)), `the nation's summer after season ${j.year - 1}: "${document.getElementById('hg-eyebrow').textContent}"`);
 }
 

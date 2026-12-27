@@ -125,14 +125,14 @@ function clubSeasonReady(job = clubJob) {
   return S >= job.year || (headCoach.stage === 'close' && S === job.year - 1);
 }
 /* A Test week's club games, each played by itself from your plan (Instant, no bonus), the card on screen kept as it was and told of them
-   (week: the score as a line). The cards, or none. */
-function clubWeekSweep() {
+   (week: the score as a line). The cards, or none. most: how many of them (one, where each is to be seen: clubWeekFirst, and Automatic). */
+function clubWeekSweep(most = CLUB_CALL.tests) {
   const job = clubJob, cards = [];
   if (practice || !clubLinked() || job.live) return cards;
   const keep = hcLast, hush = hcHush;
   clubAutoOn = true; hcHush = true;
   try {
-    for (let g = 0; g < CLUB_CALL.tests && clubWeekAuto(job); g++) { clubAskSeat(job); const c = hcSim('instant', job); if (!c) break; cards.push(c); }
+    for (let g = 0; g < most && clubWeekAuto(job); g++) { clubAskSeat(job); const c = hcSim('instant', job); if (!c) break; cards.push(c); }
   } finally { clubAutoOn = false; hcHush = hush; hcLast = keep; }
   if (cards.length) {
     if (keep && keep.kind !== 'club') { const c = cards[cards.length - 1]; keep.week = clubWeekLine(c); keep.weekOf = { opp:c.sides[1].id, home:!!c.home, us:c.us, them:c.them }; }   // weekOf: the same with no words in it, for a card kept until it is seen (hcLeftKeep)

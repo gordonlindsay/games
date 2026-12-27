@@ -26,10 +26,10 @@ assert.match(detail,/<th scope="row">Duels<\/th><td>3\/5/);
 assert.match(detail,/<th scope="row">Metres Made<\/th><td>113/);
 assert.doesNotMatch(detail,/<button|opponent/i);
 context.renderCabinet('history');
-assert.match($('history').innerHTML,/Complete a championship/);
+assert.match($('history').innerHTML,/None yet\./);
 context.champHistory.push({user:0,teams:[{name:'<img src=x>'}]});
 context.renderCabinet('history');
-assert.match($('history').innerHTML,/Last 10 completed seasons/);
+assert.doesNotMatch($('history').innerHTML,/Last 10 completed/);   // how many are kept is no longer said on the page (26 Dec 2026)
 assert.match($('history').innerHTML,/&lt;img src=x&gt;/);
 assert.doesNotMatch($('history').innerHTML,/<img/);
 assert.match($('history').innerHTML,/No honours/);

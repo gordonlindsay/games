@@ -125,6 +125,7 @@
   "career-life.js",
   "squad-face.js",
   "ui-coach.js",
+  "page-help.js",
   "ui-coach-tactics.js",
   "ui-coach-scout.js",
   "ui-coach-talk.js",
@@ -139,6 +140,7 @@
   "ui-club-events.js",
   "ui-club-sponsors.js",
   "ui-club-ask.js",
+  "ui-coach-run.js",
   "native.js",
   "offline-client.js",
   "boot.js"

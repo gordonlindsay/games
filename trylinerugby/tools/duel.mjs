@@ -157,7 +157,7 @@ $('b-duel').click();
 ok(!$('du-set').hidden && $('du-pass').hidden && $('du-end').hidden && $('du-back').textContent === 'Back to Play' && $('du-eyebrow').textContent === 'Play' && $('du-title').textContent === 'Skills Duel' && !$('du-len').hidden && $('du-go').textContent === 'Start Duel' && $('du-n0').value === '' && S.len() === 3, 'Skills Duel opens its setup: Player 1, Player 2, Best of 3');
 { // the Difficulty row's own five names, International among them (it read undefined until 2026-12-26)
   const set = D.settings(), was = [set.diff, set.kids, set.international], K = T.kids, got = [];
-  for (let i = 0; i < 5; i++) { K.segSet(i); D.goHome(); T.home.open('match'); $('b-duel').click(); got.push($('du-note').textContent.match(/at ([^,.]*)\.$/)?.[1]); }
+  for (let i = 0; i < 5; i++) { K.segSet(i); D.goHome(); T.home.open('match'); $('b-duel').click(); got.push($('du-note').textContent.match(/^Difficulty: (.*)$/)?.[1]); }
   ok(got.join() === 'Minis,Juniors,Adults,Professional,International', 'the setup says the Difficulty both play at, by the names Settings gives (' + got.join() + ')');
   [set.diff, set.kids, set.international] = was; D.goHome(); T.home.open('match'); $('b-duel').click();
 }
@@ -223,7 +223,7 @@ ok(S.rnd() === S.RND_BASE, 'and the game draws its own again');
   P.choose(); ok(!P.state() && T.home.step() === 'drills', 'and its Back to Skill Games as ever');
   D.CONFIRM.gap = 500; $('pr-kick').click(); $('mp-one').click(); ok($('m-players').hidden === false && !P.state(), 'a double tap on a card opens the card, never the game too'); D.CONFIRM.gap = 0; $('mp-back').click();
   $('pr-kick').click(); $('mp-two').click();
-  ok($('m-players').hidden && !S.state() && !$('du-set').hidden && $('du-len').hidden && $('du-eyebrow').textContent === '2 Players' && $('du-title').textContent === 'Kicking' && $('du-go').textContent === 'Start' && $('du-back').textContent === 'Back to Skill Games' && /One go each at the same version of Kicking, at Adults\.$/.test($('du-note').textContent), '2 Players: the setup for Kicking alone, no Best of, Start, Back to Skill Games');
+  ok($('m-players').hidden && !S.state() && !$('du-set').hidden && $('du-len').hidden && $('du-eyebrow').textContent === '2 Players' && $('du-title').textContent === 'Kicking' && $('du-go').textContent === 'Start' && $('du-back').textContent === 'Back to Skill Games' && $('du-note').textContent === 'Difficulty: Adults' && /Passed between you, a go each\./.test(H.helpSays('duel')) && /The Game One go each, at the same version of it\./.test(H.helpSays('duel')) && $('hk-keyq').textContent === 'Kicking' && !/Drawn at random/.test(H.helpSays('duel')), '2 Players: the setup for Kicking alone, no Best of, Start, Back to Skill Games');
   $('du-n0').value = 'Sam'; $('du-n1').value = 'Alex'; $('du-go').click();
   const O = S.state();
   ok(O && O.one === 'kick' && O.games.length === 1 && O.games[0].id === 'kick' && $('du-eyebrow').textContent === '2 Players' && $('du-title').textContent === 'Kicking' && $('du-score').hidden && $('du-start').textContent === 'Sam: Tap to Start', 'Start: Kicking on its seed, Sam first, no score line');
