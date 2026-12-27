@@ -960,6 +960,14 @@ python3 tools/blender/contact_sheet.py sheet.png      # a tinted contact sheet o
 - **Reduced Motion** keeps one steady camera at the side, wide enough from the start for a kick ahead. A goal kick keeps its own 2D view, and so does the opening pan.
 - **Checked** by `node tools/replay-3d.mjs` (default gate): the models, no pose more than a few centimetres into the ground, a planted foot that stays put, the camera inside the boards with the ball in the picture, the scorer down over the line, nobody jumping from one frame to the next, a slow phone's way back to 2D, the match and its luck unchanged, the 2D replay call for call without WebGL 2, and in Chrome each ground in each weather with the scorer, the ball and the turf where the camera says they are, a lost context and a page without WebGL 2. **Not measured:** a real iPhone.
 
+**The Skill Games in 3D (2026-12-27, 1.39).** The owner, of a plan with samples: "Build Skill Games". All ten have the match's players, on the field and in the close-ups. The controls, the timing and the scoring are as they were.
+
+- **On the field** they come the way the match's do (`drawManBehind`, `m3Draw`). In a close-up `dvManAt` stands one by hand (`dvMan3`, `src/render-drill.js`): at his own height, so that the height bands stay true, with his shadow under him and the ball on him.
+- **When they come in** (`m3Quiet`): on the ready card, in Watch How, or in the first moment and a half of a go (or of a round, where a game counts each from nought), never later in one. Play pressed before they are made and drawn once: the pictures of before for that go. Another go, or the next game, keeps the ground and the kits of the last (`stage.drill`), so it has them from its first picture. The memory goes when the Skill Games are left.
+- **Ball Back** runs with the ball loose in one hand, then in both once Both Hands is pressed (the clip `hold`). **Driving** stands the packs closer, for these are slimmer. Training tops have no numbers, as before.
+- **Still the pictures of before:** the match behind the menus, which the home covers, and open play in Top.
+- **Checked** by `tools/match-3d.mjs`: Watch How plays each game through with them and without, and every step and every random draw is the same.
+
 **The ball goes over in sight (2026-12-27, 1.38).** What the last review of 1.36 left for later. The owner: "keep going until 1.38 is live". `src/match-3d.js`.
 
 - **From one side of him to the other** the ball goes over in a few hundredths of a second, on the lens's side of him, and does not jump: stood with it in both hands and turning, a hand held out put away, or changed for the other (`m3Slip`). Turning on the spot it crossed 0.60 m in one picture; now 0.15 m at the most.

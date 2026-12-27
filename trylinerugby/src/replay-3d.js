@@ -443,7 +443,7 @@ function r3NumberPicture() {
   c.width = c.height = 4*n;
   const g = c.getContext('2d');
   g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.font = "900 118px 'Big Shoulders Display', Impact, sans-serif";
-  M.players.forEach((p, i) => {
+  if (!practice) M.players.forEach((p, i) => {               // a training top has none
     if (i > 15) return;
     const kit = kitOf(p.team), x = (i%4 + 0.5)*n, y = (Math.floor(i/4) + 0.54)*n, ink = luma(kit.shirt) > 0.6 ? '#1b2233' : '#f1eee4';
     g.fillStyle = ink;                                       // a clear edge in the ink's own colour would halo: the cell starts as nothing
@@ -485,12 +485,18 @@ const r3Sharp = (gl, s, fine) => {                          // the full setting 
   const any = gl.getExtension('EXT_texture_filter_anisotropic'), most = any && (gl.getParameter(any.MAX_TEXTURE_MAX_ANISOTROPY_EXT) || 1); if (!any) return;
   gl.activeTexture(gl.TEXTURE0 + R3_UNIT.up); for (const [t, k] of [[s.kit, 2], [s.num, 2], [s.set, 2], [s.turf, 1]]) if (t) { gl.bindTexture(gl.TEXTURE_2D, t); gl.texParameterf(gl.TEXTURE_2D, any.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(fine ? k : 8, most)); }
 };
+function r3Dress(p, i) {                                     // his colours, his hair and his number's place
+  const look = lookOf(p), table = artColoursOf(kitOf(p.team, p), look), cols = new Float32Array(R3_PARTS.length*3);
+  R3_PARTS.forEach((k, j) => cols.set(r3Hex(table[k]), 3*j));
+  return { cols, hair:R3_STYLES[lookArtStyle(look.style)] || 'short', cell:[i%4, Math.floor(i/4)], seed:p.n*3.7 + p.team*31, dark:look.skin > 2 };
+}
 function* r3StageSteps(shot) {
   const begun = R3.making;
   if (begun) { R3.making = null; if (begun.gl === R3.gl) { let s; do s = begun.steps.next(); while (!s.done); } }
-  const gl = R3.gl, venue = turfVenue(), key = [shot.weather, venue, turfStand(), Math.round((turfFill() ?? 1)*20), turfHome(), M.kit[0].fill, M.kit[1].fill, lockerBall()?.id].join(), s = R3.stage;
+  const gl = R3.gl, venue = turfVenue(), key = [shot.weather, venue, turfStand(), Math.round((turfFill() ?? 1)*20), turfHome(), M.kit[0].fill, M.kit[1].fill, lockerBall()?.id, !!practice].join(), s = R3.stage;
+  if (s && practice && s.drill && s.key === key) { s.match = M; s.men = M.players.map(r3Dress); }   // a Skill Game again: its ground and kits are the last one's
   if (s && s.match === M && s.key === key) { if (!r3Has(s)) yield* r3Fit(s); return s; }
-  const night = shot.weather === 'night', next = { match:M, key, weather:shot.weather, venue, night, programs:s ? s.programs : {}, fine:s ? s.fine : null, grounds:[], meshes:s ? s.meshes : new Map() };
+  const night = shot.weather === 'night', next = { match:M, drill:!!practice, key, weather:shot.weather, venue, night, programs:s ? s.programs : {}, fine:s ? s.fine : null, grounds:[], meshes:s ? s.meshes : new Map() };
   yield* r3Fit(next);
   if (s) { for (const t of [s.kit, s.num, s.set, s.turf]) if (t) gl.deleteTexture(t); for (const b of [...s.grounds, s.ball]) if (b) { gl.deleteVertexArray(b.vao); gl.deleteBuffer(b.buf); } }
   next.ball = r3Buffer(gl, r3BallMesh(), [3, 3, 3, 3]); yield;
@@ -512,11 +518,7 @@ function* r3StageSteps(shot) {
     if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error('no shadow buffer');
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   }
-  next.men = M.players.map((p, i) => {
-    const look = lookOf(p), table = artColoursOf(kitOf(p.team, p), look), cols = new Float32Array(R3_PARTS.length*3);
-    R3_PARTS.forEach((k, j) => cols.set(r3Hex(table[k]), 3*j));
-    return { cols, hair:R3_STYLES[lookArtStyle(look.style)] || 'short', cell:[i%4, Math.floor(i/4)], seed:p.n*3.7 + p.team*31, dark:look.skin > 2 };
-  });
+  next.men = M.players.map(r3Dress);
   return R3.stage = next;
 }
 function r3Mesh3(gl, stage, key, make) { let b = stage.meshes.get(key); if (!b) { const m = make(); stage.meshes.set(key, b = r3Buffer(gl, m.data, [3, 3, 4], m.index)); } return b; }

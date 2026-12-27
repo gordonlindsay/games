@@ -401,7 +401,7 @@ function p3Man(gl, m, view, light, frame, k, wear) {
   }
   set(pr, 'uModel', 'uniformMatrix4fv', false, m.model); set(pr, 'uBones', 'uniform4fv', m.bones);
   if (light) {
-    set(pr, 'uCol', 'uniform3fv', k.cols); set(pr, 'uIris', 'uniform3fv', r3Hex(P3_IRIS[k.dark ? 2 : m.track.i%4])); set(pr, 'uTeam', 'uniform1f', m.track.p.team); set(pr, 'uCell', 'uniform2fv', k.cell); set(pr, 'uSeed', 'uniform1f', k.seed%100);
+    set(pr, 'uCol', 'uniform3fv', k.cols); set(pr, 'uIris', 'uniform3fv', r3Hex(P3_IRIS[k.dark ? 2 : Math.max(0, m.track.i)%4])); set(pr, 'uTeam', 'uniform1f', m.track.p.team); set(pr, 'uCell', 'uniform2fv', k.cell); set(pr, 'uSeed', 'uniform1f', k.seed%100);
     set(pr, 'uNear', 'uniform1f', m.near ?? 1); set(pr, 'uMud', 'uniform1f', wear.mud); set(pr, 'uWet', 'uniform1f', wear.wet); set(pr, 'uBold', 'uniform1f', wear.bold || 0); set(pr, 'uShaved', 'uniform1f', k.hair === 'shaved' ? 1 : 0); set(pr, 'uCap', 'uniform1f', k.hair === 'cap' ? 1 : 0);
   }
   gl.bindVertexArray(G.vao[m.body.name]); gl.drawElements(gl.TRIANGLES, P3.H.triangles*3, gl.UNSIGNED_SHORT, 0);
