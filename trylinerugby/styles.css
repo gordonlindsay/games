@@ -1189,14 +1189,14 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
 .hw-qh{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 8px;margin:0;padding-top:3px;min-width:0}   /* room for a capital's accent under the panel's edge, which cuts what stands over it */
 .hw-qh b{max-width:100%;font:900 20px/1 var(--display);text-transform:uppercase;white-space:nowrap}
 .hw-qh span{max-width:100%;font:700 12px/1 var(--body);color:var(--chalk-dim);white-space:nowrap}
-.hw-qs{display:flex;flex:1 1 0;flex-direction:column;gap:6px;min-height:0}
-.btn.hw-q{display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;align-items:center;gap:4px 8px;flex:1 1 0;min-height:auto;max-height:170px;padding:4px 11px;text-align:left}
+.hw-qs{display:flex;flex:1 1 0;flex-direction:column;gap:5px;min-height:0}
+.btn.hw-q{display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:safe center;align-items:center;gap:3px 8px;flex:1 1 0;min-height:44px;max-height:170px;padding:3px 11px;text-align:left}   /* all of one height, however much each has to say: what does not fit gives way (hwRoom) */
 .hw-qn{grid-column:1;display:flex;align-items:baseline;gap:7px;min-width:0;min-height:20px}
 .hw-qn b{min-width:0;font:900 23px/1 var(--display);text-transform:uppercase;white-space:nowrap}
 .hw-qn i{flex:none;font:800 12px/1 var(--body);font-style:normal;white-space:nowrap}
-.hw-qw{grid-column:1;display:flex;flex-wrap:wrap;align-items:center;gap:3px 5px;min-width:0;min-height:18px}
+.hw-qw{grid-column:1;display:flex;flex-wrap:wrap;align-items:center;gap:2px 5px;min-width:0;min-height:18px}
 .hw-qw em{max-width:100%;font:700 14px/1.2 var(--body);font-style:normal;white-space:nowrap}
-.hw-why{--k:var(--chalk-dim);max-width:100%;padding:2px 5px;border:1px solid color-mix(in srgb,var(--k) 55%,transparent);border-radius:4px;color:var(--k);font:800 12px/1 var(--body);white-space:nowrap}
+.hw-why{--k:var(--chalk-dim);max-width:100%;padding:1px 5px;border:1px solid color-mix(in srgb,var(--k) 55%,transparent);border-radius:4px;color:var(--k);font:800 12px/1 var(--body);white-space:nowrap}
 .hw-why b{font-weight:800;font-variant-numeric:tabular-nums}
 .hw-why.up{--k:var(--ok,#c4e65a)}
 .hw-why.down{--k:var(--alert)}
@@ -1217,12 +1217,12 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
 @media (max-width:700px),(max-height:360px){   /* the narrowest column, 224px */
   .hw-qh b{font-size:17px}
   .hw-qh span{font-size:11px}
-  .btn.hw-q{gap:4px 6px;padding:4px 8px}
+  .btn.hw-q{gap:3px 6px;padding:3px 8px}
   .hw-qn b{font-size:20px}
   .hw-qn i{font-size:11px}
-  .hw-qw{gap:3px 4px;min-height:17px}
+  .hw-qw{gap:2px 4px;min-height:17px}
   .hw-qw em{font-size:13px}
-  .hw-why{padding:2px 4px;font-size:11px}
+  .hw-why{padding:1px 4px;font-size:11px}
   .hw-qp{font-size:28px}
   .hw-wc{padding:6px 9px;gap:3px}
   .hw-wc b{font-size:20px}

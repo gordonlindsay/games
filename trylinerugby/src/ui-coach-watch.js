@@ -333,7 +333,8 @@ function hwCard(q) {
 }
 /* The card made to fit once it is drawn: its heading and the small words beside it on one line, where a point or two smaller does it (HW_HEAD px at the
    least; else they take two); and where its buttons run past their place, as they can on the smallest phones or in the longer languages, the one with
-   the most to say gives up the smaller of its two reasons, then another. Nothing is cut, and nothing is smaller than can be read. */
+   the most to say gives up the smaller of its two reasons, then another; its last only where Riskier is there to stay. The buttons are of one height
+   (styles.css), nothing is cut, and nothing is smaller than can be read. */
 const HW_HEAD = 16;
 function hwRoom() {
   const box = hwQ('.hw-qs'), head = hwQ('.hw-qh b'), small = hwQ('.hw-qh span'); if (!box || !box.clientHeight) return;
@@ -342,8 +343,8 @@ function hwRoom() {
   if (under()) head.style.fontSize = was;
   const over = b => b.scrollHeight > b.clientHeight + 1 || b.scrollWidth > b.clientWidth + 1, why = b => [...b.querySelectorAll('.hw-why:not(.risk):not([hidden])')];
   while (over(box) || [...box.children].some(over)) {
-    const most = [...box.children].filter(b => why(b).length > 1).sort((a, b) => over(b) - over(a) || b.querySelectorAll('.hw-why:not([hidden])').length - a.querySelectorAll('.hw-why:not([hidden])').length)[0]; if (!most) return;
-    why(most)[1].hidden = true;
+    const most = [...box.children].filter(b => why(b).length > (over(b) && b.querySelector('.risk') ? 0 : 1)).sort((a, b) => over(b) - over(a) || b.querySelectorAll('.hw-why:not([hidden])').length - a.querySelectorAll('.hw-why:not([hidden])').length)[0]; if (!most) return;
+    why(most).pop().hidden = true;
   }
 }
 /* How far across the pitch (0 to 70, your left the top) a scrum of yours is packed, nearer its short side, and the three ways out of it, as they are drawn (hwLanes). */
