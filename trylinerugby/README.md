@@ -960,6 +960,12 @@ python3 tools/blender/contact_sheet.py sheet.png      # a tinted contact sheet o
 - **Reduced Motion** keeps one steady camera at the side, wide enough from the start for a kick ahead. A goal kick keeps its own 2D view, and so does the opening pan.
 - **Checked** by `node tools/replay-3d.mjs` (default gate): the models, no pose more than a few centimetres into the ground, a planted foot that stays put, the camera inside the boards with the ball in the picture, the scorer down over the line, nobody jumping from one frame to the next, a slow phone's way back to 2D, the match and its luck unchanged, the 2D replay call for call without WebGL 2, and in Chrome each ground in each weather with the scorer, the ball and the turf where the camera says they are, a lost context and a page without WebGL 2. **Not measured:** a real iPhone.
 
+**Small faults (2026-12-27, 1.40).** The owner, of a list of what was left: "Yes".
+
+- **A controller keeps its place.** Leaving Manage, or any page the main menu opened, the ring is on the button you came from. It was nowhere, and the next press started a Quick Match (`goHome`, `src/ui-menus.js`).
+- **A packed ground looks it.** The crowd drawn round the pitch is as full as its number says (`clubGroundSeen`, `src/club-works.js`). Past 2.4 times the usual crowd the two went by different counts, and the drawn one fell behind.
+- **Checked** by `tools/manage-bar.mjs` and `tools/club-crowds.mjs`.
+
 **The ball goes over in sight (2026-12-27, 1.38).** What the last review of 1.36 left for later. The owner: "keep going until 1.38 is live". `src/match-3d.js`.
 
 - **From one side of him to the other** the ball goes over in a few hundredths of a second, on the lens's side of him, and does not jump: stood with it in both hands and turning, a hand held out put away, or changed for the other (`m3Slip`). Turning on the spot it crossed 0.60 m in one picture; now 0.15 m at the most.
