@@ -229,6 +229,7 @@ function p3Into(m, man) {
 const r3Stood = new WeakMap();                              // a man stood up to his skeleton, for whoever takes hold of him
 
 /* ---------- drawing ---------- */
+const P3_BAND = 'float band(float v,float at,float least){float w=max(least,fwidth(v)*.75);return smoothstep(at-w,at+w,v);}';   // a trim's edge, never thinner than the picture's own dots: the full finish's. The cheap one stays 1.31's to the pixel (tools/look-people.mjs)
 const p3Shaders = () => {
   const bend = `
 layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;layout(location=2) in vec3 aT;layout(location=3) in vec2 aU;layout(location=4) in vec4 aI;layout(location=5) in vec4 aB;layout(location=6) in vec4 aW;layout(location=7) in vec2 aQ;
@@ -293,6 +294,7 @@ const p3Full = () => ({
   manFull:[p3Shaders().man[0], R3_HEAD_GLSL + R3_NOISE + R3_FINE_LIGHT + P3_HUE + `
 in vec3 vW,vR,vT,vN,vA,vB,vC;in vec4 vI;in vec2 vU,vQ;out vec4 o;
 uniform sampler2D uKit,uNum,uNrm,uAlb,uBump;uniform vec2 uCell;uniform float uTeam,uMud,uWet,uNear,uRim,uSeed,uShaved,uBold;uniform vec3 uCol[${R3_PARTS.length}],uIris;
+${P3_BAND}
 void main(){
  float part=floor(vI.x+.5),ao=vI.y/255.;bool cloth=part>.5&&part<4.5,skin=part<.5;vec3 V=normalize(uEye-vW),N=normalize(vN),nr=N,base,trim=uCol[2];
  vec2 at=uSeed*vec2(.071,.113);vec4 grit=mix(texture(uBump,vR.xz*1.7+at,.7),texture(uBump,vR.yz*1.7+at+.37,.7),smoothstep(.45,.80,abs(N.x)));   // soft in z, fine in w: from the front and from the side, one going over into the other, a little blurred, so that it does not crawl
@@ -304,10 +306,10 @@ void main(){
   base=mix(base,hue(uCol[6],1.),scalp*thick);}
  else if(part<1.5){base=texture(uKit,vec2((clamp(vQ.x+.5,0.,1.)*.98+.01+uTeam)*.5,(1.5-vQ.y)/.6)).rgb;
   vec2 q=vec2(vQ.x+.15,1.385-vQ.y)/.30;if(vR.y<0.&&vI.z<60.&&q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.){vec4 t=texture(uNum,(uCell+q)*.25,-uBold);base=mix(base,t.rgb/mix(1.,max(t.a,.02),uBold),mix(t.a,smoothstep(.05,.5,t.a),uBold));}
-  base=mix(base,trim,smoothstep(.548,.554,vI.z/255.));}
+  base=mix(base,trim,band(vI.z/255.,.551,.003));}
  else if(part<2.5)base=trim;
  else if(part<3.5){base=uCol[3];mat=vec4(20.,.06,.09,.24);}
- else if(part<4.5){base=mix(uCol[4],trim,smoothstep(.238,.232,vQ.y));base*=.93+.07*sin(atan(vR.y-.02,abs(vR.x)-.17)*46.);mat=vec4(9.,.015,.02,.44);}
+ else if(part<4.5){base=mix(uCol[4],trim,1.-band(vQ.y,.235,.003));base*=.93+.07*sin(atan(vR.y-.02,abs(vR.x)-.17)*46.);mat=vec4(9.,.015,.02,.44);}
  else if(part<5.5){base=mix(uCol[7]*.35+.02,uCol[7],smoothstep(.014,.018,vQ.y));mat=vec4(44.,.26,.10,0.);}
  else{vec2 e=(vU-.5)*2.;float r=length(e);base=vec3(.40,.36,.33);if(vU.x>0.){base=mix(base,uIris*.55,smoothstep(.70,.62,r));base=mix(base,vec3(.012),smoothstep(.36,.28,r));}base*=mix(1.,.45,smoothstep(.05,.45,e.y));mat=vec4(160.,.7,.08,0.);}
 #ifdef CLOTH
