@@ -4007,7 +4007,6 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
 .wk-two .cq-photo{object-fit:cover;background:rgba(0,0,0,.3)}
 svg[data-photo]{opacity:0}   /* a drawing its photo is on the way to: src/photo-strips.js */
 .wk-two .wk-art:only-child{max-width:60%;margin-inline:auto}
-.wk-to{align-self:center;color:var(--flood);font:900 14px/1 var(--body)}
 .wk-look{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(0,1fr);gap:12px;align-items:stretch}
 .wk-look[hidden]{display:none}
 .wk-pic{background:#9fc6d8;min-width:0;min-height:0;overflow:hidden;border:1.5px solid var(--rule);border-radius:8px}
@@ -4218,7 +4217,6 @@ svg[data-photo]{opacity:0}   /* a drawing its photo is on the way to: src/photo-
   .ev-card .wk-pn{font-size:25px}
   .ev-l{font-size:15px}
   .wk-for{font-size:13px}
-  #wk-main{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}   /* the names need less, and what a level does its line each */
   #wk-side .wk-line:has(> :nth-child(3)){grid-template-columns:minmax(0,1.3fr) minmax(0,.95fr) minmax(0,1.1fr)}
   #wk-side .wk-line b{font-size:14px}
   #wk-side .wk-head b{font-size:20px}
@@ -5237,4 +5235,28 @@ marker.tc-run path{fill:var(--chalk)}
 @media (max-width:700px){
   .tn-main{gap:8px}.btn.tn-game{padding-inline:10px}.tn-game b{font-size:20px}
   .tn-row{gap:8px}.tn-row > .btn{padding-inline:10px}.tn-who b{font-size:18px}
+}
+
+/* Staff & Ground: a narrow list and a wide panel, its pictures as large as it has room for (the owner, 27 Dec 2026: "The facilities screen should have the pictures larger. Move the
+   vertical divider further left as there is plenty of dead space between the items and their cost") */
+#wk-main{grid-template-columns:minmax(0,.7fr) minmax(0,1fr)}
+#wk-main .wk-two{max-height:none;gap:8px;margin-bottom:6px}
+.wk-fig{position:relative;flex:1 1 0;min-width:0;margin:0;overflow:hidden;border-radius:8px}
+#wk-main .wk-fig .wk-art{display:block;width:100%;height:100%;border-radius:8px}
+.wk-fig figcaption{position:absolute;left:6px;bottom:6px;padding:3px 7px;border-radius:4px;background:rgba(6,16,11,.82);font:700 12px/1.1 var(--body)}
+.wk-fig.up figcaption{color:var(--flood)}
+#wk-side .wk-two + .wk-line{border-top:0}
+#wk-side .mk-btns{padding-top:4px}
+/* Money: what there is now, as large as its panel has room for beside the season's lines */
+@media (orientation:landscape){
+  .cm-lists.ci-n2 > :first-child{display:flex;flex-direction:column}
+  .cm-lists.ci-n2 > .hy-list:first-child ul.ci-rows{display:grid;flex:1 1 auto;grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(0,1fr)}
+  .cm-lists.ci-n2 > :first-child .ci-rows li{align-items:center}
+  #s-club-money:not(.cm-mid,.cm-tight) .cm-lists.ci-n2 > :first-child .ci-rows li b{font-size:26px;white-space:nowrap}
+  #s-club-money:not(.cm-mid,.cm-tight) .cm-lists.ci-n2 > :first-child .ci-rows li span{font-size:17px}
+}
+/* Transfers: the lines of the two players spread down the panel, not squeezed at its top */
+@media (orientation:landscape){
+  #mk-side .hz-stats{flex:1 1 auto}
+  #mk-side .hz-stats .hz-st{flex:1 1 0;max-height:27px}
 }

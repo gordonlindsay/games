@@ -613,14 +613,14 @@ await (async () => {
         }
         ok(tried > (who === 'a club' ? 20 : 20) && !wrong.length && !early.length && !scrolled, `${kind}: ${tried} times a player sent to a shirt, everyone in the squad and every shirt; ${how === 'tap' ? 'nothing changed before the button; ' : ''}the screen never scrolled${wrong.length ? '; wrong: ' + wrong.slice(0, 6).join(' ') : ''}${early.length ? '; too soon: ' + early.slice(0, 6).join(' ') : ''}${scrolled ? '; scrolled ' + scrolled : ''}`);
         if (how !== 'tap') {
-          // a starter dragged onto a row in view brings on that very player, the list still while he is dragged; dropped between two of them, the best there is
+          // a starter dragged onto a row in view brings on that very player, the list still while he is dragged; dropped between two of them, the best there is (the bench has no name over it since 27 Dec 2026)
           const put = () => page.evaluate(snap => { const U = window.__tryline.coach; U.sheetRestore(JSON.parse(snap)); U.sheetDraw(); }, snap); let hit = 0, moved = 0;
           for (let k = 0; k < 6; k++) {
             await put(); const s = await cstate(page), onto = s.list[(k*2) % s.list.length], b = await row(page, onto), off = s.xi[k];
             await drag(o, await centre(page, `#hz-pitch .hz-pl[data-id="${off}"]`), b, { hold:async () => { if ((await cstate(page)).list.join() !== s.list.join()) moved++; } }); await wait(25);
             const t = await cstate(page); if (t.xi[k] === onto && !t.xi.includes(off)) hit++;
           }
-          await put(); const s = await cstate(page), off = s.xi[4]; await drag(o, await centre(page, `#hz-pitch .hz-pl[data-id="${off}"]`), await page.evaluate(() => { const r = document.querySelector('#hz-blist .hz-pl').getBoundingClientRect(); return { x:r.left + r.width/2, y:r.bottom + 2 }; })); await wait(25);   // the bench has no name over it now: between two of its rows const t = await cstate(page);
+          await put(); const s = await cstate(page), off = s.xi[4]; await drag(o, await centre(page, `#hz-pitch .hz-pl[data-id="${off}"]`), await page.evaluate(() => { const r = document.querySelector('#hz-blist .hz-pl').getBoundingClientRect(); return { x:r.left + r.width/2, y:r.bottom + 2 }; })); await wait(25); const t = await cstate(page);
           const best = await page.evaluate(([off, on]) => { const U = window.__tryline.coach, j = window.__tryline.club.jobOf(); return [U.rating(U.man(j, on), 5), Math.max(...U.bench(j, { xi:U.sheet(j).xi }).filter(m => !m.knock && m.id !== off).map(m => U.rating(m, 5)), U.rating(U.man(j, on), 5))]; }, [off, t.xi[4]]);
           ok(hit === 6 && !moved && !t.xi.includes(off) && best[0] === best[1] && !(await ghosts(page)), `${kind}: a starter dropped on a row brings on that player (${hit} of 6), the list still meanwhile; dropped on the bench between two of them, the best there is (${best.join(' of ')})`);
         }
