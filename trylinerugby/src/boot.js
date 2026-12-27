@@ -178,6 +178,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
   scenes3d:{ cfg:SCENE3D, state:S3, frame:s3Frame, clips:s3Clips, ruck:s3Ruck, ruckFrame:s3RuckFrame, hold:s3Hold, warm:s3Warm, project:s3Project, paint:r3PaintFrame, cues:duelCues, cue:duelCue },
   replay3d:{ cfg:REPLAY3D, state:R3, draw:r3Draw, ground:r3Ground, scene:r3Scene, shot:r3Shot, clock:r3Clock, camera:r3Camera, pace:r3Pace, body:r3Body, bodyMesh:r3BodyMesh, hairMesh:r3HairMesh, clips:r3Clips, gait:r3Gait, stride:r3Stride, solve:r3Solve, builds:R3_BUILDS, styles:R3_STYLES, bones:R3_B, stride0:R3_STRIDE, pose:R3_POSE, near:r3Near, close:r3Close },
   people3d:{ cfg:PEOPLE3D, state:P3, install:p3Install, load:p3Load, turn:p3Turn, drop:p3Drop, body:p3Body, low:p3Low, step:p3Step, stood:m => r3Stood.get(m), wear:P3_WEAR },   // src/people-3d.js
+  look3d:{ cfg:LOOK3D, fine:r3Fine, full:R3_FULL, detail:r3DetailData, marks:r3Marks, bits:r3Bits, lands:r3LandsAt, blades:r3Patches, most:R3_MOST, near:R3_NEAR, grades:R3_GRADES, matter:R3_MATTER, look:r3Look, skies:R3_SKIES },
   matchday:{ state:() => dayState, begin:matchdayBegin, end:matchdayEnd,
     venue:dayVenue, groundFor:dayGroundFor, mood:dayGroundMood,
     event:matchdayEvent, candidate:dayReceiver, conditions:matchConditions, tick:matchdayFrame, draw:drawMatchdayIntro,

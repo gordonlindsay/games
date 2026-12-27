@@ -8,6 +8,7 @@ What makes `assets/people/people.<hash>.bin`, which `src/people-3d.js` loads. Th
 | `kit.py` | Cuts the kit from MakeHuman's body suit and hangs it with Blender's cloth |
 | `build.py` | Reduces it for a phone, bakes the folds, fits twelve hair styles, makes six builds, writes the one file |
 | `stage.mjs`, `look.js`, `film.mjs` | The game's own scenes with the men of before and the new people side by side |
+| `as-1.31.js` | The people as 1.31 drew them, frozen: `tools/look-people.mjs` holds the cheap setting to it |
 | `LICENCES.md` | Where each thing is from and what its licence says |
 
 ```sh

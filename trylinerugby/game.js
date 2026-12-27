@@ -12479,7 +12479,7 @@ let practice = null;
    Since 1.12 it goes up by one with every change that goes live, so whoever is testing can say which copy they have (the owner, 26 Dec 2026:
    "Version number is ok"; tools/version.mjs holds a pull request to it). The app's store version (app/package.json, 1.0.0) is the app's, and
    apart from this. */
-const GAME_VERSION = '1.31';
+const GAME_VERSION = '1.32';
 
 /* =========================================================
    Data
@@ -38296,6 +38296,7 @@ function p3Load() {                                         // once a match, ove
     P3.pics = pics; P3.state = 'ready';
   })().catch(() => { P3.state = 'idle'; });                 // the next match tries again; the men of before play this one
 }
+const p3Coming = () => PEOPLE3D.on && !P3.slow && P3.state !== 'idle';   // here, or on their way
 function p3Turn(on = PEOPLE3D.on && P3.state === 'ready' && !P3.slow) {   // only as a scene begins: a man does not change his body in the middle of one
   if (P3.on === on) return;
   P3.on = on; R3.shots = new WeakMap();
@@ -38540,13 +38541,93 @@ void main(){vec2 t=texture(uPic,vU).rg;float a=clamp((t.g-.42)/max(fwidth(t.g),.
     shade:[R3_HEAD_GLSL + bend + 'void main(){vec4 W;mat3 M;bend(W,M);gl_Position=uView*W;}', R3_HEAD_GLSL + 'out vec4 o;void main(){o=vec4(1.);}'],
   };
 };
+const P3_HUE = `
+vec3 hue(vec3 h,float k){float rich=(h.x-h.z)/max(h.x,1e-3);return mix(h,dot(h,vec3(.3,.59,.11))*vec3(1.42,.90,.30),.58*clamp(rich,0.,1.)*k);}`;   // no ginger or blond is as bright as paint, on his head or in the stubble on it
+/* The same man on the full setting (src/look-3d.js, and its switches): the ground's own light and grade; a knit in his kit, the hollows of its folds darker,
+   light on its nap, the sky in it when it is wet; light through the edge of his skin, and a shine on it that comes and goes; strands in his hair. The folds
+   are the hung cloth's own, from his normal map, so src/look-3d.js's are not laid on top. Its noise is read from the picture, where the cheap one works it out */
+const p3Full = () => ({
+  manFull:[p3Shaders().man[0], R3_HEAD_GLSL + R3_NOISE + R3_FINE_LIGHT + P3_HUE + `
+in vec3 vW,vR,vT,vN,vA,vB,vC;in vec4 vI;in vec2 vU,vQ;out vec4 o;
+uniform sampler2D uKit,uNum,uNrm,uAlb,uBump;uniform vec2 uCell;uniform float uTeam,uMud,uWet,uNear,uRim,uSeed,uShaved;uniform vec3 uCol[${R3_PARTS.length}],uIris;
+void main(){
+ float part=floor(vI.x+.5),ao=vI.y/255.;bool cloth=part>.5&&part<4.5,skin=part<.5;vec3 V=normalize(uEye-vW),N=normalize(vN),nr=N,base,trim=uCol[2];
+ vec2 at=uSeed*vec2(.071,.113);vec4 grit=mix(texture(uBump,vR.xz*1.7+at,.7),texture(uBump,vR.yz*1.7+at+.37,.7),smoothstep(.45,.80,abs(N.x)));   // soft in z, fine in w: from the front and from the side, one going over into the other, a little blurred, so that it does not crawl
+ vec3 step3=fwidth(vR);vec4 mat=vec4(14.,.035,.05,.34);float dip=0.,top=0.;   // how tight the shine is, how strong, how much of the sky, and the light on the nap
+ if(part<5.5){vec3 t=texture(uNrm,vU).xyz*2.-1.,d=t-N;float k=part>.5&&part<3.5?.95:.22;nr=t+d*k+vT;dip=cloth?dot(d,d):0.;}
+ if(skin){vec3 t=texture(uAlb,vU).rgb;base=uCol[5]*.80*pow(max(t/.6,0.),vec3(1.6));mat=vec4(24.,.085,.10,0.);
+  float scalp=smoothstep(1.660,1.690,vR.z-.30*max(0.,vR.y-.02)+.10*smoothstep(.0,-.08,vR.y)-.02+.055*smoothstep(.02,-.05,vR.y))*step(1.5,vR.z);
+  base*=mix(vec3(.95,.91,.89),vec3(1.05,1.04,1.03),grit.z);top=scalp;float thick=.97;if(uShaved>.5&&scalp>0.)thick=.6+.8*(n3(vR*900.)*.5-.25)*(1.-smoothstep(1.5,5.,900.*max(step3.x,max(step3.y,step3.z))));   // stubble, a grain at a time, until a grain is smaller than a dot of the picture
+  base=mix(base,hue(uCol[6],1.),scalp*thick);}
+ else if(part<1.5){base=texture(uKit,vec2((clamp(vQ.x+.5,0.,1.)*.98+.01+uTeam)*.5,(1.5-vQ.y)/.6)).rgb;
+  vec2 q=vec2(vQ.x+.15,1.385-vQ.y)/.30;if(vR.y<0.&&vI.z<60.&&q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.){vec4 t=texture(uNum,(uCell+q)*.25);base=mix(base,t.rgb,t.a);}
+  base=mix(base,trim,smoothstep(.548,.554,vI.z/255.));}
+ else if(part<2.5)base=trim;
+ else if(part<3.5){base=uCol[3];mat=vec4(20.,.06,.09,.24);}
+ else if(part<4.5){base=mix(uCol[4],trim,smoothstep(.238,.232,vQ.y));base*=.93+.07*sin(atan(vR.y-.02,abs(vR.x)-.17)*46.);mat=vec4(9.,.015,.02,.44);}
+ else if(part<5.5){base=mix(uCol[7]*.35+.02,uCol[7],smoothstep(.014,.018,vQ.y));mat=vec4(44.,.26,.10,0.);}
+ else{vec2 e=(vU-.5)*2.;float r=length(e);base=vec3(.40,.36,.33);if(vU.x>0.){base=mix(base,uIris*.55,smoothstep(.70,.62,r));base=mix(base,vec3(.012),smoothstep(.36,.28,r));}base*=mix(1.,.45,smoothstep(.05,.45,e.y));mat=vec4(160.,.7,.08,0.);}
+#ifdef CLOTH
+ if(cloth){vec2 w=vU*900.;float k=1.-smoothstep(.15,.6,max(fwidth(w.x),fwidth(w.y)));vec2 c=sin(w*3.14);nr+=vec3(c.x,c.y,-c.x)*.10*k;base*=(1.-.12*k*(.5+.5*c.x*c.y))*(1.04-min(.34,dip*1.5))*(.90+.20*grit.w);}
+#endif
+ vec3 n=normalize(mat3(vA,vB,vC)*nr);
+ float m=0.;
+ if(uMud>0.&&part<5.5){float a=grit.z*.62+grit.w*.38,low=smoothstep(1.35,.15,vR.z),knee=1.-smoothstep(.0,.2,abs(vR.z-.5)),t=a+.22*low+.16*knee;
+  m=smoothstep(.80-.52*uMud,1.16-.42*uMud,t)*min(1.,.5+uMud);if(skin)m*=.55*(1.-.85*smoothstep(1.50,1.60,vR.z));base=mix(base,vec3(.105,.066,.034)*(.7+.6*grit.w),m*.86);}   // thin on skin, and next to none on a face
+ if(cloth)base/=(1.+.30*base)/(1.-.26*uWet);   // white cloth is not a lamp: its folds are still seen in the sun
+ float s=mix(1.,lit(vW,n),uShade),nl=dot(n,uSun),nv=max(dot(n,V),0.),fe=(1.-nv)*(1.-nv),open=mix(.35,1.,ao)*mix(.62,1.,smoothstep(0.,.55,vW.y)),shut=mix(.75,1.,ao);vec3 c;
+#ifdef SKIN
+ if(skin){vec3 w=vec3(.25,.15,.11),d=max((vec3(nl)+w)/(1.+w),0.);d*=pow(vec3(max(s,.02)),vec3(.80,.96,1.02));
+  c=base*(mix(uBounce,uSky,n.y*.5+.5)*vec3(1.02,1.,.98)*open+uSunC*d*shut)+uSunC*vec3(.34,.10,.05)*base*fe*(.35+.65*s)*(1.-.6*max(nl,0.))*.7;}
+ else
+#endif
+ {float d=max(0.,nl*.90+.10)*mix(.30,1.,s)*step(-.12,nl);d*=mix(s,1.,.12);c=base*(mix(uBounce,uSky,n.y*.5+.5)*open+uSunC*d*shut);if(skin)c+=base*vec3(.34,.10,.05)*uSunC*smoothstep(-.25,.15,nl)*smoothstep(.45,.0,nl)*.45*mix(.4,1.,s);}
+ float nh=max(dot(n,normalize(uSun+V)),0.);
+#ifdef SHINE
+ float wet=0.;
+#ifdef WET
+ wet=uWet*(1.-m*.5);
+#endif
+ float f=fe*fe,sp=(mat.y+wet*(skin?.10:.13))*(1.-m*.75)*(.55+.9*grit.w),up=reflect(-V,n).y;
+ c+=uSunC*pow(nh,mix(mat.x,max(mat.x,40.),wet*.7))*sp*s*ao;
+ c+=mix(uBounce,uSky*1.4,smoothstep(-.15,.45,up))*(mat.z+wet*(skin?.05:.16))*(1.-.8*top)*((skin?.10:.20)+f*1.2)*open*ao*(1.-m*.7);   // what lies flat over a dark face turns it grey: skin shows little of the sky, wet or dry, and the hairline next to none
+ c+=base*(uSky+uSunC*.35*s)*mat.w*fe*open*(1.-wet*.6);
+#else
+ c+=uSunC*pow(nh,14.)*.02*s*ao;
+#endif
+ c+=(uSky*.55+uSunC*.25)*fe*fe*uRim*(.35+.65*max(0.,n.y*.6+.4))*mix(vec3(1.),base,.55)*ao*(cloth?.55:.40);
+ o=vec4(tone(haze(c,vW)),uNear);}`],
+  hairFull:[p3Shaders().hair[0].replace('out vec2 vU;', 'out vec2 vU;out vec3 vZ;').replace('vU=aU;', 'vU=aU;vZ=mat3(uModel)*vec3(uHead[0].z,uHead[1].z,uHead[2].z);'), R3_HEAD_GLSL + R3_FINE_LIGHT + P3_HUE + `in vec3 vW,vN,vZ;in vec2 vU;out vec4 o;uniform sampler2D uPic;uniform vec3 uHair;uniform float uNear,uRim,uWet,uCloth;
+void main(){vec2 t=texture(uPic,vU).rg;float a=clamp((t.g-.42)/max(fwidth(t.g),.08)+.5,0.,1.);if(a<(uNear<1.?.5:.08))discard;vec3 n=normalize(vN),V=normalize(uEye-vW),H=normalize(uSun+V);
+ float s=mix(1.,lit(vW,n),uShade),nl=dot(n,uSun),d=max(0.,nl*.7+.3)*mix(.25,1.,s),g=t.r/.43,nv=max(dot(n,V),0.),fe=(1.-nv)*(1.-nv),k=1.-.30*uWet;
+ vec3 own=hue(uHair,1.-uCloth),c=own*k*pow(g,mix(1.7,1.5,uCloth))*(mix(uBounce,uSky,n.y*.5+.5)*mix(.62,.85,n.y*.5+.5)+uSunC*d);
+#ifdef SHINE
+ if(uCloth<.5){vec3 z=normalize(vZ-n*dot(vZ,n)+1e-4);float h=dot(normalize(z+n*(.06+.22*(g-1.))),H),j=dot(normalize(z-n*(.12-.22*(g-1.))),H),up=smoothstep(-.05,.35,nl)*s;   // two lights along the strands: the hair's outside, and through it, in its own colour
+  c+=uSunC*up*g*(vec3(.030+.05*uWet)*pow(max(0.,1.-h*h),40.)+own*.22*pow(max(0.,1.-j*j),12.));}
+ else c+=uHair*(uSky+uSunC*.35*s)*.22*fe+uSunC*(.012+.05*uWet)*pow(max(dot(n,H),0.),18.)*s;
+#else
+ c+=uSunC*uHair*.06*pow(max(dot(n,H),0.),16.)*g*s;
+#endif
+ c+=uSky*.07*fe*fe*uRim*g;o=vec4(tone(haze(c,vW)),uNear<1.?uNear:a);}`],
+});
 const P3_IRIS = ['#5b3a22', '#4a6b7a', '#3a2415', '#5d6b45'];
+/* His programs: one shadow for both settings, and each setting's own man and hair. Only what is not there yet, and each kept as it is made */
+const p3Wants = fine => (fine ? ['shade', 'manFull', 'hairFull'] : ['shade', 'man', 'hair']), p3Has = (gl, fine) => P3.gl?.gl === gl && p3Wants(fine).every(k => P3.gl.P[k]);
+function* p3Make(G, fine = r3Fine()) {
+  const S = p3Shaders();
+  for (const k of p3Wants(fine)) if (!G.P[k]) {
+    if (!S[k]) try { G.P[k] = r3FullProgram(G.gl, k, p3Full()); } catch (e) { if (G.gl.isContextLost()) throw e; R3.plain = true; R3.why = String(e && e.message || e); yield* p3Make(G, false); return; }   // a phone whose driver won't have it: the cheap setting
+    else G.P[k] = r3Program(G.gl, S[k]);
+    yield;
+  }
+}
+function* p3Fit(gl, fine) { if (P3.gl?.gl === gl) yield* p3Make(P3.gl, fine); }
 /* On to the graphics chip: the programs, the corners and the pictures, a piece at a time (s3Warm), or all at once when a picture needs them now: what is left of them, if it was half way */
-function p3Open(gl) { const steps = P3.making?.gl === gl ? P3.making.steps : p3Steps(gl); P3.making = null; while (!steps.next().done); }
+function p3Open(gl) { const steps = P3.making?.gl === gl ? P3.making.steps : p3Steps(gl); P3.making = null; while (!steps.next().done); if (!p3Has(gl, r3Fine())) for (const _ of p3Make(P3.gl)); }
 function* p3Steps(gl) {
-  if (P3.gl?.gl === gl) return;
+  if (P3.gl?.gl === gl) { yield* p3Make(P3.gl); return; }
   const { H, A, pics, info } = P3, G = { gl, P:{}, vao:{}, hair:{}, tex:{}, lit:{} };
-  for (const [k, v] of Object.entries(p3Shaders())) { G.P[k] = r3Program(gl, v); yield; }
+  yield* p3Make(G);
   gl.bindVertexArray(null);
   const buffer = (kind, d) => { const b = gl.createBuffer(); gl.bindBuffer(kind, b); gl.bufferData(kind, d, gl.STATIC_DRAW); return b; }, on = (i, b, n, ty, norm = false) => { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, ty, norm, 0, 0); };
   const X = {}; for (const k of ['uv', 'bone', 'weight', 'pat', 'normal']) X[k] = buffer(gl.ARRAY_BUFFER, A[k]); X.info = buffer(gl.ARRAY_BUFFER, info); const index = buffer(gl.ELEMENT_ARRAY_BUFFER, A.index);
@@ -38556,7 +38637,7 @@ function* p3Steps(gl) {
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, index); gl.bindVertexArray(null);
   }
   yield;
-  const picture = (im, light) => { const t = gl.createTexture(), any = gl.getExtension('EXT_texture_filter_anisotropic'); gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, light ? gl.SRGB8_ALPHA8 : gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D);
+  const picture = (im, light) => { const t = gl.createTexture(), any = gl.getExtension('EXT_texture_filter_anisotropic'); gl.activeTexture(gl.TEXTURE0 + R3_UNIT.up); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, light ? gl.SRGB8_ALPHA8 : gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); if (any) gl.texParameterf(gl.TEXTURE_2D, any.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(4, gl.getParameter(any.MAX_TEXTURE_MAX_ANISOTROPY_EXT) || 1)); return t; };
   G.tex.normal = picture(pics.normal); G.tex.skin = picture(pics.skin); yield;
   for (const k in H.hair) {
@@ -38565,14 +38646,13 @@ function* p3Steps(gl) {
   }
   P3.gl = G;
 }
-/* One man, in the shadow (light is null) or in the light. frame: something new each picture, so the light and the lens are set once in it. The caller puts its own program back */
+/* One man, in the shadow (light is null) or in the light. frame: something new each picture, so the light and the lens are set once in it. wear.fine: the full setting. The caller has seen that his programs are there (p3Has), and puts its own back */
 function p3Man(gl, m, view, light, frame, k, wear) {
-  if (P3.gl?.gl !== gl) p3Open(gl);
-  const G = P3.gl, pr = G.P[light ? 'man' : 'shade'], set = (p, n, kind, ...v) => { const at = p.at[n]; if (at !== undefined && at !== null) gl[kind](at, ...v); }, bind = (u, t) => { gl.activeTexture(gl.TEXTURE0 + u); gl.bindTexture(gl.TEXTURE_2D, t); };
+  const G = P3.gl, which = light ? (wear.fine ? 'manFull' : 'man') : 'shade', pr = G.P[which], set = (p, n, kind, ...v) => { const at = p.at[n]; if (at !== undefined && at !== null) gl[kind](at, ...v); }, bind = (u, t) => { gl.activeTexture(gl.TEXTURE0 + u); gl.bindTexture(gl.TEXTURE_2D, t); };
   gl.useProgram(pr.p);
-  if (G.lit[light ? 'man' : 'shade'] !== frame) {
-    G.lit[light ? 'man' : 'shade'] = frame; set(pr, 'uView', 'uniformMatrix4fv', false, view);
-    if (light) { light(pr); set(pr, 'uRim', 'uniform1f', wear.rim); set(pr, 'uKit', 'uniform1i', 3); set(pr, 'uNum', 'uniform1i', 4); set(pr, 'uNrm', 'uniform1i', 5); set(pr, 'uAlb', 'uniform1i', 6); bind(5, G.tex.normal); bind(6, G.tex.skin); }
+  if (G.lit[which] !== frame) {
+    G.lit[which] = frame; set(pr, 'uView', 'uniformMatrix4fv', false, view);
+    if (light) { light(pr); set(pr, 'uRim', 'uniform1f', wear.rim); set(pr, 'uKit', 'uniform1i', 3); set(pr, 'uNum', 'uniform1i', 4); set(pr, 'uNrm', 'uniform1i', R3_UNIT.folds); set(pr, 'uAlb', 'uniform1i', R3_UNIT.skin); bind(R3_UNIT.folds, G.tex.normal); bind(R3_UNIT.skin, G.tex.skin); }
   }
   set(pr, 'uModel', 'uniformMatrix4fv', false, m.model); set(pr, 'uBones', 'uniform4fv', m.bones);
   if (light) {
@@ -38581,11 +38661,12 @@ function p3Man(gl, m, view, light, frame, k, wear) {
   }
   gl.bindVertexArray(G.vao[m.body.name]); gl.drawElements(gl.TRIANGLES, P3.H.triangles*3, gl.UNSIGNED_SHORT, 0);
   const on = light ? P3_WEAR[k.hair] || P3_WEAR.short : []; if (!on.length) return;
-  const h = G.P.hair, whole = (m.near ?? 1) >= 1; gl.useProgram(h.p);
-  if (G.lit.hair !== frame) { G.lit.hair = frame; light(h); set(h, 'uView', 'uniformMatrix4fv', false, view); set(h, 'uRim', 'uniform1f', wear.rim); set(h, 'uPic', 'uniform1i', 7); }
+  const top = wear.fine ? 'hairFull' : 'hair', h = G.P[top], whole = (m.near ?? 1) >= 1; gl.useProgram(h.p);
+  if (G.lit[top] !== frame) { G.lit[top] = frame; light(h); set(h, 'uView', 'uniformMatrix4fv', false, view); set(h, 'uRim', 'uniform1f', wear.rim); set(h, 'uPic', 'uniform1i', R3_UNIT.hair); }
+  set(h, 'uWet', 'uniform1f', wear.wet);
   set(h, 'uModel', 'uniformMatrix4fv', false, m.model); set(h, 'uHead', 'uniform4fv', m.bones.subarray(P3_B.head*12, P3_B.head*12 + 12)); set(h, 'uBack', 'uniform4fv', m.bones.subarray(P3_B.spine3*12, P3_B.spine3*12 + 12)); set(h, 'uFit', 'uniform4fv', P3.H.builds[m.body.name].hair); set(h, 'uNear', 'uniform1f', m.near ?? 1);
   if (whole) gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
-  for (const name of on) { const w = G.hair[name], c = R3_PARTS.indexOf(name === 'cap' || name === 'band' ? 'cap' : 'hair')*3; set(h, 'uHair', 'uniform3fv', k.cols.subarray(c, c + 3)); bind(7, w.t); gl.bindVertexArray(w.v); gl.drawElements(gl.TRIANGLES, w.n, gl.UNSIGNED_SHORT, 0); }
+  for (const name of on) { const w = G.hair[name], c = R3_PARTS.indexOf(name === 'cap' || name === 'band' ? 'cap' : 'hair')*3; set(h, 'uHair', 'uniform3fv', k.cols.subarray(c, c + 3)); set(h, 'uCloth', 'uniform1f', name === 'cap' || name === 'band' ? 1 : 0); bind(R3_UNIT.hair, w.t); gl.bindVertexArray(w.v); gl.drawElements(gl.TRIANGLES, w.n, gl.UNSIGNED_SHORT, 0); }
   if (whole) gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
 }
 /* No two faces quite alike: his head a little longer, wider or deeper, by his shirt and his side. His hair goes with it */
@@ -39223,7 +39304,7 @@ function r3Man(track, at, after, ball, line = null, loose = null) {
     const a = r3Wrap(Math.atan2(ball[1] - y, ball[0] - x) - yaw), near = hyp(ball[0] - x, ball[1] - y);
     q[11] += (-clamp(a, -1.15, 1.15)*0.75 - q[11])*(1 - 2*down)*r3Smooth((near - 0.6)/1.5)*r3Smooth((2.75 - Math.abs(a))/0.5);
   }
-  return { x, y, yaw, bank:read(track.bank)*(1 - down), speed, carry, down, q, body:B, sc:track.sc, wide:track.look.b/B.b, track };
+  return { x, y, yaw, bank:read(track.bank)*(1 - down), speed, carry, down, step:{ phase, a:g.a, f:g.f, length:g.length, back:g.back || 0 }, q, body:B, sc:track.sc, wide:track.look.b/B.b, track };
 }
 /* ---------- the 3D replay (23 Dec 2026) ----------
    The owner: "let's start with an initial 3d replay. The start of the game is a camera pan which looks 3d". That pan is flat pictures in a
@@ -39235,8 +39316,9 @@ function r3Man(track, at, after, ball, line = null, loose = null) {
    Drawing only: no random number, no player, clock or camera of the match is touched. REPLAY3D={"on":false} draws every replay as before. */
 const REPLAY3D = { on:true, drop:42, slow:75, rest:20000 };  // drop: milliseconds a frame past which the picture is made smaller. Low Power Mode holds an iPhone to 33, and that is not slow. slow: milliseconds a frame, at the smallest size, past which this phone keeps the 2D replay. rest: how long an unwatched replay keeps its memory
 // REPLAY3D_TUNE
-const R3 = { gl:null, canvas:null, off:false, lost:0, shots:new WeakMap(), scale:0, pace:0, last:0, gaps:[], rest:0, making:null, why:'' };
+const R3 = { gl:null, canvas:null, off:false, lost:0, shots:new WeakMap(), scale:0, pace:0, last:0, gaps:[], rest:0, making:null, spare:null, seen:null, due:false, why:'', plain:false };   // plain: the cheap setting (src/look-3d.js). spare: what it needs, on its way while the full one shows; due: it is wanted as soon as that is there
 const R3_SCALES = [1, 0.8, 0.62, 0.5];
+const R3_UNIT = { noise:5, bump:6, folds:7, skin:8, hair:9, up:10 };   // where each picture sits on the graphics chip, after the five every frame has (the shadow, the sheet, the pitch, the shirts, the numbers): one place each, so that nobody reads another's. up: where a new one is put to be loaded
 
 /* ---------- small sums ---------- */
 const r3Hex = c => hexRgb(c).map(v => (v/255)**2.2);        // a colour as light, for the shaders
@@ -39336,6 +39418,17 @@ float lit(vec3 w,vec3 n){vec4 p=uSunM*vec4(w+n*.025,1.);vec3 q=p.xyz*.5+.5;if(q.
  vec2 b=smoothstep(vec2(0.),vec2(.08),q.xy)*smoothstep(vec2(0.),vec2(.08),1.-q.xy);return mix(1.,s,b.x*b.y);}
 vec3 tone(vec3 c){c=c*1.28/(1.+.28*c);return pow(clamp(c,0.,1.),vec3(.4545));}
 vec3 haze(vec3 c,vec3 w){float d=length(w-uEye);return mix(c,uFogC,(1.-exp(-d*uFog)));}`;
+const R3_LINES = `
+float ln(float d,float w,float f){return clamp((w-abs(d))/f+.5,0.,1.)*min(1.,3.*w/f);}
+float lines(vec2 p,vec2 f){float w=0.;
+ if(p.x>-.2&&p.x<120.2&&p.y>-.2&&p.y<70.2){
+  w=max(ln(p.y,.055,f.y),ln(p.y-70.,.055,f.y));
+  w=max(w,max(max(ln(p.x,.055,f.x),ln(p.x-120.,.055,f.x)),max(ln(p.x-10.,.06,f.x),ln(p.x-110.,.06,f.x))));
+  w=max(w,max(ln(p.x-60.,.055,f.x),max(ln(p.x-32.,.055,f.x),ln(p.x-88.,.055,f.x))));
+  float dy=step(mod(p.y,5.),2.),dx=step(mod(p.x,5.),1.)*step(10.,p.x)*step(p.x,110.);
+  w=max(w,dy*max(max(ln(p.x-15.,.045,f.x),ln(p.x-105.,.045,f.x)),max(ln(p.x-50.,.045,f.x),ln(p.x-70.,.045,f.x))));
+  w=max(w,dx*max(max(ln(p.y-5.,.04,f.y),ln(p.y-65.,.04,f.y)),max(ln(p.y-15.,.04,f.y),ln(p.y-55.,.04,f.y))));}
+ return w;}`;   // the pitch's markings: how much of a place is paint
 const R3_SKIN_GLSL = `
 layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;layout(location=2) in vec4 aB;
 uniform vec4 uBones[${R3_BONES.length*3}];uniform mat4 uModel,uView;
@@ -39381,9 +39474,8 @@ void main(){vec3 n=normalize(vN),c;
  o=vec4(tone(haze(c,vW)),1.);}`],
   setShade:[R3_HEAD_GLSL + 'layout(location=0) in vec3 aP;uniform mat4 uModel,uView;void main(){gl_Position=uView*uModel*vec4(aP,1.);}', R3_HEAD_GLSL + 'out vec4 o;void main(){o=vec4(1.);}'],
   turf:[R3_HEAD_GLSL + 'layout(location=0) in vec2 aP;uniform mat4 uView;out vec3 vW;void main(){vW=vec3(aP.x,0.,aP.y);gl_Position=uView*vec4(vW,1.);}',
-  R3_HEAD_GLSL + R3_NOISE + R3_LIGHT + `
+  R3_HEAD_GLSL + R3_NOISE + R3_LIGHT + R3_LINES + `
 in vec3 vW;out vec4 o;uniform sampler2D uTurf;uniform float uHas,uRain,uNight,uClub;uniform vec3 uEnd0,uEnd1;
-float ln(float d,float w,float f){return clamp((w-abs(d))/f+.5,0.,1.)*min(1.,3.*w/f);}
 void main(){
  vec2 p=vW.xz,f=max(fwidth(p),vec2(1e-4));vec3 V=normalize(uEye-vW);float dist=length(uEye-vW),px=max(f.x,f.y);
  float far=0.;bool on=p.x>=0.&&p.x<=120.&&p.y>=0.&&p.y<=70.;
@@ -39395,14 +39487,7 @@ void main(){
  float a=n2(p*vec2(46.,120.)),b=n2(p*vec2(130.,52.)+7.),e=n2(p*9.);c*=1.+k*((a+b-1.)*.62)+k2*(e-.5)*.26;c+=k*vec3(.03,.05,.008)*smoothstep(.70,1.,a*b*1.6);
  if(!on){float d=max(max(-p.x,p.x-120.),max(-p.y,p.y-70.));if(uClub<.5)c=mix(c,vec3(.050,.056,.060),smoothstep(3.7,3.9,d));far=smoothstep(8.,22.,d);if(uClub<.5)c=mix(c,uFogC*.42,far);}
  else{if(p.x<10.)c=mix(c,uEnd0*.5,.14);if(p.x>110.)c=mix(c,uEnd1*.5,.14);}
- float w=0.;
- if(p.x>-.2&&p.x<120.2&&p.y>-.2&&p.y<70.2){
-  w=max(ln(p.y,.055,f.y),ln(p.y-70.,.055,f.y));
-  w=max(w,max(max(ln(p.x,.055,f.x),ln(p.x-120.,.055,f.x)),max(ln(p.x-10.,.06,f.x),ln(p.x-110.,.06,f.x))));
-  w=max(w,max(ln(p.x-60.,.055,f.x),max(ln(p.x-32.,.055,f.x),ln(p.x-88.,.055,f.x))));
-  float dy=step(mod(p.y,5.),2.),dx=step(mod(p.x,5.),1.)*step(10.,p.x)*step(p.x,110.);
-  w=max(w,dy*max(max(ln(p.x-15.,.045,f.x),ln(p.x-105.,.045,f.x)),max(ln(p.x-50.,.045,f.x),ln(p.x-70.,.045,f.x))));
-  w=max(w,dx*max(max(ln(p.y-5.,.04,f.y),ln(p.y-65.,.04,f.y)),max(ln(p.y-15.,.04,f.y),ln(p.y-55.,.04,f.y))));}
+ float w=lines(p,f);
  c=mix(c,vec3(.80,.82,.76)*(uNight>.5?.72:1.),w*(.88-.35*k*b));
  float s=mix(1.,lit(vW,vec3(0.,1.,0.)),uShade);
  c*=uSky*1.08+uSunC*.58*s;
@@ -39440,13 +39525,14 @@ function r3Quad(m, pts, nor, col, uv = null, kind = 0) {
   const at = uv || [0, 0, 0, 0, 0, 0, 0, 0];
   for (const i of [0, 1, 2, 0, 2, 3]) { m.d.push(...pts[i], ...nor, ...col, at[2*i], at[2*i+1], kind); m.n++; }
 }
-function r3Pole(m, x, z, y0, y1, r, col, sides = 10, along = null) {   // an upright, or a bar from x, z to along
+function r3Pole(m, x, z, y0, y1, r, col, sides = 10, along = null, mat = 0) {   // an upright, or a bar from x, z to along. mat: 1 a pad's cover, 2 a painted post (src/look-3d.js)
+  const uv = mat ? [mat, 0, mat, 0, mat, 0, mat, 0] : null;
   for (let i = 0; i < sides; i++) {
     const a = 2*Math.PI*i/sides, b = 2*Math.PI*(i + 1)/sides, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b), mid = [Math.cos((a + b)/2), Math.sin((a + b)/2)];
-    if (along) r3Quad(m, [[x + ca*r, y0 + sa*r, z], [x + cb*r, y0 + sb*r, z], [x + cb*r, y0 + sb*r, along], [x + ca*r, y0 + sa*r, along]], [mid[0], mid[1], 0], col);
+    if (along) r3Quad(m, [[x + ca*r, y0 + sa*r, z], [x + cb*r, y0 + sb*r, z], [x + cb*r, y0 + sb*r, along], [x + ca*r, y0 + sa*r, along]], [mid[0], mid[1], 0], col, uv);
     else {
-      r3Quad(m, [[x + ca*r, y0, z + sa*r], [x + cb*r, y0, z + sb*r], [x + cb*r, y1, z + sb*r], [x + ca*r, y1, z + sa*r]], [mid[0], 0, mid[1]], col);
-      r3Quad(m, [[x, y1, z], [x + ca*r, y1, z + sa*r], [x + cb*r, y1, z + sb*r], [x, y1, z]], [0, 1, 0], col);
+      r3Quad(m, [[x + ca*r, y0, z + sa*r], [x + cb*r, y0, z + sb*r], [x + cb*r, y1, z + sb*r], [x + ca*r, y1, z + sa*r]], [mid[0], 0, mid[1]], col, uv);
+      r3Quad(m, [[x, y1, z], [x + ca*r, y1, z + sa*r], [x + cb*r, y1, z + sb*r], [x, y1, z]], [0, 1, 0], col, uv);
     }
   }
 }
@@ -39486,7 +39572,7 @@ function r3SetPicture(night) {                              // the crowd in eigh
   }
   return c;
 }
-function r3Ground(venue, night) {
+function r3Ground(venue, night, lamps = night) {           // lamps: lit, as they are at night, and in the rain with src/look-3d.js
   const m = r3Set(), S = R3_SHEET, club = venue === 'club', county = venue === 'county', dark = night ? [0.018, 0.026, 0.036] : [0.034, 0.046, 0.062], steel = [0.10, 0.13, 0.16], pale = [0.55, 0.58, 0.60], L = [];
   // one side of the ground: a place `along` it, `out` metres behind the boards. Its rows meet the next side's at the corner
   const sides = [
@@ -39506,7 +39592,9 @@ function r3Ground(venue, night) {
     }
   };
   const boards = (s, step) => { for (let a = s.a0, k = 0; a < s.a1 - 0.1; a += 4, k++) if (k%step === 0) { const a1 = Math.min(s.a1, a + 4), i = Math.floor(k/step)%4, u0 = (i*256 + 1)/S, u1 = (i*256 + 255*(a1 - a)/4)/S, back = s.nor[2] > 0 || s.nor[0] < 0; r3Quad(m, [s.at(a, 0, 0.04), s.at(a1, 0, 0.04), s.at(a1, 0, 1), s.at(a, 0, 1)], s.nor, [1, 1, 1], back ? [u0, 575/S, u1, 575/S, u1, 513/S, u0, 513/S] : [u1, 575/S, u0, 575/S, u0, 513/S, u1, 513/S], 3); } };
+  const parts = [], begin = s => { const lo = s.at(s.a0 - 60, -0.5, 0), hi = s.at(s.a1 + 60, 60, 0); parts.push({ from:m.n, box:[[lo[0], lo[2]], [hi[0], lo[2]], [hi[0], hi[2]], [lo[0], hi[2]]] }); };   // which corners are whose side, and the ground it stands on, so a side that is out of the picture is left out
   for (const s of sides) {
+    begin(s);
     if (!club) boards(s, 1); else boards(s, 5);
     if (club) {                                             // a rail, one thin line of people behind it, trees, and a pavilion on the far side
       flat(s, s.a0, s.a1, 0.3, 1.02, 0.3, 1.09, pale);
@@ -39556,10 +39644,11 @@ function r3Ground(venue, night) {
     const rh = v0 + uH*n + 3.4, rf = u0 - 3.5;
     flat(s, s.a0, s.a1, back, 0, back, rh, dark);
     flat(s, s.a0, s.a1, rf, rh + 1.6, back, rh, dark, [0, -1, 0]); flat(s, s.a0, s.a1, rf, rh + 1.5, rf, rh + 2.5, [0.30, 0.34, 0.37]);
-    flat(s, s.a0, s.a1, rf - 0.02, rh + 1.62, rf - 0.02, rh + 1.86, night ? [0.85, 0.95, 1] : [0.42, 0.46, 0.49], s.nor, true); if (night) for (let i = m.n - 6; i < m.n; i++) m.d[i*12 + 11] = 2;
-    if (night) for (let a = s.a0 + 6; a < s.a1; a += 14.5) L.push([...s.at(a, rf - 0.1, rh + 1.7), 5.2]);
+    flat(s, s.a0, s.a1, rf - 0.02, rh + 1.62, rf - 0.02, rh + 1.86, lamps ? [0.85, 0.95, 1] : [0.42, 0.46, 0.49], s.nor, true); if (lamps) for (let i = m.n - 6; i < m.n; i++) m.d[i*12 + 11] = 2;
+    if (lamps) for (let a = s.a0 + 6; a < s.a1; a += 14.5) L.push([...s.at(a, rf - 0.1, rh + 1.7), 5.2]);
   }
-  if (night && venue !== 'international') for (const [x, z] of [[-12, -12], [132, -12], [-12, 82], [132, 82]]) {   // a pylon at each corner
+  parts.push({ from:m.n, box:null });
+  if (lamps && venue !== 'international') for (const [x, z] of [[-12, -12], [132, -12], [-12, 82], [132, 82]]) {   // a pylon at each corner
     r3Pole(m, x, z, 0, 27, 0.28, steel, 6); L.push([x, 28, z, 11]);
     const y = [Math.sign(60 - x)*0.5, 0, Math.sign(35 - z)*0.86], r = [y[2], 0, -y[0]];
     r3Quad(m, [[-2.4, 26], [2.4, 26], [2.4, 30], [-2.4, 30]].map(([a, h]) => [x + r[0]*a, h, z + r[2]*a]), y, [0.9, 0.97, 1], null, 2);
@@ -39567,17 +39656,17 @@ function r3Ground(venue, night) {
   const stand = m.n, white = [0.86, 0.87, 0.82];             // the posts and flags after the stands: they throw shadows, the stands do not
   for (const x of [10, 110]) {
     for (const y of [KICK.upL, KICK.upR]) {
-      r3Pole(m, x, y, 0, KICK.upH, 0.065, white, 12); r3Pole(m, x, y, 0, 1.8, 0.29, r3Hex(C.pad), 18);
-      r3Pole(m, x, y, 1.62, 1.72, 0.296, r3Hex(C.ctrl), 18); r3Pole(m, x, y, 0.12, 0.2, 0.296, r3Hex(C.ctrl), 18);
+      r3Pole(m, x, y, 0, KICK.upH, 0.065, white, 12, null, 2); r3Pole(m, x, y, 0, 1.8, 0.29, r3Hex(C.pad), 18, null, 1);
+      r3Pole(m, x, y, 1.62, 1.72, 0.296, r3Hex(C.ctrl), 18, null, 1); r3Pole(m, x, y, 0.12, 0.2, 0.296, r3Hex(C.ctrl), 18, null, 1);
     }
-    r3Pole(m, x, KICK.upL, KICK.bar, 0, 0.06, white, 10, KICK.upR);
+    r3Pole(m, x, KICK.upL, KICK.bar, 0, 0.06, white, 10, KICK.upR, 2);
   }
   for (const x of [0, 10, 110, 120]) for (const y of [-0.35, 70.35]) {
     r3Pole(m, x, y, 0, 1.45, 0.022, white, 6);
     const c = r3Hex(x === 10 || x === 110 ? C.ctrl : M.kit[x < 60 ? 0 : 1].fill), w = 0.46, s = y < 0 ? -1 : 1;
     r3Quad(m, [[x, 1.08, y], [x + w*0.5, 1.10, y + s*0.06], [x + w*0.5, 1.42, y + s*0.06], [x, 1.44, y]], [0, 0.2, -s], c); r3Quad(m, [[x + w*0.5, 1.10, y + s*0.06], [x + w, 1.07, y + s*0.01], [x + w, 1.40, y + s*0.01], [x + w*0.5, 1.42, y + s*0.06]], [0.3, 0.2, -s], c);
   }
-  return { data:new Float32Array(m.d), stand, count:m.n, lights:L };
+  return { data:new Float32Array(m.d), parts, stand, count:m.n, lights:L };
 }
 function r3BallMesh() {                                     // a rugby ball along x, in the Locker's colours or the match ball's
   const m = r3Set(), look = lockerBall(), fill = r3Hex(look ? look.fill : '#f6f3ea'), ink = r3Hex(look ? look.line : '#1b2747'), band = look?.band && r3Hex(look.band), bow = look?.rainbow && LOCKER_RAINBOW.map(r3Hex), nu = 28, nv = 24, A = 0.158, R = 0.102;
@@ -39600,7 +39689,7 @@ function r3Close() {
   const gl = R3.gl;
   clearTimeout(R3.rest); R3.rest = 0;
   if (!gl) return;
-  R3.gl = null; R3.stage = null; R3.making = null;
+  R3.gl = null; R3.stage = null; R3.making = R3.spare = R3.seen = null; R3.due = false;
   try { gl.getExtension('WEBGL_lose_context')?.loseContext(); } catch (e) { /* it has gone already */ }
   if (R3.canvas) R3.canvas.width = R3.canvas.height = 1;
   R3.canvas = null;
@@ -39677,25 +39766,45 @@ const R3_SHADOW = 1536;
 /* everything that stands still for a match in one weather: made once. All at once when a picture needs it now; or, as a match begins, a piece a
    frame (s3Warm, src/scenes-3d.js), so that no frame waits for the whole of it. One begun that way is finished by whoever needs it first. */
 function r3Stage(shot) { const steps = r3StageSteps(shot); let s; do s = steps.next(); while (!s.done); return s.value; }
+const r3Lamps = (s, fine) => +(s.night || (s.weather === 'rain' && !!fine && LOOK3D.beams));   // lit at night, and in the rain on the full setting: which of the two grounds it is
+const r3Later = k => k === 'manShade' || k === 'blob' || R3_FULL.includes(k);   // what the full setting has its own of, or, for the men of before, may never want
+const r3Has = (s, fine = r3Fine()) => !!s.grounds[r3Lamps(s, fine)] && (!fine || !!s.fine) && Object.keys(R3_SHADERS).every(k => s.programs[k] || (fine && r3Later(k)));
+function* r3Fit(s, fine = r3Fine()) {                       // the shaders and the ground of one setting: only what is not there yet, and each kept as it is made
+  const gl = R3.gl;
+  if (fine && !s.fine) try { s.fine = yield* r3FineSteps(gl); } catch (e) { if (gl.isContextLost()) throw e; R3.plain = true; R3.why = String(e && e.message || e); fine = false; }   // a phone whose driver won't have them: the cheap ones
+  for (const [k, v] of Object.entries(R3_SHADERS)) if (!s.programs[k] && !(fine && r3Later(k) && (k !== 'manShade' || p3Coming()))) { s.programs[k] = r3Program(gl, v); yield; }
+  const lit = r3Lamps(s, fine); if (!s.grounds[lit]) { const G = r3Ground(s.venue, s.night, !!lit); s.grounds[lit] = { ...r3Buffer(gl, G.data, [3, 3, 3, 3]), parts:G.parts, stand:G.stand, lights:G.lights }; yield; }
+}
+/* What the cheap setting will need, made in the quiet while the full one shows (s3WarmMen), so that a phone going to it in play does not wait. One
+   piece a call; true when there is nothing left. A driver that will not have it: the full one stays until it has to go, and then it is found out */
+function r3SpareStep() {
+  const s = R3.stage, gl = R3.gl;
+  if (!s || !gl || s.lone || (r3Has(s, false) && (!P3.on || p3Has(gl, false)))) { R3.spare = null; return true; }
+  if (R3.spare?.stage !== s || R3.spare.people !== P3.on) R3.spare = { stage:s, people:P3.on, steps:(function* () { yield* r3Fit(s, false); if (P3.on) yield* p3Fit(gl, false); })() };
+  try { if (!R3.spare.steps.next().done) return false; } catch (e) { if (gl.isContextLost()) throw e; s.lone = true; }
+  R3.spare = null; return true;
+}
+function r3Cheap() { R3.due = !r3SpareStep(); if (!R3.due) { R3.plain = true; R3.gaps.length = 0; } }   // at once if it is all there. If not, a piece a frame, and the full one shows until then
+const r3Sharp = (gl, s, fine) => {                          // the full setting has its own fine detail near the lens, and spends less on the far end of these
+  if (s.sharp === fine) return; s.sharp = fine;
+  const any = gl.getExtension('EXT_texture_filter_anisotropic'), most = any && (gl.getParameter(any.MAX_TEXTURE_MAX_ANISOTROPY_EXT) || 1); if (!any) return;
+  gl.activeTexture(gl.TEXTURE0 + R3_UNIT.up); for (const [t, k] of [[s.kit, 2], [s.num, 2], [s.set, 2], [s.turf, 1]]) if (t) { gl.bindTexture(gl.TEXTURE_2D, t); gl.texParameterf(gl.TEXTURE_2D, any.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(fine ? k : 8, most)); }
+};
 function* r3StageSteps(shot) {
   const begun = R3.making;
   if (begun) { R3.making = null; if (begun.gl === R3.gl) { let s; do s = begun.steps.next(); while (!s.done); } }
-  const gl = R3.gl, venue = turfVenue(), key = [shot.weather, venue, turfStand(), Math.round((turfFill() ?? 1)*20), turfHome(), M.kit[0].fill, M.kit[1].fill, lockerBall()?.id].join();
-  let s = R3.stage;
-  if (s && s.match === M && s.key === key) return s;
-  let programs = s && s.programs;
-  if (!programs) { programs = {}; for (const [k, v] of Object.entries(R3_SHADERS)) { programs[k] = r3Program(gl, v); yield; } }
-  if (s) { for (const t of [s.kit, s.num, s.set, s.turf]) if (t) gl.deleteTexture(t); for (const b of [s.ground, s.ball]) { gl.deleteVertexArray(b.vao); gl.deleteBuffer(b.buf); } }
-  const night = shot.weather === 'night', G = r3Ground(venue, night); yield;
-  const ground = r3Buffer(gl, G.data, [3, 3, 3, 3]), ball = r3Buffer(gl, r3BallMesh(), [3, 3, 3, 3]); yield;
+  const gl = R3.gl, venue = turfVenue(), key = [shot.weather, venue, turfStand(), Math.round((turfFill() ?? 1)*20), turfHome(), M.kit[0].fill, M.kit[1].fill, lockerBall()?.id].join(), s = R3.stage;
+  if (s && s.match === M && s.key === key) { if (!r3Has(s)) yield* r3Fit(s); return s; }
+  const night = shot.weather === 'night', next = { match:M, key, weather:shot.weather, venue, night, programs:s ? s.programs : {}, fine:s ? s.fine : null, grounds:[], meshes:s ? s.meshes : new Map() };
+  yield* r3Fit(next);
+  if (s) { for (const t of [s.kit, s.num, s.set, s.turf]) if (t) gl.deleteTexture(t); for (const b of [...s.grounds, s.ball]) if (b) { gl.deleteVertexArray(b.vao); gl.deleteBuffer(b.buf); } }
+  next.ball = r3Buffer(gl, r3BallMesh(), [3, 3, 3, 3]); yield;
   const turf = turfImage(shot.weather); yield;
-  const grass = turf ? r3Texture(gl, turf) : null; yield;
+  next.turf = turf ? r3Texture(gl, turf) : null; yield;
   const shirts = r3KitPicture(); yield;
-  const kit = r3Texture(gl, shirts), num = r3Texture(gl, r3NumberPicture()); yield;
+  next.kit = r3Texture(gl, shirts); next.num = r3Texture(gl, r3NumberPicture()); yield;
   const sheet = r3SetPicture(night); yield;
-  const set = r3Texture(gl, sheet, { wrap:true }); yield;
-  const next = { match:M, key, programs, venue, night, lights:G.lights, stand:G.stand, meshes:s ? s.meshes : new Map(),
-    ground, ball, kit, num, set, turf:grass };
+  next.set = r3Texture(gl, sheet, { wrap:true }); yield;
   next.sheet = s ? s.sheet : r3Buffer(gl, new Float32Array([-140, -140, 260, -140, 260, 210, -140, -140, 260, 210, -140, 210]), [2]);
   next.square = s ? s.square : r3Buffer(gl, new Float32Array([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1]), [2]);
   if (s) { next.shadow = s.shadow; next.shadowTo = s.shadowTo; }
@@ -39747,7 +39856,7 @@ function r3Scene(shot, progress) {
   way = r3Unit(way);
   const spiral = a.pass || b.pass, tumble = spiral ? way : [way[0]*Math.cos(now.t*11), Math.sin(now.t*11), way[2]*Math.cos(now.t*11)];
   const sign = r3Dot(right, tumble) < 0 ? -1 : 1, axis = r3Unit([0, 1, 2].map(i => right[i]*held + sign*tumble[i]*(1 - held) + 1e-4));
-  return { s, now, men, ball, axis, spin:spiral ? now.t*16*(1 - held) : 0, held };
+  return { s, now, men, lands:r3LandsAt(shot, s, now), ball, axis, spin:spiral ? now.t*16*(1 - held) : 0, held };
 }
 // How solid a man is drawn. One about to walk into the lens is faded out: all but the men the picture is of (m.solid) and the scorer (keep). m.show is a scene's own say
 const r3Near = (m, eye, keep) => m.solid || m.track.i === keep ? 1 : (m.show ?? 1)*r3Smooth((hyp(m.chest[0] - eye[0], m.chest[1] - eye[1], m.chest[2] - eye[2]) - 1.3)/1.5);
@@ -39758,12 +39867,14 @@ function r3BallModel(p, x, spin) {
 function r3Pace() {                                         // a slow phone gets a smaller picture, and one that is slow even then gets its 2D replay back
   const now = performance.now(), gap = now - R3.last, first = !R3.last, G = R3.gaps;
   R3.last = now;
+  if (R3.due) { r3Cheap(); G.length = 0; return true; }     // a frame that makes a piece of the cheap setting is as long as the piece takes to make: it says nothing of the phone's pace
   if (first) { G.length = 0; return true; }
   if (G.push(gap) < 15 && (G.length < 5 || G.reduce((a, b) => a + b, 0) < 1500)) return true;
   const pace = G.sort((a, b) => a - b)[G.length >> 1];      // the middle one of fifteen (of five, when they are slow): one long gap while the shaders are made, or in another app, is not a slow phone
   R3.gaps.length = 0; R3.pace = pace;
   if (pace <= REPLAY3D.drop) return true;
-  if (pace > REPLAY3D.slow*3) return p3Drop() || r3Fail('too slow: ' + Math.round(pace) + ' ms a frame');   // drawn without a graphics chip, say: no smaller picture would save it
+  if (pace > REPLAY3D.slow*3) { R3.plain = true; return p3Drop() || r3Fail('too slow: ' + Math.round(pace) + ' ms a frame'); }   // drawn without a graphics chip, say: no smaller picture would save it, the men of before with the cheap setting might
+  if (r3Fine()) { r3Cheap(); if (pace <= REPLAY3D.slow) return true; }   // the cheap setting first; a smaller picture as well, or next; then the men of before
   if (R3.scale < R3_SCALES.length - 1) R3.scale++;
   else if (pace > REPLAY3D.slow) return p3Drop() || r3Fail('too slow: ' + Math.round(pace) + ' ms a frame');
   return true;
@@ -39782,10 +39893,17 @@ function r3Cue(gl, pr, set, { lane, ring }, cam, look, W, H) {
   if (lane) lay(lane.pts.map(p => at(p.sx, p.sy)), lane.fill, null, 0, [0, 0, 0, 0]);
   if (ring) { const { x, y, rx, ry } = ring, a = rx + ring.wide, b = ry + ring.wide; lay([at(x - a, y + b), at(x + a, y + b), at(x + a, y - b), at(x - a, y - b)], ring.fill, ring.ink, ring.wide, [x*k, (V.H - y)*H/V.H, rx*k, ry*H/V.H]); }
 }
+function r3Old(gl, s, fine) {                               // the men of before, when it is they who are drawn: with the new people on their way (p3Coming) their full shaders are not made ahead
+  if (!s.programs.manShade) s.programs.manShade = r3Program(gl, R3_SHADERS.manShade);
+  if (fine && !s.fine.P.man) s.fine.P.man = r3FullProgram(gl, 'man');
+}
 /* One picture of any moment: the men and the ball (as r3Scene gives them), cam (its shift, if any, slides the picture over the lens, in half screens), way (up the pitch, and the camera's side: where the sun is), keep
    (the man who is never faded out; m.solid is another), time and cheer for the crowd. A replay's frame, or a close-up's (src/scenes-3d.js) */
 function r3PaintFrame(shot, scene) {
-  const gl = R3.gl, stage = r3Stage(shot), P = stage.programs, sky = R3_SKIES[shot.weather] || R3_SKIES.day, { men, cam } = scene;
+  const gl = R3.gl; let stage = r3Stage(shot); const old = scene.men.some(m => !m.body.pp);
+  if (scene.men.some(m => m.body.pp) && !p3Has(gl, r3Fine())) { p3Open(gl); stage = r3Stage(shot); }   // if the chip will not have the new people's full look, that was the end of it, and this is the cheap stage
+  if (old) r3Old(gl, stage, r3Fine());
+  const fine = r3Fine() ? stage.fine : null, G = stage.grounds[r3Lamps(stage, fine)], P = fine ? { ...stage.programs, ...fine.P } : stage.programs, rain = shot.weather === 'rain', grade = LOOK3D.grade ? R3_GRADES[shot.weather] || R3_GRADES.day : { sat:1, tint:[1, 1, 1], punch:0 }, sky = R3_SKIES[shot.weather] || R3_SKIES.day, { men, cam } = scene;
   const size = R3_SCALES[R3.scale]*Math.min(2, V.dpr), W = Math.max(2, Math.round(V.W*size)), H = Math.max(2, Math.round(V.H*size));
   if (R3.canvas.width !== W || R3.canvas.height !== H) { R3.canvas.width = W; R3.canvas.height = H; }
   const look = r3Look(cam.eye, cam.at), view = r3Times(r3Lens(cam.fov, W/H, ...R3_DEEP, cam.shift), look.m), tan = Math.tan(cam.fov/2);
@@ -39796,64 +39914,82 @@ function r3PaintFrame(shot, scene) {
   const light = pr => {
     set(pr, 'uEye', 'uniform3fv', cam.eye); set(pr, 'uSun', 'uniform3fv', sun); set(pr, 'uSunC', 'uniform3fv', sky.sun); set(pr, 'uSky', 'uniform3fv', sky.sky); set(pr, 'uBounce', 'uniform3fv', sky.bounce);
     set(pr, 'uFogC', 'uniform3fv', r3Hex(sky.low)); set(pr, 'uFog', 'uniform1f', sky.fog); set(pr, 'uShade', 'uniform1f', sky.shade); set(pr, 'uSunM', 'uniformMatrix4fv', false, sunM); set(pr, 'uShadow', 'uniform1i', 0);
+    if (fine) { set(pr, 'uNoise', 'uniform1i', R3_UNIT.noise); set(pr, 'uBump', 'uniform1i', R3_UNIT.bump); set(pr, 'uTint', 'uniform3fv', grade.tint); set(pr, 'uPunch', 'uniform2f', grade.sat, grade.punch); set(pr, 'uRain', 'uniform1f', rain ? 1 : 0); set(pr, 'uThru', 'uniform3fv', r3Unit([sun[0], -0.15, sun[2]])); set(pr, 'uTexel', 'uniform1f', 256*1.2*2*tan/H); set(pr, 'uDew', 'uniform1f', stage.night && LOOK3D.wet ? 0.55 : 0); set(pr, 'uTime', 'uniform1f', RM ? 0 : scene.time + 1); }
   };
   const use = (pr, m) => { gl.useProgram(pr.p); set(pr, 'uView', 'uniformMatrix4fv', false, m); return pr; };
   const bind = (unit, t) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); };
   const one = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], ballM = r3BallModel(scene.ball, scene.axis, scene.spin);
   const man = (pr, m) => {
-    if (m.body.pp) { p3Man(gl, m, sunM, null, scene); gl.useProgram(pr.p); return; }
+    if (m.body.pp) { p3Man(gl, m, sunM, null, scene); if (old) gl.useProgram(pr.p); return; }
     set(pr, 'uModel', 'uniformMatrix4fv', false, m.model); set(pr, 'uBones', 'uniform4fv', m.bones);
     for (const b of [r3Mesh3(gl, stage, m.body.key, () => r3BodyMesh(m.body)), r3Mesh3(gl, stage, 'hair.' + stage.men[m.track.i].hair, () => r3HairMesh(stage.men[m.track.i].hair))]) { gl.bindVertexArray(b.vao); gl.drawElements(gl.TRIANGLES, b.n, gl.UNSIGNED_SHORT, 0); }
   };
   gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LEQUAL);
   // shadows first: who and what is near the ball, seen from the sun
+  r3Sharp(gl, stage, !!fine);
   bind(0, null);
   gl.bindFramebuffer(gl.FRAMEBUFFER, stage.shadowTo); gl.viewport(0, 0, R3_SHADOW, R3_SHADOW); gl.clear(gl.DEPTH_BUFFER_BIT);
   gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 3);
-  let pr = use(P.manShade, sunM);
-  for (const m of men) if (hyp(m.x - mid[0], m.y - mid[2]) < reach*1.5) man(pr, m);
+  let pr = old ? use(P.manShade, sunM) : null;
+  for (const m of men) { const d = [m.x - mid[0], 0.9, m.y - mid[2]]; if (Math.abs(r3Dot(d, sunView.s)) < reach + 2 && Math.abs(r3Dot(d, sunView.u)) < reach + 2) man(pr, m); }   // only who can throw one into the square it covers
   pr = use(P.setShade, sunM); set(pr, 'uModel', 'uniformMatrix4fv', false, one);
-  gl.bindVertexArray(stage.ground.vao); gl.drawArrays(gl.TRIANGLES, stage.stand, stage.ground.n - stage.stand);
+  gl.bindVertexArray(G.vao); gl.drawArrays(gl.TRIANGLES, G.stand, G.n - G.stand);
   set(pr, 'uModel', 'uniformMatrix4fv', false, ballM); gl.bindVertexArray(stage.ball.vao); gl.drawArrays(gl.TRIANGLES, 0, stage.ball.n);
   gl.disable(gl.POLYGON_OFFSET_FILL);
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   // the ground, then the men, then the sky where nothing stands
   bind(0, stage.shadow); bind(1, stage.set); bind(2, stage.turf || stage.set); bind(3, stage.kit); bind(4, stage.num);
-  pr = use(P.man, view); light(pr); set(pr, 'uKit', 'uniform1i', 3); set(pr, 'uNum', 'uniform1i', 4); set(pr, 'uRim', 'uniform1f', sky.rim);
+  if (fine) { bind(R3_UNIT.noise, fine.noise); bind(R3_UNIT.bump, fine.bump); }
+  if (old) { pr = use(P.man, view); light(pr); set(pr, 'uKit', 'uniform1i', 3); set(pr, 'uNum', 'uniform1i', 4); set(pr, 'uRim', 'uniform1f', sky.rim); if (fine) set(pr, 'uMat', 'uniform4fv', fine.matter); }
   const ghosts = [], person = m => {
     const k = stage.men[m.track.i], wear = shot.art[m.track.i]?.wearShot || 0;
-    if (m.body.pp) { p3Man(gl, m, view, light, scene, k, { mud:(wear & 7)/5*(shot.weather === 'rain' ? 0.8 : 0.5), wet:(wear >> 3)/2, rim:sky.rim }); gl.useProgram(pr.p); return; }
+    if (m.body.pp) { p3Man(gl, m, view, light, scene, k, { mud:(wear & 7)/5*(shot.weather === 'rain' ? 0.8 : 0.5), wet:(wear >> 3)/2, rim:sky.rim, fine:!!fine }); return; }
     set(pr, 'uCol', 'uniform3fv', k.cols); set(pr, 'uCell', 'uniform2fv', k.cell); set(pr, 'uTeam', 'uniform1f', m.track.p.team); set(pr, 'uSeed', 'uniform1f', k.seed);
     set(pr, 'uMud', 'uniform1f', (wear & 7)/5*(shot.weather === 'rain' ? 0.8 : 0.5)); set(pr, 'uWet', 'uniform1f', (wear >> 3)/2); set(pr, 'uNear', 'uniform1f', m.near);
     man(pr, m);
   };
+  const across = tan*W/H*(1 + Math.abs(cam.shift ? cam.shift[0] : 0)), room = 1.9*hyp(1, across), inView = m => { const d = [m.x - cam.eye[0], 1 - cam.eye[1], m.y - cam.eye[2]], z = r3Dot(d, look.f); return z > -1.9 && Math.abs(r3Dot(d, look.s)) < Math.max(0, z)*across + room; };   // nobody is worked out who stands behind the lens or well off the side of the picture
   for (const m of men) {                                    // a man about to walk into the lens is faded out, last of all (below)
     m.near = r3Near(m, cam.eye, scene.keep);
+    if (!inView(m)) continue;
     if (m.near >= 1) person(m); else if (m.near > 0.02) ghosts.push(m);
   }
   pr = use(P.set, view); light(pr); set(pr, 'uSet', 'uniform1i', 1); set(pr, 'uStand', 'uniform3fv', sky.stand); set(pr, 'uTime', 'uniform1f', RM ? 0 : scene.time); set(pr, 'uCheer', 'uniform1f', RM ? 0 : cheer);
   set(pr, 'uGloss', 'uniform1f', 0.22); set(pr, 'uModel', 'uniformMatrix4fv', false, ballM); gl.bindVertexArray(stage.ball.vao); gl.drawArrays(gl.TRIANGLES, 0, stage.ball.n);
-  set(pr, 'uGloss', 'uniform1f', 0.04); set(pr, 'uModel', 'uniformMatrix4fv', false, one); gl.bindVertexArray(stage.ground.vao); gl.drawArrays(gl.TRIANGLES, 0, stage.ground.n);
-  pr = use(P.turf, view); light(pr); set(pr, 'uTurf', 'uniform1i', 2); set(pr, 'uHas', 'uniform1f', stage.turf ? 1 : 0); set(pr, 'uRain', 'uniform1f', shot.weather === 'rain' ? 1 : 0); set(pr, 'uNight', 'uniform1f', stage.night ? 1 : 0); set(pr, 'uClub', 'uniform1f', stage.venue === 'club' ? 1 : 0);
-  set(pr, 'uEnd0', 'uniform3fv', r3Hex(M.kit[0].fill)); set(pr, 'uEnd1', 'uniform3fv', r3Hex(M.kit[1].fill));
+  set(pr, 'uGloss', 'uniform1f', 0.04); set(pr, 'uModel', 'uniformMatrix4fv', false, one); gl.bindVertexArray(G.vao);
+  { const planes = [look.f, look.f.map((v, i) => v*across + look.s[i]), look.f.map((v, i) => v*across - look.s[i])], hidden = box => planes.some(n => box.every(([x, z]) => [-1, 70].every(y => (x - cam.eye[0])*n[0] + (y - cam.eye[1])*n[1] + (z - cam.eye[2])*n[2] < 0)));   // all of a side behind the lens, or past one edge of the picture
+    G.parts.forEach(({ from, box }, i) => { const n = (G.parts[i+1]?.from ?? G.n) - from; if (n && !(box && hidden(box))) gl.drawArrays(gl.TRIANGLES, from, n); }); }
+  const ground = pr => { light(pr); set(pr, 'uTurf', 'uniform1i', 2); set(pr, 'uHas', 'uniform1f', stage.turf ? 1 : 0); set(pr, 'uRain', 'uniform1f', rain ? 1 : 0); set(pr, 'uNight', 'uniform1f', stage.night ? 1 : 0); set(pr, 'uClub', 'uniform1f', stage.venue === 'club' ? 1 : 0); set(pr, 'uEnd0', 'uniform3fv', r3Hex(M.kit[0].fill)); set(pr, 'uEnd1', 'uniform3fv', r3Hex(M.kit[1].fill)); };
+  pr = use(P.turf, view); ground(pr); if (fine) set(pr, 'uLamp', 'uniform4fv', r3LampsFor(G.lights, look, cam.eye));
   gl.bindVertexArray(stage.sheet.vao); gl.drawArrays(gl.TRIANGLES, 0, 6);
   pr = use(P.sky, view); gl.depthMask(false);
   { const [x, y] = cam.shift || [0, 0]; set(pr, 'uF', 'uniform3fv', look.f.map((v, i) => v - look.s[i]*x*tan*W/H - look.u[i]*y*tan)); } set(pr, 'uR', 'uniform3fv', look.s.map(v => v*tan*W/H)); set(pr, 'uU', 'uniform3fv', look.u.map(v => v*tan)); set(pr, 'uTop', 'uniform3fv', hexRgb(sky.top).map(v => v/255)); set(pr, 'uLow', 'uniform3fv', hexRgb(sky.low).map(v => v/255)); set(pr, 'uCloud', 'uniform1f', sky.cloud);
   gl.bindVertexArray(stage.square.vao); gl.drawArrays(gl.TRIANGLES, 0, 6);
   // soft dark under every man, near or far, and the glow of the lights
+  if (fine && LOOK3D.blades) { const [n, far] = r3Patches(cam, look, fine.blades.data), B = fine.blades; if (n) { pr = use(P.blade, view); ground(pr); set(pr, 'uReach', 'uniform1f', R3_NEAR.reach); set(pr, 'uThick', 'uniform1f', 1.5); r3Lay(gl, B, far, Math.round(R3_NEAR.tufts*0.4)*9); set(pr, 'uThick', 'uniform1f', 1); r3Lay(gl, B, n - far, B.n, far); } }   // laid on the picture without a depth of their own, so the ring and the shadows lie on them
   gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+  if (fine) { use(P.mark, view); r3Lay(gl, fine.marks, r3Marks(fine.marks.data, men, scene, cam.eye)); } else {
   pr = use(P.blob, view);
   const dark = (x, y, a, b, yaw, k) => { set(pr, 'uAt', 'uniform4f', x, y, a, b); set(pr, 'uWay', 'uniform2f', Math.cos(yaw), Math.sin(yaw)); set(pr, 'uDark', 'uniform1f', k); gl.drawArrays(gl.TRIANGLES, 0, 6); };
   for (const m of men) dark(m.x, m.y, 0.62 + 0.55*m.down, 0.52, m.yaw, 0.44*m.near);
   if (scene.held < 0.5) dark(scene.ball[0], scene.ball[2], 0.3, 0.24, 0, 0.5*clamp(1 - scene.ball[1]/7, 0.15, 1));
+  }
+  gl.bindVertexArray(stage.square.vao);
   if (scene.cue) r3Cue(gl, use(P.cue, view), set, scene.cue, cam, look, W, H);
-  if (stage.night) {
+  if (fine) { const n = r3Bits(fine.bits.data, men, scene, shot.weather, sky, cam.eye); if (n) { pr = use(P.bit, view); set(pr, 'uR', 'uniform3fv', look.s); set(pr, 'uU', 'uniform3fv', look.u); r3Lay(gl, fine.bits, n); } }
+  if (fine && LOOK3D.beams && G.lights.length) {        // from each lamp down to the pitch, in the mist
+    gl.blendFunc(gl.ONE, gl.ONE); pr = use(P.beam, view); set(pr, 'uEye', 'uniform3fv', cam.eye); set(pr, 'uNoise', 'uniform1i', R3_UNIT.noise); set(pr, 'uTime', 'uniform1f', RM ? 0 : scene.time); gl.bindVertexArray(stage.square.vao);
+    const step = Math.ceil(G.lights.length/9);
+    G.lights.forEach(([x, y, z, r], i) => { if (i%step || r3Dot([x - cam.eye[0], y - cam.eye[1], z - cam.eye[2]], look.f) < 8) return; set(pr, 'uFrom', 'uniform3f', x, y, z); set(pr, 'uTo', 'uniform3f', x + (60 - x)*0.42, 0, z + (35 - z)*0.55); set(pr, 'uWide', 'uniform2f', r*0.12, r*0.6 + 2.4); set(pr, 'uPower', 'uniform1f', rain ? 0.26 : 0.24); gl.drawArrays(gl.TRIANGLES, 0, 6); });
+  }
+  gl.bindVertexArray(stage.square.vao);
+  if (G.lights.length) {
     gl.blendFunc(gl.ONE, gl.ONE); pr = use(P.glow, view); set(pr, 'uR', 'uniform3fv', look.s); set(pr, 'uU', 'uniform3fv', look.u);
-    for (const [x, y, z, r] of stage.lights) { set(pr, 'uAt', 'uniform3f', x, y, z); set(pr, 'uSize', 'uniform1f', r); set(pr, 'uPower', 'uniform1f', 0.8); gl.drawArrays(gl.TRIANGLES, 0, 6); }
+    for (const [x, y, z, r] of G.lights) { set(pr, 'uAt', 'uniform3f', x, y, z); set(pr, 'uSize', 'uniform1f', r); set(pr, 'uPower', 'uniform1f', rain ? 0.6 : 0.8); gl.drawArrays(gl.TRIANGLES, 0, 6); }
   }
   gl.depthMask(true);
   if (ghosts.length) {                                      // depth first, then colour, so a faded man is one picture and not his own insides
-    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(P.man.p); pr = P.man;
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); if (old) { gl.useProgram(P.man.p); pr = P.man; }
     for (const m of ghosts) { gl.colorMask(false, false, false, false); person(m); gl.colorMask(true, true, true, true); person(m); }
   }
   gl.disable(gl.BLEND); gl.bindVertexArray(null);
@@ -39878,6 +40014,339 @@ function r3Draw(progress, shot) {
     } finally { ctx.restore(); }
     return true;
   } catch (e) { const off = ++R3.lost > 2; r3Fail(e); R3.off = off; return false; }   // a context lost while the ground is being built throws here: it counts as one loss, and the third is the last
+}
+/* ---------- how the 3D pictures are finished (27 Dec 2026) ----------
+   The owner, with a reel of a flat scene made real a step at a time: "use it to improve texture". This is that, for the replay, the close-ups and
+   the club's ground (src/replay-3d.js, src/scenes-3d.js, src/ground-3d.js): cloth with a weave and folds, a shine for each material, skin the light
+   comes through at the edges, blades of grass near the lens, wet turf that shows the sky and the lamps, a shadow where each boot and body touches, turf
+   and water thrown up, beams in the mist, and a grade for each weather.
+   - Each is a switch in LOOK3D. LOOK3D.on = false is the picture as it was before this file, and so is the cheap setting: a phone whose frames are
+     slow goes to it by itself (r3Pace), before its picture is made smaller. The shaders in src/replay-3d.js are that cheap setting, unchanged.
+   - Nothing is downloaded. The two small textures are made here from a fixed hash, once, as a match warms up.
+   - Drawing only, and the same moment is the same picture: what is in the air is worked out from the moment, not remembered from the last frame.
+     No random number is read. Reduced Motion: nothing thrown up, no sway, no ripple.
+   - No motion blur: it needs the whole picture drawn a second time, which a phone would notice. */
+const LOOK3D = { on:true, cloth:true, shine:true, skin:true, blades:true, wet:true, contact:true, spray:true, beams:true, grade:true };
+// LOOK3D_TUNE
+const r3Fine = () => LOOK3D.on && !R3.plain;                // the full setting, or the cheap one
+const R3_FULL = ['man', 'set', 'turf', 'blade', 'mark', 'bit', 'beam'];   // the shaders only the full setting has, or has its own of
+
+/* ---------- the two textures ----------
+   Both tile. noise: soft, fine, blades of grass from above, and soft again elsewhere. bump: the slope of cloth's folds, then soft and fine once more, so that a
+   place on a man is read once */
+const R3_DETAIL = 256;
+let r3DetailMade = null;
+function r3DetailData() { const steps = r3DetailSteps(); let s; do s = steps.next(); while (!s.done); return s.value; }
+function* r3DetailSteps() {                                  // a piece at a time, as a match warms up
+  if (r3DetailMade) return r3DetailMade;
+  const S = R3_DETAIL, noise = new Uint8Array(S*S*4), bump = new Uint8Array(S*S*4);
+  const layer = (nx, ny, salt) => {                         // value noise, nx by ny cells to the tile
+    const v = new Float32Array(nx*ny), o = new Float32Array(S*S); for (let i = 0; i < v.length; i++) v[i] = r3Hash(i%nx + salt*7, Math.floor(i/nx) + salt*131);
+    const ease = t => t*t*(3 - 2*t);
+    for (let y = 0; y < S; y++) { const b = y*ny/S, j = Math.floor(b), q = ease(b - j), r0 = j*nx, r1 = ((j + 1)%ny)*nx; for (let x = 0; x < S; x++) { const a = x*nx/S, i = Math.floor(a), p = ease(a - i), k = (i + 1)%nx, u = v[r0 + i] + (v[r0 + k] - v[r0 + i])*p, w = v[r1 + i] + (v[r1 + k] - v[r1 + i])*p; o[y*S + x] = u + (w - u)*q; } }
+    return o;
+  };
+  const sum = (...l) => { const o = new Float32Array(S*S), all = l.reduce((a, [, w]) => a + w, 0); for (const [f, w] of l) for (let i = 0; i < o.length; i++) o[i] += f[i]*w/all; return o; };
+  const L = []; for (const [nx, ny] of [[6, 6], [13, 13], [29, 29], [64, 64], [128, 128], [128, 40], [40, 128], [5, 5], [11, 11], [23, 23]]) { L.push(layer(nx, ny, L.length + 1)); if (L.length%4 === 0) yield; }
+  const soft = sum([L[0], 0.5], [L[1], 0.3], [L[2], 0.2]), fine = sum([L[3], 0.5], [L[4], 0.5]), other = sum([L[7], 0.5], [L[8], 0.3], [L[9], 0.2]);
+  const wide = (v, k) => clamp(Math.round(255*(0.5 + (v - 0.5)*k)), 0, 255);
+  for (let i = 0; i < S*S; i++) { noise[4*i] = wide(soft[i], 1.5); noise[4*i+1] = wide(fine[i], 1.3); noise[4*i+2] = wide(Math.max(L[5][i], L[6][i]) - 0.16, 1.4); noise[4*i+3] = wide(other[i], 1.5); }
+  yield;
+  // folds: long soft ridges that wander, a few small ones between them
+  const at = (f, x, y) => f[((Math.round(y)%S + S)%S)*S + (Math.round(x)%S + S)%S], ridge = (v, k) => Math.max(0, 1 - Math.abs(v - 0.5)*k), F = [layer(3, 6, 11), layer(6, 11, 12), layer(4, 4, 13)], h = new Float32Array(S*S);
+  yield;
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { if (!x && y && y%64 === 0) yield; const w = (at(F[2], x, y) - 0.5)*60, a = at(F[0], x + w, y + x*0.5*2 - w*0.6), b = at(F[1], x - w*0.6, y - x + w); h[y*S + x] = 0.62*ridge(a, 5)**1.5 + 0.30*ridge(b, 5)**1.5 + 0.5*at(F[2], x*2, y*2); }
+  yield;
+  // smoothed, five by five, a row and then a column at a time
+  const H = new Float32Array(S*S), t = new Float32Array(S*S), wrap = v => (v + S)%S;
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { let k = 0; for (let i = -2; i <= 2; i++) k += h[y*S + wrap(x + i)]; t[y*S + x] = k/5; }
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { let k = 0; for (let i = -2; i <= 2; i++) k += t[wrap(y + i)*S + x]; H[y*S + x] = k/5; }
+  yield;
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    const i = y*S + x, dx = (at(H, x + 1, y) - at(H, x - 1, y))*5, dy = (at(H, x, y + 1) - at(H, x, y - 1))*5;
+    bump[4*i] = wide(0.5 + dx, 1); bump[4*i+1] = wide(0.5 + dy, 1); bump[4*i+2] = noise[4*i]; bump[4*i+3] = noise[4*i+1];
+  }
+  return r3DetailMade = { noise, bump };
+}
+function r3DetailTexture(gl, data) {
+  const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, R3_DETAIL, R3_DETAIL, 0, gl.RGBA, gl.UNSIGNED_BYTE, data); gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  return t;
+}
+
+/* ---------- the grade ----------
+   sat: how much of the colour is left. tint: over the light. punch: how far the darks and lights are pulled apart. Small, so a kit keeps its colour */
+const R3_GRADES = {
+  day:{ sat:0.98, tint:[1.035, 1.0, 0.955], punch:0.26 }, rain:{ sat:0.93, tint:[0.965, 1.0, 1.035], punch:0.34 }, night:{ sat:0.93, tint:[1.0, 0.985, 1.05], punch:0.34 },
+};
+const R3_FINE_LIGHT = R3_LIGHT.replace(/vec3 tone\(vec3 c\)\{[^\n]*\n/, `uniform vec3 uTint;uniform vec2 uPunch;
+vec3 tone(vec3 c){c=c*1.28/(1.+.28*c);c=max(mix(vec3(dot(c,vec3(.3,.59,.11))),c,uPunch.x),0.)*uTint;c=pow(clamp(c,0.,1.),vec3(.4545));return mix(c,c*c*(3.-2.*c),uPunch.y);}
+`).replace(/s\+=texture\(uShadow,q\+vec3\(-e,-e\*\.4,0\)\);[^\n]*?s\*=\.25;/, 's=textureLod(uShadow,q+vec3(-e,-e*.4,0),0.)+textureLod(uShadow,q+vec3(e,e*.4,0),0.);if(s>.001&&s<1.999)s=(s+textureLod(uShadow,q+vec3(e*.4,-e,0),0.)+textureLod(uShadow,q+vec3(-e*.4,e,0),0.))*.25;else s*=.5;');   // two looks at the shadow where both agree, four along its edge
+
+/* ---------- the materials ----------
+   For each part of a man: how tight its shine is, how strong, how much of the sky it shows, and the soft light on the nap of a cloth */
+const R3_MATTER = { shirt:[16, 0.050, 0.10, 0.30], hoop:[16, 0.050, 0.10, 0.30], trim:[14, 0.045, 0.08, 0.26], shorts:[24, 0.085, 0.16, 0.20], socks:[9, 0.020, 0.03, 0.42], skin:[30, 0.130, 0.12, 0], hair:[44, 0.170, 0.06, 0.10], boots:[70, 0.420, 0.42, 0], shaved:[18, 0.060, 0.05, 0.10], eye:[150, 1.100, 0.50, 0], cap:[20, 0.070, 0.10, 0.16], lock:[44, 0.170, 0.06, 0.10] };
+const R3_FULL_SHADERS = {
+  man:[R3_HEAD_GLSL + R3_SKIN_GLSL + `
+uniform vec3 uCol[${R3_PARTS.length}];uniform vec4 uMat[${R3_PARTS.length}];out vec3 vW,vN,vR,vC,vX,vZ;flat out vec4 vM;flat out float vPart;
+void main(){vec4 W;bend(W,vN);vW=W.xyz;vR=aP;vPart=floor(aB.x+.5);int k=int(vPart);vC=uCol[k];vM=uMat[k];
+ int a=int(aB.y+.5)*3,b=int(aB.z+.5)*3;float w=aB.w,v=1.-w;vec4 x=uBones[a]*w+uBones[b]*v,y=uBones[a+1]*w+uBones[b+1]*v,z=uBones[a+2]*w+uBones[b+2]*v;
+ mat3 M=mat3(uModel);vX=normalize(M*vec3(x.x,y.x,z.x));vZ=normalize(M*vec3(x.z,y.z,z.z));gl_Position=uView*W;}`,
+  R3_HEAD_GLSL + R3_FINE_LIGHT + `
+in vec3 vW,vN,vR,vC,vX,vZ;flat in vec4 vM;flat in float vPart;out vec4 o;
+uniform sampler2D uKit,uNum,uBump;uniform vec2 uCell;uniform float uTeam,uMud,uWet,uNear,uRim,uSeed,uTexel;
+void main(){
+ float part=vPart;bool cloth=part<4.5,skin=part==5.,hair=part==6.||part==11.;vec3 N=normalize(vN),n=N,base=vC,V=normalize(uEye-vW),Y=cross(vZ,vX),r=vec3(dot(N,vX),dot(N,Y),dot(N,vZ));
+ if(part<1.5){base=texture(uKit,vec2(((vR.x+.5)*.98+.01+uTeam)*.5,(1.5-vR.z)/.6)).rgb;
+  vec2 q=vec2(vR.x+.18,1.44-vR.z)/.36;
+  if(vR.y<0.&&q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.){vec4 t=texture(uNum,(uCell+q)*.25);base=mix(base,t.rgb,t.a*smoothstep(0.,-.03,vR.y));}}
+ bool side=abs(r.x)>.7;float lod=max(0.,log2(max(1.,length(uEye-vW)*uTexel))-.6);
+ vec4 grit=textureLod(uBump,(side?vR.yz+.37:vR.xz)*1.25+uSeed*vec2(.071,.113),lod);
+#ifdef CLOTH
+ if(cloth){vec2 g=(grit.xy-.498)*(part==4.?.9:part==3.?2.0:2.1);
+  if(lod<1.4){vec2 k=abs(fract(vec2(vR.x+vR.y,vR.z)*100.)-.5)-.25;g+=k*(part==3.?.2:.7)*(1.4-lod);}
+  n=normalize(N-(side?Y:vX)*g.x-vZ*g.y);base*=1.03-.20*min(1.,dot(g,g)*2.2);}
+#else
+ if(cloth){vec2 g=(grit.xy-.498)*.4;n=normalize(N-vX*g.x-vZ*g.y);}
+#endif
+ if(skin)base*=mix(vec3(.94,.90,.88),vec3(1.05,1.03,1.02),grit.z);
+ if(hair){float h=grit.w;base*=.72+.56*h;n=normalize(n+(vX*(h-.5))*.5);}
+ float m=0.;
+ if(uMud>0.&&part!=9.){float a=grit.z*.62+grit.w*.38,low=smoothstep(1.35,.15,vR.z),knee=1.-smoothstep(.0,.2,abs(vR.z-.47));
+  m=smoothstep(.84-.52*uMud,1.10-.42*uMud,a+.22*low+.16*knee)*min(1.,.5+uMud);base=mix(base,vec3(.105,.066,.034)*(.75+.5*grit.w),m*.86);}
+ base*=1.-.26*uWet*float(cloth);
+ float s=mix(1.,lit(vW,N),uShade),nl=dot(n,uSun),nv=max(dot(n,V),0.);
+ float ao=mix(.55,1.,smoothstep(0.,.55,vW.y));
+ float leg=step(vR.z,.92)*step(part,7.5);ao*=1.-.42*leg*clamp(-r.x*sign(vR.x),0.,1.)*smoothstep(.12,.7,vR.z);
+ if(part<1.5)ao*=1.-.40*smoothstep(.10,.26,abs(vR.x))*smoothstep(.55,1.,abs(r.x))*smoothstep(1.40,1.30,vR.z);
+ if(skin){ao*=mix(.55,1.,smoothstep(.0,.075,abs(vR.z-1.475)));ao*=1.-.45*smoothstep(1.105,1.165,vR.z)*step(vR.z,1.17);ao*=1.-.40*smoothstep(.56,.62,vR.z)*step(vR.z,.75);}
+ vec3 c;
+#ifdef SKIN
+ if(skin){vec3 w=vec3(.30,.16,.11),d=max((vec3(nl)+w)/(1.+w),0.);d*=pow(vec3(max(s,.02)),vec3(.70,.95,1.02));
+  float edge=(1.-nv)*(1.-nv);c=base*(mix(uBounce,uSky,n.y*.5+.5)*vec3(1.03,.99,.96)*ao+uSunC*d)+uSunC*vec3(.34,.10,.05)*base*edge*(.35+.65*s)*(1.-.6*max(nl,0.))*1.5;}
+ else
+#endif
+ {float d=max(0.,nl*.86+.14)*mix(.34,1.,s)*step(-.16,nl);d*=mix(s,1.,.12);c=base*(mix(uBounce,uSky,n.y*.5+.5)*ao+uSunC*d);}
+ vec3 H=normalize(uSun+V);
+#ifdef SHINE
+ float wet=uWet*(1.-m*.5),pw=mix(vM.x,max(vM.x,46.),wet*.7),nh=max(dot(n,H),0.),fe=(1.-nv)*(1.-nv),f=fe*fe;if(hair){float t=dot(vZ,H);nh=sqrt(max(0.,1.-t*t))*step(0.,nl);}
+ float sp=(vM.y+wet*.16)*(1.-m*.75)*mix(1.,.55+.9*grit.w,.6);c+=uSunC*pow(nh,pw)*sp*s;
+ float up=reflect(-V,n).y;c+=mix(uBounce,uSky*1.5,smoothstep(-.15,.45,up))*(vM.z+wet*.18)*(.22+f*1.3)*ao*(1.-m*.7);
+ c+=base*(uSky+uSunC*.35*s)*vM.w*fe*ao*(1.-wet*.6);
+#else
+ c+=uSunC*pow(max(dot(n,H),0.),20.)*.05*s;
+#endif
+ float e=1.-max(dot(N,V),0.);e*=e*e;c+=(uSky*.55+uSunC*.25)*e*uRim*.8*(.35+.65*max(0.,N.y*.6+.4))*mix(vec3(1.),base,.35);
+ o=vec4(tone(haze(c,vW)),uNear);}`],
+  set:[R3_HEAD_GLSL + `
+layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;layout(location=2) in vec3 aC;layout(location=3) in vec3 aU;
+uniform mat4 uModel,uView;uniform float uTime,uCheer;out vec3 vW,vN,vC,vU,vO;
+void main(){vec4 W=uModel*vec4(aP,1.);if(aU.z>.5&&aU.z<1.5)W.y+=(max(0.,sin(uTime*(8.+3.*aC.x)+aC.x*40.))*.26*uCheer+sin(uTime*1.3+aC.x*50.)*.018);
+ vW=W.xyz;vN=mat3(uModel)*aN;vC=aC;vU=aU;vO=aP;gl_Position=uView*W;}`,
+  R3_HEAD_GLSL + R3_FINE_LIGHT + `
+in vec3 vW,vN,vC,vU,vO;out vec4 o;uniform sampler2D uSet;uniform vec3 uStand;uniform float uGloss,uRain;uniform mat4 uModel;
+void main(){vec3 n=normalize(vN),c;
+ if(vU.z>1.5&&vU.z<2.5){o=vec4(tone(vC*1.5),1.);return;}
+ if(vU.z>.5){vec4 t=texture(uSet,vU.xy);if(t.a<.42)discard;c=t.rgb*(vU.z<1.5?vC.y:1.)*uStand;if(vU.z>3.5)c=t.rgb*(uSky*.75+uSunC*.6);}
+ else if(vU.x<.5&&uGloss<.1){float d=max(0.,dot(n,uSun));c=vC*(mix(uBounce,uSky,n.y*.5+.5)+uSunC*d);c+=uSunC*pow(max(dot(n,normalize(uSun+normalize(uEye-vW))),0.),40.)*uGloss;}
+ else{vec3 V=normalize(uEye-vW),b=vC;float s=1.,p=40.,g=uGloss,env=.05;
+#ifdef SHINE
+  if(uGloss>.1){vec3 q=vO/vec3(.158,.102,.102);n=normalize(mat3(uModel)*(vO/vec3(.02496,.0104,.0104)));float a=atan(vO.y,vO.z);vec2 u=vec2(vO.x*8.,a*.8);
+   vec2 e=vec2(u.x+u.y,u.x-u.y)*3.5,k=(abs(fract(e)-.5)-.25)*(1.-smoothstep(.10,.45,max(fwidth(e.x),fwidth(e.y))));n=normalize(n+mat3(uModel)*vec3(k.x,k.y*vO.z*6.,-k.y*vO.y*6.)*.34);p=34.;g=.34;env=.16+.2*uRain;s=mix(1.,lit(vW,n),uShade*.7);}
+  else if(vU.x>.5&&vU.x<1.5){vec2 at=vec2(vW.x<60.?10.:110.,vW.z<35.?${KICK.upL.toFixed(3)}:${KICK.upR.toFixed(3)}),out0=normalize(vW.xz-at);if(n.y<.5)n=vec3(out0.x,0.,out0.y);float a=atan(out0.y,out0.x);b*=1.-.22*smoothstep(.035,.0,abs(fract(a*.63662+.5)-.5)*.46);b=mix(b,vec3(.10,.075,.04),.40*smoothstep(.30,.0,vW.y));p=22.;g=.16;env=.14+.16*uRain;s=mix(1.,lit(vW,n),uShade*.85);}
+  else if(vU.x>1.5){p=60.;g=.35;env=.10+.15*uRain;}
+#endif
+  float d=max(0.,dot(n,uSun))*s,ao=vU.x>.5?mix(.5,1.,smoothstep(0.,.35,vW.y)):1.,nv=max(dot(n,V),0.);c=b*(mix(uBounce,uSky,n.y*.5+.5)*ao+uSunC*d);c+=uSunC*pow(max(dot(n,normalize(uSun+V)),0.),p)*g*s;
+  c+=mix(uBounce,uSky*1.5,smoothstep(-.15,.45,reflect(-V,n).y))*env*(.2+1.2*pow(1.-nv,4.));}
+ o=vec4(tone(haze(c,vW)),1.);}`],
+  turf:[R3_SHADERS.turf[0], R3_HEAD_GLSL + R3_NOISE + R3_FINE_LIGHT + R3_LINES + `
+in vec3 vW;out vec4 o;uniform sampler2D uTurf,uNoise;uniform float uHas,uRain,uNight,uClub,uTime,uDew;uniform vec3 uEnd0,uEnd1,uThru;uniform vec4 uLamp[3];
+float cell(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+void main(){
+ vec2 p=vW.xz,f=max(fwidth(p),vec2(1e-4));vec3 V=normalize(uEye-vW);float px=max(f.x,f.y);
+ float far=0.;bool on=p.x>=0.&&p.x<=120.&&p.y>=0.&&p.y<=70.;
+ vec3 c=mix(vec3(.040,.135,.036),vec3(.036,.062,.036),uRain);if(uNight>.5)c=vec3(.017,.105,.036);
+ float band=mod(floor(p.x/5.),2.)*2.-1.;
+ if(uHas>.5){vec3 t=texture(uTurf,clamp(p/vec2(120.,70.),.001,.999)).rgb;c=on?t:mix(t,c,.55)*.86;}else c*=1.+.12*band;
+ c*=1.+band*.13*dot(normalize(V.xz+1e-4),vec2(1.,0.))*(1.-uRain*.5);
+ float k=1.-smoothstep(.004,.026,px);vec4 big=texture(uNoise,p*.13),mid=texture(uNoise,p*.83+.3),tip=vec4(.5);if(k>0.)tip=textureLod(uNoise,mat2(2.62,-1.66,1.98,3.12)*p,log2(max(1.,sqrt(f.x*f.y)*430.)));
+ float bare=smoothstep(.72,1.25,c.r/max(c.g,1e-3));
+ float calm=1.-.80*smoothstep(.012,.07,px);c*=1.+(big.r-.5)*.26+(mid.r-.5)*.24*calm;c=mix(c,c*vec3(1.24,1.05,.74),smoothstep(.55,.85,big.a)*.42*(1.-bare));
+ float blade=tip.b;c*=mix(1.,(.30+1.10*blade)*(.72+.56*tip.r),k*(1.-bare*.6));c+=k*(1.-bare)*vec3(.026,.045,.006)*smoothstep(.60,.92,blade);
+ if(px<.22){float o=1.-k*.8,kf=(1.-smoothstep(.004,.05,px))*o,k2=(1.-smoothstep(.02,.22,px))*o,a=n2(p*vec2(46.,120.)),b=n2(p*vec2(130.,52.)+7.);   // where the picture of blades has faded, the nap of the cheap setting's grass, which has no tile to show
+  c*=1.+kf*((a+b-1.)*.62)+k2*(n2(p*9.)-.5)*.26;c+=kf*(1.-bare)*vec3(.015,.025,.004)*smoothstep(.70,1.,a*b*1.6);}
+ c=mix(c,vec3(.082,.056,.032)*(.6+.8*mid.a),bare*.6);
+ if(!on){float d=max(max(-p.x,p.x-120.),max(-p.y,p.y-70.));if(uClub<.5)c=mix(c,vec3(.050,.056,.060)*(.8+.4*mid.r),smoothstep(3.7,3.9,d));far=smoothstep(8.,22.,d);if(uClub<.5)c=mix(c,uFogC*.42,far);}
+ else{if(p.x<10.)c=mix(c,uEnd0*.5,.14);if(p.x>110.)c=mix(c,uEnd1*.5,.14);}
+ float w=lines(p,f);c=mix(c,vec3(.80,.82,.76)*(uNight>.5?.72:1.),w*(.90-.42*k*smoothstep(.45,.75,tip.g)-.25*smoothstep(.55,.8,mid.r)));
+ float s=mix(1.,lit(vW,vec3(0.,1.,0.)),uShade);
+ vec2 g=((mid.ra-.5)*.45*calm+(tip.ga-.5)*.95*k)*(1.-w*.6);vec3 n=normalize(vec3(g.x,1.,g.y));
+ float nl=max(dot(n,uSun),0.)/max(uSun.y,.3),tr=max(dot(-V,uThru),0.),thru=tr*tr*tr*(1.-bare)*(1.-far);
+ vec3 alb=c;c*=uSky*1.04*(.86+.28*tip.g)+uSunC*.60*s*mix(1.,nl,.8);c+=alb*uSunC*vec3(.85,1.,.25)*thru*.32*s;
+ float fr=1.-max(V.y,0.);fr*=fr*fr*fr*fr;
+#ifdef WET
+ float wet=max(uRain,uDew*k)*(1.-far);c+=uSky*fr*(.07+.10*uDew);
+ if(wet>.01){float pud=uRain>.5?smoothstep(.55,.80,big.a*.80+mid.r*.20+bare*.16):0.;
+ vec2 rp=g*mix(.9,.10,pud);
+ if(pud>.02&&k>0.&&uTime>0.){vec2 q=p*5.5,i=floor(q);float h=cell(i),t=fract(uTime*1.1+h*7.),l=length(fract(q)-.5);rp+=(fract(q)-.5)/max(l,.02)*sin((l-t*.5)*60.)*smoothstep(.07,.0,abs(l-t*.45))*(1.-t)*.22*k;}
+ vec3 rn=normalize(vec3(rp.x,1.,rp.y)),R=reflect(-V,rn);R.y=abs(R.y);
+ float fw=1.-max(dot(rn,V),0.);fw*=fw;fw=.03+.97*fw*fw;vec3 env=mix(uFogC*.62,uSky*.36,smoothstep(.0,.45,R.y)),Q=normalize(R*vec3(1.,.42,1.));float shine=0.;
+ for(int i=0;i<(uRain>.5?3:2);i++){vec3 l=(uLamp[i].xyz-vW)*vec3(1.,.42,1.);float a=max(dot(Q,l),0.)*inversesqrt(dot(l,l));a*=a;a*=a;a*=a;a*=a;float b=a*a;b*=b;b*=b;shine+=mix(a*.07,b*.7,pud)*uLamp[i].w;}
+ c*=1.-wet*mix(.20*uRain+.06*uDew,.62,pud);
+ c=mix(c,env,clamp(pud*(.10+1.25*fw),0.,.85));shine/=1.+mix(0.,2.2,pud)*shine;c+=shine*vec3(.86,.94,1.)*(.10+fw)*wet;
+ c+=wet*k*(uSunC*.5+uSky)*smoothstep(.70,.92,tip.g*blade*1.5)*(.10+.5*fr)*(1.-pud)*(.3+.7*s);}
+#else
+ c+=uSky*fr*(.10+.16*uNight);
+#endif
+ o=vec4(tone(haze(c,vW)),1.);}`],
+  // a metre of blades, laid as many times as the lens has metres of near grass in it. Each takes its colour from the pitch under it
+  blade:[R3_HEAD_GLSL + R3_FINE_LIGHT + R3_LINES + `
+layout(location=0) in vec4 aP;layout(location=1) in vec2 aQ;layout(location=2) in vec2 iAt;uniform mat4 uView;uniform sampler2D uTurf,uNoise;uniform float uHas,uRain,uNight,uTime,uReach,uDew,uThick;uniform vec3 uEnd0,uEnd1,uThru;out vec3 vC;
+void main(){float h=fract(sin(dot(iAt,vec2(12.99,78.23)))*4375.5);vec2 q=aP.xy;if(h>.5)q=vec2(1.-q.y,q.x);if(fract(h*2.)>.5)q=1.-q;
+ vec2 p=iAt+q;float d=length(uEye-vec3(p.x,0.,p.y)),fade=(1.-smoothstep(uReach*.45,uReach,d))*smoothstep(.35,.9,d);
+ bool on=p.x>0.&&p.x<120.&&p.y>0.&&p.y<70.;vec3 c=uHas>.5?textureLod(uTurf,clamp(p/vec2(120.,70.),.001,.999),0.).rgb:mix(vec3(.040,.135,.036),vec3(.036,.062,.036),uRain);
+ float bare=smoothstep(.70,1.1,c.r/max(c.g,1e-3));vec4 big=textureLod(uNoise,p*.13,0.),mid=textureLod(uNoise,p*.83+.3,0.);
+ if(p.x<-3.5||p.x>123.5||p.y<-3.5||p.y>73.5)fade=0.;fade*=1.-uRain*.85*smoothstep(.60,.76,big.a*.80+mid.r*.20+bare*.16);
+ c*=1.+(big.r-.5)*.26+(mid.r-.5)*.24;c=mix(c,c*vec3(1.24,1.05,.74),smoothstep(.55,.85,big.a)*.42);if(on&&p.x<10.)c=mix(c,uEnd0*.5,.14);if(on&&p.x>110.)c=mix(c,uEnd1*.5,.14);
+ float tall=(.030+.034*aQ.y)*(.65+.7*mid.a)*fade*(1.-.82*bare),wide=(.0030+.00115*d)*uThick,up=aP.w,ang=aP.z+h*6.28;
+ vec2 dir=vec2(cos(ang),sin(ang)),lean=dir.yx*vec2(1.,-1.)*(.35+.5*aQ.y)*tall+vec2(sin(uTime*1.7+p.x*1.3+p.y*.7),cos(uTime*1.3+p.y))*.004*fade;
+ vec3 W=vec3(p.x,0.,p.y);W.xz+=dir*aQ.x*wide*step(.02,fade)+lean*up*up;W.y=tall*up;
+ c=mix(c,vec3(.74,.77,.70)*(uNight>.5?.72:1.),lines(p,vec2(.02))*.8);
+ vec3 u=(uSunM*vec4(p.x,.03,p.y,1.)).xyz*.5+.5;float s=all(lessThan(abs(u.xy-.5),vec2(.46)))?mix(1.,texture(uShadow,u-vec3(0.,0.,.0009)),uShade):1.,tr=max(dot(normalize(W-uEye),uThru),0.);
+ c*=mix(1.,.66+.72*aQ.y,fade);vec3 a=c*mix(mix(.50,.78,uNight),1.62,up);vC=a*(uSky*1.04+uSunC*.60*s)+a*uSunC*vec3(.85,1.,.25)*(.08+tr*tr*tr*.45)*s*up+(uSky*.22*uDew+uSky*.10*uRain)*up*step(.45,aQ.y);
+ vC=tone(haze(vC,W));gl_Position=uView*vec4(W,1.);}`, R3_HEAD_GLSL + 'in vec3 vC;out vec4 o;void main(){o=vec4(vC,1.);}'],
+  mark:[R3_HEAD_GLSL + 'layout(location=0) in vec2 aP;layout(location=1) in vec4 iAt;layout(location=2) in vec3 iWay;uniform mat4 uView;out vec3 vP;void main(){vP=vec3(aP,iWay.z);vec2 q=aP*iAt.zw;gl_Position=uView*vec4(iAt.x+q.x*iWay.x-q.y*iWay.y,.014,iAt.y+q.x*iWay.y+q.y*iWay.x,1.);}',
+  R3_HEAD_GLSL + 'in vec3 vP;out vec4 o;void main(){float d=length(vP.xy);o=vec4(0.,.012,.008,vP.z*pow(max(0.,1.-d),1.4));}'],
+  bit:[R3_HEAD_GLSL + 'layout(location=0) in vec2 aP;layout(location=1) in vec4 iAt;layout(location=2) in vec4 iCol;layout(location=3) in vec4 iGo;uniform mat4 uView;uniform vec3 uR,uU;out vec3 vP;out vec4 vC;void main(){vP=vec3(aP,step(iGo.w,.5));vC=iCol;vec2 g=vec2(dot(iGo.xyz,uR),dot(iGo.xyz,uU));float l=length(g);vec2 a=l>1e-3?g/l:vec2(0.,1.),q=a*aP.y*(1.+iGo.w*l)+vec2(a.y,-a.x)*aP.x;gl_Position=uView*vec4(iAt.xyz+(uR*q.x+uU*q.y)*iAt.w,1.);}',
+  R3_HEAD_GLSL + 'in vec3 vP;in vec4 vC;out vec4 o;void main(){float a=atan(vP.y,vP.x),d=length(vP.xy)*(1.+vP.z*(.15*sin(a*2.+vC.r*90.)+.07*sin(a*3.+vC.g*70.)+.04*sin(a*7.+vC.b*50.)));float k=smoothstep(1.,.62,d)*vC.a;if(k<.01)discard;o=vec4(vC.rgb*(.72+.5*(vP.y*.5+.5)),k);}'],
+  beam:[R3_HEAD_GLSL + 'layout(location=0) in vec2 aP;uniform mat4 uView;uniform vec3 uFrom,uTo,uEye;uniform vec2 uWide;out vec3 vP;out vec3 vW;void main(){float t=aP.y*.5+.5;vec3 c=mix(uFrom,uTo,t),s=normalize(cross(uTo-uFrom,c-uEye));vP=vec3(aP.x,t,0.);vW=c+s*aP.x*mix(uWide.x,uWide.y,t);gl_Position=uView*vec4(vW,1.);}',
+  R3_HEAD_GLSL + 'in vec3 vP;in vec3 vW;out vec4 o;uniform sampler2D uNoise;uniform float uPower,uTime;void main(){float e=max(0.,1.-vP.x*vP.x),n=texture(uNoise,vec2(vW.x+vW.z,vW.y*1.6)*.021+vec2(uTime*.006,-uTime*.003)).r;o=vec4(vec3(.74,.87,1.)*e*e*(1.-vP.y)*(.25+1.3*n)*uPower,1.);}'],
+};
+const r3Switches = () => ['cloth', 'shine', 'skin', 'wet'].filter(k => LOOK3D[k]).map(k => '#define ' + k.toUpperCase() + '\n').join('');
+const r3FullProgram = (gl, k, from = R3_FULL_SHADERS) => r3Program(gl, from[k].map(src => src.replace('#version 300 es\n', '#version 300 es\n' + r3Switches())));
+
+/* ---------- what the full setting adds to the stage ---------- */
+const R3_NEAR = { tufts:120, reach:5.6, near:2.8, most:64 };           // blades: tufts to a metre, how near all of them are drawn (further off two in five, each wider), how far from the lens they stand, and the most metres of them
+const R3_MOST = { marks:260, bits:260 };
+function r3Many(gl, corners, sizes, most) {                 // a small shape drawn many times: its corners, then what each one has of its own
+  const b = r3Buffer(gl, corners, sizes.corner), stride = sizes.each.reduce((a, v) => a + v, 0);
+  b.each = gl.createBuffer(); b.stride = stride; b.data = new Float32Array(most*stride); gl.bindVertexArray(b.vao); gl.bindBuffer(gl.ARRAY_BUFFER, b.each); gl.bufferData(gl.ARRAY_BUFFER, b.data.byteLength, gl.DYNAMIC_DRAW);
+  let at = 0; sizes.each.forEach((n, i) => { const k = sizes.corner.length + i; gl.enableVertexAttribArray(k); gl.vertexAttribPointer(k, n, gl.FLOAT, false, stride*4, at); gl.vertexAttribDivisor(k, 1); at += n*4; }); gl.bindVertexArray(null);
+  return b;
+}
+function r3Lay(gl, b, count, n = b.n, from = 0) { if (!count) return; gl.bindVertexArray(b.vao); gl.bindBuffer(gl.ARRAY_BUFFER, b.each); gl.bufferSubData(gl.ARRAY_BUFFER, 0, b.data.subarray(from*b.stride, (from + count)*b.stride)); gl.drawArraysInstanced(gl.TRIANGLES, 0, n, count); }
+function r3BladeMesh() {                                    // a metre of grass: three blades to a tuft
+  const d = []; for (let i = 0; i < R3_NEAR.tufts; i++) { const x = r3Hash(i, 611), y = r3Hash(i, 612); for (let k = 0; k < 3; k++) { const a = r3Hash(i, 620 + k)*6.283, t = r3Hash(i, 630 + k), px = x + 0.035*(r3Hash(i, 640 + k) - 0.5), py = y + 0.035*(r3Hash(i, 650 + k) - 0.5); d.push(px, py, a, 0, -1, t, px, py, a, 0, 1, t, px, py, a, 1, 0, t); } }
+  return new Float32Array(d);
+}
+function* r3FineSteps(gl, had) {                            // its shaders and textures, a piece at a time
+  if (had) return had;
+  const F = { P:{} };
+  for (const k of R3_FULL) if (k !== 'man' || !p3Coming()) { F.P[k] = r3FullProgram(gl, k); yield; }   // the men of before only if it is to be them (r3Old, src/replay-3d.js)
+  const D = yield* r3DetailSteps(); yield;
+  F.noise = r3DetailTexture(gl, D.noise); F.bump = r3DetailTexture(gl, D.bump); yield;
+  const square = new Float32Array([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1]);
+  F.blades = r3Many(gl, r3BladeMesh(), { corner:[4, 2], each:[2] }, R3_NEAR.most); F.marks = r3Many(gl, square, { corner:[2], each:[4, 3] }, R3_MOST.marks); F.bits = r3Many(gl, square, { corner:[2], each:[4, 4, 4] }, R3_MOST.bits);
+  F.matter = new Float32Array(R3_PARTS.flatMap(k => R3_MATTER[k]));
+  return F;
+}
+
+/* ---------- where things touch the ground ---------- */
+const r3Joint = (m, bone, p) => { const b = m.bones, o = R3_B[bone]*12; return r3Point(m.model, [0, 1, 2].map(i => b[o+4*i]*p[0] + b[o+4*i+1]*p[1] + b[o+4*i+2]*p[2] + b[o+4*i+3])); };
+/* The new people (src/people-3d.js): under each boot, heel and toe on their own, and under whatever else of a man is near the turf, from joint to joint,
+   whatever he is doing. Joints as he is stood (r3Stood), so no bone is worked out again */
+const R3_LIMBS = [['pelvis', 'neck', 0.13, 0.26, 0.78], ['neck', 'head', 0.10, 0.17, 0.62], ...['R', 'L'].flatMap(s => [['thigh' + s, 'calf' + s, 0.075, 0.145, 0.55], ['calf' + s, 'foot' + s, 0.055, 0.115, 0.60], ['arm' + s, 'fore' + s, 0.045, 0.105, 0.50], ['fore' + s, 'hand' + s, 0.035, 0.095, 0.55]])];   // from, to, how far his skin is from the bone, how wide the shadow, how dark
+function p3Marks(put, m, J, near) {
+  const at = (b, v) => r3Point(m.model, v ? p3Add(J.at[b], p3Way(J.R[b], v)) : J.at[b]), sole = m.body.ankle;
+  const lay = (p, q, r, wide, dark, reach) => {              // the end that is down is where the shadow is; a limb along the turf has one as long as it is
+    const a = 1 - r3Smooth((p[1] - r)/reach), b = 1 - r3Smooth((q[1] - r)/reach), most = Math.max(a, b); if (most < 0.02) return;
+    const t = b/(a + b), dx = q[0] - p[0], dy = q[2] - p[2]; put(p[0] + dx*t, p[2] + dy*t, hyp(dx, dy)*0.62*Math.min(a, b)/most + wide, wide, Math.atan2(dy, dx), dark*most*near);
+  };
+  for (const s of ['R', 'L']) lay(at('foot' + s, [0, -0.035, 0.012 - sole]), at('toe' + s, [0, 0.045, 0]), 0.012, 0.115, 0.92, 0.11);
+  for (const [a, b, r, wide, dark] of R3_LIMBS) lay(at(a), at(b), r, wide, dark, 0.22);
+}
+function r3Marks(out, men, scene, eye) {                    // each: x, y, its half length and half width, which way it lies, how dark. Answers how many
+  let n = 0; const put = (x, y, a, b, yaw, k) => { if (n < R3_MOST.marks && k > 0.01) { out.set([x, y, a, b, Math.cos(yaw), Math.sin(yaw), k], 7*n); n++; } };
+  for (const m of men) {
+    const near = m.near ?? 1, close = LOOK3D.contact && hyp(m.x - eye[0], m.y - eye[2]) < 17;
+    if (!close) { put(m.x, m.y, 0.62 + 0.55*m.down, 0.52, m.yaw, 0.44*near); continue; }
+    const J = m.body.pp && r3Stood.get(m);
+    if (J) {                                                // the sky he keeps off the turf, under his trunk whichever way that lies
+      const p = r3Point(m.model, J.at.pelvis), q = r3Point(m.model, J.at.neck), dx = q[0] - p[0], dy = q[2] - p[2], flat = hyp(dx, dy)/(0.57*m.sc); put(p[0] + dx*0.4, p[2] + dy*0.4, 0.58 + 0.34*Math.min(1, flat), 0.50, flat > 0.1 ? Math.atan2(dy, dx) : m.yaw, 0.42*near); p3Marks(put, m, J, near); continue;
+    }
+    put(m.x, m.y, 0.60 + 0.30*m.down, 0.50, m.yaw, 0.32*near);
+    const touch = (bone, p, a, b, k) => { const q = r3Joint(m, bone, p), low = 1 - r3Smooth((q[1] - 0.04)/0.30); put(q[0], q[2], a, b, m.yaw, k*low*near); };
+    for (const s of [-1, 1]) { const S = s < 0 ? 'L' : 'R', x = s*m.body.hx; touch('foot' + S, [x, 0.05, 0.04], 0.21, 0.115, 0.80); if (m.down > 0.1) { touch('shin' + S, [x, 0, m.body.knee - 0.05], 0.24, 0.17, 0.62); touch('fore' + S, [s*m.body.sx, 0, 0.95], 0.20, 0.14, 0.55); } }
+    if (m.down > 0.1) { touch('pelvis', [0, 0, 0.92], 0.36, 0.33, 0.75); touch('chest', [0, 0, 1.26], 0.38, 0.36, 0.75); touch('head', [0, 0, 1.64], 0.23, 0.22, 0.65); }
+  }
+  if (scene.held < 0.5 || scene.ball[1] < 0.35) put(scene.ball[0], scene.ball[2], scene.ball[1] < 0.35 ? 0.21 : 0.3, scene.ball[1] < 0.35 ? 0.16 : 0.24, 0, scene.ball[1] < 0.35 ? 0.72*(1 - r3Smooth((scene.ball[1] - 0.1)/0.25)) : 0.5*clamp(1 - scene.ball[1]/7, 0.15, 1));
+  return n;
+}
+
+/* ---------- turf, mud and water in the air ----------
+   Worked out from the moment alone. A boot throws some as it leaves the ground, and when that was is in the stride; a fall, a dive or a bounce is a
+   landing: { x, y, age (seconds since), power, dx, dy (the way it was going) }, from the scene */
+function r3Bits(out, men, scene, weather, sky, eye) {       // each: x, height, y, size, colour and how solid, the way it goes and how far that draws it out. Answers how many
+  let n = 0; if (RM || !LOOK3D.spray) return 0;
+  const wet = weather === 'rain', light = [0, 1, 2].map(i => sky.sky[i] + sky.sun[i]*0.55), show = c => c.map((v, i) => Math.min(1, (v*light[i])**0.4545)), green = show([0.055, 0.115, 0.025]), dark = show([0.070, 0.046, 0.024]), water = show([0.62, 0.70, 0.74]);
+  const put = (x, y, h, r, col, a, vx, vy, vh, long) => { if (n < R3_MOST.bits && h > 0 && a > 0.02) { out.set([x, h, y, r, ...col, a, vx, vh, vy, long], 12*n); n++; } };
+  const throwUp = (x, y, dx, dy, age, power, count, key, spread, life, wide = 0) => {   // wide: how far round the place it comes up from
+    if (!(age >= 0) || age > life) return;
+    for (let i = 0; i < count; i++) {
+      const R = k => r3Hash(i*13 + k*71 + 5, Math.round(key*7) + k*29), drop = i%(wet ? 5 : 9) > (wet ? 1 : 7), a = R(1)*6.283, out0 = spread*(0.25 + 0.75*R(2)), up = power*(0.45 + 0.75*R(3)), vx = dx*(0.35 + 0.5*R(4)) + Math.cos(a)*out0, vy = dy*(0.35 + 0.5*R(4)) + Math.sin(a)*out0, x0 = x + Math.cos(a)*wide*(0.4 + 0.6*R(8)), y0 = y + Math.sin(a)*wide*(0.4 + 0.6*R(8)), h = 0.03 + up*age - 4.9*age*age, vh = up - 9.8*age;
+      const fade = 1 - r3Smooth((age/life - 0.65)/0.35);
+      if (drop) put(x0 + vx*age, y0 + vy*age, h, 0.003 + 0.005*R(5)*R(6), water, 0.55*fade, vx, vy, vh, 0.75);
+      else put(x0 + vx*age, y0 + vy*age, h, 0.006 + 0.017*R(5)*R(6), R(7) < (wet ? 0.30 : 0.55) ? green : dark, 0.96*fade, vx, vy, vh, 0.10);
+    }
+  };
+  for (const m of men) {
+    const g = m.step; if (!g || m.speed < 3 || m.down > 0.3 || (m.near ?? 1) < 0.5 || hyp(m.x - eye[0], m.y - eye[2]) > 13) continue;
+    const turn = m.speed/(m.sc*g.length), c = Math.cos(m.yaw), s = Math.sin(m.yaw);
+    for (const x of [1, -1]) {
+      const at = g.phase + (x > 0 ? 0 : 0.5) - g.f, foot = Math.floor(at), age = (at - foot)/turn, pp = m.body.pp, back = m.speed*age + (pp ? (g.a + g.back - 0.15)*m.sc : g.a*0.9), side = x*(pp ? m.body.hx*0.68*m.sc : 0.10);   // where his toes left it
+      throwUp(m.x - c*back - s*side, m.y - s*back + c*side, c*m.speed*0.30, s*m.speed*0.30, age, 1.2 + m.speed*0.17, wet ? 9 : 5, foot*3 + x + m.track.i*41, 0.55, 0.46);
+    }
+  }
+  for (const [i, e] of (scene.lands || []).entries()) throwUp(e.x, e.y, (e.dx || 0)*0.5, (e.dy || 0)*0.5, e.age, 1.7 + 1.7*e.power, Math.round((wet ? 80 : 46)*e.power), 900 + i*37 + Math.round(e.x*3), 0.7 + 0.9*e.power, 0.62, e.power < 0.5 ? 0.08 : 0.55);
+  return n;
+}
+/* The landings of a clip, once: each fall, the dive for the line, and each bounce of the ball */
+function r3Landings(shot, s) {
+  const F = shot.frames, out = [];
+  for (const T of s.tracks) for (const { s:k } of T.downs) if (k > 0) { const j = Math.min(s.n, k); out.push({ at:F[j].t + (k >= s.n ? 0.30 : 0.14), who:T, k:j + 2, power:0.6 }); }
+  if (s.scorer >= 0) out.push({ at:s.end + 0.16, who:s.tracks[s.scorer], k:s.n, dive:true, power:0.9 });
+  for (let k = 1; k < s.n; k++) if (s.held[k] < 0 && F[k].z < 0.45 && F[k].z <= F[k-1].z && F[k].z < F[k+1].z) out.push({ at:F[k].t, x:F[k].x, y:F[k].y, power:0.35, dx:(F[k+1].x - F[k-1].x)*DAY_FILM.hz/4, dy:(F[k+1].y - F[k-1].y)*DAY_FILM.hz/4 });
+  return out;
+}
+function r3LandsAt(shot, s, now) {
+  const t = now.t + now.after;
+  return (s.lands ||= r3Landings(shot, s)).filter(e => t >= e.at && t < e.at + 0.62).map(e => {
+    if (!e.who) return { ...e, age:t - e.at };
+    const after = Math.max(0, e.at - s.end), [x, y] = r3Where(e.who, Math.min(s.n, after ? s.n : e.k), after, !!e.dive), k = Math.min(s.n, e.k);
+    const vx = e.who.vx[k], vy = e.who.vy[k], v = e.dive ? 0.95/Math.max(1, hyp(vx, vy)) : 0;   // he comes down on his chest, ahead of his feet
+    return { x:x + vx*v, y:y + vy*v, age:t - e.at, power:e.power, dx:vx, dy:vy };
+  });
+}
+
+/* ---------- the light in the air, and which lamps the wet ground shows ---------- */
+function r3LampsFor(lights, look, eye) {                    // the three most in front of the lens
+  const far = l => { const d = [l[0] - eye[0], l[1] - eye[1], l[2] - eye[2]], k = hyp(d[0], d[1], d[2]); return r3Dot(d, look.f)/k; };
+  const L = lights.map(l => [far(l), l]).sort((a, b) => b[0] - a[0]), out = new Float32Array(12), step = Math.max(1, Math.floor(Math.min(L.length, 12)/3));
+  for (let i = 0; i < 3; i++) { const l = L[i*step]; if (l) out.set([l[1][0], l[1][1], l[1][2], r3Smooth((l[0] - 0.1)/0.4)], 4*i); }
+  return out;
+}
+function r3Patches(cam, look, list) {                         // the metres of pitch near the lens and in its sight, far ones first: how many, and how many of them are far
+  let n = 0, far = 0; const [ex, ey, ez] = cam.eye, R = Math.min(R3_NEAR.reach, 3.2*R3_NEAR.reach/Math.max(1, ey)), wide = Math.tan(cam.fov/2)*V.W/V.H, fl = hyp(look.f[0], look.f[2]) || 1, f = [look.f[0]/fl, look.f[2]/fl], found = [];
+  if (ey > 4.5) return [0, 0];
+  for (let x = Math.floor(ex - R); x <= ex + R; x++) for (let z = Math.floor(ez - R); z <= ez + R; z++) {
+    const dx = x + 0.5 - ex, dz = z + 0.5 - ez, ahead = dx*f[0] + dz*f[1], side = Math.abs(dz*f[0] - dx*f[1]), d = hyp(dx, dz);
+    if (d > R + 0.7 || ahead < -0.7 || side > Math.max(0, ahead)*wide + 0.75*hyp(1, wide)) continue;
+    found.push([d, x, z]);
+  }
+  found.sort((a, b) => b[0] - a[0]);                        // far ones first: the blades are laid one over the next
+  for (const [d, x, z] of found.slice(-R3_NEAR.most)) { list[2*n] = x; list[2*n+1] = z; n++; if (d > R3_NEAR.near) far = n; }
+  return [n, far];
 }
 /* ---------- the close-ups in 3D (24 Dec 2026) ----------
    The owner asked for the 3D drawing to be used for cut scenes through the match: the tackle, making space, and the ball won on the ground.
@@ -39943,13 +40412,13 @@ function s3Clips(B) {
    acts: [keys, u, w, legs] each laid over the last, u running along the keys (null is the stride again), w its weight, legs how much its legs count */
 function s3Man(p, o) {
   const look = lookOf(p), sc = look.h/1.8, B = r3Body(artBuild(look.b), look.g), C = r3Clips(B), g = r3Gait(o.v ?? 5.4), carry = o.carry || 0;
-  let q = r3Stride(new Float32Array(R3_POSE), B, artStrideStart(p) + (o.dist || 0)/(sc*g.length), g, carry, 0);
+  const phase = artStrideStart(p) + (o.dist || 0)/(sc*g.length); let q = r3Stride(new Float32Array(R3_POSE), B, phase, g, carry, 0);
   const still = 1 - r3Smooth(((o.v ?? 5.4) - 0.25)/0.7);
   if (still > 0) q = r3Mix(new Float32Array(R3_POSE), q, C.idle[0], still);
   for (const [keys, u, w = 1, legs = w] of o.acts || []) if (w > 0) q = r3Mix(new Float32Array(R3_POSE), q, r3Keys(new Float32Array(R3_POSE), q, keys, clamp(u, 0, keys.length - 1.001)), w, legs);
   if (o.look && !(o.down > 0.4)) { const a = r3Wrap(Math.atan2(o.look[1] - o.y, o.look[0] - o.x) - o.yaw); q[11] += (-clamp(a, -1.1, 1.1)*0.7 - q[11])*(1 - carry)*r3Smooth((2.7 - Math.abs(a))/0.5); }
   if (o.grip) p3Grip(q, B, sc, o, o.grip.man, o.grip.w);
-  return r3Stand({ x:o.x, y:o.y, yaw:o.yaw, bank:(o.bank || 0)*(1 - (o.down || 0)), speed:o.v ?? 5.4, carry, down:o.down || 0, lift:o.lift || 0, solid:!!o.solid, q, body:B, sc, wide:look.b/B.b, track:{ i:M.players.indexOf(p), p, look, sc } });
+  return r3Stand({ x:o.x, y:o.y, yaw:o.yaw, bank:(o.bank || 0)*(1 - (o.down || 0)), speed:o.v ?? 5.4, carry, down:o.down || 0, lift:o.lift || 0, solid:!!o.solid, step:{ phase, a:g.a, f:g.f, length:g.length, back:g.back || 0 }, q, body:B, sc, wide:look.b/B.b, track:{ i:M.players.indexOf(p), p, look, sc } });
 }
 const s3Seed = (x, y, k) => r3Hash(Math.round(x*37) + k*101, Math.round(y*41) + k*17);   // from where the moment happened: the same moment is the same picture
 const s3Way = c => (c.kind === 'past' && c.act) || (c.s3.v[1] < 0.5 ? -1 : 1);   // the side a runner goes to get by
@@ -40163,7 +40632,9 @@ function s3Frame(c, t, P, Pl, cam) {
     const show = S.past.has(p) ? 0 : S.look?.has(p) ? (S.look.get(p) ? 1 - r3Smooth((t - c.judged)/S3_GO) : 0) : 1, [x, y] = s3Still(p, t); if (show <= 0) continue;
     const m = s3Man(p, { x, y, yaw:Math.atan2(p.fy, p.fx), v:Math.min(v, 5), dist:v*0.35*t, look:[ball[0], ball[2]] }); m.show = show; men.push(m);
   }
-  return { men, ball, ...s3Axis(who, ball, held, t, b.fly ? r3Unit([c.P1 ? c.P1.x - c.P0.x : 0.1, 0, c.side || Math.sign(c.r0 ? c.r0.y - c.o0.y : 1) || 1]) : null), held, cam:wide, way:[dirOf(c.own), s3Side(wide)], keep:-1, time:t, cheer:c.good && t > c.judged ? r3Smooth((t - c.judged)/0.3) : 0.12, lens, cue:duelCues(c, P, t, s3Project(lens), lens.eye[1]) };
+  // where a man has come down, for the turf thrown up (src/look-3d.js)
+  const lands = [], landed = m => { const age = t - c.tk - 0.24; if (age >= 0 && age < 0.62 && m.down > 0.2) lands.push({ x:m.x, y:m.y, age, power:c.out === 'bighit' ? 0.9 : 0.6, dx:0, dy:0 }); }; if (c.out && t > c.tk) men.slice(0, 2).forEach(landed);
+  return { men, lands, ball, ...s3Axis(who, ball, held, t, b.fly ? r3Unit([c.P1 ? c.P1.x - c.P0.x : 0.1, 0, c.side || Math.sign(c.r0 ? c.r0.y - c.o0.y : 1) || 1]) : null), held, cam:wide, way:[dirOf(c.own), s3Side(wide)], keep:-1, time:t, cheer:c.good && t > c.judged ? r3Smooth((t - c.judged)/0.3) : 0.12, lens, cue:duelCues(c, P, t, s3Project(lens), lens.eye[1]) };
 }
 const s3Side = cam => (cam.eye[2] > cam.at[2] ? 1 : -1);
 function s3Axis(who, ball, held, t, fly) {                  // which way the ball points: across the man who has it, along its line in the air
@@ -40230,13 +40701,22 @@ function* s3WarmSteps() {
 }
 function* s3WarmMen(shot) {                                 // whichever men it is to be, and one picture of them, which has the graphics chip finish its programs
   while (performance.now() - R3.last < 500) yield;          // never while a scene shows: nobody changes his body in the middle of one
-  p3Turn(); if (P3.on) { if (P3.making?.gl !== R3.gl) P3.making = { gl:R3.gl, steps:p3Steps(R3.gl) }; yield* P3.making.steps; P3.making = null; }
+  p3Turn(); if (P3.on && !p3Has(R3.gl, r3Fine())) { if (P3.making?.gl !== R3.gl) P3.making = { gl:R3.gl, steps:p3Steps(R3.gl) }; yield* P3.making.steps; P3.making = null; }
   const gl = R3.gl, men = [];
   for (const p of M.players) { men.push(s3Man(p, { x:p.x, y:p.y, yaw:0, v:0 })); const l = lookOf(p); s3Clips(r3Body(artBuild(l.b), l.g)); if (men.length%2 === 0) yield; }
   const S = r3Stage(shot);                                  // done already, unless something else was drawn in between
   for (const m of men) if (!m.body.pp && !S.meshes.has(m.body.key)) { r3Mesh3(gl, S, m.body.key, () => r3BodyMesh(m.body)); yield; }
   if (!P3.on) for (const { hair } of S.men) if (!S.meshes.has('hair.' + hair)) { r3Mesh3(gl, S, 'hair.' + hair, () => r3HairMesh(hair)); yield; }
-  r3PaintFrame(shot, { men, ball:[60, 1, 35], axis:[1, 0, 0], spin:0, held:1, cam:{ eye:[52, 3, 35], at:[60, 1, 35], fov:0.8 }, way:[1, 1], keep:-1, time:0, cheer:0, cue:{ lane:null, ring:{ x:V.W/2, y:V.H*0.6, rx:40, ry:12, fill:null, ink:[255, 255, 255, 1], wide:2 } } });
+  const picture = () => r3PaintFrame(shot, { men, ball:[60, 1, 35], axis:[1, 0, 0], spin:0, held:1, cam:{ eye:[52, 3, 35], at:[60, 1, 35], fov:0.8 }, way:[1, 1], keep:-1, time:0, cheer:0, cue:{ lane:null, ring:{ x:V.W/2, y:V.H*0.6, rx:40, ry:12, fill:null, ink:[255, 255, 255, 1], wide:2 } } });
+  if (!P3.on) { r3Old(gl, S, r3Fine()); yield; }
+  picture(); yield;
+  // the cheap setting's own things too, while the full one shows: a phone that goes to it in play has them all, drawn once (r3Pace)
+  if (!r3Fine()) return;
+  while (!r3SpareStep()) yield;
+  const people = P3.on ? P3.gl : null; if (R3.stage.lone || (R3.seen?.programs === S.programs && R3.seen.people === people)) return;
+  while (performance.now() - R3.last < 500) yield;
+  if (!r3Fine() || R3.gl !== gl) return;
+  R3.plain = true; try { picture(); } finally { R3.plain = false; } R3.seen = { programs:S.programs, people };
 }
 const S3_WARM = 450;                                        // milliseconds after a match comes up before it begins: past the press that started it, and a double tap's second
 function s3Warm() {
@@ -40342,7 +40822,8 @@ function s3Hold(dt) {
    Units are the model's own: the pitch is 80 by 48 with its in-goals, the middle at 0, x along it, y up, the main stand on the far side (z below 0). */
 const GROUND3D = { on:true, lap:0.085, fps:30, wait:2.4, start:-0.38 };   // lap: how fast the camera goes round, radians a second (74 s a lap). fps: the most frames a second. wait: seconds after a finger lets go before it goes on. start: where it begins, round from the near side
 // GROUND3D_TUNE
-const G3 = { gl:null, canvas:null, box:null, key:'', off:false, why:'', at:GROUND3D.start, spin:0, held:null, still:0, last:0, drawn:0, raf:0, watch:0, gaps:[], scale:0, stage:null, lost:0, frames:0, size:'' };
+const G3 = { gl:null, canvas:null, box:null, key:'', off:false, why:'', at:GROUND3D.start, spin:0, held:null, still:0, last:0, drawn:0, raf:0, watch:0, gaps:[], scale:0, stage:null, lost:0, frames:0, size:'', plain:false };   // plain: the cheap setting (src/look-3d.js)
+const g3Fine = () => LOOK3D.on && !G3.plain, G3_LEAF = [1, 0, 1, 0, 1, 0, 1, 0], G3_HILL = [2, 0, 2, 0, 2, 0, 2, 0], G3_GLASS = [3, 0, 3, 0, 3, 0, 3, 0];   // what a face is made of, for the full setting: leaves, a grass bank, a window
 const G3_X = 40, G3_Z = 24;                                 // half the pitch, each way
 
 /* ---------- the model ---------- */
@@ -40351,9 +40832,10 @@ function g3Model(o) {
   const wood = H('#a4784c'), brown = H('#5e4630'), dark = H('#39443f'), steel = H('#8d9a96'), pale = H('#dfe4e0'), wall = H('#e7ebe6'), glass = H('#5f97ad'), concrete = H('#a3aaa6'), step = H('#77827e'), green = H('#2f9e6a'), yellow = H('#ffcf3d'), white = H('#f6f5ee');
   const quad = (p, col, uv = null, kind = 0) => r3Quad(m, p, r3Unit(r3Cross(p[1].map((v, i) => v - p[0][i]), p[2].map((v, i) => v - p[0][i]))), col, uv, kind);
   const box = (x0, y0, z0, x1, y1, z1, col, top = col, kind = 0) => {
+    const uv = col === glass ? G3_GLASS : null;
     quad([[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], top, null, kind);
-    for (const z of [z0, z1]) quad([[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]], col, null, kind);
-    for (const x of [x0, x1]) quad([[x, y0, z0], [x, y0, z1], [x, y1, z1], [x, y1, z0]], col, null, kind);
+    for (const z of [z0, z1]) quad([[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]], col, uv, kind);
+    for (const x of [x0, x1]) quad([[x, y0, z0], [x, y0, z1], [x, y1, z1], [x, y1, z0]], col, uv, kind);
   };
   const bar = (a, b, r, col) => {                           // a thin square bar between any two points
     const d = r3Unit(b.map((v, i) => v - a[i])), s = r3Unit(r3Cross(d, Math.abs(d[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0])), u = r3Cross(s, d), at = (p, i, j) => p.map((v, k) => v + s[k]*i*r + u[k]*j*r);
@@ -40365,8 +40847,8 @@ function g3Model(o) {
     for (const x of [x0, x1]) quad([[x, y, z0], [x, y, z1], [x, y + up - 0.1, z], [x, y + up - 0.1, z]], end);
   };
   const cone = (x, z, r, h, col, y = 0, n = 7) => { for (let i = 0; i < n; i++) { const a = 6.2832*i/n, b = 6.2832*(i + 1)/n; quad([[x + r*Math.cos(a), y, z + r*Math.sin(a)], [x + r*Math.cos(b), y, z + r*Math.sin(b)], [x, y + h, z], [x, y + h, z]], col); } };
-  const ball = (x, y, z, r, col, nu = 8, nv = 5) => { const p = (i, j) => { const a = Math.PI*i/nv, b = 6.2832*j/nu; return [x + r*Math.sin(a)*Math.cos(b), y + r*Math.cos(a), z + r*Math.sin(a)*Math.sin(b)]; }; for (let i = 0; i < nv; i++) for (let j = 0; j < nu; j++) { const q = i ? [p(i, j), p(i, j + 1), p(i + 1, j + 1), p(i + 1, j)] : [p(1, j), p(1, j + 1), p(0, 0), p(0, 0)]; quad(q, col); } };
-  const tree = (x, z, s) => { r3Pole(m, x, z, 0, 3*s, 0.35*s, H('#4d3b2a'), 6); ball(x, 5.4*s, z, 2.9*s, H('#2e5a3a')); ball(x + 1.5*s, 4.3*s, z + 1.1*s, 2*s, H('#3d7049')); };
+  const ball = (x, y, z, r, col, nu = 8, nv = 5, uv = null) => { const p = (i, j) => { const a = Math.PI*i/nv, b = 6.2832*j/nu; return [x + r*Math.sin(a)*Math.cos(b), y + r*Math.cos(a), z + r*Math.sin(a)*Math.sin(b)]; }; for (let i = 0; i < nv; i++) for (let j = 0; j < nu; j++) { const q = i ? [p(i, j), p(i, j + 1), p(i + 1, j + 1), p(i + 1, j)] : [p(1, j), p(1, j + 1), p(0, 0), p(0, 0)]; quad(q, col, uv); } };
+  const tree = (x, z, s) => { r3Pole(m, x, z, 0, 3*s, 0.35*s, H('#4d3b2a'), 6); ball(x, 5.4*s, z, 2.9*s, H('#2e5a3a'), 8, 5, G3_LEAF); ball(x + 1.5*s, 4.3*s, z + 1.1*s, 2*s, H('#3d7049'), 8, 5, G3_LEAF); };
   const lamp = (x, z, h) => {                               // a floodlight, its lamps turned to the middle
     r3Pole(m, x, z, 0, h, 0.32, steel, 6); const l = hyp(x, z) || 1, f = [-x/l, 0, -z/l], r = [f[2], 0, -f[0]], at = (a, y, d) => [x + r[0]*a + f[0]*d, h + y, z + r[2]*a + f[2]*d];
     quad([at(-2.5, -0.3, 0.3), at(2.5, -0.3, 0.3), at(2.5, 3, 0.1), at(-2.5, 3, 0.1)], dark);
@@ -40417,7 +40899,7 @@ function g3Model(o) {
   let high = 0;                                             // how tall the main stand is: the camera goes over it
   if (cap === 0) {                                          // a bank and a rope
     const at = (a, d) => [a, 4.2*Math.max(0, Math.sin(Math.PI*clamp(d/13, 0, 1)))*Math.sqrt(Math.max(0, 1 - (a/37)**2)), -28.5 - d], bank = H('#5f9a50');
-    for (let i = 0; i < 24; i++) for (let j = 0; j < 8; j++) { const a = -37 + 74*i/24, b = -37 + 74*(i + 1)/24, d = 13*j/8, e = 13*(j + 1)/8; quad([at(a, d), at(b, d), at(b, e), at(a, e)], bank.map(v => v*(0.93 + 0.12*clubArtN(i, j)))); }
+    for (let i = 0; i < 24; i++) for (let j = 0; j < 8; j++) { const a = -37 + 74*i/24, b = -37 + 74*(i + 1)/24, d = 13*j/8, e = 13*(j + 1)/8; quad([at(a, d), at(b, d), at(b, e), at(a, e)], bank.map(v => v*(0.93 + 0.12*clubArtN(i, j))), G3_HILL); }
     for (let i = 0; i < 18; i++) for (let j = 0; j < 3; j++) person(at(-32 + i*3.7 + 1.6*clubArtN(i, j + 60), 1.6 + j*1.7), 0, i + 5, j, fill);
     for (let i = 0; i <= 20; i++) { const x = -40 + i*4; r3Pole(m, x, -27.2, 0, 1.5, 0.12, wood, 5); if (i < 20) { bar([x, 1.35, -27.2], [x + 2, 1.1, -27.2], 0.05, white); bar([x + 2, 1.1, -27.2], [x + 4, 1.35, -27.2], 0.05, white); } }
     flag(-39, 0, -30); flag(39, 0, -30);
@@ -40469,7 +40951,7 @@ function g3Model(o) {
   if (cap < 3) for (const [x, z] of [[-52, -30], [-60, -22], [-56, -6], [-63, 8], [52, -30], [61, -20], [56, -5], [64, 9]]) round.push([x, z, 1.05]);
   if (cap < 2) for (const x of [-34, -25, -12, 3, 15, 27, 37]) round.push([x + 2*clubArtN(x + 50, 4), -49 - 5*clubArtN(x + 50, 6), 1.3]);
   for (const [x, z, s] of round) tree(x, z, s);
-  for (let i = 0; i < 48; i++) { const h = k => 9 + 13*clubArtN(k%48, 77) + 5*Math.sin(k%48*0.52), p = (k, y, r) => [r*Math.cos(6.2832*k/48), y, r*Math.sin(6.2832*k/48)], c = H(i%3 ? '#6d9a72' : '#7ba57c'); quad([p(i, -1, 235), p(i + 1, -1, 235), p(i + 1, h(i + 1), 285), p(i, h(i), 285)], c); }
+  for (let i = 0; i < 48; i++) { const h = k => 9 + 13*clubArtN(k%48, 77) + 5*Math.sin(k%48*0.52), p = (k, y, r) => [r*Math.cos(6.2832*k/48), y, r*Math.sin(6.2832*k/48)], c = H(i%3 ? '#6d9a72' : '#7ba57c'); quad([p(i, -1, 235), p(i + 1, -1, 235), p(i + 1, h(i + 1), 285), p(i, h(i), 285)], c, G3_HILL); }
   return { data:new Float32Array(m.d), folk:new Float32Array(folk), people:folk.length/11, high };
 }
 function g3Man() {                                          // one of the crowd: a round-shouldered body and a head. u: 0 the coat, 1 the skin
@@ -40509,6 +40991,55 @@ void main(){vec2 p=vW.xz,f=max(fwidth(p),vec2(1e-4)),q=abs(p);bool on=q.x<40.&&q
  float s=mix(1.,lit(vW,vec3(0.,1.,0.)),uShade);c*=uSky*.95+uSunC*.52*s;o=vec4(tone(haze(c,vW)),1.);}`],
 };
 
+/* The full setting: leaves with gaps between them, walls and roofs that have seen weather, windows with the sky in them, the pitch's grain and the
+   sheen of its stripes, the dark at the foot of things, and the shadows of clouds going over */
+const G3_FINE_LIGHT = R3_FINE_LIGHT.replace('n*.025', 'n*.17') + 'uniform sampler2D uNoise;float cloud(vec2 p,float t){p+=vec2(t*.8,t*.3);p+=14.*sin(p.yx*.031+vec2(1.,2.));float c=sin(p.x*.040+p.y*.013)+sin(p.y*.047-p.x*.017+2.)+.5*sin(p.x*.093+p.y*.071+4.);return 1.-.50*smoothstep(.15,.95,c);}\n';
+const G3_CLOUDY = src => src.replace('uniform float uTime;', 'uniform float uTime;out float vSun;' + G3_FINE_LIGHT.slice(G3_FINE_LIGHT.indexOf('uniform sampler2D uNoise'))).replace(/gl_Position=/, 'vSun=cloud(vW.xz,uTime);gl_Position=');   // for what stands, the clouds at its corners are enough
+const G3_FULL_SHADERS = {
+  set:[G3_CLOUDY(G3_SHADERS.set[0]), R3_HEAD_GLSL + G3_FINE_LIGHT + `in vec3 vW,vN,vC,vU;in float vSun;out vec4 o;uniform float uTime;
+void main(){vec3 V=normalize(uEye-vW),n=normalize(vN);if(dot(n,V)<0.)n=-n;
+ if(vU.z>1.5&&vU.z<2.5){o=vec4(tone(vC*1.25),1.);return;}
+ if(vU.z>4.5&&fract(vU.x*4.-uTime*1.5+vU.y*.37)>.55)discard;
+ vec3 b=vC;float ao=1.,thin=0.,env=0.;
+ if(vU.z<.5){vec2 q=n.y>.6?vW.xz:vec2(vW.x+vW.z,vW.y);
+  if(vU.x>2.5)env=1.;
+  else if(vU.x>1.5){vec4 t=texture(uNoise,vW.xz*.021);b*=.74+.52*t.r;b=mix(b,b*vec3(1.22,1.05,.72),t.a*.45);}
+  else if(vU.x>.5){vec4 t=texture(uNoise,vec2(vW.x+vW.y*.6,vW.z+vW.y*.8)*.115);b*=(.30+1.35*t.r)*(.60+.8*t.g);b=mix(b,b*vec3(1.35,1.1,.6),t.a*.6);n=normalize(n+vec3(t.r-.5,t.a-.5,t.g-.5)*1.5);thin=.7;}
+  else{vec4 t=texture(uNoise,q*vec2(.13,.045));b*=(.80+.30*t.r)*(.90+.16*t.g);env=n.y>.6?.0:.05;
+   if(n.y>.5&&vW.y>5.){float w=fwidth(q.x)*1.1;b*=1.-.16*smoothstep(.36,.5,abs(fract(q.x*.8)-.5))*clamp(1.6-w*1.6,0.,1.);}}
+  ao=mix(.58,1.,smoothstep(0.,2.6,vW.y+(n.y>.6?2.6:0.)));}
+ float s=mix(1.,lit(vW,n),uShade)*vSun,d=max(0.,dot(n,uSun))*s;vec3 c=b*(mix(uBounce,uSky,n.y*.5+.5)*.80*ao+uSunC*.62*d);
+ if(thin>0.){float back=max(dot(-V,uSun)*.5+.5,0.);c+=b*uSunC*vec3(.8,1.,.3)*thin*back*back*.30*s;}
+ if(env>0.){float f=1.-max(dot(n,V),0.);vec3 R=reflect(-V,n);c=mix(c,mix(uFogC*.75,uSky*1.1,smoothstep(0.,.5,R.y)),clamp(env*(.28+.7*f*f*f),0.,1.));float h=max(dot(R,uSun),0.);h*=h;h*=h;h*=h;h*=h;c+=uSunC*h*env*.8*s;}
+ o=vec4(tone(haze(c,vW)),1.);}`],
+  folk:[G3_SHADERS.folk[0].replace('out vec3 vW,vN,vC;', 'out vec3 vW,vN,vC;out float vUp;').replace('vW=place(vN);', 'vW=place(vN);vUp=aP.y;'),
+  R3_HEAD_GLSL + G3_FINE_LIGHT + 'in vec3 vW,vN,vC;in float vUp;out vec4 o;void main(){vec3 n=normalize(vN);float s=mix(1.,lit(vW,n),uShade),ao=mix(.42,1.,smoothstep(0.,1.3,vUp))*mix(1.,.8,smoothstep(1.42,1.30,vUp)*step(1.2,vUp));o=vec4(tone(haze(vC*(mix(uBounce,uSky,n.y*.5+.5)*.95*ao+uSunC*.74*max(0.,dot(n,uSun)*.8+.2)*s),vW)),1.);}'],
+  turf:[G3_CLOUDY(R3_HEAD_GLSL + 'layout(location=0) in vec2 aP;uniform mat4 uView;uniform float uTime;out vec3 vW;out vec4 vBig;void main(){vW=vec3(aP.x,0.,aP.y);vBig=textureLod(uNoise,aP*.0125,0.);gl_Position=uView*vec4(vW,1.);}'), R3_HEAD_GLSL + G3_FINE_LIGHT + `in vec3 vW;in float vSun;in vec4 vBig;out vec4 o;uniform float uPitch,uCap;
+float ln(float d,float w,float f){return clamp((w-abs(d))/f+.5,0.,1.)*min(1.,3.*w/f);}
+void main(){vec2 p=vW.xz,f=max(fwidth(p),vec2(1e-4)),q=abs(p);bool on=q.x<40.&&q.y<24.;vec3 V=normalize(uEye-vW);
+ float lod=log2(max(f.x,f.y)*256.);vec4 mid=textureLod(uNoise,p*.047+.3,max(0.,lod-4.4)),tip=vec4(.5);
+ vec3 c;float grain=1.,gloss=0.;
+ if(on){tip=textureLod(uNoise,p*.33,max(0.,lod-1.9));grain=.72+.56*tip.b;c=uPitch<1.5?vec3(.150,.185,.052):uPitch<2.5?vec3(.088,.200,.050):vec3(.052,.205,.045);c*=.76+.48*mid.r;
+  vec2 way=normalize(V.xz);
+  if(uPitch<2.5){float play=(1.-smoothstep(4.,25.,q.y))*(1.-.5*smoothstep(26.,38.,q.x)),n=mid.a*.62+tip.r*.38+.26*play-(uPitch<1.5?.62:.72);c=mix(c,c*vec3(1.55,1.12,.7),smoothstep(-.16,.0,n)*.75);float k=smoothstep(-.01,.09,n);c=mix(c,vec3(.150,.094,.045)*(.55+.9*tip.g),k*.94);grain=mix(grain,.85+.3*tip.g,k);}
+  if(uPitch>3.5){float m=mod(floor((p.x+40.)/5.),2.)<.5?1.:-1.;c*=m>0.?1.34:.84;c*=1.+m*.16*way.x;gloss=.5+.5*m;}
+  if(uPitch>4.5){float m=mod(floor((p.y+24.)/6.),2.)<.5?1.:-1.;c*=m>0.?1.32:.76;c*=1.+m*.12*way.y;}
+  float post=length(vec2(q.x-30.,p.y*.8));c=mix(c,vec3(.150,.105,.050)*(.7+.6*tip.g),(1.-smoothstep(.8,4.2,post+2.2*mid.a))*(uPitch<2.5?.9:uPitch<3.5?.6:.28));c*=1.-.35*(1.-smoothstep(.3,1.6,length(vec2(q.x-30.,q.y-2.2))));
+  float w=max(ln(q.x-39.8,.15,f.x),ln(q.y-23.8,.15,f.y));w=max(w,max(ln(q.x-30.,.15,f.x),ln(p.x,.15,f.x)));w=max(w,ln(q.x-16.,.13,f.x));w=max(w,ln(q.x-7.,.12,f.x)*step(mod(p.y+24.,4.),2.));w=max(w,ln(q.y-19.,.12,f.y)*step(mod(p.x+40.,5.),1.6)*step(q.x,30.));
+  c=mix(c,vec3(.86,.87,.82),w*(uPitch<1.5?.55:.95)*(uPitch<2.5?.55+.45*tip.g:1.));grain=mix(grain,1.,w);}
+ else if(uCap>2.5&&q.x<63.&&q.y<47.){tip=textureLod(uNoise,p*.33,max(0.,lod-1.9));c=mix(vec3(.27,.29,.29),vec3(.38,.40,.39),mid.r)*(q.x<43.&&q.y<27.?.8:1.);vec2 e=abs(fract(p/3.)-.5);c*=1.-.14*smoothstep(.47,.5,max(e.x,e.y));grain=.93+.14*tip.g;}
+ else{vec4 big=vBig;c=vec3(.078,.180,.046)*(.50+.62*big.r+.42*mid.r);c=mix(c,c*vec3(1.55,1.14,.66),smoothstep(.48,.80,big.a)*.7);grain=.80+.40*mid.g;
+  if(q.y>28.&&p.y>0.){float road=min(abs(p.y-59.-2.*sin(p.x*.05)),min(length(vec2(max(0.,abs(q.x-57.5)-1.6),max(0.,abs(p.y-50.)-8.)))+1.2,99.))+.5*(mid.g-.5);if(uCap<2.5||q.y>=47.){c=mix(c,c*vec3(1.35,1.1,.75),1.-smoothstep(2.4,5.,road));float r=1.-smoothstep(1.8,2.4,road);c=mix(c,vec3(.40,.34,.24)*(.62+.76*mid.g),r);}}}
+ c*=grain;
+ float s=mix(1.,lit(vW,vec3(0.,1.,0.)),uShade)*vSun;vec2 g=(mid.ra-.5)*.34;float nl=max(dot(normalize(vec3(g.x,1.,g.y)),uSun),0.)/uSun.y;c*=uSky*.82+uSunC*.64*s*nl;
+ float fr=1.-max(V.y,0.);c+=uSky*fr*fr*fr*(.05+.07*gloss);o=vec4(tone(haze(c,vW)),1.);}`],
+};
+function g3Programs(gl, s) {                                // made as they are wanted: the full setting's, or the cheap one's where this phone is slow or will not have them
+  if (g3Fine() && !s.fine) try { s.fine = Object.fromEntries(Object.entries(G3_FULL_SHADERS).map(([k, v]) => [k, r3Program(gl, v)])); s.noise = r3DetailTexture(gl, r3DetailData().noise); } catch (e) { if (gl.isContextLost()) throw e; G3.plain = true; G3.why = String(e && e.message || e); s.fine = null; }
+  s.P ||= {}; for (const [k, v] of Object.entries(G3_SHADERS)) if (!s.P[k] && !(g3Fine() && G3_FULL_SHADERS[k])) s.P[k] = r3Program(gl, v);
+  return g3Fine() ? { ...s.P, ...s.fine } : s.P;
+}
+
 /* ---------- the camera ---------- */
 function g3Camera(at, high, cap, aspect, train = 1) {                  // at: how far round from the near side. train: it stands back as the training centre grows. It rises to look over a stand that is in the way
   const behind = Math.max(0, -Math.cos(at)), side = Math.abs(Math.sin(at)), lift = (cap === 4 ? 0.44 : 0.35 + (cap === 3 ? 0.07*side : 0)) + 0.012*high*r3Smooth(behind), fov = 0.56, tan = Math.tan(fov/2), wide = 74 - 10*side, far = Math.max([114, 114, 116, 124, 125, 127][train], wide/(tan*aspect)*0.98 + [16, 16, 18, 27, 28, 31][train]), on = [0, 3, (train === 5 ? 8 : 5) + 3*Math.cos(at)];
@@ -40518,12 +41049,12 @@ function g3Camera(at, high, cap, aspect, train = 1) {                  // at: ho
 /* ---------- the stage and a frame ---------- */
 const G3_SUN = r3Unit([-0.52, 0.80, 0.50]), G3_SHADOW = 2048;
 function g3Stage(o) {                                       // the ground as it stands: made once, its shadows too, as nothing in it moves but flags, water and a few of the crowd
-  const gl = G3.gl, s = G3.stage || { P:Object.fromEntries(Object.entries(G3_SHADERS).map(([k, v]) => [k, r3Program(gl, v)])) }, model = g3Model(o);
+  const gl = G3.gl, s = G3.stage || {}, P = g3Programs(gl, s), model = g3Model(o);
   for (const b of [s.set, s.folk]) if (b) { gl.deleteVertexArray(b.vao); gl.deleteBuffer(b.buf); if (b.who) gl.deleteBuffer(b.who); }
   s.set = r3Buffer(gl, model.data, [3, 3, 3, 3]); s.folk = r3Buffer(gl, g3Man(), [3, 3, 3, 3]); s.people = model.people; s.high = model.high; s.o = o;
   s.folk.who = gl.createBuffer(); gl.bindVertexArray(s.folk.vao); gl.bindBuffer(gl.ARRAY_BUFFER, s.folk.who); gl.bufferData(gl.ARRAY_BUFFER, model.folk, gl.STATIC_DRAW);
   [[4, 4, 0], [5, 4, 16], [6, 3, 32]].forEach(([i, n, at]) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 44, at); gl.vertexAttribDivisor(i, 1); }); gl.bindVertexArray(null);
-  s.sheet ||= r3Buffer(gl, new Float32Array([-300, -300, 300, -300, 300, 300, -300, -300, 300, 300, -300, 300]), [2]); s.square ||= r3Buffer(gl, new Float32Array([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1]), [2]);
+  s.sheet ||= r3Buffer(gl, new Float32Array(Array.from({ length:784 }, (_, i) => { const at = k => { const u = k/14 - 1; return 300*Math.sign(u)*Math.abs(u)**1.5; }, j = Math.floor(i/28), x = at(i%28), z = at(j), X = at(i%28 + 1), Z = at(j + 1); return [x, z, X, z, X, Z, x, z, X, Z, x, Z]; }).flat()), [2]); s.square ||= r3Buffer(gl, new Float32Array([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1]), [2]);
   if (!s.shadow) {
     const t = s.shadow = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, G3_SHADOW, G3_SHADOW);
     for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE], [gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
@@ -40532,25 +41063,25 @@ function g3Stage(o) {                                       // the ground as it 
   }
   s.sunM = r3Times(r3Box(92, 74, 20, 330), r3Look(G3_SUN.map((v, i) => v*170 + (i === 2 ? 6 : 0)), [0, 0, 6]).m);
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, null); gl.bindFramebuffer(gl.FRAMEBUFFER, s.to); gl.viewport(0, 0, G3_SHADOW, G3_SHADOW); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LEQUAL); gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 3);
-  gl.useProgram(s.P.setShade.p); gl.uniformMatrix4fv(s.P.setShade.at.uView, false, s.sunM); gl.uniformMatrix4fv(s.P.setShade.at.uModel, false, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]); gl.bindVertexArray(s.set.vao); gl.drawArrays(gl.TRIANGLES, 0, s.set.n);
-  gl.useProgram(s.P.folkShade.p); gl.uniformMatrix4fv(s.P.folkShade.at.uView, false, s.sunM); gl.uniform1f(s.P.folkShade.at.uTime, 0); gl.bindVertexArray(s.folk.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, s.folk.n, s.people);
+  gl.useProgram(P.setShade.p); gl.uniformMatrix4fv(P.setShade.at.uView, false, s.sunM); gl.uniformMatrix4fv(P.setShade.at.uModel, false, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]); gl.bindVertexArray(s.set.vao); gl.drawArrays(gl.TRIANGLES, 0, s.set.n);
+  gl.useProgram(P.folkShade.p); gl.uniformMatrix4fv(P.folkShade.at.uView, false, s.sunM); gl.uniform1f(P.folkShade.at.uTime, 0); gl.bindVertexArray(s.folk.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, s.folk.n, s.people);
   gl.disable(gl.POLYGON_OFFSET_FILL); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindVertexArray(null);
   return G3.stage = s;
 }
 const g3Size = r => Math.round(r.width) + 'x' + Math.round(r.height);
 function g3Paint(time) {
-  const gl = G3.gl, s = G3.stage, c = G3.canvas, r = c.getBoundingClientRect(), size = R3_SCALES[G3.scale]*Math.min(2, window.devicePixelRatio || 1), W = Math.max(2, Math.round(r.width*size)), H = Math.max(2, Math.round(r.height*size)), sky = R3_SKIES.day;
+  const gl = G3.gl, s = G3.stage, P = g3Programs(gl, s), fine = g3Fine(), grade = LOOK3D.grade ? R3_GRADES.day : { sat:1, tint:[1, 1, 1], punch:0 }, c = G3.canvas, r = c.getBoundingClientRect(), size = R3_SCALES[G3.scale]*Math.min(2, window.devicePixelRatio || 1), W = Math.max(2, Math.round(r.width*size)), H = Math.max(2, Math.round(r.height*size)), sky = R3_SKIES.day;
   if (r.width < 2 || r.height < 2) return false;
   G3.size = g3Size(r);
   if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
   const cam = g3Camera(G3.at, s.high, s.o.cap, W/H, s.o.train), look = r3Look(cam.eye, cam.at), tan = Math.tan(cam.fov/2), view = r3Times(r3Lens(cam.fov, W/H, 2, 620), look.m);
-  const use = pr => { const set = (k, kind, ...v) => { if (pr.at[k]) gl[kind](pr.at[k], ...v); }; gl.useProgram(pr.p); set('uView', 'uniformMatrix4fv', false, view); set('uSunM', 'uniformMatrix4fv', false, s.sunM); set('uEye', 'uniform3fv', cam.eye); set('uSun', 'uniform3fv', G3_SUN); set('uSunC', 'uniform3fv', sky.sun); set('uSky', 'uniform3fv', sky.sky); set('uBounce', 'uniform3fv', sky.bounce); set('uFogC', 'uniform3fv', r3Hex(sky.low)); set('uFog', 'uniform1f', 0.0006); set('uShade', 'uniform1f', 1); set('uShadow', 'uniform1i', 0); set('uTime', 'uniform1f', time); return set; };
+  const use = pr => { const set = (k, kind, ...v) => { if (pr.at[k]) gl[kind](pr.at[k], ...v); }; gl.useProgram(pr.p); set('uView', 'uniformMatrix4fv', false, view); set('uSunM', 'uniformMatrix4fv', false, s.sunM); set('uEye', 'uniform3fv', cam.eye); set('uSun', 'uniform3fv', G3_SUN); set('uSunC', 'uniform3fv', sky.sun); set('uSky', 'uniform3fv', sky.sky); set('uBounce', 'uniform3fv', sky.bounce); set('uFogC', 'uniform3fv', r3Hex(sky.low)); set('uFog', 'uniform1f', fine ? 0.0004 : 0.0006); set('uShade', 'uniform1f', 1); set('uShadow', 'uniform1i', 0); set('uTime', 'uniform1f', time); if (fine) { set('uNoise', 'uniform1i', 1); set('uTint', 'uniform3fv', grade.tint); set('uPunch', 'uniform2f', grade.sat, grade.punch); } return set; };
   gl.viewport(0, 0, W, H); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LEQUAL); gl.clearColor(0.6, 0.78, 0.85, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, s.shadow);
-  use(s.P.set); gl.bindVertexArray(s.set.vao); gl.drawArrays(gl.TRIANGLES, 0, s.set.n);
-  use(s.P.folk); gl.bindVertexArray(s.folk.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, s.folk.n, s.people);
-  let set = use(s.P.turf); set('uPitch', 'uniform1f', s.o.pitch); set('uCap', 'uniform1f', s.o.cap); gl.bindVertexArray(s.sheet.vao); gl.drawArrays(gl.TRIANGLES, 0, 6);
-  set = use(s.P.sky); const flat = k => hexRgb(k).map(v => v/255); set('uF', 'uniform3fv', look.f); set('uR', 'uniform3fv', look.s.map(v => v*tan*W/H)); set('uU', 'uniform3fv', look.u.map(v => v*tan)); set('uTop', 'uniform3fv', flat(sky.top)); set('uLow', 'uniform3fv', flat(sky.low)); set('uCloud', 'uniform1f', sky.cloud);
+  if (fine) { gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, s.noise); } gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, s.shadow);
+  use(P.set); gl.bindVertexArray(s.set.vao); gl.drawArrays(gl.TRIANGLES, 0, s.set.n);
+  use(P.folk); gl.bindVertexArray(s.folk.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, s.folk.n, s.people);
+  let set = use(P.turf); set('uPitch', 'uniform1f', s.o.pitch); set('uCap', 'uniform1f', s.o.cap); gl.bindVertexArray(s.sheet.vao); gl.drawArrays(gl.TRIANGLES, 0, s.sheet.n);
+  set = use(P.sky); const flat = k => hexRgb(k).map(v => v/255); set('uF', 'uniform3fv', look.f); set('uR', 'uniform3fv', look.s.map(v => v*tan*W/H)); set('uU', 'uniform3fv', look.u.map(v => v*tan)); set('uTop', 'uniform3fv', flat(sky.top)); set('uLow', 'uniform3fv', flat(sky.low)); set('uCloud', 'uniform1f', sky.cloud);
   gl.depthMask(false); gl.bindVertexArray(s.square.vao); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.depthMask(true); gl.bindVertexArray(null);
   return !gl.isContextLost();
 }
@@ -40569,6 +41100,7 @@ function g3Slow(gap) {                                      // the replay's rule
   const pace = G.sort((a, b) => a - b)[G.length >> 1]; G.length = 0;
   if (pace <= REPLAY3D.drop + 8) return false;              // it is held to 30 a second here
   if (pace > REPLAY3D.slow*3 || (G3.scale === R3_SCALES.length - 1 && pace > REPLAY3D.slow)) return true;
+  G3.plain = true;                                          // the cheap setting (src/look-3d.js), and a smaller picture with it
   if (G3.scale < R3_SCALES.length - 1) G3.scale++;
   return false;
 }
@@ -58671,6 +59203,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
   scenes3d:{ cfg:SCENE3D, state:S3, frame:s3Frame, clips:s3Clips, ruck:s3Ruck, ruckFrame:s3RuckFrame, hold:s3Hold, warm:s3Warm, project:s3Project, paint:r3PaintFrame, cues:duelCues, cue:duelCue },
   replay3d:{ cfg:REPLAY3D, state:R3, draw:r3Draw, ground:r3Ground, scene:r3Scene, shot:r3Shot, clock:r3Clock, camera:r3Camera, pace:r3Pace, body:r3Body, bodyMesh:r3BodyMesh, hairMesh:r3HairMesh, clips:r3Clips, gait:r3Gait, stride:r3Stride, solve:r3Solve, builds:R3_BUILDS, styles:R3_STYLES, bones:R3_B, stride0:R3_STRIDE, pose:R3_POSE, near:r3Near, close:r3Close },
   people3d:{ cfg:PEOPLE3D, state:P3, install:p3Install, load:p3Load, turn:p3Turn, drop:p3Drop, body:p3Body, low:p3Low, step:p3Step, stood:m => r3Stood.get(m), wear:P3_WEAR },   // src/people-3d.js
+  look3d:{ cfg:LOOK3D, fine:r3Fine, full:R3_FULL, detail:r3DetailData, marks:r3Marks, bits:r3Bits, lands:r3LandsAt, blades:r3Patches, most:R3_MOST, near:R3_NEAR, grades:R3_GRADES, matter:R3_MATTER, look:r3Look, skies:R3_SKIES },
   matchday:{ state:() => dayState, begin:matchdayBegin, end:matchdayEnd,
     venue:dayVenue, groundFor:dayGroundFor, mood:dayGroundMood,
     event:matchdayEvent, candidate:dayReceiver, conditions:matchConditions, tick:matchdayFrame, draw:drawMatchdayIntro,
