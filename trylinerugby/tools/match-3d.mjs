@@ -20,6 +20,8 @@ for (const b of Object.keys(R.builds)) for (const g of [0, 1]) { const B = R.bod
     if (clip !== 'idle' && b === 'medium') assert(q.some((v, k) => Math.abs(v - still[k]) > 0.05), `${clip} ${i} has a pose of its own, and is not a man standing still`);
     const l = P.low(R.solve(q, B).bones, B, 3), z = Math.min(l[0], l[1], l[2]); if (z < deep) { deep = z; where = `${B.key} ${clip} ${i}`; }
   } checks++; }
+let high = 0, down = 9; for (const b of Object.keys(R.builds)) for (const g of [0, 1]) for (const [clip, v] of [['run', 1.2], ['run', 3], ['run', 5.6], ['run', 7.6], ['sprint', 8.2], ['carry', 5], ['carry', 7.6]]) { const B = R.body(b, g); let least = 9; for (let k = 0; k < 24; k++) { const l = P.low(R.solve(N.pose(B, clip, 0, k/24, v, false), B).bones, B, 2), z = Math.min(l[1], l[2]); high = Math.max(high, z); least = Math.min(least, z); } down = Math.min(down, least); assert(least < 0.025, `${B.key} ${clip} at ${v}: a boot comes down on the ground (${(least*100).toFixed(1)} cm)`); }
+ok(high < 0.12, `and between strides the lower boot is never far off it, so nobody floats over his shadow (${(high*100).toFixed(1)} cm)`);
 ok(deep > -0.06, `nobody more than a few centimetres into the turf (${(deep*100).toFixed(1)} cm: ${where})`);
 
 /* ---------- 2. the cells: none over another, none off the sheet, however near and however many ---------- */

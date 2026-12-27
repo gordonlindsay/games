@@ -87,6 +87,9 @@ function m3Pose(B, clip, frame, ph, v, flip, arm = 0) {
     else for (const i of [12, 13, 14, 15, 16, 17, 18, 19]) q[i] = C.idle[0][i];
   } else if (clip === 'run' || clip === 'sprint') q = r3Stride(m3Blank(), B, ph, r3Gait(v), 0, 0);
   else q = keys ? keys[Math.min(keys.length - 1, frame)] : C.idle[0];
+  if (clip === 'run' || clip === 'sprint' || clip === 'carry') {   // between two strides both boots are off the ground, and from high up that reads as floating: the lower one reaches down
+    const low = Math.min(q[14], q[18]), d = Math.max(0, low - R3_ANKLE - 0.03)*0.9; for (const i of [14, 18]) q[i] -= d*Math.exp((low - q[i])/0.12);
+  }
   if (arm) { const S = s3Clips(B); q = r3Mix(m3Blank(), q, (arm > 0 ? S.fend : S.fendFlip)[0], 1, 0.1); }
   return flip ? r3Mirror(q) : Float32Array.from(q);
 }
@@ -119,7 +122,8 @@ function m3Draw(cam, at, p, s, kk, sc, ang, pose, ball) {
     c = m3Ask('pitch', p, s, { clip, frame:pose.frame, yaw, ph:((m.ph ?? artStrideStart(p)) + (back ? -moved : moved)/len + 1000)%1, v, flip:pose.mirror && ART.man.clips[clip].dirs.length === 8, hand, ball, px:k*V.dpr, tilt:flat });
   }
   if (!c) return false;
-  const x = Math.abs(Math.sin(m.yaw)), w = (c.low ? 0.55 + 0.45*x : 0.46)*k, y = (c.low ? 0.85 - 0.30*x : 0.42)*k*flat; ctx.drawImage(m3Shade(), at.sx - w, at.sy - y, 2*w, 2*y);
+  const x = Math.abs(Math.sin(m.yaw)), w = (c.low ? 0.55 + 0.45*x : 0.46)*k, y = (c.low ? 0.85 - 0.30*x : 0.42)*k*flat;
+  const tx = at.sx + c.tread*Math.sin(m.yaw)*k, ty = at.sy - c.tread*Math.cos(m.yaw)*k*flat; ctx.drawImage(m3Shade(), tx - w, ty - y, 2*w, 2*y);   // his shadow is under the boot that bears him
   m3Lay(c, at.sx, at.sy, k, ang); return true;
 }
 /* A player in a set piece's or a kick's picture, his feet at x, y and k pixels to a metre. a as m3Ask's, and ang. The caller lays his shadow */
@@ -161,6 +165,7 @@ function m3Stand(a) {
   const u = m.from && !RM ? clamp((M3.now - m.t0)/0.11, 0, 1) : 1;
   if (u < 1) q = Float32Array.from(r3Mix(m3Blank(), m.from, q, r3Smooth(u))); else m.from = null;
   m.q = Float32Array.from(q);
+  { const low = Math.min(q[14], q[18]), a1 = Math.exp((low - q[14])/0.08), b1 = Math.exp((low - q[18])/0.08); a.tread = M3_LOW.has(a.clip) ? 0 : 0.8*(q[13]*a1 + q[17]*b1)/(a1 + b1); }   // how far ahead of him the boot that bears him is
   const man = r3Stand({ x:0, y:0, yaw:m.yaw, bank:0, speed:a.v, carry:a.ball ? 1 : 0, down:0, lift:0, solid:true, q, body:B, sc:1, wide:look.b/B.b, track:{ i:M.players.indexOf(p), p, look, sc:1 } });
   if (a.hand > 0) s3Tuck(man, 'L', 1);                      // the hand out is the one the ball was under
   man.near = 0.999; return man;                             // just short of whole: his hair is then cut clean at its edge, and not thinned
@@ -207,6 +212,6 @@ function m3Make(all, lot) {                                 // lot: which sheet 
     sheet = M3.sheets[lot]; if (!sheet) { const c = document.createElement('canvas'); c.width = c.height = M3_SHEET; sheet = M3.sheets[lot] = { cv:c, g:c.getContext('2d'), no:0 }; sheet.g.globalCompositeOperation = 'copy'; }   // copy: over what was there, with nothing to clear first
     sheet.no++; sheet.g.drawImage(cv, 0, 0); to = sheet.cv;
   }
-  for (const a of all) { const c = a.at; a.m.cell = { cv:to, lot, of:a.lot, no:sheet ? sheet.no : 0, tick:M3.tick, x:alone ? 0 : c.x, y:alone ? 0 : c.y, w:c.w, h:c.h, wide:c.wide, tall:c.tall, ox:c.wide/2, oy:c.tall - c.foot, low:c.low }; }
+  for (const a of all) { const c = a.at; a.m.cell = { cv:to, lot, of:a.lot, no:sheet ? sheet.no : 0, tick:M3.tick, x:alone ? 0 : c.x, y:alone ? 0 : c.y, w:c.w, h:c.h, wide:c.wide, tall:c.tall, ox:c.wide/2, oy:c.tall - c.foot, low:c.low, tread:a.tread }; }
   M3.made++;
 }
