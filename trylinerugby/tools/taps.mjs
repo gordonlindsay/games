@@ -96,6 +96,8 @@ const SEEDS = {
   clubIdeas:`${CLUB_SUMMER} C.newSeason(); H.sim(); C.worksOpen('tix'); C.worksTab('ideas')`,
   talkHalf:"const H = T.coach; H.start({ nat:'ENG', cat:'men', seed:1 }); H.announce(H.squadPick(H.get())); H.playGo(); T.matchday.skip(); T.arcade.endHalf()",
   talkFull:"const H = T.coach; H.start({ nat:'ENG', cat:'men', seed:1 }); H.announce(H.squadPick(H.get())); H.playGo(); T.matchday.skip(); T.M.half = 2; T.M.hc.ht = [0, 21]; T.M.score = [26, 24]; T.M.tries = [4, 3]; T.arcade.endHalf(); document.getElementById('br-go').click()",
+  // (26 Dec 2026) an interview over a result: its three answers and No Comment, then the headline an answer made, with Continue where the third answer was
+  interview:"const H = T.coach, I = T.interview; H.start({ nat:'ENG', cat:'men', seed:1 }); H.announce(H.squadPick(H.get())); H.sheetOpen(); H.simGo(); if (!I.up()) { I.ask(); I.open(); }",
   half:"T.debug.openTeams('quick'); document.getElementById('t-go').click(); await new Promise(r => setTimeout(r, 1500)); document.getElementById('md-skip').click(); T.debug.showBreak('half')",   // the intro over, as it is 40 minutes in (its Skip intro, 3.8s long, was still up)
 };
 const SIZES = [[844, 390], [667, 375], [568, 320]], DELAYS = [30, 120, 210, 300];
@@ -111,7 +113,7 @@ const LOG = () => {
   addEventListener('click', e => { const c = e.tapsOn; if (c) window.__taps.push(['click', performance.now(), c.id || c.className || c.tagName]); });
   addEventListener('click', () => { if (window.__seen === 0) { window.__seen = Infinity; requestAnimationFrame(() => setTimeout(() => { window.__seen = performance.now(); }, 0)); } });   // when what the first tap brought was drawn: a slow screen's hold counts from then
 };
-const FP = `(() => { if (!window.__tryline || window.__tapsMark !== 1) return 'reloaded'; const T = window.__tryline, scr = [...document.querySelectorAll('.screen')].find(s => !s.hidden), mods = [...document.querySelectorAll('.modal')].filter(m => !m.hidden).map(m => m.id);
+const FP = `(() => { if (!window.__tryline || window.__tapsMark !== 1) return 'reloaded'; const T = window.__tryline, scr = [...document.querySelectorAll('.screen')].find(s => !s.hidden), mods = [...document.querySelectorAll('.modal')].filter(m => !m.hidden).map(m => m.id + (m.id === 'm-interview' ? ':' + T.interview.up().step : ''));
   const step = scr && scr.id === 's-home' ? (T.home.step() || 'modes') + (T.home.step() === 'settings' ? ':' + T.home.tab() : T.home.step() === 'match' && !document.getElementById('b-gcont').hidden ? ':saved' : '') : scr && scr.id === 's-career' && !document.getElementById('cr-ask').hidden ? 'card' : scr && scr.id === 's-coach' ? T.coach.get().stage : scr && scr.id === 's-coach-close' && T.club.mode ? 'club' : scr && scr.id === 's-coach-close' && T.coach.get().pool.length >= T.coach.HC.max ? 'full' : scr && scr.id === 's-coach-squad' ? (!document.getElementById('hq-side').hidden ? 'view:man' : document.getElementById('hq-go').hidden ? 'view' : 'pick') : scr && scr.id === 's-setup' && T.profile.run() ? 'step' + T.profile.run().step : '';   // the card over the hub; Head Coach's hub at each stage (Pick Squad, then Pick Team), its close season with the squad full (the swap's Make Room), its squad to pick or to look at; the setup's step
   return [scr ? scr.id : '-', step, mods.join('+'), T.M && !T.M.demo ? 'match' : ''].join('|'); })()`;
 const VIS = `const vis = e => !e.hidden && !e.closest('[hidden], [inert]') && !e.disabled && e.getBoundingClientRect().width > 0 && getComputedStyle(e).visibility !== 'hidden';

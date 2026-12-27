@@ -1216,8 +1216,9 @@ function hcAfterMatch() {
 }
 /* How a game went, in a word (r: its card, hcLast's shape): a knockout level at the end goes through or out, on tries or the toss. */
 const hcResultSay = r => (r.us > r.them ? T_('Won') : r.us < r.them ? T_('Lost') : !r.by ? T_('Drawn') : r.res > 0 ? T_('Through##qualified') : T_('Out##eliminated'));
-/* The result on the screen; after a match worth talking about, the Full-Time Talk's pop-up over it (src/ui-coach-talk.js). */
-function hcResultShow() { hkResultAt = performance.now(); renderHcResult(); careerShow('s-coach-result'); hcTalkFull(); }
+/* The result on the screen; after a match worth talking about, the Full-Time Talk's pop-up over it (src/ui-coach-talk.js), and with no talk the interview's, when one is due
+   (src/ui-coach-interview.js). */
+function hcResultShow() { hkResultAt = performance.now(); renderHcResult(); careerShow('s-coach-result'); if (!hcTalkFull()) hcIvOpen(); }
 function renderHcResult() {
   const r = hcLast, fx = r.sides ? { me:r.sides[0], opp:r.sides[1] } : hkFix || {}, won = r.us > r.them, settled = r.us === r.them && r.by;   // a knockout simmed level: through or out on tries or the toss
   $('hr-eyebrow').textContent = (r.kind === 'club' ? r.league : T_(HC_WINDOWS[r.kind] || HC_WINDOWS.champ)) + ' · ' + r.label;   // a club's: its league
@@ -1226,10 +1227,11 @@ function renderHcResult() {
   const side = (t, name) => `<span class="fx-team">${t ? jersey(t) : ''}<span data-fit="wrap">${esc(t ? sideName(t) : name)}</span></span>`;
   $('hr-score').innerHTML = `<div class="fixture hr-fix">${side(fx.me, '')}<span class="hr-sc">${r.us} – ${r.them}</span>${side(fx.opp, r.opp).replace('class="fx-team"', 'class="fx-team r"')}</div>`;
   const how = settled && hcJob() && hcJob().cup && typeof cupVerdict === 'function' ? cupVerdict(hcJob().cup, r.round).text : '';   // Through to the Semi-Finals on Tries, Out on the Toss
-  const lines = [r.pom, ...(r.news || [])].filter(Boolean).slice(0, 1 + HC_NEWS - (how ? 1 : 0) - (r.left ? 1 : 0) - (r.week ? 1 : 0)), day = r.day && hcJob() ? clubDaySay(hcJob(), r.day) : '';
+  const said = r.said ? `<p class="hr-line hr-said${r.said.good ? '' : ' bad'}"><span data-fit="wrap">${esc(r.said.text)}</span></p>` : '';   // what you told the press after an earlier game, come back with this one (src/coach-interview.js): in the place of a line of news
+  const lines = [r.pom, ...(r.news || [])].filter(Boolean).slice(0, Math.max(0, 1 + HC_NEWS - (how ? 1 : 0) - (r.left ? 1 : 0) - (r.week ? 1 : 0) - (said ? 1 : 0))), day = r.day && hcJob() ? clubDaySay(hcJob(), r.day) : '';
   $('hr-day').innerHTML = day; $('hr-day').hidden = !day;   // a club's home day, beside Won or Lost: under the news it took the place of a knock, or a line the smallest phones have not got
   const pomMan = r.pomId && hcJob() ? hcMan(hcJob(), r.pomId) : null;   // your man: his sheet opens from the line
-  $('hr-news').innerHTML = (r.left ? `<p class="hr-line hr-left">${T_('Finished without you')}</p>` : '') + (how ? `<p class="hr-line">${esc(how)}</p>` : '') + lines.map((l, i) => (i === 0 && r.pom && pomMan ? `<button class="hr-pom hr-player" data-player="${pomMan.id}">${esc(pressSay(l))}</button>` : `<p class="${i === 0 && r.pom ? 'hr-pom' : 'hr-line'}">${esc(pressSay(l))}</p>`)).join('')
+  $('hr-news').innerHTML = (r.left ? `<p class="hr-line hr-left">${T_('Finished without you')}</p>` : '') + (how ? `<p class="hr-line">${esc(how)}</p>` : '') + said + lines.map((l, i) => (i === 0 && r.pom && pomMan ? `<button class="hr-pom hr-player" data-player="${pomMan.id}">${esc(pressSay(l))}</button>` : `<p class="${i === 0 && r.pom ? 'hr-pom' : 'hr-line'}">${esc(pressSay(l))}</p>`)).join('')
     + (r.week ? `<p class="hr-line hr-week">${esc(T_('Club Game: {0}', r.week))}</p>` : '');   // both jobs: this Test week's club game, played by itself (Club 3)
   for (const b of $('hr-news').querySelectorAll ? $('hr-news').querySelectorAll('[data-player]') : []) b.addEventListener('click', e => { if (!careerTapEarly(e, hkResultAt)) hcManOpen(+b.dataset.player, { to:'result' }); });
   careerFit($('s-coach-result'));

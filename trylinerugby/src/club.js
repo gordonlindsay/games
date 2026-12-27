@@ -293,7 +293,7 @@ function clubAdvance() {
   if (out.met && !out.red) b.strikes = Math.max(0, (b.strikes | 0) - 1);   // both targets met
   if (out.strike && out.verdict !== 'own') { b.strikes = out.verdict === 'sack' ? 0 : Math.min(9, (b.strikes | 0) + 1); b.since = job.year; }
   if (out.champion) { job.trophies = [...job.trophies, { kind:'league', year:job.year, name:String(clubDiv(out.k).name).slice(0, 24).trim() }].slice(-CLUBJ.trophies); hcLocker('champ'); }
-  const was = job.id;
+  const was = job.id, press = hcIvUwOut(job);          // Union Watch goes by the seasons: what interviews put in the bar is out of it first (src/coach-interview.js)
   if (typeof clubUwOn === 'function') clubUwOn(job, out);   // Union Watch (src/club-call.js)
   if (out.verdict !== 'sack') clubHistSeason(job, out);   // the finish and the season-end paper (src/club-history.js)
   clubMoneyClose(job, out);                            // the prize money in, the season's ledger kept as last season's (src/club-money.js)
@@ -302,9 +302,9 @@ function clubAdvance() {
   clubMidShut(job);                                    // the halfway window's signings and sales on the other clubs' strength, whoever coaches there next
   if (out.verdict === 'sack') {
     job.jobs = [...(job.jobs || []), { id:was, name:clubTeam(job, was).name, from:job.from || 1, to:out.year, why:'sack' }].slice(-CLUBJ.jobs);
-    job.offers = clubSackOffers(job); job.stage = 'sacked'; job.report = { year:out.year, retired:[], academy:[] }; clubWorksOver(job); clubEventsOver(job);
+    job.offers = clubSackOffers(job); job.stage = 'sacked'; job.report = { year:out.year, retired:[], academy:[] }; clubWorksOver(job); clubEventsOver(job); hcIvNew(job);
   } else {                                             // the players' year, then the contracts that have run out, the assistant's choices ready
-    clubYearEnd(job); clubWorksEnd(job); clubEventsOver(job); clubHistPaper(job); clubContractsOpen(job);
+    clubYearEnd(job); clubWorksEnd(job); clubEventsOver(job); clubHistPaper(job); hcIvOver(job, press); clubContractsOpen(job);
     if (typeof clubCallCheck === 'function') clubCallCheck(job, out);   // the Call, at 100 (src/club-call.js)
   }
   hcLast = null;
@@ -466,8 +466,8 @@ function* clubSkipRun(to, stops) {
   // stopped the season after next from starting)
   let free = job.stage === 'close' || job.stage === 'done';
   let steps = 0, seasons = 0, mine = { w:0, d:0, l:0 }, natMine = 0;   // natMine: the nation's Tests played in its window under way
-  let on1 = true;                                        // asked to go on
-  const show = function* (c) { hcHush = false; hcClubMode = was; on1 = (yield c) !== false; hcHush = true; hcClubMode = true; };   // the game's own state back while the result is looked at
+  let on1 = true, back = null;                           // asked to go on; what you told the press, come back with a game of it (src/coach-interview.js)
+  const show = function* (c) { if (c.said) back = c.said; hcHush = false; hcClubMode = was; on1 = (yield c) !== false; hcHush = true; hcClubMode = true; };   // the game's own state back while the result is looked at
   hcHush = true;
   const count = c => { const res = c.res > 0 ? 'w' : c.res < 0 ? 'l' : 'd'; out.tests++; out[res]++; mine[res]++; };
   const week = function* () { for (let c; on1 && (c = clubWeekSweep(1)[0]);) { count(c); job.sheet = null; delete job.away; yield* show(c); } };   // both jobs: a Test week's club game plays itself, and Pick For Me's from here on
@@ -569,6 +569,7 @@ function* clubSkipRun(to, stops) {
     if (b && hcOverall(m) > b.ovr) out.risers.push({ s:hcName(m), pos:m.pos, from:b.ovr, to:hcOverall(m) });
   }
   out.risers.sort((a, b) => (b.to - b.from) - (a.to - a.from) || b.to - a.to).splice(3);
+  if (back && to === 'game') out.stops.push({ id:'said', line:back.line });   // Next Game's result has no card but this summary: said with why it stopped
   out.at = { year:job.year, stage:job.stage };
   out.ms = Math.round(((typeof performance !== 'undefined' ? performance.now() : Date.now()) - t0)*10)/10;
   hcLast = null;
@@ -651,8 +652,10 @@ function cleanClub(c) {
       job.report = { year:Math.max(1, job.year - 1), retired:[], academy:[] };
     }
     clubUwClean(job);                                  // Union Watch and the Call by the rule as it is now (src/club-call.js)
+    hcIvClean(job, c);                                 // the interviews (26 Dec 2026, src/coach-interview.js), before anything reads the club's reputation; a save from before them has none
     clubMarketClean(job, c); clubMidOpen(job);         // what the transfer window has seen done (Club 5; none in a save before it)
     const L = stage === 'tests' || stage === 'done' ? hcLeftClean(c.leftCard, job) : null; if (L) job.leftCard = L;   // a game finished without you, its card not seen yet (src/coach.js)
+    hcIvHold(job);
     return job;
   } catch (e) { return null; }
 }

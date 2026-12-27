@@ -769,6 +769,7 @@
 <div class="modal" id="m-talk" role="dialog" aria-modal="true" aria-label="Team Talk" hidden>
   <div class="tk-card"><div class="cr-dilemma cq-card" id="tk"><p class="eyebrow cq-eyebrow" id="tk-eyebrow" data-fit>Half Time</p><h2 class="cr-q" id="tk-q" role="status" data-fit></h2><div class="cr-opts" id="tk-body"></div><button class="btn cr-headback" id="tk-side" type="button">Say Nothing</button></div></div>
 </div>
+<div class="modal" id="m-interview" role="dialog" aria-modal="true" aria-label="Interview" data-note="after the match" hidden><p class="sr" id="iv-live" role="status"></p><div class="iv-card" id="iv"></div></div>
 <div class="modal" id="m-break" hidden>
   <div class="card" id="br-scorecard">
     <div class="md-pause-row md-reel-row">
@@ -801,7 +802,7 @@
       <div><p class="eyebrow" id="br-period"></p><h3 id="br-heading"></h3></div>
       <button class="btn" type="button" id="br-back" data-back>Back to Score</button>
     </div>
-    <div id="br-board" hidden>
+    <div id="br-board">
       <figure>
         <div id="br-pitch"></div>
         <figcaption id="br-key"></figcaption>
@@ -816,17 +817,6 @@
           <button class="btn" type="button" id="br-again">Replay Move</button>
           <button class="btn" type="button" id="br-next">Next Move</button>
         </div>
-      </div>
-    </div>
-    <div id="br-interview" hidden>
-      <div id="br-topics" role="group" aria-label="Choose a question">
-        <button class="btn" id="br-q0" type="button"></button>
-        <button class="btn" id="br-q1" type="button"></button>
-        <button class="btn" id="br-q2" type="button"></button>
-      </div>
-      <div id="br-exchange" aria-live="polite" aria-atomic="true">
-        <p class="eyebrow">Reporter</p><h4 id="br-question"></h4>
-        <p class="eyebrow" data-note="the one answering in a match interview">Player</p><p id="br-reply"></p>
       </div>
     </div>
   </section>
