@@ -349,7 +349,7 @@ const botRuns = {};
   const asks = new Set([...html.matchAll(/id="([a-z-]+)" data-help=/g)].map(m => m[1])), page = read('src/page-help.js').includes("e.target.closest('[data-help]')"), loose = ids.filter(id => !held.includes(id) && !(page && asks.has(id)) && !['mg-back'].includes(id));   // a ? is opened from the document, whose own hold (tapMark, src/career-life.js) has it already: tools/taps.mjs presses every one
   ok(ids.length >= 14 && !loose.length, `every new button is held as its screen comes up (careerTapEarly; a tab by the page's own hold, which goes by place): ${held.length} of ${ids.length}${loose.length ? '; not: ' + loose.join(' ') : ''} (Manage's Back is the home's, as every screen's Back to Menu)`);
   const backs = [...html.matchAll(/<section class="screen" id="(s-(?:club|manage)[a-z-]*)"[\s\S]*?<\/section>/g)].map(m => [m[1], /data-back/.test(m[0])]);
-  ok(backs.length === 14 && backs.every(b => b[1]), `every screen has a Back that Escape and a controller's B reach: ${backs.map(b => b[0] + (b[1] ? '' : ' (none)')).join(' ')}`);
+  ok(backs.length === 15 && backs.every(b => b[1]), `every screen has a Back that Escape and a controller's B reach: ${backs.map(b => b[0] + (b[1] ? '' : ' (none)')).join(' ')}`);
   const css = read('styles.css');
   ok(/\.lg-ladder,\.lg-side\{max-height/.test(css) && /\.ci-hist[^{]*\{[^}]*max-height/.test(css) && /\.cw-clubs|#cw-clubs|\.cn-clubs/.test(css), 'long lists in boxes of their own, the rest a scroll away: the table, the seasons and the trophies');
   // the iPhone: six free league games in season 1, then the Full Game with the club kept
