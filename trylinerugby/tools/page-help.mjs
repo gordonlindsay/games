@@ -181,7 +181,7 @@ const WORLD = {
 /* The pages that have a ?, by what the owner was shown and the list he gave (26 Dec 2026): [the page, the club or nation it is opened by (WORLD), how it is opened, and what is not so there]. */
 const PAGES = [
   ['Staff & Ground', 'mid', () => C.worksOpen()], ['Match Day', 'mid', () => C.worksOpen('tix')], ['Money', 'mid', () => C.moneyShow()], ['the board\'s page', 'mid', () => C.infoOpen()], ['Skip Ahead', 'mid', () => { C.hubOpen(); H.skipOpen(); }],
-  ['Transfers', 'mid', () => C.marketOpen()], ['Contracts', 'mid', () => C.dealsOpen('all')], ['Sponsors', 'summer', () => C.sponsorsOpen()], ['History', 'mid', () => C.histOpen(true), { hint:false }],
+  ['Transfers', 'mid', () => C.marketOpen()], ['Contracts', 'mid', () => C.dealsOpen('all')], ['Sponsors', 'summer', () => C.sponsorsOpen()], ['Training', 'mid', () => T.train.open('sheet')], ['History', 'mid', () => C.histOpen(true), { hint:false }],
   ['Formation', 'mid', () => { H.sheetOpen(); H.sheetView('players'); H.sheetView('formation'); }], ['Scout', 'mid', () => { H.sheetOpen(); H.sheetView('players'); H.sheetView('scout'); }],
   ['a club\'s close season', 'summer', () => C.hubOpen()], ['a nation\'s Skip Ahead', 'nation', () => { H.hub(); H.skipOpen(); }], ['a nation\'s close season', 'nationClose', () => H.hub()],
   ['Skills Duel', 'none', () => T.sduel.open(null), { hint:false }],
@@ -240,13 +240,15 @@ function look(who) {
 }
 const visit = (who, steps) => { for (const [what, f] of steps) { try { if (f() === null) continue; } catch (x) { faults.push(`${who}, ${what}: threw ${x.message.split('\n')[0]}`); continue; } look(`${who}, ${what}`); } };
 const each = (list, what, f) => list.map(x => [`${what} ${x.id ?? x}`, () => f(x)]);
+/* Training, before a game of a club's or a nation's: each to pick from, for the team, and once it is had. */
+const train = (who, j) => { const R = T.train; if (R.why(j)) return; visit(who, [['Training', () => void R.open('squad')], ...R.list().map(g => ['Training, ' + g.id, () => { R.pick(g.id, true); R.draw(); }]), ['a session had', () => { R.take(j, 'pass', 'team'); R.draw(); }]]); delete j.trn; H.sheetOpen(); };
 /* Every page a club has in the season, and every way each can look. */
 const season = (who, j) => {
   const money = C.hasMoney(j), full = C.band(j) === 'full', xi = () => H.sheet(j).xi, bench = () => H.bench(j)[0].id;
   visit(who, [['the Club page', () => C.hubOpen()], ['the board\'s page', () => C.infoOpen()], ['the table', () => H.tableOpen()], ['History', () => C.histOpen(true)], ['Hall of Fame', () => C.histTab('hall')], ['Skip Ahead', () => { C.hubOpen(); H.skipOpen(); }], ['Manage', () => C.manageOpen('club')]]); C.mode = true;
   visit(who, [['the team', () => { H.sheetOpen(); H.sheetView('players'); }], ['one of the seven', () => H.sheetTap(xi()[2])], ['two of them', () => H.sheetRow(H.bench(j).find(m => m.pos === 3)?.id ?? bench())], ['a leader', () => { H.sheetCancel(); H.sheetCancel(); H.sheetLead('k'); }]]); H.sheetCancel();
   if (!settings.kids && T.profile.get().age !== 'mini') visit(who, [['Formation', () => H.sheetView('formation')], ...(money ? [1, 2, 3, 4, 5].map(n => [`a level ${n} scout`, () => { j.staff.sc = n; H.sheetView('players'); H.sheetView('scout'); }]) : [['Scout', () => H.sheetView('scout')]])]);
-  H.sheetView('players'); visit(who, [['the squad', () => H.squadOpen('view')], ...each(j.pool, 'the panel of', m => H.squadCard(m.id)), ...(money ? [['Release asked there', () => C.dealsAsk()], ['kept', () => C.dealsKeep()]] : [])]); H.squadShut();
+  H.sheetView('players'); train(who, j); visit(who, [['the squad', () => H.squadOpen('view')], ...each(j.pool, 'the panel of', m => H.squadCard(m.id)), ...(money ? [['Release asked there', () => C.dealsAsk()], ['kept', () => C.dealsKeep()]] : [])]); H.squadShut();
   visit(who, each(j.pool.slice(0, 4), 'the page of', m => H.manOpen(m.id, { to:'view' })));
   if (money) works(who, j), market(who, j), deals(who, j), visit(who, [['Money', () => C.moneyShow()]]);
   void full;
@@ -274,7 +276,7 @@ const close = (who, j) => { visit(who, [['the paper', () => (C.hist(j).news ? C.
 const nation = (who, hc) => {
   const first = hc.pool.slice(0, 5), team = hc.stage === 'tests';
   visit(who, [['the nation\'s page', () => H.hub()], ['the squad', () => (hc.stage === 'close' ? null : H.squadOpen(hc.stage === 'squad' ? 'pick' : 'view'))], ...(hc.stage === 'squad' || hc.stage === 'close' ? [] : each(hc.pool, 'the panel of', m => H.squadCard(m.id))), ...each(first, 'the page of', m => H.manOpen(m.id, { to:'view' }))]); H.squadShut();
-  if (team) { visit(who, [['the team', () => { H.sheetOpen(); H.sheetView('players'); }], ['one of the seven', () => H.sheetTap(H.sheet(hc).xi[2])]]); H.sheetCancel(); visit(who, [['Formation', () => H.sheetView('formation')], ['Scout', () => H.sheetView('scout')]]); H.sheetView('players'); }
+  if (team) { visit(who, [['the team', () => { H.sheetOpen(); H.sheetView('players'); }], ['one of the seven', () => H.sheetTap(H.sheet(hc).xi[2])]]); H.sheetCancel(); visit(who, [['Formation', () => H.sheetView('formation')], ['Scout', () => H.sheetView('scout')]]); H.sheetView('players'); train(who, hc); }
   if (team || hc.stage === 'squad') visit(who, [['the table', () => (hc.season || hc.tests || hc.cup ? H.tableOpen() : null)], ['Skip Ahead', () => { H.hub(); H.skipOpen(); }]]);
 };
 /* The states no season comes to by itself, or only by luck: each made by hand, for the words only it has. */

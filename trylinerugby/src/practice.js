@@ -5,6 +5,8 @@
    Career, or leaveLabel; Back or Escape on the card; Pause then Back to Career) restores the settings exactly as leaving does,
    shows the home screen, then calls onDone({ id, stars, success, skill, role? }) once. It reports the best finished run of the visit, so
    Try Again never costs what was won; a visit with no finished run reports quit: true and 0 stars.
+   opts.once (a session in Manage, src/club-train.js): one go, so no Try Again and Continue is the result card's one way on, and opts.onStart is called as the
+   run starts, with the save written then (practiceKeep): before that, leaving is as if it had never been opened.
    A Skills Duel's turn (src/duel.js) is a caller's drill with opts.sduel ({ seed, role, eyebrow }): its draws come from the duel's seed
    (sduelDeal), Pass Around the Circle plays the role drawn, there is no Watch How by itself, no Try Again and no Next Game, the result card's
    one way on is Continue, and leaving before the end is Leave Duel, pressed twice. It writes nothing: no stars to the Locker, no drillSeen.
@@ -137,15 +139,19 @@ function practiceStart(id, opts, noDemo) {                 // noDemo: Watch How 
   if (first.focus) first.focus();
   if (firstTime) demoStart();
 }
-const practiceBackText = () => (practice.sduel && practice.done ? T_('Continue') : practice.opts ? T_(practice.opts.leaveLabel || K_('Back to Career')) : T_('Back to Skill Games'));   // the card's leave button and the pause card's; a duel's finished turn goes on to the next player
+const practiceOnce = () => !!(practice && (practice.sduel || (practice.opts && practice.opts.once)));   // one go: a duel's turn, or a session in Manage
+const practiceBackText = () => (practiceOnce() && practice.done ? T_('Continue') : practice.opts ? T_(practice.opts.leaveLabel || K_('Back to Career')) : T_('Back to Skill Games'));   // the card's leave button and the pause card's; a duel's finished turn goes on to the next player
 function practiceLeaveLabel() {                            // Back to Skill Games on its own row, or beside Next Game; a caller's drill goes Back to Career unless it names its own
   $('pr-eyebrow').textContent = practice.sduel ? practice.sduel.eyebrow : practice.opts ? T_('Training') : T_('Skill Games');   // the place it came from: the home's Skill Games, or a caller's training (the career's Train); a duel's turn, whose turn and which game
   $('pr-select').textContent = practiceBackText(); practiceArmed = 0;
-  $('pr-select').classList.toggle('primary', !!(practice.sduel && practice.done));   // a duel's Continue: the one way on, so the yellow one
+  $('pr-select').classList.toggle('primary', !!(practiceOnce() && practice.done));   // one go's Continue: the one way on, so the yellow one
   $('pr-row').classList.toggle('one', !!$('pr-next').hidden);
 }
+/* The save written while a drill has the settings (save stands down in one): with those it puts back, as demoMark does. */
+function practiceKeep() { saveWith(practice.settings); }
 function practiceGo() {                                    // the ready card's Start: the drill runs
   practice.ready = false; M.paused = false; releaseAll();
+  if (practice.opts && practice.opts.onStart) { practice.opts.onStart(); practiceKeep(); }
   if (!practice.sduel) demoMark();                          // started by hand: no demo on its next open (a duel writes nothing)
   for (const inp of inputs) inp.aPressed = inp.bPressed = inp.cPressed = false;
   $('m-practice').hidden = true; $('controls').hidden = false; $('b-pause').hidden = false;
@@ -160,18 +166,18 @@ function practiceFinish(won, feedback, stars) {
   if (practice.sduel) practice.sduelRes = sduelResult(feedback, stars);   // a Skills Duel's turn: kept for the duel, and nothing for the Locker (src/duel.js)
   else lockerDrill(practice.id, stars);                    // three stars: Star Pupil (src/locker.js), saved when the drill is left
   if (practice.opts) practice.best = practiceBest(practice.best, practiceResult(practice));   // taken now, while the run (its role included) is as shown
-  $('pr-retry').textContent = T_('Try Again'); $('pr-retry').hidden = !!practice.sduel; $('pr-roles').hidden = true;   // one go each in a duel
+  $('pr-retry').textContent = T_('Try Again'); $('pr-retry').hidden = practiceOnce(); $('pr-roles').hidden = true;   // one go each in a duel, and in a session
   $('pr-watch').hidden = true; $('pr-go').classList.add('one');
   $('pr-next').hidden = !!practice.opts;                   // a caller picks the next drill itself
   practiceLeaveLabel();
-  $('pr-result').textContent = won ? T_('Well Played') : practice.sduel ? T_('Good Effort') : T_('Have Another Go');   // one go each in a duel
+  $('pr-result').textContent = won ? T_('Well Played') : practiceOnce() ? T_('Good Effort') : T_('Have Another Go');   // one go each in a duel
   $('pr-stars').innerHTML = drillStarsHtml(stars); $('pr-stars').setAttribute('aria-label', TN_(stars, '{0} Star', '{0} Stars')); $('pr-stars').hidden = false;
   $('pr-feedback').textContent = feedback;
   { const kit = DRILL_KIT[practice.id], tip = kit && kit.tip ? kit.tip() : ''; $('pr-tip').textContent = tip; $('pr-tip').hidden = !tip; }   // a short line on what worked
   $('m-practice').hidden = false; $('practice-cue').hidden = true; $('drill-hud').hidden = true;
   $('controls').hidden = true; $('b-pause').hidden = true;
   releaseAll(); setFocus(null);
-  const go = practice.sduel ? $('pr-select') : $('pr-retry');
+  const go = practiceOnce() ? $('pr-select') : $('pr-retry');
   if (go.focus) go.focus();
 }
 function practiceTick(dt) {
@@ -183,7 +189,7 @@ function practiceTick(dt) {
   if (kit.cue && !practice.demo) { const c = kit.cue(); if (c) drillCue(c[0], c[1]); else drillCue('', ''); }
   if (practice.elapsed >= practice.limit) {
     if (kit.timeUp) kit.timeUp();
-    else practiceFinish(false, T_('Try again: {0}', T_(practice.cue)), 0);
+    else practiceFinish(false, practice.opts && practice.opts.once ? practiceInstructions(practice.id) : T_('Try again: {0}', T_(practice.cue)), 0);
   }
   if (practice && !practice.done) drillHudSync();
 }

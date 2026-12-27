@@ -1,4 +1,4 @@
-// The calls in a match being watched past the penalty's: your own scrum (Left, Keep Hold, Right), a man through (Back Himself or Pass) and Scrum on the
+// The calls in a match being watched past the penalty's: your own scrum (Left, Keep Hold, Right), a man through (Go Alone or Pass) and Scrum on the
 // penalty card (the owner, 26 Dec 2026: "Like the decisions element, would be good if that was more frequent, like pass out of scrum left or right with gains %
 // increased by that sides wingers ability, freshness etc"; HCM_CALLS in src/coach-model.js, src/coach-watch.js, src/coach-calls.js; docs/head-coach/Club mode
 // plan.md, "Penalty calls"). Headless, seeded, on real clubs' and nations' fixtures:
@@ -102,7 +102,7 @@ if (DEEP) {
     const q = (L, p) => L.slice().sort((a, b) => a - b)[Math.floor(p*(L.length - 1))], s = sum(Object.values(S));
     console.log(`\n${l}: asked a match: scrums ${(n.scrum/n.m).toFixed(2)}, a man through ${(n.through/n.m).toFixed(2)}, penalties ${(n.pen/n.m).toFixed(2)}; Every Moment ${mean(n.every).toFixed(1)} (${q(n.every, 0.1)} to ${q(n.every, 0.9)}), Key Moments ${mean(n.key).toFixed(1)} (${q(n.key, 0.1)} to ${q(n.key, 0.9)})   ${secs()}`);
     for (const [k, y] of Object.entries(B).sort()) console.log(`  ${k.padEnd(26)} shown ${pc(y[1]/y[0]).padStart(5)}  came ${pc(y[2]/y[0]).padStart(5)}  of ${y[0]} (give or take ${(200*Math.sqrt(0.25/y[0])).toFixed(1)} at the most)`);
-    console.log(`  the best answer at a scrum: the short side ${pc(S.short/s, 0)}, the open side ${pc(S.open/s, 0)}, Keep Hold ${pc(S.hold/s, 0)} in 100. A man through: the bigger number the better answer ${pc(T2.right/T2.n, 0)}, Pass better ${pc(T2.pass/T2.n, 0)}, Back Himself ${pc(1 - T2.pass/T2.n, 0)}`);
+    console.log(`  the best answer at a scrum: the short side ${pc(S.short/s, 0)}, the open side ${pc(S.open/s, 0)}, Keep Hold ${pc(S.hold/s, 0)} in 100. A man through: the bigger number the better answer ${pc(T2.right/T2.n, 0)}, Pass better ${pc(T2.pass/T2.n, 0)}, Go Alone ${pc(1 - T2.pass/T2.n, 0)}`);
     console.log('  the prices, wins in 100 said and come: ' + Object.entries(P).sort().map(([k, y]) => `${k} ${pc(y[1]/y[0])}, ${pc(y[2]/y[0])} (${(100*0.45/Math.sqrt(y[0])).toFixed(1)})`).join('; '));
   }
   if (part('2')) for (const l of want) {
@@ -152,7 +152,7 @@ const THROUGH = [];
         if (e.k === 'break') far[k2].push(e.x + e.m >= 99 ? 100 - e.x : e.m); if (f.k === 'tackle') took[o.n ? 'wide' : 'hold'].push(f.t - on.t);
       } else {
         const [g, p] = a.opts; if (on.k !== 'break' || on.s !== 0 || on.n !== a.n) no('a man through hangs on his break'); if (p.n === a.n || ![6, 7].includes(p.n) || ![6, 7].every(n => n === a.n || n === p.n || a.n < 6)) no('the pass is to another man out wide');
-        add(a.said ? 'Pass, a try' : 'Back Himself, a try', (a.said ? p.p : g.p)/100, e.k === 'try' && e.s === 0); if (a.said) { passes++; if (!['try', 'error', 'tackle'].includes(e.k) || e.n !== p.n || e.s !== 0) no('the pass goes to the man named'); add('Pass, dropped', p.drop, e.k === 'error'); }
+        add(a.said ? 'Pass, a try' : 'Go Alone, a try', (a.said ? p.p : g.p)/100, e.k === 'try' && e.s === 0); if (a.said) { passes++; if (!['try', 'error', 'tackle'].includes(e.k) || e.n !== p.n || e.s !== 0) no('the pass goes to the man named'); add('Pass, dropped', p.drop, e.k === 'error'); }
         THROUGH.push([p.p - g.p, a.said ? 1 : 0, e.k === 'try' && e.s === 0 ? 5.9 : a.said ? (e.k === 'error' ? -ball(100 - on.x) : ball(e.x)) : ball(on.x)]);
       }
     }
@@ -261,8 +261,8 @@ const THROUGH = [];
 // 8. a man through
 {
   let n = 0, right = 0, pass = 0; for (let i = 0; i < 6000; i++) { const x = at('clubs', i, 77); for (const a of play(x, (e, c, now, q) => (q === 'pen' ? pen(c, now) : null)).asks) if (a.q === 'through') { const [g, p] = throughWorth(a, { x:100 - a.x, d:a.d, t:a.t, g:x.g }); n++; pass += p > g; right += (p > g) === (a.opts[1].p > a.opts[0].p); } }
-  ok(right/n >= 0.8 && pass/n >= 0.3 && pass/n <= 0.7, `a man through, ${n} of them: the bigger number is the better answer ${pc(right/n, 0)} times in 100, Pass ${pc(pass/n, 0)} and Back Himself ${pc(1 - pass/n, 0)}`);
-  const cut = f => { const g = [0, 1].map(w => THROUGH.filter(z => f(z[0]) && z[1] === w).map(z => z[2])), se = Math.sqrt(sum(g.map(l => sum(l.map(v => (v - mean(l))**2))/l.length/l.length))); return [mean(g[1]) - mean(g[0]), se, g[0].length + g[1].length]; }, up = cut(d => d >= 8), dn = cut(d => d <= -8); ok(up[0] > 2*up[1] && dn[0] < -2*dn[1], `and so it came: with Pass 8 or more the bigger, passing was worth ${up[0].toFixed(2)} points more by the end of the play (${up[2]}); with Back Himself, ${(-dn[0]).toFixed(2)} fewer (${dn[2]})`);
+  ok(right/n >= 0.8 && pass/n >= 0.3 && pass/n <= 0.7, `a man through, ${n} of them: the bigger number is the better answer ${pc(right/n, 0)} times in 100, Pass ${pc(pass/n, 0)} and Go Alone ${pc(1 - pass/n, 0)}`);
+  const cut = f => { const g = [0, 1].map(w => THROUGH.filter(z => f(z[0]) && z[1] === w).map(z => z[2])), se = Math.sqrt(sum(g.map(l => sum(l.map(v => (v - mean(l))**2))/l.length/l.length))); return [mean(g[1]) - mean(g[0]), se, g[0].length + g[1].length]; }, up = cut(d => d >= 8), dn = cut(d => d <= -8); ok(up[0] > 2*up[1] && dn[0] < -2*dn[1], `and so it came: with Pass 8 or more the bigger, passing was worth ${up[0].toFixed(2)} points more by the end of the play (${up[2]}); with Go Alone, ${(-dn[0]).toFixed(2)} fewer (${dn[2]})`);
 }
 
 // 9. what they are worth, over the penalties called well: the direction on this many (DEEP=1 has the size, on every line)

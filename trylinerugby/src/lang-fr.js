@@ -1022,6 +1022,7 @@ LANG_WORDS.fr = {
   "Play##start the game":"Jouer",
   "Back to Skill Games":"Retour aux mini-jeux",
   "Training":"Entraînement",
+  "Training##the button on the team page":"Entraîner",
   "Well Played":"Bien joué !",
   "Have Another Go":"On recommence ?",
   "Try again: {0}":"Réessaie : {0}",

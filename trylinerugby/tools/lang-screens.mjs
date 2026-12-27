@@ -1079,6 +1079,14 @@ function pageScenes(T, H) {
       st().coach = true; st().helped = []; CL.hubOpen(); CL.worksOpen(); H.later(900); await window.__turn.real(350); await cap('hint', ['s-club-works', 'ph-hint']); st().coach = false; CL.hubOpen();   // the one hint, a first time there
       P.age = age; CL.job = null;
     },
+    /* Training (26 Dec 2026): each of the six, for a player and for the team, the squad to pick from, nobody with more to gain, and what a session brought */
+    'club-train': async () => {
+      const CL = T.club, HC = T.coach, R = T.train, P = T.profile.get(), age = P.age; P.age = 'adult'; CL.job = null; HC.set(null); const j = CL.start({ union:'ENG', county:'SUR', seed:8, id:CL.offersAt(CL.floorFor({ union:'ENG', county:'SUR' }), 8)[0] }); CL.mode = true; const W0 = CL.Q.n; CL.Q.n = 0; HC.sim(); j.pool.forEach(m => { m.pot = 60; m.sk = m.sk.map(v => Math.max(1, v - 8)); });
+      HC.sheetOpen(); click('hz-train'); for (const g of R.list().map(x => x.id)) { R.pick(g, true); R.draw(); await cap(g, 's-club-train'); } await help('help');
+      R.pick('tackle', true); R.draw(); click(all('#tn-side [data-w]')[1]); await cap('team', 's-club-train'); click(all('#tn-side [data-w]')[0]); j.pool[0].knock = true; j.pool[1].pot = 0; click('tn-change'); await cap('squad', 's-club-train'); click('tn-change'); { const pot = j.pool.map(m => m.pot); j.pool.forEach(m => { m.pot = 0; }); R.draw(); await cap('limit', 's-club-train'); j.pool.forEach((m, i) => { m.pot = pot[i]; }); R.draw(); }
+      click('tn-coach'); await cap('done', 's-club-train'); click('tn-on'); await cap('team-page', 's-coach-sheet'); HC.sim(); R.take(j, 'rest'); R.open('squad'); await cap('rested', 's-club-train'); click('tn-back'); await cap('squad-page', 's-coach-squad'); HC.sim(); R.take(j, 'pass', 'team'); R.open(); await cap('team-done', 's-club-train');
+      CL.Q.n = W0; P.age = age; CL.job = null;
+    },
     /* Sponsors, match-day ideas and fundraising (25 Dec 2026): each place's three offers, a yes, a no and one that walked away, signed; the ideas, one
        picked and one resting; the events, asked, held and to wait for; staff and building in the season; Money with it all */
     'club-sponsors': async () => {
