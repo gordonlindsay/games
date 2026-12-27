@@ -3,7 +3,8 @@
    One slot a seat. Slot 0 is fed by touch, the keyboard and (in one player) every controller; in two player the keyboard is
    split in halves and a controller feeds the seat that claimed it. A button is a bitmask of the sources holding it (1 the
    keyboard, 2 touch, 4 << index a controller), so an idle pad can never let go of a key you are holding. The tools write
-   aDown / aPressed directly, as they always have.
+   aDown / aPressed directly, as they always have. as: what a controller's press was for when it was made (padDoes, src/input-devices.js);
+   nothing from a finger or a key, whose button does what its word says. mv: a runner's move asked for (runAsk, src/running-moves.js).
    ========================================================= */
 const KEYDIR = { KeyW:[0,-1], ArrowUp:[0,-1], PadUp:[0,-1], KeyS:[0,1], ArrowDown:[0,1], PadDown:[0,1], KeyA:[-1,0], ArrowLeft:[-1,0], PadLeft:[-1,0], KeyD:[1,0], ArrowRight:[1,0], PadRight:[1,0] };
 const zone = $('zone'), stick = $('stick'), knob = $('knob');
@@ -11,8 +12,8 @@ const STICK_R = 52;
 function makeInput(seat) {
   const inp = {
     seat, jx:0, jy:0, aDown:false, bDown:false, cDown:false, aPressed:false, bPressed:false, cPressed:false, aCancel:false, bCancel:false, cCancel:false,
-    keys:new Set(), held:new Set(), flick:0, pre:null, pk:null,
-    src:{ a:0, b:0, c:0 }, latch:false, padStick:false,   // which sources hold each button; a pad stick latched until it comes back to centre
+    keys:new Set(), held:new Set(), flick:0, pre:null, mv:null, mvKey:null, lastKey:null,
+    src:{ a:0, b:0, c:0, mv:0 }, as:{ a:null, b:null }, latch:false, padStick:false,   // which sources hold each button; a pad stick latched until it comes back to centre
     // a duel re-centres the stick under the thumb, so a held run doesn't read as a step; a held pad stick is latched the same way
     reanchor() {
       if (!this.pre) this.pre = { x:this.jx, y:this.jy };
@@ -50,16 +51,16 @@ function makeInput(seat) {
       return kx || (!this.latch && Math.abs(this.jx) >= 0.5 ? Math.sign(this.jx) : 0);
     },
   };
-  if (seat === 0) Object.assign(inp, { stickId:null, ox:0, oy:0, px:0, py:0, bx:0, by:0, grabs:0, stickType:'', stickAt:0, stickTid:null, stickNo:null, retook:false });   // the touch stick feeds seat 0 only; who holds it (src/input-touch.js, a finger the page lost)
+  if (seat === 0) Object.assign(inp, { stickId:null, ox:0, oy:0, px:0, py:0, stickType:'', stickAt:0, stickTid:null, stickNo:null, retook:false });   // the touch stick feeds seat 0 only; who holds it (src/input-touch.js, a finger the page lost)
   return inp;
 }
 const inputs = [makeInput(0), makeInput(1)];
 const input = inputs[0];
-function btn(inp, k, bit, down) {                          // one source's edge on one button: Pressed only on a rise from nothing held, Down while any source holds it
+function btn(inp, k, bit, down, as) {                      // one source's edge on one button: Pressed only on a rise from nothing held, Down while any source holds it
   const was = inp.src[k], now = down ? (was | bit) : (was & ~bit);
   if (now === was) return;
   inp.src[k] = now;
-  if (!was) inp[k + 'Pressed'] = true;
+  if (!was) { inp[k + 'Pressed'] = true; inp.as[k] = as || null; }
   inp[k + 'Down'] = now !== 0;
 }
 let lastDev = 'touch';
@@ -124,7 +125,7 @@ const fingerOf = e => ({ pointerId:e.pointerId, pointerType:e.pointerType, clien
 const freed = { by:null, keys:new Set() };                // the buttons the latest press let go of, stale, before it reached its own target
 function grabStick(e) {                                    // a finger takes the stick: the ring under it, the pointer captured by the zone
   input.stickId = e.pointerId; input.stickType = e.pointerType || ''; input.stickAt = touchGen; input.stickTid = tidOf(e); input.stickNo = null; input.retook = false;
-  input.ox = input.px = input.bx = e.clientX; input.oy = input.py = input.by = e.clientY; input.grabs++; input.latPeak = null;
+  input.ox = input.px = e.clientX; input.oy = input.py = e.clientY; input.latPeak = null;
   try { zone.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
   placeStick(e.clientX, e.clientY); stick.classList.add('on');
 }
@@ -149,17 +150,9 @@ function notePeak(samples) {                               // the largest sidewa
   }
   if (Math.abs(best) >= 0.12) input.latPeak = best;
 }
-function notePush(e) {                                     // the furthest the thumb has been from where he holds it (bx, by: src/running-moves.js, runThumb) since the last step, either way: a flick out and back, or out and off the glass, inside one step is still a push (src/running-moves.js)
-  let all = e.getCoalescedEvents ? e.getCoalescedEvents() : null; if (!all || !all.length) all = [e];
-  for (const p of all) {
-    const dx = p.clientX - input.bx, dy = p.clientY - input.by, m = hyp(dx, dy), k = Math.min(1, m/STICK_R);
-    if (k >= 0.12 && (!input.pk || k > hyp(input.pk.x, input.pk.y))) input.pk = { x:dx/m*k, y:dy/m*k, at:{ x:p.clientX, y:p.clientY } };
-  }
-}
 function onStickMove(e) {
   if (e.pointerId !== input.stickId) return;
   if (e.getCoalescedEvents) notePeak(e.getCoalescedEvents());
-  notePush(e);
   input.px = e.clientX; input.py = e.clientY;
   let dx = e.clientX - input.ox, dy = e.clientY - input.oy;
   const m = hyp(dx, dy);
@@ -176,7 +169,7 @@ zone.addEventListener('pointermove', onStickMove);
 zone.addEventListener('pointerrawupdate', onStickMove);   // Chromium delivers this a frame ahead of pointermove. Where it doesn't exist, nothing calls it
 const endStick = e => {
   if (!e || e.pointerId !== input.stickId) return;
-  input.stickId = null; input.stickTid = null; input.jx = input.jy = 0; if (!(input.gest && input.gest.pairs)) input.gest = null; input.latPeak = null; input.retook = false;   // a lifted thumb clears the gesture history, but not the runner's moves', whose two pushes may be two touches (src/running-moves.js)
+  input.stickId = null; input.stickTid = null; input.jx = input.jy = 0; if (!(input.gest && input.gest.pairs)) input.gest = null; input.latPeak = null; input.retook = false;   // a lifted thumb clears the old flick's history, but not the keys' (src/running-moves.js)
   knob.style.transform = ''; stick.classList.remove('on'); restStick();
 };
 zone.addEventListener('pointerup', endStick);
@@ -187,7 +180,7 @@ zone.addEventListener('lostpointercapture', e => {         // the capture gone w
   if (!input.retook) { input.retook = true; try { zone.setPointerCapture(e.pointerId); kept = zone.hasPointerCapture(e.pointerId); } catch (err) { /* the pointer is gone */ } }
   if (!kept) endStick(e);
 });
-const ACTS = [['btnA', 'a'], ['btnB', 'b'], ['btnC', 'c']];
+const ACTS = [['btnA', 'a'], ['btnB', 'b'], ['btnC', 'c'], ['btnM', 'mv']];
 const HIT_SLOP = 12;                                       // a miss in the 17px gap between B and Sprint lands within this of one circle
 function nearestAct(x, y) {                                // the button whose circle, grown by HIT_SLOP, contains the point and whose centre is nearest. Hidden or unlaid-out buttons are not there
   let best = null, bd = Infinity;
@@ -209,12 +202,14 @@ function beginAct(el, key, e) {
   try { if (e && e.pointerId != null) el.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
   el._held = true; el._pointerId = e && e.pointerId != null ? e.pointerId : null; el._type = (e && e.pointerType) || ''; el._at = touchGen; el._no = null; el.classList.add('press');
   el._tid = tidOf(e); el._x = e ? +e.clientX || 0 : 0; el._y = e ? +e.clientY || 0 : 0;   // where it went down: its touch is named by that (the glass's own list, below)
+  if (key === 'mv') { el._spent = false; el._when = performance.now(); }
   setDev('touch'); btn(input, key, 2, true);
   if (e && freed.by === e.pointerId && freed.keys.delete(key)) input[key + 'Cancel'] = false;   // this press let go of the button's stale hold on its way here: a fresh press, never a cancel
   ac();
 }
 function endAct(el, key, cancel, e) {
   if (!el._held || (el._pointerId != null && (!e || e.pointerId !== el._pointerId))) return;
+  if (key === 'mv' && !cancel) moveLift(el, e);
   el._held = false; el._pointerId = null; el._tid = null; el.classList.remove('press'); btn(input, key, 2, false);
   if (cancel && !input[key + 'Down']) input[key + 'Cancel'] = true; // cancel this action only when no other source still holds it
 }
@@ -225,6 +220,39 @@ function bindAct(el, key) {
   el.addEventListener('contextmenu', e => e.preventDefault());
 }
 for (const [id, key] of ACTS) bindAct($(id), key);
+/* ---------- the Move button (27 Dec 2026)
+   The owner: "I've been trying to play on mobile with a double flick for the special moves and it's not working", then, from pictures: a
+   button of its own, flicked with the right thumb while the left one steers. The flick counts as soon as the finger has gone FLICK.px from
+   where it landed, whatever it does next, and is read by where it points on the screen (runAsk, src/running-moves.js). Let go inside
+   FLICK.tap s without one it is a tap, a Dummy; held longer the four names come up round it (moveNames) and letting go does nothing. One
+   finger owns it as it does Kick: a second one on it, a cancel, a pause, a close-up or the ball gone make nothing. */
+const FLICK = { px:20, tap:0.30 };
+function moveFlick(el, x, y) {                             // is the finger far enough from where it landed? Then that is the flick, once a press
+  const dx = x - el._x, dy = y - el._y;
+  if (el._spent || !(hyp(dx, dy) >= FLICK.px)) return false;
+  el._spent = true; runAsk(input, { x:dx, y:dy });
+  return true;
+}
+function moveMove(e) {
+  const el = $('btnM'); if (!el._held || el._spent || e.pointerId !== el._pointerId) return;
+  const all = e.getCoalescedEvents ? e.getCoalescedEvents() : null;
+  for (const p of all && all.length ? all : [e]) if (moveFlick(el, p.clientX, p.clientY)) return;   // out and back inside one frame is still a flick
+}
+function moveLift(el, e) {                                 // its own finger up: a flick so quick that only the lift tells of it, else a tap
+  if (el._spent || (e && Number.isFinite(e.clientX) && moveFlick(el, e.clientX, e.clientY))) return;
+  if (performance.now() - el._when < FLICK.tap*1000) runAsk(input, null);
+}
+$('btnM').addEventListener('pointermove', moveMove);
+$('btnM').addEventListener('pointerrawupdate', moveMove);
+function moveDrop() { const el = $('btnM'); if (el._held) endAct(el, 'mv', true, { pointerId:el._pointerId }); }   // the button is going (updateHud): the finger on it holds nothing, and needs a fresh press
+let moveNamed = '';
+function moveNames() {                                     // a finger resting on it: what each way would do, on this camera (updateHud, once a frame)
+  const el = $('btnM'), on = !el.hidden && el._held && !el._spent && performance.now() - el._when >= FLICK.tap*1000;
+  const names = on ? runNames(0) : null, key = names ? JSON.stringify(names) : '';
+  if (key === moveNamed) return;
+  moveNamed = key; $('mv-names').hidden = !names;
+  if (names) for (const k of ['u', 'l', 'r', 'd']) { const n = $('mv-' + k); n.hidden = !names[k]; n.textContent = names[k]; }
+}
 cv.addEventListener('pointerdown', e => {                 // a tap in the gap falls through to the pitch. If it is within HIT_SLOP of a button, that button takes it
   if (!playing() || $('controls').hidden || demoOn()) return;
   const hit = nearestAct(e.clientX, e.clientY);
@@ -312,7 +340,7 @@ function releaseTouch() {                                  // the phone turned, 
   for (const [id, key] of ACTS) { const el = $(id); el._held = false; el._pointerId = null; el._tid = null; el._no = null; el.classList.remove('press'); }
   for (const inp of inputs) {
     inp.jx = inp.jy = 0; inp.latPeak = null; inp.gest = null;
-    inp.src.a = inp.src.b = inp.src.c = 0;
+    inp.src.a = inp.src.b = inp.src.c = inp.src.mv = 0; inp.mv = inp.mvKey = null; inp.mvDown = inp.mvPressed = false;
     inp.aDown = inp.bDown = inp.cDown = false;
     inp.aPressed = inp.bPressed = inp.cPressed = false;
     inp.aCancel = inp.bCancel = inp.cCancel = false;

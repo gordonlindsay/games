@@ -339,8 +339,9 @@ function throwUserPass(c, shown) {
   if (!shown || !shown.to) { say(K_('No Support'), 'small'); return; }
   passOrBlock(c, shown.to, { long:!!shown.gold });          // the other side's human may get a Block on it
 }
-function startUserPass(c) {                                // a tap (no hold) is today's pass; a finger still down starts the charge. Inside the catch gate the press is kept, not dropped.
+function startUserPass(c, far) {                           // a tap (no hold) is today's pass; a finger still down starts the charge. Inside the catch gate the press is kept, not dropped.
   const S = sideOf(c.team), inp = inputOf(c.team), pref = inp.world().y;
+  if (far) { S.pass = { mode:inp.aDown ? 'hold' : 'tap', to:null, t:0, far:true, side:passLongSide(c, pref) }; if (!inp.aDown && c.hold >= LONG.gate) throwUserPass(c, shownPass(c)); return; }   // a controller's Square: the second man out, and further while it is held (passPlan)
   const called = dayQuickTarget(c,pref), to = called || (passLenOn() ? passPlan(c, pref, 0).to : pickReceiver(c, pref));   // PASS_LEN: a tap is the nearest man on the stick's side
   if (!inp.aDown) {
     S.pass = { mode:'tap', to, t:0 };
@@ -447,7 +448,7 @@ function dummyPass(c, r, e = 1) {                          // c shows a pass to 
 }
 const dirKeyHeld = (inp, d) => { for (const code of inp.keys) { const k = KEYDIR[code]; if (k && (d == null || keyFwd(inp, k)*d < 0)) return true; } return false; };   // any direction key, or (with d) one pointing back toward his own line
 function gestureStep(t, dt) {                              // one human side's open-play gestures, read once a step from its slot's history
-  if (runMoves()) return runGesture(t);                    // two quick pushes, at every level (src/running-moves.js)
+  if (runMoves()) return runGesture(t);                    // the runner's moves, at every level (src/running-moves.js)
   const inp = inputOf(t), c = ctrlOf(t), b = M.ball, S = sideOf(t), KS = MOVES.step, KD = MOVES.dummy;
   const peak = inp.latPeak; inp.latPeak = null;            // consumed this step, carrying or not, so a flick from a cut can't finish on the next carry
   const G = inp.gest || (inp.gest = { who:null, n:-9, L:[], gap:[], armed:true, run:0, lastRun:0, dropT:-9, pull:null, keyed:false, kb:false, v:null, t:0, tagAt:0, tagged:null });   // the Dummy's cooldown is not kept here: it is the carrier's (c.dumAt, on the match clock), so a lifted thumb, a pause or a duel's restore can't reset it
@@ -495,8 +496,8 @@ function handleUser(dt) {
   const b = M.ball, I = [null, null];
   for (const t of [0, 1]) {
     const inp = inputOf(t); if (!inp) continue;
-    I[t] = { a:inp.aPressed, b:inp.bPressed, c:inp.cPressed };
-    inp.aPressed = inp.bPressed = inp.cPressed = false;
+    I[t] = { a:inp.aPressed, b:inp.bPressed, c:inp.cPressed, aAs:inp.as.a, bAs:inp.as.b };
+    inp.aPressed = inp.bPressed = inp.cPressed = false; inp.as.a = inp.as.b = null;
   }
   const poss = b.state === 'held' ? b.carrier.team : (b.state === 'air' && b.f.kind === 'pass') ? b.f.team : M.poss;
   for (const t of [poss, 1 - poss]) if (I[t]) userStep(t, I[t], dt);
@@ -504,20 +505,21 @@ function handleUser(dt) {
   for (const t of [0, 1]) if (inputOf(t)) gestureStep(t, dt);
   if (M.kids) for (const t of [0, 1]) kidsSwitch(t);      // Kids: the ring finds your best defender
 }
-function userStep(t, i, dt) {
+function userStep(t, i, dt) {                              // aAs, bAs: what a controller's press was made for. If the ball has changed hands since, it does nothing: a Pass is never a Tackle, nor a change of player a kick
   const b = M.ball, c = ctrlOf(t), S = sideOf(t), inp = inputOf(t);
   if (M.phase === 'set' && M.set && M.set.kind === 'ruck') { S.pass = null; if (S.charging) { S.charging = false; S.charge = 0; } return; }   // Pass, Kick and Tackle stay dead until the ball is out
   if (i.a) {
     if (inp.aCancel) S.pass = null;
     else if (M.phase === 'play' && c) {
-      if (b.state === 'held' && b.carrier === c) { if (c.bind) { S.pass = null; offload(c.bind, true); } else startUserPass(c); }   // held in a tackle, Pass is the offload, on the press
-      else if (!ourBall(t)) { S.pass = null; userTackle(t); }
-      else if (proPinned(t)) proCall();                     // Pro Mode: a teammate has it, so Pass is Call for Ball (career-pro.js)
+      if (b.state === 'held' && b.carrier === c) { if (i.aAs === 'tackle') { /* the ball came to him as it was pressed */ } else if (c.bind) { S.pass = null; offload(c.bind, true); } else startUserPass(c, i.aAs === 'long'); }   // held in a tackle, Pass is the offload, on the press
+      else if (!ourBall(t)) { S.pass = null; if (!i.aAs || i.aAs === 'tackle') userTackle(t); }
+      else if (proPinned(t) && i.aAs !== 'tackle') proCall();                     // Pro Mode: a teammate has it, so Pass is Call for Ball (career-pro.js)
     }
   }
   tickUserPass(t, dt);
   if (i.b && !inp.bCancel) {
-    if (M.phase === 'play' && b.state === 'held' && b.carrier === c && !c.bind) { S.charging = true; S.charge = 0; S.holdN = 0; M.dropArmed[t] = dropPress(c); }   // what the label promised at the press
+    if (i.bAs && (i.bAs === 'kick') !== ourBall(t)) { /* pressed for the side of the ball it was on */ }
+    else if (M.phase === 'play' && b.state === 'held' && b.carrier === c && !c.bind) { S.charging = true; S.charge = 0; S.holdN = 0; M.dropArmed[t] = dropPress(c); }   // what the label promised at the press
     else if (M.phase === 'play' && b.state === 'held' && b.carrier === c && c.bind) maulPress(t);   // held in a tackle: the Maul, when a man is near (src/maul.js)
     else if (M.phase === 'play' && !ourBall(t)) switchPlayer(t);
   }

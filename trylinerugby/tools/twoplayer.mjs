@@ -117,13 +117,16 @@ begin('controllers');
 {
   fresh(); D.setTwo(false); clearSlots(); clearEdges();
   for (const k of [...D.pads().keys()]) D.padGone(k);
+  const carry = t => { const m = M(), c = m.players.find(p => p.team === t); m.phase = 'play'; m.set = m.cut = null; Object.assign(m.ball, { state:'held', carrier:c, f:null }); if (t === 0) T.sides.setCtrl(0, c); };   // the buttons are by context since 27 Dec 2026 (padDoes): somebody has the ball
+  carry(0);
   const gp = gamepad(0); padStub([gp]); connect(gp);
   ok(D.padsOn(), 'the first gamepadconnected switches polling on');
   bset(gp, 0, 1); poll();
   ok(inputs[0].aPressed && inputs[0].aDown && inputs[0].src.a === 4, 'the first press of a new pad counts');
   clearEdges(); poll(5); ok(!inputs[0].aPressed && inputs[0].aDown, 'a hold never presses again');
   bset(gp, 0, 0); poll(); ok(!inputs[0].aDown && inputs[0].src.a === 0, 'a release clears Down');
-  bset(gp, 1, 1); poll(); ok(inputs[0].bPressed && inputs[0].bDown, 'the right button is B'); bset(gp, 1, 0); poll(); clearEdges();
+  bset(gp, 3, 1); poll(); ok(inputs[0].bPressed && inputs[0].bDown, 'the top button is Kick, B, with the ball'); bset(gp, 3, 0); poll(); clearEdges();
+  carry(1); bset(gp, 0, 1); poll(); ok(inputs[0].bPressed && !inputs[0].aPressed, 'the bottom one Switch, B, without it'); bset(gp, 0, 0); poll(); clearEdges(); bset(gp, 1, 1); poll(); ok(inputs[0].aPressed && !inputs[0].bPressed, 'and the right one Tackle, A'); bset(gp, 1, 0); poll(); clearEdges();
   // dead zone
   gp.axes[0] = 0.19; poll(); ok(inputs[0].jx === 0 && !inputs[0].padStick, 'a stick at 0.19 reads 0');
   gp.axes[0] = 0.6; poll(); ok(near(inputs[0].jx, 0.5, 1e-9) && inputs[0].padStick, `0.6 reads 0.5 (${inputs[0].jx})`);
@@ -137,7 +140,8 @@ begin('controllers');
   bset(gp, 6, 0.36); gp.buttons[6].pressed = false; poll(); ok(inputs[0].cDown && inputs[0].cPressed, 'at 0.36 it is down (Sprint)');
   clearEdges(); bset(gp, 6, 0.30); gp.buttons[6].pressed = false; poll(); ok(inputs[0].cDown, 'back at 0.30 it is still down');
   bset(gp, 6, 0.24); gp.buttons[6].pressed = false; poll(); ok(!inputs[0].cDown, 'at 0.24 it is up');
-  bset(gp, 4, 1); poll(); ok(inputs[0].cDown, 'a shoulder button is Sprint too'); bset(gp, 4, 0); poll(); clearEdges();
+  for (const i of [5, 7]) { bset(gp, i, 1); poll(); ok(inputs[0].cDown, `button ${i} is Sprint too`); bset(gp, i, 0); poll(); clearEdges(); }
+  bset(gp, 4, 1); poll(); ok(!inputs[0].cDown && inputs[0].bPressed, 'the left shoulder is not: it changes player'); bset(gp, 4, 0); poll(); clearEdges(); carry(0);
   // an idle pad over 60 polls leaves held keys held
   down('KeyJ'); down('KeyK'); clearEdges(); poll(60);
   ok(inputs[0].aDown && inputs[0].bDown && !inputs[0].aPressed, 'an idle pad over 60 polls leaves a keyboard-held A (a goal-kick hold) and B (a charged kick) held');
@@ -165,7 +169,7 @@ begin('controllers');
   bset(gp, 1, 1); poll(); ok(!M().paused, 'the right button resumes from the pause card'); bset(gp, 1, 0); poll(); clearEdges();
   // a pad with no standard mapping: axes 0/1 and buttons 0/1 only
   D.padGone(0); if (M().paused) D.resume();                // the used pad's unplugging paused the match
-  const raw = gamepad(1, ''); padStub([raw]); connect(raw); clearEdges();
+  const raw = gamepad(1, ''); padStub([raw]); connect(raw); clearEdges(); carry(0);
   bset(raw, 0, 1); poll(); ok(inputs[0].aPressed && inputs[0].src.a === 8, 'a mapping-less pad still presses A'); bset(raw, 0, 0); poll(); clearEdges();
   bset(raw, 9, 1); poll(); ok(!M().paused, 'its button 9 is not Start'); bset(raw, 9, 0); poll();
   bset(raw, 4, 1); poll(); ok(!inputs[0].cDown, 'and its button 4 is not Sprint'); bset(raw, 4, 0); poll();
@@ -196,7 +200,7 @@ begin('controllers');
   // disconnect in two player: the seat returns to the keyboard, schemes recomputed, and the match pauses
   D.setTwo(true); menu(); padStub([gp]); connect(gp); bset(gp, 0, 1); poll(); bset(gp, 0, 0); poll();
   ok(seatOf(0).dev === 'pad' && D.seatScheme(1) === 'solo', 'seat 0 claimed by the pad');
-  D.setMode('match'); clearEdges();
+  D.setMode('match'); clearEdges(); carry(0);
   bset(gp, 0, 1); poll(); ok(inputs[0].aDown, 'the pad drives seat 0');
   D.padGone(0);
   ok(M().paused && seatOf(0).dev === 'kb' && D.seatScheme(0) === 'left' && D.seatScheme(1) === 'right' && !inputs[0].aDown, 'unplugging it pauses, returns the seat to the keyboard and recomputes both halves');
@@ -603,7 +607,7 @@ begin('join');
   ok(/<p class="eyebrow p1"><i class="stag s0">1<\/i>Player 1<button class="hc-tick" id="jt0"[^>]*>(?:(?!<\/p>).)*<\/button><\/p>/.test(src) && /<p class="eyebrow p2"><i class="stag s1">2<\/i>Player 2<button class="hc-tick" id="jt1"[^>]*>(?:(?!<\/p>).)*<\/button><\/p>/.test(src), 'each card is badged with its seat tag, with its Hints tick at the right of the row');
   const gp = gamepad(0); padStub([gp]); connect(gp); bset(gp, 0, 1); poll(); bset(gp, 0, 0); poll();
   ok(seatOf(0).dev === 'pad' && $('j-dev0').textContent === 'Controller' && !$('j-kb0').hidden && $('j-dev1').textContent === 'Keyboard' && $('j-kb1').hidden && D.seatScheme(1) === 'solo', 'a pad press claims seat 0 and the screen follows: Controller, Use Keyboard, the lone keyboard seat on the solo map');
-  ok(!/data-code/.test(leg(0)) && /data-pad="stick"/.test(leg(0)) && /data-pad="big"/.test(leg(0)) && /data-pad="small"/.test(leg(0)) && /data-pad="sh"/.test(leg(0)) && lbls(leg(0)) === 'Run Pass Kick Sprint', 'the pad seat\'s legend is the stick, the diamond with its bottom and right dots, and the shoulder');
+  ok(!/data-code/.test(leg(0)) && /data-pad="stick"/.test(leg(0)) && /data-pad="big"/.test(leg(0)) && /data-pad="small"/.test(leg(0)) && /data-pad="sh"/.test(leg(0)) && lbls(leg(0)) === 'Run Pass Kick Sprint Tackle Move' && /data-pad="right"/.test(leg(0)) && /data-pad="rs"/.test(leg(0)), 'the pad seat\'s legend is the stick, the diamond with its bottom, top and right dots, the shoulders and the right stick');
   ok(caps(leg(1)) === 'KeyW KeyA KeyS KeyD KeyJ KeyK KeyL', 'and the lone keyboard seat\'s legend is the solo map: W A S D, J K L');
   D.twoSel().levels[0] = 0; D.twoSel().levels[1] = 2; D.swapPlayers();
   ok(seatOf(1).dev === 'pad' && $('j-dev1').textContent === 'Controller' && !$('j-kb1').hidden && $('j-dev0').textContent === 'Keyboard' && $('j-kb0').hidden, 'Swap Players moves the pad to Player 2');
@@ -768,7 +772,7 @@ begin('marks');
   inputs[0].bDown = false; { let n = 0; while (M().phase === 'cut' && n++ < 600) { bot(0); T.update(STEP); } }
   // with a pad in seat 1 the cues name the button by position; the solo keyboard seat its own keys
   pair(); D.setTwo(true); menu(); D.resetSeats(); const gq = gamepad(3); padStub([gq]); connect(gq); bset(gq, 0, 1); poll(); bset(gq, 0, 0); poll(); D.swapPlayers(); D.setMode('match');
-  ok(seatOf(1).dev === 'pad' && D.seatScheme(0) === 'solo' && D.seatKey(1, 'a') === 'Bottom Button' && D.seatKey(1, 'b') === 'Right Button' && D.seatKey(1, 'c') === 'Shoulder' && D.seatKey(1, 'x') === 'Stick' && D.seatKey(0, 'a') === 'J' && D.seatKey(0, 'b') === 'K' && D.seatKey(0, 'x') === 'A D', 'a pad seat\'s keys are Bottom Button, Right Button, Shoulder and Stick; the solo seat\'s J K and A D');
+  ok(seatOf(1).dev === 'pad' && D.seatScheme(0) === 'solo' && D.seatKey(1, 'a') === 'Bottom Button' && D.seatKey(1, 'b') === 'Top Button' && D.seatKey(1, 'a', 'Tackle') === 'Right Button' && D.seatKey(1, 'b', 'Switch') === 'Bottom Button' && D.seatKey(1, 'c') === 'Trigger' && D.seatKey(1, 'x') === 'Stick' && D.seatKey(0, 'a') === 'J' && D.seatKey(0, 'b') === 'K' && D.seatKey(0, 'x') === 'A D', 'a pad seat\'s keys are Bottom Button, Top Button (Tackle the Right, Switch the Bottom), Trigger and Stick; the solo seat\'s J K and A D');
   D.padGone(3); padStub([]); if (M().paused) D.resume(); D.setTwo(false);
   D.setMode('menu');
 }

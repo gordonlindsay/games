@@ -90,7 +90,7 @@ function dayStopReplay(over = false) {                     // over: it came to i
   document.body?.classList?.remove('md-watching');
   $('md-replay-close').hidden = true;
   if (shot.live) {                                         // back to the try, and on to its conversion
-    for (const inp of inputs) { inp.aPressed = inp.bPressed = inp.cPressed = false; inp.flick = 0; inp.pk = inp.gest = null; }   // the press that skipped it is no pass
+    for (const inp of inputs) { inp.aPressed = inp.bPressed = inp.cPressed = false; inp.flick = 0; inp.mv = inp.gest = null; }   // the press that skipped it is no pass
     if (M?.set?.kind === 'try') M.set.t = Math.min(M.set.t,DAY_SHOW.after);
     return;
   }
