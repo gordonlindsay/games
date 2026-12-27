@@ -162,7 +162,7 @@ const seasonNet = (job, i, place, bill) => {
   ok(C.releaseWhy(j, j.pool[0]) === 'squad' && !C.release(j.pool[0].id), `never under ${M.min} players`);
   // the close season: a year off, the ask, the assistant's choices, Renew and Let Go
   const k = fresh({ seed:43, id:midClub(43) }), ends = k.pool.filter(x => x.c === 1).map(x => x.id);
-  for (const x of k.pool) if (ends.includes(x.id) && x.age >= 31) x.age = 30;
+  for (const x of k.pool) if (ends.includes(x.id) && x.age >= M.old) x.age = M.old - 1;
   season(k); const games = C.yourGames(k).length, reg = k.pool.filter(x => ends.includes(x.id)).map(x => ({ id:x.id, half:x.st*2 > games }));
   C.advance();
   const end = C.ending(k);
@@ -170,12 +170,12 @@ const seasonNet = (job, i, place, bill) => {
   const asks = end.map(x => { const r = reg.find(q => q.id === x.id); return x.ask === Math.round(C.wageOf(k, x)*(r && r.half ? 1 + M.rise : 1)/50)*50; });
   ok(asks.every(Boolean) && reg.some(r => r.half), 'each asks what the quality now earns, a tenth more for one who started more than half the games');
   const cap = C.wageCap(k);
-  ok(C.bill(k, true) <= cap && end.every(x => x.rn >= 0 && x.rn <= (x.age >= 31 ? 1 : 2)), `the assistant's choices ready, within the wage limit (${C.bill(k, true)} of ${cap})`);
+  ok(C.bill(k, true) <= cap && end.every(x => x.rn >= 0 && x.rn <= (x.age >= M.old ? 1 : 2)), `the assistant's choices ready, within the wage limit (${C.bill(k, true)} of ${cap})`);
   const x = end[0]; C.renewSet(k, x.id, 0); ok(x.rn === 0, 'Let Go');
   const saved = cap; k.last = { ...k.last, gate:1, ads:0, prize:0 }; const capLow = C.wageCap(k);
   ok(capLow < C.bill(k, true) + x.ask && !C.renewSet(k, x.id, 1) && x.rn === 0, `the wage limit refuses a renewal past it (${capLow})`);
-  k.last.gate = Math.round(saved/M.cap); ok(C.renewSet(k, x.id, 3) || x.age >= 31, 'within it, Renew 3 Years');
-  const old = end.find(q => q.age >= 31) || x; if (old.age >= 31) ok(!C.renewSet(k, old.id, 2) || old.rn === 1, 'from 31, one year at most');
+  k.last.gate = Math.round(saved/M.cap); ok(C.renewSet(k, x.id, 3) || x.age >= M.old, 'within it, Renew 3 Years');
+  const old = end.find(q => q !== x) || x, was = old.age; old.age = 32; ok(M.old === 32 && !(C.renewSet(k, old.id, 2) && old.rn !== 1), 'from 32, one year at most'); old.age = was;
   const going = end.filter(q => q.rn === 0).map(q => q.id), staying = end.filter(q => q.rn > 0).map(q => ({ id:q.id, rn:q.rn, ask:q.ask }));
   C.newSeason();
   ok(going.every(id => !k.pool.some(q => q.id === id)) && staying.every(s => { const q = k.pool.find(p => p.id === s.id); return q && q.c === s.rn && q.w === s.ask; }), `Start Season: ${staying.length} renewed at what they asked, ${going.length} gone for nothing`);
@@ -271,7 +271,7 @@ const seasonNet = (job, i, place, bill) => {
       const j = fresh({ seed:900 + seed, id:midClub(900 + seed) }); let sacked = false, reds = 0;
       for (let s = 0; s < S && !sacked; s++) {
         C.skip('season', OFF); if (j.stage !== 'done') C.skip('season', OFF); if (j.stage !== 'done') break;   // a warning or the Call at the close season stops it on the way
-        const o = C.outcome(j); r.seasons++; if (o.red) { r.red++; reds++; }
+        const o = C.outcome(j); r.seasons++; if (o.red) { r.red++; if (o.place - o.target.place < (o.target.id === 'up' ? C.J.missUp : C.J.miss)) reds++; }   // reds: the warning was for the money alone, not a place that was a strike by itself
         C.advance(); if (j.offered) C.callNotYet(); if (j.stage === 'sacked') { sacked = true; if (reds) r.forRed++; }
       }
       if (!sacked) r.kept++;
@@ -283,7 +283,7 @@ const seasonNet = (job, i, place, bill) => {
   // the plan's 80% was read off 20 seeds (16, then 15 as Club 3's Test weeks moved the draws). Over 200 it is 78%, and 78% in the build with no
   // money at all (23 Dec 2026): the sacks are the board's for places, Club 2's. So what is held here is money's own part: nobody sacked over
   // the red, and as many keep the job with the wage limit and the money target as with neither (Juniors), give or take what A seeds can tell
-  ok(!full.forRed && full.kept >= free.kept - 0.1*A, `money costs nobody the job: unsacked over ${S} seasons in ${full.kept} of ${A} seeds, ${free.kept} with Juniors' money and no money target, ${full.forRed} sacked with a season in the red (the plan's figure: 80%)`);
+  ok(!full.forRed && full.kept >= free.kept - 0.1*A, `money costs nobody the job: unsacked over ${S} seasons in ${full.kept} of ${A} seeds, ${free.kept} with Juniors' money and no money target, ${full.forRed} sacked over the red (the plan's figure: 80%)`);
   let sackedBy5 = 0, spendRed = 0, spent = 0, spendSeasons = 0;
   for (let seed = 1; seed <= N; seed++) {
     const j = fresh({ seed:700 + seed, id:midClub(700 + seed) }); let sacked = false;
@@ -357,7 +357,7 @@ const seasonNet = (job, i, place, bill) => {
   const m = C.ending(j)[0], bill = C.bill(j, true);
   ok([1, 2, 3].every(y => C.renewSet(j, m.id, y) === false) && m.rn === 0 && C.bill(j, true) === bill, 'a Renew the wage limit refuses changes nothing');
   j.last.gate = 1e6; ok(C.renewSet(j, m.id, 1) === true && m.rn === 1, 'within the limit the same renews');
-  j.last.gate = 1; ok(C.renewSet(j, m.id, 2) && m.rn === (m.age >= 31 ? 1 : 2) && C.renewSet(j, m.id, 0) && m.rn === 0, 'one already renewed is in the bill: its years still change, and it can still be let go');
+  j.last.gate = 1; ok(C.renewSet(j, m.id, 2) && m.rn === (m.age >= M.old ? 1 : 2) && C.renewSet(j, m.id, 0) && m.rn === 0, 'one already renewed is in the bill: its years still change, and it can still be let go');
 }
 
 /* ---------- both jobs (Club 3) ---------- */

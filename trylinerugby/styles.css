@@ -4759,7 +4759,7 @@ marker.tc-run path{fill:var(--chalk)}
 /* ===== An interview after a match (the owner, 26 Dec 2026; src/ui-coach-interview.js) =====
    Layout A, the big picture: who is asking down the left, their name on a dark foot; on the right the question with No Comment beside it, then three answers, what you say on the
    left of each and what it does on the right; after one, the headline it made in their place, and Continue. On a card over the result, as a team talk is, and clear of an iPhone's
-   margins. Nothing scrolls: the words go a step smaller first (--iv-k, ivFit). Layout B would take the place of this block, and of ivInside. */
+   margins. Nothing scrolls: the words go a step smaller first (--iv-k, ivFit). */
 #m-interview{z-index:21;grid-template:minmax(0,1fr)/minmax(0,1fr);padding:calc(var(--sat) + 8px) calc(var(--sar) + 8px) calc(var(--sab) + 8px) calc(var(--sal) + 8px)}
 .iv-card{--iv-k:1;--iv-q:30px;--iv-say:16px;--iv-head:46px;--iv-line:17px;display:grid;grid-template:minmax(0,1fr)/clamp(172px,29.4vw,248px) minmax(0,1fr);width:min(860px,100%);height:min(430px,100%);overflow:hidden;border:1.5px solid var(--rule-hi);border-radius:10px;background:var(--panel);box-shadow:0 18px 50px rgba(0,0,0,.5)}
 .iv-face{position:relative;min-width:0;min-height:0;overflow:hidden;background:linear-gradient(var(--panel-hi),var(--night))}   /* a photo that never comes leaves this */

@@ -44,7 +44,7 @@ const HC_IV = {
   quiet:[0.95, 0.8],                                   // a poor crowd: of the level's usual, and of what the ground holds
   call:30,                                             // Union Watch from which the national job is talked about
   out:2,                                               // games left out running
-  kid:21, old:31, young:22,                            // a youngster at a club, an old hand, and a youngster with a nation
+  kid:21, old:32, young:22,                            // a youngster at a club, an old hand (the first age a player can retire after: HC.retire), and a youngster with a nation
   faces:{ tv:['tv1', 'tv2'], paper:['paper1', 'paper2'], blog:['blog1', 'blog2'], pod:['pod1', 'pod2'] },   // the photos, assets/media
 };
 /* Who asks (nat: with a nation), what stands over the headline after an answer, and a line about each of the eight. */

@@ -500,10 +500,11 @@ const away = { weeks:0, wrong:[], back:0, up:0, notes:0 };
 {
   const F = JSON.parse(fs.readFileSync(new URL('./fixtures/club3-main-saves.json', import.meta.url), 'utf8'));
   const load = s => { C.job = null; H.set(null); X.restore({ ...copy(s) }); };
-  const clubSame = (now, was, but = []) => { const a = copy(now), b = copy(was); for (const m of a.pool) { delete m.c; delete m.w; delete m.jn; delete m.g; } delete a.hist; delete a.talk.run; delete a.skip.stops.deal; delete a.skip.stops.market;   // Club 5's switch, and Club 4's money and contracts, and Club 6's staff and ground (below), new to such a save: tools/club-money.mjs section 9, tools/club-works.mjs; the club's history: tools/club-history.mjs
+  const older = m => { m.pk += 2; m.rt = m.rt && m.age >= H.HC.pk[0]; };   // retirement two years later (the owner, 26 Dec 2026): a nation's player from such a save goes at his own age and two, and one warned too young for it is not
+  const clubSame = (now, was, but = []) => { const a = copy(now), b = copy(was); if (a.pool.some(m => m.pk < H.HC.pk[0] || m.pk > H.HC.pk[1])) return false; for (const m of [...a.pool, ...b.pool]) delete m.pk; for (const m of a.pool) { delete m.c; delete m.w; delete m.jn; delete m.g; } delete a.hist; delete a.talk.run; delete a.skip.stops.deal; delete a.skip.stops.market;   // Club 5's switch, and Club 4's money and contracts, and Club 6's staff and ground (below), new to such a save: tools/club-money.mjs section 9, tools/club-works.mjs; the club's history: tools/club-history.mjs
     if (canon(a.scn) !== canon([Object.keys(a.mine).length, 0, 0, 0, 0])) return false;   // the scout's games: a save from before the halfway window has none, so it is filled as the scout there (level 1) all season (clubWorksOwn), and is left out below
     for (const k of ['uw', 'offered', 'funds', 'ledger', 'last', 'band', 'part', 'staff', 'ground', 'five', 'scn', ...but]) { delete a[k]; delete b[k]; } return canon(a) === canon(b); };
-  const natSame = (now, was) => { const a = copy(now), b = copy(was); delete a.layer; delete b.layer; delete a.world; delete a.talk.run;   // the slider on Watch till it is moved (26 Dec 2026, tools/coach.mjs); results running (the owner, 25 Dec 2026): nothing until the next match
+  const natSame = (now, was) => { const a = copy(now), b = copy(was); for (const m of [...b.pool, ...(b.youth || [])]) older(m); delete a.layer; delete b.layer; delete a.world; delete a.talk.run;   // the slider on Watch till it is moved (26 Dec 2026, tools/coach.mjs); results running (the owner, 25 Dec 2026): nothing until the next match
     if (a.report) delete a.report.world; for (const x of [a, b]) for (const m of x.pool) m.fit = 0; return canon(a) === canon(b); };   // moving rivals (Stage 6b) and fitness by starts in a row (the match-day sheet) came after main's save, and are those stages' own to check
   load(F.club); ok(C.job && !H.get() && clubSame(C.job, F.club.club) && C.job.uw === 0 && !C.job.offered && !C.linked(), 'a club alone loads as it was, its Union Watch at 0');
   load(F.nation); ok(!C.job && H.get() && natSame(H.get(), F.nation.coach) && !C.linked() && H.get().report.up.length === 2, 'a nation alone loads as it was, its two promotions still picked');
@@ -655,13 +656,13 @@ const say = x => T.lang.T(x.line.k, ...(x.line.v || []));
 
   // the captain retiring
   j = both(173, own); h = H.get(); until(() => h.stage === 'tests');
-  let cap = H.man(h, H.sheet(h).c); const who = H.name(cap); cap.age = 35; h.pref.c = cap.id;
+  let cap = H.man(h, H.sheet(h).c); const who = H.name(cap); cap.age = H.HC.last; h.pref.c = cap.id;
   o = C.skip(3, only('captain'));
   ok(o.stops.length === 1 && o.stop.id === 'captain' && say(o.stop) === `Your captain, ${who}, has retired` && !H.man(h, cap.id) && h.stage === 'close' && j.stage === 'close' && C.next().job === 'club' && j.year === C.seasonOf(h) + 1, `the captain retiring stops it at the close season of both (${o.stop && say(o.stop)})`);
   C.mode = true; C.hubOpen(); ok(only1('s-coach-close') && C.newSeason() && h.year === 2 && C.seasonOf(h) === j.year, 'one close season next, and Start Season starts both');
-  j = both(173, own); h = H.get(); until(() => h.stage === 'tests'); cap = H.man(h, H.sheet(h).c); cap.age = 35; h.pref.c = cap.id;
+  j = both(173, own); h = H.get(); until(() => h.stage === 'tests'); cap = H.man(h, H.sheet(h).c); cap.age = H.HC.last; h.pref.c = cap.id;
   o = C.skip(1, OFF); ok(o && !o.stop && !H.man(h, cap.id), 'switched off: he retires and it goes on');
-  const clubCap = j.pool.slice().sort((a, b) => b.age - a.age)[0]; clubCap.age = 35; j.pref.c = clubCap.id; h.pref.c = h.pool.slice().sort((a, b) => a.age - b.age)[0].id;
+  const clubCap = j.pool.slice().sort((a, b) => b.age - a.age)[0]; clubCap.age = H.HC.last; j.pref.c = clubCap.id; h.pref.c = h.pool.slice().sort((a, b) => a.age - b.age)[0].id;
   o = C.skip(1, only('captain')); ok(o && !o.stop && !H.man(j, clubCap.id), 'the club\'s captain retiring is not it');
 
   // the target missed twice running, and only then: weak nations, a skip of five seasons, and the same a game at a time
@@ -694,7 +695,7 @@ const say = x => T.lang.T(x.line.k, ...(x.line.v || []));
     ok(heard.length === 6 && heard.every(([, n, words]) => words === want(n)), `a target missed 2, 3 or 4 windows running is counted as it is, with both jobs (${canon(heard)})`); }
 
   // two at once, each told
-  j = both(175, own); h = H.get(); until(() => h.stage === 'tests' && h.win === 'summer'); cap = H.man(h, H.sheet(h).c); cap.age = 35; h.pref.c = cap.id;
+  j = both(175, own); h = H.get(); until(() => h.stage === 'tests' && h.win === 'summer'); cap = H.man(h, H.sheet(h).c); cap.age = H.HC.last; h.pref.c = cap.id;
   h.history = [{ year:1, kind:'champ', place:6, w:0, d:0, l:5, won:false, met:false }]; h.target = { id:'summer', n:3 };
   for (const t of h.tests.teams.slice(1)) for (const k of H.KEYS) t[k] = 5;
   o = C.skip('season', { ...OFF, target:true, captain:true });

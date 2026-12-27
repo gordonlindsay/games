@@ -4,8 +4,8 @@
    every word but the frame's: src/coach-interview.js, which this asks (hcIvNow) and tells (hcIvPick, hcIvPass).
    Two steps on one card, as a team talk has (src/ui-coach-talk.js): the question, with three answers, what each does, and No Comment; then the headline it
    made, a line, what it did, and Continue.
-   - The owner was shown two layouts and has not picked. This is A, the big picture. ivInside alone draws the inside of the card, so B takes its place there
-     and in the one block at the end of styles.css, with nothing else here to change.
+   - Layout A of the two the owner was shown, the big picture; he has seen it on the real screens and said yes (27 Dec 2026). ivInside alone draws the inside of the card,
+     with the one block at the end of styles.css.
    - Held as the talk is: every button of a step for a moment from when it comes up (careerTapEarly). A press begun before it came up never counts either,
      however late it is lifted: a finger already on its way to the result's Next, or a second one left on the glass. Nor does Enter pressed twice, or held.
    - What is under it takes no press and no Tab. On the headline Escape, a controller's B and Android's Back are Continue. On the question they do nothing,
