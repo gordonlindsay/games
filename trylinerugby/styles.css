@@ -3362,6 +3362,7 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
   #s-coach-skip .wrap,#s-coach-skipped .wrap{gap:10px}
   #s-coach-skip .head{flex-wrap:nowrap}
   #s-coach-skip .head > div{flex:1 1 0;min-width:0}
+  #s-coach-skip .head > .hk-headbtns{flex:none}   /* ? and Back at the right, as on every page */
   #s-coach-skip #hf-line{max-width:none}
   #s-coach-skip .btn.primary,#s-coach-skipped .btn.primary{min-height:50px}
   #s-coach-skipped .head > div{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:16px;align-items:center;flex:1 1 auto}

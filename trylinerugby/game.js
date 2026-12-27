@@ -55588,9 +55588,8 @@ function renderClubSkipped(names = HK_SKIP_NAMES, beside = false) {   // beside:
 let cmAt = -Infinity;
 function clubMoneyShow() {
   if (!clubJob || !clubHasMoney(clubJob)) { clubHubOpen(); return; }
-  $('cm-body').innerHTML = '';                         // opened afresh: from its top
   clubDealsReady(clubJob);
-  cmAt = performance.now(); renderClubMoney(); careerShow('s-club-money'); cmFit();   // fitted once it shows: hidden, it has no height
+  cmAt = performance.now(); renderClubMoney(); careerShow('s-club-money'); $('cm-body').scrollTop = 0; cmFit();   // from its top and fitted once it shows: hidden, it has no height, and a browser gives it its old place back
 }
 /* When it is, over the Money screen: Close Season between seasons, where the season just played and the one to come both have a claim to the
    number (the review of Club 5: Season 1 on the Close Season, Season 2 here and on the Market, which has the club's name alone), else the season. */
@@ -56009,8 +56008,7 @@ function clubMarketOpen(pos = 0) {
   if (clubMidTold(job)) save();                        // the halfway window seen: Automatic need not stop for it now (src/club.js)
   const of = job.seed + job.id; if (mkSeek.of !== of) mkSeek = { of, pos:0, where:'local', age:'any' }; if (pos) mkSeek = { of, pos, where:'local', age:'any' };
   mkView = 'search'; mkPick = null; mkArmed = false; mkSaid = ''; mkRose = null; mkAt = performance.now();
-  $('mk-list').innerHTML = '';                         // opened afresh: the list from its top
-  renderClubMarket(); careerShow('s-club-market'); mkFit();
+  renderClubMarket(); careerShow('s-club-market'); $('mk-list').scrollTop = 0; mkFit();   // opened afresh: the list from its top, set once it is up (a browser gives a hidden list its old place back)
   return true;
 }
 /* Is the halfway window still to open this season: the round it opens after, or 0. */
@@ -56272,8 +56270,7 @@ function clubDealsOpen(view = null) {
   clubDealsReady(job);
   cdView = view === 'end' || (view == null && job.stage === 'close' && cdEnding(job).length) ? 'end' : 'all';
   cdHost = 'deals'; cdPick = null; cdAsk = false; cdSaid = ''; cdNo = ''; cdUndo = null; cdAt = performance.now();
-  $('dl-list').innerHTML = '';                         // opened afresh: the list from its top
-  renderClubDeals(); careerShow('s-club-deals'); cdFit();
+  renderClubDeals(); careerShow('s-club-deals'); $('dl-list').scrollTop = 0; cdFit();   // opened afresh: the list from its top, set once it is up (a browser gives a hidden list its old place back)
   return true;
 }
 /* The contracts to see to: those in their last season, or in the close season those that have run out. */

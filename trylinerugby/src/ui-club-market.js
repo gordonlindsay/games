@@ -29,8 +29,7 @@ function clubMarketOpen(pos = 0) {
   if (clubMidTold(job)) save();                        // the halfway window seen: Automatic need not stop for it now (src/club.js)
   const of = job.seed + job.id; if (mkSeek.of !== of) mkSeek = { of, pos:0, where:'local', age:'any' }; if (pos) mkSeek = { of, pos, where:'local', age:'any' };
   mkView = 'search'; mkPick = null; mkArmed = false; mkSaid = ''; mkRose = null; mkAt = performance.now();
-  $('mk-list').innerHTML = '';                         // opened afresh: the list from its top
-  renderClubMarket(); careerShow('s-club-market'); mkFit();
+  renderClubMarket(); careerShow('s-club-market'); $('mk-list').scrollTop = 0; mkFit();   // opened afresh: the list from its top, set once it is up (a browser gives a hidden list its old place back)
   return true;
 }
 /* Is the halfway window still to open this season: the round it opens after, or 0. */
