@@ -377,6 +377,8 @@ function r3BallMesh() {                                     // a rugby ball alon
 
 /* ---------- opening, filling and closing the stage ---------- */
 function r3Fail(why) { R3.why = String(why && why.message || why); R3.off = true; r3Close(); return false; }
+/* Too slow for a close-up or a replay: 2D from now on. The match's own players are no part of that, and keep the graphics (m3Keeps, src/match-3d.js) */
+function r3Tired(why) { if (!m3Keeps()) return r3Fail(why); R3.why = why; R3.off = R3.tired = true; R3.last = 0; return false; }
 function r3Close() {
   const gl = R3.gl;
   clearTimeout(R3.rest); R3.rest = 0;
@@ -392,9 +394,10 @@ function r3Rest() {                                         // the watcher has g
   if (R3.gl) R3.lost = 0;                                   // it saw a clip out, so it is no failing one
   if (R3.gl) R3.rest = setTimeout(() => { if (!dayWatching() && !s3Keeps()) r3Close(); }, REPLAY3D.rest);
 }
-function r3Open() {
+function r3Open(match = false) {                             // match: for its own players too, who go on when the close-ups are too slow
+  if (R3.off && !(match && R3.tired)) return false;
   if (R3.gl) return true;
-  if (R3.off || typeof WebGL2RenderingContext === 'undefined') return false;
+  if (typeof WebGL2RenderingContext === 'undefined') return false;
   const canvas = document.createElement('canvas'), gl = canvas.getContext('webgl2', { alpha:true, antialias:true, depth:true, stencil:false, powerPreference:'high-performance' });
   if (!gl) return r3Fail('no WebGL 2');
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); if (R3.gl !== gl) return; R3.gl = null; R3.canvas = null; R3.stage = null; if ((dayWatching() || s3Busy()) && ++R3.lost > 2) R3.off = true; });   // a phone takes it back from an app in the background: only one lost under a clip counts
@@ -463,7 +466,7 @@ const r3Later = k => k === 'manShade' || k === 'blob' || R3_FULL.includes(k);   
 const r3Has = (s, fine = r3Fine()) => !!s.grounds[r3Lamps(s, fine)] && (!fine || !!s.fine) && Object.keys(R3_SHADERS).every(k => s.programs[k] || (fine && r3Later(k)));
 function* r3Fit(s, fine = r3Fine()) {                       // the shaders and the ground of one setting: only what is not there yet, and each kept as it is made
   const gl = R3.gl;
-  if (fine && !s.fine) try { s.fine = yield* r3FineSteps(gl); } catch (e) { if (gl.isContextLost()) throw e; R3.plain = true; R3.why = String(e && e.message || e); fine = false; }   // a phone whose driver won't have them: the cheap ones
+  if (fine && !s.fine) try { s.fine = yield* r3FineSteps(gl); } catch (e) { if (gl.isContextLost()) throw e; R3.plain = R3.refused = true; R3.why = String(e && e.message || e); fine = false; }   // a phone whose driver won't have them: the cheap ones
   for (const [k, v] of Object.entries(R3_SHADERS)) if (!s.programs[k] && !(fine && r3Later(k) && (k !== 'manShade' || p3Coming()))) { s.programs[k] = r3Program(gl, v); yield; }
   const lit = r3Lamps(s, fine); if (!s.grounds[lit]) { const G = r3Ground(s.venue, s.night, !!lit); s.grounds[lit] = { ...r3Buffer(gl, G.data, [3, 3, 3, 3]), parts:G.parts, stand:G.stand, lights:G.lights }; yield; }
 }
@@ -565,10 +568,10 @@ function r3Pace() {                                         // a slow phone gets
   const pace = G.sort((a, b) => a - b)[G.length >> 1];      // the middle one of fifteen (of five, when they are slow): one long gap while the shaders are made, or in another app, is not a slow phone
   R3.gaps.length = 0; R3.pace = pace;
   if (pace <= REPLAY3D.drop) return true;
-  if (pace > REPLAY3D.slow*3) { R3.plain = true; return p3Drop() || r3Fail('too slow: ' + Math.round(pace) + ' ms a frame'); }   // drawn without a graphics chip, say: no smaller picture would save it, the men of before with the cheap setting might
+  if (pace > REPLAY3D.slow*3) { R3.plain = true; return p3Drop() || r3Tired('too slow: ' + Math.round(pace) + ' ms a frame'); }   // drawn without a graphics chip, say: no smaller picture would save it, the men of before with the cheap setting might
   if (r3Fine()) { r3Cheap(); if (pace <= REPLAY3D.slow) return true; }   // the cheap setting first; a smaller picture as well, or next; then the men of before
   if (R3.scale < R3_SCALES.length - 1) R3.scale++;
-  else if (pace > REPLAY3D.slow) return p3Drop() || r3Fail('too slow: ' + Math.round(pace) + ' ms a frame');
+  else if (pace > REPLAY3D.slow) return p3Drop() || r3Tired('too slow: ' + Math.round(pace) + ' ms a frame');
   return true;
 }
 function r3Paint(shot, progress) {

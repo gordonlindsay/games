@@ -357,7 +357,7 @@ function goalFigure(g, st, tf, t) {
     // marker is for a runner tucking the ball tightly against the chest.
     grip = { x:hand.x + 0.20*sc, y:hand.y + 0.17*sc, u };
     const own = m3Hands(p, st < release ? { clip, frame, ph:(run(travelled)/8 + 9)%1, yaw:direction*45*D2R, tilt:0.2, ang:angle } : { clip:drop ? 'carryidle' : 'carry', frame:0, yaw:45*D2R, tilt:0.2 });   // the 3D player's own hands
-    if (own) grip = { x:own.x*sc, y:own.y*sc, u, own:true };
+    if (own) { const out = 0.4 + 0.6*clamp(st/0.08, 0, 1); grip = { x:(own.x + 0.20*out)*sc, y:(own.y + 0.17*out)*sc, u, own:true }; }   // out beyond his sleeve too, or it looks stuck to his back
   }
   let s = GOAL_SHIRTS.get(p);
   if (!s) { s = {}; GOAL_SHIRTS.set(p,s); }

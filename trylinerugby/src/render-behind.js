@@ -337,12 +337,18 @@ function bvRuckLean(cam, r, p, s) {
 // still to present. The final pair of hands meets the real mark in every view.
 const BV_RUCK_HANDS = [[0.06,0.12,0.91,0.74], [0.06,-0.28,0.68,0.56], [0.21,-0.77,0.51,0.42],
                        [0.17,-0.34,0.47,0.36], [0.01,-1.02,0.13,0]];
-function bvPresent(cam, r, at, pose, look, k) {
-  const [right, forward, height, toGo] = BV_RUCK_HANDS[(pose.clip === 'place' ? 3 : 0) + pose.frame];
+function bvPresent(cam, r, at, pose, look, k, man) {
+  let [right, forward, height, toGo] = BV_RUCK_HANDS[(pose.clip === 'place' ? 3 : 0) + pose.frame];
+  const drawn = m3Presents(man, toGo); if (drawn) toGo = drawn.toGo;   // a 3D player: the ball is in the hands as they are drawn, on their way from one picture to the next
   const base = pr(cam, r.set.x + r.d*toGo, r.set.y + r.open*toGo*0.3, 0);
   if (!base) return;
   const a = pose.deg*D2R, c = Math.cos(a), s = Math.sin(a), sign = pose.mirror ? -1 : 1;
-  const radius = Math.max(7, 0.21*base.k), y = base.sy - Math.max(radius*0.56, height*k);
+  const radius = Math.max(7, 0.21*base.k);
+  if (drawn) {
+    const [x, up, ahead] = drawn.hold, y = base.sy - Math.max(radius*0.56, up*k*MATCH3D.size); at.sx = base.sx - x*k*MATCH3D.size*MATCH3D.wide; at.sy = y + (up + ahead*drawn.tilt)*k*MATCH3D.size;
+    r.ball = { base, y, radius }; return;
+  }
+  const y = base.sy - Math.max(radius*0.56, height*k);
   at.sx = base.sx - sign*(c*right + s*forward)*k*artWidth(look, pose);
   at.sy = y + (height + (c*forward - s*right)*10/22)*k;   // tilt of the rendered rig
   r.ball = { base, y, radius };
@@ -417,7 +423,7 @@ function drawManBehind(cam, p, ctrl) {
   const place = () => { ctx.save(); ctx.translate(at.sx, at.sy); ctx.scale(look.b*sc, sc); if (ang) ctx.rotate(ang); };   // height, build and lean sit outside the figure, for sprites and live men alike
   let drawn = false, pose = null, own = false;              // own: a 3D player, with the ball and a hand held out on him
   if (artReady() && (pose = artPose(cam, p, s, k, tackler, carrier, sp, spr))) {
-    if (BV.ruck && p === BV.ruck.carrier) bvPresent(cam, BV.ruck, at, pose, look, kk*sc);
+    if (BV.ruck && p === BV.ruck.carrier) bvPresent(cam, BV.ruck, at, pose, look, kk*sc, s);
     drawn = own = m3Draw(cam, at, p, s, kk, sc, ang, pose, carrier);
     if (!own) drawn = !!artDraw(at, p, s, kk, sc, ang, pose, p === ctrl);
   }

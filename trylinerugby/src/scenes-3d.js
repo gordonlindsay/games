@@ -339,7 +339,7 @@ function s3Duel(c, t, P, Pl, cam) {
    quiet moment, and a scene wanted sooner makes what is left at once (r3Stage). */
 function* s3WarmSteps() {
   p3Load();                                                 // the new people (src/people-3d.js), while the ground is made
-  if (!r3Open()) return;
+  if (!r3Open(true)) return;
   yield;
   const shot = { weather:matchConditions(), art:M.players.map(() => ({ wearShot:0 })) }, stage = r3StageSteps(shot), first = stage.next();
   if (!first.done) { const mine = R3.making = { gl:R3.gl, steps:stage }; yield; while (R3.making === mine) { if (stage.next().done) { if (R3.making === mine) R3.making = null; } yield; } }
@@ -371,8 +371,8 @@ function* s3WarmMen(shot) {                                 // whichever men it 
 const S3_WARM = 450;                                        // milliseconds after a match comes up before it begins: past the press that started it, and a double tap's second
 function s3Warm() {
   if (S3.warm === M && !S3.steps) return;
-  if (!s3Can() || M.phase === 'play' || M.cut || M.paused) return;
-  if (S3.warm !== M) { S3.warm = M; S3.steps = s3WarmSteps(); S3.from = performance.now() + S3_WARM; S3.gl = null; }
+  if (!(s3Can() || m3May()) || M.phase === 'play' || M.cut || M.paused) return;
+  if (S3.warm !== M) { S3.warm = M; S3.steps = (function* () { yield* s3WarmSteps(); yield* m3Fit(); })(); S3.from = performance.now() + S3_WARM; S3.gl = null; }
   if (performance.now() < S3.from) return;
   if (S3.gl && S3.gl !== R3.gl) { S3.steps = null; return; }   // the phone took the memory back part of the way: made when it is wanted
   try { if (S3.steps.next().done) S3.steps = null; S3.gl = R3.gl; } catch (e) { S3.steps = null; const off = ++R3.lost > 2; r3Fail(e); R3.off = off; }
