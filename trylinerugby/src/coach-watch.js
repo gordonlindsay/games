@@ -11,10 +11,10 @@
      hcWatchPlan still makes one, and a log that holds them still plays exactly as it did.
    - The calls (the owner, 24 Dec 2026, penalties; 26 Dec 2026: "would be good if that was more frequent, like pass out of scrum left or right with
      gains % increased by that sides wingers ability, freshness etc"): the match waits at a penalty of yours (Posts in range, Corner, Tap or Scrum; the
-     assistant's is marked), at your own scrum won (Left, Keep Hold or Right) and at a man through whose run is in the balance (Back Himself or Pass). The
+     assistant's is marked), at your own scrum won (Left, Keep Hold or Right) and at a man through whose run is in the balance (Go Alone or Pass). The
      questions and their numbers are the match model's (HCM_CALLS, src/coach-model.js); which are put to you, what the card says and what your
      calls brought are src/coach-calls.js. Decisions, a slider of three stops, says how much plays itself: Full Auto (never asked), Key Moments (the
-     default) and Every Moment. The assistant's penalty and Back Himself are what the match does anyway, and so is a question left alone: called every
+     default) and Every Moment. The assistant's penalty and Go Alone are what the match does anyway, and so is a question left alone: called every
      time, or never asked, it is Instant exactly. A call is no tactics change. Kids: never asked, no slider.
    - The lever log: hc.live.w holds the kick-off mood (m0) and tactics (tac, none for the default), each change ({ e, h, tac }, the whole of them, or { e, h, plan }:
      from the e-th event shown, in half h) and the half-time talk ({ e, id, out, fit, twice, m1 }) and each call that is not what the match does anyway (cl, none where there

@@ -26053,10 +26053,10 @@ const hcIvHold = hc => { if (hc.iv && hc.iv.now && !(hc.leftCard && hc.leftCard.
      hcWatchPlan still makes one, and a log that holds them still plays exactly as it did.
    - The calls (the owner, 24 Dec 2026, penalties; 26 Dec 2026: "would be good if that was more frequent, like pass out of scrum left or right with
      gains % increased by that sides wingers ability, freshness etc"): the match waits at a penalty of yours (Posts in range, Corner, Tap or Scrum; the
-     assistant's is marked), at your own scrum won (Left, Keep Hold or Right) and at a man through whose run is in the balance (Back Himself or Pass). The
+     assistant's is marked), at your own scrum won (Left, Keep Hold or Right) and at a man through whose run is in the balance (Go Alone or Pass). The
      questions and their numbers are the match model's (HCM_CALLS, src/coach-model.js); which are put to you, what the card says and what your
      calls brought are src/coach-calls.js. Decisions, a slider of three stops, says how much plays itself: Full Auto (never asked), Key Moments (the
-     default) and Every Moment. The assistant's penalty and Back Himself are what the match does anyway, and so is a question left alone: called every
+     default) and Every Moment. The assistant's penalty and Go Alone are what the match does anyway, and so is a question left alone: called every
      time, or never asked, it is Instant exactly. A call is no tactics change. Kids: never asked, no slider.
    - The lever log: hc.live.w holds the kick-off mood (m0) and tactics (tac, none for the default), each change ({ e, h, tac }, the whole of them, or { e, h, plan }:
      from the e-th event shown, in half h) and the half-time talk ({ e, id, out, fit, twice, m1 }) and each call that is not what the match does anyway (cl, none where there
@@ -53476,7 +53476,7 @@ function hwOpen(m) {
     names:hcSheetMen(hc, L.s && hcSheetOk(hc, L.s) ? L.s : hcSheet(hc)).xi.map(hcName), pos:null, ball:null, said:'', talk:null, mark:0, lastSaid:null, view:null };
   const k1 = hkW.kit[1]; hkW.worn = { id:opp.id, kit:k1.fill, trim:k1.trim, design:k1.design, hoops:k1.hoops, third:k1.third, edge:k1.edge };   // their shirt in the strip as worn: the change kit where the two clash, as the dots
   hkW.ink = hwInks(hkW.kit);
-  hkW.his = HW_HIS[hcCat(hc)]; hkW.asked = {}; hkW.made = (L.w.cl || []).slice(); hkW.across = {}; hkW.ran = hkW.press = hkW.credit = null;   // the calls (below): the words of the men's game or the women's; each question by its event; every call made (hwLog); how far across the pitch a run was called; the call last made; the button under a finger; what they brought
+  hkW.asked = {}; hkW.made = (L.w.cl || []).slice(); hkW.across = {}; hkW.ran = hkW.press = hkW.credit = null;   // the calls (below): each question by its event; every call made (hwLog); how far across the pitch a run was called; the call last made; the button under a finger; what they brought
   hkW.ground = { ...(hcIsClub(hc) ? clubGroundSeen(hc, f) : { step:HW_ROWS.length - 1, fill:0.97, own:false }), home:f.home === f.user ? 0 : 1 };   // the ground round the pitch (hwStands)
   hkW.p = hkW.at ? m.events[hkW.at - 1].t : 0;
   hkW.live = { t:Infinity, need:0, wait:null, plays:0, used:{}, hint:null, last:[], tire:hcLiveTire(hcSheetMen(hc, L.s && hcSheetOk(hc, L.s) ? L.s : hcSheet(hc)).xi, hkW.kids) };
@@ -53671,17 +53671,14 @@ function hwFlash(e, mine = null) {
 /* What you are asked (hcWatchAsk, src/coach-calls.js), on its card: every word is here, every number and reason the question's own. A call has its word on
    the button (name), what it is called afterwards, on a try's flash and at full time (was; its name where it has none), and what the line under the pitch
    says as it is made (now, else that); {0} is the player it goes to. The men's game and the women's have their own words for a player who goes on alone,
-   and for who scored (HW_HIS). */
+  . */
 const HW_CALLS = {
   left:{ name:K_('Left##a call at your scrum'), now:K_('Left It Goes: {0}'), was:K_('Left, to {0}') },
   hold:{ name:K_('Keep Hold##a call at your scrum'), now:K_('We Keep Hold') },
   right:{ name:K_('Right##a call at your scrum'), now:K_('Right It Goes: {0}'), was:K_('Right, to {0}') },
+  go:{ name:K_('Go Alone##a call: a player through runs on with it'), was:K_('{0} Goes Alone') },
   pass:{ name:K_('Pass##a call: to the player outside'), was:K_('Pass to {0}') },
   scrum:{ name:K_('Scrum##a penalty call') },
-};
-const HW_HIS = {
-  men:{ name:K_('Back Himself##a call: on with it alone'), was:K_('{0} Backs Himself'), scored:K_('He scored.') },
-  women:{ name:K_('Back Herself##a call: on with it alone'), was:K_('{0} Backs Herself'), scored:K_('She scored.') },
 };
 /* The reasons, by the question's own ids: the word for one that adds to the chance, and for one that takes from it. A special skill (star) has its own name.
    near and far are how far there is to go: near helps the one who goes on alone and far the one outside him, so neither says how far that is, which the line does. */
@@ -53692,7 +53689,7 @@ const HW_WHY = {
 };
 const HW_COUNT = ['', '', K_('two##points'), K_('three##points'), K_('four##points'), K_('five##points'), K_('six##points'), K_('seven##points'), K_('eight##points'), K_('nine##points'), K_('ten##points')];
 const hwMan = n => hkW.names[n - 1] || '';
-const hwWords = c => (c === 'go' ? hkW.his : HW_CALLS[c] || { name:HC_CALL.names[c] });
+const hwWords = c => HW_CALLS[c] || { name:HC_CALL.names[c] };
 const hwYours = () => T_('Your Call##the call that was made, named afterwards');   // the penalty card's heading, Your Call, asks for one: another phrase in most languages
 const hwWas = k => { const w = hwWords(k.c); return T_(w.was || w.name, hwMan(k.n)); };   // a call made ({ c, n }, as hcWatchCredit has it), as it is named afterwards
 const hwNow = k => { const w = hwWords(k.c); return w.now ? T_(w.now, hwMan(k.n)) : hwWas(k); };
@@ -53812,7 +53809,7 @@ function hwWhen(b) {
   const at = hcWatchClockText(b.mins), n = Math.abs(b.d), many = n > 1 ? T_(HW_COUNT[n] || String(n)) : '';
   return !n ? T_('At {0}, level.##the score', at) : b.d < 0 ? (n > 1 ? T_('At {0}, {1} points down.', at, many) : T_('At {0}, one point down.', at)) : n > 1 ? T_('At {0}, {1} points up.', at, many) : T_('At {0}, one point up.', at);
 }
-const hwBrought = b => (b.by ? (b.by === b.n ? T_(hkW.his.scored) : T_('{0} scored.', hwMan(b.by))) : b.tries ? T_('It led to a try.') : T_('It brought {0} points.', T_(HW_COUNT[b.pts] || String(b.pts))));
+const hwBrought = b => (b.by ? (b.by === b.n ? T_('It brought a try.') : T_('{0} scored.', hwMan(b.by))) : b.tries ? T_('It led to a try.') : T_('It brought {0} points.', T_(HW_COUNT[b.pts] || String(b.pts))));
 
 /* The crowd's excitement: the ball's nearness to the line its side attacks. */
 function hwExcite(W) {
