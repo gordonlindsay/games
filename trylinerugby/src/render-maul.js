@@ -42,6 +42,7 @@ function maulPack(c, g, mid, drive) {
   drawPack(bodies.sort((p, q) => q.depth - p.depth));
   // Keep the ball readable through a wheel, pinned to the actual grip.
   const wrist = bvHands(carrier, carrier.pose, carrier.look, carrier.k, 1, carrier.angle);
+  if (carrier.own) { const h = packHands(carrier); cutBall(h.x, h.y, carrier.k*0.87, carrier.face*0.37); return; }   // in the 3D player's own hands, and over whoever is nearer
   packBall(carrier, wrist, carrier.k*0.87, carrier.face*0.37);
 }
 function drawMaul(c, g) {

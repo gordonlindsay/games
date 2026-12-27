@@ -413,6 +413,7 @@ function dayShowKick(shot, u) {
     dayReplayField(cam,shot);
     drawPosts(cam,g,tf); drawPennants(cam,g,t);
     if (artReady()) ART.tick++;
+    m3Frame();
     const tau = Math.max(0,g.tStrike-CUT_IN+tf);
     for (const it of kickScene(cam,g,P,tau,tf)) {
       if (it.kind === 'ball') {
@@ -432,7 +433,7 @@ function dayShowKick(shot, u) {
           clip = 'kick'; frame = tf >= 0.06 ? 2 : P.leg > 0.5 ? 1 : 0;
         } else if (o.stride > 0 && tf < 0.45) { clip = 'run'; frame = Math.floor(o.stride/1.6)&7; }
         else if (striker && P.held) clip = 'carryidle';
-        artDraw(it,p,shot.art[i],it.k,look.h/1.8,0,artSprite(clip,frame,o.back ? 0 : 4,false,look),true);
+        if (!m3Figure(p,shot.art[i],it.sx,it.sy,it.k*look.h/1.8,{ clip,frame,yaw:o.back ? 0 : Math.PI,ph:((o.stride || 0)/12.8)%1,v:6,tilt:bvFlat(cam,it.z ?? 9) })) artDraw(it,p,shot.art[i],it.k,look.h/1.8,0,artSprite(clip,frame,o.back ? 0 : 4,false,look),true);
       } else figFB(it.sx,it.sy,it.k,p.team,{ ...o, kit:kitOf(p.team,p), num:p.n });
       ctx.restore();
     }
