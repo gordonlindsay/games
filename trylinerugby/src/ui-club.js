@@ -290,13 +290,20 @@ function renderClubHub() {
   const off = [clubOffSay(job)].filter(Boolean);
   const line = [...(place ? [ordinal(place)] : []), ...(T ? [T_('Won') + ' ' + T.w, ...(T.d ? [T_('Drawn') + ' ' + T.d] : []), T_('Lost') + ' ' + T.l] : []), ...off, ...(clubNextSay(job) ? [clubNextSay(job)] : [])];
   const thin = open && typeof innerWidth === 'number' && innerWidth <= 620;   // the smallest phone with the window's button there: words may go to the next line one by one (Journée 12 contre Graulhet)
-  $('cb-line').textContent = line.map(t => (thin ? t : t.replace(/ /g, '\u00a0'))).join(' · '); $('cb-line').hidden = !line.length;   // each part whole on its line
+  $('cb-line').textContent = line.map(t => (thin ? t : t.replace(/ /g, '\u00a0'))).join(' · '); $('cb-ln').hidden = !line.length;   // each part whole on its line
+  { const N = clubNextUp(job); clubDerbyMark('cb-derby', !!N && clubDerbyNext(job, N.f)); }
+  clubNewsLine(job);
   mbarBids('cb-bids', 'cb-squad', job);
   const due = clubNationDue(); mbarGo('cb-go', due && headCoach.stage === 'squad' ? T_('Pick Squad') : T_('Pick Team'), due ? sideName(hkMe(headCoach)) : '');   // with both jobs whose, where it is the nation's
   for (const id of ['cb-play', 'cb-go', 'cb-skip']) storeMark($(id), 'coach', storeClubFree());
 }
-function clubHubShow() { renderClubHub(); careerShow('s-club'); hzFitAll($('s-club')); cbAt = performance.now(); }   // its words sized once it is up: a page not on the screen has no width
-if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => { if (!$('s-club').hidden) hzFitAll($('s-club')); });
+function clubHubShow() { renderClubHub(); careerShow('s-club'); clubHubFit(); cbAt = performance.now(); }   // its words sized once it is up: a page not on the screen has no width
+/* Its words to the room there is. Three lines under the club's name (the smallest phone, the window open, a round off and a derby) leave none for the two bars, whose numbers are on their tiles as well. */
+function clubHubFit() {
+  const s = $('s-club'), over = () => s.scrollHeight > s.clientHeight + 1; s.classList.remove('cb-tight', 'cb-close'); hzFitAll(s);
+  if (over()) s.classList.add('cb-tight'); if (over()) s.classList.add('cb-close');   // and closer still where the tile of a second job has two lines under its words
+}
+if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => { if (!$('s-club').hidden) clubHubFit(); });
 /* What comes next: the club's own fixture, or with both jobs the nation's step where that is first (src/club-call.js). { say, f (its fixture; null: Squad Day) }, or null with
    nothing left to play. Said under the club's name (clubNextSay), and along the foot of a season playing on by itself (hxNext, src/ui-coach-run.js). */
 function clubNextUp(job) {
@@ -398,8 +405,9 @@ function renderClubSkip() {
   $('hf-eyebrow').textContent = hcEyebrow(job);
   const free = !nat && clubHasMoney(job) && !clubSponsorsWhy(job) ? CLUB_SLOTS.filter(s => !clubSponsorOf(job, s)).length : 0;   // the season's first game takes the choice away (clubSponsorsFill), so it is said before the tap (the owner, 25 Dec 2026: "I wasn't involved in signing anything or anyone"): in two words here, and why behind the ?
   $('hf-help').setAttribute('data-help', 'skip');
-  hkSkipCards([{ id:'next', to:'game', name:nat ? T_('Next Test') : T_('Next Game##the next league game'), say:!f || (nat && hc.stage === 'squad') ? T_('Squad Picked for You') : hkSkipNext(f), chips:free ? [TN_(free, '{0} Sponsor to Sign First', '{0} Sponsors to Sign First')] : [] },
-    { id:'auto', to:'auto', name:T_('Game by Game##skip ahead'), say:T_('One Result at a Time'), chips:[T_('Dilemmas##what Automatic stops for'), ...(clubHasMoney(job) && (mkOpens(job) || clubMidCalls(job)) ? [T_('Transfers')] : []), ...(both ? [T_('Squad Day')] : []), T_('Season’s End##what Automatic stops for')] }], storeClubFree());
+  const big = nat || job.stage !== 'tests' ? null : clubBigGame(job);   // the next game is a big one: which, on its card (src/club-news.js)
+  hkSkipCards([{ id:'next', to:'game', name:nat ? T_('Next Test') : T_('Next Game##the next league game'), say:!f || (nat && hc.stage === 'squad') ? T_('Squad Picked for You') : hkSkipNext(f), chips:[...(big ? [big.name] : []), ...(free ? [TN_(free, '{0} Sponsor to Sign First', '{0} Sponsors to Sign First')] : [])] },
+    { id:'auto', to:'auto', name:T_('Game by Game##skip ahead'), say:T_('One Result at a Time'), chips:[T_('Dilemmas##what Automatic stops for'), T_('Big Games##what Automatic stops for'), ...(clubHasMoney(job) && (mkOpens(job) || clubMidCalls(job)) ? [T_('Transfers')] : []), ...(both ? [T_('Squad Day')] : []), T_('Season’s End##what Automatic stops for')] }], storeClubFree());
 }
 /* Automatic's summaries added up, a dilemma answered between them. */
 const clubSkipAdd = (a, b) => (!a ? b : { ...b, from:a.from, tests:a.tests + b.tests, w:a.w + b.w, d:a.d + b.d, l:a.l + b.l, ms:a.ms + b.ms, nat:Object.fromEntries(Object.keys(b.nat).map(k => [k, a.nat[k] + b.nat[k]])),

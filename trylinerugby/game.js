@@ -41661,6 +41661,7 @@ function navBack(seat, key) {                             // key: Escape from th
   if (layer.id === 's-teams' && typeof pickBack === 'function' && pickBack(seat)) return true;   // 2 Players: B frees the seat's own side first
   if (layer.id === 's-coach-squad' && typeof hqShut === 'function' && hqShut()) return true;   // the squad: a player's panel first (src/ui-squad.js)
   if (layer.id === 's-coach-sheet' && typeof hzCancel === 'function' && hzCancel()) return true;   // Head Coach's match-day sheet: B puts down what is picked up first (src/ui-coach.js)
+  if (layer.id === 'm-big') { clubBigBack(); return true; }   // a big game's card: the Club page under it (src/ui-club-news.js)
   for (const el of layer.querySelectorAll('[data-back]')) if (!el.hidden && !(el.closest && el.closest('[hidden]'))) { if (el.click) { if (key) el.click(); else navClick(el); } return true; }
   return false;
 }
@@ -41697,6 +41698,7 @@ function showScreen(id) {
   if (typeof pickFilterShut === 'function') pickFilterShut();   // the team screen's Filter never outlives it (src/ui-menus.js)
   if (typeof hcTalkShut === 'function') hcTalkShut();       // nor a team talk what it was over (src/ui-coach-talk.js)
   if (typeof hcIvShut === 'function') hcIvShut();           // nor an interview the result it is about (src/ui-coach-interview.js)
+  if (typeof clubBigShut === 'function') clubBigShut();     // nor a big game's card the Club page (src/ui-club-news.js)
   setFocus(null);
   if (id === 's-teams') fitNames();
   if (id === 's-cup' && typeof cupFit === 'function') cupFit($('s-cup'));   // the cup hub's long names, once it has a size (src/ui-cups.js)
@@ -52352,8 +52354,10 @@ const hcKeyOpen = from => hcKeyCard(T_('Key'), hcKeyHtml(), from);
 /* The card itself: a title and its rows (cls: a page's help, src/page-help.js). */
 function hcKeyCard(title, rows, from, cls = '') {
   hkKeyBack = from || null; hkKeyAt = performance.now();
-  $('hk-keyq').textContent = title; $('hk-keylist').className = 'hk-keylist' + (cls ? ' ' + cls : ''); $('hk-keylist').innerHTML = rows;
-  $('m-hkey').hidden = false;
+  const L = $('hk-keylist'), long = cls === 'nw';      // the news: a list longer than the card, which scrolls inside it (src/ui-club-news.js)
+  $('hk-keyq').textContent = title; L.className = 'hk-keylist' + (cls ? ' ' + cls : ''); L.innerHTML = rows;
+  for (const [k, v] of [['data-scroll', ''], ['tabindex', '0'], ['aria-label', title]]) if (long) L.setAttribute(k, v); else if (L.removeAttribute) L.removeAttribute(k);
+  $('m-hkey').hidden = false; if (long) L.scrollTop = 0;
   careerFit($('m-hkey'));
   if (typeof lastDev !== 'undefined' && lastDev === 'pad') setFocus($('hk-keyclose')); else { const c = $('hk-keyclose'); if (c && c.focus) c.focus(); }
   return true;
@@ -52372,7 +52376,7 @@ window.addEventListener('keydown', e => {
   if ($('m-hkey').hidden) return;
   if (e.stopPropagation) e.stopPropagation();
   if (e.key === 'Escape') hcKeyClose();
-  else if (e.key === 'Tab') { const c = $('hk-keyclose'); if (c && c.focus) c.focus(); }
+  else if (e.key === 'Tab') { const c = $('hk-keyclose'), L = $('hk-keylist'), to = document.activeElement === c && L.hasAttribute && L.hasAttribute('data-scroll') && navScrolls(L) ? L : c; if (to && to.focus) to.focus(); }   // or its list, where that scrolls
   else return;
   if (e.preventDefault) e.preventDefault();
 }, true);
@@ -52543,7 +52547,8 @@ function renderHcSheet() {
   const hc = hcJob(), f = hcAhead(hc), S = hzState(), me = f.teams[f.user], kids = hkKids();
   const eb = $('hz-eyebrow');                         // the window and the round; where even 10px is too wide (568x320 in English and French, the review of 22 Dec 2026), the round alone (hzFitAll)
   const mine = hcSideFor(hc, f, S.s), tiny = typeof innerWidth === 'number' && innerWidth <= 620;   // the smallest phone's head has no room for the two shirts: their ratings follow the round
-  eb.textContent = tiny ? `${f.label} · ${overallOf(mine)} ${T_('V##fixture')} ${overallOf(f.teams[f.opp])}` : hcIsClub(hc) ? f.label : T_(HC_WINDOWS[hc.win]) + ' · ' + f.label; delete eb.dataset.full; eb.style.display = ''; eb.setAttribute('data-hfit', 'drop'); eb.setAttribute('data-short', f.label);
+  const derby = hcIsClub(hc) && clubDerbyNext(hc, f), short = derby ? T_('Round {0}', f.round + 1) : f.label; clubDerbyMark('hz-derby', derby);   // short: with the word beside it, the round's number alone
+  eb.textContent = tiny ? `${short} · ${overallOf(mine)} ${T_('V##fixture')} ${overallOf(f.teams[f.opp])}` : hcIsClub(hc) ? f.label : T_(HC_WINDOWS[hc.win]) + ' · ' + f.label; delete eb.dataset.full; eb.style.display = ''; eb.setAttribute('data-hfit', 'drop'); eb.setAttribute('data-short', short);
   const ti = $('hz-title'); ti.textContent = T_('v {0}', sideName(f.teams[f.opp])); ti.style.fontSize = '';
   ti.setAttribute('data-hfit', '14');                 // a women's nation too (vs Scozia Femminile, 25 Dec 2026); a club's long name (v Vitoria-Gasteiz) steps down to fit the head's one line; its league is on the hub
   $('hz-vs').innerHTML = `${jerseyRated(mine)}<span class="fx-v">${T_('V##fixture')}</span>${jerseyRated(f.teams[f.opp])}`;
@@ -53085,6 +53090,7 @@ function hcResultShow() { hkResultAt = performance.now(); renderHcResult(); care
 function renderHcResult() {
   const r = hcLast, fx = r.sides ? { me:r.sides[0], opp:r.sides[1] } : hkFix || {}, won = r.us > r.them, settled = r.us === r.them && r.by;   // a knockout simmed level: through or out on tries or the toss
   $('hr-eyebrow').textContent = (r.kind === 'club' ? r.league : T_(HC_WINDOWS[r.kind] || HC_WINDOWS.champ)) + ' · ' + r.label;   // a club's: its league
+  clubDerbyMark('hr-derby', clubDerbyWas(r));
   $('hr-title').textContent = hcResultSay(r);
   $('hr-title').classList.toggle('gold', won);
   const side = (t, name) => `<span class="fx-team">${t ? jersey(t) : ''}<span data-fit="wrap">${esc(t ? sideName(t) : name)}</span></span>`;
@@ -53491,6 +53497,7 @@ const PAGE_HELP = {
   skip:{ name:K_('Skip Ahead'), hint:K_('Game by Game plays the season on. Each result waits for you.'), rows:[
     [K_('Next Game##the next league game'), K_('Pick For Me picks the team, and the result comes at once.')],
     [K_('Game by Game##skip ahead'), K_('Every result, one at a time, until a dilemma, the transfers or the season’s end.')],
+    [K_('Big Games##what Automatic stops for'), K_('It stops once before a derby, or a game that could settle your season.')],
     [K_('Your Own Team##one you picked yourself'), K_('It plays the first game. After that, Pick For Me picks.')],
     [K_('Sponsors'), K_('A sponsor’s place left free goes to its Steady offer.'), () => clubHasMoney(clubJob) && !clubSponsorsWhy(clubJob) && CLUB_SLOTS.some(s => !clubSponsorOf(clubJob, s))]] },
   nskip:{ name:K_('Skip Ahead'), hint:K_('Test by Test plays the window on. Each result waits for you.'), rows:[
@@ -55244,13 +55251,20 @@ function renderClubHub() {
   const off = [clubOffSay(job)].filter(Boolean);
   const line = [...(place ? [ordinal(place)] : []), ...(T ? [T_('Won') + ' ' + T.w, ...(T.d ? [T_('Drawn') + ' ' + T.d] : []), T_('Lost') + ' ' + T.l] : []), ...off, ...(clubNextSay(job) ? [clubNextSay(job)] : [])];
   const thin = open && typeof innerWidth === 'number' && innerWidth <= 620;   // the smallest phone with the window's button there: words may go to the next line one by one (Journée 12 contre Graulhet)
-  $('cb-line').textContent = line.map(t => (thin ? t : t.replace(/ /g, '\u00a0'))).join(' · '); $('cb-line').hidden = !line.length;   // each part whole on its line
+  $('cb-line').textContent = line.map(t => (thin ? t : t.replace(/ /g, '\u00a0'))).join(' · '); $('cb-ln').hidden = !line.length;   // each part whole on its line
+  { const N = clubNextUp(job); clubDerbyMark('cb-derby', !!N && clubDerbyNext(job, N.f)); }
+  clubNewsLine(job);
   mbarBids('cb-bids', 'cb-squad', job);
   const due = clubNationDue(); mbarGo('cb-go', due && headCoach.stage === 'squad' ? T_('Pick Squad') : T_('Pick Team'), due ? sideName(hkMe(headCoach)) : '');   // with both jobs whose, where it is the nation's
   for (const id of ['cb-play', 'cb-go', 'cb-skip']) storeMark($(id), 'coach', storeClubFree());
 }
-function clubHubShow() { renderClubHub(); careerShow('s-club'); hzFitAll($('s-club')); cbAt = performance.now(); }   // its words sized once it is up: a page not on the screen has no width
-if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => { if (!$('s-club').hidden) hzFitAll($('s-club')); });
+function clubHubShow() { renderClubHub(); careerShow('s-club'); clubHubFit(); cbAt = performance.now(); }   // its words sized once it is up: a page not on the screen has no width
+/* Its words to the room there is. Three lines under the club's name (the smallest phone, the window open, a round off and a derby) leave none for the two bars, whose numbers are on their tiles as well. */
+function clubHubFit() {
+  const s = $('s-club'), over = () => s.scrollHeight > s.clientHeight + 1; s.classList.remove('cb-tight', 'cb-close'); hzFitAll(s);
+  if (over()) s.classList.add('cb-tight'); if (over()) s.classList.add('cb-close');   // and closer still where the tile of a second job has two lines under its words
+}
+if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => { if (!$('s-club').hidden) clubHubFit(); });
 /* What comes next: the club's own fixture, or with both jobs the nation's step where that is first (src/club-call.js). { say, f (its fixture; null: Squad Day) }, or null with
    nothing left to play. Said under the club's name (clubNextSay), and along the foot of a season playing on by itself (hxNext, src/ui-coach-run.js). */
 function clubNextUp(job) {
@@ -55352,8 +55366,9 @@ function renderClubSkip() {
   $('hf-eyebrow').textContent = hcEyebrow(job);
   const free = !nat && clubHasMoney(job) && !clubSponsorsWhy(job) ? CLUB_SLOTS.filter(s => !clubSponsorOf(job, s)).length : 0;   // the season's first game takes the choice away (clubSponsorsFill), so it is said before the tap (the owner, 25 Dec 2026: "I wasn't involved in signing anything or anyone"): in two words here, and why behind the ?
   $('hf-help').setAttribute('data-help', 'skip');
-  hkSkipCards([{ id:'next', to:'game', name:nat ? T_('Next Test') : T_('Next Game##the next league game'), say:!f || (nat && hc.stage === 'squad') ? T_('Squad Picked for You') : hkSkipNext(f), chips:free ? [TN_(free, '{0} Sponsor to Sign First', '{0} Sponsors to Sign First')] : [] },
-    { id:'auto', to:'auto', name:T_('Game by Game##skip ahead'), say:T_('One Result at a Time'), chips:[T_('Dilemmas##what Automatic stops for'), ...(clubHasMoney(job) && (mkOpens(job) || clubMidCalls(job)) ? [T_('Transfers')] : []), ...(both ? [T_('Squad Day')] : []), T_('Season’s End##what Automatic stops for')] }], storeClubFree());
+  const big = nat || job.stage !== 'tests' ? null : clubBigGame(job);   // the next game is a big one: which, on its card (src/club-news.js)
+  hkSkipCards([{ id:'next', to:'game', name:nat ? T_('Next Test') : T_('Next Game##the next league game'), say:!f || (nat && hc.stage === 'squad') ? T_('Squad Picked for You') : hkSkipNext(f), chips:[...(big ? [big.name] : []), ...(free ? [TN_(free, '{0} Sponsor to Sign First', '{0} Sponsors to Sign First')] : [])] },
+    { id:'auto', to:'auto', name:T_('Game by Game##skip ahead'), say:T_('One Result at a Time'), chips:[T_('Dilemmas##what Automatic stops for'), T_('Big Games##what Automatic stops for'), ...(clubHasMoney(job) && (mkOpens(job) || clubMidCalls(job)) ? [T_('Transfers')] : []), ...(both ? [T_('Squad Day')] : []), T_('Season’s End##what Automatic stops for')] }], storeClubFree());
 }
 /* Automatic's summaries added up, a dilemma answered between them. */
 const clubSkipAdd = (a, b) => (!a ? b : { ...b, from:a.from, tests:a.tests + b.tests, w:a.w + b.w, d:a.d + b.d, l:a.l + b.l, ms:a.ms + b.ms, nat:Object.fromEntries(Object.keys(b.nat).map(k => [k, a.nat[k] + b.nat[k]])),
@@ -55500,6 +55515,87 @@ document.addEventListener('keydown', e => {
 /* the first controller press lands on the screen's main action */
 Object.assign(DEFAULT_FOCUS, { 's-manage':() => $(clubJob || !headCoach ? 'mg-club' : 'mg-nation'), 's-club-new':() => (cnDraft && cnDraft.own ? $('cw-name') : $('cw-go')), 's-club':() => $('cb-go'),
   's-club-end':() => $('cv-go'), 's-club-info':() => $('ci-back'), 's-club-money':() => $('s-club-money').querySelector('.cm-pl.ending') || $('cm-back') });
+/* =========================================================
+   The news, the derby's mark and the big game's card on a club's pages (the owner, 26 Dec 2026: "News about other clubs and major transfers and rivalries should be mentioned
+   ongoing"; Skip Ahead, "Stop at big games"; built as the pictures he approved, 5 and 6). What the news is, who the rival is and which games are big: src/club-news.js.
+   - The line on the Club page (#cb-news, clubNewsLine): the latest piece and how many are not read yet; never that the derby is next, which
+     the word beside the next game says already, unless it says how the last ones went. With none it is not there, and the tiles have its room.
+   - Tapped, the News card: the season's last thirty, the latest first, in a list that scrolls inside the card. It is the Key's own card (hcKeyCard, src/ui-coach.js), so Close, Escape, a
+     controller's B and the focus are as they are there. Opened, all of it is read.
+   - Derby (.derby), the word on red, beside the round: the next game on the Club page and the team page, and a result, on its own page and in Skip Ahead.
+   - The big game's card (#m-big): Skip Ahead's Game by Game has stopped before one (hxOver, src/ui-coach-run.js). Over the Club page, which is what is left once it has gone: which game, who,
+     how the two stand and what it settles, with Pick Team, to play, watch or leave to Instant as any game is, and Let It Run, which plays it and goes on. It comes up by itself, so every
+     press on it is held as on whatever does (tapSelf, src/career-life.js). Escape, a controller's B and Android's Back put it away and nothing more. One card at a time: an interview comes
+     over a result, and this only over the Club page, so never both.
+   ========================================================= */
+/* ---------- the news ---------- */
+const NEWS_HOT = ['derby', 'rival'];                   // the kinds in red: what is between you and them. The word says it as well
+const clubNewsWhen = x => (x.round ? T_('Round {0}', x.round) : T_('Summer##when a piece of news came'));
+/* The line on the Club page. Its words are sized with the page's (hzFitAll). */
+function clubNewsLine(job) {
+  const N = clubNews(job), f = clubAhead(job), b = $('cb-news'), x = N.list.find(y => y.kind !== 'derby' || (y.line !== CLUB_SAID.next && !!f && y.round === f.round + 1)), n = N.fresh ? T_('{0} New##pieces of news not read yet', N.fresh) : '';
+  b.hidden = !x; if (!x) return;
+  $('cb-say').textContent = x.text; $('cb-new').textContent = n;
+  b.setAttribute('aria-label', [T_('News'), x.text, n].filter(Boolean).join('. '));
+}
+function clubNewsOpen() {
+  const N = clubNews(clubJob); if (!N.list.length) return false;
+  const rows = N.list.map(x => `<li${NEWS_HOT.includes(x.kind) ? ' class="hot"' : ''}><i>${T_(CLUB_NEWS_KIND[x.kind])}</i><span>${esc(x.text)}</span><em>${esc(clubNewsWhen(x))}</em></li>`).join('');
+  clubNewsRead(); clubNewsLine(clubJob);               // read now: the line says so under the card
+  return hcKeyCard(T_('News'), rows, $('cb-news'), 'nw');
+}
+clubTap('cb-news', () => cbAt, clubNewsOpen);
+
+/* ---------- a derby ---------- */
+/* Is a game of the club's one: a fixture (f), or a result in the book (its card, hcLast's shape, c). */
+const clubDerbyNext = (job, f) => !!(job && f && f.kind === 'club' && clubIsDerby(job, f));
+const clubDerbyWas = c => !!(c && c.kind === 'club' && clubJob && c.sides && c.sides[1] && c.sides[1].id === clubRival(clubJob));
+/* The word shown or not. */
+const clubDerbyMark = (id, on) => { $(id).hidden = !on; };
+
+/* ---------- the big game's card ---------- */
+let bgAt = -Infinity, bgRun = null;                                      // what Skip Ahead has played since it was pressed, while the card is up: Let It Run carries it on
+const clubBigUp = () => !$('m-big').hidden;
+/* Skip Ahead has stopped before a big game: the Club page, and the card over it. all: what it has played so far. False where the game is not there any more, or the hub has something else first. */
+function clubBigOpen(all) {
+  hcHome();
+  const B = clubBigGame(clubJob); if (!B || $('s-club').hidden) return false;
+  const job = clubJob, played = clubGames(job) > 0, f = clubAhead(job);
+  const side = (t, p) => `<li><span class="bg-shirt">${jersey(t)}</span><b data-fit="wrap">${esc(sideName(t))}</b>${played ? `<span class="bg-at">${ordinal(p.place)} · ${esc(TN_(p.pts, '{0} Point', '{0} Points'))}</span>` : ''}</li>`;
+  $('bg-eyebrow').textContent = [f.label, B.home ? T_('Home##match') : T_('Away##match')].join(' · ');
+  $('bg-title').textContent = B.name; clubDerbyMark('bg-derby', B.derby && B.why !== 'derby');
+  $('bg-sides').innerHTML = side(clubSide(job), B.you) + side(B.side, B.them);
+  $('bg-stakes').textContent = B.stakes; $('bg-stakes').hidden = !B.stakes;
+  bgRun = all; $('m-big').hidden = false; $('s-club').inert = true;
+  careerFit($('m-big')); bgAt = performance.now();
+  const go = $('bg-go'); if (typeof lastDev !== 'undefined' && lastDev === 'pad') setFocus(go); else if (go.focus) go.focus({ preventScroll:true });
+  return true;
+}
+/* Put away: by a choice on it, by Escape and the like, or by any page coming up in its place (showScreen, src/ui-match.js). What had been played, or null. */
+function clubBigShut() {
+  if (!bgRun) return null;
+  const all = bgRun; bgRun = null; $('m-big').hidden = true; $('s-club').inert = false; setFocus(null);
+  return all;
+}
+/* The keyboard's Enter, pressed twice on the result's Continue: a browser's own click with no finger in it, which the screens' hold lets by (as an interview's, ivEarly). */
+const bgEarly = e => !!e.isTrusted && !e.detail && performance.now() - bgAt < CAREER_PICK_HOLD;
+$('bg-go').addEventListener('click', e => { if (!bgEarly(e) && clubBigShut()) clubNextGo(); });
+$('bg-run').addEventListener('click', e => { const all = bgEarly(e) ? null : clubBigShut(); if (!all) return; cbRun = all; clubSkipGo('auto'); });
+/* Escape, a controller's B and Android's Back (navBack, src/input-devices.js): put away, and the Club page as it is. Held as every press on it is. */
+function clubBigBack(late = performance.now() - bgAt >= TAP_SELF) {
+  if (!late || !clubBigShut()) return false;
+  const b = $('cb-go'); if (typeof lastDev !== 'undefined' && lastDev === 'pad') setFocus(b); else if (b.focus) b.focus({ preventScroll:true });
+  return true;
+}
+$('m-big').addEventListener('keydown', e => { if (e.repeat && (e.key === 'Enter' || e.key === ' ') && e.preventDefault) e.preventDefault(); });   // a key held down is one press
+window.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || e.defaultPrevented || e.repeat || !bgRun || (typeof navLayer === 'function' && navLayer() !== $('m-big'))) return;
+  if (e.preventDefault) e.preventDefault();
+  clubBigBack();
+});
+if (window.addEventListener) window.addEventListener('resize', () => { if (bgRun) careerFit($('m-big')); });
+$('m-big').hidden = true;                              // closed until asked for (the tools' stand-in elements start open)
+DEFAULT_FOCUS['m-big'] = () => $('bg-go');
 /* =========================================================
    Leagues, a club's table page (the owner, 26 Dec 2026: "I'm in national league 2 north it's unclear what the structure look like. Let me see the league above and
    what's happening nationally so I can see what progress can look like"; the picture he approved). One screen, s-club-leagues, opened by Table on the Club page, on the
@@ -56869,12 +56965,15 @@ function hxStep() {
    foot), it gives way, as it does on every shorter one (styles.css). */
 function hxFit() {
   const v = hxRun.v, s = $('s-coach-run'), m = $('hx-matter');
+  if ($('hx-world')) $('hx-world').hidden = false;
   s.classList.remove('hx-tight'); careerFit(s);
   for (const n of s.querySelectorAll('.hx-news [data-fit="wrap"]')) if (fitOver(n)) n.style.whiteSpace = 'normal';   // on two lines by its words' own width: a box is measured in whole pixels, and half a pixel too many cut the last letter (GitHub's browser, 26 Dec 2026)
   for (const t of s.querySelectorAll('.hx-told')) t.parentNode.classList.toggle('long', careerLines(t) > 1);   // what you told the press on two lines: the place, or the news, under it gives way (styles.css)
   hxSay($('hx-where'), v.where); hxSay(m, v.matter); if (m) m.classList.toggle('bad', v.bad.includes(m.textContent));
   hxWords();
-  if (s.scrollHeight > s.clientHeight + 1) s.classList.add('hx-tight');
+  const over = () => s.scrollHeight > s.clientHeight + 1, w = $('hx-world');
+  if (w && over()) w.hidden = true;                    // the league's news: only where there is room for it
+  if (over()) s.classList.add('hx-tight');
 }
 /* Something said the longest way that fits its place (ways: the longest first): a small phone has no room for the ground's size, or a long name and Home. */
 function hxSay(e, ways) {
@@ -56905,8 +57004,9 @@ function hxOver(out, X) {
   if (X.club) hcClubMode = true;                       // the job in use is the club's (hcJob), as Automatic began
   if (!out) { cbRun = null; hcHome(); return false; }
   const all = hxDone = X.club ? clubSkipAdd(cbRun, out) : out, at = out.stop ? out.stop.id : '';
-  cbRun = ['ask', 'squad', 'world'].includes(at) ? all : null;   // these two carry it on once answered
+  cbRun = ['ask', 'squad', 'world'].includes(at) ? all : null;   // these two carry it on once answered, and so does the big game's Let It Run (bgRun, src/ui-club-news.js)
   if (at === 'ask') { if (!clubAskOpen()) hcHome(); }
+  else if (at === 'big') clubBigOpen(all);
   else if (cbRun) manageTeam();                        // Squad Day itself
   else if (!at || at === 'locked') hxHome(all);        // the season's end, a window's, the Full Game's card: whatever the hub shows first
   else { hkSkipped = all; hkSkipAt = performance.now(); hcSkippedShow(); }
@@ -56957,7 +57057,7 @@ function hxView(X, c) {
   X.at[key] = T.place; if (club) X.mid = mid;
   return { res:c.res > 0 ? 'w' : c.res < 0 ? 'l' : 'd', word, eyebrow:club ? clubLeague(hc) + ' · ' + T_('Season {0}', hc.year) : hcEyebrow(hc), title:c.label,
     where:!day ? [at] : [[at, T_('Crowd {0} of {1}##who came, and what the ground holds', langNum(day.crowd), langNum(day.holds)), turned, tickets].filter(Boolean).join(' · '), ...(turned ? [crowd + ' · ' + turned] : []), crowd + ' · ' + tickets, crowd, at],   // turned: who a full ground had no room for, as the result's own card says (clubDaySay)
-    sides:[side(me, c.us, lost), side(opp, c.them, won)], told, fell:!!told && !c.said.good, matter, bad, news, past:T.past, T, moved, next, more:!!told || !!matter.length || !!T.ko,
+    sides:[side(me, c.us, lost), side(opp, c.them, won)], told, fell:!!told && !c.said.good, matter, bad, news, world:club ? clubNewsTop(hc) : null, derby:clubDerbyWas(c), past:T.past, T, moved, next, more:!!told || !!matter.length || !!T.ko,
     say:[c.label, word, `${sideName(me)} ${c.us}, ${sideName(opp)} ${c.them}`, T.head || (T.place ? ordinal(T.place) + (upDown ? ', ' + upDown : '') : ''), told.replace(/\.$/, ''), matter[0]].filter(Boolean).join('. ') + '.' };
 }
 /* The rows of a table to show: HX.rows of them round yours, two over it where there are. */
@@ -57020,7 +57120,7 @@ function hxNext(X, opens) {
 /* ---------- drawn ---------- */
 function hxDraw() {
   const X = hxRun, v = X.v;
-  $('hx-eyebrow').textContent = v.eyebrow; $('hx-title').textContent = v.title;
+  $('hx-eyebrow').textContent = v.eyebrow; $('hx-title').textContent = v.title; clubDerbyMark('hx-derby', v.derby);
   $('hx-main').innerHTML = hxMiddle(v, X.slots && X.slots.key === v.T.key ? X.slots.at : null);
   X.slots = { key:v.T.key, at:new Map(v.T.rows.map((r, k) => [r.id, k])) };
   hxLine();
@@ -57039,7 +57139,7 @@ function hxMiddle(v, was) {
   const W = { w:[T_('W##won'), T_('Won')], d:[T_('D##drawn'), T_('Drawn')], l:[T_('L##lost'), T_('Lost')] }, T = v.T, tile = r => `<i class="hx-k ${r}" role="img" aria-label="${W[r][1]}">${W[r][0]}</i>`;
   const name = t => esc(listName(t)), chip = t => `<span class="hx-chip" style="--k:${HEX.test(t.kit) ? t.kit : '#888888'}"></span>`, score = (a, b) => `<b class="sc">${a} – ${b}</b>`;
   const card = `<div class="hx-card ${v.res}"><p class="hx-won"><b>${v.word}</b><span id="hx-where" data-fit>${esc(v.where[0])}</span></p>${v.sides.map(s => `<div class="hx-side${s.lo ? ' lo' : ''}">${jersey(s.side)}<span class="nm" data-fit="whole">${name(s.side)}</span><b>${s.pts}</b></div>`).join('')}
-    <div class="hx-news">${v.told ? `<p class="hx-matter hx-told${v.fell ? ' bad' : ''}" data-fit="wrap">${esc(v.told)}</p>` : ''}${v.matter.length ? `<p class="hx-matter${v.bad.includes(v.matter[0]) ? ' bad' : ''}" id="hx-matter" data-fit>${esc(v.matter[0])}</p>` : ''}${v.news && !(v.told && v.matter.length) ? `<p data-fit="wrap">${esc(v.news)}</p>` : ''}</div></div>`;
+    <div class="hx-news">${v.told ? `<p class="hx-matter hx-told${v.fell ? ' bad' : ''}" data-fit="wrap">${esc(v.told)}</p>` : ''}${v.matter.length ? `<p class="hx-matter${v.bad.includes(v.matter[0]) ? ' bad' : ''}" id="hx-matter" data-fit>${esc(v.matter[0])}</p>` : ''}${v.news && !(v.told && v.matter.length) ? `<p data-fit="wrap">${esc(v.news)}</p>` : ''}${v.world ? `<p class="hx-world" id="hx-world" data-fit="wrap"><i class="nw-k${NEWS_HOT.includes(v.world.kind) ? ' hot' : ''}">${T_(CLUB_NEWS_KIND[v.world.kind])}</i> ${esc(v.world.text)}</p>` : ''}</div></div>`;
   const past = v.past.slice(0, HX.past).map(r => `<li>${tile(r.res)}<span class="lb">${esc(r.lbl)}</span><span class="nm" data-fit="whole">${name(r.side)}</span>${score(r.us, r.them)}</li>`).join('');
   const row = (r, k) => { const from = was ? was.get(r.id) : k; return `<li class="${r.me ? 'me' : ''}${from == null ? ' new' : ''}" style="--d:${from == null ? 0 : from - k}"><b class="rk">${r.n}</b>${chip(r.side)}<span class="nm"><span data-fit="whole">${name(r.side)}</span>${r.me ? hkDelta(v.moved) : ''}</span><b class="pts">${r.pts}</b></li>`; };
   const tie = r => `<li class="${r.now ? 'me' : ''}">${r.two ? `<span class="nm h" data-fit="whole">${name(r.two[0])}</span>${score(r.us, r.them)}<span class="nm" data-fit="whole">${name(r.two[1])}</span>` : `${r.res ? tile(r.res) : '<i class="hx-k"></i>'}<span class="lb">${esc(r.lbl)}</span><span class="nm" data-fit="whole">${name(r.side)}</span>${r.res ? score(r.us, r.them) : '<b class="sc">–</b>'}`}</li>`;
@@ -57863,6 +57963,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     worksOpen:clubWorksOpen, worksTab:wkTab, worksPick:wkPickTap, worksUp:wkUp, worksDown:wkDown, worksBuild:wkBuild, groundArt:clubGroundArt, cabinetArt:clubCabinetArt, worksArt:wkArt, worksState:() => ({ tab:wkView, pick:wkPick, armed:wkArmed }),   // its screen (src/ui-club-works.js)
     moneyOpen:clubMoneyOpen, moneyShow:clubMoneyShow, crowd:clubCrowd, extend:clubExtend, extendWhy:clubExtendWhy, extendAsk:clubExtendAsk, extendYears:clubExtendYears,
     dealsOpen:clubDealsOpen, dealsPick:cdPickTap, dealsTab:cdTab, dealsRenew:cdRenew, dealsExtend:cdExtend, dealsRelease:cdRelease, dealsUndo:cdUndoGo, dealsAsk:cdAskGo, dealsKeep:cdKeep, dealsState:() => ({ view:cdView, pick:cdPick, ask:cdAsk, undo:!!cdUndo, said:cdSaid, no:cdNo }),   // contracts (src/ui-club-deals.js)
+    newsOpen:clubNewsOpen, newsLine:clubNewsLine, derbyWas:clubDerbyWas, bigOpen:clubBigOpen, bigShut:clubBigShut, bigBack:clubBigBack, bigUp:clubBigUp, bigRun:() => bgRun,   // the news, the derby's mark and the big game's card (src/ui-club-news.js)
     run:() => cbRun, skipAdd:clubSkipAdd, ledgerNet:clubLedgerNet, closeHtml:clubCloseHtml, infoRender:renderClubInfo,
     manageOpen, renderManage, newOpen:clubNewOpen, newGo:clubNewGo, draft:() => cnDraft, union:cnUnion, league:cnLeague, hubOpen:clubHubOpen, tableOpen:clubLeaguesOpen, leagueTap:lgTap, leagueTab:lgTab, leagueOf:lgOf, leagueSays:lgSays, leagueRating:lgRating, leagues:() => ({ pick:lgPick, view:lgView }),   // Leagues (src/ui-club-leagues.js)
     infoOpen:clubInfoOpen, onGo:clubOnGo, seasonGo:clubSeasonGo, skipGo:clubSkipGo,
