@@ -38229,7 +38229,10 @@ function matchdayFrame(dt) {
   if (d.talking === 'half' && M.phase !== 'break') daySilence();
   d.now += dt;
   if (d.captionUntil && (d.now >= d.captionUntil || M.cut || M.phase === 'break')) { $('md-caption').hidden = true; d.captionUntil = 0; }
+  const step = dt;
   if (d.intro > 0) {
+    // by the clock on the wall: a frame counts a twentieth of a second at most, and a phone slow to draw the 3D players would sit through a longer opening
+    const seen = performance.now(), dt = Math.max(step, Math.min(0.25, (seen - (d.seen ?? seen))/1000)); d.seen = seen;
     if (d.wait < DAY_TUNE.wait && m3Soon()) d.wait += dt;     // the first moment holds, dark and empty, until the 3D players are made: nobody changes his body in the middle of it
     else if (d.intro <= dt) daySkipIntro();
     else {
