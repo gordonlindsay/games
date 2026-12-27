@@ -31,6 +31,7 @@ function render(dt) {
   if (M.shake > 0) M.shake -= dt;
   const camX = cam.x + shake*Math.sin(M.rt*173)/s, camY = cam.y + shake*Math.cos(M.rt*131)/s;
   bvRelease();
+  m3Frame();                                                // the players in 3D (src/match-3d.js): what the last frame asked for
   if ((BV.on = behindOn() || dvOn() || menuDemo())) return renderBehind(dt);
   // Top and shared-screen matches still cut to the same field-level cameras.
   if (dayCurrent()) {

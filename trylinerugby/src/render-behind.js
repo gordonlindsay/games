@@ -715,7 +715,6 @@ function renderBehind(dt) {
   if (plain && M.career && M.careerPro) bvProCall(cam);      // on the grass with the ring, under the men
   bvPrepareMen(cam, dt);
   if (artReady()) artPrepare(cam);
-  if (!drill) m3Frame();                                     // the players in 3D (src/match-3d.js): what the last frame asked for
   const ctrlHuman = ctrls[0] || ctrls[1];
   if (drill) dvMen(cam, ctrlHuman, dt);
   else if (BV.fade > 0) for (const p of BV.order) drawManBehind(cam, p, ctrlHuman);

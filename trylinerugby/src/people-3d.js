@@ -355,7 +355,7 @@ void main(){vec2 t=texture(uPic,vU).rg;float a=clamp((t.g-.42)/max(fwidth(t.g),.
 });
 const P3_IRIS = ['#5b3a22', '#4a6b7a', '#3a2415', '#5d6b45'];
 /* His programs: one shadow for both settings, and each setting's own man and hair. Only what is not there yet, and each kept as it is made */
-const p3Wants = fine => (fine ? ['shade', 'manFull', 'hairFull'] : ['shade', 'man', 'hair', 'edge']), p3Has = (gl, fine) => P3.gl?.gl === gl && p3Wants(fine).every(k => P3.gl.P[k]);
+const p3Wants = fine => (fine ? ['shade', 'edge', 'manFull', 'hairFull'] : ['shade', 'edge', 'man', 'hair']), p3Has = (gl, fine) => P3.gl?.gl === gl && p3Wants(fine).every(k => P3.gl.P[k]);
 function* p3Make(G, fine = r3Fine()) {
   const S = p3Shaders();
   for (const k of p3Wants(fine)) if (!G.P[k]) {

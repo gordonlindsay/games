@@ -271,8 +271,11 @@ function packBody(p, x, floor, k, face, clip, frame, lean = 0, lift = 0, view = 
   const look = lookOf(p), pose = { ...artSprite(clip, frame, face > 0 ? view : 8 - view, false, look) };
   const r = pose.row, bottom = (r[4] - r[6] - 1.5)/ART.man.px;
   const pivot = clip === 'bind' && frame ? (frame === 1 ? 0.39 : 0.2) : 0;
-  return { p, pose, k, look, face, floor, pivot, angle:face*lean, sx:x, sy:floor - lift - k*(bottom - pivot*Math.sin(lean)) };
+  return { p, pose, k, look, face, floor, lift, view:face > 0 ? view : 8 - view, holds:false, own:false, pivot, angle:face*lean, sx:x, sy:floor - lift - k*(bottom - pivot*Math.sin(lean)) };
 }
+// a body for the 3D players: the touchline's camera is low, so the ground hardly shows. holds: the ball is in his hands, and drawn with him
+const packAsk = m => ({ clip:m.pose.clip, frame:m.pose.frame, yaw:m.view*45*D2R, tilt:0.14, ang:m.angle, ball:m.holds });
+function packHands(m, x, y) { const h = m3Hands(m.p, packAsk(m)); return h ? { x:m.sx + h.x*m.k, y:m.floor - m.lift + h.y*m.k } : packPoint(m, x, y); }
 function packPoint(body, x, y) {                           // a point on the rig, in metres in right-facing profile
   const { angle, face, k, sx, sy, pose, look } = body;
   const c = Math.cos(angle), s = Math.sin(angle);
@@ -306,6 +309,7 @@ function drawPack(bodies) {
     for (const m of bodies) {
       let state = PACK_SHIRTS.get(m.p);
       if (!state) { state = { noShadow:true }; PACK_SHIRTS.set(m.p, state); }
+      m.own = m3Figure(m.p, state, m.sx, m.floor - m.lift, m.k, packAsk(m)); if (m.own) continue;   // the players in 3D
       if (m.pivot) { packDrive(m, state); continue; }
       const nominal = Math.max(m.k, 47/V.dpr);
       artDraw(m, m.p, state, nominal, m.k/nominal, m.angle, m.pose, true);
@@ -348,7 +352,7 @@ function lineoutPack(c, g, X, sc) {
   const thrower = side(c.team, 4), k = sc*1.14*lookOf(thrower).h/1.8;
   const wind = RM ? 0 : easeIO(clamp((dt + 0.23)/0.23, 0, 1)) - 1;
   const release = packBody(thrower, X(-0.82), ground + H*0.045, k, 1, 'catch', 1, 0.105 + 0.20*wind);
-  const start = packPoint(release, 0.12, -1.965);
+  release.holds = dt <= 0; const start = packHands(release, 0.12, -1.965);
   const bodies = [dt < 0.08 ? release : packBody(thrower, release.sx, release.floor, k, 1, dt < 0.45 ? 'catch' : 'idle', 0)];
   const tags = [];
   let holder, catchAt;
@@ -370,7 +374,7 @@ function lineoutPack(c, g, X, sc) {
       (team ? 0.065 : -0.06)*high, lift*s, team ? 3 : 2);
     bodies.push(jumper);
     if (M.two) tags.push([seatOfTeam(team), x + (team ? 0.13 : -0.13)*s, floor - (lift + c.reach[team] + 0.18)*s, Math.max(16, H*0.045)]);
-    if (won) { holder = jumper; catchAt = packPoint(jumper, 0.12, -1.965); }
+    if (won) { holder = jumper; jumper.holds = t >= c.arrive + 0.08; catchAt = packHands(jumper, 0.12, -1.965); }
   }
   drawPack(bodies);
   for (const tag of tags) cutSeatTag(...tag);
@@ -386,7 +390,9 @@ function lineoutPack(c, g, X, sc) {
     y = u <= 1 ? y + (endY - y)*u - 2.8*sc*u*(1-u) : Math.min(ground - 0.1*sc, endY + (u-1)*5*sc);
   }
   ctx.fillStyle = 'rgba(0,0,0,.25)'; ellipse(x, ground, sc*0.12, sc*0.034); ctx.fill();
-  if (holder) packBall(holder, { x, y }, sc*0.94, 0.36);
+  if (holder?.own && holder.holds || dt <= 0 && release.own) { /* drawn in his hands */ }
+  else if (holder?.own) cutBall(x, y, sc*0.94, 0.36);
+  else if (holder) packBall(holder, { x, y }, sc*0.94, 0.36);
   else if (dt <= 0) packBall(release, start, sc, -0.4);
   else cutBall(x, y, sc, -0.4 + u*0.76);
 }

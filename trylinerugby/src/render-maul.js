@@ -37,9 +37,10 @@ function maulPack(c, g, mid, drive) {
     const m = packBody(p, mid + ox*scale, floor, k, face, clip, frame, lean);
     m.depth = depth;
     bodies.push(m);
-    if (ball) carrier = m;
+    if (ball) { carrier = m; m.holds = true; }
   }
   drawPack(bodies.sort((p, q) => q.depth - p.depth));
+  if (carrier.own) return;                                   // it is in his hands
   // Keep the ball readable through a wheel, pinned to the actual grip.
   const wrist = bvHands(carrier, carrier.pose, carrier.look, carrier.k, 1, carrier.angle);
   packBall(carrier, wrist, carrier.k*0.87, carrier.face*0.37);
