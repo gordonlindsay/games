@@ -10,8 +10,12 @@
      working under them, and while they are open the push drawn on the pitch. Under the pitch, the live text (src/coach-live.js): what happens, by
      name, and between, a hint of what is working and what is not. A try flashes up over the pitch once, with the side, its colours and who scored.
    - Highlights: Fast between the big moments, Normal for about four seconds around a try, a long line break or a turnover in a 22.
-   - Decisions (never on Kids; the rules in src/coach-watch.js): the slider over Tactics, Full Auto to Every Moment, moved at any time and
-     remembered. At a penalty of yours it asks about, the match waits and the panel is the call: Posts, Corner and Tap, the assistant's marked.
+   - Decisions (never on Kids; the rules in src/coach-watch.js and src/coach-calls.js): the slider over Tactics, Full Auto to Every Moment, moved at any time and
+     remembered. At a moment it asks about, the match waits and the panel is the card for it (look B, the owner, 26 Dec 2026: "I like it"):
+     a scrum of yours (Left, Keep Hold, Right, as they lie on the pitch, the three ways out of it drawn there, the one under the finger or the ring in
+     gold), a man of yours through (on with it himself, or the pass), a penalty of yours (Posts, Corner, Tap and Scrum, the assistant's marked). The
+     words and numbers are the question's own (hcWatchAsk); the line under the pitch says the call as it is made, the run goes the way called, a
+     try from it says Your Call on its flash, and full time names the one that mattered most (hcWatchCredit). Nothing here moves the match.
    - Half time: the half-time talk's pop-up (Play's own three, the same draw; src/ui-coach-talk.js) over the momentum line so far, then Second Half. The break holds until
      Second Half is pressed, whatever panel is open (Tactics at half time included); the break is itself a stop, so Pause goes and Second
      Half always plays on. Full time: the whole line, and Result, the result's Full-Time Talk as after Play.
@@ -31,12 +35,14 @@ const HW = { normal:1/210, fast:4, slow:[0.012, 0.006], step:0.05, gap:5.2 };   
    all). Display only: the events, and so the result, are the model's. */
 const HW_BEAT = { normal:1.6, fast:1 }, HW_HELD = { try:1, goal:1, wide:1, golden:1, break:0.5, touch:0.5, tap:0.5, whistle:0.5 };
 const HW_HELD_BEFORE = { break:'try', touch:'lineout' };   // held only before this
+const HW_LOST = 0.75;                                     // a scrum you called and lost, a share of the beat: no other set piece is held (above)
+const HW_RUN = { normal:1.4, fast:0.9 };                 // seconds from a call at a scrum, or of a man through, to what comes of it: at the least, and in Highlights about so many whatever its clock (Keep Hold's is three times a run's), so the line that says it is read and the run is seen
 const HW_SPEEDS = { key:K_('Highlights'), normal:K_('Normal##speed'), fast:K_('Fast##speed') };
 /* The live text (the owner, 25 Dec 2026): a line stays up long enough to read, at every speed: read (seconds: a start, one more for so many letters, a
    Japanese one for two, between a least and a most), whatever comes in the meantime waiting its turn; only what the whole ground looks at (now) goes
    straight up. big: what may wait three events for its turn (wait), where a carry gives way to the next. After hint lines of play, a hint, if one is true;
    and one after rest seconds with nothing new to say. soon: about how long a carry's line takes to read (hwSoon). flash: how long a try's flash is up, the match held for it, so never two in a second. */
-const HW_LIVE = { read:{ base:0.8, per:26, min:1.5, max:3.2 }, hint:2, rest:1, wait:3, soon:1.8, flash:1.2 };
+const HW_LIVE = { read:{ base:0.8, per:26, min:1.5, max:3.2 }, hint:2, rest:1, wait:3, soon:1.8, flash:1.2, yours:2 };   // yours: a flash that says Your Call as well, long enough to read both
 const HW_NOW = { try:1, conv:1, miss:1, goal:1, wide:1, golden:1, half:1, full:1 }, HW_BIG = { break:1, error:1, turnover:1, penalty:1 }, HW_TOLD = { try:1, goal:1, golden:1, half:1, full:1 };   // told: a screen reader's, the rest would never stop
 let hkW = null, hkWatchAt = -Infinity, hkWPanelAt = -Infinity;
 const hwCalm = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
@@ -76,6 +82,7 @@ function hwOpen(m) {
     names:hcSheetMen(hc, L.s && hcSheetOk(hc, L.s) ? L.s : hcSheet(hc)).xi.map(hcName), pos:null, ball:null, said:'', talk:null, mark:0, lastSaid:null, view:null };
   const k1 = hkW.kit[1]; hkW.worn = { id:opp.id, kit:k1.fill, trim:k1.trim, design:k1.design, hoops:k1.hoops, third:k1.third, edge:k1.edge };   // their shirt in the strip as worn: the change kit where the two clash, as the dots
   hkW.ink = hwInks(hkW.kit);
+  hkW.his = HW_HIS[hcCat(hc)]; hkW.asked = {}; hkW.made = (L.w.cl || []).slice(); hkW.across = {}; hkW.ran = hkW.press = hkW.credit = null;   // the calls (below): the words of the men's game or the women's; each question by its event; every call made (hwLog); how far across the pitch a run was called; the call last made; the button under a finger; what they brought
   hkW.ground = { ...(hcIsClub(hc) ? clubGroundSeen(hc, f) : { step:HW_ROWS.length - 1, fill:0.97, own:false }), home:f.home === f.user ? 0 : 1 };   // the ground round the pitch (hwStands)
   hkW.p = hkW.at ? m.events[hkW.at - 1].t : 0;
   hkW.live = { t:Infinity, need:0, wait:null, plays:0, used:{}, hint:null, last:[], tire:hcLiveTire(hcSheetMen(hc, L.s && hcSheetOk(hc, L.s) ? L.s : hcSheet(hc)).xi, hkW.kids) };
@@ -109,13 +116,13 @@ function hcWatchFrame(dt) {
     W.p += dt*HW.normal*hwRate(W);
     let changed = false, halved = false;
     while (W.at < n && ev[W.at].t <= W.p + 1e-9) {
-      const e = ev[W.at++]; changed = true;
+      const e = ev[W.at++], q = hcWatchLive() && hcWatchAsk(W.m, W.at); changed = true;
+      if (q) { W.p = e.t; hwAsk(q); hcWatchMark(W.at); W.mark = e.t; break; }
       hwSay(e);
       if (e.k === 'half') { W.mode = 'half'; W.brk = true; W.p = e.t; hkWPanelAt = performance.now(); hcWatchMark(W.at); W.mark = e.t; halved = true; break; }
-      if (hcWatchLive() && hcWatchAsks(W.m, W.at)) { W.call = e.call; W.from = W.mode; W.mode = 'call'; W.p = e.t; W.live.wait = null; hwLiveUp(T_('Penalty · {0} m out', 100 - e.x), 0); hkWPanelAt = performance.now(); hcWatchMark(W.at); W.mark = e.t; menuSound('message'); break; }
       if (e.p || e.t - W.mark >= HW.step) { hcWatchMark(W.at); W.mark = e.t; }   // a score, or another twentieth of the match
       const hold = hwHold(e, ev[W.at]);
-      if (hold) { W.beat = Math.max(hold*(W.speed === 'fast' ? HW_BEAT.fast : HW_BEAT.normal), e.k === 'try' ? HW_LIVE.flash : 0); W.p = e.t; break; }
+      if (hold) { W.beat = Math.max(hold*(W.speed === 'fast' ? HW_BEAT.fast : HW_BEAT.normal), e.k === 'try' ? W.flash : 0); W.p = e.t; break; }
     }
     if (W.at >= n) { hwWhistle(); changed = true; }
     if (changed) { hwView(); hwRender(); if (W.call && focusEl) setFocus(DEFAULT_FOCUS['s-coach-watch']()); }
@@ -127,20 +134,22 @@ function hcWatchFrame(dt) {
   if (typeof crowdWatch === 'function') crowdWatch(hcWatchBed() ? hwExcite(W) : 0);
 }
 /* How long to hold a scene (a share of the beat; 0 for none) before the next event, when that one comes at the same moment: a try, a kick at
-   goal, golden point's call, the line break that scored, a kick to touch before its lineout, the last play before the whistle, and any
-   phase past a half's hooter (its clock stopped, hwCapped). */
+   goal, golden point's call, the line break that scored, a kick to touch before its lineout, the last play before the whistle, a scrum you
+   called and lost, and any phase past a half's hooter (its clock stopped, hwCapped). */
 function hwHold(e, next) {
   if (e.k === 'try') return HW_HELD.try;                 // always, for its flash (HW_BEAT, and never less than the flash: hcWatchFrame)
   if (!next || next.t > e.t + 1e-9) return 0;
+  if (e.k === 'scrum' && hkW.ran && hkW.ran.c === 'scrum' && hkW.ran.at === hkW.at - 1) return HW_LOST;   // the one you called at a penalty: seen to be packed before the ball is theirs
   if (HW_HELD[e.k] && (!HW_HELD_BEFORE[e.k] || next.k === HW_HELD_BEFORE[e.k])) return HW_HELD[e.k];
   return next.k === 'half' || next.k === 'full' || hwCapped(e) ? HW_HELD.whistle : 0;
 }
 /* An event at its period's last moment: the model's clock past the hooter (the half's end, or golden point's), as it rounds it. */
 const hwCapped = e => e.t >= Math.round(hcmShare(e.h, Infinity, GOLD_SHARE())*10000)/10000 - 1e-9;
-/* The speed now: Fast, Normal, or in Highlights Fast but for the slow window round a key moment. */
+/* The speed now: Fast, Normal, or in Highlights Fast but for the slow window round a key moment and what a call at a scrum, or of a man through, brings. */
 function hwRate(W) {
   if (W.speed === 'normal') return 1;
   if (W.speed === 'fast') return HW.fast;
+  if (hwRunning(W)) return W.ran.rate;
   const ev = W.m.events;
   for (let i = Math.max(0, W.at - 3); i < Math.min(ev.length, W.at + 12); i++) {
     const e = ev[i]; if (!hcWatchKey(e, ev[i + 1])) continue;
@@ -151,8 +160,10 @@ function hwRate(W) {
 function hwWhistle() {
   const W = hkW; if (W.mode === 'full') return;
   W.mode = 'full'; W.paused = false; hkWPanelAt = performance.now();
+  W.credit = hwCredit(W);                              // before the match is recorded, which puts its log away
   W.card = hcWatchLive() ? hcWatchFinish() : hcLast;   // recorded now: the job moves on whether or not Result is pressed
   if (W.card && W.card.res) menuSound(W.card.res > 0 ? 'cheer' : 'groan');
+  if (W.credit && W.credit.best) hwTell($('hw-live').textContent, hwYours() + ': ' + hwWas(W.credit.best), hwWhen(W.credit.best), hwBrought(W.credit.best));
 }
 /* The ticker's line for an event, and the crowd's swell on a score. */
 function hwWho(s, n) {
@@ -219,7 +230,7 @@ function hwLasts(key, secs, ahead) {
   const W = hkW, ev = W.m.events, end = W.p + secs*HW.normal*(W.speed === 'normal' ? 1 : HW.fast);
   for (let i = W.at; i < ev.length && ev[i].t <= end; i++) {
     const e = ev[i], next = ev[i + 1];
-    if (HW_NOW[e.k] || (e.k === 'break' && next && next.k === 'try') || (hcWatchLive() && hcWatchAsks(W.m, i + 1))) return false;
+    if (HW_NOW[e.k] || (e.k === 'break' && next && next.k === 'try') || (hcWatchLive() && hcWatchAsk(W.m, i + 1))) return false;
     if (!(ahead[i] = ahead[i] || hwHints(i + 1, hcWatchView(ev, i + 1))).some(h => h.key === key)) return false;
   }
   return true;
@@ -242,24 +253,171 @@ function hwSay(e) {
   const W = hkW, L = W.live, kind = HW_NOW[e.k] ? 2 : HW_BIG[e.k] ? 1 : hcLiveKind(e) ? 0 : -1, next = W.m.events[W.at];
   if (kind === 2 || (e.k === 'break' && next && next.k === 'try')) { L.wait = null; L.plays++; hwLiveUp(hwLine(e), e.s != null && e.n ? e.s : null); }
   else if (kind >= 0 && (!L.wait || kind >= L.wait.kind || W.at - L.wait.at > HW_LIVE.wait)) L.wait = { e, kind, at:W.at };
-  if (HW_TOLD[e.k]) { const v = hcWatchView(W.m.events, W.at).score; $('hw-live').textContent = W.said + ' ' + sideName(W.me) + ' ' + v[0] + ', ' + sideName(W.opp) + ' ' + v[1]; }
-  if (e.k === 'try') hwFlash(e);
+  const mine = e.k === 'try' && e.s === 0 && hcWatchLive() ? hcWatchCredited(W.m, W.at, hwLog()) : null;   // the call it came from
+  if (HW_TOLD[e.k]) { const v = hcWatchView(W.m.events, W.at).score; $('hw-live').textContent = W.said + ' ' + sideName(W.me) + ' ' + v[0] + ', ' + sideName(W.opp) + ' ' + v[1]; if (mine) hwTell($('hw-live').textContent, hwYours() + ': ' + hwWas(mine)); }
+  if (e.k === 'try') hwFlash(e, mine);
   if (e.k === 'try' && typeof bedSwell === 'function') bedSwell(e.s === 0 ? 'roar' : 'cheer');
   if (e.k === 'try' && W.speed !== 'fast') menuSound(e.s === 0 ? 'cheer' : 'groan');
 }
 /* A try (the owner, 25 Dec 2026: "when you score a try, it should flash"): over the pitch and the panel, once, the word, the side in its own colours and
-   who scored, for HW_LIVE.flash seconds, the match held for them (hwHold). It fades in and out; with reduced motion asked for it is simply there, then gone. */
-function hwFlash(e) {
-  const W = hkW, el = $('hw-flash'), k = W.kit[e.s], on = luma(k.fill) > 0.55 ? '#111111' : '#ffffff';
-  el.style.cssText = `--kit:${k.fill};--trim:${HEX.test(k.trim) ? k.trim : on};--on:${on}`;
-  el.innerHTML = `<b>${T_('Try')}</b><span class="hw-fs"><span data-fit>${esc(sideName(e.s === 0 ? W.me : W.opp))}</span></span><span class="hw-fw">${esc(hwWho(e.s, e.n))}</span>`;
-  el.hidden = true; void el.offsetWidth; el.hidden = false; W.flash = HW_LIVE.flash; W.upFor = e.s;   // the crowd up for it too, if it is the home side's (hwStands)
+   who scored, for HW_LIVE.flash seconds, the match held for them (hwHold). It fades in and out; with reduced motion asked for it is simply there, then gone.
+   One that came from a call of yours (mine) says so under them, and what the call was, and stays a little longer to be read. */
+function hwFlash(e, mine = null) {
+  const W = hkW, el = $('hw-flash'), k = W.kit[e.s], on = luma(k.fill) > 0.55 ? '#111111' : '#ffffff', secs = mine ? HW_LIVE.yours : HW_LIVE.flash;
+  el.style.cssText = `--kit:${k.fill};--trim:${HEX.test(k.trim) ? k.trim : on};--on:${on};--secs:${secs}s`;
+  el.innerHTML = `<b>${T_('Try')}</b><span class="hw-fs"><span data-fit>${esc(sideName(e.s === 0 ? W.me : W.opp))}</span></span><span class="hw-fw">${esc(hwWho(e.s, e.n))}</span>${mine ? `<span class="hw-fc"><i>${hwYours()}</i><b data-fit>${esc(hwWas(mine))}</b></span>` : ''}`;
+  el.hidden = true; void el.offsetWidth; el.hidden = false; W.flash = secs; W.upFor = e.s;   // the crowd up for it too, if it is the home side's (hwStands)
   careerFit(el);
 }
+/* ---------- the calls ---------- */
+/* What you are asked (hcWatchAsk, src/coach-calls.js), on its card: every word is here, every number and reason the question's own. A call has its word on
+   the button (name), what it is called afterwards, on a try's flash and at full time (was; its name where it has none), and what the line under the pitch
+   says as it is made (now, else that); {0} is the player it goes to. The men's game and the women's have their own words for a player who goes on alone,
+   and for who scored (HW_HIS). */
+const HW_CALLS = {
+  left:{ name:K_('Left##a call at your scrum'), now:K_('Left It Goes: {0}'), was:K_('Left, to {0}') },
+  hold:{ name:K_('Keep Hold##a call at your scrum'), now:K_('We Keep Hold') },
+  right:{ name:K_('Right##a call at your scrum'), now:K_('Right It Goes: {0}'), was:K_('Right, to {0}') },
+  pass:{ name:K_('Pass##a call: to the player outside'), was:K_('Pass to {0}') },
+  scrum:{ name:K_('Scrum##a penalty call') },
+};
+const HW_HIS = {
+  men:{ name:K_('Back Himself##a call: on with it alone'), was:K_('{0} Backs Himself'), scored:K_('He scored.') },
+  women:{ name:K_('Back Herself##a call: on with it alone'), was:K_('{0} Backs Herself'), scored:K_('She scored.') },
+};
+/* The reasons, by the question's own ids: the word for one that adds to the chance, and for one that takes from it. A special skill (star) has its own name. */
+const HW_WHY = {
+  quick:[K_('Quicker##than the player facing them'), K_('Slower##than the player facing them')], hands:[K_('Good Hands'), K_('Poor Hands')],
+  fresh:[K_('Fresher##than the player facing them'), K_('Tired')], weak:[K_('Their Weak Side'), K_('Their Strong Side')], seen:[K_('They Expect It'), K_('They Expect It')],
+  near:[K_('Near the Line'), K_('Near the Line')], far:[K_('Long Way Out'), K_('Long Way Out')], safe:[K_('Safest##of the calls on offer')],
+};
+const HW_COUNT = ['', '', K_('two##points'), K_('three##points'), K_('four##points'), K_('five##points'), K_('six##points'), K_('seven##points'), K_('eight##points'), K_('nine##points'), K_('ten##points')];
+const hwMan = n => hkW.names[n - 1] || '';
+const hwWords = c => (c === 'go' ? hkW.his : HW_CALLS[c] || { name:HC_CALL.names[c] });
+const hwYours = () => T_('Your Call##the call that was made, named afterwards');   // the penalty card's heading, Your Call, asks for one: another phrase in most languages
+const hwWas = k => { const w = hwWords(k.c); return T_(w.was || w.name, hwMan(k.n)); };   // a call made ({ c, n }, as hcWatchCredit has it), as it is named afterwards
+const hwNow = k => { const w = hwWords(k.c); return w.now ? T_(w.now, hwMan(k.n)) : hwWas(k); };
+/* A question comes up: the match waits, the panel is its card, the line under the pitch says where, and a screen reader is told it all. On W.call it has a
+   penalty's own offer beside it (its odds and metres, and a, the assistant's pick) and, for a man through, a: on with it, what he does anyway. */
+const hwAskOf = q => ({ ...q.call, ...q, a:q.call ? q.call.a : q.q === 'through' ? 'go' : null });
+function hwAsk(q) {
+  const W = hkW;
+  W.call = hwAskOf(q); W.asked[W.at] = q; W.from = W.mode; W.mode = 'call'; W.live.wait = null;
+  const x = Math.round(q.x);
+  hwLiveUp(q.q === 'scrum' ? T_('Scrum, our ball, {0} metres out.', x) : q.q === 'through' ? T_('{0} is through! {1} metres to go.', hwMan(q.n), x) : T_('Penalty · {0} m out', x), 0);
+  hwTell(...(q.q === 'pen' ? [hwAskHead(q)[0], W.said] : [W.said, hwAskHead(q)[1]]), ...q.opts.map(o => hwOptSay(hwOpt(W.call, o))));
+  hkWPanelAt = performance.now(); menuSound('message');
+}
+const hwTell = (...says) => { $('hw-live').textContent = says.filter(Boolean).map(s => (/[.!?。！]$/.test(s) ? s : s + '.')).join(' '); };   // a screen reader's, each a sentence
+const hwAskHead = q => (q.q === 'scrum' ? [T_('Your Scrum'), T_('Chance of a Big Gain')] : q.q === 'through' ? [T_('{0} Is Through', hwMan(q.n)), T_('Chance of a Try')] : [T_('Your Call'), '']);
+/* A button's words, the same for the eye and for a screen reader: the call, a scrum's side, who, the chance, the reasons with what each adds in points (at
+   most the question's two), and Riskier with no number; a penalty's as they were: what it brings, and whether it is the assistant's. */
+function hwOpt(q, o) {
+  const name = T_(hwWords(o.id).name), pen = q.q === 'pen';
+  if (pen) {
+    const gain = q.m > 2 ? T_('{0} m gained', q.m) : T_('5 m from the line');
+    return { id:o.id, name, own:!!o.own, tags:[], says:o.id === 'posts' ? T_('3 points · {0}% chance', q.g) : o.id === 'corner' ? (q.z ? T_('{0}, then the whistle##metres gained', gain) : T_('{0}, then a lineout##metres gained', gain)) : o.id === 'tap' ? T_('Run it from here') : T_('Pack down, then pick a side') };
+  }
+  const tags = (o.tags || []).map(t => {
+    const w = t.id === 'star' ? TRAIT_BY[t.t] && [TRAIT_BY[t.t].name] : HW_WHY[t.id]; if (!w || (t.id !== 'safe' && !t.v)) return null;
+    return { text:T_(w[t.v < 0 ? 1 : 0] || w[0]), n:t.id === 'safe' ? '' : (t.v < 0 ? '−' : '+') + Math.abs(t.v), k:t.id === 'safe' ? '' : t.v < 0 ? 'down' : 'up' };
+  }).filter(Boolean).slice(0, 2);
+  if (o.risky) tags.push({ text:T_('Riskier##than the other calls'), n:'', k:'down risk' });
+  return { id:o.id, name, side:o.side === 'short' ? T_('Short Side##of a scrum') : o.side === 'open' ? T_('Open Side##of a scrum') : '', who:o.id === 'hold' ? T_('Forwards') : hwMan(o.n), p:o.p + '%', tags };
+}
+const hwOptSay = w => [w.name, w.side, w.who, w.says, w.own && T_('Assistant##the assistant coach’s choice'), w.p, ...w.tags.map(t => t.text + (t.n && ' ' + t.n))].filter(Boolean).join(', ');
+function hwCard(q) {
+  const [head, small] = hwAskHead(q), opts = q.opts.map(o => hwOpt(q, o));
+  if (q.q === 'pen') return `<p class="lbl hw-ph" data-fit>${head}</p><div class="hw-calls${opts.length > 3 ? ' four' : ''}">${opts.map(w => `<button class="btn hw-call" data-call="${w.id}"${w.own ? ' data-own' : ''}><span class="hw-ct"><b data-fit>${w.name}</b>${w.own ? `<span class="lbl" data-fit>${T_('Assistant##the assistant coach’s choice')}</span>` : ''}</span><span class="hw-cs" data-fit="wrap">${w.says}</span></button>`).join('')}</div>`;
+  return `<p class="hw-qh"><b data-fit>${esc(head)}</b><span data-fit>${small}</span></p><div class="hw-qs">${opts.map(w => `<button class="btn hw-q" data-call="${w.id}" aria-label="${esc(hwOptSay(w))}"><span class="hw-qn"><b data-fit>${w.name}</b>${w.side ? `<i>${w.side}</i>` : ''}</span><span class="hw-qw"><em data-fit>${esc(w.who)}</em>${w.tags.map(t => `<span class="hw-why${t.k ? ' ' + t.k : ''}">${t.text}${t.n && ` <b>${t.n}</b>`}</span>`).join('')}</span><span class="hw-qp">${w.p}</span></button>`).join('')}</div>`;
+}
+/* The card made to fit once it is drawn: its heading and the small words beside it on one line, where a point or two smaller does it (HW_HEAD px at the
+   least; else they take two); and where its buttons run past their place, as they can on the smallest phones or in the longer languages, the one with
+   the most to say gives up the smaller of its two reasons, then another. Nothing is cut, and nothing is smaller than can be read. */
+const HW_HEAD = 16;
+function hwRoom() {
+  const box = hwQ('.hw-qs'), head = hwQ('.hw-qh b'), small = hwQ('.hw-qh span'); if (!box || !box.clientHeight) return;
+  const under = () => small.getBoundingClientRect().top > head.getBoundingClientRect().top + head.getBoundingClientRect().height*0.8, was = head.style.fontSize;
+  for (let px = parseFloat(getComputedStyle(head).fontSize); under() && px > HW_HEAD;) head.style.fontSize = --px + 'px';
+  if (under()) head.style.fontSize = was;
+  const over = b => b.scrollHeight > b.clientHeight + 1 || b.scrollWidth > b.clientWidth + 1, why = b => [...b.querySelectorAll('.hw-why:not(.risk):not([hidden])')];
+  while (over(box) || [...box.children].some(over)) {
+    const most = [...box.children].filter(b => why(b).length > 1).sort((a, b) => over(b) - over(a) || b.querySelectorAll('.hw-why:not([hidden])').length - a.querySelectorAll('.hw-why:not([hidden])').length)[0]; if (!most) return;
+    why(most)[1].hidden = true;
+  }
+}
+/* How far across the pitch (0 to 70, your left the top) a scrum of yours is packed, nearer its short side, and the three ways out of it, as they are drawn (hwLanes). */
+const HW_OUT = { short:[2.5, 14.5], hold:[17, 31], open:[33.5, 67.5], run:{ short:9, hold:24, open:54 } };
+const hwFlip = (q, y) => (q.short === 'right' ? 70 - y : y), hwSideOf = (q, c) => (c === 'hold' ? 'hold' : c === q.short ? 'short' : 'open');
+const hwWay = (q, c) => HW_OUT[hwSideOf(q, c)].map(y => hwFlip(q, y)).sort((a, b) => a - b);
+/* The call under a finger or the mouse, a controller's ring or the keyboard's focus: its way is the gold one. */
+function hwLit() {
+  const key = typeof document.activeElement === 'object' && document.activeElement, el = focusEl && focusEl.dataset && focusEl.dataset.call ? focusEl : key && key.matches && key.matches('[data-call]:focus-visible') ? key : null;
+  return hkW.press || (el ? el.dataset.call : null);
+}
+/* On the pitch while the card is up: the three ways out of a scrum, faint, the one lit in gold, which stays till the run comes; of a man through, the way ahead of him or the pass, once lit. */
+function hwLanes(g, s, P, rad) {
+  const W = hkW, q = W.call || (hwRunning(W) && W.ran.q === 'scrum' ? W.ran : null); if (!q || q.q === 'pen') return;
+  const lit = W.call ? hwLit() : q.c, px = Math.max(1.6, 0.42*s);
+  const lane = ([y0, y1], x0, x1, on) => {
+    const [x, y] = P(x0, y0), w = (x1 - x0)*s, h = (y1 - y0)*s, r = Math.min(1.7*s, h/3);
+    g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h);
+    g.fillStyle = on ? 'rgba(20,40,20,.55)' : 'rgba(20,40,20,.22)'; g.fill(); g.lineWidth = on ? px*1.25 : px; g.strokeStyle = on ? C.ctrl : 'rgba(244,241,232,.42)'; g.stroke();
+  };
+  if (q.q === 'scrum') {
+    const from = 110 - q.x + 12.5, x1 = from < 95 ? Math.min(109, from + 26) : 119, x0 = Math.min(from, x1 - 14);   // from just past their line, so far on, or to the try line (over it from close in)
+    for (const c of ['left', 'hold', 'right'].sort((a, b) => (a === lit) - (b === lit))) if (W.call || c === lit) lane(hwWay(q, c), x0, x1, c === lit);
+    return;
+  }
+  const at = W.pos && W.pos[0][q.n - 1], to = (q.opts.find(o => o.id === 'pass') || {}).n, man = to && W.pos && W.pos[0][to - 1]; if (!at || !lit) return;
+  if (lit === 'go') { const x1 = at[0] < 92 ? 109 : 119, y = clamp(at[1], 7, 63); lane([y - 6, y + 6], Math.min(at[0] + 4, x1 - 8), x1, true); }
+  else if (man) { const a = P(at[0], at[1]), b = P(man[0], man[1]); g.strokeStyle = C.ctrl; g.lineWidth = px*1.4; g.setLineDash([1.6*s, 1.2*s]); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); g.setLineDash([]); g.beginPath(); g.arc(b[0], b[1], rad*1.35, 0, Math.PI*2); g.stroke(); }
+}
+/* The call made at a scrum or of a man through, and its run not shown yet. */
+const hwRunning = W => !!W.ran && W.ran.q !== 'pen' && W.ran.at === W.at;
+/* The seven and theirs at a scrum you are asked about: packed nearer its short side, the scrum-half and the fly-half on the open side of it, a wide man of yours out on
+   each side with theirs facing (your No. 6 the left, their No. 7). */
+function hwPack(q, bx) {
+  const y = v => hwFlip(q, v), rows = [19, 23, 27].map(y).sort((a, b) => a - b), top = q.short === 'right' ? 12 : 9, foot = q.short === 'right' ? 61 : 58, wide = c => bx - (c === q.short ? 10 : 14);
+  const us = [...rows.map(v => [bx - 1.8, v]), [bx - 4, y(31)], [bx - 12, y(38)], [wide('left'), top], [wide('right'), foot]];
+  const them = [...rows.map(v => [bx + 1.9, v]), [bx + 4.4, y(31)], [bx + 10, y(40)], [bx + 10, foot], [bx + 10, top]];
+  return { p:[us, them], ball:[bx, y(28)], car:[0, 4] };
+}
+/* A man of yours through, where he went through (never how far he will get): the men he beat behind him, their last one ahead, the player the pass would go to at his
+   shoulder on the open side. */
+function hwClear(q, by) {
+  const bx = 10 + q.from, side = by < 35 ? 1 : -1, to = (q.opts.find(o => o.id === 'pass') || {}).n, at = ([x, y]) => [clamp(bx + x, 1, 119), clamp(by + side*y, 1, 69)], us = [];
+  const spots = [...(to ? [] : [[-3, 11]]), [-9, 29], [-7, 21], [-15, 11.5], [-13, 20.5], [-19, 17]];   // a small phone's dot, 5.6 metres, between any two of them
+  us[q.n - 1] = [bx, by]; if (to) us[to - 1] = at([-3, 11]);
+  [7, 6, 5, 4, 3, 2, 1].filter(n => n !== q.n && n !== to).forEach((n, i) => { us[n - 1] = at(spots[i]); });
+  return { p:[us, [[-8, 2], [-14.5, 5], [-10, 15.5], [-9.5, 8], [15, 8], [-6.5, -5], [-4, 33]].map(at)], ball:[bx + 0.6, by], car:[0, q.n] };
+}
+/* And once it is called and is a try, the run to the line, whoever has it: the rest strung out behind, their last man beaten too. */
+function hwHome(q, by, n) {
+  const r = hwClear(q, by), run = r.p[0][n - 1], on = 109 - run[0], side = by < 35 ? 1 : -1;
+  for (const p of r.p) for (const v of p) if (v !== run) v[0] = clamp(v[0] + 0.8*on, 1, 104);
+  r.p[1][4] = [103.5, clamp(run[1] + side*6, 1, 69)]; run[0] = 109;
+  return { p:r.p, ball:[109.6, run[1]], car:[0, n] };
+}
+/* The log with every call made on this screen in it, for what they brought: the match's own keeps only those that change it, and on with it himself, or the
+   assistant's penalty, was your call too when you pressed it. */
+const hwLog = () => ({ ...hcWatchLive().w, cl:hkW.made });
+/* What the calls brought, for full time (hcWatchCredit, src/coach-calls.js): the points of all their attacks, and the one that mattered most, with who scored from it (by). */
+function hwCredit(W) {
+  const K = !W.kids && hcWatchLive() ? hcWatchCredit(W.m, hwLog(), W.at) : null;
+  return K && { pts:K.pts, best:K.best };
+}
+/* When it was made, and how the match stood; then what came of it. */
+function hwWhen(b) {
+  const at = hcWatchClockText(b.mins), n = Math.abs(b.d), many = n > 1 ? T_(HW_COUNT[n] || String(n)) : '';
+  return !n ? T_('At {0}, level.##the score', at) : b.d < 0 ? (n > 1 ? T_('At {0}, {1} points down.', at, many) : T_('At {0}, one point down.', at)) : n > 1 ? T_('At {0}, {1} points up.', at, many) : T_('At {0}, one point up.', at);
+}
+const hwBrought = b => (b.by ? (b.by === b.n ? T_(hkW.his.scored) : T_('{0} scored.', hwMan(b.by))) : b.tries ? T_('It led to a try.') : T_('It brought {0} points.', T_(HW_COUNT[b.pts] || String(b.pts))));
+
 /* The crowd's excitement: the ball's nearness to the line its side attacks. */
 function hwExcite(W) {
   const e = W.at ? W.m.events[W.at - 1] : null; if (!e) return 0;
-  const to = e.s === 0 ? 100 - e.x : e.x;
+  const to = W.call ? W.call.x : e.s === 0 ? 100 - e.x : e.x;   // a man through: from where he went through, till you have called
   return clamp((50 - to)/45, 0, 1);
 }
 
@@ -303,8 +461,8 @@ function hwLane(e, i) {
   return { left:16, centre:35, right:54 }[hcChannelOf(e.n)] ?? null;
 }
 function hwSpot(e, i) {
-  const X = x => 10 + clamp(x, 0, 100), out = [[], []];
-  const wave = Math.sin(i*0.9 + (hkW ? hkW.m.seed % 7 : 0)), lane = hwLane(e, i), lat = lane == null ? 35 + 22*wave : lane + 7*wave;
+  const X = x => 10 + clamp(x, 0, 100), out = [[], []], q = hkW && hkW.asked[i], called = hkW ? hkW.across[i] : null;   // a question's own event; a run the way it was called
+  const wave = Math.sin(i*0.9 + (hkW ? hkW.m.seed % 7 : 0)), lane = hwLane(e, i), lat = called != null ? called : lane == null ? 35 + 22*wave : lane + 7*wave;
   if (!e || e.k === 'half' || e.k === 'full' || e.k === 'golden' || e.k === 'ko') {
     const kicker = e && e.k === 'ko' ? e.s : -1;
     for (const s of [0, 1]) for (let n = 1; n <= 7; n++) {
@@ -325,6 +483,11 @@ function hwSpot(e, i) {
     }
     out[s][1] = [bx, by];
     return { p:out, ball:[bx, by], car:[s, 2] };
+  }
+  if (e.k === 'scrum' && q && q.q === 'scrum') return hwPack(q, bx);
+  if (q && q.q === 'through' && hkW.call && hkW.call.at === i) return hwClear(q, by);   // till it is answered: after it, how far he got
+  if (q && q.q === 'through' && hwRunning(hkW) && hkW.ran.at === i) {   // the run, with whoever it was called to
+    const next = hkW.m.events[i]; e = { ...e, n:hkW.ran.n || e.n }; if (next && next.k === 'try' && next.s === 0) return hwHome(q, hkW.ran.y, e.n);
   }
   if (e.k === 'scrum') {
     for (let n = 1; n <= 7; n++) {
@@ -358,9 +521,11 @@ function hwStep(dt) {
   const W = hkW, tgt = hwPlace(W.at ? W.m.events[W.at - 1] : null, W.at);
   W.car = tgt.car;
   if (!W.pos || hwCalm()) { W.pos = tgt.p.map(r => r.map(q => q.slice())); W.ball = tgt.ball.slice(); return; }
-  const k = 1 - Math.exp(-dt*(W.paused ? 6 : 5*hwRate(W)));
+  const k = 1 - Math.exp(-dt*(W.paused ? 6 : W.call ? 5 : hwRunning(W) ? 2.5 : 5*hwRate(W)));   // to a question at a run, whatever the speed, and a man through seen to run
   for (const s of [0, 1]) for (let i = 0; i < 7; i++) for (const j of [0, 1]) W.pos[s][i][j] += (tgt.p[s][i][j] - W.pos[s][i][j])*k;
-  for (const j of [0, 1]) W.ball[j] += (tgt.ball[j] - W.ball[j])*Math.min(1, k*1.6);
+  const run = hwRunning(W) && W.ran.q === 'through' && W.car ? W.pos[0][W.car[1] - 1] : null;   // a man through has the ball with him, or it is on its way to the one it was passed to, who then has it: never on ahead of either
+  if (run && Math.hypot(run[0] - W.ball[0], run[1] - W.ball[1]) < 4) W.ran.held = true;
+  for (const j of [0, 1]) W.ball[j] += run ? (run[j] + (j ? 0 : 0.8) - W.ball[j])*(W.ran.held ? 1 : 1 - Math.exp(-dt*14)) : (tgt.ball[j] - W.ball[j])*Math.min(1, k*1.6);
 }
 /* The ground round the pitch, as it is built and as full as it is (clubGroundSeen, src/club-works.js; the owner, 26 Dec 2026: "You're upgrading the stadium,
    you're not really seeing much change because of it"): on every side with room for them, more rows for each step. First a line of people at the rail; then stands,
@@ -429,8 +594,9 @@ function hwDraw() {
     for (const y of { left:[9], centre:[35], right:[61], flanks:[9, 61] }[push]) { const a = P(46, y), b = P(84, y); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0] - d, b[1]); g.stroke(); g.beginPath(); g.moveTo(b[0] + d*0.4, b[1]); g.lineTo(b[0] - d, b[1] - d*0.72); g.lineTo(b[0] - d, b[1] + d*0.72); g.closePath(); g.fill(); }
     g.globalAlpha = 1; g.lineCap = 'butt';
   }
+  const rad = Math.max(7*dpr, 1.9*s); hwLanes(g, s, P, rad);
   if (!W.pos) return;
-  const rad = Math.max(7*dpr, 1.9*s), font = Math.round(rad*1.15);
+  const font = Math.round(rad*1.15);
   W.gap = 2.08*rad/s;                                    // the dots' width in metres here, for hwSpread: none covers another's number
   g.font = `900 ${font}px ${getComputedStyle(document.documentElement).getPropertyValue('--body') || 'sans-serif'}`; g.textAlign = 'center'; g.textBaseline = 'middle';
   const car = W.car ? [W.car[0], W.car[1] - 1] : null, order = [];
@@ -499,6 +665,7 @@ function hwRender() {
   }
   if (W.mode === 'half' || W.mode === 'full') hwChart($('hw-chart'));
   careerFit($('s-coach-watch'));
+  if (W.mode === 'call') hwRoom();
 }
 function hwPanel(W, v) {
   const hc = hcJob(), L = hcWatchLive(hc), t = L ? hcWatchTacNow(L.w) : HC_TAC0;
@@ -518,13 +685,11 @@ function hwPanel(W, v) {
     return `<p class="lbl hw-ph" data-fit>${T_('Half Time')}</p><canvas class="hw-chart big" id="hw-chart" aria-hidden="true"></canvas>
       <div class="hw-foot">${tac}<button class="btn primary hw-go" id="hw-go"><span data-fit>${T_('Second Half')}</span></button></div>`;
   }
-  if (W.mode === 'call') {
-    const c = W.call, gain = c.m > 2 ? T_('{0} m gained', c.m) : T_('5 m from the line');
-    const row = (k, says) => `<button class="btn hw-call" data-call="${k}"${k === c.a ? ' data-own' : ''}><span class="hw-ct"><b data-fit>${T_(HC_CALL.names[k])}</b>${k === c.a ? `<span class="lbl" data-fit>${T_('Assistant##the assistant coach’s choice')}</span>` : ''}</span><span class="hw-cs" data-fit="wrap">${says}</span></button>`;
-    return `<p class="lbl hw-ph" role="status" data-fit>${T_('Your Call')}</p><div class="hw-calls">${c.g ? row('posts', T_('3 points · {0}% chance', c.g)) : ''}${row('corner', c.z ? T_('{0}, then the whistle##metres gained', gain) : T_('{0}, then a lineout##metres gained', gain))}${row('tap', T_('Run it from here'))}</div>`;
-  }
-  if (W.mode === 'full') {
-    return `<p class="lbl hw-ph" data-fit>${T_('Full Time')}</p><canvas class="hw-chart big" id="hw-chart" aria-hidden="true"></canvas>
+  if (W.mode === 'call') return hwCard(W.call);
+  if (W.mode === 'full') {                               // the call that mattered most in the line's place, and the points of them all; no call made, or none that brought a point, the line
+    const K = W.credit, best = K && K.best, [us, them] = v.score, all = K && K.pts ? `<div class="hw-wc"><span class="lbl" data-fit>${T_('All Your Calls')}</span><b data-fit>${T_('{0} of Your {1} Points', K.pts, us)}</b></div>` : '';
+    return (best ? `<p class="hw-qh"><b data-fit>${T_('Full Time')}</b><span data-fit>${us > them ? T_('Won {0} – {1}', us, them) : us < them ? T_('Lost {0} – {1}', us, them) : T_('Drew {0} – {1}', us, them)}</span></p>
+      <div class="hw-wc one"><span class="lbl" data-fit>${hwYours()}</span><b data-fit="wrap">${esc(hwWas(best))}</b><p>${esc(hwWhen(best) + ' ' + hwBrought(best))}</p></div>` : `<p class="lbl hw-ph" data-fit>${T_('Full Time')}</p><canvas class="hw-chart big" id="hw-chart" aria-hidden="true"></canvas>`) + `${all}
       <div class="hw-foot"><button class="btn primary hw-go" id="hw-go" data-back><span data-fit>${T_('Result')}</span></button></div>`;
   }
   const bat = HC_WATCH_UNITS.map((u, i) => { const b = v.battles[i]; return `<button class="btn hw-bat ${b.state}" data-unit="${i}"><span class="hw-bt"><span class="lbl" data-fit>${T_(u.name)}</span><b data-fit>${T_(HC_WATCH_STATES[b.state])}</b></span><span class="hw-bb" aria-hidden="true"><i style="width:${Math.round(100*b.share)}%;background:${W.ink[0]}"></i><i style="background:${W.ink[1]}"></i></span></button>`; }).join('');
@@ -593,6 +758,7 @@ function hwTac(key, v) {
   const r = hcWatchTac(key, v, W.at);
   if (!r || !r.ok) return false;
   W.m = hcWatchMatch(); hwView(); menuSound('magnet');
+  if (W.call) { const q = hcWatchAsk(W.m, W.at); if (q) { W.call = hwAskOf(q); W.asked[W.at] = q; } }   // a line let go as a question came up: its numbers with the tactics as they are now
   hwRender();
   return true;
 }
@@ -607,12 +773,25 @@ function hwTacSay(L) {
     : w.channel === 'flanks' ? TN_(n, '{0} line break out wide', '{0} line breaks out wide') : TN_(n, '{0} line break##the whole side, no side of the pitch favoured', '{0} line breaks##the whole side, no side of the pitch favoured');
   return w.id === 'good' ? T_('Working: {0}.##the tactics, and what they have brought', on) : w.id === 'poor' ? T_('Not working: {0}.##the tactics, and what they have brought', on) : T_('Even so far: {0}.##the tactics, and what they have brought', on);
 }
-/* The call made: the match recomputed from the penalty (what was shown stands), and on at once, paused or not, as Second Half does; back in
-   Tactics if it was open. */
+/* The call made: the match recomputed from the question (what was shown stands), and on at once, paused or not, as Second Half does; back in
+   Tactics if it was open. The line says the call, and the run after it goes the way it was called (across). A scrum called at a penalty is packed there and then,
+   its own question next; a man through is seen to run before what comes of it. Only a button on the card is a call; the tools can also pass a question over (c: its own
+   a, null at a scrum), and the match does what it would have done. */
 function hwCall(c) {
-  const W = hkW; if (!W || !W.call || !hcWatchCall(c, W.at)) return false;
-  W.call = null; W.m = hcWatchMatch(); W.mode = W.from === 'tactics' ? 'tactics' : 'stats'; W.paused = false; hwLiveUp(T_(HC_CALL.names[c]), 0);
-  hkWPanelAt = performance.now(); menuSound('magnet'); hwView(); hwRender();
+  const W = hkW, q = W && W.call, o = q && q.opts.find(x => x.id === c); if (!q || (!o && c !== q.a) || !hcWatchCall(c, W.at)) return false;
+  const n = (o && o.n) || 0, was = q.q === 'through' ? hwPlace(W.m.events[W.at - 1], W.at).p[0] : null;   // where the seven stood as you were asked
+  W.call = W.press = null; W.m = hcWatchMatch(); W.mode = W.from === 'tactics' ? 'tactics' : 'stats'; W.paused = false; hkWPanelAt = performance.now();
+  if (!o) { W.ran = null; hwView(); hwRender(); return true; }
+  W.ran = { ...q, c, n };
+  W.made.push({ e:W.at, ...(q.q === 'pen' ? null : { q:q.q }), c });
+  if (q.q === 'scrum') W.across[W.at + 1] = hwFlip(q, HW_OUT.run[hwSideOf(q, c)]);
+  const next = W.m.events[W.at], wait = next ? (next.t - W.p)/HW.normal : 0;   // till what comes of it, in seconds at Normal
+  W.ran.rate = clamp(wait/HW_RUN.normal, 1, HW.fast);  // Highlights' speed till then
+  if (q.q !== 'pen') W.beat = Math.max(0, (W.speed === 'fast' ? HW_RUN.fast : HW_RUN.normal) - wait/hwRate(W));
+  if (was) { W.ran.y = was[q.n - 1][1]; W.across[W.at] = W.across[W.at + 1] = was[(n || q.n) - 1][1]; }
+  if (q.q === 'pen' && c === 'scrum' && next && next.k === 'scrum') W.p = Math.max(W.p, next.t);
+  hwLiveUp(hwNow(W.ran), 0); $('hw-live').textContent = W.said;
+  menuSound('magnet'); hwView(); hwRender();
   if (focusEl) setFocus((W.mode === 'tactics' && hwQ('[aria-pressed="true"]')) || DEFAULT_FOCUS['s-coach-watch']());   // back in Tactics, the ring too: it went to the speed button
   return true;
 }
@@ -681,5 +860,14 @@ window.addEventListener('keydown', e => {
 $('hw-pause').addEventListener('click', e => { if (!careerTapEarly(e, hkWatchAt)) hwPauseTap(); });
 $('hw-speed').addEventListener('click', e => { if (!careerTapEarly(e, hkWatchAt)) hwSpeedTap(); });
 $('hw-finish').addEventListener('click', e => { if (!careerTapEarly(e, hkWatchAt)) hwFinish(); });
+/* The call under a finger, or the mouse over it: its way lit on the pitch while it is there (hwLit). Lifted off it, nothing is called. */
+{
+  const over = e => { const b = e && e.target && e.target.closest ? e.target.closest('[data-call]') : null; if (hkW) hkW.press = b ? b.dataset.call : null; }, off = () => { if (hkW) hkW.press = null; };
+  $('hw-side').addEventListener('pointerdown', over);
+  $('hw-side').addEventListener('pointerover', e => { if (e && e.pointerType === 'mouse') over(e); });
+  $('hw-side').addEventListener('pointerleave', off);
+  for (const t of ['pointerup', 'pointercancel']) window.addEventListener(t, e => { if (!e || e.pointerType !== 'mouse') off(); });
+}
 tacDrag($('hw-side'), { since:() => Math.max(hkWatchAt, hkWPanelAt), now:hwTacNow, set:hwTac });
-DEFAULT_FOCUS['s-coach-watch'] = () => (hkW && hkW.mode === 'call' ? hwQ('[data-own]') || $('hw-speed') : hkW && hkW.mode === 'half' ? $('hw-go') : hkW && hkW.mode === 'full' ? $('hw-go') : $('hw-tac') || $('hw-speed'));
+/* A question's: the assistant's pick at a penalty, Keep Hold in the middle of a scrum's three (Up is left, Down is right), on with it for a man through. */
+DEFAULT_FOCUS['s-coach-watch'] = () => (hkW && hkW.mode === 'call' ? hwQ('[data-own]') || hwQ('[data-call="hold"]') || hwQ('[data-call]') || $('hw-speed') : hkW && hkW.mode === 'half' ? $('hw-go') : hkW && hkW.mode === 'full' ? $('hw-go') : $('hw-tac') || $('hw-speed'));
