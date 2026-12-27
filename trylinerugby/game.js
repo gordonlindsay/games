@@ -2873,10 +2873,8 @@ LANG_WORDS.fr = {
   "Room for the crowd":"De la place pour le public",
   "Crowds, and fewer knocks at home":"Du public, moins de touchés à domicile",
   "Growth, and fewer knocks":"Progression, moins de touchés",
-  "Fading from Age 30":"Baisse dès 30 ans",
   "Back sooner from a knock":"Un retour plus rapide",
   "Academy a Year":"Académie par an",
-  "Their Potential":"Leur potentiel",
   "Potential Stars":"Étoiles de potentiel",
   "A Guess":"Estimation",
   "Exact from {0}##an age":"Dès {0} ans",
@@ -2995,9 +2993,6 @@ LANG_WORDS.fr = {
   "{0} League Won":"{0} championnat gagné",
   "{0} Leagues Won":"{0} championnats gagnés",
   "Reputation":"Réputation",
-  "Signings ask for {0}% less.":"Les recrues demandent {0} % de moins.",
-  "Build and win leagues: signings will ask for less.":"Construis et gagne : les recrues demanderont moins.",
-  "From the next window, signings ask for {0}% less.":"Dès le prochain mercato, les recrues demandent {0} % de moins.",
   "Photo Day":"Séance photo",
   "Extras##dilemmas paid for":"Extras",
   "{0} Wants a Rest":"{0} veut souffler",
@@ -5924,10 +5919,8 @@ LANG_WORDS.es = {
   "Room for the crowd":"Lugar para el público",
   "Crowds, and fewer knocks at home":"Más público y menos golpes en casa",
   "Growth, and fewer knocks":"Crecimiento y menos golpes",
-  "Fading from Age 30":"Bajón desde los 30",
   "Back sooner from a knock":"Vuelta más rápida tras un golpe",
   "Academy a Year":"Juveniles por año",
-  "Their Potential":"Su potencial",
   "Potential Stars":"Estrellas de potencial",
   "A Guess":"Estimación",
   "Exact from {0}##an age":"Desde los {0}",
@@ -6046,9 +6039,6 @@ LANG_WORDS.es = {
   "{0} League Won":"{0} liga ganada",
   "{0} Leagues Won":"{0} ligas ganadas",
   "Reputation":"Reputación",
-  "Signings ask for {0}% less.":"Los fichajes piden un {0}% menos.",
-  "Build and win leagues: signings will ask for less.":"Construye y gana ligas: los fichajes pedirán menos.",
-  "From the next window, signings ask for {0}% less.":"Desde el próximo mercado, los fichajes piden un {0}% menos.",
   "Photo Day":"Día de fotos",
   "Extras##dilemmas paid for":"Extras",
   "{0} Wants a Rest":"{0} pide descanso",
@@ -8975,10 +8965,8 @@ LANG_WORDS.it = {
   "Room for the crowd":"Posto per il pubblico",
   "Crowds, and fewer knocks at home":"Più pubblico e meno acciacchi in casa",
   "Growth, and fewer knocks":"Crescita e meno acciacchi",
-  "Fading from Age 30":"Calo dai 30 anni",
   "Back sooner from a knock":"Rientro più rapido",
   "Academy a Year":"Giovani all’anno",
-  "Their Potential":"Il loro potenziale",
   "Potential Stars":"Stelle del potenziale",
   "A Guess":"Una stima",
   "Exact from {0}##an age":"Dai {0} anni",
@@ -9097,9 +9085,6 @@ LANG_WORDS.it = {
   "{0} League Won":"{0} campionato vinto",
   "{0} Leagues Won":"{0} campionati vinti",
   "Reputation":"Reputazione",
-  "Signings ask for {0}% less.":"I nuovi acquisti chiedono il {0}% in meno.",
-  "Build and win leagues: signings will ask for less.":"Costruisci e vinci: gli acquisti chiederanno meno.",
-  "From the next window, signings ask for {0}% less.":"Dal prossimo mercato i nuovi acquisti chiedono il {0}% in meno.",
   "Photo Day":"Giorno delle foto",
   "Extras##dilemmas paid for":"Extra",
   "{0} Wants a Rest":"{0} chiede riposo",
@@ -12026,10 +12011,8 @@ LANG_WORDS.ja = {
   "Room for the crowd":"観客席を増やす",
   "Crowds, and fewer knocks at home":"観客が増え、ホームの負傷が減る",
   "Growth, and fewer knocks":"成長と負傷の予防",
-  "Fading from Age 30":"30歳からの衰え",
   "Back sooner from a knock":"負傷からの復帰が早まる",
   "Academy a Year":"アカデミー（年）",
-  "Their Potential":"加入選手の素質",
   "Potential Stars":"素質の星",
   "A Guess":"推定",
   "Exact from {0}##an age":"{0}歳から",
@@ -12148,9 +12131,6 @@ LANG_WORDS.ja = {
   "{0} League Won":"リーグ優勝{0}回",
   "{0} Leagues Won":"リーグ優勝{0}回",
   "Reputation":"評判",
-  "Signings ask for {0}% less.":"獲得選手の希望年俸が{0}%下がります。",
-  "Build and win leagues: signings will ask for less.":"建設と優勝で、獲得選手の希望年俸が下がります。",
-  "From the next window, signings ask for {0}% less.":"次の移籍期間から、獲得選手の希望年俸が{0}%下がります。",
   "Photo Day":"撮影会",
   "Extras##dilemmas paid for":"その他",
   "{0} Wants a Rest":"{0}が休みを希望",
@@ -12495,7 +12475,7 @@ let practice = null;
    Since 1.12 it goes up by one with every change that goes live, so whoever is testing can say which copy they have (the owner, 26 Dec 2026:
    "Version number is ok"; tools/version.mjs holds a pull request to it). The app's store version (app/package.json, 1.0.0) is the app's, and
    apart from this. */
-const GAME_VERSION = '1.24';
+const GAME_VERSION = '1.26';
 
 /* =========================================================
    Data
@@ -22608,7 +22588,7 @@ const HC_NAME_SPONSOR = 'kubota shimizu toyota honda yamaha kurita mazda hino ri
    - A pool of HC.pool (21): three men a shirt across the seven (SEVEN, src/career-path.js), made from a seed as the job starts
      (hcPoolNew), centred on the nation's abilities as the game rates them at run time, never on written numbers, since the iPhone build
      reseeds every nation's abilities (app/scripts/standalone.mjs).
-   - A man: a surname (src/coach-names.js), an age (19 to 34), his shirt and maybe a second one, five skills on the career player's 1 to 99
+   - A man: a surname (src/coach-names.js), an age (19 to 37), his shirt and maybe a second one, five skills on the career player's 1 to 99
      scale (careerAbil maps them onto the team's 1 to 5), caps, form (down, level or up: -1, 0, 1), fitness (Fresh, Tired, Spent: 0, 1, 2),
      a knock (out of the next Test), his starts this year, and a hidden potential (pot: the skill points he can still gain).
    - Fitness (the team sheet's review, 22 Dec 2026: "Players then tire and lose"; one Test made almost a whole seven Tired): it comes from his
@@ -22627,10 +22607,10 @@ const HC_NAME_SPONSOR = 'kubota shimizu toyota honda yamaha kurita mazda hino ri
      with its captain and a happy squad, is at most 0.16 above it. An ability at the engine's ceiling (5) is the one exception: fresh and
      level it blends to HC.top (0.15) under it, and in form with its captain it is back at 5. Blending to a full 5 fresh needed every man
      at 99, a prop kicking at 99 and the hooker taking England's goal kicks (the review, 2026-12-20); this way each shirt keeps its lean.
-   - Development (hcDevelop, each close season): a man under 24 grows by HC.dev.pts skill points a skill a year, half that from 24 to 29, at 1x
+   - Development (hcDevelop, each close season): a man under 24 grows by HC.dev.pts skill points a skill a year, half that from 24 to 30, at 1x
      uncapped, 2x capped, 3x with three or more starts this year, never past his potential and never more than HC.over (a pip) above the
-     nation's row in a skill (the plan's growth runaway: rival nations never change). From 30 he declines, faster from 32. Until Stage 6a
-     he retired between 32 and 34 (HC.retire) and two or three academy players (19 to 21) joined each close season; on Kids it is still so
+     nation's row in a skill (the plan's growth runaway: rival nations never change). From 31 he declines, faster from 34 (the owner,
+     26 Dec 2026: "Retirement should be closer to 35 than 30"; 30 and 32 until then). Until Stage 6a he retired between 32 and 34 and two or three academy players (19 to 21) joined each close season; on Kids it is still so
      (src/coach.js hcYearEnd), and the academy still fills the pool when it runs short (hcAcademy).
    - Your coaching (Head Coach v2 Stage 3, the owner's decisions of 21 Dec 2026): the year's growth rate x (1 + 0.10 sp/st + 0.05 sw/st), his
      starts under Play (sp) and Watch (sw) over all his starts (hcGrowth), before his potential and the cap: faster, never higher. Each man
@@ -22645,9 +22625,9 @@ const HC_NAME_SPONSOR = 'kubota shimizu toyota honda yamaha kurita mazda hino ri
      - youthPromote(job, ids, { rel, left }): up to HC.u20.promote (3) of them into the pool, while it has room (HC.max); one paired in rel
        ([[his id, a senior's id]], the owner's "Offer a swap" of 22 Dec 2026) releases that senior from the pool as he joins, so a full
        pool still takes him (those released pushed to left).
-     - retireRoll(player, seed): whether a player retires at the end of the season he is about to play, from his hidden peak age (pk, 31 to
-       33, from the job's seed and his id, hcPeakOf): 35% after the season he plays at pk (he goes at pk+1), 60% after pk+1, always after
-       pk+2, and nobody plays past HC.last (35). Rolled a season ahead: it is his warning (rt), "Thinking of Retiring".
+     - retireRoll(player, seed): whether a player retires at the end of the season he is about to play, from his hidden peak age (pk, 33 to
+       35, 31 to 33 until 26 Dec 2026, from the job's seed and his id, hcPeakOf): 35% after the season he plays at pk (he goes at pk+1), 60% after pk+1, always after
+       pk+2, and nobody plays past HC.last (37). Rolled a season ahead: it is his warning (rt), "Thinking of Retiring".
      An Under-20 grows HC.u20.grow (1.5) times as fast as an uncapped senior (hcDevelop's more).
    ========================================================= */
 const HC = {
@@ -22665,10 +22645,10 @@ const HC = {
   star:95,                                            // a man's own skill for his shirt's star trait: careerAbil 4.8, a full side's star within HC.cal (TRAIT.star is 5)
   near:85,                                            // his sheet shows his shirt's trait dimmed from here (needs HC.star): close enough to be a goal
   over:1,                                             // the most a man may grow above the nation's row in a skill, in pips
-  dev:{ pts:4, rate:[1, 2, 3], prime:0.5, starts:3, decline:[3, 1, 0, 0, 2], late:32 },   // a year's growth under 24, skill points a skill on average (spread by his shirt's weights; prime: the share from 24 to 29); 1x, 2x, 3x; the starts for 3x; the decline from 30 by skill, doubled from late
-  peak:24, old:30,                                    // growth until peak, decline from old
-  retire:{ 32:0.35, 33:0.6, 34:1 },                   // the chance he retires at each age at the close season (34 always): Kids only since Stage 6a
-  pk:[31, 33], quit:[0.35, 0.6], last:35,             // Stage 6a: a player's hidden peak age; the chance he retires after the season he plays at pk and at pk+1 (always after pk+2); the oldest anyone plays
+  dev:{ pts:4, rate:[1, 2, 3], prime:0.5, starts:3, decline:[3, 1, 0, 0, 2], late:34 },   // a year's growth under 24, skill points a skill on average (spread by his shirt's weights; prime: the share from 24 to 30); 1x, 2x, 3x; the starts for 3x; the decline from old by skill, doubled from late
+  peak:24, old:31,                                    // growth until peak, decline from old
+  retire:{ 33:0.1, 34:0.25, 35:0.5, 36:0.75 },        // a club's players: the chance one retires as he turns each age at the close season (always at last): clubYearEnd, src/club.js
+  pk:[33, 35], quit:[0.35, 0.6], last:37,             // a nation's (Stage 6a): a player's hidden peak age; the chance he retires after the season he plays at pk and at pk+1 (always after pk+2); the oldest anyone plays
   u20:{ max:8, intake:3, promote:3, ages:[17, 18], out:21, pot:[60, 120], gap:0.8, grow:1.5, start:4, stars:[85, 110] },   // the Under-20s: the list's most, a close season's intake, the most promoted, the intake's ages, the age they must be promoted by, potential, a pip under, growth, a new job's list, the scout's two and three stars
   academy:[2, 3], youth:[19, 21],                     // academy players a close season, and their ages
   caps:[25, 50, 75, 100],                             // the caps the news marks
@@ -22794,8 +22774,8 @@ const hcCap = (row, pos, i) => Math.round(Math.min(99, hcPts(Math.min(5, row[i] 
    (t: tries, tackles, goals, player of the match). Stage 4's: his starts in a row (rs), for a season's tiredness in the match model
    (src/coach-model.js HCM.load). */
 const hcManNew = () => ({ sp:0, sw:0, dl:[0, 0, 0, 0, 0], dc:[0, 0, 0, 0, 0], t:[0, 0, 0, 0], rs:0, rt:false });   // Stage 6a: rt, his warning (retiring at the end of this season)
-/* Stage 6a: a player's hidden peak age, HC.pk's 31 to 33, from the job's seed and his id alone, so a save from before it gets the same one
-   (cleanCoach) and no other draw moves. */
+/* Stage 6a: a player's hidden peak age, HC.pk's 33 to 35, from the job's seed and his id alone, so a save from before it gets the same one,
+   and one from before the ages moved the same draw two years on (hcManClean), and no other draw moves. */
 const hcPeakOf = (seed, id) => HC.pk[0] + Math.floor(hcRng(((seed >>> 0) ^ Math.imul(id + 1, 0x27D4EB2F)) >>> 0)()*(HC.pk[1] - HC.pk[0] + 1));
 function hcManMake(R, o) {
   const m = { id:o.id, s:o.s, age:o.age, pos:o.pos, alt:0, sk:o.sk, pot:o.pot, caps:o.caps, form:0, fit:0, knock:false, st:0, ...hcManNew(), pk:o.pk ?? HC.pk[1] };
@@ -23773,15 +23753,16 @@ function modelTally(events, win) {
      his shirt's three, then any three-star youngster, with the pool full releasing for him the weakest senior who is neither the best at
      his shirt nor your captain, nor one whose going leaves his shirt below three), unless you have picked already; its summary lists who
      was released.
-   - Retirement: each player has a hidden peak age (pk, 31 to 33). At each close season, after everyone is a year older, retireRoll decides
+   - Retirement: each player has a hidden peak age (pk, 33 to 35). At each close season, after everyone is a year older, retireRoll decides
      who retires at the end of the coming season, and his sheet says "Thinking of Retiring" (rt) all season; at the next close season he goes.
-     35% after the season he plays at pk, 60% after pk+1, always after pk+2, and nobody plays past 35. A man forced out by his age with no
+     35% after the season he plays at pk, 60% after pk+1, always after pk+2, and nobody plays past 37 (the owner, 26 Dec 2026:
+     "Retirement should be closer to 35 than 30"; two years younger until then). A man forced out by his age with no
      warning (a save edited by hand) still goes. The age the close season shows for a retired player is his last
      season's (before Stage 6a, the age he would have been).
    - Skip Ahead also stops for a three-star youngster joining the Under-20s, and its summary lists who was promoted.
    - All of it from the job's seed and the year (hcYearSeed), so Skip Ahead and a save always give the same intake and the same warnings.
    - Kids: the owner's decisions say nothing of the Under-20s or retirement on Kids, so Kids stays as it was: no Under-20s and no warnings
-     shown, today's odds (32 to 34) and today's academy at every close season. Kids' odds are rolled a season ahead like the warnings, and
+     shown, its own odds (after the season at 33, 34 or 35) and its own academy at every close season. Kids' odds are rolled a season ahead like the warnings, and
      a warning is kept either way, so switching Kids on or off mid-career never retires an unwarned player on the adult game nor keeps a
      warned one (the review of Stage 6a). A list already held waits as it is on Kids (no ageing, growth, intake or promotion); Start Year
      on Kids promotes nobody, and a 21-year-old still goes.
@@ -24832,11 +24813,11 @@ function hcAdvance() {
 /* The close season. Since Stage 6a (above): the Under-20s' season on the list as it played it; the players warned last close season retire
    (and anyone his age forces out); everyone grows or declines and is a year older, the Under-20s half as fast again; the warnings for the
    coming season; the Under-20s' intake. Promotion, the 21-year-olds leaving and the academy wait for Start Year (hcYouthOn). On Kids it is
-   as before Stage 6a: retirements by today's odds (32, 33, 34: HC.retire) and room, then the academy, two or three, more if the pool is
+   as before Stage 6a: retirements by Kids' odds (hcKidsAge) and room, then the academy, two or three, more if the pool is
    short; Kids' odds are rolled a season ahead as the warnings are (never shown), so the warned go whichever level the next close season is
    played on. All drawn from the job's stream for the year (hcYearSeed). The report is for its one screen. */
-/* The warning for the coming season (rt): his own peak age, or on Kids today's odds (35% after the season at 31, 60% at 32, always at 33,
-   which are a peak of 31's), so a player warned is the one who goes whichever of the two the next close season is on (the review of
+/* The warning for the coming season (rt): his own peak age, or on Kids its own odds (35% after the season at 33, 60% at 34, always at 35,
+   which are a peak of 33's), so a player warned is the one who goes whichever of the two the next close season is on (the review of
    Stage 6a: a season on Kids cleared the warnings, and the season after it retired players nobody had warned). */
 const hcKidsAge = m => ({ id:m.id, age:m.age, pk:HC.pk[0] });
 const hcWarnRoll = (m, seed, kids) => retireRoll(kids ? hcKidsAge(m) : m, seed);
@@ -24849,18 +24830,13 @@ function hcYearEnd(hc) {
   let academy = [], fresh = [], u20 = null;
   const out = m => { retired.push(hcRetiredOf(m)); hc.pool.splice(hc.pool.indexOf(m), 1); };
   if (kids) {
-    // the warned go (warned on Kids at today's odds, or before Kids came on at their own), anyone 34 at this close season, and room as before
+    // the warned go (warned on Kids at its odds, or before Kids came on at their own), anyone 36 at this close season, and room as before
     const crowded = () => hc.pool.length > HC.pool;
     for (const m of hc.pool.slice()) {
-      const go = m.rt || hcRetireOdds(hcKidsAge(m)) >= 1 || (m.age + 1 >= HC.old && m.st === 0 && crowded() && R() < 0.5);
+      const go = m.rt || hcRetireOdds(hcKidsAge(m)) >= 1 || (m.age + 1 >= HC.pk[0] && m.st === 0 && crowded() && R() < 0.5);
       if (go && hc.pool.length > HC.xi) out(m);
     }
-    let n = Math.max(HC.academy[0] + (R() < 0.5 ? 1 : 0), HC.pool - hc.pool.length);
-    while (hc.pool.length + n > HC.max) {              // no room for the academy: the oldest of those with the fewest starts this year retires
-      const m = hc.pool.filter(x => x.age + 1 >= HC.peak + 5).sort((a, b) => a.st - b.st || b.age - a.age || hcOverall(a) - hcOverall(b))[0];
-      if (!m) { n = Math.max(0, HC.max - hc.pool.length); break; }
-      out(m);
-    }
+    const n = Math.max(0, Math.min(HC.max - hc.pool.length, Math.max(HC.academy[0] + (R() < 0.5 ? 1 : 0), HC.pool - hc.pool.length)));   // no room for them all: fewer come, and nobody stops early for it
     for (const m of hc.pool) hcDevelop(m, row);
     for (const m of hc.pool) m.rt = hcWarnRoll(m, seed, true);   // never shown on Kids: kept so a season after Kids is switched off is warned
     academy = n > 0 ? hcAcademy(hc, nat, n) : [];
@@ -25161,10 +25137,11 @@ function hcManClean(m, seed = 0, club = false) {
   out.dl = ints(m.dl, 5, -98, 98) || out.dl; out.dc = ints(m.dc, 5, 0, 98) || out.dc; out.t = ints(m.t, 4, 0, 99999) || out.t;
   out.rs = hcIntOf(m.rs, 0, 99) ?? 0;                  // Stage 4's run of starts: an older save's man has none
   if (!club) out.fit = Math.min(out.fit, hcFitOf(out.rs));   // fitness from the run (the team sheet's review, 22 Dec 2026): a save from before, Tired after one start, loads Fresh. Never a club man's: his is a knock's (clubFitness), kept as it is
-  // Stage 6a: his peak age (an older save's from the seed and his id, as a new job's is), his warning (an older save's rolled by cleanCoach),
+  // Stage 6a: his peak age (always from the seed and his id, so a save from before the ages moved, 26 Dec 2026, has him play two years longer), his
+  // warning (an older save's rolled by cleanCoach; none before anyone retires now, so one given under the old ages is dropped),
   // and an Under-20's potential as he joined (pz: kept after promotion, for his stars)
-  out.pk = hcIntOf(m.pk, HC.pk[0], HC.pk[1]) ?? hcPeakOf(seed, id);
-  out.rt = m.rt === true;
+  out.pk = (club ? hcIntOf(m.pk, HC.pk[0], HC.pk[1]) : null) ?? hcPeakOf(seed, id);   // a club man's is never read (HC.retire is his), and kept as it is
+  out.rt = m.rt === true && out.age >= HC.pk[0];
   if (Number.isFinite(m.pz)) out.pz = clamp(Math.round(m.pz), 0, 500);
   const r = nameText(m.r, SQUAD_SURNAME), k = nameText(m.k, SQUAD_NICK);
   if (r) out.r = r;
@@ -26262,8 +26239,8 @@ const CLUB_BOARDS = [
      level; their names invented: src/club-boards.js) and prize money at the season's end, sliding evenly from the champions' CLUBM.prize
      W to nothing for last.
    - Costs: wages, shared over the season's games; the staff by their levels and the ground's upkeep (Club 6, src/club-works.js).
-   - Contracts: 1 to 3 years at a fixed wage (c: seasons left, w: the wage, jn: the season the player joined), 1 year only from 31. At the
-     close season a contract that has run out asks for the wage the player's quality now earns, a tenth more for one who started more than
+   - Contracts: 1 to 3 years at a fixed wage (c: seasons left, w: the wage, jn: the season the player joined), 1 year only from 32. At the
+     close season a contract that has run out asks for the wage the player's quality now earns, less by the club's reputation (clubAsked, src/club-works.js), a tenth more for one who started more than
      half the games (ask); Renew or Let Go, the assistant's choice ready (clubAssist). Letting a player go is free. Releasing one early costs
      half the wages left on the contract (clubReleaseCost); past the money there is, only one that saves more in wages by the season's end
      than it costs (clubReleaseWhy), so a club in the red can still help itself.
@@ -26294,7 +26271,7 @@ const CLUBM = {
   staff:2, upkeep:1,                                   // a season's staff (four at level 1) and the ground's upkeep with nothing built, in W (clubStaffPay, clubUpkeep: src/club-works.js)
   cap:0.9,                                             // the wage limit, of last season's income (0.85 while the ad boards brought more by themselves: the same limit for a club nobody looks after, more for one that raises money)
   rise:0.1,                                            // the wage asked over the quality's, by a player who started more than half the games
-  years:[1, 3], old:31, assist:2,                      // contracts' years; one year only from this age; the assistant's renewals
+  years:[1, 3], old:32, assist:2,                      // contracts' years; one year only from this age, the first a player can retire after (HC.retire; 31 until 26 Dec 2026); the assistant's renewals
   min:14,                                              // the fewest players a squad keeps (releases stop here; the academy tops it up)
   simple:100,                                          // Juniors: the money topped back up to this many W as each season opens
   most:1e9,                                            // the most the money is kept at, either way
@@ -26522,7 +26499,7 @@ const clubMoneyBack = job => { if (job.band === 'none' && job.stage === 'close' 
 
 /* ---------- contracts ---------- */
 const clubYearsMax = m => (m.age >= CLUBM.old ? 1 : CLUBM.years[1]);
-/* A contract at the wage the player's quality earns: `years` (1 to 3, one from 31), or drawn from the job's seed and the player's id. */
+/* A contract at the wage the player's quality earns: `years` (1 to 3, one from 32), or drawn from the job's seed and the player's id. */
 function clubContract(job, m, years) {
   const y = years == null ? 1 + ((clubSeedFor(job.seed, job.year, 31, m.id, 0) >>> 8) % 3) : years;
   m.c = clamp(y | 0, 1, clubYearsMax(m)); m.w = clubWageOf(job, m); m.jn = job.year;
@@ -26544,7 +26521,7 @@ function clubContractsRun(job) {
 function clubContractsOpen(job) {
   for (const m of job.pool) if (!Number.isInteger(m.c)) clubContract(job, m, 3);
   clubMoodClose(job);                                  // one who has grown into the best seven will sign after all (src/club-mood.js)
-  for (const m of job.pool) if (m.c === 0) { m.ask = clubRound(clubWageOf(job, m)*(m.hf ? 1 + CLUBM.rise : 1)*clubMoodAsk(job, m)); delete m.hf; m.rn = 0; }
+  for (const m of job.pool) if (m.c === 0) { m.ask = clubAsked(job, clubWageOf(job, m)*(m.hf ? 1 + CLUBM.rise : 1)*clubMoodAsk(job, m)); delete m.hf; m.rn = 0; }
   delete job.auto;
   if (!clubHasMoney(job)) { clubRenewAll(job); job.auto = true; return; }
   clubAssist(job); clubMoneyBack(job);
@@ -26559,7 +26536,7 @@ const clubEnding = job => job.pool.filter(m => m.c === 0);
 const clubLeaving = job => clubEnding(job).filter(m => !(m.rn > 0));   // those let go as Start Season comes
 /* Your best seven, by id: Pick For Me's from the whole pool, everyone fit and Fresh (a knock or tired legs never cost a contract). */
 const clubBestSeven = job => new Set(hcPickSeven(job.pool.map(m => ({ ...m, knock:0, fit:0, rs:0 })), false, clubPickVal).filter(Boolean).map(m => m.id));
-/* The assistant's choices (Skip Ahead's, and every close season's to start with), for CLUBM.assist years (one from 31) while the wage limit
+/* The assistant's choices (Skip Ahead's, and every close season's to start with), for CLUBM.assist years (one from 32) while the wage limit
    allows: your best seven first (Pick For Me's from everyone, all fit; the owner, 23 Dec 2026: one of them was let go in about 1 in 5 first
    close seasons, the limit reached by dearer cover), then the best two at each shirt, the best first in both; the rest let go. */
 function clubAssist(job) {
@@ -26568,7 +26545,7 @@ function clubAssist(job) {
   const staying = job.pool.filter(m => m.c > 0), seven = clubBestSeven(job), top = m => (clubAskLast(job, m) ? 2 : seven.has(m.id) ? 1 : 0);   // asked for one more year: first of all
   for (const m of end.slice().sort((a, b) => top(b) - top(a) || hcOverall(b) - hcOverall(a) || a.id - b.id)) {
     const better = staying.filter(x => x.pos === m.pos && hcOverall(x) >= hcOverall(m)).length;
-    if (clubMoodOut(job, m) || (better >= 2 && !top(m)) || clubBill(job, true) + m.ask > cap) continue;
+    if (clubMoodOut(job, m) || (better >= 2 && !top(m)) || clubStaying(job) >= HC.max || clubBill(job, true) + m.ask > cap) continue;
     m.rn = Math.min(CLUBM.assist, clubYearsMax(m)); staying.push(m);
   }
 }
@@ -26592,10 +26569,10 @@ function clubRenewNext(job, id) {
   return clubRenewSet(job, id, y <= clubYearsMax(m) ? y : 0);
 }
 /* A new deal before the old one runs out: in the last year of a contract, in the season or its close season, a year or two more (one from
-   CLUBM.old), at the wage the player's quality earns now, a tenth more for one who has started more than half the games so far, and paid from
+   CLUBM.old), at the wage the player's quality earns now, less by the club's reputation, a tenth more for one who has started more than half the games so far, and paid from
    now on. clubExtendWhy: '' where it can be signed, 'no' (not the last year, or a game under way), 'mood' (Wants Out: src/club-mood.js), 'last' (retires this summer), or 'limit' (past the wage limit). */
 const clubExtendYears = m => (m && m.age >= CLUBM.old ? 1 : 2);
-const clubExtendAsk = (job, m) => clubRound(clubWageOf(job, m)*(job.stage === 'tests' && (m.st | 0)*2 > clubGames(job) ? 1 + CLUBM.rise : 1)*clubMoodAsk(job, m));
+const clubExtendAsk = (job, m) => clubAsked(job, clubWageOf(job, m)*(job.stage === 'tests' && (m.st | 0)*2 > clubGames(job) ? 1 + CLUBM.rise : 1)*clubMoodAsk(job, m));
 function clubExtendWhy(job, m) {
   if (!m || m.c !== 1 || job.live || (job.stage !== 'tests' && job.stage !== 'close') || !clubHasMoney(job)) return 'no';
   if (clubMoodOut(job, m)) return 'mood';
@@ -26823,13 +26800,13 @@ const clubSponsorSure = job => CLUB_SLOTS.reduce((a, s) => { const d = clubSpons
      own halfway window comes round in its first season), and never for the national job, which has no market at all (clubMarketWhy).
    - Free agents (clubMarketFree): 6 to 8, for a wage and no fee, one year's contract: released Under-20s, veterans and players whose
      contracts ended, all from other clubs (never one you let go: yours leave as the season starts, after the market has shut). Rated from 6
-     under the division's norm at their shirt to 2 over, rarely over.
+     under the division's norm at their shirt to 2 over, rarely over, and the best of them 1 to 9 better by the club's reputation (CLUBW.free, Club 6).
    - Players at other clubs (clubMarketRivals): each club of your division and the one above has one or more of its squad listed (about 24 in
      all), made from that club's own row this season as its squad would be; a club with the best academy (2) lists a youngster half the time.
      A list shows the best 6 to 12 by the scout's level (Club 6), of everyone or of the Front, the Halves or the Backs, half of them at a
      wage the level usually pays where there are as many. They keep the contract they have: its years left.
    - The fee (clubFee): twice the yearly wage the quality earns, times the years left (1: 0.5, 2: 1, 3: 1.5), times the age (23 or under 1.5, 24
-     to 29 1, 30 or over 0.5). No haggling. From the division above they want half as much again in wages, less with a better reputation (CLUBW.drop, Club 6).
+     to 30 1, 31 or over 0.5). No haggling. From the division above they want half as much again in wages, less with a better reputation (CLUBW.drop, Club 6).
    - Bids for yours (clubBids): 0 to 2 a summer, for players better than the division's norm at their shirt, from a club of your division or the one
      above, at CLUBT.bid (0.8 to 1.05) of the fee. Accept, decline, or leave it: it goes as the season starts. Declining costs nothing.
    - Names (clubMarketName, clubMarketIni): the name pools are small (38 to 128 surnames a country), so the same surnames come round. Nobody
@@ -26855,7 +26832,7 @@ const CLUBT = {
   listed:24,                                           // about how many players the other clubs list between them (how many a list shows is the scout's: CLUBW.shown)
   usual:[1, 2],                                        // what the level usually pays, in W: the wage, and the fee (half of a list shown: clubMarketRivals)
   fee:2, left:[0, 0.5, 1, 1.5],                        // the fee: yearly wages; by the years left
-  age:[[23, 1.5], [29, 1], [99, 0.5]],                 // and by age, up to and including
+  age:[[23, 1.5], [30, 1], [99, 0.5]],                 // and by age, up to and including: half from HC.old, once a player declines
   bids:[0.3, 0.7], bid:[0.8, 1.05],                    // no bid under the first, one under the second, else two; a bid against the fee
   ex:10,                                               // the last players to leave you whose surnames the lists keep off
   red:0.25,                                            // how far under nothing the season's end is guessed, in W, before a signing is warned of (clubRedAhead)
@@ -26978,13 +26955,13 @@ function clubMarketLists(job) {
   const mid = job.stage !== 'close', salt = clubSalt(job), many = mid ? CLUBT.mid : CLUBT, key = [mid ? 'mid' : '', job.seed >>> 0, job.year, job.id, clubListScout(job), clubListRep(job), clubNameOf(job), job.cat, job.made ? job.made.id + HC_KEYS.map(k => job.made.row[k]) : '', ...at.map(j => job.chain[j].k + ':' + job.chain[j].ids.map(id => id + (job.drift[id] || 0)).join()), names.join(), (job.ex || []).join()].join('/');
   if (clubMarketKept.key === key) return clubMarketKept.lists;
   const used = clubMarketAvoid(job, names), shuffled = (a, R) => { a = a.slice(); for (let j = a.length - 1; j > 0; j--) { const x = Math.floor(R()*(j + 1)); [a[j], a[x]] = [a[x], a[j]]; } return a; };
-  const rep = clubListRep(job) - 1, asks = (m, drop) => { const v = clubWageOf(job, m)*(rep ? CLUBW.ask[rep] : 1)*(drop ? CLUBW.drop[rep] : 1); return rep ? Math.round(v/10)*10 : clubRound(v); };   // the club's reputation (src/club-works.js), to the nearest 10: to 50, 3% of a starting club's wages was nothing (the review of Club 6)
+  const rep = clubListRep(job) - 1, asks = (m, drop) => clubAsked(job, clubWageOf(job, m)*(drop ? CLUBW.drop[rep] : 1), rep + 1);   // the club's reputation (src/club-works.js)
   const F = driftRng(clubSeedFor(job.seed, job.year, 71 + salt, 0, 0)), norm = HC_KEYS.map(k => abilityOf(clubNorm(job.chain[i].k), k)), kinds = shuffled(['youth', 'old', 'ended', 'youth', 'old', 'ended', 'ended', 'ended'], F).slice(0, hcInt(F, many.free[0], many.free[1]));
   let shirts = [];
   const free = kinds.map((kind, n) => {
     if (!shirts.length) shirts = shuffled([1, 2, 3, 4, 5, 6, 7], F);
     const pos = shirts.pop(), span = CLUBT.from[1] + CLUBW.free[rep] - CLUBT.from[0] + 1, at = clubNormRating(job.chain[i].k, pos) + CLUBT.from[0] + Math.floor(span*Math.pow(F(), CLUBT.lean));
-    const m = clubMarketMan(job, F, norm, pos, { at, used, age:kind === 'youth' ? [19, 21] : kind === 'old' ? [31, 33] : [24, 30], pot:kind === 'youth' ? [40, 100] : kind === 'old' ? [0, 0] : [0, 10] });
+    const m = clubMarketMan(job, F, norm, pos, { at, used, age:kind === 'youth' ? [19, 21] : kind === 'old' ? [32, 34] : [24, 30], pot:kind === 'youth' ? [40, 100] : kind === 'old' ? [0, 0] : [0, 10] });
     clubMarketScout(job, 'free' + n, m);
     return { id:'free' + n, kind, club:null, m, ini:clubMarketIni(job, m.s), years:1, wage:asks(m, false), fee:0, drop:false, share:0 };
   });
@@ -27334,7 +27311,7 @@ function clubHistOld(job, H) {
      level the club plays at): four at level 1 cost what the staff cost before Club 6. Each moves one level a summer, up or down, and back
      again until the season starts. None moves up while the club is in the red; down always.
      The scout: 2 or 3 from the academy a year, then always 3, with better potential at each level (the level he has been at for at least half of the
-     season's games: job.scn); how sure a youngster's stars are (a guess; exact
+     season's games: job.scn), and at each level a better chance that one of them is a real talent (below); how sure a youngster's stars are (a guess; exact
      from 21; exact); and how many of the other clubs' players the market shows. The physio: fewer knocks, and at level 3 half of those out
      come back Fresh. Media: bigger crowds, and a talk that goes wrong costs less (never past HC.mood). Commercial: more from sponsors, ideas and events.
    - The ground (job.ground): how many it holds (cap, a step of CLUBW.holds), the pitch, the training centre and the medical room, each level
@@ -27343,15 +27320,25 @@ function clubHistOld(job, H) {
      Holding more: the crowd is never bigger than the ground, and each step built brings an ad board. How many want to come is the club's following
      (below), so a step of it shows in the crowd once a club has done better than it was asked to. What each brings, by what it is for:
      earnings: capacity (the crowd it can hold, the boards) and the pitch (the crowd); injuries: the pitch (knocks at home) and training (knocks
-     anywhere); recovery: medical (fit for the next game after a knock, or back Fresh after missing it); development: training (faster growth in every
-     layer, never higher, and those of 30 and over fading slower). Never how anyone plays.
+     anywhere); recovery: medical (fit for the next game after a knock, or back Fresh after missing it); development: training (your players grow faster,
+     and higher: past the league's own level by CLUBW.high, still under the ceiling, clubDevRow in src/club.js; those of HC.old and over fade slower; and a
+     better chance of a real talent). Never how anyone plays on the day.
    - The price is the plan's, and never under CLUBW.least of the level's W, so nothing pays for itself inside a season at a rich club.
      Upkeep is CLUBM.upkeep W and CLUBW.keep (5%) a season of what you have paid to build.
+   - What a well-run club is for (the owner, 26 Dec 2026: "I've been unable to attract better players to be able to build and go beyond ... I actually got
+     demoted, even though my facilities are 4 or 5 out of 5, my staff are 4 or 5 out of 5"; asked what they should bring, he chose better players who
+     want to join, his own players growing, stars from the academy, and still a premium to drop a league; and about ten seasons for the six promotions
+     when a club is run well). Until then staff cost more than they gave, the training centre grew players faster but never higher, and a good name
+     saved nothing on a renewal: over 24 clubs of 16 seasons one that built and hired all it could was at level 3.2 of 7, and one that only bought
+     players at 4.2.
+     A real talent (clubTalents, as the academy's players come): from the scout's level and the training centre's, each its own chance (CLUBW.gem.odds), so up to two
+     a summer; CLUBW.gem.up skill points a skill better than the academy's usual, with CLUBW.gem.pot more potential, so always three stars.
    - Reputation (clubRep; the owner, 24 Dec 2026: "Better facilities add to the team reputation and make signings easier"): 1 to 5, from every step you
-     have built and the leagues won at this club. Players ask less to sign (CLUBW.ask), those from the division above less of the extra they want to drop
-     a level (CLUBW.drop), and the best free agents are a little better (CLUBW.free). As the window opened: what is built after it counts from the next, so
-     the lists and prices never move under you. Fees, renewals and what you sell for are untouched: no buying cheap to sell dear.
-   - Money never wins a match, but for the ticket price's part in the squad's mood (clubTixMood). The rest reaches the pitch by who is fit, how fast players grow and who can be paid.
+     have built and the leagues won at this club. Players ask less, to sign, to renew and for a new deal (CLUBW.ask, clubAsked), those from the division above
+     want less of the extra to drop a level, but always a quarter more than their wage (CLUBW.drop), and the best free agents are better (CLUBW.free). As
+     the window opened: what is built after it counts from the next, so the lists and prices never move under you. Fees and what you sell for are
+     untouched, as they go by quality alone: no buying cheap to sell dear.
+   - Money never wins a match, but for the ticket price's part in the squad's mood (clubTixMood). The rest reaches the pitch by who is fit, how fast and how high players grow, who comes from the academy and who can be paid.
    - The money game (clubMoneyBand): a season that books nothing (Minis, Kids) has everyone at level 1 and the ground's extras idle (clubLv), as
      nothing is paid for them. What Juniors' near-endless money pays for stays with it: the club's own staff and ground are put by and come back
      with its own money (clubWorksTo).
@@ -27388,7 +27375,7 @@ function clubHistOld(job, H) {
    ready]], scn [your games in the books, those with the scout at 2 or more, 3 or more, 4 or more, at 5], and ready (what was finished and not looked at yet).
    ========================================================= */
 const CLUBW = {
-  pay:[0.5, 1, 1.5, 2.25, 3],                          // one role's season by level, in W
+  pay:[0.5, 0.7, 0.9, 1.1, 1.3],                       // one role's season by level, in W (up to 3 until 26 Dec 2026: four at level 5 took 12 W of about 16 coming in)
   academy:[2, 2, 3, 3, 3], pot:[0, 4, 8, 12, 16], shown:[6, 7, 9, 10, 12], sure:[99, 23, 21, 20, 0],   // the scout: the fewest from the academy a year; their potential; the market's list; the age from which a youngster's stars are exact
   knock:[1, 0.88, 0.75, 0.62, 0.5], fresh:[0, 0, 0, 0.25, 0.5],             // the physio: the chance of a knock (of HC.knock); of coming back from one Fresh
   crowd:[1, 1.025, 1.05, 1.075, 1.1], talk:[1, 0.88, 0.75, 0.62, 0.5],           // media: the crowd; what is left of a talk that went wrong
@@ -27397,12 +27384,14 @@ const CLUBW = {
   fol:{ over:0.1, under:0.05, size:12, pace:0.1, from:5, at:[0.8, 1.6] },   // the following: more people for each place above what was asked, and fewer for each below, a place counting for more in a league of under this many clubs (size); how far of the way each game takes it, less in a season's first games (from); the least and the most, of the usual crowd
   holds:[300, 500, 900, 1700, 3300],                   // what the ground holds, by step
   pitch:[1, 1.03, 1.05, 1.08, 1.1], home:[1, 0.95, 0.9, 0.85, 0.8],   // the pitch: the crowd; the chance of a knock at home
-  train:[1, 1.03, 1.05, 1.08, 1.1], fade:[1, 0.9, 0.8, 0.7, 0.6], fitter:[1, 0.97, 0.95, 0.92, 0.9],   // training: growth; what those of 30 and over lose a year; the chance of a knock anywhere
+  train:[1, 1.1, 1.2, 1.35, 1.5], high:[0, 0.12, 0.25, 0.4, 0.55],    // training: how fast your players grow; how far above the league's own level they can, in pips (clubDevRow)
+  fade:[1, 0.9, 0.8, 0.7, 0.6], fitter:[1, 0.97, 0.95, 0.92, 0.9],    // and what those of HC.old and over lose a year; the chance of a knock anywhere
+  gem:{ odds:[0, 0.15, 0.3, 0.6, 1], up:20, pot:40 },  // a real talent from the academy: the chance by the scout's level, and again by the training centre's; how much better than the usual, in skill points a skill; how much more potential
   med:[0, 0.1, 0.25, 0.4, 0.5], rest:[0, 0.1, 0.2, 0.3, 0.4],         // medical: the chance a knock does not cost the next game; that one who misses it comes back Fresh
   price:{ cap:[2000, 8000, 20000, 50000], pitch:[1500, 3000, 6000, 12000], train:[3000, 6000, 12000, 25000], med:[1500, 3000, 6000, 12000] },   // each next step, in Ovals
   least:{ cap:[3, 3.5, 3.5, 4], pitch:[1, 1.5, 2, 3], train:[1.5, 2.5, 3.5, 5], med:[1, 1.5, 2, 3] },                                  // and never under this, in W
   rep:{ base:20, step:3.5, won:8, most:3, at:[0, 36, 52, 68, 84] },   // reputation, in points: to start with; for each step built; for each league won at the club, this many at most; what each of its five levels takes
-  ask:[1, 0.97, 0.94, 0.91, 0.88], drop:[1.5, 1.4, 1.3, 1.2, 1.1], free:[0, 0, 1, 1, 2],   // by reputation: the wage a signing asks; and to drop a level; how much better the best free agents are
+  ask:[1, 0.85, 0.72, 0.6, 0.5], drop:[1.5, 1.4, 1.35, 1.3, 1.25], free:[1, 3, 5, 7, 9],   // by reputation: the wage a player asks, signing or staying; and to drop a level; how much better the best free agents are
   keep:0.05,                                           // a season's upkeep of what was paid to build
   settle:5, build:{ cap:4, pitch:2, train:3, med:3 },  // in the season, in your games: before a member of staff moves again; how long a step of each part takes
   tix:[[1.15, 0.82], [1, 1], [0.85, 1.22]], lift:0.5,    // ticket prices, Low, Normal and High: the crowd, and the price; the most a price moves the mood (-1 to 1) either way, as much as a good talk (HC_TALK.step)
@@ -27445,10 +27434,20 @@ function clubScoutSure(m) {
   const h = clubHired(job, 'sc'), lv = h && h.back ? h.was : clubScout(job); if (m.age < CLUBW.sure[lv - 1]) return false;
   const q = hcMan(job, m.id); return !!q && q.s === m.s;
 }
+/* What a player asks for, from his wage by quality (v) and the reputation (rep): to the nearest 50, or 10 once the reputation brings it down, as to 50 a
+   few per cent of a starting club's wages was nothing (the review of Club 6). A signing's (src/club-market.js), a renewal's and a new deal's (src/club-money.js). */
+const clubAsked = (job, v, rep = clubRep(job)) => (rep > 1 ? Math.round(v*CLUBW.ask[rep - 1]/10)*10 : clubRound(v));
 const clubPotStars = pot => (pot >= 90 ? 3 : pot >= 70 ? 2 : 1);
 /* A game's knocks (clubFitness, src/club.js; bog: a dilemma's, src/club-ask.js): { knock: the chance for a starter, back: that it does not cost the next game, fresh: that he comes back Fresh }. */
 const clubCare = (job, home, bog = 1) => ({ knock:bog*HC.knock*CLUBW.knock[clubLv(job, 'md') - 1]*CLUBW.fitter[clubLv(job, 'train') - 1]*(home ? CLUBW.home[clubLv(job, 'pitch') - 1] : 1), back:CLUBW.med[clubLv(job, 'med') - 1], fresh:1 - (1 - CLUBW.fresh[clubLv(job, 'md') - 1])*(1 - CLUBW.rest[clubLv(job, 'med') - 1]) });   // the physio's chance and the medical room's, either one
 const clubTrain = job => CLUBW.train[clubLv(job, 'train') - 1], clubFade = job => CLUBW.fade[clubLv(job, 'train') - 1];
+const clubGrowTo = (job, lv) => { const row = clubDevRow(job, lv); return Math.round([1, 2, 3, 4, 5, 6, 7].reduce((a, pos) => a + hcOverall({ pos, sk:HC_KEYS.map((k, i) => hcCap(row, pos, i)) }), 0)/7); };   // the Overall your players can grow to here with the training centre at a level, over the seven shirts, for the screen
+/* The year's real talents (clubYearEnd, src/club.js; the chance from its own seed): of the academy's new players (men), one by the scout's year and one by the
+   training centre. row: the row the club's players grow towards, as growth still stops there (hcCap). */
+function clubTalents(men, row, scout, train) {
+  const G = CLUBW.gem; let n = 0;
+  for (const lv of [scout, train]) if (rnd() < G.odds[lv - 1] && n < men.length) { const m = men[n++]; m.pot += G.pot; m.sk = m.sk.map((v, i) => Math.max(v, Math.min(hcCap(row, m.pos, i), v + G.up))); }
+}
 const clubTalkSoft = (job, v) => (v < 0 ? v*CLUBW.talk[clubLv(job, 'me') - 1] : v);   // a talk that went wrong, the next game's mood (hcComment, src/coach.js)
 
 /* ---------- the money of it ---------- */
@@ -27701,7 +27700,7 @@ function clubWorksOwn(job, c) {
    effects are for with mood, stam, bog and off (the player given it off), grow:{ y, ids }, last:{ y, id, on } a player's last season or one more }.
    None until the first question. job.arm: { id, n } your captain and for how many games running.
    ========================================================= */
-const CLUBQ = { n:6, kids:3, more:3, owe:3, arm:3, left:2, late:31, raise:1.1, lose:3, home:22, mood:0.25, stam:0.05, bog:2, grow:1.25, rest:5, senior:27, young:21,
+const CLUBQ = { n:6, kids:3, more:3, owe:3, arm:3, left:2, late:33, raise:1.1, lose:3, home:22, mood:0.25, stam:0.05, bog:2, grow:1.25, rest:5, senior:27, young:21,
   cost:{ bus:0.18, bog:0.27, dinner:0.18, coach:0.18, family:0.18, free:0.27 }, photo:0.27, pair:0.36 };   // money in W, the level's own unit (clubUnit): about 100 and 150 Ovals at the bottom, more each level up
 /* Each card: its question, two or three answers { name, fx, by }, and who it is about (who; two: a second player, `young`, whatever their age). fx: mood (1, -1, 0
    none said), stam, cost, gain, form and form2 (a step: who, the second), fit and fit2 (Tired), off (a game off), bog, grow (the second), feel and feel2
@@ -28330,7 +28329,8 @@ function clubCabinetArt(years, at = 8) {
    - The season's end (clubAdvance): 2 up and 2 down (the engine's clubSeasonEnd), a league won into the cabinet, then the close season (the
      men a year older, retirements, growth and the academy, as the national job's: clubYearEnd), then Start Season N. Sacked: three clubs a
      level down (the same level at the floor) ask you, and you take one; the world goes on, your path with it (jobs).
-   - Growth's ceiling: a man grows towards the level his club plays at, never past the chain's top level's mean row plus half a pip
+   - Growth's ceiling: a man grows towards the level his club plays at, and past it by what the training centre brings (CLUBW.high, src/club-works.js),
+     never past the chain's top level's mean row plus half a pip
      (CLUBJ.ceil, the plan's "club ceiling row", carried up from National League 1 to the top since the owner put the professional leagues on
      the ladder) and never past the weakest nation of his category, so no club seven is ever above a nation.
    - Skip Ahead (clubSkip): to the next game, the season's end, or 1 to 5 seasons, its assistant picking every seven (Pick For Me), Instant
@@ -28387,11 +28387,11 @@ function clubCeiling(job) {
   const weak = nats.slice().sort((a, b) => rateOf(a) - rateOf(b))[0];
   return HC_KEYS.map(k => Math.min(abilityOf(top, k) + CLUBJ.ceil/HC_KEYS.length, weak ? abilityOf(weak, k) : 5));
 }
-/* The row a club man grows towards (hcDevelop's and the academy's): the level his club plays at, held so that a pip above it (HC.over) is
-   never past the ceiling. */
-function clubDevRow(job) {
+/* The row a club man grows towards (hcDevelop's and the academy's): the level his club plays at, and what its training centre (lv, its level) puts on
+   top, held so that a pip above it (HC.over) is never past the ceiling. */
+function clubDevRow(job, lv = clubLv(job, 'train')) {
   const i = Math.max(0, clubYour(job)), norm = clubNorm(job.chain[i].k), ceil = clubCeiling(job);
-  return HC_KEYS.map((k, j) => Math.max(0, Math.min(abilityOf(norm, k) - CLUBJ.dev*(HC.over), ceil[j] - HC.over)));   // under 1 is fine: hcCap adds HC.over back and hcPts clamps at 1, so the bottom's men top out at its own norm, not a pip over
+  return HC_KEYS.map((k, j) => Math.max(0, Math.min(abilityOf(norm, k) + CLUBW.high[lv - 1] - CLUBJ.dev*(HC.over), ceil[j] - HC.over)));   // under 1 is fine: hcCap adds HC.over back and hcPts clamps at 1, so with no training centre the bottom's men top out at its own norm, not a pip over
 }
 
 /* ---------- the job ---------- */
@@ -28637,30 +28637,27 @@ function clubTake(id) {
 }
 /* The close season, the men's (hcYearEnd's rules, src/coach.js): retirements decided on the season just played, then everyone grows or
    declines and is a year older towards the club's level (clubDevRow), then the academy (two or three, more if the pool is short, at most
-   HC.max). Past HC.max a player of 28 or over makes room for the academy, but only one whose contract has just run out and who did not start
-   more than half the games; with nobody like that, fewer come from the academy. Until 32 nobody under contract stops playing (the review of
-   Club 5: first choices of 28 to 30 with years left, some just paid for, were gone as retired). Drawn from the job's own seed and the year, so a reload never changes it. Stage 6a's youth helpers take its academy and
+   HC.max with those under contract: a contract that has just run out makes the room, as you renew it or let him go). Until 26 Dec 2026 a player with
+   no contract left could stop at 28 to make that room, or from 29 after a season without a start. Until 33 nobody under contract stops playing (the review of
+   Club 5: first choices of 28 to 30 with years left, some just paid for, were gone as retired), then some do each year (HC.retire) and everyone at
+   HC.last, 37 (the owner, 26 Dec 2026: "Retirement should be closer to 35 than 30"; until then from 32, and nobody past 34). One you asked for
+   another year plays it, but nobody plays past 37. Drawn from the job's own seed and the year, so a reload never changes it. Stage 6a's youth helpers take its academy and
    retirements once merged. */
 function clubYearEnd(job) {
   const row = clubDevRow(job), nat = clubNat(job, row), retired = [], scout = clubScoutYear(job), train = clubTrain(job), fade = clubFade(job);   // the season's scout and training centre (Club 6)
   hcSeeded(clubSeedFor(job.seed, job.year, 21, 0, 0), () => {
-    const crowded = () => job.pool.length > HC.pool;
     for (const m of job.pool.slice()) {
-      const age = m.age + 1, on = clubAskLast(job, m), would = rnd() < (age >= 34 ? 1 : HC.retire[age] || 0) || (age >= HC.old && m.st === 0 && !(m.c > 0) && crowded() && rnd() < 0.5), go = on === null ? would : !on;   // on: asked about it in the season (src/club-ask.js)
+      const age = m.age + 1, on = clubAskLast(job, m), would = rnd() < (age >= HC.last ? 1 : HC.retire[age] || 0), go = age > HC.last || (on === null ? would : !on);   // on: asked about it in the season (src/club-ask.js)
       if (go && job.pool.length > HC.xi) { clubHistLeft(job, m); retired.push(hcRetiredOf(m)); job.pool.splice(job.pool.indexOf(m), 1); }
     }
-    let n = Math.max(HC.academy[0] + (rnd() < 0.5 ? 1 : 0), CLUBW.academy[scout - 1], HC.pool - job.pool.length);
-    while (job.pool.length + n > HC.max) {
-      const m = job.pool.filter(x => x.age + 1 >= HC.peak + 5 && !(x.c > 0) && !x.hf && clubAskLast(job, x) !== 1).sort((a, b) => a.st - b.st || b.age - a.age || hcOverall(a) - hcOverall(b))[0];
-      if (!m) { n = Math.max(0, HC.max - job.pool.length); break; }
-      clubHistLeft(job, m); retired.push(hcRetiredOf(m)); job.pool.splice(job.pool.indexOf(m), 1);
-    }
+    const n = clamp(Math.max(HC.academy[0] + (rnd() < 0.5 ? 1 : 0), CLUBW.academy[scout - 1], HC.pool - job.pool.length), 0, Math.max(0, HC.max - job.pool.filter(m => m.c > 0).length));
     for (const m of job.pool) hcDevelop(m, row, train*clubAskGrow(job, m), fade);
     if (job.talk) job.talk.v = 0;
     if (job.pref) for (const k of ['c', 'k']) if (!hcMan(job, job.pref[k])) job.pref[k] = null;
     clubLeft(job, retired.map(r => r.s));              // no player of the same name on the next lists (Club 5, src/club-market.js)
     const fresh = n > 0 ? hcAcademy(job, nat, n) : [];
     for (const m of fresh) m.pot += CLUBW.pot[scout - 1];   // growth still stops at the ceiling (hcCap)
+    clubTalents(fresh, row, scout, clubLv(job, 'train'));
     job.report = { year:job.year - 1, retired:retired.slice(0, 12), academy:fresh.map(m => m.id) };
   });
   job.stage = 'close'; job.sheet = null; delete job.away; clubSquadSync(job);
@@ -54436,13 +54433,13 @@ const WK_REPORT = [K_('Basic##a scout’s report'), K_('+ Their Stars'), K_('+ Y
 /* What a level does, a line each: [what, at this level]. Figures where there are any, so they read the same in every language. */
 function wkDoes(job, id, n) {
   const i = n - 1, pc = v => (v === 1 ? '–' : (v > 1 ? '+' : '\u2212') + Math.round(Math.abs(v - 1)*100) + '%'), odds = v => (v ? Math.round(v*100) + '%' : '–');
-  if (id === 'sc') return [[T_('Match Report'), T_(WK_REPORT[i])], [T_('Academy a Year'), CLUBW.academy[i] < 3 ? '2–3' : '3'], [T_('Their Potential'), CLUBW.pot[i] ? '+' + CLUBW.pot[i] : '–'], [T_('Potential Stars'), i === 0 ? T_('A Guess') : i === 4 ? T_('Exact') : T_('Exact from {0}##an age', CLUBW.sure[i])], [T_('Players Listed'), String(CLUBW.shown[i])]];
+  if (id === 'sc') return [[T_('Match Report'), T_(WK_REPORT[i])], [T_('Academy a Year'), CLUBW.academy[i] < 3 ? '2–3' : '3'], [T_('Academy Talent##the chance of one a summer'), odds(CLUBW.gem.odds[i])], [T_('Potential Stars'), i === 0 ? T_('A Guess') : i === 4 ? T_('Exact') : T_('Exact from {0}##an age', CLUBW.sure[i])], [T_('Players Listed'), String(CLUBW.shown[i])]];
   if (id === 'md') return [[T_('Knocks'), pc(CLUBW.knock[i])], [T_('Back Fresh after a Knock'), odds(CLUBW.fresh[i])]];
   if (id === 'me') return [[T_('Crowd'), pc(CLUBW.crowd[i])], [T_('Harm from a Bad Talk'), pc(CLUBW.talk[i])]];
   if (id === 'co') return [[T_('New Sponsors and Events'), pc(CLUBW.ads[i])]];
   if (id === 'cap') { const S = clubSeats(job, i); return [[T_('Next Home Crowd'), clubMoneyNum(S.crowd) + ' / ' + clubMoneyNum(CLUBW.holds[i])], [T_('Tickets a Season'), clubMoneyNum(S.take)], [T_('Ad Boards'), String(clubBoardsN(clubLevel(job)) + Math.max(0, i - job.ground.had))]]; }
   if (id === 'pitch') return [[T_('Crowd'), pc(CLUBW.pitch[i])], [T_('Knocks at Home'), pc(CLUBW.home[i])]];
-  if (id === 'train') return [[T_('Growth'), pc(CLUBW.train[i])], [T_('Fading from Age 30'), pc(CLUBW.fade[i])], [T_('Knocks'), pc(CLUBW.fitter[i])]];
+  if (id === 'train') return [[T_('Players Grow To##an Overall'), String(clubGrowTo(job, n))], [T_('Growth'), pc(CLUBW.train[i])], [T_('Academy Talent##the chance of one a summer'), odds(CLUBW.gem.odds[i])], [T_('Fading from Age {0}', HC.old), pc(CLUBW.fade[i])]];   // and fewer knocks, as its row says: a fifth line left no room for the pictures
   return [[T_('Fit for the Next Game'), odds(CLUBW.med[i])], [T_('Back Fresh after a Knock'), odds(CLUBW.rest[i])]];
 }
 /* What the picture is drawn from: the club as it stands, what is being built as it will be with scaffolding on it, or with one part a step on (next). */
@@ -54450,8 +54447,8 @@ function wkArt(job, next) {
   const g = job.ground, kit = clubSide(job), on = [...clubWorksDid(job).built, ...(job.sites || []).map(s => s[0])], k = next && g[next] != null ? { ...g, [next]:g[next] + 1 } : { ...g, ...Object.fromEntries((job.sites || []).map(([q]) => [q, g[q] + 1])) };
   return { cap:k.cap, pitch:k.pitch, train:k.train, med:k.med, boards:clubBoardsN(clubLevel(job)) + Math.max(0, k.cap - g.had), fill:clamp(clubCrowdNow({ ...job, ground:k })/CLUBW.holds[k.cap], 0.15, 0.97), kit:kit.kit, trim:kit.trim, works:next ? [] : on };
 }
-/* What the reputation does for signings, in a line (the market says it too). */
-const wkRepSay = (rep, next = false) => (rep > 1 ? (q => (next ? T_('From the next window, signings ask for {0}% less.', q) : T_('Signings ask for {0}% less.', q)))(Math.round((1 - CLUBW.ask[rep - 1])*100)) : T_('Build and win leagues: signings will ask for less.'));
+/* What the reputation does for wages, signing or staying, in a line (the market says it too); at the first level, what the next one will. */
+const wkRepSay = (rep, next = false) => { const q = Math.round((1 - CLUBW.ask[Math.max(1, rep - 1)])*100); return rep < 2 ? T_('Next Level: Players Ask {0}% Less', q) : next ? T_('From the Next Window: Players Ask {0}% Less', q) : T_('Players Ask {0}% Less', q); };
 /* Your Ground: the picture, and beside it the cabinet with how many leagues you have won. */
 function wkLook(job) {
   const won = (job.trophies || []).filter(t => t.kind === 'league').map(t => t.year), say = won.length ? TN_(won.length, '{0} League Won', '{0} Leagues Won') : T_('None yet.##trophies');
@@ -55862,7 +55859,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     marketOpen:clubMarketOpen, marketTab:mkTab, marketPick:mkPickTap, marketSign:mkGo, marketState:() => ({ tab:mkView, group:mkGroup, pick:mkPick, armed:mkArmed, said:mkSaid }),   // its screen (src/ui-club-market.js)
     HALL, hist:clubHist, histLeft:clubHistLeft, histOpen:clubHistOpen, histTab:clubHistTab, paperOpen:clubPaperOpen, paperPhoto:clubPaperPhoto, paperGo:clubPaperGo,   // the club's history (src/club-history.js, src/ui-club-history.js)
     W:CLUBW, STAFF:CLUB_STAFF, GROUND:CLUB_GROUND, works:clubWorks, worksWhy:clubWorksWhy, worksNew:clubWorksNew, worksRed:clubWorksRed, staffMove:clubStaffMove, staffWhy:clubStaffWhy, staffPay:clubStaffPay, build:clubBuild, buildWhy:clubBuildWhy, buildPrice:clubBuildPrice, groundNew:clubGroundNew,
-    upkeep:clubUpkeep, holds:clubHolds, want:clubWant, seats:clubSeats, groundSeen:clubGroundSeen, fol:clubFol, folTo:clubFolTo, folSet:clubFolSet, folGame:clubFolGame, folWay:clubFolWay, folAhead:clubFolAhead, gate:clubGate, full:clubFull, boardsNow:clubBoardsNow, usualCrowd:clubUsualCrowd, care:clubCare, train:clubTrain, fade:clubFade, talkSoft:clubTalkSoft, rep:clubRep, scout:clubScout, scoutSure:clubScoutSure, shown:clubMarketShown, lv:clubLv,   // staff and the ground (src/club-works.js; Club 6)
+    upkeep:clubUpkeep, holds:clubHolds, want:clubWant, seats:clubSeats, groundSeen:clubGroundSeen, fol:clubFol, folTo:clubFolTo, folSet:clubFolSet, folGame:clubFolGame, folWay:clubFolWay, folAhead:clubFolAhead, gate:clubGate, full:clubFull, boardsNow:clubBoardsNow, usualCrowd:clubUsualCrowd, care:clubCare, train:clubTrain, fade:clubFade, talkSoft:clubTalkSoft, talents:clubTalents, growTo:clubGrowTo, asked:clubAsked, rep:clubRep, scout:clubScout, scoutSure:clubScoutSure, shown:clubMarketShown, lv:clubLv,   // staff and the ground (src/club-works.js; Club 6)
     F:CLUBF, CHARS:CLUB_CHARS, MOODS:CLUB_MOODS, charOf:clubCharOf, moodOf:clubMoodOf, moodGame:clubMoodGame, moodClaim:clubMoodClaim, moodTeam:clubMoodTeam, moodWhy:clubMoodWhy, moodSummer:clubMoodSummer, moodClose:clubMoodClose, moodClean:clubMoodClean,
     tickets:clubTickets, tixSet:clubTixSet, tixTake:clubTixTake, tixCrowd:clubTixCrowd, tixMood:clubTixMood, tixLift:clubTixLift, P:CLUBP, pairStarts:clubPairStarts, pairStep:clubPairStep, pairMood:clubPairMood, pairGame:clubPairGame, pairLost:clubPairLost, pairSay:clubPairLostSay, pairClean:clubPairClean, askNow:clubAskNow, askPick:clubAskPick, askOpen:clubAskOpen, askTap:cqPick, askRounds:clubAskRounds, askFits:clubAskFits, askMoney:clubAskMoney, askMood:clubAskMood, askStam:clubAskStam, askBog:clubAskBog, askOff:clubAskOff, askGrow:clubAskGrow, askClean:clubAskClean, askChips:cqChips, askOrder:clubAskOrder, moodLow:clubMoodLow, askFx:clubAskFx, askFeel:clubAskFeel, askSeat:clubAskSeat, askFits:clubAskFits, askPage:clubAskPage, askOwes:clubAskOwes, ASKS:CLUB_ASKS, Q:CLUBQ, tixPick:wkTix, tixOpen:() => { const r = clubWorksOpen('tix'); wkTab('tix'); return r; },   // ticket prices (src/club-works.js)
     worksOpen:clubWorksOpen, worksTab:wkTab, worksPick:wkPickTap, worksUp:wkUp, worksDown:wkDown, worksBuild:wkBuild, groundArt:clubGroundArt, cabinetArt:clubCabinetArt, worksArt:wkArt, worksState:() => ({ tab:wkView, pick:wkPick, armed:wkArmed }),   // its screen (src/ui-club-works.js)

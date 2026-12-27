@@ -666,7 +666,7 @@ function playTest(real, kicker) {
       if (stars !== got.filter(x => x.on && x.shirt === pos).map(x => x.tr.id).sort().join()) { if (bad.length < 5) bad.push(`No. ${pos} ${m.sk}: a Test's stars ${stars}`); }
     }
     ok(!bad.length && on > 500 && off > 500, `special skills: earned at ${H.HC.star} at a shirt he plays (${on}), his shirt's close ones from ${H.HC.near} dimmed (${off}), as a Test's stars give them${bad.length ? ': ' + bad.join('; ') : ''}`);
-    ok([19, 23, 24, 29, 30, 35].map(a => U.stageOf({ age:a })).join() === 'grow,grow,prime,prime,decline,decline', 'his stage: Growing under 24, Prime 24 to 29, Declining from 30');
+    ok([19, 23, 24, 30, 31, 37].map(a => U.stageOf({ age:a })).join() === 'grow,grow,prime,prime,decline,decline', 'his stage: Growing under 24, Prime 24 to 30, Declining from 31');
   }
   // c3. (21 Dec 2026, the review of Head Coach v2) the sheet and the card agree: a man in the next Test's seven has lit on his sheet, at his
   //     shirt there, exactly the stars his card has (hcStarsOf gives each trait to one man), every starter of 40 jobs; an earned one another
@@ -718,7 +718,7 @@ function playTest(real, kicker) {
   {
     st.kids = false; st.diff = 1; T.career.set(null); H.set(null);
     H.start({ nat:'WAL', cat:'men', seed:7 }); H.announce(); while (H.get().stage === 'tests') H.sim(); H.advance(); H.announce(); while (H.get().stage === 'tests') H.sim();
-    const old = H.get().pool.slice().sort((x, y) => y.caps - x.caps)[0]; old.age = 35;   // nobody plays past 35 (Stage 6a)
+    const old = H.get().pool.slice().sort((x, y) => y.caps - x.caps)[0]; old.age = H.HC.last;   // nobody plays past it (Stage 6a)
     H.advance(); ok(H.get().stage === 'close' && H.get().report.retired.some(x => x.s === H.name(old) && x.sk && x.sk.join() === old.sk.join() && (x.alt || 0) === (old.alt !== old.pos ? old.alt : 0)), 'the close season: a man who retires, his skills and second shirt kept in its list');
     reload('the close season, a retired man\'s skills in its list');
     const j = JSON.parse(JSON.stringify(H.get()));
@@ -788,7 +788,7 @@ function playTest(real, kicker) {
     // the close season: a man who retires (his skills kept in the list for his sheet) and the academy's, each to his sheet and Back
     while (U.get().stage === 'tests') H.sim();
     H.advance(); H.announce(); while (U.get().stage === 'tests') H.sim();
-    const old = U.get().pool.slice().sort((x, y) => y.caps - x.caps)[0]; old.age = 35;   // nobody plays past 35 (Stage 6a)
+    const old = U.get().pool.slice().sort((x, y) => y.caps - x.caps)[0]; old.age = H.HC.last;   // nobody plays past it (Stage 6a)
     H.advance();
     const R = U.get().report, ri = R.retired.findIndex(x => x.s === H.name(old));
     ok(drew(() => U.hub()) === 's-coach-close' && /data-ret="0"/.test($('hy-body').innerHTML) && U.get().youth.every(m => $('hy-prog').innerHTML.includes(`data-player="${m.id}"`)), 'the close season\'s names: each a button to his sheet (the Under-20s under the buttons, Stage 6a)');
@@ -1227,7 +1227,7 @@ await (async () => {
         if (!pom && (U.last() || seen)) { const xi = T.coach.sheet(U.get()).xi; U.setLast({ ...(U.last() || seen), sim:false, pomId:xi[3] }); U.afterMatch(); pom = q('#hr-news [data-player]'); out.pomFallback = true; }   // five Tests lost (the other side's man each time): the card as a win's would be
         if (pom) { pom.click(); out.result = on(); $('hn-back').click(); out.resultBack = on(); $('hr-go').click(); }
         while (U.get().stage === 'tests') U.sim(); U.advance(); U.announce(); while (U.get().stage === 'tests') U.sim();
-        const old = U.get().pool.slice().sort((a, b) => b.caps - a.caps)[0]; old.age = 35; U.advance(); U.hub();   // nobody plays past 35 (Stage 6a)
+        const old = U.get().pool.slice().sort((a, b) => b.caps - a.caps)[0]; old.age = U.HC.last; U.advance(); U.hub();   // nobody plays past it (Stage 6a)
         const ret = q('#hy-body [data-ret]'); if (ret) { ret.click(); out.retired = [on(), /Retired/.test($('hn-eyebrow').textContent), $('hn-rename').hidden]; $('hn-back').click(); out.retiredBack = on(); }
         const kid = q('#hy-prog .hy-u20s [data-player]'); if (kid) { kid.click(); out.academy = [on(), !!q('#hn-card .hk-pot')]; $('hn-back').click(); out.academyBack = on(); }   // an Under-20 (Stage 6a), where the academy's were
         return out;

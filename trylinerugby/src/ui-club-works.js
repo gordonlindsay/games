@@ -41,13 +41,13 @@ const WK_REPORT = [K_('Basic##a scout’s report'), K_('+ Their Stars'), K_('+ Y
 /* What a level does, a line each: [what, at this level]. Figures where there are any, so they read the same in every language. */
 function wkDoes(job, id, n) {
   const i = n - 1, pc = v => (v === 1 ? '–' : (v > 1 ? '+' : '\u2212') + Math.round(Math.abs(v - 1)*100) + '%'), odds = v => (v ? Math.round(v*100) + '%' : '–');
-  if (id === 'sc') return [[T_('Match Report'), T_(WK_REPORT[i])], [T_('Academy a Year'), CLUBW.academy[i] < 3 ? '2–3' : '3'], [T_('Their Potential'), CLUBW.pot[i] ? '+' + CLUBW.pot[i] : '–'], [T_('Potential Stars'), i === 0 ? T_('A Guess') : i === 4 ? T_('Exact') : T_('Exact from {0}##an age', CLUBW.sure[i])], [T_('Players Listed'), String(CLUBW.shown[i])]];
+  if (id === 'sc') return [[T_('Match Report'), T_(WK_REPORT[i])], [T_('Academy a Year'), CLUBW.academy[i] < 3 ? '2–3' : '3'], [T_('Academy Talent##the chance of one a summer'), odds(CLUBW.gem.odds[i])], [T_('Potential Stars'), i === 0 ? T_('A Guess') : i === 4 ? T_('Exact') : T_('Exact from {0}##an age', CLUBW.sure[i])], [T_('Players Listed'), String(CLUBW.shown[i])]];
   if (id === 'md') return [[T_('Knocks'), pc(CLUBW.knock[i])], [T_('Back Fresh after a Knock'), odds(CLUBW.fresh[i])]];
   if (id === 'me') return [[T_('Crowd'), pc(CLUBW.crowd[i])], [T_('Harm from a Bad Talk'), pc(CLUBW.talk[i])]];
   if (id === 'co') return [[T_('New Sponsors and Events'), pc(CLUBW.ads[i])]];
   if (id === 'cap') { const S = clubSeats(job, i); return [[T_('Next Home Crowd'), clubMoneyNum(S.crowd) + ' / ' + clubMoneyNum(CLUBW.holds[i])], [T_('Tickets a Season'), clubMoneyNum(S.take)], [T_('Ad Boards'), String(clubBoardsN(clubLevel(job)) + Math.max(0, i - job.ground.had))]]; }
   if (id === 'pitch') return [[T_('Crowd'), pc(CLUBW.pitch[i])], [T_('Knocks at Home'), pc(CLUBW.home[i])]];
-  if (id === 'train') return [[T_('Growth'), pc(CLUBW.train[i])], [T_('Fading from Age 30'), pc(CLUBW.fade[i])], [T_('Knocks'), pc(CLUBW.fitter[i])]];
+  if (id === 'train') return [[T_('Players Grow To##an Overall'), String(clubGrowTo(job, n))], [T_('Growth'), pc(CLUBW.train[i])], [T_('Academy Talent##the chance of one a summer'), odds(CLUBW.gem.odds[i])], [T_('Fading from Age {0}', HC.old), pc(CLUBW.fade[i])]];   // and fewer knocks, as its row says: a fifth line left no room for the pictures
   return [[T_('Fit for the Next Game'), odds(CLUBW.med[i])], [T_('Back Fresh after a Knock'), odds(CLUBW.rest[i])]];
 }
 /* What the picture is drawn from: the club as it stands, what is being built as it will be with scaffolding on it, or with one part a step on (next). */
@@ -55,8 +55,8 @@ function wkArt(job, next) {
   const g = job.ground, kit = clubSide(job), on = [...clubWorksDid(job).built, ...(job.sites || []).map(s => s[0])], k = next && g[next] != null ? { ...g, [next]:g[next] + 1 } : { ...g, ...Object.fromEntries((job.sites || []).map(([q]) => [q, g[q] + 1])) };
   return { cap:k.cap, pitch:k.pitch, train:k.train, med:k.med, boards:clubBoardsN(clubLevel(job)) + Math.max(0, k.cap - g.had), fill:clamp(clubCrowdNow({ ...job, ground:k })/CLUBW.holds[k.cap], 0.15, 0.97), kit:kit.kit, trim:kit.trim, works:next ? [] : on };
 }
-/* What the reputation does for signings, in a line (the market says it too). */
-const wkRepSay = (rep, next = false) => (rep > 1 ? (q => (next ? T_('From the next window, signings ask for {0}% less.', q) : T_('Signings ask for {0}% less.', q)))(Math.round((1 - CLUBW.ask[rep - 1])*100)) : T_('Build and win leagues: signings will ask for less.'));
+/* What the reputation does for wages, signing or staying, in a line (the market says it too); at the first level, what the next one will. */
+const wkRepSay = (rep, next = false) => { const q = Math.round((1 - CLUBW.ask[Math.max(1, rep - 1)])*100); return rep < 2 ? T_('Next Level: Players Ask {0}% Less', q) : next ? T_('From the Next Window: Players Ask {0}% Less', q) : T_('Players Ask {0}% Less', q); };
 /* Your Ground: the picture, and beside it the cabinet with how many leagues you have won. */
 function wkLook(job) {
   const won = (job.trophies || []).filter(t => t.kind === 'league').map(t => t.year), say = won.length ? TN_(won.length, '{0} League Won', '{0} Leagues Won') : T_('None yet.##trophies');

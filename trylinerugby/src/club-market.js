@@ -10,13 +10,13 @@
      own halfway window comes round in its first season), and never for the national job, which has no market at all (clubMarketWhy).
    - Free agents (clubMarketFree): 6 to 8, for a wage and no fee, one year's contract: released Under-20s, veterans and players whose
      contracts ended, all from other clubs (never one you let go: yours leave as the season starts, after the market has shut). Rated from 6
-     under the division's norm at their shirt to 2 over, rarely over.
+     under the division's norm at their shirt to 2 over, rarely over, and the best of them 1 to 9 better by the club's reputation (CLUBW.free, Club 6).
    - Players at other clubs (clubMarketRivals): each club of your division and the one above has one or more of its squad listed (about 24 in
      all), made from that club's own row this season as its squad would be; a club with the best academy (2) lists a youngster half the time.
      A list shows the best 6 to 12 by the scout's level (Club 6), of everyone or of the Front, the Halves or the Backs, half of them at a
      wage the level usually pays where there are as many. They keep the contract they have: its years left.
    - The fee (clubFee): twice the yearly wage the quality earns, times the years left (1: 0.5, 2: 1, 3: 1.5), times the age (23 or under 1.5, 24
-     to 29 1, 30 or over 0.5). No haggling. From the division above they want half as much again in wages, less with a better reputation (CLUBW.drop, Club 6).
+     to 30 1, 31 or over 0.5). No haggling. From the division above they want half as much again in wages, less with a better reputation (CLUBW.drop, Club 6).
    - Bids for yours (clubBids): 0 to 2 a summer, for players better than the division's norm at their shirt, from a club of your division or the one
      above, at CLUBT.bid (0.8 to 1.05) of the fee. Accept, decline, or leave it: it goes as the season starts. Declining costs nothing.
    - Names (clubMarketName, clubMarketIni): the name pools are small (38 to 128 surnames a country), so the same surnames come round. Nobody
@@ -42,7 +42,7 @@ const CLUBT = {
   listed:24,                                           // about how many players the other clubs list between them (how many a list shows is the scout's: CLUBW.shown)
   usual:[1, 2],                                        // what the level usually pays, in W: the wage, and the fee (half of a list shown: clubMarketRivals)
   fee:2, left:[0, 0.5, 1, 1.5],                        // the fee: yearly wages; by the years left
-  age:[[23, 1.5], [29, 1], [99, 0.5]],                 // and by age, up to and including
+  age:[[23, 1.5], [30, 1], [99, 0.5]],                 // and by age, up to and including: half from HC.old, once a player declines
   bids:[0.3, 0.7], bid:[0.8, 1.05],                    // no bid under the first, one under the second, else two; a bid against the fee
   ex:10,                                               // the last players to leave you whose surnames the lists keep off
   red:0.25,                                            // how far under nothing the season's end is guessed, in W, before a signing is warned of (clubRedAhead)
@@ -165,13 +165,13 @@ function clubMarketLists(job) {
   const mid = job.stage !== 'close', salt = clubSalt(job), many = mid ? CLUBT.mid : CLUBT, key = [mid ? 'mid' : '', job.seed >>> 0, job.year, job.id, clubListScout(job), clubListRep(job), clubNameOf(job), job.cat, job.made ? job.made.id + HC_KEYS.map(k => job.made.row[k]) : '', ...at.map(j => job.chain[j].k + ':' + job.chain[j].ids.map(id => id + (job.drift[id] || 0)).join()), names.join(), (job.ex || []).join()].join('/');
   if (clubMarketKept.key === key) return clubMarketKept.lists;
   const used = clubMarketAvoid(job, names), shuffled = (a, R) => { a = a.slice(); for (let j = a.length - 1; j > 0; j--) { const x = Math.floor(R()*(j + 1)); [a[j], a[x]] = [a[x], a[j]]; } return a; };
-  const rep = clubListRep(job) - 1, asks = (m, drop) => { const v = clubWageOf(job, m)*(rep ? CLUBW.ask[rep] : 1)*(drop ? CLUBW.drop[rep] : 1); return rep ? Math.round(v/10)*10 : clubRound(v); };   // the club's reputation (src/club-works.js), to the nearest 10: to 50, 3% of a starting club's wages was nothing (the review of Club 6)
+  const rep = clubListRep(job) - 1, asks = (m, drop) => clubAsked(job, clubWageOf(job, m)*(drop ? CLUBW.drop[rep] : 1), rep + 1);   // the club's reputation (src/club-works.js)
   const F = driftRng(clubSeedFor(job.seed, job.year, 71 + salt, 0, 0)), norm = HC_KEYS.map(k => abilityOf(clubNorm(job.chain[i].k), k)), kinds = shuffled(['youth', 'old', 'ended', 'youth', 'old', 'ended', 'ended', 'ended'], F).slice(0, hcInt(F, many.free[0], many.free[1]));
   let shirts = [];
   const free = kinds.map((kind, n) => {
     if (!shirts.length) shirts = shuffled([1, 2, 3, 4, 5, 6, 7], F);
     const pos = shirts.pop(), span = CLUBT.from[1] + CLUBW.free[rep] - CLUBT.from[0] + 1, at = clubNormRating(job.chain[i].k, pos) + CLUBT.from[0] + Math.floor(span*Math.pow(F(), CLUBT.lean));
-    const m = clubMarketMan(job, F, norm, pos, { at, used, age:kind === 'youth' ? [19, 21] : kind === 'old' ? [31, 33] : [24, 30], pot:kind === 'youth' ? [40, 100] : kind === 'old' ? [0, 0] : [0, 10] });
+    const m = clubMarketMan(job, F, norm, pos, { at, used, age:kind === 'youth' ? [19, 21] : kind === 'old' ? [32, 34] : [24, 30], pot:kind === 'youth' ? [40, 100] : kind === 'old' ? [0, 0] : [0, 10] });
     clubMarketScout(job, 'free' + n, m);
     return { id:'free' + n, kind, club:null, m, ini:clubMarketIni(job, m.s), years:1, wage:asks(m, false), fee:0, drop:false, share:0 };
   });

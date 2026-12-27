@@ -30,7 +30,8 @@
    - The season's end (clubAdvance): 2 up and 2 down (the engine's clubSeasonEnd), a league won into the cabinet, then the close season (the
      men a year older, retirements, growth and the academy, as the national job's: clubYearEnd), then Start Season N. Sacked: three clubs a
      level down (the same level at the floor) ask you, and you take one; the world goes on, your path with it (jobs).
-   - Growth's ceiling: a man grows towards the level his club plays at, never past the chain's top level's mean row plus half a pip
+   - Growth's ceiling: a man grows towards the level his club plays at, and past it by what the training centre brings (CLUBW.high, src/club-works.js),
+     never past the chain's top level's mean row plus half a pip
      (CLUBJ.ceil, the plan's "club ceiling row", carried up from National League 1 to the top since the owner put the professional leagues on
      the ladder) and never past the weakest nation of his category, so no club seven is ever above a nation.
    - Skip Ahead (clubSkip): to the next game, the season's end, or 1 to 5 seasons, its assistant picking every seven (Pick For Me), Instant
@@ -87,11 +88,11 @@ function clubCeiling(job) {
   const weak = nats.slice().sort((a, b) => rateOf(a) - rateOf(b))[0];
   return HC_KEYS.map(k => Math.min(abilityOf(top, k) + CLUBJ.ceil/HC_KEYS.length, weak ? abilityOf(weak, k) : 5));
 }
-/* The row a club man grows towards (hcDevelop's and the academy's): the level his club plays at, held so that a pip above it (HC.over) is
-   never past the ceiling. */
-function clubDevRow(job) {
+/* The row a club man grows towards (hcDevelop's and the academy's): the level his club plays at, and what its training centre (lv, its level) puts on
+   top, held so that a pip above it (HC.over) is never past the ceiling. */
+function clubDevRow(job, lv = clubLv(job, 'train')) {
   const i = Math.max(0, clubYour(job)), norm = clubNorm(job.chain[i].k), ceil = clubCeiling(job);
-  return HC_KEYS.map((k, j) => Math.max(0, Math.min(abilityOf(norm, k) - CLUBJ.dev*(HC.over), ceil[j] - HC.over)));   // under 1 is fine: hcCap adds HC.over back and hcPts clamps at 1, so the bottom's men top out at its own norm, not a pip over
+  return HC_KEYS.map((k, j) => Math.max(0, Math.min(abilityOf(norm, k) + CLUBW.high[lv - 1] - CLUBJ.dev*(HC.over), ceil[j] - HC.over)));   // under 1 is fine: hcCap adds HC.over back and hcPts clamps at 1, so with no training centre the bottom's men top out at its own norm, not a pip over
 }
 
 /* ---------- the job ---------- */
@@ -337,30 +338,27 @@ function clubTake(id) {
 }
 /* The close season, the men's (hcYearEnd's rules, src/coach.js): retirements decided on the season just played, then everyone grows or
    declines and is a year older towards the club's level (clubDevRow), then the academy (two or three, more if the pool is short, at most
-   HC.max). Past HC.max a player of 28 or over makes room for the academy, but only one whose contract has just run out and who did not start
-   more than half the games; with nobody like that, fewer come from the academy. Until 32 nobody under contract stops playing (the review of
-   Club 5: first choices of 28 to 30 with years left, some just paid for, were gone as retired). Drawn from the job's own seed and the year, so a reload never changes it. Stage 6a's youth helpers take its academy and
+   HC.max with those under contract: a contract that has just run out makes the room, as you renew it or let him go). Until 26 Dec 2026 a player with
+   no contract left could stop at 28 to make that room, or from 29 after a season without a start. Until 33 nobody under contract stops playing (the review of
+   Club 5: first choices of 28 to 30 with years left, some just paid for, were gone as retired), then some do each year (HC.retire) and everyone at
+   HC.last, 37 (the owner, 26 Dec 2026: "Retirement should be closer to 35 than 30"; until then from 32, and nobody past 34). One you asked for
+   another year plays it, but nobody plays past 37. Drawn from the job's own seed and the year, so a reload never changes it. Stage 6a's youth helpers take its academy and
    retirements once merged. */
 function clubYearEnd(job) {
   const row = clubDevRow(job), nat = clubNat(job, row), retired = [], scout = clubScoutYear(job), train = clubTrain(job), fade = clubFade(job);   // the season's scout and training centre (Club 6)
   hcSeeded(clubSeedFor(job.seed, job.year, 21, 0, 0), () => {
-    const crowded = () => job.pool.length > HC.pool;
     for (const m of job.pool.slice()) {
-      const age = m.age + 1, on = clubAskLast(job, m), would = rnd() < (age >= 34 ? 1 : HC.retire[age] || 0) || (age >= HC.old && m.st === 0 && !(m.c > 0) && crowded() && rnd() < 0.5), go = on === null ? would : !on;   // on: asked about it in the season (src/club-ask.js)
+      const age = m.age + 1, on = clubAskLast(job, m), would = rnd() < (age >= HC.last ? 1 : HC.retire[age] || 0), go = age > HC.last || (on === null ? would : !on);   // on: asked about it in the season (src/club-ask.js)
       if (go && job.pool.length > HC.xi) { clubHistLeft(job, m); retired.push(hcRetiredOf(m)); job.pool.splice(job.pool.indexOf(m), 1); }
     }
-    let n = Math.max(HC.academy[0] + (rnd() < 0.5 ? 1 : 0), CLUBW.academy[scout - 1], HC.pool - job.pool.length);
-    while (job.pool.length + n > HC.max) {
-      const m = job.pool.filter(x => x.age + 1 >= HC.peak + 5 && !(x.c > 0) && !x.hf && clubAskLast(job, x) !== 1).sort((a, b) => a.st - b.st || b.age - a.age || hcOverall(a) - hcOverall(b))[0];
-      if (!m) { n = Math.max(0, HC.max - job.pool.length); break; }
-      clubHistLeft(job, m); retired.push(hcRetiredOf(m)); job.pool.splice(job.pool.indexOf(m), 1);
-    }
+    const n = clamp(Math.max(HC.academy[0] + (rnd() < 0.5 ? 1 : 0), CLUBW.academy[scout - 1], HC.pool - job.pool.length), 0, Math.max(0, HC.max - job.pool.filter(m => m.c > 0).length));
     for (const m of job.pool) hcDevelop(m, row, train*clubAskGrow(job, m), fade);
     if (job.talk) job.talk.v = 0;
     if (job.pref) for (const k of ['c', 'k']) if (!hcMan(job, job.pref[k])) job.pref[k] = null;
     clubLeft(job, retired.map(r => r.s));              // no player of the same name on the next lists (Club 5, src/club-market.js)
     const fresh = n > 0 ? hcAcademy(job, nat, n) : [];
     for (const m of fresh) m.pot += CLUBW.pot[scout - 1];   // growth still stops at the ceiling (hcCap)
+    clubTalents(fresh, row, scout, clubLv(job, 'train'));
     job.report = { year:job.year - 1, retired:retired.slice(0, 12), academy:fresh.map(m => m.id) };
   });
   job.stage = 'close'; job.sheet = null; delete job.away; clubSquadSync(job);

@@ -30,8 +30,8 @@
      level; their names invented: src/club-boards.js) and prize money at the season's end, sliding evenly from the champions' CLUBM.prize
      W to nothing for last.
    - Costs: wages, shared over the season's games; the staff by their levels and the ground's upkeep (Club 6, src/club-works.js).
-   - Contracts: 1 to 3 years at a fixed wage (c: seasons left, w: the wage, jn: the season the player joined), 1 year only from 31. At the
-     close season a contract that has run out asks for the wage the player's quality now earns, a tenth more for one who started more than
+   - Contracts: 1 to 3 years at a fixed wage (c: seasons left, w: the wage, jn: the season the player joined), 1 year only from 32. At the
+     close season a contract that has run out asks for the wage the player's quality now earns, less by the club's reputation (clubAsked, src/club-works.js), a tenth more for one who started more than
      half the games (ask); Renew or Let Go, the assistant's choice ready (clubAssist). Letting a player go is free. Releasing one early costs
      half the wages left on the contract (clubReleaseCost); past the money there is, only one that saves more in wages by the season's end
      than it costs (clubReleaseWhy), so a club in the red can still help itself.
@@ -62,7 +62,7 @@ const CLUBM = {
   staff:2, upkeep:1,                                   // a season's staff (four at level 1) and the ground's upkeep with nothing built, in W (clubStaffPay, clubUpkeep: src/club-works.js)
   cap:0.9,                                             // the wage limit, of last season's income (0.85 while the ad boards brought more by themselves: the same limit for a club nobody looks after, more for one that raises money)
   rise:0.1,                                            // the wage asked over the quality's, by a player who started more than half the games
-  years:[1, 3], old:31, assist:2,                      // contracts' years; one year only from this age; the assistant's renewals
+  years:[1, 3], old:32, assist:2,                      // contracts' years; one year only from this age, the first a player can retire after (HC.retire; 31 until 26 Dec 2026); the assistant's renewals
   min:14,                                              // the fewest players a squad keeps (releases stop here; the academy tops it up)
   simple:100,                                          // Juniors: the money topped back up to this many W as each season opens
   most:1e9,                                            // the most the money is kept at, either way
@@ -290,7 +290,7 @@ const clubMoneyBack = job => { if (job.band === 'none' && job.stage === 'close' 
 
 /* ---------- contracts ---------- */
 const clubYearsMax = m => (m.age >= CLUBM.old ? 1 : CLUBM.years[1]);
-/* A contract at the wage the player's quality earns: `years` (1 to 3, one from 31), or drawn from the job's seed and the player's id. */
+/* A contract at the wage the player's quality earns: `years` (1 to 3, one from 32), or drawn from the job's seed and the player's id. */
 function clubContract(job, m, years) {
   const y = years == null ? 1 + ((clubSeedFor(job.seed, job.year, 31, m.id, 0) >>> 8) % 3) : years;
   m.c = clamp(y | 0, 1, clubYearsMax(m)); m.w = clubWageOf(job, m); m.jn = job.year;
@@ -312,7 +312,7 @@ function clubContractsRun(job) {
 function clubContractsOpen(job) {
   for (const m of job.pool) if (!Number.isInteger(m.c)) clubContract(job, m, 3);
   clubMoodClose(job);                                  // one who has grown into the best seven will sign after all (src/club-mood.js)
-  for (const m of job.pool) if (m.c === 0) { m.ask = clubRound(clubWageOf(job, m)*(m.hf ? 1 + CLUBM.rise : 1)*clubMoodAsk(job, m)); delete m.hf; m.rn = 0; }
+  for (const m of job.pool) if (m.c === 0) { m.ask = clubAsked(job, clubWageOf(job, m)*(m.hf ? 1 + CLUBM.rise : 1)*clubMoodAsk(job, m)); delete m.hf; m.rn = 0; }
   delete job.auto;
   if (!clubHasMoney(job)) { clubRenewAll(job); job.auto = true; return; }
   clubAssist(job); clubMoneyBack(job);
@@ -327,7 +327,7 @@ const clubEnding = job => job.pool.filter(m => m.c === 0);
 const clubLeaving = job => clubEnding(job).filter(m => !(m.rn > 0));   // those let go as Start Season comes
 /* Your best seven, by id: Pick For Me's from the whole pool, everyone fit and Fresh (a knock or tired legs never cost a contract). */
 const clubBestSeven = job => new Set(hcPickSeven(job.pool.map(m => ({ ...m, knock:0, fit:0, rs:0 })), false, clubPickVal).filter(Boolean).map(m => m.id));
-/* The assistant's choices (Skip Ahead's, and every close season's to start with), for CLUBM.assist years (one from 31) while the wage limit
+/* The assistant's choices (Skip Ahead's, and every close season's to start with), for CLUBM.assist years (one from 32) while the wage limit
    allows: your best seven first (Pick For Me's from everyone, all fit; the owner, 23 Dec 2026: one of them was let go in about 1 in 5 first
    close seasons, the limit reached by dearer cover), then the best two at each shirt, the best first in both; the rest let go. */
 function clubAssist(job) {
@@ -336,7 +336,7 @@ function clubAssist(job) {
   const staying = job.pool.filter(m => m.c > 0), seven = clubBestSeven(job), top = m => (clubAskLast(job, m) ? 2 : seven.has(m.id) ? 1 : 0);   // asked for one more year: first of all
   for (const m of end.slice().sort((a, b) => top(b) - top(a) || hcOverall(b) - hcOverall(a) || a.id - b.id)) {
     const better = staying.filter(x => x.pos === m.pos && hcOverall(x) >= hcOverall(m)).length;
-    if (clubMoodOut(job, m) || (better >= 2 && !top(m)) || clubBill(job, true) + m.ask > cap) continue;
+    if (clubMoodOut(job, m) || (better >= 2 && !top(m)) || clubStaying(job) >= HC.max || clubBill(job, true) + m.ask > cap) continue;
     m.rn = Math.min(CLUBM.assist, clubYearsMax(m)); staying.push(m);
   }
 }
@@ -360,10 +360,10 @@ function clubRenewNext(job, id) {
   return clubRenewSet(job, id, y <= clubYearsMax(m) ? y : 0);
 }
 /* A new deal before the old one runs out: in the last year of a contract, in the season or its close season, a year or two more (one from
-   CLUBM.old), at the wage the player's quality earns now, a tenth more for one who has started more than half the games so far, and paid from
+   CLUBM.old), at the wage the player's quality earns now, less by the club's reputation, a tenth more for one who has started more than half the games so far, and paid from
    now on. clubExtendWhy: '' where it can be signed, 'no' (not the last year, or a game under way), 'mood' (Wants Out: src/club-mood.js), 'last' (retires this summer), or 'limit' (past the wage limit). */
 const clubExtendYears = m => (m && m.age >= CLUBM.old ? 1 : 2);
-const clubExtendAsk = (job, m) => clubRound(clubWageOf(job, m)*(job.stage === 'tests' && (m.st | 0)*2 > clubGames(job) ? 1 + CLUBM.rise : 1)*clubMoodAsk(job, m));
+const clubExtendAsk = (job, m) => clubAsked(job, clubWageOf(job, m)*(job.stage === 'tests' && (m.st | 0)*2 > clubGames(job) ? 1 + CLUBM.rise : 1)*clubMoodAsk(job, m));
 function clubExtendWhy(job, m) {
   if (!m || m.c !== 1 || job.live || (job.stage !== 'tests' && job.stage !== 'close') || !clubHasMoney(job)) return 'no';
   if (clubMoodOut(job, m)) return 'mood';

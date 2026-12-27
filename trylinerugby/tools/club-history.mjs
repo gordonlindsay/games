@@ -81,7 +81,7 @@ for (const seed of [5, 23, 61]) {
   let j = fresh(5); j.funds = 1e6; { const m = j.pool.find(q => !C.releaseWhy(j, q)), inn = enter(j, m); C.release(m.id); ways.released = inn(); }
   j = summer(5); { const m = C.ending(j)[0], inn = enter(j, m); C.renewSet(j, m.id, 0); C.newSeason(); ways['let go'] = inn(); }
   for (let s = 61; s < 90 && ways.sold == null; s++) { j = summer(s); const b = j.stage === 'close' && C.bids(j)[0]; if (!b) continue; const m = H.man(j, b.id), inn = enter(j, m), got = C.bidAccept(b.id); if (got) { ways.sold = inn(); ways.fee = C.hist(j).got && C.hist(j).got.n === b.amount; } }
-  for (let s = 5; s < 40 && ways.retired == null; s++) { j = season(fresh(s)); j.board.strikes = 0; const all = j.pool.map(m => [m, enter(j, m)]); C.advance(); const out = all.filter(([m]) => !j.pool.includes(m)); if (out.length) { const pos = {}; for (const [m] of out) pos[m.pos] = (pos[m.pos] | 0) + 1; ways.retired = out.every(([m, inn]) => inn() || pos[m.pos] > 3) && !!C.hist(j).news.left; } }
+  for (let s = 5; s < 40 && ways.retired == null; s++) { j = season(fresh(s)); j.board.strikes = 0; j.pool.slice().sort((a, b) => b.age - a.age)[0].age = H.HC.last - 1; const all = j.pool.map(m => [m, enter(j, m)]); C.advance(); const out = all.filter(([m]) => !j.pool.includes(m)); if (out.length) { const pos = {}; for (const [m] of out) pos[m.pos] = (pos[m.pos] | 0) + 1; ways.retired = out.every(([m, inn]) => inn() || pos[m.pos] > 3) && !!C.hist(j).news.left; } }
   ok(['released', 'let go', 'sold', 'retired'].every(k => ways[k] === true), `released, let go, sold and retired each reach it (${JSON.stringify(ways)})`);
   ok(ways.fee, '4. a bid accepted: the highest fee received');
 }
