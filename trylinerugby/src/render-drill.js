@@ -327,9 +327,9 @@ const DV_DRAW = {
 };
 /* a man's hip tags: two ribbons from a belt, the far one behind him and the near one in front */
 function dvTagPoints(cam, p) {
-  const s = bvMan(p), m = hyp(p.fx, p.fy) || 1, fx = p.fx/m, fy = p.fy/m, sc = lookOf(p).h/1.8, sp = hyp(p.vx, p.vy), hip = 0.93*sc;
+  const s = bvMan(p), m = hyp(p.fx, p.fy) || 1, fx = p.fx/m, fy = p.fy/m, sc = lookOf(p).h/1.8, sp = hyp(p.vx, p.vy), hip = 0.93*sc, out = M3.live ? 0.22 : 0.3;   // out: how far from his middle, on the slimmer hips of 3D
   const pts = [-1, 1].map(side => {
-    const wx = s.wx - fy*side*0.3, wy = s.wy + fx*side*0.3, z = (wx - cam.Cx)*cam.u.x + (wy - cam.Cy)*cam.u.y, tail = Math.min(0.45, sp*0.06);
+    const wx = s.wx - fy*side*out, wy = s.wy + fx*side*out, z = (wx - cam.Cx)*cam.u.x + (wy - cam.Cy)*cam.u.y, tail = Math.min(0.45, sp*0.06);
     return { z, side, a:pr(cam, wx, wy, hip), b:pr(cam, wx - fx*tail, wy - fy*tail, hip - 0.56 + tail*0.4), m:pr(cam, wx - fx*tail*0.4, wy - fy*tail*0.4, hip - 0.26) };
   });
   return pts.sort((u, v) => v.z - u.z);                     // far first
@@ -438,8 +438,11 @@ function dvMan3(x, y, k, p, clip, frame, d8, flip, ang, o = {}) {
   if (!M3.live) return false;
   let own = DV_MEN.get(p); if (!own) DV_MEN.set(p, own = [{}, {}]);
   const s = own[o.twice ? 1 : 0], yaw = (d8 || 0)*45*D2R, left = clip === 'carry' && Math.sin(yaw) < -0.34, low = M3_LOW.has(clip), w = (low ? 0.86 : 0.44)*k, across = Math.sin(yaw);
+  const lay = () => m3Figure(p, s, x, y, k/MATCH3D.size, { clip, frame, yaw, ph:o.ph ?? (M3_RUN.has(clip) ? (frame || 0)/8 : 0.12), v:DV_PACE[clip] || 4, flip:!!flip || left, tuck:left, one:clip === 'carry' || !!o.loose, ball:!!o.ball, loose:!!o.loose, ang:ang || 0, tilt:DV_TILT });
+  if (M3.gather) { lay(); return true; }
+  if (low && s.m3?.yaw != null && Math.abs(r3Wrap(yaw - s.m3.yaw)) > 1.6) { s.m3.yaw = yaw; s.m3.q = s.m3.off = null; }   // round the other way on the ground: at once, for turning there he would spin upright
   ctx.drawImage(m3Shade(), x - w + (low ? 0.12*across*k : 0), y - w*0.3, 2*w, 0.6*w);
-  return m3Figure(p, s, x, y, k/MATCH3D.size, { clip, frame, yaw, ph:o.ph ?? (M3_RUN.has(clip) ? (frame || 0)/8 : 0.12), v:DV_PACE[clip] || 4, flip:!!flip || left, tuck:left, one:clip === 'carry' || !!o.loose, ball:!!o.ball, loose:!!o.loose, ang:ang || 0, tilt:DV_TILT });
+  return lay();
 }
 function dvManAt(x, y, k, p, clip, frame, d8, flip, ang, o) {  // a rendered man on a close-up, in the art's own drawing, feet at x, y. False when the art isn't in: the close-up draws its code-drawn man instead
   if (p && dvMan3(x, y, k, p, clip, frame, d8, flip, ang, o)) return true;

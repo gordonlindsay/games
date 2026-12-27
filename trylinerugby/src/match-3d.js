@@ -13,7 +13,7 @@ const MATCH3D = { on:true, size:1.08, wide:1.1, edge:0.6, ball:1.35, rim:0.9, le
 // MATCH3D_TUNE
 const M3_EASE = 30;                                         // how fast one movement gives way to the next: a thirtieth of a second takes two thirds of it
 const M3_SHEET = 1024, M3_SHARP = 1.3, M3_TILE = 0.21;      // the picture's side; dots drawn for each shown; a player's part of the shadow map
-const M3 = { M:null, live:false, asked:[], sheets:{ pitch:null, cut:null }, made:0, at:0, tick:0, now:0, last:0, broken:false, again:0, shade:null, view:'', redo:0, dress:new WeakMap() };
+const M3 = { M:null, live:false, asked:[], sheets:{ pitch:null, cut:null }, made:0, at:0, tick:0, now:0, last:0, broken:false, again:0, shade:null, view:'', redo:0, dress:new WeakMap(), first:null, gather:null };
 const M3_LOW = new Set(['tackle', 'fall', 'lying', 'getup', 'bind', 'land', 'place']), M3_RUN = new Set(['run', 'sprint', 'carry', 'hold', 'idle', 'carryidle']);   // hold: running with it in both hands (Ball Back, src/training.js)
 
 /* ---------- may it, and does it ---------- */
@@ -27,9 +27,14 @@ function* m3Fit() {                                         // after the close-u
   if (m3Full() && !R3.stage.fine) yield* r3Fit(R3.stage, true);
   if (P3.gl?.gl !== R3.gl) yield* p3Steps(R3.gl);
   if (!p3Has(R3.gl, m3Full())) yield* p3Fit(R3.gl, m3Full());
+  if (!practice || M3.first === R3.gl || !M.players.length) return;
+  // the first picture of all is the slow one: the graphics finish their programs in it. Here, and not in a Skill Game's play (a match has s3WarmMen's)
+  yield; if (M3.first === R3.gl) return;                    // the card has drawn them meanwhile, and that was it
+  const m = m3Own({}); m.yaw = 0; m3As(() => m3Make([{ lot:'cut', p:M.players[0], m, key:'idle', wear:0, clip:'idle', frame:0, yaw:0, ph:0.12, v:4, px:60, tilt:0.24, ball:true, one:true, hand:0 }], null));
 }
-// The quiet, when players may be made and may come in: a match's stops; and in a Skill Game its card, Watch How, and the first moment of a go
-const m3Quiet = () => (practice ? practice.ready || practice.done || !!practice.demo || !!M.paused || practice.elapsed < 1.5 : M.phase !== 'play');
+// The quiet, when players may be made and may come in: a match's stops; and in a Skill Game its card, Watch How, and the first moment of a go, or of a
+// round where a game counts each from nought, if all is made and drawn once already. Play pressed sooner: the pictures of before for that go
+const m3Quiet = () => (practice ? practice.ready || practice.done || !!practice.demo || !!M.paused || (practice.elapsed < 1.5 && M3.first === R3.gl && !!R3.gl) : M.phase !== 'play');
 const m3Can = () => MATCH3D.on && !M3.broken && !M.demo && P3.state === 'ready' && !!R3.gl && R3.stage?.match === M && p3Has(R3.gl, !!m3Fine()) && !!(m3Fine()?.P.set || R3.stage.programs.set) && m3May();
 // Two lots of them: on the pitch, and in a set piece's or a kick's own picture (cut) over it. A lot keeps still while nothing of it moves or a 3D scene has the graphics
 const m3Held = lot => (!!M.paused && !M3.redo) || s3Busy() || (lot === 'pitch' && (!!M.cut || dayWatching()));
@@ -127,8 +132,8 @@ function m3Ask(lot, p, s, a) {                              // a: clip, frame, y
     const dt = M3.now - m.at; if (dt > 0.4) { m.q = m.off = m.yaw = m.left = m.to = null; m.key = ''; } m.at = M3.now;   // away a while: he starts afresh
     m.yaw = m.yaw == null ? a.yaw : m.yaw + r3Wrap(a.yaw - m.yaw)*(RM || M.paused ? 1 : 1 - Math.exp(-dt*16)); m.owed = Math.min(1, m.owed + dt); m.ph = a.ph; 
     { const go = v => (m.key ? 1 - Math.exp(-dt*v) : 1), h = a.hoist || 0, f = +!!a.front; m.hoist += (h - m.hoist)*go(24); m.ahead = a.hand && a.hand === m.out ? m.ahead + clamp(f - m.ahead, -dt*5, dt*5) : f; m.out = a.hand || 0; }   // Reduced Motion too: a ball that jumps is more motion, not less
-    const ask = { hand:0, ...a, lot, p, m, key:a.clip + (M3_RUN.has(a.clip) ? '' : a.frame) + !!a.flip + (a.hand || 0), wear:s.wearShot ?? kitWear(p) }; if (!held) M3.asked.push(ask);
-    if (!m3Cell(m) || m.cell.ball !== !!ask.ball) m3Try([ask], null);   // his first picture, or the ball come to him or gone this very frame: now, and on his own
+    const ask = { hand:0, ...a, lot, p, m, key:a.clip + (M3_RUN.has(a.clip) ? '' : a.frame) + !!a.flip + (a.hand || 0), wear:s.wearShot ?? kitWear(p) }; if (!held && !M3.gather) M3.asked.push(ask);
+    if (!m3Cell(m) || m.cell.ball !== !!ask.ball) { if (M3.gather) { M3.gather.push(ask); return null; } m3Try([ask], null); }   // his first picture, or the ball come to him or gone this very frame: now, and on his own
   }
   return m3Cell(m);
 }
@@ -168,6 +173,8 @@ function m3Figure(p, s, x, y, k, a) {
   k *= MATCH3D.size; const c = m3As(() => m3Ask('cut', p, s, { v:4, ph:0.12, ...a, px:k*V.dpr })); if (!c) return false;
   m3Lay(c, x, y, k, a.ang); return true;
 }
+/* Several seen for the first time in one frame, as a pack in Driving is: made in one picture, not one after another. draw: what lays them, which lays nothing this once */
+function m3Together(draw) { if (!M3.live || M3.M !== M) return; const all = M3.gather = []; try { draw(); } finally { M3.gather = null; } if (all.length > 1) m3Try(all, 'cut'); }
 /* The carrier at a ruck: where his hands are in the picture of him that is about to be laid, and how far the ball still has to go to its mark. Null when the pictures of before draw him */
 function m3Presents(s, toGo) {
   if (!M3.live || M3.M !== M || !s.m3) return null;
@@ -278,5 +285,5 @@ function m3Make(all, lot) {                                 // lot: which sheet 
     const used = Math.min(M3_SHEET, Math.max(...all.map(a => a.at.y + a.at.h)) + 1); sheet.no++; sheet.g.drawImage(cv, 0, 0, M3_SHEET, used, 0, 0, M3_SHEET, used); to = sheet.cv;   // the rows in use, and no more
   }
   for (const a of all) { const c = a.at; a.m.cell = { cv:to, lot, of:a.lot, no:sheet ? sheet.no : 0, tick:M3.tick, x:alone ? 0 : c.x, y:alone ? 0 : c.y, w:c.w, h:c.h, wide:c.wide, tall:c.tall, ox:c.wide/2, oy:c.tall - c.foot, low:c.low, tread:a.tread, hold:[a.man.hold[2], a.man.hold[1], a.man.hold[0]], tilt:a.tilt, ball:!!a.ball, seat:a.seat }; }
-  M3.made++;
+  M3.made++; M3.first = gl;
 }

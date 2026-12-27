@@ -406,13 +406,14 @@ function drawScrum(c, g) {
   // far prop, hooker, near prop: the far two sit just behind and darker
   const packed = !practice && artReady();
   if (packed) scrumFrontRow(c, g, mid);
-  else for (const [k, dy, dim] of [[0.86, -0.045, 0.42], [0.93, -0.022, 0.22], [1, 0, 0]]) {
+  else { const pack = () => { for (const [k, dy, dim] of [[0.86, -0.045, 0.42], [0.93, -0.022, 0.22], [1, 0, 0]]) {
     const s = sc*k;
     for (const team of [1, 0]) {
       const f = team === 0 ? 1 : -1, reach = practice && M3.live ? 0.68 : 0.92;   // the players in 3D are slimmer, and stand closer to meet
       if (!(practice && dvScrumMan(team, dim ? (dim > 0.3 ? 2 : 1) : 0, mid - f*(reach + gap/2)*s, ground + dy*H, s, f, t, engaged))) fig(mid - f*(0.92 + gap/2)*s, ground + dy*H, s, kitOf(team), { face:f, lean, crouch, arms:'down', drive:t >= 0.75, dim });
     }
-  }
+  } };
+  if (practice) m3Together(pack); pack(); }
   if (M.two) for (const team of [0, 1]) {                     // the seat tag over each pack, and that pack's Early or Good Hit for 0.9s
     const f = team === 0 ? 1 : -1, px = mid - f*((packed ? 1.3 : 0.92) + gap/2)*sc, ty = ground - 1.75*sc, tag = Math.max(16, H*0.045);
     cutSeatTag(seatOfTeam(team), px, ty, tag);

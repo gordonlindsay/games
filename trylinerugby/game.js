@@ -32690,13 +32690,14 @@ function drawScrum(c, g) {
   // far prop, hooker, near prop: the far two sit just behind and darker
   const packed = !practice && artReady();
   if (packed) scrumFrontRow(c, g, mid);
-  else for (const [k, dy, dim] of [[0.86, -0.045, 0.42], [0.93, -0.022, 0.22], [1, 0, 0]]) {
+  else { const pack = () => { for (const [k, dy, dim] of [[0.86, -0.045, 0.42], [0.93, -0.022, 0.22], [1, 0, 0]]) {
     const s = sc*k;
     for (const team of [1, 0]) {
       const f = team === 0 ? 1 : -1, reach = practice && M3.live ? 0.68 : 0.92;   // the players in 3D are slimmer, and stand closer to meet
       if (!(practice && dvScrumMan(team, dim ? (dim > 0.3 ? 2 : 1) : 0, mid - f*(reach + gap/2)*s, ground + dy*H, s, f, t, engaged))) fig(mid - f*(0.92 + gap/2)*s, ground + dy*H, s, kitOf(team), { face:f, lean, crouch, arms:'down', drive:t >= 0.75, dim });
     }
-  }
+  } };
+  if (practice) m3Together(pack); pack(); }
   if (M.two) for (const team of [0, 1]) {                     // the seat tag over each pack, and that pack's Early or Good Hit for 0.9s
     const f = team === 0 ? 1 : -1, px = mid - f*((packed ? 1.3 : 0.92) + gap/2)*sc, ty = ground - 1.75*sc, tag = Math.max(16, H*0.045);
     cutSeatTag(seatOfTeam(team), px, ty, tag);
@@ -35989,9 +35990,9 @@ const DV_DRAW = {
 };
 /* a man's hip tags: two ribbons from a belt, the far one behind him and the near one in front */
 function dvTagPoints(cam, p) {
-  const s = bvMan(p), m = hyp(p.fx, p.fy) || 1, fx = p.fx/m, fy = p.fy/m, sc = lookOf(p).h/1.8, sp = hyp(p.vx, p.vy), hip = 0.93*sc;
+  const s = bvMan(p), m = hyp(p.fx, p.fy) || 1, fx = p.fx/m, fy = p.fy/m, sc = lookOf(p).h/1.8, sp = hyp(p.vx, p.vy), hip = 0.93*sc, out = M3.live ? 0.22 : 0.3;   // out: how far from his middle, on the slimmer hips of 3D
   const pts = [-1, 1].map(side => {
-    const wx = s.wx - fy*side*0.3, wy = s.wy + fx*side*0.3, z = (wx - cam.Cx)*cam.u.x + (wy - cam.Cy)*cam.u.y, tail = Math.min(0.45, sp*0.06);
+    const wx = s.wx - fy*side*out, wy = s.wy + fx*side*out, z = (wx - cam.Cx)*cam.u.x + (wy - cam.Cy)*cam.u.y, tail = Math.min(0.45, sp*0.06);
     return { z, side, a:pr(cam, wx, wy, hip), b:pr(cam, wx - fx*tail, wy - fy*tail, hip - 0.56 + tail*0.4), m:pr(cam, wx - fx*tail*0.4, wy - fy*tail*0.4, hip - 0.26) };
   });
   return pts.sort((u, v) => v.z - u.z);                     // far first
@@ -36100,8 +36101,11 @@ function dvMan3(x, y, k, p, clip, frame, d8, flip, ang, o = {}) {
   if (!M3.live) return false;
   let own = DV_MEN.get(p); if (!own) DV_MEN.set(p, own = [{}, {}]);
   const s = own[o.twice ? 1 : 0], yaw = (d8 || 0)*45*D2R, left = clip === 'carry' && Math.sin(yaw) < -0.34, low = M3_LOW.has(clip), w = (low ? 0.86 : 0.44)*k, across = Math.sin(yaw);
+  const lay = () => m3Figure(p, s, x, y, k/MATCH3D.size, { clip, frame, yaw, ph:o.ph ?? (M3_RUN.has(clip) ? (frame || 0)/8 : 0.12), v:DV_PACE[clip] || 4, flip:!!flip || left, tuck:left, one:clip === 'carry' || !!o.loose, ball:!!o.ball, loose:!!o.loose, ang:ang || 0, tilt:DV_TILT });
+  if (M3.gather) { lay(); return true; }
+  if (low && s.m3?.yaw != null && Math.abs(r3Wrap(yaw - s.m3.yaw)) > 1.6) { s.m3.yaw = yaw; s.m3.q = s.m3.off = null; }   // round the other way on the ground: at once, for turning there he would spin upright
   ctx.drawImage(m3Shade(), x - w + (low ? 0.12*across*k : 0), y - w*0.3, 2*w, 0.6*w);
-  return m3Figure(p, s, x, y, k/MATCH3D.size, { clip, frame, yaw, ph:o.ph ?? (M3_RUN.has(clip) ? (frame || 0)/8 : 0.12), v:DV_PACE[clip] || 4, flip:!!flip || left, tuck:left, one:clip === 'carry' || !!o.loose, ball:!!o.ball, loose:!!o.loose, ang:ang || 0, tilt:DV_TILT });
+  return lay();
 }
 function dvManAt(x, y, k, p, clip, frame, d8, flip, ang, o) {  // a rendered man on a close-up, in the art's own drawing, feet at x, y. False when the art isn't in: the close-up draws its code-drawn man instead
   if (p && dvMan3(x, y, k, p, clip, frame, d8, flip, ang, o)) return true;
@@ -40895,7 +40899,7 @@ const MATCH3D = { on:true, size:1.08, wide:1.1, edge:0.6, ball:1.35, rim:0.9, le
 // MATCH3D_TUNE
 const M3_EASE = 30;                                         // how fast one movement gives way to the next: a thirtieth of a second takes two thirds of it
 const M3_SHEET = 1024, M3_SHARP = 1.3, M3_TILE = 0.21;      // the picture's side; dots drawn for each shown; a player's part of the shadow map
-const M3 = { M:null, live:false, asked:[], sheets:{ pitch:null, cut:null }, made:0, at:0, tick:0, now:0, last:0, broken:false, again:0, shade:null, view:'', redo:0, dress:new WeakMap() };
+const M3 = { M:null, live:false, asked:[], sheets:{ pitch:null, cut:null }, made:0, at:0, tick:0, now:0, last:0, broken:false, again:0, shade:null, view:'', redo:0, dress:new WeakMap(), first:null, gather:null };
 const M3_LOW = new Set(['tackle', 'fall', 'lying', 'getup', 'bind', 'land', 'place']), M3_RUN = new Set(['run', 'sprint', 'carry', 'hold', 'idle', 'carryidle']);   // hold: running with it in both hands (Ball Back, src/training.js)
 
 /* ---------- may it, and does it ---------- */
@@ -40909,9 +40913,14 @@ function* m3Fit() {                                         // after the close-u
   if (m3Full() && !R3.stage.fine) yield* r3Fit(R3.stage, true);
   if (P3.gl?.gl !== R3.gl) yield* p3Steps(R3.gl);
   if (!p3Has(R3.gl, m3Full())) yield* p3Fit(R3.gl, m3Full());
+  if (!practice || M3.first === R3.gl || !M.players.length) return;
+  // the first picture of all is the slow one: the graphics finish their programs in it. Here, and not in a Skill Game's play (a match has s3WarmMen's)
+  yield; if (M3.first === R3.gl) return;                    // the card has drawn them meanwhile, and that was it
+  const m = m3Own({}); m.yaw = 0; m3As(() => m3Make([{ lot:'cut', p:M.players[0], m, key:'idle', wear:0, clip:'idle', frame:0, yaw:0, ph:0.12, v:4, px:60, tilt:0.24, ball:true, one:true, hand:0 }], null));
 }
-// The quiet, when players may be made and may come in: a match's stops; and in a Skill Game its card, Watch How, and the first moment of a go
-const m3Quiet = () => (practice ? practice.ready || practice.done || !!practice.demo || !!M.paused || practice.elapsed < 1.5 : M.phase !== 'play');
+// The quiet, when players may be made and may come in: a match's stops; and in a Skill Game its card, Watch How, and the first moment of a go, or of a
+// round where a game counts each from nought, if all is made and drawn once already. Play pressed sooner: the pictures of before for that go
+const m3Quiet = () => (practice ? practice.ready || practice.done || !!practice.demo || !!M.paused || (practice.elapsed < 1.5 && M3.first === R3.gl && !!R3.gl) : M.phase !== 'play');
 const m3Can = () => MATCH3D.on && !M3.broken && !M.demo && P3.state === 'ready' && !!R3.gl && R3.stage?.match === M && p3Has(R3.gl, !!m3Fine()) && !!(m3Fine()?.P.set || R3.stage.programs.set) && m3May();
 // Two lots of them: on the pitch, and in a set piece's or a kick's own picture (cut) over it. A lot keeps still while nothing of it moves or a 3D scene has the graphics
 const m3Held = lot => (!!M.paused && !M3.redo) || s3Busy() || (lot === 'pitch' && (!!M.cut || dayWatching()));
@@ -41009,8 +41018,8 @@ function m3Ask(lot, p, s, a) {                              // a: clip, frame, y
     const dt = M3.now - m.at; if (dt > 0.4) { m.q = m.off = m.yaw = m.left = m.to = null; m.key = ''; } m.at = M3.now;   // away a while: he starts afresh
     m.yaw = m.yaw == null ? a.yaw : m.yaw + r3Wrap(a.yaw - m.yaw)*(RM || M.paused ? 1 : 1 - Math.exp(-dt*16)); m.owed = Math.min(1, m.owed + dt); m.ph = a.ph; 
     { const go = v => (m.key ? 1 - Math.exp(-dt*v) : 1), h = a.hoist || 0, f = +!!a.front; m.hoist += (h - m.hoist)*go(24); m.ahead = a.hand && a.hand === m.out ? m.ahead + clamp(f - m.ahead, -dt*5, dt*5) : f; m.out = a.hand || 0; }   // Reduced Motion too: a ball that jumps is more motion, not less
-    const ask = { hand:0, ...a, lot, p, m, key:a.clip + (M3_RUN.has(a.clip) ? '' : a.frame) + !!a.flip + (a.hand || 0), wear:s.wearShot ?? kitWear(p) }; if (!held) M3.asked.push(ask);
-    if (!m3Cell(m) || m.cell.ball !== !!ask.ball) m3Try([ask], null);   // his first picture, or the ball come to him or gone this very frame: now, and on his own
+    const ask = { hand:0, ...a, lot, p, m, key:a.clip + (M3_RUN.has(a.clip) ? '' : a.frame) + !!a.flip + (a.hand || 0), wear:s.wearShot ?? kitWear(p) }; if (!held && !M3.gather) M3.asked.push(ask);
+    if (!m3Cell(m) || m.cell.ball !== !!ask.ball) { if (M3.gather) { M3.gather.push(ask); return null; } m3Try([ask], null); }   // his first picture, or the ball come to him or gone this very frame: now, and on his own
   }
   return m3Cell(m);
 }
@@ -41050,6 +41059,8 @@ function m3Figure(p, s, x, y, k, a) {
   k *= MATCH3D.size; const c = m3As(() => m3Ask('cut', p, s, { v:4, ph:0.12, ...a, px:k*V.dpr })); if (!c) return false;
   m3Lay(c, x, y, k, a.ang); return true;
 }
+/* Several seen for the first time in one frame, as a pack in Driving is: made in one picture, not one after another. draw: what lays them, which lays nothing this once */
+function m3Together(draw) { if (!M3.live || M3.M !== M) return; const all = M3.gather = []; try { draw(); } finally { M3.gather = null; } if (all.length > 1) m3Try(all, 'cut'); }
 /* The carrier at a ruck: where his hands are in the picture of him that is about to be laid, and how far the ball still has to go to its mark. Null when the pictures of before draw him */
 function m3Presents(s, toGo) {
   if (!M3.live || M3.M !== M || !s.m3) return null;
@@ -41160,7 +41171,7 @@ function m3Make(all, lot) {                                 // lot: which sheet 
     const used = Math.min(M3_SHEET, Math.max(...all.map(a => a.at.y + a.at.h)) + 1); sheet.no++; sheet.g.drawImage(cv, 0, 0, M3_SHEET, used, 0, 0, M3_SHEET, used); to = sheet.cv;   // the rows in use, and no more
   }
   for (const a of all) { const c = a.at; a.m.cell = { cv:to, lot, of:a.lot, no:sheet ? sheet.no : 0, tick:M3.tick, x:alone ? 0 : c.x, y:alone ? 0 : c.y, w:c.w, h:c.h, wide:c.wide, tall:c.tall, ox:c.wide/2, oy:c.tall - c.foot, low:c.low, tread:a.tread, hold:[a.man.hold[2], a.man.hold[1], a.man.hold[0]], tilt:a.tilt, ball:!!a.ball, seat:a.seat }; }
-  M3.made++;
+  M3.made++; M3.first = gl;
 }
 /* ---------- the club's ground in 3D (24 Dec 2026) ----------
    The owner: "Render in 3d one the mechanics are set. Obviously flags etc will be in appropriate colours." The big picture on Your Ground
@@ -49551,7 +49562,7 @@ function tackleDraw(T) {                                   // the side-on close-
     ctx.globalAlpha = 1;
   }
   const drawRunner = () => {
-    if (fall ? dvManAt(rx, y0, k, T.ru, 'land', fall < 0.35 ? 0 : fall < 0.8 ? 1 : 2, 6) : dvManAt(rx, y0, k, T.ru, 'carry', run ? Math.floor(M.rt*10) & 7 : 0, 6, false, 0, { ph:run ? DV_RUN(10) : 0, ball:true })) { if (!fall) dvHeld(rx, y0, k, T.ru); else cutBall(rx + (fall < 0.35 ? -0.1 : fall < 0.8 ? 0.15 : 0.5)*k, y0 - (fall < 0.35 ? 1.0 : fall < 0.8 ? 0.62 : 0.28)*k, k*DV_BALL, 0.6); }
+    if (fall ? dvManAt(rx, y0, k, T.ru, 'land', fall < 0.35 ? 0 : fall < 0.8 ? 1 : 2, 6, false, 0, { ball:true }) : dvManAt(rx, y0, k, T.ru, 'carry', run ? Math.floor(M.rt*10) & 7 : 0, 6, false, 0, { ph:run ? DV_RUN(10) : 0, ball:true })) { if (!fall || M3.live) dvHeld(rx, y0, k, T.ru); else cutBall(rx + (fall < 0.35 ? -0.1 : fall < 0.8 ? 0.15 : 0.5)*k, y0 - (fall < 0.35 ? 1.0 : fall < 0.8 ? 0.62 : 0.28)*k, k*DV_BALL, 0.6); }
     else tackleBody(rx, y0, k, M.kit[1], { dir:-1, phase:run ? M.rt*11*kd/k : 0, lean:run ? 0.15 : 0, ball:true, down:fall });
   };
   const zone = T.h > K.height[1] ? '#ff8466' : T.h < K.height[0] ? '#ffcf3d' : '#62d680';
@@ -49561,8 +49572,8 @@ function tackleDraw(T) {                                   // the side-on close-
   const reach = T.fail === 'early' ? (T.dc - K.zone[1] + 0.6)*kd : 0;
   const mx = drillLerp(tx, rx - H*0.12, lungeU) - (T.fail === 'early' ? reach*lungeU : 0);
   const crouch = clamp((0.62 - T.h)/0.5, 0, 1);
-  { const miss = T.stage === 'missed' && T.fail !== 'high', clip = miss ? 'fall' : contact ? (T.stage === 'squeeze' ? 'tackle' : 'lying') : lungeU > 0 && T.fail !== 'high' ? 'tackle' : 'crouch';   // set, low and looking at them; then the lunge and the wrap; a miss goes to ground
-    const frame = miss ? Math.min(2, Math.floor(T.t/0.14)) : contact ? (T.stage === 'squeeze' ? 1 : 0) : clip === 'tackle' ? 0 : T.h > 0.62 ? 0 : T.h > 0.42 ? 1 : 2;
+  { const miss = T.stage === 'missed' && T.fail !== 'high', clip = miss ? 'fall' : contact ? (T.stage === 'squeeze' ? 'tackle' : 'lying') : lungeU > 0 && T.fail !== 'high' ? 'tackle' : lungeU > 0 && M3.live ? 'catch' : 'crouch';   // too high: hands at the neck and the shoulders. Set, low and looking at them; then the lunge and the wrap; a miss goes to ground
+    const frame = miss ? Math.min(2, Math.floor(T.t/0.14)) : contact ? (T.stage === 'squeeze' ? 1 : 0) : clip === 'tackle' || clip === 'catch' ? 0 : T.h > 0.62 ? 0 : T.h > 0.42 ? 1 : 2;
     if (!dvManAt(mx, y0, k, T.me, clip, frame, 2)) tackleBody(mx, y0, k, M.kit[0], { dir:1, fwd:true, crouch, lean:0.35 + 0.9*lungeU, phase:0, down:T.stage === 'missed' && T.fail !== 'high' ? clamp(T.t/0.3, 0, 1)*0.9 : contact ? 0.55 : 0 }); }
   if (contact) drawRunner();
   if (T.stage === 'side') {                                // the aim: a bracket across him at the height you have chosen, coloured by the band
@@ -50153,8 +50164,9 @@ function backDraw(T) {                                     // side on, as Tackli
   { const side = T.placed != null ? T.placed : T.team, d8 = side < 0 ? 2 : 6, u = s === 'land' ? clamp(T.t/K.land, 0, 1) : 0;   // your head goes towards your team, so the ball goes back to them
     const clip = run ? (both ? (M3.live ? 'hold' : 'carry') : 'run') : s === 'land' ? (hand ? 'fall' : 'land') : hand && s !== 'show' ? 'fall' : 'place';
     const frame = run ? Math.floor(M.rt*10) & 7 : s === 'land' ? (hand ? 1 : T.pick != null ? 1 + (u > 0.5 ? 1 : 0) : 0) : clip === 'fall' ? 2 : T.placed != null ? 1 : 0;
-    if (dvManAt(tx, y0, k, T.me, clip, frame, clip === 'place' ? d8 : 2, false, 0, { ph:DV_RUN(10), ball:run, loose:run && !both })) {
-      if (run && (clip === 'carry' || M3.live)) dvHeld(tx, y0, k, T.me);
+    const his = run || clip === 'land' || (clip === 'place' && (s !== 'show' || !T.good) && T.placed == null);   // the ball in his hands, down to the ground
+    if (dvManAt(tx, y0, k, T.me, clip, frame, clip === 'place' ? d8 : 2, false, 0, { ph:DV_RUN(10), ball:his, loose:run && !both })) {
+      if (his && (clip === 'carry' || M3.live)) dvHeld(tx, y0, k, T.me);
       else if (run) cutBall(tx + 0.22*k, y0 - 1.0*k, k*DV_BALL, 0.7);          // in one hand, at the side: not yet safe
       else if (clip === 'land') cutBall(tx + (frame ? -0.02 : 0.1)*k, y0 - (frame === 2 ? 0.34 : frame ? 0.68 : 1.02)*k, k*DV_BALL, 0.6);
       else if (clip === 'fall') cutBall(tx + 0.9*k, y0 - 0.05*k, k*DV_BALL, 0);
@@ -59456,7 +59468,7 @@ function frameDraw(dt, sized) {
   if (M && M.paused && (ptUp || !$('m-pause').hidden)) {     // behind the pause card, or Tactics on it, nothing moves: the picture stands until the camera, the size or the art changes it
     const key = V.W + 'x' + V.H + 'x' + V.dpr + 'x' + settings.cam + ART.state;
     if (sized || key !== pauseKey) { pauseKey = key; pauseDraws = PAUSE_DRAWS; }
-    if (pauseDraws <= 0) return;
+    if (pauseDraws <= 0 && !(practice && !M3.live && m3Can())) return;   // a Skill Game's players, lost with the graphics and made again behind the card, come in there
     pauseDraws--;
   } else pauseKey = '';
   renderPaced(dt*(practice ? drillRate() : matchPace()));    // the strides, the camera and the fading tags keep the pace of the play
@@ -59575,7 +59587,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
   ground3d:{ cfg:GROUND3D, state:G3, model:g3Model, camera:g3Camera, show:g3Show, frame:g3Frame, close:g3Close, slow:g3Slow, paint:g3Paint },
   scenes3d:{ cfg:SCENE3D, state:S3, frame:s3Frame, clips:s3Clips, ruck:s3Ruck, ruckFrame:s3RuckFrame, hold:s3Hold, warm:s3Warm, project:s3Project, paint:r3PaintFrame, cues:duelCues, cue:duelCue },
   replay3d:{ cfg:REPLAY3D, state:R3, draw:r3Draw, ground:r3Ground, scene:r3Scene, shot:r3Shot, clock:r3Clock, camera:r3Camera, pace:r3Pace, body:r3Body, bodyMesh:r3BodyMesh, hairMesh:r3HairMesh, clips:r3Clips, gait:r3Gait, stride:r3Stride, solve:r3Solve, builds:R3_BUILDS, styles:R3_STYLES, bones:R3_B, stride0:R3_STRIDE, pose:R3_POSE, near:r3Near, close:r3Close },
-  match3d:{ cfg:MATCH3D, state:M3, frame:m3Frame, can:m3Can, clips:m3Clips, pose:m3Pose, places:m3Places, size:m3Size, held:m3Held, cellOf:m3Cell, draw:m3Draw, hands:m3Hands, fine:m3Fine, own:m3Own, soon:m3Soon },   // src/match-3d.js
+  match3d:{ cfg:MATCH3D, state:M3, frame:m3Frame, can:m3Can, clips:m3Clips, pose:m3Pose, places:m3Places, size:m3Size, held:m3Held, cellOf:m3Cell, draw:m3Draw, hands:m3Hands, fine:m3Fine, own:m3Own, soon:m3Soon, stood:p => DV_MEN.get(p)?.[0].m3 },   // src/match-3d.js
   people3d:{ cfg:PEOPLE3D, state:P3, install:p3Install, load:p3Load, turn:p3Turn, drop:p3Drop, body:p3Body, low:p3Low, step:p3Step, stood:m => r3Stood.get(m), wear:P3_WEAR },   // src/people-3d.js
   look3d:{ cfg:LOOK3D, fine:r3Fine, full:R3_FULL, detail:r3DetailData, marks:r3Marks, bits:r3Bits, lands:r3LandsAt, blades:r3Patches, most:R3_MOST, near:R3_NEAR, grades:R3_GRADES, matter:R3_MATTER, look:r3Look, skies:R3_SKIES },
   matchday:{ state:() => dayState, begin:matchdayBegin, end:matchdayEnd,
