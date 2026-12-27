@@ -3,7 +3,8 @@ const L = {};
 L.kits = () => { Object.assign(M.kit[0], { fill:'#1b2747', trim:'#f2b01e', hoops:true, design:'hoops', third:null }); Object.assign(M.kit[1], { fill:'#7a1f2b', trim:'#f2efe6', hoops:false, design:'plain', third:null }); };
 L.load = async () => { for (let i = 0; i < 400 && P3.state !== 'ready'; i++) { p3Load(); await new Promise(r => setTimeout(r, 25)); } return P3.state; };
 L.open = (weather = 'day') => { matchdayEnd(); newMatch(0, 3, { halfLen:240, diff:1, duels:'live', headless:false }); L.kits(); matchdayBegin(); M.tut = null; R3.off = false; r3Open(); R3.scale = 0; L.shot = { weather, art:M.players.map(() => ({ wearShot:0 })), frames:[] }; };
-L.paint = (F, shot = L.shot) => { r3PaintFrame(shot, { way:[1, 1], keep:0, time:0, cheer:0, held:1, spin:0, ball:[0, 0.1, 0], axis:[1, 0, 0], ...F }); const c = document.createElement('canvas'); c.width = R3.canvas.width; c.height = R3.canvas.height; c.getContext('2d').drawImage(R3.canvas, 0, 0); return c; };
+L.copy = () => { const c = document.createElement('canvas'); c.width = R3.canvas.width; c.height = R3.canvas.height; c.getContext('2d').drawImage(R3.canvas, 0, 0); return c; };
+L.paint = (F, shot = L.shot) => { r3PaintFrame(shot, { way:[1, 1], keep:0, time:0, cheer:0, held:1, spin:0, ball:[0, 0.1, 0], axis:[1, 0, 0], ...F }); return L.copy(); };
 L.sheet = (pics, across, w, h, words = []) => {              // each cut from the middle to w by h
   const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = across*w; c.height = Math.ceil(pics.length/across)*h;
   pics.forEach((f, i) => { const p = f(), k = Math.min(p.width/w, p.height/h), x = (i%across)*w, y = Math.floor(i/across)*h; g.drawImage(p, (p.width - w*k)/2, (p.height - h*k)/2, w*k, h*k, x, y, w, h); if (words[i]) { g.font = '700 20px Arial'; g.fillStyle = 'rgba(6,18,13,.75)'; g.fillRect(x, y, g.measureText(words[i]).width + 16, 28); g.fillStyle = '#fff'; g.fillText(words[i], x + 8, y + 20); } });

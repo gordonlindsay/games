@@ -1,8 +1,8 @@
-# People proof: what everything is and what its licence says
+# The 3D replay's people: what everything is and what its licence says
 
 Read on 27 Dec 2026 from the files inside each package. This is what the files say, not legal advice.
 
-## Used, and in this folder (`out/`)
+## Used, in `assets/people`
 
 **Body, skeleton, skin weights, body suit and eyes.** MakeHuman / MPFB2 data, from the PyPI package `anny` 0.6.2.
 
@@ -15,23 +15,16 @@ Read on 27 Dec 2026 from the files inside each package. This is what the files s
 
 - Its `assets/LICENSE.txt` says they "were explicitly released under CC0 1.0 Universal (public domain dedication) in September 2020 by: Data Collection AB, Joel Palmius, Jonas Hauquier".
 - Used: skin `young_caucasian_male` (marks only, the colour is the game's), hair `short02`, `short04`, `afro01`, `ponytail01`, `braid01`, `bob02`, brows `eyebrow002`.
+- The same file says some hair comes "from MakeHuman community asset packs (suits01, dress01 and hair01), also released under CC0 1.0", by Elvaerwyn and RehmanPolanski among others. Used from those: `elvs_double_mh_braid`, `elvs_french_braid_variation`, `rehmanpolanski_hair_bun_brown`.
+- The scrum cap and the headband are ours.
 
 **The kit.** Cut from MakeHuman's own plain body suit and hung with Blender's cloth. Ours, on CC0 data.
 
 **Blender** 5.3.1 (`bpy` on PyPI): GPL 3. A development tool. Nothing of it is in the game.
 
-## Used, and not in this folder
-
-**The recorded run.** Carnegie Mellon University Graphics Lab Motion Capture Database, by way of the npm package `ara3d` 0.34.0. `ara3d-data`'s licence file says:
-
-> CMU's terms: the data is free to use, including in commercially sold products, but may not be resold directly, even in converted form. Acknowledgement: "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217."
-
-- **Not verified at the source.** CMU's own page could not be opened from here (its site has no HTTPS). Those are ara3d's words for CMU's terms. Somebody should read mocap.cs.cmu.edu before the run goes into the game.
-- So the recording is kept out of this public repository. `motion.mjs` takes it from the package again.
-- If it is used, the credit above goes in the game's credits.
-
 ## Looked at, not used
 
+- **Recorded movement.** None is in the game: every move is made by hand. The proof before it used one recorded run from the Carnegie Mellon University Graphics Lab, by way of the npm package `ara3d` 0.34.0. `ara3d-data`'s licence file says of it: "CMU's terms: the data is free to use, including in commercially sold products, but may not be resold directly, even in converted form", with a credit to mocap.cs.cmu.edu and NSF EIA-0196217. Those are that package's words. CMU's own page could not be read from here, so somebody should read it before a recording goes in.
 - `humanforge` 0.9.0 (npm): code MIT, human assets CC0 by its `LICENSE.ASSETS.md`. The same MakeHuman body, no movement.
 - `makehuman-data` 0.0.2 (npm): its licence is only a link to makehuman.org. Not relied on.
 - `makehuman` 1.3.2 (PyPI): holds no plain licence for its data. Not relied on.
