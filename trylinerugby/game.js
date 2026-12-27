@@ -40194,7 +40194,7 @@ void main(){
  float fw=1.-max(dot(rn,V),0.);fw*=fw;fw=.03+.97*fw*fw;vec3 env=mix(uFogC*.62,uSky*.36,smoothstep(.0,.45,R.y)),Q=normalize(R*vec3(1.,.42,1.));float shine=0.;
  for(int i=0;i<(uRain>.5?3:2);i++){vec3 l=(uLamp[i].xyz-vW)*vec3(1.,.42,1.);float a=max(dot(Q,l),0.)*inversesqrt(dot(l,l));a*=a;a*=a;a*=a;a*=a;float b=a*a;b*=b;b*=b;shine+=mix(a*.07,b*.7,pud)*uLamp[i].w;}
  c*=1.-wet*mix(.20*uRain+.06*uDew,.62,pud);
- c=mix(c,env,clamp(pud*(.10+1.25*fw),0.,.85));c+=shine*vec3(.86,.94,1.)*(.10+fw)*wet;
+ c=mix(c,env,clamp(pud*(.10+1.25*fw),0.,.85));shine/=1.+mix(0.,2.2,pud)*shine;c+=shine*vec3(.86,.94,1.)*(.10+fw)*wet;
  c+=wet*k*(uSunC*.5+uSky)*smoothstep(.70,.92,tip.g*blade*1.5)*(.10+.5*fr)*(1.-pud)*(.3+.7*s);}
 #else
  c+=uSky*fr*(.10+.16*uNight);
