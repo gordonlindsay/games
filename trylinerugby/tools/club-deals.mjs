@@ -75,7 +75,7 @@ const side = () => text('dl-side'), rows = () => $('dl-list').innerHTML.split('<
   C.dealsOpen(); C.dealsPick(k.pool[0].id); ok(new RegExp(`class="btn ph-off" disabled[\\s\\S]*Release[\\s\\S]*>Squad of ${M.min} at Least<`).test($('dl-side').innerHTML) && !/id="dl-rel"/.test($('dl-side').innerHTML), `at ${M.min} players a Release that cannot be pressed, with why on it`);
   // into the red: what it shuts and what it saves, said before the yes
   const c = summer(33); C.dealsOpen(); C.dealsTab('all'); const dear = c.pool.filter(q => q.c > 0).sort((a, b) => C.releaseCost(c, b) - C.releaseCost(c, a)).find(q => C.releaseSaves(c, q) > C.releaseCost(c, q)); c.funds = 50; C.dealsPick(dear.id); C.dealsAsk();
-  ok(/Shuts the Transfer Window/.test(side()) && side().includes(`Wages Saved ${C.moneyNum(C.releaseSaves(c, dear))}`), 'one that would put the club in the red says what it saves and that it shuts the market');
+  ok(/Shuts the (Transfer )?Window/.test(side()) && side().includes(`Wages Saved ${C.moneyNum(C.releaseSaves(c, dear))}`), 'one that would put the club in the red says what it saves and that it shuts the market');
 }
 
 // 3. a year or two more
@@ -116,7 +116,7 @@ const side = () => text('dl-side'), rows = () => $('dl-list').innerHTML.split('<
 {
   const j = fresh(61); play(j, 4); C.hubOpen(); const opens = C.midRounds(j).from, card = $('cb-card').innerHTML, n = j.pool.filter(m => m.c === 1).length, seen = [...card.matchAll(/data-desk="(\w+)"/g)].map(x => x[1]);
   ok(seen.join() === 'money,sponsors,works,tix' && /id="cb-info"/.test(card) && /id="cb-uw"/.test(card) && card.includes(C.coin(j.funds)) && />Pick an Idea</.test(card) && /a Season</.test(card) && />Reputation 1\/5</.test(card) && />Target: /.test(card), 'Money, Sponsors (what they bring), Staff & Ground (Reputation 1/5), Match Day (Pick an Idea), the board with its target, Union Watch');
-  { H.squadOpen('view'); const bids = C.bids ? C.bids(j).length : 0, at = [$('hq-deals'), $('hq-market')].map(b => (b.hidden ? 'hidden' : b.innerHTML.replace(/<[^>]*>/g, ' ').trim().replace(/ +/g, ' '))); ok(at[0] === `Contracts ${n}` && at[1] === (bids ? `Transfers ${bids}` : 'Transfers'), `Contracts (${n}) and Transfers are on Squad`); C.marketOpen(); ok(new RegExp(`Round ${opens - 1}`).test($('mk-shut').textContent), 'and when the window opens is on Transfers'); C.hubOpen(); }
+  { H.squadOpen('view'); const bids = C.bids ? C.bids(j).length : 0, at = [$('hq-deals'), $('hq-market')].map(b => (b.hidden ? 'hidden' : b.innerHTML.replace(/<[^>]*>/g, ' ').trim().replace(/ +/g, ' '))); ok(at[0] === `Contracts ${n}` && at[1] === (bids ? `Transfers ${bids}` : 'Transfers'), `Contracts (${n}) and Transfers are on Squad`); C.marketOpen(); ok($('mk-sums').innerHTML.includes(`From Round ${opens}`), 'and when the window opens is on Transfers'); C.hubOpen(); }
   const T4 = (r => ({ w:r.W, l:r.L }))(C.table(j, C.your(j), j.round).find(r => r.id === j.id)); ok(new RegExp(`Won\\s${T4.w}\\b`).test($('cb-line').textContent) && new RegExp(`Lost\\s${T4.l}\\b`).test($('cb-line').textContent) && /Next:/.test($('cb-line').textContent), `the season's record and what comes next under the club's name (${$('cb-line').textContent})`);
   const k = summer(62); C.paperGo(); const strip = $('hy-body').innerHTML; ok([...strip.matchAll(/data-desk="(\w+)"/g)].map(x => x[1]).join() === 'money,deals,market,sponsors,works' && />Open</.test(strip), 'and in the close season Contracts and Transfers are tiles too, with no match day, and the market open'); void k;
   for (const [say, on, off] of [['Kids', () => { settings.kids = true; settings.diff = 0; }, () => { settings.kids = false; settings.diff = 1; }], ['Minis', () => setAge('mini'), () => setAge('adult')]]) { on(); const q = fresh(63); play(q, 2); C.askNow(q) && C.askPick(0); C.hubOpen(); ok(!/data-desk/.test($('cb-card').innerHTML) && /hk-stat/.test($('cb-card').innerHTML), `${say}: none, the season's record in their place`); off(); }
@@ -126,6 +126,7 @@ const side = () => text('dl-side'), rows = () => $('dl-list').innerHTML.split('<
 {
   const answers = [1, 0, 1, 1, 0, 0, 1, 0], strip = j => { const q = copy(j); delete q.skip; delete q.layer; return canon(q); };   // layer: the team sheet's button last pressed, which a skip leaves alone
   const go = () => { C.skipGo('auto'); T.seasonRun.all(); }, tap = i => { C.askTap(i); T.seasonRun.all(); };   // every result of the run at once, to where it stops (src/ui-coach-run.js)
+  C.N.stop = false;                                    // its stop before a big game is tools/club-world-live.mjs's
   let dil = 0, bad = [], late = 0;
   for (let seed = 71; seed < 77; seed++) {
     // a game at a time, the dilemmas answered as they come

@@ -192,7 +192,7 @@ const clubNextHome = (job, homes = clubHomes(job)) => (job.stage === 'tests' ? h
 const clubByNow = job => clubCrowd(clubGames(job) && clubNextHome(job) >= 0 ? clubPlaceNow(job, clubLevel(job)) : 0, job.chain[clubLevel(job)].ids.length);
 /* What the price does to the squad's mood at home (-1 to 1; hcMoodNow, src/coach.js): CLUBW.lift for the whole of a price's change to the crowd, less
    for less of it, against the crowd Normal would bring. clubTixMood: for the next game, nothing away. */
-const clubTixLift = (job, tix = clubTix(job)) => { const by = clubByNow(job), was = clubTixCrowd(job, by, 1); return tix === 1 || !was ? 0 : clamp(CLUBW.lift*(clubTixCrowd(job, by, tix)/was - 1)/(CLUBW.tix[0][0] - 1), -CLUBW.lift, CLUBW.lift); };
+const clubTixLift = (job, tix = clubTix(job)) => { const by = clubByNow(job)*clubDerbyCrowd(job), was = clubTixCrowd(job, by, 1); return tix === 1 || !was ? 0 : clamp(CLUBW.lift*(clubTixCrowd(job, by, tix)/was - 1)/(CLUBW.tix[0][0] - 1), -CLUBW.lift, CLUBW.lift); };
 function clubTixMood(job) {
   if (clubTix(job) === 1 || !clubHasMoney(job)) return 0;
   const f = clubAhead(job); return f && f.home === 0 ? clubTixLift(job) : 0;
@@ -200,7 +200,7 @@ function clubTixMood(job) {
 /* The next home crowd at the price and with the idea picked, in the ground as it is or a step of it on (cap): { crowd, turned (how many it has no room
    for), take (a season's tickets at crowds like it) }. */
 function clubSeats(job, cap = job.ground.cap) {
-  const j = cap === job.ground.cap ? job : { ...job, ground:{ ...job.ground, cap } }, at = clubByNow(job), by = at*clubIdeaCrowd(job), crowd = Math.round(clubTixCrowd(j, by));
+  const j = cap === job.ground.cap ? job : { ...job, ground:{ ...job.ground, cap } }, at = clubByNow(job), by = at*clubIdeaCrowd(job)*clubDerbyCrowd(job), crowd = Math.round(clubTixCrowd(j, by));
   return { crowd, turned:Math.max(0, Math.round(clubWant(j, by*CLUBW.tix[clubTix(job)][0])) - crowd), take:Math.round(clubUsual(job).gate*clubTixTake(j, at)) };
 }
 /* The ground a match is played on, as it is seen round the pitch (the owner, 26 Dec 2026: "You're upgrading the stadium, you're not really seeing much change
@@ -224,8 +224,9 @@ function clubTixSet(tix) {
 /* For the screen: { opp (the next home game's other side, or null: none left this season), prices:[{ tix, on, crowd, take (that game's tickets, in Ovals),
    mood (1 up, 0 none, -1 down) }] }. */
 function clubTickets(job) {
-  const by = clubByNow(job)*clubIdeaCrowd(job), homes = clubHomes(job), h = clubNextHome(job, homes), next = homes[h], usual = clubShare(CLUBM.gate*clubUnit(job), Math.max(0, h), Math.max(1, homes.length));
-  return { opp:next ? clubTeam(job, next.p[1]) : null, prices:[0, 1, 2].map(tix => ({ tix, on:clubTix(job) === tix, crowd:Math.round(clubTixCrowd(job, by, tix)), take:Math.round(usual*clubTixTake(job, by, tix)), mood:Math.sign(Math.round(100*clubTixLift(job, tix))) })) };
+  const by = clubByNow(job)*clubIdeaCrowd(job)*clubDerbyCrowd(job), homes = clubHomes(job), h = clubNextHome(job, homes), next = homes[h], usual = clubShare(CLUBM.gate*clubUnit(job), Math.max(0, h), Math.max(1, homes.length));
+  const comes = tix => Math.round(clubTixCrowd(job, by, tix));
+  return { opp:next ? clubTeam(job, next.p[1]) : null, prices:[0, 1, 2].map(tix => ({ tix, on:clubTix(job) === tix, crowd:comes(tix), take:Math.round(usual*clubTixTake(job, by, tix)), mood:comes(tix) === comes(1) ? 0 : Math.sign(Math.round(100*clubTixLift(job, tix))) })) };
 }
 /* The next step's price, in Ovals to two figures; 0 with nothing left to build. */
 function clubBuildPrice(job, k) {

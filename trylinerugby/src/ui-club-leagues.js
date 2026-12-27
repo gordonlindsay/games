@@ -4,7 +4,7 @@
    club's own page and at the season's end:
    - On the left the ladder, the top league first: each league's place on it, who leads and how many go up, and yours in gold with where you stand. Every league of the
      job's chain, the ones under yours too. It scrolls inside itself, and opens with yours in view.
-   - On the right the one tapped, yours to start with: its whole table (it scrolls inside itself) as it stands after as many rounds as yours has played, a line under the
+   - On the right the one tapped, yours to start with: its whole table (it scrolls inside itself, your own opened with your row in view) as it stands after as many rounds as yours has played, a line under the
      places that go up and one over those that go down, each with its word, your row in gold; and under it what the league brings: the rating of its clubs (clubNorm, on
      the scale of the shirts' numbers), its usual crowd (clubUsualCrowd) and its usual income a season (clubUsual). No money on Minis or Kids.
    - On yours, Results in the page's head has the season's games in the table's place, the latest first.
@@ -40,9 +40,15 @@ function clubLeaguesOpen() {
   lgTables = new Map(); lgPick = Math.max(0, clubYour(clubJob)); lgView = 'table'; lgAt = performance.now();
   renderClubLeagues(); careerShow('s-club-leagues'); lgFit();
   const on = lgRung(lgPick), box = $('lg-ladder'); if (on && on.getBoundingClientRect) box.scrollTop += on.getBoundingClientRect().bottom - box.getBoundingClientRect().bottom + 2;   // yours at the foot of the ladder, the leagues over it in view
+  lgMine();
   return true;
 }
 const lgRung = i => ($('lg-ladder').querySelector ? $('lg-ladder').querySelector(`[data-lg="${i}"]`) : null);
+/* Your row in the middle of your own table, where it is not in view: once the page is up and the names are fitted. */
+function lgMine() {
+  const box = $('lg-list'), me = box && box.querySelector ? box.querySelector('li.me') : null; if (!me || !me.getBoundingClientRect) return;
+  const a = box.getBoundingClientRect(), r = me.getBoundingClientRect(); if (r.top < a.top || r.bottom > a.bottom) box.scrollTop += (r.top + r.bottom - a.top - a.bottom)/2;
+}
 function lgFit() { if (!$('s-club-leagues').hidden) hzFitAll($('s-club-leagues')); }
 if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', lgFit);
 
@@ -88,9 +94,9 @@ function lgTap(i) {
   if (!clubJob || !clubJob.chain[i] || i === lgPick) return;
   lgPick = i; lgView = 'table';
   for (const b of $('lg-ladder').querySelectorAll ? $('lg-ladder').querySelectorAll('[data-lg]') : []) b.setAttribute('aria-pressed', String(+b.dataset.lg === i));
-  lgSide(); lgFit();
+  lgSide(); lgFit(); lgMine();
 }
-function lgTab(view) { if (!['table', 'results'].includes(view) || view === lgView || lgPick !== clubYour(clubJob) || !lgOf(lgPick).rounds) return; lgView = view; lgSide(); lgFit(); }
+function lgTab(view) { if (!['table', 'results'].includes(view) || view === lgView || lgPick !== clubYour(clubJob) || !lgOf(lgPick).rounds) return; lgView = view; lgSide(); lgFit(); lgMine(); }
 $('lg-ladder').addEventListener('click', e => { const b = e.target.closest('[data-lg]'); if (b && !careerTapEarly(e, lgAt)) lgTap(+b.dataset.lg); });
 $('lg-views').addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (b && !careerTapEarly(e, lgAt)) lgTab(b.dataset.view); });
 clubTap('lg-back', () => lgAt, () => hcHubBack());

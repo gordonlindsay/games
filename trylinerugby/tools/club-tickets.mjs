@@ -49,7 +49,7 @@ const NAME = ['Low', 'Normal', 'High'], homeNext = j => { for (let g = 0; j.stag
   C.tixSet(0); H.watchStart(); ok(j.live && !C.tixSet(2) && j.tix === 0 && Math.abs(j.live.w.m0 - low) < 1e-9, 'under way: fixed'); H.watchFinish(); ok(C.tixSet(2), 'and free again after');
   season(j); ok(C.tixSet(0), 'at the season\'s end too'); j.board.strikes = 0; C.advance(); ok(j.stage === 'close' && C.tixSet(2) && C.tickets(j).opp === null, 'and in the close season, for the first home game');
   setAge('junior'); C.newSeason(); homeNext(j); ok(C.tixTake(j) === C.gate(j) && C.tixMood(j) === 0 && !C.tixSet(0) && j.tix === 2, 'Juniors: Normal, the club\'s own price kept by'); season(j); j.board.strikes = 0; C.advance();
-  setAge('adult'); C.newSeason(); homeNext(j); ok(C.tixTake(j) > C.gate(j) && C.tixMood(j) < 0, 'back with its own money'); settings.kids = true; settings.diff = 0; ok(!C.tixSet(1) && C.tixMood(j) === 0, 'Kids: nothing to set, and no part in the mood'); settings.kids = false; settings.diff = 1;
+  setAge('adult'); C.newSeason(); homeNext(j); j.ground = { ...j.ground, cap:W.holds.length - 1 }; ok(C.tixTake(j) > C.gate(j) && C.tixMood(j) < 0, 'back with its own money'); /* room for all of them: in a full ground High moves no mood (2 above) */ settings.kids = true; settings.diff = 0; ok(!C.tixSet(1) && C.tixMood(j) === 0, 'Kids: nothing to set, and no part in the mood'); settings.kids = false; settings.diff = 1;
   const k = fresh(12); k.tix = 2; C.worksNew(k); ok(!('tix' in k), 'a new club starts at Normal');
 }
 
