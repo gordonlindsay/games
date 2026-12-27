@@ -38,8 +38,8 @@ function evFunds(job) {
   $('wk-tix').innerHTML = (evSaid ? `<p class="lbl wk-for" data-fit>${esc(evSaid)}</p>` : '') + CLUB_FUNDS.map(id => {
     const x = CLUBE.funds[id], wait = clubFundWait(job, id), [a, b] = clubFundRange(job, id), arm = evArm === id && !wait;
     const brings = a === b ? clubCoinIn(q => T_('Raises {0}', q), a) : clubCoinIn(q => T_('Raises up to {0}', q), b);
-    const cost = x.tired ? evLine('down', TN_(x.tired, '{0} Player Tired', '{0} Players Tired')) : a < 0 ? evLine('down', T_('Can Lose a Little')) : evLine('', T_('No Cost'));
-    return `<button class="wk-price ev-card${wait ? ' off' : ''}${arm ? ' armed' : ''}" data-fund="${id}" aria-pressed="${arm}"${wait ? ' aria-disabled="true"' : ''}><b class="wk-pn" data-hfit>${T_(EV_NAMES[id])}</b>${wait < 0 ? evLine('', T_('Done This Season')) : evLine('up', brings) + cost + evLine(arm ? 'ask' : '', arm ? T_('Tap Again to Hold It') : wait ? TN_(wait, 'In {0} Game', 'In {0} Games') : T_('Ready Now'))}</button>`;
+    const cost = x.tired ? evLine('down', TN_(x.tired, '{0} Player Tired', '{0} Players Tired')) : a < 0 ? evLine('down', T_('Can Lose a Little')) : '';
+    return `<button class="wk-price ev-card${wait ? ' off' : ''}${arm ? ' armed' : ''}" data-fund="${id}" aria-pressed="${arm}"${wait ? ' aria-disabled="true"' : ''}><b class="wk-pn" data-hfit>${T_(EV_NAMES[id])}</b>${wait < 0 ? evLine('', T_('Done This Season')) : evLine('up', brings) + cost + (arm ? evLine('ask', T_('Tap Again to Hold It')) : wait ? evLine('', TN_(wait, 'In {0} Game', 'In {0} Games')) : '')}</button>`;
   }).join('');
 }
 function evIdeaTap(id) {

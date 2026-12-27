@@ -71,7 +71,7 @@ const TABLE = (() => {
 const IDS = Object.keys(TABLE || {}), bare = s => s.replace(/##.*$/s, ''), letters = s => bare(s).replace(/\{\d\}/g, '10').replace(/\s/g, '').length;
 /* A card has three to five rows. Fewer where the page has fewer rules to tell: [the least in the table, the least on a card, why]. */
 const FEWER = { board:[2, 1, 'how it judges you, and Union Watch until a nation has called'], history:[2, 2, 'the records, and the Hall of Fame'], duel:[2, 2, 'the one phone, and how the games are drawn'],
-  money:[3, 2, 'on Juniors the money never runs out'], scout:[3, 2, 'a nation has no scout to better'] };
+  leagues:[3, 2, 'no money on Minis and Kids'], money:[3, 2, 'on Juniors the money never runs out'], scout:[3, 2, 'a nation has no scout to better'] };
 {
   ok(IDS.length > 0, `PAGE_HELP read from src/page-help.js: ${IDS.length} pages (${IDS.join(', ')})`);
   const bad = [], word = (id, what, s, most, stop) => {

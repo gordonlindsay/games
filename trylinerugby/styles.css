@@ -911,11 +911,7 @@ body:has(#m-pause.cam-preview:not([hidden])) :is(#controls,#b-pause,#banner,.hc,
 .cr-dilemma.cq-card:has(.cq-face:not([hidden])){grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"face eye back" "face q back" "opts opts opts"}   /* one about a player: their photo beside the question */
 .cq-face{grid-area:face;align-self:start}
 .cq-face .sq-face{width:56px;height:56px}
-.cq-eyebrow b{font-weight:inherit;color:var(--chalk)}
-.cq-eyebrow b.low{color:var(--alert)}
 .cq-run{white-space:nowrap}
-.cq-run::before{content:" · "}
-@media (max-width:720px){.cq-face:not([hidden]) ~ .cq-eyebrow .cq-run{display:block}.cq-face:not([hidden]) ~ .cq-eyebrow .cq-run::before{content:none}}   /* Automatic's run on a line of its own beside a player */
 .cr-opt .cq-photo,.tk-pic .cq-photo{object-fit:cover;border-radius:4px;background:rgba(0,0,0,.3)}
 .cq-three .btn.cr-opt{padding:7px}
 #s-club-ask.cq-three .nm{font-size:clamp(16px,5.6vh,24px)}
@@ -3506,8 +3502,6 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
 [data-scroll]:focus-visible{outline:3px solid var(--chalk);outline-offset:2px}   /* a list in its own box, Tab's stop to scroll it (club mode) */
 .ci-l{flex:1 1 auto;justify-content:flex-start}
 .ci-h2{margin-top:6px!important}
-.ci-rule{margin:0;color:var(--chalk-dim);font:700 13px/1.3 var(--body)}
-.ci-rule.warn{color:var(--alert)}
 @media (orientation:landscape) and (max-height:560px){
   .btn.mg-job{min-height:80px}
   .team.cn-club{min-height:72px;padding:6px}
@@ -3534,7 +3528,6 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
 #s-club-call .title{font-size:clamp(22px,3.8vw,38px)}
 .cc-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,32%);gap:12px;align-items:center}
 .cc-btns{display:flex;flex-direction:column;gap:8px}
-.cc-later{display:block;margin-top:3px;color:var(--chalk);font:700 13px/1.25 var(--body)}   /* what Not Yet does, under the question */
 .cc-btns .cc-back{min-height:40px;font-size:13px}
 :root:lang(ja) #cc-title{word-break:keep-all;overflow-wrap:normal}
 .cc-body{display:flex;justify-content:center;min-width:0}
@@ -3616,17 +3609,14 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
 /* The Money screen, closer, only where a season's lines need it (cmFit, src/ui-club.js). */
 #s-club-money.cm-tight .wrap{gap:8px}
 #s-club-money.cm-tight .head .title{font-size:32px}
-#s-club-money.cm-tight .cm-lists{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#s-club-money.cm-tight .cm-lists{gap:8px}
 #s-club-money.cm-tight .hy-list{gap:2px;padding:6px 10px}
 #s-club-money.cm-tight .cm-lists .hy-list ul.ci-rows{gap:0}
 #s-club-money.cm-tight .cm-lists .ci-rows li b{font-size:15px;line-height:1.1}
 #s-club-money.cm-tight .cm-lists .ci-rows li span{font-size:12px;line-height:1.1}
-#s-club-money.cm-tight .ci-rule{font-size:12px;line-height:1.15}
 #s-club-money.cm-tight .hy-list .ci-rows li.cm-total{margin-top:1px;padding-top:1px}
 #s-club-money.cm-tighter{padding-block:calc(env(safe-area-inset-top,0px) + 8px) calc(env(safe-area-inset-bottom,0px) + 6px)}
 #s-club-money.cm-tighter .wrap{gap:5px}
-#s-club-money.cm-tighter .cm-why{display:none}   /* on the smallest phone the figures alone */
-#s-club-money.cm-least .cm-caprule{display:none}   /* and where a language's words are longest (French, 568x320), the limit's figure without its sentence */
 #s-club-money.cm-tighter .head .title{font-size:26px}
 #s-club-money.cm-tighter .head .chase{font-size:12px;line-height:1.1}
 #s-club-money.cm-tighter .hy-list{gap:1px;padding:4px 7px}
@@ -3634,7 +3624,6 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
 #s-club-money.cm-tighter .cm-lists .ci-rows li b{flex:none;font-size:13px;line-height:1;white-space:nowrap}
 #s-club-money.cm-tighter .cm-lists .ci-rows li span{font-size:11px;line-height:1}
 .hy-list .ci-rows li.cm-total{border-top:1px solid var(--rule);padding-top:4px}
-.hy-list .ci-rows li.cm-board span{color:var(--chalk);font-weight:800}
 /* The close season's tiles: one strip across, so Start Season stays near. */
 .hy-list.cm-close{grid-column:1 / -1}
 .cm-close .cb-desk{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -3659,7 +3648,7 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
   #s-club-money .head .title{font-size:30px}
   #s-club-money .head .chase{font-size:12px;line-height:1.2}
   #s-club-money .wrap{gap:8px}
-  .hy-lists.cm-lists{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .hy-lists.cm-lists{gap:8px}
   #s-coach-close .hy-lists:has(.cm-close){grid-template-columns:repeat(2,minmax(0,1fr))}
   #s-coach-close .hy-lists:has(.cm-close) > .hy-list:not(.cm-close):not(.hy-nat) ul{grid-template-columns:minmax(0,1fr)}
   #s-coach-close:has(.cm-close) .title{font-size:30px}
@@ -3746,7 +3735,6 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
 #s-club-leagues{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .lg-wrap .head{flex-wrap:nowrap;align-items:center}
 .lg-hd{min-width:0;flex:1 1 0}
-.lg-hd .eyebrow{overflow:hidden;white-space:nowrap}
 .lg-wrap .hk-headbtns{flex:none}
 .lg-views button{min-width:72px;padding-inline:12px}
 .lg-wrap{height:100%}
@@ -3754,12 +3742,10 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
 .lg-ladder,.lg-list{margin:0;padding:0;list-style:none;overflow-y:auto;overscroll-behavior:contain;min-height:0}
 .lg-ladder,.lg-side{max-height:100%}
 .lg-ladder{display:flex;flex-direction:column;gap:5px}
-.lg-rung{appearance:none;display:grid;grid-template-columns:26px minmax(0,1fr) auto;align-items:center;gap:2px 10px;width:100%;min-height:46px;padding:4px 12px 4px 8px;border:1.5px solid var(--rule);border-radius:7px;background:var(--panel);color:var(--chalk);text-align:left;cursor:pointer}
-.lg-n{grid-row:1/3;color:var(--chalk-dim);font:900 20px/1 var(--display);text-align:center}
+.lg-rung{appearance:none;display:grid;grid-template-columns:26px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;min-height:46px;padding:4px 12px 4px 8px;border:1.5px solid var(--rule);border-radius:7px;background:var(--panel);color:var(--chalk);text-align:left;cursor:pointer}
+.lg-n{color:var(--chalk-dim);font:900 20px/1 var(--display);text-align:center}
 .lg-rung b{font:900 18px/1.05 var(--display);text-transform:uppercase;white-space:nowrap;overflow:hidden}
-.lg-say{grid-column:2;overflow:hidden;color:var(--chalk-dim);font:700 12px/1.15 var(--body);white-space:nowrap}
-.lg-rung em{grid-column:3;grid-row:1/3;color:var(--chalk-dim);font:700 12px/1.25 var(--body);font-style:normal;text-align:right;white-space:nowrap}
-.lg-rung em span{display:block}
+.lg-rung em{color:var(--chalk-dim);font:700 12px/1.25 var(--body);font-style:normal;text-align:right;white-space:nowrap}
 .lg-rung.me{border-color:var(--flood);background:color-mix(in srgb,var(--flood) 14%,var(--panel))}
 .lg-rung.me :is(.lg-n,em){color:var(--flood)}
 .lg-rung[aria-pressed="true"]{border-color:var(--chalk);box-shadow:inset 0 0 0 1.5px var(--chalk)}
@@ -3771,7 +3757,7 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
 .lg-top span{flex:none;color:var(--chalk-dim);font:700 12px/1 var(--body)}
 .lg-list{flex:1 1 auto}
 .lg-list:is(:focus-visible,.padfocus){outline-offset:-3px!important}
-.lg-list li{position:relative;display:grid;grid-template-columns:22px 10px minmax(0,1fr) auto 27px;gap:10px;align-items:center;min-height:28px;padding:0 14px;border-top:1px solid var(--rule);font:700 14px/1.15 var(--body)}
+.lg-list li{position:relative;display:grid;grid-template-columns:22px 10px minmax(0,1fr) 27px;gap:10px;align-items:center;min-height:28px;padding:0 14px;border-top:1px solid var(--rule);font:700 14px/1.15 var(--body)}
 .lg-list li:first-child{border-top:0}
 .lg-kit{width:10px;height:17px;border-radius:2px;background:var(--k);box-shadow:0 0 0 1px rgba(241,238,228,.35)}
 .lg-r{color:var(--chalk-dim);text-align:center;font-variant-numeric:tabular-nums}
@@ -3789,9 +3775,8 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
 .lg-list li.lg-res{grid-template-columns:22px 10px minmax(0,1fr) auto auto 62px;min-height:32px}
 .lg-res .lg-w+.lg-w{min-width:34px}
 .lg-res.won .lg-w+.lg-w{color:var(--chalk);font-weight:700}
-.lg-bring{display:grid;flex:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);border-top:1.5px solid var(--rule)}
-.lg-bring div{min-width:0;padding:7px 6px 8px;text-align:center}
-.lg-bring small{display:block;margin-bottom:3px;overflow:hidden;color:var(--chalk-dim);font:700 11px/1.1 var(--body);white-space:nowrap}
+.lg-bring{display:flex;flex:none;align-items:baseline;justify-content:space-between;gap:10px;padding:8px 14px;border-top:1.5px solid var(--rule)}   /* one fact, on a line */
+.lg-bring span{min-width:0;overflow:hidden;color:var(--chalk-dim);font:700 13px/1.1 var(--body);white-space:nowrap}
 .lg-bring b{font:900 18px/1 var(--display)}
 @media (orientation:landscape) and (max-height:560px){   /* a phone on its side: the page never scrolls; the two boxes take the height left */
   #s-club-leagues{overflow:hidden;padding-block:calc(env(safe-area-inset-top,0px) + 12px) calc(env(safe-area-inset-bottom,0px) + 10px)}
@@ -3803,7 +3788,6 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
   #s-club-leagues{padding-block:calc(env(safe-area-inset-top,0px) + 8px) calc(env(safe-area-inset-bottom,0px) + 6px)}
   .lg-wrap{gap:7px}
   .lg-top{padding-block:6px 5px}
-  .lg-bring div{padding:5px 6px}
 }
 @media (max-width:760px){
   .lg-list li.lg-res{grid-template-columns:18px 10px minmax(0,1fr) auto 50px;row-gap:0;min-height:36px}   /* Home and Away under the name, so Old Wimbledonian is whole beside the score */
@@ -3815,17 +3799,11 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
 }
 @media (max-width:620px){
   .lg-main{gap:8px}
-  .lg-rung{grid-template-columns:20px minmax(0,1fr) auto;gap:2px 7px;padding-inline:6px 8px}
+  .lg-rung{grid-template-columns:20px minmax(0,1fr) auto;gap:7px;padding-inline:6px 8px}
   .lg-rung b{font-size:16px}
-  .lg-rung:not(.me) em{grid-row:1}
-  .lg-rung:not(.me) .lg-say{grid-column:2/4}   /* Worthing Raiders won it, 66 points: the row's whole width */
   .lg-top{padding-inline:10px}
   .lg-list li{gap:7px;padding-inline:8px 10px}
   .lg-list li em{right:84px}
-  .lg-hd .eyebrow{letter-spacing:.01em}
-  .lg-bring{grid-auto-columns:auto;justify-content:space-around}
-  .lg-bring div{padding-inline:2px}
-  .lg-bring small{letter-spacing:-.01em}
 }
 #s-club-market,#s-club-sponsors{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* the rows' type as written: a phone's browser enlarged some lists and not others */
 .mk-wrap .head{flex-wrap:nowrap;align-items:center}
@@ -3833,11 +3811,9 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
 .mk-sums{display:flex;flex:1 1 auto;justify-content:flex-end;align-items:flex-end;gap:6px 18px;margin:0;padding:0;list-style:none;min-width:0}
 .mk-sums li{display:flex;flex-direction:column;gap:3px;min-width:0}
 .mk-sums li:first-child{flex:none}   /* the money at its own size: the long labels beside it wrap instead (667x375 in French, Spanish and Italian) */
-#wk-sums li:last-child{flex:none}   /* the capacity too: one long word in Spanish (568x320), so the staff's label is the one that wraps */
 .mk-sums .lbl{letter-spacing:.04em;line-height:1.05}
 .mk-sums b{font:900 20px/1 var(--display);font-variant-numeric:tabular-nums;white-space:nowrap}
 .mk-sums .red b,.mk-shut.warn{color:var(--alert)}
-#mk-sums.one li{flex:none}#mk-sums.one .lbl{white-space:nowrap;font-size:var(--sum-l)!important}#mk-sums.one b{font-size:var(--sum)!important}#mk-sums.less .mk-till{display:none}#s-club-market #mk-sums.tight{gap:4px 5px!important}#mk-sums.two li{flex:0 1 auto;min-width:min-content}#mk-sums.two .lbl{white-space:normal}   /* one size and one line for the group (mkSumsFit, src/ui-club-market.js) */
 .mk-shut{margin:0;font:700 15px/1.3 var(--body)}
 .mk-bar{display:flex;gap:10px}
 .mk-bar[hidden],.mk-main[hidden]{display:none}
@@ -3860,7 +3836,8 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
 .hy-player.mk-row > .mk-cost{grid-column:3;grid-row:1 / 3;flex-direction:column;align-items:flex-end;justify-content:center;gap:3px;min-width:0;max-width:150px;color:var(--chalk);font-size:13px;font-variant-numeric:tabular-nums}
 .mk-cost > span{min-width:0;max-width:100%}
 .mk-ovr{grid-column:4;grid-row:1 / 3;font:900 25px/1 var(--display);text-align:right;font-variant-numeric:tabular-nums}
-.mk-why{grid-column:2 / -1;color:var(--alert);font:700 12px/1.2 var(--body)}
+.mk-why{color:var(--alert);font:700 12px/1.2 var(--body)}
+.mk-row > .mk-why{grid-column:2 / -1}
 .hy-player.mk-row.no .mk-nm,.mk-row.no .mk-ovr,.hy-player.mk-row.no > .mk-cost{color:var(--chalk-dim)}
 .mk-side{display:flex;flex-direction:column;gap:7px;min-width:0;padding:10px 12px;border:1.5px solid var(--rule);border-radius:8px;background:var(--panel)}
 .mk-side p{margin:0}
@@ -3966,10 +3943,9 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
 @media (orientation:landscape) and (max-width:700px){
   .mk-wrap .head .title{font-size:28px}
   .mk-wrap .head{gap:8px}
-  .mk-wrap .eyebrow{display:none}   /* its room is the money's and the wages' */
   .mk-wrap .head .btn{padding-inline:9px;font-size:13px}
   .mk-sums{gap:4px 10px}
-  .mk-sums .lbl{font-size:10px;letter-spacing:0}:root:lang(en) #s-club-market .mk-sums .lbl{font-size:11px}
+  .mk-sums .lbl{font-size:11px;letter-spacing:0}
   .mk-sums b{font-size:16px}
   .mk-bar{gap:8px}
   .mk-bar .seg button{padding:0 4px;font-size:13px}
@@ -4026,8 +4002,6 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
 .wk-line > *{min-width:0}
 .wk-line > :nth-child(n+2){text-align:center}
 .wk-line b{font-weight:800}
-.wk-line .wk-of{white-space:nowrap;overflow:hidden}
-#wk-side .wk-line:has(> .wk-of){grid-template-columns:minmax(0,.76fr) minmax(0,1fr) minmax(0,1fr);gap:0 4px}
 .wk-line .up{color:var(--flood)}
 .wk-head{border-top:0;padding-top:0;white-space:nowrap}
 .wk-head > *{overflow:hidden}
@@ -4114,7 +4088,6 @@ svg[data-photo]{opacity:0}   /* a drawing its photo is on the way to: src/photo-
 .hl-col .lbl{display:flex;align-items:center;justify-content:center;min-height:22px;margin:0;font-size:10px;line-height:1.05;letter-spacing:.01em!important;text-align:center;overflow-wrap:normal}
 .hl-col ul{display:grid;grid-auto-rows:1fr;gap:5px;flex:1;margin:0;padding:0;list-style:none}
 .hl-col li{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;min-height:74px;padding:4px 3px;border:1.5px solid var(--rule);border-radius:6px;background:var(--panel)}
-.hl-col li.none{border-style:dashed;background:none}
 .hl-col li .jersey{width:28px;height:28px}
 .hl-col li b,.hl-col li > span:not(.jw){max-width:100%;white-space:nowrap}
 .hl-col li b{font:800 17px/1.05 var(--display);letter-spacing:-.01em;text-transform:uppercase}
@@ -4176,6 +4149,114 @@ svg[data-photo]{opacity:0}   /* a drawing its photo is on the way to: src/photo-
 .ev-card.armed{border-color:var(--flood)}
 @media (max-width:639px), (max-height:360px){ .ev-card{padding:5px 6px;gap:1px} .ev-card .wk-pn{font-size:17px;padding-bottom:2px} .ev-l{font-size:12px} }
 .hy-list .ci-rows .cm-end.red b{color:var(--alert)}
+
+/* ===== Manage's other pages, cleaner (the owner, 27 Dec 2026: "take out the subheaders and superfluous text. Make the UI cleaner") =====
+   Fewer words on Staff & Ground, Money, Leagues, Transfers, Contracts, Sponsors, Training, Board and History: the room they left goes to larger type. */
+.mk-side[hidden]{display:none}
+/* a title alone in the head stands level with the buttons beside it */
+:is(#s-club-info,#s-club-history,#s-club-money,#s-club-new,#s-manage) .head{align-items:center}
+/* Staff & Ground: a row with nothing to say of how it stands has its name in the middle */
+.hy-player.mk-row.wk-row:not(:has(> .mk-at)) > :is(.mk-top,.mk-cost){grid-row:1 / 3}
+.hy-player.mk-row.wk-row > .mk-at.wk-poor{color:var(--alert)}
+.hy-player.mk-row.wk-row > .mk-cost{font-size:14px}
+.wk-row .mk-nm{font-size:21px}
+#wk-side .wk-line:not(:has(> :nth-child(3))){grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}   /* the top level: no Next beside it */
+.wk-rep b{font:900 20px/1 var(--display);text-transform:uppercase;white-space:nowrap}
+.wk-case > :first-child{border-top:0;padding-top:0}
+/* Money and the Board: as many columns as there is something to put in them; with one, its figures as boxes across the page */
+.ci-n1 > .hy-list{padding:0;border:0;background:none}
+.ci-n1 > .hy-list > .lbl{display:none}
+.ci-lists.ci-n1 .hy-list ul.ci-rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cm-lists.ci-n1 .hy-list ul.ci-rows{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ci-lists.ci-n1 .ci-rows li{flex-flow:column;align-items:flex-start;justify-content:center;gap:8px;min-height:84px;padding:12px 16px;border:1.5px solid var(--rule);border-radius:8px;background:var(--panel)}
+.ci-lists.ci-n1 .ci-rows li b{max-width:100%;margin-left:0;font-size:28px;line-height:1;text-align:left}
+.ci-lists.ci-n1 .ci-rows li span{font-size:14px}
+.ci-hist .ci-l{order:1;flex:1 0 100%}   /* the season and the place on a line, the league under them */
+#ci-body:not(.ci-n1) .ci-rows li{padding:5px 0}
+#ci-body ul.ci-hist{gap:4px}
+#ci-body:not(.ci-n1) ul.ci-hist li{padding:2px 0;line-height:1.15}
+.ci-hist b small{color:var(--chalk-dim);font:700 13px/1 var(--body);text-transform:none}
+.cm-lists:not(.ci-n1) .ci-rows li{padding:6px 0;border-top:1px solid var(--rule)}
+.cm-lists:not(.ci-n1) .ci-rows li:first-child{border-top:0}
+.cm-lists .ci-rows li b{font-size:21px}
+.cm-lists .ci-rows li span{font-size:15px}
+#s-club-money .hy-list .ci-rows li.cm-total{margin-top:0;padding-top:7px;border-top-color:var(--rule-hi)}
+#s-club-money.cm-mid .cm-lists:not(.ci-n1) .ci-rows li{padding:2px 0;border-top:0}
+#s-club-money.cm-mid:not(.cm-tight) .cm-lists .ci-rows li b{font-size:16px}
+#s-club-money.cm-mid:not(.cm-tight) .cm-lists .ci-rows li span{font-size:13px}
+#s-club-money.cm-mid:not(.cm-tight) .hy-list .ci-rows li.cm-total{padding-top:3px;border-top:1px solid var(--rule)}
+#s-club-money.cm-tight .cm-lists:not(.ci-n1) .ci-rows li{padding:0}
+#cm-sponsors{display:flex;align-items:center;justify-content:center;gap:6px}
+@media (orientation:landscape){
+  .hy-lists.ci-lists.ci-n1{grid-template-columns:minmax(0,1fr)}
+  .hy-lists.ci-lists.ci-n2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hy-lists.ci-lists.ci-n3{grid-template-columns:minmax(0,1.2fr) repeat(2,minmax(0,1fr))}
+}
+/* a sponsor signed has nothing beside it: its row takes the page */
+#sp-main:has(> .mk-side[hidden]){grid-template-columns:minmax(0,1fr)}
+/* Transfers with no window open: when on Sign, and the shortlist, which the page is for then, the wider of the two */
+#mk-side .mk-btns > .ph-off:first-child:has(+ .primary){flex:0 0 38%}
+#mk-side .mk-btns > .ph-off:first-child + .primary{flex:1 1 0}
+#mk-side .ph-off .hsub,#cc-not .hsub{text-wrap:balance}
+/* Transfers with nobody picked: the window and the signings left in it */
+.mk-win{text-align:center}
+/* History: a column for each shirt somebody is in */
+.hl-hall{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,150px)}
+.hl-col ul{grid-template-rows:repeat(3,minmax(0,1fr))}
+.hl-col .lbl{font-size:11px}
+/* a club's dilemma: the player's mood where it is low, and how Automatic has gone, under the question */
+#s-club-ask .cr-dilemma.cq-card{grid-template-areas:"q back" "opts opts";grid-template-rows:auto minmax(0,1fr)}
+#s-club-ask .cr-dilemma.cq-card:has(.cq-note:not([hidden])){grid-template-areas:"q back" "note back" "opts opts";grid-template-rows:auto auto minmax(0,1fr)}
+#s-club-ask .cr-dilemma.cq-card:has(.cq-face:not([hidden])){grid-template-areas:"face q back" "opts opts opts"}
+#s-club-ask .cr-dilemma.cq-card:has(.cq-face:not([hidden])):has(.cq-note:not([hidden])){grid-template-areas:"face q back" "face note back" "opts opts opts"}
+.cq-note{grid-area:note;margin:-6px 0 0;color:var(--chalk-dim);font:700 14px/1.2 var(--body)}
+.cq-note .low{color:var(--alert)}
+.cq-note .low + .cq-run::before{content:" · "}
+@media (orientation:landscape) and (max-height:560px){
+  #wk-list li{flex:1 1 0;max-height:62px}
+  #wk-list .wk-row{height:100%}
+}
+@media (orientation:landscape) and (min-height:381px) and (min-width:760px){   /* the larger phones: the cards of Tickets, Ideas and Fundraising fill what the page has */
+  .wk-pn{font-size:30px}
+  .wk-tl{min-height:42px;font-size:16px}
+  .ev-card{min-height:104px;gap:5px}
+  .ev-card .wk-pn{font-size:25px}
+  .ev-l{font-size:15px}
+  .wk-for{font-size:13px}
+  #wk-main{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}   /* the names need less, and what a level does its line each */
+  #wk-side .wk-line:has(> :nth-child(3)){grid-template-columns:minmax(0,1.3fr) minmax(0,.95fr) minmax(0,1.1fr)}
+  #wk-side .wk-line b{font-size:14px}
+  #wk-side .wk-head b{font-size:20px}
+  .ci-lists.ci-n1 .ci-rows li{min-height:112px}
+  .ci-lists.ci-n1 .ci-rows li b{font-size:34px}
+  .ci-lists.ci-n1 .ci-rows li span{font-size:16px}
+  #ci-body:not(.ci-n1) .ci-rows li b{font-size:20px}
+  #ci-body:not(.ci-n1) .ci-rows li span{font-size:15px}
+  #ci-body:not(.ci-n1) ul.ci-hist li b{font-size:18px;line-height:1.1}
+  #ci-body:not(.ci-n1) ul.ci-hist li span{font-size:14px;line-height:1.15}
+  .hl-recs .hy-list .ci-rows li b{font-size:20px}
+  .hl-recs .hy-list .ci-rows li span{font-size:15px}
+}
+@media (orientation:landscape) and (max-height:340px) and (min-width:540px){   /* 568x320 */
+  .wk-row .mk-nm{font-size:19px}
+  .wk-rep b{font-size:16px}
+  .ci-lists.ci-n1 .ci-rows li{min-height:70px;padding:9px 12px}
+  .ci-lists.ci-n1 .ci-rows li b{font-size:23px}
+  .cm-lists .ci-rows li b{font-size:18px}
+  .cm-lists .ci-rows li span{font-size:14px}
+  .tn-wrap .head .title{font-size:30px}
+}
+@media (orientation:landscape) and (max-width:620px){
+  .ci-lists.ci-n3{gap:8px}
+  .ci-lists.ci-n3 > .hy-list{padding-inline:9px}
+  :is(#s-club-info,#s-club-money:not(.cm-tight)) .ci-n3 .ci-rows:not(.ci-hist) li{flex-wrap:nowrap}
+  :is(#s-club-info,#s-club-money:not(.cm-tight)) .ci-n3 .ci-rows:not(.ci-hist) li b{flex:none;font-size:16px;white-space:nowrap}
+  :is(#s-club-info,#s-club-money:not(.cm-tight)) .ci-n3 .ci-rows:not(.ci-hist) li span{font-size:12px}
+  .hy-player.mk-row.wk-row{padding-inline:7px}
+  .hy-player.mk-row.wk-row > .mk-top{gap:5px}
+  .hy-player.mk-row.wk-row > .mk-cost{font-size:12px}
+}
+@media (orientation:portrait){ .hl-hall{grid-auto-flow:row;grid-auto-columns:auto} .hl-col ul{grid-template-rows:auto} }
 
 /* In a match (25 Dec 2026): the replay's own button, and Skip to Full Time */
 #md-replay-close{position:fixed;z-index:16;left:50%;bottom:max(16px,calc(var(--sab) + 8px));transform:translateX(-50%);width:auto;min-width:132px;min-height:48px;padding:8px 24px;background:#071715e8}
@@ -4885,7 +4966,7 @@ marker.tc-run path{fill:var(--chalk)}
 .ph-hint::before{content:"";position:absolute;top:-8px;right:var(--at,14px);width:13px;height:13px;border:1.5px solid var(--flood);border-right:0;border-bottom:0;background:inherit;transform:rotate(45deg)}
 @keyframes ph-in{from{opacity:0;transform:translateY(-6px)}}
 @media (prefers-reduced-motion:reduce){ .ph-hint{animation:none} }
-@media (max-width:760px){ .mk-sums .mk-till{display:none}.mk-vs .lbl{letter-spacing:0;text-transform:none} }   /* no room for it beside the money: Squad's Transfers says it */
+@media (max-width:760px){ .mk-vs .lbl{letter-spacing:0;text-transform:none} }
 .ph-tap{margin:auto;text-align:center}
 /* Transfers as a scouting page (the owner, 26 Dec 2026; shown pictures 1 to 4): Search's three choices over the list, the card each opens (m-mkask), where a player on the
    Shortlist stands, and three answers to a bid */
@@ -5115,7 +5196,6 @@ marker.tc-run path{fill:var(--chalk)}
 #s-club-train > .wrap{height:100%}
 .tn-wrap .head{flex-wrap:nowrap;align-items:center}
 .tn-wrap .head > div:first-child{flex:1 1 0;min-width:0}
-.tn-wrap .eyebrow{overflow:hidden;white-space:nowrap}
 .tn-main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px;flex:1 1 0;min-height:0;max-height:420px}
 .tn-games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(44px,1fr);gap:8px;min-height:0}
 .tn-games[hidden],.tn-list[hidden]{display:none}

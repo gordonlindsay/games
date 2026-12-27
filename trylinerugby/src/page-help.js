@@ -17,10 +17,12 @@ const phFull = () => clubMoneyBand(clubJob) === 'full', phJob = () => !clubKindB
 const PAGE_HELP = {
   // a club's staff and ground, and its match days (src/ui-club-works.js, src/ui-club-events.js)
   works:{ name:K_('Staff & Ground'), hint:K_('Staff are paid by the season. Facilities are paid for once.'), on:() => wkView !== 'tix', rows:[
-    [K_('Staff##of a club'), K_('Paid every season. After a change they settle in for {0} games. Until your next game you can still change your mind.'), null, () => [CLUBW.settle]],
-    [K_('Facilities'), K_('Paid for once. A step takes a few games to build, or the summer. Every step adds to the upkeep.')],
-    [K_('Capacity'), K_('The higher your league, the more your ground holds.'), phFull],
-    [K_('Academy Talent##the chance of one a summer'), K_('The chance of a much better youngster each summer.')],
+    [K_('Staff##of a club'), K_('Paid every season. After a change they settle in for {0} games. Until your next game you can still change your mind.'), () => wkView === 'staff', () => [CLUBW.settle]],
+    [K_('Facilities'), K_('Paid for once. A step takes a few games to build, or the summer. Every step adds to the upkeep.'), () => wkView === 'ground'],
+    [K_('Capacity'), K_('The higher your league, the more your ground holds.'), () => wkView !== 'staff'],
+    [K_('Training Centre'), K_('Your players grow faster and higher, and pick up fewer knocks.'), () => wkView === 'ground'],
+    [K_('Academy Talent##the chance of one a summer'), K_('The chance of a much better youngster each summer.'), () => wkView === 'staff' || wkView === 'ground'],
+    [K_('Following##how many come, against the league’s usual crowd'), K_('Above the board’s target more people come. Below it, fewer.'), () => wkView === 'look' || wkView === 'tix'],
     [K_('Reputation'), K_('Build, and win leagues. The better your name, the less players ask for, to join or to stay.')]] },
   day:{ name:K_('Match Day'), hint:K_('Pick an idea for your next home game. Some bring in money, some lift the squad.'), on:() => !clubEventsWhy(clubJob), rows:[
     [K_('Tickets'), K_('Dearer tickets bring fewer people, unless the ground is full. A small crowd dips the squad’s mood.')],
@@ -35,6 +37,10 @@ const PAGE_HELP = {
     [K_('Wages'), K_('Only your first free agent can go over the wage limit.'), () => phFull() && clubFirstFree(clubJob)],
     [K_('Crowds'), K_('Above the board’s target more people come. Below it, fewer.')],
     [K_('First Season'), K_('The board adds {0} over its home games.'), () => phFull() && !clubJob.last && !!clubJob.back && clubJob.stage !== 'close', () => [clubMoney(clubJob.back)]]] },
+  leagues:{ name:K_('Leagues'), rows:[
+    [K_('Up and Down##between leagues'), K_('At the season’s end the top {0} go up a league and the bottom {0} go down.'), null, () => [CLUB.up]],
+    [K_('Average Rating'), K_('{0} for the clubs of this league.'), null, () => [lgRating(clubJob.chain[lgPick].k)]],
+    [K_('Money a Season'), K_('A usual club of this league brings in {0}.'), () => clubHasMoney(clubJob), () => [clubMoney(clubUsual(clubJob, lgPick).income)]]] },
   board:{ name:K_('The Board'), hint:K_('Meet the board’s target and stay out of the red, and your job is safe.'), on:() => phJob() && phFull() && !clubJob.board.strikes, rows:[
     [K_('Target'), K_('On Minis the board only cheers.'), () => clubKindBoard(clubJob)],
     [K_('Target'), K_('Your own club: the board never sacks you.'), () => !clubKindBoard(clubJob) && clubOwn(clubJob)],

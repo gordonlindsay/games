@@ -159,10 +159,11 @@ for (const seed of [5, 23, 61]) {
 
 // 9. the screens
 {
-  const j = fresh(5); C.histOpen(); ok(!$('s-club-history').hidden && (text('hl-body').match(/–/g) || []).length >= 9, 'before a game: every record a dash');
+  const j = fresh(5); C.histOpen(); ok(!$('s-club-history').hidden && text('hl-body').trim() === 'None yet.', 'before a game: None yet, and no row for a record there is not'); C.histTab('hall'); ok(text('hl-body').trim() === 'None yet.', 'nor a column for a shirt nobody is in'); C.histTab('rec');
+  season(j); { const h = C.hist(j), k = { paid:h.paid, got:h.got, fin:h.fin }; Object.assign(h, { paid:{ n:900 }, got:{ n:800 }, fin:{ k:j.chain[C.your(j)].k, i:C.your(j), place:3, n:12, y:1 } }); C.histOpen(); Object.assign(h, k); }
   for (const w of ['Most Games', 'Most Tries', 'Most Tackles', 'Most Goals', 'Biggest Win', 'Longest Unbeaten Run', 'Highest Finish', 'Highest Fee Paid', 'Highest Fee Received']) if (!text('hl-body').includes(w)) ok(false, 'the row ' + w);
-  season(j); C.histOpen(); const h = C.hist(j); ok(KINDS.every(k => !h.p[k] || text('hl-body').includes(h.p[k].s)), 'a season on: the holders by name');
-  C.histTab('hall'); ok((($('hl-body').innerHTML.match(/class="hl-col"/g) || []).length) === 7, 'the Hall of Fame: a column a shirt'); h.hall = [{ s:'Tester', pos:3, g:44, v:90 }]; C.histTab('rec'); C.histTab('hall'); ok(/Tester/.test(text('hl-body')) && /44 games/.test(text('hl-body')), 'and who is in it, with their games');
+  C.histOpen(); const h = C.hist(j); ok(KINDS.every(k => !h.p[k] || text('hl-body').includes(h.p[k].s)), 'a season on: the holders by name');
+  h.hall = [1, 2, 3, 4, 5, 6, 7].map(pos => ({ s:'Tester', pos, g:44, v:90 })); C.histTab('hall'); ok((($('hl-body').innerHTML.match(/class="hl-col"/g) || []).length) === 7, 'the Hall of Fame: a column a shirt'); h.hall = [{ s:'Tester', pos:3, g:44, v:90 }]; C.histTab('rec'); C.histTab('hall'); ok((($('hl-body').innerHTML.match(/class="hl-col"/g) || []).length) === 1, 'for a shirt somebody is in'); ok(/Tester/.test(text('hl-body')) && /44 games/.test(text('hl-body')), 'and who is in it, with their games');
   settings.kids = true; settings.diff = 0; fresh(6); H.sim(); C.histOpen(); C.histTab('rec'); ok(!/Fee/.test(text('hl-body')) && /Most Tries/.test(text('hl-body')), 'Kids: records, and no fees'); settings.kids = false; settings.diff = 1;
   setAge('mini'); fresh(6); C.histOpen(); ok(!/Fee/.test(text('hl-body')), 'nor for Minis'); setAge('adult');
   summer(5); H.start({ nat:'ENG', cat:'men', seed:9 }); $('s-club-paper').hidden = true; H.hub(); ok($('s-club-paper').hidden, 'the nation\'s own hub never opens the club\'s paper'); H.set(null);

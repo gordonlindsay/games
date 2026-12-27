@@ -2,9 +2,9 @@
    Contracts (the owner, 25 Dec 2026: "The transfer or contract element also didn't seem obvious ... I released a couple of players by accident by
    pressing on them. So I think that needs to be reviewed and simplified."; the rules: src/club-money.js). One screen, s-club-deals, laid out as
    the Market is:
-   - Across the top the money, the wages against the limit and how many are in the squad; Market and Back beside them.
-   - Two views, Everyone and Ending (the contracts in their last year, or run out in the close season). A row a player: shirt, name, position, age,
-     the seasons left, the wage, the Overall.
+   - Across the top the money and the wages against the limit; Market and Back beside them.
+   - Two views, Everyone, with how many are in the squad, and Ending (the contracts in their last year, or run out in the close season). A row a player: shirt, name, age, the
+     seasons left, the Overall; the wage, or what they ask, is in the panel with a tap (the owner, 27 Dec 2026: "make the UI cleaner").
    - A tap on a row only shows the player beside it, with what can be done as buttons that say so: a year or two more in the last year of a
      contract; in the close season, for one that has run out, Let Go or 1, 2 or 3 Years, the choice standing until the season starts; or Release.
    - Release asks first, always: what it costs, what is left after, who is next at the shirt and what it ends. Keep is where the finger is, Release
@@ -36,28 +36,26 @@ const cdYears = n => TN_(n, '{0} Year', '{0} Years');
 function renderClubDeals() {
   const job = clubJob, close = job.stage === 'close', full = clubMoneyBand(job) === 'full', end = cdEnding(job), men = cdMen(job);
   const sum = (lbl, v, cls = '') => `<li class="${cls}"><span class="lbl" data-fit>${lbl}</span><b data-fit>${v}</b></li>`;
-  $('dl-eyebrow').textContent = sideName(clubSide(job));
-  $('dl-sums').innerHTML = sum(T_('Money'), clubCoin(job.funds), job.funds < 0 ? 'red' : '') + sum(full ? T_('Wages / Limit') : T_('Wages'), clubCoin(clubBill(job, close)) + (full ? ' / ' + esc(clubMoneyNum(clubWageCap(job))) : '')) + sum(T_('Squad'), String(close ? clubStaying(job) : job.pool.length));
+  $('dl-sums').innerHTML = sum(T_('Money'), clubCoin(job.funds), job.funds < 0 ? 'red' : '') + sum(full ? T_('Wages / Limit') : T_('Wages'), clubCoin(clubBill(job, close)) + (full ? ' / ' + esc(clubMoneyNum(clubWageCap(job))) : ''));
   if (cdPick != null && !hcMan(job, cdPick)) { cdPick = null; cdAsk = false; }
   const keep = listPlace('s-club-deals', 'dl-list', CD_KEYS);   // the list is drawn again: the scroll, the keyboard's place and the controller's ring stay
-  $('dl-bar').innerHTML = `<div class="seg mk-tabs" role="group" aria-label="${T_('Contracts')}">${Object.entries(CD_VIEWS).map(([k, l]) => `<button data-view="${k}" aria-pressed="${cdView === k}"><span data-hfit>${T_(l)}</span>${k === 'end' && end.length ? `<b class="mk-n">${end.length}</b>` : ''}</button>`).join('')}</div>` + (cdUndo ? `<button class="btn dl-undo" id="dl-undo"><span data-hfit>${T_('Undo')}</span></button>` : '');
+  $('dl-bar').innerHTML = `<div class="seg mk-tabs" role="group" aria-label="${T_('Contracts')}">${Object.entries(CD_VIEWS).map(([k, l]) => `<button data-view="${k}" aria-pressed="${cdView === k}"><span data-hfit>${T_(l)}${k === 'all' ? ` (${close ? clubStaying(job) : job.pool.length})` : ''}</span>${k === 'end' && end.length ? `<b class="mk-n">${end.length}</b>` : ''}</button>`).join('')}</div>` + (cdUndo ? `<button class="btn dl-undo" id="dl-undo"><span data-hfit>${T_('Undo')}</span></button>` : '');
   const ends = new Set(end), row = m => {
     const stars = hzPotOf(m), at = ends.has(m);
-    return `<li><button class="hy-player mk-row dl-row" data-id="${m.id}" aria-pressed="${cdPick === m.id}"><i class="mk-num" aria-hidden="true">${m.pos}</i><span class="mk-top"><b class="mk-nm" data-hfit>${esc(hcName(m))}</b>${stars ? hkPotStars(m) : ''}</span><span class="mk-at" data-hfit>${esc(hkShirtName(m.pos) + ' · ' + T_('Age {0}', m.age))}</span><span class="mk-cost"><span class="${at ? 'dl-end' + (m.c === 0 && !(m.rn > 0) ? ' off' : '') : ''}" data-fit>${esc(cdTerm(job, m))}</span><span data-fit>${m.c === 0 ? clubCoinIn(q => T_('Asks {0}', q), m.ask) : clubCoinIn(q => T_('Wage {0}##a season', q), m.w)}</span></span><em class="mk-ovr" aria-label="${T_('Overall {0}', hcOverall(m))}">${hcOverall(m)}</em></button></li>`;
+    return `<li><button class="hy-player mk-row dl-row" data-id="${m.id}" aria-pressed="${cdPick === m.id}"><i class="mk-num" aria-hidden="true">${m.pos}</i><span class="mk-top"><b class="mk-nm" data-hfit>${esc(hcName(m))}</b>${stars ? hkPotStars(m) : ''}</span><span class="mk-at" data-hfit="11">${T_('Age {0}', m.age)}</span><span class="mk-cost"><span class="${at ? 'dl-end' + (m.c === 0 && !(m.rn > 0) ? ' off' : '') : ''}" data-fit>${esc(cdTerm(job, m))}</span></span><em class="mk-ovr" aria-label="${T_('Overall {0}', hcOverall(m))}">${hcOverall(m)}</em></button></li>`;
   };
   $('dl-list').innerHTML = men.length ? men.map(row).join('') : `<li><p class="hy-none">${T_('No contracts end now.')}</p></li>`;
   const tap = (el, sel, f) => { for (const b of $(el).querySelectorAll ? $(el).querySelectorAll(sel) : []) b.addEventListener('click', e => { if (!careerTapEarly(e, cdAt)) f(b); }); };
   tap('dl-bar', '[data-view]', b => cdTab(b.dataset.view)); tap('dl-bar', '#dl-undo', cdUndoGo); tap('dl-list', '.dl-row', b => cdPickTap(+b.dataset.id));
   cdSide(job); cdFit(); listPut('s-club-deals', 'dl-list', keep);
 }
-/* The player picked, and what can be done; with nobody picked, what was just done and how the screen works. On the squad page's panel (side; more: its
+/* The player picked, and what can be done; with nobody picked, what was just done. On the squad page's panel (side; more: its
    own button, beside Release) the name and the mood are said over it already. */
 function cdSide(job, side = $('dl-side'), more = '') {
   const m = cdPick == null ? null : hcMan(job, cdPick), close = job.stage === 'close';
   const line = (l, v) => `<p class="dl-line"><span>${l}</span><b>${v}</b></p>`, on = (id, f) => { const b = $(id); if (b && b.addEventListener) b.addEventListener('click', e => { if (!careerTapEarly(e, cdAt) && !(cdAsk && careerTapEarly(e, cdAskAt))) f(); }); };
   if (!m) {
-    const n = cdEnding(job).length, say = n && close ? TN_(n, '{0} Contract Has Run Out', '{0} Contracts Have Run Out') : '';
-    side.innerHTML = `<div class="mk-help">${cdSaid ? `<p class="mk-said">${esc(cdSaid)}</p>` : ''}${say ? `<p>${esc(say)}</p>` : ''}<p class="ph-tap">${T_('Tap a Player')}</p></div>`;
+    side.innerHTML = `<div class="mk-help">${cdSaid ? `<p class="mk-said">${esc(cdSaid)}</p>` : ''}<p class="ph-tap">${T_('Tap a Player')}</p></div>`;
     return;
   }
   const name = hcName(m), next = job.pool.filter(x => x.pos === m.pos && x.id !== m.id && ((x.c | 0) > 0 || x.rn > 0)).sort(cdBest)[0] || null;

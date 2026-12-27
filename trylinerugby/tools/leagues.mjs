@@ -14,7 +14,7 @@
 // node tools/leagues.mjs        (SEED 7; VERBOSE=1 lists every check, SIZES=568x320 one size, FEW=60 how many faults a line lists, SHOTS=dir keeps pictures)
 import fs from 'node:fs';
 process.env.SEED ??= '7';
-const { T } = await import('./harness.mjs');
+const { T, helpSays } = await import('./harness.mjs');
 const C = T.club, H = T.coach, D = T.debug, X = T.teams, $ = id => document.getElementById(id);
 let failed = 0, passed = 0;
 const ok = (cond, msg) => { if (cond) passed++; else failed++; if (!cond || process.env.VERBOSE) console.log(cond ? 'ok  ' : 'FAIL', msg); };
@@ -42,10 +42,10 @@ const UNIONS = ['ENG', 'FRA', 'ESP', 'ITA', 'JPN', 'ARG', 'RSA'];
   for (const union of UNIONS) {
     const j = play(start({ union }), 4); C.tableOpen(); const L = rungs(), n = j.chain.length;
     if (on() !== 's-club-leagues' || L.map(r => r.i).join() !== j.chain.map((c, i) => n - 1 - i).join()) bad.push(`${union}: ${L.map(r => r.i)}`);
-    for (const r of L) { const top = r.i === n - 1, mine = r.i === C.your(j), want = [String(n - r.i), C.divName(j.chain[r.i].k)];
-      if (want.join() !== r.words.slice(0, 2).join() || r.me !== mine || r.on !== mine || r.words.slice(3).join() !== [...(mine ? ['You'] : []), top ? 'Top' : '2 up'].join()) bad.push(`${union} ${r.words}`); }
+    for (const r of L) { const mine = r.i === C.your(j), want = [String(n - r.i), C.divName(j.chain[r.i].k)];
+      if (want.join() !== r.words.slice(0, 2).join() || r.me !== mine || r.on !== mine || r.words.slice(2).join() !== (mine ? 'You' : '')) bad.push(`${union} ${r.words}`); }
   }
-  ok(!bad.length, `the ladder in ${UNIONS.length} unions: the top league first, each once, its number, how many go up, yours marked and the one shown${few(bad)}`);
+  ok(!bad.length, `the ladder in ${UNIONS.length} unions: the top league first, each once, its number and its name, yours marked and the one shown${few(bad)}`);
 }
 // 2. the tables, 3. the rounds
 {
@@ -54,16 +54,14 @@ const UNIONS = ['ENG', 'FRA', 'ESP', 'ITA', 'JPN', 'ARG', 'RSA'];
     const j = start({ seed, ...(made ? { id:undefined, made, floor:C.floorFor({ union:'ENG', county:'SUR' }) } : {}) });
     for (const g of [0, 3, 9, 99]) {
       while (j.stage === 'tests' && C.games(j) < g) H.sim();
-      C.tableOpen(); const last = C.lastRound(j), you = C.your(j), L = rungs();
+      C.tableOpen(); const last = C.lastRound(j), you = C.your(j);
       for (let i = 0; i < j.chain.length; i++) {
-        C.leagueTap(i); const S = side(), of = C.fixtures(j, i).length, rounds = j.stage === 'done' ? of : Math.min(last, of), t = count(j, i, rounds), n = t.length, r = L.find(x => x.i === i); tables++;
-        const rows = t.map((x, k) => [rounds ? String(k + 1) : '–', name(j, x.id), `${x.W} won`, String(x.Pts), ...(rounds && i < j.chain.length - 1 && k === 1 ? ['Up'] : rounds && i > 0 && k === n - 2 ? ['Down'] : [])].join('|'));
+        C.leagueTap(i); const S = side(), of = C.fixtures(j, i).length, rounds = j.stage === 'done' ? of : Math.min(last, of), t = count(j, i, rounds), n = t.length; tables++;
+        const rows = t.map((x, k) => [rounds ? String(k + 1) : '–', name(j, x.id), String(x.Pts), ...(rounds && i < j.chain.length - 1 && k === 1 ? ['Up'] : rounds && i > 0 && k === n - 2 ? ['Down'] : [])].join('|'));
         if (S.rows.map(x => x.words.join('|')).join('\n') !== rows.join('\n')) bad.push(`seed ${seed}, ${g} games, league ${i}`);
         if (S.top.join() !== [C.divName(j.chain[i].k), !rounds ? 'Before Round 1' : rounds === of ? 'Final Table' : `After Round ${rounds}`].join()) said.push(S.top.join());
         if (S.rows.filter(x => /\bme\b/.test(x.cls)).length !== (i === you ? 1 : 0)) marks.push(`league ${i}: your row`);
-        const at = t.findIndex(x => x.id === j.id), over = rounds === of, p = k => `${t[k].Pts} points`;
-        const want = !rounds ? `${n} Clubs` : i !== you ? `${name(j, t[0].id)} ${over ? 'won it' : 'lead'}, ${p(0)}` : at === 0 ? `You ${over ? 'won it' : 'lead'}, ${p(0)}` : `You ${over ? 'finished' : 'are'} ${at + 1}${['st', 'nd', 'rd'][at] || 'th'}, ${p(at)}`;
-        if (r.words[2] !== want) said.push(`${r.words[2]}, not ${want}`); if (i === you && rounds && at + 1 !== C.placeNow(j)) said.push('not the Club page\'s place');
+        const mine = S.rows.find(x => /\bme\b/.test(x.cls)); if (i === you && rounds && mine.words[0] !== String(C.placeNow(j))) said.push('not the Club page\'s place');
       }
     }
     // the season settled: the two over each line go up, the two under it down
@@ -71,22 +69,22 @@ const UNIONS = ['ENG', 'FRA', 'ESP', 'ITA', 'JPN', 'ARG', 'RSA'];
     j.board.strikes = 0; const you = j.id; C.advance(); if (j.id === you) lines.forEach((l, i) => { for (const id of l.up) if (!j.chain[i + 1].ids.includes(id)) marks.push(`${id} not up from ${i}`); for (const id of l.down) if (!j.chain[i - 1].ids.includes(id)) marks.push(`${id} not down from ${i}`); if (l.up.length !== (i < lines.length - 1 ? 2 : 0) || l.down.length !== (i ? 2 : 0)) marks.push(`league ${i}: ${l.up.length} up, ${l.down.length} down`); });
   }
   ok(!bad.length, `${tables} tables, every league's at four points of four seasons, are what its fixtures and their results come to${few(bad)}`);
-  ok(!said.length, `each says its round, who leads it and where you are, as the Club page has it${few(said)}`);
+  ok(!said.length, `each says its round, and yours where you are, as the Club page has it${few(said)}`);
   ok(!marks.length, `your row marked on yours alone; the season over, the clubs over a line went up and those under it down${few(marks)}`);
 }
 { // a league of fewer rounds than yours is over first, and says so while yours goes on
   const j = start({ union:'ENG', seed:5 }), i = j.chain.findIndex((c, k) => k !== C.your(j) && C.fixtures(j, k).length < C.fixtures(j, C.your(j)).length); let seen = i < 0 ? 'no shorter league' : '';
-  if (i >= 0) { while (j.stage === 'tests' && C.lastRound(j) <= C.fixtures(j, i).length) H.sim(); C.tableOpen(); C.leagueTap(i); seen = `${j.stage} ${side().top[1]}, ${rungs().find(r => r.i === i).words[2]}; ${rungs().find(r => r.me).words[2]}`; }
-  ok(/^tests Final Table, .+ won it, \d+ points; You (are|lead)/.test(seen), `a league of fewer rounds is over before yours (${seen})`);
+  if (i >= 0) { while (j.stage === 'tests' && C.lastRound(j) <= C.fixtures(j, i).length) H.sim(); C.tableOpen(); C.leagueTap(i); const a = side().top[1]; C.leagueTap(C.your(j)); seen = `${j.stage} ${a}; ${side().top[1]}`; }
+  ok(/^tests Final Table; After Round \d+$/.test(seen), `a league of fewer rounds is over before yours (${seen})`);
 }
 // 4. what it brings
 {
   const bad = [];
   for (const union of UNIONS) { const j = play(start({ union, seed:8 }), 6); let was = 0; C.tableOpen();
-    j.chain.forEach((c, i) => { C.leagueTap(i); const [a, r, b, w, m, v] = side().bring, own = c.ids.map(id => X.overallOf(C.team(j, id))), mean = own.reduce((x, y) => x + y, 0)/own.length;
-      if ([a, b, m].join() !== 'Average Rating,Usual Crowd,Money a Season' || w !== C.people(j, C.usualCrowd(i), i).toLocaleString('en-GB') || v !== C.moneyNum(C.usual(j, i).income)) bad.push(`${union} ${i}: ${[r, w, v]}`);
+    j.chain.forEach((c, i) => { C.leagueTap(i); const says = helpSays('leagues'), [b, w] = side().bring, r = (says.match(/Average Rating (\d+) for/) || [])[1], v = (says.match(/brings in (.*?)\.( |$)/) || [])[1], own = c.ids.map(id => X.overallOf(C.team(j, id))), mean = own.reduce((x, y) => x + y, 0)/own.length;
+      if (b !== 'Usual Crowd' || w !== C.people(j, C.usualCrowd(i), i).toLocaleString('en-GB') || v !== C.money(C.usual(j, i).income)) bad.push(`${union} ${i}: ${[r, w, v]}`);
       if (+r !== X.overallOf(C.norm(c.k)) || Math.abs(+r - mean) > 2.5 || +r < was) bad.push(`${union} ${i}: rated ${r}, its clubs ${mean.toFixed(1)}, the one under it ${was}`); was = +r; }); }
-  ok(!bad.length, `what each league brings, in ${UNIONS.length} unions: the shirts' own scale, near its clubs' average and no less a league up; the usual crowd and money${few(bad)}`);
+  ok(!bad.length, `what each league brings, in ${UNIONS.length} unions: its usual crowd at the foot of its table, and behind the ? the rating of its clubs, on the shirts' own scale, near their average and no less a league up, and the usual money${few(bad)}`);
 }
 // 5. your results
 {
@@ -108,7 +106,7 @@ const UNIONS = ['ENG', 'FRA', 'ESP', 'ITA', 'JPN', 'ARG', 'RSA'];
   const j = play(start({ seed:5 }), 3), go = id => { $(id).click(); return on(); }; C.hubOpen();
   const way = [go('cb-table'), go('lg-back')]; play(j); j.board.strikes = 0; C.hubOpen(); way.push(on(), go('cv-table'), go('lg-back')); ok(way.join() === 's-club-leagues,s-club,s-club-end,s-club-leagues,s-club-end', `Table on the Club page and at the season's end, and Back to each (${way})`);
   D.goHome(); C.job = null; C.mode = false; H.set(null); H.start({ nat:'WAL', cat:'women', seed:6 }); H.announce(H.squadPick(H.get())); H.sim(); H.hub(); ok(go('hk-table') === 's-coach-table' && go('hkt-back') === 's-coach' && C.tableOpen() === false, 'a nation keeps its own table, and there is no Leagues without a club');
-  H.set(null); settings.kids = true; settings.diff = 0; const k = play(start({ seed:5 }), 3); C.tableOpen(); const S = side(); ok(k.kids && rungs().length === k.chain.length && S.bring.length === 4 && !/Money/.test(S.bring.join()) && S.rows.length === k.chain[0].ids.length, `Kids: the ladder and the tables, no money (${S.bring})`); settings.kids = false; settings.diff = 1;
+  H.set(null); settings.kids = true; settings.diff = 0; const k = play(start({ seed:5 }), 3); C.tableOpen(); const S = side(); ok(k.kids && rungs().length === k.chain.length && S.bring.length === 2 && /Average Rating/.test(helpSays('leagues')) && !/Money/.test(helpSays('leagues') + S.bring.join()) && S.rows.length === k.chain[0].ids.length, `Kids: the ladder and the tables, no money (${S.bring})`); settings.kids = false; settings.diff = 1;
 }
 C.job = null; H.set(null);
 
@@ -141,7 +139,7 @@ await (async () => {
         for (const box1 of [ladder, list]) if (box1.scrollWidth > box1.clientWidth + 1) out.push(box1.id + ' scrolls across');
         const f = box(document.getElementById('lg-side')), b = box(S.querySelector('.lg-bring')); if (b.bottom > f.bottom + 0.5 || f.bottom > innerHeight - (inset ? 21 : 0) + 0.5) out.push('what it brings is off the foot'); if (box(list).height < 5*28) out.push('only ' + Math.round(box(list).height) + 'px of table');
         for (const e of list.querySelectorAll('li')) { const kids = [...e.children].filter(k => k.tagName !== 'EM' && k.getClientRects().length).map(k => { const r = document.createRange(); r.selectNodeContents(k); const q = k.textContent ? r.getBoundingClientRect() : box(k); return { l:q.left, r:q.right, t:q.top, b:q.bottom, s:k.textContent }; }); kids.forEach((a, i) => kids.slice(i + 1).forEach(c => { if (Math.min(a.r, c.r) - Math.max(a.l, c.l) > 0.5 && Math.min(a.b, c.b) - Math.max(a.t, c.t) > 2) out.push(`${a.s} on ${c.s}`); })); }
-        for (const li of list.querySelectorAll('.up, .down')) { const em = li.querySelector('em'), q = em && box(em), up = li.classList.contains('up'), r = box(li); if (!em || Math.abs((q.top + q.bottom)/2 - (up ? r.bottom : r.top)) > 2.5) out.push('a line without its word on it'); for (const x of S.querySelectorAll('.lg-nm, .lg-list b, .lg-w')) { const w = document.createRange(); w.selectNodeContents(x); const t = w.getBoundingClientRect(); if (q && Math.min(t.right, q.right) - Math.max(t.left, q.left) > 0 && Math.min(t.bottom - 3, q.bottom) - Math.max(t.top + 3, q.top) > 1) out.push(`${em.textContent} on ${x.textContent}`); } }
+        for (const li of list.querySelectorAll('.up, .down')) { const em = li.querySelector('em'), q = em && box(em), up = li.classList.contains('up'), r = box(li); if (!em || Math.abs((q.top + q.bottom)/2 - (up ? r.bottom : r.top)) > 2.5) out.push('a line without its word on it'); for (const x of S.querySelectorAll('.lg-nm, .lg-list b, .lg-res .lg-w')) { const w = document.createRange(); w.selectNodeContents(x); const t = w.getBoundingClientRect(); if (q && Math.min(t.right, q.right) - Math.max(t.left, q.left) > 0 && Math.min(t.bottom - 3, q.bottom) - Math.max(t.top + 3, q.top) > 1) out.push(`${em.textContent} on ${x.textContent}`); } }
         return out; };
     }, inset);
     const shot = n => (process.env.SHOTS ? page.screenshot({ path:`${process.env.SHOTS}/leagues-${n}-${w}x${h}.png` }) : null), up = () => page.evaluate(() => window.on()), tap = async sel => { await wait(480); await page.locator(sel).first().tap(); await wait(120); return up(); };
@@ -165,7 +163,7 @@ await (async () => {
     // the keyboard
     await page.evaluate(() => { document.getElementById('lg-list').scrollTop = 0; document.querySelector('[data-view]').focus(); }); const act = () => page.evaluate(() => { const a = document.activeElement; return a.dataset.lg != null ? 'lg' + a.dataset.lg : a.dataset.view || a.id; }), path1 = [await act()]; for (let i = 0; i < 14 && path1[path1.length - 1] !== 'lg-list'; i++) { await page.keyboard.press('Tab'); path1.push(await act()); }
     await page.keyboard.press('End'); await wait(300); const end = await last(); await page.locator('[data-lg="2"]').focus(); await page.keyboard.press('Enter'); await wait(100); const key = [await page.evaluate(() => __tryline.club.leagues().pick), await act()]; await page.keyboard.press('Escape'); await wait(150);
-    ok(path1.join() === 'table,results,lg-back,lg6,lg5,lg4,lg3,lg2,lg1,lg0,lg-list' && end && key.join() === '2,lg2' && await up() === 's-club', at + `the keyboard: Tab round it, End to the last club, Enter on a league, Escape back (${path1}; ${key})`);
+    ok(path1.join() === 'table,results,lg-help,lg-back,lg6,lg5,lg4,lg3,lg2,lg1,lg0,lg-list' && end && key.join() === '2,lg2' && await up() === 's-club', at + `the keyboard: Tab round it, End to the last club, Enter on a league, Escape back (${path1}; ${key})`);
     // a controller
     const pad = await page.evaluate(async () => { const T = window.__tryline, z = ms => new Promise(r => setTimeout(r, ms)), ring = () => { const f = document.querySelector('.padfocus'); return f ? (f.dataset.lg != null ? 'lg' + f.dataset.lg : f.dataset.view || f.id) : 'none'; }, out = [], mv = (x, y) => { T.navMove(0, x, y); out.push(ring()); };
       await z(620); T.setFocus(document.getElementById('cb-table')); T.navPress(0); await z(620); T.setFocus(null); mv(0, 0); mv(0, 1); mv(0, -1); mv(0, -1); await z(500); T.navPress(0); await z(120); out.push('shows ' + T.club.leagues().pick); mv(1, 0); const L = document.getElementById('lg-list'); let n = 0; while (L.scrollTop + L.clientHeight < L.scrollHeight - 1 && n++ < 12) T.navMove(0, 0, 1); T.navMove(0, 0, 1); const r = L.lastElementChild.getBoundingClientRect(); out.push(ring(), r.bottom <= L.getBoundingClientRect().bottom + 1 ? 'whole' : 'cut'); mv(-1, 0); mv(-1, 0);

@@ -1,7 +1,7 @@
 /* =========================================================
    Club 3's screens (src/club-call.js): the Call, the two-card hub and the hub's Next across both jobs, the Union Watch bar.
-   - The Call (s-club-call): a full screen in the nation's kit colours, its shirt and no flag. "{Nation} want you as Head Coach. Take the
-     job alongside {Club}?" Take Both Jobs, or Not Yet, and what Not Yet does (Union Watch to 60, the Call again at 100: the owner, 26 Dec 2026);
+   - The Call (s-club-call): a full screen in the nation's kit colours, its shirt and no flag. "{Nation} want you as Head Coach."
+     Take Both Jobs, or Not Yet, and on it what it does (Union Watch to 60: the owner, 26 Dec 2026; the Call again at 100 is behind the Board's ?);
      a union with no side of its own picks one of the twelve on it. Its Back leaves it
      waiting, for the next time the hub opens.
    - The Club page with both jobs: the nation is its sixth tile, with when it plays next (the national hub), and what comes next is said under the
@@ -80,9 +80,8 @@ function renderClubCall() {
   if (!t) return;
   const side = catSide(t, job.cat), el = $('s-club-call');
   el.style.setProperty('--k', HEX.test(side.kit) ? side.kit : '#2050b0'); el.style.setProperty('--t', HEX.test(side.trim) ? side.trim : '#f2efe6');
-  $('cc-eyebrow').textContent = T_('The Call');
   $('cc-title').innerHTML = careerWbr(esc(own ? T_('{0} want you as Head Coach.', sideName(side)) : T_('Pick a Nation to Coach')));   // Japanese breaks after a particle, never mid-word
-  $('cc-line').innerHTML = `${esc(T_('Take the job alongside {0}?', sideName(clubSide(job))))}<span class="cc-later">${esc(T_('Not Yet drops Union Watch to {0}. The Call comes again at {1}.', CLUB_UW.back, CLUB_UW.max))}</span>`;   // what Not Yet does, before it is tapped (the owner, 26 Dec 2026)
+  $('cc-not').innerHTML = `${T_('Not Yet')}<span class="hsub" data-fit>${T_('Union Watch Drops to {0}', CLUB_UW.back)}</span>`;   // what it does, before it is tapped (the owner, 26 Dec 2026), on the button itself
   $('cc-body').innerHTML = own ? `<span class="cc-shirt">${jerseyRated(side)}</span>`
     : `<div class="cc-nats" role="group" aria-label="${esc(T_('Pick a Nation to Coach'))}">${opts.map(n => { const s = catSide(n, job.cat); return `<button class="team cc-nat" data-n="${n.id}" aria-pressed="${n.id === t.id}">${jersey(s)}<span class="tname" data-fit>${esc(listName(s))}</span></button>`; }).join('')}</div>`;   // England for a women's club too: twelve names of Women ran out of their boxes at 568x320
   for (const b of $('cc-body').querySelectorAll ? $('cc-body').querySelectorAll('[data-n]') : []) b.addEventListener('click', e => { if (careerTapEarly(e, ccAt)) return; ccPick = b.dataset.n; renderClubCall(); });
