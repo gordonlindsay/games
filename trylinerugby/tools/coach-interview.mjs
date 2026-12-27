@@ -139,7 +139,7 @@ const onlyLeft = (j, id, o = {}) => { j.iv = { n:1, due:1, log:ASKS.filter(d => 
   { const j = club(SEED + 229, 'ENG'), ask = ASKS.find(d => d.id === 'empty'), few2 = Math.round(0.5*C.people(j, C.usualCrowd(C.level(j)))); j.ground = { ...j.ground, cap:4 }; n++; if (ask.when({ hc:j, day:{ crowd:few2, holds:few2, turned:9 } }) || !ask.when({ hc:j, day:{ crowd:few2, holds:C.holds(j), turned:0 } })) out.push('a full ground asked about as an empty one'); }
   // a bigger crowd still to come, and a question with another in it
   for (let sd = 1; sd <= 6; sd++) for (const still of [false, true]) { const j = club(SEED + 230 + sd, UNIONS[sd % 6]); H.sim(); while (H.ahead(j).home === H.ahead(j).user) H.sim(); onlyLeft(j, 'spirit', still ? { crowd:1 } : {}); H.sim(); const q = I.now(); n++; if (!!q === still || (still && !j.iv.crowd)) out.push(`a crowd ${still ? 'still to come' : 'not asked for'}: ${q ? q.id : 'nothing'}`); }
-  ok(!out.length && n === 24, 'nobody asks about an empty stand in a ground five sixths full, or offers a second crowd while the first is still to come' + (out.length ? ': ' + few(out) : ''));
+  ok(!out.length && n === 25, 'nobody asks about an empty stand in a ground five sixths full or sold out, or offers a second crowd while the first is still to come' + (out.length ? ': ' + few(out) : ''));
 }
 
 // 3. none where none belongs
