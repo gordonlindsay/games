@@ -1,6 +1,6 @@
 // Single-player touch lifecycle: pointer ownership and cancelled actions.
 process.env.SEED ??= '11';
-const {T, fire} = await import('./harness.mjs');
+const {T, fire, padStub} = await import('./harness.mjs');
 const D = T.debug, I = T.input, $ = id => document.getElementById(id);
 let passed = 0;
 const ok = (value, message) => { if (!value) throw Error(message); passed++; };
@@ -95,5 +95,27 @@ for (const [id, action] of [['btnB','Switch'],['btnC','Sprint']]) {
   ok(I.stickId===113, 'a fresh stick finger is accepted after reset');
   key('KeyL',true); ok(I.cDown && I.src.c===1, 'keyboard routing still accepts Sprint after reset');
   key('KeyL',false); event('zone','pointerup',113);
+}
+// A PlayStation controller, whatever order the browser hands its buttons over in (1.40; the owner on a Mac: "it thinks square is X").
+{
+  const NAMES = ['X','Circle','Square','Triangle','L1','R1','L2','R2','Share','Options','L3','R3','Up','Down','Left','Right'];
+  const RAW = { Square:0, X:1, Circle:2, Triangle:3, L1:4, R1:5, L2:6, R2:7, Share:8, Options:9, L3:10, R3:11 }, REST = 9/7;
+  const DIAL = { Up:-1, Right:-3/7, Down:1/7, Left:5/7 }, off = () => ({ pressed:false, value:0 }), on = () => ({ pressed:true, value:1 });
+  const make = kind => {
+    const g = { index:0, connected:true, id:kind === 'standard' ? 'DUALSHOCK 4 Wireless Controller Extended Gamepad' : 'Wireless Controller (Vendor: 054c Product: 09cc)', mapping:kind === 'standard' ? 'standard' : '', axes:kind === 'dial' ? [0,0,0,0,0,0,0,0,0,0] : [0,0,0,0], buttons:Array.from({ length:kind === 'dial' ? 14 : kind === 'dpad' ? 18 : 17 }, off) };
+    const set = (name, down) => { if (kind === 'dial' && name in DIAL) g.axes[9] = down ? DIAL[name] : REST; else g.buttons[kind === 'standard' ? NAMES.indexOf(name) : name in RAW ? RAW[name] : 14 + ['Up','Down','Left','Right'].indexOf(name)] = down ? on() : off(); };
+    return { g, set, poll:() => T.pollPads(), tap(name) { set(name, true); T.pollPads(); const r = [I.src.a & 4 ? 'big' : '', I.src.b & 4 ? 'small' : '', I.src.c & 4 ? 'sprint' : '', ...I.keys].filter(Boolean).join(); const paused = T.M.paused; set(name, false); T.pollPads(); if (paused) { D.resume ? D.resume() : (T.M.paused = false); } return paused ? 'pause' : r; } };
+  };
+  const WANT = { X:'big', Circle:'small', Square:'', Triangle:'', L1:'sprint', R1:'sprint', L2:'sprint', R2:'sprint', Share:'', L3:'', R3:'', Up:'PadUp', Down:'PadDown', Left:'PadLeft', Right:'PadRight', Options:'pause' };
+  for (const kind of ['standard','dial','dpad']) {
+    fresh(); const p = make(kind); padStub([p.g]); fire('gamepadconnected', { gamepad:p.g }); p.poll();
+    ok(!I.keys.size && !I.src.a && !I.src.b && !I.src.c, `${kind}: a controller at rest presses nothing, a dial not touched yet included`);
+    if (kind === 'dial') { p.g.axes[9] = REST; p.poll(); }
+    for (const [name, want] of Object.entries(WANT)) { const got = p.tap(name); ok(got === want, `${kind}: ${name} is ${want || 'nothing in play'}, not ${got || 'nothing'}`); }
+    if (kind === 'dial') { p.g.axes[9] = -5/7; p.poll(); ok(I.keys.has('PadUp') && I.keys.has('PadRight') && I.keys.size === 2, 'dial: between two is both'); p.g.axes[9] = REST; p.poll(); ok(!I.keys.size, 'and let go is neither'); }
+    fire('gamepaddisconnected', { gamepad:p.g }); padStub([]);
+  }
+  // another make with no mapping is not taken for one: its first two buttons and its stick, as before
+  { fresh(); const p = make('dpad'); p.g.id = 'Xbox Wireless Controller (Vendor: 045e Product: 0b13)'; padStub([p.g]); fire('gamepadconnected', { gamepad:p.g }); const first = p.tap('Square'), second = p.tap('X'); ok(first === 'big' && second === 'small', `another make: its own first two buttons (${first}, ${second})`); fire('gamepaddisconnected', { gamepad:p.g }); padStub([]); }
 }
 console.log('Input lifecycle: '+passed+' assertions passed');

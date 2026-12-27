@@ -42782,9 +42782,27 @@ const PADS = new Map();                                    // by gp.index: { b:[
 let padsOn = false;
 const BMAP = { big:0, small:1, start:9, dpad:{ 12:'PadUp', 13:'PadDown', 14:'PadLeft', 15:'PadRight' } };
 const isShoulder = i => i >= 4 && i <= 7;
+/* A PlayStation controller some browsers hand over as it comes, with no mapping (the owner, 27 Dec 2026, on a Mac: "it thinks square is X"): its own order is
+   Square, X, Circle, Triangle, then the four shoulders, Share, Options, the two stick clicks, PS and the touchpad, and its d-pad is one dial (axis 9: -1 is up, round
+   clockwise in sevenths of two, past 1 let go) or four buttons after the touchpad. Read here into the places every other controller uses. */
+const PAD_SONY = [1, 2, 0, 3, 4, 5, 6, 7, 8, 9, 10, 11];    // by the usual place, where it is in a PlayStation controller's own order
+const padSony = gp => gp.mapping !== 'standard' && gp.buttons.length >= 13 && /0?54c|sony|playstation|dual\s?(shock|sense)|wireless controller|ps[345]/i.test(gp.id || '') && !/xbox|045e|45e-|microsoft|057e|nintendo|switch|8bitdo/i.test(gp.id || '');
+const PAD_UP = { pressed:false, value:0 }, PAD_ON = { pressed:true, value:1 };
+function padDial(gp, P) {                                   // the dial as [up, down, left, right]. It says 0 until it is first touched, which would be down and to the right: nothing until it has been seen let go, or straight up, which no resting dial says
+  const v = gp.axes.length > 9 ? gp.axes[9] : null; if (v == null) return null;
+  if (v > 1.05 || v <= -0.95) P.dial = true;
+  if (!P.dial || v > 1.05 || v < -1.05) return [0, 0, 0, 0];
+  const at = Math.round((v + 1)*3.5) % 8; return [at === 7 || at <= 1, at >= 3 && at <= 5, at >= 5 && at <= 7, at >= 1 && at <= 3];
+}
+function padButtons(gp, P) {                                // the buttons in the usual places
+  if (!P.sony) return gp.buttons;
+  const out = PAD_SONY.map(i => gp.buttons[i] || PAD_UP), dial = padDial(gp, P), last = gp.buttons.length >= 18 ? 14 : -1;
+  for (let k = 0; k < 4; k++) out.push((dial && dial[k]) || (last > 0 && padDown(gp.buttons[last + k], 12, false)) ? PAD_ON : PAD_UP);
+  return out;
+}
 function padOf(gp) {
   let P = PADS.get(gp.index);
-  if (!P) { P = { index:gp.index, b:[], stick:false, owner:null, used:false, std:gp.mapping === 'standard', act:null, navT:0, navDir:'' }; PADS.set(gp.index, P); }
+  if (!P) { P = { index:gp.index, b:[], stick:false, owner:null, used:false, std:gp.mapping === 'standard' || padSony(gp), sony:padSony(gp), dial:false, act:null, navT:0, navDir:'' }; PADS.set(gp.index, P); }
   return P;
 }
 const padSeat = P => (two.on ? P.owner : 0);
@@ -42794,8 +42812,8 @@ function padDown(b, i, was) {                              // triggers count as 
   return isShoulder(i) ? (was ? v >= 0.25 : v >= 0.35) : !!(b.pressed || v > 0.5);
 }
 function padRise(gp, P) {                                  // an unowned pad in two player: any press on 0-7 or 9 claims a seat, and nothing else reaches the game
-  let rise = false;
-  for (let i = 0; i < Math.min(gp.buttons.length, 10); i++) { const was = !!P.b[i], now = padDown(gp.buttons[i], i, was); P.b[i] = now; if (now && !was && i !== 8) rise = true; }
+  let rise = false; const B = padButtons(gp, P);
+  for (let i = 0; i < Math.min(B.length, 10); i++) { const was = !!P.b[i], now = padDown(B[i], i, was); P.b[i] = now; if (now && !was && i !== 8) rise = true; }
   return rise;
 }
 function pollPads() {
@@ -42812,9 +42830,9 @@ function pollPads() {
     if (two.on && P.owner == null) { if (padRise(gp, P)) twoClaim(P); continue; }
     if (demoOn()) { demoPad(gp, P); continue; }            // Watch How: Start skips, and nothing else reaches the slots
     const seat = padSeat(P), inp = inputs[seat], join = two.on && !$('s-join').hidden;
-    const n = P.std ? Math.min(gp.buttons.length, 16) : Math.min(gp.buttons.length, 2);   // a pad with no standard mapping: axes 0/1 and buttons 0/1 only, best effort
+    const B = padButtons(gp, P), n = P.std ? Math.min(B.length, 16) : Math.min(B.length, 2);   // a pad with no standard mapping: axes 0/1 and buttons 0/1 only, best effort
     for (let i = 0; i < n; i++) {
-      const was = !!P.b[i], now = padDown(gp.buttons[i], i, was);
+      const was = !!P.b[i], now = padDown(B[i], i, was);
       if (now === was) continue;
       P.b[i] = now;
       if (now) { setDev('pad'); if (playing()) P.used = true; }
@@ -50687,10 +50705,10 @@ function demoKeyDown(e, r) {
   else if (r && e.preventDefault) e.preventDefault();      // Space can't press the focused Skip
 }
 function demoPad(gp, P) {                                  // the pad's edges are still tracked, so a button held through it can't fire afterwards. Only Start skips: a caption names every other button, and a child copying it must not lose the demo. A pad with no Start plays it through
-  const n = P.std ? Math.min(gp.buttons.length, 16) : Math.min(gp.buttons.length, 2);
+  const B = padButtons(gp, P), n = P.std ? Math.min(B.length, 16) : Math.min(B.length, 2);
   let skip = false;
   for (let i = 0; i < n; i++) {
-    const was = !!P.b[i], now = padDown(gp.buttons[i], i, was);
+    const was = !!P.b[i], now = padDown(B[i], i, was);
     if (now === was) continue;
     P.b[i] = now;
     if (now) { setDev('pad'); if (i === BMAP.start) skip = true; }
