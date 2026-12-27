@@ -79,12 +79,14 @@ const UNIONS = ['ENG', 'FRA', 'ESP', 'ITA', 'JPN', 'ARG', 'RSA'];
 }
 // 4. what it brings
 {
-  const bad = [];
+  const bad = [], moves = [];
   for (const union of UNIONS) { const j = play(start({ union, seed:8 }), 6); let was = 0; C.tableOpen();
     j.chain.forEach((c, i) => { C.leagueTap(i); const says = helpSays('leagues'), [b, w] = side().bring, r = (says.match(/Average Rating (\d+) for/) || [])[1], v = (says.match(/brings in (.*?)\.( |$)/) || [])[1], own = c.ids.map(id => X.overallOf(C.team(j, id))), mean = own.reduce((x, y) => x + y, 0)/own.length;
       if (b !== 'Usual Crowd' || w !== C.people(j, C.usualCrowd(i), i).toLocaleString('en-GB') || v !== C.money(C.usual(j, i).income)) bad.push(`${union} ${i}: ${[r, w, v]}`);
-      if (+r !== X.overallOf(C.norm(c.k)) || Math.abs(+r - mean) > 2.5 || +r < was) bad.push(`${union} ${i}: rated ${r}, its clubs ${mean.toFixed(1)}, the one under it ${was}`); was = +r; }); }
+      if (+r !== X.overallOf(C.norm(c.k)) || Math.abs(+r - mean) > 2.5 || +r < was) bad.push(`${union} ${i}: rated ${r}, its clubs ${mean.toFixed(1)}, the one under it ${was}`); was = +r;
+      const top = i === j.chain.length - 1, move = top && !i ? null : top ? /The top league: the bottom 2 go down/ : i ? /the top 2 go up a league and the bottom 2 go down/ : /the top 2 go up\. Nobody goes down/; if (move ? !move.test(says) : /go (up|down)/.test(says)) moves.push(`${union} ${i}: ${says.slice(0, 120)}`); }); }
   ok(!bad.length, `what each league brings, in ${UNIONS.length} unions: its usual crowd at the foot of its table, and behind the ? the rating of its clubs, on the shirts' own scale, near their average and no less a league up, and the usual money${few(bad)}`);
+  ok(!moves.length, `and who goes up and down from it: nobody up from the top league, nobody down from the lowest${few(moves)}`);
 }
 // 5. your results
 {

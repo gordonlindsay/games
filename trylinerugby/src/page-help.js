@@ -13,6 +13,7 @@
    Words about something in particular belong on it: the reason on the button, the sum in its row. Nothing here is needed to use a page.
    ========================================================= */
 const PH = { after:650, up:9, wide:284 };              // ms the page has first; seconds a hint is up; px across, at most
+const phMoves = () => clubMoves(clubJob, lgPick);   // who goes up and down from the league shown: nobody up from the top one, nobody down from the lowest
 const phFull = () => clubMoneyBand(clubJob) === 'full', phJob = () => !clubKindBoard(clubJob) && !clubOwn(clubJob);
 const PAGE_HELP = {
   // a club's staff and ground, and its match days (src/ui-club-works.js, src/ui-club-events.js)
@@ -38,7 +39,9 @@ const PAGE_HELP = {
     [K_('Crowds'), K_('Above the board’s target more people come. Below it, fewer.')],
     [K_('First Season'), K_('The board adds {0} over its home games.'), () => phFull() && !clubJob.last && !!clubJob.back && clubJob.stage !== 'close', () => [clubMoney(clubJob.back)]]] },
   leagues:{ name:K_('Leagues'), rows:[
-    [K_('Up and Down##between leagues'), K_('At the season’s end the top {0} go up a league and the bottom {0} go down.'), null, () => [CLUB.up]],
+    [K_('Up and Down##between leagues'), K_('At the season’s end the top {0} go up a league and the bottom {0} go down.'), () => phMoves().up && phMoves().down, () => [CLUB.up]],
+    [K_('Up and Down##between leagues'), K_('The top league: the bottom {0} go down at the season’s end.'), () => !phMoves().up && phMoves().down, () => [CLUB.down]],
+    [K_('Up and Down##between leagues'), K_('At the season’s end the top {0} go up. Nobody goes down from here.'), () => phMoves().up && !phMoves().down, () => [CLUB.up]],
     [K_('Average Rating'), K_('{0} for the clubs of this league.'), null, () => [lgRating(clubJob.chain[lgPick].k)]],
     [K_('Money a Season'), K_('A usual club of this league brings in {0}.'), () => clubHasMoney(clubJob), () => [clubMoney(clubUsual(clubJob, lgPick).income)]]] },
   board:{ name:K_('The Board'), hint:K_('Meet the board’s target and stay out of the red, and your job is safe.'), on:() => phJob() && phFull() && !clubJob.board.strikes, rows:[
