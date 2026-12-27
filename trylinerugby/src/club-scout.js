@@ -137,7 +137,7 @@ function clubAtTidy(job) {
     for (const slot of Object.keys(S).map(Number)) {
       const [code, off] = clubAt(job, key, slot), usual = clubAt(job, key, slot, job.year, true)[0];
       if (code === S[slot][0]) continue;               // still there
-      clubPut(job, key, slot, clubManOf(job, usual).y0 >= job.year - 1 ? usual : code, off);
+      const next = clubManOf(job, usual).y0 >= job.year - 1 ? usual : code; clubPut(job, key, slot, away.has(next) ? null : next, away.has(next) ? 0 : off);   // who would be there anyway may be playing somewhere else: somebody new then, never one player at two clubs
     }
   }
   if (O.at && !Object.keys(O.at).length) delete O.at;
@@ -313,7 +313,7 @@ function clubOthersClean(job, c) {
   const rec = Array.isArray(o.rec) ? o.rec.slice(0, job.chain.length).map(v => (int(v, 0, CLUBM.most) ? v : 0)) : []; if (rec.some(Boolean)) out.rec = rec;
   if (club(o.rv) && o.rv !== job.id && job.chain[clubLevel(job)].ids.includes(o.rv)) { out.rv = o.rv; if (Array.isArray(o.vs) && o.vs.length === 4 && o.vs.slice(0, 3).every(v => int(v, 0, 999)) && int(o.vs[3], -999, 999)) out.vs = o.vs.slice(); }
   const w = o.w && typeof o.w === 'object' && !Array.isArray(o.w) ? Object.entries(o.w).filter(([k, v]) => /^\d$/.test(k) && +k < job.chain.length && typeof v === 'number' && v >= 1 && v <= CLUBM.most) : []; if (w.length && year && job.stage !== 'close') out.w = Object.fromEntries(w);
-  const L = o.last && typeof o.last === 'object' ? o.last : null, two = v => (Array.isArray(v) ? v.filter(club).slice(0, 2) : []); if (L && club(L.top)) out.last = { top:L.top, up:two(L.up), down:two(L.down) };
+  const L = o.last && typeof o.last === 'object' ? o.last : null, two = v => (Array.isArray(v) ? v.filter(club).slice(0, 2) : []); if (L && club(L.top)) out.last = { top:L.top, up:two(L.up), down:two(L.down), ...(club(L.rv) ? { rv:L.rv } : null) };
   if (int(o.seen, 1, 99999)) out.seen = o.seen;
   if (Object.keys(out).length) job.others = out;
 }

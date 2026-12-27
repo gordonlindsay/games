@@ -72,7 +72,7 @@ const PAGE_HELP = {
   skip:{ name:K_('Skip Ahead'), hint:K_('Game by Game plays the season on. Each result waits for you.'), rows:[
     [K_('Next Game##the next league game'), K_('Pick For Me picks the team, and the result comes at once.')],
     [K_('Game by Game##skip ahead'), K_('Every result, one at a time, until a dilemma, the transfers or the season’s end.')],
-    [K_('Big Games##what Automatic stops for'), K_('It stops once before a derby, or a game that could settle your season.')],
+    [K_('Big Games##what Automatic stops for'), K_('It stops once before a game with your rival, or one that could settle your season.')],
     [K_('Your Own Team##one you picked yourself'), K_('It plays the first game. After that, Pick For Me picks.')],
     [K_('Sponsors'), K_('A sponsor’s place left free goes to its Steady offer.'), () => clubHasMoney(clubJob) && !clubSponsorsWhy(clubJob) && CLUB_SLOTS.some(s => !clubSponsorOf(clubJob, s))]] },
   nskip:{ name:K_('Skip Ahead'), hint:K_('Test by Test plays the window on. Each result waits for you.'), rows:[
@@ -96,7 +96,7 @@ const PAGE_HELP = {
     [K_('One Player'), K_('The gain is for good, up to their potential and what they can reach here.')],
     [K_('Whole Team'), K_('A lift for the next game only.')],
     [K_('Coach Takes It##the training, without you'), K_('One star or two. Play it yourself for three.')],
-    [K_('Skip Ahead'), K_('The coach trains the player you picked last, for one star.')]] },
+    [K_('Skip Ahead'), K_('The coach trains the player you picked last, for one star. At their limit, somebody else.')]] },
   // the team page's two other views (src/ui-coach-tactics.js, src/ui-coach-scout.js); its first has the Key
   tactics:{ name:K_('Tactics'), hint:K_('Move a slider and the pitch shows how the team will play.'), rows:[
     [K_('Shape##how a team lines up'), K_('Attack brings more line breaks for both sides. Defence brings fewer.')],

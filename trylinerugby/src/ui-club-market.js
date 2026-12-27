@@ -100,7 +100,7 @@ function mkSide(V, list) {
   // both, line by line and always all of it (the owner, 26 Dec 2026: "Need to see age and other attributes of the next best squad member when selecting potential replacement transfer"): the age and the
   // potential had come up only where two of their skills were alike, and a wage and a contract never for one of yours
   const now = job.stage !== 'close', term = y => esc(y === 1 && now ? T_('Ending##contracts') : cdYears(y)), mine = m => term(m.c > 0 ? m.c : m.rn);
-  const own = [[T_('Wage'), clubCoin(bid ? A.w : x.wage), B ? clubCoin(B.c > 0 ? B.w : B.ask) : ''], [T_('Contract'), bid ? mine(A) : term(x.years), B ? mine(B) : '']];   // one of yours whose contract has run out: what a new one asks, as Contracts has it
+  const own = [[T_('Wage'), clubCoin(bid ? A.w : x.wage), B ? clubCoin(B.c > 0 ? B.w : B.ask) : ''], [T_('Contract'), bid ? mine(A) : x.years === 1 && now && !x.ending ? cdYears(1) : term(x.years), B ? mine(B) : '']];   // another club's player: Ending only where they can be had for no fee in the summer, as the shortlist has it, as the rest sign again; one of yours whose contract has run out: what a new one asks, as Contracts has it
   const from = bid ? '' : mkFrom(job, x);              // over their name; over yours, which of yours it is
   const names = `<div class="mk-vs"><span class="lbl mk-from" data-hfit="11">${esc(from)}</span><span class="lbl" data-hfit>${B ? (bid ? (men.length > 1 ? T_('Next Best##at the same shirt') : T_('One Left##at the same shirt')) : T_('Your Best##at the same shirt')) : ''}</span><b data-hfit>${esc(mkName(x))}</b>${B ? `<b data-hfit>${esc(hcName(B))}</b>` : ''}</div>`;
   const left = men.length ? '' : bid ? T_('Nobody left at No. {0}.', A.pos) : T_('You have nobody at No. {0}.', A.pos);   // with somebody there, the best of them is beside him above
@@ -108,7 +108,8 @@ function mkSide(V, list) {
   const go = bid ? (mkArmed ? T_('Tap Again to Accept') : T_('Accept##a bid')) : mkArmed ? T_('Tap Again to Sign') : T_('Sign##a player');
   const risk = !bid && !x.why && clubRedAhead(job, x);   // the warning (the owner, 23 Dec 2026): on Sign, and again before the second tap. There it has a line, so of the two sums the one a signing moves most is kept: the money for a fee, the wages for a free agent
   const wages = bid ? '' : clubCoinIn(q => T_('Wages After: {0}', q), V.bill + clubWageNow(job, x)), rose = bid && mkRose && mkRose[0] === x.id ? ' ' + clubCoinIn(q => T_('Up {0}##a bid, by an amount', q), mkRose[1]) : '';
-  const under = (mkArmed ? (bid ? [after] : risk ? [x.fee ? after : wages] : [after, wages]) : bid ? [clubCoin(x.amount) + rose] : x.drop && !risk ? [esc(T_('Wants More to Drop a Level'))] : []).map(q => `<span>${q}</span>`).join(' ') + (risk ? `<b class="mk-risk">${esc(T_('Season Likely to End in the Red'))}</b>` : '');
+  const brief = !bid && now && x.years === 1 ? [esc(T_('Until Season’s End##a contract'))] : [];   // signed halfway on a year's contract: it is over with the season, and said in the place of one of the two sums (the less moved), or with the warning of both
+  const under = (mkArmed ? (bid ? [after] : [...brief, ...(risk && brief.length ? [] : risk || brief.length ? [x.fee ? after : wages] : [after, wages])]) : bid ? [clubCoin(x.amount) + rose] : x.drop && !risk ? [esc(T_('Wants More to Drop a Level'))] : []).map(q => `<span>${q}</span>`).join(' ') + (risk ? `<b class="mk-risk">${esc(T_('Season Likely to End in the Red'))}</b>` : '');
   const full = !x.short && clubShort(job).length >= CLUBX.most, yellow = !bid && mkShut(x.why) && !x.short;   // yellow: with no window open, the shortlist is what the page is for
   const add = yellow ? T_('Add to Shortlist') : T_('Shortlist##put a player on it');
   const list1 = bid || mkArmed ? '' : x.short ? off : full ? phOff(add, T_('Full ({0})##the shortlist', CLUBX.most)) : `<button class="btn${yellow ? ' primary' : ''}" id="mk-add"><span class="mk-go" data-hfit="11">${add}</span></button>`;
@@ -118,7 +119,20 @@ function mkSide(V, list) {
     <div class="mk-btns${answer && !x.asked ? ' three' : ''}">${first}${list1}${answer}</div>`;
   on('mk-go', mkGo); on('mk-no', mkNo); on('mk-ask', mkMore); on('mk-add', () => mkShortGo(x)); on('mk-off', () => mkShortGo(x));
 }
-function mkFit() { if ($('s-club-market').hidden) return; careerFit($('s-club-market')); hzFitAll($('s-club-market')); }
+function mkFit() { if ($('s-club-market').hidden) return; mkSumsFit(); careerFit($('s-club-market')); hzFitAll($('s-club-market')); }
+/* The figures in the head as one group: one size, and their labels on one line, for all of them, down to MK_SUM together; still too wide, first without when the window shuts (the ? and Squad's
+   Transfers have it), then closer together, and last (a long language on a small phone) with the labels broken onto two lines. The same whichever view is open. */
+const MK_SUM = [16, 11, 14];                            // the least a figure and its label go to together; and a figure with the labels on two lines
+function mkSumsFit() {
+  const ul = $('mk-sums'); if (!ul.clientWidth || !ul.querySelector) return;
+  const as = (...on) => { for (const c of ['one', 'less', 'tight', 'two']) ul.classList.toggle(c, on.includes(c)); };
+  as(); for (const v of ['--sum', '--sum-l']) ul.style.setProperty(v, '');
+  const fig = ul.querySelector('b'), lbl = ul.querySelector('.lbl'); if (!fig || !lbl) return;
+  const most = parseFloat(getComputedStyle(fig).fontSize), mostL = Math.max(MK_SUM[1], parseFloat(getComputedStyle(lbl).fontSize));
+  const wide = () => { const all = [...ul.children].filter(e => e.getClientRects().length); return all[all.length - 1].getBoundingClientRect().right - all[0].getBoundingClientRect().left > ul.getBoundingClientRect().width + 0.5; };
+  const fits = (least, ...on) => { as('one', ...on); for (let px = most; px >= least; px--) { ul.style.setProperty('--sum', px + 'px'); ul.style.setProperty('--sum-l', Math.max(MK_SUM[1], mostL - (most - px)) + 'px'); if (!wide()) return true; } return false; };
+  if (!fits(MK_SUM[0]) && !fits(MK_SUM[0], 'less') && !fits(MK_SUM[0], 'less', 'tight') && !fits(MK_SUM[2], 'less', 'tight', 'two')) as();
+}
 /* Where the keyboard and the ring are, by what they are on, and how far down the list is; put back once drawn again (the next row for one that
    has gone). Shared with Contracts (src/ui-club-deals.js): scr the screen, list its list, keys what can be on. */
 function listPlace(scr, list, keys) {

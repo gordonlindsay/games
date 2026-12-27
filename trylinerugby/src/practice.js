@@ -6,7 +6,8 @@
    shows the home screen, then calls onDone({ id, stars, success, skill, role? }) once. It reports the best finished run of the visit, so
    Try Again never costs what was won; a visit with no finished run reports quit: true and 0 stars.
    opts.once (a session in Manage, src/club-train.js): one go, so no Try Again and Continue is the result card's one way on, and opts.onStart is called as the
-   run starts, with the save written then (practiceKeep): before that, leaving is as if it had never been opened.
+   run starts, with the save written then (practiceKeep): before that, leaving is as if it had never been opened. opts.onFinish is called with the result as the card with it comes up, and
+   saved: closing the app there loses nothing, and Continue only goes back.
    A Skills Duel's turn (src/duel.js) is a caller's drill with opts.sduel ({ seed, role, eyebrow }): its draws come from the duel's seed
    (sduelDeal), Pass Around the Circle plays the role drawn, there is no Watch How by itself, no Try Again and no Next Game, the result card's
    one way on is Continue, and leaving before the end is Leave Duel, pressed twice. It writes nothing: no stars to the Locker, no drillSeen.
@@ -166,6 +167,7 @@ function practiceFinish(won, feedback, stars) {
   if (practice.sduel) practice.sduelRes = sduelResult(feedback, stars);   // a Skills Duel's turn: kept for the duel, and nothing for the Locker (src/duel.js)
   else lockerDrill(practice.id, stars);                    // three stars: Star Pupil (src/locker.js), saved when the drill is left
   if (practice.opts) practice.best = practiceBest(practice.best, practiceResult(practice));   // taken now, while the run (its role included) is as shown
+  if (practice.opts && practice.opts.onFinish) { practice.opts.onFinish(practice.best); practiceKeep(); }
   $('pr-retry').textContent = T_('Try Again'); $('pr-retry').hidden = practiceOnce(); $('pr-roles').hidden = true;   // one go each in a duel, and in a session
   $('pr-watch').hidden = true; $('pr-go').classList.add('one');
   $('pr-next').hidden = !!practice.opts;                   // a caller picks the next drill itself

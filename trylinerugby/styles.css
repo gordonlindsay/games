@@ -3847,6 +3847,7 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
 .mk-sums .lbl{letter-spacing:.04em;line-height:1.05}
 .mk-sums b{font:900 20px/1 var(--display);font-variant-numeric:tabular-nums;white-space:nowrap}
 .mk-sums .red b,.mk-shut.warn{color:var(--alert)}
+#mk-sums.one li{flex:none}#mk-sums.one .lbl{white-space:nowrap;font-size:var(--sum-l)!important}#mk-sums.one b{font-size:var(--sum)!important}#mk-sums.less .mk-till{display:none}#s-club-market #mk-sums.tight{gap:4px 5px!important}#mk-sums.two li{flex:0 1 auto;min-width:min-content}#mk-sums.two .lbl{white-space:normal}   /* one size and one line for the group (mkSumsFit, src/ui-club-market.js) */
 .mk-shut{margin:0;font:700 15px/1.3 var(--body)}
 .mk-bar{display:flex;gap:10px}
 .mk-bar[hidden],.mk-main[hidden]{display:none}

@@ -7,9 +7,10 @@
 //   5. the shortlist: up to ten, watched, who wants them too, said a game before; how many are lost
 //   6. the leagues as strong as they were after 20 seasons, with the moves and without
 //   7. nobody makes money going round: bought, given a new deal, asked for more and sold on
-//   8. the rival and the derby: the crowd, the mood, the record between them
-//   9. the big games: "Win and you go up" and the rest are true whatever the others do, and no last game that settles something is missed; Skip Ahead stops for each once
-//  10. the news: three at most at a time, thirty kept, every line whole, the same after a reload
+//   8. the rival and the derby: near you, or it is not called a derby, in every league there is; the crowd, the mood, the record between them; said as each season comes
+//   9. the big games: "Win and you go up" and the rest are true whatever the others do, and no last game that settles something is missed; only for a club in the race, and a decider only where
+//      a win or a defeat settles it; Skip Ahead stops for each once
+//  10. the news: three at most at a time, thirty kept, every line whole, the same after a reload; a derby played is its result and never still to come; a record fee said, and only of one
 //  11. Minis and Kids: the season as it was, and no transfers, scouting or bids
 //  12. saves: from before all this, damaged ones, and how much bigger one is
 //  13. with the rest of the club game: they stop playing as yours do, their contracts, a summer's wage limit and prices kept for its season, an interview before a derby
@@ -53,6 +54,13 @@ part(1, () => {
   }
   ok(!bad.size && n.met > 5000 && n.moved > 30, `${n.met} times met again over ${n.years} seasons, the same person each time, a year older each summer; ${n.moved} by then at another club, ${n.gone} gone by age${[...bad].slice(0, 5).map(x => '; ' + x).join('')}`);
   ok(Math.max(0, ...n.shift) <= 2 && avg(n.shift) < 0.6, `as good after a transfer as before: ${avg(n.shift).toFixed(2)} of a rating off, ${Math.max(0, ...n.shift)} at most (${n.shift.length})`); ok(n.kept.length > 20 && med(n.kept) <= 4 && Math.max(...n.kept) <= 20, `and the same skills: the one that moves most is ${med(n.kept)} off in the middle, ${Math.max(...n.kept)} at the most, of 98`);
+  // a summer's tidy-up never puts somebody back who is playing elsewhere: one gone to another club, and whoever took the place retired since
+  { const twice = [], n = { tried:0 }; for (let s = 1; s <= 12; s++) {
+    const j = fresh(140 + s), ids = j.chain[lvl(j)].ids.filter(id => id !== j.id), plays = (code, y) => { const P = C.manOf(j, code); return P.a0 + y - P.y0 <= P.last; };
+    const [a, b] = ids, slot = Array.from({ length:14 }, (_, q) => q).find(q => { const own = C.manAt(j, a, q)[0], old = ids.slice(2).map(c => C.manAt(j, c, q)[0]).find(c => !plays(c, 2)); return own === a + String.fromCharCode(97 + q) + '00' && plays(own, 3) && old; }); if (slot == null) continue;
+    const own = C.manAt(j, a, slot)[0], from = ids.slice(2).find(c => !plays(C.manAt(j, c, slot)[0], 2)), old = C.manAt(j, from, slot)[0]; C.manPut(j, from, slot, null); C.manPut(j, b, slot, own, 1); C.manPut(j, a, slot, old, 1); n.tried++;
+    const S = [V.summer, V.mid]; V.summer = [0, 0]; V.mid = [0, 0]; over(j); [V.summer, V.mid] = S; const at = ids.concat(Object.keys((j.others || {}).at || {})).filter((x, q, l) => l.indexOf(x) === q).flatMap(c => Array.from({ length:14 }, (_, q) => [C.manAt(j, c, q)[0], c + q])).filter(x => x[0] === own); if (at.length !== 1) twice.push(`${own} at ${at.map(x => x[1])}`);
+  } ok(n.tried > 3 && !twice.length, `one club each: ${n.tried} who moved, their old place empty again a summer later${twice.slice(0, 3).map(x => '; ' + x).join('')}`); }
 });
 
 // 2. where, how many, the terms
@@ -183,21 +191,38 @@ part(8, () => {
   }
   ok(!bad.size && kept > 10 && parted > 3, `one rival a club, the same while they share a league (${kept} summers), another once the leagues part them (${parted})${[...bad].map(x => '; ' + x).join('')}`); ok(n > 10 && Math.abs(avg(lift.crowd) - N.derby) < 0.02, `${((avg(lift.crowd) - 1)*100).toFixed(0)}% more want to come to a derby, within what the ground holds`); ok(lift.mood.every(v => v === 0 || v === N.lift || v === -N.dip), 'a win lifts the mood for the next game, a defeat dips it a little more');
   const j = fresh(811); ok(T.comp.CLUB_COUNTY[C.rival(j)] === T.comp.CLUB_COUNTY[j.id], 'of your own county where there is one');
+  // near or not a derby, whichever league you are in: every club in the game has a rival as near as its league has one, by the parts of the country, and the word goes with it
+  const W = C.world(), P = T.comp.CLUB_PART, CTY = T.comp.CLUB_COUNTY, all = [...W.divs.values()].flatMap(d => d.ids), where = Object.values(P), odd = Object.keys(P).filter(k => (k.endsWith('+') ? !Object.values(CTY).includes(k.slice(0, -1)) : !W.byId.has(k)) || (P[k] !== where.find(x => x === P[k]))), lost = [...new Set(all.map(id => CTY[id]).filter(Boolean))].filter(c => !P[c + '+']);
+  ok(!odd.length && !lost.length, `every club and county in the parts is one there is, and every county is in one${[...odd, ...lost].map(x => '; ' + x).join('')}`);
+  const wrong = [], n2 = { near:0, not:0 }, start = id => { C.job = null; H.set(null); const p = W.of.get(id) && C.div(W.of.get(id)).p, k = C.start({ union:{ eng:'ENG', fra:'FRA', esp:'ESP', ita:'ITA', jpn:'JPN', arg:'ARG', rsa:'RSA', uni:'RSA' }[p], county:null, seed:5, id }); C.mode = true; return k; };
+  for (const d of W.divs.values()) if (d.p !== 'eng' || d.t <= 3) for (const id of d.ids) {
+    const k = start(id); if (!k) continue; const r = C.rival(k), near = C.near(k, r), best = Math.min(...k.chain[lvl(k)].ids.filter(v => v !== id).map(v => C.near(k, v))); near < 3 ? n2.near++ : n2.not++; if (near !== best) wrong.push(`${id}: ${r}, and somebody nearer`);
+    if ((!!CTY[id] && CTY[id] === CTY[r]) !== (near === 0) || (near === 1 && (P[id] || P[CTY[id] + '+']) !== (P[r] || P[CTY[r] + '+']))) wrong.push(`${id}: ${r} is ${near}`);
+    const f = C.yourGames(k).find(x => x.p.includes(r)); k.round = f.r; const B = C.bigGame(k); if (!B || !B.derby || B.name !== (near < 3 ? 'Derby' : 'Rival')) wrong.push(`${id}: ${B.name} v ${r}`);
+    const said = C.news(k).list.map(x => x.text); if (!said.some(x => x.startsWith('Your rival: ') && x.endsWith(`, Round ${f.r + 1}`))) wrong.push(`${id}: its rival not said`);
+  }
+  ok(!wrong.length && n2.near > 250 && n2.not > 40, `${n2.near + n2.not} clubs of the top leagues: a neighbour for ${n2.near}, and their games derbies; nobody near for ${n2.not}, and the word is Rival${wrong.slice(0, 5).map(x => '; ' + x).join('')}`);
+  const pair = (id, want, word) => { const k = start(id), r = C.rival(k); return want.includes(r) && (C.near(k, r) < 3 ? 'Derby' : 'Rival') === word; };
+  ok(pair('LEI', ['NTH'], 'Derby') && pair('NTH', ['LEI'], 'Derby') && pair('BTH', ['BRS', 'GLO'], 'Derby') && pair('GLO', ['BRS', 'BTH'], 'Derby') && pair('BRS', ['GLO', 'BTH'], 'Derby') && pair('LNO', ['LWE'], 'Derby') && pair('LWE', ['LNO'], 'Derby') && pair('NCL', ['SAL'], 'Derby') && pair('SAL', ['NCL'], 'Derby') && pair('LLI', ['BMO'], 'Derby') && C.near(start('RAM'), C.rival(C.job)) === 3, 'the ones a follower would name: Leicester and Northampton, Bath with Bristol and Gloucester, the two in London, Sale and Newcastle; Rams, with nobody near, a rival');
 });
 
 // 9. the big games
 part(9, () => {
-  const n = { up:0, title:0, down:0, derby:0, sure:0, last:0, clubs:0, stops:0 }, bad = new Set(), end = (q, r) => { C.job = C.cleanJob(q); C.mode = true; const k = C.job; if (r) { const f = C.ahead(k); k.mine = { ...k.mine }; C.record(k, f.round, r); k.round = f.round + 1; } };
-  for (let s = 1; s <= (QUICK ? 15 : 60); s++) {
+  const n = { decider:0, race:0, up:0, title:0, down:0, derby:0, sure:0, last:0, clubs:0, stops:0 }, bad = new Set(), end = (q, r) => { C.job = C.cleanJob(q); C.mode = true; const k = C.job; if (r) { const f = C.ahead(k); k.mine = { ...k.mine }; C.record(k, f.round, r); k.round = f.round + 1; } };
+  for (let s = 1; s <= (QUICK ? 26 : 60); s++) {
     const j = fresh(900 + s); if (s % 2) year(j); if (j.stage !== 'tests') continue; n.clubs++; const G = C.yourGames(j).length, i = lvl(j), go = { up:i < j.chain.length - 1 ? 2 : 0, down:i ? 2 : 0 }, size = j.chain[i].ids.length, sure = [];
     while (j.stage === 'tests') {
       const B = C.bigGame(j), left = G - games(j) - 1, f = C.ahead(j); if (B && B.whys.some(w => w !== 'derby') && left >= N.last) bad.add('settled too soon'); if (B) { for (const w of new Set(B.whys)) n[w]++; if (!B.derby && !B.stakes) bad.add('nothing said'); if (B.why === 'derby' && B.whys.length > 1) bad.add('the derby before what it settles'); }
+      if (B && B.why !== 'derby') {                    // in the race: inside the line, or a win off it, or eight points and two places, for each that it says; and a decider only where a line says what a win or a defeat settles
+        const L = C.table(j, i, C.lastRound(j)), at = L.findIndex(x => x.id === j.id), P = q => L[q].Pts; for (const w of B.whys) if (w !== 'derby') { const k = w === 'title' ? 1 : w === 'up' ? go.up : size - go.down, out = w === 'down' ? (at < k ? [P(at) - P(k), k - 1 - at] : null) : at >= k ? [P(k - 1) - P(at), at - k] : null; if (out && !(out[0] <= 5 || (out[0] <= 8 && out[1] < 2))) bad.add(`${w} for a club ${at + 1} of ${size}, ${out[0]} points off`); }
+        const settles = /^(Win and you|Lose and)/.test(B.stakes); if (settles !== B.sure || /Decider$/.test(B.name) !== settles || !/^(Title|Promotion|Relegation) (Decider|Race|Battle)$/.test(B.name)) bad.add(`${B.name}: ${B.stakes}`); B.sure ? n.decider++ : n.race++;
+      }
       if (!left) { n.last++; const place = us => { const k = C.cleanJob(copy(j)), h = f.home === 0; k.mine = { ...k.mine }; C.record(k, f.round, h ? { hs:us, as:60 - us, ht:us ? 9 : 0, at:us ? 0 : 9 } : { hs:60 - us, as:us, ht:us ? 0 : 9, at:us ? 9 : 0 }); k.stage = 'done'; return C.table(k, i).findIndex(x => x.id === j.id) + 1; }, w = place(60), l = place(0); for (const [why, k] of [['title', 1], ['up', go.up], ['down', go.down ? size - go.down : 0]]) if (k && (w <= k) !== (l <= k) && !(B && B.whys.includes(why))) bad.add('a last game that settles it, missed: ' + why); }
       const c = H.sim(); if (B && B.stakes) { const why = B.why, t = B.stakes; if (/^Win and you/.test(t) && c.res > 0) sure.push([why, true]); if (/^Lose and/.test(t) && c.res < 0) sure.push([why, false]); }
     }
     const o = C.outcome(j); for (const [why, good] of sure) { n.sure++; const is = why === 'title' ? o.place === 1 : why === 'up' ? o.up : !o.down; if (is !== good) bad.add(`said ${why} ${good}, and it was not`); }
   }
-  ok(!bad.size && n.sure > (QUICK ? 2 : 8) && n.up > 5 && n.derby > n.clubs, `the big games of ${n.clubs} seasons: ${n.derby} derbies, ${n.up} for promotion, ${n.title} for the title, ${n.down} to stay up; all ${n.sure} that settled it did as said, and none of the ${n.last} last games missed${[...bad].map(x => '; ' + x).join('')}`);
+  ok(!bad.size && n.sure > (QUICK ? 2 : 8) && n.up > 5 && n.derby > n.clubs, `the big games of ${n.clubs} seasons: ${n.derby} derbies, ${n.up} for promotion, ${n.title} for the title, ${n.down} to stay up; ${n.decider} of them deciders, ${n.race} that only could settle it, every club in the race; all ${n.sure} that settled it did as said, and none of the ${n.last} last games missed${[...bad].map(x => '; ' + x).join('')}`);
   const Q = C.Q.n; C.Q.n = 0; let miss = 0, twice = 0, noted = 0; for (let s = 1; s <= 8; s++) { const j = fresh(960 + s), told = []; for (let g = 0; j.stage === 'tests' && g < 60; g++) { const at = games(j), r = C.skip('auto'); if (!r) break; if (r.stop && r.stop.id === 'ask') { C.askPick(0); continue; } if (r.stop && r.stop.id === 'big') { n.stops++; const f = C.ahead(j), k = j.year + '/' + f.round; if (told.includes(k)) twice++; told.push(k); if (r.stop.big && r.stop.big.opp === f.teams[f.opp].id && r.stop.big.round === f.round + 1 && H && r.stop.line) noted++; if (!C.bigGame(j)) miss++; } else if (at === games(j) && j.stage === 'tests' && !(r.stop && r.stop.id === 'window')) miss++; } if (told.length < 2) miss++; }
   ok(!miss && !twice && noted === n.stops && n.stops >= 16, `Skip Ahead's Automatic stops before each of ${n.stops}, once, with who and why, and pressed again plays it and goes on`); C.Q.n = Q;
   const j = fresh(970); ok(C.skip('season', { move:false }).stops.every(x => x.id !== 'big') && j.stage === 'done', 'a season at once stops for none');
@@ -209,12 +234,34 @@ part(10, () => {
     const j = fresh(1000 + s); if (C.search(j)[2]) C.shortAdd(C.search(j)[2].id); let most = 0; for (let y = 0; y < 3; y++) { let some = 0;
       const look = () => { const R = C.news(j), at = {}; if (R.list.length > N.keep) bad.add('more than kept'); for (const x of R.list) { at[x.at] = (at[x.at] || 0) + 1; texts++; if (!x.text || /\{|undefined|null|NaN|\[object/.test(x.text) || !C.NEWS_KIND[x.kind] || !Number.isInteger(x.round) || x.round < 0) bad.add('a line: ' + x.text); if (x.fresh) kinds[x.kind] = (kinds[x.kind] || 0) + 1; } if (Object.values(at).some(v => v > N.each)) bad.add('more than three at once'); if (R.fresh !== R.list.filter(x => x.fresh).length) bad.add('how many are new'); if (R.fresh) some++; total += R.fresh; const top = C.newsTop(j); if (top && top.at !== Math.max(...R.list.map(x => x.at))) bad.add('the top line'); C.newsRead(); if (C.news(j).fresh) bad.add('read and still new'); };
       look(); while (j.stage === 'tests') { H.sim(); look(); } per.push(some/(games(j) + 1)); over(j); if (j.stage !== 'close') break; look(); if (!C.news(j).list.some(x => x.kind === 'table')) bad.add('nothing of who went up'); C.newSeason(); } void most; }
+  // a derby once played is its result, never still to come; and the record fees, with a shortlist in the summer's news
+  const n = { derbies:0, games:0, records:0, signed:0 }, not = new Set();
+  for (let s = 1; s <= (QUICK ? 10 : 40); s++) {
+    const j = fresh(9100 + s); for (let y = 0; y < 2; y++) {
+      while (j.stage === 'tests') {
+        const f = C.ahead(j), d = f.teams[f.opp].id === C.rival(j), c = H.sim(), g = C.ahead(j), L = C.news(j).list; n.games++;
+        if (L.some(x => /next/.test(x.text) && (!g || x.round !== g.round + 1))) not.add('a derby played, and still said to be next');
+        if (d) { n.derbies++; const r = j.mine[f.round], a = f.home === 0 ? r.hs : r.as, b = f.home === 0 ? r.as : r.hs, x = L.find(q => q.of === 'yours' && q.round === f.round + 1); if (!x || !x.text.includes(`${Math.max(a, b)}–${Math.min(a, b)}`) || !(a > b ? /^You beat/ : a < b ? /beat you/ : /^You drew/).test(x.text)) not.add(`the derby ended ${a}–${b}, and the news has "${x && x.text}"`); if (C.newsTop(j) === null ? false : C.newsTop(j).of === 'yours') not.add('its own result under a result'); } void c;
+      }
+      over(j); if (j.stage !== 'close') break; j.funds = 60*C.unit(j); j.staff.sc = 5; const at = lvl(j), rec = q => ((j.others.rec || [])[q]) || Math.round(V.rec*C.unit(j, q)), first = rec(at);
+      for (let p = 1; p < 8; p++) for (const x of C.search(j, { pos:p }).slice(0, 1)) C.shortAdd(x.id);
+      if (s % 2) { const big = [1, 2, 3, 4, 5, 6, 7].flatMap(p => C.search(j, { pos:p })).filter(x => !x.why).sort((a, b) => b.fee - a.fee)[0]; if (big) { C.sign(big.id); n.signed += big.fee > first; if (rec(at) !== Math.max(first, big.fee)) not.add(`${big.fee} paid with the record ${first}, and it is ${rec(at)}`); } }
+      const was = [0, 1, 2, 3, 4, 5, 6].map(q => (j.chain[q] ? rec(q) : 0)); C.newSeason(); const top = {}; for (const v of j.others.mv || []) { const q = j.chain.findIndex(c => c.ids.includes(v[2])); if (v[3] > Math.max(was[q], (top[q] || 0))) top[q] = v[3]; }
+      const now = C.news(j).list.filter(x => x.at === 2), fees = now.filter(x => /a league record$/.test(x.text)), v = Object.values(top); n.records += v.length; if (fees.length !== Math.min(3, v.length)) not.add(`${v.length} records, ${fees.length} said: ${canon(top)} over ${was}, ${now.map(x => x.text)}, ${canon(j.others.mv.filter(x => x[4] & 2))}`); if (fees.length && now.filter(x => x.kind === 'list' && !/a league record$/.test(x.text)).length > 1) not.add('more than one off the shortlist beside a record');
+      if (canon(C.news(reload()).list) !== canon(C.news(j).list)) not.add('another after a reload'); C.job = j;
+    }
+  }
+  ok(!not.size && n.derbies > 25 && n.records > 5 && n.signed > 1, `${n.derbies} derbies played in ${n.games} games: each result in the news, and none said to be next once it is over; ${n.records} record fees after a summer's shortlist, every one said, yours counted (${n.signed} you set)${[...not].slice(0, 5).map(x => '; ' + x).join('')}`);
+  { const bad = [], n = { same:0, new:0 }; for (let s = 1; s <= 8; s++) { const j = fresh(9200 + s); for (let y = 0; y < 3; y++) { while (j.stage === 'tests') H.sim(); const was = C.rival(j); over(j); if (j.stage !== 'close') break; const id = C.rival(j), say = () => C.news(j).list.filter(x => /^Your (new )?rival: /.test(x.text)), a = say(), f = C.yourGames(j).find(x => x.p.includes(id)), L = j.others.last; if (a.length !== 1 || a[0].club !== id || !a[0].text.endsWith(`, Round ${f.r + 1}`) || /new/.test(a[0].text) !== (id !== was)) bad.push(`${was} then ${id}: ${a.map(x => x.text)}`); n[id === was ? 'same' : 'new']++;
+    for (const x of C.news(j).list.filter(q => q.at === 0)) { const ids = x.line.includes('champions') ? [L.top] : x.line.includes('up') ? L.up : L.down; if ((x.kind === 'rival') !== ids.includes(was)) bad.push(`"${x.text}" is ${x.kind}, the rival ${was}`); }
+    C.newSeason(); const b = say(); if (b.length !== 1 || b[0].text !== a[0].text) bad.push('another as the season starts'); if (!C.yourGames(j)[0].p.includes(id) && C.ahead(j).round + 1 > f.r + 1) bad.push('its round'); } }
+    ok(!bad.length && n.same > 5 && n.new > 1, `who your rival is and when you meet, said once as each season comes (${n.same} the same, ${n.new} new), and the last one going up or down is a rival's news${bad.slice(0, 4).map(x => '; ' + x).join('')}`); }
   ok(!bad.size && ['derby', 'transfer', 'result', 'bid', 'rival', 'table'].every(k => kinds[k]), `${total} pieces of news over ${per.length} seasons (${(total/per.length).toFixed(0)} each, something new after ${Math.round(100*avg(per))}% of games), ${canon(kinds)}: three at most at a time, ${N.keep} kept, every line whole${[...bad].slice(0, 5).map(x => '; ' + x).join('')}`);
 });
 
 // 11. Minis and Kids
 part(11, () => {
-  const play = (how, on) => { const S = [V.summer, V.mid]; if (!on) { V.summer = [0, 0]; V.mid = [0, 0]; } if (how === 'mini') setAge('mini'); else { settings.kids = true; settings.diff = 0; } const j = fresh(1100), out = [], bad = []; for (let y = 0; y < 3; y++) { while (j.stage === 'tests') { const c = H.sim(); out.push([c.us, c.them]); if (C.search(j).length || C.shortAdd('TRIa00') || C.bids(j).length || C.shortlist(j).length || C.derbyMood(j)) bad.push('scouting'); if (C.news(j).list.some(x => ['transfer', 'bid', 'list'].includes(x.kind))) bad.push('transfer news'); if ((C.bigGame(j)?.whys || []).includes('down')) bad.push('going down'); } j.board.strikes = 0; C.advance(); if (j.offered) C.callNotYet(); C.newSeason(); }
+  const play = (how, on) => { const S = [V.summer, V.mid]; if (!on) { V.summer = [0, 0]; V.mid = [0, 0]; } if (how === 'mini') setAge('mini'); else { settings.kids = true; settings.diff = 0; } const j = fresh(1100), out = [], bad = []; for (let y = 0; y < 3; y++) { while (j.stage === 'tests') { const c = H.sim(); out.push([c.us, c.them]); if (C.search(j).length || C.shortAdd('TRIa00') || C.bids(j).length || C.shortlist(j).length || C.derbyMood(j)) bad.push('scouting'); if (C.news(j).list.some(x => ['transfer', 'bid', 'list'].includes(x.kind))) bad.push('transfer news'); if ((C.bigGame(j)?.whys || []).includes('down')) bad.push('going down'); } j.board.strikes = 0; C.advance(); if (j.offered) C.callNotYet(); if (C.news(j).list.some(x => /go down/.test(x.text))) bad.push('who goes down in the news'); C.newSeason(); }
     if (Object.keys(j.others || {}).some(k => !['rv', 'vs', 'last', 'seen'].includes(k))) bad.push('kept ' + Object.keys(j.others)); const r = canon([out, j.drift, j.chain, j.pool]); setAge('adult'); settings.kids = false; settings.diff = 1; [V.summer, V.mid] = S; return { r, bad, news:C.news(j).list.length }; };
   for (const how of ['mini', 'kids']) { const a = play(how, true), b = play(how, false); ok(a.r === b.r && !a.bad.length && a.news > 0, `${how === 'mini' ? 'Minis' : 'Kids'}: every result, club and player as without it, news of the league alone${a.bad.length ? ': ' + [...new Set(a.bad)].join(', ') : ''}`); }
   const j = fresh(1101); settings.kids = true; settings.diff = 0; for (let g = 0; g < 14; g++) H.sim(); ok(!(j.others || {}).mv, 'Kids switched on in the season: no moves'); settings.kids = false; settings.diff = 1;

@@ -5,7 +5,7 @@
      the word beside the next game says already, unless it says how the last ones went. With none it is not there, and the tiles have its room.
    - Tapped, the News card: the season's last thirty, the latest first, in a list that scrolls inside the card. It is the Key's own card (hcKeyCard, src/ui-coach.js), so Close, Escape, a
      controller's B and the focus are as they are there. Opened, all of it is read.
-   - Derby (.derby), the word on red, beside the round: the next game on the Club page and the team page, and a result, on its own page and in Skip Ahead.
+   - Derby, or Rival where the club is not near (.derby), the word on red, beside the round: the next game on the Club page and the team page, and a result, on its own page and in Skip Ahead.
    - The big game's card (#m-big): Skip Ahead's Game by Game has stopped before one (hxOver, src/ui-coach-run.js). Over the Club page, which is what is left once it has gone: which game, who,
      how the two stand and what it settles, with Pick Team, to play, watch or leave to Instant as any game is, and Let It Run, which plays it and goes on. It comes up by itself, so every
      press on it is held as on whatever does (tapSelf, src/career-life.js). Escape, a controller's B and Android's Back put it away and nothing more. One card at a time: an interview comes
@@ -16,7 +16,7 @@ const NEWS_HOT = ['derby', 'rival'];                   // the kinds in red: what
 const clubNewsWhen = x => (x.round ? T_('Round {0}', x.round) : T_('Summer##when a piece of news came'));
 /* The line on the Club page. Its words are sized with the page's (hzFitAll). */
 function clubNewsLine(job) {
-  const N = clubNews(job), f = clubAhead(job), b = $('cb-news'), x = N.list.find(y => y.kind !== 'derby' || (y.line !== CLUB_SAID.next && !!f && y.round === f.round + 1)), n = N.fresh ? T_('{0} New##pieces of news not read yet', N.fresh) : '';
+  const N = clubNews(job), b = $('cb-news'), x = N.list.find(y => ![CLUB_SAID.next, CLUB_SAID.nextOf].includes(y.line)), n = N.fresh ? T_('{0} New##pieces of news not read yet', N.fresh) : '';
   b.hidden = !x; if (!x) return;
   $('cb-say').textContent = x.text; $('cb-new').textContent = n;
   b.setAttribute('aria-label', [T_('News'), x.text, n].filter(Boolean).join('. '));
@@ -33,8 +33,8 @@ clubTap('cb-news', () => cbAt, clubNewsOpen);
 /* Is a game of the club's one: a fixture (f), or a result in the book (its card, hcLast's shape, c). */
 const clubDerbyNext = (job, f) => !!(job && f && f.kind === 'club' && clubIsDerby(job, f));
 const clubDerbyWas = c => !!(c && c.kind === 'club' && clubJob && c.sides && c.sides[1] && c.sides[1].id === clubRival(clubJob));
-/* The word shown or not. */
-const clubDerbyMark = (id, on) => { $(id).hidden = !on; };
+/* The word shown or not: Derby, or Rival where they are near nobody's idea of one (clubRivalWord, src/club-news.js). */
+const clubDerbyMark = (id, on) => { $(id).hidden = !on; if (on) $(id).textContent = clubRivalWord(clubJob); };
 
 /* ---------- the big game's card ---------- */
 let bgAt = -Infinity, bgRun = null;                                      // what Skip Ahead has played since it was pressed, while the card is up: Let It Run carries it on
@@ -57,7 +57,7 @@ function clubBigOpen(all) {
 /* Put away: by a choice on it, by Escape and the like, or by any page coming up in its place (showScreen, src/ui-match.js). What had been played, or null. */
 function clubBigShut() {
   if (!bgRun) return null;
-  const all = bgRun; bgRun = null; $('m-big').hidden = true; $('s-club').inert = false; setFocus(null);
+  const all = bgRun; bgRun = null; if (clubJob && clubBigCalls(clubJob)) { clubBigTold(clubJob); save(); } $('m-big').hidden = true; $('s-club').inert = false; setFocus(null);
   return all;
 }
 /* The keyboard's Enter, pressed twice on the result's Continue: a browser's own click with no finger in it, which the screens' hold lets by (as an interview's, ivEarly). */

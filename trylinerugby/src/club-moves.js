@@ -30,6 +30,12 @@ const CLUBV = {
 const clubMovesOn = job => clubScoutOn(job) && clubBooks(job);
 
 /* ---------- between the clubs ---------- */
+/* The record fee in a league (its place in the chain), and a fee put against it: true where it is the record now. One rule for the clubs' and for yours. */
+const clubFeeRecord = (job, j) => (((job.others || {}).rec || [])[j]) || Math.round(CLUBV.rec*clubUnit(job, j));
+function clubFeeIn(job, j, fee) {
+  if (!(fee > clubFeeRecord(job, j))) return false;
+  const O = clubOthers(job); O.rec = job.chain.map((c, q) => (q === j ? fee : (O.rec || [])[q] || 0)); return true;
+}
 /* n moves, the first few big, those wanted off your shortlist (take) before any: who goes where, the news of it, and each club's change in strength, in pips.
    rated: a list to put each and the rating he had in. */
 function clubMovesMake(job, n, salt, take = [], rated = null) {
@@ -40,7 +46,7 @@ function clubMovesMake(job, n, salt, take = [], rated = null) {
   const there = (key, slot) => { const [code, o] = clubAt(job, key, slot); return clubListing(job, code, key, slot, o); };
   const go = (x, to, slot, flag) => {                  // x to a place at a club
     const was = there(to, slot), gap = Math.max(0, clubManVal(x.m) - clubManVal(was.m)), j = clubLvlOf(job, to), from = x.key, share = clubShareOf(x.m.pos, gap);
-    const home = clubManOf(job, x.id).home, rec = (O.rec || [])[j] || Math.round(CLUBV.rec*clubUnit(job, j)); if (x.fee > rec) { flag |= 2; O.rec = job.chain.map((c, q) => (q === j ? x.fee : (O.rec || [])[q] || 0)); }
+    const home = clubManOf(job, x.id).home; if (clubFeeIn(job, j, x.fee)) flag |= 2;
     clubPut(job, from, x.slot, null);
     clubPut(job, to, slot, x.id, clubOffFor(job, x.id, to, slot, x.ovr)); if (rated) rated.push([x.id, x.ovr]);
     O.mv = [...(O.mv || []), [g, x.id, to, x.fee, flag, ...(home === from ? [] : [from])]].slice(-CLUBV.keep); off.add(x.id); names.add(named(x));
