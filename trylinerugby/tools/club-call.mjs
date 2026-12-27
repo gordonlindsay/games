@@ -821,7 +821,7 @@ await (async () => {
     const fits = () => page.evaluate(() => { const s = [...document.querySelectorAll('.screen')].find(x => !x.hidden); return s.scrollWidth <= s.clientWidth + 1 && [...s.querySelectorAll('button')].filter(b => b.offsetParent && !b.closest('[hidden]')).every(b => { const r = b.getBoundingClientRect(); return r.left >= -1 && r.right <= innerWidth + 1 && b.scrollWidth <= b.clientWidth + 1; }); });
     const wide = []; const look = async name => { if (!await fits()) wide.push(name); };
     await load();
-    await page.evaluate(() => { const T = window.__tryline, C = T.club, H = T.coach, j = C.start({ union:'ENG', county:'SUR', seed:9, id:C.offersAt(C.floorFor({ union:'ENG', county:'SUR' }), 9)[0] }); C.mode = true;
+    await page.evaluate(() => { const T = window.__tryline, C = T.club, H = T.coach, j = C.start({ union:'ENG', county:'SUR', seed:12, id:C.offersAt(C.floorFor({ union:'ENG', county:'SUR' }), 12)[0] }); C.mode = true;   // a club with a game in each of its first Test weeks: seed 9's has the second one off since other clubs sign each other's players (1.30), so there is no club game to tell
       for (let s = 1; s <= 2; s++) { while (j.stage === 'tests') H.sim(); C.advance(); if (s === 1) C.newSeason(); } offer(j); C.paperGo(); });
     ok(await on() === 's-club-call', at + 'the Call, full screen'); await look('call');
     ok(await tap('#cc-take') === 's-coach-close' && await tap('#hy-go') === 's-club' && await page.locator('#cb-jnat').count() === 1, at + 'Take Both Jobs, Start Season: the club\'s page, the nation one of its tiles'); await look('hub');

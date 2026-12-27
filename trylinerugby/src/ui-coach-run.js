@@ -68,12 +68,15 @@ function hxStep() {
    foot), it gives way, as it does on every shorter one (styles.css). */
 function hxFit() {
   const v = hxRun.v, s = $('s-coach-run'), m = $('hx-matter');
+  if ($('hx-world')) $('hx-world').hidden = false;
   s.classList.remove('hx-tight'); careerFit(s);
   for (const n of s.querySelectorAll('.hx-news [data-fit="wrap"]')) if (fitOver(n)) n.style.whiteSpace = 'normal';   // on two lines by its words' own width: a box is measured in whole pixels, and half a pixel too many cut the last letter (GitHub's browser, 26 Dec 2026)
   for (const t of s.querySelectorAll('.hx-told')) t.parentNode.classList.toggle('long', careerLines(t) > 1);   // what you told the press on two lines: the place, or the news, under it gives way (styles.css)
   hxSay($('hx-where'), v.where); hxSay(m, v.matter); if (m) m.classList.toggle('bad', v.bad.includes(m.textContent));
   hxWords();
-  if (s.scrollHeight > s.clientHeight + 1) s.classList.add('hx-tight');
+  const over = () => s.scrollHeight > s.clientHeight + 1, w = $('hx-world');
+  if (w && over()) w.hidden = true;                    // the league's news: only where there is room for it
+  if (over()) s.classList.add('hx-tight');
 }
 /* Something said the longest way that fits its place (ways: the longest first): a small phone has no room for the ground's size, or a long name and Home. */
 function hxSay(e, ways) {
@@ -104,8 +107,9 @@ function hxOver(out, X) {
   if (X.club) hcClubMode = true;                       // the job in use is the club's (hcJob), as Automatic began
   if (!out) { cbRun = null; hcHome(); return false; }
   const all = hxDone = X.club ? clubSkipAdd(cbRun, out) : out, at = out.stop ? out.stop.id : '';
-  cbRun = ['ask', 'squad', 'world'].includes(at) ? all : null;   // these two carry it on once answered
+  cbRun = ['ask', 'squad', 'world'].includes(at) ? all : null;   // these two carry it on once answered, and so does the big game's Let It Run (bgRun, src/ui-club-news.js)
   if (at === 'ask') { if (!clubAskOpen()) hcHome(); }
+  else if (at === 'big') clubBigOpen(all);
   else if (cbRun) manageTeam();                        // Squad Day itself
   else if (!at || at === 'locked') hxHome(all);        // the season's end, a window's, the Full Game's card: whatever the hub shows first
   else { hkSkipped = all; hkSkipAt = performance.now(); hcSkippedShow(); }
@@ -156,7 +160,7 @@ function hxView(X, c) {
   X.at[key] = T.place; if (club) X.mid = mid;
   return { res:c.res > 0 ? 'w' : c.res < 0 ? 'l' : 'd', word, eyebrow:club ? clubLeague(hc) + ' · ' + T_('Season {0}', hc.year) : hcEyebrow(hc), title:c.label,
     where:!day ? [at] : [[at, T_('Crowd {0} of {1}##who came, and what the ground holds', langNum(day.crowd), langNum(day.holds)), turned, tickets].filter(Boolean).join(' · '), ...(turned ? [crowd + ' · ' + turned] : []), crowd + ' · ' + tickets, crowd, at],   // turned: who a full ground had no room for, as the result's own card says (clubDaySay)
-    sides:[side(me, c.us, lost), side(opp, c.them, won)], told, fell:!!told && !c.said.good, matter, bad, news, past:T.past, T, moved, next, more:!!told || !!matter.length || !!T.ko,
+    sides:[side(me, c.us, lost), side(opp, c.them, won)], told, fell:!!told && !c.said.good, matter, bad, news, world:club ? clubNewsTop(hc) : null, derby:clubDerbyWas(c), past:T.past, T, moved, next, more:!!told || !!matter.length || !!T.ko,
     say:[c.label, word, `${sideName(me)} ${c.us}, ${sideName(opp)} ${c.them}`, T.head || (T.place ? ordinal(T.place) + (upDown ? ', ' + upDown : '') : ''), told.replace(/\.$/, ''), matter[0]].filter(Boolean).join('. ') + '.' };
 }
 /* The rows of a table to show: HX.rows of them round yours, two over it where there are. */
@@ -219,7 +223,7 @@ function hxNext(X, opens) {
 /* ---------- drawn ---------- */
 function hxDraw() {
   const X = hxRun, v = X.v;
-  $('hx-eyebrow').textContent = v.eyebrow; $('hx-title').textContent = v.title;
+  $('hx-eyebrow').textContent = v.eyebrow; $('hx-title').textContent = v.title; clubDerbyMark('hx-derby', v.derby);
   $('hx-main').innerHTML = hxMiddle(v, X.slots && X.slots.key === v.T.key ? X.slots.at : null);
   X.slots = { key:v.T.key, at:new Map(v.T.rows.map((r, k) => [r.id, k])) };
   hxLine();
@@ -238,7 +242,7 @@ function hxMiddle(v, was) {
   const W = { w:[T_('W##won'), T_('Won')], d:[T_('D##drawn'), T_('Drawn')], l:[T_('L##lost'), T_('Lost')] }, T = v.T, tile = r => `<i class="hx-k ${r}" role="img" aria-label="${W[r][1]}">${W[r][0]}</i>`;
   const name = t => esc(listName(t)), chip = t => `<span class="hx-chip" style="--k:${HEX.test(t.kit) ? t.kit : '#888888'}"></span>`, score = (a, b) => `<b class="sc">${a} – ${b}</b>`;
   const card = `<div class="hx-card ${v.res}"><p class="hx-won"><b>${v.word}</b><span id="hx-where" data-fit>${esc(v.where[0])}</span></p>${v.sides.map(s => `<div class="hx-side${s.lo ? ' lo' : ''}">${jersey(s.side)}<span class="nm" data-fit="whole">${name(s.side)}</span><b>${s.pts}</b></div>`).join('')}
-    <div class="hx-news">${v.told ? `<p class="hx-matter hx-told${v.fell ? ' bad' : ''}" data-fit="wrap">${esc(v.told)}</p>` : ''}${v.matter.length ? `<p class="hx-matter${v.bad.includes(v.matter[0]) ? ' bad' : ''}" id="hx-matter" data-fit>${esc(v.matter[0])}</p>` : ''}${v.news && !(v.told && v.matter.length) ? `<p data-fit="wrap">${esc(v.news)}</p>` : ''}</div></div>`;
+    <div class="hx-news">${v.told ? `<p class="hx-matter hx-told${v.fell ? ' bad' : ''}" data-fit="wrap">${esc(v.told)}</p>` : ''}${v.matter.length ? `<p class="hx-matter${v.bad.includes(v.matter[0]) ? ' bad' : ''}" id="hx-matter" data-fit>${esc(v.matter[0])}</p>` : ''}${v.news && !(v.told && v.matter.length) ? `<p data-fit="wrap">${esc(v.news)}</p>` : ''}${v.world ? `<p class="hx-world" id="hx-world" data-fit="wrap"><i class="nw-k${NEWS_HOT.includes(v.world.kind) ? ' hot' : ''}">${T_(CLUB_NEWS_KIND[v.world.kind])}</i> ${esc(v.world.text)}</p>` : ''}</div></div>`;
   const past = v.past.slice(0, HX.past).map(r => `<li>${tile(r.res)}<span class="lb">${esc(r.lbl)}</span><span class="nm" data-fit="whole">${name(r.side)}</span>${score(r.us, r.them)}</li>`).join('');
   const row = (r, k) => { const from = was ? was.get(r.id) : k; return `<li class="${r.me ? 'me' : ''}${from == null ? ' new' : ''}" style="--d:${from == null ? 0 : from - k}"><b class="rk">${r.n}</b>${chip(r.side)}<span class="nm"><span data-fit="whole">${name(r.side)}</span>${r.me ? hkDelta(v.moved) : ''}</span><b class="pts">${r.pts}</b></li>`; };
   const tie = r => `<li class="${r.now ? 'me' : ''}">${r.two ? `<span class="nm h" data-fit="whole">${name(r.two[0])}</span>${score(r.us, r.them)}<span class="nm" data-fit="whole">${name(r.two[1])}</span>` : `${r.res ? tile(r.res) : '<i class="hx-k"></i>'}<span class="lb">${esc(r.lbl)}</span><span class="nm" data-fit="whole">${name(r.side)}</span>${r.res ? score(r.us, r.them) : '<b class="sc">–</b>'}`}</li>`;

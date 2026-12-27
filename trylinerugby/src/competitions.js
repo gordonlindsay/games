@@ -23,6 +23,20 @@ for (const c of LOCAL_DATA.counties) {
   for (const t of c.clubs) CLUB_COUNTY[t.id] = c.code;
   if (c.cups && !COUNTY_CUPS[c.code]) COUNTY_CUPS[c.code] = c.cups;
 }
+/* Which clubs are near enough to be a derby (clubNear, src/club-news.js): a part of a country, its counties (three capitals and a +) and the clubs that have none here, by town.
+   Two of one part are neighbours; so are two of the north of England, and two of the south west. A club that is in no line is near nobody, and its rival is a rival and not a derby. */
+const CLUB_PARTS = {
+  'north:east':'YKS+ NBL+ DHM+ NCL DON', 'north:west':'LAN+ CHS+ CUM+ SAL CAL', midlands:'LCS+ NMD+ WAR+ STS+ EMD+ NLD+ LEI NTH COV NOT WOR', east:'ECO+ BED CAM AMP', thames:'BRK+ OXF+ BKM+ CHN', solent:'HAM+',
+  london:'SUR+ MDX+ KEN+ ESS+ HRT+ SSX+ LNO LWE EAL RIC', 'west:severn':'GLS+ SOM+ DWT+ BRS BTH GLO HPY', 'west:far':'DEV+ CON+ EXE',
+  basque:'BAY BIA PAU DAX MDM ANG MLN SJL TYR', gironde:'BOR LRO LGN SLS PER SAX', garonne:'TLS CAS MTB CLM ALB GRL AUC FLE LMZ VDA AGE MMD', massif:'CLE AUR BRV', languedoc:'PGN MPL BEZ CCS NAR NIM', provence:'TLN AIX NIC LSY',
+  rhone:'LYO GRE OYO VRO BBR BGJ CHB RUM VIE VIL TRI AUB MCN', paris:'PAR NAN MAS SRS DSD', brittany:'VAN REN NTS',
+  madrid:'ACB HZA MCA ALH MAJ SDR VKS', castile:'ESL VLD BGS ARN', euskadi:'BLB GTX VIT ZRZ PMP ORZ', cantabria:'OVI STD', catalonia:'HGU SBO LHO MJC PBN SIT', levante:'LVJ VLC', mallorca:'CVI PLM', andalusia:'SVL SPB JAE MAG',
+  veneto:'MOG PDV ROV VIC ALT VER BDP CSS FLT PAE VAL VLL', lombardy:'AMU CSL LEC SEG PBG', emilia:'PCZ REM VIA MOD PZA', piedmont:'BLL GRU SET', lazio:'PGA FLA ACQ ROM TPG CVV', abruzzo:'AVZ LAQ PGC', tuscany:'LIV FIR PRS',
+  kanto:'SAI TOK FNB YOK KOT TKT HNO AKS SYM TDA HCJ IBK KSW OMR', kansai:'KOB HGO OSK SKA KYO NKG OSC OSP SUM', tokai:'AIC KRY NSN FJO', kyushu:'FKO CKG HKT KGA KGS KKY MNK NGS STM YWT',
+  baires:'BNV BOL DTO PLR SIS TTG VCT VDM BVI MRN BLG', plata:'GNT TOL', rosario:'RSR FIS RCE ROE', parana:'PNA SVJ', cordoba:'AAL BJA JSP LDE VWA', cuyo:'EBE LDC',
+  cape:'CPT BRF FBY DBV FHK HLD HSP KRV PMR SKW TYG UML VLG STB RON BVL CTT', gauteng:'JHB PRE APK HTF BRA', free:'BLM KIM BTC SHP KVS', eastcape:'ALI BUF GQE', natal:'DUR DNO PMB',
+};
+const CLUB_PART = Object.fromEntries(Object.entries(CLUB_PARTS).flatMap(([part, ids]) => ids.split(' ').map(id => [id, part])));   // by a club's code, or a county's and a +
 const COUNTY_CUP_NAMES = Object.values(COUNTY_CUPS).flat().map(c => c.name);   // every name a saved cup may carry
 /* The grassroots sides: every Local list's (Surrey and Counties; with LOCAL, every county), each once, in list order. Built once, as the levels
    are: a cup's draw sorts them by level, and nearly five hundred clubs are too many to gather again inside a sort. */

@@ -148,10 +148,11 @@ const clubWageOf = (job, m) => Math.max(clubRound(CLUBM.fringe*CLUBM.unit), club
    the division's median club, over CLUBM.ref. The median is read from every other club's bill as hcPoolNew shapes a squad at its row
    (three at each shirt, the second and third HC.gap under the first in skill points, unjittered; cheap), and the squad then made for that
    club (for two, when the count is even) has the jitter and the calibration a real squad has: one or two pools a division a season. Cached
-   by the season, the division's clubs and their drift. */
+   by the season, the division's clubs and their drift. A season has the W its summer had (clubUnitKeep, src/club-moves.js), whoever signs whom as it starts. */
 const clubUnits = new Map();
 function clubUnit(job, i = clubLevel(job)) {
-  const chain = job.chain, c = chain[Math.min(i, chain.length - 1)], ids = c.ids.filter(id => id !== job.id);
+  const chain = job.chain, kept = clubUnitKept(job, Math.min(i, chain.length - 1)); if (kept) return kept;
+  const c = chain[Math.min(i, chain.length - 1)], ids = c.ids.filter(id => id !== job.id);
   const key = (job.seed >>> 0) + '/' + job.year + '/' + c.k + '/' + ids.map(id => id + ((job.drift || {})[id] || 0)).join('');   // the clubs and their drift, so a summer's moves (Club 5) read the same before and after a reload
   if (!clubUnits.has(key)) {
     if (clubUnits.size > 400) clubUnits.clear();
@@ -225,7 +226,7 @@ function clubMoneyGame(job, f) {
   clubSponsorsFill(job);                               // a place still free as the season starts (src/club-sponsors.js)
   if (h >= 0) {
     const size = job.chain[i].ids.length, place = clubGames(job) ? clubPlaceNow(job, i) : 0;
-    const take = clubTixTake(job, clubCrowd(place, size)*clubIdeaGame(job));   // the crowd, never more than the ground holds (Club 6), at the ticket price
+    const derby = clubDerbyCrowd(job), take = clubTixTake(job, clubCrowd(place, size)*derby*clubIdeaGame(job));   // the crowd, never more than the ground holds (Club 6), at the ticket price
     clubBook(job, 'gate', clubShare(CLUBM.gate*W, h, homes.length)*take);
     clubSponsorPay(job, h, homes.length);
     if ((job.band || clubMoneyBase()) === 'full') clubBook(job, 'board', clubShare(job.back | 0, h, homes.length));   // the first season alone
@@ -466,7 +467,7 @@ function clubMoneyClean(job, c, raw) {
   for (const m of job.pool) {
     const r = by.get(m.id) || {}, cc = int(r.c, 0, 3), w = int(r.w, 0, CLUBM.most);
     if (cc == null || w == null || (cc === 0 && job.stage !== 'close')) { clubContract(job, m, null); continue; }
-    m.c = cc; m.w = w; m.jn = int(r.jn, 1, 9999) ?? job.year;
+    m.c = cc; m.w = w; m.jn = int(r.jn, 1, 9999) ?? job.year; if (r.sf != null && int(r.sf, 0, CLUBM.most) != null) m.sf = int(r.sf, 0, CLUBM.most);   // sf: what was paid for him (src/club-market.js)
     if (m.c === 0) { m.ask = int(r.ask, 0, CLUBM.most) ?? clubWageOf(job, m); m.rn = clamp(int(r.rn, 0, 3) ?? 0, 0, clubYearsMax(m)); }
   }
   const funds = typeof c.funds === 'number' ? int(c.funds, -CLUBM.most, CLUBM.most) : null, on = job.stage === 'tests' || job.stage === 'done';
