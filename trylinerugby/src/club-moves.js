@@ -55,7 +55,8 @@ function clubMovesMake(job, n, salt, take = [], rated = null) {
   let made = 0;
   for (const [id, to] of take) {
     const w = clubWhereIs(job, id); if (!w || clubGoneIs(job, id) || w.key === to) continue;
-    const x = clubListing(job, id, w.key, w.slot, w.off), s = (x.m.pos - 1)*2, slot = there(to, s).ovr <= there(to, s + 1).ovr ? s : s + 1; go(x, to, slot, 4); made++;
+    const x = clubListing(job, id, w.key, w.slot, w.off), s = (x.m.pos - 1)*2, room = [s, s + 1].filter(q => !off.has(there(to, q).id)).sort((q, r) => there(to, q).ovr - there(to, r).ovr); if (!room.length) continue;   // never in the place of another on your shortlist, who would be gone with nobody signing them
+    go(x, to, room[0], 4); made++;
   }
   for (let t = 0; t < n*30 && made < n; t++) {
     const big = made < Math.min(CLUBV.big, n - 1) && t < n*12, B = pick(clubs); if (big && rate.get(B.id) < [...rate.values()].reduce((a, v) => a + v, 0)/rate.size) continue;

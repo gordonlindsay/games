@@ -28295,7 +28295,8 @@ function clubMovesMake(job, n, salt, take = [], rated = null) {
   let made = 0;
   for (const [id, to] of take) {
     const w = clubWhereIs(job, id); if (!w || clubGoneIs(job, id) || w.key === to) continue;
-    const x = clubListing(job, id, w.key, w.slot, w.off), s = (x.m.pos - 1)*2, slot = there(to, s).ovr <= there(to, s + 1).ovr ? s : s + 1; go(x, to, slot, 4); made++;
+    const x = clubListing(job, id, w.key, w.slot, w.off), s = (x.m.pos - 1)*2, room = [s, s + 1].filter(q => !off.has(there(to, q).id)).sort((q, r) => there(to, q).ovr - there(to, r).ovr); if (!room.length) continue;   // never in the place of another on your shortlist, who would be gone with nobody signing them
+    go(x, to, room[0], 4); made++;
   }
   for (let t = 0; t < n*30 && made < n; t++) {
     const big = made < Math.min(CLUBV.big, n - 1) && t < n*12, B = pick(clubs); if (big && rate.get(B.id) < [...rate.values()].reduce((a, v) => a + v, 0)/rate.size) continue;
@@ -28601,8 +28602,8 @@ function clubNews(job) {
   if (O.last) { const L = O.last, two = (ids, a, b, p) => { ids = ids.filter(id => id !== job.id); if (ids.length) say(0, p, ids.includes(L.rv) ? 'rival' : 'table', ids.length > 1 ? CLUB_SAID[a] : CLUB_SAID[b], ids.map(side), ids[0], 0); }; two(L.up, 'ups', 'up', 30); if (!clubQuiet(job)) two(L.down, 'downs', 'down', 28); if (L.top !== job.id) say(0, 32, L.top === L.rv ? 'rival' : 'table', CLUB_SAID.champ, [side(L.top)], L.top, 0); }
   { const g = games.find(x => x.p.includes(rival)); if (g) { const other = O.last && O.last.rv && O.last.rv !== rival; say(1, other ? 98 : 91, 'rival', other ? CLUB_SAID.rivalNew : CLUB_SAID.rival, [side(rival), g.r + 1], rival, 0); } }   // as a season comes: who your rival is, and when you meet
   if (money) {
-    const best = new Map(), at = v => v[0] + '/' + clubLvlOf(job, v[2]); for (const v of O.mv || []) if (v[4] & 2) best.set(at(v), Math.max(best.get(at(v)) || 0, v[3]));   // two records at once in a league: the second is the record
-    for (const v of O.mv || []) { const rv = v[2] === rival || (v[5] || clubManOf(job, v[1]).home) === rival, rec = v[4] & 2 && v[3] === best.get(at(v)); say(2 + v[0], (rec ? 96 + (clubLvlOf(job, v[2]) === clubLevel(job) ? 1 : 0) : v[4] & 4 ? 95 : (v[4] & 3 ? 70 : 34) + (rv ? 6 : 0)) + v[3]/1e9, v[4] & 4 ? 'list' : rv ? 'rival' : 'transfer', v[3] ? (rec ? CLUB_SAID.record : CLUB_SAID.sign) : CLUB_SAID.nofee, [side(v[2]), name(v[1]), from(v), ...(v[3] ? [{ ovals:v[3] }] : [])], v[2], rnd1(v[0]), rec || (v[4] & 3 && !(v[4] & 4)) ? { big:true } : null); }
+    const best = new Map(), league = v => v[0] + '/' + clubLvlOf(job, v[2]); for (const v of O.mv || []) if (v[4] & 2) best.set(league(v), Math.max(best.get(league(v)) || 0, v[3]));   // two records at once in a league: the second is the record
+    for (const v of O.mv || []) { const rv = v[2] === rival || (v[5] || clubManOf(job, v[1]).home) === rival, rec = v[4] & 2 && v[3] === best.get(league(v)); say(2 + v[0], (rec ? 96 + (clubLvlOf(job, v[2]) === clubLevel(job) ? 1 : 0) : v[4] & 4 ? 95 : (v[4] & 3 ? 70 : 34) + (rv ? 6 : 0)) + v[3]/1e9, v[4] & 4 ? 'list' : rv ? 'rival' : 'transfer', v[3] ? (rec ? CLUB_SAID.record : CLUB_SAID.sign) : CLUB_SAID.nofee, [side(v[2]), name(v[1]), from(v), ...(v[3] ? [{ ovals:v[3] }] : [])], v[2], rnd1(v[0]), rec || (v[4] & 3 && !(v[4] & 4)) ? { big:true } : null); }
     const open = clubWindow(job), g = open === 'mid' ? clubMidAt(job)[0] : 0, t0 = open === 'mid' ? 2 + g : 1;
     for (const w of O.want || []) say(open === 'summer' ? 1 : 2 + w[2], 97, 'list', CLUB_SAID.want, [side(w[1]), name(w[0])], w[1], open === 'summer' ? 0 : rnd1(w[2]));
     if (open) for (const b of clubBids(job)) say(b.back ? at : t0, 92 + b.amount/1e9, 'bid', CLUB_SAID.bid, [side(b.club), { ovals:b.amount }, hcName(b.m)], b.club, b.back ? rnd1(clubGames(job)) : rnd1(g));
