@@ -103,9 +103,28 @@ const PADS = new Map();                                    // by gp.index: { b:[
 let padsOn = false;
 const BMAP = { big:0, small:1, start:9, dpad:{ 12:'PadUp', 13:'PadDown', 14:'PadLeft', 15:'PadRight' } };
 const isShoulder = i => i >= 4 && i <= 7;
+/* A PlayStation controller some browsers hand over as it comes, with no mapping (the owner, 27 Dec 2026, on a Mac: "it thinks square is X"): its own order is
+   Square, X, Circle, Triangle, then the four shoulders, Share, Options, the two stick clicks, PS and the touchpad, and its d-pad is one dial (axis 9: -1 is up, round
+   clockwise in sevenths of two, past 1 let go) or four buttons after the touchpad. Read here into the places every other controller uses. */
+const PAD_SONY = [1, 2, 0, 3, 4, 5, 6, 7, 8, 9, 10, 11];    // by the usual place, where it is in a PlayStation controller's own order
+// Not by name alone: a copy of one comes under any name, and most plain USB pads keep the same order (their left button first). A dozen buttons and no mapping, then, but for the makes with an order of their own
+const padSony = gp => gp.mapping !== 'standard' && gp.buttons.length >= 12 && !/xbox|x-box|045e|45e-|microsoft|057e|nintendo|switch|joy-?con|8bitdo|2dc8/i.test(gp.id || '');
+const PAD_UP = { pressed:false, value:0 }, PAD_ON = { pressed:true, value:1 };
+function padDial(gp, P) {                                   // the dial as [up, down, left, right]. It says 0 until it is first touched, which would be down and to the right: nothing until it has been seen let go, or straight up, which no resting dial says
+  const v = gp.axes.length > 9 ? gp.axes[9] : null; if (v == null) return null;
+  if (v > 1.05 || v <= -0.95) P.dial = true;
+  if (!P.dial || v > 1.05 || v < -1.05) return [0, 0, 0, 0];
+  const at = Math.round((v + 1)*3.5) % 8; return [at === 7 || at <= 1, at >= 3 && at <= 5, at >= 5 && at <= 7, at >= 1 && at <= 3];
+}
+function padButtons(gp, P) {                                // the buttons in the usual places
+  if (!P.sony) return gp.buttons;
+  const out = PAD_SONY.map(i => gp.buttons[i] || PAD_UP), dial = padDial(gp, P), last = gp.buttons.length >= 18 ? 14 : -1;
+  for (let k = 0; k < 4; k++) out.push((dial && dial[k]) || (last > 0 && padDown(gp.buttons[last + k], 12, false)) ? PAD_ON : PAD_UP);
+  return out;
+}
 function padOf(gp) {
   let P = PADS.get(gp.index);
-  if (!P) { P = { index:gp.index, b:[], stick:false, owner:null, used:false, std:gp.mapping === 'standard', act:null, navT:0, navDir:'' }; PADS.set(gp.index, P); }
+  if (!P) { P = { index:gp.index, b:[], stick:false, owner:null, used:false, std:gp.mapping === 'standard' || padSony(gp), sony:padSony(gp), dial:false, act:null, navT:0, navDir:'' }; PADS.set(gp.index, P); }
   return P;
 }
 const padSeat = P => (two.on ? P.owner : 0);
@@ -115,8 +134,8 @@ function padDown(b, i, was) {                              // triggers count as 
   return isShoulder(i) ? (was ? v >= 0.25 : v >= 0.35) : !!(b.pressed || v > 0.5);
 }
 function padRise(gp, P) {                                  // an unowned pad in two player: any press on 0-7 or 9 claims a seat, and nothing else reaches the game
-  let rise = false;
-  for (let i = 0; i < Math.min(gp.buttons.length, 10); i++) { const was = !!P.b[i], now = padDown(gp.buttons[i], i, was); P.b[i] = now; if (now && !was && i !== 8) rise = true; }
+  let rise = false; const B = padButtons(gp, P);
+  for (let i = 0; i < Math.min(B.length, 10); i++) { const was = !!P.b[i], now = padDown(B[i], i, was); P.b[i] = now; if (now && !was && i !== 8) rise = true; }
   return rise;
 }
 function pollPads() {
@@ -133,12 +152,12 @@ function pollPads() {
     if (two.on && P.owner == null) { if (padRise(gp, P)) twoClaim(P); continue; }
     if (demoOn()) { demoPad(gp, P); continue; }            // Watch How: Start skips, and nothing else reaches the slots
     const seat = padSeat(P), inp = inputs[seat], join = two.on && !$('s-join').hidden;
-    const n = P.std ? Math.min(gp.buttons.length, 16) : Math.min(gp.buttons.length, 2);   // a pad with no standard mapping: axes 0/1 and buttons 0/1 only, best effort
+    const B = padButtons(gp, P), n = P.std ? Math.min(B.length, 16) : Math.min(B.length, 2);   // a pad with no standard mapping: axes 0/1 and buttons 0/1 only, best effort
     for (let i = 0; i < n; i++) {
-      const was = !!P.b[i], now = padDown(gp.buttons[i], i, was);
+      const was = !!P.b[i], now = padDown(B[i], i, was);
       if (now === was) continue;
       P.b[i] = now;
-      if (now) { setDev('pad'); if (playing()) P.used = true; }
+      if (now) { setDev('pad'); if (playing()) P.used = true; if (typeof phShut === 'function') phShut(); }   // a page's first-time hint goes at any press, as at a tap or a key (the owner, 27 Dec 2026: "I was unable to select them with the controller")
       // on a menu or a card a rise navigates, and a release still reaches the slot: a button let go there can't stay held into play
       if (now && watching) {
         if (i === BMAP.big || i === BMAP.small || i === BMAP.start) daySkipReplay();
@@ -153,6 +172,7 @@ function pollPads() {
       else if (i === BMAP.small) { if (now && menu) { if (M && M.paused) resume(); else navBack(seat); } else btn(inp, 'b', bit, now); }
       else if (isShoulder(i)) { if (now && menu && typeof pickShoulder === 'function') pickShoulder(seat, i % 2 ? 1 : -1); if (!menu || !now) btn(inp, 'c', bit, now); }   // on the team screen a shoulder jumps a country: the left ones back, the right ones on
       else if (i === BMAP.start) { if (now) padStart(); }
+      else if (i === 8) { if (now && playing() && typeof setHints === 'function') setHints(seat, !hintsOn(seat)); }   // Share: the hints in play off, and on again; their tick is for a finger or a mouse
       else if (i === 2 || i === 3) { if (now && menu) { if (typeof hkPadInfo === 'function' && hkPadInfo()) { /* the match-day sheet: the player sheet */ } else if (typeof pickLift === 'function') pickLift(seat); } }   // X or Y on the team screen: the ring off a card onto its side's buttons, and back; on Head Coach's match-day sheet, the player sheet of the one under the ring (src/ui-coach.js)
       else if (BMAP.dpad[i]) {
         const code = BMAP.dpad[i], d = KEYDIR[code];
@@ -263,7 +283,7 @@ function navLayer() {                                      // the top layer: the
 }
 function navCands(layer) {
   const out = [];
-  for (const el of layer.querySelectorAll('.btn, .team, .seg button, .sw, .ck-tile, .step, summary, .app-action, .fl-r, .my-box[role="button"], .hq-row, .hq-find, .hq-tick, .hz-pl, .hz-lead, .hz-who, .hr-player, .hy-player, .wk-price, .cb-tile, .lg-rung, .hw-range, .tc-set button, [data-scroll], .pad-field')) {   // [data-scroll]: a list that scrolls in its own box (club mode's table and its page's lists), so a controller can land on it and scroll it; .pad-field: a name field (Create Team's, Create Your Own Club's), which A opens for typing   // Head Coach's men (src/ui-coach.js): Squad Day's rows and tick boxes, the match-day sheet's players, leaders and the tray's two names, the player of the match and the close season's names, so a man's sheet opens with a controller too; .fl-r: the team screen's Filter's rows; the home's My Team box, one button (src/ui-menus.js); .ck-tile: Your Look's portraits, locks and faces (src/ui-career.js)
+  for (const el of layer.querySelectorAll('.btn, .team, .seg button, .sw, .ck-tile, .step, summary, .app-action, .fl-r, .my-box[role="button"], .hq-row, .hq-find, .hq-tick, .hz-pl, .hz-lead, .hz-who, .hr-player, .hy-player, .wk-price, .cb-tile, .lg-rung, .hc-tick, .hw-range, .tc-set button, [data-scroll], .pad-field')) {   // [data-scroll]: a list that scrolls in its own box (club mode's table and its page's lists), so a controller can land on it and scroll it; .pad-field: a name field (Create Team's, Create Your Own Club's), which A opens for typing   // Head Coach's men (src/ui-coach.js): Squad Day's rows and tick boxes, the match-day sheet's players, leaders and the tray's two names, the player of the match and the close season's names, so a man's sheet opens with a controller too; .fl-r: the team screen's Filter's rows; the home's My Team box, one button (src/ui-menus.js); .ck-tile: Your Look's portraits, locks and faces (src/ui-career.js)
     if (el.disabled || el.hidden || el.getAttribute('aria-disabled') === 'true' || (el.closest && el.closest('[hidden], [inert]'))) continue;
     const r = el.getBoundingClientRect(); if (!r.width || !r.height) continue;
     if (el !== focusEl && el.hasAttribute && el.hasAttribute('data-scroll') && !navScrolls(el) && r.top >= 0 && r.bottom <= (typeof innerHeight === "number" ? innerHeight : Infinity)) continue;   // a short list all in view: nothing to scroll or bring into view, so never a stop, but where the ring is already: brought into view by it, the list was dropped and Down went back to the top (26 Dec 2026)

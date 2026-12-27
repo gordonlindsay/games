@@ -102,10 +102,10 @@ function demoKeyDown(e, r) {
   else if (r && e.preventDefault) e.preventDefault();      // Space can't press the focused Skip
 }
 function demoPad(gp, P) {                                  // the pad's edges are still tracked, so a button held through it can't fire afterwards. Only Start skips: a caption names every other button, and a child copying it must not lose the demo. A pad with no Start plays it through
-  const n = P.std ? Math.min(gp.buttons.length, 16) : Math.min(gp.buttons.length, 2);
+  const B = padButtons(gp, P), n = P.std ? Math.min(B.length, 16) : Math.min(B.length, 2);
   let skip = false;
   for (let i = 0; i < n; i++) {
-    const was = !!P.b[i], now = padDown(gp.buttons[i], i, was);
+    const was = !!P.b[i], now = padDown(B[i], i, was);
     if (now === was) continue;
     P.b[i] = now;
     if (now) { setDev('pad'); if (i === BMAP.start) skip = true; }

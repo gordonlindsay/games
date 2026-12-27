@@ -290,6 +290,7 @@ const homeTabOf = el => (el && ((typeof el.closest === 'function' && el.closest(
 /* The home: on the modes, or, for focus inside a step (a drill just played, How to Play, the Locker), on that step (and its tab) with
    the focus there. */
 function goHome(focus) {
+  const ring = navPressing || !!focusEl;                    // a controller brought us: its ring is on the button we came from, or its next press would start a Quick Match (27 Dec 2026)
   if (typeof nativePutBack === 'function') nativePutBack();   // the app: a save Preferences gave back late goes in first (native.js)
   if (typeof profileRun !== 'undefined' && profileRun) {   // a first launch's setup under way ends with nothing set (src/profile.js): the home is for a game that is set up, the app's late copy of a save included
     const R = profileRun; profileRun = null;
@@ -306,6 +307,7 @@ function goHome(focus) {
   homeFit();
   const b = homeLive(focus) && typeof focus.focus === 'function' ? focus : homeFirst();   // a click's Event passed in as goHome's handler is no button: the first one then, never the page's body
   if (b && typeof b.focus === 'function') b.focus();
+  if (ring && b && b === focus) setFocus(b);
   if (linkWait) linkLater();                                 // a team link that came while the home was not showing (linkBoot)
 }
 function homeFocus(b, ring) {                                // the focus on b, and a controller's ring with it where the ring was showing
