@@ -18,10 +18,10 @@
    - Accept, Decline (src/club-market.js), or Ask for More (clubBidAsk): once a bid, CLUBV.more of it more, or they walk away about one time in three. One turned down may
      come back once, better (CLUBV.back): a summer's at halfway, one at halfway after your next game while the window is open.
    The save: job.others.want [[who, the club after him, your games as it was said]], mv [[your games then (0 as the season started), who, to, the fee, 1 big 2 a league record
-   4 off your shortlist, from (where it is not the club he started at)]] this season's, rec [by league, lowest first], back [[your player, the club, the bid, your games then, -1 the summer]].
+   4 off your shortlist, from (where it is not the club he started at)]] this season's, rec [by league, lowest first], back [[your player, the club, the bid, your games then, -1 the summer]], w { league: its W } this season's.
    ========================================================= */
 const CLUBV = {
-  summer:[8, 12], mid:[3, 5], big:3, better:[1, 9], old:29, keep:24,   // moves a window; how many of them are big; how much better than who he replaces, in rating; the age from which one steps down a league; the most kept
+  summer:[8, 12], mid:[3, 5], big:3, better:[1, 9], old:30, keep:24,   // moves a window; how many of them are big; how much better than who he replaces, in rating; the age from which one steps down a league; the most kept
   want:0.3, share:1/3,                                 // how often a player on your shortlist is wanted; the most of the list at once
   rec:4.5,                                             // a league's record fee to start with, in its W
   best:5, bids:{ close:[0.3, 0.65, 0.9], mid:[0.3, 0.8], well:0.2, sold:[0.4, 1.5] },   // how many of your best a bid can be for, whatever the league; a bid more past each of these; how far doing well moves the draw; and how far sales last season (all of it from so many W of them) move it down
@@ -65,9 +65,14 @@ function clubMovesMake(job, n, salt, take = [], rated = null) {
   }
   return Object.fromEntries(Object.entries(dr).map(([id, v]) => [id, Math.round(v*1000)/1000]).filter(x => x[1]));
 }
+/* W for your league and the one each side of it, kept as the season starts and until it is over, so that no transfer, theirs or yours, moves the wage limit, the wages or the
+   prices you have just settled the summer by (it moved the limit by up to 7%: 27 Dec 2026). */
+function clubUnitKeep(job) { const i = clubLevel(job); delete clubOthers(job).w; job.others.w = Object.fromEntries([i - 1, i, i + 1].filter(j => job.chain[j]).map(j => [j, clubUnit(job, j)])); }
+const clubUnitKept = (job, i) => (job.stage !== 'close' && job.others && job.others.w ? job.others.w[i] : 0) || 0;
 /* The summer's, as the season starts (clubNewSeason, before the market shuts): on the clubs' strength at once. And somebody comes in for each one you signed. */
 function clubMovesSummer(job) {
   if (clubMovesOn(job)) {
+    clubUnitKeep(job);
     const O = clubOthers(job), R = driftRng(clubSeedFor(job.seed, job.year, 141, 0, 0)), take = (O.want || []).map(w => w.slice(0, 2)), rated = []; delete O.want;
     clubMarketMoves(job, { dr:clubMovesMake(job, hcInt(R, ...CLUBV.summer), 0, take, rated) });
     for (const [id, ovr] of rated) { const w = clubWhereIs(job, id); if (w) clubPut(job, w.key, w.slot, id, clubOffFor(job, id, w.key, w.slot, ovr)); }   // his new club a little stronger for him, and he no better
@@ -109,7 +114,7 @@ function clubWindowOpens(job) { for (const [id] of (job.others || {}).short || [
 function clubOthersYear(job, end) {
   clubNewsYear(job, end);                              // who went up and down, and the rival (src/club-news.js)
   clubShortOver(job, true); const O = job.others; if (!O) return;
-  delete O.mv; delete O.want; delete O.back;
+  delete O.mv; delete O.want; delete O.back; delete O.w;
   clubAtTidy(job); clubOthersNone(job);
 }
 /* A new club after the sack: the world as it was, and nothing of the last club's. */

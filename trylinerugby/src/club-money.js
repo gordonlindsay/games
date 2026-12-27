@@ -148,10 +148,11 @@ const clubWageOf = (job, m) => Math.max(clubRound(CLUBM.fringe*CLUBM.unit), club
    the division's median club, over CLUBM.ref. The median is read from every other club's bill as hcPoolNew shapes a squad at its row
    (three at each shirt, the second and third HC.gap under the first in skill points, unjittered; cheap), and the squad then made for that
    club (for two, when the count is even) has the jitter and the calibration a real squad has: one or two pools a division a season. Cached
-   by the season, the division's clubs and their drift. */
+   by the season, the division's clubs and their drift. A season has the W its summer had (clubUnitKeep, src/club-moves.js), whoever signs whom as it starts. */
 const clubUnits = new Map();
 function clubUnit(job, i = clubLevel(job)) {
-  const chain = job.chain, c = chain[Math.min(i, chain.length - 1)], ids = c.ids.filter(id => id !== job.id);
+  const chain = job.chain, kept = clubUnitKept(job, Math.min(i, chain.length - 1)); if (kept) return kept;
+  const c = chain[Math.min(i, chain.length - 1)], ids = c.ids.filter(id => id !== job.id);
   const key = (job.seed >>> 0) + '/' + job.year + '/' + c.k + '/' + ids.map(id => id + ((job.drift || {})[id] || 0)).join('');   // the clubs and their drift, so a summer's moves (Club 5) read the same before and after a reload
   if (!clubUnits.has(key)) {
     if (clubUnits.size > 400) clubUnits.clear();

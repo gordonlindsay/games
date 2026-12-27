@@ -43,6 +43,7 @@ const CLUBT = {
   free:[6, 8], from:[-6, 2], lean:1.5,                 // free agents a summer; their rating against the division's norm; how far that leans to the lower end (1: evenly)
   listed:24,                                           // about how many players the other clubs list between them (how many a list shows is the scout's: CLUBW.shown)
   usual:[1, 2],                                        // what the level usually pays, in W: the wage, and the fee (half of a list shown: clubMarketRivals)
+  oldest:32,                                           // the oldest player another club lists, as before they lasted: past it he may stop playing any summer (HC.retire). A search finds the rest
   fee:2, left:[0, 0.5, 1, 1.5],                        // the fee: yearly wages; by the years left
   age:[[23, 1.5], [30, 1], [99, 0.5]],                 // and by age, up to and including: half from HC.old, once a player declines
   bid:[0.8, 1.05],                                     // a bid against the fee (how many: CLUBV.bids, src/club-moves.js)
@@ -187,7 +188,7 @@ function clubMarketLists(job) {
     let n = 0; for (const slot of slots) {
       const [code, off] = clubAt(job, id, slot), P = clubManOf(job, code); if (n >= each) break;
       if (moved.has(code) || P.n > job.year*2) { n++; had[slot >> 1]++; continue; }   // gone since the window opened, or come in for one who has
-      const x = clubListing(job, code, id, slot, off); if (!x.keen || x.ended || used.has(x.name)) continue;
+      const x = clubListing(job, code, id, slot, off); if (!x.keen || x.ended || x.m.age > CLUBT.oldest || used.has(x.name)) continue;
       used.add(x.name); rivals.push(clubStarred(job, x)); n++; had[slot >> 1]++;
     }
   }

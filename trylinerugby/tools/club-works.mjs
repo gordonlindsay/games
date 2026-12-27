@@ -254,9 +254,10 @@ for (const [who, keep, most, all, clubs = 50] of [['careful', 3, 0.05, false, 15
 // 10b. a well-built club beats an unbuilt one (the owner, 26 Dec 2026: "I actually got demoted, even though my facilities are 4 or 5 out of 5, my staff are 4 or
 // 5 out of 5"). The same clubs, the same coach on Instant, who signs whoever lifts a shirt by two points or more and never past the forecast's warning, and
 // builds nothing more: one club has its staff at level 4 and its ground at 3 (all
-// a club of the bottom league could keep up), and pays for them every season, the other has nothing. Eight seasons
+// a club of the bottom league could keep up), and pays for them every season, the other has nothing. Eight seasons, over 200 clubs (27 Dec 2026, 20 until
+// then): where a club is after eight seasons varies by a league and a half, so over 20 the gap was only good to 0.4 of a league either way
 {
-  const N = 20, Y = 8, best = (j, pos) => Math.max(0, ...j.pool.filter(m => m.pos === pos && ((m.c | 0) > 0 || m.rn > 0)).map(H.overall));
+  const N = 200, Y = 8, best = (j, pos) => Math.max(0, ...j.pool.filter(m => m.pos === pos && ((m.c | 0) > 0 || m.rn > 0)).map(H.overall));
   const signs = j => { for (let n = 0; n < 4 && !C.marketWhy(j); n++) { const V = C.market(j), x = [...V.free, ...V.rivals].map(x => ({ x, up:H.overall(x.m) - best(j, x.m.pos) })).filter(q => q.up >= 2 && !q.x.why && j.funds - q.x.fee >= C.unit(j) && !C.redAhead(j, q.x)).sort((p, q) => q.up - p.up || p.x.fee - q.x.fee)[0]; if (!x || !C.sign(x.x.id)) return; } };
   const has = (j, on) => { if (on) { j.staff = S({ sc:4, md:4, me:4, co:4 }); j.ground = { ...j.ground, pitch:3, train:3, med:3, paid:[...W.price.pitch, ...W.price.train, ...W.price.med].reduce((a, v, i) => a + (i % 4 < 2 ? v : 0), 0) }; } };
   const run = on => { let level = 0, all = 0, reds = 0, sacks = 0; for (let s = 1; s <= N; s++) { const j = fresh(1200 + s); has(j, on); for (let y = 0; y < Y; y++) { season(j); if (C.outcome(j).red) reds++; all += C.level(j) + 1; C.advance(); if (j.offered) C.callNotYet(); if (j.stage === 'sacked') { sacks++; C.take(j.offers[0]); has(j, on); } else signs(j); if (y < Y - 1) C.newSeason(); } level += C.level(j) + 1; } return { level:level/N, all:all/N/Y, reds, sacks }; };
