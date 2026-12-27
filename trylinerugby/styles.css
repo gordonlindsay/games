@@ -1128,9 +1128,9 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
 /* Watch (Stage 5, src/ui-coach-watch.js): the whole screen, the pitch beside the panel, nothing over the pitch */
 /* The team page and the watched match are one layout (the owner, 26 Dec 2026: "Have consistent width - use the bottom screenshot as the standard", the watched match):
    the same margins, the pitch on the left and the same column on the right, so nothing changes width from one to the other. */
-#s-coach-sheet,.screen.hw-screen{padding-block:calc(env(safe-area-inset-top,0px) + 8px) calc(env(safe-area-inset-bottom,0px) + 8px);padding-inline:max(8px,env(safe-area-inset-left,0px)) max(8px,env(safe-area-inset-right,0px))}
+#s-coach-sheet,.screen.hw-screen{padding-block:calc(var(--sat) + 8px) calc(var(--sab) + 8px);padding-inline:max(8px,var(--sal)) max(8px,var(--sar))}
 #s-coach-sheet,#s-coach-watch{--side:max(224px,32%)}
-.screen.hw-screen{overflow:hidden;padding-block:calc(env(safe-area-inset-top,0px) + 8px) calc(env(safe-area-inset-bottom,0px) + 8px);padding-inline:max(8px,env(safe-area-inset-left,0px)) max(8px,env(safe-area-inset-right,0px))}
+.screen.hw-screen{overflow:hidden}
 .hw{height:100%;max-width:1100px;margin:0 auto;display:grid;grid-template-rows:auto minmax(0,1fr);gap:6px}
 .hw-top{display:flex;align-items:center;gap:8px;min-width:0}
 .hw-btns{flex:none;display:flex;gap:6px;width:var(--side);min-width:0}   /* over the column, whatever they say */
@@ -1179,6 +1179,66 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
 .hw-ct b{font:900 22px/1 var(--display);text-transform:uppercase;white-space:nowrap}
 .hw-ct .lbl{min-width:0;color:var(--flood);font-size:11px;letter-spacing:.04em;white-space:nowrap}
 .hw-cs{font:700 13px/1.2 var(--body);color:var(--chalk-dim)}
+/* four at a penalty (Scrum too, 26 Dec 2026): the height shared, each as tall as its own words at the least */
+.hw-calls.four{gap:5px}
+.hw-calls.four .hw-call{min-height:auto;gap:3px;padding-block:4px}
+.hw-calls.four .hw-ct b{font-size:20px}
+.hw-calls.four .hw-ct{min-height:20px}
+/* The scrum's three ways out and a man through (look B: the owner, 26 Dec 2026, from pictures, "I like it"): a button each, as they lie on the pitch. The
+   word, a scrum's side beside it; who, and why, each reason with what it adds, green and up or red and down; the chance large at the right. */
+.hw-qh{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 8px;margin:0;padding-top:3px;min-width:0}   /* room for a capital's accent under the panel's edge, which cuts what stands over it */
+.hw-qh b{max-width:100%;font:900 20px/1 var(--display);text-transform:uppercase;white-space:nowrap}
+.hw-qh span{max-width:100%;font:700 12px/1 var(--body);color:var(--chalk-dim);white-space:nowrap}
+.hw-qs{display:flex;flex:1 1 0;flex-direction:column;gap:5px;min-height:0}
+.btn.hw-q{display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:safe center;align-items:center;gap:3px 8px;flex:1 1 0;min-height:44px;max-height:170px;padding:3px 11px;text-align:left}   /* all of one height, however much each has to say: what does not fit gives way (hwRoom) */
+.hw-qn{grid-column:1;display:flex;align-items:baseline;gap:7px;min-width:0;min-height:20px}
+.hw-qn b{min-width:0;font:900 23px/1 var(--display);text-transform:uppercase;white-space:nowrap}
+.hw-qn i{flex:none;font:800 12px/1 var(--body);font-style:normal;white-space:nowrap}
+.hw-qw{grid-column:1;display:flex;flex-wrap:wrap;align-items:center;gap:2px 5px;min-width:0;min-height:18px}
+.hw-qw em{max-width:100%;font:700 14px/1.2 var(--body);font-style:normal;white-space:nowrap}
+.hw-why{--k:var(--chalk-dim);max-width:100%;padding:1px 5px;border:1px solid color-mix(in srgb,var(--k) 55%,transparent);border-radius:4px;color:var(--k);font:800 12px/1 var(--body);white-space:nowrap}
+.hw-why b{font-weight:800;font-variant-numeric:tabular-nums}
+.hw-why.up{--k:var(--ok,#c4e65a)}
+.hw-why.down{--k:var(--alert)}
+.hw-qp{grid-column:2;grid-row:1 / span 2;font:900 34px/.95 var(--display);color:var(--flood);font-variant-numeric:tabular-nums}
+.hw-side .btn:not(.primary):is(:focus-visible,.padfocus){outline-offset:-3px}   /* a ring stays inside its button: the panel, which each fills from side to side, cut all but a sliver of it */
+.hw-side .btn.hw-call[data-own]:is(:focus-visible,.padfocus){outline-offset:-6px}   /* and inside the assistant's gold */
+/* full time: the call that mattered most, ringed in gold, and the points of them all */
+.hw-wc{display:flex;flex:1 1 0;flex-direction:column;justify-content:center;gap:5px;min-width:0;min-height:0;max-height:180px;padding:8px 13px;border:1.5px solid var(--rule-hi);border-radius:8px;background:var(--panel)}
+.hw-wc.one{flex-grow:1.35;border-color:var(--flood)}
+.hw-wc.one .lbl{color:var(--flood)}
+.hw-wc b{font:900 25px/1 var(--display);text-transform:uppercase;white-space:nowrap}
+.hw-wc p{margin:0;font:700 13px/1.25 var(--body);color:var(--chalk-dim);text-wrap:balance}
+.hw-chart + .hw-wc{flex:none}
+@media (max-width:900px){   /* a phone's column, 240px beside an iPhone's margins: a reason beside the name, and the other beside Riskier */
+  .hw-why{padding-inline:4px;font-size:11.5px}
+  .hw-qp{font-size:32px}
+}
+@media (max-width:700px),(max-height:360px){   /* the narrowest column, 224px */
+  .hw-qh b{font-size:17px}
+  .hw-qh span{font-size:11px}
+  .btn.hw-q{gap:3px 6px;padding:3px 8px}
+  .hw-qn b{font-size:20px}
+  .hw-qn i{font-size:11px}
+  .hw-qw{gap:2px 4px;min-height:17px}
+  .hw-qw em{font-size:13px}
+  .hw-why{padding:1px 4px;font-size:11px}
+  .hw-qp{font-size:28px}
+  .hw-wc{padding:6px 9px;gap:3px}
+  .hw-wc b{font-size:20px}
+  .hw-wc p{font-size:12px}
+}
+@media (max-height:340px){
+  .hw-qs{gap:4px}
+  .btn.hw-q{gap:3px 6px;padding-block:3px}
+  .hw-qn b{font-size:18px}
+  .hw-qn{min-height:18px}
+  .hw-qw{gap:2px 4px}
+  .hw-qw em{font-size:12px}
+  .hw-qp{font-size:25px}
+  .hw-calls.four .hw-ct b{font-size:18px}
+  .hw-calls.four .hw-call{gap:2px;padding-block:3px}
+}
 @media (max-height:420px){ .hw-stats.few div:not(:nth-child(2)){display:none} }   /* with the Decisions slider, a phone keeps Possession (the approved wireframe) */
 @media (max-height:340px){ .hw-stats.few,.hw-ends{display:none} .hw-dec{padding-block:3px} }
 .hw-foot{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin-top:auto}
@@ -4446,12 +4506,15 @@ marker.tc-run path{fill:var(--chalk)}
 .hw{position:relative}
 .hw-tick{--k:var(--chalk-dim);margin:0;height:34px;padding:0 10px;display:flex;align-items:center;font:800 16px/1.05 var(--body);color:var(--chalk);background:var(--panel);border-left:5px solid var(--k);border-radius:6px;overflow:hidden}
 .hw-tick.hint{color:var(--flood)}
-.hw-flash{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px;pointer-events:none;border-radius:8px;border:6px solid var(--trim);background:var(--kit);color:var(--on);text-align:center;animation:hw-flash 1.2s ease-out both}
+.hw-flash{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px;pointer-events:none;border-radius:8px;border:6px solid var(--trim);background:var(--kit);color:var(--on);text-align:center;animation:hw-flash var(--secs,1.2s) ease-out both}
 .hw-flash[hidden]{display:none}
 .hw-flash b{font:900 clamp(72px,30vh,130px)/.85 var(--display);text-transform:uppercase;letter-spacing:.02em}
 .hw-fs{max-width:100%;font:900 clamp(24px,9vh,38px)/1 var(--display);text-transform:uppercase}
 .hw-fs > span{display:block;white-space:nowrap}
 .hw-fw{font:800 18px/1.2 var(--body)}
+.hw-fc{display:flex;align-items:center;justify-content:center;gap:4px 9px;max-width:100%;margin-top:4px;padding:6px 12px;border-radius:6px;background:var(--night);color:var(--chalk)}   /* the call it came from, on the night's ground: gold reads on it whatever the kit */
+.hw-fc i{flex:none;color:var(--flood);font:800 13px/1 var(--body);font-style:normal;letter-spacing:.1em;text-transform:uppercase}
+.hw-flash .hw-fc b{min-width:0;font:900 24px/1 var(--display);letter-spacing:0;white-space:nowrap}
 @keyframes hw-flash{0%{opacity:0}12%,75%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){ .hw-flash{animation:none} }   /* there, then gone: no fade */
 @media (orientation:landscape) and (max-height:340px){
