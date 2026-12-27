@@ -136,6 +136,8 @@ await section('2 a press keeps its job', () => {
   { // the right stick held over from a card or a cut is no flick; one flick is one move
     const s = open(0); s.m.paused = true; gp.axes[3] = -1; T.pollPads(); s.m.paused = false; step(3); ok(!s.m.stats.run0, 'a right stick already over as the card shuts makes nothing'); gp.axes[3] = 0; T.pollPads(); gp.axes[2] = 1; step(40); ok(s.m.stats.run_goose === 1 && s.m.stats.run0 === 1, `one flick, one move, however long it is held (${s.m.stats.run0})`); gp.axes[2] = 0; T.pollPads(); }
   { const s = open(0); gp.axes[0] = 1; step(6); const v = s.c.vx; gp.axes[3] = 1; step(1); gp.axes[3] = 0; step(1); ok(s.m.stats.run_stepR === 1 && I.jx === 1 && s.c.vx > v, 'the left stick runs him on all the while'); gp.axes[0] = 0; step(1); }
+  for (const b of ['R1', 'R2', 'L2']) for (const [ax, v, want] of [[2, 1, 'goose'], [2, -1, 'hand'], [3, -1, 'stepL'], [3, 1, 'stepR']]) { // Top's camera, so toward the line is right. The owner, 27 Dec 2026: "Mimic fifa moves for skills / I think it is R1 and right stick?" There the right stick makes them and R1 is a sprint: with a Sprint button down it is the same move, and he sprints on
+    const s = open(0); set(b, true); step(2); gp.axes[ax] = v; step(1); gp.axes[ax] = 0; step(1); ok(s.m.stats['run_' + want] === 1 && s.m.stats.run0 === 1 && I.cDown, `${b} held with the right stick is ${want}, sprinting on`); set(b, false); }
   { const s = open(0); set('R3', true); set('R3', false); step(1); ok(s.m.stats.run0 === 1 && (s.m.stats.run_dummyL || s.m.stats.run_dummyR), 'the right stick pressed in is a Dummy'); }
   letGo();
 });

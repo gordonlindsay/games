@@ -59,7 +59,7 @@ function frameDraw(dt, sized) {
   if (M && M.paused && (ptUp || !$('m-pause').hidden)) {     // behind the pause card, or Tactics on it, nothing moves: the picture stands until the camera, the size or the art changes it
     const key = V.W + 'x' + V.H + 'x' + V.dpr + 'x' + settings.cam + ART.state;
     if (sized || key !== pauseKey) { pauseKey = key; pauseDraws = PAUSE_DRAWS; }
-    if (pauseDraws <= 0 && !(practice && !M3.live && m3Can())) return;   // a Skill Game's players, lost with the graphics and made again behind the card, come in there
+    if (pauseDraws <= 0 && !(practice && (M3.live ? !R3.gl : m3Can()))) return;   // a Skill Game's players, lost with the graphics (as it paused, or while it waits) and made again behind the card, come in there
     pauseDraws--;
   } else pauseKey = '';
   renderPaced(dt*(practice ? drillRate() : matchPace()));    // the strides, the camera and the fading tags keep the pace of the play
