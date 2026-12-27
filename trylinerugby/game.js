@@ -1247,6 +1247,7 @@ LANG_WORDS.fr = {
   "Play##start the game":"Jouer",
   "Back to Skill Games":"Retour aux mini-jeux",
   "Training":"Entraînement",
+  "Training##the button on the team page":"Entraîner",
   "Well Played":"Bien joué !",
   "Have Another Go":"On recommence ?",
   "Try again: {0}":"Réessaie : {0}",
@@ -4293,6 +4294,7 @@ LANG_WORDS.es = {
   "Play##start the game":"Jugar",
   "Back to Skill Games":"Volver a Destrezas",
   "Training":"Entrenamiento",
+  "Training##the button on the team page":"Entrenar",
   "Well Played":"¡Bien jugado!",
   "Have Another Go":"Otra vez",
   "Try again: {0}":"Otra vez: {0}",
@@ -7339,6 +7341,7 @@ LANG_WORDS.it = {
   "Play##start the game":"Gioca",
   "Back to Skill Games":"Torna ai minigiochi",
   "Training":"Allenamento",
+  "Training##the button on the team page":"Allena",
   "Well Played":"Ben giocato!",
   "Have Another Go":"Provaci ancora",
   "Try again: {0}":"Riprova: {0}",
@@ -10385,6 +10388,7 @@ LANG_WORDS.ja = {
   "Play##start the game":"スタート",
   "Back to Skill Games":"スキルゲームへもどる",
   "Training":"練習",
+  "Training##the button on the team page":"練習",
   "Well Played":"ナイスプレー",
   "Have Another Go":"もう一度やろう",
   "Try again: {0}":"もう一回: {0}",
@@ -12475,7 +12479,7 @@ let practice = null;
    Since 1.12 it goes up by one with every change that goes live, so whoever is testing can say which copy they have (the owner, 26 Dec 2026:
    "Version number is ok"; tools/version.mjs holds a pull request to it). The app's store version (app/package.json, 1.0.0) is the app's, and
    apart from this. */
-const GAME_VERSION = '1.28';
+const GAME_VERSION = '1.29';
 
 /* =========================================================
    Data
@@ -24289,7 +24293,9 @@ function hcMood(hc, s) {
 const hcMoodNow = (hc, s) => clamp(hcMood(hc, s) + hcTalkV(hc) + hcIvMood(hc) + (hcIsClub(hc) ? clubTixMood(hc) + clubIdeaMood(hc) + clubAskMood(hc) + clubPairMood(hc, s) + clubMoodTeam(hc, s) : 0), -1, 1);
 /* The seven's abilities with the mood they kick off with, or with mood (-1 to 1) where one is given: a half-time talk's, for what is left
    of a Test left after it (hcResolveLive). */
-function hcBlend(hc, s, mood = null) { hc = hc || hcJob(); s = s || hcSheet(hc); const men = hcSheetMen(hc, s), b = hcBlendOf(men.xi, men.c, Number.isFinite(mood) ? clamp(mood, -1, 1) : hcMoodNow(hc, s)), up = hcIsClub(hc) ? clubAskStam(hc) : 0; if (up) b.stamina = clamp(b.stamina + up, 1, 5); return b; }   // up: a club dilemma's rest (src/club-ask.js)
+function hcBlend(hc, s, mood = null) { hc = hc || hcJob(); s = s || hcSheet(hc); const men = hcSheetMen(hc, s), b = hcBlendOf(men.xi, men.c, Number.isFinite(mood) ? clamp(mood, -1, 1) : hcMoodNow(hc, s)); return hcLift(hc, b); }
+/* What the next game has on top of the blend: a club dilemma's rest (src/club-ask.js), and the session before it (trnLift, src/club-train.js). */
+function hcLift(hc, b) { const up = hcIsClub(hc) ? clubAskStam(hc) : 0; if (up) b.stamina = clamp(b.stamina + up, 1, 5); return trnLift(hc, b); }
 /* Your side for this Test: the window's copy (its name, kit and code) with the seven's abilities. hc marks it, so this week's real Form
    (realSide, src/results.js) never moves a squad of made-up men. */
 const hcSideFor = (hc, f, s, mood = null) => ({ ...f.teams[f.user], ...hcBlend(hc, s, mood), hc:true });
@@ -24360,7 +24366,7 @@ function hcArm(hc, s, f) {
   if (M.hc.club) { M.hc.ground = { ...clubGroundSeen(hc, f), home:f.home === f.user ? 0 : 1 }; if (typeof matchdayGround === 'function') matchdayGround(); }   // the ground it is played on, as that club has built it (src/grounds.js)
   hcTacArm(hc); M.tacWeak = hcmWeak(hcSeedFor(hc, f.kind, f.round));   // the job's tactics for your own men, and the other team's weak side (src/play-tactics.js)
   M.hc.kickerP = M.players.find(p => p.team === 0 && p.n === kn) || null;
-  M.hc.kickNat = { ...M.nat[0], kicking:hcManAbility(men.k, kn, 'kicking') };
+  M.hc.kickNat = { ...M.nat[0], kicking:clamp(hcManAbility(men.k, kn, 'kicking') + trnUp(hc, 'kicking'), 1, 5) };
   M.pressStats = {};
   if (settings.last !== 'coach') { settings.last = 'coach'; save(); }   // the job played last, kept in the save so it round-trips (persistence.js HOME_LAST); since 20 Dec 2026 (the owner's five-mode menu, no Player or Head Coach chooser) the home reads it nowhere, only homeUnder for the tools, as no Career
   traitsArm();                                         // the stars on the named men (hcStarsOf)
@@ -24390,6 +24396,7 @@ function hcSim(as = 'instant', job = null) {           // job: the job to play i
   const hc = job || hcJob(), f = hcAhead(hc), layer = ['play', 'watch'].includes(as) ? as : 'instant';
   if (practice || !f || hc.stage !== 'tests' || !hcOpen(hc) || hc.live || !hcTurn(hc)) return null;
   hcKids(hc);
+  if (hcHush || job) trnAuto(hc);                      // nobody there to train for it: the coach takes the session (src/club-train.js)
   const s = hcSheet(hc), seed = hcSeedFor(hc, f.kind, f.round);
   const card = hcSeeded(seed, () => {
     const m = modelMatch(hcModelUs(hc, f, s), hcModelThem(f), { seed, knockout:hcKO(f), ...hcTacPlay(hc, f) });
@@ -24545,7 +24552,7 @@ function hcHalfTalk(id) {
   if (d) {
     const men = H.ids.map(x => hcMan(hc, x)), c = hcMan(hc, H.c);
     if (men.every(Boolean)) {
-      const b = hcBlendOf(men, c, m1);
+      const b = hcLift(hc, hcBlendOf(men, c, m1));     // with the rest and the training it kicked off with: until 26 Dec 2026 any talk that moved the mood lost them
       for (const k of HC_KEYS) M.nat[0][k] = b[k];
       if (H.kickNat) H.kickNat = { ...M.nat[0], kicking:H.kickNat.kicking };   // the kicker's own Kicking as before; the rest as the side's now
     }
@@ -25282,6 +25289,7 @@ function hcManClean(m, seed = 0, club = false) {
   if (r) out.r = r;
   if (k) out.k = k;
   if (hcIntOf(m.yr, 1, 9999) != null) out.yr = m.yr;
+  { const tp = trnParts(m.tp); if (tp) out.tp = tp; }   // training's parts of a point (src/club-train.js)
   if (club && hcIntOf(m.g, 1, 9999) != null) out.g = m.g;   // his games for you (src/club-history.js)
   return out;
 }
@@ -25356,6 +25364,7 @@ function cleanCoach(c) {
       history:[], trophies:[], totals:{ tests:0, won:0, drawn:0, lost:0, debuts:0 }, report:null, ...hcLayerOf(c), live:null, skip:hcSkipClean(c.skip),
       talk:hcTalkClean(c.talk), youth };              // Stage 3's talk: an older save's job has none (no words carried, no repeat)
     Object.assign(hc, hcTacKept(c.tac));              // the tactics (26 Dec 2026); a save from before them has none
+    trnClean(c.trn, hc);                              // the session before the next game (src/club-train.js); none in a save before it
     if (c.via === 'club') { hc.via = 'club'; hc.base = hcIntOf(c.base, 1, 9999) ?? 1; }   // the Call's (Club 3): woven into the club's calendar
     // an older save's players have no warning: each rolled as the last close season would have (Stage 6a)
     c.pool.slice(0, 40).forEach(raw => { const m = raw && typeof raw === 'object' && typeof raw.rt !== 'boolean' ? pool.find(x => x.id === raw.id) : null; if (m) m.rt = retireRoll(m, hcYearSeed(hc, stage === 'close' ? hc.year : hc.year - 1)); });
@@ -28949,6 +28958,150 @@ function clubMoodClean(job, raw) {
   for (const m of job.pool) { const r = by.get(m.id) || {}; clubMoodSet(m, hcIntOf(r.md, CLUBF.lo, CLUBF.hi) ?? 0, hcIntOf(r.lo, 0, 99) ?? 0); }
 }
 /* =========================================================
+   Training in Manage, the rules (the owner, 26 Dec 2026: "Incorporate training ie the training individual games for focused player or team improvement";
+   shown a picture, he said yes). A club's and a nation's alike (hcJob); the page is src/ui-club-train.js.
+
+   - One session before each of your games (trnKey: the year, the kind of match and its round), offered on the Team and Squad pages and nowhere by force.
+     Six to pick from (TRN_GAMES): five Skill Games, each for the skill it is about, and Rest Day. The youngest get only the games they may play anywhere
+     (practiceBarred, src/practice.js).
+   - One Player: the stars are worth TRN.one of that skill, never past the potential left or the most the player can reach here (hcCap, as a year's
+     growth is held), and what is gained is taken off the potential, as growth's is. So training brings on sooner, and in the skill you pick, what a player
+     had in them. It is never a way past it.
+     Skills are whole numbers everywhere, so the part of a point waits with the player (m.tp, in hundredths a skill) until it makes a whole one.
+   - Whole Team: a lift in the one skill for the next game only (TRN.team, by the stars), onto the seven's blend as a dilemma's rest is (trnLift, from
+     hcBlend, src/coach.js). Three stars are worth about what a full-time talk that lands is, and never more (tools/club-train.mjs measures them).
+   - Rest Day: a little Stamina for the next game (TRN.rest), and anyone Tired or Spent is a step fresher for it.
+   - Played, it is the Skill Game itself, and the session is spent as the game starts, not as it ends: leaving half way, or the app closed in the middle,
+     has had its session, with no stars (trnSpend writes the save then). Coach Takes It is one star or two, from the job's own seed for that game, so a
+     reload gives the same.
+   - A game played with nobody there to train for it (Skip Ahead, and with both jobs a Test week's club game) has the coach take it for the player you
+     last picked, at one star (trnAuto): playing is better, and a skipper is not shut out. Nobody ever picked, nobody trained.
+   Nothing here is drawn from the game's own chance (rnd). Kept in the save: trn { at, g, w, id, s, up, last } on the job, cleaned by trnClean, and tp.
+   ========================================================= */
+const TRN = {
+  one:[0, 50, 100, 166],                                 // by the stars, in hundredths of a skill point: 0.3, 0.6 and 1 on the 40 to 99 a player reads (hcShown)
+  team:[0, 0.03, 0.05, 0.08],                            // by the stars, in pips, for one game: a talk that lands is 0.02 on all five (HC_TALK.step of HC.mood), so 0.1, and this is never more, whichever the skill
+  rest:0.05,                                             // Rest Day's Stamina, in pips, for one game
+  salt:0x51ED27B9,                                       // the coach's stars, from the game's seed
+};
+const TRN_GAMES = [
+  { id:'kick', name:K_('Kicking'), k:'kicking' },
+  { id:'pass', name:K_('Create a Gap'), k:'handling' },
+  { id:'cones', name:K_('Cones'), k:'pace' },
+  { id:'tackle', name:K_('Tackling'), k:'power' },
+  { id:'defend', name:K_('Breakaway##the skill game Defend a Breakaway'), k:'stamina' },
+  { id:'rest', name:K_('Rest Day'), k:null },
+];
+const trnGame = id => TRN_GAMES.find(g => g.id === id) || null;
+const trnOpenTo = id => !!trnGame(id) && (id === 'rest' || !practiceBarred(id));   // may this coach play it at all
+const trnList = () => TRN_GAMES.filter(g => trnOpenTo(g.id));
+
+/* ---------- whose, and when ---------- */
+const trnKey = (job, f = hcAhead(job)) => (job && f && job.stage === 'tests' ? `${job.year}:${f.kind}:${f.round}` : null);
+/* The session before the next game, once it is spent: { g, w, id, s, up }, or null. */
+function trnNow(job) { const t = job && job.trn; return t && t.at && t.at === trnKey(job) ? t : null; }
+/* Why there is no session now: 'none' (no game to come), 'busy' (that game is under way), 'locked' (the Full Game's), 'done' (had it), or null. */
+function trnWhy(job) {
+  if (!job || !trnKey(job)) return 'none';
+  if (job.live) return 'busy';
+  if (!hcOpen(job)) return 'locked';
+  return trnNow(job) ? 'done' : null;
+}
+
+/* ---------- one player ---------- */
+const trnRow = job => (hcIsClub(job) ? clubDevRow(job) : hcRow(hcNation(job)));
+/* How many whole points of a skill (i: its place in HC_KEYS) a player can still gain here. */
+const trnRoom = (job, m, i, row = trnRow(job)) => (m ? Math.max(0, Math.min(m.pot | 0, hcCap(row, m.pos, i) - m.sk[i])) : 0);
+/* Who can train: the squad for the next game, anyone called up away and nobody with a knock. */
+const trnMen = job => hcSquadMen(job).filter(hcFree);
+/* What the stars would bring a player in a skill, in hundredths of a point: the whole of it, or what is left to gain. */
+function trnWorth(job, m, i, stars, row = trnRow(job)) { const room = trnRoom(job, m, i, row); return room ? Math.min(TRN.one[stars], room*100 - ((m.tp || [])[i] | 0)) : 0; }
+function trnGain(job, m, i, stars) {
+  const up = trnWorth(job, m, i, stars); if (!(up > 0)) return 0;
+  const tp = Array.isArray(m.tp) ? m.tp : [0, 0, 0, 0, 0], all = tp[i] + up, add = Math.floor(all/100);
+  m.sk[i] += add; m.pot -= add; tp[i] = trnRoom(job, m, i) ? all - add*100 : 0;
+  if (tp.some(Boolean)) m.tp = tp; else delete m.tp;
+  return up;
+}
+const trnShown = up => Math.round(up*59/98/10)/10;       // hundredths of a skill point as the 40 to 99 a player reads, to a tenth
+/* The one to offer first for a game: the player last picked while they can still gain from it, else the best use of it: of those who can, the shirt that
+   leans on the skill most, one of the seven before the bench. */
+function trnFor(job, id) {
+  const g = trnGame(id), i = g && HC_KEYS.indexOf(g.k); if (!g || !g.k) return null;
+  const row = trnRow(job), men = trnMen(job), can = men.filter(m => trnRoom(job, m, i, row) > 0), last = can.find(m => job.trn && job.trn.last && m.id === job.trn.last[0]);
+  if (last || !can.length) return last || men[0] || null;
+  const xi = (hcSheet(job) || { xi:[] }).xi, worth = m => HC_W[g.k][m.pos - 1] + (xi.includes(m.id) ? 0.1 : 0);
+  return can.sort((a, b) => worth(b) - worth(a) || m0(a) - m0(b))[0];
+  function m0(m) { return m.age*100 + m.id; }            // level: the younger, as they have longer to use it
+}
+
+/* ---------- a session ---------- */
+/* Can it be this: g a game's id, w 'one' (id: the player) or 'team'; Rest Day takes neither. */
+function trnCan(job, g, w, id) {
+  if (trnWhy(job) || !trnOpenTo(g)) return false;
+  if (g === 'rest' || w === 'team') return true;
+  const m = trnMen(job).find(x => x.id === id); return w === 'one' && !!m && trnRoom(job, m, HC_KEYS.indexOf(trnGame(g).k)) > 0;
+}
+/* Spent, with nothing won yet: the record as the save has it from the moment a game starts. open: its stars are still to come, in this page alone. */
+let trnOpen = null;
+function trnSpend(job, g, w, id) {
+  if (!trnCan(job, g, w, id)) return null;
+  const one = g !== 'rest' && w === 'one', last = one ? [id, g] : job.trn && job.trn.last;
+  job.trn = { at:trnKey(job), g, w:g === 'rest' ? 'rest' : w, ...(one ? { id } : null), s:0, up:0, ...(last ? { last } : null) };
+  trnOpen = job.trn;
+  return job.trn;
+}
+/* Its stars, once: the record, with what it brought (up). */
+function trnGive(job, stars) {
+  const t = trnNow(job); if (!t || t !== trnOpen) return null;
+  trnOpen = null; t.s = clamp(Math.round(+stars || 0), 0, 3);
+  if (t.w === 'one') t.up = trnGain(job, hcMan(job, t.id), HC_KEYS.indexOf(trnGame(t.g).k), t.s);
+  if (t.w === 'rest') for (const m of hcSquadMen(job)) if (!m.knock) m.fit = Math.max(0, (m.fit | 0) - 1);
+  return t;
+}
+/* Coach Takes It, or Rest Day: spent and given at once, and saved. */
+const trnCoachStars = job => { const f = hcAhead(job); return 1 + (hcRng((hcSeedFor(job, f.kind, f.round) ^ TRN.salt) >>> 0)() < 0.5 ? 1 : 0); };
+function trnTake(job, g, w, id) {
+  if (practice || !trnSpend(job, g, w, id)) return null;
+  const t = trnGive(job, g === 'rest' ? 0 : trnCoachStars(job)); hcSave(); return t;
+}
+/* The game itself: how practiceStart is asked for it. Spent as it starts (onStart), given as it ends; left before it starts, nothing has happened. then: the
+   page again. False when it cannot be. */
+function trnPlay(job, g, w, id, then) {
+  if (practice || g === 'rest' || !trnCan(job, g, w, id)) return false;
+  let on = null;
+  practiceStart(g, { once:true, leaveLabel:K_('Back to Training'),
+    onStart:() => { on = trnSpend(job, g, w, id); },
+    onDone:r => { if (on && trnNow(job) === on) { trnGive(job, r && !r.quit ? r.stars : 0); save(); } trnOpen = null; if (then) then(!!on); } });
+  return !!practice;
+}
+/* Nobody there to take it (hcSim, src/coach.js): the coach, for the player last picked and at the game last picked for them. */
+function trnAuto(job) {
+  const last = job && job.trn && job.trn.last; if (practice || !last || trnWhy(job)) return null;
+  return trnCan(job, last[1], 'one', last[0]) && trnSpend(job, last[1], 'one', last[0]) ? trnGive(job, 1) : null;
+}
+
+/* ---------- the next game ---------- */
+/* What the session adds to an ability for the game it was for, in pips. */
+function trnUp(job, k) {
+  const t = job && job.trn; if (!t || (t.w !== 'team' && t.w !== 'rest') || trnNow(job) !== t) return 0;
+  return t.w === 'rest' ? (k === 'stamina' ? TRN.rest : 0) : trnGame(t.g).k === k ? TRN.team[t.s] : 0;
+}
+function trnLift(job, b) { const t = job && job.trn; if (t && t.w !== 'one') for (const k of HC_KEYS) { const up = trnUp(job, k); if (up) b[k] = clamp(b[k] + up, 1, 5); } return b; }
+
+/* ---------- the save ---------- */
+/* job.trn as saved (raw), for a job already cleaned: a session for another game keeps only who was picked last. */
+function trnClean(raw, job) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return;
+  const man = id => Number.isInteger(id) && job.pool.some(m => m.id === id), game = g => typeof g === 'string' && !!trnGame(g);
+  const L = Array.isArray(raw.last) && man(raw.last[0]) && game(raw.last[1]) && raw.last[1] !== 'rest' ? { last:[raw.last[0], raw.last[1]] } : null;
+  const ok = typeof raw.at === 'string' && /^\d{1,4}:(club|champ|summer|world):\d{1,2}$/.test(raw.at) && game(raw.g) && (raw.g === 'rest' ? raw.w === 'rest' : raw.w === 'team' || (raw.w === 'one' && man(raw.id)));
+  if (ok) job.trn = { at:raw.at, g:raw.g, w:raw.w, ...(raw.w === 'one' ? { id:raw.id } : null), s:hcIntOf(raw.s, 0, 3) ?? 0, up:raw.w === 'one' ? hcIntOf(raw.up, 0, TRN.one[3]) ?? 0 : 0, ...L };
+  else if (L) job.trn = { at:null, g:null, w:'one', s:0, up:0, ...L };
+}
+/* A player's parts of a point (hcManClean), or null: none, or not as this writes them. */
+const trnParts = v => (Array.isArray(v) && v.length === HC_KEYS.length && v.every(x => Number.isInteger(x) && x >= 0 && x < 100) && v.some(Boolean) ? v.slice() : null);
+/* =========================================================
    The picture of a club's ground (Club 6; the owner, 24 Dec 2026: "For stadium and facility upgrades we need a representative picture to show
    progress / status. Players like to see their world evolve with trophy cabinets etc"). One drawing, flat shapes only, from what the club has:
    clubGroundArt(o) is the whole of it, clubGroundPart(o, k) a close look at one part (CLUB_ART_VIEW), so now and next can stand side by side.
@@ -29186,7 +29339,7 @@ const clubSquadSeed = (seed, year) => (seed ^ Math.imul(year + 7, 0x9E3779B1)) >
 /* A new squad for the club the job now has: 21 men about its row, from the seed and the year (a new club after the sack, new men). */
 function clubSquadNew(job) {
   const { men, nid } = hcPoolNew(clubNat(job, clubRowOf(job, job.id)), clubSquadSeed(job.seed, job.year));
-  job.pool = men; job.nid = nid; job.squad = men.map(m => m.id); job.sheet = null; delete job.away; job.pref = { c:null, k:null }; job.live = null;
+  job.pool = men; job.nid = nid; job.squad = men.map(m => m.id); job.sheet = null; delete job.away; delete job.trn; job.pref = { c:null, k:null }; job.live = null;
 }
 /* The squad is the whole pool, less the men called up for the next game (a Test week at the top two levels, clubCalledUp, src/club-call.js):
    hcSheetOk, the shirt picker and Pick For Me read it. */
@@ -29664,6 +29817,7 @@ function cleanClub(c) {
     }
     clubLeft(job, (Array.isArray(c.ex) ? c.ex : []).filter(s => typeof s === 'string' && s && s.length <= 24));   // the names of those who left lately (Club 5)
     clubHistClean(job, c);                             // the records, the Hall of Fame and the paper (src/club-history.js)
+    trnClean(c.trn, job);                              // the session before the next game (src/club-train.js)
     clubPairClean(job, c);                             // the partnerships (src/club-pairs.js)
     clubMoodClean(job, c.pool);                        // how each player feels (src/club-mood.js)
     clubAskClean(job, c); clubArmClean(job, c);                              // the dilemmas (src/club-ask.js)
@@ -40937,6 +41091,7 @@ function navMove(seat, dx, dy) {                           // the nearest candid
   if ((layer.id === 's-club' || layer.id === 's-coach-close') && typeof clubDeskNav === 'function') { const to = clubDeskNav(focusEl, dx, dy, cands); if (to) { setFocus(to); return to; } }   // the club's tiles (src/ui-club.js)
   if (layer.id === 's-club-leagues' && typeof lgNav === 'function') { const to = lgNav(focusEl, dx, dy, cands); if (to) { setFocus(to); return to; } }   // Leagues: the ladder, and the table across from it (src/ui-club-leagues.js)
   if (layer.id === 's-club-sponsors' && typeof spNav === 'function') { const to = spNav(focusEl, dx, dy, cands); if (to) { setFocus(to); return to; } }   // the sponsors, the same way (src/ui-club-sponsors.js)
+  if (layer.id === 's-club-train' && typeof tnNav === 'function') { const to = tnNav(focusEl, dx, dy, cands); if (to) { setFocus(to); return to; } }   // training: the six, or the squad, and what is beside them (src/ui-club-train.js)
   if (layer.id === 's-club-deals' && typeof cdNav === 'function') { const to = cdNav(focusEl, dx, dy, cands); if (to) { setFocus(to); return to; } }   // contracts, the same way (src/ui-club-deals.js)
   if (layer.id === 's-club-market' && typeof mkNav === 'function') { const to = mkNav(focusEl, dx, dy, cands); if (to) { setFocus(to); return to; } }   // the transfer market: a row across to Sign, and back (src/ui-club-market.js)
   { const to = navTabStep(focusEl, dx, dy); if (to && cands.includes(to)) { setFocus(to); return to; } }   // along Your Look's tabs
@@ -48080,6 +48235,8 @@ function drillStarsHtml(n) { let s = ''; for (let i = 0; i < 3; i++) s += `<i cl
    Career, or leaveLabel; Back or Escape on the card; Pause then Back to Career) restores the settings exactly as leaving does,
    shows the home screen, then calls onDone({ id, stars, success, skill, role? }) once. It reports the best finished run of the visit, so
    Try Again never costs what was won; a visit with no finished run reports quit: true and 0 stars.
+   opts.once (a session in Manage, src/club-train.js): one go, so no Try Again and Continue is the result card's one way on, and opts.onStart is called as the
+   run starts, with the save written then (practiceKeep): before that, leaving is as if it had never been opened.
    A Skills Duel's turn (src/duel.js) is a caller's drill with opts.sduel ({ seed, role, eyebrow }): its draws come from the duel's seed
    (sduelDeal), Pass Around the Circle plays the role drawn, there is no Watch How by itself, no Try Again and no Next Game, the result card's
    one way on is Continue, and leaving before the end is Leave Duel, pressed twice. It writes nothing: no stars to the Locker, no drillSeen.
@@ -48212,15 +48369,19 @@ function practiceStart(id, opts, noDemo) {                 // noDemo: Watch How 
   if (first.focus) first.focus();
   if (firstTime) demoStart();
 }
-const practiceBackText = () => (practice.sduel && practice.done ? T_('Continue') : practice.opts ? T_(practice.opts.leaveLabel || K_('Back to Career')) : T_('Back to Skill Games'));   // the card's leave button and the pause card's; a duel's finished turn goes on to the next player
+const practiceOnce = () => !!(practice && (practice.sduel || (practice.opts && practice.opts.once)));   // one go: a duel's turn, or a session in Manage
+const practiceBackText = () => (practiceOnce() && practice.done ? T_('Continue') : practice.opts ? T_(practice.opts.leaveLabel || K_('Back to Career')) : T_('Back to Skill Games'));   // the card's leave button and the pause card's; a duel's finished turn goes on to the next player
 function practiceLeaveLabel() {                            // Back to Skill Games on its own row, or beside Next Game; a caller's drill goes Back to Career unless it names its own
   $('pr-eyebrow').textContent = practice.sduel ? practice.sduel.eyebrow : practice.opts ? T_('Training') : T_('Skill Games');   // the place it came from: the home's Skill Games, or a caller's training (the career's Train); a duel's turn, whose turn and which game
   $('pr-select').textContent = practiceBackText(); practiceArmed = 0;
-  $('pr-select').classList.toggle('primary', !!(practice.sduel && practice.done));   // a duel's Continue: the one way on, so the yellow one
+  $('pr-select').classList.toggle('primary', !!(practiceOnce() && practice.done));   // one go's Continue: the one way on, so the yellow one
   $('pr-row').classList.toggle('one', !!$('pr-next').hidden);
 }
+/* The save written while a drill has the settings (save stands down in one): with those it puts back, as demoMark does. */
+function practiceKeep() { saveWith(practice.settings); }
 function practiceGo() {                                    // the ready card's Start: the drill runs
   practice.ready = false; M.paused = false; releaseAll();
+  if (practice.opts && practice.opts.onStart) { practice.opts.onStart(); practiceKeep(); }
   if (!practice.sduel) demoMark();                          // started by hand: no demo on its next open (a duel writes nothing)
   for (const inp of inputs) inp.aPressed = inp.bPressed = inp.cPressed = false;
   $('m-practice').hidden = true; $('controls').hidden = false; $('b-pause').hidden = false;
@@ -48235,18 +48396,18 @@ function practiceFinish(won, feedback, stars) {
   if (practice.sduel) practice.sduelRes = sduelResult(feedback, stars);   // a Skills Duel's turn: kept for the duel, and nothing for the Locker (src/duel.js)
   else lockerDrill(practice.id, stars);                    // three stars: Star Pupil (src/locker.js), saved when the drill is left
   if (practice.opts) practice.best = practiceBest(practice.best, practiceResult(practice));   // taken now, while the run (its role included) is as shown
-  $('pr-retry').textContent = T_('Try Again'); $('pr-retry').hidden = !!practice.sduel; $('pr-roles').hidden = true;   // one go each in a duel
+  $('pr-retry').textContent = T_('Try Again'); $('pr-retry').hidden = practiceOnce(); $('pr-roles').hidden = true;   // one go each in a duel, and in a session
   $('pr-watch').hidden = true; $('pr-go').classList.add('one');
   $('pr-next').hidden = !!practice.opts;                   // a caller picks the next drill itself
   practiceLeaveLabel();
-  $('pr-result').textContent = won ? T_('Well Played') : practice.sduel ? T_('Good Effort') : T_('Have Another Go');   // one go each in a duel
+  $('pr-result').textContent = won ? T_('Well Played') : practiceOnce() ? T_('Good Effort') : T_('Have Another Go');   // one go each in a duel
   $('pr-stars').innerHTML = drillStarsHtml(stars); $('pr-stars').setAttribute('aria-label', TN_(stars, '{0} Star', '{0} Stars')); $('pr-stars').hidden = false;
   $('pr-feedback').textContent = feedback;
   { const kit = DRILL_KIT[practice.id], tip = kit && kit.tip ? kit.tip() : ''; $('pr-tip').textContent = tip; $('pr-tip').hidden = !tip; }   // a short line on what worked
   $('m-practice').hidden = false; $('practice-cue').hidden = true; $('drill-hud').hidden = true;
   $('controls').hidden = true; $('b-pause').hidden = true;
   releaseAll(); setFocus(null);
-  const go = practice.sduel ? $('pr-select') : $('pr-retry');
+  const go = practiceOnce() ? $('pr-select') : $('pr-retry');
   if (go.focus) go.focus();
 }
 function practiceTick(dt) {
@@ -48258,7 +48419,7 @@ function practiceTick(dt) {
   if (kit.cue && !practice.demo) { const c = kit.cue(); if (c) drillCue(c[0], c[1]); else drillCue('', ''); }
   if (practice.elapsed >= practice.limit) {
     if (kit.timeUp) kit.timeUp();
-    else practiceFinish(false, T_('Try again: {0}', T_(practice.cue)), 0);
+    else practiceFinish(false, practice.opts && practice.opts.once ? practiceInstructions(practice.id) : T_('Try again: {0}', T_(practice.cue)), 0);
   }
   if (practice && !practice.done) drillHudSync();
 }
@@ -51477,7 +51638,7 @@ function renderHcSquad() {
   $('hq-go').disabled = pick && hkSel.size !== HC.squad; $('hq-go').innerHTML = T_('Announce Squad') + (cbRun ? `<span class="hsub">${T_('Skip Ahead Carries On')}</span>` : '');   // cbRun: Automatic brought it up, and the announcement answers it
   $('s-coach-squad').classList.toggle('hq-view', !pick);
   const bar = !pick && !hkFromClub && mbarUp(hc), club = !pick && hcIsClub(hc) && clubHasMoney(hc);
-  mbarOn('s-coach-squad', bar, 'hq-bar', 'hq-btns', 'hq-back'); $('hq-homew').textContent = mbarHome();
+  mbarOn('s-coach-squad', bar, 'hq-bar', 'hq-btns', 'hq-back'); $('hq-homew').textContent = mbarHome(); tnButton('hq-train', hc, bar);
   $('hq-deals').hidden = $('hq-market').hidden = !(club && bar);   // the close season has them on its own page
   if (!pick) { hqDraw(hc); return; }                   // the hub's Squad: a card each, and a panel (src/ui-squad.js)
   $('hq-side').hidden = $('hq-undo').hidden = true; hqCover();   // nothing left switched off by a panel
@@ -51867,7 +52028,7 @@ function renderHcSheet() {
   const ti = $('hz-title'); ti.textContent = T_('v {0}', sideName(f.teams[f.opp])); ti.style.fontSize = '';
   ti.setAttribute('data-hfit', '14');                 // a women's nation too (vs Scozia Femminile, 25 Dec 2026); a club's long name (v Vitoria-Gasteiz) steps down to fit the head's one line; its league is on the hub
   $('hz-vs').innerHTML = `${jerseyRated(mine)}<span class="fx-v">${T_('V##fixture')}</span>${jerseyRated(f.teams[f.opp])}`;
-  $('hz-auto').hidden = kids;
+  $('hz-auto').hidden = kids; tnButton('hz-train', hc);   // the session before this match (src/ui-club-train.js)
   const own = !kids && !hc.sheet;                     // Pick For Me picks the seven for every Test (no seven of your own set): its button pressed
   $('hz-auto').setAttribute('aria-pressed', String(own)); $('hz-auto').classList.toggle('on', own);
   $('hz-pitch').innerHTML = S.men.xi.map((m, i) => (m ? hzCard(m, i + 1, S, me) : '')).join('') + hzBonds(S) + `<div class="hz-note" id="hz-note">${hzNoteHtml(S)}</div>`;
@@ -52827,6 +52988,13 @@ const PAGE_HELP = {
     [K_('Under-20s'), K_('Promote up to 3. At 21, any not promoted leave.')],
     [K_('Full Squad'), K_('With no room left, each promotion means releasing a player.')],
     [K_('Academy'), K_('New youngsters come at Start Year, to make {0}.'), null, () => [HC.pool]]] },
+  // the session before a game, a club's and a nation's (src/ui-club-train.js)
+  train:{ name:K_('Training'), hint:K_('One session before each game. Play it yourself, or let the coach take it.'), rows:[
+    [K_('One Session##of training'), K_('One before each game. It is spent once the game starts, even if you leave it.')],
+    [K_('One Player'), K_('The gain is for good, up to their potential and what they can reach here.')],
+    [K_('Whole Team'), K_('A lift for the next game only.')],
+    [K_('Coach Takes It##the training, without you'), K_('One star or two. Play it yourself for three.')],
+    [K_('Skip Ahead'), K_('The coach trains the player you picked last, for one star.')]] },
   // the team page's two other views (src/ui-coach-tactics.js, src/ui-coach-scout.js); its first has the Key
   tactics:{ name:K_('Tactics'), hint:K_('Move a slider and the pitch shows how the team will play.'), rows:[
     [K_('Shape##how a team lines up'), K_('Attack brings more line breaks for both sides. Defence brings fewer.')],
@@ -55932,6 +56100,144 @@ CLUB_SCREENS.push('s-club-sponsors');
 if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => spFit());
 Object.assign(DEFAULT_FOCUS, { 's-club-sponsors':() => $('s-club-sponsors').querySelector('.sp-row') || $('sp-back') });
 /* =========================================================
+   Training, the page (the owner, 26 Dec 2026, shown a picture: "Incorporate training ie the training individual games for focused player or team
+   improvement"; the rules: src/club-train.js). One screen, s-club-train, for a club and for a nation, opened by Training in the bar of Team and of Squad;
+   Back is whichever it came from.
+   - On the left the six to pick from, each with the skill it is for, those this coach may play (the youngest have no Tackling); the one picked has the yellow edge.
+   - On the right who it is for, One Player or Whole Team; the player with their photo, and Change, which puts the squad where the six were, a list that
+     scrolls inside itself; what one, two and three stars would bring, as it is for that player (less where little is left to gain); and Play, the
+     yellow button, beside Coach Takes It. Rest Day has its own two facts and one button.
+   - Play goes to the Skill Game's own ready card (src/practice.js), and the way out of it, played or not, is here again.
+   - Once the session is spent: what it was, its stars and what they brought, with Continue.
+   ========================================================= */
+let tnAt = -Infinity, tnFrom = 'sheet', tnG = 'kick', tnW = 'one', tnId = null, tnMine = false, tnPick = false, tnFresh = false;   // the game, who for, the player and whether you named them; the squad's list up; the session just had, so its stars are said
+const tnJob = () => hcJob();
+const tnSkill = k => T_((careerSkills().find(s => s[0] === k) || [])[1] || '');
+const tnUp = v => '+' + v.toLocaleString(langCode, { maximumFractionDigits:1 });   // +0.6, and +0,6 where a comma is the point
+const tnPips = v => Math.round(v*59/4*10)/10;            // a lift in pips as the 40 to 99 the pages show
+const tnWhen = f => (f.kind === 'club' || f.kind === 'champ' ? T_('Before Round {0}##the next game', f.round + 1) : f.kind === 'summer' ? T_('Before Test {0}##the next game', f.round + 1) : f.label);
+
+/* The button in the bar of Team and Squad: there while there is a game to train for, and Done once it is spent. */
+function tnButton(id, job, on = true) {
+  const b = $(id), why = on ? trnWhy(job) : 'none', done = why === 'done'; b.hidden = !!why && !done; if (b.hidden) return;
+  b.innerHTML = `<span data-hfit="11">${T_('Training##the button on the team page')}</span>${done ? `<span class="hsub" data-hfit="10">${T_('Done##this game’s training')}</span>` : ''}`;
+}
+function clubTrainOpen(from = tnFrom) {
+  const job = tnJob(); if (!job || !trnKey(job)) { hcHome(); return false; }
+  if (hcKids(job)) save();
+  tnFrom = from; tnPick = false; tnMine = false;
+  const last = job.trn && job.trn.last && trnOpenTo(job.trn.last[1]) ? job.trn.last[1] : trnOpenTo(tnG) ? tnG : 'kick';
+  tnGame(last, true); tnAt = performance.now();
+  renderClubTrain(); careerShow('s-club-train'); tnFit();
+  return true;
+}
+/* A game picked: its player is the one you named, while they can still gain from it, else the best use of it; with nobody who can, it is for the whole team. */
+function tnGame(id, quiet) {
+  const job = tnJob(), g = trnGame(id); if (!g || !trnOpenTo(id)) return false;
+  tnG = id;
+  if (g.k) {
+    const i = HC_KEYS.indexOf(g.k), can = m => !!m && trnMen(job).includes(m) && trnRoom(job, m, i) > 0, mine = tnMine ? hcMan(job, tnId) : null;
+    if (!can(mine)) { const m = trnFor(job, id); tnId = m ? m.id : null; tnMine = false; }
+    if (quiet || tnW === 'one') tnW = can(hcMan(job, tnId)) ? 'one' : 'team';
+  }
+  return true;
+}
+const tnStars = n => `<span class="tn-stars" role="img" aria-label="${TN_(n, '{0} Star', '{0} Stars')}">${drillStarsHtml(n)}</span>`;
+function renderClubTrain() {
+  const job = tnJob(), f = hcAhead(job), t = trnNow(job), me = hkMe(job); if (!f) return;
+  const eb = $('tn-eyebrow'); eb.setAttribute('data-hfit', '11'); eb.textContent = sideName(me) + ' · ' + tnWhen(f);
+  $('tn-games').hidden = tnPick; $('tn-list').hidden = !tnPick;
+  const at = t ? t.g : tnG;
+  $('tn-games').innerHTML = trnList().map(g => `<button class="btn tn-game" data-g="${g.id}" aria-pressed="${g.id === at}"${t ? ' disabled' : ''}><b data-hfit="14">${T_(g.name)}</b><span data-hfit="11">${g.k ? tnSkill(g.k) : T_('Fresher Legs')}</span></button>`).join('');
+  if (tnPick) tnMenDraw(job, me); else $('tn-list').innerHTML = '';
+  const S = $('tn-side'); S.classList.toggle('done', !!t); S.innerHTML = t ? tnDoneHtml(job, t, me) : tnSideHtml(job, me); squadFaces(S);
+  tnTaps();
+}
+/* The squad, to pick one from: their number for the skill, those with nothing left to gain and those with a knock saying so. */
+function tnMenDraw(job, me) {
+  const g = trnGame(tnG), i = HC_KEYS.indexOf(g.k), row = trnRow(job), fit = trnMen(job), L = $('tn-list');
+  const men = hcSquadMen(job).map(m => ({ m, room:trnRoom(job, m, i, row), can:fit.includes(m) })).sort((a, b) => (b.can && b.room > 0) - (a.can && a.room > 0) || a.m.pos - b.m.pos || hcOverall(b.m) - hcOverall(a.m) || a.m.id - b.m.id);
+  L.setAttribute('aria-label', T_('Squad'));
+  L.innerHTML = men.map(({ m, room, can }) => { const off = !can ? hkKnock(m) : room > 0 ? '' : T_('At Their Limit##no more to gain in a skill'); return `<li><button class="hy-player tn-pl${off ? ' off' : ''}" data-id="${m.id}" aria-pressed="${m.id === tnId}"${off ? ' disabled' : ''}>${squadFace(m, me, m.pos)}<span class="tn-who"><b data-hfit="13">${esc(hcName(m))}</b><span data-hfit="11">${esc(hkShirtName(m.pos))}${off ? ` · <em>${off}</em>` : ` · ${T_('Age {0}', m.age)}`}</span></span><b class="tn-n">${hcShown(m.sk[i])}</b></button></li>`; }).join('');
+  squadFaces(L);
+}
+const tnTeam = me => `<div class="tn-row">${jersey(me)}<div class="tn-who"><b data-hfit="14">${esc(sideName(me))}</b><span data-hfit="11">${T_('Next Game Only##how long the training lasts')}</span></div></div>`;
+const tnBoxes = vals => `<ul class="tn-boxes">${vals.map(([l, v]) => `<li><span data-hfit="11">${l}</span><b data-hfit="14">${v}</b></li>`).join('')}</ul>`;
+const tnWho = (job, m, me, k, change) => `<div class="tn-row">${squadFace(m, me, m.pos, 'big', SQUAD_FACE_BIG)}<div class="tn-who"><b data-hfit="14">${esc(hcName(m))}</b><span data-hfit="11">${esc(hkShirtName(m.pos))}</span><p class="tn-bits"><span>${T_('Age {0}', m.age)}</span><span data-hfit="11">${tnSkill(k)} ${hcShown(m.sk[HC_KEYS.indexOf(k)])}</span></p></div>${change ? `<button class="btn" id="tn-change" aria-expanded="${tnPick}">${tnPick ? T_('Close') : T_('Change##pick another player')}</button>` : ''}</div>`;
+function tnSideHtml(job, me) {
+  const g = trnGame(tnG);
+  if (!g.k) {
+    const tired = hcSquadMen(job).filter(m => !m.knock && m.fit > 0).length;
+    return `<h3 class="tn-h" data-hfit="16">${T_(g.name)}</h3>${tnTeam(me)}${tnBoxes([[tnSkill('stamina'), tnUp(tnPips(TRN.rest))], [T_('Tired Players'), tired || T_('None##players')]])}<div class="tn-btns"><button class="btn primary" id="tn-go"><span data-hfit="16">${T_('Rest##give the squad a day off')}</span></button></div>`;
+  }
+  const i = HC_KEYS.indexOf(g.k), one = tnW === 'one', m = one ? hcMan(job, tnId) : null, up = s => (one ? (m ? trnShown(trnWorth(job, m, i, s)) : 0) : tnPips(TRN.team[s])), can = trnCan(job, g.id, tnW, tnId);
+  const seg = `<div class="seg tn-seg" role="group" aria-label="${T_('Who For##training')}">${[['one', T_('One Player')], ['team', T_('Whole Team')]].map(([w, l]) => `<button data-w="${w}" aria-pressed="${tnW === w}"><span data-hfit="11">${l}</span></button>`).join('')}</div>`;
+  const who = one ? (m ? tnWho(job, m, me, g.k, true) : '') : tnTeam(me);
+  const no = m && !hcFree(m) ? hkKnock(m) : T_('At Their Limit##no more to gain in a skill');
+  return `${seg}${who}${tnBoxes([1, 2, 3].map(s => [TN_(s, '{0} Star', '{0} Stars'), tnUp(up(s))]))}<div class="tn-btns">${can ? `<button class="btn primary" id="tn-go"><span data-hfit="16">${T_('Play##start the game')}</span></button><button class="btn" id="tn-coach"><span data-hfit="wrap" data-hfloor="11">${T_('Coach Takes It##the training, without you')}</span></button>` : phOff(T_('Play##start the game'), no)}</div>`;
+}
+/* What the session was and what it brought. */
+function tnDoneHtml(job, t, me) {
+  const g = trnGame(t.g), m = t.w === 'one' ? hcMan(job, t.id) : null, up = t.w === 'one' ? trnShown(t.up) : tnPips(t.w === 'rest' ? TRN.rest : TRN.team[t.s]), k = g.k || 'stamina';
+  const who = m ? tnWho(job, m, me, k) : t.w === 'one' ? '' : tnTeam(me);
+  return `<div class="tn-top"><h3 class="tn-h" data-hfit="16">${T_(g.name)}</h3>${t.w === 'rest' ? '' : tnStars(t.s)}</div>${who}${tnBoxes([[tnSkill(k), up ? tnUp(up) : T_('No Gain##from a training session')]])}<div class="tn-btns"><button class="btn primary" id="tn-on">${T_('Continue')}</button></div>`;
+}
+function tnTaps() {
+  const S = $('s-club-train'); if (!S.querySelectorAll) return;
+  const tap = (sel, f) => { for (const b of S.querySelectorAll(sel)) b.addEventListener('click', e => { if (!careerTapEarly(e, tnAt)) f(b); }); };
+  tap('.tn-game', b => { if (tnGame(b.dataset.g)) { menuSound('press'); tnAgain(`[data-g="${b.dataset.g}"]`); } });
+  tap('[data-w]', b => { if (tnW !== b.dataset.w) { tnW = b.dataset.w; tnPick = false; menuSound('press'); tnAgain(`[data-w="${tnW}"]`); } });
+  tap('#tn-change', () => { tnPick = !tnPick; menuSound('press'); tnAgain(tnPick ? '.tn-pl[aria-pressed="true"]:not(:disabled), .tn-pl:not(:disabled)' : '#tn-change'); });
+  tap('.tn-pl', b => { tnId = +b.dataset.id; tnMine = true; tnPick = false; menuSound('magnet'); tnAgain('#tn-change'); });
+  tap('#tn-go', tnGo); tap('#tn-coach', () => tnTake()); tap('#tn-on', () => clubTrainBack());
+}
+/* Drawn again with the ring and the keyboard where they are wanted (to). */
+function tnAgain(to) {
+  const S = $('s-club-train'), key = S.contains && S.contains(document.activeElement), ring = typeof focusEl !== 'undefined' && !!focusEl && !!S.contains && S.contains(focusEl);
+  renderClubTrain(); tnFit(); tapUp(S);
+  const b = to && S.querySelector ? S.querySelector(to) : null; if (!b) return;
+  if (ring) setFocus(b); if (key) b.focus({ preventScroll:true });
+}
+function tnFit() { const S = $('s-club-train'); if (S.hidden) return; careerFit(S); hzFitAll(S); }
+/* Play, or Rest Day's own button. */
+function tnGo() {
+  const job = tnJob(); if (tnG === 'rest') return tnTake();
+  const club = hcClubMode, from = tnFrom, g = tnG, w = tnW, id = tnId, mine = tnMine;
+  return trnPlay(job, g, w, id, spent => {               // back from the game, played or not: this page, for the job it was opened from
+    if (mode === 'match' && !practice) { setTwo(false); startDemo(); }
+    hcClubMode = club; if (tnJob() !== job || !clubTrainOpen(from)) return;
+    if (!spent) { tnGame(g); tnW = w; tnId = id; tnMine = mine; tnAgain(); }
+    else tnSay(job);
+  });
+}
+function tnTake() {
+  const job = tnJob(); if (!trnTake(job, tnG, tnW, tnId)) return false;
+  tnPick = false; menuSound('teamsheet'); tnAt = performance.now(); tnAgain('#tn-on'); tnSay(job);
+  return true;
+}
+/* The session's end, for a screen reader. */
+function tnSay(job) { const s = $('tn-side'), t = trnNow(job), box = s.querySelector ? s.querySelector('.tn-boxes') : null; $('tn-live').textContent = t ? [T_(trnGame(t.g).name), ...(t.w === 'rest' ? [] : [TN_(t.s, '{0} Star', '{0} Stars')]), ...(box ? [box.textContent] : [])].join(', ') : ''; }
+/* Back: the squad's list away first, then where it was opened from. */
+function clubTrainBack() {
+  if (tnPick) { tnPick = false; tnAgain('#tn-change'); return; }
+  $('tn-live').textContent = ''; if (tnFrom === 'squad') hcSquadOpen('view'); else hcSheetOpen();
+}
+/* A controller: across from the six or the squad to the button that matters, and back to the one picked. */
+function tnNav(el, dx, dy) {
+  if (!el || !el.closest || dy || !dx) return null;
+  const S = $('s-club-train'), left = el.closest('.tn-list') || (el.closest('.tn-games') && (el.getBoundingClientRect().right > $('tn-games').getBoundingClientRect().right - 8)), side = el.closest('.tn-side');
+  if (dx > 0 && left) return tnPick ? $('tn-change') : S.querySelector('#tn-go') || S.querySelector('#tn-on') || S.querySelector('.tn-seg [aria-pressed="true"]');
+  if (dx < 0 && side && el.getBoundingClientRect().left < side.getBoundingClientRect().left + 40) return S.querySelector(tnPick ? '.tn-pl[aria-pressed="true"]:not(:disabled), .tn-pl:not(:disabled)' : '.tn-game[aria-pressed="true"]:not(:disabled)');
+  return null;
+}
+$('tn-back').addEventListener('click', e => { if (!careerTapEarly(e, tnAt)) clubTrainBack(); });
+$('hz-train').addEventListener('click', e => { if (!careerTapEarly(e, hkSheetAt)) clubTrainOpen('sheet'); });
+$('hq-train').addEventListener('click', e => { if (!careerTapEarly(e, hkSquadAt)) clubTrainOpen('squad'); });
+if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', tnFit);
+CLUB_SCREENS.push('s-club-train');                     // Escape is its Back (src/ui-club.js)
+$('s-club-train').addEventListener('keydown', e => { if (e.repeat && (e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('button')) e.preventDefault(); });   // a key held down is one press
+Object.assign(DEFAULT_FOCUS, { 's-club-train':() => $('tn-go') || $('tn-on') || $('tn-back') });
+/* =========================================================
    A club's dilemma on its own screen, s-club-ask (the rules: src/club-ask.js; the owner, 24 Dec 2026), laid out as Career's card (.cr-dilemma,
    src/career-life.js): the question with Back beside it, then two or three big buttons, each its picture, its name and what it does. One about a player
    has their photo beside the question, and their name, character and mood over it (the owner, 26 Dec 2026).
@@ -56997,6 +57303,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
   traits:{ TRAITS, TRAIT, teamStars, teamTraitNames, careerTraitIds, arm:traitsArm, on:traitOn, call:traitCall, marks:traitMarks, kicker:traitKicker, band:traitBand, hash:traitHash, chips:careerTraitChips, doKick, penChoice, catchBall, updateBallAir, goalKick, steer },
   importer:{ levelFrom:importLevelFrom, level:importLevel, top:importTop, levelStep:importLevelStep, url:importUrl, parse:importParse, read:importRead, fetch:importRequest, fetchWith:importFetch, service:importService, cleanWeb:importClean, body:importBody, nav:importNav, SERVICE:IMPORT_SERVICE, WEB:IMPORT_WEB, serviceUrl:() => importServiceUrl, setService:u => { importServiceUrl = typeof u === 'string' && u ? u : IMPORT_SERVICE; }, doc:importDoc, fit:importFit, focusEl:importFocusEl, ABILITIES, name:importName, personal:importPersonal, short:importShort, same:importSame, sides:importSides, save:importSave, clean:cleanImportLeague, others:importOthers, teams:importTeams, shown:importShown, open:importOpen, go:importGo, run:importRun, alt:importAlt, render:importRender, state:() => importUi, league:() => importLeague, setLeague:v => { importLeague = v; }, http:importHttp, gate:importGate, setGate:f => { importGateHook = f; }, POOL:IMPORT_POOL, MAX_REQUESTS:IMPORT_MAX_REQUESTS, MAX_SIDES:IMPORT_MAX_SIDES, UA:IMPORT_UA, SOURCES:IMPORT_SOURCES, MSG:IMPORT_MSG },
   sduel:{ SDUEL, state:() => sduel, open:sduelOpen, begin:sduelBegin, fresh:sduelFresh, turn:sduelTurn, leave:sduelLeave, rematch:sduelRematch, back:sduelBack, view:sduelView, pool:sduelPool, draw:sduelDraw, beat:sduelBeat, points:sduelPoints, state2:sduelState, winner:sduelWinner, who:sduelWho, name:sduelName, stream:sduelStream, hash:sduelHash, deal:sduelDeal, measure:sduelMeasure, half:sduelHalf, rnd:() => rnd, RND_BASE, len:() => sduelLen, tap:v => { sduelTap = v; } },   // the Skills Duel (src/duel.js)
+  train:{ R:TRN, GAMES:TRN_GAMES, key:trnKey, now:trnNow, why:trnWhy, list:trnList, men:trnMen, room:trnRoom, row:trnRow, worth:trnWorth, gain:trnGain, first:trnFor, can:trnCan, spend:trnSpend, give:trnGive, take:trnTake, play:trnPlay, auto:trnAuto, up:trnUp, shown:trnShown, coach:trnCoachStars, clean:trnClean, open:clubTrainOpen, back:clubTrainBack, go:tnGo, coachGo:tnTake, pick:tnGame, draw:() => { renderClubTrain(); tnFit(); }, state:() => ({ from:tnFrom, g:tnG, w:tnW, id:tnId, pick:tnPick }) },
   drills:{ DV, DV_VIEW, dvOn, dvTurn, dvCovered, dvCamera, PACE:DRILL_PACE, rate:drillRate, DEMO, demoStart, demoSkip, demoStop, demoLast:() => demoLast, DRILL_IDS, DRILLS:PRACTICE_DRILLS, KIT:DRILL_KIT, start:practiceStart, state:() => practice, result:practiceResult, starsOf:drillStarsOf, RUN:DRILL_RUN, EGG:DRILL_EGG, CIRCLE:DRILL_CIRCLE, CONES:DRILL_CONES, TACKLE:DRILL_TACKLE, KICKS:DRILL_KICKS, DRIVE:DRILL_DRIVE, ROUNDS:DRILL_ROUNDS, GAP:DRILL_GAP, DEFEND:DRILL_DEFEND, gapMark, gapRestage, defendRestage, TAG:DRILL_TAG, BACK:DRILL_BACK, COACH:PRACTICE_COACH, barred:practiceBarred, nextId:practiceNextId, groups:practiceGroups, tackleVerdict, tackleWhy:TACKLE_WHY, backVerdict, tagCanPull, tagLevel, tagLevers, drillName, drillMark, drillCanPull, practiceYoung, circleStartE, circleChestBox, driveGaugeBox, circleLap, circleRadius, circleRunAt, circleSpot, eggThrow, eggRing, tackleMeterBox, tackleRunScale, labels:drillLabels, hudSync:drillHudSync, icons:DRILL_ICONS },
   kids:{ KIDS, KIDS_SCALE, KIDS_ADAPT, KIDS_EASY, ready:kidsReady, tune:kidsTune, derby:kidsDerby, step:kidsStep, next:kidsNext, adapt:kidsAdapt, KIDS_WORDS, KIDS_GATE, KIDS_ASKS, kidsLevel, segIndex:kidsSegIndex, segSet:kidsSegSet, parentGate, minis:{ ask:minisAsk, open:() => minisCard, close:minisClose, on:minisOn }, gate:() => kidsGate, type:kidsGateType, del:kidsGateDelete, close:kidsGateClose, rest:() => kidsGateRest, wake:kidsGateWake, GATE_KEY:KIDS_GATE_KEY, relaunch:() => { kidsGateMiss = 0; kidsGateRests = 0; kidsGateRest = null; kidsGateLoad(); }, strike:kidsStrike, diffOf, catchBall, steerAim, startScrum, startLineout, kidsSwitch, kidsChase },
   native:{ on:nativeOn, plugin:nativePlugin, call:nativeCall, boot:nativeBoot, start:nativeStart, webOnly:nativeWebOnly, bars:nativeBars, saved:nativeSaved, mirror:nativeMirror, late:nativeLate, putBack:nativePutBack, isSave:nativeIsSave, buzz:nativeBuzz, back:nativeBack, state:() => nativeApp },
