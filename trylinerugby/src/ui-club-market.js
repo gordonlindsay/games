@@ -1,14 +1,14 @@
 /* =========================================================
    Transfers (Club 5; made a scouting page all season, the owner, 26 Dec 2026: "Allow me to scout and shortlist players outside the window by searching for
    position for example"; shown pictures 1 to 4. The rules: src/club-market.js, src/club-scout.js, src/club-moves.js). One screen, s-club-market, open all year:
-   - Across the top the money, the wages against the limit, and the signings left in this window, or with no window open when the next one is; ?, Contracts and
-     Back beside them.
+   - Across the top the money alone; ?, Contracts and Back beside it. The window, how long it is open or when it opens, and the signings left in it are beside the list with nobody picked
+     and on Sign, where they matter (the owner, 27 Dec 2026: "make the UI cleaner"); the wages against the limit are on Contracts and Money, and after a signing on Sign.
    - Three views: Search, Shortlist (how many are on it) and Bids (for your own players, how many are to answer). Search has three choices, Position, Where and
      Age, each opening a card (mkCard): the position card has your best's rating at each shirt, Where what opens each place and where you stand. They stay as they
-     were left while you have the club. A row a player: shirt, name, club or country, age, potential where the game shows it (hzPotOf), the fee and the wage, the
-     Overall; one who cannot be signed, or whom you could not pay for as things stand, is dimmed and says why. On the Shortlist a row says where he stands.
+     were left while you have the club. A row a player: shirt, name, age, potential where the game shows it (hzPotOf), the fee and the Overall; the club or country and the
+     wage are beside yours with a tap; one who cannot be signed, or whom you could not pay for as things stand, is dimmed and says why. On the Shortlist a row says where he stands.
    - A tap on a row shows the player beside your best at that shirt (the team sheet's numbers, hzStats). With no window open Add to Shortlist is the page's yellow
-     button, and once on it a dashed Sign says when, beside Take Off. With one open, Sign (a first tap says what is left after it, a second signs) beside Shortlist
+     button, beside a dashed Sign that says when; once on it Take Off. With one open, Sign (a first tap says what is left after it, a second signs) beside Shortlist
      or Take Off. A bid shows what you get and who is left at that shirt: Accept (two taps the same way), Ask for More once, or Decline.
    - Each listed player has an initial (clubMarketIni, clubManOf): somebody else may have the surname.
    Opened by Transfers on the club's page, its close season, Squad and Contracts, by a shirt's name on Squad (Search at that shirt), and by Automatic's summary
@@ -57,24 +57,23 @@ const mkFrom = (job, x) => (x.club ? mkClub(job, x.club) : x.land ? clubLandName
 function renderClubMarket() {
   const job = clubJob, V = clubMarket(job), shut = mkShut(V.why), places = clubPlaces(job), short = clubShort(job); if (!places.some(p => p.id === mkSeek.where && p.open)) mkSeek.where = 'local';   // a place can shut again: the reputation goes both ways
   const list = mkView === 'bids' ? V.bids : mkView === 'short' ? short : clubSearch(job, mkSeek);
-  const sum = (lbl, v, cls = '') => `<li class="${cls}"><span class="lbl" data-fit>${lbl}</span><b data-fit>${v}</b></li>`, when = cls => sum(T_('Window##when players can be signed'), esc(mkWhen(job)), cls);   // v: HTML, a coin's amount or a plain number
-  $('mk-eyebrow').textContent = sideName(clubSide(job));   // no season's number: the close season is between two (clubWhen, src/ui-club.js)
-  $('mk-sums').innerHTML = sum(T_('Money'), clubCoin(V.money), V.money < 0 ? 'red' : '') + sum(V.cap != null ? T_('Wages / Limit') : T_('Wages'), clubCoin(V.bill) + (V.cap != null ? ' / ' + esc(clubMoneyNum(V.cap)) : '')) + (shut ? when('mk-when') : sum(T_('Signings Left'), String(V.left)) + (V.window === 'mid' ? when('mk-till') : ''));   // when it shuts, halfway through a season: in the summer it is the season's start
+  const sum = (lbl, v, cls = '') => `<li class="${cls}"><span class="lbl" data-fit>${lbl}</span><b data-fit>${v}</b></li>`;   // v: HTML, a coin's amount or a plain number
+  $('mk-sums').innerHTML = sum(T_('Money'), clubCoin(V.money), V.money < 0 ? 'red' : '');
   const red = V.why === 'red'; $('mk-red').hidden = !red; $('mk-red').textContent = !red ? '' : V.free.some(x => !x.why) ? T_('In the Red: Free Agents Only') : T_('In the Red: No Signings');
   if (mkPick != null && !list.some(x => x.id === mkPick)) { mkPick = null; mkArmed = false; }
   const n = { short:short.length, bids:V.bids.length }, keep = mkPlace();   // the list is drawn again: the scroll, the keyboard's place and the controller's ring stay
   const chip = (id, lbl, v) => `<button class="btn mk-chip" data-ask="${id}" aria-haspopup="dialog"><span class="mk-ck"><span class="lbl">${lbl}</span><b data-hfit="11">${esc(v)}</b></span></button>`;
   $('mk-bar').innerHTML = `<div class="seg mk-tabs" role="group" aria-label="${T_('Transfers')}">${Object.entries(MK_VIEWS).map(([k, l]) => `<button data-view="${k}" aria-pressed="${mkView === k}"><span data-hfit>${T_(l)}</span>${n[k] ? `<b class="mk-n">${n[k]}</b>` : ''}</button>`).join('')}</div>`
     + (mkView === 'search' ? `<div class="mk-chips" role="group" aria-label="${T_('Search##for players')}">${chip('pos', T_('Position'), mkPosSay(mkSeek.pos))}${chip('where', T_('Where##to look for players'), T_(CLUB_WHERE[mkSeek.where]))}${chip('age', T_('Age'), mkAgeSay(mkSeek.age))}</div>` : '');
-  const line = (t, cls = '') => `<span class="mk-c ${cls}" data-hfit="11">${t}</span>`, fee = x => (x.fee ? [line(clubCoinIn(q => T_('Fee {0}##a transfer', q), x.fee))] : []), pay = x => line(clubCoinIn(q => T_('Wage {0}##a season', q), x.wage));
+  const line = (t, cls = '') => `<span class="mk-c ${cls}" data-hfit="11">${t}</span>`, fee = x => [line(x.fee ? clubCoinIn(q => T_('Fee {0}##a transfer', q), x.fee) : T_('Free Agent'))];
   const row = x => {
     const m = x.m, bid = mkView === 'bids', stars = m ? hzPotOf(m) : 0, gone = x.why === 'gone', why = gone ? '' : mkWhySay(mkShut(x.why) ? mkFar(job, x) : x.why, bid), no = gone || why;
     const cost = bid ? [line(esc(x.back ? T_('{0} Are Back##with a better bid', mkClub(job, x.club)) : mkClub(job, x.club))), line(clubCoinIn(q => T_('Bid {0}##an amount', q), x.amount))]
-      : x.say ? [line(esc(x.say), 'mk-st ' + x.state), ...(gone ? [] : x.note ? [line(esc(x.note))] : x.fee ? fee(x) : [pay(x)])] : [...fee(x), pay(x)];
-    const at = [bid || !m ? hkShirtName(m ? m.pos : x.pos) : x.say && clubIsFree(x) ? hkShirtName(m.pos) : mkFrom(job, x), ...(m ? [T_('Age {0}', m.age)] : [])].join(' · ');
-    const name = `<span class="mk-top"><b class="mk-nm" data-hfit>${esc(mkName(x))}</b>${stars ? hkPotStars(m) : ''}</span>`, whose = `<span class="mk-at" data-hfit="11">${esc(at)}</span>`;
-    const said = bid || !!x.say, text = said ? `<span class="mk-l1">${name}${cost[0]}</span><span class="mk-l2">${whose}${cost[1] || ''}</span>` : `${name}${whose}<span class="mk-cost">${cost.join('')}</span>`;   // words beside the name, a club's in them: each line shares the width in its own way
-    return `<li><button class="hy-player mk-row${said ? ' said' : ''}${no ? ' no' : ''}" data-id="${x.id}" aria-pressed="${mkPick === x.id}"><i class="mk-num" aria-hidden="true">${m ? m.pos : x.pos}</i>${text}${m ? `<em class="mk-ovr" aria-label="${T_('Overall {0}', hcOverall(m))}">${hcOverall(m)}</em>` : ''}${why ? `<small class="mk-why">${esc(why)}</small>` : ''}</button></li>`;
+      : x.say ? [line(esc(x.say), 'mk-st ' + x.state), ...(gone ? [] : x.note ? [line(esc(x.note))] : x.fee ? fee(x) : [])] : fee(x);
+    const at = m ? T_('Age {0}', m.age) : '';           // their shirt is the number beside the name, whose they are and the wage in the panel (the owner, 27 Dec 2026: "make the UI cleaner")
+    const name = `<span class="mk-top"><b class="mk-nm" data-hfit>${esc(mkName(x))}</b>${stars ? hkPotStars(m) : ''}</span>`, said = bid || !!x.say, whyNot = why ? `<small class="mk-why">${esc(why)}</small>` : '', own = said && !!cost[1];   // own: words on the right of the second line too, so why not has a line to itself
+    const whose = !at && (!why || own) ? '' : `<span class="mk-at" data-hfit="11">${esc(at)}${why && !own ? `${at ? ' · ' : ''}${whyNot}` : ''}</span>`, text = said ? `<span class="mk-l1">${name}${cost[0]}</span><span class="mk-l2">${whose}${cost[1] || ''}</span>` : `${name}${whose}<span class="mk-cost">${cost.join('')}</span>`;   // words beside the name, a club's in them: each line shares the width in its own way
+    return `<li><button class="hy-player mk-row${said ? ' said' : ''}${no ? ' no' : ''}" data-id="${x.id}" aria-pressed="${mkPick === x.id}"><i class="mk-num" aria-hidden="true">${m ? m.pos : x.pos}</i>${text}${m ? `<em class="mk-ovr" aria-label="${T_('Overall {0}', hcOverall(m))}">${hcOverall(m)}</em>` : ''}${own ? whyNot : ''}</button></li>`;
   };
   const none = mkView === 'search' ? T_('Nobody Found') : mkView === 'short' ? T_('Nobody Yet##on the shortlist') : red ? T_('In the Red: No Bids') : shut && mkOpens(job) ? T_('No Bids Until Round {0}', clubMidRounds(job).from) : shut ? (V.why === 'new' ? T_('No Bids Until Halfway##through your first season') : T_('No Bids Until Summer')) : T_('No bids to answer.');
   $('mk-list').innerHTML = list.length ? list.map(row).join('') : `<li><p class="hy-none">${esc(none)}</p></li>`;
@@ -83,11 +82,14 @@ function renderClubMarket() {
   tap('mk-list', '.mk-row', b => mkPickTap(mkView === 'bids' ? +b.dataset.id : b.dataset.id));
   mkSide(V, list); mkFit(); mkPut(keep);
 }
-/* The player picked beside yours, with what can be done (why not, or when, in the button's place); with nobody picked, what was just done. How it all works is behind the ? (src/page-help.js). */
+/* The player picked beside yours, with what can be done (why not, or when, in the button's place); with nobody picked, what was just done, when the window is and the signings left in
+   it; with nobody to pick either, nothing. How it all works is behind the ? (src/page-help.js). */
 function mkSide(V, list) {
-  const job = clubJob, x = list.find(q => q.id === mkPick), side = $('mk-side');
+  const job = clubJob, x = list.find(q => q.id === mkPick), side = $('mk-side'), shut = mkShut(V.why), pair = (l, v) => T_('{0}: {1}##a label and what it holds', l, v), left0 = pair(T_('Signings Left'), V.left);
+  side.hidden = !x && !mkSaid && !list.length;
   if (!x) {
-    side.innerHTML = `<div class="mk-help">${mkSaid ? `<p class="mk-said">${esc(mkSaid)}</p>` : ''}${list.length ? `<p class="ph-tap">${T_('Tap a Player')}</p>` : ''}</div>`;
+    const when = mkWhen(job), r = clubMidRounds(job).from, win = shut && when === T_('From Round {0}', r) ? T_('Window Opens in Round {0}', r) : shut || V.window === 'mid' ? pair(T_('Window##when players can be signed'), when) : '';   // in the summer it is open until the season starts
+    side.innerHTML = `<div class="mk-help">${mkSaid ? `<p class="mk-said">${esc(mkSaid)}</p>` : ''}${list.length ? `<p class="ph-tap">${T_('Tap a Player')}</p>` : ''}${mkView === 'bids' ? '' : [V.why ? '' : left0, win].filter(Boolean).map(t => `<p class="mk-win">${esc(t)}</p>`).join('')}</div>`;
     return;
   }
   const bid = mkView === 'bids', gone = x.why === 'gone', off = `<button class="btn" id="mk-off"><span data-hfit="11">${T_('Take Off##the shortlist')}</span></button>`;
@@ -109,30 +111,17 @@ function mkSide(V, list) {
   const risk = !bid && !x.why && clubRedAhead(job, x);   // the warning (the owner, 23 Dec 2026): on Sign, and again before the second tap. There it has a line, so of the two sums the one a signing moves most is kept: the money for a fee, the wages for a free agent
   const wages = bid ? '' : clubCoinIn(q => T_('Wages After: {0}', q), V.bill + clubWageNow(job, x)), rose = bid && mkRose && mkRose[0] === x.id ? ' ' + clubCoinIn(q => T_('Up {0}##a bid, by an amount', q), mkRose[1]) : '';
   const brief = !bid && now && x.years === 1 ? [esc(T_('Until Season’s End##a contract'))] : [];   // signed halfway on a year's contract: it is over with the season, and said in the place of one of the two sums (the less moved), or with the warning of both
-  const under = (mkArmed ? (bid ? [after] : [...brief, ...(risk && brief.length ? [] : risk || brief.length ? [x.fee ? after : wages] : [after, wages])]) : bid ? [clubCoin(x.amount) + rose] : x.drop && !risk ? [esc(T_('Wants More to Drop a Level'))] : []).map(q => `<span>${q}</span>`).join(' ') + (risk ? `<b class="mk-risk">${esc(T_('Season Likely to End in the Red'))}</b>` : '');
+  const under = (mkArmed ? (bid ? [after] : [...brief, ...(risk && brief.length ? [] : risk || brief.length ? [x.fee ? after : wages] : [after, wages])]) : bid ? [clubCoin(x.amount) + rose] : risk ? [] : x.drop ? [esc(T_('Wants More to Drop a Level'))] : [esc(left0)]).map(q => `<span>${q}</span>`).join(' ') + (risk ? `<b class="mk-risk">${esc(T_('Season Likely to End in the Red'))}</b>` : '');
   const full = !x.short && clubShort(job).length >= CLUBX.most, yellow = !bid && mkShut(x.why) && !x.short;   // yellow: with no window open, the shortlist is what the page is for
   const add = yellow ? T_('Add to Shortlist') : T_('Shortlist##put a player on it');
   const list1 = bid || mkArmed ? '' : x.short ? off : full ? phOff(add, T_('Full ({0})##the shortlist', CLUBX.most)) : `<button class="btn${yellow ? ' primary' : ''}" id="mk-add"><span class="mk-go" data-hfit="11">${add}</span></button>`;
-  const first = gone || yellow ? '' : x.why ? phOff(bid ? T_('Accept##a bid') : T_('Sign##a player'), esc(mkWhySay(x.why, bid))) : `<button class="btn primary${mkArmed ? ' armed' : ''}" id="mk-go"><span class="mk-go" data-hfit>${go}</span>${under ? `<span class="hsub">${under}</span>` : ''}</button>`;   // armed, it has the width: its words are long in French
+  const first = gone ? '' : x.why ? phOff(bid ? T_('Accept##a bid') : T_('Sign##a player'), esc(mkWhySay(x.why, bid))) : `<button class="btn primary${mkArmed ? ' armed' : ''}" id="mk-go"><span class="mk-go" data-hfit>${go}</span>${under ? `<span class="hsub">${under}</span>` : ''}</button>`;   // armed, it has the width: its words are long in French
   const answer = !bid || mkArmed ? '' : (x.asked ? '' : `<button class="btn" id="mk-ask"><span data-fit="wrap">${T_('Ask for More##of a club, for a player')}</span></button>`) + `<button class="btn" id="mk-no"><span data-hfit="11">${T_('Decline##a bid')}</span></button>`;
   side.innerHTML = `${names}${hzStats(A, B, A.pos, own)}${ends ? `<p class="mk-left mk-pair" data-fit="wrap">${esc(men.length ? ends : left + ' ' + ends)}</p>` : left ? `<p class="mk-left" data-fit="wrap">${esc(left)}</p>` : ''}
     <div class="mk-btns${answer && !x.asked ? ' three' : ''}">${first}${list1}${answer}</div>`;
   on('mk-go', mkGo); on('mk-no', mkNo); on('mk-ask', mkMore); on('mk-add', () => mkShortGo(x)); on('mk-off', () => mkShortGo(x));
 }
-function mkFit() { if ($('s-club-market').hidden) return; mkSumsFit(); careerFit($('s-club-market')); hzFitAll($('s-club-market')); }
-/* The figures in the head as one group: one size, and their labels on one line, for all of them, down to MK_SUM together; still too wide, first without when the window shuts (the ? and Squad's
-   Transfers have it), then closer together, and last (a long language on a small phone) with the labels broken onto two lines. The same whichever view is open. */
-const MK_SUM = [16, 11, 14];                            // the least a figure and its label go to together; and a figure with the labels on two lines
-function mkSumsFit() {
-  const ul = $('mk-sums'); if (!ul.clientWidth || !ul.querySelector) return;
-  const as = (...on) => { for (const c of ['one', 'less', 'tight', 'two']) ul.classList.toggle(c, on.includes(c)); };
-  as(); for (const v of ['--sum', '--sum-l']) ul.style.setProperty(v, '');
-  const fig = ul.querySelector('b'), lbl = ul.querySelector('.lbl'); if (!fig || !lbl) return;
-  const most = parseFloat(getComputedStyle(fig).fontSize), mostL = Math.max(MK_SUM[1], parseFloat(getComputedStyle(lbl).fontSize));
-  const wide = () => { const all = [...ul.children].filter(e => e.getClientRects().length); return all[all.length - 1].getBoundingClientRect().right - all[0].getBoundingClientRect().left > ul.getBoundingClientRect().width + 0.5; };
-  const fits = (least, ...on) => { as('one', ...on); for (let px = most; px >= least; px--) { ul.style.setProperty('--sum', px + 'px'); ul.style.setProperty('--sum-l', Math.max(MK_SUM[1], mostL - (most - px)) + 'px'); if (!wide()) return true; } return false; };
-  if (!fits(MK_SUM[0]) && !fits(MK_SUM[0], 'less') && !fits(MK_SUM[0], 'less', 'tight') && !fits(MK_SUM[2], 'less', 'tight', 'two')) as();
-}
+function mkFit() { if ($('s-club-market').hidden) return; careerFit($('s-club-market')); hzFitAll($('s-club-market')); }
 /* Where the keyboard and the ring are, by what they are on, and how far down the list is; put back once drawn again (the next row for one that
    has gone). Shared with Contracts (src/ui-club-deals.js): scr the screen, list its list, keys what can be on. */
 function listPlace(scr, list, keys) {

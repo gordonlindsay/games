@@ -12479,7 +12479,7 @@ let practice = null;
    Since 1.12 it goes up by one with every change that goes live, so whoever is testing can say which copy they have (the owner, 26 Dec 2026:
    "Version number is ok"; tools/version.mjs holds a pull request to it). The app's store version (app/package.json, 1.0.0) is the app's, and
    apart from this. */
-const GAME_VERSION = '1.36';
+const GAME_VERSION = '1.38';
 
 /* =========================================================
    Data
@@ -53344,7 +53344,7 @@ function squadFacesDraw(all) {
      (hcDefaultNation), and Take the Job starts it. Its note is the job's fixture (renderManageHome). Career is the Player career alone,
      as before Head Coach; until 20 Dec 2026 Career's New screen was Player | Head Coach and a chooser sat in front of both.
    - The hub (s-coach): the next fixture, one button (Pick Squad on Squad Day, then Pick Team for each Test), Squad and Table under it,
-     and the job on the left: the nation, the year, the target and the record. A window's end (s-coach-end) and the close season
+     and the job on the left: the nation, the target and the record (the year, the window and the place are under the title). A window's end (s-coach-end) and the close season
      (s-coach-close) take the hub's place while they are due.
    - Squad Day (s-coach-squad): the pool by shirt, the 12 already picked (Pick For Me's), each man's tick box picking or dropping him, a
      tap anywhere else on his row opening his sheet, Announce Squad at 12. The same screen from the hub's Squad shows the pool, and a tap
@@ -53427,6 +53427,9 @@ function manageTeam() {
   const hc = hcJob(); if (!hc) return;
   if (clubLinked() || hcIsClub(hc)) clubNextGo(); else if (hc.stage === 'squad') hcSquadOpen('pick'); else hcSheetOpen();
 }
+/* A page's title. What stood over it in small letters (whose, which round, which season) is for a screen reader now (the owner, 27 Dec 2026: "Take out the
+   subheaders and superfluous text. Make the UI cleaner"): what the page itself needs of it is in its own place there. */
+const hcTitle = (id, title, ...more) => { const e = $(id); e.textContent = title; e.setAttribute('aria-label', [title, ...more].filter(Boolean).join(', ')); };
 const hkFitWord = m => T_(HC_FIT_NAMES[clamp(m.fit, 0, 2)]);
 /* Form as a small arrow, its words for a screen reader (never a glyph from the arrows' block: tools/career.mjs). */
 function hkForm(m) {
@@ -53573,30 +53576,31 @@ function hcHubOpen(advanced = false) {
   renderHc(); careerShow('s-coach'); hkHubAt = performance.now();
   if (advanced === true && hc.stage === 'squad' && hc.target) menuSound('message');
 }
-const hcEyebrow = hc => sideName(hkMe(hc)) + ' · ' + (hcIsClub(hc) ? clubLeague(hc) : T_(HC_WINDOWS[hc.win] || HC_WINDOWS.champ));
+const hcWhose = hc => sideName(hkMe(hc)) + ' · ' + (hcIsClub(hc) ? clubLeague(hc) : T_(HC_WINDOWS[hc.win] || HC_WINDOWS.champ));
 /* The window's own draw: a Championship's table, the Summer Tests' three, or the World Cup's pools and knockouts. */
 const hcTableName = hc => (hc.cup ? careerDrawName(hc.cup) : hc.tests ? T_('Summer Tests') : T_('Table##league'));
 function hcCardHtml(hc) {
   const me = hkMe(hc), T = hc.totals, ovr = overallOf(hcSevenSide(hc) || me);   // the seven you have picked, as the team sheet's shirt shows it (the nation's own row until Head Coach v2)
   const stat = (lbl, v) => `<span class="hk-stat"><span class="lbl" data-fit>${lbl}</span><b>${v}</b></span>`;
   return `<div class="cr-id"><span class="cr-shirt">${jersey(me)}</span>
-      <div class="cr-who"><p class="eyebrow" data-fit="wrap">${T_('Head Coach')} · ${T_('Year {0}', hc.year)}</p><h3 data-fit="wrap">${esc(sideName(me))}</h3>${careerCabinetHtml({ trophies:hc.trophies })}</div>
+      <div class="cr-who"><h3 data-fit="wrap">${esc(sideName(me))}</h3>${careerCabinetHtml({ trophies:hc.trophies })}</div>
       <span class="cr-ovr" aria-label="${T_('Overall {0}', ovr)}"><b>${ovr}</b><span>${T_('Overall')}</span></span></div>
     ${hc.target ? `<div class="hk-target"><span class="lbl">${T_('Target')}</span><b data-fit="wrap">${esc(hcTargetText(hc.target))}</b></div>` : ''}
     <div class="hk-stats">${stat(T_('Tests'), T.tests)}${stat(T_('Won'), T.won)}${stat(T_('Drawn'), T.drawn)}${stat(T_('Lost'), T.lost)}</div>`;
 }
+let hkLeaving = false;                                  // Resign tapped once
 function renderHc() {
   const hc = hcJob(), f = hcAhead(hc), squad = hc.stage === 'squad';
   $('hk-card').innerHTML = hcCardHtml(hc);
-  $('hk-eyebrow').textContent = hcEyebrow(hc);
   $('hk-title').textContent = squad ? T_('Squad Day') : f ? f.label : T_('Year {0}', hc.year);
-  const line = hc.cup ? careerCupLine({ cup:hc.cup }) : hc.season && hc.season.round ? ordinal(careerPlace(hc.season)) : '';
-  $('hk-line').textContent = line; $('hk-line').hidden = !line;
+  const win = T_(HC_WINDOWS[hc.win] || HC_WINDOWS.champ), line = [T_('Year {0}', hc.year), win === hcTableName(hc) ? '' : win, hc.cup ? careerCupLine({ cup:hc.cup }) : hc.season && hc.season.round ? ordinal(careerPlace(hc.season)) : ''].filter(Boolean).join(' · ');   // the Summer Tests' name is on their button, once
+  $('hk-line').textContent = line;
   mbarGo('hk-now', !hkWaits() ? (squad ? T_('Pick Squad') : T_('Pick Team')) : clubJob.stage === 'sacked' ? T_('Find a New Club') : clubJob.stage === 'tests' ? T_('Club Game First') : T_('Back to Club##the club’s hub'));   // both jobs (Club 3): the club's step comes first in the calendar, and Team is that
   $('hk-next').innerHTML = f ? careerFixtureHtml(f).replace(/data-fit>([^<]*)</g, (x, n) => `data-fit="wrap">${hkWbr(n)}<`) : '';   // smaller on one line first, イングランド whole, then two lines (at 女子 only, hkWbr)
   $('hk-back').setAttribute('aria-label', clubLinked() ? T_('Back') : T_('Back to Menu')); $('hk-back').classList.toggle('mb-menu', !clubLinked());   // both jobs: this page is a step in from the club's, and its < goes back there
-  $('hk-table').textContent = hcTableName(hc);
+  $('hk-table').textContent = hcTableName(hc); hkResignOff();
 }
+function hkResignOff() { hkLeaving = false; for (const id of ['hk-resign', 'hy-resign']) { $(id).textContent = T_('Resign##leave the job of coaching a nation'); $(id).classList.remove('warn'); } }
 /* Every button of the hub held for a moment after it comes up (hkHubAt): a double tap on Next, Continue or Announce Squad never lands on
    Pick Team, Squad, Skip Ahead or Back (the review of Head Coach v2, 21 Dec 2026: Skip Ahead's Continue tapped twice opened the team sheet). */
 const hkHub = f => e => { if (!careerTapEarly(e, hkHubAt)) f(e); };
@@ -53605,6 +53609,14 @@ barTap('hk-play', () => manageTeam());
 $('hk-now').addEventListener('click', hkHub(() => manageTeam()));
 barTap('hk-squad', () => hcSquadOpen(hkWaits() ? 'view' : 'pick'));   // on Squad Day the picking, as Team is (hcSquadOpen: any other day it is the squad to look at)
 $('hk-table').addEventListener('click', hkHub(hcTableOpen));
+/* Resign, on the nation's own page (the owner, 27 Dec 2026: "Allow me to resign from national coach too"): two taps, as Start Fresh on Manage, which did
+   it until then and never said so. A nation the club's call gave: the club carries on, its Union Watch from 0 (hcEnd), so a nation can call again. */
+function hkResign(id) {
+  if (!hkLeaving) { hkLeaving = true; confirmArm(); $(id).textContent = T_('Tap Again to Resign'); $(id).classList.add('warn'); return; }
+  if (confirmSoon()) return;
+  const both = clubLinked(); hkLeaving = false; hcEnd(); if (both) clubHubOpen(); else manageOpen('nation');
+}
+$('hk-resign').addEventListener('click', hkHub(() => hkResign('hk-resign')));
 $('hk-skip').addEventListener('click', hkHub(() => { if (clubLinked()) hcClubMode = true; hcSkipOpen(); }));   // both jobs: the club's Skip Ahead, which runs both
 $('hk-back').addEventListener('click', hkHub(() => (clubLinked() ? clubHubOpen() : goHome($('b-manage')))));   // Menu, as the club's page has it
 
@@ -53623,10 +53635,9 @@ function hcSquadOpen(mode) {
 }
 function renderHcSquad() {
   const hc = hcJob(), pick = hkSquadMode === 'pick', kids = hkKids(), squad = new Set(hc.squad || []);
-  $('hq-eyebrow').textContent = hc.stage === 'close' ? sideName(hkMe(hc)) + ' · ' + T_('Close Season') : hcEyebrow(hc);
-  $('hq-title').textContent = pick ? T_('Squad Day') : T_('Squad');
+  hcTitle('hq-title', pick ? T_('Squad Day') : T_('Squad'), hc.stage === 'close' ? sideName(hkMe(hc)) + ' · ' + T_('Close Season') : hcWhose(hc));
   const over = pick ? hkSel.size - HC.squad : 0, off = over > 0 ? ' · ' + T_('Take {0} Out', over) : over < 0 ? ' · ' + T_('Pick {0} More', -over) : '';   // why Announce Squad is off
-  $('hq-line').textContent = pick ? hkSquadNote || T_('{0} of {1} picked', hkSel.size, HC.squad) + off : ''; $('hq-line').hidden = !pick; hkSquadNote = null;
+  $('hq-line').textContent = pick ? hkSquadNote || sideName(hkMe(hc)) + ' · ' + T_('{0} of {1} picked', hkSel.size, HC.squad) + off : ''; $('hq-line').hidden = !pick; hkSquadNote = null;
   $('hq-auto').hidden = !pick || kids; $('hq-go').hidden = !pick;
   $('hq-go').disabled = pick && hkSel.size !== HC.squad; $('hq-go').innerHTML = T_('Announce Squad') + (cbRun ? `<span class="hsub">${T_('Skip Ahead Carries On')}</span>` : '');   // cbRun: Automatic brought it up, and the announcement answers it
   $('s-coach-squad').classList.toggle('hq-view', !pick);
@@ -53638,7 +53649,7 @@ function renderHcSquad() {
   const cols = [];
   for (let s = 1; s <= HC.xi; s++) {
     const men = hc.pool.filter(m => m.pos === s).sort((a, b) => hcOverall(b) - hcOverall(a) || a.id - b.id);
-    cols.push(`<div class="hq-col"><p class="hq-head"><b>${s}</b><span class="lbl" data-fit>${hkShirtName(s)}</span></p>${men.map(m => {
+    cols.push(`<div class="hq-col"><p class="hq-head"><b>${s}</b><span class="lbl" data-fit>${hqShirt(s)}</span></p>${men.map(m => {
       const on = pick ? hkSel.has(m.id) : squad.has(m.id), called = !pick && hcIsClub(hc) && hc.stage === 'tests' && !on, tired = !pick && (m.fit > 0 || m.knock || called), moody = !pick && !tired && hcIsClub(hc) && clubMoodLow(hc, m), name = esc(hcName(m));   // called: away with the nation this week (Club 3), the word in place of form and potential, which a small phone has no room for beside it
       const row = `<span class="nm" data-fit>${name}</span><span class="hq-meta"><b>${hcOverall(m)}</b>${called ? '' : hkForm(m) + hkPot(m)}${moody ? `<em class="hq-mood">${T_(CLUB_MOODS[clubMoodOf(hc, m)])}</em>` : ''}${tired ? `<em>${called ? T_('Called Up##a club player away with the national side this week') : m.knock ? hkKnock(m) : hkFitWord(m)}</em>` : ''}</span>`;
       if (!pick) return `<button class="hq-man hq-row${on ? ' in' : ''}${tired ? ' amber' : moody ? ' moody' : ''}" data-id="${m.id}">${row}</button>`;
@@ -53714,7 +53725,7 @@ const HK_TRAIT_SAY = { burst:K_('A sudden burst of pace.'), crunch:K_('Big hits 
 const hkPotStars = m => { const n = hkPotOf(m); return `<span class="hk-pot" role="img" aria-label="${T_('Potential {0} of 3', n)}">${'<i class="on">★</i>'.repeat(n)}${'<i>★</i>'.repeat(3 - n)}</span>`; };
 function renderHcMan(m) {
   const hc = hcJob(), retired = !!m.retired, skillName = Object.fromEntries(careerSkills()), shirt = hkManShirt(m), young = !retired && !!hcYouthMan(hc, m.id);
-  $('hn-eyebrow').textContent = T_('No. {0}##shirt', m.pos) + ' · ' + hkShirtName(m.pos) + ' · ' + T_('Age {0}', m.age) + (retired ? ' · ' + T_('Retired##a player who has stopped playing') : young ? ' · ' + T_('Under-20s') : '');
+  $('hn-line').textContent = hkShirtName(m.pos) + ' · ' + T_('Age {0}', m.age) + (retired ? ' · ' + T_('Retired##a player who has stopped playing') : young ? ' · ' + T_('Under-20s') : '');
   $('hn-title').textContent = hcName(m);
   $('hn-face').innerHTML = retired ? '' : squadFace(m, hkMe(hc), m.pos); squadFaces($('hn-face'));
   $('hn-rename').hidden = retired;
@@ -53752,8 +53763,8 @@ function renderHcMan(m) {
   const rest = retired ? [] : TRAITS.filter(tr => tr.shirts.includes(m.pos) && !traits.some(t => t.tr === tr));
   // at a club, the character and how the player feels first (the owner, 26 Dec 2026; src/club-mood.js): a word each, and why
   const feel = !retired && !young && hcIsClub(hc) && clubMoodOn(hc) ? hkFeel(hc, m) : '';
-  const right = !m.sk ? '' : `${feel}<p class="lbl hn-h" data-fit>${T_('Special Skills')}</p>${traits.length ? `<ul class="hn-traits">${traits.map(trait).join('')}</ul>` : `<p class="hn-none">${retired ? T_('None.##special skills') : T_('None yet.##special skills')}</p>`}
-    ${rest.length ? `<p class="hn-rule">${rest.map(tr => `<span data-fit="wrap">${esc(T_('{0}: earned with {1} {2}.', T_(tr.name), T_(skillName[tr.skill]), hcShown(HC.star)))}</span>`).join('')}</p>` : ''}`;
+  const right = !m.sk ? '' : `${feel}${traits.length || rest.length ? `<p class="lbl hn-h" data-fit>${T_('Special Skills')}</p>` : ''}${traits.length ? `<ul class="hn-traits">${traits.map(trait).join('')}</ul>` : ''}
+    ${rest.length ? `<p class="hn-rule">${rest.map(tr => `<span data-fit="wrap">${esc(T_('{0}: earned with {1} {2}.', T_(tr.name), T_(skillName[tr.skill]), hcShown(HC.star)))}</span>`).join('')}</p>` : ''}`.trim();
   $('hn-card').innerHTML = `<div class="hn-col hn-id">${left}</div><div class="hn-col hn-bd${grew ? ' grew' : ''}">${mid}</div>${right ? `<div class="hn-col hn-tr">${right}</div>` : ''}`;
   const cb = $('hn-cap'); if (cb) cb.addEventListener('click', e => { if (!careerTapEarly(e, hkManAt)) hcManCaptain(); });
   if (!$('s-coach-player').hidden) careerFit($('s-coach-player'));
@@ -53862,7 +53873,7 @@ for (const id of ['hq-key', 'hz-key']) $(id).addEventListener('click', e => { if
    front row 1, 2, 3 as the scrum, then 4 to 7 as the backline's staircase), the bench (the rest of the 12) on the touchline under it, and
    the way in under that. Since 26 Dec 2026 (src/ui-coach-tactics.js) the way in is a slider, Play | Watch | Instant, and Kick Off under the
    panel, and a toggle over the pitch shows the seven's Formation and tactics in its place.
-   - Each card: the shirt (the slot's number), the name, the rating at that shirt today, fitness as bars, a word and a colour (never colour
+   - Each card: the shirt (the slot's number), the name, the rating at that shirt today, whoever is not fresh as bars, a word and a colour (never colour
      alone), form, the Captain armband, the goal kicker's boot and a star where a special skill counts there. A bench card shows the player's
      own shirt and position; a knocked one is hatched and cannot come on.
    - The panel beside the pitch (the owner, 25 Dec 2026: "show the squad with their headshots as well when picking the team", "a separate
@@ -53971,7 +53982,7 @@ function hzRow(r, S, me, by) {
 /* The list drawn, where it was scrolled to unless it is a new one, the one beside the man in the shirt in view. */
 function hzListDraw(S) {
   const L = $('hz-blist'), V = hzList(S), me = hkMe(S.hc), by = new Map(V.key === 'bench' ? [] : hcSheetPlaces(hkPick, S.hc).map(p => [p.id, p])), fresh = V.key !== hkListWas, y = fresh ? 0 : L.scrollTop;
-  $('hz-bname').textContent = V.title; $('hz-bench').setAttribute('aria-label', V.title); hkListWas = V.key;
+  $('hz-bname').textContent = V.title; $('hz-bname').hidden = V.key === 'bench' && !hkLead; $('hz-bench').setAttribute('aria-label', V.title); hkListWas = V.key;
   const at = el => (el && el.closest && L.contains && L.contains(el) ? hzCards().indexOf(el.closest('.hz-pl')) : -1), ring = at(typeof focusEl !== 'undefined' ? focusEl : null), key = at(document.activeElement);
   L.innerHTML = V.rows.map((r, i) => (r.k === 'swap' && V.rows[i - 1] && V.rows[i - 1].k !== 'swap' ? `<p class="hz-bname">${T_('Swap Shirts')}</p>` : '') + hzRow(r, S, me, by)).join('');
   L.scrollTop = y || 0;
@@ -53992,22 +54003,23 @@ function hzTop(P) {
 function hzSay0(m, n, S) {
   const stars = n ? (S.stars.get(n) || []).map(id => T_(TRAIT_BY[id].name)) : [];
   const who = n ? T_('No. {0}##shirt', n) + ' ' + hkShirtName(n) + ': ' + hcName(m) : T_('Bench: {0}', hcName(m)) + ', ' + hkShirtName(m.pos);
-  const o = n && S.out.has(n) ? S.out.get(n) : undefined, out = o === undefined ? '' : T_('Out of Position') + ', ' + (o == null ? T_('Cover##a player out of position, with nobody else for the shirt') : T_('{0} for the side##by a player out of position', hzSign(o)));
+  const o = n && S.out.has(n) ? S.out.get(n) : undefined, out = o === undefined ? '' : T_('Out of Position') + ', ' + hzOutSay(o);
   return [who, String(hcRating(m, n || m.pos)), out, S.away.includes(m) ? T_('Called Up##a club player away with the national side this week') : '', m.knock ? (clubAskOff(hcIsClub(S.hc) ? S.hc : null, m.id) ? T_('Rested##given a game off') : hzKnockSay(S.hc)) : T_(HC_FIT_NAMES[hkKids() ? 0 : clamp(m.fit, 0, 2)]),
     m.form ? (m.form > 0 ? T_('In Form') : T_('Out of Form')) : '', stars.length ? T_('Special Skill: {0}', stars.join(', ')) : '',
     !n && S.rested.has(m.id) ? T_('Rested') : '', !n && hzOwed(S, m) ? T_('Start Owed · Round {0}', hzOwed(S, m).by + 1) : '', S.s.c === m.id ? T_('Captain') : '', S.s.k === m.id ? T_('Goal Kicker') : ''].filter(Boolean).join(', ');
 }
-/* Out of position, along the foot of the card in words, with what the side gains by it (the owner, 26 Dec 2026: "Pick for me should show if out of
-   position but net positive"): the change in rating points, as beside each name in the panel, or Cover where nobody who plays there is free. */
+/* Out of position, along the foot of the card in words. What the side gains by it (the owner, 26 Dec 2026: "Pick for me should show if out of position but
+   net positive") is a tap away, in the player's panel (hzOutSay): the change in rating points, or Cover where nobody who plays there is free. */
 function hzOut(n, S) {
   if (!S.out.has(n)) return '';
-  const d = S.out.get(n);
-  return `<span class="hz-oo" data-hfit="drop" data-hfloor="11" data-short="${esc(T_('Out of Pos.##Out of Position, where it does not fit'))}">${T_('Out of Position')}</span><b class="${d == null ? 'cv' : d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${d == null ? T_('Cover##a player out of position, with nobody else for the shirt') : hzSign(d)}</b>`;
+  return `<span class="hz-oo" data-hfit="drop" data-hfloor="11" data-short="${esc(T_('Out of Pos.##Out of Position, where it does not fit'))}">${T_('Out of Position')}</span>`;
 }
+const hzOutSay = d => (d == null ? T_('Cover##a player out of position, with nobody else for the shirt') : T_('{0} for the side##by a player out of position', hzSign(d)));
+const hzWorn = m => m.knock || (!hkKids() && m.fit > 0);   // Tired, Spent or a Knock: a player who is fresh has nothing to say on the pitch ("make the UI cleaner", 27 Dec 2026). The panel says Fresh
 function hzCard(m, n, S, me) {
   const out = hzOut(n, S), cls = `hz-pl f${m.knock ? 3 : hkKids() ? 0 : clamp(m.fit, 0, 2)}${out ? ' oop' : ''}`, star = (S.stars.get(n) || []).length ? hkStar : '', kick = S.s.k === m.id ? `<span class="hz-boot">${hkBoot}</span>` : '';
   const photo = SQUAD_SHEET.pitch && squadFacesOn();     // his photo in the shirt's place, his number on it; the shirt for children, as in the list
-  const inner = `${photo ? squadFace(m, me, n) + `<span class="hz-no" aria-hidden="true">${n}</span>` : careerShirt(me, n)}<span class="hz-tags">${kick}${star}${photo || out ? hkForm(m) : ''}</span><span class="hz-rt">${hcRating(m, n)}</span><span class="hz-nm" data-hfit="11">${esc(hcName(m))}</span><span class="hz-marks">${hzFit(m)}${photo || out ? '' : hkForm(m)}${out}</span>${S.s.c === m.id ? `<span class="hk-arm hz-armb" aria-hidden="true">${T_('Captain')}</span>` : ''}`;
+  const inner = `${photo ? squadFace(m, me, n) + `<span class="hz-no" aria-hidden="true">${n}</span>` : careerShirt(me, n)}<span class="hz-tags">${kick}${star}${photo || out ? hkForm(m) : ''}</span><span class="hz-rt">${hcRating(m, n)}</span><span class="hz-nm" data-hfit="11">${esc(hcName(m))}</span><span class="hz-marks">${hzWorn(m) ? hzFit(m) : ''}${photo || out ? '' : hkForm(m)}${out}</span>${S.s.c === m.id ? `<span class="hk-arm hz-armb" aria-hidden="true">${T_('Captain')}</span>` : ''}`;
   return `<button class="${cls}${photo ? ' hz-face' : ''}" data-id="${m.id}" data-n="${n}" aria-label="${esc(hzSay0(m, n, S))}"${hkKids() ? '' : ' aria-pressed="false"'}>${inner}</button>`;
 }
 /* A club's partnerships (src/club-pairs.js), a link under the cards of the front row and of the half-backs with its word on it. None yet, none drawn. */
@@ -54017,11 +54029,9 @@ function hzBonds(S) {
 }
 function renderHcSheet() {
   const hc = hcJob(), f = hcAhead(hc), S = hzState(), me = f.teams[f.user], kids = hkKids();
-  const eb = $('hz-eyebrow');                         // the window and the round; where even 10px is too wide (568x320 in English and French, the review of 22 Dec 2026), the round alone (hzFitAll)
-  const mine = hcSideFor(hc, f, S.s), tiny = typeof innerWidth === 'number' && innerWidth <= 620;   // the smallest phone's head has no room for the two shirts: their ratings follow the round
-  const derby = hcIsClub(hc) && clubDerbyNext(hc, f), short = derby ? T_('Round {0}', f.round + 1) : f.label; clubDerbyMark('hz-derby', derby);   // short: with the word beside it, the round's number alone
-  eb.textContent = tiny ? `${short} · ${overallOf(mine)} ${T_('V##fixture')} ${overallOf(f.teams[f.opp])}` : hcIsClub(hc) ? f.label : T_(HC_WINDOWS[hc.win]) + ' · ' + f.label; delete eb.dataset.full; eb.style.display = ''; eb.setAttribute('data-hfit', 'drop'); eb.setAttribute('data-short', short);
-  const ti = $('hz-title'); ti.textContent = T_('v {0}', sideName(f.teams[f.opp])); ti.style.fontSize = '';
+  const mine = hcSideFor(hc, f, S.s); clubDerbyMark('hz-derby', hcIsClub(hc) && clubDerbyNext(hc, f));
+  $('hz-rate').textContent = `${overallOf(mine)} ${T_('V##fixture')} ${overallOf(f.teams[f.opp])}`;   // under the title on the smallest phone alone, whose head has no room for the two shirts (styles.css)
+  const ti = $('hz-title'); hcTitle('hz-title', T_('v {0}', sideName(f.teams[f.opp])), hcIsClub(hc) ? '' : T_(HC_WINDOWS[hc.win]), f.label); ti.style.fontSize = '';
   ti.setAttribute('data-hfit', '14');                 // a women's nation too (vs Scozia Femminile, 25 Dec 2026); a club's long name (v Vitoria-Gasteiz) steps down to fit the head's one line; its league is on the hub
   $('hz-vs').innerHTML = `${jerseyRated(mine)}<span class="fx-v">${T_('V##fixture')}</span>${jerseyRated(f.teams[f.opp])}`;
   $('hz-auto').hidden = kids; tnButton('hz-train', hc);   // the session before this match (src/ui-club-train.js)
@@ -54038,10 +54048,10 @@ function renderHcSheet() {
 function hzNoteHtml(S) {
   const kids = hkKids(), c = hcMan(S.hc, S.s.c), k = hcMan(S.hc, S.s.k), kv = k ? (hcKickers(S.men.xi).find(x => x.m === k) || {}).v : '';
   const say = hkNote ? `<p class="hz-say" role="status"><span data-hfit="wrap"${hkNote.short ? ` data-short="${esc(hkNote.short)}"` : ''}>${esc(hkNote.text)}</span>${hkNote.undo ? `<button class="btn hz-undo" id="hz-undo">${T_('Undo')}</button>` : ''}</p>` : '';
-  const lead = (id, mark, name, sub, label) => (kids ? `<span class="hz-lead" aria-label="${esc(label)}">${mark}<b data-hfit>${esc(name)}</b>${sub}</span>`
-    : `<button class="hz-lead" id="${id}" aria-label="${esc(label)}" aria-pressed="${hkLead === id.slice(3)}">${mark}<b data-hfit>${esc(name)}</b>${sub}</button>`);
-  return say + `<div class="hz-leads">${lead('hz-c', `<span class="hk-arm">${T_('Captain')}</span>`, c ? hcName(c) : '', '', T_('Captain') + ': ' + (c ? hcName(c) : ''))}
-    ${lead('hz-k', `<span class="hz-boot">${hkBoot}</span><span class="hz-dim">${T_('Goal Kicker')}</span>`, k ? hcName(k) : '', `<span class="hz-dim hz-kv">${T_('Kicking')} ${kv ?? ''}</span>`, T_('Goal Kicker') + ': ' + (k ? hcName(k) : '') + ', ' + T_('Kicking') + ' ' + (kv ?? ''))}</div>`;
+  const lead = (id, mark, name, label) => (kids ? `<span class="hz-lead" aria-label="${esc(label)}">${mark}<b data-hfit>${esc(name)}</b></span>`
+    : `<button class="hz-lead" id="${id}" aria-label="${esc(label)}" aria-pressed="${hkLead === id.slice(3)}">${mark}<b data-hfit>${esc(name)}</b></button>`);
+  return say + `<div class="hz-leads">${lead('hz-c', `<span class="hk-arm">${T_('Captain')}</span>`, c ? hcName(c) : '', T_('Captain') + ': ' + (c ? hcName(c) : ''))}
+    ${lead('hz-k', `<span class="hz-boot">${hkBoot}</span><span class="hz-dim">${T_('Goal Kicker')}</span>`, k ? hcName(k) : '', T_('Goal Kicker') + ': ' + (k ? hcName(k) : '') + ', ' + T_('Kicking') + ' ' + (kv ?? ''))}</div>`;
 }
 const hzCardOf = id => $('s-coach-sheet').querySelector ? $('s-coach-sheet').querySelector(`.hz-pl[data-id="${id}"]`) : null;   // on the pitch before the list
 const hzCards = (box = $('hz-blist')) => (box.querySelectorAll ? [...box.querySelectorAll('.hz-pl')] : []);
@@ -54116,15 +54126,15 @@ function hzTray(S) {
     return;
   }
   const me = hkMe(S.hc), who = (m, cls) => {
-    const sh = S.s.xi.indexOf(m.id) + 1, stars = sh && (S.stars.get(sh) || []).length ? hkStar : '', at = B ? hkShirtName(sh || m.pos) : sh ? T_('No. {0}##shirt', sh) + ' ' + hkShirtName(sh) : T_('Bench') + ' · ' + hkShirtName(m.pos);
+    const sh = S.s.xi.indexOf(m.id) + 1, stars = sh && (S.stars.get(sh) || []).length ? hkStar : '', off = !B && sh && S.out.has(sh) ? T_('Out of Position') + ' · ' + hzOutSay(S.out.get(sh)) : '', at = off ? off : B ? hkShirtName(sh || m.pos) : sh ? T_('No. {0}##shirt', sh) + ' ' + hkShirtName(sh) : T_('Bench') + ' · ' + hkShirtName(m.pos);
     return `${squadFace(m, me, sh || m.pos, B ? '' : 'big')}<button class="hz-who ${cls}" data-player="${m.id}" aria-label="${esc(T_('Player Sheet: {0}', hcName(m)))}"><span class="top"><span class="n" data-hfit="11">${esc(hcName(m))}</span>${hzInfo}</span>
-      <span class="where" data-hfit="drop" data-hfloor="11" data-short="${esc(B ? T_('No. {0}##shirt', sh || m.pos) : hkShirtName(sh || m.pos))}">${at}</span>${B ? '' : `<span class="where age"><span>${T_('Age {0}', m.age)}</span>${m.age < HC.peak ? hkPotStars(m) : ''}</span>`}<span class="sub">${S.away.includes(m) ? `<span class="hz-why f3" data-hfit="11">${hzWhy(S, m)}</span>` : hzFit(m)}${hkForm(m)}${stars}</span></button>`;
+      <span class="where" data-hfit="drop" data-hfloor="11" data-short="${esc(off ? T_('Out of Position') + ' ' + (S.out.get(sh) == null ? T_('Cover##a player out of position, with nobody else for the shirt') : hzSign(S.out.get(sh))) : B ? T_('No. {0}##shirt', sh || m.pos) : hkShirtName(sh || m.pos))}">${at}</span>${B ? '' : `<span class="where age"><span>${T_('Age {0}', m.age)}</span>${m.age < HC.peak ? hkPotStars(m) : ''}</span>`}<span class="sub">${S.away.includes(m) ? `<span class="hz-why f3" data-hfit="11">${hzWhy(S, m)}</span>` : hzFit(m)}${hkForm(m)}${stars}</span></button>`;
   };
   tray.setAttribute('aria-label', B ? hcName(A) + ' / ' + hcName(B) : hcName(A));
   if (!B) {
-    const best = hzBestAt(A), here = n ? hcRating(A, n) : 0, lost = n && best.n !== n && best.r > here;
+    const best = hzBestAt(A), here = n ? hcRating(A, n) : 0, lost = n && best.n !== n && best.r > here, out = n && S.out.has(n);
     const bestSay = lost ? T_('Best at {0}: {1}##a shirt, and the rating there', hkShirtName(best.n), best.r) : '', no = hzCannot(S, A);
-    tray.innerHTML = `<div class="hz-id">${who(A, 'a')}${x}</div>${lost ? `<p class="hz-at best" data-hfit="drop" data-hfloor="11" data-short="${esc(bestSay)}">${n !== A.pos ? T_('Out of Position') + ' · ' : ''}${bestSay}</p>` : ''}${no ? `<p class="hz-at" data-hfit="11">${no}</p>` : ''}${hzStats(A, null, n || A.pos)}`;
+    tray.innerHTML = `<div class="hz-id">${who(A, 'a')}${x}</div>${lost ? `<p class="hz-at best" data-hfit="drop" data-hfloor="11" data-short="${esc(bestSay)}">${n !== A.pos && !out ? T_('Out of Position') + ' · ' : ''}${bestSay}</p>` : ''}${no ? `<p class="hz-at" data-hfit="11">${no}</p>` : ''}${hzStats(A, null, n || A.pos)}`;
     squadFaces(tray); return;
   }
   const sb = S.s.xi.indexOf(B.id) + 1, no = hzCannot(S, B) || hzCannot(S, A);
@@ -54153,7 +54163,7 @@ function hzFitAll(root) {
     }
     const floor = +how > 0 ? +how : +el.getAttribute('data-hfloor') || 10;   // nothing in Head Coach under 10px (tools/coach.mjs)
     // the head's title is cut with dots by a third of a pixel, which the whole pixels of scrollWidth never show ("contre Sedgley Pa..." at 568x320): its words measured too
-    const words = (el.id === 'hz-title' || el.id === 'hz-eyebrow') && document.createRange ? () => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().width; } : null;
+    const words = el.id === 'hz-title' && document.createRange ? () => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().width; } : null;
     const over = () => el.scrollWidth > el.clientWidth + 0.5 || (!!words && words() > el.getBoundingClientRect().width + 0.05);
     const shrink = () => { let px = parseFloat(getComputedStyle(el).fontSize) || 14; while (over() && px > floor) { px -= 0.5; el.style.fontSize = px + 'px'; } };
     const say = how === 'wrap' && el.parentElement && el.parentElement.classList && el.parentElement.classList.contains('hz-say') ? el.parentElement : null;
@@ -54561,12 +54571,11 @@ const hcResultSay = r => (r.us > r.them ? T_('Won') : r.us < r.them ? T_('Lost')
 function hcResultShow() { hkResultAt = performance.now(); renderHcResult(); careerShow('s-coach-result'); if (!hcTalkFull()) hcIvOpen(); }
 function renderHcResult() {
   const r = hcLast, fx = r.sides ? { me:r.sides[0], opp:r.sides[1] } : hkFix || {}, won = r.us > r.them, settled = r.us === r.them && r.by;   // a knockout simmed level: through or out on tries or the toss
-  $('hr-eyebrow').textContent = (r.kind === 'club' ? r.league : T_(HC_WINDOWS[r.kind] || HC_WINDOWS.champ)) + ' · ' + r.label;   // a club's: its league
   clubDerbyMark('hr-derby', clubDerbyWas(r));
-  $('hr-title').textContent = hcResultSay(r);
+  hcTitle('hr-title', hcResultSay(r), (r.kind === 'club' ? r.league : T_(HC_WINDOWS[r.kind] || HC_WINDOWS.champ)) + ' · ' + r.label);   // a club's: its league
   $('hr-title').classList.toggle('gold', won);
   const side = (t, name) => `<span class="fx-team">${t ? jersey(t) : ''}<span data-fit="wrap">${esc(t ? sideName(t) : name)}</span></span>`;
-  $('hr-score').innerHTML = `<div class="fixture hr-fix">${side(fx.me, '')}<span class="hr-sc">${r.us} – ${r.them}</span>${side(fx.opp, r.opp).replace('class="fx-team"', 'class="fx-team r"')}</div>`;
+  $('hr-score').innerHTML = `<div class="fixture hr-fix">${side(fx.me, '')}<span class="hr-mid"><span class="lbl" data-fit>${esc(r.label)}</span><span class="hr-sc">${r.us} – ${r.them}</span></span>${side(fx.opp, r.opp).replace('class="fx-team"', 'class="fx-team r"')}</div>`;
   const how = settled && hcJob() && hcJob().cup && typeof cupVerdict === 'function' ? cupVerdict(hcJob().cup, r.round).text : '';   // Through to the Semi-Finals on Tries, Out on the Toss
   const said = r.said ? `<p class="hr-line hr-said${r.said.good ? '' : ' bad'}"><span data-fit="wrap">${esc(r.said.text)}</span></p>` : '';   // what you told the press after an earlier game, come back with this one (src/coach-interview.js): in the place of a line of news
   const lines = [r.pom, ...(r.news || [])].filter(Boolean).slice(0, Math.max(0, 1 + HC_NEWS - (how ? 1 : 0) - (r.left ? 1 : 0) - (r.week ? 1 : 0) - (said ? 1 : 0))), day = r.day && hcJob() ? clubDaySay(hcJob(), r.day) : '';
@@ -54584,8 +54593,7 @@ function renderHcEnd() {
   const hc = hcJob(), out = hcOutcome(hc), me = hkMe(hc);
   if (!out) return;
   $('hv-shirt').innerHTML = trophyMarks([out.kind === 'champ' && out.won && 'league', out.triple && 'triple', out.kind === 'world' && out.won && 'world']) + `<span class="cr-shirt big">${jersey(me)}</span>`;   // as hcAdvance keeps them
-  $('hv-eyebrow').textContent = sideName(me) + ' · ' + T_('Year {0}', hc.year);
-  $('hv-title').textContent = hcResultWord(hc, out);
+  hcTitle('hv-title', hcResultWord(hc, out), sideName(me) + ' · ' + T_('Year {0}', hc.year));
   $('hv-title').classList.toggle('gold', out.won || out.triple);
   $('hv-line').textContent = out.press.length ? pressSay(out.press[0]) : ''; $('hv-line').hidden = !out.press.length;
   const tiles = (out.place ? careerTile(T_('Place##table'), ordinal(out.place)) : '') + careerTile(T_('Won'), out.w) + careerTile(T_('Drawn'), out.d) + careerTile(T_('Lost'), out.l);
@@ -54611,7 +54619,7 @@ const hyNow = m => `<span class="hy-now"><b data-fit>${esc(hcName(m))}</b><em ar
 function renderHcClose() {
   const hc = hcJob(), R = hc.report || { year:hc.year, retired:[], academy:[] }, me = hkMe(hc), club = hcIsClub(hc), kids = hkKids() || club;   // a club's: seasons and games, and its own academy (src/club.js), no Under-20s yet, as on Kids
   $('hy-shirt').innerHTML = `<span class="cr-shirt big">${jersey(me)}</span>`;
-  $('hy-eyebrow').textContent = sideName(me) + ' · ' + (club ? T_('Season {0}', R.year) : T_('Year {0}', R.year));
+  hcTitle('hy-title', T_('Close Season'), sideName(me) + ' · ' + (club ? T_('Season {0}', R.year) : T_('Year {0}', R.year)));
   $('hy-help').setAttribute('data-help', club ? 'close' : 'nclose');   // what its ? says (src/page-help.js)
   const gone = R.retired.map((r, i) => `<li><button class="hy-player" data-ret="${i}"><b data-fit>${esc(r.s)}</b><span data-fit>${esc(hkShirtName(r.pos) + ' · ' + T_('Age {0}', r.age) + ' · ' + (club ? TN_(r.caps, '{0} game', '{0} games') : TN_(r.caps, '{0} cap', '{0} caps')))}</span></button></li>`).join('');
   // Stage 6a: who is thinking of retiring at the end of next season, under the Retired list (never on Kids, which has no warnings)
@@ -54621,19 +54629,21 @@ function renderHcClose() {
   let right;
   const young = (R.academy || []).map(id => hcMan(hc, id)).filter(Boolean).map(m => `<li><button class="hy-player" data-player="${m.id}">${hyNow(m)}<span data-fit>${esc(hkShirtName(m.pos) + ' · ' + T_('Age {0}', m.age))}${hkPot(m)}</span></button></li>`).join('');
   if (kids) {                                          // Kids as it was: the academy's new players
-    right = `<div class="hy-list"><p class="lbl">${T_('Academy')}</p>${young ? `<ul>${young}</ul>` : `<p class="hy-none">${T_('Nobody new this year.')}</p>`}</div>`;
+    right = young ? `<div class="hy-list"><p class="lbl">${T_('Academy')}</p><ul>${young}</ul></div>` : '';
   } else {                                             // the Under-20s: their season, their player of the year, and the rule; the list is under the buttons
     const U = R.u20, season = U ? `<p class="hy-u20" data-fit="wrap">${esc(T_('Won {0} of {1}##the Under-20s’ season', U.w, HC_U20_GAMES) + ' · ' + T_('Player of the Year: {0}', U.s))}</p>` : '';
     // the rule as it stands for this squad (the review of Stage 6a: with the pool full every Promote was off and the line still said up to 3;
     // since the swap, 22 Dec 2026, past the room each one promoted means releasing a player)
     const room = hkRoom(hc), say = room >= HC.u20.promote ? '' : room > 0 ? T_('Room for {0} More##in the squad', room) : T_('Squad Full ({0})', HC.max);   // what it means is behind the ? (src/page-help.js)
-    const rule = youth.length ? (say ? `<p class="hy-none hy-rule" data-fit="wrap">${esc(say)}</p>` : '') : `<p class="hy-none">${T_('Nobody in the Under-20s.')}</p>`;
-    right = `<div class="hy-list"><p class="lbl">${T_('Under-20s')}</p>${season}${rule}</div>`;
+    const rule = youth.length && say ? `<p class="hy-none hy-rule" data-fit="wrap">${esc(say)}</p>` : '';
+    right = season || rule ? `<div class="hy-list"><p class="lbl">${T_('Under-20s')}</p>${season}${rule}</div>` : '';
   }
   // one close season for both jobs (Club 3): the nation's, in a line each, beside the club's
   const N = club && clubLinked() && headCoach.stage === 'close' ? headCoach : null, NR = N && N.report;
   const nat = NR ? clubNatHtml(N) : '';                // src/ui-club-call.js
-  $('hy-body').innerHTML = `<div class="hy-list"><p class="lbl">${T_('Retired')}</p>${gone ? `<ul>${gone}</ul>` : `<p class="hy-none">${T_('Nobody retired.')}</p>`}${thinking}</div>${right}${club ? clubCloseHtml(hc) : ''}${nat}`;   // the money: a club's own part (Club 4, src/ui-club.js), kept out of the national job's words
+  // a list with nobody in it is not drawn ("make the UI cleaner", 27 Dec 2026), unless the page would have nothing on it
+  const left = gone || thinking || !(right || club || nat) ? `<div class="hy-list"><p class="lbl">${T_('Retired')}</p>${gone ? `<ul>${gone}</ul>` : thinking ? '' : `<p class="hy-none">${T_('Nobody retired.')}</p>`}${thinking}</div>` : '';
+  $('hy-body').innerHTML = `${left}${right}${club ? clubCloseHtml(hc) : ''}${nat}`;   // the money: a club's own part (Club 4, src/ui-club.js), kept out of the national job's words
   // the Under-20s a row each, youngest last, a Promote button beside each (Stage 6a)
   const rows = youth.slice().sort((a, b) => b.age - a.age || a.pos - b.pos || a.id - b.id).map(m => `<li class="hy-yrow"><button class="hy-player" data-player="${m.id}">${hyNow(m)}<span data-fit>${esc(hkShirtName(m.pos) + ' · ' + T_('Age {0}', m.age))}${hkPot(m)}${m.age >= HC.u20.out ? `<em class="hy-last">${T_('Last Chance')}</em>` : ''}</span></button><button class="btn hy-up" data-up="${m.id}" aria-pressed="${up.has(m.id)}"${!up.has(m.id) && !can ? ' disabled' : ''}>${up.has(m.id) ? T_('Promoted##the Promote button, pressed') : T_('Promote')}</button></li>`).join('');
   // who is to be released for those promoted (the swap), under the label; kept as the picks change (hkUpMark)
@@ -54660,6 +54670,7 @@ function renderHcClose() {
   for (const b of $('hy-prog').querySelectorAll ? $('hy-prog').querySelectorAll('.hy-up') : []) b.addEventListener('click', e => { if (!careerTapEarly(e, hkCloseAt)) hcPromoteTap(+b.dataset.up); });
   hkUpMark();
   const both = clubLinked();                          // both jobs: Start Season starts the club's season and the nation's year; the nation's Back is the club's close season (src/ui-club-call.js)
+  hkResignOff(); $('hy-resign').hidden = club;          // a nation's close season alone
   $('hy-back').textContent = both && !club ? T_('Back') : T_('Back to Manage');
   if (nat) clubNatBind();
   $('hy-go').textContent = club || both ? T_('Start Season {0}', both ? clubJob.year : hc.year) : T_('Start Year {0}', hc.year + 1);   // a club's year is already the next (clubSeasonEnd)
@@ -54762,6 +54773,7 @@ function hcYearGo() {
 $('hy-go').addEventListener('click', e => { if (!careerTapEarly(e, hkCloseAt)) hcYearGo(); });   // held as it comes up: Skip Ahead's Continue tapped twice never starts the next year unseen
 $('hy-back').addEventListener('click', e => { if (careerTapEarly(e, hkCloseAt)) return; if (clubLinked() && !hcClubMode) clubHubOpen(); else manageOpen(hcClubMode ? 'club' : 'nation'); });   // Back to Manage, a club's close season and a nation's, its job's card in focus (the review of Club 2: it went to the home)
 $('hy-squad').addEventListener('click', e => { if (!careerTapEarly(e, hkCloseAt)) hcSquadOpen('view'); });
+$('hy-resign').addEventListener('click', e => { if (!careerTapEarly(e, hkCloseAt)) hkResign('hy-resign'); });   // in its close season too, when its own page is not to be had
 
 /* ---------- Skip Ahead ---------- */
 /* The hub's Skip Ahead: two choices, each a button that goes at once (the owner, 25 Dec 2026: "it should only really be skip ahead either automatic
@@ -54779,10 +54791,10 @@ function hcSkipOpen() {
   if (club) renderClubSkip(); else renderHcSkip();
   careerShow('s-coach-skip');
 }
-/* The two choices as cards: [{ id, to, name, say, chips }], what each does under its name, and what stops Automatic. free: whether it can still be
+/* The two choices as cards: [{ id, to, name, say, chips }], what Next plays under its name, and what stops Automatic. free: whether it can still be
    played without the Full Game (storeMark). */
 function hkSkipCards(list, free) {
-  $('hf-opts').innerHTML = list.map(o => `<button class="btn cr-opt hf-opt" id="hf-${o.id}" data-to="${o.to}"><span class="nm" data-fit="wrap">${o.name}</span><span class="hf-say">${esc(o.say)}</span>${o.chips.length ? `<span class="cr-chips">${o.chips.map(c => `<span class="cr-chip">${esc(c)}</span>`).join('')}</span>` : ''}</button>`).join('');
+  $('hf-opts').innerHTML = list.map(o => `<button class="btn cr-opt hf-opt" id="hf-${o.id}" data-to="${o.to}"><span class="nm" data-fit="wrap">${o.name}</span>${o.say ? `<span class="hf-say">${esc(o.say)}</span>` : ''}${o.chips.length ? `<span class="cr-chips">${o.chips.map(c => `<span class="cr-chip">${esc(c)}</span>`).join('')}</span>` : ''}</button>`).join('');
   for (const b of $('hf-opts').querySelectorAll ? $('hf-opts').querySelectorAll('.hf-opt') : []) { storeMark(b, 'coach', free); b.addEventListener('click', e => { if (!careerTapEarly(e, hkSkipAt)) hcSkipGo(b.dataset.to); }); }
   careerFit($('s-coach-skip'));
 }
@@ -54790,10 +54802,10 @@ function hkSkipCards(list, free) {
 const hkSkipNext = f => [T_('v {0}', sideName(f.teams[f.opp])), hkGround(f)].filter(Boolean).join(' · ');
 function renderHcSkip() {
   const hc = hcJob(), f = hcAhead(hc);
-  $('hf-eyebrow').textContent = hcEyebrow(hc);
+  hcTitle('hf-title', T_('Skip Ahead'), hcWhose(hc));
   $('hf-help').setAttribute('data-help', 'nskip');
   hkSkipCards([{ id:'next', to:'test', name:T_('Next Test'), say:hc.stage === 'squad' || !f ? T_('Squad Picked for You') : hkSkipNext(f), chips:[] },
-    { id:'auto', to:'window', name:T_('Test by Test##skip ahead'), say:T_('One Result at a Time'), chips:[T_(HC_WINDOWS[hc.win] || HC_WINDOWS.champ)] }]);
+    { id:'auto', to:'window', name:T_('Test by Test##skip ahead'), say:'', chips:[T_(HC_WINDOWS[hc.win] || HC_WINDOWS.champ)] }]);
 }
 /* Skip Ahead: the skip run, its summary. Locked (past year 1's Championship without the Full Game): the Unlock card first, as Continue is. */
 function hcSkipGo(to = hkSkip && hkSkip.to) {
@@ -54824,17 +54836,19 @@ function hcSkippedFit() {
 }
 function hcSkippedShow() { hcSkippedFit(); careerShow('s-coach-skipped'); hcSkippedFit(); }   // drawn before it shows, as every screen, then fitted: hidden, it has no height
 if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => { if (hkSkipped && !$('s-coach-skipped').hidden) hcSkippedFit(); });
-/* One row of the summary: its label and its names on one line, wrapping, n names at most and the rest counted. */
-const hkSkipLine = (lbl, list, none, n) => `<p class="hg-row"><span class="lbl">${lbl}</span> ${list.length ? `<span class="hg-names">${esc(list.slice(0, n).join(', ')) + (list.length > n ? ' +' + (list.length - n) : '')}</span>` : `<span class="hy-none">${none}</span>`}</p>`;
+/* One row of the summary: its label and its names on one line, wrapping, n names at most and the rest counted. With nobody to name, none ("make the UI cleaner",
+   27 Dec 2026), and hkSkipBox no box round none of them. */
+const hkSkipLine = (lbl, list, n) => (list.length ? `<p class="hg-row"><span class="lbl">${lbl}</span> <span class="hg-names">${esc(list.slice(0, n).join(', ')) + (list.length > n ? ' +' + (list.length - n) : '')}</span></p>` : '');
+const hkSkipBox = html => (html ? `<div class="hy-list">${html}</div>` : '');
 /* The trophies' row: every kind won (three at most, so never counted), each one's years kept on one line. */
-const hkSkipCups = (cups, lbl = T_('Trophies')) => hkSkipLine(lbl, cups, T_('None this time.'), 9).replace(/[(（][^)）]*[)）]/g, y => `<span class="hg-yrs">${y}</span>`);
+const hkSkipCups = (cups, lbl = T_('Trophies')) => hkSkipLine(lbl, cups, 9).replace(/[(（][^)）]*[)）]/g, y => `<span class="hg-yrs">${y}</span>`);
 /* A trophy's years, in order: three or more running as a range (1, 3-5). */
 const hkYears = ys => ys.reduce((a, y) => { const r = a[a.length - 1]; if (r && y === r[1] + 1) r[1] = y; else a.push([y, y]); return a; }, []).map(([a, b]) => (a === b ? a : b === a + 1 ? a + ', ' + b : a + '-' + b)).join(', ');
 /* The summary: where it got to and why it stopped, the results by year with the trophies under them, the debuts, the retirements, the
    biggest risers. */
 function renderHcSkipped(names = HK_SKIP_NAMES) {
   const hc = hcJob(), o = hkSkipped, me = hkMe(hc);
-  $('hg-eyebrow').textContent = sideName(me) + ' · ' + (o.from.year === o.at.year ? T_('Year {0}', o.at.year) : T_('Year {0} to Year {1}', o.from.year, o.at.year));
+  hcTitle('hg-title', T_('Skip Ahead'), sideName(me) + ' · ' + (o.from.year === o.at.year ? T_('Year {0}', o.at.year) : T_('Year {0} to Year {1}', o.from.year, o.at.year)));
   const why = (o.stops && o.stops.length ? o.stops : o.stop ? [o.stop] : []).map(x => pressSay(x.line));   // every stop that came at once (hcSkip)
   $('hg-line').textContent = why.join(' · '); $('hg-line').hidden = !why.length; $('hg-go').textContent = T_('Continue'); $('hg-on').hidden = true; $('hg-body').hidden = false;
   const place = w => (w.place ? ordinal(w.place) : w.kind === 'summer' ? (w.won ? T_('Series Won') : T_('Series Lost')) : w.won ? T_('Winners') : w.finish ? T_(w.finish) : '');   // a World Cup's how far (Quarter-Finalists)
@@ -54852,11 +54866,10 @@ function renderHcSkipped(names = HK_SKIP_NAMES) {
   const rows = early + shown.map(y => `<tr><td>${esc(T_('Year {0}', y.year))}</td>${cell(y.ws.find(w => w.kind === 'champ'))}${cell(y.ws.find(w => w.kind !== 'champ'))}<td>${wdl(y.ws.reduce(add, none))}</td></tr>`).join('');
   const one = o.one ? `<tr class="hg-one"><td colspan="3">${esc(hcResultSay(o.one) + ' · ' + T_('v {0}', sideName(o.one.opp)))}</td><td>${o.one.us} – ${o.one.them}</td></tr>` : '';   // "1 Test, 1-0-0" never said who or what (played through, 25 Dec 2026)
   const tests = one ? one : o.tests && !o.windows.length ? `<tr><td data-fit>${esc(TN_(o.tests, '{0} Test', '{0} Tests'))}</td><td></td><td></td><td>${wdl(o)}</td></tr>` : '';
-  const line = (lbl, list, none) => hkSkipLine(lbl, list, none, names), closed = o.from.year !== o.at.year || o.at.stage === 'close';   // a year's end in the skip or not: within a window nobody retires, is promoted or rises, so those rows, always None, are left out
-  const yearly = (lbl, list, none) => (closed || list.length ? line(lbl, list, none) : '');
+  const line = (lbl, list) => hkSkipLine(lbl, list, names);
   const cups = HC_KINDS.map(k => o.trophies.filter(t => t.kind === k).map(t => t.year)).map((ys, i) => (ys.length ? TN_(ys.length, '{1} (Year {2})', '{1} (Years {2})', T_(['Championship', 'Triple Crown', 'World Cup'][i]), hkYears(ys)) : '')).filter(Boolean);   // Championship (Years 2, 5): never "Championship 5", which read as five of them; its years kept on one line
   $('hg-body').innerHTML = `<div class="hy-list"><p class="lbl">${T_('Results')}</p>${rows || tests ? `<table class="hg-res"><tbody>${rows ? rows + one : tests}</tbody></table>` : `<p class="hy-none">${T_('No Tests played.')}</p>`}${hkSkipCups(cups)}</div>
-    <div class="hy-list">${line(T_('Debuts'), o.debuts, T_('None this time.'))}${yearly(T_('Retired'), o.retired.map(r => r.s), T_('Nobody retired.'))}${yearly(T_('Promoted##players moved up from the Under-20s'), o.promoted || [], T_('None this time.'))}${o.released && o.released.length ? line(T_('Released##players let go to make room for the Under-20s'), o.released, '') : ''}${yearly(T_('Biggest Risers'), o.risers.map(r => r.s + '\u00a0+' + (r.to - r.from)), T_('None this time.'))}</div>`;
+    ${hkSkipBox(line(T_('Debuts'), o.debuts) + line(T_('Retired'), o.retired.map(r => r.s)) + line(T_('Promoted##players moved up from the Under-20s'), o.promoted || []) + line(T_('Released##players let go to make room for the Under-20s'), o.released || []) + line(T_('Biggest Risers'), o.risers.map(r => r.s + '\u00a0+' + (r.to - r.from))))}`;
   careerFit($('s-coach-skipped'));
 }
 const hkSkipWindow = () => !!(hcClubMode && hkSkipped && hkSkipped.stop && hkSkipped.stop.id === 'window');   // stopped for a club's halfway window: Transfers, or on without them
@@ -54871,8 +54884,7 @@ function hcTableOpen() {
 }
 function renderHcTable() {
   const hc = hcJob(), K = careerCups(), body = $('hkt-body');
-  $('hkt-eyebrow').textContent = hc.tests ? sideName(hkMe(hc)) + ' · ' + T_('Year {0}', hc.year) : hcEyebrow(hc);   // the title says Summer Tests: once
-  $('hkt-title').textContent = hcTableName(hc);
+  hcTitle('hkt-title', hcTableName(hc), hc.tests ? sideName(hkMe(hc)) + ' · ' + T_('Year {0}', hc.year) : hcWhose(hc));   // the title says Summer Tests: once
   const line = hc.cup ? careerCupLine({ cup:hc.cup }) : ''; $('hkt-line').textContent = line; $('hkt-line').hidden = !line;
   if (hc.season) {
     const c = hc.season, T = c.teams;
@@ -54910,14 +54922,17 @@ DEFAULT_FOCUS['m-hswap'] = () => ($('hs-list').querySelector ? $('hs-list').quer
    Words about something in particular belong on it: the reason on the button, the sum in its row. Nothing here is needed to use a page.
    ========================================================= */
 const PH = { after:650, up:9, wide:284 };              // ms the page has first; seconds a hint is up; px across, at most
+const phMoves = () => clubMoves(clubJob, lgPick);   // who goes up and down from the league shown: nobody up from the top one, nobody down from the lowest
 const phFull = () => clubMoneyBand(clubJob) === 'full', phJob = () => !clubKindBoard(clubJob) && !clubOwn(clubJob);
 const PAGE_HELP = {
   // a club's staff and ground, and its match days (src/ui-club-works.js, src/ui-club-events.js)
   works:{ name:K_('Staff & Ground'), hint:K_('Staff are paid by the season. Facilities are paid for once.'), on:() => wkView !== 'tix', rows:[
-    [K_('Staff##of a club'), K_('Paid every season. After a change they settle in for {0} games. Until your next game you can still change your mind.'), null, () => [CLUBW.settle]],
-    [K_('Facilities'), K_('Paid for once. A step takes a few games to build, or the summer. Every step adds to the upkeep.')],
-    [K_('Capacity'), K_('The higher your league, the more your ground holds.'), phFull],
-    [K_('Academy Talent##the chance of one a summer'), K_('The chance of a much better youngster each summer.')],
+    [K_('Staff##of a club'), K_('Paid every season. After a change they settle in for {0} games. Until your next game you can still change your mind.'), () => wkView === 'staff', () => [CLUBW.settle]],
+    [K_('Facilities'), K_('Paid for once. A step takes a few games to build, or the summer. Every step adds to the upkeep.'), () => wkView === 'ground'],
+    [K_('Capacity'), K_('The higher your league, the more your ground holds.'), () => wkView !== 'staff'],
+    [K_('Training Centre'), K_('Your players grow faster and higher, and pick up fewer knocks.'), () => wkView === 'ground'],
+    [K_('Academy Talent##the chance of one a summer'), K_('The chance of a much better youngster each summer.'), () => wkView === 'staff' || wkView === 'ground'],
+    [K_('Following##how many come, against the league’s usual crowd'), K_('Above the board’s target more people come. Below it, fewer.'), () => wkView === 'look' || wkView === 'tix'],
     [K_('Reputation'), K_('Build, and win leagues. The better your name, the less players ask for, to join or to stay.')]] },
   day:{ name:K_('Match Day'), hint:K_('Pick an idea for your next home game. Some bring in money, some lift the squad.'), on:() => !clubEventsWhy(clubJob), rows:[
     [K_('Tickets'), K_('Dearer tickets bring fewer people, unless the ground is full. A small crowd dips the squad’s mood.')],
@@ -54932,6 +54947,12 @@ const PAGE_HELP = {
     [K_('Wages'), K_('Only your first free agent can go over the wage limit.'), () => phFull() && clubFirstFree(clubJob)],
     [K_('Crowds'), K_('Above the board’s target more people come. Below it, fewer.')],
     [K_('First Season'), K_('The board adds {0} over its home games.'), () => phFull() && !clubJob.last && !!clubJob.back && clubJob.stage !== 'close', () => [clubMoney(clubJob.back)]]] },
+  leagues:{ name:K_('Leagues'), rows:[
+    [K_('Up and Down##between leagues'), K_('At the season’s end the top {0} go up a league and the bottom {0} go down.'), () => phMoves().up && phMoves().down, () => [CLUB.up]],
+    [K_('Up and Down##between leagues'), K_('The top league: the bottom {0} go down at the season’s end.'), () => !phMoves().up && phMoves().down, () => [CLUB.down]],
+    [K_('Up and Down##between leagues'), K_('At the season’s end the top {0} go up. Nobody goes down from here.'), () => phMoves().up && !phMoves().down, () => [CLUB.up]],
+    [K_('Average Rating'), K_('{0} for the clubs of this league.'), null, () => [lgRating(clubJob.chain[lgPick].k)]],
+    [K_('Money a Season'), K_('A usual club of this league brings in {0}.'), () => clubHasMoney(clubJob), () => [clubMoney(clubUsual(clubJob, lgPick).income)]]] },
   board:{ name:K_('The Board'), hint:K_('Meet the board’s target and stay out of the red, and your job is safe.'), on:() => phJob() && phFull() && !clubJob.board.strikes, rows:[
     [K_('Target'), K_('On Minis the board only cheers.'), () => clubKindBoard(clubJob)],
     [K_('Target'), K_('Your own club: the board never sacks you.'), () => !clubKindBoard(clubJob) && clubOwn(clubJob)],
@@ -55358,7 +55379,7 @@ const tkPic = (said, half, col) => (col !== 'up' && said.kind !== 'word' ? 'flat
 function tkDraw() {
   const W = tkUp, s = $('m-talk'), hc = hcJob();
   s.style.cssText = `--kit:${HEX.test(W.me.kit) ? W.me.kit : '#888888'};--trim:${HEX.test(W.me.trim) ? W.me.trim : '#f2efe6'}`;
-  $('tk-eyebrow').textContent = (W.half ? T_('Half Time') : T_('Full Time')) + ' · ' + sideName(W.me) + ' ' + W.score[0] + ' – ' + W.score[1] + ' ' + sideName(W.opp);
+  $('tk-score').textContent = (W.half ? T_('Half Time') : T_('Full Time')) + ' · ' + sideName(W.me) + ' ' + W.score[0] + ' – ' + W.score[1] + ' ' + sideName(W.opp);
   const body = $('tk-body'), side = $('tk-side'), pic = id => dilemmaArt({ id:'talk', opts:[] }, id, null, dilemmaPhotoSide(W.me));
   side.hidden = W.step === 'said';
   if (W.step === 'ask') {
@@ -55481,10 +55502,11 @@ function ivStep(step) {
 function ivInside(W) {
   const say = t => careerWbr(esc(t)), q = W.q, S = W.said;
   const chips = c => `<span class="cr-chips">${c.map(([k, t]) => `<span class="cr-chip" style="--k:${CQ_COL[k] || CQ_COL.plain}">${say(t)}</span>`).join('')}</span>`;
+  // the result it is about, which it covers, under the question; which headline it is (S.over) is read out alone (ivSay): the owner, 27 Dec 2026, "Take out the subheaders"
   const who = `<div class="iv-face"><span class="iv-pic"></span><p class="iv-who"><b data-fit>${say(q.who)}</b> <span>${say(q.note)}</span></p></div>`;
-  if (W.step === 'ask') return who + `<div class="iv-ask iv-fit"><p class="eyebrow" data-fit>${esc(T_('After the Match') + ' · ' + W.res)}</p><h2 class="iv-q" data-fit>${say(q.q)}</h2>
+  if (W.step === 'ask') return who + `<div class="iv-ask iv-fit"><h2 class="iv-q" data-fit>${say(q.q)}</h2><p class="iv-res" data-fit>${esc(W.res)}</p>
     <div class="iv-ans iv-fit">${q.opts.map((o, i) => `<button class="btn" type="button" data-iv="${i}"><span class="iv-say">${say(o.say)}</span>${chips(o.chips)}</button>`).join('')}</div><button class="btn" id="iv-no" type="button">${T_('No Comment')}</button></div>`;
-  return who + `<div class="iv-out"><div class="iv-news iv-fit"><p class="eyebrow" data-fit>${say(S.over)}</p><h2 class="iv-head" data-fit>${say(S.head)}</h2><p>${say(S.line)}</p>${chips(S.chips)}</div><button class="btn primary" id="iv-go" type="button" data-back>${T_('Continue')}</button></div>`;
+  return who + `<div class="iv-out"><div class="iv-news iv-fit"><h2 class="iv-head" data-fit>${say(S.head)}</h2><p>${say(S.line)}</p>${chips(S.chips)}</div><button class="btn primary" id="iv-go" type="button" data-back>${T_('Continue')}</button></div>`;
 }
 function ivDraw() {
   const c = $('iv'), W = ivUp; c.innerHTML = ivInside(W);
@@ -56499,14 +56521,6 @@ function clubSackedOpen() {
   cnDraft = { mode:'sacked', pick:(job.offers || [])[0] || null, own:false };
   cnAt = performance.now(); renderClubNew(); careerShow('s-club-new');
 }
-/* After the sack: are the three clubs a level below the one you coached last season? Not at the very bottom, where they are its own (the
-   review of Club 2: sacked in the bottom league, the screen said "A level down" over three clubs of that same league). How many levels:
-   relegated and sacked, they are two below the league you were in. */
-function cnSackedDown() {
-  const job = clubJob, h = (job.history || []).slice(-1)[0], id = (job.offers || [])[0];
-  const at = id ? job.chain.findIndex(c => c.ids.includes(id)) : -1;
-  return !h || at < 0 ? 1 : at > 0 && at >= h.i ? -1 : Math.max(0, h.i - at);   // -1: promoted, but sacked for the money: the three are in the league he has just won
-}
 const cnOffers = () => (cnDraft.mode === 'sacked' ? clubJob.offers || [] : clubOffersAt(cnDraft.floor, cnDraft.seed));
 /* A club as the start screen shows it: its shirt, name, and rating, and the target its board would set (Win Promotion, Top Half, Stay Up),
    ranked against its own division as it stands now. The rating is the seven you would get, the same squad from the same seed, as the hub
@@ -56531,9 +56545,8 @@ function cnTarget(id) {
 }
 function renderClubNew() {
   const d = cnDraft, sacked = d.mode === 'sacked', own = !sacked && d.own;
-  $('cw-eyebrow').textContent = sacked ? sideName(clubSide(clubJob)) + ' · ' + T_('Sacked') : T_('Coach a Club');
   $('cw-title').textContent = own ? T_('Create Your Own Club') : sacked ? T_('Three Clubs Ask You') : T_('Pick Your Club');
-  $('cw-line').textContent = sacked ? (cnSackedDown() > 1 ? T_('Two levels down. Pick one to start again.') : cnSackedDown() < 0 ? T_('The league you were in. Pick one to start again.') : cnSackedDown() ? T_('A level down. Pick one to start again.') : T_('No league below this one. Pick one to start again.')) : ''; $('cw-line').hidden = !sacked;
+  $('cw-line').textContent = sacked ? T_('Sacked by {0}', sideName(clubSide(clubJob))) : ''; $('cw-line').hidden = !sacked;   // which league they are in is on each club's own card
   $('cw-top').hidden = sacked || own;
   $('cw-clubs').hidden = own; $('cw-own').hidden = !own;
   $('cw-go').textContent = own ? T_('Found the Club') : T_('Take the Job');
@@ -56653,53 +56666,76 @@ function clubHubOpen(advanced = false) {
   if (advanced === true) menuSound('message');
 }
 /* The Club page, first of the three along the foot (the owner, 26 Dec 2026: "Screen menu should have club, team, squad along the bottom to free up screen
-   space for each submenu"; shown wireframes): what you run, three across and two deep, each with how it stands in large type and a line that says more, and
-   each the way into its own screen. Money with what the season has done to it, the sponsors, the staff and the ground with what is being built, the next home
-   day, the board with its target, and Union Watch, or the nation you coach as well. The players' contracts and transfers are on Squad, the next match on
-   Team. Where there is no money (Minis, Kids) the board, Union Watch and the season's record. Contracts, transfers and the rest in the close season: clubDeskHtml. */
+   space for each submenu"), as he picked it from pictures ("make the UI cleaner", 27 Dec 2026): on the left the next match as one card (clubNextCard), on the
+   right what you run, a row each: its name, one figure, and the way into its own page. A dot at a row's end only where something there needs you, and what it
+   is in words beside it. The sponsors are on Money's page, Union Watch on the board's. With no money (Minis, Kids) the rows are the board, the season's record
+   and Union Watch. Contracts, transfers and the rest in the close season: clubDeskHtml. */
 function clubTilesHtml(job) {
-  const money = clubHasMoney(job), full = clubMoneyBand(job) === 'full', mood = clubMood(job), t = job.board && job.board.target;
-  const tile = (id, lbl, v, sub = '', cls = '', more = '') => `<button class="hk-target cb-big cb-tile${cls}" id="cb-${id}"${CLUB_DESK[id] ? ` data-desk="${id}"` : ''}><span class="lbl" data-hfit="10">${lbl}</span><b data-hfit="13">${v}</b>${more}${sub ? `<span class="cb-sub" data-hfit="10">${sub}</span>` : ''}</button>`;
-  const out = [];
+  const money = clubHasMoney(job), full = clubMoneyBand(job) === 'full', mood = clubMood(job), t = job.board && job.board.target, out = [];
+  // need: what the dot is for, in a word, where the figure does not say it; say, more: the figure and the need as a screen reader has them, where that is more than what is drawn
+  const row = (id, lbl, v, { cls = '', dot = false, need = '', say = '', more = need, bar = '' } = {}) => out.push(`<button class="hk-target cb-tile cb-big${cls}" id="cb-${id}"${CLUB_DESK[id] ? ` data-desk="${id}"` : ''} aria-label="${esc([lbl, say || v, more].filter(Boolean).join(', '))}"><span class="cb-lbl">${lbl}</span>${need ? `<span class="cb-need" data-hfit="11">${esc(need)}</span>` : ''}<b data-hfit="11">${v}</b>${dot ? '<i class="cb-dot" aria-hidden="true"></i>' : ''}${bar}</button>`);
   if (money) {
-    const summer = job.stage === 'close', moved = clubLedgerNet(summer ? job.last || {} : job.ledger), to = clubSponsorsWhy(job) ? 0 : CLUB_SLOTS.filter(s => !clubSponsorOf(job, s)).length, signed = CLUB_SLOTS.filter(s => clubSponsorOf(job, s)).length, left = clubYourGames(job).length - clubGames(job);
-    const sites = (job.sites || []).map(s => clubSite(job, s[0])), soon = Math.min(...sites), ready = job.ready || [], homes = clubHomes(job), h = clubNextHome(job, homes);
-    out.push(tile('money', T_('Money'), clubCoin(job.funds), moved ? `<span class="cb-moved${moved < 0 ? ' down' : ''}">${esc(clubMoneySigned(moved))}</span> ${esc(summer ? T_('Previous Season') : T_('This Season'))}` : '', job.funds < 0 ? ' red' : ''));
-    out.push(tile('sponsors', T_('Sponsors'), spStand(job), esc(to ? T_('Before the First Game') : signed ? T_('{0} of {1} Signed##sponsors', signed, CLUB_SLOTS.length) : ''), to ? ' cm-going' : ''));
-    // how full the ground is: the next home crowd against what it holds, and who a full one has no room for (the owner, 26 Dec 2026: "You're upgrading the stadium, you're not really seeing much change because of it")
-    const S = full ? clubSeats(job) : null, holds = clubHolds(job);
-    out.push(tile('works', T_('Staff & Ground##a tile'), esc(T_('Reputation') + ' ' + clubRep(job, true) + '/5'), esc(ready.length ? T_('Finished: {0}', T_(WK_NAMES[ready[0]])) : sites.length ? (soon > left ? T_('Building##under way') : TN_(soon, 'Building: {0} Game Left', 'Building: {0} Games Left')) : !S ? T_('Scout Level {0}', clubLv(job, 'sc')) : S.turned ? (S.turned < 1000 ? T_('Ground Full') + ' · ' : '') + clubTurnedSay(S.turned) : T_('Crowd {0} of {1}##the next home crowd, and what the ground holds', langNum(S.crowd), langNum(holds))), !sites.length && !ready.length && clubWanted(job) ? ' cb-wanted' : '', S ? `<span class="cb-bar" aria-hidden="true"><i style="width:${Math.round(100*Math.min(1, S.crowd/holds))}%"></i></span>` : ''));
-    if (full) out.push(tile('tix', T_('Match Day'), esc(evStand(job)), evStand(job) !== evPrice(job) ? `<span class="cb-moved">${esc(evPrice(job))}</span>` : esc(h >= 0 ? T_('Next Home Game: Round {0}', homes[h].r + 1) : summer ? T_('Next Season') : T_('No More Home Games'))));
+    const free = clubSponsorsWhy(job) ? 0 : CLUB_SLOTS.filter(s => !clubSponsorOf(job, s)).length;   // the sponsors' places still to sign, on Money's page
+    row('money', T_('Money'), clubCoin(job.funds), { cls:job.funds < 0 ? ' red' : '', dot:free > 0, need:free ? T_('Sponsors') : '', say:clubMoney(job.funds), more:free ? T_('{0}: {1}##a label and what it holds', T_('Sponsors'), TN_(free, '{0} to Sign', '{0} to Sign##sponsors')) : '' });
+    // how full the ground is: the next home crowd against what it holds (the owner, 26 Dec 2026: "You're upgrading the stadium, you're not really seeing much change because of it")
+    const sites = (job.sites || []).map(s => clubSite(job, s[0])), soon = Math.min(...sites), ready = job.ready || [], left = clubYourGames(job).length - clubGames(job), S = full ? clubSeats(job) : null, holds = clubHolds(job), busy = ready.length > 0 || sites.length > 0;
+    const v = ready.length ? T_('Finished: {0}', T_(WK_NAMES[ready[0]])) : sites.length ? (soon > left ? T_('Building##under way') : TN_(soon, 'Building: {0} Game Left', 'Building: {0} Games Left')) : !S ? T_('Reputation') + ' ' + clubRep(job, true) + '/5' : S.turned ? T_('Ground Full') : T_('{0} of {1}##the next home crowd, and what the ground holds', langNum(S.crowd), langNum(holds));
+    row('works', T_('Staff & Ground##a tile'), (busy || !S || S.turned ? '' : `<small>${T_('Crowd')}</small> `) + cbLong(esc(v)), { cls:busy ? ' cb-two' : '', dot:ready.length > 0 || (!busy && clubWanted(job) && !clubBuildWhy(job, 'cap')),   // a full ground, and the money for its next step
+      say:busy || !S ? v : S.turned ? T_('Ground Full') + ', ' + clubTurnedSay(S.turned) : T_('Crowd {0} of {1}##the next home crowd, and what the ground holds', langNum(S.crowd), langNum(holds)),
+      bar:busy || !S || S.turned ? '' : `<span class="cb-bar" aria-hidden="true"><i style="width:${Math.round(100*Math.min(1, S.crowd/holds))}%"></i></span>` });
+    if (full) row('tix', T_('Match Day'), esc(evStand(job)), { dot:evToPick(job), say:evStand(job) });
   }
-  out.push(tile('info', T_('Board'), T_(CLUB_MOOD[mood]), t ? esc(T_('Target: {0}', clubTargetText(t))) : '', ` cb-mood ${mood}`));
-  if (clubLinked()) {
-    const due = clubNationDue();
-    out.push(tile('jnat', T_('Nation'), esc(sideName(hkMe(headCoach))), esc(clubNatWhen(job, headCoach)), due ? ' cm-going' : ''));
-  } else if (headCoach && hcNation(headCoach)) out.push(tile('uw', T_('Nation'), esc(sideName(hkMe(headCoach))), esc(T_(HC_WINDOWS[headCoach.win] || HC_WINDOWS.champ) + ' · ' + T_('Year {0}', headCoach.year))));
-  else { const v = clamp(job.uw | 0, 0, CLUB_UW.max), i = clubYour(job), n = job.chain.length; out.push(tile('uw', T_('Union Watch'), `${v}/${CLUB_UW.max}`, esc(i === n - 1 ? T_('Finish in the Top {0}', CLUB_UW.show) : T_('Top {0} in the Top League', CLUB_UW.show)), '', `<span class="cb-bar" aria-hidden="true"><i style="width:${v}%"></i><u style="left:${clubUwMost(i, n)}%"></u></span>`)); }   // what brings a nation's call (src/club-call.js); u: how far this league can fill it
-  if (!money) { const T = clubTotals(job), stat = (lbl, v) => `<span class="hk-stat"><span class="lbl" data-hfit="10">${lbl}</span><b>${v}</b></span>`; out.push(`<div class="hk-stats">${stat(T_('Played'), T.p)}${stat(T_('Won'), T.w)}${stat(T_('Drawn'), T.d)}${stat(T_('Lost'), T.l)}</div>`); }
+  row('info', T_('Board'), T_(CLUB_MOOD[mood]), { cls:` cb-mood ${mood}`, dot:mood !== 'happy' && !clubKindBoard(job), say:T_(CLUB_MOOD[mood]) + (t ? ', ' + T_('Target: {0}', clubTargetText(t)) : '') });
+  if (!money) {
+    const R = clubTotals(job); row('rec', T_('This Season'), [T_('Won') + ' ' + R.w, ...(R.d ? [T_('Drawn') + ' ' + R.d] : []), T_('Lost') + ' ' + R.l].join(' · '));
+    if (!headCoach || !hcNation(headCoach)) row('uw', T_('Union Watch'), `${clamp(job.uw | 0, 0, CLUB_UW.max)}/${CLUB_UW.max}`);
+  }
   return `<div class="cb-desk cb-tiles">${out.join('')}</div>`;
 }
+/* The next match, as one card: which round and where, against whom, and the two shirts with their ratings. With both jobs the nation's step where that is first,
+   and whose it is. Under them the nation you coach as well, and the transfer window while it is open. */
+function clubNextCard(job) {
+  const N = clubNextUp(job), due = clubNationDue(), hc = due ? headCoach : job, f = N && N.f, me = hkMe(hc), off = due ? '' : clubOffSay(job);   // off: a round the club sat out, before its own next game
+  $('cb-next').setAttribute('aria-label', N ? T_('Next: {0}', N.say) : T_('Season Over'));
+  $('cb-when').textContent = [...(due ? [listName(me)] : []), ...(f ? [due ? homeStage(hcFixLabel(hc)) : T_('Round {0}', f.round + 1), ...(f.kind === 'world' ? [] : [f.home === f.user ? T_('Home##match') : T_('Away##match')])] : [])].join(', ');
+  $('cb-off').textContent = off; $('cb-off').hidden = !off;
+  $('cb-opp').textContent = f ? listName(f.teams[f.opp]) : !N ? T_('Season Over') : hc.stage === 'squad' ? T_('Squad Day') : hcFix(hc);
+  clubDerbyMark('cb-derby', clubDerbyNext(job, f));
+  $('cb-vs').innerHTML = jerseyRated((due ? hcSevenSide(hc) : clubSevenSide(job)) || me) + (f ? `<span class="fx-v">${T_('V##fixture')}</span>${jerseyRated(f.teams[f.opp])}` : '');
+  // the nation, and when its next step comes, unless that is what the card shows already; with the two jobs apart, its window
+  const B = $('cb-jnat'), has = !!headCoach && !!hcNation(headCoach); B.hidden = !has;
+  if (has) { const w = clubLinked() ? clubNatWhen(job, headCoach) : { when:T_(HC_WINDOWS[headCoach.win] || HC_WINDOWS.champ), more:T_('Year {0}', headCoach.year) }; clubFootSay(B, listName(hkMe(headCoach)), w.when, [T_('Nation'), sideName(hkMe(headCoach)), w.more, w.when]); }
+  // the transfer window while it is open, with the bids waiting: three games at halfway, and nothing on this page or Team said so (the reviewer of 1.16)
+  const why = clubHasMoney(job) ? clubMarketWhy(job) : 'none', open = !why || why === 'red', bids = open ? clubBids(job).length : 0, W = $('cb-window');
+  W.hidden = !open; $('cb-foot').hidden = !open && !has;
+  if (open) clubFootSay(W, T_('Transfers'), mkWhen(job), [T_('Transfers'), mkWhen(job), bids ? TN_(bids, '{0} Bid', '{0} Bids##for your players') : ''], bids);
+}
+const clubFootSay = (b, name, when, all, n = 0) => { b.innerHTML = `<span class="cb-ww"><span data-hfit="11">${esc(name)}</span>${n ? `<b class="mk-n">${n}</b>` : ''}</span>${when ? `<span class="hsub" data-hfit="11">${esc(when)}</span>` : ''}`; b.setAttribute('aria-label', all.filter(Boolean).join(', ')); };
 /* What you run, on the close season's strip (the owner, 25 Dec 2026: contracts and transfers "didn't seem obvious", under Money until then): a tile each,
-   with how it stands, that opens its screen. The money with what the last season did to it, the contracts with how many leave as things stand, the transfers
+   with how it stands, that opens its screen. The money (what the last season did to it is on its page: "make the UI cleaner", 27 Dec 2026), the contracts with how many leave as things stand, the transfers
    with the bids waiting, the sponsors, and the staff and the ground with what is finished or being built. Nothing with no money (Minis, Kids). */
 /* A long word on a tile breaks after its colon first (Building: over 3 Games Left), where what follows is short enough for a line. */
 const cbLong = t => t.replace(/: ?(.{1,16})$/, (m, w) => ': ' + w.replace(/ /g, '\u00a0'));
 function clubDeskHtml(job) {
   if (!clubHasMoney(job)) return '';
-  const moved = job.last ? clubLedgerNet(job.last) : 0, end = cdEnding(job).length, going = clubLeaving(job).length, bids = clubBids(job).length, sites = (job.sites || []).map(s => clubSite(job, s[0])), soon = Math.min(...sites), ready = job.ready || [], wanted = clubWanted(job);
-  const tile = (id, lbl, v, cls = '', more = '') => `<button class="hk-target cb-tile${cls}" id="hy-${id}" data-desk="${id}"><span class="lbl" data-fit>${lbl}</span><b data-fit>${v}</b>${more}</button>`, also = (t, cls = '', say = '') => `<span class="cb-moved${cls}"${say ? ` aria-label="${esc(say)}"` : ''} data-fit>${esc(t)}</span>`;
-  return `<div class="cb-desk">${tile('money', T_('Money'), clubCoin(job.funds), job.funds < 0 ? ' red' : '', moved ? also(clubMoneySigned(moved), moved < 0 ? ' down' : '', T_('Previous Season') + ' ' + clubMoneySigned(moved)) : '')}`
+  const end = cdEnding(job).length, going = clubLeaving(job).length, bids = clubBids(job).length, sites = (job.sites || []).map(s => clubSite(job, s[0])), soon = Math.min(...sites), ready = job.ready || [], wanted = clubWanted(job);
+  const tile = (id, lbl, v, cls = '', more = '') => `<button class="hk-target cb-tile${cls}" id="hy-${id}" data-desk="${id}"><span class="lbl" data-fit>${lbl}</span><b data-fit>${v}</b>${more}</button>`;
+  return `<div class="cb-desk">${tile('money', T_('Money'), clubCoin(job.funds), job.funds < 0 ? ' red' : '')}`
     + tile('deals', T_('Contracts'), esc(going ? TN_(going, '{0} Leaving', '{0} Leaving##players') : end ? TN_(end, '{0} Ending', '{0} Ending##contracts') : TN_(job.pool.length, '{0} Player', '{0} Players')), going ? ' cm-going' : '')
-    + tile('market', T_('Transfers'), esc(mkWhen(job)), '', bids ? also(TN_(bids, '{0} Bid', '{0} Bids##for your players')) : '')
+    + tile('market', T_('Transfers'), esc(mkWhen(job)), '', bids ? `<span class="cb-moved" data-fit>${esc(TN_(bids, '{0} Bid', '{0} Bids##for your players'))}</span>` : '')
     + tile('sponsors', T_('Sponsors'), spStand(job), clubSponsorsWhy(job) || !CLUB_SLOTS.some(s => !clubSponsorOf(job, s)) ? '' : ' cm-going')
     + tile('works', T_('Staff & Ground##a tile'), cbLong(esc(ready.length ? T_('Finished: {0}', T_(WK_NAMES[ready[0]])) : !sites.length ? (wanted ? T_('Ground Full') : T_('Reputation') + ' ' + clubRep(job, true) + '/5') : soon > clubYourGames(job).length - clubGames(job) ? T_('Building##under way') : TN_(soon, 'Building: {0} Game Left', 'Building: {0} Games Left'))), ready.length || sites.length ? ' cb-long' : wanted ? ' cm-going' : '') + '</div>';
 }
 const CLUB_DESK = { money:() => clubMoneyShow(), deals:() => clubDealsOpen(), market:() => clubMarketOpen(), tix:() => clubWorksOpen('tix'), sponsors:() => clubSponsorsOpen(), works:() => clubWorksOpen() };
-/* A controller among the tiles: along the row, then the row above or below, the one over or under it. Past the edge, the usual way (navMove). The last
+/* A controller among the tiles (the close season's, and the Club page's rows): along the row, then the row above or below, the one over or under it. Past the edge, the usual way (navMove). The last
    tile, across both columns, was nearer to the left of Tickets than Market beside it. */
 function clubDeskNav(el, dx, dy, cands) {
-  const D = el && el.closest ? el.closest('.cb-desk') : null; if (!D) return null;
+  const D = el && el.closest ? el.closest('.cb-desk') : null;
+  if (!D && dy < 0 && !dx && el && el.closest && el.closest('#s-club .mbar')) {   // up from the Club page's bar: what is over it, a button on the card or the last row, never past them to the head
+    const box = e => e.getBoundingClientRect(), r = box(el), all = cands.filter(e => e.closest('.cb-foot, .cb-tiles')).sort((a, b) => box(b).bottom - box(a).bottom); return all.find(e => box(e).left < r.right && box(e).right > r.left) || all.find(e => e.closest('.cb-tiles')) || null;
+  }
+  if (!D) return null;
+  if (dx && !dy && D.matches('.cb-tiles')) return (dx < 0 && cands.filter(e => e.closest('.cb-foot')).pop()) || el;   // a row of the Club page: across to the card's button nearest it, if there is one, and no further
   const at = e => e.getBoundingClientRect(), r = at(el), all = [...D.children].filter(e => e !== el && cands.includes(e)), by = (a, b) => Math.abs(at(a).top - at(b).top) < 4;
   if (dx && !dy) return all.filter(e => by(e, el) && (at(e).left - r.left)*dx > 0).sort((a, b) => Math.abs(at(a).left - r.left) - Math.abs(at(b).left - r.left))[0] || null;
   const rows = all.filter(e => (at(e).top - r.top)*dy > 4).sort((a, b) => Math.abs(at(a).top - r.top) - Math.abs(at(b).top - r.top)), row = rows.filter(e => by(e, rows[0]));
@@ -56712,50 +56748,38 @@ function clubTotals(job) {
   return row ? { p:row.P, w:row.W, d:row.D, l:row.L } : { p:0, w:0, d:0, l:0 };
 }
 function renderClubHub() {
-  const job = clubJob, f = clubAhead(job), me = clubSide(job);
+  const job = clubJob, me = clubSide(job);
   $('cb-card').innerHTML = clubTilesHtml(job);
-  for (const id of ['cb-info', 'cb-uw', 'cb-jnat']) { const b = $(id); if (b && b.addEventListener) b.addEventListener('click', e => { if (!careerTapEarly(e, cbAt)) CLUB_MORE[id](); }); }
+  for (const id of ['cb-info', 'cb-uw', 'cb-rec']) { const b = $(id); if (b && b.addEventListener) b.addEventListener('click', e => { if (!careerTapEarly(e, cbAt)) CLUB_MORE[id](); }); }
   $('cb-shirt').innerHTML = jerseyRated(clubSevenSide(job) || me);
-  $('cb-eyebrow').innerHTML = esc(clubLeague(job)) + `<span class="cb-yr"> · ${esc(T_('Season {0}', job.year))}</span>`;
   $('cb-title').textContent = sideName(me);
   $('cb-cab').innerHTML = careerCabinetHtml({ trophies:job.trophies });
-  // the transfer window while it is open, with the bids waiting: three games at halfway, and nothing on this page or Team said so (the reviewer of 1.16)
-  const why = clubHasMoney(job) ? clubMarketWhy(job) : 'none', open = !why || why === 'red', bids = open ? clubBids(job).length : 0, W = $('cb-window');
-  W.hidden = !open;
-  if (open) { W.innerHTML = `<span class="cb-ww">${T_('Transfers')}${bids ? `<b class="mk-n">${bids}</b>` : ''}</span><span class="hsub" data-hfit="10">${esc(mkWhen(job))}</span>`; W.setAttribute('aria-label', [T_('Transfers'), mkWhen(job), ...(bids ? [TN_(bids, '{0} Bid', '{0} Bids##for your players')] : [])].join(', ')); }
-  const place = clubGames(job) ? clubPlaceNow(job) : 0, T = place && clubHasMoney(job) && !open ? clubTotals(job) : null;   // with no money the record is among the tiles; an open window's button takes its room, and Table has it
-  const off = [clubOffSay(job)].filter(Boolean);
-  const line = [...(place ? [ordinal(place)] : []), ...(T ? [T_('Won') + ' ' + T.w, ...(T.d ? [T_('Drawn') + ' ' + T.d] : []), T_('Lost') + ' ' + T.l] : []), ...off, ...(clubNextSay(job) ? [clubNextSay(job)] : [])];
-  const thin = open && typeof innerWidth === 'number' && innerWidth <= 620;   // the smallest phone with the window's button there: words may go to the next line one by one (Journée 12 contre Graulhet)
-  $('cb-line').textContent = line.map(t => (thin ? t : t.replace(/ /g, '\u00a0'))).join(' · '); $('cb-ln').hidden = !line.length;   // each part whole on its line
-  { const N = clubNextUp(job); clubDerbyMark('cb-derby', !!N && clubDerbyNext(job, N.f)); }
-  clubNewsLine(job);
+  const place = clubGames(job) ? clubPlaceNow(job) : 0;
+  $('cb-line').textContent = place ? T_('{0} in {1}##your place, and the league', ordinal(place), clubLeague(job)) : clubLeague(job);
+  clubNextCard(job);
+  clubNewsMark(job);
   mbarBids('cb-bids', 'cb-squad', job);
   const due = clubNationDue(); mbarGo('cb-go', due && headCoach.stage === 'squad' ? T_('Pick Squad') : T_('Pick Team'), due ? sideName(hkMe(headCoach)) : '');   // with both jobs whose, where it is the nation's
   for (const id of ['cb-play', 'cb-go', 'cb-skip']) storeMark($(id), 'coach', storeClubFree());
 }
 function clubHubShow() { renderClubHub(); careerShow('s-club'); clubHubFit(); cbAt = performance.now(); }   // its words sized once it is up: a page not on the screen has no width
-/* Its words to the room there is. Three lines under the club's name (the smallest phone, the window open, a round off and a derby) leave none for the two bars, whose numbers are on their tiles as well. */
-function clubHubFit() {
-  const s = $('s-club'), over = () => s.scrollHeight > s.clientHeight + 1; s.classList.remove('cb-tight', 'cb-close'); hzFitAll(s);
-  if (over()) s.classList.add('cb-tight'); if (over()) s.classList.add('cb-close');   // and closer still where the tile of a second job has two lines under its words
-}
+const clubHubFit = () => hzFitAll($('s-club'));
 if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => { if (!$('s-club').hidden) clubHubFit(); });
 /* What comes next: the club's own fixture, or with both jobs the nation's step where that is first (src/club-call.js). { say, f (its fixture; null: Squad Day) }, or null with
-   nothing left to play. Said under the club's name (clubNextSay), and along the foot of a season playing on by itself (hxNext, src/ui-coach-run.js). */
+   nothing left to play. On the Club page's card (clubNextCard), and along the foot of a season playing on by itself (hxNext, src/ui-coach-run.js). */
 function clubNextUp(job) {
   if (!clubNationDue()) { const f = clubAhead(job); return f ? { say:clubFix(job), f } : null; }
   const squad = headCoach.stage === 'squad'; return { say:sideName(hkMe(headCoach)) + ', ' + (squad ? T_('Squad Day') : hcFix(headCoach)), f:squad ? null : hcAhead(headCoach) };
 }
-function clubNextSay(job) { const N = clubNextUp(job); return N ? T_('Next: {0}', N.say) : ''; }
 /* The round an odd league has just left you out of, before your next game or the season's end: it passes by itself, so it is said, or Round 1 was followed by Round 3. '' with none. */
 function clubOffSay(job) {
   const f = clubAhead(job), fx = clubFixtures(job, clubYour(job)), r = f ? f.round : job.stage === 'done' ? fx.length : 0;
   return r && !fx[r - 1].some(p => p.includes(job.id)) ? T_('No Game in Round {0}', r) : '';
 }
-const CLUB_MORE = { 'cb-info':() => clubInfoOpen(), 'cb-uw':() => (headCoach ? hcHubOpen() : clubInfoOpen()), 'cb-jnat':() => hcHubOpen() };   // the tiles that are not the club's money or its running
+const CLUB_MORE = { 'cb-info':() => clubInfoOpen(), 'cb-uw':() => clubInfoOpen(), 'cb-rec':() => hcTableOpen() };   // the rows that are not the club's money or its running
 barTap('cb-play', () => clubNextGo());
 clubTap('cb-go', () => cbAt, () => clubNextGo());
+clubTap('cb-jnat', () => cbAt, () => hcHubOpen());
 clubTap('cb-window', () => cbAt, () => clubMarketOpen());
 barTap('cb-squad', () => hcSquadOpen('view'));   // the club's, as the page is; the nation's are on its own page (the owner, 26 Dec 2026: with both jobs they opened the club's under the nation's name)
 clubTap('cb-table', () => cbAt, () => hcTableOpen());
@@ -56765,27 +56789,27 @@ clubTap('cb-skip', () => cbAt, () => hcSkipOpen());
 clubTap('cb-back', () => cbAt, () => goHome($('b-manage')));   // Menu: out of Manage in one tap (the owner, 27 Dec 2026: "how do i exit manager mode to main menu? doesn't seem obvious"). The choice of jobs is Manage's own first page, from there
 
 /* ---------- the club's own page ---------- */
-/* The board (its target, its mood and the rule it judges by), the seasons so far (the league, the place, up or down), the trophies and the
-   clubs you have coached. Each list at most about 12 rows in view, the rest a scroll away. */
+/* The board (its target, its mood, a warning that stands being the mood itself, the money it wants) and Union Watch; and once there are any, the seasons so far (the league, the
+   place, up or down), the trophies and, after a move, the clubs you have coached (the owner, 27 Dec 2026: "take out the subheaders and superfluous text"). Each list at most about
+   12 rows in view, the rest a scroll away. */
 function clubInfoOpen() { hkFromClub = false; ciAt = performance.now(); renderClubInfo(); careerShow('s-club-info'); }
 function renderClubInfo() {
-  const job = clubJob, me = clubSide(job), b = job.board || {}, own = clubOwn(job);
+  const job = clubJob, me = clubSide(job), b = job.board || {};
   for (const id of ['ci-squad', 'ci-table']) $(id).hidden = !clubLinked();   // with both jobs the hub's are the nation's while its step is next
-  $('ci-eyebrow').textContent = clubLeague(job) + ' · ' + T_('Season {0}', job.year);
-  $('ci-title').textContent = sideName(me);
-  const kids = clubKindBoard(job), warn = !kids && !own && b.strikes > 0;
+  const kids = clubKindBoard(job);
   // Club 3: the nation you coach as well, or Union Watch and its rule
   const nat = headCoach && hcNation(headCoach) ? sideName(catSide(hcNation(headCoach), hcCat(headCoach))) : '';
   const uw = nat ? `<li><span data-fit>${T_('Nation')}</span><b data-fit>${esc(nat)}</b></li>` : `<li><span data-fit>${T_('Union Watch')}</span><b data-fit>${clamp(job.uw | 0, 0, CLUB_UW.max)}/${CLUB_UW.max}</b></li>`;
-  const board = `<div class="hy-list"><p class="lbl">${T_('Board')}</p><ul class="ci-rows">
+  const board = `<div class="hy-list"><ul class="ci-rows">
       <li><span data-fit>${T_('Target')}</span><b data-fit>${esc(clubTargetText(b.target) || '–')}</b></li>
-      <li><span data-fit>${T_('Mood')}</span><b data-fit>${T_(CLUB_MOOD[clubMood(job)])}</b></li>${!kids && clubMoneyBand(job) === 'full' ? `<li><span data-fit>${T_('Money')}</span><b data-fit>${T_(CLUB_MONEY_TARGET)}</b></li>` : ''}${uw}</ul>${warn ? `<p class="ci-rule warn" data-fit="wrap">${T_('One Warning##from the board')}</p>` : ''}</div>`;   // how it judges you, and Union Watch, are behind the ? (src/page-help.js): a warning that stands is news
-  const hist = (job.history || []).slice().reverse().map(h => `<li><span>${esc(T_('Season {0}', h.year))}</span><span class="ci-l" data-fit>${esc(clubDivName(h.k))}</span><b>${h.place ? ordinal(h.place) : '–'}${h.move > 0 ? ' ▲' : h.move < 0 ? ' ▼' : ''}</b></li>`).join('');
+      <li><span data-fit>${T_('Mood')}</span><b data-fit>${T_(CLUB_MOOD[clubMood(job)])}</b></li>${!kids && clubMoneyBand(job) === 'full' ? `<li><span data-fit>${T_('Money')}</span><b data-fit>${T_(CLUB_MONEY_TARGET)}</b></li>` : ''}${uw}</ul></div>`;   // how it judges you, and Union Watch, are behind the ? (src/page-help.js)
+  const hist = (job.history || []).slice().reverse().map(h => `<li><span>${esc(T_('Season {0}', h.year))}</span><span class="ci-l" data-fit>${esc(clubDivName(h.k))}</span><b>${h.place ? ordinal(h.place) : '–'}${h.move ? ` <small>${h.move > 0 ? T_('Up##promotion') : T_('Down##relegation')}</small>` : ''}</b></li>`).join('');
   const cups = (job.trophies || []).slice().reverse().map(t => `<li><span>${esc(T_('Season {0}', t.year))}</span><b data-fit>${esc(T_(t.name))}</b></li>`).join('');
-  const jobs = [...(job.jobs || []).map(j => ({ name:j.name, from:j.from, to:j.to })), { name:sideName(me), from:job.from || 1, to:null }].reverse().map(j => `<li><span data-fit>${esc(j.name)}</span><b data-fit>${esc(j.to ? T_('Seasons {0} to {1}', j.from, j.to) : T_('From Season {0}', j.from))}</b></li>`).join('');
+  const jobs = !(job.jobs || []).length ? '' : [...job.jobs.map(j => ({ name:j.name, from:j.from, to:j.to })), { name:sideName(me), from:job.from || 1, to:null }].reverse().map(j => `<li><span data-fit>${esc(j.name)}</span><b data-fit>${esc(j.to ? T_('Seasons {0} to {1}', j.from, j.to) : T_('From Season {0}', j.from))}</b></li>`).join('');
   const list = (lbl, rows) => `<ul class="ci-rows ci-hist" data-scroll tabindex="0" aria-label="${lbl}">${rows}</ul>`;   // each a scroll away past about 12 rows: a controller's ring and the keyboard's Tab land on it to scroll it
-  $('ci-body').innerHTML = `${board}<div class="hy-list"><p class="lbl">${T_('Seasons')}</p>${hist ? list(T_('Seasons'), hist) : `<p class="hy-none">${T_('None yet.##a season’s accounts')}</p>`}</div>
-    <div class="hy-list"><p class="lbl">${T_('Trophies')}</p>${cups ? list(T_('Trophies'), cups) : `<p class="hy-none">${T_('None yet.##trophies')}</p>`}<p class="lbl ci-h2">${T_('Clubs Coached')}</p>${list(T_('Clubs Coached'), jobs)}</div>`;
+  const boxes = [board, hist && `<div class="hy-list"><p class="lbl">${T_('Seasons')}</p>${list(T_('Seasons'), hist)}</div>`,
+    (cups || jobs) && `<div class="hy-list">${cups && `<p class="lbl">${T_('Trophies')}</p>${list(T_('Trophies'), cups)}`}${jobs && `<p class="lbl${cups ? ' ci-h2' : ''}">${T_('Clubs Coached')}</p>${list(T_('Clubs Coached'), jobs)}`}</div>`].filter(Boolean);
+  $('ci-body').innerHTML = boxes.join(''); $('ci-body').className = 'hy-lists ci-lists ci-n' + boxes.length;
   careerFit($('s-club-info'));
 }
 clubTap('ci-back', () => ciAt, () => clubHubOpen());
@@ -56799,7 +56823,6 @@ function renderClubEnd() {
   const job = clubJob, out = clubOutcome(job), me = clubSide(job);
   if (!out) return;
   $('cv-shirt').innerHTML = trophyMarks([out.champion && 'league']) + `<span class="cr-shirt big">${jersey(me)}</span>`;
-  $('cv-eyebrow').textContent = sideName(me) + ' · ' + T_('Season {0}', job.year);
   $('cv-title').textContent = clubOutcomeWord(out);
   $('cv-title').classList.toggle('gold', out.champion || out.up);
   $('cv-line').textContent = T_(CLUB_VERDICT[out.verdict]);
@@ -56809,7 +56832,7 @@ function renderClubEnd() {
   const cash = out.money == null ? '' : `<p class="hv-press cv-cash${out.red ? ' warn' : ''}">${clubCoinIn(q => T_('Money: {0} · This Season {1}', q, clubMoneySigned(clubLedgerNet(job.ledger) + out.money - job.funds)), out.money)}</p>`;
   const to = job.chain[out.i + (out.up ? 1 : out.down ? -1 : 0)], next = (out.up || out.down) && to && out.verdict !== 'sack' ? clubDivName(to.k) : '';   // the league you go to: it was not named until the season after had started (played through, 26 Dec 2026)
   const room = next && clubMoneyBand(job) === 'full' ? ' · ' + T_('Your Ground') + ': ' + T_('{0} to {1}##from one position to another', langNum(clubHolds(job)), langNum(clubPeople(job, clubRoom((job.sites || []).some(s => s[0] === 'cap') ? { ground:{ cap:job.ground.cap + 1 } } : job), out.i + (out.up ? 1 : -1)))) : '';   // the ground as it is made ready for that league (clubPeople), with the step being built: Continue finishes it (clubSitesTick)
-  $('cv-body').innerHTML = `<p class="hv-press">${esc(out.league + (next ? ' · ' + (out.up ? T_('Up to {0}', next) : T_('Down to {0}', next)) + room : out.up ? ' · ' + T_('Promoted') : out.down ? ' · ' + T_('Relegated') : ''))}</p><div class="cr-tiles" style="--n:4">${tiles}</div><p class="hv-press">${esc(out.press.map(p => pressSay(p)).join(' · '))}</p>${cash}`;   // the place and the money targets on one line, so Continue stays in view
+  $('cv-body').innerHTML = `<p class="hv-press">${esc(next ? (out.up ? T_('Up to {0}', next) : T_('Down to {0}', next)) + room : out.league + (out.up ? ' · ' + T_('Promoted') : out.down ? ' · ' + T_('Relegated') : ''))}</p><div class="cr-tiles" style="--n:4">${tiles}</div><p class="hv-press">${esc(out.press.map(p => pressSay(p)).join(' · '))}</p>${cash}`;   // the place and the money targets on one line, so Continue stays in view
   $('cv-go').innerHTML = `${T_('Continue')}<span class="hsub">${esc(out.verdict === 'sack' ? T_('Find a New Club') : clubNatBeforeClose(job) ? T_('Squad Day') : T_('Close Season'))}</span>`;
   storeMark($('cv-go'), 'coach', clubOpen());
   careerFit($('s-club-end'));
@@ -56840,12 +56863,12 @@ function clubSeasonGo() {
 let cbRun = null;                                      // Automatic waiting on one of those: what it has played since it was pressed (clubSkip's summaries added up). Over once a hub or Manage is up
 function renderClubSkip() {
   const job = clubJob, both = clubLinked(), nat = both && clubNationDue(), hc = nat ? headCoach : job, f = hcAhead(hc);
-  $('hf-eyebrow').textContent = hcEyebrow(job);
+  hcTitle('hf-title', T_('Skip Ahead'), hcWhose(job));
   const free = !nat && clubHasMoney(job) && !clubSponsorsWhy(job) ? CLUB_SLOTS.filter(s => !clubSponsorOf(job, s)).length : 0;   // the season's first game takes the choice away (clubSponsorsFill), so it is said before the tap (the owner, 25 Dec 2026: "I wasn't involved in signing anything or anyone"): in two words here, and why behind the ?
   $('hf-help').setAttribute('data-help', 'skip');
   const big = nat || job.stage !== 'tests' ? null : clubBigGame(job);   // the next game is a big one: which, on its card (src/club-news.js)
   hkSkipCards([{ id:'next', to:'game', name:nat ? T_('Next Test') : T_('Next Game##the next league game'), say:!f || (nat && hc.stage === 'squad') ? T_('Squad Picked for You') : hkSkipNext(f), chips:[...(big ? [big.name] : []), ...(free ? [TN_(free, '{0} Sponsor to Sign First', '{0} Sponsors to Sign First')] : [])] },
-    { id:'auto', to:'auto', name:T_('Game by Game##skip ahead'), say:T_('One Result at a Time'), chips:[T_('Dilemmas##what Automatic stops for'), T_('Big Games##what Automatic stops for'), ...(clubHasMoney(job) && (mkOpens(job) || clubMidCalls(job)) ? [T_('Transfers')] : []), ...(both ? [T_('Squad Day')] : []), T_('Season’s End##what Automatic stops for')] }], storeClubFree());
+    { id:'auto', to:'auto', name:T_('Game by Game##skip ahead'), say:'', chips:[T_('Dilemmas##what Automatic stops for'), T_('Big Games##what Automatic stops for'), ...(clubHasMoney(job) && (mkOpens(job) || clubMidCalls(job)) ? [T_('Transfers')] : []), ...(both ? [T_('Squad Day')] : []), T_('Season’s End##what Automatic stops for')] }], storeClubFree());
 }
 /* Automatic's summaries added up, a dilemma answered between them. */
 const clubSkipAdd = (a, b) => (!a ? b : { ...b, from:a.from, tests:a.tests + b.tests, w:a.w + b.w, d:a.d + b.d, l:a.l + b.l, ms:a.ms + b.ms, nat:Object.fromEntries(Object.keys(b.nat).map(k => [k, a.nat[k] + b.nat[k]])),
@@ -56873,7 +56896,7 @@ function clubLastGame(job) {
 }
 function renderClubSkipped(names = HK_SKIP_NAMES, beside = false) {   // beside: who left the club in the second list, where the first has no room for them (hcSkippedFit)
   const job = clubJob, o = hkSkipped, me = clubSide(job), at = o.at.year - (o.at.stage === 'close'), from = Math.min(o.from.year, at);   // a close season is still the season it ends, though the job's year has moved on: a summer's Tests said Season 4 before season 3's close
-  $('hg-eyebrow').textContent = sideName(me) + ' · ' + (from === at ? T_('Season {0}', at) : T_('Season {0} to Season {1}', from, at));
+  hcTitle('hg-title', T_('Skip Ahead'), sideName(me) + ' · ' + (from === at ? T_('Season {0}', at) : T_('Season {0} to Season {1}', from, at)));
   const why = o.stops.map(x => pressSay(x.line));
   $('hg-line').textContent = why.join(' · '); $('hg-line').hidden = !why.length;
   const win = hkSkipWindow(); $('hg-go').textContent = win ? T_('Transfers') : T_('Continue'); $('hg-on').hidden = !win; $('hg-body').hidden = win && !o.tests && !(o.nat && o.nat.tests);   // the halfway window: in, or on without it; nothing under it where nothing has been played since Automatic was pressed
@@ -56881,36 +56904,33 @@ function renderClubSkipped(names = HK_SKIP_NAMES, beside = false) {   // beside:
   const g1 = o.tests === 1 && !o.seasons.length ? clubLastGame(job) : null;   // Next Game: who it was against and the score, never "1 Game 1-0-0" alone (25 Dec 2026)
   const games = g1 ? `<tr><td data-fit>${esc(T_('v {0}', sideName(clubTeam(job, g1.opp))))}</td><td></td><td>${g1.us > g1.them ? T_('Won') : g1.us < g1.them ? T_('Lost') : T_('Drawn')}</td><td>${g1.us} \u2013 ${g1.them}</td></tr>` : o.tests && !o.seasons.length ? `<tr><td data-fit>${esc(TN_(o.tests, '{0} Game', '{0} Games'))}</td><td></td><td></td><td>${o.w}-${o.d}-${o.l}</td></tr>` : '';
   const N = o.nat || { tests:0 }, nat = N.tests && headCoach && hcNation(headCoach) ? `<tr><td>${esc(TN_(N.tests, '{0} Test', '{0} Tests'))}</td><td class="cb-lg">${esc(sideName(catSide(hcNation(headCoach), hcCat(headCoach))))}</td><td></td><td>${N.w}-${N.d}-${N.l}</td></tr>` : '';   // both jobs: the nation's Tests (Club 3)
-  const line = (lbl, list, none) => hkSkipLine(lbl, list, none, names), closed = o.from.year !== o.at.year || o.at.stage === 'close', yearly = (lbl, list, none) => (closed || list.length ? line(lbl, list, none) : '');   // as a nation's (renderHcSkipped)
+  const line = (lbl, list) => hkSkipLine(lbl, list, names);   // as a nation's (renderHcSkipped)
   const cup = (name, list) => (list.length ? [TN_(list.length, '{1} (Season {2})', '{1} (Seasons {2})', name, hkYears(list.map(t => t.year)))] : []);
   // the club's, then the nation's with both jobs in a row of its own by name: in French and Italian a league and the Championship are the same word
   const cups = cup(T_('League'), o.trophies.filter(t => !t.nat)), natCups = HC_KINDS.flatMap((k, i) => cup(T_(['Championship', 'Triple Crown', 'World Cup'][i]), o.trophies.filter(t => t.nat && t.kind === k)));
   const won = (cups.length || !natCups.length ? hkSkipCups(cups) : '') + (natCups.length ? hkSkipCups(natCups, T_('Trophies') + ' · ' + esc(hcNation(headCoach) ? sideName(catSide(hcNation(headCoach), hcCat(headCoach))) : '')) : '');
-  const signed = (o.signed || []).length ? line(T_('Signed##free agents signed to keep the squad at 14'), o.signed, '') : '';   // Club 5: to keep 14 (clubMarketKeep)
-  const left = (o.left || []).length ? line(T_('Left the Club##contracts not renewed'), o.left, '') : '';   // contracts not renewed as each season started (Club 4)
+  const signed = line(T_('Signed##free agents signed to keep the squad at 14'), o.signed || []);   // Club 5: to keep 14 (clubMarketKeep)
+  const left = line(T_('Left the Club##contracts not renewed'), o.left || []);   // contracts not renewed as each season started (Club 4)
   $('hg-body').innerHTML = `<div class="hy-list"><p class="lbl">${T_('Results')}</p>${rows || games || nat ? `<table class="hg-res"><tbody>${(rows || games) + nat}</tbody></table>` : `<p class="hy-none">${T_('No games played.')}</p>`}${beside ? '' : left + signed}</div>
-    <div class="hy-list">${won}${line(T_('Debuts##first game for the club'), o.debuts, T_('None this time.'))}${yearly(T_('Retired'), o.retired.map(r => r.s), T_('Nobody retired.'))}${beside ? left + signed : ''}${(o.promoted || []).length ? line(T_('Promoted##players moved up from the Under-20s'), o.promoted, '') : ''}${(o.released || []).length ? line(T_('Released##players let go to make room for the Under-20s'), o.released, '') : ''}${yearly(T_('Biggest Risers'), o.risers.map(r => r.s + '\u00a0+' + (r.to - r.from)), T_('None this time.'))}</div>`;
+    ${hkSkipBox(won + line(T_('Debuts##first game for the club'), o.debuts) + line(T_('Retired'), o.retired.map(r => r.s)) + (beside ? left + signed : '') + line(T_('Promoted##players moved up from the Under-20s'), o.promoted || []) + line(T_('Released##players let go to make room for the Under-20s'), o.released || []) + line(T_('Biggest Risers'), o.risers.map(r => r.s + '\u00a0+' + (r.to - r.from))))}`;
   careerFit($('s-coach-skipped'));
 }
 
 /* ---------- the money (Club 4) ---------- */
-/* The club's money: what it has and how this season has gone, line by line (tickets, ad boards and prize money in; wages, players released
-   early, the staff and the ground's upkeep out), last season's lines, and the ad boards round the ground. Contracts have their own screen
-   (src/ui-club-deals.js; the owner, 25 Dec 2026). Opened by Money on the hub's card and on the close season; Back is whichever of them it is. */
+/* The club's money: what it has, what it is likely to have at the season's end and its wages against the limit; this season line by line (tickets, sponsors and prize money in; wages,
+   players released early, the staff and the ground's upkeep out), and last season's where there was one. A line of nought is not said, nor a panel with nothing in it (the owner,
+   27 Dec 2026: "take out the subheaders and superfluous text. Make the UI cleaner"). The crowd's following is on Your Ground, the sponsors on their own page, in through this one's
+   head. Contracts have their own screen (src/ui-club-deals.js; the owner, 25 Dec 2026). Opened by Money on the hub's card and on the close season; Back is whichever of them it is. */
 let cmAt = -Infinity;
 function clubMoneyShow() {
   if (!clubJob || !clubHasMoney(clubJob)) { clubHubOpen(); return; }
   clubDealsReady(clubJob);
   cmAt = performance.now(); renderClubMoney(); careerShow('s-club-money'); $('cm-body').scrollTop = 0; cmFit();   // from its top and fitted once it shows: hidden, it has no height, and a browser gives it its old place back
 }
-/* When it is, over the Money screen: Close Season between seasons, where the season just played and the one to come both have a claim to the
-   number (the review of Club 5: Season 1 on the Close Season, Season 2 here and on the Market, which has the club's name alone), else the season. */
-const clubWhen = job => (job.stage === 'close' ? T_('Close Season') : T_('Season {0}', job.year));
 const clubLedgerNet = L => (L ? CLUB_LEDGER_IN.reduce((a, k) => a + (L[k] | 0), 0) - CLUB_LEDGER_OUT.reduce((a, k) => a + (L[k] | 0), 0) : 0);
 function clubLedgerRows(L) {
-  const always = ['gate', 'ads', 'prize', 'wages', 'staff', 'upkeep'];
   const row = k => { const v = L[k] | 0, out = CLUB_LEDGER_OUT.includes(k); return `<li><span data-fit>${T_(CLUB_LEDGER_NAMES[k])}</span><b data-fit>${esc(clubMoneySigned(out ? -v : v))}</b></li>`; };
-  return CLUB_LEDGER.filter(k => always.includes(k) || (L[k] | 0)).map(row).join('') + `<li class="cm-total"><span data-fit>${T_('Total')}</span><b data-fit>${clubCoin(clubLedgerNet(L), clubMoneySigned(clubLedgerNet(L)))}</b></li>`;
+  return CLUB_LEDGER.filter(k => L[k] | 0).map(row).join('') + `<li class="cm-total"><span data-fit>${T_('Total')}</span><b data-fit>${clubCoin(clubLedgerNet(L), clubMoneySigned(clubLedgerNet(L)))}</b></li>`;
 }
 /* A release that would take the club into the red shuts the market, and the bids with it: said before the second tap (the review of Club 5: the
    market's own "let someone go" did it without a word). */
@@ -56926,32 +56946,29 @@ function clubPairLostSay(L) {
 }
 const clubPairLostLine = (job, m) => { const L = clubPairLost(job, m); return L ? T_('{0}: {1}##a label and what it holds', ...clubPairLostSay(L)) : ''; };
 function renderClubMoney() {
-  const job = clubJob, me = clubSide(job), band = clubMoneyBand(job), close = job.stage === 'close';
-  $('cm-eyebrow').textContent = sideName(me) + ' · ' + clubWhen(job);
-  const price = wkPriced(job); $('cm-tix').hidden = !price; $('cm-tix').innerHTML = price ? `${T_('Ticket Prices')}<span class="hsub">${T_(WK_PRICES[clubTix(job)])}</span>` : '';   // what a ticket costs, set from here (src/ui-club-works.js; the owner, 26 Dec 2026: "Put it behind the money button and facilities")
-  const deals = CLUB_SLOTS.map(s => [s, clubSponsorOf(job, s)]).filter(x => x[1]).map(([, d]) => `<li class="cm-board"><span data-fit>${esc(d.n)}</span></li>`).join(''), end = band === 'full' && (job.stage === 'tests' || (close && clubMoneyBase() === 'full')) ? clubEndGuess(job) : null;   // who you have signed, and the money the season is likely to end with (the owner, 25 Dec 2026: he could not tell how to turn a profit)
-  const bill = clubBill(job, close), cap = band === 'full' ? clubWageCap(job) : null;
-  const top = `<ul class="ci-rows"><li class="cm-funds${job.funds < 0 ? ' red' : ''}"><span data-fit>${T_('Money')}</span><b data-fit>${clubCoin(job.funds, clubMoney(job.funds))}</b></li>${end == null ? '' : `<li class="cm-end${end < 0 ? ' red' : ''}"><span data-fit>${close ? T_('Likely after Next Season') : T_('Likely at Season’s End')}</span><b data-fit>${clubCoin(Math.round(end/10)*10)}</b></li>`}`   // the one place the coin is named beside its picture
-    + `<li><span data-fit>${cap != null ? T_('Wages / Limit') : T_('Wage Bill')}</span><b data-fit>${clubCoin(bill)}${cap != null ? ' / ' + esc(clubMoneyNum(cap)) : ''}</b></li></ul>`;
-  const S = clubSeats(job), way = clubFolWay(job), f = Math.round((clubFol(job) - 1)*100), crowds = `<p class="lbl ci-h2">${T_('Crowds')}</p><ul class="ci-rows"><li><span data-fit>${T_('Next Home Crowd')}</span><b data-fit>${esc(langNum(S.crowd) + ' / ' + langNum(clubHolds(job)))}</b></li>`   // the tickets' own part of the books (the owner, 26 Dec 2026: crowds that follow how the club does); beside the ledgers, not in one: a season with every line has no room under it
-    + `<li><span data-fit>${T_('Following##how many come, against the league’s usual crowd')}</span><b data-fit>${esc((f > 0 ? '+' : f < 0 ? '\u2212' : '') + Math.abs(f) + '%' + (way ? ' · ' + (way > 0 ? T_('Growing##a club’s crowds') : T_('Falling##a club’s crowds')) : ''))}</b></li></ul>`;
-  const now = clubGames(job) || Object.values(job.ledger || {}).some(Boolean) ? `<ul class="ci-rows">${clubLedgerRows(job.ledger)}</ul>` : `<p class="hy-none">${T_('No games yet.')}</p>`;
-  const L = job.last, last = L ? `<ul class="ci-rows">${clubLedgerRows(L)}</ul>` : `<p class="hy-none">${job.year > (job.from || 1) ? '–' : T_('None yet.##a season’s accounts')}</p>`;   // none kept: a season with no money (Kids), or a club from before Club 4
-  $('cm-body').innerHTML = `<div class="hy-list"><p class="lbl">${T_('Money')}</p>${top}${crowds}<p class="lbl ci-h2">${T_('Sponsors')}</p>${deals ? `<ul class="ci-rows cm-boards">${deals}</ul>` : `<p class="hy-none">${T_('None signed yet.')}</p>`}</div>
-    <div class="hy-list"><p class="lbl">${T_('This Season')}</p>${now}</div>
-    <div class="hy-list"><p class="lbl">${T_('Previous Season')}</p>${last}</div>`;
+  const job = clubJob, full = clubMoneyBand(job) === 'full', close = job.stage === 'close', price = wkPriced(job), free = spFree(job);
+  $('cm-tix').hidden = !price; $('cm-tix').innerHTML = price ? `${T_('Ticket Prices')}<span class="hsub">${T_(WK_PRICES[clubTix(job)])}</span>` : '';   // what a ticket costs, set from here (src/ui-club-works.js; the owner, 26 Dec 2026: "Put it behind the money button and facilities")
+  $('cm-sponsors').innerHTML = `<span>${T_('Sponsors')}</span>${free ? `<b class="mk-n">${free}</b>` : ''}`; $('cm-sponsors').setAttribute('aria-label', [T_('Sponsors'), ...(free ? [TN_(free, '{0} to Sign', '{0} to Sign##sponsors')] : [])].join(', '));   // the way in to them, with how many places are open
+  const end = full && (job.stage === 'tests' || (close && clubMoneyBase() === 'full')) ? clubEndGuess(job) : null, bill = clubBill(job, close), cap = full ? clubWageCap(job) : null;   // end: the money the season is likely to end with (the owner, 25 Dec 2026: he could not tell how to turn a profit)
+  const row = (l, v, cls = '') => `<li class="${cls}"><span data-fit>${l}</span><b data-fit>${v}</b></li>`, box = (lbl, rows) => `<div class="hy-list"><p class="lbl">${lbl}</p><ul class="ci-rows">${rows}</ul></div>`, any = L => !!L && CLUB_LEDGER.some(k => L[k] | 0);
+  const now = row(T_('In the Bank##the club’s money'), clubCoin(job.funds, clubMoney(job.funds)), 'cm-funds' + (job.funds < 0 ? ' red' : ''))   // the one place the coin is named beside its picture
+    + (end == null ? '' : row(close ? T_('By Next Season’s End##the money likely then') : T_('By Season’s End##the money likely then'), clubCoin(Math.round(end/10)*10), 'cm-end' + (end < 0 ? ' red' : '')))
+    + row(T_('Wages'), clubCoin(bill) + (cap != null ? ' / ' + esc(clubMoneyNum(cap)) : ''));
+  const boxes = [box(T_('Now##the money today'), now), ...(any(job.ledger) ? [box(T_('This Season'), clubLedgerRows(job.ledger))] : []), ...(any(job.last) ? [box(T_('Previous Season'), clubLedgerRows(job.last))] : [])];
+  $('cm-body').innerHTML = boxes.join(''); $('cm-body').className = 'hy-lists ci-lists cm-lists ci-n' + boxes.length;
   cmFit();
 }
 /* Every line of both seasons on the screen with no scroll: a season a club was really run in has eleven to fifteen of them, and the Total was under the
-   screen at 844x390 (the owner's test, 25 Dec 2026). Closer first (cm-tight), then closer still (cm-tighter), only as far as it takes. */
+   screen at 844x390 (the owner's test, 25 Dec 2026). As large as there is room for, then as it was (cm-mid), closer (cm-tight) and closer still (cm-tighter), only as far as it takes. */
 function cmFit() {
   const s = $('s-club-money'), over = () => s.scrollHeight > s.clientHeight;
-  s.classList.remove('cm-tight', 'cm-tighter', 'cm-least'); careerFit(s);
-  for (const c of ['cm-tight', 'cm-tighter', 'cm-least']) { if (!over()) break; s.classList.add(c); careerFit(s); }
+  s.classList.remove('cm-mid', 'cm-tight', 'cm-tighter'); careerFit(s);
+  for (const c of ['cm-mid', 'cm-tight', 'cm-tighter']) { if (!over()) break; s.classList.add(c); careerFit(s); }
 }
 if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => { if (!$('s-club-money').hidden) cmFit(); });
 clubTap('cm-back', () => cmAt, () => clubHubOpen());   // the hub, or at the close season its screen (clubHubOpen opens it)
 clubTap('cm-tix', () => cmAt, () => clubWorksOpen('price'));
+clubTap('cm-sponsors', () => cmAt, () => clubSponsorsOpen('money'));
 /* The close season's tiles (Head Coach's screen, renderHcClose, src/ui-coach.js): the money and what last season did to it, the contracts that have
    run out, or how many of those players leave as things stand, the Market with the bids waiting, and Staff & Ground. Start Season says how many
    leave too (clubGoHtml; the review of Club 4: only the contracts ending were counted, and seven players went without a word). Nothing with no money. */
@@ -56994,8 +57011,8 @@ Object.assign(DEFAULT_FOCUS, { 's-manage':() => $(clubJob || !headCoach ? 'mg-cl
 /* =========================================================
    The news, the derby's mark and the big game's card on a club's pages (the owner, 26 Dec 2026: "News about other clubs and major transfers and rivalries should be mentioned
    ongoing"; Skip Ahead, "Stop at big games"; built as the pictures he approved, 5 and 6). What the news is, who the rival is and which games are big: src/club-news.js.
-   - The line on the Club page (#cb-news, clubNewsLine): the latest piece and how many are not read yet; never that the derby is next, which
-     the word beside the next game says already, unless it says how the last ones went. With none it is not there, and the tiles have its room.
+   - News in the Club page's head (#cb-news, clubNewsMark), with how many pieces are not read yet, as Contracts on Squad counts its own; until 27 Dec 2026 a line of its own said the latest one
+     ("make the UI cleaner"). With none it is not there.
    - Tapped, the News card: the season's last thirty, the latest first, in a list that scrolls inside the card. It is the Key's own card (hcKeyCard, src/ui-coach.js), so Close, Escape, a
      controller's B and the focus are as they are there. Opened, all of it is read.
    - Derby, or Rival where the club is not near (.derby), the word on red, beside the round: the next game on the Club page and the team page, and a result, on its own page and in Skip Ahead.
@@ -57007,17 +57024,16 @@ Object.assign(DEFAULT_FOCUS, { 's-manage':() => $(clubJob || !headCoach ? 'mg-cl
 /* ---------- the news ---------- */
 const NEWS_HOT = ['derby', 'rival'];                   // the kinds in red: what is between you and them. The word says it as well
 const clubNewsWhen = x => (x.round ? T_('Round {0}', x.round) : T_('Summer##when a piece of news came'));
-/* The line on the Club page. Its words are sized with the page's (hzFitAll). */
-function clubNewsLine(job) {
-  const N = clubNews(job), b = $('cb-news'), x = N.list.find(y => ![CLUB_SAID.next, CLUB_SAID.nextOf].includes(y.line)), n = N.fresh ? T_('{0} New##pieces of news not read yet', N.fresh) : '';
-  b.hidden = !x; if (!x) return;
-  $('cb-say').textContent = x.text; $('cb-new').textContent = n;
-  b.setAttribute('aria-label', [T_('News'), x.text, n].filter(Boolean).join('. '));
+/* News on the Club page, and how many are new. */
+function clubNewsMark(job) {
+  const N = clubNews(job), b = $('cb-news'); b.hidden = !N.list.length;
+  b.innerHTML = `<span>${T_('News')}</span>${N.fresh ? `<b class="mk-n">${N.fresh}</b>` : ''}`;
+  b.setAttribute('aria-label', T_('News') + (N.fresh ? ', ' + T_('{0} New##pieces of news not read yet', N.fresh) : ''));
 }
 function clubNewsOpen() {
   const N = clubNews(clubJob); if (!N.list.length) return false;
   const rows = N.list.map(x => `<li${NEWS_HOT.includes(x.kind) ? ' class="hot"' : ''}><i>${T_(CLUB_NEWS_KIND[x.kind])}</i><span>${esc(x.text)}</span><em>${esc(clubNewsWhen(x))}</em></li>`).join('');
-  clubNewsRead(); clubNewsLine(clubJob);               // read now: the line says so under the card
+  clubNewsRead(); clubNewsMark(clubJob);               // read now: no number under the card
   return hcKeyCard(T_('News'), rows, $('cb-news'), 'nw');
 }
 clubTap('cb-news', () => cbAt, clubNewsOpen);
@@ -57076,11 +57092,11 @@ DEFAULT_FOCUS['m-big'] = () => $('bg-go');
    Leagues, a club's table page (the owner, 26 Dec 2026: "I'm in national league 2 north it's unclear what the structure look like. Let me see the league above and
    what's happening nationally so I can see what progress can look like"; the picture he approved). One screen, s-club-leagues, opened by Table on the Club page, on the
    club's own page and at the season's end:
-   - On the left the ladder, the top league first: each league's place on it, who leads and how many go up, and yours in gold with where you stand. Every league of the
-     job's chain, the ones under yours too. It scrolls inside itself, and opens with yours in view.
+   - On the left the ladder, the top league first: each league's place on it and its name, and yours in gold and marked You (the owner, 27 Dec 2026: "make the UI cleaner"). Every
+     league of the job's chain, the ones under yours too. It scrolls inside itself, and opens with yours in view.
    - On the right the one tapped, yours to start with: its whole table (it scrolls inside itself, your own opened with your row in view) as it stands after as many rounds as yours has played, a line under the
-     places that go up and one over those that go down, each with its word, your row in gold; and under it what the league brings: the rating of its clubs (clubNorm, on
-     the scale of the shirts' numbers), its usual crowd (clubUsualCrowd) and its usual income a season (clubUsual). No money on Minis or Kids.
+     places that go up and one over those that go down, each with its word, your row in gold; and under it its usual crowd (clubUsualCrowd). The rating of its clubs (clubNorm, on
+     the scale of the shirts' numbers) and its usual income a season (clubUsual; no money on Minis or Kids) are behind the ? (src/page-help.js).
    - On yours, Results in the page's head has the season's games in the table's place, the latest first.
    Up and down are clubMoves' (src/club.js): none go up from the top league, none down from the lowest. A league of fewer rounds than yours ends first and says Final Table; with
    your season over they all have, as the ups and downs are settled by them (clubSeasonEnd). Every table is the game's own (clubTable: the fixtures' seeds), worked out as the
@@ -57098,15 +57114,7 @@ function lgOf(i) {
   return lgTables.get(i);
 }
 const lgRating = k => overallOf(clubNorm(k));          // the league's clubs, as the number on a shirt reads
-const lgTeam = id => clubTeam({ ...clubJob, cat:'men' }, id), lgName = id => sideName(lgTeam(id));   // a club by its own name: over a women's league every one of them would say Women, as the page's head does
-/* Who leads it, or where you are in yours. */
-function lgSays(i) {
-  const L = lgOf(i), mine = i === clubYour(clubJob), k = mine ? L.rows.findIndex(r => r.id === clubJob.id) : 0, r = L.rows[k], n = r.Pts;
-  if (!L.rounds) return TN_(L.rows.length, '{0} Club', '{0} Clubs');
-  if (!mine) return L.over ? TN_(n, '{1} won it, {0} point', '{1} won it, {0} points', lgName(r.id)) : TN_(n, '{1} lead, {0} point', '{1} lead, {0} points', lgName(r.id));
-  if (!k) return L.over ? TN_(n, 'You won it, {0} point', 'You won it, {0} points') : TN_(n, 'You lead, {0} point', 'You lead, {0} points');
-  return L.over ? TN_(n, 'You finished {1}, {0} point', 'You finished {1}, {0} points', ordinal(k + 1)) : TN_(n, 'You are {1}, {0} point', 'You are {1}, {0} points', ordinal(k + 1));
-}
+const lgTeam = id => clubTeam({ ...clubJob, cat:'men' }, id);   // a club by its own name: over a women's league every one of them would say Women
 const lgRound = i => { const L = lgOf(i); return !L.rounds ? T_('Before Round 1') : L.over ? T_('Final Table') : T_('After Round {0}', L.rounds); };
 
 function clubLeaguesOpen() {
@@ -57128,28 +57136,26 @@ if (typeof window !== 'undefined' && window.addEventListener) window.addEventLis
 
 function renderClubLeagues() {
   const job = clubJob, you = clubYour(job), n = job.chain.length;
-  $('lg-eyebrow').textContent = sideName(clubSide(job)) + ' · ' + T_('Season {0}', job.year);
   $('lg-ladder').innerHTML = job.chain.map((c, i) => {
-    const up = clubMoves(job, i).up, mine = i === you;
-    return `<li><button class="lg-rung${mine ? ' me' : ''}" data-lg="${i}" aria-pressed="${i === lgPick}"><i class="lg-n">${n - i}</i><b data-hfit="12">${esc(clubDivName(c.k))}</b><span class="lg-say" data-hfit="11">${esc(lgSays(i))}</span><em>${mine ? `<span>${T_('You##your league')}</span>` : ''}<span>${up ? T_('{0} up##clubs', up) : T_('Top##the highest league')}</span></em></button></li>`;
+    const mine = i === you;
+    return `<li><button class="lg-rung${mine ? ' me' : ''}" data-lg="${i}" aria-pressed="${i === lgPick}"><i class="lg-n">${n - i}</i><b data-hfit="12">${esc(clubDivName(c.k))}</b>${mine ? `<em>${T_('You##your league')}</em>` : ''}</button></li>`;
   }).reverse().join('');
   lgSide();
 }
-/* The league picked: its head, its table or your results, and what it brings. */
+/* The league picked: its head, its table or your results, and its usual crowd. */
 function lgSide() {
-  const job = clubJob, i = lgPick, mine = i === clubYour(job), k = job.chain[i].k, L = lgOf(i), res = mine && lgView === 'results';
+  const job = clubJob, i = lgPick, mine = i === clubYour(job), k = job.chain[i].k, L = lgOf(i), res = mine && lgView === 'results', me = mine ? clubTable(job, i, job.round).find(r => r.id === job.id) : null;   // your season so far, here once the Club page and the table say it no more
   $('lg-views').hidden = !mine || !L.rounds;
   for (const b of $('lg-views').querySelectorAll ? $('lg-views').querySelectorAll('[data-view]') : []) b.setAttribute('aria-pressed', String(b.dataset.view === lgView));
-  const facts = [[T_('Average Rating'), lgRating(k)], [T_('Usual Crowd'), langNum(clubPeople(job, clubUsualCrowd(i), i))], ...(clubHasMoney(job) ? [[T_('Money a Season'), clubCoin(clubUsual(job, i).income)]] : [])];
   $('lg-side').innerHTML = `<div class="lg-top"><b data-hfit="13">${esc(clubDivName(k))}</b><span>${esc(lgRound(i))}</span></div><ol class="lg-list" id="lg-list" data-scroll tabindex="0" aria-label="${esc(clubDivName(k) + ', ' + (res ? T_('Results') : T_('Table##league')))}">${res ? lgResults() : lgRows(i)}</ol>
-    <div class="lg-bring">${facts.map(([l, v]) => `<div><small data-hfit="11">${l}</small><b>${v}</b></div>`).join('')}</div>`;
+    ${me && me.W + me.D + me.L ? `<div class="lg-bring"><span data-hfit="11">${T_('Season {0}', job.year)}</span><b data-hfit="13">${[T_('Won {0}', me.W), me.D ? T_('Drawn {0}', me.D) : '', T_('Lost {0}', me.L)].filter(Boolean).join(' · ')}</b></div>` : ''}<div class="lg-bring"><span data-hfit="11">${T_('Usual Crowd')}</span><b>${langNum(clubPeople(job, clubUsualCrowd(i), i))}</b></div>`;
 }
 const lgBar = t => `<i class="lg-kit" style="--k:${HEX.test(t.kit) ? t.kit : '#888888'}"></i>`;
 function lgRows(i) {
   const job = clubJob, L = lgOf(i), go = clubMoves(job, i), n = L.rows.length;
   return L.rows.map((r, k) => {
     const t = lgTeam(r.id), line = !L.rounds ? '' : k === go.up - 1 ? 'up' : k === n - go.down ? 'down' : '';
-    return `<li class="${[r.id === job.id ? 'me' : '', line].filter(Boolean).join(' ')}"><span class="lg-r">${L.rounds ? k + 1 : '–'}</span>${lgBar(t)}<span class="lg-nm" data-hfit="11">${esc(sideName(t))}</span><span class="lg-w">${T_('{0} won##games', r.W)}</span><b>${r.Pts}</b>${line ? `<em>${line === 'up' ? T_('Up##promotion') : T_('Down##relegation')}</em>` : ''}</li>`;
+    return `<li class="${[r.id === job.id ? 'me' : '', line].filter(Boolean).join(' ')}"><span class="lg-r">${L.rounds ? k + 1 : '–'}</span>${lgBar(t)}<span class="lg-nm" data-hfit="11">${esc(sideName(t))}</span><b>${r.Pts}</b>${line ? `<em>${line === 'up' ? T_('Up##promotion') : T_('Down##relegation')}</em>` : ''}</li>`;
   }).join('');
 }
 /* Your games in the league so far, the latest first: the other club, the round and where, and how it went, your score first. */
@@ -57191,8 +57197,8 @@ CLUB_SCREENS.push('s-club-leagues');                   // Escape is its Back (sr
 DEFAULT_FOCUS['s-club-leagues'] = () => lgRung(lgPick) || $('lg-back');
 /* =========================================================
    Club 3's screens (src/club-call.js): the Call, the two-card hub and the hub's Next across both jobs, the Union Watch bar.
-   - The Call (s-club-call): a full screen in the nation's kit colours, its shirt and no flag. "{Nation} want you as Head Coach. Take the
-     job alongside {Club}?" Take Both Jobs, or Not Yet, and what Not Yet does (Union Watch to 60, the Call again at 100: the owner, 26 Dec 2026);
+   - The Call (s-club-call): a full screen in the nation's kit colours, its shirt and no flag. "{Nation} want you as Head Coach."
+     Take Both Jobs, or Not Yet, and on it what it does (Union Watch to 60: the owner, 26 Dec 2026; the Call again at 100 is behind the Board's ?);
      a union with no side of its own picks one of the twelve on it. Its Back leaves it
      waiting, for the next time the hub opens.
    - The Club page with both jobs: the nation is its sixth tile, with when it plays next (the national hub), and what comes next is said under the
@@ -57231,12 +57237,13 @@ function clubWeekFirst() {
 /* At the club's season's end with both jobs: is the nation's summer still to come before the close season? Its Squad Day is what Continue
    brings (the review of Club 3: the button said Close Season). */
 const clubNatBeforeClose = job => clubLinked() && headCoach.stage === 'squad' && clubKeyLess(hcKeyOf(headCoach, job), [job.year, 99]);
-/* When the nation's step is not the next one: who, and after which of the club's rounds, never "Round 1 v Wales" ten rounds ahead of it (played through,
-   25 Dec 2026). The Summer Tests and the World Cup come after the league. */
+/* When the nation's step comes, for its button on the Club page: after which of the club's rounds, never "Round 1 v Wales" ten rounds ahead of it (played through,
+   25 Dec 2026), and nothing where it is the next one, which the card over the button is then. The Summer Tests and the World Cup come after the league. more: against whom. */
 function clubNatWhen(job, hc) {
-  if (clubNationDue() || job.stage !== 'tests' || hc.stage === 'close' || hc.stage === 'done') return hcFix(hc);
-  const [S, w] = hcKeyOf(hc, job), f = hcAhead(hc), when = S > job.year ? T_('Next Season') : w >= 80 ? T_('After the League') : T_('After Round {0}', Math.ceil(w));
-  return (f ? T_('v {0}', listName(f.teams[f.opp])) + ' · ' : '') + when;
+  if (clubNationDue()) return { when:'' };
+  if (job.stage !== 'tests' || hc.stage === 'close' || hc.stage === 'done') return { when:hcFix(hc) };
+  const [S, w] = hcKeyOf(hc, job), f = hcAhead(hc);
+  return { when:S > job.year ? T_('Next Season') : w >= 80 ? T_('After the League') : T_('After Round {0}', Math.ceil(w)), more:f ? T_('v {0}', listName(f.teams[f.opp])) : '' };
 }
 /* ---------- one close season for both jobs ---------- */
 /* On the club's close season (renderHcClose, src/ui-coach.js): the nation's in a few lines, who retired and who is thinking of it, who of its
@@ -57271,9 +57278,8 @@ function renderClubCall() {
   if (!t) return;
   const side = catSide(t, job.cat), el = $('s-club-call');
   el.style.setProperty('--k', HEX.test(side.kit) ? side.kit : '#2050b0'); el.style.setProperty('--t', HEX.test(side.trim) ? side.trim : '#f2efe6');
-  $('cc-eyebrow').textContent = T_('The Call');
   $('cc-title').innerHTML = careerWbr(esc(own ? T_('{0} want you as Head Coach.', sideName(side)) : T_('Pick a Nation to Coach')));   // Japanese breaks after a particle, never mid-word
-  $('cc-line').innerHTML = `${esc(T_('Take the job alongside {0}?', sideName(clubSide(job))))}<span class="cc-later">${esc(T_('Not Yet drops Union Watch to {0}. The Call comes again at {1}.', CLUB_UW.back, CLUB_UW.max))}</span>`;   // what Not Yet does, before it is tapped (the owner, 26 Dec 2026)
+  $('cc-not').innerHTML = `${T_('Not Yet')}<span class="hsub" data-fit>${T_('Union Watch Drops to {0}', CLUB_UW.back)}</span>`;   // what it does, before it is tapped (the owner, 26 Dec 2026), on the button itself
   $('cc-body').innerHTML = own ? `<span class="cc-shirt">${jerseyRated(side)}</span>`
     : `<div class="cc-nats" role="group" aria-label="${esc(T_('Pick a Nation to Coach'))}">${opts.map(n => { const s = catSide(n, job.cat); return `<button class="team cc-nat" data-n="${n.id}" aria-pressed="${n.id === t.id}">${jersey(s)}<span class="tname" data-fit>${esc(listName(s))}</span></button>`; }).join('')}</div>`;   // England for a women's club too: twelve names of Women ran out of their boxes at 568x320
   for (const b of $('cc-body').querySelectorAll ? $('cc-body').querySelectorAll('[data-n]') : []) b.addEventListener('click', e => { if (careerTapEarly(e, ccAt)) return; ccPick = b.dataset.n; renderClubCall(); });
@@ -57298,14 +57304,14 @@ Object.assign(DEFAULT_FOCUS, { 's-club-call':() => $('cc-take') });
 /* =========================================================
    Transfers (Club 5; made a scouting page all season, the owner, 26 Dec 2026: "Allow me to scout and shortlist players outside the window by searching for
    position for example"; shown pictures 1 to 4. The rules: src/club-market.js, src/club-scout.js, src/club-moves.js). One screen, s-club-market, open all year:
-   - Across the top the money, the wages against the limit, and the signings left in this window, or with no window open when the next one is; ?, Contracts and
-     Back beside them.
+   - Across the top the money alone; ?, Contracts and Back beside it. The window, how long it is open or when it opens, and the signings left in it are beside the list with nobody picked
+     and on Sign, where they matter (the owner, 27 Dec 2026: "make the UI cleaner"); the wages against the limit are on Contracts and Money, and after a signing on Sign.
    - Three views: Search, Shortlist (how many are on it) and Bids (for your own players, how many are to answer). Search has three choices, Position, Where and
      Age, each opening a card (mkCard): the position card has your best's rating at each shirt, Where what opens each place and where you stand. They stay as they
-     were left while you have the club. A row a player: shirt, name, club or country, age, potential where the game shows it (hzPotOf), the fee and the wage, the
-     Overall; one who cannot be signed, or whom you could not pay for as things stand, is dimmed and says why. On the Shortlist a row says where he stands.
+     were left while you have the club. A row a player: shirt, name, age, potential where the game shows it (hzPotOf), the fee and the Overall; the club or country and the
+     wage are beside yours with a tap; one who cannot be signed, or whom you could not pay for as things stand, is dimmed and says why. On the Shortlist a row says where he stands.
    - A tap on a row shows the player beside your best at that shirt (the team sheet's numbers, hzStats). With no window open Add to Shortlist is the page's yellow
-     button, and once on it a dashed Sign says when, beside Take Off. With one open, Sign (a first tap says what is left after it, a second signs) beside Shortlist
+     button, beside a dashed Sign that says when; once on it Take Off. With one open, Sign (a first tap says what is left after it, a second signs) beside Shortlist
      or Take Off. A bid shows what you get and who is left at that shirt: Accept (two taps the same way), Ask for More once, or Decline.
    - Each listed player has an initial (clubMarketIni, clubManOf): somebody else may have the surname.
    Opened by Transfers on the club's page, its close season, Squad and Contracts, by a shirt's name on Squad (Search at that shirt), and by Automatic's summary
@@ -57354,24 +57360,23 @@ const mkFrom = (job, x) => (x.club ? mkClub(job, x.club) : x.land ? clubLandName
 function renderClubMarket() {
   const job = clubJob, V = clubMarket(job), shut = mkShut(V.why), places = clubPlaces(job), short = clubShort(job); if (!places.some(p => p.id === mkSeek.where && p.open)) mkSeek.where = 'local';   // a place can shut again: the reputation goes both ways
   const list = mkView === 'bids' ? V.bids : mkView === 'short' ? short : clubSearch(job, mkSeek);
-  const sum = (lbl, v, cls = '') => `<li class="${cls}"><span class="lbl" data-fit>${lbl}</span><b data-fit>${v}</b></li>`, when = cls => sum(T_('Window##when players can be signed'), esc(mkWhen(job)), cls);   // v: HTML, a coin's amount or a plain number
-  $('mk-eyebrow').textContent = sideName(clubSide(job));   // no season's number: the close season is between two (clubWhen, src/ui-club.js)
-  $('mk-sums').innerHTML = sum(T_('Money'), clubCoin(V.money), V.money < 0 ? 'red' : '') + sum(V.cap != null ? T_('Wages / Limit') : T_('Wages'), clubCoin(V.bill) + (V.cap != null ? ' / ' + esc(clubMoneyNum(V.cap)) : '')) + (shut ? when('mk-when') : sum(T_('Signings Left'), String(V.left)) + (V.window === 'mid' ? when('mk-till') : ''));   // when it shuts, halfway through a season: in the summer it is the season's start
+  const sum = (lbl, v, cls = '') => `<li class="${cls}"><span class="lbl" data-fit>${lbl}</span><b data-fit>${v}</b></li>`;   // v: HTML, a coin's amount or a plain number
+  $('mk-sums').innerHTML = sum(T_('Money'), clubCoin(V.money), V.money < 0 ? 'red' : '');
   const red = V.why === 'red'; $('mk-red').hidden = !red; $('mk-red').textContent = !red ? '' : V.free.some(x => !x.why) ? T_('In the Red: Free Agents Only') : T_('In the Red: No Signings');
   if (mkPick != null && !list.some(x => x.id === mkPick)) { mkPick = null; mkArmed = false; }
   const n = { short:short.length, bids:V.bids.length }, keep = mkPlace();   // the list is drawn again: the scroll, the keyboard's place and the controller's ring stay
   const chip = (id, lbl, v) => `<button class="btn mk-chip" data-ask="${id}" aria-haspopup="dialog"><span class="mk-ck"><span class="lbl">${lbl}</span><b data-hfit="11">${esc(v)}</b></span></button>`;
   $('mk-bar').innerHTML = `<div class="seg mk-tabs" role="group" aria-label="${T_('Transfers')}">${Object.entries(MK_VIEWS).map(([k, l]) => `<button data-view="${k}" aria-pressed="${mkView === k}"><span data-hfit>${T_(l)}</span>${n[k] ? `<b class="mk-n">${n[k]}</b>` : ''}</button>`).join('')}</div>`
     + (mkView === 'search' ? `<div class="mk-chips" role="group" aria-label="${T_('Search##for players')}">${chip('pos', T_('Position'), mkPosSay(mkSeek.pos))}${chip('where', T_('Where##to look for players'), T_(CLUB_WHERE[mkSeek.where]))}${chip('age', T_('Age'), mkAgeSay(mkSeek.age))}</div>` : '');
-  const line = (t, cls = '') => `<span class="mk-c ${cls}" data-hfit="11">${t}</span>`, fee = x => (x.fee ? [line(clubCoinIn(q => T_('Fee {0}##a transfer', q), x.fee))] : []), pay = x => line(clubCoinIn(q => T_('Wage {0}##a season', q), x.wage));
+  const line = (t, cls = '') => `<span class="mk-c ${cls}" data-hfit="11">${t}</span>`, fee = x => [line(x.fee ? clubCoinIn(q => T_('Fee {0}##a transfer', q), x.fee) : T_('Free Agent'))];
   const row = x => {
     const m = x.m, bid = mkView === 'bids', stars = m ? hzPotOf(m) : 0, gone = x.why === 'gone', why = gone ? '' : mkWhySay(mkShut(x.why) ? mkFar(job, x) : x.why, bid), no = gone || why;
     const cost = bid ? [line(esc(x.back ? T_('{0} Are Back##with a better bid', mkClub(job, x.club)) : mkClub(job, x.club))), line(clubCoinIn(q => T_('Bid {0}##an amount', q), x.amount))]
-      : x.say ? [line(esc(x.say), 'mk-st ' + x.state), ...(gone ? [] : x.note ? [line(esc(x.note))] : x.fee ? fee(x) : [pay(x)])] : [...fee(x), pay(x)];
-    const at = [bid || !m ? hkShirtName(m ? m.pos : x.pos) : x.say && clubIsFree(x) ? hkShirtName(m.pos) : mkFrom(job, x), ...(m ? [T_('Age {0}', m.age)] : [])].join(' · ');
-    const name = `<span class="mk-top"><b class="mk-nm" data-hfit>${esc(mkName(x))}</b>${stars ? hkPotStars(m) : ''}</span>`, whose = `<span class="mk-at" data-hfit="11">${esc(at)}</span>`;
-    const said = bid || !!x.say, text = said ? `<span class="mk-l1">${name}${cost[0]}</span><span class="mk-l2">${whose}${cost[1] || ''}</span>` : `${name}${whose}<span class="mk-cost">${cost.join('')}</span>`;   // words beside the name, a club's in them: each line shares the width in its own way
-    return `<li><button class="hy-player mk-row${said ? ' said' : ''}${no ? ' no' : ''}" data-id="${x.id}" aria-pressed="${mkPick === x.id}"><i class="mk-num" aria-hidden="true">${m ? m.pos : x.pos}</i>${text}${m ? `<em class="mk-ovr" aria-label="${T_('Overall {0}', hcOverall(m))}">${hcOverall(m)}</em>` : ''}${why ? `<small class="mk-why">${esc(why)}</small>` : ''}</button></li>`;
+      : x.say ? [line(esc(x.say), 'mk-st ' + x.state), ...(gone ? [] : x.note ? [line(esc(x.note))] : x.fee ? fee(x) : [])] : fee(x);
+    const at = m ? T_('Age {0}', m.age) : '';           // their shirt is the number beside the name, whose they are and the wage in the panel (the owner, 27 Dec 2026: "make the UI cleaner")
+    const name = `<span class="mk-top"><b class="mk-nm" data-hfit>${esc(mkName(x))}</b>${stars ? hkPotStars(m) : ''}</span>`, said = bid || !!x.say, whyNot = why ? `<small class="mk-why">${esc(why)}</small>` : '', own = said && !!cost[1];   // own: words on the right of the second line too, so why not has a line to itself
+    const whose = !at && (!why || own) ? '' : `<span class="mk-at" data-hfit="11">${esc(at)}${why && !own ? `${at ? ' · ' : ''}${whyNot}` : ''}</span>`, text = said ? `<span class="mk-l1">${name}${cost[0]}</span><span class="mk-l2">${whose}${cost[1] || ''}</span>` : `${name}${whose}<span class="mk-cost">${cost.join('')}</span>`;   // words beside the name, a club's in them: each line shares the width in its own way
+    return `<li><button class="hy-player mk-row${said ? ' said' : ''}${no ? ' no' : ''}" data-id="${x.id}" aria-pressed="${mkPick === x.id}"><i class="mk-num" aria-hidden="true">${m ? m.pos : x.pos}</i>${text}${m ? `<em class="mk-ovr" aria-label="${T_('Overall {0}', hcOverall(m))}">${hcOverall(m)}</em>` : ''}${own ? whyNot : ''}</button></li>`;
   };
   const none = mkView === 'search' ? T_('Nobody Found') : mkView === 'short' ? T_('Nobody Yet##on the shortlist') : red ? T_('In the Red: No Bids') : shut && mkOpens(job) ? T_('No Bids Until Round {0}', clubMidRounds(job).from) : shut ? (V.why === 'new' ? T_('No Bids Until Halfway##through your first season') : T_('No Bids Until Summer')) : T_('No bids to answer.');
   $('mk-list').innerHTML = list.length ? list.map(row).join('') : `<li><p class="hy-none">${esc(none)}</p></li>`;
@@ -57380,11 +57385,14 @@ function renderClubMarket() {
   tap('mk-list', '.mk-row', b => mkPickTap(mkView === 'bids' ? +b.dataset.id : b.dataset.id));
   mkSide(V, list); mkFit(); mkPut(keep);
 }
-/* The player picked beside yours, with what can be done (why not, or when, in the button's place); with nobody picked, what was just done. How it all works is behind the ? (src/page-help.js). */
+/* The player picked beside yours, with what can be done (why not, or when, in the button's place); with nobody picked, what was just done, when the window is and the signings left in
+   it; with nobody to pick either, nothing. How it all works is behind the ? (src/page-help.js). */
 function mkSide(V, list) {
-  const job = clubJob, x = list.find(q => q.id === mkPick), side = $('mk-side');
+  const job = clubJob, x = list.find(q => q.id === mkPick), side = $('mk-side'), shut = mkShut(V.why), pair = (l, v) => T_('{0}: {1}##a label and what it holds', l, v), left0 = pair(T_('Signings Left'), V.left);
+  side.hidden = !x && !mkSaid && !list.length;
   if (!x) {
-    side.innerHTML = `<div class="mk-help">${mkSaid ? `<p class="mk-said">${esc(mkSaid)}</p>` : ''}${list.length ? `<p class="ph-tap">${T_('Tap a Player')}</p>` : ''}</div>`;
+    const when = mkWhen(job), r = clubMidRounds(job).from, win = shut && when === T_('From Round {0}', r) ? T_('Window Opens in Round {0}', r) : shut || V.window === 'mid' ? pair(T_('Window##when players can be signed'), when) : '';   // in the summer it is open until the season starts
+    side.innerHTML = `<div class="mk-help">${mkSaid ? `<p class="mk-said">${esc(mkSaid)}</p>` : ''}${list.length ? `<p class="ph-tap">${T_('Tap a Player')}</p>` : ''}${mkView === 'bids' ? '' : [V.why ? '' : left0, win].filter(Boolean).map(t => `<p class="mk-win">${esc(t)}</p>`).join('')}</div>`;
     return;
   }
   const bid = mkView === 'bids', gone = x.why === 'gone', off = `<button class="btn" id="mk-off"><span data-hfit="11">${T_('Take Off##the shortlist')}</span></button>`;
@@ -57406,30 +57414,17 @@ function mkSide(V, list) {
   const risk = !bid && !x.why && clubRedAhead(job, x);   // the warning (the owner, 23 Dec 2026): on Sign, and again before the second tap. There it has a line, so of the two sums the one a signing moves most is kept: the money for a fee, the wages for a free agent
   const wages = bid ? '' : clubCoinIn(q => T_('Wages After: {0}', q), V.bill + clubWageNow(job, x)), rose = bid && mkRose && mkRose[0] === x.id ? ' ' + clubCoinIn(q => T_('Up {0}##a bid, by an amount', q), mkRose[1]) : '';
   const brief = !bid && now && x.years === 1 ? [esc(T_('Until Season’s End##a contract'))] : [];   // signed halfway on a year's contract: it is over with the season, and said in the place of one of the two sums (the less moved), or with the warning of both
-  const under = (mkArmed ? (bid ? [after] : [...brief, ...(risk && brief.length ? [] : risk || brief.length ? [x.fee ? after : wages] : [after, wages])]) : bid ? [clubCoin(x.amount) + rose] : x.drop && !risk ? [esc(T_('Wants More to Drop a Level'))] : []).map(q => `<span>${q}</span>`).join(' ') + (risk ? `<b class="mk-risk">${esc(T_('Season Likely to End in the Red'))}</b>` : '');
+  const under = (mkArmed ? (bid ? [after] : [...brief, ...(risk && brief.length ? [] : risk || brief.length ? [x.fee ? after : wages] : [after, wages])]) : bid ? [clubCoin(x.amount) + rose] : risk ? [] : x.drop ? [esc(T_('Wants More to Drop a Level'))] : [esc(left0)]).map(q => `<span>${q}</span>`).join(' ') + (risk ? `<b class="mk-risk">${esc(T_('Season Likely to End in the Red'))}</b>` : '');
   const full = !x.short && clubShort(job).length >= CLUBX.most, yellow = !bid && mkShut(x.why) && !x.short;   // yellow: with no window open, the shortlist is what the page is for
   const add = yellow ? T_('Add to Shortlist') : T_('Shortlist##put a player on it');
   const list1 = bid || mkArmed ? '' : x.short ? off : full ? phOff(add, T_('Full ({0})##the shortlist', CLUBX.most)) : `<button class="btn${yellow ? ' primary' : ''}" id="mk-add"><span class="mk-go" data-hfit="11">${add}</span></button>`;
-  const first = gone || yellow ? '' : x.why ? phOff(bid ? T_('Accept##a bid') : T_('Sign##a player'), esc(mkWhySay(x.why, bid))) : `<button class="btn primary${mkArmed ? ' armed' : ''}" id="mk-go"><span class="mk-go" data-hfit>${go}</span>${under ? `<span class="hsub">${under}</span>` : ''}</button>`;   // armed, it has the width: its words are long in French
+  const first = gone ? '' : x.why ? phOff(bid ? T_('Accept##a bid') : T_('Sign##a player'), esc(mkWhySay(x.why, bid))) : `<button class="btn primary${mkArmed ? ' armed' : ''}" id="mk-go"><span class="mk-go" data-hfit>${go}</span>${under ? `<span class="hsub">${under}</span>` : ''}</button>`;   // armed, it has the width: its words are long in French
   const answer = !bid || mkArmed ? '' : (x.asked ? '' : `<button class="btn" id="mk-ask"><span data-fit="wrap">${T_('Ask for More##of a club, for a player')}</span></button>`) + `<button class="btn" id="mk-no"><span data-hfit="11">${T_('Decline##a bid')}</span></button>`;
   side.innerHTML = `${names}${hzStats(A, B, A.pos, own)}${ends ? `<p class="mk-left mk-pair" data-fit="wrap">${esc(men.length ? ends : left + ' ' + ends)}</p>` : left ? `<p class="mk-left" data-fit="wrap">${esc(left)}</p>` : ''}
     <div class="mk-btns${answer && !x.asked ? ' three' : ''}">${first}${list1}${answer}</div>`;
   on('mk-go', mkGo); on('mk-no', mkNo); on('mk-ask', mkMore); on('mk-add', () => mkShortGo(x)); on('mk-off', () => mkShortGo(x));
 }
-function mkFit() { if ($('s-club-market').hidden) return; mkSumsFit(); careerFit($('s-club-market')); hzFitAll($('s-club-market')); }
-/* The figures in the head as one group: one size, and their labels on one line, for all of them, down to MK_SUM together; still too wide, first without when the window shuts (the ? and Squad's
-   Transfers have it), then closer together, and last (a long language on a small phone) with the labels broken onto two lines. The same whichever view is open. */
-const MK_SUM = [16, 11, 14];                            // the least a figure and its label go to together; and a figure with the labels on two lines
-function mkSumsFit() {
-  const ul = $('mk-sums'); if (!ul.clientWidth || !ul.querySelector) return;
-  const as = (...on) => { for (const c of ['one', 'less', 'tight', 'two']) ul.classList.toggle(c, on.includes(c)); };
-  as(); for (const v of ['--sum', '--sum-l']) ul.style.setProperty(v, '');
-  const fig = ul.querySelector('b'), lbl = ul.querySelector('.lbl'); if (!fig || !lbl) return;
-  const most = parseFloat(getComputedStyle(fig).fontSize), mostL = Math.max(MK_SUM[1], parseFloat(getComputedStyle(lbl).fontSize));
-  const wide = () => { const all = [...ul.children].filter(e => e.getClientRects().length); return all[all.length - 1].getBoundingClientRect().right - all[0].getBoundingClientRect().left > ul.getBoundingClientRect().width + 0.5; };
-  const fits = (least, ...on) => { as('one', ...on); for (let px = most; px >= least; px--) { ul.style.setProperty('--sum', px + 'px'); ul.style.setProperty('--sum-l', Math.max(MK_SUM[1], mostL - (most - px)) + 'px'); if (!wide()) return true; } return false; };
-  if (!fits(MK_SUM[0]) && !fits(MK_SUM[0], 'less') && !fits(MK_SUM[0], 'less', 'tight') && !fits(MK_SUM[2], 'less', 'tight', 'two')) as();
-}
+function mkFit() { if ($('s-club-market').hidden) return; careerFit($('s-club-market')); hzFitAll($('s-club-market')); }
 /* Where the keyboard and the ring are, by what they are on, and how far down the list is; put back once drawn again (the next row for one that
    has gone). Shared with Contracts (src/ui-club-deals.js): scr the screen, list its list, keys what can be on. */
 function listPlace(scr, list, keys) {
@@ -57582,9 +57577,9 @@ Object.assign(DEFAULT_FOCUS, { 'm-mkask':() => ($('mka-list').querySelector ? $(
    Contracts (the owner, 25 Dec 2026: "The transfer or contract element also didn't seem obvious ... I released a couple of players by accident by
    pressing on them. So I think that needs to be reviewed and simplified."; the rules: src/club-money.js). One screen, s-club-deals, laid out as
    the Market is:
-   - Across the top the money, the wages against the limit and how many are in the squad; Market and Back beside them.
-   - Two views, Everyone and Ending (the contracts in their last year, or run out in the close season). A row a player: shirt, name, position, age,
-     the seasons left, the wage, the Overall.
+   - Across the top the money and the wages against the limit; Market and Back beside them.
+   - Two views, Everyone, with how many are in the squad, and Ending (the contracts in their last year, or run out in the close season). A row a player: shirt, name, age, the
+     seasons left, the Overall; the wage, or what they ask, is in the panel with a tap (the owner, 27 Dec 2026: "make the UI cleaner").
    - A tap on a row only shows the player beside it, with what can be done as buttons that say so: a year or two more in the last year of a
      contract; in the close season, for one that has run out, Let Go or 1, 2 or 3 Years, the choice standing until the season starts; or Release.
    - Release asks first, always: what it costs, what is left after, who is next at the shirt and what it ends. Keep is where the finger is, Release
@@ -57616,28 +57611,26 @@ const cdYears = n => TN_(n, '{0} Year', '{0} Years');
 function renderClubDeals() {
   const job = clubJob, close = job.stage === 'close', full = clubMoneyBand(job) === 'full', end = cdEnding(job), men = cdMen(job);
   const sum = (lbl, v, cls = '') => `<li class="${cls}"><span class="lbl" data-fit>${lbl}</span><b data-fit>${v}</b></li>`;
-  $('dl-eyebrow').textContent = sideName(clubSide(job));
-  $('dl-sums').innerHTML = sum(T_('Money'), clubCoin(job.funds), job.funds < 0 ? 'red' : '') + sum(full ? T_('Wages / Limit') : T_('Wages'), clubCoin(clubBill(job, close)) + (full ? ' / ' + esc(clubMoneyNum(clubWageCap(job))) : '')) + sum(T_('Squad'), String(close ? clubStaying(job) : job.pool.length));
+  $('dl-sums').innerHTML = sum(T_('Money'), clubCoin(job.funds), job.funds < 0 ? 'red' : '') + sum(full ? T_('Wages / Limit') : T_('Wages'), clubCoin(clubBill(job, close)) + (full ? ' / ' + esc(clubMoneyNum(clubWageCap(job))) : ''));
   if (cdPick != null && !hcMan(job, cdPick)) { cdPick = null; cdAsk = false; }
   const keep = listPlace('s-club-deals', 'dl-list', CD_KEYS);   // the list is drawn again: the scroll, the keyboard's place and the controller's ring stay
-  $('dl-bar').innerHTML = `<div class="seg mk-tabs" role="group" aria-label="${T_('Contracts')}">${Object.entries(CD_VIEWS).map(([k, l]) => `<button data-view="${k}" aria-pressed="${cdView === k}"><span data-hfit>${T_(l)}</span>${k === 'end' && end.length ? `<b class="mk-n">${end.length}</b>` : ''}</button>`).join('')}</div>` + (cdUndo ? `<button class="btn dl-undo" id="dl-undo"><span data-hfit>${T_('Undo')}</span></button>` : '');
+  $('dl-bar').innerHTML = `<div class="seg mk-tabs" role="group" aria-label="${T_('Contracts')}">${Object.entries(CD_VIEWS).map(([k, l]) => `<button data-view="${k}" aria-pressed="${cdView === k}"><span data-hfit>${T_(l)}${k === 'all' ? ` (${close ? clubStaying(job) : job.pool.length})` : ''}</span>${k === 'end' && end.length ? `<b class="mk-n">${end.length}</b>` : ''}</button>`).join('')}</div>` + (cdUndo ? `<button class="btn dl-undo" id="dl-undo"><span data-hfit>${T_('Undo')}</span></button>` : '');
   const ends = new Set(end), row = m => {
     const stars = hzPotOf(m), at = ends.has(m);
-    return `<li><button class="hy-player mk-row dl-row" data-id="${m.id}" aria-pressed="${cdPick === m.id}"><i class="mk-num" aria-hidden="true">${m.pos}</i><span class="mk-top"><b class="mk-nm" data-hfit>${esc(hcName(m))}</b>${stars ? hkPotStars(m) : ''}</span><span class="mk-at" data-hfit>${esc(hkShirtName(m.pos) + ' · ' + T_('Age {0}', m.age))}</span><span class="mk-cost"><span class="${at ? 'dl-end' + (m.c === 0 && !(m.rn > 0) ? ' off' : '') : ''}" data-fit>${esc(cdTerm(job, m))}</span><span data-fit>${m.c === 0 ? clubCoinIn(q => T_('Asks {0}', q), m.ask) : clubCoinIn(q => T_('Wage {0}##a season', q), m.w)}</span></span><em class="mk-ovr" aria-label="${T_('Overall {0}', hcOverall(m))}">${hcOverall(m)}</em></button></li>`;
+    return `<li><button class="hy-player mk-row dl-row" data-id="${m.id}" aria-pressed="${cdPick === m.id}"><i class="mk-num" aria-hidden="true">${m.pos}</i><span class="mk-top"><b class="mk-nm" data-hfit>${esc(hcName(m))}</b>${stars ? hkPotStars(m) : ''}</span><span class="mk-at" data-hfit="11">${T_('Age {0}', m.age)}</span><span class="mk-cost"><span class="${at ? 'dl-end' + (m.c === 0 && !(m.rn > 0) ? ' off' : '') : ''}" data-fit>${esc(cdTerm(job, m))}</span></span><em class="mk-ovr" aria-label="${T_('Overall {0}', hcOverall(m))}">${hcOverall(m)}</em></button></li>`;
   };
   $('dl-list').innerHTML = men.length ? men.map(row).join('') : `<li><p class="hy-none">${T_('No contracts end now.')}</p></li>`;
   const tap = (el, sel, f) => { for (const b of $(el).querySelectorAll ? $(el).querySelectorAll(sel) : []) b.addEventListener('click', e => { if (!careerTapEarly(e, cdAt)) f(b); }); };
   tap('dl-bar', '[data-view]', b => cdTab(b.dataset.view)); tap('dl-bar', '#dl-undo', cdUndoGo); tap('dl-list', '.dl-row', b => cdPickTap(+b.dataset.id));
   cdSide(job); cdFit(); listPut('s-club-deals', 'dl-list', keep);
 }
-/* The player picked, and what can be done; with nobody picked, what was just done and how the screen works. On the squad page's panel (side; more: its
+/* The player picked, and what can be done; with nobody picked, what was just done. On the squad page's panel (side; more: its
    own button, beside Release) the name and the mood are said over it already. */
 function cdSide(job, side = $('dl-side'), more = '') {
   const m = cdPick == null ? null : hcMan(job, cdPick), close = job.stage === 'close';
   const line = (l, v) => `<p class="dl-line"><span>${l}</span><b>${v}</b></p>`, on = (id, f) => { const b = $(id); if (b && b.addEventListener) b.addEventListener('click', e => { if (!careerTapEarly(e, cdAt) && !(cdAsk && careerTapEarly(e, cdAskAt))) f(); }); };
   if (!m) {
-    const n = cdEnding(job).length, say = n && close ? TN_(n, '{0} Contract Has Run Out', '{0} Contracts Have Run Out') : '';
-    side.innerHTML = `<div class="mk-help">${cdSaid ? `<p class="mk-said">${esc(cdSaid)}</p>` : ''}${say ? `<p>${esc(say)}</p>` : ''}<p class="ph-tap">${T_('Tap a Player')}</p></div>`;
+    side.innerHTML = `<div class="mk-help">${cdSaid ? `<p class="mk-said">${esc(cdSaid)}</p>` : ''}<p class="ph-tap">${T_('Tap a Player')}</p></div>`;
     return;
   }
   const name = hcName(m), next = job.pool.filter(x => x.pos === m.pos && x.id !== m.id && ((x.c | 0) > 0 || x.rn > 0)).sort(cdBest)[0] || null;
@@ -57761,8 +57754,9 @@ Object.assign(DEFAULT_FOCUS, { 's-club-deals':() => ($('s-club-deals').querySele
    Squad, from the hub (the owner, 26 Dec 2026: "From squad I should be able to click on the player and see them, their mood / profile and contract
    status. I should be ok to release from there or renew contract"; shown wireframes). Both jobs. Squad Day's picking is src/ui-coach.js's.
    - A card a player, in the seven shirts' columns, the best first, all of them in view: the photo, the Overall with form's arrow, a young one's
-     potential, the name, and one line: what keeps them out or wears them (a knock, a call-up, their fitness), else a start they are owed, else a low
-     mood, else how long the contract has left (Ending in gold, Retiring), or for a nation their caps, those out of the 12 greyed and Not Picked.
+     potential, the name, and a line only where there is something to see to (the owner, 27 Dec 2026: "make the UI cleaner"): what keeps them out or wears
+     them (a knock, a call-up, their fitness), else a start they are owed, else a low mood, else a contract that is Ending, or somebody Retiring; for a nation
+     those out of the 12 greyed and Not Picked. The years left, the games and the caps are on the panel, and said on the card to a screen reader.
    - A tap on one only shows them: their panel comes up over the side of the page away from the card, so the card stays in view and the others beside
      it are a tap away. On it the photo, the position, age, Overall and potential, the five skills where there is the height, at a club the
      character and the mood with why, and the contract. That part is the Contracts page's own (cdSide, src/ui-club-deals.js): a year or two
@@ -57781,32 +57775,34 @@ function hqLine(hc, m) {
   if (m.fit > 0) return [hkFitWord(m), 'amber'];
   if (club && !hkKids() && clubAskOwes(hc, m.id) && !hcSheet(hc).xi.includes(m.id)) return [T_('Owed##a start promised to a player'), 'amber'];   // by which round is on the panel (clubMoodWhy)
   if (club && clubMoodLow(hc, m)) return [T_(CLUB_MOODS[clubMoodOf(hc, m)]), 'moody'];
-  if (!club) return [hqIn(hc, m) ? TN_(m.caps, '{0} Cap', '{0} Caps') : T_('Not Picked##for these Tests'), ''];
-  if (!clubHasMoney(hc) || !Number.isInteger(m.c)) return [TN_(m.caps, '{0} Game', '{0} Games'), ''];
+  if (!club) return hqIn(hc, m) ? [TN_(m.caps, '{0} Cap', '{0} Caps'), null] : [T_('Not Picked##for these Tests'), ''];
+  if (!clubHasMoney(hc) || !Number.isInteger(m.c)) return [TN_(m.caps, '{0} Game', '{0} Games'), null];
   if (m.c > 0 && clubAskGoing(hc, m.id)) return [T_('Retiring##this summer'), 'end'];
   if (m.c === 0) return m.rn > 0 ? [T_('Staying##a contract'), ''] : [T_('Leaving##a contract'), 'end'];
-  return m.c === 1 && hc.stage !== 'close' ? [T_('Ending##contracts'), 'end'] : [cdYears(m.c), ''];
+  return m.c === 1 && hc.stage !== 'close' ? [T_('Ending##contracts'), 'end'] : [cdYears(m.c), null];
 }
 /* In the squad for these Tests: everyone at a club (a call-up is its own line), and with a nation the 12 picked on Squad Day, or everyone till they are (the
    last Tests' 12 are still on the job, and marked the rest Not Picked before anybody had picked: the reviewer of 1.16). */
 const hqIn = (hc, m) => hcIsClub(hc) || hc.stage === 'squad' || !hc.squad || !hc.squad.length || hc.squad.includes(m.id);
 function hqCard(hc, m, me) {
   const [line, how] = hqLine(hc, m), n = hcOverall(m), pot = hzPotOf(m), name = hcName(m), on = hqIn(hc, m), form = !m.form ? [] : [m.form > 0 ? T_('In Form') : T_('Out of Form')], stars = !pot ? [] : [T_('Potential {0} of 3', pot)], twelve = hcIsClub(hc) ? [] : [on ? T_('In the Squad##picked for these Tests') : T_('Not Picked##for these Tests')];
-  return `<button class="hq-man hq-row hq-card${on ? ' in' : ' not'}${how && how !== 'end' ? ' ' + how : ''}" data-id="${m.id}" aria-expanded="${hqMan === m.id}" aria-label="${esc([name, hkShirtName(m.pos), T_('Overall {0}', n), ...form, ...stars, ...twelve, line].join(', '))}">${squadFace(m, me, m.pos, '', SQUAD_FACE_BIG)}<span class="hq-hi">${pot ? hkPotStars(m) : ''}<b class="hq-rt">${hkForm(m)}${n}</b></span><span class="hq-lo"><span class="nm" data-hfit="11">${esc(name)}</span><span class="hq-ln ${how}" data-hfit="11">${esc(line)}</span></span></button>`;
+  return `<button class="hq-man hq-row hq-card${on ? ' in' : ' not'}${how && how !== 'end' ? ' ' + how : ''}" data-id="${m.id}" aria-expanded="${hqMan === m.id}" aria-label="${esc([name, hkShirtName(m.pos), T_('Overall {0}', n), ...form, ...stars, ...twelve, line].join(', '))}">${squadFace(m, me, m.pos, '', SQUAD_FACE_BIG)}<span class="hq-hi">${pot ? hkPotStars(m) : ''}<b class="hq-rt">${hkForm(m)}${n}</b></span><span class="hq-lo"><span class="nm" data-hfit="11">${esc(name)}</span>${how == null ? '' : `<span class="hq-ln ${how}" data-hfit="11">${esc(line)}</span>`}</span></button>`;
 }
+/* A column's name. In English the two props are Loosehead and Tighthead: there is no other of either. */
+const hqShirt = n => (langCode === 'en' ? hkShirtName(n).replace(/ prop$/, '') : hkShirtName(n));
 /* Over a column its shirt; at a club with money a button, to Search for players at it (clubMarketOpen, src/ui-club-market.js). */
 function hqHead(hc, n) {
-  const go = hcIsClub(hc) && clubScoutOn(hc) && hkSquadMode === 'view', in1 = `<b>${n}</b><span class="lbl" data-fit>${hkShirtName(n)}</span>`;
+  const go = hcIsClub(hc) && clubScoutOn(hc) && hkSquadMode === 'view', in1 = `<b>${n}</b><span class="lbl" data-fit>${hqShirt(n)}</span>`;
   return go ? `<button class="hq-head hq-find" data-find="${n}" aria-label="${esc(T_('Search: {0}##for players at a shirt', hkShirtName(n)))}">${in1}</button>` : `<p class="hq-head">${in1}</p>`;
 }
 /* The page: everyone's card, and the panel as it was. */
 function hqDraw(hc) {
   const me = hkMe(hc), by = [1, 2, 3, 4, 5, 6, 7].map(s => hc.pool.filter(m => m.pos === s).sort(cdBest)), n = hc.pool.length, ends = hcIsClub(hc) && clubHasMoney(hc) ? cdEnding(hc).length : 0;
-  if (hcIsClub(hc) && clubHasMoney(hc)) for (const [id, l, v] of [['hq-deals', T_('Contracts'), ends], ['hq-market', T_('Transfers'), clubBids(hc).length]]) $(id).innerHTML = `<span>${l}</span>${v ? `<b class="mk-n">${v}</b>` : ''}`;   // how many contracts are ending, and how many bids wait
-  const eb = $('hq-eyebrow'); eb.setAttribute('data-hfit', '11');   // one line: on two the cards had no room
-  const many = TN_(n, '{0} Player', '{0} Players');
-  if (hcIsClub(hc) && clubLinked()) eb.innerHTML = `<span class="hq-whose">${esc(sideName(me))}</span> · ${esc(many)}`;   // with both jobs whose, in the room of how many end, which the Contracts button says; a long name gives way to the number
-  else if (hcIsClub(hc)) eb.textContent = [many, ...(ends ? [TN_(ends, '{0} Ending', '{0} Ending##contracts')] : [])].join(' · ');
+  if (hcIsClub(hc) && clubHasMoney(hc)) for (const [id, l, v] of [['hq-deals', T_('Contracts'), ends], ['hq-market', T_('Transfers'), clubBids(hc).length]]) {
+    $(id).innerHTML = `<span>${l}</span>${v ? `<b class="mk-n">${v}</b>` : ''}`;   // how many contracts are ending, and how many bids wait: the number here, the word to a screen reader
+    $(id).setAttribute('aria-label', !v ? l : l + ', ' + (id === 'hq-deals' ? TN_(v, '{0} Ending', '{0} Ending##contracts') : TN_(v, '{0} Bid', '{0} Bids##for your players')));
+  }
+  hcTitle('hq-title', T_('Squad'), sideName(me), TN_(n, '{0} Player', '{0} Players'), ends ? TN_(ends, '{0} Ending', '{0} Ending##contracts') : '');   // how many end is on Contracts
   const L = $('hq-cols'); if (L.style.setProperty) L.style.setProperty('--rows', Math.max(1, ...by.map(l => l.length)));
   L.innerHTML = by.map((men, i) => `<div class="hq-col">${hqHead(hc, i + 1)}${men.map(m => hqCard(hc, m, me)).join('')}</div>`).join('');
   squadFaces(L);
@@ -57830,7 +57826,7 @@ function hqPanel(hc) {
   P.classList.toggle('at-left', m.pos > 4); P.classList.toggle('hq-asks', money && cdAsk); P.classList.toggle('plain', !money);
   P.setAttribute('aria-label', hcName(m));
   const full = `<button class="btn" id="hq-full"><span data-hfit="11">${T_('Full Profile##a player’s own page')}</span></button>`;
-  P.innerHTML = `<div class="hq-top">${squadFace(m, hkMe(hc), m.pos, 'big', SQUAD_FACE_BIG)}<div class="hq-id"><p class="eyebrow" data-hfit="11">${esc(hkShirtName(m.pos))}</p><h3 data-hfit="14">${esc(money && cdAsk ? T_('Release {0}?', hcName(m)) : hcName(m))}</h3><p class="hq-ov"><b aria-label="${T_('Overall {0}', hcOverall(m))}">${hcOverall(m)}</b>${hkForm(m)}<span>${T_('Age {0}', m.age)}</span>${hzPotOf(m) ? hkPotStars(m) : ''}</p></div>${x}</div>
+  P.innerHTML = `<div class="hq-top">${squadFace(m, hkMe(hc), m.pos, 'big', SQUAD_FACE_BIG)}<div class="hq-id"><h3 data-hfit="14">${esc(money && cdAsk ? T_('Release {0}?', hcName(m)) : hcName(m))}</h3><p class="hq-pos" data-hfit="11">${esc(hkShirtName(m.pos))}</p><p class="hq-ov"><b aria-label="${T_('Overall {0}', hcOverall(m))}">${hcOverall(m)}</b>${hkForm(m)}<span>${T_('Age {0}', m.age)}</span>${hzPotOf(m) ? hkPotStars(m) : ''}</p></div>${x}</div>
     ${hzStats(m, null, m.pos)}${mood ? `<div class="hq-feel"><p><span class="lbl">${T_('Character')}</span><b data-hfit="12">${T_(clubCharOf(hc, m).name)}</b></p><p class="${mood}"><span class="lbl">${T_('Mood')}</span><b data-hfit="12">${T_(CLUB_MOODS[mood])}</b></p></div><p class="hq-why" data-hfit="11">${esc(clubMoodWhy(hc, m))}</p>` : ''}
     <div class="hq-deal" id="hq-deal">${money ? '' : `<div class="hq-words">${line(club ? T_('Games') : T_('Caps'), m.caps) + line(club ? T_('Starts This Season') : T_('Starts This Year'), m.st | 0) + line(T_('Fitness'), m.knock ? hkKnock(m) : hkFitWord(m)) + (club ? '' : line(T_('Squad'), hqIn(hc, m) ? T_('In the Squad##picked for these Tests') : T_('Not Picked##for these Tests')))}</div><div class="mk-btns">${full}</div>`}</div>`;
   squadFaces(P);
@@ -57910,14 +57906,13 @@ let hlAt = -Infinity, cpAt = -Infinity, hlView = 'rec';
 const hlCount = (of, n) => (of === 'tries' ? TN_(n, '{0} try', '{0} tries') : of === 'tackles' ? TN_(n, '{0} tackle', '{0} tackles') : TN_(n, '{0} goal', '{0} goals'));
 const hlScore = (a, b) => a + '\u2013' + b;
 const hlRow = (label, what, more = '') => `<li><span data-fit>${label}</span><b data-fit>${what}${more ? ` <small>${more}</small>` : ''}</b></li>`;
-const HL_NONE = '\u2013';
+const hlNone = () => `<p class="hy-none">${T_('None yet.##trophies')}</p>`;   // the page's own words, with nothing on it at all: a record not set yet, or a shirt with nobody, has no row (the owner, 27 Dec 2026: "make the UI cleaner")
 
 let hlHub = false;                                     // opened from the Club page itself, so Back is there; else the board's page
 function clubHistOpen(hub = false) { hlHub = hub === true; hlView = 'rec'; hlAt = performance.now(); renderClubHist(); careerShow('s-club-history'); }
 function clubHistTab(view) { if (view === hlView) return; hlView = view; renderClubHist(); careerFit($('s-club-history')); }
 function renderClubHist() {
   const job = clubJob;
-  $('hl-eyebrow').textContent = T_('Season {0}', job.year);
   $('hl-rec').setAttribute('aria-pressed', String(hlView === 'rec')); $('hl-hall').setAttribute('aria-pressed', String(hlView === 'hall'));
   $('hl-body').className = hlView === 'rec' ? 'hy-lists hl-recs' : 'hl-hall';
   $('hl-body').innerHTML = hlView === 'rec' ? hlRecords(job) : hlHall(job);
@@ -57925,21 +57920,22 @@ function renderClubHist() {
 function hlRecords(job) {
   const H = clubHist(job), season = y => (y ? esc(T_('Season {0}', y)) : '');
   const who = r => { const m = r.id && hcMan(job, r.id); return esc(m ? hcName(m) : r.s); };   // a player still here by the name he goes by now
-  const men = CLUB_REC.map(k => (H.p[k] ? hlRow(T_(CLUB_REC_NAMES[k]), who(H.p[k]), H.p[k].n) : hlRow(T_(CLUB_REC_NAMES[k]), HL_NONE))).join('');
-  const fee = k => hlRow(T_(CLUB_REC_NAMES[k]), H[k] ? clubCoin(H[k].n) : HL_NONE);
-  const club = hlRow(T_(CLUB_REC_NAMES.win), H.win ? hlScore(H.win.us, H.win.them) : HL_NONE, H.win ? season(H.win.y) : '')
-    + hlRow(T_(CLUB_REC_NAMES.run), H.run.n ? esc(TN_(H.run.n, '{0} game', '{0} games')) : HL_NONE)
-    + hlRow(T_('Highest Finish'), H.fin ? ordinal(H.fin.place) : HL_NONE, H.fin ? season(H.fin.y) : '') + (H.fin ? `<li class="hl-lg"><span data-fit="wrap">${esc(clubDivName(H.fin.k))}</span></li>` : '')   // the league it was in: 8th a level up is above 1st below it
+  const men = CLUB_REC.map(k => (H.p[k] ? hlRow(T_(CLUB_REC_NAMES[k]), who(H.p[k]), H.p[k].n) : '')).join('');
+  const fee = k => (H[k] ? hlRow(T_(CLUB_REC_NAMES[k]), clubCoin(H[k].n)) : '');
+  const club = (H.win ? hlRow(T_(CLUB_REC_NAMES.win), hlScore(H.win.us, H.win.them), season(H.win.y)) : '')
+    + (H.run.n ? hlRow(T_(CLUB_REC_NAMES.run), esc(TN_(H.run.n, '{0} game', '{0} games'))) : '')
+    + (H.fin ? hlRow(T_('Highest Finish'), ordinal(H.fin.place), season(H.fin.y)) : '') + (H.fin ? `<li class="hl-lg"><span data-fit="wrap">${esc(clubDivName(H.fin.k))}</span></li>` : '')   // the league it was in: 8th a level up is above 1st below it
     + (clubHasMoney(job) ? fee('paid') + fee('got') : '');
-  return `<div class="hy-list"><p class="lbl">${T_('Players')}</p><ul class="ci-rows">${men}</ul></div><div class="hy-list"><p class="lbl">${T_('Club##the club’s own records')}</p><ul class="ci-rows">${club}</ul></div>`;
+  const box = (lbl, rows) => (rows ? `<div class="hy-list"><p class="lbl">${lbl}</p><ul class="ci-rows">${rows}</ul></div>` : '');
+  return box(T_('Players'), men) + box(T_('Club##the club’s own records'), club) || hlNone();
 }
 function hlHall(job) {
   const hall = clubHist(job).hall, shirt = jersey(clubSide(job));
   return [1, 2, 3, 4, 5, 6, 7].map(pos => {
-    const at = clubHallAt(hall, pos), name = hkShirtName(pos);
-    const tile = x => (x ? `<li>${shirt}<b data-fit>${esc(x.s)}</b><span data-fit>${esc(TN_(x.g, '{0} game', '{0} games'))}</span></li>` : '<li class="none" aria-hidden="true"></li>');
-    return `<div class="hl-col"><p class="lbl" data-fit="wrap">${esc(name)}</p><ul aria-label="${esc(name)}">${Array.from({ length:HALL.keep }, (_, i) => tile(at[i])).join('')}</ul></div>`;
-  }).join('');
+    const at = clubHallAt(hall, pos).slice(0, HALL.keep), name = hkShirtName(pos); if (!at.length) return '';
+    const tile = x => `<li>${shirt}<b data-fit>${esc(x.s)}</b><span data-fit>${esc(TN_(x.g, '{0} game', '{0} games'))}</span></li>`;
+    return `<div class="hl-col"><p class="lbl" data-fit="wrap">${esc(name)}</p><ul aria-label="${esc(name)}">${at.map(tile).join('')}</ul></div>`;
+  }).join('') || hlNone();
 }
 
 /* ---------- the season-end paper ---------- */
@@ -57980,12 +57976,14 @@ CLUB_SCREENS.push('s-club-history', 's-club-paper');   // Escape is their Back; 
 Object.assign(DEFAULT_FOCUS, { 's-club-history':() => $(hlView === 'rec' ? 'hl-rec' : 'hl-hall'), 's-club-paper':() => $('cp-go') });
 /* =========================================================
    Staff and the ground's screen (Club 6; the rules: src/club-works.js). One screen, s-club-works, laid out as the market's (its .mk- styles):
-   - Across the top the money, what the staff cost a season, and the next home crowd against what the ground holds; Back beside them.
-   - Capacity says how many a full ground turns away, and for the ground now and a step on, the next home crowd against what each holds, and a season's
-     tickets: the same twice where nobody is waiting to come in, so no stand is built for empty seats without a word (the owner, 26 Dec 2026).
-   - Three views. Staff and Facilities: a row each of the four, with its level and what it costs. A tap shows what it does now and a level up, and for the
-     ground a picture of each, side by side. Your Ground: the whole picture as it stands (src/club-ground-art.js; the owner, 24 Dec 2026: players like
-     to see their world evolve), scaffolding on what is being built, and the trophy cabinet, a cup for each league won, with the club's reputation under it.
+   - Across the top the money alone (the owner, 27 Dec 2026: "make the UI cleaner"); the ? and Back beside it. What each of the staff costs is on its row, what the ground holds
+     beside Capacity, the next home crowd on Tickets.
+   - Capacity says how many a full ground turns away, and beside it what the ground holds now and a step on, and a season's tickets where the step brings more: none where nobody
+     is waiting to come in, so no stand is built for empty seats without a word (the owner, 26 Dec 2026).
+   - Three views. Staff and Facilities: a row each of the four, its name, level and price, and under them only how it stands (being built, just changed, not enough money). A tap
+     shows Now and Next, the lines a level up changes, and for the ground a picture of each, side by side. Your Ground: the whole picture as it stands (src/club-ground-art.js; the
+     owner, 24 Dec 2026: players like to see their world evolve), scaffolding on what is being built, and beside it the trophy cabinet once there is a league won in it, a cup for
+     each, the club's reputation and its following.
    - Tickets (the full money game's only; the owner, 24 Dec 2026): Low, Normal and High for the next home game, each with the crowd, the tickets'
      money and what it does to morale. One tap picks, at any time up to kick-off. It has three ways in: a view of its own here, beside Facilities; Ticket
      Prices on the Money screen, which Back then returns to; and Match Day, with the ideas. For a day Match Day was the only one, and it opens on the ideas
@@ -58006,7 +58004,6 @@ const WK_PRICES = [K_('Low##ticket price'), K_('Normal##ticket price'), K_('High
 const wkPriced = job => clubMoneyBand(job) === 'full' && clubPriced(job);   // there are ticket prices to set
 const wkViews = () => Object.entries(WK_VIEWS).filter(([k]) => (wkDay ? WK_DAY : WK_OWN).includes(k) && (k === 'tix' ? (wkDay ? clubMoneyBand(clubJob) === 'full' : wkPriced(clubJob)) : WK_OWN.includes(k) || !clubEventsWhy(clubJob)));   // no idea or event once the season's games are over: a nation's Tests can come before its last screen
 const WK_NAMES = { sc:K_('Scout##a club’s staff'), md:K_('Physio'), me:K_('Media##a club’s staff'), co:K_('Commercial##a club’s staff'), cap:K_('Capacity'), pitch:K_('Pitch##the ground'), train:K_('Training Centre'), med:K_('Medical Room') };
-const WK_FOR = { sc:K_('Reports and signings'), md:K_('Fewer knocks'), me:K_('Crowds and morale'), co:K_('Sponsors and events'), cap:K_('Room for the crowd'), pitch:K_('Crowds, and fewer knocks at home'), train:K_('Growth, and fewer knocks'), med:K_('Back sooner from a knock') };
 
 function clubWorksOpen(view = null) {                  // view: 'tix' Match Day (the hub's tile); 'price' straight to the tickets, from Money, and back there
   if (!clubJob || !clubHasMoney(clubJob)) { clubHubOpen(); return false; }
@@ -58025,9 +58022,9 @@ function wkDoes(job, id, n) {
   if (id === 'md') return [[T_('Knocks'), pc(CLUBW.knock[i])], [T_('Back Fresh after a Knock'), odds(CLUBW.fresh[i])]];
   if (id === 'me') return [[T_('Crowd'), pc(CLUBW.crowd[i])], [T_('Harm from a Bad Talk'), pc(CLUBW.talk[i])]];
   if (id === 'co') return [[T_('New Sponsors and Events'), pc(CLUBW.ads[i])]];
-  if (id === 'cap') { const S = clubSeats(job, i); return [[T_('Next Home Crowd'), langNum(S.crowd) + ' / ' + langNum(clubPeople(job, CLUBW.holds[i]))], [T_('Tickets a Season'), clubMoneyNum(S.take)], [T_('Ad Boards'), String(clubBoardsN(clubLevel(job)) + Math.max(0, i - job.ground.had))]]; }
+  if (id === 'cap') { const S = clubSeats(job, i); return [[T_('Room For##people in the ground'), langNum(clubPeople(job, CLUBW.holds[i]))], [T_('Tickets a Season'), clubMoneyNum(S.take)], [T_('Ad Boards'), String(clubBoardsN(clubLevel(job)) + Math.max(0, i - job.ground.had))]]; }
   if (id === 'pitch') return [[T_('Crowd'), pc(CLUBW.pitch[i])], [T_('Knocks at Home'), pc(CLUBW.home[i])]];
-  if (id === 'train') return [[T_('Players Grow To##an Overall'), String(clubGrowTo(job, n))], [T_('Growth'), pc(CLUBW.train[i])], [T_('Academy Talent##the chance of one a summer'), odds(CLUBW.gem.odds[i])], [T_('Fading from Age {0}', HC.old), pc(CLUBW.fade[i])]];   // and fewer knocks, as its row says: a fifth line left no room for the pictures
+  if (id === 'train') return [[T_('Players Grow To##an Overall'), String(clubGrowTo(job, n))], [T_('Growth'), pc(CLUBW.train[i])], [T_('Academy Talent##the chance of one a summer'), odds(CLUBW.gem.odds[i])], [T_('Fading from Age {0}', HC.old), pc(CLUBW.fade[i])]];   // and fewer knocks, as the ? says: a fifth line left no room for the pictures
   return [[T_('Fit for the Next Game'), odds(CLUBW.med[i])], [T_('Back Fresh after a Knock'), odds(CLUBW.rest[i])]];
 }
 /* What the picture is drawn from: the club as it stands, what is being built as it will be with scaffolding on it, or with one part a step on (next). */
@@ -58035,16 +58032,20 @@ function wkArt(job, next) {
   const g = job.ground, kit = clubSide(job), on = [...clubWorksDid(job).built, ...(job.sites || []).map(s => s[0])], k = next && g[next] != null ? { ...g, [next]:g[next] + 1 } : { ...g, ...Object.fromEntries((job.sites || []).map(([q]) => [q, g[q] + 1])) };
   return { cap:k.cap, pitch:k.pitch, train:k.train, med:k.med, boards:clubBoardsN(clubLevel(job)) + Math.max(0, k.cap - g.had), fill:clamp(clubCrowdNow({ ...job, ground:k })/CLUBW.holds[k.cap], 0.15, 0.97), kit:kit.kit, trim:kit.trim, works:next ? [] : on };
 }
-/* Your Ground: the picture, and beside it the cabinet with how many leagues you have won. */
+/* Your Ground: the picture, and beside it the cabinet with how many leagues you have won, once there is one; the reputation; and the following, which was Money's until the pages were
+   made cleaner (the owner, 27 Dec 2026). With no ticket prices to set (Juniors) the next home crowd too, which Tickets has else. */
 function wkLook(job) {
-  const won = (job.trophies || []).filter(t => t.kind === 'league').map(t => t.year), say = won.length ? TN_(won.length, '{0} League Won', '{0} Leagues Won') : T_('None yet.##trophies');
+  const won = (job.trophies || []).filter(t => t.kind === 'league').map(t => t.year), cups = won.length ? `${clubCabinetArt(won)}<p class="wk-won" data-fit="wrap">${esc(TN_(won.length, '{0} League Won', '{0} Leagues Won'))}</p>` : '';
   const rep = clubRep(job, true), off = Math.round((1 - CLUBW.ask[rep - 1])*100);   // off: what the reputation takes from the wages players ask, signing or staying, a number alone (why is behind the ?)
-  $('wk-look').innerHTML = `<div class="wk-pic" role="img" aria-label="${esc(T_('Your Ground') + ', ' + CLUB_GROUND.map(k => T_(WK_NAMES[k]) + ' ' + T_('Level {0}', k === 'cap' ? job.ground.cap + 1 : job.ground[k])).join(', '))}">${clubGroundArt(wkArt(job))}</div><div class="wk-case"><p class="lbl">${T_('Trophy Cabinet')}</p>${clubCabinetArt(won)}<p class="wk-won" data-fit="wrap">${esc(say)}</p><p class="wk-rep"><span class="lbl" data-fit="wrap">${T_('Reputation')}</span>${wkPips(rep, 5)}</p>${rep > 1 ? `<p class="wk-rep"><span class="lbl" data-fit="wrap">${T_('Players Ask##for, in wages')}</span><b data-fit>${esc('\u2212' + off + '%')}</b>${rep > clubListRep(job) ? ` <span class="wk-ask">${T_('Next Window##when players can be signed')}</span>` : ''}</p>` : ''}</div>`;
+  $('wk-look').innerHTML = `<div class="wk-pic" role="img" aria-label="${esc(T_('Your Ground') + ', ' + CLUB_GROUND.map(k => T_(WK_NAMES[k]) + ' ' + T_('Level {0}', k === 'cap' ? job.ground.cap + 1 : job.ground[k])).join(', '))}">${clubGroundArt(wkArt(job))}</div><div class="wk-case">${cups}<p class="wk-rep"><span class="lbl" data-fit="wrap">${T_('Reputation')}</span>${wkPips(rep, 5)}</p><p class="wk-rep"><span class="lbl" data-fit="wrap">${T_('Following##how many come, against the league’s usual crowd')}</span>${wkFollow(job)}</p>${wkPriced(job) ? '' : `<p class="wk-rep"><span class="lbl" data-fit="wrap">${T_('Crowd')}</span><b data-fit>${esc(langNum(clubSeats(job).crowd) + ' / ' + langNum(clubHolds(job)))}</b></p>`}${rep > 1 ? `<p class="wk-rep"><span class="lbl" data-fit="wrap">${T_('Players Ask##for, in wages')}</span><b data-fit>${esc('\u2212' + off + '%')}</b>${rep > clubListRep(job) ? ` <span class="wk-ask">${T_('Next Window##when players can be signed')}</span>` : ''}</p>` : ''}</div>`;
   if ($('wk-look').querySelector) g3Show($('wk-look').querySelector('.wk-pic'), wkArt(job));   // the same ground in 3D over it, where the phone can (src/ground-3d.js)
 }
+/* How many come, against the league's usual crowd, and which way it is going. */
+function wkFollow(job) { const way = clubFolWay(job), f = Math.round((clubFol(job) - 1)*100); return `<b data-fit>${(f > 0 ? '+' : f < 0 ? '\u2212' : '') + Math.abs(f)}%</b>${way ? ` <span class="wk-ask">${way > 0 ? T_('Growing##a club’s crowds') : T_('Falling##a club’s crowds')}</span>` : ''}`; }
 const wkPips = (n, max) => `<span class="wk-pips" role="img" aria-label="${T_('Level {0} of {1}', n, max)}">${'<i class="on"></i>'.repeat(n)}${'<i></i>'.repeat(max - n)}</span>`;
 /* When something changed, or being built, counts: a part of the ground, by its games left (n) or as the season ends (late). */
 const wkReady = (n, late) => (late ? T_('From Next Season') : TN_(n, 'Ready in {0} Game', 'Ready in {0} Games'));
+const wkBuilding = x => (x.late ? T_('{0}: {1}##a label and what it holds', T_('Building##under way'), T_('From Next Season')) : TN_(x.site, 'Building: {0} Game Left', 'Building: {0} Games Left'));
 const wkFrom = job => (job.stage === 'close' ? T_('From Next Season') : T_('From the Next Game'));
 const wkWhySay = why => (why === 'once' ? T_('One Level a Summer') : why === 'money' ? T_('Not Enough Money') : why === 'red' ? T_('Club in the Red') : '');
 
@@ -58052,22 +58053,21 @@ function renderClubWorks() {
   if (!wkViews().some(([k]) => k === wkView)) { if (!wkViews().length) wkDay = false; wkView = wkDay ? 'tix' : 'staff'; }
   const job = clubJob, V = clubWorks(job), rows = V[wkView], on = !V.why;
   const sum = (lbl, v, cls = '') => `<li class="${cls}"><span class="lbl" data-fit>${lbl}</span><b data-fit>${v}</b></li>`;
-  $('wk-eyebrow').textContent = sideName(clubSide(job));
-  $('wk-sums').innerHTML = sum(T_('Money'), clubCoin(V.money), V.money < 0 ? 'red' : '') + sum(T_('Staff a Season'), clubCoin(V.pay)) + sum(T_('Capacity'), esc(langNum(V.crowd) + ' / ' + langNum(V.holds)));
+  $('wk-sums').innerHTML = sum(T_('Money'), clubCoin(V.money), V.money < 0 ? 'red' : '');
   const news = wkView === 'look' && wkNews.length > 0;
   $('wk-shut').textContent = news ? T_('Work finished: {0}.', wkNews.map(k => T_(WK_NAMES[k])).join(', ')) : '';   // news alone: when a thing can change is on its button (wkSide), and how it all works behind the ? (src/page-help.js)
   const keep = wkPlace();
   $('wk-title').textContent = wkDay ? T_('Match Day') : T_('Staff & Ground'); $('wk-help').setAttribute('data-help', wkDay ? 'day' : 'works');
   $('wk-shut').hidden = !news || wkCards();      // the prices and match day's own change all season
   $('wk-bar').innerHTML = `<div class="seg mk-tabs" role="group" aria-label="${wkDay ? T_('Match Day') : T_('Staff & Ground')}">${wkViews().map(([k, l]) => `<button data-view="${k}" aria-pressed="${wkView === k}"><span data-hfit>${T_(l)}</span></button>`).join('')}</div>`;
-  const look = wkView === 'look', tix = wkCards(); $('wk-look').hidden = !look; $('wk-tix').hidden = !tix; $('wk-main').hidden = look || tix; if (!look) $('wk-look').innerHTML = '';
+  const look = wkView === 'look', tix = wkCards(); $('wk-look').hidden = !look; $('wk-tix').hidden = !tix; $('wk-main').hidden = look || tix; $('wk-main').classList.toggle('wk-crew', wkView === 'staff'); if (!look) $('wk-look').innerHTML = '';
   if (tix) { $('wk-tix').classList.remove('ev-ideas'); (wkView === 'tix' ? wkTickets : wkView === 'ideas' ? evIdeas : evFunds)(job); wkTaps(); wkFit(); wkPut(keep); return; }
   if (look) { wkLook(job); wkTaps(); wkFit(); wkPut(keep); return; }
   $('wk-list').innerHTML = rows.map(x => {
     const staff = wkView === 'staff', now = staff ? x.level !== x.was : x.built;
-    const note = now ? wkFrom(job) : x.site ? wkReady(x.site, x.late) : x.id === 'cap' && V.turned ? clubTurnedSay(V.turned) : x.id === 'cap' && V.full ? T_('Full in a Good Season') : '';
-    const cost = staff ? clubCoinIn(q => T_('{0} a Season', q), x.pay) : x.site ? esc(T_('Building##under way')) : x.price ? clubCoin(x.price) : esc(T_('Complete##a building'));
-    return `<li><button class="hy-player mk-row wk-row" data-id="${x.id}" aria-pressed="${wkPick === x.id}"><span class="mk-top"><b class="mk-nm" data-hfit>${T_(WK_NAMES[x.id])}</b>${wkPips(x.level, staff ? CLUB_TOP : x.max)}</span><span class="mk-at${note ? ' wk-note' : ''}" data-hfit>${note || T_(WK_FOR[x.id])}</span><span class="mk-cost"><span data-fit>${cost}</span></span></button></li>`;
+    const poor = !staff && !now && !x.site && x.why === 'money' ? wkWhySay('money') : '', note = now ? wkFrom(job) : x.site ? wkBuilding(x) : x.id === 'cap' && V.turned ? clubTurnedSay(V.turned) : poor ? '' : x.id === 'cap' && V.full ? T_('Full in a Good Season') : '';   // how it stands, and no line where there is nothing to say (the owner, 27 Dec 2026: "take out the subheaders")
+    const cost = staff ? clubCoinIn(q => T_('{0} a Season', q), x.pay) : x.site ? '' : x.price ? clubCoin(x.price) : esc(T_('Complete##a building'));
+    return `<li><button class="hy-player mk-row wk-row" data-id="${x.id}" aria-pressed="${wkPick === x.id}"><span class="mk-top"><b class="mk-nm" data-hfit>${T_(WK_NAMES[x.id])}</b>${wkPips(x.level, staff ? CLUB_TOP : x.max)}</span>${note || poor ? `<span class="mk-at ${note ? 'wk-note' : 'wk-poor'}" data-hfit="11">${note || poor}</span>` : ''}${cost ? `<span class="mk-cost"><span data-fit>${cost}</span></span>` : ''}</button></li>`;
   }).join('');
   wkTaps(); wkSide(V, rows.find(x => x.id === wkPick) || rows[0]); wkFit(); wkPut(keep);
 }
@@ -58081,20 +58081,22 @@ function wkTaps() {
   const tap = (el, sel, f) => { for (const b of $(el).querySelectorAll ? $(el).querySelectorAll(sel) : []) b.addEventListener('click', e => { if (!careerTapEarly(e, wkAt)) f(b); }); };
   tap('wk-bar', '[data-view]', b => wkTab(b.dataset.view)); if (wkView === 'tix') tap('wk-tix', '.wk-price', b => wkTix(+b.dataset.tix)); else if (wkView === 'ideas') tap('wk-tix', '.wk-price', b => evIdeaTap(b.dataset.idea)); else if (wkView === 'funds') tap('wk-tix', '.wk-price', b => { if (!(evArm === b.dataset.fund && performance.now() - evArmAt < 250)) evFundTap(b.dataset.fund); }); else if (wkView !== 'look') tap('wk-list', '.wk-row', b => wkPickTap(b.dataset.id));
 }
-/* The one picked: what it does now and a level up, and the buttons (or, in their place, why not). */
+/* The one picked: what a level up changes, now and next, and the buttons (or, in their place, why not). At the top level, all it does. */
 function wkSide(V, x) {
   const job = clubJob, staff = wkView === 'staff', max = staff ? CLUB_TOP : x.max, top = x.level >= max, now = wkDoes(job, x.id, x.level), next = top ? null : wkDoes(job, x.id, x.level + 1), on = !V.why;
-  const head = `<div class="wk-line wk-head"><b data-fit="wrap">${T_(WK_NAMES[x.id])}</b><span data-hfit>${T_('Level {0}', x.level)}</span>${next ? `<span class="up" data-hfit>${T_('Level {0}', x.level + 1)}</span>` : ''}</div>`;
-  if (x.id === 'cap') { now.push([T_('Upkeep a Season'), clubMoneyNum(V.upkeep)]); if (next) next.push([T_('Upkeep a Season'), clubMoneyNum(V.upkeep + (x.site ? 0 : Math.round(CLUBW.keep*x.price)))]); }   // what all of it costs to keep, and with this step built (one being built is paid for, so it is in it already)
-  const val = (v, up) => (/ \/ /.test(v) ? `<b class="wk-of${up ? ' up' : ''}" data-hfit="11">` : `<b class="${up ? 'up' : ''}" data-fit="wrap">`) + esc(v) + '</b>';   // a crowd and what the ground holds: one line, a little smaller where it has to be
-  const does = now.map(([k, v], i) => `<div class="wk-line"><span data-fit="wrap">${esc(k)}</span>${val(v)}${next ? val(next[i][1], next[i][1] !== v) : ''}</div>`).join('');
+  const head = `<div class="wk-line wk-head"><b data-fit="wrap">${T_(WK_NAMES[x.id])}</b><span data-hfit>${T_('Now##a level')}</span>${next ? `<span class="up" data-hfit>${T_('Next##a level')}</span>` : ''}</div>`, keep = T_('Upkeep a Season');
+  if (x.id === 'cap') { now.push([keep, clubMoneyNum(V.upkeep)]); if (next) next.push([keep, clubMoneyNum(V.upkeep + (x.site ? 0 : Math.round(CLUBW.keep*x.price)))]); }   // what all of it costs to keep, and with this step built (one being built is paid for, so it is in it already)
+  const val = (v, up) => `<b class="${up ? 'up' : ''}" data-fit="wrap">${esc(v)}</b>`;
+  const does = now.map(([k, v], i) => ((x.id === 'cap' && !i) || (next && next[i][1] === v && k !== keep && !(x.id === 'cap' && i === 1)) ? '' : `<div class="wk-line"><span data-fit="wrap">${esc(k)}</span>${val(v)}${next ? val(next[i][1], next[i][1] !== v) : ''}</div>`)).join('');
   const why = staff ? (x.up === 'end' && x.down === 'settle' ? 'settle' : x.up) : x.why, risk = on && !why && clubWorksRed(job, x.id), season = job.stage !== 'close';
   const say = why === 'new' ? T_('From Your First Game') : !on ? T_('At the Season’s End') : why === 'settle' ? (x.late ? T_('Next Season') : TN_(x.wait, 'In {0} Game##when it can change again', 'In {0} Games##when it can change again')) : why === 'busy' ? wkReady(x.site, x.late) : wkWhySay(why);   // why not, or when, on the button itself (the owner, 26 Dec 2026: two lines about it beside the buttons were clutter)
   const under = staff ? `<span>+${clubCoinIn(q => T_('{0} a Season', q), x.more)}</span>` : wkArmed ? `<span>${clubCoinIn(q => T_('Money After: {0}', q), V.money - x.price)}</span>` : `<span>${clubCoin(x.price)}</span>${season && !risk ? ` <span>${esc(wkReady(CLUBW.build[x.id], x.late))}</span>` : ''}`;
   const go = on && !why ? `<button class="btn primary${wkArmed ? ' armed' : ''}" id="wk-go"><span class="mk-go" data-hfit>${staff ? T_('Up to Level {0}', x.level + 1) : wkArmed ? T_('Tap Again to Build') : T_('Build##a step of the ground')}</span><span class="hsub">${under}${risk ? `<b class="mk-risk">${esc(T_('Season Likely to End in the Red'))}</b>` : ''}</span></button>` : top && why !== 'settle' ? (staff && !x.down ? '' : phOff(T_('Level {0}', x.level), T_('The Top Level'))) : phOff(!staff ? (x.site ? T_('Building##under way') : T_('Build##a step of the ground')) : top ? T_('Down to {0}##a level', x.level - 1) : T_('Up to Level {0}', x.level + 1), esc(say));
   const down = on && staff && !x.down ? `<button class="btn" id="wk-down"><span class="mk-go" data-hfit>${T_('Down to {0}##a level', x.level - 1)}</span><span class="hsub"><span>\u2212${clubCoin(x.less)}</span></span></button>` : '';
-  const pics = staff ? '' : `<div class="wk-two">${clubGroundArt(wkArt(job), x.id, true)}${next ? `<i class="wk-to" aria-hidden="true">▸</i>${clubGroundArt(wkArt(job, x.id), x.id, true)}` : ''}</div>`;   // now, and with this built
-  $('wk-side').innerHTML = `${head}${does}${pics}<div class="mk-btns">${go}${down}</div>`;
+  const room = l => (x.id !== 'cap' ? '' : next ? ' · ' + l[0][1] : `${l[0][0]} ${l[0][1]}`);   // how many it holds, on its own picture; at the top level, with one picture, what the number is
+  const pic = (art, say, up) => `<figure class="wk-fig${up ? ' up' : ''}">${clubGroundArt(art, x.id, true)}${say ? `<figcaption>${say}</figcaption>` : ''}</figure>`;
+  const pics = staff ? '' : `<div class="wk-two">${pic(wkArt(job), (next ? T_('Now##a level') : '') + room(now))}${next ? pic(wkArt(job, x.id), T_('Next##a level') + room(next), true) : ''}</div>`;   // now, and with this built: first, as large as the panel lets them be, and the figures under them (the owner, 27 Dec 2026: "The facilities screen should have the pictures larger")
+  $('wk-side').innerHTML = `${staff ? head : pics}${does}<div class="mk-btns">${go}${down}</div>`;
   photosDraw($('wk-side'));
   const b = $('wk-side').querySelector ? $('wk-side').querySelector('#wk-go') : null, d = $('wk-side').querySelector ? $('wk-side').querySelector('#wk-down') : null;
   if (b) b.addEventListener('click', e => { if (!careerTapEarly(e, wkAt) && !(wkArmed && careerTapEarly(e, wkArmAt))) (staff ? wkUp : wkBuild)(); });
@@ -58168,15 +58170,13 @@ Object.assign(DEFAULT_FOCUS, { 's-club-works':() => (wkView === 'look' ? $('s-cl
 const EV_NAMES = { cakes:K_('Cake Stall'), barbecue:K_('Barbecue'), reunion:K_('Old Players’ Day'), free:K_('Kids Go Free'), show:K_('Pre-Match Concert'), quiz:K_('Quiz Night'), run:K_('Sponsored Run'), auction:K_('Shirt Auction') };
 let evArm = null, evArmAt = -Infinity, evSaid = '';     // the event asked about, and what the last one raised
 const evLine = (cls, html) => `<span class="ev-l ${cls}" data-fit="wrap">${html}</span>`;
-/* The price of a ticket, in words: Tickets: Normal. On the Club page's own tile (the owner, 26 Dec 2026: "I found the existing ticket prices detail but could be more
+/* The price of a ticket, in words: Tickets: Normal. On the Club page while there is no idea to pick (the owner, 26 Dec 2026: "I found the existing ticket prices detail but could be more
    obvious"), as Money's button and Staff & Ground's tab have it a tap further in. */
 const evPrice = job => T_('{0}: {1}##a label and what it holds', T_('Tickets'), T_(WK_PRICES[clubTix(job)]));
-/* The Match Day tile's word (clubTilesHtml): the idea picked for the next home game, or that one can be, or the price of a ticket. */
-function evStand(job) {
-  const on = clubIdeaOn(job), ready = !clubEventsWhy(job) && clubNextHome(job) >= 0 && CLUB_IDEAS.some(id => !clubIdeaRest(job, id));
-  return on ? T_(EV_NAMES[on]) : ready ? T_('Pick an Idea') : evPrice(job);
-}
-/* How many a full ground has no room for: on the result, on Capacity and on the hub's tile (the owner, 26 Dec 2026: a bigger ground had to be seen to do something). */
+/* Match Day's figure on the Club page (clubTilesHtml): the idea picked for the next home game, or that one can be, or the price of a ticket. */
+const evToPick = job => !clubIdeaOn(job) && !clubEventsWhy(job) && clubNextHome(job) >= 0 && CLUB_IDEAS.some(id => !clubIdeaRest(job, id));
+const evStand = job => (evToPick(job) ? T_('Pick an Idea') : clubIdeaOn(job) ? T_(EV_NAMES[clubIdeaOn(job)]) : evPrice(job));
+/* How many a full ground has no room for: on the result, on Capacity and, for a screen reader, on the Club page (the owner, 26 Dec 2026: a bigger ground had to be seen to do something). */
 const clubTurnedSay = n => T_('{0} Turned Away##people a full ground has no room for', langNum(n));
 /* A club's home day (clubRecordGame): who came, of how many the ground holds, and what the tickets, the sponsors and the idea picked for it brought. A coach could not tell what any of
    it was worth (played through, 25 Dec 2026). Here, not with the result's screen (src/ui-coach.js): a nation's job never speaks of money. */
@@ -58198,8 +58198,8 @@ function evFunds(job) {
   $('wk-tix').innerHTML = (evSaid ? `<p class="lbl wk-for" data-fit>${esc(evSaid)}</p>` : '') + CLUB_FUNDS.map(id => {
     const x = CLUBE.funds[id], wait = clubFundWait(job, id), [a, b] = clubFundRange(job, id), arm = evArm === id && !wait;
     const brings = a === b ? clubCoinIn(q => T_('Raises {0}', q), a) : clubCoinIn(q => T_('Raises up to {0}', q), b);
-    const cost = x.tired ? evLine('down', TN_(x.tired, '{0} Player Tired', '{0} Players Tired')) : a < 0 ? evLine('down', T_('Can Lose a Little')) : evLine('', T_('No Cost'));
-    return `<button class="wk-price ev-card${wait ? ' off' : ''}${arm ? ' armed' : ''}" data-fund="${id}" aria-pressed="${arm}"${wait ? ' aria-disabled="true"' : ''}><b class="wk-pn" data-hfit>${T_(EV_NAMES[id])}</b>${wait < 0 ? evLine('', T_('Done This Season')) : evLine('up', brings) + cost + evLine(arm ? 'ask' : '', arm ? T_('Tap Again to Hold It') : wait ? TN_(wait, 'In {0} Game', 'In {0} Games') : T_('Ready Now'))}</button>`;
+    const cost = x.tired ? evLine('down', TN_(x.tired, '{0} Player Tired', '{0} Players Tired')) : a < 0 ? evLine('down', T_('Can Lose a Little')) : '';
+    return `<button class="wk-price ev-card${wait ? ' off' : ''}${arm ? ' armed' : ''}" data-fund="${id}" aria-pressed="${arm}"${wait ? ' aria-disabled="true"' : ''}><b class="wk-pn" data-hfit>${T_(EV_NAMES[id])}</b>${wait < 0 ? evLine('', T_('Done This Season')) : evLine('up', brings) + cost + (arm ? evLine('ask', T_('Tap Again to Hold It')) : wait ? evLine('', TN_(wait, 'In {0} Game', 'In {0} Games')) : '')}</button>`;
   }).join('');
 }
 function evIdeaTap(id) {
@@ -58220,19 +58220,21 @@ function evFundTap(id) {
 /* =========================================================
    The sponsors' screen (the owner, 25 Dec 2026: "I wasn't involved in signing anything or anyone"; the rules: src/club-sponsors.js). One screen,
    s-club-sponsors, laid out as the transfers' (its .mk- styles):
-   - Across the top the money and what the sponsors bring a season as things stand; Back beside them.
+   - Across the top what the sponsors bring a season as things stand; Back beside it. The money is on Money, where this is opened from.
    - A view each for the Shirt, the Ad Boards and the Ground's Name, with how many are still to sign. A free place lists its three offers, a row
-     each: who, the kind, the seasons and the money. One signed lists its deal alone.
+     each: who, the kind, the seasons and the money. One signed lists its deal alone, across the page, unless there is something more to say of it.
    - A tap on an offer shows its terms, and under them Ask for More (three sizes, the chance of a yes on each; once an offer) and Sign, two taps, as it
      holds for as long as it says. What they answered is said in the asks' place.
    - Out of the time to sign (clubSponsorsWhy) it shows the deals and says when the next can be signed.
-   Opened by Sponsors on the hub's card and the close season. Nothing on Minis or Kids, never for the national job. Back is whichever it came from.
+   Opened by Sponsors on Money (the owner, 27 Dec 2026: the Club page keeps fewer things) and on the close season. Nothing on Minis or Kids, never for the national job. Back is
+   whichever it came from.
    ========================================================= */
-let spAt = -Infinity, spArmAt = -Infinity, spView = 'shirt', spPick = null, spArmed = false, spSaid = '';
+let spAt = -Infinity, spArmAt = -Infinity, spView = 'shirt', spPick = null, spArmed = false, spSaid = '', spReturn = '';   // spReturn: where Back goes: 'money', else the hub
 const SP_VIEWS = { shirt:K_('Shirt##a sponsor’s place'), boards:K_('Ad Boards'), ground:K_('Ground’s Name') };
 const SP_KINDS = { steady:K_('Steady##a sponsor’s offer'), win:K_('Win Bonus'), finish:K_('Big Finish') };
 
-function clubSponsorsOpen() {
+function clubSponsorsOpen(from = '') {
+  spReturn = from === 'money' ? 'money' : '';
   if (!clubJob || !clubHasMoney(clubJob)) { clubHubOpen(); return false; }
   clubDealsReady(clubJob);                             // Kids switched off since: the money and the staff first
   spView = CLUB_SLOTS.find(s => !clubSponsorOf(clubJob, s)) || 'shirt'; spPick = null; spArmed = false; spSaid = ''; spAt = performance.now();
@@ -58240,16 +58242,16 @@ function clubSponsorsOpen() {
   renderClubSponsors(); careerShow('s-club-sponsors'); spFit();
   return true;
 }
+const spFree = job => (clubSponsorsWhy(job) ? 0 : CLUB_SLOTS.filter(s => !clubSponsorOf(job, s)).length);   // the places still to sign, while they can be
 /* How the sponsors stand, for the tile: how many places are still to sign while they can be, else what they bring a season. */
 function spStand(job) {
-  const free = clubSponsorsWhy(job) ? 0 : CLUB_SLOTS.filter(s => !clubSponsorOf(job, s)).length;
+  const free = spFree(job);
   return free ? esc(TN_(free, '{0} to Sign', '{0} to Sign##sponsors')) : clubCoinIn(q => T_('{0} a Season', q), clubSponsorSure(job));
 }
 function renderClubSponsors() {
   const job = clubJob, why = clubSponsorsWhy(job), D = clubSponsorOf(job, spView), offers = D || why ? [] : clubSponsorOffers(job, spView);
   const sum = (lbl, v, cls = '') => `<li class="${cls}"><span class="lbl" data-fit>${lbl}</span><b data-fit>${v}</b></li>`;
-  $('sp-eyebrow').textContent = sideName(clubSide(job));
-  $('sp-sums').innerHTML = sum(T_('Money'), clubCoin(job.funds), job.funds < 0 ? 'red' : '') + sum(T_('Sponsors a Season'), clubCoin(clubSponsorSure(job)));
+  $('sp-sums').innerHTML = sum(T_('Sponsors a Season'), clubCoin(clubSponsorSure(job)));
   if (!D && !offers.some(o => o.id === spPick)) { spPick = offers.length ? offers[0].id : null; spArmed = false; }
   const keep = listPlace('s-club-sponsors', 'sp-list', SP_KEYS);
   $('sp-bar').innerHTML = `<div class="seg mk-tabs" role="group" aria-label="${T_('Sponsors')}">${CLUB_SLOTS.map(k => `<button data-view="${k}" aria-pressed="${spView === k}"><span data-hfit>${T_(SP_VIEWS[k])}</span>${!why && !clubSponsorOf(job, k) ? `<b class="mk-n" role="img" aria-label="${T_('To Sign')}">!</b>` : ''}</button>`).join('')}</div>`;
@@ -58262,10 +58264,11 @@ function renderClubSponsors() {
 }
 function spSide(job, o, held) {
   const line = (l, v) => `<div class="wk-line"><span data-fit="wrap">${l}</span><b data-fit="wrap">${v}</b></div>`;
+  $('sp-side').hidden = held && !spSaid && o.k !== 'finish';   // its row has it all
   if (!o) { $('sp-side').innerHTML = `<div class="mk-help"><p class="ph-tap">${T_('Signed in Summer##a sponsor')}</p></div>`; return; }
   const terms = `<div class="wk-line wk-head"><b data-fit="wrap">${esc(o.n)}</b></div>${o.k === 'finish' ? line(T_('Top Three'), '+' + clubCoin(Math.round(o.b*CLUBSP.top))) : ''}`;   // the rest of its terms are on its row, and what each kind is behind the ? (src/page-help.js)
   const said = spSaid || (o.hag === 1 ? T_('They said yes: +{0}%.', Math.round(CLUBSP.ask[o.ask][0]*100)) : o.hag === 0 ? T_('They said no. The offer stands.') : '');
-  const asks = held || o.hag != null || spSaid ? (said ? `<p class="mk-off calm sp-said">${esc(said)}</p>` : held ? '' : '') : `<p class="lbl sp-more">${T_('Ask for More, Once')}</p><div class="sp-asks">${CLUBSP.ask.map(([up, yes], a) => `<button class="btn" data-ask="${a}"><span data-hfit>+${Math.round(up*100)}%</span><span class="hsub">${T_('{0}% chance', Math.round(yes*100))}</span></button>`).join('')}</div>`;
+  const asks = held || o.hag != null || spSaid ? (said ? `<p class="mk-off calm sp-said">${esc(said)}</p>` : '') : `<p class="lbl sp-more">${T_('Ask for More, Once')}</p><div class="sp-asks">${CLUBSP.ask.map(([up, yes], a) => `<button class="btn" data-ask="${a}"><span data-hfit>+${Math.round(up*100)}%</span><span class="hsub">${T_('{0}% chance', Math.round(yes*100))}</span></button>`).join('')}</div>`;
   $('sp-side').innerHTML = `${terms}${asks}${held ? '' : `<div class="mk-btns"><button class="btn primary${spArmed ? ' armed' : ''}" id="sp-go"><span class="mk-go" data-hfit>${spArmed ? T_('Tap Again to Sign') : T_('Sign##a sponsor')}</span></button></div>`}`;
   if (!$('sp-side').querySelectorAll) return;
   for (const b of $('sp-side').querySelectorAll('[data-ask]')) b.addEventListener('click', e => { if (!careerTapEarly(e, spAt)) spAsk(+b.dataset.ask); });
@@ -58303,7 +58306,7 @@ function spNav(el, dx, dy, cands) {
   const to = dx > 0 && el.classList.contains('sp-row') ? $('sp-go') : dx < 0 && (el.id === 'sp-go' || i === 0) ? $('sp-list').querySelector('.sp-row[aria-pressed="true"]') : null;
   return to && cands.includes(to) ? to : null;
 }
-clubTap('sp-back', () => spAt, () => clubHubOpen());
+clubTap('sp-back', () => spAt, () => (spReturn === 'money' ? clubMoneyShow() : clubHubOpen()));
 $('s-club-sponsors').addEventListener('keydown', e => { if (e.repeat && (e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('.mk-side')) e.preventDefault(); });
 CLUB_SCREENS.push('s-club-sponsors');
 if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => spFit());
@@ -58324,7 +58327,6 @@ const tnJob = () => hcJob();
 const tnSkill = k => T_((careerSkills().find(s => s[0] === k) || [])[1] || '');
 const tnUp = v => '+' + v.toLocaleString(langCode, { maximumFractionDigits:1 });   // +0.6, and +0,6 where a comma is the point
 const tnPips = v => Math.round(v*59/4*10)/10;            // a lift in pips as the 40 to 99 the pages show
-const tnWhen = f => (f.kind === 'club' || f.kind === 'champ' ? T_('Before Round {0}##the next game', f.round + 1) : f.kind === 'summer' ? T_('Before Test {0}##the next game', f.round + 1) : f.label);
 
 /* The button in the bar of Team and Squad: there while there is a game to train for, and Done once it is spent. */
 function tnButton(id, job, on = true) {
@@ -58354,10 +58356,9 @@ function tnGame(id, quiet) {
 const tnStars = n => `<span class="tn-stars" role="img" aria-label="${TN_(n, '{0} Star', '{0} Stars')}">${drillStarsHtml(n)}</span>`;
 function renderClubTrain() {
   const job = tnJob(), f = hcAhead(job), t = trnNow(job), me = hkMe(job); if (!f) return;
-  const eb = $('tn-eyebrow'); eb.setAttribute('data-hfit', '11'); eb.textContent = sideName(me) + ' · ' + tnWhen(f);
   $('tn-games').hidden = tnPick; $('tn-list').hidden = !tnPick;
   const at = t ? t.g : tnG;
-  $('tn-games').innerHTML = trnList().map(g => `<button class="btn tn-game" data-g="${g.id}" aria-pressed="${g.id === at}"${t ? ' disabled' : ''}><b data-hfit="14">${T_(g.name)}</b><span data-hfit="11">${g.k ? tnSkill(g.k) : T_('Fresher Legs')}</span></button>`).join('');
+  $('tn-games').innerHTML = trnList().map(g => `<button class="btn tn-game" data-g="${g.id}" aria-pressed="${g.id === at}"${t ? ' disabled' : ''}><b data-hfit="14">${T_(g.name)}</b>${g.k && tnSkill(g.k) !== T_(g.name) ? `<span data-hfit="11">${tnSkill(g.k)}</span>` : ''}</button>`).join('');
   if (tnPick) tnMenDraw(job, me); else $('tn-list').innerHTML = '';
   const S = $('tn-side'); S.classList.toggle('done', !!t); S.innerHTML = t ? tnDoneHtml(job, t, me) : tnSideHtml(job, me); squadFaces(S);
   tnTaps();
@@ -58367,12 +58368,12 @@ function tnMenDraw(job, me) {
   const g = trnGame(tnG), i = HC_KEYS.indexOf(g.k), row = trnRow(job), fit = trnMen(job), L = $('tn-list');
   const men = hcSquadMen(job).map(m => ({ m, room:trnRoom(job, m, i, row), can:fit.includes(m) })).sort((a, b) => (b.can && b.room > 0) - (a.can && a.room > 0) || a.m.pos - b.m.pos || hcOverall(b.m) - hcOverall(a.m) || a.m.id - b.m.id);
   L.setAttribute('aria-label', T_('Squad'));
-  L.innerHTML = men.map(({ m, room, can }) => { const off = !can ? hkKnock(m) : room > 0 ? '' : T_('At Their Limit##no more to gain in a skill'); return `<li><button class="hy-player tn-pl${off ? ' off' : ''}" data-id="${m.id}" aria-pressed="${m.id === tnId}"${off ? ' disabled' : ''}>${squadFace(m, me, m.pos)}<span class="tn-who"><b data-hfit="13">${esc(hcName(m))}</b><span data-hfit="11">${esc(hkShirtName(m.pos))}${off ? ` · <em>${off}</em>` : ` · ${T_('Age {0}', m.age)}`}</span></span><b class="tn-n">${hcShown(m.sk[i])}</b></button></li>`; }).join('');
+  L.innerHTML = men.map(({ m, room, can }) => { const off = !can ? hkKnock(m) : room > 0 ? '' : T_('At Their Limit##no more to gain in a skill'); return `<li><button class="hy-player tn-pl${off ? ' off' : ''}" data-id="${m.id}" aria-pressed="${m.id === tnId}"${off ? ' disabled' : ''}>${squadFace(m, me, m.pos)}<span class="tn-who"><b data-hfit="13">${esc(hcName(m))}</b><span data-hfit="11">${off ? `<em>${off}</em>` : esc(hkShirtName(m.pos))}</span></span><b class="tn-n">${hcShown(m.sk[i])}</b></button></li>`; }).join('');
   squadFaces(L);
 }
 const tnTeam = me => `<div class="tn-row">${jersey(me)}<div class="tn-who"><b data-hfit="14">${esc(sideName(me))}</b><span data-hfit="11">${T_('Next Game Only##how long the training lasts')}</span></div></div>`;
 const tnBoxes = vals => `<ul class="tn-boxes">${vals.map(([l, v]) => `<li><span data-hfit="11">${l}</span><b data-hfit="14">${v}</b></li>`).join('')}</ul>`;
-const tnWho = (job, m, me, k, change) => `<div class="tn-row">${squadFace(m, me, m.pos, 'big', SQUAD_FACE_BIG)}<div class="tn-who"><b data-hfit="14">${esc(hcName(m))}</b><span data-hfit="11">${esc(hkShirtName(m.pos))}</span><p class="tn-bits"><span>${T_('Age {0}', m.age)}</span><span data-hfit="11">${tnSkill(k)} ${hcShown(m.sk[HC_KEYS.indexOf(k)])}</span></p></div>${change ? `<button class="btn" id="tn-change" aria-expanded="${tnPick}">${tnPick ? T_('Close') : T_('Change##pick another player')}</button>` : ''}</div>`;
+const tnWho = (job, m, me, k, change) => `<div class="tn-row">${squadFace(m, me, m.pos, 'big', SQUAD_FACE_BIG)}<div class="tn-who"><b data-hfit="14">${esc(hcName(m))}</b><p class="tn-bits"><span data-hfit="11">${tnSkill(k)} ${hcShown(m.sk[HC_KEYS.indexOf(k)])}</span></p></div>${change ? `<button class="btn" id="tn-change" aria-expanded="${tnPick}">${tnPick ? T_('Close') : T_('Change##pick another player')}</button>` : ''}</div>`;
 function tnSideHtml(job, me) {
   const g = trnGame(tnG);
   if (!g.k) {
@@ -58449,7 +58450,8 @@ Object.assign(DEFAULT_FOCUS, { 's-club-train':() => $('tn-go') || $('tn-on') || 
 /* =========================================================
    A club's dilemma on its own screen, s-club-ask (the rules: src/club-ask.js; the owner, 24 Dec 2026), laid out as Career's card (.cr-dilemma,
    src/career-life.js): the question with Back beside it, then two or three big buttons, each its picture, its name and what it does. One about a player
-   has their photo beside the question, and their name, character and mood over it (the owner, 26 Dec 2026).
+   has their photo beside the question (the owner, 26 Dec 2026), which names them; under it their mood where it is low, and in Automatic how it has gone (the owner, 27 Dec 2026:
+   "take out the subheaders").
    The pictures are photos (assets/dilemmas/<card>.jpg, a strip of one 640x320 cell an answer, cut by tools/ask-photos.py), the shirts put in the club's
    colours (src/photo-strips.js). Kids and Minis keep the drawings (src/club-ask-art.js), as Career does.
    The club's hub opens on it while one waits (clubHubOpen, src/ui-club.js), and comes back when it is answered.
@@ -58505,7 +58507,8 @@ function renderClubAsk() {
   $('cq-face').innerHTML = m ? squadFace(m, me, m.pos) : ''; $('cq-face').hidden = !m; $('cq-opts').style.setProperty('--n', d.opts.length);
   const mood = m ? clubMoodOf(job, m) : '';
   const run = cbRun && cbRun.tests ? TN_(cbRun.tests, '{0} Game', '{0} Games') + ' ' + [cbRun.w, cbRun.d, cbRun.l].join('-') : '';   // in Automatic, how it has gone since it was pressed
-  $('cq-eyebrow').innerHTML = (m ? [esc(hcName(m)), T_(clubCharOf(job, m).name), `<b class="${clubMoodLow(job, m) ? 'low' : ''}">${T_(CLUB_MOODS[mood])}</b>`].join(' · ') : esc(sideName(me) + ' · ' + T_('Before Round {0}', q.r + 1))) + (run ? `<span class="cq-run">${esc(run)}</span>` : '');
+  $('cq-note').innerHTML = (m && clubMoodLow(job, m) ? `<b class="low">${T_(CLUB_MOODS[mood])}</b>` : '') + (run ? `<span class="cq-run">${esc(run)}</span>` : ''); $('cq-note').hidden = !$('cq-note').innerHTML;
+  $('cq-face').setAttribute('role', 'img'); $('cq-face').setAttribute('aria-label', m ? [hcName(m), T_(clubCharOf(job, m).name), T_(CLUB_MOODS[mood])].join(', ') : '');   // in full to a screen reader; their character is on Squad
   $('cq-q').innerHTML = careerWbr(cqSay(job, q, d.q));
   $('cq-opts').innerHTML = d.opts.map((o, i) => `<button class="btn cr-opt" data-o="${i}">${kids ? dilemmaArt({ id:'club.' + d.id, opts:d.opts }, i) : cqPhoto(d, i, me)}<span class="nm" data-fit>${careerWbr(cqSay(job, q, o.name))}</span><span class="cr-chips">${cqChips(job, q, o).map(([c, t]) => `<span class="cr-chip" style="--k:${CQ_COL[c]}">${t}</span>`).join('')}</span></button>`).join('');
   s.classList.toggle('cq-three', d.opts.length > 2); if (m) squadFaces($('cq-face')); if (!kids) photosDraw(s);
@@ -58675,7 +58678,7 @@ DEFAULT_FOCUS['s-coach-run'] = () => $('hx-go');
 if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => { if (hxShown()) hxFit(); });
 
 /* ---------- what a result shows ---------- */
-/* c: its card (hcLast's shape), the game in the book. Everything the page says of it, in plain parts: { res (w, d, l), word, eyebrow, title, where, sides:[{ side, pts, lo }],
+/* c: its card (hcLast's shape), the game in the book. Everything the page says of it, in plain parts: { res (w, d, l), word, whose (for a screen reader), title, where, sides:[{ side, pts, lo }],
    told (what you told the press, come back with it: src/coach-interview.js), fell (that it went wrong), matter, bad (those of matter that are bad news), news, past (your results
    before it, the latest first: { res, lbl, side, us, them }), T (the panel beside it: hxLeague, hxWindow), moved, next, say, more }. where, matter and next are each the ways to say it, the longest first (hxSay); matter: none where nothing does. */
 function hxView(X, c) {
@@ -58688,7 +58691,7 @@ function hxView(X, c) {
   const news = [...(c.news || []), c.pom].filter(Boolean).map(l => pressSay(l))[0] || '', [me, opp] = c.sides, told = c.said ? c.said.text : '';
   const next = hxNext(X, opens), side = (t, pts, lo) => ({ side:t, pts, lo }), upDown = moved > 0 ? T_('Up {0}', moved) : moved < 0 ? T_('Down {0}', -moved) : '';
   X.at[key] = T.place; if (club) X.mid = mid;
-  return { res:c.res > 0 ? 'w' : c.res < 0 ? 'l' : 'd', word, eyebrow:club ? clubLeague(hc) + ' · ' + T_('Season {0}', hc.year) : hcEyebrow(hc), title:c.label,
+  return { res:c.res > 0 ? 'w' : c.res < 0 ? 'l' : 'd', word, whose:club ? clubLeague(hc) + ' · ' + T_('Season {0}', hc.year) : hcWhose(hc), title:c.label,
     where:!day ? [at] : [[at, T_('Crowd {0} of {1}##who came, and what the ground holds', langNum(day.crowd), langNum(day.holds)), turned, tickets].filter(Boolean).join(' · '), ...(turned ? [crowd + ' · ' + turned, turned] : []), crowd + ' · ' + tickets, crowd, at],   // turned: who a full ground had no room for, as the result's own card says (clubDaySay)
     sides:[side(me, c.us, lost), side(opp, c.them, won)], told, fell:!!told && !c.said.good, matter, bad, news, world:club ? clubNewsTop(hc) : null, derby:clubDerbyWas(c), past:T.past, T, moved, next, more:!!told || !!matter.length || !!T.ko,
     say:[c.label, word, `${sideName(me)} ${c.us}, ${sideName(opp)} ${c.them}`, T.head || (T.place ? ordinal(T.place) + (upDown ? ', ' + upDown : '') : ''), told.replace(/\.$/, ''), matter[0]].filter(Boolean).join('. ') + '.' };
@@ -58753,7 +58756,7 @@ function hxNext(X, opens) {
 /* ---------- drawn ---------- */
 function hxDraw() {
   const X = hxRun, v = X.v;
-  $('hx-eyebrow').textContent = v.eyebrow; $('hx-title').textContent = v.title; clubDerbyMark('hx-derby', v.derby);
+  hcTitle('hx-title', v.title, v.whose); clubDerbyMark('hx-derby', v.derby);
   $('hx-main').innerHTML = hxMiddle(v, X.slots && X.slots.key === v.T.key ? X.slots.at : null);
   X.slots = { key:v.T.key, at:new Map(v.T.rows.map((r, k) => [r.id, k])) };
   hxLine();
@@ -59601,9 +59604,9 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     worksOpen:clubWorksOpen, worksTab:wkTab, worksPick:wkPickTap, worksUp:wkUp, worksDown:wkDown, worksBuild:wkBuild, groundArt:clubGroundArt, cabinetArt:clubCabinetArt, worksArt:wkArt, worksState:() => ({ tab:wkView, pick:wkPick, armed:wkArmed }),   // its screen (src/ui-club-works.js)
     moneyOpen:clubMoneyOpen, moneyShow:clubMoneyShow, crowd:clubCrowd, extend:clubExtend, extendWhy:clubExtendWhy, extendAsk:clubExtendAsk, extendYears:clubExtendYears,
     dealsOpen:clubDealsOpen, dealsPick:cdPickTap, dealsTab:cdTab, dealsRenew:cdRenew, dealsExtend:cdExtend, dealsRelease:cdRelease, dealsUndo:cdUndoGo, dealsAsk:cdAskGo, dealsKeep:cdKeep, dealsState:() => ({ view:cdView, pick:cdPick, ask:cdAsk, undo:!!cdUndo, said:cdSaid, no:cdNo }),   // contracts (src/ui-club-deals.js)
-    newsOpen:clubNewsOpen, newsLine:clubNewsLine, derbyWas:clubDerbyWas, bigOpen:clubBigOpen, bigShut:clubBigShut, bigBack:clubBigBack, bigUp:clubBigUp, bigRun:() => bgRun,   // the news, the derby's mark and the big game's card (src/ui-club-news.js)
+    newsOpen:clubNewsOpen, derbyWas:clubDerbyWas, bigOpen:clubBigOpen, bigShut:clubBigShut, bigBack:clubBigBack, bigUp:clubBigUp, bigRun:() => bgRun,   // the news, the derby's mark and the big game's card (src/ui-club-news.js)
     run:() => cbRun, skipAdd:clubSkipAdd, ledgerNet:clubLedgerNet, closeHtml:clubCloseHtml, infoRender:renderClubInfo,
-    manageOpen, renderManage, newOpen:clubNewOpen, newGo:clubNewGo, draft:() => cnDraft, union:cnUnion, league:cnLeague, hubOpen:clubHubOpen, tableOpen:clubLeaguesOpen, leagueTap:lgTap, leagueTab:lgTab, leagueOf:lgOf, leagueSays:lgSays, leagueRating:lgRating, leagues:() => ({ pick:lgPick, view:lgView }),   // Leagues (src/ui-club-leagues.js)
+    manageOpen, renderManage, newOpen:clubNewOpen, newGo:clubNewGo, draft:() => cnDraft, union:cnUnion, league:cnLeague, hubOpen:clubHubOpen, tableOpen:clubLeaguesOpen, leagueTap:lgTap, leagueTab:lgTab, leagueOf:lgOf, leagueRating:lgRating, leagues:() => ({ pick:lgPick, view:lgView }),   // Leagues (src/ui-club-leagues.js)
     infoOpen:clubInfoOpen, onGo:clubOnGo, seasonGo:clubSeasonGo, skipGo:clubSkipGo,
     UW:CLUB_UW, CALL:CLUB_CALL, linked:clubLinked, seasonOf:hcSeasonOf, testStart:clubTestStart, testWeek:clubTestWeek, testWeekOf:clubTestWeekOf, dipAt:clubDipAt, calledUp:clubCalledUp, keyOf:clubKeyOf, hcKeyOf, nationDue:clubNationDue, next:clubNext,
     weekAuto:clubWeekAuto, turnOk:clubTurnOk, seasonReady:clubSeasonReady, sweep:clubWeekSweep, uwPoints:clubUwPoints, uwOn:clubUwOn, uwMost:clubUwMost, uwShown:clubUwShown, uwClean:clubUwClean, callNations:clubCallNations, callCheck:clubCallCheck, callTake:clubCallTake, callNotYet:clubCallNotYet,

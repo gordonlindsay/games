@@ -30,6 +30,12 @@ belong to the game and are not clutter to tidy away:
 - English first while the game is being made (the owner, 25 Dec 2026): settle a width on the longest English words. The other four languages are
   written and checked in one pass before a release (`tools/langs.mjs`).
 - Say a thing in one place. No line under a title that only repeats it.
+- Manage says less (the owner, 27 Dec 2026: "Take out the subheaders and
+  superfluous text. Make the UI cleaner"; look A, with look B's Club page, chosen
+  from pictures). No small line above a title. No line under a name that only
+  explains it. A box has one label and one figure, and a second line only when
+  something there needs the player. An empty panel is not drawn. What leaves a
+  page is one tap away.
 - A page says what is: numbers, names, news, what a choice does, and on a button
   that cannot be pressed why not or when, in a few words (`phOff`). It never says
   how it works: that is behind the page's ? (`PAGE_HELP`, `src/page-help.js`), and

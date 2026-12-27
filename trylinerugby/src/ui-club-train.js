@@ -14,7 +14,6 @@ const tnJob = () => hcJob();
 const tnSkill = k => T_((careerSkills().find(s => s[0] === k) || [])[1] || '');
 const tnUp = v => '+' + v.toLocaleString(langCode, { maximumFractionDigits:1 });   // +0.6, and +0,6 where a comma is the point
 const tnPips = v => Math.round(v*59/4*10)/10;            // a lift in pips as the 40 to 99 the pages show
-const tnWhen = f => (f.kind === 'club' || f.kind === 'champ' ? T_('Before Round {0}##the next game', f.round + 1) : f.kind === 'summer' ? T_('Before Test {0}##the next game', f.round + 1) : f.label);
 
 /* The button in the bar of Team and Squad: there while there is a game to train for, and Done once it is spent. */
 function tnButton(id, job, on = true) {
@@ -44,10 +43,9 @@ function tnGame(id, quiet) {
 const tnStars = n => `<span class="tn-stars" role="img" aria-label="${TN_(n, '{0} Star', '{0} Stars')}">${drillStarsHtml(n)}</span>`;
 function renderClubTrain() {
   const job = tnJob(), f = hcAhead(job), t = trnNow(job), me = hkMe(job); if (!f) return;
-  const eb = $('tn-eyebrow'); eb.setAttribute('data-hfit', '11'); eb.textContent = sideName(me) + ' · ' + tnWhen(f);
   $('tn-games').hidden = tnPick; $('tn-list').hidden = !tnPick;
   const at = t ? t.g : tnG;
-  $('tn-games').innerHTML = trnList().map(g => `<button class="btn tn-game" data-g="${g.id}" aria-pressed="${g.id === at}"${t ? ' disabled' : ''}><b data-hfit="14">${T_(g.name)}</b><span data-hfit="11">${g.k ? tnSkill(g.k) : T_('Fresher Legs')}</span></button>`).join('');
+  $('tn-games').innerHTML = trnList().map(g => `<button class="btn tn-game" data-g="${g.id}" aria-pressed="${g.id === at}"${t ? ' disabled' : ''}><b data-hfit="14">${T_(g.name)}</b>${g.k && tnSkill(g.k) !== T_(g.name) ? `<span data-hfit="11">${tnSkill(g.k)}</span>` : ''}</button>`).join('');
   if (tnPick) tnMenDraw(job, me); else $('tn-list').innerHTML = '';
   const S = $('tn-side'); S.classList.toggle('done', !!t); S.innerHTML = t ? tnDoneHtml(job, t, me) : tnSideHtml(job, me); squadFaces(S);
   tnTaps();
@@ -57,12 +55,12 @@ function tnMenDraw(job, me) {
   const g = trnGame(tnG), i = HC_KEYS.indexOf(g.k), row = trnRow(job), fit = trnMen(job), L = $('tn-list');
   const men = hcSquadMen(job).map(m => ({ m, room:trnRoom(job, m, i, row), can:fit.includes(m) })).sort((a, b) => (b.can && b.room > 0) - (a.can && a.room > 0) || a.m.pos - b.m.pos || hcOverall(b.m) - hcOverall(a.m) || a.m.id - b.m.id);
   L.setAttribute('aria-label', T_('Squad'));
-  L.innerHTML = men.map(({ m, room, can }) => { const off = !can ? hkKnock(m) : room > 0 ? '' : T_('At Their Limit##no more to gain in a skill'); return `<li><button class="hy-player tn-pl${off ? ' off' : ''}" data-id="${m.id}" aria-pressed="${m.id === tnId}"${off ? ' disabled' : ''}>${squadFace(m, me, m.pos)}<span class="tn-who"><b data-hfit="13">${esc(hcName(m))}</b><span data-hfit="11">${esc(hkShirtName(m.pos))}${off ? ` · <em>${off}</em>` : ` · ${T_('Age {0}', m.age)}`}</span></span><b class="tn-n">${hcShown(m.sk[i])}</b></button></li>`; }).join('');
+  L.innerHTML = men.map(({ m, room, can }) => { const off = !can ? hkKnock(m) : room > 0 ? '' : T_('At Their Limit##no more to gain in a skill'); return `<li><button class="hy-player tn-pl${off ? ' off' : ''}" data-id="${m.id}" aria-pressed="${m.id === tnId}"${off ? ' disabled' : ''}>${squadFace(m, me, m.pos)}<span class="tn-who"><b data-hfit="13">${esc(hcName(m))}</b><span data-hfit="11">${off ? `<em>${off}</em>` : esc(hkShirtName(m.pos))}</span></span><b class="tn-n">${hcShown(m.sk[i])}</b></button></li>`; }).join('');
   squadFaces(L);
 }
 const tnTeam = me => `<div class="tn-row">${jersey(me)}<div class="tn-who"><b data-hfit="14">${esc(sideName(me))}</b><span data-hfit="11">${T_('Next Game Only##how long the training lasts')}</span></div></div>`;
 const tnBoxes = vals => `<ul class="tn-boxes">${vals.map(([l, v]) => `<li><span data-hfit="11">${l}</span><b data-hfit="14">${v}</b></li>`).join('')}</ul>`;
-const tnWho = (job, m, me, k, change) => `<div class="tn-row">${squadFace(m, me, m.pos, 'big', SQUAD_FACE_BIG)}<div class="tn-who"><b data-hfit="14">${esc(hcName(m))}</b><span data-hfit="11">${esc(hkShirtName(m.pos))}</span><p class="tn-bits"><span>${T_('Age {0}', m.age)}</span><span data-hfit="11">${tnSkill(k)} ${hcShown(m.sk[HC_KEYS.indexOf(k)])}</span></p></div>${change ? `<button class="btn" id="tn-change" aria-expanded="${tnPick}">${tnPick ? T_('Close') : T_('Change##pick another player')}</button>` : ''}</div>`;
+const tnWho = (job, m, me, k, change) => `<div class="tn-row">${squadFace(m, me, m.pos, 'big', SQUAD_FACE_BIG)}<div class="tn-who"><b data-hfit="14">${esc(hcName(m))}</b><p class="tn-bits"><span data-hfit="11">${tnSkill(k)} ${hcShown(m.sk[HC_KEYS.indexOf(k)])}</span></p></div>${change ? `<button class="btn" id="tn-change" aria-expanded="${tnPick}">${tnPick ? T_('Close') : T_('Change##pick another player')}</button>` : ''}</div>`;
 function tnSideHtml(job, me) {
   const g = trnGame(tnG);
   if (!g.k) {

@@ -243,7 +243,7 @@ const maxGap = (a, b) => Math.max(...KEYS.map(k => Math.abs(a[k] - b[k])));
 {
   const hold = T.careerLife.hold, late = () => new Promise(r => setTimeout(r, hold + 30)), side = () => $('tk-side').fire('click', { detail:1 });
   ok(toHalf('WAL', 9), 'a Test to half time again');
-  ok(up() && /^Half Time · Wales \d+ – \d+ /.test($('tk-eyebrow').textContent) && Object.values(U.HALF_SCENES).flat().includes($('tk-q').innerHTML.replace(/<wbr>/g, '')), `the pop-up: "${$('tk-eyebrow').textContent}", "${$('tk-q').innerHTML}"`);
+  ok(up() && /^Half Time · Wales \d+ – \d+ /.test($('tk-score').textContent) && Object.values(U.HALF_SCENES).flat().includes($('tk-q').innerHTML.replace(/<wbr>/g, '')), `the pop-up: "${$('tk-score').textContent}", "${$('tk-q').innerHTML}"`);
   side(); ok(up() && U.halfTalkOn(), `just up, a tap on Say Nothing does nothing for ${hold}ms (careerTapEarly)`);
   ok(U.talkTap('lift') && M().hc.talk.id === 'lift' && U.talkUp().step === 'said', 'Lift It given');
   { const out = M().hc.talk.out, at = out > 0 ? 0 : out < 0 ? 2 : 1, h = $('tk-body').innerHTML; ok(U.TALK_ROOM.lift[at].includes($('tk-q').innerHTML.replace(/<wbr>/g, '')) && h.includes(['Morale Up', 'Morale Holds', 'Morale Down'][at]) && h.includes('tk-go') && /<p>[^<]*\w/.test(h) && $('tk-side').hidden, `how it landed on the same card: "${$('tk-q').innerHTML}", then "${(h.match(/<p>([^<]*)/) || [])[1]}", the Morale chip and Continue`); }

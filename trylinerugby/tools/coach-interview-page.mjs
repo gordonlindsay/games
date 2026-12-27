@@ -185,7 +185,8 @@ const phone = async (size, n) => {
     else {
       const p = await P.tap(`[data-iv="${k}"]`); s = await P.until(s => s.step === 'said'); if (s.step !== 'said') { bad.push(`answer ${k + 1} pressed: ${s.step}`); break; }
       await P.again(p, GAPS[k]); s = await P.now(); if (s.step !== 'said') held.push(`answer ${k + 1} tapped twice, ${GAPS[k]}ms after the headline: ${s.step}`);
-      const r = await P.do(() => { const v = window.__tryline.interview.up().said, t = document.getElementById('iv').innerText.replace(/\s+/g, ' ').toLowerCase(); const all = [v.over, v.head, v.line, ...v.chips.map(c => c[1])], live = document.getElementById('iv-live').textContent; return [...all.filter(w => !w || !t.includes(w.toLowerCase())), ...all.filter(w => !live.includes(w)).map(w => w + ', to a screen reader,')]; });
+      // whose headline it is (over) has no small line of its own since 27 Dec 2026: a screen reader is still told
+      const r = await P.do(() => { const v = window.__tryline.interview.up().said, t = document.getElementById('iv').innerText.replace(/\s+/g, ' ').toLowerCase(); const all = [v.over, v.head, v.line, ...v.chips.map(c => c[1])], live = document.getElementById('iv-live').textContent; return [...all.slice(1).filter(w => !w || !t.includes(w.toLowerCase())), ...(t.includes(v.over.toLowerCase()) ? ['no small line over the headline, but ' + v.over] : []), ...all.filter(w => !live.includes(w)).map(w => w + ', to a screen reader,')]; });
       bad.push(...r.map(w => `${q.id}, answer ${k + 1}: “${w}” is not on it`), ...(await P.do(() => window.iv.look())).map(x => `${q.id}, answer ${k + 1}: ${x}`)); await P.shot(`${k + 1}-said`);
       const c = await P.tap('#iv-go'); await P.until(s => s.step === 'shut'); await P.again(c, GAPS[k]); s = await P.now(); if (s.step !== 'shut' || s.on !== 's-coach-result') held.push(`Continue tapped twice, ${GAPS[k]}ms after the result: ${s.on}, ${s.step}`);
     }

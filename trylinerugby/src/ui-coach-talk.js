@@ -59,7 +59,7 @@ const tkPic = (said, half, col) => (col !== 'up' && said.kind !== 'word' ? 'flat
 function tkDraw() {
   const W = tkUp, s = $('m-talk'), hc = hcJob();
   s.style.cssText = `--kit:${HEX.test(W.me.kit) ? W.me.kit : '#888888'};--trim:${HEX.test(W.me.trim) ? W.me.trim : '#f2efe6'}`;
-  $('tk-eyebrow').textContent = (W.half ? T_('Half Time') : T_('Full Time')) + ' · ' + sideName(W.me) + ' ' + W.score[0] + ' – ' + W.score[1] + ' ' + sideName(W.opp);
+  $('tk-score').textContent = (W.half ? T_('Half Time') : T_('Full Time')) + ' · ' + sideName(W.me) + ' ' + W.score[0] + ' – ' + W.score[1] + ' ' + sideName(W.opp);
   const body = $('tk-body'), side = $('tk-side'), pic = id => dilemmaArt({ id:'talk', opts:[] }, id, null, dilemmaPhotoSide(W.me));
   side.hidden = W.step === 'said';
   if (W.step === 'ask') {

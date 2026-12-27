@@ -138,7 +138,8 @@ const el = id => {
     classList: { add: (...a) => a.forEach(c => cls.add(c)), remove: (...a) => a.forEach(c => cls.delete(c)), toggle: (c, on) => { if (on == null) on = !cls.has(c); if (on) cls.add(c); else cls.delete(c); return on; }, contains: c => cls.has(c) },
     addEventListener: (type, fn) => { (L[type] ||= []).push(fn); }, click() { for (const fn of L.click || []) fn({ preventDefault: noop }); },
     fire(type, ev) { for (const fn of L[type] || []) fn(Object.assign({ preventDefault: noop }, ev)); },   // any listener the game added (the stick zone's pointer events, say), with the event a test shapes
-    getContext: () => ctx2d, children: [], dataset: {}, querySelectorAll: () => [], appendChild: noop, setPointerCapture: noop, insertAdjacentHTML: noop, setAttribute: noop,
+    getContext: () => ctx2d, children: [], dataset: {}, querySelectorAll: () => [], appendChild: noop, setPointerCapture: noop, insertAdjacentHTML: noop,
+    ariaLabel: '', setAttribute(k, v) { if (k === 'aria-label') this.ariaLabel = String(v); },   // kept, and read by the property a browser gives it too: what a page's title says in full (hcTitle, src/ui-coach.js)
     set innerHTML(v) { html = String(v); }, get innerHTML() { return html; },   // kept, so a test can read the markup the game wrote (the tutorial's keycaps)
     rect: null, getBoundingClientRect() { return this.rect || { left:0, top:0, right:0, bottom:0, width:0, height:0 }; },   // no layout here: a test sets el.rect to a measured box where the game reads one (the hints card under the plates)
     textContent: '', hidden: false, disabled: false,
