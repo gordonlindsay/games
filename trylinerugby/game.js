@@ -38493,8 +38493,8 @@ uniform vec4 uBones[${P3_BONES.length*3}];uniform mat4 uModel,uView;uniform floa
 void bend(out vec4 W,out mat3 M){vec4 x=vec4(0.),y=vec4(0.),z=vec4(0.);for(int i=0;i<4;i++){int b=int(aB[i]+.5)*3;x+=uBones[b]*aW[i];y+=uBones[b+1]*aW[i];z+=uBones[b+2]*aW[i];}
  vec4 p=vec4(aP/16000.,1.);
  if(aI.x>3.5&&aI.x<4.5)p.xyz-=aN*.02*smoothstep(.90,.95,aQ.y/8192.);   // a sock goes in inside its boot
- if(uCap>.5&&aI.x<.5)p.xyz-=aN*.02*smoothstep(1.73,1.76,p.z);          // and a head inside its cap
- if(aI.x>.5&&aI.x<1.5){int t=(p.x>0.?${P3_B.thighR}:${P3_B.thighL})*3;float f=dot(vec3(uBones[0].z,uBones[1].z,uBones[2].z),vec3(uBones[t].z,uBones[t+1].z,uBones[t+2].z));p.z+=.08*(1.-clamp(f,0.,1.))*smoothstep(1.06,.95,p.z)*smoothstep(-.02,.06,p.y);}   // the front of a shirt rides up as he folds, and does not come out between his legs
+ if(uCap>.5&&aI.x<.5)p.xyz-=aN*.02*smoothstep(1.73,1.76,p.z);          // and the head inside its cap
+ if(aI.x>.5&&aI.x<1.5){int t=(p.x>0.?${P3_B.thighR}:${P3_B.thighL})*3;float f=dot(vec3(uBones[0].z,uBones[1].z,uBones[2].z),vec3(uBones[t].z,uBones[t+1].z,uBones[t+2].z));p.z+=.08*(1.-clamp(f,0.,1.))*smoothstep(1.06,.95,p.z)*smoothstep(-.02,.06,p.y);}   // the front of a shirt rides up in a bend, and does not come out between the legs
  W=uModel*vec4(dot(x,p),dot(y,p),dot(z,p),1.);M=mat3(uModel)*transpose(mat3(x.xyz,y.xyz,z.xyz));}`;
   return {
     man:[R3_HEAD_GLSL + bend + `
