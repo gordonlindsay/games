@@ -220,9 +220,9 @@ function runGesture(t) {                                   // one human side, on
   G.n = M.stepN;
   const j = inp.world();
   G.V.push({ t:G.t, x:c.vx, y:c.vy, m:hyp(j.x, j.y) }); while (G.t - G.V[0].t > MOVES.run.look) G.V.shift();
-  let pair = null;
+  let pair = null;                                         // the keyboard's own: a controller's d-pad only runs
   for (const code of G.keys) if (!inp.keys.has(code)) { G.keys.delete(code); if (G.cur && G.cur.code === code) runEnd(G); }
-  for (const code of inp.keys) if (!G.keys.has(code)) { G.keys.add(code); const dir = runKeyDir(inp, code, d); if (dir) pair = runStart(G, dir, code) || pair; }
+  for (const code of inp.keys) if (!G.keys.has(code)) { G.keys.add(code); const dir = code.startsWith('Pad') ? null : runKeyDir(inp, code, d); if (dir) pair = runStart(G, dir, code) || pair; }
   if (ask && c.hold >= MOVES.run.since) {                  // asked for in his first moments on the ball, it waits for them to pass
     inp.mv = null;
     runFire(t, c, ask.tap ? runDummySide(c) : RUN_ONE[runWay(inp.seat, ask, d)], { V:[] });   // he runs on with the pace he has: the thumb that steers him never left it

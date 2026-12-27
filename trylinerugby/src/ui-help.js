@@ -161,7 +161,7 @@ function padGlyph(at, id) {                                // a controller's par
 }
 function chipHtml(s, ch) {
   const dev = hintDev(s), cls = ch.act === 'a' || ch.act === 'b' || ch.act === 'c' ? ch.act : ch.act === 'mv' ? 'a' : 'x';   // Move is yellow, as on the pitch
-  const badge = dev === 'kb' ? keycapsFor(s, ch.act) : dev === 'pad' ? padGlyph(ch.at) : '';
+  const badge = dev === 'kb' ? keycapsFor(s, ch.act) : dev === 'pad' ? padGlyph(ch.at || padPlace(ch.act)) : '';
   const wide = (badge.match(/<kbd/g) || []).length > 1 ? ' wide' : /pad sh/.test(badge) ? ' mid' : '';   // a two-keycap badge (A D, the arrow pair) or the shoulder glyph hangs over the chip's right end: the chip pads out so the badge never sits on its own label
   return `<span class="chip ${cls}${wide}">${esc(ch.label)}${badge ? '<span class="badges">' + badge + '</span>' : ''}</span>`;
 }

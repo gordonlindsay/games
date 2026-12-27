@@ -2886,6 +2886,7 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 .md-watching #hud,.md-watching #controls,.md-watching #b-pause,.md-watching #banner,.md-watching .hc,.md-watching #m-break,.md-watching #md-caption,.md-intro .hc{visibility:hidden}
 #md-skip{position:fixed;inset:0;z-index:16;cursor:pointer;display:flex;align-items:flex-end;justify-content:center;border:0;background:transparent;padding:0 0 max(3vh,var(--sab));font:700 clamp(13px,3.5vh,19px)/1.4 var(--body);letter-spacing:.03em;text-shadow:0 2px 4px #000}
 #md-caption{position:fixed;z-index:6;bottom:max(10px,calc(4vh + var(--sab)));left:50%;transform:translateX(-50%);max-width:42vw;text-align:center;padding:4px 10px;font:700 clamp(12px,3vh,17px)/1.25 var(--body);background:#081511e8;border-left:3px solid var(--flood);pointer-events:none}
+body:has(#controls:not([hidden])) #md-caption{left:calc(max(158px,env(safe-area-inset-left,0px) + 132px) + 6px);right:calc(max(20px,env(safe-area-inset-right,0px)) + 228px);width:fit-content;max-width:min(42vw,354px);margin-inline:auto;transform:none}   /* between the stick's ring and Move (27 Dec 2026), whose place the middle of the foot reached */
 /* Sound mutes the whole game. The commentary switch retains its own preference. */
 #m-pause:not(.cam-preview) .card{width:min(480px,100%)}
 /* Sound, Commentary and Hints in one row, small and without boxes, under what a match is paused for (the owner, 26 Dec 2026: "Tactics and skip should be

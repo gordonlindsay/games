@@ -136,7 +136,7 @@ function padButtons(gp, P) {                                // the buttons in th
    Triangle the small one, Circle the big one too when the ball is theirs, and Triangle as well as X kicks at goal. The whole table is in the
    README (Controls) and tools/controls.mjs holds it. A pad with no mapping of any kind (P.std) has only its first two buttons, the big and
    the small, which do what the screen's do. */
-function cutBall(c) {                                      // whose ball it is in a close-up
+function cutHas(c) {                                       // whose ball it is in a close-up
   if (c.duel) return c.kind === 'past' || c.kind === 'pass' ? c.own : 1 - c.own;
   return c.kind === 'goal' ? c.g.team : c.kind === 'scrum' ? c.feed : c.team;
 }
@@ -148,13 +148,15 @@ function padDoes(P, seat, i) {
   if (M.tut) return i === BMAP.big ? ['a'] : i === BMAP.top ? ['b'] : null;   // the tutorial's card: X steps it on. A drop goal's Triangle may be down under it
   if (c) {
     if (i === BMAP.big) return ['a'];
-    if (i === BMAP.top) return c.kind === 'goal' && c.g.type !== 'drop' && !c.g.watch ? ['a'] : ['b'];
-    return i === BMAP.small && (c.after || cutBall(c) !== t) ? ['a'] : null;
+    if (i === BMAP.top) return c.kind === 'goal' && (c.g.type !== 'drop' || c.g.watch) ? ['a'] : ['b'];
+    return i === BMAP.small && (c.after || cutHas(c) !== t) ? ['a'] : null;
   }
   if (practice && practice.space) return i === BMAP.big || i === BMAP.small ? ['a'] : i === BMAP.top ? ['b'] : null;   // a Skill Game with one button of its own: X, and Circle, which is Tackle
-  const ours = ourBall(t);
+  if (M.phase !== 'play') return null;                     // a kick-off, a ruck: the ball is nobody's to play yet
+  const ours = ourBall(t), b = M.ball;
+  if (ours && !(b.state === 'held' && b.carrier === ctrlOf(t))) return i === BMAP.big && proCalling(t) ? ['a', 'pass'] : null;   // his pass is in the air; in Pro Mode a team-mate has it, and X calls for it
   if (i === BMAP.big) return ours ? ['a', 'pass'] : proPinned(t) ? ['a', 'tackle'] : ['b', 'switch'];   // Pro Mode: he is always himself, so with nobody to change to it tackles too
-  if (i === BMAP.l1) return ours ? null : ['b', 'switch'];
+  if (i === BMAP.l1) return ours || proPinned(t) ? null : ['b', 'switch'];
   if (i === BMAP.small) return ours ? null : ['a', 'tackle'];
   return !ours ? null : i === BMAP.left ? ['a', 'long'] : ['b', 'kick'];
 }

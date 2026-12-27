@@ -20343,9 +20343,9 @@ function runGesture(t) {                                   // one human side, on
   G.n = M.stepN;
   const j = inp.world();
   G.V.push({ t:G.t, x:c.vx, y:c.vy, m:hyp(j.x, j.y) }); while (G.t - G.V[0].t > MOVES.run.look) G.V.shift();
-  let pair = null;
+  let pair = null;                                         // the keyboard's own: a controller's d-pad only runs
   for (const code of G.keys) if (!inp.keys.has(code)) { G.keys.delete(code); if (G.cur && G.cur.code === code) runEnd(G); }
-  for (const code of inp.keys) if (!G.keys.has(code)) { G.keys.add(code); const dir = runKeyDir(inp, code, d); if (dir) pair = runStart(G, dir, code) || pair; }
+  for (const code of inp.keys) if (!G.keys.has(code)) { G.keys.add(code); const dir = code.startsWith('Pad') ? null : runKeyDir(inp, code, d); if (dir) pair = runStart(G, dir, code) || pair; }
   if (ask && c.hold >= MOVES.run.since) {                  // asked for in his first moments on the ball, it waits for them to pass
     inp.mv = null;
     runFire(t, c, ask.tap ? runDummySide(c) : RUN_ONE[runWay(inp.seat, ask, d)], { V:[] });   // he runs on with the pace he has: the thumb that steers him never left it
@@ -42901,7 +42901,7 @@ function padButtons(gp, P) {                                // the buttons in th
    Triangle the small one, Circle the big one too when the ball is theirs, and Triangle as well as X kicks at goal. The whole table is in the
    README (Controls) and tools/controls.mjs holds it. A pad with no mapping of any kind (P.std) has only its first two buttons, the big and
    the small, which do what the screen's do. */
-function cutBall(c) {                                      // whose ball it is in a close-up
+function cutHas(c) {                                       // whose ball it is in a close-up
   if (c.duel) return c.kind === 'past' || c.kind === 'pass' ? c.own : 1 - c.own;
   return c.kind === 'goal' ? c.g.team : c.kind === 'scrum' ? c.feed : c.team;
 }
@@ -42913,13 +42913,15 @@ function padDoes(P, seat, i) {
   if (M.tut) return i === BMAP.big ? ['a'] : i === BMAP.top ? ['b'] : null;   // the tutorial's card: X steps it on. A drop goal's Triangle may be down under it
   if (c) {
     if (i === BMAP.big) return ['a'];
-    if (i === BMAP.top) return c.kind === 'goal' && c.g.type !== 'drop' && !c.g.watch ? ['a'] : ['b'];
-    return i === BMAP.small && (c.after || cutBall(c) !== t) ? ['a'] : null;
+    if (i === BMAP.top) return c.kind === 'goal' && (c.g.type !== 'drop' || c.g.watch) ? ['a'] : ['b'];
+    return i === BMAP.small && (c.after || cutHas(c) !== t) ? ['a'] : null;
   }
   if (practice && practice.space) return i === BMAP.big || i === BMAP.small ? ['a'] : i === BMAP.top ? ['b'] : null;   // a Skill Game with one button of its own: X, and Circle, which is Tackle
-  const ours = ourBall(t);
+  if (M.phase !== 'play') return null;                     // a kick-off, a ruck: the ball is nobody's to play yet
+  const ours = ourBall(t), b = M.ball;
+  if (ours && !(b.state === 'held' && b.carrier === ctrlOf(t))) return i === BMAP.big && proCalling(t) ? ['a', 'pass'] : null;   // his pass is in the air; in Pro Mode a team-mate has it, and X calls for it
   if (i === BMAP.big) return ours ? ['a', 'pass'] : proPinned(t) ? ['a', 'tackle'] : ['b', 'switch'];   // Pro Mode: he is always himself, so with nobody to change to it tackles too
-  if (i === BMAP.l1) return ours ? null : ['b', 'switch'];
+  if (i === BMAP.l1) return ours || proPinned(t) ? null : ['b', 'switch'];
   if (i === BMAP.small) return ours ? null : ['a', 'tackle'];
   return !ours ? null : i === BMAP.left ? ['a', 'long'] : ['b', 'kick'];
 }
@@ -43720,7 +43722,7 @@ function padGlyph(at, id) {                                // a controller's par
 }
 function chipHtml(s, ch) {
   const dev = hintDev(s), cls = ch.act === 'a' || ch.act === 'b' || ch.act === 'c' ? ch.act : ch.act === 'mv' ? 'a' : 'x';   // Move is yellow, as on the pitch
-  const badge = dev === 'kb' ? keycapsFor(s, ch.act) : dev === 'pad' ? padGlyph(ch.at) : '';
+  const badge = dev === 'kb' ? keycapsFor(s, ch.act) : dev === 'pad' ? padGlyph(ch.at || padPlace(ch.act)) : '';
   const wide = (badge.match(/<kbd/g) || []).length > 1 ? ' wide' : /pad sh/.test(badge) ? ' mid' : '';   // a two-keycap badge (A D, the arrow pair) or the shoulder glyph hangs over the chip's right end: the chip pads out so the badge never sits on its own label
   return `<span class="chip ${cls}${wide}">${esc(ch.label)}${badge ? '<span class="badges">' + badge + '</span>' : ''}</span>`;
 }
@@ -59701,7 +59703,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     MOVES, setBoost, gestureStep, sideStep, dummyPass, pressure },
   skip:{ SKIP, on:skipOn, offer:skipOffer, start:skipStart, frame:skipFrame, running:() => !!skipRun },   // src/skip-time.js: Skip to Full Time
   seasonRun:{ HX, state:() => hxRun, shown:hxShown, frame:hcRunFrame, step:hxStep, all:hxAll, done:() => hxDone, hold:hcRunHold, need:() => (hxRun ? hxNeed(hxRun) : 0), auto:v => { if (v != null) hxSet(!!v); return hxAuto; }, view:hxView, middle:hxMiddle, draw:hxDraw, fit:hxFit, tapSelf, TAP_SELF },   // src/ui-coach-run.js: Skip Ahead's Game by Game, a result at a time. HX.hand = true: the tool has the clock; all(): to its end at once
-  running:{ on:runMoves, now:runNow, hand:runHand, fire:runFire },   // src/running-moves.js
+  running:{ on:runMoves, now:runNow, hand:runHand, fire:runFire, ask:runAsk, way:runWay, names:runNames, side:runDummySide, cooling:runCooling, FLICK },   // src/running-moves.js
   kick:{ KICK, CAM, toFrame, toWorld, frameVec, makeGoal, goalOf, windNow, makeWind, kickWind, launchOf, posAt, velAt, crossOf, judgeCross, scores, curlOf, clearPower, aimFor, aimAt, bandOf, strikeGoal, cpuKickInputs, gradeOf, verdictOf, layoutOf, kickCam, kickPose, ballAt, kickView, verdictLow, pr, cutTitle, goalLabels,
     dropZone, metresMade, projectHold, holdSteps, holdLead, kickLabel, rushersOf, rushAt, blockedBy, startDropCut, applyDrop, stopSpot, stageDrop, cpuDrop, cpuDropStrike, cpuDropOffer, kickBall, kickScene, arrowShow },
   sidesOf:{ teamSide, sidesMeet, MIXED_THROUGH, careerNewOpen, careerNewGo, careerLookSet, careerLookOpen, careerLook, CAREER_LOOK, CAREER_BUILDS, CAREER_STYLE_NAMES, CAREER_HAIR_NAMES, CAREER_STYLE_ORDER, CAREER_HAIR_ORDER, lookTab:() => lookTab, navTabStep, renderCareerEnd, draft:() => careerDraft, teamList:() => teamList, quickPick:() => quickPick, artPreview, deleteTeam:() => $('bd-del').click(), saveBuilder:() => $('bd-save').click() },
