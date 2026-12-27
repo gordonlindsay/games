@@ -39,19 +39,35 @@ const passMax = (t, r) => (passLenOn() ? Math.min(r, passReach(t, 'max')) : r); 
 const passTapReach = (t, r) => (passLenOn() ? Math.min(r, passReach(t, 'tap') + PASS_LEN.over + 1) : r);   // how far a tap's man may be (a called man included): a tap's reach when the hold sets the length
 const passAuto = () => (passLenOn() ? PASS_LEN.full : LONG.auto);
 const passFill = p => (!p || p.mode !== 'hold' ? 0 : passLenOn() ? clamp((p.t - LONG.arm)/(PASS_LEN.full - LONG.arm), 0, 1) : Math.min(1, p.t/LONG.auto));   // how full the hold is: the length past the tap's window, or the old fill
-function passLine(c, pref) {                               // the legal men on the pass's side within the age's max, nearest first
+function passLine(c, pref, lean) {                         // the legal men on the pass's side within the age's max, nearest first. lean: the side a longer pass was pressed for, with the stick level
   const maxR = passReach(c.team, 'max'), all = [];
   for (const q of M.players) if (passOk(c, q, maxR)) all.push({ q, dy:q.y - c.y, dd:dist(c, q) });
   if (!all.length) return all;
   all.sort((a, b) => a.dd - b.dd);
-  let want = pref < -0.3 ? -1 : pref > 0.3 ? 1 : 0;
+  let want = pref < -0.3 ? -1 : pref > 0.3 ? 1 : lean || 0;
   if (!want) { const h = shoulderMan(c, passReach(c.team, 'tap') + PASS_LEN.over), o = (h && all.find(e => e.q === h)) || all[0]; want = o.dy >= 0 ? 1 : -1; }
   const side = all.filter(o => o.dy*want >= 0);
   return side.length ? side : all;                         // past a small tilt the requested side wins outright; the other side only when nobody legal is on it
 }
-function passPlan(c, pref, charge) {                       // the man a pass at this charge goes to (0 is a tap), the man it skips, and the length
-  const line = passLine(c, pref), tapR = passReach(c.team, 'tap');
+/* A controller's Square (27 Dec 2026, the owner: "Square for the longer pass"): the second man out at once, and from him outward as a hold of
+   Pass goes from the nearest. With only one man that side, he gets it. The stick picks the side; left level, the usual one if it has a second
+   man, else the other, settled at the press so the ring never swaps sides by itself. */
+function passLongSide(c, pref) {
+  if (pref < -0.3) return -1;
+  if (pref > 0.3) return 1;
+  const usual = passLine(c, 0), s = usual.length && usual[0].dy < 0 ? -1 : 1;
+  if (usual.length > 1) return s;
+  const other = passLine(c, 0, -s);
+  return other.length > 1 && other[0].dy*s < 0 ? -s : s;
+}
+function passPlan(c, pref, charge, far) {                  // the man a pass at this charge goes to (0 is a tap), the man it skips, and the length. far: a longer pass (S.pass), which starts from the second man out
+  const line = passLine(c, pref, far ? far.side : 0), tapR = passReach(c.team, 'tap');
   if (!line.length) return { to:null, skip:null, len:0 };
+  if (far && line.length > 1) {
+    const from = line[1].dd, len = from + (passReach(c.team, 'max') - from)*charge; let best = line[1];
+    for (const o of line.slice(2)) if (o.dd <= len + PASS_LEN.over && Math.abs(o.dd - len) < Math.abs(best.dd - len)) best = o;
+    return { to:best.q, skip:line[0].q, len };
+  }
   const d1 = line[0].dd, from = Math.min(d1, tapR), len = from + (passReach(c.team, 'max') - from)*charge;
   let best = null, bs = 1e9;
   for (const o of line) { if (o.dd > len + PASS_LEN.over) break; const s = Math.abs(o.dd - len); if (s < bs) { bs = s; best = o; } }
@@ -189,7 +205,7 @@ function shownPass(c) {                                   // the ring and the pa
   const inp = inputOf(c.team), pref = inp ? inp.world().y : 0, p = sideOf(c.team).pass;
   if (passLenOn()) return shownLen(c, pref, p);
   const aim = passAim(c, pref), charge = passFill(p);
-  const out = p && p.mode === 'tap' ? { to:passOk(c, p.to, 22) ? p.to : aim.near, skip:null, gold:false, charge:0 }
+  const out = p && p.far ? { to:aim.far || aim.near, skip:aim.far ? aim.near : null, gold:!!aim.far, charge } : p && p.mode === 'tap' ? { to:passOk(c, p.to, 22) ? p.to : aim.near, skip:null, gold:false, charge:0 }
     : p && p.mode === 'hold' && p.t >= LONG.arm && aim.far ? { to:aim.far, skip:aim.near, gold:true, charge }
     : { to:dayQuickTarget(c,pref,p) || aim.near, skip:null, gold:false, charge };   // a short hold still tracks the ring
   out.marked = !!(out.to && pressure(out.to) < SUPPORT.mark);   // white when he is free, tinted when a defender is on him
@@ -198,8 +214,8 @@ function shownPass(c) {                                   // the ring and the pa
   return out;
 }
 function shownLen(c, pref, p) {                           // shownPass when the hold sets the length (PASS_LEN): a tap keeps the man it was pressed for while he is still a tap's reach away
-  const tap = p && p.mode === 'tap', charge = passFill(p), reach = passReach(c.team, 'tap') + PASS_LEN.over;
-  const plan = tap ? null : passPlan(c, pref, charge), called = !tap && charge === 0 ? dayQuickTarget(c, pref, p) : null;
+  const far = p && p.far ? p : null, tap = p && p.mode === 'tap' && !far, charge = passFill(p), reach = passReach(c.team, 'tap') + PASS_LEN.over;
+  const plan = tap ? null : passPlan(c, pref, charge, far), called = !tap && !far && charge === 0 ? dayQuickTarget(c, pref, p) : null;
   const out = tap ? { to:passOk(c, p.to, passTapReach(c.team, 22)) ? p.to : passPlan(c, pref, 0).to, skip:null, gold:false, charge:0 }
     : called ? { to:called, skip:null, gold:false, charge } : { to:plan.to, skip:plan.skip, gold:!!plan.skip, charge, len:plan.len };
   out.marked = !!(out.to && pressure(out.to) < SUPPORT.mark);

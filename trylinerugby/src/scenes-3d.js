@@ -427,7 +427,7 @@ function s3RuckFrame(S, t) {
   const cam = { eye, at:[ox, 0.62 + 0.25*gone, oy], fov:0.74 };
   return { men, ball, ...s3Axis(who, ball, 1, t, null), held:1, cam, way:[d, side], keep:-1, time:t, cheer:won ? 0.15 + 0.85*r3Smooth((t - 1.0)/0.3) : 0.3*r3Smooth((t - 0.6)/0.3), who:{ T, J } };
 }
-function s3End() { if (!S3.ruck) return; S3.ruck = null; document.body?.classList?.remove('md-watching'); for (const inp of inputs) { inp.aPressed = inp.bPressed = inp.cPressed = false; inp.flick = 0; inp.pk = inp.gest = null; } }   // a tap that skipped it is not a pass
+function s3End() { if (!S3.ruck) return; S3.ruck = null; document.body?.classList?.remove('md-watching'); for (const inp of inputs) { inp.aPressed = inp.bPressed = inp.cPressed = false; inp.flick = 0; inp.mv = inp.gest = null; } }   // a tap that skipped it is not a pass
 /* A frame of it, from the game's own loop: true while the world holds. A press skips it; a pause, or a phone that can't draw it, ends it */
 /* The buttons are out of sight while it shows, so a tap or a click anywhere is the press that skips it. No control hears that one: it is not a pass, a kick or a sprint held down.
    A thumb put down on the stick's side still takes the stick (as zone's own pointerdown does, src/input-touch.js): it is steering when the scene ends, not dead until it lifts. */

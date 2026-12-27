@@ -56,8 +56,8 @@ function drillRun(p, dt, box, sprint, slide) {              // the human's own r
 }
 function drillTag(text, x, y) { M.tags.push({ text, x, y, t:0 }); while (M.tags.length > 2) M.tags.shift(); }   // a word on the pitch in a drill: the drills' own words, kept apart from the match's fixed list
 function drillTap() { const inp = inputOf(0), a = inp.aPressed; inp.aPressed = inp.bPressed = inp.cPressed = false; return a; }   // a training space reads its own presses
-const drillKey = act => (lastDev === 'pad' ? T_({ a:K_('Bottom Button'), b:K_('Right Button'), c:K_('Shoulder##controller button'), m:K_('Stick##joystick') }[act]) : seatKey(0, act));   // what this player presses: the pad's own button once a pad is what they last used, else the keyboard's key
-function drillName(word, act) { return T_(word) + (lastDev === 'touch' ? '' : ' (' + drillKey(act) + ')'); }   // a button's name, with its key on a keyboard or a controller: the one namer for cards, live cues and Watch How
+const drillKey = (act, word) => (lastDev === 'pad' ? padName(act, word) : seatKey(0, act));   // what this player presses: the pad's own button once a pad is what they last used (word: the action's, which can move it), else the keyboard's key
+function drillName(word, act) { return T_(word) + (lastDev === 'touch' ? '' : ' (' + drillKey(act, word) + ')'); }   // a button's name, with its key on a keyboard or a controller: the one namer for cards, live cues and Watch How
 const drillIsKeys = () => lastDev === 'kb';
 const drillMove = (keys, stick) => (drillIsKeys() ? keys : stick);   // a line about moving, in the words of the device in hand: the keys' or the stick's
 const drillSide = drillMove;                               // a left or right choice, the same way

@@ -42,10 +42,10 @@ function noKick(m, message) {
   const gp = { index:0, mapping:'standard', connected:true, axes:[0,0], buttons:Array.from({length:16}, () => ({pressed:false,value:0})) };
   const set = (n,v) => { gp.buttons[n] = {pressed:!!v,value:v}; };
   padStub([gp]); fire('gamepadconnected', {gamepad:gp});
-  set(1,1); T.pollPads(); T.update(STEP);
+  set(3,1); T.pollPads(); T.update(STEP);
   ok(m.side[0].charging, 'controller Kick starts a charge');
-  D.pause(); set(1,0); T.pollPads(); noKick(m, 'controller release during pause does not kick on resume');
-  set(1,1); T.pollPads(); T.update(STEP); set(1,0); T.pollPads(); T.update(STEP);
+  D.pause(); set(3,0); T.pollPads(); noKick(m, 'controller release during pause does not kick on resume');
+  set(3,1); T.pollPads(); T.update(STEP); set(3,0); T.pollPads(); T.update(STEP);
   ok(m.stats.kicks === 1, 'fresh controller Kick works after resuming');
   D.padGone(0); padStub([]);
 }

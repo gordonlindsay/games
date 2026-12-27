@@ -106,20 +106,23 @@ for (const [id, action] of [['btnB','Switch'],['btnC','Sprint']]) {
     const set = (name, down) => { if (kind === 'dial' && name in DIAL) g.axes[9] = down ? DIAL[name] : REST; else g.buttons[kind === 'standard' ? NAMES.indexOf(name) : name in RAW ? RAW[name] : 14 + ['Up','Down','Left','Right'].indexOf(name)] = down ? on() : off(); };
     return { g, set, poll:() => T.pollPads(), tap(name) { set(name, true); T.pollPads(); const r = [I.src.a & 4 ? 'big' : '', I.src.b & 4 ? 'small' : '', I.src.c & 4 ? 'sprint' : '', ...I.keys].filter(Boolean).join(); const paused = T.M.paused; set(name, false); T.pollPads(); if (paused) { D.resume ? D.resume() : (T.M.paused = false); } return paused ? 'pause' : r; } };
   };
-  const WANT = { X:'big', Circle:'small', Square:'', Triangle:'', L1:'sprint', R1:'sprint', L2:'sprint', R2:'sprint', Share:'', L3:'', R3:'', Up:'PadUp', Down:'PadDown', Left:'PadLeft', Right:'PadRight', Options:'pause' };
+  const has = t => { const m = T.M, c = m.players.find(p => p.team === t); m.phase = 'play'; m.set = m.cut = null; Object.assign(m.ball, { state:'held', carrier:c, f:null }); if (t === 0) T.sides.setCtrl(0, c); };   // whose ball: a button's job goes by it (1.41; tools/controls.mjs has the whole table)
+  const REST_OF = { R1:'sprint', L2:'sprint', R2:'sprint', Share:'', L3:'', R3:'', Up:'PadUp', Down:'PadDown', Left:'PadLeft', Right:'PadRight', Options:'pause' };
+  const WANT = [{ X:'big', Circle:'', Square:'big', Triangle:'small', L1:'', ...REST_OF }, { X:'small', Circle:'big', Square:'', Triangle:'', L1:'small', ...REST_OF }];   // with the ball: Pass, nothing, the longer pass, Kick, nothing. Without it: Switch, Tackle, nothing, nothing, Switch
   for (const kind of ['standard','dial','dpad']) {
     fresh(); const p = make(kind); padStub([p.g]); fire('gamepadconnected', { gamepad:p.g }); p.poll();
     ok(!I.keys.size && !I.src.a && !I.src.b && !I.src.c, `${kind}: a controller at rest presses nothing, a dial not touched yet included`);
     if (kind === 'dial') { p.g.axes[9] = REST; p.poll(); }
-    for (const [name, want] of Object.entries(WANT)) { const got = p.tap(name); ok(got === want, `${kind}: ${name} is ${want || 'nothing in play'}, not ${got || 'nothing'}`); }
+    for (const t of [0, 1]) for (const [name, want] of Object.entries(WANT[t])) { has(t); const got = p.tap(name); ok(got === want, `${kind}, ${t ? 'without' : 'with'} the ball: ${name} is ${want || 'nothing in play'}, not ${got || 'nothing'}`); }
+    { has(0); T.contact.MOVES.run.on = true; const c = T.sides.ctrlOf(0); c.hold = 1; const ax = p.g.axes, at = kind === 'dial' ? 5 : 3; I.mv = null; ax[at] = -1; p.poll(); ok(I.mv && I.mv.y === -1 && !I.mv.x, `${kind}: the right stick flicked up asks for a move`); I.mv = null; ax[at] = -0.9; p.poll(); ok(!I.mv, `${kind}: once`); ax[at] = 0; p.poll(); ax[2] = 1; p.poll(); ok(I.mv && I.mv.x === 1, `${kind}: and again from the middle`); ax[2] = 0; I.mv = null; p.set('R3', true); p.poll(); ok(I.mv && I.mv.tap, `${kind}: pressed in, a Dummy`); p.set('R3', false); p.poll(); I.mv = null; }
     if (kind === 'dial') { p.g.axes[9] = -5/7; p.poll(); ok(I.keys.has('PadUp') && I.keys.has('PadRight') && I.keys.size === 2, 'dial: between two is both'); p.g.axes[9] = REST; p.poll(); ok(!I.keys.size, 'and let go is neither'); }
     fire('gamepaddisconnected', { gamepad:p.g }); padStub([]);
   }
   // a copy of one under no name we know, and the hints
-  { fresh(); const p = make('dial'); p.g.id = 'Gamepad (Vendor: 1a34 Product: 0836)'; padStub([p.g]); fire('gamepadconnected', { gamepad:p.g }); ok(p.tap('X') === 'big' && p.tap('Circle') === 'small', 'a copy under another name is read the same way');
+  { fresh(); const p = make('dial'); p.g.id = 'Gamepad (Vendor: 1a34 Product: 0836)'; padStub([p.g]); fire('gamepadconnected', { gamepad:p.g }); has(0); ok(p.tap('X') === 'big' && p.tap('Triangle') === 'small', 'a copy under another name is read the same way');
     const was = D.hintsOn(0); p.tap('Share'); const mid = D.hintsOn(0); p.tap('Share'); ok(mid === !was && D.hintsOn(0) === was, 'Share turns the hints in play off, and on again');
     const h = $('ph-hint'); h.hidden = false; p.tap('Triangle'); ok(h.hidden, 'a page\'s first-time hint goes at any press'); fire('gamepaddisconnected', { gamepad:p.g }); padStub([]); }
   // another make with no mapping is not taken for one: its first two buttons and its stick, as before
-  { fresh(); const p = make('dpad'); p.g.id = 'Xbox Wireless Controller (Vendor: 045e Product: 0b13)'; padStub([p.g]); fire('gamepadconnected', { gamepad:p.g }); const first = p.tap('Square'), second = p.tap('X'); ok(first === 'big' && second === 'small', `another make: its own first two buttons (${first}, ${second})`); fire('gamepaddisconnected', { gamepad:p.g }); padStub([]); }
+  { fresh(); const p = make('dpad'); p.g.id = 'Xbox Wireless Controller (Vendor: 045e Product: 0b13)'; padStub([p.g]); fire('gamepadconnected', { gamepad:p.g }); has(0); const first = p.tap('Square'), second = p.tap('X'); ok(first === 'big' && second === 'small', `another make: its own first two buttons (${first}, ${second})`); fire('gamepaddisconnected', { gamepad:p.g }); padStub([]); }
 }
 console.log('Input lifecycle: '+passed+' assertions passed');

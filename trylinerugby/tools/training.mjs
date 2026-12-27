@@ -716,9 +716,9 @@ P.choose(); ok(!$('pr-contact').hidden, 'at other levels the picker shows the gr
   // a pad: one name for one button, on the card, the live cue and Watch How
   const pad = { index:0, mapping:'standard', connected:true, axes:[0, 0, 0, 0], buttons:Array.from({ length:17 }, () => ({ pressed:false, value:0 })) };
   H.padStub([pad]); H.fire('gamepadconnected', { gamepad:pad }); pad.buttons[0] = { pressed:true, value:1 }; T.pollPads(); pad.buttons[0] = { pressed:false, value:0 }; T.pollPads();
-  for (const [id, word, key] of [['tackle', 'Tackle', 'Bottom Button'], ['defend', 'Switch', 'Right Button'], ['defend', 'Sprint', 'Shoulder'], ['scrum', 'Push', 'Bottom Button']]) { P.start(id); const card = $('pr-feedback').textContent; ok(card.includes(word + ' (' + key + ')') && !/\((J|K|L)\)/.test(card), id + ', pad: the card says ' + word + ' (' + key + '): ' + card); P.leave(); }
-  P.start('tackle'); $('pr-retry').click(); { const Tk = P.state().tackle; Tk.stage = 'side'; Tk.t = 0; T.update(STEP); ok($('pr-cue').textContent.includes('Tackle (Bottom Button)') && !/\(J\)/.test($('pr-cue').textContent), 'pad: the live cue agrees: ' + $('pr-cue').textContent); } P.leave();
-  ok(X.drillName('Tackle', 'a') === 'Tackle (Bottom Button)', 'pad: and the one namer says the same for Watch How');
+  for (const [id, word, key] of [['tackle', 'Tackle', 'Right Button'], ['defend', 'Tackle', 'Right Button'], ['defend', 'Switch', 'Bottom Button'], ['defend', 'Sprint', 'Trigger'], ['pass', 'Pass', 'Bottom Button'], ['scrum', 'Push', 'Bottom Button']]) { P.start(id); const card = $('pr-feedback').textContent; ok(card.includes(word + ' (' + key + ')') && !/\((J|K|L)\)/.test(card), id + ', pad: the card says ' + word + ' (' + key + '): ' + card); P.leave(); }
+  P.start('tackle'); $('pr-retry').click(); { const Tk = P.state().tackle; Tk.stage = 'side'; Tk.t = 0; T.update(STEP); ok($('pr-cue').textContent.includes('Tackle (Right Button)') && !/\(J\)/.test($('pr-cue').textContent), 'pad: the live cue agrees: ' + $('pr-cue').textContent); } P.leave();
+  ok(X.drillName('Tackle', 'a') === 'Tackle (Right Button)', 'pad: and the one namer says the same for Watch How');
   H.fire('gamepaddisconnected', { gamepad:pad }); H.padStub([]); D.setDev('touch');
   D.setDev('kb'); ok(X.drillName('Tackle', 'a') === 'Tackle (J)', 'keyboard: its own key'); D.setDev('touch'); ok(X.drillName('Tackle', 'a') === 'Tackle', 'touch: no key');
 }
