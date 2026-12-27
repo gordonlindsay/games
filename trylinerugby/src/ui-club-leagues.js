@@ -66,7 +66,7 @@ function lgSide() {
   const job = clubJob, i = lgPick, mine = i === clubYour(job), k = job.chain[i].k, L = lgOf(i), res = mine && lgView === 'results';
   $('lg-views').hidden = !mine || !L.rounds;
   for (const b of $('lg-views').querySelectorAll ? $('lg-views').querySelectorAll('[data-view]') : []) b.setAttribute('aria-pressed', String(b.dataset.view === lgView));
-  const facts = [[T_('Average Rating'), lgRating(k)], [T_('Usual Crowd'), clubMoneyNum(clubUsualCrowd(i))], ...(clubHasMoney(job) ? [[T_('Money a Season'), clubCoin(clubUsual(job, i).income)]] : [])];
+  const facts = [[T_('Average Rating'), lgRating(k)], [T_('Usual Crowd'), langNum(clubPeople(job, clubUsualCrowd(job, i)))], ...(clubHasMoney(job) ? [[T_('Money a Season'), clubCoin(clubUsual(job, i).income)]] : [])];
   $('lg-side').innerHTML = `<div class="lg-top"><b data-hfit="13">${esc(clubDivName(k))}</b><span>${esc(lgRound(i))}</span></div><ol class="lg-list" id="lg-list" data-scroll tabindex="0" aria-label="${esc(clubDivName(k) + ', ' + (res ? T_('Results') : T_('Table##league')))}">${res ? lgResults() : lgRows(i)}</ol>
     <div class="lg-bring">${facts.map(([l, v]) => `<div><small data-hfit="11">${l}</small><b>${v}</b></div>`).join('')}</div>`;
 }

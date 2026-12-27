@@ -10,6 +10,7 @@
 //   5. nothing bought moves it, nor a reload; Minis and Kids neither move it nor read it, Juniors do
 //   6. saves: to the byte, from before it, and damaged
 //   7. three seasons hands off at 112 clubs: crowds and tickets by how a season went against what was asked
+//   8. real people (27 Dec 2026): each country's own crowds, rising with the league; a full ground says it is full; and the money the same in every country
 // node tools/club-crowds.mjs       (VERBOSE=1 lists every check)
 process.env.SEED ??= '7';
 const { T } = await import('./harness.mjs');
@@ -33,7 +34,7 @@ const homeNext = j => { for (let g = 0; j.stage === 'tests' && H.ahead(j).home !
 // 1. a place against the target
 {
   const j = fresh(5), n = size(j), mid = Math.ceil(n/2), by = Math.max(1, F.size/n), asks = [1, 2, mid, n - 3], bad = [];
-  ok(!('fol' in j) && C.fol(j) === 1 && Math.abs(C.want(j) - C.usualCrowd(C.level(j))) < 1e-9, 'a club starts at the usual crowd, and nothing about it is in the save');
+  ok(!('fol' in j) && C.fol(j) === 1 && Math.abs(C.want(j) - C.usualCrowd(j)) < 1e-9, 'a club starts at the usual crowd, and nothing about it is in the save');
   for (const q of asks) { const at = Math.max(q, mid), L = Array.from({ length:n }, (_, i) => C.folTo(j, i + 1, { place:q }));
     if (L[at - 1] !== 1) bad.push(`asked ${q}: ${L[at - 1]} for place ${at}`); if (L.some((v, i) => i && v > L[i - 1] + 1e-9)) bad.push(`asked ${q}: a better place brings fewer`); if (L.some(v => v < F.at[0] || v > F.at[1])) bad.push('past the limits');
     if (at > 1 && Math.abs(L[at - 2] - 1 - F.over*by) > 1e-9 || Math.abs(L[at] - 1 + F.under*by) > 1e-9) bad.push(`asked ${q}: a place is worth ${L[at - 2] - 1} and ${L[at] - 1}`); if (L[0] < 1.4) bad.push(`asked ${q}: the league won brings ${L[0]}`); }
@@ -61,7 +62,7 @@ const homeNext = j => { for (let g = 0; j.stage === 'tests' && H.ahead(j).home !
 // 3. a full ground, and a step of it
 {
   const j = all(fresh(31), true); on(j); C.folSet(j, F.at[1]); homeNext(j); const S = C.seats(j), more = C.seats(j, j.ground.cap + 1), V = C.works(j);
-  ok(S.crowd === C.holds(j) && S.turned > 0 && more.crowd === Math.min(W.holds[j.ground.cap + 1], S.crowd + S.turned) && more.take > S.take && V.turned === S.turned && V.crowd === S.crowd, `up a level with a following of ${C.fol(j)}: ${S.crowd} of ${C.holds(j)} and ${S.turned} turned away; a step on ${more.crowd}, and ${S.take} to ${more.take} a season in tickets`);
+  ok(S.crowd === C.holds(j) && S.turned > 0 && more.crowd === Math.min(C.people(j, W.holds[j.ground.cap + 1]), S.crowd + S.turned) && more.take > S.take && V.turned === S.turned && V.crowd === S.crowd, `up a level with a following of ${C.fol(j)}: ${S.crowd} of ${C.holds(j)} and ${S.turned} turned away; a step on ${more.crowd}, and ${S.take} to ${more.take} a season in tickets`);
   const tile = () => (document.getElementById('cb-card').innerHTML.match(/<button[^>]*id="cb-works"[\s\S]*?<\/button>/) || [''])[0], says = t => t.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(), at = () => { C.worksOpen(); const q = C.worksState(); return `${q.tab} ${q.pick}`; };
   ok(at() === 'ground cap', 'people turned away: Staff & Ground opens on the next step of the ground'); const page = html('wk-side'), list = html('wk-list'); ok(page.includes('Next Home Crowd') && page.includes('Tickets a Season') && new RegExp(`${S.turned} Turned Away`).test(list), 'Capacity says who is turned away, and the next home crowd and a season\'s tickets now and a step on');
   C.hubOpen(); { const t = tile(); ok(/cb-wanted/.test(t) && says(t).includes(`Ground Full · ${S.turned} Turned Away`) && /cb-bar[^>]*><i style="width:100%"/.test(t), `the club's page says so in gold, over a full bar (${says(t)})`); }
@@ -69,8 +70,8 @@ const homeNext = j => { for (let g = 0; j.stage === 'tests' && H.ahead(j).home !
   const r = H.sim(); H.setLast(r); H.resultShow(); ok(r.day.crowd === S.crowd && r.day.holds === C.holds(j) && r.day.turned === S.turned && html('hr-day').includes(`Home Crowd ${S.crowd} · ${S.turned} Turned Away`), 'the result says what the screen said');
   homeNext(j); const was = C.seats(j).crowd; j.ground = { ...j.ground, cap:j.ground.cap + 1 }; const now2 = C.seats(j).crowd; ok(now2 > was*1.15, `the step built: ${was} to ${now2}`);
   const k = homeNext(fresh(5)); delete k.fol; const a = C.seats(k), b = C.seats(k, k.ground.cap + 1); ok(a.turned === 0 && a.crowd === b.crowd && a.take === b.take, `nobody waiting: ${a.crowd} of ${W.holds[k.ground.cap]}, and ${b.crowd} of ${W.holds[k.ground.cap + 1]}, the same tickets`);
-  C.hubOpen(); { const t = tile(), wide = Math.round(100*a.crowd/W.holds[k.ground.cap]); ok(!/cb-wanted/.test(t) && says(t).includes(`Crowd ${a.crowd} of ${W.holds[k.ground.cap]}`) && t.includes(`width:${wide}%`) && at() === 'staff sc', `the club's page: how full the next home game will be, as a bar and in words (${says(t)}), and Staff & Ground opens on the staff`); }
-  const t = H.sim(); H.setLast(t); H.resultShow(); ok(html('hr-day').includes(`Home Crowd ${a.crowd} of ${W.holds[k.ground.cap]}`), 'and the result says of how many');
+  C.hubOpen(); { const t = tile(), wide = Math.round(100*a.crowd/C.holds(k)); ok(!/cb-wanted/.test(t) && says(t).includes(`Crowd ${a.crowd} of ${C.holds(k)}`) && t.includes(`width:${wide}%`) && at() === 'staff sc', `the club's page: how full the next home game will be, as a bar and in words (${says(t)}), and Staff & Ground opens on the staff`); }
+  const t = H.sim(); H.setLast(t); H.resultShow(); ok(html('hr-day').includes(`Home Crowd ${a.crowd} of ${C.holds(k)}`), 'and the result says of how many');
   C.moneyShow('hub'); const m = html('cm-body'); ok(m.includes('Next Home Crowd') && m.includes('Following'), 'Money has the crowds');
   { const q = all(fresh(31), true); q.board.strikes = 0; C.advance(); if (q.offered) C.callNotYet(); C.folSet(q, F.at[1]); C.paperGo(); C.hubOpen(); const t = (document.getElementById('hy-body').innerHTML.match(/<button[^>]*id="hy-works"[\s\S]*?<\/button>/) || [''])[0]; ok(q.stage === 'close' && C.seats(q).turned > 0 && /cm-going/.test(t) && /Ground Full/.test(says(t)), `and the close season's page (${says(t)})`); }
 }
@@ -78,7 +79,7 @@ const homeNext = j => { for (let g = 0; j.stage === 'tests' && H.ahead(j).home !
 // 3b. the ground a match is seen in (clubGroundSeen, src/club-works.js; the owner, 26 Dec 2026: "You're upgrading the stadium, you're not really seeing much change")
 {
   const bad = [], away = j => { for (let g = 0; j.stage === 'tests' && H.ahead(j).home === 0 && g < 9; g++) H.sim(); return j; }, look = ['club', 'club', 'county', 'county', 'international'];
-  for (let cap = 0; cap < 5; cap++) { const j = homeNext(fresh(9)); j.ground = { ...j.ground, cap }; const S = C.seats(j), G = C.groundSeen(j, H.ahead(j)); if (G.step !== cap || Math.abs(G.fill - S.crowd/W.holds[cap]) > 1e-9 || !G.own) bad.push(`at home with step ${cap}: ${JSON.stringify(G)}`);
+  for (let cap = 0; cap < 5; cap++) { const j = homeNext(fresh(9)); j.ground = { ...j.ground, cap }; const S = C.seats(j), G = C.groundSeen(j, H.ahead(j)); if (G.step !== cap || Math.abs(G.fill - S.seats/W.holds[cap]) > 1e-9 || !G.own) bad.push(`at home with step ${cap}: ${JSON.stringify(G)}`);
     const w = H.watchGo() && H.watchState(); if (!w || w.ground.step !== cap || w.ground.home !== 0 || Math.abs(w.ground.fill - G.fill) > 1e-9) bad.push(`watched with step ${cap}`); H.watchFinish(); }
   const built = [], thin = [], few = [];                  // the ground in the 3D close-ups and replays: how much of it there is, full, three parts empty, and all but empty
   for (let cap = 0; cap < 5; cap++) { const j = homeNext(fresh(9)); j.ground = { ...j.ground, cap }; const G = C.groundSeen(j, H.ahead(j)); if (!H.play()) { bad.push('would not play'); break; } const v = T.matchday.venue(), g = T.M.hc.ground; if (!g || g.step !== cap || v.id !== look[cap] || v.label !== 'Club ground' || Math.abs(v.fill - G.fill) > 1e-9 || v.home !== 0) bad.push(`played with step ${cap}: ${v.id}, ${v.label}, ${v.fill}`); v.fill = 1; built.push(T.replay3d.ground(v.id, false).count); v.fill = 0.25; thin.push(T.replay3d.ground(v.id, false).count); v.fill = 0.05; few.push(T.replay3d.ground(v.id, false).count); D.goHome(); }
@@ -123,6 +124,19 @@ const homeNext = j => { for (let g = 0; j.stage === 'tests' && H.ahead(j).home !
   const [a, b, c] = G.map(g => [avg(g.map(q => q[0])), avg(g.map(q => q[1])), g.length]);
   console.log(`Club crowds: ${n} seasons hands off: beat what was asked by 3 or more, ${(100*a[0]).toFixed(0)}% of the usual at the end and ${a[1].toFixed(1)} W of tickets (${a[2]}); within 2, ${(100*b[0]).toFixed(0)}% and ${b[1].toFixed(1)} W (${b[2]}); missed by 3 or more, ${(100*c[0]).toFixed(0)}% and ${c[1].toFixed(1)} W (${c[2]})`);
   ok(a[0] > 1.25 && b[0] > 0.97 && b[0] < 1.2 && c[0] < 0.97 && a[1] > b[1] + 0.8 && b[1] > c[1], 'the more a season beats what was asked, the more come and the more they bring; as asked is about the usual; short of it is fewer');
+}
+
+// 8. real people: the usual crowd of each league, and what its ground holds
+{
+  const bad = [], usual = {};
+  for (const u of UNIONS) { const j = fresh(5, u), n = j.chain.length; usual[u] = j.chain.map((c, i) => C.people(j, C.usualCrowd(j, i)));
+    if (usual[u].some((v, i) => i && v <= usual[u][i - 1])) bad.push(`${u}: a league up draws no more (${usual[u]})`);
+    for (let i = 0; i < n; i++) { const g = C.groundNew(j, i); if (W.holds[g.cap] < C.usualCrowd(j, i)*C.M.top || C.people(j, W.holds[g.cap]) <= usual[u][i]) bad.push(`${u} ${i}: no room for its usual crowd`); }
+    let was = -1; for (let s = 0; s <= 6000; s += 7) { const v = C.people(j, s); if (!Number.isInteger(v) || v < was) bad.push(`${u}: ${s} seats, ${v} people`); was = v; }
+    homeNext(j); const S = C.seats(j); if (S.crowd > C.holds(j) || S.crowd !== C.people(j, S.seats) || Math.abs(C.gate(j) - 1) > 0.35) bad.push(`${u}: ${canon(S)}`); }
+  for (const [u, i, v] of [['ENG', 6, 14800], ['ENG', 5, 2000], ['ENG', 4, 700], ['FRA', 3, 16100], ['FRA', 2, 6400], ['JPN', 3, 9200], ['RSA', 1, 10000]]) if (usual[u][i] !== v) bad.push(`${u} ${i}: ${usual[u][i]}, not ${v}`);
+  ok(!bad.length, `real crowds: the Premiership ${usual.ENG[6]}, the Top 14 ${usual.FRA[3]}, more in every league up, and room for them${bad.length ? ': ' + bad.slice(0, 5).join('; ') : ''}`);
+  const j = fresh(9, 'RSA'), o = JSON.parse(JSON.stringify(j)); delete o.ground.v; o.ground.cap = o.ground.had = 0; const top = j.chain[1].ids[0], me = j.id, at = o.chain[0].ids.indexOf(me); o.chain[0].ids[at] = top; o.chain[1].ids[0] = me; const q = C.cleanJob(o); ok(q && q.ground.cap === C.groundNew(q).cap && q.ground.had === q.ground.cap && canon(C.cleanJob(copy(q)).ground) === canon(q.ground), 'a save from before it, in a country of two leagues: the ground its league fills, once');
 }
 
 console.log(`Club crowds: ${passed} passed, ${failed} failed`);

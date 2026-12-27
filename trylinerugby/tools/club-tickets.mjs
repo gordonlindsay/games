@@ -34,7 +34,7 @@ const NAME = ['Low', 'Normal', 'High'], homeNext = j => { for (let g = 0; j.stag
   ok(V.opp && V.opp.name === H.ahead(j).teams[1].name, 'the next home game\'s other side named');
   ok(C.tixSet(0) && j.tix === 0 && Math.abs(C.tixMood(j) - W.lift) < 1e-9, 'Low: the whole lift'); ok(C.tixSet(2) && Math.abs(C.tixMood(j) + W.lift) < 1e-9, 'High: the whole dip'); ok(C.tixSet(1) && !('tix' in j) && C.tixMood(j) === 0, 'and back to Normal, as if never touched');
   ok(!C.tixSet(3) && !C.tixSet(-1) && !C.tixSet('x'), 'no other price');
-  const i = j.chain.findIndex(c => c.ids.includes(j.id)), at = (holds, f) => { const old = W.holds[j.ground.cap]; W.holds[j.ground.cap] = holds; const v = f(); W.holds[j.ground.cap] = old; return v; }, by = C.tickets(j).prices[1].crowd;
+  const i = j.chain.findIndex(c => c.ids.includes(j.id)), at = (holds, f) => { const old = W.holds[j.ground.cap]; W.holds[j.ground.cap] = holds; const v = f(); W.holds[j.ground.cap] = old; return v; }, by = Math.round(C.seats(j).seats);   // in seats, the money's measure
   void i; const full = at(by, () => C.tickets(j).prices), part = at(Math.round(by*1.06), () => [C.tixLift(j, 0), C.tickets(j).prices]);
   ok(full[0].crowd === full[1].crowd && full[0].mood === 0 && full[0].take < full[1].take, 'a full ground: Low fills no more seats, so no lift, only less money');
   ok(part[0] > 0.3*W.lift && part[0] < 0.5*W.lift && part[1][0].mood === 1, `room for a few more: part of the lift (${part[0].toFixed(2)} of ${W.lift})`);

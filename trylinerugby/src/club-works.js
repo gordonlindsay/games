@@ -83,16 +83,16 @@ const CLUBW = {
   knock:[1, 0.88, 0.75, 0.62, 0.5], fresh:[0, 0, 0, 0.25, 0.5],             // the physio: the chance of a knock (of HC.knock); of coming back from one Fresh
   crowd:[1, 1.025, 1.05, 1.075, 1.1], talk:[1, 0.88, 0.75, 0.62, 0.5],           // media: the crowd; what is left of a talk that went wrong
   ads:[1, 1.08, 1.16, 1.27, 1.4],                                 // commercial: the ad boards (a little under its cost with the boards a club starts with, over it once the ground has more)
-  usual:[150, 250, 375, 600, 1000, 1600, 2600],        // the usual crowd at each level of the chain
+  usual:[150, 250, 375, 600, 1000, 1600, 2600], two:[150, 375],   // the usual crowd at each level of the chain, in seats: the money's own measure, the same in every country (clubPeople turns seats into people); a chain of two leagues has further to climb
   fol:{ over:0.1, under:0.05, size:12, pace:0.1, from:5, at:[0.8, 1.6] },   // the following: more people for each place above what was asked, and fewer for each below, a place counting for more in a league of under this many clubs (size); how far of the way each game takes it, less in a season's first games (from); the least and the most, of the usual crowd
-  holds:[300, 500, 900, 1700, 3300],                   // what the ground holds, by step
+  holds:[300, 500, 900, 2000, 3300],                   // what the ground holds, by step, in seats
   pitch:[1, 1.03, 1.05, 1.08, 1.1], home:[1, 0.95, 0.9, 0.85, 0.8],   // the pitch: the crowd; the chance of a knock at home
   train:[1, 1.1, 1.2, 1.35, 1.5], high:[0, 0.12, 0.25, 0.4, 0.55],    // training: how fast your players grow; how far above the league's own level they can, in pips (clubDevRow)
   fade:[1, 0.9, 0.8, 0.7, 0.6], fitter:[1, 0.97, 0.95, 0.92, 0.9],    // and what those of HC.old and over lose a year; the chance of a knock anywhere
   gem:{ odds:[0, 0.15, 0.3, 0.6, 1], up:20, pot:40 },  // a real talent from the academy: the chance by the scout's level, and again by the training centre's; how much better than the usual, in skill points a skill; how much more potential
   med:[0, 0.1, 0.25, 0.4, 0.5], rest:[0, 0.1, 0.2, 0.3, 0.4],         // medical: the chance a knock does not cost the next game; that one who misses it comes back Fresh
   price:{ cap:[2000, 8000, 20000, 50000], pitch:[1500, 3000, 6000, 12000], train:[3000, 6000, 12000, 25000], med:[1500, 3000, 6000, 12000] },   // each next step, in Ovals
-  least:{ cap:[3, 3.5, 3.5, 4], pitch:[1, 1.5, 2, 3], train:[1.5, 2.5, 3.5, 5], med:[1, 1.5, 2, 3] },                                  // and never under this, in W
+  least:{ cap:[3, 3.5, 4.4, 4], pitch:[1, 1.5, 2, 3], train:[1.5, 2.5, 3.5, 5], med:[1, 1.5, 2, 3] },                                  // and never under this, in W
   rep:{ base:20, step:3.5, won:8, most:3, at:[0, 36, 52, 68, 84] },   // reputation, in points: to start with; for each step built; for each league won at the club, this many at most; what each of its five levels takes
   ask:[1, 0.85, 0.72, 0.6, 0.5], drop:[1.5, 1.4, 1.35, 1.3, 1.25], free:[1, 3, 5, 7, 9],   // by reputation: the wage a player asks, signing or staying; and to drop a level; how much better the best free agents are
   keep:0.05,                                           // a season's upkeep of what was paid to build
@@ -102,11 +102,34 @@ const CLUBW = {
 const CLUB_STAFF = ['sc', 'md', 'me', 'co'], CLUB_GROUND = ['cap', 'pitch', 'train', 'med'];
 const CLUB_TOP = 5;                                    // the last level of every part of the ground, and of the staff
 const clubStaffNew = () => Object.fromEntries(CLUB_STAFF.map(k => [k, 1]));
-const clubUsualCrowd = i => CLUBW.usual[clamp(i, 0, CLUBW.usual.length - 1)];
+/* The real people a country's seats stand for (the owner, 27 Dec 2026: "Review crowd attendee sizes for French and English Premiership clubs especially ...
+   Currently, the leagues are showing something like 2.6k"). Until then every country had England's crowds, counted from its lowest league up, so a Top 14 club drew 600.
+   Each is [seats, people], rising, read in a straight line between two of them; the seats are the usual crowds and the grounds above, and a club near the foot of a big league (a sixth under the usual), so that it does not fall to the crowds of the league below. Only what is
+   shown goes through it (clubPeople): the money, the mood and how full a ground looks still go by the seats, so no club is richer or poorer for it.
+   The usual crowds with a source, as searches gave them on 27 Dec 2026 (the season's average a match): England's Premiership 14,769 and Championship 2,053
+   (2025-26), National League 1 694 (2024-25); France's Top 14 16,114 (2024-25), Pro D2 6,396 (2025-26); Japan's Division 1 9,174 (2023-24). South Africa's
+   10,000 is ours: the Stormers drew 25,153 and the Bulls 14,245 (2024-25), and three smaller sides share the league. Every other one, and every ground, is
+   the game's own guess. */
+const CLUB_PEOPLE = {
+  eng:[[150, 100], [250, 160], [300, 200], [375, 250], [500, 350], [600, 400], [900, 650], [1000, 700], [1600, 2000], [2000, 5000], [2150, 9500], [2600, 14800], [3300, 20000]],
+  fra:[[150, 400], [250, 1200], [300, 2000], [310, 4200], [375, 6400], [500, 9000], [600, 16100], [900, 20000], [2000, 27000], [3300, 35000]],
+  jpn:[[150, 300], [250, 700], [300, 1000], [375, 2000], [490, 5500], [500, 6000], [600, 9200], [900, 15000], [2000, 25000], [3300, 35000]],
+  rsa:[[150, 500], [300, 2000], [310, 6500], [375, 10000], [500, 14000], [900, 20000], [2000, 30000], [3300, 45000]],
+  uni:[[150, 800], [300, 2000], [375, 3000], [500, 5000], [900, 8000], [2000, 12000], [3300, 20000]],
+  arg:[[150, 500], [300, 1500], [375, 2500], [500, 4000], [900, 7000], [2000, 12000], [3300, 20000]],
+  esp:[[150, 200], [300, 600], [375, 1000], [500, 2000], [900, 4000], [2000, 8000], [3300, 15000]],
+  ita:[[150, 250], [300, 800], [375, 1500], [500, 3000], [900, 5000], [2000, 10000], [3300, 15000]],
+};
+function clubPeople(job, seats) {
+  const P = CLUB_PEOPLE[job.p] || CLUB_PEOPLE.eng; let a = [0, 0], b = P[0];
+  for (let i = 1; i < P.length && seats > b[0]; i++) { a = b; b = P[i]; }   // past the last of them, on at its slope
+  return Math.round(a[1] + (b[1] - a[1])*(seats - a[0])/(b[0] - a[0]));
+}
+const clubUsualCrowd = (job, i = clubLevel(job)) => { const U = job.chain.length === 2 ? CLUBW.two : CLUBW.usual; return U[clamp(i, 0, U.length - 1)]; };
 /* The ground a club at this level has: the first step with room for its crowd in the top three. */
 function clubGroundNew(job, i = clubLevel(job)) {
-  const need = clubUsualCrowd(i)*CLUBM.top, at = CLUBW.holds.findIndex(h => h >= need), cap = at < 0 ? CLUBW.holds.length - 1 : at;
-  return { cap, had:cap, pitch:1, train:1, med:1, paid:0 };
+  const need = clubUsualCrowd(job, i)*CLUBM.top, at = CLUBW.holds.findIndex(h => h >= need), cap = at < 0 ? CLUBW.holds.length - 1 : at;
+  return { ...(job.chain.length === 2 ? { v:2 } : null), cap, had:cap, pitch:1, train:1, med:1, paid:0 };   // v: a chain of two leagues, its grounds counted since 27 Dec 2026 (clubWorksClean)
 }
 function clubWorksNew(job) { job.five = 1; job.staff = clubStaffNew(); job.ground = clubGroundNew(job); delete job.works; delete job.keptW; delete job.tix; delete job.fol; clubWorksOver(job); }
 const clubWorksOver = job => { delete job.hired; delete job.sites; delete job.scn; delete job.ready; };   // nothing of a season's own left
@@ -156,14 +179,14 @@ const clubTalkSoft = (job, v) => (v < 0 ? v*CLUBW.talk[clubLv(job, 'me') - 1] : 
 /* ---------- the money of it ---------- */
 const clubStaffPay = (job, staff = job.staff) => (clubBooks(job) ? CLUB_STAFF.reduce((a, k) => a + CLUBW.pay[((staff || {})[k] || 1) - 1], 0) : CLUBM.staff)*clubUnit(job);   // a season's staff, in Ovals, not rounded (clubMoneyGame shares it out)
 const clubUpkeep = job => CLUBM.upkeep*clubUnit(job) + CLUBW.keep*((job.ground || {}).paid || 0);
-const clubHolds = job => CLUBW.holds[clamp((job.ground || {}).cap | 0, 0, CLUBW.holds.length - 1)];
+const clubRoom = job => CLUBW.holds[clamp((job.ground || {}).cap | 0, 0, CLUBW.holds.length - 1)], clubHolds = job => clubPeople(job, clubRoom(job));   // in seats; and in people, as it is shown
 const clubBoardsNow = job => clubBoardsN(clubLevel(job)) + Math.max(0, (job.ground ? job.ground.cap - job.ground.had : 0));   // the level's, and one for each step built
 /* The crowd for the table's part in it (clubCrowd): how many want to come (clubWant), and how many do, never more than the ground holds; and that as a
    share of the level's usual, for the tickets. */
-const clubWant = (job, by = 1) => clubUsualCrowd(clubLevel(job))*clubFol(job)*by*CLUBW.crowd[clubLv(job, 'me') - 1]*CLUBW.pitch[clubLv(job, 'pitch') - 1];
-const clubCrowdNow = (job, by = 1) => Math.min(clubHolds(job), clubWant(job, by));
-const clubGate = (job, by = 1) => clubCrowdNow(job, by)/clubUsualCrowd(clubLevel(job));
-const clubFull = job => clubWant(job, CLUBM.top) > clubHolds(job) + 0.5;   // too small for the crowds a good season brings
+const clubWant = (job, by = 1) => clubUsualCrowd(job)*clubFol(job)*by*CLUBW.crowd[clubLv(job, 'me') - 1]*CLUBW.pitch[clubLv(job, 'pitch') - 1];
+const clubCrowdNow = (job, by = 1) => Math.min(clubRoom(job), clubWant(job, by));
+const clubGate = (job, by = 1) => clubCrowdNow(job, by)/clubUsualCrowd(job);
+const clubFull = job => clubWant(job, CLUBM.top) > clubRoom(job) + 0.5;   // too small for the crowds a good season brings
 /* ---------- the following ---------- */
 const clubFol = job => (clubBooks(job) && job.fol ? job.fol : 1);
 /* Where a place in the table takes it: against the board's target, or against mid-table where the board asks for more than that (t: a target). No target
@@ -185,7 +208,7 @@ const clubPriced = job => (job.band || clubMoneyBase()) === 'full' && clubMoneyB
 const clubTix = job => (clubPriced(job) && [0, 2].includes(job.tix) ? job.tix : 1);
 /* The crowd at a price, for the table's part in it; a home game's tickets, as a share of the level's usual. */
 const clubTixCrowd = (job, by = 1, tix = clubTix(job)) => clubCrowdNow(job, by*CLUBW.tix[tix][0]);
-const clubTixTake = (job, by = 1, tix = clubTix(job)) => clubTixCrowd(job, by, tix)/clubUsualCrowd(clubLevel(job))*CLUBW.tix[tix][1];
+const clubTixTake = (job, by = 1, tix = clubTix(job)) => clubTixCrowd(job, by, tix)/clubUsualCrowd(job)*CLUBW.tix[tix][1];
 const clubHomes = job => clubYourGames(job).filter(g => g.p[0] === job.id);
 const clubNextHome = (job, homes = clubHomes(job)) => (job.stage === 'tests' ? homes.findIndex(g => g.r >= (job.round | 0) && !(job.mine && job.mine[g.r])) : -1);   // which of them is next, or -1: none left this season
 /* The table's part in the next home crowd, as the tickets are booked by (clubMoneyGame); none left this season, the next one's opening crowd. */
@@ -197,20 +220,20 @@ function clubTixMood(job) {
   if (clubTix(job) === 1 || !clubHasMoney(job)) return 0;
   const f = clubAhead(job); return f && f.home === 0 ? clubTixLift(job) : 0;
 }
-/* The next home crowd at the price and with the idea picked, in the ground as it is or a step of it on (cap): { crowd, turned (how many it has no room
+/* The next home crowd at the price and with the idea picked, in the ground as it is or a step of it on (cap): { crowd (people), seats (the money's measure of them), want (of all who want to come), turned (how many it has no room
    for), take (a season's tickets at crowds like it) }. */
 function clubSeats(job, cap = job.ground.cap) {
-  const j = cap === job.ground.cap ? job : { ...job, ground:{ ...job.ground, cap } }, at = clubByNow(job), by = at*clubIdeaCrowd(job)*clubDerbyCrowd(job), crowd = Math.round(clubTixCrowd(j, by));
-  return { crowd, turned:Math.max(0, Math.round(clubWant(j, by*CLUBW.tix[clubTix(job)][0])) - crowd), take:Math.round(clubUsual(job).gate*clubTixTake(j, at)) };
+  const j = cap === job.ground.cap ? job : { ...job, ground:{ ...job.ground, cap } }, at = clubByNow(job), by = at*clubIdeaCrowd(job)*clubDerbyCrowd(job), seats = clubTixCrowd(j, by), want = clubWant(j, by*CLUBW.tix[clubTix(job)][0]), crowd = clubPeople(j, seats);
+  return { crowd, seats, want, turned:Math.max(0, clubPeople(j, want) - crowd), take:Math.round(clubUsual(job).gate*clubTixTake(j, at)) };
 }
 /* The ground a match is played on, as it is seen round the pitch (the owner, 26 Dec 2026: "You're upgrading the stadium, you're not really seeing much change
    because of it"): { step (0 to 4, by what it holds), fill (0 to 1, how full), own }. At home the club's own, as built, with the crowd this game brings; away the
    ground the other club's league needs, and its usual crowd for where that club stands. With no money (Minis, Kids) the league's own at home too. */
 function clubGroundSeen(job, f) {
   const i = clubLevel(job), top = CLUBW.holds.length - 1;
-  if (f.home === 0 && clubHasMoney(job)) return { step:clamp(job.ground.cap | 0, 0, top), fill:clamp(clubSeats(job).crowd/clubHolds(job), 0, 1), own:true };
+  if (f.home === 0 && clubHasMoney(job)) return { step:clamp(job.ground.cap | 0, 0, top), fill:clamp(clubSeats(job).seats/clubRoom(job), 0, 1), own:true };
   const step = clubGroundNew(job).cap, id = f.teams[f.home === 0 ? f.user : f.opp].id, n = job.chain[i].ids.length, at = clubGames(job) ? clubTable(job, i, clubLastRound(job)).findIndex(x => x.id === id) + 1 : 0;
-  return { step, fill:clamp(clubUsualCrowd(i)*clubCrowd(at, n)/CLUBW.holds[step], 0, 1), own:false };
+  return { step, fill:clamp(clubUsualCrowd(job, i)*clubCrowd(at, n)/CLUBW.holds[step], 0, 1), own:false };
 }
 /* Is a bigger ground wanted: people turned away from the next home game, a step of it left to build, and none being built. */
 const clubWanted = job => clubMoneyBand(job) === 'full' && !(job.sites || []).some(s => s[0] === 'cap') && clubBuildPrice(job, 'cap') > 0 && clubSeats(job).turned > 0;
@@ -225,7 +248,7 @@ function clubTixSet(tix) {
    mood (1 up, 0 none, -1 down) }] }. */
 function clubTickets(job) {
   const by = clubByNow(job)*clubIdeaCrowd(job)*clubDerbyCrowd(job), homes = clubHomes(job), h = clubNextHome(job, homes), next = homes[h], usual = clubShare(CLUBM.gate*clubUnit(job), Math.max(0, h), Math.max(1, homes.length));
-  const comes = tix => Math.round(clubTixCrowd(job, by, tix));
+  const comes = tix => clubPeople(job, clubTixCrowd(job, by, tix));
   return { opp:next ? clubTeam(job, next.p[1]) : null, prices:[0, 1, 2].map(tix => ({ tix, on:clubTix(job) === tix, crowd:comes(tix), take:Math.round(usual*clubTixTake(job, by, tix)), mood:comes(tix) === comes(1) ? 0 : Math.sign(Math.round(100*clubTixLift(job, tix))) })) };
 }
 /* The next step's price, in Ovals to two figures; 0 with nothing left to build. */
@@ -350,7 +373,7 @@ function clubWorksTo(job, was, now) {
 function clubWorksClean(job, c) {
   const obj = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : null), int = (v, lo, hi, or) => (Number.isFinite(v) ? clamp(Math.round(v), lo, hi) : or), top = CLUBW.holds.length - 1;
   const staff = S => Object.fromEntries(CLUB_STAFF.map(k => [k, c.five === 1 ? int(obj(S) ? S[k] : null, 1, CLUB_TOP, 1) : 2*int(obj(S) ? S[k] : null, 1, 3, 1) - 1]));   // saved with three levels: 1, 3 and 5 are what they were
-  const ground = G => { const fit = clubGroundNew(job); if (!obj(G)) return fit; const had = int(G.had, 0, top, fit.had); return { cap:int(G.cap, had, top, had), had, pitch:int(G.pitch, 1, CLUB_TOP, 1), train:int(G.train, 1, CLUB_TOP, 1), med:int(G.med, 1, CLUB_TOP, 1), paid:int(G.paid, 0, CLUBM.most, 0) }; };
+  const ground = G => { const fit = clubGroundNew(job); if (!obj(G)) return fit; const old = job.chain.length === 2 && G.v !== 2 ? fit.had : 0, had = Math.max(old, int(G.had, 0, top, fit.had)); return { ...(job.chain.length === 2 ? { v:2 } : null), cap:int(G.cap, had, top, had), had, pitch:int(G.pitch, 1, CLUB_TOP, 1), train:int(G.train, 1, CLUB_TOP, 1), med:int(G.med, 1, CLUB_TOP, 1), paid:int(G.paid, 0, CLUBM.most, 0) }; };
   job.five = 1; job.staff = staff(c.staff); job.ground = ground(c.ground);
   if (c.tix === 0 || c.tix === 2) job.tix = c.tix;
   if (Number.isFinite(c.fol)) clubFolSet(job, c.fol);   // none in a save from before it: the usual crowd, as it was, and it grows from the next game
