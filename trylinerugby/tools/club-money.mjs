@@ -683,7 +683,7 @@ await (async () => {
       const T = window.__tryline, C = T.club, H = T.coach, out = [], $ = id => document.getElementById(id), at = { union:'ENG', county:'SUR' }; T.debug.goHome(); C.Q.n = C.Q.kids = 0;
       const j = C.start({ ...at, seed:9, id:C.offersAt(C.floorFor(at), 9)[0] }); C.mode = true; T.profile.get().age = 'adult';
       const scrolls = (id, say) => { const s = $(id); if (s.hidden) out.push(say + ' not shown'); if (s.scrollHeight > s.clientHeight + 1) out.push(`${say} scrolls ${s.scrollHeight - s.clientHeight}`); };
-      const tile = (id, say) => { const b = $(id), q = b.querySelector('b'), r = document.createRange(); r.selectNodeContents(q); const a = r.getBoundingClientRect(), t = b.getBoundingClientRect(), pad = getComputedStyle(b, '::after').display === 'none' ? 4 : 16; if (a.right > t.right - pad || a.bottom > t.bottom || !a.width) out.push(`${say} runs out of its tile: ${q.textContent}`); };
+      const tile = (id, say) => { const b = $(id), q = b.querySelector('b'), r = document.createRange(); r.selectNodeContents(q); const a = r.getBoundingClientRect(), t = b.getBoundingClientRect(), pad = ['none', 'normal'].includes(getComputedStyle(b, '::after').content) ? 6 : 16; if (a.right > t.right - pad || a.bottom > t.bottom || !a.width) out.push(`${say} runs out of its tile: ${q.textContent}`); };
       for (let g = 0; g < 3; g++) H.sim();
       j.ready = ['train']; C.hubOpen(); tile('cb-works', 'the hub, finished'); scrolls('s-club', 'the hub'); delete j.ready;
       j.funds = 1e5; C.build('med'); C.hubOpen(); if (!/Building/.test($('cb-works').textContent)) out.push('nothing being built'); tile('cb-works', 'the hub, building'); scrolls('s-club', 'the hub, building');
