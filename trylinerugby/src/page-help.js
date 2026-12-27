@@ -48,14 +48,15 @@ const PAGE_HELP = {
     [K_('Records'), K_('From the games you have coached here.')],
     [K_('Hall of Fame'), K_('The best three at each shirt, from players who leave with {0} games or more.'), null, () => [HALL.games]]] },
   // players in and out (src/ui-club-market.js, src/ui-club-deals.js) and the club's sponsors (src/ui-club-sponsors.js)
-  market:{ name:K_('Transfers'), hint:K_('Tap a player to see them beside your best in that shirt.'), on:() => !clubMarketWhy(clubJob), rows:[
-    [K_('Free Agents'), K_('No fee, only a wage.'), () => !clubFirstFree(clubJob)],
-    [K_('Free Agents'), K_('No fee, only a wage. Only your first can go over the wage limit.'), () => clubFirstFree(clubJob)],
-    [K_('Other Clubs'), K_('A fee now, and then a wage. A player wants more to drop a level.')],
-    [K_('Bids##for your players'), K_('Other clubs bid for players better than your league. Say no and they stay, but they may have something to say.')],
-    [K_('Wage Limit'), K_('No signing can go over it. Let someone go in Contracts to make room.'), () => phFull() && clubJob.funds >= 0 && !clubFirstFree(clubJob)],
+  market:{ name:K_('Transfers'), hint:K_('Pick a position, then tap a player to see them beside your best.'), rows:[
+    [K_('Search##for players'), K_('A better scout and reputation: more players, from further away.')],
+    [K_('Shortlist##of players'), K_('Up to {0}, at any time. After {1} of your games there, a young player’s potential is certain.'), null, () => [CLUBX.most, CLUBX.watch]],
+    [K_('Fees'), K_('A fee now, and then a wage. A player wants more to drop a level.'), () => !phFull()],
+    [K_('Fees'), K_('A fee now, and then a wage, more to drop a level. No signing can go over the wage limit.'), () => phFull() && clubJob.funds >= 0 && !clubFirstFree(clubJob)],
+    [K_('Fees'), K_('A fee now, and then a wage, more to drop a level. Only your first free agent can go over the wage limit.'), () => phFull() && clubJob.funds >= 0 && clubFirstFree(clubJob)],
     [K_('The Red##owing money'), K_('Free agents only, and only to keep {0} players.'), () => phFull() && clubJob.funds < 0, () => [CLUBM.min]],
-    [K_('The Window##when players can be signed'), K_('Open in the summer and halfway through a season. Halfway, a player is paid only for the games left.')]] },
+    [K_('Bids##for your players'), K_('Ask for more once: they pay it, or walk away. Say no and the player stays, but may have something to say.')],
+    [K_('The Window##when players can be signed'), K_('Open in the summer and halfway through a season. There are free agents only then.')]] },
   deals:{ name:K_('Contracts'), hint:K_('Tap a player to see their contract. Nothing changes until you press a button.'), rows:[
     [K_('Renew##a contract'), K_('In the last season of a contract you can add a year or two.')],
     [K_('Release##let a player go'), K_('It costs half the wages left. The squad needs at least {0} players.'), null, () => [CLUBM.min]],
@@ -71,6 +72,7 @@ const PAGE_HELP = {
   skip:{ name:K_('Skip Ahead'), hint:K_('Game by Game plays the season on. Each result waits for you.'), rows:[
     [K_('Next Game##the next league game'), K_('Pick For Me picks the team, and the result comes at once.')],
     [K_('Game by Game##skip ahead'), K_('Every result, one at a time, until a dilemma, the transfers or the season’s end.')],
+    [K_('Big Games##what Automatic stops for'), K_('It stops once before a game with your rival, or one that could settle your season.')],
     [K_('Your Own Team##one you picked yourself'), K_('It plays the first game. After that, Pick For Me picks.')],
     [K_('Sponsors'), K_('A sponsor’s place left free goes to its Steady offer.'), () => clubHasMoney(clubJob) && !clubSponsorsWhy(clubJob) && CLUB_SLOTS.some(s => !clubSponsorOf(clubJob, s))]] },
   nskip:{ name:K_('Skip Ahead'), hint:K_('Test by Test plays the window on. Each result waits for you.'), rows:[
@@ -94,7 +96,7 @@ const PAGE_HELP = {
     [K_('One Player'), K_('The gain is for good, up to their potential and what they can reach here.')],
     [K_('Whole Team'), K_('A lift for the next game only.')],
     [K_('Coach Takes It##the training, without you'), K_('One star or two. Play it yourself for three.')],
-    [K_('Skip Ahead'), K_('The coach trains the player you picked last, for one star.')]] },
+    [K_('Skip Ahead'), K_('The coach trains the player you picked last, for one star. At their limit, somebody else.')]] },
   // the team page's two other views (src/ui-coach-tactics.js, src/ui-coach-scout.js); its first has the Key
   tactics:{ name:K_('Tactics'), hint:K_('Move a slider and the pitch shows how the team will play.'), rows:[
     [K_('Shape##how a team lines up'), K_('Attack brings more line breaks for both sides. Defence brings fewer.')],

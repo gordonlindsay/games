@@ -360,10 +360,10 @@ function hcIvFx(hc, o, m) {
   if (!fx.crowd || hcIvRoom(hc)) return fx;
   const { crowd, ...rest } = fx; return { ...rest, rep:1, full:clubMoneyBand(hc) === 'full' ? 1 : 0 };
 }
-/* Room for a bigger crowd at the next home game, at the price and with the idea picked for it. */
+/* Room for a bigger crowd at the next home game, at the price and with the idea picked for it, a derby's own crowd counted. */
 function hcIvRoom(job) {
   if (clubMoneyBand(job) !== 'full' || clubNextHome(job) < 0) return false;
-  const by = clubByNow(job)*clubIdeaCrowd(job); return clubTixCrowd(job, by*HC_IV.crowd) >= clubTixCrowd(job, by)*HC_IV.room;
+  const by = clubByNow(job)*clubIdeaCrowd(job)*clubDerbyCrowd(job); return clubTixCrowd(job, by*HC_IV.crowd) >= clubTixCrowd(job, by)*HC_IV.room;
 }
 /* A player's mood after a word at a club, or their form with a nation. */
 const hcIvAfter = (hc, m, n) => (!m || !n ? 0 : hcIsClub(hc) ? clubAskFeel(hc, m, n) - (m.md | 0) : clamp((m.form | 0) + Math.sign(n), -1, 1) - (m.form | 0));

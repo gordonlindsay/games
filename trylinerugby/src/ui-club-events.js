@@ -29,7 +29,7 @@ function evIdeas(job) {
     const x = CLUBE.ideas[id], rest = clubIdeaRest(job, id), no = !home || rest > 0, v = clubEventMoney(job, Math.abs(x.gain));
     const money = x.gain > 0 ? evLine('up', clubCoinIn(q => T_('Earns {0}##a dilemma', q), v)) : evLine('down', clubCoinIn(q => T_('Costs {0}##a dilemma', q), v));
     const grows = by => Math.round(clubTixCrowd(job, by*x.crowd)) > Math.round(clubTixCrowd(job, by));   // not where the ground is full already
-    const more = (x.crowd && grows(clubByNow(job)) ? evLine('up', T_('Bigger Crowd')) : '') + (x.mood ? evLine(x.mood > 0 ? 'up' : 'down', x.mood > 0 ? T_('Morale Up') : T_('Morale Down')) : '');
+    const more = (x.crowd && grows(clubByNow(job)*clubDerbyCrowd(job)) ? evLine('up', T_('Bigger Crowd')) : '') + (x.mood ? evLine(x.mood > 0 ? 'up' : 'down', x.mood > 0 ? T_('Morale Up') : T_('Morale Down')) : '');
     return `<button class="wk-price ev-card${no ? ' off' : ''}" data-idea="${id}" aria-pressed="${on === id}"${no ? ' aria-disabled="true"' : ''}><b class="wk-pn" data-hfit>${T_(EV_NAMES[id])}</b>${rest && home ? evLine('', TN_(rest, 'Again in {0} Home Game', 'Again in {0} Home Games')) : money + more}</button>`;
   }).join('');
 }

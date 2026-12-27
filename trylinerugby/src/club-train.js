@@ -13,10 +13,11 @@
      hcBlend, src/coach.js). Three stars are worth about what a full-time talk that lands is, and never more (tools/club-train.mjs measures them).
    - Rest Day: a little Stamina for the next game (TRN.rest), and anyone Tired or Spent is a step fresher for it.
    - Played, it is the Skill Game itself, and the session is spent as the game starts, not as it ends: leaving half way, or the app closed in the middle,
-     has had its session, with no stars (trnSpend writes the save then). Coach Takes It is one star or two, from the job's own seed for that game, so a
+     has had its session, with no stars (trnSpend writes the save then). Finished, its stars are given and saved as its result card comes up, before Continue. Coach Takes It is one star or two, from the job's own seed for that game, so a
      reload gives the same.
    - A game played with nobody there to train for it (Skip Ahead, and with both jobs a Test week's club game) has the coach take it for the player you
-     last picked, at one star (trnAuto): playing is better, and a skipper is not shut out. Nobody ever picked, nobody trained.
+     last picked, at one star (trnAuto): playing is better, and a skipper is not shut out. While they cannot (at their limit, hurt, gone), it is the same game for
+     whoever has the best use of it (trnFor), with nobody left who can gain from that the next of the five, and yours again once they can. Nobody ever picked, nobody trained.
    Nothing here is drawn from the game's own chance (rnd). Kept in the save: trn { at, g, w, id, s, up, last } on the job, cleaned by trnClean, and tp.
    ========================================================= */
 const TRN = {
@@ -65,11 +66,11 @@ function trnGain(job, m, i, stars) {
   return up;
 }
 const trnShown = up => Math.round(up*59/98/10)/10;       // hundredths of a skill point as the 40 to 99 a player reads, to a tenth
-/* The one to offer first for a game: the player last picked while they can still gain from it, else the best use of it: of those who can, the shirt that
-   leans on the skill most, one of the seven before the bench. */
+/* The one to offer first for a game: of those who can gain all that three stars bring (else of any who can gain), the player last picked, or the best use of it: the
+   shirt that leans on the skill most, one of the seven before the bench. */
 function trnFor(job, id) {
   const g = trnGame(id), i = g && HC_KEYS.indexOf(g.k); if (!g || !g.k) return null;
-  const row = trnRow(job), men = trnMen(job), can = men.filter(m => trnRoom(job, m, i, row) > 0), last = can.find(m => job.trn && job.trn.last && m.id === job.trn.last[0]);
+  const row = trnRow(job), men = trnMen(job), some = men.filter(m => trnRoom(job, m, i, row) > 0), full = some.filter(m => trnWorth(job, m, i, 3, row) >= TRN.one[3]), can = full.length ? full : some, last = can.find(m => job.trn && job.trn.last && m.id === job.trn.last[0]);
   if (last || !can.length) return last || men[0] || null;
   const xi = (hcSheet(job) || { xi:[] }).xi, worth = m => HC_W[g.k][m.pos - 1] + (xi.includes(m.id) ? 0.1 : 0);
   return can.sort((a, b) => worth(b) - worth(a) || m0(a) - m0(b))[0];
@@ -106,20 +107,25 @@ function trnTake(job, g, w, id) {
   if (practice || !trnSpend(job, g, w, id)) return null;
   const t = trnGive(job, g === 'rest' ? 0 : trnCoachStars(job)); hcSave(); return t;
 }
-/* The game itself: how practiceStart is asked for it. Spent as it starts (onStart), given as it ends; left before it starts, nothing has happened. then: the
+/* The game itself: how practiceStart is asked for it. Spent as it starts (onStart), given as it finishes (onFinish); left before it starts, nothing has happened. then: the
    page again. False when it cannot be. */
 function trnPlay(job, g, w, id, then) {
   if (practice || g === 'rest' || !trnCan(job, g, w, id)) return false;
-  let on = null;
+  let on = null; const give = r => { if (on && trnNow(job) === on) trnGive(job, r && !r.quit ? r.stars : 0); };   // once: trnGive's own rule
   practiceStart(g, { once:true, leaveLabel:K_('Back to Training'),
     onStart:() => { on = trnSpend(job, g, w, id); },
-    onDone:r => { if (on && trnNow(job) === on) { trnGive(job, r && !r.quit ? r.stars : 0); save(); } trnOpen = null; if (then) then(!!on); } });
+    onFinish:give,                                     // as the result card comes up: practiceFinish saves it
+    onDone:r => { give(r); if (on) save(); trnOpen = null; if (then) then(!!on); } });
   return !!practice;
 }
-/* Nobody there to take it (hcSim, src/coach.js): the coach, for the player last picked and at the game last picked for them. */
+/* Nobody there to take it (hcSim, src/coach.js): the coach, at the game last picked, for the player it was for, or while they cannot whoever has the best use of it; and with
+   nobody left who can gain from it, the next game somebody can. Who and what you picked stay as they were. */
 function trnAuto(job) {
   const last = job && job.trn && job.trn.last; if (practice || !last || trnWhy(job)) return null;
-  return trnCan(job, last[1], 'one', last[0]) && trnSpend(job, last[1], 'one', last[0]) ? trnGive(job, 1) : null;
+  const games = [last[1], ...TRN_GAMES.filter(g => g.k && g.id !== last[1]).map(g => g.id)].filter(trnOpenTo), who = g => (g === last[1] && trnCan(job, g, 'one', last[0]) ? last[0] : (trnFor(job, g) || {}).id);
+  const g = games.find(q => trnCan(job, q, 'one', who(q))); if (!g || !trnSpend(job, g, 'one', who(g))) return null;
+  job.trn.last = last;
+  return trnGive(job, 1);
 }
 
 /* ---------- the next game ---------- */
@@ -131,11 +137,11 @@ function trnUp(job, k) {
 function trnLift(job, b) { const t = job && job.trn; if (t && t.w !== 'one') for (const k of HC_KEYS) { const up = trnUp(job, k); if (up) b[k] = clamp(b[k] + up, 1, 5); } return b; }
 
 /* ---------- the save ---------- */
-/* job.trn as saved (raw), for a job already cleaned: a session for another game keeps only who was picked last. */
+/* job.trn as saved (raw), for a job already cleaned: a session for another game keeps only who was picked last, and one who has gone since is still said, for the game they were picked for (trnAuto). */
 function trnClean(raw, job) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return;
   const man = id => Number.isInteger(id) && job.pool.some(m => m.id === id), game = g => typeof g === 'string' && !!trnGame(g);
-  const L = Array.isArray(raw.last) && man(raw.last[0]) && game(raw.last[1]) && raw.last[1] !== 'rest' ? { last:[raw.last[0], raw.last[1]] } : null;
+  const L = Array.isArray(raw.last) && hcIntOf(raw.last[0], 1, job.nid) != null && game(raw.last[1]) && raw.last[1] !== 'rest' ? { last:[raw.last[0], raw.last[1]] } : null;
   const ok = typeof raw.at === 'string' && /^\d{1,4}:(club|champ|summer|world):\d{1,2}$/.test(raw.at) && game(raw.g) && (raw.g === 'rest' ? raw.w === 'rest' : raw.w === 'team' || (raw.w === 'one' && man(raw.id)));
   if (ok) job.trn = { at:raw.at, g:raw.g, w:raw.w, ...(raw.w === 'one' ? { id:raw.id } : null), s:hcIntOf(raw.s, 0, 3) ?? 0, up:raw.w === 'one' ? hcIntOf(raw.up, 0, TRN.one[3]) ?? 0 : 0, ...L };
   else if (L) job.trn = { at:null, g:null, w:'one', s:0, up:0, ...L };

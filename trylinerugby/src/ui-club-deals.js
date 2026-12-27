@@ -22,8 +22,7 @@ function clubDealsOpen(view = null) {
   clubDealsReady(job);
   cdView = view === 'end' || (view == null && job.stage === 'close' && cdEnding(job).length) ? 'end' : 'all';
   cdHost = 'deals'; cdPick = null; cdAsk = false; cdSaid = ''; cdNo = ''; cdUndo = null; cdAt = performance.now();
-  $('dl-list').innerHTML = '';                         // opened afresh: the list from its top
-  renderClubDeals(); careerShow('s-club-deals'); cdFit();
+  renderClubDeals(); careerShow('s-club-deals'); $('dl-list').scrollTop = 0; cdFit();   // opened afresh: the list from its top, set once it is up (a browser gives a hidden list its old place back)
   return true;
 }
 /* The contracts to see to: those in their last season, or in the close season those that have run out. */

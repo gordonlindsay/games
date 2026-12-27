@@ -374,7 +374,7 @@ const turn = () => {
   C.mode = true; const j = C.job; return j.stage === 'tests' ? !!H.sim() : j.stage === 'done' ? C.advance() : j.stage === 'sacked' ? C.take(j.offers[0]) : C.newSeason();
 };
 const until = f => { let g = 0; while (!f() && g++ < 900) if (!turn()) return false; return !!f(); };
-const isNew = j => net(j.ledger) === 0 && Object.values(j.ledger).every(v => v === 0) && j.last === null && j.funds === C.moneyStart(j) && j.pool.every(m => m.c >= 1 && m.w > 0);
+const isNew = (j, start = C.moneyStart(j)) => net(j.ledger) === 0 && Object.values(j.ledger).every(v => v === 0) && j.last === null && j.funds === start && j.pool.every(m => m.c >= 1 && m.w > 0);
 const NATMONEY = /\b(money|cash|fees?|wages?|salar(y|ies)|budgets?|contracts?|ovals?|tickets?|ad boards?|prize|funds?|in the red|renew|asks?)\b|[£$€¥]\s*\d/i;   // tools/coach.mjs 9a's rule, and club money's own words
 
 // 13. a Test week's club game that plays itself books what Instant does, once
@@ -459,7 +459,7 @@ const NATMONEY = /\b(money|cash|fees?|wages?|salar(y|ies)|budgets?|contracts?|ov
   const join = (what, j) => {                              // from the new club taken to the end of its first season
     const start = isNew(j), wait = j.stage === 'close', f0 = j.funds; X.save(); const was = canon(j); X.restore(JSON.parse(memory['tryline.v1'])); const back = canon(C.job) === was; j = C.job;
     C.mode = true; const o = wait ? C.outcome(j) === null : true, y = j.year;
-    if (wait) { until(() => j.stage === 'close' && C.next().job === 'club'); const still = j.funds === f0 && isNew(j); C.newSeason(); ok(still && j.year === y && isNew(j), `${what}: it waits for the nation's summer with nothing booked, then opens its season with a new club's money`); }
+    if (wait) { until(() => j.stage === 'close' && C.next().job === 'club'); const still = j.funds === f0 && isNew(j); C.newSeason(); ok(still && j.year === y && isNew(j, f0), `${what}: it waits for the nation's summer with nothing booked, then opens its season with a new club's money`); }   // f0: as it was given, at the summer's own unit
     ok(start && back && o, `${what}: a new club's money and contracts (${f0}), saved and loaded as it is, no season to judge`);
     until(() => j.stage === 'done' && C.next().job === 'club'); const out = C.outcome(j);
     ok(j.ledger.wages === C.bill(j) && j.funds - f0 === net(j.ledger) && !out.red && j.board.strikes === 0, `${what}: its first season booked once (${C.games(j)} games, ${C.money(j.funds)}), not in the red`);
@@ -585,10 +585,10 @@ const NATMONEY = /\b(money|cash|fees?|wages?|salar(y|ies)|budgets?|contracts?|ov
 {
   // seasons with no money, then the full game: a new club's money at least at the level it plays at now, and the wages signed with no limit covered
   const kidsOn = on => { settings.kids = on; settings.diff = on ? 0 : 1; }; let n = 0, low = 0, red = 0, over = 0;
-  for (let seed = 1; seed <= 12; seed++) for (const late of [false, true]) {   // switched back in the close season, or once the next has begun
-    kidsOn(true); const j = fresh({ seed:1300 + seed, id:midClub(1300 + seed) }); for (let s = 0; s < 6; s++) { season(j); C.advance(); if (s === 5 && !late) kidsOn(false); C.newSeason(); }
-    if (late) { kidsOn(false); season(j); C.advance(); if (j.stage !== 'close') continue; C.newSeason(); }
-    n++; const W = C.unit(j); if (C.band(j) !== 'full' || j.funds < Math.floor(M.start*W)) low++; if (C.bill(j) > C.wageCap(j)) over++;
+  for (let seed = 1; seed <= 12; seed++) for (const late of [false, true]) { let W = 0;   // switched back in the close season, or once the next has begun; W: the level's as that summer had it (the other clubs' transfers move it a little as the season starts, 26 Dec 2026)
+    kidsOn(true); const j = fresh({ seed:1300 + seed, id:midClub(1300 + seed) }); for (let s = 0; s < 6; s++) { season(j); C.advance(); if (s === 5 && !late) kidsOn(false); W = C.unit(j); C.newSeason(); }
+    if (late) { kidsOn(false); season(j); C.advance(); if (j.stage !== 'close') continue; W = C.unit(j); C.newSeason(); }
+    n++; if (C.band(j) !== 'full' || j.funds < Math.floor(M.start*W)) low++; if (C.bill(j) > C.wageCap(j)) over++;
     season(j); const o = C.outcome(j); if (o.red && o.met) red++;
   }
   kidsOn(false); ok(n >= 20 && !low && !red && over <= n*0.1, `six seasons on Kids, then Adults, ${n} clubs: a new club's money at least (${low} short), ${over} over the wage limit, none in the red with the place target met (${red})`);

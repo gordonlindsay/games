@@ -35,6 +35,11 @@ function hqCard(hc, m, me) {
   const [line, how] = hqLine(hc, m), n = hcOverall(m), pot = hzPotOf(m), name = hcName(m), on = hqIn(hc, m), form = !m.form ? [] : [m.form > 0 ? T_('In Form') : T_('Out of Form')], stars = !pot ? [] : [T_('Potential {0} of 3', pot)], twelve = hcIsClub(hc) ? [] : [on ? T_('In the Squad##picked for these Tests') : T_('Not Picked##for these Tests')];
   return `<button class="hq-man hq-row hq-card${on ? ' in' : ' not'}${how && how !== 'end' ? ' ' + how : ''}" data-id="${m.id}" aria-expanded="${hqMan === m.id}" aria-label="${esc([name, hkShirtName(m.pos), T_('Overall {0}', n), ...form, ...stars, ...twelve, line].join(', '))}">${squadFace(m, me, m.pos, '', SQUAD_FACE_BIG)}<span class="hq-hi">${pot ? hkPotStars(m) : ''}<b class="hq-rt">${hkForm(m)}${n}</b></span><span class="hq-lo"><span class="nm" data-hfit="11">${esc(name)}</span><span class="hq-ln ${how}" data-hfit="11">${esc(line)}</span></span></button>`;
 }
+/* Over a column its shirt; at a club with money a button, to Search for players at it (clubMarketOpen, src/ui-club-market.js). */
+function hqHead(hc, n) {
+  const go = hcIsClub(hc) && clubScoutOn(hc) && hkSquadMode === 'view', in1 = `<b>${n}</b><span class="lbl" data-fit>${hkShirtName(n)}</span>`;
+  return go ? `<button class="hq-head hq-find" data-find="${n}" aria-label="${esc(T_('Search: {0}##for players at a shirt', hkShirtName(n)))}">${in1}</button>` : `<p class="hq-head">${in1}</p>`;
+}
 /* The page: everyone's card, and the panel as it was. */
 function hqDraw(hc) {
   const me = hkMe(hc), by = [1, 2, 3, 4, 5, 6, 7].map(s => hc.pool.filter(m => m.pos === s).sort(cdBest)), n = hc.pool.length, ends = hcIsClub(hc) && clubHasMoney(hc) ? cdEnding(hc).length : 0;
@@ -44,9 +49,10 @@ function hqDraw(hc) {
   if (hcIsClub(hc) && clubLinked()) eb.innerHTML = `<span class="hq-whose">${esc(sideName(me))}</span> · ${esc(many)}`;   // with both jobs whose, in the room of how many end, which the Contracts button says; a long name gives way to the number
   else if (hcIsClub(hc)) eb.textContent = [many, ...(ends ? [TN_(ends, '{0} Ending', '{0} Ending##contracts')] : [])].join(' · ');
   const L = $('hq-cols'); if (L.style.setProperty) L.style.setProperty('--rows', Math.max(1, ...by.map(l => l.length)));
-  L.innerHTML = by.map((men, i) => `<div class="hq-col"><p class="hq-head"><b>${i + 1}</b><span class="lbl" data-fit>${hkShirtName(i + 1)}</span></p>${men.map(m => hqCard(hc, m, me)).join('')}</div>`).join('');
+  L.innerHTML = by.map((men, i) => `<div class="hq-col">${hqHead(hc, i + 1)}${men.map(m => hqCard(hc, m, me)).join('')}</div>`).join('');
   squadFaces(L);
   for (const b of hqCards()) b.addEventListener('click', e => { if (!careerTapEarly(e, hkSquadAt)) hqTap(+b.dataset.id); });
+  for (const b of L.querySelectorAll ? L.querySelectorAll('.hq-find') : []) b.addEventListener('click', e => { if (!careerTapEarly(e, hkSquadAt)) { clubSquadUp = true; clubMarketOpen(+b.dataset.find); } });
   hqPanel(hc); hqFit();
 }
 /* The panel. */
@@ -85,7 +91,7 @@ function hqFit() {                                      // what a card has room 
    a screen reader. */
 function hqCover() {
   const P = $('hq-side'), r = hqBox && P.getBoundingClientRect ? P.getBoundingClientRect() : null;
-  for (const b of [...hqCards(), ...($('s-coach-squad').querySelectorAll ? $('s-coach-squad').querySelectorAll('.hk-headbtns .btn, .mbar .btn') : [])]) {
+  for (const b of [...hqCards(), ...($('s-coach-squad').querySelectorAll ? $('s-coach-squad').querySelectorAll('.hk-headbtns .btn, .mbar .btn, .hq-find') : [])]) {
     const q = r && r.width && b.getBoundingClientRect ? b.getBoundingClientRect() : null, x = q && q.left + q.width/2, y = q && q.top + q.height/2;
     b.inert = !!q && x > r.left && x < r.right && y > r.top && y < r.bottom;
   }

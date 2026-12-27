@@ -25,6 +25,7 @@ import { langs, mine } from './langs.mjs';
 process.env.SEED ??= '7';
 const { T, reseed, fire, fireDoc, helpSays } = await import('./harness.mjs');
 const C = T.club, H = T.coach, D = T.debug, X = T.teams, S = T.store, R = T.seasonRun, $ = id => document.getElementById(id);
+C.N.stop = false;                                      // its stop before a big game is on for every other season of 1 and 2; its card and what it says are tools/club-news.mjs's
 let failed = 0, passed = 0;
 const ok = (cond, msg) => { if (cond) passed++; else failed++; if (!cond || process.env.VERBOSE) console.log(cond ? 'ok  ' : 'FAIL', msg); };
 const memory = {}, KEY = 'tryline.v1'; let writes = 0;
@@ -115,7 +116,7 @@ const satOut = last => { const j = C.job; if (!R.state().club || C.nationDue()) 
 const BRINGS = [[/^Transfers$/, 's-coach-skipped'], [/^Season’s End$/, 's-club-end'], [/^End of the /, 's-coach-end,s-coach-skipped'], [/Squad Day$/, 's-coach-squad']];
 function broken(said, v) {
   const m = /^(?:No Game in Round (\d+) · )?Next: (.*)$/.exec(said); if (!m) return `"${said}"`; const what = m[2], stop = BRINGS.find(b => b[0].test(what));
-  if (!v) return !(stop ? stop[1] : 's-club-ask').split(',').includes(on()) && 'then ' + on();
+  if (!v) return !(stop ? stop[1] : 's-club-ask').split(',').includes(on()) && !(!stop && C.bigUp() && on() === 's-club' && text('bg-eyebrow').startsWith(what.replace(/^[^,]*, /, '').split(' v ')[0] + ' of ')) && 'then ' + on();   // a dilemma, or the card of the big game that was said
   const d = drawn(), now = `${what.replace(/^[^,]*, /, '').split(' v ')[0]} v ${d.sides[1].name} · ${d.where.split(' · ')[0]}`;
   return (stop || what.replace(/^[^,]*, /, '') !== now || v.title.split(' of ')[0] !== now.split(' v ')[0]) && `then ${v.title} v ${d.sides[1].name}, ${d.where}`;
 }
@@ -155,14 +156,17 @@ function through(seed, end, cards) {
     }
     if (C.job && C.job.stage === 'tests' && C.games(C.job) !== next) { bad.push(`${C.games(C.job) - next} games in the book and never shown`); next = C.games(C.job); }
     if (++tried > 12) { bad.push('nothing more to press: ' + at); break; }
-    if (at === 's-club-ask') { count('dilemma'); const run = !!C.run(); C.askTap(ANSWERS[i++ % 8]); if (run && on() === 's-club') bad.push('answered, and it did not carry on'); continue; }
-    if (at === 's-coach-skipped') { const id = H.skipped().stop ? H.skipped().stop.id : 'none', win = id === 'window'; count(id); if (win && $('hg-go').textContent !== 'Transfers') bad.push('its button says ' + $('hg-go').textContent); if (win !== !$('hg-on').hidden) bad.push('Carry On ' + (win ? 'missing' : 'at ' + id)); if (win && told++ % 2) { $('hg-on').click(); if (!R.state() && on() === 's-club') bad.push('Carry On did not'); } else $('hg-go').click(); continue; }
+    if (at === 's-club-ask') { count('dilemma'); const run = !!C.run(); C.askTap(ANSWERS[i++ % 8]); if (run && on() === 's-club' && !C.bigUp()) bad.push('answered, and it did not carry on'); continue; }
+    if (at === 's-coach-skipped') { const id = H.skipped().stop ? H.skipped().stop.id : 'none', win = id === 'window'; count(id); if (win && $('hg-go').textContent !== 'Transfers') bad.push('its button says ' + $('hg-go').textContent); if (win !== !$('hg-on').hidden) bad.push('Carry On ' + (win ? 'missing' : 'at ' + id)); if (win && told++ % 2) { $('hg-on').click(); if (!R.state() && on() === 's-club' && !C.bigUp()) bad.push('Carry On did not'); } else $('hg-go').click(); continue; }
     if (at === 's-club-market') { $('mk-back').click(); continue; }
-    if (at === 's-coach-squad') { count('squad'); const run = !!C.run(); if (run !== /Skip Ahead Carries On/.test($('hq-go').innerHTML)) bad.push('Squad Day\'s button says ' + inside('hq-go')); $('hq-go').click(); if (run && on() !== 's-coach-run') bad.push('announced, then ' + on()); continue; }
-    if (at === 's-coach-end') { count('window'); const run = !!C.run(); if (run && C.job.stage !== 'tests') bad.push('it waits on a window\'s end with no club game left'); turn(() => $('hv-go').click()); if (run && on() === 's-club') bad.push('Continue on a window\'s end did not carry it on'); if (!R.state()) last.false = 0; continue; }
+    if (at === 's-coach-squad') { count('squad'); const run = !!C.run(); if (run !== /Skip Ahead Carries On/.test($('hq-go').innerHTML)) bad.push('Squad Day\'s button says ' + inside('hq-go')); $('hq-go').click(); if (run && on() !== 's-coach-run' && !C.bigUp()) bad.push('announced, then ' + on()); continue; }
+    if (at === 's-coach-end') { count('window'); const run = !!C.run(); if (run && C.job.stage !== 'tests') bad.push('it waits on a window\'s end with no club game left'); turn(() => $('hv-go').click()); if (run && on() === 's-club' && !C.bigUp()) bad.push('Continue on a window\'s end did not carry it on'); if (!R.state()) last.false = 0; continue; }
     if (at === 's-club-end') { count('season'); turn(() => $('cv-go').click()); next = round = 0; mid = false; continue; }
     if (at === 's-club-paper') { C.paperGo(); continue; }
     if (at === 's-coach-close') { if (C.job && C.job.stage !== 'close') { bad.push('a close season too soon'); break; } turn(() => { if (C.job) C.newSeason(); else { H.youthAuto(H.get()); H.newYear(); } }); next = round = 0; mid = false; home(); continue; }
+    if (at === 's-club' && C.bigUp()) {                  // a big game: let run, its team picked, or put away
+      count('big'); tried = 0; const way = stops.big % 3, g0 = C.games(C.job); if (way < 2) $(['bg-run', 'bg-go'][way]).click(); else C.bigBack(true); if (C.bigUp() || on() !== ['s-coach-run', 's-coach-sheet', 's-club'][way] || C.games(C.job) !== g0 + !way) bad.push(`a big game, ${['Let It Run', 'Pick Team', 'Back'][way]}: ${on()}`); if (way === 1) home(); if (way) said = null; continue;
+    }
     if (at === 's-club' || at === 's-coach') { last = { true:C.job && C.games(C.job) ? C.placeNow(C.job) : 0, false:H.get() && H.get().season && H.get().season.round ? X.standings(H.get().season).findIndex(y => y.i === H.get().season.user) + 1 : 0 }; auto(); continue; }
     bad.push('left on ' + at); break;
   }
@@ -176,14 +180,14 @@ const add = (sum, r) => { for (const k in r) sum[k] = (sum[k] || 0) + r[k]; };
   for (const u of ['ENG', 'FRA', 'JPN']) for (const seed of [...Array.from({ length:N }, (_, k) => k + 1), ...(u === 'ENG' && N < 9 ? [9] : [])]) {   // England's ninth: a round sat out just before the halfway transfers
     const own = seed === 2; n++; reseed(seed); const a = club(500 + seed, u), set = j => { standDue(j); if (own) seven(j); }; let i = 0; const inst = []; set(a);   // own: a seven of your own for the first game
     while (a.stage === 'tests') { stand(); if (C.askNow(a)) C.askPick(ANSWERS[i++ % 8]); inst.push(...instant(a)); a.sheet = null; delete a.away; } const one = plain(a), G = C.yourGames(a).length; games += G;   // Instant one by one, Pick For Me's seven each time after it
-    reseed(seed); set(club(500 + seed, u)); const r = through(seed, () => C.job.stage !== 'tests' && on() === 's-club-end', inst);
+    reseed(seed); set(club(500 + seed, u)); C.N.stop = seed % 2 === 1; const r = through(seed, () => C.job.stage !== 'tests' && on() === 's-club-end', inst); C.N.stop = false;
     cards += r.seen.length; if (plain(C.job) === one) same++; else bad.push(`${u} ${seed} differs in ${Object.keys(a).filter(k => canon(a[k]) !== canon(C.job[k])).join()}`); if (r.seen.length !== G) bad.push(`${u} ${seed}: ${r.seen.length} results of ${G}`);
     bad.push(...r.bad.slice(0, 3).map(x => `${u} ${seed}: ${x}`)); add(sum, r.did); add(stops, r.stops);
   }
   ok(same === n && cards === games && !bad.length, `a club, ${n} seasons in three unions: the same to the byte as Instant one by one in ${same}, ${cards} results of ${games} each shown once, drawn as Instant's own card, the book and the table have it, and what it says comes next what does${bad.length ? ': ' + bad.length + ', ' + bad.slice(0, 5).join(' | ') : ''}`);
   ok((n < 12 || ['closed', 'stopped', 'paused', 'left', 'auto', 'waited', 'long'].every(k => sum[k] >= n/2)) && !reload.lost, `on the way: closed and opened ${sum.closed} times with nothing lost, stopped ${sum.stopped}, Auto pressed ${sum.auto}, Pause ${sum.paused}, left ${sum.left}, ${sum.waited} results that waited for Continue, ${sum.long} frames of ten minutes${reload.lost ? '; lost ' + reload.lost : ''}`);
   ok(sum.off >= 2, `${sum.off} rounds sat out, each said on the bar with the result before it`);
-  ok(stops.dilemma >= n && stops.window === n && Object.keys(stops).every(k => ['dilemma', 'window'].includes(k)), `it stopped for ${stops.dilemma} dilemmas, and for the halfway transfers once a season, wherever it was stopped, closed or pressed again (${JSON.stringify(stops)})`);
+  ok(stops.dilemma >= n && stops.window === n && Object.keys(stops).every(k => ['dilemma', 'window', 'big'].includes(k)) && stops.big >= 5, `it stopped for ${stops.dilemma} dilemmas, for ${stops.big} big games in the seasons with that stop on, and for the halfway transfers once a season, wherever it was stopped, closed or pressed again (${JSON.stringify(stops)})`);
 }
 
 // 2. both jobs, and a nation alone
@@ -197,14 +201,14 @@ const add = (sum, r) => { for (const k in r) sum[k] = (sum[k] || 0) + r[k]; };
       if (C.nationDue()) { C.mode = false; if (hc.stage === 'squad') H.announce(H.squadPick(hc)); else if (hc.stage === 'tests') { hc.sheet = null; inst.push(...instant(hc)); hc.sheet = null; j.sheet = null; delete j.away; } else turn(() => H.advance()); C.mode = true; continue; }
       if (j.stage === 'done') { turn(() => C.advance()); C.hubOpen(); if (on() === 's-club-paper') C.paperGo(); continue; } if (C.askNow(j)) C.askPick(ANSWERS[i++ % 8]); j.sheet = null; delete j.away; inst.push(...instant(j)); j.sheet = null; delete j.away;
     }
-    const one = [plain(j), plain(H.get())], news = H.get().totals.tests; j = both(seed); if (!j) continue; standDue(j, true); n++; const r = through(seed + 20, over, inst);
+    const one = [plain(j), plain(H.get())], news = H.get().totals.tests; j = both(seed); if (!j) continue; standDue(j, true); n++; C.N.stop = n % 2 === 1; const r = through(seed + 20, over, inst); C.N.stop = false;
     const t = r.seen.filter(x => !x.club).length, c = r.seen.length - t; tests += t; clubs += c; if (plain(C.job) === one[0] && plain(H.get()) === one[1]) same++; else bad.push(`${seed} differs in ${Object.keys(C.job).filter(k => canon(JSON.parse(one[0])[k]) !== canon(JSON.parse(plain(C.job))[k])).join()} / ${Object.keys(H.get()).filter(k => canon(JSON.parse(one[1])[k]) !== canon(JSON.parse(plain(H.get()))[k])).join()}`);
     bad.push(...r.bad.slice(0, 3).map(x => `${seed}: ${x}`)); if (c !== G || t !== news - before) bad.push(`${seed}: ${c} club games of ${G}, ${t} Tests of ${news - before}`); add(sum, r.did); add(stops, r.stops);
     const first = r.seen.findIndex(x => !x.club), order = r.seen.slice(first, first + 4).map(x => (x.club ? 'c' : 'T')).join(''); if (!/^Tc/.test(order)) bad.push(`${seed}: the first Test, then ${order}`);
   }
   ok(n >= 4 && same === n && !bad.length, `both jobs, ${n} seasons with their summers: the club and the nation the same to the byte in ${same}; ${tests} Tests and ${clubs} club games, every one of them shown, in the calendar's order${bad.length ? ': ' + bad.length + ', ' + bad.slice(0, 5).join(' | ') : ''}`);
   ok(sum.closed + sum.stopped >= n && sum.week >= 2, `closed ${sum.closed} and stopped ${sum.stopped} times, ${sum.week} of them on a Test whose week's club game was still to play: it played itself, its own result up before the hub`);
-  ok(stops.squad >= 2*n && stops.window >= 3*n && stops.season === n, `both jobs stop for each Squad Day (${stops.squad}), the halfway transfers and each window's end (${stops.window}) and the season's end (${stops.season}), and carry on from the first two`);
+  ok(stops.squad >= 2*n && stops.window >= 3*n && stops.season === n && stops.big >= 3, `both jobs stop for each Squad Day (${stops.squad}), ${stops.big} big games, the halfway transfers and each window's end (${stops.window}) and the season's end (${stops.season}), and carry on from the first two`);
   C.job = null; let ns = 0, m = 0, shown = 0, played = 0; const nb = [], kinds = new Set(), nst = {};
   for (const [nat, seed] of [['ENG', 1], ['WAL', 2], ['JPN', 3], ['NZL', 4]]) {
     const until = k => () => (H.get().year - 1)*2 + (H.get().win === 'champ' ? 0 : 1) >= k && H.get().stage === 'squad', inst = [];
@@ -295,7 +299,7 @@ await (async () => {
     const ctx = await browser.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:process.env.SHOTS ? 2 : 1, isMobile:true, hasTouch:true, serviceWorkers:'block' }), page = await ctx.newPage(), errors = [], at = `${w}x${h}: `; page.on('pageerror', e => errors.push(e.message));
     await page.addInitScript(s => { if (!localStorage.getItem('tryline.v1')) localStorage.setItem('tryline.v1', JSON.stringify(s)); }, { settings:{ union:'ENG', tut:['past', 'pass', 'tackle', 'block', 'scrum', 'lineout', 'goal', 'drop'], coach:false, played:9 } });
     await page.goto(base + 'index.html', { waitUntil:'load' }); await page.evaluate(() => document.fonts.ready); await wait(300); await page.evaluate(() => {
-      const T = window.__tryline, C = T.club, H = T.coach, D = T.debug, R = T.seasonRun, $ = id => document.getElementById(id); T.store.setTier('full'); T.profile.get().age = 'adult'; const Q0 = [C.Q.n, C.Q.kids]; R.HX.hand = true;
+      const T = window.__tryline, C = T.club, H = T.coach, D = T.debug, R = T.seasonRun, $ = id => document.getElementById(id); T.store.setTier('full'); T.profile.get().age = 'adult'; const Q0 = [C.Q.n, C.Q.kids]; R.HX.hand = true; C.N.stop = false;
       window.on = () => [...document.querySelectorAll('.screen, .modal')].filter(x => !x.hidden).map(x => x.id).join();
       window.asks = yes => { [C.Q.n, C.Q.kids] = yes ? Q0 : [0, 0]; };
       window.club = (seed = 5, union = 'ENG') => { D.goHome(); H.set(null); C.job = null; const at = { union, county:union === 'ENG' ? 'SUR' : null }, j = C.start({ ...at, seed, id:C.offersAt(C.floorFor(at), seed)[0] }); C.mode = true; return j; };
