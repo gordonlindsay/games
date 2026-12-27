@@ -299,7 +299,10 @@ function renderClubHub() {
 }
 function clubHubShow() { renderClubHub(); careerShow('s-club'); clubHubFit(); cbAt = performance.now(); }   // its words sized once it is up: a page not on the screen has no width
 /* Its words to the room there is. Three lines under the club's name (the smallest phone, the window open, a round off and a derby) leave none for the two bars, whose numbers are on their tiles as well. */
-function clubHubFit() { const s = $('s-club'); s.classList.remove('cb-tight'); hzFitAll(s); if (s.scrollHeight > s.clientHeight + 1) s.classList.add('cb-tight'); }
+function clubHubFit() {
+  const s = $('s-club'), over = () => s.scrollHeight > s.clientHeight + 1; s.classList.remove('cb-tight', 'cb-close'); hzFitAll(s);
+  if (over()) s.classList.add('cb-tight'); if (over()) s.classList.add('cb-close');   // and closer still where the tile of a second job has two lines under its words
+}
 if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => { if (!$('s-club').hidden) clubHubFit(); });
 /* What comes next: the club's own fixture, or with both jobs the nation's step where that is first (src/club-call.js). { say, f (its fixture; null: Squad Day) }, or null with
    nothing left to play. Said under the club's name (clubNextSay), and along the foot of a season playing on by itself (hxNext, src/ui-coach-run.js). */
