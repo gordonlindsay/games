@@ -111,11 +111,11 @@ ok(STEP === 1/60, 'a step is still 1/60 of a simulated second');
     const K = T.contact.MOVES.run; K.on = false;           // the flick is the old input since 24 Dec 2026
     tick(1); out.t = {};
     for (const pace of [1, 0.88, 0.75]) { out.t[pace] = {}; for (const ramp of [60, 80, 100, 110, 120, 140]) { let n = 0; for (let ph = 0; ph < 8; ph++) if (fired(pace, ramp, ph)) n++; out.t[pace][ramp] = n; } }
-    K.on = true;                                           // the runner's moves (src/running-moves.js): the first push's longest, in frames of a real thumb
+    K.on = true;                                           // the runner's moves (src/running-moves.js): two presses of the keys: the first one's longest, in frames of a real thumb
     const pair = (pace, on, phase) => {
       fired(pace, 1e9, phase);                             // the same carry, the stick held up the run
-      const c = T.M.players[3], hold = (x, y, n) => { for (let i = 0; i < n; i++) { inp.jx = x; inp.jy = y; tick(1); c.x = 40; c.y = 35; } };
-      hold(0, 0, 4); hold(0, 1, on); hold(0, 0, 4); hold(0, -1, 5); return !!T.M.stats.run_stepL;
+      const c = T.M.players[3], hold = (code, n) => { if (code) inp.keys.add(code); for (let i = 0; i < n; i++) { inp.jx = inp.jy = 0; tick(1); c.x = 40; c.y = 35; } inp.keys.clear(); };
+      hold('', 4); hold('KeyS', on); hold('', 4); hold('KeyW', 5); return !!T.M.stats.run_stepL;
     };
     out.p = {}; for (const pace of [1, 0.88, 0.75]) { out.p[pace] = {}; for (const on of [5, 10, 17, 22]) { let n = 0; for (let ph = 0; ph < 8; ph++) if (pair(pace, on, ph)) n++; out.p[pace][on] = n; } }
     X.MATCH_PACE.match = 0.88;

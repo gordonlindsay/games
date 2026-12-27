@@ -48,13 +48,13 @@ const NOSPRINT = !!process.env.NOSPRINT, NOSPRINTBALL = !!process.env.NOSPRINTBA
 // fends"); without it he lets go once a defender ahead is within 6m. It changes no draw: unset he plays as he did
 const HOLDSPRINT = !!process.env.HOLDSPRINT;
 const gauss = () => { let u = 0, v = 0; while (!u) u = R(); while (!v) v = R(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); };
-/* RUN_MOVES=0.5: the runner's moves (src/running-moves.js), through the real stick: he sees half his chances and makes the two pushes a
-   thumb would (0.08s each, 0.05s between, a third of a step either way), 0.1 to 0.25s after he sees it. Goose step: a man coming
+/* RUN_MOVES=0.5: the runner's moves (src/running-moves.js), asked for as a flick of the Move button is: he sees half his chances and makes
+   one 0.1 to 0.25s after he sees it (two pushes of the stick, 0.2s longer, until 27 Dec 2026). Goose step: a man coming
    across or chasing 3 to 8m off with nobody square in front. The others are judged by when the man in front gets to him, 0.35 to
    0.8s off: the Side step when he is on his line, away from the next man; the Dummy with a team-mate out on one side; the Hand-off. RUN_WILD=1
    makes any of the seven at any time he has the ball, a masher's use. Unset he draws and plays as he did. */
 const RUN_MOVES = +process.env.RUN_MOVES || 0, RUN_WILD = !!process.env.RUN_WILD, RUN_ONLY = process.env.RUN_ONLY || '', RUN_WISE = !!process.env.RUN_WISE; let wise = { m:null, at:-9 };   // RUN_ONLY=goose: that move every time it is ready. RUN_WISE=1: no Goose Step within 6s of his last, as a player who knows MOVES.run.wary, with either of the others too
-const PAIRS = { goose:['u', 'u'], hand:['d', 'd'], stepL:['r', 'l'], stepR:['l', 'r'], dummyL:['l', 'l'], dummyR:['r', 'r'] }, VEC = { u:[1, 0], d:[-1, 0], r:[0, 1], l:[0, -1] };
+const PAIRS = { goose:'uu', hand:'dd', stepL:'rl', stepR:'lr', dummyL:'ll', dummyR:'rr' };
 function runChoose(c) {                                    // side 0 attacks +x, so his right is +y
   const M = T.M;
   const early = RUN_WISE && wise.m === M && M.dclock - wise.at < 6, may = k => (k === 'goose' && early ? null : k);
@@ -78,8 +78,8 @@ function runChoose(c) {                                    // side 0 attacks +x,
   if (across && ft > 1.2 && ad >= 3 && ad <= 8 && !early) can.push('goose');
   return can.length ? can[Math.floor(R()*can.length)] : null;
 }
-export function runHabit(S, c) {                           // called once the carrier's stick is set: writes over it while a move is under way
-  const M = T.M, inp = T.input;
+export function runHabit(S, c) {                           // called once the carrier's stick is set: true on the step he makes a move
+  const M = T.M;
   if (S.rm && S.rm.c !== c) S.rm = null;
   if (!S.rm) {
     if (M.dclock < (S.rmNext || 0) || c.hold < 0.3) return false;
@@ -87,14 +87,12 @@ export function runHabit(S, c) {                           // called once the ca
     S.rmNext = M.dclock + 1.6;
     if (R() >= RUN_MOVES) return false;
     if (k === 'goose') wise = { m:M, at:M.dclock };
-    S.rm = { c, k, t:-(0.1 + 0.15*R()), a:0.07 + 0.03*R(), g:0.04 + 0.03*R() };
+    S.rm = { c, k, t:-(0.1 + 0.15*R()) };
   }
   const g = S.rm; g.t += T.STEP;
   if (g.t < 0) return false;
-  const [p, q] = PAIRS[g.k], v = g.t < g.g ? null : g.t < g.g + g.a ? VEC[p] : g.t < 2*g.g + g.a ? null : g.t < 2*(g.g + g.a) ? VEC[q] : (S.rm = null);
-  if (!S.rm) return false;
-  inp.jx = v ? v[0]*0.95 : 0; inp.jy = v ? v[1]*0.95 : 0;
-  return true;
+  S.rm = null;
+  return T.running.fire(0, c, PAIRS[g.k], { V:[] });       // straight to the move, so that a Dummy goes to the side he chose
 }
 function adultDuel(c, P) {
   const inp = T.input, D = P.duel;

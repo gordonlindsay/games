@@ -1,15 +1,19 @@
 /* ---------- the runner's moves ----------
-   Gordon, 24 Dec 2026: "Up twice goose step / Down twice hand off / Right left side step left / Left right side step right / Left twice
-   dummy left / Right twice dummy right". Directions are the runner's own whichever camera is on: up is toward the line he attacks, right
-   is his right. They take the place of the Side Step's single flick and the Dummy's pull back and push on (gestureStep, src/movement.js)
-   at every level, Kids and Minis too (Gordon, the same day: "Implement those controls for all"). Minis is tag rugby, so it has no Hand-Off
-   ("Ok yes minis no handoff"): down twice does nothing there. The levers are MOVES.run (src/duels.js); MOVES='{"run":{"on":false}}' is
-   the old inputs for everyone, draw for draw. The youngest (matchMild) have longer to make the two pushes and smaller costs (MOVES.run.mild).
-   A push is the stick going past `push` within about 37 degrees of a direction, and it ends when the stick comes back under `ease` that
-   way. A move is two pushes: the first no longer than `tap` s, the second begun within `gap` s of its end, with nothing pushed between
-   them. So a direction held, a swerve through forward and a slow weave are steering. The thumb may lift between the two (endStick keeps
-   this history, src/input-touch.js). A key or a d-pad button is a push while it is down, whatever else is held. The history starts
-   again at each new carrier, each close-up, and while Pass or Kick is held, since both aim with the stick.
+   Goose Step, Hand-Off, Side Step and Dummy, the runner's own: up is toward the line he attacks, right is his right, whichever camera is on.
+   At every level, Kids and Minis too (Gordon, 24 Dec 2026: "Implement those controls for all"). Minis is tag rugby, so it has no Hand-Off ("Ok
+   yes minis no handoff"): asking for it does nothing there. The levers are MOVES.run (src/duels.js); MOVES='{"run":{"on":false}}' is the
+   inputs before them for everyone, draw for draw. The youngest (matchMild) have smaller costs, and longer to press a key twice (MOVES.run.mild).
+   How a move is asked for (27 Dec 2026). It was two quick pushes of the stick, and the owner could not make them on his phone: "I've been
+   trying to play on mobile with a double flick for the special moves and it's not working. So I've been thinking about whether we need to use
+   another button, so a button and a direction to denote a skill." Now, from the pictures he chose, one flick:
+   - on the glass, of the Move button (src/input-touch.js), while the other thumb steers; a tap of it is a Dummy;
+   - on a controller, of the right stick (padFlick, src/input-devices.js); pressed in, a Dummy;
+   - on a keyboard, I with a direction key (runKeyMove); I by itself, a Dummy. Two quick presses of the direction keys still make one, on
+     either half of a shared keyboard too, which has no I.
+   A flick is read by where it points on the screen, turned as the running stick's pushes are (stickTurn): toward the line he attacks is a
+   Goose Step, back a Hand-Off, to a side a Side Step that way. The stick that runs him never makes a move, so steering never sets one off.
+   Two presses: the first no longer than `tap` s, the second within `gap` s of its end, with nothing pressed between them. That history starts
+   again at each new carrier, each close-up, and while Pass or Kick is held, since both aim with the run.
    What a runner is doing is kept beside him (RUN_LIVE), never on him, on the match clock. Only a human side's ringed carrier has it, so
    the CPU and AI v AI draw and play as they did. */
 const RUN_LIVE = new WeakMap();                            // runner -> { id, at, s, d, lost, won }: his latest move
@@ -119,11 +123,11 @@ function runGentle(c) {                                    // rules with no fend
   for (const o of runMen(c, K.reach, o => !ringed(o) && (o.x - c.x)*dirOf(c.team) > -0.3)) { const dd = dist(o, c); if (dd < bd) { bd = dd; q = o; } }
   if (q) { runBeat(q, K.hold, K.hold); st('handOff' + c.team); tag(K_('Hand-Off'), c.x, c.y); }
 }
-function runFire(t, c, pair, G) {                          // two pushes made a move. False when he can't make one now
+function runFire(t, c, pair, G) {                          // a move asked for, by its pair of presses. False when he can't make one now
   const K = MOVES.run, name = RUN_PAIR[pair], last = RUN_LIVE.get(c), d = dirOf(t);
   if (!name || (name === 'hand' && runNoHand()) || c.hold < K.since || c.side > -0.9 || (last && M.dclock - last.at < K.cd && M.dclock >= last.at)) return false;
-  /* The pushes are a shape, not a stop: he goes on with the pace he had just before them, or before he eased the stick to begin them (a thumb
-     that comes back to the middle first, for as long as a gap may last). Not his best of the last 0.6s (24 Dec 2026): that gave back what a
+  /* Two presses are a shape, not a stop: he goes on with the pace he had just before them, or before he let go of the keys to begin them (for
+     as long as a gap may last). Not his best of the last 0.6s (24 Dec 2026): that gave back what a
      swerve or a knock had cost him, so any move, bought or not, was a free burst, and whoever made the most gained the most */
   let v = null, from = G.first == null ? -9 : G.first, i = G.V.length - 1;
   while (i >= 0 && G.V[i].t >= from) i--;
@@ -138,123 +142,89 @@ function runFire(t, c, pair, G) {                          // two pushes made a 
   return true;
 }
 
-/* ---------- reading the pushes ---------- */
+/* ---------- asking for one ---------- */
+const runCarrying = (t, inp) => { const c = ctrlOf(t), b = M.ball; return M.phase === 'play' && !M.cut && !!c && b.state === 'held' && b.carrier === c && !c.bind && !inp.aDown && !inp.bDown && !sideOf(t).charging; };   // his man has the ball in open play, with nothing being aimed
+function runAsk(inp, v) {                                  // one flick, v its way on the screen, or null for a tap: made on the next step. False when there is nobody to make it
+  const t = teamOfSeat(inp.seat);
+  if (!M || t < 0 || M.paused || demoOn() || !runMoves() || !runCarrying(t, inp)) return false;
+  inp.mv = v ? { x:v.x, y:v.y } : { tap:true };
+  return true;
+}
+function runWay(seat, v, d) {                              // a way on the screen in the runner's own terms, as world() turns the stick: the nearest of the four
+  const k = stickTurn(seat), F = (k ? -v.y*k : v.x)*d, R = (k ? v.x*k : v.y)*d;
+  return Math.abs(F) >= Math.abs(R) ? (F > 0 ? 'u' : 'd') : R > 0 ? 'r' : 'l';
+}
+const RUN_ONE = { u:'uu', d:'dd', l:'rl', r:'lr' };         // one flick's move, by the pair of presses that makes the same (RUN_PAIR)
+function runDummySide(c) {                                 // a tap's Dummy, to the side where it would do most: one with a team-mate to show it to, and of two the one that takes the defender further off his line
+  const d = dirOf(c.team), up = runDummyTo(c, 1), down = runDummyTo(c, -1);
+  let side = up && !down ? 1 : down && !up ? -1 : 0;
+  if (!side) {
+    const [lo, hi] = MOVES.dummy.range, q = runMen(c, hi, o => !ringed(o) && (o.x - c.x)*d >= -0.5 && dist(o, c) >= lo).sort((a, b) => dist(a, c) - dist(b, c))[0];   // the man dummyPass would try to sell it to
+    side = q && Math.abs(q.y - c.y) > 0.5 ? Math.sign(q.y - c.y) : up && dist(up, c) <= dist(down, c) ? 1 : up ? -1 : c.y < 35 ? 1 : -1;
+  }
+  return side*d > 0 ? 'rr' : 'll';
+}
+function runCooling(c) {                                   // too soon after his last for another: the Move button is dim
+  const last = RUN_LIVE.get(c);
+  return c.side > -0.9 || !!(last && M.dclock - last.at < MOVES.run.cd && M.dclock >= last.at);
+}
+function runNames(seat) {                                  // what a flick each way on the screen would be for this seat now: { u, d, l, r }, empty where there is none
+  const d = dirOf(Math.max(0, teamOfSeat(seat))), own = !!stickTurn(seat), out = {};   // own: his left is the screen's left. Across the screen (Top) a side is just a Side Step
+  for (const [k, v] of [['u', { x:0, y:-1 }], ['d', { x:0, y:1 }], ['l', { x:-1, y:0 }], ['r', { x:1, y:0 }]]) {
+    const w = runWay(seat, v, d);
+    out[k] = w === 'u' ? T_('Goose Step') : w === 'd' ? (runNoHand() ? '' : T_('Hand-Off')) : !own ? T_('Side Step') : w === 'l' ? T_('Step Left##side step') : T_('Step Right##side step');
+  }
+  return out;
+}
+
+/* ---------- the keyboard ----------
+   I with a direction key (one player's keys, or the lone keyboard seat's): the direction pressed while I is down, or up to RUN_KEYS.early ms
+   before it, fingers being fingers. The keys go on steering him, but the one back toward his own line, which would stop him dead. */
+const RUN_KEYS = { early:150 };
+function runKeyMove(inp, code) {                           // a direction key pressed with I down. True when it is not to steer him too
+  const d = dirOf(Math.max(0, teamOfSeat(inp.seat))), v = KEYDIR[code];
+  inp.mvKey.used = true;
+  runAsk(inp, { x:v[0], y:v[1] });
+  return keyFwd(inp, v)*d < 0;
+}
+function runKeyDown(inp) {
+  const k = inp.lastKey, now = performance.now(); inp.mvKey = { at:now, used:false };
+  if (k && now - k.at <= RUN_KEYS.early && inp.keys.has(k.code) && runKeyMove(inp, k.code)) inp.keys.delete(k.code);
+}
+function runKeyUp(inp) {                                   // let go with no direction pressed: a tap, a Dummy
+  const k = inp.mvKey; inp.mvKey = null;
+  if (k && !k.used && performance.now() - k.at < FLICK.tap*1000) runAsk(inp, null);
+}
 function runKeyDir(inp, code, d) {                         // a direction key in the runner's own terms, as world() turns it
   const k = KEYDIR[code]; if (!k) return null;
   const f = keyFwd(inp, k)*d; if (f) return f > 0 ? 'u' : 'd';
   const t = stickTurn(inp.seat), a = (t ? k[0]*t : k[1])*d;
   return a > 0 ? 'r' : a < 0 ? 'l' : null;
 }
-function runStart(G, dir, key) {                           // a push begins: the second of a pair, or a new first one. Returns the pair
+function runStart(G, dir, key) {                           // a press begins: the second of a pair, or a new first one. Returns the pair
   if (G.cur) runEnd(G);
-  const a = G.last, hit = a && a.key === !!key && a.t1 - a.t0 <= runTime('tap') && G.t - a.t1 <= runTime('gap') ? a.dir + dir : null;
-  const pair = hit && RUN_PAIR[hit] && (!G.touch || G.home) ? hit : null; G.past = a; G.home = false;
+  const a = G.last, hit = a && a.t1 - a.t0 <= runTime('tap') && G.t - a.t1 <= runTime('gap') ? a.dir + dir : null, pair = hit && RUN_PAIR[hit] ? hit : null;
   if (pair) G.first = a.t0;
-  G.cur = { dir, t0:G.t, t1:0, key:!!key, code:key || null, used:!!pair || (G.touch && !G.arm) }; G.last = null; G.arm = false;
+  G.cur = { dir, t0:G.t, t1:0, code:key, used:!!pair }; G.last = null;
   return pair;
 }
 function runEnd(G) { const c = G.cur; if (!c) return; c.t1 = G.t; G.last = c.used ? null : c; G.cur = null; }
-const RUN_VEC = { u:[1, 0], d:[-1, 0], r:[0, 1], l:[0, -1] };
-function runFeed(G, F, R) {                                // one stick sample, F up his run and R to his right
-  const K = MOVES.run, m = hyp(F, R);
-  if (G.cur && !G.cur.key) { const v = RUN_VEC[G.cur.dir]; if (F*v[0] + R*v[1] < K.ease) runEnd(G); }
-  if (m < K.ease) G.rest = true;
-  if (m < K.push) return null;
-  const dir = F >= K.cone*m ? 'u' : F <= -K.cone*m ? 'd' : R >= K.cone*m ? 'r' : R <= -K.cone*m ? 'l' : null;
-  if (!dir || (G.cur && (G.cur.key || G.cur.dir === dir))) return null;
-  const via = !G.touch && dir !== 'u' && G.via && G.via.dir === dir ? G.via : null;   // the same side again, by way of forward: two pushes that way (left, on, left), as a thumb running on makes them
-  if (via) { runEnd(G); G.last = via; } G.via = null;
-  const pair = runStart(G, dir);
-  if (dir === 'u' && !G.rest) { G.cur.used = true; if (G.past) G.via = G.past; }   // swung back to forward from a swerve: he is running on, not tapping up
-  G.rest = false;
-  return pair;
-}
-/* The thumb on the glass (24 Dec 2026). The ring follows a long flick (onStickMove), so read from the ring the thumb back where it began was
-   pushed the other way, and one long flick left was a Side Step right. It is read from two places at once, and either may make the pair:
-   - H, where he holds it: where the thumb came down, where it was as the carry began, or where it has since stayed within `still` px for
-     longer than a push may last;
-   - R, the ring's middle as it was before these flicks dragged it, where How to Play draws the pushes from.
-   Going from one to the other is easing off, or running on, and never a push, unless the thumb goes `past` px beyond. A thumb that stops in the
-   middle holds it there. A first push counts only from a thumb at rest: settled there, or eased back to the middle from a hold. A weave is
-   never at rest, so it is steering. Returns the pair. */
-function runThumb(inp, G, fresh, pk, dirs) {
-  const K = MOVES.run.thumb, tap = runTime('tap'), x = inp.px, y = inp.py, far = (a, b) => hyp(a.x - b.x, a.y - b.y), reader = arm => ({ touch:true, arm, home:arm, out:0, rest:true, cur:null, last:null, t:0 });
-  let A = G.thumb;
-  if (fresh || !A || A.no !== inp.grabs) {
-    if (A) runLift(G); const was = fresh || !A ? null : A.h.last || A.r.last;   // off the glass and on again: a push made before it still counts as the first
-    const R = { x:inp.ox, y:inp.oy }, H = fresh ? { x, y } : { x:inp.bx, y:inp.by };
-    A = G.thumb = { no:inp.grabs, H, R, S:{ ...H }, st:0, atH:0, atR:0, off:fresh && far(H, R) > K.still ? 9 : 0, h:reader(!fresh), r:reader(!fresh) };
-    A.h.last = A.r.last = was;
-  }
-  const P = { x, y }, ring = { x:inp.ox, y:inp.oy };
-  if (far(P, A.S) > K.still) { A.S = P; A.st = 0; } else A.st += stepGap;
-  if (A.st > tap && far(A.S, A.H) > K.still) { A.H = P; A.h = reader(false); A.r = reader(false); A.atH = 0; }      // held here now, and what the middle read of the way here was no push
-  if (far(P, A.H) <= K.still) { A.atH += stepGap; A.offH = 0; } else { A.atH = 0; A.offH = (A.offH || 0) + stepGap; }
-  if (A.atH >= K.settle) A.h.arm = true; else if (A.offH > tap) A.h.arm = false;
-  A.away = A.atH || A.atR ? 0 : (A.away || 0) + stepGap;
-  if ((A.st > tap || A.away > tap) && far(ring, A.R) > 1 && far(P, ring) > K.still) { A.R = ring; A.r = reader(false); A.off = 9; }   // a hold or a long pull, no flick: the middle is where the ring is now
-  if (far(P, A.R) <= K.still) {
-    A.atR += stepGap;
-    if (A.off > tap || A.atR >= K.settle) A.r.arm = true;
-    if (A.atR >= K.stop) { A.off = 0; if (far(A.H, A.R) > K.still) { A.H = { ...A.R }; A.h = reader(true); } }
-  } else { if (A.atR) A.off = 0; A.atR = 0; A.off += stepGap; if (A.off > tap) A.r.arm = false; }
-  inp.bx = A.H.x; inp.by = A.H.y;
-  const read = (g, O, Q, p) => {                           // where p is from O, as the stick would have it; nothing on the way to Q
-    const dx = p.x - O.x, dy = p.y - O.y, m = hyp(dx, dy), q = far(O, Q); g.t = G.t;
-    // back where these pushes start from, near enough for how far out it went: judged on the way from the last sample, as one fast sweep jumps the middle between two frames
-    const w0 = g.at || { x:dx, y:dy }, sx = dx - w0.x, sy = dy - w0.y, l2 = sx*sx + sy*sy, k = l2 ? clamp(-(w0.x*sx + w0.y*sy)/l2, 0, 1) : 0, near = hyp(w0.x + sx*k, w0.y + sy*k);
-    g.at = { x:dx, y:dy }; g.out = Math.max(g.out, m); if (near <= Math.max(K.still, g.out*0.35)) { g.home = true; g.out = m; }
-    if (q > K.still && m > 0) { const a = (dx*(Q.x - O.x) + dy*(Q.y - O.y))/q; if (a >= MOVES.run.cone*m && a < q + K.past) { if (g === A.r && a > q - K.still && !A.over && q >= MOVES.run.push*STICK_R) A.to = { t0:A.to ? A.to.t0 : G.t, t1:G.t, x:dx/m, y:dy/m, arm:A.to ? A.to.arm : g.arm }; return runFeed(g, 0, 0); } }
-    if (g === A.r && m > K.still) { A.to = A.wait = null; A.over = true; }   // further, or another way: a push of its own, all the way back
-    const w = dirs({ x:dx/Math.max(STICK_R, m), y:dy/Math.max(STICK_R, m) }); return runFeed(g, w.x, w.y);
-  };
-  /* From the middle to H and back again: a push up, say, by a thumb that had been held forward. The way back tells it from running on, so it
-     counts then: at once as the first of a pair, and as the second when the thumb has stopped in the middle (a pull back from H goes on) */
-  const there = () => {
-    const g = A.r, to = A.to; if (far(P, A.R) > K.still) return; A.over = false; if (!to) return; A.to = null; if (g.cur || to.t1 - to.t0 > tap) return;
-    const w = dirs(to), C = MOVES.run.cone, dir = w.x >= C ? 'u' : w.x <= -C ? 'd' : w.y >= C ? 'r' : w.y <= -C ? 'l' : null, was = g.last; if (!dir) return;
-    if (was) { if (RUN_PAIR[was.dir + dir] && was.t1 - was.t0 <= tap && to.t0 - was.t1 <= runTime('gap')) { A.wait = was.dir + dir; A.first = was.t0; } g.last = null; }
-    else if (to.arm) { g.last = { dir, t0:to.t0, t1:to.t1, key:false }; g.arm = false; }
-  };
-  const mid = far(A.H, A.R) <= K.still; if (mid) A.h.at = { x:P.x - A.H.x, y:P.y - A.H.y };   // he rests it in the middle: that is where he holds it now, and only the middle is read. Where he is from the hold is kept up all the same, for the next leg to be judged from
-  let a = null, b = null;
-  if (pk && pk.at && far(pk.at, P) > 0.15*STICK_R) { a = mid ? null : read(A.h, A.H, A.R, pk.at); b = read(A.r, A.R, A.H, pk.at); }   // a flick over between two steps: its furthest point first
-  a = (mid ? null : read(A.h, A.H, A.R, P)) || a; b = read(A.r, A.R, A.H, P) || b; there();
-  if (!a && !b && A.wait && A.atR >= K.settle) { b = A.wait; A.wait = null; A.r.first = A.first; }
-  if (!a && !b) return null;
-  for (const g of [A.h, A.r]) { g.last = null; if (g.cur) g.cur.used = true; }
-  G.first = a ? A.h.first : A.r.first;
-  return a && b && a !== b ? null : a || b;
-}
-function runLift(G) { const A = G.thumb; for (const g of [A.h, A.r]) { g.t = G.t; runEnd(g); } }   // the thumb off the glass ends its push
 function runGesture(t) {                                   // one human side, once a step, in gestureStep's place
-  const inp = inputOf(t), c = ctrlOf(t), b = M.ball, S = sideOf(t); let pk = inp.pk;
-  inp.pk = null; inp.latPeak = null;
-  let G = inp.gest; if (!G || !G.pairs) G = inp.gest = { pairs:true, rest:true, who:null, n:-9, t:0, cur:null, last:null, keys:new Set(), V:[] };
-  G.t += stepGap;                                          // the thumb's own time, whatever the match's pace
-  const carrying = M.phase === 'play' && !!c && b.state === 'held' && b.carrier === c && !c.bind && !inp.aDown && !inp.bDown && !S.charging;
-  if (!carrying) { G.who = null; return; }
-  const d = dirOf(t), fresh = G.who !== c || G.n !== M.stepN - 1, tn = stickTurn(inp.seat), turn = p => (tn ? { x:-p.y*tn, y:p.x*tn } : p);
-  const thumb = !inp.keys.size && (inp.stickId != null || !!(pk && pk.at && G.thumb && G.thumb.no === inp.grabs));   // a thumb lifted since the last step still made its last movement
-  /* (25 Dec 2026) A finger or a palm left on the glass took the reading for as long as it lay there, so a controller steered him and none of its
-     moves came. The thumb has its own two readers (runThumb), so with a finger down G reads the pad's stick beside them, and nothing of the
-     finger's: what a finger does is read as it was, and G goes on from the same push when it lifts */
-  const j = inp.world(), stick = !inp.keys.size, p = thumb && !inp.padStick ? { x:0, y:0 } : j;
-  if (G.thumb && inp.stickId == null && !thumb) runLift(G);
-  if (fresh) {                                             // a new carry: whatever is already pushed or held is where he starts from, never a tap
-    G.who = c; pk = null; G.last = G.cur = G.via = G.past = null; G.V.length = 0; G.keys = new Set(inp.keys);
-    if (stick) runFeed(G, p.x*d, p.y*d);
-    if (G.cur) G.cur.used = true;
-  }
+  const inp = inputOf(t), c = ctrlOf(t), ask = inp.mv;
+  inp.latPeak = null;
+  let G = inp.gest; if (!G || !G.pairs) G = inp.gest = { pairs:true, who:null, n:-9, t:0, cur:null, last:null, keys:new Set(), V:[] };
+  G.t += stepGap;                                          // the player's own time, whatever the match's pace
+  if (!runCarrying(t, inp)) { G.who = null; inp.mv = null; return; }
+  const d = dirOf(t);
+  if (G.who !== c || G.n !== M.stepN - 1) { G.who = c; G.last = G.cur = null; G.V.length = 0; G.keys = new Set(inp.keys); }   // a new carry: a key already down is where he starts from, never a press
   G.n = M.stepN;
+  const j = inp.world();
   G.V.push({ t:G.t, x:c.vx, y:c.vy, m:hyp(j.x, j.y) }); while (G.t - G.V[0].t > MOVES.run.look) G.V.shift();
-  let pair = null;
+  let pair = null;                                         // the keyboard's own: a controller's d-pad only runs
   for (const code of G.keys) if (!inp.keys.has(code)) { G.keys.delete(code); if (G.cur && G.cur.code === code) runEnd(G); }
-  for (const code of inp.keys) if (!G.keys.has(code)) { G.keys.add(code); const dir = runKeyDir(inp, code, d); if (dir) pair = runStart(G, dir, code) || pair; }
-  if (stick) {
-    if (!thumb && pk && hyp(pk.x, pk.y) > hyp(j.x, j.y) + 0.15) { const q = turn(pk); pair = runFeed(G, q.x*d, q.y*d); }   // a flick over between two steps: its furthest point first, then where the thumb is now
-    pair = runFeed(G, p.x*d, p.y*d) || pair;
-  }
-  if (thumb) pair = runThumb(inp, G, fresh, pk, p => { const q = turn(p); return { x:q.x*d, y:q.y*d }; }) || pair;   // both at once: one move, the thumb's, and `cd` keeps the other's back
-  if (pair) runFire(t, c, pair, G);
+  for (const code of inp.keys) if (!G.keys.has(code)) { G.keys.add(code); const dir = code.startsWith('Pad') ? null : runKeyDir(inp, code, d); if (dir) pair = runStart(G, dir, code) || pair; }
+  if (ask && c.hold >= MOVES.run.since) {                  // asked for in his first moments on the ball, it waits for them to pass
+    inp.mv = null;
+    runFire(t, c, ask.tap ? runDummySide(c) : RUN_ONE[runWay(inp.seat, ask, d)], { V:[] });   // he runs on with the pace he has: the thumb that steers him never left it
+  } else if (pair) runFire(t, c, pair, G);
 }

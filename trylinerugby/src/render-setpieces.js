@@ -223,22 +223,22 @@ function cutTag(text, g) {
    other player's until his choice locks. [[seat, text], ...], Player 1's first */
 const KEYCAP = { KeyW:'W', KeyA:'A', KeyS:'S', KeyD:'D', KeyF:'F', KeyG:'G', KeyH:'H', KeyJ:'J', KeyK:'K', KeyL:'L', Slash:'/', Period:'.', Comma:',', Space:K_('Space'), ShiftLeft:K_('Shift'), ShiftRight:K_('Shift'), Numpad1:K_('Num 1'), Numpad2:K_('Num 2'), Numpad3:K_('Num 3') };
 const keyCap = code => { const k = KEYCAP[code]; return k && k.length > 1 ? T_(k) : k; };   // a key's name as shown: the letters are the keyboard's own in every language
-function seatKey(s, act) {                                 // what seat s presses for an action, as the screen names it: a keycap, or a controller button by its position
+function seatKey(s, act, word) {                           // what seat s presses for an action, as the screen names it: a keycap, or a controller button by its position (word: the action's own, which can move it: padPlace, src/input-devices.js)
   const sch = seatScheme(s);
-  if (!sch) return act === 'a' ? T_('Bottom Button') : act === 'b' ? T_('Right Button') : act === 'c' ? T_('Shoulder##controller button') : act === 'x' ? T_('Stick##joystick') : T_('Stick##joystick');
+  if (!sch) return padName(act, word);
   if (act === 'x') return sch === 'right' ? T_('Arrows##keys') : 'A D';   // a sideways step or guard
   if (act === 'm') return sch === 'right' ? T_('Arrows##keys') : 'W A S D';
   return keyCap(KB[sch][act][0]) || KB[sch][act][0];
 }
 function cutCues(c) {
-  const out = [], key = (t, act) => seatKey(seatOfTeam(t), act);
+  const out = [], key = (t, act, word) => seatKey(seatOfTeam(t), act, word);
   if (c.kind === 'scrum') { for (const t of [0, 1]) out.push([seatOfTeam(t), key(t, 'a') + ' · ' + T_('Push')]); return out; }
   if (c.kind === 'lineout') { for (const t of [0, 1]) out.push([seatOfTeam(t), key(t, 'a') + ' · ' + T_('Jump')]); return out; }
   if (c.kind === 'maul') return c.result ? out : maulCues(c);   // src/maul.js
   if (c.kind === 'goal') { const t = c.g.team; if (!c.after && !c.g.out && !c.g.watch) out.push([seatOfTeam(t), c.g.type === 'drop' ? key(t, 'b') + ' · ' + T_('Drop Goal') : T_('Hold {0}##keep this key down', key(t, 'a')) + ' · ' + T_('Kick')]); return out; }
   if (c.out != null) return out;
   const k = c.kind, U = c.own, O = 1 - c.own;
-  out.push([seatOfTeam(U), k === 'past' ? key(U, 'x') + ' · ' + T_('Step Left') + ' · ' + T_('Step Right') : k === 'pass' ? T_('{0} Pass##press this key', key(U, 'a')) + ' · ' + T_('{0} Dummy##press this key', key(U, 'b')) : k === 'tackle' ? key(U, 'a') + ' · ' + T_('Tackle') : key(U, 'a') + ' · ' + T_('Block')]);
+  out.push([seatOfTeam(U), k === 'past' ? key(U, 'x') + ' · ' + T_('Step Left') + ' · ' + T_('Step Right') : k === 'pass' ? T_('{0} Pass##press this key', key(U, 'a')) + ' · ' + T_('{0} Dummy##press this key', key(U, 'b')) : k === 'tackle' ? key(U, 'a', 'Tackle') + ' · ' + T_('Tackle') : key(U, 'a', 'Block') + ' · ' + T_('Block')]);
   if (!c.locked) out.push([seatOfTeam(O), k === 'past' ? key(O, 'x') + ' · ' + T_('Guard Left') + ' · ' + T_('Guard Right') : k === 'pass' ? key(O, 'x') + ' · ' + T_('Drift##defence') + ' · ' + T_('Rush##defence') : k === 'tackle' ? key(O, 'x') + ' · ' + T_('Step Left') + ' · ' + T_('Step Right') : key(O, 'b') + ' · ' + T_('Dummy')]);
   out.sort((a, b) => a[0] - b[0]);
   return out;

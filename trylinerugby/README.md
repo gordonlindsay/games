@@ -960,6 +960,15 @@ python3 tools/blender/contact_sheet.py sheet.png      # a tinted contact sheet o
 - **Reduced Motion** keeps one steady camera at the side, wide enough from the start for a kick ahead. A goal kick keeps its own 2D view, and so does the opening pan.
 - **Checked** by `node tools/replay-3d.mjs` (default gate): the models, no pose more than a few centimetres into the ground, a planted foot that stays put, the camera inside the boards with the ball in the picture, the scorer down over the line, nobody jumping from one frame to the next, a slow phone's way back to 2D, the match and its luck unchanged, the 2D replay call for call without WebGL 2, and in Chrome each ground in each weather with the scorer, the ball and the turf where the camera says they are, a lost context and a page without WebGL 2. **Not measured:** a real iPhone.
 
+**A Move button, and a controller as asked (2026-12-27, 1.41).** The owner: "I've been trying to play on mobile with a double flick for the special moves and it's not working", and a list of what each of a PlayStation controller's buttons should be. From pictures he chose the Move button, flicked itself.
+
+- **On a phone** the runner's moves are one flick of **Move**: up Goose Step, left or right a Side Step, down Hand-Off, a tap a Dummy. The double flick is gone. See [Controls](#controls).
+- **On a controller** X passes or changes player, Circle tackles, Triangle kicks, Square is the longer pass, L1 changes player, R1, L2 and R2 sprint, and the right stick makes the moves: flicked, or pressed in for a Dummy. The whole table, every moment by every button, is under [Controls](#controls).
+- **On a keyboard** I with a direction is a move, and two quick presses still are.
+- **What the moves do**, cost and how often they come off is as it was, and a match nobody makes one in is the same to the draw (`tools/running-moves.mjs`, section 8: its pins did not move).
+- **Everything that says what to press** follows: the hint cards, How to Play (a short window shows the keyboard's row or the controller's, whichever was used last), the tutorial, the Skill Games, Watch How, the buttons' corner badges and the join screen. New lines are in English and wait for translation.
+- **Checked** by `tools/controls.mjs`: the README's own table pressed cell by cell, presses held while the ball changes hands, the longer pass, and in Chrome with real touches Move flicked every way in every camera with one finger steering and one on Sprint, at every phone size.
+
 **Small faults (2026-12-27, 1.40).** The owner, of a list of what was left: "Yes".
 
 - **A controller keeps its place.** Leaving Manage, or any page the main menu opened, the ring is on the button you came from. It was nowhere, and the next press started a Quick Match (`goHome`, `src/ui-menus.js`).
@@ -969,7 +978,7 @@ python3 tools/blender/contact_sheet.py sheet.png      # a tinted contact sheet o
 - **A PlayStation controller's own order.** The owner, on a Mac: "it thinks square is X and some of the control mapping seems to be off". A browser that does not know the controller hands its buttons over in its own order, Square first, and the game read them by place: Square was Pass, X was Kick, and the rest did nothing. A controller with a dozen buttons and no mapping is read in that order now, its d-pad's dial too (`padSony`, `padButtons`, `src/input-devices.js`), which is most plain pads' order as well. The makes with an order of their own keep their first two buttons and the stick, as before.
 - **Hints with a controller.** "Some of the pop-ups that were showing hints, I was unable to select them with the controller": a page's first-time hint goes at any press, Share turns the hints in play off and on, and the Hints tick on a card can be reached.
 - **Checked** by `tools/people-3d.mjs` (every hoop's edge, five poses, two builds), `tools/look-people.mjs`, `tools/manage-bar.mjs`, `tools/club-crowds.mjs` and `tools/input-lifecycle.mjs` (every button, in each of the three ways a browser may give them).
-**Top in 3D (2026-12-27).** The owner, after the Skill Games: "Yes update top view also". Open play in Top has the match's players, in one player and Two Player. The controls, the camera and the game are as they were.
+**Top in 3D (2026-12-27, 1.42).** The owner, after the Skill Games: "Yes update top view also". Open play in Top has the match's players, in one player and Two Player. The controls, the camera and the game are as they were.
 
 - **How** (`topCam`, `src/render-match.js`): the grass is still seen from straight above, and the players stand on it as from High, half as large again and a little more (`TOP3D.size`). `topCam` is a camera so far off that nothing shrinks with distance, so the behind views' own drawing lays a player, a tackle and a ruck where Top's marks are.
 - **Marks:** the rings stay on the grass. The pointer, the words, the seat tags and your player's star stand clear of his head (`BV.tall`).
@@ -2055,52 +2064,80 @@ The ladder would have gone backwards at County, so that is what moved, and only 
 
 | | With the ball | Without it |
 |---|---|---|
-| Stick | Run. Two quick pushes make a runner's move (below) | Run. In a ruck, place the teammate who will pick the ball up. Pass, Kick and Tackle stay dead until it is out |
+| Stick | Run. It never makes a runner's move | Run. In a ruck, place the teammate who will pick the ball up. Pass, Kick and Tackle stay dead until it is out |
 | Big button | Pass to the ringed teammate. A tap is a short pass to the nearest man on your side; the ring is white when he is free and tints when a defender is on him. Hold for a longer pass: the length fills round your man and the ring steps out man by man, gold once it is past the nearest (it throws itself at 0.75s), with the tint inside the gold when that man is marked. Tilt to pick a side. Held in a tackle it reads Offload on the press, when a man is within 9m, and pulses. At a goal kick, hold to power and let go in the gold | Tackle: a dive at a carrier within 2.8m, an Ankle Tap from behind, a join on a carrier already held. It is dim when a press would do nothing |
 | Small button | Hold to power a kick, release to kick. A tap is a chip. In range it reads Drop Goal: hold it 0.2s for the close-up | Switch to the man in the dashed ring: the defender nearest the ball, or the next one if that is already you. If your man is behind the ball, the nearest teammate still in front. It pulses when he can still meet the ball |
+| Move | Flick it up, down, left or right for a runner's move (below), or tap it for a Dummy. It is dim while the last one cools and in a tackle. A finger resting on it sees what each way does | Not there, nor in a close-up or at a set piece |
 | Sprint | Hold for a burst of speed (x1.03 to x1.06 with the ball, by level). The ring is the meter: it drains while you hold (and through the ease-out after you let go) and refills when you let go | Hold to run a man down (x1.25, x1.20 on Hard). A press moves the ring to the man best placed to chase if yours is down or over 4m further off. It is dim when a press would do nothing, and then it does nothing |
 
-Keyboard: arrows or WASD, J, K, L (Sprint), P to pause. Two quick presses make a runner's move. J tapped is a short pass; held longer, a longer pass. At a goal kick the arrows steer and J is Kick; K held is Drop Goal.
+Keyboard: arrows or WASD, J, K, L (Sprint), P to pause. I with a direction key is a runner's move, and I by itself a Dummy; two quick presses of the direction keys make one too, as before (the only way on half a shared keyboard, which has no I). J tapped is a short pass; held longer, a longer pass. At a goal kick the arrows steer and J is Kick; K held is Drop Goal.
 
-Controller (any computer browser with the Gamepad API): stick or d-pad to run (two quick pushes make a runner's move), bottom button Pass, right button Kick, a shoulder or trigger Sprint, Start pauses. Press any button to connect it; it also drives the menus.
+**A controller's buttons (2026-12-27, 1.41).** The owner: "L1 should be change player. Triggers are either R1 or L2 or R2 should be sprint, that's fine. X to be switch or pass. Circle to be tackle. And we need to think about kick. I think that should be triangle", and by pop-up "Square for the longer pass". By position, so any make of pad is the same: X is the bottom button, Circle the right, Square the left, Triangle the top. The left stick or the d-pad runs, in every row. Options (Start) pauses, Share turns the hints off and on. Switch is changing player, as the button on the screen says it.
+
+<!-- controls: tools/controls.mjs reads this table and presses every cell -->
+
+| When | X | Circle | Square | Triangle | L1 | R1, L2, R2 | Right stick |
+|---|---|---|---|---|---|---|---|
+| You have the ball | Pass | None | Long Pass | Kick | None | Sprint | Move |
+| In range of the posts | Pass | None | Long Pass | Drop Goal | None | Sprint | Move |
+| Held in a tackle | Offload | None | Offload | Maul | None | Sprint | None |
+| Your pass in the air | None | None | None | None | None | Sprint | None |
+| They have the ball | Switch | Tackle | None | None | Switch | Sprint | None |
+| A loose ball | Switch | Tackle | None | None | Switch | Sprint | None |
+| Pro Mode, a team-mate has it | Call for Ball | None | None | None | None | Sprint | None |
+| Pro Mode, they have it | Tackle | Tackle | None | None | None | Sprint | None |
+| A ruck, a kick-off | None | None | None | None | None | Sprint | None |
+| Get Past | None | None | None | None | None | None | None |
+| Key Pass | Pass | None | None | Dummy | None | None | None |
+| Tackle, close up | Tackle | Tackle | None | None | None | None | None |
+| Block | Block | Block | None | None | None | None | None |
+| 2 Players, they defend your pass | None | None | None | Dummy | None | None | None |
+| Scrum, your ball | Push | None | None | None | None | None | None |
+| Scrum, their ball | Push | Push | None | None | None | None | None |
+| Lineout, your throw | Jump | None | None | None | None | None | None |
+| Lineout, their throw | Jump | Jump | None | None | None | None | None |
+| Maul, your ball | Push | None | None | None | None | None | None |
+| Maul, their ball | Push | Push | None | None | None | None | None |
+| Conversion or penalty kick | Kick | None | None | Kick | None | None | None |
+| Drop goal, close up | None | None | None | Kick | None | None | None |
+| Their kick | Skip | Skip | None | Skip | None | None | None |
+| The tutorial's card | Next | None | None | None | None | None | None |
+| A Skill Game with a button of its own | Big Button | Big Button | None | None | None | Sprint | None |
+
+- **In a close-up** X is the big button and Triangle the small one, Circle is the big one too when the ball is theirs, and a verdict on the screen is skipped by any of the three. The stick or the d-pad steps, guards, steers and aims there, as before.
+- **The penalty card, the pause card and every menu** are as they were: X chooses, Circle is Back (Resume on the pause card), the shoulders jump a country on the team screen, Square and Triangle lift the ring there. **Watch How**: Options skips, and nothing else ends it.
+- **A press keeps the job it was pressed for** (`padDoes`, `padPress`, `padLift`, `src/input-devices.js`). A Pass whose ball is lost under the thumb is not a change of player, and if the ball changes hands in the very step it is pressed it does nothing. A release always reaches what its press began. Two buttons with one job (X, then Square) never hold each other up: the later has it. Sprint lasts while any of its three is down.
+- **Square, the longer pass**: the second man out at once, on the side the stick tilts, and further out man by man while it is held, as a hold of X goes (`passPlan`, `src/passing.js`). With the stick level it goes to the usual side if there is a second man there, else to the other. With one man that side, he gets it. Holding X still lengthens a pass as it did.
+- **A pad no browser maps**, of a make with an order of its own, has its first two buttons and its left stick only, as before: they do what the big and the small button on the screen do.
+
+(Any computer browser with the Gamepad API.) Press any button to connect it.
 
 Two player on one keyboard: Player 1 W A S D with F G H (Pass, Kick, Sprint), Player 2 the arrows with / . , (or Numpad 1 2 3). A controller takes a seat with one press on the join screen, and the other seat keeps the solo map. The Pass key (F or /) is also Tackle, Push at a scrum, Jump at a lineout and the goal kick (hold it, let go in the gold); it holds for a longer pass. The Kick key (G or .) is also Switch, Drop Goal (hold it in range) and Dummy. Sprint (H or ,) is a hold on that side's own meter. P, Escape or Start pauses from either seat. In a duel the other player guards, drifts or steps with his run keys or stick before the ring opens, or presses Kick for a Dummy as the passer. On the menus and cards in two player W A S D and the arrows move the ring, F and / press, G, . and Escape go back; a pad's stick, bottom and right buttons do the same. The join screen's legend lights each key while it is held: a laptop keyboard that can't hold both players' keys at once shows it there, and a second USB keyboard fixes the rollover (the browser can't tell keyboards apart, so nothing needs setting).
 
 Controllers need HTTPS or localhost (the Gamepad API is off on an insecure page), and a pad shows up only after a press. A pad press can't start the sound; any key or click does. Steam's desktop layout can turn a pad into arrow keys and Escape, which would drive Player 2's half and pause the match: turn Steam Input off for the browser.
 
-**The runner's moves (2026-12-24).** The owner: "Up twice goose step, down twice hand off, right left side step left, left right side step right, left twice dummy left, right twice dummy right". Directions are the runner's own whichever camera is on: up is toward the line he attacks, right is his right. On Top and in Two Player he runs across the screen, so his up is across it; the hint cards name the way the stick goes on the screen.
+**The runner's moves (2026-12-24; one flick since 2026-12-27).** They were two quick pushes of the stick. The owner, three days on: "I've been trying to play on mobile with a double flick for the special moves and it's not working. So I've been thinking about whether we need to use another button, so a button and a direction to denote a skill." From pictures he chose a **Move** button, flicked by the right thumb while the left one steers; on a controller the right stick. Directions are the runner's own whichever camera is on: up is toward the line he attacks, right is his right. On Top and in Two Player he runs across the screen, so his up is across it: a flick is read by where it points on the screen and turned as the running stick is (`runWay`, `src/running-moves.js`), and the hint cards name the way it goes there.
 
-| Push | Move | What it does | What it costs |
+| Flick | Move | What it does | What it costs |
 |---|---|---|---|
-| Up, up | Goose Step | A stutter, then a burst (x1.10 for 0.9s). A defender chasing or coming across may be left at half pace for 0.6s, more often with more Pace | A tackler square in front is not fooled, and holds x1.25 in the stutter |
-| Down, down | Hand-Off | For half a second a tackle from the front or side holds x0.6, less 0.06 for each point of Power over theirs. One he breaks is a Hand-Off and he keeps his pace | Nothing from behind (x1.2). A little slower with the arm out, and x1.2 for 0.4s if nobody came |
-| Right, left | Side Step, left | A dart to that side: tackles hold x0.65 for 0.35s, and a man committed on his line may be left standing | Slower for half a second. Into a man on that side it is worth much less |
-| Left, right | Side Step, right | The same, the other way | |
-| Left, left | Dummy, left | Shows a pass to the nearest team-mate on that side. The nearest defender ahead may go with it | Nobody on that side, or he isn't fooled: slower and x1.15 to tackle for half a second |
-| Right, right | Dummy, right | The same, the other way | |
+| Up, the way he runs | Goose Step | A stutter, then a burst (x1.10 for 0.9s). A defender chasing or coming across may be left at half pace for 0.6s, more often with more Pace | A tackler square in front is not fooled, and holds x1.25 in the stutter |
+| Down | Hand-Off | For half a second a tackle from the front or side holds x0.6, less 0.06 for each point of Power over theirs. One he breaks is a Hand-Off and he keeps his pace | Nothing from behind (x1.2). A little slower with the arm out, and x1.2 for 0.4s if nobody came |
+| Left or right | Side Step, that way | A dart to that side: tackles hold x0.65 for 0.35s, and a man committed on his line may be left standing | Slower for half a second. Into a man on that side it is worth much less |
+| A tap; the right stick pressed in; I alone | Dummy | Shows a pass to the nearest team-mate on the side where it would do most: with one on each side, the one that takes the man in front further off his line. The nearest defender ahead may go with it | Nobody to show it to, or he isn't fooled: slower and x1.15 to tackle for half a second |
 
-- **How it is read.** A push is the stick past 0.65 within about 37 degrees of a direction. The first may last 0.22s at most and the second must start within 0.25s of it, with the stick eased between them. The thumb may lift between the two. A key or d-pad button is a push while it is down. A direction held, a swerve through forward and a slow weave are steering. The same side again by way of forward (left, on, left) is still two pushes.
-- **A thumb on the glass** is read from two places at once: where it is held, and the ring's middle, as it was before these flicks dragged it (`runThumb`, `MOVES.run.thumb`). Read from the ring alone, which follows a long flick, one 95px flick left made a Side Step to the right; read only from where the thumb was held, a thumb eased back to the middle made the wrong move or none (the two reviews of 24 Dec 2026). Going from one place to the other is easing off or running on, never a push, unless the thumb goes 8px beyond. A thumb that stops in the middle for 0.12s holds it there, so two pushes toward where it had been count, whether he then runs on, lifts or comes back. A flick counts only from a thumb at rest. A Side Step made in one quick sweep across the middle counts even where no frame catches the thumb in the middle: the way from one sample to the next is judged, not only the samples. Steering is as it was.
-
-  Measured over 13,392 thumbs (held forward, right, left, diagonally, after a drift or just down; pushes of 45 to 110px, 50 to 110ms a leg, at 30 to 120Hz; Adults and Kids), next to the ring alone (01ba4c3):
-
-  | | Ring alone | Now |
-  |---|---|---|
-  | From the middle, 45 to 85px: right / wrong / nothing | 96.9 / 0 / 3.1% | 96.5 / 0 / 3.5% |
-  | From the middle, 110px | 46.6 / 26.7 / 26.7% | 98.9 / 0 / 1.1% |
-  | From where it is held, 45 to 85px | 28.3 / 12.6 / 59.1% | 86.3 / 0 / 13.7% |
-  | From where it is held, 110px | 29.6 / 36.8 / 33.6% | 99.2 / 0 / 0.8% |
-
-  Most of what does nothing is a short pull that ends just in the middle, which could be either. Steering by thumb sets off at most 0.2 moves a match, 0.7 weaving hard (2.5 and 3.7 on the ring alone).
-- **One at a time.** 1.5s between moves, whichever they are. He runs on with the pace he had as he began, and no more: as the first push starts, or as he eases the stick for it (a thumb coming back to the middle first, up to 0.25s, 0.40s on Kids and Minis). At first he took his best pace of the last 0.6s, which gave back what a swerve or a knock had just cost him, whether the move worked or not.
+- **The Move button** (`src/input-touch.js`) is 68px, left of Kick and a little below it, there only while your man has the ball in open play. A flick counts as soon as the finger has gone 20px (`FLICK.px`), whatever it does after, and is the nearest of the four ways. Let go inside 0.3s without one it is a tap, the Dummy. Held longer, the four names come up round it and letting go does nothing, so it teaches itself. It works while another thumb steers and a finger holds Sprint. A second finger on it, a cancelled touch, a pause, a close-up or the ball gone make nothing, and that finger must come off and press again.
+- **The right stick** counts past 0.6 of its way, once, and must come back inside 0.35 before the next. One held over from a card or a close-up is not a flick. Pressing it in is the Dummy: the simplest thing a thumb already on it can do.
+- **The keyboard** has I with a direction key, pressed while I is down or up to 0.15s before it. The run goes on; the key back toward his own line does not turn him round. Two quick presses are as they were: the first no longer than 0.22s, the second within 0.25s of its end (0.30s and 0.40s on Kids and Minis), read once a step.
+- **Steering never makes a move now**, on any device: the stick, a swiping thumb and the d-pad only run. The two readers that told a thumb's pushes from its steering (`runThumb`, 24 and 25 December) are gone with the double push. A flick in his first 0.1s on the ball waits for it to pass.
+- **One at a time.** 1.5s between moves, whichever they are; Move is dim meanwhile. He runs on with the pace he has. After two presses of the keys that is the pace he had as he began, or as he let go of them for it (up to 0.25s, 0.40s on Kids and Minis), and no more. At first he took his best pace of the last 0.6s, which gave back what a swerve or a knock had just cost him, whether the move worked or not.
 - **They fade a little.** The owner, 24 Dec 2026: "All skill moves should have slightly decreasing effectiveness over time during the match". What each of the six gains shrinks steadily with the share of the match played, by up to 3% on Juniors, 12% on Adults and 18% on Professional at full time (`fade`). Half time does not reset it, a half's Last Play counts as that half's end, and extra time stays at the full-time level. The Side Step's dart does most of its work, so it loses only x0.6 of that (`step.tire`): losing all of it, the whole move faded twice as fast as the others. In Two Player both sides fade alike. Two points are inferred, not his words: that the size follows the difficulty, and that only gains fade, so a move that fails never costs more late on. Kids, Minis and the Skill Games have no fade.
 - **A Goose Step they have just seen.** The owner, the same day: "Goose step yes fall but depending on difficulty". Computer-run defenders within 20m of a Goose Step are wary of another for 6s: they fall for it 0.9 as often on Juniors, 0.25 on Adults and 0.1 on Professional, and he gets all, a quarter or none of the burst (`wary`). It is that move only, forgotten at half time and in a new match, and off for Kids, Minis and the Skill Games. The two rules multiply, so a fresh Goose Step late in a match still keeps at least 82% of its worth.
 - **His word** ("Goose Step", "Not Fooled" and the rest) stands clear of the marker of the runner you steer, on every camera, by the rules the possession call uses. Two at once (Side Step, then Fend) never share a place. Once play stops a word stays where it was, as a restart moves him. `MOVES='{"run":{"words":false}}'` is the drawing before it, which `kits.mjs` uses for its older baseline.
-- **Who has them.** Every level and every mode you carry the ball in (the owner, the same day: "Implement those controls for all"). Minis is tag rugby, so it has no Hand-Off ("Ok yes minis no handoff"): down twice does nothing there, at no cost, and How to Play and the hints leave it out. The Skill Games the youngest play with tags have none either. On Kids and Minis the first push may last 0.30s and the gap 0.40s, and every cost is halved (`mild`). Under rules with no fend (Junior in `src/data.js`, which no match plays yet) the Hand-Off is a gentle one: it keeps the nearest man off for 0.6s and nobody falls. The CPU makes none of them; its own step, its Hard dummy and the fend that happens by itself are as they were. In Two Player no draw ever wrong-foots the man the other player runs.
+- **Who has them.** Every level and every mode you carry the ball in (the owner, the same day: "Implement those controls for all"). Minis is tag rugby, so it has no Hand-Off ("Ok yes minis no handoff"): a flick back does nothing there, at no cost, and How to Play, the hints and the names round Move leave it out. The Skill Games the youngest play with tags have none either. On Kids and Minis every cost is halved (`mild`). Under rules with no fend (Junior in `src/data.js`, which no match plays yet) the Hand-Off is a gentle one: it keeps the nearest man off for 0.6s and nobody falls. The CPU makes none of them; its own step, its Hard dummy and the fend that happens by itself are as they were. In Two Player no draw ever wrong-foots the man the other player runs.
 - **A steadier runner.** The old flick went off by itself about 20 times a match whenever a runner swerved near a tackler. Without it a player who makes no move would lose more often, so a computer-run defender's tackle on your ringed carrier now holds x0.87 as often (`feet`; x0.95 on Kids and Minis, whose thumbs rarely set the old flick off).
-- **The levers** are `MOVES.run` in `src/duels.js`; the reading and the rules are `src/running-moves.js`. `MOVES='{"run":{"on":false}}'` is the old inputs for everyone, draw for draw. `RUN_MOVES=0.6 PROFILE=casual node tools/bot.mjs` plays a casual adult who uses them.
+- **The levers** are `MOVES.run` in `src/duels.js`; the rules and the asking are `src/running-moves.js`. `MOVES='{"run":{"on":false}}'` is the old inputs for everyone, draw for draw. `RUN_MOVES=0.6 PROFILE=casual node tools/bot.mjs` plays a casual adult who uses them.
 
-Measured on the first version (PR 99, before the fade, the wariness and the pace fix above), with a casual adult (`PROFILE=casual`, 2-minute halves, 300 matches a cell, SEED 7). Used well is about 20 moves a match on Juniors and Adults and 15 on Professional:
+Measured on the first version (PR 99, two pushes of the stick, before the fade, the wariness and the pace fix above), with a casual adult (`PROFILE=casual`, 2-minute halves, 300 matches a cell, SEED 7). Used well is about 20 moves a match on Juniors and Adults and 15 on Professional:
 
 | | Before | No moves | Used well |
 |---|---|---|---|
@@ -2159,6 +2196,10 @@ These are bot figures, measured before the arc's cap (`PASS_LEN.top`), which mov
 Before the hold set the length, the long pass was checked with `bot.mjs`, 36 matches a difficulty at SEED 1 and again at SEED 2 (72 matches, 4-minute halves, duels live). Wins were 100% / 84.7% / 55.6% (Easy / Normal / Hard), against 99.0 / 87.8 / 52.0 in the measured table below. The scripted player still taps, so every long pass in that run was the CPU's: about 2.6 / 3.4 / 3.5 a match.
 
 ### How to Play (2026-11-09)
+
+Since 1.41 the picture has Move in the fan with the five moves above it in Move's own yellow and chalk, headed by how the device in hand asks
+for them: Flick Move, I and a Direction, or Flick the Right Stick. They took the place of the stick's two pushes. The Controller row has nine
+parts, by place, on two lines; in a window up to 460px tall only the row of the device used last shows. What follows is the rest of it.
 
 Gordon: "'how to play' says 'repeat tutorial' but none ever shows. it's a block of text - better to show controls from a UI
 perspective and leave it there". It is now a picture of the match screen sideways: the stick's ring and knob in its resting
@@ -2239,9 +2280,9 @@ The hints card (`#hc0` top-left, `#hc1` top-right for Player 2) names the close-
 "Flick on Gold" / "Pass or Dummy On Gold" / "Tackle On Gold" / "Block On Gold" (the chooser's "Guard a Shoulder", "Drift
 or Rush", "Step Left or Right", "Dummy: Tap It" in two player), the scrum's two rows, the lineout's one, the maul's two (Steer With the Stick, Steer on a keyboard; Tap Push to Drive), the kick cards
 ("Let Go in the Gold": Steer the Arrow, Hold It; "Before They Reach You": Steer, Let Go in the Gold), and the open-play
-cards (Long Pass: Skips a Man, Hold It; Sprint: Hold It; Side Step: Near a Tackler, Flick Across; Dummy: Fakes the Pass,
-Pull Back, Push On; Offload: As You're Tackled, Tap It; Drop Goal: In Range, Hold It), with Tap Across / Tap Back and
-Step on Gold on a keyboard. The tick on the card, the Hints row on the home, the pause card's switch, the join cards' ticks and
+cards (Long Pass: Skips a Man, Hold It, or on a controller its own button, Tap It; Sprint: Hold It; the runner's moves, with the Move
+chip and Flick Up, Flick Left and so on, by where it goes on the screen, the Right Stick on a controller and two quick presses on keys; Offload: As You're Tackled, Tap It; Drop Goal: In Range, Hold It), with
+Step on Gold on a keyboard. A controller's badge is the button's place for the job it has at that moment (`padPlace`, `src/input-devices.js`). The tick on the card, the Hints row on the home, the pause card's switch, the join cards' ticks and
 the penalty card's tick all set the same thing (`settings.hints`, or `settings.twoHints` by half in two player) and save
 it as they are pressed. The card's limit is `min(340px, 50% - 116px)` from 12px in; in two player (`.hc.two`) the
 scorebug's seat tags reach 116px either side of centre, so Player 1's limit is `50% - 140px` and Player 2's, 62px in by
