@@ -11,6 +11,7 @@ process.env.SEED ??= '11';
 const { T, rndCalls, reseed } = await import('./harness.mjs');
 const D = T.debug, A = T.matchday, X = T.scenes3d, R = T.replay3d, S = D.settings(), W = 844, H = 390;
 Object.assign(S, { sound:false, presentation:false, commentary:false, fieldCalls:false }); D.view(W, H);
+if (process.env.PEOPLE) { const f = fs.readFileSync(new URL('../' + T.people3d.cfg.file, import.meta.url)); T.people3d.install(f.buffer.slice(f.byteOffset, f.byteOffset + f.length)); T.people3d.state.state = 'ready'; T.people3d.turn(true); }   // PEOPLE=1: the same numbers with the new people (tools/people-3d.mjs runs it so)
 let checks = 0; const ok = (c, m) => { assert(c, m); checks++; };
 const open = (own = 0, more = {}) => { A.end(); T.newMatch(0, 3, { halfLen:240, diff:1, duels:'live', humans:[own === 0, own === 1], headless:false, ...more }); D.setMode('match'); D.setTwo(false); A.begin(); T.M.tut = null; return T.M; };
 
@@ -123,6 +124,23 @@ for (const [kind, out, res, arm] of [['past', 'broken', 'late', true], ['tackle'
   for (let t = 0; t <= c.tk + 0.35; t += 1/60) { set(t); frame(c, t); }
   const was = m.rules, a = shot(); m.rules = { ...was, id:'minis' }; const b = shot(); m.rules = was; ok(shot() === a && (a !== b) === arm, `${kind}, ${out}: ${arm ? 'the arm that comes out for an adult stays in for Minis' : 'with no fend in it, nothing changes for Minis'}`);
 }
+// the ball goes across to the other arm for a hand-off, and does not jump there (27 Dec 2026). Against his chest, both arms, both kinds
+{
+  let far = 0, where = ''; const sides = new Set(), sub = (a, b) => a.map((v, i) => v - b[i]);
+  for (const [kind, out, res, who] of [['past', 'broken', 'late', 0], ['tackle', 'missed', 'late', 1]]) for (const v of [0.1, 0.35, 0.6, 0.85]) {
+    open(0); const c = cutOf(kind, 0, 1), set = judge(c, out, res); set(0); frame(c, 0); c.s3.v[1] = v; if (kind === 'tackle') { c.stepAt = null; c.stepDir = 0; } sides.add(v < 0.5); let last = null;
+    for (let t = 0; t < c.tk + 0.7; t += 1/60) { set(t); const F = frame(c, t).F, at = sub(F.ball, F.men[who].chest); if (last && t > c.tk - 0.25) { const j = Math.hypot(...sub(at, last)); if (j > far) { far = j; where = `${kind} ${v} at ${(t - c.tk).toFixed(2)}`; } } last = at; }
+  }
+  ok(far < 0.115, `the ball goes across for a hand-off, ${far.toFixed(2)} m in a frame at most (${where})`);
+}
+// a man put on his back in a big hit: his legs are along the grass, and not through the neck of the man who put him there
+if (process.env.PEOPLE) for (const g of [0, 1]) for (const own of [0, 1]) for (const v of [0.1, 0.6]) {
+  open(own); for (const p of T.M.players) T.behind.lookOf(p).g = g; const c = cutOf('tackle', own, 1), set = judge(c, 'bighit', 'perfect'); set(0); frame(c, 0); c.s3.v = [v, v, 0.5, 0.5]; let near = 9, arm = 9, up = -9;
+  const place = (m, b) => { const q = T.people3d.stood(m).at[b], w = m.model; return [0, 1, 2].map(i => w[i]*q[0] + w[4+i]*q[1] + w[8+i]*q[2] + w[12+i]); }, off = (n, a, z) => { const d = z.map((x, i) => x - a[i]), u = Math.max(0, Math.min(1, d.reduce((s, x, i) => s + x*(n[i] - a[i]), 0)/d.reduce((s, x) => s + x*x, 0))); return Math.hypot(...n.map((x, i) => x - a[i] - d[i]*u)); };
+  for (let t = c.tk + 0.4; t < c.tk + 1.2; t += 0.1) { set(t); const [A, K] = frame(c, t).F.men; ok(A.body.name.endsWith(g ? '.f' : '.m'), 'the build asked for');
+    for (const S of ['R', 'L']) { for (const b of ['neck', 'head']) for (const [j, k] of [['calf', 'foot'], ['thigh', 'calf']]) near = Math.min(near, off(place(A, b), place(K, j + S), place(K, k + S))); const e = place(A, 'fore' + S); arm = Math.min(arm, off(A.head, place(A, 'arm' + S), e), off(A.head, e, place(A, 'hand' + S))); up = Math.max(up, e[1] - A.head[1]); } }
+  ok(near > 0.10, `a big hit, side ${own}: his legs are ${near.toFixed(2)} m clear of the tackler's neck`); ok(arm > 0.12 && up < 0.05, `a big hit, side ${own}: the tackler's arms lie beside his head, ${arm.toFixed(2)} m from it, and no elbow stands up over it (${up.toFixed(2)} m)`);
+}
 for (const won of [true, false]) for (const y of [2, 30, 51, 68]) {
   const { m, s } = ruck(won, { y, dom:true }), calls = rndCalls(), was = JSON.stringify(m.players.map(p => [p.x, p.y, p.down])), G = X.ruck(s, won), name = `a ruck ${won ? 'stolen' : 'held'}, ${y} m across`; ok(G, name + ': shown');
   let last = null, jump = 0, F = null; ok(!won || G.thief === m.ball.carrier, `${name}: the thief is the man the engine gave it to`);
@@ -182,6 +200,8 @@ try {
   await send('Page.addScriptToEvaluateOnNewDocument', { source:'window.requestAnimationFrame = () => 0; window.__z = 1; window.__n = 0; Math.random = () => { __n++; __z = (Math.imul(__z, 1664525) + 1013904223) >>> 0; return __z/4294967296; };' });   // the page's own loop never turns: every step here is this check's. The game keeps the Math.random it loads with, so the seed goes in first
   await send('Page.navigate', { url:`http://127.0.0.1:${server.address().port}/index.html` });
   for (let i = 0; i < 200; i++) { await wait(200); if (await ev('!!window.__tryline && document.readyState === "complete"')) break; }
+  // the new people first, as a phone has them: all that follows runs in one go, with no moment for a file to arrive in
+  if (await ev('!!document.createElement("canvas").getContext("webgl2") && __tryline.people3d.cfg.on')) { let got = ''; await ev('__tryline.people3d.load(), 0'); for (let i = 0; i < 100 && got !== 'ready'; i++) { await wait(100); got = await ev('__tryline.people3d.state.state'); } ok(got === 'ready', `Chrome: the new people arrive (${got})`); }
   const r = JSON.parse(await ev(`(() => { const T = __tryline, D = T.debug, A = T.matchday, X = T.scenes3d, R = T.replay3d, S = D.settings(), out = { scenes:{} };
     if (typeof WebGL2RenderingContext === 'undefined' || !document.createElement('canvas').getContext('webgl2')) return JSON.stringify({ none:true });
     Object.assign(S, { sound:false, presentation:false, commentary:false, fieldCalls:false });
@@ -196,7 +216,7 @@ try {
       for (const [kind, diff] of [['tackle', 1], ['past', 1], ['pass', 1], ['block', 1], ['past', 0]]) { A.end(); T.newMatch(0, 3, { halfLen:240, diff, duels:'live', headless:false }); D.setMode('match'); D.setTwo(false); A.begin(); T.M.tut = null; const c = T.forceDuel(kind); T.M.tut = null; const t = c.centre, P = D.duelPose(c, t), F = X.frame(c, t, P, D.duelPose(c, t - 0.12), D.duelCam(c)), shot = c.s3.shot, bare = { ...F, men:[] };
         const none = grab(shot, { ...bare, cue:null }), alone = grab(shot, bare); grab(shot, { ...bare, cue:null }); X.cue(c, P, t, X.project(F.lens), F.lens.eye[1]); const flat = take(), men = grab(shot, { ...F, cue:null }), full = grab(shot, F);
         const all = differ(none, alone), two = differ(none, flat), seen = differ(men, full); let both = 0, off = 0, stray = 0; for (const i of all) if (two.has(i)) both++; for (const i of new Set([...all, ...two])) off += by(alone, flat, 4*i)/3; for (const i of seen) if (!all.has(i)) stray++;
-        let feet = 0, over = 0; if (kind !== 'block') { const m = F.men[1], b = m.bones, w = m.model, pj = X.project(F.cam); for (const [k, s] of [['footL', -1], ['footR', 1]]) for (const y of [0, 0.06]) { const o = R.bones[k]*12, q = [s*m.body.hx, y, 0.06], p = [0, 1, 2].map(i => b[o+4*i]*q[0] + b[o+4*i+1]*q[1] + b[o+4*i+2]*q[2] + b[o+4*i+3]), at = pj(w[0]*p[0] + w[4]*p[1] + w[8]*p[2] + w[12], w[2]*p[0] + w[6]*p[1] + w[10]*p[2] + w[14], w[1]*p[0] + w[5]*p[1] + w[9]*p[2] + w[13]), i = Math.round(at.sy*v)*cv.width + Math.round(at.sx*v); if (all.has(i)) { feet++; if (seen.has(i)) over++; } } }
+        let feet = 0, over = 0; if (kind !== 'block') { const m = F.men[1], b = m.bones, w = m.model, pj = X.project(F.cam); for (const [k, s] of [['footL', -1], ['footR', 1]]) for (const y of [0, 0.06]) { const J = m.body.pp && m.body.J[k][0], o = (J ? T.people3d.state.H.bones.indexOf(k) : R.bones[k])*12, q = J ? [J[0], J[1] + y, 0.06] : [s*m.body.hx, y, 0.06], p = [0, 1, 2].map(i => b[o+4*i]*q[0] + b[o+4*i+1]*q[1] + b[o+4*i+2]*q[2] + b[o+4*i+3]), at = pj(w[0]*p[0] + w[4]*p[1] + w[8]*p[2] + w[12], w[2]*p[0] + w[6]*p[1] + w[10]*p[2] + w[14], w[1]*p[0] + w[5]*p[1] + w[9]*p[2] + w[13]), i = Math.round(at.sy*v)*cv.width + Math.round(at.sx*v); if (all.has(i)) { feet++; if (seen.has(i)) over++; } } }
         out.grass[kind + (diff ? '' : ' on Easy')] = { all:all.size, two:two.size, both, off:+(off/(all.size + two.size - both)).toFixed(1), seen:seen.size, stray, feet, over, lane:!!F.cue.lane, error:R.state.gl.getError() }; } }
     { open(); const c = T.forceDuel('tackle'); T.M.tut = null; c.t = 0.9; const a = draw(); X.cfg.on = false; const b = draw(); X.cfg.on = true; c.flat = true; const d = draw(); out.off = b.sum === d.sum && a.sum !== b.sum; }
     const play = on => { X.cfg.on = on; __z = 99; __n = 0; const m = open(), log = []; let shown = 0, drawn = 0, t3 = 0;

@@ -22,6 +22,7 @@ const R3_FINE = 1.6;                                        // the script's mesh
 
 const r3BodyCache = new Map();
 function r3Body(build, g) {                                 // one of six bodies: its sizes and its joints
+  if (P3.on) return p3Body(build, g);                       // the new people (src/people-3d.js): the same poses on a real body
   const key = build + (g ? '.f' : '.m');
   let B = r3BodyCache.get(key);
   if (B) return B;
@@ -242,8 +243,9 @@ function r3HairMesh(style) {
 
 /* ---------- a pose: where the hips, feet and hands are, as forty numbers, so any two can be mixed ----------
    0 hip x y z, 3 lean, 4 roll, 5 yaw, 6 twist, 7 bend, 8 side bend, 9 head turns x y z; a foot: x y z and its pitch, right 12, left 16; a hand:
-   in the chest's space x y z, how far it is held to the ground instead (0 or 1), and x y z there, right 20, left 27; the elbows' poles, right 34, left 37 */
-const R3_POSE = 40;
+   in the chest's space x y z, how far it is held to the ground instead (0 or 1), and x y z there, right 20, left 27; the elbows' poles, right 34, left 37.
+   From 40 on, for the new people alone (p3Solve) and nought in every pose here: each foot's turn, knee and toes, then each palm's turn, wrist and curl */
+const R3_POSE = 52;
 function r3Pose(o) {
   const q = new Float32Array(R3_POSE), set = (at, v) => v.forEach((x, i) => { q[at + i] = x; });
   set(0, o.hip); set(3, [o.lean || 0, o.roll || 0, o.yaw || 0, o.twist || 0, o.bend || 0, o.sbend || 0]); set(9, o.head || [0, 0, 0]);
@@ -268,16 +270,17 @@ function r3Mix(out, a, b, t, legs = t) {                    // legs: how much of
 function r3Mirror(q) {                                      // the same pose the other way round
   const o = new Float32Array(q);
   o[0] = -q[0]; for (const i of [4, 5, 6, 8, 10, 11]) o[i] = -q[i];
-  for (const [a, b, n] of [[12, 16, 4], [20, 27, 7], [34, 37, 3]]) for (let i = 0; i < n; i++) { o[a + i] = q[b + i]; o[b + i] = q[a + i]; }
-  for (const i of [12, 16, 20, 24, 27, 31, 34, 37]) o[i] = -o[i];
+  for (const [a, b, n] of [[12, 16, 4], [20, 27, 7], [34, 37, 3], [40, 43, 3], [46, 49, 3]]) for (let i = 0; i < n; i++) { o[a + i] = q[b + i]; o[b + i] = q[a + i]; }
+  for (const i of [12, 16, 20, 24, 27, 31, 34, 37, 40, 43]) o[i] = -o[i];
   return o;
 }
 const r3Hug = [[R3_BALL[0] + 0.105, R3_BALL[1] - 0.02, R3_BALL[2] + 0.01], [R3_BALL[0] - 0.105, R3_BALL[1] + 0.04, R3_BALL[2] - 0.01]], R3_HUG_ELBOW = [[0.8, -0.7, -0.3], [-0.8, -0.7, -0.3]];
+const r3HugOf = B => (B.pp ? { hand:p3Hug, elbow:P3_HUG_ELBOW } : { hand:r3Hug, elbow:R3_HUG_ELBOW });
 const r3ClipCache = new Map();
 function r3Clips(B) {                                       // the script's targets for this body, and four of the replay's own: the dive for the line
   let c = r3ClipCache.get(B.key);
   if (c) return c;
-  const { hx, sx } = B, hz = B.pivot, A = R3_ANKLE, z0 = R3_SHOULDER - 1.18, hug = { hand:r3Hug, elbow:R3_HUG_ELBOW };
+  const { hx, sx } = B, hz = B.pivot, A = R3_ANKLE, z0 = R3_SHOULDER - 1.18, hug = r3HugOf(B);
   const both = (f, l = f) => [f, [-l[0], ...l.slice(1)]];
   const idle = (b, br) => ({ hip:[0, 0, hz - 0.045 - b], lean:0.06, bend:0.02 + br, head:[-0.03, 0, 0], foot:[[hx*1.55, 0.05, A, 0], [-hx*1.55, -0.05, A, 0]],
     hand:both([sx + 0.055, 0.05, z0 - 0.50]), elbow:both([0.7, -1, 0]) });
@@ -325,6 +328,7 @@ function r3Clips(B) {                                       // the script's targ
       { hip:[0, -0.06, 0.165], lean:Math.PI/2 - 0.12, bend:-0.34, head:[-0.12, 0, 0], foot:[[hx*1.3, -0.72, 0.16, -2.35], [-hx*1.2, -0.70, 0.34, -2.2]], hand:[[0.12, 0.84, 0.125, 'w'], [-0.09, 0.86, 0.125, 'w']], elbow:both([1, 0, 0.1]) },
     ],
   };
+  if (B.pp) p3Poses(B, poses, both, hug);
   c = {};
   for (const k in poses) c[k] = poses[k].map(r3Pose);
   for (const k of ['pass', 'sidestep']) c[k + 'Flip'] = c[k].map(r3Mirror);
@@ -339,6 +343,7 @@ function r3Clips(B) {                                       // the script's targ
 // A picture 90 pixels high hides a hip or a shin that is ten centimetres into the turf. A camera at grass height does not: a pose on the ground is
 // raised, once, until the lowest of him rests on it
 function r3Settle(q, B) {
+  if (B.pp) return p3Settle(q, B);
   const v = r3BodyMesh(B).data, out = { bones:new Float32Array(R3_BONES.length*12), ball:null, head:null, chest:null }, H = r3Settled ||= R3_BONES.map(b => (/^(pelvis|spine|chest|neck|head)$/.test(b) ? 0 : /^(thigh|shin)/.test(b) ? (b.endsWith('R') ? 1 : 2) : 3));
   for (let go = 0; go < 5; go++) {
     const b = r3Solve(q, B, out).bones, low = [0, 0, 0, 0];
@@ -365,7 +370,7 @@ const R3_GAITS = [
   { v:8.2, a:0.285, f:0.19, lift:0.40, lean:0.34, bob:0.022, drop:0.078, arm:1.25 },
 ];
 function r3Gait(v) {
-  const G = R3_GAITS; let i = 1;
+  const G = P3.on ? P3_GAITS : R3_GAITS; let i = 1;
   while (i < G.length - 1 && G[i].v < v) i++;
   const p = G[i-1], q = G[i], t = clamp((v - p.v)/(q.v - p.v), 0, 1), o = {};
   for (const k in p) o[k] = p[k] + (q[k] - p[k])*t;
@@ -388,6 +393,7 @@ function r3Step(t, g, out) {                                // one ankle over a 
 const r3Ankle = [0, 0, 0];
 // phase 0 to 1, the right foot landing at 0; carry: how much of the ball he has; way: the line he runs on, turned from the way he faces, to his right
 function r3Stride(out, B, phase, g, carry = 0, way = 0) {
+  if (B.pp) return p3Stride(out, B, phase, g, carry, way);
   const { hx, sx } = B, fly = (g.f + 0.5)/2, swing = Math.cos(2*Math.PI*(phase - (1 + g.f)/2)), z0 = R3_SHOULDER - 1.18, big = Math.min(1, g.arm);
   out.fill(0);
   out[0] = 0.012*swing; out[2] = B.pivot - g.drop + g.bob*Math.cos(4*Math.PI*(phase - fly));
@@ -438,6 +444,7 @@ function r3Limb(root, target, L1, L2, pole, back) {
 }
 const r3Solved = { bones:new Float32Array(R3_BONES.length*12), ball:[0, 0, 0], head:[0, 0, 0], chest:null };
 function r3Solve(q, B, out = r3Solved) {
+  if (B.pp) return p3Solve(q, B);
   const b = R3_B, bones = out.bones, hip = [q[0], q[1], q[2]];
   const Rp = r3Mul(r3Rz(q[5]), r3Mul(r3Ry(q[4]), r3Rx(-q[3]))), half = r3Mul(r3Rz(q[6]/2), r3Mul(r3Rx(-q[7]/2), r3Ry(q[8]/2)));
   r3Bone(bones, b.pelvis, Rp, hip, [0, 0, B.pivot]);
@@ -570,8 +577,8 @@ function r3Man(track, at, after, ball, line = null, loose = null) {
   const swap = () => { const t = q; q = o; o = t; };
   const walk = r3Smooth((speed - 0.25)/0.7);
   if (walk < 1) {                                           // standing: his weight from foot to foot, slowly
-    const sway = 0.5 + 0.5*Math.sin(at*0.32 + track.i*1.7), S = r3Mix(new Float32Array(R3_POSE), C.idle[0], C.idle[1], sway);
-    if (carry > 0) for (let i = 0; i < 3; i++) { S[20+i] += (r3Hug[0][i] - S[20+i])*carry; S[27+i] += (r3Hug[1][i] - S[27+i])*carry; }
+    const hug = r3HugOf(B).hand, sway = 0.5 + 0.5*Math.sin(at*0.32 + track.i*1.7), S = r3Mix(new Float32Array(R3_POSE), C.idle[0], C.idle[1], sway);
+    if (carry > 0) for (let i = 0; i < 3; i++) { S[20+i] += (hug[0][i] - S[20+i])*carry; S[27+i] += (hug[1][i] - S[27+i])*carry; }
     r3Mix(o, S, q, walk); swap();
   }
   const moving = r3Smooth((speed - 1)/2);

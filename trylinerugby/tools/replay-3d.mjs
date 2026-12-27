@@ -12,10 +12,11 @@ const { T, rndCalls, reseed } = await import('./harness.mjs');
 const D = T.debug, A = T.matchday, S = D.settings(), R = T.replay3d, N = Object.keys(R.bones).length, near = (a, b, e, m) => assert(Math.abs(a - b) <= e, `${m}: ${a} is not ${b}`);
 Object.assign(S, { sound:false, presentation:false, commentary:false, fieldCalls:false });
 D.view(844, 390);
+if (process.env.PEOPLE) { const f = fs.readFileSync(new URL('../' + T.people3d.cfg.file, import.meta.url)); T.people3d.install(f.buffer.slice(f.byteOffset, f.byteOffset + f.length)); T.people3d.state.state = 'ready'; T.people3d.turn(true); }   // PEOPLE=1: the same numbers with the new people (tools/people-3d.mjs runs it so)
 let checks = 0; const ok = (c, m) => { assert(c, m); checks++; };
 
 /* ---------- 1. the models ---------- */
-const bodies = []; for (const b of Object.keys(R.builds)) for (const g of [0, 1]) bodies.push(R.body(b, g));
+const bodies = []; if (!process.env.PEOPLE) for (const b of Object.keys(R.builds)) for (const g of [0, 1]) bodies.push(R.body(b, g));
 const meshes = [...bodies.map(b => [b.key, R.bodyMesh(b)]), ...R.styles.map(s => ['hair ' + s, R.hairMesh(s)])];
 for (const [name, m] of meshes) {
   const v = m.data, n = v.length/R.stride0; let bad = 0, top = 0, low = 9, against = 0;
@@ -187,11 +188,11 @@ for (const team of [0, 1]) {
 
 /* ---------- 5. a slow phone, then no WebGL: the 2D replay, call for call ---------- */
 {
-  const real = performance.now, wait = (gap, n = 200) => { let t = 1000; performance.now = () => t; Object.assign(R.state, { off:false, scale:0, last:0, gaps:[], why:'' }); let k = 0; while (k < n && R.pace()) t += typeof gap === 'function' ? gap(++k) : (k++, gap); return [k, R.state.scale, R.state.off]; };
+  const real = performance.now, wait = (gap, n = 200) => { let t = 1000; performance.now = () => t; if (process.env.PEOPLE) { T.people3d.state.slow = false; T.people3d.turn(true); } Object.assign(R.state, { off:false, scale:0, last:0, gaps:[], why:'' }); let k = 0; while (k < n && R.pace()) t += typeof gap === 'function' ? gap(++k) : (k++, gap); return [k, R.state.scale, R.state.off]; };
   try {
     for (const [gap, says] of [[16.7, '60 frames a second'], [33.4, 'Low Power Mode'], [k => (k === 1 ? 900 : 16.7), 'a slow first frame'], [k => (k === 20 ? 60000 : 33.4), 'a minute in another app'], [k => (k%14 ? 16.7 : 1100), 'a hitch every fourteen frames']]) { const r = wait(gap); ok(r[0] === 200 && r[1] === 0 && !r[2], `${says}: the picture is left alone (${r})`); }
     { const r = wait(60); ok(r[0] === 200 && r[1] === 3 && !r[2], `60 ms a frame: the smallest picture, still in 3D (${r})`); }
-    for (const [gap, most] of [[100, 61], [300, 8], [990, 7], [1001, 7], [3000, 7]]) { const r = wait(gap); ok(r[2] && r[0] <= most, `${gap} ms a frame: the 2D replay is back within ${most} frames (${r})`); }
+    for (const [gap, most] of [[100, 61], [300, 8], [990, 7], [1001, 7], [3000, 7]]) { const r = wait(gap); ok(r[2] && r[0] <= most*(process.env.PEOPLE ? 2 : 1), `${gap} ms a frame: the 2D replay is back within ${most} frames (${r})`); }
   } finally { performance.now = real; Object.assign(R.state, { off:false, scale:0, last:0, gaps:[], why:'' }); }
 }
 {

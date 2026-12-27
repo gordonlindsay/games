@@ -484,7 +484,7 @@ function* r3StageSteps(shot) {
   next.men = M.players.map((p, i) => {
     const look = lookOf(p), table = artColoursOf(kitOf(p.team, p), look), cols = new Float32Array(R3_PARTS.length*3);
     R3_PARTS.forEach((k, j) => cols.set(r3Hex(table[k]), 3*j));
-    return { cols, hair:R3_STYLES[lookArtStyle(look.style)] || 'short', cell:[i%4, Math.floor(i/4)], seed:p.n*3.7 + p.team*31 };
+    return { cols, hair:R3_STYLES[lookArtStyle(look.style)] || 'short', cell:[i%4, Math.floor(i/4)], seed:p.n*3.7 + p.team*31, dark:look.skin > 2 };
   });
   return R3.stage = next;
 }
@@ -499,6 +499,7 @@ const r3Point = (m, p) => [m[0]*p[0] + m[4]*p[1] + m[8]*p[2] + m[12], m[1]*p[0] 
 function r3Stand(m) {                                       // a man's pose made into joints, and the places on him the ball and the camera ask for. lift: how far off the turf he is, on top of another man
   const J = r3Solve(m.q, m.body, { bones:new Float32Array(R3_BONES.length*12), ball:null, head:null, chest:null });
   m.q = null; m.bones = J.bones; m.model = r3ModelOf(m); if (m.lift) m.model[13] += m.lift;
+  if (m.body.pp) { p3Face(m.bones, m.body.J.head[0], m.track.p); m.axis = r3Unit([0, 1, 2].map(i => m.model[i]*J.axis[0] + m.model[4+i]*J.axis[1] + m.model[8+i]*J.axis[2])); r3Stood.set(m, J); }
   m.hold = r3Point(m.model, J.ball); m.hold[1] = Math.max(0.105, m.hold[1]); m.head = r3Point(m.model, J.head); m.chest = r3Point(m.model, J.chest);
   return m;
 }
@@ -512,7 +513,7 @@ function r3Scene(shot, progress) {
   }
   // the ball: in the hands of whoever has it, on its recorded line when nobody does, and from one to the other in between
   const from = (f, h) => (h >= 0 ? men[h].hold : [f.x, Math.max(0.105, f.z), f.y]), p = from(a, ha), q = from(b, hb), held = r3Smooth((ha >= 0 ? 1 - u : 0) + (hb >= 0 ? u : 0)), who = men[hb >= 0 ? hb : ha >= 0 ? ha : 0];
-  const ball = [0, 1, 2].map(i => p[i] + (q[i] - p[i])*u), grab = s.loose ? r3Smooth(now.after/0.2) : 0, M0 = who.model, right = r3Unit([M0[0], M0[1] + 0.12, M0[2]]);
+  const ball = [0, 1, 2].map(i => p[i] + (q[i] - p[i])*u), grab = s.loose ? r3Smooth(now.after/0.2) : 0, M0 = who.model, right = who.axis || r3Unit([M0[0], M0[1] + 0.12, M0[2]]);
   if (grab) for (let i = 0; i < 3; i++) ball[i] += (men[s.scorer].hold[i] - ball[i])*grab;
   let way = [b.x - a.x, (b.z - a.z), b.y - a.y];
   if (hyp(way[0], way[1], way[2]) < 0.05) way = right;
@@ -535,9 +536,9 @@ function r3Pace() {                                         // a slow phone gets
   const pace = G.sort((a, b) => a - b)[G.length >> 1];      // the middle one of fifteen (of five, when they are slow): one long gap while the shaders are made, or in another app, is not a slow phone
   R3.gaps.length = 0; R3.pace = pace;
   if (pace <= REPLAY3D.drop) return true;
-  if (pace > REPLAY3D.slow*3) return r3Fail('too slow: ' + Math.round(pace) + ' ms a frame');   // drawn without a graphics chip, say: no smaller picture would save it
+  if (pace > REPLAY3D.slow*3) return p3Drop() || r3Fail('too slow: ' + Math.round(pace) + ' ms a frame');   // drawn without a graphics chip, say: no smaller picture would save it
   if (R3.scale < R3_SCALES.length - 1) R3.scale++;
-  else if (pace > REPLAY3D.slow) return r3Fail('too slow: ' + Math.round(pace) + ' ms a frame');
+  else if (pace > REPLAY3D.slow) return p3Drop() || r3Fail('too slow: ' + Math.round(pace) + ' ms a frame');
   return true;
 }
 function r3Paint(shot, progress) {
@@ -573,6 +574,7 @@ function r3PaintFrame(shot, scene) {
   const bind = (unit, t) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); };
   const one = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], ballM = r3BallModel(scene.ball, scene.axis, scene.spin);
   const man = (pr, m) => {
+    if (m.body.pp) { p3Man(gl, m, sunM, null, scene); gl.useProgram(pr.p); return; }
     set(pr, 'uModel', 'uniformMatrix4fv', false, m.model); set(pr, 'uBones', 'uniform4fv', m.bones);
     for (const b of [r3Mesh3(gl, stage, m.body.key, () => r3BodyMesh(m.body)), r3Mesh3(gl, stage, 'hair.' + stage.men[m.track.i].hair, () => r3HairMesh(stage.men[m.track.i].hair))]) { gl.bindVertexArray(b.vao); gl.drawElements(gl.TRIANGLES, b.n, gl.UNSIGNED_SHORT, 0); }
   };
@@ -593,6 +595,7 @@ function r3PaintFrame(shot, scene) {
   pr = use(P.man, view); light(pr); set(pr, 'uKit', 'uniform1i', 3); set(pr, 'uNum', 'uniform1i', 4); set(pr, 'uRim', 'uniform1f', sky.rim);
   const ghosts = [], person = m => {
     const k = stage.men[m.track.i], wear = shot.art[m.track.i]?.wearShot || 0;
+    if (m.body.pp) { p3Man(gl, m, view, light, scene, k, { mud:(wear & 7)/5*(shot.weather === 'rain' ? 0.8 : 0.5), wet:(wear >> 3)/2, rim:sky.rim }); gl.useProgram(pr.p); return; }
     set(pr, 'uCol', 'uniform3fv', k.cols); set(pr, 'uCell', 'uniform2fv', k.cell); set(pr, 'uTeam', 'uniform1f', m.track.p.team); set(pr, 'uSeed', 'uniform1f', k.seed);
     set(pr, 'uMud', 'uniform1f', (wear & 7)/5*(shot.weather === 'rain' ? 0.8 : 0.5)); set(pr, 'uWet', 'uniform1f', (wear >> 3)/2); set(pr, 'uNear', 'uniform1f', m.near);
     man(pr, m);
@@ -632,6 +635,7 @@ function r3PaintFrame(shot, scene) {
 /* The one door: draws a clip at a moment (0 to 1) and answers true, or draws nothing and answers false for the 2D replay to take over. */
 function r3Draw(progress, shot) {
   if (!REPLAY3D.on || shot.kick || !(shot.frames?.length > 3) || M.players.length > 16 || !dayScenery() || !r3Open()) return false;
+  if (!R3.last) p3Turn();
   try {
     if (!r3Pace()) return false;
     const { look } = r3Paint(shot, progress), gl = R3.gl;
