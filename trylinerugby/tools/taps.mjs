@@ -211,6 +211,9 @@ try {
   { const on = name => map.some(t => t.from === 's-setup|step0||' && t.name === name); ok(on('New Zealand') && !on('Argentina'), 'each screen is opened on a clean tab: in the setup New Zealand goes straight on, and Argentina loads the page again in Spanish'); }
   // (26 Dec 2026) how a page works, behind its ?: the ? and its Close are double tapped with the rest, on a list, a panel and a page of tiles
   for (const [scr, q] of [['s-club-works', '#wk-help'], ['s-club-market', '#mk-help'], ['s-club-deals', '#dl-help'], ['s-club-sponsors', '#sp-help'], ['s-club-history', '#hl-help'], ['s-coach-close', '#hy-help'], ['s-duel', '#du-help']]) { const up = map.find(t => t.from.startsWith(scr) && t.sel === q); ok(up && /m-hkey/.test(up.to), `the map has the ? on ${scr}, and the card it brings up (${up ? up.to : 'none'})`); }
+  // (27 Dec 2026) Transfers' Search: each of its three choices' cards, one picked on it, and its Close; and a shirt's name on Squad, to Search at that shirt
+  ok(map.filter(t => t.from.startsWith('s-club-market') && /m-mkask/.test(t.to)).length === 3 && map.some(t => /m-mkask/.test(t.from) && t.sel === '#mka-close') && map.filter(t => /m-mkask/.test(t.from) && t.to.startsWith('s-club-market') && !/m-mkask/.test(t.to)).length > 3, 'the map has Search\'s three choices on Transfers, each its card, and what can be picked there');
+  ok(map.some(t => t.from.startsWith('s-coach-squad') && /^\d ?[A-Z]|Search: /.test(t.name) && t.to.startsWith('s-club-market')), 'and a shirt\'s name on Squad, to Search at it');
   ok(map.some(t => /m-hkey/.test(t.from) && t.sel === '#hk-keyclose' && !/m-hkey/.test(t.to)), 'and the card\'s Close');
   // a long list of like buttons (the Filter's clubs, the training games) tested by its first, a middle and its last
   const groups = new Map();
