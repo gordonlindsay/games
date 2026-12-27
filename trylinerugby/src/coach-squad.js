@@ -6,7 +6,7 @@
    - A pool of HC.pool (21): three men a shirt across the seven (SEVEN, src/career-path.js), made from a seed as the job starts
      (hcPoolNew), centred on the nation's abilities as the game rates them at run time, never on written numbers, since the iPhone build
      reseeds every nation's abilities (app/scripts/standalone.mjs).
-   - A man: a surname (src/coach-names.js), an age (19 to 34), his shirt and maybe a second one, five skills on the career player's 1 to 99
+   - A man: a surname (src/coach-names.js), an age (19 to 37), his shirt and maybe a second one, five skills on the career player's 1 to 99
      scale (careerAbil maps them onto the team's 1 to 5), caps, form (down, level or up: -1, 0, 1), fitness (Fresh, Tired, Spent: 0, 1, 2),
      a knock (out of the next Test), his starts this year, and a hidden potential (pot: the skill points he can still gain).
    - Fitness (the team sheet's review, 22 Dec 2026: "Players then tire and lose"; one Test made almost a whole seven Tired): it comes from his
@@ -25,10 +25,10 @@
      with its captain and a happy squad, is at most 0.16 above it. An ability at the engine's ceiling (5) is the one exception: fresh and
      level it blends to HC.top (0.15) under it, and in form with its captain it is back at 5. Blending to a full 5 fresh needed every man
      at 99, a prop kicking at 99 and the hooker taking England's goal kicks (the review, 2026-12-20); this way each shirt keeps its lean.
-   - Development (hcDevelop, each close season): a man under 24 grows by HC.dev.pts skill points a skill a year, half that from 24 to 29, at 1x
+   - Development (hcDevelop, each close season): a man under 24 grows by HC.dev.pts skill points a skill a year, half that from 24 to 30, at 1x
      uncapped, 2x capped, 3x with three or more starts this year, never past his potential and never more than HC.over (a pip) above the
-     nation's row in a skill (the plan's growth runaway: rival nations never change). From 30 he declines, faster from 32. Until Stage 6a
-     he retired between 32 and 34 (HC.retire) and two or three academy players (19 to 21) joined each close season; on Kids it is still so
+     nation's row in a skill (the plan's growth runaway: rival nations never change). From 31 he declines, faster from 34 (the owner,
+     26 Dec 2026: "Retirement should be closer to 35 than 30"; 30 and 32 until then). Until Stage 6a he retired between 32 and 34 and two or three academy players (19 to 21) joined each close season; on Kids it is still so
      (src/coach.js hcYearEnd), and the academy still fills the pool when it runs short (hcAcademy).
    - Your coaching (Head Coach v2 Stage 3, the owner's decisions of 21 Dec 2026): the year's growth rate x (1 + 0.10 sp/st + 0.05 sw/st), his
      starts under Play (sp) and Watch (sw) over all his starts (hcGrowth), before his potential and the cap: faster, never higher. Each man
@@ -43,9 +43,9 @@
      - youthPromote(job, ids, { rel, left }): up to HC.u20.promote (3) of them into the pool, while it has room (HC.max); one paired in rel
        ([[his id, a senior's id]], the owner's "Offer a swap" of 22 Dec 2026) releases that senior from the pool as he joins, so a full
        pool still takes him (those released pushed to left).
-     - retireRoll(player, seed): whether a player retires at the end of the season he is about to play, from his hidden peak age (pk, 31 to
-       33, from the job's seed and his id, hcPeakOf): 35% after the season he plays at pk (he goes at pk+1), 60% after pk+1, always after
-       pk+2, and nobody plays past HC.last (35). Rolled a season ahead: it is his warning (rt), "Thinking of Retiring".
+     - retireRoll(player, seed): whether a player retires at the end of the season he is about to play, from his hidden peak age (pk, 33 to
+       35, 31 to 33 until 26 Dec 2026, from the job's seed and his id, hcPeakOf): 35% after the season he plays at pk (he goes at pk+1), 60% after pk+1, always after
+       pk+2, and nobody plays past HC.last (37). Rolled a season ahead: it is his warning (rt), "Thinking of Retiring".
      An Under-20 grows HC.u20.grow (1.5) times as fast as an uncapped senior (hcDevelop's more).
    ========================================================= */
 const HC = {
@@ -63,10 +63,10 @@ const HC = {
   star:95,                                            // a man's own skill for his shirt's star trait: careerAbil 4.8, a full side's star within HC.cal (TRAIT.star is 5)
   near:85,                                            // his sheet shows his shirt's trait dimmed from here (needs HC.star): close enough to be a goal
   over:1,                                             // the most a man may grow above the nation's row in a skill, in pips
-  dev:{ pts:4, rate:[1, 2, 3], prime:0.5, starts:3, decline:[3, 1, 0, 0, 2], late:32 },   // a year's growth under 24, skill points a skill on average (spread by his shirt's weights; prime: the share from 24 to 29); 1x, 2x, 3x; the starts for 3x; the decline from 30 by skill, doubled from late
-  peak:24, old:30,                                    // growth until peak, decline from old
-  retire:{ 32:0.35, 33:0.6, 34:1 },                   // the chance he retires at each age at the close season (34 always): Kids only since Stage 6a
-  pk:[31, 33], quit:[0.35, 0.6], last:35,             // Stage 6a: a player's hidden peak age; the chance he retires after the season he plays at pk and at pk+1 (always after pk+2); the oldest anyone plays
+  dev:{ pts:4, rate:[1, 2, 3], prime:0.5, starts:3, decline:[3, 1, 0, 0, 2], late:34 },   // a year's growth under 24, skill points a skill on average (spread by his shirt's weights; prime: the share from 24 to 30); 1x, 2x, 3x; the starts for 3x; the decline from old by skill, doubled from late
+  peak:24, old:31,                                    // growth until peak, decline from old
+  retire:{ 33:0.1, 34:0.25, 35:0.5, 36:0.75 },        // a club's players: the chance one retires as he turns each age at the close season (always at last): clubYearEnd, src/club.js
+  pk:[33, 35], quit:[0.35, 0.6], last:37,             // a nation's (Stage 6a): a player's hidden peak age; the chance he retires after the season he plays at pk and at pk+1 (always after pk+2); the oldest anyone plays
   u20:{ max:8, intake:3, promote:3, ages:[17, 18], out:21, pot:[60, 120], gap:0.8, grow:1.5, start:4, stars:[85, 110] },   // the Under-20s: the list's most, a close season's intake, the most promoted, the intake's ages, the age they must be promoted by, potential, a pip under, growth, a new job's list, the scout's two and three stars
   academy:[2, 3], youth:[19, 21],                     // academy players a close season, and their ages
   caps:[25, 50, 75, 100],                             // the caps the news marks
@@ -192,8 +192,8 @@ const hcCap = (row, pos, i) => Math.round(Math.min(99, hcPts(Math.min(5, row[i] 
    (t: tries, tackles, goals, player of the match). Stage 4's: his starts in a row (rs), for a season's tiredness in the match model
    (src/coach-model.js HCM.load). */
 const hcManNew = () => ({ sp:0, sw:0, dl:[0, 0, 0, 0, 0], dc:[0, 0, 0, 0, 0], t:[0, 0, 0, 0], rs:0, rt:false });   // Stage 6a: rt, his warning (retiring at the end of this season)
-/* Stage 6a: a player's hidden peak age, HC.pk's 31 to 33, from the job's seed and his id alone, so a save from before it gets the same one
-   (cleanCoach) and no other draw moves. */
+/* Stage 6a: a player's hidden peak age, HC.pk's 33 to 35, from the job's seed and his id alone, so a save from before it gets the same one,
+   and one from before the ages moved the same draw two years on (hcManClean), and no other draw moves. */
 const hcPeakOf = (seed, id) => HC.pk[0] + Math.floor(hcRng(((seed >>> 0) ^ Math.imul(id + 1, 0x27D4EB2F)) >>> 0)()*(HC.pk[1] - HC.pk[0] + 1));
 function hcManMake(R, o) {
   const m = { id:o.id, s:o.s, age:o.age, pos:o.pos, alt:0, sk:o.sk, pot:o.pot, caps:o.caps, form:0, fit:0, knock:false, st:0, ...hcManNew(), pk:o.pk ?? HC.pk[1] };

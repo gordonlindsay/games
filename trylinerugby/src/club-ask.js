@@ -28,7 +28,7 @@
    effects are for with mood, stam, bog and off (the player given it off), grow:{ y, ids }, last:{ y, id, on } a player's last season or one more }.
    None until the first question. job.arm: { id, n } your captain and for how many games running.
    ========================================================= */
-const CLUBQ = { n:6, kids:3, more:3, owe:3, arm:3, left:2, late:31, raise:1.1, lose:3, home:22, mood:0.25, stam:0.05, bog:2, grow:1.25, rest:5, senior:27, young:21,
+const CLUBQ = { n:6, kids:3, more:3, owe:3, arm:3, left:2, late:33, raise:1.1, lose:3, home:22, mood:0.25, stam:0.05, bog:2, grow:1.25, rest:5, senior:27, young:21,
   cost:{ bus:0.18, bog:0.27, dinner:0.18, coach:0.18, family:0.18, free:0.27 }, photo:0.27, pair:0.36 };   // money in W, the level's own unit (clubUnit): about 100 and 150 Ovals at the bottom, more each level up
 /* Each card: its question, two or three answers { name, fx, by }, and who it is about (who; two: a second player, `young`, whatever their age). fx: mood (1, -1, 0
    none said), stam, cost, gain, form and form2 (a step: who, the second), fit and fit2 (Tired), off (a game off), bog, grow (the second), feel and feel2
