@@ -3859,6 +3859,7 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
   .mk-side .hz-st .k{line-height:1}
 }
 @media (orientation:landscape) and (max-height:340px) and (min-width:540px){   /* 568x320 */
+  #s-club-market .head{gap:6px}#s-club-market .head .title{font-size:25px}#s-club-market .mk-sums{gap:4px 8px}#s-club-market .head .btn{padding-inline:7px}   /* the ? beside them, and the sums at their own size */
   #s-club-market,#s-club-works,#s-club-sponsors{padding-block:calc(env(safe-area-inset-top,0px) + 8px) calc(env(safe-area-inset-bottom,0px) + 6px)}
   .mk-wrap{gap:7px}
   .mk-main{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:8px}
@@ -4752,7 +4753,7 @@ marker.tc-run path{fill:var(--chalk)}
 .ph-hint::before{content:"";position:absolute;top:-8px;right:var(--at,14px);width:13px;height:13px;border:1.5px solid var(--flood);border-right:0;border-bottom:0;background:inherit;transform:rotate(45deg)}
 @keyframes ph-in{from{opacity:0;transform:translateY(-6px)}}
 @media (prefers-reduced-motion:reduce){ .ph-hint{animation:none} }
-@media (max-width:760px){ .mk-sums .mk-till{display:none} }   /* no room for it beside the money: Squad's Transfers says it */
+@media (max-width:760px){ .mk-sums .mk-till{display:none}.mk-vs .lbl{letter-spacing:0;text-transform:none} }   /* no room for it beside the money: Squad's Transfers says it */
 .ph-tap{margin:auto;text-align:center}
 .mk-btns .ph-off .hsub{font-size:11px}
 .btn.ph-off,.btn.ph-off:disabled{opacity:1;border-style:dashed;background:none;color:var(--chalk-dim);cursor:default}
