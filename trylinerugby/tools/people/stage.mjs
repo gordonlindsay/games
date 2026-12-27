@@ -1,5 +1,5 @@
-// The proof's page: the game as it is in src/, with the proof's own files added inside the same closure as it is served. Nothing in src/ or game.js is written.
-// import { stage } from './stage.mjs'; const { page, close } = await stage({ inject:['scene.js'], w:844, h:390, dpr:2 });
+// The game as it is in src/, served with a door into its closure, for the tools that draw a scene and look at it. Nothing in src/ or game.js is written.
+// import { stage } from './stage.mjs'; const { page, close } = await stage({ w:844, h:390, dpr:2 }); await page.evaluate(() => PROOF.run('M.players.length'));
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
@@ -9,12 +9,10 @@ import { assembleBundle } from '../build.mjs';
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.join(here, '../..');
 let chromium; for (const from of [import.meta.url, '/opt/node22/lib/node_modules/']) try { ({ chromium } = createRequire(from)('playwright')); break; } catch (e) { /* the next place */ }
 const TYPES = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.svg':'image/svg+xml', '.webp':'image/webp', '.png':'image/png', '.jpg':'image/jpeg', '.woff2':'font/woff2', '.json':'application/json', '.webmanifest':'application/json' };
-export function bundleWith(files, data = '') {
-  const { bundle } = assembleBundle(), end = bundle.lastIndexOf('})();');
-  return bundle.slice(0, end) + data + files.map(f => fs.readFileSync(path.join(here, f), 'utf8')).join('\n') + '\n' + bundle.slice(end);
-}
-export async function stage({ inject = [], w = 844, h = 390, dpr = 2, args = [], data = '' } = {}) {
-  const js = bundleWith(inject, data);
+const DOOR = `\nconst PROOF = window.PROOF = { run:code => eval(code) };\n`;                // a tool's own few lines, inside the closure
+export function bundleWith(more = '') { const { bundle } = assembleBundle(), end = bundle.lastIndexOf('})();'); return bundle.slice(0, end) + DOOR + more + bundle.slice(end); }
+export async function stage({ more = '', w = 844, h = 390, dpr = 2, args = [] } = {}) {
+  const js = bundleWith(more);
   const server = http.createServer((q, r) => {
     const u = decodeURIComponent(q.url.split('?')[0]).replace(/^\/$/, '/index.html');
     if (u === '/game.js') { r.writeHead(200, { 'content-type':TYPES['.js'] }); return r.end(js); }

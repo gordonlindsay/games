@@ -113,6 +113,15 @@ export function fontAssets() {
 }
 shellAssets.push(...fontAssets());
 
+// The 3D replay's people (src/people-3d.js; tools/people makes the file, named by its content's hash), there offline as the player art is. The
+// name in the source and the file in the folder have to be the same one
+export function peopleAsset(source = fs.readFileSync(path.join(gameDirectory, 'src/people-3d.js'), 'utf8')) {
+  const named = source.match(/file:'(assets\/people\/people\.[0-9a-f]{10}\.bin)'/)?.[1];
+  if (!named || !fs.existsSync(path.join(gameDirectory, named))) throw new Error('src/people-3d.js must name the people.<hash>.bin that is in assets/people.');
+  return [named];
+}
+shellAssets.push(...peopleAsset());
+
 // A partner club's crest (crest in FAN_CLUBS, src/store.js: set only once the club has supplied it with its written permission) is a
 // shell asset too, so the Super Fan's shield shows it offline and in the app. While every crest is null nothing is added. A crest
 // that is not a file of the game's own in crests/, or that is not there, fails the build (assembleWorker reads every asset).

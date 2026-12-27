@@ -11,6 +11,7 @@ process.env.SEED ??= '11';
 const { T, rndCalls, reseed } = await import('./harness.mjs');
 const D = T.debug, A = T.matchday, X = T.scenes3d, R = T.replay3d, S = D.settings(), W = 844, H = 390;
 Object.assign(S, { sound:false, presentation:false, commentary:false, fieldCalls:false }); D.view(W, H);
+if (process.env.PEOPLE) { const f = fs.readFileSync(new URL('../' + T.people3d.cfg.file, import.meta.url)); T.people3d.install(f.buffer.slice(f.byteOffset, f.byteOffset + f.length)); T.people3d.state.state = 'ready'; T.people3d.turn(true); }   // PEOPLE=1: the same numbers with the new people (tools/people-3d.mjs runs it so)
 let checks = 0; const ok = (c, m) => { assert(c, m); checks++; };
 const open = (own = 0, more = {}) => { A.end(); T.newMatch(0, 3, { halfLen:240, diff:1, duels:'live', humans:[own === 0, own === 1], headless:false, ...more }); D.setMode('match'); D.setTwo(false); A.begin(); T.M.tut = null; return T.M; };
 

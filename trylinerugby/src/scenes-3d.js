@@ -21,7 +21,7 @@ const s3ClipCache = new Map();
 function s3Clips(B) {
   let c = s3ClipCache.get(B.key);
   if (c) return c;
-  const { hx, sx } = B, hz = B.pivot, A = R3_ANKLE, z0 = R3_SHOULDER - 1.18, hug = { hand:r3Hug, elbow:R3_HUG_ELBOW };
+  const { hx, sx } = B, hz = B.pivot, A = R3_ANKLE, z0 = R3_SHOULDER - 1.18, hug = r3HugOf(B);
   const both = (f, l = f) => [f, [-l[0], ...l.slice(1)]], loose = { hand:both([sx + 0.22, 0.10, z0 - 0.12]), elbow:both([0.8, -0.6, -0.2]) };
   // knocked back: off his heels, sitting into it, down on his back with his knees bent
   const back = arms => [
@@ -48,6 +48,7 @@ function s3Clips(B) {
       { hip:[0, -0.12, hz - 0.12], lean:0.34, bend:0.10, head:[-0.10, 0, 0.2], foot:[[hx*2.2, 0.16, A, 0], [-hx*2.2, -0.20, A, -0.1]], ...hug },
     ],
   };
+  if (B.pp) p3Scenes(B, poses, both, poses.back);
   c = {};
   for (const k in poses) c[k] = poses[k].map(r3Pose);
   for (const k of ['back', 'sprawl']) for (const q of c[k]) r3Settle(q, B);
@@ -66,6 +67,7 @@ function s3Man(p, o) {
   if (still > 0) q = r3Mix(new Float32Array(R3_POSE), q, C.idle[0], still);
   for (const [keys, u, w = 1, legs = w] of o.acts || []) if (w > 0) q = r3Mix(new Float32Array(R3_POSE), q, r3Keys(new Float32Array(R3_POSE), q, keys, clamp(u, 0, keys.length - 1.001)), w, legs);
   if (o.look && !(o.down > 0.4)) { const a = r3Wrap(Math.atan2(o.look[1] - o.y, o.look[0] - o.x) - o.yaw); q[11] += (-clamp(a, -1.1, 1.1)*0.7 - q[11])*(1 - carry)*r3Smooth((2.7 - Math.abs(a))/0.5); }
+  if (o.grip) p3Grip(q, B, sc, o, o.grip.man, o.grip.w);
   return r3Stand({ x:o.x, y:o.y, yaw:o.yaw, bank:(o.bank || 0)*(1 - (o.down || 0)), speed:o.v ?? 5.4, carry, down:o.down || 0, lift:o.lift || 0, solid:!!o.solid, q, body:B, sc, wide:look.b/B.b, track:{ i:M.players.indexOf(p), p, look, sc } });
 }
 const s3Seed = (x, y, k) => r3Hash(Math.round(x*37) + k*101, Math.round(y*41) + k*17);   // from where the moment happened: the same moment is the same picture
@@ -88,6 +90,7 @@ function s3Cast(c, t, P) {
     const into = r3Smooth((t - Math.max(c.judged, c.tk - 0.16))/0.14), f = s3Fall(hit, how === 'drive' ? 0.36 : 0.40);
     if (how === 'low') T.acts.push([[null, CT.tackle[0], CT.tackle[2], CT.fall[2], CT.lying[0]], hit < 0 ? into*1.6 : 1.6 + f*2.4]);
     else T.acts.push([[null, ST.wrap[0], ST.wrap[1], CT.tackle[1], CT.fall[2], CT.lying[0]], hit < 0 ? into : 1 + r3Smooth(f)*4]);
+    if (how !== 'low') T.hug = { on:K, w:into };             // the new people's arms go round him, and stay round
     if (hit > 0) {
       if (how === 'low') { K.acts.push([[null, CK.ball.fall[0], CK.ball.fall[1], CK.ball.fall[2], CK.hold[0]], f*4]); K.yaw += turn*0.95*r3Smooth(f); }
       else { K.acts.push([[null, SK.back[0], SK.back[1], SK.back[2]], f*3]); K.yaw += turn*(how === 'drive' ? 0.18 : 0.62)*r3Smooth(f); }
@@ -259,9 +262,14 @@ function s3Frame(c, t, P, Pl, cam) {
     const k = [0, 1, 2, 3].map(i => s3Seed(c.u0.x + c.o0.y, c.u0.y + c.o0.x, i + 1)), w = toWorld(c.own, c.K.x, c.K.y);
     c.s3 = { v:k, start:duelPose({ ...c, out:null, judged:null, act:null }, CUT_IN), rest:s3Rest(w.x, w.y, [c.U, c.O, c.R], []), shot:{ weather:matchConditions(), wind:windNow(0), art:M.players.map(p => ({ wearShot:kitWear(p) })) } };
   }
-  const cast = s3Cast(c, t, P), W = s3World(c.own), men = cast.men.map(([p, o]) => {
+  const cast = s3Cast(c, t, P), W = s3World(c.own), stand = ([p, o], grip) => {
     const w = toWorld(c.own, o.x, o.y), l = o.look && toWorld(c.own, o.look[0], o.look[1]);
-    const m = s3Man(p, { ...o, x:w.x, y:w.y, yaw:o.yaw + W.yaw, look:l && [l.x, l.y] }); if (o.tuck) s3Tuck(m, o.tuck); return m;
+    const m = s3Man(p, { ...o, x:w.x, y:w.y, yaw:o.yaw + W.yaw, look:l && [l.x, l.y], grip }); if (o.tuck) s3Tuck(m, o.tuck); return m;
+  }, men = cast.men.map(e => stand(e));
+  if (P3.on) cast.men.forEach(([p, o], i) => {              // the tackler again, now that the man he holds is stood: his shoulder at the other's belt, his arms round him
+    if (!o.hug) return;
+    const man = men[cast.men.findIndex(e => e[1] === o.hug.on)], w = o.hug.w, d = p3Into(men[i], man), w2 = toFrame(c.own, men[i].x + d[0]*w, men[i].y + d[1]*w);
+    men[i] = stand([p, { ...o, x:w2.x, y:w2.y }], { man, w });
   });
   const b = cast.ball, hold = men[b.by].hold.slice(); let ball = hold, held = 1, who = men[b.by];
   if (b.fly) { ball = s3Mix(hold, W.p(b.fly), b.out); if (b.in > 0) { ball = s3Mix(ball, men[b.to].hold, b.in); who = men[b.to]; } held = Math.max(1 - b.out, b.in); }
@@ -277,12 +285,13 @@ function s3Frame(c, t, P, Pl, cam) {
 }
 const s3Side = cam => (cam.eye[2] > cam.at[2] ? 1 : -1);
 function s3Axis(who, ball, held, t, fly) {                  // which way the ball points: across the man who has it, along its line in the air
-  const m = who.model, right = r3Unit([m[0], m[1] + 0.12, m[2]]);
+  const m = who.model, right = who.axis || r3Unit([m[0], m[1] + 0.12, m[2]]);
   if (!fly || held >= 1) return { axis:right, spin:0 };
   const s = r3Dot(right, fly) < 0 ? -1 : 1;
   return { axis:r3Unit(right.map((v, i) => v*held + s*fly[i]*(1 - held) + 1e-4)), spin:t*16*(1 - held) };
 }
 function s3Tuck(m, side) {                                  // one hand off the ball: it is in the crook of the other arm, not halfway between the two
+  if (m.body.pp) { const S = r3Stood.get(m), w = S.R['fore' + side], h = S.at['hand' + side], c = p3Way(S.R.spine3, [side === 'R' ? -0.08 : 0.08, 0.05, 0.03]); m.hold = r3Point(m.model, p3Add(h, c)); return w; }
   const at = R3_B['hand' + side]*12, x = (side === 'R' ? 1 : -1)*m.body.sx, r = [x*0.85, 0.05, R3_WRIST + 0.04], b = m.bones, p = [0, 1, 2].map(i => b[at + 4*i]*r[0] + b[at + 4*i + 1]*r[1] + b[at + 4*i + 2]*r[2] + b[at + 4*i + 3]);
   m.hold = r3Point(m.model, p);
 }
@@ -305,7 +314,7 @@ function s3Show(shot, F) {                                  // answers false, ha
 /* The one door for a duel: draws it and answers true, or answers false for the 2D close-up. One that has begun in 2D stays in 2D */
 function s3Duel(c, t, P, Pl, cam) {
   if (c.flat || !s3Can()) return false;
-  if (S3.cut !== c) { S3.cut = c; R3.last = 0; }
+  if (S3.cut !== c) { S3.cut = c; R3.last = 0; p3Turn(); }
   const F = s3Frame(c, t, P, Pl, cam);
   if (!s3Show(c.s3.shot, F)) { c.flat = true; return false; }   // the ring and the lane are in the picture, under whoever stands on them
   if (M.two && c.out == null) {
@@ -321,10 +330,13 @@ function s3Duel(c, t, P, Pl, cam) {
    was all done on a match's first frame, about 0.15 s of it on the checks' software graphics). Play begun before it is done: it goes on at the next
    quiet moment, and a scene wanted sooner makes what is left at once (r3Stage). */
 function* s3WarmSteps() {
+  p3Load();                                                 // the new people (src/people-3d.js), while the ground is made
   if (!r3Open()) return;
   yield;
   const shot = { weather:matchConditions(), art:M.players.map(() => ({ wearShot:0 })) }, stage = r3StageSteps(shot), first = stage.next();
   if (!first.done) { const mine = R3.making = { gl:R3.gl, steps:stage }; yield; while (R3.making === mine) { if (stage.next().done) { if (R3.making === mine) R3.making = null; } yield; } }
+  for (let n = 0; P3.state === 'loading' && n < 240; n++) yield;   // four seconds at most: after the first match they come from the phone's own store
+  p3Turn(); if (P3.on) { yield* p3Steps(R3.gl); r3Stage(shot); return; }
   const gl = R3.gl, men = [];
   for (const p of M.players) { men.push(s3Man(p, { x:p.x, y:p.y, yaw:0, v:0 })); const l = lookOf(p); s3Clips(r3Body(artBuild(l.b), l.g)); if (men.length%2 === 0) yield; }
   const S = r3Stage(shot);                                  // done already, unless something else was drawn in between
@@ -357,7 +369,7 @@ function s3Ruck(s, won) {
   if (!clear.length) return null;
   S3.last = M.dclock; if (!won) S3.kept++;
   let side = v[0] < 0.5 ? -1 : 1; if (s.y > 62) side = -1; else if (s.y < 8) side = 1;
-  R3.last = 0;
+  R3.last = 0; p3Turn();
   return S3.ruck = { M, t:0, exit:-1, won, x:s.x, y:s.y, d:dirOf(def), side, v, T, thief, tackler:tackler === thief ? null : tackler, clear, len:won ? SCENE3D.steal : SCENE3D.clear, press:false,
     rest:s3Rest(s.x, s.y, [T, thief, tackler, ...clear], []), shot:{ weather:matchConditions(), wind:windNow(0), art:M.players.map(p => ({ wearShot:kitWear(p) })) } };
 }

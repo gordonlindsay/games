@@ -1,9 +1,9 @@
 """Makes the proof's one player: python build.py <anny data/mpfb2> <ara3d-data assets> <work folder> <out folder>
 Kit first, three runs that can go side by side:  python build.py ... shirt | shorts | feet
 Then:                                            python build.py ... man"""
-import gzip, json, os, struct, sys
+import gzip, hashlib, io, json, os, struct, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import bpy
+import bpy, bmesh
 import numpy as np
 from PIL import Image
 from mathutils import Vector
@@ -175,7 +175,12 @@ for side in 'rl':
     rad = np.linalg.norm(a - c, axis=1).max()
     for p, n in zip(a, normals(o)): P.append(p); NV.append(n); d = (p - c)/rad; U.append((.5 + d[0]*.5, .5 + d[2]*.5) if d[1] > 0 else (0, 0)); part_of.append(PARTS.index('eye')); base_of.append('eye' + side); src.append('eye')
     tris += [[n0 + i for i in p.vertices] for p in o.data.polygons]
-P, U, NV, tris = np.array(P), np.array(U), np.array(NV), np.array(tris); print('corners', len(P), 'triangles', len(tris))
+P, U, NV, tris = np.array(P), np.array(U), np.array(NV), np.array(tris)
+for i, k in enumerate(src):
+    s = 'r' if P[i][0] > 0 else 'l'
+    if k == 'legs': P[i] = P[i] - NV[i]*.026*np.clip((.47 - along(P[i], 'thigh_' + s))/.06, 0, 1)
+    if k == 'arms': P[i] = P[i] - NV[i]*.012*np.clip((.585 - along(P[i], 'upperarm_' + s))/.06, 0, 1)
+print('corners', len(P), 'triangles', len(tris))
 
 # ---- weights, and where each corner sits on the plain body, so that any other build can be made from it
 W = np.zeros((len(P), len(BONES))); bind = []
@@ -259,26 +264,39 @@ for t in tris:
 sk = np.zeros_like(mask); 
 for k in ('head', 'arms', 'legs'): r = RECT[k]; sk[int(r[1]*SIZE):int(r[3]*SIZE), int(r[0]*SIZE):int(r[2]*SIZE)] = True
 cov = np.abs(px).sum(2) > 0; mean = np.median(alb[sk & cov].reshape(-1, 3), 0); print('skin mean', mean); alb[sk & cov] = np.clip(alb[sk & cov]/mean*.6, 0, 1); alb[~(sk & cov)] = .6
-os.makedirs(OUT, exist_ok=True)
-Image.fromarray(np.uint8(np.clip(px*.5 + .5, 0, 1)*255)).save(os.path.join(OUT, 'normal.webp'), quality=86, method=6)
-Image.fromarray(np.uint8(alb*255)).resize((512, 512), Image.LANCZOS).save(os.path.join(OUT, 'skin.webp'), quality=84, method=6)
+keep = [Image.fromarray(np.uint8(np.clip(px*.5 + .5, 0, 1)*255)), Image.fromarray(np.uint8(alb*255)).resize((512, 512), Image.LANCZOS)]
 
-# ---- hair
-HAIR = {'short':'short02', 'crop':'short04', 'big':'afro01', 'pony':'ponytail01', 'plait':'braid01', 'bob':'bob02'}; hair = {}
-for k, name in HAIR.items():
-    v, f, fu, uv, fit = proxy(os.path.join(ARA, f'proxies/hair_{name}.pack'), dm_of('medium.m')); o = mesh_obj('h' + k, v, f); l = o.data.uv_layers.new(name='uv'); l.data.foreach_set('uv', uv[np.array([i for q in fu for i in q])].ravel())
-    decimate(o, 1500); m = o.data; m.calc_loop_triangles(); a, nn = verts(o), normals(o); hp, hn, hu2, ht, seen = [], [], [], [], {}
+# ---- hair. The scrum cap and the headband are ours, off the scalp itself
+HAIR = {'short':('short02', 1300), 'crop':('short04', 1000), 'big':('afro01', 1300), 'pony':('ponytail01', 1400), 'plait':('elvs_french_braid_variation', 1500), 'sideplait':('braid01', 1500), 'bunches':('elvs_double_mh_braid', 1600), 'bun':('rehmanpolanski_hair_bun_brown', 1400), 'bob':('bob02', 1200)}
+hair = {}; pics = {}; webp = lambda im, q: (lambda b: (im.save(b, 'WEBP', quality=q, method=6), b.getvalue())[1])(io.BytesIO()); mid = J['head'][0]*.45 + J['head'][1]*.55
+def add_hair(k, o, layer, cards):
+    m = o.data; m.calc_loop_triangles(); a, nn = verts(o), normals(o); hp, hn, hu2, ht, seen = [], [], [], [], {}
     for t in m.loop_triangles:
         q = []
         for li, vi in zip(t.loops, t.vertices):
-            c = l2 = m.uv_layers[0].data[li].uv; key = (vi, round(c[0]*2048), round(c[1]*2048))
+            c = m.uv_layers[layer].data[li].uv; key = (vi, round(c[0]*2048), round(c[1]*2048))
             if key not in seen: seen[key] = len(hp); hp.append(a[vi]); hn.append(nn[vi]); hu2.append((c[0] % 1.0001, (1 - c[1]) % 1.0001))
             q.append(seen[key])
         ht.append(q)
-    # which way out: from the middle of the head, not each card's own way
-    hp, hn = np.array(hp), np.array(hn); mid = J['head'][0]*.45 + J['head'][1]*.55; out = hp - mid; out /= np.linalg.norm(out, axis=1)[:, None]; hn = np.where((hn*out).sum(1)[:, None] < 0, -hn, hn)*.55 + out*.45; hn /= np.linalg.norm(hn, axis=1)[:, None]
-    hair[k] = (hp, hn, np.array(hu2), np.array(ht)); im = Image.open(os.path.join(ARA, f'textures/hair_{name}.png')).convert('RGBA').resize((512, 512), Image.LANCZOS); r = np.asarray(im).astype(float); g = r[..., :3] @ [.3, .59, .11]; al = r[..., 3]; md = np.median(g[al > 200]); g = np.clip(g/md*110, 0, 255)
-    Image.fromarray(np.uint8(np.stack([g, al, al*0], -1))).save(os.path.join(OUT, f'hair-{k}.webp'), quality=80, method=6); print('hair', k, len(ht))
+    hp, hn = np.array(hp), np.array(hn); out = hp - mid; out /= np.linalg.norm(out, axis=1)[:, None]; hn = np.where((hn*out).sum(1)[:, None] < 0, -hn, hn)*(1 - cards) + out*cards; hn /= np.linalg.norm(hn, axis=1)[:, None]; hair[k] = (hp, hn, np.array(hu2), np.array(ht)); print('hair', k, len(ht))
+for k, (name, tris_) in HAIR.items():
+    v, f, fu, uv, fit = proxy(os.path.join(ARA, f'proxies/hair_{name}.pack'), dm_of('medium.m')); o = mesh_obj('h' + k, v, f); l = o.data.uv_layers.new(name='uv'); l.data.foreach_set('uv', uv[np.array([i for q in fu for i in q])].ravel())
+    decimate(o, tris_); add_hair(k, o, 'uv', .45)
+    im = Image.open(os.path.join(ARA, f'textures/hair_{name}.png')).convert('RGBA').resize((384, 384), Image.LANCZOS); r = np.asarray(im).astype(float); g = r[..., :3] @ [.3, .59, .11]; al = r[..., 3]; md = np.median(g[al > 200]); g = np.clip(110 + (g - md)*min(1.6, 70/max(8., np.std(g[al > 200]))), 0, 255)
+    pics['hair-' + k] = webp(Image.fromarray(np.uint8(np.stack([g, al, al*0], -1))), 76)
+scalp = with_uv('scalp', skin['head'], G, mh.uv); smooth(scalp, 1); eyez = G[mh.span('joint-r-eye')].mean(0)[2]
+def shell(name, keep, away, soft, tris_):
+    o = scalp.copy(); o.data = scalp.data.copy(); bpy.context.scene.collection.objects.link(o); smooth(o, soft, False); a = verts(o); d = a - mid; d /= np.linalg.norm(d, axis=1)[:, None]; set_verts(o, a + d*away)
+    bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.delete(bm, geom=[f for f in bm.faces if not keep(np.array(f.calc_center_median()))], context='FACES'); bm.to_mesh(o.data); bm.free(); smooth(o, 4); decimate(o, tris_)
+    l = o.data.uv_layers['mh']; a = verts(o)                  # round the head and up it
+    for p in o.data.polygons:
+        for li, vi in zip(p.loop_indices, p.vertices): q = a[vi] - mid; l.data[li].uv = (.5 + np.arctan2(q[0], q[1])/(2*np.pi)*.98, .5 + q[2]*2.2)
+    return o
+line = lambda c: eyez + .043 - np.clip((.050 - c[1])/.045, 0, 1)*.118 - np.clip((-.02 - c[1])/.04, 0, 1)*.012
+add_hair('cap', shell('cap', lambda c: c[2] > line(c), .017, 14, 700), 'mh', .15)
+add_hair('band', shell('band', lambda c: eyez + .046 + .10*min(0., c[1] - .06) < c[2] < eyez + .078 + .10*min(0., c[1] - .06), .013, 8, 260), 'mh', .3)
+yy, xx = np.mgrid[0:256, 0:256]/256.; seam = np.minimum(np.abs((xx*8) % 1 - .5)*2, 1); g = 118 - 46*np.clip(1 - seam/.10, 0, 1) - 38*np.clip(1 - np.abs((yy*7) % 1 - .5)/.07, 0, 1); pics['hair-cap'] = webp(Image.fromarray(np.uint8(np.stack([g, g*0 + 255, g*0], -1))), 80)
+pics['hair-band'] = webp(Image.fromarray(np.uint8(np.stack([yy*0 + 112, yy*0 + 255, yy*0], -1))), 60)
 
 # ---- the other five builds, and the file
 def rebuilt(name):
@@ -327,5 +345,9 @@ for name in BUILDS:
 put('normal', base*127, 'i8')
 k0 = head['builds']['medium.m']['scale']
 for k, (a, n, u, t) in hair.items(): put(f'hair.{k}.pos', np.round(a*k0*16000), 'i16'); put(f'hair.{k}.normal', n*127, 'i8'); put(f'hair.{k}.uv', u*65535, 'u16'); put(f'hair.{k}.index', t.ravel(), 'u16'); head['hair'][k] = len(t)
-h = json.dumps(head, separators=(',', ':')).encode(); h += b' '*((-len(h)) % 4); raw = b'TLP1' + struct.pack('<I', len(h)) + h + blob
-open(os.path.join(OUT, 'people.bin'), 'wb').write(raw); print('people.bin', len(raw), 'gz', len(gzip.compress(raw, 9)), {f:os.path.getsize(os.path.join(OUT, f)) for f in sorted(os.listdir(OUT))})
+pics['normal'], pics['skin'] = webp(keep[0], 84), webp(keep[1], 84); head['pictures'] = {}
+for k, b in pics.items(): blob += b'\0'*((-len(blob)) % 4); head['pictures'][k] = [len(blob), len(b)]; blob += b
+h = json.dumps(head, separators=(',', ':')).encode(); h += b' '*((-len(h)) % 4); raw = b'TLP1' + struct.pack('<I', len(h)) + h + blob; os.makedirs(OUT, exist_ok=True)
+for f in os.listdir(OUT):
+    if f.startswith('people.'): os.remove(os.path.join(OUT, f))
+name = f'people.{hashlib.sha256(raw).hexdigest()[:10]}.bin'; open(os.path.join(OUT, name), 'wb').write(raw); print(name, len(raw), 'zipped', len(gzip.compress(raw, 9)), {k:len(b) for k, b in pics.items()})
