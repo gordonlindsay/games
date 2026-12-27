@@ -3,7 +3,7 @@
    stick with a called runner while free. An opposite direction always overrides.
    A missed line is dropped: replaying an old instruction is worse than silence. */
 const DAY_TUNE = {
-  intro:3.8, scan:0.065, settle:0.12, callGap:7, callLife:0.65, minGap:9.5,
+  intro:3.8, wait:2.5, scan:0.065, settle:0.12, callGap:7, callLife:0.65, minGap:9.5,
   carrierGap:4.5, pitchEdge:3, clearLane:1.75, voiceGap:5, samePhrase:24
 };
 const DAY_CALLS = ['here','on','open'];
@@ -65,7 +65,7 @@ function matchdayBegin() {
   matchdayEnd();
   if (!M || M.demo || M.headless || M.auto || practice) return;
   const intro = settings.presentation ? DAY_TUNE.intro : 0;
-  dayState = { match:M, ground:dayGroundPick(), weather:dayChooseWeather(), now:0, intro, next:0, mixAt:0, token:0, talking:'',
+  dayState = { match:M, ground:dayGroundPick(), weather:dayChooseWeather(), now:0, intro, wait:0, next:0, mixAt:0, token:0, talking:'',
     last:{}, lastCall:-100, lastLine:-100, pending:null, since:0, lastKick:null, read:null,
     counts:{}, answer:null, replyOnAir:null, replyTimes:{}, lastReply:-100, hands:null,
     cue:null, candidate:null, callIndex:0, climax:0, second:false, close:false, captionUntil:0, mood:1, tryAsk:false, tryCall:null };
@@ -440,7 +440,8 @@ function matchdayFrame(dt) {
   d.now += dt;
   if (d.captionUntil && (d.now >= d.captionUntil || M.cut || M.phase === 'break')) { $('md-caption').hidden = true; d.captionUntil = 0; }
   if (d.intro > 0) {
-    if (d.intro <= dt) daySkipIntro();
+    if (d.wait < DAY_TUNE.wait && m3Soon()) d.wait += dt;     // the first moment holds, dark and empty, until the 3D players are made: nobody changes his body in the middle of it
+    else if (d.intro <= dt) daySkipIntro();
     else {
       d.intro -= dt;
       if (recordedMatch()) selectedIntro(d);

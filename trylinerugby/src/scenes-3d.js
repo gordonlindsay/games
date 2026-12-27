@@ -375,7 +375,9 @@ function s3Warm() {
   if (S3.warm !== M) { S3.warm = M; S3.steps = (function* () { yield* s3WarmSteps(); yield* m3Fit(); })(); S3.from = performance.now() + S3_WARM; S3.gl = null; }
   if (performance.now() < S3.from) return;
   if (S3.gl && S3.gl !== R3.gl) { S3.steps = null; return; }   // the phone took the memory back part of the way: made when it is wanted
-  try { if (S3.steps.next().done) S3.steps = null; S3.gl = R3.gl; } catch (e) { S3.steps = null; const off = ++R3.lost > 2; r3Fail(e); R3.off = off; }
+  // a piece a frame; as many as go into a few milliseconds while the opening waits for the players
+  const till = performance.now() + (dayIntroOn() && P3.state === 'ready' && m3Soon() ? 10 : 0);
+  try { do { if (S3.steps.next().done) S3.steps = null; S3.gl = R3.gl; } while (S3.steps && performance.now() < till && !m3Can()); } catch (e) { S3.steps = null; const off = ++R3.lost > 2; r3Fail(e); R3.off = off; }
 }
 
 /* ---------- a stolen ruck ----------
