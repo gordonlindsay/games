@@ -576,7 +576,7 @@ await (async () => {
       await page.evaluate(() => window.__tryline.navMove(0, 0, 1)); await wait(60);
       const r0 = await ring();
       const r1 = []; for (let i = 0; i < 4; i++) { await page.evaluate(() => window.__tryline.navMove(0, 0, 1)); await wait(60); r1.push(await ring()); }
-      ok(r0 && r0.id === 'hy-go' && r0.seen && r1.every(r => r && r.id === 'row' && r.seen), `${kind}: a controller's first press rings Start Year in view, then down walks the Progress list, each row in view (${r1.map(r => r && r.id + (r.seen ? '' : ' unseen')).join(', ')})`);
+      ok(r0 && r0.id === 'hy-go' && r0.seen && r1.every((r, i) => r && r.id === (i ? 'row' : 'hy-squad') && r.seen), `${kind}: a controller's first press rings Start Year in view, then down is Squad under it, the middle of the three since Resign came (1.37), and on down the Progress list, each in view (${r1.map(r => r && r.id + (r.seen ? '' : ' unseen')).join(', ')})`);
       // a player's sheet with last year's change: From Your Coaching on the screen with no scroll, in English, French, Spanish and Japanese,
       // for the player the year's coaching gave most and for the rare worst case, four skills coached and a second shirt (the review of
       // Stage 3, 21 Dec 2026: at 568x320 it was 15px below in French, 31px in Spanish)
