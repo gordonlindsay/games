@@ -1022,6 +1022,7 @@ LANG_WORDS.es = {
   "Play##start the game":"Jugar",
   "Back to Skill Games":"Volver a Destrezas",
   "Training":"Entrenamiento",
+  "Training##the button on the team page":"Entrenar",
   "Well Played":"¡Bien jugado!",
   "Have Another Go":"Otra vez",
   "Try again: {0}":"Otra vez: {0}",

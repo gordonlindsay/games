@@ -1247,6 +1247,7 @@ LANG_WORDS.fr = {
   "Play##start the game":"Jouer",
   "Back to Skill Games":"Retour aux mini-jeux",
   "Training":"Entraînement",
+  "Training##the button on the team page":"Entraîner",
   "Well Played":"Bien joué !",
   "Have Another Go":"On recommence ?",
   "Try again: {0}":"Réessaie : {0}",
@@ -4293,6 +4294,7 @@ LANG_WORDS.es = {
   "Play##start the game":"Jugar",
   "Back to Skill Games":"Volver a Destrezas",
   "Training":"Entrenamiento",
+  "Training##the button on the team page":"Entrenar",
   "Well Played":"¡Bien jugado!",
   "Have Another Go":"Otra vez",
   "Try again: {0}":"Otra vez: {0}",
@@ -7339,6 +7341,7 @@ LANG_WORDS.it = {
   "Play##start the game":"Gioca",
   "Back to Skill Games":"Torna ai minigiochi",
   "Training":"Allenamento",
+  "Training##the button on the team page":"Allena",
   "Well Played":"Ben giocato!",
   "Have Another Go":"Provaci ancora",
   "Try again: {0}":"Riprova: {0}",
@@ -10385,6 +10388,7 @@ LANG_WORDS.ja = {
   "Play##start the game":"スタート",
   "Back to Skill Games":"スキルゲームへもどる",
   "Training":"練習",
+  "Training##the button on the team page":"練習",
   "Well Played":"ナイスプレー",
   "Have Another Go":"もう一度やろう",
   "Try again: {0}":"もう一回: {0}",
@@ -56116,7 +56120,7 @@ const tnWhen = f => (f.kind === 'club' || f.kind === 'champ' ? T_('Before Round 
 /* The button in the bar of Team and Squad: there while there is a game to train for, and Done once it is spent. */
 function tnButton(id, job, on = true) {
   const b = $(id), why = on ? trnWhy(job) : 'none', done = why === 'done'; b.hidden = !!why && !done; if (b.hidden) return;
-  b.innerHTML = `<span data-hfit="11">${T_('Training')}</span>${done ? `<span class="hsub" data-hfit="10">${T_('Done##this game’s training')}</span>` : ''}`;
+  b.innerHTML = `<span data-hfit="11">${T_('Training##the button on the team page')}</span>${done ? `<span class="hsub" data-hfit="10">${T_('Done##this game’s training')}</span>` : ''}`;
 }
 function clubTrainOpen(from = tnFrom) {
   const job = tnJob(); if (!job || !trnKey(job)) { hcHome(); return false; }
