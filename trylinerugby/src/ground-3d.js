@@ -10,7 +10,8 @@
    Units are the model's own: the pitch is 80 by 48 with its in-goals, the middle at 0, x along it, y up, the main stand on the far side (z below 0). */
 const GROUND3D = { on:true, lap:0.085, fps:30, wait:2.4, start:-0.38 };   // lap: how fast the camera goes round, radians a second (74 s a lap). fps: the most frames a second. wait: seconds after a finger lets go before it goes on. start: where it begins, round from the near side
 // GROUND3D_TUNE
-const G3 = { gl:null, canvas:null, box:null, key:'', off:false, why:'', at:GROUND3D.start, spin:0, held:null, still:0, last:0, drawn:0, raf:0, watch:0, gaps:[], scale:0, stage:null, lost:0, frames:0, size:'' };
+const G3 = { gl:null, canvas:null, box:null, key:'', off:false, why:'', at:GROUND3D.start, spin:0, held:null, still:0, last:0, drawn:0, raf:0, watch:0, gaps:[], scale:0, stage:null, lost:0, frames:0, size:'', plain:false };   // plain: the cheap setting (src/look-3d.js)
+const g3Fine = () => LOOK3D.on && !G3.plain, G3_LEAF = [1, 0, 1, 0, 1, 0, 1, 0], G3_HILL = [2, 0, 2, 0, 2, 0, 2, 0], G3_GLASS = [3, 0, 3, 0, 3, 0, 3, 0];   // what a face is made of, for the full setting: leaves, a grass bank, a window
 const G3_X = 40, G3_Z = 24;                                 // half the pitch, each way
 
 /* ---------- the model ---------- */
@@ -19,9 +20,10 @@ function g3Model(o) {
   const wood = H('#a4784c'), brown = H('#5e4630'), dark = H('#39443f'), steel = H('#8d9a96'), pale = H('#dfe4e0'), wall = H('#e7ebe6'), glass = H('#5f97ad'), concrete = H('#a3aaa6'), step = H('#77827e'), green = H('#2f9e6a'), yellow = H('#ffcf3d'), white = H('#f6f5ee');
   const quad = (p, col, uv = null, kind = 0) => r3Quad(m, p, r3Unit(r3Cross(p[1].map((v, i) => v - p[0][i]), p[2].map((v, i) => v - p[0][i]))), col, uv, kind);
   const box = (x0, y0, z0, x1, y1, z1, col, top = col, kind = 0) => {
+    const uv = col === glass ? G3_GLASS : null;
     quad([[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], top, null, kind);
-    for (const z of [z0, z1]) quad([[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]], col, null, kind);
-    for (const x of [x0, x1]) quad([[x, y0, z0], [x, y0, z1], [x, y1, z1], [x, y1, z0]], col, null, kind);
+    for (const z of [z0, z1]) quad([[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]], col, uv, kind);
+    for (const x of [x0, x1]) quad([[x, y0, z0], [x, y0, z1], [x, y1, z1], [x, y1, z0]], col, uv, kind);
   };
   const bar = (a, b, r, col) => {                           // a thin square bar between any two points
     const d = r3Unit(b.map((v, i) => v - a[i])), s = r3Unit(r3Cross(d, Math.abs(d[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0])), u = r3Cross(s, d), at = (p, i, j) => p.map((v, k) => v + s[k]*i*r + u[k]*j*r);
@@ -33,8 +35,8 @@ function g3Model(o) {
     for (const x of [x0, x1]) quad([[x, y, z0], [x, y, z1], [x, y + up - 0.1, z], [x, y + up - 0.1, z]], end);
   };
   const cone = (x, z, r, h, col, y = 0, n = 7) => { for (let i = 0; i < n; i++) { const a = 6.2832*i/n, b = 6.2832*(i + 1)/n; quad([[x + r*Math.cos(a), y, z + r*Math.sin(a)], [x + r*Math.cos(b), y, z + r*Math.sin(b)], [x, y + h, z], [x, y + h, z]], col); } };
-  const ball = (x, y, z, r, col, nu = 8, nv = 5) => { const p = (i, j) => { const a = Math.PI*i/nv, b = 6.2832*j/nu; return [x + r*Math.sin(a)*Math.cos(b), y + r*Math.cos(a), z + r*Math.sin(a)*Math.sin(b)]; }; for (let i = 0; i < nv; i++) for (let j = 0; j < nu; j++) { const q = i ? [p(i, j), p(i, j + 1), p(i + 1, j + 1), p(i + 1, j)] : [p(1, j), p(1, j + 1), p(0, 0), p(0, 0)]; quad(q, col); } };
-  const tree = (x, z, s) => { r3Pole(m, x, z, 0, 3*s, 0.35*s, H('#4d3b2a'), 6); ball(x, 5.4*s, z, 2.9*s, H('#2e5a3a')); ball(x + 1.5*s, 4.3*s, z + 1.1*s, 2*s, H('#3d7049')); };
+  const ball = (x, y, z, r, col, nu = 8, nv = 5, uv = null) => { const p = (i, j) => { const a = Math.PI*i/nv, b = 6.2832*j/nu; return [x + r*Math.sin(a)*Math.cos(b), y + r*Math.cos(a), z + r*Math.sin(a)*Math.sin(b)]; }; for (let i = 0; i < nv; i++) for (let j = 0; j < nu; j++) { const q = i ? [p(i, j), p(i, j + 1), p(i + 1, j + 1), p(i + 1, j)] : [p(1, j), p(1, j + 1), p(0, 0), p(0, 0)]; quad(q, col, uv); } };
+  const tree = (x, z, s) => { r3Pole(m, x, z, 0, 3*s, 0.35*s, H('#4d3b2a'), 6); ball(x, 5.4*s, z, 2.9*s, H('#2e5a3a'), 8, 5, G3_LEAF); ball(x + 1.5*s, 4.3*s, z + 1.1*s, 2*s, H('#3d7049'), 8, 5, G3_LEAF); };
   const lamp = (x, z, h) => {                               // a floodlight, its lamps turned to the middle
     r3Pole(m, x, z, 0, h, 0.32, steel, 6); const l = hyp(x, z) || 1, f = [-x/l, 0, -z/l], r = [f[2], 0, -f[0]], at = (a, y, d) => [x + r[0]*a + f[0]*d, h + y, z + r[2]*a + f[2]*d];
     quad([at(-2.5, -0.3, 0.3), at(2.5, -0.3, 0.3), at(2.5, 3, 0.1), at(-2.5, 3, 0.1)], dark);
@@ -85,7 +87,7 @@ function g3Model(o) {
   let high = 0;                                             // how tall the main stand is: the camera goes over it
   if (cap === 0) {                                          // a bank and a rope
     const at = (a, d) => [a, 4.2*Math.max(0, Math.sin(Math.PI*clamp(d/13, 0, 1)))*Math.sqrt(Math.max(0, 1 - (a/37)**2)), -28.5 - d], bank = H('#5f9a50');
-    for (let i = 0; i < 24; i++) for (let j = 0; j < 8; j++) { const a = -37 + 74*i/24, b = -37 + 74*(i + 1)/24, d = 13*j/8, e = 13*(j + 1)/8; quad([at(a, d), at(b, d), at(b, e), at(a, e)], bank.map(v => v*(0.93 + 0.12*clubArtN(i, j)))); }
+    for (let i = 0; i < 24; i++) for (let j = 0; j < 8; j++) { const a = -37 + 74*i/24, b = -37 + 74*(i + 1)/24, d = 13*j/8, e = 13*(j + 1)/8; quad([at(a, d), at(b, d), at(b, e), at(a, e)], bank.map(v => v*(0.93 + 0.12*clubArtN(i, j))), G3_HILL); }
     for (let i = 0; i < 18; i++) for (let j = 0; j < 3; j++) person(at(-32 + i*3.7 + 1.6*clubArtN(i, j + 60), 1.6 + j*1.7), 0, i + 5, j, fill);
     for (let i = 0; i <= 20; i++) { const x = -40 + i*4; r3Pole(m, x, -27.2, 0, 1.5, 0.12, wood, 5); if (i < 20) { bar([x, 1.35, -27.2], [x + 2, 1.1, -27.2], 0.05, white); bar([x + 2, 1.1, -27.2], [x + 4, 1.35, -27.2], 0.05, white); } }
     flag(-39, 0, -30); flag(39, 0, -30);
@@ -137,7 +139,7 @@ function g3Model(o) {
   if (cap < 3) for (const [x, z] of [[-52, -30], [-60, -22], [-56, -6], [-63, 8], [52, -30], [61, -20], [56, -5], [64, 9]]) round.push([x, z, 1.05]);
   if (cap < 2) for (const x of [-34, -25, -12, 3, 15, 27, 37]) round.push([x + 2*clubArtN(x + 50, 4), -49 - 5*clubArtN(x + 50, 6), 1.3]);
   for (const [x, z, s] of round) tree(x, z, s);
-  for (let i = 0; i < 48; i++) { const h = k => 9 + 13*clubArtN(k%48, 77) + 5*Math.sin(k%48*0.52), p = (k, y, r) => [r*Math.cos(6.2832*k/48), y, r*Math.sin(6.2832*k/48)], c = H(i%3 ? '#6d9a72' : '#7ba57c'); quad([p(i, -1, 235), p(i + 1, -1, 235), p(i + 1, h(i + 1), 285), p(i, h(i), 285)], c); }
+  for (let i = 0; i < 48; i++) { const h = k => 9 + 13*clubArtN(k%48, 77) + 5*Math.sin(k%48*0.52), p = (k, y, r) => [r*Math.cos(6.2832*k/48), y, r*Math.sin(6.2832*k/48)], c = H(i%3 ? '#6d9a72' : '#7ba57c'); quad([p(i, -1, 235), p(i + 1, -1, 235), p(i + 1, h(i + 1), 285), p(i, h(i), 285)], c, G3_HILL); }
   return { data:new Float32Array(m.d), folk:new Float32Array(folk), people:folk.length/11, high };
 }
 function g3Man() {                                          // one of the crowd: a round-shouldered body and a head. u: 0 the coat, 1 the skin
@@ -177,6 +179,55 @@ void main(){vec2 p=vW.xz,f=max(fwidth(p),vec2(1e-4)),q=abs(p);bool on=q.x<40.&&q
  float s=mix(1.,lit(vW,vec3(0.,1.,0.)),uShade);c*=uSky*.95+uSunC*.52*s;o=vec4(tone(haze(c,vW)),1.);}`],
 };
 
+/* The full setting: leaves with gaps between them, walls and roofs that have seen weather, windows with the sky in them, the pitch's grain and the
+   sheen of its stripes, the dark at the foot of things, and the shadows of clouds going over */
+const G3_FINE_LIGHT = R3_FINE_LIGHT.replace('n*.025', 'n*.17') + 'uniform sampler2D uNoise;float cloud(vec2 p,float t){p+=vec2(t*.8,t*.3);p+=14.*sin(p.yx*.031+vec2(1.,2.));float c=sin(p.x*.040+p.y*.013)+sin(p.y*.047-p.x*.017+2.)+.5*sin(p.x*.093+p.y*.071+4.);return 1.-.50*smoothstep(.15,.95,c);}\n';
+const G3_CLOUDY = src => src.replace('uniform float uTime;', 'uniform float uTime;out float vSun;' + G3_FINE_LIGHT.slice(G3_FINE_LIGHT.indexOf('uniform sampler2D uNoise'))).replace(/gl_Position=/, 'vSun=cloud(vW.xz,uTime);gl_Position=');   // for what stands, the clouds at its corners are enough
+const G3_FULL_SHADERS = {
+  set:[G3_CLOUDY(G3_SHADERS.set[0]), R3_HEAD_GLSL + G3_FINE_LIGHT + `in vec3 vW,vN,vC,vU;in float vSun;out vec4 o;uniform float uTime;
+void main(){vec3 V=normalize(uEye-vW),n=normalize(vN);if(dot(n,V)<0.)n=-n;
+ if(vU.z>1.5&&vU.z<2.5){o=vec4(tone(vC*1.25),1.);return;}
+ if(vU.z>4.5&&fract(vU.x*4.-uTime*1.5+vU.y*.37)>.55)discard;
+ vec3 b=vC;float ao=1.,thin=0.,env=0.;
+ if(vU.z<.5){vec2 q=n.y>.6?vW.xz:vec2(vW.x+vW.z,vW.y);
+  if(vU.x>2.5)env=1.;
+  else if(vU.x>1.5){vec4 t=texture(uNoise,vW.xz*.021);b*=.74+.52*t.r;b=mix(b,b*vec3(1.22,1.05,.72),t.a*.45);}
+  else if(vU.x>.5){vec4 t=texture(uNoise,vec2(vW.x+vW.y*.6,vW.z+vW.y*.8)*.115);b*=(.30+1.35*t.r)*(.60+.8*t.g);b=mix(b,b*vec3(1.35,1.1,.6),t.a*.6);n=normalize(n+vec3(t.r-.5,t.a-.5,t.g-.5)*1.5);thin=.7;}
+  else{vec4 t=texture(uNoise,q*vec2(.13,.045));b*=(.80+.30*t.r)*(.90+.16*t.g);env=n.y>.6?.0:.05;
+   if(n.y>.5&&vW.y>5.){float w=fwidth(q.x)*1.1;b*=1.-.16*smoothstep(.36,.5,abs(fract(q.x*.8)-.5))*clamp(1.6-w*1.6,0.,1.);}}
+  ao=mix(.58,1.,smoothstep(0.,2.6,vW.y+(n.y>.6?2.6:0.)));}
+ float s=mix(1.,lit(vW,n),uShade)*vSun,d=max(0.,dot(n,uSun))*s;vec3 c=b*(mix(uBounce,uSky,n.y*.5+.5)*.80*ao+uSunC*.62*d);
+ if(thin>0.){float back=max(dot(-V,uSun)*.5+.5,0.);c+=b*uSunC*vec3(.8,1.,.3)*thin*back*back*.30*s;}
+ if(env>0.){float f=1.-max(dot(n,V),0.);vec3 R=reflect(-V,n);c=mix(c,mix(uFogC*.75,uSky*1.1,smoothstep(0.,.5,R.y)),clamp(env*(.28+.7*f*f*f),0.,1.));float h=max(dot(R,uSun),0.);h*=h;h*=h;h*=h;h*=h;c+=uSunC*h*env*.8*s;}
+ o=vec4(tone(haze(c,vW)),1.);}`],
+  folk:[G3_SHADERS.folk[0].replace('out vec3 vW,vN,vC;', 'out vec3 vW,vN,vC;out float vUp;').replace('vW=place(vN);', 'vW=place(vN);vUp=aP.y;'),
+  R3_HEAD_GLSL + G3_FINE_LIGHT + 'in vec3 vW,vN,vC;in float vUp;out vec4 o;void main(){vec3 n=normalize(vN);float s=mix(1.,lit(vW,n),uShade),ao=mix(.42,1.,smoothstep(0.,1.3,vUp))*mix(1.,.8,smoothstep(1.42,1.30,vUp)*step(1.2,vUp));o=vec4(tone(haze(vC*(mix(uBounce,uSky,n.y*.5+.5)*.95*ao+uSunC*.74*max(0.,dot(n,uSun)*.8+.2)*s),vW)),1.);}'],
+  turf:[G3_CLOUDY(R3_HEAD_GLSL + 'layout(location=0) in vec2 aP;uniform mat4 uView;uniform float uTime;out vec3 vW;out vec4 vBig;void main(){vW=vec3(aP.x,0.,aP.y);vBig=textureLod(uNoise,aP*.0125,0.);gl_Position=uView*vec4(vW,1.);}'), R3_HEAD_GLSL + G3_FINE_LIGHT + `in vec3 vW;in float vSun;in vec4 vBig;out vec4 o;uniform float uPitch,uCap;
+float ln(float d,float w,float f){return clamp((w-abs(d))/f+.5,0.,1.)*min(1.,3.*w/f);}
+void main(){vec2 p=vW.xz,f=max(fwidth(p),vec2(1e-4)),q=abs(p);bool on=q.x<40.&&q.y<24.;vec3 V=normalize(uEye-vW);
+ float lod=log2(max(f.x,f.y)*256.);vec4 mid=textureLod(uNoise,p*.047+.3,max(0.,lod-4.4)),tip=vec4(.5);
+ vec3 c;float grain=1.,gloss=0.;
+ if(on){tip=textureLod(uNoise,p*.33,max(0.,lod-1.9));grain=.72+.56*tip.b;c=uPitch<1.5?vec3(.150,.185,.052):uPitch<2.5?vec3(.088,.200,.050):vec3(.052,.205,.045);c*=.76+.48*mid.r;
+  vec2 way=normalize(V.xz);
+  if(uPitch<2.5){float play=(1.-smoothstep(4.,25.,q.y))*(1.-.5*smoothstep(26.,38.,q.x)),n=mid.a*.62+tip.r*.38+.26*play-(uPitch<1.5?.62:.72);c=mix(c,c*vec3(1.55,1.12,.7),smoothstep(-.16,.0,n)*.75);float k=smoothstep(-.01,.09,n);c=mix(c,vec3(.150,.094,.045)*(.55+.9*tip.g),k*.94);grain=mix(grain,.85+.3*tip.g,k);}
+  if(uPitch>3.5){float m=mod(floor((p.x+40.)/5.),2.)<.5?1.:-1.;c*=m>0.?1.34:.84;c*=1.+m*.16*way.x;gloss=.5+.5*m;}
+  if(uPitch>4.5){float m=mod(floor((p.y+24.)/6.),2.)<.5?1.:-1.;c*=m>0.?1.32:.76;c*=1.+m*.12*way.y;}
+  float post=length(vec2(q.x-30.,p.y*.8));c=mix(c,vec3(.150,.105,.050)*(.7+.6*tip.g),(1.-smoothstep(.8,4.2,post+2.2*mid.a))*(uPitch<2.5?.9:uPitch<3.5?.6:.28));c*=1.-.35*(1.-smoothstep(.3,1.6,length(vec2(q.x-30.,q.y-2.2))));
+  float w=max(ln(q.x-39.8,.15,f.x),ln(q.y-23.8,.15,f.y));w=max(w,max(ln(q.x-30.,.15,f.x),ln(p.x,.15,f.x)));w=max(w,ln(q.x-16.,.13,f.x));w=max(w,ln(q.x-7.,.12,f.x)*step(mod(p.y+24.,4.),2.));w=max(w,ln(q.y-19.,.12,f.y)*step(mod(p.x+40.,5.),1.6)*step(q.x,30.));
+  c=mix(c,vec3(.86,.87,.82),w*(uPitch<1.5?.55:.95)*(uPitch<2.5?.55+.45*tip.g:1.));grain=mix(grain,1.,w);}
+ else if(uCap>2.5&&q.x<63.&&q.y<47.){tip=textureLod(uNoise,p*.33,max(0.,lod-1.9));c=mix(vec3(.27,.29,.29),vec3(.38,.40,.39),mid.r)*(q.x<43.&&q.y<27.?.8:1.);vec2 e=abs(fract(p/3.)-.5);c*=1.-.14*smoothstep(.47,.5,max(e.x,e.y));grain=.93+.14*tip.g;}
+ else{vec4 big=vBig;c=vec3(.078,.180,.046)*(.50+.62*big.r+.42*mid.r);c=mix(c,c*vec3(1.55,1.14,.66),smoothstep(.48,.80,big.a)*.7);grain=.80+.40*mid.g;
+  if(q.y>28.&&p.y>0.){float road=min(abs(p.y-59.-2.*sin(p.x*.05)),min(length(vec2(max(0.,abs(q.x-57.5)-1.6),max(0.,abs(p.y-50.)-8.)))+1.2,99.))+.5*(mid.g-.5);if(uCap<2.5||q.y>=47.){c=mix(c,c*vec3(1.35,1.1,.75),1.-smoothstep(2.4,5.,road));float r=1.-smoothstep(1.8,2.4,road);c=mix(c,vec3(.40,.34,.24)*(.62+.76*mid.g),r);}}}
+ c*=grain;
+ float s=mix(1.,lit(vW,vec3(0.,1.,0.)),uShade)*vSun;vec2 g=(mid.ra-.5)*.34;float nl=max(dot(normalize(vec3(g.x,1.,g.y)),uSun),0.)/uSun.y;c*=uSky*.82+uSunC*.64*s*nl;
+ float fr=1.-max(V.y,0.);c+=uSky*fr*fr*fr*(.05+.07*gloss);o=vec4(tone(haze(c,vW)),1.);}`],
+};
+function g3Programs(gl, s) {                                // made as they are wanted: the full setting's, or the cheap one's where this phone is slow or will not have them
+  if (g3Fine() && !s.fine) try { s.fine = Object.fromEntries(Object.entries(G3_FULL_SHADERS).map(([k, v]) => [k, r3Program(gl, v)])); s.noise = r3DetailTexture(gl, r3DetailData().noise); } catch (e) { if (gl.isContextLost()) throw e; G3.plain = true; G3.why = String(e && e.message || e); s.fine = null; }
+  s.P ||= {}; for (const [k, v] of Object.entries(G3_SHADERS)) if (!s.P[k] && !(g3Fine() && G3_FULL_SHADERS[k])) s.P[k] = r3Program(gl, v);
+  return g3Fine() ? { ...s.P, ...s.fine } : s.P;
+}
+
 /* ---------- the camera ---------- */
 function g3Camera(at, high, cap, aspect, train = 1) {                  // at: how far round from the near side. train: it stands back as the training centre grows. It rises to look over a stand that is in the way
   const behind = Math.max(0, -Math.cos(at)), side = Math.abs(Math.sin(at)), lift = (cap === 4 ? 0.44 : 0.35 + (cap === 3 ? 0.07*side : 0)) + 0.012*high*r3Smooth(behind), fov = 0.56, tan = Math.tan(fov/2), wide = 74 - 10*side, far = Math.max([114, 114, 116, 124, 125, 127][train], wide/(tan*aspect)*0.98 + [16, 16, 18, 27, 28, 31][train]), on = [0, 3, (train === 5 ? 8 : 5) + 3*Math.cos(at)];
@@ -186,12 +237,12 @@ function g3Camera(at, high, cap, aspect, train = 1) {                  // at: ho
 /* ---------- the stage and a frame ---------- */
 const G3_SUN = r3Unit([-0.52, 0.80, 0.50]), G3_SHADOW = 2048;
 function g3Stage(o) {                                       // the ground as it stands: made once, its shadows too, as nothing in it moves but flags, water and a few of the crowd
-  const gl = G3.gl, s = G3.stage || { P:Object.fromEntries(Object.entries(G3_SHADERS).map(([k, v]) => [k, r3Program(gl, v)])) }, model = g3Model(o);
+  const gl = G3.gl, s = G3.stage || {}, P = g3Programs(gl, s), model = g3Model(o);
   for (const b of [s.set, s.folk]) if (b) { gl.deleteVertexArray(b.vao); gl.deleteBuffer(b.buf); if (b.who) gl.deleteBuffer(b.who); }
   s.set = r3Buffer(gl, model.data, [3, 3, 3, 3]); s.folk = r3Buffer(gl, g3Man(), [3, 3, 3, 3]); s.people = model.people; s.high = model.high; s.o = o;
   s.folk.who = gl.createBuffer(); gl.bindVertexArray(s.folk.vao); gl.bindBuffer(gl.ARRAY_BUFFER, s.folk.who); gl.bufferData(gl.ARRAY_BUFFER, model.folk, gl.STATIC_DRAW);
   [[4, 4, 0], [5, 4, 16], [6, 3, 32]].forEach(([i, n, at]) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 44, at); gl.vertexAttribDivisor(i, 1); }); gl.bindVertexArray(null);
-  s.sheet ||= r3Buffer(gl, new Float32Array([-300, -300, 300, -300, 300, 300, -300, -300, 300, 300, -300, 300]), [2]); s.square ||= r3Buffer(gl, new Float32Array([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1]), [2]);
+  s.sheet ||= r3Buffer(gl, new Float32Array(Array.from({ length:784 }, (_, i) => { const at = k => { const u = k/14 - 1; return 300*Math.sign(u)*Math.abs(u)**1.5; }, j = Math.floor(i/28), x = at(i%28), z = at(j), X = at(i%28 + 1), Z = at(j + 1); return [x, z, X, z, X, Z, x, z, X, Z, x, Z]; }).flat()), [2]); s.square ||= r3Buffer(gl, new Float32Array([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1]), [2]);
   if (!s.shadow) {
     const t = s.shadow = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, G3_SHADOW, G3_SHADOW);
     for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE], [gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
@@ -200,25 +251,25 @@ function g3Stage(o) {                                       // the ground as it 
   }
   s.sunM = r3Times(r3Box(92, 74, 20, 330), r3Look(G3_SUN.map((v, i) => v*170 + (i === 2 ? 6 : 0)), [0, 0, 6]).m);
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, null); gl.bindFramebuffer(gl.FRAMEBUFFER, s.to); gl.viewport(0, 0, G3_SHADOW, G3_SHADOW); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LEQUAL); gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 3);
-  gl.useProgram(s.P.setShade.p); gl.uniformMatrix4fv(s.P.setShade.at.uView, false, s.sunM); gl.uniformMatrix4fv(s.P.setShade.at.uModel, false, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]); gl.bindVertexArray(s.set.vao); gl.drawArrays(gl.TRIANGLES, 0, s.set.n);
-  gl.useProgram(s.P.folkShade.p); gl.uniformMatrix4fv(s.P.folkShade.at.uView, false, s.sunM); gl.uniform1f(s.P.folkShade.at.uTime, 0); gl.bindVertexArray(s.folk.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, s.folk.n, s.people);
+  gl.useProgram(P.setShade.p); gl.uniformMatrix4fv(P.setShade.at.uView, false, s.sunM); gl.uniformMatrix4fv(P.setShade.at.uModel, false, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]); gl.bindVertexArray(s.set.vao); gl.drawArrays(gl.TRIANGLES, 0, s.set.n);
+  gl.useProgram(P.folkShade.p); gl.uniformMatrix4fv(P.folkShade.at.uView, false, s.sunM); gl.uniform1f(P.folkShade.at.uTime, 0); gl.bindVertexArray(s.folk.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, s.folk.n, s.people);
   gl.disable(gl.POLYGON_OFFSET_FILL); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindVertexArray(null);
   return G3.stage = s;
 }
 const g3Size = r => Math.round(r.width) + 'x' + Math.round(r.height);
 function g3Paint(time) {
-  const gl = G3.gl, s = G3.stage, c = G3.canvas, r = c.getBoundingClientRect(), size = R3_SCALES[G3.scale]*Math.min(2, window.devicePixelRatio || 1), W = Math.max(2, Math.round(r.width*size)), H = Math.max(2, Math.round(r.height*size)), sky = R3_SKIES.day;
+  const gl = G3.gl, s = G3.stage, P = g3Programs(gl, s), fine = g3Fine(), grade = LOOK3D.grade ? R3_GRADES.day : { sat:1, tint:[1, 1, 1], punch:0 }, c = G3.canvas, r = c.getBoundingClientRect(), size = R3_SCALES[G3.scale]*Math.min(2, window.devicePixelRatio || 1), W = Math.max(2, Math.round(r.width*size)), H = Math.max(2, Math.round(r.height*size)), sky = R3_SKIES.day;
   if (r.width < 2 || r.height < 2) return false;
   G3.size = g3Size(r);
   if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
   const cam = g3Camera(G3.at, s.high, s.o.cap, W/H, s.o.train), look = r3Look(cam.eye, cam.at), tan = Math.tan(cam.fov/2), view = r3Times(r3Lens(cam.fov, W/H, 2, 620), look.m);
-  const use = pr => { const set = (k, kind, ...v) => { if (pr.at[k]) gl[kind](pr.at[k], ...v); }; gl.useProgram(pr.p); set('uView', 'uniformMatrix4fv', false, view); set('uSunM', 'uniformMatrix4fv', false, s.sunM); set('uEye', 'uniform3fv', cam.eye); set('uSun', 'uniform3fv', G3_SUN); set('uSunC', 'uniform3fv', sky.sun); set('uSky', 'uniform3fv', sky.sky); set('uBounce', 'uniform3fv', sky.bounce); set('uFogC', 'uniform3fv', r3Hex(sky.low)); set('uFog', 'uniform1f', 0.0006); set('uShade', 'uniform1f', 1); set('uShadow', 'uniform1i', 0); set('uTime', 'uniform1f', time); return set; };
+  const use = pr => { const set = (k, kind, ...v) => { if (pr.at[k]) gl[kind](pr.at[k], ...v); }; gl.useProgram(pr.p); set('uView', 'uniformMatrix4fv', false, view); set('uSunM', 'uniformMatrix4fv', false, s.sunM); set('uEye', 'uniform3fv', cam.eye); set('uSun', 'uniform3fv', G3_SUN); set('uSunC', 'uniform3fv', sky.sun); set('uSky', 'uniform3fv', sky.sky); set('uBounce', 'uniform3fv', sky.bounce); set('uFogC', 'uniform3fv', r3Hex(sky.low)); set('uFog', 'uniform1f', fine ? 0.0004 : 0.0006); set('uShade', 'uniform1f', 1); set('uShadow', 'uniform1i', 0); set('uTime', 'uniform1f', time); if (fine) { set('uNoise', 'uniform1i', 1); set('uTint', 'uniform3fv', grade.tint); set('uPunch', 'uniform2f', grade.sat, grade.punch); } return set; };
   gl.viewport(0, 0, W, H); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LEQUAL); gl.clearColor(0.6, 0.78, 0.85, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, s.shadow);
-  use(s.P.set); gl.bindVertexArray(s.set.vao); gl.drawArrays(gl.TRIANGLES, 0, s.set.n);
-  use(s.P.folk); gl.bindVertexArray(s.folk.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, s.folk.n, s.people);
-  let set = use(s.P.turf); set('uPitch', 'uniform1f', s.o.pitch); set('uCap', 'uniform1f', s.o.cap); gl.bindVertexArray(s.sheet.vao); gl.drawArrays(gl.TRIANGLES, 0, 6);
-  set = use(s.P.sky); const flat = k => hexRgb(k).map(v => v/255); set('uF', 'uniform3fv', look.f); set('uR', 'uniform3fv', look.s.map(v => v*tan*W/H)); set('uU', 'uniform3fv', look.u.map(v => v*tan)); set('uTop', 'uniform3fv', flat(sky.top)); set('uLow', 'uniform3fv', flat(sky.low)); set('uCloud', 'uniform1f', sky.cloud);
+  if (fine) { gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, s.noise); } gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, s.shadow);
+  use(P.set); gl.bindVertexArray(s.set.vao); gl.drawArrays(gl.TRIANGLES, 0, s.set.n);
+  use(P.folk); gl.bindVertexArray(s.folk.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, s.folk.n, s.people);
+  let set = use(P.turf); set('uPitch', 'uniform1f', s.o.pitch); set('uCap', 'uniform1f', s.o.cap); gl.bindVertexArray(s.sheet.vao); gl.drawArrays(gl.TRIANGLES, 0, s.sheet.n);
+  set = use(P.sky); const flat = k => hexRgb(k).map(v => v/255); set('uF', 'uniform3fv', look.f); set('uR', 'uniform3fv', look.s.map(v => v*tan*W/H)); set('uU', 'uniform3fv', look.u.map(v => v*tan)); set('uTop', 'uniform3fv', flat(sky.top)); set('uLow', 'uniform3fv', flat(sky.low)); set('uCloud', 'uniform1f', sky.cloud);
   gl.depthMask(false); gl.bindVertexArray(s.square.vao); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.depthMask(true); gl.bindVertexArray(null);
   return !gl.isContextLost();
 }
@@ -237,6 +288,7 @@ function g3Slow(gap) {                                      // the replay's rule
   const pace = G.sort((a, b) => a - b)[G.length >> 1]; G.length = 0;
   if (pace <= REPLAY3D.drop + 8) return false;              // it is held to 30 a second here
   if (pace > REPLAY3D.slow*3 || (G3.scale === R3_SCALES.length - 1 && pace > REPLAY3D.slow)) return true;
+  G3.plain = true;                                          // the cheap setting (src/look-3d.js), and a smaller picture with it
   if (G3.scale < R3_SCALES.length - 1) G3.scale++;
   return false;
 }

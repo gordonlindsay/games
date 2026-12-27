@@ -7,14 +7,14 @@
    The pictures of before are always underneath: until the people are in, with no WebGL 2, on a phone too slow, in the Skill Games, behind the menus,
    in scrums, lineouts and kicks at goal, and with more than sixteen on the pitch. MATCH3D={"on":false} is the game before it.
    Drawing only: no random number, player or clock of the match is touched. */
-const MATCH3D = { on:true, size:1.08, wide:1.1, edge:0.6, ball:1.35, slow:25 };   // size, wide: larger and broader than the replay's, to read from the high camera. edge: pixels of dark round them. slow: milliseconds a frame before it draws them smaller, then hands over
+const MATCH3D = { on:true, size:1.08, wide:1.1, edge:0.6, ball:1.35, slow:25, gap:12, far:44 };   // size, wide: larger and broader than the replay's, to read from the high camera. edge: pixels of dark round them. slow: milliseconds a frame before it draws them smaller, then hands over. gap: milliseconds between two drawings of them. far: under this many dots to a metre a player throws no shadow on himself
 // MATCH3D_TUNE
 const M3_SHEET = 1024, M3_SHARP = [1.3, 1, 0.8], M3_TILE = 0.21;   // the picture's side; how many dots are drawn for each shown; a player's part of the shadow map
-const M3 = { M:null, live:false, asked:[], sheet:null, sg:null, made:0, sharp:0, gaps:[], last:0, trial:0, was:0, sure:false, slow:false, again:0, shade:null };
+const M3 = { M:null, live:false, asked:[], sheet:null, sg:null, made:0, at:0, sharp:0, gaps:[], last:0, trial:0, was:0, sure:false, slow:false, again:0, shade:null };
 const M3_LOW = new Set(['tackle', 'fall', 'lying', 'getup', 'bind', 'land', 'place']), M3_RUN = new Set(['run', 'sprint', 'carry', 'idle', 'carryidle']);
 
 /* ---------- may it, and does it ---------- */
-const m3Can = () => MATCH3D.on && !M3.slow && !M3.trial && !practice && !M.demo && P3.on && !!R3.gl && P3.gl?.gl === R3.gl && R3.stage?.match === M && s3Can();
+const m3Can = () => MATCH3D.on && !M3.slow && !M3.trial && !practice && !M.demo && P3.on && !!R3.gl && p3Has(R3.gl, false) && R3.stage?.match === M && !!R3.stage.programs.set && s3Can();   // the plain setting's programs, which are made after the full one's (r3SpareStep): the players are small here, and there are many
 const m3Held = () => !!M.cut || !!M.paused || s3Busy() || dayWatching();   // something else has the 3D picture, or nothing moves: the last cells stay as they are
 /* Once a frame of a behind view, before its men: draw what the last frame asked for */
 function m3Frame() {
@@ -25,6 +25,7 @@ function m3Frame() {
   if (!m3Can()) { M3.live = false; M3.asked.length = 0; return; }
   if (!M3.live) { if (M.phase === 'play') { M3.asked.length = 0; return; } M3.live = true; }   // nobody changes his body in the middle of play
   if (!M3.asked.length) return;
+  const now = performance.now(); if (now - M3.at < MATCH3D.gap) { M3.asked.length = 0; return; } M3.at = now;   // no more than about sixty a second, however fast the screen: heat and battery
   const all = M3.asked.splice(0);
   try { m3Make(all, false); } catch (e) { M3.slow = true; M3.live = false; if (typeof console !== 'undefined') console.warn('match in 3D:', e.message); }
 }
@@ -33,8 +34,10 @@ function m3Frame() {
 function m3Pace() {
   const now = performance.now(), gap = now - M3.last, G = M3.gaps, first = !M3.last; M3.last = now;
   if (first || M.phase !== 'play' || (!M3.live && !M3.trial)) { if (M3.trial === 2 && M.phase !== 'play') M3.trial = 0; return; }
-  if (M3.sure || M3.trial === 2 || G.push(gap) < 60) return;
-  const pace = G.sort((a, b) => a - b)[30]; G.length = 0;
+  if (M3.sure || M3.trial === 2 || (G.push(gap) < 60 && (G.length < 12 || G.reduce((a, b) => a + b, 0) < 1000))) return;
+  const pace = G.sort((a, b) => a - b)[G.length >> 1];
+  if (!M3.trial && pace > MATCH3D.slow && M3.sharp === M3_SHARP.length - 1 && M.players.some(p => p.bind || p.down > 0)) { G.length = 50; return; }   // it hands over at the next clear moment, and not in the middle of a tackle
+  G.length = 0;
   if (M3.trial) { if (pace > M3.was*0.85) { M3.sure = true; M3.trial = 2; } else { M3.slow = true; M3.trial = 0; } return; }
   if (pace <= MATCH3D.slow) return;
   if (M3.sharp < M3_SHARP.length - 1) M3.sharp++; else { M3.was = pace; M3.trial = 1; }
@@ -172,13 +175,13 @@ function m3Make(all, alone) {
   gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LEQUAL); gl.enable(gl.SCISSOR_TEST); bind(0, null);
   // each man's shadow on himself, in his own part of the one map
   gl.bindFramebuffer(gl.FRAMEBUFFER, st.shadowTo); gl.viewport(0, 0, R3_SHADOW, R3_SHADOW); gl.scissor(0, 0, R3_SHADOW, R3_SHADOW); gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 3);
-  for (const a of all) { const n = R3_SHADOW*M3_TILE, x0 = R3_SHADOW*(0.5 - 2*M3_TILE); gl.scissor(Math.ceil(x0 + a.tile[0]*n), Math.ceil(x0 + a.tile[1]*n), Math.floor(n) - 1, Math.floor(n) - 1); p3Man(gl, a.man, a.sunM, null, {}); }
+  for (const a of all) { const n = R3_SHADOW*M3_TILE, x0 = R3_SHADOW*(0.5 - 2*M3_TILE); gl.scissor(Math.ceil(x0 + a.tile[0]*n), Math.ceil(x0 + a.tile[1]*n), Math.floor(n) - 1, Math.floor(n) - 1); if (a.px >= MATCH3D.far) p3Man(gl, a.man, a.sunM, null, {}); }
   gl.disable(gl.POLYGON_OFFSET_FILL); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.scissor(0, 0, M3_SHEET, M3_SHEET); gl.colorMask(true, true, true, true); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   bind(0, st.shadow); bind(3, st.kit); bind(4, st.num);
   const wetter = matchConditions() === 'rain' ? 0.8 : 0.5;
   for (const a of all) {
     const c = a.at, y = M3_SHEET - c.y - c.h, man = a.man; gl.viewport(c.x, y, c.w, c.h); gl.scissor(c.x, y, c.w, c.h);
-    const light = pr => { set(pr, 'uEye', 'uniform3fv', [-60, 60*a.tilt, 0]); set(pr, 'uSun', 'uniform3fv', sun); set(pr, 'uSunC', 'uniform3fv', sky.sun); set(pr, 'uSky', 'uniform3fv', sky.sky.map(v => v*1.15)); set(pr, 'uBounce', 'uniform3fv', sky.bounce); set(pr, 'uFogC', 'uniform3fv', [0, 0, 0]); set(pr, 'uFog', 'uniform1f', 0); set(pr, 'uShade', 'uniform1f', sky.shade); set(pr, 'uSunM', 'uniformMatrix4fv', false, a.sunM); set(pr, 'uShadow', 'uniform1i', 0); };
+    const light = pr => { set(pr, 'uEye', 'uniform3fv', [-60, 60*a.tilt, 0]); set(pr, 'uSun', 'uniform3fv', sun); set(pr, 'uSunC', 'uniform3fv', sky.sun); set(pr, 'uSky', 'uniform3fv', sky.sky.map(v => v*1.15)); set(pr, 'uBounce', 'uniform3fv', sky.bounce); set(pr, 'uFogC', 'uniform3fv', [0, 0, 0]); set(pr, 'uFog', 'uniform1f', 0); set(pr, 'uShade', 'uniform1f', a.px < MATCH3D.far ? 0 : sky.shade); set(pr, 'uSunM', 'uniformMatrix4fv', false, a.sunM); set(pr, 'uShadow', 'uniform1i', 0); };
     p3Man(gl, man, a.view, light, {}, st.men[man.track.i], { mud:(a.wear & 7)/5*wetter, wet:(a.wear >> 3)/2, rim:sky.rim*1.5 });
     if (a.ball) {
       const pr = st.programs.set, b = m3Ball(man, a.m.yaw, a.hand), view = Float32Array.from(a.view); view[14] -= 0.12*b.near; gl.useProgram(pr.p); set(pr, 'uView', 'uniformMatrix4fv', false, view); light(pr); bind(1, st.set); set(pr, 'uSet', 'uniform1i', 1);

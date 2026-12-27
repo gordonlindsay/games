@@ -960,12 +960,13 @@ python3 tools/blender/contact_sheet.py sheet.png      # a tinted contact sheet o
 - **Reduced Motion** keeps one steady camera at the side, wide enough from the start for a kick ahead. A goal kick keeps its own 2D view, and so does the opening pan.
 - **Checked** by `node tools/replay-3d.mjs` (default gate): the models, no pose more than a few centimetres into the ground, a planted foot that stays put, the camera inside the boards with the ball in the picture, the scorer down over the line, nobody jumping from one frame to the next, a slow phone's way back to 2D, the match and its luck unchanged, the 2D replay call for call without WebGL 2, and in Chrome each ground in each weather with the scorer, the ball and the turf where the camera says they are, a lost context and a page without WebGL 2. **Not measured:** a real iPhone.
 
-**The match's players in 3D (2026-12-27, 1.32).** The owner, of samples beside the pictures of before: "Build the sturdier ones". In Low, Mid, High and Side the players of open play and of a ruck are the 3D replay's own people, 8% larger and a tenth broader, with a faint dark edge. `src/match-3d.js`.
+**The match's players in 3D (2026-12-27, 1.33).** The owner, of samples beside the pictures of before: "Build the sturdier ones". In Low, Mid, High and Side the players of open play and of a ruck are the 3D replay's own people, 8% larger and a tenth broader, with a faint dark edge. `src/match-3d.js`.
 
 - **Drawn as they are needed**, not from pictures: every stride and every way they face, a change of movement going over into the next, in the match's own kits, numbers, hair, mud and weather. Nothing new is downloaded. `artPose` still chooses the clip and frame, so what a player is doing is decided where it was.
 - **How.** What one frame asks for is drawn together at the start of the next, each player in a cell of one 1,024-pixel WebGL picture, copied once to a canvas. `drawManBehind` lays the cells down far to near, so rings, posts and the loose ball keep their places. The replay's canvas now has an alpha channel, which `r3PaintFrame` leaves full.
 - **The ball** he carries is a third larger than life, and from behind it is out past his hip, so his back does not hide it. A Hand-Off is his own arm, not a line.
-- **The pictures of before are the fallback**: until the people are in, with no WebGL 2, with more than sixteen on the pitch, or on a slow phone (`m3Pace`: fewer dots first, then the pictures, and back again if those are no quicker). Bodies change only at a stop. They also still draw the Skill Games, the menus' demo, scrums, lineouts and kicks at goal.
+- **The pictures of before are the fallback**: until the people are in, with no WebGL 2, with more than sixteen on the pitch, or on a slow phone (`m3Pace`: fewer dots first, then the pictures, within about four seconds and never in the middle of a tackle, and back again if those are no quicker). Bodies change only at a stop. They also still draw the Skill Games, the menus' demo, scrums, lineouts and kicks at goal.
+- **Heat and battery.** They are drawn no more than about sixty times a second, distant ones without a shadow on themselves, all in the plain finish (1.31's), which nobody can tell from the full one at this size.
 - **Under a close-up, a replay or a stolen ruck** the last cells stay as they are: one 3D picture, one user at a time. `MATCH3D.on = false` (`// MATCH3D_TUNE`) is the game before it.
 - **Checked** by `node tools/match-3d.mjs` (default gate): a pose for every clip on six bodies, the cells, a slow phone; in Chrome, the match step for step and draw for draw the same with them and without. The page's own work a frame, 14 players: 0.3 ms before, 1.2 ms now; slowed six times, 3.3 and 9.5 ms. **Not measured:** a real iPhone, its speed, heat or battery over a whole match.
 
@@ -990,6 +991,22 @@ python3 tools/blender/contact_sheet.py sheet.png      # a tinted contact sheet o
 - **Kids and Minis** get the wrap where others get the Big Hit's drive, and no jackal. Reduced Motion keeps the one steady view.
 - **The 2D close-up is the fallback**, as for the replay: no WebGL 2, a lost context, too slow, and always in Train Skills. `SCENE3D.on = false` (`// SCENE3D_TUNE`) is the game before it. The ground is made at kick-off (`s3Warm`), not as a ring closes, and its memory is kept until the match is left.
 - **Checked** by `node tools/scenes-3d.mjs` (default gate): the numbers in Node, and in Chrome the ring on the grass against the 2D one, pixel for pixel, with the boots standing in it uncovered. **Not measured:** a real iPhone, its speed, its heat or its memory.
+
+**How the 3D pictures are finished (2026-12-27).** The replay, the close-ups and the club's ground have texture: folds and a weave in the kit, a shine for each material, light through the edge of skin, blades of grass near the lens, wear and mud, puddles and dew that show the sky and the lamps, a shadow where each boot and body touches, turf and water thrown up, lamp beams at night and in the rain, cloud shadows over the club's ground, and a gentle grade for each weather. `src/look-3d.js`; `tools/look-3d.mjs` checks it.
+
+- **Each part is a switch in `LOOK3D`** (`cloth`, `shine`, `skin`, `blades`, `wet`, `contact`, `spray`, `beams`, `grade`). `LOOK3D.on = false` (`// LOOK3D_TUNE`) is the picture as it was, to the pixel.
+- **The cheap setting is that same picture.** A phone whose frames are slower than `REPLAY3D.drop` goes to it by itself, before its picture is made smaller. A driver that refuses a new shader gets it too.
+- **The same moment is the same picture.** What is in the air is worked out from the stride, the fall or the bounce, not kept from the frame before. No random number is read. Reduced Motion: nothing thrown up, no sway, no ripple.
+- **Nothing is downloaded for it.** Two small textures are made in the code as a match warms up. The blades have no depth of their own, so the ring and the shadows lie on them.
+- **What it costs.** Judge a change by timing the old and the new by turns in one browser. That browser draws without a graphics chip, where reading a texture is dear, so it is not a phone's own number. Men and stands that are out of the picture are no longer drawn, which pays for part of it.
+- **No motion blur.** It needs the whole picture drawn again.
+
+**That finish on the new people (2026-12-27, 1.32).** The people have shaders of their own for the full setting (`p3Full`, `src/people-3d.js`): the ground's light and grade, a knit and the light on its nap, hollows of the folds darker, mud that is specks and smears, water on wet kit, light through the edge of skin, strands in the hair. The folds are the hung cloth's own. The dark on the turf is laid from their own joints (`p3Marks`, `src/look-3d.js`).
+- **The cheap setting is 1.31's people, to the pixel**, and pays nothing for the rest. `tools/people/as-1.31.js` is that drawing, frozen, for the check.
+- **A slow phone** gives up the finish first, then the size of the picture, then the new people. What the cheap setting needs is made in the quiet before play (`r3SpareStep`), so going to it in play makes nothing. If play came first, it is made a piece a frame behind the full picture, and those frames are not counted in the phone's pace (`r3Pace`).
+- **The finish takes nothing away.** Where the picture of grass blades fades, a few metres out, 1.31's nap takes over. A dark face keeps its brown in the rain, a dark hairline, an eye and a black boot stay dark, and a shaved head keeps its stubble. The check holds each of these against the cheap setting's own picture.
+- **Where each picture sits on the graphics chip** is `R3_UNIT` (`src/replay-3d.js`): one place each. A new picture needs a new one.
+- **Checked** by `node tools/look-people.mjs` (default gate).
 
 **The club's ground in 3D (2026-12-24, a first version).** The big picture on Your Ground (Staff & Ground, in club mode) is a model of the ground that the camera goes slowly round. `src/ground-3d.js`.
 
@@ -1304,6 +1321,7 @@ The source files are **shared-closure sections, not independent ES modules**. Ea
 | `src/match-3d.js` | The match's players in 3D: which pose, the cells they are drawn in, a slow phone |
 | `src/people-3d.js` | The 3D replay's new people: the file they come in, their skeleton, stride and big moves, and their drawing (`tools/people` makes the file) |
 | `src/replay-3d-men.js`, `src/replay-3d.js` | The 3D replay: the men as numbers, then the clip's clock, its camera and the WebGL 2 drawing (the 2D replay is `src/try-replay.js`) |
+| `src/look-3d.js` | How the 3D pictures are finished: cloth, skin, grass, wet turf, contact shadows, spray, beams and the grade, each with a switch |
 | `src/scenes-3d.js` | The duels in 3D, and the jackal at a stolen ruck (the 2D duels are `src/render-duels.js`) |
 | `src/ground-3d.js` | The club's ground in 3D on Your Ground (the flat picture is `src/club-ground-art.js`) |
 | `src/looks.js` | Player height, build, skin, hair and head style for the behind views |

@@ -33,7 +33,7 @@ for (const near of [20, 60, 120, 260, 700]) for (const n of [1, 5, 14, 16]) {
 /* ---------- 3. a slow phone ---------- */
 { const real = performance.now, S = N.state; let t = 1e6; performance.now = () => t; T.newMatch(0, 3, { halfLen:240, headless:true }); const run = (ms, n) => { for (let i = 0; i < n; i++) { t += ms; N.pace(); } }, start = () => Object.assign(S, { live:true, sharp:0, trial:0, sure:false, slow:false, last:0, gaps:[] });
   T.M.phase = 'play'; start(); run(16, 400); ok(S.sharp === 0 && !S.trial && !S.slow, 'sixty frames a second: left alone');
-  start(); run(33, 130); ok(S.sharp === 2 && !S.trial, 'thirty: drawn with fewer dots first'); run(33, 70); ok(S.trial === 1, 'still thirty: the pictures of before are tried'); S.live = false; run(16, 70); ok(S.slow && !S.trial, 'and kept when they are quicker');
+  start(); run(33, 64); ok(S.sharp === 2 && !S.trial, 'thirty: drawn with fewer dots first, in two seconds'); T.M.players[3].down = 1; run(33, 70); ok(!S.trial, 'still thirty, and a player is down: not now'); T.M.players[3].down = 0; run(33, 3); ok(S.trial === 1, 'and once he is up, the pictures of before are tried'); S.live = false; run(16, 70); ok(S.slow && !S.trial, 'and kept when they are quicker');
   start(); run(33, 200); S.live = false; run(33, 70); ok(S.sure && !S.slow && S.trial === 2, 'no quicker: it was not the people'); T.M.phase = 'set'; run(33, 2); ok(!S.trial, 'and they come back at the next stop'); T.M.phase = 'play'; S.live = true; run(33, 400); ok(!S.trial && !S.slow, 'for good');
   performance.now = real; start(); S.live = false; }
 console.log(`The match's players in 3D: ${checks} checks passed (the deepest anyone goes is ${(-deep*100).toFixed(1)} cm)`);
@@ -58,7 +58,7 @@ try {
   const visit = async () => {
     await send('Page.navigate', { url:`http://127.0.0.1:${server.address().port}/index.html?${Date.now()}` }); for (let i = 0; i < 200; i++) { await wait(150); if (await ev('!!window.__tryline && document.readyState === "complete"')) break; }
     return JSON.parse(await ev(`(async () => { const T = __tryline, D = T.debug, A = T.matchday, X = T.scenes3d, R = T.replay3d, P = T.people3d, N = T.match3d, B = T.behind, S = D.settings(), out = {};
-      if (!document.createElement('canvas').getContext('webgl2')) return JSON.stringify({ none:true }); Object.assign(S, { sound:false, presentation:false, commentary:false, fieldCalls:false, cam:3 }); N.cfg.slow = 1e9;
+      if (!document.createElement('canvas').getContext('webgl2')) return JSON.stringify({ none:true }); Object.assign(S, { sound:false, presentation:false, commentary:false, fieldCalls:false, cam:3 }); N.cfg.slow = 1e9; N.cfg.gap = 0;
       const cv = document.querySelector('canvas'), g = cv.getContext('2d'), sum = () => { const d = g.getImageData(0, 0, cv.width, cv.height).data; let s = 0; for (let i = 0; i < d.length; i += 4) s = (Math.imul(s, 31) + d[i] + d[i+1]*3 + d[i+2]*7) >>> 0; return s; };
       const open = () => { __z = 99; __n = 0; A.end(); T.newMatch(0, 3, { halfLen:240, diff:1, duels:'off', headless:false }); D.setMode('match'); D.setTwo(false); A.begin(); T.M.tut = null; };
       B.artLoad?.(); for (let i = 0; i < 400 && B.ART.state !== 'ready'; i++) { D.setMode('match'); if (!T.M) open(); D.render(T.STEP); await new Promise(go => setTimeout(go, 20)); }

@@ -628,5 +628,5 @@ function r3Man(track, at, after, ball, line = null, loose = null) {
     const a = r3Wrap(Math.atan2(ball[1] - y, ball[0] - x) - yaw), near = hyp(ball[0] - x, ball[1] - y);
     q[11] += (-clamp(a, -1.15, 1.15)*0.75 - q[11])*(1 - 2*down)*r3Smooth((near - 0.6)/1.5)*r3Smooth((2.75 - Math.abs(a))/0.5);
   }
-  return { x, y, yaw, bank:read(track.bank)*(1 - down), speed, carry, down, q, body:B, sc:track.sc, wide:track.look.b/B.b, track };
+  return { x, y, yaw, bank:read(track.bank)*(1 - down), speed, carry, down, step:{ phase, a:g.a, f:g.f, length:g.length, back:g.back || 0 }, q, body:B, sc:track.sc, wide:track.look.b/B.b, track };
 }
