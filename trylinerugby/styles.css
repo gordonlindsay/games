@@ -3487,7 +3487,6 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
 .cn-ownl,.cn-ownr{display:flex;flex-direction:column;gap:8px;min-width:0}
 .cn-jersey .jersey{width:56px;height:56px}
 .cb-mood.watching b{color:var(--gold)}
-.cb-mood.warning{background:color-mix(in srgb,var(--alert) 18%,var(--panel-hi))}
 .cb-mood.warning b{color:var(--alert)}
 #s-club-end .chase.warn,#s-club-end #cv-line.warn{color:var(--alert)}
 .ci-lists{grid-template-columns:repeat(3,minmax(0,1fr))}
