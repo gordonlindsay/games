@@ -54896,6 +54896,7 @@ const PAGE_HELP = {
   works:{ name:K_('Staff & Ground'), hint:K_('Staff are paid by the season. Facilities are paid for once.'), on:() => wkView !== 'tix', rows:[
     [K_('Staff##of a club'), K_('Paid every season. After a change they settle in for {0} games. Until your next game you can still change your mind.'), null, () => [CLUBW.settle]],
     [K_('Facilities'), K_('Paid for once. A step takes a few games to build, or the summer. Every step adds to the upkeep.')],
+    [K_('Capacity'), K_('The higher your league, the more your ground holds.'), phFull],
     [K_('Academy Talent##the chance of one a summer'), K_('The chance of a much better youngster each summer.')],
     [K_('Tickets'), K_('Dearer tickets bring fewer people, unless the ground is full. A small crowd dips the squad’s mood.'), phFull],
     [K_('Reputation'), K_('Build, and win leagues. The better your name, the less players ask for, to join or to stay.')]] },
@@ -56788,7 +56789,7 @@ function renderClubEnd() {
   /* out.money - job.funds: what Continue will book, the prize money and the sponsors' finish bonuses, so this and the close season's tile say the same. */
   const cash = out.money == null ? '' : `<p class="hv-press cv-cash${out.red ? ' warn' : ''}">${clubCoinIn(q => T_('Money: {0} · This Season {1}', q, clubMoneySigned(clubLedgerNet(job.ledger) + out.money - job.funds)), out.money)}</p>`;
   const to = job.chain[out.i + (out.up ? 1 : out.down ? -1 : 0)], next = (out.up || out.down) && to && out.verdict !== 'sack' ? clubDivName(to.k) : '';   // the league you go to: it was not named until the season after had started (played through, 26 Dec 2026)
-  const room = next && clubMoneyBand(job) === 'full' ? ' · ' + T_('Capacity') + ' ' + langNum(clubPeople(job, clubRoom((job.sites || []).some(s => s[0] === 'cap') ? { ground:{ cap:job.ground.cap + 1 } } : job), out.i + (out.up ? 1 : -1))) : '';   // the ground as it is made ready for that league (clubPeople), with the step being built: Continue finishes it (clubSitesTick)
+  const room = next && clubMoneyBand(job) === 'full' ? ' · ' + T_('Your Ground') + ': ' + T_('{0} to {1}##from one position to another', langNum(clubHolds(job)), langNum(clubPeople(job, clubRoom((job.sites || []).some(s => s[0] === 'cap') ? { ground:{ cap:job.ground.cap + 1 } } : job), out.i + (out.up ? 1 : -1)))) : '';   // the ground as it is made ready for that league (clubPeople), with the step being built: Continue finishes it (clubSitesTick)
   $('cv-body').innerHTML = `<p class="hv-press">${esc(out.league + (next ? ' · ' + (out.up ? T_('Up to {0}', next) : T_('Down to {0}', next)) + room : out.up ? ' · ' + T_('Promoted') : out.down ? ' · ' + T_('Relegated') : ''))}</p><div class="cr-tiles" style="--n:4">${tiles}</div><p class="hv-press">${esc(out.press.map(p => pressSay(p)).join(' · '))}</p>${cash}`;   // the place and the money targets on one line, so Continue stays in view
   $('cv-go').innerHTML = `${T_('Continue')}<span class="hsub">${esc(out.verdict === 'sack' ? T_('Find a New Club') : clubNatBeforeClose(job) ? T_('Squad Day') : T_('Close Season'))}</span>`;
   storeMark($('cv-go'), 'coach', clubOpen());
@@ -58066,7 +58067,8 @@ function wkSide(V, x) {
   const job = clubJob, staff = wkView === 'staff', max = staff ? CLUB_TOP : x.max, top = x.level >= max, now = wkDoes(job, x.id, x.level), next = top ? null : wkDoes(job, x.id, x.level + 1), on = !V.why;
   const head = `<div class="wk-line wk-head"><b data-fit="wrap">${T_(WK_NAMES[x.id])}</b><span data-hfit>${T_('Level {0}', x.level)}</span>${next ? `<span class="up" data-hfit>${T_('Level {0}', x.level + 1)}</span>` : ''}</div>`;
   if (x.id === 'cap') { now.push([T_('Upkeep a Season'), clubMoneyNum(V.upkeep)]); if (next) next.push([T_('Upkeep a Season'), clubMoneyNum(V.upkeep + (x.site ? 0 : Math.round(CLUBW.keep*x.price)))]); }   // what all of it costs to keep, and with this step built (one being built is paid for, so it is in it already)
-  const does = now.map(([k, v], i) => `<div class="wk-line"><span data-fit="wrap">${esc(k)}</span><b data-fit="wrap">${esc(v)}</b>${next ? `<b class="${next[i][1] === v ? '' : 'up'}" data-fit="wrap">${esc(next[i][1])}</b>` : ''}</div>`).join('');
+  const val = (v, up) => (/ \/ /.test(v) ? `<b class="wk-of${up ? ' up' : ''}" data-hfit="11">` : `<b class="${up ? 'up' : ''}" data-fit="wrap">`) + esc(v) + '</b>';   // a crowd and what the ground holds: one line, a little smaller where it has to be
+  const does = now.map(([k, v], i) => `<div class="wk-line"><span data-fit="wrap">${esc(k)}</span>${val(v)}${next ? val(next[i][1], next[i][1] !== v) : ''}</div>`).join('');
   const why = staff ? (x.up === 'end' && x.down === 'settle' ? 'settle' : x.up) : x.why, risk = on && !why && clubWorksRed(job, x.id), season = job.stage !== 'close';
   const say = why === 'new' ? T_('From Your First Game') : !on ? T_('At the Season’s End') : why === 'settle' ? (x.late ? T_('Next Season') : TN_(x.wait, 'In {0} Game##when it can change again', 'In {0} Games##when it can change again')) : why === 'busy' ? wkReady(x.site, x.late) : wkWhySay(why);   // why not, or when, on the button itself (the owner, 26 Dec 2026: two lines about it beside the buttons were clutter)
   const under = staff ? `<span>+${clubCoinIn(q => T_('{0} a Season', q), x.more)}</span>` : wkArmed ? `<span>${clubCoinIn(q => T_('Money After: {0}', q), V.money - x.price)}</span>` : `<span>${clubCoin(x.price)}</span>${season && !risk ? ` <span>${esc(wkReady(CLUBW.build[x.id], x.late))}</span>` : ''}`;
@@ -58668,7 +58670,7 @@ function hxView(X, c) {
   const next = hxNext(X, opens), side = (t, pts, lo) => ({ side:t, pts, lo }), upDown = moved > 0 ? T_('Up {0}', moved) : moved < 0 ? T_('Down {0}', -moved) : '';
   X.at[key] = T.place; if (club) X.mid = mid;
   return { res:c.res > 0 ? 'w' : c.res < 0 ? 'l' : 'd', word, eyebrow:club ? clubLeague(hc) + ' · ' + T_('Season {0}', hc.year) : hcEyebrow(hc), title:c.label,
-    where:!day ? [at] : [[at, T_('Crowd {0} of {1}##who came, and what the ground holds', langNum(day.crowd), langNum(day.holds)), turned, tickets].filter(Boolean).join(' · '), ...(turned ? [crowd + ' · ' + turned] : []), crowd + ' · ' + tickets, crowd, at],   // turned: who a full ground had no room for, as the result's own card says (clubDaySay)
+    where:!day ? [at] : [[at, T_('Crowd {0} of {1}##who came, and what the ground holds', langNum(day.crowd), langNum(day.holds)), turned, tickets].filter(Boolean).join(' · '), ...(turned ? [crowd + ' · ' + turned, turned] : []), crowd + ' · ' + tickets, crowd, at],   // turned: who a full ground had no room for, as the result's own card says (clubDaySay)
     sides:[side(me, c.us, lost), side(opp, c.them, won)], told, fell:!!told && !c.said.good, matter, bad, news, world:club ? clubNewsTop(hc) : null, derby:clubDerbyWas(c), past:T.past, T, moved, next, more:!!told || !!matter.length || !!T.ko,
     say:[c.label, word, `${sideName(me)} ${c.us}, ${sideName(opp)} ${c.them}`, T.head || (T.place ? ordinal(T.place) + (upDown ? ', ' + upDown : '') : ''), told.replace(/\.$/, ''), matter[0]].filter(Boolean).join('. ') + '.' };
 }

@@ -152,9 +152,9 @@ const homeNext = j => { for (let g = 0; j.stage === 'tests' && H.ahead(j).home !
   for (const u of ['ENG', 'FRA', 'RSA']) for (const seed of [5, 9]) for (const site of [false, true]) for (const up of [true, false]) {
     const j = fresh(seed, u); if (!up) { all(j, true); on(j); if (C.level(j) !== 1) { bad.push(`${u} ${seed}: did not go up to come down`); continue; } }
     const at = `${u} ${seed} ${up ? 'up' : 'down'}${site ? ', building' : ''}`; all(j, up);
-    if (site) { j.sites = [['cap', 1]]; built++; } j.board.strikes = 0; j.funds = 1e6; C.hubOpen(); const said = (document.getElementById('cv-body').innerHTML.match(/Capacity ([\d,]+)/) || [])[1], was = C.level(j), cap = j.ground.cap; C.advance(); if (j.offered) C.callNotYet(); const now2 = C.level(j);
+    if (site) { j.sites = [['cap', 1]]; built++; } j.board.strikes = 0; j.funds = 1e6; C.hubOpen(); const said = (document.getElementById('cv-body').innerHTML.match(/Your Ground: ([\d,]+) to ([\d,]+)/) || []), was = C.level(j), cap = j.ground.cap, had = C.holds(j); C.advance(); if (j.offered) C.callNotYet(); const now2 = C.level(j);
     if (now2 === was) continue; if (now2 > was) ups++; else downs++;
-    if (j.ground.cap !== cap + (site ? 1 : 0)) bad.push(`${at}: the step ${cap} to ${j.ground.cap}`); if (!said || +said.replace(/,/g, '') !== C.holds(j)) bad.push(`${at}: said ${said}, holds ${C.holds(j)}`); }
+    if (j.ground.cap !== cap + (site ? 1 : 0)) bad.push(`${at}: the step ${cap} to ${j.ground.cap}`); const n = x => +(x || '').replace(/,/g, ''); if (n(said[1]) !== had || n(said[2]) !== C.holds(j)) bad.push(`${at}: said ${said[0]}, held ${had}, holds ${C.holds(j)}`); }
   ok(!bad.length && ups >= 6 && downs >= 3 && built >= 6, `the season's verdict says what the ground will hold, a stand still being built and all (${ups} up, ${downs} down)${bad.length ? ': ' + bad.slice(0, 5).join('; ') : ''}`);
 }
 
