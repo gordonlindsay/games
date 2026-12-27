@@ -42569,7 +42569,7 @@ function beginAct(el, key, e) {
   try { if (e && e.pointerId != null) el.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
   el._held = true; el._pointerId = e && e.pointerId != null ? e.pointerId : null; el._type = (e && e.pointerType) || ''; el._at = touchGen; el._no = null; el.classList.add('press');
   el._tid = tidOf(e); el._x = e ? +e.clientX || 0 : 0; el._y = e ? +e.clientY || 0 : 0;   // where it went down: its touch is named by that (the glass's own list, below)
-  if (key === 'mv') { el._spent = false; el._when = performance.now(); }
+  if (key === 'mv') { el._spent = false; el._when = performance.now(); el._ts = e ? +e.timeStamp || 0 : 0; }
   setDev('touch'); btn(input, key, 2, true);
   if (e && freed.by === e.pointerId && freed.keys.delete(key)) input[key + 'Cancel'] = false;   // this press let go of the button's stale hold on its way here: a fresh press, never a cancel
   ac();
@@ -42593,7 +42593,7 @@ for (const [id, key] of ACTS) bindAct($(id), key);
    where it landed, whatever it does next, and is read by where it points on the screen (runAsk, src/running-moves.js). Let go inside
    FLICK.tap s without one it is a tap, a Dummy; held longer the four names come up round it (moveNames) and letting go does nothing. One
    finger owns it as it does Kick: a second one on it, a cancel, a pause, a close-up or the ball gone make nothing. */
-const FLICK = { px:20, tap:0.30 };
+const FLICK = { px:16, tap:0.30 };
 function moveFlick(el, x, y) {                             // is the finger far enough from where it landed? Then that is the flick, once a press
   const dx = x - el._x, dy = y - el._y;
   if (el._spent || !(hyp(dx, dy) >= FLICK.px)) return false;
@@ -42607,7 +42607,8 @@ function moveMove(e) {
 }
 function moveLift(el, e) {                                 // its own finger up: a flick so quick that only the lift tells of it, else a tap
   if (el._spent || (e && Number.isFinite(e.clientX) && moveFlick(el, e.clientX, e.clientY))) return;
-  if (performance.now() - el._when < FLICK.tap*1000) runAsk(input, null);
+  const up = e ? +e.timeStamp || 0 : 0;                    // by the fingers' own clock: a frame that hangs between the two is no rest of the thumb
+  if ((el._ts && up ? up - el._ts : performance.now() - el._when) < FLICK.tap*1000) runAsk(input, null);
 }
 $('btnM').addEventListener('pointermove', moveMove);
 $('btnM').addEventListener('pointerrawupdate', moveMove);
@@ -42914,7 +42915,7 @@ function padDoes(P, seat, i) {
   if (c) {
     if (i === BMAP.big) return ['a'];
     if (i === BMAP.top) return c.kind === 'goal' && (c.g.type !== 'drop' || c.g.watch) ? ['a'] : ['b'];
-    return i === BMAP.small && (c.after || cutHas(c) !== t) ? ['a'] : null;
+    return i === BMAP.small && (c.after || cutHas(c) !== t || (M.kids && c.duel)) ? ['a'] : null;   // Kids: any press counts (kidsDuelAct)
   }
   if (practice && practice.space) return i === BMAP.big || i === BMAP.small ? ['a'] : i === BMAP.top ? ['b'] : null;   // a Skill Game with one button of its own: X, and Circle, which is Tackle
   if (M.phase !== 'play') return null;                     // a kick-off, a ruck: the ball is nobody's to play yet
@@ -43002,6 +43003,7 @@ function pollPads() {
         continue;                                         // ignore simultaneous buttons on both pads even on the skip frame
       }
       if (!now) padLift(P, inp, i, bit);
+      else if (!menu && i <= BMAP.l1 && typeof S3 !== 'undefined' && S3.ruck) { if (S3.ruck.t > 0.35) S3.ruck.press = true; }   // a scene in play: any button skips it, as any touch does, and is nothing else
       else if (!menu) { const does = padDoes(P, seat, i); if (does) padPress(P, inp, i, does, bit); else if (i === BMAP.rs && P.std) runAsk(inp, null); }   // the right stick pressed in: a Dummy
       if (i === BMAP.big) { if (now && menu) navPress(seat); }
       else if (i === BMAP.small) { if (now && menu) { if (M && M.paused) resume(); else navBack(seat); } }
@@ -49911,7 +49913,7 @@ function roundsStage() {                                   // open play from not
   M.clock = 0; M.hooter = false; M.phaseCount = 0; M.dropArmed = [false, false]; M.dropOn = [false, false]; M.tags = []; M.fx = [];
   clearCharge(); for (const s of M.side) s.pass = null;
   for (const S of M.spr) { S.m = 1; S.p = null; S.spent = false; }
-  for (const p of M.players) { p.grace = 0; p.bite = 0; p.biteTo = null; p.drop = null; p.quick = false; p.hold = 0; p.side = 0; }
+  for (const p of M.players) { p.grace = 0; p.bite = 0; p.biteTo = null; p.drop = null; p.quick = false; p.hold = 0; p.side = -1; }   // -1: his last side step is long over, so a move is his from the first moment
 }
 function roundsTick(R, dt, restage) {                      // each kit's tick runs this first: true while the world is held between rounds
   if (R.stage === 'play') return false;

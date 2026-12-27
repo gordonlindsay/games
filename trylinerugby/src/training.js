@@ -906,7 +906,7 @@ function roundsStage() {                                   // open play from not
   M.clock = 0; M.hooter = false; M.phaseCount = 0; M.dropArmed = [false, false]; M.dropOn = [false, false]; M.tags = []; M.fx = [];
   clearCharge(); for (const s of M.side) s.pass = null;
   for (const S of M.spr) { S.m = 1; S.p = null; S.spent = false; }
-  for (const p of M.players) { p.grace = 0; p.bite = 0; p.biteTo = null; p.drop = null; p.quick = false; p.hold = 0; p.side = 0; }
+  for (const p of M.players) { p.grace = 0; p.bite = 0; p.biteTo = null; p.drop = null; p.quick = false; p.hold = 0; p.side = -1; }   // -1: his last side step is long over, so a move is his from the first moment
 }
 function roundsTick(R, dt, restage) {                      // each kit's tick runs this first: true while the world is held between rounds
   if (R.stage === 'play') return false;
