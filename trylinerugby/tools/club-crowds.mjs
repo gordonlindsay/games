@@ -10,6 +10,8 @@
 //   5. nothing bought moves it, nor a reload; Minis and Kids neither move it nor read it, Juniors do
 //   6. saves: to the byte, from before it, and damaged
 //   7. three seasons hands off at 112 clubs: crowds and tickets by how a season went against what was asked
+//   8b. the season's verdict says what the ground will hold in the league you go to, a stand still being built and all
+//   8. real people (27 Dec 2026): each country's own crowds, rising with the league; a full ground says it is full; and the money the same in every country
 // node tools/club-crowds.mjs       (VERBOSE=1 lists every check)
 process.env.SEED ??= '7';
 const { T } = await import('./harness.mjs');
@@ -61,7 +63,7 @@ const homeNext = j => { for (let g = 0; j.stage === 'tests' && H.ahead(j).home !
 // 3. a full ground, and a step of it
 {
   const j = all(fresh(31), true); on(j); C.folSet(j, F.at[1]); homeNext(j); const S = C.seats(j), more = C.seats(j, j.ground.cap + 1), V = C.works(j);
-  ok(S.crowd === C.holds(j) && S.turned > 0 && more.crowd === Math.min(W.holds[j.ground.cap + 1], S.crowd + S.turned) && more.take > S.take && V.turned === S.turned && V.crowd === S.crowd, `up a level with a following of ${C.fol(j)}: ${S.crowd} of ${C.holds(j)} and ${S.turned} turned away; a step on ${more.crowd}, and ${S.take} to ${more.take} a season in tickets`);
+  ok(S.crowd === C.holds(j) && S.turned > 0 && more.crowd === Math.min(C.people(j, W.holds[j.ground.cap + 1]), S.crowd + S.turned) && more.take > S.take && V.turned === S.turned && V.crowd === S.crowd, `up a level with a following of ${C.fol(j)}: ${S.crowd} of ${C.holds(j)} and ${S.turned} turned away; a step on ${more.crowd}, and ${S.take} to ${more.take} a season in tickets`);
   const tile = () => (document.getElementById('cb-card').innerHTML.match(/<button[^>]*id="cb-works"[\s\S]*?<\/button>/) || [''])[0], says = t => t.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(), at = () => { C.worksOpen(); const q = C.worksState(); return `${q.tab} ${q.pick}`; };
   ok(at() === 'ground cap', 'people turned away: Staff & Ground opens on the next step of the ground'); const page = html('wk-side'), list = html('wk-list'); ok(page.includes('Next Home Crowd') && page.includes('Tickets a Season') && new RegExp(`${S.turned} Turned Away`).test(list), 'Capacity says who is turned away, and the next home crowd and a season\'s tickets now and a step on');
   C.hubOpen(); { const t = tile(); ok(/cb-wanted/.test(t) && says(t).includes(`Ground Full · ${S.turned} Turned Away`) && /cb-bar[^>]*><i style="width:100%"/.test(t), `the club's page says so in gold, over a full bar (${says(t)})`); }
@@ -69,8 +71,8 @@ const homeNext = j => { for (let g = 0; j.stage === 'tests' && H.ahead(j).home !
   const r = H.sim(); H.setLast(r); H.resultShow(); ok(r.day.crowd === S.crowd && r.day.holds === C.holds(j) && r.day.turned === S.turned && html('hr-day').includes(`Home Crowd ${S.crowd} · ${S.turned} Turned Away`), 'the result says what the screen said');
   homeNext(j); const was = C.seats(j).crowd; j.ground = { ...j.ground, cap:j.ground.cap + 1 }; const now2 = C.seats(j).crowd; ok(now2 > was*1.15, `the step built: ${was} to ${now2}`);
   const k = homeNext(fresh(5)); delete k.fol; const a = C.seats(k), b = C.seats(k, k.ground.cap + 1); ok(a.turned === 0 && a.crowd === b.crowd && a.take === b.take, `nobody waiting: ${a.crowd} of ${W.holds[k.ground.cap]}, and ${b.crowd} of ${W.holds[k.ground.cap + 1]}, the same tickets`);
-  C.hubOpen(); { const t = tile(), wide = Math.round(100*a.crowd/W.holds[k.ground.cap]); ok(!/cb-wanted/.test(t) && says(t).includes(`Crowd ${a.crowd} of ${W.holds[k.ground.cap]}`) && t.includes(`width:${wide}%`) && at() === 'staff sc', `the club's page: how full the next home game will be, as a bar and in words (${says(t)}), and Staff & Ground opens on the staff`); }
-  const t = H.sim(); H.setLast(t); H.resultShow(); ok(html('hr-day').includes(`Home Crowd ${a.crowd} of ${W.holds[k.ground.cap]}`), 'and the result says of how many');
+  C.hubOpen(); { const t = tile(), wide = Math.round(100*(a.crowd/C.holds(k))); ok(!/cb-wanted/.test(t) && says(t).includes(`Crowd ${a.crowd} of ${C.holds(k)}`) && t.includes(`width:${wide}%`) && at() === 'staff sc', `the club's page: how full the next home game will be, as a bar and in words (${says(t)}), and Staff & Ground opens on the staff`); }
+  const t = H.sim(); H.setLast(t); H.resultShow(); ok(html('hr-day').includes(`Home Crowd ${a.crowd} of ${C.holds(k)}`), 'and the result says of how many');
   C.moneyShow('hub'); const m = html('cm-body'); ok(m.includes('Next Home Crowd') && m.includes('Following'), 'Money has the crowds');
   { const q = all(fresh(31), true); q.board.strikes = 0; C.advance(); if (q.offered) C.callNotYet(); C.folSet(q, F.at[1]); C.paperGo(); C.hubOpen(); const t = (document.getElementById('hy-body').innerHTML.match(/<button[^>]*id="hy-works"[\s\S]*?<\/button>/) || [''])[0]; ok(q.stage === 'close' && C.seats(q).turned > 0 && /cm-going/.test(t) && /Ground Full/.test(says(t)), `and the close season's page (${says(t)})`); }
 }
@@ -78,7 +80,7 @@ const homeNext = j => { for (let g = 0; j.stage === 'tests' && H.ahead(j).home !
 // 3b. the ground a match is seen in (clubGroundSeen, src/club-works.js; the owner, 26 Dec 2026: "You're upgrading the stadium, you're not really seeing much change")
 {
   const bad = [], away = j => { for (let g = 0; j.stage === 'tests' && H.ahead(j).home === 0 && g < 9; g++) H.sim(); return j; }, look = ['club', 'club', 'county', 'county', 'international'];
-  for (let cap = 0; cap < 5; cap++) { const j = homeNext(fresh(9)); j.ground = { ...j.ground, cap }; const S = C.seats(j), G = C.groundSeen(j, H.ahead(j)); if (G.step !== cap || Math.abs(G.fill - S.crowd/W.holds[cap]) > 1e-9 || !G.own) bad.push(`at home with step ${cap}: ${JSON.stringify(G)}`);
+  for (let cap = 0; cap < 5; cap++) { const j = homeNext(fresh(9)); j.ground = { ...j.ground, cap }; const S = C.seats(j), G = C.groundSeen(j, H.ahead(j)); if (G.step !== cap || Math.abs(G.fill - S.seats/W.holds[cap]) > 1e-9 || !G.own) bad.push(`at home with step ${cap}: ${JSON.stringify(G)}`);
     const w = H.watchGo() && H.watchState(); if (!w || w.ground.step !== cap || w.ground.home !== 0 || Math.abs(w.ground.fill - G.fill) > 1e-9) bad.push(`watched with step ${cap}`); H.watchFinish(); }
   const built = [], thin = [], few = [];                  // the ground in the 3D close-ups and replays: how much of it there is, full, three parts empty, and all but empty
   for (let cap = 0; cap < 5; cap++) { const j = homeNext(fresh(9)); j.ground = { ...j.ground, cap }; const G = C.groundSeen(j, H.ahead(j)); if (!H.play()) { bad.push('would not play'); break; } const v = T.matchday.venue(), g = T.M.hc.ground; if (!g || g.step !== cap || v.id !== look[cap] || v.label !== 'Club ground' || Math.abs(v.fill - G.fill) > 1e-9 || v.home !== 0) bad.push(`played with step ${cap}: ${v.id}, ${v.label}, ${v.fill}`); v.fill = 1; built.push(T.replay3d.ground(v.id, false).count); v.fill = 0.25; thin.push(T.replay3d.ground(v.id, false).count); v.fill = 0.05; few.push(T.replay3d.ground(v.id, false).count); D.goHome(); }
@@ -123,6 +125,37 @@ const homeNext = j => { for (let g = 0; j.stage === 'tests' && H.ahead(j).home !
   const [a, b, c] = G.map(g => [avg(g.map(q => q[0])), avg(g.map(q => q[1])), g.length]);
   console.log(`Club crowds: ${n} seasons hands off: beat what was asked by 3 or more, ${(100*a[0]).toFixed(0)}% of the usual at the end and ${a[1].toFixed(1)} W of tickets (${a[2]}); within 2, ${(100*b[0]).toFixed(0)}% and ${b[1].toFixed(1)} W (${b[2]}); missed by 3 or more, ${(100*c[0]).toFixed(0)}% and ${c[1].toFixed(1)} W (${c[2]})`);
   ok(a[0] > 1.25 && b[0] > 0.97 && b[0] < 1.2 && c[0] < 0.97 && a[1] > b[1] + 0.8 && b[1] > c[1], 'the more a season beats what was asked, the more come and the more they bring; as asked is about the usual; short of it is fewer');
+}
+
+// 8. real people: the usual crowd of each league and what its ground holds; and the same story as the seats behind them (the review of PR 151: with one scale for a
+//    whole country a ground was drawn half full and said to be a seventh full, and a foot-of-the-table Premiership club lost half its people between two games)
+{
+  const bad = [], usual = {}, near = (a, b, by) => Math.abs(a - b) <= by;
+  for (const u of UNIONS) { const j = fresh(5, u), n = j.chain.length, put = i => { const k = copy(j), l = C.level(k), o = k.chain[i].ids[0]; if (l === i) return k; k.chain[l].ids[k.chain[l].ids.indexOf(k.id)] = o; k.chain[i].ids[0] = k.id; k.ground = C.groundNew(k); return k; };
+    usual[u] = j.chain.map((c, i) => C.people(j, C.usualCrowd(i), i)); if (C.PEOPLE[j.p].length !== n) bad.push(`${u}: ${C.PEOPLE[j.p].length} crowds for ${n} leagues`);
+    if (usual[u].some((v, i) => i && v <= usual[u][i - 1])) bad.push(`${u}: a league up draws no more (${usual[u]})`);
+    for (let i = 1; i < n; i++) for (const h of W.holds) if (C.people(j, h, i) < C.people(j, h, i - 1)) bad.push(`${u}: ${h} seats hold fewer in league ${i} than in the one below`);
+    for (let i = 0; i < n; i++) { const q = put(i), at = `${u} ${i}`; if (C.level(q) !== i) { bad.push(at + ': not put there'); continue; }
+      let was = -1; for (let s = 0; s <= 6000; s += 7) { const v = C.people(q, s); if (!Number.isInteger(v) || v < was) bad.push(`${at}: ${s} seats, ${v} people`); was = v; }
+      for (let cap = 0; cap < W.holds.length; cap++) for (const fol of [0.8, 1, 1.6]) for (const tix of [0, 1, 2]) { q.ground = { ...q.ground, cap }; C.folSet(q, fol); if (tix === 1) delete q.tix; else q.tix = tix;
+        const S = C.seats(q), room = C.room(q), way = `${at}, step ${cap}, following ${fol}, price ${tix}`; if (S.crowd > C.holds(q) || (S.turned > 0) !== (C.people(q, S.want) > C.people(q, room))) bad.push(way + ': ' + canon(S));
+        if (room <= 2.4*C.usualCrowd(i) && !near(S.crowd/C.holds(q), S.seats/room, 0.01)) bad.push(`${way}: said ${(100*S.crowd/C.holds(q)).toFixed()}% full, drawn ${(100*S.seats/room).toFixed()}%`);
+        const P = C.tickets(q).prices, per = P.map((p, t) => p.take/(p.crowd*W.tix[t][1])); if (C.people(q, room) >= 1000 && room <= 2.4*C.usualCrowd(i) && !P.every((p, t) => near(per[t]/per[1], 1, 0.02))) bad.push(`${way}: people and takings part (${P.map(p => p.crowd + ' for ' + p.take).join(', ')})`); } }
+    const top = put(n - 1); C.folSet(top, 0.8); if (C.people(top, C.want(top, C.M.low)) < 0.6*usual[u][n - 1]) bad.push(`${u}: the foot of its top league draws ${C.people(top, C.want(top, C.M.low))}`); }
+  for (const [u, i, v] of [['ENG', 6, 14800], ['ENG', 5, 2000], ['ENG', 4, 700], ['FRA', 3, 16100], ['FRA', 2, 6400], ['JPN', 3, 9200], ['RSA', 1, 10000]]) if (usual[u][i] !== v) bad.push(`${u} ${i}: ${usual[u][i]}, not ${v}`);
+  ok(!bad.length, `real crowds: the Premiership ${usual.ENG[6]}, the Top 14 ${usual.FRA[3]}, more in every league up; how full a ground is said to be, the ticket prices and who is turned away as the seats have them${bad.length ? ': ' + bad.length + ' wrong, ' + bad.slice(0, 5).join('; ') : ''}`);
+}
+
+// 8b. the verdict's Capacity is what the ground holds once Continue is pressed: up and down, with a stand still being built and without
+{
+  const bad = []; let ups = 0, downs = 0, built = 0;
+  for (const u of ['ENG', 'FRA', 'RSA']) for (const seed of [5, 9]) for (const site of [false, true]) for (const up of [true, false]) {
+    const j = fresh(seed, u); if (!up) { all(j, true); on(j); if (C.level(j) !== 1) { bad.push(`${u} ${seed}: did not go up to come down`); continue; } }
+    const at = `${u} ${seed} ${up ? 'up' : 'down'}${site ? ', building' : ''}`; all(j, up);
+    if (site) { j.sites = [['cap', 1]]; built++; } j.board.strikes = 0; j.funds = 1e6; C.hubOpen(); const said = (document.getElementById('cv-body').innerHTML.match(/Your Ground: ([\d,]+) to ([\d,]+)/) || []), was = C.level(j), cap = j.ground.cap, had = C.holds(j); C.advance(); if (j.offered) C.callNotYet(); const now2 = C.level(j);
+    if (now2 === was) continue; if (now2 > was) ups++; else downs++;
+    if (j.ground.cap !== cap + (site ? 1 : 0)) bad.push(`${at}: the step ${cap} to ${j.ground.cap}`); const n = x => +(x || '').replace(/,/g, ''); if (n(said[1]) !== had || n(said[2]) !== C.holds(j)) bad.push(`${at}: said ${said[0]}, held ${had}, holds ${C.holds(j)}`); }
+  ok(!bad.length && ups >= 6 && downs >= 3 && built >= 6, `the season's verdict says what the ground will hold, a stand still being built and all (${ups} up, ${downs} down)${bad.length ? ': ' + bad.slice(0, 5).join('; ') : ''}`);
 }
 
 console.log(`Club crowds: ${passed} passed, ${failed} failed`);
