@@ -8,11 +8,11 @@
    The pictures of before are what shows until the people's file is in, with no WebGL 2, or if the graphics fail; and still in the Skill Games, behind
    the menus and with more than sixteen on the pitch. MATCH3D={"on":false} is the game before it.
    Drawing only: no random number, player or clock of the match is touched. */
-const MATCH3D = { on:true, size:1.08, wide:1.1, edge:0.6, ball:1.35, rim:0.9, least:5, gap:12, far:44, turn:{ 1:[36, 44], '-1':[42, 50] } };   // size, wide: larger and broader than the replay's, to read from the high camera. edge: pixels of dark round them. gap: milliseconds between two drawings, so about sixty a second at most. far: under this many dots to a metre nobody can see a player's shadow on himself, and none is drawn
+const MATCH3D = { on:true, size:1.08, wide:1.1, edge:0.6, ball:1.35, rim:0.9, least:5, gap:12, far:44, turn:{ 1:[36, 44], '-1':[45, 50] } };   // size, wide: larger and broader than the replay's, to read from the high camera. edge: pixels of dark round them. gap: milliseconds between two drawings, so about sixty a second at most. far: under this many dots to a metre nobody can see a player's shadow on himself, and none is drawn
 // MATCH3D_TUNE
 const M3_EASE = 30;                                         // how fast one movement gives way to the next: a thirtieth of a second takes two thirds of it
 const M3_SHEET = 1024, M3_SHARP = 1.3, M3_TILE = 0.21;      // the picture's side; dots drawn for each shown; a player's part of the shadow map
-const M3 = { M:null, live:false, asked:[], sheets:{ pitch:null, cut:null }, made:0, at:0, tick:0, now:0, last:0, broken:false, again:0, shade:null, view:'', turn:0 };
+const M3 = { M:null, live:false, asked:[], sheets:{ pitch:null, cut:null }, made:0, at:0, tick:0, now:0, last:0, broken:false, again:0, shade:null, view:'', redo:0 };
 const M3_LOW = new Set(['tackle', 'fall', 'lying', 'getup', 'bind', 'land', 'place']), M3_RUN = new Set(['run', 'sprint', 'carry', 'idle', 'carryidle']);
 
 /* ---------- may it, and does it ---------- */
@@ -29,13 +29,13 @@ function* m3Fit() {                                         // after the close-u
 }
 const m3Can = () => MATCH3D.on && !M3.broken && !practice && !M.demo && P3.state === 'ready' && !!R3.gl && R3.stage?.match === M && p3Has(R3.gl, !!m3Fine()) && !!(m3Fine()?.P.set || R3.stage.programs.set) && m3May();
 // Two lots of them: on the pitch, and in a set piece's or a kick's own picture (cut) over it. A lot keeps still while nothing of it moves or a 3D scene has the graphics
-const m3Held = lot => (!!M.paused && !M3.turn) || s3Busy() || (lot === 'pitch' && (!!M.cut || dayWatching()));
+const m3Held = lot => (!!M.paused && !M3.redo) || s3Busy() || (lot === 'pitch' && (!!M.cut || dayWatching()));
 // Not here yet, but on their way: the opening waits for them (matchdayFrame). Not with no WebGL 2, nor when their file or their making has failed
 const m3Soon = () => m3May() && !m3Can() && typeof WebGL2RenderingContext !== 'undefined' && !(S3.warm === M && !S3.steps) && !(P3.tried && P3.state === 'idle');
 /* Once a frame, before any player is drawn: draw what the last frame asked for */
 function m3Frame() {
   if (M3.M !== M) { M3.M = M; M3.live = false; M3.asked.length = 0; M3.again = 0; }
-  const view = settings.cam + 'x' + V.W + 'x' + V.H + 'x' + V.dpr; if (view !== M3.view) { M3.view = view; M3.turn = 12; } else if (M3.turn) M3.turn--;   // the camera changed on the pause card, say: he is drawn again for it, though nothing moves
+  const view = settings.cam + 'x' + V.W + 'x' + V.H + 'x' + V.dpr; if (view !== M3.view) { M3.view = view; M3.redo = 12; } else if (M3.redo) M3.redo--;   // the camera changed on the pause card, say: he is drawn again for it, though nothing moves
   const now = performance.now(); M3.now += clamp((now - M3.last)/1000, 0, 0.05); M3.last = now;
   if (MATCH3D.on && !R3.gl && M.phase !== 'play' && S3.warm === M && !S3.steps && M3.again < 3 && m3May()) { M3.again++; S3.warm = null; }   // the phone took the 3D memory back while the game was away: made again in the quiet
   if (!m3Can()) { M3.live = false; M3.asked.length = 0; return; }
@@ -148,9 +148,9 @@ function m3Open(cam, at, p, s, kk, sc, ang, pose, ball) {
     if (hand) { const x = Math.asin(Math.abs(Math.sin(m.yaw ?? yaw)))/D2R, [lo, hi] = MATCH3D.turn[hand]; m.front = m.arm !== hand ? x > (lo + hi)/2 : x > (m.front ? lo : hi); }
     m.arm = hand;
     // the ball goes under the arm nearer the lens, or his back would hide it: the left when he runs to the left of the picture. Well past straight before it changes, so that it does not go to and fro
-    { const x = Math.sin(m.yaw ?? yaw); if (x < -0.34) m.side = true; else if (x > -0.1) m.side = false; }
-    const one = clip === 'carry' || !!hand, tuck = !!ball && (hand ? hand > 0 : clip === 'carry' && m.side);   // never in the hand held out, standing in a tackle or not
-    c = m3Ask('pitch', p, s, { clip, frame:pose.frame, yaw, ph:((m.ph ?? artStrideStart(p)) + (back ? -moved : moved)/len + 1000)%1, v, flip:clip === 'carry' ? tuck && !hand : pose.mirror && ART.man.clips[clip].dirs.length === 8, hand, aim, tuck, ball, one, side:m.side, front:!!hand && m.front, hoist:ball ? m3Hoist(cam, p) : 0, px:k*V.dpr, tilt:flat });
+    if (clip !== 'kick' || !m.key) { const x = Math.sin(m.yaw ?? yaw); if (x < -0.34) m.side = true; else if (x > -0.1) m.side = false; }   // held through a goose step, or he would change legs in the middle of it
+    const one = clip === 'carry' || clip === 'kick' || !!hand, tuck = !!ball && (hand ? hand > 0 : one && m.side);   // never in the hand held out, standing in a tackle or not
+    c = m3Ask('pitch', p, s, { clip, frame:pose.frame, yaw, ph:((m.ph ?? artStrideStart(p)) + (back ? -moved : moved)/len + 1000)%1, v, flip:clip === 'carry' ? tuck && !hand : (pose.mirror && ART.man.clips[clip].dirs.length === 8) || (clip === 'kick' && tuck && !hand), hand, aim, tuck, ball, one, side:m.side, front:!!hand && m.front, hoist:ball ? m3Hoist(cam, p) : 0, px:k*V.dpr, tilt:flat });
   }
   if (!c) return false;
   const x = Math.abs(Math.sin(m.yaw)), w = (c.low ? 0.55 + 0.45*x : 0.46)*k, y = (c.low ? 0.85 - 0.30*x : 0.42)*k*flat;
@@ -222,10 +222,10 @@ function m3Ball(man, yaw, m, cut, px, one, near) {
   const o = r3BallModel([man.hold[0] + side*R[0]*out + R[2]*on, man.hold[1] + 0.03*away - low + (cut ? 0 : 0.24*m.hoist*(1 - away)), man.hold[2] + side*R[2]*out - R[0]*on], man.axis, 0);
   for (let i = 0; i < 12; i++) o[i] *= size; return { model:o, near:Math.max(0.6*away*(1 - far), turn) };
 }
-/* From under one arm into both hands, or out of them again, it goes over in a few hundredths of a second, and does not jump. o: where it belongs, moved to where it is */
+/* From under one arm into both hands or the other arm, or from one side of him to the other, it goes over in a few hundredths of a second, and does not jump: on the lens's side of him, for behind him it would be lost. o: where it belongs, moved to where it is */
 function m3Slip(a, o) {
-  const m = a.m, one = a.one ?? true, dt = M3.now - m.slipAt; m.slipAt = M3.now;
-  if (m.one == null || dt > 0.4 || a.lot === 'cut') m.slip = [0, 0, 0]; else if (one !== m.one) m.slip = m.slip.map((v, i) => m.seat[i] - o[12 + i]); else m.slip = m.slip.map(v => v*Math.exp(-dt*M3_EASE));
+  const m = a.m, one = (a.one ?? true) ? 'arm' + m.left : 'hands' + !!a.side, dt = M3.now - m.slipAt; m.slipAt = M3.now;
+  if (m.one == null || dt > 0.4 || a.lot === 'cut') m.slip = [0, 0, 0]; else if (one !== m.one) m.slip = m.slip.map((v, i) => m.seat[i] - o[12 + i]); else { const l = hyp(...m.slip), k = l > 0 ? Math.max(Math.exp(-dt*M3_EASE), 1 - 7*dt/l) : 0; m.slip = m.slip.map(v => v*k); }   // and at 7 metres a second at most: from one arm to the other is most of a metre
   m.one = one; for (let i = 0; i < 3; i++) o[12 + i] += m.slip[i]; m.seat = [o[12], o[13], o[14]];
 }
 function m3Make(all, lot) {                                 // lot: which sheet they are for; null, one player on a canvas of his own
@@ -254,7 +254,7 @@ function m3Make(all, lot) {                                 // lot: which sheet 
     p3Man(gl, man, a.view, light, {}, st.men[man.track.i], { bold:1, mud:(a.wear & 7)/5*wetter, wet:(a.wear >> 3)/2, rim:sky.rim*1.5, fine:!!fine });
     if (!a.ball) a.m.one = null;
     if (a.ball) {
-      const pr = fine?.P.set || st.programs.set, b = m3Ball(man, a.m.yaw, a.m, a.lot === 'cut', a.px, a.one ?? true, a.side), view = Float32Array.from(a.view); m3Slip(a, b.model); a.seat = [b.model[14], b.model[13], b.model[12]]; view[14] -= 0.12*b.near; gl.useProgram(pr.p); set(pr, 'uView', 'uniformMatrix4fv', false, view); light(pr); bind(1, st.set); set(pr, 'uSet', 'uniform1i', 1);
+      const pr = fine?.P.set || st.programs.set, b = m3Ball(man, a.m.yaw, a.m, a.lot === 'cut', a.px, a.one ?? true, a.side), view = Float32Array.from(a.view); m3Slip(a, b.model); if (a.lot !== 'cut') b.near = Math.max(b.near, 0.6*r3Smooth(hyp(...a.m.slip)/0.12)*r3Smooth(Math.cos(a.m.yaw)/0.3)); a.seat = [b.model[14], b.model[13], b.model[12]]; view[14] -= 0.12*b.near; gl.useProgram(pr.p); set(pr, 'uView', 'uniformMatrix4fv', false, view); light(pr); bind(1, st.set); set(pr, 'uSet', 'uniform1i', 1);
       set(pr, 'uStand', 'uniform3fv', sky.stand); set(pr, 'uShade', 'uniform1f', 0); set(pr, 'uGloss', 'uniform1f', 0.22); set(pr, 'uModel', 'uniformMatrix4fv', false, b.model); gl.bindVertexArray(st.ball.vao); gl.drawArrays(gl.TRIANGLES, 0, st.ball.n);
       // the same dark rim as on the grass and in the air, or a white ball is lost on a white shirt: itself again with no light on it, a dot or so larger, just behind
       const rim = MATCH3D.rim*V.dpr/a.px, big = Float32Array.from(b.model), none = [0, 0, 0]; [0.158, 0.102, 0.102].forEach((r, i) => { const l = hyp(big[4*i], big[4*i+1], big[4*i+2]), k = 1 + rim/(r*l); for (let j = 0; j < 3; j++) big[4*i+j] *= k; });
