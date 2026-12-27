@@ -2607,7 +2607,7 @@ LANG_WORDS.it = {
   "The window shuts when you start the season.":"Il mercato chiude quando inizi la stagione.",
   "The window shuts after Round {0}.":"Il mercato chiude dopo la giornata {0}.",
   "Next Best##at the same shirt":"Il prossimo",
-  "Your Best##at the same shirt":"Il tuo migliore",
+  "Your Best##at the same shirt":"Il migliore",
   "Contract: {0} Year":"Contratto: {0} anno",
   "Contract: {0} Years":"Contratto: {0} anni",
   "Other clubs bid for players better than your league.":"Gli altri club vogliono i giocatori migliori del tuo campionato.",

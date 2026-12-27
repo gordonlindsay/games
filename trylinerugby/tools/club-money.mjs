@@ -42,7 +42,7 @@ import { langs } from './langs.mjs';
 import fs from 'node:fs';
 process.env.SEED ??= '7';
 const read = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
-const { T } = await import('./harness.mjs');
+const { T, helpSays } = await import('./harness.mjs');
 const C = T.club, H = T.coach, D = T.debug, X = T.teams;
 let failed = 0, passed = 0;
 const ok = (cond, msg) => { if (cond) passed++; else failed++; if (!cond || process.env.VERBOSE) console.log(cond ? 'ok  ' : 'FAIL', msg); };
@@ -345,9 +345,9 @@ const seasonNet = (job, i, place, bill) => {
   const j = fresh({ seed:97, id:midClub(97) }); season(j); C.advance();
   const seven = C.bestSeven(j), m = j.pool.find(x => seven.has(x.id)); m.knock = 1; m.fit = 2; m.rs = 9;
   ok(seven.size === 7 && C.bestSeven(j).has(m.id), 'a knock or tired legs never put one of the seven out of it');
-  ok(C.firstFree(j) && (C.moneyShow('close'), /Only your first free agent can go over the wage limit\./.test(document.getElementById('cm-body').innerHTML)), 'in the first summer it says the first signing may go over');
+  ok(C.firstFree(j) && (C.moneyShow('close'), /Only your first free agent can go over the wage limit\./.test(helpSays('money'))), 'in the first summer the Money screen\'s ? says the first signing may go over');
   j.from = -1; C.moneyShow('close'); const html = document.getElementById('cm-body').innerHTML;
-  ok(/No signing or renewal can take wages over the limit\./.test(html), 'the Money screen says what the wage limit does');
+  ok(/No signing or renewal can take wages over the limit\./.test(helpSays('money')) && /Wages \/ Limit/.test(html) && !/No signing or renewal/.test(html), 'the wages beside their limit on the Money screen, and what the limit does behind its ?');
 }
 {
   // a renewal the wage limit refuses changes nothing; one already renewed is in the bill, so its years still change and it can still go (what the
@@ -530,8 +530,8 @@ const NATMONEY = /\b(money|cash|fees?|wages?|salar(y|ies)|budgets?|contracts?|ov
   // the Difficulty row with no age group given: its Juniors is Juniors' money, as its Minis is none; an age group given goes first
   const row = i => T.kids.segSet(i), info = () => { C.infoRender(); return document.getElementById('ci-body').innerHTML; };
   setAge(null); row(1); const j = fresh({ seed:121, id:midClub(121) }); C.moneyShow('hub');
-  const body = document.getElementById('cm-body').innerHTML, line = document.getElementById('cm-line').textContent, page = info();
-  ok(C.band(j) === 'simple' && j.funds >= M.simple*C.unit(j) - 1 && /never runs out/.test(line) && !/Wages \/ Limit|Stay Out of the Red/.test(body) && !/in the red|Stay Out of the Red/i.test(page), `no age group, Juniors on the Difficulty row: Juniors' money, with no limit, no target and no word of the red (${C.money(j.funds)})`);
+  const body = document.getElementById('cm-body').innerHTML, line = helpSays('money'), page = info();
+  ok(C.band(j) === 'simple' && j.funds >= M.simple*C.unit(j) - 1 && /never runs out/.test(line) && !/the red|over the (wage )?limit/i.test(line) && !/Wages \/ Limit|Stay Out of the Red/.test(body) && !/in the red|Stay Out of the Red/i.test(page) && !/the red/i.test(helpSays('board')), `no age group, Juniors on the Difficulty row: Juniors' money, with no limit, no target and no word of the red, on the page or behind its ? (${C.money(j.funds)})`);
   season(j); j.funds = -1e6; ok(!C.outcome(j).red, 'and never a strike for the red');
   row(2); const a = fresh({ seed:121, id:midClub(121) }); C.moneyShow('hub'); ok(C.band(a) === 'full' && /Wages \/ Limit/.test(document.getElementById('cm-body').innerHTML), 'Adults on the row: the full game');
   row(0); ok(C.band(fresh({ seed:121, id:midClub(121) })) === 'none', 'Minis on the row: no money');
@@ -667,7 +667,8 @@ await (async () => {
     await page.evaluate(() => { localStorage.clear(); }); await page.evaluate(() => { const T = window.__tryline; T.club.job = null; T.coach.set(null); T.profile.get().age = null; T.debug.settings().union = 'ENG'; T.debug.settings().played = 9; T.teams.save(); }); await load();
     await tap('#b-set'); await tap('.set-diff .seg button:nth-child(2)'); await page.keyboard.press('Escape'); await wait(300);
     await tap('#b-manage'); if (await on() === 's-manage') await tap('#mg-club'); await tap('#cw-go'); await tap('#cb-money');
-    const jun = await page.evaluate(() => { const s = document.getElementById('s-club-money'), T = window.__tryline; return { on:!s.hidden, age:T.profile.get().age, diff:T.debug.settings().diff, runs:/never runs out/.test(s.textContent), limit:/Wage Limit|in the red|out of the red|Stay Out/i.test(s.textContent) }; });
+    await tap('#cm-help'); const help = await page.evaluate(() => { const c = document.getElementById('m-hkey'), t = c.hidden ? '' : document.getElementById('hk-keylist').textContent; return t; }); await tap('#hk-keyclose');
+    const jun = await page.evaluate(help => { const s = document.getElementById('s-club-money'), T = window.__tryline; return { on:!s.hidden, age:T.profile.get().age, diff:T.debug.settings().diff, runs:/never runs out/.test(help), limit:/Wage Limit|in the red|out of the red|Stay Out/i.test(s.textContent + help) }; }, help);
     ok(jun.on && !jun.age && jun.diff === 0 && jun.runs && !jun.limit, at + `Juniors on the Difficulty row, no age ever asked, Take the Job: Juniors' money (${JSON.stringify(jun)})`);
     ok(!errors.length, at + 'no page errors' + (errors.length ? ': ' + errors[0] : ''));
     await ctx.close();

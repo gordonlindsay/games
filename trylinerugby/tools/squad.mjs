@@ -52,7 +52,7 @@ const card = m => ($('hq-cols').innerHTML.split('<button').find(b => b.includes(
 {
   const j = club(7), one = j.pool.find(m => m.c === 1 && !C.extendWhy(j, m)), three = j.pool.find(m => m.c === 3); H.squadOpen('view');
   H.squadCard(one.id); ok(/data-add="1"/.test(side()) && /Ends This Season/.test(side()), 'the last year of a contract: a year or two more'); ok(C.dealsExtend(2) && one.c === 3 && up() === one.id && /3 Years Left/.test(side()) && /signs for longer/.test(side()) && line(one) === ':3 Years', 'signed: the panel and the card say so, still theirs');
-  H.squadCard(three.id); ok(!/data-add/.test(side()) && /last season/.test(side()) && /dl-rel/.test(side()), 'three years left: when it can be renewed, and Release');
+  H.squadCard(three.id); ok(!/data-add/.test(side()) && /3 Years Left/.test(side()) && !/ph-off/.test(side()) && /dl-rel/.test(side()), 'three years left: said, with no years to add yet, and Release');
   const was = canon(j), n = j.pool.length; C.dealsAsk(); ok(canon(j) === was && /Release .*\?/.test(side()) && /dl-keep/.test(side()) && !/hq-full/.test(side()), 'Release asks first'); C.dealsKeep(); ok(canon(j) === was && /dl-rel/.test(side()), 'Keep: nothing done');
   C.dealsAsk(); ok(C.dealsRelease() && j.pool.length === n - 1 && /has left the club/.test(side()) && /Undo/.test(side()) && !$('hq-undo').hidden && !card(three), 'yes: gone, their card too, and Undo on the panel and at the top');
   H.squadShut(); ok(!$('hq-undo').hidden, 'the panel away, Undo still at the top'); C.dealsUndo(); ok(canon(j) === was && !!card(three) && $('hq-undo').hidden, 'Undo: the club to the byte, and no more to undo');

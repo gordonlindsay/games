@@ -207,6 +207,9 @@ try {
     ok(map.some(t => `${t.from}  ${t.sel}` === want), `the map has ${want.replace(/\|+/, ' ').replace(/\|/g, '')}, one the playtest found`);
   ok(map.some(t => t.from === 's-coach-squad|view||' && t.to === 's-coach-squad|view:man||') && map.some(t => t.from === 's-coach-squad|view:man||' && t.to.startsWith('s-coach-player')), 'the map has Head Coach\'s Squad opening a player\'s panel, and that their page, one the playtest found');
   { const on = name => map.some(t => t.from === 's-setup|step0||' && t.name === name); ok(on('New Zealand') && !on('Argentina'), 'each screen is opened on a clean tab: in the setup New Zealand goes straight on, and Argentina loads the page again in Spanish'); }
+  // (26 Dec 2026) how a page works, behind its ?: the ? and its Close are double tapped with the rest, on a list, a panel and a page of tiles
+  for (const [scr, q] of [['s-club-works', '#wk-help'], ['s-club-market', '#mk-help'], ['s-club-deals', '#dl-help'], ['s-club-sponsors', '#sp-help'], ['s-club-history', '#hl-help'], ['s-coach-close', '#hy-help'], ['s-duel', '#du-help']]) { const up = map.find(t => t.from.startsWith(scr) && t.sel === q); ok(up && /m-hkey/.test(up.to), `the map has the ? on ${scr}, and the card it brings up (${up ? up.to : 'none'})`); }
+  ok(map.some(t => /m-hkey/.test(t.from) && t.sel === '#hk-keyclose' && !/m-hkey/.test(t.to)), 'and the card\'s Close');
   // a long list of like buttons (the Filter's clubs, the training games) tested by its first, a middle and its last
   const groups = new Map();
   for (const t of map) { const k = t.from + ' ' + t.sel.replace(/:nth-child\(\d+\)/g, 'n') + ' ' + t.to; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(t); }
