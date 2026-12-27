@@ -1,7 +1,7 @@
 /* =========================================================
    Club mode's screens (Club 2, src/club.js): Manage's choice of job, a new club, the club's hub, the season's end, the club's own page,
-   the club's money and contracts (Club 4, src/club-money.js), and after the sack the three clubs that ask you. The team sheet, the squad, a man's sheet, a game's result and its talks, the close
-   season, the table and Skip Ahead are Head Coach's own screens (src/ui-coach.js), reading the club through hcJob() while hcClubMode is on.
+   the club's money and contracts (Club 4, src/club-money.js), its table (Leagues, src/ui-club-leagues.js), and after the sack the three clubs that ask you. The team sheet, the squad, a man's sheet, a game's result and its talks, the close
+   season and Skip Ahead are Head Coach's own screens (src/ui-coach.js), reading the club through hcJob() while hcClubMode is on.
    Every button is held for a moment as its screen comes up (careerTapEarly), so a double tap on whatever opened it never presses it; every
    screen has a Back that Escape and a controller's B reach (data-back).
    ========================================================= */
@@ -320,29 +320,6 @@ $('cb-card').addEventListener('click', clubDeskTap(() => cbAt));   // the money'
 clubTap('cb-skip', () => cbAt, () => hcSkipOpen());
 clubTap('cb-back', () => cbAt, () => manageOpen('club'));
 
-/* ---------- the table ---------- */
-/* The league as it stands after the rounds you have played (Head Coach's table screen): the places that go up and down marked, your row
-   gold, at most about 12 rows in view and the rest a scroll away; then your results, the latest first. */
-function clubTableOpen() { renderClubTable(); careerShow('s-coach-table'); }
-function renderClubTable() {
-  const job = clubJob, i = clubYour(job), last = clubLastRound(job), rows = clubTable(job, i, last), n = rows.length, top = i === job.chain.length - 1;
-  $('hkt-eyebrow').textContent = sideName(clubSide(job)) + ' · ' + T_('Season {0}', job.year);
-  $('hkt-title').textContent = clubLeague(job);
-  const line = T_('{0} up, {1} down', top ? 0 : CLUB.up, CLUB.down); $('hkt-line').textContent = line; $('hkt-line').hidden = false; $('hkt-line').classList.add('keep');   // in words at every height, not by the rows' colour alone
-  const mark = k => (!top && k < CLUB.up ? ' up' : k >= n - CLUB.down ? ' down' : '');
-  const team = id => clubTeam(job, id);
-  const body = rows.map((r, k) => { const t = team(r.id); return `<tr class="${r.id === job.id ? 'me' : ''}${last ? mark(k) : ''}"><td class="rk">${last ? k + 1 : '–'}</td><td class="t"><span class="chip" style="--k:${HEX.test(t.kit) ? t.kit : '#888888'}"></span>${esc(sideName(t))}</td><td>${r.P}</td><td>${r.W}</td><td>${r.D}</td><td>${r.L}</td><td>${r.PD > 0 ? '+' : ''}${r.PD}</td><td>${r.BP}</td><td class="pts">${r.Pts}</td></tr>`; }).join('');
-  const fx = clubFixtures(job, i), res = [];
-  for (let r = last - 1; r >= 0 && res.length < 12; r--) {
-    const f = fx[r].findIndex(x => x.includes(job.id)); if (f < 0) continue;
-    const g = clubResult(job, i, r, f), p = fx[r][f];
-    if (g) res.push(`<div class="res me"><span class="h">${esc(sideName(team(p[0])))}</span><span class="sc">${g.hs} – ${g.as}</span><span>${esc(sideName(team(p[1])))}</span></div>`);
-  }
-  $('hkt-body').innerHTML = `<div class="tbl cb-tbl" data-scroll tabindex="0" role="region" aria-label="${esc(clubLeague(job))}"><table><thead><tr><th class="rk">#</th><th class="t">${T_('Team')}</th><th>${T_('P##played')}</th><th>${T_('W##won')}</th><th>${T_('D##drawn')}</th><th>${T_('L##lost')}</th><th>${T_('PD')}</th><th>${T_('BP')}</th><th>${T_('Pts')}</th></tr></thead><tbody>${body}</tbody></table></div>`
-    + (res.length ? `<div class="results" data-scroll tabindex="0" role="region" aria-label="${T_('Results')}"><div class="rd"><p class="eyebrow">${T_('Results')}</p>${res.join('')}</div></div>` : '');
-  careerFit($('s-coach-table'));
-}
-
 /* ---------- the club's own page ---------- */
 /* The board (its target, its mood and the rule it judges by), the seasons so far (the league, the place, up or down), the trophies and the
    clubs you have coached. Each list at most about 12 rows in view, the rest a scroll away. */
@@ -369,7 +346,7 @@ function renderClubInfo() {
 }
 clubTap('ci-back', () => ciAt, () => clubHubOpen());
 clubTap('ci-squad', () => ciAt, () => { hkFromClub = true; hcSquadOpen('view'); });
-clubTap('ci-table', () => ciAt, () => { hkFromClub = true; clubTableOpen(); });
+clubTap('ci-table', () => ciAt, () => { hkFromClub = true; clubLeaguesOpen(); });
 
 /* ---------- the season's end ---------- */
 /* The place and the record, promoted, relegated or champions, the target met or missed and what the board makes of it; Continue to the
@@ -402,7 +379,7 @@ function clubOnGo() {                                  // Continue at the season
 }
 clubTap('cv-go', () => ceAt, clubOnGo);
 clubTap('cv-back', () => ceAt, () => manageOpen('club'));
-clubTap('cv-table', () => ceAt, () => clubTableOpen());
+clubTap('cv-table', () => ceAt, () => clubLeaguesOpen());
 /* Start Season N on the close season's screen (Head Coach's, hcYearGo): the Full Game's, as Continue is. */
 function clubSeasonGo() {
   if (!clubOpen()) { storeOpen({ mode:'unlock', feature:'coach', then:clubSeasonGo, msg:STORE_MSG.club, backTo:'Club' }); return false; }

@@ -12475,7 +12475,7 @@ let practice = null;
    Since 1.12 it goes up by one with every change that goes live, so whoever is testing can say which copy they have (the owner, 26 Dec 2026:
    "Version number is ok"; tools/version.mjs holds a pull request to it). The app's store version (app/package.json, 1.0.0) is the app's, and
    apart from this. */
-const GAME_VERSION = '1.26';
+const GAME_VERSION = '1.27';
 
 /* =========================================================
    Data
@@ -24159,9 +24159,9 @@ function hcMood(hc, s) {
   return men.length ? (men.reduce((a, m) => a + m.form, 0) + (c ? c.form : 0))/(men.length + (c ? 1 : 0)) : 0;
 }
 /* The mood a Test kicks off with: the squad's (hcMood), the carry from your last full-time words (hc.talk.v) and, at a club, what the ticket
-   price does to a home crowd (clubTixMood, src/club-works.js) the last dilemma's answer (clubAskMood, src/club-ask.js) and its partnerships (clubPairMood, src/club-pairs.js) and how its players feel (clubMoodTeam, src/club-mood.js), one sum held to -1 to 1,
-   so its part in every ability stays within HC.mood. */
-const hcMoodNow = (hc, s) => clamp(hcMood(hc, s) + hcTalkV(hc) + (hcIsClub(hc) ? clubTixMood(hc) + clubIdeaMood(hc) + clubAskMood(hc) + clubPairMood(hc, s) + clubMoodTeam(hc, s) : 0), -1, 1);
+   price does to a home crowd (clubTixMood, src/club-works.js) the last dilemma's answer (clubAskMood, src/club-ask.js) and its partnerships (clubPairMood, src/club-pairs.js) and how its players feel (clubMoodTeam, src/club-mood.js), and what
+   was said in an interview (hcIvMood, src/coach-interview.js), one sum held to -1 to 1, so its part in every ability stays within HC.mood. */
+const hcMoodNow = (hc, s) => clamp(hcMood(hc, s) + hcTalkV(hc) + hcIvMood(hc) + (hcIsClub(hc) ? clubTixMood(hc) + clubIdeaMood(hc) + clubAskMood(hc) + clubPairMood(hc, s) + clubMoodTeam(hc, s) : 0), -1, 1);
 /* The seven's abilities with the mood they kick off with, or with mood (-1 to 1) where one is given: a half-time talk's, for what is left
    of a Test left after it (hcResolveLive). */
 function hcBlend(hc, s, mood = null) { hc = hc || hcJob(); s = s || hcSheet(hc); const men = hcSheetMen(hc, s), b = hcBlendOf(men.xi, men.c, Number.isFinite(mood) ? clamp(mood, -1, 1) : hcMoodNow(hc, s)), up = hcIsClub(hc) ? clubAskStam(hc) : 0; if (up) b.stamina = clamp(b.stamina + up, 1, 5); return b; }   // up: a club dilemma's rest (src/club-ask.js)
@@ -24590,12 +24590,13 @@ function hcResolveLive(hc) {
    label and the league are read from the window, still the same one, so they are right in the language it is opened in. talk: the seven and how
    each played, for the Full-Time Talk of a match you were watching, until you have said something. It goes as the hub opens past it.
    full: a match played or watched to the end with its Full-Time Talk still to give (the owner, 25 Dec 2026), kept the same way so that the talk
-   survives a page loaded again, and gone once it is given; its card says nothing of being finished without you. */
+   survives a page loaded again, and gone once it is given; its card says nothing of being finished without you. An interview's question is kept
+   by it too (hcIvPut, src/coach-interview.js; the owner, 26 Dec 2026), after any result you took yourself. said: what you told the press, come back with it. */
 function hcLeftKeep(hc, card, full = false) {
   const C = card.talk, opp = card.sides && card.sides[1];
   if (!opp || typeof opp.id !== 'string') return;
   hc.leftCard = { kind:card.kind, round:card.round, opp:opp.id, home:!!card.home, us:card.us, them:card.them, ut:card.ut, tt:card.tt, res:card.res, by:card.by || null, pom:card.pom || '', pomId:card.pomId ?? null, news:card.news.slice(),
-    ...(card.weekOf ? { week:{ ...card.weekOf } } : null), ...(card.day ? { day:{ ...card.day } } : null), ...(C ? { talk:C.xi.map(id => [id, (C.perf && C.perf[id]) || 0]), why:C.why } : null), ...(full ? { full:true } : null) };
+    ...(card.weekOf ? { week:{ ...card.weekOf } } : null), ...(card.day ? { day:{ ...card.day } } : null), ...(C ? { talk:C.xi.map(id => [id, (C.perf && C.perf[id]) || 0]), why:C.why } : null), ...(card.said && card.said.line ? { said:{ good:card.said.good, line:card.said.line } } : null), ...(full ? { full:true } : null) };
 }
 /* It as saved, or null: every part checked, a man of the match or of the talk who is not in the pool left out. */
 function hcLeftWeek(w) {                               // both jobs: the week's club game told on it
@@ -24614,9 +24615,10 @@ function hcLeftClean(L, hc) {
   const week = L.kind === 'club' ? null : hcLeftWeek(L.week), day = L.kind === 'club' && L.home === true ? hcLeftDay(L.day) : null;
   const talk = Array.isArray(L.talk) ? L.talk.filter(x => Array.isArray(x) && ids.has(x[0]) && Number.isFinite(x[1])).slice(0, HC.xi).map(x => [x[0], clamp(x[1], -999, 999)]) : [];
   const why = Object.prototype.hasOwnProperty.call(HC_FULL_SCENES, L.why) ? L.why : null, said = talk.length && why;   // a card saved before 25 Dec 2026 has no why: its talk goes with the rule that asked after every match
-  if (L.full === true && !said) return null;
+  if (L.full === true && !said && !(hc.iv && hc.iv.now)) return null;   // kept for a talk, or for an interview's question (src/coach-interview.js), and there is neither
+  const back = L.said && typeof L.said === 'object' ? pressClean(L.said.line) : '';
   return { kind:L.kind, round, opp:L.opp, home:L.home === true, us, them, ut, tt, res:L.res, by:['tries', 'toss'].includes(L.by) ? L.by : null, pom:pressClean(L.pom), pomId:ids.has(L.pomId) ? L.pomId : null,
-    news:(Array.isArray(L.news) ? L.news : []).slice(0, HC_NEWS).map(x => pressClean(x)).filter(Boolean), ...(week ? { week } : null), ...(day ? { day } : null), ...(said ? { talk, why } : null), ...(L.full === true ? { full:true } : null) };
+    news:(Array.isArray(L.news) ? L.news : []).slice(0, HC_NEWS).map(x => pressClean(x)).filter(Boolean), ...(week ? { week } : null), ...(day ? { day } : null), ...(said ? { talk, why } : null), ...(back && back.k ? { said:{ good:L.said.good === true, line:back } } : null), ...(L.full === true ? { full:true } : null) };
 }
 /* The card itself again (hcLast's shape), or null when its match is not in the book any more (a window dropped from a damaged save). */
 function hcLeftCard(hc) {
@@ -24628,7 +24630,7 @@ function hcLeftCard(hc) {
   const label = club ? T_('Round {0} of {1}', L.round + 1, n) : L.kind === 'champ' ? T_('Round {0} of 5', L.round + 1) : L.kind === 'summer' ? T_('Test {0} of {1}', L.round + 1, HC_SUMMER.tests)
     : (typeof cupSay === 'function' ? cupSay : T_)(cupStage(hc.cup, L.round));
   const w = L.week && clubLinked() && clubWorld().byId.has(L.week.opp) ? clubWeekLine({ ...L.week, sides:[clubSide(clubJob), clubTeam(clubJob, L.week.opp)] }) : '';
-  return { kind:L.kind, label, round:L.round, home:L.home, us:L.us, them:L.them, ut:L.ut, tt:L.tt, res:L.res, by:L.by, opp:sides[1].name, sim:true, sides, pom:L.pom || null, pomId:L.pomId, news:L.news.slice(), ...(club ? { league:clubLeague(hc) } : null), ...(w ? { week:w, weekOf:{ ...L.week } } : null), ...(L.day ? { day:{ ...L.day } } : null), left:!L.full,
+  return { kind:L.kind, label, round:L.round, home:L.home, us:L.us, them:L.them, ut:L.ut, tt:L.tt, res:L.res, by:L.by, opp:sides[1].name, sim:true, sides, pom:L.pom || null, pomId:L.pomId, news:L.news.slice(), ...(club ? { league:clubLeague(hc) } : null), ...(w ? { week:w, weekOf:{ ...L.week } } : null), ...(L.day ? { day:{ ...L.day } } : null), ...(L.said ? { said:{ good:L.said.good, text:pressSay(L.said.line), line:L.said.line } } : null), left:!L.full,
     ...(L.talk ? { talk:{ seed:hcSeedFor(hc, L.kind, L.round), res:L.res, margin:L.us - L.them, xi:L.talk.map(x => x[0]), perf:Object.fromEntries(L.talk), why:L.why, said:null } } : null) };
 }
 /* As the game loads (start, src/boot.js): a Test left when the app closed or crashed is finished now. True when one was, so its card can be
@@ -24644,6 +24646,7 @@ function hcLiveLoad() {
    the player of the match and the news. o.stats: the played Test's count by shirt (pressCredit), or null for a simmed one. */
 function hcRecord(hc, f, r, o) {
   delete hc.leftCard;                                  // the card of an earlier one left: done with
+  const hurt = hc.pool.filter(m => m.knock).map(m => m.id);   // who could not play in it, before it serves their knocks
   const stake = hcTalkStake(hc, f);                    // what rides on it, before it goes in the book (src/coach-talk.js)
   const home = f.home === f.user, hs = home ? r.us : r.them, as = home ? r.them : r.us, ht = home ? r.ut : r.tt, at = home ? r.tt : r.ut;
   let day = null;
@@ -24679,7 +24682,8 @@ function hcRecord(hc, f, r, o) {
   if (stats) men.xi.forEach((m, i) => { const row = m && stats['0-' + (i + 1)]; if (row) hcTally(m, [row.tries, row.tackles, row.goals, 0]); });
   if (club) clubPairGame(hc, o.s.xi);                  // one more start together (src/club-pairs.js)
   const felt = club ? clubMoodGame(hc, o.s.xi, res < 0 ? 1 - Math.min(0, hcTalkClean(hc.talk).run) : 0) : [];   // how each player feels about it (src/club-mood.js), before its knocks
-  if (club) felt.push(...clubAskGame(hc, f, o.s.xi, o.s.c, felt.filter(x => x[0] === CLUB_NEWS.out).map(x => x[1])));   // the promises it keeps or breaks (src/club-ask.js)
+  const broke = [];                                    // the promises broken in it, by whose they were
+  if (club) felt.push(...clubAskGame(hc, f, o.s.xi, o.s.c, felt.filter(x => x[0] === CLUB_NEWS.out).map(x => x[1]), broke));   // the promises it keeps or breaks (src/club-ask.js)
   if (club) clubHistGame(hc, r, men.xi, stats);        // the club's records (src/club-history.js)
   for (const m of xi) if (m.form === 1 && !upBefore.has(m)) lines.form.push(pressLine(HC_NEWS_LINES.form, hcName(m)));
   for (const m of club ? clubFitness(hc.pool, xi, !!hcAhead(hc), clubCare(hc, home, clubAskBog(hc, f.round))) : hcFitness(hcSquadMen(hc), xi, !!hcAhead(hc))) lines.knock.push(pressLine(NL.knock, hcName(m)));   // a club's whole pool: a man called up still mends (Club 3)   // a club: a knock, never Tired from a start (its season's tiredness is the match model's, src/club.js)   // no knock in the window's last Test: the break serves it
@@ -24696,6 +24700,8 @@ function hcRecord(hc, f, r, o) {
     pom:pom.line, pomId:pom.id, news:[...lines.knock, ...felt.map(([k, m]) => pressLine(k, hcName(m))), ...lines.debut, ...lines.caps, ...lines.form].slice(0, HC_NEWS), ...(club ? { league:f.league || '' } : null), ...(day ? { day } : null) };
   const why = layer !== 'instant' ? hcTalkWhy(f, r, res, o.ht || hcTalkHalfOf(o.model), hcTalkRode(hc, f, stake, res), hc.talk.run) : null;
   if (why) hcLast.talk = { seed:hcSeedFor(hc, f.kind, f.round), res, margin:r.us - r.them, xi:xi.map(m => m.id), perf, why, said:null };   // the full-time words are open (hcComment)
+  const said = hcIvGame(hc, res, o.s.xi, broke); if (said) hcLast.said = said;   // what you told the press, come back with it (src/coach-interview.js)
+  if (!hcHush) hcIvOf = { card:hcLast, xi:o.s.xi.slice(), hurt };   // one you took yourself: they may ask you about it (hcIvNow)
   return hcLast;
 }
 /* Each man's count in a played Test (pressCredit: 5 a try, 2 a goal, 1 a tackle) against the seven's mean, by id: how he played, for a quiet
@@ -24852,6 +24858,7 @@ function hcYearEnd(hc) {
     fresh = youthIntake(hc, { row, nat:nat.id, seed, avoid:retired.map(r => r.s) });
   }
   if (hc.talk) hc.talk.v = 0;                          // a new year: no words carried into it
+  hcIvOver(hc);                                        // nor anything said to the press (src/coach-interview.js)
   if (hc.pref) for (const k of ['c', 'k']) if (!hcMan(hc, hc.pref[k])) hc.pref[k] = null;   // your captain or kicker retired: Pick For Me's again
   const world = hcWorldYear(hc);                       // Stage 6b: the rivals a year on
   hc.report = { year:hc.year, retired:retired.slice(0, 12), academy:academy.map(m => m.id), fresh:fresh.map(m => m.id), up:[], rel:[], u20, world };
@@ -25038,7 +25045,7 @@ function* hcSkipRun(to, stops) {
   const fromClose = hc.stage === 'close';
   let steps = 0, years = 0, mine = { w:0, d:0, l:0 };   // mine: this skip's Tests in the window under way
   const eyes = hcSkipEyes(hc);
-  let on1 = true;
+  let on1 = true, back = null;                           // back: what you told the press, come back with a Test of it (src/coach-interview.js)
   hcHush = true;
   try {
     for (let guard = 0; guard < 2000 && !out.stop && on1; guard++) {
@@ -25053,6 +25060,7 @@ function* hcSkipRun(to, stops) {
         if (!card) { stopAt('locked'); break; }
         const res = card.res > 0 ? 'w' : card.res < 0 ? 'l' : 'd';
         out.tests++; out[res]++; mine[res]++;
+        if (card.said) back = card.said;
         out.one = out.tests === 1 ? { opp:card.sides[1], us:card.us, them:card.them, res:card.res, by:card.by || null } : null;   // a skip of one Test tells its score, and how a level knockout was settled (hcResultSay)
         hcHush = false; on1 = (yield card) !== false; hcHush = true;
         if (to === 'test' && hc.stage !== 'done') { steps++; break; }   // a Test that ends its window goes on to the window's end, to be counted there
@@ -25116,6 +25124,7 @@ function* hcSkipRun(to, stops) {
     if (b && hcOverall(m) > b.ovr) out.risers.push({ s:hcName(m), pos:m.pos, from:b.ovr, to:hcOverall(m) });
   }
   out.risers.sort((a, b) => (b.to - b.from) - (a.to - a.from) || b.to - a.to).splice(3);
+  if (back && to === 'test') out.stops.push({ id:'said', line:back.line });   // Next Test's result has no card but this summary (clubSkipRun, src/club.js)
   out.at = { year:hc.year, win:hc.win, stage:hc.stage };
   out.ms = Math.round(((typeof performance !== 'undefined' ? performance.now() : Date.now()) - t0)*10)/10;
   hcLast = null;
@@ -25263,7 +25272,9 @@ function cleanCoach(c) {
     const T = c.totals && typeof c.totals === 'object' ? c.totals : {};
     for (const k of Object.keys(hc.totals)) hc.totals[k] = hcIntOf(T[k], 0, 1e6) ?? 0;
     if (stage === 'close' && !hc.report) hc.report = { year:hc.year, retired:[], academy:[], fresh:[], up:[], rel:[], u20:null, world:[] };
+    hcIvClean(hc, c);                                  // the interviews (26 Dec 2026, src/coach-interview.js); a save from before them has none
     const L = stage !== 'close' ? hcLeftClean(c.leftCard, hc) : null; if (L) hc.leftCard = L;   // a match finished without you, its card not seen yet
+    hcIvHold(hc);
     return hc;
   } catch (e) { return null; }
 }
@@ -25395,6 +25406,515 @@ function hcTalkHalfOf(model) {
   const i = model && model.events ? model.events.findIndex(e => e.k === 'half') : -1;
   return i >= 0 ? hcWatchView(model.events, i + 1).score : null;
 }
+/* =========================================================
+   Interviews after a match (the owner, 26 Dec 2026: "post match interview can help with team performance / reputation - every so often with questions to the media...
+   the current interview button shows Q&A but with no real point to it"). The rules and the words; the pop-up over the result is src/ui-coach-interview.js.
+
+   The rules, all of them here (the numbers are in HC_IV):
+   - A club's coach has them and a nation's, Juniors too; never Kids or Minis. Only after a result you took yourself, played, watched or Instant: never one Skip Ahead or
+     a Test week played for you, nor one finished without you, nor one with a full-time talk to give (src/coach-talk.js), or whose card brings back what you said before.
+   - About one match in four. The next is due HC_IV.gap results after the last, from the job's seed, the year and a count, never rnd(), so a reload says the same; where
+     that result can have none it waits for the next that can. So never the first game of a job, a club taken after the sack too, and never two running: with both jobs the
+     other job's next result is left alone as well.
+   - Four outlets, two faces each, who take turns, so the same person comes back: television (going up, a title, the drop, the national job), the paper (the club, its money,
+     its crowds and its board), a blogger (players, selection, style) and a podcaster (people).
+   - What they ask follows from what has just happened and how things stand (when, who), and never what the save does not know, nor what is settled: a title won, a drop that is
+     certain, a target met (hcIvUnsettled, hcIvAim). No question twice in a season, last season's after the rest, and in other words than the last time. Only where its three
+     answers are a choice as things stand (hcIvReal): none does all that another does, or more.
+   - What an answer does (fx) is what its chips say, all of it:
+     mood    the squad's morale for the next game, as much as a dilemma moves it (CLUBQ.mood), inside the limit every mood shares (hcMoodNow, src/coach.js);
+     rep     a club's Reputation, HC_IV.rep points of clubRep's either way, never more than HC_IV.most in all, and Union Watch by the same, never past what the league holds
+             (clubUwMost). Half of both is left each summer. The Call goes by the seasons alone: nothing said here brings it, or keeps it away;
+     crowd   more people at the next home game, once, by the way a match-day idea brings them (clubIdeaCrowd, clubIdeaGame): the full money game only. With no room for them
+             it is Reputation instead, and says so; on Juniors' money, where nobody counts a crowd, it is Reputation too;
+     feel    how one player feels, by the dilemmas' own rule and that player's character (clubAskFeel; by: a character's own answer to it). With a nation, a step of form;
+     owe     a start in the next game, by the dilemmas' own promises, kept or broken with all that follows (clubAskGame);
+     win, miss   what the next game of the job brings, whoever plays it and however: won, or not won.
+   - No Comment is always there, and does nothing.
+   - What you said comes back with that result, in one line on its card (hcLast.said; on the summary after Skip Ahead's Next Game): a claim made good or not, a promise
+     kept or broken. One at a time: nothing bold is asked while one is still to come, nor another crowd. Kids switched on for a while: it waits for the next game off it.
+
+   The save, iv on the job: { n how many there have been, due the job's games by which the next can come, log:[[id, wording, face, year]] each question's last time, the
+   latest last, now:{ id, who, two } the one being asked, bet:{ id, o which answer, who, s the name in it } what is still to come back, mood 1 or -1 for the next game, crowd 1
+   for the next home game, rep and uw the points put into Reputation and Union Watch }. None until the first question. While one is up its result's card is in the save
+   beside it (hcLeftKeep, src/coach.js), so a page loaded again asks the same one.
+   ========================================================= */
+const HC_IV = {
+  gap:[3, 3, 3, 3, 3, 4, 4, 5, 6],                     // how many results from one interview to the next, each of these as likely as another: with those that have to wait, about one match in four
+  rep:1, most:4,                                       // a step of Reputation, in clubRep's points (CLUBW.rep), and the most of it interviews can have put in, either way: about one step of the ground (3.5), half a league title. Of Union Watch the same. It was 2 and 8 until a reputation took so much off the wages players ask (Club 6's CLUBW.ask, 26 Dec 2026)
+  crowd:1.1, room:1.05,                                // the next home crowd; and how much bigger it has to come out, or the ground counts as full
+  soon:[1, 3, 12], turn:[0.25, 0.5],                   // how much sooner a question comes up: one for any day, one about how things stand, one whose moment will not come again; how far back in the queue (its length is 1) whoever asked the time before last goes, and last time
+  run:3, near:3, win:5, race:2,                        // wins or defeats running; places under the ones that go up, and still in with a chance; the most points a match can bring; a Championship worth talking about: rounds played
+  close:5, ref:14, tries:4,                            // a defeat by so few points; one by so few that the referee may have had a part in it; so many tries
+  part:3,                                              // a table worth talking about: a third of the season played
+  over:3, under:2,                                     // so many places better than the board asked, and worse
+  early:8, late:4,                                     // a new coach, in the club's first games; the season's last ones
+  quiet:[0.95, 0.8],                                   // a poor crowd: of the level's usual, and of what the ground holds
+  call:30,                                             // Union Watch from which the national job is talked about
+  out:2,                                               // games left out running
+  kid:21, old:32, young:22,                            // a youngster at a club, an old hand (the first age a player can retire after: HC.retire), and a youngster with a nation
+  faces:{ tv:['tv1', 'tv2'], paper:['paper1', 'paper2'], blog:['blog1', 'blog2'], pod:['pod1', 'pod2'] },   // the photos, assets/media
+};
+/* Who asks (nat: with a nation), what stands over the headline after an answer, and a line about each of the eight. */
+const HC_IV_OUTS = {
+  tv:{ who:K_('TV Reporter'), over:K_('Tonight’s Headline') },
+  paper:{ who:K_('Local Paper##a newspaper, asking a question'), nat:K_('Sunday Paper##a national newspaper, asking a question'), over:K_('Tomorrow’s Back Page##of a newspaper') },
+  blog:{ who:K_('Fan Blogger'), over:K_('Posted Just Now##by a blogger') },
+  pod:{ who:K_('Podcaster'), over:K_('This Week’s Episode##of a podcast') },
+};
+const HC_IV_NOTES = { tv1:K_('Live from the Ground##a television reporter'), tv2:K_('Two Questions, Then the Weather##a television reporter'), paper1:K_('Has Been Coming Since 1974##a newspaper reporter'), paper2:K_('Reads the Small Print##a newspaper reporter'),
+  blog1:K_('Films Even the Warm-Up##a blogger'), blog2:K_('4,000 Followers and Counting##a blogger'), pod1:K_('Records It in a Garden Shed##a podcaster'), pod2:K_('Episode 212, and Still Going##a podcaster') };
+
+/* ---------- the questions ---------- */
+/* Each: its outlet (out), when it fits (when) and who it is about (who, a player; two: a pair), its wordings (q) and three answers: what you say, what it does (fx, and by, by
+   character), the headline (head), a line on how it went down (line), and for one that comes back how it is remembered (back). {0} is the player; {1} the other of a pair, or
+   the player's age or caps (num). soon: 0 for any day, 2 for a moment that will not come again, 1 for the rest. nat: a nation's; the rest are a club's. F: hcIvFacts. */
+const HC_IV_ASKS = [
+  // ----- television
+  { id:'up', soon:2, out:'tv', when:F => F.up && F.run >= HC_IV.run, q:[K_('You cannot stop winning. Are you going up?'), K_('Another win. Is this club going up?')], opts:[
+    { say:K_('“It is all down to these players.”'), fx:{ mood:1 }, head:K_('“Down to these players”'), line:K_('It is already up on the changing room wall.') },
+    { say:K_('“One game at a time.”'), fx:{ rep:1 }, head:K_('“One game at a time”'), line:K_('Not much of a headline. People trust you for it.') },
+    { say:K_('“We are going up. Get your tickets.”'), fx:{ crowd:1, miss:{ mood:-1 } }, head:K_('“We are going up”'), line:K_('The phone is ringing for tickets. Win the next one, or they will remind you.'), back:K_('You said you were going up.') }] },
+  { id:'title', soon:2, out:'tv', when:F => F.old && F.place === 1 && F.open(1), q:[K_('Top of the table. Can anybody catch you?'), K_('You are top. Is the title yours to lose?')], opts:[
+    { say:K_('“We have won nothing. Nothing at all.”'), fx:{ rep:1, mood:-1 }, head:K_('“We have won nothing”'), line:K_('Quite right. The squad had been planning a party.') },
+    { say:K_('“It is ours. Show this again at the end.”'), fx:{ mood:1, miss:{ rep:-1 } }, head:K_('“It is ours”##the title'), line:K_('The players are walking taller. Everybody below you has taken note.'), back:K_('You said the title was yours.') },
+    { say:K_('“Come and see. The view is good up here.”'), fx:{ crowd:1 }, head:K_('“The view is good up here”'), line:K_('A few more will come up for a look.') }] },
+  { id:'drop', soon:2, out:'tv', when:F => F.old && F.drop && F.open(F.safe), q:[K_('You are in the bottom two. Can you stay up?'), K_('The table says you are going down. Are you?')], opts:[
+    { say:K_('“We are staying up. Write it down.”'), fx:{ mood:1, miss:{ rep:-1 } }, head:K_('“We are staying up”'), line:K_('The players heard you say it. Now they have to do it.'), back:K_('You said you were staying up.') },
+    { say:K_('“The table is right. We must be better.”'), fx:{ rep:1, mood:-1 }, head:K_('“The table is right”'), line:K_('Honest, and it stung. Nobody in the room could argue.') },
+    { say:K_('“Get down here and shout for us.”'), fx:{ crowd:1 }, head:K_('“Get down here and shout”'), line:K_('Somebody has found a drum. Sorry in advance.') }] },
+  { id:'call', out:'tv', when:F => !headCoach && (F.hc.uw | 0) >= HC_IV.call, q:[K_('Would you like to coach your country one day?'), K_('The national job. Would you take it?')], opts:[
+    { say:K_('“I have a club to run.”'), fx:{ mood:1 }, head:K_('“I have a club to run”'), line:K_('The squad played it back twice, to be sure.') },
+    { say:K_('“Who would say no to that?”'), fx:{ rep:1, mood:-1 }, head:K_('“Who would say no?”'), line:K_('A fair answer. Half the squad now thinks you are leaving.') },
+    { say:K_('“Ask me when we have won a few more.”'), fx:{ win:{ rep:1 }, miss:{ mood:-1 } }, head:K_('“A few more wins first”'), line:K_('Fair enough. The next game is a good place to start.'), back:K_('You said to ask when you had won a few more.') }] },
+  { id:'both', out:'tv', when:() => clubLinked(), q:[K_('Club and country. Who gets the best of you?'), K_('Two jobs, one coach. Who comes first?')], opts:[
+    { say:K_('“Whoever plays next.”'), fx:{ rep:1 }, head:K_('“Whoever plays next”'), line:K_('Neat. Neither side can complain, and both of them did.') },
+    { say:K_('“The club. Do not tell the union.”'), fx:{ mood:1, rep:-1 }, head:K_('“The club comes first”'), line:K_('The squad cheered. The union has a television too.') },
+    { say:K_('“I sleep in the car. It is working so far.”'), fx:{ win:{ mood:1 }, miss:{ rep:-1 } }, head:K_('“It is working so far”'), line:K_('So far. The next result will say how far that is.'), back:K_('You said the two jobs were working.') }] },
+  { id:'rout', soon:2, out:'tv', when:F => F.by >= HC_WHY.club.big, q:[K_('You ran away with that. How good is this side?'), K_('That was some win. What else can they do?')], opts:[
+    { say:K_('“Better than that. They are not finished.”'), fx:{ mood:1 }, head:K_('“They are not finished”'), line:K_('They were singing before the boots were off.') },
+    { say:K_('“Credit to the others. They kept going.”'), fx:{ rep:1 }, head:K_('“They kept going”'), line:K_('The other side wrote to say thank you. In pen.') },
+    { say:K_('“I would not want to play us next.”'), fx:{ crowd:1, miss:{ mood:-1 } }, head:K_('“Who wants us next?”'), line:K_('Good for tickets. The next side has seen it as well.'), back:K_('You said nobody would want to play you.') }] },
+  { id:'ref', out:'tv', when:F => F.res < 0 && F.by >= -HC_IV.ref, q:[K_('What did you make of the referee?'), K_('Did the referee get it right today?')], opts:[
+    { say:K_('“It is a hard job. No complaints.”'), fx:{ rep:1 }, head:K_('“No complaints”'), line:K_('The referee has never been so surprised.') },
+    { say:K_('“I counted three penalties we never got.”'), fx:{ mood:1, rep:-1 }, head:K_('“I counted three”'), line:K_('The squad feels backed. The league has asked for your list.') },
+    { say:K_('“Ask me about the next one instead.”'), fx:{ win:{ mood:1 }, miss:{ rep:-1 } }, head:K_('“Ask me about the next one”'), line:K_('Everybody will. Win it, and that is an easy chat.'), back:K_('You said to ask about the next one.') }] },
+  { id:'season', out:'tv', soon:0, when:F => F.left >= HC_IV.late, q:[K_('What would make this a good season?'), K_('What do you want from the rest of the season?')], opts:[
+    { say:K_('“The same faces, still smiling at the end.”'), fx:{ mood:1 }, head:K_('“Still smiling at the end”'), line:K_('Soft, for you. The squad has been very polite all day.') },
+    { say:K_('“What the board asked for, and a bit over.”'), fx:{ rep:1 }, head:K_('“And a bit over”'), line:K_('The board has underlined the last part.') },
+    { say:K_('“Something shiny for that shelf.”'), fx:{ crowd:1, miss:{ mood:-1 } }, head:K_('“Something shiny”##a trophy'), line:K_('People like a coach who says it. They like one who does it more.'), back:K_('You said you wanted something shiny.##a trophy') }] },
+  // ----- the paper
+  { id:'fans', soon:2, out:'paper', when:F => F.run <= -HC_IV.run, q:[K_('Another defeat. What do you tell the fans?'), K_('The fans went home quiet again. What now?')], opts:[
+    { say:K_('“Blame me, not the players.”'), fx:{ mood:1, rep:-1 }, head:K_('“Blame me”'), line:K_('The players will remember it. So will everybody else.') },
+    { say:K_('“That was not good enough.”'), fx:{ rep:1, mood:-1 }, head:K_('“Not good enough”'), line:K_('The fans agree. The dressing room is quieter.') },
+    { say:K_('“Come back and see. We will put it right.”'), fx:{ crowd:1, miss:{ rep:-1 } }, head:K_('“We will put it right”'), line:K_('They will be back, to see if you do.'), back:K_('You said you would put it right.') }] },
+  { id:'full', soon:2, out:'paper', when:F => !!F.day && F.day.turned > 0 && !['busy', 'end'].includes(clubBuildWhy(F.hc, 'cap')), q:[K_('People could not get in today. Is it too small?##a rugby ground'), K_('Not a space left today. Will you build?')], opts:[
+    { say:K_('“A full house is worth a score to us.”'), fx:{ mood:1 }, head:K_('“Worth a score to us”'), line:K_('They will sing that one back to you.') },
+    { say:K_('“One brick at a time. No promises.”'), fx:{ rep:1, mood:-1 }, head:K_('“One brick at a time”'), line:K_('The treasurer has framed it. The players read it as no pay rise.') },
+    { say:K_('“Keep winning and we will need two.”##two grounds'), fx:{ win:{ rep:1 }, miss:{ mood:-1 } }, head:K_('“We will need two”##two grounds'), line:K_('Two grounds is a lot of grass. Win the next one first.'), back:K_('You said keep winning and you would need two.##two grounds') }] },
+  { id:'empty', out:'paper', when:F => !!F.day && F.day.crowd < Math.min(HC_IV.quiet[0]*clubUsualCrowd(clubLevel(F.hc)), HC_IV.quiet[1]*F.day.holds), q:[K_('Plenty of room in the stand today. A worry?'), K_('It was quiet out there. Where is everybody?')], opts:[
+    { say:K_('“Those who came made plenty of noise.”'), fx:{ rep:1 }, head:K_('“Plenty of noise”'), line:K_('They did. All of them have told somebody.') },
+    { say:K_('“We play the same for ten or ten thousand.”'), fx:{ mood:1 }, head:K_('“Ten or ten thousand”'), line:K_('The squad likes that. Ten is a bit close to the truth.') },
+    { say:K_('“Come next time. We will make it worth it.”'), fx:{ crowd:1, miss:{ rep:-1 } }, head:K_('“We will make it worth it”'), line:K_('A few have said they will. They are bringing a cushion.'), back:K_('You said you would make it worth it.') }] },
+  { id:'price', out:'paper', when:F => F.full && F.home && clubTix(F.hc) === 2, q:[K_('People say the tickets cost too much. Do they?'), K_('Is it fair to charge that for a ticket?')], opts:[
+    { say:K_('“It keeps the lights on and the squad here.”'), fx:{ mood:1, rep:-1 }, head:K_('“It keeps the lights on”'), line:K_('The squad is glad to be staying. The letters page is not.') },
+    { say:K_('“I pay for mine as well.”'), fx:{ rep:1 }, head:K_('“I pay for mine”'), line:K_('People liked that. Nobody has ever seen you do it.') },
+    { say:K_('“Come once. If it is bad, tell me.”'), fx:{ crowd:1, miss:{ rep:-1 } }, head:K_('“If it is bad, tell me”'), line:K_('You will be told. People round here are good at it.'), back:K_('You said to tell you if it was bad.') }] },
+  { id:'red', soon:2, out:'paper', when:F => F.full && F.hc.funds < 0, q:[K_('The club is in the red. How bad is it?'), K_('There is no money left. What happens now?')], opts:[
+    { say:K_('“I coach. The board does the sums.”'), fx:{ mood:1, rep:-1 }, head:K_('“The board does the sums”'), line:K_('The squad can relax. The board would like to see you.') },
+    { say:K_('“We all have to be careful now.”'), fx:{ rep:1, mood:-1 }, head:K_('“We have to be careful”'), line:K_('Sensible. The biscuits went the same day.') },
+    { say:K_('“Fill the ground and we are half way.”'), fx:{ crowd:1 }, head:K_('“Fill the ground”'), line:K_('Some of them will. One has offered a raffle.') }] },
+  { id:'window', out:'paper', when:F => clubWindow(F.hc) === 'mid' && !clubMarketWhy(F.hc), q:[K_('The transfer window is open. Who is coming?'), K_('You can sign players again. Any news?')], opts:[
+    { say:K_('“Nobody. I like the ones we have.”'), fx:{ mood:1 }, head:K_('“I like the ones we have”'), line:K_('A few players have stopped checking their phones.') },
+    { say:K_('“Anybody who makes us better.”'), fx:{ rep:1, mood:-1 }, head:K_('“If they make us better”'), line:K_('Good sense. Everybody is wondering whose shirt you mean.') },
+    { say:K_('“You will like it when you see it.”'), fx:{ crowd:1, miss:{ rep:-1 } }, head:K_('“You will like it”'), line:K_('Now they think you have signed somebody famous.'), back:K_('You said they would like what they saw.') }] },
+  { id:'bid', soon:2, out:'paper', who:F => F.bids.find(F.room), q:[K_('You turned down an offer for {0}. Why?'), K_('A club wanted {0} and you said no. Why?')], opts:[
+    { say:K_('“{0} is not for sale. Simple.”'), fx:{ feel:1 }, head:K_('“Not for sale”'), line:K_('{0} has sent it to the whole family.') },
+    { say:K_('“I pick who leaves. Nobody else does.”'), fx:{ mood:1, feel:-1 }, by:{ amb:-2 }, head:K_('“I pick who leaves”'), line:K_('The squad nodded. {0} did not.') },
+    { say:K_('“They can ask again with more.”'), fx:{ rep:1, feel:-1 }, head:K_('“Ask again with more”'), line:K_('Good business. {0} had hoped for a nicer reason.') }] },
+  { id:'behind', out:'paper', when:F => F.res <= 0 && F.old && !F.drop && F.over <= -HC_IV.under, q:[K_('The board wanted better than this. A worry?'), K_('You are behind what the board asked for. Why?')], opts:[
+    { say:K_('“We are better than the table says.”'), fx:{ mood:1, rep:-1 }, head:K_('“Better than the table”'), line:K_('The squad agrees. The table has not changed its mind.') },
+    { say:K_('“The board is right to ask.”'), fx:{ rep:1, mood:-1 }, head:K_('“The board is right”'), line:K_('That went down well upstairs. Less well in the showers.') },
+    { say:K_('“The next one is where it turns.”'), fx:{ win:{ rep:1 }, miss:{ mood:-1 } }, head:K_('“This is where it turns”'), line:K_('You picked a game. Everybody has written it down.'), back:K_('You said the next one was where it turned.') }] },
+  { id:'ahead', out:'paper', when:F => F.res > 0 && F.old && F.over >= HC_IV.over, q:[K_('Nobody expected you to be this high. Did you?'), K_('You are well above what was asked. How?')], opts:[
+    { say:K_('“Hard work, and nobody told them not to.”'), fx:{ mood:1 }, head:K_('“Nobody told them not to”'), line:K_('It is on the wall already, spelt wrong.') },
+    { say:K_('“Nobody gives out cups for this.”'), fx:{ rep:1 }, head:K_('“No cups for this”'), line:K_('A calm head. People like that in a coach.') },
+    { say:K_('“The board should have asked for more.”'), fx:{ crowd:1, miss:{ rep:-1 } }, head:K_('“Ask for more”'), line:K_('They will. They have circled your next game.'), back:K_('You said the board should have asked for more.') }] },
+  { id:'home', out:'paper', soon:0, when:F => F.full, q:[K_('Why should people come to your next home game?'), K_('Give me one reason to come and watch you.')], opts:[
+    { say:K_('“Because we are going to win.”'), fx:{ crowd:1, miss:{ rep:-1 } }, head:K_('“We are going to win”'), line:K_('That will do it. Now there is only the winning to sort out.'), back:K_('You said you were going to win.') },
+    { say:K_('“The pies. I am not joking.”##food sold at the ground'), fx:{ rep:1 }, head:K_('“The pies”##food sold at the ground'), line:K_('You have a friend in the kitchen, and a few outside it.') },
+    { say:K_('“These players deserve a crowd.”'), fx:{ mood:1 }, head:K_('“They deserve a crowd”'), line:K_('The players heard you, and stood up a bit straighter.') }] },
+  { id:'newjob', soon:2, out:'paper', when:F => (F.hc.from || 1) === F.hc.year && F.g <= HC_IV.early && !clubOwn(F.hc), q:[K_('You are new here. What should people expect?'), K_('A new coach. What will be different now?')], opts:[
+    { say:K_('“Hard work, and one joke a week.”'), fx:{ mood:1 }, head:K_('“One joke a week”'), line:K_('The squad has had this week’s. They were kind about it.') },
+    { say:K_('“I will listen first and shout later.”'), fx:{ rep:1 }, head:K_('“I will listen first”'), line:K_('Nobody here has ever been promised that before.') },
+    { say:K_('“A win, and soon. Tell your neighbours.”'), fx:{ crowd:1, miss:{ rep:-1 } }, head:K_('“Tell your neighbours”'), line:K_('The neighbours have been told.'), back:K_('You said there would be a win soon.') }] },
+  // ----- a blogger
+  { id:'left', out:'blog', who:F => F.bench.filter(m => !F.next.has(m.id) && (m.lo | 0) >= HC_IV.out && F.room(m) && clubMoodClaim(F.hc, m, F.at(m.pos))).sort((a, b) => (a.md | 0) - (b.md | 0) || (b.lo | 0) - (a.lo | 0) || a.id - b.id)[0],
+    q:[K_('{0} was left out again. Why?'), K_('Everybody asks me about {0}. Why no start?')], opts:[
+    { say:K_('“{0} starts the next one.”'), fx:{ feel:2, owe:1 }, head:K_('“{0} starts next”'), line:K_('That is a promise now. Everybody has read it.') },
+    { say:K_('“Nobody walks into this team.”'), fx:{ mood:1, feel:-1 }, by:{ amb:-2, loy:0, pro:0 }, head:K_('“Nobody walks in”'), line:K_('Shared 200 times by breakfast. Once by {0}.') },
+    { say:K_('“That stays in the dressing room.”'), fx:{ rep:1 }, head:K_('“It stays in the room”'), line:K_('No story there, and people respect it.') }] },
+  { id:'low', out:'blog', who:F => F.free.filter(m => clubMoodLow(F.hc, m)).sort((a, b) => (a.md | 0) - (b.md | 0) || a.id - b.id)[0], q:[K_('{0} looks unhappy to me. Is that right?'), K_('Is {0} unhappy here?')], opts:[
+    { say:K_('“We talked. {0} is fine.”'), fx:{ feel:1, rep:-1 }, head:K_('“{0} is fine”'), line:K_('{0} feels a bit better. Nobody else believes a word.') },
+    { say:K_('“Everybody here wants to play. Good.”'), fx:{ mood:1, feel:-1 }, head:K_('“Everybody wants to play”'), line:K_('The squad liked it. {0} wanted a better answer.') },
+    { say:K_('“No more than I am in the rain.”'), fx:{ rep:1 }, head:K_('“No more than I am”'), line:K_('You got away with that one.') }] },
+  { id:'off', out:'blog', who:F => F.one(F.on.filter(m => m.form < 0 && F.here(m)), 'off'), q:[K_('{0} is having a bad run. Time for a change?'), K_('Is it time to leave {0} out?')], opts:[
+    { say:K_('“Nobody gets dropped for one bad day.”'), fx:{ mood:1 }, head:K_('“One bad day”'), line:K_('Seven players breathed out. One of them twice.') },
+    { say:K_('“Nobody owns a shirt here.”'), fx:{ rep:1, feel:-1 }, by:{ pro:0 }, head:K_('“Nobody owns a shirt”'), line:K_('Firm but fair. {0} has hidden the shirt.') },
+    { say:K_('“{0} will show you. Come and see.”'), fx:{ crowd:1, miss:{ rep:-1 } }, head:K_('“Come and see”'), line:K_('Some of them will. {0} has been told, gently.'), back:K_('You said {0} would show them.') }] },
+  { id:'style', out:'blog', when:F => F.res > 0 && F.tries >= HC_IV.tries, q:[K_('Tries everywhere. Is that you from now on?'), K_('That was fun. Is this how you play now?')], opts:[
+    { say:K_('“As long as I am here, yes.”'), fx:{ crowd:1, miss:{ mood:-1 } }, head:K_('“As long as I am here”'), line:K_('Somebody has printed it on a shirt already.'), back:K_('You said you would always play like that.') },
+    { say:K_('“I would swap two tries for one tackle.”'), fx:{ rep:1, mood:-1 }, head:K_('“I would swap two tries”'), line:K_('The front row agrees. The wing is not speaking to you.') },
+    { say:K_('“They see space and they run. I clap.”'), fx:{ mood:1 }, head:K_('“They run. I clap”'), line:K_('The squad would like you to clap more.') }] },
+  { id:'close', out:'blog', when:F => F.res < 0 && F.by >= -HC_IV.close, q:[K_('So close. What went wrong at the end?'), K_('A few points in it. What would you change?')], opts:[
+    { say:K_('“One late call of mine. I want it back.”'), fx:{ mood:1, rep:-1 }, head:K_('“I want it back”'), line:K_('Nobody in the room blames you. A few outside it do.') },
+    { say:K_('“The last two minutes. We went quiet.”'), fx:{ rep:1, mood:-1 }, head:K_('“We went quiet”'), line:K_('They are not quiet now. It is mostly about you.') },
+    { say:K_('“The score. We win that one next time.”'), fx:{ win:{ mood:1 }, miss:{ rep:-1 } }, head:K_('“We win that next time”'), line:K_('Next time is the next game. No pressure.'), back:K_('You said you would win it next time.') }] },
+  { id:'captain', out:'blog', soon:0, who:F => (F.cap && F.on.includes(F.cap) ? F.cap : null), q:[K_('Is {0} the right captain?'), K_('Why is {0} the captain?')], opts:[
+    { say:K_('“I do not pick captains on the internet.”'), fx:{ rep:1 }, head:K_('“Not on the internet”'), line:K_('The internet took it badly. Everybody else liked it.') },
+    { say:K_('“The job goes to whoever earns it.”'), fx:{ mood:1, feel:-1 }, head:K_('“Whoever earns it”'), line:K_('Seven players stood up straighter. One of them has it already.') },
+    { say:K_('“{0} will lead us to the next win.”'), fx:{ win:{ mood:1 }, miss:{ rep:-1 } }, head:K_('“{0} will lead us”'), line:K_('No weight on those shoulders at all, then.'), back:K_('You said {0} would lead you to a win.') }] },
+  { id:'credit', out:'blog', soon:0, who:F => F.one(F.on.filter(m => F.here(m) && F.room(m) && m !== F.cap), 'credit'), q:[K_('Who does not get enough credit in this team?'), K_('Who is the best player nobody talks about?')], opts:[
+    { say:K_('“{0}. Watch the tackles.”'), fx:{ feel:2 }, head:K_('“Watch {0}”'), line:K_('{0} has watched it eleven times.') },
+    { say:K_('“All of them. That is how it works.”'), fx:{ mood:1 }, head:K_('“All of them”'), line:K_('Safe, and the squad liked it anyway.') },
+    { say:K_('“The coach. Obviously.”'), fx:{ rep:1 }, head:K_('“The coach”'), line:K_('Your best joke so far. Low bar, but well done.') }] },
+  { id:'owed', out:'blog', who:F => F.owed[0], q:[K_('You promised {0} a start. When is it?'), K_('{0} is still waiting for that start. How long?')], opts:[
+    { say:K_('“The next one. You can quote me.”'), fx:{ feel:1, owe:1 }, head:K_('“The next one”'), line:K_('You have been quoted. {0} has a copy.') },
+    { say:K_('“When the time is right.”'), fx:{ rep:1, feel:-1 }, head:K_('“When the time is right”'), line:K_('Careful. {0} has heard careful before.') },
+    { say:K_('“{0} knows the plan. You do not.”'), fx:{ mood:1, rep:-1 }, head:K_('“You do not know the plan”'), line:K_('The squad enjoyed that. The comments did not.') }] },
+  // ----- a podcaster
+  { id:'kid', out:'pod', num:'age', who:F => F.on.filter(m => m.age <= HC_IV.kid && F.room(m) && F.here(m)).sort((a, b) => a.age - b.age || a.id - b.id)[0], q:[K_('{0} is only {1}. How good can they be?'), K_('Is {0} really only {1}?')], opts:[
+    { say:K_('“Good enough is old enough.”'), fx:{ feel:2 }, head:K_('“Old enough”'), line:K_('{0} has played it to everybody at home.') },
+    { say:K_('“Ask me in three years.”'), fx:{ rep:1, feel:-1 }, by:{ amb:-2, loy:0, pro:0 }, head:K_('“Ask me in three years”'), line:K_('Sensible. {0} has worked out the date.') },
+    { say:K_('“{0} still carries the kit bag.”'), fx:{ mood:1, feel:-1 }, by:{ pro:0 }, head:K_('“Still carries the kit”'), line:K_('The older ones loved that. {0} carried the bag.') }] },
+  { id:'debut', soon:2, out:'pod', who:F => F.on.find(m => m.caps === 1 && F.here(m)), q:[K_('First game for {0}. What did you say?'), K_('That was a first game for {0}. Any nerves?')], opts:[
+    { say:K_('“I said enjoy it. It goes very fast.”'), fx:{ feel:2 }, head:K_('“Enjoy it”'), line:K_('{0} has asked for a copy.') },
+    { say:K_('“I said the tackling starts now.”'), fx:{ mood:1 }, head:K_('“The tackling starts now”'), line:K_('The old hands had heard it before. They still liked it.') },
+    { say:K_('“Not much. I was more nervous.”'), fx:{ rep:1 }, head:K_('“I was more nervous”'), line:K_('Honest. People like that in a coach.') }] },
+  { id:'pom', out:'pod', who:F => (F.pom && F.here(F.pom) ? F.pom : null), q:[K_('{0} was the best player out there. Agree?'), K_('{0} stood out today. Did you expect that?')], opts:[
+    { say:K_('“I have been saying so for weeks.”'), fx:{ rep:1 }, head:K_('“I have been saying so”'), line:K_('Nobody remembers you saying so. They like it anyway.') },
+    { say:K_('“It takes seven. {0} knows.”'), fx:{ mood:1, feel:-1 }, by:{ loy:0, pro:0 }, head:K_('“It takes seven”'), line:K_('Six players agreed. {0} is thinking about it.') },
+    { say:K_('“Come and see {0} next time.”'), fx:{ crowd:1 }, head:K_('“Come and see for yourself”'), line:K_('Some of them will. {0} has been told to look busy.') }] },
+  { id:'old', out:'pod', num:'age', who:F => F.one(F.on.filter(m => m.age >= HC_IV.old && F.here(m)), 'old'), q:[K_('{0} is {1}. How much longer?'), K_('How long can {0} go on at {1}?##a player, by age')], opts:[
+    { say:K_('“Until the knees write to me.”'), fx:{ mood:1 }, head:K_('“Until the knees write”'), line:K_('The squad has started writing the letter.') },
+    { say:K_('“Nobody plays for ever.”'), fx:{ rep:1, feel:-1 }, by:{ loy:0, pro:0 }, head:K_('“Nobody plays for ever”'), line:K_('Fair, and a bit cold. {0} heard it on the way home.') },
+    { say:K_('“Come and see while you still can.”'), fx:{ crowd:1, feel:-1 }, by:{ pro:0 }, head:K_('“While you still can”'), line:K_('Good for the gate. {0} would like a word with you.') }] },
+  { id:'hurt', out:'pod', who:F => F.on.find(m => m.knock), q:[K_('{0} took a knock today. How bad is it?'), K_('Is {0} all right after that knock?')], opts:[
+    { say:K_('“Ask {0}, not me. It is private.”'), fx:{ rep:1 }, head:K_('“It is private”'), line:K_('Quite right. People thought better of you for it.') },
+    { say:K_('“A chance for somebody else, then.”'), fx:{ mood:1, feel:-1 }, head:K_('“A chance for somebody”'), line:K_('The bench sat up. {0} was lying down, and heard it.') },
+    { say:K_('“We will win the next one for {0}.”'), fx:{ win:{ mood:1 }, miss:{ rep:-1 } }, head:K_('“For {0}”##a win, for a player who is hurt'), line:K_('The squad means it too. It only has to happen now.'), back:K_('You said you would win it for {0}.') }] },
+  { id:'spirit', out:'pod', soon:0, q:[K_('What is it like in your dressing room?'), K_('How is the mood in the squad?')], opts:[
+    { say:K_('“Loud. The music is terrible.”'), fx:{ mood:1 }, head:K_('“The music is terrible”'), line:K_('They have turned it up.') },
+    { say:K_('“Quiet. You can hear people thinking.”'), fx:{ rep:1 }, head:K_('“You can hear them think”'), line:K_('It sounded clever, so nobody asked again.') },
+    { say:K_('“Come and hear it for yourself.”'), fx:{ crowd:1 }, head:K_('“Come and hear it”'), line:K_('They will be outside the door with a flask.') }] },
+  { id:'last', out:'pod', when:F => F.left <= HC_IV.late, q:[K_('Not many games left. How are they holding up?'), K_('Nearly the end. Are they still running for you?')], opts:[
+    { say:K_('“Nobody has a shirt for next year yet.”'), fx:{ rep:1, mood:-1 }, head:K_('“Nobody has a shirt yet”'), line:K_('True. Several players have started running again.') },
+    { say:K_('“They are tired. So am I. We are fine.”'), fx:{ mood:1 }, head:K_('“We are fine”'), line:K_('The squad sent you a photo of them all asleep.') },
+    { say:K_('“Still running. Come and see for yourself.”'), fx:{ crowd:1, miss:{ rep:-1 } }, head:K_('“Still running”'), line:K_('They will hold you to that.'), back:K_('You said they were still running.') }] },
+  { id:'away', out:'pod', soon:0, when:F => !F.home, q:[K_('A long way home tonight. What happens on the bus?'), K_('Is it a quiet bus home?')], opts:[
+    { say:K_('“Cards, crisps, and somebody sings.”'), fx:{ mood:1 }, head:K_('“Somebody sings”'), line:K_('The squad wants it known that it was you.') },
+    { say:K_('“I pick the music. Nobody argues.”'), fx:{ rep:1, mood:-1 }, head:K_('“I pick the music”'), line:K_('Firm. There was a vote afterwards. You lost.') },
+    { say:K_('“Win the next one and they pick the music.”'), fx:{ win:{ rep:1 }, miss:{ mood:-1 } }, head:K_('“Win and you choose”##the music on the bus'), line:K_('There are seven volunteers. Now win it.'), back:K_('You said a win would pick the music.') }] },
+
+  // ----- with a nation: no money, no crowd and no Reputation, so what moves is the squad's morale and a player's form
+  { id:'ncup', soon:2, nat:1, out:'tv', two:1, when:F => F.kind === 'world' && F.res >= 0, who:F => { const a = F.star(m => m.form < 1 && m !== F.cap, 'cup'); return [a, F.cap && F.cap.form < 1 && F.here(F.cap) ? F.cap : F.star(m => m.form < 1 && m !== a, 'cup2')]; }, q:[K_('Can this team win the World Cup?'), K_('Is this your year for the World Cup?')], opts:[
+    { say:K_('“With {0} on the field, yes.”'), fx:{ feel:1 }, head:K_('“Yes, with {0}”'), line:K_('{0} has been stopped in the street twice since.') },
+    { say:K_('“{1} thinks so. I never argue.”'), fx:{ feel2:1 }, head:K_('“{1} thinks so”'), line:K_('{1} has said it again, louder.') },
+    { say:K_('“Yes. Somebody has to.”'), fx:{ mood:1 }, head:K_('“Somebody has to”'), line:K_('The squad has cleared a shelf. The union would like it back.') }] },
+  { id:'nchamp', nat:1, out:'tv', when:F => F.race, who:F => F.star(m => m.form === 0, 'champ'), q:[K_('Can you win the Championship from here?'), K_('The title is there to win. Can you finish it?')], opts:[
+    { say:K_('“Yes. We have {0}.”'), fx:{ feel:1 }, head:K_('“Yes, we have {0}”'), line:K_('{0} is trying not to smile.') },
+    { say:K_('“It takes all twelve, not one star.”'), fx:{ mood:1, feel:-1 }, head:K_('“It takes all twelve”'), line:K_('The bench loved that. {0} had hoped to hear a name.') },
+    { say:K_('“Yes. And I want the next one first.”'), fx:{ mood:1, miss:{ mood:-1 } }, head:K_('“Yes, we can win it”'), line:K_('Said out loud, on television. Now win the next one.'), back:K_('You said you could win it.') }] },
+  { id:'ncountry', nat:1, out:'tv', soon:0, who:F => F.star(m => m.form < 1, 'country'), q:[K_('What is it like to coach your country?'), K_('Is this the hardest job there is?')], opts:[
+    { say:K_('“It is the best seat in the house.”'), fx:{ mood:1 }, head:K_('“The best seat in the house”'), line:K_('The squad liked that. You have not sat in it once.') },
+    { say:K_('“Hard. {0} helps.”'), fx:{ feel:1, mood:-1 }, head:K_('“{0} helps”'), line:K_('{0} will be hard to live with. The others said so first.') },
+    { say:K_('“{0} makes the next one easy.”'), fx:{ feel:1, miss:{ feel:-1 } }, head:K_('“{0} makes it easy”'), line:K_('No weight on anybody at all, then.'), back:K_('You said {0} would make it easy.') }] },
+  { id:'nlost', nat:1, out:'paper', when:F => F.res < 0 && !F.champs, who:F => F.star(m => m.form < 1, 'lost'), q:[K_('The whole country saw you lose. What now?'), K_('That hurt to watch. What went wrong?')], opts:[
+    { say:K_('“I picked the plan. Blame me.”'), fx:{ mood:1 }, head:K_('“Blame me”'), line:K_('The players will remember that.') },
+    { say:K_('“{0} never stopped. Start there.”'), fx:{ feel:1, mood:-1 }, head:K_('“{0} never stopped”'), line:K_('{0} is lifted. The other six have questions.') },
+    { say:K_('“{0} will put it right next time.”'), fx:{ feel:1, miss:{ feel:-1 } }, head:K_('“{0} will fix it”'), line:K_('A lot to hang on one player.'), back:K_('You said {0} would put it right.') }] },
+  { id:'nsummer', soon:2, nat:1, out:'paper', when:F => F.kind === 'summer', who:F => F.on.filter(m => m.form < 1 && F.here(m)).sort((a, b) => a.caps - b.caps || a.id - b.id)[0], q:[K_('Summer Tests. Do they really matter?'), K_('Is the summer only for trying people out?')], opts:[
+    { say:K_('“Ask anybody who got a shirt today.”'), fx:{ mood:1 }, head:K_('“Ask anybody with a shirt”'), line:K_('The squad cut it out and put it on the door.') },
+    { say:K_('“It matters to {0}.”'), fx:{ feel:1, mood:-1 }, head:K_('“It matters to {0}”'), line:K_('{0} will run all night. The others felt left out of it.') },
+    { say:K_('“Watch {0} next time, then ask me.”'), fx:{ feel:1, miss:{ feel:-1 } }, head:K_('“Watch {0}”'), line:K_('Everybody will be watching. {0} knows it too.'), back:K_('You said to watch {0}.') }] },
+  { id:'ntarget', nat:1, out:'paper', soon:0, when:F => F.aim, who:F => F.star(m => m.form === 0, 'target'), q:[K_('The union wants results. Can you get them?'), K_('Can you do what the union has asked?')], opts:[
+    { say:K_('“{0} asks for more than that.”'), fx:{ feel:1 }, head:K_('“{0} asks for more”'), line:K_('The union has written to {0} instead.') },
+    { say:K_('“Yes, once {0} catches the ball.”'), fx:{ mood:1, feel:-1 }, head:K_('“Yes, with better hands”##catching and passing'), line:K_('The squad laughed. {0} has taken a ball home.') },
+    { say:K_('“The next one will show you.”'), fx:{ mood:1, miss:{ mood:-1 } }, head:K_('“The next one will show you”'), line:K_('It will. One way or the other.'), back:K_('You said the next one would show them.') }] },
+  { id:'nout', nat:1, out:'blog', who:F => F.fit.filter(m => !F.on.includes(m) && !F.hurt.has(m.id) && m.form === 0).sort((a, b) => hcOverall(b) - hcOverall(a) || a.id - b.id)[0], q:[K_('{0} did not start. What does that say?'), K_('Why was {0} on the bench?')], opts:[
+    { say:K_('“{0} is still in my best twelve.”'), fx:{ feel:1 }, head:K_('“Still in my best twelve”'), line:K_('{0} has read it out to the rest of the bench.') },
+    { say:K_('“I pick the team. That is the job.”'), fx:{ mood:1, feel:-1 }, head:K_('“I pick the team”'), line:K_('The seven who played liked it. {0} has gone for a run.') },
+    { say:K_('“Win the next one and nobody asks.”'), fx:{ mood:1, miss:{ mood:-1 } }, head:K_('“Win and nobody asks”'), line:K_('True. If you do not, everybody does.'), back:K_('You said nobody asks when you win.') }] },
+  { id:'nstyle', nat:1, out:'blog', when:F => F.res > 0 && F.tries >= HC_IV.tries, who:F => F.star(m => m.form === 0, 'style'), q:[K_('That was good to watch. Is it here to stay?'), K_('Tries all over the place. Is that the plan?')], opts:[
+    { say:K_('“The plan is to give it to {0}.”##the ball'), fx:{ feel:1 }, head:K_('“Give it to {0}”##the ball'), line:K_('It is {0}’s favourite plan as well.') },
+    { say:K_('“It was all seven, not only {0}.”'), fx:{ mood:1, feel:-1 }, head:K_('“All seven”##players'), line:K_('Six of them are very happy with that.') },
+    { say:K_('“Come back next time and see.”'), fx:{ mood:1, miss:{ mood:-1 } }, head:K_('“Come back and see”'), line:K_('They will. Wear the same socks.'), back:K_('You said to come back and see.') }] },
+  { id:'ncaptain', nat:1, out:'blog', who:F => (F.cap && F.on.includes(F.cap) && F.cap.form === 0 ? F.cap : null), q:[K_('Is {0} the right captain for this team?'), K_('Why is {0} your captain?')], opts:[
+    { say:K_('“{0} would run through that wall.”'), fx:{ feel:1 }, head:K_('“Through that wall”'), line:K_('{0} has been asked not to.') },
+    { say:K_('“The other six run this team too.”'), fx:{ mood:1, feel:-1 }, head:K_('“The other six”'), line:K_('Six players liked that. Guess who did not.') },
+    { say:K_('“Ask me again after the next one.”'), fx:{ mood:1, miss:{ mood:-1 } }, head:K_('“Ask me after the next one”'), line:K_('The page is written. It only needs a score.'), back:K_('You said to ask again after the next one.') }] },
+  { id:'nbest', nat:1, out:'blog', soon:0, two:1, who:F => F.on.filter(m => m.form === 0 && F.here(m)).sort((a, b) => hcOverall(b) - hcOverall(a) || a.id - b.id).slice(0, 2), q:[K_('Who is better, {0} or {1}?'), K_('You keep one. {0} or {1}?')], opts:[
+    { say:K_('“{0}. Keep that quiet.”'), fx:{ feel:1, feel2:-1 }, head:K_('“{0}, just”##the better player, by a little'), line:K_('Somebody told {1}.') },
+    { say:K_('“{1}. Ask {0} why.”'), fx:{ feel:-1, feel2:1 }, head:K_('“{1}, just”##the better player, by a little'), line:K_('{0} did ask. Twice.') },
+    { say:K_('“I am not falling for that one.”'), fx:{ mood:1 }, head:K_('“Not falling for that”'), line:K_('The squad liked it. So did both of them.') }] },
+  { id:'ncap', soon:2, nat:1, out:'pod', who:F => F.on.find(m => m.caps === 1 && m.form === 0 && F.here(m)), q:[K_('A first cap for {0}. What did you say?'), K_('First cap for {0} today. How was it?')], opts:[
+    { say:K_('“{0} earned it. That is all I said.”'), fx:{ feel:1 }, head:K_('“{0} earned it”'), line:K_('{0} has not taken the shirt off yet.') },
+    { say:K_('“{0} sings on the bus tonight.”'), fx:{ mood:1, feel:-1 }, head:K_('“{0} sings tonight”'), line:K_('The squad has picked the song. {0} knows half of it.') },
+    { say:K_('“There are more like that coming.”'), fx:{ mood:1, miss:{ mood:-1 } }, head:K_('“More like that coming”'), line:K_('Everybody will look at the next team sheet now.'), back:K_('You said there were more coming.') }] },
+  { id:'ncaps', soon:2, nat:1, out:'pod', num:'caps', who:F => F.on.find(m => HC.caps.includes(m.caps) && m.form === 0 && F.here(m)), q:[K_('{1} caps for {0}. What is the secret?'), K_('{0} has {1} caps now. How many more?')], opts:[
+    { say:K_('“{0} trains like a new cap.”'), fx:{ feel:1 }, head:K_('“Trains like a new cap”'), line:K_('{0} was the last one off the grass again.') },
+    { say:K_('“{1} caps, and still late for the bus.”'), fx:{ mood:1, feel:-1 }, head:K_('“Still late for the bus”'), line:K_('The squad enjoyed that. {0} was late to hear it.') },
+    { say:K_('“One more. Then we will see.”'), fx:{ mood:1, miss:{ mood:-1 } }, head:K_('“One more”##match for a player with many caps'), line:K_('And one more after that. Win it for {0}.'), back:K_('You said one more, and then you would see.') }] },
+  { id:'nretire', soon:2, nat:1, out:'pod', who:F => F.on.find(m => m.rt && m.form === 0 && F.here(m)), q:[K_('{0} may retire. What do you say?'), K_('How long will {0} keep going?')], opts:[
+    { say:K_('“{0} stops when I stop asking.”'), fx:{ feel:1 }, head:K_('“When I stop asking”'), line:K_('{0} has put the boots by the door again.') },
+    { say:K_('“Somebody young wants that shirt.”'), fx:{ mood:1, feel:-1 }, head:K_('“Somebody wants that shirt”'), line:K_('The young ones ran harder today. {0} noticed.') },
+    { say:K_('“Let us win the next one for {0}.”'), fx:{ mood:1, miss:{ mood:-1 } }, head:K_('“One more for {0}”'), line:K_('The squad wants it badly now.'), back:K_('You said you would win it for {0}.') }] },
+  { id:'nkid', soon:2, nat:1, out:'pod', num:'age', who:F => F.on.filter(m => m.age <= HC_IV.young && m.form === 0 && F.here(m)).sort((a, b) => a.age - b.age || a.id - b.id)[0], q:[K_('{0} is only {1}. Is it too soon?'), K_('{0} is {1}. Too young for a Test?')], opts:[
+    { say:K_('“Nobody told {0} that.”'), fx:{ feel:1 }, head:K_('“Nobody told {0}”'), line:K_('Please do not start now.') },
+    { say:K_('“{0} still carries the tackle bags.”'), fx:{ mood:1, feel:-1 }, head:K_('“Carries the tackle bags”'), line:K_('The old hands laughed. {0} carried the bags.') },
+    { say:K_('“Watch the next one and tell me.”'), fx:{ mood:1, miss:{ mood:-1 } }, head:K_('“Watch the next one”'), line:K_('It is on your head now, not {0}’s.'), back:K_('You said to watch the next one.') }] },
+  { id:'ntunnel', soon:0, nat:1, out:'pod', two:1, who:F => { const a = F.star(m => m.form < 1, 'tunnel'); return [a, F.star(m => m.form < 1 && m !== a, 'tunnel2')]; }, q:[K_('Who talks most before a Test?'), K_('What is it like in the tunnel before a Test?')], opts:[
+    { say:K_('“{0} never stops talking. It helps.”'), fx:{ feel:1 }, head:K_('“{0} never stops”##talking'), line:K_('{0} is talking about it now.') },
+    { say:K_('“{1} sings. It does not help.”'), fx:{ feel2:1 }, head:K_('“{1} sings”'), line:K_('{1} is taking requests.') },
+    { say:K_('“It is quiet. You can hear the studs.”'), fx:{ mood:1 }, head:K_('“You can hear the studs”'), line:K_('The squad got goose bumps. So did the studio.') }] },
+  { id:'npom', nat:1, out:'pod', two:1, who:F => (F.pom && F.pom.form > -1 && F.here(F.pom) ? [F.pom, F.star(m => m.form < 1 && m !== F.pom, 'pom')] : null), q:[K_('{0} was the best out there. Who else?'), K_('How good was {0} today?')], opts:[
+    { say:K_('“{1} did the hard work. Look again.”'), fx:{ feel2:1 }, head:K_('“Look again”'), line:K_('They did. {1} is all over it.') },
+    { say:K_('“It takes seven. One gets the photo.”'), fx:{ mood:1, feel:-1 }, head:K_('“One gets the photo”'), line:K_('Six players agreed at once.') },
+    { say:K_('“You will see more of that next time.”'), fx:{ mood:1, miss:{ mood:-1 } }, head:K_('“More of it next time”'), line:K_('They will be watching. So will the other side.'), back:K_('You said there was more to come.') }] },
+];
+const hcIvAskOf = id => HC_IV_ASKS.find(d => d.id === id) || null;
+
+/* ---------- when ---------- */
+let hcIvOf = null;                                     // the last result you took yourself, the only one a question can be about (hcRecord): { card, xi who started, hurt who could not }. Never saved
+const hcIvOn = hc => !practice && !!hc && clubMoneyBase() !== 'none' && (!hcIsClub(hc) || clubMoneyBand(hc) !== 'none');   // Kids and Minis have none
+const hcIvRoll = (hc, salt) => hcRng(clubIdHash(`${hc.seed}/${hc.year}/iv/${salt}`))();   // 0 to 1, always the same for the same salt
+const hcIvGap = (hc, n) => HC_IV.gap[Math.floor(hcIvRoll(hc, 'gap' + n)*HC_IV.gap.length)];
+const hcIvDue = hc => (hc.iv && hc.iv.due) || hcIvGap(hc, 0);   // the job's games by which the next can come
+/* The save's own object, whole: in one order, with nothing in it that is nothing, and gone when that is all there is. */
+function hcIvSet(hc, iv) {
+  const out = {}; for (const k of ['n', 'due', 'log', 'now', 'bet', 'mood', 'crowd', 'rep', 'uw']) if (iv[k] && (k !== 'log' || iv.log.length)) out[k] = iv[k];
+  if (Object.keys(out).length) hc.iv = out; else delete hc.iv;
+}
+/* How many games are sure to follow this one in the season (a nation's: in the year), so that what an answer says of the next one, or of the one after, can come true. */
+function hcIvLeft(hc) {
+  if (hcIsClub(hc)) return hc.stage === 'tests' ? clubYourGames(hc).length - clubGames(hc) : 0;
+  const more = typeof storeHas !== 'function' || storeHas('coach') ? 2 : 0;   // after the Championship three Summer Tests, or a World Cup's two pool matches
+  return hc.season ? 5 - hc.season.round + more : hc.tests ? hc.tests.fixtures.length - hc.tests.round : hcAhead(hc) ? 1 : 0;   // a World Cup's second pool match may be the last, and so may every one after it
+}
+/* What a question can go by, from the job as the result left it. */
+function hcIvFacts(hc) {
+  const L = hcLast, s = hcSheet(hc), squad = new Set(hc.squad || []), S = hcIvOf && hcIvOf.card === L ? hcIvOf : { xi:hc.pool.filter(m => (m.rs | 0) > 0).map(m => m.id), hurt:[] };
+  const F = { hc, kind:L.kind, res:L.res, by:L.us - L.them, tries:L.ut, home:!!L.home, run:hc.talk ? hc.talk.run | 0 : 0, left:hcIvLeft(hc), pom:hcMan(hc, L.pomId), cap:s && hcMan(hc, s.c),
+    on:hc.pool.filter(m => S.xi.includes(m.id)), hurt:new Set(S.hurt), next:new Set(s ? s.xi : []), here:m => squad.has(m.id) && !m.knock };   // on: who started; hurt: who could not have; next: who is down to start the next one; here: there for it
+  F.fit = hc.pool.filter(F.here);
+  F.one = (list, salt) => (list.length ? list[Math.floor(hcIvRoll(hc, `${hc.totals.tests}/${salt}`)*list.length)] : null);
+  F.star = (is, salt) => F.one(F.on.filter(m => is(m) && F.here(m) && F.next.has(m.id)).sort((a, b) => hcOverall(b) - hcOverall(a) || a.id - b.id).slice(0, 3), salt);   // one of the best three who played and are down for the next one, which an answer may be about
+  return Object.assign(F, hcIsClub(hc) ? hcIvClubFacts(hc, F, s) : { race:hcIvRace(hc.season), aim:hcIvAim(hc), champs:!!hc.season && !hcAhead(hc) && careerPlace(hc.season) === 1 });   // champs: its last match lost, and champions all the same
+}
+/* Is a place among the first n still to be settled: nobody asks about one that is sure, or out of reach. rows: a table, the best first; me: which is yours; games: how many each side plays in all. */
+function hcIvUnsettled(rows, me, n, games) {
+  const you = rows[me], most = r => r.Pts + (games - r.P)*HC_IV.win, them = rows.filter(r => r !== you);
+  return !!you && you.P < games && them.filter(r => r.Pts > most(you)).length < n && them.filter(r => most(r) >= you.Pts).length >= n;
+}
+/* A nation in the first two of its Championship, some of it played and the title still to be won: by it, or from it. */
+function hcIvRace(c) { const t = c && c.round >= HC_IV.race ? standings(c) : [], i = t.findIndex(r => r.i === c.user); return i >= 0 && i < 2 && hcIvUnsettled(t, i, 1, c.fixtures.length); }
+/* What the union asked of a Championship or the Summer Tests (hcTargetFor) still to be settled: not done yet, and not out of reach. */
+function hcIvAim(hc) {
+  const T = hc.target, c = hc.season, t = hc.tests; if (!T) return false;
+  if (c) { const rows = standings(c); return hcIvUnsettled(rows, rows.findIndex(r => r.i === c.user), HC_PLACE[T.id] || HC_PLACE.spoon, c.fixtures.length); }
+  const won = t ? t.results.filter(m => (m.h === 0 ? m.hs > m.as : m.as > m.hs)).length : 0, n = T.n || 1; return !!t && won < n && won + t.fixtures.length - t.round >= n;
+}
+/* A club's own: the table, the ground and the money, and how its players stand. */
+function hcIvClubFacts(hc, F, s) {
+  const i = clubYour(hc), rows = clubTable(hc, i, clubLastRound(hc)), n = rows.length, g = clubGames(hc), games = clubYourGames(hc).length, me = rows.findIndex(r => r.id === hc.id), place = me + 1, t = hc.board && hc.board.target, had = hc.ask && hc.ask.y === hc.year ? hc.ask.had || [] : [], owed = m => !!clubAskOwes(hc, m.id), free = F.fit.filter(m => !owed(m));
+  const open = k => hcIvUnsettled(rows, me, k, games), back = rows[CLUB.up - 1].Pts - rows[me].Pts;   // open: a place among the first k still to be settled; back: points behind the last place that goes up
+  return { club:true, g, run:clamp(F.run, -g, g), place, open, old:g*HC_IV.part >= games, over:t ? t.place - place : 0,   // run: this season's alone; old: a table that says something; over: places better than asked
+    up:i < hc.chain.length - 1 && place <= CLUB.up + HC_IV.near && back*2 <= (games - g)*HC_IV.win && open(CLUB.up), drop:i > 0 && place > n - CLUB.down, safe:n - CLUB.down,   // up: near enough to talk of it, half of what is left to play for enough to get there; drop: in the last two, who go down; safe: the last place that does not
+    day:hcLast.day || null, full:clubMoneyBand(hc) === 'full', nextHome:clubNextHome(hc) >= 0, room:m => (m.md | 0) < CLUBF.happy,   // room: a kind word does something
+    owed:F.fit.filter(owed), free, bench:free.filter(m => !F.on.includes(m)), at:p => (s ? hcMan(hc, s.xi[p - 1]) : null),
+    bids:had.filter(k => k.startsWith('bid:')).map(k => hcMan(hc, +k.slice(4))).filter(m => m && F.here(m)) };
+}
+/* Whether a question fits, and who it is about: { d, who, two }, or null. */
+function hcIvFit(hc, d, F) {
+  const has = k => d.opts.some(o => o.fx[k]), bold = has('win') || has('miss');
+  if ((bold && F.left < 2) || ((bold || has('owe')) && hc.iv && hc.iv.bet) || (has('crowd') && F.full && (!F.nextHome || (hc.iv && hc.iv.crowd))) || (d.when && !d.when(F))) return null;
+  const [who, two] = d.who ? [].concat(d.who(F) || []) : [];
+  if (d.who && (!who || (d.two && !two))) return null;
+  return hcIvReal(hc, d, who, two) ? { d, who, two } : null;
+}
+/* The question for this result: of those that fit, one about what has just happened before one for any day, and nobody who asked last time while others wait. */
+function hcIvChoose(hc) {
+  const F = hcIvFacts(hc), iv = hc.iv || {}, log = iv.log || [], late = log.slice(-2).map(x => hcIvAskOf(x[0]).out), when = d => (log.find(x => x[0] === d.id) || [])[3];
+  const back = d => { const i = late.lastIndexOf(d.out); return i < 0 ? 0 : HC_IV.turn[i + 2 - late.length]; };
+  return HC_IV_ASKS.filter(d => !d.nat === !!F.club && when(d) !== hc.year)
+    .map(d => [(hcIvRoll(hc, `${iv.n | 0}/${d.id}`) + back(d))/HC_IV.soon[d.soon ?? 1] + (when(d) === hc.year - 1 ? 1 : 0), d]).sort((a, b) => a[0] - b[0])
+    .reduce((got, [, d]) => got || hcIvFit(hc, d, F), null);
+}
+/* A question put: noted, the next one's day set, and its result's card kept with it in the save. */
+function hcIvPut(hc, { d, who, two }) {
+  const iv = hc.iv || {}, log = iv.log || [], was = log.find(x => x[0] === d.id), same = log.filter(x => hcIvAskOf(x[0]).out === d.out).pop(), n = (iv.n | 0) + 1;
+  const w = was ? (was[1] + 1) % d.q.length : Math.floor(hcIvRoll(hc, d.id)*d.q.length), f = same ? 1 - same[2] : Math.floor(hcIvRoll(hc, d.out)*2);   // other words than last time, and the other of the outlet's two
+  hcIvSet(hc, { ...iv, n, due:hc.totals.tests + hcIvGap(hc, n), log:[...log.filter(x => x !== was), [d.id, w, f, hc.year]], now:{ id:d.id, ...(who ? { who:who.id } : null), ...(two ? { two:two.id } : null) } });
+  const other = clubLinked() ? (hcIsClub(hc) ? headCoach : clubJob) : null; if (other) hcIvSet(other, { ...other.iv, due:Math.max(hcIvDue(other), other.totals.tests + 2) });
+  hcLeftKeep(hc, hcLast, true); hcSave();
+}
+/* A club taken after the sack: nothing of what was said at the last one, and its first games left alone. */
+function hcIvNew(job) { delete job.iv; hcIvSet(job, { due:job.totals.tests + hcIvGap(job, 0) }); }
+
+/* ---------- what an answer does ---------- */
+/* An answer as things stand (fx): its player's character counted, and a crowd there is no room for turned into Reputation (full: said so). */
+function hcIvFx(hc, o, m) {
+  const by = m && o.by && hcIsClub(hc) ? o.by[clubCharOf(hc, m).id] : null, fx = by == null ? o.fx : { ...o.fx, feel:by };
+  if (!fx.crowd || hcIvRoom(hc)) return fx;
+  const { crowd, ...rest } = fx; return { ...rest, rep:1, full:clubMoneyBand(hc) === 'full' ? 1 : 0 };
+}
+/* Room for a bigger crowd at the next home game, at the price and with the idea picked for it. */
+function hcIvRoom(job) {
+  if (clubMoneyBand(job) !== 'full' || clubNextHome(job) < 0) return false;
+  const by = clubByNow(job)*clubIdeaCrowd(job); return clubTixCrowd(job, by*HC_IV.crowd) >= clubTixCrowd(job, by)*HC_IV.room;
+}
+/* A player's mood after a word at a club, or their form with a nation. */
+const hcIvAfter = (hc, m, n) => (!m || !n ? 0 : hcIsClub(hc) ? clubAskFeel(hc, m, n) - (m.md | 0) : clamp((m.form | 0) + Math.sign(n), -1, 1) - (m.form | 0));
+/* Is it a choice: no answer as good as another at everything it does, whether the next game is won or not. Reputation counts though it has had its fill, which its chip says. */
+function hcIvReal(hc, d, who, two) {
+  const worth = o => {
+    const fx = hcIvFx(hc, o, who), W = fx.win || {}, M = fx.miss || {}, a = hcIvAfter(hc, who, fx.feel);
+    return [fx.mood | 0, fx.rep | 0].flatMap((v, i) => [v + (W[i ? 'rep' : 'mood'] | 0), v + (M[i ? 'rep' : 'mood'] | 0)]).concat(fx.crowd | 0, a, M.feel ? -1 - (who.form | 0) : a, hcIvAfter(hc, two, fx.feel2), -(fx.owe | 0));
+  }, V = d.opts.map(worth);
+  return !V.some((a, x) => V.some((b, y) => x !== y && a.every((v, i) => v >= b[i])));
+}
+/* Reputation a step up or down, and Union Watch with it (iv.uw: what is in the bar from here). False with nowhere left to go. */
+function hcIvRep(job, d) {
+  const iv = job.iv || {}, step = v => clamp((v | 0) + d*HC_IV.rep, -HC_IV.most, HC_IV.most), rep = step(iv.rep), base = (job.uw | 0) - (iv.uw | 0); if (rep === (iv.rep | 0)) return false;
+  job.uw = clamp(base + step(iv.uw), 0, Math.max(base, clubUwMost(clubYour(job), job.chain.length)));
+  hcIvSet(job, { ...iv, rep, uw:job.uw - base });
+  return true;
+}
+/* All an answer does at once. */
+function hcIvDo(hc, fx, who, two) {
+  if (fx.mood || fx.crowd) hcIvSet(hc, { ...hc.iv, ...(fx.mood ? { mood:fx.mood } : null), ...(fx.crowd ? { crowd:1 } : null) });
+  if (fx.rep) hcIvRep(hc, fx.rep);
+  for (const [m, n] of [[who, fx.feel], [two, fx.feel2]]) if (m && n) { if (hcIsClub(hc)) clubAskTold(hc, m, n); else m.form += hcIvAfter(hc, m, n); }
+  if (fx.owe && who) { const A = clubAskPage(hc), was = clubAskOwes(hc, who.id); A.owe = [...(A.owe || []).filter(x => x.id !== who.id), { id:who.id, by:clubAhead(hc).round, n:was ? was.n : 1 }]; }
+}
+/* As chips, the good first: [up, down or plain, the words]. */
+const HC_IV_CHIPS = { well:K_('{0} Takes It Well'), up:K_('{0} Happier'), happy:K_('{0} Happy'), down:K_('{0} Less Happy'), low:K_('{0} Unhappy'), still:K_('{0} Still Unhappy'), out:K_('{0} Wants Out'),
+  in:K_('{0} in Form'), mends:K_('{0} Recovers Form'), slips:K_('{0} Loses Form'), off:K_('{0} Off Form') };   // the dilemmas' own words (cqFeel, cqForm: src/ui-club-ask.js), the player always named
+function hcIvFeelChip(hc, m, n) {
+  const club = hcIsClub(hc), d = hcIvAfter(hc, m, n), was = club ? m.md | 0 : m.form | 0, C = HC_IV_CHIPS, say = k => [k === 'well' ? 'plain' : n > 0 ? 'up' : 'down', T_(C[k], hcName(m))];
+  if (!d && (n >= 0 || !club)) return say('well');
+  if (!club) return say(d > 0 ? (was + d > 0 ? 'in' : 'mends') : was + d < 0 ? 'off' : 'slips');
+  const step = v => clubMoodStep(Math.max(v, clubMoodFloor(hc))), a = step(was), b = step(was + d);
+  return say(n > 0 ? (b === 'happy' && a !== b ? 'happy' : 'up') : b === 'out' ? 'out' : b !== 'low' ? 'down' : a === 'low' ? 'still' : 'low');
+}
+function hcIvChips(hc, o, who, two) {
+  const fx = hcIvFx(hc, o, who), W = fx.win || {}, M = fx.miss || {}, R = HC_IV, rep = (hc.iv || {}).rep | 0, then = clamp(rep + R.rep*(fx.rep | 0), -R.most, R.most), out = [];
+  if (fx.mood) out.push(fx.mood > 0 ? ['up', T_('Morale Up')] : ['down', T_('Morale Down')]);
+  if (fx.rep) out.push(then === rep ? ['plain', fx.full ? T_('Ground Full: Reputation Holds') : T_('Reputation Holds')] : fx.rep < 0 ? ['down', T_('Reputation Down')] : ['up', fx.full ? T_('Ground Full: Reputation Up') : T_('Reputation Up')]);
+  if (fx.crowd) out.push(['up', T_('Bigger Home Crowd')]);
+  if (who && fx.feel != null) out.push(hcIvFeelChip(hc, who, fx.feel));
+  if (two && fx.feel2 != null) out.push(hcIvFeelChip(hc, two, fx.feel2));
+  if (fx.owe) out.push(['down', T_('Must Start Next Game')]);
+  if (W.mood) out.push(['up', T_('Win Next: Morale Up')]);
+  if (W.rep) out.push(then < R.most ? ['up', T_('Win Next: Reputation Up')] : ['plain', T_('Win Next: Reputation Holds')]);
+  if (M.mood) out.push(['down', T_('No Win Next: Morale Down')]);
+  if (M.rep) out.push(then > -R.most ? ['down', T_('No Win Next: Reputation Down')] : ['plain', T_('No Win Next: Reputation Holds')]);
+  if (M.feel) out.push(['down', T_('No Win Next: {0} Off Form', hcName(who))]);
+  const at = c => ['up', 'plain', 'down'].indexOf(c[0]); return out.sort((a, b) => at(a) - at(b));
+}
+
+/* ---------- asked, and answered ---------- */
+/* The interview waiting on the last result, or null: { id, out, face, who, note, q, opts:[{ say, chips:[[up|down|plain, text], ...] }, x3] }. Words in the game's language, not
+   escaped. Drawn the first time it is looked at, and kept in the save from then on. */
+function hcIvNow(hc = hcJob()) {
+  if (!hcIvOn(hc) || !hcLast || (hcLast.kind === 'club') !== hcIsClub(hc) || hcLast.talk || hcLast.left || hcIvLeft(hc) < 1) return null;
+  if (!(hc.iv && hc.iv.now)) {
+    if (!hcIvOf || hcIvOf.card !== hcLast || hcLast.said || hc.totals.tests < hcIvDue(hc) || !hcOpen(hc)) return null;
+    const q = hcIvChoose(hc); if (!q) return null;
+    hcIvPut(hc, q);
+  }
+  const { d, face, who, two, say } = hcIvUp(hc), O = HC_IV_OUTS[d.out];
+  return { id:d.id, out:d.out, face, who:T_(d.nat && O.nat ? O.nat : O.who), note:T_(HC_IV_NOTES[face]), q:say(d.q[hc.iv.log[hc.iv.log.length - 1][1]]), opts:d.opts.map(o => ({ say:say(o.say), chips:hcIvChips(hc, o, who, two) })) };
+}
+/* The one being asked: its card, its face, its players, and its words with their names in. */
+function hcIvUp(hc) {
+  const q = hc.iv.now, d = hcIvAskOf(q.id), who = hcMan(hc, q.who), two = hcMan(hc, q.two);
+  return { d, who, two, face:HC_IV.faces[d.out][hc.iv.log[hc.iv.log.length - 1][2]], say:text => T_(text, hcName(who), d.two ? hcName(two) : d.num && who ? who[d.num] : '') };
+}
+/* The question off its card, answered or passed. */
+function hcIvDone(hc) { hcIvSet(hc, { ...hc.iv, now:null }); if (hc.leftCard && hc.leftCard.full) delete hc.leftCard; }
+/* An answer given: what it did, done and saved. { over, head, line, chips } or null. */
+function hcIvPick(i) {
+  const hc = hcJob(), v = hcIvNow(hc), { d, who, two, say } = v ? hcIvUp(hc) : {}, o = d && Number.isInteger(i) ? d.opts[i] : null; if (!o) return null;
+  const fx = hcIvFx(hc, o, who);
+  hcIvDone(hc); hcIvDo(hc, fx, who, two);
+  if (fx.win || fx.miss || fx.owe) hcIvSet(hc, { ...hc.iv, bet:{ id:d.id, o:d.opts.indexOf(o), ...(who ? { who:who.id, s:hcName(who) } : null) } });
+  save();
+  return { over:T_(HC_IV_OUTS[d.out].over), head:say(o.head), line:say(o.line), chips:v.opts[i].chips };
+}
+/* No Comment. */
+function hcIvPass() { const hc = hcJob(); if (!hcIvNow(hc)) return false; hcIvDone(hc); save(); return true; }
+/* For the tools: this question on the last result, whatever is due; with none named, the job's first. About somebody who played, where nobody fits it. */
+function hcIvAsk(id) {
+  const hc = hcJob(), club = hcIsClub(hc), d = HC_IV_ASKS.find(x => !x.nat === club && (id == null || x.id === id)); if (!hcIvOn(hc) || !hcLast || (hcLast.kind === 'club') !== club || !d || hcIvLeft(hc) < 1) return false;
+  delete hcLast.talk; delete hcLast.left;
+  const F = hcIvFacts(hc), [a, b] = d.who ? [].concat(d.who(F) || []) : [], any = F.on.filter(m => m !== a); hcIvPut(hc, { d, who:d.who ? a || any.shift() || hc.pool[0] : null, two:d.two ? b || any.pop() || hc.pool[1] : null });
+  return true;
+}
+
+/* ---------- what comes of it ---------- */
+/* Into the mood a side kicks off with (hcMoodNow, src/coach.js), a club's and a nation's. */
+const hcIvMood = hc => CLUBQ.mood*((hc && hc.iv && hc.iv.mood) | 0);
+/* The next home crowd's part from it (clubIdeaCrowd, src/club-events.js), and that game booked: used, whoever played it. */
+const hcIvCrowd = job => (job.iv && job.iv.crowd && clubMoneyBand(job) === 'full' ? HC_IV.crowd : 1);
+function hcIvCrowdGame(job) { const by = hcIvCrowd(job); if (job.iv && job.iv.crowd) hcIvSet(job, { ...job.iv, crowd:0 }); return by; }
+const HC_IV_BACK = {
+  won:{ mood:K_('You won: Morale Up.'), rep:K_('You won: Reputation Up.'), hold:K_('You won: Reputation Holds.'), none:K_('You won. Well said.') },
+  lost:{ mood:K_('You lost: Morale Down.'), rep:K_('You lost: Reputation Down.'), hold:K_('You lost: Reputation Holds.'), feel:K_('You lost: {0} Off Form.') },
+  drew:{ mood:K_('You drew: Morale Down.'), rep:K_('You drew: Reputation Down.'), hold:K_('You drew: Reputation Holds.'), feel:K_('You drew: {0} Off Form.') },
+  kept:K_('You promised {0} a start, and kept it.'), broke:K_('You promised {0} a start. It never came.'),
+};
+/* A game of the job's in the book (hcRecord), whoever played it and however: the morale it was for is used, a question nobody answered goes, and what you said comes back.
+   xi: who started, by id; broke: the promises broken in it (clubAskGame). For its card, { good, text, line } (line: the same with no language in it, for a card kept), or null. */
+function hcIvGame(hc, res, xi, broke) {
+  if (!hc.iv) return null;
+  hcIvSet(hc, { ...hc.iv, now:null, mood:0 });
+  const B = (hc.iv || {}).bet, o = B && hcIvAskOf(B.id).opts[B.o]; if (!o || !hcIvOn(hc)) return null;
+  const said = (good, line) => ({ good, text:pressSay(line), line }), who = B.who == null ? null : hcMan(hc, B.who), L = HC_IV_BACK, tell = t => (B.s ? pressLine(t, B.s) : pressLine(t));
+  if (o.fx.owe && clubAskOwes(hc, B.who)) return null;   // not due yet, or put off by a knock
+  hcIvSet(hc, { ...hc.iv, bet:null });
+  if (o.fx.owe) return xi.includes(B.who) ? said(true, tell(L.kept)) : broke.includes(B.who) ? said(false, tell(L.broke)) : null;   // neither: gone from the club, or hurt with no game left to do it in
+  const fx = (res > 0 ? o.fx.win : o.fx.miss) || {}, held = fx.rep ? !hcIvRep(hc, fx.rep) : false;
+  if (fx.mood) hcIvSet(hc, { ...hc.iv, mood:fx.mood });
+  if (fx.feel && who) who.form = -1;
+  return said(res > 0, pressAnd(tell(o.back), tell(L[res > 0 ? 'won' : res < 0 ? 'lost' : 'drew'][held ? 'hold' : fx.rep ? 'rep' : fx.mood ? 'mood' : fx.feel ? 'feel' : 'none'])));
+}
+/* Union Watch as the seasons alone have made it: what interviews put in the bar taken out, and how much it was. */
+function hcIvUwOut(job) { const uw = (job.iv && job.iv.uw) | 0; if (uw) { job.uw = (job.uw | 0) - uw; hcIvSet(job, { ...job.iv, uw:0 }); } return uw; }
+/* The season over (clubAdvance), or a nation's year (hcYearEnd): nothing said is carried into the next, and half of what it did for the club's name is left. uw: what
+   hcIvUwOut took out before the season's points went in; half goes back, but the bar is full or not by the seasons alone. */
+function hcIvOver(hc, uw = 0) {
+  if (hc.iv) hcIvSet(hc, { ...hc.iv, now:null, bet:null, mood:0, crowd:0, rep:Math.trunc((hc.iv.rep | 0)/2) });
+  const half = Math.trunc(uw/2), base = hc.uw | 0; if (!half || base >= CLUB_UW.max) return;
+  hc.uw = clamp(base + half, 0, Math.max(base, clubUwMost(clubYour(hc), hc.chain.length))); hcIvSet(hc, { ...hc.iv, uw:hc.uw - base });
+}
+/* The save's, put right: anything broken is dropped, so at worst the next interview comes a little sooner or an answer is forgotten. c: the job as saved. */
+function hcIvClean(hc, c) {
+  const v = c && c.iv, club = hcIsClub(hc), int = hcIntOf, obj = x => (x && typeof x === 'object' && !Array.isArray(x) ? x : null); if (!obj(v)) return;
+  const ask = id => { const d = typeof id === 'string' ? hcIvAskOf(id) : null; return d && !d.nat === club ? d : null; }, man = id => (Number.isInteger(id) && hcMan(hc, id) ? id : null), sign = x => (x === 1 || x === -1 ? x : 0), t = hc.totals.tests, log = [], out = { n:int(v.n, 1, 1e6), log };
+  for (const x of Array.isArray(v.log) ? v.log.slice(-HC_IV_ASKS.length) : []) { const d = Array.isArray(x) && x.length === 4 ? ask(x[0]) : null; if (d && !log.some(q => q[0] === d.id) && int(x[1], 0, d.q.length - 1) != null && int(x[2], 0, 1) != null && int(x[3], 1, hc.year) != null) log.push(x.slice()); }
+  const due = int(v.due, 1, 1e7); if (due) out.due = Math.min(due, t + Math.max(...HC_IV.gap));
+  const q = obj(v.now), d = q && ask(q.id); if (d && log.length && log[log.length - 1][0] === d.id && (!d.who || man(q.who)) && (!d.two || man(q.two))) out.now = { id:d.id, ...(d.who ? { who:q.who } : null), ...(d.two ? { two:q.two } : null) };
+  const b = obj(v.bet), B = b && ask(b.id), o = B && [0, 1, 2].includes(b.o) ? B.opts[b.o] : null, s = b ? nameText(b.s, SQUAD_SURNAME) : ''; if (o && (o.fx.win || o.fx.miss || o.fx.owe) && (!B.who || (s && int(b.who, 1, 1e6)))) out.bet = { id:B.id, o:b.o, ...(B.who ? { who:b.who, s } : null) };
+  out.mood = sign(v.mood);
+  if (club) {
+    if (v.crowd === 1 && hc.stage === 'tests') out.crowd = 1;
+    out.rep = int(v.rep, -HC_IV.most, HC_IV.most); const uw = int(v.uw, -HC_IV.most, HC_IV.most); if (uw && int((hc.uw | 0) - uw, 0, CLUB_UW.max) != null) out.uw = uw;
+  }
+  hcIvSet(hc, out);
+}
+/* A question with no card beside it to ask it on: dropped (cleanCoach, cleanClub, once the card has been read). */
+const hcIvHold = hc => { if (hc.iv && hc.iv.now && !(hc.leftCard && hc.leftCard.full)) hcIvSet(hc, { ...hc.iv, now:null }); };
 /* =========================================================
    Head Coach v2 Stage 5: Watch (the owner's decisions of 21 Dec 2026; docs/head-coach/Club mode plan.md, "PR 3: Stage 5, Watch", and
    Head Coach v2 design.md, 1.3). The rules here, the screen in src/ui-coach-watch.js; nothing here draws a random number except the match
@@ -27335,7 +27855,9 @@ function clubHistOld(job, H) {
      A real talent (clubTalents, as the academy's players come): from the scout's level and the training centre's, each its own chance (CLUBW.gem.odds), so up to two
      a summer; CLUBW.gem.up skill points a skill better than the academy's usual, with CLUBW.gem.pot more potential, so always three stars.
    - Reputation (clubRep; the owner, 24 Dec 2026: "Better facilities add to the team reputation and make signings easier"): 1 to 5, from every step you
-     have built and the leagues won at this club. Players ask less, to sign, to renew and for a new deal (CLUBW.ask, clubAsked), those from the division above
+     have built and the leagues won at this club, and a little from what you say in interviews (the owner, 26 Dec 2026; hcIvRep, src/coach-interview.js: at most
+     a quarter of a level either way, only after a game, and halved as the season ends, so a window's lists stay as they opened). Players ask less, to sign, to
+     renew and for a new deal (CLUBW.ask, clubAsked), those from the division above
      want less of the extra to drop a level, but always a quarter more than their wage (CLUBW.drop), and the best free agents are better (CLUBW.free). As
      the window opened: what is built after it counts from the next, so the lists and prices never move under you. Fees and what you sell for are
      untouched, as they go by quality alone: no buying cheap to sell dear.
@@ -27426,7 +27948,7 @@ function clubScoutYear(job) { const [n, ...at] = job.scn || [0]; return !clubBoo
 function clubRep(job, now = false) {
   if (!clubBooks(job) || !job.ground) return 1;
   const g = job.ground, late = !now && job.works && job.works.season === job.year ? job.works.built.length : 0, steps = Math.max(0, g.cap - g.had) + g.pitch + g.train + g.med - 3 - late;
-  const won = (job.trophies || []).filter(t => t.kind === 'league' && t.year >= (job.from || 1)).length, R = CLUBW.rep, pts = R.base + R.step*steps + R.won*Math.min(R.most, won);
+  const won = (job.trophies || []).filter(t => t.kind === 'league' && t.year >= (job.from || 1)).length, R = CLUBW.rep, pts = R.base + R.step*steps + R.won*Math.min(R.most, won) + ((job.iv && job.iv.rep) | 0);   // iv: what you have said after matches (hcIvRep, src/coach-interview.js)
   return R.at.filter(p => pts >= p).length;
 }
 /* Is a player of yours known for certain: his stars are his potential's, no guess (hkPotOf, src/ui-coach.js). */
@@ -27892,8 +28414,8 @@ function clubAskLater(job, id, who) {
   A.had = [...had, key]; A.wait = [...(A.wait || []), { id, who }].slice(-CLUBQ.more);
 }
 /* A game recorded (hcRecord, after clubMoodGame): the promises it keeps or breaks, and the armband. xi: the ids by shirt; c the captain's; out: who went
-   to Wants Out in it. The news it makes: [line, player]. */
-function clubAskGame(job, f, xi, c, out = []) {
+   to Wants Out in it. The news it makes: [line, player]. broke: those whose promise was broken in it are added, by id (hcIvGame, src/coach-interview.js). */
+function clubAskGame(job, f, xi, c, out = [], broke = []) {
   const news = [], A = job.ask && job.ask.y === job.year ? job.ask : null, next = clubAskAhead(job, f.round + 1);
   if (A && A.wait) { A.wait = A.wait.filter(w => !(w.id === 'broken' && xi.includes(w.who))); if (!A.wait.length) delete A.wait; }   // started since: put right, so never asked about
   if (!clubMoodOn(job)) {                              // Kids switched on for a while: a start there keeps a promise, and one due there waits for the next game
@@ -27906,6 +28428,7 @@ function clubAskGame(job, f, xi, c, out = []) {
       if (f.round < o.by) return true;
       if ((m.knock || !(job.squad || []).includes(m.id)) && next.length) { o.by = next[0]; return true; }   // could not play: the next one
       if (m.knock || !(job.squad || []).includes(m.id)) return false;
+      broke.push(m.id);
       const low = clubMoodLow(job, m), v = m.md | 0; clubAskTold(job, m, o.n > 1 ? -3 : -2);
       if (o.n < 2) clubMoodSet(m, Math.max(m.md | 0, Math.min(v, CLUBF.out + 1)), m.lo | 0);   // the first one broken is the warning
       if (!low || o.n > 1) news.push([clubMoodOut(job, m) ? CLUB_NEWS.out : CLUB_NEWS.owed, m]);
@@ -28007,14 +28530,14 @@ function clubIdeaPick(id) {                            // the one picked again d
   if (clubIdeaOn(job) === id) delete job.idea; else job.idea = { r:clubHomesPlayed(job), id };
   save(); return true;
 }
-/* The next home crowd's part from the idea picked, for the screens (clubTickets, src/club-works.js). */
-const clubIdeaCrowd = job => (CLUBE.ideas[clubIdeaOn(job)] || {}).crowd || 1;
+/* The next home crowd's part from the idea picked, for the screens (clubTickets, src/club-works.js), and from what was said in an interview (hcIvCrowd, src/coach-interview.js). */
+const clubIdeaCrowd = job => ((CLUBE.ideas[clubIdeaOn(job)] || {}).crowd || 1)*hcIvCrowd(job);
 /* A home game booked (clubMoneyGame, before its tickets): the crowd's part, its money, and its rest begun. */
 function clubIdeaGame(job) {
-  const id = clubIdeaOn(job); if (!id) { delete job.idea; return 1; }   // picked, then Kids or Minis switched on: gone with its game
+  const said = hcIvCrowdGame(job), id = clubIdeaOn(job); if (!id) { delete job.idea; return said; }   // picked, then Kids or Minis switched on: gone with its game
   const x = CLUBE.ideas[id]; job.ideas = { ...job.ideas, [id]:clubHomesPlayed(job) }; delete job.idea;
   if (x.gain > 0) clubBook(job, 'events', clubEventMoney(job, x.gain)); else clubBook(job, 'extras', -clubEventMoney(job, x.gain));
-  return x.crowd || 1;
+  return (x.crowd || 1)*said;
 }
 /* What the idea does to the squad's mood, for the next game if it is that home game (hcMoodNow, src/coach.js). */
 function clubIdeaMood(job) { const id = clubIdeaOn(job), x = id && CLUBE.ideas[id], f = x && x.mood ? clubAhead(job) : null; return f && f.home === 0 ? CLUBQ.mood*x.mood : 0; }
@@ -28593,7 +29116,7 @@ function clubAdvance() {
   if (out.met && !out.red) b.strikes = Math.max(0, (b.strikes | 0) - 1);   // both targets met
   if (out.strike && out.verdict !== 'own') { b.strikes = out.verdict === 'sack' ? 0 : Math.min(9, (b.strikes | 0) + 1); b.since = job.year; }
   if (out.champion) { job.trophies = [...job.trophies, { kind:'league', year:job.year, name:String(clubDiv(out.k).name).slice(0, 24).trim() }].slice(-CLUBJ.trophies); hcLocker('champ'); }
-  const was = job.id;
+  const was = job.id, press = hcIvUwOut(job);          // Union Watch goes by the seasons: what interviews put in the bar is out of it first (src/coach-interview.js)
   if (typeof clubUwOn === 'function') clubUwOn(job, out);   // Union Watch (src/club-call.js)
   if (out.verdict !== 'sack') clubHistSeason(job, out);   // the finish and the season-end paper (src/club-history.js)
   clubMoneyClose(job, out);                            // the prize money in, the season's ledger kept as last season's (src/club-money.js)
@@ -28602,9 +29125,9 @@ function clubAdvance() {
   clubMidShut(job);                                    // the halfway window's signings and sales on the other clubs' strength, whoever coaches there next
   if (out.verdict === 'sack') {
     job.jobs = [...(job.jobs || []), { id:was, name:clubTeam(job, was).name, from:job.from || 1, to:out.year, why:'sack' }].slice(-CLUBJ.jobs);
-    job.offers = clubSackOffers(job); job.stage = 'sacked'; job.report = { year:out.year, retired:[], academy:[] }; clubWorksOver(job); clubEventsOver(job);
+    job.offers = clubSackOffers(job); job.stage = 'sacked'; job.report = { year:out.year, retired:[], academy:[] }; clubWorksOver(job); clubEventsOver(job); hcIvNew(job);
   } else {                                             // the players' year, then the contracts that have run out, the assistant's choices ready
-    clubYearEnd(job); clubWorksEnd(job); clubEventsOver(job); clubHistPaper(job); clubContractsOpen(job);
+    clubYearEnd(job); clubWorksEnd(job); clubEventsOver(job); clubHistPaper(job); hcIvOver(job, press); clubContractsOpen(job);
     if (typeof clubCallCheck === 'function') clubCallCheck(job, out);   // the Call, at 100 (src/club-call.js)
   }
   hcLast = null;
@@ -28766,8 +29289,8 @@ function* clubSkipRun(to, stops) {
   // stopped the season after next from starting)
   let free = job.stage === 'close' || job.stage === 'done';
   let steps = 0, seasons = 0, mine = { w:0, d:0, l:0 }, natMine = 0;   // natMine: the nation's Tests played in its window under way
-  let on1 = true;                                        // asked to go on
-  const show = function* (c) { hcHush = false; hcClubMode = was; on1 = (yield c) !== false; hcHush = true; hcClubMode = true; };   // the game's own state back while the result is looked at
+  let on1 = true, back = null;                           // asked to go on; what you told the press, come back with a game of it (src/coach-interview.js)
+  const show = function* (c) { if (c.said) back = c.said; hcHush = false; hcClubMode = was; on1 = (yield c) !== false; hcHush = true; hcClubMode = true; };   // the game's own state back while the result is looked at
   hcHush = true;
   const count = c => { const res = c.res > 0 ? 'w' : c.res < 0 ? 'l' : 'd'; out.tests++; out[res]++; mine[res]++; };
   const week = function* () { for (let c; on1 && (c = clubWeekSweep(1)[0]);) { count(c); job.sheet = null; delete job.away; yield* show(c); } };   // both jobs: a Test week's club game plays itself, and Pick For Me's from here on
@@ -28869,6 +29392,7 @@ function* clubSkipRun(to, stops) {
     if (b && hcOverall(m) > b.ovr) out.risers.push({ s:hcName(m), pos:m.pos, from:b.ovr, to:hcOverall(m) });
   }
   out.risers.sort((a, b) => (b.to - b.from) - (a.to - a.from) || b.to - a.to).splice(3);
+  if (back && to === 'game') out.stops.push({ id:'said', line:back.line });   // Next Game's result has no card but this summary: said with why it stopped
   out.at = { year:job.year, stage:job.stage };
   out.ms = Math.round(((typeof performance !== 'undefined' ? performance.now() : Date.now()) - t0)*10)/10;
   hcLast = null;
@@ -28951,8 +29475,10 @@ function cleanClub(c) {
       job.report = { year:Math.max(1, job.year - 1), retired:[], academy:[] };
     }
     clubUwClean(job);                                  // Union Watch and the Call by the rule as it is now (src/club-call.js)
+    hcIvClean(job, c);                                 // the interviews (26 Dec 2026, src/coach-interview.js), before anything reads the club's reputation; a save from before them has none
     clubMarketClean(job, c); clubMidOpen(job);         // what the transfer window has seen done (Club 5; none in a save before it)
     const L = stage === 'tests' || stage === 'done' ? hcLeftClean(c.leftCard, job) : null; if (L) job.leftCard = L;   // a game finished without you, its card not seen yet (src/coach.js)
+    hcIvHold(job);
     return job;
   } catch (e) { return null; }
 }
@@ -28962,7 +29488,8 @@ function cleanClub(c) {
 
    - Union Watch (club.uw, 0 to 100): at each season's end (clubAdvance) promotion +40, the league title +20, the board's target met +10,
      beaten by 3 places or more +10 more, relegation -30, the sack back to 0 (CLUB_UW; a county cup's +10 waits for the cup). Kept in the
-     save; shown as a bar under the club's card, and on the club's own page with its rule.
+     save; shown as a bar under the club's card, and on the club's own page with its rule. An interview moves the bar a little (hcIvRep,
+     src/coach-interview.js), never past what the league holds; the seasons' own points, and with them the Call, are worked out without it.
    - The Call (club.offered): at a close season once the bar is at 100, never before the end of season 2, and never while you already
      coach a nation. Take Both Jobs starts the national job exactly as Coach a Nation does (hcNew), from the next Championship, marked
      via 'club' with the club season its year 1 falls in (base); your union's own side in the club's category, or, for a union with none,
@@ -29093,7 +29620,7 @@ function clubWeekSweep(most = CLUB_CALL.tests) {
     for (let g = 0; g < most && clubWeekAuto(job); g++) { clubAskSeat(job); const c = hcSim('instant', job); if (!c) break; cards.push(c); }
   } finally { clubAutoOn = false; hcHush = hush; hcLast = keep; }
   if (cards.length) {
-    if (keep && keep.kind !== 'club') { const c = cards[cards.length - 1]; keep.week = clubWeekLine(c); keep.weekOf = { opp:c.sides[1].id, home:!!c.home, us:c.us, them:c.them }; }   // weekOf: the same with no words in it, for a card kept until it is seen (hcLeftKeep)
+    if (keep && keep.kind !== 'club') { const c = cards[cards.length - 1]; keep.week = clubWeekLine(c); keep.weekOf = { opp:c.sides[1].id, home:!!c.home, us:c.us, them:c.them }; const back = cards.find(x => x.said); if (back && !keep.said) keep.said = back.said; }   // weekOf: the same with no words in it, for a card kept until it is seen (hcLeftKeep); said: what you told the press about the club, come back with its game, which has no card of its own
     if (!hush) save();
   }
   return cards;
@@ -29160,7 +29687,7 @@ function clubCallTake(nat) {
 function clubCallNotYet() {                            // Not Yet: the bar back to 60, the Call again at 100
   const job = clubJob;
   if (practice || !job || !job.offered) return false;
-  job.offered = false; job.uw = CLUB_UW.back;
+  hcIvUwOut(job); job.offered = false; job.uw = CLUB_UW.back;
   save();
   return true;
 }
@@ -29190,7 +29717,7 @@ function clubJobsFix(lost = false) {
   const base = (over && hc.stage === 'close' ? job.year - 1 : job.year) - hc.year + 1;
   if (base >= 1) hc.base = base; else clubUnlinkNation();
 }
-function clubNationGone() { if (clubJob) { clubJob.uw = 0; clubJob.offered = false; } }
+function clubNationGone() { if (clubJob) { hcIvUwOut(clubJob); clubJob.uw = 0; clubJob.offered = false; } }
 /* =========================================================
    Star traits: a few men with something special, as FIFA's players have traits.
 
@@ -40055,7 +40582,7 @@ function navLayer() {                                      // the top layer: the
 }
 function navCands(layer) {
   const out = [];
-  for (const el of layer.querySelectorAll('.btn, .team, .seg button, .sw, .ck-tile, .step, summary, .app-action, .fl-r, .my-box[role="button"], .hq-row, .hq-tick, .hz-pl, .hz-lead, .hz-who, .hr-player, .hy-player, .wk-price, .cb-tile, .hw-range, .tc-set button, [data-scroll], .pad-field')) {   // [data-scroll]: a list that scrolls in its own box (club mode's table and its page's lists), so a controller can land on it and scroll it; .pad-field: a name field (Create Team's, Create Your Own Club's), which A opens for typing   // Head Coach's men (src/ui-coach.js): Squad Day's rows and tick boxes, the match-day sheet's players, leaders and the tray's two names, the player of the match and the close season's names, so a man's sheet opens with a controller too; .fl-r: the team screen's Filter's rows; the home's My Team box, one button (src/ui-menus.js); .ck-tile: Your Look's portraits, locks and faces (src/ui-career.js)
+  for (const el of layer.querySelectorAll('.btn, .team, .seg button, .sw, .ck-tile, .step, summary, .app-action, .fl-r, .my-box[role="button"], .hq-row, .hq-tick, .hz-pl, .hz-lead, .hz-who, .hr-player, .hy-player, .wk-price, .cb-tile, .lg-rung, .hw-range, .tc-set button, [data-scroll], .pad-field')) {   // [data-scroll]: a list that scrolls in its own box (club mode's table and its page's lists), so a controller can land on it and scroll it; .pad-field: a name field (Create Team's, Create Your Own Club's), which A opens for typing   // Head Coach's men (src/ui-coach.js): Squad Day's rows and tick boxes, the match-day sheet's players, leaders and the tray's two names, the player of the match and the close season's names, so a man's sheet opens with a controller too; .fl-r: the team screen's Filter's rows; the home's My Team box, one button (src/ui-menus.js); .ck-tile: Your Look's portraits, locks and faces (src/ui-career.js)
     if (el.disabled || el.hidden || el.getAttribute('aria-disabled') === 'true' || (el.closest && el.closest('[hidden], [inert]'))) continue;
     const r = el.getBoundingClientRect(); if (!r.width || !r.height) continue;
     if (el !== focusEl && el.hasAttribute && el.hasAttribute('data-scroll') && !navScrolls(el) && r.top >= 0 && r.bottom <= (typeof innerHeight === "number" ? innerHeight : Infinity)) continue;   // a short list all in view: nothing to scroll or bring into view, so never a stop, but where the ring is already: brought into view by it, the list was dropped and Down went back to the top (26 Dec 2026)
@@ -40178,11 +40705,6 @@ function navMove(seat, dx, dy) {                           // the nearest candid
     if (next) { const to = next.find(b => cams.includes(b) && b.getAttribute('aria-pressed') === 'true') || next[0]; setFocus(to); return to; }
     if (at >= 0) return focusEl;
   }
-  if (layer.id === 'm-break' && dy && halfSheetOpen()) {
-    const to = dy > 0 && focusEl.id === 'br-back' ? $('br-q0') :
-      dy < 0 && focusEl.id === 'br-q0' ? $('br-back') : null;
-    if (to && cands.includes(to)) { setFocus(to); return to; }
-  }
   if (layer.id === 'm-break' && dy) {
     const to = dy < 0 && focusEl.id === 'br-go' ? $('br-replay') :
       dy > 0 && (focusEl.id === 'br-replay' || focusEl.id?.startsWith('br-reel-')) ? $('br-go') : null;
@@ -40196,6 +40718,7 @@ function navMove(seat, dx, dy) {                           // the nearest candid
   if (layer.id === 's-coach-squad' && typeof hqNav === 'function') { const to = hqNav(focusEl, dx, dy, cands); if (to) { setFocus(to); return to; } }   // the squad's panel (src/ui-squad.js)
   if (layer.id === 's-club-works' && typeof wkNav === 'function') { const to = wkNav(focusEl, dx, dy, cands); if (to) { setFocus(to); return to; } }   // staff and the ground, the same way (src/ui-club-works.js)
   if ((layer.id === 's-club' || layer.id === 's-coach-close') && typeof clubDeskNav === 'function') { const to = clubDeskNav(focusEl, dx, dy, cands); if (to) { setFocus(to); return to; } }   // the club's tiles (src/ui-club.js)
+  if (layer.id === 's-club-leagues' && typeof lgNav === 'function') { const to = lgNav(focusEl, dx, dy, cands); if (to) { setFocus(to); return to; } }   // Leagues: the ladder, and the table across from it (src/ui-club-leagues.js)
   if (layer.id === 's-club-sponsors' && typeof spNav === 'function') { const to = spNav(focusEl, dx, dy, cands); if (to) { setFocus(to); return to; } }   // the sponsors, the same way (src/ui-club-sponsors.js)
   if (layer.id === 's-club-deals' && typeof cdNav === 'function') { const to = cdNav(focusEl, dx, dy, cands); if (to) { setFocus(to); return to; } }   // contracts, the same way (src/ui-club-deals.js)
   if (layer.id === 's-club-market' && typeof mkNav === 'function') { const to = mkNav(focusEl, dx, dy, cands); if (to) { setFocus(to); return to; } }   // the transfer market: a row across to Sign, and back (src/ui-club-market.js)
@@ -40204,6 +40727,7 @@ function navMove(seat, dx, dy) {                           // the nearest candid
   let best = layer.id === 's-setup' || layer.id === 's-profile' ? profileNav(cands, focusEl, dx, dy) : navNearest(skip ? cands.filter(el => !skip(el)) : cands, focusEl, dx, dy);   // the profile's screens: the nearest that way, or anywhere on that side (src/profile.js)
   if (dy < 0 && !dx && layer.id === 's-coach-close' && focusEl.id === 'hy-go') best = navOver(cands, focusEl, dy) || best;   // the close season: Up from the wide Start Season is what is right over it (a club's Market and Contracts), never past it to the academy
   if (dy && !dx && layer.id === 's-hub') best = navOver(cands, focusEl, dy) || best || navPast(cands, focusEl, dy);   // a championship: from Back, in the corner, Down is Play Match under it. It was past 60 degrees, so the ring went on to Start Fresh (the review of 26 Dec 2026)
+  if (dy && !dx && layer.id === 'm-interview') best = navOver(cands, focusEl, dy) || best;   // an interview: from No Comment, in the corner, Down is the first answer under it, never the second (over 60 degrees off, on the short phones)
   if (!best && dy && !dx) best = navOver(skip ? cands.filter(el => !skip(el)) : cands, focusEl, dy);   // Up and Down never stop short of what is right there but over 60 degrees off, on any screen: the wide Play under the sheet's cards, Cancel under Make Room's last row, a Back in the corner over a wide list (26 Dec 2026)
   if (best && typeof best.closest === 'function' && best.getAttribute('role') === 'tab') {   // into a tablist from outside it (the home's bar): on its chosen tab, as Tab lands, never the nearest one
     const list = best.closest('[role="tablist"]'), sel = list && !list.contains(focusEl) && list.querySelector('[role="tab"][aria-selected="true"]');
@@ -40275,6 +40799,7 @@ function showScreen(id) {
   for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== id;
   if (typeof pickFilterShut === 'function') pickFilterShut();   // the team screen's Filter never outlives it (src/ui-menus.js)
   if (typeof hcTalkShut === 'function') hcTalkShut();       // nor a team talk what it was over (src/ui-coach-talk.js)
+  if (typeof hcIvShut === 'function') hcIvShut();           // nor an interview the result it is about (src/ui-coach-interview.js)
   setFocus(null);
   if (id === 's-teams') fitNames();
   if (id === 's-cup' && typeof cupFit === 'function') cupFit($('s-cup'));   // the cup hub's long names, once it has a size (src/ui-cups.js)
@@ -41000,52 +41525,6 @@ function halfTalk(move) {
     T_('Gold carrier · Solid line shows the run.')];
 }
 
-// Interview text is in-game dialogue. Only use facts this match recorded.
-// Never attribute a line to a named real player.
-function halfQuestions(d) {
-  const [a,b] = M.score, [u,v] = M.tries, { tk, conv } = M.stats;
-  const [h,k] = d.halfScore || [0,0], result = Math.sign(a-b), was = Math.sign(h-k);
-  const score = a+'–'+b, gap = Math.abs(h-k);
-  const opening = !d.halfScore ? T_('We finished {0}.', score) :
-    was > 0 ? T_('We were ahead by {0} at the break.', gap) : was < 0 ? T_('We were behind by {0} at the break.', gap) : T_('We were level at the break.');
-  const context = was < 0 && result > 0 ? T_('You came from behind to win {0}. What stands out?', score) :
-    was > 0 && result < 0 ? T_('From a half-time lead to a {0} defeat. Where do you start?', score) :
-    result === 0 ? T_('All square at {0}. What might have tipped it?', score) :
-    result > 0 ? T_('A {0} win. What do you take from it?', score) : T_('A {0} defeat. What will you look at first?', score);
-  const verdict = u === v ? (u===0 ? T_('Neither side scored a try.') : TN_(u, 'We both scored {0} try.', 'We both scored {0} tries.')) :
-    TN_(u, 'We scored {0} try and conceded {1}.', 'We scored {0} tries and conceded {1}.', v);
-  const answer = u === v && a !== b ? T_('The kicks made the difference.') :
-    result > 0 && u>v ? T_('That edge in tries is worth building on.') :
-    v>u ? T_('I’d start by looking at the tries we conceded.') :
-    T_('I’d look at how we finish when we get close to the line.');
-  const topics = [[T_('Result##interview topic'),context,T_('{0} {1} {2}##three sentences of one answer', opening, verdict, answer)]];
-  const m = tk.made[0], n = tk.att[0], kicks = conv.att[0], extras = conv.made[0];
-  if (n) topics.push([T_('Defence'),T_('You made {0} of {1} tackles. What will you take into training?', m, n),
-    m===n ? T_('We made every tackle we attempted. I’d keep working in pairs so there’s always cover on the inside.') :
-    T_('We missed {0}. I’d work on closing the space first so we don’t have to dive from too far out.', n-m)]);
-  else topics.push([T_('Defence'),T_('No tackle attempts were recorded for your side. What can you judge?'),
-    T_('I’d check how we covered the width of the pitch and whether anyone was left isolated.')]);
-  const chance = d.coach?.miss, pass = d.coach?.pass, pick = d.coach?.pick;
-  if (chance) topics.push([T_('The pass'),T_('At {0}, was there a pass on before contact?', chance.time),
-    T_('Yes. We had support {0} m across before the tackle. An earlier pass might have put that runner in space.', chance.width)]);
-  else if (pick) topics.push([T_('Interception'),T_('What would you change about the interception at {0}?', pick.time),
-    T_('They picked it off {0} m from the passer. I’d hold it a fraction longer and make that defender commit.', pick.distance)]);
-  else if (kicks) topics.push([T_('Kicking'),T_('You kicked {0} of {1} conversions. How much did those kicks matter?', extras, kicks),
-    !extras ? T_('We didn’t add any points from conversions. If there’s room after a break, I’d try to get nearer the posts.') :
-    extras<kicks ? T_('That gave us {0} extra points. If there’s room after a break, I’d try to get nearer the posts.', extras*2) :
-    T_('That gave us {0} extra points. We took every chance we had from the tee after a try.', extras*2)]);
-  else if (pass) topics.push([T_('Width##interview topic, using the width of the pitch'),T_('What did you see in that pass at {0}?', pass.time),
-    T_('We moved it {0} m across the pitch in one pass. I’d like us to look for that width when they bunch up.', pass.width)]);
-  else {
-    const net = Math.round(metresMade(0));
-    topics.push([T_('Carrying'),T_('How do you see the battle for ground?'),
-      net>0 ? T_('We gained {0} m with the ball. I’d look for a straight run before we move it wide.', net) :
-      net<0 ? T_('We lost {0} m with the ball. I’d look for a straight run before we move it wide.', -net) :
-      T_('We made no net ground with the ball. I’d look for a straight run before we move it wide.')]);
-  }
-  return topics;
-}
-
 function halfReview(kind) {
   const d = dayCurrent(), eligible = !!d && halfEligible();
   const on = eligible && kind === 'half' && settings.hints;
@@ -41053,13 +41532,10 @@ function halfReview(kind) {
   $('br-scorecard').hidden = false;
   $('br-sheet').hidden = true;
   $('br-pitch').innerHTML = '';
-  if (eligible) {
-    d.sheet = null;
-    if (kind === 'half') d.halfScore = M.score.slice();
-  }
+  if (eligible) d.sheet = null;
   const w = d?.coach;
-  more.hidden = !(eligible && (kind === 'full' || (on && (w?.miss || w?.pick || w?.pass || w?.carry))));
-  more.textContent = kind === 'half' ? T_('Coach’s Board') : T_('Interview##after the match');
+  more.hidden = !(on && (w?.miss || w?.pick || w?.pass || w?.carry));   // half time alone: full time's Interview went (the owner, 26 Dec 2026: "the current interview button shows Q&A but with no real point to it"). The press ask over a result in Manage now (src/ui-coach-interview.js)
+  more.textContent = T_('Coach’s Board');
   el.hidden = !on;
   $('m-break').classList.toggle('has-analysis',on);
   if (!on) { el.innerHTML = ''; return; }
@@ -41092,17 +41568,6 @@ function halfShowMove(page) {
   $('br-board-tools').hidden = !animate && page.moves.length < 2;
 }
 
-function halfAsk(page,index) {
-  page.topics.forEach(([label],i) => {
-    const q = $('br-q'+i);
-    q.textContent = label;
-    q.setAttribute('aria-pressed',String(i===index));
-    q.setAttribute('aria-label',T_('{0}. {1}##an interview topic, then its question', label, page.topics[i][1]));
-  });
-  $('br-question').textContent = page.topics[index][1];
-  $('br-reply').textContent = page.topics[index][2];
-}
-
 function halfCloseSheet() {
   if (!halfSheetOpen()) return;
   const d = dayCurrent(), { pad, scroll } = d.sheet;
@@ -41118,22 +41583,12 @@ function halfCloseSheet() {
 $('br-more').addEventListener('click', () => {
   const d = dayCurrent();
   if (!d || d.sheet || M.phase !== 'break' || $('m-break').hidden || $('br-more').hidden || dayWatching()) return;
-  const board = breakKind === 'half', w = d.coach;
-  const page = { pad:!!focusEl, scroll:$('m-break').scrollTop };
-  if (board) {
-    page.moves = [w?.miss,w?.pick,w?.pass,w?.carry].filter(Boolean);
-    if (!page.moves.length) return;
-    page.at = 0;
-    halfShowMove(page);
-  } else {
-    page.topics = halfQuestions(d);
-    halfAsk(page,0);
-  }
+  const w = d.coach, page = { pad:!!focusEl, scroll:$('m-break').scrollTop, at:0, moves:[w?.miss,w?.pick,w?.pass,w?.carry].filter(Boolean) };
+  if (!page.moves.length) return;
+  halfShowMove(page);
   d.sheet = page;
-  $('br-heading').textContent = board ? T_('Coach’s Board') : T_('Pitchside interview');
-  $('br-period').textContent = (board?T_('Half time'):T_('Full time'))+' · '+M.score[0]+'–'+M.score[1];
-  $('br-board').hidden = !board;
-  $('br-interview').hidden = board;
+  $('br-heading').textContent = T_('Coach’s Board');
+  $('br-period').textContent = T_('Half time')+' · '+M.score[0]+'–'+M.score[1];
   $('br-scorecard').hidden = true;
   $('br-sheet').hidden = false;
   $('m-break').scrollTop = 0;
@@ -41146,10 +41601,6 @@ for (const id of ['br-next','br-again']) $(id).addEventListener('click',()=>{
   if (!page?.moves) return;
   if (id === 'br-next') page.at = (page.at+1)%page.moves.length;
   halfShowMove(page);
-});
-for (const i of [0,1,2]) $('br-q'+i).addEventListener('click',()=>{
-  const page = dayCurrent()?.sheet;
-  if (page?.topics) halfAsk(page,i);
 });
 $('br-sheet').addEventListener('keydown', e=>{
   if (e.code !== 'Tab' || !halfSheetOpen()) return;
@@ -49152,7 +49603,7 @@ function careerFitEach(root) {
     const over = () => (whole ? fitOver(el) : el.scrollWidth > el.clientWidth + 0.5);
     if (lbl && over()) el.style.letterSpacing = '.04em';
     let px = parseFloat(getComputedStyle(el).fontSize) || 20;
-    const floor = lbl && el.closest && el.closest('.cr-yours') ? 11 : lbl || el.classList.contains('cr-cab') ? 10 : el.closest && el.closest('.cn-club') ? 11 : 12;   // a starting club's card: Leamingtonians at 667 wide had 2px of its card to spare
+    const floor = lbl && el.closest && el.closest('.cr-yours, .wk-rep') ? 11 : lbl || el.classList.contains('cr-cab') ? 10 : el.closest && el.closest('.cn-club') ? 11 : 12;   // a starting club's card: Leamingtonians at 667 wide had 2px of its card to spare
     while (over() && px > floor) { px -= 1; el.style.fontSize = px + 'px'; }
     if (el.classList.contains('cr-cab')) el.classList.toggle('tight', over());   // six kinds in two figures (a county cup's too) at 667x375: closer together, still one line at 10px
     if (over() && el.getAttribute('data-fit') === 'wrap') {
@@ -51731,8 +52182,9 @@ function hcAfterMatch() {
 }
 /* How a game went, in a word (r: its card, hcLast's shape): a knockout level at the end goes through or out, on tries or the toss. */
 const hcResultSay = r => (r.us > r.them ? T_('Won') : r.us < r.them ? T_('Lost') : !r.by ? T_('Drawn') : r.res > 0 ? T_('Through##qualified') : T_('Out##eliminated'));
-/* The result on the screen; after a match worth talking about, the Full-Time Talk's pop-up over it (src/ui-coach-talk.js). */
-function hcResultShow() { hkResultAt = performance.now(); renderHcResult(); careerShow('s-coach-result'); hcTalkFull(); }
+/* The result on the screen; after a match worth talking about, the Full-Time Talk's pop-up over it (src/ui-coach-talk.js), and with no talk the interview's, when one is due
+   (src/ui-coach-interview.js). */
+function hcResultShow() { hkResultAt = performance.now(); renderHcResult(); careerShow('s-coach-result'); if (!hcTalkFull()) hcIvOpen(); }
 function renderHcResult() {
   const r = hcLast, fx = r.sides ? { me:r.sides[0], opp:r.sides[1] } : hkFix || {}, won = r.us > r.them, settled = r.us === r.them && r.by;   // a knockout simmed level: through or out on tries or the toss
   $('hr-eyebrow').textContent = (r.kind === 'club' ? r.league : T_(HC_WINDOWS[r.kind] || HC_WINDOWS.champ)) + ' · ' + r.label;   // a club's: its league
@@ -51741,10 +52193,11 @@ function renderHcResult() {
   const side = (t, name) => `<span class="fx-team">${t ? jersey(t) : ''}<span data-fit="wrap">${esc(t ? sideName(t) : name)}</span></span>`;
   $('hr-score').innerHTML = `<div class="fixture hr-fix">${side(fx.me, '')}<span class="hr-sc">${r.us} – ${r.them}</span>${side(fx.opp, r.opp).replace('class="fx-team"', 'class="fx-team r"')}</div>`;
   const how = settled && hcJob() && hcJob().cup && typeof cupVerdict === 'function' ? cupVerdict(hcJob().cup, r.round).text : '';   // Through to the Semi-Finals on Tries, Out on the Toss
-  const lines = [r.pom, ...(r.news || [])].filter(Boolean).slice(0, 1 + HC_NEWS - (how ? 1 : 0) - (r.left ? 1 : 0) - (r.week ? 1 : 0)), day = r.day && hcJob() ? clubDaySay(hcJob(), r.day) : '';
+  const said = r.said ? `<p class="hr-line hr-said${r.said.good ? '' : ' bad'}"><span data-fit="wrap">${esc(r.said.text)}</span></p>` : '';   // what you told the press after an earlier game, come back with this one (src/coach-interview.js): in the place of a line of news
+  const lines = [r.pom, ...(r.news || [])].filter(Boolean).slice(0, Math.max(0, 1 + HC_NEWS - (how ? 1 : 0) - (r.left ? 1 : 0) - (r.week ? 1 : 0) - (said ? 1 : 0))), day = r.day && hcJob() ? clubDaySay(hcJob(), r.day) : '';
   $('hr-day').innerHTML = day; $('hr-day').hidden = !day;   // a club's home day, beside Won or Lost: under the news it took the place of a knock, or a line the smallest phones have not got
   const pomMan = r.pomId && hcJob() ? hcMan(hcJob(), r.pomId) : null;   // your man: his sheet opens from the line
-  $('hr-news').innerHTML = (r.left ? `<p class="hr-line hr-left">${T_('Finished without you')}</p>` : '') + (how ? `<p class="hr-line">${esc(how)}</p>` : '') + lines.map((l, i) => (i === 0 && r.pom && pomMan ? `<button class="hr-pom hr-player" data-player="${pomMan.id}">${esc(pressSay(l))}</button>` : `<p class="${i === 0 && r.pom ? 'hr-pom' : 'hr-line'}">${esc(pressSay(l))}</p>`)).join('')
+  $('hr-news').innerHTML = (r.left ? `<p class="hr-line hr-left">${T_('Finished without you')}</p>` : '') + (how ? `<p class="hr-line">${esc(how)}</p>` : '') + said + lines.map((l, i) => (i === 0 && r.pom && pomMan ? `<button class="hr-pom hr-player" data-player="${pomMan.id}">${esc(pressSay(l))}</button>` : `<p class="${i === 0 && r.pom ? 'hr-pom' : 'hr-line'}">${esc(pressSay(l))}</p>`)).join('')
     + (r.week ? `<p class="hr-line hr-week">${esc(T_('Club Game: {0}', r.week))}</p>` : '');   // both jobs: this Test week's club game, played by itself (Club 3)
   for (const b of $('hr-news').querySelectorAll ? $('hr-news').querySelectorAll('[data-player]') : []) b.addEventListener('click', e => { if (!careerTapEarly(e, hkResultAt)) hcManOpen(+b.dataset.player, { to:'result' }); });
   careerFit($('s-coach-result'));
@@ -52037,7 +52490,7 @@ $('hg-on').addEventListener('click', e => { if (careerTapEarly(e, hkSkipAt) || !
 
 /* ---------- the window's table ---------- */
 function hcTableOpen() {
-  const hc = hcJob(); if (hcIsClub(hc)) { clubTableOpen(); return; }   // a club's league (src/ui-club.js)
+  const hc = hcJob(); if (hcIsClub(hc)) { clubLeaguesOpen(); return; }   // a club's: Leagues (src/ui-club-leagues.js)
   if (!hc || (!hc.season && !hc.tests && !hc.cup)) return;
   renderHcTable(); careerShow('s-coach-table');
 }
@@ -52045,7 +52498,7 @@ function renderHcTable() {
   const hc = hcJob(), K = careerCups(), body = $('hkt-body');
   $('hkt-eyebrow').textContent = hc.tests ? sideName(hkMe(hc)) + ' · ' + T_('Year {0}', hc.year) : hcEyebrow(hc);   // the title says Summer Tests: once
   $('hkt-title').textContent = hcTableName(hc);
-  const line = hc.cup ? careerCupLine({ cup:hc.cup }) : ''; $('hkt-line').textContent = line; $('hkt-line').hidden = !line; $('hkt-line').classList.remove('keep');
+  const line = hc.cup ? careerCupLine({ cup:hc.cup }) : ''; $('hkt-line').textContent = line; $('hkt-line').hidden = !line;
   if (hc.season) {
     const c = hc.season, T = c.teams;
     body.innerHTML = `<div class="tbl"><table><thead><tr><th class="rk">#</th><th class="t">${T_('Team')}</th><th>${T_('P##played')}</th><th>${T_('W##won')}</th><th>${T_('D##drawn')}</th><th>${T_('L##lost')}</th><th>${T_('PD')}</th><th>${T_('BP')}</th><th>${T_('Pts')}</th></tr></thead><tbody>${careerTableRows({ season:c })}</tbody></table></div>
@@ -52599,6 +53052,129 @@ window.addEventListener('keydown', e => {
 if (window.addEventListener) window.addEventListener('resize', () => { if (tkUp) careerFit($('m-talk')); });
 $('m-talk').hidden = true;                             // closed until asked for (the tools' stand-in elements start open)
 DEFAULT_FOCUS['m-talk'] = () => $('tk-body').querySelector('.btn') || $('tk-side');
+/* =========================================================
+   An interview's pop-up (#m-interview; the owner, 26 Dec 2026: "every so often with questions to the media", "have an image or a few different ones for
+   media, journos, bloggers etc"), over a result with no team talk on it (hcResultShow, src/ui-coach.js). Which question and when, what an answer does and
+   every word but the frame's: src/coach-interview.js, which this asks (hcIvNow) and tells (hcIvPick, hcIvPass).
+   Two steps on one card, as a team talk has (src/ui-coach-talk.js): the question, with three answers, what each does, and No Comment; then the headline it
+   made, a line, what it did, and Continue.
+   - Layout A of the two the owner was shown, the big picture; he has seen it on the real screens and said yes (27 Dec 2026). ivInside alone draws the inside of the card,
+     with the one block at the end of styles.css.
+   - Held as the talk is: every button of a step for a moment from when it comes up (careerTapEarly). A press begun before it came up never counts either,
+     however late it is lifted: a finger already on its way to the result's Next, or a second one left on the glass. Nor does Enter pressed twice, or held.
+   - What is under it takes no press and no Tab. On the headline Escape, a controller's B and Android's Back are Continue. On the question they do nothing,
+     as on a talk: No Comment is an answer too.
+   - It comes up with the result and goes with it (showScreen, src/ui-match.js), with nothing to wait for, so it is never seen over another screen.
+   ========================================================= */
+let ivUp = null, ivAt = -Infinity, ivPic = null;       // the interview that is up: { q, step ('ask' or 'said'), said, res }; when its step came up; the photo, one picture for both steps, so it never blinks between them
+/* The interview waiting on the result just shown, put up over it. False with none, and on a match finished without you, which nobody saw. */
+function hcIvOpen() {
+  hcIvShut();
+  const r = hcLast, q = r && !r.left ? hcIvNow() : null; if (!q) return false;
+  ivUp = { q, step:'ask', said:null, res:$('hr-title').textContent + ' ' + r.us + '–' + r.them };   // Won 24–17, in the result's own word, which it covers
+  ivPhoto(q.face); ivStep('ask');
+  return true;
+}
+/* Its face. One that never comes leaves its place dark: the name on it, the question and the answers say it all. */
+function ivPhoto(face) {
+  const src = `assets/media/${face}.jpg`; if (typeof Image === 'undefined' || (ivPic && ivPic.dataset.src === src)) return;
+  const im = ivPic = new Image(); im.alt = ''; im.dataset.src = src;
+  im.addEventListener('error', () => { im.hidden = true; if (ivPic === im) ivPic = null; }, { once:true });   // asked for afresh the next time
+  im.src = src;
+}
+/* The card with a new step on it, the ring (a controller's) or the keyboard's focus on its first button. */
+function ivStep(step) {
+  const s = $('m-interview'); ivUp.step = step;
+  ivDraw(); if (s.hidden) s.hidden = false; else tapUp(s);   // a new step on a card already up is new under the finger too: the screens' one hold marks a card only as it comes up (src/career-life.js)
+  $('s-coach-result').inert = true; ivAt = performance.now();
+  ivFit(); ivSay();
+  const b = DEFAULT_FOCUS['m-interview']();
+  if (focusEl) setFocus(b); else if (lastPress === 'key' && b && b.focus) b.focus();
+}
+/* The inside of the card, both steps, and the only place it is drawn (layout A). Another layout keeps these and no more: .iv-pic, where the photo goes; data-iv, an
+   answer, with .iv-say, its words, and .cr-chips, what it does; #iv-no and #iv-go; and for its words to fit the phone (ivFit) .iv-q, the question, data-fit, words made
+   smaller to stay on their line, and .iv-fit, a box its words must stay inside. */
+function ivInside(W) {
+  const say = t => careerWbr(esc(t)), q = W.q, S = W.said;
+  const chips = c => `<span class="cr-chips">${c.map(([k, t]) => `<span class="cr-chip" style="--k:${CQ_COL[k] || CQ_COL.plain}">${say(t)}</span>`).join('')}</span>`;
+  const who = `<div class="iv-face"><span class="iv-pic"></span><p class="iv-who"><b data-fit>${say(q.who)}</b> <span>${say(q.note)}</span></p></div>`;
+  if (W.step === 'ask') return who + `<div class="iv-ask iv-fit"><p class="eyebrow" data-fit>${esc(T_('After the Match') + ' · ' + W.res)}</p><h2 class="iv-q" data-fit>${say(q.q)}</h2>
+    <div class="iv-ans iv-fit">${q.opts.map((o, i) => `<button class="btn" type="button" data-iv="${i}"><span class="iv-say">${say(o.say)}</span>${chips(o.chips)}</button>`).join('')}</div><button class="btn" id="iv-no" type="button">${T_('No Comment')}</button></div>`;
+  return who + `<div class="iv-out"><div class="iv-news iv-fit"><p class="eyebrow" data-fit>${say(S.over)}</p><h2 class="iv-head" data-fit>${say(S.head)}</h2><p>${say(S.line)}</p>${chips(S.chips)}</div><button class="btn primary" id="iv-go" type="button" data-back>${T_('Continue')}</button></div>`;
+}
+function ivDraw() {
+  const c = $('iv'), W = ivUp; c.innerHTML = ivInside(W);
+  const on = (sel, f) => { for (const b of c.querySelectorAll(sel)) b.addEventListener('click', e => { if (!ivEarly(e)) f(b); }); };
+  on('[data-iv]', b => ivPick(+b.dataset.iv)); on('#iv-no', () => { hcIvPass(); ivDone(); }); on('#iv-go', () => ivDone());
+  for (const p of c.querySelectorAll('.iv-pic')) if (ivPic) p.append(ivPic);
+}
+/* The step read out: a screen reader says what changes in a place that is already on the screen, so a frame after it comes up. */
+function ivSay() {
+  const W = ivUp, step = W.step, e = $('iv-live'); e.textContent = '';
+  requestAnimationFrame(() => { if (ivUp === W && W.step === step) e.textContent = (step === 'ask' ? [W.q.who, W.q.q] : [W.said.over, W.said.head, W.said.line, ...W.said.chips.map(c => c[1])]).join('. '); });
+}
+/* A press not meant for it: see the head of this file. The keyboard's Enter is a browser's own click (isTrusted) with no finger in it; a tool's click() is neither, and is never held. */
+function ivEarly(e) {
+  if (careerTapEarly(e, ivAt)) return true;
+  if (typeof navPressing !== 'undefined' && navPressing) return false;
+  return (careerTapN === careerClicks && careerDownAt <= ivAt) || (!!e.isTrusted && performance.now() - ivAt < CAREER_PICK_HOLD);
+}
+/* The words sized to the phone (styles.css has each step). A question a little too long for two lines goes a little smaller to be on two (--iv-two), and words too wide for their
+   line smaller to stay on it (careerFit). Where they still run to more lines than there is room for, all of them go a step smaller together (--iv-k), so that the three answers
+   stay alike, and only then is what the answers do set closer (.close, in another language: English never needs it). Last, an answer on three lines has more of its button, with
+   what it does on two lines instead (.more), if that leaves it fewer. */
+const IV_STEPS = [[1], [0.95], [0.9], [0.85], [0.9, 1], [0.85, 1], [0.8, 1], [0.75, 1], [0.7, 1], [0.65, 1]], IV_TWO = [1, 0.96, 0.92, 0.88, 0.85, 0.81, 0.77, 1];   // IV_TWO: the last, back as it was
+function ivFit() {
+  const c = $('iv'), all = sel => [...c.querySelectorAll(sel)], boxes = all('.iv-fit'), says = all('.iv-say'), qs = all('.iv-q');
+  const wide = e => e.scrollWidth > e.clientWidth + 1, over = () => says.some(wide) || boxes.some(b => wide(b) || b.scrollHeight > b.clientHeight + 1);
+  const more = (s, on) => { const b = s.closest('[data-iv]'); b.classList.toggle('more', on); for (const chip of b.querySelectorAll('.cr-chip')) ivChip(chip); };
+  for (const s of says) more(s, false);
+  for (const [k, close] of IV_STEPS) {
+    c.style.setProperty('--iv-k', String(k)); c.classList.toggle('close', !!close);
+    for (const q of qs) { q.style.fontSize = ''; for (const two of IV_TWO) { q.style.setProperty('--iv-two', String(two)); if (ivLines(q).length < 3) break; } }
+    for (const chip of all('.cr-chip')) ivChip(chip);
+    careerFit(c); if (!over()) break;
+  }
+  for (const s of says) { const n = ivLines(s).length; if (n > 2) { more(s, true); if (over() || ivLines(s).length >= n) more(s, false); } }
+}
+/* The lines an element's words are on, each as wide as it is: one line may be several pieces (Japanese, careerWbr). */
+function ivLines(e) {
+  const r = document.createRange(), L = new Map(); r.selectNodeContents(e);
+  for (const q of r.getClientRects()) { const y = Math.round(q.top), at = L.get(y) || [q.left, q.right]; L.set(y, [Math.min(at[0], q.left), Math.max(at[1], q.right)]); }
+  return [...L.values()].map(([a, b]) => b - a);
+}
+/* What an answer does, too long for its line, goes on two with its box drawn in round them: left alone it would stand as wide as the room there was. */
+function ivChip(chip) {
+  chip.style.width = ''; const lines = ivLines(chip), box = chip.getBoundingClientRect().width;
+  if (lines.length > 1 && box > 0) chip.style.width = Math.ceil(Math.max(...lines)) + 1 + box - chip.clientWidth + 2*parseFloat(getComputedStyle(chip).paddingLeft) + 'px';
+}
+/* An answer given: what it did, on the same card. One the rules no longer take (never left on a question with no way off it): on to the result. */
+function ivPick(i) {
+  if (!ivUp || ivUp.step !== 'ask') return false;
+  const said = hcIvPick(i); if (!said) return ivDone();
+  ivUp.said = said; menuSound('press'); ivStep('said');
+  return true;
+}
+/* Put away, by whatever it was over going, or after Continue or No Comment (ivDone: then the result's Next lights up for a controller or the keyboard). */
+function hcIvShut() {
+  if (!ivUp) return false;
+  ivUp = null; $('m-interview').hidden = true; $('s-coach-result').inert = false;
+  return true;
+}
+function ivDone() {
+  if (!hcIvShut()) return false;
+  const next = $('hr-go'); if (focusEl) setFocus(next); else if (lastPress === 'key' && next.focus) next.focus();
+  return true;
+}
+$('m-interview').addEventListener('keydown', e => { if (e.repeat && (e.key === 'Enter' || e.key === ' ') && e.preventDefault) e.preventDefault(); });   // a key held down is one press, as on Squad
+window.addEventListener('keydown', e => {              // Escape, as the talk has it: menus leave it to each card for one player
+  if (e.key !== 'Escape' || e.defaultPrevented || e.repeat || !ivUp || ivUp.step !== 'said' || (typeof navLayer === 'function' && navLayer() !== $('m-interview'))) return;
+  if (e.preventDefault) e.preventDefault();
+  ivDone();
+});
+if (window.addEventListener) window.addEventListener('resize', () => { if (ivUp) ivFit(); });
+$('m-interview').hidden = true;                        // closed until asked for (the tools' stand-in elements start open)
+DEFAULT_FOCUS['m-interview'] = () => [...$('iv').querySelectorAll('.btn')][0] || null;
 /* =========================================================
    Head Coach's Watch screen (s-coach-watch; Stage 5, the owner's decisions of 21 Dec 2026; the rules in src/coach-watch.js). You look down
    on the whole pitch from the stand: the fourteen as numbered dots in their kit colours (the game's own pitch, no flags or crests), the
@@ -53286,8 +53862,8 @@ tacDrag($('hw-side'), { since:() => Math.max(hkWatchAt, hkWPanelAt), now:hwTacNo
 DEFAULT_FOCUS['s-coach-watch'] = () => (hkW && hkW.mode === 'call' ? hwQ('[data-own]') || $('hw-speed') : hkW && hkW.mode === 'half' ? $('hw-go') : hkW && hkW.mode === 'full' ? $('hw-go') : $('hw-tac') || $('hw-speed'));
 /* =========================================================
    Club mode's screens (Club 2, src/club.js): Manage's choice of job, a new club, the club's hub, the season's end, the club's own page,
-   the club's money and contracts (Club 4, src/club-money.js), and after the sack the three clubs that ask you. The team sheet, the squad, a man's sheet, a game's result and its talks, the close
-   season, the table and Skip Ahead are Head Coach's own screens (src/ui-coach.js), reading the club through hcJob() while hcClubMode is on.
+   the club's money and contracts (Club 4, src/club-money.js), its table (Leagues, src/ui-club-leagues.js), and after the sack the three clubs that ask you. The team sheet, the squad, a man's sheet, a game's result and its talks, the close
+   season and Skip Ahead are Head Coach's own screens (src/ui-coach.js), reading the club through hcJob() while hcClubMode is on.
    Every button is held for a moment as its screen comes up (careerTapEarly), so a double tap on whatever opened it never presses it; every
    screen has a Back that Escape and a controller's B reach (data-back).
    ========================================================= */
@@ -53606,29 +54182,6 @@ $('cb-card').addEventListener('click', clubDeskTap(() => cbAt));   // the money'
 clubTap('cb-skip', () => cbAt, () => hcSkipOpen());
 clubTap('cb-back', () => cbAt, () => manageOpen('club'));
 
-/* ---------- the table ---------- */
-/* The league as it stands after the rounds you have played (Head Coach's table screen): the places that go up and down marked, your row
-   gold, at most about 12 rows in view and the rest a scroll away; then your results, the latest first. */
-function clubTableOpen() { renderClubTable(); careerShow('s-coach-table'); }
-function renderClubTable() {
-  const job = clubJob, i = clubYour(job), last = clubLastRound(job), rows = clubTable(job, i, last), n = rows.length, top = i === job.chain.length - 1;
-  $('hkt-eyebrow').textContent = sideName(clubSide(job)) + ' · ' + T_('Season {0}', job.year);
-  $('hkt-title').textContent = clubLeague(job);
-  const line = T_('{0} up, {1} down', top ? 0 : CLUB.up, CLUB.down); $('hkt-line').textContent = line; $('hkt-line').hidden = false; $('hkt-line').classList.add('keep');   // in words at every height, not by the rows' colour alone
-  const mark = k => (!top && k < CLUB.up ? ' up' : k >= n - CLUB.down ? ' down' : '');
-  const team = id => clubTeam(job, id);
-  const body = rows.map((r, k) => { const t = team(r.id); return `<tr class="${r.id === job.id ? 'me' : ''}${last ? mark(k) : ''}"><td class="rk">${last ? k + 1 : '–'}</td><td class="t"><span class="chip" style="--k:${HEX.test(t.kit) ? t.kit : '#888888'}"></span>${esc(sideName(t))}</td><td>${r.P}</td><td>${r.W}</td><td>${r.D}</td><td>${r.L}</td><td>${r.PD > 0 ? '+' : ''}${r.PD}</td><td>${r.BP}</td><td class="pts">${r.Pts}</td></tr>`; }).join('');
-  const fx = clubFixtures(job, i), res = [];
-  for (let r = last - 1; r >= 0 && res.length < 12; r--) {
-    const f = fx[r].findIndex(x => x.includes(job.id)); if (f < 0) continue;
-    const g = clubResult(job, i, r, f), p = fx[r][f];
-    if (g) res.push(`<div class="res me"><span class="h">${esc(sideName(team(p[0])))}</span><span class="sc">${g.hs} – ${g.as}</span><span>${esc(sideName(team(p[1])))}</span></div>`);
-  }
-  $('hkt-body').innerHTML = `<div class="tbl cb-tbl" data-scroll tabindex="0" role="region" aria-label="${esc(clubLeague(job))}"><table><thead><tr><th class="rk">#</th><th class="t">${T_('Team')}</th><th>${T_('P##played')}</th><th>${T_('W##won')}</th><th>${T_('D##drawn')}</th><th>${T_('L##lost')}</th><th>${T_('PD')}</th><th>${T_('BP')}</th><th>${T_('Pts')}</th></tr></thead><tbody>${body}</tbody></table></div>`
-    + (res.length ? `<div class="results" data-scroll tabindex="0" role="region" aria-label="${T_('Results')}"><div class="rd"><p class="eyebrow">${T_('Results')}</p>${res.join('')}</div></div>` : '');
-  careerFit($('s-coach-table'));
-}
-
 /* ---------- the club's own page ---------- */
 /* The board (its target, its mood and the rule it judges by), the seasons so far (the league, the place, up or down), the trophies and the
    clubs you have coached. Each list at most about 12 rows in view, the rest a scroll away. */
@@ -53655,7 +54208,7 @@ function renderClubInfo() {
 }
 clubTap('ci-back', () => ciAt, () => clubHubOpen());
 clubTap('ci-squad', () => ciAt, () => { hkFromClub = true; hcSquadOpen('view'); });
-clubTap('ci-table', () => ciAt, () => { hkFromClub = true; clubTableOpen(); });
+clubTap('ci-table', () => ciAt, () => { hkFromClub = true; clubLeaguesOpen(); });
 
 /* ---------- the season's end ---------- */
 /* The place and the record, promoted, relegated or champions, the target met or missed and what the board makes of it; Continue to the
@@ -53688,7 +54241,7 @@ function clubOnGo() {                                  // Continue at the season
 }
 clubTap('cv-go', () => ceAt, clubOnGo);
 clubTap('cv-back', () => ceAt, () => manageOpen('club'));
-clubTap('cv-table', () => ceAt, () => clubTableOpen());
+clubTap('cv-table', () => ceAt, () => clubLeaguesOpen());
 /* Start Season N on the close season's screen (Head Coach's, hcYearGo): the Full Game's, as Continue is. */
 function clubSeasonGo() {
   if (!clubOpen()) { storeOpen({ mode:'unlock', feature:'coach', then:clubSeasonGo, msg:STORE_MSG.club, backTo:'Club' }); return false; }
@@ -53855,6 +54408,117 @@ document.addEventListener('keydown', e => {
 /* the first controller press lands on the screen's main action */
 Object.assign(DEFAULT_FOCUS, { 's-manage':() => $(clubJob || !headCoach ? 'mg-club' : 'mg-nation'), 's-club-new':() => (cnDraft && cnDraft.own ? $('cw-name') : $('cw-go')), 's-club':() => $('cb-go'),
   's-club-end':() => $('cv-go'), 's-club-info':() => $('ci-back'), 's-club-money':() => $('s-club-money').querySelector('.cm-pl.ending') || $('cm-back') });
+/* =========================================================
+   Leagues, a club's table page (the owner, 26 Dec 2026: "I'm in national league 2 north it's unclear what the structure look like. Let me see the league above and
+   what's happening nationally so I can see what progress can look like"; the picture he approved). One screen, s-club-leagues, opened by Table on the Club page, on the
+   club's own page and at the season's end:
+   - On the left the ladder, the top league first: each league's place on it, who leads and how many go up, and yours in gold with where you stand. Every league of the
+     job's chain, the ones under yours too. It scrolls inside itself, and opens with yours in view.
+   - On the right the one tapped, yours to start with: its whole table (it scrolls inside itself) as it stands after as many rounds as yours has played, a line under the
+     places that go up and one over those that go down, each with its word, your row in gold; and under it what the league brings: the rating of its clubs (clubNorm, on
+     the scale of the shirts' numbers), its usual crowd (clubUsualCrowd) and its usual income a season (clubUsual). No money on Minis or Kids.
+   - On yours, Results in the page's head has the season's games in the table's place, the latest first.
+   Up and down are clubMoves' (src/club.js): none go up from the top league, none down from the lowest. A league of fewer rounds than yours ends first and says Final Table; with
+   your season over they all have, as the ups and downs are settled by them (clubSeasonEnd). Every table is the game's own (clubTable: the fixtures' seeds), worked out as the
+   page opens and kept while it is up; what a league brings is worked out when it is first shown. Nothing here is saved or drawn by chance.
+   A nation's table is Head Coach's own page (s-coach-table, src/ui-coach.js).
+   ========================================================= */
+let lgAt = -Infinity, lgPick = 0, lgView = 'table', lgTables = new Map();   // the league shown, by its place in the chain; 'table' or 'results' (yours alone)
+
+/* A league as it stands now: { rounds (played), of, over, rows }. */
+function lgOf(i) {
+  if (!lgTables.has(i)) {
+    const job = clubJob, of = clubFixtures(job, i).length, rounds = job.stage === 'done' ? of : Math.min(clubLastRound(job), of);
+    lgTables.set(i, { rounds, of, over:rounds === of, rows:clubTable(job, i, rounds) });
+  }
+  return lgTables.get(i);
+}
+const lgRating = k => overallOf(clubNorm(k));          // the league's clubs, as the number on a shirt reads
+const lgTeam = id => clubTeam({ ...clubJob, cat:'men' }, id), lgName = id => sideName(lgTeam(id));   // a club by its own name: over a women's league every one of them would say Women, as the page's head does
+/* Who leads it, or where you are in yours. */
+function lgSays(i) {
+  const L = lgOf(i), mine = i === clubYour(clubJob), k = mine ? L.rows.findIndex(r => r.id === clubJob.id) : 0, r = L.rows[k], n = r.Pts;
+  if (!L.rounds) return TN_(L.rows.length, '{0} Club', '{0} Clubs');
+  if (!mine) return L.over ? TN_(n, '{1} won it, {0} point', '{1} won it, {0} points', lgName(r.id)) : TN_(n, '{1} lead, {0} point', '{1} lead, {0} points', lgName(r.id));
+  if (!k) return L.over ? TN_(n, 'You won it, {0} point', 'You won it, {0} points') : TN_(n, 'You lead, {0} point', 'You lead, {0} points');
+  return L.over ? TN_(n, 'You finished {1}, {0} point', 'You finished {1}, {0} points', ordinal(k + 1)) : TN_(n, 'You are {1}, {0} point', 'You are {1}, {0} points', ordinal(k + 1));
+}
+const lgRound = i => { const L = lgOf(i); return !L.rounds ? T_('Before Round 1') : L.over ? T_('Final Table') : T_('After Round {0}', L.rounds); };
+
+function clubLeaguesOpen() {
+  if (!clubJob) return false;
+  lgTables = new Map(); lgPick = Math.max(0, clubYour(clubJob)); lgView = 'table'; lgAt = performance.now();
+  renderClubLeagues(); careerShow('s-club-leagues'); lgFit();
+  const on = lgRung(lgPick), box = $('lg-ladder'); if (on && on.getBoundingClientRect) box.scrollTop += on.getBoundingClientRect().bottom - box.getBoundingClientRect().bottom + 2;   // yours at the foot of the ladder, the leagues over it in view
+  return true;
+}
+const lgRung = i => ($('lg-ladder').querySelector ? $('lg-ladder').querySelector(`[data-lg="${i}"]`) : null);
+function lgFit() { if (!$('s-club-leagues').hidden) hzFitAll($('s-club-leagues')); }
+if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', lgFit);
+
+function renderClubLeagues() {
+  const job = clubJob, you = clubYour(job), n = job.chain.length;
+  $('lg-eyebrow').textContent = sideName(clubSide(job)) + ' · ' + T_('Season {0}', job.year);
+  $('lg-ladder').innerHTML = job.chain.map((c, i) => {
+    const up = clubMoves(job, i).up, mine = i === you;
+    return `<li><button class="lg-rung${mine ? ' me' : ''}" data-lg="${i}" aria-pressed="${i === lgPick}"><i class="lg-n">${n - i}</i><b data-hfit="12">${esc(clubDivName(c.k))}</b><span class="lg-say" data-hfit="11">${esc(lgSays(i))}</span><em>${mine ? `<span>${T_('You##your league')}</span>` : ''}<span>${up ? T_('{0} up##clubs', up) : T_('Top##the highest league')}</span></em></button></li>`;
+  }).reverse().join('');
+  lgSide();
+}
+/* The league picked: its head, its table or your results, and what it brings. */
+function lgSide() {
+  const job = clubJob, i = lgPick, mine = i === clubYour(job), k = job.chain[i].k, L = lgOf(i), res = mine && lgView === 'results';
+  $('lg-views').hidden = !mine || !L.rounds;
+  for (const b of $('lg-views').querySelectorAll ? $('lg-views').querySelectorAll('[data-view]') : []) b.setAttribute('aria-pressed', String(b.dataset.view === lgView));
+  const facts = [[T_('Average Rating'), lgRating(k)], [T_('Usual Crowd'), clubMoneyNum(clubUsualCrowd(i))], ...(clubHasMoney(job) ? [[T_('Money a Season'), clubCoin(clubUsual(job, i).income)]] : [])];
+  $('lg-side').innerHTML = `<div class="lg-top"><b data-hfit="13">${esc(clubDivName(k))}</b><span>${esc(lgRound(i))}</span></div><ol class="lg-list" id="lg-list" data-scroll tabindex="0" aria-label="${esc(clubDivName(k) + ', ' + (res ? T_('Results') : T_('Table##league')))}">${res ? lgResults() : lgRows(i)}</ol>
+    <div class="lg-bring">${facts.map(([l, v]) => `<div><small data-hfit="11">${l}</small><b>${v}</b></div>`).join('')}</div>`;
+}
+const lgBar = t => `<i class="lg-kit" style="--k:${HEX.test(t.kit) ? t.kit : '#888888'}"></i>`;
+function lgRows(i) {
+  const job = clubJob, L = lgOf(i), go = clubMoves(job, i), n = L.rows.length;
+  return L.rows.map((r, k) => {
+    const t = lgTeam(r.id), line = !L.rounds ? '' : k === go.up - 1 ? 'up' : k === n - go.down ? 'down' : '';
+    return `<li class="${[r.id === job.id ? 'me' : '', line].filter(Boolean).join(' ')}"><span class="lg-r">${L.rounds ? k + 1 : '–'}</span>${lgBar(t)}<span class="lg-nm" data-hfit="11">${esc(sideName(t))}</span><span class="lg-w">${T_('{0} won##games', r.W)}</span><b>${r.Pts}</b>${line ? `<em>${line === 'up' ? T_('Up##promotion') : T_('Down##relegation')}</em>` : ''}</li>`;
+  }).join('');
+}
+/* Your games in the league so far, the latest first: the other club, the round and where, and how it went, your score first. */
+function lgResults() {
+  const job = clubJob, i = clubYour(job), fx = clubFixtures(job, i), out = [];
+  for (let r = lgOf(i).rounds - 1; r >= 0; r--) {
+    const f = fx[r].findIndex(p => p.includes(job.id)); if (f < 0) continue;
+    const g = clubResult(job, i, r, f, fx), home = g.h === job.id, us = home ? g.hs : g.as, them = home ? g.as : g.hs, t = lgTeam(home ? g.a : g.h);
+    out.push(`<li class="lg-res${us > them ? ' won' : ''}"><span class="lg-r">${r + 1}</span>${lgBar(t)}<span class="lg-nm" data-hfit="11">${esc(sideName(t))}</span><span class="lg-w">${home ? T_('Home') : T_('Away')}</span><span class="lg-w">${us > them ? T_('Won') : us < them ? T_('Lost') : T_('Drawn')}</span><b>${us} – ${them}</b></li>`);
+  }
+  return out.join('');
+}
+
+/* ---------- the taps ---------- */
+function lgTap(i) {
+  if (!clubJob || !clubJob.chain[i] || i === lgPick) return;
+  lgPick = i; lgView = 'table';
+  for (const b of $('lg-ladder').querySelectorAll ? $('lg-ladder').querySelectorAll('[data-lg]') : []) b.setAttribute('aria-pressed', String(+b.dataset.lg === i));
+  lgSide(); lgFit();
+}
+function lgTab(view) { if (!['table', 'results'].includes(view) || view === lgView || lgPick !== clubYour(clubJob) || !lgOf(lgPick).rounds) return; lgView = view; lgSide(); lgFit(); }
+$('lg-ladder').addEventListener('click', e => { const b = e.target.closest('[data-lg]'); if (b && !careerTapEarly(e, lgAt)) lgTap(+b.dataset.lg); });
+$('lg-views').addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (b && !careerTapEarly(e, lgAt)) lgTab(b.dataset.view); });
+clubTap('lg-back', () => lgAt, () => hcHubBack());
+
+/* A controller: the ladder is one column, so Up and Down go rung by rung; across to the table (it scrolls), and back to the league it is of. Over both, the head. */
+function lgNav(el, dx, dy, cands) {
+  if (!el || !el.closest) return null;
+  const S = $('s-club-leagues'), on = S.querySelector('.lg-rung[aria-pressed="true"]'), list = $('lg-list'), tab = $('lg-views').querySelector('[aria-pressed="true"]'), can = b => (b && cands.includes(b) ? b : null);
+  if (el.classList.contains('lg-rung')) {
+    const all = [...S.querySelectorAll('.lg-rung')], at = all.indexOf(el);
+    return dy ? all[at + dy] || (dy < 0 ? $('lg-back') : el) : dx > 0 ? can(list) || can(tab) || $('lg-back') : el;
+  }
+  if (el === list) return dx < 0 ? on : dx > 0 ? el : dy < 0 ? can(tab) || $('lg-back') : el;
+  if (dy > 0) return can(list) || on;
+  return dy < 0 ? el : null;                           // along the head as anywhere
+}
+CLUB_SCREENS.push('s-club-leagues');                   // Escape is its Back (src/ui-club.js)
+DEFAULT_FOCUS['s-club-leagues'] = () => lgRung(lgPick) || $('lg-back');
 /* =========================================================
    Club 3's screens (src/club-call.js): the Call, the two-card hub and the hub's Next across both jobs, the Union Watch bar.
    - The Call (s-club-call): a full screen in the nation's kit colours, its shirt and no flag. "{Nation} want you as Head Coach. Take the
@@ -54591,7 +55255,7 @@ function wkArt(job, next) {
 function wkLook(job) {
   const won = (job.trophies || []).filter(t => t.kind === 'league').map(t => t.year), say = won.length ? TN_(won.length, '{0} League Won', '{0} Leagues Won') : T_('None yet.##trophies');
   const rep = clubRep(job, true), off = Math.round((1 - CLUBW.ask[rep - 1])*100);   // off: what the reputation takes from the wages players ask, signing or staying, a number alone (why is behind the ?)
-  $('wk-look').innerHTML = `<div class="wk-pic" role="img" aria-label="${esc(T_('Your Ground') + ', ' + CLUB_GROUND.map(k => T_(WK_NAMES[k]) + ' ' + T_('Level {0}', k === 'cap' ? job.ground.cap + 1 : job.ground[k])).join(', '))}">${clubGroundArt(wkArt(job))}</div><div class="wk-case"><p class="lbl">${T_('Trophy Cabinet')}</p>${clubCabinetArt(won)}<p class="wk-won" data-fit="wrap">${esc(say)}</p><p class="wk-rep"><span class="lbl" data-fit>${T_('Reputation')}</span>${wkPips(rep, 5)}</p>${rep > 1 ? `<p class="wk-rep"><span class="lbl" data-fit>${T_('Players Ask##for, in wages')}</span><b data-fit>${esc('\u2212' + off + '%' + (rep > clubListRep(job) ? ' ' + T_('Next Window##when players can be signed') : ''))}</b></p>` : ''}</div>`;
+  $('wk-look').innerHTML = `<div class="wk-pic" role="img" aria-label="${esc(T_('Your Ground') + ', ' + CLUB_GROUND.map(k => T_(WK_NAMES[k]) + ' ' + T_('Level {0}', k === 'cap' ? job.ground.cap + 1 : job.ground[k])).join(', '))}">${clubGroundArt(wkArt(job))}</div><div class="wk-case"><p class="lbl">${T_('Trophy Cabinet')}</p>${clubCabinetArt(won)}<p class="wk-won" data-fit="wrap">${esc(say)}</p><p class="wk-rep"><span class="lbl" data-fit="wrap">${T_('Reputation')}</span>${wkPips(rep, 5)}</p>${rep > 1 ? `<p class="wk-rep"><span class="lbl" data-fit="wrap">${T_('Players Ask##for, in wages')}</span><b data-fit>${esc('\u2212' + off + '%')}</b>${rep > clubListRep(job) ? ` <span class="wk-ask">${T_('Next Window##when players can be signed')}</span>` : ''}</p>` : ''}</div>`;
   if ($('wk-look').querySelector) g3Show($('wk-look').querySelector('.wk-pic'), wkArt(job));   // the same ground in 3D over it, where the phone can (src/ground-3d.js)
 }
 const wkPips = (n, max) => `<span class="wk-pips" role="img" aria-label="${T_('Level {0} of {1}', n, max)}">${'<i class="on"></i>'.repeat(n)}${'<i></i>'.repeat(max - n)}</span>`;
@@ -54955,9 +55619,9 @@ DEFAULT_FOCUS['s-club-ask'] = () => $('s-club-ask').querySelector('[data-o]');
    - A result stays until Continue. Nothing takes it away by itself, and a press just as it came up was meant for the one before it (careerTapEarly,
      src/career-life.js), so none is gone before it is seen.
    - Auto is for a coach who would rather watch: each result is then up for HX.auto seconds, and HX.more longer where it matters (hxMatter): into or
-     out of the places that go up or down, top of the table, a trophy, a knockout, the transfer window opening; Continue is there all the same. A finger
-     down on the bar holds the time (hxHeld), as its press is meant for the result it went down on. It is off as each run begins, is kept through a
-     dilemma or a Squad Day, and goes off with Pause, the app hidden, the focus lost, the phone turned upright (pause, src/ui-menus.js) and a card come
+     out of the places that go up or down, top of the table, a trophy, a knockout, the transfer window opening, what you told the press come back;
+     Continue is there all the same. A finger down on the bar holds the time (hxHeld), as its press is meant for the result it went down on. It is
+     off as each run begins, is kept through a dilemma or a Squad Day, and goes off with Pause, the app hidden, the focus lost, the phone turned upright (pause, src/ui-menus.js) and a card come
      up over it: the result then waits, as any other does.
    - Stop Here leaves the page, for the hub, and so do Escape, a controller's B and Android's Back. Nothing is lost by it.
    - It stops where the skip stops (hxOver). A dilemma, the nation's Squad Day and a window's last screen come up themselves, and while the club
@@ -55013,6 +55677,7 @@ function hxFit() {
   const v = hxRun.v, s = $('s-coach-run'), m = $('hx-matter');
   s.classList.remove('hx-tight'); careerFit(s);
   for (const n of s.querySelectorAll('.hx-news [data-fit="wrap"]')) if (fitOver(n)) n.style.whiteSpace = 'normal';   // on two lines by its words' own width: a box is measured in whole pixels, and half a pixel too many cut the last letter (GitHub's browser, 26 Dec 2026)
+  for (const t of s.querySelectorAll('.hx-told')) t.parentNode.classList.toggle('long', careerLines(t) > 1);   // what you told the press on two lines: the place, or the news, under it gives way (styles.css)
   hxSay($('hx-where'), v.where); hxSay(m, v.matter); if (m) m.classList.toggle('bad', v.bad.includes(m.textContent));
   hxWords();
   if (s.scrollHeight > s.clientHeight + 1) s.classList.add('hx-tight');
@@ -55084,8 +55749,8 @@ if (typeof window !== 'undefined' && window.addEventListener) window.addEventLis
 
 /* ---------- what a result shows ---------- */
 /* c: its card (hcLast's shape), the game in the book. Everything the page says of it, in plain parts: { res (w, d, l), word, eyebrow, title, where, sides:[{ side, pts, lo }],
-   matter, bad (those of matter that are bad news), news, past (your results before it, the latest first: { res, lbl, side, us, them }), T (the panel beside it: hxLeague,
-   hxWindow), moved, next, say, more }. where, matter and next are each the ways to say it, the longest first (hxSay); matter: none where nothing does. */
+   told (what you told the press, come back with it: src/coach-interview.js), fell (that it went wrong), matter, bad (those of matter that are bad news), news, past (your results
+   before it, the latest first: { res, lbl, side, us, them }), T (the panel beside it: hxLeague, hxWindow), moved, next, say, more }. where, matter and next are each the ways to say it, the longest first (hxSay); matter: none where nothing does. */
 function hxView(X, c) {
   const club = c.kind === 'club', hc = club ? clubJob : headCoach, key = club ? 'club' : 'nation', won = c.us > c.them, lost = c.us < c.them;
   const T = club ? hxLeague(hc, c) : hxWindow(hc, c), was = X.at[key], moved = was && T.place ? was - T.place : 0, word = hcResultSay(c);
@@ -55093,13 +55758,13 @@ function hxView(X, c) {
   const place = club ? hxMatter(hc, T, was) : hxNatMatter(hc, T, was), mid = club && clubWindow(hc) === 'mid', opens = mid && clubMidCalls(hc), red = mid && !X.mid && !opens && clubMarketWhy(hc) === 'red';   // red: it opens, and there is nothing to be done in it, so Automatic goes on, and says why
   const window1 = opens ? [T_('The transfer window is open')] : red ? [T_('The transfer window is open, but the club is in the red'), T_('The club is in the red: no transfers')] : [];
   const matter = [...(place ? [[place.say, ...window1.slice(-1)].join(' · ')] : []), ...window1], bad = matter.filter((t, i) => (i || !place ? red : place.bad));   // with room for one, the window: the table shows the other
-  const news = [...(c.news || []), c.pom].filter(Boolean).map(l => pressSay(l))[0] || '', [me, opp] = c.sides;
+  const news = [...(c.news || []), c.pom].filter(Boolean).map(l => pressSay(l))[0] || '', [me, opp] = c.sides, told = c.said ? c.said.text : '';
   const next = hxNext(X, opens), side = (t, pts, lo) => ({ side:t, pts, lo }), upDown = moved > 0 ? T_('Up {0}', moved) : moved < 0 ? T_('Down {0}', -moved) : '';
   X.at[key] = T.place; if (club) X.mid = mid;
   return { res:c.res > 0 ? 'w' : c.res < 0 ? 'l' : 'd', word, eyebrow:club ? clubLeague(hc) + ' · ' + T_('Season {0}', hc.year) : hcEyebrow(hc), title:c.label,
     where:!day ? [at] : [[at, T_('Crowd {0} of {1}##who came, and what the ground holds', langNum(day.crowd), langNum(day.holds)), turned, tickets].filter(Boolean).join(' · '), ...(turned ? [crowd + ' · ' + turned] : []), crowd + ' · ' + tickets, crowd, at],   // turned: who a full ground had no room for, as the result's own card says (clubDaySay)
-    sides:[side(me, c.us, lost), side(opp, c.them, won)], matter, bad, news, past:T.past, T, moved, next, more:!!matter.length || !!T.ko,
-    say:[c.label, word, `${sideName(me)} ${c.us}, ${sideName(opp)} ${c.them}`, T.head || (T.place ? ordinal(T.place) + (upDown ? ', ' + upDown : '') : ''), matter[0]].filter(Boolean).join('. ') + '.' };
+    sides:[side(me, c.us, lost), side(opp, c.them, won)], told, fell:!!told && !c.said.good, matter, bad, news, past:T.past, T, moved, next, more:!!told || !!matter.length || !!T.ko,
+    say:[c.label, word, `${sideName(me)} ${c.us}, ${sideName(opp)} ${c.them}`, T.head || (T.place ? ordinal(T.place) + (upDown ? ', ' + upDown : '') : ''), told.replace(/\.$/, ''), matter[0]].filter(Boolean).join('. ') + '.' };
 }
 /* The rows of a table to show: HX.rows of them round yours, two over it where there are. */
 const hxRows = all => { const at = clamp(all.findIndex(r => r.me) - 2, 0, Math.max(0, all.length - HX.rows)); return all.map((r, k) => ({ ...r, n:k + 1 })).slice(at, at + HX.rows); };
@@ -55180,7 +55845,7 @@ function hxMiddle(v, was) {
   const W = { w:[T_('W##won'), T_('Won')], d:[T_('D##drawn'), T_('Drawn')], l:[T_('L##lost'), T_('Lost')] }, T = v.T, tile = r => `<i class="hx-k ${r}" role="img" aria-label="${W[r][1]}">${W[r][0]}</i>`;
   const name = t => esc(listName(t)), chip = t => `<span class="hx-chip" style="--k:${HEX.test(t.kit) ? t.kit : '#888888'}"></span>`, score = (a, b) => `<b class="sc">${a} – ${b}</b>`;
   const card = `<div class="hx-card ${v.res}"><p class="hx-won"><b>${v.word}</b><span id="hx-where" data-fit>${esc(v.where[0])}</span></p>${v.sides.map(s => `<div class="hx-side${s.lo ? ' lo' : ''}">${jersey(s.side)}<span class="nm" data-fit="whole">${name(s.side)}</span><b>${s.pts}</b></div>`).join('')}
-    <div class="hx-news">${v.matter.length ? `<p class="hx-matter${v.bad.includes(v.matter[0]) ? ' bad' : ''}" id="hx-matter" data-fit>${esc(v.matter[0])}</p>` : ''}${v.news ? `<p data-fit="wrap">${esc(v.news)}</p>` : ''}</div></div>`;
+    <div class="hx-news">${v.told ? `<p class="hx-matter hx-told${v.fell ? ' bad' : ''}" data-fit="wrap">${esc(v.told)}</p>` : ''}${v.matter.length ? `<p class="hx-matter${v.bad.includes(v.matter[0]) ? ' bad' : ''}" id="hx-matter" data-fit>${esc(v.matter[0])}</p>` : ''}${v.news && !(v.told && v.matter.length) ? `<p data-fit="wrap">${esc(v.news)}</p>` : ''}</div></div>`;
   const past = v.past.slice(0, HX.past).map(r => `<li>${tile(r.res)}<span class="lb">${esc(r.lbl)}</span><span class="nm" data-fit="whole">${name(r.side)}</span>${score(r.us, r.them)}</li>`).join('');
   const row = (r, k) => { const from = was ? was.get(r.id) : k; return `<li class="${r.me ? 'me' : ''}${from == null ? ' new' : ''}" style="--d:${from == null ? 0 : from - k}"><b class="rk">${r.n}</b>${chip(r.side)}<span class="nm"><span data-fit="whole">${name(r.side)}</span>${r.me ? hkDelta(v.moved) : ''}</span><b class="pts">${r.pts}</b></li>`; };
   const tie = r => `<li class="${r.now ? 'me' : ''}">${r.two ? `<span class="nm h" data-fit="whole">${name(r.two[0])}</span>${score(r.us, r.them)}<span class="nm" data-fit="whole">${name(r.two[1])}</span>` : `${r.res ? tile(r.res) : '<i class="hx-k"></i>'}<span class="lb">${esc(r.lbl)}</span><span class="nm" data-fit="whole">${name(r.side)}</span>${r.res ? score(r.us, r.them) : '<b class="sc">–</b>'}`}</li>`;
@@ -55981,6 +56646,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     growth:hcGrowth, grow:hcGrow, deeds:hcDeeds, moodNow:hcMoodNow, manNew:hcManNew, manClean:hcManClean, talkTap:hcTalkTap, talkWord:hcTalkWord, talkWordClose:hcTalkWordClose, talkWordOpen:() => !!tkUp && tkUp.step === 'who', yearChange:hkYearChange, coaching:hkCoaching, delta:hkDelta,
     youthIntake, youthPromote, retireRoll, retireOdds:hcRetireOdds, peakOf:hcPeakOf, yearSeed:hcYearSeed, youthStars:hcYouthStars, youthMan:hcYouthMan, youthCan:hcYouthCan, youthPick:hcYouthPick, youthAuto:hcYouthAuto, youthOn:hcYouthOn, youthSeason:hcYouthSeason, youthStart:hcYouthStart, U20_GAMES:HC_U20_GAMES, promoteTap:hcPromoteTap, closeRender:renderHcClose, potOf:hkPotOf,
     youthRoom:hcYouthRoom, releasable:hcReleasable, releaseAuto:hcReleaseAuto, upClean:hcUpClean, swapOpen:hcSwapOpen, swapPick:hcSwapPick, swapClose:hcSwapClose, swapFor:() => hkSwapFor },   // the swap (22 Dec 2026)   // Head Coach (src/coach.js, coach-squad.js, coach-names.js)
+  interview:{ IV:HC_IV, ASKS:HC_IV_ASKS, now:hcIvNow, pick:hcIvPick, pass:hcIvPass, ask:hcIvAsk, open:hcIvOpen, shut:hcIvShut, up:() => ivUp },   // interviews after a match (src/coach-interview.js, src/ui-coach-interview.js)
   club:{ CLUB, UNION:CLUB_UNION, PYRAMID:CLUB_PYRAMID, DRIFT, driftRow, leagueName:clubLeagueName, world:clubWorld, div:clubDiv, norm:clubNorm, divName:clubDivName, pyramidOf:clubPyramidOf, floors:clubFloors, startOk:clubStartOk, floorOf:clubFloorOf, floorFor:clubFloorFor, chainKeys:clubChainKeys, offers:clubOffers, create:clubWorldNew, code:clubCode, rowOf:clubRowOf, academy:clubAcademy, seedFor:clubSeedFor, rounds:clubRounds, fixtures:clubFixtures, your:clubYour, result:clubResult, record:clubRecord, table:clubTable, pool:clubPool, seasonEnd:clubSeasonEnd, clean:clubWorldClean,
     J:CLUBJ, get job() { return clubJob; }, set job(v) { clubJob = v; }, get mode() { return hcClubMode; }, set mode(v) { hcClubMode = !!v; }, jobOf:hcJob, isClub:hcIsClub, jobNew:clubNew, start:clubStart, end:clubEnd, cleanJob:cleanClub, side:clubSide, team:clubTeam,
     sevenSide:clubSevenSide, ceiling:clubCeiling, devRow:clubDevRow, offersAt:clubOffersAt, ahead:clubAhead, games:clubGames, fitness:clubFitness, due:clubDue, pickVal:clubPickVal, pickSeven:clubPickSeven, targetFor:clubTargetFor,
@@ -56002,7 +56668,8 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     moneyOpen:clubMoneyOpen, moneyShow:clubMoneyShow, crowd:clubCrowd, extend:clubExtend, extendWhy:clubExtendWhy, extendAsk:clubExtendAsk, extendYears:clubExtendYears,
     dealsOpen:clubDealsOpen, dealsPick:cdPickTap, dealsTab:cdTab, dealsRenew:cdRenew, dealsExtend:cdExtend, dealsRelease:cdRelease, dealsUndo:cdUndoGo, dealsAsk:cdAskGo, dealsKeep:cdKeep, dealsState:() => ({ view:cdView, pick:cdPick, ask:cdAsk, undo:!!cdUndo, said:cdSaid, no:cdNo }),   // contracts (src/ui-club-deals.js)
     run:() => cbRun, skipAdd:clubSkipAdd, ledgerNet:clubLedgerNet, closeHtml:clubCloseHtml, infoRender:renderClubInfo,
-    manageOpen, renderManage, newOpen:clubNewOpen, newGo:clubNewGo, draft:() => cnDraft, union:cnUnion, league:cnLeague, hubOpen:clubHubOpen, tableOpen:clubTableOpen, infoOpen:clubInfoOpen, onGo:clubOnGo, seasonGo:clubSeasonGo, skipGo:clubSkipGo,
+    manageOpen, renderManage, newOpen:clubNewOpen, newGo:clubNewGo, draft:() => cnDraft, union:cnUnion, league:cnLeague, hubOpen:clubHubOpen, tableOpen:clubLeaguesOpen, leagueTap:lgTap, leagueTab:lgTab, leagueOf:lgOf, leagueSays:lgSays, leagueRating:lgRating, leagues:() => ({ pick:lgPick, view:lgView }),   // Leagues (src/ui-club-leagues.js)
+    infoOpen:clubInfoOpen, onGo:clubOnGo, seasonGo:clubSeasonGo, skipGo:clubSkipGo,
     UW:CLUB_UW, CALL:CLUB_CALL, linked:clubLinked, seasonOf:hcSeasonOf, testStart:clubTestStart, testWeek:clubTestWeek, testWeekOf:clubTestWeekOf, dipAt:clubDipAt, calledUp:clubCalledUp, keyOf:clubKeyOf, hcKeyOf, nationDue:clubNationDue, next:clubNext,
     weekAuto:clubWeekAuto, turnOk:clubTurnOk, seasonReady:clubSeasonReady, sweep:clubWeekSweep, uwPoints:clubUwPoints, uwOn:clubUwOn, uwMost:clubUwMost, uwShown:clubUwShown, uwClean:clubUwClean, callNations:clubCallNations, callCheck:clubCallCheck, callTake:clubCallTake, callNotYet:clubCallNotYet,
     callOpen:clubCallOpen, nextGo:clubNextGo, natClose:clubNatClose, skippedCard:o => { hcClubMode = true; hkSkipped = o; renderClubSkipped(); } },   // Club 3: the Call and both jobs (src/club-call.js, src/ui-club-call.js)   // club mode's league engine (src/club-world.js, club-pyramid.js, drift.js; Club 1)

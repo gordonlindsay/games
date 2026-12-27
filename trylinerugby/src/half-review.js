@@ -195,52 +195,6 @@ function halfTalk(move) {
     T_('Gold carrier · Solid line shows the run.')];
 }
 
-// Interview text is in-game dialogue. Only use facts this match recorded.
-// Never attribute a line to a named real player.
-function halfQuestions(d) {
-  const [a,b] = M.score, [u,v] = M.tries, { tk, conv } = M.stats;
-  const [h,k] = d.halfScore || [0,0], result = Math.sign(a-b), was = Math.sign(h-k);
-  const score = a+'–'+b, gap = Math.abs(h-k);
-  const opening = !d.halfScore ? T_('We finished {0}.', score) :
-    was > 0 ? T_('We were ahead by {0} at the break.', gap) : was < 0 ? T_('We were behind by {0} at the break.', gap) : T_('We were level at the break.');
-  const context = was < 0 && result > 0 ? T_('You came from behind to win {0}. What stands out?', score) :
-    was > 0 && result < 0 ? T_('From a half-time lead to a {0} defeat. Where do you start?', score) :
-    result === 0 ? T_('All square at {0}. What might have tipped it?', score) :
-    result > 0 ? T_('A {0} win. What do you take from it?', score) : T_('A {0} defeat. What will you look at first?', score);
-  const verdict = u === v ? (u===0 ? T_('Neither side scored a try.') : TN_(u, 'We both scored {0} try.', 'We both scored {0} tries.')) :
-    TN_(u, 'We scored {0} try and conceded {1}.', 'We scored {0} tries and conceded {1}.', v);
-  const answer = u === v && a !== b ? T_('The kicks made the difference.') :
-    result > 0 && u>v ? T_('That edge in tries is worth building on.') :
-    v>u ? T_('I’d start by looking at the tries we conceded.') :
-    T_('I’d look at how we finish when we get close to the line.');
-  const topics = [[T_('Result##interview topic'),context,T_('{0} {1} {2}##three sentences of one answer', opening, verdict, answer)]];
-  const m = tk.made[0], n = tk.att[0], kicks = conv.att[0], extras = conv.made[0];
-  if (n) topics.push([T_('Defence'),T_('You made {0} of {1} tackles. What will you take into training?', m, n),
-    m===n ? T_('We made every tackle we attempted. I’d keep working in pairs so there’s always cover on the inside.') :
-    T_('We missed {0}. I’d work on closing the space first so we don’t have to dive from too far out.', n-m)]);
-  else topics.push([T_('Defence'),T_('No tackle attempts were recorded for your side. What can you judge?'),
-    T_('I’d check how we covered the width of the pitch and whether anyone was left isolated.')]);
-  const chance = d.coach?.miss, pass = d.coach?.pass, pick = d.coach?.pick;
-  if (chance) topics.push([T_('The pass'),T_('At {0}, was there a pass on before contact?', chance.time),
-    T_('Yes. We had support {0} m across before the tackle. An earlier pass might have put that runner in space.', chance.width)]);
-  else if (pick) topics.push([T_('Interception'),T_('What would you change about the interception at {0}?', pick.time),
-    T_('They picked it off {0} m from the passer. I’d hold it a fraction longer and make that defender commit.', pick.distance)]);
-  else if (kicks) topics.push([T_('Kicking'),T_('You kicked {0} of {1} conversions. How much did those kicks matter?', extras, kicks),
-    !extras ? T_('We didn’t add any points from conversions. If there’s room after a break, I’d try to get nearer the posts.') :
-    extras<kicks ? T_('That gave us {0} extra points. If there’s room after a break, I’d try to get nearer the posts.', extras*2) :
-    T_('That gave us {0} extra points. We took every chance we had from the tee after a try.', extras*2)]);
-  else if (pass) topics.push([T_('Width##interview topic, using the width of the pitch'),T_('What did you see in that pass at {0}?', pass.time),
-    T_('We moved it {0} m across the pitch in one pass. I’d like us to look for that width when they bunch up.', pass.width)]);
-  else {
-    const net = Math.round(metresMade(0));
-    topics.push([T_('Carrying'),T_('How do you see the battle for ground?'),
-      net>0 ? T_('We gained {0} m with the ball. I’d look for a straight run before we move it wide.', net) :
-      net<0 ? T_('We lost {0} m with the ball. I’d look for a straight run before we move it wide.', -net) :
-      T_('We made no net ground with the ball. I’d look for a straight run before we move it wide.')]);
-  }
-  return topics;
-}
-
 function halfReview(kind) {
   const d = dayCurrent(), eligible = !!d && halfEligible();
   const on = eligible && kind === 'half' && settings.hints;
@@ -248,13 +202,10 @@ function halfReview(kind) {
   $('br-scorecard').hidden = false;
   $('br-sheet').hidden = true;
   $('br-pitch').innerHTML = '';
-  if (eligible) {
-    d.sheet = null;
-    if (kind === 'half') d.halfScore = M.score.slice();
-  }
+  if (eligible) d.sheet = null;
   const w = d?.coach;
-  more.hidden = !(eligible && (kind === 'full' || (on && (w?.miss || w?.pick || w?.pass || w?.carry))));
-  more.textContent = kind === 'half' ? T_('Coach’s Board') : T_('Interview##after the match');
+  more.hidden = !(on && (w?.miss || w?.pick || w?.pass || w?.carry));   // half time alone: full time's Interview went (the owner, 26 Dec 2026: "the current interview button shows Q&A but with no real point to it"). The press ask over a result in Manage now (src/ui-coach-interview.js)
+  more.textContent = T_('Coach’s Board');
   el.hidden = !on;
   $('m-break').classList.toggle('has-analysis',on);
   if (!on) { el.innerHTML = ''; return; }
@@ -287,17 +238,6 @@ function halfShowMove(page) {
   $('br-board-tools').hidden = !animate && page.moves.length < 2;
 }
 
-function halfAsk(page,index) {
-  page.topics.forEach(([label],i) => {
-    const q = $('br-q'+i);
-    q.textContent = label;
-    q.setAttribute('aria-pressed',String(i===index));
-    q.setAttribute('aria-label',T_('{0}. {1}##an interview topic, then its question', label, page.topics[i][1]));
-  });
-  $('br-question').textContent = page.topics[index][1];
-  $('br-reply').textContent = page.topics[index][2];
-}
-
 function halfCloseSheet() {
   if (!halfSheetOpen()) return;
   const d = dayCurrent(), { pad, scroll } = d.sheet;
@@ -313,22 +253,12 @@ function halfCloseSheet() {
 $('br-more').addEventListener('click', () => {
   const d = dayCurrent();
   if (!d || d.sheet || M.phase !== 'break' || $('m-break').hidden || $('br-more').hidden || dayWatching()) return;
-  const board = breakKind === 'half', w = d.coach;
-  const page = { pad:!!focusEl, scroll:$('m-break').scrollTop };
-  if (board) {
-    page.moves = [w?.miss,w?.pick,w?.pass,w?.carry].filter(Boolean);
-    if (!page.moves.length) return;
-    page.at = 0;
-    halfShowMove(page);
-  } else {
-    page.topics = halfQuestions(d);
-    halfAsk(page,0);
-  }
+  const w = d.coach, page = { pad:!!focusEl, scroll:$('m-break').scrollTop, at:0, moves:[w?.miss,w?.pick,w?.pass,w?.carry].filter(Boolean) };
+  if (!page.moves.length) return;
+  halfShowMove(page);
   d.sheet = page;
-  $('br-heading').textContent = board ? T_('Coach’s Board') : T_('Pitchside interview');
-  $('br-period').textContent = (board?T_('Half time'):T_('Full time'))+' · '+M.score[0]+'–'+M.score[1];
-  $('br-board').hidden = !board;
-  $('br-interview').hidden = board;
+  $('br-heading').textContent = T_('Coach’s Board');
+  $('br-period').textContent = T_('Half time')+' · '+M.score[0]+'–'+M.score[1];
   $('br-scorecard').hidden = true;
   $('br-sheet').hidden = false;
   $('m-break').scrollTop = 0;
@@ -341,10 +271,6 @@ for (const id of ['br-next','br-again']) $(id).addEventListener('click',()=>{
   if (!page?.moves) return;
   if (id === 'br-next') page.at = (page.at+1)%page.moves.length;
   halfShowMove(page);
-});
-for (const i of [0,1,2]) $('br-q'+i).addEventListener('click',()=>{
-  const page = dayCurrent()?.sheet;
-  if (page?.topics) halfAsk(page,i);
 });
 $('br-sheet').addEventListener('keydown', e=>{
   if (e.code !== 'Tab' || !halfSheetOpen()) return;
