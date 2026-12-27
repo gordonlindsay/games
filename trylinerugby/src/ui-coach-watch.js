@@ -251,7 +251,11 @@ function hwHintNext(hints) {
 }
 function hwSay(e) {
   const W = hkW, L = W.live, kind = HW_NOW[e.k] ? 2 : HW_BIG[e.k] ? 1 : hcLiveKind(e) ? 0 : -1, next = W.m.events[W.at];
+  // what comes of a call at a scrum, or of a man through, is said as it comes: it never waits its turn, nor gives way to a hint
+  const ran = W.ran && W.ran.q !== 'pen' && W.at === W.ran.at + 1 ? W.ran : null, caught = ran && ran.q === 'through' && (ran.c === 'go' ? W.m.events[ran.at - 1].tk : e.k === 'tackle');
   if (kind === 2 || (e.k === 'break' && next && next.k === 'try')) { L.wait = null; L.plays++; hwLiveUp(hwLine(e), e.s != null && e.n ? e.s : null); }
+  else if (caught) { L.wait = ran.c === 'go' && kind >= 0 ? { e, kind, at:W.at } : null; L.plays++; hwLiveUp(T_('{0} is caught short of the line.', hwMan(ran.n)), 0); }
+  else if (ran && kind >= 0 && e.s === 0) { L.wait = null; L.plays++; hwLiveUp(hwLine(e), 0); }
   else if (kind >= 0 && (!L.wait || kind >= L.wait.kind || W.at - L.wait.at > HW_LIVE.wait)) L.wait = { e, kind, at:W.at };
   const mine = e.k === 'try' && e.s === 0 && hcWatchLive() ? hcWatchCredited(W.m, W.at, hwLog()) : null;   // the call it came from
   if (HW_TOLD[e.k]) { const v = hcWatchView(W.m.events, W.at).score; $('hw-live').textContent = W.said + ' ' + sideName(W.me) + ' ' + v[0] + ', ' + sideName(W.opp) + ' ' + v[1]; if (mine) hwTell($('hw-live').textContent, hwYours() + ': ' + hwWas(mine)); }
@@ -285,11 +289,12 @@ const HW_HIS = {
   men:{ name:K_('Back Himself##a call: on with it alone'), was:K_('{0} Backs Himself'), scored:K_('He scored.') },
   women:{ name:K_('Back Herself##a call: on with it alone'), was:K_('{0} Backs Herself'), scored:K_('She scored.') },
 };
-/* The reasons, by the question's own ids: the word for one that adds to the chance, and for one that takes from it. A special skill (star) has its own name. */
+/* The reasons, by the question's own ids: the word for one that adds to the chance, and for one that takes from it. A special skill (star) has its own name.
+   near and far are how far there is to go: near helps the one who goes on alone and far the one outside him, so neither says how far that is, which the line does. */
 const HW_WHY = {
   quick:[K_('Quicker##than the player facing them'), K_('Slower##than the player facing them')], hands:[K_('Good Hands'), K_('Poor Hands')],
   fresh:[K_('Fresher##than the player facing them'), K_('Tired')], weak:[K_('Their Weak Side'), K_('Their Strong Side')], seen:[K_('They Expect It'), K_('They Expect It')],
-  near:[K_('Near the Line'), K_('Near the Line')], far:[K_('Long Way Out'), K_('Long Way Out')], safe:[K_('Safest##of the calls on offer')],
+  near:[K_('Within Reach##of the try line'), K_('Less Room##for the player outside')], far:[K_('More Room##for the player outside'), K_('Long Way Out')], safe:[K_('Safest##of the calls on offer')],
 };
 const HW_COUNT = ['', '', K_('two##points'), K_('three##points'), K_('four##points'), K_('five##points'), K_('six##points'), K_('seven##points'), K_('eight##points'), K_('nine##points'), K_('ten##points')];
 const hwMan = n => hkW.names[n - 1] || '';
