@@ -115,6 +115,10 @@ for (const [id, action] of [['btnB','Switch'],['btnC','Sprint']]) {
     if (kind === 'dial') { p.g.axes[9] = -5/7; p.poll(); ok(I.keys.has('PadUp') && I.keys.has('PadRight') && I.keys.size === 2, 'dial: between two is both'); p.g.axes[9] = REST; p.poll(); ok(!I.keys.size, 'and let go is neither'); }
     fire('gamepaddisconnected', { gamepad:p.g }); padStub([]);
   }
+  // a copy of one under no name we know, and the hints
+  { fresh(); const p = make('dial'); p.g.id = 'Gamepad (Vendor: 1a34 Product: 0836)'; padStub([p.g]); fire('gamepadconnected', { gamepad:p.g }); ok(p.tap('X') === 'big' && p.tap('Circle') === 'small', 'a copy under another name is read the same way');
+    const was = D.hintsOn(0); p.tap('Share'); const mid = D.hintsOn(0); p.tap('Share'); ok(mid === !was && D.hintsOn(0) === was, 'Share turns the hints in play off, and on again');
+    const h = $('ph-hint'); h.hidden = false; p.tap('Triangle'); ok(h.hidden, 'a page\'s first-time hint goes at any press'); fire('gamepaddisconnected', { gamepad:p.g }); padStub([]); }
   // another make with no mapping is not taken for one: its first two buttons and its stick, as before
   { fresh(); const p = make('dpad'); p.g.id = 'Xbox Wireless Controller (Vendor: 045e Product: 0b13)'; padStub([p.g]); fire('gamepadconnected', { gamepad:p.g }); const first = p.tap('Square'), second = p.tap('X'); ok(first === 'big' && second === 'small', `another make: its own first two buttons (${first}, ${second})`); fire('gamepaddisconnected', { gamepad:p.g }); padStub([]); }
 }

@@ -107,7 +107,8 @@ const isShoulder = i => i >= 4 && i <= 7;
    Square, X, Circle, Triangle, then the four shoulders, Share, Options, the two stick clicks, PS and the touchpad, and its d-pad is one dial (axis 9: -1 is up, round
    clockwise in sevenths of two, past 1 let go) or four buttons after the touchpad. Read here into the places every other controller uses. */
 const PAD_SONY = [1, 2, 0, 3, 4, 5, 6, 7, 8, 9, 10, 11];    // by the usual place, where it is in a PlayStation controller's own order
-const padSony = gp => gp.mapping !== 'standard' && gp.buttons.length >= 13 && /0?54c|sony|playstation|dual\s?(shock|sense)|wireless controller|ps[345]/i.test(gp.id || '') && !/xbox|045e|45e-|microsoft|057e|nintendo|switch|8bitdo/i.test(gp.id || '');
+// Not by name alone: a copy of one comes under any name, and most plain USB pads keep the same order (their left button first). A dozen buttons and no mapping, then, but for the makes with an order of their own
+const padSony = gp => gp.mapping !== 'standard' && gp.buttons.length >= 12 && !/xbox|x-box|045e|45e-|microsoft|057e|nintendo|switch|joy-?con|8bitdo|2dc8/i.test(gp.id || '');
 const PAD_UP = { pressed:false, value:0 }, PAD_ON = { pressed:true, value:1 };
 function padDial(gp, P) {                                   // the dial as [up, down, left, right]. It says 0 until it is first touched, which would be down and to the right: nothing until it has been seen let go, or straight up, which no resting dial says
   const v = gp.axes.length > 9 ? gp.axes[9] : null; if (v == null) return null;
@@ -156,7 +157,7 @@ function pollPads() {
       const was = !!P.b[i], now = padDown(B[i], i, was);
       if (now === was) continue;
       P.b[i] = now;
-      if (now) { setDev('pad'); if (playing()) P.used = true; }
+      if (now) { setDev('pad'); if (playing()) P.used = true; if (typeof phShut === 'function') phShut(); }   // a page's first-time hint goes at any press, as at a tap or a key (the owner, 27 Dec 2026: "I was unable to select them with the controller")
       // on a menu or a card a rise navigates, and a release still reaches the slot: a button let go there can't stay held into play
       if (now && watching) {
         if (i === BMAP.big || i === BMAP.small || i === BMAP.start) daySkipReplay();
@@ -171,6 +172,7 @@ function pollPads() {
       else if (i === BMAP.small) { if (now && menu) { if (M && M.paused) resume(); else navBack(seat); } else btn(inp, 'b', bit, now); }
       else if (isShoulder(i)) { if (now && menu && typeof pickShoulder === 'function') pickShoulder(seat, i % 2 ? 1 : -1); if (!menu || !now) btn(inp, 'c', bit, now); }   // on the team screen a shoulder jumps a country: the left ones back, the right ones on
       else if (i === BMAP.start) { if (now) padStart(); }
+      else if (i === 8) { if (now && playing() && typeof setHints === 'function') setHints(seat, !hintsOn(seat)); }   // Share: the hints in play off, and on again; their tick is for a finger or a mouse
       else if (i === 2 || i === 3) { if (now && menu) { if (typeof hkPadInfo === 'function' && hkPadInfo()) { /* the match-day sheet: the player sheet */ } else if (typeof pickLift === 'function') pickLift(seat); } }   // X or Y on the team screen: the ring off a card onto its side's buttons, and back; on Head Coach's match-day sheet, the player sheet of the one under the ring (src/ui-coach.js)
       else if (BMAP.dpad[i]) {
         const code = BMAP.dpad[i], d = KEYDIR[code];
@@ -281,7 +283,7 @@ function navLayer() {                                      // the top layer: the
 }
 function navCands(layer) {
   const out = [];
-  for (const el of layer.querySelectorAll('.btn, .team, .seg button, .sw, .ck-tile, .step, summary, .app-action, .fl-r, .my-box[role="button"], .hq-row, .hq-find, .hq-tick, .hz-pl, .hz-lead, .hz-who, .hr-player, .hy-player, .wk-price, .cb-tile, .lg-rung, .hw-range, .tc-set button, [data-scroll], .pad-field')) {   // [data-scroll]: a list that scrolls in its own box (club mode's table and its page's lists), so a controller can land on it and scroll it; .pad-field: a name field (Create Team's, Create Your Own Club's), which A opens for typing   // Head Coach's men (src/ui-coach.js): Squad Day's rows and tick boxes, the match-day sheet's players, leaders and the tray's two names, the player of the match and the close season's names, so a man's sheet opens with a controller too; .fl-r: the team screen's Filter's rows; the home's My Team box, one button (src/ui-menus.js); .ck-tile: Your Look's portraits, locks and faces (src/ui-career.js)
+  for (const el of layer.querySelectorAll('.btn, .team, .seg button, .sw, .ck-tile, .step, summary, .app-action, .fl-r, .my-box[role="button"], .hq-row, .hq-find, .hq-tick, .hz-pl, .hz-lead, .hz-who, .hr-player, .hy-player, .wk-price, .cb-tile, .lg-rung, .hc-tick, .hw-range, .tc-set button, [data-scroll], .pad-field')) {   // [data-scroll]: a list that scrolls in its own box (club mode's table and its page's lists), so a controller can land on it and scroll it; .pad-field: a name field (Create Team's, Create Your Own Club's), which A opens for typing   // Head Coach's men (src/ui-coach.js): Squad Day's rows and tick boxes, the match-day sheet's players, leaders and the tray's two names, the player of the match and the close season's names, so a man's sheet opens with a controller too; .fl-r: the team screen's Filter's rows; the home's My Team box, one button (src/ui-menus.js); .ck-tile: Your Look's portraits, locks and faces (src/ui-career.js)
     if (el.disabled || el.hidden || el.getAttribute('aria-disabled') === 'true' || (el.closest && el.closest('[hidden], [inert]'))) continue;
     const r = el.getBoundingClientRect(); if (!r.width || !r.height) continue;
     if (el !== focusEl && el.hasAttribute && el.hasAttribute('data-scroll') && !navScrolls(el) && r.top >= 0 && r.bottom <= (typeof innerHeight === "number" ? innerHeight : Infinity)) continue;   // a short list all in view: nothing to scroll or bring into view, so never a stop, but where the ring is already: brought into view by it, the list was dropped and Down went back to the top (26 Dec 2026)
