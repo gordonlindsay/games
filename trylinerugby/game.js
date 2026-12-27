@@ -12479,7 +12479,7 @@ let practice = null;
    Since 1.12 it goes up by one with every change that goes live, so whoever is testing can say which copy they have (the owner, 26 Dec 2026:
    "Version number is ok"; tools/version.mjs holds a pull request to it). The app's store version (app/package.json, 1.0.0) is the app's, and
    apart from this. */
-const GAME_VERSION = '1.35';
+const GAME_VERSION = '1.36';
 
 /* =========================================================
    Data
@@ -38528,6 +38528,7 @@ function p3Into(m, man) {
 const r3Stood = new WeakMap();                              // a man stood up to his skeleton, for whoever takes hold of him
 
 /* ---------- drawing ---------- */
+const P3_BAND = 'float band(float v,float at,float least){float w=max(least,fwidth(v)*.75);return smoothstep(at-w,at+w,v);}';   // a trim's edge, never thinner than the picture's own dots
 const p3Shaders = () => {
   const bend = `
 layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;layout(location=2) in vec3 aT;layout(location=3) in vec2 aU;layout(location=4) in vec4 aI;layout(location=5) in vec4 aB;layout(location=6) in vec4 aW;layout(location=7) in vec2 aQ;
@@ -38546,6 +38547,7 @@ void main(){vec4 W;mat3 M;bend(W,M);vW=W.xyz;vR=aP/16000.;vT=aT;vN=aN;vU=aU;vI=a
     R3_HEAD_GLSL + R3_NOISE + R3_LIGHT + `
 in vec3 vW,vR,vT,vN,vA,vB,vC;in vec4 vI;in vec2 vU,vQ;out vec4 o;
 uniform sampler2D uKit,uNum,uNrm,uAlb;uniform vec2 uCell;uniform float uTeam,uMud,uWet,uNear,uRim,uSeed,uShaved,uBold;uniform vec3 uCol[${R3_PARTS.length}],uIris;
+${P3_BAND}
 vec3 fold(vec3 t,vec3 v,float part){float k=part>.5&&part<3.5?.9:.22;return normalize(t+(t-v)*k+vT);}
 void main(){
  float part=floor(vI.x+.5),ao=vI.y/255.;vec3 V=normalize(uEye-vW),nr=part>5.5?normalize(vN):fold(texture(uNrm,vU).xyz*2.-1.,normalize(vN),part),n=normalize(mat3(vA,vB,vC)*nr),base,trim=uCol[2];
@@ -38555,10 +38557,10 @@ void main(){
   base=mix(base,uCol[6],scalp*(uShaved>.5?.8*(n3(vR*900.)*.5+.5):.97));}
  else if(part<1.5){base=texture(uKit,vec2((clamp(vQ.x+.5,0.,1.)*.98+.01+uTeam)*.5,(1.5-vQ.y)/.6)).rgb;
   vec2 q=vec2(vQ.x+.15,1.385-vQ.y)/.30;if(vR.y<0.&&vI.z<60.&&q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.){vec4 t=texture(uNum,(uCell+q)*.25,-uBold);base=mix(base,t.rgb/mix(1.,max(t.a,.02),uBold),mix(t.a,smoothstep(.05,.5,t.a),uBold));}
-  base=mix(base,trim,smoothstep(.548,.554,vI.z/255.));}
+  base=mix(base,trim,band(vI.z/255.,.551,.003));}
  else if(part<2.5)base=trim;
  else if(part<3.5)base=uCol[3];
- else if(part<4.5){base=mix(uCol[4],trim,smoothstep(.238,.232,vQ.y));base*=.93+.07*sin(atan(vR.y-.02,abs(vR.x)-.17)*46.);}
+ else if(part<4.5){base=mix(uCol[4],trim,1.-band(vQ.y,.235,.003));base*=.93+.07*sin(atan(vR.y-.02,abs(vR.x)-.17)*46.);}
  else if(part<5.5){base=mix(uCol[7]*.35+.02,uCol[7],smoothstep(.014,.018,vQ.y));sp=.22;gl=38.;}
  else{vec2 e=(vU-.5)*2.;float r=length(e);base=vec3(.40,.36,.33);if(vU.x>0.){base=mix(base,uIris*.55,smoothstep(.70,.62,r));base=mix(base,vec3(.012),smoothstep(.36,.28,r));}base*=mix(1.,.45,smoothstep(.05,.45,e.y));sp=.7;gl=160.;}
  bool cloth=part>.5&&part<4.5;
@@ -38592,6 +38594,7 @@ const p3Full = () => ({
   manFull:[p3Shaders().man[0], R3_HEAD_GLSL + R3_NOISE + R3_FINE_LIGHT + P3_HUE + `
 in vec3 vW,vR,vT,vN,vA,vB,vC;in vec4 vI;in vec2 vU,vQ;out vec4 o;
 uniform sampler2D uKit,uNum,uNrm,uAlb,uBump;uniform vec2 uCell;uniform float uTeam,uMud,uWet,uNear,uRim,uSeed,uShaved,uBold;uniform vec3 uCol[${R3_PARTS.length}],uIris;
+${P3_BAND}
 void main(){
  float part=floor(vI.x+.5),ao=vI.y/255.;bool cloth=part>.5&&part<4.5,skin=part<.5;vec3 V=normalize(uEye-vW),N=normalize(vN),nr=N,base,trim=uCol[2];
  vec2 at=uSeed*vec2(.071,.113);vec4 grit=mix(texture(uBump,vR.xz*1.7+at,.7),texture(uBump,vR.yz*1.7+at+.37,.7),smoothstep(.45,.80,abs(N.x)));   // soft in z, fine in w: from the front and from the side, one going over into the other, a little blurred, so that it does not crawl
@@ -38603,10 +38606,10 @@ void main(){
   base=mix(base,hue(uCol[6],1.),scalp*thick);}
  else if(part<1.5){base=texture(uKit,vec2((clamp(vQ.x+.5,0.,1.)*.98+.01+uTeam)*.5,(1.5-vQ.y)/.6)).rgb;
   vec2 q=vec2(vQ.x+.15,1.385-vQ.y)/.30;if(vR.y<0.&&vI.z<60.&&q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.){vec4 t=texture(uNum,(uCell+q)*.25,-uBold);base=mix(base,t.rgb/mix(1.,max(t.a,.02),uBold),mix(t.a,smoothstep(.05,.5,t.a),uBold));}
-  base=mix(base,trim,smoothstep(.548,.554,vI.z/255.));}
+  base=mix(base,trim,band(vI.z/255.,.551,.003));}
  else if(part<2.5)base=trim;
  else if(part<3.5){base=uCol[3];mat=vec4(20.,.06,.09,.24);}
- else if(part<4.5){base=mix(uCol[4],trim,smoothstep(.238,.232,vQ.y));base*=.93+.07*sin(atan(vR.y-.02,abs(vR.x)-.17)*46.);mat=vec4(9.,.015,.02,.44);}
+ else if(part<4.5){base=mix(uCol[4],trim,1.-band(vQ.y,.235,.003));base*=.93+.07*sin(atan(vR.y-.02,abs(vR.x)-.17)*46.);mat=vec4(9.,.015,.02,.44);}
  else if(part<5.5){base=mix(uCol[7]*.35+.02,uCol[7],smoothstep(.014,.018,vQ.y));mat=vec4(44.,.26,.10,0.);}
  else{vec2 e=(vU-.5)*2.;float r=length(e);base=vec3(.40,.36,.33);if(vU.x>0.){base=mix(base,uIris*.55,smoothstep(.70,.62,r));base=mix(base,vec3(.012),smoothstep(.36,.28,r));}base*=mix(1.,.45,smoothstep(.05,.45,e.y));mat=vec4(160.,.7,.08,0.);}
 #ifdef CLOTH
@@ -40977,13 +40980,13 @@ function m3Pose(B, clip, frame, ph, v, flip, arm = 0, aim = null) {
 }
 
 /* ---------- asking for a player, and laying him down ---------- */
-const m3Own = s => s.m3 ||= { ph:null, dist:0, yaw:null, key:'', q:null, off:null, left:null, side:false, arm:0, to:null, owed:0, at:-9, cell:null };
+const m3Own = s => s.m3 ||= { ph:null, dist:0, yaw:null, key:'', q:null, off:null, left:null, side:false, arm:0, to:null, hoist:0, owed:0, at:-9, cell:null };
 const m3Cell = m => { const c = m.cell; return c && (c.lot ? c.no === M3.sheets[c.lot].no : M3.tick - c.tick < 3 || m3Held(c.of)) ? c : null; };   // his picture, unless its place on the sheet is another's by now
 function m3Ask(lot, p, s, a) {                              // a: clip, frame, yaw, ph, v, flip, hand, ball, px, tilt. Answers his cell
   const m = m3Own(s);
   const held = m3Held(lot); if (!held || !m3Cell(m)) {     // held, and never seen till now: the one picture of him
     const dt = M3.now - m.at; if (dt > 0.4) { m.q = m.off = m.yaw = m.left = m.to = null; m.key = ''; } m.at = M3.now;   // away a while: he starts afresh
-    m.yaw = m.yaw == null ? a.yaw : m.yaw + r3Wrap(a.yaw - m.yaw)*(RM || M.paused ? 1 : 1 - Math.exp(-dt*16)); m.owed = Math.min(1, m.owed + dt); m.ph = a.ph;
+    m.yaw = m.yaw == null ? a.yaw : m.yaw + r3Wrap(a.yaw - m.yaw)*(RM || M.paused ? 1 : 1 - Math.exp(-dt*16)); m.owed = Math.min(1, m.owed + dt); m.ph = a.ph; m.hoist = m.key && !RM ? m.hoist + ((a.hoist || 0) - m.hoist)*(1 - Math.exp(-dt*24)) : a.hoist || 0;
     const ask = { hand:0, ...a, lot, p, m, key:a.clip + (M3_RUN.has(a.clip) ? '' : a.frame) + !!a.flip + (a.hand || 0), wear:s.wearShot ?? kitWear(p) }; if (!held) M3.asked.push(ask);
     if (!m3Cell(m) || m.cell.ball !== !!ask.ball) m3Try([ask], null);   // his first picture, or the ball come to him or gone this very frame: now, and on his own
   }
@@ -40992,6 +40995,11 @@ function m3Ask(lot, p, s, a) {                              // a: clip, frame, y
 function m3Lay(c, x, y, k, ang, wide = MATCH3D.wide) { ctx.save(); ctx.translate(x, y); if (ang) ctx.rotate(ang); ctx.scale(wide, 1); ctx.drawImage(c.cv, c.x, c.y, c.w, c.h, -c.ox*k, -c.oy*k, c.wide*k, c.tall*k); ctx.restore(); }
 /* As artDraw, for a player of open play or a ruck: false when the pictures of before should draw him. ball: he has it */
 function m3Draw(cam, at, p, s, kk, sc, ang, pose, ball) { return M3.live && M3.M === M && m3As(() => m3Open(cam, at, p, s, kk, sc, ang, pose, ball)); }
+/* Whether a man bound on to him is in the way of the lens, 0 to 1: the ball then goes up his chest, over the tackler's back, or it would be lost behind him */
+function m3Hoist(cam, p) {
+  const k = p.bind; if (!k || k.c !== p) return 0;
+  return Math.max(0, ...[k.q, k.q2].map(q => (q && q.bindOff ? r3Smooth((-(q.bindOff.x*cam.u.x + q.bindOff.y*cam.u.y)/0.7 + 0.35)/0.45) : 0)));   // one level with him counts: he leans across
+}
 function m3Open(cam, at, p, s, kk, sc, ang, pose, ball) {
   const m = m3Own(s), k = kk*sc*MATCH3D.size, flat = bvFlat(cam, s.z); let c;
   if (m3Held('pitch') && (c = m3Cell(m))) { /* as he was. One not seen till now is drawn, once: under a close-up, and as a set piece or a kick slides away */ }
@@ -41004,8 +41012,8 @@ function m3Open(cam, at, p, s, kk, sc, ang, pose, ball) {
     m.arm = hand;
     // the ball goes under the arm nearer the lens, or his back would hide it: the left when he runs to the left of the picture. Well past straight before it changes, so that it does not go to and fro
     { const x = Math.sin(m.yaw ?? yaw); if (x < -0.34) m.side = true; else if (x > -0.1) m.side = false; }
-    const tuck = ball && clip === 'carry' ? (hand ? hand > 0 : m.side) : false;
-    c = m3Ask('pitch', p, s, { clip, frame:pose.frame, yaw, ph:((m.ph ?? artStrideStart(p)) + (back ? -moved : moved)/len + 1000)%1, v, flip:clip === 'carry' ? tuck && !hand : pose.mirror && ART.man.clips[clip].dirs.length === 8, hand, aim, tuck, ball, px:k*V.dpr, tilt:flat });
+    const tuck = !!ball && (hand ? hand > 0 : clip === 'carry' && m.side);   // never in the hand held out, standing in a tackle or not
+    c = m3Ask('pitch', p, s, { clip, frame:pose.frame, yaw, ph:((m.ph ?? artStrideStart(p)) + (back ? -moved : moved)/len + 1000)%1, v, flip:clip === 'carry' ? tuck && !hand : pose.mirror && ART.man.clips[clip].dirs.length === 8, hand, aim, tuck, ball, hoist:ball ? m3Hoist(cam, p) : 0, px:k*V.dpr, tilt:flat });
   }
   if (!c) return false;
   const x = Math.abs(Math.sin(m.yaw)), w = (c.low ? 0.55 + 0.45*x : 0.46)*k, y = (c.low ? 0.85 - 0.30*x : 0.42)*k*flat;
@@ -41069,9 +41077,12 @@ function m3Stand(a) {
 }
 /* The ball he carries: a size up, and from behind out past his hip and before him, or his back would hide it from whoever is running him.
    far: under the arm away from the lens, as when the near one is held out at a man: then further out and ahead, and behind him, never across his back */
-function m3Ball(man, yaw, left, cut, px) {
+function m3Ball(man, yaw, left, cut, px, hoist = 0) {
   const size = cut ? 1.1 : Math.max(MATCH3D.ball, MATCH3D.least*V.dpr/(0.158*px));   // never so small, far up the pitch, that it is lost: cutBall's own least
-  const away = cut ? 0 : r3Smooth((Math.cos(yaw) - 0.25)/0.45), side = 1 - 2*(left || 0), R = [-Math.sin(man.yaw), 0, Math.cos(man.yaw)], far = r3Smooth((-side*Math.sin(yaw) - 0.12)/0.25), out = cut ? 0 : 0.05 + (0.17 + 0.10*(size - MATCH3D.ball) + 0.09*(1 - r3Smooth(Math.abs(Math.sin(yaw))/0.4)) + 0.24*far)*away, on = cut ? 0 : 0.26*far*r3Smooth(Math.cos(yaw)/0.35)*Math.abs(Math.sin(yaw)), o = r3BallModel([man.hold[0] + side*R[0]*out + R[2]*on, man.hold[1] + 0.03*away, man.hold[2] + side*R[2]*out - R[0]*on], man.axis, 0);
+  const c = Math.cos(yaw), s = Math.sin(yaw), away = cut ? 0 : r3Smooth((c - 0.25)/0.45), side = 1 - 2*(left || 0), R = [-Math.sin(man.yaw), 0, Math.cos(man.yaw)], far = r3Smooth((-side*s - 0.12)/0.25);
+  const past = cut ? 0 : far*r3Smooth((c + 0.45)/0.45), front = r3Smooth((Math.abs(s) - 0.56)/0.14);   // past: his body is in the way. front: he runs across the picture, and the way to be seen is before him, not beside him
+  const out = cut ? 0 : 0.05 + (0.17 + 0.10*(size - MATCH3D.ball) + 0.09*(1 - r3Smooth(Math.abs(s)/0.4)) + 0.24*far)*away*(1 - past*front), on = past*(0.10*Math.abs(s) + (0.10 + 0.40*Math.max(0, c))*front), low = 0.17*past;   // low: what is further off stands higher in the picture, and it was up by his shoulder
+  const o = r3BallModel([man.hold[0] + side*R[0]*out + R[2]*on, man.hold[1] + 0.03*away - low + (cut ? 0 : 0.24*hoist*(1 - away)), man.hold[2] + side*R[2]*out - R[0]*on], man.axis, 0);
   for (let i = 0; i < 12; i++) o[i] *= size; return { model:o, near:0.6*away*(1 - far) };
 }
 function m3Make(all, lot) {                                 // lot: which sheet they are for; null, one player on a canvas of his own
@@ -41099,7 +41110,7 @@ function m3Make(all, lot) {                                 // lot: which sheet 
       if (fine) { set(pr, 'uNoise', 'uniform1i', R3_UNIT.noise); set(pr, 'uBump', 'uniform1i', R3_UNIT.bump); set(pr, 'uTint', 'uniform3fv', grade.tint); set(pr, 'uPunch', 'uniform2f', grade.sat, grade.punch); set(pr, 'uRain', 'uniform1f', wx === 'rain' ? 1 : 0); set(pr, 'uThru', 'uniform3fv', r3Unit([sun[0], -0.15, sun[2]])); set(pr, 'uDew', 'uniform1f', 0); set(pr, 'uTime', 'uniform1f', 1); } };
     p3Man(gl, man, a.view, light, {}, st.men[man.track.i], { bold:1, mud:(a.wear & 7)/5*wetter, wet:(a.wear >> 3)/2, rim:sky.rim*1.5, fine:!!fine });
     if (a.ball) {
-      const pr = fine?.P.set || st.programs.set, b = m3Ball(man, a.m.yaw, a.m.left, a.lot === 'cut', a.px), view = Float32Array.from(a.view); view[14] -= 0.12*b.near; gl.useProgram(pr.p); set(pr, 'uView', 'uniformMatrix4fv', false, view); light(pr); bind(1, st.set); set(pr, 'uSet', 'uniform1i', 1);
+      const pr = fine?.P.set || st.programs.set, b = m3Ball(man, a.m.yaw, a.m.left, a.lot === 'cut', a.px, a.m.hoist), view = Float32Array.from(a.view); view[14] -= 0.12*b.near; gl.useProgram(pr.p); set(pr, 'uView', 'uniformMatrix4fv', false, view); light(pr); bind(1, st.set); set(pr, 'uSet', 'uniform1i', 1);
       set(pr, 'uStand', 'uniform3fv', sky.stand); set(pr, 'uShade', 'uniform1f', 0); set(pr, 'uGloss', 'uniform1f', 0.22); set(pr, 'uModel', 'uniformMatrix4fv', false, b.model); gl.bindVertexArray(st.ball.vao); gl.drawArrays(gl.TRIANGLES, 0, st.ball.n);
       // the same dark rim as on the grass and in the air, or a white ball is lost on a white shirt: itself again with no light on it, a dot or so larger, just behind
       const rim = MATCH3D.rim*V.dpr/a.px, big = Float32Array.from(b.model), none = [0, 0, 0]; [0.158, 0.102, 0.102].forEach((r, i) => { const l = hyp(big[4*i], big[4*i+1], big[4*i+2]), k = 1 + rim/(r*l); for (let j = 0; j < 3; j++) big[4*i+j] *= k; });
