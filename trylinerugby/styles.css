@@ -3977,7 +3977,7 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
   .mk-wrap .eyebrow{display:none}   /* its room is the money's and the wages' */
   .mk-wrap .head .btn{padding-inline:9px;font-size:13px}
   .mk-sums{gap:4px 10px}
-  .mk-sums .lbl{font-size:10px;letter-spacing:0}#s-club-market .mk-sums .lbl{font-size:11px}
+  .mk-sums .lbl{font-size:10px;letter-spacing:0}:root:lang(en) #s-club-market .mk-sums .lbl{font-size:11px}
   .mk-sums b{font-size:16px}
   .mk-bar{gap:8px}
   .mk-bar .seg button{padding:0 4px;font-size:13px}
@@ -4949,6 +4949,8 @@ marker.tc-run path{fill:var(--chalk)}
 .hq-find .lbl{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px;text-decoration-color:var(--chalk-dim)}
 :is(.short,.slim,.tiny) .hq-find .lbl{line-height:1.05;text-decoration-thickness:1px;text-underline-offset:1px}   /* two lines of Loosehead Prop */
 .hq-view .hk-headbtns{position:relative;z-index:1}
+@media (orientation:landscape) and (max-width:700px) and (max-height:345px){   /* the longer languages till their own pass: three lines under Sign, and the longest shirt */
+  :root:not(:lang(en)) #mk-side{gap:1px;padding-block:3px}:root:not(:lang(en)) #mk-side .mk-btns .btn{padding-block:0}:root:not(:lang(en)) #mk-side .mk-btns .hsub{font-size:10px;line-height:1.05}:root:not(:lang(en)) .btn.mk-chip{gap:2px;padding-inline:5px} }
 .mk-btns .ph-off .hsub{font-size:11px}
 .btn.ph-off,.btn.ph-off:disabled{opacity:1;border-style:dashed;background:none;color:var(--chalk-dim);cursor:default}
 @media (orientation:landscape) and (max-height:560px){ #s-coach-sheet .hz-head .btn.hk-keybtn{min-height:44px;margin-block:-4px} }   /* whole under a thumb, the page's head no taller for it */
