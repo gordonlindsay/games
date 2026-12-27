@@ -816,7 +816,7 @@ async function browserChecks() {
             const f = p.drawFrom, u = f && f.t > 0 ? Math.min(1, Math.max(0, f.t/f.T)) : 0;
             return T.behind.toS(p.x + (u ? (f.x - p.x)*u : 0), p.y + (u ? (f.y - p.y)*u : 0))[1];
           };
-          CanvasRenderingContext2D.prototype.fillText = function (t, x, y, ...a) { drawn.push(String(t)); at.push([String(t), x, y, String(this.strokeStyle), manY()]); return ft.call(this, t, x, y, ...a); };
+          CanvasRenderingContext2D.prototype.fillText = function (t, x, y, ...a) { drawn.push(String(t)); const live = T.M.tags.find(q => q.call); at.push([String(t), x, y, String(this.strokeStyle), manY(), live ? live.t : null]); return ft.call(this, t, x, y, ...a); };
           return !!T.M;
         }, { kind, cam });
         for (let i = 0; i < 120; i++) { if (await page.evaluate(() => { const M = window.__tryline.M; return M.phase === 'play' && !M.cut && !M.tut && !M.paused && M.clock > 3; })) break; await wait(50); }
@@ -891,17 +891,19 @@ async function browserChecks() {
           return { place:t.place, hit, edge:last[3], plate, man };
         }) : null;
         await wait(900);
+        // its whole life by its own clock, however slowly this machine draws: a frame moves the clock 0.05s at most, so under 20 frames a second a life is 18 frames and takes longer than 0.9s to see
+        await page.waitForFunction(() => !window.__tryline.M.tags.some(t => t.call), null, { timeout:30000 });
         const drawn = await page.evaluate(() => window.__drawn.slice()), at = await page.evaluate(() => window.__at.slice());
         const word = { 'picked-up':'PICKED UP', intercepted:'INTERCEPTED', turnover:'TURNOVER', 'turnover-pressure':'TURNOVER', offload:'OFFLOAD', 'cpu-intercept':null, 'turnover-two':'TURNOVER' }[kind];
         const label = `${kind} at ${W}x${H} on ${CAMS[cam]}`;
         if (kind === 'cpu-intercept') {
           B(r.okNow && !r.call && r.ink === r.want && r.ink !== r.show1, `${label}: the CPU's interception, no call; its banner in Scotland's navy lightened to read (${r.ink}, 3:1 on the plate)`);
         } else {
-          const ys = at.filter(a => a[0] === word && a[3].toLowerCase() === String(r.k).toLowerCase() && a[4] != null).map(a => a[2] - a[4]), jump = ys.length > 1 ? Math.max(...ys.slice(1).map((y, i) => Math.abs(y - ys[i]))) : 0;
+          const seen = at.filter(a => a[0] === word && a[3].toLowerCase() === String(r.k).toLowerCase() && a[4] != null), ys = seen.map(a => a[2] - a[4]), clock = seen.map(a => a[5]), gap = Math.max(...clock.slice(1).map((t, i) => t - clock[i])), jump = ys.length > 1 ? Math.max(...ys.slice(1).map((y, i) => Math.abs(y - ys[i]))) : 0;
           B(r.okNow && r.ring && r.flash && r.call && r.call.toUpperCase() === word, `${label}: staged in a real match (${r.tries} ${r.tries === 1 ? 'try' : 'tries'}), the ring on the new carrier, the call ${r.call}, the flash`);
           B(drawn.includes(word), `${label}: the game's own frames draw it (${drawn.filter(t => t === word).length} frames)`);
           if (process.env.VERBOSE) console.log(label, at.filter(a => a[0] === word).map(a => a[2].toFixed(1) + '/' + (a[4] == null ? '-' : a[4].toFixed(1))).join(' '));
-          B(ys.length > 20 && jump < 12, `${label}: it goes with him for its life and never jumps: its place against his body moves at most ${jump.toFixed(1)}px a frame (${ys.length} frames; from over him to under him is 60px or more, and the jump it once made was 115px)`);
+          B(ys.length > 10 && clock[0] <= 0.15 && clock[clock.length - 1] >= CC.life - 0.1 && gap <= 0.051 && jump < 12, `${label}: it goes with him for its life (${clock.length ? clock[0].toFixed(2) + 's to ' + clock[clock.length - 1].toFixed(2) : 'never seen'}s of ${CC.life}s, no frame missed) and never jumps: its place against his body moves at most ${jump.toFixed(1)}px a frame (${ys.length} frames; from over him to under him is 60px or more, and the jump it once made was 115px)`);
           if (/^(intercepted|turnover)$/.test(kind)) B(r.ink === r.want && r.k === r.want, `${label}: the banner and the call's plate in your colour on the plate (${r.ink})`);
           if (two) B(r.k === r.ringCol && /ff5fd2/i.test(r.k) && two.edge.toLowerCase() === r.k.toLowerCase() && !two.hit, `${label}: Two Player, Player 2's call edged in his pink, ${/^(left|right)$/.test(two.place) ? 'beside him, on his ' + two.place : two.place + ' him'}, clear of Player 1's ring and seat mark (${JSON.stringify(two.plate)} v ${JSON.stringify(two.man)})`);
         }

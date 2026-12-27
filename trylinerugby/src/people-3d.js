@@ -246,7 +246,7 @@ void main(){vec4 W;mat3 M;bend(W,M);vW=W.xyz;vR=aP/16000.;vT=aT;vN=aN;vU=aU;vI=a
  float under=aI.x<.5?(vR.z>.5&&vR.z<1.&&abs(vR.x)<.29?.03:.008):aI.x>2.5&&aI.x<3.5?.018:0.;vec4 f=uView*vec4(W.xyz+normalize(W.xyz-uEye)*under,1.);gl_Position.z=f.z/f.w*gl_Position.w;}`,   // skin is a hair behind the cloth over it, and the shorts behind the shirt
     R3_HEAD_GLSL + R3_NOISE + R3_LIGHT + `
 in vec3 vW,vR,vT,vN,vA,vB,vC;in vec4 vI;in vec2 vU,vQ;out vec4 o;
-uniform sampler2D uKit,uNum,uNrm,uAlb;uniform vec2 uCell;uniform float uTeam,uMud,uWet,uNear,uRim,uSeed,uShaved;uniform vec3 uCol[${R3_PARTS.length}],uIris;
+uniform sampler2D uKit,uNum,uNrm,uAlb;uniform vec2 uCell;uniform float uTeam,uMud,uWet,uNear,uRim,uSeed,uShaved,uBold;uniform vec3 uCol[${R3_PARTS.length}],uIris;
 vec3 fold(vec3 t,vec3 v,float part){float k=part>.5&&part<3.5?.9:.22;return normalize(t+(t-v)*k+vT);}
 void main(){
  float part=floor(vI.x+.5),ao=vI.y/255.;vec3 V=normalize(uEye-vW),nr=part>5.5?normalize(vN):fold(texture(uNrm,vU).xyz*2.-1.,normalize(vN),part),n=normalize(mat3(vA,vB,vC)*nr),base,trim=uCol[2];
@@ -255,7 +255,7 @@ void main(){
   float scalp=smoothstep(1.660,1.690,vR.z-.30*max(0.,vR.y-.02)+.10*smoothstep(.0,-.08,vR.y)-.02+.055*smoothstep(.02,-.05,vR.y))*step(1.5,vR.z);
   base=mix(base,uCol[6],scalp*(uShaved>.5?.8*(n3(vR*900.)*.5+.5):.97));}
  else if(part<1.5){base=texture(uKit,vec2((clamp(vQ.x+.5,0.,1.)*.98+.01+uTeam)*.5,(1.5-vQ.y)/.6)).rgb;
-  vec2 q=vec2(vQ.x+.15,1.385-vQ.y)/.30;if(vR.y<0.&&vI.z<60.&&q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.){vec4 t=texture(uNum,(uCell+q)*.25);base=mix(base,t.rgb,t.a);}
+  vec2 q=vec2(vQ.x+.15,1.385-vQ.y)/.30;if(vR.y<0.&&vI.z<60.&&q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.){vec4 t=texture(uNum,(uCell+q)*.25,-uBold);base=mix(base,t.rgb/mix(1.,max(t.a,.02),uBold),mix(t.a,smoothstep(.05,.5,t.a),uBold));}
   base=mix(base,trim,smoothstep(.548,.554,vI.z/255.));}
  else if(part<2.5)base=trim;
  else if(part<3.5)base=uCol[3];
@@ -280,6 +280,7 @@ void main(){vec4 p=vec4(aP/16000.+aN*.004,1.);p=vec4(dot(uFit[0],p),dot(uFit[1],
 void main(){vec2 t=texture(uPic,vU).rg;float a=clamp((t.g-.42)/max(fwidth(t.g),.08)+.5,0.,1.);if(a<(uNear<1.?.5:.08))discard;vec3 n=normalize(vN),V=normalize(uEye-vW);
  float s=mix(1.,lit(vW,n),uShade),nl=dot(n,uSun),d=max(0.,nl*.7+.3)*mix(.25,1.,s),g=t.r/.43;vec3 c=uHair*pow(g,1.6)*(mix(uBounce,uSky,n.y*.5+.5)*.8+uSunC*d);
  c+=uSunC*(.035+.10*uHair)*pow(max(dot(n,normalize(uSun+V)),0.),16.)*g*s;c+=uSky*.10*pow(1.-max(dot(n,V),0.),3.)*uRim*g;o=vec4(tone(haze(c,vW)),uNear<1.?uNear:a);}`],
+    edge:[R3_HEAD_GLSL + bend + 'uniform float uOut;void main(){vec4 W;mat3 M;bend(W,M);W.xyz+=normalize(M*aN)*uOut;gl_Position=uView*W;gl_Position.z+=.03;}', R3_HEAD_GLSL + 'out vec4 o;void main(){o=vec4(.003,.014,.009,.66);}'],   // the dark round a player of the match (src/match-3d.js)
     shade:[R3_HEAD_GLSL + bend + 'void main(){vec4 W;mat3 M;bend(W,M);gl_Position=uView*W;}', R3_HEAD_GLSL + 'out vec4 o;void main(){o=vec4(1.);}'],
   };
 };
@@ -291,7 +292,7 @@ vec3 hue(vec3 h,float k){float rich=(h.x-h.z)/max(h.x,1e-3);return mix(h,dot(h,v
 const p3Full = () => ({
   manFull:[p3Shaders().man[0], R3_HEAD_GLSL + R3_NOISE + R3_FINE_LIGHT + P3_HUE + `
 in vec3 vW,vR,vT,vN,vA,vB,vC;in vec4 vI;in vec2 vU,vQ;out vec4 o;
-uniform sampler2D uKit,uNum,uNrm,uAlb,uBump;uniform vec2 uCell;uniform float uTeam,uMud,uWet,uNear,uRim,uSeed,uShaved;uniform vec3 uCol[${R3_PARTS.length}],uIris;
+uniform sampler2D uKit,uNum,uNrm,uAlb,uBump;uniform vec2 uCell;uniform float uTeam,uMud,uWet,uNear,uRim,uSeed,uShaved,uBold;uniform vec3 uCol[${R3_PARTS.length}],uIris;
 void main(){
  float part=floor(vI.x+.5),ao=vI.y/255.;bool cloth=part>.5&&part<4.5,skin=part<.5;vec3 V=normalize(uEye-vW),N=normalize(vN),nr=N,base,trim=uCol[2];
  vec2 at=uSeed*vec2(.071,.113);vec4 grit=mix(texture(uBump,vR.xz*1.7+at,.7),texture(uBump,vR.yz*1.7+at+.37,.7),smoothstep(.45,.80,abs(N.x)));   // soft in z, fine in w: from the front and from the side, one going over into the other, a little blurred, so that it does not crawl
@@ -302,7 +303,7 @@ void main(){
   base*=mix(vec3(.95,.91,.89),vec3(1.05,1.04,1.03),grit.z);top=scalp;float thick=.97;if(uShaved>.5&&scalp>0.)thick=.6+.8*(n3(vR*900.)*.5-.25)*(1.-smoothstep(1.5,5.,900.*max(step3.x,max(step3.y,step3.z))));   // stubble, a grain at a time, until a grain is smaller than a dot of the picture
   base=mix(base,hue(uCol[6],1.),scalp*thick);}
  else if(part<1.5){base=texture(uKit,vec2((clamp(vQ.x+.5,0.,1.)*.98+.01+uTeam)*.5,(1.5-vQ.y)/.6)).rgb;
-  vec2 q=vec2(vQ.x+.15,1.385-vQ.y)/.30;if(vR.y<0.&&vI.z<60.&&q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.){vec4 t=texture(uNum,(uCell+q)*.25);base=mix(base,t.rgb,t.a);}
+  vec2 q=vec2(vQ.x+.15,1.385-vQ.y)/.30;if(vR.y<0.&&vI.z<60.&&q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.){vec4 t=texture(uNum,(uCell+q)*.25,-uBold);base=mix(base,t.rgb/mix(1.,max(t.a,.02),uBold),mix(t.a,smoothstep(.05,.5,t.a),uBold));}
   base=mix(base,trim,smoothstep(.548,.554,vI.z/255.));}
  else if(part<2.5)base=trim;
  else if(part<3.5){base=uCol[3];mat=vec4(20.,.06,.09,.24);}
@@ -354,11 +355,11 @@ void main(){vec2 t=texture(uPic,vU).rg;float a=clamp((t.g-.42)/max(fwidth(t.g),.
 });
 const P3_IRIS = ['#5b3a22', '#4a6b7a', '#3a2415', '#5d6b45'];
 /* His programs: one shadow for both settings, and each setting's own man and hair. Only what is not there yet, and each kept as it is made */
-const p3Wants = fine => (fine ? ['shade', 'manFull', 'hairFull'] : ['shade', 'man', 'hair']), p3Has = (gl, fine) => P3.gl?.gl === gl && p3Wants(fine).every(k => P3.gl.P[k]);
+const p3Wants = fine => (fine ? ['shade', 'edge', 'manFull', 'hairFull'] : ['shade', 'edge', 'man', 'hair']), p3Has = (gl, fine) => P3.gl?.gl === gl && p3Wants(fine).every(k => P3.gl.P[k]);
 function* p3Make(G, fine = r3Fine()) {
   const S = p3Shaders();
   for (const k of p3Wants(fine)) if (!G.P[k]) {
-    if (!S[k]) try { G.P[k] = r3FullProgram(G.gl, k, p3Full()); } catch (e) { if (G.gl.isContextLost()) throw e; R3.plain = true; R3.why = String(e && e.message || e); yield* p3Make(G, false); return; }   // a phone whose driver won't have it: the cheap setting
+    if (!S[k]) try { G.P[k] = r3FullProgram(G.gl, k, p3Full()); } catch (e) { if (G.gl.isContextLost()) throw e; R3.plain = R3.refused = true; R3.why = String(e && e.message || e); yield* p3Make(G, false); return; }   // a phone whose driver won't have it: the cheap setting
     else G.P[k] = r3Program(G.gl, S[k]);
     yield;
   }
@@ -399,7 +400,7 @@ function p3Man(gl, m, view, light, frame, k, wear) {
   set(pr, 'uModel', 'uniformMatrix4fv', false, m.model); set(pr, 'uBones', 'uniform4fv', m.bones);
   if (light) {
     set(pr, 'uCol', 'uniform3fv', k.cols); set(pr, 'uIris', 'uniform3fv', r3Hex(P3_IRIS[k.dark ? 2 : m.track.i%4])); set(pr, 'uTeam', 'uniform1f', m.track.p.team); set(pr, 'uCell', 'uniform2fv', k.cell); set(pr, 'uSeed', 'uniform1f', k.seed%100);
-    set(pr, 'uNear', 'uniform1f', m.near ?? 1); set(pr, 'uMud', 'uniform1f', wear.mud); set(pr, 'uWet', 'uniform1f', wear.wet); set(pr, 'uShaved', 'uniform1f', k.hair === 'shaved' ? 1 : 0); set(pr, 'uCap', 'uniform1f', k.hair === 'cap' ? 1 : 0);
+    set(pr, 'uNear', 'uniform1f', m.near ?? 1); set(pr, 'uMud', 'uniform1f', wear.mud); set(pr, 'uWet', 'uniform1f', wear.wet); set(pr, 'uBold', 'uniform1f', wear.bold || 0); set(pr, 'uShaved', 'uniform1f', k.hair === 'shaved' ? 1 : 0); set(pr, 'uCap', 'uniform1f', k.hair === 'cap' ? 1 : 0);
   }
   gl.bindVertexArray(G.vao[m.body.name]); gl.drawElements(gl.TRIANGLES, P3.H.triangles*3, gl.UNSIGNED_SHORT, 0);
   const on = light ? P3_WEAR[k.hair] || P3_WEAR.short : []; if (!on.length) return;
@@ -410,6 +411,10 @@ function p3Man(gl, m, view, light, frame, k, wear) {
   if (whole) gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
   for (const name of on) { const w = G.hair[name], c = R3_PARTS.indexOf(name === 'cap' || name === 'band' ? 'cap' : 'hair')*3; set(h, 'uHair', 'uniform3fv', k.cols.subarray(c, c + 3)); set(h, 'uCloth', 'uniform1f', name === 'cap' || name === 'band' ? 1 : 0); bind(R3_UNIT.hair, w.t); gl.bindVertexArray(w.v); gl.drawElements(gl.TRIANGLES, w.n, gl.UNSIGNED_SHORT, 0); }
   if (whole) gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
+}
+function p3Edge(gl, m, view, out) {                         // a thin dark line round him: himself again, swollen by out metres and set back, so that it shows only where he ends
+  const pr = P3.gl.P.edge, at = pr.at; gl.useProgram(pr.p); gl.uniformMatrix4fv(at.uView, false, view); gl.uniformMatrix4fv(at.uModel, false, m.model); gl.uniform4fv(at.uBones, m.bones); gl.uniform1f(at.uOut, out);
+  gl.bindVertexArray(P3.gl.vao[m.body.name]); gl.drawElements(gl.TRIANGLES, P3.H.triangles*3, gl.UNSIGNED_SHORT, 0);
 }
 /* No two faces quite alike: his head a little longer, wider or deeper, by his shirt and his side. His hair goes with it */
 function p3Face(bones, joint, p) {

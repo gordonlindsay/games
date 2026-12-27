@@ -331,7 +331,7 @@ function goalFigure(g, st, tf, t) {
   const look = lookOf(p), sc = look.h/1.8, drop = g.type === 'drop';
   const time = drop ? KICK.dropT : KICK.runup, release = drop ? 0 : 0.12;
   const travelled = ease3(st/time), stride = (drop ? 0.6 : Math.hypot(1.35,0.9))/(ART.man.stride.run*sc);
-  const foot = u => (Math.floor(4.5 - (1 - u)*8*stride) + 8) & 7;
+  const run = u => 4.5 - (1 - u)*8*stride, foot = u => (Math.floor(run(u)) + 8) & 7;
   let clip = 'carryidle', frame = 0, angle = 0, direction = 1;
   if (tf >= 0.42) { clip = 'idle'; direction = 0; }
   else if (tf >= 0 || st >= time - 0.14) {
@@ -356,10 +356,12 @@ function goalFigure(g, st, tf, t) {
     // The ball is cupped out beyond the sleeve for a kick. The atlas
     // marker is for a runner tucking the ball tightly against the chest.
     grip = { x:hand.x + 0.20*sc, y:hand.y + 0.17*sc, u };
+    const own = m3Hands(p, st < release ? { clip, frame, ph:(run(travelled)/8 + 9)%1, yaw:direction*45*D2R, tilt:0.2, ang:angle } : { clip:drop ? 'carryidle' : 'carry', frame:0, yaw:45*D2R, tilt:0.2 });   // the 3D player's own hands
+    if (own) { const out = 0.4 + 0.6*clamp(st/0.08, 0, 1); grip = { x:(own.x + 0.20*out)*sc, y:(own.y + 0.17*out)*sc, u, own:true }; }   // out beyond his sleeve too, or it looks stuck to his back
   }
   let s = GOAL_SHIRTS.get(p);
   if (!s) { s = {}; GOAL_SHIRTS.set(p,s); }
-  return { p, pose, sc, height, angle, grip, s };
+  return { p, pose, sc, height, angle, grip, s, yaw:direction*45*D2R, ph:(run(travelled)/8 + 9)%1 };
 }
 function drawGoalFigure(cam, it, player) {
   const { p, s, sc, pose, angle, height } = player, k = it.k;
@@ -370,6 +372,7 @@ function drawGoalFigure(cam, it, player) {
   if (stamp) ctx.drawImage(stamp, at.sx - 1.75*k, at.sy - 1.25*k*flat, 3.5*k, 2.5*k*flat);
   // Keep this single close-up on the 64 px/m sheet on smaller phones.
   // Compensate the scale so neither the foot nor the wrist shifts.
+  if (m3Figure(p, s, it.sx, it.sy, k*sc, { clip:pose.clip, frame:pose.frame, yaw:player.yaw, ph:player.ph, tilt:flat, ang:angle })) return;
   const nominal = Math.max(k*height, 47/V.dpr);
   const saved = BV.bakes;
   ART.tick++;
@@ -393,6 +396,7 @@ function drawGoalCharger(cam, it) {
   const height = reach ? 0.91 : 1;
   const stamp = turfShadow(matchConditions(),1), k = it.k, flat = bvFlat(cam,it.z);
   if (stamp) ctx.drawImage(stamp,it.sx-1.75*k,it.sy-1.25*k*flat,3.5*k,2.5*k*flat);
+  if (m3Figure(p, s, it.sx, it.sy, k*sc, { clip:pose.clip, frame:pose.frame, yaw:Math.atan2(across, ahead), ph:(artStrideStart(p) + distance/(r3Gait(6).length*sc))%1, v:6, tilt:flat })) return true;
   const saved = BV.bakes;
   try { return !!artDraw(it,p,s,k,sc*height,0,pose,true); }
   finally { BV.bakes = saved; }
@@ -599,7 +603,7 @@ function drawKick(c, g0) {
     const scale = Math.max(10, pb.k*0.9);
     const spin = player?.grip ? 0.3 + 0.6*easeIO(Math.min(1,player.grip.u*1.6)) : P.held ? 0.3 : tf > 0 ? tf*9 : 0.9;
     cutBall(pb.sx, pb.sy, scale, spin);
-    if (player && P.held) goalFingers(player.p,pb,Math.max(5,scale*0.17),spin);
+    if (player && P.held && !player.grip?.own) goalFingers(player.p,pb,Math.max(5,scale*0.17),spin);
   };
   for (const it of scene) {
     if (it.kind === 'ball') ball();
