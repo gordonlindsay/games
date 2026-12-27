@@ -236,17 +236,18 @@ const fresh = (nat, seed) => { H.end(); H.start({ nat, cat:'men', seed }); H.ann
 {
   const canon = v => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map(q => [q, x[q]])) : x));
   const card = c => c && canon({ ...c, talk:undefined, left:undefined, sim:undefined, layer:undefined });   // Watch's own marks aside, as G1's: a full-time talk still to give, and the card kept for it, included
-  const job = (j = hc()) => canon({ ...j, layer:undefined, live:undefined, leftCard:undefined, pool:j.pool.map(m => ({ ...m, sw:undefined })) });
+  const job = (j = hc()) => canon({ ...j, layer:undefined, live:undefined, leftCard:undefined, iv:undefined, pool:j.pool.map(m => ({ ...m, sw:undefined })) });
+  const asked = () => canon(hc().iv || null);            // the interview's part of the job: the same one, but where a watched match has its Full-Time Talk first, which an Instant never has, and the interview waits for it
   const back = snap => H.set(H.clean(JSON.parse(snap)));
   const watchOut = () => { for (let i = 0; i < 40000 && H.watchState() && H.watchState().mode !== 'full'; i++) { if (H.watchState().mode === 'half') H.watchSecond(); else H.watchFrame(0.25); } const c = H.last(); H.watchFinishTap(); return c; };
   const k0 = HC.knock; HC.knock = 0;
-  let g1 = 0, n = 0, kicked = 0;
+  let g1 = 0, n = 0, kicked = 0, talks = 0;
   const one = (snap, tag) => {
-    back(snap); reseed(1234); const want = JSON.stringify(sheet()), a = H.sim(), ja = job();
+    back(snap); reseed(1234); const want = JSON.stringify(sheet()), a = H.sim(); H.resultShow(); const ja = job(), ia = asked();   // its result on the screen, as the button leaves it and as Watch does: an interview may be asked there (src/coach-interview.js)
     back(snap); reseed(98765); H.watchGo();
     const L = hc().live, kept = !!L && JSON.stringify({ xi:L.s.xi, c:L.s.c, k:L.s.k }) === want; if (kept) kicked++; else ok(false, `${tag}: Watch kicks off with the sheet's seven`);
-    const b = watchOut(); n++;
-    if (card(a) === card(b) && ja === job()) g1++; else ok(false, `${tag}: watched with no input, the Instant card and job`);
+    const b = watchOut(), talk = !!(b && b.talk); n++; if (talk) talks++;
+    if (card(a) === card(b) && ja === job() && (talk || ia === asked())) g1++; else ok(false, `${tag}: watched with no input, the Instant card and job`);
   };
   for (const [nat, seed] of [['ENG', 5], ['FRA', 2], ['WAL', 9]]) {
     fresh(nat, seed); hc().sheet = null;
@@ -262,7 +263,7 @@ const fresh = (nat, seed) => { H.end(); H.start({ nat, cat:'men', seed }); H.ann
     back(JSON.stringify(hc())); H.watchGo(); watchOut();
     ok(!H.get().pool.find(m => m.id === hurt).rs, `${nat}: the knocked player watched from the bench, his run of starts 0`);
   }
-  ok(kicked === n && g1 === n, `Watch from the new sheet kicks off with the seven it picked in ${kicked} of ${n} Tests (a hand-picked seven, a carried one, a carried one with a knock covered; three nations), and watched with no input is Instant's card and job in ${g1} of ${n}`);
+  ok(kicked === n && g1 === n, `Watch from the new sheet kicks off with the seven it picked in ${kicked} of ${n} Tests (a hand-picked seven, a carried one, a carried one with a knock covered; three nations), and watched with no input is Instant's card and job in ${g1} of ${n}, any interview after it with them (but after ${talks} with a talk first)`); ok(talks < n - 3, `most of them with no talk first (${n - talks} of ${n})`);
   // fitness rule B: the same seven watched three Tests in a row is Tired, Spent at a fourth; a Test off and Fresh again; the same as Instant
   const runOf = how => {
     fresh('IRE', 4); hc().sheet = null; H.swapMen(H.bench(hc())[0].id, sheet().xi[5]);
