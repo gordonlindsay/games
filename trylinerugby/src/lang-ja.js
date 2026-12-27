@@ -1022,6 +1022,7 @@ LANG_WORDS.ja = {
   "Play##start the game":"スタート",
   "Back to Skill Games":"スキルゲームへもどる",
   "Training":"練習",
+  "Training##the button on the team page":"練習",
   "Well Played":"ナイスプレー",
   "Have Another Go":"もう一度やろう",
   "Try again: {0}":"もう一回: {0}",

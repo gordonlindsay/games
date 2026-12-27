@@ -19,7 +19,7 @@ const tnWhen = f => (f.kind === 'club' || f.kind === 'champ' ? T_('Before Round 
 /* The button in the bar of Team and Squad: there while there is a game to train for, and Done once it is spent. */
 function tnButton(id, job, on = true) {
   const b = $(id), why = on ? trnWhy(job) : 'none', done = why === 'done'; b.hidden = !!why && !done; if (b.hidden) return;
-  b.innerHTML = `<span data-hfit="11">${T_('Training')}</span>${done ? `<span class="hsub" data-hfit="10">${T_('Done##this game’s training')}</span>` : ''}`;
+  b.innerHTML = `<span data-hfit="11">${T_('Training##the button on the team page')}</span>${done ? `<span class="hsub" data-hfit="10">${T_('Done##this game’s training')}</span>` : ''}`;
 }
 function clubTrainOpen(from = tnFrom) {
   const job = tnJob(); if (!job || !trnKey(job)) { hcHome(); return false; }
