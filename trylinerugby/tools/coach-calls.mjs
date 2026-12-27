@@ -2,8 +2,8 @@
 // calls"). Headless, seeded, through the game's own calls (the last part in Chromium):
 //   1. the model: asked and answered with the side's own call every time, the match is Instant's to the byte; what is offered is true (the odds, the
 //      metres, the last play); each call does what it says
-//   2. who is asked: Full Auto never, Key Moments near enough to kick with seven points or fewer in it (about 25 a season), Every Moment each one won, with the ball or without it
-//      (about 40); never on Kids
+//   2. who is asked about a penalty: Full Auto never, Every Moment each one won, with the ball or without it (about 80 a season), Key Moments those its spacing leaves
+//      (about 60; since 26 Dec 2026 the scrum and the man through take their turns with them: tools/coach-decisions.mjs has those); never on Kids
 //   3. watched: the match waits; the assistant's call every time is Instant; a call leaves every event already shown as it was; Finish Now, a match
 //      left and a reload keep the calls made and take the assistant's for the rest; a call is no tactics change
 //   4. what they are worth: no way of calling them gains more than 6 wins in 100, and each of the three calls is right somewhere
@@ -30,7 +30,7 @@ const card = c => c && canon({ ...c, talk:undefined, left:undefined, sim:undefin
   let same = 0, n = 0, calls = 0, near = 0, good = 0, last = 0, lastOk = 0, goals = 0, exp = 0, shots = 0, taps = 0, lost = 0; const N = 2500;
   for (let q = 0; q < N; q++) {
     const seed = q*7919 + 11, a = U.model(A, B, { seed }), b = U.model(A, B, { seed, ask:(e, c) => c.a }); n++; if (canon(a) === canon(b)) same++;
-    U.model(A, B, { seed, ask:(e, c, now) => { calls++; if (now.x >= M.pen.range) near++; if ((now.x >= M.pen.range) === (c.g > 0) && c.m === Math.round(Math.min(95, now.x + 18) - now.x) && (c.g || c.a === 'corner')) good++; return null; } });
+    U.model(A, B, { seed, ask:(e, c, now, q2) => { if (q2 !== 'pen') return null; calls++; if (now.x >= M.pen.range) near++; if ((now.x >= M.pen.range) === (c.g > 0) && c.m === Math.round(Math.min(95, now.x + 18) - now.x) && (c.g || c.a === 'corner')) good++; return null; } });
     const p = U.model(A, B, { seed, ask:(e, c) => (c.g ? 'posts' : null) }); p.events.forEach((e, i) => { if (!e.call) return; const x = p.events[i + 1]; if (e.call.g) { shots++; exp += e.call.g/100; if (x.k === 'goal') goals++; } if (e.call.z) { last++; if (/^(goal|wide) (half|full|golden)|^touch lineout (turnover )?(half|full|golden)/.test(p.events.slice(i + 1, i + 5).map(y => y.k).join(' '))) lastOk++; } });
     U.model(A, B, { seed, ask:() => 'tap' }).events.forEach((e, i, all) => { if (e.k === 'tap') { taps++; if (all[i + 1].k === 'turnover' && all[i + 1].d === 4 && all[i + 1].t === e.t) lost++; } });
   }
@@ -42,25 +42,30 @@ const card = c => c && canon({ ...c, talk:undefined, left:undefined, sim:undefin
 // 2 and 3. watched
 const start = (sd, nat = 'ENG') => { U.end(); U.start({ nat, cat:'men', seed:sd }); U.announce(); };
 const play = (how, stop = null) => { let asked = 0; for (let i = 0; i < 20000 && U.watchState(); i++) { const w = U.watchState(); if (stop && stop(w, asked)) break; if (w.mode === 'full') break; if (w.mode === 'half') { U.watchSecond(); continue; } if (w.call) { asked++; how(w); continue; } U.watchFrame(0.25); } return asked; };
-const own = w => U.watchCallTap(w.call.a);
+// the match's own answer at the screen's call: the assistant's penalty, a man who backs himself; a scrum has none, so Keep Hold (whatever the screen keeps of the question, U.watchAsk has it)
+const upNow = w => U.watchAsk(w.m, w.at) || {}, isPen = w => !!w.call && upNow(w).q === 'pen', assist = w => w.m.events[w.at - 1].call.a, own = w => U.watchCallTap({ scrum:'hold', through:'go' }[upNow(w).q] || assist(w));
 {
-  const count = [0, 0, 0]; let same = 0, n = 0, key = true;
+  const count = [0, 0, 0]; let same = 0, n = 0, key = true, last = 0, scrums = 0;
   for (const mode of [0, 1, 2]) for (let sd = 1; sd <= 12; sd++) {
     start(sd); st.calls = mode; const snap = JSON.stringify(U.get()); reseed(5); U.sim(); const a = card(U.last()); U.set(U.clean(JSON.parse(snap))); reseed(99); U.watchGo();
-    count[mode] += play(w => { if (mode === 1 && (!w.call.g || (v => Math.abs(v[0] - v[1]))(U.watchView(w.m.events, w.at).score) > 7)) key = false; own(w); }); n++; if (card(U.last()) === a) same++; U.watchFinishTap();
+    last = -99; scrums = 0; count[mode] += play(w => { const a2 = w.m.asks.find(q => q.at === w.at); if (!a2 || (mode === 1 && !a2.led && w.at - last < U.CALL.apart)) key = false; last = w.at; if (a2 && a2.q === 'scrum') scrums++; own(w); }); if (!scrums) { n++; if (card(U.last()) === a) same++; } U.watchFinishTap();   // a scrum called is not what the match does anyway, so only those with none are Instant's
   }
-  ok(same === n, `the assistant's call every time, or Full Auto: the Instant card, ${same} of ${n}`); ok(count[0] === 0 && count[1] > 0 && count[2] > count[1], `asked in 12 matches: Full Auto ${count[0]}, Key Moments ${count[1]}, Every Moment ${count[2]}`); ok(key, 'Key Moments: in range, seven points or fewer in it');
-  let every = 0, some = 0; const N = 6000; for (let q = 0; q < N; q++) U.model(A, B, { seed:q*7919 + 3, ask:(e, c, now) => { every++; if (c.g && Math.abs(now.d) <= U.CALL.close) some++; return null; } }); ok(every*22/N > 72 && every*22/N < 88 && some*22/N > 20 && some*22/N < 30, `a season of 22: Every Moment ${(every*22/N).toFixed(0)}, Key Moments ${(some*22/N).toFixed(0)}`);
+  ok(same === n && n > 14, `the assistant's call every time, or Full Auto: the Instant card, ${same} of ${n}`); ok(count[0] === 0 && count[1] > 0 && count[2] > count[1], `asked in 12 matches: Full Auto ${count[0]}, Key Moments ${count[1]}, Every Moment ${count[2]}`); ok(key, 'Key Moments: only where there is a question, and never within eight events of the last, but for one let through');
+  let every = 0, some = 0; const N = 6000; for (let q = 0; q < N; q++) { const m = U.model(A, B, { seed:q*7919 + 3, ask:() => null }), l = m.asks.filter(a => a.q === 'pen'); st.calls = 2; every += l.filter(a => U.watchAsk(m, a.at)).length; st.calls = 1; some += l.filter(a => U.watchAsk(m, a.at)).length; }
+  ok(every*22/N > 72 && every*22/N < 88 && some*22/N > 55 && some*22/N < 71, `penalties asked about in a season of 22: Every Moment ${(every*22/N).toFixed(0)}, Key Moments ${(some*22/N).toFixed(0)}`);
 }
 {
-  st.calls = 2; start(4); U.watchGo(); play(own, w => !!w.call); const w = U.watchState(), t = w.p, at = w.at; for (let i = 0; i < 200; i++) U.watchFrame(0.25); ok(w.call && w.at === at && w.p === t && w.mode === 'call', 'the match waits for the call'); U.watchPanel('tactics'); ok(U.watchState().mode === 'call', 'Tactics never covers it');
-  const before = canon(w.m.events.slice(0, at)), left = U.watchLeft(); const other = w.call.a === 'tap' ? 'corner' : 'tap'; ok(!U.watchCallTap('nonsense') && U.watchCallTap(other), 'a call, and no other word'); const v = U.watchState(); ok(!v.call && v.mode === 'stats' && canon(v.m.events.slice(0, at)) === before && v.m.events[at].k === other, 'what was shown stands, and the call comes next'); ok(U.watchLeft() === left && U.get().live.w.lv.length === 0, 'no tactics change used'); ok(!U.watchCall(other, at), 'never called twice');
+  st.calls = 2; start(4); U.watchGo(); play(own, isPen); const w = U.watchState(), t = w.p, at = w.at; for (let i = 0; i < 200; i++) U.watchFrame(0.25); ok(w.call && w.at === at && w.p === t && w.mode === 'call', 'the match waits for the call'); U.watchPanel('tactics'); ok(U.watchState().mode === 'call', 'Tactics never covers it');
+  const before = canon(w.m.events.slice(0, at)), left = U.watchLeft(); const other = assist(w) === 'tap' ? 'corner' : 'tap'; ok(!U.watchCallTap('nonsense') && U.watchCallTap(other), 'a call, and no other word'); const v = U.watchState(); ok(!v.call && v.mode === 'stats' && canon(v.m.events.slice(0, at)) === before && v.m.events[at].k === other, 'what was shown stands, and the call comes next'); ok(U.watchLeft() === left && U.get().live.w.lv.length === 0, 'no tactics change used'); ok(!U.watchCall(other, at), 'never called twice');
   X.save(); const kept = canon(U.get().live.w); const saved = memory['tryline.v1']; play(own); const on = card(U.last()); $('s-coach-watch').hidden = true; U.set(null); X.restore(JSON.parse(saved)); U.liveLoad(); ok(kept.includes('"cl"') && !U.get().live && card(U.last()) === on, 'the app closed after a call: loaded, played out as watching on would have been');
 }
 {
-  let same = 0, n = 0; for (let sd = 1; sd <= 14; sd++) { st.calls = 2; 
-    start(sd); const snap = JSON.stringify(U.get()); U.watchGo(); let first = true; play(w => { if (first) { first = false; U.watchCallTap(w.call.a === 'tap' ? 'corner' : 'tap'); } else own(w); }); const a = card(U.last()); if (first) { U.watchFinishTap(); continue; } U.watchFinishTap();
-    U.set(U.clean(JSON.parse(snap))); U.watchGo(); play(w => U.watchCallTap(w.call.a === 'tap' ? 'corner' : 'tap'), (w, k) => k === 1); U.watchFinishTap(); n++; if (card(U.last()) === a) same++; }
+  // the first penalty called the other way, and nothing more asked (the slider on Full Auto): watched on to the end, or Finish Now there
+  const once = () => { let done = false; return { how:w => { if (!done && isPen(w)) { done = true; U.watchCallTap(assist(w) === 'tap' ? 'corner' : 'tap'); st.calls = 0; } else own(w); }, done:() => done }; };
+  let same = 0, n = 0; for (let sd = 1; sd <= 14; sd++) {
+    st.calls = 2; start(sd); const snap = JSON.stringify(U.get()); let f = once(); U.watchGo(); play(f.how); const a = card(U.last()), hit = f.done(); U.watchFinishTap(); if (!hit) continue;
+    st.calls = 2; U.set(U.clean(JSON.parse(snap))); f = once(); U.watchGo(); play(f.how, () => f.done()); U.watchFinishTap(); n++; if (card(U.last()) === a) same++;
+  }
   ok(n > 5 && same === n, `Finish Now after a call: the assistant's for the rest, as watching on (${same} of ${n})`);
 }
 { st.kids = true; st.diff = 0; st.calls = 2; start(4); U.watchGo(); const n = play(own); ok(n === 0 && !/hw-dec/.test($('hw-side').innerHTML), 'Kids: never asked, no slider'); U.watchFinishTap(); st.kids = false; st.diff = 1; }
@@ -68,8 +73,10 @@ const own = w => U.watchCallTap(w.call.a);
 // 4. what they are worth, equal sides: the same seeds for every way
 {
   const last = (c, n) => (c.z ? (n.d > 0 ? 'corner' : n.d >= -3 && c.g >= 55 ? 'posts' : 'tap') : null);
-  const ways = { Posts:c => (c.g ? 'posts' : null), Corner:() => 'corner', Tap:() => 'tap', 'the best found':(c, n) => last(c, n) || (n.x >= 85 ? 'tap' : 'corner'), 'the best in Key Moments':(c, n) => (c.g && Math.abs(n.d) <= U.CALL.close ? last(c, n) || (n.x >= 85 ? 'tap' : 'corner') : null) };
-  const N = 9000, sum = {}; for (let q = 0; q < N; q++) { const seed = q*7919 + 77, b = won(U.model(A, B, { seed })); for (const k in ways) sum[k] = (sum[k] || 0) + won(U.model(A, B, { seed, ask:(e, c, n) => ways[k](c, n) })) - b; }
+  const best = (c, n) => last(c, n) || (n.x >= 85 ? 'tap' : 'corner'), ways = { Posts:c => (c.g ? 'posts' : null), Corner:() => 'corner', Tap:() => 'tap', Scrum:() => 'scrum', 'the best found':best, 'the best in Key Moments':(c, n, on) => (on ? best(c, n) : null) };
+  // Key Moments' own spacing, the scrum and the man through (left alone here) taking their turns
+  const spacing = () => { let at = -99, k = 0; return e => { const on = e - at >= U.CALL.apart && k < U.CALL.most; if (on) { at = e; k++; } return on; }; };
+  const N = 9000, sum = {}; for (let q = 0; q < N; q++) { const seed = q*7919 + 77, b = won(U.model(A, B, { seed })); for (const k in ways) { const up = spacing(); sum[k] = (sum[k] || 0) + won(U.model(A, B, { seed, ask:(e, c, n, q2) => { const on = up(e); return q2 === 'pen' ? ways[k](c, n, on) : null; } })) - b; } }
   const g = Object.fromEntries(Object.entries(sum).map(([k, v]) => [k, 100*v/N])); ok(Object.values(g).every(v => v < 7.5) && g['the best found'] > 3, 'in 100 matches, over the assistant: ' + Object.entries(g).map(([k, v]) => `${k} ${v.toFixed(1)}`).join(', '));   // 6 measured on 60,000 (standard error 0.5 here)
   { const n = 5000, worth = v => { const a = row(v), b = row(v); let d = 0; for (let q = 0; q < n; q++) { const seed = q*7919 + 77; d += won(U.model(a, b, { seed, ask:(e, c, x) => ways['the best found'](c, x) })) - won(U.model(a, b, { seed })); } return 100*d/n; }, lo = worth(1), hi = worth(5); ok(lo < 10.5 && hi > 2.5 && hi < 7.5, `the best found is worth more to a weak side: ${lo.toFixed(1)} at level 1, ${hi.toFixed(1)} at level 5`); }   // 8.3 and 4.9 measured on 30,000
   const at = { late:{ posts:[0, 0], corner:[0, 0], tap:[0, 0] } }; for (let q = 0; q < 24000; q++) { const seed = q*7919 + 5; let i = -1, k = -1, c0 = null; U.model(A, B, { seed, ask:(e, c, n) => { k++; if (i < 0 && c.z && n.t > 0.6 && n.d <= 0 && n.d >= -3 && c.g >= 50) { i = k; c0 = c; } return null; } }); if (i < 0) continue; for (const c of ['posts', 'corner', 'tap']) { let j = 0; const r = won(U.model(A, B, { seed, ask:() => (j++ === i ? c : null) })); at.late[c][0] += r; at.late[c][1]++; } void c0; }

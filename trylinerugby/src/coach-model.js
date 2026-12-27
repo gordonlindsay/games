@@ -4,7 +4,7 @@
    Instant and Skip Ahead play, what finishes a Test left early (hcResolveLive), and what Stage 5's Watch will draw as dots: watching with
    no input is this same stream, event for event, so it is exactly the Instant result.
 
-   modelMatch(a, b, { seed, knockout, levers, start }): a and b are sides { men, row, home, k, kids }:
+   modelMatch(a, b, { seed, knockout, levers, start, from, weak, ask }): a and b are sides { men, row, home, k, kids }:
    - row: the side's five abilities (any object abilityOf reads: a nation, a club, a blend of seven), the only thing a side must have, so a
      club reuses the model unchanged;
    - men: the seven by shirt, 1 to 7 (src/coach-squad.js's players), or nothing. With them each man plays as he is today (hcManAbility: his
@@ -28,21 +28,30 @@
    tactics. Watch logs its levers by e instead of t ({ e, h, side, tac }, and as e the others): due from the first phase after e events, so
    every event already shown stands as it was, and a plan is counted in h, the half it was made in.
    weak: which of side b's own sides is weak, 'left' or 'right' (hcmWeak gives a fixture's), the other then strong, or nothing for neither.
-   Only side a pushing left or right reads it.
+   Only side a reads it: pushing left or right, and in a call to its left or right (ask).
 
-   ask: a penalty side a wins is its coach's to call (the owner, 24 Dec 2026; src/coach-watch.js): ask(e, call, now) with e the events so far (the penalty
-   the last) and call what is offered, { a, g, m, z }: a the call the side makes itself ('posts' or 'corner', drawn as ever), g a kick at
-   goal's odds in hundredths (0 out of range), m the metres a kick to touch gains, z true when any kick is the half's last play; now: { x, d (ahead by), t }. It answers
-   'posts', 'corner' or 'tap' (run from there: HCM.tap), or nothing for the side's own. The same call rides on the penalty's event. With
-   none asked, or a's every time, the match is Instant's, draw for draw.
+   ask: side a's coach asked what to do, in a match being watched (the owner, 24 Dec 2026, penalties, and 26 Dec 2026, his scrums and a man through;
+   src/coach-watch.js, src/coach-calls.js): ask(e, call, now, q), e the number of the event the question hangs on, the last one shown, now { x, d (ahead by), t }
+   and q the question, which has its own call and answers:
+   - 'pen', a penalty side a wins: call { a, g, m, z }: a the call the side makes itself ('posts' or 'corner', drawn as ever), g a kick at goal's odds in
+     hundredths (0 out of range), m the metres a kick to touch gains, z true when any kick is the half's last play. 'posts', 'corner', 'tap' (run from there: HCM.tap)
+     or 'scrum' (packed there; the next question at once if it is won). The same call rides on the penalty's event.
+   - 'scrum', its own scrum won, the half not over: call { short, opts }, 'left', 'hold' or 'right', none of them what the side does anyway.
+   - 'through', a line break of its own whose run is in the balance: call { a:'go', n, from, opts }, 'go' or 'pass'. It is asked before that run is looked at, so his event, already up,
+     says who went through and when, and only once it is answered how far (its m, x and tk).
+   Nothing, or an answer there is not, is what the side does anyway, and so is a: with none asked, all left alone, or a every time, the match is Instant's, draw for
+   draw. What the answers do and what their numbers are made of: HCM_CALLS. The questions put are kept beside the match, in order, as m.asks (only with ask given, and not enumerable, so the
+   match itself reads to the byte as one nobody was asked in): { q, at (e), x (metres to their line), d, t, h, said (the answer, null for the side's own), led (a scrum's or a man
+   through's that follows from the call before it), call (a penalty's), short, n, from, opts }.
 
-   It returns { score, tries, events, deeds, pom, golden, seed }:
+   It returns { score, tries, events, deeds, pom, golden, seed }, and m.asks beside them (above):
    - score and tries by side (a first);
    - events: the whole match in order, one for each phase and moment, each { t, h, k, s, n, x } and sometimes d: t the share of the match
      (each half 0.5 of it, its last play inside it: hcmShare; golden point past 1, GOLD_SHARE of it), h the period (1, 2, 3 golden point),
      k the kind (HCM_KINDS), s the side on the ball (or scoring, or kicking), n his shirt, x where it happened in metres from side a's own
      try line (0 to 100), d the other side's man (the tackler, the man a turnover or a knock-on went to). A score's event carries p, the
-     points; a carry's (tackle, break) m, its metres, and a line break stopped short tk, the tackle that stopped it. A set piece lost (a
+     points; a carry's (tackle, break) m, its metres, and a line break stopped short tk, the tackle that stopped it (one passed on has neither tk nor the line: the
+     next event is the man it went to, his try, his drop or his tackle). A set piece lost (a
      scrum or lineout won against the feed or the throw) is a turnover to the hooker who won it;
    - deeds: what each player did, by side and shirt as the press counts a played Test ('0-1' to '1-7': { team, n, tries, tackles, goals,
      breaks, turnovers, carries, metres, errors }), so form (hcFormPlayed) and the tallies read an Instant Test as a played one;
@@ -106,6 +115,32 @@ const HCM = {
   sim:[0.03, 0.03, 0.25, -0.1, -0.2],                   // the same for simMatch, which plays the round's other fixtures (hcmUp)
   levers:2,                                            // changes of plan a half for each side (Stage 5: a log from before 26 Dec 2026; tactics since have no limit)
   tac:{ open:0.45, own:{ kick:0.42, run:0.18, flanks:-0.14 }, carry:2.2, meet:2.4, weak:0.3, strong:-0.33, odds:0.4 },   // tactics (HC_TAC, below): open a shape's line breaks at both ends (logit), own how much more or less it counts with the ball, by style and push; pushed down one side, carry and meet how many times their usual share your players there carry and theirs facing them tackle, weak and strong those carries' line breaks at a weak side and a strong one (logit); odds how often each of their sides is the weak one
+};
+/* What side a's coach can call in a match being watched (the owner, 26 Dec 2026: "would be good if that was more frequent, like pass out of scrum left or
+   right with gains % increased by that sides wingers ability, freshness etc"; modelMatch's ask; which are put to him, src/coach-calls.js). Nobody asked, or nothing said, none of it is read.
+   - His own scrum, won with the half still on: LEFT goes to his No. 6 against their No. 7, RIGHT to his No. 7 against their No. 6, KEEP HOLD to shirts 1 to 4. One side is the
+     short side, by where the scrum is on the pitch (hcmShort, a stream of its own). The number is the chance of a line break, a whole per cent, and it is the odds the match then
+     plays; a man stopped goes through the breakdown as after any tackle. What moves it, in logits: how he compares with the man facing him (pace and hands, each man against the usual
+     one at his shirt and against his own seven, so the gap between the two squads is in neither and a weaker side's number is as good); who is fresher, each against his own seven's
+     legs, a season's Tired or Spent with it; their weak side or strong one (HCM.tac.weak and strong); Burst and Hand-Off (HCM.lb); and each time that side
+     has been called already. Shape, style and push add to it the points they add to a line break in any phase, and they are in Keep Hold's as in any carry's. The three are made to pull apart,
+     so none is right all the time: the open side breaks the line most and goes furthest, and is lost clearly most often, a stopped man caught behind it; the short side breaks it less
+     and not so far, and is safe; Keep Hold goes nowhere much, but it is the safest of all, the better for a stronger pack, and it runs the clock.
+   - A man through whose run is in the balance: BACK HIMSELF is the run he makes anyway, its number worked out from that run's metres (the match's own, so with the squads'
+     gap in it, and with no tactics, which never move a run). PASS goes to the better placed of the others out wide; its number is a try from it, a dropped pass counted.
+   - SCRUM at a penalty: packed at the mark, and the first question at once if it is won.
+   Measured by tools/coach-decisions.mjs, which says what each is worth and when; the numbers were tuned to its pass marks. */
+const HCM_CALLS = {
+  pace:1.5, hands:1, most:0.7,                         // a wide man against the man facing him: logits a pip of Pace, and of Handling (against his man's Power and Handling); the most either can add or take
+  fresh:2,                                             // and a pip of fatigue between them (HCM.tire: a tired man late in a half is a few tenths behind his side)
+  feed:0.97,                                           // a scrum chosen at a penalty is kept this often (HCM.scrum any other): their pack has just been penalised
+  seen:-0.2,                                           // each time that side has been called before in this match: they expect it
+  risky:0.06,                                          // said to be riskier when it is lost this much oftener than the other side
+  short:{ lb:-1.8, err:-1.1, gain:8, spread:36, stop:1, dt:0.0155 },                    // the short side: the odds before any reason (logit); against any other carry, its knock-ons (logit) and the metres when stopped; a break's metres and their spread; its clock
+  open:{ lb:-0.6, err:2.3, gain:25, spread:46, stop:-10, dt:0.0155 },                  // the open side
+  hold:{ err:-1, to:-0.85, gain:18, spread:42, stop:-4.7, push:1, dt:0.05, carries:3 }, // Keep Hold: to its turnovers and penalties against (logit); push metres a carry for a pip of the packs' Power; dt a carry's clock, so many carries
+  ask:[0.15, 0.85],                                     // a man through is asked about when his own chance of the line is between these: less is no run, more is a try
+  pass:{ lb:0.1, far:0.006, mid:39, pace:1.5, fresh:2, drop:-3.2, hands:1, on:8, short:0.5 },   // the pass: a try's odds (logit) at mid metres out, what a metre further adds (there is more room outside him), his Pace, his legs; a drop's, a pip of his Handling; given after on metres, and a man caught is brought down over the last of the way, this share of what a run stopped short has left
 };
 const HCM_KINDS = ['ko', 'tackle', 'break', 'error', 'turnover', 'kick', 'scrum', 'lineout', 'penalty', 'tap', 'touch', 'try', 'conv', 'miss', 'goal', 'wide', 'out', 'half', 'full', 'golden'];
 /* The plans Stage 5's Tactics offered until 26 Dec 2026 (since then Flanks, Kick and Run, HC_TAC below, and what a log from before it still plays;
@@ -176,6 +211,9 @@ function hcmTac(tac, weak = null) {
 const HCM_CARRY = [1.0, 0.9, 1.0, 0.55, 0.7, 1.0, 0.9];   // who carries, by shirt (forwards' share moved by a plan's fwd)
 const HCM_TACKLE = [1.0, 1.0, 1.0, 0.8, 0.7, 1.0, 0.8];   // who makes the tackle
 const HCM_SIG = x => 1/(1 + Math.exp(-x));
+const hcmHolders = w => w.map((v, i) => (i < 4 ? v : 0));   // who carries when a scrum is kept hold of: the forwards and the scrum-half, in their usual shares
+/* Which side of a scrum is the short one, 'left' or 'right' (side a's own), by where it is on the pitch: from the fixture's seed and the scrum's event, by a stream of its own. */
+const hcmShort = (seed, e) => (hcRng((seed ^ Math.imul(e + 1, 0x9E3779B1) ^ 0x5C2A71D3) >>> 0)() < 0.5 ? 'left' : 'right');
 const GOLD_SHARE = () => 0.5*(typeof ARCADE === 'object' && ARCADE.golden ? ARCADE.golden.len : 0.5);   // golden point's share of the match
 const hcmShare = (h, c, gold) => (h >= 3 ? 1 + gold*Math.min(c/(2*gold), 1 + HCM.last)/(1 + HCM.last) : (h - 1)*0.5 + 0.5*Math.min(c, 1 + HCM.last)/(1 + HCM.last));
 /* A side as the model plays it: each man's five abilities (moved alike to sum to the row), his stars, how fast he tires. ab0 is the row's
@@ -198,7 +236,7 @@ function hcmSide(S) {
   });
   let k = Number.isInteger(S.k) && S.k >= 1 && S.k <= HC.xi ? S.k : 0;
   if (!k) { k = 5; for (let i = 0; i < HC.xi; i++) if (ab0[3][i] > ab0[3][k - 1] + 1e-9) k = i + 1; }
-  return { ab0, load, k, home:S.home ? 1 : 0, plan:HCM_PLANS.standard, name:row.name || '',
+  return { ab0, load, k, home:S.home ? 1 : 0, plan:HCM_PLANS.standard, name:row.name || '', fit:men ? men.map(m => HC.fit[clamp(m.fit | 0, 0, 2)]) : new Array(HC.xi).fill(0),
     burst:has('burst'), crunch:has('crunch'), handoff:has('handoff'), safe:has('safe'), boot:has('boot'), engine:has('engine') };
 }
 /* The two sides as the match plays them. Each ability's gap between them (the sides' weighted means) counts by its weight (HCM.gap), so
@@ -242,7 +280,8 @@ function modelMatch(a, b, o = {}) {
   const score = pts0(o.score), tries = pts0(o.tries);   // a Test finished from a checkpoint starts from its score
   for (const s of [0, 1]) for (let n = 1; n <= HC.xi; n++) deeds[s + '-' + n] = { team:s, n, tries:0, tackles:0, goals:0, breaks:0, turnovers:0, carries:0, metres:0, errors:0 };
   const D = (s, n) => deeds[s + '-' + n];
-  let h = 1, c = 0, att = 0, x = 0, li = 0, hoot = 1, tapped = 0;   // x: metres from the side on the ball's own line
+  const asks = [], seen = { left:0, right:0 };             // the questions side a's coach was asked, in order, and how often each side of a scrum has been called
+  let h = 1, c = 0, att = 0, x = 0, li = 0, hoot = 1, tapped = 0, packed = null;   // x: metres from the side on the ball's own line; packed: a scrum side a has just won, its call to come before the next phase
   // the shape each side last played with the ball, and without it: the mean is what counts (HC_TAC). All of it from a half's kick-off (settle), for what was
   // set before that kick-off was shown (kicked: the events by then), until a phase has been played
   const shape = [[0, 0], [0, 0]], settle = i => { shape[i][0] = shape[i][1] = sides[i].plan.open || 0; }, shaped = i => (shape[i][0] + shape[i][1])/2;
@@ -290,13 +329,23 @@ function modelMatch(a, b, o = {}) {
     c += HCM.dt.score;
     return false;
   };
+  // a scrum fed by the side on the ball: won, or lost to the other side's hooker. Won by side a, what comes next can be called (led: whatever has been asked)
+  const scrum = led => {
+    const won = led ? HCM_CALLS.feed : HCM.scrum, keep = HCM_SIG(Math.log(won/(1 - won)) + HCM.k*HCM.brk.pack*(sides[att].packPow - fatP(sides[att]) - sides[1 - att].packPow + fatP(sides[1 - att])));
+    ev('scrum', att, 2, null);
+    if (R() >= keep) { turnOver(); D(att, 2).turnovers++; ev('turnover', att, 2, null); return false; }
+    if (o.ask && att === 0) packed = { led:!!led };
+    return true;
+  };
   // a penalty won by side s, on the ball at x: what it does (a, the assistant's own), or what you say when it is yours: what is offered rides on the event
   const callOf = (s, pe, a) => {
     if (s !== 0) return a;
     const near = x >= HCM.pen.range;
     pe.call = { a, g:near ? Math.round(100*goalOdds(s, false, x)) : 0, m:Math.round(Math.min(95, x + HCM.pen.touch) - x), z:c >= hoot };
-    const said = o.ask ? o.ask(events.length, pe.call, { x, d:score[0] - score[1], t:pe.t }) : null;
-    return said === 'corner' || said === 'tap' || (said === 'posts' && near) ? said : a;
+    if (!o.ask) return a;
+    const now = { x, d:score[0] - score[1], t:pe.t }, said = o.ask(events.length, pe.call, now, 'pen'), ok = said === 'corner' || said === 'tap' || said === 'scrum' || (said === 'posts' && near);
+    asks.push({ q:'pen', at:events.length, x:100 - x, d:now.d, t:now.t, h, call:pe.call, said:ok ? said : null });
+    return ok ? said : a;
   };
   // the call played, given at c1 on the clock (by: their man on the spot): what it leads to, or null for the kick to touch
   const called = (s, call, c1, by) => {
@@ -305,17 +354,86 @@ function modelMatch(a, b, o = {}) {
       if (R() < HCM.tap.lost) { D(1 - s, by + 1).turnovers++; ev('turnover', 1 - s, by + 1, { d:4 }); turnOver(); return 'dead'; }
       tapped = HCM.tap.lb; return 'on';
     }
+    if (call === 'scrum') { c = c1 + HCM.dt.set; x = clamp(x, 5, 95); return scrum(true) ? 'on' : 'dead'; }   // packed at the mark, five metres out at the nearest: won, the half goes on, however late
     if (call !== 'posts') return null;
     const at = x, k = sides[s].k;
     if (goalKick(s, false, at)) { score3(s, k - 1, 'pen', 3); ev('goal', s, k, { p:3 }); return 'score'; }
     ev('wide', s, k, null); turnOver(); x = 22; return 'dead';
   };
+  // what man ci of side s on the ball and man di who meets him bring to it, as they are now, and the odds of a line break (lb, a logit); down: a carry down the side pushed
+  const meet = (s, ci, di, down) => {
+    const A = sides[s], B = sides[1 - s], P = A.plan, ab = A.ab, bb = B.ab;
+    const tac = HCM.tac.open*(shaped(s)*(P.own || 1) + shaped(1 - s)) + (down ? P.lane.lb : 0);   // what both shapes and the lane do to a line break
+    const fa = fat(A, ci), fd = fat(B, di), fta = fatT(A), ftb = fatT(B), home = lift(s);
+    const pace = ab[0][ci] - fa, power = ab[1][ci] - fa, hands = ab[2][ci] - fa, dPace = bb[0][di] - fd, dPower = bb[1][di] - fd;
+    const dHands = bb[2][di] - fd;
+    const W = HCM.lb.w, q = 0.5*(W[0]*pace + W[1]*hands) + 0.5*(W[0]*A.mean[0] + W[1]*A.mean[2] - fta);
+    const d = 0.5*(W[2]*dPace + W[3]*dPower + W[4]*dHands) + 0.5*(W[2]*B.mean[0] + W[3]*B.mean[1] + W[4]*B.mean[2] - ftb);
+    return { pace, power, hands, dPace, dPower, fta, ftb, home, lb:HCM.lb.base + HCM.k*(q - d + home) + (A.burst[ci] ? HCM.lb.burst : 0) + (A.handoff[ci] ? HCM.lb.handoff : 0) + (P.lb || 0) + tac };
+  };
+  // the breakdown's odds after a tackle by man di on side s's ball: the packs' Power and both sides' Handling (packs), a turnover, a penalty for and against
+  const ruck = (s, di, fta, ftb, home, more = 0) => {
+    const A = sides[s], B = sides[1 - s], packs = HCM.brk.pack*((A.packPow - fatP(A)) - (B.packPow - fatP(B))) + HCM.brk.hands*((A.mean[2] - fta) - (B.mean[2] - ftb)) + home;
+    return { packs, to:HCM_SIG(HCM.to.base - HCM.k*packs + (B.crunch[di] ? HCM.to.crunch : 0) + (A.plan.to || 0) + more), won:HCM_SIG(HCM.pen.base + 0.5*HCM.k*packs), lost:HCM_SIG(HCM.pen.base - 0.5*HCM.k*packs + more) };
+  };
+  const spill = (s, ci, Z, more = 0) => HCM_SIG(HCM.err.base - HCM.err.per*HCM.k*(Z.hands - ((Z.dPace + Z.dPower)/2 - Z.home)) - (sides[s].safe[ci] ? HCM.err.safe : 0) + (sides[s].plan.err || 0) + more);   // a knock-on's odds
+  // the calls (HCM_CALLS). skill: how much more of an ability man i has than the usual man at his shirt (HC_PROFILE), against the same for his seven as a whole, so what lifts them all is not in it;
+  // legs: his fatigue now, worn: a season's Tired or Spent in him, each against his seven's too
+  const above = v => v[0] - v[1].reduce((a, u) => a + u, 0)/HC.xi, worn = (S, i) => above([S.fit[i], S.fit]), legs = (S, i) => fat(S, i) - fatT(S);
+  const skill = (S, i, ki) => { const v = S.ab[ki].map((a, n) => a - HC_PROFILE[n + 1][ki]); return above([v[i], v]) - worn(S, i); }, soft = v => HCM_CALLS.most*Math.tanh(v/HCM_CALLS.most);
+  const whole = p => Math.round(100*clamp(p, 0.01, 0.95));                   // a number as it is shown, and as it is played
+  const total = (l, parts) => parts.reduce((a, [, v]) => a + v, l);
+  const adds = (l, parts) => parts.filter(([, v]) => v).map(([id, v, t]) => ({ id, v:Math.round(100*(HCM_SIG(l) - HCM_SIG(l - v))), ...(t ? { t } : null) }));   // each reason and the points it adds: the number less what it would be without it
+  // a question put at the at-th event, and kept: the option said, or null for one there is not, or for what the side does anyway
+  const put = (q, at, call, more) => {
+    const now = { x, d:score[0] - score[1], t:hcmShare(h, c, gold) }, id = o.ask(at, call, now, q), said = (id !== call.a && call.opts.find(z => z.id === id)) || null;
+    asks.push({ q, at, x:100 - x, d:now.d, t:now.t, h, ...more, opts:call.opts, said:said && said.id });
+    return said;
+  };
+  // side a's own scrum, just won: LEFT, KEEP HOLD or RIGHT. An option has its number (p), its reasons (why), how often it is lost (in 100, the ball theirs by the end of it) and how it is played (play);
+  // odds, for the tools: with the line not broken, a knock-on (e), then a turnover, a penalty for and one against (to, won, lost), the metres it is held for and what his pace adds to a break's (run)
+  const scrumCall = led => {
+    const X = HCM_CALLS, A = sides[0], B = sides[1], P = A.plan, L = P.lane, short = hcmShort(o.seed, events.length), home = lift(0);
+    const any = HCM_SIG(HCM.lb.base), tac = HCM_SIG(HCM.lb.base + (P.lb || 0) + HCM.tac.open*(shaped(0)*(P.own || 1) + shaped(1))) - any;   // the points the shapes, the style and the push add to a line break in any phase
+    const drive = Y => (Y.push || 0)*(A.packPow - fatP(A) - B.packPow + fatP(B));
+    const comes = (p, Y, e, K, run) => ({ lost:Math.round(100*(1 - p/100)*(e + (1 - e)*(K.to + K.lost))), odds:{ e, to:K.to, won:K.won, lost:K.lost, held:(Y.carries || 1)*(HCM.gain.base + HCM.gain.spread/2 + Y.stop + drive(Y)), run }, play:Y });
+    const wide = way => {
+      const i = way === 'left' ? 5 : 6, j = 11 - i, side = way === short ? 'short' : 'open', Y = X[side], weak = !o.weak ? 0 : o.weak === HC_FACING[way] ? HCM.tac.weak : HCM.tac.strong;
+      const parts = [['quick', soft(X.pace*(skill(A, i, 0) - skill(B, j, 0)))], ['hands', soft(X.hands*(skill(A, i, 2) - (skill(B, j, 1) + skill(B, j, 2))/2))],
+        ['fresh', X.fresh*(legs(B, j) - legs(A, i)) + (X.pace + X.hands)*worn(A, i)], ['weak', weak],
+        ['star', A.burst[i] ? HCM.lb.burst : 0, 'burst'], ['star', A.handoff[i] ? HCM.lb.handoff : 0, 'handoff'], ['seen', X.seen*seen[way]]];
+      const l = total(Y.lb + HCM.k*home, parts), p = whole(HCM_SIG(l) + tac), Z = meet(0, i, j);
+      return { id:way, n:i + 1, side, p, why:adds(l, parts), ...comes(p, Y, spill(0, i, Z, Y.err), ruck(0, j, Z.fta, Z.ftb, home), HCM.lb.per*(Z.pace - Z.dPace)), ci:i, di:j };
+    };
+    // Keep Hold's: the odds of any carry, over who may have it and who may meet him
+    const w = hcmHolders(L ? L.carry : HCM_CARRY), sum = v => v.reduce((a, u) => a + u, 0); let ph = 0, eh = 0, th = 0;
+    w.forEach((v, i) => { if (!v) return; const down = !!L && L.ours.includes(i + 1), m = down ? L.meet : HCM_TACKLE; m.forEach((u, j) => { const Z = meet(0, i, j, down), f = v/sum(w)*u/sum(m); ph += f*HCM_SIG(Z.lb); eh += f*spill(0, i, Z, X.hold.err); th += f*ruck(0, j, Z.fta, Z.ftb, home, X.hold.to).to; }); });
+    const p = whole(ph), left = wide('left'), right = wide('right'), hold = { id:'hold', p, why:[], ...comes(p, X.hold, eh, { ...ruck(0, 0, fatT(A), fatT(B), home, X.hold.to), to:th }, 0) };
+    left.risky = left.lost - right.lost >= 100*X.risky; right.risky = right.lost - left.lost >= 100*X.risky;
+    const said = put('scrum', events.length, { short, opts:[left, hold, right] }, { led, short });
+    if (said && said.n) seen[said.id]++;
+    return said;
+  };
+  // man ci through the line at x, met by di: run on, as he does anyway (G: a run's metres), or PASS, where the line is in the balance. The pass said, or null
+  const throughCall = (ci, di, Z, G, led) => {
+    const X = HCM_CALLS, Y = X.pass, A = sides[0], B = sides[1], left = 100 - x, per = HCM.lb.per, go = left <= 8 ? 1 : clamp(1 - (left - G.gain - per*(Z.pace - Z.dPace))/G.spread, 0, 1);   // the run's own metres (phase), past the line
+    if (go < X.ask[0] || go > X.ask[1]) return null;
+    const how = t => (t.id === 'near' && left > (t.mid || Y.mid) ? { id:'far', v:t.v } : { id:t.id, v:t.v, ...(t.t ? { t:t.t } : null) }), mid = G.gain + G.spread/2, pts = v => Math.round(100*per*v/G.spread);
+    const why = [{ id:'near', v:pts((mid - left)/per), mid }, { id:'quick', v:pts(A.ab[0][ci] - A.fit[ci] - B.ab[0][di]) }, { id:'fresh', v:pts(fat(B, di) - fat(A, ci) + A.fit[ci]) }].filter(t => t.v).map(how);
+    const pass = [6, 5].filter(i => i !== ci).map(i => {
+      const parts = [['near', Y.far*(left - Y.mid)], ['quick', soft(Y.pace*skill(A, i, 0))], ['fresh', Y.pace*worn(A, i) - Y.fresh*legs(A, i)], ['star', A.burst[i] ? HCM.lb.burst : 0, 'burst']];
+      const l = total(Y.lb, parts), drop = HCM_SIG(Y.drop - Y.hands*(skill(A, i, 2) + worn(A, i)));
+      return { id:'pass', n:i + 1, p:whole(HCM_SIG(l)*(1 - drop)), why:adds(l, parts).map(how), lost:Math.round(100*drop), drop, ci:i };
+    }).sort((a, b) => b.p - a.p)[0];
+    return put('through', events.length + 1, { a:'go', n:ci + 1, from:Math.round(x), opts:[{ id:'go', n:ci + 1, p:Math.round(100*go), why }, pass] }, { led, n:ci + 1, from:Math.round(x) });
+  };
   // one phase for the side on the ball: 'on' to go on, 'dead' for a dead ball (it may end a half past its hooter), 'score' for a score
   const phase = () => {
     const s = att, A = sides[s], B = sides[1 - s], P = A.plan;
     shape[s][0] = P.open || 0; shape[1 - s][1] = B.plan.open || 0; played = true;
+    const say = packed ? scrumCall(packed.led) : null, C = say && say.play; packed = null;   // a scrum of yours called: who carries, and how it differs from any other phase
     const zone = P.zone || HCM.kick.zone, run = tapped; tapped = 0;
-    if (!run && x < zone && R() < HCM.kick.p*(P.kick || 1)) {                       // a kick for territory: the ball to the other side
+    if (!say && !run && x < zone && R() < HCM.kick.p*(P.kick || 1)) {                       // a kick for territory: the ball to the other side
       const f = HCM.kick.by - 1, kick = A.ab[3][f] - fat(A, f)*0.5;
       const edge = P.cover ? P.cover*(HCM.kick.per*(kick - (B.ab[3][f] - fat(B, f)*0.5)) + HCM.kick.boot*((A.boot[f] ? 1 : 0) - (B.boot[f] ? 1 : 0))) : 0;   // the other side's cover against a better boot
       const gain = HCM.kick.gain + HCM.kick.per*(kick - 3) + (A.boot[f] ? HCM.kick.boot : 0) + (P.gain || 0) - edge + (R() - 0.5)*HCM.kick.spread;
@@ -323,18 +441,22 @@ function modelMatch(a, b, o = {}) {
       x = clamp(x + gain, x + 5, 95); turnOver(); c += HCM.dt.kick*(P.kdt || 1);
       return 'dead';
     }
-    const L = P.lane, ci = pick(L ? L.carry : HCM_CARRY, P.fwd || 1), down = !!L && L.ours.includes(ci + 1), di = pick(down ? L.meet : HCM_TACKLE), ab = A.ab, bb = B.ab;   // down: a carry down the side pushed
-    const tac = HCM.tac.open*(shaped(s)*(P.own || 1) + shaped(1 - s)) + (down ? L.lb : 0);   // what both shapes and the lane do to a line break
-    const fa = fat(A, ci), fd = fat(B, di), fta = fatT(A), ftb = fatT(B), home = lift(s);
-    const pace = ab[0][ci] - fa, power = ab[1][ci] - fa, hands = ab[2][ci] - fa, dPace = bb[0][di] - fd, dPower = bb[1][di] - fd;
-    const dHands = bb[2][di] - fd;
-    const W = HCM.lb.w, q = 0.5*(W[0]*pace + W[1]*hands) + 0.5*(W[0]*A.mean[0] + W[1]*A.mean[2] - fta);
-    const d = 0.5*(W[2]*dPace + W[3]*dPower + W[4]*dHands) + 0.5*(W[2]*B.mean[0] + W[3]*B.mean[1] + W[4]*B.mean[2] - ftb);
+    const L = P.lane, carry = L ? L.carry : HCM_CARRY, down = i => !!L && L.ours.includes(i + 1), met = i => pick(down(i) ? L.meet : HCM_TACKLE);   // down: a carry down the side pushed
+    let ci = say && say.n ? say.ci : pick(say ? hcmHolders(carry) : carry, P.fwd || 1), di = say && say.n ? say.di : met(ci), Z = meet(s, ci, di, down(ci));
     D(s, ci + 1).carries++;
-    c += HCM.dt.phase;
-    if (R() < HCM_SIG(HCM.lb.base + HCM.k*(q - d + home) + (A.burst[ci] ? HCM.lb.burst : 0) + (A.handoff[ci] ? HCM.lb.handoff : 0) + (P.lb || 0) + tac + run)) {   // a line break
-      const gain = Math.max(8, HCM.lb.gain + R()*HCM.lb.spread + HCM.lb.per*(pace - dPace));
+    c += C ? C.dt : HCM.dt.phase;
+    if (R() < (say ? say.p/100 : HCM_SIG(Z.lb + run))) {   // a line break
+      const G = C || HCM.lb, gain = Math.max(8, G.gain + R()*G.spread + HCM.lb.per*(Z.pace - Z.dPace)), pass = o.ask && s === 0 ? throughCall(ci, di, Z, G, !!say) : null;
       D(s, ci + 1).breaks++;
+      if (pass) {                                          // called: the ball to the man outside him, who scores, drops it or is brought down
+        const Y = HCM_CALLS.pass, r = R(), n = pass.ci, j = 11 - n, left = 100 - x;
+        if (r < pass.p/100) { D(s, ci + 1).metres += Math.round(left); ev('break', s, ci + 1, { d:di + 1, m:Math.round(left) }); x = 100; tryScored(n, h >= 3); return 'score'; }
+        const m = Math.min(Y.on, left/2); D(s, ci + 1).metres += Math.round(m); x += m; ev('break', s, ci + 1, { d:di + 1, m:Math.round(m) }); D(s, n + 1).carries++;
+        if (r < pass.p/100 + pass.drop) return knockOn(s, n, j);
+        // brought down, nearer the line than a run stopped short (least: the shortest that run can be)
+        const least = Math.max(8, G.gain + HCM.lb.per*(Z.pace - Z.dPace)), g = Math.max(0.5, left - m - (left - least)*Y.short*(1 - R())); x += g; D(s, n + 1).metres += Math.round(g); D(1 - s, j + 1).tackles++; ev('tackle', s, n + 1, { d:j + 1, m:Math.round(g) });
+        return 'on';
+      }
       if (x + gain >= 100) {
         const n = ci < 3 && R() < HCM.finish ? 5 + Math.floor(R()*2) : ci;   // a forward's break run in by the centre or the wing
         D(s, ci + 1).metres += Math.round(100 - x);
@@ -347,30 +469,24 @@ function modelMatch(a, b, o = {}) {
       D(1 - s, di + 1).tackles++;
       return 'on';
     }
-    const pres = (dPace + dPower)/2 - home;
-    if (R() < HCM_SIG(HCM.err.base - HCM.err.per*HCM.k*(hands - pres) - (A.safe[ci] ? HCM.err.safe : 0) + (P.err || 0))) {   // a knock-on: their scrum
-      D(s, ci + 1).errors++;
-      ev('error', s, ci + 1, { d:di + 1 });
-      turnOver(); c += HCM.dt.set;
-      const keep = HCM_SIG(Math.log(HCM.scrum/(1 - HCM.scrum)) + HCM.k*HCM.brk.pack*(sides[att].packPow - fatP(sides[att]) - sides[1 - att].packPow + fatP(sides[1 - att])));
-      ev('scrum', att, 2, null);
-      if (R() >= keep) { turnOver(); D(att, 2).turnovers++; ev('turnover', att, 2, null); }
-      return 'dead';
+    if (R() < spill(s, ci, Z, C && C.err)) return knockOn(s, ci, di);
+    const more = C ? C.stop + (C.push || 0)*(A.packPow - fatP(A) - B.packPow + fatP(B)) : 0;   // a called carry's metres against any other's
+    for (let left = C && C.carries || 1; ; left--) {     // tackled: once, or for a scrum kept hold of a few times over, the forwards and the scrum-half in turn
+      const gain = clamp(HCM.gain.base + R()*HCM.gain.spread + HCM.gain.per*(Z.power - Z.dPower + Z.home) + more, HCM.gain.min + Math.min(0, more), HCM.gain.max);
+      x += gain; if (C && x < 1) x = 1; D(s, ci + 1).metres += Math.round(gain); D(1 - s, di + 1).tackles++;
+      if (x >= 100) { x = 100; ev('tackle', s, ci + 1, { d:di + 1, m:Math.round(gain) }); tryScored(ci, h >= 3); return 'score'; }   // driven over
+      ev('tackle', s, ci + 1, { d:di + 1, m:Math.round(gain) });
+      if (left <= 1) break;
+      ci = pick(hcmHolders(carry)); di = met(ci); Z = meet(s, ci, di, down(ci)); D(s, ci + 1).carries++; c += C.dt;
     }
-    const gain = clamp(HCM.gain.base + R()*HCM.gain.spread + HCM.gain.per*(power - dPower + home), HCM.gain.min, HCM.gain.max);
-    x += gain; D(s, ci + 1).metres += Math.round(gain); D(1 - s, di + 1).tackles++;
-    if (x >= 100) { x = 100; ev('tackle', s, ci + 1, { d:di + 1, m:Math.round(gain) }); tryScored(ci, h >= 3); return 'score'; }   // driven over
-    ev('tackle', s, ci + 1, { d:di + 1, m:Math.round(gain) });
     // the breakdown
-    const packs = HCM.brk.pack*((A.packPow - fatP(A)) - (B.packPow - fatP(B))) + HCM.brk.hands*((A.mean[2] - fta) - (B.mean[2] - ftb)) + home;   // the packs' Power and both sides' Handling
-    const r = R(), pTo = HCM_SIG(HCM.to.base - HCM.k*packs + (B.crunch[di] ? HCM.to.crunch : 0) + (P.to || 0));
-    const pFor = HCM_SIG(HCM.pen.base + 0.5*HCM.k*packs), pAgainst = HCM_SIG(HCM.pen.base - 0.5*HCM.k*packs);
+    const K = ruck(s, di, Z.fta, Z.ftb, Z.home, C && C.to), r = R(), pTo = K.to, pFor = K.won, pAgainst = K.lost;
     if (r < pTo) { D(1 - s, di + 1).turnovers++; ev('turnover', 1 - s, di + 1, { d:ci + 1 }); turnOver(); return 'dead'; }
     if (r < pTo + pFor) {                                                    // their penalty: a shot at goal, else to touch
       const pe = ev('penalty', s, ci + 1, null), c1 = c; c += HCM.dt.pen;
       const call = callOf(s, pe, x >= HCM.pen.range && R() < HCM.pen.shot ? 'posts' : 'corner'), done = called(s, call, c1, di); if (done) return done;
       x = Math.min(95, x + HCM.pen.touch); ev('touch', s, A.k, null);
-      const keep = HCM_SIG(Math.log(HCM.lineout/(1 - HCM.lineout)) + HCM.k*packs);
+      const keep = HCM_SIG(Math.log(HCM.lineout/(1 - HCM.lineout)) + HCM.k*K.packs);
       ev('lineout', s, 2, null);
       if (R() >= keep) { turnOver(); D(att, 2).turnovers++; ev('turnover', att, 2, null); }
       return 'dead';
@@ -384,9 +500,17 @@ function modelMatch(a, b, o = {}) {
     }
     return 'on';
   };
+  // a knock-on by man ci of side s, met by man di: their scrum
+  const knockOn = (s, ci, di) => {
+    D(s, ci + 1).errors++;
+    ev('error', s, ci + 1, { d:di + 1 });
+    turnOver(); c += HCM.dt.set;
+    scrum(false);
+    return 'dead';
+  };
   // a period: kicked off by side ko, played to its hooter (end, in the clock) and on until the ball is dead
   const period = (ko, end, c0 = 0) => {
-    c = c0; hoot = end; tapped = 0; kicked = events.length; played = false; settle(0); settle(1); kickOff(ko);
+    c = c0; hoot = end; tapped = 0; packed = null; kicked = events.length; played = false; settle(0); settle(1); kickOff(ko);
     for (let guard = 0; guard < 400; guard++) {
       pull();
       if (c >= end && score[att] > score[1 - att] && h < 3) { ev('out', att, sides[att].k, null); return; }   // ahead at the hooter: kicked out
@@ -409,7 +533,8 @@ function modelMatch(a, b, o = {}) {
     period(R() < 0.5 ? 0 : 1, 2*gold, g0);   // golden point's hooter: its share of the match in the clock's halves
     ev('full', 0, 0, null);
   }
-  return { score, tries, events, deeds, pom:hcmPom(deeds), golden, seed:o.seed >>> 0 };
+  const out = { score, tries, events, deeds, pom:hcmPom(deeds), golden, seed:o.seed >>> 0 };
+  return o.ask ? Object.defineProperty(out, 'asks', { value:asks }) : out;
 }
 /* The player of the match from the deeds (5 a try, 2 a goal, 1 a tackle, 2 a line break or a turnover won), ties to the more metres, then
    side a, then the lower shirt; null when nobody did anything. */

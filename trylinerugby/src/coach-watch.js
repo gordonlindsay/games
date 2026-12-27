@@ -9,13 +9,16 @@
      row. No substitutions, ever. A match kicks off with the job's own tactics, and a change made in it is the job's too, so the next one starts
      with it. Until that day it was the model's four plans (Balanced, Keep It Tight, Play Wide, Kick for Territory), at most HCM.levers (2) changes a half:
      hcWatchPlan still makes one, and a log that holds them still plays exactly as it did.
-   - Penalty calls (the owner, 24 Dec 2026): Decisions, a slider of three stops, says how much plays itself: Full Auto (never asked), Key
-     Moments (the default: your penalties near enough to kick at goal with HC_CALL.close points or fewer between the sides, about 25 a season)
-     and Every Moment (each one you win, about 40). Asked, the match waits for Posts (in range), Corner or Tap; the assistant's is marked, and
-     it is what the match would have done, so calling it every time, or never being asked, is Instant exactly. A call is no tactics change.
-     Kids: never asked, no slider. The best calls there are win about 6 more in 100 (tools/coach-calls.mjs).
+   - The calls (the owner, 24 Dec 2026, penalties; 26 Dec 2026: "would be good if that was more frequent, like pass out of scrum left or right with
+     gains % increased by that sides wingers ability, freshness etc"): the match waits at a penalty of yours (Posts in range, Corner, Tap or Scrum; the
+     assistant's is marked), at your own scrum won (Left, Keep Hold or Right) and at a man through whose run is in the balance (Back Himself or Pass). The
+     questions and their numbers are the match model's (HCM_CALLS, src/coach-model.js); which are put to you, what the card says and what your
+     calls brought are src/coach-calls.js. Decisions, a slider of three stops, says how much plays itself: Full Auto (never asked), Key Moments (the
+     default) and Every Moment. The assistant's penalty and Back Himself are what the match does anyway, and so is a question left alone: called every
+     time, or never asked, it is Instant exactly. A call is no tactics change. Kids: never asked, no slider.
    - The lever log: hc.live.w holds the kick-off mood (m0) and tactics (tac, none for the default), each change ({ e, h, tac }, the whole of them, or { e, h, plan }:
-     from the e-th event shown, in half h) and the half-time talk ({ e, id, out, fit, twice, m1 }) and each penalty called against the assistant ({ e, c }: cl, none where there is none). The whole match is the model's from the log, so leaving, closing the app or Finish
+     from the e-th event shown, in half h) and the half-time talk ({ e, id, out, fit, twice, m1 }) and each call that is not what the match does anyway (cl, none where there
+     is none: { e, c } a penalty's, { e, q, c } a scrum's or a man through's, q the question, e the event it hangs on). The whole match is the model's from the log, so leaving, closing the app or Finish
      Now from any moment is exactly watching on from there (hcWatchResolve, through hcResolveLive and hcLiveLoad).
    - Growth: a start under Watch is counted (sw, x1.05, hcGrowth), never on Kids. Kids: Watch with the talks, no tactics.
    - A club's league game (Club 2) is watched the same way: the job is hcJob()'s, the club's while its screens are up. With both jobs held
@@ -24,7 +27,10 @@
      made of attempted, possession, territory, a momentum that decays (display only) and its line for the half-time and full-time chart.
    ========================================================= */
 const HC_WATCH_UNITS = [{ id:'front', name:K_('Up Front'), n:[1, 2, 3] }, { id:'halves', name:K_('Halves##the scrum-half and fly-half'), n:[4, 5] }, { id:'wide', name:K_('Out Wide'), n:[6, 7] }];
-const HC_CALL = { names:{ posts:K_('Posts##a penalty call'), corner:K_('Corner##a penalty call'), tap:K_('Tap##a penalty call') }, modes:[K_('Full Auto'), K_('Key Moments'), K_('Every Moment')], close:7 };
+/* The calls: a penalty's by name, the Decisions slider's stops, Key Moments' spacing (events between one question and the next, and the most a match;
+   src/coach-calls.js), and what a log may hold, by question (a man who backs himself is what the match does anyway, so it is never there). */
+const HC_CALL = { names:{ posts:K_('Posts##a penalty call'), corner:K_('Corner##a penalty call'), tap:K_('Tap##a penalty call'), scrum:K_('Scrum##a penalty call') }, modes:[K_('Full Auto'), K_('Key Moments'), K_('Every Moment')], apart:8, most:7,
+  of:{ pen:['posts', 'corner', 'tap', 'scrum'], scrum:['left', 'hold', 'right'], through:['pass'] } };
 const HC_WATCH_STATES = { up:K_('Winning##a battle on the pitch'), even:K_('Even##a battle on the pitch'), down:K_('Losing##a battle on the pitch') };
 /* The live Watch: its lever log as saved, or null. */
 const hcWatchLive = (hc = hcJob()) => (hc && hc.live && hc.live.w ? hc.live : null);
@@ -56,7 +62,7 @@ function hcWatchMatch(hc = hcJob()) {
   if (!L || !f || f.kind !== L.kind || f.round !== L.round) return null;
   const s = L.s && hcSheetOk(hc, L.s) ? L.s : hcSheet(hc);
   const seed = hcSeedFor(hc, f.kind, f.round);
-  return modelMatch(hcModelUs(hc, f, s, L.w.m0), hcModelThem(f), { seed, weak:hcmWeak(seed), knockout:hcKO(f), levers:hcWatchLevers(hc, f, s, L.w), ask:e => { const x = (L.w.cl || []).find(q => q.e === e); return x ? x.c : null; } });
+  return modelMatch(hcModelUs(hc, f, s, L.w.m0), hcModelThem(f), { seed, weak:hcmWeak(seed), knockout:hcKO(f), levers:hcWatchLevers(hc, f, s, L.w), ask:(e, call, now, q) => { const x = (L.w.cl || []).find(y => y.e === e && (y.q || 'pen') === q); return x ? x.c : null; } });
 }
 /* The tactics in force once at events have been shown (Infinity: the latest), from those the match kicked off with (W: hc.live.w). A plan in the log
    is the tactics that play as it did (HC_PLAN_TAC). */
@@ -110,18 +116,18 @@ function hcWatchPlan(plan, at) {
   save();
   return { ok:true, plan, left:hcWatchLeft(W, h) };
 }
-/* Is the coach asked about the at-th event shown, a penalty of yours: by the Decisions setting, never on Kids. */
-function hcWatchAsks(m, at) {
-  const e = at ? m.events[at - 1] : null;
-  if (!e || e.k !== 'penalty' || !e.call || hcKidsOn() || !settings.calls) return false;
-  if (settings.calls === 2) return true;
-  const v = hcWatchView(m.events, at).score; return e.call.g > 0 && Math.abs(v[0] - v[1]) <= HC_CALL.close;
-}
-/* The call made ('posts', 'corner' or 'tap') at the at-th event shown, a penalty of yours: logged where it is not what the side does anyway. */
+/* Is the coach asked about the at-th event shown, a penalty of yours (hcWatchAsk, src/coach-calls.js, has every question). */
+const hcWatchAsks = (m, at) => (hcWatchAsk(m, at) || {}).q === 'pen';
+/* The call made at the at-th event shown, one of that question's own (a penalty's 'posts', 'corner', 'tap' or 'scrum'; a scrum's 'left', 'hold' or 'right'; a man
+   through's 'go' or 'pass'): logged with its question where it is not what the match does anyway. True when made. */
 function hcWatchCall(c, at) {
-  const hc = hcJob(), L = hcWatchLive(hc), m = L && hcWatchMatch(hc), e = m && at ? m.events[at - 1] : null, W = L && L.w;
-  if (!e || !e.call || !HC_CALL.names[c] || hcKidsOn() || (c === 'posts' && !e.call.g) || at < W.at || (W.cl || []).some(q => q.e >= at)) return false;
-  if (c !== e.call.a) W.cl = [...(W.cl || []), { e:at, c }];
+  const hc = hcJob(), L = hcWatchLive(hc), m = L && hcWatchMatch(hc), a = m && at ? m.asks.find(z => z.at === at) : null, W = L && L.w;
+  if (!a || hcKidsOn() || at < W.at || (W.cl || []).some(z => z.e >= at)) return false;
+  const own = a.q === 'pen' ? a.call.a : a.q === 'through' ? 'go' : null;
+  if (c !== own) {
+    if (!HC_CALL.of[a.q].includes(c) || (c === 'posts' && !a.call.g)) return false;
+    W.cl = [...(W.cl || []), { e:at, ...(a.q === 'pen' ? null : { q:a.q }), c }];
+  }
   W.at = Math.max(W.at, at);
   save();
   return true;
@@ -195,7 +201,10 @@ function hcWatchClean(w) {
   const ht = H && Number.isInteger(H.e) && H.e > 0 && H.e <= 5000 && HC_HALF[H.id] && [-1, 0, 1].includes(H.out) && Number.isFinite(H.m1)
     ? { e:H.e, id:H.id, out:H.out, fit:['right', 'even', 'wrong'].includes(H.fit) ? H.fit : 'even', twice:H.twice === true, m1:clamp(H.m1, -1, 1) } : null;
   const cl = [];
-  for (const x of Array.isArray(w.cl) ? w.cl.slice(0, 60) : []) if (x && Number.isInteger(x.e) && x.e > (cl.length ? cl[cl.length - 1].e : 0) && x.e <= 5000 && Object.keys(HC_CALL.names).includes(x.c)) cl.push({ e:x.e, c:x.c });
+  for (const x of Array.isArray(w.cl) ? w.cl.slice(0, 60) : []) {
+    const q = x && (x.q === undefined ? 'pen' : ['scrum', 'through'].includes(x.q) ? x.q : null);   // a penalty's has no question named, as before 26 Dec 2026
+    if (q && Number.isInteger(x.e) && x.e > (cl.length ? cl[cl.length - 1].e : 0) && x.e <= 5000 && HC_CALL.of[q].includes(x.c)) cl.push({ e:x.e, ...(q === 'pen' ? null : { q }), c:x.c });
+  }
   return { ...(cl.length ? { cl } : null), m0:Number.isFinite(w.m0) ? clamp(w.m0, -1, 1) : null, ...hcTacKept(w.tac), lv, ht, at:Number.isInteger(w.at) ? clamp(w.at, 0, 5000) : 0 };
 }
 
