@@ -5058,7 +5058,7 @@ marker.tc-run path{fill:var(--chalk)}
   .cb-news:not([hidden]) + .cb-card .hk-target.cb-big b{font-size:20px}
   .cb-news:not([hidden]) + .cb-card .cb-bar{height:5px}
 }
-@media (orientation:landscape) and (max-height:330px){ .cb-wrap:has(.cb-news:not([hidden])){gap:5px;padding-bottom:5px}.cb-wrap:has(.cb-news:not([hidden])) .cb-head > div{gap:2px} }
+@media (orientation:landscape) and (max-height:330px){ .cb-wrap:has(.cb-news:not([hidden])){gap:4px;padding-bottom:5px}.cb-wrap:has(.cb-news:not([hidden])) .cb-head > div{gap:3px} }
 .cb-tight .cb-big .cb-bar{display:none}   /* clubHubFit, src/ui-club.js */
 #s-club.cb-close .cb-card .cb-tile.cb-big{gap:0;padding-block:1px}
 #s-club.cb-close .cb-card .cb-big b{font-size:18px}
