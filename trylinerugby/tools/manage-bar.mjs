@@ -130,8 +130,8 @@ await (async () => {
     const pad = await page.evaluate(async () => { const T = window.__tryline, z = ms => new Promise(r => setTimeout(r, ms)), ring = () => document.querySelector('.padfocus'), out = [], go = async id => { T.setFocus(document.getElementById(id)); T.navPress(0); await z(620); };
       window.club(); T.club.hubOpen(); await z(620); T.setFocus(null); T.navMove(0, 0, 1); out.push(ring().id); T.navMove(0, 0, -1); out.push(!!ring().closest('.cb-desk')); T.navMove(0, 0, 1); T.navMove(0, 0, 1); out.push(!!ring().closest('.mbar'));
       for (const [id, first, last] of [['cb-back', 'cb-back', 'cb-go'], ['hz-back', 'hz-back', 'hz-kick'], ['hq-back', 'hq-back', 'hq-skip']]) { if (id === 'hz-back') await go('cb-play'); if (id === 'hq-back') await go('hz-squad'); T.setFocus(document.getElementById(last)); for (let i = 0; i < 9; i++) T.navMove(0, -1, 0); const l = ring().id; for (let i = 0; i < 9; i++) T.navMove(0, 1, 0); out.push(l === first && ring().id === last); T.setFocus(document.getElementById(first)); T.navMove(0, 0, -1); out.push(!ring().closest('.mbar')); }
-      T.navBack(0); await z(300); out.push(window.on()); T.setFocus(null); return out; });
-    ok(pad.join() === 'cb-go,true,true,true,true,true,true,true,true,s-club', at + `a controller: the gold button first, Up to the page and Down to the bar, along it from end to end on all three, Up from it, and B (${pad})`);
+      T.navBack(0); await z(620); out.push(window.on()); T.navBack(0); await z(300); out.push(window.on(), ring() && ring().id); T.setFocus(null); return out; });
+    ok(pad.join() === 'cb-go,true,true,true,true,true,true,true,true,s-club,s-home,b-manage', at + `a controller: the gold button first, Up to the page and Down to the bar, along it from end to end on all three, Up from it, and B, then B again to the main menu with the ring on Manage, not on a Quick Match (${pad})`);
     ok(!errors.length, at + 'no page errors' + (errors.length ? ': ' + errors[0] : '')); await ctx.close();
   };
   await Promise.all([[844, 390], [844, 340], [667, 375], [667, 320], [568, 320]].map(one));

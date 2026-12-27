@@ -115,7 +115,7 @@ const CLUB_PEOPLE = {
 };
 /* So many seats as people, by the league the club is in (i): in a straight line, so that a crowd's share of its ground, the ticket prices and who is turned away are the
    same as in seats. Past steep[0] times the usual, at steep[1] of the slope, or a small league's biggest ground would hold more than any in the world. Only what is
-   shown goes through it; the money, the mood and the look of a ground go by the seats, so no club is richer or poorer for it. A ground is made ready for the
+   shown goes through it, the ground's own look with it (as full as its number says); the money and the mood go by the seats, so no club is richer or poorer for it. A ground is made ready for the
    league: the same one holds more people the day its club goes up (the season's verdict says how many, src/ui-club.js), and still too few for that league. So each league's people a seat are never fewer than the one's below it. */
 function clubPeople(job, seats, i = clubLevel(job)) {
   const P = CLUB_PEOPLE[job.p] || CLUB_PEOPLE.eng, one = P[clamp(i, 0, P.length - 1)]/clubUsualCrowd(i), line = CLUB_PEOPLE.steep[0]*clubUsualCrowd(i);
@@ -226,9 +226,9 @@ function clubSeats(job, cap = job.ground.cap) {
    ground the other club's league needs, and its usual crowd for where that club stands. With no money (Minis, Kids) the league's own at home too. */
 function clubGroundSeen(job, f) {
   const i = clubLevel(job), top = CLUBW.holds.length - 1;
-  if (f.home === 0 && clubHasMoney(job)) return { step:clamp(job.ground.cap | 0, 0, top), fill:clamp(clubSeats(job).seats/clubRoom(job), 0, 1), own:true };
+  if (f.home === 0 && clubHasMoney(job)) return { step:clamp(job.ground.cap | 0, 0, top), fill:clamp(clubSeats(job).crowd/clubHolds(job), 0, 1), own:true };
   const step = clubGroundNew(job).cap, id = f.teams[f.home === 0 ? f.user : f.opp].id, n = job.chain[i].ids.length, at = clubGames(job) ? clubTable(job, i, clubLastRound(job)).findIndex(x => x.id === id) + 1 : 0;
-  return { step, fill:clamp(clubUsualCrowd(i)*clubCrowd(at, n)/CLUBW.holds[step], 0, 1), own:false };
+  return { step, fill:clamp(clubPeople(job, clubUsualCrowd(i)*clubCrowd(at, n))/clubPeople(job, CLUBW.holds[step]), 0, 1), own:false };
 }
 /* Is a bigger ground wanted: people turned away from the next home game, a step of it left to build, and none being built. */
 const clubWanted = job => clubMoneyBand(job) === 'full' && !(job.sites || []).some(s => s[0] === 'cap') && clubBuildPrice(job, 'cap') > 0 && clubSeats(job).turned > 0;

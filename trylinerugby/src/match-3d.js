@@ -34,7 +34,7 @@ function* m3Fit() {                                         // after the close-u
 }
 // The quiet, when players may be made and may come in: a match's stops; and in a Skill Game its card, Watch How, and the first moment of a go, or of a
 // round where a game counts each from nought, if all is made and drawn once already. Play pressed sooner: the pictures of before for that go
-const m3Quiet = () => (practice ? practice.ready || practice.done || !!practice.demo || !!M.paused || (practice.elapsed < 1.5 && M3.first === R3.gl && !!R3.gl) : M.phase !== 'play');
+const m3Quiet = () => (practice ? practice.ready || practice.done || !!practice.demo || !!M.paused || (practice.elapsed < 1.5 && M3.first === R3.gl && !!R3.gl && S3.warm === M && !S3.steps) : M.phase !== 'play');
 const m3Can = () => MATCH3D.on && !M3.broken && !M.demo && P3.state === 'ready' && !!R3.gl && R3.stage?.match === M && p3Has(R3.gl, !!m3Fine()) && !!(m3Fine()?.P.set || R3.stage.programs.set) && m3May();
 // Two lots of them: on the pitch, and in a set piece's or a kick's own picture (cut) over it. A lot keeps still while nothing of it moves or a 3D scene has the graphics
 const m3Held = lot => (!!M.paused && !M3.redo) || s3Busy() || (lot === 'pitch' && (!!M.cut || dayWatching()));

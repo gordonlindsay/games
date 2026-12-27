@@ -480,10 +480,10 @@ function r3SpareStep() {
   R3.spare = null; return true;
 }
 function r3Cheap() { R3.due = !r3SpareStep(); if (!R3.due) { R3.plain = true; R3.gaps.length = 0; } }   // at once if it is all there. If not, a piece a frame, and the full one shows until then
-const r3Sharp = (gl, s, fine) => {                          // the full setting has its own fine detail near the lens, and spends less on the far end of these
+const r3Sharp = (gl, s, fine) => {                          // the full setting has its own fine detail near the lens, and spends less on the far end of these. The pitch gets 4: with 1 the grass went soft from 15 metres off, and 8 is hardly sharper and shimmers more
   if (s.sharp === fine) return; s.sharp = fine;
   const any = gl.getExtension('EXT_texture_filter_anisotropic'), most = any && (gl.getParameter(any.MAX_TEXTURE_MAX_ANISOTROPY_EXT) || 1); if (!any) return;
-  gl.activeTexture(gl.TEXTURE0 + R3_UNIT.up); for (const [t, k] of [[s.kit, 2], [s.num, 2], [s.set, 2], [s.turf, 1]]) if (t) { gl.bindTexture(gl.TEXTURE_2D, t); gl.texParameterf(gl.TEXTURE_2D, any.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(fine ? k : 8, most)); }
+  gl.activeTexture(gl.TEXTURE0 + R3_UNIT.up); for (const [t, k] of [[s.kit, 2], [s.num, 2], [s.set, 2], [s.turf, 4]]) if (t) { gl.bindTexture(gl.TEXTURE_2D, t); gl.texParameterf(gl.TEXTURE_2D, any.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(fine ? k : 8, most)); }
 };
 function r3Dress(p, i) {                                     // his colours, his hair and his number's place
   const look = lookOf(p), table = artColoursOf(kitOf(p.team, p), look), cols = new Float32Array(R3_PARTS.length*3);

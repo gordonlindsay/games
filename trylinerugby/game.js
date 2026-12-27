@@ -12479,7 +12479,7 @@ let practice = null;
    Since 1.12 it goes up by one with every change that goes live, so whoever is testing can say which copy they have (the owner, 26 Dec 2026:
    "Version number is ok"; tools/version.mjs holds a pull request to it). The app's store version (app/package.json, 1.0.0) is the app's, and
    apart from this. */
-const GAME_VERSION = '1.39';
+const GAME_VERSION = '1.40';
 
 /* =========================================================
    Data
@@ -28891,7 +28891,7 @@ const CLUB_PEOPLE = {
 };
 /* So many seats as people, by the league the club is in (i): in a straight line, so that a crowd's share of its ground, the ticket prices and who is turned away are the
    same as in seats. Past steep[0] times the usual, at steep[1] of the slope, or a small league's biggest ground would hold more than any in the world. Only what is
-   shown goes through it; the money, the mood and the look of a ground go by the seats, so no club is richer or poorer for it. A ground is made ready for the
+   shown goes through it, the ground's own look with it (as full as its number says); the money and the mood go by the seats, so no club is richer or poorer for it. A ground is made ready for the
    league: the same one holds more people the day its club goes up (the season's verdict says how many, src/ui-club.js), and still too few for that league. So each league's people a seat are never fewer than the one's below it. */
 function clubPeople(job, seats, i = clubLevel(job)) {
   const P = CLUB_PEOPLE[job.p] || CLUB_PEOPLE.eng, one = P[clamp(i, 0, P.length - 1)]/clubUsualCrowd(i), line = CLUB_PEOPLE.steep[0]*clubUsualCrowd(i);
@@ -29002,9 +29002,9 @@ function clubSeats(job, cap = job.ground.cap) {
    ground the other club's league needs, and its usual crowd for where that club stands. With no money (Minis, Kids) the league's own at home too. */
 function clubGroundSeen(job, f) {
   const i = clubLevel(job), top = CLUBW.holds.length - 1;
-  if (f.home === 0 && clubHasMoney(job)) return { step:clamp(job.ground.cap | 0, 0, top), fill:clamp(clubSeats(job).seats/clubRoom(job), 0, 1), own:true };
+  if (f.home === 0 && clubHasMoney(job)) return { step:clamp(job.ground.cap | 0, 0, top), fill:clamp(clubSeats(job).crowd/clubHolds(job), 0, 1), own:true };
   const step = clubGroundNew(job).cap, id = f.teams[f.home === 0 ? f.user : f.opp].id, n = job.chain[i].ids.length, at = clubGames(job) ? clubTable(job, i, clubLastRound(job)).findIndex(x => x.id === id) + 1 : 0;
-  return { step, fill:clamp(clubUsualCrowd(i)*clubCrowd(at, n)/CLUBW.holds[step], 0, 1), own:false };
+  return { step, fill:clamp(clubPeople(job, clubUsualCrowd(i)*clubCrowd(at, n))/clubPeople(job, CLUBW.holds[step]), 0, 1), own:false };
 }
 /* Is a bigger ground wanted: people turned away from the next home game, a step of it left to build, and none being built. */
 const clubWanted = job => clubMoneyBand(job) === 'full' && !(job.sites || []).some(s => s[0] === 'cap') && clubBuildPrice(job, 'cap') > 0 && clubSeats(job).turned > 0;
@@ -38343,7 +38343,22 @@ function p3Install(buf) {                                   // the numbers in it
     const p = [P[3*i]/16000, P[3*i+1]/16000, P[3*i+2]/16000]; info[4*i] = A.part[i]; info[4*i+1] = A.ao[i];
     if (A.part[i] === 1 && Math.abs(p[0]) > 0.2) { const [a, b] = J[p[0] > 0 ? 'armR' : 'armL'], d = p3Sub(b, a); info[4*i+2] = clamp(255*r3Dot(d, p3Sub(p, a))/r3Dot(d, d), 0, 255); }
   }
-  Object.assign(P3, { H, A, info, file:buf, base:at }); return H;
+  p3Cut(H, A, info); Object.assign(P3, { H, A, info, file:buf, base:at }); return H;
+}
+/* What a patterned shirt needs to know of the cloth (p3Sewn, below). H.flat: for each build, how a corner's height and side become its place on the flat shirt. info's fourth: how much of a corner is
+   sleeve, 0 to 255, evened out from corner to corner */
+function p3Cut(H, A, info) {
+  const N = H.corners, P = A['pos.medium.m'], shirt = []; for (let i = 0; i < N; i++) if (A.part[i] === 1) shirt.push(i);
+  H.flat = {}; for (const b in H.builds) {
+    const Q = A['pos.' + b]; let n = 0, z = 0, q = 0, zz = 0, zq = 0, xx = 0, xq = 0;
+    for (const i of shirt) if (Math.abs(P[3*i]) < 2400) { const h = Q[3*i+2]/16000, v = A.pat[2*i+1]/8192, x = Q[3*i]/16000; n++; z += h; q += v; zz += h*h; zq += h*v; xx += x*x; xq += x*A.pat[2*i]/8192; }
+    const a = (n*zq - z*q)/(n*zz - z*z); H.flat[b] = [a, (q - a*z)/n, xq/xx];
+  }
+  const same = new Map(), at = new Int32Array(N).fill(-1); let w = [], n = [];
+  for (const i of shirt) { const k = P[3*i] + ',' + P[3*i+1] + ',' + P[3*i+2]; if (!same.has(k)) { same.set(k, w.length); w.push(0); n.push(0); } const j = at[i] = same.get(k); n[j]++; for (let c = 0; c < 4; c++) if (/^(arm|fore)/.test(H.bones[A.bone[4*i+c]])) w[j] += A.weight[4*i+c]; }
+  w = w.map((v, j) => v/n[j]);
+  for (let go = 0; go < 3; go++) { const s = w.slice(), k = w.map(() => 1); for (let t = 0; t < A.index.length; t += 3) if (at[A.index[t]] >= 0) for (let c = 0; c < 3; c++) { const a = at[A.index[t+c]], b = at[A.index[t+(c+1)%3]]; s[a] += w[b]; s[b] += w[a]; k[a]++; k[b]++; } w = s.map((v, j) => v/k[j]); }
+  for (const i of shirt) info[4*i+3] = Math.round(w[at[i]]);
 }
 function p3Load() {                                         // once a match, over the network or from the service worker's precache
   if (!PEOPLE3D.on || P3.slow || P3.state !== 'idle' || P3.tried > 2 || typeof fetch !== 'function' || typeof createImageBitmap !== 'function') return;
@@ -38612,6 +38627,11 @@ const p3Full = () => ({
 in vec3 vW,vR,vT,vN,vA,vB,vC;in vec4 vI;in vec2 vU,vQ;out vec4 o;
 uniform sampler2D uKit,uNum,uNrm,uAlb,uBump;uniform vec2 uCell;uniform float uTeam,uMud,uWet,uNear,uRim,uSeed,uShaved,uBold;uniform vec3 uCol[${R3_PARTS.length}],uIris;
 ${P3_BAND}
+uniform vec4 uPat[12];uniform float uSewn;
+vec2 sewn(){vec4 P=vec4(vW,1.);int s=vQ.x>0.?6:9;float arm=max(0.,vI.w/242.-.05)*smoothstep(.02,.12,abs(vQ.x)),f=smoothstep(-.06,.06,vR.y);vec2 q=vQ;
+ mat3x2 T=mat3x2(dot(uPat[0],P),dot(uPat[1],P),dot(uPat[2],P),dot(uPat[3],P),dot(uPat[4],P),dot(uPat[5],P));vec3 A=vec3(dot(uPat[s],P),dot(uPat[s+1],P),dot(uPat[s+2],P));
+ for(int i=0;i<2;i++){vec3 w;w.x=mix(.82*(1.-smoothstep(.90,1.35,q.y)),.56*(1.-smoothstep(.98,1.42,q.y)),f);w.z=mix(smoothstep(.96,1.42,q.y),.18+.82*smoothstep(1.06,1.42,q.y),f);w.y=1.-w.x-w.z;q=mix(T*w,A.xy,arm);}
+ q.y=mix(q.y,1.415-.27*A.z,smoothstep(.45,.95,arm));return q;}
 void main(){
  float part=floor(vI.x+.5),ao=vI.y/255.;bool cloth=part>.5&&part<4.5,skin=part<.5;vec3 V=normalize(uEye-vW),N=normalize(vN),nr=N,base,trim=uCol[2];
  vec2 at=uSeed*vec2(.071,.113);vec4 grit=mix(texture(uBump,vR.xz*1.7+at,.7),texture(uBump,vR.yz*1.7+at+.37,.7),smoothstep(.45,.80,abs(N.x)));   // soft in z, fine in w: from the front and from the side, one going over into the other, a little blurred, so that it does not crawl
@@ -38621,7 +38641,7 @@ void main(){
   float scalp=smoothstep(1.660,1.690,vR.z-.30*max(0.,vR.y-.02)+.10*smoothstep(.0,-.08,vR.y)-.02+.055*smoothstep(.02,-.05,vR.y))*step(1.5,vR.z);
   base*=mix(vec3(.95,.91,.89),vec3(1.05,1.04,1.03),grit.z);top=scalp;float thick=.97;if(uShaved>.5&&scalp>0.)thick=.6+.8*(n3(vR*900.)*.5-.25)*(1.-smoothstep(1.5,5.,900.*max(step3.x,max(step3.y,step3.z))));   // stubble, a grain at a time, until a grain is smaller than a dot of the picture
   base=mix(base,hue(uCol[6],1.),scalp*thick);}
- else if(part<1.5){base=texture(uKit,vec2((clamp(vQ.x+.5,0.,1.)*.98+.01+uTeam)*.5,(1.5-vQ.y)/.6)).rgb;
+ else if(part<1.5){vec2 c=uSewn>.5?sewn():vQ;base=texture(uKit,vec2((clamp(c.x+.5,0.,1.)*.98+.01+uTeam)*.5,(1.5-c.y)/.6)).rgb;
   vec2 q=vec2(vQ.x+.15,1.385-vQ.y)/.30;if(vR.y<0.&&vI.z<60.&&q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.){vec4 t=texture(uNum,(uCell+q)*.25,-uBold);base=mix(base,t.rgb/mix(1.,max(t.a,.02),uBold),mix(t.a,smoothstep(.05,.5,t.a),uBold));}
   base=mix(base,trim,band(vI.z/255.,.551,.003));}
  else if(part<2.5)base=trim;
@@ -38708,6 +38728,18 @@ function* p3Steps(gl) {
   }
   P3.gl = G;
 }
+/* Where the cloth is on the flat shirt, for a shirt with a pattern. Kept at each corner and carried straight across, it steps: under the chest the shirt is long thin triangles, some longer than a hoop is
+   wide, and in a bend a long one cuts the corner its short neighbours go round. So it is worked out at each dot, from where the cloth is now, by the way back through each bone to the shirt as it hung.
+   Twelve rows for the shader (sewn, in p3Full): across and up by his hips, his waist and his chest; then, for each arm, across, up and how far down it */
+const p3Rows = new Float32Array(48);
+function p3Sewn(m) {
+  const { model:M, bones, body } = m, [a, b, c] = P3.H.flat[body.name], to = [0, 1, 2].map(i => { const x = M[4*i], y = M[4*i+1], z = M[4*i+2], l = x*x + y*y + z*z; return [x/l, y/l, z/l, -(x*M[12] + y*M[13] + z*M[14])/l]; });
+  const back = (bone, j) => { const o = P3_B[bone]*12, r = [0, 0, 0, 0]; for (let i = 0; i < 3; i++) { const k = bones[o+4*i+j]; for (let n = 0; n < 4; n++) r[n] += k*to[i][n]; r[3] -= k*bones[o+4*i+3]; } return r; };
+  const across = r => r.map(v => v*c), up = r => [r[0]*a, r[1]*a, r[2]*a, r[3]*a + b], put = (i, r) => p3Rows.set(r, 4*i), mid = j => { const u = back('spine1', j), v = back('spine2', j); return u.map((k, i) => 0.6*k + 0.4*v[i]); };
+  put(0, across(back('pelvis', 0))); put(1, up(back('pelvis', 2))); put(2, across(mid(0))); put(3, up(mid(2))); put(4, across(back('spine3', 0))); put(5, up(back('spine3', 2)));
+  for (const [i, S] of [[6, 'R'], [9, 'L']]) { const [p, q] = body.J['arm' + S], d = p3Sub(q, p), l = r3Dot(d, d), r = [0, 1, 2].map(j => back('arm' + S, j)); put(i, across(r[0])); put(i + 1, up(r[2])); put(i + 2, [0, 1, 2, 3].map(n => (d[0]*r[0][n] + d[1]*r[1][n] + d[2]*r[2][n] - (n > 2 ? r3Dot(p, d) : 0))/l)); }
+  return p3Rows;
+}
 /* One man, in the shadow (light is null) or in the light. frame: something new each picture, so the light and the lens are set once in it. wear.fine: the full setting. The caller has seen that his programs are there (p3Has), and puts its own back */
 function p3Man(gl, m, view, light, frame, k, wear) {
   const G = P3.gl, which = light ? (wear.fine ? 'manFull' : 'man') : 'shade', pr = G.P[which], set = (p, n, kind, ...v) => { const at = p.at[n]; if (at !== undefined && at !== null) gl[kind](at, ...v); }, bind = (u, t) => { gl.activeTexture(gl.TEXTURE0 + u); gl.bindTexture(gl.TEXTURE_2D, t); };
@@ -38720,6 +38752,7 @@ function p3Man(gl, m, view, light, frame, k, wear) {
   if (light) {
     set(pr, 'uCol', 'uniform3fv', k.cols); set(pr, 'uIris', 'uniform3fv', r3Hex(P3_IRIS[k.dark ? 2 : Math.max(0, m.track.i)%4])); set(pr, 'uTeam', 'uniform1f', m.track.p.team); set(pr, 'uCell', 'uniform2fv', k.cell); set(pr, 'uSeed', 'uniform1f', k.seed%100);
     set(pr, 'uNear', 'uniform1f', m.near ?? 1); set(pr, 'uMud', 'uniform1f', wear.mud); set(pr, 'uWet', 'uniform1f', wear.wet); set(pr, 'uBold', 'uniform1f', wear.bold || 0); set(pr, 'uShaved', 'uniform1f', k.hair === 'shaved' ? 1 : 0); set(pr, 'uCap', 'uniform1f', k.hair === 'cap' ? 1 : 0);
+    if (wear.fine) { const t = M.kit[m.track.p.team], on = (t.design || (t.hoops ? 'hoops' : 'plain')) !== 'plain'; set(pr, 'uSewn', 'uniform1f', on ? 1 : 0); if (on) set(pr, 'uPat', 'uniform4fv', p3Sewn(m)); }
   }
   gl.bindVertexArray(G.vao[m.body.name]); gl.drawElements(gl.TRIANGLES, P3.H.triangles*3, gl.UNSIGNED_SHORT, 0);
   const on = light ? P3_WEAR[k.hair] || P3_WEAR.short : []; if (!on.length) return;
@@ -39854,10 +39887,10 @@ function r3SpareStep() {
   R3.spare = null; return true;
 }
 function r3Cheap() { R3.due = !r3SpareStep(); if (!R3.due) { R3.plain = true; R3.gaps.length = 0; } }   // at once if it is all there. If not, a piece a frame, and the full one shows until then
-const r3Sharp = (gl, s, fine) => {                          // the full setting has its own fine detail near the lens, and spends less on the far end of these
+const r3Sharp = (gl, s, fine) => {                          // the full setting has its own fine detail near the lens, and spends less on the far end of these. The pitch gets 4: with 1 the grass went soft from 15 metres off, and 8 is hardly sharper and shimmers more
   if (s.sharp === fine) return; s.sharp = fine;
   const any = gl.getExtension('EXT_texture_filter_anisotropic'), most = any && (gl.getParameter(any.MAX_TEXTURE_MAX_ANISOTROPY_EXT) || 1); if (!any) return;
-  gl.activeTexture(gl.TEXTURE0 + R3_UNIT.up); for (const [t, k] of [[s.kit, 2], [s.num, 2], [s.set, 2], [s.turf, 1]]) if (t) { gl.bindTexture(gl.TEXTURE_2D, t); gl.texParameterf(gl.TEXTURE_2D, any.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(fine ? k : 8, most)); }
+  gl.activeTexture(gl.TEXTURE0 + R3_UNIT.up); for (const [t, k] of [[s.kit, 2], [s.num, 2], [s.set, 2], [s.turf, 4]]) if (t) { gl.bindTexture(gl.TEXTURE_2D, t); gl.texParameterf(gl.TEXTURE_2D, any.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(fine ? k : 8, most)); }
 };
 function r3Dress(p, i) {                                     // his colours, his hair and his number's place
   const look = lookOf(p), table = artColoursOf(kitOf(p.team, p), look), cols = new Float32Array(R3_PARTS.length*3);
@@ -40920,7 +40953,7 @@ function* m3Fit() {                                         // after the close-u
 }
 // The quiet, when players may be made and may come in: a match's stops; and in a Skill Game its card, Watch How, and the first moment of a go, or of a
 // round where a game counts each from nought, if all is made and drawn once already. Play pressed sooner: the pictures of before for that go
-const m3Quiet = () => (practice ? practice.ready || practice.done || !!practice.demo || !!M.paused || (practice.elapsed < 1.5 && M3.first === R3.gl && !!R3.gl) : M.phase !== 'play');
+const m3Quiet = () => (practice ? practice.ready || practice.done || !!practice.demo || !!M.paused || (practice.elapsed < 1.5 && M3.first === R3.gl && !!R3.gl && S3.warm === M && !S3.steps) : M.phase !== 'play');
 const m3Can = () => MATCH3D.on && !M3.broken && !M.demo && P3.state === 'ready' && !!R3.gl && R3.stage?.match === M && p3Has(R3.gl, !!m3Fine()) && !!(m3Fine()?.P.set || R3.stage.programs.set) && m3May();
 // Two lots of them: on the pitch, and in a set piece's or a kick's own picture (cut) over it. A lot keeps still while nothing of it moves or a 3D scene has the graphics
 const m3Held = lot => (!!M.paused && !M3.redo) || s3Busy() || (lot === 'pitch' && (!!M.cut || dayWatching()));
@@ -42818,9 +42851,28 @@ const PADS = new Map();                                    // by gp.index: { b:[
 let padsOn = false;
 const BMAP = { big:0, small:1, start:9, dpad:{ 12:'PadUp', 13:'PadDown', 14:'PadLeft', 15:'PadRight' } };
 const isShoulder = i => i >= 4 && i <= 7;
+/* A PlayStation controller some browsers hand over as it comes, with no mapping (the owner, 27 Dec 2026, on a Mac: "it thinks square is X"): its own order is
+   Square, X, Circle, Triangle, then the four shoulders, Share, Options, the two stick clicks, PS and the touchpad, and its d-pad is one dial (axis 9: -1 is up, round
+   clockwise in sevenths of two, past 1 let go) or four buttons after the touchpad. Read here into the places every other controller uses. */
+const PAD_SONY = [1, 2, 0, 3, 4, 5, 6, 7, 8, 9, 10, 11];    // by the usual place, where it is in a PlayStation controller's own order
+// Not by name alone: a copy of one comes under any name, and most plain USB pads keep the same order (their left button first). A dozen buttons and no mapping, then, but for the makes with an order of their own
+const padSony = gp => gp.mapping !== 'standard' && gp.buttons.length >= 12 && !/xbox|x-box|045e|45e-|microsoft|057e|nintendo|switch|joy-?con|8bitdo|2dc8/i.test(gp.id || '');
+const PAD_UP = { pressed:false, value:0 }, PAD_ON = { pressed:true, value:1 };
+function padDial(gp, P) {                                   // the dial as [up, down, left, right]. It says 0 until it is first touched, which would be down and to the right: nothing until it has been seen let go, or straight up, which no resting dial says
+  const v = gp.axes.length > 9 ? gp.axes[9] : null; if (v == null) return null;
+  if (v > 1.05 || v <= -0.95) P.dial = true;
+  if (!P.dial || v > 1.05 || v < -1.05) return [0, 0, 0, 0];
+  const at = Math.round((v + 1)*3.5) % 8; return [at === 7 || at <= 1, at >= 3 && at <= 5, at >= 5 && at <= 7, at >= 1 && at <= 3];
+}
+function padButtons(gp, P) {                                // the buttons in the usual places
+  if (!P.sony) return gp.buttons;
+  const out = PAD_SONY.map(i => gp.buttons[i] || PAD_UP), dial = padDial(gp, P), last = gp.buttons.length >= 18 ? 14 : -1;
+  for (let k = 0; k < 4; k++) out.push((dial && dial[k]) || (last > 0 && padDown(gp.buttons[last + k], 12, false)) ? PAD_ON : PAD_UP);
+  return out;
+}
 function padOf(gp) {
   let P = PADS.get(gp.index);
-  if (!P) { P = { index:gp.index, b:[], stick:false, owner:null, used:false, std:gp.mapping === 'standard', act:null, navT:0, navDir:'' }; PADS.set(gp.index, P); }
+  if (!P) { P = { index:gp.index, b:[], stick:false, owner:null, used:false, std:gp.mapping === 'standard' || padSony(gp), sony:padSony(gp), dial:false, act:null, navT:0, navDir:'' }; PADS.set(gp.index, P); }
   return P;
 }
 const padSeat = P => (two.on ? P.owner : 0);
@@ -42830,8 +42882,8 @@ function padDown(b, i, was) {                              // triggers count as 
   return isShoulder(i) ? (was ? v >= 0.25 : v >= 0.35) : !!(b.pressed || v > 0.5);
 }
 function padRise(gp, P) {                                  // an unowned pad in two player: any press on 0-7 or 9 claims a seat, and nothing else reaches the game
-  let rise = false;
-  for (let i = 0; i < Math.min(gp.buttons.length, 10); i++) { const was = !!P.b[i], now = padDown(gp.buttons[i], i, was); P.b[i] = now; if (now && !was && i !== 8) rise = true; }
+  let rise = false; const B = padButtons(gp, P);
+  for (let i = 0; i < Math.min(B.length, 10); i++) { const was = !!P.b[i], now = padDown(B[i], i, was); P.b[i] = now; if (now && !was && i !== 8) rise = true; }
   return rise;
 }
 function pollPads() {
@@ -42848,12 +42900,12 @@ function pollPads() {
     if (two.on && P.owner == null) { if (padRise(gp, P)) twoClaim(P); continue; }
     if (demoOn()) { demoPad(gp, P); continue; }            // Watch How: Start skips, and nothing else reaches the slots
     const seat = padSeat(P), inp = inputs[seat], join = two.on && !$('s-join').hidden;
-    const n = P.std ? Math.min(gp.buttons.length, 16) : Math.min(gp.buttons.length, 2);   // a pad with no standard mapping: axes 0/1 and buttons 0/1 only, best effort
+    const B = padButtons(gp, P), n = P.std ? Math.min(B.length, 16) : Math.min(B.length, 2);   // a pad with no standard mapping: axes 0/1 and buttons 0/1 only, best effort
     for (let i = 0; i < n; i++) {
-      const was = !!P.b[i], now = padDown(gp.buttons[i], i, was);
+      const was = !!P.b[i], now = padDown(B[i], i, was);
       if (now === was) continue;
       P.b[i] = now;
-      if (now) { setDev('pad'); if (playing()) P.used = true; }
+      if (now) { setDev('pad'); if (playing()) P.used = true; if (typeof phShut === 'function') phShut(); }   // a page's first-time hint goes at any press, as at a tap or a key (the owner, 27 Dec 2026: "I was unable to select them with the controller")
       // on a menu or a card a rise navigates, and a release still reaches the slot: a button let go there can't stay held into play
       if (now && watching) {
         if (i === BMAP.big || i === BMAP.small || i === BMAP.start) daySkipReplay();
@@ -42868,6 +42920,7 @@ function pollPads() {
       else if (i === BMAP.small) { if (now && menu) { if (M && M.paused) resume(); else navBack(seat); } else btn(inp, 'b', bit, now); }
       else if (isShoulder(i)) { if (now && menu && typeof pickShoulder === 'function') pickShoulder(seat, i % 2 ? 1 : -1); if (!menu || !now) btn(inp, 'c', bit, now); }   // on the team screen a shoulder jumps a country: the left ones back, the right ones on
       else if (i === BMAP.start) { if (now) padStart(); }
+      else if (i === 8) { if (now && playing() && typeof setHints === 'function') setHints(seat, !hintsOn(seat)); }   // Share: the hints in play off, and on again; their tick is for a finger or a mouse
       else if (i === 2 || i === 3) { if (now && menu) { if (typeof hkPadInfo === 'function' && hkPadInfo()) { /* the match-day sheet: the player sheet */ } else if (typeof pickLift === 'function') pickLift(seat); } }   // X or Y on the team screen: the ring off a card onto its side's buttons, and back; on Head Coach's match-day sheet, the player sheet of the one under the ring (src/ui-coach.js)
       else if (BMAP.dpad[i]) {
         const code = BMAP.dpad[i], d = KEYDIR[code];
@@ -42978,7 +43031,7 @@ function navLayer() {                                      // the top layer: the
 }
 function navCands(layer) {
   const out = [];
-  for (const el of layer.querySelectorAll('.btn, .team, .seg button, .sw, .ck-tile, .step, summary, .app-action, .fl-r, .my-box[role="button"], .hq-row, .hq-find, .hq-tick, .hz-pl, .hz-lead, .hz-who, .hr-player, .hy-player, .wk-price, .cb-tile, .lg-rung, .hw-range, .tc-set button, [data-scroll], .pad-field')) {   // [data-scroll]: a list that scrolls in its own box (club mode's table and its page's lists), so a controller can land on it and scroll it; .pad-field: a name field (Create Team's, Create Your Own Club's), which A opens for typing   // Head Coach's men (src/ui-coach.js): Squad Day's rows and tick boxes, the match-day sheet's players, leaders and the tray's two names, the player of the match and the close season's names, so a man's sheet opens with a controller too; .fl-r: the team screen's Filter's rows; the home's My Team box, one button (src/ui-menus.js); .ck-tile: Your Look's portraits, locks and faces (src/ui-career.js)
+  for (const el of layer.querySelectorAll('.btn, .team, .seg button, .sw, .ck-tile, .step, summary, .app-action, .fl-r, .my-box[role="button"], .hq-row, .hq-find, .hq-tick, .hz-pl, .hz-lead, .hz-who, .hr-player, .hy-player, .wk-price, .cb-tile, .lg-rung, .hc-tick, .hw-range, .tc-set button, [data-scroll], .pad-field')) {   // [data-scroll]: a list that scrolls in its own box (club mode's table and its page's lists), so a controller can land on it and scroll it; .pad-field: a name field (Create Team's, Create Your Own Club's), which A opens for typing   // Head Coach's men (src/ui-coach.js): Squad Day's rows and tick boxes, the match-day sheet's players, leaders and the tray's two names, the player of the match and the close season's names, so a man's sheet opens with a controller too; .fl-r: the team screen's Filter's rows; the home's My Team box, one button (src/ui-menus.js); .ck-tile: Your Look's portraits, locks and faces (src/ui-career.js)
     if (el.disabled || el.hidden || el.getAttribute('aria-disabled') === 'true' || (el.closest && el.closest('[hidden], [inert]'))) continue;
     const r = el.getBoundingClientRect(); if (!r.width || !r.height) continue;
     if (el !== focusEl && el.hasAttribute && el.hasAttribute('data-scroll') && !navScrolls(el) && r.top >= 0 && r.bottom <= (typeof innerHeight === "number" ? innerHeight : Infinity)) continue;   // a short list all in view: nothing to scroll or bring into view, so never a stop, but where the ring is already: brought into view by it, the list was dropped and Down went back to the top (26 Dec 2026)
@@ -44302,6 +44355,7 @@ const homeTabOf = el => (el && ((typeof el.closest === 'function' && el.closest(
 /* The home: on the modes, or, for focus inside a step (a drill just played, How to Play, the Locker), on that step (and its tab) with
    the focus there. */
 function goHome(focus) {
+  const ring = navPressing || !!focusEl;                    // a controller brought us: its ring is on the button we came from, or its next press would start a Quick Match (27 Dec 2026)
   if (typeof nativePutBack === 'function') nativePutBack();   // the app: a save Preferences gave back late goes in first (native.js)
   if (typeof profileRun !== 'undefined' && profileRun) {   // a first launch's setup under way ends with nothing set (src/profile.js): the home is for a game that is set up, the app's late copy of a save included
     const R = profileRun; profileRun = null;
@@ -44318,6 +44372,7 @@ function goHome(focus) {
   homeFit();
   const b = homeLive(focus) && typeof focus.focus === 'function' ? focus : homeFirst();   // a click's Event passed in as goHome's handler is no button: the first one then, never the page's body
   if (b && typeof b.focus === 'function') b.focus();
+  if (ring && b && b === focus) setFocus(b);
   if (linkWait) linkLater();                                 // a team link that came while the home was not showing (linkBoot)
 }
 function homeFocus(b, ring) {                                // the focus on b, and a controller's ring with it where the ring was showing
@@ -50722,10 +50777,10 @@ function demoKeyDown(e, r) {
   else if (r && e.preventDefault) e.preventDefault();      // Space can't press the focused Skip
 }
 function demoPad(gp, P) {                                  // the pad's edges are still tracked, so a button held through it can't fire afterwards. Only Start skips: a caption names every other button, and a child copying it must not lose the demo. A pad with no Start plays it through
-  const n = P.std ? Math.min(gp.buttons.length, 16) : Math.min(gp.buttons.length, 2);
+  const B = padButtons(gp, P), n = P.std ? Math.min(B.length, 16) : Math.min(B.length, 2);
   let skip = false;
   for (let i = 0; i < n; i++) {
-    const was = !!P.b[i], now = padDown(gp.buttons[i], i, was);
+    const was = !!P.b[i], now = padDown(B[i], i, was);
     if (now === was) continue;
     P.b[i] = now;
     if (now) { setDev('pad'); if (i === BMAP.start) skip = true; }
@@ -59468,7 +59523,7 @@ function frameDraw(dt, sized) {
   if (M && M.paused && (ptUp || !$('m-pause').hidden)) {     // behind the pause card, or Tactics on it, nothing moves: the picture stands until the camera, the size or the art changes it
     const key = V.W + 'x' + V.H + 'x' + V.dpr + 'x' + settings.cam + ART.state;
     if (sized || key !== pauseKey) { pauseKey = key; pauseDraws = PAUSE_DRAWS; }
-    if (pauseDraws <= 0 && !(practice && !M3.live && m3Can())) return;   // a Skill Game's players, lost with the graphics and made again behind the card, come in there
+    if (pauseDraws <= 0 && !(practice && (M3.live ? !R3.gl : m3Can()))) return;   // a Skill Game's players, lost with the graphics (as it paused, or while it waits) and made again behind the card, come in there
     pauseDraws--;
   } else pauseKey = '';
   renderPaced(dt*(practice ? drillRate() : matchPace()));    // the strides, the camera and the fading tags keep the pace of the play
