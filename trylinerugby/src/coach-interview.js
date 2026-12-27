@@ -99,7 +99,7 @@ const HC_IV_ASKS = [
   { id:'fans', soon:2, out:'paper', when:F => F.run <= -HC_IV.run, q:[K_('Another defeat. What do you tell the fans?'), K_('The fans went home quiet again. What now?')], opts:[
     { say:K_('“Blame me, not the players.”'), fx:{ mood:1, rep:-1 }, head:K_('“Blame me”'), line:K_('The players will remember it. So will everybody else.') },
     { say:K_('“That was not good enough.”'), fx:{ rep:1, mood:-1 }, head:K_('“Not good enough”'), line:K_('The fans agree. The dressing room is quieter.') },
-    { say:K_('“Come to the next one. We will put it right.”'), fx:{ crowd:1, miss:{ rep:-1 } }, head:K_('“We will put it right”'), line:K_('They will be back, to see if you do.'), back:K_('You said you would put it right.') }] },
+    { say:K_('“Come back and see. We will put it right.”'), fx:{ crowd:1, miss:{ rep:-1 } }, head:K_('“We will put it right”'), line:K_('They will be back, to see if you do.'), back:K_('You said you would put it right.') }] },
   { id:'full', soon:2, out:'paper', when:F => !!F.day && F.day.turned > 0 && !['busy', 'end'].includes(clubBuildWhy(F.hc, 'cap')), q:[K_('People could not get in today. Is it too small?##a rugby ground'), K_('Not a space left today. Will you build?')], opts:[
     { say:K_('“A full house is worth a score to us.”'), fx:{ mood:1 }, head:K_('“Worth a score to us”'), line:K_('They will sing that one back to you.') },
     { say:K_('“One brick at a time. No promises.”'), fx:{ rep:1, mood:-1 }, head:K_('“One brick at a time”'), line:K_('The treasurer has framed it. The players read it as no pay rise.') },
@@ -403,7 +403,7 @@ function hcIvChips(hc, o, who, two) {
   const fx = hcIvFx(hc, o, who), W = fx.win || {}, M = fx.miss || {}, R = HC_IV, rep = (hc.iv || {}).rep | 0, then = clamp(rep + R.rep*(fx.rep | 0), -R.most, R.most), out = [];
   if (fx.mood) out.push(fx.mood > 0 ? ['up', T_('Morale Up')] : ['down', T_('Morale Down')]);
   if (fx.rep) out.push(then === rep ? ['plain', fx.full ? T_('Ground Full: Reputation Holds') : T_('Reputation Holds')] : fx.rep < 0 ? ['down', T_('Reputation Down')] : ['up', fx.full ? T_('Ground Full: Reputation Up') : T_('Reputation Up')]);
-  if (fx.crowd) out.push(['up', T_('Bigger Next Crowd')]);
+  if (fx.crowd) out.push(['up', T_('Bigger Home Crowd')]);
   if (who && fx.feel != null) out.push(hcIvFeelChip(hc, who, fx.feel));
   if (two && fx.feel2 != null) out.push(hcIvFeelChip(hc, two, fx.feel2));
   if (fx.owe) out.push(['down', T_('Must Start Next Game')]);
