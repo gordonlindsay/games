@@ -112,7 +112,8 @@ function s3Cast(c, t, P) {
     else { T.acts.push([[null, ST.sprawl[0], ST.sprawl[1], ST.sprawl[2]], f*3]); T.yaw -= side*0.5*r3Smooth(f); }
     T.down = r3Smooth((f - 0.2)/0.8); T.dist = Math.min(T.dist, T.held + 0.3);
   };
-  const fend = (K, SK, side) => { if (runNoHand()) return; const w = r3Smooth((hit + 0.16)/0.12)*r3Smooth((0.44 - hit)/0.14); K.acts.push([[(side > 0 ? SK.fend : SK.fendFlip)[0], (side > 0 ? SK.fend : SK.fendFlip)[0]], 0, w, w*0.25]); if (w > 0.4) K.tuck = side > 0 ? 'L' : 'R'; };
+  const told = Math.max(-0.16, (c.judged ?? c.tk) - c.tk), quick = v => 5.4 + (v - 5.4)*r3Smooth((hit - told)/0.25);   // what a scene shows once it is judged begins there, from nothing
+  const fend = (K, SK, side) => { if (runNoHand()) return; const w = r3Smooth((hit - told)/0.12)*r3Smooth((0.44 - hit)/0.14); K.acts.push([[(side > 0 ? SK.fend : SK.fendFlip)[0], (side > 0 ? SK.fend : SK.fendFlip)[0]], 0, w, w*0.25]); if (hit > told && hit < 0.48) K.tuck = [side > 0 ? 'L' : 'R', r3Smooth((hit - told)/0.16)*r3Smooth((0.48 - hit)/0.18)]; };
   const men = [[c.U, U], [c.O, O]], ball = { by:c.kind === 'tackle' || c.kind === 'block' ? 1 : 0 };
   let R = null;
   if (P.r) { R = { x:P.r.x, y:P.r.y, yaw:c.kind === 'block' ? A + Math.PI : A, acts:[], dist:run(P.r, from.r), solid:true }; if (c.kind === 'block') R.yaw = Math.PI; men.push([c.R, R]); }
@@ -128,7 +129,7 @@ function s3Cast(c, t, P) {
     } else if (out === 'broken') {
       const pass = r3Smooth((hit + 0.18)/0.24)*(c.kind === 'past' && c.act && c.res === 'early' ? 0 : 0.62);
       U.y += side*pass; O.y -= side*0.25*r3Smooth(hit/0.2);
-      fend(U, su, -side); miss(O, co, so, side, false); U.v = 6.6;
+      fend(U, su, -side); miss(O, co, so, side, false); U.v = quick(6.6);
     }
     if (c.kind === 'pass') {
       const keys = c.side > 0 ? cu.passFlip : cu.pass;
@@ -154,7 +155,7 @@ function s3Cast(c, t, P) {
     else if (out === 'missed') {
       const w = r3Smooth((hit + 0.20)/0.24);
       if (!c.stepDir) O.y += side*0.72*w; else O.y += side*0.15*w;
-      U.y -= side*0.12*w; miss(U, cu, su, side, c.res === 'early' || v[2] < 0.5); U.yaw += side*0.25*w; O.v = 6.8;
+      U.y -= side*0.12*w; miss(U, cu, su, side, c.res === 'early' || v[2] < 0.5); U.yaw += side*0.25*w; O.v = quick(6.8);
       if (c.res !== 'early') fend(O, so, side);
       else O.lift = 0.10*Math.sin(Math.PI*clamp((hit + 0.05)/0.3, 0, 1));   // over the top of a dive that went in too soon
     }
@@ -264,7 +265,7 @@ function s3Frame(c, t, P, Pl, cam) {
   }
   const cast = s3Cast(c, t, P), W = s3World(c.own), stand = ([p, o], grip) => {
     const w = toWorld(c.own, o.x, o.y), l = o.look && toWorld(c.own, o.look[0], o.look[1]);
-    const m = s3Man(p, { ...o, x:w.x, y:w.y, yaw:o.yaw + W.yaw, look:l && [l.x, l.y], grip }); if (o.tuck) s3Tuck(m, o.tuck); return m;
+    const m = s3Man(p, { ...o, x:w.x, y:w.y, yaw:o.yaw + W.yaw, look:l && [l.x, l.y], grip }); if (o.tuck) s3Tuck(m, ...o.tuck); return m;
   }, men = cast.men.map(e => stand(e));
   if (P3.on) cast.men.forEach(([p, o], i) => {              // the tackler again, now that the man he holds is stood: his shoulder at the other's belt, his arms round him
     if (!o.hug) return;
@@ -290,10 +291,15 @@ function s3Axis(who, ball, held, t, fly) {                  // which way the bal
   const s = r3Dot(right, fly) < 0 ? -1 : 1;
   return { axis:r3Unit(right.map((v, i) => v*held + s*fly[i]*(1 - held) + 1e-4)), spin:t*16*(1 - held) };
 }
-function s3Tuck(m, side) {                                  // one hand off the ball: it is in the crook of the other arm, not halfway between the two
-  if (m.body.pp) { const S = r3Stood.get(m), w = S.R['fore' + side], h = S.at['hand' + side], c = p3Way(S.R.spine3, [side === 'R' ? -0.08 : 0.08, 0.05, 0.03]); m.hold = r3Point(m.model, p3Add(h, c)); return w; }
-  const at = R3_B['hand' + side]*12, x = (side === 'R' ? 1 : -1)*m.body.sx, r = [x*0.85, 0.05, R3_WRIST + 0.04], b = m.bones, p = [0, 1, 2].map(i => b[at + 4*i]*r[0] + b[at + 4*i + 1]*r[1] + b[at + 4*i + 2]*r[2] + b[at + 4*i + 3]);
-  m.hold = r3Point(m.model, p);
+function s3Tuck(m, side, w) {                               // one hand off the ball: it is in the crook of the other arm, not halfway between the two. w: how far the hand is out, so that it goes across and does not jump
+  const was = m.hold; let p;
+  if (m.body.pp) {
+    const S = r3Stood.get(m); if (side === 'R') p = S.one; else   // it may well run in that arm already
+    p = p3Add(S.at['hand' + side], p3Way(S.R.spine3, [0.08, 0.05, 0.03]));
+  } else {
+    const at = R3_B['hand' + side]*12, x = (side === 'R' ? 1 : -1)*m.body.sx, r = [x*0.85, 0.05, R3_WRIST + 0.04], b = m.bones; p = [0, 1, 2].map(i => b[at + 4*i]*r[0] + b[at + 4*i + 1]*r[1] + b[at + 4*i + 2]*r[2] + b[at + 4*i + 3]);
+  }
+  m.hold = s3Mix(was, r3Point(m.model, p), w);
 }
 
 /* ---------- on to the screen ---------- */
@@ -336,12 +342,19 @@ function* s3WarmSteps() {
   const shot = { weather:matchConditions(), art:M.players.map(() => ({ wearShot:0 })) }, stage = r3StageSteps(shot), first = stage.next();
   if (!first.done) { const mine = R3.making = { gl:R3.gl, steps:stage }; yield; while (R3.making === mine) { if (stage.next().done) { if (R3.making === mine) R3.making = null; } yield; } }
   for (let n = 0; P3.state === 'loading' && n < 240; n++) yield;   // four seconds at most: after the first match they come from the phone's own store
-  p3Turn(); if (P3.on) { yield* p3Steps(R3.gl); r3Stage(shot); return; }
+  yield* s3WarmMen(shot);
+  if (P3.on || P3.state !== 'loading') return;
+  while (P3.state === 'loading') yield;                     // a slow line: they are made when they come, in the next quiet
+  yield* s3WarmMen(shot);
+}
+function* s3WarmMen(shot) {                                 // whichever men it is to be, and one picture of them, which has the graphics chip finish its programs
+  while (performance.now() - R3.last < 500) yield;          // never while a scene shows: nobody changes his body in the middle of one
+  p3Turn(); if (P3.on) { if (P3.making?.gl !== R3.gl) P3.making = { gl:R3.gl, steps:p3Steps(R3.gl) }; yield* P3.making.steps; P3.making = null; }
   const gl = R3.gl, men = [];
   for (const p of M.players) { men.push(s3Man(p, { x:p.x, y:p.y, yaw:0, v:0 })); const l = lookOf(p); s3Clips(r3Body(artBuild(l.b), l.g)); if (men.length%2 === 0) yield; }
   const S = r3Stage(shot);                                  // done already, unless something else was drawn in between
-  for (const m of men) if (!S.meshes.has(m.body.key)) { r3Mesh3(gl, S, m.body.key, () => r3BodyMesh(m.body)); yield; }
-  for (const { hair } of S.men) if (!S.meshes.has('hair.' + hair)) { r3Mesh3(gl, S, 'hair.' + hair, () => r3HairMesh(hair)); yield; }
+  for (const m of men) if (!m.body.pp && !S.meshes.has(m.body.key)) { r3Mesh3(gl, S, m.body.key, () => r3BodyMesh(m.body)); yield; }
+  if (!P3.on) for (const { hair } of S.men) if (!S.meshes.has('hair.' + hair)) { r3Mesh3(gl, S, 'hair.' + hair, () => r3HairMesh(hair)); yield; }
   r3PaintFrame(shot, { men, ball:[60, 1, 35], axis:[1, 0, 0], spin:0, held:1, cam:{ eye:[52, 3, 35], at:[60, 1, 35], fov:0.8 }, way:[1, 1], keep:-1, time:0, cheer:0, cue:{ lane:null, ring:{ x:V.W/2, y:V.H*0.6, rx:40, ry:12, fill:null, ink:[255, 255, 255, 1], wide:2 } } });
 }
 const S3_WARM = 450;                                        // milliseconds after a match comes up before it begins: past the press that started it, and a double tap's second

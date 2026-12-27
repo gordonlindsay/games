@@ -124,6 +124,21 @@ for (const [kind, out, res, arm] of [['past', 'broken', 'late', true], ['tackle'
   for (let t = 0; t <= c.tk + 0.35; t += 1/60) { set(t); frame(c, t); }
   const was = m.rules, a = shot(); m.rules = { ...was, id:'minis' }; const b = shot(); m.rules = was; ok(shot() === a && (a !== b) === arm, `${kind}, ${out}: ${arm ? 'the arm that comes out for an adult stays in for Minis' : 'with no fend in it, nothing changes for Minis'}`);
 }
+// the ball goes across to the other arm for a hand-off, and does not jump there (27 Dec 2026). Against his chest, both arms, both kinds
+{
+  let far = 0, where = ''; const sides = new Set(), sub = (a, b) => a.map((v, i) => v - b[i]);
+  for (const [kind, out, res, who] of [['past', 'broken', 'late', 0], ['tackle', 'missed', 'late', 1]]) for (const v of [0.1, 0.35, 0.6, 0.85]) {
+    open(0); const c = cutOf(kind, 0, 1), set = judge(c, out, res); set(0); frame(c, 0); c.s3.v[1] = v; if (kind === 'tackle') { c.stepAt = null; c.stepDir = 0; } sides.add(v < 0.5); let last = null;
+    for (let t = 0; t < c.tk + 0.7; t += 1/60) { set(t); const F = frame(c, t).F, at = sub(F.ball, F.men[who].chest); if (last && t > c.tk - 0.25) { const j = Math.hypot(...sub(at, last)); if (j > far) { far = j; where = `${kind} ${v} at ${(t - c.tk).toFixed(2)}`; } } last = at; }
+  }
+  ok(far < 0.115, `the ball goes across for a hand-off, ${far.toFixed(2)} m in a frame at most (${where})`);
+}
+// a man put on his back in a big hit: his legs are along the grass, and not through the neck of the man who put him there
+if (process.env.PEOPLE) for (const own of [0, 1]) for (const v of [0.1, 0.6]) {
+  open(own); const c = cutOf('tackle', own, 1), set = judge(c, 'bighit', 'perfect'); set(0); frame(c, 0); c.s3.v = [v, v, 0.5, 0.5]; let near = 9; const place = (m, b) => { const q = T.people3d.stood(m).at[b], w = m.model; return [0, 1, 2].map(i => w[i]*q[0] + w[4+i]*q[1] + w[8+i]*q[2] + w[12+i]); };
+  for (let t = c.tk + 0.4; t < c.tk + 1.2; t += 0.1) { set(t); const F = frame(c, t).F; for (const b of ['neck', 'head']) for (const S of ['R', 'L']) for (const [j, k] of [['calf', 'foot'], ['thigh', 'calf']]) { const n = place(F.men[0], b), a = place(F.men[1], j + S), z = place(F.men[1], k + S), d = z.map((x, i) => x - a[i]), u = Math.max(0, Math.min(1, d.reduce((s, x, i) => s + x*(n[i] - a[i]), 0)/d.reduce((s, x) => s + x*x, 0))); near = Math.min(near, Math.hypot(...n.map((x, i) => x - a[i] - d[i]*u))); } }
+  ok(near > 0.10, `a big hit, side ${own}: his legs are ${near.toFixed(2)} m clear of the tackler's neck`);
+}
 for (const won of [true, false]) for (const y of [2, 30, 51, 68]) {
   const { m, s } = ruck(won, { y, dom:true }), calls = rndCalls(), was = JSON.stringify(m.players.map(p => [p.x, p.y, p.down])), G = X.ruck(s, won), name = `a ruck ${won ? 'stolen' : 'held'}, ${y} m across`; ok(G, name + ': shown');
   let last = null, jump = 0, F = null; ok(!won || G.thief === m.ball.carrier, `${name}: the thief is the man the engine gave it to`);

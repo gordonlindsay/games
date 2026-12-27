@@ -9,7 +9,7 @@
    Drawing only: no random number, player, clock or camera of the match is read or touched. */
 const PEOPLE3D = { on:true, file:'assets/people/people.66daf786af.bin' };
 // PEOPLE3D_TUNE
-const P3 = { state:'idle', on:false, slow:false, H:null, A:null, pics:null, info:null, gl:null, tried:0 };
+const P3 = { state:'idle', on:false, slow:false, H:null, A:null, pics:null, info:null, gl:null, making:null, tried:0 };
 const P3_BONES = ['pelvis', 'spine1', 'spine2', 'spine3', 'neck', 'head', ...['R', 'L'].flatMap(s => ['clav', 'arm', 'fore', 'twist', 'hand', 'finga', 'fingb', 'thua', 'thub', 'thigh', 'calf', 'foot', 'toe'].map(b => b + s))];
 const P3_B = Object.fromEntries(P3_BONES.map((b, i) => [b, i]));
 const P3_WEAR = { short:['short'], shaved:[], big:['big'], cap:['cap'], band:['crop', 'band'], bun:['bun'], pony:['pony'], plait:['plait'], sideplait:['sideplait'], bunches:['bunches'], highpony:['pony'], bob:['bob'] };   // R3_STYLES to what is put on the head
@@ -108,7 +108,7 @@ function p3Solve(q, B) {
   // the ball: between his hands, a little ahead of them, or, when they are apart, in the crook of the right arm against his ribs
   const both = r3Smooth((0.52 - p3Len(hands[0], hands[1]))/0.16), two = p3Add([0, 1, 2].map(i => (hands[0][i] + hands[1][i])/2), p3Way(Rc, [0, 1, 0]), 0.03), [tip, along] = fores[0], in_ = r3Unit(p3Add(p3Way(Rc, [-1, 0, 0]), along, -r3Dot(p3Way(Rc, [-1, 0, 0]), along))), up = r3Cross(along, in_);
   const one = p3Add(p3Add(p3Add(tip, along, -0.045), in_, 0.075), up, up[2] < 0 ? -0.045 : 0.045);
-  return { bones, R, at, ball:one.map((v, i) => v + (two[i] - v)*both), axis:r3Unit(p3Add(p3Way(Rc, [both, 0, 0]), along, 1 - both)), head:p3Add(at.head, p3Way(Rh, [0, 0.01, 0.12])), chest:p3Add(at.neck, p3Way(Rc, [0, 0.03, -0.26])) };
+  return { bones, R, at, one, ball:one.map((v, i) => v + (two[i] - v)*both), axis:r3Unit(p3Add(p3Way(Rc, [both, 0, 0]), along, 1 - both)), head:p3Add(at.head, p3Way(Rh, [0, 0.01, 0.12])), chest:p3Add(at.neck, p3Way(Rc, [0, 0.03, -0.26])) };
 }
 // the lowest of his trunk and arms, and of each leg, metres over the turf: a few hundred corners
 const P3_LEG = P3_BONES.map(b => (/^(thigh|calf|foot|toe)/.test(b) ? (b.endsWith('R') ? 1 : 2) : /^(fore|twist|hand|fing|thu|arm)/.test(b) ? 3 : 0));
@@ -192,7 +192,7 @@ function p3Poses(B, poses, both, hug) {
     { hip:[0, 0, 0.15], lean:1.49, bend:-0.34, head:[-0.34, 0.05, 0.12], foot:[[0.20, -0.80, 0.13, -2.35], [-0.17, -0.80, 0.14, -2.35]], hand:[[0.13, 0.84, 0.115, 'w'], [-0.13, 0.86, 0.115, 'w']], elbow:both([1, -0.3, -0.7]) },
   ];
   poses.fall[2] = { hip:[0, -0.10, 0.36], lean:1.34, bend:0.10, head:[-1.05, 0.10, 0.2], foot:[[0.17, -0.80, 0.24, -1.9], [-0.17, -0.78, 0.14, -1.7]], hand:[[0.32, 0.60, 0.12, 'w'], [-0.34, 0.64, 0.12, 'w']], elbow:both([1, -0.7, 0]) };
-  poses.lying = [{ hip:[0, -0.12, 0.16], lean:Math.PI/2 - 0.04, bend:0.02, head:[-Math.PI/2 + 0.22, 0.55, 0.2], foot:[[0.19, -0.92, 0.13, -2.35], [-0.17, -0.94, 0.13, -2.45]], hand:[[0.40, 0.60, 0.11, 'w'], [-0.36, 0.10, 0.12, 'w']], elbow:both([1, -0.9, 0.1]) }];
+  poses.lying = [{ hip:[0, -0.12, 0.16], lean:Math.PI/2 - 0.04, bend:0.02, head:[-Math.PI/2 + 0.22, 0.55, 0.2], foot:[[0.19, -0.92, 0.13, -2.35], [-0.17, -0.94, 0.13, -2.45]], hand:[[0.36, 0.72, 0.11, 'w'], [-0.36, 0.10, 0.12, 'w']], elbow:[[1, -0.2, 0.1], [-1, -0.9, 0.1]] }];
   poses.hold = [{ hip:[0, -0.12, 0.16], lean:Math.PI/2 - 0.04, bend:-0.06, head:[-Math.PI/2 + 0.40, 0.25, 0], foot:[[0.19, -0.92, 0.13, -2.35], [-0.17, -0.94, 0.13, -2.45]], hand:[[0.30, 0.72, 0.13, 'w'], [0.03, 0.78, 0.13, 'w']], elbow:both([1, -0.2, 0.1]) }];
 }
 /* the close-ups' own: knocked back off his feet over the tackler's shoulder, and the shoulder going in */
@@ -201,7 +201,7 @@ function p3Scenes(B, poses, both, back) {
   poses.back = [
     { ...back[0], hip:[0, -0.04, hz - 0.01], lean:-0.24, roll:0.04, bend:0.86, twist:-0.10, head:[-0.55, 0, 0.1], foot:[[0.13, 0.56, 0.46, 0.15], [-0.12, 0.24, 0.32, -0.42]] },
     { ...back[1], hip:[0.02, -0.30, 0.58], lean:-0.98, roll:0.10, bend:0.84, twist:-0.12, head:[0.08, 0.05, 0.12], foot:[[0.18, 0.40, 0.72, 0.45], [-0.15, 0.30, 0.54, 0.2]] },
-    { ...back[2], hip:[0.03, -0.36, 0.15], lean:-1.48, roll:0.07, bend:0.24, head:[1.08, 0.08, 0.14], foot:[[0.26, 0.24, 0.16, 0.10], [-0.22, 0.50, 0.12, 0.9]] },
+    { ...back[2], hip:[0.03, -0.36, 0.15], lean:-1.48, roll:0.07, bend:0.24, head:[1.08, 0.08, 0.14], foot:[[0.26, 0.62, 0.12, 0.9], [-0.22, 0.50, 0.12, 0.9]] },   // both legs along the grass: the tackler's head is where a bent one would come down
   ];
   poses.wrap = [
     { hip:[0, -0.06, hz - 0.27], lean:0.84, bend:0.22, roll:-0.03, head:[-0.42, -0.18, 0.14], foot:[[0.17, 0.16, A, -0.10], [-0.16, -0.60, A + 0.13, -0.90]], hand:both([0.22, 0.48, z0 - 0.04]), elbow:both([1, 0.1, -0.35]) },
@@ -231,9 +231,13 @@ const r3Stood = new WeakMap();                              // a man stood up to
 const p3Shaders = () => {
   const bend = `
 layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;layout(location=2) in vec3 aT;layout(location=3) in vec2 aU;layout(location=4) in vec4 aI;layout(location=5) in vec4 aB;layout(location=6) in vec4 aW;layout(location=7) in vec2 aQ;
-uniform vec4 uBones[${P3_BONES.length*3}];uniform mat4 uModel,uView;
+uniform vec4 uBones[${P3_BONES.length*3}];uniform mat4 uModel,uView;uniform float uCap;
 void bend(out vec4 W,out mat3 M){vec4 x=vec4(0.),y=vec4(0.),z=vec4(0.);for(int i=0;i<4;i++){int b=int(aB[i]+.5)*3;x+=uBones[b]*aW[i];y+=uBones[b+1]*aW[i];z+=uBones[b+2]*aW[i];}
- vec4 p=vec4(aP/16000.,1.);W=uModel*vec4(dot(x,p),dot(y,p),dot(z,p),1.);M=mat3(uModel)*transpose(mat3(x.xyz,y.xyz,z.xyz));}`;
+ vec4 p=vec4(aP/16000.,1.);
+ if(aI.x>3.5&&aI.x<4.5)p.xyz-=aN*.02*smoothstep(.90,.95,aQ.y/8192.);   // a sock goes in inside its boot
+ if(uCap>.5&&aI.x<.5)p.xyz-=aN*.02*smoothstep(1.73,1.76,p.z);          // and a head inside its cap
+ if(aI.x>.5&&aI.x<1.5){int t=(p.x>0.?${P3_B.thighR}:${P3_B.thighL})*3;float f=dot(vec3(uBones[0].z,uBones[1].z,uBones[2].z),vec3(uBones[t].z,uBones[t+1].z,uBones[t+2].z));p.z+=.08*(1.-clamp(f,0.,1.))*smoothstep(1.06,.95,p.z)*smoothstep(-.02,.06,p.y);}   // the front of a shirt rides up as he folds, and does not come out between his legs
+ W=uModel*vec4(dot(x,p),dot(y,p),dot(z,p),1.);M=mat3(uModel)*transpose(mat3(x.xyz,y.xyz,z.xyz));}`;
   return {
     man:[R3_HEAD_GLSL + bend + `
 uniform vec3 uEye;out vec3 vW,vR,vT,vN,vA,vB,vC;out vec4 vI;out vec2 vU,vQ;
@@ -269,8 +273,8 @@ void main(){
  sp+=uWet*.10;c+=uSunC*pow(max(dot(n,normalize(uSun+V)),0.),gl)*sp*s*(1.-m*.6)*ao;
  float r=pow(1.-max(dot(n,V),0.),4.);c+=(uSky*.55+uSunC*.25)*r*uRim*(.35+.65*max(0.,n.y*.6+.4))*mix(vec3(1.),base,.45)*ao*(cloth?.8:.5);
  o=vec4(tone(haze(c,vW)),uNear);}`],
-    hair:[R3_HEAD_GLSL + `layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;layout(location=2) in vec2 aU;uniform vec4 uHead[3],uFit[3];uniform mat4 uModel,uView;out vec3 vW,vN;out vec2 vU;
-void main(){vec4 p=vec4(aP/16000.+aN*.004,1.);p=vec4(dot(uFit[0],p),dot(uFit[1],p),dot(uFit[2],p),1.);vec4 W=uModel*vec4(dot(uHead[0],p),dot(uHead[1],p),dot(uHead[2],p),1.);vW=W.xyz;vN=mat3(uModel)*vec3(dot(uHead[0].xyz,aN),dot(uHead[1].xyz,aN),dot(uHead[2].xyz,aN));vU=aU;gl_Position=uView*W;}`,
+    hair:[R3_HEAD_GLSL + `layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;layout(location=2) in vec2 aU;uniform vec4 uHead[3],uBack[3],uFit[3];uniform mat4 uModel,uView;out vec3 vW,vN;out vec2 vU;
+void main(){vec4 p=vec4(aP/16000.+aN*.004,1.);p=vec4(dot(uFit[0],p),dot(uFit[1],p),dot(uFit[2],p),1.);float w=smoothstep(1.56,1.42,p.z);p.y-=.015*w;vec4 W=uModel*vec4(mix(vec3(dot(uHead[0],p),dot(uHead[1],p),dot(uHead[2],p)),vec3(dot(uBack[0],p),dot(uBack[1],p),dot(uBack[2],p)),w),1.);vW=W.xyz;vN=mat3(uModel)*vec3(dot(uHead[0].xyz,aN),dot(uHead[1].xyz,aN),dot(uHead[2].xyz,aN));vU=aU;gl_Position=uView*W;}`,
     R3_HEAD_GLSL + R3_LIGHT + `in vec3 vW,vN;in vec2 vU;out vec4 o;uniform sampler2D uPic;uniform vec3 uHair;uniform float uNear,uRim;
 void main(){vec2 t=texture(uPic,vU).rg;float a=clamp((t.g-.42)/max(fwidth(t.g),.08)+.5,0.,1.);if(a<(uNear<1.?.5:.08))discard;vec3 n=normalize(vN),V=normalize(uEye-vW);
  float s=mix(1.,lit(vW,n),uShade),nl=dot(n,uSun),d=max(0.,nl*.7+.3)*mix(.25,1.,s),g=t.r/.43;vec3 c=uHair*pow(g,1.6)*(mix(uBounce,uSky,n.y*.5+.5)*.8+uSunC*d);
@@ -279,8 +283,8 @@ void main(){vec2 t=texture(uPic,vU).rg;float a=clamp((t.g-.42)/max(fwidth(t.g),.
   };
 };
 const P3_IRIS = ['#5b3a22', '#4a6b7a', '#3a2415', '#5d6b45'];
-/* On to the graphics chip: the programs, the corners and the pictures, a piece at a time (s3Warm), or all at once when a picture needs them now */
-function p3Open(gl) { const steps = p3Steps(gl); while (!steps.next().done); }
+/* On to the graphics chip: the programs, the corners and the pictures, a piece at a time (s3Warm), or all at once when a picture needs them now: what is left of them, if it was half way */
+function p3Open(gl) { const steps = P3.making?.gl === gl ? P3.making.steps : p3Steps(gl); P3.making = null; while (!steps.next().done); }
 function* p3Steps(gl) {
   if (P3.gl?.gl === gl) return;
   const { H, A, pics, info } = P3, G = { gl, P:{}, vao:{}, hair:{}, tex:{}, lit:{} };
@@ -315,13 +319,13 @@ function p3Man(gl, m, view, light, frame, k, wear) {
   set(pr, 'uModel', 'uniformMatrix4fv', false, m.model); set(pr, 'uBones', 'uniform4fv', m.bones);
   if (light) {
     set(pr, 'uCol', 'uniform3fv', k.cols); set(pr, 'uIris', 'uniform3fv', r3Hex(P3_IRIS[k.dark ? 2 : m.track.i%4])); set(pr, 'uTeam', 'uniform1f', m.track.p.team); set(pr, 'uCell', 'uniform2fv', k.cell); set(pr, 'uSeed', 'uniform1f', k.seed%100);
-    set(pr, 'uNear', 'uniform1f', m.near ?? 1); set(pr, 'uMud', 'uniform1f', wear.mud); set(pr, 'uWet', 'uniform1f', wear.wet); set(pr, 'uShaved', 'uniform1f', k.hair === 'shaved' ? 1 : 0);
+    set(pr, 'uNear', 'uniform1f', m.near ?? 1); set(pr, 'uMud', 'uniform1f', wear.mud); set(pr, 'uWet', 'uniform1f', wear.wet); set(pr, 'uShaved', 'uniform1f', k.hair === 'shaved' ? 1 : 0); set(pr, 'uCap', 'uniform1f', k.hair === 'cap' ? 1 : 0);
   }
   gl.bindVertexArray(G.vao[m.body.name]); gl.drawElements(gl.TRIANGLES, P3.H.triangles*3, gl.UNSIGNED_SHORT, 0);
   const on = light ? P3_WEAR[k.hair] || P3_WEAR.short : []; if (!on.length) return;
   const h = G.P.hair, whole = (m.near ?? 1) >= 1; gl.useProgram(h.p);
   if (G.lit.hair !== frame) { G.lit.hair = frame; light(h); set(h, 'uView', 'uniformMatrix4fv', false, view); set(h, 'uRim', 'uniform1f', wear.rim); set(h, 'uPic', 'uniform1i', 7); }
-  set(h, 'uModel', 'uniformMatrix4fv', false, m.model); set(h, 'uHead', 'uniform4fv', m.bones.subarray(P3_B.head*12, P3_B.head*12 + 12)); set(h, 'uFit', 'uniform4fv', P3.H.builds[m.body.name].hair); set(h, 'uNear', 'uniform1f', m.near ?? 1);
+  set(h, 'uModel', 'uniformMatrix4fv', false, m.model); set(h, 'uHead', 'uniform4fv', m.bones.subarray(P3_B.head*12, P3_B.head*12 + 12)); set(h, 'uBack', 'uniform4fv', m.bones.subarray(P3_B.spine3*12, P3_B.spine3*12 + 12)); set(h, 'uFit', 'uniform4fv', P3.H.builds[m.body.name].hair); set(h, 'uNear', 'uniform1f', m.near ?? 1);
   if (whole) gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
   for (const name of on) { const w = G.hair[name], c = R3_PARTS.indexOf(name === 'cap' || name === 'band' ? 'cap' : 'hair')*3; set(h, 'uHair', 'uniform3fv', k.cols.subarray(c, c + 3)); bind(7, w.t); gl.bindVertexArray(w.v); gl.drawElements(gl.TRIANGLES, w.n, gl.UNSIGNED_SHORT, 0); }
   if (whole) gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
