@@ -69,7 +69,7 @@ function ivEarly(e) {
    line smaller to stay on it (careerFit). Where they still run to more lines than there is room for, all of them go a step smaller together (--iv-k), so that the three answers
    stay alike, and only then is what the answers do set closer (.close, in another language: English never needs it). Last, an answer on three lines has more of its button, with
    what it does on two lines instead (.more), if that leaves it fewer. */
-const IV_STEPS = [[1], [0.95], [0.9], [0.85], [0.9, 1], [0.85, 1], [0.8, 1], [0.75, 1], [0.7, 1], [0.65, 1]], IV_TWO = [1, 0.96, 0.92, 0.88, 0.85, 1];   // IV_TWO: the last, back as it was
+const IV_STEPS = [[1], [0.95], [0.9], [0.85], [0.9, 1], [0.85, 1], [0.8, 1], [0.75, 1], [0.7, 1], [0.65, 1]], IV_TWO = [1, 0.96, 0.92, 0.88, 0.85, 0.81, 0.77, 1];   // IV_TWO: the last, back as it was
 function ivFit() {
   const c = $('iv'), all = sel => [...c.querySelectorAll(sel)], boxes = all('.iv-fit'), says = all('.iv-say'), qs = all('.iv-q');
   const wide = e => e.scrollWidth > e.clientWidth + 1, over = () => says.some(wide) || boxes.some(b => wide(b) || b.scrollHeight > b.clientHeight + 1);
