@@ -25520,7 +25520,7 @@ const HC_IV_ASKS = [
     { say:K_('“I would not want to play us next.”'), fx:{ crowd:1, miss:{ mood:-1 } }, head:K_('“Who wants us next?”'), line:K_('Good for tickets. The next side has seen it as well.'), back:K_('You said nobody would want to play you.') }] },
   { id:'ref', out:'tv', when:F => F.res < 0 && F.by >= -HC_IV.ref, q:[K_('What did you make of the referee?'), K_('Did the referee get it right today?')], opts:[
     { say:K_('“It is a hard job. No complaints.”'), fx:{ rep:1 }, head:K_('“No complaints”'), line:K_('The referee has never been so surprised.') },
-    { say:K_('“I counted three that we never got.”'), fx:{ mood:1, rep:-1 }, head:K_('“I counted three”'), line:K_('The squad feels backed. The league has asked for your list.') },
+    { say:K_('“I counted three penalties we never got.”'), fx:{ mood:1, rep:-1 }, head:K_('“I counted three”'), line:K_('The squad feels backed. The league has asked for your list.') },
     { say:K_('“Ask me about the next one instead.”'), fx:{ win:{ mood:1 }, miss:{ rep:-1 } }, head:K_('“Ask me about the next one”'), line:K_('Everybody will. Win it, and that is an easy chat.'), back:K_('You said to ask about the next one.') }] },
   { id:'season', out:'tv', soon:0, when:F => F.left >= HC_IV.late, q:[K_('What would make this a good season?'), K_('What do you want from the rest of the season?')], opts:[
     { say:K_('“The same faces, still smiling at the end.”'), fx:{ mood:1 }, head:K_('“Still smiling at the end”'), line:K_('Soft, for you. The squad has been very polite all day.') },

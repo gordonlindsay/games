@@ -51,6 +51,7 @@ function inPage(FACES) {
   /* A match to play next: a season over is a new job, a nation's window over is on to the next. */
   W.ready = () => { for (let g = 0; g < 20; g++) { const j = C.mode ? C.job : H.get(); if (j.stage === 'tests') return true; if (C.mode) W.job(50 + g); else if (j.stage === 'squad') H.announce(); else if (j.stage === 'close') H.newYear(); else H.advance(); } return false; };
   W.play = () => { W.ready(); H.sheetOpen(); return H.simGo(); };   // a game by Instant, as Kick Off has it, its result up
+  W.playAsk = id => { for (let g = 0; g < 6; g++) { if (g) { I.shut(); W.press('#hr-go'); } W.play(); if (W.ask(id)) return true; } return false; };   // one with a question up over it: a window's last result has none, with no game to follow
   W.upTo = (seed, nation, games) => { W.job(seed, 0, nation); for (let g = 0; g < games; g++) { W.play(); if (I.up()) W.press('#iv-no'); W.press('#hr-go'); } W.ready(); W.hub(nation); };   // a job again as far as a result known to have a question, the next one
   /* That question up over the result that is showing, whatever is due: one of those seen to be asked, or the job's first. */
   W.ask = id => { I.shut(); if (!I.now() || (id && I.now().id !== id)) { if (!I.ask(id)) I.ask(); } return I.open() && !!I.up(); };
@@ -197,7 +198,7 @@ const phone = async (size, n) => {
 
   // 3. fingers that were not meant for it
   { const out = [];
-    await P.do(i => { window.iv.play(); window.iv.ask(i); }, id(0)); const next = await P.mid('#hr-go'), rest = await P.mid('.iv-face');
+    await P.do(i => { window.iv.playAsk(i); }, id(0)); const next = await P.mid('#hr-go'), rest = await P.mid('.iv-face');
     await P.fingers('touchStart', [rest]); await P.fingers('touchStart', [rest, next]); await wait(40); await P.fingers('touchEnd', [rest]); await wait(80); let s = await P.now(); if (s.step !== 'ask' || !s.asks) out.push('a second finger, as it comes up: ' + s.step);
     await P.settle(); await P.fingers('touchStart', [rest, next]); await wait(40); await P.fingers('touchEnd', []); await wait(120); s = await P.now(); if (s.step !== 'ask') out.push('two fingers lifted together: ' + s.step);
     // a press from before it came up, lifted long after: as a phone that makes a click of any press sends it (Chromium makes a long one a press and hold)
@@ -233,7 +234,7 @@ const phone = async (size, n) => {
 
   // 5. it goes with the result
   { const out = []; for (const [how, f] of [['the hub', () => window.iv.hub(!window.__tryline.club.job)], ['the menu', () => window.__tryline.debug.goHome()], ['Next, the moment it comes up', () => window.iv.press('#hr-go')]]) {
-      await P.do(i => { window.iv.play(); window.iv.ask(i); window.iv.log.length = 0; }, id(0)); if (how !== 'Next, the moment it comes up') { if (how === 'the menu') await P.do(() => window.iv.press('[data-iv="0"]')); await wait(200); }
+      await P.do(i => { window.iv.playAsk(i); window.iv.log.length = 0; }, id(0)); if (how !== 'Next, the moment it comes up') { if (how === 'the menu') await P.do(() => window.iv.press('[data-iv="0"]')); await wait(200); }
       const s = await P.do(f => { new Function('return (' + f + ')()')(); return window.iv.now(); }, String(f)); await wait(700); const e = await P.now(), log = await P.do(() => window.iv.log.filter(x => x.s !== 'shut' && x.on !== 's-coach-result'));
       if (s.step !== 'shut' || s.inert || e.step !== 'shut' || e.on === 's-coach-result' || log.length) out.push(`${how}: ${s.step}, then ${e.step} on ${e.on}, ${log.length} over another screen`); }
     // a team talk is asked and no interview, then or after it; none on a match finished without you
@@ -257,8 +258,8 @@ const phone = async (size, n) => {
     if (told.col.size !== 2) told.push('good and bad in one colour');
     await P.do(() => { const T = window.__tryline; T.seasonRun.HX.hand = true; T.club.hubOpen(); T.club.skipGo('auto'); });
     for (const matter of [[], ['Into the promotion places · The transfer window is open', 'The transfer window is open']]) for (const text of ['You said you were going up. You won: Reputation Up.', 'You promised Moengangongosa a start and left them out: Moengangongosa Less Happy.']) {
-      const r = await P.do(([text, matter]) => { const R = window.__tryline.seasonRun, X = R.state(), S = document.getElementById('s-coach-run'), next = X.run.next.bind(X.run); X.run = { next:on => { const r = next(on); if (r.value && r.value.sides) r.value.said = { good:true, text }; return r; } }; R.step(); const more = R.state().v.more; R.state().v.matter = matter; R.draw(); R.fit(); const e = S.querySelector('.hx-told'), c = S.querySelector('.hx-card'); return { said:e ? e.textContent : '', shown:!!e && e.checkVisibility(), cut:!e || e.scrollWidth > e.clientWidth + 1 || parseFloat(getComputedStyle(e).fontSize) < 11, scroll:S.scrollHeight - S.clientHeight, card:c.scrollHeight - c.clientHeight, more, read:R.state().v.say.includes(text.slice(0, 20)) }; }, [text, matter]);
-      if (r.said !== text || !r.shown || r.cut || r.scroll > 1 || r.card > 1 || !r.more || !r.read) told.push('Automatic: ' + JSON.stringify(r)); }
+      const r = await P.do(([text, matter]) => { const R = window.__tryline.seasonRun, X = R.state(), S = document.getElementById('s-coach-run'), next = X.run.next.bind(X.run); X.run = { next:on => { const r = next(on); if (r.value && r.value.sides) r.value.said = { good:!matter.length, text }; return r; } }; R.step(); const more = R.state().v.more; R.state().v.matter = matter; R.draw(); R.fit(); const e = S.querySelector('.hx-told'), c = S.querySelector('.hx-card'); return { said:e ? e.textContent : '', shown:!!e && e.checkVisibility(), cut:!e || e.scrollWidth > e.clientWidth + 1 || parseFloat(getComputedStyle(e).fontSize) < 11, scroll:S.scrollHeight - S.clientHeight, card:c.scrollHeight - c.clientHeight, more, read:R.state().v.say.includes(text.slice(0, 20)), bad:!!e && e.classList.contains('bad') }; }, [text, matter]);
+      if (r.said !== text || !r.shown || r.cut || r.scroll > 1 || r.card > 1 || !r.more || !r.read || r.bad !== !!matter.length) told.push('Automatic: ' + JSON.stringify(r)); }
     await P.shot('auto'); await P.do(() => { document.getElementById('hx-stop').click(); window.__tryline.seasonRun.HX.hand = false; });
     ok(!told.length, at + 'what an earlier answer brought, a line on the result and in Automatic, whole, read out and a moment longer, with nothing pushed off' + list(told)); }
 
