@@ -33,7 +33,7 @@
    ========================================================= */
 const HC_IV = {
   gap:[3, 3, 3, 3, 3, 4, 4, 5, 6],                     // how many results from one interview to the next, each of these as likely as another: with those that have to wait, about one match in four
-  rep:2, most:8,                                       // a step of Reputation, in clubRep's points (CLUBW.rep), and the most of it interviews can have put in, either way; of Union Watch the same
+  rep:1, most:4,                                       // a step of Reputation, in clubRep's points (CLUBW.rep), and the most of it interviews can have put in, either way: about one step of the ground (3.5), half a league title. Of Union Watch the same. It was 2 and 8 until a reputation took so much off the wages players ask (Club 6's CLUBW.ask, 26 Dec 2026)
   crowd:1.1, room:1.05,                                // the next home crowd; and how much bigger it has to come out, or the ground counts as full
   soon:[1, 3, 12], turn:[0.25, 0.5],                   // how much sooner a question comes up: one for any day, one about how things stand, one whose moment will not come again; how far back in the queue (its length is 1) whoever asked the time before last goes, and last time
   run:3, near:3, win:5, race:2,                        // wins or defeats running; places under the ones that go up, and still in with a chance; the most points a match can bring; a Championship worth talking about: rounds played

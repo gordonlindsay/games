@@ -862,7 +862,7 @@ Each item below is one pull request. I merge each one only after its checks are 
   | It does | How much | Where it goes |
   |---|---|---|
   | Morale up or down | A dilemma's (0.25), for the next game | `hcMoodNow`, inside the limit every mood shares |
-  | Reputation up or down | 2 of the points its five levels are counted in (`CLUBW.rep`: a level is about 16), never more than 8 either way in all; Union Watch the same, never past what the league holds | `clubRep`, `hcIvRep` |
+  | Reputation up or down | 1 of the points its five levels are counted in (`CLUBW.rep`: a level is about 16, a step of the ground 3.5, a league title 8), never more than 4 either way in all; Union Watch the same, never past what the league holds | `clubRep`, `hcIvRep` |
   | A bigger home crowd | A tenth more, once, at the next home game (full money only) | `clubIdeaCrowd`, as a match-day idea. No room: Reputation, and the chip says so |
   | A player's mood | As a dilemma, by character. With a nation, a step of form | `clubAskFeel` |
   | A promised start | The next game, kept or broken as a dilemma's promise is | `clubAskGame` |

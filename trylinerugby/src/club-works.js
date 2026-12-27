@@ -36,7 +36,7 @@
      a summer; CLUBW.gem.up skill points a skill better than the academy's usual, with CLUBW.gem.pot more potential, so always three stars.
    - Reputation (clubRep; the owner, 24 Dec 2026: "Better facilities add to the team reputation and make signings easier"): 1 to 5, from every step you
      have built and the leagues won at this club, and a little from what you say in interviews (the owner, 26 Dec 2026; hcIvRep, src/coach-interview.js: at most
-     half a level either way, only after a game, and halved as the season ends, so a window's lists stay as they opened). Players ask less, to sign, to
+     a quarter of a level either way, only after a game, and halved as the season ends, so a window's lists stay as they opened). Players ask less, to sign, to
      renew and for a new deal (CLUBW.ask, clubAsked), those from the division above
      want less of the extra to drop a level, but always a quarter more than their wage (CLUBW.drop), and the best free agents are better (CLUBW.free). As
      the window opened: what is built after it counts from the next, so the lists and prices never move under you. Fees and what you sell for are

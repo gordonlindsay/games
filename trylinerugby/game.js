@@ -25441,7 +25441,7 @@ function hcTalkHalfOf(model) {
    ========================================================= */
 const HC_IV = {
   gap:[3, 3, 3, 3, 3, 4, 4, 5, 6],                     // how many results from one interview to the next, each of these as likely as another: with those that have to wait, about one match in four
-  rep:2, most:8,                                       // a step of Reputation, in clubRep's points (CLUBW.rep), and the most of it interviews can have put in, either way; of Union Watch the same
+  rep:1, most:4,                                       // a step of Reputation, in clubRep's points (CLUBW.rep), and the most of it interviews can have put in, either way: about one step of the ground (3.5), half a league title. Of Union Watch the same. It was 2 and 8 until a reputation took so much off the wages players ask (Club 6's CLUBW.ask, 26 Dec 2026)
   crowd:1.1, room:1.05,                                // the next home crowd; and how much bigger it has to come out, or the ground counts as full
   soon:[1, 3, 12], turn:[0.25, 0.5],                   // how much sooner a question comes up: one for any day, one about how things stand, one whose moment will not come again; how far back in the queue (its length is 1) whoever asked the time before last goes, and last time
   run:3, near:3, win:5, race:2,                        // wins or defeats running; places under the ones that go up, and still in with a chance; the most points a match can bring; a Championship worth talking about: rounds played
@@ -27856,7 +27856,7 @@ function clubHistOld(job, H) {
      a summer; CLUBW.gem.up skill points a skill better than the academy's usual, with CLUBW.gem.pot more potential, so always three stars.
    - Reputation (clubRep; the owner, 24 Dec 2026: "Better facilities add to the team reputation and make signings easier"): 1 to 5, from every step you
      have built and the leagues won at this club, and a little from what you say in interviews (the owner, 26 Dec 2026; hcIvRep, src/coach-interview.js: at most
-     half a level either way, only after a game, and halved as the season ends, so a window's lists stay as they opened). Players ask less, to sign, to
+     a quarter of a level either way, only after a game, and halved as the season ends, so a window's lists stay as they opened). Players ask less, to sign, to
      renew and for a new deal (CLUBW.ask, clubAsked), those from the division above
      want less of the extra to drop a level, but always a quarter more than their wage (CLUBW.drop), and the best free agents are better (CLUBW.free). As
      the window opened: what is built after it counts from the next, so the lists and prices never move under you. Fees and what you sell for are
@@ -49602,7 +49602,7 @@ function careerFitEach(root) {
     const over = () => (whole ? fitOver(el) : el.scrollWidth > el.clientWidth + 0.5);
     if (lbl && over()) el.style.letterSpacing = '.04em';
     let px = parseFloat(getComputedStyle(el).fontSize) || 20;
-    const floor = lbl && el.closest && el.closest('.cr-yours') ? 11 : lbl || el.classList.contains('cr-cab') ? 10 : el.closest && el.closest('.cn-club') ? 11 : 12;   // a starting club's card: Leamingtonians at 667 wide had 2px of its card to spare
+    const floor = lbl && el.closest && el.closest('.cr-yours, .wk-rep') ? 11 : lbl || el.classList.contains('cr-cab') ? 10 : el.closest && el.closest('.cn-club') ? 11 : 12;   // a starting club's card: Leamingtonians at 667 wide had 2px of its card to spare
     while (over() && px > floor) { px -= 1; el.style.fontSize = px + 'px'; }
     if (el.classList.contains('cr-cab')) el.classList.toggle('tight', over());   // six kinds in two figures (a county cup's too) at 667x375: closer together, still one line at 10px
     if (over() && el.getAttribute('data-fit') === 'wrap') {
@@ -52540,7 +52540,7 @@ const PAGE_HELP = {
   works:{ name:K_('Staff & Ground'), hint:K_('Staff are paid by the season. Facilities are paid for once.'), on:() => wkView !== 'tix', rows:[
     [K_('Staff##of a club'), K_('Paid every season. After a change they settle in for {0} games. Until your next game you can still change your mind.'), null, () => [CLUBW.settle]],
     [K_('Facilities'), K_('Paid for once. A step takes a few games to build, or the summer. Every step adds to the upkeep.')],
-    [K_('Academy Talent##the chance of one a summer'), K_('A much better youngster. The scout and the training centre each have their own chance of one, every summer.')],
+    [K_('Academy Talent##the chance of one a summer'), K_('The chance of a much better youngster each summer.')],
     [K_('Tickets'), K_('Dearer tickets bring fewer people, unless the ground is full. A small crowd dips the squad’s mood.'), phFull],
     [K_('Reputation'), K_('Build, and win leagues. The better your name, the less players ask for, to join or to stay.')]] },
   day:{ name:K_('Match Day'), hint:K_('Pick an idea for your next home game. Some bring in money, some lift the squad.'), on:() => !clubEventsWhy(clubJob), rows:[
@@ -55166,7 +55166,7 @@ function wkArt(job, next) {
 function wkLook(job) {
   const won = (job.trophies || []).filter(t => t.kind === 'league').map(t => t.year), say = won.length ? TN_(won.length, '{0} League Won', '{0} Leagues Won') : T_('None yet.##trophies');
   const rep = clubRep(job, true), off = Math.round((1 - CLUBW.ask[rep - 1])*100);   // off: what the reputation takes from the wages players ask, signing or staying, a number alone (why is behind the ?)
-  $('wk-look').innerHTML = `<div class="wk-pic" role="img" aria-label="${esc(T_('Your Ground') + ', ' + CLUB_GROUND.map(k => T_(WK_NAMES[k]) + ' ' + T_('Level {0}', k === 'cap' ? job.ground.cap + 1 : job.ground[k])).join(', '))}">${clubGroundArt(wkArt(job))}</div><div class="wk-case"><p class="lbl">${T_('Trophy Cabinet')}</p>${clubCabinetArt(won)}<p class="wk-won" data-fit="wrap">${esc(say)}</p><p class="wk-rep"><span class="lbl" data-fit>${T_('Reputation')}</span>${wkPips(rep, 5)}</p>${rep > 1 ? `<p class="wk-rep"><span class="lbl" data-fit>${T_('Players Ask##for, in wages')}</span><b data-fit>${esc('\u2212' + off + '%' + (rep > clubListRep(job) ? ' ' + T_('Next Window##when players can be signed') : ''))}</b></p>` : ''}</div>`;
+  $('wk-look').innerHTML = `<div class="wk-pic" role="img" aria-label="${esc(T_('Your Ground') + ', ' + CLUB_GROUND.map(k => T_(WK_NAMES[k]) + ' ' + T_('Level {0}', k === 'cap' ? job.ground.cap + 1 : job.ground[k])).join(', '))}">${clubGroundArt(wkArt(job))}</div><div class="wk-case"><p class="lbl">${T_('Trophy Cabinet')}</p>${clubCabinetArt(won)}<p class="wk-won" data-fit="wrap">${esc(say)}</p><p class="wk-rep"><span class="lbl" data-fit="wrap">${T_('Reputation')}</span>${wkPips(rep, 5)}</p>${rep > 1 ? `<p class="wk-rep"><span class="lbl" data-fit="wrap">${T_('Players Ask##for, in wages')}</span><b data-fit>${esc('\u2212' + off + '%')}</b>${rep > clubListRep(job) ? ` <span class="wk-ask">${T_('Next Window##when players can be signed')}</span>` : ''}</p>` : ''}</div>`;
   if ($('wk-look').querySelector) g3Show($('wk-look').querySelector('.wk-pic'), wkArt(job));   // the same ground in 3D over it, where the phone can (src/ground-3d.js)
 }
 const wkPips = (n, max) => `<span class="wk-pips" role="img" aria-label="${T_('Level {0} of {1}', n, max)}">${'<i class="on"></i>'.repeat(n)}${'<i></i>'.repeat(max - n)}</span>`;
