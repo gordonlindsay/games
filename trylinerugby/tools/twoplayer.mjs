@@ -167,9 +167,9 @@ begin('controllers');
   bset(gp, 9, 1); poll(); ok(!M().paused, 'and resumes'); bset(gp, 9, 0); poll();
   bset(gp, 9, 1); poll(); bset(gp, 9, 0); poll(); ok(M().paused, 'paused again');
   bset(gp, 1, 1); poll(); ok(!M().paused, 'the right button resumes from the pause card'); bset(gp, 1, 0); poll(); clearEdges();
-  // a pad with no standard mapping: axes 0/1 and buttons 0/1 only
+  // a pad with no standard mapping, of a make with an order of its own: axes 0/1 and buttons 0/1 only. Any other with a dozen buttons is read in a PlayStation controller's order (padSony, tools/input-lifecycle.mjs)
   D.padGone(0); if (M().paused) D.resume();                // the used pad's unplugging paused the match
-  const raw = gamepad(1, ''); padStub([raw]); connect(raw); clearEdges(); carry(0);
+  const raw = Object.assign(gamepad(1, ''), { id:'Xbox (Vendor: 045e)' }); padStub([raw]); connect(raw); clearEdges(); carry(0);
   bset(raw, 0, 1); poll(); ok(inputs[0].aPressed && inputs[0].src.a === 8, 'a mapping-less pad still presses A'); bset(raw, 0, 0); poll(); clearEdges();
   bset(raw, 9, 1); poll(); ok(!M().paused, 'its button 9 is not Start'); bset(raw, 9, 0); poll();
   bset(raw, 4, 1); poll(); ok(!inputs[0].cDown, 'and its button 4 is not Sprint'); bset(raw, 4, 0); poll();
