@@ -77,6 +77,7 @@ const jobs = [
   ['try-replay', ['tools/try-replay.mjs']],
   ['replay-3d', ['tools/replay-3d.mjs']],                   // the 3D replay: the models, the poses, a planted foot, the camera, the scorer over the line, the match untouched, and the 2D replay where there is no WebGL 2 (its browser part runs where Chrome is)
   ['scenes-3d', ['tools/scenes-3d.mjs']],                   // the duels and the jackal in 3D: the ring where the 2D one is, every outcome shown as it was decided, a match the same with it on and off (its browser part runs where Chrome is)
+  ['look-3d', ['tools/look-3d.mjs']],                       // how the 3D pictures are finished: each switch, the cheap setting a slow phone goes to, what is thrown up worked out from the moment, the download it adds (its browser part runs where Playwright is)
   ['ground-3d', ['tools/ground-3d.mjs']],                   // the club's ground in 3D: every step of every part seen, flags in the club's two colours, the camera clear of the stands, and the flat picture wherever 3D cannot be drawn (its browser part needs TRYLINE_PLAYWRIGHT=1)
   ['voice-pack', ['tools/voice-pack.mjs']],
   ['conditions', ['tools/conditions.mjs']],
@@ -112,7 +113,7 @@ if (twice.length || notes.length) {
 
 /* One part of it: the build's check first in every part, then the suites dealt out longest first, each to the part with the least to do so far.
    Seconds on GitHub's machine, 25 Dec 2026; any other is taken as 3. A suite missing here, or slower since, only makes a part longer. */
-const SECONDS = { 'club-market':144, 'play-tactics':8, 'coach-watch':113, coach:100, 'scenes-3d':98, 'coach-model':92, chase:72, 'career-life':53, locker:53, 'club-call':50, club:45, players:44, 'running-moves':41, 'career-pro':40, 'club-money':39, camera:35, 'club-works':34, kids:32, knock:27, edge:25, calls:22, training:21, 'career-season':19, maul:17, 'results-game':15, 'coach-skip':15, pressure:14, home:14, cups:14, 'coach-scout':24, 'replay-3d':12, 'pass-length':12, career:12, 'coach-calls':11, 'skip-time':10, 'coach-talks':9, kits:9, traits:8, 'club-sponsors':8, 'season-run':8, 'page-help':7, hints:8, whistles:8, 'club-ask':7 };
+const SECONDS = { 'club-market':144, 'play-tactics':8, 'coach-watch':113, coach:100, 'scenes-3d':98, 'look-3d':25, 'coach-model':92, chase:72, 'career-life':53, locker:53, 'club-call':50, club:45, players:44, 'running-moves':41, 'career-pro':40, 'club-money':39, camera:35, 'club-works':34, kids:32, knock:27, edge:25, calls:22, training:21, 'career-season':19, maul:17, 'results-game':15, 'coach-skip':15, pressure:14, home:14, cups:14, 'coach-scout':24, 'replay-3d':12, 'pass-length':12, career:12, 'coach-calls':11, 'skip-time':10, 'coach-talks':9, kits:9, traits:8, 'club-sponsors':8, 'season-run':8, 'page-help':7, hints:8, whistles:8, 'club-ask':7 };
 if (part[1] > 1) {
   const load = new Array(part[1]).fill(0), mine = new Set(['Build']);
   for (const [name] of jobs.slice(1).sort((a, b) => (SECONDS[b[0]] || 3) - (SECONDS[a[0]] || 3))) { const at = load.indexOf(Math.min(...load)); load[at] += SECONDS[name] || 3; if (at === part[0] - 1) mine.add(name); }

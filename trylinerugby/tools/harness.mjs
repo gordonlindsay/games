@@ -68,6 +68,8 @@ if (process.env.MAUL) js = js.replace('// MAUL_TUNE', `{ const deep = (a, b) => 
 if (process.env.REPLAY3D) js = js.replace('// REPLAY3D_TUNE', `Object.assign(REPLAY3D, ${process.env.REPLAY3D});`);
 // SCENE3D='{"on":false}' draws every close-up in 2D and leaves the jackal out, as before src/scenes-3d.js
 if (process.env.SCENE3D) js = js.replace('// SCENE3D_TUNE', `Object.assign(SCENE3D, ${process.env.SCENE3D});`);
+// LOOK3D='{"on":false}' is every 3D picture as it was before src/look-3d.js; '{"wet":false}' leaves out one part of it
+if (process.env.LOOK3D) js = js.replace('// LOOK3D_TUNE', `Object.assign(LOOK3D, ${process.env.LOOK3D});`);
 // GROUND3D='{"on":false}' keeps the club's ground the flat picture, as before src/ground-3d.js
 if (process.env.GROUND3D) js = js.replace('// GROUND3D_TUNE', `Object.assign(GROUND3D, ${process.env.GROUND3D});`);
 // EDGE='{"on":false}' turns the edge off (src/edge.js: Easy against the CPU plays exactly as 90353c3, the build before it, draw for draw: the

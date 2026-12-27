@@ -460,7 +460,7 @@ function r3Stage(shot) { const steps = r3StageSteps(shot); let s; do s = steps.n
 function* r3StageSteps(shot) {
   const begun = R3.making;
   if (begun) { R3.making = null; if (begun.gl === R3.gl) { let s; do s = begun.steps.next(); while (!s.done); } }
-  const gl = R3.gl, venue = turfVenue(), key = [shot.weather, venue, turfStand(), Math.round((turfFill() ?? 1)*20), turfHome(), M.kit[0].fill, M.kit[1].fill, lockerBall()?.id].join();
+  const gl = R3.gl, venue = turfVenue(), key = [r3Fine(), shot.weather, venue, turfStand(), Math.round((turfFill() ?? 1)*20), turfHome(), M.kit[0].fill, M.kit[1].fill, lockerBall()?.id].join();
   let s = R3.stage;
   if (s && s.match === M && s.key === key && (r3Fine() ? s.fine : s.programs.man)) return s;
   let programs = s && s.programs;
@@ -629,7 +629,7 @@ function r3PaintFrame(shot, scene) {
   { const [x, y] = cam.shift || [0, 0]; set(pr, 'uF', 'uniform3fv', look.f.map((v, i) => v - look.s[i]*x*tan*W/H - look.u[i]*y*tan)); } set(pr, 'uR', 'uniform3fv', look.s.map(v => v*tan*W/H)); set(pr, 'uU', 'uniform3fv', look.u.map(v => v*tan)); set(pr, 'uTop', 'uniform3fv', hexRgb(sky.top).map(v => v/255)); set(pr, 'uLow', 'uniform3fv', hexRgb(sky.low).map(v => v/255)); set(pr, 'uCloud', 'uniform1f', sky.cloud);
   gl.bindVertexArray(stage.square.vao); gl.drawArrays(gl.TRIANGLES, 0, 6);
   // soft dark under every man, near or far, and the glow of the lights
-  if (fine && LOOK3D.grass && LOOK3D.blades) { const [n, far] = r3Patches(cam, look, fine.blades.data), B = fine.blades; if (n) { pr = use(P.blade, view); ground(pr); set(pr, 'uReach', 'uniform1f', R3_NEAR.reach); set(pr, 'uThick', 'uniform1f', 1.5); r3Lay(gl, B, far, Math.round(R3_NEAR.tufts*0.4)*9); set(pr, 'uThick', 'uniform1f', 1); r3Lay(gl, B, n - far, B.n, far); } }   // laid on the picture without a depth of their own, so the ring and the shadows lie on them
+  if (fine && LOOK3D.blades) { const [n, far] = r3Patches(cam, look, fine.blades.data), B = fine.blades; if (n) { pr = use(P.blade, view); ground(pr); set(pr, 'uReach', 'uniform1f', R3_NEAR.reach); set(pr, 'uThick', 'uniform1f', 1.5); r3Lay(gl, B, far, Math.round(R3_NEAR.tufts*0.4)*9); set(pr, 'uThick', 'uniform1f', 1); r3Lay(gl, B, n - far, B.n, far); } }   // laid on the picture without a depth of their own, so the ring and the shadows lie on them
   gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
   if (fine) { use(P.mark, view); r3Lay(gl, fine.marks, r3Marks(fine.marks.data, men, scene, cam.eye)); } else {
   pr = use(P.blob, view);
@@ -637,13 +637,15 @@ function r3PaintFrame(shot, scene) {
   for (const m of men) dark(m.x, m.y, 0.62 + 0.55*m.down, 0.52, m.yaw, 0.44*m.near);
   if (scene.held < 0.5) dark(scene.ball[0], scene.ball[2], 0.3, 0.24, 0, 0.5*clamp(1 - scene.ball[1]/7, 0.15, 1));
   }
+  gl.bindVertexArray(stage.square.vao);
   if (scene.cue) r3Cue(gl, use(P.cue, view), set, scene.cue, cam, look, W, H);
   if (fine) { const n = r3Bits(fine.bits.data, men, scene, shot.weather, sky, cam.eye); if (n) { pr = use(P.bit, view); set(pr, 'uR', 'uniform3fv', look.s); set(pr, 'uU', 'uniform3fv', look.u); r3Lay(gl, fine.bits, n); } }
   if (fine && LOOK3D.beams && stage.lights.length) {        // from each lamp down to the pitch, in the mist
     gl.blendFunc(gl.ONE, gl.ONE); pr = use(P.beam, view); set(pr, 'uEye', 'uniform3fv', cam.eye); set(pr, 'uNoise', 'uniform1i', 5); set(pr, 'uTime', 'uniform1f', RM ? 0 : scene.time); gl.bindVertexArray(stage.square.vao);
     const step = Math.ceil(stage.lights.length/9);
-    stage.lights.forEach(([x, y, z, r], i) => { if (i%step || r3Dot([x - cam.eye[0], y - cam.eye[1], z - cam.eye[2]], look.f) < 8) return; set(pr, 'uFrom', 'uniform3f', x, y, z); set(pr, 'uTo', 'uniform3f', x + (60 - x)*0.42, 0, z + (35 - z)*0.55); set(pr, 'uWide', 'uniform2f', r*0.16, r*0.9 + 3); set(pr, 'uPower', 'uniform1f', rain ? 0.15 : 0.11); gl.drawArrays(gl.TRIANGLES, 0, 6); });
+    stage.lights.forEach(([x, y, z, r], i) => { if (i%step || r3Dot([x - cam.eye[0], y - cam.eye[1], z - cam.eye[2]], look.f) < 8) return; set(pr, 'uFrom', 'uniform3f', x, y, z); set(pr, 'uTo', 'uniform3f', x + (60 - x)*0.42, 0, z + (35 - z)*0.55); set(pr, 'uWide', 'uniform2f', r*0.12, r*0.6 + 2.4); set(pr, 'uPower', 'uniform1f', rain ? 0.26 : 0.24); gl.drawArrays(gl.TRIANGLES, 0, 6); });
   }
+  gl.bindVertexArray(stage.square.vao);
   if (stage.lights.length) {
     gl.blendFunc(gl.ONE, gl.ONE); pr = use(P.glow, view); set(pr, 'uR', 'uniform3fv', look.s); set(pr, 'uU', 'uniform3fv', look.u);
     for (const [x, y, z, r] of stage.lights) { set(pr, 'uAt', 'uniform3f', x, y, z); set(pr, 'uSize', 'uniform1f', r); set(pr, 'uPower', 'uniform1f', rain ? 0.6 : 0.8); gl.drawArrays(gl.TRIANGLES, 0, 6); }
