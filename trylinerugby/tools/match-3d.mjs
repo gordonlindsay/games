@@ -115,6 +115,8 @@ try {
         out.over = { stood:over(60, (f, s) => { const d = 30 - f; stand(d, 0, 0); s.d8 = ((Math.round(d/45)%8) + 8)%8; return 'carryidle'; }), away:over(30, f => { stand(90, 6, f < 12 ? 1 : 0); return 'carry'; }), swap:over(30, f => { stand(90, 6, f < 12 ? 1 : -1); return 'carry'; }), back:over(30, f => { stand(-90, 6, f < 12 ? -1 : 0); return 'carry'; }), arms:over(60, f => { stand(35 - f*1.2, 6, 0); return 'carry'; }) };
         // the goose step, to the left as to the right
         out.goose = [90, 60, 30].map(d => [d, -d].map(e => Math.min(...[0, 1, 2].map(frame => { stand(e, 5, 0); const s = fresh(); s.d8 = ((Math.round(e/45)%8) + 8)%8; const u = paint({ ...s, m3:{ ...s.m3 } }, 0.42, 60, 'kick', frame, false), w = paint(s, 0.42, 60, 'kick', frame, true); let n = 0; for (let q = 0; q < u.length; q += 4) if (Math.abs(u[q] - w[q]) + Math.abs(u[q+1] - w[q+1]) + Math.abs(u[q+2] - w[q+2]) > 40) n++; return n; }))));
+        // and straight out of a tackle broken with a hand out, either one: the ball by his middle, never in the hand held out
+        out.gooseHand = [1, -1].flatMap(arm => [0, 90, -90, 180].map(d => Math.max(...[0, 1, 2].map(frame => { stand(d, 5, arm); const s = fresh(); s.d8 = ((Math.round(d/45)%8) + 8)%8; paint(s, 0.42, 60, 'kick', frame, true); const c = s.m3?.cell?.seat; return c ? Math.round(100*Math.hypot(c[0], c[2]))/100 : 9; }))));
         // in two hands it stays in them, facing left as facing right
         out.two = []; for (const [clip, frame] of [['carryidle', 0], ['sidestep', 2], ['pass', 1]]) for (const d of [90, 65, 45]) { const [a, b] = [d, -d].map(e => { stand(e, 0, 0); const s = fresh(); s.d8 = ((Math.round(e/45)%8) + 8)%8; paint(s, 0.2, 60, clip, frame, true); const c = s.m3?.cell; return c?.seat ? c.seat.map((v, i) => v - c.hold[i]) : [9, 9, 9]; }); out.two.push([clip + d, ...[Math.hypot(...a), Math.hypot(...b), Math.hypot(a[0] + b[0], a[1] - b[1], a[2] - b[2])].map(v => Math.round(v*1000)/1000)]); }
         // Reduced Motion: up his chest no faster
@@ -145,13 +147,15 @@ try {
 let failed = null;
 try {
   const T0 = Date.now(), took = {}, timed = async (name, ...a) => { const v = await visit(...a); took[name] = Math.round((Date.now() - T0)/1000); return v; };
-  const [first, ball, near, far, last, q] = await Promise.all([timed('match', ['start', 'play']), timed('ball', ['ball']), timed('low and mid', ['low', 'mid']), timed('side and high', ['side', 'high']), timed('last', ['opening', 'rest']), timed('gone', ['start', 'opening'], true)]), r = { ...first, ...ball, ...last, round:{ ...near.round, ...far.round } }; if (!r.none) ok(Object.keys(r.round).length === 8, 'Chrome: all four views, either arm');
+  const ends = await Promise.allSettled([timed('match', ['start', 'play']), timed('ball', ['ball']), timed('low and mid', ['low', 'mid']), timed('side and high', ['side', 'high']), timed('last', ['opening', 'rest']), timed('gone', ['start', 'opening'], true)]), bad = ends.find(e => e.status === 'rejected'); if (bad) throw bad.reason;   // all of them ended first, or a Chrome and its folder are left behind
+  const pages = ends.map(e => e.value), [first, ball, near, far, last, q] = pages, without = pages.filter(v => v.none).length; if (without && without < pages.length) throw Error(`${without} of ${pages.length} Chromes had no WebGL 2`);
+  const r = { ...first, ...ball, ...last, round:{ ...near.round, ...far.round } }; if (!r.none) ok(Object.keys(r.round).length === 8, 'Chrome: all four views, either arm');
   if (r.none) console.log('The match in 3D in a browser: skipped, this Chrome has no WebGL 2');
   else {
     const say = JSON.stringify(r); ok(!r.mid && r.live && r.can, `Chrome: they come in at a stop, and not in the middle of play (${say})`); ok(r.other && !r.error, `Chrome: they are drawn (${say})`);
     ok(r.sheet && r.sheet.clear > 0.4 && r.sheet.solid > 2000, `Chrome: whole, with nothing round them (${say})`); ok(r.same && r.made > 60 && !r.none, `Chrome: the match is the same, step for step and draw for draw (${say})`);
     ok(r.cut.still && r.cut.seen <= 14 && !r.cut.flat && r.cut.clear === 255, `Chrome: a close-up has the 3D picture to itself, but for one picture of a player not seen till then, and it is seen through nowhere (${say})`); ok(r.after.more && r.after.live && !r.after.error, `Chrome: and they go on after it (${say})`);
-    if (process.env.VERBOSE) console.log(JSON.stringify({ round:r.round, turn:r.turn, stop:r.stop, over:r.over, goose:r.goose, two:r.two, runup:r.runup, held:r.held, ball:r.ball, slow:r.slow, pause:r.pause }));
+    if (process.env.VERBOSE) console.log(JSON.stringify({ round:r.round, turn:r.turn, stop:r.stop, over:r.over, goose:r.goose, gooseHand:r.gooseHand, two:r.two, runup:r.runup, held:r.held, ball:r.ball, slow:r.slow, pause:r.pause }));
     ok(r.pause.still && r.pause.more > 3 && r.pause.rest && !r.pause.wrong, `Chrome: the camera changed while it is paused, they are drawn for the new one, and then left alone (${JSON.stringify(r.pause)})`);
     ok(r.ball.far0[0] > 45, `Chrome: far up the pitch the ball he carries is never smaller than the loose one's least (${r.ball.far0})`); ok(r.slide.had > 2 && r.slide.old === 0 && r.slide.once, `Chrome: a kick at goal sliding away, and players not seen till then: no pictures of before, and one drawing each (${JSON.stringify(r.slide)})`);
     ok(r.pass.join() === 'true,false,true', `Chrome: the ball is on him in the very frame he has it, and gone in the one he has not (${r.pass})`);
@@ -159,7 +163,8 @@ try {
     ok(r.free.join() === '1,0,1,0', `Chrome: a hand held out, the ball is under the other arm, running or stood in a tackle (${r.free})`); ok(r.hoist[0] === 100 && r.hoist[1] > 60 && !r.hoist[2] && !r.hoist[3], `Chrome: a tackler in the way sends the ball up his chest, and one behind him does not (${r.hoist})`);
     for (const [k, [least, at]] of Object.entries(r.round)) ok(least >= 35, `Chrome, ${k}: a hand held out, over a third of the ball is seen from every two degrees round (${least}% at ${at})`);
     ok(r.turn.every(([step, least]) => step > 0 && step < 0.12 && least > 100), `Chrome: turning with a hand held out, the ball is in every picture and does not jump (${JSON.stringify(r.turn)})`);
-    for (const [k, [step, least]] of Object.entries(r.over)) ok(step < 0.2 && least > 100, `Chrome, ${k}: the ball goes over to his other side in sight, and does not jump (${step} m, ${least} dots)`);
+    for (const [k, [step, least]] of Object.entries(r.over)) ok(step < 0.18 && least > 100, `Chrome, ${k}: the ball goes over to his other side in sight, and does not jump (${step} m, ${least} dots)`);
+    ok(r.gooseHand.every(v => v < 0.75), `Chrome: a goose step with a hand out has the ball by him, under the other arm (${r.gooseHand})`);
     ok(r.goose.every(([a, b]) => a > 150 && b > 150), `Chrome: a goose step shows the ball, to the left as to the right (${JSON.stringify(r.goose)})`);
     ok(r.stop.every(v => v > 0 && v < 0.12), `Chrome: he stops, and the ball goes into both hands without a jump (${r.stop})`);
     ok(r.two.every(([, a, b, odd]) => a < 0.18 && b < 0.18 && odd < 0.01), `Chrome: a ball in two hands stays in them, left as right (${JSON.stringify(r.two)})`); ok(r.calmUp > 0 && r.calmUp < 0.5, `Chrome: Reduced Motion, up his chest as smoothly (${r.calmUp})`);
