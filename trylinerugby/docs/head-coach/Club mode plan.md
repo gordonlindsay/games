@@ -731,7 +731,7 @@ Each item below is one pull request. I merge each one only after its checks are 
   |---|---|---|
   | A penalty you win | Posts (in range), Corner, Tap, Scrum. The assistant's is marked | How often Posts goes over |
   | Your own scrum, won, the half not over | Left, Keep Hold, Right | The chance of a line break |
-  | A man of yours through, 15 to 85 in 100 to make the line himself | Back Himself, Pass | The chance of a try |
+  | A man of yours through, 15 to 85 in 100 to make the line himself | Go Alone, Pass | The chance of a try |
 
 - Decisions, a slider over Tactics, moved at any time and remembered:
 
@@ -762,11 +762,11 @@ Each item below is one pull request. I merge each one only after its checks are 
 - The gap between the two squads is in neither wide number, so a weaker side's are as good as a stronger one's. Tactics add to all three the points they add to any phase, and count again if they change while the card is up.
 - The short side is right close to their line, or when its man is much the better one; the open side from further out, when its number is well past the short side's (18 or more); Keep Hold with a lead to sit on, or when neither wing is on.
 
-**A man through.** Back Himself is the run he makes anyway. Pass goes to the better placed of the other wide men, with a small chance of a drop. Back Himself falls away with distance; Pass does not, and rises when the other man is quicker or fresher. The bigger number is the better answer about 9 times in 10.
+**A man through.** Go Alone is the run he makes anyway. Pass goes to the better placed of the other wide men, with a small chance of a drop. Go Alone falls away with distance; Pass does not, and rises when the other man is quicker or fresher. The bigger number is the better answer about 9 times in 10.
 
 **Scrum at a penalty.** Packed at the mark and kept 97 in 100, then the scrum's own question. Right within about 15 metres of their line, and late on with a lead. Called every time it costs about 2 wins in 100.
 
-- What the match does anyway is never logged and changes nothing: the assistant's penalty, Back Himself, and any question left alone. Taking those every time, never being asked, or Finish Now is exactly Instant. A call is not a tactics change, and never changes an event already shown.
+- What the match does anyway is never logged and changes nothing: the assistant's penalty, Go Alone, and any question left alone. Taking those every time, never being asked, or Finish Now is exactly Instant. A call is not a tactics change, and never changes an event already shown.
 - Tap: a line break is likelier on the next phase, and one in ten is lost at once. On a half's last play a kick is the end of it, and the button says so. Tap and Scrum play on.
 - What penalties called well with Posts, Corner and Tap are worth between equal sides, over the assistant, in 100 matches: about 6, always Corner about 5, always Tap about 2 fewer, always Posts about 5 fewer. A weaker club gains more, about 8, as the assistant kicks at goal 85% of the time in range however long the odds; the strongest about 5. The owner kept lineouts at 86%, which is what makes Corner strong.
 - What the new questions add to that, wins in 100 at Every Moment (Read Well and Bigger Number over 200,000 matches a line, about 0.25 either way; the rest over 50,000, about 0.45; `tools/coach-decisions.mjs`):
