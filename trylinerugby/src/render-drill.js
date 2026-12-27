@@ -430,13 +430,26 @@ function dvMen(cam, ctrl, dt) {                             // far to near, the 
   }
   propsTo(-1e9);
 }
-function dvManAt(x, y, k, p, clip, frame, d8, flip, ang) {  // a rendered man on a close-up, in the art's own drawing, feet at x, y. False when the art isn't in: the close-up draws its code-drawn man instead
+/* The same in 3D (src/match-3d.js). o: ph, his stride, 0 to 1; ball, he has it, and it is drawn on him; twice, his second picture of the frame; loose, the ball in one swinging hand.
+   His height is his own, as the art's is here, so the height bands stay true; and his shadow is laid first, as it is part of the art's picture. */
+const DV_RUN = fps => (M.rt*fps/8)%1;                     // a stride of eight pictures at this many a second, smooth in 3D
+const DV_MEN = new WeakMap(), DV_TILT = 0.24, DV_PACE = { run:5, sprint:8, carry:5.6, hold:5.6 };
+function dvMan3(x, y, k, p, clip, frame, d8, flip, ang, o = {}) {
+  if (!M3.live) return false;
+  let own = DV_MEN.get(p); if (!own) DV_MEN.set(p, own = [{}, {}]);
+  const s = own[o.twice ? 1 : 0], yaw = (d8 || 0)*45*D2R, left = clip === 'carry' && Math.sin(yaw) < -0.34, low = M3_LOW.has(clip), w = (low ? 0.86 : 0.44)*k, across = Math.sin(yaw);
+  ctx.drawImage(m3Shade(), x - w + (low ? 0.12*across*k : 0), y - w*0.3, 2*w, 0.6*w);
+  return m3Figure(p, s, x, y, k/MATCH3D.size, { clip, frame, yaw, ph:o.ph ?? (M3_RUN.has(clip) ? (frame || 0)/8 : 0.12), v:DV_PACE[clip] || 4, flip:!!flip || left, tuck:left, one:clip === 'carry' || !!o.loose, ball:!!o.ball, loose:!!o.loose, ang:ang || 0, tilt:DV_TILT });
+}
+function dvManAt(x, y, k, p, clip, frame, d8, flip, ang, o) {  // a rendered man on a close-up, in the art's own drawing, feet at x, y. False when the art isn't in: the close-up draws its code-drawn man instead
+  if (p && dvMan3(x, y, k, p, clip, frame, d8, flip, ang, o)) return true;
   if (!artReady() || !p) return false;
   return !!artDraw({ sx:x, sy:y }, p, bvMan(p), k/DV_SQUASH, 1, ang || 0, artSprite(clip, frame, d8, !!flip, lookOf(p)), true);
 }
 const DV_BALL = 0.8;                                        // a close-up's ball, for cutBall: a real one's size beside a man
 const DV_SQUASH = 0.91;                                     // the art looks down at the Mid camera's tilt, so a man stands this much shorter on the sheet than his height: a close-up takes it back, so its height bands stay true
-function dvHeld(x, y, k, p) {                               // the ball in the hands of the picture just drawn by dvManAt, as the art holds it
+function dvHeld(x, y, k, p) {                               // the ball in the hands of the picture just drawn by dvManAt, as the art holds it. In 3D it is on him already (o.ball)
+  if (M3.live) return true;
   const pose = ART_OUT, q = (k/DV_SQUASH)/ART.man.px, m = pose.mirror ? -1 : 1, look = lookOf(p);
   if (pose.row.length <= 12) return false;
   cutBall(x + m*pose.row[12]*q*look.b/ART.man.builds[pose.build], y + pose.row[13]*q, k*DV_BALL, pose.deg === 90 ? 0.2*m : pose.deg === 0 || pose.deg === 180 ? 1.25 : 0.7*m);
@@ -445,12 +458,13 @@ function dvHeld(x, y, k, p) {                               // the ball in the h
 function dvKicker(it, g, P, tf) {                           // Kicking: the rendered kicker, from behind. The run-up, the plant, the strike and the follow-through
   const p = g.kicker || M.players[0];
   let clip = 'idle', frame = 0;
+  const ph = (P.stride/12.8)%1;
   if (tf >= 0) { if (tf < 0.45) { clip = 'kick'; frame = tf < 0.06 ? 1 : 2; } }
   else if (P.leg > 0.5) { clip = 'kick'; frame = 1; }
   else if (P.leg > 0) { clip = 'kick'; frame = 0; }
   else if (P.stride > 0) { clip = 'run'; frame = Math.floor(P.stride/1.6) & 7; }
   else if (P.held) { clip = 'carryidle'; }
-  return dvManAt(it.sx, it.sy, it.k, p, clip, frame, 0);
+  return dvManAt(it.sx, it.sy, it.k, p, clip, frame, 0, false, 0, { ph });
 }
 function dvScrumMan(team, i, x, y, s, f, t, engaged) {      // Driving: a rendered pack, side on. Down and ready, then low with the head and shoulders up, driving off each foot in turn
   const row = M.players.filter(p => p.team === team), p = row[i];

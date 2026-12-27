@@ -57,7 +57,7 @@ function actFit(btn, w) {   // another language's word inside its round button: 
   langFit(w, 11, () => w.offsetWidth <= inner && w.scrollWidth <= w.offsetWidth + 0.5 && w.offsetHeight <= btn.clientHeight - 14);
 }
 function startDemo() {   // a men's match: every side but the women's-only nations (Canada and the USA), in the order the demo always drew from
-  matchdayEnd();
+  matchdayEnd(); r3Rest();                                  // a Skill Game's 3D goes as a match's does
   soundQuiet();                                            // every way out of a match or a drill comes through here
   const men = natList('men'), all = ALL_TEAMS.filter(t => !isNation(t) || men.includes(t)), a = Math.floor(rnd()*all.length); let b = Math.floor(rnd()*(all.length-1)); if (b >= a) b++;
   newMatch(all[a], all[b], { halfLen:1e9, diff:1, auto:true, demo:true });

@@ -142,6 +142,17 @@ try {
       // a close-up too slow for this phone goes to the cheap finish, the men of before and 2D: the match stays as it is, and so does the next
       { open(); await warm(); T.M.phase = 'set'; for (let i = 0; i < 4; i++) D.render(T.STEP); T.M.phase = 'play'; const real = performance.now; let t = real.call(performance); performance.now = () => t; R.state.last = 0; for (let i = 0; i < 200 && R.pace(); i++) t += 400; performance.now = real; const S1 = { slow:P.state.slow, plain:R.state.plain, off:R.state.off };
         const now = () => { const m = N.state.made; for (let i = 0; i < 4; i++) D.render(T.STEP); return { live:N.state.live, fine:!!N.fine(), more:N.state.made > m, error:R.state.gl?.getError() }; }; const here = now(); open(); await warm(); T.M.phase = 'set'; const next = now(); out.slow = { ...S1, here, next }; P.state.slow = false; Object.assign(R.state, { off:false, tired:false, plain:false }); P.turn(true); }
+      } if (HAS('games')) {
+      // the Skill Games: Watch How plays each through, with them and without. The same game to the step and the draw, in 3D from its ready card; and another go has them from its first picture
+      const G = T.practice, $ = id => document.getElementById(id); out.games = {}; S.drillSeen = T.drills.DRILLS.map(d => d.id);
+      const ready = async () => { for (let i = 0; i < 1500 && !N.state.live; i++) { X.warm(); X.state.from = 0; D.render(0); if (P.state.state === 'loading') await new Promise(go => setTimeout(go, 15)); } };
+      for (const { id } of T.drills.DRILLS) {
+        const play = async on => { __z = 77; __n = 0; N.cfg.on = on; G.start(id); __z = 77; __n = 0; const stood = G.state().ready; if (on) await ready(); const first = N.state.live, made = N.state.made; $('pr-watch').click(); const log = [], drew = new Set(); let old = 0;
+          for (let i = 0; i < 4200 && G.state()?.demo; i++) { T.update(T.STEP); if (i%12 === 0) { D.render(T.STEP*12); const M = T.M; for (const p of M.players) { const m = B.BV.men.get(p)?.m3; if (m?.cell) drew.add(p); } } if (i%60 === 0) log.push(JSON.stringify([T.M.players.map(p => [p.x, p.y, p.down]), T.M.ball.x, T.M.ball.y, T.M.ball.z, G.state()?.stage])); }
+          return { stood, first, log:log.join('|'), steps:log.length, n:__n, made:N.state.made - made, broken:N.state.broken, error:R.state.gl?.getError() || 0 }; };
+        const a = await play(true); G.start(id); const stage = R.state.stage; D.render(T.STEP); const again = N.state.live && R.state.stage === stage; const b = await play(false); N.cfg.on = true;
+        out.games[id] = { same:a.log === b.log && a.n === b.n, n:[a.n, b.n], steps:a.steps, stood:a.stood, first:a.first, made:a.made, none:b.made, broken:a.broken, error:a.error, again }; }
+      G.leave(); D.render(T.STEP); out.left = { live:N.state.live, demo:!!T.M.demo };
       }
       return JSON.stringify(out); })()`));
 } finally { browser.kill(); server.close(); await wait(300); try { fs.rmSync(dir, { recursive:true, force:true, maxRetries:5, retryDelay:100 }); } catch {} }
@@ -149,9 +160,9 @@ try {
 let failed = null;
 try {
   const T0 = Date.now(), took = {}, timed = async (name, ...a) => { const v = await visit(...a); took[name] = Math.round((Date.now() - T0)/1000); return v; };
-  const ends = await Promise.allSettled([timed('match', ['start', 'play']), timed('ball', ['ball']), timed('low and mid', ['low', 'mid']), timed('side and high', ['side', 'high']), timed('last', ['opening', 'rest']), timed('gone', ['start', 'opening'], true)]), bad = ends.find(e => e.status === 'rejected'); if (bad) throw bad.reason;   // all of them ended first, or a Chrome and its folder are left behind
-  const pages = ends.map(e => e.value), [first, ball, near, far, last, q] = pages, without = pages.filter(v => v.none).length; if (without && without < pages.length) throw Error(`${without} of ${pages.length} Chromes had no WebGL 2`);
-  const r = { ...first, ...ball, ...last, round:{ ...near.round, ...far.round } }; if (!r.none) ok(Object.keys(r.round).length === 8, 'Chrome: all four views, either arm');
+  const ends = await Promise.allSettled([timed('match', ['start', 'play']), timed('ball', ['ball']), timed('low and mid', ['low', 'mid']), timed('side and high', ['side', 'high']), timed('last', ['opening', 'rest']), timed('games', ['games']), timed('gone', ['start', 'opening'], true)]), bad = ends.find(e => e.status === 'rejected'); if (bad) throw bad.reason;   // all of them ended first, or a Chrome and its folder are left behind
+  const pages = ends.map(e => e.value), [first, ball, near, far, last, skill, q] = pages, without = pages.filter(v => v.none).length; if (without && without < pages.length) throw Error(`${without} of ${pages.length} Chromes had no WebGL 2`);
+  const r = { ...first, ...ball, ...last, round:{ ...near.round, ...far.round }, games:skill.games, left:skill.left }; if (!r.none) ok(Object.keys(r.round).length === 8, 'Chrome: all four views, either arm');
   if (r.none) console.log('The match in 3D in a browser: skipped, this Chrome has no WebGL 2');
   else {
     const say = JSON.stringify(r); ok(!r.mid && r.live && r.can, `Chrome: they come in at a stop, and not in the middle of play (${say})`); ok(r.other && !r.error, `Chrome: they are drawn (${say})`);
@@ -172,6 +183,9 @@ try {
     ok(r.stop.every(v => v > 0 && v < 0.12), `Chrome: he stops, and the ball goes into both hands without a jump (${r.stop})`);
     ok(r.two.every(([, a, b, odd]) => a < 0.18 && b < 0.18 && odd < 0.01), `Chrome: a ball in two hands stays in them, left as right (${JSON.stringify(r.two)})`); ok(r.calmUp > 0 && r.calmUp < 0.5, `Chrome: Reduced Motion, up his chest as smoothly (${r.calmUp})`);
     ok(r.fine.on && !r.fine.why, `Chrome: the full finish is made, not the cheap one in its place (${JSON.stringify(r.fine)})`);
+    ok(Object.keys(r.games).length === 10, 'Chrome: all ten Skill Games');
+    for (const [k, g] of Object.entries(r.games)) { ok(g.same && g.steps > 3, `Chrome, ${k}: the Skill Game is the same, step for step and draw for draw, with them and without (${JSON.stringify(g)})`); ok(g.stood && g.first && g.made > 20 && !g.none && !g.broken && !g.error, `Chrome, ${k}: and they play it, from its ready card (${JSON.stringify(g)})`); ok(g.again, `Chrome, ${k}: another go has them from its first picture`); }
+    ok(!r.left.live && r.left.demo, `Chrome: a Skill Game left, the match behind the menus has the pictures of before (${JSON.stringify(r.left)})`);
     for (const [k, [men, balls, over]] of Object.entries(r.held)) ok(men >= 7 && balls === 1 && over, `Chrome, ${k}: one ball, over the players (${JSON.stringify(r.held[k])})`);
     ok(r.runup.every(([a, b]) => a && b && Math.abs(a - b) < 14), `Chrome: on the run up the ball is where it was, out beyond his sleeve (${JSON.stringify(r.runup)})`);
     ok(r.slow.slow && r.slow.plain && r.slow.off && [r.slow.here, r.slow.next].every(v => v.live && v.fine && v.more && !v.error), `Chrome: a close-up too slow for the phone gives up, and the match, this one and the next, is as it was (${JSON.stringify(r.slow)})`);
