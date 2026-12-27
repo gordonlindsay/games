@@ -11,10 +11,12 @@
 //   7. Skip Ahead, and a Test week's club game: the coach, one star, for the player picked last; nobody ever picked, the season to the byte as before there was training
 //   8. the save: to the byte, small, one from before it, damaged ones, a player who has gone, a new club
 //   9. the balance: a season of three-star sessions against the training centre, over careers played alike
+//  10. with what came since: no session lifts anybody past what the training centre lets them reach, whatever its level; an interview's morale and the training both count, and
+//      neither touches the other; a watched match has the training from its kick-off through every call made in it; Next Game and Automatic train as the skip does
 // and in Chromium (TRYLINE_PLAYWRIGHT=1; NO_BROWSER=1 skips it):
-//  10. at two sizes, by touch: from Team into each of the five and out again with the stars its own card showed; left at the ready card, and half way; reloaded in the middle
-//  11. at five sizes, two with an iPhone's margins: every state of the page whole, nothing scrolling, 44px, 11px, one yellow button; the keyboard, a controller, Escape
-// node tools/club-train.mjs       (VERBOSE=1 lists every check, SHOTS=dir keeps pictures; in the browser SIZES=568x320 those sizes alone, ONLY=play or ONLY=page one of its two parts; RULES=0 leaves 1 to 9 out)
+//  11. at two sizes, by touch: from Team into each of the five and out again with the stars its own card showed; left at the ready card, and half way; reloaded in the middle
+//  12. at five sizes, two with an iPhone's margins: every state of the page whole, nothing scrolling, 44px, 11px, one yellow button; the keyboard, a controller, Escape
+// node tools/club-train.mjs       (VERBOSE=1 lists every check, SHOTS=dir keeps pictures; in the browser SIZES=568x320 those sizes alone, ONLY=play or ONLY=page one of its two parts; RULES=0 leaves 1 to 10 out)
 import fs from 'node:fs';
 import { mine } from './langs.mjs';
 process.env.SEED ??= '7';
@@ -157,9 +159,28 @@ if (process.env.RULES !== '0') {
   console.log(`     three stars before every game: ${g3.toFixed(2)} on the best seven, ${avg(three.map(r => r.add)).toFixed(1)} skill points a season; the training centre at the top: ${gT.toFixed(2)}`);
   ok(g3 > 0 && g3 < 1 && (gT < 1 || g3 < gT), `it helps, and is a small thing: ${g3.toFixed(2)} of a rating point, never one, nor what a training centre worth the name brings`);
 }
+/* ---------- 10. with what came since (1.27, 1.28): the training centre's ceilings, interviews, a match watched with its calls, Automatic ---------- */
+{
+  const lift = (j, k) => H.blend(j, H.sheet(j))[k], most = [];
+  for (let lv = 1; lv <= (C.TOP || 5); lv++) { const j = club(5); j.ground.train = lv; const row = R.row(j), m = R.men(j)[0], i = at('power'), cap = H.cap(row, m.pos, i); m.pot = 9999; m.sk[i] = 1; let n = 0; while (R.gain(j, m, i, 3) && n < 999) n++; ok(m.sk[i] === cap && !m.tp, `training centre at level ${lv}: ${n} sessions of three stars stop at the ${cap} it lets them reach`); most.push(cap); }
+  ok(most.every((v, i, a) => !i || v >= a[i - 1]) && most[4] > most[0], `which only the centre raises (${most})`);
+  { const j = club(5, 2), bare = lift(j, 'handling'); j.iv = { n:1, log:[], mood:1 }; const said = lift(j, 'handling'); R.spend(j, 'pass', 'team'); R.give(j, 3); const both = lift(j, 'handling'); ok(said > bare && Math.abs(both - said - R.R.team[3]) < 1e-9, `what you told the press and the training both count (${(said - bare).toFixed(3)} and ${(both - said).toFixed(3)})`); H.sim(); ok(!j.iv.mood && R.up(j, 'handling') === 0, 'and both for that game alone'); }
+  { // a question still up over the result: the next session is there all the same, and neither touches the other
+    const j = club(5, 1); H.last(); const asked = T.interview.ask(), m = anyone(j, 'power'), iv = canon(j.iv); ok(asked && !!T.interview.now(j) && R.why(j) === null && !!R.take(j, 'tackle', 'one', m.id) && canon(j.iv) === iv, 'a session with a question still up'); const trn = canon(j.trn), sk = canon(m.sk); T.interview.pick(0); ok(canon(j.trn) === trn && canon(m.sk) === sk, 'and its answer leaves the session as it was'); }
+  { // watched, asked about everything: the training is in the match from its kick-off, through every call, a page loaded again, and to its result
+    const calls = settings.calls; settings.calls = 2; let n = 0, same = true, up = true, fin = true;
+    for (const who of ['club', 'nation']) for (let seed = 5; seed < 9; seed++) { const j = who === 'club' ? club(seed, 1) : nation(seed, 1), f = H.ahead(j), row0 = H.modelUs(j, f, H.sheet(j)).row.handling; R.take(j, 'pass', 'team'); const s = j.trn.s; up &&= Math.abs(H.modelUs(j, f, H.sheet(j)).row.handling - row0 - R.R.team[s]) < 1e-9;
+      H.watchStart(); ok(R.why(j) === 'busy' && !R.auto(j), who + ': watching, no session'); let m = H.watchMatch(); for (let e = 1; e <= m.events.length; e++) { const a = H.watchAsk(m, e); if (!a) continue; const o = a.opts[a.opts.length - 1].id; if (H.watchCall(o, e)) { n++; m = H.watchMatch(); } }
+      const again = (who === 'club' ? C.cleanJob : H.clean)(copy(j)); same &&= canon(H.watchMatch(again).events) === canon(m.events) && canon(again.trn) === canon(j.trn); const c = H.watchFinish(); fin &&= !!c && c.us === m.score[0] && c.them === m.score[1] && R.why(j) === (j.stage === 'tests' ? null : 'none'); }
+    settings.calls = calls; ok(up, 'a watched match kicks off with the team\'s training'); ok(n > 10 && same, `the same match with it when the page is loaded again, ${n} calls made`); ok(fin, 'and it is the result, with a session for the next'); }
+  { // Next Game and Automatic: the coach's one star before each game nobody was there for, never a second where you had yours
+    const ready = () => { const j = club(11); if (C.askNow(j)) C.askPick(0); const m = anyone(j, 'power'); m.pot = 60; R.spend(j, 'tackle', 'one', m.id); R.give(j, 3); return [j, m, () => m.sk[1]*100 + ((m.tp || [])[1] | 0)]; };
+    { const [j, , v] = ready(), a = v(); C.skip('game'); ok(v() === a && j.trn.s === 3, 'Next Game after your own session: yours stands, and there is no other'); const m = H.man(j, j.trn.last[0]), free = !m.knock; if (C.askNow(j)) C.askPick(0); C.skip('game'); ok(v() - a === (free ? 50 : 0) && (!free || j.trn.s === 1), 'the next, nobody there: one star'); }
+    { const [j, , v] = ready(), a = v(); for (let n = 0; n < 6 && j.stage === 'tests'; n++) { C.skip('auto'); if (C.askNow(j)) C.askPick(0); } ok(v() > a, `Automatic too (${(v() - a)/100} points by where it stopped)`); } }
+}
 }
 
-/* ---------- 10 and 11. in the browser ---------- */
+/* ---------- 11 and 12. in the browser ---------- */
 await (async () => {
   if (process.env.TRYLINE_PLAYWRIGHT !== '1' || process.env.NO_BROWSER) { console.log('skip the browser checks (TRYLINE_PLAYWRIGHT=1 runs them)'); return; }
   const { createRequire } = await import('node:module'), http = (await import('node:http')).default, path = (await import('node:path')).default, { fileURLToPath } = await import('node:url');
@@ -182,7 +203,7 @@ await (async () => {
   const sized = L => (process.env.SIZES ? L.filter(([w, h]) => process.env.SIZES.split(',').includes(w + 'x' + h)) : L), only = process.env.ONLY || '';
   const shoot = async (p, n) => { if (process.env.SHOTS) await p.page.screenshot({ path:`${process.env.SHOTS}/train-${n}.png` }); };
 
-  // 10. into each of them and out again
+  // 11. into each of them and out again
   if (only !== 'page') for (const [w, h, margins] of mine(sized([[844, 390, true], [568, 320, false]]))) {
     const p = await phone(w, h, margins), at = `${w}x${h}: `;
     await p.go(CLUB); await p.go('window.__tryline.coach.sheetOpen()'); await wait(300);
@@ -225,7 +246,7 @@ await (async () => {
     ok(!p.errors.length, at + 'no page errors' + (p.errors.length ? ': ' + p.errors[0] : '')); await p.ctx.close();
   }
 
-  // 11. the page
+  // 12. the page
   if (only !== 'play') for (const [w, h, margins] of mine(sized([[844, 390, true], [844, 340, true], [667, 375, false], [667, 320, false], [568, 320, false]]))) {
     const p = await phone(w, h, margins, true), at = `${w}x${h}: `, bad = [];
     const look = async n => { await wait(60); const q = await p.page.evaluate(() => { const s = [...document.querySelectorAll('.screen')].find(x => !x.hidden), out = [], L = document.getElementById('tn-list'); if (s.scrollHeight > s.clientHeight + 1 || s.scrollWidth > s.clientWidth + 1) out.push('the page scrolls'); const side = document.getElementById('tn-side'); if (s.id === 's-club-train' && side.scrollHeight > side.clientHeight + 1) out.push('the panel is over by ' + (side.scrollHeight - side.clientHeight));
