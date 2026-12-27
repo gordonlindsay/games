@@ -1,6 +1,6 @@
 // Real results, the weekly job's side (README, Real results: the weekly job): the parsers against saved pages, the owner's boost rules and
 // window, the validator that refuses a file, the run's refusals, robots.txt, the mapping's completeness against the booted game, the
-// results.json in the repository, and the workflow (pull requests only, never main). No network: every page here is a saved, trimmed
+// results.json in the repository, and the workflow (its own pull request, merged only when its checks pass; never a push to main). No network: every page here is a saved, trimmed
 // fixture in tools/fixtures/results/, with no person's name, photo or contact in it. Exits 1 on any failure.
 // node tools/results.mjs
 import fs from 'node:fs';
@@ -351,7 +351,7 @@ if (fs.existsSync(file)) {
   ok(fs.statSync(file).size <= L.MAX_BYTES, 'results.json is under 300 KB');
 } else ok(true, 'no results.json yet');
 
-// 12. the workflow: two scheduled runs, a pull request, never main
+// 12. the workflow: two scheduled runs, a pull request, and its merge once the checks that read the file pass (the owner, 27 Dec 2026: "Results go live alone"); never a push to main
 const wf = fs.readFileSync(root('../.github/workflows/tryline-results.yml'), 'utf8');
 ok(/cron: '17 22 \* \* 0'/.test(wf) && /cron: '43 8 \* \* 1'/.test(wf) && /workflow_dispatch:/.test(wf), 'Sunday 22:17 and Monday 08:43 UTC, and by hand');
 ok(/contents: write/.test(wf) && /pull-requests: write/.test(wf), 'it may write a branch and open a pull request');
@@ -366,6 +366,12 @@ ok(!/secrets\.(?!GITHUB_TOKEN)/.test(wf) && /github\.token/.test(wf), 'no secret
 ok(/ref: main/.test(wf), 'it builds on main');
 ok(/if: always\(\)\n\s+run: if \[ -f "\$RUNNER_TEMP\/summary\.md" \]; then cat "\$RUNNER_TEMP\/summary\.md" >> "\$GITHUB_STEP_SUMMARY"/.test(wf), 'a refused run still shows its summary, with why');
 ok(/gh pr close "\$old"/.test(wf) && /startswith\(\\"results\/\\"\)/.test(wf) && /headRefName != \\"\$branch\\"/.test(wf), 'an earlier week\'s pull request still open is closed, never this week\'s');
+const pub = wf.slice(wf.indexOf('\n  publish:')), step = (a, b) => pub.indexOf(a) > 0 && pub.indexOf(a) < pub.indexOf(b);
+ok(wf.includes('\n  publish:') && /needs: update\n\s+if: needs\.update\.outputs\.number != ''/.test(pub), 'published in a job of its own, only when there is a pull request');
+ok(step('not merged:', 'gh pr merge') && pub.includes("grep -vxE 'trylinerugby/(results|tools/results/last-tables)\\.json'"), 'nothing but the results\' two files may be in what it merges');
+ok(step('for suite in results results-run results-game home local picker profile offline-core', 'gh pr merge') && /exit \$bad/.test(pub), 'the checks that read the file run first, and one failure stops it');
+ok((wf.match(/gh pr merge/g) || []).length === 1 && /gh pr merge "\$NUMBER" --squash --match-head-commit "\$SHA"/.test(pub) && !/--admin|--auto\b/.test(wf), 'it merges its own pull request, only at the commit that was checked');
+ok(step('gh pr merge', 'pages/builds') && /pages: write/.test(pub) && !/pages: write/.test(wf.slice(0, wf.indexOf('\n  publish:'))), 'then has the page built, and says so if the week is not on it');
 
 console.log(`${passed} passed, ${failed} failed`);
 process.exitCode = failed ? 1 : 0;
