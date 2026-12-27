@@ -152,6 +152,12 @@ for (const s of [0, 1]) { const seg = els['pz-h' + s] = el('pz-h' + s); seg.chil
 // document listeners are kept and never fired on their own, as the window's below: fireDoc('visibilitychange') or fireDoc('touchend', ev) drives them from a test
 const docListeners = {};
 export const fireDoc = (type, ev) => { for (const fn of docListeners[type] || []) fn(ev || {}); };
+// What the ? of a page says (PAGE_HELP, src/page-help.js): helpSays('money') presses it as a finger would and returns the card's words, '' where no card came. The rules a page used to say are read here now
+export const helpSays = id => {
+  const q = { dataset:{ help:id }, focus:noop, closest:s => (s === '[data-help]' ? q : null) }, card = document.getElementById('m-hkey'), list = document.getElementById('hk-keylist'); card.hidden = true; list.innerHTML = '';
+  fireDoc('click', { type:'click', target:q, preventDefault:noop, stopPropagation:noop, stopImmediatePropagation:noop }); if (card.hidden) return '';
+  const says = list.innerHTML.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim(); document.getElementById('hk-keyclose').click(); return says;
+};
 globalThis.document = { getElementById: id => (els[id] ||= el(id)), querySelectorAll: sel => (sel === '.modal' ? MODALS : sel === '.screen' ? SCREENS : []).map(id => (els[id] ||= el(id))).concat(sel === '.seg[data-key]' ? SEGS : []), addEventListener: (type, fn) => { (docListeners[type] ||= []).push(fn); }, createElement: () => el(''), createTextNode: () => ({}), hidden: false };
 globalThis.window = globalThis;
 globalThis.innerWidth = 844; globalThis.innerHeight = 390; globalThis.devicePixelRatio = 2;

@@ -1477,7 +1477,7 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
   #hkt-line:not(.keep){display:none}   /* the pools' rule is on the hub already: the four pools in 375 */
   .hr-fix{padding:10px 14px}
   .hr-fix .fx-team{font-size:24px}
-  #hy-line{display:none}   /* (21 Dec 2026, Head Coach v2) the close season's names are buttons to their sheets, 44px each: Everyone is a year older goes at this height (the ages say it), and the lists are closer, so three academy men and the buttons still fit 375 */
+  /* (21 Dec 2026, Head Coach v2) the close season's names are buttons to their sheets, 44px each: the lists are closer, so three academy men and the buttons still fit 375 */
   .hy-list{gap:4px;padding:6px 10px}
   .hy-list ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}   /* two names to a row, each line free to wrap under its name */
   .hy-player{flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;padding-block:3px}
@@ -3737,16 +3737,23 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
 .mk-side p{margin:0}
 .mk-help{display:flex;flex-direction:column;gap:8px;color:var(--chalk-dim);font:700 14px/1.35 var(--body)}
 .mk-said{color:var(--flood);font:800 16px/1.25 var(--body)}
-.mk-about{font:700 13px/1.25 var(--body);overflow-wrap:anywhere}
 .mk-left{color:var(--chalk-dim);font:700 12px/1.25 var(--body)}
 .mk-left.mk-pair{color:var(--gold)}
 .mk-left.dl-no{color:var(--alert)}   /* a stay refused, in the note's own place: the years stay under the finger that tapped them */
-.mk-vs,.mk-side .hz-st{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr);align-items:center;gap:0 6px}
-.mk-vs b,.mk-vs .lbl{min-width:0;overflow:hidden;white-space:nowrap}
-.mk-vs b{font:900 17px/1.1 var(--display);text-align:center;text-transform:uppercase}
-.mk-vs b:nth-child(2){color:var(--flood)}
-.mk-vs .lbl{grid-column:2 / 4;grid-row:1;text-align:right;letter-spacing:.02em}
-.mk-vs b{grid-row:2}.mk-vs b:nth-child(2){grid-column:2}.mk-vs b:nth-child(3){grid-column:3}
+.mk-vs,.mk-side .hz-st{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1.1fr);align-items:center;gap:0 6px}
+.mk-vs{gap:2px 6px}
+.mk-vs > *{min-width:0;overflow:hidden;white-space:nowrap;text-align:center}
+.mk-vs b{font:900 18px/1.1 var(--display);text-transform:uppercase}
+.mk-vs .lbl{letter-spacing:.02em}
+.mk-vs b:first-of-type{grid-column:2}
+.mk-vs .mk-from{grid-column:1 / 3;justify-self:end;min-width:52%;max-width:100%}   /* whose, over their column; a long club's name runs on to the left of it, over nothing */
+.mk-vs b:first-of-type{color:var(--flood)}
+.mk-side .hz-st.own .v{font-size:15px}   /* the wage and the contract: words, so smaller than the numbers */
+.mk-side .hz-st.own .v .coin{width:14px;height:14px}
+/* Transfers (src/ui-club-market.js): the tabs are over the list alone, and the player picked has the whole height beside them, a line for everything (the owner, 26 Dec 2026) */
+.mk-col{display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0}
+.mk-col .mk-bar{flex-direction:column;gap:6px}
+.mk-col .mk-bar .seg,.mk-col .mk-bar .seg.mk-groups{flex:none}
 .mk-side .hz-stats{display:flex;flex-direction:column;gap:0;padding:0;border:0;background:none}
 .mk-side .hz-st{padding:2px 0;border-top:1px solid var(--rule)}
 .mk-side .hz-st .k{max-width:none;font-size:12px;text-align:left;white-space:nowrap}
@@ -3791,6 +3798,7 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
   .mk-bar{flex:none}
   .mk-main{flex:1 1 0;min-height:0;align-items:stretch}
   .mk-list{max-height:none;min-height:0}
+  .mk-col .mk-list{flex:1 1 0}
   .mk-side{gap:5px;padding:7px 12px;min-height:0;overflow-y:auto}
   .mk-side .hz-st{padding:1px 0}
   .mk-side .hz-st .v{font-size:17px}
@@ -3799,10 +3807,18 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
   .mk-btns .hsub{margin-top:2px}
   .mk-side:has(.mk-pair){gap:2px}   /* a partnership it would end, two lines with long names */
   .mk-side:has(.mk-pair) .hz-st{padding:0}
+  .mk-side:has(.mk-pair) .hz-st .v,.mk-side:has(.mk-pair) .hz-st.own .v{font-size:15px;line-height:1.05}
+  .mk-side:has(.mk-pair) .hz-st.at .v{font-size:17px}
   .mk-side:has(.armed .mk-risk){gap:2px;padding-block:4px}   /* asked again with the warning: a line more on the button, whole in the panel */
   .mk-btns .btn.armed:has(.mk-risk){padding-block:2px;font-size:18px;line-height:1}
 }
 @media (orientation:landscape) and (max-height:400px){   /* Release asked with a partnership it ends under it: the name whole, squashed to half its height until 25 Dec 2026 */
+  #mk-side{gap:2px;padding-block:5px}   /* ten lines, two names and Sign, over an iPhone's home bar */
+  #mk-side .hz-st{padding:0}
+  #mk-side .hz-st .v,#mk-side .hz-st.own .v{font-size:15px;line-height:1.05}
+  #mk-side .hz-st.at .v{font-size:17px}
+  #mk-side .mk-vs b{font-size:16px;line-height:1.05}
+  #mk-side .mk-btns .btn{min-height:44px;padding-block:2px}
   #dl-side:has(.mk-pair,.dl-saved):has(#dl-yes){gap:1px;padding-block:4px}
   #dl-side:has(.mk-pair,.dl-saved):has(#dl-yes) .dl-name{font-size:19px}
   #dl-side:has(.mk-pair,.dl-saved):has(#dl-yes) .dl-line{padding-top:1px;font-size:13px;line-height:1.1}
@@ -3843,6 +3859,7 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
   .mk-side .hz-st .k{line-height:1}
 }
 @media (orientation:landscape) and (max-height:340px) and (min-width:540px){   /* 568x320 */
+  #s-club-market .head{gap:6px}#s-club-market .head .title{font-size:25px}#s-club-market .mk-sums{gap:4px 8px}#s-club-market .head .btn{padding-inline:7px}   /* the ? beside them, and the sums at their own size */
   #s-club-market,#s-club-works,#s-club-sponsors{padding-block:calc(env(safe-area-inset-top,0px) + 8px) calc(env(safe-area-inset-bottom,0px) + 6px)}
   .mk-wrap{gap:7px}
   .mk-main{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:8px}
@@ -3851,20 +3868,23 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
   .mk-ovr{font-size:23px}
   .mk-side{gap:2px;padding:4px 8px}
   .mk-side:has(.mk-pair){gap:1px;padding-block:2px}
+  #mk-side .hz-st .v,#mk-side .hz-st.own .v{font-size:14px;line-height:1}
+  #mk-side:has(.mk-left){gap:1px;padding-block:3px}
+  #mk-side:has(.mk-left) .hz-st .v,#mk-side:has(.mk-left) .hz-st.own .v{font-size:13px;line-height:1}
+  #mk-side:has(.mk-left) .hz-st.at .v{font-size:15px}
   .mk-side .hz-st{padding:0}
   .mk-side .hz-st .k{font-size:11px;line-height:1}
   .mk-side .hz-st .v{font-size:14px;line-height:1}
   .mk-side .hz-st.at .v{font-size:17px}
-  .mk-about,.mk-left{font-size:11px;line-height:1.15}
-  .mk-vs .lbl{font-size:10px;line-height:1}
+  .mk-left{font-size:11px;line-height:1.15}
+  .mk-vs .lbl{font-size:11px;line-height:1}
   .mk-vs b{font-size:15px;line-height:1}
   .mk-btns .btn{min-height:44px;padding:2px 6px}
   .mk-btns .btn.primary{font-size:17px}
-  .mk-btns .hsub{font-size:10px;line-height:1.05;margin-top:1px}
+  .mk-btns .hsub{font-size:11px;line-height:1.05;margin-top:1px}
   .mk-off{font-size:12px;line-height:1.2}
   .mk-help{font-size:13px;line-height:1.3}
 }
-@media (min-width:701px){ .mk-vs .lbl{grid-column:3;text-align:center} }
 /* ===== Club 6 (src/ui-club-works.js): staff and the ground, in the market's layout ===== */
 .hy-player.mk-row.wk-row{grid-template-columns:minmax(0,1fr) auto}
 .hy-player.mk-row.wk-row > .mk-top,.hy-player.mk-row.wk-row > .mk-at{grid-column:1}
@@ -4721,3 +4741,22 @@ marker.tc-run path{fill:var(--chalk)}
 .hq-whose{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 #s-club .cb-tiles .hk-stat{padding:6px 14px}   /* Minis' record in line with the tiles over it (the hub's own rule for the boxes was closer to the edge) */
 .cb-wanted .cb-sub{color:var(--flood)}   /* a full ground, with a step of it left to build */
+
+/* ===== How a page works, behind its ? (the owner, 26 Dec 2026: "it's clutter ... have a ? that a user can press if needed"; src/page-help.js) =====
+   The Key's own card with a page's rules, a word or two and a line about it; the first time, one hint under the ?; and a button that cannot be pressed yet, dashed, with why
+   not on it. */
+.hk-keylist.ph-rows{grid-template-columns:minmax(0,1fr);gap:9px}
+.hk-keylist.ph-rows li{grid-template-columns:132px minmax(0,1fr);align-items:baseline;gap:12px;color:var(--chalk);font:400 14px/1.35 var(--body)}
+.ph-rows b{color:var(--flood);font:900 17px/1.1 var(--display);text-transform:uppercase}
+.ph-hint{position:fixed;z-index:19;padding:11px 14px 12px;border:1.5px solid var(--flood);border-radius:10px;background:var(--panel-hi);box-shadow:0 10px 30px rgba(0,0,0,.5);color:var(--chalk);font:700 14px/1.35 var(--body);cursor:default;animation:ph-in .22s ease-out}
+.ph-hint[hidden]{display:none}
+.ph-hint::before{content:"";position:absolute;top:-8px;right:var(--at,14px);width:13px;height:13px;border:1.5px solid var(--flood);border-right:0;border-bottom:0;background:inherit;transform:rotate(45deg)}
+@keyframes ph-in{from{opacity:0;transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){ .ph-hint{animation:none} }
+@media (max-width:760px){ .mk-sums .mk-till{display:none}.mk-vs .lbl{letter-spacing:0;text-transform:none} }   /* no room for it beside the money: Squad's Transfers says it */
+.ph-tap{margin:auto;text-align:center}
+.mk-btns .ph-off .hsub{font-size:11px}
+.btn.ph-off,.btn.ph-off:disabled{opacity:1;border-style:dashed;background:none;color:var(--chalk-dim);cursor:default}
+@media (orientation:landscape) and (max-height:560px){ #s-coach-sheet .hz-head .btn.hk-keybtn{min-height:44px;margin-block:-4px} }   /* whole under a thumb, the page's head no taller for it */
+@media (orientation:landscape) and (max-height:345px){ .hk-keylist.ph-rows{gap:4px}.hk-keylist.ph-rows li{font-size:13px;line-height:1.25} }   /* clear of an iPhone's home bar */
+@media (max-width:740px){ .hk-keylist.ph-rows li{grid-template-columns:104px minmax(0,1fr);gap:10px;font-size:13px}.ph-rows b{font-size:15px}.hk-keylist.ph-rows{gap:7px} }

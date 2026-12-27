@@ -72,7 +72,7 @@ const side = () => text('dl-side'), rows = () => $('dl-list').innerHTML.split('<
     const lastly = k.pool.find(m => m.c === 1 && !C.extendWhy(k, m)); if (lastly) { const two = k.pool.find(m => m !== lastly && !H.sheet(k).xi.includes(m.id) && !C.releaseWhy(k, m)); C.dealsPick(two.id); C.dealsAsk(); later(); C.dealsRelease(); C.dealsPick(lastly.id); C.dealsExtend(1); ok(C.dealsUndo() === false && lastly.c === 2 && !H.man(k, two.id), 'another player signed for longer since: the same'); } }
   // refused: why, and no button
   while (k.pool.length > M.min) { const x = k.pool.find(m => !H.sheet(k).xi.includes(m.id) && !C.releaseWhy(k, m)) || k.pool.find(m => !C.releaseWhy(k, m)); if (!x) { k.funds = 1e6; continue; } C.release(x.id); }
-  C.dealsOpen(); C.dealsPick(k.pool[0].id); ok(new RegExp(`at least ${M.min} players`).test(side()) && !/id="dl-rel"/.test($('dl-side').innerHTML), `at ${M.min} players no Release, and why`);
+  C.dealsOpen(); C.dealsPick(k.pool[0].id); ok(new RegExp(`class="btn ph-off" disabled[\\s\\S]*Release[\\s\\S]*>Squad of ${M.min} at Least<`).test($('dl-side').innerHTML) && !/id="dl-rel"/.test($('dl-side').innerHTML), `at ${M.min} players a Release that cannot be pressed, with why on it`);
   // into the red: what it shuts and what it saves, said before the yes
   const c = summer(33); C.dealsOpen(); C.dealsTab('all'); const dear = c.pool.filter(q => q.c > 0).sort((a, b) => C.releaseCost(c, b) - C.releaseCost(c, a)).find(q => C.releaseSaves(c, q) > C.releaseCost(c, q)); c.funds = 50; C.dealsPick(dear.id); C.dealsAsk();
   ok(/Shuts the Transfer Window/.test(side()) && side().includes(`Wages Saved ${C.moneyNum(C.releaseSaves(c, dear))}`), 'one that would put the club in the red says what it saves and that it shuts the market');
