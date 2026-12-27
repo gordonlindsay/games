@@ -12,6 +12,7 @@
 //  10. the news: three at most at a time, thirty kept, every line whole, the same after a reload
 //  11. Minis and Kids: the season as it was, and no transfers, scouting or bids
 //  12. saves: from before all this, damaged ones, and how much bigger one is
+//  13. with the rest of the club game: they stop playing as yours do, their contracts, a summer's wage limit and prices kept for its season, an interview before a derby
 // node tools/club-world-live.mjs      (VERBOSE=1 lists every check; FULL=1 three or four times the seeds, a part or two at a time; ONLY=6,7 those parts alone)
 import fs from 'node:fs';
 process.env.SEED ??= '7';
@@ -234,5 +235,18 @@ part(12, () => {
   const size = [], at = []; for (let s = 1; s <= (QUICK ? 2 : 6); s++) { const j = fresh(1210 + s); wide(j); let most = 0; for (let y = 0; y < 20; y++) { for (const o of Object.values(ALL)) for (const p of [1, 3, 5, 7]) { const x = C.search(j, { ...o, pos:p })[y % 4]; if (x) C.shortAdd(x.id); } const look = () => { most = Math.max(most, JSON.stringify(j.others || {}).length + JSON.stringify((j.mid || j.market || {}).bids || []).length); }; while (j.stage === 'tests') { H.sim(); look(); } j.board.strikes = 0; C.advance(); if (j.offered) C.callNotYet(); look(); wide(j); j.funds = Math.max(j.funds, 0); C.newSeason(); look(); if (j.stage !== 'tests') break; } size.push(most); at.push(JSON.stringify((j.others || {}).at || {}).length); }
   ok(Math.max(...size) < 3072, `20 seasons with a full shortlist: ${Math.round(avg(size))} bytes more in the save at the most of each, ${Math.max(...size)} at the worst (under 3 KB), ${Math.round(avg(at))} of them who is where`);
 });
+// 13. with the rest of the club game
+part(13, () => {
+  const j = fresh(1301), stop = {}, left = [0, 0, 0, 0], odds = {}; let n = 0, on = 1;
+  for (let a = 32; a < H.HC.last; a++) { const go = a + 1 >= H.HC.last ? 1 : H.HC.retire[a + 1] || 0; odds[a] = on*go; on *= 1 - go; }
+  for (let i = 0; i < j.chain.length; i++) for (const id of j.chain[i].ids) for (let q = 0; q < 14; q++) { const code = id + String.fromCharCode(97 + q) + '00', P = C.manOf(j, code); stop[P.last] = (stop[P.last] || 0) + 1; n++; if (P.a0 < 28) left[Math.min(3, C.manDeal(j, code, 3).left)]++; }
+  const off = Math.max(...Object.keys(odds).map(a => Math.abs((stop[a] || 0)/n - odds[a]))), all = left.reduce((a, b) => a + b, 0); ok(off < 0.05 && Object.keys(stop).every(a => a in odds), `they stop as yours do: the last season at ${Object.entries(stop).map(([a, v]) => `${a} for ${Math.round(100*v/n)}%`).join(', ')}, of ${n}`);
+  ok(left.slice(1).every(v => Math.abs(v/all - 1/3) < 0.06), `one, two and three seasons left are as common as each other: ${left.slice(1).map(v => Math.round(100*v/all) + '%').join(', ')}`);
+  let moved = 0, bad = 0; for (let s = 1; s <= 8; s++) { const k = fresh(1310 + s); for (let y = 0; y < 3; y++) { over(k); if (k.stage !== 'close') break; k.funds = Math.max(k.funds, 20*C.unit(k)); const x = C.market(k).rivals.find(q => !q.why); if (x) C.sign(x.id); const i = lvl(k), was = [i - 1, i, i + 1].filter(q => k.chain[q]).map(q => C.unit(k, q)), cap = C.wageCap(k), d = canon(k.drift); C.newSeason(); const is = () => canon([i - 1, i, i + 1].filter(q => C.job.chain[q]).map(q => C.unit(C.job, q))) === canon(was) && C.wageCap(C.job) === cap; if (canon(k.drift) !== d) moved++; if (!is()) bad++; const live = copy(k); C.job = C.cleanJob(copy(k)); if (!is()) bad++; C.job = k; Object.assign(k, live); } }
+  ok(moved > 15 && !bad, `the wage limit and the prices of a summer hold for its season, whoever has signed whom (${moved} summers, ${bad} not)`);
+  let asked = 0, wrong = 0; const holds = C.W.holds.slice(); for (let s = 1; s <= 6; s++) { const k = fresh(1330 + s); for (let g = 0; k.stage === 'tests' && g < 30; g++) { H.sim(); const f = C.ahead(k); if (!f || f.home !== 0 || k.iv?.now || k.iv?.bet || games(k) < 3) continue; const derby = f.teams[f.opp].id === C.rival(k), S = C.seats(k), want = (S.crowd + S.turned)/(derby ? N.derby : 1); C.W.holds[k.ground.cap] = Math.round(want*1.12); if (T.interview.ask('title')) { const q = T.interview.now(), said = q ? q.opts.map(o => o.chips.map(c => c[1]).join()).join() : ''; if (q) { asked++; if (said.includes('Bigger Home Crowd') === derby) wrong++; T.interview.pass(); } } C.W.holds.splice(0, 9, ...holds); } }
+  ok(asked > 20 && !wrong, `an interview offers a bigger crowd where there is room for one, and not where the derby fills the ground already (${asked} asked, ${wrong} wrong)`);
+});
+
 C.job = null; H.set(null);
 console.log(failed ? `Club world: ${failed} FAILED, ${passed} passed` : `Club world: all ${passed} checks passed`); process.exit(failed ? 1 : 0);
