@@ -489,8 +489,10 @@ const hcKeyOpen = from => hcKeyCard(T_('Key'), hcKeyHtml(), from);
 /* The card itself: a title and its rows (cls: a page's help, src/page-help.js). */
 function hcKeyCard(title, rows, from, cls = '') {
   hkKeyBack = from || null; hkKeyAt = performance.now();
-  $('hk-keyq').textContent = title; $('hk-keylist').className = 'hk-keylist' + (cls ? ' ' + cls : ''); $('hk-keylist').innerHTML = rows;
-  $('m-hkey').hidden = false;
+  const L = $('hk-keylist'), long = cls === 'nw';      // the news: a list longer than the card, which scrolls inside it (src/ui-club-news.js)
+  $('hk-keyq').textContent = title; L.className = 'hk-keylist' + (cls ? ' ' + cls : ''); L.innerHTML = rows;
+  for (const [k, v] of [['data-scroll', ''], ['tabindex', '0'], ['aria-label', title]]) if (long) L.setAttribute(k, v); else if (L.removeAttribute) L.removeAttribute(k);
+  $('m-hkey').hidden = false; if (long) L.scrollTop = 0;
   careerFit($('m-hkey'));
   if (typeof lastDev !== 'undefined' && lastDev === 'pad') setFocus($('hk-keyclose')); else { const c = $('hk-keyclose'); if (c && c.focus) c.focus(); }
   return true;
@@ -509,7 +511,7 @@ window.addEventListener('keydown', e => {
   if ($('m-hkey').hidden) return;
   if (e.stopPropagation) e.stopPropagation();
   if (e.key === 'Escape') hcKeyClose();
-  else if (e.key === 'Tab') { const c = $('hk-keyclose'); if (c && c.focus) c.focus(); }
+  else if (e.key === 'Tab') { const c = $('hk-keyclose'), L = $('hk-keylist'), to = document.activeElement === c && L.hasAttribute && L.hasAttribute('data-scroll') && navScrolls(L) ? L : c; if (to && to.focus) to.focus(); }   // or its list, where that scrolls
   else return;
   if (e.preventDefault) e.preventDefault();
 }, true);
@@ -680,7 +682,8 @@ function renderHcSheet() {
   const hc = hcJob(), f = hcAhead(hc), S = hzState(), me = f.teams[f.user], kids = hkKids();
   const eb = $('hz-eyebrow');                         // the window and the round; where even 10px is too wide (568x320 in English and French, the review of 22 Dec 2026), the round alone (hzFitAll)
   const mine = hcSideFor(hc, f, S.s), tiny = typeof innerWidth === 'number' && innerWidth <= 620;   // the smallest phone's head has no room for the two shirts: their ratings follow the round
-  eb.textContent = tiny ? `${f.label} · ${overallOf(mine)} ${T_('V##fixture')} ${overallOf(f.teams[f.opp])}` : hcIsClub(hc) ? f.label : T_(HC_WINDOWS[hc.win]) + ' · ' + f.label; delete eb.dataset.full; eb.style.display = ''; eb.setAttribute('data-hfit', 'drop'); eb.setAttribute('data-short', f.label);
+  const derby = hcIsClub(hc) && clubDerbyNext(hc, f); clubDerbyMark('hz-derby', derby);
+  eb.textContent = tiny ? `${derby ? T_('Round {0}', f.round + 1) : f.label} · ${overallOf(mine)} ${T_('V##fixture')} ${overallOf(f.teams[f.opp])}` : hcIsClub(hc) ? f.label : T_(HC_WINDOWS[hc.win]) + ' · ' + f.label; delete eb.dataset.full; eb.style.display = ''; eb.setAttribute('data-hfit', 'drop'); eb.setAttribute('data-short', f.label);
   const ti = $('hz-title'); ti.textContent = T_('v {0}', sideName(f.teams[f.opp])); ti.style.fontSize = '';
   ti.setAttribute('data-hfit', '14');                 // a women's nation too (vs Scozia Femminile, 25 Dec 2026); a club's long name (v Vitoria-Gasteiz) steps down to fit the head's one line; its league is on the hub
   $('hz-vs').innerHTML = `${jerseyRated(mine)}<span class="fx-v">${T_('V##fixture')}</span>${jerseyRated(f.teams[f.opp])}`;
@@ -1222,6 +1225,7 @@ function hcResultShow() { hkResultAt = performance.now(); renderHcResult(); care
 function renderHcResult() {
   const r = hcLast, fx = r.sides ? { me:r.sides[0], opp:r.sides[1] } : hkFix || {}, won = r.us > r.them, settled = r.us === r.them && r.by;   // a knockout simmed level: through or out on tries or the toss
   $('hr-eyebrow').textContent = (r.kind === 'club' ? r.league : T_(HC_WINDOWS[r.kind] || HC_WINDOWS.champ)) + ' · ' + r.label;   // a club's: its league
+  clubDerbyMark('hr-derby', clubDerbyWas(r));
   $('hr-title').textContent = hcResultSay(r);
   $('hr-title').classList.toggle('gold', won);
   const side = (t, name) => `<span class="fx-team">${t ? jersey(t) : ''}<span data-fit="wrap">${esc(t ? sideName(t) : name)}</span></span>`;

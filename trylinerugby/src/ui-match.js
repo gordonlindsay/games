@@ -12,6 +12,7 @@ function showScreen(id) {
   if (typeof pickFilterShut === 'function') pickFilterShut();   // the team screen's Filter never outlives it (src/ui-menus.js)
   if (typeof hcTalkShut === 'function') hcTalkShut();       // nor a team talk what it was over (src/ui-coach-talk.js)
   if (typeof hcIvShut === 'function') hcIvShut();           // nor an interview the result it is about (src/ui-coach-interview.js)
+  if (typeof clubBigShut === 'function') clubBigShut();     // nor a big game's card the Club page (src/ui-club-news.js)
   setFocus(null);
   if (id === 's-teams') fitNames();
   if (id === 's-cup' && typeof cupFit === 'function') cupFit($('s-cup'));   // the cup hub's long names, once it has a size (src/ui-cups.js)

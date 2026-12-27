@@ -1281,7 +1281,7 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
 .hr-news .hr-pom{color:var(--flood)}
 #s-coach-result .head{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:end;gap:0 16px}
 #s-coach-result .head > div{display:contents}   /* the league and round over the whole width; the home day beside the title alone */
-#s-coach-result .head .eyebrow{grid-column:1 / -1}
+#s-coach-result .head .eb-row{grid-column:1 / -1}
 .hr-day{margin:0;text-align:right;text-wrap:balance;font:700 13px/1.25 var(--body);color:var(--chalk-dim)}   /* a club's home day, beside Won or Lost: who came, and what it brought */
 .hr-day b{display:block;color:var(--chalk);font-size:15px}
 .hr-day i{font-style:normal;white-space:nowrap}
@@ -4692,7 +4692,7 @@ marker.tc-run path{fill:var(--chalk)}
 @media (max-width:740px){ .cb-head .eyebrow{letter-spacing:.06em} }
 .cb-shirt{display:flex;flex:none;margin-right:10px}   /* its rating stands out from it */
 .cb-shirt .jersey{width:48px;height:48px}
-#cb-line{text-wrap:wrap}   /* balanced, it broke between Lost and 2 with a round off after it */
+#cb-ln{max-width:none;text-wrap:wrap}   /* balanced, it broke between Lost and 2 with a round off after it */
 .cb-cab{flex:none}
 .cb-cab:empty{display:none}
 .cb-card{display:flex;flex:1 1 auto;min-height:0}
@@ -4717,7 +4717,7 @@ marker.tc-run path{fill:var(--chalk)}
   .cb-head > div{gap:3px}
   .cb-head .title{font-size:28px}
   .cb-shirt .jersey{width:42px;height:42px}
-  #cb-line{font-size:13px;line-height:1.15}
+  #cb-ln{font-size:13px;line-height:1.15}
   .cb-desk.cb-tiles{grid-auto-rows:minmax(58px,1fr);gap:6px}
   .hk-target.cb-tile.cb-big{gap:3px;padding:4px 11px}
   .hk-target.cb-big b,.hk-target.cb-big b:last-child{font-size:23px}
@@ -4728,7 +4728,7 @@ marker.tc-run path{fill:var(--chalk)}
   .cb-head .title{font-size:24px}
   .cb-shirt .jersey{width:36px;height:36px}
   .cb-shirt .ovr{font-size:14px;min-width:26px}
-  #cb-line{font-size:12px}
+  #cb-ln{font-size:12px}
   .hk-target.cb-tile.cb-big{gap:2px}
   .hk-target.cb-big b,.hk-target.cb-big b:last-child{font-size:21px}
 }
@@ -4966,4 +4966,78 @@ marker.tc-run path{fill:var(--chalk)}
 @media (max-height:400px){
   .hx-news.long .hx-told{font-size:12px;line-height:14px}
   .hx-card:has(.hx-news.long){padding-block:3px}
+}
+
+/* ===== The news, the derby's mark and the big game's card (the owner, 26 Dec 2026; his pictures 5 and 6; src/ui-club-news.js) ===== */
+.derby{display:inline-block;flex:none;padding:3px 7px 2px;border-radius:4px;background:var(--alert);color:#1a0d08;font:900 13px/1 var(--display);letter-spacing:.02em;text-transform:uppercase;white-space:nowrap}
+.derby[hidden]{display:none}
+.cb-ln .derby{display:inline;margin-left:4px;vertical-align:1px}   /* inline, so that it goes to the next line with the game it is on */
+.cb-ln .derby[hidden]{display:none}
+@media (max-width:740px){ .cb-ln .derby{padding:1px 5px 0;font-size:11px;vertical-align:0} }   /* no taller than its line: with the name on two or three, it is under another */
+.eb-row{display:flex;align-items:center;gap:8px;min-width:0}
+.eb-row > :first-child{flex:0 1 auto;min-width:0}
+.eb-row > .derby{margin-block:-3px}
+@media (max-width:620px){ .hz-head .eb-row:has(.derby:not([hidden])){gap:5px}.hz-head .eb-row:has(.derby:not([hidden])) .eyebrow{letter-spacing:.02em} }   /* the round, the two ratings and the word on one line */
+/* the line on the Club page, 44px, over the tiles, which are that much lower */
+.btn.cb-news{display:grid;flex:none;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;min-height:44px;padding:2px 14px;border-color:var(--rule);border-radius:8px;background:var(--panel);text-align:left}
+.btn.cb-news[hidden]{display:none}
+.nw-tag{padding:4px 7px 3px;border-radius:4px;background:var(--flood);color:var(--flood-ink);font:900 14px/1 var(--display);font-style:normal;text-transform:uppercase}
+.cb-say{max-height:34px;min-width:0;overflow:hidden;font:700 14px/17px var(--body)}
+.cb-new{color:var(--chalk-dim);font:700 12px/1 var(--body);white-space:nowrap}
+.cb-new:empty{display:none}
+.cb-news:has(.cb-new:empty){grid-template-columns:auto minmax(0,1fr)}
+/* the six tiles under it: closer set, so that nothing scrolls on a phone held sideways. The page keeps two rows of them, whatever is on its line */
+.cb-news:not([hidden]) + .cb-card > .cb-tiles{grid-auto-rows:minmax(0,1fr)}
+@media (orientation:landscape) and (max-height:430px){
+  .cb-news:not([hidden]) + .cb-card .hk-target.cb-tile.cb-big{gap:2px;padding-block:3px}
+  .cb-news:not([hidden]) + .cb-card .cb-big .lbl{line-height:1.1}
+  .cb-news:not([hidden]) + .cb-card .hk-target.cb-big b{font-size:23px}
+  .cb-news:not([hidden]) + .cb-card .cb-sub{font-size:12px;line-height:1.2}
+  .cb-news:not([hidden]) + .cb-card .cb-bar{height:6px;margin:0}
+}
+@media (orientation:landscape) and (max-height:380px){
+  .cb-wrap:has(.cb-news:not([hidden])){gap:6px;padding-bottom:6px}
+  .cb-news:not([hidden]) + .cb-card .hk-target.cb-tile.cb-big{gap:1px;padding-block:2px}
+  .cb-news:not([hidden]) + .cb-card .hk-target.cb-big b{font-size:20px}
+  .cb-news:not([hidden]) + .cb-card .cb-bar{height:5px}
+}
+@media (orientation:landscape) and (max-height:330px){ .cb-wrap:has(.cb-news:not([hidden])){gap:5px;padding-bottom:5px}.cb-wrap:has(.cb-news:not([hidden])) .cb-head > div{gap:2px} }
+.cb-tight .cb-big .cb-bar{display:none}   /* clubHubFit, src/ui-club.js */
+/* the News card: the Key's own, with a list that scrolls inside it */
+#m-hkey:has(.nw),#m-big{padding:16px calc(16px + var(--sar)) calc(16px + var(--sab)) calc(16px + var(--sal))}   /* clear of an iPhone's margins and its home bar */
+.card.hk-key:has(.nw){max-height:calc(100dvh - 32px - var(--sab));padding:12px 16px}
+.hk-key:has(.nw) .btn{flex:none;min-height:44px}
+.hk-keylist.nw{display:flex;flex:0 1 auto;flex-direction:column;gap:6px;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+.hk-keylist.nw li{display:grid;flex:none;grid-template-columns:86px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:38px;padding:4px 12px;border:1.5px solid var(--rule);border-radius:7px;background:var(--panel);font:700 14px/1.25 var(--body)}
+.nw i,.nw-k{color:var(--flood);font:900 15px/1 var(--display);font-style:normal;text-transform:uppercase}
+.nw .hot i,.nw-k.hot{color:var(--alert)}
+.nw em{color:var(--chalk-dim);font:700 12px/1 var(--body);font-style:normal;white-space:nowrap}
+/* one line of it on Skip Ahead's result */
+.hx-news .hx-world[hidden]{display:none}
+.hx-world .nw-k{margin-right:3px;font-size:14px}
+/* Skip Ahead stopped before a big game */
+.card.bg-card{position:relative;width:min(520px,100%);gap:10px;padding:16px 18px}
+.bg-card h3{font-size:36px;line-height:1;white-space:nowrap}
+.bg-card .eyebrow{white-space:nowrap}
+.bg-sides{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.bg-sides li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;min-height:40px;padding:3px 12px;border:1.5px solid var(--rule);border-radius:7px;background:var(--panel-hi)}
+.bg-shirt .jersey{width:28px;height:28px}
+.bg-sides b{min-width:0;font:900 22px/1.05 var(--display);text-transform:uppercase;white-space:nowrap}
+.bg-at{color:var(--chalk-dim);font:700 13px/1.2 var(--body);white-space:nowrap}
+.bg-stakes{margin:0;color:var(--flood);font:700 16px/1.25 var(--body)}
+.bg-stakes[hidden]{display:none}
+.bg-card .row2 .btn{min-height:50px;padding-block:4px}
+@media (max-width:740px){
+  .btn.cb-news{gap:9px;padding-inline:11px}
+  .cb-say{font-size:13px;line-height:16px}
+  .hk-keylist.nw li{grid-template-columns:76px minmax(0,1fr) auto;gap:9px;padding-inline:10px;font-size:13px}
+}
+@media (orientation:landscape) and (max-height:380px){
+  #m-hkey:has(.nw),#m-big{padding-block:8px calc(8px + var(--sab))}
+  .card.hk-key:has(.nw){max-height:calc(100dvh - 16px - var(--sab));gap:7px;padding-block:10px}
+  .hk-keylist.nw{gap:5px}
+  .card.bg-card{gap:8px;padding-block:12px}
+  .bg-card h3{font-size:32px}
+  .bg-stakes{font-size:15px}
+  .derby{font-size:12px}
 }
