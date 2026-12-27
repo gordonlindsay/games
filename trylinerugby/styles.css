@@ -612,7 +612,7 @@ body.desk.dev-pad .act .hint.pad{display:block}
 .hint.pad b{position:absolute;width:4px;height:4px;border-radius:50%;background:rgba(241,238,228,.35)}
 .hint.pad b:nth-child(1){left:7px;top:3px}.hint.pad b:nth-child(2){left:11px;top:7px}.hint.pad b:nth-child(3){left:7px;top:11px}.hint.pad b:nth-child(4){left:3px;top:7px}
 .hint.pad b.on{background:var(--flood)}
-.hint.pad.sh b{width:6px;height:4px;border-radius:2px}.hint.pad.sh b:nth-child(1){left:2px;top:4px}.hint.pad.sh b:nth-child(2){left:10px;top:4px}.hint.pad.sh b:nth-child(3){left:2px;top:10px}.hint.pad.sh b:nth-child(4){left:10px;top:10px}
+.hint.pad.sh b{width:8px;height:4px;border-radius:2px}.hint.pad.sh b:nth-child(1){left:5px;top:3px}.hint.pad.sh b:nth-child(2){left:15px;top:3px}.hint.pad.sh b:nth-child(3){left:5px;top:9px}.hint.pad.sh b:nth-child(4){left:15px;top:9px}
 .hint.pad.rs{border-radius:50%;color:var(--flood)}
 .padfocus{outline:3px solid var(--chalk)!important;outline-offset:2px}
 .desk-only{display:none}
@@ -639,6 +639,7 @@ body.desk .desk-only{display:block}
 .seat .dev{margin:0;font:700 15px/1.3 var(--body)}
 .legend{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;min-height:76px;align-items:end}
 .legend.six{grid-template-columns:repeat(3,1fr);gap:8px 6px}.legend.six .caps{min-height:22px}   /* a controller's: Tackle and Move have buttons of their own */
+.seats:has(.legend.six) .legend{min-height:90px}   /* and the keyboard's beside it as tall, so the two Difficulty rows stay level */
 .lg{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
 .lg .lbl{font-size:11px;letter-spacing:.08em}
 .caps{display:flex;gap:3px;justify-content:center;align-items:end;min-height:47px}
