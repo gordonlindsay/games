@@ -604,6 +604,12 @@ const away = { weeks:0, wrong:[], back:0, up:0, notes:0 };
   ok(until(() => b.stage === 'done' && C.next().job === 'club'), 'the club\'s season over'); C.hubOpen();
   ok(up('s-club-end') && /Squad Day/.test($('cv-go').innerHTML) && !/Close Season/.test($('cv-go').innerHTML), 'its Continue says Squad Day, the nation\'s summer coming first');
   C.onGo(); ok(up('s-club-paper'), 'the season\'s paper first'); C.paperGo(); ok(up('s-club') && label('cb-next') === 'Next: England, Squad Day' && $('cb-when').textContent === 'England' && $('cb-opp').textContent === 'Squad Day', 'and that is what comes next, on the club\'s page');
+  { // Resign, on the nation's own page (the owner, 27 Dec 2026): two taps; the club carries on with its Union Watch from 0; with no club, back to the jobs
+    const q = both(170), name = $('cb-title').textContent, r = $('hk-resign'); q.uw = 100; const was = canon({ ...q, uw:0 }); C.hubOpen(); $('cb-jnat').click(); ok(up('s-coach') && r.textContent === 'Resign', 'the nation\'s page has Resign');
+    r.click(); ok(r.textContent === 'Tap Again to Resign' && !!H.get() && up('s-coach'), 'one tap only asks'); $('hk-table').click(); $('hkt-back').click(); ok(r.textContent === 'Resign' && !!H.get(), 'and asks again once you have been to another page');
+    r.click(); r.click(); ok(!H.get() && !C.linked() && C.job === q && canon({ ...q, uw:0 }) === was && q.uw === 0 && up('s-club') && $('cb-title').textContent === name, 'the second resigns: the club\'s page, the club as it was but for its Union Watch, from 0');
+    C.job = null; C.mode = false; H.start({ nat:'WAL', cat:'women', seed:6 }); H.hub(); r.click(); r.click(); ok(!H.get() && up('s-manage') && $('hk-reset').hidden, 'with no club, Pick a Job, and no nation there');
+  }
   { // Start Fresh on Manage with both: each under its own card, one armed at a time, and it ends its own job alone
     const q = both(167); C.hubOpen(); $('cb-back').click(); ok(up('s-home'), 'Menu on the club\'s page: the main menu, in one tap'); $('b-manage').click(); ok(up('s-manage') && !$('cb-reset').hidden && !$('hk-reset').hidden, 'Manage with both jobs: a Start Fresh under each');
     $('cb-reset').click(); const first = $('cb-reset').textContent; $('hk-reset').click();
