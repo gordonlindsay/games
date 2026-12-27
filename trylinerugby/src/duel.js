@@ -160,8 +160,7 @@ function sduelView(v) {
     $('du-eyebrow').textContent = one ? T_('2 Players') : T_('Play'); $('du-title').textContent = one ? oneName : T_('Skills Duel');
     $('du-len').hidden = !!one;
     for (const n of SDUEL.lens) $('du-l' + n).setAttribute('aria-pressed', String(n === sduelLen));
-    $('du-note').textContent = one ? T_('One phone, passed between you. One go each at the same version of {0}, at {1}.', oneName, lvl)
-      : T_('One phone, passed between you. The games are drawn at random, and you both play the same version of each, at {0}.', lvl);
+    $('du-note').textContent = T_('Difficulty: {0}', lvl);   // how a duel goes is behind the ? (src/page-help.js); and here why a name was turned away
     $('du-go').textContent = one ? T_('Start##button') : T_('Start Duel');
   }
   if (pass) {

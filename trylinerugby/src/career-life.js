@@ -206,10 +206,10 @@ function careerLifeBarsHtml(cr) {                    // under the skill bars: En
    with a place to break after a phrase's particle: after を, after 、 or 。, and after に, で, は, が, と, の, へ or も when a kanji or
    katakana word comes before it. A name with no such place is made smaller to fit (careerFit), as the other Japanese buttons are. */
 const careerWbr = s => (langCode === 'ja' ? s.replace(/(を|[、。]|[\u3005\u4e00-\u9fff\u30a0-\u30ff][にではがとのへも])(?=.)/g, '$1<wbr>') : s);
-function careerDilemmaHtml(d, cr) {                  // a career path's context, and a choice's shown name, come already in the language (src/career-path.js)
+function careerDilemmaHtml(d, cr, side) {                  // a career path's context, and a choice's shown name, come already in the language (src/career-path.js)
   const look = cr ? careerLook(cr.look, careerCat(cr)) : null;
   return `<h3 class="cr-q" data-fit>${careerWbr(esc(T_(d.q)))}</h3>${d.context?'<p class="seven-context">'+esc(d.context)+'</p>':''}<div class="cr-opts" style="--n:${d.opts.length}">${d.opts.map((o, i) =>
-    `<button class="btn cr-opt" data-o="${i}">${dilemmaArt(d, i, look)}<span class="nm" data-fit>${careerWbr(esc(o.shown || T_(o.name)))}</span><span class="cr-chips">${Object.entries(o.fx).map(([k, v]) => careerLifeChip(k, v)).join('')}</span></button>`).join('')}</div>${cr ? careerAskLifeHtml(cr) : ''}<button class="btn cr-headback" id="cr-ask-back" data-back>${T_('Back to Menu')}</button>`;
+    `<button class="btn cr-opt" data-o="${i}">${dilemmaArt(d, i, look, side)}<span class="nm" data-fit>${careerWbr(esc(o.shown || T_(o.name)))}</span><span class="cr-chips">${Object.entries(o.fx).map(([k, v]) => careerLifeChip(k, v)).join('')}</span></button>`).join('')}</div>${cr ? careerAskLifeHtml(cr) : ''}<button class="btn cr-headback" id="cr-ask-back" data-back>${T_('Back to Menu')}</button>`;
 }
 /* Under the choices (20 Dec 2026): what the last match or session gave (careerLast: the hub's gain line, its skills only), and the three
    bars as they are now with what last moved them. The review: the card had hidden the hub, so a chip said Energy −15 with his Energy
@@ -227,7 +227,8 @@ function careerLifeRender(cr) {
   ask.hidden = !d; $('cr-hub').hidden = !!d;
   if (d) $('cr-line').hidden = true;                // the place in the table comes back with Play Match
   ask.style.cssText = t ? `--kit:${HEX.test(t.kit) ? t.kit : '#888888'};--trim:${HEX.test(t.trim) ? t.trim : '#f2efe6'}` : '';   // the pictures in his side's kit, as jersey() draws it
-  box.innerHTML = d ? careerDilemmaHtml(d, cr) : '';
+  box.innerHTML = d ? careerDilemmaHtml(d, cr, dilemmaPhotoSide(t)) : '';
+  photosDraw(box);
   for (const b of box.querySelectorAll('[data-o]')) b.addEventListener('click', e => { if (!careerTapEarly(e, careerAskAt)) careerLifePick(+b.dataset.o); });
   if (d) $('cr-ask-back').addEventListener('click', e => { if (!careerTapEarly(e, careerAskAt)) goHome($('b-career')); });   // back on Career, as the hub's Back to Menu
 }
@@ -316,9 +317,19 @@ function tapUp(el) {                                 // and what it is in: a ste
    off before the second player chose. Such a button is held as a screen that has just come up is (pickGo, src/ui-menus.js). */
 function tapHold(el) { const mark = el && tapMark(); if (mark) tapShown.set(el, mark); }
 /* A screen that comes up by itself (a season playing on: a dilemma, the season's end) has no press behind it, but a finger may be on its way to a button of
-   the one before, or resting on it. Every press on it is held for TAP_SELF, and one that began before it came up for good. Called once it is up. */
+   the one before, or resting on it. Every press on it is held for TAP_SELF, and one that began before it came up for good. Called once it is up.
+   near: it was brought up by a press (the run's Stop Here), and only what lands where that did is held so long: its own Back is there. */
 const TAP_SELF = 900;
-function tapSelf(el) { const now = performance.now(); if (el) tapShown.set(el, { at:now, seen:now + TAP_SELF - CAREER_PICK_HOLD, from:null, self:true }); }
+function tapSelf(el, near) {
+  const now = performance.now(), pad = typeof navPressing !== 'undefined' && navPressing;
+  if (el) tapShown.set(el, { at:now, seen:now + TAP_SELF - CAREER_PICK_HOLD, from:near && tapDown && !pad ? { x:tapDown.x, y:tapDown.y } : null, self:true });
+}
+/* Escape is neither a pointer's press nor a controller's, so the rule for clicks (below) lets it by, as it does Enter; but Enter has nothing to press on a screen just up,
+   and Escape has its Back. Meant to pause the run, it left what had come up for Manage (the review of 26 Dec 2026). So it waits out the same hold. */
+if (window.addEventListener) window.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || ![...tapShown].some(([el, m]) => m.self && !el.hidden && performance.now() - m.at < TAP_SELF)) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+}, true);
 { const H = typeof HTMLElement === 'function' && Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'hidden');
   if (H && H.set && typeof document !== 'undefined' && document.querySelectorAll)   // each one's hidden, as the browser has it, and tapUp the moment it goes false
     for (const el of document.querySelectorAll(TAP_LAYERS)) Object.defineProperty(el, 'hidden', { configurable:true, get() { return H.get.call(this); }, set(v) {

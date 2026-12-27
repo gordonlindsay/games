@@ -75,7 +75,7 @@ function frame(now) {
   if (dayWatching()) { acc = 0; dayWatchFrame(dt); requestAnimationFrame(frame); return; }
   if (s3Hold(dt)) { acc = 0; updateHud(); requestAnimationFrame(frame); return; }   // a stolen ruck shown (src/scenes-3d.js): the world holds, in real time, as it does for the Big Hit below
   if (hwShown()) { hcWatchFrame(dt); requestAnimationFrame(frame); return; }   // Head Coach's Watch (src/ui-coach-watch.js): its own pitch, its own clock
-  if (!HX.hand) hcRunFrame(dt);                             // Automatic's results, one after another (src/ui-coach-run.js), over the demo as every page is
+  if (!HX.hand) hcRunFrame(dt);                             // Skip Ahead's results, one after another (src/ui-coach-run.js), over the demo as every page is
   if (M && M.demo && uprightPhone.matches) { acc = 0; updateHud(); requestAnimationFrame(frame); return; }   // under Turn Your Phone Sideways nobody can see the demo: it waits
   if (dayIntroOn()) acc = 0;
   else if (M && !M.paused && M.phase !== 'break' && M.phase !== 'menu') {
@@ -121,7 +121,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     LONG, PASS_LEN, passLenOn, passReach, passLine, passPlan, passFill, passMax, passSpeedLen, passRoll, ART_ARMS, pickReceiver, pickLong, passAim, shownPass, dummyTo, passOrBlock, doPass, blockSpec, RUNON, PASS_FLIGHT, SUPPORT, openShoulder, shoulderPoint, holdShoulder, runOn, leadPass, runOnTarget, passPace, passSpeed, handleUser, userStep,
     MOVES, setBoost, gestureStep, sideStep, dummyPass, pressure },
   skip:{ SKIP, on:skipOn, offer:skipOffer, start:skipStart, frame:skipFrame, running:() => !!skipRun },   // src/skip-time.js: Skip to Full Time
-  seasonRun:{ HX, state:() => hxRun, shown:hxShown, frame:hcRunFrame, step:hxStep, all:hxAll, done:() => hxDone, hold:hcRunHold, need:() => (hxRun ? hxNeed(hxRun) : 0), fast:v => (v == null ? hxFast : hxFast = !!v), middle:hxMiddle, draw:hxDraw, fit:hxFit, tapSelf, TAP_SELF },   // src/ui-coach-run.js: Automatic, a result at a time. HX.hand = true: the tool has the clock; all(): to its end at once
+  seasonRun:{ HX, state:() => hxRun, shown:hxShown, frame:hcRunFrame, step:hxStep, all:hxAll, done:() => hxDone, hold:hcRunHold, need:() => (hxRun ? hxNeed(hxRun) : 0), auto:v => { if (v != null) hxSet(!!v); return hxAuto; }, view:hxView, middle:hxMiddle, draw:hxDraw, fit:hxFit, tapSelf, TAP_SELF },   // src/ui-coach-run.js: Skip Ahead's Game by Game, a result at a time. HX.hand = true: the tool has the clock; all(): to its end at once
   running:{ on:runMoves, now:runNow, hand:runHand, fire:runFire },   // src/running-moves.js
   kick:{ KICK, CAM, toFrame, toWorld, frameVec, makeGoal, goalOf, windNow, makeWind, kickWind, launchOf, posAt, velAt, crossOf, judgeCross, scores, curlOf, clearPower, aimFor, aimAt, bandOf, strikeGoal, cpuKickInputs, gradeOf, verdictOf, layoutOf, kickCam, kickPose, ballAt, kickView, verdictLow, pr, cutTitle, goalLabels,
     dropZone, metresMade, projectHold, holdSteps, holdLead, kickLabel, rushersOf, rushAt, blockedBy, startDropCut, applyDrop, stopSpot, stageDrop, cpuDrop, cpuDropStrike, cpuDropOffer, kickBall, kickScene, arrowShow },
@@ -175,7 +175,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
   opposition:{ plan:cpuPlan, identity:cpuIdentity, choice:cpuPlanChoice, styles:CPU_PLANS },
   ground3d:{ cfg:GROUND3D, state:G3, model:g3Model, camera:g3Camera, show:g3Show, frame:g3Frame, close:g3Close, slow:g3Slow, paint:g3Paint },
   scenes3d:{ cfg:SCENE3D, state:S3, frame:s3Frame, clips:s3Clips, ruck:s3Ruck, ruckFrame:s3RuckFrame, hold:s3Hold, warm:s3Warm, project:s3Project, paint:r3PaintFrame, cues:duelCues, cue:duelCue },
-  replay3d:{ cfg:REPLAY3D, state:R3, draw:r3Draw, scene:r3Scene, shot:r3Shot, clock:r3Clock, camera:r3Camera, pace:r3Pace, body:r3Body, bodyMesh:r3BodyMesh, hairMesh:r3HairMesh, clips:r3Clips, gait:r3Gait, stride:r3Stride, solve:r3Solve, builds:R3_BUILDS, styles:R3_STYLES, bones:R3_B, stride0:R3_STRIDE, pose:R3_POSE, near:r3Near, close:r3Close },
+  replay3d:{ cfg:REPLAY3D, state:R3, draw:r3Draw, ground:r3Ground, scene:r3Scene, shot:r3Shot, clock:r3Clock, camera:r3Camera, pace:r3Pace, body:r3Body, bodyMesh:r3BodyMesh, hairMesh:r3HairMesh, clips:r3Clips, gait:r3Gait, stride:r3Stride, solve:r3Solve, builds:R3_BUILDS, styles:R3_STYLES, bones:R3_B, stride0:R3_STRIDE, pose:R3_POSE, near:r3Near, close:r3Close },
   matchday:{ state:() => dayState, begin:matchdayBegin, end:matchdayEnd,
     venue:dayVenue, groundFor:dayGroundFor, mood:dayGroundMood,
     event:matchdayEvent, candidate:dayReceiver, conditions:matchConditions, tick:matchdayFrame, draw:drawMatchdayIntro,

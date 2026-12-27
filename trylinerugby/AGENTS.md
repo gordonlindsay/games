@@ -19,7 +19,8 @@ belong to the game and are not clutter to tidy away:
 ## Menus
 
 - Yellow is for the main button and what is picked. One main button a screen.
-- Every target is 44px or more. Buttons side by side are equal halves.
+- Every target is 44px or more. Two choices side by side are equal halves. In a
+  page's head Back keeps its own width, so it is the same size on every page.
 - New text is 11px or more, Apple's minimum on a phone.
 - Colour never says something alone: add a word or a shape.
 - Labels are Title Case. No arrow characters; the team screen's drawn chevrons
@@ -29,6 +30,12 @@ belong to the game and are not clutter to tidy away:
 - English first while the game is being made (the owner, 25 Dec 2026): settle a width on the longest English words. The other four languages are
   written and checked in one pass before a release (`tools/langs.mjs`).
 - Say a thing in one place. No line under a title that only repeats it.
+- A page says what is: numbers, names, news, what a choice does, and on a button
+  that cannot be pressed why not or when, in a few words (`phOff`). It never says
+  how it works: that is behind the page's ? (`PAGE_HELP`, `src/page-help.js`), and
+  one hint of it comes up the first time (the owner, 26 Dec 2026: "otherwise it's
+  clutter"). An empty panel says what to do in three words at most: "Tap a
+  Player". `tools/page-help.mjs` holds every page of Manage to this.
 - A new control copies one that exists. Do not add a third style of label or
   selected state. (Manage's bar has its own, the page you are on lit along its
   top: the owner chose it from a picture, 26 Dec 2026. Nothing else uses it.)

@@ -36,7 +36,7 @@ const PICK_RECENT = 3, PICK_FAV = 12;   // Recent: a side's last three picks; Fa
 // Keep the saved-value readers usable on their own in season migrations.
 const CPU_PLAN_KEYS = ['standard', 'team', 'wide', 'direct', 'territory'];
 const cpuPlan = key => CPU_PLAN_KEYS.includes(key) ? key : 'standard';
-let settings = { half:0, diff:1, international:false, sound:true, commentary:false, weather:'auto', venue:'auto', duels:true, hints:true, twoHints:[true, true], tut:[], coach:true, tips:[], pool:'int', cat:'men', twoDiff:[1, 1], played:0, kids:false, kidsR:0, kidsTop:0, last:null, myClub:null, myClubLegacy:false, myNat:null, drillSeen:[], camPick:false, finished:0, pick:[null, null], recent:[[], []], fav:[], sduel:null, calls:1 };   // calls: Watch's Decisions, 0 Full Auto, 1 Key Moments, 2 Every Moment (src/coach-watch.js); sduel: the last Skills Duel's two names and its length, { names:[a, b], len:3|5 }, or null (src/duel.js); pool: the team screen's list (TEAM_LISTS); cat: Men | Women | Minis (TEAM_CATS); twoDiff: each player's Difficulty in two player; played: one-player matches started, for the gentler start; finished: one-player matches played to full time, for the Your Ball sign under the clock (ui-match.js); kids: the Kids level, a flag on Easy, and kidsR its hidden rating, 0 to 1 (kids.js); last: what the home's Continue picks up where a championship and a career are both under way, the one played last (HOME_LAST, ui-menus.js); myClub and myNat: My Team, a club's key and a nation's code, myClub null for no club (myClubTeam, ui-menus.js); myClubLegacy: a save from before 1.10, whose My Team with no club picked stays Farnham (cleanSettings); drillSeen: the games whose Watch How has played (drill-demo.js); camPick: the camera row has been used (cleanSettings)
+let settings = { half:0, diff:1, international:false, sound:true, commentary:false, weather:'auto', venue:'auto', duels:true, hints:true, twoHints:[true, true], tut:[], coach:true, tips:[], helped:[], pool:'int', cat:'men', twoDiff:[1, 1], played:0, kids:false, kidsR:0, kidsTop:0, last:null, myClub:null, myClubLegacy:false, myNat:null, drillSeen:[], camPick:false, finished:0, pick:[null, null], recent:[[], []], fav:[], sduel:null, calls:1 };   // calls: Watch's Decisions, 0 Full Auto, 1 Key Moments, 2 Every Moment (src/coach-watch.js); sduel: the last Skills Duel's two names and its length, { names:[a, b], len:3|5 }, or null (src/duel.js); pool: the team screen's list (TEAM_LISTS); cat: Men | Women | Minis (TEAM_CATS); twoDiff: each player's Difficulty in two player; played: one-player matches started, for the gentler start; finished: one-player matches played to full time, for the Your Ball sign under the clock (ui-match.js); kids: the Kids level, a flag on Easy, and kidsR its hidden rating, 0 to 1 (kids.js); last: what the home's Continue picks up where a championship and a career are both under way, the one played last (HOME_LAST, ui-menus.js); myClub and myNat: My Team, a club's key and a nation's code, myClub null for no club (myClubTeam, ui-menus.js); myClubLegacy: a save from before 1.10, whose My Team with no club picked stays Farnham (cleanSettings); drillSeen: the games whose Watch How has played (drill-demo.js); camPick: the camera row has been used (cleanSettings)
 // These switches let headless fixtures isolate open play. Never expose them
 // as preferences or copy them into a save, including a drill's snapshot.
 Object.defineProperties(settings, {
@@ -210,6 +210,7 @@ function cleanSettings(g) {
   if (Array.isArray(g.tut)) settings.tut = TUT_IDS.filter(id => g.tut.includes(id));   // only moments the game knows, each once, in the game's order
   if (typeof g.coach === 'boolean') settings.coach = g.coach;
   if (Array.isArray(g.tips)) settings.tips = COACH_IDS.filter(id => g.tips.includes(id));   // coach lines already heard, in the game's order, unknown ones dropped
+  if (Array.isArray(g.helped)) settings.helped = [...new Set(g.helped.filter(id => typeof id === 'string' && id.length < 16))].slice(0, 40);   // the pages whose hint has been up (src/page-help.js)
   if ('pool' in g) settings.pool = poolKey(g.pool);   // an old save's index goes to the list it was (POOL_OLD)
   if (TEAM_CATS.some(c => c.id === g.cat)) settings.cat = g.cat;   // a save from before Men | Women | Minis is Men
   if (Array.isArray(g.twoDiff) && g.twoDiff.length === 2 && g.twoDiff.every(v => v === 0 || v === 1 || v === 2)) settings.twoDiff = [g.twoDiff[0], g.twoDiff[1]];
@@ -353,7 +354,7 @@ function save() {
 }
 const tutSeen = id => settings.tut.includes(id);           // has this device had the moment's tutorial (or its first time with Hints off)?
 function tutMark(id) { if (!tutSeen(id)) { settings.tut.push(id); save(); } }
-function tutReset() { settings.tut = []; save(); }
+function tutReset() { settings.tut = []; settings.helped = []; save(); }
 const tipSeen = id => settings.tips.includes(id);          // has this device already heard this coach line?
 function coachMark(id) { if (!tipSeen(id)) { settings.tips.push(id); save(); } }
 

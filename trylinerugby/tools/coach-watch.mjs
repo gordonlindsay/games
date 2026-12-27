@@ -802,7 +802,7 @@ await (async () => {
         await page.evaluate(() => { const C = window.__tryline.coach; C.watchPanel('stats'); C.watchPanel('tactics'); }); await wait(650);
         const look = () => page.evaluate(() => { const C = window.__tryline.coach, e = document.querySelector('#hw-side [data-tac="push"]').closest('.tc-line'), r = e.getBoundingClientRect(), n = e.querySelector('.tc-knob').getBoundingClientRect(); return { x:r.left + 12, w:r.width - 24, y:r.top + 13, at:(n.left + n.width/2 - r.left - 12)/(r.width - 24)*2, push:C.watchTacNow(C.watchLive().w).push, e:C.watchState().at, mode:C.watchState().mode }; });
         const a = await look(); await page.mouse.move(a.x + a.w/2, a.y); await page.mouse.down(); for (let i = 1; i <= 6; i++) await page.mouse.move(a.x + a.w*(0.5 + 0.4*i/6), a.y);
-        const held = []; for (let i = 0; i < 12; i++) { await wait(100); held.push(await look()); }
+        const held = []; for (let i = 0; i < 12 || (i < 80 && held[held.length - 1].e - held[0].e < 2); i++) { await wait(100); held.push(await look()); }   // for 1.2 seconds, and until two more events are up: a busy machine takes longer over them
         await page.mouse.up(); await wait(300); const z = await look(), on = held[held.length - 1].e - held[0].e;
         ok(a.push === 'centre' && held.every(h => Math.abs(h.at - 1.8) < 0.03 && h.push === 'right' && h.mode === 'tactics') && on >= 2 && z.push === 'right' && Math.abs(z.at - 2) < 0.06, `Push slid to Right and held while ${on} more events were shown: the knob stayed in the hand (${held.map(h => h.at.toFixed(1)).join(' ')}), and let go it sits on Right (${z.at.toFixed(1)})`);
       }
@@ -830,6 +830,16 @@ await (async () => {
         const r = await page.evaluate(() => { const b = document.getElementById('hw-pause').getBoundingClientRect(); return { x:b.left + b.width/2, y:b.top + b.height/2 }; });
         await page.touchscreen.tap(r.x, r.y); await wait(1500); const e = await look();
         ok(!e.paused && e.at > d.at && e.word === 'Pause', `${how}: Resume plays on (at ${d.at} to ${e.at})`);
+      }
+      // Pause tapped twice quickly pauses: the second tap of the two is not for the Resume it has become (the review of 26 Dec 2026), and one after a moment is
+      {
+        const said = [], r = await page.evaluate(() => { const b = document.getElementById('hw-pause').getBoundingClientRect(); return { x:b.left + b.width/2, y:b.top + b.height/2 }; });
+        for (const gap of [60, 200, 300]) {
+          await page.touchscreen.tap(r.x, r.y); await wait(gap); await page.touchscreen.tap(r.x, r.y); await wait(100); const two = await look(); await wait(700);
+          await page.touchscreen.tap(r.x, r.y); await wait(100); const on = await look(); await wait(700);
+          if (!two.paused || two.word !== 'Resume' || on.paused || on.word !== 'Pause') said.push(`${gap}ms apart: ${two.word}, then ${on.word}`);
+        }
+        ok(!said.length, `Pause tapped twice, 60 to 300ms apart, pauses, and a tap on Resume after a moment plays on${said.length ? ': ' + said.join(' | ') : ''}`);
       }
       ok(!errors.length, `stopped and played on: no page errors${errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''}`);
       await ctx.close();

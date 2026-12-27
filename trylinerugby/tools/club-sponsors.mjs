@@ -18,7 +18,7 @@
 import { langs } from './langs.mjs';
 import fs from 'node:fs';
 process.env.SEED ??= '7';
-const { T } = await import('./harness.mjs');
+const { T, helpSays } = await import('./harness.mjs');
 const C = T.club, H = T.coach, D = T.debug, X = T.teams, M = C.M, W = C.W, B = C.S, E = C.E;
 let failed = 0, passed = 0;
 const ok = (cond, msg) => { if (cond) passed++; else failed++; if (!cond || process.env.VERBOSE) console.log(cond ? 'ok  ' : 'FAIL', msg); };
@@ -190,14 +190,14 @@ const offers = j => C.SLOTS.flatMap(s => C.sponsorOffers(j, s));
 
 // 10. the screens
 {
-  let j = fresh(81); C.hubOpen(); ok(/cb-tile cm-going" id="cb-sponsors"/.test($('cb-card').innerHTML), 'in yellow while there are places to sign'); H.skipOpen(); ok(/left free goes to its Steady offer/.test($('hf-line').textContent), 'and Skip Ahead says what becomes of them'); C.hubOpen(); ok(/id="cb-sponsors"[\s\S]*?>3 to Sign</.test($('cb-card').innerHTML) && /id="cb-tix"[\s\S]*?>Pick an Idea</.test($('cb-card').innerHTML), 'the club\'s page: 3 to Sign, and Pick an Idea');
+  let j = fresh(81); C.hubOpen(); ok(/cb-tile cm-going" id="cb-sponsors"/.test($('cb-card').innerHTML), 'in yellow while there are places to sign'); H.skipOpen(); ok(/3 Sponsors to Sign First/.test($('hf-opts').innerHTML) && /left free goes to its Steady offer/.test(helpSays('skip')), 'and Skip Ahead says 3 Sponsors to Sign First, with what becomes of them behind its ?'); C.hubOpen(); ok(/id="cb-sponsors"[\s\S]*?>3 to Sign</.test($('cb-card').innerHTML) && /id="cb-tix"[\s\S]*?>Pick an Idea</.test($('cb-card').innerHTML), 'the club\'s page: 3 to Sign, and Pick an Idea');
   C.sponsorsOpen(); ok(!$('s-club-sponsors').hidden && ($('sp-list').innerHTML.match(/sp-row/g) || []).length === 3 && ($('sp-side').innerHTML.match(/data-ask=/g) || []).length === 3 && /75% chance/.test(text('sp-side')), 'three offers, and Ask for More with its odds');
   C.sponsorsPick('shirt1'); const r = C.sponsorsAsk(0), y = C.sponsorOffers(j, 'shirt').find(o => o.id === 'shirt1').hag; ok(r && new RegExp(y === 1 ? 'They said yes: \\+10%' : 'They said no').test(text('sp-side')) && !/data-ask=/.test($('sp-side').innerHTML), 'the answer in the asks\' place');
   now += 5000; ok(C.sponsorsGo() === false && /Tap Again to Sign/.test(text('sp-side')) && !C.sponsorOf(j, 'shirt') && C.sponsorsGo() === true && C.sponsorOf(j, 'shirt') && !/sp-go/.test($('sp-side').innerHTML), 'Sign asks again, then it is done'); ok(/has signed\./.test(text('sp-side')), 'and said on the card');
   C.hubOpen(); ok(/2 to Sign/.test($('cb-card').innerHTML), 'two left'); H.sim(); C.hubOpen(); ok(/a Season</.test($('cb-card').innerHTML.replace(/<svg[\s\S]*?<\/svg>/g, '')), 'then what they bring a season'); C.sponsorsOpen(); ok(!/data-ask=|sp-go/.test($('sp-side').innerHTML), 'nothing to sign in the season');
   C.worksOpen('tix'); ok($('wk-title').textContent === 'Match Day' && C.worksState().tab === 'ideas' && ($('wk-tix').innerHTML.match(/data-idea=/g) || []).length === 5 && $('wk-shut').hidden, 'Match Day opens on the ideas while there is one to pick'); C.ideaTap('barbecue'); ok(/data-idea="barbecue" aria-pressed="true"/.test($('wk-tix').innerHTML) && /Barbecue: Next Home Game/.test($('wk-live').textContent), 'picked, and said');
   C.worksOpen('tix'); ok(C.worksState().tab === 'tix', 'then on the tickets'); C.worksTab('funds'); ok(C.fundTap('quiz') === false && /Tap Again to Hold It/.test(text('wk-tix')) && !j.funded && C.fundTap('quiz') === true && /Quiz Night raised/.test(text('wk-tix')) && /Done This Season/.test(text('wk-tix')), 'an event asks again, is held, and says what it raised');
-  C.moneyShow(); ok(/Likely at Season’s End/.test(text('cm-body')) && /Events/.test(text('cm-body')) && text('cm-body').includes(C.sponsorOf(j, 'shirt').n), 'Money: who is signed, by name (where each is, is Sponsors\' own to say), the events and the likely figure'); C.worksOpen(); ok($('wk-title').textContent === 'Staff & Ground' && !/data-view="tix"/.test($('wk-bar').innerHTML), 'Staff & Ground is its own again');
+  C.moneyShow(); ok(/Likely at Season’s End/.test(text('cm-body')) && /Events/.test(text('cm-body')) && text('cm-body').includes(C.sponsorOf(j, 'shirt').n), 'Money: who is signed, by name (where each is, is Sponsors\' own to say), the events and the likely figure'); C.worksOpen(); ok($('wk-title').textContent === 'Staff & Ground' && !/data-view="(ideas|funds)"/.test($('wk-bar').innerHTML), 'Staff & Ground is its own again, with no ideas or events in it');
 }
 await (async () => {
   if (process.env.TRYLINE_PLAYWRIGHT !== '1' || process.env.NO_BROWSER) { console.log('skip the browser checks (TRYLINE_PLAYWRIGHT=1 runs them)'); return; }

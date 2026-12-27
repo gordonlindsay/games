@@ -3,38 +3,13 @@
    src/career-life.js): the question with Back beside it, then two or three big buttons, each its picture, its name and what it does. One about a player
    has their photo beside the question, and their name, character and mood over it (the owner, 26 Dec 2026).
    The pictures are photos (assets/dilemmas/<card>.jpg, a strip of one 640x320 cell an answer, cut by tools/ask-photos.py), the shirts put in the club's
-   colours (pressShirt, src/press-local.js). Kids and Minis keep the drawings (src/club-ask-art.js), as Career does.
+   colours (src/photo-strips.js). Kids and Minis keep the drawings (src/club-ask-art.js), as Career does.
    The club's hub opens on it while one waits (clubHubOpen, src/ui-club.js), and comes back when it is answered.
    ========================================================= */
 let cqAt = -Infinity;
 const CQ_COL = { up:'var(--ok,#c4e65a)', down:'#ff8466', plain:'var(--chalk-dim)', money:'var(--flood)' };
-/* ---------- the photos ---------- */
-const CQ_CELL = [640, 320], cqStrips = new Map(), cqArt = new Map();   // a card's strip as it loads; its cells in a kit's colours
-const cqPhoto = (d, i, me) => `<canvas class="dk-art cq-photo" width="${CQ_CELL[0]}" height="${CQ_CELL[1]}" data-photo="${d.id}|${i}|${me.kit}|${me.trim}" aria-hidden="true"></canvas>`;
-const cqStripOf = id => `assets/dilemmas/${id}.jpg`;
-/* Every photo waiting on the card drawn, now or as its strip arrives. One that never does leaves its place dark: the name and the chips say it all. */
-function cqPhotos(root) {
-  if (typeof Image === 'undefined' || !root.querySelectorAll) return;
-  for (const cv of root.querySelectorAll('canvas[data-photo]')) {
-    const key = cv.dataset.photo, [id, i, kit, trim] = key.split('|'), [w, h] = CQ_CELL; let im = cqStrips.get(id);
-    if (!im) {
-      im = new Image(); cqStrips.set(id, im);
-      im.addEventListener('load', () => { im.ok = true; cqPhotos($('s-club-ask')); }, { once:true });
-      im.addEventListener('error', () => cqStrips.delete(id), { once:true });
-      im.src = cqStripOf(id);
-    }
-    if (!im.ok) continue;
-    let art = cqArt.get(key);
-    if (!art) {
-      art = document.createElement('canvas'); art.width = w; art.height = h;
-      const g = art.getContext('2d', { willReadFrequently:true }); g.drawImage(im, i*w, 0, w, h, 0, 0, w, h);
-      if (HEX.test(kit) && HEX.test(trim)) { const px = g.getImageData(0, 0, w, h); pressShirt(px.data, kit, trim); g.putImageData(px, 0, 0); }
-      if (cqArt.size >= 6) cqArt.clear();
-      cqArt.set(key, art);
-    }
-    cv.getContext('2d').drawImage(art, 0, 0); cv.removeAttribute('data-photo');
-  }
-}
+/* ---------- the photos (src/photo-strips.js) ---------- */
+const cqPhoto = (d, i, me) => `<canvas class="dk-art cq-photo" width="${PHOTO_CELL[0]}" height="${PHOTO_CELL[1]}" data-photo="dilemmas/${d.id}|${i}|${me.kit}|${me.trim}" aria-hidden="true"></canvas>`;   // one that never arrives leaves its place dark: the name and the chips say it all
 /* What a word does to a player's mood, as they will feel it: [colour, text]. name: said where the card is about someone else too. */
 function cqFeel(job, m, n, name) {
   if (n == null || !m || !clubMoodOn(job)) return null;
@@ -85,7 +60,7 @@ function renderClubAsk() {
   $('cq-eyebrow').innerHTML = (m ? [esc(hcName(m)), T_(clubCharOf(job, m).name), `<b class="${clubMoodLow(job, m) ? 'low' : ''}">${T_(CLUB_MOODS[mood])}</b>`].join(' · ') : esc(sideName(me) + ' · ' + T_('Before Round {0}', q.r + 1))) + (run ? `<span class="cq-run">${esc(run)}</span>` : '');
   $('cq-q').innerHTML = careerWbr(cqSay(job, q, d.q));
   $('cq-opts').innerHTML = d.opts.map((o, i) => `<button class="btn cr-opt" data-o="${i}">${kids ? dilemmaArt({ id:'club.' + d.id, opts:d.opts }, i) : cqPhoto(d, i, me)}<span class="nm" data-fit>${careerWbr(cqSay(job, q, o.name))}</span><span class="cr-chips">${cqChips(job, q, o).map(([c, t]) => `<span class="cr-chip" style="--k:${CQ_COL[c]}">${t}</span>`).join('')}</span></button>`).join('');
-  s.classList.toggle('cq-three', d.opts.length > 2); if (m) squadFaces($('cq-face')); if (!kids) cqPhotos(s);
+  s.classList.toggle('cq-three', d.opts.length > 2); if (m) squadFaces($('cq-face')); if (!kids) photosDraw(s);
   for (const b of s.querySelectorAll('[data-o]')) b.addEventListener('click', e => { if (!careerTapEarly(e, cqAt)) cqPick(+b.dataset.o); });
   return true;
 }

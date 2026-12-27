@@ -166,6 +166,14 @@ start(2, 'night', { headless:false, duels:'live' });
 T.scrum(0, 50, 35);
 for (let i = 0; i < 100; i++) T.update(T.STEP);
 check(T.M.cut?.kind === 'scrum' && frame(() => D.drawCut()).stamp === stamp, 'the scrum has the same backdrop');
+// A club's own ground, in the three pictures that give the stands a horizon and no camera: its fourth step's stands are higher than its third's, as they
+// are in play (the review of #134: the two were the same there), and nobody else's county ground moves.
+for (const [name, go] of [['a kick at goal', () => { D.goalKick(0, 88, 24, 'penalty'); T.M.cut.t = 1; }], ['a duel', () => { T.forceDuel('pass'); T.M.cut.t = 0.5; }],
+  ['a scrum', () => { T.scrum(0, 50, 35); for (let i = 0; i < 100; i++) T.update(T.STEP); }]]) {
+  const high = ground => { start(2, 'night', { headless:false, duels:'live' }); T.matchday.state().ground = ground; go(); return frame(() => D.drawCut()).back.h; };
+  const club = [0, 1, 2, 3, 4].map(step => high(T.matchday.groundFor({ hc:{ ground:{ step, fill:0.9, home:0 } } }))), county = high({ ...T.matchday.groundFor({ hc:{ ground:{ step:2, fill:0.9, home:0 } } }), fill:null, home:null });
+  check(club[3] > 1.3*club[2] && club[4] > 1.05*club[3] && county > club[2] && county < club[3], `${name}: a club's stands by step ${club.map(h => h.toFixed(1)).join(', ')}, a county final's ${county.toFixed(1)}`);
+}
 
 // Check the actual player path and draw count, including reuse of the atlas.
 function play(weather) {

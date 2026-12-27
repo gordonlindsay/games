@@ -250,8 +250,8 @@ const maxGap = (a, b) => Math.max(...KEYS.map(k => Math.abs(a[k] - b[k])));
   ok(!U.talkTap('keep') && M().hc.talk.id === 'lift', 'and a second talk is refused');
   U.talkDone(); ok(!up() && !U.talkUp() && !$('m-break').inert, 'Continue: the half-time card, free again');
   { // the picture is how it landed (played through, 25 Dec 2026: "A few claps, then quiet" beside everybody cheering): what was said where it lifted them, else the quiet room; a quiet word its two on a bench
-    const art = id => T.careerLife.art({ id:'talk', opts:[] }, id), ask = (half, id, said) => { U.talkAsk({ half, score:[7, 0], seed:3, me:M().nat[0], opp:M().nat[1], men:['Pryce'], xi:[], give:() => said }); U.talkTap(id, 1); const h = $('tk-body').innerHTML; U.talkShut(); return h; }, bad = [];
-    for (const [half, id] of [[true, 'keep'], [true, 'lift'], [true, 'demand'], [false, 'praise'], [false, 'push']]) for (const out of [1, 0, -1]) { const h = ask(half, id, { id, kind:half ? 'half' : id, out, d:out }), want = out > 0 ? id : 'flat'; if (!h.includes(art(want))) bad.push(`${id} ${out}`); }
+    const art = id => T.careerLife.art({ id:'talk', opts:[] }, id), ask = (half, id, said) => { U.talkAsk({ half, score:[7, 0], seed:3, me:M().nat[0], opp:M().nat[1], men:['Pryce'], xi:[], give:() => said }); U.talkTap(id, 1); const h = $('tk-body').innerHTML; U.talkShut(); return h; }, bad = [], bare = h => h.replace(/ data-photo="[^"]*"/g, '');
+    for (const [half, id] of [[true, 'keep'], [true, 'lift'], [true, 'demand'], [false, 'praise'], [false, 'push']]) for (const out of [1, 0, -1]) { const h = ask(half, id, { id, kind:half ? 'half' : id, out, d:out }), want = out > 0 ? id : 'flat'; if (!bare(h).includes(art(want)) || !h.includes(`data-photo="scenes/talk-${want}|0|`)) bad.push(`${id} ${out}`); }
     ok(!bad.length && art('flat') !== art('lift') && art('flat').length > 500, `a talk's picture is how it landed: its own where it lifted them, the quiet room where it did not (${bad.join(', ') || 'keep, lift, demand, praise and push, three ways each'})`);
   }
   // both lines of how it landed, and the repeat's, in the player's language

@@ -343,9 +343,12 @@ function dilemmaArtKey(d, i) {
   if (['trial', 'return', 'lessons'].includes(o.code)) return 'path.' + o.code;
   return 'path.' + String(o.name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 }
-function dilemmaArt(d, i, look) {
-  const f = DILEMMA_ART[dilemmaArtKey(d, i)];
+/* side: the kit its photo is put in, where it has one to show (dilemmaPhotoSide): the drawing then waits behind it (src/photo-strips.js). */
+const SCENE_SAME = { 'minis.1':'captain.1', 'path.extra-training':'pizza.0', 'path.coach-the-juniors':'minis.0' };   // the choices that share a photo, as they share a drawing
+const dilemmaPhotoSide = side => (squadFacesOn() ? side : null);   // adults alone, as the squad's photos are
+function dilemmaArt(d, i, look, side) {
+  const k = dilemmaArtKey(d, i), f = DILEMMA_ART[k];
   if (!f) return '';
   if (look) dkLook = { skin:look.skin, hair:look.hair, style:look.style };
-  return `<svg class="dk-art" viewBox="0 0 200 100" aria-hidden="true" focusable="false">${DK_G}${f()}</g></svg>`;
+  return `<svg class="dk-art" viewBox="0 0 200 100" aria-hidden="true" focusable="false"${side ? photoTag('scenes/' + (SCENE_SAME[k] || k).replace('.', '-'), 0, side) : ''}>${DK_G}${f()}</g></svg>`;
 }

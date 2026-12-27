@@ -220,14 +220,15 @@ This plan merges the three designs and the judges' notes, and it follows every d
   - promotes the best Under-20s.
 
   It never buys, sells, builds or upgrades staff. Skipping keeps a club afloat but never improves it.
-- **Automatic stops**, each time, on that screen:
+- **Automatic stops** when it needs you:
 
 | Stop | What then |
 |---|---|
 | A dilemma | Your answer carries it on |
-| The transfer window at half way | As it opens. In the red, only if there is someone you can sign |
-| The nation's Squad Day, and the end of its window | With both jobs |
-| A target the nation has missed twice running | With both jobs |
+| The transfer window at half way | Once a season, as soon as there is something you can do in it: Transfers, or Carry On, on a page with how it has gone so far. In the red with nobody you can sign it goes on, and the result says why |
+| The nation's Squad Day | With both jobs, wherever you press Automatic. Announce Squad carries it on |
+| The end of the nation's window | With both jobs. Continue carries it on while the club has games left |
+| A target the nation has missed twice running | With both jobs, on that same page, then the window's end |
 | The season's end | Always, and never past it. The board's word, the contracts and the Call are yours |
 | Full Game needed | Its card comes up, and the club is kept |
 
@@ -699,7 +700,7 @@ Each item below is one pull request. I merge each one only after its checks are 
 - Morale is the squad mood there was (`hcMoodNow`), inside its limit of 0.04 on an ability. In an even game at home a price is worth about half a win in 100 either way. This is the one place the club's money choices reach a match, by the owner's decision.
 - The board's target never reads the price.
 - The full money game only: Juniors are always on Normal, Minis and Kids have no tickets.
-- In a Tickets tab in Staff & Ground, and a Tickets button beside Money on the club's card. The header's "Crowd / Holds" is now "Capacity".
+- Three ways in: a Tickets view in Staff & Ground, beside Facilities; `Ticket Prices` on the Money screen, which says the price and which Back returns to; and Match Day, with the ideas. Match Day was the only one on 25 and 26 December: "The money management piece from the ground ticket sales has gone missing. Put it behind the money button and facilities" (the owner, 26 Dec 2026). The header's "Crowd / Holds" is now "Capacity".
 - Save: `tix` (0 or 2; none is Normal).
 
 ### Crowds that follow how the club does (26 Dec 2026)
@@ -720,6 +721,7 @@ Each item below is one pull request. I merge each one only after its checks are 
 - Nothing bought moves it: no price, idea, member of staff or step of the ground.
 - A full ground says how many it turned away: on the result, the Club page's Staff & Ground tile, Capacity and Money. Capacity shows the next home crowd and a season's tickets now and a step on.
 - The forecast on Money and the "Season Likely to End in the Red" warning read it.
+- A home match is seen in the ground you have built, as full as it is: watched from above, played, and in the replays. An away one is in the ground that league needs.
 - Save: `fol` (none is the usual, so an older save opens as it was).
 
 ### Penalty calls (24 Dec 2026)
