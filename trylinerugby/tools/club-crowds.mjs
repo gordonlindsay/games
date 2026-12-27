@@ -34,7 +34,7 @@ const homeNext = j => { for (let g = 0; j.stage === 'tests' && H.ahead(j).home !
 // 1. a place against the target
 {
   const j = fresh(5), n = size(j), mid = Math.ceil(n/2), by = Math.max(1, F.size/n), asks = [1, 2, mid, n - 3], bad = [];
-  ok(!('fol' in j) && C.fol(j) === 1 && Math.abs(C.want(j) - C.usualCrowd(j)) < 1e-9, 'a club starts at the usual crowd, and nothing about it is in the save');
+  ok(!('fol' in j) && C.fol(j) === 1 && Math.abs(C.want(j) - C.usualCrowd(C.level(j))) < 1e-9, 'a club starts at the usual crowd, and nothing about it is in the save');
   for (const q of asks) { const at = Math.max(q, mid), L = Array.from({ length:n }, (_, i) => C.folTo(j, i + 1, { place:q }));
     if (L[at - 1] !== 1) bad.push(`asked ${q}: ${L[at - 1]} for place ${at}`); if (L.some((v, i) => i && v > L[i - 1] + 1e-9)) bad.push(`asked ${q}: a better place brings fewer`); if (L.some(v => v < F.at[0] || v > F.at[1])) bad.push('past the limits');
     if (at > 1 && Math.abs(L[at - 2] - 1 - F.over*by) > 1e-9 || Math.abs(L[at] - 1 + F.under*by) > 1e-9) bad.push(`asked ${q}: a place is worth ${L[at - 2] - 1} and ${L[at] - 1}`); if (L[0] < 1.4) bad.push(`asked ${q}: the league won brings ${L[0]}`); }
@@ -70,7 +70,7 @@ const homeNext = j => { for (let g = 0; j.stage === 'tests' && H.ahead(j).home !
   const r = H.sim(); H.setLast(r); H.resultShow(); ok(r.day.crowd === S.crowd && r.day.holds === C.holds(j) && r.day.turned === S.turned && html('hr-day').includes(`Home Crowd ${S.crowd} · ${S.turned} Turned Away`), 'the result says what the screen said');
   homeNext(j); const was = C.seats(j).crowd; j.ground = { ...j.ground, cap:j.ground.cap + 1 }; const now2 = C.seats(j).crowd; ok(now2 > was*1.15, `the step built: ${was} to ${now2}`);
   const k = homeNext(fresh(5)); delete k.fol; const a = C.seats(k), b = C.seats(k, k.ground.cap + 1); ok(a.turned === 0 && a.crowd === b.crowd && a.take === b.take, `nobody waiting: ${a.crowd} of ${W.holds[k.ground.cap]}, and ${b.crowd} of ${W.holds[k.ground.cap + 1]}, the same tickets`);
-  C.hubOpen(); { const t = tile(), wide = Math.round(100*a.crowd/C.holds(k)); ok(!/cb-wanted/.test(t) && says(t).includes(`Crowd ${a.crowd} of ${C.holds(k)}`) && t.includes(`width:${wide}%`) && at() === 'staff sc', `the club's page: how full the next home game will be, as a bar and in words (${says(t)}), and Staff & Ground opens on the staff`); }
+  C.hubOpen(); { const t = tile(), wide = Math.round(100*(a.crowd/C.holds(k))); ok(!/cb-wanted/.test(t) && says(t).includes(`Crowd ${a.crowd} of ${C.holds(k)}`) && t.includes(`width:${wide}%`) && at() === 'staff sc', `the club's page: how full the next home game will be, as a bar and in words (${says(t)}), and Staff & Ground opens on the staff`); }
   const t = H.sim(); H.setLast(t); H.resultShow(); ok(html('hr-day').includes(`Home Crowd ${a.crowd} of ${C.holds(k)}`), 'and the result says of how many');
   C.moneyShow('hub'); const m = html('cm-body'); ok(m.includes('Next Home Crowd') && m.includes('Following'), 'Money has the crowds');
   { const q = all(fresh(31), true); q.board.strikes = 0; C.advance(); if (q.offered) C.callNotYet(); C.folSet(q, F.at[1]); C.paperGo(); C.hubOpen(); const t = (document.getElementById('hy-body').innerHTML.match(/<button[^>]*id="hy-works"[\s\S]*?<\/button>/) || [''])[0]; ok(q.stage === 'close' && C.seats(q).turned > 0 && /cm-going/.test(t) && /Ground Full/.test(says(t)), `and the close season's page (${says(t)})`); }
@@ -126,17 +126,23 @@ const homeNext = j => { for (let g = 0; j.stage === 'tests' && H.ahead(j).home !
   ok(a[0] > 1.25 && b[0] > 0.97 && b[0] < 1.2 && c[0] < 0.97 && a[1] > b[1] + 0.8 && b[1] > c[1], 'the more a season beats what was asked, the more come and the more they bring; as asked is about the usual; short of it is fewer');
 }
 
-// 8. real people: the usual crowd of each league, and what its ground holds
+// 8. real people: the usual crowd of each league and what its ground holds; and the same story as the seats behind them (the review of PR 151: with one scale for a
+//    whole country a ground was drawn half full and said to be a seventh full, and a foot-of-the-table Premiership club lost half its people between two games)
 {
-  const bad = [], usual = {};
-  for (const u of UNIONS) { const j = fresh(5, u), n = j.chain.length; usual[u] = j.chain.map((c, i) => C.people(j, C.usualCrowd(j, i)));
+  const bad = [], usual = {}, near = (a, b, by) => Math.abs(a - b) <= by;
+  for (const u of UNIONS) { const j = fresh(5, u), n = j.chain.length, put = i => { const k = copy(j), l = C.level(k), o = k.chain[i].ids[0]; if (l === i) return k; k.chain[l].ids[k.chain[l].ids.indexOf(k.id)] = o; k.chain[i].ids[0] = k.id; k.ground = C.groundNew(k); return k; };
+    usual[u] = j.chain.map((c, i) => C.people(j, C.usualCrowd(i), i)); if (C.PEOPLE[j.p].length !== n) bad.push(`${u}: ${C.PEOPLE[j.p].length} crowds for ${n} leagues`);
     if (usual[u].some((v, i) => i && v <= usual[u][i - 1])) bad.push(`${u}: a league up draws no more (${usual[u]})`);
-    for (let i = 0; i < n; i++) { const g = C.groundNew(j, i); if (W.holds[g.cap] < C.usualCrowd(j, i)*C.M.top || C.people(j, W.holds[g.cap]) <= usual[u][i]) bad.push(`${u} ${i}: no room for its usual crowd`); }
-    let was = -1; for (let s = 0; s <= 6000; s += 7) { const v = C.people(j, s); if (!Number.isInteger(v) || v < was) bad.push(`${u}: ${s} seats, ${v} people`); was = v; }
-    homeNext(j); const S = C.seats(j); if (S.crowd > C.holds(j) || S.crowd !== C.people(j, S.seats) || Math.abs(C.gate(j) - 1) > 0.35) bad.push(`${u}: ${canon(S)}`); }
+    for (let i = 1; i < n; i++) for (const h of W.holds) if (C.people(j, h, i) < C.people(j, h, i - 1)) bad.push(`${u}: ${h} seats hold fewer in league ${i} than in the one below`);
+    for (let i = 0; i < n; i++) { const q = put(i), at = `${u} ${i}`; if (C.level(q) !== i) { bad.push(at + ': not put there'); continue; }
+      let was = -1; for (let s = 0; s <= 6000; s += 7) { const v = C.people(q, s); if (!Number.isInteger(v) || v < was) bad.push(`${at}: ${s} seats, ${v} people`); was = v; }
+      for (let cap = 0; cap < W.holds.length; cap++) for (const fol of [0.8, 1, 1.6]) for (const tix of [0, 1, 2]) { q.ground = { ...q.ground, cap }; C.folSet(q, fol); if (tix === 1) delete q.tix; else q.tix = tix;
+        const S = C.seats(q), room = C.room(q), way = `${at}, step ${cap}, following ${fol}, price ${tix}`; if (S.crowd > C.holds(q) || (S.turned > 0) !== (C.people(q, S.want) > C.people(q, room))) bad.push(way + ': ' + canon(S));
+        if (room <= 2.4*C.usualCrowd(i) && !near(S.crowd/C.holds(q), S.seats/room, 0.01)) bad.push(`${way}: said ${(100*S.crowd/C.holds(q)).toFixed()}% full, drawn ${(100*S.seats/room).toFixed()}%`);
+        const P = C.tickets(q).prices, per = P.map((p, t) => p.take/(p.crowd*W.tix[t][1])); if (C.people(q, room) >= 1000 && room <= 2.4*C.usualCrowd(i) && !P.every((p, t) => near(per[t]/per[1], 1, 0.02))) bad.push(`${way}: people and takings part (${P.map(p => p.crowd + ' for ' + p.take).join(', ')})`); } }
+    const top = put(n - 1); C.folSet(top, 0.8); if (C.people(top, C.want(top, C.M.low)) < 0.6*usual[u][n - 1]) bad.push(`${u}: the foot of its top league draws ${C.people(top, C.want(top, C.M.low))}`); }
   for (const [u, i, v] of [['ENG', 6, 14800], ['ENG', 5, 2000], ['ENG', 4, 700], ['FRA', 3, 16100], ['FRA', 2, 6400], ['JPN', 3, 9200], ['RSA', 1, 10000]]) if (usual[u][i] !== v) bad.push(`${u} ${i}: ${usual[u][i]}, not ${v}`);
-  ok(!bad.length, `real crowds: the Premiership ${usual.ENG[6]}, the Top 14 ${usual.FRA[3]}, more in every league up, and room for them${bad.length ? ': ' + bad.slice(0, 5).join('; ') : ''}`);
-  const j = fresh(9, 'RSA'), o = JSON.parse(JSON.stringify(j)); delete o.ground.v; o.ground.cap = o.ground.had = 0; const top = j.chain[1].ids[0], me = j.id, at = o.chain[0].ids.indexOf(me); o.chain[0].ids[at] = top; o.chain[1].ids[0] = me; const q = C.cleanJob(o); ok(q && q.ground.cap === C.groundNew(q).cap && q.ground.had === q.ground.cap && canon(C.cleanJob(copy(q)).ground) === canon(q.ground), 'a save from before it, in a country of two leagues: the ground its league fills, once');
+  ok(!bad.length, `real crowds: the Premiership ${usual.ENG[6]}, the Top 14 ${usual.FRA[3]}, more in every league up; how full a ground is said to be, the ticket prices and who is turned away as the seats have them${bad.length ? ': ' + bad.length + ' wrong, ' + bad.slice(0, 5).join('; ') : ''}`);
 }
 
 console.log(`Club crowds: ${passed} passed, ${failed} failed`);

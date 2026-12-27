@@ -48,7 +48,7 @@ const chains = [['ENG'], ['FRA'], ['ESP'], ['ITA'], ['JPN'], ['ARG'], ['RSA']].m
   const j = fresh(5), U = C.unit(j), care = C.care(j, true);
   ok(near(C.staffPay(j), M.staff*U) && near(C.upkeep(j), M.upkeep*U) && near(deals(j), M.ads*U) && C.train(j) === 1 && care.knock === H.HC.knock && !care.back && !care.fresh, 'four at level 1 and nothing built: the staff, upkeep, sponsors, knocks and growth as before Club 6');
   ok([M.top, 1, M.low].every(c => near(C.gate(j, c), c)), 'and the crowds, a top-three season\'s too');
-  for (const q of chains) for (let i = 0; i < q.chain.length; i++) if (W.holds[C.groundNew(q, i).cap] < C.usualCrowd(q, i)*M.top) ok(false, `a ground too small for level ${i}`);
+  for (const q of chains) for (let i = 0; i < q.chain.length; i++) if (W.holds[C.groundNew(q, i).cap] < C.usualCrowd(i)*M.top) ok(false, `a ground too small for level ${i}`);
   ok(C.groundNew(j, 0).cap === 0 && C.groundNew(j, 3).cap === 2 && C.groundNew(j, 6).cap === 4, 'a club comes with the ground its level fills: 300 at the floor, 900 three up, 3.3k at the top');
 }
 
@@ -188,7 +188,7 @@ const chains = [['ENG'], ['FRA'], ['ESP'], ['ITA'], ['JPN'], ['ARG'], ['RSA']].m
   setAge('adult'); let low = 0; const N = 24;
   for (let s = 1; s <= N; s++) { const j = summer(300 + s); if (j.stage !== 'close') continue; j.funds = Math.min(j.funds, 3000); setAge('mini'); C.newSeason(); season(j); C.advance();
     const up = 3, id = j.chain[up].ids[0], from = j.id; j.chain[up].ids[0] = from; for (const c of j.chain.slice(0, up)) { const k = c.ids.indexOf(from); if (k >= 0) c.ids[k] = id; } setAge('adult'); if (j.stage !== 'close') continue; C.newSeason();
-    if (C.your(j) !== up || W.holds[j.ground.cap] < C.usualCrowd(j, up)*M.top || C.boardsNow(j) !== Math.min(M.boards[1], M.boards[0] + up)) low++; }
+    if (C.your(j) !== up || W.holds[j.ground.cap] < C.usualCrowd(up)*M.top || C.boardsNow(j) !== Math.min(M.boards[1], M.boards[0] + up)) low++; }
   ok(!low, 'a club that climbs three levels on Minis comes back to the full game with the ground its level fills, and no boards it never built');
   setAge('junior'); const q = summer(5); for (const k of C.GROUND) C.build(k); const built = q.ledger.build; setAge('adult'); C.newSeason(); const f = q.funds; ok(built > 0 && !q.ledger.build && net(q.ledger) === 0, 'what Juniors\' money built is not in the books of the full game\'s season'); season(q); ok(q.funds - f === net(q.ledger), 'whose lines are its own, to the Oval');
 }
