@@ -8934,7 +8934,7 @@ LANG_WORDS.it = {
   "The window shuts when you start the season.":"Il mercato chiude quando inizi la stagione.",
   "The window shuts after Round {0}.":"Il mercato chiude dopo la giornata {0}.",
   "Next Best##at the same shirt":"Il prossimo",
-  "Your Best##at the same shirt":"Il tuo migliore",
+  "Your Best##at the same shirt":"Il migliore",
   "Contract: {0} Year":"Contratto: {0} anno",
   "Contract: {0} Years":"Contratto: {0} anni",
   "Other clubs bid for players better than your league.":"Gli altri club vogliono i giocatori migliori del tuo campionato.",
@@ -52164,7 +52164,7 @@ const PAGE_HELP = {
     [K_('Shape##how a team lines up'), K_('Attack brings more line breaks for both sides. Defence brings fewer.')],
     [K_('Push##where a team attacks'), K_('Where more of the ball goes. Their weak side is the place. Both Flanks: more line breaks, more knock-ons.')],
     [K_('Style##how a team attacks'), K_('Kick for more territory and less of the ball. Run for fewer knock-ons and fewer line breaks.')],
-    [K_('Play##a match you play yourself'), K_('Your own men line up for it. The rest is up to you.')]] },
+    [K_('Play##a match you play yourself'), K_('Your own players line up for it. The rest is up to you.')]] },
   scout:{ name:K_('Scout Report'), hint:K_('What your scout knows about them. A better scout tells you more.'), on:() => hcIsClub(hcJob()) && clubHasMoney(clubJob), rows:[
     [K_('Weak Side##of the other team'), K_('Push that way and you find more space.')],
     [K_('Use This Plan'), K_('Sets the shape, push and style your scout would pick.')],
@@ -54050,7 +54050,7 @@ function mkSide(V, list) {
   const term = (y, now) => esc(y === 1 && now ? T_('Ending##contracts') : cdYears(y)), now = job.stage !== 'close', mine = m => term(m.c > 0 ? m.c : m.rn, now);
   const own = [[T_('Wage'), clubCoin(bid ? A.w : x.wage), B ? clubCoin(B.c > 0 ? B.w : B.ask) : ''], [T_('Contract'), bid ? mine(A) : term(x.years, V.window === 'mid'), B ? mine(B) : '']];   // one of yours whose contract has run out: what a new one asks, as Contracts has it
   const from = bid ? '' : x.club ? mkClub(job, x.club) : T_('Free Agent');   // over their name; over yours, which of yours it is
-  const names = `<div class="mk-vs"><span class="lbl mk-from" data-hfit="11">${esc(from)}</span><span class="lbl" data-hfit>${B ? (bid ? (men.length > 1 ? T_('Next Best##at the same shirt') : T_('Only One Left##at the same shirt')) : T_('Your Best##at the same shirt')) : ''}</span><b data-hfit>${esc(mkName(x))}</b>${B ? `<b data-hfit>${esc(hcName(B))}</b>` : ''}</div>`;
+  const names = `<div class="mk-vs"><span class="lbl mk-from" data-hfit="11">${esc(from)}</span><span class="lbl" data-hfit>${B ? (bid ? (men.length > 1 ? T_('Next Best##at the same shirt') : T_('One Left##at the same shirt')) : T_('Your Best##at the same shirt')) : ''}</span><b data-hfit>${esc(mkName(x))}</b>${B ? `<b data-hfit>${esc(hcName(B))}</b>` : ''}</div>`;
   const left = men.length ? '' : bid ? T_('Nobody left at No. {0}.', A.pos) : T_('You have nobody at No. {0}.', A.pos);   // with somebody there, the best of them is beside him above
   const ends = bid ? clubPairLostLine(job, x.m) : '';   // a partnership it would end, in the place of who is left there (the best of them is named beside him above; nobody is still said): both, and Accept is off the panel
   const go = bid ? (mkArmed ? T_('Tap Again to Accept') : T_('Accept##a bid')) : mkArmed ? T_('Tap Again to Sign') : T_('Sign##a player');
@@ -54229,7 +54229,7 @@ function cdSide(job, side = $('dl-side'), more = '') {
       body += (asks ? half(line(more ? T_('Asks##for a season') : T_('Asks to Stay'), clubCoin(ask))) : '') + feels;
       btns += ext ? (more && ext === 'last' ? '' : `<p class="mk-off">${no}</p>`) : `<div class="mk-btns dl-more">${[1, 2].filter(y => y <= clubExtendYears(m)).map(y => `<button class="btn" data-add="${y}"><span class="dl-add" data-hfit="11">${TN_(y, 'Add {0} Year', 'Add {0} Years')}</span></button>`).join('')}</div>`;
     }
-    if (!more && ext === 'no' && m.c > 1 && !job.live) btns += `<div class="mk-btns">${phOff(T_('Add a Year##to a contract'), T_('In the Last Season##of a contract'))}</div>`;   // on the squad page's panel there is no room for a button that does nothing: its years left say it
+    if (!more && ext === 'no' && m.c > 1 && !job.live) btns += `<div class="mk-btns">${phOff(T_('Add a Year##to a contract'), T_('In Its Final Season##of a contract'))}</div>`;   // on the squad page's panel there is no room for a button that does nothing: its years left say it
     const rel = why ? '' : `<button class="btn warn" id="dl-rel">${T_('Release##let a player go')}</button>`;
     const cannot = why === 'squad' ? T_('Squad of {0} at Least', CLUBM.min) : why === 'money' ? T_('Not Enough Money') : '', off = cannot ? phOff(T_('Release##let a player go'), esc(cannot)) : '';
     btns += rel || off || more ? `<div class="mk-btns">${rel}${off}${more}</div>` : '';

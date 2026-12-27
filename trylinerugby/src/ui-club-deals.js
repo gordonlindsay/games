@@ -90,7 +90,7 @@ function cdSide(job, side = $('dl-side'), more = '') {
       body += (asks ? half(line(more ? T_('Asks##for a season') : T_('Asks to Stay'), clubCoin(ask))) : '') + feels;
       btns += ext ? (more && ext === 'last' ? '' : `<p class="mk-off">${no}</p>`) : `<div class="mk-btns dl-more">${[1, 2].filter(y => y <= clubExtendYears(m)).map(y => `<button class="btn" data-add="${y}"><span class="dl-add" data-hfit="11">${TN_(y, 'Add {0} Year', 'Add {0} Years')}</span></button>`).join('')}</div>`;
     }
-    if (!more && ext === 'no' && m.c > 1 && !job.live) btns += `<div class="mk-btns">${phOff(T_('Add a Year##to a contract'), T_('In the Last Season##of a contract'))}</div>`;   // on the squad page's panel there is no room for a button that does nothing: its years left say it
+    if (!more && ext === 'no' && m.c > 1 && !job.live) btns += `<div class="mk-btns">${phOff(T_('Add a Year##to a contract'), T_('In Its Final Season##of a contract'))}</div>`;   // on the squad page's panel there is no room for a button that does nothing: its years left say it
     const rel = why ? '' : `<button class="btn warn" id="dl-rel">${T_('Release##let a player go')}</button>`;
     const cannot = why === 'squad' ? T_('Squad of {0} at Least', CLUBM.min) : why === 'money' ? T_('Not Enough Money') : '', off = cannot ? phOff(T_('Release##let a player go'), esc(cannot)) : '';
     btns += rel || off || more ? `<div class="mk-btns">${rel}${off}${more}</div>` : '';

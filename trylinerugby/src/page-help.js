@@ -92,7 +92,7 @@ const PAGE_HELP = {
     [K_('Shape##how a team lines up'), K_('Attack brings more line breaks for both sides. Defence brings fewer.')],
     [K_('Push##where a team attacks'), K_('Where more of the ball goes. Their weak side is the place. Both Flanks: more line breaks, more knock-ons.')],
     [K_('Style##how a team attacks'), K_('Kick for more territory and less of the ball. Run for fewer knock-ons and fewer line breaks.')],
-    [K_('Play##a match you play yourself'), K_('Your own men line up for it. The rest is up to you.')]] },
+    [K_('Play##a match you play yourself'), K_('Your own players line up for it. The rest is up to you.')]] },
   scout:{ name:K_('Scout Report'), hint:K_('What your scout knows about them. A better scout tells you more.'), on:() => hcIsClub(hcJob()) && clubHasMoney(clubJob), rows:[
     [K_('Weak Side##of the other team'), K_('Push that way and you find more space.')],
     [K_('Use This Plan'), K_('Sets the shape, push and style your scout would pick.')],
