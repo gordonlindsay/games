@@ -145,7 +145,7 @@ DEFAULT_FOCUS['s-coach-run'] = () => $('hx-go');
 if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => { if (hxShown()) hxFit(); });
 
 /* ---------- what a result shows ---------- */
-/* c: its card (hcLast's shape), the game in the book. Everything the page says of it, in plain parts: { res (w, d, l), word, eyebrow, title, where, sides:[{ side, pts, lo }],
+/* c: its card (hcLast's shape), the game in the book. Everything the page says of it, in plain parts: { res (w, d, l), word, whose (for a screen reader), title, where, sides:[{ side, pts, lo }],
    told (what you told the press, come back with it: src/coach-interview.js), fell (that it went wrong), matter, bad (those of matter that are bad news), news, past (your results
    before it, the latest first: { res, lbl, side, us, them }), T (the panel beside it: hxLeague, hxWindow), moved, next, say, more }. where, matter and next are each the ways to say it, the longest first (hxSay); matter: none where nothing does. */
 function hxView(X, c) {
@@ -158,7 +158,7 @@ function hxView(X, c) {
   const news = [...(c.news || []), c.pom].filter(Boolean).map(l => pressSay(l))[0] || '', [me, opp] = c.sides, told = c.said ? c.said.text : '';
   const next = hxNext(X, opens), side = (t, pts, lo) => ({ side:t, pts, lo }), upDown = moved > 0 ? T_('Up {0}', moved) : moved < 0 ? T_('Down {0}', -moved) : '';
   X.at[key] = T.place; if (club) X.mid = mid;
-  return { res:c.res > 0 ? 'w' : c.res < 0 ? 'l' : 'd', word, eyebrow:club ? clubLeague(hc) + ' · ' + T_('Season {0}', hc.year) : hcEyebrow(hc), title:c.label,
+  return { res:c.res > 0 ? 'w' : c.res < 0 ? 'l' : 'd', word, whose:club ? clubLeague(hc) + ' · ' + T_('Season {0}', hc.year) : hcWhose(hc), title:c.label,
     where:!day ? [at] : [[at, T_('Crowd {0} of {1}##who came, and what the ground holds', langNum(day.crowd), langNum(day.holds)), turned, tickets].filter(Boolean).join(' · '), ...(turned ? [crowd + ' · ' + turned, turned] : []), crowd + ' · ' + tickets, crowd, at],   // turned: who a full ground had no room for, as the result's own card says (clubDaySay)
     sides:[side(me, c.us, lost), side(opp, c.them, won)], told, fell:!!told && !c.said.good, matter, bad, news, world:club ? clubNewsTop(hc) : null, derby:clubDerbyWas(c), past:T.past, T, moved, next, more:!!told || !!matter.length || !!T.ko,
     say:[c.label, word, `${sideName(me)} ${c.us}, ${sideName(opp)} ${c.them}`, T.head || (T.place ? ordinal(T.place) + (upDown ? ', ' + upDown : '') : ''), told.replace(/\.$/, ''), matter[0]].filter(Boolean).join('. ') + '.' };
@@ -223,7 +223,7 @@ function hxNext(X, opens) {
 /* ---------- drawn ---------- */
 function hxDraw() {
   const X = hxRun, v = X.v;
-  $('hx-eyebrow').textContent = v.eyebrow; $('hx-title').textContent = v.title; clubDerbyMark('hx-derby', v.derby);
+  hcTitle('hx-title', v.title, v.whose); clubDerbyMark('hx-derby', v.derby);
   $('hx-main').innerHTML = hxMiddle(v, X.slots && X.slots.key === v.T.key ? X.slots.at : null);
   X.slots = { key:v.T.key, at:new Map(v.T.rows.map((r, k) => [r.id, k])) };
   hxLine();

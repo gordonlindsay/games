@@ -28,8 +28,8 @@ const load = () => { const raw = JSON.parse(memory['tryline.v1']); C.job = null;
 const saved = club => JSON.parse(memory['tryline.v1'])[club ? 'club' : 'coach'];
 /* What the card says: everything on it, a side by its shirt and its name (a Test week's opponents are weaker in the match, not on the card). */
 const told = c => c && canon({ ...c, sides:c.sides.map(t => [t.id, T.lang.side(t), t.kit, t.trim, !!t.hoops, t.design || '']), talk:c.talk ? { ...c.talk } : null });
-const shown = () => [$('hr-eyebrow').textContent, $('hr-title').textContent, $('hr-score').innerHTML, $('hr-news').innerHTML].join('|'), up = () => /Finished without you/.test($('hr-news').innerHTML);
-const wipe = () => { for (const id of ['hr-eyebrow', 'hr-title']) $(id).textContent = ''; for (const id of ['hr-score', 'hr-news']) $(id).innerHTML = ''; };
+const shown = () => [$('hr-title').ariaLabel, $('hr-title').textContent, $('hr-score').innerHTML, $('hr-news').innerHTML].join('|'), up = () => /Finished without you/.test($('hr-news').innerHTML);
+const wipe = () => { $('hr-title').textContent = $('hr-title').ariaLabel = ''; for (const id of ['hr-score', 'hr-news']) $(id).innerHTML = ''; };
 /* The next match of the job in use left at a share of it, with a score. */
 const leave = (job, o = {}) => { const f = H.ahead(job), s = H.sheet(job); job.live = { kind:f.kind, round:f.round, us:7, them:7, ut:1, tt:1, t:0.6, s:{ xi:s.xi.slice(), c:s.c, k:s.k }, ...o }; X.save(); return f; };
 const nation = (o = {}) => { C.job = null; H.set(null); H.start({ nat:'SCO', cat:'men', seed:6, ...o }); C.mode = false; H.announce(); return H.get(); };
@@ -94,7 +94,7 @@ club(); walk('a club, two seasons', true, j => (j.stage === 'done' ? C.advance()
   const was = T.lang.get(), bad = [], j = nation({ seed:3 }), at = canon(j);
   for (const l of langs(['fr', 'es', 'it', 'ja', 'en'])) {
     H.set(H.clean(JSON.parse(at))); T.lang.set(l); const want = H.ahead(H.get()).label; T.lang.set(l === 'en' ? 'fr' : 'en'); leave(H.get()); load(); T.lang.set(l); load(); H.hub();
-    if (!H.last() || H.last().label !== want || !$('hr-eyebrow').textContent.includes(want)) bad.push(`${l}: ${H.last() && H.last().label} for ${want}`); $('hr-go').click();
+    if (!H.last() || H.last().label !== want || !$('hr-score').innerHTML.includes(want)) bad.push(`${l}: ${H.last() && H.last().label} for ${want}`); $('hr-go').click();
   }
   T.lang.set(was); ok(!bad.length, 'a language picked before Manage is opened: the round in the new one' + (bad.length ? ': ' + bad.join(' | ') : ''));
 }
@@ -103,7 +103,7 @@ club(); walk('a club, two seasons', true, j => (j.stage === 'done' ? C.advance()
 {
   const cp = await import('node:child_process'), S0 = S.union, bad = []; S.union = 'FRA';
   const child = `const { T } = await import(${JSON.stringify(new URL('./harness.mjs', import.meta.url).href)}), $ = id => document.getElementById(id), club = process.env.LEFT === 'club';
-    const kept = (club ? T.club.job : T.coach.get()).leftCard, label = T.coach.last() && T.coach.last().label; club ? T.club.hubOpen() : T.coach.hub(); console.log(JSON.stringify([!!kept, label, $('hr-eyebrow').textContent, $('hr-news').innerHTML.includes('Terminé sans toi')])); process.exit(0);`;
+    const kept = (club ? T.club.job : T.coach.get()).leftCard, label = T.coach.last() && T.coach.last().label; club ? T.club.hubOpen() : T.coach.hub(); console.log(JSON.stringify([!!kept, label, $('hr-title').ariaLabel, $('hr-news').innerHTML.includes('Terminé sans toi')])); process.exit(0);`;
   for (const [what, make, want] of [['nation', () => nation({ nat:'FRA', seed:5 }), 'Journée 1 sur 5'], ['club', () => { H.set(null); C.job = null; const j = C.start({ union:'FRA', seed:9, id:C.offersAt(C.floorFor({ union:'FRA' }), 9)[0] }); C.mode = true; return j; }, 'Journée 1 sur 22']]) {
     leave(make()); const out = JSON.parse(cp.execFileSync(process.execPath, ['--input-type=module', '-e', child], { env:{ ...process.env, SAVE:memory['tryline.v1'], LEFT:what }, encoding:'utf8' }).trim().split('\n').pop());
     if (!out[0] || out[1] !== want || !out[2].endsWith(want) || !out[3]) bad.push(`${what}: ${JSON.stringify(out)}`);

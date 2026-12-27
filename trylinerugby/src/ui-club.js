@@ -403,12 +403,12 @@ function clubSeasonGo() {
 let cbRun = null;                                      // Automatic waiting on one of those: what it has played since it was pressed (clubSkip's summaries added up). Over once a hub or Manage is up
 function renderClubSkip() {
   const job = clubJob, both = clubLinked(), nat = both && clubNationDue(), hc = nat ? headCoach : job, f = hcAhead(hc);
-  $('hf-eyebrow').textContent = hcEyebrow(job);
+  hcTitle('hf-title', T_('Skip Ahead'), hcWhose(job));
   const free = !nat && clubHasMoney(job) && !clubSponsorsWhy(job) ? CLUB_SLOTS.filter(s => !clubSponsorOf(job, s)).length : 0;   // the season's first game takes the choice away (clubSponsorsFill), so it is said before the tap (the owner, 25 Dec 2026: "I wasn't involved in signing anything or anyone"): in two words here, and why behind the ?
   $('hf-help').setAttribute('data-help', 'skip');
   const big = nat || job.stage !== 'tests' ? null : clubBigGame(job);   // the next game is a big one: which, on its card (src/club-news.js)
   hkSkipCards([{ id:'next', to:'game', name:nat ? T_('Next Test') : T_('Next Game##the next league game'), say:!f || (nat && hc.stage === 'squad') ? T_('Squad Picked for You') : hkSkipNext(f), chips:[...(big ? [big.name] : []), ...(free ? [TN_(free, '{0} Sponsor to Sign First', '{0} Sponsors to Sign First')] : [])] },
-    { id:'auto', to:'auto', name:T_('Game by Game##skip ahead'), say:T_('One Result at a Time'), chips:[T_('Dilemmas##what Automatic stops for'), T_('Big Games##what Automatic stops for'), ...(clubHasMoney(job) && (mkOpens(job) || clubMidCalls(job)) ? [T_('Transfers')] : []), ...(both ? [T_('Squad Day')] : []), T_('Season’s End##what Automatic stops for')] }], storeClubFree());
+    { id:'auto', to:'auto', name:T_('Game by Game##skip ahead'), say:'', chips:[T_('Dilemmas##what Automatic stops for'), T_('Big Games##what Automatic stops for'), ...(clubHasMoney(job) && (mkOpens(job) || clubMidCalls(job)) ? [T_('Transfers')] : []), ...(both ? [T_('Squad Day')] : []), T_('Season’s End##what Automatic stops for')] }], storeClubFree());
 }
 /* Automatic's summaries added up, a dilemma answered between them. */
 const clubSkipAdd = (a, b) => (!a ? b : { ...b, from:a.from, tests:a.tests + b.tests, w:a.w + b.w, d:a.d + b.d, l:a.l + b.l, ms:a.ms + b.ms, nat:Object.fromEntries(Object.keys(b.nat).map(k => [k, a.nat[k] + b.nat[k]])),
@@ -436,7 +436,7 @@ function clubLastGame(job) {
 }
 function renderClubSkipped(names = HK_SKIP_NAMES, beside = false) {   // beside: who left the club in the second list, where the first has no room for them (hcSkippedFit)
   const job = clubJob, o = hkSkipped, me = clubSide(job), at = o.at.year - (o.at.stage === 'close'), from = Math.min(o.from.year, at);   // a close season is still the season it ends, though the job's year has moved on: a summer's Tests said Season 4 before season 3's close
-  $('hg-eyebrow').textContent = sideName(me) + ' · ' + (from === at ? T_('Season {0}', at) : T_('Season {0} to Season {1}', from, at));
+  hcTitle('hg-title', T_('Skip Ahead'), sideName(me) + ' · ' + (from === at ? T_('Season {0}', at) : T_('Season {0} to Season {1}', from, at)));
   const why = o.stops.map(x => pressSay(x.line));
   $('hg-line').textContent = why.join(' · '); $('hg-line').hidden = !why.length;
   const win = hkSkipWindow(); $('hg-go').textContent = win ? T_('Transfers') : T_('Continue'); $('hg-on').hidden = !win; $('hg-body').hidden = win && !o.tests && !(o.nat && o.nat.tests);   // the halfway window: in, or on without it; nothing under it where nothing has been played since Automatic was pressed
@@ -444,15 +444,15 @@ function renderClubSkipped(names = HK_SKIP_NAMES, beside = false) {   // beside:
   const g1 = o.tests === 1 && !o.seasons.length ? clubLastGame(job) : null;   // Next Game: who it was against and the score, never "1 Game 1-0-0" alone (25 Dec 2026)
   const games = g1 ? `<tr><td data-fit>${esc(T_('v {0}', sideName(clubTeam(job, g1.opp))))}</td><td></td><td>${g1.us > g1.them ? T_('Won') : g1.us < g1.them ? T_('Lost') : T_('Drawn')}</td><td>${g1.us} \u2013 ${g1.them}</td></tr>` : o.tests && !o.seasons.length ? `<tr><td data-fit>${esc(TN_(o.tests, '{0} Game', '{0} Games'))}</td><td></td><td></td><td>${o.w}-${o.d}-${o.l}</td></tr>` : '';
   const N = o.nat || { tests:0 }, nat = N.tests && headCoach && hcNation(headCoach) ? `<tr><td>${esc(TN_(N.tests, '{0} Test', '{0} Tests'))}</td><td class="cb-lg">${esc(sideName(catSide(hcNation(headCoach), hcCat(headCoach))))}</td><td></td><td>${N.w}-${N.d}-${N.l}</td></tr>` : '';   // both jobs: the nation's Tests (Club 3)
-  const line = (lbl, list, none) => hkSkipLine(lbl, list, none, names), closed = o.from.year !== o.at.year || o.at.stage === 'close', yearly = (lbl, list, none) => (closed || list.length ? line(lbl, list, none) : '');   // as a nation's (renderHcSkipped)
+  const line = (lbl, list) => hkSkipLine(lbl, list, names);   // as a nation's (renderHcSkipped)
   const cup = (name, list) => (list.length ? [TN_(list.length, '{1} (Season {2})', '{1} (Seasons {2})', name, hkYears(list.map(t => t.year)))] : []);
   // the club's, then the nation's with both jobs in a row of its own by name: in French and Italian a league and the Championship are the same word
   const cups = cup(T_('League'), o.trophies.filter(t => !t.nat)), natCups = HC_KINDS.flatMap((k, i) => cup(T_(['Championship', 'Triple Crown', 'World Cup'][i]), o.trophies.filter(t => t.nat && t.kind === k)));
   const won = (cups.length || !natCups.length ? hkSkipCups(cups) : '') + (natCups.length ? hkSkipCups(natCups, T_('Trophies') + ' · ' + esc(hcNation(headCoach) ? sideName(catSide(hcNation(headCoach), hcCat(headCoach))) : '')) : '');
-  const signed = (o.signed || []).length ? line(T_('Signed##free agents signed to keep the squad at 14'), o.signed, '') : '';   // Club 5: to keep 14 (clubMarketKeep)
-  const left = (o.left || []).length ? line(T_('Left the Club##contracts not renewed'), o.left, '') : '';   // contracts not renewed as each season started (Club 4)
+  const signed = line(T_('Signed##free agents signed to keep the squad at 14'), o.signed || []);   // Club 5: to keep 14 (clubMarketKeep)
+  const left = line(T_('Left the Club##contracts not renewed'), o.left || []);   // contracts not renewed as each season started (Club 4)
   $('hg-body').innerHTML = `<div class="hy-list"><p class="lbl">${T_('Results')}</p>${rows || games || nat ? `<table class="hg-res"><tbody>${(rows || games) + nat}</tbody></table>` : `<p class="hy-none">${T_('No games played.')}</p>`}${beside ? '' : left + signed}</div>
-    <div class="hy-list">${won}${line(T_('Debuts##first game for the club'), o.debuts, T_('None this time.'))}${yearly(T_('Retired'), o.retired.map(r => r.s), T_('Nobody retired.'))}${beside ? left + signed : ''}${(o.promoted || []).length ? line(T_('Promoted##players moved up from the Under-20s'), o.promoted, '') : ''}${(o.released || []).length ? line(T_('Released##players let go to make room for the Under-20s'), o.released, '') : ''}${yearly(T_('Biggest Risers'), o.risers.map(r => r.s + '\u00a0+' + (r.to - r.from)), T_('None this time.'))}</div>`;
+    ${hkSkipBox(won + line(T_('Debuts##first game for the club'), o.debuts) + line(T_('Retired'), o.retired.map(r => r.s)) + (beside ? left + signed : '') + line(T_('Promoted##players moved up from the Under-20s'), o.promoted || []) + line(T_('Released##players let go to make room for the Under-20s'), o.released || []) + line(T_('Biggest Risers'), o.risers.map(r => r.s + '\u00a0+' + (r.to - r.from))))}`;
   careerFit($('s-coach-skipped'));
 }
 

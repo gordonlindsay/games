@@ -1021,7 +1021,7 @@ body:has(#m-pause.cam-preview:not([hidden])) :is(#controls,#b-pause,#banner,.hc,
 #s-coach-sheet .hz-head .btn.cr-headback:not(.hk-keybtn){min-width:52px;padding-inline:6px;font-size:14px}   /* the watched match's three, on this page */
 .hz-head .btn#hz-auto{min-width:0;padding-inline:14px;white-space:nowrap}
 .hz-head > div:first-child{flex:1 1 0;min-width:0}
-.hz-head .eyebrow,.hz-head h2.title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hz-head h2.title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 :root:lang(ja) .hz-head h2.title{overflow:clip visible}   /* a club's name stays in small letters in Japanese, and the box cut the tail of a g */
 #hz-auto.on{border-color:var(--chalk-dim)}
 #hz-auto.on::before{content:"";display:inline-block;width:5px;height:10px;margin:0 8px 3px 1px;border:solid var(--fresh);border-width:0 2.4px 2.4px 0;transform:rotate(45deg);vertical-align:middle}   /* the seven is Pick For Me's own: a tick */
@@ -1048,7 +1048,7 @@ body:has(#m-pause.cam-preview:not([hidden])) :is(#controls,#b-pause,#banner,.hc,
 .hz-fit i b:nth-child(1){height:4px}
 .hz-fit i b:nth-child(2){height:6.5px}
 .hz-fit i b:nth-child(3){height:9px}
-.hz-fit.f0{color:var(--fresh)}
+.hz-fit.f0{color:var(--fresh)}   /* in the panel alone: on the pitch only who is not fresh has a chip */
 .hz-fit.f0 i b{opacity:1}
 .hz-fit.f1{color:var(--gold)}
 .hz-fit.f1 i b:nth-child(-n+2){opacity:1}
@@ -1279,9 +1279,7 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
 .hr-news{display:flex;flex-direction:column;gap:6px}
 .hr-news p{margin:0;padding:8px 12px;border-radius:6px;background:var(--panel);font:700 15px/1.3 var(--body)}
 .hr-news .hr-pom{color:var(--flood)}
-#s-coach-result .head{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:end;gap:0 16px}
-#s-coach-result .head > div{display:contents}   /* the league and round over the whole width; the home day beside the title alone */
-#s-coach-result .head .eb-row{grid-column:1 / -1}
+#s-coach-result .head{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:0 16px}   /* the home day beside the title */
 .hr-day{margin:0;text-align:right;text-wrap:balance;font:700 13px/1.25 var(--body);color:var(--chalk-dim)}   /* a club's home day, beside Won or Lost: who came, and what it brought */
 .hr-day b{display:block;color:var(--chalk);font-size:15px}
 .hr-day i{font-style:normal;white-space:nowrap}
@@ -1316,7 +1314,6 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
 .hq-view .wrap{height:100%}
 .hq-view .head{flex-wrap:nowrap}   /* Undo beside the ? and Back: the title stays on their line */
 .hq-view .head > div:first-child{flex:1 1 0;min-width:0}
-.hq-view #hq-eyebrow{min-width:0;overflow:hidden;white-space:nowrap}
 .hq-view .hq-cols{flex:1 1 auto;min-height:0;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:minmax(0,1fr);align-items:stretch}
 .hq-view .hq-col{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto repeat(var(--rows,3),minmax(44px,1fr));gap:5px;min-height:0;max-height:calc(24px + var(--rows,3)*125px)}
 .hq-view .hq-head{flex-direction:row;align-items:center;justify-content:flex-start}
@@ -1376,7 +1373,7 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
 .hq-top .sq-face{flex:none;width:76px;height:76px;border-radius:8px}
 .hq-top .sq-face .cr-shirt b{font-size:26px}
 .hq-id{flex:1 1 auto;display:grid;gap:3px;min-width:0;padding-top:2px}
-.hq-id .eyebrow{min-width:0;margin:0;overflow:hidden;font-size:11px;letter-spacing:.04em;white-space:nowrap}
+.hq-pos{min-width:0;margin:0;overflow:hidden;color:var(--chalk-dim);font:700 13px/1.15 var(--body);white-space:nowrap}
 .hq-id h3{min-width:0;margin:0;overflow:clip visible;font:900 26px/1 var(--display);text-transform:uppercase;white-space:nowrap}
 .hq-ov{display:flex;align-items:center;gap:7px;margin:0}
 .hq-ov span:not(.hk-pot){color:var(--chalk-dim);font:700 13px/1 var(--body);white-space:nowrap}
@@ -1408,7 +1405,7 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
 .hq-side .dl-years button{min-height:44px;padding-inline:2px;font-size:14px}
 .hq-deal .dl-end{color:var(--flood)}
 .hq-deal .mk-said{font-size:14px}
-.hq-side.hq-asks :is(.hz-stats,.hq-feel,.hq-why,.hq-id .eyebrow){display:none}
+.hq-side.hq-asks :is(.hz-stats,.hq-feel,.hq-why,.hq-pos){display:none}
 .hq-asks .hq-id h3{font-size:22px;white-space:normal}   /* Release who? On two lines where the name is long */
 .hq-side.t1 :is(.hq-why,.mk-left:not(.dl-no,.mk-pair)){display:none}   /* t1, t2 (hqFit): the words are more than there is room for. First why they feel as they do goes, and what the lines beside it say too */
 .hq-side.t1{gap:5px}
@@ -1461,9 +1458,8 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
 .hy-player > span{display:flex;align-items:center;gap:6px;color:var(--chalk-dim);font:700 13px/1.2 var(--body);white-space:nowrap;overflow-wrap:normal}
 .hy-list ul{gap:4px}
 /* a man's sheet */
-.hn-wrap > .head{flex-wrap:nowrap}   /* a man's sheet: his buttons beside his name always; a long line above it (No. 5 · Mediano d’apertura · 35 anni · Ha smesso) wraps instead */
+.hn-wrap > .head{flex-wrap:nowrap}   /* a man's sheet: his buttons beside his name always */
 .hn-wrap > .head > div:first-child{flex:1 1 auto;min-width:0}
-.hn-wrap > .head .eyebrow{white-space:normal}
 .hn-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1fr);gap:8px;align-items:stretch}
 .hn-col{display:flex;flex-direction:column;gap:6px;min-width:0;padding:8px 10px;border:1.5px solid var(--rule);border-radius:8px;background:var(--panel)}
 .hn-top{display:flex;align-items:flex-start;gap:8px;min-width:0}
@@ -1530,7 +1526,6 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
   #s-coach-squad h2.title,#s-coach-sheet h2.title,#s-coach-result h2.title,#s-coach-end h2.title,#s-coach-close h2.title,#s-coach-player h2.title,#s-coach-table h2.title{font-size:36px}
   #s-coach-squad .btn.primary,#s-coach-sheet .btn.primary,#s-coach-result .btn.primary,#s-coach-end .btn.primary,#s-coach-close .btn.primary,#s-coach-player .btn.primary,#s-coach-new #hk-go{min-height:50px}
   #s-coach-sheet h2.title{font-size:28px}   /* the match-day sheet's head in one row: the pitch has the height */
-  #s-coach-sheet .hz-head .eyebrow{font-size:11px}
   #s-coach-sheet .hz-head .btn{min-height:40px}
   #s-coach-sheet .hz-vs .jersey{width:28px;height:28px}
   .hr-sc{font-size:34px}
@@ -3366,7 +3361,6 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
   #s-coach-skip #hf-line{max-width:none}
   #s-coach-skip .btn.primary,#s-coach-skipped .btn.primary{min-height:50px}
   #s-coach-skipped .head > div{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:16px;align-items:center;flex:1 1 auto}
-  #s-coach-skipped .head .eyebrow{grid-column:1 / -1}
   #s-coach-skipped #hg-line{max-width:none}   /* why it stopped, beside the title and not under it: two stops at once and still no scroll at 320 */
 }
 @media (max-width:620px) and (min-width:540px){
@@ -3392,9 +3386,6 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
   #s-coach-skipped.hg-tight .hg-row,#s-coach-skipped.hg-tight .hg-row .hy-none{font-size:12px;line-height:1.15}
   #s-coach-skipped.hg-tight .hg-lists:has(.cb-lg){grid-template-columns:minmax(0,5fr) minmax(0,4fr)}   /* a club's: a long league beside its season on fewer lines */
   #s-coach-skipped.hg-tight .hy-list > .lbl{display:none}   /* Results: the table says it */
-  #s-coach-skipped.hg-tight:has(.cb-lg) .head > div{align-items:baseline}
-  #s-coach-skipped.hg-tight:has(.cb-lg) .head .eyebrow{grid-column:auto;order:1}   /* a club's, who left it named too (Club 4): the club and the seasons beside the title, why it stopped under both */
-  #s-coach-skipped.hg-tight:has(.cb-lg) .head #hg-line{grid-column:1 / -1;order:2}
 }
 
 /* Head Coach v2 Stage 3 (21 Dec 2026): a man's year
@@ -3584,7 +3575,6 @@ article.press{margin-top:10px;padding:14px;display:grid;gap:7px;line-height:1.25
 @media (orientation:landscape) and (max-height:340px) and (min-width:600px){
   #s-coach .cr-main{gap:6px}   /* a World Cup's hub has a line more (Top two in each pool go through): 21px over at 667x320 */
   #s-coach .cr-card{gap:6px;padding-block:8px}
-  #s-coach .hk-card .eyebrow{letter-spacing:.04em}
   #s-coach .hk-card h3{font-size:22px}   /* a long one on three lines over the bar (Nuova Zelanda Femminile) */
   #s-coach .cr-main .fixture{padding-block:7px}
 }
@@ -4369,7 +4359,7 @@ marker.tc-run path{fill:var(--chalk)}
 #hn-face:empty{display:none}
 #hn-face .sq-face{width:56px;height:56px}
 #hn-face .cr-shirt b{font-size:20px}
-@media (orientation:landscape) and (max-height:350px){#hn-face .sq-face{width:44px;height:44px}.head > div.hn-who{gap:8px}.hn-who .eyebrow{letter-spacing:.06em}}   /* a short phone: N.° 1 · Pilar izquierdo · 27 años on one line, and the page no taller for the photo */
+@media (orientation:landscape) and (max-height:350px){#hn-face .sq-face{width:44px;height:44px}.head > div.hn-who{gap:8px}}   /* a short phone: the page no taller for the photo */
 .sq-face canvas[hidden]{display:none}
 .sq-face .cr-shirt,.sq-face .cr-shirt .jersey{width:100%;height:100%;display:block}
 .sq-face .cr-shirt b{font-size:15px}
@@ -4432,20 +4422,14 @@ marker.tc-run path{fill:var(--chalk)}
 .hz-pitch.short .hz-face .sq-face{width:min(calc(var(--h)*.54),calc(var(--c)*.32))}   /* a small phone: the names have the room (Colquhoun) */
 .hz-no{position:absolute;left:4px;bottom:5px;min-width:17px;padding:1px 3px;border-radius:0 5px 0 5px;background:var(--night);color:var(--chalk);font:900 14px/1 var(--display);text-align:center;font-variant-numeric:tabular-nums}
 .hz-pitch.short .hz-pl{column-gap:4px;row-gap:0}
-/* Out of position (the owner, 26 Dec 2026): a band along the card's foot with the words and what the side gains by it, the bars of his fitness at its start */
+/* Out of position (the owner, 26 Dec 2026): a band along the card's foot with the words, how tired he is at its start */
 .hz-pitch .hz-pl.oop .hz-marks{position:absolute;grid-area:auto;left:0;right:0;bottom:0;height:16px;padding:0 6px;border-top:1px solid var(--rule-hi);border-radius:0 0 6px 6px;background:var(--night)}
 .hz-pitch .hz-pl.oop .hz-fit{flex:none}
 .hz-pitch.slim .hz-pl.oop .hz-fit > span{display:none}   /* a card with no room for both: the bars and their colour, the words' room to Out of Position */
-.hz-pitch.tiny .hz-pl.oop .hz-fit.f0{display:none}   /* 568 wide: nothing to say about Fresh at all */
 .hz-pitch.tiny .hz-pl.oop .hz-marks{padding:0 3px;gap:3px}
 .hz-pitch.tiny .hz-oo{letter-spacing:-.02em}
-.oop:has(.hz-badge) .hz-marks > :is(.hz-oo,b){visibility:hidden}   /* a place's badge has the corner meanwhile */
+.oop:has(.hz-badge) .hz-oo{visibility:hidden}   /* a place's badge has the corner meanwhile */
 .hz-oo{flex:1 1 0;min-width:0;overflow:hidden;font:700 11px/1.2 var(--body);text-align:right;white-space:nowrap}
-.oop .hz-marks > b{flex:none;margin-left:auto;font:800 12px/1 var(--body);font-variant-numeric:tabular-nums}
-.oop .hz-marks > b.cv{font:700 11px/1.2 var(--body)}
-.hz-pitch .hz-pl.oop:has(b.cv) .hz-fit.f0 > span{display:none}   /* Out of Position Cover, whole */
-.oop .hz-marks > b.up{color:var(--fresh)}
-.oop .hz-marks > b.dn{color:var(--alert)}
 .hz-pitch .hz-pl.oop .sq-face{height:calc(var(--h) - 23px)}
 .hz-pl.oop .hz-no{bottom:18px}
 .hz-pitch.short .hz-pl .hz-fit{letter-spacing:0;text-transform:none}
@@ -4492,7 +4476,6 @@ marker.tc-run path{fill:var(--chalk)}
 #m-talk{z-index:21;padding:10px}
 .tk-card{width:min(860px,100%);max-height:100%;display:flex;flex-direction:column;padding:14px 16px;border:1.5px solid var(--rule-hi);border-radius:10px;background:var(--panel);box-shadow:0 18px 50px rgba(0,0,0,.5)}
 #tk-q{align-self:start;font-size:clamp(24px,8vh,38px)}
-#tk-eyebrow{min-width:0;white-space:nowrap}
 #tk-side{min-width:0}
 .tk-opts .cr-opt .nm{font-size:clamp(17px,5.6vh,24px)}
 .tk-say{flex:none;font:700 13px/1.25 var(--body);color:var(--chalk-dim);text-wrap:balance}
@@ -4692,7 +4675,7 @@ marker.tc-run path{fill:var(--chalk)}
 #s-coach-sheet .mb-side{padding-left:4px}
 .hz-head.head > .hz-view:not([hidden]){display:grid;gap:0}
 .mb-side > .hz-acts{width:max(224px,calc(32vw - 5px));max-width:352px}
-@media (orientation:landscape) and (max-width:620px){ #s-coach-sheet .hz-head{grid-template-columns:minmax(0,1fr) auto var(--side)}#s-coach-sheet .hz-head:has(.hz-view[hidden]){grid-template-columns:minmax(0,1fr) auto}#s-coach-sheet .hz-head .hz-vs{display:none} }   /* the smallest phone: the title and the round have the shirts' room, and the two ratings follow the round (renderHcSheet) */
+@media (orientation:landscape) and (max-width:620px){ #s-coach-sheet .hz-head{grid-template-columns:minmax(0,1fr) auto var(--side)}#s-coach-sheet .hz-head:has(.hz-view[hidden]){grid-template-columns:minmax(0,1fr) auto}#s-coach-sheet .hz-head .hz-vs{display:none} }   /* the smallest phone: the title has the shirts' room, and the two ratings are under it (.hz-rate) */
 /* The Club page: the club at the top, its six tiles in two rows of three over the rest of the screen */
 .cb-wrap{gap:10px}
 .cb-head{align-items:center;flex-wrap:nowrap}
@@ -4749,7 +4732,7 @@ marker.tc-run path{fill:var(--chalk)}
 #s-coach-run.has-bar{overflow:hidden auto;padding-bottom:0;padding-inline:max(var(--mpad),var(--sal)) max(var(--mpad),var(--sar))}
 .hx-wrap{gap:10px}
 .hx-wrap .head > div{flex:1 1 0}
-.hx-wrap .eyebrow,.hx-wrap .title{overflow:clip visible;white-space:nowrap}
+.hx-wrap .title{overflow:clip visible;white-space:nowrap}
 #s-coach-run .title{font-size:36px}
 .hx-main{display:grid;flex:1 1 auto;grid-template-columns:minmax(0,1.16fr) minmax(0,1fr);gap:12px;min-height:0;max-height:330px}
 .hx-left{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:8px;min-width:0;min-height:0}
@@ -4888,8 +4871,6 @@ marker.tc-run path{fill:var(--chalk)}
 @media (max-width:620px){ .cb-head:has(.cb-window:not([hidden])) .cb-yr{display:none} }   /* the smallest phone: the league's name whole beside the three buttons */
 .cb-window .hsub{margin:0;color:var(--flood);opacity:1;letter-spacing:.01em;text-transform:none;white-space:nowrap}
 @media (max-width:740px){ .mb-side > .btn.mb-go{min-width:88px;padding-inline:10px;font-size:16px}.mb-side{gap:6px}.mb-side > .btn{padding-inline:10px} }
-#hq-eyebrow:has(.hq-whose){display:flex;white-space:pre}
-.hq-whose{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 #s-club .cb-tiles .hk-stat{padding:6px 14px}   /* Minis' record in line with the tiles over it (the hub's own rule for the boxes was closer to the edge) */
 .cb-wanted .cb-sub{color:var(--flood)}   /* a full ground, with a step of it left to build */
 
@@ -4979,8 +4960,8 @@ marker.tc-run path{fill:var(--chalk)}
 .iv-who{position:absolute;inset:auto 0 0;margin:0;padding:28px 12px 10px;background:linear-gradient(transparent,rgba(5,12,8,.78) 28px,rgba(5,12,8,.94));color:rgba(244,241,232,.84);font:700 12px/1.25 var(--body)}
 .iv-who b{display:block;margin-bottom:3px;color:var(--chalk);font:900 20px/1 var(--display);letter-spacing:.02em;text-transform:uppercase}
 .iv-who span{display:block;text-wrap:balance}
-.iv-ask{display:grid;grid-template:"eye no" auto "q no" auto "ans ans" minmax(0,1fr)/minmax(0,1fr) auto;gap:0 10px;min-width:0;min-height:0;padding:12px 14px}
-.iv-ask .eyebrow{grid-area:eye;min-width:0;margin-bottom:4px;white-space:nowrap}
+.iv-ask{display:grid;grid-template:"q no" auto "res no" minmax(0,auto) "ans ans" minmax(0,1fr)/minmax(0,1fr) auto;gap:0 10px;min-width:0;min-height:0;padding:12px 14px}
+.iv-res{grid-area:res;min-width:0;margin:5px 0 0;color:var(--chalk-dim);font:700 13px/1.15 var(--body);white-space:nowrap}
 .iv-q{grid-area:q;min-width:0;margin:0;font:900 calc(var(--iv-k)*var(--iv-two,1)*var(--iv-q))/.98 var(--display);letter-spacing:.01em;text-transform:uppercase;text-wrap:balance}
 #iv-no{grid-area:no;align-self:start;width:auto;min-height:44px;padding:4px 12px;font-size:13px;white-space:nowrap}
 .iv-ans{grid-area:ans;display:flex;flex-direction:column;gap:7px;min-height:0;margin-top:9px}
@@ -4994,9 +4975,8 @@ marker.tc-run path{fill:var(--chalk)}
 .iv-ans .more .cr-chips{max-width:50%}
 .iv-out{display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0;padding:12px 14px}
 .iv-news{display:flex;flex:1 1 0;flex-direction:column;justify-content:safe center;gap:10px;min-height:0}
-.iv-news .eyebrow{white-space:nowrap}
 .iv-head{margin:0;font:900 calc(var(--iv-k)*var(--iv-head))/.98 var(--display);letter-spacing:.01em;text-transform:uppercase;text-wrap:balance}
-.iv-news p:not(.eyebrow){margin:0;font:700 calc(var(--iv-k)*var(--iv-line))/1.3 var(--body);text-wrap:balance}
+.iv-news p{margin:0;font:700 calc(var(--iv-k)*var(--iv-line))/1.3 var(--body);text-wrap:balance}
 #iv-go{flex:none;min-height:52px}
 :root:lang(ja) :is(.iv-q,.iv-head,.iv-say){word-break:keep-all;overflow-wrap:anywhere}
 @media (max-width:700px){
@@ -5043,7 +5023,20 @@ marker.tc-run path{fill:var(--chalk)}
 .eb-row{display:flex;align-items:center;gap:8px;min-width:0}
 .eb-row > :first-child{flex:0 1 auto;min-width:0}
 .eb-row > .derby{margin-block:-3px}
-@media (max-width:620px){ .hz-head .eb-row:has(.derby:not([hidden])){gap:5px}.hz-head .eb-row:has(.derby:not([hidden])) .eyebrow{letter-spacing:.02em} }   /* the round, the two ratings and the word on one line */
+/* ===== The team, the squad and the match pages with fewer words (the owner, 27 Dec 2026: "Take out the subheaders and superfluous text. Make the UI cleaner") ===== */
+.hz-rate{display:none}
+@media (orientation:landscape) and (max-width:620px){ .hz-rate{display:block;margin:0;color:var(--chalk-dim);font:700 13px/1 var(--body);font-variant-numeric:tabular-nums;white-space:nowrap} }   /* the two ratings, where the two shirts have no room */
+.hq-view:lang(en) .hq-head .lbl{font-size:11px}   /* Loosehead and Tighthead alone leave the room */
+#hn-line{margin:0}
+@media (orientation:landscape) and (max-height:350px){ .hn-who > div{gap:2px}#s-coach-player h2.title{font-size:32px} }
+.hr-mid{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.hr-mid .lbl{margin:0;font-size:11px;white-space:nowrap}   /* which game it was, over its score */
+.hy-lists > .hy-list:only-child{grid-column:1 / -1}
+#s-coach-close .hy-lists:has(.cm-close) > .hy-list:first-child:has(+ .cm-close){grid-column:1 / -1}   /* nobody retired, or nobody from the academy: the one list has the width */
+#s-coach-close .hy-lists:has(.cm-close) > .hy-list:first-child:has(+ .cm-close) ul{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.hn-h + .hn-rule{margin-top:0}
+#tk.cq-card{grid-template-areas:"q back" "score back" "opts opts"}   /* a talk: the question, and under it the score it is about */
+.tk-score{grid-area:score;min-width:0;margin:0;color:var(--chalk-dim);font:700 14px/1.2 var(--body);white-space:nowrap}
 /* the line on the Club page, 44px, over the tiles, which are that much lower */
 .btn.cb-news{display:grid;flex:none;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;min-height:44px;padding:2px 14px;border-color:var(--rule);border-radius:8px;background:var(--panel);text-align:left}
 .btn.cb-news[hidden]{display:none}
