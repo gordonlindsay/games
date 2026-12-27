@@ -993,7 +993,8 @@ python3 tools/blender/contact_sheet.py sheet.png      # a tinted contact sheet o
 
 **That finish on the new people (2026-12-27, 1.32).** The people have shaders of their own for the full setting (`p3Full`, `src/people-3d.js`): the ground's light and grade, a knit and the light on its nap, hollows of the folds darker, mud that is specks and smears, water on wet kit, light through the edge of skin, strands in the hair. The folds are the hung cloth's own. The dark on the turf is laid from their own joints (`p3Marks`, `src/look-3d.js`).
 - **The cheap setting is 1.31's people, to the pixel**, and pays nothing for the rest. `tools/people/as-1.31.js` is that drawing, frozen, for the check.
-- **A slow phone** gives up the finish first, then the size of the picture, then the new people. What the cheap setting needs is made in the quiet before play (`r3SpareStep`), so going to it in play makes nothing. If play came first, it is made a piece a frame behind the full picture.
+- **A slow phone** gives up the finish first, then the size of the picture, then the new people. What the cheap setting needs is made in the quiet before play (`r3SpareStep`), so going to it in play makes nothing. If play came first, it is made a piece a frame behind the full picture, and those frames are not counted in the phone's pace (`r3Pace`).
+- **The finish takes nothing away.** Where the picture of grass blades fades, a few metres out, 1.31's nap takes over. A dark face keeps its brown in the rain, a dark hairline, an eye and a black boot stay dark, and a shaved head keeps its stubble. The check holds each of these against the cheap setting's own picture.
 - **Where each picture sits on the graphics chip** is `R3_UNIT` (`src/replay-3d.js`): one place each. A new picture needs a new one.
 - **Checked** by `node tools/look-people.mjs` (default gate).
 

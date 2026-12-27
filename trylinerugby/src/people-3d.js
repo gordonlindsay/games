@@ -283,29 +283,32 @@ void main(){vec2 t=texture(uPic,vU).rg;float a=clamp((t.g-.42)/max(fwidth(t.g),.
     shade:[R3_HEAD_GLSL + bend + 'void main(){vec4 W;mat3 M;bend(W,M);gl_Position=uView*W;}', R3_HEAD_GLSL + 'out vec4 o;void main(){o=vec4(1.);}'],
   };
 };
+const P3_HUE = `
+vec3 hue(vec3 h,float k){float rich=(h.x-h.z)/max(h.x,1e-3);return mix(h,dot(h,vec3(.3,.59,.11))*vec3(1.42,.90,.30),.58*clamp(rich,0.,1.)*k);}`;   // no ginger or blond is as bright as paint, on his head or in the stubble on it
 /* The same man on the full setting (src/look-3d.js, and its switches): the ground's own light and grade; a knit in his kit, the hollows of its folds darker,
    light on its nap, the sky in it when it is wet; light through the edge of his skin, and a shine on it that comes and goes; strands in his hair. The folds
    are the hung cloth's own, from his normal map, so src/look-3d.js's are not laid on top. Its noise is read from the picture, where the cheap one works it out */
 const p3Full = () => ({
-  manFull:[p3Shaders().man[0], R3_HEAD_GLSL + R3_FINE_LIGHT + `
+  manFull:[p3Shaders().man[0], R3_HEAD_GLSL + R3_NOISE + R3_FINE_LIGHT + P3_HUE + `
 in vec3 vW,vR,vT,vN,vA,vB,vC;in vec4 vI;in vec2 vU,vQ;out vec4 o;
 uniform sampler2D uKit,uNum,uNrm,uAlb,uBump;uniform vec2 uCell;uniform float uTeam,uMud,uWet,uNear,uRim,uSeed,uShaved;uniform vec3 uCol[${R3_PARTS.length}],uIris;
 void main(){
  float part=floor(vI.x+.5),ao=vI.y/255.;bool cloth=part>.5&&part<4.5,skin=part<.5;vec3 V=normalize(uEye-vW),N=normalize(vN),nr=N,base,trim=uCol[2];
  vec2 at=uSeed*vec2(.071,.113);vec4 grit=mix(texture(uBump,vR.xz*1.7+at,.7),texture(uBump,vR.yz*1.7+at+.37,.7),smoothstep(.45,.80,abs(N.x)));   // soft in z, fine in w: from the front and from the side, one going over into the other, a little blurred, so that it does not crawl
- vec4 mat=vec4(14.,.035,.05,.34);float dip=0.;   // how tight the shine is, how strong, how much of the sky, and the light on the nap
+ vec3 step3=fwidth(vR);vec4 mat=vec4(14.,.035,.05,.34);float dip=0.,top=0.;   // how tight the shine is, how strong, how much of the sky, and the light on the nap
  if(part<5.5){vec3 t=texture(uNrm,vU).xyz*2.-1.,d=t-N;float k=part>.5&&part<3.5?.95:.22;nr=t+d*k+vT;dip=cloth?dot(d,d):0.;}
  if(skin){vec3 t=texture(uAlb,vU).rgb;base=uCol[5]*.80*pow(max(t/.6,0.),vec3(1.6));mat=vec4(24.,.085,.10,0.);
   float scalp=smoothstep(1.660,1.690,vR.z-.30*max(0.,vR.y-.02)+.10*smoothstep(.0,-.08,vR.y)-.02+.055*smoothstep(.02,-.05,vR.y))*step(1.5,vR.z);
-  base*=mix(vec3(.95,.91,.89),vec3(1.05,1.04,1.03),grit.z);base=mix(base,uCol[6],scalp*(uShaved>.5?.62+.30*grit.w:.97));}
+  base*=mix(vec3(.95,.91,.89),vec3(1.05,1.04,1.03),grit.z);top=scalp;float thick=.97;if(uShaved>.5&&scalp>0.)thick=.6+.8*(n3(vR*900.)*.5-.25)*(1.-smoothstep(1.5,5.,900.*max(step3.x,max(step3.y,step3.z))));   // stubble, a grain at a time, until a grain is smaller than a dot of the picture
+  base=mix(base,hue(uCol[6],1.),scalp*thick);}
  else if(part<1.5){base=texture(uKit,vec2((clamp(vQ.x+.5,0.,1.)*.98+.01+uTeam)*.5,(1.5-vQ.y)/.6)).rgb;
   vec2 q=vec2(vQ.x+.15,1.385-vQ.y)/.30;if(vR.y<0.&&vI.z<60.&&q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.){vec4 t=texture(uNum,(uCell+q)*.25);base=mix(base,t.rgb,t.a);}
   base=mix(base,trim,smoothstep(.548,.554,vI.z/255.));}
  else if(part<2.5)base=trim;
  else if(part<3.5){base=uCol[3];mat=vec4(20.,.06,.09,.24);}
  else if(part<4.5){base=mix(uCol[4],trim,smoothstep(.238,.232,vQ.y));base*=.93+.07*sin(atan(vR.y-.02,abs(vR.x)-.17)*46.);mat=vec4(9.,.015,.02,.44);}
- else if(part<5.5){base=mix(uCol[7]*.35+.02,uCol[7],smoothstep(.014,.018,vQ.y));mat=vec4(44.,.26,.30,0.);}
- else{vec2 e=(vU-.5)*2.;float r=length(e);base=vec3(.40,.36,.33);if(vU.x>0.){base=mix(base,uIris*.55,smoothstep(.70,.62,r));base=mix(base,vec3(.012),smoothstep(.36,.28,r));}base*=mix(1.,.45,smoothstep(.05,.45,e.y));mat=vec4(160.,.7,.30,0.);}
+ else if(part<5.5){base=mix(uCol[7]*.35+.02,uCol[7],smoothstep(.014,.018,vQ.y));mat=vec4(44.,.26,.10,0.);}
+ else{vec2 e=(vU-.5)*2.;float r=length(e);base=vec3(.40,.36,.33);if(vU.x>0.){base=mix(base,uIris*.55,smoothstep(.70,.62,r));base=mix(base,vec3(.012),smoothstep(.36,.28,r));}base*=mix(1.,.45,smoothstep(.05,.45,e.y));mat=vec4(160.,.7,.08,0.);}
 #ifdef CLOTH
  if(cloth){vec2 w=vU*900.;float k=1.-smoothstep(.15,.6,max(fwidth(w.x),fwidth(w.y)));vec2 c=sin(w*3.14);nr+=vec3(c.x,c.y,-c.x)*.10*k;base*=(1.-.12*k*(.5+.5*c.x*c.y))*(1.04-min(.34,dip*1.5))*(.90+.20*grit.w);}
 #endif
@@ -329,21 +332,20 @@ void main(){
 #endif
  float f=fe*fe,sp=(mat.y+wet*(skin?.10:.13))*(1.-m*.75)*(.55+.9*grit.w),up=reflect(-V,n).y;
  c+=uSunC*pow(nh,mix(mat.x,max(mat.x,40.),wet*.7))*sp*s*ao;
- c+=mix(uBounce,uSky*1.4,smoothstep(-.15,.45,up))*(mat.z+wet*.16)*(.20+f*1.2)*open*ao*(1.-m*.7);
+ c+=mix(uBounce,uSky*1.4,smoothstep(-.15,.45,up))*(mat.z+wet*(skin?.05:.16))*(1.-.8*top)*((skin?.10:.20)+f*1.2)*open*ao*(1.-m*.7);   // what lies flat over a dark face turns it grey: skin shows little of the sky, wet or dry, and the hairline next to none
  c+=base*(uSky+uSunC*.35*s)*mat.w*fe*open*(1.-wet*.6);
 #else
  c+=uSunC*pow(nh,14.)*.02*s*ao;
 #endif
  c+=(uSky*.55+uSunC*.25)*fe*fe*uRim*(.35+.65*max(0.,n.y*.6+.4))*mix(vec3(1.),base,.55)*ao*(cloth?.55:.40);
  o=vec4(tone(haze(c,vW)),uNear);}`],
-  hairFull:[p3Shaders().hair[0].replace('out vec2 vU;', 'out vec2 vU;out vec3 vZ;').replace('vU=aU;', 'vU=aU;vZ=mat3(uModel)*vec3(uHead[0].z,uHead[1].z,uHead[2].z);'), R3_HEAD_GLSL + R3_FINE_LIGHT + `in vec3 vW,vN,vZ;in vec2 vU;out vec4 o;uniform sampler2D uPic;uniform vec3 uHair;uniform float uNear,uRim,uWet,uCloth;
+  hairFull:[p3Shaders().hair[0].replace('out vec2 vU;', 'out vec2 vU;out vec3 vZ;').replace('vU=aU;', 'vU=aU;vZ=mat3(uModel)*vec3(uHead[0].z,uHead[1].z,uHead[2].z);'), R3_HEAD_GLSL + R3_FINE_LIGHT + P3_HUE + `in vec3 vW,vN,vZ;in vec2 vU;out vec4 o;uniform sampler2D uPic;uniform vec3 uHair;uniform float uNear,uRim,uWet,uCloth;
 void main(){vec2 t=texture(uPic,vU).rg;float a=clamp((t.g-.42)/max(fwidth(t.g),.08)+.5,0.,1.);if(a<(uNear<1.?.5:.08))discard;vec3 n=normalize(vN),V=normalize(uEye-vW),H=normalize(uSun+V);
  float s=mix(1.,lit(vW,n),uShade),nl=dot(n,uSun),d=max(0.,nl*.7+.3)*mix(.25,1.,s),g=t.r/.43,nv=max(dot(n,V),0.),fe=(1.-nv)*(1.-nv),k=1.-.30*uWet;
- float rich=(uHair.x-uHair.z)/max(uHair.x,1e-3);vec3 hue=mix(uHair,dot(uHair,vec3(.3,.59,.11))*vec3(1.42,.90,.30),.58*clamp(rich,0.,1.)*(1.-uCloth));   // no ginger or blond is as bright as paint
- vec3 c=hue*k*pow(g,mix(1.7,1.5,uCloth))*(mix(uBounce,uSky,n.y*.5+.5)*mix(.62,.85,n.y*.5+.5)+uSunC*d);
+ vec3 own=hue(uHair,1.-uCloth),c=own*k*pow(g,mix(1.7,1.5,uCloth))*(mix(uBounce,uSky,n.y*.5+.5)*mix(.62,.85,n.y*.5+.5)+uSunC*d);
 #ifdef SHINE
  if(uCloth<.5){vec3 z=normalize(vZ-n*dot(vZ,n)+1e-4);float h=dot(normalize(z+n*(.06+.22*(g-1.))),H),j=dot(normalize(z-n*(.12-.22*(g-1.))),H),up=smoothstep(-.05,.35,nl)*s;   // two lights along the strands: the hair's outside, and through it, in its own colour
-  c+=uSunC*up*g*(vec3(.030+.05*uWet)*pow(max(0.,1.-h*h),40.)+hue*.22*pow(max(0.,1.-j*j),12.));}
+  c+=uSunC*up*g*(vec3(.030+.05*uWet)*pow(max(0.,1.-h*h),40.)+own*.22*pow(max(0.,1.-j*j),12.));}
  else c+=uHair*(uSky+uSunC*.35*s)*.22*fe+uSunC*(.012+.05*uWet)*pow(max(dot(n,H),0.),18.)*s;
 #else
  c+=uSunC*uHair*.06*pow(max(dot(n,H),0.),16.)*g*s;

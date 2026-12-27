@@ -143,7 +143,7 @@ void main(){vec3 n=normalize(vN),c;
   float d=max(0.,dot(n,uSun))*s,ao=vU.x>.5?mix(.5,1.,smoothstep(0.,.35,vW.y)):1.,nv=max(dot(n,V),0.);c=b*(mix(uBounce,uSky,n.y*.5+.5)*ao+uSunC*d);c+=uSunC*pow(max(dot(n,normalize(uSun+V)),0.),p)*g*s;
   c+=mix(uBounce,uSky*1.5,smoothstep(-.15,.45,reflect(-V,n).y))*env*(.2+1.2*pow(1.-nv,4.));}
  o=vec4(tone(haze(c,vW)),1.);}`],
-  turf:[R3_SHADERS.turf[0], R3_HEAD_GLSL + R3_FINE_LIGHT + R3_LINES + `
+  turf:[R3_SHADERS.turf[0], R3_HEAD_GLSL + R3_NOISE + R3_FINE_LIGHT + R3_LINES + `
 in vec3 vW;out vec4 o;uniform sampler2D uTurf,uNoise;uniform float uHas,uRain,uNight,uClub,uTime,uDew;uniform vec3 uEnd0,uEnd1,uThru;uniform vec4 uLamp[3];
 float cell(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 void main(){
@@ -157,6 +157,8 @@ void main(){
  float bare=smoothstep(.72,1.25,c.r/max(c.g,1e-3));
  float calm=1.-.80*smoothstep(.012,.07,px);c*=1.+(big.r-.5)*.26+(mid.r-.5)*.24*calm;c=mix(c,c*vec3(1.24,1.05,.74),smoothstep(.55,.85,big.a)*.42*(1.-bare));
  float blade=tip.b;c*=mix(1.,(.30+1.10*blade)*(.72+.56*tip.r),k*(1.-bare*.6));c+=k*(1.-bare)*vec3(.026,.045,.006)*smoothstep(.60,.92,blade);
+ if(px<.22){float o=1.-k*.8,kf=(1.-smoothstep(.004,.05,px))*o,k2=(1.-smoothstep(.02,.22,px))*o,a=n2(p*vec2(46.,120.)),b=n2(p*vec2(130.,52.)+7.);   // where the picture of blades has faded, the nap of the cheap setting's grass, which has no tile to show
+  c*=1.+kf*((a+b-1.)*.62)+k2*(n2(p*9.)-.5)*.26;c+=kf*(1.-bare)*vec3(.015,.025,.004)*smoothstep(.70,1.,a*b*1.6);}
  c=mix(c,vec3(.082,.056,.032)*(.6+.8*mid.a),bare*.6);
  if(!on){float d=max(max(-p.x,p.x-120.),max(-p.y,p.y-70.));if(uClub<.5)c=mix(c,vec3(.050,.056,.060)*(.8+.4*mid.r),smoothstep(3.7,3.9,d));far=smoothstep(8.,22.,d);if(uClub<.5)c=mix(c,uFogC*.42,far);}
  else{if(p.x<10.)c=mix(c,uEnd0*.5,.14);if(p.x>110.)c=mix(c,uEnd1*.5,.14);}

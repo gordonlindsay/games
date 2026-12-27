@@ -559,7 +559,7 @@ function r3BallModel(p, x, spin) {
 function r3Pace() {                                         // a slow phone gets a smaller picture, and one that is slow even then gets its 2D replay back
   const now = performance.now(), gap = now - R3.last, first = !R3.last, G = R3.gaps;
   R3.last = now;
-  if (R3.due) r3Cheap();
+  if (R3.due) { r3Cheap(); G.length = 0; return true; }     // a frame that makes a piece of the cheap setting is as long as the piece takes to make: it says nothing of the phone's pace
   if (first) { G.length = 0; return true; }
   if (G.push(gap) < 15 && (G.length < 5 || G.reduce((a, b) => a + b, 0) < 1500)) return true;
   const pace = G.sort((a, b) => a - b)[G.length >> 1];      // the middle one of fifteen (of five, when they are slow): one long gap while the shaders are made, or in another app, is not a slow phone
