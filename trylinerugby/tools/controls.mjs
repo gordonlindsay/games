@@ -1,12 +1,16 @@
 // The controls as the owner asked for them (27 Dec 2026, 1.41): "L1 should be change player. Triggers are either R1 or L2 or R2 should be
 // sprint, that's fine. X to be switch or pass. Circle to be tackle. And we need to think about kick. I think that should be triangle", by pop-up
-// "Square for the longer pass", and the runner's moves on one flick of a Move button or of a controller's right stick.
+// "Square for the longer pass", and the runner's moves on one flick of a Move button or of a controller's right stick. Then the phone's four (27 Dec, 1.42):
+// "the buttons should be arranged in a similar diamond pattern to a PS controller, just with a slightly larger pass/tackle", Move now Skill, and "keep
+// the skill button there, but faded if not in possession, so that the layout remains familiar".
 //   1. the README's own table (Controls), every moment by every button, pressed cell by cell on a stubbed controller, and that each press does it
 //   2. a press keeps its job: the ball lost, won or passed while it is held, two buttons with one job, Sprint's three, a release after anything
 //   3. Square: the second man out, further while it is held, the stick's side, the better side; X and its hold as they were
 //   4. cards from a controller: the tutorial's, the penalty's and a page's hint, as in any menu
-//   5. in Chrome with real touches: Move at every phone size with and without an iPhone's insets, over nothing and clear of the steering zone, the
-//      hint card and the home bar; flicked every way in every camera with one finger steering and one on Sprint; a tap; its names; what makes nothing
+//   5. in Chrome with real touches: the four places, their sizes and gaps at every phone size, with no insets, an iPhone's and a wider one's, the same
+//      with the ball, without it and in a close-up, clear of everything else on the screen; Skill's names; Skill faded without the ball, and nothing
+//   6. flicked every way in every camera with one finger steering and one on Sprint; a tap; what makes nothing
+//   8. a turnover, both ways, with a finger on each button
 //   node tools/controls.mjs   (about a minute; NO_BROWSER=1 leaves out 5). Exits 1 on any failure.
 import fs from 'node:fs';
 import http from 'node:http';
@@ -81,7 +85,7 @@ const WHEN = {
 /* what a press did, in the words of the screen: the slot's button it reached and the word that button reads, or what a controller has of its own */
 function word(when, seat = 0) {
   const inp = inputs[seat], as = inp.as.a || inp.as.b, shown = (b, l) => ($(b).hidden ? 'None' : $(l).textContent);
-  if (inp.mv) return 'Move';
+  if (inp.mv) return 'Skill';
   if (inp.cPressed) return $('btnC').hidden ? 'None' : 'Sprint';
   if (!inp.aPressed && !inp.bPressed) return 'None';
   if (M().tut) return inp.aPressed ? 'Next' : 'None';      // under the card the second button only stays held, for a drop goal's
@@ -138,6 +142,9 @@ await section('2 a press keeps its job', () => {
   { const s = open(0); gp.axes[0] = 1; step(6); const v = s.c.vx; gp.axes[3] = 1; step(1); gp.axes[3] = 0; step(1); ok(s.m.stats.run_stepR === 1 && I.jx === 1 && s.c.vx > v, 'the left stick runs him on all the while'); gp.axes[0] = 0; step(1); }
   for (const b of ['R1', 'R2', 'L2']) for (const [ax, v, want] of [[2, 1, 'goose'], [2, -1, 'hand'], [3, -1, 'stepL'], [3, 1, 'stepR']]) { // Top's camera, so toward the line is right. The owner, 27 Dec 2026: "Mimic fifa moves for skills / I think it is R1 and right stick?" There the right stick makes them and R1 is a sprint: with a Sprint button down it is the same move, and he sprints on
     const s = open(0); set(b, true); step(2); gp.axes[ax] = v; step(1); gp.axes[ax] = 0; step(1); ok(s.m.stats['run_' + want] === 1 && s.m.stats.run0 === 1 && I.cDown, `${b} held with the right stick is ${want}, sprinting on`); set(b, false); }
+  for (const kind of ['past', 'pass']) { cut({ duel:true, kind, own:0, open:1 }); M().kids = true; edges(); set('Circle', true); ok(I.aPressed, `Kids, ${kind}: any press counts, Circle too`); set('Circle', false); M().kids = false; edges(); set('Circle', true); ok(!I.aPressed, `and at the other levels Circle has no part in ${kind}`); set('Circle', false); }
+  for (const b of ['X', 'Circle', 'Square', 'Triangle', 'L1']) { // the scene after a ruck won back: any button skips it, and is nothing else
+    const s = open(0), X = T.scenes3d.state; X.ruck = { t:0.2, press:false }; set(b, true); ok(!X.ruck.press, `${b} already on its way as the scene comes up is not a skip`); set(b, false); X.ruck.t = 0.6; set(b, true); ok(X.ruck.press && !I.aDown && !I.bDown, `${b} skips the scene, and is no pass or kick`); X.ruck = null; set(b, false); step(3); ok(s.m.ball.state === 'held' && !s.m.stats.kicks, `nor is ${b} let go`); }
   { const s = open(0); set('R3', true); set('R3', false); step(1); ok(s.m.stats.run0 === 1 && (s.m.stats.run_dummyL || s.m.stats.run_dummyR), 'the right stick pressed in is a Dummy'); }
   letGo();
 });
@@ -197,7 +204,7 @@ async function browserChecks() {
   async function page(w, h, o = {}) {
     const ctx = await browser.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:1, isMobile:!o.desk, hasTouch:!o.desk, serviceWorkers:'block' }), P = await ctx.newPage(), errors = [], cdp = await ctx.newCDPSession(P), pts = new Map();
     P.on('pageerror', e => errors.push(e.message));
-    if (o.insets) await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets:{ top:0, left:47, bottom:21, right:47 } });
+    if (o.insets) await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets:{ top:0, left:o.insets === 62 ? 62 : 47, bottom:21, right:o.insets === 62 ? 62 : 47 } });
     await P.addInitScript(() => localStorage.setItem('tryline.v1', JSON.stringify({ settings:{ union:'ENG', cam:2, camPick:true, tut:['past', 'pass', 'tackle', 'block', 'scrum', 'lineout', 'goal', 'drop', 'maul'], coach:false, calls:0 } })));
     await P.goto(base + 'index.html'); await P.waitForFunction(() => window.__tryline?.debug); await P.evaluate(() => document.fonts.ready);
     /* open play with the ball, held still between touches: the match's own loop runs the page, and hold() puts everyone back each frame */
@@ -219,33 +226,56 @@ async function browserChecks() {
   }
   const only = process.env.ONLY || '';
   try {
-    if (!only || only === 'sizes') await section('5 Move at every size', async () => {
-      for (const [w, h] of [[844, 390], [844, 340], [667, 375], [667, 320], [568, 320]]) for (const insets of [false, true]) {
-        const F = await page(w, h, { insets }), at = `${w}x${h}${insets ? ' insets' : ''}`;
-        const g = await F.ev(() => {
-          const $ = id => document.getElementById(id), T = window.__tryline, R = id => { const r = $(id).getBoundingClientRect(); return { l:r.left, t:r.top, r:r.right, b:r.bottom, w:r.width, x:r.left + r.width/2, y:r.top + r.height/2, on:r.width > 0 && !$(id).hidden }; };
-          const cs = getComputedStyle(document.documentElement), n = k => parseFloat(cs.getPropertyValue(k)) || 0, out = { m:R('btnM'), a:R('btnA'), b:R('btnB'), c:R('btnC'), z:R('zone'), ins:[n('--sal'), n('--sar'), n('--sab')], W:innerWidth, H:innerHeight };
-          const pt = (x, y) => { const e = document.elementFromPoint(x, y); return e && (e.closest('button') || e).id; }, mid = r => [[0, 0], [-0.9, 0], [0.9, 0], [0, -0.9], [0, 0.9]].map(([x, y]) => pt(r.x + x*r.w/2, r.y + y*r.w/2)); out.hit = { m:mid(out.m), a:mid(out.a), b:mid(out.b), c:mid(out.c) };
-          T.debug.settings().hints = true; T.debug.hintOpen()[0].cur = 'step'; T.debug.syncHints('Pass', 'Kick'); T.debug.hintOpen()[0].cur = 'step'; const h = T.debug.hintFor(0); out.card = h ? h.title : ''; const hc = $('hc0'); hc.hidden = false; out.hc = R('hc0'); hc.hidden = true; T.debug.settings().hints = false; T.debug.hintOpen()[0].cur = null;
-          const cap = $('md-caption'); cap.textContent = 'Analyst · Australia turn defence into attack from deep inside their own half'; cap.hidden = false; out.cap = R('md-caption'); out.ring = R('stick'); cap.hidden = true;
-          return out; });
-        const gap = q => Math.hypot(g.m.x - q.x, g.m.y - q.y) - g.m.w/2 - q.w/2;
-        ok(g.m.on && Math.abs(g.m.w - 68) < 0.5 && g.m.l >= g.ins[0] && g.m.r <= g.W - g.ins[1] && g.m.t >= 0 && g.m.b <= g.H - g.ins[2] - 6, `${at}: Move is whole, 68px, over the home bar's strip (${g.m.x.toFixed(0)}, ${g.m.y.toFixed(0)}; foot ${(g.H - g.m.b).toFixed(0)}px, inset ${g.ins[2]})`);
-        ok(gap(g.a) >= 6 && gap(g.b) >= 6 && gap(g.c) >= 6, `${at}: clear of Pass, Kick and Sprint (${[g.a, g.b, g.c].map(q => gap(q).toFixed(0)).join(', ')}px)`);
-        ok(g.m.l >= g.z.r + 4, `${at}: and of the steering zone (${(g.m.l - g.z.r).toFixed(0)}px)`);
-        ok(g.m.x < g.b.x && g.m.y > g.b.y, `${at}: left of Kick and below it`); if (insets) ok(g.ins[0] === 47 && g.ins[2] === 21, `${at}: the insets are on (${g.ins})`);
-        ok(Object.entries(g.hit).every(([k, ids]) => ids.every(id => id === { m:'btnM', a:'btnA', b:'btnB', c:'btnC' }[k])), `${at}: a finger anywhere on a button is on that one (${JSON.stringify(g.hit)})`);
-        ok(g.hc.r <= g.m.l || g.hc.b <= g.m.t, `${at}: clear of the hint card`); ok(g.cap.r <= g.m.l - 4 && g.cap.l >= g.ring.r && g.cap.b <= g.H - g.ins[2] && g.cap.w > 100, `${at}: the commentary's line between the stick and Move, over neither (${g.cap.l.toFixed(0)} to ${g.cap.r.toFixed(0)}; ${g.ring.r.toFixed(0)}, ${g.m.l.toFixed(0)})`);
-        // its names, under a resting finger: whole on the screen, over no other button, each clear of the rest, 11px and more
-        await F.down(3, g.m.x, g.m.y); await wait(480);
-        const nm = await F.ev(() => { const $ = id => document.getElementById(id); return { up:!$('mv-names').hidden, list:['mv-u', 'mv-l', 'mv-r', 'mv-d'].map(i => { const e = $(i), r = e.getBoundingClientRect(); return { t:e.textContent, l:r.left, top:r.top, r:r.right, b:r.bottom, px:parseFloat(getComputedStyle(e).fontSize), cut:e.scrollWidth > e.clientWidth + 1 }; }) }; });
-        const box = (q, c) => Math.hypot(c.x - Math.max(q.l, Math.min(c.x, q.r)), c.y - Math.max(q.top, Math.min(c.y, q.b))) - c.w/2, meet = (p, q) => p.l < q.r && q.l < p.r && p.top < q.b && q.top < p.b;
-        ok(nm.up && nm.list.map(q => q.t).join() === 'Goose Step,Step Left,Step Right,Hand-Off', `${at}: a finger resting on it sees the four names (${nm.list.map(q => q.t)})`);
-        ok(nm.list.every(q => q.l >= 0 && q.r <= g.W && q.b <= g.H - 1 && q.px >= 11 && !q.cut && [g.a, g.b, g.c].every(c => box(q, c) >= 0)) && nm.list.every((p, i) => nm.list.every((q, k) => k <= i || !meet(p, q))), `${at}: whole, over no other button and clear of each other (${nm.list.map(q => `${q.l.toFixed(0)}-${q.r.toFixed(0)},${q.b.toFixed(0)}`)})`);
-        await F.up(3); await wait(60); ok(await F.ev(() => document.getElementById('mv-names').hidden && window.moves() === 'nothing'), `${at}: letting go makes nothing, and they go`);
-        await F.ev(() => window.ball(1)); await wait(60); ok(await F.ev(() => document.getElementById('btnM').hidden), `${at}: no Move without the ball`);
+    if (!only || only === 'sizes') await section('5 the diamond at every size', async () => {
+      for (const [w, h] of [[844, 390], [844, 340], [667, 375], [667, 320], [568, 320]]) for (const insets of [0, 47, 62]) {
+        const F = await page(w, h, { insets }), at = `${w}x${h}, insets ${insets}`, B = { m:'btnM', a:'btnA', b:'btnB', c:'btnC' };
+        const look = () => F.ev(() => { const o = {}; for (const [k, id] of [['m', 'btnM'], ['a', 'btnA'], ['b', 'btnB'], ['c', 'btnC']]) { const e = document.getElementById(id), r = e.getBoundingClientRect(), s = e.querySelector('span'), t = s.getBoundingClientRect(), cs = getComputedStyle(e); o[k] = { x:r.left + r.width/2, y:r.top + r.height/2, w:r.width, h:r.height, on:!e.hidden && r.width > 0, word:s.textContent, wl:t.left - r.left, wr:r.right - t.right, px:parseFloat(getComputedStyle(s).fontSize), dim:+cs.opacity, off:e.classList.contains('off'), idle:e.classList.contains('idle') }; } return o; });
+        await wait(200); const ours = await look(), g = await F.ev(() => {
+          const $ = id => document.getElementById(id), T = window.__tryline, R = e => { const r = e.getBoundingClientRect(); return { l:r.left, t:r.top, r:r.right, b:r.bottom, w:r.width }; }, cs = getComputedStyle(document.documentElement), n = k => parseFloat(cs.getPropertyValue(k)) || 0;
+          const out = { zone:R($('zone')), ring:R($('stick')), pause:R($('b-pause')), bug:R(document.querySelector('.bug')), sub:R($('h-sub')), ins:[n('--sal'), n('--sar'), n('--sab')], W:innerWidth, H:innerHeight };
+          const pt = (x, y) => { const e = document.elementFromPoint(x, y); return e && (e.closest('button') || e).id; }, mid = id => { const r = R($(id)); return [[0, 0], [-0.9, 0], [0.9, 0], [0, -0.9], [0, 0.9]].map(([x, y]) => pt((r.l + r.r)/2 + x*r.w/2, (r.t + r.b)/2 + y*r.w/2)); }; out.hit = { m:mid('btnM'), a:mid('btnA'), b:mid('btnB'), c:mid('btnC') };
+          T.debug.settings().hints = true; T.debug.hintOpen()[0].cur = 'step'; T.debug.syncHints('Pass', 'Kick'); T.debug.hintOpen()[0].cur = 'step'; const hc = $('hc0'), said = T.debug.hintFor(0); out.said = said ? said.rows[0].chips[0].label + ' ' + said.rows[0].text : ''; hc.hidden = false; out.card = R(hc); hc.hidden = true; T.debug.settings().hints = false; T.debug.hintOpen()[0].cur = null;
+          const cap = $('md-caption'); cap.textContent = 'Analyst · Australia turn defence into attack from deep inside their own half'; cap.hidden = false; out.cap = R(cap); cap.hidden = true;
+          const st = $('h-cap'), was = st.hidden; st.hidden = false; out.star = R(st); st.hidden = was; const cue = $('practice-cue'), cw = cue.hidden; cue.hidden = false; out.cue = R(cue); cue.hidden = cw; return out; });
+        const all = Object.entries(ours), gap = (p, q) => Math.hypot(p.x - q.x, p.y - q.y) - (p.w + q.w)/2, gaps = all.flatMap(([k, p], i) => all.slice(i + 1).map(([j, q]) => [k + j, gap(p, q)]));
+        ok(ours.a.w === 96 && ['m', 'b', 'c'].every(k => ours[k].w >= 66 && ours[k].w <= 68 && ours[k].h === ours[k].w), `${at}: the big one 96px, the other three alike (${all.map(([k, q]) => k + ' ' + q.w).join(', ')})`);
+        ok(Math.abs(ours.b.x - ours.a.x) < 1 && Math.abs(ours.m.y - ours.c.y) < 1 && ours.m.x < ours.a.x && ours.c.x > ours.a.x && ours.b.y < ours.m.y && ours.a.y > ours.m.y && Math.abs(ours.a.x - ours.m.x - (ours.c.x - ours.a.x)) < 1, `${at}: a diamond: Kick over Pass, Skill left and Sprint right of the middle, level (${all.map(([k, q]) => `${k} ${q.x.toFixed(0)},${q.y.toFixed(0)}`).join('; ')})`);
+        ok(gaps.every(([, d]) => d >= 6) && Math.max(...gaps.filter(([k]) => !/^(mc|ab)$/.test(k)).map(x => x[1])) - Math.min(...gaps.map(x => x[1])) < 3, `${at}: 6px or more between any two, and the four gaps even (${gaps.map(([k, d]) => k + ' ' + d.toFixed(0)).join(', ')})`);
+        if (w === 844 && h === 390 && insets === 47) ok([['m', 624, 232], ['b', 691, 165], ['c', 758, 232], ['a', 691, 317]].every(([k, x, y]) => Math.hypot(ours[k].x - x, ours[k].y - y) < 4), `${at}: where the owner's picture has them`);
+        ok(all.every(([, q]) => q.on && q.x - q.w/2 >= g.zone.r + 4 && q.x + q.w/2 <= g.W - Math.max(g.ins[1], 6) && q.y - q.w/2 >= 0 && q.y + q.w/2 <= g.H - g.ins[2]), `${at}: whole, clear of the steering zone, the edge and the home bar (${(ours.m.x - ours.m.w/2 - g.zone.r).toFixed(0)}px from the zone, ${(g.H - ours.a.y - ours.a.w/2).toFixed(0)}px from the foot)`);
+        ok(g.ins[0] === insets && g.ins[2] === (insets ? 21 : 0), `${at}: the insets are on (${g.ins})`);
+        ok(all.every(([, q]) => q.wl >= 4 && q.wr >= 4 && q.px >= 11) && new Set(['m', 'b', 'c'].map(k => ours[k].px)).size === 1 && all.map(([, q]) => q.word).join() === 'Skill,Pass,Kick,Sprint', `${at}: each word inside its button, the three small ones one size (${all.map(([, q]) => `${q.word} ${q.px}px`).join(', ')})`);
+        ok(Object.entries(g.hit).every(([k, ids]) => ids.every(id => id === B[k])), `${at}: a finger anywhere on a button is on that one (${JSON.stringify(g.hit)})`);
+        const box = (q, c) => Math.hypot(c.x - Math.max(q.l, Math.min(c.x, q.r)), c.y - Math.max(q.t, Math.min(c.y, q.b))) - c.w/2;
+        for (const k of ['pause', 'bug', 'sub', 'card', 'cap', 'star', 'cue', 'ring']) ok(all.every(([, q]) => box(g[k], q) >= 3), `${at}: clear of ${{ pause:'the pause button', bug:'the scores', sub:'the clock', card:'the hint card', cap:'the commentary\'s line', star:'the foot\'s Star and Ring line', cue:'a Skill Game\'s line', ring:'the stick' }[k]} (${all.map(([, q]) => box(g[k], q).toFixed(0)).join(', ')})`);
+        ok(/^Skill Flick/.test(g.said) && g.cap.w > 100 && g.cap.l >= g.ring.r, `${at}: the hint card says Skill, and the commentary's line starts past the stick (${g.said})`);
+        // under a resting finger: yellow, the other three faded, the names round it, whole on the screen, 11px and more, clear of each other and of it
+        await F.down(3, ours.m.x, ours.m.y); await wait(620);
+        const nm = await F.ev(() => { const $ = id => document.getElementById(id), at = i => { const e = $(i), r = e.getBoundingClientRect(); return { n:e.textContent, l:r.left, t:r.top, r:r.right, b:r.bottom, px:parseFloat(getComputedStyle(e).fontSize), cut:e.scrollWidth > e.clientWidth + 1 }; }; return { up:!$('mv-names').hidden, list:['mv-u', 'mv-l', 'mv-r', 'mv-d'].map(at), dims:['btnA', 'btnB', 'btnC', 'btnM'].map(i => +getComputedStyle($(i)).opacity), same:getComputedStyle($('btnM')).backgroundColor === getComputedStyle($('btnA')).backgroundColor }; });
+        const [U, L, X, W] = nm.list, meet = (p, q) => p.l < q.r && q.l < p.r && p.t < q.b && q.t < p.b;
+        ok(nm.up && nm.list.map(q => q.n).join() === 'Goose Step,Side Step,Side Step,Hand-Off' && U.b < ours.m.y && W.t > ours.m.y && L.r < ours.m.x && X.l > ours.m.x, `${at}: a finger resting on Skill sees the four names, each on its own side (${nm.list.map(q => q.n)})`);
+        ok(nm.list.every(q => q.l >= g.ins[0] && q.r <= g.W && q.t >= 0 && q.b <= g.H - 1 && q.px >= 11 && !q.cut && box(q, ours.m) >= 3) && nm.list.every((p, i) => nm.list.every((q, k) => k <= i || !meet(p, q))), `${at}: whole, clear of Skill and of each other (${nm.list.map(q => `${q.l.toFixed(0)}-${q.r.toFixed(0)},${q.b.toFixed(0)}`)})`);
+        ok(nm.same && nm.dims[3] === 1 && nm.dims.slice(0, 3).every(v => v < 0.2), `${at}: Skill is yellow and the other three faded (${nm.dims})`);
+        await F.up(3); await wait(200); ok(await F.ev(() => document.getElementById('mv-names').hidden && +getComputedStyle(document.getElementById('btnC')).opacity === 1 && window.moves() === 'nothing'), `${at}: letting go makes nothing, the names go and the three are back`);
+        // without the ball: the same four places; Skill faded, and nothing there for a finger
+        await F.ev(() => { window.ball(1); window.__tryline.M.dclock += 3; }); await wait(260); const theirs = await look();
+        ok(all.every(([k, q]) => theirs[k].on && Math.abs(theirs[k].x - q.x) < 0.5 && Math.abs(theirs[k].y - q.y) < 0.5 && theirs[k].w === q.w) && ['m', 'a', 'b', 'c'].map(k => theirs[k].word).join() === 'Skill,Tackle,Switch,Sprint', `${at}: without the ball the same four places, Tackle at the bottom and Switch at the top (${Object.values(theirs).map(q => q.word)})`);
+        ok(theirs.m.off && !theirs.m.idle && theirs.m.dim > 0.25 && theirs.m.dim < 0.4 && !ours.m.off && ours.m.dim === 1, `${at}: Skill is there still, faded (${theirs.m.dim}), and whole with the ball`);
+        const quiet = async (x, y) => { const was = await F.ev(() => { const I = window.__tryline.input; I.aPressed = I.bPressed = I.cPressed = false; return window.__tryline.sides.ctrlOf(0).num; }); await F.down(3, x, y); await wait(80); const s = await F.ev(() => { const I = window.__tryline.input; return { held:[I.aDown, I.bDown, I.cDown, !!I.mvDown, I.stickId !== null, document.getElementById('btnM')._held === true], mv:!!I.mv, names:!document.getElementById('mv-names').hidden, num:window.__tryline.sides.ctrlOf(0).num, moves:window.moves() }; }); await F.to(3, x, y - 40, 2); await wait(420); const n = await F.ev(() => [window.moves(), document.getElementById('mv-names').hidden, window.__tryline.input.aDown || window.__tryline.input.bDown || window.__tryline.input.cDown]); await F.up(3); await wait(30); return s.held.every(v => !v) && !s.mv && !s.names && s.num === was && n[0] === 'nothing' && n[1] && !n[2]; };
+        for (const [dx, dy] of [[0, 0], [24, 18], [-28, 0], [20, -20]]) ok(await quiet(ours.m.x + dx, ours.m.y + dy), `${at}: a finger on the faded Skill (${dx}, ${dy}), tapped, rested and flicked, does nothing`);
+        await F.down(3, ours.m.x + 45, ours.m.y + 40); await wait(60); const near = await F.ev(() => { const I = window.__tryline.input; return I.aDown && !I.mvDown; }); await F.up(3); ok(near, `${at}: a finger in the gap between it and Tackle is on Tackle`);
+        await F.ev(() => window.fresh(2)); await wait(60); await F.down(3, ours.m.x, ours.m.y); await F.to(3, ours.m.x, ours.m.y - 40, 3); await wait(70); await F.up(3); ok(await F.ev(() => window.moves()) === 'goose' && (await look()).m.dim > 0.6, `${at}: the ball back, it is Skill again; and cooling after it is dimmed less than faded`);
+        if (h === 390 || w === 568) { // a close-up: the big job at the bottom, the small one at the top, the other two away
+          const held = (q, k) => Math.abs(q[k].x - ours[k].x) < 0.5 && Math.abs(q[k].y - ours[k].y) < 0.5 && q[k].w === ours[k].w;
+          const [pass, scrum] = await F.ev(() => { const T = window.__tryline, M = T.M, was = [M.phase, M.cut], out = []; for (const cut of [{ duel:true, kind:'pass', own:0, t:2 }, { kind:'scrum', feed:0, t:2 }]) { M.phase = 'cut'; M.cut = cut; T.debug.updateHud(); const o = {}; for (const [k, id] of [['m', 'btnM'], ['a', 'btnA'], ['b', 'btnB'], ['c', 'btnC']]) { const e = document.getElementById(id), r = e.getBoundingClientRect(); o[k] = { x:r.left + r.width/2, y:r.top + r.height/2, w:r.width, on:!e.hidden && r.width > 0, word:e.querySelector('span').textContent }; } out.push(o); } [M.phase, M.cut] = was; T.debug.updateHud(); return out; });
+          ok(pass.a.word === 'Pass' && pass.b.word === 'Dummy' && held(pass, 'a') && held(pass, 'b') && !pass.c.on && !pass.m.on, `${at}: a Key Pass has Pass at the bottom and Dummy at the top, in their places`);
+          ok(scrum.a.word === 'Push' && held(scrum, 'a') && !scrum.b.on && !scrum.c.on && !scrum.m.on, `${at}: a scrum has Push alone, in the big one's place`); }
         ok(!F.errors.length, `${at}: no page errors (${F.errors.join('; ')})`); await F.close();
       }
+      { // Minis: Skill is there, with no Hand-Off among its names; a controller in the hand moves none of the four
+        const F = await page(844, 390, { insets:47 }), spots = () => F.ev(() => ['btnA', 'btnB', 'btnC', 'btnM'].map(i => { const r = document.getElementById(i).getBoundingClientRect(); return [r.left, r.top, r.width].map(Math.round).join('/'); }).join(' ')), was = await spots();
+        await F.ev(() => { document.body.classList.add('desk'); window.__tryline.debug.setDev('pad'); window.ball(1); }); await wait(80); ok(await spots() === was, 'a controller moves none of the four, with the ball or without'); await F.ev(() => { document.body.classList.remove('desk'); window.__tryline.debug.setDev('touch'); });
+        await F.ev(() => { const T = window.__tryline; T.debug.settings().cat = 'minis'; window.fresh(2); T.M.rules = { ...T.M.rules, id:'minis' }; }); await wait(60); const [x, y] = await F.at('#btnM'); await F.down(3, x, y); await wait(500); ok(await F.ev(() => !document.getElementById('mv-names').hidden && document.getElementById('mv-d').hidden && document.getElementById('mv-u').textContent === 'Goose Step'), 'Minis: Skill is there, and its names have no Hand-Off'); await F.up(3); await F.close(); }
     });
     if (!only || only === 'flicks') await section('6 flicked with two hands', async () => {
       const F = await page(844, 390, { insets:true }), [mx, my] = await F.at('#btnM'), [cx, cy] = await F.at('#btnC'), UP = { up:'goose', down:'hand', left:'stepL', right:'stepR' }, V = { up:[0, -45], down:[0, 30], left:[-45, 0], right:[45, 0] };
@@ -256,7 +286,7 @@ async function browserChecks() {
           await F.ev(c => window.fresh(c), cam); await F.down(1, 160, 270); await F.to(1, 172, 225, 2); await F.down(2, cx, cy); await wait(60);
           const was = await F.ev(() => { const I = window.__tryline.input; return [I.jx, I.jy, I.stickId]; }); await press(...V[way]);
           const s = await F.ev(() => { const I = window.__tryline.input; return { got:window.moves(), j:[I.jx, I.jy, I.stickId], c:I.cDown, a:I.aDown, b:I.bDown, names:document.getElementById('mv-names').hidden }; });
-          ok(s.got === name, `camera ${cam}: Move flicked ${way} with one finger steering and one on Sprint is ${name} (${s.got})`);
+          ok(s.got === name, `camera ${cam}: Skill flicked ${way} with one finger steering and one on Sprint is ${name} (${s.got})`);
           ok(s.j.join() === was.join() && s.j[2] !== null && s.c && !s.a && !s.b && s.names, `camera ${cam}, ${way}: the run and Sprint held through it, and nothing else pressed (${s.j}, ${s.c})`);
           await F.up(2); await F.up(1); await wait(30);
         }
@@ -265,6 +295,8 @@ async function browserChecks() {
       await once('a tap', /^dummy[LR]$/, async () => { await F.down(3, mx, my); await wait(60); await F.up(3); });
       await once('a tap with a small roll of the thumb', /^dummy[LR]$/, async () => { await F.down(3, mx, my); await F.to(3, mx + 9, my - 8, 2); await F.up(3); });
       await once('a flick 24px long', 'goose', () => press(0, -24));
+      await once('a flick 17px long', 'goose', () => press(0, -17));
+      await once('a tap while a frame hangs for half a second', /^dummy[LR]$/, async () => { await F.down(3, mx, my); const busy = F.ev(() => { const t = performance.now(); while (performance.now() - t < 500); }); await wait(60); await Promise.all([F.up(3), busy]); });
       await once('a flick that ends far off the button, over the pitch', 'stepL', () => press(-260, -30, { n:6 }));
       await once('a flick up, then round every way before it lifts', 'goose', async () => { await press(0, -40, { keep:true }); await F.to(3, mx - 60, my, 4); await F.to(3, mx, my + 25, 4); await F.to(3, mx + 40, my, 4); await wait(1700); await F.up(3); });
       await once('a flick after resting on it', 'stepR', () => press(45, 0, { hold:450 }));
@@ -283,7 +315,7 @@ async function browserChecks() {
     if (!only || only === 'desk') await section('7 a computer', async () => {
       const F = await page(844, 390, { desk:true }), see = id => F.ev(i => { const e = document.querySelector(i); return e ? getComputedStyle(e).display : ''; }, id);
       await F.P.keyboard.press('KeyO'); await F.ev(() => { document.body.classList.add('desk'); window.fresh(2); }); await F.P.keyboard.down('KeyW'); await wait(300);
-      ok(await see('#btnM .hint.kb') !== 'none' && await see('#btnM .hint.rs') === 'none', 'on the keyboard Move wears its I');
+      ok(await see('#btnM .hint.kb') !== 'none' && await see('#btnM .hint.rs') === 'none', 'on the keyboard Skill wears its I');
       await F.P.keyboard.down('KeyI'); await F.P.keyboard.press('KeyA'); await F.P.keyboard.up('KeyI'); await wait(60); ok(await F.ev(() => window.moves()) === 'stepL', `I with A, running on W: a step left (${await F.ev(() => window.moves())})`); await F.P.keyboard.up('KeyW');
       await F.ev(() => { window.fresh(2); const g = window.__gp = { index:0, id:'stub', mapping:'standard', connected:true, timestamp:0, buttons:Array.from({ length:17 }, () => ({ pressed:false, value:0 })), axes:[0, 0, 0, 0] }; navigator.getGamepads = () => [g]; const e = new Event('gamepadconnected'); Object.defineProperty(e, 'gamepad', { value:g }); window.dispatchEvent(e); }); await wait(60);
       await F.ev(() => { window.__gp.axes[2] = -1; }); await wait(60); await F.ev(() => { window.__gp.axes[2] = 0; }); await wait(60); ok(await F.ev(() => window.moves()) === 'stepL', `the right stick flicked left on the page's own frames (${await F.ev(() => window.moves())})`);
@@ -295,6 +327,20 @@ async function browserChecks() {
         await tap(1); const one = await card(); await tap(0); const two = await card(); await tap(0); const three = await card(); ok(one.startsWith('lineout0') && two.startsWith('lineout1') && two.includes('the Bottom Button') && three.startsWith('|'), `the tutorial's card: Circle leaves it, X is Next, then Play (${one}; ${two}; ${three})`);
         await F.ev(() => { window.fresh(2); clearInterval(window.__put); window.__tryline.debug.openPenalty(88, 35, 22); }); await wait(80); const up = await card(); await tap(0); const ring = await card(); await tap(0); const gone = await card(); ok(up.includes('|pen|') && /p-goal/.test(ring) && !gone.includes('pen'), `the penalty card: X rings a choice, and takes it (${up}; ${ring}; ${gone})`);
         const hints = () => F.ev(() => window.__tryline.debug.settings().hints); const h = await hints(); await tap(8); ok(await hints() === !h, 'Share turns the hints off'); }
+      ok(!F.errors.length, `no page errors (${F.errors.join('; ')})`); await F.close();
+    });
+    if (!only || only === 'turnover') await section('8 a turnover under a finger', async () => {
+      const F = await page(844, 390, { insets:47 }), at = {}; for (const [k, id] of [['a', 'btnA'], ['b', 'btnB'], ['c', 'btnC'], ['m', 'btnM']]) at[k] = await F.at('#' + id);
+      const see = () => F.ev(() => { const T = window.__tryline, I = T.input, M = T.M, b = M.ball; return { a:I.aDown, b:I.bDown, c:I.cDown, mv:!!I.mvDown, num:T.sides.ctrlOf(0).num, ch:!!M.side[0].charging, st:b.state, kicks:M.stats.kicks || 0, contact:!!M.contact, down:M.players.filter(p => p.team === 0 && p.down > 0).length, moves:window.moves(), word:document.getElementById('la').textContent + ' ' + document.getElementById('lb').textContent }; });
+      const flip = async (k, from, to) => { await F.ev(t => { window.__tryline.M.stats.kicks = 0; t ? window.ball(1) : window.fresh(2); }, from); await wait(90); await F.down(3, ...at[k]); await wait(60); const one = await see(); await F.ev(t => window.ball(t), to); await wait(20); const two = await see(); await wait(260); const three = await see(); await F.up(3); await wait(120); const four = await see(); return { one, two, three, four }; };
+      { const q = await flip('a', 0, 1); ok(q.one.a && q.two.word === 'Tackle Switch' && q.three.a && !q.three.contact && !q.three.down && q.three.num === q.two.num && !q.four.a && !q.four.down && q.four.st === 'held', `Pass held as the ball is lost is no Tackle and no change of player, held or let go (${JSON.stringify(q.four)})`); }
+      { const q = await flip('b', 0, 1); ok(q.one.b && q.one.ch && q.three.num === q.two.num && !q.three.ch && q.four.num === q.two.num && !q.four.kicks, `Kick held is no Switch, and nothing is kicked as it is let go (${JSON.stringify(q.four)})`); }
+      { const q = await flip('a', 1, 0); ok(q.one.a && q.three.st === 'held' && q.four.st === 'held', `Tackle held as the ball is won throws no pass (${q.three.st}, ${q.four.st})`); }
+      { const q = await flip('b', 1, 0); ok(q.one.b && !q.three.ch && !q.four.kicks && q.four.st === 'held', `Switch held as the ball is won kicks nothing (${JSON.stringify(q.four)})`); }
+      for (const [f, t] of [[0, 1], [1, 0]]) { const q = await flip('c', f, t); ok(q.one.c && q.three.c && !q.four.c && !q.three.a && !q.three.b, `Sprint held is Sprint ${f ? 'as the ball is won' : 'as the ball is lost'}, until it is let go`); }
+      { const q = await flip('m', 0, 1); ok(q.one.mv && !q.three.mv && q.four.moves === 'nothing' && q.four.num === q.two.num && !q.four.down, 'Skill held as the ball is lost holds nothing, and makes nothing as it lifts'); }
+      { // the ball gone in the very step of the press: the word it had is its job
+        const now = await F.ev(() => { const T = window.__tryline, I = T.input, out = []; for (const [t, id] of [[0, 'btnA'], [0, 'btnB'], [1, 'btnA'], [1, 'btnB']]) { window.ball(t); I.as.a = I.as.b = null; const e = document.getElementById(id), r = e.getBoundingClientRect(), o = { bubbles:true, pointerId:90, pointerType:'pen', clientX:r.left + 40, clientY:r.top + 40 }; e.dispatchEvent(new PointerEvent('pointerdown', o)); out.push(I.as[id === 'btnA' ? 'a' : 'b']); e.dispatchEvent(new PointerEvent('pointerup', o)); I.aPressed = I.bPressed = I.aCancel = I.bCancel = false; } return out; }); ok(now.join() === 'pass,kick,tackle,switch', `a finger's press is for the word on its button (${now})`); }
       ok(!F.errors.length, `no page errors (${F.errors.join('; ')})`); await F.close();
     });
   } finally { await browser.close(); server.close(); }

@@ -141,12 +141,12 @@ const champBefore = JSON.stringify(X.champ());
   C.set(null);
 }
 
-// 10. the tackle close-up starts the runner clear of the Tackle button (88px, 20px in from the right edge)
+// 10. the tackle close-up starts the runner clear of the Tackle button (96px, 72px in from the right edge)
 {
   const K = T.drills.TACKLE;
   for (const [W, Ht] of [[667, 375], [844, 390], [932, 430], [1280, 720]]) {
     const kd = T.drills.tackleRunScale(W, Ht), k = Ht*0.40/1.8, right = W*0.32 + K.side*kd + Ht*0.18;
-    ok(kd <= k + 1e-9 && right <= W - 128 + 1e-6 && kd >= k*0.4 - 1e-9, `${W}x${Ht}: his bands start at ${right.toFixed(0)}px, the button at ${W - 108} (${(kd/k*100).toFixed(0)}% of the men's scale)`);
+    ok(kd <= k + 1e-9 && right <= W - 184 + 1e-6 && kd >= k*0.4 - 1e-9, `${W}x${Ht}: his bands start at ${right.toFixed(0)}px, the button at ${W - 168} (${(kd/k*100).toFixed(0)}% of the men's scale)`);
   }
 }
 

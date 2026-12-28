@@ -450,7 +450,7 @@ begin('render');
   };
   for (const [W, H] of [[844, 390], [667, 375], [932, 430], [740, 360]]) {
     T.debug.view(W, H);
-    const A = { x:W - 108, y:H - 114, w:88, h:88 }, B = { x:W - 188, y:H - 144, w:68, h:68 }, pause = { x:W - 54, y:6, w:44, h:44 };
+    const A = { x:W - 168, y:H - 112, w:96, h:96 }, B = { x:W - 153, y:H - 249, w:66, h:66 }, pause = { x:W - 54, y:6, w:44, h:44 };
     const clear = (a, b) => a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y;
     for (const [name, s, kind] of SPOTS) {
       for (const [team, di] of [[0, 0], [0, 1], [0, 2], [1, 1]]) {                  // team 0 on every difficulty: the Easy path and the Normal/Hard line
@@ -571,7 +571,7 @@ begin('banner');
   const clear = (a, b) => a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y;
   for (const [W, H] of [[844, 390], [667, 375]]) {
     T.debug.view(W, H);
-    const A = { x:W - 108, y:H - 114, w:88, h:88 };
+    const A = { x:W - 168, y:H - 112, w:96, h:96 };
     let lows = 0, highs = 0;
     for (const [name, s, kind] of SPOTS) for (const m of ['ctr', 'short']) {
       const g = calmGoal(0, s, kind); K.strikeGoal(g, m === 'ctr' ? g.ctr : g.lo - 0.15, 0); if (m === 'short' && g.res !== 'short') continue;

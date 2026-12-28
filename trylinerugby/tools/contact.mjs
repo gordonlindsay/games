@@ -1375,23 +1375,23 @@ begin('words');
 }
 done('21 words');
 
-// 22. layout arithmetic from the CSS: three buttons in a fan, no overlap, gaps of 12px or more, 44px targets, clear of the stick zone and the HUD, B and Sprint mirror images across A's diagonal
+// 22. layout arithmetic from the CSS: four buttons in a diamond (1.42; three in a fan before), no overlap, gaps of 12px or more, 44px targets, clear of the stick zone and the HUD, Skill and Sprint mirror images across the middle
 begin('layout');
 {
   const css = html.match(/<style>([\s\S]*)<\/style>/)[1];
   const rule = cls => { const m = css.match(new RegExp('\\.act\\.' + cls + '\\{([^}]*)\\}')); return m[1]; };
   const num = (s, re) => { const m = s.match(re); return m ? +m[1] : 0; };
-  const geo = cls => { const r = rule(cls); return { w:num(r, /width:(\d+)px/), right:num(r, /\+ (\d+)px\);bottom/), bottom:num(r, /inset-bottom,0px\) \+ (\d+)px/) }; };
-  const A = geo('a'), B = geo('b'), Cc = geo('c');
-  ok(A.w === 88 && B.w === 68 && Cc.w === 68 && B.right === 104 && B.bottom === 70 && Cc.right === 44 && Cc.bottom === 130, `the CSS offsets are the spec's (B +${B.right}/+${B.bottom}, Sprint +${Cc.right}/+${Cc.bottom})`);
+  const geo = cls => { const r = rule(cls); return { w:num(r, /width:(\d+)px/), right:num(r, /right:calc\(var\(--pr\) \+ (\d+)px\)/), bottom:num(r, /bottom:calc\(var\(--pb\) \+ (\d+)px\)/) }; };
+  const A = geo('a'), B = geo('b'), Cc = geo('c'), Sk = geo('m');
+  ok(/--pr:max\(20px,calc\(env\(safe-area-inset-right,0px\) \+ 6px\)\);--pb:max\(16px,calc\(env\(safe-area-inset-bottom,0px\) \+ 4px\)\)/.test(css) && A.w === 96 && [B, Cc, Sk].every(q => q.w === 66) && [A, B, Cc, Sk].map(q => q.right + '/' + q.bottom).join() === '52/0,67/167,0/100,134/100', `the CSS offsets are the diamond's (${[A, B, Cc, Sk].map(q => q.right + '/' + q.bottom)})`);
   for (const [W, H, insR, insB] of [[667, 375, 0, 0], [932, 430, 0, 0], [932, 430, 59, 21]]) {
-    const box = g => { const right = Math.max(20, insR) + (g === A ? 0 : g.right), bottom = insB + (g === A ? 26 : g.bottom); return { x0:W - right - g.w, x1:W - right, y0:H - bottom - g.w, y1:H - bottom, cx:W - right - g.w/2, cy:H - bottom - g.w/2, r:g.w/2 }; };
-    const a = box(A), b = box(B), c = box(Cc), gap = (p, q) => hyp(p.cx - q.cx, p.cy - q.cy) - p.r - q.r;
+    const box = g => { const right = Math.max(20, insR + 6) + g.right, bottom = Math.max(16, insB + 4) + g.bottom; return { x0:W - right - g.w, x1:W - right, y0:H - bottom - g.w, y1:H - bottom, cx:W - right - g.w/2, cy:H - bottom - g.w/2, r:g.w/2 }; };
+    const a = box(A), b = box(B), c = box(Cc), m = box(Sk), four = [a, b, c, m], gap = (p, q) => hyp(p.cx - q.cx, p.cy - q.cy) - p.r - q.r;
     const tag = `${W}x${H}${insR ? ' insets' : ''}`;
-    ok(gap(a, b) >= 12 && gap(a, c) >= 12 && gap(b, c) >= 12, `${tag}: gaps A-B ${gap(a, b).toFixed(1)} A-Sprint ${gap(a, c).toFixed(1)} B-Sprint ${gap(b, c).toFixed(1)} (12 or more)`);
-    ok([a, b, c].every(bx => bx.x1 - bx.x0 >= 44 && bx.y1 - bx.y0 >= 44), `${tag}: every target is 44px or more`);
-    ok([a, b, c].every(bx => bx.x0 >= 0.52*W && bx.y0 >= 67), `${tag}: nothing inside the stick zone or over the HUD (left edges ${[a, b, c].map(bx => bx.x0.toFixed(0)).join(' ')}, tops ${[a, b, c].map(bx => bx.y0.toFixed(0)).join(' ')})`);
-    ok(near(b.cx - a.cx, c.cy - a.cy, 1) && near(b.cy - a.cy, c.cx - a.cx, 1), `${tag}: B and Sprint mirror across A's diagonal (${(b.cx - a.cx).toFixed(0)},${(b.cy - a.cy).toFixed(0)}) v (${(c.cx - a.cx).toFixed(0)},${(c.cy - a.cy).toFixed(0)})`);
+    ok(four.every((p, i) => four.every((q, k) => k <= i || gap(p, q) >= 12)), `${tag}: gaps Pass-Sprint ${gap(a, c).toFixed(1)} Pass-Skill ${gap(a, m).toFixed(1)} Kick-Sprint ${gap(b, c).toFixed(1)} Kick-Skill ${gap(b, m).toFixed(1)} (12 or more)`);
+    ok(four.every(bx => bx.x1 - bx.x0 >= 44 && bx.y1 - bx.y0 >= 44), `${tag}: every target is 44px or more`);
+    ok(four.every(bx => bx.x0 >= 0.52*W && bx.y0 >= 67), `${tag}: nothing inside the stick zone or over the HUD (left edges ${four.map(bx => bx.x0.toFixed(0)).join(' ')}, tops ${four.map(bx => bx.y0.toFixed(0)).join(' ')})`);
+ok(near(a.cx - m.cx, c.cx - a.cx, 1) && near(m.cy, c.cy, 1) && near(a.cx, b.cx, 1), `${tag}: Kick over Pass, Skill and Sprint level and as far either side (${(m.cx - a.cx).toFixed(0)}, ${(c.cx - a.cx).toFixed(0)})`);
   }
   const zone = css.match(/#zone\{([^}]*)\}/)[1];
   ok(/left:env\(safe-area-inset-left,0px\)/.test(zone) && /bottom:env\(safe-area-inset-bottom,0px\)/.test(zone) && /width:calc\(52% - env\(safe-area-inset-left,0px\)\)/.test(zone) && /top:calc\(env\(safe-area-inset-top,0px\) \+ 64px\)/.test(zone), 'the stick zone starts after the notch and stops at the home indicator, and its right edge stays at 52%');
@@ -1404,15 +1404,18 @@ begin('layout');
   const capped = rest(667, 375, { t:0, r:0, b:0, l:200 });
   ok(capped.x + 62 <= 0.52*667 - 8, `a huge left inset still keeps the ring left of the buttons (x ${capped.x})`);
   const box0 = T.debug.tagBox(z), boxR = T.debug.tagBox({ t:0, r:59, b:0, l:0 });
-  ok(box0.top === 76 && box0.left === 60 && box0.right === 200, 'tags keep the old box when the insets are 0');
-  ok(boxR.right === 239 && boxR.top === 76, `a 59px right inset walks the tag clamp in with the buttons (${boxR.right})`);
+  ok(box0.top === 76 && box0.left === 60 && box0.right === 228, 'tags stay clear of the four buttons when the insets are 0 (28px further in than the three were: Skill has its place for good, 1.42)');
+  ok(boxR.right === 273 && boxR.top === 76, `a 59px right inset walks the tag clamp in with the buttons (${boxR.right})`);
   const W = 667, H = 375, rect = (l, t, w) => ({ left:l, top:t, width:w, height:w, right:l + w, bottom:t + w });
-  $('btnA').rect = rect(W - 108, H - 114, 88); $('btnB').rect = rect(W - 192, H - 138, 68); $('btnC').rect = rect(W - 132, H - 198, 68);
+  // the diamond at 667x375 with no insets (1.42): Pass (547, 311) r48, Kick (547, 159), Sprint (614, 226) and Skill (480, 226) r33
+  $('btnA').rect = rect(W - 168, H - 112, 96); $('btnB').rect = rect(W - 153, H - 249, 66); $('btnC').rect = rect(W - 86, H - 182, 66); $('btnM').rect = rect(W - 220, H - 182, 66); const offM = $('btnM').hidden; $('btnM').hidden = false; $('btnM').classList.remove('off');
   const hit = (x, y) => { const n = T.debug.nearestAct(x, y); return n && n.key; };
-  ok(hit(527, 211) === 'c', 'a tap 8px outside Sprint\'s box, within 12px of its circle, is Sprint');
-  ok(hit(509, 313) === 'b', 'a tap 8px below Kick\'s box is Kick');
-  ok(hit(10, 10) == null, 'a tap on the pitch, away from the fan, is nothing');
-  $('btnC').hidden = true; ok(hit(527, 211) == null, 'Sprint hidden in a close-up takes no near miss'); $('btnC').hidden = false;
+  ok(hit(614, 183) === 'c' && hit(614, 180) == null, 'a tap within 12px of Sprint\'s circle is Sprint, and further out over the pitch is nothing');
+  ok(hit(570, 187) === 'b' && hit(588, 268) === 'a' && hit(594, 262) === 'c', 'a tap in a gap goes to the button whose edge is nearest: Kick, the bigger Pass, Sprint');
+  ok(hit(547, 235) === 'a' && hit(530, 222) === 'mv' && hit(560, 222) === 'c', 'and in the middle of the four too');
+  ok(hit(10, 10) == null && hit(480, 311) == null, 'a tap on the pitch, away from the four or outside them, is nothing');
+  $('btnM').classList.add('off'); ok(hit(480, 226) == null && hit(505, 230) == null && hit(516, 262) === 'a' && hit(510, 190) === 'b', 'without the ball a finger on Skill is on nothing, and one in the gap beside it is its neighbour\'s'); $('btnM').classList.remove('off'); $('btnM').rect = null; $('btnM').hidden = offM;
+  $('btnC').hidden = true; ok(hit(614, 183) == null && hit(560, 222) == null, 'Sprint hidden in a close-up takes no near miss'); $('btnC').hidden = false;
   $('btnA').rect = $('btnB').rect = $('btnC').rect = null;
   // each short-landscape block read to its own closing brace (2026-11-09: the old /{([\s\S]*?)\n}/ ran a one-line block on into the
   // next rules, How to Play's 26px pills among them, which sit in no media block; every block, the one-line ones too, is still read whole)
@@ -1423,8 +1426,8 @@ begin('layout');
   ok(hud < hud0 - 16 && /\.bug\{font-size:18px\}/.test(short), `the scorebug band drops from ${hud0}px to ${hud}px`);
   ok(/\.pause::after\{[^}]*inset:-6px -2px -10px -10px/.test(css), 'the pause glyph stays 44px and its hit target grows inward');
   fresh(); T.debug.setMode('match'); $('controls').hidden = false;
-  $('btnC').rect = rect(W - 132, H - 198, 68);
-  $('cv').fire('pointerdown', { pointerId:11, clientX:527, clientY:211 });
+  $('btnC').rect = rect(W - 86, H - 182, 66);
+  $('cv').fire('pointerdown', { pointerId:11, clientX:614, clientY:183 });
   ok(inp.cDown && $('btnC').classList.contains('press'), 'that near miss, landing on the pitch, presses Sprint');
   $('cv').fire('pointerup', { pointerId:11 });
   ok(!inp.cDown && !$('btnC').classList.contains('press'), 'letting go on the pitch lets Sprint go');

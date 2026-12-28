@@ -5,6 +5,7 @@
 #m-practice{z-index:35}
 #m-practice .card{max-width:480px}
 @media(max-height:420px){#practice-cue{top:51px;width:min(490px,65vw);padding:4px 8px}#practice-cue strong{font-size:12px}#practice-cue span{font-size:11px}}
+@media(max-height:360px){body:has(#btnB:not([hidden])) #practice-cue{--r:calc(max(20px,calc(env(safe-area-inset-right,0px) + 6px)) + 141px);--w:min(490px,65vw,calc(100vw - var(--r) - max(10px,env(safe-area-inset-left,0px))));width:var(--w);left:min(calc(50vw - var(--w)/2),calc(100vw - var(--r) - var(--w)));transform:none}}   /* a short phone: left of Kick where it is on show, the top of the four buttons (1.42) */
 
 /* ===== drills: Skill Games (the home's Skill Games step, styles.css) and the career's Train ===== */
 .drills{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
