@@ -71,7 +71,7 @@ function hintFor(s) {                                      // the card for seat 
     : card(T_('Drop Goal'), T_('In Range'), [row([chip('b', T_('Drop Goal'))], T_('Hold It##button'))]);
 }
 /* The runner's moves (src/running-moves.js) are named by where the flick goes on the screen, so the card is right on every camera and for
-   either side: up is the way he runs on the behind views, and across the screen on Top and in Two Player. A finger flicks Move, a controller
+   either side: up is the way he runs on the behind views, and across the screen on Top and in Two Player. A finger flicks Skill, a controller
    its right stick; the keys keep their two quick presses, which every keyboard seat has. */
 const RUN_FLICK = { u:K_('Flick Up'), d:K_('Flick Down'), l:K_('Flick Left'), r:K_('Flick Right') };
 const RUN_SAY = { u:{ one:K_('Up##stick'), two:K_('Up Twice') }, d:{ one:K_('Down##stick'), two:K_('Down Twice') }, l:{ one:K_('Left##stick'), two:K_('Left Twice') }, r:{ one:K_('Right##stick'), two:K_('Right Twice') } };
@@ -82,7 +82,7 @@ function runScreen(s, dir) {                               // a runner's up, dow
 function runHint(s, o) {
   const dev = hintDev(s);
   if (dev !== 'kb') {
-    const way = o === 'goose' ? 'u' : o === 'hand' ? 'd' : (HO[s] && HO[s].side) || 'r', ch = [chip('mv', dev === 'pad' ? T_('Right Stick') : T_('Move##button'))], flick = T_(RUN_FLICK[runScreen(s, way)]);
+    const way = o === 'goose' ? 'u' : o === 'hand' ? 'd' : (HO[s] && HO[s].side) || 'r', ch = [chip('mv', dev === 'pad' ? T_('Right Stick') : T_('Skill##button'))], flick = T_(RUN_FLICK[runScreen(s, way)]);
     return o === 'goose' ? card(T_('Goose Step'), T_('Beats a Chaser'), [row(ch, flick)])
       : o === 'hand' ? card(T_('Hand-Off'), T_('As They Come In'), [row(ch, flick)])
       : o === 'dummy' ? card(T_('Dummy##move'), T_('Toward a Teammate'), [row(ch, dev === 'pad' ? T_('Press It In##stick') : T_('Tap It##button'))])
@@ -160,7 +160,7 @@ function padGlyph(at, id) {                                // a controller's par
     : at === 'mv' ? `<i class="pad stick rs" translate="no"${d}>R</i>` : `<i class="pad stick"${d}></i>`;
 }
 function chipHtml(s, ch) {
-  const dev = hintDev(s), cls = ch.act === 'a' || ch.act === 'b' || ch.act === 'c' ? ch.act : ch.act === 'mv' ? 'a' : 'x';   // Move is yellow, as on the pitch
+  const dev = hintDev(s), cls = ch.act === 'a' || ch.act === 'b' || ch.act === 'c' ? ch.act : ch.act === 'mv' ? 'b' : 'x';   // Skill is dark, as on the pitch
   const badge = dev === 'kb' ? keycapsFor(s, ch.act) : dev === 'pad' ? padGlyph(ch.at || padPlace(ch.act)) : '';
   const wide = (badge.match(/<kbd/g) || []).length > 1 ? ' wide' : /pad sh/.test(badge) ? ' mid' : '';   // a two-keycap badge (A D, the arrow pair) or the shoulder glyph hangs over the chip's right end: the chip pads out so the badge never sits on its own label
   return `<span class="chip ${cls}${wide}">${esc(ch.label)}${badge ? '<span class="badges">' + badge + '</span>' : ''}</span>`;
@@ -258,15 +258,14 @@ $('tu-play').addEventListener('click', tutPlay);
 function renderHowTo() {
   $('h-moves').hidden = !MOVES.run.on; $('h-flick').hidden = MOVES.run.on; $('h-move').hidden = !MOVES.run.on;   // the flick and the pull back only with the switch off (src/running-moves.js)
   $('h-hand').hidden = settings.cat === 'minis';           // tag rugby has no Hand-Off
-  $('h-stepl').textContent = T_('Step Left##side step'); $('h-stepr').textContent = T_('Step Right##side step');   // the move: the close-up's Step Left is only "Left" in some languages
   const kc = code => (ARROW_KEY[code] ? `<kbd class="kc ar ${ARROW_KEY[code]}"></kbd>` : `<kbd class="kc">${esc(keyCap(code) || code.replace(/^Key/, ''))}</kbd>`);
   const caps = (codes, alt) => `<span class="ctl-kk${alt ? ' alt' : ''}">${codes.map(kc).join('')}</span>`, glyph = g => `<span class="ctl-kk">${g}</span>`;
   const cell = (badge, label) => `<span class="ctl-k">${badge}${esc(label)}</span>`, K = KB.solo, on = MOVES.run.on;
   $('h-kb').innerHTML = '<span class="lbl">' + T_('Keyboard') + '</span>' + cell(caps(K.m.slice(0, 4)) + caps(['ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight'], true), T_('Run'))
-    + cell(caps([K.a[0]]), T_('Pass')) + cell(caps([K.b[0]]), T_('Kick')) + cell(caps([K.c[0]]), T_('Sprint')) + (on ? cell(caps([K.mv[0]]), T_('Move##button')) : '') + cell(caps(['KeyP']), T_('Pause'));
+    + cell(caps([K.a[0]]), T_('Pass')) + cell(caps([K.b[0]]), T_('Kick')) + cell(caps([K.c[0]]), T_('Sprint')) + (on ? cell(caps([K.mv[0]]), T_('Skill##button')) : '') + cell(caps(['KeyP']), T_('Pause'));
   $('h-pad').innerHTML = '<span class="lbl">' + T_('Controller') + '</span>' + cell(glyph(padGlyph('x')), T_('Run')) + cell(glyph(padGlyph('bottom')), T_('Pass or Switch'))
     + cell(glyph(padGlyph('left')), T_('Long Pass')) + cell(glyph(padGlyph('top')), T_('Kick')) + cell(glyph(padGlyph('right')), T_('Tackle')) + cell(glyph(padGlyph('l1')), T_('Switch')) + cell(glyph(padGlyph('c')), T_('Sprint'))
-    + (on ? cell(glyph(padGlyph('mv')), T_('Move##button')) : '') + cell(glyph('<i class="pad st"></i>'), T_('Pause'));
+    + (on ? cell(glyph(padGlyph('mv')), T_('Skill##button')) : '') + cell(glyph('<i class="pad st"></i>'), T_('Pause'));
 }
 
 /* ---------- first-match coach (2026-10-30)

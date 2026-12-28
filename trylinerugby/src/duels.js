@@ -103,7 +103,7 @@ const MOVES = {
     fade:[0.03, 0.12, 0.18], wary:{ secs:6, see:20, keep:[0.9, 0.25, 0.1], burst:[1, 0.25, 0] } },
   past:{ on:true, ahead:0.5, sep:1.0, ramp:0.5, fwd:true },
 };
-/* MOVES.run: the runner's moves (src/running-moves.js, 24 Dec 2026; one flick of the Move button or the right stick since 27 Dec). tap, gap:
+/* MOVES.run: the runner's moves (src/running-moves.js, 24 Dec 2026; one flick of the Skill button or the right stick since 27 Dec). tap, gap:
    how two presses of the keys are read as one. push: a run eased under this was let go to begin them. since: his first moments on the
    ball. look: how long his pace is remembered, longer than the youngest's slowest pair; after two presses he keeps his best from 0.1s
    before he began (runFire). cd: seconds between moves.
