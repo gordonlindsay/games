@@ -36277,7 +36277,7 @@ function render(dt) {
   ctx.fillStyle = g; ctx.fillRect(0, 0, V.W, V.H);
   if (M.cut) drawCut();
 }
-/* two player: the stick and the three buttons are off (they are seat 0's touch controls), so each player's marks are on the pitch: a
+/* two player: the stick and the buttons are off (they are seat 0's touch controls), so each player's marks are on the pitch: a
    numbered tag in his colour over his man where the pointer sits in one player, the Sprint meter as an arc round his ring (the button's
    ring in one player, dim exactly when a press would do nothing), and under him the word the button would read when it matters now */
 const TAG_INK = ['#1c1500', '#2a0a22'];
@@ -43440,7 +43440,7 @@ function startMatch(u, c, isChamp, o) {
   if (!pair && (M.champ || M.cup) && settings.last !== 'champ') { settings.last = 'champ'; save(); }   // the home's Continue picks up the one played last (ui-menus.js); a career's own cup match is the career's (careerArm)
   mode = 'match';
   showScreen(null);
-  $('hud').hidden = false; $('controls').hidden = pair; $('b-pause').hidden = false;   // two player: the stick and the three buttons are seat 0's touch controls, and nobody is touching; each player's marks are drawn on the pitch
+  $('hud').hidden = false; $('controls').hidden = pair; $('b-pause').hidden = false;   // two player: the stick and the buttons are seat 0's touch controls, and nobody is touching; each player's marks are drawn on the pitch
   $('h-t0').hidden = $('h-t1').hidden = !pair;             // the seat tags either side of the scorebug
   $('h-n0').textContent = M.nat[0].id; $('h-n1').textContent = M.nat[1].id;
   $('h-k0').style.setProperty('--k', showCol(0)); $('h-k1').style.setProperty('--k', showCol(1));

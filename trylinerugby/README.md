@@ -1,6 +1,6 @@
 # Try Line Rugby
 
-Mobile rugby sevens. A 2.5D view from behind your player (Top, the old top-down view, is a setting away), one stick and three buttons,
+Mobile rugby sevens. A 2.5D view from behind your player (Top, the old top-down view, is a setting away), one stick and four buttons,
 and a five-round championship. Play as one of twelve nations (and on Men and Minis Tonga and Samoa), a side from eight national leagues, a club from any English county (every
 club of England's National League 1 and 2, Regional 1, Regional 2 and Counties 1), or a team you make yourself, as men, women or minis. Professional sides go by their city, Scotland's club sides by their town, never by the club's name.
 
@@ -1767,7 +1767,7 @@ The ladder would have gone backwards at County, so that is what moved, and only 
     in gold and Player 2's in pink, each seat driving its own (The team screen, under Teams); a mirror match is allowed (FAR v
     FA2); Kick Off starts the match once both are set. The mouse always can. A fresh visit from the home starts from the defaults (halves in order, every pad back to Press Any
     Button).
-  - **The match.** The stick and the three buttons are off (they are seat 0's touch controls). The scorebug carries a seat tag at
+  - **The match.** The stick and the buttons are off (they are seat 0's touch controls). The scorebug carries a seat tag at
     each end. Each player's man carries a numbered tag in his colour where the pointer sits in one player, the Sprint meter is
     an arc round his ring (dim exactly when a press would do nothing), and under him a chip reads his key and the word the
     button would (F · Offload, G · Drop Goal, G · Switch, / · Tackle; Long on its own, being a state) only while it matters. Either player
