@@ -8,7 +8,7 @@
    - rows: what the ? brings up, on the Key's own card (m-hkey, src/ui-coach.js): a word or two, and a line about it. Three to five of them, and nothing scrolls.
      on: a row (its third part) or a whole page only where it is true: Juniors' money never runs out, a board that only cheers.
    - hint: the one thing to know on a first look, a line or two. It comes up under the ? by itself, once a page on this device (settings.helped), a moment after the page
-     does. It asks for nothing: the next press anywhere puts it away and still does what it was for (a press on the hint itself only puts it away), and so do a key, the page
+     does. It asks for nothing: the next press anywhere puts it away and still does what it was for (a press on the hint itself only puts it away, and so does a controller's X or Circle, which cannot be aimed past it: 28 Dec 2026), and so do a key, the page
      going and PH.up seconds. Never with Hints off in Settings (settings.coach, which goes with it), in a skill game, or with a card over the page; it waits for the next visit.
    Words about something in particular belong on it: the reason on the button, the sum in its row. Nothing here is needed to use a page.
    ========================================================= */

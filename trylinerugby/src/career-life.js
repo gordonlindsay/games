@@ -261,10 +261,13 @@ document.addEventListener('pointerup', () => { careerUpAt = performance.now(); }
 document.addEventListener('pointercancel', () => { careerUpAt = performance.now(); careerOwn = false; }, true);
 document.addEventListener('keydown', () => { if (careerUpAt !== Infinity) careerOwn = false; }, true);   // a key while a finger is still down (Shift, say) leaves that finger's press its own click's
 window.addEventListener('click', () => { careerClicks++; careerTapN = careerOwn && performance.now() - careerUpAt < CAREER_TAP_LATE ? careerClicks : -1; careerOwn = false; }, true);   // the window's, before any button's own listener
-function careerTapEarly(e, at, seen = at) {          // seen: when the hold counts from, for the screens' one hold below (tapMark); its other callers know only when it came up
+/* (28 Dec 2026) A controller's X pressed again and again on a card that did not answer was held for as long as he went on, and never said so. Its mash ends
+   TAP_ENOUGH after the card came up; a card that comes up by itself in play keeps the whole rule. */
+const TAP_ENOUGH = 1200, tapEnough = (pad, seen, self) => !!pad && !self && performance.now() - seen > TAP_ENOUGH;
+function careerTapEarly(e, at, seen = at, self) {          // seen: when the hold counts from, for the screens' one hold below (tapMark); its other callers know only when it came up
   const now = performance.now(), pad = typeof navPressing !== 'undefined' && navPressing, down = !pad && careerTapN === careerClicks && careerDownAt > at;
   if (!pad && !(e && e.detail) && !down) return false;        // the keyboard's Enter: never held
-  const held = now - seen < CAREER_PICK_HOLD || (down && tapDown.at - seen < CAREER_PICK_HOLD) || (careerHeldAt > at && now - careerHeldAt < CAREER_PICK_HOLD);
+  const held = now - seen < CAREER_PICK_HOLD || (down && tapDown.at - seen < CAREER_PICK_HOLD) || (careerHeldAt > at && now - careerHeldAt < CAREER_PICK_HOLD && !tapEnough(pad, seen, self));
   if (held) careerHeldAt = now;
   return held;
 }
@@ -345,7 +348,7 @@ function tapRing(layer) {
   if (!layer) return;
   const now = performance.now(); let m = null;
   for (const [el, k] of tapShown) if ((!m || k.at > m.at) && !el.hidden && (el.contains(layer) || layer.contains(el))) m = k;   // what the ring would go on, or the card or step over it
-  if (m && (now - m.seen < CAREER_PICK_HOLD || (careerHeldAt > m.at && now - careerHeldAt < CAREER_PICK_HOLD))) careerHeldAt = now;
+  if (m && (now - m.seen < CAREER_PICK_HOLD || (careerHeldAt > m.at && now - careerHeldAt < CAREER_PICK_HOLD && !tapEnough(true, m.seen, m.self)))) careerHeldAt = now;
 }
 /* A press going down on t now: would its click be held, by the rule below? The team sheet decides a tap on a card as it lifts, not by its
    click (src/ui-coach.js), so it asks as the press goes down and, held, leaves the press to its click, which the rule then holds (the
@@ -366,7 +369,7 @@ document.addEventListener('click', e => {           // after the window's count 
   if (!m) return;
   const pad = typeof navPressing !== 'undefined' && navPressing;
   if (!pad && m.from && tapDown && careerDownAt > m.at && Math.hypot(tapDown.x - m.from.x, tapDown.y - m.from.y) > TAP_NEAR) return;   // a press begun since, somewhere else: meant
-  if (careerTapEarly(e, m.at, m.seen) || (m.self && !pad && careerTapN === careerClicks && careerDownAt <= m.at)) { if (e.preventDefault) e.preventDefault(); e.stopImmediatePropagation(); }
+  if (careerTapEarly(e, m.at, m.seen, m.self) || (m.self && !pad && careerTapN === careerClicks && careerDownAt <= m.at)) { if (e.preventDefault) e.preventDefault(); e.stopImmediatePropagation(); }
 }, true);
 /* (20 Dec 2026) The review: Play Match comes back where the card was, so a fast second tap on a choice (568x320, the picture's half)
    or Enter held on it (the key's repeat, once the focus has moved) started the match, past the hub and the reply. For a moment after

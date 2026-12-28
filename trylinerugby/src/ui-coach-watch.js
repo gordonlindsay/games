@@ -125,7 +125,7 @@ function hcWatchFrame(dt) {
       if (hold) { W.beat = Math.max(hold*(W.speed === 'fast' ? HW_BEAT.fast : HW_BEAT.normal), e.k === 'try' ? W.flash : 0); W.p = e.t; break; }
     }
     if (W.at >= n) { hwWhistle(); changed = true; }
-    if (changed) { hwView(); hwRender(); if (W.call && focusEl) setFocus(DEFAULT_FOCUS['s-coach-watch']()); }
+    if (changed) { hwView(); hwRender(); if (W.call && (focusEl || lastDev === 'pad')) setFocus(DEFAULT_FOCUS['s-coach-watch']()); }
     if (halved) hwTalkAsk();
   }
   if (!W.paused && !W.brk && !W.call && W.mode !== 'full') hwLive(dt);

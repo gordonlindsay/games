@@ -232,7 +232,7 @@ function sduelAsk(id) {
   $('mp-q').textContent = T_(PRACTICE_DRILLS.find(x => x.id === id).name);
   if (body && body.children) for (const el of body.children) if (el !== m && el.id !== 'rotate' && !el.inert) { el.inert = true; sduelAsking.inert.push(el); }   // as Leave Minis? (kids.js): only the card answers
   m.hidden = false;
-  confirmArm();                                            // the tap that opened it, read twice, only opens it
+  confirmArm(true);                                        // the tap that opened it, read twice, only opens it
   if (pad) setFocus($('mp-one'));
   else { setFocus(null); const b = $('mp-one'); if (b.focus) b.focus({ preventScroll:true }); }
 }

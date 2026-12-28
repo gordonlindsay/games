@@ -101,14 +101,14 @@ function demoKeyDown(e, r) {
   if (e.code === 'Escape' || e.code === 'KeyP') { if (e.preventDefault) e.preventDefault(); if (!e.repeat) demoSkip(); }
   else if (r && e.preventDefault) e.preventDefault();      // Space can't press the focused Skip
 }
-function demoPad(gp, P) {                                  // the pad's edges are still tracked, so a button held through it can't fire afterwards. Only Start skips: a caption names every other button, and a child copying it must not lose the demo. A pad with no Start plays it through
+function demoPad(gp, P) {                                  // the pad's edges are still tracked, so a button held through it can't fire afterwards. Start skips, and so does X, on Skip itself, which wears the ring (28 Dec 2026: nothing but Start answered, and nothing said so); one skipped by mistake is a press away, on the ready card's Watch How. The other buttons a caption names never do: a child copying one must not lose the demo. A pad with no mapping has its first button
   const B = padButtons(gp, P), n = P.std ? Math.min(B.length, 16) : Math.min(B.length, 2);
   let skip = false;
   for (let i = 0; i < n; i++) {
     const was = !!P.b[i], now = padDown(B[i], i, was);
     if (now === was) continue;
     P.b[i] = now;
-    if (now) { setDev('pad'); if (i === BMAP.start) skip = true; }
+    if (now) { setDev('pad'); if (i === BMAP.start) skip = true; else if (i === BMAP.big) { navClick($('demo-skip')); if (!demoOn()) return; } }
   }
   if (skip) demoSkip();
 }

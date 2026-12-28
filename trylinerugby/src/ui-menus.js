@@ -162,9 +162,9 @@ function resume() {
 /* A two-tap confirm (Quit, Delete Team, Start Fresh, Start New Career, Remove League): the first tap asks again, and the second
    counts only once CONFIRM.gap has passed since the last one, so a quick double tap (one tap read twice) only asks, and so does a mash, for as
    long as it goes on (six taps in a second ended a career: the review of 26 Dec 2026). */
-const CONFIRM = { gap:500, at:0 };
-function confirmArm() { CONFIRM.at = Date.now(); }
-const confirmSoon = () => { const soon = Date.now() - CONFIRM.at < CONFIRM.gap; if (soon) confirmArm(); return soon; };
+const CONFIRM = { gap:500, at:0, open:0 };
+function confirmArm(open) { CONFIRM.at = Date.now(); if (open !== undefined) CONFIRM.open = open ? CONFIRM.at : 0; else CONFIRM.open = 0; }   // open: a card that only asks which (1 Player | 2 Players, Your Union), so a controller's mash on it ends (tapEnough, src/career-life.js); one that throws something away never does
+const confirmSoon = () => { const now = Date.now(), soon = now - CONFIRM.at < CONFIRM.gap && !(CONFIRM.open && navPressing && now - CONFIRM.open > TAP_ENOUGH); if (soon) CONFIRM.at = now; return soon; };
 /* A held Enter repeats: what it armed it never confirms as well (the review of 26 Dec 2026: held for a second it asked and signed). A new press does. */
 let confirmKeyAt = 0;
 if (document.addEventListener) document.addEventListener('keydown', e => {
@@ -417,7 +417,7 @@ function homeNavPick(from, dx, dy, cands) {
   if (from === bar && !dx && dy < 0) return homeNavBar && cands.includes(homeNavBar) ? homeNavBar : cands.includes($('b-manage')) ? $('b-manage') : undefined;   // Up: back to the tile Down came from, else Manage
   if (from === bar && !dx && dy > 0) return cands.includes($('home-sound')) ? $('home-sound') : undefined;   // Down: Sound, the row's first
   if (from === bar && dx > 0 && !dy) return null;                    // the bar is the row: nothing to its right
-  if (side.contains(from) && dy && !dx) return null;               // My Team's column holds one button: Up and Down go nowhere
+  if (side.contains(from) && dy && !dx) return cands.filter(el => el !== from && side.contains(el) && (mid(el, 'y') - mid(from, 'y'))*dy > 0).sort((a, b) => (mid(a, 'y') - mid(b, 'y'))*dy)[0] || null;   // My Team's column: its box, and Install Game over it where the browser offers one (the ring stuck on that, 28 Dec 2026)
   if (dx > 0 && !dy && side.contains(from)) {                        // Right from My Team's column: back to the tile Left came from, else the tile level with it
     if (homeNavLeft && homeNavLeft.at === from && cands.includes(homeNavLeft.box)) return homeNavLeft.box;
     const y = mid(from, 'y'), boxes = cands.filter(el => main.contains(el)).sort((a, b) => Math.abs(mid(a, 'y') - y) - Math.abs(mid(b, 'y') - y) || r(a).left - r(b).left);
@@ -425,7 +425,7 @@ function homeNavPick(from, dx, dy, cands) {
   }
   if (dx < 0 && !dy && main.contains(from) && r(from).left - r(main).left < 2) {   // Left from the modes' first column: My Team's box, or its Pick Your Club
     const left = cands.filter(el => side.contains(el));
-    return left[0] || null;
+    return left.find(el => el.id !== 'b-install') || left[0] || null;
   }
   return undefined;
 }

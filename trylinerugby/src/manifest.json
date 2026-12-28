@@ -116,6 +116,7 @@
   "ui-cups.js",
   "skip-time.js",
   "ui-lang.js",
+  "pad-setup.js",
   "import-core.js",
   "import.js",
   "kids.js",

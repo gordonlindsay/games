@@ -16,7 +16,7 @@ function langOpen() {
   if (pad && act && act.blur) act.blur();
   if (body && body.children) for (const el of body.children) if (el !== m && el.id !== 'rotate' && !el.inert) { el.inert = true; langCard.inert.push(el); }   // Turn Your Phone Sideways stays live
   m.hidden = false;
-  confirmArm();                                              // the tap that opened it, read twice, chooses nothing
+  confirmArm(true);                                          // the tap that opened it, read twice, chooses nothing
   const at = DEFAULT_FOCUS['m-lang']();
   if (pad) setFocus(at); else { setFocus(null); if (at && at.focus) at.focus(); }
 }

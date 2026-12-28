@@ -172,7 +172,7 @@ function scrapbook(cr,root,chosen='',saved=false){
     const rail=root.querySelector('.book-rail');
     rail.scrollTop=filter===saved?y:0;
     const target=root.querySelector(focus)||root.querySelector('[data-clip][aria-pressed=true]')||root.querySelector('.book-filter button');
-    target.focus({preventScroll:true});
+    target.focus({preventScroll:true});if(lastDev==='pad')setFocus(target);
   };
   bind('.book-filter button',i=>redraw('',!!i,'.book-filter [aria-pressed=true]'));
   bind('[data-clip]',i=>{redraw(items[i].id,saved,'[data-clip][aria-pressed=true]');openCutting(a,items[i]);});
