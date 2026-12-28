@@ -146,8 +146,8 @@ ok(X.demoLast().why === 'cap' && !X.demoLast().ok && S().ready && clean() && gho
   key('KeyJ', false); key('KeyW', false); key('KeyK', false); key('KeyL', false); $('btnA').fire('pointerup', { pointerId:6 }); $('zone').fire('pointerup', { pointerId:5 });
   const pad = { index:0, mapping:'standard', connected:true, axes:[1, 0], buttons:Array.from({ length:17 }, () => ({ pressed:false, value:0 })) };
   H.padStub([pad]); H.fire('gamepadconnected', { gamepad:pad });
-  pad.buttons[0] = { pressed:true, value:1 }; pad.buttons[5] = { pressed:true, value:1 }; T.pollPads();
-  ok(!(inp.src.a & 4) && !(inp.src.c & 4) && !inp.padStick, 'a controller never reaches the slot');
+  pad.buttons[3] = { pressed:true, value:1 }; pad.buttons[5] = { pressed:true, value:1 }; T.pollPads();
+  ok(!(inp.src.a & 4) && !(inp.src.b & 4) && !(inp.src.c & 4) && !inp.padStick, 'a controller never reaches the slot');
   ok(!!demo(), 'and none of them ended it');
   pad.buttons[1] = { pressed:true, value:1 }; T.pollPads();
   ok(!!demo() && !(inp.src.b & 4), 'the Right Button a caption names does not end it either'); pad.buttons[1] = { pressed:false, value:0 }; T.pollPads();
@@ -155,6 +155,10 @@ ok(X.demoLast().why === 'cap' && !X.demoLast().ok && S().ready && clean() && gho
   ok(!demo() && S().ready, 'Start on a controller skips');
   pad.buttons = pad.buttons.map(() => ({ pressed:false, value:0 })); pad.axes = [0, 0]; T.pollPads(); H.fire('gamepaddisconnected', { gamepad:pad });
   ok(clean() && S().ready, 'and what was held can\'t fire afterwards');
+  P.leave();
+  // X is Skip's own press (28 Dec 2026: Skip wore a ring and X did nothing)
+  unsee(); P.start('tackle'); for (let i = 0; i < 60; i++) T.update(STEP); H.padStub([pad]); H.fire('gamepadconnected', { gamepad:pad }); T.pollPads(); pad.buttons[0] = { pressed:true, value:1 }; pad.buttons[1] = { pressed:true, value:1 }; T.pollPads();
+  ok(!demo() && S().ready && !(inp.src.a & 4), 'X on a controller presses Skip'); T.pollPads(); ok(!!S() && S().ready, 'and Circle, held with it, does not leave the ready card'); pad.buttons[0] = pad.buttons[1] = { pressed:false, value:0 }; T.pollPads(); H.fire('gamepaddisconnected', { gamepad:pad });
   P.leave(); H.padStub([]);
 }
 
@@ -310,7 +314,7 @@ for (const d of X.DRILLS) {
   ok(/Push \(J\)/.test($('demo-cap').textContent), 'a keyboard player sees the key: ' + $('demo-cap').textContent); key('Escape'); P.leave();
   const pad = { index:1, mapping:'standard', connected:true, axes:[0, 0], buttons:Array.from({ length:17 }, () => ({ pressed:false, value:0 })) };
   H.padStub([pad]); H.fire('gamepadconnected', { gamepad:pad }); unsee(); P.start('scrum');
-  pad.buttons[0] = { pressed:true, value:1 }; T.pollPads(); for (let i = 0; i < 400 && demo() && !/Push/.test($('demo-cap').textContent); i++) T.update(STEP);
+  pad.buttons[3] = { pressed:true, value:1 }; T.pollPads(); for (let i = 0; i < 400 && demo() && !/Push/.test($('demo-cap').textContent); i++) T.update(STEP);
   ok(/Push \(Bottom Button\)/.test($('demo-cap').textContent), 'a controller player sees the button: ' + $('demo-cap').textContent); key('Escape'); P.leave();
   pad.buttons[0] = { pressed:false, value:0 }; T.pollPads(); H.fire('gamepaddisconnected', { gamepad:pad }); H.padStub([]);
   $('zone').fire('pointerdown', { pointerId:9, clientX:90, clientY:280 }); $('zone').fire('pointerup', { pointerId:9 });

@@ -350,8 +350,8 @@ begin('wheel');
     ok(j0 < -0.5 && cut.ang === 0, `the touch stick held up from the run (${j0.toFixed(2)}): re-centred under the thumb, no wheel (${cut.ang.toFixed(2)} rad)`);
     zone.fire('pointermove', { pointerId:7, clientX:100 + 0.8*52, clientY:300 - 1.4*52 }); tapTo(cut, MAUL.set + 2.0);
     ok(cut.ang < -0.3, `the thumb moved up from there: it wheels (${cut.ang.toFixed(2)} rad)`); zone.fire('pointerup', { pointerId:7 }); playCut(cut); run(() => M().phase !== 'cut', 200); }
-  { const pad = { index:0, mapping:'standard', connected:true, buttons:Array.from({ length:17 }, () => ({ pressed:false, value:0 })), axes:[0.8, -0.6, 0, 0] };
-    padStub([pad]); fire('gamepadconnected', { gamepad:pad });
+  { const pad = { index:0, mapping:'standard', connected:true, buttons:Array.from({ length:17 }, () => ({ pressed:false, value:0 })), axes:[0, 0, 0, 0] };
+    padStub([pad]); fire('gamepadconnected', { gamepad:pad }); T.pollPads(); pad.axes = [0.8, -0.6, 0, 0];   // a stick counts once it has been seen at rest (1.45)
     reseed(77); fresh(); const s = bind({ cx:50, cy:35, mate:2.5 }, 'wrap'); T.pollPads(); const j0 = inputs[0].jy;
     inputs[0].bPressed = true; T.update(STEP); run(() => M().phase === 'cut', 40, () => T.pollPads()); const cut = M().cut;
     tapTo(cut, MAUL.set + 1.2, () => T.pollPads());

@@ -631,7 +631,7 @@ P.choose(); ok(!$('pr-contact').hidden, 'at other levels the picker shows the gr
     }
   }
   { const pad = { index:0, mapping:'standard', connected:true, buttons:Array.from({ length:17 }, () => ({ pressed:false, value:0 })), axes:[0, 0, 0, 0] };   // a pad's stick, through the same turn
-    H.padStub([pad]); H.fire('gamepadconnected', { gamepad:pad });
+    H.padStub([pad]); H.fire('gamepadconnected', { gamepad:pad }); T.pollPads();
     for (const id of ['tag', 'tackle', 'egg']) for (const [name, ax, test] of [['up', [0, -1], m => m.dy < 0], ['right', [1, 0], m => m.dx > 0 && Math.abs(m.dx) > Math.abs(m.dy)]]) {
       const c = settle(id), me = man(id), a = D.pr(c, me.x, me.y, 0); pad.axes = [ax[0], ax[1], 0, 0];
       for (let i = 0; i < 30; i++) { T.pollPads(); T.update(STEP); }

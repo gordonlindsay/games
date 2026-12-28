@@ -12479,7 +12479,7 @@ let practice = null;
    Since 1.12 it goes up by one with every change that goes live, so whoever is testing can say which copy they have (the owner, 26 Dec 2026:
    "Version number is ok"; tools/version.mjs holds a pull request to it). The app's store version (app/package.json, 1.0.0) is the app's, and
    apart from this. */
-const GAME_VERSION = '1.44';
+const GAME_VERSION = '1.45';
 
 /* =========================================================
    Data
@@ -22110,7 +22110,7 @@ function scrapbook(cr,root,chosen='',saved=false){
     const rail=root.querySelector('.book-rail');
     rail.scrollTop=filter===saved?y:0;
     const target=root.querySelector(focus)||root.querySelector('[data-clip][aria-pressed=true]')||root.querySelector('.book-filter button');
-    target.focus({preventScroll:true});
+    target.focus({preventScroll:true});if(lastDev==='pad')setFocus(target);
   };
   bind('.book-filter button',i=>redraw('',!!i,'.book-filter [aria-pressed=true]'));
   bind('[data-clip]',i=>{redraw(items[i].id,saved,'[data-clip][aria-pressed=true]');openCutting(a,items[i]);});
@@ -42987,18 +42987,32 @@ const isShoulder = i => i >= 4 && i <= 7;
    clockwise in sevenths of two, past 1 let go) or four buttons after the touchpad. Read here into the places every other controller uses. */
 const PAD_SONY = [1, 2, 0, 3, 4, 5, 6, 7, 8, 9, 10, 11];    // by the usual place, where it is in a PlayStation controller's own order
 // Not by name alone: a copy of one comes under any name, and most plain USB pads keep the same order (their left button first). A dozen buttons and no mapping, then, but for the makes with an order of their own
-const padSony = gp => gp.mapping !== 'standard' && gp.buttons.length >= 12 && !/xbox|x-box|045e|45e-|microsoft|057e|nintendo|switch|joy-?con|8bitdo|2dc8/i.test(gp.id || '');
+// (their maker's number, or their name, unless it names a PlayStation's too: a copy for every machine has PlayStation's order)
+const padOther = id => /(^|vendor: ?)0?(45e|57e|2dc8)\b/i.test(id) || (/xbox|x-box|microsoft|nintendo|switch|joy-?con|8bitdo/i.test(id) && !/playstation|\bps ?[345]\b|dualshock|dualsense/i.test(id));
+const padSony = gp => gp.mapping !== 'standard' && gp.buttons.length >= 12 && !padOther(gp.id || '');
 const PAD_UP = { pressed:false, value:0 }, PAD_ON = { pressed:true, value:1 };
-function padDial(gp, P) {                                   // the dial as [up, down, left, right]. It says 0 until it is first touched, which would be down and to the right: nothing until it has been seen let go, or straight up, which no resting dial says
-  const v = gp.axes.length > 9 ? gp.axes[9] : null; if (v == null) return null;
+function padDial(gp, P, axis = 9) {                                   // the dial as [up, down, left, right]. It says 0 until it is first touched, which would be down and to the right: nothing until it has been seen let go, or straight up, which no resting dial says
+  const v = gp.axes.length > axis ? gp.axes[axis] : null; if (v == null) return null;
   if (v > 1.05 || v <= -0.95) P.dial = true;
   if (!P.dial || v > 1.05 || v < -1.05) return [0, 0, 0, 0];
   const at = Math.round((v + 1)*3.5) % 8; return [at === 7 || at <= 1, at >= 3 && at <= 5, at >= 5 && at <= 7, at >= 1 && at <= 3];
 }
 function padButtons(gp, P) {                                // the buttons in the usual places
+  if (P.map) return padMapped(gp, P);
   if (!P.sony) return gp.buttons;
   const out = PAD_SONY.map(i => gp.buttons[i] || PAD_UP), dial = padDial(gp, P), last = gp.buttons.length >= 18 ? 14 : -1;
   for (let k = 0; k < 4; k++) out.push((dial && dial[k]) || (last > 0 && padDown(gp.buttons[last + k], 12, false)) ? PAD_ON : PAD_UP);
+  return out;
+}
+function padMapped(gp, P) {                                 // as Set Up Controller learnt it (src/pad-setup.js)
+  const m = P.map, out = m.b.map(i => gp.buttons[i] || PAD_UP), d = m.d;
+  let four = null;
+  if (d && d.b != null) four = (d.b === 4 ? [0, 2, 3, 1] : [0, 1, 2, 3]).map(k => padDown(gp.buttons[d.b + k] || PAD_UP, 12, false));   // up, down, left, right; round the clock on a PlayStation 3's
+  else if (d && d.dial != null) four = padDial(gp, P, d.dial);
+  else if (d && d.hat != null) { const y = gp.axes[d.hat] || 0, x = gp.axes[d.hat - 1] || 0; four = [y < -0.5, y > 0.5, x < -0.5, x > 0.5]; }
+  else if (m.sony && (gp.mapping !== 'standard' || gp.axes.length > 9)) four = padDial(gp, P) || [0, 1, 2, 3].map(k => gp.buttons.length >= 18 && padDown(gp.buttons[14 + k], 12, false));
+  else four = [0, 1, 2, 3].map(k => padDown(gp.buttons[12 + k] || PAD_UP, 12, false));
+  for (const on of four || [0, 0, 0, 0]) out.push(on ? PAD_ON : PAD_UP);
   return out;
 }
 /* What each button is for (27 Dec 2026). The owner: "L1 should be change player. Triggers are either R1 or L2 or R2 should be sprint, that's
@@ -43020,7 +43034,7 @@ function padDoes(P, seat, i) {
   if (isShoulder(i) && i !== BMAP.l1) return ['c'];
   const t = teamOfSeat(seat), c = M.cut;
   if (i > BMAP.l1 || t < 0) return null;
-  if (M.tut) return i === BMAP.big ? ['a'] : i === BMAP.top ? ['b'] : null;   // the tutorial's card: X steps it on. A drop goal's Triangle may be down under it
+  if (M.tut) return i === BMAP.big || i === BMAP.small ? ['a'] : i === BMAP.top ? ['b'] : null;   // the tutorial's card: X steps it on, and Circle, which Tackle's and Block's own words ask for (28 Dec 2026). A drop goal's Triangle may be down under it
   if (c) {
     if (i === BMAP.big) return ['a'];
     if (i === BMAP.top) return c.kind === 'goal' && (c.g.type !== 'drop' || c.g.watch) ? ['a'] : ['b'];
@@ -43047,12 +43061,16 @@ function padLift(P, inp, i, bit) {
   delete P.does[i];
   if (!Object.values(P.does).includes(k)) btn(inp, k, bit, false);   // Sprint has three: held while any of them is
 }
+function padRight(gp, P) {                                 // the right stick as [across, down]
+  const r = P.map && P.map.rs; if (r) return [(gp.axes[r.x] || 0)*r.sx, (gp.axes[r.y] || 0)*r.sy];
+  return [gp.axes[2] || 0, gp.axes[P.sony && gp.mapping !== 'standard' && gp.axes.length > 5 ? 5 : 3] || 0];
+}
 function padFlick(P, gp, inp, live) {                      // the right stick: one flick is one move (src/running-moves.js), and it comes back to the middle before the next. Its axes are 2 and 3, or 2 and 5 on a PlayStation controller as it comes, with its triggers between
-  const at = P.sony && gp.axes.length > 5 ? 5 : 3, x = gp.axes[2] || 0, y = gp.axes[at] || 0, m = hyp(x, y);
+  const [x, y] = padRight(gp, P), m = hyp(x, y);
   if (m < 0.35) P.rs = false;
   if (m < 0.6 || P.rs || !P.std) return;
   P.rs = true;
-  if (live) { setDev('pad'); runAsk(inp, { x, y }); }
+  if (live && (two.on || !padTwin(gp, 16))) { setDev('pad'); runAsk(inp, { x, y }); }
 }
 /* Where a button is, for the words and the badges (padDots, padName): Tackle and its like on the right, a change of player at the bottom,
    the big button's other jobs at the bottom too, and the small one's at the top. word: the English word on the button. */
@@ -43066,8 +43084,13 @@ const padDots = at => PAD_SPOTS.map(s => (s === at ? '<b class="on"></b>' : '<b>
 const PAD_NAMES = { bottom:K_('Bottom Button'), right:K_('Right Button'), top:K_('Top Button'), left:K_('Left Button'), c:K_('Trigger##controller button'), mv:K_('Right Stick') };
 const padName = (act, word) => T_(PAD_NAMES[padPlace(act, word)] || K_('Stick##joystick'));
 function padOf(gp) {
-  let P = PADS.get(gp.index);
-  if (!P) { P = { index:gp.index, b:[], does:{}, rs:true, stick:false, owner:null, used:false, std:gp.mapping === 'standard' || padSony(gp), sony:padSony(gp), dial:false, act:null, navT:0, navDir:'' }; PADS.set(gp.index, P); }
+  let P = PADS.get(gp.index); const sig = padSign(gp);
+  if (!P) { P = { index:gp.index, b:[], does:{}, rs:true, stick:false, owner:null, used:false, dial:false, act:null, navT:0, navDir:'', waitCentre:'new' }; PADS.set(gp.index, P); }   // waitCentre: a stick counts once it has been seen at rest, so a thing with none that says -1 for ever never drags the ring about
+  if (P.sig !== sig) {                                     // new here, or read another way since (28 Dec 2026: it was read once, as it was first seen, and a cable pulled could change it)
+    if (P.sig !== undefined) { const s = padSeat(P); if (s != null) for (const i of Object.keys(P.does)) padLift(P, inputs[s], i, 4 << P.index); }
+    const map = padKept(gp), sony = map ? !!map.sony : padSony(gp);
+    Object.assign(P, { sig, map, sony, std:!!map || gp.mapping === 'standard' || sony, dial:false });
+  }
   return P;
 }
 const padSeat = P => (two.on ? P.owner : 0);
@@ -43081,26 +43104,74 @@ function padRise(gp, P) {                                  // an unowned pad in 
   for (let i = 0; i < Math.min(B.length, 10); i++) { const was = !!P.b[i], now = padDown(B[i], i, was); P.b[i] = now; if (now && !was && i !== 8) rise = true; }
   return rise;
 }
+/* One controller a browser lists twice (28 Dec 2026): in one player both drive the same slot, and a press made twice turned a switch on and off again.
+   The same place on another one, down a moment ago or still down, is the same press. */
+const PAD_TWIN = 150, padWent = [];
+function padTwin(gp, i) {
+  const w = padWent[i], now = performance.now(), o = w && w.index !== gp.index ? PADS.get(w.index) : null;
+  if (o && (now - w.at < PAD_TWIN || o.b[i])) return true;
+  padWent[i] = { index:gp.index, at:now }; return false;
+}
+/* A controller's ring on whatever has just come up (the owner, 28 Dec 2026: "the pop-ups are still not able to be selected by the game's controller").
+   Every card and page opened with nothing lit, so the first X only lit a button, and a quick second one was held as a double tap. Now the button X
+   will press is lit as it opens. What comes up by itself in play (PAD_SELF) holds an X meant for a pass, as Skip Ahead's cards do (tapSelf), and
+   the stick he was running with moves nothing until it has been let go. */
+const PAD_SELF = ['m-pen', 'm-break', 'm-talk'];
+let padNavBy = null;                                       // the stick that moves the ring: another one's push with it is the same push
+function padNavTwin(gp, m) {
+  const now = performance.now(); if (m < 0.5) return false;
+  if (padNavBy && padNavBy.index !== gp.index && now - padNavBy.at < PAD_TWIN) return true;
+  padNavBy = { index:gp.index, at:now }; return false;
+}
+let padLayer = null, padRingAt = 0, padQuiet = false;       // padQuiet: a finger or the mouse was last, so no ring is put on till the controller is used again: a list he had scrolled jumped to the ring (the review)
+document.addEventListener('pointerdown', () => { padQuiet = true; }, true);
+function padRing() {
+  if (two.on || padQuiet || lastDev !== 'pad' || !onMenu()) { padLayer = null; return; }
+  const l = navLayer(); if (!l) return;
+  if (l !== padLayer) {
+    padLayer = l; padRingAt = 0;
+    if (PAD_SELF.includes(l.id) && playing() && !tapShown.has(l)) { tapSelf(l); for (const P of PADS.values()) P.waitCentre = true; }
+  }
+  if (l.id === 's-teams' || l.id === 's-join' || l.id === 'm-tut') return;   // the team screen has a ring of its own
+  if (focusEl && focusEl.isConnected !== false && l.contains(focusEl) && !focusEl.closest('[hidden], [inert]')) return;
+  const now = performance.now(); if (now < padRingAt) return;
+  padRingAt = now + 100;                                   // a page with nothing to press yet is asked again, not every frame
+  const cands = navCands(l), d = DEFAULT_FOCUS[l.id], el = d && d(); if (!cands.length) return;
+  const to = el && cands.includes(el) ? el : cands[0], seg = to.closest('.seg');   // a row of choices: on the one chosen, so an X too many changes nothing
+  setFocus((seg && cands.find(c => seg.contains(c) && c.getAttribute('aria-pressed') === 'true')) || to);
+}
+let padAskAt = 0;
 function pollPads() {
-  if (!padsOn) return;
+  if (!padsOn) {                                           // a browser may list a controller and never say it came (after a reload): asked twice a second
+    const now = performance.now(); if (now < padAskAt) return; padAskAt = now + 500;
+    let l = null; try { l = navigator.getGamepads ? navigator.getGamepads() : null; } catch (e) { return; }
+    const gp = l && [...l].find(g => g && g.connected !== false && g.buttons && g.buttons.length); if (!gp) return;
+    padConnected(gp);
+  }
   let gps;
   try { gps = navigator.getGamepads ? navigator.getGamepads() : null; } catch (e) { return; }   // Chrome throws on an insecure origin
   if (!gps) return;
   const watching = typeof dayWatching === 'function' && dayWatching();
   const opening = typeof dayIntroOn === 'function' && dayIntroOn();
+  if (!padSetUp() && !watching && !opening && !demoOn()) padRing();
   for (const gp of gps) {
     if (!gp || gp.connected === false) continue;
+    if (padSetUp()) { padSetPoll(gp); continue; }          // Set Up Controller: every press is an answer (src/pad-setup.js)
     const P = padOf(gp), bit = 4 << gp.index, menu = onMenu();
     P.act = gp.vibrationActuator || null;
     if (two.on && P.owner == null) { if (padRise(gp, P)) twoClaim(P); continue; }
     if (demoOn()) { demoPad(gp, P); continue; }            // Watch How: Start skips, and nothing else reaches the slots
     const seat = padSeat(P), inp = inputs[seat], join = two.on && !$('s-join').hidden;
+    if (P.held) { P.held = false; P.b = [...padButtons(gp, P)].map((b, i) => padDown(b, i, false)); P.rs = true; P.waitCentre = 'new'; P.first = null; continue; }   // Set Up Controller just closed: what is down now was its
     const B = padButtons(gp, P), n = P.std ? Math.min(B.length, 16) : Math.min(B.length, 2);   // a pad with no standard mapping: axes 0/1 and buttons 0/1 only, best effort
     for (let i = 0; i < n; i++) {
       const was = !!P.b[i], now = padDown(B[i], i, was);
       if (now === was) continue;
       P.b[i] = now;
-      if (now) { setDev('pad'); if (playing()) P.used = true; if (typeof phShut === 'function') phShut(); }   // a page's first-time hint goes at any press, as at a tap or a key (the owner, 27 Dec 2026: "I was unable to select them with the controller")
+      if (now && !two.on && padTwin(gp, i)) continue;
+      const hint = now && menu && (i === BMAP.big || i === BMAP.small) && $('ph-hint') && $('ph-hint').hidden === false;
+      if (now) { setDev('pad'); padQuiet = false; if (playing()) P.used = true; if (typeof phShut === 'function') phShut(); }   // a page's first-time hint goes at any press, as at a tap or a key (the owner, 27 Dec 2026: "I was unable to select them with the controller")
+      if (hint) continue;                                  // X or Circle with that hint up is for the hint: Circle left the page too, and the words never came back (28 Dec 2026)
       // on a menu or a card a rise navigates, and a release still reaches the slot: a button let go there can't stay held into play
       if (now && watching) {
         if (i === BMAP.big || i === BMAP.small || i === BMAP.start) daySkipReplay();
@@ -43108,14 +43179,14 @@ function pollPads() {
       }
       if (now && (i === BMAP.big || i === BMAP.small || i === BMAP.start) && dayHeld()) continue;   // the press that skipped a replay, made twice
       if (now && opening) {
-        if (i === BMAP.big || i === BMAP.start) daySkipIntro();
+        if (i === BMAP.big || i === BMAP.small || i === BMAP.start) daySkipIntro();
         continue;                                         // ignore simultaneous buttons on both pads even on the skip frame
       }
       if (!now) padLift(P, inp, i, bit);
       else if (!menu && i <= BMAP.l1 && typeof S3 !== 'undefined' && S3.ruck) { if (S3.ruck.t > 0.35) S3.ruck.press = true; }   // a scene in play: any button skips it, as any touch does, and is nothing else
       else if (!menu) { const does = padDoes(P, seat, i); if (does) padPress(P, inp, i, does, bit); else if (i === BMAP.rs && P.std) runAsk(inp, null); }   // the right stick pressed in: a Dummy
       if (i === BMAP.big) { if (now && menu) navPress(seat); }
-      else if (i === BMAP.small) { if (now && menu) { if (M && M.paused) resume(); else navBack(seat); } }
+      else if (i === BMAP.small) { if (now && menu) { if (M && M.paused && !(practice && (practice.done || practice.ready))) resume(); else navBack(seat); } }
       else if (isShoulder(i)) { if (now && menu && typeof pickShoulder === 'function') pickShoulder(seat, i % 2 ? 1 : -1); }   // on the team screen a shoulder jumps a country: the left ones back, the right ones on
       else if (i === BMAP.start) { if (now) padStart(); }
       else if (i === 8) { if (now && playing() && typeof setHints === 'function') setHints(seat, !hintsOn(seat)); }   // Share: the hints in play off, and on again; their tick is for a finger or a mouse
@@ -43132,8 +43203,9 @@ function pollPads() {
     if (join && P.rs !== !!P.rsLit) { P.rsLit = P.rs; lightPad(seat, 'rs', P.rs); }
     // the left stick: a 0.20 radial dead zone, rescaled to 0..1; a latched stick writes nothing until it is back inside 0.25
     const ax = gp.axes[0] || 0, ay = gp.axes[1] || 0, m = hyp(ax, ay);
+    if (!P.first) P.first = [ax, ay];
     if (watching || opening || P.waitCentre) {
-      P.waitCentre = m >= 0.20;
+      if (m < 0.20 || (P.waitCentre === 'new' && hyp(ax - P.first[0], ay - P.first[1]) > 0.5)) P.waitCentre = false; else P.waitCentre ||= true;   // a worn stick that never rests under 0.20 is let in once it has plainly moved
       if (inp.padStick && P.stick) { inp.jx = inp.jy = 0; inp.padStick = P.stick = false; }
       continue;
     }
@@ -43142,8 +43214,9 @@ function pollPads() {
     else if (m < 0.20 && P.stick) { P.stick = false; if (inp.padStick) { inp.jx = inp.jy = 0; inp.padStick = false; } }   // zeroed once, and only if the stick was the last writer
     if (join && (m >= 0.5) !== !!P.stickLit) { P.stickLit = m >= 0.5; lightPad(seat, 'stick', P.stickLit); }
     if (m >= 0.20 || P.b.some(Boolean)) offlineInput();    // a button held or the stick off centre is input on every poll, so no update applies on the home mid-press and the quiet starts at the release (offline-client.js)
-    if (menu && !watching) padNav(P, seat, ax, ay, m);
+    if (menu && !watching && (two.on || !padNavTwin(gp, m))) padNav(P, seat, ax, ay, m);
   }
+  if (padSetUp()) padSetFrame();
 }
 function padNav(P, seat, ax, ay, m) {                      // the stick on a menu: a move, then repeats after 400ms and every 150ms while held
   const dir = m < 0.5 ? '' : Math.abs(ax) > Math.abs(ay) ? (ax > 0 ? 'r' : 'l') : (ay > 0 ? 'd' : 'u');
@@ -43152,14 +43225,14 @@ function padNav(P, seat, ax, ay, m) {                      // the stick on a men
   if (dir !== P.navDir) { P.navDir = dir; P.navT = now + 400; }
   else if (now < P.navT) return;
   else P.navT = now + 150;
-  setDev('pad');
+  setDev('pad'); padQuiet = false; if (typeof phShut === 'function') phShut();
   navMove(seat, dir === 'r' ? 1 : dir === 'l' ? -1 : 0, dir === 'd' ? 1 : dir === 'u' ? -1 : 0);
 }
 function padStart() {
   if (halfSheetOpen()) { halfCloseSheet(); return; }
   if (demoOn()) { demoSkip(); return; }
   if (practice && (practice.done || practice.ready)) return;                                      // Start: pause and resume, and Second Half on the break card
-  if (!playing()) return;
+  if (!playing()) { const l = navLayer(); if (l && l.id === 's-coach-watch' && typeof hwEscape === 'function') hwEscape(); return; }   // Watch: Options pauses it and plays on, as Circle does
   if (M.paused) resume();
   else if (M.phase === 'break') { const go = $('br-go'); if ($('m-talk').hidden && !$('m-break').hidden && go.click) go.click(); }   // never past a team talk over the card
   else if (M.phase !== 'menu') pause();
@@ -43231,12 +43304,13 @@ function navLayer() {                                      // the top layer: the
 }
 function navCands(layer) {
   const out = [];
-  for (const el of layer.querySelectorAll('.btn, .team, .seg button, .sw, .ck-tile, .step, summary, .app-action, .fl-r, .my-box[role="button"], .hq-row, .hq-find, .hq-tick, .hz-pl, .hz-lead, .hz-who, .hr-player, .hy-player, .wk-price, .cb-tile, .lg-rung, .hc-tick, .hw-range, .tc-set button, [data-scroll], .pad-field')) {   // [data-scroll]: a list that scrolls in its own box (club mode's table and its page's lists), so a controller can land on it and scroll it; .pad-field: a name field (Create Team's, Create Your Own Club's), which A opens for typing   // Head Coach's men (src/ui-coach.js): Squad Day's rows and tick boxes, the match-day sheet's players, leaders and the tray's two names, the player of the match and the close season's names, so a man's sheet opens with a controller too; .fl-r: the team screen's Filter's rows; the home's My Team box, one button (src/ui-menus.js); .ck-tile: Your Look's portraits, locks and faces (src/ui-career.js)
+  for (const el of layer.querySelectorAll('.btn, .team, .seg button, .sw, .ck-tile, .step, summary, .app-action, .fl-r, .my-box[role="button"], .hq-row, .hq-find, .hq-tick, .hz-pl, .hz-lead, .hz-who, .hr-player, .hy-player, .wk-price, .cb-tile, .lg-rung, .hc-tick, .hw-range, .tc-set button, [data-scroll], .pad-field, .book button')) {   // [data-scroll]: a list that scrolls in its own box (club mode's table and its page's lists), so a controller can land on it and scroll it; .pad-field: a name field (Create Team's, Create Your Own Club's), which A opens for typing   // Head Coach's men (src/ui-coach.js): Squad Day's rows and tick boxes, the match-day sheet's players, leaders and the tray's two names, the player of the match and the close season's names, so a man's sheet opens with a controller too; .fl-r: the team screen's Filter's rows; the home's My Team box, one button (src/ui-menus.js); .ck-tile: Your Look's portraits, locks and faces (src/ui-career.js)
     if (el.disabled || el.hidden || el.getAttribute('aria-disabled') === 'true' || (el.closest && el.closest('[hidden], [inert]'))) continue;
     const r = el.getBoundingClientRect(); if (!r.width || !r.height) continue;
     if (el !== focusEl && el.hasAttribute && el.hasAttribute('data-scroll') && !navScrolls(el) && r.top >= 0 && r.bottom <= (typeof innerHeight === "number" ? innerHeight : Infinity)) continue;   // a short list all in view: nothing to scroll or bring into view, so never a stop, but where the ring is already: brought into view by it, the list was dropped and Down went back to the top (26 Dec 2026)
     out.push(el);
   }
+  for (const el of out.filter(e => e.hasAttribute && e.hasAttribute('data-scroll'))) if (out.some(c => c !== el && el.contains(c))) out.splice(out.indexOf(el), 1);   // a list with stops of its own is none itself: the ring went from its fifth player to the list, and out past the rest (28 Dec 2026)
   if (layer.id === 'm-filter' && layer.classList && layer.classList.contains('fl-embed')) for (const id of ['t-sback', 't-skip']) { const b = $(id); if (b && !b.hidden && b.getBoundingClientRect().width) out.push(b); }   // the setup's Club holds its Filter in the step: the step's Back and Skip are in reach (src/ui-menus.js)
   return out;
 }
@@ -44457,9 +44531,9 @@ function resume() {
 /* A two-tap confirm (Quit, Delete Team, Start Fresh, Start New Career, Remove League): the first tap asks again, and the second
    counts only once CONFIRM.gap has passed since the last one, so a quick double tap (one tap read twice) only asks, and so does a mash, for as
    long as it goes on (six taps in a second ended a career: the review of 26 Dec 2026). */
-const CONFIRM = { gap:500, at:0 };
-function confirmArm() { CONFIRM.at = Date.now(); }
-const confirmSoon = () => { const soon = Date.now() - CONFIRM.at < CONFIRM.gap; if (soon) confirmArm(); return soon; };
+const CONFIRM = { gap:500, at:0, open:0 };
+function confirmArm(open) { CONFIRM.at = Date.now(); if (open !== undefined) CONFIRM.open = open ? CONFIRM.at : 0; else CONFIRM.open = 0; }   // open: a card that only asks which (1 Player | 2 Players, Your Union), so a controller's mash on it ends (tapEnough, src/career-life.js); one that throws something away never does
+const confirmSoon = () => { const now = Date.now(), soon = now - CONFIRM.at < CONFIRM.gap && !(CONFIRM.open && navPressing && now - CONFIRM.open > TAP_ENOUGH); if (soon) CONFIRM.at = now; return soon; };
 /* A held Enter repeats: what it armed it never confirms as well (the review of 26 Dec 2026: held for a second it asked and signed). A new press does. */
 let confirmKeyAt = 0;
 if (document.addEventListener) document.addEventListener('keydown', e => {
@@ -44567,10 +44641,11 @@ function homeNote(el, text, name) {
 const homeSay = (el, k, v) => { const key = 'said' + k; if (!el.dataset || el.dataset[key] === v) return; el.dataset[key] = v; el.setAttribute(k === 'Label' ? 'aria-label' : k === 'Role' ? 'role' : 'tabindex', v); };   // an attribute set only when it changes, so a home drawn again touches no control (tools/store.mjs)
 const homeLive = b => !!b && !b.hidden && !b.disabled && !(b.closest && b.closest('[hidden]')) && (!b.getBoundingClientRect || b.getBoundingClientRect().width > 0 || !b.closest);
 /* Where the focus and a controller's first press land: the Quick Match bar on the modes; a step's first button that can be pressed. */
-function homeFirst() {
+function homeFirst(ring) {                                   // ring: false for the keyboard's focus
   if (!homeStep) return $('b-quickgame');
   const p = homePanel(homeStep), all = sel => (p && p.querySelectorAll ? [...p.querySelectorAll(sel)] : []);
   if (homeStep === 'match' && homeLive($('b-gcont'))) return $('b-gcont');   // Play: Continue Championship on top while one is saved
+  const lvl = ring !== false && homeStep === 'settings' && homeTab === 'game' ? all('[data-key="diff"] button').find(b => homeLive(b) && b.getAttribute && b.getAttribute('aria-pressed') === 'true') : null; if (lvl) return lvl;   // Settings under a controller: the level in use, never Minis: a second X there changed the whole game
   return (homeStep === 'champ' ? all('.btn').find(homeLive) : null)   // Competitions: Continue Championship, or the tier's first competition, before the tiers
     || all('.btn, .seg button').find(homeLive) || $('hs-back');
 }
@@ -44600,7 +44675,7 @@ function goHome(focus) {
   renderHome();
   showScreen('s-home');
   homeFit();
-  const b = homeLive(focus) && typeof focus.focus === 'function' ? focus : homeFirst();   // a click's Event passed in as goHome's handler is no button: the first one then, never the page's body
+  const b = homeLive(focus) && typeof focus.focus === 'function' ? focus : homeFirst(false);   // a click's Event passed in as goHome's handler is no button: the first one then, never the page's body
   if (b && typeof b.focus === 'function') b.focus();
   if (ring && b && b === focus) setFocus(b);
   if (linkWait) linkLater();                                 // a team link that came while the home was not showing (linkBoot)
@@ -44616,7 +44691,7 @@ function homeOpen(k, focus, tab) {
   const ring = !!focusEl;
   if (k === 'settings') homeTab = tab === 'team' || tab === 'game' ? tab : focus ? homeTabOf(focus) : homeTab;
   homeStep = k; renderHome(); homeFit();
-  homeFocus(homeLive(focus) ? focus : homeFirst(), ring);
+  homeFocus(homeLive(focus) ? focus : homeFirst(ring), ring);
 }
 /* Team and Settings' tabs: the tab pressed shown, the focus staying on it (a controller's ring too). */
 function homeTabPick(tab) {
@@ -44712,7 +44787,7 @@ function homeNavPick(from, dx, dy, cands) {
   if (from === bar && !dx && dy < 0) return homeNavBar && cands.includes(homeNavBar) ? homeNavBar : cands.includes($('b-manage')) ? $('b-manage') : undefined;   // Up: back to the tile Down came from, else Manage
   if (from === bar && !dx && dy > 0) return cands.includes($('home-sound')) ? $('home-sound') : undefined;   // Down: Sound, the row's first
   if (from === bar && dx > 0 && !dy) return null;                    // the bar is the row: nothing to its right
-  if (side.contains(from) && dy && !dx) return null;               // My Team's column holds one button: Up and Down go nowhere
+  if (side.contains(from) && dy && !dx) return cands.filter(el => el !== from && side.contains(el) && (mid(el, 'y') - mid(from, 'y'))*dy > 0).sort((a, b) => (mid(a, 'y') - mid(b, 'y'))*dy)[0] || null;   // My Team's column: its box, and Install Game over it where the browser offers one (the ring stuck on that, 28 Dec 2026)
   if (dx > 0 && !dy && side.contains(from)) {                        // Right from My Team's column: back to the tile Left came from, else the tile level with it
     if (homeNavLeft && homeNavLeft.at === from && cands.includes(homeNavLeft.box)) return homeNavLeft.box;
     const y = mid(from, 'y'), boxes = cands.filter(el => main.contains(el)).sort((a, b) => Math.abs(mid(a, 'y') - y) - Math.abs(mid(b, 'y') - y) || r(a).left - r(b).left);
@@ -44720,7 +44795,7 @@ function homeNavPick(from, dx, dy, cands) {
   }
   if (dx < 0 && !dy && main.contains(from) && r(from).left - r(main).left < 2) {   // Left from the modes' first column: My Team's box, or its Pick Your Club
     const left = cands.filter(el => side.contains(el));
-    return left[0] || null;
+    return left.find(el => el.id !== 'b-install') || left[0] || null;
   }
   return undefined;
 }
@@ -44733,7 +44808,7 @@ $('s-home').addEventListener('keydown', e => {
   const d = { ArrowUp:[0, -1], ArrowDown:[0, 1], ArrowLeft:[-1, 0], ArrowRight:[1, 0] }[e.key];
   if (!d) return;
   const cands = navCands($('s-home')), at = document.activeElement;
-  let to = cands.includes(at) ? homeNavTo(at, d[0], d[1], cands) : homeFirst();
+  let to = cands.includes(at) ? homeNavTo(at, d[0], d[1], cands) : homeFirst(false);
   if (to === undefined) to = navNearest(cands, at, d[0], d[1]);
   if (e.preventDefault) e.preventDefault();
   if (to && typeof to.focus === 'function') { to.focus(); if (focusEl) setFocus(to); }
@@ -47245,7 +47320,7 @@ function langOpen() {
   if (pad && act && act.blur) act.blur();
   if (body && body.children) for (const el of body.children) if (el !== m && el.id !== 'rotate' && !el.inert) { el.inert = true; langCard.inert.push(el); }   // Turn Your Phone Sideways stays live
   m.hidden = false;
-  confirmArm();                                              // the tap that opened it, read twice, chooses nothing
+  confirmArm(true);                                          // the tap that opened it, read twice, chooses nothing
   const at = DEFAULT_FOCUS['m-lang']();
   if (pad) setFocus(at); else { setFocus(null); if (at && at.focus) at.focus(); }
 }
@@ -47278,6 +47353,185 @@ window.addEventListener('keydown', e => {                  // while the card is 
   else if (step) { const l = langButtons(), b = l[clamp(l.indexOf(document.activeElement) + step, 0, l.length - 1)]; if (b && b.focus) b.focus(); if (focusEl) setFocus(b); }
   else return;
   if (e.preventDefault) e.preventDefault();
+}, true);
+/* ---------- Set Up Controller ----------
+   The owner, 28 Dec 2026, with a PS4 controller: "it's still confusing X with circle ... there just seems to be a mismatch on the controller that maybe I
+   could help here. I've got the controller attached, so I could press a button and map it that way." A browser may call a controller standard and still
+   hand its buttons over in the maker's own order, which nothing in what it says gives away. So Settings has Set Up: each button lights up in turn, he
+   presses it, and the last step says what any button does before it is kept. Shown as a mock-up first ("Build the set-up").
+   What is learnt is a map (padKept): where each of the usual places is on this controller, its d-pad and its right stick. It is kept on this device by
+   the controller's own name, how the browser reads it and how many buttons it has, so another make, or the same one read another way, keeps its own.
+   While the card is up no press reaches the game (pollPads hands every controller here). Every controller connected learns at once: a browser may
+   list the same one twice. A step skipped keeps the place it had; all of them skipped forgets the map. */
+const PAD_KEEP = 'tryline.pads', PAD_ORDER = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], PAD_PS3 = [14, 13, 15, 12, 10, 11, 8, 9, 0, 3, 1, 2];   // a PlayStation 3 one's own order, where X is the fifteenth
+const padSign = gp => `${gp.id || ''}|${gp.mapping || ''}|${gp.buttons.length}`;
+const padWhole = (v, top) => Number.isInteger(v) && v >= 0 && v < top;
+function padMapOk(m) {                                       // what storage says is only used if it is whole
+  if (!m || !Array.isArray(m.b) || m.b.length !== 12 || !m.b.every(i => padWhole(i, 64)) || new Set(m.b).size !== 12) return false;
+  const d = m.d, r = m.rs;
+  return (d == null || ['b', 'dial', 'hat'].some(k => padWhole(d[k], 64))) && (r == null || (padWhole(r.x, 32) && padWhole(r.y, 32) && Math.abs(r.sx) === 1 && Math.abs(r.sy) === 1));
+}
+let padHeld = {};                                            // what was learnt since the page opened, for a browser that will not store it
+function padMaps() { let o = null; try { o = JSON.parse(localStorage.getItem(PAD_KEEP)); } catch (e) { /* none, or no JSON */ } return { ...(o && typeof o === 'object' && !Array.isArray(o) ? o : {}), ...padHeld }; }
+function padKept(gp) { const all = padMaps(), k = padSign(gp), m = Object.prototype.hasOwnProperty.call(all, k) ? all[k] : null; return padMapOk(m) ? m : null; }
+function padKeep(list) { for (const [k, m] of list) padHeld[k] = m; try { const all = padMaps(); for (const k of Object.keys(all)) if (!all[k]) delete all[k]; localStorage.setItem(PAD_KEEP, JSON.stringify(all)); } catch (e) { /* nothing is stored here: padHeld has it until the page goes */ } }
+/* The map from what was pressed: got is { step: what }. X at 1 and Square at 0 is the order a PlayStation controller has as it comes, so what was
+   not asked (the triggers, Share, the stick clicks) is read in that order too. A place that takes another's button gives it its own. */
+function padLearn(gp, got) {
+  if (!Object.keys(got).length) return null;
+  const was = padKept(gp), sony = got.bottom === 1 && got.left === 0, ps3 = got.bottom === 14 && got.top === 12, b = (ps3 ? PAD_PS3 : sony ? PAD_SONY : was ? was.b : padSony(gp) ? PAD_SONY : PAD_ORDER).slice();
+  for (const s of PAD_STEPS) if (s.at != null && got[s.id] != null) { const from = b.indexOf(got[s.id]); if (from >= 0) b[from] = b[s.at]; b[s.at] = got[s.id]; }
+  const R = got.right2, U = got.up2, old = was && was.rs, x = R ? R.i : old ? old.x : 2, trig = gp.axes[x + 1] < -0.9 || (gp.mapping !== 'standard' && sony);   // each way on its own: one skipped keeps what it had, or the usual axis (the second of the pair, or past the triggers)
+  const rs = R || U ? { x, sx:R ? R.s : old ? old.sx : 1, y:U ? U.i : old ? old.y : trig && gp.axes.length > 5 ? 5 : x + 1, sy:U ? -U.s : old ? old.sy : 1 } : old || null;
+  if (rs && rs.x === rs.y) rs.y = x + 1;
+  return { b, sony:ps3 ? false : sony || (was ? !!was.sony : padSony(gp)), d:got.up || (was && was.d) || null, rs };
+}
+
+/* ---------- the card ---------- */
+const PAD_STEPS = [
+  { id:'bottom', at:0, where:K_('The bottom one of the four.') },
+  { id:'right', at:1, where:K_('The one on the right.') },
+  { id:'left', at:2, where:K_('The one on the left.') },
+  { id:'top', at:3, where:K_('The top one.') },
+  { id:'l1', at:4, where:K_('On the front, at the top left.') },
+  { id:'start', at:9, where:K_('The small one near the middle, on the right.') },
+  { id:'up', where:K_('The cross on the left.') },
+  { id:'right2', where:K_('Then let it go.') },
+  { id:'up2', where:K_('Then let it go.') },
+];
+const PAD_ASK = {                                           // PlayStation's names, unless the controller says it is another make's
+  ps:{ bottom:K_('Press X##a controller button'), right:K_('Press Circle##a controller button'), left:K_('Press Square##a controller button'), top:K_('Press Triangle##a controller button'), l1:K_('Press L1##a controller button'), start:K_('Press Options##a controller button'), end:K_('Press any button to see what it does. Options is Done.') },
+  xb:{ bottom:K_('Press A##a controller button'), right:K_('Press B##a controller button'), left:K_('Press X##a controller button'), top:K_('Press Y##a controller button'), l1:K_('Press LB##a controller button'), start:K_('Press Menu##a controller button'), end:K_('Press any button to see what it does. Menu is Done.') },
+  nin:{ bottom:K_('Press B##a controller button'), right:K_('Press A##a controller button'), left:K_('Press Y##a controller button'), top:K_('Press X##a controller button'), l1:K_('Press L##a controller button'), start:K_('Press Plus##a controller button'), end:K_('Press any button to see what it does. Plus is Done.') },
+  all:{ up:K_('Press Up on the D-Pad'), right2:K_('Push the Right Stick Right'), up2:K_('Push the Right Stick Up') },
+};
+const PAD_JOB = [K_('Pass or Switch'), K_('Tackle'), K_('Long Pass'), K_('Kick'), K_('Switch'), K_('Sprint'), K_('Sprint'), K_('Sprint'), K_('Hints'), K_('Pause'), null, K_('Skill##button'), K_('Run'), K_('Run'), K_('Run'), K_('Run')];
+const PAD_FACE = {
+  ps:{ top:'<path d="M12 4.5 20.5 19h-17Z"/>', right:'<circle cx="12" cy="12" r="7.5"/>', bottom:'<path d="M5.5 5.5l13 13M18.5 5.5l-13 13"/>', left:'<path d="M5.5 5.5h13v13h-13Z"/>' },
+  xb:{ top:'Y', right:'B', bottom:'A', left:'X' }, nin:{ top:'X', right:'A', bottom:'B', left:'Y' },
+};
+const PS = { gap:120, twin:250, push:0.6, rest:0.3 };       // ms everything is let go before the next step; ms in which a second listing of the same controller has the same press; how far a stick or a dial goes to count, and is back
+let padSet = null;                                          // the open card: { step, look: Map(index: { b, ax, got }), at, back, ring, inert, tried }
+const padSetUp = () => !!padSet;
+function padMake() {                                        // whose names: the controllers there now
+  const ids = [...padSet.names.values()].join(' ');
+  return /xbox|x-box|microsoft|(^|vendor: ?)0?45e/i.test(ids) && !/playstation|ps[345]|054c|dual/i.test(ids) ? 'xb' : /nintendo|joy-?con|pro controller|(^|vendor: ?)0?57e/i.test(ids) ? 'nin' : 'ps';
+}
+function padSetOpen() {
+  if (padSet) padSetClose();
+  const pad = lastDev === 'pad', act = document.activeElement || null, ring = pad && focusEl ? focusEl : null, m = $('m-padset'), body = document.body;
+  padSet = { step:0, look:new Map(), names:new Map(), maps:[], at:0, from:pad ? performance.now() + PS.twin : 0, back:ring || act, ring:!!ring, inert:[], tried:-1 };
+  let gps = []; try { gps = [...(navigator.getGamepads() || [])]; } catch (e) { /* none to read */ }
+  for (const gp of gps) if (gp && gp.connected !== false) padLook(gp, true);   // what is held as it opens is no answer
+  if (act && act.blur) act.blur();
+  if (body && body.children) for (const el of body.children) if (el !== m && el.id !== 'rotate' && !el.inert) { el.inert = true; padSet.inert.push(el); }
+  setFocus(null); m.hidden = false; padSetDraw(); const c = m.querySelector ? m.querySelector('.card') : null; if (c && c.focus) c.focus({ preventScroll:true });
+}
+function padSetClose() {
+  const g = padSet; if (!g) return;
+  padSet = null; $('m-padset').hidden = true; setFocus(null);
+  for (const el of g.inert) el.inert = false;
+  for (const i of [...PADS.keys()]) { const P = PADS.get(i); P.sig = null; P.held = true; }   // read afresh, by what is kept now; a button still down from the card is no press
+  if (g.ring || lastDev === 'pad') setFocus(g.ring ? g.back : $('b-padset')); else if (g.back && g.back.focus) g.back.focus();   // on Set Up again: left to itself the ring went on the page's first button, and his next X put the game on Minis
+}
+function padLook(gp, held) {
+  let L = padSet.look.get(gp.index);
+  if (!L && !held && padSet.step > 0 && padSet.step < PAD_STEPS.length) {   // the one half set up has gone and this has come (a cable pulled, and it came back another way): from the start
+    const had = [...padSet.look].filter(([, l]) => Object.keys(l.got).length); let gps = []; try { gps = [...(navigator.getGamepads() || [])]; } catch (e) { /* none to read */ }
+    if (had.length && !had.some(([i]) => gps.some(g => g && g.index === i && g.connected !== false))) { padSet.look.clear(); padSet.names.clear(); Object.assign(padSet, { step:0, at:0, again:false }); }
+  }
+  if (!L || L.sig !== padSign(gp)) { L = { sig:padSign(gp), b:gp.buttons.map(b => !!held && padRaw(b)), ax:gp.axes.map(padRest), got:{}, was:null }; padSet.look.set(gp.index, L); padSet.names.set(gp.index, gp.id || ''); if (!held) padSetDraw(); }
+  return L;
+}
+const padRaw = b => !!b && (b.pressed || b.value > 0.5);
+const padRest = v => (v < -0.9 || v > 1.05 ? v : 0);         // where an axis rests: a trigger's at -1, the dial past 1, a stick in the middle, wherever it is now
+/* A controller's turn, once a frame (pollPads). */
+function padSetPoll(gp) {
+  const g = padSet, now = performance.now(), fresh = !g.look.has(gp.index), L = padLook(gp);
+  const rose = []; for (let i = 0; i < gp.buttons.length; i++) { const on = padRaw(gp.buttons[i]); if (on && !L.b[i]) rose.push(i); L.b[i] = on; }
+  if (fresh) L.ax = gp.axes.map(padRest);
+  gp.axes.forEach((v, i) => { if (v > 1.05) L.ax[i] = v; });   // the dial, once it has been touched and let go: it says 0 until then
+  if (rose.length) setDev('pad');
+  if (g.step >= PAD_STEPS.length) { padTry(gp, L); return; }
+  const s = PAD_STEPS[g.step], away = gp.axes.map((v, i) => v - (L.ax[i] || 0)), v = L.got[s.id], ax = v && typeof v === 'object' ? v.i ?? v.dial ?? v.hat : null;
+  if (L.b.some(Boolean) || (ax != null && Math.abs(gp.axes[ax] - (L.ax[ax] || 0)) > PS.rest)) g.busy = now;
+  if (g.at) {                                               // answered: the same press on a second listing counts there too, then all let go, and on
+    if (now - g.at < PS.twin && L.got[s.id] == null) padAnswer(s, gp, L, rose, away);
+    return;
+  }
+  if (s.at == null && L.set !== g.step) { if (away.some((d, i) => padStickAx(L, i) && Math.abs(d) > PS.rest)) return; L.set = g.step; }   // a stick pushed before it was asked for: let go first
+  if (now - (g.from || 0) < PS.gap) return;                 // the last answer's button may still be bouncing
+  if (padAnswer(s, gp, L, rose, away)) { g.at = now; padSetDraw(); menuSound('press'); }
+}
+const padStickAx = (L, i) => i > 1 && L.ax[i] === 0;          // an axis that rests in the middle: never a trigger's or the dial's
+function padAnswer(s, gp, L, rose, away) {
+  let v = null;
+  if (s.at != null) { const i = rose.find(i => !Object.values(L.got).includes(i)); if (i != null) v = i; else if (rose.length) { padSet.again = true; padSetDraw(); } }
+  else if (s.id === 'up') {
+    const i = rose.find(i => !Object.values(L.got).includes(i)), a = away.findIndex((d, k) => k >= 4 && Math.abs(d) > PS.push && gp.axes[k] < -0.9);
+    if (i != null) v = { b:i }; else if (a >= 0) v = Math.abs(L.ax[a]) > 1.05 || a === 9 ? { dial:a } : { hat:a };
+  } else {
+    const R = L.got.right2; let k = -1, top = PS.push;
+    away.forEach((d, i) => { if (padStickAx(L, i) && i !== (R && s.id === 'up2' ? R.i : -1) && Math.abs(d) > top) { top = Math.abs(d); k = i; } });
+    if (k >= 0) v = { i:k, s:Math.sign(away[k]) };
+  }
+  if (v == null) return false;
+  L.got[s.id] = v; padSet.again = false; return true;
+}
+function padSetFrame() {                                    // after every controller's turn: on to the next step once all is let go
+  const g = padSet; if (!g || !g.at) return;
+  const now = performance.now(); if (now - g.at < PS.twin || now - (g.busy || 0) < PS.gap) return;
+  g.at = 0; g.from = now; padSetStep();
+}
+function padSetStep() {
+  const g = padSet; g.step++; g.at = 0; g.again = false;
+  if (g.step >= PAD_STEPS.length) {                          // the maps, tried before they are kept
+    let gps = []; try { gps = [...(navigator.getGamepads() || [])]; } catch (e) { /* none */ }
+    const most = Math.max(0, ...[...g.look.values()].map(L => Object.keys(L.got).length)), none = !most;   // one that answered fewer is somebody else's, pressed once
+    g.maps = []; for (const gp of gps) { const L = gp && g.look.get(gp.index); if (L && (none || Object.keys(L.got).length > most/2)) g.maps.push([padSign(gp), padLearn(gp, L.got)]); }
+    g.try = new Map();
+  }
+  padSetDraw();
+}
+function padTry(gp, L) {                                    // any button says what it does, read as the game will read it; Options is Done
+  const g = padSet, k = padSign(gp), m = (g.maps.find(x => x[0] === k) || [])[1] || null; let T = g.try.get(gp.index);
+  if (!T) { T = { b:[], map:m, sony:m ? m.sony : padSony(gp), dial:true, std:true }; g.try.set(gp.index, T); T.b = padButtons(gp, T).map((b, i) => padDown(b, i, false)); T.rs = true; return; }
+  const B = padButtons(gp, T); let at = -1;
+  for (let i = 0; i < Math.min(16, B.length); i++) { const was = !!T.b[i], on = padDown(B[i], i, was); T.b[i] = on; if (on && !was) at = i; }
+  const [x, y] = padRight(gp, T), far = hyp(x, y); if (far > 0.6 && !T.rs) at = 11; T.rs = far > (T.rs ? 0.35 : 0.6);
+  if (at === 9) { padSetDone(); return; }
+  if (at >= 0 && PAD_JOB[at]) { g.tried = at; padSetDraw(); }
+}
+function padSetDone() { padKeep(padSet.maps); menuSound('press'); padSetClose(); }
+/* The picture: the four buttons with the one asked for lit; the rest of the controller drawn where it is. */
+function padPic(on, done) {
+  const F = PAD_FACE[padMake()], face = PAD_SPOTS.map(s => `<b class="${s}${s === on ? ' on' : done.includes(s) ? ' ok' : ''}">${F[s].startsWith('<') ? `<svg viewBox="0 0 24 24">${F[s]}</svg>` : F[s]}</b>`).join('');
+  const other = on === 'l1' || on === 'sh' ? '<i class="ps-sh"><u class="on"></u><u></u></i>' : on === 'start' ? '<i class="ps-mid"><u></u><u class="on"></u></i>'
+    : on === 'up' || on === 'dpad' ? `<i class="ps-dpad${on === 'up' ? ' up' : ' all'}"><u></u><u></u></i>` : on === 'right2' || on === 'up2' || on === 'mv' ? `<i class="ps-stick ${on}"><u></u></i>` : '';
+  return other ? `<div class="ps-pic">${other}</div>` : `<div class="ps-pic dia4" translate="no">${face}</div>`;
+}
+function padSetDraw() {
+  const g = padSet; if (!g) return;
+  const end = g.step >= PAD_STEPS.length, s = PAD_STEPS[g.step], mk = PAD_ASK[padMake()];
+  const got = [...g.look.values()].flatMap(L => Object.keys(L.got)), t = g.tried;
+  $('ps-ask').textContent = end ? (t >= 0 ? T_(PAD_JOB[t]) : T_('Now Try It')) : T_(mk[s.id] || PAD_ASK.all[s.id]);
+  $('ps-where').textContent = end ? T_(mk.end) : !g.look.size ? T_('No controller yet. Press any button on it.') : g.at ? T_('Got it. Let go.') : g.again ? T_('That one is done already. Try another.') : T_(s.where);
+  $('ps-pic').innerHTML = end ? padPic(t < 0 ? '' : t < 4 ? ['bottom', 'right', 'left', 'top'][t] : t < 8 ? 'sh' : t < 10 ? 'start' : t === 11 ? 'mv' : 'dpad', []) : padPic(s.id, got);
+  $('ps-dots').innerHTML = PAD_STEPS.map((q, i) => `<i class="${i < g.step || (i === g.step && g.at) ? 'ok' : i === g.step ? 'on' : ''}"></i>`).join('');
+  const id = end && g.look.size ? [...g.look].map(([, L]) => { const [n, m, c] = L.sig.split('|'), q = L.got; return `${n.slice(0, 90)} · ${m || 'no mapping'} · ${c} · ${['bottom', 'right', 'left', 'top'].map(k => q[k] ?? '-').join(' ')}`; }).join('  /  ') : '';
+  $('ps-id').textContent = id; $('ps-id').hidden = !id;     // what the browser says of it, for whoever helps him
+  $('ps-skip').hidden = end; $('ps-back').textContent = end ? T_('Start Again') : T_('Cancel'); $('ps-done').hidden = !end;
+  if (end && $('ps-done').focus && (document.activeElement === document.body || document.activeElement === $('ps-skip'))) $('ps-done').focus({ preventScroll:true });   // Skip had the focus, and has gone
+}
+$('m-padset').hidden = true;                                 // closed until asked for (the test harness's stand-in elements start open)
+$('b-padset').addEventListener('click', () => { ac(); padSetOpen(); });
+$('ps-back').addEventListener('click', () => { if (!padSet) return; if (padSet.step < PAD_STEPS.length) { padSetClose(); return; } const { back, ring, inert } = padSet; padSet = null; for (const el of inert) el.inert = false; padSetOpen(); Object.assign(padSet, { back, ring }); });
+$('ps-skip').addEventListener('click', () => { if (padSet && padSet.step < PAD_STEPS.length) { padSet.from = performance.now(); padSetStep(); } });
+$('ps-done').addEventListener('click', () => { if (padSet) padSetDone(); });
+window.addEventListener('keydown', e => {                    // while the card is open no key reaches the game: Escape is Cancel, Tab, Enter and Space are the browser's own
+  if (!padSet) return;
+  if (e.stopPropagation) e.stopPropagation();
+  if (e.key === 'Escape') { if (e.preventDefault) e.preventDefault(); padSetClose(); }
 }, true);
 /* =========================================================
    Import, the part with no screen: a pasted link and the pages it leads to in, a club, its league and other sides out.
@@ -51006,16 +51260,16 @@ function demoKeyDown(e, r) {
   if (e.code === 'Escape' || e.code === 'KeyP') { if (e.preventDefault) e.preventDefault(); if (!e.repeat) demoSkip(); }
   else if (r && e.preventDefault) e.preventDefault();      // Space can't press the focused Skip
 }
-function demoPad(gp, P) {                                  // the pad's edges are still tracked, so a button held through it can't fire afterwards. Only Start skips: a caption names every other button, and a child copying it must not lose the demo. A pad with no Start plays it through
+function demoPad(gp, P) {                                  // the pad's edges are still tracked, so a button held through it can't fire afterwards. Start skips, and so does X, on Skip itself, which wears the ring (28 Dec 2026: nothing but Start answered, and nothing said so); one skipped by mistake is a press away, on the ready card's Watch How. The other buttons a caption names never do: a child copying one must not lose the demo. A pad with no mapping has its first button
   const B = padButtons(gp, P), n = P.std ? Math.min(B.length, 16) : Math.min(B.length, 2);
   let skip = false;
   for (let i = 0; i < n; i++) {
     const was = !!P.b[i], now = padDown(B[i], i, was);
     if (now === was) continue;
     P.b[i] = now;
-    if (now) { setDev('pad'); if (i === BMAP.start) skip = true; }
+    if (now) { setDev('pad'); if (i === BMAP.start) skip = true; else if (i === BMAP.big) navClick($('demo-skip')); }
   }
-  if (skip) demoSkip();
+  if (skip && demoOn()) demoSkip();                        // every button is read first, X's Skip or not: one held with it is no new press on the ready card
 }
 
 /* ---------- the pilots ----------
@@ -51438,7 +51692,7 @@ function sduelAsk(id) {
   $('mp-q').textContent = T_(PRACTICE_DRILLS.find(x => x.id === id).name);
   if (body && body.children) for (const el of body.children) if (el !== m && el.id !== 'rotate' && !el.inert) { el.inert = true; sduelAsking.inert.push(el); }   // as Leave Minis? (kids.js): only the card answers
   m.hidden = false;
-  confirmArm();                                            // the tap that opened it, read twice, only opens it
+  confirmArm(true);                                        // the tap that opened it, read twice, only opens it
   if (pad) setFocus($('mp-one'));
   else { setFocus(null); const b = $('mp-one'); if (b.focus) b.focus({ preventScroll:true }); }
 }
@@ -53456,10 +53710,14 @@ document.addEventListener('pointerup', () => { careerUpAt = performance.now(); }
 document.addEventListener('pointercancel', () => { careerUpAt = performance.now(); careerOwn = false; }, true);
 document.addEventListener('keydown', () => { if (careerUpAt !== Infinity) careerOwn = false; }, true);   // a key while a finger is still down (Shift, say) leaves that finger's press its own click's
 window.addEventListener('click', () => { careerClicks++; careerTapN = careerOwn && performance.now() - careerUpAt < CAREER_TAP_LATE ? careerClicks : -1; careerOwn = false; }, true);   // the window's, before any button's own listener
-function careerTapEarly(e, at, seen = at) {          // seen: when the hold counts from, for the screens' one hold below (tapMark); its other callers know only when it came up
+/* (28 Dec 2026) A controller's X pressed again and again on a card that did not answer was held for as long as he went on, and never said so. On the cards
+   where nothing can be lost (TAP_ENDS) its mash ends TAP_ENOUGH after the card came up. Everywhere else it is held as it was: let through on every
+   screen, X tapped four times a second went from the season's paper into Start Season, and five players left (the review). */
+const TAP_ENOUGH = 1200, TAP_ENDS = ['m-lang', 'm-players', 'm-hkey', 'm-practice'], tapEnough = (pad, seen, ends) => !!pad && !!ends && performance.now() - seen > TAP_ENOUGH;
+function careerTapEarly(e, at, seen = at, ends) {          // seen: when the hold counts from, for the screens' one hold below (tapMark); its other callers know only when it came up
   const now = performance.now(), pad = typeof navPressing !== 'undefined' && navPressing, down = !pad && careerTapN === careerClicks && careerDownAt > at;
   if (!pad && !(e && e.detail) && !down) return false;        // the keyboard's Enter: never held
-  const held = now - seen < CAREER_PICK_HOLD || (down && tapDown.at - seen < CAREER_PICK_HOLD) || (careerHeldAt > at && now - careerHeldAt < CAREER_PICK_HOLD);
+  const held = now - seen < CAREER_PICK_HOLD || (down && tapDown.at - seen < CAREER_PICK_HOLD) || (careerHeldAt > at && now - careerHeldAt < CAREER_PICK_HOLD && !tapEnough(pad, seen, ends));
   if (held) careerHeldAt = now;
   return held;
 }
@@ -53505,6 +53763,7 @@ function tapUp(el) {                                 // and what it is in: a ste
   if (!el) return;
   const mark = tapMark();
   if (!mark) { tapShown.delete(el); return; }
+  mark.ends = TAP_ENDS.includes(el.id);
   for (let x = el; x; x = x.parentElement) if (typeof x.matches === 'function' && x.matches(TAP_LAYERS)) tapShown.set(x, mark);
 }
 /* The review of the hold (21 Dec 2026): a button that stays where it is but says a new thing is a new button under the finger too. Two
@@ -53540,7 +53799,7 @@ function tapRing(layer) {
   if (!layer) return;
   const now = performance.now(); let m = null;
   for (const [el, k] of tapShown) if ((!m || k.at > m.at) && !el.hidden && (el.contains(layer) || layer.contains(el))) m = k;   // what the ring would go on, or the card or step over it
-  if (m && (now - m.seen < CAREER_PICK_HOLD || (careerHeldAt > m.at && now - careerHeldAt < CAREER_PICK_HOLD))) careerHeldAt = now;
+  if (m && (now - m.seen < CAREER_PICK_HOLD || (careerHeldAt > m.at && now - careerHeldAt < CAREER_PICK_HOLD && !tapEnough(true, m.seen, m.ends)))) careerHeldAt = now;
 }
 /* A press going down on t now: would its click be held, by the rule below? The team sheet decides a tap on a card as it lifts, not by its
    click (src/ui-coach.js), so it asks as the press goes down and, held, leaves the press to its click, which the rule then holds (the
@@ -53561,7 +53820,7 @@ document.addEventListener('click', e => {           // after the window's count 
   if (!m) return;
   const pad = typeof navPressing !== 'undefined' && navPressing;
   if (!pad && m.from && tapDown && careerDownAt > m.at && Math.hypot(tapDown.x - m.from.x, tapDown.y - m.from.y) > TAP_NEAR) return;   // a press begun since, somewhere else: meant
-  if (careerTapEarly(e, m.at, m.seen) || (m.self && !pad && careerTapN === careerClicks && careerDownAt <= m.at)) { if (e.preventDefault) e.preventDefault(); e.stopImmediatePropagation(); }
+  if (careerTapEarly(e, m.at, m.seen, m.ends) || (m.self && !pad && careerTapN === careerClicks && careerDownAt <= m.at)) { if (e.preventDefault) e.preventDefault(); e.stopImmediatePropagation(); }
 }, true);
 /* (20 Dec 2026) The review: Play Match comes back where the card was, so a fast second tap on a choice (568x320, the picture's half)
    or Enter held on it (the key's repeat, once the focus has moved) started the match, past the hub and the reply. For a moment after
@@ -55239,7 +55498,7 @@ DEFAULT_FOCUS['m-hswap'] = () => ($('hs-list').querySelector ? $('hs-list').quer
    - rows: what the ? brings up, on the Key's own card (m-hkey, src/ui-coach.js): a word or two, and a line about it. Three to five of them, and nothing scrolls.
      on: a row (its third part) or a whole page only where it is true: Juniors' money never runs out, a board that only cheers.
    - hint: the one thing to know on a first look, a line or two. It comes up under the ? by itself, once a page on this device (settings.helped), a moment after the page
-     does. It asks for nothing: the next press anywhere puts it away and still does what it was for (a press on the hint itself only puts it away), and so do a key, the page
+     does. It asks for nothing: the next press anywhere puts it away and still does what it was for (a press on the hint itself only puts it away, and so does a controller's X or Circle, which cannot be aimed past it: 28 Dec 2026), and so do a key, the page
      going and PH.up seconds. Never with Hints off in Settings (settings.coach, which goes with it), in a skill game, or with a card over the page; it waits for the next visit.
    Words about something in particular belong on it: the reason on the button, the sum in its row. Nothing here is needed to use a page.
    ========================================================= */
@@ -56030,7 +56289,7 @@ function hcWatchFrame(dt) {
       if (hold) { W.beat = Math.max(hold*(W.speed === 'fast' ? HW_BEAT.fast : HW_BEAT.normal), e.k === 'try' ? W.flash : 0); W.p = e.t; break; }
     }
     if (W.at >= n) { hwWhistle(); changed = true; }
-    if (changed) { hwView(); hwRender(); if (W.call && focusEl) setFocus(DEFAULT_FOCUS['s-coach-watch']()); }
+    if (changed) { hwView(); hwRender(); if (W.call && (focusEl || lastDev === 'pad')) setFocus(DEFAULT_FOCUS['s-coach-watch']()); }
     if (halved) hwTalkAsk();
   }
   if (!W.paused && !W.brk && !W.call && W.mode !== 'full') hwLive(dt);

@@ -175,6 +175,7 @@
         <div class="set set-commentary"><span class="lbl">Commentary</span><div class="seg" data-key="commentary" role="group" aria-label="Commentary"><button>On</button><button>Off</button></div></div>
         <div class="set set-hints"><span class="lbl">Match Help</span><div class="seg" data-key="hints" aria-label="Control hints and coach tips"><button>On</button><button>Off</button></div></div>
         <div class="set set-lang"><span class="lbl" id="set-lang-l" data-note="the rugby union the player plays under">Union</span><button class="btn" id="b-lang" aria-haspopup="dialog" aria-labelledby="set-lang-l lang-now"><span id="lang-shirt" aria-hidden="true"></span><span id="lang-now" translate="no">England</span></button></div>
+        <div class="set set-pad"><span class="lbl" id="set-pad-l">Controller</span><button class="btn" id="b-padset" aria-haspopup="dialog" aria-labelledby="set-pad-l b-padset">Set Up</button></div>
         <button class="btn" id="b-grown" hidden>Grown-Ups</button>
         <div class="set set-half"><span class="lbl">Half Length</span><div class="seg" data-key="half"><button>2 Min</button><button>4 Min</button><button>6 Min</button></div></div>
         <div class="set set-cam" id="set-cam"><span class="lbl">Camera</span><div class="seg" data-key="cam" role="group" aria-label="Camera"><button>Top</button><button>Low</button><button>Mid</button><button>High</button><button data-note="camera: the touchline view">Side</button></div></div>
@@ -967,6 +968,15 @@
     <p class="lang-why">Sets the game's language, the wind in miles or kilometres, and the advice in For Grown-Ups.</p>
     <div class="lang-list" id="lang-list" translate="no"></div>
     <button class="btn" id="lang-back" data-back>Back</button>
+  </div>
+</div>
+
+<div class="modal" id="m-padset" hidden>
+  <div class="card ps-card" role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="ps-h">
+    <p class="eyebrow" id="ps-h">Set Up Controller</p>
+    <div class="ps-in"><div class="ps-say" role="status"><h3 id="ps-ask"></h3><p id="ps-where"></p><div class="ps-dots" id="ps-dots" aria-hidden="true"></div></div><div id="ps-pic" aria-hidden="true"></div></div>
+    <p class="ps-id" id="ps-id" translate="no" hidden></p>
+    <div class="row2"><button class="btn" id="ps-back">Cancel</button><button class="btn" id="ps-skip">Skip This One</button><button class="btn primary" id="ps-done" hidden>Done</button></div>
   </div>
 </div>
 
