@@ -142,6 +142,9 @@ await section('2 a press keeps its job', () => {
   { const s = open(0); gp.axes[0] = 1; step(6); const v = s.c.vx; gp.axes[3] = 1; step(1); gp.axes[3] = 0; step(1); ok(s.m.stats.run_stepR === 1 && I.jx === 1 && s.c.vx > v, 'the left stick runs him on all the while'); gp.axes[0] = 0; step(1); }
   for (const b of ['R1', 'R2', 'L2']) for (const [ax, v, want] of [[2, 1, 'goose'], [2, -1, 'hand'], [3, -1, 'stepL'], [3, 1, 'stepR']]) { // Top's camera, so toward the line is right. The owner, 27 Dec 2026: "Mimic fifa moves for skills / I think it is R1 and right stick?" There the right stick makes them and R1 is a sprint: with a Sprint button down it is the same move, and he sprints on
     const s = open(0); set(b, true); step(2); gp.axes[ax] = v; step(1); gp.axes[ax] = 0; step(1); ok(s.m.stats['run_' + want] === 1 && s.m.stats.run0 === 1 && I.cDown, `${b} held with the right stick is ${want}, sprinting on`); set(b, false); }
+  for (const kind of ['past', 'pass']) { cut({ duel:true, kind, own:0, open:1 }); M().kids = true; edges(); set('Circle', true); ok(I.aPressed, `Kids, ${kind}: any press counts, Circle too`); set('Circle', false); M().kids = false; edges(); set('Circle', true); ok(!I.aPressed, `and at the other levels Circle has no part in ${kind}`); set('Circle', false); }
+  for (const b of ['X', 'Circle', 'Square', 'Triangle', 'L1']) { // the scene after a ruck won back: any button skips it, and is nothing else
+    const s = open(0), X = T.scenes3d.state; X.ruck = { t:0.2, press:false }; set(b, true); ok(!X.ruck.press, `${b} already on its way as the scene comes up is not a skip`); set(b, false); X.ruck.t = 0.6; set(b, true); ok(X.ruck.press && !I.aDown && !I.bDown, `${b} skips the scene, and is no pass or kick`); X.ruck = null; set(b, false); step(3); ok(s.m.ball.state === 'held' && !s.m.stats.kicks, `nor is ${b} let go`); }
   { const s = open(0); set('R3', true); set('R3', false); step(1); ok(s.m.stats.run0 === 1 && (s.m.stats.run_dummyL || s.m.stats.run_dummyR), 'the right stick pressed in is a Dummy'); }
   letGo();
 });
@@ -292,6 +295,8 @@ async function browserChecks() {
       await once('a tap', /^dummy[LR]$/, async () => { await F.down(3, mx, my); await wait(60); await F.up(3); });
       await once('a tap with a small roll of the thumb', /^dummy[LR]$/, async () => { await F.down(3, mx, my); await F.to(3, mx + 9, my - 8, 2); await F.up(3); });
       await once('a flick 24px long', 'goose', () => press(0, -24));
+      await once('a flick 17px long', 'goose', () => press(0, -17));
+      await once('a tap while a frame hangs for half a second', /^dummy[LR]$/, async () => { await F.down(3, mx, my); const busy = F.ev(() => { const t = performance.now(); while (performance.now() - t < 500); }); await wait(60); await Promise.all([F.up(3), busy]); });
       await once('a flick that ends far off the button, over the pitch', 'stepL', () => press(-260, -30, { n:6 }));
       await once('a flick up, then round every way before it lifts', 'goose', async () => { await press(0, -40, { keep:true }); await F.to(3, mx - 60, my, 4); await F.to(3, mx, my + 25, 4); await F.to(3, mx + 40, my, 4); await wait(1700); await F.up(3); });
       await once('a flick after resting on it', 'stepR', () => press(45, 0, { hold:450 }));
