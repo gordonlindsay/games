@@ -32114,7 +32114,7 @@ function drawPlayer(p, r) {
   }
   if (ART_ARMS.p === p) passArms(p, sx, sy, r, kit);        // the follow-through after a pass (PASS_LEN)
 }
-function drawTags(dt, r, at) {                             // on-pitch tags: chalk, outlined, rising 14px over 0.7s, fading over the last 0.25s, at most two
+function drawTags(dt, r, at, tall = 0) {                             // on-pitch tags: chalk, outlined, rising 14px over 0.7s, fading over the last 0.25s, at most two
   if (M.fx.length) {                                       // the Big Hit's impact ring grows from 0.3m to 1.6m over 0.22s
     for (const f of M.fx) { const u = clamp(f.t/0.22, 0, 1), [x, y] = toS(f.x, f.y); ctx.strokeStyle = `rgba(255,255,255,${(0.8*(1 - u)).toFixed(3)})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, (0.3 + 1.3*u)*V.s, 0, 7); ctx.stroke(); f.t += dt; }
     M.fx = M.fx.filter(f => f.t < 0.22);
@@ -32127,7 +32127,7 @@ function drawTags(dt, r, at) {                             // on-pitch tags: cha
     const u = clamp(t.t/0.7, 0, 1), a = t.t > 0.45 ? clamp(1 - (t.t - 0.45)/0.25, 0, 1) : 1;
     let [x, y] = toS(t.x, t.y);
     const edge = tagBox();                                          // insets 0: 76 / 60 / W-200, as before. A right inset walks the clamp in with the buttons
-    y = Math.max(edge.top, y - 2.2*r - 14*u); x = clamp(x, edge.left, V.W - edge.right);
+    y = Math.max(edge.top, y - 2.2*r - 14*u - tall); x = clamp(x, edge.left, V.W - edge.right);
     /* The word of the man a person runs (24 Dec 2026): he runs up the screen as fast as it rises, so his pointer and the ball's marker sat on
        it. In open play it goes with him, over that stack, or under or beside him where the banner, the top of the frame or the other person's
        man is in the way, by the possession call's own rules (callPlace, callSpot). Once play stops it stays where he was: a restart moves him.
@@ -36202,7 +36202,8 @@ function render(dt) {
   BV.tall = tall; const starred = p => (men && M.career && p && p === M.careerP ? 18 : 0);   // your player's star stands over his head too
   callFlash(dt, (p, u, col) => { const [fx, fy] = toS(...drawPos(p)); ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(fx, fy, r*(1.55 + 0.9*u), 0, 7); ctx.stroke(); });   // a possession call's flash: his ring going out and fading (src/calls.js)
   passArmsTrack();                                         // who has just thrown, for his follow-through (render-pitch.js)
-  if (men) { const c = topCam(); BV.fade = 1; BV.M = M; bvPrepareMen(c, dt); artPrepare(c); const mine = ctrls[0] || ctrls[1]; for (const p of BV.order) drawManBehind(c, p, mine); }
+  // BV.rt: long ago, so that a change to a behind view goes straight to the ball and does not glide there from the last one's place
+  if (men) { const c = topCam(); BV.fade = 1; BV.M = M; BV.rt = -1e9; bvPrepareMen(c, dt); artPrepare(c); const mine = ctrls[0] || ctrls[1]; for (const p of BV.order) drawManBehind(c, p, mine); }
   else for (const p of M.players.slice().sort((a, c) => toS(a.x, a.y)[1] - toS(c.x, c.y)[1])) drawPlayer(p, r);
   if (M.career && !M.cut) careerMark(r);                   // a career match: your player's ring and the star on his back, or an arrow to him
   if (M.arcade && !men) traitMarks(r);                    // a match you play: a gold star on each star player's shoulder (src/traits.js); the 3D players bring their own
@@ -36270,15 +36271,15 @@ function render(dt) {
     const [wx, wy] = t.p && !t.word ? drawPos(t.p) : [t.x, t.y], [x, y] = toS(wx, wy);
     return x < 0 || x > V.W || y < 0 || y > V.H ? null : { x, top:y - r*2.4 - tall - starred(t.p || t.man) - (M.two ? 18 : 5), foot:y + (M.two ? r*2.1 + 13 : r*1.75 + 6), half:r*1.55 + (M.two ? 5 : 0) };   // Two Player: over his seat mark, under his cue, outside his Sprint arc
   };
-  drawTags(dt, r, over);
+  drawTags(dt, r, over, tall);
   for (const t of [0, 1]) if (ctrls[t]) {
     let [cx, cy] = toS(ctrls[t].x, ctrls[t].y);
     const off = cx < 0 || cx > V.W || cy < 0 || cy > V.H;
-    cx = clamp(cx, 18, V.W-18); cy = clamp(cy, 18 + r*2.4 + (off ? 0 : tall), V.H-18);
+    cx = clamp(cx, 18, V.W-18); const foot = cy; cy = clamp(cy, 18 + r*2.4, V.H-18); const py = off ? cy : Math.max(cy - tall, 18 + r*2.4);   // py: what the pointer and the tag are set out from, on the screen though his head may not be
     ctx.fillStyle = ringCol(t);
-    if (M.two) { drawSeatMark(t, cx, cy, r, off, tall); continue; }
+    if (M.two) { drawSeatMark(t, cx, men && !off ? foot : cy, r, off, py); continue; }
     if (off) { ctx.beginPath(); ctx.arc(cx, cy, 7, 0, 7); ctx.fill(); }
-    else { ctx.beginPath(); const py = cy - tall; ctx.moveTo(cx-6, py-r*2.4); ctx.lineTo(cx+6, py-r*2.4); ctx.lineTo(cx, py-r*1.75); ctx.closePath(); ctx.fill(); }
+    else { ctx.beginPath(); ctx.moveTo(cx-6, py-r*2.4); ctx.lineTo(cx+6, py-r*2.4); ctx.lineTo(cx, py-r*1.75); ctx.closePath(); ctx.fill(); }
   }
   drawCalls(dt, over);
   const g = ctx.createRadialGradient(V.W/2, V.H/2, Math.min(V.W, V.H)*0.35, V.W/2, V.H/2, Math.max(V.W, V.H)*0.75);
@@ -36290,11 +36291,11 @@ function render(dt) {
    numbered tag in his colour over his man where the pointer sits in one player, the Sprint meter as an arc round his ring (the button's
    ring in one player, dim exactly when a press would do nothing), and under him the word the button would read when it matters now */
 const TAG_INK = ['#1c1500', '#2a0a22'];
-function drawSeatMark(t, cx, cy, r, off, tall = 0) {
+function drawSeatMark(t, cx, cy, r, off, py = cy) {        // py: his tag's place, over his head; the arc and the cue stay with his ring
   const col = ringCol(t), s = seatOfTeam(t);
   ctx.fillStyle = col;
   if (off) { ctx.beginPath(); ctx.arc(cx, cy, 7, 0, 7); ctx.fill(); return; }
-  const w = 18, h = 16, y0 = cy - r*2.4 - tall - h;
+  const w = 18, h = 16, y0 = py - r*2.4 - h;
   rrect(cx - w/2, y0, w, h, 3); ctx.fill();
   ctx.beginPath(); ctx.moveTo(cx-5, y0 + h); ctx.lineTo(cx+5, y0 + h); ctx.lineTo(cx, y0 + h + 6); ctx.closePath(); ctx.fill();
   ctx.fillStyle = TAG_INK[s]; ctx.font = `900 13px 'Big Shoulders Display', Impact, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
