@@ -43123,9 +43123,10 @@ function padNavTwin(gp, m) {
   if (padNavBy && padNavBy.index !== gp.index && now - padNavBy.at < PAD_TWIN) return true;
   padNavBy = { index:gp.index, at:now }; return false;
 }
-let padLayer = null, padRingAt = 0;
+let padLayer = null, padRingAt = 0, padQuiet = false;       // padQuiet: a finger or the mouse was last, so no ring is put on till the controller is used again: a list he had scrolled jumped to the ring (the review)
+document.addEventListener('pointerdown', () => { padQuiet = true; }, true);
 function padRing() {
-  if (two.on || lastDev !== 'pad' || !onMenu()) { padLayer = null; return; }
+  if (two.on || padQuiet || lastDev !== 'pad' || !onMenu()) { padLayer = null; return; }
   const l = navLayer(); if (!l) return;
   if (l !== padLayer) {
     padLayer = l; padRingAt = 0;
@@ -43169,7 +43170,7 @@ function pollPads() {
       P.b[i] = now;
       if (now && !two.on && padTwin(gp, i)) continue;
       const hint = now && menu && (i === BMAP.big || i === BMAP.small) && $('ph-hint') && $('ph-hint').hidden === false;
-      if (now) { setDev('pad'); if (playing()) P.used = true; if (typeof phShut === 'function') phShut(); }   // a page's first-time hint goes at any press, as at a tap or a key (the owner, 27 Dec 2026: "I was unable to select them with the controller")
+      if (now) { setDev('pad'); padQuiet = false; if (playing()) P.used = true; if (typeof phShut === 'function') phShut(); }   // a page's first-time hint goes at any press, as at a tap or a key (the owner, 27 Dec 2026: "I was unable to select them with the controller")
       if (hint) continue;                                  // X or Circle with that hint up is for the hint: Circle left the page too, and the words never came back (28 Dec 2026)
       // on a menu or a card a rise navigates, and a release still reaches the slot: a button let go there can't stay held into play
       if (now && watching) {
@@ -43224,7 +43225,7 @@ function padNav(P, seat, ax, ay, m) {                      // the stick on a men
   if (dir !== P.navDir) { P.navDir = dir; P.navT = now + 400; }
   else if (now < P.navT) return;
   else P.navT = now + 150;
-  setDev('pad'); if (typeof phShut === 'function') phShut();
+  setDev('pad'); padQuiet = false; if (typeof phShut === 'function') phShut();
   navMove(seat, dir === 'r' ? 1 : dir === 'l' ? -1 : 0, dir === 'd' ? 1 : dir === 'u' ? -1 : 0);
 }
 function padStart() {
@@ -44640,14 +44641,15 @@ function homeNote(el, text, name) {
 const homeSay = (el, k, v) => { const key = 'said' + k; if (!el.dataset || el.dataset[key] === v) return; el.dataset[key] = v; el.setAttribute(k === 'Label' ? 'aria-label' : k === 'Role' ? 'role' : 'tabindex', v); };   // an attribute set only when it changes, so a home drawn again touches no control (tools/store.mjs)
 const homeLive = b => !!b && !b.hidden && !b.disabled && !(b.closest && b.closest('[hidden]')) && (!b.getBoundingClientRect || b.getBoundingClientRect().width > 0 || !b.closest);
 /* Where the focus and a controller's first press land: the Quick Match bar on the modes; a step's first button that can be pressed. */
-function homeFirst() {
+function homeFirst(ring) {
   if (!homeStep) return $('b-quickgame');
   const p = homePanel(homeStep), all = sel => (p && p.querySelectorAll ? [...p.querySelectorAll(sel)] : []);
   if (homeStep === 'match' && homeLive($('b-gcont'))) return $('b-gcont');   // Play: Continue Championship on top while one is saved
+  const lvl = ring === true && homeStep === 'settings' && homeTab === 'game' ? all('[data-key="diff"] button').find(b => homeLive(b) && b.getAttribute && b.getAttribute('aria-pressed') === 'true') : null; if (lvl) return lvl;   // Settings under a controller: the level in use, never Minis: a second X there changed the whole game
   return (homeStep === 'champ' ? all('.btn').find(homeLive) : null)   // Competitions: Continue Championship, or the tier's first competition, before the tiers
     || all('.btn, .seg button').find(homeLive) || $('hs-back');
 }
-DEFAULT_FOCUS['s-home'] = homeFirst;
+DEFAULT_FOCUS['s-home'] = () => homeFirst(true);
 function homeStepOf(el) {                                    // the step a button is in, or null for the modes and My Team's box
   if (!el) return null;
   const at = typeof el.closest === 'function' ? el.closest('[data-step]') : null;
@@ -44689,7 +44691,7 @@ function homeOpen(k, focus, tab) {
   const ring = !!focusEl;
   if (k === 'settings') homeTab = tab === 'team' || tab === 'game' ? tab : focus ? homeTabOf(focus) : homeTab;
   homeStep = k; renderHome(); homeFit();
-  homeFocus(homeLive(focus) ? focus : homeFirst(), ring);
+  homeFocus(homeLive(focus) ? focus : homeFirst(ring), ring);
 }
 /* Team and Settings' tabs: the tab pressed shown, the focus staying on it (a controller's ring too). */
 function homeTabPick(tab) {
@@ -53706,13 +53708,14 @@ document.addEventListener('pointerup', () => { careerUpAt = performance.now(); }
 document.addEventListener('pointercancel', () => { careerUpAt = performance.now(); careerOwn = false; }, true);
 document.addEventListener('keydown', () => { if (careerUpAt !== Infinity) careerOwn = false; }, true);   // a key while a finger is still down (Shift, say) leaves that finger's press its own click's
 window.addEventListener('click', () => { careerClicks++; careerTapN = careerOwn && performance.now() - careerUpAt < CAREER_TAP_LATE ? careerClicks : -1; careerOwn = false; }, true);   // the window's, before any button's own listener
-/* (28 Dec 2026) A controller's X pressed again and again on a card that did not answer was held for as long as he went on, and never said so. Its mash ends
-   TAP_ENOUGH after the card came up; a card that comes up by itself in play keeps the whole rule. */
-const TAP_ENOUGH = 1200, tapEnough = (pad, seen, self) => !!pad && !self && performance.now() - seen > TAP_ENOUGH;
-function careerTapEarly(e, at, seen = at, self) {          // seen: when the hold counts from, for the screens' one hold below (tapMark); its other callers know only when it came up
+/* (28 Dec 2026) A controller's X pressed again and again on a card that did not answer was held for as long as he went on, and never said so. On the cards
+   where nothing can be lost (TAP_ENDS) its mash ends TAP_ENOUGH after the card came up. Everywhere else it is held as it was: let through on every
+   screen, X tapped four times a second went from the season's paper into Start Season, and five players left (the review). */
+const TAP_ENOUGH = 1200, TAP_ENDS = ['m-lang', 'm-players', 'm-hkey', 'm-practice'], tapEnough = (pad, seen, ends) => !!pad && !!ends && performance.now() - seen > TAP_ENOUGH;
+function careerTapEarly(e, at, seen = at, ends) {          // seen: when the hold counts from, for the screens' one hold below (tapMark); its other callers know only when it came up
   const now = performance.now(), pad = typeof navPressing !== 'undefined' && navPressing, down = !pad && careerTapN === careerClicks && careerDownAt > at;
   if (!pad && !(e && e.detail) && !down) return false;        // the keyboard's Enter: never held
-  const held = now - seen < CAREER_PICK_HOLD || (down && tapDown.at - seen < CAREER_PICK_HOLD) || (careerHeldAt > at && now - careerHeldAt < CAREER_PICK_HOLD && !tapEnough(pad, seen, self));
+  const held = now - seen < CAREER_PICK_HOLD || (down && tapDown.at - seen < CAREER_PICK_HOLD) || (careerHeldAt > at && now - careerHeldAt < CAREER_PICK_HOLD && !tapEnough(pad, seen, ends));
   if (held) careerHeldAt = now;
   return held;
 }
@@ -53758,6 +53761,7 @@ function tapUp(el) {                                 // and what it is in: a ste
   if (!el) return;
   const mark = tapMark();
   if (!mark) { tapShown.delete(el); return; }
+  mark.ends = TAP_ENDS.includes(el.id);
   for (let x = el; x; x = x.parentElement) if (typeof x.matches === 'function' && x.matches(TAP_LAYERS)) tapShown.set(x, mark);
 }
 /* The review of the hold (21 Dec 2026): a button that stays where it is but says a new thing is a new button under the finger too. Two
@@ -53793,7 +53797,7 @@ function tapRing(layer) {
   if (!layer) return;
   const now = performance.now(); let m = null;
   for (const [el, k] of tapShown) if ((!m || k.at > m.at) && !el.hidden && (el.contains(layer) || layer.contains(el))) m = k;   // what the ring would go on, or the card or step over it
-  if (m && (now - m.seen < CAREER_PICK_HOLD || (careerHeldAt > m.at && now - careerHeldAt < CAREER_PICK_HOLD && !tapEnough(true, m.seen, m.self)))) careerHeldAt = now;
+  if (m && (now - m.seen < CAREER_PICK_HOLD || (careerHeldAt > m.at && now - careerHeldAt < CAREER_PICK_HOLD && !tapEnough(true, m.seen, m.ends)))) careerHeldAt = now;
 }
 /* A press going down on t now: would its click be held, by the rule below? The team sheet decides a tap on a card as it lifts, not by its
    click (src/ui-coach.js), so it asks as the press goes down and, held, leaves the press to its click, which the rule then holds (the
@@ -53814,7 +53818,7 @@ document.addEventListener('click', e => {           // after the window's count 
   if (!m) return;
   const pad = typeof navPressing !== 'undefined' && navPressing;
   if (!pad && m.from && tapDown && careerDownAt > m.at && Math.hypot(tapDown.x - m.from.x, tapDown.y - m.from.y) > TAP_NEAR) return;   // a press begun since, somewhere else: meant
-  if (careerTapEarly(e, m.at, m.seen, m.self) || (m.self && !pad && careerTapN === careerClicks && careerDownAt <= m.at)) { if (e.preventDefault) e.preventDefault(); e.stopImmediatePropagation(); }
+  if (careerTapEarly(e, m.at, m.seen, m.ends) || (m.self && !pad && careerTapN === careerClicks && careerDownAt <= m.at)) { if (e.preventDefault) e.preventDefault(); e.stopImmediatePropagation(); }
 }, true);
 /* (20 Dec 2026) The review: Play Match comes back where the card was, so a fast second tap on a choice (568x320, the picture's half)
    or Enter held on it (the key's repeat, once the focus has moved) started the match, past the hub and the reply. For a moment after

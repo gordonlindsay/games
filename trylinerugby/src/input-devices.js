@@ -248,9 +248,10 @@ function padNavTwin(gp, m) {
   if (padNavBy && padNavBy.index !== gp.index && now - padNavBy.at < PAD_TWIN) return true;
   padNavBy = { index:gp.index, at:now }; return false;
 }
-let padLayer = null, padRingAt = 0;
+let padLayer = null, padRingAt = 0, padQuiet = false;       // padQuiet: a finger or the mouse was last, so no ring is put on till the controller is used again: a list he had scrolled jumped to the ring (the review)
+document.addEventListener('pointerdown', () => { padQuiet = true; }, true);
 function padRing() {
-  if (two.on || lastDev !== 'pad' || !onMenu()) { padLayer = null; return; }
+  if (two.on || padQuiet || lastDev !== 'pad' || !onMenu()) { padLayer = null; return; }
   const l = navLayer(); if (!l) return;
   if (l !== padLayer) {
     padLayer = l; padRingAt = 0;
@@ -294,7 +295,7 @@ function pollPads() {
       P.b[i] = now;
       if (now && !two.on && padTwin(gp, i)) continue;
       const hint = now && menu && (i === BMAP.big || i === BMAP.small) && $('ph-hint') && $('ph-hint').hidden === false;
-      if (now) { setDev('pad'); if (playing()) P.used = true; if (typeof phShut === 'function') phShut(); }   // a page's first-time hint goes at any press, as at a tap or a key (the owner, 27 Dec 2026: "I was unable to select them with the controller")
+      if (now) { setDev('pad'); padQuiet = false; if (playing()) P.used = true; if (typeof phShut === 'function') phShut(); }   // a page's first-time hint goes at any press, as at a tap or a key (the owner, 27 Dec 2026: "I was unable to select them with the controller")
       if (hint) continue;                                  // X or Circle with that hint up is for the hint: Circle left the page too, and the words never came back (28 Dec 2026)
       // on a menu or a card a rise navigates, and a release still reaches the slot: a button let go there can't stay held into play
       if (now && watching) {
@@ -349,7 +350,7 @@ function padNav(P, seat, ax, ay, m) {                      // the stick on a men
   if (dir !== P.navDir) { P.navDir = dir; P.navT = now + 400; }
   else if (now < P.navT) return;
   else P.navT = now + 150;
-  setDev('pad'); if (typeof phShut === 'function') phShut();
+  setDev('pad'); padQuiet = false; if (typeof phShut === 'function') phShut();
   navMove(seat, dir === 'r' ? 1 : dir === 'l' ? -1 : 0, dir === 'd' ? 1 : dir === 'u' ? -1 : 0);
 }
 function padStart() {

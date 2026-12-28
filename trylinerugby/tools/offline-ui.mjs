@@ -281,7 +281,7 @@ for (const [name, press, mend] of [
     const t = setup(); await tick();
     const gp = { index:0, mapping:'standard', connected:true, buttons:Array.from({ length:17 }, () => ({ pressed:false, value:0 })), axes:[0, 0, 0, 0] };
     Object.assign(t.context, { two:{ on:false }, M:null, playing:() => false, demoOn:() => false, inputs:[{ keys:new Set(), held:new Set() }], hyp:Math.hypot, KEYDIR:{},
-      K_:s => s, T_:s => s, lastDev:'', performance:{ now:() => 0 }, padSetUp:() => false, padSign:() => 'one', padKept:() => null, setDev() {}, runAsk() {}, navPress() {}, navBack() {}, navMove() {}, btn() {}, resume() {}, padStart() {}, lightPad() {}, padNav() {}, demoPad() {}, twoClaim() {} });
+      K_:s => s, T_:s => s, lastDev:'', document:t.context.document || { addEventListener() {} }, performance:{ now:() => 0 }, padSetUp:() => false, padSign:() => 'one', padKept:() => null, setDev() {}, runAsk() {}, navPress() {}, navBack() {}, navMove() {}, btn() {}, resume() {}, padStart() {}, lightPad() {}, padNav() {}, demoPad() {}, twoClaim() {} });
     t.context.navigator.getGamepads = () => [gp];
     vm.runInContext(poll + '\npadsOn = true;', t.context);
     const frames = ms => { for (let i = 0; i < ms / 16; i++) { t.advance(16); t.context.pollPads(); } };

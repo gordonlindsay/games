@@ -272,14 +272,15 @@ function homeNote(el, text, name) {
 const homeSay = (el, k, v) => { const key = 'said' + k; if (!el.dataset || el.dataset[key] === v) return; el.dataset[key] = v; el.setAttribute(k === 'Label' ? 'aria-label' : k === 'Role' ? 'role' : 'tabindex', v); };   // an attribute set only when it changes, so a home drawn again touches no control (tools/store.mjs)
 const homeLive = b => !!b && !b.hidden && !b.disabled && !(b.closest && b.closest('[hidden]')) && (!b.getBoundingClientRect || b.getBoundingClientRect().width > 0 || !b.closest);
 /* Where the focus and a controller's first press land: the Quick Match bar on the modes; a step's first button that can be pressed. */
-function homeFirst() {
+function homeFirst(ring) {
   if (!homeStep) return $('b-quickgame');
   const p = homePanel(homeStep), all = sel => (p && p.querySelectorAll ? [...p.querySelectorAll(sel)] : []);
   if (homeStep === 'match' && homeLive($('b-gcont'))) return $('b-gcont');   // Play: Continue Championship on top while one is saved
+  const lvl = ring === true && homeStep === 'settings' && homeTab === 'game' ? all('[data-key="diff"] button').find(b => homeLive(b) && b.getAttribute && b.getAttribute('aria-pressed') === 'true') : null; if (lvl) return lvl;   // Settings under a controller: the level in use, never Minis: a second X there changed the whole game
   return (homeStep === 'champ' ? all('.btn').find(homeLive) : null)   // Competitions: Continue Championship, or the tier's first competition, before the tiers
     || all('.btn, .seg button').find(homeLive) || $('hs-back');
 }
-DEFAULT_FOCUS['s-home'] = homeFirst;
+DEFAULT_FOCUS['s-home'] = () => homeFirst(true);
 function homeStepOf(el) {                                    // the step a button is in, or null for the modes and My Team's box
   if (!el) return null;
   const at = typeof el.closest === 'function' ? el.closest('[data-step]') : null;
@@ -321,7 +322,7 @@ function homeOpen(k, focus, tab) {
   const ring = !!focusEl;
   if (k === 'settings') homeTab = tab === 'team' || tab === 'game' ? tab : focus ? homeTabOf(focus) : homeTab;
   homeStep = k; renderHome(); homeFit();
-  homeFocus(homeLive(focus) ? focus : homeFirst(), ring);
+  homeFocus(homeLive(focus) ? focus : homeFirst(ring), ring);
 }
 /* Team and Settings' tabs: the tab pressed shown, the focus staying on it (a controller's ring too). */
 function homeTabPick(tab) {
