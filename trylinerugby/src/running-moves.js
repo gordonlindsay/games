@@ -147,7 +147,7 @@ const runCarrying = (t, inp) => { const c = ctrlOf(t), b = M.ball; return M.phas
 function runAsk(inp, v) {                                  // one flick, v its way on the screen, or null for a tap: made on the next step. False when there is nobody to make it
   const t = teamOfSeat(inp.seat);
   if (!M || t < 0 || M.paused || demoOn() || !runMoves() || !runCarrying(t, inp)) return false;
-  inp.mv = v ? { x:v.x, y:v.y } : { tap:true };
+  inp.mv = v ? (v.way ? { way:v.way } : { x:v.x, y:v.y }) : { tap:true };
   return true;
 }
 function runWay(seat, v, d) {                              // a way on the screen in the runner's own terms, as world() turns the stick: the nearest of the four
@@ -155,6 +155,16 @@ function runWay(seat, v, d) {                              // a way on the scree
   return Math.abs(F) >= Math.abs(R) ? (F > 0 ? 'u' : 'd') : R > 0 ? 'r' : 'l';
 }
 const RUN_ONE = { u:'uu', d:'dd', l:'rl', r:'lr' };         // one flick's move, by the pair of presses that makes the same (RUN_PAIR)
+/* One tap of Skill (TAPS, src/input-touch.js): the move that suits where he is being steered and who is in front of him, or null for a Dummy. Sideways,
+   a Side Step that way; a man in reach before him, a Hand-Off; straight on, a Goose Step; a stick at rest or pulled back, a Dummy */
+function skillPick(seat) {
+  const t = teamOfSeat(seat), c = t < 0 || !M ? null : ctrlOf(t); if (!c) return null;
+  const j = inputOf(t).world(), d = dirOf(t), F = j.x*d, R = j.y*d, moving = hyp(F, R) >= TAPS.rest;
+  if (moving && Math.abs(R) > Math.abs(F)*TAPS.side) return { way:R > 0 ? 'r' : 'l' };
+  if (!runNoHand() && runMen(c, MOVES.run.hand.reach, q => (q.x - c.x)*d > -0.3).length) return { way:'d' };
+  return moving && F > 0 ? { way:'u' } : null;
+}
+const skillName = p => (!p ? K_('Dummy') : p.way === 'u' ? K_('Goose Step') : p.way === 'd' ? K_('Hand-Off') : K_('Side Step'));
 function runDummySide(c) {                                 // a tap's Dummy, to the side where it would do most: one with a team-mate to show it to, and of two the one that takes the defender further off his line
   const d = dirOf(c.team), up = runDummyTo(c, 1), down = runDummyTo(c, -1);
   let side = up && !down ? 1 : down && !up ? -1 : 0;
@@ -225,6 +235,6 @@ function runGesture(t) {                                   // one human side, on
   for (const code of inp.keys) if (!G.keys.has(code)) { G.keys.add(code); const dir = code.startsWith('Pad') ? null : runKeyDir(inp, code, d); if (dir) pair = runStart(G, dir, code) || pair; }
   if (ask && c.hold >= MOVES.run.since) {                  // asked for in his first moments on the ball, it waits for them to pass
     inp.mv = null;
-    runFire(t, c, ask.tap ? runDummySide(c) : RUN_ONE[runWay(inp.seat, ask, d)], { V:[] });   // he runs on with the pace he has: the thumb that steers him never left it
+    runFire(t, c, ask.tap ? runDummySide(c) : RUN_ONE[ask.way || runWay(inp.seat, ask, d)], { V:[] });   // he runs on with the pace he has: the thumb that steers him never left it
   } else if (pair) runFire(t, c, pair, G);
 }

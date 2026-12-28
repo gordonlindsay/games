@@ -601,6 +601,25 @@ h2.title.gold{color:var(--flood)}
 #mv-u,#mv-d{left:50%;transform:translateX(-50%)}#mv-l,#mv-r{top:50%;transform:translateY(-50%)}
 #mv-u{bottom:calc(100% + 7px)}#mv-d{top:calc(100% + 7px)}#mv-l{right:calc(100% + 7px)}#mv-r{left:calc(100% + 7px)}
 .act.press{transform:scale(.9)}
+/* Three buttons and the stick's edge (TAPS, src/input-touch.js): Pass in the corner, Skill beside it, Kick above it. Sprint is the stick's outer ring, its
+   energy round it: faint while he runs, solid when the thumb is out on it, chalk when there is none to spend */
+:root.inpage{--sar:0px}
+:root.inpage #controls{--pr:20px}
+:root.inpage .pause{right:10px}
+#controls.taps{--pr:max(14px,calc(var(--sar) + 4px));--pb:max(14px,calc(env(safe-area-inset-bottom,0px) + 2px))}
+#controls.taps .act{padding:0}
+#controls.taps .act.a{width:74px;height:74px;right:var(--pr);bottom:var(--pb);font-size:18px}
+#controls.taps .act.b{width:54px;height:54px;right:calc(var(--pr) + 10px);bottom:calc(var(--pb) + 82px);font-size:14px}
+#controls.taps .act.m{width:54px;height:54px;right:calc(var(--pr) + 82px);bottom:var(--pb);font-size:14px}
+#controls.taps .act.a.two span{width:62px;font-size:14px}
+#controls.taps .act.b.two span,#controls.taps .act.m.two span{display:block;width:46px;font-size:12.5px;line-height:1.05;text-align:center;white-space:normal}
+#controls.taps .act.m.no{animation:nope .22s linear}
+@keyframes nope{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+#controls.taps #stick::before{content:"";position:absolute;inset:-20px;border-radius:50%;opacity:.42;background:conic-gradient(var(--flood) calc(var(--s,0)*1turn),rgba(241,238,228,.3) 0);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));mask:radial-gradient(closest-side,transparent calc(100% - 4px),#000 calc(100% - 3px))}
+#controls.taps #stick.edge::before{opacity:1;-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 9px),#000 calc(100% - 8px));mask:radial-gradient(closest-side,transparent calc(100% - 9px),#000 calc(100% - 8px))}
+#controls.taps #stick.edge #knob{background:var(--flood)}
+#controls.taps #stick.dry::before{filter:grayscale(1)}#controls.taps #stick.edge.dry #knob{background:rgba(241,238,228,.6)}
+#controls.taps #stick.still::before{display:none}
 .act.idle{opacity:.45}
 .act.a.idle{opacity:.7}   /* the big one stays yellow, only quieter: at .45 it was olive on the grass */
 .act.m.idle{opacity:.7}   /* cooling after a move, or held in a tackle: clearly more there than without the ball */
