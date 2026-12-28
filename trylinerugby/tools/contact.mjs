@@ -1394,7 +1394,7 @@ begin('layout');
 ok(near(a.cx - m.cx, c.cx - a.cx, 1) && near(m.cy, c.cy, 1) && near(a.cx, b.cx, 1), `${tag}: Kick over Pass, Skill and Sprint level and as far either side (${(m.cx - a.cx).toFixed(0)}, ${(c.cx - a.cx).toFixed(0)})`);
   }
   const zone = css.match(/#zone\{([^}]*)\}/)[1];
-  ok(/left:env\(safe-area-inset-left,0px\)/.test(zone) && /bottom:env\(safe-area-inset-bottom,0px\)/.test(zone) && /width:calc\(52% - env\(safe-area-inset-left,0px\)\)/.test(zone) && /top:calc\(env\(safe-area-inset-top,0px\) \+ 64px\)/.test(zone), 'the stick zone starts after the notch and stops at the home indicator, and its right edge stays at 52%');
+  ok(/--sal:env\(safe-area-inset-left,0px\); --sar:env\(safe-area-inset-right,0px\)/.test(css) && /left:var\(--sal\)/.test(zone) && /bottom:env\(safe-area-inset-bottom,0px\)/.test(zone) && /width:calc\(52% - var\(--sal\)\)/.test(zone) && /top:calc\(env\(safe-area-inset-top,0px\) \+ 64px\)/.test(zone), 'the stick zone starts after the notch and stops at the home indicator, and its right edge stays at 52%');
   const rest = (W, H, ins) => T.debug.stickRest(W, H, ins), z = { t:0, r:0, b:0, l:0 };
   ok(rest(844, 390, z).x === 96 && rest(844, 390, z).y === 390 - 118 && rest(667, 375, z).x === 96 && rest(667, 375, z).y === 375 - 118, 'with no inset the resting stick stays at 96, H-118');
   const notch = rest(852, 393, { t:0, r:0, b:21, l:59 });

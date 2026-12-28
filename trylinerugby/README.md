@@ -960,6 +960,17 @@ python3 tools/blender/contact_sheet.py sheet.png      # a tinted contact sheet o
 - **Reduced Motion** keeps one steady camera at the side, wide enough from the start for a kick ahead. A goal kick keeps its own 2D view, and so does the opening pan.
 - **Checked** by `node tools/replay-3d.mjs` (default gate): the models, no pose more than a few centimetres into the ground, a planted foot that stays put, the camera inside the boards with the ball in the picture, the scorer down over the line, nobody jumping from one frame to the next, a slow phone's way back to 2D, the match and its luck unchanged, the 2D replay call for call without WebGL 2, and in Chrome each ground in each weather with the scorer, the ball and the turf where the camera says they are, a lost context and a page without WebGL 2. **Not measured:** a real iPhone.
 
+**Three buttons on trial, behind a link (2026-12-28, 1.44).** The owner, of the diamond on his phone: "Right hand side controls are too large, spread out and need a rethink. The skill button with flick doesn't work on mobile". Of three sketches he chose "A". The diamond stays for everyone until he has tried it.
+
+- **The link:** the game's address with `#buttons=new` turns it on for that phone, and `#buttons=old` off (`tapsRead`, `TAPS`, `src/input-touch.js`).
+- **Pass, Kick and Skill** in the corner: 74px and two of 54, 12px apart, in about 155 by 155px where the diamond takes 220 by 250.
+- **Sprint is the stick's outer ring** (`stickEdge`): the thumb pulled 70px out begins it, eased back inside 60 for a fifth of a second ends it, and the page's own edge counts as the ring's. The ring is its energy too: run dry it goes thin and grey, and a thumb kept out sprints again from half. It holds through a ruck or a close-up. It never changes who you run; Switch does, and on Kids the game.
+- **Skill is one tap** (`skillPick`, `src/running-moves.js`), made as the finger lands. Sideways, a Side Step that way; a man in reach in front, a Hand-Off; straight on, a Goose Step; the stick at rest or pulled back, a Dummy. The button reads the move, and shakes when none can be made. A plain push of the stick changes the word at once, a doubtful one only after a quarter of a second, so it never chatters (`skillNow`).
+- **No buzz on an iPhone:** its browsers give a page no vibration. The edge ticks and lights up; an Android phone buzzes too.
+- **Not done until he keeps it:** the hints, the tutorial and How to Play still tell of the diamond.
+- **The notch counted twice** (`insetTwice`), for either layout: a browser that keeps the page off the notch may still report it, and the buttons were moved in 59px too far. Everything on the page reads `--sal` and `--sar` now, and both are 0 on such a page.
+- **Checked** by `tools/controls.mjs`, part 9, with real touches in Chrome. **Not measured:** a real iPhone.
+
 **The phone's buttons in a diamond (2026-12-27, 1.43).** The owner, of the buttons on the phone: "it's got buttons all over the screen, just looks ugly and confusing ... the buttons should be arranged in a similar diamond pattern to a PS controller, just with a slightly larger pass/tackle". From pictures he chose this one.
 
 - **Four places that never move:** Pass or Tackle at the bottom, larger (96px) and the one yellow button; Kick or Switch at the top; Sprint on the right with a thin ring for its energy; **Skill** on the left. A scrum's Push, a lineout's Jump and every other close-up's jobs are on the same two, the big one and the top one.
