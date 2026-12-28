@@ -574,7 +574,7 @@ h2.title.gold{color:var(--flood)}
 #stick{position:absolute;width:124px;height:124px;margin:-62px 0 0 -62px;border-radius:50%;border:2px solid rgba(241,238,228,.32);background:rgba(8,14,10,.22);pointer-events:none}
 #stick.on{border-color:rgba(241,238,228,.62);background:rgba(8,14,10,.32)}
 #knob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:rgba(241,238,228,.88);box-shadow:0 2px 10px rgba(0,0,0,.45)}
-/* The four buttons (27 Dec 2026, 1.42). The owner: "the buttons should be arranged in a similar diamond pattern to a PS controller, just with a slightly
+/* The four buttons (27 Dec 2026, 1.43). The owner: "the buttons should be arranged in a similar diamond pattern to a PS controller, just with a slightly
    larger pass/tackle ... currently the layout that you've got with the mobile, it's got buttons all over the screen, just looks ugly and confusing", then of
    the picture, "Yes, keep the skill button there, but faded if not in possession, so that the layout remains familiar". One tight diamond in the corner,
    its four places the same whatever is going on: Pass at the bottom, the one in solid yellow and the largest; Kick at the top, Sprint on the right and

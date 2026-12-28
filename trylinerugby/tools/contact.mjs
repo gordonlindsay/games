@@ -1375,7 +1375,7 @@ begin('words');
 }
 done('21 words');
 
-// 22. layout arithmetic from the CSS: four buttons in a diamond (1.42; three in a fan before), no overlap, gaps of 12px or more, 44px targets, clear of the stick zone and the HUD, Skill and Sprint mirror images across the middle
+// 22. layout arithmetic from the CSS: four buttons in a diamond (1.43; three in a fan before), no overlap, gaps of 12px or more, 44px targets, clear of the stick zone and the HUD, Skill and Sprint mirror images across the middle
 begin('layout');
 {
   const css = html.match(/<style>([\s\S]*)<\/style>/)[1];
@@ -1407,7 +1407,7 @@ ok(near(a.cx - m.cx, c.cx - a.cx, 1) && near(m.cy, c.cy, 1) && near(a.cx, b.cx, 
   ok(box0.top === 76 && box0.left === 60 && box0.right === 228, 'tags stay clear of the four buttons when the insets are 0 (28px further in than the three were: Skill has its place for good, 1.42)');
   ok(boxR.right === 273 && boxR.top === 76, `a 59px right inset walks the tag clamp in with the buttons (${boxR.right})`);
   const W = 667, H = 375, rect = (l, t, w) => ({ left:l, top:t, width:w, height:w, right:l + w, bottom:t + w });
-  // the diamond at 667x375 with no insets (1.42): Pass (547, 311) r48, Kick (547, 159), Sprint (614, 226) and Skill (480, 226) r33
+  // the diamond at 667x375 with no insets (1.43): Pass (547, 311) r48, Kick (547, 159), Sprint (614, 226) and Skill (480, 226) r33
   $('btnA').rect = rect(W - 168, H - 112, 96); $('btnB').rect = rect(W - 153, H - 249, 66); $('btnC').rect = rect(W - 86, H - 182, 66); $('btnM').rect = rect(W - 220, H - 182, 66); const offM = $('btnM').hidden; $('btnM').hidden = false; $('btnM').classList.remove('off');
   const hit = (x, y) => { const n = T.debug.nearestAct(x, y); return n && n.key; };
   ok(hit(614, 183) === 'c' && hit(614, 180) == null, 'a tap within 12px of Sprint\'s circle is Sprint, and further out over the pitch is nothing');

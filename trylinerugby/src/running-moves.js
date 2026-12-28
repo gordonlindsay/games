@@ -6,7 +6,7 @@
    How a move is asked for (27 Dec 2026). It was two quick pushes of the stick, and the owner could not make them on his phone: "I've been
    trying to play on mobile with a double flick for the special moves and it's not working. So I've been thinking about whether we need to use
    another button, so a button and a direction to denote a skill." Now, from the pictures he chose, one flick:
-   - on the glass, of the Skill button (src/input-touch.js; Move until 1.42), while the other thumb steers; a tap of it is a Dummy;
+   - on the glass, of the Skill button (src/input-touch.js; Move until 1.43), while the other thumb steers; a tap of it is a Dummy;
    - on a controller, of the right stick (padFlick, src/input-devices.js); pressed in, a Dummy;
    - on a keyboard, I with a direction key (runKeyMove); I by itself, a Dummy. Two quick presses of the direction keys still make one, on
      either half of a shared keyboard too, which has no I.
