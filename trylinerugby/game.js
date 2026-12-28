@@ -43806,7 +43806,7 @@ function runHint(s, o) {
   if (dev === 'touch') {                                    // one tap of Skill, and the stick says which (skillPick)
     const way = o === 'step' ? T_(RUN_SAY[runScreen(s, (HO[s] && HO[s].side) || 'r')].one) : '', tap = [chip('mv', T_('Skill##button'))];
     return o === 'goose' ? card(T_('Goose Step'), T_('Beats a Chaser'), [row(tap, T_('Tap, Straight On'))])
-      : o === 'hand' ? card(T_('Hand-Off'), T_('As They Come In'), [row(tap, T_('Tap, Man in Reach'))])
+      : o === 'hand' ? card(T_('Hand-Off'), T_('As They Come In'), [row(tap, T_('Tap, Once in Reach'))])
       : o === 'dummy' ? card(T_('Dummy##move'), T_('Toward a Teammate'), [row(tap, T_('Tap, Stick at Rest'))])
       : card(T_('Side Step'), T_('Beats Who’s in Front'), [row(tap, T_('Push {0} and Tap', way))]);
   }
