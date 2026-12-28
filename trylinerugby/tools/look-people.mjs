@@ -146,9 +146,7 @@ try {
 
   // what the men cost, on this machine: the two settings by turns
   const cost = await run(`() => { const K = PROOF.K, t = { full:[], cheap:[] }; K.begin(); K.scenes(); const men = K.S.ruck('day'); for (let i = 0; i < 13; i++) for (const k of ['full', 'cheap']) { R3.plain = k === 'cheap'; const at = p => { const was = p3Man; if (!p) p3Man = () => {}; const a = performance.now(); K.paint('ruck', 'day'); p3Man = was; return performance.now() - a; }; at(1); const a = at(1), b = at(0); if (i) t[k].push([a, a - b]); } R3.plain = false; const q = (l, i) => l.map(v => v[i]).sort((a, b) => a - b)[l.length >> 1]; return Object.fromEntries(Object.entries(t).map(([k, l]) => [k, [q(l, 0), q(l, 1)]])); }`);
-  /* (28 Dec 2026) 1.4, and not 1.25. Before 1.40 the finish cost 0.97 to 1.11 of the cheap setting on every machine GitHub gave us; with 1.40's hoops worked out
-     at each dot it is 1.05 on the quicker ones and 1.17, 1.27, 1.27 and 1.28 on the slower, which is on the old line and not over it by more than a hair */
-  ok(cost.full[1] < cost.cheap[1]*1.4 + 3, `Chrome: the men cost ${cost.full[1].toFixed(0)} ms of a frame, and ${cost.cheap[1].toFixed(0)} on the cheap setting`); ok(!errors.length, 'no page errors: ' + errors.join('; '));
+  ok(cost.full[1] < cost.cheap[1]*1.25 + 3, `Chrome: the men cost ${cost.full[1].toFixed(0)} ms of a frame, and ${cost.cheap[1].toFixed(0)} on the cheap setting`); ok(!errors.length, 'no page errors: ' + errors.join('; '));
   console.log(`The finish on the new people in Chrome: a frame ${cost.full[0].toFixed(0)} ms, the men ${cost.full[1].toFixed(0)} of it; cheap ${cost.cheap[0].toFixed(0)} and ${cost.cheap[1].toFixed(0)}, drawn without a graphics chip. ${checks} checks passed in all`);
 } finally { await close(); }
 process.exit(0);
