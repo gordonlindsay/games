@@ -1404,7 +1404,7 @@ ok(near(a.cx - m.cx, c.cx - a.cx, 1) && near(m.cy, c.cy, 1) && near(a.cx, b.cx, 
   const capped = rest(667, 375, { t:0, r:0, b:0, l:200 });
   ok(capped.x + 62 <= 0.52*667 - 8, `a huge left inset still keeps the ring left of the buttons (x ${capped.x})`);
   const box0 = T.debug.tagBox(z), boxR = T.debug.tagBox({ t:0, r:59, b:0, l:0 });
-  ok(box0.top === 76 && box0.left === 60 && box0.right === 228, 'tags stay clear of the four buttons when the insets are 0 (28px further in than the three were: Skill has its place for good, 1.42)');
+  ok(box0.top === 76 && box0.left === 60 && box0.right === 228, 'tags stay clear of the four buttons when the insets are 0 (28px further in than the three were: Skill has its place for good, 1.43)');
   ok(boxR.right === 273 && boxR.top === 76, `a 59px right inset walks the tag clamp in with the buttons (${boxR.right})`);
   const W = 667, H = 375, rect = (l, t, w) => ({ left:l, top:t, width:w, height:w, right:l + w, bottom:t + w });
   // the diamond at 667x375 with no insets (1.43): Pass (547, 311) r48, Kick (547, 159), Sprint (614, 226) and Skill (480, 226) r33
@@ -1413,6 +1413,7 @@ ok(near(a.cx - m.cx, c.cx - a.cx, 1) && near(m.cy, c.cy, 1) && near(a.cx, b.cx, 
   ok(hit(614, 183) === 'c' && hit(614, 180) == null, 'a tap within 12px of Sprint\'s circle is Sprint, and further out over the pitch is nothing');
   ok(hit(570, 187) === 'b' && hit(588, 268) === 'a' && hit(594, 262) === 'c', 'a tap in a gap goes to the button whose edge is nearest: Kick, the bigger Pass, Sprint');
   ok(hit(547, 235) === 'a' && hit(530, 222) === 'mv' && hit(560, 222) === 'c', 'and in the middle of the four too');
+  ok([[507, 262], [587, 262], [507, 187], [587, 187]].every(([x, y]) => hit(x, y)), 'nor is the outer half of a gap between two of them nobody\'s');
   ok(hit(10, 10) == null && hit(480, 311) == null, 'a tap on the pitch, away from the four or outside them, is nothing');
   $('btnM').classList.add('off'); ok(hit(480, 226) == null && hit(505, 230) == null && hit(516, 262) === 'a' && hit(510, 190) === 'b', 'without the ball a finger on Skill is on nothing, and one in the gap beside it is its neighbour\'s'); $('btnM').classList.remove('off'); $('btnM').rect = null; $('btnM').hidden = offM;
   $('btnC').hidden = true; ok(hit(614, 183) == null && hit(560, 222) == null, 'Sprint hidden in a close-up takes no near miss'); $('btnC').hidden = false;

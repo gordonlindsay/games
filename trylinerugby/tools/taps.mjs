@@ -164,6 +164,8 @@ const contextOf = (w, h, touch) => ({ async newPage() {
   const c = await browser.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:1, isMobile:touch, hasTouch:touch, serviceWorkers:'block' });
   await c.addInitScript(s => { try { localStorage.clear(); localStorage.setItem('tryline.v1', JSON.stringify(s)); } catch (e) { /* blocked */ } }, SAVE);
   await c.addInitScript(LOG);
+  // (28 Dec 2026) no WebGL: these machines have no graphics chip, and six pages drawing the 3D players in software left Second Half's first picture too late to be double tapped in time. The presses are the same with the pictures of before; the 3D ones have their own checks
+  await c.addInitScript(() => { for (const C of [window.HTMLCanvasElement, window.OffscreenCanvas]) { if (!C) continue; const real = C.prototype.getContext; C.prototype.getContext = function (kind, ...o) { return /webgl/i.test(kind) ? null : real.call(this, kind, ...o); }; } });
   const p = await c.newPage(), close = p.close.bind(p); p.close = async () => { await close(); await c.close(); };
   return p;
 } });
