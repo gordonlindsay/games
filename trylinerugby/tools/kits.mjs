@@ -42,6 +42,7 @@ const MADE = [
       02b9700's own output: GAME=<02b9700's index.html> KITS_CHILD=1 node tools/kits.mjs. Only 1.7's own handles are used, so the same
       print runs on both. */
 function offPrint() {
+  if (D.TAG_ROOM) Object.assign(D.TAG_ROOM, { side:180, foot:112 });
   const out = [], made = MADE.map((t, i) => X.cleanTeam(t, i));
   X.custom().splice(0, X.custom().length, ...made);
   const designed = ['HAC', 'BRY', 'OHA', 'DRY', 'WIT', 'HWY', 'WIL', 'OTI', 'WIB', 'FAR', 'ARG', 'MER', 'NZL'].map(team);
@@ -105,6 +106,8 @@ if (process.env.KITS_CHILD) { console.log(offPrint()); process.exit(0); }
   // box is still drawn at RUCKPICK.wide, so the narrower box moved three of the match hashes here; at 5/4/3 both baselines hold as pinned
   // And the ringed runner's word where it was said (24 Dec 2026, MOVES.run.words): it now stands clear of his marker, which moved three of the
   // match hashes here; left where it was, both baselines hold as pinned
+  // (28 Dec 2026) and the words on the pitch kept clear of the corner the three buttons took then (TAG_ROOM, src/input-touch.js): the diamond takes more of
+  // it, which moved two of the match hashes here; with the old room both baselines hold as pinned
   // (25 Dec 2026) and the interceptions as often as they were (PICKS, src/calls.js): cut by half, the matches drawn here are other matches
   const out = spawnSync(process.execPath, [fileURLToPath(import.meta.url)], { env:{ ...process.env, KITS:'{"on":false}', RUCKPICK:'{"on":false,"wide":[5,4,3]}', PASS_LEN:'{"on":false}', WORLD:'{"on":false}', MOVES:'{"run":{"words":false}}', PICKS:'{"on":false}', KITS_CHILD:'1' }, encoding:'utf8', maxBuffer:64*1024*1024 });
   const last = (out.stdout || '').trim().split('\n').pop() || '', fails = ((out.stdout || '') + (out.stderr || '')).split('\n').filter(l => /^FAIL|Error/.test(l));

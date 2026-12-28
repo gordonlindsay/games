@@ -88,9 +88,10 @@ function stickRest(W, H, ins) {                            // the ring is 124px.
   const y = clamp(H - Math.max(118, ins.b + R + edge), 64 + R + edge, Math.max(64 + R + edge, H - R - edge));
   return { x, y };
 }
+const TAG_ROOM = { side:208, foot:187 };                    // what the four buttons take of the right side (to Skill's left edge) and of the foot (to Sprint's top), over their margins: a word on the pitch keeps out of it
 function tagBox(ins) {                                     // where an on-pitch tag may sit. Insets 0: top 76, left 60, and 8px left of the diamond's Skill
   ins = ins || safeInsets();
-  return { top:Math.max(76, ins.t + 68), left:Math.max(60, ins.l + 8), right:Math.max(20, ins.r + 6) + 208 };
+  return { top:Math.max(76, ins.t + 68), left:Math.max(60, ins.l + 8), right:Math.max(20, ins.r + 6) + TAG_ROOM.side };
 }
 function bigLeft(ins) {                                    // where the big button starts across the screen, 8px clear of it: a close-up's bar and meter stop there. Two Player has no buttons on the screen
   ins = ins || safeInsets();

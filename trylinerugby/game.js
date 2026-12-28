@@ -35438,7 +35438,7 @@ function edgeTagAt(x, y, ins) {                             // where a tag for a
   let ex = clamp(x, lo, hi), ey = clamp(y, m + I.t, H - m - I.b);
   if (ey < 88 && Math.abs(ex - W/2) < 170) ey = 88;          // the scorebug, the clock and the sign under it
   if (ey < 72 && ex > W - 84 - I.r) ey = 72;                 // the pause button
-  const floor = H - 187 - Math.max(16, I.b + 4), wall = W - 205 - I.r;   // the four buttons fill the corner: over Sprint up the side, left of Pass along the foot
+  const floor = H - TAG_ROOM.foot - Math.max(16, I.b + 4), wall = W - 205 - I.r;   // the four buttons fill the corner: over Sprint up the side, left of Pass along the foot
   if (ey > floor && ex > wall) { if (ex > W - 100 - I.r) ey = floor; else ex = wall; }
   const st = stickRest(W, H, I), R = 62 + BV_TAG.r + 5, dx = ex - st.x;   // the thumb rests on the stick: a tag there is under it
   if (Math.abs(dx) < R) {
@@ -42471,9 +42471,10 @@ function stickRest(W, H, ins) {                            // the ring is 124px.
   const y = clamp(H - Math.max(118, ins.b + R + edge), 64 + R + edge, Math.max(64 + R + edge, H - R - edge));
   return { x, y };
 }
+const TAG_ROOM = { side:208, foot:187 };                    // what the four buttons take of the right side (to Skill's left edge) and of the foot (to Sprint's top), over their margins: a word on the pitch keeps out of it
 function tagBox(ins) {                                     // where an on-pitch tag may sit. Insets 0: top 76, left 60, and 8px left of the diamond's Skill
   ins = ins || safeInsets();
-  return { top:Math.max(76, ins.t + 68), left:Math.max(60, ins.l + 8), right:Math.max(20, ins.r + 6) + 208 };
+  return { top:Math.max(76, ins.t + 68), left:Math.max(60, ins.l + 8), right:Math.max(20, ins.r + 6) + TAG_ROOM.side };
 }
 function bigLeft(ins) {                                    // where the big button starts across the screen, 8px clear of it: a close-up's bar and meter stop there. Two Player has no buttons on the screen
   ins = ins || safeInsets();
@@ -59732,7 +59733,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     render, updateHud, setMode:v => { mode = v; }, keyDown:e => onKey(e, true), keyUp:e => onKey(e, false), frameStep:dt => { if (M.stop > 0) { M.stop -= dt; return 0; } update(STEP); return 1; },
     setTwo, two:() => two, seatScheme, twoClaim, twoRelease, twoSwap, resetSeats, pads:() => PADS, padsOn:() => padsOn, padConnected, padGone, releaseAll, setDev, lastDev:() => lastDev, focus:() => focusEl, pause, paused:() => !!(M && M.paused),
     openJoin, renderJoin, seatDev, legendHtml, seatKey, swapPlayers, useKeyboard, navLog, navLayer, twoSel:() => twoSel, series:() => series, startTwo, openTeams, renderTeams, renderHub, pickTeam, pickMode:() => pickMode, showBreak, breakKind:() => breakKind, navOnly:() => navOnly, navOwner, cueOf, cutCues, DUEL_LOCK, TWO, SCRUM_LEVEL, LINE_LEVEL, SCRUM_DOM, SCRUM_HEAD, SCRUM_TIE, scrumAhead, scrumBar, scrumShown, goHome, careerShow, exitMatch, setDesk, isDesk, CONFIRM,
-    DUEL_SLOW, TDUEL, cutRate, CUT_IN, hintFor, hintShown:() => hintShown, hintOpen:() => HO, hintsOn, setHints, syncHints, hintDev, chipHtml, keycapsFor, runScreen, renderHintSwitches, tutCards, tutHtml, tutStart, tutAdvance, tutPlay, tut:() => (M ? M.tut : null), tutSeen, tutMark, tutReset, tutMoment, tutSeatOf, TUT_IDS, OPEN_HINTS, placeStick, platesFloor, safeInsets, stickRest, tagBox, nearestAct, releaseTouch, phoneUpright, coachTick, coachClear, coachLast:() => coachLast, COACH_IDS, COACH_LINE },
+    TAG_ROOM, DUEL_SLOW, TDUEL, cutRate, CUT_IN, hintFor, hintShown:() => hintShown, hintOpen:() => HO, hintsOn, setHints, syncHints, hintDev, chipHtml, keycapsFor, runScreen, renderHintSwitches, tutCards, tutHtml, tutStart, tutAdvance, tutPlay, tut:() => (M ? M.tut : null), tutSeen, tutMark, tutReset, tutMoment, tutSeatOf, TUT_IDS, OPEN_HINTS, placeStick, platesFloor, safeInsets, stickRest, tagBox, nearestAct, releaseTouch, phoneUpright, coachTick, coachClear, coachLast:() => coachLast, COACH_IDS, COACH_LINE },
   contact:{ matchMild, CONTACT, RUCK, RUCKPICK, startSet, playFrom, SPRINT, commitTackle, resolveContact, contactStep, releaseBind, joinTackle, tackle, resolveRuck, tackleChecks, userTackle, canDive, canOffload, offload, looseInContact, collide, moveAll, wrongFoot, tackleChance,
     maxSpeed, sprintLevel, sprintable, sprintPress, sprintPick, sprintOn, sprintTick, bestChaser, cpuSprintWant, cleanThrough, ahead, gapAhead, offloadTarget, switchTarget, switchUseful, switchPlayer, computeTargets, commitPoint, COVER, drawPos, tag, isHuman, ctrlOf, levelOf, ruckBox, ruckSpot, ruckSet, ruckPlace, ruckJob,
     LONG, PASS_LEN, passLenOn, passReach, passLine, passPlan, passFill, passMax, passSpeedLen, passRoll, ART_ARMS, pickReceiver, pickLong, passAim, shownPass, dummyTo, passOrBlock, doPass, blockSpec, RUNON, PASS_FLIGHT, SUPPORT, openShoulder, shoulderPoint, holdShoulder, runOn, leadPass, runOnTarget, passPace, passSpeed, handleUser, userStep,
