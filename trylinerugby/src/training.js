@@ -760,12 +760,12 @@ function tackleDraw(T) {                                   // the side-on close-
   ctx.restore();
   tackleChips(T);
 }
-/* Metres to pixels along the ground. The men's own scale, unless that would start the runner under the Tackle button (88px,
-   20px in from the right edge): then his run closes up so the right edge of his three bands (0.18 of the height past his
-   distance) starts 20px clear of the button, and the low band and his feet are never under a thumb. 667x375 closes it to about half.
+/* Metres to pixels along the ground. The men's own scale, unless that would start the runner under the Tackle button (96px,
+   72px in from the right edge): then his run closes up so the right edge of his three bands (0.18 of the height past his
+   distance) starts 16px clear of the button, and the low band and his feet are never under a thumb. 667x375 closes it to about half.
    The nearest he comes (0.35m) stays at the men's scale, so the contact poses read as they did. */
 function tackleRunScale(W, H) {
-  const k = H*0.40/1.8, room = W - 128 - W*0.32 - H*0.18;
+  const k = H*0.40/1.8, room = W - 184 - W*0.32 - H*0.18;
   return Math.max(k*0.4, Math.min(k, room/DRILL_TACKLE.side));
 }
 const tackleChipTop = H => Math.max(96, H*0.27);          // the top of the five chips (28px tall)
@@ -906,7 +906,7 @@ function roundsStage() {                                   // open play from not
   M.clock = 0; M.hooter = false; M.phaseCount = 0; M.dropArmed = [false, false]; M.dropOn = [false, false]; M.tags = []; M.fx = [];
   clearCharge(); for (const s of M.side) s.pass = null;
   for (const S of M.spr) { S.m = 1; S.p = null; S.spent = false; }
-  for (const p of M.players) { p.grace = 0; p.bite = 0; p.biteTo = null; p.drop = null; p.quick = false; p.hold = 0; p.side = 0; }
+  for (const p of M.players) { p.grace = 0; p.bite = 0; p.biteTo = null; p.drop = null; p.quick = false; p.hold = 0; p.side = -1; }   // -1: his last side step is long over, so a move is his from the first moment
 }
 function roundsTick(R, dt, restage) {                      // each kit's tick runs this first: true while the world is held between rounds
   if (R.stage === 'play') return false;

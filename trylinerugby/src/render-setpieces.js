@@ -424,7 +424,8 @@ function drawScrum(c, g) {
   // way from Crouch (SCRUM_HEAD). Each half fills at that pack's penalty line, in the colour of the pack ahead; dead level shows no
   // fill and is the feeder's. The ball sits between the bar and the name of the side whose ball it is. A drill's bar has no ball:
   // its line is the mark, and it reads as it always did
-  const bw = W*0.38, bx = W*0.5 - bw/2, by = H*0.885, bh = Math.max(8, H*0.022), frac = scrumBar(c), rb = bh*1.1, slot = practice ? 0 : 2*rb + 8;
+  const side = H*0.075, over = Math.max(0, W*0.69 + 10 + side + (practice ? 0 : 2*Math.max(8, H*0.022)*1.1 + 8) - bigLeft());   // side: the room for a name. over: how far the far name would reach under Push on a small phone, so the bar moves left by it
+  const bw = W*0.38, bx = W*0.5 - bw/2 - over, bm = bx + bw/2, by = H*0.885, bh = Math.max(8, H*0.022), frac = scrumBar(c), rb = bh*1.1, slot = practice ? 0 : 2*rb + 8;
   // the feed: the ball waits at the mouth of the tunnel, clear of the bar, then rolls in
   const roll = engaged ? clamp((t - SCRUM_SET - 0.2)/0.35, 0, 1) : 0, shF = c.feed === 0 ? 1 : -1, fs = sc*(1.1 - 0.25*roll);
   cutBall(mid - shF*0.5*sc*(1 - roll), Math.min(ground + (0.06 - 0.075*roll)*H, by - 7 - Math.max(5, fs*0.17)*0.62), fs, roll*6);
@@ -434,8 +435,8 @@ function drawScrum(c, g) {
   if (call && t > CUT_IN && !(call === 'Set' && spoken)) cutText(call === 'Set' ? T_('Set##scrum call') : call, H*(packed ? 0.29 : 0.37), H*(call === 'Set' ? 0.17 : 0.13), call === 'Set' ? 1 : 0.92);
   ctx.fillStyle = 'rgba(8,14,10,.8)'; rrect(bx - 3, by - 3, bw + 6, bh + 6, 4); ctx.fill();
   ctx.fillStyle = M.two ? (frac >= 0 ? ringCol(0) : ringCol(1)) : (frac >= 0 ? C.ctrl : showCol(1));   // two player: each pack's gain in its player's colour
-  if (frac > 0) ctx.fillRect(W*0.5, by, bw/2*frac, bh); else if (frac < 0) ctx.fillRect(W*0.5 + bw/2*frac, by, -bw/2*frac, bh);
-  ctx.fillStyle = '#f1eee4'; ctx.fillRect(W*0.5 - 2, by - 6, 4, bh + 12);   // the line
+  if (frac > 0) ctx.fillRect(bm, by, bw/2*frac, bh); else if (frac < 0) ctx.fillRect(bm + bw/2*frac, by, -bw/2*frac, bh);
+  ctx.fillStyle = '#f1eee4'; ctx.fillRect(bm - 2, by - 6, 4, bh + 12);   // the line
   ctx.font = `800 ${Math.round(H*0.04)}px 'Big Shoulders Display', Impact, sans-serif`; ctx.textBaseline = 'middle';
   ctx.textAlign = 'right'; ctx.fillText(practice ? T_('YOU') : M.nat[0].id, bx - 10 - slot, by + bh/2);
   ctx.textAlign = 'left'; ctx.fillText(practice ? T_('THEM') : M.nat[1].id, bx + bw + 10 + slot, by + bh/2);

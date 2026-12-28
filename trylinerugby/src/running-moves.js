@@ -6,7 +6,7 @@
    How a move is asked for (27 Dec 2026). It was two quick pushes of the stick, and the owner could not make them on his phone: "I've been
    trying to play on mobile with a double flick for the special moves and it's not working. So I've been thinking about whether we need to use
    another button, so a button and a direction to denote a skill." Now, from the pictures he chose, one flick:
-   - on the glass, of the Move button (src/input-touch.js), while the other thumb steers; a tap of it is a Dummy;
+   - on the glass, of the Skill button (src/input-touch.js; Move until 1.43), while the other thumb steers; a tap of it is a Dummy;
    - on a controller, of the right stick (padFlick, src/input-devices.js); pressed in, a Dummy;
    - on a keyboard, I with a direction key (runKeyMove); I by itself, a Dummy. Two quick presses of the direction keys still make one, on
      either half of a shared keyboard too, which has no I.
@@ -164,15 +164,15 @@ function runDummySide(c) {                                 // a tap's Dummy, to 
   }
   return side*d > 0 ? 'rr' : 'll';
 }
-function runCooling(c) {                                   // too soon after his last for another: the Move button is dim
+function runCooling(c) {                                   // too soon after his last for another: the Skill button is dimmed
   const last = RUN_LIVE.get(c);
   return c.side > -0.9 || !!(last && M.dclock - last.at < MOVES.run.cd && M.dclock >= last.at);
 }
 function runNames(seat) {                                  // what a flick each way on the screen would be for this seat now: { u, d, l, r }, empty where there is none
-  const d = dirOf(Math.max(0, teamOfSeat(seat))), own = !!stickTurn(seat), out = {};   // own: his left is the screen's left. Across the screen (Top) a side is just a Side Step
+  const d = dirOf(Math.max(0, teamOfSeat(seat))), out = {};
   for (const [k, v] of [['u', { x:0, y:-1 }], ['d', { x:0, y:1 }], ['l', { x:-1, y:0 }], ['r', { x:1, y:0 }]]) {
     const w = runWay(seat, v, d);
-    out[k] = w === 'u' ? T_('Goose Step') : w === 'd' ? (runNoHand() ? '' : T_('Hand-Off')) : !own ? T_('Side Step') : w === 'l' ? T_('Step Left##side step') : T_('Step Right##side step');
+    out[k] = w === 'u' ? T_('Goose Step') : w === 'd' ? (runNoHand() ? '' : T_('Hand-Off')) : T_('Side Step');   // the name's place says which side
   }
   return out;
 }

@@ -142,7 +142,7 @@ function drawTags(dt, r, at, tall = 0) {                             // on-pitch
     if (t.call) continue;                                          // a possession call is drawn on its own, over the men's marks (drawCalls)
     const u = clamp(t.t/0.7, 0, 1), a = t.t > 0.45 ? clamp(1 - (t.t - 0.45)/0.25, 0, 1) : 1;
     let [x, y] = toS(t.x, t.y);
-    const edge = tagBox();                                          // insets 0: 76 / 60 / W-200, as before. A right inset walks the clamp in with the buttons
+    const edge = tagBox();                                          // insets 0: 76 / 60 / W-228, clear of the buttons. A right inset walks the clamp in with them
     y = Math.max(edge.top, y - 2.2*r - 14*u - tall); x = clamp(x, edge.left, V.W - edge.right);
     /* The word of the man a person runs (24 Dec 2026): he runs up the screen as fast as it rises, so his pointer and the ball's marker sat on
        it. In open play it goes with him, over that stack, or under or beside him where the banner, the top of the frame or the other person's

@@ -150,7 +150,7 @@ function render(dt) {
   ctx.fillStyle = g; ctx.fillRect(0, 0, V.W, V.H);
   if (M.cut) drawCut();
 }
-/* two player: the stick and the three buttons are off (they are seat 0's touch controls), so each player's marks are on the pitch: a
+/* two player: the stick and the buttons are off (they are seat 0's touch controls), so each player's marks are on the pitch: a
    numbered tag in his colour over his man where the pointer sits in one player, the Sprint meter as an arc round his ring (the button's
    ring in one player, dim exactly when a press would do nothing), and under him the word the button would read when it matters now */
 const TAG_INK = ['#1c1500', '#2a0a22'];
