@@ -2518,7 +2518,7 @@ summary::-webkit-details-marker{display:none}
 
 /* ===== how to play ===== */
 /* How to Play (2026-11-09, Gordon: "better to show controls from a UI perspective"): the match screen sideways, the stick in its corner
-   and the four buttons in their diamond where #stick and .act a/b/c/m sit in play, at --s of their size and in their own colours;
+   and the three buttons where #stick and .act a/b/m sit in play, at --s of their size and in their own colours;
    beside each, its other jobs in its colour (the stick's in the knob's chalk); the pause button and Pause. Then, on a computer or with a
    controller (.desk-only), the keys and the pad's buttons (renderHowTo), the scoring strip and Back to Menu. One screen at 844x390 and
    667x375, at 360 tall (640 and 740 wide), on an iPhone X's 812x375 and a Pro Max's 926x428 with their insets; a scroll only from

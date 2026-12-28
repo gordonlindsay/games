@@ -42525,7 +42525,7 @@ function stickRest(W, H, ins) {                            // the ring is 124px.
   return { x, y };
 }
 const TAG_ROOM = { side:140, foot:140 };                    // what the three buttons take of the right side (to Skill's left edge) and of the foot (to Kick's top), over their margins: a word on the pitch keeps out of it
-function tagBox(ins) {                                     // where an on-pitch tag may sit. Insets 0: top 76, left 60, and 8px left of the diamond's Skill
+function tagBox(ins) {                                     // where an on-pitch tag may sit. Insets 0: top 76, left 60, and 8px left of Skill
   ins = ins || safeInsets();
   return { top:Math.max(76, ins.t + 68), left:Math.max(60, ins.l + 8), right:Math.max(20, ins.r + 6) + TAG_ROOM.side };
 }
@@ -49800,7 +49800,7 @@ const drillCircle = {
    gate adds two seconds and a clipped cone one. The Sprint meter lasts three seconds: spend it on the straights, because a
    sprinter has less grip to turn on (slide) and goes wide. A clean line through the middle of a gate is the short way round.
    Stars by time.
-   The course stays left of the Sprint button, and the finish (line) right of the touch stick's resting place at 667x375 too. */
+   The course stays left of the buttons, and the finish (line) right of the touch stick's resting place at 667x375 too. */
 const DRILL_CONES = { start:[24, 30], gates:[[32, 29], [38.5, 33], [45, 29], [51.5, 33], [58, 29], [58, 46], [49, 46], [40, 46]], out:5, turn:[66, 37], half:1.7, clip:0.5,
   hit:1, miss:2, startLine:26, line:35, box:[20, 22, 72, 52], cam:[50, 37], times:[11.5, 16], slide:6.5, clean:1.0 };
 function conesCones() {                                    // every cone: each gate's pair, then the flag
