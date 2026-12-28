@@ -254,7 +254,7 @@ function start(data) {
   if (typeof hcLiveLoad === 'function') hcLiveLoad();   // a Head Coach Test left when the app closed or crashed: finished without you now, in the save's language, so after unionSet (src/coach.js)
   if (typeof clubLiveLoad === 'function') clubLiveLoad();   // and a club's game likewise (src/club.js)
   if(career&&!career.path)sevenMigrate(career);
-  insetTwice(); resize(); setDesk(); if (isDesk() && !touchable()) setDev('kb');
+  insetTwice(); resize(); setDesk();
   setTimeout(artLoad, 0);                                   // in every case: the demo behind the menu uses them, whatever camera is saved. In the background: an empty pitch or the code-drawn men until they are in, or if they never come
   window.addEventListener('resize', () => { insetTwice(); resize(); if (input.stickId === null) restStick(); pickResize(); if (!$('s-cup').hidden) cupFit($('s-cup')); homeFit(); });
   window.addEventListener('orientationchange', () => { unzoom(); setTimeout(() => { insetTwice(); resize(); if (input.stickId === null) restStick(); }, 300); });

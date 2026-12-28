@@ -95,6 +95,7 @@ function newMatch(u, c, opts) {
   if (n1.id === n0.id) n1 = { ...n1, id:n1.id.slice(0, 2) + '2' };   // e.g. a team you called Farnham Minis against Farnham: this match only
   // who plays each side: [human, cpu] in one player, [false, false] for AI v AI and the demo, [true, true] in two player; tests may pass humans directly
   const humans = opts.humans || ((opts.auto || opts.demo) ? [false, false] : [true, false]);
+  if (!opts.headless && !opts.demo && !opts.auto && (humans[0] || humans[1])) noGlass();   // never the demo behind the menus
   const auto = !humans[0] && !humans[1], two = humans[0] && humans[1], di = opts.diff == null ? 1 : opts.diff;   // M.di and M.diff: the match's one level, kept for the tools; the engine reads levelOf(t)
   const ease = !!(opts.early && di === 1 && !two && !auto && !opts.demo);   // the gentler start: asked for, Normal, one player, never the demo or AI v AI
   earlyDiff = null;

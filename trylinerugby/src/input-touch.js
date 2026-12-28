@@ -21,6 +21,7 @@ const TAPS = { edge:70, back:60, grace:200, keep:30, drag:78, side:[0.5, 0.7], r
 let tapsNamed = '';                                        // the move Skill last read (updateHud)
 const touchable = () => { try { return navigator.maxTouchPoints > 0 || 'ontouchstart' in window; } catch (e) { return true; } };   // glass that takes a finger
 const handsOff = () => lastDev !== 'touch' && !two.on;      // a key or a controller is in use: nothing on the glass to press
+const noGlass = () => { if (lastDev === 'touch' && isDesk() && !touchable()) setDev('kb'); };   // a match begins on a computer with no touch screen: its keys, before the first is pressed. Not as the page opens: the menus tell a mouse from the keyboard by lastDev (profileDev)
 let woke = null;                                           // the finger that brought the buttons back: it presses none of them
 try { window.addEventListener('pointerdown', e => { if ((e.pointerType === 'touch' || e.pointerType === 'pen') && handsOff()) { setDev('touch'); if (playing()) woke = e.pointerId; } }, true); } catch (e) { /* no window */ }
 const sprintHere = () => playing() && !!M && !M.cut && !demoOn() && (practice && practice.space ? !!drillLabels().c : M.phase === 'play');   // in a Skill Game, where its buttons have Sprint
