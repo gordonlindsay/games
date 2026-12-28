@@ -199,14 +199,15 @@ function updateHud() {
   const duel = cut && M.cut.duel;
   const mvOn = !D && !cut && play && ours && runMoves() && b.state === 'held' && b.carrier === ctrl, mvOff = mvOn && (!!ctrl.bind || runCooling(ctrl));   // Skill: your man has the ball in open play. Dimmed while one would do nothing: he is held, or his last is cooling
   const mvUp = !cut && runMoves() && (!D || !!(D.a && D.b && D.c));   // its place holds without the ball, faded (the owner, 27 Dec 2026: "so that the layout remains familiar"). In a close-up, or a Skill Game with buttons of its own, it goes as Sprint does
-  const bk = la + '|' + lb + aAct + bAct + cueA + cueB + (duel ? M.cut.kind + (M.cut.after ? 1 : 0) : '') + gs + '|' + (cut ? 'h' : sprOn ? 'r' : 'i') + sprCue + (passLong ? 'L' : '') + (D ? (D.c ? 'C' : 'c') : '') + (mvOn ? (mvOff ? 'n' : 'm') : mvUp ? 'o' : '');
+  const mvName = TAPS.on && mvOn ? skillName(skillNow()) : '';   // one tap: the button says what it would be now
+  const bk = mvName + la + '|' + lb + aAct + bAct + cueA + cueB + (duel ? M.cut.kind + (M.cut.after ? 1 : 0) : '') + gs + '|' + (cut ? 'h' : sprOn ? 'r' : 'i') + sprCue + (passLong ? 'L' : '') + (D ? (D.c ? 'C' : 'c') : '') + (mvOn ? (mvOff ? 'n' : 'm') : mvUp ? 'o' : '');
   if (bk !== lastBtn) {
     lastBtn = bk;
     $('la').textContent = T_(la || '');
     $('lb').textContent = T_(lb || '');
     $('btnA').hidden = !la;
     $('btnB').hidden = !lb;
-    $('btnC').hidden = !!cut || !!(D && !D.c);                                // Sprint is hidden in every close-up and stays in place otherwise, so nothing on screen moves
+    $('btnC').hidden = TAPS.on || !!cut || !!(D && !D.c);                                // Sprint is hidden in every close-up and stays in place otherwise, so nothing on screen moves
     $('btnA').classList.toggle('cue', cueA);
     $('btnB').classList.toggle('cue', cueB);
     $('btnC').classList.toggle('cue', sprCue);
@@ -214,6 +215,7 @@ function updateHud() {
     $('btnA').classList.toggle('two', la === 'Call for Ball');   // and inside the big one
     if (!mvOn) moveDrop();
     $('btnM').hidden = !mvUp; $('btnM').classList.toggle('off', mvUp && !mvOn); $('btnM').classList.toggle('idle', mvOff);
+    if (TAPS.on || tapsNamed) { tapsNamed = mvName; $('lm').textContent = T_(mvName || 'Skill##button'); $('btnM').classList.toggle('two', !!mvName && mvName !== 'Dummy'); }
     $('pa').innerHTML = padDots(padPlace('a', la)); $('pb').innerHTML = padDots(padPlace('b', lb));   // a controller's badge: the button's place for the job it has now
     $('btnA').langFit = $('btnB').langFit = $('btnC').langFit = $('btnM').langFit = null;          // fitted again for the new words, once they can be measured (actFit below)
     $('plates').hidden = !(duel && M.cut.kind === 'past' && !M.cut.after);
@@ -222,6 +224,7 @@ function updateHud() {
     $('hud').classList.toggle('gk', !!goal);   // the clock line hides under a goal close-up
   }
   $('btnB').style.setProperty('--c', S0.charging ? S0.charge.toFixed(3) : goal && gs === 'hold' ? M.cut.g.m.toFixed(3) : 0);   // the ring shows the charge, or a drop's meter
+  if (TAPS.on) { stickEdge(true); stick.style.setProperty('--s', S.m.toFixed(3)); stick.classList.toggle('dry', !sprOn); stick.classList.toggle('still', !!cut || !!(D && !D.c)); }
   $('btnC').style.setProperty('--s', S.m.toFixed(3));        // the Sprint ring is the meter
   $('btnA').classList.toggle('hold', passCharge > 0);
   $('btnA').style.setProperty('--p', passCharge.toFixed(3)); // the Pass ring fills while a long pass charges

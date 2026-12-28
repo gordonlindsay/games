@@ -417,11 +417,11 @@ function sprintPick(t) {                                   // the man a Sprint p
 }
 function sprintOn(t) {                                     // would a Sprint press act now: the meter over the floor (or a sprint running), not latched, and the man it would go to able to sprint
   const S = M.spr[t];
-  return M.phase === 'play' && !S.spent && (!!S.p || S.m >= SPRINT.floor) && sprintable(sprintPick(t) || ctrlOf(t));
+  return M.phase === 'play' && !S.spent && (!!S.p || S.m >= SPRINT.floor) && sprintable((!stickSprints(t) && sprintPick(t)) || ctrlOf(t));
 }
 function sprintPress(t) {                                  // the press edge: a dim button does nothing, not even a switch; otherwise the ring moves to the man who can chase and the hold will act
   if (!isHuman(t) || !sprintOn(t)) return false;
-  const best = sprintPick(t);
+  const best = stickSprints(t) ? null : sprintPick(t);
   if (best) { setCtrl(t, best); st('sprintPick'); }
   return true;
 }
@@ -451,7 +451,7 @@ function cpuSprintWant(t, S, dt) {                         // the AI side's poli
 }
 function sprintWant(t, dt) {
   const S = M.spr[t];
-  if (isHuman(t) && !inputOf(t).cDown) S.spent = false;   // letting go clears the spent latch whatever the phase: a release during a ruck counts
+  if (isHuman(t) && (!inputOf(t).cDown || (inputOf(t).edge && S.m >= 0.5))) S.spent = false;   // letting go clears the spent latch whatever the phase: a release during a ruck counts. A thumb kept on the stick's edge gets another at half
   if (M.phase !== 'play') return null;
   if (!isHuman(t)) return cpuSprintWant(t, S, dt);
   return S.spent || !inputOf(t).cDown ? null : ctrlOf(t);

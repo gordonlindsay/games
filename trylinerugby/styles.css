@@ -46,7 +46,7 @@ button{font:inherit;color:inherit}
 .screen{position:fixed;inset:0;z-index:10;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;
   background:linear-gradient(180deg,rgba(9,16,11,.62) 0%,rgba(9,16,11,.9) 46%,rgba(9,16,11,.96) 100%);
   padding-block:calc(env(safe-area-inset-top,0px) + 22px) calc(env(safe-area-inset-bottom,0px) + 28px);
-  padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
+  padding-inline:max(16px,var(--sal)) max(16px,var(--sar))}
 .wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
 .eyebrow{margin:0;font:700 12px/1.2 var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--chalk-dim)}
 h2.title{margin:0;font:900 clamp(34px,8vw,52px)/.9 var(--display);text-transform:uppercase;letter-spacing:.01em;text-wrap:balance}
@@ -286,7 +286,7 @@ span.pk-group{flex:0 1 auto;min-width:0;font:800 16px/1.1 var(--body);text-align
   .pk-who{letter-spacing:.08em}
   .pk-sides{overflow-clip-margin:12px}   /* the screen's padding here */
   .pk-n{min-width:48px;font-size:12px}
-  #s-teams{padding-inline:max(12px,env(safe-area-inset-left,0px)) max(12px,env(safe-area-inset-right,0px))}
+  #s-teams{padding-inline:max(12px,var(--sal)) max(12px,var(--sar))}
   .pk-sides{gap:6px}
   .pk-v{font-size:28px}
   .pk-stats{gap:4px}
@@ -537,11 +537,11 @@ h2.title.gold{color:var(--flood)}
 /* the career caption: at the foot of the screen between the stick and the buttons, out of the scorebug's column, so it can't move while it is read or sit on the marks at the top. Inside #hud, so it goes when the HUD does */
 .bcap{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 8px);display:flex;align-items:center;gap:9px;padding:3px 8px;border-radius:4px;background:rgba(8,14,10,.82);color:var(--chalk);font:700 12px/1 var(--body);white-space:nowrap}
 .bcap span{display:flex;align-items:center;gap:5px}
-@media (max-width:720px){.bcap{left:calc((max(158px,calc(env(safe-area-inset-left,0px) + 132px)) + 100vw - max(20px,calc(env(safe-area-inset-right,0px) + 6px)) - 148px)/2);flex-direction:column;align-items:flex-start;gap:3px}}@media (max-width:600px){.bcap{padding:3px 5px;font-size:11px}}   /* a small phone: on two lines, in the middle between the stick and Pass */
+@media (max-width:720px){.bcap{left:calc((max(158px,calc(var(--sal) + 132px)) + 100vw - max(20px,calc(var(--sar) + 6px)) - 148px)/2);flex-direction:column;align-items:flex-start;gap:3px}}@media (max-width:600px){.bcap{padding:3px 5px;font-size:11px}}   /* a small phone: on two lines, in the middle between the stick and Pass */
 .bcap i{display:block;flex:none;width:13px;height:13px}
 .bcap i.ring{border:2.5px solid #ffcf3d;border-radius:50%;height:10px;width:16px}
 .bcap i.star{background:var(--chalk);clip-path:polygon(50% 0,63% 35%,100% 38%,71% 60%,82% 96%,50% 76%,18% 96%,29% 60%,0 38%,37% 35%)}
-.pause{position:fixed;z-index:6;touch-action:manipulation;top:calc(env(safe-area-inset-top,0px) + 6px);right:max(10px,env(safe-area-inset-right,0px));width:44px;height:44px;border-radius:6px;border:1px solid rgba(241,238,228,.25);background:rgba(8,14,10,.7);cursor:pointer;display:grid;place-items:center}
+.pause{position:fixed;z-index:6;touch-action:manipulation;top:calc(env(safe-area-inset-top,0px) + 6px);right:max(10px,var(--sar));width:44px;height:44px;border-radius:6px;border:1px solid rgba(241,238,228,.25);background:rgba(8,14,10,.7);cursor:pointer;display:grid;place-items:center}
 .pause::before{content:"";width:14px;height:16px;border-left:4px solid var(--chalk);border-right:4px solid var(--chalk)}
 .pause::after{content:"";position:absolute;inset:-6px -2px -10px -10px}   /* the 44px glyph stays; the hit target grows inward, off the corner */
 #rotate{position:fixed;inset:0;z-index:30;display:none;place-items:center;align-content:center;gap:22px;padding:24px;background:var(--night);text-align:center;touch-action:none}
@@ -562,7 +562,7 @@ h2.title.gold{color:var(--flood)}
 #banner .msg{padding:10px 18px;border-left:8px solid var(--k,var(--flood));background:rgba(8,14,10,.86);font:900 clamp(30px,7vw,46px)/1 var(--display);text-transform:uppercase;letter-spacing:.03em;animation:pop .22s ease-out}
 #banner .msg.small{font-size:24px;padding:8px 14px;border-left-width:6px}
 #banner .msg.coach{font:700 18px/1.25 var(--body);text-transform:none;letter-spacing:0;padding:8px 14px;max-width:min(24em,92vw);text-wrap:balance}   /* a long line in two even halves, over less of the play */
-@media (max-width:720px){#banner:has(.msg.coach){padding-right:calc(max(20px,calc(env(safe-area-inset-right,0px) + 6px)) + 141px)}}   /* a small phone: left of Kick, the top one of the four */
+@media (max-width:720px){#banner:has(.msg.coach){padding-right:calc(max(20px,calc(var(--sar) + 6px)) + 141px)}}   /* a small phone: left of Kick, the top one of the four */
 #banner .msg.big{text-align:center;border:0;background:none;padding:0;font-size:clamp(84px,22vw,170px);color:var(--chalk);text-shadow:0 5px 0 var(--k,#000),0 8px 0 rgba(0,0,0,.45),0 0 40px rgba(0,0,0,.5)}
 #banner .msg.fire{color:#ffcf3d;text-shadow:0 5px 0 #ff5a14,0 8px 0 rgba(0,0,0,.45),0 0 48px rgba(255,90,20,.65)}   /* On Fire */
 #banner .msg.big .grade{text-shadow:0 2px 0 rgba(0,0,0,.6),0 0 12px rgba(0,0,0,.5)}   /* a word over a big banner (On Fire lit by a Line Break): the small grade without the big letters' drop */
@@ -571,7 +571,7 @@ h2.title.gold{color:var(--flood)}
 @keyframes pop{from{transform:scale(.82);opacity:0}to{transform:none;opacity:1}}
 
 #controls{position:fixed;inset:0;z-index:4;pointer-events:none}
-#zone{position:absolute;left:env(safe-area-inset-left,0px);top:calc(env(safe-area-inset-top,0px) + 64px);bottom:env(safe-area-inset-bottom,0px);width:calc(52% - env(safe-area-inset-left,0px));pointer-events:auto;touch-action:none}   /* right edge stays at 52%: the notch and the home indicator are not part of the stick, and the buttons stay clear of it */
+#zone{position:absolute;left:var(--sal);top:calc(env(safe-area-inset-top,0px) + 64px);bottom:env(safe-area-inset-bottom,0px);width:calc(52% - var(--sal));pointer-events:auto;touch-action:none}   /* right edge stays at 52%: the notch and the home indicator are not part of the stick, and the buttons stay clear of it */
 #stick{position:absolute;width:124px;height:124px;margin:-62px 0 0 -62px;border-radius:50%;border:2px solid rgba(241,238,228,.32);background:rgba(8,14,10,.22);pointer-events:none}
 #stick.on{border-color:rgba(241,238,228,.62);background:rgba(8,14,10,.32)}
 #knob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:rgba(241,238,228,.88);box-shadow:0 2px 10px rgba(0,0,0,.45)}
@@ -601,6 +601,24 @@ h2.title.gold{color:var(--flood)}
 #mv-u,#mv-d{left:50%;transform:translateX(-50%)}#mv-l,#mv-r{top:50%;transform:translateY(-50%)}
 #mv-u{bottom:calc(100% + 7px)}#mv-d{top:calc(100% + 7px)}#mv-l{right:calc(100% + 7px)}#mv-r{left:calc(100% + 7px)}
 .act.press{transform:scale(.9)}
+/* Three buttons and the stick's edge (TAPS, src/input-touch.js): Pass in the corner, Skill beside it, Kick above it. Sprint is the stick's outer ring, its
+   energy round it: faint while he runs, solid when the thumb is out on it, chalk when there is none to spend */
+:root.inpage{--sal:0px;--sar:0px}
+:root.inpage #controls:not(.taps){--pr:20px}
+#controls.taps{--pr:max(14px,calc(var(--sar) + 4px));--pb:max(14px,calc(env(safe-area-inset-bottom,0px) + 2px))}
+#controls.taps .act{padding:0}
+#controls.taps .act.a{width:74px;height:74px;right:var(--pr);bottom:var(--pb);font-size:18px}
+#controls.taps .act.b{width:54px;height:54px;right:calc(var(--pr) + 10px);bottom:calc(var(--pb) + 86px);font-size:14px}
+#controls.taps .act.m{width:54px;height:54px;right:calc(var(--pr) + 86px);bottom:var(--pb);font-size:14px}
+#controls.taps .act.a.two span{width:62px;font-size:14px}
+#controls.taps .act.b.two span,#controls.taps .act.m.two span{display:block;width:46px;font-size:12.5px;line-height:1.05;text-align:center;white-space:normal}
+#controls.taps .act.m.no{animation:nope .22s linear}
+@keyframes nope{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+#controls.taps #stick::before{content:"";position:absolute;inset:-20px;border-radius:50%;opacity:.42;background:conic-gradient(var(--flood) calc(var(--s,0)*1turn),rgba(241,238,228,.3) 0);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));mask:radial-gradient(closest-side,transparent calc(100% - 4px),#000 calc(100% - 3px))}
+#controls.taps #stick.edge::before{opacity:1;-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 9px),#000 calc(100% - 8px));mask:radial-gradient(closest-side,transparent calc(100% - 9px),#000 calc(100% - 8px))}
+#controls.taps #stick.edge #knob{background:var(--flood)}
+#controls.taps #stick.dry::before{filter:grayscale(1);opacity:.3;-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));mask:radial-gradient(closest-side,transparent calc(100% - 3px),#000 calc(100% - 2px))}#controls.taps #stick.edge.dry #knob{background:rgba(241,238,228,.6)}
+#controls.taps #stick.still::before{display:none}
 .act.idle{opacity:.45}
 .act.a.idle{opacity:.7}   /* the big one stays yellow, only quieter: at .45 it was olive on the grass */
 .act.m.idle{opacity:.7}   /* cooling after a move, or held in a tackle: clearly more there than without the ball */
@@ -677,11 +695,11 @@ body.desk .desk-only{display:block}
    close-up and its one control; the tick turns that seat's Hints off. The card never takes a touch except on the tick; kick cards sit
    under the wind chip, inside the stick zone, so they carry no tick. Chips are the on-screen buttons' own looks, with a keycap or pad
    glyph badge for the device in use. The names are .hc-* because .hint is the buttons' corner keycap */
-.hc{position:fixed;z-index:6;left:max(12px,env(safe-area-inset-left,0px));top:calc(env(safe-area-inset-top,0px) + 6px);max-width:min(340px,calc(50% - 116px));padding:0 6px 6px 8px;border-left:4px solid var(--flood);border-radius:4px;background:rgba(8,14,10,.88);color:var(--chalk);pointer-events:none;transition:opacity .2s}
+.hc{position:fixed;z-index:6;left:max(12px,var(--sal));top:calc(env(safe-area-inset-top,0px) + 6px);max-width:min(340px,calc(50% - 116px));padding:0 6px 6px 8px;border-left:4px solid var(--flood);border-radius:4px;background:rgba(8,14,10,.88);color:var(--chalk);pointer-events:none;transition:opacity .2s}
 .hc.two{max-width:min(340px,calc(50% - 140px))}
 .hc.two .hc-title{font-size:clamp(15px,2.6vw,22px)}   /* a narrow laptop window shrinks the title rather than run it under the tick */   /* two player: the scorebug's seat tags reach 116px either side of centre, so the limit is 12px short of them (Player 1 touched the tags at 683 wide) */
-.hc.s1{left:auto;right:calc(max(10px,env(safe-area-inset-right,0px)) + 52px);max-width:min(340px,calc(50% - 190px));border-left-color:var(--p2)}   /* 62px in from the right (the pause button): the same 12px gap to the tags (it reached FRA at 683 wide) */
-@media (max-width:660px){.hc.s1:not(.kick){top:calc(env(safe-area-inset-top,0px) + 56px);right:max(10px,env(safe-area-inset-right,0px));max-width:min(340px,calc(50% - 90px))}}   /* a small phone: no room for Player 2's words between the scorebug and the pause button, so his card stands under the button */
+.hc.s1{left:auto;right:calc(max(10px,var(--sar)) + 52px);max-width:min(340px,calc(50% - 190px));border-left-color:var(--p2)}   /* 62px in from the right (the pause button): the same 12px gap to the tags (it reached FRA at 683 wide) */
+@media (max-width:660px){.hc.s1:not(.kick){top:calc(env(safe-area-inset-top,0px) + 56px);right:max(10px,var(--sar));max-width:min(340px,calc(50% - 90px))}}   /* a small phone: no room for Player 2's words between the scorebug and the pause button, so his card stands under the button */
 .hc.badged .hc-rows{margin-top:7px}   /* keycap and pad badges stand 9px above their chips: room for them, off the rule line */
 .hc.kick{top:calc(7vh + 56px)}
 .hc.dim{opacity:.25}
@@ -2888,7 +2906,7 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 .md-watching #hud,.md-watching #controls,.md-watching #b-pause,.md-watching #banner,.md-watching .hc,.md-watching #m-break,.md-watching #md-caption,.md-intro .hc{visibility:hidden}
 #md-skip{position:fixed;inset:0;z-index:16;cursor:pointer;display:flex;align-items:flex-end;justify-content:center;border:0;background:transparent;padding:0 0 max(3vh,var(--sab));font:700 clamp(13px,3.5vh,19px)/1.4 var(--body);letter-spacing:.03em;text-shadow:0 2px 4px #000}
 #md-caption{position:fixed;z-index:6;bottom:max(10px,calc(4vh + var(--sab)));left:50%;transform:translateX(-50%);max-width:42vw;text-align:center;padding:4px 10px;font:700 clamp(12px,3vh,17px)/1.25 var(--body);background:#081511e8;border-left:3px solid var(--flood);pointer-events:none}
-body:has(#controls:not([hidden])) #md-caption{left:calc(max(158px,env(safe-area-inset-left,0px) + 132px) + 6px);right:calc(max(20px,env(safe-area-inset-right,0px) + 6px) + 156px);width:fit-content;max-width:min(42vw,354px);margin-inline:auto;transform:none}   /* between the stick's ring and Pass, under Skill (27 Dec 2026) */
+body:has(#controls:not([hidden])) #md-caption{left:calc(max(158px,var(--sal) + 132px) + 6px);right:calc(max(20px,var(--sar) + 6px) + 156px);width:fit-content;max-width:min(42vw,354px);margin-inline:auto;transform:none}   /* between the stick's ring and Pass, under Skill (27 Dec 2026) */
 /* Sound mutes the whole game. The commentary switch retains its own preference. */
 #m-pause:not(.cam-preview) .card{width:min(480px,100%)}
 /* Sound, Commentary and Hints in one row, small and without boxes, under what a match is paused for (the owner, 26 Dec 2026: "Tactics and skip should be

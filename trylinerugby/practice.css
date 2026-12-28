@@ -5,7 +5,7 @@
 #m-practice{z-index:35}
 #m-practice .card{max-width:480px}
 @media(max-height:420px){#practice-cue{top:51px;width:min(490px,65vw);padding:4px 8px}#practice-cue strong{font-size:12px}#practice-cue span{font-size:11px}}
-@media(max-height:360px){body:has(#btnB:not([hidden])) #practice-cue{--r:calc(max(20px,calc(env(safe-area-inset-right,0px) + 6px)) + 141px);--w:min(490px,65vw,calc(100vw - var(--r) - max(10px,env(safe-area-inset-left,0px))));width:var(--w);left:min(calc(50vw - var(--w)/2),calc(100vw - var(--r) - var(--w)));transform:none}}   /* a short phone: left of Kick where it is on show, the top of the four buttons (1.42) */
+@media(max-height:360px){body:has(#btnB:not([hidden])) #practice-cue{--r:calc(max(20px,calc(var(--sar) + 6px)) + 141px);--w:min(490px,65vw,calc(100vw - var(--r) - max(10px,var(--sal))));width:var(--w);left:min(calc(50vw - var(--w)/2),calc(100vw - var(--r) - var(--w)));transform:none}}   /* a short phone: left of Kick where it is on show, the top of the four buttons (1.42) */
 
 /* ===== drills: Skill Games (the home's Skill Games step, styles.css) and the career's Train ===== */
 .drills{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
@@ -87,7 +87,7 @@
 #drill-demo span{display:block;font:700 16px/1.2 var(--body);color:var(--chalk)}
 #demo-coach{display:block;margin-top:2px;font:700 12px/1.15 var(--body);font-style:normal;color:var(--flood)}
 #demo-coach[hidden]{display:none}
-#demo-skip{position:fixed;z-index:8;top:calc(env(safe-area-inset-top,0px) + 6px);right:max(10px,env(safe-area-inset-right,0px));width:auto;min-width:72px;min-height:44px;padding:0 14px}
+#demo-skip{position:fixed;z-index:8;top:calc(env(safe-area-inset-top,0px) + 6px);right:max(10px,var(--sar));width:auto;min-width:72px;min-height:44px;padding:0 14px}
 #controls.demo #zone,#controls.demo .act{pointer-events:none}
 #controls.demo .act.idle{opacity:.7}
 body.desk.dev-kb #controls.demo #stick,body.desk.dev-pad #controls.demo #stick{display:block}
