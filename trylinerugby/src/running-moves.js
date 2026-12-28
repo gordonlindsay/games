@@ -155,16 +155,27 @@ function runWay(seat, v, d) {                              // a way on the scree
   return Math.abs(F) >= Math.abs(R) ? (F > 0 ? 'u' : 'd') : R > 0 ? 'r' : 'l';
 }
 const RUN_ONE = { u:'uu', d:'dd', l:'rl', r:'lr' };         // one flick's move, by the pair of presses that makes the same (RUN_PAIR)
-/* One tap of Skill (TAPS, src/input-touch.js): the move that suits where he is being steered and who is in front of him, or null for a Dummy. Sideways,
-   a Side Step that way; a man in reach before him, a Hand-Off; straight on, a Goose Step; a stick at rest or pulled back, a Dummy */
-function skillPick(seat) {
+/* One tap of Skill (TAPS, src/input-touch.js): the move that suits where he is being steered and who is in front of him, or null when he runs nobody. Sideways,
+   a Side Step that way; a man in reach before him, a Hand-Off; straight on, a Goose Step; a stick at rest or pulled back, a Dummy. sure: the stick says so plainly */
+function skillPick(seat, was) {                            // was: the way it reads now, which it leaves a little later than it came to it
   const t = teamOfSeat(seat), c = t < 0 || !M ? null : ctrlOf(t); if (!c) return null;
-  const j = inputOf(t).world(), d = dirOf(t), F = j.x*d, R = j.y*d, moving = hyp(F, R) >= TAPS.rest;
-  if (moving && Math.abs(R) > Math.abs(F)*TAPS.side) return { way:R > 0 ? 'r' : 'l' };
-  if (!runNoHand() && runMen(c, MOVES.run.hand.reach, q => (q.x - c.x)*d > -0.3).length) return { way:'d' };
-  return moving && F > 0 ? { way:'u' } : null;
+  const j = inputOf(t).world(), d = dirOf(t), F = j.x*d, R = j.y*d, moving = hyp(F, R) >= TAPS.rest, held = was === 'l' || was === 'r';
+  if (moving && Math.abs(R) > Math.abs(F)*TAPS.side[held ? 0 : 1]) return { way:R > 0 ? 'r' : 'l', sure:Math.abs(R) > Math.abs(F) };
+  if (!runNoHand() && runMen(c, MOVES.run.hand.reach + (was === 'd' ? TAPS.reach : 0), q => (q.x - c.x)*d > -0.3).length) return { way:'d' };
+  return moving && F > 0 ? { way:'u', sure:Math.abs(R) < F*0.3 && was !== 'd' } : { way:'tap', sure:!moving && was !== 'd' };
 }
-const skillName = p => (!p ? K_('Dummy') : p.way === 'u' ? K_('Goose Step') : p.way === 'd' ? K_('Hand-Off') : K_('Side Step'));
+/* What Skill reads, once a frame (updateHud): a plain change of the stick at once, a doubtful one only when the last has stood a while, so that a thumb
+   near a line does not make it chatter. A tap is for the word he saw: the one before, if it has only just gone */
+const SKILL_NOW = { c:null, p:null, at:0, was:null, sure:true };
+const skillWay = p => (p ? p.way : 'tap');
+function skillNow() {
+  const S = SKILL_NOW, t = teamOfSeat(0), c = t < 0 || !M ? null : ctrlOf(t), p = skillPick(0, S.c === c && S.p ? S.p.way : null), now = performance.now();
+  if (S.c !== c) Object.assign(S, { c, p, at:now, was:p, sure:true });
+  else if (skillWay(p) !== skillWay(S.p) && ((p && p.sure) || now - S.at >= TAPS.word)) Object.assign(S, { was:S.p, p, at:now, sure:!!(p && p.sure) });
+  return S.p;
+}
+function skillTap() { skillNow(); const S = SKILL_NOW, p = !S.sure && performance.now() - S.at < TAPS.late ? S.was : S.p; return p && p.way !== 'tap' ? { way:p.way } : null; }
+const skillName = p => (!p || p.way === 'tap' ? K_('Dummy') : p.way === 'u' ? K_('Goose Step') : p.way === 'd' ? K_('Hand-Off') : K_('Side Step'));
 function runDummySide(c) {                                 // a tap's Dummy, to the side where it would do most: one with a team-mate to show it to, and of two the one that takes the defender further off his line
   const d = dirOf(c.team), up = runDummyTo(c, 1), down = runDummyTo(c, -1);
   let side = up && !down ? 1 : down && !up ? -1 : 0;

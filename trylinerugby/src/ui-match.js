@@ -199,7 +199,7 @@ function updateHud() {
   const duel = cut && M.cut.duel;
   const mvOn = !D && !cut && play && ours && runMoves() && b.state === 'held' && b.carrier === ctrl, mvOff = mvOn && (!!ctrl.bind || runCooling(ctrl));   // Skill: your man has the ball in open play. Dimmed while one would do nothing: he is held, or his last is cooling
   const mvUp = !cut && runMoves() && (!D || !!(D.a && D.b && D.c));   // its place holds without the ball, faded (the owner, 27 Dec 2026: "so that the layout remains familiar"). In a close-up, or a Skill Game with buttons of its own, it goes as Sprint does
-  const mvName = TAPS.on && mvOn ? skillName(skillPick(0)) : '';   // one tap: the button says what it would be now
+  const mvName = TAPS.on && mvOn ? skillName(skillNow()) : '';   // one tap: the button says what it would be now
   const bk = mvName + la + '|' + lb + aAct + bAct + cueA + cueB + (duel ? M.cut.kind + (M.cut.after ? 1 : 0) : '') + gs + '|' + (cut ? 'h' : sprOn ? 'r' : 'i') + sprCue + (passLong ? 'L' : '') + (D ? (D.c ? 'C' : 'c') : '') + (mvOn ? (mvOff ? 'n' : 'm') : mvUp ? 'o' : '');
   if (bk !== lastBtn) {
     lastBtn = bk;
@@ -224,7 +224,7 @@ function updateHud() {
     $('hud').classList.toggle('gk', !!goal);   // the clock line hides under a goal close-up
   }
   $('btnB').style.setProperty('--c', S0.charging ? S0.charge.toFixed(3) : goal && gs === 'hold' ? M.cut.g.m.toFixed(3) : 0);   // the ring shows the charge, or a drop's meter
-  if (TAPS.on) { stick.style.setProperty('--s', S.m.toFixed(3)); stick.classList.toggle('dry', !sprOn); stick.classList.toggle('still', !!cut); }
+  if (TAPS.on) { stickEdge(true); stick.style.setProperty('--s', S.m.toFixed(3)); stick.classList.toggle('dry', !sprOn); stick.classList.toggle('still', !!cut || !!(D && !D.c)); }
   $('btnC').style.setProperty('--s', S.m.toFixed(3));        // the Sprint ring is the meter
   $('btnA').classList.toggle('hold', passCharge > 0);
   $('btnA').style.setProperty('--p', passCharge.toFixed(3)); // the Pass ring fills while a long pass charges

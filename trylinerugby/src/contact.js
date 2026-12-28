@@ -411,18 +411,17 @@ function bestChaser(team) {                                // the nearest man of
   return best;
 }
 function sprintPick(t) {                                   // the man a Sprint press would move the ring to: the best chaser when yours is down or another is over SPRINT.pick nearer their carrier; null to stay put
-  if (TAPS.on && seatOfTeam(t) === 0 && lastDev === 'touch') return null;   // sprinting with the stick he is steered by: it never changes who that is. Switch does
   if (practice && practice.id === 'defend' && ctrlOf(t) !== practice.initialCtrl) return null;   // Defend a Breakaway: once you have switched into cover, Sprint never hands the ring back to the beaten man
   const b = M.ball, p = ctrlOf(t), c = b.state === 'held' && b.carrier.team !== t ? b.carrier : null, best = c ? bestChaser(t) : null;
   return c && best && best !== p && !proPinned(t) && (!p || !onFeet(p) || dist(p, c) - dist(best, c) > SPRINT.pick) ? best : null;   // Pro Mode: the ring never moves
 }
 function sprintOn(t) {                                     // would a Sprint press act now: the meter over the floor (or a sprint running), not latched, and the man it would go to able to sprint
   const S = M.spr[t];
-  return M.phase === 'play' && !S.spent && (!!S.p || S.m >= SPRINT.floor) && sprintable(sprintPick(t) || ctrlOf(t));
+  return M.phase === 'play' && !S.spent && (!!S.p || S.m >= SPRINT.floor) && sprintable((!stickSprints(t) && sprintPick(t)) || ctrlOf(t));
 }
 function sprintPress(t) {                                  // the press edge: a dim button does nothing, not even a switch; otherwise the ring moves to the man who can chase and the hold will act
   if (!isHuman(t) || !sprintOn(t)) return false;
-  const best = sprintPick(t);
+  const best = stickSprints(t) ? null : sprintPick(t);
   if (best) { setCtrl(t, best); st('sprintPick'); }
   return true;
 }
@@ -452,7 +451,7 @@ function cpuSprintWant(t, S, dt) {                         // the AI side's poli
 }
 function sprintWant(t, dt) {
   const S = M.spr[t];
-  if (isHuman(t) && !inputOf(t).cDown) S.spent = false;   // letting go clears the spent latch whatever the phase: a release during a ruck counts
+  if (isHuman(t) && (!inputOf(t).cDown || (inputOf(t).edge && S.m >= 0.5))) S.spent = false;   // letting go clears the spent latch whatever the phase: a release during a ruck counts. A thumb kept on the stick's edge gets another at half
   if (M.phase !== 'play') return null;
   if (!isHuman(t)) return cpuSprintWant(t, S, dt);
   return S.spent || !inputOf(t).cDown ? null : ctrlOf(t);

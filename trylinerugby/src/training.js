@@ -29,7 +29,7 @@ function drillHold(p) {                                    // the ball in p's ha
 }
 function drillSprint(p, dt, moving) {                      // the Sprint meter in a training space: held Sprint while moving is a burst paid from the meter, which refills once the burst has eased out
   const inp = inputOf(0), S = M.spr[0], R = DRILL_RUN;
-  if (!inp.cDown) S.spent = false;
+  if (!inp.cDown || (inp.edge && S.m >= 0.5)) S.spent = false;
   const go = inp.cDown && moving && !S.spent && (p.sprinting || S.m >= R.floor);
   if (go) {
     if (!p.sprinting) { sfx('whoosh'); st('drillSprints'); }
