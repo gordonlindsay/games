@@ -56,8 +56,8 @@ function demoCaption(D) {                                  // written only when 
   if ($('demo-cap').textContent !== D.line) $('demo-cap').textContent = D.line;
 }
 function demoSync() {                                      // the ghost: the real stick's knob where the input says, with a thumb on it; each real button lit with a finger on it for exactly as long as it is down
-  const x = input.jx, y = input.jy, moved = hyp(x, y) > 0.01;
-  knob.style.transform = moved ? `translate(${x*STICK_R}px,${y*STICK_R}px)` : '';
+  const x = input.jx, y = input.jy, moved = hyp(x, y) > 0.01, ring = !!input.cDown && drillIsTouch(), far = ring ? TAPS.edge + 4 : STICK_R;   // sprinting by touch, out on the outer ring as a thumb would be; by a key or a controller, its Sprint lights on the line (nowLine)
+  knob.style.transform = moved ? `translate(${x*far}px,${y*far}px)` : ''; stick.classList.toggle('edge', moved && ring);
   knob.classList.toggle('lit', moved); stick.classList.toggle('on', moved);
   for (const [id, key] of ACTS) $(id).classList.toggle('lit', !!input[key + 'Down']);
 }
@@ -160,7 +160,7 @@ const DEMO_PILOT = {
       if (C.stage !== 'race' || C.home) return;
       const at = circleRunAt(C.R, C.s);                    // the thumb goes round with the runner
       D.go(-Math.sin(at.a), Math.cos(at.a));
-      if (C.s > C.L*0.6) { D.hold('c'); D.step(T_('Runner'), T_('Hold {0} to go faster.', demoName(K_('Sprint'), 'c'))); }
+      if (C.s > C.L*0.6) { D.hold('c'); D.step(T_('Runner'), drillIsTouch() ? T_('Push the stick to its outer ring to go faster.') : T_('Hold {0} to go faster.', demoName(K_('Sprint'), 'c'))); }
       else D.step(T_('Runner'), demoMove(T_('Press {0} to run round the outside.', drillKey('m')), T_('Push the stick to run round the outside.')));
       return;
     }
@@ -176,7 +176,7 @@ const DEMO_PILOT = {
     if (i < route.length - 1 && hyp(route[i][0] - me.x, route[i][1] - me.y) < 1.2) i = D.i = i + 1;
     const dx = route[i][0] - me.x, dy = route[i][1] - me.y, m = hyp(dx, dy) || 1;
     D.go(dx/m, dy/m);
-    if (i > K.out + 1) { D.hold('c'); D.step(T_('Sprint'), T_('Hold {0} on the straight home.', demoName(K_('Sprint'), 'c'))); }
+    if (i > K.out + 1) { D.hold('c'); D.step(T_('Sprint'), drillIsTouch() ? T_('Push to the outer ring on the straight home.') : T_('Hold {0} on the straight home.', demoName(K_('Sprint'), 'c'))); }
     else if (i >= K.out) D.step(T_('The Flag'), T_('Run round the flag.'));
     else D.step(T_('The Gates'), demoMove(T_('Press {0} for a clean line through every gate.', drillKey('m')), T_('Push the stick for a clean line through every gate.')));
   },
@@ -247,7 +247,7 @@ const DEMO_PILOT = {
     if (dist(me, c) < 6) D.slow = true;
     if ((tagging ? drillCanPull(me) : canDive(me)) && dist(me, c) < 1.5) { D.mark('tackle'); D.step(T_(press), tagging ? T_('Tap {0} to pull the tag.', demoName(press, 'a')) : T_('Tap {0} once you are close.', demoName(press, 'a'))); D.tap('a'); }
     else {
-      D.step(T_('Run##verb'), tagging && dist(me, c) < 6 ? T_('Get close, then tap {0}.', demoName(K_('Pull Tag'), 'a')) : drillIsKeys() ? T_('Press {0} to the runner. Hold {1} to catch them.', drillKey('m'), demoName(K_('Sprint'), 'c')) : T_('Push the stick to the runner. Hold {0} to catch them.', demoName(K_('Sprint'), 'c')));
+      D.step(T_('Run##verb'), tagging && dist(me, c) < 6 ? T_('Get close, then tap {0}.', demoName(K_('Pull Tag'), 'a')) : drillIsKeys() ? T_('Press {0} to the runner. Hold {1} to catch them.', drillKey('m'), demoName(K_('Sprint'), 'c')) : drillIsTouch() ? T_('Push the stick to the runner, out to its outer ring to catch them.') : T_('Push the stick to the runner. Hold {0} to catch them.', demoName(K_('Sprint'), 'c')));
       D.hold('c');
     }
   },

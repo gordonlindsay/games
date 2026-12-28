@@ -12,13 +12,13 @@ const unsee = () => { D.settings().drillSeen = []; };
 const seeAll = () => { D.settings().drillSeen = ids.slice(); };
 const key = (code, down = true, repeat = false) => T.onKey({ code, repeat, preventDefault() {} }, down);
 const clean = () => inp.src.a === 0 && inp.src.b === 0 && inp.src.c === 0 && !inp.aDown && !inp.bDown && !inp.cDown && !inp.aPressed && !inp.bPressed && !inp.cPressed && inp.jx === 0 && inp.jy === 0 && inp.keys.size === 0 && inp.stickId === null;
-const ghostOff = () => !$('knob').classList.contains('lit') && !$('stick').classList.contains('on') && !$('knob').style.transform && ['btnA', 'btnB', 'btnC'].every(b => !$(b).classList.contains('lit'));
+const ghostOff = () => !$('knob').classList.contains('lit') && !$('stick').classList.contains('on') && !$('knob').style.transform && !$('stick').classList.contains('edge') && ['btnA', 'btnB'].every(b => !$(b).classList.contains('lit'));
 const overlayOff = () => $('drill-demo').hidden && $('demo-skip').hidden && !$('controls').classList.contains('demo');
 function ghostMatches() {
   const m = /translate\((-?[\d.e-]+)px,(-?[\d.e-]+)px\)/.exec($('knob').style.transform || ''), moved = Math.hypot(inp.jx, inp.jy) > 0.01;
-  const R = 52, x = m ? +m[1]/R : 0, y = m ? +m[2]/R : 0;
+  const R = inp.cDown ? 74 : 52, x = m ? +m[1]/R : 0, y = m ? +m[2]/R : 0;
   return (moved ? Math.abs(x - inp.jx) < 1e-6 && Math.abs(y - inp.jy) < 1e-6 && $('knob').classList.contains('lit') : !m && !$('knob').classList.contains('lit'))
-    && $('btnA').classList.contains('lit') === inp.aDown && $('btnB').classList.contains('lit') === inp.bDown && $('btnC').classList.contains('lit') === inp.cDown;
+    && $('btnA').classList.contains('lit') === inp.aDown && $('btnB').classList.contains('lit') === inp.bDown && $('stick').classList.contains('edge') === (moved && inp.cDown);   // sprinting, the knob is out on the outer ring
 }
 function watch(max = 9000) {                               // drive a demo to its end, a real step at a time, checking every step
   const seen = { a:0, b:0, c:0, stick:0, steps:0, ghostBad:0, caps:new Set(), rateLo:9, rateHi:0, doneBad:0, pauseBad:0, sourceBad:0, aHeld:[] };

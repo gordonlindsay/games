@@ -12479,7 +12479,7 @@ let practice = null;
    Since 1.12 it goes up by one with every change that goes live, so whoever is testing can say which copy they have (the owner, 26 Dec 2026:
    "Version number is ok"; tools/version.mjs holds a pull request to it). The app's store version (app/package.json, 1.0.0) is the app's, and
    apart from this. */
-const GAME_VERSION = '1.45';
+const GAME_VERSION = '1.46';
 
 /* =========================================================
    Data
@@ -14759,7 +14759,7 @@ const DRILL_IDS = ['egg', 'circle', 'cones', 'tackle', 'kick', 'scrum', 'defend'
 const COACH_IDS = ['offload', 'step', 'tackle', 'duel', 'kick', 'pass', 'sprint', 'ruck'];   // fleeting moments first, then the ones that stay available. Appended only: a save's list is kept in this order
 const COACH_LINE = {
   offload: K_('Tap Pass: offload!'),
-  step: K_('Flick Skill to a side: side step'),
+  step: K_('Push to a side and tap Skill: side step'),
   stepPad: K_('Flick the right stick to a side: side step'),
   stepKey: K_('Tap one way, then the other: side step'),   // the keys' two quick presses (coachShow picks by the device)
   flick: K_('Flick across: side step'),              // the old input's line, with MOVES.run off (coachShow)
@@ -14768,6 +14768,7 @@ const COACH_LINE = {
   kick: K_('Hold it, let go in the gold'),
   pass: K_('Tap Pass to move it'),
   sprint: K_('Hold Sprint for a burst'),
+  sprintTouch: K_('Push the stick to its outer ring: sprint'),
   ruck: K_('Steer your player to the ball. The referee decides the rest'),
 };
 const HOME_LAST = ['champ', 'career', 'coach'];   // what Continue on the home picks up where both are under way: the one whose match started last (settings.last); coach: a Head Coach Test (src/coach.js), apart from the player career's. Since 20 Dec 2026 (the owner's five-mode menu) each has its own box's note and the home reads this nowhere: kept so saves round-trip, and for the tools (homeUnder)
@@ -17043,7 +17044,7 @@ function cpuSprintWant(t, S, dt) {                         // the AI side's poli
 }
 function sprintWant(t, dt) {
   const S = M.spr[t];
-  if (isHuman(t) && (!inputOf(t).cDown || (inputOf(t).edge && S.m >= 0.5))) S.spent = false;   // letting go clears the spent latch whatever the phase: a release during a ruck counts. A thumb kept on the stick's edge gets another at half
+  if (isHuman(t) && (!inputOf(t).cDown || (inputOf(t)?.edge && S.m >= 0.5))) S.spent = false;   // letting go clears the spent latch whatever the phase: a release during a ruck counts. A thumb kept on the stick's edge gets another at half
   if (M.phase !== 'play') return null;
   if (!isHuman(t)) return cpuSprintWant(t, S, dt);
   return S.spent || !inputOf(t).cDown ? null : ctrlOf(t);
@@ -20313,15 +20314,6 @@ function runCooling(c) {                                   // too soon after his
   const last = RUN_LIVE.get(c);
   return c.side > -0.9 || !!(last && M.dclock - last.at < MOVES.run.cd && M.dclock >= last.at);
 }
-function runNames(seat) {                                  // what a flick each way on the screen would be for this seat now: { u, d, l, r }, empty where there is none
-  const d = dirOf(Math.max(0, teamOfSeat(seat))), out = {};
-  for (const [k, v] of [['u', { x:0, y:-1 }], ['d', { x:0, y:1 }], ['l', { x:-1, y:0 }], ['r', { x:1, y:0 }]]) {
-    const w = runWay(seat, v, d);
-    out[k] = w === 'u' ? T_('Goose Step') : w === 'd' ? (runNoHand() ? '' : T_('Hand-Off')) : T_('Side Step');   // the name's place says which side
-  }
-  return out;
-}
-
 /* ---------- the keyboard ----------
    I with a direction key (one player's keys, or the lone keyboard seat's): the direction pressed while I is down, or up to RUN_KEYS.early ms
    before it, fingers being fingers. The keys go on steering him, but the one back toward his own line, which would stop him dead. */
@@ -35460,7 +35452,7 @@ function edgeTagAt(x, y, ins) {                             // where a tag for a
   let ex = clamp(x, lo, hi), ey = clamp(y, m + I.t, H - m - I.b);
   if (ey < 88 && Math.abs(ex - W/2) < 170) ey = 88;          // the scorebug, the clock and the sign under it
   if (ey < 72 && ex > W - 84 - I.r) ey = 72;                 // the pause button
-  const floor = H - TAG_ROOM.foot - Math.max(16, I.b + 4), wall = W - 205 - I.r;   // the four buttons fill the corner: over Sprint up the side, left of Pass along the foot
+  const floor = H - TAG_ROOM.foot - Math.max(16, I.b + 4), wall = W - 172 - I.r;   // the three buttons fill the corner: over Kick up the side, left of Skill along the foot
   if (ey > floor && ex > wall) { if (ex > W - 100 - I.r) ey = floor; else ex = wall; }
   const st = stickRest(W, H, I), R = 62 + BV_TAG.r + 5, dx = ex - st.x;   // the thumb rests on the stick: a tag there is under it
   if (Math.abs(dx) < R) {
@@ -42414,31 +42406,28 @@ for (const key of ['sound', 'commentary']) {
 const KEYDIR = { KeyW:[0,-1], ArrowUp:[0,-1], PadUp:[0,-1], KeyS:[0,1], ArrowDown:[0,1], PadDown:[0,1], KeyA:[-1,0], ArrowLeft:[-1,0], PadLeft:[-1,0], KeyD:[1,0], ArrowRight:[1,0], PadRight:[1,0] };
 const zone = $('zone'), stick = $('stick'), knob = $('knob');
 const STICK_R = 52;
-/* Three buttons and the stick's edge (28 Dec 2026), to be tried on the owner's phone before it takes the diamond's place. He, of the diamond: "Right hand
-   side controls are too large, spread out and need a rethink. The skill button with flick doesn't work on mobile", and of the sketches: "A".
+/* Three buttons and the stick's edge (28 Dec 2026). The owner, of a diamond of four: "Right hand side controls are too large, spread out and need a rethink.
+   The skill button with flick doesn't work on mobile"; of three sketches "A"; and having tried it, "Three button for mobile app pleas / Then if keyboard or
+   controller selected the buttons disappear off the screen".
    Pass, Kick and Skill sit in the corner. The thumb that steers sprints too: pulled past the stick's ring to the outer one (TAPS.edge), and eased back
    inside TAPS.back it stops. Skill is one tap, made as the finger lands, and the stick says which (skillPick, src/running-moves.js); the button reads it.
-   The page's address with #buttons=new turns it on for this phone, and #buttons=old off again. No iPhone browser lets a page buzz the phone, so the
-   edge is seen and heard: the outer ring fills in, with a tick. */
-const TAPS = { on:false, edge:70, back:60, grace:200, keep:30, drag:78, side:[0.5, 0.7], reach:0.6, rest:0.3, word:250, late:150 };   // px from the stick's middle: a sprint begins; ends; and the ring starts to follow. grace, keep: ms a thumb turning him quickly may be inside back, no nearer than keep. side: how far off straight ahead is sideways, to stay so and to become so. reach: metres further a man goes to be out of reach than to come into it. rest: a stick this slight is at rest. word: ms a move stays on Skill before a doubtful change; late: a tap this soon after one is for the word before
-let tapsNamed = '', tapsLink = null;                       // the move Skill last read (updateHud); and what a link has said this visit, whatever the phone will keep
-function tapsRead() {                                      // the address says, or what it last said on this phone
-  try {
-    const m = /[#&]buttons=(new|old)\b/.exec(location.hash || '');
-    if (m) { tapsLink = m[1]; const rest = location.hash.slice(1).split('&').filter(q => !/^buttons=/.test(q)).join('&'); history.replaceState(history.state, '', location.pathname + location.search + (rest ? '#' + rest : '')); }   // a club's link beside it stays for linkRead
-  } catch (e) { /* no address */ }
-  let kept = null;
-  try { if (tapsLink) { if (tapsLink === 'new') localStorage.setItem('tryline.buttons', 'new'); else localStorage.removeItem('tryline.buttons'); } kept = localStorage.getItem('tryline.buttons'); } catch (e) { /* nothing is kept here */ }
-  tapsSet((tapsLink || kept) === 'new');
-}
-try { window.addEventListener('hashchange', tapsRead); } catch (e) { /* no window */ }
-function tapsSet(on) { TAPS.on = !!on; const c = $('controls'); if (c && c.classList) c.classList.toggle('taps', TAPS.on); if (!on && typeof input !== 'undefined') { input.out = 0; stickEdge(true); } }
+   No iPhone browser lets a page buzz the phone, so the edge is seen and heard: the outer ring fills in, with a tick.
+   Once a key or a controller is used none of it is on the screen (handsOff): what the buttons said is a small line in their corner (nowLine,
+   src/ui-match.js), and the first touch brings them back and presses none of them (on the stick's half it steers). */
+const TAPS = { edge:70, back:60, grace:200, keep:30, drag:78, side:[0.5, 0.7], reach:0.6, rest:0.3, word:250, late:150 };   // px from the stick's middle: a sprint begins; ends; and the ring starts to follow. grace, keep: ms a thumb turning him quickly may be inside back, no nearer than keep. side: how far off straight ahead is sideways, to stay so and to become so. reach: metres further a man goes to be out of reach than to come into it. rest: a stick this slight is at rest. word: ms a move stays on Skill before a doubtful change; late: a tap this soon after one is for the word before
+let tapsNamed = '';                                        // the move Skill last read (updateHud)
+const handsOff = () => lastDev !== 'touch' && !two.on;      // a key or a controller is in use: nothing on the glass to press
+let woke = null;                                           // the finger that brought the buttons back: it presses none of them
+try { // a mouse only by a press on the pitch in play: on the menus it changes nothing
+  window.addEventListener('pointerdown', e => { if (handsOff() && (e.pointerType !== 'mouse' || (playing() && !demoOn() && (e.target === zone || e.target === cv)))) { setDev('touch'); if (playing()) woke = e.pointerId; } }, true);
+  for (const t of ['pointerup', 'pointercancel']) window.addEventListener(t, e => { if (e.pointerId === woke) woke = null; }, true);
+} catch (e) { /* no window */ }
 const sprintHere = () => playing() && !!M && !M.cut && !demoOn() && (practice && practice.space ? !!drillLabels().c : M.phase === 'play');   // in a Skill Game, where its buttons have Sprint
 /* input.out is how far out the thumb is: past the edge it holds Sprint, as the button did. Asked as the thumb moves and once a frame (quiet), so that a
    thumb which never moved sprints on after a stop, and one that is gone never does */
 function stickEdge(quiet) {
   const m = input.out || 0, now = performance.now(); if (m >= TAPS.back) input.outAt = now;
-  const out = TAPS.on && sprintHere() && (m >= TAPS.edge || (!!input.edge && (m >= TAPS.back || (m >= TAPS.keep && now - (input.outAt || 0) < TAPS.grace))));
+  const out = sprintHere() && (m >= TAPS.edge || (!!input.edge && (m >= TAPS.back || (m >= TAPS.keep && now - (input.outAt || 0) < TAPS.grace))));
   if (out && !input.cDown && (input.src.c & 2)) input.src.c &= ~2;   // a stop in play let it go: the thumb is still out there, so it takes hold again
   if (out !== !!input.edge) {
     input.edge = out; stick.classList.toggle('edge', out);
@@ -42446,7 +42435,7 @@ function stickEdge(quiet) {
   }
   btn(input, 'c', 2, out);
 }
-const stickSprints = t => TAPS.on && lastDev === 'touch' && isHuman(t) && seatOfTeam(t) === 0;   // sprinting with the stick he is steered by: it never changes who that is. Switch does, and on Kids the game
+const stickSprints = t => isHuman(t) && !!inputOf(t)?.edge;   // sprinting with the stick he is steered by: it never changes who that is. Switch does, and on Kids the game
 function makeInput(seat) {
   const inp = {
     seat, jx:0, jy:0, aDown:false, bDown:false, cDown:false, aPressed:false, bPressed:false, cPressed:false, aCancel:false, bCancel:false, cCancel:false,
@@ -42464,7 +42453,7 @@ function makeInput(seat) {
     restore() {
       const pre = this.pre || { x:0, y:0 };
       if (this.seat === 0 && this.stickId !== null) {
-        const far = TAPS.on ? Math.max(STICK_R, pre.out || 0) : STICK_R; this.out = hyp(pre.x, pre.y)*far;   // as far out as the thumb was
+        const far = Math.max(STICK_R, pre.out || 0); this.out = hyp(pre.x, pre.y)*far;   // as far out as the thumb was
         this.ox = this.px - pre.x*far; this.oy = this.py - pre.y*far; placeStick(this.ox, this.oy);
         this.jx = pre.x; this.jy = pre.y; knob.style.transform = `translate(${pre.x*far}px,${pre.y*far}px)`;
       } else { this.jx = this.jy = 0; if (this.seat === 0) knob.style.transform = ''; }
@@ -42500,13 +42489,14 @@ function btn(inp, k, bit, down, as) {                      // one source's edge 
   const was = inp.src[k], now = down ? (was | bit) : (was & ~bit);
   if (now === was) return;
   inp.src[k] = now;
-  if (!was) { inp[k + 'Pressed'] = true; inp.as[k] = as || null; }
+  if (!was) { inp[k + 'Pressed'] = true; inp[k + 'Cancel'] = false; inp.as[k] = as || null; }   // a fresh press is never the last one's cancel: a key's or a controller's, as it takes over from a finger on the same button (touchLet)
   inp[k + 'Down'] = now !== 0;
 }
 let lastDev = 'touch';
 function setDev(d) {                                       // the last device that acted: the on-screen hints follow it
   if (d === lastDev) return;
   lastDev = d;
+  if (d !== 'touch') touchLet();
   const b = document.body;
   if (b) { b.classList.toggle('dev-kb', d === 'kb'); b.classList.toggle('dev-pad', d === 'pad'); }
   if (typeof pickHint === 'function') pickHint();          // the team screen's hint for the lift: a controller's only (src/ui-menus.js)
@@ -42536,15 +42526,14 @@ function stickRest(W, H, ins) {                            // the ring is 124px.
   const y = clamp(H - Math.max(118, ins.b + R + edge), 64 + R + edge, Math.max(64 + R + edge, H - R - edge));
   return { x, y };
 }
-const tagRoom = () => (TAPS.on ? { side:140, foot:74 } : TAG_ROOM);
-const TAG_ROOM = { side:208, foot:187 };                    // what the four buttons take of the right side (to Skill's left edge) and of the foot (to Sprint's top), over their margins: a word on the pitch keeps out of it
-function tagBox(ins) {                                     // where an on-pitch tag may sit. Insets 0: top 76, left 60, and 8px left of the diamond's Skill
+const TAG_ROOM = { side:140, foot:140 };                    // what the three buttons take of the right side (to Skill's left edge) and of the foot (to Kick's top), over their margins: a word on the pitch keeps out of it
+function tagBox(ins) {                                     // where an on-pitch tag may sit. Insets 0: top 76, left 60, and 8px left of Skill
   ins = ins || safeInsets();
-  return { top:Math.max(76, ins.t + 68), left:Math.max(60, ins.l + 8), right:Math.max(20, ins.r + 6) + tagRoom().side };
+  return { top:Math.max(76, ins.t + 68), left:Math.max(60, ins.l + 8), right:Math.max(20, ins.r + 6) + TAG_ROOM.side };
 }
 function bigLeft(ins) {                                    // where the big button starts across the screen, 8px clear of it: a close-up's bar and meter stop there. Two Player has no buttons on the screen
   ins = ins || safeInsets();
-  return V.W - (M && M.two ? 0 : Math.max(20, ins.r + 6) + (TAPS.on ? 82 : 156));
+  return V.W - (M && M.two ? 0 : Math.max(20, ins.r + 6) + 82);
 }
 function placeStick(x, y) {
   stick.style.left = x + 'px'; stick.style.top = y + 'px';
@@ -42610,18 +42599,18 @@ function onStickMove(e) {
   input.px = e.clientX; input.py = e.clientY;
   let dx = e.clientX - input.ox, dy = e.clientY - input.oy;
   const m = hyp(dx, dy);
-  const far = TAPS.on && !(M && M.cut) ? TAPS.drag : STICK_R;   // how far the thumb goes before the ring follows it
+  const far = M && M.cut ? STICK_R : TAPS.drag;   // how far the thumb goes before the ring follows it
   if (m > far) {
     const ex = m - far;
     input.ox += dx/m*ex; input.oy += dy/m*ex; placeStick(input.ox, input.oy);
     dx = dx/m*far; dy = dy/m*far;
   }
-  if (TAPS.on) {                                            // the edge of the page is the edge of the stick: no room is left there for the thumb to go further
-    const tight = (dx < -40 && e.clientX <= 10) || (dy > 40 && e.clientY >= window.innerHeight - 10);
+  {                                                         // the edge of the page is the edge of the stick: no room is left there for the thumb to go further
+    const tight = (dx < -14 && e.clientX <= 10) || (dy > 40 && e.clientY >= window.innerHeight - 10);
     input.out = tight ? TAPS.edge : Math.min(m, far); if (tight && m < STICK_R) { dx *= STICK_R/m; dy *= STICK_R/m; }
   }
   const run = Math.max(STICK_R, hyp(dx, dy)); input.jx = dx/run; input.jy = dy/run; input.padStick = false;
-  if (TAPS.on) stickEdge();
+  stickEdge();
   if (hyp(input.jx, input.jy) < 0.12) { input.jx = 0; input.jy = 0; }
   knob.style.transform = `translate(${dx}px,${dy}px)`;
 }
@@ -42630,7 +42619,7 @@ zone.addEventListener('pointerrawupdate', onStickMove);   // Chromium delivers t
 const endStick = e => {
   if (!e || e.pointerId !== input.stickId) return;
   input.stickId = null; input.stickTid = null; input.jx = input.jy = 0; if (!(input.gest && input.gest.pairs)) input.gest = null; input.latPeak = null; input.retook = false;   // a lifted thumb clears the old flick's history, but not the keys' (src/running-moves.js)
-  if (TAPS.on) { input.out = 0; stickEdge(true); }
+  input.out = 0; stickEdge(true);
   knob.style.transform = ''; stick.classList.remove('on'); restStick();
 };
 zone.addEventListener('pointerup', endStick);
@@ -42641,14 +42630,12 @@ zone.addEventListener('lostpointercapture', e => {         // the capture gone w
   if (!input.retook) { input.retook = true; try { zone.setPointerCapture(e.pointerId); kept = zone.hasPointerCapture(e.pointerId); } catch (err) { /* the pointer is gone */ } }
   if (!kept) endStick(e);
 });
-const ACTS = [['btnA', 'a'], ['btnB', 'b'], ['btnC', 'c'], ['btnM', 'mv']];
-const HIT_SLOP = 12;                                       // how far outside the diamond a miss still counts
-/* The button nearest the point, by its edge, Pass being the bigger: within HIT_SLOP of it, or anywhere between the four, where a thumb that meant
-   nothing does not land. Hidden or unlaid-out buttons are not there, nor is Skill without the ball: a finger on it is on nothing. */
+const ACTS = [['btnA', 'a'], ['btnB', 'b'], ['btnM', 'mv']];
+const HIT_SLOP = 12;                                       // how far outside a button a miss still counts
+/* The button nearest the point, by its edge, Pass being the bigger, within HIT_SLOP of it. Hidden or unlaid-out buttons are not there, nor is
+   Skill without the ball: a finger on it is on nothing. */
 function nearestAct(x, y) {
   let best = null, bd = Infinity;
-  const mid = id => { const el = $(id), r = el && !el.hidden ? el.getBoundingClientRect() : null; return r && r.width > 0 ? { x:r.left + r.width/2, y:r.top + r.height/2 } : null; };
-  const A = mid('btnA'), C = mid('btnC'), between = !!(A && C) && Math.abs(x - A.x)/Math.abs(C.x - A.x) + Math.abs(y - C.y)/Math.abs(A.y - C.y) <= 1.15;   // 1.15: past the line from centre to centre, or the outer half of a gap was nobody's
   for (const [id, key] of ACTS) {
     const el = $(id);
     if (!el || el.hidden) continue;
@@ -42656,7 +42643,7 @@ function nearestAct(x, y) {
     if (!(r.width > 0)) continue;
     const d = hyp(x - r.left - r.width/2, y - r.top - r.height/2) - r.width/2;
     if (skillOff(el)) { if (d <= 0) return null; continue; }
-    if ((d <= HIT_SLOP || between) && d < bd) { bd = d; best = { el, key, d }; }
+    if (d <= HIT_SLOP && d < bd) { bd = d; best = { el, key, d }; }
   }
   return best;
 }
@@ -42676,15 +42663,13 @@ function beginAct(el, key, e) {
   try { if (e && e.pointerId != null) el.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
   el._held = true; el._pointerId = e && e.pointerId != null ? e.pointerId : null; el._type = (e && e.pointerType) || ''; el._at = touchGen; el._no = null; el.classList.add('press');
   el._tid = tidOf(e); el._x = e ? +e.clientX || 0 : 0; el._y = e ? +e.clientY || 0 : 0;   // where it went down: its touch is named by that (the glass's own list, below)
-  if (key === 'mv') { el._spent = false; el._when = performance.now(); el._ts = e ? +e.timeStamp || 0 : 0; }
   setDev('touch'); btn(input, key, 2, true, touchDoes(key));
-  if (key === 'mv' && TAPS.on) { el._spent = true; if (!runAsk(input, skillTap()) || runCooling(ctrlOf(teamOfSeat(0)))) { el.classList.remove('no'); void el.offsetWidth; el.classList.add('no'); } }   // one tap, now. A shake of the button when nothing can come of it
+  if (key === 'mv') { if (!runAsk(input, skillTap()) || runCooling(ctrlOf(teamOfSeat(0)))) { el.classList.remove('no'); void el.offsetWidth; el.classList.add('no'); } }   // one tap, now. A shake of the button when nothing can come of it
   if (e && freed.by === e.pointerId && freed.keys.delete(key)) input[key + 'Cancel'] = false;   // this press let go of the button's stale hold on its way here: a fresh press, never a cancel
   ac();
 }
 function endAct(el, key, cancel, e) {
   if (!el._held || (el._pointerId != null && (!e || e.pointerId !== el._pointerId))) return;
-  if (key === 'mv' && !cancel) moveLift(el, e);
   el._held = false; el._pointerId = null; el._tid = null; el.classList.remove('press'); btn(input, key, 2, false);
   if (cancel && !input[key + 'Down']) input[key + 'Cancel'] = true; // cancel this action only when no other source still holds it
 }
@@ -42695,43 +42680,15 @@ function bindAct(el, key) {
   el.addEventListener('contextmenu', e => e.preventDefault());
 }
 for (const [id, key] of ACTS) bindAct($(id), key);
-/* ---------- the Skill button (27 Dec 2026; Move in 1.41)
-   The owner: "I've been trying to play on mobile with a double flick for the special moves and it's not working", then, from pictures: a
-   button of its own, flicked with the right thumb while the left one steers. The flick counts as soon as the finger has gone FLICK.px from
-   where it landed, whatever it does next, and is read by where it points on the screen (runAsk, src/running-moves.js). Let go inside
-   FLICK.tap s without one it is a tap, a Dummy; held longer the four names come up round it (moveNames) and letting go does nothing. One
-   finger owns it as it does Kick: a second one on it, a cancel, a pause, a close-up or the ball gone make nothing. Without the ball in open
-   play it stays in its place, faded (.off, updateHud), and is not there for a finger: no move, no sound, nothing pressed. */
-const FLICK = { px:16, tap:0.30 };
-function moveFlick(el, x, y) {                             // is the finger far enough from where it landed? Then that is the flick, once a press
-  const dx = x - el._x, dy = y - el._y;
-  if (el._spent || !(hyp(dx, dy) >= FLICK.px)) return false;
-  el._spent = true; runAsk(input, { x:dx, y:dy });
-  return true;
-}
-function moveMove(e) {
-  const el = $('btnM'); if (!el._held || el._spent || e.pointerId !== el._pointerId) return;
-  const all = e.getCoalescedEvents ? e.getCoalescedEvents() : null;
-  for (const p of all && all.length ? all : [e]) if (moveFlick(el, p.clientX, p.clientY)) return;   // out and back inside one frame is still a flick
-}
-function moveLift(el, e) {                                 // its own finger up: a flick so quick that only the lift tells of it, else a tap
-  if (el._spent || (e && Number.isFinite(e.clientX) && moveFlick(el, e.clientX, e.clientY))) return;
-  const up = e ? +e.timeStamp || 0 : 0;                    // by the fingers' own clock: a frame that hangs between the two is no rest of the thumb
-  if ((el._ts && up ? up - el._ts : performance.now() - el._when) < FLICK.tap*1000) runAsk(input, null);
-}
-$('btnM').addEventListener('pointermove', moveMove);
-$('btnM').addEventListener('pointerrawupdate', moveMove);
+const FLICK = { tap:0.30 };                                 // s: how long I may be held and still be a tap of it (src/running-moves.js)
 function moveDrop() { const el = $('btnM'); if (el._held) endAct(el, 'mv', true, { pointerId:el._pointerId }); }   // the button is going (updateHud): the finger on it holds nothing, and needs a fresh press
-let moveNamed = '';
-function moveNames() {                                     // a finger resting on it: what each way would do, on this camera (updateHud, once a frame)
-  const el = $('btnM'), on = !el.hidden && el._held && !el._spent && performance.now() - el._when >= FLICK.tap*1000;
-  const names = on ? runNames(0) : null, key = names ? JSON.stringify(names) : '';
-  if (key === moveNamed) return;
-  moveNamed = key; $('mv-names').hidden = !names; $('controls').classList.toggle('skill', !!names);   // the other three fade while they are up
-  if (names) for (const k of ['u', 'l', 'r', 'd']) { const n = $('mv-' + k); n.hidden = !names[k]; n.textContent = names[k]; }
+function touchLet() {                                      // a key or a controller has taken over: a finger still on the glass holds nothing
+  if (input.stickId != null) endStick({ pointerId:input.stickId });
+  for (const [id, key] of ACTS) { const el = $(id); if (el && el._held) endAct(el, key, true, { pointerId:el._pointerId }); }
 }
 cv.addEventListener('pointerdown', e => {                 // a tap in the gap falls through to the pitch. If it is within HIT_SLOP of a button, that button takes it
   if (!playing() || $('controls').hidden || demoOn()) return;
+  if (e.pointerId != null && e.pointerId === woke) return;
   const hit = nearestAct(e.clientX, e.clientY);
   if (hit) beginAct(hit.el, hit.key, e);
 });
@@ -43210,7 +43167,8 @@ function pollPads() {
       continue;
     }
     if (inp.latch && m < 0.25) inp.latch = false;
-    if (m >= 0.20 && !inp.latch) { const k = Math.min(1, (m - 0.20)/0.80)/m; inp.jx = ax*k; inp.jy = ay*k; inp.padStick = true; P.stick = true; if (m >= 0.5) setDev('pad'); }
+    if (m < 0.4) P.far = false;
+    if (m >= 0.20 && !inp.latch) { const k = Math.min(1, (m - 0.20)/0.80)/m; inp.jx = ax*k; inp.jy = ay*k; inp.padStick = true; P.stick = true; if (m >= 0.5 && !P.far) { P.far = true; setDev('pad'); } }   // as it passes half way, never again while it is held there: a stick that rests off centre took the screen's buttons away as often as a finger brought them back
     else if (m < 0.20 && P.stick) { P.stick = false; if (inp.padStick) { inp.jx = inp.jy = 0; inp.padStick = false; } }   // zeroed once, and only if the stick was the last writer
     if (join && (m >= 0.5) !== !!P.stickLit) { P.stickLit = m >= 0.5; lightPad(seat, 'stick', P.stickLit); }
     if (m >= 0.20 || P.b.some(Boolean)) offlineInput();    // a button held or the stick off centre is input on every poll, so no update applies on the home mid-press and the quiet starts at the release (offline-client.js)
@@ -43267,7 +43225,7 @@ function padGone(index) {
   PADS.delete(index);
   setDesk();                                               // body.desk follows the pads actually connected: How to Play's desk-only rows and the in-play key or button hints (no Two Player button on the home since 2026-11-09)
   if (two.on && P.owner != null) { if (!two.lost.includes(P.owner)) two.lost.push(P.owner); twoRelease(P.owner); if (playing()) { pause(); seatLost(two.lost[0]); } }   // the seat falls back to the keyboard and is held for the next pad press, on the pause card, the half-time card or in play
-  else if (P.used && playing()) pause();                   // one player: a pad that was never used this match (one that slept over half time) can't interrupt
+  else { if (lastDev === 'pad' && !PADS.size) setDev('touch'); if (P.used && playing()) pause(); }   // the buttons on the screen are back under the pause card. One player: a pad that was never used this match (one that slept over half time) can't interrupt
 }
 function seatLost(s) { for (const id of ['pz-seat', 'br-seat']) { const el = $(id); if (el) { el.textContent = T_('Player {0}', s + 1) + ' · ' + T_('Press Any Button'); el.hidden = false; el.classList.toggle('s1', s === 1); } } }   // on the pause card and the half-time card alike
 function seatFound() { for (const id of ['pz-seat', 'br-seat']) { const el = $(id); if (el) el.hidden = true; } }
@@ -43552,7 +43510,7 @@ function say(text, size, team, grade, low, who) {   // who: the named man's name
   if (who) { const sr = document.createElement('span'), n = document.createElement('span'); sr.className = 'sr'; sr.textContent = ': '; n.className = 'who'; n.textContent = who; m.appendChild(sr); m.appendChild(n); }   // read out as "Try: Smith", seen as TRY over SMITH
   el.appendChild(m);
   if (langCode !== 'en' && size !== 'coach') m.style.whiteSpace = 'nowrap';   // another language's banner on one line, as the English always is, then smaller to fit
-  langFit(m, 18, () => { const o = el.getBoundingClientRect(), x = o.left + (el.clientWidth - m.offsetWidth)/2, r = { left:x, right:x + m.offsetWidth, top:o.top + m.offsetTop, bottom:o.top + m.offsetTop + m.offsetHeight, width:m.offsetWidth }; return m.offsetWidth <= el.clientWidth - 32 && r.bottom <= innerHeight - 4 && !['btnA', 'btnB', 'btnC', 'btnM', 'stick'].some(id => { const c = $(id); return c && !c.hidden && langMeet(r, c.getBoundingClientRect()); }); });   /* measured as laid out, not as the pop animation has it scaled */   // a long word in another language: smaller, inside the screen and clear of the controls (src/lang.js)
+  langFit(m, 18, () => { const o = el.getBoundingClientRect(), x = o.left + (el.clientWidth - m.offsetWidth)/2, r = { left:x, right:x + m.offsetWidth, top:o.top + m.offsetTop, bottom:o.top + m.offsetTop + m.offsetHeight, width:m.offsetWidth }; return m.offsetWidth <= el.clientWidth - 32 && r.bottom <= innerHeight - 4 && !['btnA', 'btnB', 'btnM', 'stick'].some(id => { const c = $(id); return c && !c.hidden && langMeet(r, c.getBoundingClientRect()); }); });   /* measured as laid out, not as the pop animation has it scaled */   // a long word in another language: smaller, inside the screen and clear of the controls (src/lang.js)
   if (langCode === 'en' && /^big/.test(size || '')) {      // the big letters stay on one line too: Golden Try broke in two on a small phone and TRY ran off the bottom
     m.style.whiteSpace = 'nowrap'; const room = el.clientWidth - 32, w = m.offsetWidth; if (w > room && room > 0) m.style.fontSize = Math.floor(parseFloat(getComputedStyle(m).fontSize)*room/w) + 'px';
   }
@@ -43678,6 +43636,24 @@ function fmtClock() {
   const mm = Math.floor(mins), ss = Math.floor((mins-mm)*60);
   return String(mm).padStart(2,'0') + ':' + String(ss).padStart(2,'0');
 }
+/* With a key or a controller in use there are no buttons on the screen (handsOff, src/input-touch.js), and this small line has their corner: the energy left
+   for a sprint; and a button's job, with the key for it, only when it is worth a look: every one in a close-up or a Skill Game, whose jobs are its own, and
+   in open play Offload, Maul, Drop Goal, a Switch that helps, and a pass or a kick as it is held, filling up. The hint card's own chips (chipHtml) */
+const NOW_PLAIN = new Set(['Pass', 'Tackle', 'Kick', 'Switch']);
+let nowKey = '';
+function nowLine(la, lb, o) {
+  const el = $('now'), demo = demoOn(), on = handsOff() && (!demo || o.sprint); if (el.hidden === on) el.hidden = !on;
+  if (!on) { nowKey = ''; return; }
+  const plain = w => NOW_PLAIN.has(String(w).split('##')[0]), a = !demo && !!la && o.aOn && (o.own || o.a || o.pass > 0 || !plain(la)), b = !demo && !!lb && o.bOn && (o.own || o.b || o.kick > 0 || !plain(lb));
+  const key = [lastDev, langCode, a ? la : '', b ? lb : '', o.sprint, o.on, seatScheme(0)].join('|');
+  if (key !== nowKey) {
+    nowKey = key; const chip = (act, w) => chipHtml(0, { act, label:T_(w), at:padPlace(act, w) });
+    $('now-a').hidden = !a; $('now-a').innerHTML = a ? chip('a', la) : ''; $('now-b').hidden = !b; $('now-b').innerHTML = b ? chip('b', lb) : '';
+    $('now-s').hidden = !o.sprint; $('now-s').classList.toggle('dry', !o.on); $('now-k').innerHTML = lastDev === 'pad' ? padGlyph('c') : keycapsFor(0, 'c');
+  }
+  $('now-s').classList.toggle('lit', demo && !!input.cDown); $('now-a').classList.toggle('cue', !!o.a); $('now-b').classList.toggle('cue', !!o.b);
+  $('now-a').style.setProperty('--f', o.pass.toFixed(3)); $('now-b').style.setProperty('--f', o.kick.toFixed(3)); $('now-s').style.setProperty('--s', o.s.toFixed(3));
+}
 function updateHud() {
   if (!playing()) return;
   const sub = M.golden ? '<span class="lp">' + T_('Golden Try') + '</span>' : M.hooter ? '<span class="lp">' + T_('Last Play') + '</span>' : (M.phaseCount > 0 ? T_('Phase {0}', M.phaseCount) : (M.half === 1 ? T_('1st Half') : T_('2nd Half')));
@@ -43708,11 +43684,11 @@ function updateHud() {
   else if (ours && proCalling(ht)) { la = K_('Call for Ball'); lb = null; cueA = cueB = false; aAct = play && proCanCall(); bAct = false; }   // Pro Mode: a teammate has it (career-pro.js)
   else if (ours) { const carrying = b.state === 'held' && b.carrier === ctrl, maul = held && maulCan(k); la = held && canOffload(k) ? K_('Offload') : passLong ? K_('Long##pass') : K_('Pass'); lb = ctrl ? kickLabel(M.ctrl.team) : K_('Kick'); if (maul) lb = K_('Maul'); cueA = la === 'Offload'; cueB = maul; aAct = play && carrying && (!held || cueA); bAct = play && carrying && (!held || maul); }   // held with a man near, B is the Maul (src/maul.js); the kick label is still read, as before   // own pass in flight: neither action can act; held in a tackle, only an available Offload lights Pass
   else { const tagging = practice && practice.tagOnly; la = tagging ? K_('Pull Tag') : K_('Tackle'); lb = proPinned(ht) ? null : K_('Switch'); cueA = false; cueB = switchUseful(ht); aAct = play && (tagging ? drillCanPull(ctrl) : canDive(ctrl)); bAct = play; }   // Tackle (Pull Tag for the youngest's drills) lights up only when a press would act now. Switch pulses when the man in the ring can still meet the ball and yours is behind it
-  const S = M.spr[ht], sprOn = D ? !!D.cOn : !cut && sprintOn(ht), sprCue = sprOn && S.cue > 0;   // Sprint: dim exactly when a press would do nothing (the same test the press makes)
+  const S = M.spr[ht], sprOn = D ? !!D.cOn : !cut && sprintOn(ht) && (lastDev !== 'touch' || sprintable(ctrl)), sprCue = sprOn && S.cue > 0;   // Sprint: dim exactly when it would do nothing (the same test the press makes; a thumb's sprint is always the ringed man's, stickSprints)
   const duel = cut && M.cut.duel;
   const mvOn = !D && !cut && play && ours && runMoves() && b.state === 'held' && b.carrier === ctrl, mvOff = mvOn && (!!ctrl.bind || runCooling(ctrl));   // Skill: your man has the ball in open play. Dimmed while one would do nothing: he is held, or his last is cooling
   const mvUp = !cut && runMoves() && (!D || !!(D.a && D.b && D.c));   // its place holds without the ball, faded (the owner, 27 Dec 2026: "so that the layout remains familiar"). In a close-up, or a Skill Game with buttons of its own, it goes as Sprint does
-  const mvName = TAPS.on && mvOn ? skillName(skillNow()) : '';   // one tap: the button says what it would be now
+  const mvName = mvOn ? skillName(skillNow()) : '';   // one tap: the button says what it would be now
   const bk = mvName + la + '|' + lb + aAct + bAct + cueA + cueB + (duel ? M.cut.kind + (M.cut.after ? 1 : 0) : '') + gs + '|' + (cut ? 'h' : sprOn ? 'r' : 'i') + sprCue + (passLong ? 'L' : '') + (D ? (D.c ? 'C' : 'c') : '') + (mvOn ? (mvOff ? 'n' : 'm') : mvUp ? 'o' : '');
   if (bk !== lastBtn) {
     lastBtn = bk;
@@ -43720,29 +43696,25 @@ function updateHud() {
     $('lb').textContent = T_(lb || '');
     $('btnA').hidden = !la;
     $('btnB').hidden = !lb;
-    $('btnC').hidden = TAPS.on || !!cut || !!(D && !D.c);                                // Sprint is hidden in every close-up and stays in place otherwise, so nothing on screen moves
     $('btnA').classList.toggle('cue', cueA);
     $('btnB').classList.toggle('cue', cueB);
-    $('btnC').classList.toggle('cue', sprCue);
     $('btnB').classList.toggle('two', lb === 'Drop Goal');   // two lines inside the small button
     $('btnA').classList.toggle('two', la === 'Call for Ball');   // and inside the big one
     if (!mvOn) moveDrop();
     $('btnM').hidden = !mvUp; $('btnM').classList.toggle('off', mvUp && !mvOn); $('btnM').classList.toggle('idle', mvOff);
-    if (TAPS.on || tapsNamed) { tapsNamed = mvName; $('lm').textContent = T_(mvName || 'Skill##button'); $('btnM').classList.toggle('two', !!mvName && mvName !== 'Dummy'); }
+    { tapsNamed = mvName; $('lm').textContent = T_(mvName || 'Skill##button').replace(/^(グース|ハンド)/, '$1\u200b'); $('btnM').classList.toggle('two', !!mvName && mvName !== 'Dummy'); }
     $('pa').innerHTML = padDots(padPlace('a', la)); $('pb').innerHTML = padDots(padPlace('b', lb));   // a controller's badge: the button's place for the job it has now
-    $('btnA').langFit = $('btnB').langFit = $('btnC').langFit = $('btnM').langFit = null;          // fitted again for the new words, once they can be measured (actFit below)
+    $('btnA').langFit = $('btnB').langFit = $('btnM').langFit = null;          // fitted again for the new words, once they can be measured (actFit below)
     $('plates').hidden = !(duel && M.cut.kind === 'past' && !M.cut.after);
     $('btnA').classList.toggle('idle', !aAct); $('btnB').classList.toggle('idle', !bAct);
-    $('btnC').classList.toggle('idle', !sprOn); $('btnC').classList.toggle('ready', sprOn);
     $('hud').classList.toggle('gk', !!goal);   // the clock line hides under a goal close-up
   }
   $('btnB').style.setProperty('--c', S0.charging ? S0.charge.toFixed(3) : goal && gs === 'hold' ? M.cut.g.m.toFixed(3) : 0);   // the ring shows the charge, or a drop's meter
-  if (TAPS.on) { stickEdge(true); stick.style.setProperty('--s', S.m.toFixed(3)); stick.classList.toggle('dry', !sprOn); stick.classList.toggle('still', !!cut || !!(D && !D.c)); }
-  $('btnC').style.setProperty('--s', S.m.toFixed(3));        // the Sprint ring is the meter
+  { stickEdge(true); stick.style.setProperty('--s', S.m.toFixed(3)); stick.classList.toggle('dry', !sprOn); stick.classList.toggle('still', !!cut || !!(D && !D.c)); }
   $('btnA').classList.toggle('hold', passCharge > 0);
   $('btnA').style.setProperty('--p', passCharge.toFixed(3)); // the Pass ring fills while a long pass charges
-  actFit($('btnA'), $('la')); actFit($('btnB'), $('lb')); actFit($('btnC'), $('lc')); actFit($('btnM'), $('lm'));
-  moveNames();
+  actFit($('btnA'), $('la')); actFit($('btnB'), $('lb')); actFit($('btnM'), $('lm'));
+  nowLine(la, lb, { a:cueA, b:cueB, aOn:aAct, bOn:bAct, own:!!cut || !!D, sprint:!cut && (!D || !!D.c), on:sprOn, s:S.m, pass:passCharge, kick:S0.charging ? S0.charge : goal && gs === 'hold' ? M.cut.g.m : 0 });
   syncHints(la, lb);
   coachTick();
   statusSync();
@@ -43813,7 +43785,7 @@ function hintFor(s) {                                      // the card for seat 
   const o = HO[s] && HO[s].cur;
   if (!o) return null;
   return o === 'long' ? card(T_('Long Pass'), T_('Skips a Player'), [dev === 'pad' ? row([chip('a', T_('Long##pass'), 'left')], T_('Tap It##button')) : row([chip('a', T_('Pass'))], T_('Hold It##button'))])   // a controller has a button of its own for it
-    : o === 'sprint' ? card(T_('Sprint##move'), '', [row([chip('c', T_('Sprint'))], T_('Hold It##button'))])
+    : o === 'sprint' ? card(T_('Sprint##move'), '', [dev === 'touch' ? row([chip('x')], T_('To the Outer Ring')) : row([chip('c', T_('Sprint'))], T_('Hold It##button'))])   // a thumb pulls the stick out to it (TAPS)
     : runMoves() && (o === 'step' || o === 'dummy' || o === 'goose' || o === 'hand') ? runHint(s, o)
     : o === 'step' ? card(T_('Side Step'), T_('Near a Tackler'), [row([chip('v')], kb ? T_('Tap Across##key') : T_('Flick Across##stick'))])
     : o === 'dummy' ? card(T_('Dummy##move'), T_('Fakes the Pass'), [row([chip('back')], kb ? T_('Tap Back##key') : T_('Pull Back, Push On'))])
@@ -43821,8 +43793,8 @@ function hintFor(s) {                                      // the card for seat 
     : card(T_('Drop Goal'), T_('In Range'), [row([chip('b', T_('Drop Goal'))], T_('Hold It##button'))]);
 }
 /* The runner's moves (src/running-moves.js) are named by where the flick goes on the screen, so the card is right on every camera and for
-   either side: up is the way he runs on the behind views, and across the screen on Top and in Two Player. A finger flicks Skill, a controller
-   its right stick; the keys keep their two quick presses, which every keyboard seat has. */
+   either side: up is the way he runs on the behind views, and across the screen on Top and in Two Player. A finger taps Skill and
+   the stick it steers with says which, a controller flicks its right stick; the keys keep their two quick presses, which every keyboard seat has. */
 const RUN_FLICK = { u:K_('Flick Up'), d:K_('Flick Down'), l:K_('Flick Left'), r:K_('Flick Right') };
 const RUN_SAY = { u:{ one:K_('Up##stick'), two:K_('Up Twice') }, d:{ one:K_('Down##stick'), two:K_('Down Twice') }, l:{ one:K_('Left##stick'), two:K_('Left Twice') }, r:{ one:K_('Right##stick'), two:K_('Right Twice') } };
 function runScreen(s, dir) {                               // a runner's up, down, left or right, as seat s pushes it on the screen
@@ -43831,11 +43803,18 @@ function runScreen(s, dir) {                               // a runner's up, dow
 }
 function runHint(s, o) {
   const dev = hintDev(s);
-  if (dev !== 'kb') {
-    const way = o === 'goose' ? 'u' : o === 'hand' ? 'd' : (HO[s] && HO[s].side) || 'r', ch = [chip('mv', dev === 'pad' ? T_('Right Stick') : T_('Skill##button'))], flick = T_(RUN_FLICK[runScreen(s, way)]);
+  if (dev === 'touch') {                                    // one tap of Skill, and the stick says which (skillPick)
+    const way = o === 'step' ? T_(RUN_SAY[runScreen(s, (HO[s] && HO[s].side) || 'r')].one) : '', tap = [chip('mv', T_('Skill##button'))];
+    return o === 'goose' ? card(T_('Goose Step'), T_('Beats a Chaser'), [row(tap, T_('Tap, Straight On'))])
+      : o === 'hand' ? card(T_('Hand-Off'), T_('As They Come In'), [row(tap, T_('Tap, Once in Reach'))])
+      : o === 'dummy' ? card(T_('Dummy##move'), T_('Toward a Teammate'), [row(tap, T_('Tap, Stick at Rest'))])
+      : card(T_('Side Step'), T_('Beats Who’s in Front'), [row(tap, T_('Push {0} and Tap', way))]);
+  }
+  if (dev === 'pad') {
+    const way = o === 'goose' ? 'u' : o === 'hand' ? 'd' : (HO[s] && HO[s].side) || 'r', ch = [chip('mv', T_('Right Stick'))], flick = T_(RUN_FLICK[runScreen(s, way)]);
     return o === 'goose' ? card(T_('Goose Step'), T_('Beats a Chaser'), [row(ch, flick)])
       : o === 'hand' ? card(T_('Hand-Off'), T_('As They Come In'), [row(ch, flick)])
-      : o === 'dummy' ? card(T_('Dummy##move'), T_('Toward a Teammate'), [row(ch, dev === 'pad' ? T_('Press It In##stick') : T_('Tap It##button'))])
+      : o === 'dummy' ? card(T_('Dummy##move'), T_('Toward a Teammate'), [row(ch, T_('Press It In##stick'))])
       : card(T_('Side Step'), T_('Beats Who’s in Front'), [row(ch, flick)]);
   }
   const at = d => RUN_SAY[runScreen(s, d)], go = (HO[s] && HO[s].side) || 'r', from = go === 'r' ? 'l' : 'r';   // side: the way worth going when the card came up (hintOpenStep)
@@ -44073,7 +44052,7 @@ function coachStep() {                                    // the Side Step's lin
 }
 function coachShow(id) {
   coachMark(id);
-  coachLast = COACH_LINE[id === 'step' ? coachStep() : id];
+  coachLast = COACH_LINE[id === 'step' ? coachStep() : id === 'sprint' && hintDev(0) === 'touch' && !two.on ? 'sprintTouch' : id];
   say(coachLast, 'coach');
   coachUntil = performance.now() + 1700;
 }
@@ -49431,7 +49410,7 @@ function drillTag(text, x, y) { M.tags.push({ text, x, y, t:0 }); while (M.tags.
 function drillTap() { const inp = inputOf(0), a = inp.aPressed; inp.aPressed = inp.bPressed = inp.cPressed = false; return a; }   // a training space reads its own presses
 const drillKey = (act, word) => (lastDev === 'pad' ? padName(act, word) : seatKey(0, act));   // what this player presses: the pad's own button once a pad is what they last used (word: the action's, which can move it), else the keyboard's key
 function drillName(word, act) { return T_(word) + (lastDev === 'touch' ? '' : ' (' + drillKey(act, word) + ')'); }   // a button's name, with its key on a keyboard or a controller: the one namer for cards, live cues and Watch How
-const drillIsKeys = () => lastDev === 'kb';
+const drillIsKeys = () => lastDev === 'kb', drillIsTouch = () => lastDev === 'touch';   // a thumb sprints with the stick itself (TAPS, src/input-touch.js)
 const drillMove = (keys, stick) => (drillIsKeys() ? keys : stick);   // a line about moving, in the words of the device in hand: the keys' or the stick's
 const drillSide = drillMove;                               // a left or right choice, the same way
 function drillCue(objective, cue) {                        // the in-play line, written only when it changes (it is a polite live region)
@@ -49813,7 +49792,7 @@ const drillCircle = {
   cue() {
     const C = practice.circle;
     if (C.stage !== 'start' || C.round > 1) return null;
-    return C.role === 'runner' ? [T_('Runner'), drillIsKeys() ? T_('Tap {0}, then press the way you run. {1} goes faster.', drillName(K_('Pass'), 'a'), drillName(K_('Sprint'), 'c')) : T_('Tap {0}, then push the stick the way you run. {1} goes faster.', drillName(K_('Pass'), 'a'), drillName(K_('Sprint'), 'c'))] : [T_('Passer'), T_('Tap {0} as the white ring meets the gold.', drillName(K_('Pass'), 'a'))];
+    return C.role === 'runner' ? [T_('Runner'), drillIsKeys() ? T_('Tap {0}, then press the way you run. {1} goes faster.', drillName(K_('Pass'), 'a'), drillName(K_('Sprint'), 'c')) : drillIsTouch() ? T_('Tap {0}, then push the stick the way you run. Its outer ring is a sprint.', drillName(K_('Pass'), 'a')) : T_('Tap {0}, then push the stick the way you run. {1} goes faster.', drillName(K_('Pass'), 'a'), drillName(K_('Sprint'), 'c'))] : [T_('Passer'), T_('Tap {0} as the white ring meets the gold.', drillName(K_('Pass'), 'a'))];
   },
   result() { const role = practice.role === 'passer' ? 'passer' : 'runner'; return { role, skill:role === 'runner' ? 'stamina' : 'handling' }; },
 };
@@ -49823,7 +49802,7 @@ const drillCircle = {
    gate adds two seconds and a clipped cone one. The Sprint meter lasts three seconds: spend it on the straights, because a
    sprinter has less grip to turn on (slide) and goes wide. A clean line through the middle of a gate is the short way round.
    Stars by time.
-   The course stays left of the Sprint button, and the finish (line) right of the touch stick's resting place at 667x375 too. */
+   The course stays left of the buttons, and the finish (line) right of the touch stick's resting place at 667x375 too. */
 const DRILL_CONES = { start:[24, 30], gates:[[32, 29], [38.5, 33], [45, 29], [51.5, 33], [58, 29], [58, 46], [49, 46], [40, 46]], out:5, turn:[66, 37], half:1.7, clip:0.5,
   hit:1, miss:2, startLine:26, line:35, box:[20, 22, 72, 52], cam:[50, 37], times:[11.5, 16], slide:6.5, clean:1.0 };
 function conesCones() {                                    // every cone: each gate's pair, then the flag
@@ -50848,6 +50827,7 @@ function practiceGroups() {                                // the picker as this
 }
 function practiceInstructions(id) {
   const name = drillName;
+  if (id === 'defend' && drillIsTouch()) return T_('Press {0}, run across and {1}. The stick’s outer ring is a sprint.', name(K_('Switch'), 'b'), name(practiceYoung() ? K_('Pull Tag') : K_('Tackle'), 'a'));
   if (id === 'defend') return T_('Press {0}, run across and {1}. {2} closes the gap.', name(K_('Switch'), 'b'), name(practiceYoung() ? K_('Pull Tag') : K_('Tackle'), 'a'), name(K_('Sprint'), 'c'));
   if (id === 'pass') return T_('Run at your defender. {0} when the ring turns gold.', name(K_('Pass'), 'a'));
   const kit = DRILL_KIT[id];
@@ -51215,8 +51195,8 @@ function demoCaption(D) {                                  // written only when 
   if ($('demo-cap').textContent !== D.line) $('demo-cap').textContent = D.line;
 }
 function demoSync() {                                      // the ghost: the real stick's knob where the input says, with a thumb on it; each real button lit with a finger on it for exactly as long as it is down
-  const x = input.jx, y = input.jy, moved = hyp(x, y) > 0.01;
-  knob.style.transform = moved ? `translate(${x*STICK_R}px,${y*STICK_R}px)` : '';
+  const x = input.jx, y = input.jy, moved = hyp(x, y) > 0.01, ring = !!input.cDown && drillIsTouch(), far = ring ? TAPS.edge + 4 : STICK_R;   // sprinting by touch, out on the outer ring as a thumb would be; by a key or a controller, its Sprint lights on the line (nowLine)
+  knob.style.transform = moved ? `translate(${x*far}px,${y*far}px)` : ''; stick.classList.toggle('edge', moved && ring);
   knob.classList.toggle('lit', moved); stick.classList.toggle('on', moved);
   for (const [id, key] of ACTS) $(id).classList.toggle('lit', !!input[key + 'Down']);
 }
@@ -51319,7 +51299,7 @@ const DEMO_PILOT = {
       if (C.stage !== 'race' || C.home) return;
       const at = circleRunAt(C.R, C.s);                    // the thumb goes round with the runner
       D.go(-Math.sin(at.a), Math.cos(at.a));
-      if (C.s > C.L*0.6) { D.hold('c'); D.step(T_('Runner'), T_('Hold {0} to go faster.', demoName(K_('Sprint'), 'c'))); }
+      if (C.s > C.L*0.6) { D.hold('c'); D.step(T_('Runner'), drillIsTouch() ? T_('Push the stick to its outer ring to go faster.') : T_('Hold {0} to go faster.', demoName(K_('Sprint'), 'c'))); }
       else D.step(T_('Runner'), demoMove(T_('Press {0} to run round the outside.', drillKey('m')), T_('Push the stick to run round the outside.')));
       return;
     }
@@ -51335,7 +51315,7 @@ const DEMO_PILOT = {
     if (i < route.length - 1 && hyp(route[i][0] - me.x, route[i][1] - me.y) < 1.2) i = D.i = i + 1;
     const dx = route[i][0] - me.x, dy = route[i][1] - me.y, m = hyp(dx, dy) || 1;
     D.go(dx/m, dy/m);
-    if (i > K.out + 1) { D.hold('c'); D.step(T_('Sprint'), T_('Hold {0} on the straight home.', demoName(K_('Sprint'), 'c'))); }
+    if (i > K.out + 1) { D.hold('c'); D.step(T_('Sprint'), drillIsTouch() ? T_('Push to the outer ring on the straight home.') : T_('Hold {0} on the straight home.', demoName(K_('Sprint'), 'c'))); }
     else if (i >= K.out) D.step(T_('The Flag'), T_('Run round the flag.'));
     else D.step(T_('The Gates'), demoMove(T_('Press {0} for a clean line through every gate.', drillKey('m')), T_('Push the stick for a clean line through every gate.')));
   },
@@ -51406,7 +51386,7 @@ const DEMO_PILOT = {
     if (dist(me, c) < 6) D.slow = true;
     if ((tagging ? drillCanPull(me) : canDive(me)) && dist(me, c) < 1.5) { D.mark('tackle'); D.step(T_(press), tagging ? T_('Tap {0} to pull the tag.', demoName(press, 'a')) : T_('Tap {0} once you are close.', demoName(press, 'a'))); D.tap('a'); }
     else {
-      D.step(T_('Run##verb'), tagging && dist(me, c) < 6 ? T_('Get close, then tap {0}.', demoName(K_('Pull Tag'), 'a')) : drillIsKeys() ? T_('Press {0} to the runner. Hold {1} to catch them.', drillKey('m'), demoName(K_('Sprint'), 'c')) : T_('Push the stick to the runner. Hold {0} to catch them.', demoName(K_('Sprint'), 'c')));
+      D.step(T_('Run##verb'), tagging && dist(me, c) < 6 ? T_('Get close, then tap {0}.', demoName(K_('Pull Tag'), 'a')) : drillIsKeys() ? T_('Press {0} to the runner. Hold {1} to catch them.', drillKey('m'), demoName(K_('Sprint'), 'c')) : drillIsTouch() ? T_('Push the stick to the runner, out to its outer ring to catch them.') : T_('Push the stick to the runner. Hold {0} to catch them.', demoName(K_('Sprint'), 'c')));
       D.hold('c');
     }
   },
@@ -60076,7 +60056,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     MOVES, setBoost, gestureStep, sideStep, dummyPass, pressure },
   skip:{ SKIP, on:skipOn, offer:skipOffer, start:skipStart, frame:skipFrame, running:() => !!skipRun },   // src/skip-time.js: Skip to Full Time
   seasonRun:{ HX, state:() => hxRun, shown:hxShown, frame:hcRunFrame, step:hxStep, all:hxAll, done:() => hxDone, hold:hcRunHold, need:() => (hxRun ? hxNeed(hxRun) : 0), auto:v => { if (v != null) hxSet(!!v); return hxAuto; }, view:hxView, middle:hxMiddle, draw:hxDraw, fit:hxFit, tapSelf, TAP_SELF },   // src/ui-coach-run.js: Skip Ahead's Game by Game, a result at a time. HX.hand = true: the tool has the clock; all(): to its end at once
-  running:{ on:runMoves, now:runNow, hand:runHand, fire:runFire, ask:runAsk, way:runWay, names:runNames, side:runDummySide, cooling:runCooling, FLICK },   // src/running-moves.js
+  running:{ on:runMoves, now:runNow, hand:runHand, fire:runFire, ask:runAsk, way:runWay, side:runDummySide, cooling:runCooling, FLICK },   // src/running-moves.js
   kick:{ KICK, CAM, toFrame, toWorld, frameVec, makeGoal, goalOf, windNow, makeWind, kickWind, launchOf, posAt, velAt, crossOf, judgeCross, scores, curlOf, clearPower, aimFor, aimAt, bandOf, strikeGoal, cpuKickInputs, gradeOf, verdictOf, layoutOf, kickCam, kickPose, ballAt, kickView, verdictLow, pr, cutTitle, goalLabels,
     dropZone, metresMade, projectHold, holdSteps, holdLead, kickLabel, rushersOf, rushAt, blockedBy, startDropCut, applyDrop, stopSpot, stageDrop, cpuDrop, cpuDropStrike, cpuDropOffer, kickBall, kickScene, arrowShow },
   sidesOf:{ teamSide, sidesMeet, MIXED_THROUGH, careerNewOpen, careerNewGo, careerLookSet, careerLookOpen, careerLook, CAREER_LOOK, CAREER_BUILDS, CAREER_STYLE_NAMES, CAREER_HAIR_NAMES, CAREER_STYLE_ORDER, CAREER_HAIR_ORDER, lookTab:() => lookTab, navTabStep, renderCareerEnd, draft:() => careerDraft, teamList:() => teamList, quickPick:() => quickPick, artPreview, deleteTeam:() => $('bd-del').click(), saveBuilder:() => $('bd-save').click() },
@@ -60207,7 +60187,7 @@ function start(data) {
   if (typeof hcLiveLoad === 'function') hcLiveLoad();   // a Head Coach Test left when the app closed or crashed: finished without you now, in the save's language, so after unionSet (src/coach.js)
   if (typeof clubLiveLoad === 'function') clubLiveLoad();   // and a club's game likewise (src/club.js)
   if(career&&!career.path)sevenMigrate(career);
-  tapsRead(); insetTwice(); resize(); setDesk();
+  insetTwice(); resize(); setDesk();
   setTimeout(artLoad, 0);                                   // in every case: the demo behind the menu uses them, whatever camera is saved. In the background: an empty pitch or the code-drawn men until they are in, or if they never come
   window.addEventListener('resize', () => { insetTwice(); resize(); if (input.stickId === null) restStick(); pickResize(); if (!$('s-cup').hidden) cupFit($('s-cup')); homeFit(); });
   window.addEventListener('orientationchange', () => { unzoom(); setTimeout(() => { insetTwice(); resize(); if (input.stickId === null) restStick(); }, 300); });

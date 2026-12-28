@@ -571,7 +571,7 @@ function edgeTagAt(x, y, ins) {                             // where a tag for a
   let ex = clamp(x, lo, hi), ey = clamp(y, m + I.t, H - m - I.b);
   if (ey < 88 && Math.abs(ex - W/2) < 170) ey = 88;          // the scorebug, the clock and the sign under it
   if (ey < 72 && ex > W - 84 - I.r) ey = 72;                 // the pause button
-  const floor = H - TAG_ROOM.foot - Math.max(16, I.b + 4), wall = W - 205 - I.r;   // the four buttons fill the corner: over Sprint up the side, left of Pass along the foot
+  const floor = H - TAG_ROOM.foot - Math.max(16, I.b + 4), wall = W - 172 - I.r;   // the three buttons fill the corner: over Kick up the side, left of Skill along the foot
   if (ey > floor && ex > wall) { if (ex > W - 100 - I.r) ey = floor; else ex = wall; }
   const st = stickRest(W, H, I), R = 62 + BV_TAG.r + 5, dx = ex - st.x;   // the thumb rests on the stick: a tag there is under it
   if (Math.abs(dx) < R) {

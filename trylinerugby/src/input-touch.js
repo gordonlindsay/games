@@ -9,31 +9,28 @@
 const KEYDIR = { KeyW:[0,-1], ArrowUp:[0,-1], PadUp:[0,-1], KeyS:[0,1], ArrowDown:[0,1], PadDown:[0,1], KeyA:[-1,0], ArrowLeft:[-1,0], PadLeft:[-1,0], KeyD:[1,0], ArrowRight:[1,0], PadRight:[1,0] };
 const zone = $('zone'), stick = $('stick'), knob = $('knob');
 const STICK_R = 52;
-/* Three buttons and the stick's edge (28 Dec 2026), to be tried on the owner's phone before it takes the diamond's place. He, of the diamond: "Right hand
-   side controls are too large, spread out and need a rethink. The skill button with flick doesn't work on mobile", and of the sketches: "A".
+/* Three buttons and the stick's edge (28 Dec 2026). The owner, of a diamond of four: "Right hand side controls are too large, spread out and need a rethink.
+   The skill button with flick doesn't work on mobile"; of three sketches "A"; and having tried it, "Three button for mobile app pleas / Then if keyboard or
+   controller selected the buttons disappear off the screen".
    Pass, Kick and Skill sit in the corner. The thumb that steers sprints too: pulled past the stick's ring to the outer one (TAPS.edge), and eased back
    inside TAPS.back it stops. Skill is one tap, made as the finger lands, and the stick says which (skillPick, src/running-moves.js); the button reads it.
-   The page's address with #buttons=new turns it on for this phone, and #buttons=old off again. No iPhone browser lets a page buzz the phone, so the
-   edge is seen and heard: the outer ring fills in, with a tick. */
-const TAPS = { on:false, edge:70, back:60, grace:200, keep:30, drag:78, side:[0.5, 0.7], reach:0.6, rest:0.3, word:250, late:150 };   // px from the stick's middle: a sprint begins; ends; and the ring starts to follow. grace, keep: ms a thumb turning him quickly may be inside back, no nearer than keep. side: how far off straight ahead is sideways, to stay so and to become so. reach: metres further a man goes to be out of reach than to come into it. rest: a stick this slight is at rest. word: ms a move stays on Skill before a doubtful change; late: a tap this soon after one is for the word before
-let tapsNamed = '', tapsLink = null;                       // the move Skill last read (updateHud); and what a link has said this visit, whatever the phone will keep
-function tapsRead() {                                      // the address says, or what it last said on this phone
-  try {
-    const m = /[#&]buttons=(new|old)\b/.exec(location.hash || '');
-    if (m) { tapsLink = m[1]; const rest = location.hash.slice(1).split('&').filter(q => !/^buttons=/.test(q)).join('&'); history.replaceState(history.state, '', location.pathname + location.search + (rest ? '#' + rest : '')); }   // a club's link beside it stays for linkRead
-  } catch (e) { /* no address */ }
-  let kept = null;
-  try { if (tapsLink) { if (tapsLink === 'new') localStorage.setItem('tryline.buttons', 'new'); else localStorage.removeItem('tryline.buttons'); } kept = localStorage.getItem('tryline.buttons'); } catch (e) { /* nothing is kept here */ }
-  tapsSet((tapsLink || kept) === 'new');
-}
-try { window.addEventListener('hashchange', tapsRead); } catch (e) { /* no window */ }
-function tapsSet(on) { TAPS.on = !!on; const c = $('controls'); if (c && c.classList) c.classList.toggle('taps', TAPS.on); if (!on && typeof input !== 'undefined') { input.out = 0; stickEdge(true); } }
+   No iPhone browser lets a page buzz the phone, so the edge is seen and heard: the outer ring fills in, with a tick.
+   Once a key or a controller is used none of it is on the screen (handsOff): what the buttons said is a small line in their corner (nowLine,
+   src/ui-match.js), and the first touch brings them back and presses none of them (on the stick's half it steers). */
+const TAPS = { edge:70, back:60, grace:200, keep:30, drag:78, side:[0.5, 0.7], reach:0.6, rest:0.3, word:250, late:150 };   // px from the stick's middle: a sprint begins; ends; and the ring starts to follow. grace, keep: ms a thumb turning him quickly may be inside back, no nearer than keep. side: how far off straight ahead is sideways, to stay so and to become so. reach: metres further a man goes to be out of reach than to come into it. rest: a stick this slight is at rest. word: ms a move stays on Skill before a doubtful change; late: a tap this soon after one is for the word before
+let tapsNamed = '';                                        // the move Skill last read (updateHud)
+const handsOff = () => lastDev !== 'touch' && !two.on;      // a key or a controller is in use: nothing on the glass to press
+let woke = null;                                           // the finger that brought the buttons back: it presses none of them
+try { // a mouse only by a press on the pitch in play: on the menus it changes nothing
+  window.addEventListener('pointerdown', e => { if (handsOff() && (e.pointerType !== 'mouse' || (playing() && !demoOn() && (e.target === zone || e.target === cv)))) { setDev('touch'); if (playing()) woke = e.pointerId; } }, true);
+  for (const t of ['pointerup', 'pointercancel']) window.addEventListener(t, e => { if (e.pointerId === woke) woke = null; }, true);
+} catch (e) { /* no window */ }
 const sprintHere = () => playing() && !!M && !M.cut && !demoOn() && (practice && practice.space ? !!drillLabels().c : M.phase === 'play');   // in a Skill Game, where its buttons have Sprint
 /* input.out is how far out the thumb is: past the edge it holds Sprint, as the button did. Asked as the thumb moves and once a frame (quiet), so that a
    thumb which never moved sprints on after a stop, and one that is gone never does */
 function stickEdge(quiet) {
   const m = input.out || 0, now = performance.now(); if (m >= TAPS.back) input.outAt = now;
-  const out = TAPS.on && sprintHere() && (m >= TAPS.edge || (!!input.edge && (m >= TAPS.back || (m >= TAPS.keep && now - (input.outAt || 0) < TAPS.grace))));
+  const out = sprintHere() && (m >= TAPS.edge || (!!input.edge && (m >= TAPS.back || (m >= TAPS.keep && now - (input.outAt || 0) < TAPS.grace))));
   if (out && !input.cDown && (input.src.c & 2)) input.src.c &= ~2;   // a stop in play let it go: the thumb is still out there, so it takes hold again
   if (out !== !!input.edge) {
     input.edge = out; stick.classList.toggle('edge', out);
@@ -41,7 +38,7 @@ function stickEdge(quiet) {
   }
   btn(input, 'c', 2, out);
 }
-const stickSprints = t => TAPS.on && lastDev === 'touch' && isHuman(t) && seatOfTeam(t) === 0;   // sprinting with the stick he is steered by: it never changes who that is. Switch does, and on Kids the game
+const stickSprints = t => isHuman(t) && !!inputOf(t)?.edge;   // sprinting with the stick he is steered by: it never changes who that is. Switch does, and on Kids the game
 function makeInput(seat) {
   const inp = {
     seat, jx:0, jy:0, aDown:false, bDown:false, cDown:false, aPressed:false, bPressed:false, cPressed:false, aCancel:false, bCancel:false, cCancel:false,
@@ -59,7 +56,7 @@ function makeInput(seat) {
     restore() {
       const pre = this.pre || { x:0, y:0 };
       if (this.seat === 0 && this.stickId !== null) {
-        const far = TAPS.on ? Math.max(STICK_R, pre.out || 0) : STICK_R; this.out = hyp(pre.x, pre.y)*far;   // as far out as the thumb was
+        const far = Math.max(STICK_R, pre.out || 0); this.out = hyp(pre.x, pre.y)*far;   // as far out as the thumb was
         this.ox = this.px - pre.x*far; this.oy = this.py - pre.y*far; placeStick(this.ox, this.oy);
         this.jx = pre.x; this.jy = pre.y; knob.style.transform = `translate(${pre.x*far}px,${pre.y*far}px)`;
       } else { this.jx = this.jy = 0; if (this.seat === 0) knob.style.transform = ''; }
@@ -95,13 +92,14 @@ function btn(inp, k, bit, down, as) {                      // one source's edge 
   const was = inp.src[k], now = down ? (was | bit) : (was & ~bit);
   if (now === was) return;
   inp.src[k] = now;
-  if (!was) { inp[k + 'Pressed'] = true; inp.as[k] = as || null; }
+  if (!was) { inp[k + 'Pressed'] = true; inp[k + 'Cancel'] = false; inp.as[k] = as || null; }   // a fresh press is never the last one's cancel: a key's or a controller's, as it takes over from a finger on the same button (touchLet)
   inp[k + 'Down'] = now !== 0;
 }
 let lastDev = 'touch';
 function setDev(d) {                                       // the last device that acted: the on-screen hints follow it
   if (d === lastDev) return;
   lastDev = d;
+  if (d !== 'touch') touchLet();
   const b = document.body;
   if (b) { b.classList.toggle('dev-kb', d === 'kb'); b.classList.toggle('dev-pad', d === 'pad'); }
   if (typeof pickHint === 'function') pickHint();          // the team screen's hint for the lift: a controller's only (src/ui-menus.js)
@@ -131,15 +129,14 @@ function stickRest(W, H, ins) {                            // the ring is 124px.
   const y = clamp(H - Math.max(118, ins.b + R + edge), 64 + R + edge, Math.max(64 + R + edge, H - R - edge));
   return { x, y };
 }
-const tagRoom = () => (TAPS.on ? { side:140, foot:74 } : TAG_ROOM);
-const TAG_ROOM = { side:208, foot:187 };                    // what the four buttons take of the right side (to Skill's left edge) and of the foot (to Sprint's top), over their margins: a word on the pitch keeps out of it
-function tagBox(ins) {                                     // where an on-pitch tag may sit. Insets 0: top 76, left 60, and 8px left of the diamond's Skill
+const TAG_ROOM = { side:140, foot:140 };                    // what the three buttons take of the right side (to Skill's left edge) and of the foot (to Kick's top), over their margins: a word on the pitch keeps out of it
+function tagBox(ins) {                                     // where an on-pitch tag may sit. Insets 0: top 76, left 60, and 8px left of Skill
   ins = ins || safeInsets();
-  return { top:Math.max(76, ins.t + 68), left:Math.max(60, ins.l + 8), right:Math.max(20, ins.r + 6) + tagRoom().side };
+  return { top:Math.max(76, ins.t + 68), left:Math.max(60, ins.l + 8), right:Math.max(20, ins.r + 6) + TAG_ROOM.side };
 }
 function bigLeft(ins) {                                    // where the big button starts across the screen, 8px clear of it: a close-up's bar and meter stop there. Two Player has no buttons on the screen
   ins = ins || safeInsets();
-  return V.W - (M && M.two ? 0 : Math.max(20, ins.r + 6) + (TAPS.on ? 82 : 156));
+  return V.W - (M && M.two ? 0 : Math.max(20, ins.r + 6) + 82);
 }
 function placeStick(x, y) {
   stick.style.left = x + 'px'; stick.style.top = y + 'px';
@@ -205,18 +202,18 @@ function onStickMove(e) {
   input.px = e.clientX; input.py = e.clientY;
   let dx = e.clientX - input.ox, dy = e.clientY - input.oy;
   const m = hyp(dx, dy);
-  const far = TAPS.on && !(M && M.cut) ? TAPS.drag : STICK_R;   // how far the thumb goes before the ring follows it
+  const far = M && M.cut ? STICK_R : TAPS.drag;   // how far the thumb goes before the ring follows it
   if (m > far) {
     const ex = m - far;
     input.ox += dx/m*ex; input.oy += dy/m*ex; placeStick(input.ox, input.oy);
     dx = dx/m*far; dy = dy/m*far;
   }
-  if (TAPS.on) {                                            // the edge of the page is the edge of the stick: no room is left there for the thumb to go further
-    const tight = (dx < -40 && e.clientX <= 10) || (dy > 40 && e.clientY >= window.innerHeight - 10);
+  {                                                         // the edge of the page is the edge of the stick: no room is left there for the thumb to go further
+    const tight = (dx < -14 && e.clientX <= 10) || (dy > 40 && e.clientY >= window.innerHeight - 10);
     input.out = tight ? TAPS.edge : Math.min(m, far); if (tight && m < STICK_R) { dx *= STICK_R/m; dy *= STICK_R/m; }
   }
   const run = Math.max(STICK_R, hyp(dx, dy)); input.jx = dx/run; input.jy = dy/run; input.padStick = false;
-  if (TAPS.on) stickEdge();
+  stickEdge();
   if (hyp(input.jx, input.jy) < 0.12) { input.jx = 0; input.jy = 0; }
   knob.style.transform = `translate(${dx}px,${dy}px)`;
 }
@@ -225,7 +222,7 @@ zone.addEventListener('pointerrawupdate', onStickMove);   // Chromium delivers t
 const endStick = e => {
   if (!e || e.pointerId !== input.stickId) return;
   input.stickId = null; input.stickTid = null; input.jx = input.jy = 0; if (!(input.gest && input.gest.pairs)) input.gest = null; input.latPeak = null; input.retook = false;   // a lifted thumb clears the old flick's history, but not the keys' (src/running-moves.js)
-  if (TAPS.on) { input.out = 0; stickEdge(true); }
+  input.out = 0; stickEdge(true);
   knob.style.transform = ''; stick.classList.remove('on'); restStick();
 };
 zone.addEventListener('pointerup', endStick);
@@ -236,14 +233,12 @@ zone.addEventListener('lostpointercapture', e => {         // the capture gone w
   if (!input.retook) { input.retook = true; try { zone.setPointerCapture(e.pointerId); kept = zone.hasPointerCapture(e.pointerId); } catch (err) { /* the pointer is gone */ } }
   if (!kept) endStick(e);
 });
-const ACTS = [['btnA', 'a'], ['btnB', 'b'], ['btnC', 'c'], ['btnM', 'mv']];
-const HIT_SLOP = 12;                                       // how far outside the diamond a miss still counts
-/* The button nearest the point, by its edge, Pass being the bigger: within HIT_SLOP of it, or anywhere between the four, where a thumb that meant
-   nothing does not land. Hidden or unlaid-out buttons are not there, nor is Skill without the ball: a finger on it is on nothing. */
+const ACTS = [['btnA', 'a'], ['btnB', 'b'], ['btnM', 'mv']];
+const HIT_SLOP = 12;                                       // how far outside a button a miss still counts
+/* The button nearest the point, by its edge, Pass being the bigger, within HIT_SLOP of it. Hidden or unlaid-out buttons are not there, nor is
+   Skill without the ball: a finger on it is on nothing. */
 function nearestAct(x, y) {
   let best = null, bd = Infinity;
-  const mid = id => { const el = $(id), r = el && !el.hidden ? el.getBoundingClientRect() : null; return r && r.width > 0 ? { x:r.left + r.width/2, y:r.top + r.height/2 } : null; };
-  const A = mid('btnA'), C = mid('btnC'), between = !!(A && C) && Math.abs(x - A.x)/Math.abs(C.x - A.x) + Math.abs(y - C.y)/Math.abs(A.y - C.y) <= 1.15;   // 1.15: past the line from centre to centre, or the outer half of a gap was nobody's
   for (const [id, key] of ACTS) {
     const el = $(id);
     if (!el || el.hidden) continue;
@@ -251,7 +246,7 @@ function nearestAct(x, y) {
     if (!(r.width > 0)) continue;
     const d = hyp(x - r.left - r.width/2, y - r.top - r.height/2) - r.width/2;
     if (skillOff(el)) { if (d <= 0) return null; continue; }
-    if ((d <= HIT_SLOP || between) && d < bd) { bd = d; best = { el, key, d }; }
+    if (d <= HIT_SLOP && d < bd) { bd = d; best = { el, key, d }; }
   }
   return best;
 }
@@ -271,15 +266,13 @@ function beginAct(el, key, e) {
   try { if (e && e.pointerId != null) el.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
   el._held = true; el._pointerId = e && e.pointerId != null ? e.pointerId : null; el._type = (e && e.pointerType) || ''; el._at = touchGen; el._no = null; el.classList.add('press');
   el._tid = tidOf(e); el._x = e ? +e.clientX || 0 : 0; el._y = e ? +e.clientY || 0 : 0;   // where it went down: its touch is named by that (the glass's own list, below)
-  if (key === 'mv') { el._spent = false; el._when = performance.now(); el._ts = e ? +e.timeStamp || 0 : 0; }
   setDev('touch'); btn(input, key, 2, true, touchDoes(key));
-  if (key === 'mv' && TAPS.on) { el._spent = true; if (!runAsk(input, skillTap()) || runCooling(ctrlOf(teamOfSeat(0)))) { el.classList.remove('no'); void el.offsetWidth; el.classList.add('no'); } }   // one tap, now. A shake of the button when nothing can come of it
+  if (key === 'mv') { if (!runAsk(input, skillTap()) || runCooling(ctrlOf(teamOfSeat(0)))) { el.classList.remove('no'); void el.offsetWidth; el.classList.add('no'); } }   // one tap, now. A shake of the button when nothing can come of it
   if (e && freed.by === e.pointerId && freed.keys.delete(key)) input[key + 'Cancel'] = false;   // this press let go of the button's stale hold on its way here: a fresh press, never a cancel
   ac();
 }
 function endAct(el, key, cancel, e) {
   if (!el._held || (el._pointerId != null && (!e || e.pointerId !== el._pointerId))) return;
-  if (key === 'mv' && !cancel) moveLift(el, e);
   el._held = false; el._pointerId = null; el._tid = null; el.classList.remove('press'); btn(input, key, 2, false);
   if (cancel && !input[key + 'Down']) input[key + 'Cancel'] = true; // cancel this action only when no other source still holds it
 }
@@ -290,43 +283,15 @@ function bindAct(el, key) {
   el.addEventListener('contextmenu', e => e.preventDefault());
 }
 for (const [id, key] of ACTS) bindAct($(id), key);
-/* ---------- the Skill button (27 Dec 2026; Move in 1.41)
-   The owner: "I've been trying to play on mobile with a double flick for the special moves and it's not working", then, from pictures: a
-   button of its own, flicked with the right thumb while the left one steers. The flick counts as soon as the finger has gone FLICK.px from
-   where it landed, whatever it does next, and is read by where it points on the screen (runAsk, src/running-moves.js). Let go inside
-   FLICK.tap s without one it is a tap, a Dummy; held longer the four names come up round it (moveNames) and letting go does nothing. One
-   finger owns it as it does Kick: a second one on it, a cancel, a pause, a close-up or the ball gone make nothing. Without the ball in open
-   play it stays in its place, faded (.off, updateHud), and is not there for a finger: no move, no sound, nothing pressed. */
-const FLICK = { px:16, tap:0.30 };
-function moveFlick(el, x, y) {                             // is the finger far enough from where it landed? Then that is the flick, once a press
-  const dx = x - el._x, dy = y - el._y;
-  if (el._spent || !(hyp(dx, dy) >= FLICK.px)) return false;
-  el._spent = true; runAsk(input, { x:dx, y:dy });
-  return true;
-}
-function moveMove(e) {
-  const el = $('btnM'); if (!el._held || el._spent || e.pointerId !== el._pointerId) return;
-  const all = e.getCoalescedEvents ? e.getCoalescedEvents() : null;
-  for (const p of all && all.length ? all : [e]) if (moveFlick(el, p.clientX, p.clientY)) return;   // out and back inside one frame is still a flick
-}
-function moveLift(el, e) {                                 // its own finger up: a flick so quick that only the lift tells of it, else a tap
-  if (el._spent || (e && Number.isFinite(e.clientX) && moveFlick(el, e.clientX, e.clientY))) return;
-  const up = e ? +e.timeStamp || 0 : 0;                    // by the fingers' own clock: a frame that hangs between the two is no rest of the thumb
-  if ((el._ts && up ? up - el._ts : performance.now() - el._when) < FLICK.tap*1000) runAsk(input, null);
-}
-$('btnM').addEventListener('pointermove', moveMove);
-$('btnM').addEventListener('pointerrawupdate', moveMove);
+const FLICK = { tap:0.30 };                                 // s: how long I may be held and still be a tap of it (src/running-moves.js)
 function moveDrop() { const el = $('btnM'); if (el._held) endAct(el, 'mv', true, { pointerId:el._pointerId }); }   // the button is going (updateHud): the finger on it holds nothing, and needs a fresh press
-let moveNamed = '';
-function moveNames() {                                     // a finger resting on it: what each way would do, on this camera (updateHud, once a frame)
-  const el = $('btnM'), on = !el.hidden && el._held && !el._spent && performance.now() - el._when >= FLICK.tap*1000;
-  const names = on ? runNames(0) : null, key = names ? JSON.stringify(names) : '';
-  if (key === moveNamed) return;
-  moveNamed = key; $('mv-names').hidden = !names; $('controls').classList.toggle('skill', !!names);   // the other three fade while they are up
-  if (names) for (const k of ['u', 'l', 'r', 'd']) { const n = $('mv-' + k); n.hidden = !names[k]; n.textContent = names[k]; }
+function touchLet() {                                      // a key or a controller has taken over: a finger still on the glass holds nothing
+  if (input.stickId != null) endStick({ pointerId:input.stickId });
+  for (const [id, key] of ACTS) { const el = $(id); if (el && el._held) endAct(el, key, true, { pointerId:el._pointerId }); }
 }
 cv.addEventListener('pointerdown', e => {                 // a tap in the gap falls through to the pitch. If it is within HIT_SLOP of a button, that button takes it
   if (!playing() || $('controls').hidden || demoOn()) return;
+  if (e.pointerId != null && e.pointerId === woke) return;
   const hit = nearestAct(e.clientX, e.clientY);
   if (hit) beginAct(hit.el, hit.key, e);
 });

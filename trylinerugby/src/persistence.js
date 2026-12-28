@@ -21,7 +21,7 @@ const DRILL_IDS = ['egg', 'circle', 'cones', 'tackle', 'kick', 'scrum', 'defend'
 const COACH_IDS = ['offload', 'step', 'tackle', 'duel', 'kick', 'pass', 'sprint', 'ruck'];   // fleeting moments first, then the ones that stay available. Appended only: a save's list is kept in this order
 const COACH_LINE = {
   offload: K_('Tap Pass: offload!'),
-  step: K_('Flick Skill to a side: side step'),
+  step: K_('Push to a side and tap Skill: side step'),
   stepPad: K_('Flick the right stick to a side: side step'),
   stepKey: K_('Tap one way, then the other: side step'),   // the keys' two quick presses (coachShow picks by the device)
   flick: K_('Flick across: side step'),              // the old input's line, with MOVES.run off (coachShow)
@@ -30,6 +30,7 @@ const COACH_LINE = {
   kick: K_('Hold it, let go in the gold'),
   pass: K_('Tap Pass to move it'),
   sprint: K_('Hold Sprint for a burst'),
+  sprintTouch: K_('Push the stick to its outer ring: sprint'),
   ruck: K_('Steer your player to the ball. The referee decides the rest'),
 };
 const HOME_LAST = ['champ', 'career', 'coach'];   // what Continue on the home picks up where both are under way: the one whose match started last (settings.last); coach: a Head Coach Test (src/coach.js), apart from the player career's. Since 20 Dec 2026 (the owner's five-mode menu) each has its own box's note and the home reads this nowhere: kept so saves round-trip, and for the tools (homeUnder)
