@@ -48,7 +48,7 @@ const NOSPRINT = !!process.env.NOSPRINT, NOSPRINTBALL = !!process.env.NOSPRINTBA
 // fends"); without it he lets go once a defender ahead is within 6m. It changes no draw: unset he plays as he did
 const HOLDSPRINT = !!process.env.HOLDSPRINT;
 const gauss = () => { let u = 0, v = 0; while (!u) u = R(); while (!v) v = R(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); };
-/* RUN_MOVES=0.5: the runner's moves (src/running-moves.js), asked for as a flick of the Move button is: he sees half his chances and makes
+/* RUN_MOVES=0.5: the runner's moves (src/running-moves.js), asked for as a flick of the Skill button is: he sees half his chances and makes
    one 0.1 to 0.25s after he sees it (two pushes of the stick, 0.2s longer, until 27 Dec 2026). Goose step: a man coming
    across or chasing 3 to 8m off with nobody square in front. The others are judged by when the man in front gets to him, 0.35 to
    0.8s off: the Side step when he is on his line, away from the next man; the Dummy with a team-mate out on one side; the Hand-off. RUN_WILD=1

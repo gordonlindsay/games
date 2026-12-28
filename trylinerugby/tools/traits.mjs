@@ -394,7 +394,9 @@ if (PL) PL.on = PL0;
 // 8. the marker: a gold star on each star's shoulder in the top view, through one line of render-match.js
 {
   const src = fs.readFileSync(new URL('../src/render-match.js', import.meta.url), 'utf8');
-  ok((src.match(/trait/gi) || []).length === 2 && /if \(M\.arcade\) traitMarks\(r\);/.test(src), 'render-match.js has one hook line for the marker');
+  ok((src.match(/trait/gi) || []).length === 2 && /if \(M\.arcade && !men\) traitMarks\(r\);/.test(src), 'render-match.js has one hook line for the marker, for the figures seen from above');
+  const behind = fs.readFileSync(new URL('../src/render-behind.js', import.meta.url), 'utf8');
+  ok(/for \(const p of BV\.order\) drawManBehind\(c, p, mine\);/.test(src) && (behind.match(/bvTraitStar\(at\.sx/g) || []).length === 1, 'and the 3D players in Top get theirs once, from the drawing they share with the other views');
   const fills = () => { let n = 0; globalThis.__ctxSpy = k => { if (k === 'fill') n++; }; R.marks(10); globalThis.__ctxSpy = null; return n; };
   D.view(844, 390); play(team('FRA'), team('IRE'));
   for (const p of T.M.players) { p.x = T.M.cam.x + (p.n - 4)*2; p.y = T.M.cam.y + p.team*3; }

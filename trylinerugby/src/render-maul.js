@@ -4,7 +4,8 @@
 function maulGeom(W, H, ins, two) {                        // where the bar and the strip sit; tools/maul.mjs measures them against the stick, the buttons and the hints cards
   ins = ins || { t:0, r:0, b:0, l:0 };
   const bw = W*0.34, bh = Math.max(8, H*0.022), sw = clamp(W*0.18, 110, 160), sh = sw*70/120, sx = W - Math.max(16, ins.r + 8) - sw;
-  return { bar:{ x:W*0.5 - bw/2, y:H*0.885, w:bw, h:bh }, strip:{ x:sx, y:two ? H*0.93 - sh - 10 : H*0.33, w:sw, h:sh }, call:{ y:H*(artReady() ? 0.29 : 0.37), size:H*0.17 } };   // two player: Player 2's hints card is top right and there is no Push button, so the strip sits bottom right
+  const over = two ? 0 : Math.max(0, W*0.67 + 10 + H*0.075 - bigLeft(ins));   // the scrum's: the far name clear of Push on a small phone
+  return { bar:{ x:W*0.5 - bw/2 - over, y:H*0.885, w:bw, h:bh }, strip:{ x:sx, y:two ? H*0.93 - sh - 10 : H*0.33, w:sw, h:sh }, call:{ y:H*(artReady() ? 0.29 : 0.37), size:H*0.17 } };   // two player: Player 2's hints card is top right and there is no Push button, so the strip sits bottom right
 }
 const maulCol = t => (M.two ? ringCol(t) : isHuman(t) ? C.ctrl : showCol(t));   // a pack's colour on the bar and the strip: yours gold, theirs their shirt (two player: each seat's)
 const MAUL_MEN = [[-0.66, -0.3, 1], [-0.66, 0.38], [-1.16, -0.05], [-1.62, 0.3], [0.66, -0.3], [0.66, 0.38], [1.16, 0.05], [1.62, -0.25]];   // [along the drive, across (far +), the carrier]: the attack's four behind the line of contact, the defence's in front

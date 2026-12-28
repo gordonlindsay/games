@@ -542,8 +542,8 @@ begin('render');
   ok(['BIND', 'DRIVE', 'MAUL · ENG BALL', 'MAUL · FRA BALL'].every(t => texts.has(t)) && texts.has('ENG') && texts.has('FRA'), `the calls, the title and the bar's codes are drawn (${[...texts].filter(t => /BIND|DRIVE|MAUL/.test(t)).join(', ')})`);
   for (const [W, H] of [[844, 390], [667, 375]]) {
     const G = L.geom(W, H), B = G.bar, S = G.strip;
-    ok(B.x > 158 + 8 && B.x + B.w < W - 108 - 8 && B.y + B.h < H, `${W}x${H}: the bar sits between the stick's ring and Push (${B.x.toFixed(0)} to ${(B.x + B.w).toFixed(0)})`);
-    ok(S.x + S.w <= W - 16 && S.y >= 120 && S.y + S.h < H - 114 - 8, `${W}x${H}: the strip sits right, under Pause and above Push (${S.x.toFixed(0)},${S.y.toFixed(0)} ${S.w.toFixed(0)}x${S.h.toFixed(0)})`);
+    ok(B.x > 158 + 8 && B.x + B.w < W - 168 - 8 && B.y + B.h < H, `${W}x${H}: the bar sits between the stick's ring and Push (${B.x.toFixed(0)} to ${(B.x + B.w).toFixed(0)})`);
+    ok(S.x + S.w <= W - 16 && S.y >= 120 && S.y + S.h < H - 112 - 8, `${W}x${H}: the strip sits right, under Pause and above Push (${S.x.toFixed(0)},${S.y.toFixed(0)} ${S.w.toFixed(0)}x${S.h.toFixed(0)})`);
   }
 }
 done('10 render');

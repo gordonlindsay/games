@@ -87,7 +87,7 @@ function duelCam(c) {
         const z = a.x - qc.camX;
         if (z < 0.8) continue;
         const k = cam.F/z, sx = cam.cx + k*(a.y - qc.camY), top = cam.hz + k*(cam.h - 1.9), bot = cam.hz + k*cam.h;
-        if (sx - 0.45*k < 0.05*V.W || sx + 0.45*k > V.W - 124 || top < 0.07*V.H + 4 || bot > 0.93*V.H - 4 || (sx < 180 && bot > V.H - 190)) ok = false;
+        if (sx - 0.45*k < 0.05*V.W || sx + 0.45*k > V.W - (bot > V.H - 128 ? 184 : 124) || top < 0.07*V.H + 4 || bot > 0.93*V.H - 4 || (sx < 180 && bot > V.H - 190)) ok = false;
       }
     }
     if (ok) break;

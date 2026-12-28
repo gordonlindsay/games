@@ -13,7 +13,7 @@ const BV_PRESET = [null, { ch:7.5, back:19, fy:0.60 }, { ch:10, back:22, fy:0.58
 const BV_TIERS = [28, 64];                                  // sprite cells, in device pixels per metre
 const BV_CELL = { stand:{ w:1.4, h:2.3, ox:0.7, oy:2.1 }, lying:{ w:2.6, h:1.2, ox:0.6, oy:0.7 } };   // in T, with the feet at ox, oy: 0.1T clear of the tallest head style
 const BV_RING = 0.6;                                        // the ring's base radius in metres: a top-down ring's radius would swallow a standing man
-const BV = { on:false, cam:null, M:null, rt:0, tx:0, ty:0, order:[], cells:[], edges:[], men:new WeakMap(), bakes:0, baked:0, star:null, fontsReady:false, fontsArmed:false, fade:1 };
+const BV = { on:false, cam:null, M:null, rt:0, tx:0, ty:0, order:[], cells:[], edges:[], men:new WeakMap(), bakes:0, baked:0, star:null, tall:0, fontsReady:false, fontsArmed:false, fade:1 };
 const behindOn = () => settings.cam > 0 && playing() && !M.two && !M.auto && !practice;
 function stickTurn(seat) {                                  // the direction of the team this seat plays: 0 means the stick is read as it always was
   if (!behindOn()) return seat === 0 ? dvTurn() : 0;         // a Training Ground game may have a behind view of its own
@@ -571,7 +571,7 @@ function edgeTagAt(x, y, ins) {                             // where a tag for a
   let ex = clamp(x, lo, hi), ey = clamp(y, m + I.t, H - m - I.b);
   if (ey < 88 && Math.abs(ex - W/2) < 170) ey = 88;          // the scorebug, the clock and the sign under it
   if (ey < 72 && ex > W - 84 - I.r) ey = 72;                 // the pause button
-  const floor = H - 128 - I.b, wall = W - 205 - I.r;         // the Pass, Kick and Sprint buttons fill the corner
+  const floor = H - TAG_ROOM.foot - Math.max(16, I.b + 4), wall = W - 205 - I.r;   // the four buttons fill the corner: over Sprint up the side, left of Pass along the foot
   if (ey > floor && ex > wall) { if (ex > W - 100 - I.r) ey = floor; else ex = wall; }
   const st = stickRest(W, H, I), R = 62 + BV_TAG.r + 5, dx = ex - st.x;   // the thumb rests on the stick: a tag there is under it
   if (Math.abs(dx) < R) {

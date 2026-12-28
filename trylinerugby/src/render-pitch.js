@@ -130,7 +130,7 @@ function drawPlayer(p, r) {
   }
   if (ART_ARMS.p === p) passArms(p, sx, sy, r, kit);        // the follow-through after a pass (PASS_LEN)
 }
-function drawTags(dt, r, at) {                             // on-pitch tags: chalk, outlined, rising 14px over 0.7s, fading over the last 0.25s, at most two
+function drawTags(dt, r, at, tall = 0) {                             // on-pitch tags: chalk, outlined, rising 14px over 0.7s, fading over the last 0.25s, at most two
   if (M.fx.length) {                                       // the Big Hit's impact ring grows from 0.3m to 1.6m over 0.22s
     for (const f of M.fx) { const u = clamp(f.t/0.22, 0, 1), [x, y] = toS(f.x, f.y); ctx.strokeStyle = `rgba(255,255,255,${(0.8*(1 - u)).toFixed(3)})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, (0.3 + 1.3*u)*V.s, 0, 7); ctx.stroke(); f.t += dt; }
     M.fx = M.fx.filter(f => f.t < 0.22);
@@ -142,8 +142,8 @@ function drawTags(dt, r, at) {                             // on-pitch tags: cha
     if (t.call) continue;                                          // a possession call is drawn on its own, over the men's marks (drawCalls)
     const u = clamp(t.t/0.7, 0, 1), a = t.t > 0.45 ? clamp(1 - (t.t - 0.45)/0.25, 0, 1) : 1;
     let [x, y] = toS(t.x, t.y);
-    const edge = tagBox();                                          // insets 0: 76 / 60 / W-200, as before. A right inset walks the clamp in with the buttons
-    y = Math.max(edge.top, y - 2.2*r - 14*u); x = clamp(x, edge.left, V.W - edge.right);
+    const edge = tagBox();                                          // insets 0: 76 / 60 / W-228, clear of the buttons. A right inset walks the clamp in with them
+    y = Math.max(edge.top, y - 2.2*r - 14*u - tall); x = clamp(x, edge.left, V.W - edge.right);
     /* The word of the man a person runs (24 Dec 2026): he runs up the screen as fast as it rises, so his pointer and the ball's marker sat on
        it. In open play it goes with him, over that stack, or under or beside him where the banner, the top of the frame or the other person's
        man is in the way, by the possession call's own rules (callPlace, callSpot). Once play stops it stays where he was: a restart moves him.
@@ -258,7 +258,7 @@ function passArms(p, sx, sy, r, kit) {
   ctx.beginPath(); ctx.moveTo(sx + nx, sy + ny); ctx.lineTo(hx, hy); ctx.moveTo(sx - nx, sy - ny); ctx.lineTo(hx, hy); ctx.stroke();
   ctx.globalAlpha = 1;
 }
-function drawBall(r) {
+function drawBall(r, men) {                              // men: among the 3D players, who are taller than the lift: it leaves and meets their hands at the height of them
   const b = M.ball, s = V.s;
   const [gx, gy] = toS(b.x, b.y);
   const rx = Math.max(4.4, 0.4*s);
@@ -267,7 +267,7 @@ function drawBall(r) {
   if (roll != null) { ctx.fillStyle = 'rgba(0,0,0,.12)'; ellipse(gx, gy, rx*(0.9 + 0.5*(1 - scG))*1.25, rx*(0.55 + 0.3*(1 - scG))*1.25); ctx.fill(); }   // a pass: a soft edge round the shadow, wider and fainter as the ball climbs off it
   ctx.fillStyle = 'rgba(0,0,0,.32)'; ctx.globalAlpha = 0.45 + 0.55*scG;
   ellipse(gx, gy, rx*0.9*scG, rx*0.55*scG); ctx.fill(); ctx.globalAlpha = 1;
-  const lift = b.z*s*0.55, sc = 1 + Math.min(b.z, 20)*0.035;
+  const lift = men ? s*(Math.min(b.z, 1.2)*1.5 + Math.max(0, b.z - 1.2)*0.55) : b.z*s*0.55, sc = 1 + Math.min(b.z, 20)*0.035;
   let ang = 0;
   if (b.state === 'held') { const [fx, fy] = svec(b.carrier.fx, b.carrier.fy); ang = Math.atan2(fy, fx); }
   else { const [vx, vy] = svec(b.vx, b.vy); if (hyp(vx, vy) > 0.5) ang = Math.atan2(vy, vx); }

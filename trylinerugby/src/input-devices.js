@@ -149,7 +149,7 @@ function padDoes(P, seat, i) {
   if (c) {
     if (i === BMAP.big) return ['a'];
     if (i === BMAP.top) return c.kind === 'goal' && (c.g.type !== 'drop' || c.g.watch) ? ['a'] : ['b'];
-    return i === BMAP.small && (c.after || cutHas(c) !== t) ? ['a'] : null;
+    return i === BMAP.small && (c.after || cutHas(c) !== t || (M.kids && c.duel)) ? ['a'] : null;   // Kids: any press counts (kidsDuelAct)
   }
   if (practice && practice.space) return i === BMAP.big || i === BMAP.small ? ['a'] : i === BMAP.top ? ['b'] : null;   // a Skill Game with one button of its own: X, and Circle, which is Tackle
   if (M.phase !== 'play') return null;                     // a kick-off, a ruck: the ball is nobody's to play yet
@@ -237,6 +237,7 @@ function pollPads() {
         continue;                                         // ignore simultaneous buttons on both pads even on the skip frame
       }
       if (!now) padLift(P, inp, i, bit);
+      else if (!menu && i <= BMAP.l1 && typeof S3 !== 'undefined' && S3.ruck) { if (S3.ruck.t > 0.35) S3.ruck.press = true; }   // a scene in play: any button skips it, as any touch does, and is nothing else
       else if (!menu) { const does = padDoes(P, seat, i); if (does) padPress(P, inp, i, does, bit); else if (i === BMAP.rs && P.std) runAsk(inp, null); }   // the right stick pressed in: a Dummy
       if (i === BMAP.big) { if (now && menu) navPress(seat); }
       else if (i === BMAP.small) { if (now && menu) { if (M && M.paused) resume(); else navBack(seat); } }

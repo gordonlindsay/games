@@ -642,7 +642,7 @@ function kickScene(cam, g, P, tau, tf) {
   return items.sort((p, q) => q.z - p.z);
 }
 function drawMeter(g, g0, tf) {
-  const { W, H } = g0, x = 0.62*W, y0 = 0.40*H, y1 = 0.86*H, w = 16, h = y1 - y0, a0 = ctx.globalAlpha;
+  const { W, H } = g0, x = kickMeterX(W), y0 = 0.40*H, y1 = 0.86*H, w = 16, h = y1 - y0, a0 = ctx.globalAlpha;
   let alpha = 1;
   if (tf >= 0) { alpha = 1 - tf/0.4; if (alpha <= 0) return; }
   const yOf = m => y1 - clamp(m, 0, 1)*h, lo = g.lo, hi = g.hi, m = g.m;
@@ -684,10 +684,11 @@ function drawWindChip(g, cam, g0) {
   ctx.font = `800 22px 'Big Shoulders Display', Impact, sans-serif`; ctx.fillStyle = W.mph >= 15 ? '#ff8466' : '#f1eee4';
   ctx.fillText(calm ? T_('CALM') : (windMph() ? T_('{0} MPH', Math.round(W.mph)) : T_('{0} km/h', Math.round(W.mph*1.609344))), x + 52, y + 31);
 }
+const kickMeterX = W => Math.min(0.62*W, bigLeft() - 24);     // the power meter: left of the button it belongs to on a small phone too
 function layoutOf(c) {                                        // the framing, for the tests
   const g = c.g, cam = kickCam(g), W = V.W, H = V.H;
   const l = pr(cam, 110, 32.2, 3), r = pr(cam, 110, 37.8, 3), tl = pr(cam, 110, 32.2, KICK.upH), tr = pr(cam, 110, 37.8, KICK.upH), b = pr(cam, g.x, g.y, 0);
-  return { gapPx:Math.abs(r.sx - l.sx), ballY:b.sy, topsY:Math.min(tl.sy, tr.sy), meter:{ x:0.62*W, y:0.40*H, w:16, h:0.46*H }, chip:{ x:16, y:0.07*H + 6, w:116, h:44 }, ball:{ x:b.sx, y:b.sy } };
+  return { gapPx:Math.abs(r.sx - l.sx), ballY:b.sy, topsY:Math.min(tl.sy, tr.sy), meter:{ x:kickMeterX(W), y:0.40*H, w:16, h:0.46*H }, chip:{ x:16, y:0.07*H + 6, w:116, h:44 }, ball:{ x:b.sx, y:b.sy } };
 }
 /* A front- or back-on player. sx, sy: feet in px; k: px per metre. */
 function figFB(sx, sy, k, team, o) {

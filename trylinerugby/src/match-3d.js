@@ -1,12 +1,12 @@
 /* ---------- the match's players in 3D (27 Dec 2026) ----------
    The owner, of samples beside the pictures of before: "Build the sturdier ones"; and "any modern phone is ok so no need to ... build an inferior low
    grade version". So there is one of it. The players of a match are the 3D replay's own people (src/people-3d.js), in its own finish, drawn as they are
-   needed: in open play and at a ruck in Low, Mid, High and Side, and in every view at a scrum, a lineout, a maul and a kick at goal.
+   needed: in open play and at a ruck in every view (Top's way of laying them is topCam, src/render-match.js), and in every view at a scrum, a lineout, a maul and a kick at goal.
    How: a player is asked for by the same clip and frame as before (artPose, src/render-art.js). What was asked for in one frame is drawn together at
    the start of the next, each in a cell of one WebGL picture, copied once to a plain canvas; the match then lays the cells down in its own order, so
    that the rings, the ball and the posts keep their places. A pose is one frame old, which nobody can see; where a player stands is this frame's.
    The Skill Games have them too (src/render-drill.js): there the ready card is the quiet, and a game's next go takes what the last one made.
-   The pictures of before are what shows until the people's file is in, with no WebGL 2, or if the graphics fail; and still behind the menus and with
+   The pictures of before are what shows until the people's file is in, with no WebGL 2, or if the graphics fail (in Top those are the figures seen from above); and still behind the menus and with
    more than sixteen on the pitch. MATCH3D={"on":false} is the game before it.
    Drawing only: no random number, player or clock of the match is touched. */
 const MATCH3D = { on:true, size:1.08, wide:1.1, edge:0.6, ball:1.35, rim:0.9, least:5, gap:12, far:44, turn:{ 1:[36, 44], '-1':[45, 50] } };   // size, wide: larger and broader than the replay's, to read from the high camera. edge: pixels of dark round them. gap: milliseconds between two drawings, so about sixty a second at most. far: under this many dots to a metre nobody can see a player's shadow on himself, and none is drawn

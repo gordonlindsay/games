@@ -3,8 +3,8 @@
    One slot a seat. Slot 0 is fed by touch, the keyboard and (in one player) every controller; in two player the keyboard is
    split in halves and a controller feeds the seat that claimed it. A button is a bitmask of the sources holding it (1 the
    keyboard, 2 touch, 4 << index a controller), so an idle pad can never let go of a key you are holding. The tools write
-   aDown / aPressed directly, as they always have. as: what a controller's press was for when it was made (padDoes, src/input-devices.js);
-   nothing from a finger or a key, whose button does what its word says. mv: a runner's move asked for (runAsk, src/running-moves.js).
+   aDown / aPressed directly, as they always have. as: what a controller's or a finger's press was for when it was made (padDoes,
+   src/input-devices.js; touchDoes, below); nothing from a key, whose button does what its word says. mv: a runner's move asked for (runAsk, src/running-moves.js).
    ========================================================= */
 const KEYDIR = { KeyW:[0,-1], ArrowUp:[0,-1], PadUp:[0,-1], KeyS:[0,1], ArrowDown:[0,1], PadDown:[0,1], KeyA:[-1,0], ArrowLeft:[-1,0], PadLeft:[-1,0], KeyD:[1,0], ArrowRight:[1,0], PadRight:[1,0] };
 const zone = $('zone'), stick = $('stick'), knob = $('knob');
@@ -88,9 +88,14 @@ function stickRest(W, H, ins) {                            // the ring is 124px.
   const y = clamp(H - Math.max(118, ins.b + R + edge), 64 + R + edge, Math.max(64 + R + edge, H - R - edge));
   return { x, y };
 }
-function tagBox(ins) {                                     // where an on-pitch tag may sit. Insets 0 is the old box (top 76, left 60, 200px clear of the right edge)
+const TAG_ROOM = { side:208, foot:187 };                    // what the four buttons take of the right side (to Skill's left edge) and of the foot (to Sprint's top), over their margins: a word on the pitch keeps out of it
+function tagBox(ins) {                                     // where an on-pitch tag may sit. Insets 0: top 76, left 60, and 8px left of the diamond's Skill
   ins = ins || safeInsets();
-  return { top:Math.max(76, ins.t + 68), left:Math.max(60, ins.l + 8), right:Math.max(20, ins.r) + 180 };
+  return { top:Math.max(76, ins.t + 68), left:Math.max(60, ins.l + 8), right:Math.max(20, ins.r + 6) + TAG_ROOM.side };
+}
+function bigLeft(ins) {                                    // where the big button starts across the screen, 8px clear of it: a close-up's bar and meter stop there. Two Player has no buttons on the screen
+  ins = ins || safeInsets();
+  return V.W - (M && M.two ? 0 : Math.max(20, ins.r + 6) + 156);
 }
 function placeStick(x, y) {
   stick.style.left = x + 'px'; stick.style.top = y + 'px';
@@ -181,29 +186,42 @@ zone.addEventListener('lostpointercapture', e => {         // the capture gone w
   if (!kept) endStick(e);
 });
 const ACTS = [['btnA', 'a'], ['btnB', 'b'], ['btnC', 'c'], ['btnM', 'mv']];
-const HIT_SLOP = 12;                                       // a miss in the 17px gap between B and Sprint lands within this of one circle
-function nearestAct(x, y) {                                // the button whose circle, grown by HIT_SLOP, contains the point and whose centre is nearest. Hidden or unlaid-out buttons are not there
+const HIT_SLOP = 12;                                       // how far outside the diamond a miss still counts
+/* The button nearest the point, by its edge, Pass being the bigger: within HIT_SLOP of it, or anywhere between the four, where a thumb that meant
+   nothing does not land. Hidden or unlaid-out buttons are not there, nor is Skill without the ball: a finger on it is on nothing. */
+function nearestAct(x, y) {
   let best = null, bd = Infinity;
+  const mid = id => { const el = $(id), r = el && !el.hidden ? el.getBoundingClientRect() : null; return r && r.width > 0 ? { x:r.left + r.width/2, y:r.top + r.height/2 } : null; };
+  const A = mid('btnA'), C = mid('btnC'), between = !!(A && C) && Math.abs(x - A.x)/Math.abs(C.x - A.x) + Math.abs(y - C.y)/Math.abs(A.y - C.y) <= 1.15;   // 1.15: past the line from centre to centre, or the outer half of a gap was nobody's
   for (const [id, key] of ACTS) {
     const el = $(id);
     if (!el || el.hidden) continue;
     const r = el.getBoundingClientRect();
     if (!(r.width > 0)) continue;
-    const cx = r.left + r.width/2, cy = r.top + r.height/2, d = hyp(x - cx, y - cy);
-    if (d <= r.width/2 + HIT_SLOP && d < bd) { bd = d; best = { el, key, d }; }
+    const d = hyp(x - r.left - r.width/2, y - r.top - r.height/2) - r.width/2;
+    if (skillOff(el)) { if (d <= 0) return null; continue; }
+    if ((d <= HIT_SLOP || between) && d < bd) { bd = d; best = { el, key, d }; }
   }
   return best;
 }
+const skillOff = el => el.classList.contains('off');        // Skill without the ball (updateHud)
+/* What a finger's press is for, in open play: the word on the button as it went down, which it keeps, as a controller's does (padDoes,
+   src/input-devices.js). The ball lost or won in the very step of the press, a Pass is no Tackle and a Switch no Kick. */
+function touchDoes(key) {
+  if ((key !== 'a' && key !== 'b') || !M || M.cut || M.tut || M.phase !== 'play' || (practice && practice.space)) return null;
+  const t = teamOfSeat(0); if (t < 0) return null;
+  return ourBall(t) ? (key === 'a' ? 'pass' : 'kick') : key === 'a' ? 'tackle' : 'switch';
+}
 function beginAct(el, key, e) {
-  if (demoOn()) return;
+  if (demoOn() || skillOff(el)) return;
   if (el._held && e && e.pointerId != null && fingerGone(el, el._pointerId, e)) endAct(el, key, false, { pointerId:el._pointerId });   // its old finger is off the glass: let go (the frame sees this press, never a release) and this one takes it
   if (el._held) { if (e && e.pointerId != null) el._no = fingerOf(e); return; } // one finger owns an action until its own release or cancellation
   if (e && e.preventDefault) e.preventDefault();
   try { if (e && e.pointerId != null) el.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
   el._held = true; el._pointerId = e && e.pointerId != null ? e.pointerId : null; el._type = (e && e.pointerType) || ''; el._at = touchGen; el._no = null; el.classList.add('press');
   el._tid = tidOf(e); el._x = e ? +e.clientX || 0 : 0; el._y = e ? +e.clientY || 0 : 0;   // where it went down: its touch is named by that (the glass's own list, below)
-  if (key === 'mv') { el._spent = false; el._when = performance.now(); }
-  setDev('touch'); btn(input, key, 2, true);
+  if (key === 'mv') { el._spent = false; el._when = performance.now(); el._ts = e ? +e.timeStamp || 0 : 0; }
+  setDev('touch'); btn(input, key, 2, true, touchDoes(key));
   if (e && freed.by === e.pointerId && freed.keys.delete(key)) input[key + 'Cancel'] = false;   // this press let go of the button's stale hold on its way here: a fresh press, never a cancel
   ac();
 }
@@ -220,13 +238,14 @@ function bindAct(el, key) {
   el.addEventListener('contextmenu', e => e.preventDefault());
 }
 for (const [id, key] of ACTS) bindAct($(id), key);
-/* ---------- the Move button (27 Dec 2026)
+/* ---------- the Skill button (27 Dec 2026; Move in 1.41)
    The owner: "I've been trying to play on mobile with a double flick for the special moves and it's not working", then, from pictures: a
    button of its own, flicked with the right thumb while the left one steers. The flick counts as soon as the finger has gone FLICK.px from
    where it landed, whatever it does next, and is read by where it points on the screen (runAsk, src/running-moves.js). Let go inside
    FLICK.tap s without one it is a tap, a Dummy; held longer the four names come up round it (moveNames) and letting go does nothing. One
-   finger owns it as it does Kick: a second one on it, a cancel, a pause, a close-up or the ball gone make nothing. */
-const FLICK = { px:20, tap:0.30 };
+   finger owns it as it does Kick: a second one on it, a cancel, a pause, a close-up or the ball gone make nothing. Without the ball in open
+   play it stays in its place, faded (.off, updateHud), and is not there for a finger: no move, no sound, nothing pressed. */
+const FLICK = { px:16, tap:0.30 };
 function moveFlick(el, x, y) {                             // is the finger far enough from where it landed? Then that is the flick, once a press
   const dx = x - el._x, dy = y - el._y;
   if (el._spent || !(hyp(dx, dy) >= FLICK.px)) return false;
@@ -240,7 +259,8 @@ function moveMove(e) {
 }
 function moveLift(el, e) {                                 // its own finger up: a flick so quick that only the lift tells of it, else a tap
   if (el._spent || (e && Number.isFinite(e.clientX) && moveFlick(el, e.clientX, e.clientY))) return;
-  if (performance.now() - el._when < FLICK.tap*1000) runAsk(input, null);
+  const up = e ? +e.timeStamp || 0 : 0;                    // by the fingers' own clock: a frame that hangs between the two is no rest of the thumb
+  if ((el._ts && up ? up - el._ts : performance.now() - el._when) < FLICK.tap*1000) runAsk(input, null);
 }
 $('btnM').addEventListener('pointermove', moveMove);
 $('btnM').addEventListener('pointerrawupdate', moveMove);
@@ -250,7 +270,7 @@ function moveNames() {                                     // a finger resting o
   const el = $('btnM'), on = !el.hidden && el._held && !el._spent && performance.now() - el._when >= FLICK.tap*1000;
   const names = on ? runNames(0) : null, key = names ? JSON.stringify(names) : '';
   if (key === moveNamed) return;
-  moveNamed = key; $('mv-names').hidden = !names;
+  moveNamed = key; $('mv-names').hidden = !names; $('controls').classList.toggle('skill', !!names);   // the other three fade while they are up
   if (names) for (const k of ['u', 'l', 'r', 'd']) { const n = $('mv-' + k); n.hidden = !names[k]; n.textContent = names[k]; }
 }
 cv.addEventListener('pointerdown', e => {                 // a tap in the gap falls through to the pitch. If it is within HIT_SLOP of a button, that button takes it
