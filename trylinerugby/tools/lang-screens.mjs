@@ -247,8 +247,8 @@ function pageHelpers(T, env) {
   }).filter(([, by]) => by > 1);
   /* A button with something of its own page over all of it, so no tap reaches it (26 Dec 2026: the strip round a pinned button lay over the whole close season).
      Asked at its middle and at four points round it: a tick box over the end of a row (Squad Day) leaves the row the rest. A card over the page is another
-     layer; a button that is pinned covers what scrolls under it, which scrolls out from it */
-  const coveredButtons = () => [...document.querySelectorAll('button')].filter(b => b.checkVisibility({ visibilityProperty:true, opacityProperty:true })).map(b => {
+     layer; a button that is pinned covers what scrolls under it, which scrolls out from it. Skill without the ball is there to be gone through (1.42) */
+  const coveredButtons = () => [...document.querySelectorAll('button:not(.act.off)')].filter(b => b.checkVisibility({ visibilityProperty:true, opacityProperty:true })).map(b => {
     const r = b.getBoundingClientRect(), own = b.closest('.modal, .screen'); if (r.width <= 1 || r.height <= 1) return null;
     let top = 0, low = innerHeight; for (let p = b.parentElement; p; p = p.parentElement) if (/auto|scroll|hidden|clip/.test(getComputedStyle(p).overflowY)) { const q = p.getBoundingClientRect(); top = Math.max(top, q.top); low = Math.min(low, q.bottom); }   // what of it shows in its own list
     let by = null;
