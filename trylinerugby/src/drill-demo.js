@@ -108,9 +108,9 @@ function demoPad(gp, P) {                                  // the pad's edges ar
     const was = !!P.b[i], now = padDown(B[i], i, was);
     if (now === was) continue;
     P.b[i] = now;
-    if (now) { setDev('pad'); if (i === BMAP.start) skip = true; else if (i === BMAP.big) { navClick($('demo-skip')); if (!demoOn()) return; } }
+    if (now) { setDev('pad'); if (i === BMAP.start) skip = true; else if (i === BMAP.big) navClick($('demo-skip')); }
   }
-  if (skip) demoSkip();
+  if (skip && demoOn()) demoSkip();                        // every button is read first, X's Skip or not: one held with it is no new press on the ready card
 }
 
 /* ---------- the pilots ----------

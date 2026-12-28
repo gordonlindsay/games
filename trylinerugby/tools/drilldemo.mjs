@@ -157,8 +157,8 @@ ok(X.demoLast().why === 'cap' && !X.demoLast().ok && S().ready && clean() && gho
   ok(clean() && S().ready, 'and what was held can\'t fire afterwards');
   P.leave();
   // X is Skip's own press (28 Dec 2026: Skip wore a ring and X did nothing)
-  unsee(); P.start('tackle'); for (let i = 0; i < 60; i++) T.update(STEP); H.padStub([pad]); H.fire('gamepadconnected', { gamepad:pad }); T.pollPads(); pad.buttons[0] = { pressed:true, value:1 }; T.pollPads();
-  ok(!demo() && S().ready && !(inp.src.a & 4), 'X on a controller presses Skip'); pad.buttons[0] = { pressed:false, value:0 }; T.pollPads(); H.fire('gamepaddisconnected', { gamepad:pad });
+  unsee(); P.start('tackle'); for (let i = 0; i < 60; i++) T.update(STEP); H.padStub([pad]); H.fire('gamepadconnected', { gamepad:pad }); T.pollPads(); pad.buttons[0] = { pressed:true, value:1 }; pad.buttons[1] = { pressed:true, value:1 }; T.pollPads();
+  ok(!demo() && S().ready && !(inp.src.a & 4), 'X on a controller presses Skip'); T.pollPads(); ok(!!S() && S().ready, 'and Circle, held with it, does not leave the ready card'); pad.buttons[0] = pad.buttons[1] = { pressed:false, value:0 }; T.pollPads(); H.fire('gamepaddisconnected', { gamepad:pad });
   P.leave(); H.padStub([]);
 }
 

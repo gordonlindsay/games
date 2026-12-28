@@ -25,8 +25,10 @@ function padLearn(gp, got) {
   if (!Object.keys(got).length) return null;
   const was = padKept(gp), sony = got.bottom === 1 && got.left === 0, ps3 = got.bottom === 14 && got.top === 12, b = (ps3 ? PAD_PS3 : sony ? PAD_SONY : was ? was.b : padSony(gp) ? PAD_SONY : PAD_ORDER).slice();
   for (const s of PAD_STEPS) if (s.at != null && got[s.id] != null) { const from = b.indexOf(got[s.id]); if (from >= 0) b[from] = b[s.at]; b[s.at] = got[s.id]; }
-  const R = got.right2, U = got.up2;
-  return { b, sony:ps3 ? false : sony || (was ? !!was.sony : padSony(gp)), d:got.up || (was && was.d) || null, rs:R ? { x:R.i, sx:R.s, y:U ? U.i : gp.axes[R.i + 1] < -0.9 && gp.axes.length > 5 ? 5 : R.i + 1, sy:U ? -U.s : 1 } : (was && was.rs) || null };
+  const R = got.right2, U = got.up2, old = was && was.rs, x = R ? R.i : old ? old.x : 2, trig = gp.axes[x + 1] < -0.9 || (gp.mapping !== 'standard' && sony);   // each way on its own: one skipped keeps what it had, or the usual axis (the second of the pair, or past the triggers)
+  const rs = R || U ? { x, sx:R ? R.s : old ? old.sx : 1, y:U ? U.i : old ? old.y : trig && gp.axes.length > 5 ? 5 : x + 1, sy:U ? -U.s : old ? old.sy : 1 } : old || null;
+  if (rs && rs.x === rs.y) rs.y = x + 1;
+  return { b, sony:ps3 ? false : sony || (was ? !!was.sony : padSony(gp)), d:got.up || (was && was.d) || null, rs };
 }
 
 /* ---------- the card ---------- */
