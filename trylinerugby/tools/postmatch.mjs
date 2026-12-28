@@ -172,7 +172,7 @@ await (async () => {
       D.startMatch(nat('RSA', 'women'), nat('NZL', 'women'), false); $('md-skip').click(); T.M.phase = 'play'; D.updateHud(); await frame();
       const ink = el => { const g = getComputedStyle(el); return g.fontFamily + g.fontSize + g.padding; };
       out.held = ['btnA', 'btnB', 'btnC'].map(id => { const was = ink($(id)); $(id).classList.add('press'); const now = ink($(id)); $(id).classList.remove('press'); return was === now; }).every(Boolean);
-      $('lb').textContent = 'Switch'; out.room = [['btnB', 'lb', 4], ['btnC', 'lc', 11]].map(([b, l, ring]) => Math.round(Math.min(words($(l)).left - box($(b)).left - ring, box($(b)).right - ring - words($(l)).right)));
+      $('lb').textContent = 'Switch'; out.room = [['btnB', 'lb', 4], ['btnC', 'lc', 7]].map(([b, l, ring]) => Math.round(Math.min(words($(l)).left - box($(b)).left - ring, box($(b)).right - ring - words($(l)).right)));
       $('b-pause').click(); $('pz-cam-note').hidden = false; await frame();
       out.pause = { up:!$('m-pause').hidden, names:$('pz-score').textContent.length, over:$('m-pause').scrollHeight - $('m-pause').clientHeight, seen:['pz-resume', 'pz-skip', 'pz-quit'].filter(inView).length };
       $('pz-resume').click();
