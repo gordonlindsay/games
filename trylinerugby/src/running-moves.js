@@ -171,7 +171,8 @@ const skillWay = p => (p ? p.way : 'tap');
 function skillNow() {
   const S = SKILL_NOW, t = teamOfSeat(0), c = t < 0 || !M ? null : ctrlOf(t), p = skillPick(0, S.c === c && S.p ? S.p.way : null), now = performance.now();
   if (S.c !== c) Object.assign(S, { c, p, at:now, was:p, sure:true });
-  else if (skillWay(p) !== skillWay(S.p) && ((p && p.sure) || now - S.at >= TAPS.word)) Object.assign(S, { was:S.p, p, at:now, sure:!!(p && p.sure) });
+  else if (skillWay(p) === skillWay(S.p)) S.sure ||= !!(p && p.sure);   // come to in doubt, and now plainly meant
+  else if (skillWay(S.p) === 'tap' || (p && p.sure) || now - S.at >= TAPS.word) Object.assign(S, { was:S.p, p, at:now, sure:skillWay(S.p) === 'tap' || !!(p && p.sure) });   // out of rest is never in doubt: a push from standing is no Dummy
   return S.p;
 }
 function skillTap() { skillNow(); const S = SKILL_NOW, p = !S.sure && performance.now() - S.at < TAPS.late ? S.was : S.p; return p && p.way !== 'tap' ? { way:p.way } : null; }

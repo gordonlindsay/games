@@ -20294,7 +20294,8 @@ const skillWay = p => (p ? p.way : 'tap');
 function skillNow() {
   const S = SKILL_NOW, t = teamOfSeat(0), c = t < 0 || !M ? null : ctrlOf(t), p = skillPick(0, S.c === c && S.p ? S.p.way : null), now = performance.now();
   if (S.c !== c) Object.assign(S, { c, p, at:now, was:p, sure:true });
-  else if (skillWay(p) !== skillWay(S.p) && ((p && p.sure) || now - S.at >= TAPS.word)) Object.assign(S, { was:S.p, p, at:now, sure:!!(p && p.sure) });
+  else if (skillWay(p) === skillWay(S.p)) S.sure ||= !!(p && p.sure);   // come to in doubt, and now plainly meant
+  else if (skillWay(S.p) === 'tap' || (p && p.sure) || now - S.at >= TAPS.word) Object.assign(S, { was:S.p, p, at:now, sure:skillWay(S.p) === 'tap' || !!(p && p.sure) });   // out of rest is never in doubt: a push from standing is no Dummy
   return S.p;
 }
 function skillTap() { skillNow(); const S = SKILL_NOW, p = !S.sure && performance.now() - S.at < TAPS.late ? S.was : S.p; return p && p.way !== 'tap' ? { way:p.way } : null; }
@@ -42453,17 +42454,17 @@ function makeInput(seat) {
     src:{ a:0, b:0, c:0, mv:0 }, as:{ a:null, b:null }, latch:false, padStick:false,   // which sources hold each button; a pad stick latched until it comes back to centre
     // a duel re-centres the stick under the thumb, so a held run doesn't read as a step; a held pad stick is latched the same way
     reanchor() {
-      if (!this.pre) this.pre = { x:this.jx, y:this.jy };
+      if (!this.pre) this.pre = { x:this.jx, y:this.jy, out:this.out || 0 };   // out: how far the thumb was, taken once, though this is asked every frame of an opening
       if (this.seat === 0) { if (this.stickId !== null) { this.ox = this.px; this.oy = this.py; placeStick(this.ox, this.oy); } knob.style.transform = ''; }
       if (this.padStick) this.latch = true;
-      if (this.seat === 0) { this.preOut = this.out; this.out = 0; stickEdge(true); }
+      if (this.seat === 0) { this.out = 0; stickEdge(true); }
       this.jx = this.jy = 0;
     },
     // and afterwards the thumb's spot reads as the pre-duel direction, so the run carries on
     restore() {
       const pre = this.pre || { x:0, y:0 };
       if (this.seat === 0 && this.stickId !== null) {
-        const far = TAPS.on ? Math.max(STICK_R, this.preOut || 0) : STICK_R; this.out = hyp(pre.x, pre.y)*far;   // as far out as the thumb was
+        const far = TAPS.on ? Math.max(STICK_R, pre.out || 0) : STICK_R; this.out = hyp(pre.x, pre.y)*far;   // as far out as the thumb was
         this.ox = this.px - pre.x*far; this.oy = this.py - pre.y*far; placeStick(this.ox, this.oy);
         this.jx = pre.x; this.jy = pre.y; knob.style.transform = `translate(${pre.x*far}px,${pre.y*far}px)`;
       } else { this.jx = this.jy = 0; if (this.seat === 0) knob.style.transform = ''; }
@@ -42616,7 +42617,7 @@ function onStickMove(e) {
     dx = dx/m*far; dy = dy/m*far;
   }
   if (TAPS.on) {                                            // the edge of the page is the edge of the stick: no room is left there for the thumb to go further
-    const tight = m >= TAPS.keep && ((dx < -TAPS.keep && e.clientX <= 10) || (dy > TAPS.keep && e.clientY >= window.innerHeight - 10));
+    const tight = (dx < -40 && e.clientX <= 10) || (dy > 40 && e.clientY >= window.innerHeight - 10);
     input.out = tight ? TAPS.edge : Math.min(m, far); if (tight && m < STICK_R) { dx *= STICK_R/m; dy *= STICK_R/m; }
   }
   const run = Math.max(STICK_R, hyp(dx, dy)); input.jx = dx/run; input.jy = dy/run; input.padStick = false;
