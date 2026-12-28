@@ -260,7 +260,9 @@ function padRing() {
   if (focusEl && focusEl.isConnected !== false && l.contains(focusEl) && !focusEl.closest('[hidden], [inert]')) return;
   const now = performance.now(); if (now < padRingAt) return;
   padRingAt = now + 100;                                   // a page with nothing to press yet is asked again, not every frame
-  const cands = navCands(l), d = DEFAULT_FOCUS[l.id], el = d && d(); if (cands.length) setFocus(el && cands.includes(el) ? el : cands[0]);
+  const cands = navCands(l), d = DEFAULT_FOCUS[l.id], el = d && d(); if (!cands.length) return;
+  const to = el && cands.includes(el) ? el : cands[0], seg = to.closest('.seg');   // a row of choices: on the one chosen, so an X too many changes nothing
+  setFocus((seg && cands.find(c => seg.contains(c) && c.getAttribute('aria-pressed') === 'true')) || to);
 }
 let padAskAt = 0;
 function pollPads() {

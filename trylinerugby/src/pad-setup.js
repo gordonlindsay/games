@@ -15,9 +15,10 @@ function padMapOk(m) {                                       // what storage say
   const d = m.d, r = m.rs;
   return (d == null || ['b', 'dial', 'hat'].some(k => padWhole(d[k], 64))) && (r == null || (padWhole(r.x, 32) && padWhole(r.y, 32) && Math.abs(r.sx) === 1 && Math.abs(r.sy) === 1));
 }
-function padMaps() { try { const o = JSON.parse(localStorage.getItem(PAD_KEEP)); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } }
+let padHeld = {};                                            // what was learnt since the page opened, for a browser that will not store it
+function padMaps() { let o = null; try { o = JSON.parse(localStorage.getItem(PAD_KEEP)); } catch (e) { /* none, or no JSON */ } return { ...(o && typeof o === 'object' && !Array.isArray(o) ? o : {}), ...padHeld }; }
 function padKept(gp) { const all = padMaps(), k = padSign(gp), m = Object.prototype.hasOwnProperty.call(all, k) ? all[k] : null; return padMapOk(m) ? m : null; }
-function padKeep(list) { try { const all = padMaps(); for (const [k, m] of list) { if (m) all[k] = m; else delete all[k]; } localStorage.setItem(PAD_KEEP, JSON.stringify(all)); } catch (e) { /* nothing is kept here: it holds until the page goes */ } }
+function padKeep(list) { for (const [k, m] of list) padHeld[k] = m; try { const all = padMaps(); for (const k of Object.keys(all)) if (!all[k]) delete all[k]; localStorage.setItem(PAD_KEEP, JSON.stringify(all)); } catch (e) { /* nothing is stored here: padHeld has it until the page goes */ } }
 /* The map from what was pressed: got is { step: what }. X at 1 and Square at 0 is the order a PlayStation controller has as it comes, so what was
    not asked (the triggers, Share, the stick clicks) is read in that order too. A place that takes another's button gives it its own. */
 function padLearn(gp, got) {
@@ -25,7 +26,7 @@ function padLearn(gp, got) {
   const was = padKept(gp), sony = got.bottom === 1 && got.left === 0, ps3 = got.bottom === 14 && got.top === 12, b = (ps3 ? PAD_PS3 : sony ? PAD_SONY : was ? was.b : padSony(gp) ? PAD_SONY : PAD_ORDER).slice();
   for (const s of PAD_STEPS) if (s.at != null && got[s.id] != null) { const from = b.indexOf(got[s.id]); if (from >= 0) b[from] = b[s.at]; b[s.at] = got[s.id]; }
   const R = got.right2, U = got.up2;
-  return { b, sony:ps3 ? false : sony || (was ? !!was.sony : padSony(gp)), d:got.up || (was && was.d) || null, rs:R ? { x:R.i, sx:R.s, y:U ? U.i : R.i + 1, sy:U ? -U.s : 1 } : (was && was.rs) || null };
+  return { b, sony:ps3 ? false : sony || (was ? !!was.sony : padSony(gp)), d:got.up || (was && was.d) || null, rs:R ? { x:R.i, sx:R.s, y:U ? U.i : gp.axes[R.i + 1] < -0.9 && gp.axes.length > 5 ? 5 : R.i + 1, sy:U ? -U.s : 1 } : (was && was.rs) || null };
 }
 
 /* ---------- the card ---------- */
@@ -61,43 +62,50 @@ function padMake() {                                        // whose names: the 
 function padSetOpen() {
   if (padSet) padSetClose();
   const pad = lastDev === 'pad', act = document.activeElement || null, ring = pad && focusEl ? focusEl : null, m = $('m-padset'), body = document.body;
-  padSet = { step:0, look:new Map(), names:new Map(), maps:[], at:0, back:ring || act, ring:!!ring, inert:[], tried:-1 };
+  padSet = { step:0, look:new Map(), names:new Map(), maps:[], at:0, from:pad ? performance.now() + PS.twin : 0, back:ring || act, ring:!!ring, inert:[], tried:-1 };
   let gps = []; try { gps = [...(navigator.getGamepads() || [])]; } catch (e) { /* none to read */ }
   for (const gp of gps) if (gp && gp.connected !== false) padLook(gp, true);   // what is held as it opens is no answer
   if (act && act.blur) act.blur();
   if (body && body.children) for (const el of body.children) if (el !== m && el.id !== 'rotate' && !el.inert) { el.inert = true; padSet.inert.push(el); }
-  setFocus(null); m.hidden = false; padSetDraw();
+  setFocus(null); m.hidden = false; padSetDraw(); const c = m.querySelector ? m.querySelector('.card') : null; if (c && c.focus) c.focus({ preventScroll:true });
 }
 function padSetClose() {
   const g = padSet; if (!g) return;
   padSet = null; $('m-padset').hidden = true; setFocus(null);
   for (const el of g.inert) el.inert = false;
   for (const i of [...PADS.keys()]) { const P = PADS.get(i); P.sig = null; P.held = true; }   // read afresh, by what is kept now; a button still down from the card is no press
-  if (g.ring) setFocus(g.back); else if (g.back && g.back.focus) g.back.focus();
+  if (g.ring || lastDev === 'pad') setFocus(g.ring ? g.back : $('b-padset')); else if (g.back && g.back.focus) g.back.focus();   // on Set Up again: left to itself the ring went on the page's first button, and his next X put the game on Minis
 }
 function padLook(gp, held) {
   let L = padSet.look.get(gp.index);
-  if (!L || L.sig !== padSign(gp)) { L = { sig:padSign(gp), b:gp.buttons.map(b => !!held && padRaw(b)), ax:[...gp.axes], got:{}, was:null }; padSet.look.set(gp.index, L); padSet.names.set(gp.index, gp.id || ''); if (!held) padSetDraw(); }
+  if (!L && !held && padSet.step > 0 && padSet.step < PAD_STEPS.length) {   // the one half set up has gone and this has come (a cable pulled, and it came back another way): from the start
+    const had = [...padSet.look].filter(([, l]) => Object.keys(l.got).length); let gps = []; try { gps = [...(navigator.getGamepads() || [])]; } catch (e) { /* none to read */ }
+    if (had.length && !had.some(([i]) => gps.some(g => g && g.index === i && g.connected !== false))) { padSet.look.clear(); padSet.names.clear(); Object.assign(padSet, { step:0, at:0, again:false }); }
+  }
+  if (!L || L.sig !== padSign(gp)) { L = { sig:padSign(gp), b:gp.buttons.map(b => !!held && padRaw(b)), ax:gp.axes.map(padRest), got:{}, was:null }; padSet.look.set(gp.index, L); padSet.names.set(gp.index, gp.id || ''); if (!held) padSetDraw(); }
   return L;
 }
 const padRaw = b => !!b && (b.pressed || b.value > 0.5);
+const padRest = v => (v < -0.9 || v > 1.05 ? v : 0);         // where an axis rests: a trigger's at -1, the dial past 1, a stick in the middle, wherever it is now
 /* A controller's turn, once a frame (pollPads). */
 function padSetPoll(gp) {
   const g = padSet, now = performance.now(), fresh = !g.look.has(gp.index), L = padLook(gp);
   const rose = []; for (let i = 0; i < gp.buttons.length; i++) { const on = padRaw(gp.buttons[i]); if (on && !L.b[i]) rose.push(i); L.b[i] = on; }
-  if (fresh) L.ax = gp.axes.map((v, i) => (i >= 6 || v < -0.9 ? v : 0));   // where it rests: a trigger's axis at -1, the dial past 1, a stick at 0
-  L.now = [...gp.axes];
+  if (fresh) L.ax = gp.axes.map(padRest);
+  gp.axes.forEach((v, i) => { if (v > 1.05) L.ax[i] = v; });   // the dial, once it has been touched and let go: it says 0 until then
   if (rose.length) setDev('pad');
   if (g.step >= PAD_STEPS.length) { padTry(gp, L); return; }
   const s = PAD_STEPS[g.step], away = gp.axes.map((v, i) => v - (L.ax[i] || 0)), v = L.got[s.id], ax = v && typeof v === 'object' ? v.i ?? v.dial ?? v.hat : null;
-  if (L.b.some(Boolean) || (ax != null && Math.abs(away[ax]) > PS.rest)) g.busy = now;
+  if (L.b.some(Boolean) || (ax != null && Math.abs(gp.axes[ax] - (L.ax[ax] || 0)) > PS.rest)) g.busy = now;
   if (g.at) {                                               // answered: the same press on a second listing counts there too, then all let go, and on
     if (now - g.at < PS.twin && L.got[s.id] == null) padAnswer(s, gp, L, rose, away);
     return;
   }
+  if (s.at == null && L.set !== g.step) { if (away.some((d, i) => padStickAx(L, i) && Math.abs(d) > PS.rest)) return; L.set = g.step; }   // a stick pushed before it was asked for: let go first
   if (now - (g.from || 0) < PS.gap) return;                 // the last answer's button may still be bouncing
   if (padAnswer(s, gp, L, rose, away)) { g.at = now; padSetDraw(); menuSound('press'); }
 }
+const padStickAx = (L, i) => i > 1 && L.ax[i] === 0;          // an axis that rests in the middle: never a trigger's or the dial's
 function padAnswer(s, gp, L, rose, away) {
   let v = null;
   if (s.at != null) { const i = rose.find(i => !Object.values(L.got).includes(i)); if (i != null) v = i; else if (rose.length) { padSet.again = true; padSetDraw(); } }
@@ -106,7 +114,7 @@ function padAnswer(s, gp, L, rose, away) {
     if (i != null) v = { b:i }; else if (a >= 0) v = Math.abs(L.ax[a]) > 1.05 || a === 9 ? { dial:a } : { hat:a };
   } else {
     const R = L.got.right2; let k = -1, top = PS.push;
-    away.forEach((d, i) => { if (i > 1 && i !== (R && s.id === 'up2' ? R.i : -1) && Math.abs(d) > top) { top = Math.abs(d); k = i; } });
+    away.forEach((d, i) => { if (padStickAx(L, i) && i !== (R && s.id === 'up2' ? R.i : -1) && Math.abs(d) > top) { top = Math.abs(d); k = i; } });
     if (k >= 0) v = { i:k, s:Math.sign(away[k]) };
   }
   if (v == null) return false;
@@ -115,14 +123,14 @@ function padAnswer(s, gp, L, rose, away) {
 function padSetFrame() {                                    // after every controller's turn: on to the next step once all is let go
   const g = padSet; if (!g || !g.at) return;
   const now = performance.now(); if (now - g.at < PS.twin || now - (g.busy || 0) < PS.gap) return;
-  g.at = 0; g.from = now; for (const L of g.look.values()) if (L.now) L.ax = [...L.now]; padSetStep();
+  g.at = 0; g.from = now; padSetStep();
 }
 function padSetStep() {
-  const g = padSet; g.step++; g.again = false;
+  const g = padSet; g.step++; g.at = 0; g.again = false;
   if (g.step >= PAD_STEPS.length) {                          // the maps, tried before they are kept
     let gps = []; try { gps = [...(navigator.getGamepads() || [])]; } catch (e) { /* none */ }
-    const none = ![...g.look.values()].some(L => Object.keys(L.got).length);
-    g.maps = []; for (const gp of gps) { const L = gp && g.look.get(gp.index); if (L && (none || Object.keys(L.got).length)) g.maps.push([padSign(gp), padLearn(gp, L.got)]); }
+    const most = Math.max(0, ...[...g.look.values()].map(L => Object.keys(L.got).length)), none = !most;   // one that answered fewer is somebody else's, pressed once
+    g.maps = []; for (const gp of gps) { const L = gp && g.look.get(gp.index); if (L && (none || Object.keys(L.got).length > most/2)) g.maps.push([padSign(gp), padLearn(gp, L.got)]); }
     g.try = new Map();
   }
   padSetDraw();
@@ -155,11 +163,12 @@ function padSetDraw() {
   const id = end && g.look.size ? [...g.look].map(([, L]) => { const [n, m, c] = L.sig.split('|'), q = L.got; return `${n.slice(0, 90)} · ${m || 'no mapping'} · ${c} · ${['bottom', 'right', 'left', 'top'].map(k => q[k] ?? '-').join(' ')}`; }).join('  /  ') : '';
   $('ps-id').textContent = id; $('ps-id').hidden = !id;     // what the browser says of it, for whoever helps him
   $('ps-skip').hidden = end; $('ps-back').textContent = end ? T_('Start Again') : T_('Cancel'); $('ps-done').hidden = !end;
+  if (end && $('ps-done').focus && (document.activeElement === document.body || document.activeElement === $('ps-skip'))) $('ps-done').focus({ preventScroll:true });   // Skip had the focus, and has gone
 }
 $('m-padset').hidden = true;                                 // closed until asked for (the test harness's stand-in elements start open)
 $('b-padset').addEventListener('click', () => { ac(); padSetOpen(); });
 $('ps-back').addEventListener('click', () => { if (!padSet) return; if (padSet.step < PAD_STEPS.length) { padSetClose(); return; } const { back, ring, inert } = padSet; padSet = null; for (const el of inert) el.inert = false; padSetOpen(); Object.assign(padSet, { back, ring }); });
-$('ps-skip').addEventListener('click', () => { if (padSet && !padSet.at && padSet.step < PAD_STEPS.length) { padSet.from = performance.now(); padSetStep(); } });
+$('ps-skip').addEventListener('click', () => { if (padSet && padSet.step < PAD_STEPS.length) { padSet.from = performance.now(); padSetStep(); } });
 $('ps-done').addEventListener('click', () => { if (padSet) padSetDone(); });
 window.addEventListener('keydown', e => {                    // while the card is open no key reaches the game: Escape is Cancel, Tab, Enter and Space are the browser's own
   if (!padSet) return;
