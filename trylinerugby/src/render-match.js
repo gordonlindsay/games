@@ -68,11 +68,11 @@ function render(dt) {
   if (men) { const c = topCam(); BV.fade = 1; BV.M = M; bvPrepareMen(c, dt); artPrepare(c); const mine = ctrls[0] || ctrls[1]; for (const p of BV.order) drawManBehind(c, p, mine); }
   else for (const p of M.players.slice().sort((a, c) => toS(a.x, a.y)[1] - toS(c.x, c.y)[1])) drawPlayer(p, r);
   if (M.career && !M.cut) careerMark(r);                   // a career match: your player's ring and the star on his back, or an arrow to him
-  if (M.arcade && !men) traitMarks(r);                             // a match you play: a gold star on each star player's shoulder (src/traits.js)
+  if (M.arcade && !men) traitMarks(r);                    // a match you play: a gold star on each star player's shoulder (src/traits.js); the 3D players bring their own
   // A short cue only where a decision matters. A free shoulder man is named Free, and it stays when he is the target. Marked wins if a defender is on the man the ball is going to.
   // Suppress edge cues rather than detach a label from an off-screen player or cover the scorebug.
   const targetCue = (q, text, colour) => {
-    const [x, y] = toS(q.x, q.y), cy = y - (men ? r*1.75 + tall + (ctrls.includes(q) ? r*0.65 + 11 : 9) + starred(q) : r*1.6 + 13);   // over his own pointer too, if he has it
+    const [x, y] = toS(q.x, q.y), cy = men ? y - r*1.75 - tall - (ctrls.includes(q) ? r*0.65 + 11 : 9) - starred(q) : y - r*1.6 - 13;   // over his own pointer too, if he has it
     if (x < 24 || x > V.W - 24 || cy < 83 || y > V.H - 20) return;
     ctx.save();
     ctx.font = `700 11px 'Atkinson Hyperlegible', sans-serif`;
