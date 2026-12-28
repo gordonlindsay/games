@@ -51,6 +51,7 @@ function practiceGroups() {                                // the picker as this
 }
 function practiceInstructions(id) {
   const name = drillName;
+  if (id === 'defend' && drillIsTouch()) return T_('Press {0}, run across and {1}. The stick’s outer ring is a sprint.', name(K_('Switch'), 'b'), name(practiceYoung() ? K_('Pull Tag') : K_('Tackle'), 'a'));
   if (id === 'defend') return T_('Press {0}, run across and {1}. {2} closes the gap.', name(K_('Switch'), 'b'), name(practiceYoung() ? K_('Pull Tag') : K_('Tackle'), 'a'), name(K_('Sprint'), 'c'));
   if (id === 'pass') return T_('Run at your defender. {0} when the ring turns gold.', name(K_('Pass'), 'a'));
   const kit = DRILL_KIT[id];

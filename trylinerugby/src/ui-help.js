@@ -63,7 +63,7 @@ function hintFor(s) {                                      // the card for seat 
   const o = HO[s] && HO[s].cur;
   if (!o) return null;
   return o === 'long' ? card(T_('Long Pass'), T_('Skips a Player'), [dev === 'pad' ? row([chip('a', T_('Long##pass'), 'left')], T_('Tap It##button')) : row([chip('a', T_('Pass'))], T_('Hold It##button'))])   // a controller has a button of its own for it
-    : o === 'sprint' ? card(T_('Sprint##move'), '', [row([chip('c', T_('Sprint'))], T_('Hold It##button'))])
+    : o === 'sprint' ? card(T_('Sprint##move'), '', [dev === 'touch' ? row([chip('x')], T_('To the Outer Ring')) : row([chip('c', T_('Sprint'))], T_('Hold It##button'))])   // a thumb pulls the stick out to it (TAPS)
     : runMoves() && (o === 'step' || o === 'dummy' || o === 'goose' || o === 'hand') ? runHint(s, o)
     : o === 'step' ? card(T_('Side Step'), T_('Near a Tackler'), [row([chip('v')], kb ? T_('Tap Across##key') : T_('Flick Across##stick'))])
     : o === 'dummy' ? card(T_('Dummy##move'), T_('Fakes the Pass'), [row([chip('back')], kb ? T_('Tap Back##key') : T_('Pull Back, Push On'))])
@@ -71,8 +71,8 @@ function hintFor(s) {                                      // the card for seat 
     : card(T_('Drop Goal'), T_('In Range'), [row([chip('b', T_('Drop Goal'))], T_('Hold It##button'))]);
 }
 /* The runner's moves (src/running-moves.js) are named by where the flick goes on the screen, so the card is right on every camera and for
-   either side: up is the way he runs on the behind views, and across the screen on Top and in Two Player. A finger flicks Skill, a controller
-   its right stick; the keys keep their two quick presses, which every keyboard seat has. */
+   either side: up is the way he runs on the behind views, and across the screen on Top and in Two Player. A finger taps Skill and
+   the stick it steers with says which, a controller flicks its right stick; the keys keep their two quick presses, which every keyboard seat has. */
 const RUN_FLICK = { u:K_('Flick Up'), d:K_('Flick Down'), l:K_('Flick Left'), r:K_('Flick Right') };
 const RUN_SAY = { u:{ one:K_('Up##stick'), two:K_('Up Twice') }, d:{ one:K_('Down##stick'), two:K_('Down Twice') }, l:{ one:K_('Left##stick'), two:K_('Left Twice') }, r:{ one:K_('Right##stick'), two:K_('Right Twice') } };
 function runScreen(s, dir) {                               // a runner's up, down, left or right, as seat s pushes it on the screen
@@ -81,11 +81,18 @@ function runScreen(s, dir) {                               // a runner's up, dow
 }
 function runHint(s, o) {
   const dev = hintDev(s);
-  if (dev !== 'kb') {
-    const way = o === 'goose' ? 'u' : o === 'hand' ? 'd' : (HO[s] && HO[s].side) || 'r', ch = [chip('mv', dev === 'pad' ? T_('Right Stick') : T_('Skill##button'))], flick = T_(RUN_FLICK[runScreen(s, way)]);
+  if (dev === 'touch') {                                    // one tap of Skill, and the stick says which (skillPick)
+    const way = o === 'step' ? T_(RUN_SAY[runScreen(s, (HO[s] && HO[s].side) || 'r')].one) : '', tap = [chip('mv', T_('Skill##button'))];
+    return o === 'goose' ? card(T_('Goose Step'), T_('Beats a Chaser'), [row(tap, T_('Tap, Straight On'))])
+      : o === 'hand' ? card(T_('Hand-Off'), T_('As They Come In'), [row(tap, T_('Tap, Straight On'))])
+      : o === 'dummy' ? card(T_('Dummy##move'), T_('Toward a Teammate'), [row(tap, T_('Tap, Stick at Rest'))])
+      : card(T_('Side Step'), T_('Beats Who’s in Front'), [row(tap, T_('Push {0} and Tap', way))]);
+  }
+  if (dev === 'pad') {
+    const way = o === 'goose' ? 'u' : o === 'hand' ? 'd' : (HO[s] && HO[s].side) || 'r', ch = [chip('mv', T_('Right Stick'))], flick = T_(RUN_FLICK[runScreen(s, way)]);
     return o === 'goose' ? card(T_('Goose Step'), T_('Beats a Chaser'), [row(ch, flick)])
       : o === 'hand' ? card(T_('Hand-Off'), T_('As They Come In'), [row(ch, flick)])
-      : o === 'dummy' ? card(T_('Dummy##move'), T_('Toward a Teammate'), [row(ch, dev === 'pad' ? T_('Press It In##stick') : T_('Tap It##button'))])
+      : o === 'dummy' ? card(T_('Dummy##move'), T_('Toward a Teammate'), [row(ch, T_('Press It In##stick'))])
       : card(T_('Side Step'), T_('Beats Who’s in Front'), [row(ch, flick)]);
   }
   const at = d => RUN_SAY[runScreen(s, d)], go = (HO[s] && HO[s].side) || 'r', from = go === 'r' ? 'l' : 'r';   // side: the way worth going when the card came up (hintOpenStep)
@@ -323,7 +330,7 @@ function coachStep() {                                    // the Side Step's lin
 }
 function coachShow(id) {
   coachMark(id);
-  coachLast = COACH_LINE[id === 'step' ? coachStep() : id];
+  coachLast = COACH_LINE[id === 'step' ? coachStep() : id === 'sprint' && hintDev(0) === 'touch' && !two.on ? 'sprintTouch' : id];
   say(coachLast, 'coach');
   coachUntil = performance.now() + 1700;
 }

@@ -85,7 +85,7 @@ try {
     const box = JSON.parse(await pg.ev(`(() => { const T = window.__tryline, D = T.debug, S = D.settings(), N = T.teams.NATIONS; S.tut = D.TUT_IDS.slice(); S.tips = D.COACH_IDS.slice(); S.cam = 2; D.startMatch(N[0], N[1], false);
       const M = T.M, b = M.ball; M.phase = 'play'; M.set = null; b.state = 'loose'; b.carrier = null; b.f = null; M.career = true; M.capUntil = M.rt + 99; D.updateHud();
       const R = e => { const r = e.getBoundingClientRect(); return { l:r.left, t:r.top, r:r.right, b:r.bottom, on:!e.hidden && r.width > 0 }; }, $ = i => document.getElementById(i);
-      const on = { word:$('h-stat-w').textContent, stat:R($('h-stat')), cap:R($('h-cap')), bug:R(document.querySelector('.bug')), sub:R($('h-sub')), pause:R($('b-pause')), stick:R($('stick')), A:R($('btnA')), B:R($('btnB')), C:R($('btnC')), W:innerWidth, H:innerHeight };
+      const on = { word:$('h-stat-w').textContent, stat:R($('h-stat')), cap:R($('h-cap')), bug:R(document.querySelector('.bug')), sub:R($('h-sub')), pause:R($('b-pause')), stick:R($('stick')), A:R($('btnA')), B:R($('btnB')), C:R($('btnM')), W:innerWidth, H:innerHeight };
       M.phase = 'set'; M.set = { kind:'kickoff', team:0, x:60, y:35, t:1 }; D.updateHud(); on.noSign = !$('h-stat').hidden; on.capAlone = R($('h-cap'));
       return JSON.stringify(on); })()`));
     const hit = (a, c) => a.l < c.r && c.l < a.r && a.t < c.b && c.t < a.b, inside = a => a.l >= insets.left && a.r <= box.W - insets.right && a.t >= 0;

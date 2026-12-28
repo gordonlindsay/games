@@ -575,60 +575,46 @@ h2.title.gold{color:var(--flood)}
 #stick{position:absolute;width:124px;height:124px;margin:-62px 0 0 -62px;border-radius:50%;border:2px solid rgba(241,238,228,.32);background:rgba(8,14,10,.22);pointer-events:none}
 #stick.on{border-color:rgba(241,238,228,.62);background:rgba(8,14,10,.32)}
 #knob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:rgba(241,238,228,.88);box-shadow:0 2px 10px rgba(0,0,0,.45)}
-/* The four buttons (27 Dec 2026, 1.43). The owner: "the buttons should be arranged in a similar diamond pattern to a PS controller, just with a slightly
-   larger pass/tackle ... currently the layout that you've got with the mobile, it's got buttons all over the screen, just looks ugly and confusing", then of
-   the picture, "Yes, keep the skill button there, but faded if not in possession, so that the layout remains familiar". One tight diamond in the corner,
-   its four places the same whatever is going on: Pass at the bottom, the one in solid yellow and the largest; Kick at the top, Sprint on the right and
-   Skill on the left, alike. 67px from the middle to each, Pass 18 further down for its size, so every gap is 27 to 29px. --pr and --pb are its right and
-   its foot: clear of a notch, a home bar and the screen's edge */
-#controls{--pr:max(20px,calc(env(safe-area-inset-right,0px) + 6px));--pb:max(16px,calc(env(safe-area-inset-bottom,0px) + 4px));--dark:rgba(8,14,10,.68)}
-.act{position:absolute;pointer-events:auto;touch-action:none;display:grid;place-items:center;border-radius:50%;border:2px solid rgba(241,238,228,.45);background:var(--dark);color:var(--chalk);font:900 17px/1 var(--display);letter-spacing:.02em;text-transform:uppercase;cursor:pointer;transition:transform .06s,opacity .12s}
-.act.a{width:96px;height:96px;right:calc(var(--pr) + 52px);bottom:var(--pb);border-color:var(--flood);background:var(--flood);color:var(--flood-ink);font-size:20px;letter-spacing:.04em}
-.act.a.hold{background:radial-gradient(closest-side,var(--flood) calc(100% - 8px),transparent calc(100% - 7px)),conic-gradient(var(--flood-ink) calc(var(--p,0)*1turn),rgba(28,21,0,.28) 0)}
-.act.b{width:66px;height:66px;right:calc(var(--pr) + 67px);bottom:calc(var(--pb) + 167px);background:conic-gradient(var(--flood) calc(var(--c,0)*1turn),var(--dark) 0)}
-/* Sprint: its ring is the meter, which drains while held and refills when let go. Thin, so it is quiet beside the other two */
-.act.c{width:66px;height:66px;right:var(--pr);bottom:calc(var(--pb) + 100px);border:0}
-.act.c::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--flood) calc(var(--s,0)*1turn),rgba(241,238,228,.3) 0);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));mask:radial-gradient(closest-side,transparent calc(100% - 5px),#000 calc(100% - 4px))}
-/* Skill (Move in 1.41): a flick a way for a runner's move, a tap for a Dummy (moveFlick, src/input-touch.js). Without the ball it stays in its place, faded,
-   and a finger goes through it. A finger resting on it turns it yellow, fades the other three and brings the names up round it (moveNames) */
-.act.m{width:66px;height:66px;right:calc(var(--pr) + 134px);bottom:calc(var(--pb) + 100px)}
-.act.m.press{transform:none;border-color:var(--chalk);background:var(--flood);color:var(--flood-ink)}
-#controls.skill .act:not(.m){opacity:.16;animation:none}
-#mv-names{position:absolute;width:66px;height:66px;right:calc(var(--pr) + 134px);bottom:calc(var(--pb) + 100px);pointer-events:none}
-#mv-names[hidden]{display:none}
-#mv-names b{position:absolute;display:grid;place-items:center;height:22px;padding:0 7px;border-radius:6px;background:rgba(8,14,10,.82);color:var(--chalk);font:800 13px/1 var(--display);letter-spacing:.03em;text-transform:uppercase;white-space:nowrap}
-#mv-names b[hidden]{display:none}
-#mv-u,#mv-d{left:50%;transform:translateX(-50%)}#mv-l,#mv-r{top:50%;transform:translateY(-50%)}
-#mv-u{bottom:calc(100% + 7px)}#mv-d{top:calc(100% + 7px)}#mv-l{right:calc(100% + 7px)}#mv-r{left:calc(100% + 7px)}
-.act.press{transform:scale(.9)}
-/* Three buttons and the stick's edge (TAPS, src/input-touch.js): Pass in the corner, Skill beside it, Kick above it. Sprint is the stick's outer ring, its
-   energy round it: faint while he runs, solid when the thumb is out on it, chalk when there is none to spend */
+/* The three buttons (28 Dec 2026; TAPS, src/input-touch.js): Pass or Tackle in the corner, the largest and the one in solid yellow; Skill beside it; Kick or
+   Switch above it; 12px between them. They keep their places whatever is going on. Sprint is the stick's outer ring, its energy round it: faint while he
+   runs, solid when the thumb is out on it, grey and thin when there is none to spend. --pr and --pb are the corner's right and foot, clear of a notch, a
+   home bar and the screen's edge */
 :root.inpage{--sal:0px;--sar:0px}
-:root.inpage #controls:not(.taps){--pr:20px}
-#controls.taps{--pr:max(14px,calc(var(--sar) + 4px));--pb:max(14px,calc(env(safe-area-inset-bottom,0px) + 2px))}
-#controls.taps .act{padding:0}
-#controls.taps .act.a{width:74px;height:74px;right:var(--pr);bottom:var(--pb);font-size:18px}
-#controls.taps .act.b{width:54px;height:54px;right:calc(var(--pr) + 10px);bottom:calc(var(--pb) + 86px);font-size:14px}
-#controls.taps .act.m{width:54px;height:54px;right:calc(var(--pr) + 86px);bottom:var(--pb);font-size:14px}
-#controls.taps .act.a.two span{width:62px;font-size:14px}
-#controls.taps .act.b.two span,#controls.taps .act.m.two span{display:block;width:46px;font-size:12.5px;line-height:1.05;text-align:center;white-space:normal}
-#controls.taps .act.m.no{animation:nope .22s linear}
+#controls{--pr:max(14px,calc(var(--sar) + 4px));--pb:max(14px,calc(env(safe-area-inset-bottom,0px) + 2px));--dark:rgba(8,14,10,.68)}
+.act{position:absolute;pointer-events:auto;touch-action:none;display:grid;place-items:center;padding:0;border-radius:50%;border:2px solid rgba(241,238,228,.45);background:var(--dark);color:var(--chalk);font:900 14px/1 var(--display);letter-spacing:.02em;text-transform:uppercase;cursor:pointer;transition:transform .06s,opacity .12s}
+.act.a{width:74px;height:74px;right:var(--pr);bottom:var(--pb);border-color:var(--flood);background:var(--flood);color:var(--flood-ink);font-size:18px;letter-spacing:.04em}
+.act.a.hold{background:radial-gradient(closest-side,var(--flood) calc(100% - 8px),transparent calc(100% - 7px)),conic-gradient(var(--flood-ink) calc(var(--p,0)*1turn),rgba(28,21,0,.28) 0)}
+.act.b{width:54px;height:54px;right:calc(var(--pr) + 10px);bottom:calc(var(--pb) + 86px);background:conic-gradient(var(--flood) calc(var(--c,0)*1turn),var(--dark) 0)}
+/* Skill reads the move one tap would make now (skillNow, src/running-moves.js), and shakes when none can be made. Without the ball it stays in its place, faded, and a finger goes through it */
+.act.m{width:54px;height:54px;right:calc(var(--pr) + 86px);bottom:var(--pb)}
+.act.m.press{border-color:var(--chalk);background:var(--flood);color:var(--flood-ink)}
+.act.m.no{animation:nope .22s linear}
 @keyframes nope{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
-#controls.taps #stick::before{content:"";position:absolute;inset:-20px;border-radius:50%;opacity:.42;background:conic-gradient(var(--flood) calc(var(--s,0)*1turn),rgba(241,238,228,.3) 0);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));mask:radial-gradient(closest-side,transparent calc(100% - 4px),#000 calc(100% - 3px))}
-#controls.taps #stick.edge::before{opacity:1;-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 9px),#000 calc(100% - 8px));mask:radial-gradient(closest-side,transparent calc(100% - 9px),#000 calc(100% - 8px))}
-#controls.taps #stick.edge #knob{background:var(--flood)}
-#controls.taps #stick.dry::before{filter:grayscale(1);opacity:.3;-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));mask:radial-gradient(closest-side,transparent calc(100% - 3px),#000 calc(100% - 2px))}#controls.taps #stick.edge.dry #knob{background:rgba(241,238,228,.6)}
-#controls.taps #stick.still::before{display:none}
+.act.press{transform:scale(.9)}
+#stick::before{content:"";position:absolute;inset:-20px;border-radius:50%;opacity:.42;background:conic-gradient(var(--flood) calc(var(--s,0)*1turn),rgba(241,238,228,.3) 0);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));mask:radial-gradient(closest-side,transparent calc(100% - 4px),#000 calc(100% - 3px))}
+#stick.edge::before{opacity:1;-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 9px),#000 calc(100% - 8px));mask:radial-gradient(closest-side,transparent calc(100% - 9px),#000 calc(100% - 8px))}
+#stick.edge #knob{background:var(--flood)}
+#stick.dry::before{filter:grayscale(1);opacity:.3;-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));mask:radial-gradient(closest-side,transparent calc(100% - 3px),#000 calc(100% - 2px))}#stick.edge.dry #knob{background:rgba(241,238,228,.6)}
+#stick.still::before{display:none}
+/* A key or a controller in use (handsOff): nothing on the glass to press, but in Watch How, which shows the buttons at work. What they said is a small line in their corner (nowLine, src/ui-match.js) */
+body.dev-kb #controls:not(.demo) :is(#stick,.act),body.dev-pad #controls:not(.demo) :is(#stick,.act){display:none}
+#now{position:absolute;right:var(--pr);bottom:var(--pb);display:flex;flex-direction:column;align-items:flex-end;gap:14px}
+#now[hidden],#now [hidden]{display:none}
+#now .now-w{position:relative;border-radius:16px}#now .now-w::after{content:"";position:absolute;left:2px;right:2px;bottom:-8px;height:5px;border-radius:3px;background:var(--flood);transform:scaleX(var(--f,0));transform-origin:0 50%}   /* a pass or a kick as it is held */
+#now .cue{animation:cue .5s ease-in-out infinite}
+#now-s{display:flex;align-items:center;gap:7px;height:22px;padding:0 9px 0 5px;border-radius:11px;background:rgba(8,14,10,.68)}
+#now-k{position:relative;display:inline-flex;font-style:normal}#now-s b{font:900 13px/1 var(--display);letter-spacing:.03em;text-transform:uppercase;color:var(--chalk)}
+#now .now-m{width:72px;height:5px;border-radius:3px;background:linear-gradient(var(--flood) 0 0) 0/calc(var(--s,0)*100%) 100% no-repeat,rgba(241,238,228,.28)}
+#now-s.dry .now-m{filter:grayscale(1);opacity:.6}
 .act.idle{opacity:.45}
 .act.a.idle{opacity:.7}   /* the big one stays yellow, only quieter: at .45 it was olive on the grass */
 .act.m.idle{opacity:.7}   /* cooling after a move, or held in a tackle: clearly more there than without the ball */
 .act.m.off{opacity:.33;pointer-events:none}
-.act.b.two span{display:block;width:54px;font-size:15px;line-height:1.05;text-align:center;white-space:normal}   /* "Drop Goal" on two lines inside the small button */
-.act.a.two span{display:block;width:76px;font-size:18px;line-height:1.05;text-align:center;white-space:normal}   /* "Call for Ball" on two lines inside the big one (Pro Mode) */
+.act.b.two span,.act.m.two span{display:block;width:46px;font-size:12.5px;line-height:1.05;text-align:center;white-space:normal}   /* "Drop Goal", "Goose Step" on two lines inside a small button */
+.act.a.two span{display:block;width:62px;font-size:14px;line-height:1.05;text-align:center;white-space:normal}   /* "Call for Ball" on two lines inside the big one (Pro Mode) */
 /* a computer (a fine pointer, or a controller seen): a keycap or a controller glyph in each button's corner for the last device used, and the
    resting stick ring hidden while that wasn't a touch. The glyph is a position on the pad (the diamond's lit dot, the shoulder tab), never a letter.
    Phones never get the desk class, so nothing here reaches them */
-body.desk.dev-kb #stick,body.desk.dev-pad #stick{display:none}
 .act .hint{display:none;position:absolute;right:-5px;top:-5px;width:20px;height:20px;border-radius:5px;background:rgba(8,14,10,.92);border:1px solid rgba(241,238,228,.55);color:var(--chalk);font:800 11px/18px var(--body);font-style:normal;text-align:center}
 body.desk.dev-kb .act .hint.kb{display:block}
 body.desk.dev-pad .act .hint.pad{display:block}
@@ -2538,26 +2524,26 @@ summary::-webkit-details-marker{display:none}
    667x375, at 360 tall (640 and 740 wide), on an iPhone X's 812x375 and a Pro Max's 926x428 with their insets; a scroll only from
    568x320 */
 #s-help .wrap{min-height:100%;gap:10px}
-.ctl{--s:.75;position:relative;flex:1 1 auto;min-height:calc(var(--s)*249px + 5px);max-height:320px;border:2px solid var(--rule-hi);border-radius:14px;overflow:hidden;
-  background:repeating-linear-gradient(180deg,#2b6033 0 26px,#285a30 26px 52px)}   /* Kick's top, 249px up in play */
-.ctl-ring{position:absolute;left:calc(var(--s)*34px);bottom:calc(var(--s)*56px);width:calc(var(--s)*124px);height:calc(var(--s)*124px);border-radius:50%;border:2px solid rgba(241,238,228,.62);background:rgba(8,14,10,.32)}
+.ctl{--s:1;position:relative;flex:1 1 auto;min-height:calc(var(--s)*172px + 5px);max-height:320px;border:2px solid var(--rule-hi);border-radius:14px;overflow:hidden;
+  background:repeating-linear-gradient(180deg,#2b6033 0 26px,#285a30 26px 52px)}   /* the stick's outer ring's top */
+.ctl-ring{position:absolute;left:calc(var(--s)*34px);bottom:calc(var(--s)*28px);width:calc(var(--s)*124px);height:calc(var(--s)*124px);border-radius:50%;border:2px solid rgba(241,238,228,.62);background:rgba(8,14,10,.32)}
+.ctl-ring::before{content:"";position:absolute;inset:calc(var(--s)*-20px);border-radius:50%;border:calc(var(--s)*5px) solid var(--flood)}   /* the outer ring, full, as at kick-off */
 .ctl-ring i{position:absolute;left:50%;top:50%;width:calc(var(--s)*54px);height:calc(var(--s)*54px);transform:translate(-50%,-50%);border-radius:50%;background:rgba(241,238,228,.88);box-shadow:0 2px 10px rgba(0,0,0,.45)}
-.ctl-b{position:absolute;display:grid;place-items:center;border-radius:50%;border:2px solid rgba(241,238,228,.55);background:rgba(8,14,10,.68);color:var(--chalk);font:900 max(12px,calc(var(--s)*17px))/1 var(--display);letter-spacing:.01em;text-transform:uppercase}
-.ctl-b.a{right:calc(var(--s)*72px);bottom:calc(var(--s)*16px);width:calc(var(--s)*96px);height:calc(var(--s)*96px);border-color:var(--flood);background:var(--flood);color:var(--flood-ink);font-size:max(13px,calc(var(--s)*20px))}
-.ctl-b.b{right:calc(var(--s)*87px);bottom:calc(var(--s)*183px);width:calc(var(--s)*66px);height:calc(var(--s)*66px)}
-.ctl-b.m{right:calc(var(--s)*154px);bottom:calc(var(--s)*116px);width:calc(var(--s)*66px);height:calc(var(--s)*66px)}
+.ctl-b{position:absolute;display:grid;place-items:center;border-radius:50%;border:2px solid rgba(241,238,228,.55);background:rgba(8,14,10,.68);color:var(--chalk);font:900 max(12px,calc(var(--s)*14px))/1 var(--display);letter-spacing:.01em;text-transform:uppercase}
+.ctl-b.a{right:calc(var(--s)*14px);bottom:calc(var(--s)*14px);width:calc(var(--s)*74px);height:calc(var(--s)*74px);border-color:var(--flood);background:var(--flood);color:var(--flood-ink);font-size:max(13px,calc(var(--s)*18px))}
+.ctl-b.b{right:calc(var(--s)*24px);bottom:calc(var(--s)*100px);width:calc(var(--s)*54px);height:calc(var(--s)*54px)}
+.ctl-b.m{right:calc(var(--s)*100px);bottom:calc(var(--s)*14px);width:calc(var(--s)*54px);height:calc(var(--s)*54px)}
 .ctl-b[hidden]{display:none}
-.ctl-b.c{right:calc(var(--s)*20px);bottom:calc(var(--s)*116px);width:calc(var(--s)*66px);height:calc(var(--s)*66px);border-color:var(--flood)}   /* Sprint's ring full, as at kick-off */
 .ctl-p{position:absolute;top:calc(var(--s)*6px);right:calc(var(--s)*10px);width:calc(var(--s)*44px);height:calc(var(--s)*44px);display:grid;place-items:center;border-radius:6px;border:1px solid rgba(241,238,228,.25);background:rgba(8,14,10,.7)}
 .ctl-p::before{content:"";width:calc(var(--s)*14px);height:calc(var(--s)*16px);border-left:3px solid var(--chalk);border-right:3px solid var(--chalk)}
 .ctl-js{position:absolute;display:flex;align-items:center;gap:6px}
-.ctl-js.x{left:calc(var(--s)*158px + 10px);bottom:calc(var(--s)*160px);transform:translateY(50%);flex-direction:column;align-items:flex-start}   /* beside the ring, on its middle, or as near it as clears the row of Pass's jobs under it */
+.ctl-js.x{left:calc(var(--s)*178px + 10px);bottom:calc(var(--s)*132px);transform:translateY(50%);flex-direction:column;align-items:flex-start}   /* beside the ring, on its middle, or as near it as clears the row of Pass's jobs under it */
 .ctl-js[hidden],#h-moves[hidden]{display:none}#h-hand[hidden]{display:none}   /* Minis */
-.ctl-js.run{left:calc(var(--s)*96px);bottom:5px;transform:translateX(-50%)}   /* under the ring, on its middle */
-.ctl-js.b{right:calc(var(--s)*153px + 8px);bottom:calc(var(--s)*216px);transform:translateY(50%)}   /* each button's jobs in a row beside it, on its middle: Kick's, Skill's, Pass's */
-.ctl-js.moves{left:auto;right:calc(var(--s)*220px + 8px);bottom:calc(var(--s)*149px);flex-direction:row;align-items:stretch}
-.ctl-js.a{right:calc(var(--s)*168px + 8px);bottom:calc(var(--s)*64px);transform:translateY(50%);align-items:stretch}
-.ctl-how,.ctl-up{position:absolute;left:4px;bottom:calc(100% + 3px);white-space:nowrap;font:800 13px/1.1 var(--body);color:var(--chalk);text-shadow:0 1px 2px rgba(0,0,0,.7)}.ctl-how{bottom:calc(100% + 18px)}.ctl-up{font-weight:700;font-size:12px}.ctl-how b{font:inherit}   /* over Skill's: how it is asked for, and which way is up */
+.ctl-js.run{left:calc(var(--s)*178px + 10px);bottom:calc(var(--s)*140px);transform:translateY(50%);flex-direction:row}   /* beside the ring, by its top */
+.ctl-js.b{right:calc(var(--s)*78px + 8px);bottom:calc(var(--s)*140px);transform:translateY(50%)}   /* Kick's jobs beside it, at its top; Pass's under them, over Skill; Skill's in a row beside it, and how it is asked for under them */
+.ctl-js.moves{left:auto;right:calc(var(--s)*154px + 8px);bottom:calc(var(--s)*46px);flex-direction:row;align-items:stretch}
+.ctl-js.a{right:calc(var(--s)*88px + 8px);bottom:calc(var(--s)*92px);transform:translateY(50%);align-items:stretch}
+.ctl-how{position:absolute;right:4px;top:calc(100% + 3px);white-space:nowrap;font:800 13px/1.1 var(--body);color:var(--chalk);text-shadow:0 1px 2px rgba(0,0,0,.7)}.ctl-how b{font:inherit}
 .ctl-js.p{right:calc(var(--s)*10px);top:calc(var(--s)*50px + 4px)}   /* under the pause button */
 .ctl-j{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-height:26px;padding:2px 10px;border-radius:13px;font:700 15px/1 var(--body);white-space:nowrap}
 .ctl-j small{font:700 12px/1 var(--body);opacity:.8}   /* how: Hold, Tap, Drag, Flick Across, Pull Back */
@@ -2565,7 +2551,7 @@ summary::-webkit-details-marker{display:none}
 .ctl-j.a{background:var(--flood);color:var(--flood-ink)}
 .ctl-j.b,.ctl-j.m{background:rgba(8,14,10,.84);box-shadow:inset 0 0 0 1.5px rgba(241,238,228,.55);color:var(--chalk)}
 .ctl-j.x{background:rgba(241,238,228,.92);color:var(--night)}
-.moves .k,.moves .p,body.desk .moves .t,body.desk.dev-pad .moves .k{display:none}body.desk:not(.dev-pad) .moves .k,body.desk.dev-pad .moves .p{display:inline}   /* how each device asks: a finger flicks Skill, the keys have I, a controller its right stick */
+.ctl .kp,.moves .k,.moves .p,body.desk .ctl .t,body.desk.dev-pad .moves .k{display:none}body.desk .moves .kp,body.desk:not(.dev-pad) .moves .k,body.desk.dev-pad .moves .p{display:inline}   /* how each device asks: a finger taps Skill, the keys have I, a controller its right stick */
 .ctl-j.p{min-height:20px;padding:2px 5px;background:rgba(8,14,10,.78);color:var(--chalk);border-radius:6px;font-size:12px}
 .ctl-krow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;min-height:26px}
 .ctl-krow + .ctl-krow{margin-top:4px}
@@ -2579,12 +2565,12 @@ summary::-webkit-details-marker{display:none}
 #s-help .scoring b{font:900 26px/1 var(--display)}
 #s-help .scoring span{font:700 13px/1.1 var(--body);color:var(--chalk-dim);text-transform:uppercase;letter-spacing:.06em}
 @media (orientation:landscape) and (max-height:560px){#s-help h2.title{font-size:40px}#s-help{padding-bottom:max(12px,env(safe-area-inset-bottom,0px))}}   /* an iPhone's home bar: Back to Menu sits on its inset, not 12px over it */
-@media (max-height:460px){body.desk #s-help .wrap{gap:8px}body.desk .ctl{--s:.64}body.desk.dev-pad #s-help h2.title{font-size:28px}body.desk.dev-pad #s-help .scoring div{min-height:32px}body.desk .ctl-js.p{display:none}body.desk .ctl-krow{gap:4px 10px}body.desk .ctl-js.moves,body.desk .ctl-js.a{gap:5px}body.desk .moves .ctl-j,body.desk .ctl-js.a .ctl-j{padding:1px 8px;font-size:13px}body.desk .ctl-js.b .ctl-j{padding:1px 8px}body.desk:not(.dev-pad) #h-pad,body.desk.dev-pad #h-kb{display:none}}   /* a phone with a controller, a Pro Max's 428-440 too: the row of the device used last (a controller's is two lines) fits under a smaller picture and names Pause for it; each button's jobs stay on its middle */
-@media (max-height:380px){.ctl{--s:.68}body.desk .ctl{--s:.56}}   /* 360 tall (Android's common height) and an iPhone X's 375 with its home bar: a smaller picture, and a computer's smaller still for its rows */
-@media (max-height:365px){.ctl-js.p{display:none}}   /* its label would stand on Sprint; its two bars say it */
+@media (max-height:460px){body.desk #s-help .wrap{gap:8px}body.desk .ctl{--s:.82}body.desk.dev-pad #s-help h2.title{font-size:28px}body.desk.dev-pad #s-help .scoring div{min-height:32px}body.desk .ctl-js.p{display:none}body.desk .ctl-krow{gap:4px 10px}body.desk .ctl-js.moves,body.desk .ctl-js.a{gap:5px}body.desk .moves .ctl-j,body.desk .ctl-js.a .ctl-j{padding:1px 8px;font-size:13px}body.desk .ctl-js.b .ctl-j{padding:1px 8px}body.desk:not(.dev-pad) #h-pad,body.desk.dev-pad #h-kb{display:none}}   /* a phone with a controller, a Pro Max's 428-440 too: the row of the device used last (a controller's is two lines) fits under a smaller picture and names Pause for it; each button's jobs stay on its middle */
+@media (max-height:380px){.ctl{--s:.92}body.desk .ctl{--s:.72}body.desk .ctl-p{display:none}#h-flick{bottom:auto;top:4px;transform:none;gap:3px}#h-flick .ctl-j{min-height:24px;padding:2px 7px}}   /* 360 tall (Android's common height) and an iPhone X's 375 with its home bar: a smaller picture, and a computer's smaller still for its rows */
+@media (max-height:460px){.ctl-js.p{display:none}.ctl-p{top:4px;width:30px;height:30px}.ctl-p::before{width:10px;height:12px}}   /* its label would stand on Kick; its two bars say it */
 @media (max-width:760px){.ctl-kk.alt{display:none}}   /* the arrows: W A S D only, where the row would wrap */
-@media (max-width:700px){.ctl-j{min-height:24px;padding:2px 7px;font-size:13px}.ctl-js.x{left:calc(var(--s)*158px + 4px)}.ctl-js.x.run{left:calc(var(--s)*96px)}.ctl-js.x.moves{left:auto}}   /* up to 700 wide: Pass's five jobs and Kick's clear the stick's */
-@media (max-width:600px){.ctl-js.x.run{left:4px;transform:none}.run .ctl-j{padding-left:5px;padding-right:5px}.ctl,body.desk .ctl{--s:.62}.ctl-ring{left:6px;bottom:33px;width:46px;height:46px}.ctl-ring i{width:20px;height:20px}.ctl-js.x.run{bottom:2px}#s-help .scoring span{letter-spacing:0}#s-help .scoring div{gap:5px;padding:2px 4px}#h-flick{gap:3px;bottom:calc(var(--s)*174px)}.ctl-js.moves,.ctl-js.a,body.desk .ctl-js.moves,body.desk .ctl-js.a{gap:3px}.ctl-js.p{display:none}html[lang=ja] .run small{display:none}.ctl-js.moves .ctl-j,.ctl-js.a .ctl-j,body.desk .ctl-js.moves .ctl-j,body.desk .ctl-js.a .ctl-j{padding-left:4px;padding-right:4px}}   /* 568 wide (it scrolls anyway): Run clear of Push */
+@media (max-width:700px){.ctl-j{min-height:24px;padding:2px 7px;font-size:13px}.ctl-j small{font-size:12px}.ctl-ring{left:16px;width:76px;height:76px}.ctl-ring::before{inset:-12px;border-width:4px}.ctl-ring i{width:34px;height:34px}.ctl-js.x{left:112px}.ctl-js.run{left:112px}.ctl-js.moves{left:auto;gap:4px}.ctl-js.a{gap:4px}}   /* up to 700 wide: a smaller stick, and each button's jobs clear of it */
+@media (max-width:600px){.ctl,body.desk .ctl{--s:.8}.ctl-ring{left:12px;width:46px;height:46px}.ctl-ring::before{inset:-8px;border-width:3px}.ctl-ring i{width:20px;height:20px}.ctl-js.x,.ctl-js.run{left:74px}.ctl-js.moves{left:auto}#s-help .scoring span{letter-spacing:0}#s-help .scoring div{gap:5px;padding:2px 4px}.ctl-js.moves,.ctl-js.a,.ctl-js.run,body.desk .ctl-js.moves,body.desk .ctl-js.a{gap:3px}.ctl-js.moves .ctl-j,.ctl-js.a .ctl-j,.run .ctl-j,body.desk .ctl-js.moves .ctl-j,body.desk .ctl-js.a .ctl-j{padding-left:5px;padding-right:5px}}   /* 568 wide (it scrolls anyway) */
 @media (max-width:420px){#s-help .scoring{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (orientation:landscape) and (max-height:350px){#s-help{padding-block:calc(env(safe-area-inset-top,0px) + 8px) calc(env(safe-area-inset-bottom,0px) + 8px)}#s-help .wrap{gap:6px}#s-help h2.title{font-size:26px}}   /* Safari's short phones (26 Dec 2026) */
 /* The profile (src/profile.js). The first launch's setup, a step a screen: Back (none on the first step, its slot kept) at the top left, Skip at the
@@ -2906,7 +2892,7 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 .md-watching #hud,.md-watching #controls,.md-watching #b-pause,.md-watching #banner,.md-watching .hc,.md-watching #m-break,.md-watching #md-caption,.md-intro .hc{visibility:hidden}
 #md-skip{position:fixed;inset:0;z-index:16;cursor:pointer;display:flex;align-items:flex-end;justify-content:center;border:0;background:transparent;padding:0 0 max(3vh,var(--sab));font:700 clamp(13px,3.5vh,19px)/1.4 var(--body);letter-spacing:.03em;text-shadow:0 2px 4px #000}
 #md-caption{position:fixed;z-index:6;bottom:max(10px,calc(4vh + var(--sab)));left:50%;transform:translateX(-50%);max-width:42vw;text-align:center;padding:4px 10px;font:700 clamp(12px,3vh,17px)/1.25 var(--body);background:#081511e8;border-left:3px solid var(--flood);pointer-events:none}
-body:has(#controls:not([hidden])) #md-caption{left:calc(max(158px,var(--sal) + 132px) + 6px);right:calc(max(20px,var(--sar) + 6px) + 156px);width:fit-content;max-width:min(42vw,354px);margin-inline:auto;transform:none}   /* between the stick's ring and Pass, under Skill (27 Dec 2026) */
+body:has(#controls:not([hidden])) #md-caption{left:calc(max(178px,var(--sal) + 152px) + 6px);right:calc(max(20px,var(--sar) + 6px) + 156px);width:fit-content;max-width:min(42vw,354px);margin-inline:auto;transform:none}   /* between the stick's ring and Pass, under Skill (27 Dec 2026) */
 /* Sound mutes the whole game. The commentary switch retains its own preference. */
 #m-pause:not(.cam-preview) .card{width:min(480px,100%)}
 /* Sound, Commentary and Hints in one row, small and without boxes, under what a match is paused for (the owner, 26 Dec 2026: "Tactics and skip should be

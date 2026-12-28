@@ -237,7 +237,8 @@ begin('coach');
   let i = 0; for (const p of m.players) if (p.team === 1) { p.x = i === 0 ? 45 : 110; p.y = i === 0 ? 35 : 8; p.down = 0; p.bind = null; i++; }
   hear('step');
   for (const p of m.players) if (p.team === 1) { p.x = 110; p.y = 12; }
-  hear('sprint');
+  D.coachClear(); D.updateHud(); ok(D.coachLast() === 'Push the stick to its outer ring: sprint' && settings().tips.includes('sprint'), `sprint, under a thumb: ${D.coachLast()}`);
+  { settings().tips = settings().tips.filter(q => q !== 'sprint'); D.setDev('kb'); hear('sprint'); D.setDev('touch'); }
   ok(settings().tips.filter(id => ['pass', 'tackle', 'offload', 'step', 'sprint'].includes(id)).length === 5, `the five open-play lines have each fired once (${settings().tips.join(', ')})`);
   // quiet matches, even if a side is marked human so a line would otherwise be due
   for (const [name, o] of [['headless', { headless:true }], ['auto', { auto:true }], ['demo', { demo:true }]]) {

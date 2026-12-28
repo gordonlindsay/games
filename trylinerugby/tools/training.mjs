@@ -392,7 +392,7 @@ const youngest = fn => { const S = D.settings(), was = { diff:S.diff, kids:S.kid
 { P.start('tag'); ok(P.state().ready && !P.state().opts && $('pr-result').textContent === 'Tag Chase', 'Tag Chase: a ready card'); $('pr-retry').click();
   const st = P.state(), G = st.tag;
   ok(st.space && T.M.players.length === 2 && G.rep === 1 && T.M.ball.carrier === G.me, 'Tag Chase: you carry first');
-  D.updateHud(); ok($('btnA').hidden && $('btnC').hidden, 'Tag Chase: no button while you keep your tags');
+  D.updateHud(); ok($('btnA').hidden && $('stick').classList.contains('still'), 'Tag Chase: no button while you keep your tags');
   for (let i = 0; i < 1200 && G.rep === 1; i++) { stick(1, 0); T.update(STEP); }
   letGo();
   ok(G.results[0] === false && G.word === 'Pulled' && G.why, 'Tag Chase: running straight on loses your tag, and it says why: ' + G.why);

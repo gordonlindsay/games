@@ -28,37 +28,37 @@ function defence() {
 }
 // Canvas release fallback is scoped to the finger that began each action.
 {
-  fresh(); event('btnC','pointerdown',31); event('btnB','pointerdown',32);
+  fresh(); event('btnA','pointerdown',31); event('btnB','pointerdown',32);
   event('cv','pointerup',99);
-  ok(I.cDown && I.bDown, 'unrelated pitch finger releases neither action');
+  ok(I.aDown && I.bDown, 'unrelated pitch finger releases neither action');
   event('cv','pointercancel',99);
-  ok(I.cDown && I.bDown && !I.cCancel && !I.bCancel, 'unrelated pitch cancellation leaves both actions intact');
+  ok(I.aDown && I.bDown && !I.aCancel && !I.bCancel, 'unrelated pitch cancellation leaves both actions intact');
   event('cv','pointerup',31);
-  ok(!I.cDown && I.bDown, 'canvas fallback releases only the matching Sprint finger');
+  ok(!I.aDown && I.bDown, 'canvas fallback releases only the matching Pass finger');
   event('cv','pointercancel',32);
   ok(!I.bDown && I.bCancel, 'canvas fallback cancels the matching Kick finger');
 }
 // Cancellation before the next simulation frame must not perform a defender switch.
-for (const [id, action] of [['btnB','Switch'],['btnC','Sprint']]) {
+for (const [id, action] of [['btnB','Switch']]) {
   const {original,cover}=defence();
   ok((id==='btnB' ? T.contact.switchTarget(0) : T.contact.sprintPick(0))===cover, action+' would select the nearer defender');
   event(id,'pointerdown',41); event(id,'pointercancel',41); T.update(T.STEP);
   ok(T.sides.ctrlOf(0)===original, 'cancelled '+action+' does not change defender');
-  ok(!I.bCancel && !I.cCancel, 'action cancellations are consumed once per frame');
+  ok(!I.bCancel && !I.aCancel, 'action cancellations are consumed once per frame');
   event(id,'pointerdown',42); T.update(T.STEP);
   ok(T.sides.ctrlOf(0)===cover, 'fresh '+action+' works after cancellation');
   event(id,'pointerup',42);
 }
 // Pointer ownership must not disturb the independent keyboard source bit.
 {
-  fresh(); key('KeyL',true); event('btnC','pointerdown',51); event('btnC','pointerup',51);
-  ok(I.cDown && I.src.c===1, 'touch release leaves a keyboard Sprint hold intact');
-  key('KeyL',false); ok(!I.cDown && I.src.c===0, 'keyboard source releases independently');
+  fresh(); key('KeyJ',true); event('btnA','pointerdown',51); event('btnA','pointerup',51);
+  ok(I.aDown && I.src.a===1, 'touch release leaves a keyboard Pass hold intact');
+  key('KeyJ',false); ok(!I.aDown && I.src.a===0, 'keyboard source releases independently');
 }
 // Cancelling the touch source must not cancel a simultaneous valid keyboard action.
 {
   const {cover}=defence(); key('KeyL',true);
-  event('btnC','pointerdown',55); event('btnC','pointercancel',55); T.update(T.STEP);
+  event('btnA','pointerdown',55); event('btnA','pointercancel',55); T.update(T.STEP);
   ok(T.sides.ctrlOf(0)===cover && I.cDown && I.src.c===1, 'touch cancel preserves a valid keyboard Sprint and defender switch');
   key('KeyL',false);
   const m=fresh(); key('KeyK',true); T.update(T.STEP);
@@ -88,9 +88,9 @@ for (const [id, action] of [['btnB','Switch'],['btnC','Sprint']]) {
 }
 // The same all-input reset is used on a new match or input-scheme change.
 {
-  fresh(); event('zone','pointerdown',111); event('btnC','pointerdown',112);
+  fresh(); event('zone','pointerdown',111); event('btnA','pointerdown',112);
   D.setTwo(false);
-  ok(I.stickId===null && !$('btnC')._held && $('btnC')._pointerId==null && !I.cDown, 'scheme reset clears stick and action pointer ownership');
+  ok(I.stickId===null && !$('btnA')._held && $('btnA')._pointerId==null && !I.aDown, 'scheme reset clears stick and action pointer ownership');
   event('zone','pointerdown',113);
   ok(I.stickId===113, 'a fresh stick finger is accepted after reset');
   key('KeyL',true); ok(I.cDown && I.src.c===1, 'keyboard routing still accepts Sprint after reset');
