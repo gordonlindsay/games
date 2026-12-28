@@ -601,6 +601,7 @@ body.dev-kb #controls:not(.demo) :is(#stick,.act),body.dev-pad #controls:not(.de
 #now{position:absolute;right:var(--pr);bottom:var(--pb);display:flex;flex-direction:column;align-items:flex-end;gap:14px}
 #now[hidden],#now [hidden]{display:none}
 #now .now-w{position:relative;border-radius:16px}#now .now-w::after{content:"";position:absolute;left:2px;right:2px;bottom:-8px;height:5px;border-radius:3px;background:var(--flood);transform:scaleX(var(--f,0));transform-origin:0 50%}   /* a pass or a kick as it is held */
+#now-s.lit{background:rgba(8,14,10,.9);box-shadow:0 0 0 3px var(--flood)}#controls.demo #now{bottom:calc(var(--pb) + 154px)}   /* Watch How with keys or a controller: over Kick, and lit while Sprint is held */
 #now .cue{animation:cue .5s ease-in-out infinite}
 #now-s{display:flex;align-items:center;gap:7px;height:22px;padding:0 9px 0 5px;border-radius:11px;background:rgba(8,14,10,.68)}
 #now-k{position:relative;display:inline-flex;font-style:normal}#now-s b{font:900 13px/1 var(--display);letter-spacing:.03em;text-transform:uppercase;color:var(--chalk)}
@@ -611,6 +612,7 @@ body.dev-kb #controls:not(.demo) :is(#stick,.act),body.dev-pad #controls:not(.de
 .act.m.idle{opacity:.7}   /* cooling after a move, or held in a tackle: clearly more there than without the ball */
 .act.m.off{opacity:.33;pointer-events:none}
 .act.b.two span,.act.m.two span{display:block;width:46px;font-size:12.5px;line-height:1.05;text-align:center;white-space:normal}   /* "Drop Goal", "Goose Step" on two lines inside a small button */
+:root:lang(ja) .act.m.two span{width:50px;font-size:11.5px}   /* グース / ステップ, broken where updateHud puts a break */
 .act.a.two span{display:block;width:62px;font-size:14px;line-height:1.05;text-align:center;white-space:normal}   /* "Call for Ball" on two lines inside the big one (Pro Mode) */
 /* a computer (a fine pointer, or a controller seen): a keycap or a controller glyph in each button's corner for the last device used, and the
    resting stick ring hidden while that wasn't a touch. The glyph is a position on the pad (the diamond's lit dot, the shoulder tab), never a letter.
@@ -2567,7 +2569,9 @@ summary::-webkit-details-marker{display:none}
 @media (orientation:landscape) and (max-height:560px){#s-help h2.title{font-size:40px}#s-help{padding-bottom:max(12px,env(safe-area-inset-bottom,0px))}}   /* an iPhone's home bar: Back to Menu sits on its inset, not 12px over it */
 @media (max-height:460px){body.desk #s-help .wrap{gap:8px}body.desk .ctl{--s:.82}body.desk.dev-pad #s-help h2.title{font-size:28px}body.desk.dev-pad #s-help .scoring div{min-height:32px}body.desk .ctl-js.p{display:none}body.desk .ctl-krow{gap:4px 10px}body.desk .ctl-js.moves,body.desk .ctl-js.a{gap:5px}body.desk .moves .ctl-j,body.desk .ctl-js.a .ctl-j{padding:1px 8px;font-size:13px}body.desk .ctl-js.b .ctl-j{padding:1px 8px}body.desk:not(.dev-pad) #h-pad,body.desk.dev-pad #h-kb{display:none}}   /* a phone with a controller, a Pro Max's 428-440 too: the row of the device used last (a controller's is two lines) fits under a smaller picture and names Pause for it; each button's jobs stay on its middle */
 @media (max-height:380px){.ctl{--s:.92}body.desk .ctl{--s:.72}body.desk .ctl-p{display:none}#h-flick{bottom:auto;top:4px;transform:none;gap:3px}#h-flick .ctl-j{min-height:24px;padding:2px 7px}}   /* 360 tall (Android's common height) and an iPhone X's 375 with its home bar: a smaller picture, and a computer's smaller still for its rows */
-@media (max-height:460px){.ctl-js.p{display:none}.ctl-p{top:4px;width:30px;height:30px}.ctl-p::before{width:10px;height:12px}}   /* its label would stand on Kick; its two bars say it */
+@media (max-height:350px){.ctl{--s:.78}body.desk .ctl{--s:.7}body.desk #s-help h2.title{font-size:21px;line-height:1}body.desk #s-help .scoring div{min-height:27px}body.desk .ctl-krow{gap:2px 10px}body.desk #s-help .wrap{gap:5px}}
+@media (max-height:460px){.ctl-js.p{display:none}.ctl-p{top:4px;width:30px;height:30px}.ctl-p::before{width:10px;height:12px}}
+@media (max-height:350px){.ctl-p{top:3px;width:24px;height:24px}.ctl-p::before{width:8px;height:9px}}   /* its label would stand on Kick; its two bars say it */
 @media (max-width:760px){.ctl-kk.alt{display:none}}   /* the arrows: W A S D only, where the row would wrap */
 @media (max-width:700px){.ctl-j{min-height:24px;padding:2px 7px;font-size:13px}.ctl-j small{font-size:12px}.ctl-ring{left:16px;width:76px;height:76px}.ctl-ring::before{inset:-12px;border-width:4px}.ctl-ring i{width:34px;height:34px}.ctl-js.x{left:112px}.ctl-js.run{left:112px}.ctl-js.moves{left:auto;gap:4px}.ctl-js.a{gap:4px}}   /* up to 700 wide: a smaller stick, and each button's jobs clear of it */
 @media (max-width:600px){.ctl,body.desk .ctl{--s:.8}.ctl-ring{left:12px;width:46px;height:46px}.ctl-ring::before{inset:-8px;border-width:3px}.ctl-ring i{width:20px;height:20px}.ctl-js.x,.ctl-js.run{left:74px}.ctl-js.moves{left:auto}#s-help .scoring span{letter-spacing:0}#s-help .scoring div{gap:5px;padding:2px 4px}.ctl-js.moves,.ctl-js.a,.ctl-js.run,body.desk .ctl-js.moves,body.desk .ctl-js.a{gap:3px}.ctl-js.moves .ctl-j,.ctl-js.a .ctl-j,.run .ctl-j,body.desk .ctl-js.moves .ctl-j,body.desk .ctl-js.a .ctl-j{padding-left:5px;padding-right:5px}}   /* 568 wide (it scrolls anyway) */
@@ -2892,6 +2896,8 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 .md-watching #hud,.md-watching #controls,.md-watching #b-pause,.md-watching #banner,.md-watching .hc,.md-watching #m-break,.md-watching #md-caption,.md-intro .hc{visibility:hidden}
 #md-skip{position:fixed;inset:0;z-index:16;cursor:pointer;display:flex;align-items:flex-end;justify-content:center;border:0;background:transparent;padding:0 0 max(3vh,var(--sab));font:700 clamp(13px,3.5vh,19px)/1.4 var(--body);letter-spacing:.03em;text-shadow:0 2px 4px #000}
 #md-caption{position:fixed;z-index:6;bottom:max(10px,calc(4vh + var(--sab)));left:50%;transform:translateX(-50%);max-width:42vw;text-align:center;padding:4px 10px;font:700 clamp(12px,3vh,17px)/1.25 var(--body);background:#081511e8;border-left:3px solid var(--flood);pointer-events:none}
+body:is(.dev-kb,.dev-pad):has(#now:not([hidden])) #md-caption{right:calc(max(20px,var(--sar) + 6px) + 186px)!important}   /* clear of the line that stands there instead */
+@media (max-width:700px){body:is(.dev-kb,.dev-pad):has(#now:not([hidden])) #md-caption{left:max(20px,calc(var(--sal) + 6px))!important}}   /* and with no stick, from the left edge */
 body:has(#controls:not([hidden])) #md-caption{left:calc(max(178px,var(--sal) + 152px) + 6px);right:calc(max(20px,var(--sar) + 6px) + 156px);width:fit-content;max-width:min(42vw,354px);margin-inline:auto;transform:none}   /* between the stick's ring and Pass, under Skill (27 Dec 2026) */
 /* Sound mutes the whole game. The commentary switch retains its own preference. */
 #m-pause:not(.cam-preview) .card{width:min(480px,100%)}

@@ -56,8 +56,8 @@ function demoCaption(D) {                                  // written only when 
   if ($('demo-cap').textContent !== D.line) $('demo-cap').textContent = D.line;
 }
 function demoSync() {                                      // the ghost: the real stick's knob where the input says, with a thumb on it; each real button lit with a finger on it for exactly as long as it is down
-  const x = input.jx, y = input.jy, moved = hyp(x, y) > 0.01, far = input.cDown ? TAPS.edge + 4 : STICK_R;   // sprinting, out on the outer ring as a thumb would be
-  knob.style.transform = moved ? `translate(${x*far}px,${y*far}px)` : ''; stick.classList.toggle('edge', moved && !!input.cDown);
+  const x = input.jx, y = input.jy, moved = hyp(x, y) > 0.01, ring = !!input.cDown && drillIsTouch(), far = ring ? TAPS.edge + 4 : STICK_R;   // sprinting by touch, out on the outer ring as a thumb would be; by a key or a controller, its Sprint lights on the line (nowLine)
+  knob.style.transform = moved ? `translate(${x*far}px,${y*far}px)` : ''; stick.classList.toggle('edge', moved && ring);
   knob.classList.toggle('lit', moved); stick.classList.toggle('on', moved);
   for (const [id, key] of ACTS) $(id).classList.toggle('lit', !!input[key + 'Down']);
 }

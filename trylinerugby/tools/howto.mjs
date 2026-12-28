@@ -126,6 +126,7 @@ function chromium() {
 //    360-tall phone), an iPhone X's 812x375 with its insets and a Pro Max's 926x428 with them, nothing over anything and all in the
 //    frame, nothing under 12px, Back to Skill Games full width at 48px; at 568x320 a scroll but still nothing over anything; the stick's words
 //    the device's; Tab and a controller reach Back to Skill Games, and it goes home.
+function tiny(w, h, desk) { return w === 568 || (desk && w === 667 && h === 320); }   // a scroll is allowed: Safari's old small phones, and a controller on one 320 tall
 async function browserChecks() {
   if (process.env.GAME || process.env.NO_BROWSER) { console.log('skip the browser checks (GAME or NO_BROWSER set)'); return; }
   const chrome = chromium();
@@ -167,9 +168,9 @@ async function browserChecks() {
       await page.evaluate(d => { document.body.classList.toggle('desk', d); document.getElementById('b-help').click(); }, desk); await page.waitForTimeout(150);
       const m = await page.evaluate(measure), on = await page.evaluate(() => [document.documentElement.lang, [...document.querySelectorAll('.moves .ctl-j')][1].lastChild.textContent.trim()]);
       ok(on[0] === lang && on[1] !== 'Side Step' && on[1] !== { es:'Izquierda', it:'Sinistra', ja:'左へ' }[lang], `${lang} ${w}x${h}: the page is in it, and a side step is named one (${on.join(', ')})`);
-      ok(!m.over.length && !m.out.length && (w === 568 || m.scroll <= 0), `${lang} ${w}x${h} ${desk ? 'desk' : 'touch'}: nothing over anything, all in the frame (${[...m.over, ...m.out].join('; ') || 'clear'}; ${m.scroll}px over)`);
+      ok(!m.over.length && !m.out.length && (tiny(w, h, desk) || m.scroll <= 0), `${lang} ${w}x${h} ${desk ? 'desk' : 'touch'}: nothing over anything, all in the frame (${[...m.over, ...m.out].join('; ') || 'clear'}; ${m.scroll}px over)`);
       await ctx.close(); } }));
-    for (const [w, h, insets] of [[844, 390, null], [667, 375, null], [844, 390, { top:0, left:47, bottom:21, right:47 }], [640, 360, null], [740, 360, null], [812, 375, { top:0, left:44, bottom:21, right:44 }], [926, 428, { top:0, left:47, bottom:21, right:47 }], [568, 320, null]]) for (const desk of [false, true]) {
+    for (const [w, h, insets] of [[844, 390, null], [667, 375, null], [844, 390, { top:0, left:47, bottom:21, right:47 }], [640, 360, null], [740, 360, null], [812, 375, { top:0, left:44, bottom:21, right:44 }], [926, 428, { top:0, left:47, bottom:21, right:47 }], [725, 331, null], [844, 340, { top:0, left:47, bottom:21, right:47 }], [667, 320, { top:0, left:0, bottom:21, right:0 }], [568, 320, null]]) for (const desk of [false, true]) {
       const ctx = await browser.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:2, hasTouch:!desk, isMobile:!desk });
       const page = await ctx.newPage(), errors = [];
       page.on('pageerror', e => errors.push(String(e.message || e)));
@@ -178,7 +179,7 @@ async function browserChecks() {
       await page.evaluate(d => { document.body.classList.toggle('desk', d); document.getElementById('b-help').click(); }, desk);
       await page.waitForTimeout(120);
       const m = await page.evaluate(measure), kind = `${w}x${h}${insets ? ' insets' : ''} ${desk ? 'desk' : 'touch'}`;
-      if (w === 568) ok(!m.over.length && !m.out.length && m.wide <= 0, `${kind}: a scroll is allowed here (${m.scroll}px), but nothing sits over anything, all in the frame, no sideways scroll (${[...m.over, ...m.out].join('; ') || 'clear'})`);
+      if (tiny(w, h, desk)) ok(!m.over.length && !m.out.length && m.wide <= 0, `${kind}: a scroll is allowed here (${m.scroll}px), but nothing sits over anything, all in the frame, no sideways scroll (${[...m.over, ...m.out].join('; ') || 'clear'})`);
       else {
         ok(m.scroll <= 0 && m.wide <= 0 && m.backIn, `${kind}: one screen, no scroll (${m.scroll}px over), Back to Skill Games on it`);
         ok(!m.over.length && !m.out.length, `${kind}: nothing in the picture sits over anything, and all of it in the frame (${[...m.over, ...m.out].join('; ') || 'clear'}; the picture ${m.pic.join('x')})`);
@@ -187,7 +188,7 @@ async function browserChecks() {
       }
       if (desk) {                                          // the controller's nine, on two lines at most, and the same picture under a pad's words
         const q = await page.evaluate(f => { window.__tryline.debug.setDev('pad'); return new Function('return (' + f + ')()')(); }, measure.toString());
-        ok(q.rows[0] === 0 && q.rows[1] > 0 && (w === 568 || (q.rows[1] <= 60 && q.scroll <= 0 && q.backIn)) && !q.over.length && !q.out.length, `${kind}, a controller used last: its row in the keyboard's place, no scroll, nothing over anything (${q.rows.join(', ')}; ${q.scroll}px over; ${[...q.over, ...q.out].join('; ') || 'clear'})`);
+        ok(q.rows[0] === 0 && q.rows[1] > 0 && (tiny(w, h, desk) || (q.rows[1] <= 60 && q.scroll <= 0 && q.backIn)) && !q.over.length && !q.out.length, `${kind}, a controller used last: its row in the keyboard's place, no scroll, nothing over anything (${q.rows.join(', ')}; ${q.scroll}px over; ${[...q.over, ...q.out].join('; ') || 'clear'})`);
         ok(q.how === 'Flick the Right Stick · Up Is the Way You Run' && /Press In Dummy/.test(q.stick), `${kind}, a controller used last: the moves in its words (${q.how}: ${q.stick})`);
         await page.evaluate(() => window.__tryline.debug.setDev('kb'));
       }
@@ -199,7 +200,7 @@ async function browserChecks() {
       await page.evaluate(() => { const T = window.__tryline; T.contact.MOVES.run.on = false; document.getElementById('h-back').click(); document.getElementById('b-help').click(); }); await page.waitForTimeout(450);
       if (await page.evaluate(() => document.getElementById('s-help').hidden)) await page.evaluate(() => document.getElementById('b-help').click());
       const y = await page.evaluate(measure);
-      ok(!y.over.length && !y.out.length && (w === 568 || y.scroll <= 0), `${kind}, the switch off: nothing over anything there either (${[...y.over, ...y.out].join('; ') || 'clear'})`);
+      ok(!y.over.length && !y.out.length && (tiny(w, h, desk) || y.scroll <= 0), `${kind}, the switch off: nothing over anything there either (${[...y.over, ...y.out].join('; ') || 'clear'})`);
       const said = desk ? 'Run, Tap Across Side Step, Tap Back Dummy' : 'Drag Run, Flick Across Side Step, Pull Back Dummy';
       ok(y.stick === said, `${kind}, the switch off: the stick reads ${said} (${y.stick})`);
       if (w === 844 && !insets) {   // the keyboard's Tab and a controller reach Back to Skill Games, and it goes home; the hint switches render with no Replay Tutorial

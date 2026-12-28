@@ -47,7 +47,7 @@ Length: 100 bytes (UTF-8)
 ### Description
 
 ```text
-Tryline Rugby Sevens, c’est le rugby à sept sur ton téléphone. Sept contre sept sur un terrain entier, vu du dessus, avec un stick et trois boutons : Passer, Taper et Sprint. Plaquages, rucks, mêlées, touches et tirs au but : tout y est. Les grands moments passent en gros plan avec une consigne claire, pour qu’un nouveau joueur sache sur quoi appuyer, et quand.
+Tryline Rugby Sevens, c’est le rugby à sept sur ton téléphone. Sept contre sept sur un terrain entier, vu du dessus, avec un stick et trois boutons : Passer, Taper et Skill. Plaquages, rucks, mêlées, touches et tirs au but : tout y est. Les grands moments passent en gros plan avec une consigne claire, pour qu’un nouveau joueur sache sur quoi appuyer, et quand.
 
 Gratuit
 - Match rapide contre l’ordinateur, en Minis, Juniors ou Adultes, avec ton club, les autres clubs de son championnat et les sélections nationales
@@ -148,7 +148,7 @@ Length: 100 bytes (UTF-8) of 100.
 ### Description
 
 ```text
-Tryline Rugby Sevens es rugby seven en tu teléfono. Siete contra siete en una cancha completa, vista desde arriba, con un stick y tres botones: Pasar, Patear y Sprint. Hay tackles, rucks, scrums, lineouts y patadas a los palos. Los grandes momentos pasan a un primer plano con una indicación clara, para que quien juega por primera vez sepa qué tocar y cuándo.
+Tryline Rugby Sevens es rugby seven en tu teléfono. Siete contra siete en una cancha completa, vista desde arriba, con un stick y tres botones: Pasar, Patear y Skill. Hay tackles, rucks, scrums, lineouts y patadas a los palos. Los grandes momentos pasan a un primer plano con una indicación clara, para que quien juega por primera vez sepa qué tocar y cuándo.
 
 Gratis
 - Partido rápido contra la máquina, en nivel Infantil, Juvenil o Adulto, con tu club, los demás clubes de su liga y las selecciones nacionales
@@ -258,7 +258,7 @@ Length: 100 bytes (limit 100 bytes)
 ### Description
 
 ```text
-Tryline Rugby Sevens è il rugby a 7 sul tuo telefono. Sette contro sette su un campo intero, visto dall’alto, con una levetta e tre tasti: Passa, Calcia e Sprint. Ci sono placcaggi, ruck, mischie, touche e calci ai pali. Nei momenti chiave la visuale passa a un primo piano, con un segnale chiaro, così chi inizia sa cosa premere e quando.
+Tryline Rugby Sevens è il rugby a 7 sul tuo telefono. Sette contro sette su un campo intero, visto dall’alto, con una levetta e tre tasti: Passa, Calcia e Skill. Ci sono placcaggi, ruck, mischie, touche e calci ai pali. Nei momenti chiave la visuale passa a un primo piano, con un segnale chiaro, così chi inizia sa cosa premere e quando.
 
 Gratis
 - Partita veloce contro il computer, a livello Mini, Junior o Adulti, con il tuo club, gli altri club del suo campionato e le nazionali

@@ -39,7 +39,7 @@ function say(text, size, team, grade, low, who) {   // who: the named man's name
   if (who) { const sr = document.createElement('span'), n = document.createElement('span'); sr.className = 'sr'; sr.textContent = ': '; n.className = 'who'; n.textContent = who; m.appendChild(sr); m.appendChild(n); }   // read out as "Try: Smith", seen as TRY over SMITH
   el.appendChild(m);
   if (langCode !== 'en' && size !== 'coach') m.style.whiteSpace = 'nowrap';   // another language's banner on one line, as the English always is, then smaller to fit
-  langFit(m, 18, () => { const o = el.getBoundingClientRect(), x = o.left + (el.clientWidth - m.offsetWidth)/2, r = { left:x, right:x + m.offsetWidth, top:o.top + m.offsetTop, bottom:o.top + m.offsetTop + m.offsetHeight, width:m.offsetWidth }; return m.offsetWidth <= el.clientWidth - 32 && r.bottom <= innerHeight - 4 && !['btnA', 'btnB', 'btnC', 'btnM', 'stick'].some(id => { const c = $(id); return c && !c.hidden && langMeet(r, c.getBoundingClientRect()); }); });   /* measured as laid out, not as the pop animation has it scaled */   // a long word in another language: smaller, inside the screen and clear of the controls (src/lang.js)
+  langFit(m, 18, () => { const o = el.getBoundingClientRect(), x = o.left + (el.clientWidth - m.offsetWidth)/2, r = { left:x, right:x + m.offsetWidth, top:o.top + m.offsetTop, bottom:o.top + m.offsetTop + m.offsetHeight, width:m.offsetWidth }; return m.offsetWidth <= el.clientWidth - 32 && r.bottom <= innerHeight - 4 && !['btnA', 'btnB', 'btnM', 'stick'].some(id => { const c = $(id); return c && !c.hidden && langMeet(r, c.getBoundingClientRect()); }); });   /* measured as laid out, not as the pop animation has it scaled */   // a long word in another language: smaller, inside the screen and clear of the controls (src/lang.js)
   if (langCode === 'en' && /^big/.test(size || '')) {      // the big letters stay on one line too: Golden Try broke in two on a small phone and TRY ran off the bottom
     m.style.whiteSpace = 'nowrap'; const room = el.clientWidth - 32, w = m.offsetWidth; if (w > room && room > 0) m.style.fontSize = Math.floor(parseFloat(getComputedStyle(m).fontSize)*room/w) + 'px';
   }
@@ -171,16 +171,16 @@ function fmtClock() {
 const NOW_PLAIN = new Set(['Pass', 'Tackle', 'Kick', 'Switch']);
 let nowKey = '';
 function nowLine(la, lb, o) {
-  const el = $('now'), on = handsOff() && !demoOn(); if (el.hidden === on) el.hidden = !on;
+  const el = $('now'), demo = demoOn(), on = handsOff() && (!demo || o.sprint); if (el.hidden === on) el.hidden = !on;
   if (!on) { nowKey = ''; return; }
-  const plain = w => NOW_PLAIN.has(String(w).split('##')[0]), a = !!la && o.aOn && (o.own || o.a || o.pass > 0 || !plain(la)), b = !!lb && o.bOn && (o.own || o.b || o.kick > 0 || !plain(lb));
+  const plain = w => NOW_PLAIN.has(String(w).split('##')[0]), a = !demo && !!la && o.aOn && (o.own || o.a || o.pass > 0 || !plain(la)), b = !demo && !!lb && o.bOn && (o.own || o.b || o.kick > 0 || !plain(lb));
   const key = [lastDev, langCode, a ? la : '', b ? lb : '', o.sprint, o.on, seatScheme(0)].join('|');
   if (key !== nowKey) {
     nowKey = key; const chip = (act, w) => chipHtml(0, { act, label:T_(w), at:padPlace(act, w) });
     $('now-a').hidden = !a; $('now-a').innerHTML = a ? chip('a', la) : ''; $('now-b').hidden = !b; $('now-b').innerHTML = b ? chip('b', lb) : '';
     $('now-s').hidden = !o.sprint; $('now-s').classList.toggle('dry', !o.on); $('now-k').innerHTML = lastDev === 'pad' ? padGlyph('c') : keycapsFor(0, 'c');
   }
-  $('now-a').classList.toggle('cue', !!o.a); $('now-b').classList.toggle('cue', !!o.b);
+  $('now-s').classList.toggle('lit', demo && !!input.cDown); $('now-a').classList.toggle('cue', !!o.a); $('now-b').classList.toggle('cue', !!o.b);
   $('now-a').style.setProperty('--f', o.pass.toFixed(3)); $('now-b').style.setProperty('--f', o.kick.toFixed(3)); $('now-s').style.setProperty('--s', o.s.toFixed(3));
 }
 function updateHud() {
@@ -231,7 +231,7 @@ function updateHud() {
     $('btnA').classList.toggle('two', la === 'Call for Ball');   // and inside the big one
     if (!mvOn) moveDrop();
     $('btnM').hidden = !mvUp; $('btnM').classList.toggle('off', mvUp && !mvOn); $('btnM').classList.toggle('idle', mvOff);
-    { tapsNamed = mvName; $('lm').textContent = T_(mvName || 'Skill##button'); $('btnM').classList.toggle('two', !!mvName && mvName !== 'Dummy'); }
+    { tapsNamed = mvName; $('lm').textContent = T_(mvName || 'Skill##button').replace(/^(グース|ハンド)/, '$1\u200b'); $('btnM').classList.toggle('two', !!mvName && mvName !== 'Dummy'); }
     $('pa').innerHTML = padDots(padPlace('a', la)); $('pb').innerHTML = padDots(padPlace('b', lb));   // a controller's badge: the button's place for the job it has now
     $('btnA').langFit = $('btnB').langFit = $('btnM').langFit = null;          // fitted again for the new words, once they can be measured (actFit below)
     $('plates').hidden = !(duel && M.cut.kind === 'past' && !M.cut.after);

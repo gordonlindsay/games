@@ -335,7 +335,8 @@ function pollPads() {
       continue;
     }
     if (inp.latch && m < 0.25) inp.latch = false;
-    if (m >= 0.20 && !inp.latch) { const k = Math.min(1, (m - 0.20)/0.80)/m; inp.jx = ax*k; inp.jy = ay*k; inp.padStick = true; P.stick = true; if (m >= 0.5) setDev('pad'); }
+    if (m < 0.4) P.far = false;
+    if (m >= 0.20 && !inp.latch) { const k = Math.min(1, (m - 0.20)/0.80)/m; inp.jx = ax*k; inp.jy = ay*k; inp.padStick = true; P.stick = true; if (m >= 0.5 && !P.far) { P.far = true; setDev('pad'); } }   // as it passes half way, never again while it is held there: a stick that rests off centre took the screen's buttons away as often as a finger brought them back
     else if (m < 0.20 && P.stick) { P.stick = false; if (inp.padStick) { inp.jx = inp.jy = 0; inp.padStick = false; } }   // zeroed once, and only if the stick was the last writer
     if (join && (m >= 0.5) !== !!P.stickLit) { P.stickLit = m >= 0.5; lightPad(seat, 'stick', P.stickLit); }
     if (m >= 0.20 || P.b.some(Boolean)) offlineInput();    // a button held or the stick off centre is input on every poll, so no update applies on the home mid-press and the quiet starts at the release (offline-client.js)
@@ -392,7 +393,7 @@ function padGone(index) {
   PADS.delete(index);
   setDesk();                                               // body.desk follows the pads actually connected: How to Play's desk-only rows and the in-play key or button hints (no Two Player button on the home since 2026-11-09)
   if (two.on && P.owner != null) { if (!two.lost.includes(P.owner)) two.lost.push(P.owner); twoRelease(P.owner); if (playing()) { pause(); seatLost(two.lost[0]); } }   // the seat falls back to the keyboard and is held for the next pad press, on the pause card, the half-time card or in play
-  else { if (lastDev === 'pad' && !PADS.size) setDev(touchable() ? 'touch' : 'kb'); if (P.used && playing()) pause(); }   // the buttons on the screen are back under the pause card. One player: a pad that was never used this match (one that slept over half time) can't interrupt
+  else { if (lastDev === 'pad' && !PADS.size) setDev('touch'); if (P.used && playing()) pause(); }   // the buttons on the screen are back under the pause card. One player: a pad that was never used this match (one that slept over half time) can't interrupt
 }
 function seatLost(s) { for (const id of ['pz-seat', 'br-seat']) { const el = $(id); if (el) { el.textContent = T_('Player {0}', s + 1) + ' · ' + T_('Press Any Button'); el.hidden = false; el.classList.toggle('s1', s === 1); } } }   // on the pause card and the half-time card alike
 function seatFound() { for (const id of ['pz-seat', 'br-seat']) { const el = $(id); if (el) el.hidden = true; } }

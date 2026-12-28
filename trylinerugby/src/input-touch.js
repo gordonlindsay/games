@@ -15,15 +15,16 @@ const STICK_R = 52;
    Pass, Kick and Skill sit in the corner. The thumb that steers sprints too: pulled past the stick's ring to the outer one (TAPS.edge), and eased back
    inside TAPS.back it stops. Skill is one tap, made as the finger lands, and the stick says which (skillPick, src/running-moves.js); the button reads it.
    No iPhone browser lets a page buzz the phone, so the edge is seen and heard: the outer ring fills in, with a tick.
-   With a key or a controller in use none of it is on the screen (handsOff): what the buttons said is a small line in their corner (nowLine,
+   Once a key or a controller is used none of it is on the screen (handsOff): what the buttons said is a small line in their corner (nowLine,
    src/ui-match.js), and the first touch brings them back and presses none of them (on the stick's half it steers). */
 const TAPS = { edge:70, back:60, grace:200, keep:30, drag:78, side:[0.5, 0.7], reach:0.6, rest:0.3, word:250, late:150 };   // px from the stick's middle: a sprint begins; ends; and the ring starts to follow. grace, keep: ms a thumb turning him quickly may be inside back, no nearer than keep. side: how far off straight ahead is sideways, to stay so and to become so. reach: metres further a man goes to be out of reach than to come into it. rest: a stick this slight is at rest. word: ms a move stays on Skill before a doubtful change; late: a tap this soon after one is for the word before
 let tapsNamed = '';                                        // the move Skill last read (updateHud)
-const touchable = () => { try { return navigator.maxTouchPoints > 0 || 'ontouchstart' in window; } catch (e) { return true; } };   // glass that takes a finger
 const handsOff = () => lastDev !== 'touch' && !two.on;      // a key or a controller is in use: nothing on the glass to press
-const noGlass = () => { if (lastDev === 'touch' && isDesk() && !touchable()) setDev('kb'); };   // a match begins on a computer with no touch screen: its keys, before the first is pressed. Not as the page opens: the menus tell a mouse from the keyboard by lastDev (profileDev)
 let woke = null;                                           // the finger that brought the buttons back: it presses none of them
-try { window.addEventListener('pointerdown', e => { if ((e.pointerType === 'touch' || e.pointerType === 'pen') && handsOff()) { setDev('touch'); if (playing()) woke = e.pointerId; } }, true); } catch (e) { /* no window */ }
+try { // a mouse only by a press on the pitch in play: on the menus it changes nothing
+  window.addEventListener('pointerdown', e => { if (handsOff() && (e.pointerType !== 'mouse' || (playing() && !demoOn() && (e.target === zone || e.target === cv)))) { setDev('touch'); if (playing()) woke = e.pointerId; } }, true);
+  for (const t of ['pointerup', 'pointercancel']) window.addEventListener(t, e => { if (e.pointerId === woke) woke = null; }, true);
+} catch (e) { /* no window */ }
 const sprintHere = () => playing() && !!M && !M.cut && !demoOn() && (practice && practice.space ? !!drillLabels().c : M.phase === 'play');   // in a Skill Game, where its buttons have Sprint
 /* input.out is how far out the thumb is: past the edge it holds Sprint, as the button did. Asked as the thumb moves and once a frame (quiet), so that a
    thumb which never moved sprints on after a stop, and one that is gone never does */
@@ -91,7 +92,7 @@ function btn(inp, k, bit, down, as) {                      // one source's edge 
   const was = inp.src[k], now = down ? (was | bit) : (was & ~bit);
   if (now === was) return;
   inp.src[k] = now;
-  if (!was) { inp[k + 'Pressed'] = true; inp.as[k] = as || null; }
+  if (!was) { inp[k + 'Pressed'] = true; inp[k + 'Cancel'] = false; inp.as[k] = as || null; }   // a fresh press is never the last one's cancel: a key's or a controller's, as it takes over from a finger on the same button (touchLet)
   inp[k + 'Down'] = now !== 0;
 }
 let lastDev = 'touch';
@@ -177,7 +178,6 @@ function grabStick(e) {                                    // a finger takes the
 zone.addEventListener('pointerdown', e => {
   if (demoOn()) return;                                    // Watch How: the pilot has the stick
   if (M && M.cut && ((M.cut.duel && M.cut.after) || (M.cut.kind === 'goal' && (M.cut.after || M.cut.g.watch)))) input.aPressed = true;   // tap to skip the verdict, or a CPU kick
-  if (handsOff() && e.pointerType === 'mouse') return;      // a computer's mouse: there is no stick to take hold of
   setDev('touch');
   if (input.stickId !== null && fingerGone(zone, input.stickId, e)) endStick({ pointerId:input.stickId });   // the old thumb is off the glass: this one takes over
   if (input.stickId !== null) { input.stickNo = fingerOf(e); return; }   // a second finger on the zone, the first still down: ignored
@@ -209,7 +209,7 @@ function onStickMove(e) {
     dx = dx/m*far; dy = dy/m*far;
   }
   {                                                         // the edge of the page is the edge of the stick: no room is left there for the thumb to go further
-    const tight = (dx < -40 && e.clientX <= 10) || (dy > 40 && e.clientY >= window.innerHeight - 10);
+    const tight = (dx < -14 && e.clientX <= 10) || (dy > 40 && e.clientY >= window.innerHeight - 10);
     input.out = tight ? TAPS.edge : Math.min(m, far); if (tight && m < STICK_R) { dx *= STICK_R/m; dy *= STICK_R/m; }
   }
   const run = Math.max(STICK_R, hyp(dx, dy)); input.jx = dx/run; input.jy = dy/run; input.padStick = false;
@@ -291,7 +291,7 @@ function touchLet() {                                      // a key or a control
 }
 cv.addEventListener('pointerdown', e => {                 // a tap in the gap falls through to the pitch. If it is within HIT_SLOP of a button, that button takes it
   if (!playing() || $('controls').hidden || demoOn()) return;
-  if (e.pointerId != null && e.pointerId === woke) { woke = null; return; }
+  if (e.pointerId != null && e.pointerId === woke) return;
   const hit = nearestAct(e.clientX, e.clientY);
   if (hit) beginAct(hit.el, hit.key, e);
 });
