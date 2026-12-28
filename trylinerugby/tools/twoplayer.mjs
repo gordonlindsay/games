@@ -177,7 +177,7 @@ begin('controllers');
   // the latch: a stick held through a conversion's cut-in turns the arrow 0 degrees; let go, then a 0.5s nudge at 0.6 steers
   padStub([gp]); connect(gp); clearSlots(); clearEdges();
   T.newMatch(0, 1, { halfLen:240, diff:1, headless:true, duels:'off' }); D.setMode('match');
-  gp.axes[0] = 1; poll(); ok(inputs[0].jx === 1 && inputs[0].padStick, 'the stick is held right before the kick');
+  poll(); gp.axes[0] = 1; poll(); ok(inputs[0].jx === 1 && inputs[0].padStick, 'the stick is held right before the kick');   // seen at rest first (1.45)
   D.goalKick(0, 99, 35, 'conversion');
   ok(inputs[0].latch && inputs[0].jx === 0, 'the cut-in latches the held stick');
   const aim0 = M().cut.g.aim;
@@ -1041,7 +1041,7 @@ begin('cards and pads');
   poll(); ok(M().phase !== 'cut' && !inputs[0].latch && inputs[0].jx === 1, `and it reads live again after the drop (jx ${inputs[0].jx})`);
   D.padGone(0); D.padGone(1); if (M().paused) D.resume(); padStub([]); D.setTwo(false);
   // one player: a stick held through a CPU conversion reads live after it
-  fresh({ headless:false, duels:'off' }); clearSlots(); clearEdges(); padStub([g0]); connect(g0); g0.axes[0] = 1; poll(); ok(inputs[0].jx === 1, 'one player, stick held');
+  fresh({ headless:false, duels:'off' }); clearSlots(); clearEdges(); padStub([g0]); connect(g0); g0.axes[0] = 0; poll(); g0.axes[0] = 1; poll(); ok(inputs[0].jx === 1, 'one player, stick held');
   D.goalKick(1, 21, 35, 'conversion'); ok(M().cut && M().cut.g.watch && inputs[0].latch, 'a CPU conversion\'s watch cut latches it');
   { let n = 0; while (M().phase === 'cut' && n++ < 900) { poll(); T.update(STEP); } }
   poll(); ok(M().phase !== 'cut' && !inputs[0].latch && inputs[0].jx === 1, `and it reads live after the kick (jx ${inputs[0].jx})`);
