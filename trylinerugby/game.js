@@ -43417,7 +43417,7 @@ function navMove(seat, dx, dy) {                           // the nearest candid
     const list = best.closest('[role="tablist"]'), sel = list && !list.contains(focusEl) && list.querySelector('[role="tab"][aria-selected="true"]');
     if (sel && cands.includes(sel)) best = sel;
   }
-  { const bar = best && best.closest && best.matches('.mb-tab, .mb-cog') && best.closest('nav.mbar'), sel = bar && !bar.contains(focusEl) && bar.querySelector('.mb-tab[aria-current]'); if (sel && cands.includes(sel)) best = sel; }   // Manage's tabs the same way: on the one you are in
+  { const bar = best && best.closest && best.closest('.mb-tab, .mb-cog') && best.closest('nav.mbar'), sel = bar && !bar.contains(focusEl) && bar.querySelector('.mb-tab[aria-current]'); if (sel && cands.includes(sel)) best = sel; }   // Manage's tabs the same way: on the one you are in
   if (best && dy && typeof best.closest === 'function' && best.closest('#bd-design')) {   // Create Team's Design strip from above or below: on the design chosen, never the nearest
     const strip = best.closest('#bd-design'), sel = !strip.contains(focusEl) && strip.querySelector('[aria-pressed="true"]');
     if (sel && cands.includes(sel)) best = sel;
