@@ -43,12 +43,12 @@ belong to the game and are not clutter to tidy away:
   clutter"). An empty panel says what to do in three words at most: "Tap a
   Player". `tools/page-help.mjs` holds every page of Manage to this.
 - Manage has one menu (the owner, 29 Dec 2026, chosen from a wireframe): Club, Squad,
-  Tactics and Finances along the foot, and that section's pages along the top
-  (`src/ui-manage-nav.js`). A new page is a page of one of them. No title, Back, ? or
-  way across in a page's corner, and nothing in two places.
+  Tactics, Finances and a cog in one line along the top, each section's pages in a list
+  under its tab (`src/ui-manage-nav.js`). A new page is a page of one of them. No second
+  row or bar, no title, Back, ? or way across on a page, and nothing in two places.
 - A new control copies one that exists. Do not add a third style of label or
   selected state. (Manage's bar has its own, the page you are on lit along its
-  top: the owner chose it from a picture, 26 Dec 2026. Nothing else uses it.)
+  foot: the owner chose it from a picture, 26 Dec 2026. Nothing else uses it.)
 
 ## Web pages
 

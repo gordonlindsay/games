@@ -4399,8 +4399,6 @@ marker.tc-run path{fill:var(--chalk)}
   .sc-why{font-size:12px}
   .sc-cell b{font-size:15px}
 }
-@media (orientation:landscape) and (max-height:380px){   /* two side by side on a short phone: the slider and Kick Off make way for the list under them, and are back as the two are put away */
-}
 @media (orientation:landscape) and (max-height:330px){
   .hz-right .hz-panel{padding-block:4px}
 }
@@ -4726,10 +4724,10 @@ marker.tc-run path{fill:var(--chalk)}
 .has-bar > .wrap{flex:1 0 auto;width:100%;padding-block:8px}
 .screen:not(.has-bar) > .mbar{display:none}
 .mbar{z-index:5;display:flex;flex:none;align-items:stretch;margin-inline:calc(-1*max(var(--mpad),var(--sal))) calc(-1*max(var(--mpad),var(--sar)));background:#0a1711}
-nav.mbar{position:sticky;top:0;min-height:calc(var(--mbar) + var(--sat));padding:var(--sat) max(var(--mpad),var(--sar)) 0 var(--sal);border-bottom:1.5px solid var(--rule)}
+nav.mbar{container:mbar / inline-size;position:sticky;top:0;min-height:calc(var(--mbar) + var(--sat));padding:var(--sat) max(var(--mpad),var(--sar)) 0 var(--sal);border-bottom:1.5px solid var(--rule)}
 .hx-foot{position:sticky;bottom:0;min-height:calc(50px + var(--sab));padding:0 max(8px,var(--sar)) var(--sab) var(--sal);border-top:1.5px solid var(--rule)}
 .btn.mb-tab,.btn.mb-cog{display:flex;flex:none;align-items:center;justify-content:center;width:auto;min-width:0;min-height:44px;margin:0;border:0;border-radius:0;background:none;color:var(--chalk-dim);font:700 16px/1.1 var(--body);white-space:nowrap}
-.btn.mb-tab{position:relative;flex-direction:column;gap:1px;min-width:clamp(62px,11.6vw,112px);padding:0 10px}
+.btn.mb-tab{position:relative;flex-direction:column;gap:1px;min-width:clamp(66px,11.6cqw,112px);padding:0 10px}
 .btn.mb-tab[hidden]{display:none}
 .btn.mb-cog{width:48px;padding:0}
 .btn.mb-cog svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
@@ -4741,13 +4739,11 @@ nav.mbar{position:sticky;top:0;min-height:calc(var(--mbar) + var(--sat));padding
 .btn.mb-tab[aria-current]{box-shadow:inset 0 -3px 0 var(--flood);color:var(--chalk)}
 .mbar .btn[aria-expanded="true"]{background:var(--panel-hi);color:var(--chalk)}
 .mb-tab b{font-weight:700;white-space:nowrap}
-.mb-pg{width:0;min-width:100%;overflow:hidden;color:var(--chalk-dim);font:700 12px/1.15 var(--body);text-align:center;white-space:nowrap}   /* no wider for its name: the tabs never move */
+.mb-pg{width:0;min-width:calc(100% + 14px);margin-inline:-7px;overflow:hidden;color:var(--chalk-dim);font:700 12px/1.15 var(--body);text-align:center;white-space:nowrap}   /* no wider for its name: the tabs never move */
 .mb-pg:empty{display:none}
 .mbar .btn:focus-visible,.mbar .btn.padfocus{outline-offset:-4px}   /* a ring stays inside its tab */
 .mb-side{display:flex;flex:1 1 auto;align-items:center;justify-content:flex-end;gap:8px;min-width:0;padding-left:8px}
 .mb-side .btn{width:auto;min-height:44px;margin:0;padding:2px 14px;font-size:15px;white-space:nowrap}
-@media (max-width:740px){ .btn.mb-tab{font-size:14px;padding-inline:6px} .mb-w1 > .mb-dot{left:calc(100% + 1px);width:7px;height:7px} .mb-side{gap:6px} .mb-side .btn{padding-inline:10px;font-size:14px} }
-@media (max-width:620px){ .btn.mb-tab{padding-inline:3px;font-size:13px} .btn.mb-cog{width:44px} .mb-side{padding-left:4px} .mb-side .btn{padding-inline:8px;font-size:13px} .mb-pg{min-width:calc(100% + 6px);margin-inline:-3px;font-size:11px} .mb-pg{letter-spacing:-.15px} .btn.mb-tab[data-sec="home"]{min-width:80px} #hz-kick#hz-kick{padding-inline:7px} .mb-side > .btn.mb-go{padding-inline:6px} #hz-kick .hsub{letter-spacing:0;text-transform:none} }   /* Staff & Ground, whole */
 /* Squad with the bar: its cards fill what the bar leaves, and a player's panel lies over both */
 .hq-view.has-bar > .wrap{height:auto;min-height:0}
 @media (orientation:landscape) and (max-height:350px){   /* four deep at a shirt, 44px each, over the bar (and over an iPhone's home bar at 844x340) */
@@ -4949,7 +4945,6 @@ nav.mbar{position:sticky;top:0;min-height:calc(var(--mbar) + var(--sat));padding
 .mb-side > .btn.mb-go{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:112px;max-width:190px;padding:2px 14px;font-size:19px;line-height:1}
 .mb-go .mb-w{max-width:100%;overflow:hidden;white-space:nowrap}
 .mb-go .hsub{max-width:100%;margin:0;overflow:hidden;white-space:nowrap;letter-spacing:.02em;text-transform:none}
-@media (max-width:740px){ .mb-side > .btn.mb-go{min-width:88px;padding-inline:10px;font-size:16px} }
 
 
 /* ===== How a page works, behind its ? (the owner, 26 Dec 2026: "it's clutter ... have a ? that a user can press if needed"; src/page-help.js) =====
@@ -5324,8 +5319,6 @@ body.dev-pad .hc .hc-tick{display:none}
 #hz-note .hz-leads{display:flex;flex-direction:column;justify-content:center;gap:6px;height:100%}
 #hz-note .btn.hz-lead{background:var(--panel)}
 .mb-side .hz-acts #hz-kick{font-size:20px}
-@media (max-width:740px){ .mb-side .hz-acts{gap:6px} .mb-side .hz-acts #hz-kick{font-size:17px;max-width:112px} #hz-how#hz-how{min-width:0} }
-@media (max-width:620px){ .mb-side .hz-acts #hz-auto{max-width:62px;white-space:normal;line-height:1.05} }
 .lg-foot{align-items:center;padding-block:0;padding-right:0}
 .lg-foot b{flex:1 1 0;text-align:left}
 .lg-see.btn{flex:none;width:auto;min-height:44px;margin:0;padding:2px 16px;border-width:0 0 0 1.5px;border-radius:0;font-size:15px}
@@ -5339,7 +5332,7 @@ body.dev-pad .hc .hc-tick{display:none}
 #wk-main .wk-rep .lbl{margin:0}
 /* the button of what is picked stays in view; what is said of it goes under */
 .has-bar .mk-side > .mk-btns:last-child{position:sticky;bottom:0;margin-top:auto;background:var(--panel)}
-@media (max-width:740px){ #wk-main{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)!important} }
+@media (max-width:740px){ #wk-main{grid-template-columns:minmax(0,.96fr) minmax(0,1fr)!important} }
 @media (orientation:landscape) and (max-height:345px){
   .lg-usual{display:none}
   .has-bar .mk-side .hz-st .k,.has-bar .mk-side .hz-st .v{line-height:.92}
@@ -5413,3 +5406,31 @@ body.dev-pad .hc .hc-tick{display:none}
 .hy-player.mk-row.ev-row{grid-template-columns:minmax(0,1.1fr) minmax(0,auto)}
 .hy-player.mk-row.ev-row > .mk-cost > span{white-space:normal;text-align:right;line-height:1.1}
 @media (max-height:345px){ #wk-main .wk-cup .wk-cab{display:none} #wk-main .wk-pic{min-height:80px} #wk-main .wk-cup{grid-column:1/-1} }
+/* The bar in the room it has, which an iPhone's margins take from: by its own width, never the screen's (Pick For Me lay over the cog on an iPhone, 29 Dec 2026) */
+.mb-side .hz-acts{flex:0 1 auto;min-width:0}
+.mb-side .hz-acts #hz-auto{flex:0 1 auto;min-width:0;line-height:1.05;white-space:normal}   /* on two lines where one is too long */
+@container mbar (max-width:800px){
+  .btn.mb-tab{padding-inline:6px;font-size:14px}
+  .btn.mb-tab[data-sec="home"]{min-width:86px}   /* Staff & Ground, whole */
+  .mb-w1 > .mb-dot{left:calc(100% + 1px);width:7px;height:7px}
+  .mb-pg{min-width:calc(100% + 8px);margin-inline:-4px;font-size:11px;letter-spacing:-.15px}
+  .mb-side,.mb-side .hz-acts{gap:6px}
+  .mb-side .btn{padding-inline:10px;font-size:14px}
+  .mb-side > .btn.mb-go{min-width:88px;padding-inline:8px;font-size:16px}
+  .mb-side .hz-acts #hz-how{min-width:46px}
+  .mb-side .hz-acts #hz-kick#hz-kick{max-width:122px;padding-inline:8px;font-size:17px}
+  #hz-kick .hsub{letter-spacing:0;text-transform:none}
+}
+@container mbar (max-width:640px){
+  .btn.mb-tab{padding-inline:3px;font-size:13px}
+  .btn.mb-tab[data-sec="home"]{min-width:80px}
+  .btn.mb-tab[data-sec="fin"]{min-width:70px}   /* its dot inside it */
+  .btn.mb-cog{width:44px}
+  .mb-pg{min-width:calc(100% + 6px);margin-inline:-3px}
+  .mb-side{gap:5px;padding-left:4px}
+  .mb-side .hz-acts{gap:5px}
+  .mb-side .btn{padding-inline:6px;font-size:13px}
+  .mb-side > .btn.mb-go{min-width:84px;padding-inline:6px;font-size:15px}
+  .mb-side .hz-acts #hz-kick#hz-kick{max-width:98px;padding-inline:6px}
+}
+#s-coach-squad.hq-view.has-bar .hq-col .hq-head.hq-find{margin-top:-8px}   /* all of it under the bar, for a thumb */

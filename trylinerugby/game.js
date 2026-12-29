@@ -43412,7 +43412,7 @@ function navMove(seat, dx, dy) {                           // the nearest candid
   if (dy && !dx && layer.id === 's-hub') best = navOver(cands, focusEl, dy) || best || navPast(cands, focusEl, dy);   // a championship: from Back, in the corner, Down is Play Match under it. It was past 60 degrees, so the ring went on to Start Fresh (the review of 26 Dec 2026)
   if (dy && !dx && layer.id === 'm-interview') best = navOver(cands, focusEl, dy) || best;   // an interview: from No Comment, in the corner, Down is the first answer under it, never the second (over 60 degrees off, on the short phones)
   if (!best && dy && !dx) best = navOver(skip ? cands.filter(el => !skip(el)) : cands, focusEl, dy);   // Up and Down never stop short of what is right there but over 60 degrees off, on any screen: the wide Play under the sheet's cards, Cancel under Make Room's last row, a Back in the corner over a wide list (26 Dec 2026)
-  if (!best && dy && !dx && typeof MN_ALL !== 'undefined' && MN_ALL.includes(layer.id)) best = navPast(cands, focusEl, dy);   // Manage: up from anywhere on a page to its bar, and down from a tab with nothing right under it
+  if (!best && dy && !dx && typeof MN_ALL !== 'undefined' && MN_ALL.includes(layer.id)) best = navPast(cands, focusEl, dy) || (dy < 0 && !focusEl.closest('nav.mbar') && cands.find(c => c.matches('.mb-tab[aria-current]'))) || null;   // Manage: up from anywhere on a page to its bar, and down from a tab with nothing right under it
   if (best && typeof best.closest === 'function' && best.getAttribute('role') === 'tab') {   // into a tablist from outside it (the home's bar): on its chosen tab, as Tab lands, never the nearest one
     const list = best.closest('[role="tablist"]'), sel = list && !list.contains(focusEl) && list.querySelector('[role="tab"][aria-selected="true"]');
     if (sel && cands.includes(sel)) best = sel;
@@ -54588,7 +54588,6 @@ function renderHcSheet() {
   hkFlash = []; hzViewDraw();
   $('hz-kick').innerHTML = `${T_('Kick Off')}<span class="hsub" data-hfit="11">${esc(T_('v {0}', sideName(f.teams[f.opp])))}</span>`;   // against whom: the title is a screen reader's now
   careerFit($('s-coach-sheet')); hzLayout();
-  { const v = $('hz-kick').querySelector ? $('hz-kick').querySelector('.hsub') : null; if (v && v.scrollWidth > v.clientWidth + 1) { $('hz-kick').setAttribute('aria-label', T_('Kick Off') + ', ' + v.textContent); v.remove(); } else $('hz-kick').removeAttribute('aria-label'); }   // a long name on the smallest phone: whole or not at all, still a screen reader's
 }
 /* The corner the backs leave: a note (a swap, Pick For Me's answer) with Undo. The captain and the goal kicker are marked on their cards, and set here too: the two buttons come up with one of the seven shown (hzLeads), in the room the backs leave. */
 function hzNoteHtml(S) {
@@ -54729,17 +54728,24 @@ function hzFitAll(root) {
     if (over()) el.style.display = 'none';
   }
 }
+/* Against whom, under Kick Off: whole or not at all, and a screen reader's either way. Once the page is up, when it has a width. */
+function hzKickFit() {
+  const b = $('hz-kick'), v = b.querySelector ? b.querySelector('.hsub') : null; if (!v) return;
+  careerFit(b); if (v.scrollWidth > v.clientWidth + 1) { b.setAttribute('aria-label', T_('Kick Off') + ', ' + v.textContent); v.remove(); } else b.removeAttribute('aria-label');
+}
 /* Where each card goes on the pitch, from its size, in three rows since the panel stands beside it (the owner, 25 Dec 2026; until then the
    backs were one row under the forwards, the pitch the screen's width): the front row side by side as the scrum, the half-backs behind,
    the centre and the wing behind them, the second of each pair a little deeper (the sevens backline's staircase), the leaders and the note
    in the corner the backs leave, two rows high. Sizes as CSS variables for the cards. */
 function hzLayout() {
   const P = $('hz-pitch'); if (!P || $('s-coach-sheet').hidden || !P.getBoundingClientRect) return;
+  hzKickFit();
   if (hzView !== 'players') { if (hzView === 'formation') hzTacDraw(); hzFitAll($('s-coach-sheet')); return; }
   const w = P.clientWidth, h = P.clientHeight; if (!w || !h) return;
   const bonds = [...P.querySelectorAll('.hz-bond')], g = 6, pad = h < 220 ? 6 : 8, step = h < 220 ? 3 : 5, gap = bonds.length ? 14 : 9, low = bonds.some(e => e.dataset.k === 'h') ? gap + step : gap;   // a club's partnerships: room for the front row's link and the half-backs' between the rows
   const c = Math.max(60, Math.min(184, Math.floor((w - 2*pad - 2*g)/3))), hh = Math.max(36, Math.min(86, Math.floor((h - 2*pad - gap - low - step)/3)));
-  const st = $('s-coach-sheet').style, sm = hh < 66;
+  const st = $('s-coach-sheet').style, sm = hh < 66 || c < 120;   // a small card, or a narrow one: on the smallest phone they are deep since the bar went from the foot
+ 
   for (const [k, v] of [['--c', c], ['--h', hh], ['--sh', sm ? 18 : 26], ['--nm', sm ? 15 : 19], ['--rt', sm ? 17 : 22], ['--pd', sm ? 2 : 4]]) st.setProperty(k, v + 'px');
   P.classList.toggle('short', sm); P.classList.toggle('slim', c < 150); P.classList.toggle('tiny', c < 120);   // what a card has room for (Out of Position)
   const x0 = Math.floor((w - 3*c - 2*g)/2), y1 = Math.max(pad, Math.floor((h - 3*hh - gap - low - step)/2)), ys = [y1, y1 + hh + gap, y1 + 2*hh + gap + low];
@@ -54896,10 +54902,10 @@ function hzNav(el, dx, dy, cands) {
   const L = $('hz-blist'), rows = hzCards().filter(r => cands.includes(r)), at = rows.indexOf(el), box = L.getBoundingClientRect(), mid = e => { const r = e.getBoundingClientRect(); return r.top + r.height/2; };
   const near = (list, y) => list.reduce((a, c) => (!a || Math.abs(mid(c) - y) < Math.abs(mid(a) - y) ? c : a), null), seen = rows.filter(r => mid(r) > box.top && mid(r) < box.bottom);
   const inside = sel => cands.filter(c => c.closest(sel)), bar = inside('.mbar'), left = inside('.hz-left'), tac = inside('#hz-tac, #hz-plan');
-  const top = ['hz-go', 'hz-x'].map($).find(b => b && cands.includes(b)), names = cands.filter(c => c.classList.contains('hz-who')), all = [...left, ...tac, ...names, ...seen], over = navNearest(bar, el, 0, -1) || navOver(bar, el, -1) || bar[0] || el;   // over both sides: the bar
+  const top = ['hz-go', 'hz-x'].map($).find(b => b && cands.includes(b)), names = cands.filter(c => c.classList.contains('hz-who')), all = [...left, ...tac, ...names, ...seen], up = navNearest(bar, el, 0, -1) || navOver(bar, el, -1), over = up && up.closest('#hz-acts') ? up : bar.find(b => b.matches('[aria-current]')) || up || el;   // over both sides: the bar, on the tab you are in or the button right over
   if (bar.includes(el)) {                               // the bar, one row: the sections, the cog, Pick For Me, Play, Watch or Instant, and Kick Off
     if (dx) return navNearest(bar, el, dx, 0) || el;
-    return dy < 0 ? el : navNearest(all, el, 0, 1) || navOver(all, el, 1) || left[0] || el;
+    return dy < 0 ? el : navNearest(all, el, 0, 1) || navOver(all, el, 1) || navPast(all, el, 1) || el;
   }
   if (tac.includes(el)) {                               // the tactics: along a row, and the choice over or under in the next
     if (dx) return navNearest(tac.filter(c => c.dataset.tac === el.dataset.tac), el, dx, 0) || (dx < 0 && near(left, mid(el))) || el;
@@ -59257,7 +59263,7 @@ const mnNeeds = (sec, nat, but) => !(nat && sec !== 'team' && !MN_CLUB.includes(
 /* Squad's first page. On a nation's Squad Day it is the picking. */
 function mnSquad() { const id = mnUpNow(); hzClear(); hcSquadOpen(id === 's-coach' && !hkWaits() ? 'pick' : 'view'); }
 /* Is the next thing a team sheet, with its three views: not Squad Day's picking, nor Kids. */
-const mnTacs = () => !hkKids() && (clubLinked() && clubNationDue() ? headCoach : hcJob()).stage === 'tests';
+const mnTacs = () => !hkKids() && (clubLinked() ? (clubNationDue() ? headCoach : clubJob) : hcJob()).stage === 'tests';
 function mnTeam(v) { if ($('s-coach-sheet').hidden) manageTeam(); if (!$('s-coach-sheet').hidden) hzViewSet(v); }   // a club's question may come first (clubNextGo)
 const mnUpNow = () => MN_ALL.find(id => $(id).hidden === false) || '';
 
@@ -59273,7 +59279,9 @@ function mnDraw(id = mnUpNow()) {
     b.hidden = k === 'fin' && (nat || !mnMoney()); if (lit) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     if (all.length > 1) { b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-expanded', 'false'); } else { b.removeAttribute('aria-haspopup'); b.removeAttribute('aria-expanded'); }
     pg.textContent = here && all.length > 1 ? here[1]() : ''; pg.style.fontSize = ''; if (pg.scrollWidth > pg.clientWidth) pg.style.fontSize = '11px'; if (pg.scrollWidth > pg.clientWidth) pg.textContent = '';   // too long for the smallest phone: whole or not at all
-    b.querySelector('.mb-dot').hidden = !dot; if (dot) b.setAttribute('aria-label', T_('{0}: {1}##a label and what it holds', mnName(k, nat), T_('Needs You##something to see to'))); else b.removeAttribute('aria-label');
+    b.querySelector('.mb-dot').hidden = !dot; const name = [mnName(k, nat), here && all.length > 1 ? here[1]() : ''].filter(Boolean).join(', ');
+    if (dot || (here && !pg.textContent && all.length > 1)) b.setAttribute('aria-label', dot ? T_('{0}: {1}##a label and what it holds', name, T_('Needs You##something to see to')) : name); else b.removeAttribute('aria-label');
+    if (lit) s.setAttribute('aria-label', name);       // the page's heading is a screen reader's by this: its head is away
   }
 }
 const mnName = (sec, nat) => (sec === 'home' ? (nat ? T_('Nation') : T_("Club##the club's own page")) : { squad:T_('Squad'), team:T_('Tactics'), fin:T_('Finances') }[sec]);
@@ -59331,7 +59339,7 @@ function mnListOpen(sec, b) {
   const id = mnUpNow(), nat = mnNation(id), [at, page] = mnAt(id);
   $('mn-card').setAttribute('aria-label', mnName(sec, nat));
   $('mn-list').innerHTML = mnPages(sec, nat).map(([k, say, , needs]) => `<button class="btn" data-page="${k}"${at === sec && k === page ? ' aria-current="page"' : ''}><span>${say()}</span>${needs() ? `<span class="mn-why"><i class="mb-dot" aria-hidden="true"></i>${mnWhy(k)}</span>` : ''}</button>`).join('');
-  for (const p of $('mn-list').querySelectorAll ? $('mn-list').querySelectorAll('[data-page]') : []) p.addEventListener('click', () => { const here = p.hasAttribute('aria-current'); mnShut(here); if (!here) mnGo(sec, p.dataset.page); });
+  for (const p of $('mn-list').querySelectorAll ? $('mn-list').querySelectorAll('[data-page]') : []) p.addEventListener('click', () => { const [s, q] = mnAt(mnUpNow()), here = s === sec && q === p.dataset.page; mnShut(here); if (!here) mnGo(sec, p.dataset.page); });
   mnPop('m-pages', b);
 }
 function mnMenuOpen(from) { $('mn-help').hidden = !mnHelpId(mnUpNow()); mnPop('m-menu', from); }
@@ -59341,6 +59349,7 @@ $('mn-set').addEventListener('click', () => { mnShut(false); goHome(); homeOpen(
 $('mn-main').addEventListener('click', () => { mnShut(false); goHome($('b-manage')); });
 for (const id of ['mn-close', 'mn-listx', 'hz-howx']) $(id).addEventListener('click', () => mnShut());
 $('hz-how').addEventListener('click', e => { if (!careerTapEarly(e, hkSheetAt)) mnPop('m-how', $('hz-how')); });
+for (const e of document.querySelectorAll ? document.querySelectorAll('.mb-side') : []) e.addEventListener('click', ev => { if (!ev.target.closest('#hz-how')) mnShut(false); }, true);   // a button at the bar's end puts a list away and does its own
 for (const id of MN_POPS) { $(id).hidden = true; $(id).addEventListener('click', e => { if (e.target === $(id)) mnShut(); }); }   // a tap beside it
 document.addEventListener('keydown', e => { if (e.key !== 'Escape' || e.defaultPrevented || e.repeat || !mnShut()) return; if (e.preventDefault) e.preventDefault(); }, true);
 Object.assign(DEFAULT_FOCUS, { 'm-pages':() => $('mn-list').querySelector('[aria-current]') || $('mn-list').querySelector('button'), 'm-menu':() => ($('mn-help').hidden ? $('mn-set') : $('mn-help')), 'm-how':() => $(HZ_STOPS[hzLayer()]) });

@@ -686,7 +686,6 @@ function renderHcSheet() {
   hkFlash = []; hzViewDraw();
   $('hz-kick').innerHTML = `${T_('Kick Off')}<span class="hsub" data-hfit="11">${esc(T_('v {0}', sideName(f.teams[f.opp])))}</span>`;   // against whom: the title is a screen reader's now
   careerFit($('s-coach-sheet')); hzLayout();
-  { const v = $('hz-kick').querySelector ? $('hz-kick').querySelector('.hsub') : null; if (v && v.scrollWidth > v.clientWidth + 1) { $('hz-kick').setAttribute('aria-label', T_('Kick Off') + ', ' + v.textContent); v.remove(); } else $('hz-kick').removeAttribute('aria-label'); }   // a long name on the smallest phone: whole or not at all, still a screen reader's
 }
 /* The corner the backs leave: a note (a swap, Pick For Me's answer) with Undo. The captain and the goal kicker are marked on their cards, and set here too: the two buttons come up with one of the seven shown (hzLeads), in the room the backs leave. */
 function hzNoteHtml(S) {
@@ -827,17 +826,24 @@ function hzFitAll(root) {
     if (over()) el.style.display = 'none';
   }
 }
+/* Against whom, under Kick Off: whole or not at all, and a screen reader's either way. Once the page is up, when it has a width. */
+function hzKickFit() {
+  const b = $('hz-kick'), v = b.querySelector ? b.querySelector('.hsub') : null; if (!v) return;
+  careerFit(b); if (v.scrollWidth > v.clientWidth + 1) { b.setAttribute('aria-label', T_('Kick Off') + ', ' + v.textContent); v.remove(); } else b.removeAttribute('aria-label');
+}
 /* Where each card goes on the pitch, from its size, in three rows since the panel stands beside it (the owner, 25 Dec 2026; until then the
    backs were one row under the forwards, the pitch the screen's width): the front row side by side as the scrum, the half-backs behind,
    the centre and the wing behind them, the second of each pair a little deeper (the sevens backline's staircase), the leaders and the note
    in the corner the backs leave, two rows high. Sizes as CSS variables for the cards. */
 function hzLayout() {
   const P = $('hz-pitch'); if (!P || $('s-coach-sheet').hidden || !P.getBoundingClientRect) return;
+  hzKickFit();
   if (hzView !== 'players') { if (hzView === 'formation') hzTacDraw(); hzFitAll($('s-coach-sheet')); return; }
   const w = P.clientWidth, h = P.clientHeight; if (!w || !h) return;
   const bonds = [...P.querySelectorAll('.hz-bond')], g = 6, pad = h < 220 ? 6 : 8, step = h < 220 ? 3 : 5, gap = bonds.length ? 14 : 9, low = bonds.some(e => e.dataset.k === 'h') ? gap + step : gap;   // a club's partnerships: room for the front row's link and the half-backs' between the rows
   const c = Math.max(60, Math.min(184, Math.floor((w - 2*pad - 2*g)/3))), hh = Math.max(36, Math.min(86, Math.floor((h - 2*pad - gap - low - step)/3)));
-  const st = $('s-coach-sheet').style, sm = hh < 66;
+  const st = $('s-coach-sheet').style, sm = hh < 66 || c < 120;   // a small card, or a narrow one: on the smallest phone they are deep since the bar went from the foot
+ 
   for (const [k, v] of [['--c', c], ['--h', hh], ['--sh', sm ? 18 : 26], ['--nm', sm ? 15 : 19], ['--rt', sm ? 17 : 22], ['--pd', sm ? 2 : 4]]) st.setProperty(k, v + 'px');
   P.classList.toggle('short', sm); P.classList.toggle('slim', c < 150); P.classList.toggle('tiny', c < 120);   // what a card has room for (Out of Position)
   const x0 = Math.floor((w - 3*c - 2*g)/2), y1 = Math.max(pad, Math.floor((h - 3*hh - gap - low - step)/2)), ys = [y1, y1 + hh + gap, y1 + 2*hh + gap + low];
@@ -994,10 +1000,10 @@ function hzNav(el, dx, dy, cands) {
   const L = $('hz-blist'), rows = hzCards().filter(r => cands.includes(r)), at = rows.indexOf(el), box = L.getBoundingClientRect(), mid = e => { const r = e.getBoundingClientRect(); return r.top + r.height/2; };
   const near = (list, y) => list.reduce((a, c) => (!a || Math.abs(mid(c) - y) < Math.abs(mid(a) - y) ? c : a), null), seen = rows.filter(r => mid(r) > box.top && mid(r) < box.bottom);
   const inside = sel => cands.filter(c => c.closest(sel)), bar = inside('.mbar'), left = inside('.hz-left'), tac = inside('#hz-tac, #hz-plan');
-  const top = ['hz-go', 'hz-x'].map($).find(b => b && cands.includes(b)), names = cands.filter(c => c.classList.contains('hz-who')), all = [...left, ...tac, ...names, ...seen], over = navNearest(bar, el, 0, -1) || navOver(bar, el, -1) || bar[0] || el;   // over both sides: the bar
+  const top = ['hz-go', 'hz-x'].map($).find(b => b && cands.includes(b)), names = cands.filter(c => c.classList.contains('hz-who')), all = [...left, ...tac, ...names, ...seen], up = navNearest(bar, el, 0, -1) || navOver(bar, el, -1), over = up && up.closest('#hz-acts') ? up : bar.find(b => b.matches('[aria-current]')) || up || el;   // over both sides: the bar, on the tab you are in or the button right over
   if (bar.includes(el)) {                               // the bar, one row: the sections, the cog, Pick For Me, Play, Watch or Instant, and Kick Off
     if (dx) return navNearest(bar, el, dx, 0) || el;
-    return dy < 0 ? el : navNearest(all, el, 0, 1) || navOver(all, el, 1) || left[0] || el;
+    return dy < 0 ? el : navNearest(all, el, 0, 1) || navOver(all, el, 1) || navPast(all, el, 1) || el;
   }
   if (tac.includes(el)) {                               // the tactics: along a row, and the choice over or under in the next
     if (dx) return navNearest(tac.filter(c => c.dataset.tac === el.dataset.tac), el, dx, 0) || (dx < 0 && near(left, mid(el))) || el;

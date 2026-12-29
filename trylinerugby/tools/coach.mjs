@@ -834,7 +834,7 @@ function playTest(real, kicker) {
   st.kids = false; st.diff = 1;
   const html = read('index.html');
   { const sheet = (html.match(/<section class="screen" id="s-coach-sheet"[\s\S]*?<\/section>/) || [''])[0], acts = (sheet.match(/<div class="hz-acts"[\s\S]*?<\/div>/) || [''])[0], how = (html.match(/<div class="modal[^"]*" id="m-how"[\s\S]*?<\/div>/) || [''])[0], ids = s => [...s.matchAll(/<button[^>]*id="(hz-[a-z]+)"/g)].map(m => m[1]).join();
-    ok(/<button[^>]* id="hz-sim"[^>]*>Instant<\/button>/.test(how) && !/>Sim</.test(html) && ids(acts) === 'hz-how,hz-kick' && ids(how) === 'hz-play,hz-watch,hz-sim,hz-howx', 'the team sheet: how it is played, then Kick Off; behind the first a card of Play, Watch and Instant in that order and Close (29 Dec 2026), no Sim'); }
+    ok(/<button[^>]* id="hz-sim"[^>]*>Instant<\/button>/.test(how) && !/>Sim</.test(html) && ids(acts) === 'hz-auto,hz-how,hz-kick' && ids(how) === 'hz-play,hz-watch,hz-sim,hz-howx' && /<button class="mb-back" id="hz-howx" data-back tabindex="-1" aria-hidden="true"><\/button>/.test(how), 'the team sheet: Pick For Me, how it is played, then Kick Off; behind the second a card of Play, Watch and Instant in that order, and the Back nobody sees (29 Dec 2026), no Sim'); }
   // determinism: the same fixture and the same seven, the same Instant, to the byte
   U.end(); U.start({ nat:'FRA', cat:'men', seed:12 }); U.announce();
   const snap = JSON.stringify(U.get()), a = U.sim(), ja = canon(U.get());
@@ -1118,7 +1118,7 @@ await (async () => {
     await page.goto(base + 'index.html', { waitUntil:'load' }); await page.evaluate(() => document.fonts.ready);
     await page.evaluate(() => { const T = window.__tryline; T.coach.start({ nat:'ENG', cat:'men' }); T.coach.hub(); });
     await wait(500);                                     // the hub's own buttons are held for a moment as it comes up (hkHubAt): Pick Squad is tapped after it
-    const b = await page.evaluate(() => { const e = document.getElementById('hk-play'); e.scrollIntoView({ block:'nearest' }); const r = e.getBoundingClientRect(); return { l:r.left, t:r.top, w:r.width, h:r.height }; });
+    const b = await page.evaluate(() => { const e = document.getElementById('hk-now'); e.scrollIntoView({ block:'nearest' }); const r = e.getBoundingClientRect(); return { l:r.left, t:r.top, w:r.width, h:r.height }; });
     return { ctx, page, errors, b };
   };
   const tap = (page, touch, p) => (touch ? page.touchscreen.tap(p.x, p.y) : page.mouse.click(p.x, p.y));
@@ -1144,7 +1144,7 @@ await (async () => {
     }
     {
       const { ctx, page, errors } = await open(844, 390, false);
-      await page.evaluate(() => { const T = window.__tryline; T.home.ring(document.getElementById('hk-play')); });
+      await page.evaluate(() => { const T = window.__tryline; T.home.ring(document.getElementById('hk-now')); });
       for (let i = 0; i < 7; i++) { await page.evaluate(() => window.__tryline.navPress(0)); await wait(100); }
       const mash = JSON.parse(await read(page));
       ok(mash[1] === 's-coach-squad' && mash[2] === 'squad' && mash[0] && mash[0].length === H.HC.squad, `a controller mashed on Pick Squad, a press every 100ms: the squad screen, the 12 as they were, nothing announced (${mash[1]}, ${mash[2]}, ${mash[0] && mash[0].length})`);
@@ -1219,7 +1219,7 @@ await (async () => {
         row.click(); out.squad = [on(), $('hn-title').textContent === T.coach.name(T.coach.man(U.get(), +row.dataset.id))];
         $('hn-key').click(); out.key = [!$('m-hkey').hidden, document.querySelectorAll('#hk-keylist li').length]; T.navBack(0, true); out.keyEsc = $('m-hkey').hidden;
         $('hn-back').click(); out.squadBack = [on(), U.sel().size === n]; q('#hq-cols [data-tick]').click(); $('hq-go').click();
-        $('hk-play').click(); const sh = T.coach.sheet(U.get()), him = sh.xi.find(id => id !== sh.c); U.sheetTap(him); q('#hz-tray .hz-who.a').click(); out.sheet = [on(), $('hn-title').textContent === T.coach.name(T.coach.man(U.get(), him))];
+        $('hk-now').click(); const sh = T.coach.sheet(U.get()), him = sh.xi.find(id => id !== sh.c); U.sheetTap(him); q('#hz-tray .hz-who.a').click(); out.sheet = [on(), $('hn-title').textContent === T.coach.name(T.coach.man(U.get(), him))];
         $('hn-back').click(); out.sheetBack = [on(), !$('hz-tray').hidden, !!q('#hz-tray [data-player]')];
         U.sheetCancel(); const to = T.coach.sheet(U.get()).xi.find(id => id !== T.coach.sheet(U.get()).c); q(`#hz-pitch .hz-pl[data-id="${to}"]`).click(); const bare = $('hz-c').getAttribute('aria-pressed'); $('hz-c').click(); out.panelCap = [bare === 'false' && $('hz-c').getAttribute('aria-pressed') === 'true', T.coach.sheet(U.get()).c === to, U.sheetState().pick === to && !$('hz-tray').hidden, document.querySelectorAll('#hz-pitch .hz-armb').length];
         q('#hz-bar [data-mn-menu]').click(); const menu = !$('m-menu').hidden && !$('mn-help').hidden; $('mn-help').click(); out.sheetKey = menu && $('m-menu').hidden && !$('m-hkey').hidden; $('hk-keyclose').click(); out.sheetKeyClose = $('m-hkey').hidden;
@@ -1307,22 +1307,22 @@ await (async () => {
       await page.evaluate(() => { const U = window.__tryline.coach; document.getElementById('hn-back').click(); U.announce(); U.sheetOpen(); });
       // the team sheet: everywhere the ring can go from where it starts, in any direction (a fixed walk of moves found the leaders' corner only
       // while the action row had two buttons; Stage 5's Watch, merged 22 Dec 2026, made it three and moved where each move lands)
-      const reach = (at = 's-coach-sheet') => page.evaluate(at => { const T = window.__tryline, L = document.getElementById(at), key = el => el.id || [...el.classList].filter(c => c !== 'padfocus' && c !== 'btn').join('.');
+      const reach = (at = 's-coach-sheet') => page.evaluate(at => { const T = window.__tryline, L = document.getElementById(at), key = el => el.id || el.dataset.page || [...el.classList].filter(c => c !== 'padfocus' && c !== 'btn').join('.');
         const first = T.navMove(0, 0, 0), seen = new Map([[first, key(first)]]), q = [first];
         while (q.length) { const el = q.shift(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { T.home.ring(el); const to = T.navMove(0, dx, dy); if (to && L.contains(to) && !seen.has(to)) { seen.set(to, key(to)); q.push(to); } } }
         return [...new Set(seen.values())]; }, at);
       await wait(500); const team = await reach(), homed = [], cardUp = async (press, at) => { await wait(500); await page.evaluate(s => { const T = window.__tryline; T.home.ring(document.querySelector(s)); T.navPress(0); }, press); await wait(120); const got = await reach(at); await wait(500); await page.evaluate(() => window.__tryline.navBack(0)); await wait(120); homed.push(await page.evaluate(([s, at]) => document.getElementById(at).hidden && document.activeElement === document.querySelector(s), [press, at])); return got; };
-      // one of the seven shown: the leaders' two buttons too; then the two cards up from the bar, by A, and away again by B
+      // one of the seven shown: the leaders' two buttons too; then the three cards down from the bar, by A, and away again by B
       await page.evaluate(() => { const U = window.__tryline.coach; U.sheetTap(U.sheet(U.get()).xi[2]); }); await wait(100); const shown = await reach(); await page.evaluate(() => window.__tryline.coach.sheetCancel());
-      const how = await cardUp('#hz-how', 'm-how'), menu = await cardUp('#hz-bar [data-mn-menu]', 'm-menu'), away = [...homed, await page.evaluate(() => !document.getElementById('s-coach-sheet').hidden)].join();
+      const how = await cardUp('#hz-how', 'm-how'), menu = await cardUp('#hz-bar [data-mn-menu]', 'm-menu'), pages = await cardUp('#hz-team', 'm-pages'), away = [...homed, await page.evaluate(() => !document.getElementById('s-coach-sheet').hidden)].join();
       const pom = await page.evaluate(() => { const U = window.__tryline.coach; let b = null; for (let i = 0; i < 6 && !b && U.get().stage === 'tests'; i++) { U.sheetOpen(); U.simGo(); b = document.querySelector('#hr-news [data-player]'); } const iv = window.__tryline.interview; if (iv.up()) { iv.pass(); iv.shut(); } return !!b; });   // an interview is due after some games, and has the ring to itself until it is answered (tools/coach-interview.mjs)
       await wait(500); const result = pom ? await walk() : [];
       await page.evaluate(() => { const U = window.__tryline.coach; while (U.get().stage === 'tests') U.sim(); U.advance(); U.announce(); while (U.get().stage === 'tests') U.sim(); U.advance(); U.hub(); });
       await wait(500); const close = await walk();
       ok(squad.some(c => /hq-row/.test(c)) && squad.some(c => /hq-tick/.test(c)) && opened, `a controller on Squad Day reaches the rows and tick boxes, and A on a row opens his sheet (${squad.join(' ')}; opened ${opened})`);
       ok(sheet.includes('hn-cap') || sheet.includes('hn-rename'), `on his sheet: Rename${sheet.includes('hn-cap') ? ' and Make Captain' : ''} in reach (${sheet.join(' ')})`);
-      const allOf = ['mb-menu', 'hz-home', 'hz-squad', 'hz-team', 'hz-how', 'hz-kick', 'hz-v-players', 'hz-v-formation', 'hz-v-scout', 'hz-auto'], short = [...allOf.filter(id => !team.includes(id)), ...['hz-c', 'hz-k', ...allOf].filter(id => !shown.includes(id)), ...['hz-play', 'hz-watch', 'hz-sim', 'hz-howx'].filter(id => !how.includes(id)), ...['mn-help', 'mn-set', 'mn-main', 'mn-close'].filter(id => !menu.includes(id))];   // with a starter's card and a bench card, every one (the review of 22 Dec 2026: the leaders alone were asked for)
-      ok(team.some(c => /hz-pl/.test(c) && !/hz-onb/.test(c)) && team.some(c => /hz-onb/.test(c)) && !short.length && away === 'true,true,true', `on the team sheet: all of them, the seven, the bench, the bar's Menu, Nation, Squad, Tactics, Watch and Kick Off, Team, Formation, Scout and Pick For Me; Captain and Goal Kicker with one of the seven shown; Play, Watch and Instant in their card, Help, Settings and Main Menu in Menu's, and B from each back to its button (${team.join(' ')}; ${shown.join(' ')}; ${how.join(' ')}; ${menu.join(' ')}; ${away}${short.length ? '; not reached: ' + short.join(' ') : ''})`);
+      const allOf = ['mb-cog', 'hz-home', 'hz-squad', 'hz-team', 'hz-how', 'hz-kick', 'hz-auto'], short = [...allOf.filter(id => !team.includes(id)), ...['hz-c', 'hz-k', ...allOf].filter(id => !shown.includes(id)), ...['hz-play', 'hz-watch', 'hz-sim'].filter(id => !how.includes(id)), ...['mn-help', 'mn-set', 'mn-main'].filter(id => !menu.includes(id)), ...['players', 'formation', 'scout'].filter(id => !pages.includes(id))];   // with a starter's card and a bench card, every one (the review of 22 Dec 2026: the leaders alone were asked for)
+      ok(team.some(c => /hz-pl/.test(c) && !/hz-onb/.test(c)) && team.some(c => /hz-onb/.test(c)) && !short.length && away === 'true,true,true,true', `on the team sheet: all of them, the seven, the bench, the bar's Nation, Squad, Tactics, cog, Pick For Me, Watch and Kick Off; Captain and Goal Kicker with one of the seven shown; Play, Watch and Instant in their card, Help, Settings and Main Menu in the cog's, Team, Formation and Scout in Tactics' list, and B from each back to its button (${team.join(' ')}; ${shown.join(' ')}; ${how.join(' ')}; ${menu.join(' ')}; ${pages.join(' ')}; ${away}${short.length ? '; not reached: ' + short.join(' ') : ''})`);
       ok(!pom || result.some(c => /hr-player/.test(c)), `on the result: the player of the match (${pom ? result.join(' ') : 'none of ours in six Tests'})`);
       ok(close.some(c => /hy-player/.test(c)), `on the close season: the names (${close.join(' ')})`);
       ok(!errors.length, `the controller's ring: no page errors (${errors.join('; ')})`);

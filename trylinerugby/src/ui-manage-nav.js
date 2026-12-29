@@ -49,7 +49,7 @@ const mnNeeds = (sec, nat, but) => !(nat && sec !== 'team' && !MN_CLUB.includes(
 /* Squad's first page. On a nation's Squad Day it is the picking. */
 function mnSquad() { const id = mnUpNow(); hzClear(); hcSquadOpen(id === 's-coach' && !hkWaits() ? 'pick' : 'view'); }
 /* Is the next thing a team sheet, with its three views: not Squad Day's picking, nor Kids. */
-const mnTacs = () => !hkKids() && (clubLinked() && clubNationDue() ? headCoach : hcJob()).stage === 'tests';
+const mnTacs = () => !hkKids() && (clubLinked() ? (clubNationDue() ? headCoach : clubJob) : hcJob()).stage === 'tests';
 function mnTeam(v) { if ($('s-coach-sheet').hidden) manageTeam(); if (!$('s-coach-sheet').hidden) hzViewSet(v); }   // a club's question may come first (clubNextGo)
 const mnUpNow = () => MN_ALL.find(id => $(id).hidden === false) || '';
 
@@ -65,7 +65,9 @@ function mnDraw(id = mnUpNow()) {
     b.hidden = k === 'fin' && (nat || !mnMoney()); if (lit) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     if (all.length > 1) { b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-expanded', 'false'); } else { b.removeAttribute('aria-haspopup'); b.removeAttribute('aria-expanded'); }
     pg.textContent = here && all.length > 1 ? here[1]() : ''; pg.style.fontSize = ''; if (pg.scrollWidth > pg.clientWidth) pg.style.fontSize = '11px'; if (pg.scrollWidth > pg.clientWidth) pg.textContent = '';   // too long for the smallest phone: whole or not at all
-    b.querySelector('.mb-dot').hidden = !dot; if (dot) b.setAttribute('aria-label', T_('{0}: {1}##a label and what it holds', mnName(k, nat), T_('Needs You##something to see to'))); else b.removeAttribute('aria-label');
+    b.querySelector('.mb-dot').hidden = !dot; const name = [mnName(k, nat), here && all.length > 1 ? here[1]() : ''].filter(Boolean).join(', ');
+    if (dot || (here && !pg.textContent && all.length > 1)) b.setAttribute('aria-label', dot ? T_('{0}: {1}##a label and what it holds', name, T_('Needs You##something to see to')) : name); else b.removeAttribute('aria-label');
+    if (lit) s.setAttribute('aria-label', name);       // the page's heading is a screen reader's by this: its head is away
   }
 }
 const mnName = (sec, nat) => (sec === 'home' ? (nat ? T_('Nation') : T_("Club##the club's own page")) : { squad:T_('Squad'), team:T_('Tactics'), fin:T_('Finances') }[sec]);
@@ -123,7 +125,7 @@ function mnListOpen(sec, b) {
   const id = mnUpNow(), nat = mnNation(id), [at, page] = mnAt(id);
   $('mn-card').setAttribute('aria-label', mnName(sec, nat));
   $('mn-list').innerHTML = mnPages(sec, nat).map(([k, say, , needs]) => `<button class="btn" data-page="${k}"${at === sec && k === page ? ' aria-current="page"' : ''}><span>${say()}</span>${needs() ? `<span class="mn-why"><i class="mb-dot" aria-hidden="true"></i>${mnWhy(k)}</span>` : ''}</button>`).join('');
-  for (const p of $('mn-list').querySelectorAll ? $('mn-list').querySelectorAll('[data-page]') : []) p.addEventListener('click', () => { const here = p.hasAttribute('aria-current'); mnShut(here); if (!here) mnGo(sec, p.dataset.page); });
+  for (const p of $('mn-list').querySelectorAll ? $('mn-list').querySelectorAll('[data-page]') : []) p.addEventListener('click', () => { const [s, q] = mnAt(mnUpNow()), here = s === sec && q === p.dataset.page; mnShut(here); if (!here) mnGo(sec, p.dataset.page); });
   mnPop('m-pages', b);
 }
 function mnMenuOpen(from) { $('mn-help').hidden = !mnHelpId(mnUpNow()); mnPop('m-menu', from); }
@@ -133,6 +135,7 @@ $('mn-set').addEventListener('click', () => { mnShut(false); goHome(); homeOpen(
 $('mn-main').addEventListener('click', () => { mnShut(false); goHome($('b-manage')); });
 for (const id of ['mn-close', 'mn-listx', 'hz-howx']) $(id).addEventListener('click', () => mnShut());
 $('hz-how').addEventListener('click', e => { if (!careerTapEarly(e, hkSheetAt)) mnPop('m-how', $('hz-how')); });
+for (const e of document.querySelectorAll ? document.querySelectorAll('.mb-side') : []) e.addEventListener('click', ev => { if (!ev.target.closest('#hz-how')) mnShut(false); }, true);   // a button at the bar's end puts a list away and does its own
 for (const id of MN_POPS) { $(id).hidden = true; $(id).addEventListener('click', e => { if (e.target === $(id)) mnShut(); }); }   // a tap beside it
 document.addEventListener('keydown', e => { if (e.key !== 'Escape' || e.defaultPrevented || e.repeat || !mnShut()) return; if (e.preventDefault) e.preventDefault(); }, true);
 Object.assign(DEFAULT_FOCUS, { 'm-pages':() => $('mn-list').querySelector('[aria-current]') || $('mn-list').querySelector('button'), 'm-menu':() => ($('mn-help').hidden ? $('mn-set') : $('mn-help')), 'm-how':() => $(HZ_STOPS[hzLayer()]) });
