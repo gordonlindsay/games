@@ -1,5 +1,5 @@
 /* =========================================================
-   How a page works, behind its ? (the owner, 26 Dec 2026, on "You can put this back until the next game. Can change again in 5 games.": "Remove the subtext here. It can pop
+   How a page works, behind its ?, or Help with This Page in Menu on the pages with Manage's bar (src/ui-manage-nav.js) (the owner, 26 Dec 2026, on "You can put this back until the next game. Can change again in 5 games.": "Remove the subtext here. It can pop
    up as a hint if needed for the overall page otherwise it's clutter. Remove similar elsewhere and have a ? that a user can press if needed. For a first time user it can pop
    up as a hint").
 
@@ -17,15 +17,15 @@ const phMoves = () => clubMoves(clubJob, lgPick);   // who goes up and down from
 const phFull = () => clubMoneyBand(clubJob) === 'full', phJob = () => !clubKindBoard(clubJob) && !clubOwn(clubJob);
 const PAGE_HELP = {
   // a club's staff and ground, and its match days (src/ui-club-works.js, src/ui-club-events.js)
-  works:{ name:K_('Staff & Ground'), hint:K_('Staff are paid by the season. Facilities are paid for once.'), on:() => wkView !== 'tix', rows:[
-    [K_('Staff##of a club'), K_('Paid every season. After a change they settle in for {0} games. Until your next game you can still change your mind.'), () => wkView === 'staff', () => [CLUBW.settle]],
-    [K_('Facilities'), K_('Paid for once. A step takes a few games to build, or the summer. Every step adds to the upkeep.'), () => wkView === 'ground'],
-    [K_('Capacity'), K_('The higher your league, the more your ground holds.'), () => wkView !== 'staff'],
-    [K_('Training Centre'), K_('Your players grow faster and higher, and pick up fewer knocks.'), () => wkView === 'ground'],
-    [K_('Academy Talent##the chance of one a summer'), K_('The chance of a much better youngster each summer.'), () => wkView === 'staff' || wkView === 'ground'],
-    [K_('Following##how many come, against the league’s usual crowd'), K_('Above the board’s target more people come. Below it, fewer.'), () => wkView === 'look' || wkView === 'tix'],
+  works:{ name:K_('Staff & Ground'), hint:K_('Staff are paid by the season. Facilities are paid for once.'), rows:[
+    [K_('Staff##of a club'), K_('Paid every season. After a change they settle in for {0} games. Until your next game you can still change your mind.'), null, () => [CLUBW.settle]],
+    [K_('Facilities'), K_('Paid for once. A step takes a few games to build, or the summer. Every step adds to the upkeep.')],
+    [K_('Capacity'), K_('The higher your league, the more your ground holds.')],
+    [K_('Training Centre'), K_('Your players grow faster and higher, and pick up fewer knocks.')],
+    [K_('Academy Talent##the chance of one a summer'), K_('The chance of a much better youngster each summer.')],
+    [K_('Following##how many come, against the league’s usual crowd'), K_('Above the board’s target more people come. Below it, fewer.')],
     [K_('Reputation'), K_('Build, and win leagues. The better your name, the less players ask for, to join or to stay.')]] },
-  day:{ name:K_('Match Day'), hint:K_('Pick an idea for your next home game. Some bring in money, some lift the squad.'), on:() => !clubEventsWhy(clubJob), rows:[
+  day:{ name:K_('Fundraising'), hint:K_('Pick an idea for your next home game. Some bring in money, some lift the squad.'), on:() => !clubEventsWhy(clubJob), rows:[
     [K_('Tickets'), K_('Dearer tickets bring fewer people, unless the ground is full. A small crowd dips the squad’s mood.')],
     [K_('Ideas##for a match day'), K_('One for each home game. Then it rests for your next {0} home games.'), null, () => [CLUBE.rest]],
     [K_('Fundraising'), K_('Each once a season, and at least {0} games apart. The money comes in at once.'), null, () => [CLUBE.gap]]] },
@@ -137,11 +137,11 @@ let phWait = 0, phTimer = 0;                           // a page just up, its hi
 /* A page is up (showScreen, src/ui-match.js), or another view of it. */
 function phUp(id) { phShut(); clearTimeout(phWait); phWait = setTimeout(() => phFirst(id), PH.after); }
 function phFirst(id) {
-  const s = $(id), b = s && !s.hidden && s.querySelector ? s.querySelector('[data-help]') : null, p = b && b.dataset ? b.dataset.help : '', H = PAGE_HELP[p];
+  const s = $(id), bar = !!s && !s.hidden && s.classList.contains('has-bar'), b = s && !s.hidden && s.querySelector ? s.querySelector(bar ? '[data-mn-menu]' : '[data-help]') : null, p = !b || !b.dataset ? '' : bar ? mnHelpId(id) : b.dataset.help, H = PAGE_HELP[p];   // under the ?, or over Menu, which has it on the pages with the bar (src/ui-manage-nav.js)
   if (!H || !H.hint || (H.on && !H.on()) || !b.getClientRects().length || !settings.coach || practice || settings.helped.includes(p) || [...document.querySelectorAll('.modal')].some(m => !m.hidden)) return;
   settings.helped.push(p); save();
   const h = $('ph-hint'), r = b.getBoundingClientRect(), side = Math.max(8, innerWidth - r.right - 6), wide = Math.min(PH.wide, innerWidth - side - 8);
-  h.textContent = T_(H.hint); h.style.width = wide + 'px'; h.style.right = side + 'px'; h.style.top = (r.bottom + 11) + 'px';
+  h.textContent = T_(H.hint); h.style.width = wide + 'px'; h.classList.toggle('over', bar); if (bar) { h.style.right = h.style.top = ''; h.style.left = (r.left + 8) + 'px'; h.style.bottom = (innerHeight - r.top + 11) + 'px'; } else { h.style.left = h.style.bottom = ''; h.style.right = side + 'px'; h.style.top = (r.bottom + 11) + 'px'; }
   h.style.setProperty('--at', Math.round(innerWidth - side - r.left - r.width/2 - 7) + 'px');   // its point, under the middle of the ?
   h.hidden = false; clearTimeout(phTimer); phTimer = setTimeout(phShut, PH.up*1000);
 }

@@ -1112,8 +1112,6 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
 .hz-say{display:flex;align-items:center;gap:6px;margin:0;min-width:0;color:var(--chalk);font:700 12px/1.2 var(--body)}
 .hz-say > span{flex:1 1 auto;min-width:0;max-height:2.4em;overflow:hidden}
 .btn.hz-undo{flex:none;width:auto;min-height:28px;padding:3px 10px;font-size:12px}
-.hz-pitch.short .hz-say + .hz-leads{display:none}   /* a short pitch: the note in the leaders' place until the next pick-up */
-.hz-note.hz-note-only .hz-leads{display:none}   /* a note too long for its place beside the leaders: the note alone (src/ui-coach.js hzFitAll); the armband and boot are on the cards */
 .hz-pitch.short .hz-lead .hz-dim{display:none}
 .hz-pitch.short .hz-pl .hz-fit{letter-spacing:0;text-transform:none}
 /* the bench: the touchline band under the pitch */
@@ -4203,7 +4201,6 @@ svg[data-photo]{opacity:0}   /* a drawing its photo is on the way to: src/photo-
 .hy-player.mk-row.wk-row > .mk-at.wk-poor{color:var(--alert)}
 .hy-player.mk-row.wk-row > .mk-cost{font-size:14px}
 .wk-row .mk-nm{font-size:21px}
-#wk-side .wk-line:not(:has(> :nth-child(3))){grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}   /* the top level: no Next beside it */
 .wk-rep b{font:900 20px/1 var(--display);text-transform:uppercase;white-space:nowrap}
 .wk-case > :first-child{border-top:0;padding-top:0}
 /* Money and the Board: as many columns as there is something to put in them; with one, its figures as boxes across the page */
@@ -4317,13 +4314,7 @@ svg[data-photo]{opacity:0}   /* a drawing its photo is on the way to: src/photo-
 /* The way in and the tactics (the owner, 26 Dec 2026, wireframes 1 and 2A; src/ui-coach-tactics.js): Players | Formation over the pitch, the
    slider and Kick Off under the panel. The slider is the strip of choices every setting has, round, with its chalk a knob that slides. */
 .hz-view,.hz-acts{flex:none}
-.hz-acts{display:grid;grid-template-columns:minmax(0,1.68fr) minmax(0,1fr);gap:6px}
 #s-coach-sheet #hz-kick{min-width:0;min-height:47px;padding:2px 4px;font-size:21px;white-space:nowrap}
-.seg.hz-slide{position:relative;border-radius:15px;background:var(--panel-hi);touch-action:none}
-.seg.hz-slide::before{content:"";position:absolute;top:2px;bottom:2px;left:1px;width:calc(100%/3 - 2px);border-radius:13px;background:var(--chalk);transform:translateX(calc(var(--at,1)*(100% + 2px)));transition:transform .16s ease-out}
-.seg.hz-slide button{position:relative;padding:0;border:0;border-radius:13px;font-size:13px;white-space:nowrap}
-.seg.hz-slide button[aria-pressed="true"]{background:none}
-@media (max-width:760px){ .seg.hz-slide button{font-size:12px} }   /* Instant inside its knob */
 .hz-right > .hz-panel{flex:1 1 auto}
 .hz-form{position:relative;flex:1 1 auto;min-height:120px;max-height:330px;border-radius:8px;overflow:hidden;
   background:repeating-linear-gradient(180deg,#145139 0 26px,#124a34 26px 52px);box-shadow:inset 0 0 0 1.5px #0b3928}
@@ -4340,7 +4331,7 @@ marker.tc-run path{fill:var(--chalk)}
 .tc-pass{stroke:var(--chalk);stroke-width:2.5;stroke-dasharray:1 7}
 .tc-ball{fill:#f2e6c8;stroke:var(--night);stroke-width:1.5}
 .tc-dot{position:absolute;display:grid;place-items:center;width:calc(var(--r,16px)*2);height:calc(var(--r,16px)*2);margin:calc(var(--r,16px)*-1) 0 0 calc(var(--r,16px)*-1);border:2px solid var(--chalk);border-radius:50%;background:var(--kit);color:var(--on);font:900 17px/1 var(--display);pointer-events:none;transition:left .22s ease-out,top .22s ease-out}
-@media (prefers-reduced-motion:reduce){ .tc-dot,.seg.hz-slide::before,.tc-knob,.tc-rail::after{transition:none} }
+@media (prefers-reduced-motion:reduce){ .tc-dot,.tc-knob,.tc-rail::after{transition:none} }
 .tc-row{display:grid;gap:3px;min-width:0}
 .tc-row .lbl{margin:0;font-size:11px;letter-spacing:.1em;white-space:nowrap}
 /* Each a knob on a line, the usual game in the middle (the owner, 26 Dec 2026: "Sliders?"; shown four, he chose these). The line is three
@@ -4450,7 +4441,6 @@ marker.tc-run path{fill:var(--chalk)}
   .tc-row .lbl{display:none}
 }
 @media (orientation:landscape) and (max-width:700px){
-  .hz-acts{grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:5px}   /* the longest of the three clear of its knob's edges */
   #s-coach-sheet #hz-kick{padding-inline:2px;font-size:18px}
   #s-coach-sheet .hz-head .btn.cr-headback:not(.hk-keybtn){padding-inline:4px;font-size:13px}
   #hz-auto.on::before{margin:0 5px 3px 0}
@@ -4560,8 +4550,6 @@ marker.tc-run path{fill:var(--chalk)}
 .hz-pitch.short .hz-badge{right:3px;bottom:-5px}
 .hz-note .hz-leads{gap:6px}
 .hz-note:has(.hz-undo) .hz-say{gap:2px}
-.hz-note:has(.hz-undo) .hz-leads{gap:4px}   /* Undo's 44px over them: the kicker's box ran into the panel's edge at 844x390 */
-.hz-note:has(.hz-undo) .hz-lead{row-gap:0;padding-block:1px}
 .hz-note .hz-lead{flex:0 1 64px;flex-wrap:wrap;align-content:center;gap:2px 5px;max-height:none;min-height:44px;padding:3px 6px;font-size:11px}
 .hz-note .hz-lead b{flex:1 1 100%}
 .btn.hz-undo{min-height:44px;min-width:64px}
@@ -4755,37 +4743,32 @@ marker.tc-run path{fill:var(--chalk)}
 
 /* ===== Manage's bar and the Club page (the owner, 26 Dec 2026: "Screen menu should have club, team, squad along the bottom to free up screen space for each
    submenu"; shown wireframes) ===== */
-/* A page with the bar: the bar is its last row, at the foot of the screen whatever the page does (it scrolls under it where it is too long), over the home
-   bar of an iPhone and out to both edges. Back, the page you are on (lit, with floodlight along its top), the other two, and on the right what the page does. */
+/* A page with the bar (src/ui-manage-nav.js): the bar is its last row, at the foot of the screen whatever the page does (it scrolls under it where it is too long), over the
+   home bar of an iPhone and out to both edges. Menu, the sections, the one you are in lit with floodlight along its top, and on the right what the page does. */
 :root{--mbar:50px}
 .screen.has-bar{--mpad:16px;display:flex;flex-direction:column}
-:is(#s-club,#s-coach,#s-coach-squad,#s-coach-sheet).has-bar{padding-bottom:0;padding-inline:max(var(--mpad),var(--sal)) max(var(--mpad),var(--sar))}   /* the bar has the foot, and the home bar's room is in it */
+.screen.has-bar:not(#s-coach-run){padding-bottom:0;padding-inline:max(var(--mpad),var(--sal)) max(var(--mpad),var(--sar))}   /* the bar has the foot, and the home bar's room is in it */
 .has-bar > .wrap{flex:1 0 auto;width:100%;padding-bottom:10px}
 .screen:not(.has-bar) > .mbar{display:none}
 .mbar{position:sticky;bottom:0;z-index:5;display:flex;flex:none;align-items:stretch;min-height:calc(var(--mbar) + var(--sab));margin-inline:calc(-1*max(var(--mpad),var(--sal))) calc(-1*max(var(--mpad),var(--sar)));padding:0 max(8px,var(--sar)) var(--sab) var(--sal);border-top:1.5px solid var(--rule);background:#0a1711}
-.btn.mb-back,.mb-tab{display:flex;flex:none;align-items:center;justify-content:center;gap:8px;width:auto;min-width:44px;min-height:0;padding:3px 14px 0;border:0;border-right:1.5px solid var(--rule);border-radius:0;background:none;color:var(--chalk-dim);font:700 15px/1 var(--body)}
-.btn.mb-back{width:52px;padding:0;color:var(--chalk)}
-.mb-back b{display:none}
-.btn.mb-menu{flex-direction:column;gap:3px}   /* the way out of Manage says so; as wide as Back, so that the tabs keep their places */
-.mb-menu b{display:block;font-weight:700;font-size:13px;white-space:nowrap}
-.mb-menu .mb-b{width:8px;height:13px}
-:root:lang(ja) .mb-menu b{font-size:11px}
-.mb-tab{padding-inline:clamp(9px,2vw,20px)}
-.mb-tab[aria-current]{background:var(--panel-hi);box-shadow:inset 0 3px 0 var(--flood);color:var(--chalk)}
+.btn.mb-tab,.btn.mb-menu{display:flex;flex:none;align-items:center;justify-content:center;gap:8px;width:auto;min-width:52px;min-height:0;padding:3px 14px 0;border:0;border-right:1.5px solid var(--rule);border-radius:0;background:none;color:var(--chalk-dim);font:700 15px/1 var(--body);white-space:nowrap}
+.btn.mb-tab[hidden]{display:none}
+.mb-back{display:none}   /* Escape's and a controller's B, seen by nobody */
+.mb-dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--flood)}   /* something there needs you: what, the page says */
+.mb-dot[hidden]{display:none}
+.btn.mb-tab{padding-inline:clamp(8px,1.7vw,18px)}
+.btn.mb-menu{padding-inline:clamp(8px,1.5vw,14px);color:var(--chalk)}
+.btn.mb-tab[aria-current]{background:var(--panel-hi);box-shadow:inset 0 3px 0 var(--flood);color:var(--chalk)}
 .mb-tab b{font-weight:700;white-space:nowrap}
 .mbar svg{flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .mb-i{width:20px;height:20px}
-.mb-b{width:11px;height:18px;stroke-width:2.4!important}
 .mbar .btn:focus-visible,.mbar .btn.padfocus{outline-offset:-4px}   /* a ring stays inside its tab */
 .mb-side{display:flex;flex:1 1 auto;align-items:center;justify-content:flex-end;gap:8px;min-width:0;padding-left:8px}
 .mb-side > .btn{width:auto;min-height:44px;padding:2px 14px;font-size:14px;white-space:nowrap}
-@media (max-width:740px){ .mb-i{display:none} .btn.mb-back{width:46px} }
+@media (max-width:740px){ .mb-i{display:none} .btn.mb-tab,.btn.mb-menu{gap:5px;font-size:14px} .mb-dot{width:7px;height:7px} }
+@media (max-width:620px){ .btn.mb-tab,.btn.mb-menu{padding-inline:6px;font-size:13px} .mb-side{gap:6px} .mb-side > .btn,.mb-side .hz-acts .btn{padding-inline:9px} }
 /* Squad with the bar: its cards fill what the bar leaves, its Back stands first in the bar (mbarOn, src/ui-coach.js), and a player's panel lies over both */
 .hq-view.has-bar > .wrap{height:auto;min-height:0}
-#hq-back .mb-b{display:none}
-#hq-back.mb-back > .mb-b{display:block}
-#hq-back.mb-back > span{display:none}
-.hq-to{display:flex;align-items:center;gap:6px}
 @media (orientation:landscape) and (max-height:350px){   /* four deep at a shirt, 44px each, over the bar (and over an iPhone's home bar at 844x340) */
   #s-coach-squad.hq-view.has-bar > .wrap{gap:4px;padding-bottom:3px}
   #s-coach-squad.hq-view.has-bar .hq-col{gap:2px}
@@ -4797,21 +4780,11 @@ marker.tc-run path{fill:var(--chalk)}
 #s-coach-sheet.has-bar > .wrap{padding-bottom:7px}
 #s-coach-sheet .mb-side{padding-left:4px}
 .hz-head.head > .hz-view:not([hidden]){display:grid;gap:0}
-.mb-side > .hz-acts{width:max(224px,calc(32vw - 5px));max-width:352px}
+.mb-side > .hz-acts{display:flex;gap:8px;align-items:center}
 @media (orientation:landscape) and (max-width:620px){ #s-coach-sheet .hz-head{grid-template-columns:minmax(0,1fr) auto var(--side)}#s-coach-sheet .hz-head:has(.hz-view[hidden]){grid-template-columns:minmax(0,1fr) auto}#s-coach-sheet .hz-head .hz-vs{display:none} }   /* the smallest phone: the title has the shirts' room, and the two ratings are under it (.hz-rate) */
 /* The Club page ("make the UI cleaner", the owner, 27 Dec 2026, his picture's look B): the club at the top, and under it two equal halves, the next match as one card and
    what the club runs, a row each. Both stretch to the bar, so there is no hole with fewer rows, and nothing scrolls. */
 .cb-wrap{gap:12px;padding-bottom:12px}
-.cb-head{align-items:center;flex-wrap:nowrap}
-.cb-head > div:nth-child(2){flex:1 1 0;min-width:0}
-.cb-head .title{font-size:clamp(28px,5.2vw,46px);line-height:1.1;overflow:clip visible;white-space:nowrap}
-.cb-shirt{display:flex;flex:none;margin-right:10px}   /* its rating stands out from it */
-.cb-shirt .jersey{width:48px;height:48px}
-#cb-line{max-width:none;overflow:hidden;white-space:nowrap}
-.cb-cab{flex:none}
-.cb-cab:empty{display:none}
-.btn.cr-headback:is(#cb-news,#cb-table,#cb-history){padding-inline:14px}
-#cb-news:not([hidden]){display:flex;align-items:center;gap:7px}
 .cb-main{display:grid;flex:1 1 auto;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;min-height:0;max-height:300px}
 .cb-next{display:flex;flex-direction:column;min-width:0;min-height:0;padding:12px 16px;border:1.5px solid var(--rule);border-radius:8px;background:var(--panel)}
 .cb-when{display:flex;flex:none;justify-content:space-between;gap:10px;margin:0;color:var(--chalk-dim);font:700 14px/1.25 var(--body);white-space:nowrap}
@@ -4841,7 +4814,6 @@ marker.tc-run path{fill:var(--chalk)}
 .cb-big .cb-bar{position:absolute;right:16px;bottom:6px;left:16px;height:4px;border-radius:2px}
 @media (orientation:landscape) and (max-height:430px){ .cb-wrap{gap:10px;padding-bottom:10px} }
 @media (max-width:740px){
-  .cb-head .title{font-size:32px}
   .btn.cr-headback:is(#cb-news,#cb-table,#cb-history){padding-inline:10px;font-size:14px}
   .cb-next{padding:9px 12px}
   #cb-opp{font-size:30px}
@@ -4856,9 +4828,6 @@ marker.tc-run path{fill:var(--chalk)}
 @media (orientation:landscape) and (max-height:380px){
   #s-club{padding-top:calc(var(--sat) + 8px)}
   .cb-wrap{gap:8px;padding-bottom:8px}
-  .cb-head .title{line-height:1}
-  .cb-shirt .jersey{width:42px;height:42px}
-  #cb-line{font-size:14px;line-height:1.2}
   .cb-desk.cb-tiles{gap:6px}
   .cb-next{padding-block:8px}
   .cb-when{font-size:13px}
@@ -4871,15 +4840,11 @@ marker.tc-run path{fill:var(--chalk)}
   .cb-big b small{font-size:11px}
   .cb-big:has(small) .cb-lbl{font-size:14px}
   .hk-target.cb-tile.cb-big:has(small){gap:5px;padding-inline:9px}
-  .cb-shirt{margin-right:8px}
-  .cb-shirt .jersey{width:36px;height:36px}
-  .cb-shirt .ovr{min-width:26px;font-size:14px}
-  .cb-head .hk-headbtns{gap:6px}
   .cb-main{gap:8px}
   #cb-opp{font-size:27px}
   .cb-vs:has(+ .cb-foot[hidden]) .jersey{width:72px;height:72px}
 }
-@media (orientation:landscape) and (max-height:345px){ .cb-desk.cb-tiles{gap:4px}.cb-wrap{gap:6px;padding-bottom:6px}.cb-head .title{font-size:28px} }   /* 844x340 with an iPhone's home bar under the bar: 21px less */
+@media (orientation:landscape) and (max-height:345px){ .cb-desk.cb-tiles{gap:4px}.cb-wrap{gap:6px;padding-bottom:6px} }   /* 844x340 with an iPhone's home bar under the bar: 21px less */
 @media (orientation:landscape) and (max-height:345px) and (max-width:740px){ #s-club{padding-top:calc(var(--sat) + 3px)}#s-club .cb-wrap{gap:4px;padding-bottom:3px}.cb-next{padding-block:5px}.cb-foot{margin-top:3px}.cb-vs:has(+ .cb-foot[hidden]) .jersey{width:64px;height:64px} }   /* the same on a narrower phone */
 
 /* ===== Skip Ahead's Game by Game, a result at a time (the owner, 26 Dec 2026: "you should still stop for results ... to be able to see what's going on with the season"; src/ui-coach-run.js) =====
@@ -5361,3 +5326,81 @@ marker.tc-run path{fill:var(--chalk)}
 @media(max-height:350px){.card.ps-card{gap:6px;padding:10px 14px}.ps-pic{--u:44px}}
 /* The match's hint card: its tick is for a finger or a mouse; no controller button reaches it (Share turns the hints off and on, and the pause card has Hints) */
 body.dev-pad .hc .hc-tick{display:none}
+
+/* ===== Manage's menu: the page row, and the cards that come up from the bar (src/ui-manage-nav.js; the wireframe the owner picked, 29 Dec 2026) ===== */
+.mn-row{display:flex;flex:none;gap:10px;align-items:center;min-width:0}
+.mn-row[hidden]{display:none}
+.mn-seg{display:grid;flex:1 1 0;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);min-width:0}
+.mn-seg button{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:44px;padding:2px 6px;font-size:15px;white-space:nowrap}
+.mn-seg button > span{min-width:0;overflow:hidden}
+.mn-seg button[aria-pressed="true"] .mb-dot{background:#8a6400}   /* on the pressed page's chalk */
+.mn-end{display:flex;flex:none;align-items:center;gap:6px;margin:0;color:var(--chalk-dim);font:700 13px/1 var(--body);white-space:nowrap}
+.mn-end b{color:var(--chalk);font:900 20px/1 var(--display);font-variant-numeric:tabular-nums}
+.mn-end.red b{color:var(--alert)}
+.has-bar.mn-many > .wrap > .head:not(.hz-head){display:none}   /* the row says which page it is */
+.screen.has-bar:is(#s-club,#s-coach-squad,#s-club-money,#s-club-leagues,#s-club-market,#s-club-deals,#s-club-sponsors,#s-club-works,#s-club-train,#s-club-info){padding-top:calc(var(--sat) + 8px)}
+.screen.has-bar > .wrap{gap:8px}
+@media (orientation:landscape) and (max-height:560px){
+  .screen.has-bar:is(#s-club-money,#s-club-leagues,#s-club-market,#s-club-deals,#s-club-sponsors,#s-club-works,#s-club-train,#s-club-info) > .wrap{flex:1 1 0;height:auto;min-height:0;padding-bottom:8px}
+  .screen.has-bar:is(#s-club-money,#s-club-leagues,#s-club-market,#s-club-deals,#s-club-sponsors,#s-club-works,#s-club-train,#s-club-info){overflow:hidden}
+}
+/* Tactics: Team, Formation and Scout across the top, and Pick For Me */
+#s-coach-sheet.mn-many .hz-head.head{display:flex}
+#s-coach-sheet.mn-many .hz-head > :not(.hz-view):not(.hk-headbtns){display:none}
+#s-coach-sheet.mn-many .hz-head > .hz-view{flex:1 1 0;order:-1}
+#hz-how{min-width:76px}
+#hz-kick{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;max-width:190px;line-height:1.05}
+#hz-kick .hsub{max-width:100%;margin:0;overflow:hidden}
+.btn.hz-lead{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:44px;padding:2px 6px;font-size:14px}
+.btn.hz-lead span{min-width:0;overflow:hidden;white-space:nowrap}
+.btn.hz-lead[aria-pressed="true"]{border-color:var(--flood);box-shadow:inset 0 0 0 1px var(--flood)}
+/* a card up from the bar: over the button it came from */
+.modal.mn-pop{align-items:flex-end;justify-content:flex-start;padding:0 0 calc(var(--mbar) + var(--sab) + 8px) max(8px,var(--sal));background:rgba(4,12,9,.45)}
+.modal.mn-pop.mn-how{justify-content:flex-end;padding-inline:0 max(8px,var(--sar))}
+.mn-pop .card{display:flex;flex-direction:column;gap:6px;width:auto;min-width:210px;margin:0;padding:10px}
+.mn-pop .card .btn{min-height:44px;margin:0;padding-block:2px;font-size:15px}
+.mn-pop .card .btn[aria-pressed="true"]{border-color:var(--flood);box-shadow:inset 0 0 0 1px var(--flood)}
+.ph-hint.over::before{top:auto;bottom:-8px;right:auto;left:14px;transform:rotate(225deg)}
+/* Staff & Ground and Fundraising: one list, its two groups named */
+.wk-lbl .lbl{margin:4px 0 0}
+.ev-row .up{color:var(--flood)}
+.ev-row.off .mk-nm{color:var(--chalk-dim)}
+#wk-main .wk-look{display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0}
+#wk-main .wk-look[hidden]{display:none}
+#wk-main .wk-pic{flex:1 1 0;min-height:110px}
+#wk-main .wk-case{display:grid;flex:none;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:4px 12px;padding:8px 10px}
+#wk-main .wk-case .wk-rep{padding:0;border:0}
+#wk-main .wk-cup{display:flex;align-items:center;gap:8px}
+#wk-main .wk-cup .wk-cab{max-height:44px;width:auto}
+#ci-history{align-self:flex-start;width:auto;min-height:44px;padding:2px 22px}
+#hz-note .hz-leads{display:flex;flex-direction:column;justify-content:center;gap:6px;height:100%}
+#hz-note .btn.hz-lead{background:var(--panel)}
+.mb-side .hz-acts .btn{width:auto;min-height:44px;margin:0;padding:2px 14px;font-size:14px;white-space:nowrap}
+.mb-side .hz-acts #hz-kick{font-size:20px}
+.lg-foot{align-items:center;padding-block:0;padding-right:0}
+.lg-foot b{flex:1 1 0;text-align:left}
+.lg-see.btn{flex:none;width:auto;min-height:44px;margin:0;padding:2px 16px;border-width:0 0 0 1.5px;border-radius:0;font-size:15px}
+#ci-history{margin:0}
+.has-bar .ci-lists.ci-n1 .ci-rows li{min-height:clamp(62px,26vh,112px)}
+.wk-line:not(:has(> :nth-child(3))){grid-template-columns:minmax(0,1fr) auto}
+.wk-line:not(:has(> :nth-child(3))) > b{text-align:right}
+#sp-main .wk-line b,.ev-row + b{white-space:nowrap}
+#wk-main .wk-rep{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+#wk-main .wk-rep .lbl{margin:0}
+/* the button of what is picked stays in view; what is said of it goes under */
+.has-bar .mk-side > .mk-btns:last-child{position:sticky;bottom:0;margin-top:auto;background:var(--panel)}
+@media (max-width:740px){ #wk-main{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)!important} }
+@media (orientation:landscape) and (max-height:345px){
+  .lg-usual{display:none}
+  .has-bar .mk-side .hz-st .k,.has-bar .mk-side .hz-st .v{line-height:.92}
+  .has-bar .tn-side{gap:4px;padding-block:5px}
+  .has-bar .tn-boxes li{padding-block:2px}
+  .has-bar .tn-btns .btn{min-height:44px;padding-block:0}
+}
+@media (orientation:landscape) and (max-height:345px){ .has-bar .ci-lists.ci-n1 .ci-rows li{min-height:58px;padding-block:6px} }
+.wk-line.wk-head:not(:has(> :nth-child(2))){grid-template-columns:minmax(0,1fr)}
+.wk-line.wk-head:not(:has(> :nth-child(2))) > b{text-align:left}
+#hz-note .btn.hz-lead{flex-direction:column;gap:3px}
+#hz-note .btn.hz-lead > *{flex:none;max-width:100%;text-align:center}
+#s-club-money.cm-near .cm-lists:not(.ci-n1) .ci-rows li{padding:3px 0}
+#s-club-money.cm-near .cm-lists .ci-rows li b{font-size:19px}

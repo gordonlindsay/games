@@ -7,7 +7,7 @@
    - On the right the one tapped, yours to start with: its whole table (it scrolls inside itself, your own opened with your row in view) as it stands after as many rounds as yours has played, a line under the
      places that go up and one over those that go down, each with its word, your row in gold; and under it its usual crowd (clubUsualCrowd). The rating of its clubs (clubNorm, on
      the scale of the shirts' numbers) and its usual income a season (clubUsual; no money on Minis or Kids) are behind the ? (src/page-help.js).
-   - On yours, Results in the page's head has the season's games in the table's place, the latest first.
+   - On yours, Results under it has the season's games in the table's place, the latest first, and Table the table again.
    Up and down are clubMoves' (src/club.js): none go up from the top league, none down from the lowest. A league of fewer rounds than yours ends first and says Final Table; with
    your season over they all have, as the ups and downs are settled by them (clubSeasonEnd). Every table is the game's own (clubTable: the fixtures' seeds), worked out as the
    page opens and kept while it is up; what a league brings is worked out when it is first shown. Nothing here is saved or drawn by chance.
@@ -55,10 +55,8 @@ function renderClubLeagues() {
 /* The league picked: its head, its table or your results, and its usual crowd. */
 function lgSide() {
   const job = clubJob, i = lgPick, mine = i === clubYour(job), k = job.chain[i].k, L = lgOf(i), res = mine && lgView === 'results', me = mine ? clubTable(job, i, job.round).find(r => r.id === job.id) : null;   // your season so far, here once the Club page and the table say it no more
-  $('lg-views').hidden = !mine || !L.rounds;
-  for (const b of $('lg-views').querySelectorAll ? $('lg-views').querySelectorAll('[data-view]') : []) b.setAttribute('aria-pressed', String(b.dataset.view === lgView));
   $('lg-side').innerHTML = `<div class="lg-top"><b data-hfit="13">${esc(clubDivName(k))}</b><span>${esc(lgRound(i))}</span></div><ol class="lg-list" id="lg-list" data-scroll tabindex="0" aria-label="${esc(clubDivName(k) + ', ' + (res ? T_('Results') : T_('Table##league')))}">${res ? lgResults() : lgRows(i)}</ol>
-    ${me && me.W + me.D + me.L ? `<div class="lg-bring"><span data-hfit="11">${T_('Season {0}', job.year)}</span><b data-hfit="13">${[T_('Won {0}', me.W), me.D ? T_('Drawn {0}', me.D) : '', T_('Lost {0}', me.L)].filter(Boolean).join(' · ')}</b></div>` : ''}<div class="lg-bring"><span data-hfit="11">${T_('Usual Crowd')}</span><b>${langNum(clubPeople(job, clubUsualCrowd(i), i))}</b></div>`;
+    <div class="lg-bring lg-usual"><span data-hfit="11">${T_('Usual Crowd')}</span><b>${langNum(clubPeople(job, clubUsualCrowd(i), i))}</b></div>${mine && L.rounds ? `<div class="lg-bring lg-foot"><span data-hfit="11">${T_('Season {0}', job.year)}</span><b data-hfit="13">${me ? [T_('Won {0}', me.W), me.D ? T_('Drawn {0}', me.D) : '', T_('Lost {0}', me.L)].filter(Boolean).join(' · ') : ''}</b><button class="btn lg-see" id="lg-see" data-view="${res ? 'table' : 'results'}">${res ? T_('Table##league') : T_('Results')}</button></div>` : ''}`;
 }
 const lgBar = t => `<i class="lg-kit" style="--k:${HEX.test(t.kit) ? t.kit : '#888888'}"></i>`;
 function lgRows(i) {
@@ -88,20 +86,20 @@ function lgTap(i) {
 }
 function lgTab(view) { if (!['table', 'results'].includes(view) || view === lgView || lgPick !== clubYour(clubJob) || !lgOf(lgPick).rounds) return; lgView = view; lgSide(); lgFit(); lgMine(); }
 $('lg-ladder').addEventListener('click', e => { const b = e.target.closest('[data-lg]'); if (b && !careerTapEarly(e, lgAt)) lgTap(+b.dataset.lg); });
-$('lg-views').addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (b && !careerTapEarly(e, lgAt)) lgTab(b.dataset.view); });
+$('lg-side').addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (!b || careerTapEarly(e, lgAt)) return; const ring = typeof focusEl !== 'undefined' && focusEl === b, key = document.activeElement === b; lgTab(b.dataset.view); const n = $('lg-see'); if (ring) setFocus(n); if (key) n.focus({ preventScroll:true }); });
 clubTap('lg-back', () => lgAt, () => hcHubBack());
 
 /* A controller: the ladder is one column, so Up and Down go rung by rung; across to the table (it scrolls), and back to the league it is of. Over both, the head. */
 function lgNav(el, dx, dy, cands) {
   if (!el || !el.closest) return null;
-  const S = $('s-club-leagues'), on = S.querySelector('.lg-rung[aria-pressed="true"]'), list = $('lg-list'), tab = $('lg-views').querySelector('[aria-pressed="true"]'), can = b => (b && cands.includes(b) ? b : null);
+  const S = $('s-club-leagues'), on = S.querySelector('.lg-rung[aria-pressed="true"]'), list = $('lg-list'), up = S.querySelector('.mn-seg [aria-pressed="true"]') || $('lg-back'), tab = $('lg-side').querySelector('.lg-see'), can = b => (b && cands.includes(b) ? b : null);
   if (el.classList.contains('lg-rung')) {
     const all = [...S.querySelectorAll('.lg-rung')], at = all.indexOf(el);
-    return dy ? all[at + dy] || (dy < 0 ? $('lg-back') : el) : dx > 0 ? can(list) || can(tab) || $('lg-back') : el;
+    return dy ? all[at + dy] || (dy < 0 ? can(up) || el : null) : dx > 0 ? can(list) || can(tab) || el : el;
   }
-  if (el === list) return dx < 0 ? on : dx > 0 ? el : dy < 0 ? can(tab) || $('lg-back') : el;
-  if (dy > 0) return can(list) || on;
-  return dy < 0 ? el : null;                           // along the head as anywhere
+  if (el === list) return dx < 0 ? on : dx > 0 ? el : dy < 0 ? can(up) || el : can(tab);
+  if (el === tab) return dx < 0 ? on : dx > 0 ? el : dy < 0 ? can(list) || can(up) || el : null;
+  return dy > 0 && el.closest('.mn-row, .head') ? on : null;   // along the head as anywhere
 }
 CLUB_SCREENS.push('s-club-leagues');                   // Escape is its Back (src/ui-club.js)
 DEFAULT_FOCUS['s-club-leagues'] = () => lgRung(lgPick) || $('lg-back');

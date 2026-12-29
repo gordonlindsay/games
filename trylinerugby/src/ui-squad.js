@@ -46,16 +46,12 @@ function hqHead(hc, n) {
 /* The page: everyone's card, and the panel as it was. */
 function hqDraw(hc) {
   const me = hkMe(hc), by = [1, 2, 3, 4, 5, 6, 7].map(s => hc.pool.filter(m => m.pos === s).sort(cdBest)), n = hc.pool.length, ends = hcIsClub(hc) && clubHasMoney(hc) ? cdEnding(hc).length : 0;
-  if (hcIsClub(hc) && clubHasMoney(hc)) for (const [id, l, v] of [['hq-deals', T_('Contracts'), ends], ['hq-market', T_('Transfers'), clubBids(hc).length]]) {
-    $(id).innerHTML = `<span>${l}</span>${v ? `<b class="mk-n">${v}</b>` : ''}`;   // how many contracts are ending, and how many bids wait: the number here, the word to a screen reader
-    $(id).setAttribute('aria-label', !v ? l : l + ', ' + (id === 'hq-deals' ? TN_(v, '{0} Ending', '{0} Ending##contracts') : TN_(v, '{0} Bid', '{0} Bids##for your players')));
-  }
   hcTitle('hq-title', T_('Squad'), sideName(me), TN_(n, '{0} Player', '{0} Players'), ends ? TN_(ends, '{0} Ending', '{0} Ending##contracts') : '');   // how many end is on Contracts
   const L = $('hq-cols'); if (L.style.setProperty) L.style.setProperty('--rows', Math.max(1, ...by.map(l => l.length)));
   L.innerHTML = by.map((men, i) => `<div class="hq-col">${hqHead(hc, i + 1)}${men.map(m => hqCard(hc, m, me)).join('')}</div>`).join('');
   squadFaces(L);
   for (const b of hqCards()) b.addEventListener('click', e => { if (!careerTapEarly(e, hkSquadAt)) hqTap(+b.dataset.id); });
-  for (const b of L.querySelectorAll ? L.querySelectorAll('.hq-find') : []) b.addEventListener('click', e => { if (!careerTapEarly(e, hkSquadAt)) { clubSquadUp = true; clubMarketOpen(+b.dataset.find); } });
+  for (const b of L.querySelectorAll ? L.querySelectorAll('.hq-find') : []) b.addEventListener('click', e => { if (!careerTapEarly(e, hkSquadAt)) clubMarketOpen(+b.dataset.find) });
   hqPanel(hc); hqFit();
 }
 /* The panel. */
@@ -94,7 +90,7 @@ function hqFit() {                                      // what a card has room 
    a screen reader. */
 function hqCover() {
   const P = $('hq-side'), r = hqBox && P.getBoundingClientRect ? P.getBoundingClientRect() : null;
-  for (const b of [...hqCards(), ...($('s-coach-squad').querySelectorAll ? $('s-coach-squad').querySelectorAll('.hk-headbtns .btn, .mbar .btn, .hq-find') : [])]) {
+  for (const b of [...hqCards(), ...($('s-coach-squad').querySelectorAll ? $('s-coach-squad').querySelectorAll('.hk-headbtns .btn, .mbar .btn, .mn-row button, .hq-find') : [])]) {
     const q = r && r.width && b.getBoundingClientRect ? b.getBoundingClientRect() : null, x = q && q.left + q.width/2, y = q && q.top + q.height/2;
     b.inert = !!q && x > r.left && x < r.right && y > r.top && y < r.bottom;
   }
@@ -138,8 +134,4 @@ function hqNav(el, dx, dy, cands) {
 }
 $('s-coach-squad').addEventListener('click', e => { if (hqBox && e.target && e.target.closest && !e.target.closest('#hq-side, button, .modal')) hqShut(); });   // a tap beside it
 $('hq-undo').addEventListener('click', e => { if (!careerTapEarly(e, hkSquadAt)) cdUndoGo(); });
-/* The two ways on from here, each on its own page and back here from it (src/ui-club-deals.js, src/ui-club-market.js), and the bar. */
-for (const [id, f] of [['hq-deals', () => { clubSquadUp = true; clubDealsOpen(); }], ['hq-market', () => { clubSquadUp = true; clubMarketOpen(); }], ['hq-skip', () => { const club = hcClubMode; if (clubLinked()) hcClubMode = true; hcSkipOpen(); hkSkipSquad = { club }; }]])
-  $(id).addEventListener('click', e => { if (!careerTapEarly(e, hkSquadAt)) f(); });
-barTap('hq-home', () => hcHubBack()); barTap('hq-team', () => manageTeam());
 $('s-coach-squad').addEventListener('keydown', e => { if (e.repeat && (e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('button')) e.preventDefault(); });   // a key held down is one press, as on Contracts

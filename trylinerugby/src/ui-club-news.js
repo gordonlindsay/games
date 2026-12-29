@@ -14,19 +14,12 @@
 /* ---------- the news ---------- */
 const NEWS_HOT = ['derby', 'rival'];                   // the kinds in red: what is between you and them. The word says it as well
 const clubNewsWhen = x => (x.round ? T_('Round {0}', x.round) : T_('Summer##when a piece of news came'));
-/* News on the Club page, and how many are new. */
-function clubNewsMark(job) {
-  const N = clubNews(job), b = $('cb-news'); b.hidden = !N.list.length;
-  b.innerHTML = `<span>${T_('News')}</span>${N.fresh ? `<b class="mk-n">${N.fresh}</b>` : ''}`;
-  b.setAttribute('aria-label', T_('News') + (N.fresh ? ', ' + T_('{0} New##pieces of news not read yet', N.fresh) : ''));
-}
 function clubNewsOpen() {
   const N = clubNews(clubJob); if (!N.list.length) return false;
   const rows = N.list.map(x => `<li${NEWS_HOT.includes(x.kind) ? ' class="hot"' : ''}><i>${T_(CLUB_NEWS_KIND[x.kind])}</i><span>${esc(x.text)}</span><em>${esc(clubNewsWhen(x))}</em></li>`).join('');
-  clubNewsRead(); clubNewsMark(clubJob);               // read now: no number under the card
+  clubNewsRead(); $('cb-card').innerHTML = clubTilesHtml(clubJob); clubRowsWire(); clubHubFit();   // read now: no number under the card
   return hcKeyCard(T_('News'), rows, $('cb-news'), 'nw');
 }
-clubTap('cb-news', () => cbAt, clubNewsOpen);
 
 /* ---------- a derby ---------- */
 /* Is a game of the club's one: a fixture (f), or a result in the book (its card, hcLast's shape, c). */

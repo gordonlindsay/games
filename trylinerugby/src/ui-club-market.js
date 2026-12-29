@@ -153,7 +153,7 @@ function mkPut(p) {
 /* Left and Right along a row of views, or of filters: the next one, not the wide list row that sits nearer (the review of Club 6: Right from Free
    Agents was a player). Past either end, the usual way. */
 function tabStep(el, dx, bar, cands) {
-  const row = [...bar.querySelectorAll('[data-view], [data-group], [data-ask]')], to = row[row.indexOf(el) + Math.sign(dx)];
+  const row = [...bar.querySelectorAll('[data-view], [data-group], [data-ask], [data-page]')], to = row[row.indexOf(el) + Math.sign(dx)];
   return to && Math.abs(to.getBoundingClientRect().top - el.getBoundingClientRect().top) < 4 && cands.includes(to) ? to : null;
 }
 function mkNav(el, dx, dy, cands) {
@@ -265,7 +265,7 @@ function mkShortGo(x) {
   if (off && mkView === 'short') mkSay(say, 'press'); else { mkTell(say, off ? 'press' : 'magnet'); renderClubMarket(); mkNew(); }
   return true;
 }
-clubTap('mk-back', () => mkAt, () => clubListBack());   // Squad, where it was opened from there (src/ui-club-deals.js)
+clubTap('mk-back', () => mkAt, () => clubHubOpen());
 clubTap('mk-deals', () => mkAt, () => clubDealsOpen());
 CLUB_SCREENS.push('s-club-market');                    // Escape is its Back (src/ui-club.js)
 if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => mkFit());
