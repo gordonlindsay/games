@@ -7,15 +7,14 @@
    - A tap on an offer shows its terms, and under them Ask for More (three sizes, the chance of a yes on each; once an offer) and Sign, two taps, as it
      holds for as long as it says. What they answered is said in the asks' place.
    - Out of the time to sign (clubSponsorsWhy) it shows the deals and says when the next can be signed.
-   Opened by Sponsors on Money (the owner, 27 Dec 2026: the Club page keeps fewer things) and on the close season. Nothing on Minis or Kids, never for the national job. Back is
-   whichever it came from.
+   - With nothing to sign the three places are the list, a row each, and the one picked has its deal beside them.
+   A page of Finances (src/ui-manage-nav.js), and opened on the close season too. Nothing on Minis or Kids, never for the national job.
    ========================================================= */
-let spAt = -Infinity, spArmAt = -Infinity, spView = 'shirt', spPick = null, spArmed = false, spSaid = '', spReturn = '';   // spReturn: where Back goes: 'money', else the hub
+let spAt = -Infinity, spArmAt = -Infinity, spView = 'shirt', spPick = null, spArmed = false, spSaid = '';
 const SP_VIEWS = { shirt:K_('Shirt##a sponsor’s place'), boards:K_('Ad Boards'), ground:K_('Ground’s Name') };
 const SP_KINDS = { steady:K_('Steady##a sponsor’s offer'), win:K_('Win Bonus'), finish:K_('Big Finish') };
 
-function clubSponsorsOpen(from = '') {
-  spReturn = from === 'money' ? 'money' : '';
+function clubSponsorsOpen() {
   if (!clubJob || !clubHasMoney(clubJob)) { clubHubOpen(); return false; }
   clubDealsReady(clubJob);                             // Kids switched off since: the money and the staff first
   spView = CLUB_SLOTS.find(s => !clubSponsorOf(clubJob, s)) || 'shirt'; spPick = null; spArmed = false; spSaid = ''; spAt = performance.now();
@@ -35,13 +34,22 @@ function renderClubSponsors() {
   $('sp-sums').innerHTML = sum(T_('Sponsors a Season'), clubCoin(clubSponsorSure(job)));
   if (!D && !offers.some(o => o.id === spPick)) { spPick = offers.length ? offers[0].id : null; spArmed = false; }
   const keep = listPlace('s-club-sponsors', 'sp-list', SP_KEYS);
+  const all = !spFree(job) && !spSaid; $('sp-bar').hidden = all; $('sp-main').classList.toggle('sp-all', all);   // all: nothing to sign, so the three places are the list
+  if (all) { spPlaces(job); mnDraw('s-club-sponsors'); spFit(); listPut('s-club-sponsors', 'sp-list', keep); return; }
   $('sp-bar').innerHTML = `<div class="seg mk-tabs" role="group" aria-label="${T_('Sponsors')}">${CLUB_SLOTS.map(k => `<button data-view="${k}" aria-pressed="${spView === k}"><span data-hfit>${T_(SP_VIEWS[k])}</span>${!why && !clubSponsorOf(job, k) ? `<b class="mk-n" role="img" aria-label="${T_('To Sign')}">!</b>` : ''}</button>`).join('')}</div>`;
   const row = (o, on) => `<li><button class="hy-player mk-row wk-row sp-row" data-id="${o.id}" aria-pressed="${on}"><span class="mk-top"><b class="mk-nm" data-hfit>${esc(o.n)}</b></span><span class="mk-at" data-hfit>${esc(T_(SP_KINDS[o.k]) + ' · ' + (on && o.id === 'held' ? TN_(o.years, '{0} Season Left', '{0} Seasons Left') : TN_(o.years, '{0} Season', '{0} Seasons')))}</span><span class="mk-cost"><span data-fit>${clubCoinIn(q => T_('{0} a Season', q), o.v)}</span>${o.b ? `<span data-fit>+${clubCoinIn(q => (o.k === 'win' ? T_('{0} a Win', q) : T_('{0} for Top Half', q)), o.b)}</span>` : ''}</span></button></li>`;
   const held = D ? { id:'held', n:D.n, k:D.k, v:D.v, b:D.b, years:D.to - job.year + 1 } : null;
   $('sp-list').innerHTML = held ? row(held, true) : offers.length ? offers.map(o => row(o, o.id === spPick)).join('') : `<li><p class="hy-none">${T_('Nobody signed here yet.')}</p></li>`;
   const tap = (el, sel, f) => { for (const b of $(el).querySelectorAll ? $(el).querySelectorAll(sel) : []) b.addEventListener('click', e => { if (!careerTapEarly(e, spAt)) f(b); }); };
   tap('sp-bar', '[data-view]', b => spTab(b.dataset.view)); if (!held) tap('sp-list', '.sp-row', b => { spPick = b.dataset.id; spArmed = false; spSaid = ''; renderClubSponsors(); });
-  spSide(job, held || offers.find(o => o.id === spPick), !!held); spFit(); listPut('s-club-sponsors', 'sp-list', keep);
+  spSide(job, held || offers.find(o => o.id === spPick), !!held); mnDraw('s-club-sponsors'); spFit(); listPut('s-club-sponsors', 'sp-list', keep);
+}
+/* Nothing to sign: a row each for the Shirt, the Ad Boards and the Ground's Name with what it brings, and beside them the deal picked. */
+function spPlaces(job) {
+  $('sp-list').innerHTML = CLUB_SLOTS.map(k => { const D = clubSponsorOf(job, k); return `<li><button class="hy-player mk-row wk-row sp-row" data-id="${k}" aria-pressed="${k === spView}"><span class="mk-top"><b class="mk-nm" data-hfit>${T_(SP_VIEWS[k])}</b></span><span class="mk-cost"><span data-fit>${D ? clubCoinIn(q => T_('{0} a Season', q), D.v) : T_('Signed in Summer##a sponsor')}</span></span></button></li>`; }).join('');
+  for (const b of $('sp-list').querySelectorAll ? $('sp-list').querySelectorAll('.sp-row') : []) b.addEventListener('click', e => { if (!careerTapEarly(e, spAt)) spTab(b.dataset.id); });
+  const D = clubSponsorOf(job, spView), line = (l, v) => `<div class="wk-line"><span data-fit="wrap">${l}</span><b data-fit="wrap">${v}</b></div>`; $('sp-side').hidden = !D; if (!D) return;
+  $('sp-side').innerHTML = `<div class="wk-line wk-head"><b data-fit="wrap">${esc(D.n)}</b></div>${line(T_(SP_KINDS[D.k]), clubCoinIn(q => T_('{0} a Season', q), D.v))}${D.b ? line(D.k === 'win' ? T_('Each Win##a sponsor pays') : T_('Top Half##a sponsor pays'), '+' + clubCoin(D.b)) : ''}${D.k === 'finish' ? line(T_('Top Three'), '+' + clubCoin(Math.round(D.b*CLUBSP.top))) : ''}${line(T_('Contract'), TN_(D.to - job.year + 1, '{0} Season Left', '{0} Seasons Left'))}`;
 }
 function spSide(job, o, held) {
   const line = (l, v) => `<div class="wk-line"><span data-fit="wrap">${l}</span><b data-fit="wrap">${v}</b></div>`;
@@ -55,7 +63,7 @@ function spSide(job, o, held) {
   for (const b of $('sp-side').querySelectorAll('[data-ask]')) b.addEventListener('click', e => { if (!careerTapEarly(e, spAt)) spAsk(+b.dataset.ask); });
   if (!held) $('sp-go').addEventListener('click', e => { if (!careerTapEarly(e, spAt) && !(spArmed && careerTapEarly(e, spArmAt))) spGo(); });
 }
-const SP_KEYS = '.mk-row, #sp-go, [data-view], [data-ask]';
+const SP_KEYS = '.mk-row, #sp-go, [data-view], [data-ask], [data-page]';
 function spFit() { if ($('s-club-sponsors').hidden) return; careerFit($('s-club-sponsors')); hzFitAll($('s-club-sponsors')); }
 function spTab(view) { if (view === spView || !SP_VIEWS[view]) return; spView = view; spPick = null; spArmed = false; spSaid = ''; $('sp-list').scrollTop = 0; renderClubSponsors(); }
 /* Asked: yes, no, or gone. One gone is said where the next offer's asks would be, and nothing is under the finger for a moment. */
@@ -87,7 +95,7 @@ function spNav(el, dx, dy, cands) {
   const to = dx > 0 && el.classList.contains('sp-row') ? $('sp-go') : dx < 0 && (el.id === 'sp-go' || i === 0) ? $('sp-list').querySelector('.sp-row[aria-pressed="true"]') : null;
   return to && cands.includes(to) ? to : null;
 }
-clubTap('sp-back', () => spAt, () => (spReturn === 'money' ? clubMoneyShow() : clubHubOpen()));
+clubTap('sp-back', () => spAt, () => clubHubOpen());
 $('s-club-sponsors').addEventListener('keydown', e => { if (e.repeat && (e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('.mk-side')) e.preventDefault(); });
 CLUB_SCREENS.push('s-club-sponsors');
 if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => spFit());

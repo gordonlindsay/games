@@ -1,7 +1,7 @@
 /* =========================================================
    Training, the page (the owner, 26 Dec 2026, shown a picture: "Incorporate training ie the training individual games for focused player or team
-   improvement"; the rules: src/club-train.js). One screen, s-club-train, for a club and for a nation, opened by Training in the bar of Team and of Squad;
-   Back is whichever it came from.
+   improvement"; the rules: src/club-train.js). One screen, s-club-train, for a club and for a nation, a page of Squad (src/ui-manage-nav.js).
+   Back is the job's own page.
    - On the left the six to pick from, each with the skill it is for, those this coach may play (the youngest have no Tackling); the one picked has the yellow edge.
    - On the right who it is for, One Player or Whole Team; the player with their photo, and Change, which puts the squad where the six were, a list that
      scrolls inside itself; what one, two and three stars would bring, as it is for that player (less where little is left to gain); and Play, the
@@ -9,21 +9,16 @@
    - Play goes to the Skill Game's own ready card (src/practice.js), and the way out of it, played or not, is here again.
    - Once the session is spent: what it was, its stars and what they brought, with Continue.
    ========================================================= */
-let tnAt = -Infinity, tnFrom = 'sheet', tnG = 'kick', tnW = 'one', tnId = null, tnMine = false, tnPick = false, tnFresh = false;   // the game, who for, the player and whether you named them; the squad's list up; the session just had, so its stars are said
+let tnAt = -Infinity, tnG = 'kick', tnW = 'one', tnId = null, tnMine = false, tnPick = false, tnFresh = false;   // the game, who for, the player and whether you named them; the squad's list up; the session just had, so its stars are said
 const tnJob = () => hcJob();
 const tnSkill = k => T_((careerSkills().find(s => s[0] === k) || [])[1] || '');
 const tnUp = v => '+' + v.toLocaleString(langCode, { maximumFractionDigits:1 });   // +0.6, and +0,6 where a comma is the point
 const tnPips = v => Math.round(v*59/4*10)/10;            // a lift in pips as the 40 to 99 the pages show
 
-/* The button in the bar of Team and Squad: there while there is a game to train for, and Done once it is spent. */
-function tnButton(id, job, on = true) {
-  const b = $(id), why = on ? trnWhy(job) : 'none', done = why === 'done'; b.hidden = !!why && !done; if (b.hidden) return;
-  b.innerHTML = `<span data-hfit="11">${T_('Training##the button on the team page')}</span>${done ? `<span class="hsub" data-hfit="10">${T_('Done##this game’s training')}</span>` : ''}`;
-}
-function clubTrainOpen(from = tnFrom) {
+function clubTrainOpen() {
   const job = tnJob(); if (!job || !trnKey(job)) { hcHome(); return false; }
   if (hcKids(job)) save();
-  tnFrom = from; tnPick = false; tnMine = false;
+  tnPick = false; tnMine = false;
   const last = job.trn && job.trn.last && trnOpenTo(job.trn.last[1]) ? job.trn.last[1] : trnOpenTo(tnG) ? tnG : 'kick';
   tnGame(last, true); tnAt = performance.now();
   renderClubTrain(); careerShow('s-club-train'); tnFit();
@@ -86,7 +81,7 @@ function tnTaps() {
   tap('[data-w]', b => { if (tnW !== b.dataset.w) { tnW = b.dataset.w; tnPick = false; menuSound('press'); tnAgain(`[data-w="${tnW}"]`); } });
   tap('#tn-change', () => { tnPick = !tnPick; menuSound('press'); tnAgain(tnPick ? '.tn-pl[aria-pressed="true"]:not(:disabled), .tn-pl:not(:disabled)' : '#tn-change'); });
   tap('.tn-pl', b => { tnId = +b.dataset.id; tnMine = true; tnPick = false; menuSound('magnet'); tnAgain('#tn-change'); });
-  tap('#tn-go', tnGo); tap('#tn-coach', () => tnTake()); tap('#tn-on', () => clubTrainBack());
+  tap('#tn-go', tnGo); tap('#tn-coach', () => tnTake()); tap('#tn-on', () => hcSheetOpen());
 }
 /* Drawn again with the ring and the keyboard where they are wanted (to). */
 function tnAgain(to) {
@@ -99,10 +94,10 @@ function tnFit() { const S = $('s-club-train'); if (S.hidden) return; careerFit(
 /* Play, or Rest Day's own button. */
 function tnGo() {
   const job = tnJob(); if (tnG === 'rest') return tnTake();
-  const club = hcClubMode, from = tnFrom, g = tnG, w = tnW, id = tnId, mine = tnMine;
+  const club = hcClubMode, g = tnG, w = tnW, id = tnId, mine = tnMine;
   return trnPlay(job, g, w, id, spent => {               // back from the game, played or not: this page, for the job it was opened from
     if (mode === 'match' && !practice) { setTwo(false); startDemo(); }
-    hcClubMode = club; if (tnJob() !== job || !clubTrainOpen(from)) return;
+    hcClubMode = club; if (tnJob() !== job || !clubTrainOpen()) return;
     if (!spent) { tnGame(g); tnW = w; tnId = id; tnMine = mine; tnAgain(); }
     else tnSay(job);
   });
@@ -114,10 +109,10 @@ function tnTake() {
 }
 /* The session's end, for a screen reader. */
 function tnSay(job) { const s = $('tn-side'), t = trnNow(job), box = s.querySelector ? s.querySelector('.tn-boxes') : null; $('tn-live').textContent = t ? [T_(trnGame(t.g).name), ...(t.w === 'rest' ? [] : [TN_(t.s, '{0} Star', '{0} Stars')]), ...(box ? [box.textContent] : [])].join(', ') : ''; }
-/* Back: the squad's list away first, then where it was opened from. */
+/* Back: the squad's list away first. Continue, once it is done, is the match it was for. */
 function clubTrainBack() {
   if (tnPick) { tnPick = false; tnAgain('#tn-change'); return; }
-  $('tn-live').textContent = ''; if (tnFrom === 'squad') hcSquadOpen('view'); else hcSheetOpen();
+  $('tn-live').textContent = ''; hcHubBack();
 }
 /* A controller: across from the six or the squad to the button that matters, and back to the one picked. */
 function tnNav(el, dx, dy) {
@@ -128,8 +123,6 @@ function tnNav(el, dx, dy) {
   return null;
 }
 $('tn-back').addEventListener('click', e => { if (!careerTapEarly(e, tnAt)) clubTrainBack(); });
-$('hz-train').addEventListener('click', e => { if (!careerTapEarly(e, hkSheetAt)) clubTrainOpen('sheet'); });
-$('hq-train').addEventListener('click', e => { if (!careerTapEarly(e, hkSquadAt)) clubTrainOpen('squad'); });
 if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', tnFit);
 CLUB_SCREENS.push('s-club-train');                     // Escape is its Back (src/ui-club.js)
 $('s-club-train').addEventListener('keydown', e => { if (e.repeat && (e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('button')) e.preventDefault(); });   // a key held down is one press

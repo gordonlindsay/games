@@ -36,6 +36,7 @@ const read = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const canon = v => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map(q => [q, x[q]])) : x));
 const pct = (a, n) => Math.round(100*a/n) + '%';
 const st = D.settings(); st.played = 99; st.kids = false; st.diff = 1;
+$('hz-kick').removeAttribute = k => { if (k === 'aria-label') $('hz-kick').ariaLabel = ''; };   // the team page takes its name back to its words (renderHcSheet, src/ui-coach.js), which the stand-in elements do not know
 const HC = U.HC, KEYS = U.KEYS;
 // (the owner, 25 Dec 2026) full time is asked about only after a match worth talking about; sections 1 to 9 are about what a talk does, so every match
 // counts as one there (a heavy win or loss by nothing at all), and section 11 has the real rule, the scenes and how often

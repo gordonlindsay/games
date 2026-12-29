@@ -14,7 +14,7 @@
 //  7b. Watch at a club: no input is Instant's game, closed mid-Watch it finishes the same, Kids no tactics, the nation's job untouched
 //   8. no flag, crest or professional name and no em dash in anything club mode says; every phrase neutral (its money words are Club 4's,
 //      allowed and checked by tools/coach.mjs section 9b and tools/club-money.mjs)
-//   9. the screens: the hub has at most 5 tiles plus Next, every new button held as its screen comes up (careerTapEarly) and every screen
+//   9. the screens: the hub's three rows, the bar and Next, every new button held as its screen comes up (careerTapEarly) and every screen
 //      with a Back, lists capped at about 12 rows, the iPhone's free six games then the Full Game with the club kept
 //  10. in Chromium at 844x390, 667x375 and 568x320 (touch): the home, Manage, Coach a Club, Take the Job, two games, Skip Ahead to the season's
 //      end, Continue, the close season and season 2's hub, nothing off the screen and no page error; then lang-screens' club scene at
@@ -341,9 +341,14 @@ const botRuns = {};
 {
   const html = read('index.html'), hub = (html.match(/<section class="screen" id="s-club"[\s\S]*?<\/section>/) || [''])[0];
   const tiles = [...hub.matchAll(/<button[^>]*id="(cb-[a-z0-9-]+)"/g)].map(m => m[1]).filter(id => !['cb-back', 'cb-reset', 'cb-play'].includes(id));
-  ok(hub && tiles.join() === 'cb-news,cb-table,cb-history,cb-jnat,cb-window,cb-squad,cb-skip,cb-go' && /id="cb-play"/.test(hub), `the Club page's own buttons, the news, the nation's, the open transfer window's and what comes next among them: Team, and ${tiles.join(' ')}`);
-  const ui = read('src/ui-club.js') + read('src/ui-club-leagues.js') + read('src/ui-club-news.js') + read('src/ui-club-market.js') + read('src/ui-club-deals.js') + read('src/ui-club-works.js') + read('src/ui-club-sponsors.js') + read('src/ui-club-events.js') + read('src/ui-club-history.js') + read('src/ui-club-ask.js') + read('src/ui-club-train.js'), ids = [...new Set([...html.matchAll(/<section class="screen" id="s-(?:club|manage)[\s\S]*?<\/section>/g)].flatMap(m => [...m[0].matchAll(/<button[^>]*id="([a-z0-9-]+)"/g)].map(x => x[1])))];
-  const held = ids.filter(id => ui.includes(`clubTap('${id}'`) || ui.includes(`barTap('${id}'`) || (ui.indexOf(`$('${id}').addEventListener('click', e =>`) >= 0 && ui.slice(ui.indexOf(`$('${id}').addEventListener('click', e =>`), ui.indexOf(`$('${id}').addEventListener('click', e =>`) + 220).includes('careerTapEarly')));
+  ok(hub && tiles.join() === 'cb-home,cb-squad,cb-fin,cb-skip,cb-go,cb-jnat,cb-window' && /id="cb-play"/.test(hub) && /data-mn-menu/.test(hub), `the Club page's own buttons: first the bar, with its tabs, the cog and what comes next, then the nation's and the open transfer window's on the card: Tactics, and ${tiles.join(' ')}`);
+  fresh({ seed:61, id:bottomOffer('ENG', 61, 'SUR') }); C.hubOpen(); const drawn = [...document.getElementById('cb-card').innerHTML.matchAll(/<button[^>]*id="(cb-[a-z]+)"/g)].map(m => m[1]); C.job = null;
+  ok(drawn.join() === 'cb-table,cb-info,cb-news', `and its rows, drawn with it: the league, the board and the news (${drawn.join(' ')})`);
+  const ui = read('src/ui-club.js') + read('src/ui-club-leagues.js') + read('src/ui-club-news.js') + read('src/ui-club-market.js') + read('src/ui-club-deals.js') + read('src/ui-club-works.js') + read('src/ui-club-sponsors.js') + read('src/ui-club-events.js') + read('src/ui-club-history.js') + read('src/ui-club-ask.js') + read('src/ui-club-train.js') + read('src/ui-club-leagues.js'), nav = read('src/ui-manage-nav.js'), ids = [...new Set([...html.matchAll(/<section class="screen" id="s-(?:club|manage)[\s\S]*?<\/section>/g)].flatMap(m => [...m[0].matchAll(/<button[^>]*id="([a-z0-9-]+)"/g)].map(x => x[1])))];
+  // the menu's tabs, of every page alike (src/ui-manage-nav.js): barTap for each prefix of MN_PRE and each of the bar's places, the page's own Tactics being -play on the two home pages
+  const pre = Object.fromEntries([...((nav.match(/const MN_PRE = \{([^}]*)\}/) || [])[1] || '').matchAll(/(\w+):'([\w-]+)'/g)].map(m => [m[1], m[2]])), loop = /for \(const \[p, id\] of Object\.entries\(MN_PRE\)\) for \(const sec of \[([^\]]*)\]\) \{([\s\S]*?)\n\}/.exec(nav), secs = loop ? loop[1].replace(/[' ]/g, '').split(',') : [], body = loop ? loop[2] : '';
+  const tab = id => { const [p, k] = id.split('-'), home = ['s-club', 's-coach'].includes(pre[p]); return !!pre[p] && body.includes('barTap(b.id,') && body.includes("$(p + '-' + (sec === 'team' && (p === 'cb' || p === 'hk') ? 'play' : sec))") && (k === 'team' || k === 'play' ? home === (k === 'play') && secs.includes('team') : ['home', 'squad', 'fin'].includes(k) && secs.includes(k)); };
+  const held = ids.filter(id => tab(id) || ui.includes(`clubTap('${id}'`) || ui.includes(`barTap('${id}'`) || (ui.indexOf(`$('${id}').addEventListener('click', e =>`) >= 0 && ui.slice(ui.indexOf(`$('${id}').addEventListener('click', e =>`), ui.indexOf(`$('${id}').addEventListener('click', e =>`) + 220).includes('careerTapEarly')));
   const asks = new Set([...html.matchAll(/id="([a-z-]+)" data-help=/g)].map(m => m[1])), page = read('src/page-help.js').includes("e.target.closest('[data-help]')"), loose = ids.filter(id => !held.includes(id) && !(page && asks.has(id)) && !['mg-back'].includes(id));   // a ? is opened from the document, whose own hold (tapMark, src/career-life.js) has it already: tools/taps.mjs presses every one
   ok(ids.length >= 14 && !loose.length, `every new button is held as its screen comes up (careerTapEarly; a tab by the page's own hold, which goes by place): ${held.length} of ${ids.length}${loose.length ? '; not: ' + loose.join(' ') : ''} (Manage's Back is the home's, as every screen's Back to Menu)`);
   const backs = [...html.matchAll(/<section class="screen" id="(s-(?:club|manage)[a-z-]*)"[\s\S]*?<\/section>/g)].map(m => [m[1], /data-back/.test(m[0])]);
@@ -403,7 +408,7 @@ await (async () => {
     await page.touchscreen.tap(p.x, p.y); await wait(120);
     if (id[0] !== '#' && (await shown(page)).endsWith(',m-talk')) { await wait(650); await tap(page, '#tk-side'); }   // a result worth a talk asks first (the owner, 25 Dec 2026; tools/coach-talks.mjs): Say Nothing, and Next is there
     if (id[0] !== '#' && (await shown(page)).endsWith(',m-interview')) await tap(page, '#iv-no');   // and every so often the press do (26 Dec 2026; tools/coach-interview-page.mjs): No Comment
-    if (id[0] !== '#' && await shown(page) === 's-club-ask') await tap(page, '#cq-opts [data-o="1"]');   // a dilemma before the next game (tools/club-ask.mjs): answered, and the club behind it
+    if (!id.startsWith('#cq-') && await shown(page) === 's-club-ask') await tap(page, '#cq-opts [data-o="1"]');   // a dilemma before the next game (tools/club-ask.mjs): answered, and the club behind it
   };
   const off = page => page.evaluate(() => {                   // anything of the screen on show past the window's edges, sideways
     const s = [...document.querySelectorAll('.screen')].find(e => !e.hidden); if (!s) return [];
@@ -418,13 +423,14 @@ await (async () => {
       await page.goto(base + 'index.html', { waitUntil:'load' }); await page.evaluate(() => document.fonts.ready);
       await page.evaluate(() => window.__tryline.debug.goHome());
       const step = async (id, want) => { await tap(page, id); const at = await shown(page); if (!at.includes(want)) faults.push(`${id} opened ${at}, not ${want}`); const o = await off(page); if (o.length) faults.push(`${want}: off the screen: ${o.join(' ')}`); return at; };
+      const go = async (tab, to, want) => { await step(tab, 'm-pages'); return step(`#mn-list [data-page="${to}"]`, want); };   // a tab of the menu, and a page in the list under it
       await step('b-manage', 's-manage');
       await step('mg-club', 's-club-new');
       await step('cw-go', 's-club');
       const job0 = await page.evaluate(() => { const j = window.__tryline.club.job; return j && { id:j.id, year:j.year, round:j.round }; });
-      for (let g = 0; g < 2; g++) { await step('cb-play', 's-coach-sheet'); await step('hz-sim', 's-coach-sheet'); await step('hz-kick', 's-coach-result'); await step('hr-go', 's-club'); }
+      for (let g = 0; g < 2; g++) { await go('cb-play', 'players', 's-coach-sheet'); await step('hz-how', 's-coach-sheet,m-how'); await step('hz-sim', 's-coach-sheet'); await step('hz-kick', 's-coach-result'); await step('hr-go', 's-club'); }
       // and the third watched: the pitch from above, then Finish Now
-      await step('cb-play', 's-coach-sheet'); await step('hz-watch', 's-coach-sheet'); await step('hz-kick', 's-coach-watch'); await wait(1500);
+      await go('cb-play', 'players', 's-coach-sheet'); await step('hz-how', 's-coach-sheet,m-how'); await step('hz-watch', 's-coach-sheet'); await step('hz-kick', 's-coach-watch'); await wait(1500);
       if (process.env.SHOTS) await page.screenshot({ path:`${process.env.SHOTS}/club-watch-${kind}.png` });
       const dots = await page.evaluate(() => { const W = window.__tryline.coach.watchState(), j = window.__tryline.club.job; return !!W && !!j.live && W.me.name === window.__tryline.club.side(j).name; });
       await step('hw-finish', 's-coach-result'); await step('hr-go', 's-club');
@@ -442,19 +448,19 @@ await (async () => {
         await page.setViewportSize(was); await wait(200); }
       let seen = await tbl(), presses = 0; const t0 = seen; await page.evaluate(() => { window.__tryline.navMove(0, 0, 0); window.__tryline.navMove(0, 1, 0); });
       while (!seen.last && presses < 14) { await page.evaluate(() => window.__tryline.navMove(0, 0, 1)); presses++; await wait(40); seen = await tbl(); }
-      await page.evaluate(() => { const a = document.activeElement; if (a && a.blur) a.blur(); document.querySelectorAll('.padfocus').forEach(e => e.classList.remove('padfocus')); document.getElementById('lg-list').scrollTop = 0; });
+      await page.evaluate(() => { const a = document.activeElement; if (a && a.blur) a.blur(); document.querySelectorAll('.padfocus').forEach(e => e.classList.remove('padfocus')); document.getElementById('lg-list').scrollTop = 0; document.getElementById('lg-home').focus(); });
       let tabs = 0; for (; tabs < 14 && !(await page.evaluate(() => document.activeElement && document.activeElement.id === 'lg-list')); tabs++) await page.keyboard.press('Tab');
       await page.keyboard.press('End'); await wait(200); const kb = await tbl(); await wait(600); await page.locator('[data-view="results"]').click();
       const res = await page.evaluate(() => [...document.querySelectorAll('#lg-list .lg-res')].map(e => { const q = e.getBoundingClientRect(); return q.top >= 0 && q.bottom <= innerHeight; }));
       ok(t0.over && !t0.last && seen.last && tabs < 14 && kb.last && res.length === 3 && res[0], `${kind}: the table's last places by a controller's Down (${presses} presses) and by Tab then End (${tabs} Tabs), and the three results a tap away`);
-      await step('lg-back', 's-club');
-      await step('cb-info', 's-club-info'); await step('ci-back', 's-club');
+      await go('lg-home', 'home', 's-club');
+      await step('cb-info', 's-club-info'); await go('ci-home', 'home', 's-club');
       await step('cb-skip', 's-coach-skip');
       await page.evaluate(() => { const Q = window.__tryline.club.Q; Q.n = Q.kids = 0; window.__tryline.club.N.stop = false; });   // no dilemmas on the way (tools/club-deals.mjs has Automatic stopping for them)
       // the rest of its results at once, to where it stops (tools/season-run.mjs has them one by one), and past the moment that screen is held for; a dilemma somebody's mood brought on answered on the way
       const on = async want => { let at = ''; for (let g = 0; g < 12; g++) { await page.evaluate(() => window.__tryline.seasonRun.all()); await wait(400); at = await shown(page); if (at !== 's-club-ask') break; await tap(page, '#cq-opts [data-o="1"]'); } if (at !== want) faults.push(`Automatic stopped on ${at}, not ${want}`); };
       await step('hf-auto', 's-coach-run'); await on('s-coach-skipped');
-      await step('hg-go', 's-club-market'); await step('mk-back', 's-club'); await step('cb-skip', 's-coach-skip'); await step('hf-auto', 's-coach-run'); await on('s-club-end');   // the halfway window, its one stop on the way (25 Dec 2026), and the season's end
+      await step('hg-go', 's-club-market'); await go('mk-home', 'home', 's-club'); await step('cb-skip', 's-coach-skip'); await step('hf-auto', 's-coach-run'); await on('s-club-end');   // the halfway window, its one stop on the way (25 Dec 2026), and the season's end
       await step('cv-go', 's-club-paper'); await step('cp-go', 's-coach-close');
       const youth = await page.evaluate(() => ({ list:document.querySelectorAll('#s-coach-close .hy-u20s, #s-coach-close .hy-up').length, labels:[...document.querySelectorAll('#hy-body .hy-list > .lbl')].map(e => e.textContent), gone:((window.__tryline.club.job.report || {}).retired || []).length }));   // the lists' own words, not the tiles'
       ok(!youth.list && youth.labels.join() === (youth.gone ? 'Retired,Academy' : 'Academy'), `${kind}: a club's close season has its own retirements and academy, not the nation's Under-20s (${youth.labels.join(', ')})`);
@@ -462,17 +468,17 @@ await (async () => {
       const job1 = await page.evaluate(() => { const j = window.__tryline.club.job; return j && { year:j.year, round:j.round, stage:j.stage, hist:j.history.length, title:document.getElementById('cb-title').textContent }; });
       ok(job0 && job1 && job1.year === 2 && job1.stage === 'tests' && job1.round === 0 && job1.hist === 1, `${kind}: home, Manage, Coach a Club, Take the Job (${job0 && job0.id}), two games and one watched, the table, the club's page, Skip Ahead to the season's end, Continue, the close season and season 2's hub (${job1 && job1.title})`);
       ok(!faults.length, `${kind}: every step opened its screen, nothing off the edge${faults.length ? ': ' + faults.slice(0, 4).join('; ') : ''}`);
-      await step('cb-back', 's-home');
+      await step('#s-club [data-mn-menu]', 's-club,m-menu'); await step('mn-main', 's-home');
       const focus = await page.evaluate(() => document.activeElement && document.activeElement.id);
-      ok(focus === 'b-manage', `${kind}: Menu, in one tap, the focus on Manage (${focus})`);
+      ok(focus === 'b-manage', `${kind}: Menu, then Main Menu, the focus on Manage (${focus})`);
       // Escape from each club screen goes back
       await page.evaluate(() => window.__tryline.club.hubOpen()); await wait(700);
       await page.keyboard.press('Escape'); await wait(200);
-      ok((await shown(page)).includes('s-home'), `${kind}: Escape on the club's hub is Menu`);
+      ok((await shown(page)).includes('s-home'), `${kind}: Escape on the club's hub is the main menu`);
       ok(!errors.length, `${kind}: no page errors${errors.length ? ': ' + errors.slice(0, 3).join('; ') : ''}`);
       await ctx.close();
     }
-    // the club's page after nine seasons: a controller's Down lands on the seasons' list and scrolls it to its end (the review of Club 2:
+    // the Board page after nine seasons: a controller reaches the seasons' list and scrolls it to its end (the review of Club 2:
     // seasons past the sixth were never seen with a controller)
     for (const [w, h] of [[844, 390], [568, 320]]) {
       const ctx = await browser.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:1, isMobile:true, hasTouch:true, serviceWorkers:'block' });
@@ -481,9 +487,12 @@ await (async () => {
       await page.evaluate(() => { const C = window.__tryline.club; window.__tryline.debug.goHome(); C.start({ union:'ENG', county:'SUR', seed:5, made:{ name:'Ashgrove Vale', id:'AGV', kit:'#2050b0', trim:'#f2efe6', design:'plain' } }); const H = window.__tryline.coach; H.set(H.create({ nat:'WAL', cat:'men', seed:1 })); /* a nation coached: no Call stops the skip (Club 3) */ const off = { move:false, star:false, youth:false, deal:false, market:false }; C.skip(5, off); C.skip(4, off); C.hubOpen(); });
       await tap(page, 'cb-info'); await wait(650);
       const list = () => page.evaluate(() => { const b = document.querySelector('#ci-body .ci-hist'); return { n:b.children.length, over:b.scrollHeight > b.clientHeight + 1, end:b.scrollTop >= b.scrollHeight - b.clientHeight - 1 }; });
-      let L = await list(), presses = 0; const L0 = L;
+      let L = await list(), presses = 0; const L0 = L, ring = () => page.evaluate(() => { const f = document.querySelector('.padfocus'); return f ? f.id || f.dataset.page || (f.matches('.ci-hist') ? 'list' : f.className) : 'none'; });
+      const clear = await page.evaluate(() => { const S = document.getElementById('s-club-info'), bar = S.querySelector('.mbar').getBoundingClientRect().bottom; return [...S.querySelectorAll('.ci-hist, .hy-list, #ci-history')].filter(e => { const r = e.getBoundingClientRect(); return r.bottom > innerHeight + 0.5 || r.top < bar - 0.5; }).map(e => e.id || e.className); });
+      ok(!clear.length, `${w}x${h}: the Board page, ${L0.n} seasons: its lists and History whole, between the bar and the foot (not: ${clear.join(', ') || 'none'})`);
+      const way = await page.evaluate(() => { window.__tryline.navMove(0, 0, 0); window.__tryline.navMove(0, 0, -1); }).then(ring);   // the ring lands on History, under the lists: Up is the seasons
       while (!L.end && presses < 10) { await page.evaluate(() => window.__tryline.navMove(0, 0, 1)); presses++; await wait(40); L = await list(); }
-      ok(L0.over && L.end, `${w}x${h}: the club's page, ${L0.n} seasons: a controller's Down scrolls the list to its end (${presses} presses)`);
+      ok(L0.over && way === 'list' && L.end && await ring() === 'list', `${w}x${h}: the Board page, ${L0.n} seasons: a controller goes up from History to the list and Down scrolls it to its end (${way}, ${presses} presses)`);
       await ctx.close();
     }
     // Escape is Back on Head Coach's screens opened from a club, and the nation's, as a controller's B is (the review of Club 2: Escape did
@@ -496,8 +505,8 @@ await (async () => {
       await tap(page, 'b-manage'); await tap(page, 'mg-club'); await tap(page, 'cw-go');
       const esc = async () => { await wait(650); await page.keyboard.press('Escape'); await wait(200); return shown(page); };
       const went = [];
-      for (const [id, want] of [['cb-table', 's-club'], ['cb-skip', 's-club'], ['cb-squad', 's-club'], ['cb-play', 's-club']]) { await tap(page, id); const from = await shown(page); const to = await esc(); went.push(`${from}>${to}`); if (to !== want) went.push('!'); }
-      await tap(page, 'cb-back'); await tap(page, 'b-manage'); await tap(page, 'mg-nation'); const from = await shown(page); went.push(`${from}>${await esc()}`);
+      for (const [id, want, pg] of [['cb-table', 's-club'], ['cb-skip', 's-club'], ['cb-squad', 's-club'], ['cb-squad', 's-club', 'players'], ['cb-play', 's-club', 'players']]) { await tap(page, id); if (pg) await tap(page, `#mn-list [data-page="${pg}"]`); const from = await shown(page); const to = await esc(); went.push(`${from}>${to}`); if (to !== want) went.push('!'); }
+      await tap(page, '#s-club [data-mn-menu]'); await tap(page, 'mn-main'); await tap(page, 'b-manage'); await tap(page, 'mg-nation'); const from = await shown(page); went.push(`${from}>${await esc()}`);
       ok(!went.includes('!') && went[went.length - 1] === 's-coach-new>s-manage', `Escape on Head Coach's screens goes Back: ${went.join(' ')}`);
       // the close season's Back is Back to Manage, the club's card in focus (the review of Club 2: it went to the home)
       await page.evaluate(() => { const C = window.__tryline.club; C.mode = true; let g = 0; while (C.job.stage === 'tests' && g++ < 80) window.__tryline.coach.sim(); C.advance(); C.paperGo(); });
@@ -540,7 +549,7 @@ await (async () => {
       await page.evaluate(() => { window.__tryline.store.setTier('free'); window.__tryline.debug.goHome(); });
       await tap(page, 'b-manage'); await tap(page, 'mg-club'); await tap(page, 'cw-go');
       const after = [];
-      for (let g = 0; g < 6; g++) { await tap(page, 'cb-play'); await tap(page, 'hz-sim'); await tap(page, 'hz-kick'); await tap(page, 'hr-go'); after.push(await shown(page)); }
+      for (let g = 0; g < 6; g++) { await tap(page, 'cb-play'); await tap(page, '#mn-list [data-page="players"]'); await tap(page, 'hz-how'); await tap(page, 'hz-sim'); await tap(page, 'hz-kick'); await tap(page, 'hr-go'); after.push(await shown(page)); }
       const card = after[5], cardBack = await page.evaluate(() => document.getElementById('st-back').textContent);
       ok(after.slice(0, 5).every(a => a === 's-club') && card === 's-manage,m-store', `free tier: games 1 to 5 back to the hub, the sixth's Next the Unlock card over Manage (${card}, "${cardBack}")`);
       const ways = [];
