@@ -104,7 +104,6 @@ let mnFrom = null, mnPopAt = -Infinity;
 const mnHelpId = id => ({ 's-coach-squad':'key', 's-club-market':'market', 's-club-deals':'deals', 's-club-train':'train', 's-club-leagues':'leagues', 's-club-works':wkView, 's-club-info':'board', 's-club-money':'money', 's-club-sponsors':'sponsors',
   's-coach-sheet':{ players:'key', formation:'tactics', scout:'scout' }[hzView] }[id] || '');
 function mnPop(id, from) {
-  if (performance.now() - mnPopAt < CAREER_PICK_HOLD && MN_POPS.some(m => $(m).hidden === false) && mnFrom === from) return;   // the second of a double tap
   const same = mnFrom === from && $(id).hidden === false; mnShut(false); if (same) { if (from.focus) from.focus({ preventScroll:true }); return; }
   mnFrom = from || null; mnPopAt = performance.now(); $(id).hidden = false; careerFit($(id));
   if (from && from.getBoundingClientRect) {
@@ -135,6 +134,8 @@ $('mn-set').addEventListener('click', () => { mnShut(false); goHome(); homeOpen(
 $('mn-main').addEventListener('click', () => { mnShut(false); goHome($('b-manage')); });
 for (const id of ['mn-close', 'mn-listx', 'hz-howx']) $(id).addEventListener('click', () => mnShut());
 $('hz-how').addEventListener('click', e => { if (!careerTapEarly(e, hkSheetAt)) mnPop('m-how', $('hz-how')); });
+/* The second of a double tap on what brought a card goes no further, as on every card and screen (src/career-life.js): the card stays. Another tab's tap counts. */
+document.addEventListener('click', e => { if (mnFrom && MN_POPS.some(m => $(m).hidden === false) && e.target && e.target.closest && e.target.closest('.mbar .btn') === mnFrom && careerTapEarly(e, mnPopAt)) { e.stopPropagation(); e.preventDefault(); } }, true);
 for (const e of document.querySelectorAll ? document.querySelectorAll('.mb-side') : []) e.addEventListener('click', ev => { if (!ev.target.closest('#hz-how')) mnShut(false); }, true);   // a button at the bar's end puts a list away and does its own
 for (const id of MN_POPS) { $(id).hidden = true; $(id).addEventListener('click', e => { if (e.target === $(id)) mnShut(); }); }   // a tap beside it
 document.addEventListener('keydown', e => { if (e.key !== 'Escape' || e.defaultPrevented || e.repeat || !mnShut()) return; if (e.preventDefault) e.preventDefault(); }, true);
