@@ -6,12 +6,12 @@
    buttons for a morning; he asked for "alternative UI approaches for the right hand side selections. Sliders?" and, shown four, chose the
    knobs on a line below.
    What each choice does to a match is src/coach-model.js's (HC_TAC); here is what you see and press:
-   - The slider, Play | Watch | Instant, under the panel with Kick Off, the page's one yellow button. It is kept with the job (hc.layer) as it
+   - Play, Watch or Instant, a button beside Kick Off that says which and brings up the three (a slider until 29 Dec 2026). Kick Off is the page's one yellow button. It is kept with the job (hc.layer) as it
      moves, so the next match opens on it; till it is moved it is on Watch (hcLayerOf). A finger slides it, a tap or a key picks.
    - Players | Formation over the pitch. Players is the seven and the bench (src/ui-coach.js). Formation is the seven lined up as the tactics
      have them, with where they push and how, and the tactics where the bench was: Shape, Push and Style, one of each. The pitch is a picture:
      a tap on it changes nothing. Under them, what the assistant has seen of the other side (hcTacTip), and what the choice just made does
-     (TAC_DOES; with the slider on Play, how your own men line up for it, TAC_PLAYS). Not on Kids, who have no tactics.
+     (TAC_DOES; with Play picked, how your own men line up for it, TAC_PLAYS). Not on Kids, who have no tactics.
    - Each of the three is a knob on a line with the usual game in the middle: Defence to Attack, Left to Right, Kick to Run. The knob goes with
      the finger or the mouse and the choice with it; a tap, a key or a controller picks a stop, which is a button of its own. Both Flanks is
      beside Push, and puts a knob at each end; pressed again it is back in the middle.
@@ -107,21 +107,18 @@ function tacBoard(box, t, kit) {
   return true;
 }
 /* ---------- the team page ---------- */
-let hzView = 'players', hzTacNew = null;                // Players, Formation or Scout (src/ui-coach-scout.js); the choice just made, till the view changes
+let hzView = 'players', hzTacNew = null;                // Players, Formation or Scout (src/ui-coach-scout.js), Tactics' three pages (src/ui-manage-nav.js); the choice just made, till the view changes
 const hzTacOn = () => !hkKids();
 function hzViewSet(v) {
   if (!['players', 'formation', 'scout'].includes(v) || (v !== 'players' && !hzTacOn()) || v === hzView) return false;
-  hzDragEnd(); hkSwallow = false; hzView = v; hzTacNew = null; hkPick = null; hkCmp = null; hkLead = null;   // whoever was shown is put away
-  hzRedraw(); phUp('s-coach-sheet');                   // its own hint, the first time
+  hzDragEnd(); hkSwallow = false; hzView = v; hzTacNew = null; hkPick = null; hkCmp = null;   // whoever was shown is put away
+  hzRedraw(); mnDraw('s-coach-sheet'); phUp('s-coach-sheet');                   // its own hint, the first time
   return true;
 }
 /* What the page shows of the two: called with every drawing of it (renderHcSheet). */
 function hzViewDraw() {
   if (!hzTacOn()) hzView = 'players';
   const form = hzView === 'formation', scout = hzView === 'scout';
-  $('hz-view').hidden = !hzTacOn();
-  if (form || scout) $('hz-key').setAttribute('data-help', form ? 'tactics' : 'scout'); else if ($('hz-key').removeAttribute) $('hz-key').removeAttribute('data-help');   // Players has the Key
-  for (const v of ['players', 'formation', 'scout']) $('hz-v-' + v).setAttribute('aria-pressed', String(v === hzView));
   $('hz-pitch').hidden = $('hz-panel').hidden = form || scout; $('hz-form').hidden = $('hz-tac').hidden = !form; $('hz-scout').hidden = $('hz-plan').hidden = !scout;
   hzSlideDraw();
   if (form) hzTacDraw();
@@ -172,11 +169,12 @@ $('pz-tac').addEventListener('click', () => ptOpen());
 $('pt-go').addEventListener('click', e => { if (!careerTapEarly(e, ptAt)) resume(); });
 $('pt-rows').addEventListener('click', e => { if (careerTapEarly(e, ptAt)) return; const b = e.target && e.target.closest ? e.target.closest('[data-tac]') : null, p = b && tacPress(b, hcTac(hcJob())); if (p) ptSet(...p); });
 tacDrag($('pt-rows'), { since:() => ptAt, now:() => hcTac(hcJob()), set:ptSet });
-/* The slider: where it is, moved, and what Kick Off does. */
+/* Play, Watch or Instant: what Kick Off does. The button beside it says which, and brings up the three (#m-how, src/ui-manage-nav.js). */
 const hzLayer = () => { const l = (hcJob() || {}).layer; return HC_LAYERS.includes(l) ? l : 'watch'; };
 const HZ_STOPS = { play:'hz-play', watch:'hz-watch', instant:'hz-sim' };
+const HZ_WORDS = { play:K_('Play'), watch:K_('Watch##a Head Coach Test, from the stand'), instant:K_('Instant') };
 function hzSlideDraw() {
-  const on = hzLayer(); $('hz-slide').style.setProperty('--at', HC_LAYERS.indexOf(on));
+  const on = hzLayer(); $('hz-how').textContent = T_(HZ_WORDS[on]); $('hz-how').setAttribute('aria-label', T_('{0}: {1}##a label and what it holds', T_('Kick Off'), T_(HZ_WORDS[on])));
   for (const k of HC_LAYERS) $(HZ_STOPS[k]).setAttribute('aria-pressed', String(k === on));
 }
 function hzLayerSet(k) {
@@ -189,16 +187,8 @@ function hzLayerSet(k) {
 function hzKick() { return { play:hcPlayGo, watch:hcWatchGo, instant:hcSimGo }[hzLayer()](); }
 {
   const late = f => e => { if (!careerTapEarly(e, hkSheetAt)) f(e); };   // a double tap on Pick Team presses nothing on the page it opens
-  for (const k of HC_LAYERS) $(HZ_STOPS[k]).addEventListener('click', late(() => { if (!tacJustSlid()) hzLayerSet(k); }));
+  for (const k of HC_LAYERS) $(HZ_STOPS[k]).addEventListener('click', () => { hzLayerSet(k); mnShut(); });
   $('hz-kick').addEventListener('click', late(() => hzKick()));
-  $('hz-v-players').addEventListener('click', late(() => hzViewSet('players')));
-  $('hz-v-formation').addEventListener('click', late(() => hzViewSet('formation')));
   $('hz-tac').addEventListener('click', late(e => { const b = e.target && e.target.closest ? e.target.closest('[data-tac]') : null, p = b && tacPress(b, hcTac(hcJob())); if (p) hzTacSet(...p); }));
   tacDrag($('hz-tac'), { since:() => hkSheetAt, now:() => hcTac(hcJob()), set:hzTacSet });
-  // a finger or the mouse along the slider moves it as it goes; the click that ends a short slide, on the stop it began on, is not a tap on that stop
-  const bar = $('hz-slide'); let by = null;
-  const slide = e => { const r = bar.getBoundingClientRect(); if (r.width) hzLayerSet(HC_LAYERS[clamp(Math.floor((e.clientX - r.left)/r.width*3), 0, 2)]); };
-  bar.addEventListener('pointerdown', e => { by = performance.now() - hkSheetAt < CAREER_PICK_HOLD || tapHeldOn(e.target) ? null : { id:e.pointerId, x:e.clientX }; });
-  document.addEventListener('pointermove', e => { if (by && e.pointerId === by.id && !$('s-coach-sheet').hidden && (by.on || Math.abs(e.clientX - by.x) > 6)) { by.on = true; slide(e); } });
-  for (const k of ['pointerup', 'pointercancel']) document.addEventListener(k, e => { if (by && e.pointerId === by.id) { if (by.on) tacLetGo = performance.now(); by = null; } });
 }

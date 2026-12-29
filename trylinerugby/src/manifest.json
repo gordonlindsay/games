@@ -154,6 +154,7 @@
   "ui-club-train.js",
   "ui-club-ask.js",
   "ui-coach-run.js",
+  "ui-manage-nav.js",
   "native.js",
   "offline-client.js",
   "boot.js"

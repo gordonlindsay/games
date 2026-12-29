@@ -8,11 +8,13 @@
 //      came up there: on the control now under the finger, or, where nothing is, on the new screen's nearest control. The second tap
 //      must press nothing (no click reaches any control) and leave the screen as the first tap brought it;
 //   3. the same control tapped 500ms after that second tap (and after the screen was drawn, on a busy machine) must be pressed (a click reaches
-//      it), so a deliberate tap still works. After Skip Ahead's Stop Here, whose place the club page's own Back has, and after its Continue, which may bring a dilemma, a second later (LATER);
-//   4. a controller's A mashed on Pick Team, Pick Squad, Take the Job and My Career presses nothing on what comes up, until a pause;
+//      it), so a deliberate tap still works. After Skip Ahead's Stop Here, which is held longer, and after its Continue, which may bring a dilemma, a second later (LATER);
+//   4. a controller's A mashed on Pick Team, Pick Squad, Tactics, Take the Job and My Career presses nothing on what comes up, until a pause;
 //   5. Two Player's one button (Pick Farnham, Pick Wimbledon, Kick Off) tapped three times quickly sets only the first side;
 //   6. on a slow phone (the processor slowed six times), a second tap as the team picked in the Filter comes up never starts the match under it,
 //      nor one on Change Club, as the team screen comes up, picks a team there; and no phone is left with a dead button.
+//   7. the cards that come down from Manage's bar have no Close to see: a tab's list, the cog's Menu and Play, Watch or Instant are put away by a tap beside them or on the button
+//      that brought them, and a second tap there presses nothing on the page they covered nor brings them back; a tap after a pause does press it.
 // Needs Playwright and Chromium, and says so and passes where there are none. TAPS_ONLY=<text> tests the buttons whose screen, name or
 // selector contains it; TAPS_PAR sets how many pages tap at once (4; the map is always drawn by four,
 // which needs no timing). TAPS_PART=<n>/<of> tests one part of it: every part maps all the
@@ -82,20 +84,21 @@ const SEEDS = {
   clubPaper:`${CLUB_SUMMER} C.hubOpen()`,   // the season's paper and the club's history (24 Dec 2026)
   clubHistory:`${CLUB_SUMMER} C.histOpen()`,
   clubMarket:`${CLUB_SUMMER} C.marketOpen()`,
-  clubDeals:`${CLUB_SUMMER} C.dealsOpen('all'); C.dealsPick(j.pool.find(m => m.c === 1 || m.c === 2).id)`,   // contracts, a player picked: Release and the rest beside them (25 Dec 2026)
+  clubDeals:`${CLUB_SUMMER} C.dealsOpen(); C.dealsPick(j.pool.find(m => m.c === 1 || m.c === 2).id)`,   // contracts, a player picked: Release and the rest beside them (25 Dec 2026)
   clubSquad:`${CLUB_SUMMER} C.newSeason(); H.squadOpen('view'); H.squadCard(j.pool.find(m => m.pos === 2).id)`,   // a player's panel over the squad, with their contract (26 Dec 2026)
   clubSkip:`${CLUB_SUMMER} C.newSeason(); C.hubOpen(); H.skipOpen()`,   // Skip Ahead's two choices (25 Dec 2026)
   clubRun:`${CLUB_SUMMER} C.newSeason(); C.N.stop = false; C.hubOpen(); if (C.askNow(j)) C.askPick(0); H.skipOpen(); C.skipGo('auto'); T.seasonRun.frame(1)`,   // Automatic, a result at a time (26 Dec 2026), one that has been up a second
   clubStop:`${CLUB_SUMMER} C.newSeason(); C.Q.n = C.Q.kids = 0; C.N.stop = false; C.hubOpen(); H.skipOpen(); C.skipGo('auto'); T.seasonRun.all(); await new Promise(r => setTimeout(r, 500))`,   // and stopped for the halfway transfers: Transfers, or Carry On, a page that came up by itself and holds every press for its first 0.9 seconds (tapSelf, src/career-life.js)
   clubBig:`${CLUB_SUMMER} C.newSeason(); C.Q.n = C.Q.kids = 0; C.hubOpen(); for (let g = 0; g < 9 && !C.bigUp(); g++) { if (C.askNow(j)) C.askPick(0); if (H.skipped() && !document.getElementById('hg-on').hidden) document.getElementById('hg-on').click(); else C.skipGo('auto'); T.seasonRun.all(); } await new Promise(r => setTimeout(r, 500))`,   // and stopped before a big game, its card over the Club page: Pick Team or Let It Run (26 Dec 2026)
-  clubHub:`${CLUB_SUMMER} C.newSeason(); for (let g = 0; g < 9 && document.getElementById('cb-news').hidden; g++) { if (g) H.sim(); C.hubOpen(); if (C.askNow(j)) { C.askPick(0); C.hubOpen(); } }`,   // the Club page: News and the card behind it, its rows, Leagues and History, and the bar (26 Dec 2026)
+  clubHub:`${CLUB_SUMMER} C.newSeason(); for (let g = 0; g < 9 && !document.getElementById('cb-news'); g++) { if (g) H.sim(); C.hubOpen(); if (C.askNow(j)) { C.askPick(0); C.hubOpen(); } }`,   // the Club page: News and the card behind it, its rows, its section's pages, the bar and Menu (29 Dec 2026)
   clubAsk:`${CLUB_SUMMER} C.newSeason(); H.sim(); H.sim(); j.funds = 9000; j.ask = { y:j.year, used:[], at:-1, now:{ r:H.ahead(j).round, id:'dinner', who:null, young:null } }; C.hubOpen()`,   // a club dilemma (24 Dec 2026)
   clubWorks:`${CLUB_SUMMER} C.worksOpen()`,           // staff and the ground (Club 6, 24 Dec 2026)
-  clubTrain:`${CLUB_SUMMER} C.newSeason(); H.sheetOpen(); T.train.open('sheet')`,   // Training (27 Dec 2026): Change's squad in the six's place with Close where Change was, and Continue where Play and Coach Takes It were (their steps: FP)
-  clubTickets:`${CLUB_SUMMER} C.tixOpen()`,   // ticket prices (24 Dec 2026)
+  clubMoney:`${CLUB_SUMMER} C.newSeason(); C.moneyShow()`,   // Finances: its pages along the top, in the season, and the bar and Menu (29 Dec 2026, src/ui-manage-nav.js)
+  clubTrain:`${CLUB_SUMMER} C.newSeason(); H.squadOpen('view'); T.train.open()`,   // Training (27 Dec 2026): Change's squad in the six's place with Close where Change was, and Continue where Play and Coach Takes It were (their steps: FP)
+  clubTickets:`${CLUB_SUMMER} C.worksOpen('tix')`,   // ticket prices (24 Dec 2026)
   // (25 Dec 2026) sponsors with offers to sign, a match-day idea to pick, the halfway talk over its card, and the talk over a result worth one
   clubSponsors:`${CLUB_SUMMER} C.sponsorsOpen()`,
-  clubIdeas:`${CLUB_SUMMER} C.newSeason(); H.sim(); C.worksOpen('tix'); C.worksTab('ideas')`,
+  clubIdeas:`${CLUB_SUMMER} C.newSeason(); H.sim(); C.worksOpen('day')`,
   talkHalf:"const H = T.coach; H.start({ nat:'ENG', cat:'men', seed:1 }); H.announce(H.squadPick(H.get())); H.playGo(); T.matchday.skip(); T.arcade.endHalf()",
   talkFull:"const H = T.coach; H.start({ nat:'ENG', cat:'men', seed:1 }); H.announce(H.squadPick(H.get())); H.playGo(); T.matchday.skip(); T.M.half = 2; T.M.hc.ht = [0, 21]; T.M.score = [26, 24]; T.M.tries = [4, 3]; T.arcade.endHalf(); document.getElementById('br-go').click()",
   // (26 Dec 2026) an interview over a result: its three answers and No Comment, then the headline an answer made, with Continue where the third answer was
@@ -115,8 +118,8 @@ const LOG = () => {
   addEventListener('click', e => { const c = e.tapsOn; if (c) window.__taps.push(['click', performance.now(), c.id || c.className || c.tagName]); });
   addEventListener('click', () => { if (window.__seen === 0) { window.__seen = Infinity; requestAnimationFrame(() => setTimeout(() => { window.__seen = performance.now(); }, 0)); } });   // when what the first tap brought was drawn: a slow screen's hold counts from then
 };
-const FP = `(() => { if (!window.__tryline || window.__tapsMark !== 1) return 'reloaded'; const T = window.__tryline, scr = [...document.querySelectorAll('.screen')].find(s => !s.hidden), mods = [...document.querySelectorAll('.modal')].filter(m => !m.hidden).map(m => m.id + (m.id === 'm-interview' ? ':' + T.interview.up().step : m.id === 'm-mkask' ? ':' + document.getElementById('mka-list').className.split(' ').pop() : ''));
-  const step = scr && scr.id === 's-home' ? (T.home.step() || 'modes') + (T.home.step() === 'settings' ? ':' + T.home.tab() : T.home.step() === 'match' && !document.getElementById('b-gcont').hidden ? ':saved' : '') : scr && scr.id === 's-career' && !document.getElementById('cr-ask').hidden ? 'card' : scr && scr.id === 's-coach' ? T.coach.get().stage : scr && scr.id === 's-coach-close' && T.club.mode ? 'club' : scr && scr.id === 's-coach-close' && T.coach.get().pool.length >= T.coach.HC.max ? 'full' : scr && scr.id === 's-coach-squad' ? (!document.getElementById('hq-side').hidden ? 'view:man' : document.getElementById('hq-go').hidden ? 'view' : 'pick') : scr && scr.id === 's-club-train' ? (!document.getElementById('tn-list').hidden ? 'squad' : document.getElementById('tn-on') ? 'done' : 'six') : scr && scr.id === 's-setup' && T.profile.run() ? 'step' + T.profile.run().step : '';   // the card over the hub; Head Coach's hub at each stage (Pick Squad, then Pick Team), its close season with the squad full (the swap's Make Room), its squad to pick or to look at; the setup's step
+const FP = `(() => { if (!window.__tryline || window.__tapsMark !== 1) return 'reloaded'; const T = window.__tryline, scr = [...document.querySelectorAll('.screen')].find(s => !s.hidden), mods = [...document.querySelectorAll('.modal')].filter(m => !m.hidden).map(m => m.id + (m.id === 'm-interview' ? ':' + T.interview.up().step : m.id === 'm-pages' ? ':' + ((document.querySelector('.screen:not([hidden]) .mb-tab[aria-expanded="true"]') || { dataset:{} }).dataset.sec || '') : m.id === 'm-mkask' ? ':' + document.getElementById('mka-list').className.split(' ').pop() : ''));
+  const step = scr && scr.id === 's-home' ? (T.home.step() || 'modes') + (T.home.step() === 'settings' ? ':' + T.home.tab() : T.home.step() === 'match' && !document.getElementById('b-gcont').hidden ? ':saved' : '') : scr && scr.id === 's-career' && !document.getElementById('cr-ask').hidden ? 'card' : scr && scr.id === 's-coach' ? T.coach.get().stage : scr && scr.id === 's-coach-close' && T.club.mode ? 'club' : scr && scr.id === 's-coach-close' && T.coach.get().pool.length >= T.coach.HC.max ? 'full' : scr && scr.id === 's-coach-squad' ? (!document.getElementById('hq-side').hidden ? 'view:man' : document.getElementById('hq-go').hidden ? 'view' : 'pick') + (T.club.mode ? ':club' + (scr.classList.contains('has-bar') ? ':bar' : '') : '') : scr && scr.id === 's-club-train' ? (!document.getElementById('tn-list').hidden ? 'squad' : document.getElementById('tn-on') ? 'done' : 'six') : scr && /^s-club-(works|market|deals|sponsors|money|leagues|info)$/.test(scr.id) ? [scr.id === 's-club-works' ? T.club.worksState().tab : '', scr.classList.contains('has-bar') ? 'bar' : ''].filter(Boolean).join(':') : scr && scr.id === 's-setup' && T.profile.run() ? 'step' + T.profile.run().step : '';   // the card over the hub; Head Coach's hub at each stage (Pick Squad, then Pick Team), its close season with the squad full (the swap's Make Room), its squad to pick or to look at, and a club's, which has more pages beside it; a club's page with the bar (in the season) or its own head, and Staff & Ground, Tickets and Fundraising apart; the setup's step
   return [scr ? scr.id : '-', step, mods.join('+'), T.M && !T.M.demo ? 'match' : ''].join('|'); })()`;
 const VIS = `const vis = e => !e.hidden && !e.closest('[hidden], [inert]') && !e.disabled && e.getBoundingClientRect().width > 0 && getComputedStyle(e).visibility !== 'hidden';
   const CTRL = 'button, a[href], [role=button], [role=tab], summary, label, input[type=checkbox], input[type=radio], [data-id], [data-o], [data-v]';
@@ -198,7 +201,7 @@ try {
           const to = await page.evaluate(FP).catch(() => null);
           if (!to || to === from || to === 'reloaded') continue;   // the page itself again (a language, another player): not a screen of this one
           map.push({ from, seed:st.seed, path:st.path, sel, name, to });
-          if (st.depth < 2 && !seen.has(to)) queue.push({ seed:st.seed, path:[...st.path, sel], depth:st.depth + 1 });
+          if (st.depth < 2 && !seen.has(to)) queue.push({ seed:st.seed, path:[...st.path, sel], depth:st.depth + (/\|m-pages:/.test(to) ? 0 : 1) });   // a tab's list is no page of its own: what it opens is one press deep, as when the pages were a row (29 Dec 2026)
         }
       } catch (e) { lost.push(`${st.seed} ${st.path.join(' ')}: ${e.message.split('\n')[0].slice(0, 120)}`); } finally { active--; }
     }
@@ -213,20 +216,30 @@ try {
     ok(map.some(t => `${t.from}  ${t.sel}` === want), `the map has ${want.replace(/\|+/, ' ').replace(/\|/g, '')}, one the playtest found`);
   ok(map.some(t => t.from === 's-coach-squad|view||' && t.to === 's-coach-squad|view:man||') && map.some(t => t.from === 's-coach-squad|view:man||' && t.to.startsWith('s-coach-player')), 'the map has Head Coach\'s Squad opening a player\'s panel, and that their page, one the playtest found');
   { const on = name => map.some(t => t.from === 's-setup|step0||' && t.name === name); ok(on('New Zealand') && !on('Argentina'), 'each screen is opened on a clean tab: in the setup New Zealand goes straight on, and Argentina loads the page again in Spanish'); }
-  // (26 Dec 2026) how a page works, behind its ?: the ? and its Close are double tapped with the rest, on a list, a panel and a page of tiles
-  for (const [scr, q] of [['s-club-works', '#wk-help'], ['s-club-market', '#mk-help'], ['s-club-deals', '#dl-help'], ['s-club-sponsors', '#sp-help'], ['s-club-history', '#hl-help'], ['s-club-train', '#tn-help'], ['s-coach-close', '#hy-help'], ['s-duel', '#du-help']]) { const up = map.find(t => t.from.startsWith(scr) && t.sel === q); ok(up && /m-hkey/.test(up.to), `the map has the ? on ${scr}, and the card it brings up (${up ? up.to : 'none'})`); }
+  // (26 Dec 2026) how a page works, behind its ?: the ? and its Close are double tapped with the rest, on a list, a panel and a page of tiles. Where the page has the bar it is
+  // in Menu (29 Dec 2026): Menu's card, its Help and what that brings up, on Training, Money and Fundraising
+  for (const [scr, q] of [['s-club-works', '#wk-help'], ['s-club-market', '#mk-help'], ['s-club-deals', '#dl-help'], ['s-club-sponsors', '#sp-help'], ['s-club-history', '#hl-help'], ['s-coach-close', '#hy-help'], ['s-duel', '#du-help']]) { const up = map.find(t => t.from.startsWith(scr) && t.sel === q); ok(up && /m-hkey/.test(up.to), `the map has the ? on ${scr}, and the card it brings up (${up ? up.to : 'none'})`); }
+  for (const scr of ['s-club-train|six', 's-club-money|bar', 's-club-works|day:bar']) { const menu = map.find(t => t.from === scr + '||' && t.to === scr + '|m-menu|'), help = map.find(t => t.from === scr + '|m-menu|' && t.sel === '#mn-help');
+    ok(menu && help && /m-hkey/.test(help.to) && ['#mn-set', '#mn-main'].every(q => map.some(t => t.from === scr + '|m-menu|' && t.sel === q && t.to.startsWith('s-home'))), `the map has the cog's Menu on ${scr.replace('|', ' ')}, its Settings, its Main Menu, and its Help with the card that brings up (${help ? help.to : 'none'})`); }
+  // the bar's sections and each section's pages, in the list a tap on its tab brings down, from the Club page and from Money; and the card Kick Off's own button brings up, with its three ways to play. How each is put away is 7
+  for (const [scr, tabs] of [['s-club|', { home:'#cb-home', squad:'#cb-squad', team:'#cb-play', fin:'#cb-fin' }], ['s-club-money|bar', { home:'#cm-home', squad:'#cm-squad', team:'#cm-team', fin:'#cm-fin' }]])
+    for (const [sec, pages] of [['home', ['s-club|', 's-club-leagues|bar', 's-club-works|works:bar', 's-club-info|bar']], ['squad', ['s-coach-squad|view:club:bar', 's-club-market|bar', 's-club-deals|bar', 's-club-train|six']], ['team', ['s-coach-sheet|']], ['fin', ['s-club-money|bar', 's-club-works|tix:bar', 's-club-sponsors|bar', 's-club-works|day:bar']]]) {
+      const up = map.find(t => t.from === scr + '||' && t.sel === tabs[sec]), on = map.filter(t => t.from === `${scr}|m-pages:${sec}|`).map(t => t.to), none = pages.filter(p => !on.includes(p + '||')); ok(up && up.to === `${scr}|m-pages:${sec}|` && !none.length && (sec !== 'team' || on.length === 3), `the map has the bar's ${tabs[sec]} on ${scr.replace('|', ' ')}, its list, and every page in it (${up ? up.to : 'none'}; ${none.join(', ') || 'all'})`); }
+  ok(map.some(t => t.from === 's-coach-sheet|||' && t.sel === '#hz-how' && t.to === 's-coach-sheet||m-how|') && ['#hz-play', '#hz-watch', '#hz-sim'].every(q => map.some(t => t.from === 's-coach-sheet||m-how|' && t.sel === q && t.to === 's-coach-sheet|||')), 'the map has Play, Watch and Instant, on the card under their button');
   // (27 Dec 2026) Transfers' Search: each of its three choices' cards, one picked on it, and its Close; and a shirt's name on Squad, to Search at that shirt
   // (28 Dec 2026) told apart by what they ask: as one screen, whichever page got to one first was the one mapped, and Where has a single choice in a first season
+  // (29 Dec 2026) once on each: in the close season, and with the bar
   for (const [what, least] of [['pos', 8], ['where', 1], ['age', 2]]) { const at = 'm-mkask:' + what, on = map.filter(t => t.from.endsWith('|' + at + '|'));
-    ok(map.filter(t => t.from.startsWith('s-club-market') && t.to.endsWith('|' + at + '|') && !/m-mkask/.test(t.from)).length === 1 && on.some(t => t.sel === '#mka-close') && on.filter(t => t.sel !== '#mka-close' && t.to.startsWith('s-club-market') && !/m-mkask/.test(t.to)).length >= least, `the map has Search's ${what} card on Transfers, and what can be picked there (${on.length})`); }
+    ok(['', 'bar'].every(v => map.filter(t => t.from === `s-club-market|${v}||` && t.to === `s-club-market|${v}|${at}|`).length === 1) && on.some(t => t.sel === '#mka-close') && on.filter(t => t.sel !== '#mka-close' && t.to.startsWith('s-club-market') && !/m-mkask/.test(t.to)).length >= least, `the map has Search's ${what} card on Transfers, and what can be picked there (${on.length})`); }
   ok(map.some(t => t.from.startsWith('s-coach-squad') && /^\d ?[A-Z]|Search: /.test(t.name) && t.to.startsWith('s-club-market')), 'and a shirt\'s name on Squad, to Search at it');
   for (const [q, to] of [['#tn-change', 's-club-train|squad||'], ['#tn-coach', 's-club-train|done||'], ['#tn-go', '-||m-practice|match']]) { const up = map.find(t => t.from === 's-club-train|six||' && t.sel === q); ok(up && up.to === to, `the map has Training's ${q}, and what it brings up (${up ? up.to : 'none'})`); }
   ok(map.some(t => /m-hkey/.test(t.from) && t.sel === '#hk-keyclose' && !/m-hkey/.test(t.to)), 'and the card\'s Close');
   // (26 Dec 2026) the news, and the big game's card, which comes up by itself
   ok(map.some(t => t.sel === '#cb-news' && /m-hkey/.test(t.to)), 'the map has the news on the Club page, and its card'); ok(map.some(t => /m-big/.test(t.from) && t.sel === '#bg-run' && !/m-big/.test(t.to)) && map.some(t => /m-big/.test(t.from) && t.sel === '#bg-go' && t.to.startsWith('s-coach-sheet')), 'and the big game\'s card: Let It Run, and Pick Team to the team page');
-  // a long list of like buttons (the Filter's clubs, the training games) tested by its first, a middle and its last
+  // a long list of like buttons (the Filter's clubs, the training games) tested by its first, a middle and its last;
+  // and a page in a tab's list, which is one list whichever page it hangs over, from three of them
   const groups = new Map();
-  for (const t of map) { const k = t.from + ' ' + t.sel.replace(/:nth-child\(\d+\)/g, 'n') + ' ' + t.to; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(t); }
+  for (const t of map) { const k = t.from.replace(/^.*\|(m-pages:\w+)\|$/, '$1') + ' ' + t.sel.replace(/:nth-child\(\d+\)/g, 'n') + ' ' + t.to; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(t); }
   const whole = [...groups.values()].flatMap(g => [...new Set([g[0], g[Math.floor(g.length/2)], g[g.length - 1]])])
     .filter(t => !ONLY || (t.from + t.name + t.sel).includes(ONLY));
   const tested = whole.filter(t => mine(share(t)));
@@ -310,7 +323,7 @@ try {
   //    apart. The first A on the new screen only puts the ring on, with no click to hold, and the third A pressed the screen's own button
   //    (Pick Team's Play: the match, past the team sheet; Pick Squad's Announce Squad; Take the Job's Pick Squad). Each A after the first
   //    presses nothing; A after a pause (600ms) presses as it should.
-  const PADS = [['coachTeam', 'hk-play', 'Pick Team'], ['coachHub', 'hk-play', 'Pick Squad'], ['coachNew', 'hk-go', 'Take the Job'], ['careerHub', 'cr-player', 'My Career']]
+  const PADS = [['coachTeam', 'hk-now', 'Pick Team'], ['coachHub', 'hk-now', 'Pick Squad'], ['coachTeam', 'hk-play', 'Tactics'], ['coachHub', 'hk-play', 'Tactics on Squad Day'], ['coachNew', 'hk-go', 'Take the Job'], ['careerHub', 'cr-player', 'My Career']]
     .filter(([seed, id, name], i) => (!ONLY || (seed + id + name).includes(ONLY)) && mine(i));
   if (PADS.length) { const page = await contexts[MAP].newPage();
     for (const [seed, id, name] of PADS) {
@@ -444,6 +457,24 @@ try {
     ok(up === 's-teams|||' && c.length === 2, `${what}: a tap ${pause}ms after Change Club, in the same place, is pressed (${c.join(', ')})`);
     await page.close();
   }
+  // 7. Manage's cards put away (29 Dec 2026, src/ui-manage-nav.js): twice quickly beside one, over a button of the page under it, or twice on what brought it
+  const CARDS = [['coachSheet', '#hz-team', 'm-pages', 's-coach-sheet|||'], ['coachSheet', '#s-coach-sheet [data-mn-menu]', 'm-menu', 's-coach-sheet|||'], ['coachSheet', '#hz-how', 'm-how', 's-coach-sheet|||']];
+  for (const [n, [seed, sel, id, home]] of CARDS.entries()) { if (!mine(n) || (ONLY && !(home + sel + id).includes(ONLY))) continue;
+    const bad = []; let done = 0;
+    for (const k of Object.keys(contexts)) { const page = await contexts[k].newPage(), errors = []; page.on('pageerror', e => errors.push(e.message)); const tap = q => (k.endsWith('touch') ? page.touchscreen.tap(q.x, q.y) : page.mouse.click(q.x, q.y));
+      for (const [way, d] of [['beside it', 60], ['beside it', 250], ['on its button', 60], ['on its button', 250]]) for (let attempt = 0; attempt < 5; attempt++) {
+        await at(page, seed, [], true); const mid = await page.evaluate(s => { const r = document.querySelector(s).getBoundingClientRect(); return { x:r.left + r.width/2, y:r.top + r.height/2 }; }, sel);
+        await tap(mid); await wait(700); if ((await page.evaluate(FP)).split('|')[2].split(':')[0] !== id) { bad.push(`${k}: ${sel} did not bring ${id}`); break; }
+        const p = way === 'on its button' ? mid : await page.evaluate(`(() => { ${VIS} const M = document.getElementById('${id}'), S = [...document.querySelectorAll('.screen')].find(s => !s.hidden); M.style.visibility = 'hidden'; const spots = [...S.querySelectorAll(CTRL)].filter(e => vis(e) && !e.closest('.mbar')).map(e => { const r = e.getBoundingClientRect(), q = { x:r.left + r.width/2, y:r.top + r.height/2 }, h = document.elementFromPoint(q.x, q.y); return h && e.contains(h) ? q : null; }).filter(Boolean); M.style.visibility = ''; return spots.find(q => document.elementFromPoint(q.x, q.y) === M) || null; })()`);
+        if (!p) { bad.push(`${k}: no button of the page beside ${id}`); break; }
+        await page.evaluate(() => { window.__taps.length = 0; }); await tap(p); const t1 = Date.now(), one = await page.evaluate(FP); await wait(Math.max(0, d - (Date.now() - t1))); await tap(p); await wait(200);
+        const [two, log] = await page.evaluate(`[${FP}, window.__taps.slice()]`), downs = log.filter(e => e[0] === 'down'); if (downs[1][1] - downs[0][1] > 320) { if (attempt === 4) bad.push(`${k}, ${way}: too slow five times`); continue; }
+        const landed = log.filter(e => e[0] === 'click' && e[1] > downs[1][1]).map(e => e[2]); done++;
+        if (one !== home || two !== home || landed.length) bad.push(`${k}, ${way}, ${d}ms: ${one}, then ${two}${landed.length ? ', pressed ' + landed.join(', ') : ''}`);
+        else { await wait(500); await page.evaluate(() => { window.__taps.length = 0; }); await tap(p); await wait(150); if (!await page.evaluate(() => window.__taps.some(e => e[0] === 'click'))) bad.push(`${k}, ${way}, ${d}ms: a tap after a pause pressed nothing`); }
+        break; }
+      if (errors.length) bad.push(`${k}: page errors ${errors.join('; ')}`); await page.close(); }
+    ok(!bad.length && done > 0, `${id} from ${sel}: put away by a tap beside it or on its button, a second at once pressing nothing and one after a pause pressing (${bad.join('; ') || done + ' ways'})`); }
 } finally { await browser.close(); server.close(); }
 
 console.log(`Taps: ${passed} passed, ${failed} failed`);
