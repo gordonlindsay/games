@@ -141,12 +141,12 @@ let phWait = 0, phTimer = 0;                           // a page just up, its hi
 /* A page is up (showScreen, src/ui-match.js), or another view of it. */
 function phUp(id) { phShut(); clearTimeout(phWait); phWait = setTimeout(() => phFirst(id), PH.after); }
 function phFirst(id) {
-  const s = $(id), bar = !!s && !s.hidden && s.classList.contains('has-bar'), b = s && !s.hidden && s.querySelector ? s.querySelector(bar ? '[data-mn-menu]' : '[data-help]') : null, p = !b || !b.dataset ? '' : bar ? mnHelpId(id) : b.dataset.help, H = PAGE_HELP[p];   // under the ?, or over Menu, which has it on the pages with the bar (src/ui-manage-nav.js)
+  const s = $(id), bar = !!s && !s.hidden && s.classList.contains('has-bar'), b = s && !s.hidden && s.querySelector ? s.querySelector(bar ? '[data-mn-menu]' : '[data-help]') : null, p = !b || !b.dataset ? '' : bar ? mnHelpId(id) : b.dataset.help, H = PAGE_HELP[p];   // under the ?, or under the cog, which has it on the pages with the bar (src/ui-manage-nav.js)
   if (!H || !H.hint || (H.on && !H.on()) || !b.getClientRects().length || !settings.coach || practice || settings.helped.includes(p) || [...document.querySelectorAll('.modal')].some(m => !m.hidden)) return;
   settings.helped.push(p); save();
-  const h = $('ph-hint'), r = b.getBoundingClientRect(), side = Math.max(8, innerWidth - r.right - 6), wide = Math.min(PH.wide, bar ? innerWidth - r.left - 16 : innerWidth - side - 8);
-  h.textContent = T_(H.hint); h.style.width = wide + 'px'; h.classList.toggle('over', bar); if (bar) { h.style.right = h.style.top = ''; h.style.left = (r.left + 8) + 'px'; h.style.bottom = (innerHeight - r.top + 11) + 'px'; } else { h.style.left = h.style.bottom = ''; h.style.right = side + 'px'; h.style.top = (r.bottom + 11) + 'px'; }
-  h.style.setProperty('--at', Math.round(innerWidth - side - r.left - r.width/2 - 7) + 'px');   // its point, under the middle of the ?
+  const h = $('ph-hint'), r = b.getBoundingClientRect(), side = Math.max(8, innerWidth - r.right - 6), wide = Math.min(PH.wide, bar ? innerWidth - 16 : innerWidth - side - 8), left = Math.min(r.left, innerWidth - wide - 8);
+  h.textContent = T_(H.hint); h.style.width = wide + 'px'; h.classList.toggle('over', bar); h.style.top = (r.bottom + 11) + 'px'; h.style.left = bar ? left + 'px' : ''; h.style.right = bar ? '' : side + 'px';
+  h.style.setProperty('--at', Math.round((bar ? left + wide : innerWidth - side) - r.left - r.width/2 - 7) + 'px');   // its point, under the middle of the ?
   h.hidden = false; clearTimeout(phTimer); phTimer = setTimeout(phShut, PH.up*1000);
 }
 function phShut() { const h = $('ph-hint'); if (!h || h.hidden) return; clearTimeout(phTimer); h.hidden = true; }

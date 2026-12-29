@@ -43395,7 +43395,7 @@ function navMove(seat, dx, dy) {                           // the nearest candid
   if (layer.id === 'm-import' && typeof importNav === 'function') { const to = importNav(focusEl, dx, dy); if (to && cands.includes(to)) { setFocus(to); return to; } }   // Add Your Team's link step: Paste and Import (src/import.js)
   if (layer.id === 'm-filter' && typeof pickFilterNav === 'function') { const to = pickFilterNav(focusEl, dx, dy); if (to !== undefined) { if (to) setFocus(to); return to; } }   // the team screen's Filter: its rows and columns, the field passed over (src/ui-menus.js)
   if (layer.id === 's-coach-watch' && typeof hwNav === 'function') { const to = hwNav(focusEl, dx, dy); if (to) return to; }   // Watch's Decisions slider (src/ui-coach-watch.js)
-  if (typeof mnNav === 'function' && MN_ALL.includes(layer.id)) { const to = mnNav(focusEl, dx, dy, cands); if (to) { setFocus(to); return to; } }   // Manage's bar and page row (src/ui-manage-nav.js)
+  if (typeof mnNav === 'function' && MN_ALL.includes(layer.id)) { const to = mnNav(focusEl, dx, dy, cands); if (to) { setFocus(to); return to; } }   // Manage's bar (src/ui-manage-nav.js)
   if (layer.id === 's-coach-sheet' && typeof hzNav === 'function' && focusEl.closest && !focusEl.closest('[hidden]')) { const to = hzNav(focusEl, dx, dy, cands); if (to) { setFocus(to); return to; } }   // the match-day sheet: the pitch, and the panel's list beside it (src/ui-coach.js)
   if (layer.id === 's-coach-squad' && typeof hqNav === 'function') { const to = hqNav(focusEl, dx, dy, cands); if (to) { setFocus(to); return to; } }   // the squad's panel (src/ui-squad.js)
   if (layer.id === 's-club-works' && typeof wkNav === 'function') { const to = wkNav(focusEl, dx, dy, cands); if (to) { setFocus(to); return to; } }   // staff and the ground, the same way (src/ui-club-works.js)
@@ -43412,12 +43412,12 @@ function navMove(seat, dx, dy) {                           // the nearest candid
   if (dy && !dx && layer.id === 's-hub') best = navOver(cands, focusEl, dy) || best || navPast(cands, focusEl, dy);   // a championship: from Back, in the corner, Down is Play Match under it. It was past 60 degrees, so the ring went on to Start Fresh (the review of 26 Dec 2026)
   if (dy && !dx && layer.id === 'm-interview') best = navOver(cands, focusEl, dy) || best;   // an interview: from No Comment, in the corner, Down is the first answer under it, never the second (over 60 degrees off, on the short phones)
   if (!best && dy && !dx) best = navOver(skip ? cands.filter(el => !skip(el)) : cands, focusEl, dy);   // Up and Down never stop short of what is right there but over 60 degrees off, on any screen: the wide Play under the sheet's cards, Cancel under Make Room's last row, a Back in the corner over a wide list (26 Dec 2026)
-  if (!best && dy && !dx && typeof MN_ALL !== 'undefined' && MN_ALL.includes(layer.id)) best = navPast(cands, focusEl, dy);   // Manage: from the column at a page's right down to the bar, whose tabs are at the left, and up from a tab with nothing over it
+  if (!best && dy && !dx && typeof MN_ALL !== 'undefined' && MN_ALL.includes(layer.id)) best = navPast(cands, focusEl, dy);   // Manage: up from anywhere on a page to its bar, and down from a tab with nothing right under it
   if (best && typeof best.closest === 'function' && best.getAttribute('role') === 'tab') {   // into a tablist from outside it (the home's bar): on its chosen tab, as Tab lands, never the nearest one
     const list = best.closest('[role="tablist"]'), sel = list && !list.contains(focusEl) && list.querySelector('[role="tab"][aria-selected="true"]');
     if (sel && cands.includes(sel)) best = sel;
   }
-  { const seg = best && best.closest && best.closest('.mn-seg'), sel = seg && !seg.contains(focusEl) && seg.querySelector('[aria-pressed="true"]'); if (sel && cands.includes(sel)) best = sel; }   // Manage's pages the same way: on the one you are on
+  { const bar = best && best.closest && best.matches('.mb-tab, .mb-cog') && best.closest('nav.mbar'), sel = bar && !bar.contains(focusEl) && bar.querySelector('.mb-tab[aria-current]'); if (sel && cands.includes(sel)) best = sel; }   // Manage's tabs the same way: on the one you are in
   if (best && dy && typeof best.closest === 'function' && best.closest('#bd-design')) {   // Create Team's Design strip from above or below: on the design chosen, never the nearest
     const strip = best.closest('#bd-design'), sel = !strip.contains(focusEl) && strip.querySelector('[aria-pressed="true"]');
     if (sel && cands.includes(sel)) best = sel;
@@ -43491,7 +43491,7 @@ function showScreen(id) {
   if (id === 's-teams') fitNames();
   if (id === 's-cup' && typeof cupFit === 'function') cupFit($('s-cup'));   // the cup hub's long names, once it has a size (src/ui-cups.js)
   if (id !== 's-home') { const a = document.activeElement; if (a && typeof a.blur === 'function') a.blur(); }   // a focused menu button must not fire on Enter once it is hidden
-  if (typeof mnDraw === 'function') { mnShut(false); mnDraw(id); }   // Manage's bar and page row (src/ui-manage-nav.js)
+  if (typeof mnDraw === 'function') { mnShut(false); mnDraw(id); }   // Manage's bar (src/ui-manage-nav.js)
   if (typeof phUp === 'function') phUp(id);              // its hint, the first time (src/page-help.js)
   if (id && typeof tapUp === 'function') tapUp(document.getElementById(id));   // just up, even if it was up already (the setup's next step): the tap that brought it presses nothing on it (src/career-life.js)
 }
@@ -53958,7 +53958,7 @@ let hkNatHub = false;                                  // both jobs (Club 3): th
 /* Back to the hub of the job in use: a club's (src/ui-club.js) while club mode's screens are up, else the nation's. */
 const hcHome = advanced => (hcClubMode || (typeof clubLinked === 'function' && clubLinked()) ? clubHubOpen(advanced) : hcHubOpen(advanced));   // both jobs (Club 3): the club's hub is home to both
 const hcHubBack = () => (hkNatHub && clubLinked() ? hcHubOpen() : hcHome());   // Back: the job's own page
-/* Manage's bar and its page row: src/ui-manage-nav.js. */
+/* Manage's bar: src/ui-manage-nav.js. */
 /* The first tab's name: the nation's where its page was the last of the two up, or there is no club. */
 const mbarHome = () => (hkNatHub || (!hcClubMode && !clubLinked()) ? T_('Nation') : T_("Club##the club's own page"));
 /* A tab: held by the page's own hold alone, which goes by place (tapUp, src/career-life.js): the second of a double tap does nothing on the page it brought up, and
@@ -54588,6 +54588,7 @@ function renderHcSheet() {
   hkFlash = []; hzViewDraw();
   $('hz-kick').innerHTML = `${T_('Kick Off')}<span class="hsub" data-hfit="11">${esc(T_('v {0}', sideName(f.teams[f.opp])))}</span>`;   // against whom: the title is a screen reader's now
   careerFit($('s-coach-sheet')); hzLayout();
+  { const v = $('hz-kick').querySelector ? $('hz-kick').querySelector('.hsub') : null; if (v && v.scrollWidth > v.clientWidth + 1) { $('hz-kick').setAttribute('aria-label', T_('Kick Off') + ', ' + v.textContent); v.remove(); } else $('hz-kick').removeAttribute('aria-label'); }   // a long name on the smallest phone: whole or not at all, still a screen reader's
 }
 /* The corner the backs leave: a note (a swap, Pick For Me's answer) with Undo. The captain and the goal kicker are marked on their cards, and set here too: the two buttons come up with one of the seven shown (hzLeads), in the room the backs leave. */
 function hzNoteHtml(S) {
@@ -54888,34 +54889,31 @@ function hzInfoOpen(el) {
   if (!id) return false;
   return hcManOpen(id, { to:'sheet', pick:hkPick, cmp:hkCmp, note:hkNote && !hkNote.undo ? hkNote : null });   // a swap's Undo would take back what he did there too (Make Captain)
 }
-/* A controller's way about the sheet (navMove, src/input-devices.js): the pitch and the toggle over it on the left; on the right the panel, its
-   list a row at a time, scrolling as it goes, or the tactics, a row of choices at a time; then the bar under both. Down past
-   the last of either side is Kick Off. Null leaves it to the usual rule. */
+/* A controller's way about the sheet (navMove, src/input-devices.js): the bar over both sides, with Kick Off at
+   its end; the pitch on the left; on the right the panel, its list a row at a time, scrolling as it goes, or the tactics, a
+   row of choices at a time. Up past the first of either side is the bar. Null leaves it to the usual rule. */
 function hzNav(el, dx, dy, cands) {
   const L = $('hz-blist'), rows = hzCards().filter(r => cands.includes(r)), at = rows.indexOf(el), box = L.getBoundingClientRect(), mid = e => { const r = e.getBoundingClientRect(); return r.top + r.height/2; };
   const near = (list, y) => list.reduce((a, c) => (!a || Math.abs(mid(c) - y) < Math.abs(mid(a) - y) ? c : a), null), seen = rows.filter(r => mid(r) > box.top && mid(r) < box.bottom);
-  const inside = sel => cands.filter(c => c.closest(sel)), bar = inside('.mbar'), acts = inside('#hz-acts'), left = inside('.hz-left'), tac = inside('#hz-tac, #hz-plan'), head = inside('.hz-head'), kick = cands.includes($('hz-kick')) ? $('hz-kick') : null;   // away while two are side by side on a short phone
-  const top = ['hz-go', 'hz-x'].map($).find(b => b && cands.includes(b)), names = cands.filter(c => c.classList.contains('hz-who')), over = navNearest(head, el, 0, -1) || head[head.length - 1] || el;   // over the column and the pitch: the head's buttons
-  if (bar.includes(el)) {                               // the bar, one row: Menu, the sections, Play, Watch or Instant and Kick Off
+  const inside = sel => cands.filter(c => c.closest(sel)), bar = inside('.mbar'), left = inside('.hz-left'), tac = inside('#hz-tac, #hz-plan');
+  const top = ['hz-go', 'hz-x'].map($).find(b => b && cands.includes(b)), names = cands.filter(c => c.classList.contains('hz-who')), all = [...left, ...tac, ...names, ...seen], over = navNearest(bar, el, 0, -1) || navOver(bar, el, -1) || bar[0] || el;   // over both sides: the bar
+  if (bar.includes(el)) {                               // the bar, one row: the sections, the cog, Pick For Me, Play, Watch or Instant, and Kick Off
     if (dx) return navNearest(bar, el, dx, 0) || el;
-    if (dy > 0) return el;
-    return acts.includes(el) ? (tac.length ? navOver(tac, el, -1) || tac[tac.length - 1] : seen[seen.length - 1] || rows[rows.length - 1] || top || over) : navOver(left, el, -1) || left[left.length - 1] || over;
+    return dy < 0 ? el : navNearest(all, el, 0, 1) || navOver(all, el, 1) || left[0] || el;
   }
   if (tac.includes(el)) {                               // the tactics: along a row, and the choice over or under in the next
     if (dx) return navNearest(tac.filter(c => c.dataset.tac === el.dataset.tac), el, dx, 0) || (dx < 0 && near(left, mid(el))) || el;
-    return navOver(tac, el, dy) || (dy > 0 ? kick || el : over);
+    return navOver(tac, el, dy) || (dy > 0 ? el : over);
   }
   if (!el.closest('.hz-right')) {
-    const up = head.includes(el);
-    if (dx > 0) return navNearest(up ? head : left, el, 1, 0) || (up ? el : near(tac, mid(el)) || names[0] || near(seen, mid(el)) || kick || el);
-    if (dx || !dy) return navNearest(up ? head : left, el, dx, dy) || el;
-    if (up) return dy < 0 ? el : navNearest([...left, ...tac, ...names, ...seen], el, 0, 1) || navOver([...left, ...tac, ...names, ...seen], el, 1) || left[0] || kick || el;
-    return navNearest(left, el, 0, dy) || navOver(left, el, dy) || (dy > 0 ? kick || bar[0] || el : over);
+    if (dx > 0) return navNearest(left, el, 1, 0) || near(tac, mid(el)) || names[0] || near(seen, mid(el)) || el;
+    if (dx || !dy) return navNearest(left, el, dx, dy) || el;
+    return navNearest(left, el, 0, dy) || navOver(left, el, dy) || (dy > 0 ? el : over);
   }
   const across = at < 0 && dx ? navNearest(inside('#hz-panel').filter(c => !rows.includes(c)), el, dx, 0) : null;
   if (dx) return dx > 0 ? across || el : across || near(left, mid(el)) || el;
-  if (at >= 0) return rows[at + dy] || (dy > 0 ? kick || el : top || names[0] || over);
-  if (dy > 0) return el.classList.contains('hz-who') && $('hz-go') && cands.includes($('hz-go')) ? $('hz-go') : el.classList.contains('hz-who') && names.length > 1 && top ? top : seen[0] || rows[0] || kick || el;
+  if (at >= 0) return rows[at + dy] || (dy > 0 ? el : top || names[0] || over);
+  if (dy > 0) return el.classList.contains('hz-who') && $('hz-go') && cands.includes($('hz-go')) ? $('hz-go') : el.classList.contains('hz-who') && names.length > 1 && top ? top : seen[0] || rows[0] || el;
   return !el.classList.contains('hz-who') && names.length > 1 ? names[el.id === 'hz-x' ? 1 : 0] : over;
 }
 /* Y or X on a controller: the player sheet of the one under the ring. True when it opened. */
@@ -55558,12 +55556,12 @@ let phWait = 0, phTimer = 0;                           // a page just up, its hi
 /* A page is up (showScreen, src/ui-match.js), or another view of it. */
 function phUp(id) { phShut(); clearTimeout(phWait); phWait = setTimeout(() => phFirst(id), PH.after); }
 function phFirst(id) {
-  const s = $(id), bar = !!s && !s.hidden && s.classList.contains('has-bar'), b = s && !s.hidden && s.querySelector ? s.querySelector(bar ? '[data-mn-menu]' : '[data-help]') : null, p = !b || !b.dataset ? '' : bar ? mnHelpId(id) : b.dataset.help, H = PAGE_HELP[p];   // under the ?, or over Menu, which has it on the pages with the bar (src/ui-manage-nav.js)
+  const s = $(id), bar = !!s && !s.hidden && s.classList.contains('has-bar'), b = s && !s.hidden && s.querySelector ? s.querySelector(bar ? '[data-mn-menu]' : '[data-help]') : null, p = !b || !b.dataset ? '' : bar ? mnHelpId(id) : b.dataset.help, H = PAGE_HELP[p];   // under the ?, or under the cog, which has it on the pages with the bar (src/ui-manage-nav.js)
   if (!H || !H.hint || (H.on && !H.on()) || !b.getClientRects().length || !settings.coach || practice || settings.helped.includes(p) || [...document.querySelectorAll('.modal')].some(m => !m.hidden)) return;
   settings.helped.push(p); save();
-  const h = $('ph-hint'), r = b.getBoundingClientRect(), side = Math.max(8, innerWidth - r.right - 6), wide = Math.min(PH.wide, bar ? innerWidth - r.left - 16 : innerWidth - side - 8);
-  h.textContent = T_(H.hint); h.style.width = wide + 'px'; h.classList.toggle('over', bar); if (bar) { h.style.right = h.style.top = ''; h.style.left = (r.left + 8) + 'px'; h.style.bottom = (innerHeight - r.top + 11) + 'px'; } else { h.style.left = h.style.bottom = ''; h.style.right = side + 'px'; h.style.top = (r.bottom + 11) + 'px'; }
-  h.style.setProperty('--at', Math.round(innerWidth - side - r.left - r.width/2 - 7) + 'px');   // its point, under the middle of the ?
+  const h = $('ph-hint'), r = b.getBoundingClientRect(), side = Math.max(8, innerWidth - r.right - 6), wide = Math.min(PH.wide, bar ? innerWidth - 16 : innerWidth - side - 8), left = Math.min(r.left, innerWidth - wide - 8);
+  h.textContent = T_(H.hint); h.style.width = wide + 'px'; h.classList.toggle('over', bar); h.style.top = (r.bottom + 11) + 'px'; h.style.left = bar ? left + 'px' : ''; h.style.right = bar ? '' : side + 'px';
+  h.style.setProperty('--at', Math.round((bar ? left + wide : innerWidth - side) - r.left - r.width/2 - 7) + 'px');   // its point, under the middle of the ?
   h.hidden = false; clearTimeout(phTimer); phTimer = setTimeout(phShut, PH.up*1000);
 }
 function phShut() { const h = $('ph-hint'); if (!h || h.hidden) return; clearTimeout(phTimer); h.hidden = true; }
@@ -55683,7 +55681,7 @@ function tacBoard(box, t, kit) {
   return true;
 }
 /* ---------- the team page ---------- */
-let hzView = 'players', hzTacNew = null;                // Players, Formation or Scout (src/ui-coach-scout.js); the choice just made, till the view changes
+let hzView = 'players', hzTacNew = null;                // Players, Formation or Scout (src/ui-coach-scout.js), Tactics' three pages (src/ui-manage-nav.js); the choice just made, till the view changes
 const hzTacOn = () => !hkKids();
 function hzViewSet(v) {
   if (!['players', 'formation', 'scout'].includes(v) || (v !== 'players' && !hzTacOn()) || v === hzView) return false;
@@ -55695,8 +55693,6 @@ function hzViewSet(v) {
 function hzViewDraw() {
   if (!hzTacOn()) hzView = 'players';
   const form = hzView === 'formation', scout = hzView === 'scout';
-  $('hz-view').hidden = !hzTacOn();
-  for (const v of ['players', 'formation', 'scout']) $('hz-v-' + v).setAttribute('aria-pressed', String(v === hzView));
   $('hz-pitch').hidden = $('hz-panel').hidden = form || scout; $('hz-form').hidden = $('hz-tac').hidden = !form; $('hz-scout').hidden = $('hz-plan').hidden = !scout;
   hzSlideDraw();
   if (form) hzTacDraw();
@@ -55767,8 +55763,6 @@ function hzKick() { return { play:hcPlayGo, watch:hcWatchGo, instant:hcSimGo }[h
   const late = f => e => { if (!careerTapEarly(e, hkSheetAt)) f(e); };   // a double tap on Pick Team presses nothing on the page it opens
   for (const k of HC_LAYERS) $(HZ_STOPS[k]).addEventListener('click', () => { hzLayerSet(k); mnShut(); });
   $('hz-kick').addEventListener('click', late(() => hzKick()));
-  $('hz-v-players').addEventListener('click', late(() => hzViewSet('players')));
-  $('hz-v-formation').addEventListener('click', late(() => hzViewSet('formation')));
   $('hz-tac').addEventListener('click', late(e => { const b = e.target && e.target.closest ? e.target.closest('[data-tac]') : null, p = b && tacPress(b, hcTac(hcJob())); if (p) hzTacSet(...p); }));
   tacDrag($('hz-tac'), { since:() => hkSheetAt, now:() => hcTac(hcJob()), set:hzTacSet });
 }
@@ -55821,7 +55815,6 @@ function hzPlanUse() {
 }
 {
   const late = f => e => { if (!careerTapEarly(e, hkSheetAt)) f(e); };
-  $('hz-v-scout').addEventListener('click', late(() => hzViewSet('scout')));
   $('hz-use').addEventListener('click', late(() => hzPlanUse()));
 }
 /* =========================================================
@@ -57221,9 +57214,6 @@ const CLUB_DESK = { money:() => clubMoneyShow(), deals:() => clubDealsOpen(), ma
    tile, across both columns, was nearer to the left of Tickets than Market beside it. */
 function clubDeskNav(el, dx, dy, cands) {
   const D = el && el.closest ? el.closest('.cb-desk') : null;
-  if (!D && dy < 0 && !dx && el && el.closest && el.closest('#s-club .mbar')) {   // up from the Club page's bar: what is over it, a button on the card or the last row, never past them to the head
-    const box = e => e.getBoundingClientRect(), r = box(el), all = cands.filter(e => e.closest('.cb-foot, .cb-tiles')).sort((a, b) => box(b).bottom - box(a).bottom); return all.find(e => box(e).left < r.right && box(e).right > r.left) || all.find(e => e.closest('.cb-tiles')) || null;
-  }
   if (!D) return null;
   if (dx && !dy && D.matches('.cb-tiles')) return (dx < 0 && cands.filter(e => e.closest('.cb-foot')).pop()) || el;   // a row of the Club page: across to the card's button nearest it, if there is one, and no further
   const at = e => e.getBoundingClientRect(), r = at(el), all = [...D.children].filter(e => e !== el && cands.includes(e)), by = (a, b) => Math.abs(at(a).top - at(b).top) < 4;
@@ -57434,10 +57424,10 @@ function renderClubMoney() {
 /* Every line of both seasons on the screen with no scroll: a season a club was really run in has eleven to fifteen of them, and the Total was under the
    screen at 844x390 (the owner's test, 25 Dec 2026). As large as there is room for, then as it was (cm-mid), closer (cm-tight) and closer still (cm-tighter), only as far as it takes. */
 function cmFit() {
-  const s = $('s-club-money'), B = $('cm-body'), over = () => s.scrollHeight > s.clientHeight || (s.classList.contains('has-bar') && !!B.lastElementChild && B.lastElementChild.getBoundingClientRect().bottom > $('cm-bar').getBoundingClientRect().top - 6);
+  const s = $('s-club-money'), B = $('cm-body'), over = () => s.scrollHeight > s.clientHeight || (s.classList.contains('has-bar') && !!B.lastElementChild && B.lastElementChild.getBoundingClientRect().bottom > innerHeight - 6);
   s.classList.remove('cm-near', 'cm-mid', 'cm-tight', 'cm-tighter'); careerFit(s);
   for (const c of ['cm-near', 'cm-mid', 'cm-tight', 'cm-tighter']) { if (!over()) break; s.classList.remove('cm-near'); s.classList.add(c); careerFit(s); }
-  hzFitAll(s);                                         // the pages' row
+  hzFitAll(s);
 }
 if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => { if (!$('s-club-money').hidden) cmFit(); });
 clubTap('cm-back', () => cmAt, () => clubHubOpen());   // the hub, or at the close season its screen (clubHubOpen opens it)
@@ -57649,14 +57639,14 @@ clubTap('lg-back', () => lgAt, () => hcHubBack());
 /* A controller: the ladder is one column, so Up and Down go rung by rung; across to the table (it scrolls), and back to the league it is of. Over both, the head. */
 function lgNav(el, dx, dy, cands) {
   if (!el || !el.closest) return null;
-  const S = $('s-club-leagues'), on = S.querySelector('.lg-rung[aria-pressed="true"]'), list = $('lg-list'), up = S.querySelector('.mn-seg [aria-pressed="true"]') || $('lg-back'), tab = $('lg-side').querySelector('.lg-see'), can = b => (b && cands.includes(b) ? b : null);
+  const S = $('s-club-leagues'), on = S.querySelector('.lg-rung[aria-pressed="true"]'), list = $('lg-list'), up = S.querySelector('.mb-tab[aria-current]') || $('lg-back'), tab = $('lg-side').querySelector('.lg-see'), can = b => (b && cands.includes(b) ? b : null);
   if (el.classList.contains('lg-rung')) {
     const all = [...S.querySelectorAll('.lg-rung')], at = all.indexOf(el);
     return dy ? all[at + dy] || (dy < 0 ? can(up) || el : null) : dx > 0 ? can(list) || can(tab) || el : el;
   }
   if (el === list) return dx < 0 ? on : dx > 0 ? el : dy < 0 ? can(up) || el : can(tab);
   if (el === tab) return dx < 0 ? on : dx > 0 ? el : dy < 0 ? can(list) || can(up) || el : null;
-  return dy > 0 && el.closest('.mn-row, .head') ? on : null;   // along the head as anywhere
+  return dy > 0 && el.closest('.mbar, .head') ? on : null;   // along the head as anywhere
 }
 CLUB_SCREENS.push('s-club-leagues');                   // Escape is its Back (src/ui-club.js)
 DEFAULT_FOCUS['s-club-leagues'] = () => lgRung(lgPick) || $('lg-back');
@@ -57829,7 +57819,7 @@ function renderClubMarket() {
   const red = V.why === 'red'; $('mk-red').hidden = !red; $('mk-red').textContent = !red ? '' : V.free.some(x => !x.why) ? T_('In the Red: Free Agents Only') : T_('In the Red: No Signings');
   if (mkPick != null && !list.some(x => x.id === mkPick)) { mkPick = null; mkArmed = false; }
   const n = { short:short.length, bids:V.bids.length }, keep = mkPlace();   // the list is drawn again: the scroll, the keyboard's place and the controller's ring stay
-  mnDraw('s-club-market');                             // the money at the row's end, and the dot of the bids
+  mnDraw('s-club-market');                             // the money at the bar's end, and the dot of the bids
   const chip = (id, lbl, v) => `<button class="btn mk-chip" data-ask="${id}" aria-haspopup="dialog"><span class="mk-ck"><span class="lbl">${lbl}</span><b data-hfit="11">${esc(v)}</b></span></button>`;
   $('mk-bar').innerHTML = `<div class="seg mk-tabs" role="group" aria-label="${T_('Transfers')}">${Object.entries(MK_VIEWS).map(([k, l]) => `<button data-view="${k}" aria-pressed="${mkView === k}"><span data-hfit>${T_(l)}</span>${n[k] ? `<b class="mk-n">${n[k]}</b>` : ''}</button>`).join('')}</div>`
     + (mkView === 'search' ? `<div class="mk-chips" role="group" aria-label="${T_('Search##for players')}">${chip('pos', T_('Position'), mkPosSay(mkSeek.pos))}${chip('where', T_('Where##to look for players'), T_(CLUB_WHERE[mkSeek.where]))}${chip('age', T_('Age'), mkAgeSay(mkSeek.age))}</div>` : '');
@@ -58183,11 +58173,11 @@ function cdUndoGo() {
   return true;
 }
 
-/* A controller across the screen, as the Market's (mkNav): Down from the pages' row is the first player in view; Right from a row is the panel's first button and Left from the panel the row picked. */
+/* A controller across the screen, as the Market's (mkNav): Down from the bar is the first player in view; Right from a row is the panel's first button and Left from the panel the row picked. */
 function cdNav(el, dx, dy, cands) {
   if (!el || !el.closest) return null;
   const rows = cands.filter(c => c.classList.contains('dl-row')), side = cands.filter(c => c.closest && c.closest('#dl-side'));
-  if (dy > 0 && !dx && el.closest('.mn-row')) { const top = $('dl-list').getBoundingClientRect().top; return rows.find(r => r.getBoundingClientRect().top >= top - 1) || rows[0] || null; }
+  if (dy > 0 && !dx && el.closest('.mbar')) { const top = $('dl-list').getBoundingClientRect().top; return rows.find(r => r.getBoundingClientRect().top >= top - 1) || rows[0] || null; }
   if (dy || !dx) return null;
   if (dx > 0 && el.classList.contains('dl-row')) return side[0] || null;
   const row = dx < 0 && el.closest('#dl-side') && !side.some(b => b !== el && Math.abs(b.getBoundingClientRect().top - el.getBoundingClientRect().top) < 4 && b.getBoundingClientRect().left < el.getBoundingClientRect().left) ? $('dl-list').querySelector('.dl-row[aria-pressed="true"]') : null;
@@ -58291,7 +58281,7 @@ function hqFit() {                                      // what a card has room 
    a screen reader. */
 function hqCover() {
   const P = $('hq-side'), r = hqBox && P.getBoundingClientRect ? P.getBoundingClientRect() : null;
-  for (const b of [...hqCards(), ...($('s-coach-squad').querySelectorAll ? $('s-coach-squad').querySelectorAll('.hk-headbtns .btn, .mbar .btn, .mn-line button, .hq-find') : [])]) {
+  for (const b of [...hqCards(), ...($('s-coach-squad').querySelectorAll ? $('s-coach-squad').querySelectorAll('.hk-headbtns .btn, .mbar .btn, .hq-find') : [])]) {
     const q = r && r.width && b.getBoundingClientRect ? b.getBoundingClientRect() : null, x = q && q.left + q.width/2, y = q && q.top + q.height/2;
     b.inert = !!q && x > r.left && x < r.right && y > r.top && y < r.bottom;
   }
@@ -58544,16 +58534,16 @@ function wkPlace() {
 }
 function wkPut(p) {
   if (!p) return;
-  const s = $('s-club-works'), find = q => q && (s.querySelector(q) || (q[0] === '#' && (s.querySelector('#wk-go') || s.querySelector('#wk-down'))) || s.querySelector('.wk-row[aria-pressed="true"]') || s.querySelector('[data-page][aria-pressed="true"]')), k = find(p.key), r = find(p.ring);
+  const s = $('s-club-works'), find = q => q && (s.querySelector(q) || (q[0] === '#' && (s.querySelector('#wk-go') || s.querySelector('#wk-down'))) || s.querySelector('.wk-row[aria-pressed="true"]')), k = find(p.key), r = find(p.ring);
   $('wk-list').scrollTop = p.y;
   if (k && k !== document.activeElement) k.focus({ preventScroll:true }); if (r) setFocus(r);
 }
-/* A controller across it, as the market's: Right from a row to its button, Left from it to the row picked, Down from the pages' row to the list or the prices. */
+/* A controller across it, as the market's: Right from a row to its button, Left from it to the row picked, Down from the bar to the list or the prices. */
 function wkNav(el, dx, dy, cands) {
   if (!el || !el.classList) return null;
-  if (dy > 0 && !dx && el.closest('.mn-row, .head')) return wkView === 'tix' ? cands.find(c => c.classList.contains('wk-price') && c.getAttribute('aria-pressed') === 'true') || null : cands.find(c => c.classList.contains('wk-row') && c.getAttribute('aria-pressed') === 'true') || cands.find(c => c.classList.contains('wk-row')) || null;
+  if (dy > 0 && !dx && el.closest('.mbar, .head')) return wkView === 'tix' ? cands.find(c => c.classList.contains('wk-price') && c.getAttribute('aria-pressed') === 'true') || null : cands.find(c => c.classList.contains('wk-row') && c.getAttribute('aria-pressed') === 'true') || cands.find(c => c.classList.contains('wk-row')) || null;
   if (dy || !dx || wkView === 'tix') return null;
-  if (dx < 0 && el.classList.contains('wk-row')) return el;   // nothing further left: never up to the pages
+  if (dx < 0 && el.classList.contains('wk-row')) return el;   // nothing further left: never up to the bar
   const S = $('wk-side'), go = S.querySelector('#wk-go, #ev-go'), down = S.querySelector('#wk-down');
   const to = dx > 0 && el.classList.contains('wk-row') ? go || down || el : dx < 0 && (el === go || (el === down && !go)) ? $('wk-list').querySelector('.wk-row[aria-pressed="true"]') : null;
   return to && cands.includes(to) ? to : null;
@@ -59217,15 +59207,17 @@ function hxMiddle(v, was) {
   return `<div class="hx-left">${card}${past ? `<ol class="hx-past">${past}</ol>` : ''}</div><div class="hx-side2${T.head ? ' headed' : ''}">${panel}</div>`;
 }
 /* =========================================================
-   Manage's menu (the owner, 29 Dec 2026: "It still feels a little bit complex with some extra buttons. I feel like we need to have club, squad, tactics,
-   finances, something like that as top line menus"; the wireframe he picked, "Build the new menu"). Two rows and no other way about:
-   - The bar along the foot, on every page of Manage: Menu, then Club (or Nation), Squad, Tactics and Finances (no Finances where there is no money), each always
-     in its place, the one you are in lit. A tap on it is its first page. With both jobs the nation's own page has Club before them.
-   - The row at the top, the pages of that section (MN_PAGES); the one you are on is pressed. A section with one page has no row, and its title instead.
-     A dot on a tab or a page is something there that needs you: a bid, a contract ending, a sponsor's place free, a match-day idea to pick.
-   - At the row's end only what the page itself needs: the money where it is spent, the wages against the limit on Contracts, Pick For Me on Team.
-   Menu has Help with This Page (what its ? was), Settings and Main Menu. Back is no button here: Escape, a controller's B and Android's Back go to the
-   Club page, and from there to the main menu, by the page's own [data-back], which nobody sees.
+   Manage's menu (the owner, 29 Dec 2026: "I feel like we need to have club, squad, tactics, finances, something like that as top line menus"; of the first
+   build, which had this bar at the foot and a row of pages at the top, "that's duplicating the menu on the top. So you can get rid of that", and "You might
+   need a settings cog there as well"; then wireframe A, "Build A"). One line along the top of every page of Manage, and no other way about:
+   - Club (or Nation), Squad, Tactics and Finances (no Finances where there is no money), each always in its place, the one you are in lit with its page's name
+     under it. A tap on one brings its pages down under it (MN_PAGES); one with a single page opens it. With both jobs the nation's own page has Club before them.
+     A dot on a tab is something on a page there that needs you; in the list the page it is on says what: a bid, a contract ending, a sponsor's place free.
+   - The cog: Help with This Page (what its ? was), Settings and Main Menu.
+   - At the right only what the page itself needs: Skip Ahead and Pick Team on Club, Pick For Me, Play, Watch or Instant and Kick Off on Tactics, the money where
+     it is spent, the wages against the limit on Contracts, Undo on Squad.
+   Back is no button here: Escape, a controller's B and Android's Back put a list away, or go to the Club page, and from there to the main menu, by the page's own
+   [data-back], which nobody sees.
    The bar is not on Squad Day's picking, nor on a club's pages in its close season, which open from that screen and go Back to it: they keep their heads.
    ========================================================= */
 const MN_CLUB = ['s-club-money', 's-club-leagues', 's-club-market', 's-club-deals', 's-club-sponsors', 's-club-works', 's-club-info'];   // a club's own, up from its page alone
@@ -59253,101 +59245,123 @@ const MN_PAGES = {
     ['market', () => T_('Transfers'), mnMoney, () => clubBids(clubJob).length > 0, () => clubMarketOpen()],
     ['deals', () => T_('Contracts'), mnMoney, () => cdEnding(clubJob).length > 0, () => clubDealsOpen()],
     ['train', () => T_('Training##the button on the team page'), () => [null, 'done'].includes(trnWhy(hcJob())), () => false, () => clubTrainOpen()]],
-  team:[],                                             // Tactics: Team, Formation and Scout are the team page's own three views (#hz-view, src/ui-coach-tactics.js)
+  team:[['players', () => T_('Team'), () => mnTacs(), () => false, () => mnTeam('players')],   // Tactics: the team page's three views (hzView, src/ui-coach-tactics.js)
+    ['formation', () => T_('Formation'), () => mnTacs(), () => false, () => mnTeam('formation')],
+    ['scout', () => T_('Scout'), () => mnTacs(), () => false, () => mnTeam('scout')]],
   fin:[['money', () => T_('Money'), () => true, () => false, () => clubMoneyShow()],
     ['tix', () => T_('Tickets'), () => wkPriced(clubJob), () => false, () => clubWorksOpen('tix')],
     ['sponsors', () => T_('Sponsors'), () => true, () => spFree(clubJob) > 0, () => clubSponsorsOpen()],
     ['day', () => T_('Fundraising'), () => clubMoneyBand(clubJob) === 'full' && !clubEventsWhy(clubJob), () => evToPick(clubJob), () => clubWorksOpen('day')]] };
-const mnPages = (sec, nat) => (MN_PAGES[sec] || []).filter(([k, , there]) => (nat ? ['players', 'train'].includes(k) : true) && there());
-const mnNeeds = (sec, nat) => mnPages(sec, nat).some(p => p[3]());
+const mnPages = (sec, nat) => (MN_PAGES[sec] || []).filter(([k, , there]) => (nat && sec !== 'team' ? ['players', 'train'].includes(k) : true) && there());
+const mnNeeds = (sec, nat, but) => !(nat && sec !== 'team' && !MN_CLUB.includes(mnUpNow())) && mnPages(sec, nat).some(p => p[0] !== but && p[3]());   // but: the page you are on
 /* Squad's first page. On a nation's Squad Day it is the picking. */
 function mnSquad() { const id = mnUpNow(); hzClear(); hcSquadOpen(id === 's-coach' && !hkWaits() ? 'pick' : 'view'); }
+/* Is the next thing a team sheet, with its three views: not Squad Day's picking, nor Kids. */
+const mnTacs = () => !hkKids() && (clubLinked() && clubNationDue() ? headCoach : hcJob()).stage === 'tests';
+function mnTeam(v) { if ($('s-coach-sheet').hidden) manageTeam(); if (!$('s-coach-sheet').hidden) hzViewSet(v); }   // a club's question may come first (clubNextGo)
 const mnUpNow = () => MN_ALL.find(id => $(id).hidden === false) || '';
 
-/* The page drawn round: called as any screen comes up (showScreen, src/ui-match.js), and when what a dot or the row's end says has changed. */
+/* The bar drawn for a page: called as any screen comes up (showScreen, src/ui-match.js), and when what a dot or the bar's end says has changed. */
 function mnDraw(id = mnUpNow()) {
   if (!MN_ALL.includes(id) || !hcJob()) return;
-  const s = $(id), on = mnOn(id), [sec, page] = mnAt(id), nat = mnNation(id), row = s.querySelector ? s.querySelector('.mn-row') : null, all = on && !(id === 's-coach') ? mnPages(sec, nat) : [], many = all.length > 1;
-  s.classList.toggle('has-bar', on); s.classList.toggle('mn-many', many || (id === 's-coach-sheet' && hzTacOn()));
-  if (row) {
-    row.hidden = !many;
-    row.innerHTML = !many ? '' : `<div class="seg mn-seg" role="group" aria-label="${mnName(sec, nat)}">${all.map(([k, say, , needs]) => { const dot = needs(), w = say(); return `<button data-page="${k}" aria-pressed="${k === page}"${dot ? ` aria-label="${esc(T_('{0}: {1}##a label and what it holds', w, mnWhy(k)))}"` : ''}><span data-hfit="11">${w}</span>${dot ? '<i class="mb-dot" aria-hidden="true"></i>' : ''}</button>`; }).join('')}</div>${mnEnd(id)}`;
-    for (const b of row.querySelectorAll ? row.querySelectorAll('[data-page]') : []) b.addEventListener('click', () => { if (b.dataset.page !== page) mnGo(sec, b.dataset.page); });
-  }
-  for (const b of s.querySelectorAll ? s.querySelectorAll('.mb-tab[data-sec]') : []) {
-    const k = b.dataset.sec, dot = k !== 'home' && k !== sec && !nat && k !== 'team' && (k !== 'fin' || mnMoney()) && mnNeeds(k, nat), d = b.querySelector('.mb-dot');
-    b.hidden = k === 'fin' && (nat || !mnMoney()); if (k === sec) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
-    d.hidden = !dot; if (dot) b.setAttribute('aria-label', T_('{0}: {1}##a label and what it holds', mnName(k, nat), T_('Needs You##something to see to'))); else b.removeAttribute('aria-label');
-  }
+  const s = $(id), on = mnOn(id), [sec, page] = mnAt(id), nat = mnNation(id), end = s.querySelector ? s.querySelector('.mn-end') : null;
+  s.classList.toggle('has-bar', on); if (!on) return;
+  if (end) { const [html, cls] = mnEnd(id); end.hidden = !html; end.innerHTML = html; end.className = 'mn-end' + cls; }
   for (const p of Object.keys(MN_PRE)) if (MN_PRE[p] === id && id !== 's-club' && id !== 's-coach') $(p + '-homew').textContent = MN_CLUB.includes(id) ? T_("Club##the club's own page") : mbarHome();
+  for (const b of s.querySelectorAll ? s.querySelectorAll('.mb-tab[data-sec]') : []) {
+    const k = b.dataset.sec, all = mnPages(k, nat), lit = k === sec, here = lit && all.find(p => p[0] === page), dot = !nat && (k !== 'fin' || mnMoney()) && mnNeeds(k, nat, lit ? page : ''), pg = b.querySelector('.mb-pg');
+    b.hidden = k === 'fin' && (nat || !mnMoney()); if (lit) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    if (all.length > 1) { b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-expanded', 'false'); } else { b.removeAttribute('aria-haspopup'); b.removeAttribute('aria-expanded'); }
+    pg.textContent = here && all.length > 1 ? here[1]() : ''; pg.style.fontSize = ''; if (pg.scrollWidth > pg.clientWidth) pg.style.fontSize = '11px'; if (pg.scrollWidth > pg.clientWidth) pg.textContent = '';   // too long for the smallest phone: whole or not at all
+    b.querySelector('.mb-dot').hidden = !dot; if (dot) b.setAttribute('aria-label', T_('{0}: {1}##a label and what it holds', mnName(k, nat), T_('Needs You##something to see to'))); else b.removeAttribute('aria-label');
+  }
 }
 const mnName = (sec, nat) => (sec === 'home' ? (nat ? T_('Nation') : T_("Club##the club's own page")) : { squad:T_('Squad'), team:T_('Tactics'), fin:T_('Finances') }[sec]);
-/* A page's dot in words, for a screen reader. */
+/* What needs you on a page, in words: in the list, beside its name. */
 const mnWhy = k => { const j = clubJob, n = k === 'market' ? clubBids(j).length : k === 'deals' ? cdEnding(j).length : k === 'sponsors' ? spFree(j) : 0; return k === 'market' ? TN_(n, '{0} Bid', '{0} Bids##for your players') : k === 'deals' ? TN_(n, '{0} Ending', '{0} Ending##contracts') : k === 'sponsors' ? TN_(n, '{0} to Sign', '{0} to Sign##sponsors') : k === 'day' ? T_('Pick an Idea') : (j.ready || []).length ? T_('Finished: {0}', T_(WK_NAMES[j.ready[0]])) : T_('Ground Full'); };
-/* The row's end. */
+/* The bar's end: [what it holds, its class]. */
 function mnEnd(id) {
-  const j = clubJob, box = (l, v, cls = '') => `<p class="mn-end${cls}"><span class="hz-sr">${l}</span><b>${v}</b></p>`;
-  if (id === 's-club-market' || (id === 's-club-works' && wkView !== 'tix')) return box(T_('Money'), clubCoin(j.funds), j.funds < 0 ? ' red' : '');
-  if (id !== 's-club-deals') return '';
-  const full = clubMoneyBand(j) === 'full'; return `<p class="mn-end"><span>${T_('Wages')}</span> <b>${clubCoin(clubBill(j, j.stage === 'close')) + (full ? ' / ' + esc(clubMoneyNum(clubWageCap(j))) : '')}</b></p>`;
+  const j = clubJob;
+  if (id === 's-club-market' || (id === 's-club-works' && wkView !== 'tix')) return [`<span class="hz-sr">${T_('Money')}</span><b>${clubCoin(j.funds)}</b>`, j.funds < 0 ? ' red' : ''];
+  if (id !== 's-club-deals') return ['', ''];
+  return [`<span>${T_('Wages')}</span> <b>${clubCoin(clubBill(j, j.stage === 'close')) + (clubMoneyBand(j) === 'full' ? ' / ' + esc(clubMoneyNum(clubWageCap(j))) : '')}</b>`, ''];
 }
 function mnGo(sec, page) { const p = (MN_PAGES[sec] || []).find(x => x[0] === page); if (!p) return false; if (sec !== 'squad' || page !== 'train') if (!mnNation(mnUpNow())) hcClubMode = true; p[4](); return true; }
 
 /* The tabs: each is held by its own place alone, as they were (barTap). */
 const MN_PRE = { cb:'s-club', hk:'s-coach', hq:'s-coach-squad', hz:'s-coach-sheet', cm:'s-club-money', lg:'s-club-leagues', mk:'s-club-market', dl:'s-club-deals', sp:'s-club-sponsors', wk:'s-club-works', tn:'s-club-train', ci:'s-club-info' };
-for (const [p, id] of Object.entries(MN_PRE)) {
-  const club = MN_CLUB.includes(id) || id === 's-club';
-  barTap(p + '-home', () => { if (id === 's-club' || id === 's-coach') return; if (club) clubHubOpen(); else hcHubBack(); });
-  barTap(p + '-squad', () => { if (id === 's-coach-squad') return; if (club) hcClubMode = true; mnSquad(); });
-  barTap(id === 's-club' || id === 's-coach' ? p + '-play' : p + '-team', () => { if (id === 's-coach-sheet') { hzViewSet('players'); return; } if (club) hcClubMode = true; manageTeam(); });
-  if (id !== 's-coach') barTap(p + '-fin', () => { if (id === 's-club-money') return; hcClubMode = true; clubMoneyShow(); });
+const MN_GO = { home:id => { if (MN_CLUB.includes(id) || id === 's-club') clubHubOpen(); else hcHubBack(); }, squad:() => mnSquad(), team:() => manageTeam(), fin:() => clubMoneyShow() };
+for (const [p, id] of Object.entries(MN_PRE)) for (const sec of ['home', 'squad', 'team', 'fin']) {
+  const b = $(p + '-' + (sec === 'team' && (p === 'cb' || p === 'hk') ? 'play' : sec)); if (!b) continue;
+  barTap(b.id, () => {
+    const nat = mnNation(id);
+    if (mnPages(sec, nat).length > 1) { mnListOpen(sec, b); return; }
+    mnShut(false); if (mnAt(id)[0] === sec) return;    // its only page is this one
+    if (!nat) hcClubMode = true; MN_GO[sec](id);
+  });
 }
 barTap('hk-club', () => clubHubOpen());
 
-/* ---------- the two cards that come up from the bar: Menu, and Play, Watch or Instant ---------- */
-let mnFrom = null;
+/* ---------- the cards that come down from the bar: a tab's pages, the cog's, and Play, Watch or Instant ----------
+   Each hangs under what brought it, and the bar over it stays live: another tab changes the list, the same one puts it away. */
+const MN_POPS = ['m-pages', 'm-menu', 'm-how'];
+let mnFrom = null, mnPopAt = -Infinity;
 /* What the page's ? was: its rows' id (PAGE_HELP, src/page-help.js), or 'key' for the players' marks. '' with nothing to say. */
 const mnHelpId = id => ({ 's-coach-squad':'key', 's-club-market':'market', 's-club-deals':'deals', 's-club-train':'train', 's-club-leagues':'leagues', 's-club-works':wkView, 's-club-info':'board', 's-club-money':'money', 's-club-sponsors':'sponsors',
   's-coach-sheet':{ players:'key', formation:'tactics', scout:'scout' }[hzView] }[id] || '');
 function mnPop(id, from) {
-  mnFrom = from || null; $(id).hidden = false; careerFit($(id));
+  if (performance.now() - mnPopAt < CAREER_PICK_HOLD && MN_POPS.some(m => $(m).hidden === false) && mnFrom === from) return;   // the second of a double tap
+  const same = mnFrom === from && $(id).hidden === false; mnShut(false); if (same) { if (from.focus) from.focus({ preventScroll:true }); return; }
+  mnFrom = from || null; mnPopAt = performance.now(); $(id).hidden = false; careerFit($(id));
+  if (from && from.getBoundingClientRect) {
+    const c = $(id).querySelector('.card'), r = from.getBoundingClientRect(), w = c.offsetWidth, m = parseFloat(getComputedStyle($(id)).paddingLeft) || 8, n = parseFloat(getComputedStyle($(id)).paddingRight) || 8;
+    c.style.marginLeft = Math.max(0, Math.min(id === 'm-how' ? r.right - w : r.left, innerWidth - n - w) - m) + 'px'; from.setAttribute('aria-expanded', 'true');
+  }
   const go = DEFAULT_FOCUS[id](); if (typeof lastDev !== 'undefined' && lastDev === 'pad') setFocus(go); else if (go && go.focus) go.focus({ preventScroll:true });
 }
 /* Put away. back: the keyboard and the ring to the button it came from. */
 function mnShut(back = true) {
-  const up = ['m-menu', 'm-how'].find(id => $(id).hidden === false); if (!up) return false;
-  $(up).hidden = true; setFocus(null); const b = mnFrom; mnFrom = null;
+  const up = MN_POPS.find(id => $(id).hidden === false); if (!up) return false;
+  $(up).hidden = true; setFocus(null); const b = mnFrom; mnFrom = null; if (b && b.setAttribute) b.setAttribute('aria-expanded', 'false');
   if (back && b && b.focus) { b.focus({ preventScroll:true }); if (typeof lastDev !== 'undefined' && lastDev === 'pad') setFocus(b); }
   return true;
+}
+/* A tab's pages, each with what needs you there. */
+function mnListOpen(sec, b) {
+  const id = mnUpNow(), nat = mnNation(id), [at, page] = mnAt(id);
+  $('mn-card').setAttribute('aria-label', mnName(sec, nat));
+  $('mn-list').innerHTML = mnPages(sec, nat).map(([k, say, , needs]) => `<button class="btn" data-page="${k}"${at === sec && k === page ? ' aria-current="page"' : ''}><span>${say()}</span>${needs() ? `<span class="mn-why"><i class="mb-dot" aria-hidden="true"></i>${mnWhy(k)}</span>` : ''}</button>`).join('');
+  for (const p of $('mn-list').querySelectorAll ? $('mn-list').querySelectorAll('[data-page]') : []) p.addEventListener('click', () => { const here = p.hasAttribute('aria-current'); mnShut(here); if (!here) mnGo(sec, p.dataset.page); });
+  mnPop('m-pages', b);
 }
 function mnMenuOpen(from) { $('mn-help').hidden = !mnHelpId(mnUpNow()); mnPop('m-menu', from); }
 for (const b of document.querySelectorAll ? document.querySelectorAll('[data-mn-menu]') : []) b.addEventListener('click', () => mnMenuOpen(b));
 $('mn-help').addEventListener('click', () => { const from = mnFrom, h = mnHelpId(mnUpNow()); mnShut(false); if (h === 'key') hcKeyOpen(from); else if (h) phOpen(h, from); });
 $('mn-set').addEventListener('click', () => { mnShut(false); goHome(); homeOpen('settings', null, 'game'); });
 $('mn-main').addEventListener('click', () => { mnShut(false); goHome($('b-manage')); });
-for (const id of ['mn-close', 'hz-howx']) $(id).addEventListener('click', () => mnShut());
+for (const id of ['mn-close', 'mn-listx', 'hz-howx']) $(id).addEventListener('click', () => mnShut());
 $('hz-how').addEventListener('click', e => { if (!careerTapEarly(e, hkSheetAt)) mnPop('m-how', $('hz-how')); });
-for (const id of ['m-menu', 'm-how']) { $(id).hidden = true; $(id).addEventListener('click', e => { if (e.target === $(id)) mnShut(); }); }   // a tap beside it
+for (const id of MN_POPS) { $(id).hidden = true; $(id).addEventListener('click', e => { if (e.target === $(id)) mnShut(); }); }   // a tap beside it
 document.addEventListener('keydown', e => { if (e.key !== 'Escape' || e.defaultPrevented || e.repeat || !mnShut()) return; if (e.preventDefault) e.preventDefault(); }, true);
-Object.assign(DEFAULT_FOCUS, { 'm-menu':() => ($('mn-help').hidden ? $('mn-set') : $('mn-help')), 'm-how':() => $(HZ_STOPS[hzLayer()]) });
+Object.assign(DEFAULT_FOCUS, { 'm-pages':() => $('mn-list').querySelector('[aria-current]') || $('mn-list').querySelector('button'), 'm-menu':() => ($('mn-help').hidden ? $('mn-set') : $('mn-help')), 'm-how':() => $(HZ_STOPS[hzLayer()]) });
 
 document.addEventListener('keydown', e => {             // Tab stays on the card
-  const up = e.key === 'Tab' && ['m-menu', 'm-how'].find(id => $(id).hidden === false); if (!up) return;
-  const L = [...$(up).querySelectorAll('button')].filter(b => !b.hidden), i = L.indexOf(document.activeElement); e.preventDefault();
+  const up = e.key === 'Tab' && MN_POPS.find(id => $(id).hidden === false); if (!up) return;
+  const L = [...$(up).querySelectorAll('button:not(.mb-back)')].filter(b => !b.hidden), i = L.indexOf(document.activeElement); e.preventDefault();
   L[i < 0 ? 0 : (i + (e.shiftKey ? L.length - 1 : 1)) % L.length].focus();
 }, true);
 
-/* A controller along the page row, and from it down into the page. */
+/* A controller along the bar. Off it into the page, and up to it, is the usual rule (navMove, src/input-devices.js), which comes up on the tab you are in. */
 function mnNav(el, dx, dy, cands) {
   if (!el || !el.closest) return null;
-  const row = el.closest('.mn-seg');
-  if (row && dx && !dy) return tabStep(el, dx, row, cands) || el;
-  if (dy && !dx && !$('s-club-info').hidden) {         // Board: its lists that scroll, between the row and History
+  const bar = el.closest('nav.mbar');
+  if (bar && dx && !dy) return navNearest(cands.filter(c => c.closest('nav.mbar')), el, dx, 0) || el;
+  if (bar && dy < 0) return el;
+  if (dy && !dx && !$('s-club-info').hidden) {         // Board: its lists that scroll, between the bar and History
     const list = cands.find(c => c.matches('.ci-hist'));
-    if (list && ((dy < 0 && el === $('ci-history')) || (dy > 0 && row))) return list;
-    if (el.matches('.ci-hist')) return dy > 0 ? $('ci-history') : cands.find(c => c.matches('.mn-seg [aria-pressed="true"]')) || el;
+    if (list && ((dy < 0 && el === $('ci-history')) || (dy > 0 && bar))) return list;
+    if (el.matches('.ci-hist')) return dy > 0 ? $('ci-history') : cands.find(c => c.matches('.mb-tab[aria-current]')) || el;
   }
-  if (el.closest('.mbar') && dx && !dy) return navNearest(cands.filter(c => c.closest('.mbar')), el, dx, 0) || el;
   return null;
 }
 /* =========================================================

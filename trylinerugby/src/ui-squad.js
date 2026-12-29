@@ -90,7 +90,7 @@ function hqFit() {                                      // what a card has room 
    a screen reader. */
 function hqCover() {
   const P = $('hq-side'), r = hqBox && P.getBoundingClientRect ? P.getBoundingClientRect() : null;
-  for (const b of [...hqCards(), ...($('s-coach-squad').querySelectorAll ? $('s-coach-squad').querySelectorAll('.hk-headbtns .btn, .mbar .btn, .mn-line button, .hq-find') : [])]) {
+  for (const b of [...hqCards(), ...($('s-coach-squad').querySelectorAll ? $('s-coach-squad').querySelectorAll('.hk-headbtns .btn, .mbar .btn, .hq-find') : [])]) {
     const q = r && r.width && b.getBoundingClientRect ? b.getBoundingClientRect() : null, x = q && q.left + q.width/2, y = q && q.top + q.height/2;
     b.inert = !!q && x > r.left && x < r.right && y > r.top && y < r.bottom;
   }

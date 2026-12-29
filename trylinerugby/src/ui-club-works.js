@@ -128,16 +128,16 @@ function wkPlace() {
 }
 function wkPut(p) {
   if (!p) return;
-  const s = $('s-club-works'), find = q => q && (s.querySelector(q) || (q[0] === '#' && (s.querySelector('#wk-go') || s.querySelector('#wk-down'))) || s.querySelector('.wk-row[aria-pressed="true"]') || s.querySelector('[data-page][aria-pressed="true"]')), k = find(p.key), r = find(p.ring);
+  const s = $('s-club-works'), find = q => q && (s.querySelector(q) || (q[0] === '#' && (s.querySelector('#wk-go') || s.querySelector('#wk-down'))) || s.querySelector('.wk-row[aria-pressed="true"]')), k = find(p.key), r = find(p.ring);
   $('wk-list').scrollTop = p.y;
   if (k && k !== document.activeElement) k.focus({ preventScroll:true }); if (r) setFocus(r);
 }
-/* A controller across it, as the market's: Right from a row to its button, Left from it to the row picked, Down from the pages' row to the list or the prices. */
+/* A controller across it, as the market's: Right from a row to its button, Left from it to the row picked, Down from the bar to the list or the prices. */
 function wkNav(el, dx, dy, cands) {
   if (!el || !el.classList) return null;
-  if (dy > 0 && !dx && el.closest('.mn-row, .head')) return wkView === 'tix' ? cands.find(c => c.classList.contains('wk-price') && c.getAttribute('aria-pressed') === 'true') || null : cands.find(c => c.classList.contains('wk-row') && c.getAttribute('aria-pressed') === 'true') || cands.find(c => c.classList.contains('wk-row')) || null;
+  if (dy > 0 && !dx && el.closest('.mbar, .head')) return wkView === 'tix' ? cands.find(c => c.classList.contains('wk-price') && c.getAttribute('aria-pressed') === 'true') || null : cands.find(c => c.classList.contains('wk-row') && c.getAttribute('aria-pressed') === 'true') || cands.find(c => c.classList.contains('wk-row')) || null;
   if (dy || !dx || wkView === 'tix') return null;
-  if (dx < 0 && el.classList.contains('wk-row')) return el;   // nothing further left: never up to the pages
+  if (dx < 0 && el.classList.contains('wk-row')) return el;   // nothing further left: never up to the bar
   const S = $('wk-side'), go = S.querySelector('#wk-go, #ev-go'), down = S.querySelector('#wk-down');
   const to = dx > 0 && el.classList.contains('wk-row') ? go || down || el : dx < 0 && (el === go || (el === down && !go)) ? $('wk-list').querySelector('.wk-row[aria-pressed="true"]') : null;
   return to && cands.includes(to) ? to : null;

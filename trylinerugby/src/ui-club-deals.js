@@ -143,11 +143,11 @@ function cdUndoGo() {
   return true;
 }
 
-/* A controller across the screen, as the Market's (mkNav): Down from the pages' row is the first player in view; Right from a row is the panel's first button and Left from the panel the row picked. */
+/* A controller across the screen, as the Market's (mkNav): Down from the bar is the first player in view; Right from a row is the panel's first button and Left from the panel the row picked. */
 function cdNav(el, dx, dy, cands) {
   if (!el || !el.closest) return null;
   const rows = cands.filter(c => c.classList.contains('dl-row')), side = cands.filter(c => c.closest && c.closest('#dl-side'));
-  if (dy > 0 && !dx && el.closest('.mn-row')) { const top = $('dl-list').getBoundingClientRect().top; return rows.find(r => r.getBoundingClientRect().top >= top - 1) || rows[0] || null; }
+  if (dy > 0 && !dx && el.closest('.mbar')) { const top = $('dl-list').getBoundingClientRect().top; return rows.find(r => r.getBoundingClientRect().top >= top - 1) || rows[0] || null; }
   if (dy || !dx) return null;
   if (dx > 0 && el.classList.contains('dl-row')) return side[0] || null;
   const row = dx < 0 && el.closest('#dl-side') && !side.some(b => b !== el && Math.abs(b.getBoundingClientRect().top - el.getBoundingClientRect().top) < 4 && b.getBoundingClientRect().left < el.getBoundingClientRect().left) ? $('dl-list').querySelector('.dl-row[aria-pressed="true"]') : null;

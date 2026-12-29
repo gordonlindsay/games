@@ -107,7 +107,7 @@ function tacBoard(box, t, kit) {
   return true;
 }
 /* ---------- the team page ---------- */
-let hzView = 'players', hzTacNew = null;                // Players, Formation or Scout (src/ui-coach-scout.js); the choice just made, till the view changes
+let hzView = 'players', hzTacNew = null;                // Players, Formation or Scout (src/ui-coach-scout.js), Tactics' three pages (src/ui-manage-nav.js); the choice just made, till the view changes
 const hzTacOn = () => !hkKids();
 function hzViewSet(v) {
   if (!['players', 'formation', 'scout'].includes(v) || (v !== 'players' && !hzTacOn()) || v === hzView) return false;
@@ -119,8 +119,6 @@ function hzViewSet(v) {
 function hzViewDraw() {
   if (!hzTacOn()) hzView = 'players';
   const form = hzView === 'formation', scout = hzView === 'scout';
-  $('hz-view').hidden = !hzTacOn();
-  for (const v of ['players', 'formation', 'scout']) $('hz-v-' + v).setAttribute('aria-pressed', String(v === hzView));
   $('hz-pitch').hidden = $('hz-panel').hidden = form || scout; $('hz-form').hidden = $('hz-tac').hidden = !form; $('hz-scout').hidden = $('hz-plan').hidden = !scout;
   hzSlideDraw();
   if (form) hzTacDraw();
@@ -191,8 +189,6 @@ function hzKick() { return { play:hcPlayGo, watch:hcWatchGo, instant:hcSimGo }[h
   const late = f => e => { if (!careerTapEarly(e, hkSheetAt)) f(e); };   // a double tap on Pick Team presses nothing on the page it opens
   for (const k of HC_LAYERS) $(HZ_STOPS[k]).addEventListener('click', () => { hzLayerSet(k); mnShut(); });
   $('hz-kick').addEventListener('click', late(() => hzKick()));
-  $('hz-v-players').addEventListener('click', late(() => hzViewSet('players')));
-  $('hz-v-formation').addEventListener('click', late(() => hzViewSet('formation')));
   $('hz-tac').addEventListener('click', late(e => { const b = e.target && e.target.closest ? e.target.closest('[data-tac]') : null, p = b && tacPress(b, hcTac(hcJob())); if (p) hzTacSet(...p); }));
   tacDrag($('hz-tac'), { since:() => hkSheetAt, now:() => hcTac(hcJob()), set:hzTacSet });
 }

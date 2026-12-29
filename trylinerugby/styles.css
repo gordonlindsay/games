@@ -1044,10 +1044,8 @@ body:has(#m-pause.cam-preview:not([hidden])) :is(#controls,#b-pause,#banner,.hc,
 #s-coach-sheet:not([hidden]){display:flex;flex-direction:column}
 #s-coach-sheet .wrap.hz-wrap{flex:1 1 auto;min-height:0;width:100%;max-width:1100px;gap:6px}
 .hz-head.head{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto auto var(--side);align-items:center;gap:8px}   /* the title, the two shirts and the buttons over the pitch, the views over the column */
-.hz-head:has(.hz-view[hidden]){grid-template-columns:minmax(0,1fr) auto auto}   /* Kids: no views */
 .hz-head .hk-headbtns{display:flex;min-width:0;margin:0;justify-content:flex-end}
 #s-coach-sheet .hz-head .btn.cr-headback:not(.hk-keybtn){min-width:52px;padding-inline:6px;font-size:14px}   /* the watched match's three, on this page */
-.hz-head .btn#hz-auto{min-width:0;padding-inline:14px;white-space:nowrap}
 .hz-head > div:first-child{flex:1 1 0;min-width:0}
 .hz-head h2.title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 :root:lang(ja) .hz-head h2.title{overflow:clip visible}   /* a club's name stays in small letters in Japanese, and the box cut the tail of a g */
@@ -4292,7 +4290,7 @@ svg[data-photo]{opacity:0}   /* a drawing its photo is on the way to: src/photo-
 .hz-left,.hz-right{display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0}
 /* The way in and the tactics (the owner, 26 Dec 2026, wireframes 1 and 2A; src/ui-coach-tactics.js): Players | Formation over the pitch, the
    slider and Kick Off under the panel. The slider is the strip of choices every setting has, round, with its chalk a knob that slides. */
-.hz-view,.hz-acts{flex:none}
+.hz-acts{flex:none}
 #s-coach-sheet #hz-kick{min-width:0;min-height:47px;padding:2px 4px;font-size:21px;white-space:nowrap}
 .hz-right > .hz-panel{flex:1 1 auto}
 .hz-form{position:relative;flex:1 1 auto;min-height:120px;max-height:330px;border-radius:8px;overflow:hidden;
@@ -4402,8 +4400,6 @@ marker.tc-run path{fill:var(--chalk)}
   .sc-cell b{font-size:15px}
 }
 @media (orientation:landscape) and (max-height:380px){   /* two side by side on a short phone: the slider and Kick Off make way for the list under them, and are back as the two are put away */
-  #s-coach-sheet:has(.hz-tray.two) .hz-acts{display:none}   /* two side by side have the bar's end of the column as well, and it is theirs till they go */
-  .hz-right:has(.hz-tray.two){position:relative;z-index:6;margin-bottom:calc(-1*var(--mbar) - 2px)}
 }
 @media (orientation:landscape) and (max-height:330px){
   .hz-right .hz-panel{padding-block:4px}
@@ -4722,30 +4718,36 @@ marker.tc-run path{fill:var(--chalk)}
 
 /* ===== Manage's bar and the Club page (the owner, 26 Dec 2026: "Screen menu should have club, team, squad along the bottom to free up screen space for each
    submenu"; shown wireframes) ===== */
-/* A page with the bar (src/ui-manage-nav.js): the bar is its last row, at the foot of the screen whatever the page does (it scrolls under it where it is too long), over the
-   home bar of an iPhone and out to both edges. Menu, the sections, the one you are in lit with floodlight along its top, and on the right what the page does. */
-:root{--mbar:50px}
+/* A page with the bar (src/ui-manage-nav.js): one line along the top, out to both edges, which stays there where a page scrolls. The sections, the one you are in
+   lit along its foot with its page's name under it, the cog, and on the right what the page does. Skip Ahead's own (.hx-foot) is at the foot. */
+:root{--mbar:52px}
 .screen.has-bar{--mpad:16px;display:flex;flex-direction:column}
-.screen.has-bar:not(#s-coach-run){padding-bottom:0;padding-inline:max(var(--mpad),var(--sal)) max(var(--mpad),var(--sar))}   /* the bar has the foot, and the home bar's room is in it */
-.has-bar > .wrap{flex:1 0 auto;width:100%;padding-bottom:10px}
+.screen.has-bar:not(#s-coach-run){padding-block:0 var(--sab);padding-inline:max(var(--mpad),var(--sal)) max(var(--mpad),var(--sar))}
+.has-bar > .wrap{flex:1 0 auto;width:100%;padding-block:8px}
 .screen:not(.has-bar) > .mbar{display:none}
-.mbar{position:sticky;bottom:0;z-index:5;display:flex;flex:none;align-items:stretch;min-height:calc(var(--mbar) + var(--sab));margin-inline:calc(-1*max(var(--mpad),var(--sal))) calc(-1*max(var(--mpad),var(--sar)));padding:0 max(8px,var(--sar)) var(--sab) var(--sal);border-top:1.5px solid var(--rule);background:#0a1711}
-.btn.mb-tab,.btn.mb-menu{display:flex;flex:none;align-items:center;justify-content:center;gap:8px;width:auto;min-width:52px;min-height:0;padding:3px 14px 0;border:0;border-right:1.5px solid var(--rule);border-radius:0;background:none;color:var(--chalk-dim);font:700 15px/1 var(--body);white-space:nowrap}
+.mbar{z-index:5;display:flex;flex:none;align-items:stretch;margin-inline:calc(-1*max(var(--mpad),var(--sal))) calc(-1*max(var(--mpad),var(--sar)));background:#0a1711}
+nav.mbar{position:sticky;top:0;min-height:calc(var(--mbar) + var(--sat));padding:var(--sat) max(var(--mpad),var(--sar)) 0 var(--sal);border-bottom:1.5px solid var(--rule)}
+.hx-foot{position:sticky;bottom:0;min-height:calc(50px + var(--sab));padding:0 max(8px,var(--sar)) var(--sab) var(--sal);border-top:1.5px solid var(--rule)}
+.btn.mb-tab,.btn.mb-cog{display:flex;flex:none;align-items:center;justify-content:center;width:auto;min-width:0;min-height:44px;margin:0;border:0;border-radius:0;background:none;color:var(--chalk-dim);font:700 16px/1.1 var(--body);white-space:nowrap}
+.btn.mb-tab{position:relative;flex-direction:column;gap:1px;min-width:clamp(62px,11.6vw,112px);padding:0 10px}
 .btn.mb-tab[hidden]{display:none}
+.btn.mb-cog{width:48px;padding:0}
+.btn.mb-cog svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .mb-back{display:none}   /* Escape's and a controller's B, seen by nobody */
-.mb-dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--flood)}   /* something there needs you: what, the page says */
+.mb-dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--flood)}   /* something there needs you: what, the list says */
 .mb-dot[hidden]{display:none}
-.btn.mb-tab{padding-inline:clamp(8px,1.7vw,18px)}
-.btn.mb-menu{padding-inline:clamp(8px,1.5vw,14px);color:var(--chalk)}
-.btn.mb-tab[aria-current]{background:var(--panel-hi);box-shadow:inset 0 3px 0 var(--flood);color:var(--chalk)}
+.mb-w1{position:relative}
+.mb-w1 > .mb-dot{position:absolute;top:0;left:calc(100% + 3px)}
+.btn.mb-tab[aria-current]{box-shadow:inset 0 -3px 0 var(--flood);color:var(--chalk)}
+.mbar .btn[aria-expanded="true"]{background:var(--panel-hi);color:var(--chalk)}
 .mb-tab b{font-weight:700;white-space:nowrap}
-.mbar svg{flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.mb-i{width:20px;height:20px}
+.mb-pg{width:0;min-width:100%;overflow:hidden;color:var(--chalk-dim);font:700 12px/1.15 var(--body);text-align:center;white-space:nowrap}   /* no wider for its name: the tabs never move */
+.mb-pg:empty{display:none}
 .mbar .btn:focus-visible,.mbar .btn.padfocus{outline-offset:-4px}   /* a ring stays inside its tab */
 .mb-side{display:flex;flex:1 1 auto;align-items:center;justify-content:flex-end;gap:8px;min-width:0;padding-left:8px}
-.mb-side > .btn{width:auto;min-height:44px;padding:2px 14px;font-size:14px;white-space:nowrap}
-@media (max-width:740px){ .mb-i{display:none} .btn.mb-tab,.btn.mb-menu{gap:5px;font-size:14px} .mb-dot{width:7px;height:7px} }
-@media (max-width:620px){ .btn.mb-tab,.btn.mb-menu{padding-inline:6px;font-size:13px} .mb-side{gap:6px} .mb-side > .btn,.mb-side .hz-acts .btn{padding-inline:9px} }
+.mb-side .btn{width:auto;min-height:44px;margin:0;padding:2px 14px;font-size:15px;white-space:nowrap}
+@media (max-width:740px){ .btn.mb-tab{font-size:14px;padding-inline:6px} .mb-w1 > .mb-dot{left:calc(100% + 1px);width:7px;height:7px} .mb-side{gap:6px} .mb-side .btn{padding-inline:10px;font-size:14px} }
+@media (max-width:620px){ .btn.mb-tab{padding-inline:3px;font-size:13px} .btn.mb-cog{width:44px} .mb-side{padding-left:4px} .mb-side .btn{padding-inline:8px;font-size:13px} .mb-pg{min-width:calc(100% + 6px);margin-inline:-3px;font-size:11px} .mb-pg{letter-spacing:-.15px} .btn.mb-tab[data-sec="home"]{min-width:80px} #hz-kick#hz-kick{padding-inline:7px} .mb-side > .btn.mb-go{padding-inline:6px} #hz-kick .hsub{letter-spacing:0;text-transform:none} }   /* Staff & Ground, whole */
 /* Squad with the bar: its cards fill what the bar leaves, and a player's panel lies over both */
 .hq-view.has-bar > .wrap{height:auto;min-height:0}
 @media (orientation:landscape) and (max-height:350px){   /* four deep at a shirt, 44px each, over the bar (and over an iPhone's home bar at 844x340) */
@@ -4754,17 +4756,13 @@ marker.tc-run path{fill:var(--chalk)}
   #s-coach-squad.hq-view.has-bar .hq-head{min-height:19px}
   .hq-view.has-bar .hq-head .lbl{line-height:.95}
 }
-/* Team with the bar: the slider and Kick Off stand in it under the column they were in, and the views at the top over the same column */
+/* Team with the bar */
 #s-coach-sheet.has-bar{--mpad:8px}
-#s-coach-sheet.has-bar > .wrap{padding-bottom:7px}
-#s-coach-sheet .mb-side{padding-left:4px}
-.hz-head.head > .hz-view:not([hidden]){display:grid;gap:0}
 .mb-side > .hz-acts{display:flex;gap:8px;align-items:center}
-@media (orientation:landscape) and (max-width:620px){ #s-coach-sheet .hz-head{grid-template-columns:minmax(0,1fr) auto var(--side)}#s-coach-sheet .hz-head:has(.hz-view[hidden]){grid-template-columns:minmax(0,1fr) auto}#s-coach-sheet .hz-head .hz-vs{display:none} }   /* the smallest phone: the title has the shirts' room, and the two ratings are under it (.hz-rate) */
 /* The Club page ("make the UI cleaner", the owner, 27 Dec 2026, his picture's look B): the club at the top, and under it two equal halves, the next match as one card and
    what the club runs, a row each. Both stretch to the bar, so there is no hole with fewer rows, and nothing scrolls. */
 .cb-wrap{gap:12px;padding-bottom:12px}
-.cb-main{display:grid;flex:1 1 auto;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;min-height:0;max-height:300px}
+.cb-main{display:grid;flex:1 1 auto;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;min-height:0;max-height:320px}
 .cb-next{display:flex;flex-direction:column;min-width:0;min-height:0;padding:12px 16px;border:1.5px solid var(--rule);border-radius:8px;background:var(--panel)}
 .cb-when{display:flex;flex:none;justify-content:space-between;gap:10px;margin:0;color:var(--chalk-dim);font:700 14px/1.25 var(--body);white-space:nowrap}
 #cb-when{min-width:0;overflow:hidden}
@@ -4951,7 +4949,7 @@ marker.tc-run path{fill:var(--chalk)}
 .mb-side > .btn.mb-go{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:112px;max-width:190px;padding:2px 14px;font-size:19px;line-height:1}
 .mb-go .mb-w{max-width:100%;overflow:hidden;white-space:nowrap}
 .mb-go .hsub{max-width:100%;margin:0;overflow:hidden;white-space:nowrap;letter-spacing:.02em;text-transform:none}
-@media (max-width:740px){ .mb-side > .btn.mb-go{min-width:88px;padding-inline:10px;font-size:16px}.mb-side{gap:6px}.mb-side > .btn{padding-inline:10px} }
+@media (max-width:740px){ .mb-side > .btn.mb-go{min-width:88px;padding-inline:10px;font-size:16px} }
 
 
 /* ===== How a page works, behind its ? (the owner, 26 Dec 2026: "it's clutter ... have a ? that a user can press if needed"; src/page-help.js) =====
@@ -5287,40 +5285,29 @@ marker.tc-run path{fill:var(--chalk)}
 /* The match's hint card: its tick is for a finger or a mouse; no controller button reaches it (Share turns the hints off and on, and the pause card has Hints) */
 body.dev-pad .hc .hc-tick{display:none}
 
-/* ===== Manage's menu: the page row, and the cards that come up from the bar (src/ui-manage-nav.js; the wireframe the owner picked, 29 Dec 2026) ===== */
-.mn-row{display:flex;flex:none;gap:10px;align-items:center;min-width:0}
-.mn-row[hidden]{display:none}
-.mn-seg{display:grid;flex:1 1 0;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);min-width:0}
-.mn-seg button{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:44px;padding:2px 6px;font-size:15px;white-space:nowrap}
-.mn-seg button > span{min-width:0;overflow:hidden}
-.mn-seg button[aria-pressed="true"] .mb-dot{background:#8a6400}   /* on the pressed page's chalk */
+/* ===== Manage's menu: the bar's end, and the cards that come down from it (src/ui-manage-nav.js; wireframe A, which the owner picked, 29 Dec 2026) ===== */
 .mn-end{display:flex;flex:none;align-items:center;gap:6px;margin:0;color:var(--chalk-dim);font:700 13px/1 var(--body);white-space:nowrap}
+.mn-end[hidden]{display:none}
 .mn-end b{color:var(--chalk);font:900 20px/1 var(--display);font-variant-numeric:tabular-nums}
 .mn-end.red b{color:var(--alert)}
-.has-bar.mn-many > .wrap > .head:not(.hz-head){display:none}   /* the row says which page it is */
-.screen.has-bar:is(#s-club,#s-coach-squad,#s-club-money,#s-club-leagues,#s-club-market,#s-club-deals,#s-club-sponsors,#s-club-works,#s-club-train,#s-club-info){padding-top:calc(var(--sat) + 8px)}
-.screen.has-bar:not(#s-coach):not(#s-coach-run) > .wrap{gap:8px}
+.has-bar:not(#s-coach,#s-coach-run) > .wrap > .head{display:none}   /* the tab says which page it is */
 @media (orientation:landscape) and (max-height:560px){
-  .screen.has-bar:is(#s-club-money,#s-club-leagues,#s-club-market,#s-club-deals,#s-club-sponsors,#s-club-works,#s-club-train,#s-club-info) > .wrap{flex:1 1 0;height:auto;min-height:0;padding-bottom:8px}
+  .screen.has-bar:is(#s-club-money,#s-club-leagues,#s-club-market,#s-club-deals,#s-club-sponsors,#s-club-works,#s-club-train,#s-club-info) > .wrap{flex:1 1 0;height:auto;min-height:0}
   .screen.has-bar:is(#s-club-money,#s-club-leagues,#s-club-market,#s-club-deals,#s-club-sponsors,#s-club-works,#s-club-train,#s-club-info){overflow:hidden}
 }
-/* Tactics: Team, Formation and Scout across the top, and Pick For Me */
-#s-coach-sheet.mn-many .hz-head.head{display:flex}
-#s-coach-sheet.mn-many .hz-head > :not(.hz-view):not(.hk-headbtns){display:none}
-#s-coach-sheet.mn-many .hz-head > .hz-view{flex:1 1 0;order:-1}
 #hz-how{min-width:76px}
 #hz-kick{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;max-width:190px;line-height:1.05}
 #hz-kick .hsub{max-width:100%;margin:0;overflow:hidden}
 .btn.hz-lead{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:44px;padding:2px 6px;font-size:14px}
 .btn.hz-lead span{min-width:0;overflow:hidden;white-space:nowrap}
 .btn.hz-lead[aria-pressed="true"]{border-color:var(--flood);box-shadow:inset 0 0 0 1px var(--flood)}
-/* a card up from the bar: over the button it came from */
-.modal.mn-pop{align-items:flex-end;justify-content:flex-start;padding:0 0 calc(var(--mbar) + var(--sab) + 8px) max(8px,var(--sal));background:rgba(4,12,9,.45)}
-.modal.mn-pop.mn-how{justify-content:flex-end;padding-inline:0 max(8px,var(--sar))}
-.mn-pop .card{display:flex;flex-direction:column;gap:6px;width:auto;min-width:210px;margin:0;padding:10px}
-.mn-pop .card .btn{min-height:44px;margin:0;padding-block:2px;font-size:15px}
-.mn-pop .card .btn[aria-pressed="true"]{border-color:var(--flood);box-shadow:inset 0 0 0 1px var(--flood)}
-.ph-hint.over::before{top:auto;bottom:-8px;right:auto;left:14px;transform:rotate(225deg)}
+/* a card down from the bar, under the button it came from; the bar itself stays in reach */
+.modal.mn-pop{top:calc(var(--mbar) + var(--sat));place-items:start;padding:4px max(8px,var(--sar)) 8px max(8px,var(--sal));background:rgba(4,12,9,.45)}
+.modal.mn-pop .card{display:flex;flex-direction:column;gap:0;justify-self:start;width:max-content;min-width:190px;max-width:100%;max-height:100%;margin:0;padding:4px;overflow:hidden auto}
+.modal.mn-pop .card .btn{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:46px;margin:0;padding:2px 12px;border:0;border-radius:6px;background:none;font-size:16px;text-align:left}
+.modal.mn-pop .card .btn[hidden],.mn-pop .card .mb-back{display:none}
+.modal.mn-pop .card .btn:is([aria-current],[aria-pressed="true"]){background:var(--panel-hi);box-shadow:inset 0 0 0 1.5px var(--flood)}
+.mn-why{display:flex;align-items:center;gap:6px;color:var(--chalk-dim);font-size:13px;white-space:nowrap}
 /* Staff & Ground and Fundraising: one list, its two groups named */
 .wk-lbl .lbl{margin:4px 0 0}
 .ev-row .up{color:var(--flood)}
@@ -5336,8 +5323,9 @@ body.dev-pad .hc .hc-tick{display:none}
 #ci-history{align-self:flex-start;width:auto;min-height:44px;padding:2px 22px}
 #hz-note .hz-leads{display:flex;flex-direction:column;justify-content:center;gap:6px;height:100%}
 #hz-note .btn.hz-lead{background:var(--panel)}
-.mb-side .hz-acts .btn{width:auto;min-height:44px;margin:0;padding:2px 14px;font-size:14px;white-space:nowrap}
 .mb-side .hz-acts #hz-kick{font-size:20px}
+@media (max-width:740px){ .mb-side .hz-acts{gap:6px} .mb-side .hz-acts #hz-kick{font-size:17px;max-width:112px} #hz-how#hz-how{min-width:0} }
+@media (max-width:620px){ .mb-side .hz-acts #hz-auto{max-width:62px;white-space:normal;line-height:1.05} }
 .lg-foot{align-items:center;padding-block:0;padding-right:0}
 .lg-foot b{flex:1 1 0;text-align:left}
 .lg-see.btn{flex:none;width:auto;min-height:44px;margin:0;padding:2px 16px;border-width:0 0 0 1.5px;border-radius:0;font-size:15px}
@@ -5364,12 +5352,10 @@ body.dev-pad .hc .hc-tick{display:none}
 .wk-line.wk-head:not(:has(> :nth-child(2))) > b{text-align:left}
 #hz-note .btn.hz-lead{flex-direction:column;gap:3px}
 #hz-note .btn.hz-lead > *{flex:none;max-width:100%;text-align:center}
+#s-club-money.has-bar .cm-lists{flex:1 1 auto}
 #s-club-money.cm-near .cm-lists:not(.ci-n1) .ci-rows li{padding:3px 0}
 #s-club-money.cm-near .cm-lists .ci-rows li b{font-size:19px}
 
-.btn.mb-tab{position:relative}
-.mb-tab > .mb-dot{position:absolute;top:7px;right:5px}
-#s-coach-sheet.mn-many .hz-head .btn#hz-auto{min-height:44px}
 @media (orientation:landscape) and (max-height:345px){ .has-bar #sp-side{padding-block:2px} }
 @media (orientation:landscape) and (min-height:346px){ .has-bar .ci-lists.ci-n1 .ci-rows li{min-height:clamp(62px,calc(26vh - var(--sab)/2),112px)} }
 @media (orientation:landscape) and (min-width:740px) and (max-height:345px){ #s-coach-sheet{--side:max(258px,32%)} }
@@ -5401,11 +5387,6 @@ body.dev-pad .hc .hc-tick{display:none}
   .has-bar #mk-side#mk-side .hz-st.at .v{font-size:13px}
   .has-bar #mk-side#mk-side .mk-vs b{font-size:14px}
 }
-.mn-line{display:none}
-.mn-many .mn-line{display:flex;flex:none;gap:10px;align-items:center}
-.mn-line > .mn-row{flex:1 1 0}
-.mn-line > .btn{flex:none;width:auto;min-height:44px;margin:0;padding:2px 16px;font-size:15px}
-.mn-line > .btn[hidden]{display:none}
 .screen.has-bar > .lg-wrap{flex:1 1 0;height:auto;min-height:0}
 #hz-kick#hz-kick{padding-inline:14px}
 /* Board: its lists have the room there is, and History stays under them */
@@ -5429,7 +5410,6 @@ body.dev-pad .hc .hc-tick{display:none}
   :root:not(:lang(en)) .has-bar #mk-side#mk-side .hz-st :is(.k,.v,.v span){line-height:.85}
   :root:not(:lang(en)) .has-bar #wk-side{gap:2px;padding-block:2px}
 }
-#s-coach-sheet.mn-many .hz-head{margin-inline:8px}   /* the row as wide as every other page's */
 .hy-player.mk-row.ev-row{grid-template-columns:minmax(0,1.1fr) minmax(0,auto)}
 .hy-player.mk-row.ev-row > .mk-cost > span{white-space:normal;text-align:right;line-height:1.1}
 @media (max-height:345px){ #wk-main .wk-cup .wk-cab{display:none} #wk-main .wk-pic{min-height:80px} #wk-main .wk-cup{grid-column:1/-1} }

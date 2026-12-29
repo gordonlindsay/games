@@ -56,7 +56,7 @@ let hkNatHub = false;                                  // both jobs (Club 3): th
 /* Back to the hub of the job in use: a club's (src/ui-club.js) while club mode's screens are up, else the nation's. */
 const hcHome = advanced => (hcClubMode || (typeof clubLinked === 'function' && clubLinked()) ? clubHubOpen(advanced) : hcHubOpen(advanced));   // both jobs (Club 3): the club's hub is home to both
 const hcHubBack = () => (hkNatHub && clubLinked() ? hcHubOpen() : hcHome());   // Back: the job's own page
-/* Manage's bar and its page row: src/ui-manage-nav.js. */
+/* Manage's bar: src/ui-manage-nav.js. */
 /* The first tab's name: the nation's where its page was the last of the two up, or there is no club. */
 const mbarHome = () => (hkNatHub || (!hcClubMode && !clubLinked()) ? T_('Nation') : T_("Club##the club's own page"));
 /* A tab: held by the page's own hold alone, which goes by place (tapUp, src/career-life.js): the second of a double tap does nothing on the page it brought up, and
@@ -686,6 +686,7 @@ function renderHcSheet() {
   hkFlash = []; hzViewDraw();
   $('hz-kick').innerHTML = `${T_('Kick Off')}<span class="hsub" data-hfit="11">${esc(T_('v {0}', sideName(f.teams[f.opp])))}</span>`;   // against whom: the title is a screen reader's now
   careerFit($('s-coach-sheet')); hzLayout();
+  { const v = $('hz-kick').querySelector ? $('hz-kick').querySelector('.hsub') : null; if (v && v.scrollWidth > v.clientWidth + 1) { $('hz-kick').setAttribute('aria-label', T_('Kick Off') + ', ' + v.textContent); v.remove(); } else $('hz-kick').removeAttribute('aria-label'); }   // a long name on the smallest phone: whole or not at all, still a screen reader's
 }
 /* The corner the backs leave: a note (a swap, Pick For Me's answer) with Undo. The captain and the goal kicker are marked on their cards, and set here too: the two buttons come up with one of the seven shown (hzLeads), in the room the backs leave. */
 function hzNoteHtml(S) {
@@ -986,34 +987,31 @@ function hzInfoOpen(el) {
   if (!id) return false;
   return hcManOpen(id, { to:'sheet', pick:hkPick, cmp:hkCmp, note:hkNote && !hkNote.undo ? hkNote : null });   // a swap's Undo would take back what he did there too (Make Captain)
 }
-/* A controller's way about the sheet (navMove, src/input-devices.js): the pitch and the toggle over it on the left; on the right the panel, its
-   list a row at a time, scrolling as it goes, or the tactics, a row of choices at a time; then the bar under both. Down past
-   the last of either side is Kick Off. Null leaves it to the usual rule. */
+/* A controller's way about the sheet (navMove, src/input-devices.js): the bar over both sides, with Kick Off at
+   its end; the pitch on the left; on the right the panel, its list a row at a time, scrolling as it goes, or the tactics, a
+   row of choices at a time. Up past the first of either side is the bar. Null leaves it to the usual rule. */
 function hzNav(el, dx, dy, cands) {
   const L = $('hz-blist'), rows = hzCards().filter(r => cands.includes(r)), at = rows.indexOf(el), box = L.getBoundingClientRect(), mid = e => { const r = e.getBoundingClientRect(); return r.top + r.height/2; };
   const near = (list, y) => list.reduce((a, c) => (!a || Math.abs(mid(c) - y) < Math.abs(mid(a) - y) ? c : a), null), seen = rows.filter(r => mid(r) > box.top && mid(r) < box.bottom);
-  const inside = sel => cands.filter(c => c.closest(sel)), bar = inside('.mbar'), acts = inside('#hz-acts'), left = inside('.hz-left'), tac = inside('#hz-tac, #hz-plan'), head = inside('.hz-head'), kick = cands.includes($('hz-kick')) ? $('hz-kick') : null;   // away while two are side by side on a short phone
-  const top = ['hz-go', 'hz-x'].map($).find(b => b && cands.includes(b)), names = cands.filter(c => c.classList.contains('hz-who')), over = navNearest(head, el, 0, -1) || head[head.length - 1] || el;   // over the column and the pitch: the head's buttons
-  if (bar.includes(el)) {                               // the bar, one row: Menu, the sections, Play, Watch or Instant and Kick Off
+  const inside = sel => cands.filter(c => c.closest(sel)), bar = inside('.mbar'), left = inside('.hz-left'), tac = inside('#hz-tac, #hz-plan');
+  const top = ['hz-go', 'hz-x'].map($).find(b => b && cands.includes(b)), names = cands.filter(c => c.classList.contains('hz-who')), all = [...left, ...tac, ...names, ...seen], over = navNearest(bar, el, 0, -1) || navOver(bar, el, -1) || bar[0] || el;   // over both sides: the bar
+  if (bar.includes(el)) {                               // the bar, one row: the sections, the cog, Pick For Me, Play, Watch or Instant, and Kick Off
     if (dx) return navNearest(bar, el, dx, 0) || el;
-    if (dy > 0) return el;
-    return acts.includes(el) ? (tac.length ? navOver(tac, el, -1) || tac[tac.length - 1] : seen[seen.length - 1] || rows[rows.length - 1] || top || over) : navOver(left, el, -1) || left[left.length - 1] || over;
+    return dy < 0 ? el : navNearest(all, el, 0, 1) || navOver(all, el, 1) || left[0] || el;
   }
   if (tac.includes(el)) {                               // the tactics: along a row, and the choice over or under in the next
     if (dx) return navNearest(tac.filter(c => c.dataset.tac === el.dataset.tac), el, dx, 0) || (dx < 0 && near(left, mid(el))) || el;
-    return navOver(tac, el, dy) || (dy > 0 ? kick || el : over);
+    return navOver(tac, el, dy) || (dy > 0 ? el : over);
   }
   if (!el.closest('.hz-right')) {
-    const up = head.includes(el);
-    if (dx > 0) return navNearest(up ? head : left, el, 1, 0) || (up ? el : near(tac, mid(el)) || names[0] || near(seen, mid(el)) || kick || el);
-    if (dx || !dy) return navNearest(up ? head : left, el, dx, dy) || el;
-    if (up) return dy < 0 ? el : navNearest([...left, ...tac, ...names, ...seen], el, 0, 1) || navOver([...left, ...tac, ...names, ...seen], el, 1) || left[0] || kick || el;
-    return navNearest(left, el, 0, dy) || navOver(left, el, dy) || (dy > 0 ? kick || bar[0] || el : over);
+    if (dx > 0) return navNearest(left, el, 1, 0) || near(tac, mid(el)) || names[0] || near(seen, mid(el)) || el;
+    if (dx || !dy) return navNearest(left, el, dx, dy) || el;
+    return navNearest(left, el, 0, dy) || navOver(left, el, dy) || (dy > 0 ? el : over);
   }
   const across = at < 0 && dx ? navNearest(inside('#hz-panel').filter(c => !rows.includes(c)), el, dx, 0) : null;
   if (dx) return dx > 0 ? across || el : across || near(left, mid(el)) || el;
-  if (at >= 0) return rows[at + dy] || (dy > 0 ? kick || el : top || names[0] || over);
-  if (dy > 0) return el.classList.contains('hz-who') && $('hz-go') && cands.includes($('hz-go')) ? $('hz-go') : el.classList.contains('hz-who') && names.length > 1 && top ? top : seen[0] || rows[0] || kick || el;
+  if (at >= 0) return rows[at + dy] || (dy > 0 ? el : top || names[0] || over);
+  if (dy > 0) return el.classList.contains('hz-who') && $('hz-go') && cands.includes($('hz-go')) ? $('hz-go') : el.classList.contains('hz-who') && names.length > 1 && top ? top : seen[0] || rows[0] || el;
   return !el.classList.contains('hz-who') && names.length > 1 ? names[el.id === 'hz-x' ? 1 : 0] : over;
 }
 /* Y or X on a controller: the player sheet of the one under the ring. True when it opened. */

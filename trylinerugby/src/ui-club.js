@@ -256,9 +256,6 @@ const CLUB_DESK = { money:() => clubMoneyShow(), deals:() => clubDealsOpen(), ma
    tile, across both columns, was nearer to the left of Tickets than Market beside it. */
 function clubDeskNav(el, dx, dy, cands) {
   const D = el && el.closest ? el.closest('.cb-desk') : null;
-  if (!D && dy < 0 && !dx && el && el.closest && el.closest('#s-club .mbar')) {   // up from the Club page's bar: what is over it, a button on the card or the last row, never past them to the head
-    const box = e => e.getBoundingClientRect(), r = box(el), all = cands.filter(e => e.closest('.cb-foot, .cb-tiles')).sort((a, b) => box(b).bottom - box(a).bottom); return all.find(e => box(e).left < r.right && box(e).right > r.left) || all.find(e => e.closest('.cb-tiles')) || null;
-  }
   if (!D) return null;
   if (dx && !dy && D.matches('.cb-tiles')) return (dx < 0 && cands.filter(e => e.closest('.cb-foot')).pop()) || el;   // a row of the Club page: across to the card's button nearest it, if there is one, and no further
   const at = e => e.getBoundingClientRect(), r = at(el), all = [...D.children].filter(e => e !== el && cands.includes(e)), by = (a, b) => Math.abs(at(a).top - at(b).top) < 4;
@@ -469,10 +466,10 @@ function renderClubMoney() {
 /* Every line of both seasons on the screen with no scroll: a season a club was really run in has eleven to fifteen of them, and the Total was under the
    screen at 844x390 (the owner's test, 25 Dec 2026). As large as there is room for, then as it was (cm-mid), closer (cm-tight) and closer still (cm-tighter), only as far as it takes. */
 function cmFit() {
-  const s = $('s-club-money'), B = $('cm-body'), over = () => s.scrollHeight > s.clientHeight || (s.classList.contains('has-bar') && !!B.lastElementChild && B.lastElementChild.getBoundingClientRect().bottom > $('cm-bar').getBoundingClientRect().top - 6);
+  const s = $('s-club-money'), B = $('cm-body'), over = () => s.scrollHeight > s.clientHeight || (s.classList.contains('has-bar') && !!B.lastElementChild && B.lastElementChild.getBoundingClientRect().bottom > innerHeight - 6);
   s.classList.remove('cm-near', 'cm-mid', 'cm-tight', 'cm-tighter'); careerFit(s);
   for (const c of ['cm-near', 'cm-mid', 'cm-tight', 'cm-tighter']) { if (!over()) break; s.classList.remove('cm-near'); s.classList.add(c); careerFit(s); }
-  hzFitAll(s);                                         // the pages' row
+  hzFitAll(s);
 }
 if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => { if (!$('s-club-money').hidden) cmFit(); });
 clubTap('cm-back', () => cmAt, () => clubHubOpen());   // the hub, or at the close season its screen (clubHubOpen opens it)

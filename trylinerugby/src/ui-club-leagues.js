@@ -92,14 +92,14 @@ clubTap('lg-back', () => lgAt, () => hcHubBack());
 /* A controller: the ladder is one column, so Up and Down go rung by rung; across to the table (it scrolls), and back to the league it is of. Over both, the head. */
 function lgNav(el, dx, dy, cands) {
   if (!el || !el.closest) return null;
-  const S = $('s-club-leagues'), on = S.querySelector('.lg-rung[aria-pressed="true"]'), list = $('lg-list'), up = S.querySelector('.mn-seg [aria-pressed="true"]') || $('lg-back'), tab = $('lg-side').querySelector('.lg-see'), can = b => (b && cands.includes(b) ? b : null);
+  const S = $('s-club-leagues'), on = S.querySelector('.lg-rung[aria-pressed="true"]'), list = $('lg-list'), up = S.querySelector('.mb-tab[aria-current]') || $('lg-back'), tab = $('lg-side').querySelector('.lg-see'), can = b => (b && cands.includes(b) ? b : null);
   if (el.classList.contains('lg-rung')) {
     const all = [...S.querySelectorAll('.lg-rung')], at = all.indexOf(el);
     return dy ? all[at + dy] || (dy < 0 ? can(up) || el : null) : dx > 0 ? can(list) || can(tab) || el : el;
   }
   if (el === list) return dx < 0 ? on : dx > 0 ? el : dy < 0 ? can(up) || el : can(tab);
   if (el === tab) return dx < 0 ? on : dx > 0 ? el : dy < 0 ? can(list) || can(up) || el : null;
-  return dy > 0 && el.closest('.mn-row, .head') ? on : null;   // along the head as anywhere
+  return dy > 0 && el.closest('.mbar, .head') ? on : null;   // along the head as anywhere
 }
 CLUB_SCREENS.push('s-club-leagues');                   // Escape is its Back (src/ui-club.js)
 DEFAULT_FOCUS['s-club-leagues'] = () => lgRung(lgPick) || $('lg-back');

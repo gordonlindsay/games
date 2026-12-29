@@ -47,6 +47,5 @@ function hzPlanUse() {
 }
 {
   const late = f => e => { if (!careerTapEarly(e, hkSheetAt)) f(e); };
-  $('hz-v-scout').addEventListener('click', late(() => hzViewSet('scout')));
   $('hz-use').addEventListener('click', late(() => hzPlanUse()));
 }
