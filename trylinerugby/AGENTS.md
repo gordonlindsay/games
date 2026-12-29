@@ -38,10 +38,14 @@ belong to the game and are not clutter to tidy away:
   page is one tap away.
 - A page says what is: numbers, names, news, what a choice does, and on a button
   that cannot be pressed why not or when, in a few words (`phOff`). It never says
-  how it works: that is behind the page's ? (`PAGE_HELP`, `src/page-help.js`), and
+  how it works: that is Help with This Page, in Menu (`PAGE_HELP`, `src/page-help.js`), and
   one hint of it comes up the first time (the owner, 26 Dec 2026: "otherwise it's
   clutter"). An empty panel says what to do in three words at most: "Tap a
   Player". `tools/page-help.mjs` holds every page of Manage to this.
+- Manage has one menu (the owner, 29 Dec 2026, chosen from a wireframe): Club, Squad,
+  Tactics and Finances along the foot, and that section's pages along the top
+  (`src/ui-manage-nav.js`). A new page is a page of one of them. No title, Back, ? or
+  way across in a page's corner, and nothing in two places.
 - A new control copies one that exists. Do not add a third style of label or
   selected state. (Manage's bar has its own, the page you are on lit along its
   top: the owner chose it from a picture, 26 Dec 2026. Nothing else uses it.)

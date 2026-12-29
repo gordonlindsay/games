@@ -746,7 +746,7 @@ function playTest(real, kicker) {
     ok(/Growing|Prime|Declining/.test(card) && /Special Skills/.test(card) && /Starts This Year/.test(card) && /Years in Squad/.test(card) && /Caps/.test(card), 'his stage, special skills, caps, starts this year and years in the squad');
     ok(drew(() => U.manBack()) === 's-coach-squad' && U.sel().size === U.HC.squad - 1 && !U.sel().has(one), 'Back: Squad Day as it was left, the 11 kept');
     U.squadTap(one); ok(U.sel().size === U.HC.squad && U.sel().has(one), 'his tick box again: back in, 12');
-    ok(U.keyOpen($('hq-key')) && !$('m-hkey').hidden && ($('hk-keylist').innerHTML.match(/<li>/g) || []).length === 6 && ['Captain', 'Goal Kicker', 'Form', 'Special Skill', 'Potential', 'Fitness'].every(w => $('hk-keylist').innerHTML.includes(`<b data-fit>${w}</b>`)), 'the Key from Squad Day: Captain, Goal Kicker, Form, Special Skill, Potential and Fitness, each with what it means');
+    ok(U.keyOpen(null) && !$('m-hkey').hidden && ($('hk-keylist').innerHTML.match(/<li>/g) || []).length === 6 && ['Captain', 'Goal Kicker', 'Form', 'Special Skill', 'Potential', 'Fitness'].every(w => $('hk-keylist').innerHTML.includes(`<b data-fit>${w}</b>`)), 'the Key from Squad Day: Captain, Goal Kicker, Form, Special Skill, Potential and Fitness, each with what it means');
     ok(U.keyClose() && $('m-hkey').hidden && !U.keyClose(), 'Close: the Key gone');
     ok(H.announce() && U.get().stage === 'tests', 'Announce Squad');
     // the team sheet (the match-day sheet since 22 Dec 2026): the armband on the captain alone, the leaders in the pitch's corner, a player
@@ -755,12 +755,15 @@ function playTest(real, kicker) {
     const grid = () => $('hz-pitch').innerHTML, s0 = H.sheet(U.get());
     const capCard = () => grid().split('<button class="hz-pl').filter(c => c.includes('hk-arm hz-armb'));
     ok(capCard().length === 1 && capCard()[0].includes(`>${H.name(H.man(U.get(), s0.c))}<`) && capCard()[0].includes('>Captain<') && !/data-c=|>C</.test(grid()), 'the Captain armband on the captain\'s card alone, and no C on every card');
-    ok(/id="hz-c"/.test(grid()) && /id="hz-k"/.test(grid()) && grid().includes(`>${H.name(H.man(U.get(), s0.k))}<`), 'the leaders in the pitch\'s corner: Captain and Goal Kicker, each a button');
-    const shirt = s0.xi.findIndex(id => id !== s0.c) + 1, other = s0.xi[shirt - 1];
-    U.sheetTap(other);
+    const cardOf = id => grid().split('<button class="hz-pl').find(c => c.includes(`data-id="${id}"`)) || '', boots = () => grid().split('<button class="hz-pl').filter(c => c.includes('class="hz-boot"'));
+    ok(!/id="hz-[ck]"/.test(grid() + $('hz-note').innerHTML) && boots().length === 1 && boots()[0] === cardOf(s0.k) && boots()[0].includes(`>${H.name(H.man(U.get(), s0.k))}<`), 'the goal kicker\'s boot on their card alone, and with nobody shown neither leader\'s button is up (29 Dec 2026)');
+    const shirt = s0.xi.findIndex(id => id !== s0.c && id !== s0.k) + 1, other = s0.xi[shirt - 1], pressed = k => (new RegExp(`id="hz-${k}" aria-pressed="(true|false)"`).exec($('hz-note').innerHTML) || [])[1];
+    U.sheetTap(s0.c); ok(pressed('c') === 'true' && pressed('k') === String(s0.k === s0.c), 'the captain shown: Captain and Goal Kicker in the pitch\'s corner, each a button, Captain pressed'); U.sheetCancel();
+    U.sheetTap(s0.k); ok(pressed('k') === 'true' && pressed('c') === String(s0.k === s0.c), 'the kicker shown: Goal Kicker pressed'); U.sheetCancel();
+    U.sheetTap(other); ok(pressed('c') === 'false' && pressed('k') === 'false', 'anybody else of the seven: both there, neither pressed');
     const tray = $('hz-tray').innerHTML;
     // (the owner, 25 Dec 2026) the panel beside the pitch shows him alone, the way in staying where it is; until then the tray took their place, with a suggested sub beside him
-    ok(!$('hz-tray').hidden && !$('hz-acts').hidden && tray.includes(`data-player="${other}"`) && (tray.match(/data-player="/g) || []).length === 1 && (tray.match(/class="hz-st(?: at)?"/g) || []).length === 6, 'a player shown: him alone in the panel, his rating and five skills, his name a button to his sheet, the slider and Kick Off still there');
+    ok(!$('hz-tray').hidden && !$('hz-acts').hidden && tray.includes(`data-player="${other}"`) && (tray.match(/data-player="/g) || []).length === 1 && (tray.match(/class="hz-st(?: at)?"/g) || []).length === 6, 'a player shown: him alone in the panel, his rating and five skills, his name a button to his sheet, Watch and Kick Off still there');
     ok(drew(() => U.manOpen(other, { to:'sheet', pick:other })) === 's-coach-player' && /id="hn-cap"/.test($('hn-card').innerHTML), 'the tray\'s name: their sheet, Make Captain on it (in the seven)');
     ok(U.manCaptain() && H.sheet(U.get()).c === other && !/id="hn-cap"/.test($('hn-card').innerHTML) && /hk-arm hn-arm/.test($('hn-card').innerHTML) && !U.manCaptain(), 'Make Captain on the sheet: the armband theirs, the button gone');
     ok(drew(() => U.manBack()) === 's-coach-sheet' && U.sheetState().pick === other && !$('hz-tray').hidden, 'Back: the team sheet with the player still picked up');
@@ -830,8 +833,8 @@ function playTest(real, kicker) {
   const U = T.coach, st = D.settings(), was = [st.kids, st.diff], M = () => T.M;
   st.kids = false; st.diff = 1;
   const html = read('index.html');
-  { const sheet = (html.match(/<section class="screen" id="s-coach-sheet"[\s\S]*?<\/section>/) || [''])[0], acts = (sheet.match(/<div class="hz-acts"[\s\S]*?<\/div><button[\s\S]*?<\/div>/) || [''])[0];
-    ok(/<button id="hz-sim"[^>]*>Instant<\/button>/.test(html) && !/>Sim</.test(html) && [...acts.matchAll(/<button[^>]*id="(hz-[a-z]+)"/g)].map(m => m[1]).join() === 'hz-play,hz-watch,hz-sim,hz-kick', 'the team sheet: a slider of Play, Watch and Instant in that order, then Kick Off (26 Dec 2026), no Sim'); }
+  { const sheet = (html.match(/<section class="screen" id="s-coach-sheet"[\s\S]*?<\/section>/) || [''])[0], acts = (sheet.match(/<div class="hz-acts"[\s\S]*?<\/div>/) || [''])[0], how = (html.match(/<div class="modal[^"]*" id="m-how"[\s\S]*?<\/div>/) || [''])[0], ids = s => [...s.matchAll(/<button[^>]*id="(hz-[a-z]+)"/g)].map(m => m[1]).join();
+    ok(/<button[^>]* id="hz-sim"[^>]*>Instant<\/button>/.test(how) && !/>Sim</.test(html) && ids(acts) === 'hz-how,hz-kick' && ids(how) === 'hz-play,hz-watch,hz-sim,hz-howx', 'the team sheet: how it is played, then Kick Off; behind the first a card of Play, Watch and Instant in that order and Close (29 Dec 2026), no Sim'); }
   // determinism: the same fixture and the same seven, the same Instant, to the byte
   U.end(); U.start({ nat:'FRA', cat:'men', seed:12 }); U.announce();
   const snap = JSON.stringify(U.get()), a = U.sim(), ja = canon(U.get());
@@ -841,12 +844,12 @@ function playTest(real, kicker) {
   const seeds = new Set([1, 2, 3, 4, 5].map(r => U.seedFor(U.get(), 'champ', r)).concat([U.seedFor(U.get(), 'summer', 0), U.seedFor(U.get(), 'world', 0), U.seedFor({ ...U.get(), year:2 }, 'champ', 0), U.seedFor({ ...U.get(), seed:13 }, 'champ', 0)]));
   ok(seeds.size === 9, 'every fixture its own seed: the round, the window, the year and the job each change it');
   ok(alt != null, 'a man from the 12 outside the seven');
-  // the slider: on Watch till it is moved, then where it was left; Kick Off the yellow one and the first focus
+  // Play, Watch or Instant: Watch till another is picked, then that one; Kick Off the yellow one and the first focus
   U.set(JSON.parse(snap)); U.sheetOpen();
-  ok(U.get().layer === 'watch' && $('hz-kick').classList.contains('primary') && U.first('s-coach-sheet') === $('hz-kick'), 'a job whose slider was never moved: Watch, Kick Off the first focus');
-  U.sheetLayer('play'); ok(U.get().layer === 'play' && U.clean(JSON.parse(JSON.stringify(U.get()))).layer === 'play', 'moved to Play: kept, and Play when the save is read back');
+  ok(U.get().layer === 'watch' && $('hz-how').textContent === 'Watch' && $('hz-kick').classList.contains('primary') && U.first('s-coach-sheet') === $('hz-kick') && U.first('m-how') === $('hz-watch'), 'a job where none was ever picked: Watch, Kick Off the first focus');
+  U.sheetLayer('play'); ok(U.get().layer === 'play' && $('hz-how').textContent === 'Play' && U.clean(JSON.parse(JSON.stringify(U.get()))).layer === 'play', 'Play picked: kept, and Play when the save is read back');
   U.set(JSON.parse(snap)); U.sheetOpen(); U.simGo(); $('hr-go').click(); U.sheetOpen();
-  ok(U.get().layer === 'instant' && U.first('s-coach-sheet') === $('hz-kick'), 'an Instant game: the slider stays on Instant (what it shows: tools/coach-sheet.mjs)');
+  ok(U.get().layer === 'instant' && $('hz-how').textContent === 'Instant' && U.first('s-coach-sheet') === $('hz-kick'), 'an Instant game: the button stays on Instant (what it shows: tools/coach-sheet.mjs)');
   reload('the layer remembered');
   // no re-roll: Play, a score, Instant refused, quit: the Test finished without you from the score so far, recorded, never played again
   U.set(JSON.parse(snap)); const f = U.ahead(U.get());
@@ -1218,10 +1221,10 @@ await (async () => {
         $('hn-back').click(); out.squadBack = [on(), U.sel().size === n]; q('#hq-cols [data-tick]').click(); $('hq-go').click();
         $('hk-play').click(); const sh = T.coach.sheet(U.get()), him = sh.xi.find(id => id !== sh.c); U.sheetTap(him); q('#hz-tray .hz-who.a').click(); out.sheet = [on(), $('hn-title').textContent === T.coach.name(T.coach.man(U.get(), him))];
         $('hn-back').click(); out.sheetBack = [on(), !$('hz-tray').hidden, !!q('#hz-tray [data-player]')];
-        U.sheetCancel(); $('hz-c').click(); const to = T.coach.sheet(U.get()).xi.find(id => id !== T.coach.sheet(U.get()).c); q(`#hz-pitch .hz-pl[data-id="${to}"]`).click(); out.panelCap = [true, T.coach.sheet(U.get()).c === to, $('hz-tray').hidden, document.querySelectorAll('#hz-pitch .hz-armb').length];
-        $('hz-key').click(); out.sheetKey = !$('m-hkey').hidden; $('hk-keyclose').click(); out.sheetKeyClose = $('m-hkey').hidden;
+        U.sheetCancel(); const to = T.coach.sheet(U.get()).xi.find(id => id !== T.coach.sheet(U.get()).c); q(`#hz-pitch .hz-pl[data-id="${to}"]`).click(); const bare = $('hz-c').getAttribute('aria-pressed'); $('hz-c').click(); out.panelCap = [bare === 'false' && $('hz-c').getAttribute('aria-pressed') === 'true', T.coach.sheet(U.get()).c === to, U.sheetState().pick === to && !$('hz-tray').hidden, document.querySelectorAll('#hz-pitch .hz-armb').length];
+        q('#hz-bar [data-mn-menu]').click(); const menu = !$('m-menu').hidden && !$('mn-help').hidden; $('mn-help').click(); out.sheetKey = menu && $('m-menu').hidden && !$('m-hkey').hidden; $('hk-keyclose').click(); out.sheetKeyClose = $('m-hkey').hidden;
         out.legend = 4;
-        let pom = null, seen = null; for (let i = 0; i < 5 && !pom && U.get().stage === 'tests'; i++) { U.sheetOpen(); $('hz-sim').click(); $('hz-kick').click(); pom = q('#hr-news [data-player]'); seen = U.last() || seen; if (!pom) $('hr-go').click(); }
+        let pom = null, seen = null; for (let i = 0; i < 5 && !pom && U.get().stage === 'tests'; i++) { U.sheetOpen(); $('hz-how').click(); $('hz-sim').click(); $('hz-kick').click(); pom = q('#hr-news [data-player]'); seen = U.last() || seen; if (!pom) $('hr-go').click(); }
         // the last card kept before Next cleared it: after five Tests lost the fallback had nothing to use, so the check failed whenever the
         // random stream gave five defeats (the review of Stage 3: 1 run in 3; after its fixes, every run)
         if (!pom && (U.last() || seen)) { const xi = T.coach.sheet(U.get()).xi; U.setLast({ ...(U.last() || seen), sim:false, pomId:xi[3] }); U.afterMatch(); pom = q('#hr-news [data-player]'); out.pomFallback = true; }   // five Tests lost (the other side's man each time): the card as a win's would be
@@ -1236,8 +1239,8 @@ await (async () => {
       ok(J(f.squad) === J(['s-coach-player', true]) && J(f.squadBack) === J(['s-coach-squad', true]), `Chromium: a man's row on Squad Day opens his sheet, Back to Squad Day with the picks kept (${J(f.squad)} ${J(f.squadBack)})`);
       ok(J(f.key) === J([true, 6]) && f.keyEsc === true, `the Key from his sheet: six marks; Escape closes it (${J(f.key)}, ${f.keyEsc})`);
       ok(J(f.sheet) === J(['s-coach-player', true]) && J(f.sheetBack) === J(['s-coach-sheet', true, true]), `the tray's name opens that player's sheet, Back to the team sheet with them still picked up (${J(f.sheet)} ${J(f.sheetBack)})`);
-      ok(J(f.panelCap) === J([true, true, true, 1]), `Captain in the pitch's corner, then a player: the armband theirs, one armband on the sheet (${J(f.panelCap)})`);
-      ok(f.sheetKey === true && f.sheetKeyClose === true, `the team sheet's Key (${f.sheetKey}, ${f.sheetKeyClose})`);
+      ok(J(f.panelCap) === J([true, true, true, 1]), `a player, then Captain in the pitch's corner: the armband theirs, the button pressed, them still shown, one armband on the sheet (${J(f.panelCap)})`);
+      ok(f.sheetKey === true && f.sheetKeyClose === true, `the team sheet's Key, by Help with This Page in Menu (${f.sheetKey}, ${f.sheetKeyClose})`);
       ok(f.result === 's-coach-player' && f.resultBack === 's-coach-result', `the player of the match opens his sheet, Back to the result (${f.result}, ${f.resultBack}${f.pomFallback ? ', after five Tests lost' : ''})`);
       ok(J(f.retired) === J(['s-coach-player', true, true]) && f.retiredBack === 's-coach-close' && J(f.academy) === J(['s-coach-player', true]) && f.academyBack === 's-coach-close', `the close season's retired and academy names open their sheets, Back to the close season (${J(f.retired)} ${f.retiredBack} ${J(f.academy)} ${f.academyBack})`);
       ok(!errors.length, `the sheet's ways in and out: no page errors (${errors.join('; ')})`);
@@ -1304,19 +1307,22 @@ await (async () => {
       await page.evaluate(() => { const U = window.__tryline.coach; document.getElementById('hn-back').click(); U.announce(); U.sheetOpen(); });
       // the team sheet: everywhere the ring can go from where it starts, in any direction (a fixed walk of moves found the leaders' corner only
       // while the action row had two buttons; Stage 5's Watch, merged 22 Dec 2026, made it three and moved where each move lands)
-      const reach = () => page.evaluate(() => { const T = window.__tryline, L = document.getElementById('s-coach-sheet'), key = el => el.id || [...el.classList].filter(c => c !== 'padfocus' && c !== 'btn').join('.');
+      const reach = (at = 's-coach-sheet') => page.evaluate(at => { const T = window.__tryline, L = document.getElementById(at), key = el => el.id || [...el.classList].filter(c => c !== 'padfocus' && c !== 'btn').join('.');
         const first = T.navMove(0, 0, 0), seen = new Map([[first, key(first)]]), q = [first];
         while (q.length) { const el = q.shift(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { T.home.ring(el); const to = T.navMove(0, dx, dy); if (to && L.contains(to) && !seen.has(to)) { seen.set(to, key(to)); q.push(to); } } }
-        return [...new Set(seen.values())]; });
-      await wait(500); const team = await reach();
+        return [...new Set(seen.values())]; }, at);
+      await wait(500); const team = await reach(), homed = [], cardUp = async (press, at) => { await wait(500); await page.evaluate(s => { const T = window.__tryline; T.home.ring(document.querySelector(s)); T.navPress(0); }, press); await wait(120); const got = await reach(at); await wait(500); await page.evaluate(() => window.__tryline.navBack(0)); await wait(120); homed.push(await page.evaluate(([s, at]) => document.getElementById(at).hidden && document.activeElement === document.querySelector(s), [press, at])); return got; };
+      // one of the seven shown: the leaders' two buttons too; then the two cards up from the bar, by A, and away again by B
+      await page.evaluate(() => { const U = window.__tryline.coach; U.sheetTap(U.sheet(U.get()).xi[2]); }); await wait(100); const shown = await reach(); await page.evaluate(() => window.__tryline.coach.sheetCancel());
+      const how = await cardUp('#hz-how', 'm-how'), menu = await cardUp('#hz-bar [data-mn-menu]', 'm-menu'), away = [...homed, await page.evaluate(() => !document.getElementById('s-coach-sheet').hidden)].join();
       const pom = await page.evaluate(() => { const U = window.__tryline.coach; let b = null; for (let i = 0; i < 6 && !b && U.get().stage === 'tests'; i++) { U.sheetOpen(); U.simGo(); b = document.querySelector('#hr-news [data-player]'); } const iv = window.__tryline.interview; if (iv.up()) { iv.pass(); iv.shut(); } return !!b; });   // an interview is due after some games, and has the ring to itself until it is answered (tools/coach-interview.mjs)
       await wait(500); const result = pom ? await walk() : [];
       await page.evaluate(() => { const U = window.__tryline.coach; while (U.get().stage === 'tests') U.sim(); U.advance(); U.announce(); while (U.get().stage === 'tests') U.sim(); U.advance(); U.hub(); });
       await wait(500); const close = await walk();
       ok(squad.some(c => /hq-row/.test(c)) && squad.some(c => /hq-tick/.test(c)) && opened, `a controller on Squad Day reaches the rows and tick boxes, and A on a row opens his sheet (${squad.join(' ')}; opened ${opened})`);
       ok(sheet.includes('hn-cap') || sheet.includes('hn-rename'), `on his sheet: Rename${sheet.includes('hn-cap') ? ' and Make Captain' : ''} in reach (${sheet.join(' ')})`);
-      const tenOf = ['hz-play', 'hz-watch', 'hz-sim', 'hz-kick', 'hz-v-players', 'hz-v-formation', 'hz-v-scout', 'hz-c', 'hz-k', 'hz-back', 'hz-key', 'hz-auto'], short = tenOf.filter(id => !team.includes(id));   // with a starter's card and a bench card, all ten (the review of 22 Dec 2026: the leaders alone were asked for)
-      ok(team.some(c => /hz-pl/.test(c) && !/hz-onb/.test(c)) && team.some(c => /hz-onb/.test(c)) && !short.length, `on the team sheet: all of them, the seven, the bench, the slider's three, Kick Off, Players, Formation, Captain, Goal Kicker, Back, the Key and Pick For Me (${team.join(' ')}${short.length ? '; not reached: ' + short.join(' ') : ''})`);
+      const allOf = ['mb-menu', 'hz-home', 'hz-squad', 'hz-team', 'hz-how', 'hz-kick', 'hz-v-players', 'hz-v-formation', 'hz-v-scout', 'hz-auto'], short = [...allOf.filter(id => !team.includes(id)), ...['hz-c', 'hz-k', ...allOf].filter(id => !shown.includes(id)), ...['hz-play', 'hz-watch', 'hz-sim', 'hz-howx'].filter(id => !how.includes(id)), ...['mn-help', 'mn-set', 'mn-main', 'mn-close'].filter(id => !menu.includes(id))];   // with a starter's card and a bench card, every one (the review of 22 Dec 2026: the leaders alone were asked for)
+      ok(team.some(c => /hz-pl/.test(c) && !/hz-onb/.test(c)) && team.some(c => /hz-onb/.test(c)) && !short.length && away === 'true,true,true', `on the team sheet: all of them, the seven, the bench, the bar's Menu, Nation, Squad, Tactics, Watch and Kick Off, Team, Formation, Scout and Pick For Me; Captain and Goal Kicker with one of the seven shown; Play, Watch and Instant in their card, Help, Settings and Main Menu in Menu's, and B from each back to its button (${team.join(' ')}; ${shown.join(' ')}; ${how.join(' ')}; ${menu.join(' ')}; ${away}${short.length ? '; not reached: ' + short.join(' ') : ''})`);
       ok(!pom || result.some(c => /hr-player/.test(c)), `on the result: the player of the match (${pom ? result.join(' ') : 'none of ours in six Tests'})`);
       ok(close.some(c => /hy-player/.test(c)), `on the close season: the names (${close.join(' ')})`);
       ok(!errors.length, `the controller's ring: no page errors (${errors.join('; ')})`);
@@ -1407,7 +1413,7 @@ await (async () => {
       const r = await page.evaluate(lang => {
         const T = window.__tryline, U = T.coach, $ = id => document.getElementById(id);
         if (T.lang && T.lang.get() !== lang) T.lang.set(lang);
-        U.start({ nat:'ENG', cat:'men', seed:5 }); U.announce(); U.sheetOpen(); $('hz-play').click(); $('hz-kick').click(); T.debug.pause();
+        U.start({ nat:'ENG', cat:'men', seed:5 }); U.announce(); U.sheetOpen(); $('hz-how').click(); $('hz-play').click(); $('hz-kick').click(); T.debug.pause();
         const q = $('pz-quit'); q.click();
         const b = q.getBoundingClientRect(), card = $('m-pause'), text = q.textContent;
         return { text, fits:q.scrollWidth <= q.clientWidth + 1 && b.right <= innerWidth && b.bottom <= innerHeight && b.height >= 44, font:parseFloat(getComputedStyle(q).fontSize), scroll:card.scrollHeight - card.clientHeight, h:Math.round(b.height) };

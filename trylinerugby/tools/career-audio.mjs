@@ -75,13 +75,13 @@ assert.equal(H.get().stage, 'tests');
 expect('replacing the player and announcing the squad', 'magnet', 'teamsheet');
 
 // Head Coach v2 (the owner, 21 Dec 2026): the C on every card became the captain's armband. Since the match-day sheet (22 Dec 2026) the
-// armband moves by Captain in the pitch's corner, then a tap on one of the seven: the captain again is silent, another the magnet.
+// armband moves on the team page, and since 29 Dec 2026 by Captain in the pitch's corner with one of the seven shown: the captain again is silent, another the magnet.
 const hc = H.get(), original = H.sheet(hc).c;
-H.sheetOpen(); H.sheetLead('c'); H.sheetTap(original);
+H.sheetOpen(); H.sheetTap(original); expect('the captain shown', 'magnet'); assert(!H.sheetLead('c'));
 assert.equal(H.sheet(hc).c, original);
 expect('same captain');
 const other = H.sheet(hc).xi.find(id => id !== original);
-H.sheetLead('c'); H.sheetTap(other);
+H.sheetCancel(); H.sheetTap(other); expect('another of the seven shown', 'magnet'); assert.equal(H.sheet(hc).c, original); assert(H.sheetLead('c'));
 assert.equal(H.sheet(hc).c, other);
 expect('new captain', 'magnet');
 

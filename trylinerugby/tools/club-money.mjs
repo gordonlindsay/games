@@ -35,7 +35,7 @@
 //  21. the second review (23 Dec 2026): the Difficulty row's Juniors is Juniors' money with no age group given; the close season says how many
 //      leave and each contract how good the player is; games on Minis or Kids inside a season booked out of sight; a release in the red that
 //      pays for itself by the season's end; seasons with no money, then the full game; a debt outlasts a season on Juniors
-//  22. with TRYLINE_PLAYWRIGHT=1, in Chromium at 844x390 and 568x320 by touch: the hub's Money, a contract far down the list released, a
+//  22. with TRYLINE_PLAYWRIGHT=1, in Chromium at 844x390 and 568x320 by touch: Finances from the Club page, a contract far down the list released, a
 //      controller's Release, double taps, a refused Renew and both jobs' close season in five languages; Skip Ahead's eight switches at 667x375
 // node tools/club-money.mjs       (VERBOSE=1 lists every check; QUICK=1 runs fewer seeds in 11)
 import { langs } from './langs.mjs';
@@ -209,6 +209,11 @@ const seasonNet = (job, i, place, bill) => {
   ok(off && !off.stops.some(x => x.id === 'deal') && t2.stage === 'tests', 'and goes on with it off');
 }
 
+/* The menu as src/ui-manage-nav.js draws it round a screen: the row's pages, and the bar's sections, each with what it says to a screen reader where it has a dot ('' with none); a section not there is left out. */
+const menu = id => { const s = document.getElementById(id), row = {}, tab = k => { const dot = { hidden:true }, a = {}; return { k, dot, a, dataset:{ sec:k }, querySelector:() => dot, setAttribute(n, v) { a[n] = v; }, removeAttribute(n) { delete a[n]; } }; }, tabs = ['home', 'squad', 'team', 'fin'].map(tab), one = s.querySelector, all = s.querySelectorAll;
+  s.querySelector = q => (q === '.mn-row' ? row : null); s.querySelectorAll = q => (q === '.mb-tab[data-sec]' ? tabs : []); C.menuDraw(id); s.querySelector = one; s.querySelectorAll = all;
+  return { pages:Object.fromEntries([...(row.innerHTML || '').matchAll(/<button data-page="(\w+)"([\s\S]*?)<\/button>/g)].map(([, k, b]) => [k, /mb-dot/.test(b) ? (b.match(/aria-label="([^"]*)"/) || ['', '?'])[1] : ''])), bar:Object.fromEntries(tabs.filter(t => !t.hidden).map(t => [t.k, t.dot.hidden ? '' : t.a['aria-label'] || '?'])) }; };
+
 // 8. by age group
 {
   setAge('mini');
@@ -218,7 +223,7 @@ const seasonNet = (job, i, place, bill) => {
   ok(j.funds === f0 && net(j.ledger) === 0 && !o.red && o.money == null, 'Minis: a season books nothing, and the board never looks at money');
   ok(C.ending(j).every(m => m.rn > 0), 'Minis: run-out contracts renew themselves');
   const card = () => document.getElementById('cb-card').innerHTML;
-  C.newSeason(); C.hubOpen(); ok(card().length > 100 && !/id="cb-money"/.test(card()) && !/Ovals/.test(card()), 'Minis: no money on the hub\'s card');
+  C.newSeason(); C.hubOpen(); ok(card().length > 100 && !/Ovals/.test(card()) && !('fin' in menu('s-club').bar) && Object.keys(menu('s-club').pages).join() === 'home,leagues,board', 'Minis: no money on the Club page, no Finances in the bar, no Staff & Ground');
   setAge('adult'); settings.kids = true; settings.diff = 0;
   ok(C.band(j) === 'none', 'the Kids level: no money either');
   settings.kids = false; settings.diff = 1; setAge('junior');
@@ -231,7 +236,8 @@ const seasonNet = (job, i, place, bill) => {
   C.newSeason(); ok(k.funds >= M.simple*C.unit(k) - 1, 'Juniors: the money topped back up as the season opens');
   setAge('adult');
   const a = fresh({ seed:65, id:midClub(65) }); ok(C.band(a) === 'full', 'adults: the full game');
-  C.hubOpen(); ok(/id="cb-money"/.test(card()) && card().includes(C.coin(a.funds)), 'adults: the money on the hub\'s card, with its coin, a button to the Money screen');
+  C.hubOpen(); const bar = menu('s-club').bar; C.menuGo('fin', 'money'); ok('fin' in bar && !document.getElementById('s-club-money').hidden && Object.keys(menu('s-club-money').pages).join() === 'money,tix,sponsors,day' && document.getElementById('cm-body').innerHTML.includes(C.coin(a.funds, C.money(a.funds))), 'adults: Finances in the bar, and its first page the money, with its coin');
+  { const end = open => { const s = document.getElementById(open), row = {}, was = s.querySelector; s.querySelector = q => (q === '.mn-row' ? row : null); C.menuDraw(open); s.querySelector = was; return row.innerHTML.split('class="mn-end').slice(1).join(); }; C.marketOpen(); const mk = end('s-club-market'); C.worksOpen(); const wk = end('s-club-works'); ok([mk, wk].every(e => e.includes(C.coin(a.funds))), 'and at the end of the pages\' row where it is spent, on Transfers and on Staff & Ground'); }
 }
 
 // 9. the save
@@ -543,7 +549,7 @@ const NATMONEY = /\b(money|cash|fees?|wages?|salar(y|ies)|budgets?|contracts?|ov
   const j = fresh({ seed:94, id:midClub(94) }); season(j); C.advance(); C.paperGo();
   const $ = id => document.getElementById(id), n = () => C.ending(j).filter(m => m.rn === 0).length, strip = () => $('hy-body').innerHTML, go = () => $('hy-go').innerHTML;
   const n0 = n(), was = j.pool.length; ok(n0 > 1 && /cm-going/.test(strip()) && strip().includes(`>${n0} Leaving<`) && go().includes(`${n0} Players Leave`), `the close season: ${C.ending(j).length} contracts ending, ${n0} leaving, said on Contracts and on Start Season`);
-  C.dealsOpen(); C.dealsTab('all'); const rows = [...$('dl-list').innerHTML.matchAll(/data-id="(\d+)"[\s\S]*?aria-label="Overall (\d+)"/g)];
+  C.dealsOpen(); const rows = [...$('dl-list').innerHTML.matchAll(/data-id="(\d+)"[\s\S]*?aria-label="Overall (\d+)"/g)];
   ok(rows.length === j.pool.length && rows.every(([, id, v]) => +v === H.overall(H.man(j, +id))), `every contract says how good the player is (${rows[0][2]})`);
   for (const m of j.pool) delete m.md;   // nobody Wants Out (tools/club-mood.mjs has those)
   j.last.gate = 1e7; for (const m of C.ending(j)) C.renewSet(j, m.id, 1); C.hubOpen(); ok(!/Leaving/.test(strip()) && strip().includes(`>${C.ending(j).length} Ending<`) && !/Leave/.test(go()), 'all renewed: neither says a word of it, and Contracts how many end');
@@ -555,8 +561,8 @@ const NATMONEY = /\b(money|cash|fees?|wages?|salar(y|ies)|budgets?|contracts?|ov
 }
 {
   // the games of a season played on Minis or Kids are booked as any other, out of sight: the same money whichever games they were
-  const kidsOn = on => { settings.kids = on; settings.diff = on ? 0 : 1; }, hub = () => { C.hubOpen(); return document.getElementById('cb-card').innerHTML; };
-  const play = when => { const j = fresh({ seed:123, id:midClub(123) }); let shown = 0; while (j.stage === 'tests') { const f = H.ahead(j), on = when(f); kidsOn(on); H.sim(); if (on && j.stage === 'tests' && /cb-money|Ovals/.test(hub())) shown++; kidsOn(false); } return { j, shown }; };
+  const kidsOn = on => { settings.kids = on; settings.diff = on ? 0 : 1; }, hub = () => { C.hubOpen(); return document.getElementById('cb-card').innerHTML + ('fin' in menu('s-club').bar ? 'Finances' : ''); };
+  const play = when => { const j = fresh({ seed:123, id:midClub(123) }); let shown = 0; while (j.stage === 'tests') { const f = H.ahead(j), on = when(f); kidsOn(on); H.sim(); if (on && j.stage === 'tests' && /Finances|Ovals/.test(hub())) shown++; kidsOn(false); } return { j, shown }; };
   // the results differ (Kids has no knocks), so what is held is every line that does not depend on them, and each home game's gate
   const L = ({ j }) => [j.ledger.ads, j.ledger.wages, j.ledger.staff, j.ledger.upkeep].join(), none = play(() => false), W = C.unit(none.j);
   for (const [say, when] of [['the away games', f => f.home !== 0], ['the home games', f => f.home === 0], ['every game', () => true]]) {
@@ -566,7 +572,7 @@ const NATMONEY = /\b(money|cash|fees?|wages?|salar(y|ies)|budgets?|contracts?|ov
   }
   // a season opened on Kids has no money to its end, whatever it is switched to
   kidsOn(true); const j = fresh({ seed:124, id:midClub(124) }), f0 = j.funds; H.sim(); kidsOn(false); const mid = hub(); season(j); const o = C.outcome(j);
-  ok(C.band(j) === 'none' && j.funds === f0 && net(j.ledger) === 0 && o.money == null && !o.red && !/cb-money/.test(mid), 'a season opened on Kids books nothing to its end, switched to Adults part way or not');
+  ok(C.band(j) === 'none' && j.funds === f0 && net(j.ledger) === 0 && o.money == null && !o.red && !/Finances|Ovals/.test(mid), 'a season opened on Kids books nothing to its end, switched to Adults part way or not');
   X.save(); X.restore(JSON.parse(memory['tryline.v1'])); C.mode = true; ok(C.band(C.job) === 'none', 'loaded again too');
   C.advance(); if (C.job.stage === 'close') { C.paperGo(); ok(C.band(C.job) === 'full' && /hy-money/.test(document.getElementById('hy-body').innerHTML) && C.bill(C.job, true) <= C.wageCap(C.job), 'and the money is back from the close season, its contracts chosen to the wage limit'); }
 }
@@ -627,12 +633,14 @@ await (async () => {
     const go = s => page.evaluate(x => new Function(x)(), s);
     const pool = () => page.evaluate(() => window.__tryline.club.job.pool.length);
     await load();
-    // the hub's money, one job and both: the club's, never on the nation's card
+    // Finances, one job and both: the club's, never on the nation's page
     await go(CLUB + ' for (let g = 0; g < 3; g++) H.sim(); C.hubOpen();');
-    ok(await page.locator('#cb-money').count() === 1 && await tap('#cb-money') === 's-club-money' && await tap('#cm-back') === 's-club', at + 'the hub\'s Money opens Money, and Back is the hub');
+    ok(await page.locator('#cb-fin').isVisible() && await tap('#cb-fin') === 's-club-money' && !await page.locator('#cm-back').isVisible() && await tap('#cm-home') === 's-club', at + 'Finances in the bar opens Money, and Club beside it is the way back');
+    await tap('#cb-fin'); await wait(600); await page.keyboard.press('Escape'); await wait(150); ok(await on() === 's-club', at + 'and so is Escape');
+    await go(TWO + " H.hub();"); ok(await on() === 's-coach' && await page.locator('#hk-play').isVisible() && await page.locator('#s-coach .mbar').getByText('Finances', { exact:true }).count() === 0, at + 'with both jobs none on the nation\'s page');
     // a double tap on what opens Money or Contracts changes nothing there (what a tap on a contract does: tools/club-deals.mjs)
     const twice = [];
-    for (const [name, setup, sel, scr] of [['the hub\'s Money', CLUB + ' C.hubOpen();', '#cb-money', 's-club-money'], ['Squad\'s Contracts', CLUB + ' C.hubOpen(); H.squadOpen(\'view\');', '#hq-deals', 's-club-deals'], ['the close season\'s Contracts', CLUB + ' while (j.stage === \'tests\') H.sim(); j.board.strikes = 0; C.advance(); C.paperGo();', '#hy-deals', 's-club-deals']]) {
+    for (const [name, setup, sel, scr] of [['Finances', CLUB + ' C.hubOpen();', '#cb-fin', 's-club-money'], ['Squad\'s Contracts', CLUB + ' C.hubOpen(); H.squadOpen(\'view\');', '#s-coach-squad [data-page="deals"]', 's-club-deals'], ['the close season\'s Contracts', CLUB + ' while (j.stage === \'tests\') H.sim(); j.board.strikes = 0; C.advance(); C.paperGo();', '#hy-deals', 's-club-deals']]) {
       await go(setup); await wait(650); const el = page.locator(sel).first(); await el.scrollIntoViewIfNeeded(); const b = await el.boundingBox(), x = b.x + b.width/2, y = b.y + b.height/2, was = await page.evaluate(() => JSON.stringify(window.__tryline.club.job));
       await page.touchscreen.tap(x, y); await wait(120); await page.touchscreen.tap(x, y); await wait(200);
       if (await on() !== scr || await page.evaluate(() => JSON.stringify(window.__tryline.club.job)) !== was) twice.push(name);
@@ -666,8 +674,8 @@ await (async () => {
     // a new player, never asked an age: Juniors on the Difficulty row, then a club, all by touch
     await page.evaluate(() => { localStorage.clear(); }); await page.evaluate(() => { const T = window.__tryline; T.club.job = null; T.coach.set(null); T.profile.get().age = null; T.debug.settings().union = 'ENG'; T.debug.settings().played = 9; T.teams.save(); }); await load();
     await tap('#b-set'); await tap('.set-diff .seg button:nth-child(2)'); await page.keyboard.press('Escape'); await wait(300);
-    await tap('#b-manage'); if (await on() === 's-manage') await tap('#mg-club'); await tap('#cw-go'); await tap('#cb-money');
-    await tap('#cm-help'); const help = await page.evaluate(() => { const c = document.getElementById('m-hkey'), t = c.hidden ? '' : document.getElementById('hk-keylist').textContent; return t; }); await tap('#hk-keyclose');
+    await tap('#b-manage'); if (await on() === 's-manage') await tap('#mg-club'); await tap('#cw-go'); await tap('#cb-fin');
+    await tap('#cm-bar [data-mn-menu]'); await tap('#mn-help'); const help = await page.evaluate(() => { const c = document.getElementById('m-hkey'), t = c.hidden ? '' : document.getElementById('hk-keylist').textContent; return t; }); await tap('#hk-keyclose');
     const jun = await page.evaluate(help => { const s = document.getElementById('s-club-money'), T = window.__tryline; return { on:!s.hidden, age:T.profile.get().age, diff:T.debug.settings().diff, runs:/never runs out/.test(help), limit:/Wage Limit|in the red|out of the red|Stay Out/i.test(s.textContent + help) }; }, help);
     ok(jun.on && !jun.age && jun.diff === 0 && jun.runs && !jun.limit, at + `Juniors on the Difficulty row, no age ever asked, Take the Job: Juniors' money (${JSON.stringify(jun)})`);
     ok(!errors.length, at + 'no page errors' + (errors.length ? ': ' + errors[0] : ''));
@@ -685,13 +693,18 @@ await (async () => {
       const scrolls = (id, say) => { const s = $(id); if (s.hidden) out.push(say + ' not shown'); if (s.scrollHeight > s.clientHeight + 1) out.push(`${say} scrolls ${s.scrollHeight - s.clientHeight}`); };
       const tile = (id, say) => { const b = $(id), q = b.querySelector('b'), r = document.createRange(); r.selectNodeContents(q); const a = r.getBoundingClientRect(), t = b.getBoundingClientRect(), pad = ['none', 'normal'].includes(getComputedStyle(b, '::after').content) ? 6 : 16; if (a.right > t.right - pad || a.bottom > t.bottom || !a.width) out.push(`${say} runs out of its tile: ${q.textContent}`); };
       for (let g = 0; g < 3; g++) H.sim();
-      j.ready = ['train']; C.hubOpen(); tile('cb-works', 'the hub, finished'); scrolls('s-club', 'the hub'); delete j.ready;
-      j.funds = 1e5; C.build('med'); C.hubOpen(); if (!/Building/.test($('cb-works').textContent)) out.push('nothing being built'); tile('cb-works', 'the hub, building'); scrolls('s-club', 'the hub, building');
+      // the menu's bar has the foot: nothing of a page under it
+      const over = (id, say, sel = '.wrap *') => { const s = $(id), top = s.querySelector('.mbar').getBoundingClientRect().top; if (!(top < innerHeight - 40)) out.push(say + ': no bar'); for (const e of s.querySelectorAll(sel)) if (e.getClientRects().length && !e.closest('svg, [data-scroll], .hz-sr') && e.getBoundingClientRect().bottom > top + 1) { out.push(`${say}: ${e.id || e.className || e.tagName} under the bar`); break; } };
+      const works = (id, word, say) => { C.worksOpen(); C.worksPick(id); const row = document.querySelector(`.wk-row[data-id="${id}"]`), a = row.querySelector('.mk-at'); if (!a || !word.test(a.textContent)) { out.push(say + ' not said'); return; } if (a.scrollWidth > a.clientWidth + 1 || a.scrollHeight > a.clientHeight + 2 || a.getBoundingClientRect().bottom > row.getBoundingClientRect().bottom) out.push(`${say} runs out of its row: ${a.textContent}`); scrolls('s-club-works', say); over('s-club-works', say); };
+      j.ready = ['train']; C.hubOpen(); scrolls('s-club', 'the hub'); over('s-club', 'the hub'); C.worksOpen(); { const s = $('wk-shut'); if (s.hidden || !/Work finished: Training Centre/.test(s.textContent)) out.push('nothing finished'); else if (s.scrollWidth > s.clientWidth + 1 || s.scrollHeight > s.clientHeight + 2) out.push('Work finished cut'); scrolls('s-club-works', 'the ground, finished'); over('s-club-works', 'the ground, finished'); }
+      j.funds = 1e5; C.build('med'); works('med', /Building/, 'being built'); const sites = JSON.stringify(j.sites); if (!j.sites.length) out.push('nothing being built'); C.hubOpen(); scrolls('s-club', 'the hub, building');
       const full = { gate:5110, ads:3164, events:810, board:1182, prize:1452, cup:300, sales:1500, photo:180, wages:9575, release:700, staff:1664, upkeep:740, build:1500, buys:1200, extras:170 }; j.ledger = { ...full }; j.last = { ...full, end:900, year:1 };
-      C.moneyShow(); scrolls('s-club-money', 'Money with every line'); for (const e of $('s-club-money').querySelectorAll('span, b')) if (e.offsetWidth && parseFloat(getComputedStyle(e).fontSize) < 11) { out.push('Money under 11px'); break; } delete j.last;
+      C.moneyShow(); scrolls('s-club-money', 'Money with every line'); over('s-club-money', 'Money with every line'); for (const e of $('s-club-money').querySelectorAll('span, b')) if (e.offsetWidth && parseFloat(getComputedStyle(e).fontSize) < 11) { out.push('Money under 11px'); break; } delete j.last;
       C.dealsOpen(); for (const m of j.pool) { C.dealsPick(m.id); C.dealsAsk(); const p = document.querySelector('#dl-side .dl-name'); if (!p || !$('dl-yes')) { C.dealsKeep(); continue; } if (p.scrollHeight > p.clientHeight + 2) { out.push(`${p.textContent} cut ${p.scrollHeight - p.clientHeight}`); break; } C.dealsKeep(); }
       { const m = j.pool.find(x => !C.releaseWhy(j, x)); C.dealsPick(m.id); C.dealsAsk(); const s = $('dl-side'), p = document.createElement('p'); p.className = 'mk-left mk-pair'; p.textContent = 'Ends a Settled Front Row: With Hebden and Fennessy'; s.insertBefore(p, s.querySelector('.mk-btns')); const n = s.querySelector('.dl-name'); if (n.scrollHeight > n.clientHeight + 2 || s.scrollHeight > s.clientHeight + 1) out.push(`${n.textContent} over a partnership: cut ${n.scrollHeight - n.clientHeight}, scrolls ${s.scrollHeight - s.clientHeight}`); }
       while (j.stage === 'tests') H.sim(); C.hubOpen(); scrolls('s-club-end', 'Season Over');
+      // Staff & Ground's tile, on the close season: the longest it says
+      j.board.strikes = 0; C.advance(); C.paperGo && C.paperGo(); j.sites = []; j.ready = ['train']; C.hubOpen(); if (!/Finished: Training/.test($('hy-works').textContent.replace(/\u00a0/g, ' '))) out.push('no Finished on its tile'); tile('hy-works', 'the close season, finished'); delete j.ready; j.sites = JSON.parse(sites); C.hubOpen(); if (!/Building/.test($('hy-works').textContent)) out.push('no Building on its tile'); tile('hy-works', 'the close season, building');
       return out;
     });
     ok(!bad.length, `${w}x${h}: a whole season on Money, Season Over, the works tile and Release fit in English${bad.length ? ': ' + bad.join(' | ') : ''}`);
