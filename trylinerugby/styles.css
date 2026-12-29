@@ -5331,7 +5331,8 @@ body.dev-pad .hc .hc-tick{display:none}
 #wk-main .wk-case{display:grid;flex:none;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:4px 12px;padding:8px 10px}
 #wk-main .wk-case .wk-rep{padding:0;border:0}
 #wk-main .wk-cup{display:flex;align-items:center;gap:8px}
-#wk-main .wk-cup .wk-cab{max-height:44px;width:auto}
+#wk-main .wk-cup .wk-cab{max-height:58px;width:auto}
+@media (min-height:380px){ #wk-main .wk-cup{grid-column:1/-1} #wk-main .wk-cup .wk-cab{max-height:92px} }
 #ci-history{align-self:flex-start;width:auto;min-height:44px;padding:2px 22px}
 #hz-note .hz-leads{display:flex;flex-direction:column;justify-content:center;gap:6px;height:100%}
 #hz-note .btn.hz-lead{background:var(--panel)}
@@ -5428,3 +5429,7 @@ body.dev-pad .hc .hc-tick{display:none}
   :root:not(:lang(en)) .has-bar #mk-side#mk-side .hz-st :is(.k,.v,.v span){line-height:.85}
   :root:not(:lang(en)) .has-bar #wk-side{gap:2px;padding-block:2px}
 }
+#s-coach-sheet.mn-many .hz-head{margin-inline:8px}   /* the row as wide as every other page's */
+.hy-player.mk-row.ev-row{grid-template-columns:minmax(0,1.1fr) minmax(0,auto)}
+.hy-player.mk-row.ev-row > .mk-cost > span{white-space:normal;text-align:right;line-height:1.1}
+@media (max-height:345px){ #wk-main .wk-cup .wk-cab{display:none} #wk-main .wk-pic{min-height:80px} #wk-main .wk-cup{grid-column:1/-1} }

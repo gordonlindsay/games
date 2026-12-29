@@ -54415,8 +54415,8 @@ $('m-hkey').hidden = true;                                 // closed until asked
    subs bench. Allow a drag and drop swap in or out. Hunting which subs or players can play in that position ... When selecting a player and
    then highlighting another ... show the comparison between them in stats". So the sheet is the seven on a pitch in their sevens shape (the
    front row 1, 2, 3 as the scrum, then 4 to 7 as the backline's staircase), the bench (the rest of the 12) on the touchline under it, and
-   the way in under that. Since 26 Dec 2026 (src/ui-coach-tactics.js) the way in is Kick Off in the bar, and a button beside it that brings up Play, Watch and Instant (until 29 Dec 2026 a slider under the
-   panel, and a toggle over the pitch shows the seven's Formation and tactics in its place.
+   the way in under that. Since 26 Dec 2026 (src/ui-coach-tactics.js) the way in is Kick Off in the bar, and a button beside it that brings up Play, Watch and Instant (a slider until 29 Dec 2026).
+     Formation and Scout are the page's two others, in the seven's place.
    - Each card: the shirt (the slot's number), the name, the rating at that shirt today, whoever is not fresh as bars, a word and a colour (never colour
      alone), form, the Captain armband, the goal kicker's boot and a star where a special skill counts there. A bench card shows the player's
      own shirt and position; a knocked one is hatched and cannot come on.
