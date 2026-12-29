@@ -41239,9 +41239,10 @@ function m3Make(all, lot) {                                 // lot: which sheet 
    No WebGL 2, or anything that fails: the pictures of before. PERSON3D={"on":false} is the game before it. */
 const PERSON3D = { on:true, turn:0.42, sheet:1024, wait:6000, edge:0.8 };   // turn: how far round from facing you, in radians. wait: ms for the file before the picture of before is shown after all
 // PERSON3D_TUNE
-const P3D = { state:'idle', gl:null, steps:null, since:0, asked:new Map(), after:new Map(), kits:new Map(), fine:null, shadow:null, to:null, blank:null, sheet:null, broken:false, made:0 };
+const P3D = { state:'idle', gl:null, steps:null, since:0, asked:new Map(), after:new Map(), kits:new Map(), fine:null, shadow:null, to:null, blank:null, sheet:null, broken:false, again:0, made:0 };
 const personCan = () => PERSON3D.on && !P3D.broken && MATCH3D.on && REPLAY3D.on && LOOK3D.on && PEOPLE3D.on && !R3.refused && (!R3.off || !!R3.tired) && !(P3.tried > 2 && P3.state === 'idle') && typeof WebGL2RenderingContext !== 'undefined' && typeof createImageBitmap === 'function';
 const personReady = () => personCan() && P3D.state === 'ready' && !!R3.gl && P3D.gl === R3.gl && !R3.gl.isContextLost() && P3.gl?.gl === R3.gl && p3Has(R3.gl, true);
+const personLost = () => !!P3D.gl && P3D.gl.isContextLost();   // asked of the graphics it was being made on: by now the game may have let go of them (R3.gl)
 /* Ready it, a piece a turn of the page, so that a screen that opens never hitches */
 function personWarm() {
   if (!personCan() || personReady()) return;
@@ -41254,14 +41255,16 @@ function personWarm() {
       P3D.steps ||= personSteps();
       const t = performance.now(); let s; do s = P3D.steps.next(); while (!s.done && performance.now() - t < 6);
       if (!s.done) { setTimeout(go, 12); return; }
-      P3D.steps = null; P3D.state = 'ready'; personShow();
-    } catch (e) { P3D.steps = null; P3D.broken = !(R3.gl && R3.gl.isContextLost()); if (P3D.broken && typeof console !== 'undefined') console.warn('your player in 3D:', e.message); personLose(); }
+      P3D.steps = null; P3D.again = 0; P3D.state = 'ready'; personShow();
+    } catch (e) { P3D.steps = null; if (personLost() && P3D.again++ < 3) { setTimeout(go, 150); return; }   // lost in the middle of it: from the start, a few times
+      P3D.broken = !personLost(); if (P3D.broken && typeof console !== 'undefined') console.warn('your player in 3D:', e.message); personLose(); }
   };
   setTimeout(go, 0);
 }
 function personLose() { P3D.state = 'idle'; const all = [...P3D.asked.values(), ...P3D.after.values()]; P3D.asked.clear(); P3D.after.clear(); P3D.lost = true; try { for (const f of all) f(); } finally { P3D.lost = false; } }   // the pictures of before, for whoever was waiting
 function personShow() { const all = [...P3D.asked.values(), ...P3D.after.values()]; P3D.asked.clear(); P3D.after.clear(); for (const f of all) f(); }
 function* personSteps() {
+  if (R3.gl && R3.gl.isContextLost()) R3.gl = R3.canvas = R3.stage = null;   // taken back by the phone, and the page not told yet: new ones now
   if (!r3Open(true)) throw new Error('no graphics'); yield;
   const gl = R3.gl; if (P3D.gl !== gl) { P3D.kits.clear(); P3D.shadow = P3D.blank = P3D.fine = null; P3D.gl = gl; }
   if (P3.gl?.gl !== gl) { P3.making = P3.making?.gl === gl ? P3.making : { gl, steps:p3Steps(gl) }; while (P3.making && !P3.making.steps.next().done) yield; P3.making = null; }
@@ -41395,7 +41398,7 @@ function personMake(all, t) {
   } finally { M = was; P3.on = onWas; }
 }
 function personCopy(cv, [x, y, w, h]) { const g = cv.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.clearRect(0, 0, cv.width, cv.height); g.drawImage(P3D.sheet, x, y, w, h, 0, 0, cv.width, cv.height); }
-function personTry(f) { try { f(); return true; } catch (e) { P3D.broken = !(R3.gl && R3.gl.isContextLost()); P3D.state = 'idle'; if (P3D.broken && typeof console !== 'undefined') console.warn('your player in 3D:', e.message); return false; } }
+function personTry(f) { try { f(); return true; } catch (e) { P3D.broken = !personLost(); P3D.state = 'idle'; if (P3D.broken && typeof console !== 'undefined') console.warn('your player in 3D:', e.message); return false; } }
 /* The standing player, for artPreview: true when he is drawn, or on his way (the canvas then waits empty, and is filled); false for the picture of before */
 function personStanding(cv, t, look, n) {
   if (!personCan() || P3D.lost || !cv.getContext) { if (cv.plain && cv.width !== cv.plain[0]) [cv.width, cv.height] = cv.plain; return false; }
