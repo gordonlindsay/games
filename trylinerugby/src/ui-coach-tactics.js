@@ -6,12 +6,12 @@
    buttons for a morning; he asked for "alternative UI approaches for the right hand side selections. Sliders?" and, shown four, chose the
    knobs on a line below.
    What each choice does to a match is src/coach-model.js's (HC_TAC); here is what you see and press:
-   - The slider, Play | Watch | Instant, under the panel with Kick Off, the page's one yellow button. It is kept with the job (hc.layer) as it
+   - Play, Watch or Instant, a button beside Kick Off that says which and brings up the three (a slider until 29 Dec 2026). Kick Off is the page's one yellow button. It is kept with the job (hc.layer) as it
      moves, so the next match opens on it; till it is moved it is on Watch (hcLayerOf). A finger slides it, a tap or a key picks.
    - Players | Formation over the pitch. Players is the seven and the bench (src/ui-coach.js). Formation is the seven lined up as the tactics
      have them, with where they push and how, and the tactics where the bench was: Shape, Push and Style, one of each. The pitch is a picture:
      a tap on it changes nothing. Under them, what the assistant has seen of the other side (hcTacTip), and what the choice just made does
-     (TAC_DOES; with the slider on Play, how your own men line up for it, TAC_PLAYS). Not on Kids, who have no tactics.
+     (TAC_DOES; with Play picked, how your own men line up for it, TAC_PLAYS). Not on Kids, who have no tactics.
    - Each of the three is a knob on a line with the usual game in the middle: Defence to Attack, Left to Right, Kick to Run. The knob goes with
      the finger or the mouse and the choice with it; a tap, a key or a controller picks a stop, which is a button of its own. Both Flanks is
      beside Push, and puts a knob at each end; pressed again it is back in the middle.

@@ -2,14 +2,14 @@
    Contracts (the owner, 25 Dec 2026: "The transfer or contract element also didn't seem obvious ... I released a couple of players by accident by
    pressing on them. So I think that needs to be reviewed and simplified."; the rules: src/club-money.js). One screen, s-club-deals, laid out as
    the Market is:
-   - Across the top the money and the wages against the limit; Market and Back beside them.
+   - At the end of the pages' row the wages against the limit. In the close season, with no bar, a head has them and the money, with Transfers and Back.
    - One list, those in their last season first (or, in the close season, those that have run out). A row a player: shirt, name, age, the seasons left, the Overall; the
      wage, or what they ask, is in the panel with a tap (the owner, 27 Dec 2026: "make the UI cleaner").
    - A tap on a row only shows the player beside it, with what can be done as buttons that say so: a year or two more in the last year of a
      contract; in the close season, for one that has run out, Let Go or 1, 2 or 3 Years, the choice standing until the season starts; or Release.
    - Release asks first, always: what it costs, what is left after, who is next at the shirt and what it ends. Keep is where the finger is, Release
      above it. Once done, Undo stands in the panel under what was done, until the screen is left or something else is changed.
-   Opened by Contracts on the hub's card and on the close season, and from the Market. Nothing on Minis or Kids, and never for the national job.
+   A page of Squad (src/ui-manage-nav.js), and opened on the close season. Nothing on Minis or Kids, and never for the national job.
    ========================================================= */
 let cdAt = -Infinity, cdPick = null, cdAsk = false, cdAskAt = -Infinity, cdSaid = '', cdNo = '', cdUndo = null;   // cdPick: a player's id; cdAsk: Release asked, not yet answered; cdNo: why the last choice was refused; cdUndo: the club as it was before the last release
 let cdHost = 'deals';                                  // whose panel it is: this screen's, or a player's on the squad page (src/ui-squad.js)
@@ -50,7 +50,7 @@ function renderClubDeals() {
    own button, beside Release) the name and the mood are said over it already. */
 function cdSide(job, side = $('dl-side'), more = '') {
   const m = cdPick == null ? null : hcMan(job, cdPick), close = job.stage === 'close';
-  const line = (l, v) => `<p class="dl-line"><span>${l}</span><b>${v}</b></p>`, on = (id, f) => { const b = $(id); if (b && b.addEventListener) b.addEventListener('click', e => { if (!careerTapEarly(e, cdAt) && !(cdAsk && careerTapEarly(e, cdAskAt))) f(); }); };
+  const line = (l, v) => `<p class="dl-line"><span>${l}</span><b>${v}</b></p>`, on = (id, f) => { const b = (side.querySelector && side.querySelector('#' + id)) || $(id); if (b && b.addEventListener) b.addEventListener('click', e => { if (!careerTapEarly(e, cdAt) && !(cdAsk && careerTapEarly(e, cdAskAt))) f(); }); };
   if (!m) {
     side.innerHTML = `<div class="mk-help">${cdSaid ? `<p class="mk-said">${esc(cdSaid)}</p>` : ''}<p class="ph-tap">${T_('Tap a Player')}</p></div>${cdUndo ? `<div class="mk-btns"><button class="btn" id="dl-undo">${T_('Undo')}</button></div>` : ''}`; on('dl-undo', cdUndoGo);
     return;
@@ -89,7 +89,8 @@ function cdSide(job, side = $('dl-side'), more = '') {
     const cannot = why === 'squad' ? T_('Squad of {0} at Least', CLUBM.min) : why === 'money' ? T_('Not Enough Money') : '', off = cannot ? phOff(T_('Release##let a player go'), esc(cannot)) : '';
     btns += rel || off || more ? `<div class="mk-btns">${rel}${off}${more}</div>` : '';
   }
-  put(head + starts + body, btns + (cdUndo && !more ? `<div class="mk-btns"><button class="btn" id="dl-undo">${T_('Undo')}</button></div>` : '')); on('dl-undo', cdUndoGo);
+  const undo = cdUndo && !more ? `<button class="btn" id="dl-undo">${T_('Undo')}</button>` : '', at = btns.lastIndexOf('</div>');   // in the last row of buttons, so the panel is no taller
+  put(head + starts + body, !undo ? btns : /<\/div>$/.test(btns) && !/dl-years/.test(btns) ? btns.slice(0, at) + undo + '</div>' : btns + `<div class="mk-btns">${undo}</div>`); on('dl-undo', cdUndoGo);
   for (const b of side.querySelectorAll ? side.querySelectorAll('[data-years]') : []) b.addEventListener('click', e => { if (!careerTapEarly(e, cdAt)) cdRenew(+b.dataset.years); });
   for (const b of side.querySelectorAll ? side.querySelectorAll('[data-add]') : []) b.addEventListener('click', e => { if (!careerTapEarly(e, cdAt)) cdExtend(+b.dataset.add); });
   on('dl-rel', cdAskGo);

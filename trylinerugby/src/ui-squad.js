@@ -58,7 +58,7 @@ function hqDraw(hc) {
 function hqPanel(hc) {
   const P = $('hq-side'), m = hqMan == null ? null : hcMan(hc, hqMan), x = `<button class="btn hz-x" id="hq-x" aria-label="${T_('Close')}">×</button>`;
   for (const b of hqCards()) { const on = !!m && +b.dataset.id === m.id; b.classList.toggle('sel', on); b.setAttribute('aria-expanded', String(on)); }
-  $('hq-undo').hidden = !cdUndo; P.hidden = !hqBox;
+  $('hq-undo').hidden = $('hq-undo3').hidden = !cdUndo; P.hidden = !hqBox;
   if (!hqBox) { P.innerHTML = ''; hqCover(); return; }
   const tap = (id, f) => { const b = $(id); if (b && b.addEventListener) b.addEventListener('click', () => f()); };
   P.classList.toggle('gone', !m);
@@ -90,7 +90,7 @@ function hqFit() {                                      // what a card has room 
    a screen reader. */
 function hqCover() {
   const P = $('hq-side'), r = hqBox && P.getBoundingClientRect ? P.getBoundingClientRect() : null;
-  for (const b of [...hqCards(), ...($('s-coach-squad').querySelectorAll ? $('s-coach-squad').querySelectorAll('.hk-headbtns .btn, .mbar .btn, .mn-row button, .hq-find') : [])]) {
+  for (const b of [...hqCards(), ...($('s-coach-squad').querySelectorAll ? $('s-coach-squad').querySelectorAll('.hk-headbtns .btn, .mbar .btn, .mn-line button, .hq-find') : [])]) {
     const q = r && r.width && b.getBoundingClientRect ? b.getBoundingClientRect() : null, x = q && q.left + q.width/2, y = q && q.top + q.height/2;
     b.inert = !!q && x > r.left && x < r.right && y > r.top && y < r.bottom;
   }
@@ -121,7 +121,7 @@ function hqShut() {
    or where it has gone on Keep, never on Release; with somebody gone on the ×, not on Undo: Enter pressed twice let them go and had them back. */
 function hqAgain() {
   const P = $('hq-side'), at = el => (el && P.contains && P.contains(el) ? el.id || (el.dataset.add ? `[data-add="${el.dataset.add}"]` : el.dataset.years ? `[data-years="${el.dataset.years}"]` : 'hq-x') : null), key = at(document.activeElement), ring = at(typeof focusEl !== 'undefined' ? focusEl : null);
-  hqDraw(hcJob()); hqNew();                            // a card is under the finger that said yes to Release, and Full Profile under Keep
+  mnDraw('s-coach-squad'); hqDraw(hcJob()); hqNew();                            // a card is under the finger that said yes to Release, and Full Profile under Keep
   const to = q => (q && P.querySelector ? P.querySelector(q[0] === '[' ? q : '#' + q) || P.querySelector('#dl-keep') || $('hq-x') : null), k = to(key), r = to(ring);
   if (k) k.focus({ preventScroll:true }); if (r) setFocus(r);
 }
@@ -133,5 +133,5 @@ function hqNav(el, dx, dy, cands) {
   return navNearest(own, el, dx, dy) || (dy ? navOver(own, el, dy) : null) || el;
 }
 $('s-coach-squad').addEventListener('click', e => { if (hqBox && e.target && e.target.closest && !e.target.closest('#hq-side, button, .modal')) hqShut(); });   // a tap beside it
-$('hq-undo').addEventListener('click', e => { if (!careerTapEarly(e, hkSquadAt)) cdUndoGo(); });
+for (const id of ['hq-undo', 'hq-undo3']) $(id).addEventListener('click', e => { if (!careerTapEarly(e, hkSquadAt)) cdUndoGo(); });   // in the head, or beside the pages' row
 $('s-coach-squad').addEventListener('keydown', e => { if (e.repeat && (e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('button')) e.preventDefault(); });   // a key held down is one press, as on Contracts

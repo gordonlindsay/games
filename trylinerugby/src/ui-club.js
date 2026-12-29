@@ -302,7 +302,8 @@ clubTap('cb-back', () => cbAt, () => goHome($('b-manage')));   // Menu: out of M
 /* The board (its target, its mood, a warning that stands being the mood itself, the money it wants) and Union Watch; and once there are any, the seasons so far (the league, the
    place, up or down), the trophies and, after a move, the clubs you have coached (the owner, 27 Dec 2026: "take out the subheaders and superfluous text"). Each list at most about
    12 rows in view, the rest a scroll away. */
-function clubInfoOpen() { ciAt = performance.now(); renderClubInfo(); careerShow('s-club-info'); }
+function clubInfoOpen() { ciAt = performance.now(); renderClubInfo(); careerShow('s-club-info'); hzFitAll($('s-club-info')); }
+if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => { if (!$('s-club-info').hidden) hzFitAll($('s-club-info')); });
 function renderClubInfo() {
   const job = clubJob, me = clubSide(job), b = job.board || {};
   const kids = clubKindBoard(job);
@@ -471,6 +472,7 @@ function cmFit() {
   const s = $('s-club-money'), B = $('cm-body'), over = () => s.scrollHeight > s.clientHeight || (s.classList.contains('has-bar') && !!B.lastElementChild && B.lastElementChild.getBoundingClientRect().bottom > $('cm-bar').getBoundingClientRect().top - 6);
   s.classList.remove('cm-near', 'cm-mid', 'cm-tight', 'cm-tighter'); careerFit(s);
   for (const c of ['cm-near', 'cm-mid', 'cm-tight', 'cm-tighter']) { if (!over()) break; s.classList.remove('cm-near'); s.classList.add(c); careerFit(s); }
+  hzFitAll(s);                                         // the pages' row
 }
 if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => { if (!$('s-club-money').hidden) cmFit(); });
 clubTap('cm-back', () => cmAt, () => clubHubOpen());   // the hub, or at the close season its screen (clubHubOpen opens it)

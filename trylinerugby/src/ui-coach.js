@@ -17,7 +17,7 @@
      dimmed with what they need), his stage (Growing, Prime, Declining) and a young man's potential, Make Captain where he is in the next
      Test's seven, and his name to change behind Rename. It opens from a Squad Day row, the shirt picker's info buttons, the player of the
      match and the close season's names, and Back returns to where it was opened (hkManFrom).
-   - The Key (m-hkey): every mark on the job's screens named, from the ? on Squad Day, the team sheet and a man's sheet; a one-line legend
+   - The Key (m-hkey): every mark on the job's screens named, from the ? on Squad Day and a player's sheet, and from Menu's help on Squad and Team; a one-line legend
      under the team sheet.
    - The team sheet (s-coach-sheet), the match-day sheet since the owner's report of 22 Dec 2026: the seven on a pitch in their sevens
      shape and the bench under it, Pick For Me's already; tap or drag to swap, the places a player can go lit with their rating there, the
@@ -287,7 +287,7 @@ function renderHcSquad() {
   $('s-coach-squad').classList.toggle('hq-view', !pick);
   mnDraw('s-coach-squad');
   if (!pick) { hqDraw(hc); return; }                   // the hub's Squad: a card each, and a panel (src/ui-squad.js)
-  $('hq-side').hidden = $('hq-undo').hidden = true; hqCover();   // nothing left switched off by a panel
+  $('hq-side').hidden = $('hq-undo').hidden = $('hq-undo3').hidden = true; hqCover();   // nothing left switched off by a panel
   const cols = [];
   for (let s = 1; s <= HC.xi; s++) {
     const men = hc.pool.filter(m => m.pos === s).sort((a, b) => hcOverall(b) - hcOverall(a) || a.id - b.id);
@@ -316,6 +316,7 @@ function hcSquadTap(id) {
    flashing (the owner's report of 22 Dec 2026: "Pick for me didn't work", when it had changed nothing and said nothing). Held for a moment
    as Squad Day comes up where Pick Squad was (careerTapEarly, the build 17 playtest's T3). */
 let hkSquadNote = null, hkSquadFlash = [];
+$('hq-key').addEventListener('click', e => { if (!careerTapEarly(e, hkSquadAt)) hcKeyOpen($('hq-key')); });   // where there is no bar: Squad Day's picking and the close season
 $('hq-auto').addEventListener('click', e => {
   const hc = hcJob(); if (!hc || hkSquadMode !== 'pick' || hkKids() || careerTapEarly(e, hkSquadAt)) return;
   const was = new Set(hkSel || []); hkSel = new Set(hcSquadPick(hc)); hcSquadSet([...hkSel]);
@@ -512,7 +513,7 @@ $('m-hkey').hidden = true;                                 // closed until asked
    subs bench. Allow a drag and drop swap in or out. Hunting which subs or players can play in that position ... When selecting a player and
    then highlighting another ... show the comparison between them in stats". So the sheet is the seven on a pitch in their sevens shape (the
    front row 1, 2, 3 as the scrum, then 4 to 7 as the backline's staircase), the bench (the rest of the 12) on the touchline under it, and
-   the way in under that. Since 26 Dec 2026 (src/ui-coach-tactics.js) the way in is a slider, Play | Watch | Instant, and Kick Off under the
+   the way in under that. Since 26 Dec 2026 (src/ui-coach-tactics.js) the way in is Kick Off in the bar, and a button beside it that brings up Play, Watch and Instant (until 29 Dec 2026 a slider under the
    panel, and a toggle over the pitch shows the seven's Formation and tactics in its place.
    - Each card: the shirt (the slot's number), the name, the rating at that shirt today, whoever is not fresh as bars, a word and a colour (never colour
      alone), form, the Captain armband, the goal kicker's boot and a star where a special skill counts there. A bench card shows the player's
@@ -531,8 +532,8 @@ $('m-hkey').hidden = true;                                 // closed until asked
      bench goes off for its best fit. A finger moving up or down the list scrolls it, sideways drags. A drag is never a tap: its click is
      swallowed, so the double tap's hold (careerTapEarly) never reads it as one.
    - A name in the panel opens that player's sheet (and Y on a controller, I on a keyboard).
-   - The leaders: the captain and the goal kicker in the pitch's free corner, each a button: tap it, then one of the seven, to move the
-     armband or the boot (the kicker's chooser shows each one's Kicking today, the best first lit).
+   - The leaders: the captain and the goal kicker in the pitch's free corner while one of the seven is shown, a button each: a tap makes
+     that player it. Goal Kicker has their Kicking today on it.
    - Pick For Me always answers (Pick For Me: no changes, or how many, the changed cards flashing), and its button shows pressed while the
      seven is its own. A swap's note says who came on and off, with Undo. A bench card says Rested when Pick For Me rested them.
    - Kids: the formation and the bench, all Fresh, nothing to change: a tap opens a player's sheet.
@@ -986,14 +987,14 @@ function hzInfoOpen(el) {
   return hcManOpen(id, { to:'sheet', pick:hkPick, cmp:hkCmp, note:hkNote && !hkNote.undo ? hkNote : null });   // a swap's Undo would take back what he did there too (Make Captain)
 }
 /* A controller's way about the sheet (navMove, src/input-devices.js): the pitch and the toggle over it on the left; on the right the panel, its
-   list a row at a time, scrolling as it goes, or the tactics, a row of choices at a time; then the slider and Kick Off under both. Down past
+   list a row at a time, scrolling as it goes, or the tactics, a row of choices at a time; then the bar under both. Down past
    the last of either side is Kick Off. Null leaves it to the usual rule. */
 function hzNav(el, dx, dy, cands) {
   const L = $('hz-blist'), rows = hzCards().filter(r => cands.includes(r)), at = rows.indexOf(el), box = L.getBoundingClientRect(), mid = e => { const r = e.getBoundingClientRect(); return r.top + r.height/2; };
   const near = (list, y) => list.reduce((a, c) => (!a || Math.abs(mid(c) - y) < Math.abs(mid(a) - y) ? c : a), null), seen = rows.filter(r => mid(r) > box.top && mid(r) < box.bottom);
   const inside = sel => cands.filter(c => c.closest(sel)), bar = inside('.mbar'), acts = inside('#hz-acts'), left = inside('.hz-left'), tac = inside('#hz-tac, #hz-plan'), head = inside('.hz-head'), kick = cands.includes($('hz-kick')) ? $('hz-kick') : null;   // away while two are side by side on a short phone
   const top = ['hz-go', 'hz-x'].map($).find(b => b && cands.includes(b)), names = cands.filter(c => c.classList.contains('hz-who')), over = navNearest(head, el, 0, -1) || head[head.length - 1] || el;   // over the column and the pitch: the head's buttons
-  if (bar.includes(el)) {                               // the bar, one row: Back, the pages, the slider and Kick Off
+  if (bar.includes(el)) {                               // the bar, one row: Menu, the sections, Play, Watch or Instant and Kick Off
     if (dx) return navNearest(bar, el, dx, 0) || el;
     if (dy > 0) return el;
     return acts.includes(el) ? (tac.length ? navOver(tac, el, -1) || tac[tac.length - 1] : seen[seen.length - 1] || rows[rows.length - 1] || top || over) : navOver(left, el, -1) || left[left.length - 1] || over;

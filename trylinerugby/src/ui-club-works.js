@@ -71,7 +71,7 @@ function renderClubWorks() {
   const works = wkView === 'works', tix = wkView === 'tix', look = works && wkPick === 'look', news = look && wkNews.length > 0, keep = wkPlace();
   $('wk-sums').innerHTML = `<li class="${V.money < 0 ? 'red' : ''}"><span class="lbl" data-fit>${T_('Money')}</span><b data-fit>${clubCoin(V.money)}</b></li>`;
   $('wk-shut').textContent = news ? T_('Work finished: {0}.', wkNews.map(k => T_(WK_NAMES[k])).join(', ')) : ''; $('wk-shut').hidden = !news;   // news alone: when a thing can change is on its button (wkSide), and how it all works is in the page's help (src/page-help.js)
-  $('wk-title').textContent = works ? T_('Staff & Ground') : tix ? T_('Ticket Prices') : T_('Fundraising'); $('wk-help').setAttribute('data-help', works ? 'works' : 'day');
+  $('wk-title').textContent = works ? T_('Staff & Ground') : tix ? T_('Ticket Prices') : T_('Fundraising'); $('wk-help').setAttribute('data-help', works ? 'works' : tix ? 'tix' : 'day');
   $('wk-list').setAttribute('aria-label', $('wk-title').textContent);
   $('wk-look').hidden = !look; $('wk-side').hidden = look; $('wk-tix').hidden = !tix; $('wk-main').hidden = tix; if (!look) $('wk-look').innerHTML = '';
   mnDraw('s-club-works');
@@ -171,7 +171,7 @@ function wkTix(tix) {
 }
 /* A held Enter or Space presses once: it moved a role up and down for as long as it was down, and armed and built in one go (the review of Club 6). */
 for (const id of ['s-club-works', 's-club-market']) $(id).addEventListener('keydown', e => { if (e.repeat && (e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('.mk-btns, .wk-tix')) e.preventDefault(); });   // .wk-tix: held down, it asked about an event and held it, and picked and dropped an idea for as long
-clubTap('wk-back', () => wkAt, () => (wkView === 'tix' ? clubMoneyShow() : clubHubOpen()));   // Money, where the tickets are opened from in the close season; else the hub, or in the close season its screen
+clubTap('wk-back', () => wkAt, () => (wkView === 'tix' && !mnOn('s-club-works') ? clubMoneyShow() : clubHubOpen()));   // Money, where the tickets are opened from in the close season; else the hub, or in the close season its screen
 CLUB_SCREENS.push('s-club-works');                     // Escape is its Back (src/ui-club.js)
 if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => wkFit());
 Object.assign(DEFAULT_FOCUS, { 's-club-works':() => $('s-club-works').querySelector(wkView === 'tix' ? '.wk-price[aria-pressed="true"], .wk-price' : '.wk-row[aria-pressed="true"]') || $('wk-back') });

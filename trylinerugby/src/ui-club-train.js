@@ -1,7 +1,7 @@
 /* =========================================================
    Training, the page (the owner, 26 Dec 2026, shown a picture: "Incorporate training ie the training individual games for focused player or team
-   improvement"; the rules: src/club-train.js). One screen, s-club-train, for a club and for a nation, opened by Training in the bar of Team and of Squad;
-   Back is whichever it came from.
+   improvement"; the rules: src/club-train.js). One screen, s-club-train, for a club and for a nation, a page of Squad (src/ui-manage-nav.js).
+   Back is the job's own page.
    - On the left the six to pick from, each with the skill it is for, those this coach may play (the youngest have no Tackling); the one picked has the yellow edge.
    - On the right who it is for, One Player or Whole Team; the player with their photo, and Change, which puts the squad where the six were, a list that
      scrolls inside itself; what one, two and three stars would bring, as it is for that player (less where little is left to gain); and Play, the

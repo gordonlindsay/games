@@ -13,7 +13,7 @@ const evIsFund = id => CLUB_FUNDS.includes(id);
 function evOpen() { const j = clubJob; evArm = null; evSaid = ''; evPick = clubIdeaOn(j) || CLUB_IDEAS.find(id => !clubIdeaRest(j, id)) || CLUB_IDEAS[0]; }
 /* Is there an idea to pick for the next home game: the dot on Fundraising and on Finances. */
 const evToPick = job => !clubIdeaOn(job) && !clubEventsWhy(job) && clubNextHome(job) >= 0 && CLUB_IDEAS.some(id => !clubIdeaRest(job, id));
-/* How many a full ground has no room for: on the result, on Capacity and, for a screen reader, on the Club page (the owner, 26 Dec 2026: a bigger ground had to be seen to do something). */
+/* How many a full ground has no room for: on the result and on Capacity (the owner, 26 Dec 2026: a bigger ground had to be seen to do something). */
 const clubTurnedSay = n => T_('{0} Turned Away##people a full ground has no room for', langNum(n));
 /* A club's home day (clubRecordGame): who came, of how many the ground holds, and what the tickets, the sponsors and the idea picked for it brought. A coach could not tell what any of
    it was worth (played through, 25 Dec 2026). Here, not with the result's screen (src/ui-coach.js): a nation's job never speaks of money. */

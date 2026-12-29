@@ -11,9 +11,8 @@
      button, beside a dashed Sign that says when; once on it Take Off. With one open, Sign (a first tap says what is left after it, a second signs) beside Shortlist
      or Take Off. A bid shows what you get and who is left at that shirt: Accept (two taps the same way), Ask for More once, or Decline.
    - Each listed player has an initial (clubMarketIni, clubManOf): somebody else may have the surname.
-   Opened by Transfers on the club's page, its close season, Squad and Contracts, by a shirt's name on Squad (Search at that shirt), and by Automatic's summary
-   where it stopped for the halfway window. Nothing on Minis or Kids, and never for the national job. Back is Squad where it was opened from there, the close
-   season, or the hub.
+   A page of Squad (src/ui-manage-nav.js), opened too by a shirt's name on Squad (Search at that shirt), by the window's button on the Club page, on the close season, and
+   by Automatic's summary where it stopped for the halfway window. Nothing on Minis or Kids, and never for the national job. Back is the close season, or the hub.
    ========================================================= */
 let mkAt = -Infinity, mkArmAt = -Infinity, mkView = 'search', mkPick = null, mkArmed = false, mkSaid = '', mkRose = null;   // mkPick: a listing's id, or in Bids your player's; mkSaid: what has just been done; mkRose: a bid just asked up, [your player's id, by how much]
 let mkSeek = { of:'', pos:0, where:'local', age:'any' };   // what Search looks for (pos 0: every shirt), and whose it is
@@ -62,6 +61,7 @@ function renderClubMarket() {
   const red = V.why === 'red'; $('mk-red').hidden = !red; $('mk-red').textContent = !red ? '' : V.free.some(x => !x.why) ? T_('In the Red: Free Agents Only') : T_('In the Red: No Signings');
   if (mkPick != null && !list.some(x => x.id === mkPick)) { mkPick = null; mkArmed = false; }
   const n = { short:short.length, bids:V.bids.length }, keep = mkPlace();   // the list is drawn again: the scroll, the keyboard's place and the controller's ring stay
+  mnDraw('s-club-market');                             // the money at the row's end, and the dot of the bids
   const chip = (id, lbl, v) => `<button class="btn mk-chip" data-ask="${id}" aria-haspopup="dialog"><span class="mk-ck"><span class="lbl">${lbl}</span><b data-hfit="11">${esc(v)}</b></span></button>`;
   $('mk-bar').innerHTML = `<div class="seg mk-tabs" role="group" aria-label="${T_('Transfers')}">${Object.entries(MK_VIEWS).map(([k, l]) => `<button data-view="${k}" aria-pressed="${mkView === k}"><span data-hfit>${T_(l)}</span>${n[k] ? `<b class="mk-n">${n[k]}</b>` : ''}</button>`).join('')}</div>`
     + (mkView === 'search' ? `<div class="mk-chips" role="group" aria-label="${T_('Search##for players')}">${chip('pos', T_('Position'), mkPosSay(mkSeek.pos))}${chip('where', T_('Where##to look for players'), T_(CLUB_WHERE[mkSeek.where]))}${chip('age', T_('Age'), mkAgeSay(mkSeek.age))}</div>` : '');
@@ -126,7 +126,7 @@ function mkFit() { if ($('s-club-market').hidden) return; careerFit($('s-club-ma
    has gone). Shared with Contracts (src/ui-club-deals.js): scr the screen, list its list, keys what can be on. */
 function listPlace(scr, list, keys) {
   const s = $(scr); if (!s.querySelector) return null;
-  const by = el => (el.id ? '#' + el.id : ['id', 'view', 'ask', 'group', 'years', 'add'].filter(k => el.dataset[k] != null).map(k => `${k === 'id' ? '.mk-row' : ''}[data-${k}="${el.dataset[k]}"]`)[0] || null);
+  const by = el => (el.id ? '#' + el.id : ['id', 'view', 'ask', 'group', 'years', 'add', 'page'].filter(k => el.dataset[k] != null).map(k => `${k === 'id' ? '.mk-row' : ''}[data-${k}="${el.dataset[k]}"]`)[0] || null);
   const at = el => (!el || !el.closest || !s.contains(el) || !el.matches(keys) || !by(el) ? null : { sel:by(el), i:el.classList.contains('mk-row') ? [...s.querySelectorAll('.mk-row')].indexOf(el) : 0 });
   return { y:$(list).scrollTop, key:at(document.activeElement), ring:at(typeof focusEl !== 'undefined' ? focusEl : null) };
 }
@@ -138,7 +138,7 @@ function listPut(scr, list, p) {
   if (k && k !== document.activeElement) k.focus({ preventScroll:true }); if (r) setFocus(r);
   const on = s.querySelector('.mk-row[aria-pressed="true"]'); if (on && on.scrollIntoView) on.scrollIntoView({ block:'nearest' });
 }
-const MK_KEYS = '.mk-row, .mk-btns button, [data-view], [data-ask]', MK_DO = ['mk-go', 'mk-add', 'mk-off', 'mk-ask', 'mk-no'];   // MK_DO: the panel's buttons, left to right
+const MK_KEYS = '[data-page], .mk-row, .mk-btns button, [data-view], [data-ask]', MK_DO = ['mk-go', 'mk-add', 'mk-off', 'mk-ask', 'mk-no'];   // MK_DO: the panel's buttons, left to right
 const MK_THEN = { '#mk-add':'#mk-off', '#mk-off':'#mk-add', '#mk-ask':'#mk-go' };   // a button that has done its work: the ring and the keyboard go on to what is there now
 const mkPlace = () => listPlace('s-club-market', 'mk-list', MK_KEYS);
 function mkPut(p) {

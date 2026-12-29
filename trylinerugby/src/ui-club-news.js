@@ -1,7 +1,7 @@
 /* =========================================================
    The news, the derby's mark and the big game's card on a club's pages (the owner, 26 Dec 2026: "News about other clubs and major transfers and rivalries should be mentioned
    ongoing"; Skip Ahead, "Stop at big games"; built as the pictures he approved, 5 and 6). What the news is, who the rival is and which games are big: src/club-news.js.
-   - News in the Club page's head (#cb-news, clubNewsMark), with how many pieces are not read yet, as Contracts on Squad counts its own; until 27 Dec 2026 a line of its own said the latest one
+   - News, a row on the Club page (#cb-news, clubTilesHtml), with how many pieces are not read yet; until 27 Dec 2026 a line of its own said the latest one
      ("make the UI cleaner"). With none it is not there.
    - Tapped, the News card: the season's last thirty, the latest first, in a list that scrolls inside the card. It is the Key's own card (hcKeyCard, src/ui-coach.js), so Close, Escape, a
      controller's B and the focus are as they are there. Opened, all of it is read.

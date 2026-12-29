@@ -89,7 +89,7 @@ barTap('hk-club', () => clubHubOpen());
 /* ---------- the two cards that come up from the bar: Menu, and Play, Watch or Instant ---------- */
 let mnFrom = null;
 /* What the page's ? was: its rows' id (PAGE_HELP, src/page-help.js), or 'key' for the players' marks. '' with nothing to say. */
-const mnHelpId = id => ({ 's-coach-squad':'key', 's-club-market':'market', 's-club-deals':'deals', 's-club-train':'train', 's-club-leagues':'leagues', 's-club-works':wkView === 'works' ? 'works' : 'day', 's-club-info':'board', 's-club-money':'money', 's-club-sponsors':'sponsors',
+const mnHelpId = id => ({ 's-coach-squad':'key', 's-club-market':'market', 's-club-deals':'deals', 's-club-train':'train', 's-club-leagues':'leagues', 's-club-works':wkView, 's-club-info':'board', 's-club-money':'money', 's-club-sponsors':'sponsors',
   's-coach-sheet':{ players:'key', formation:'tactics', scout:'scout' }[hzView] }[id] || '');
 function mnPop(id, from) {
   mnFrom = from || null; $(id).hidden = false; careerFit($(id));
@@ -113,11 +113,22 @@ for (const id of ['m-menu', 'm-how']) { $(id).hidden = true; $(id).addEventListe
 document.addEventListener('keydown', e => { if (e.key !== 'Escape' || e.defaultPrevented || e.repeat || !mnShut()) return; if (e.preventDefault) e.preventDefault(); }, true);
 Object.assign(DEFAULT_FOCUS, { 'm-menu':() => ($('mn-help').hidden ? $('mn-set') : $('mn-help')), 'm-how':() => $(HZ_STOPS[hzLayer()]) });
 
+document.addEventListener('keydown', e => {             // Tab stays on the card
+  const up = e.key === 'Tab' && ['m-menu', 'm-how'].find(id => $(id).hidden === false); if (!up) return;
+  const L = [...$(up).querySelectorAll('button')].filter(b => !b.hidden), i = L.indexOf(document.activeElement); e.preventDefault();
+  L[i < 0 ? 0 : (i + (e.shiftKey ? L.length - 1 : 1)) % L.length].focus();
+}, true);
+
 /* A controller along the page row, and from it down into the page. */
 function mnNav(el, dx, dy, cands) {
   if (!el || !el.closest) return null;
   const row = el.closest('.mn-seg');
   if (row && dx && !dy) return tabStep(el, dx, row, cands) || el;
+  if (dy && !dx && !$('s-club-info').hidden) {         // Board: its lists that scroll, between the row and History
+    const list = cands.find(c => c.matches('.ci-hist'));
+    if (list && ((dy < 0 && el === $('ci-history')) || (dy > 0 && row))) return list;
+    if (el.matches('.ci-hist')) return dy > 0 ? $('ci-history') : cands.find(c => c.matches('.mn-seg [aria-pressed="true"]')) || el;
+  }
   if (el.closest('.mbar') && dx && !dy) return navNearest(cands.filter(c => c.closest('.mbar')), el, dx, 0) || el;
   return null;
 }
