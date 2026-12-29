@@ -458,7 +458,7 @@ try {
     await page.close();
   }
   // 7. Manage's cards put away (29 Dec 2026, src/ui-manage-nav.js): twice quickly beside one, over a button of the page under it, or twice on what brought it
-  const CARDS = [['clubMoney', '#cm-squad', 'm-pages', 's-club-money|bar||'], ['clubMoney', '#s-club-money [data-mn-menu]', 'm-menu', 's-club-money|bar||'], ['coachSheet', '#hz-how', 'm-how', 's-coach-sheet|||']];
+  const CARDS = [['coachSheet', '#hz-team', 'm-pages', 's-coach-sheet|||'], ['coachSheet', '#s-coach-sheet [data-mn-menu]', 'm-menu', 's-coach-sheet|||'], ['coachSheet', '#hz-how', 'm-how', 's-coach-sheet|||']];
   for (const [n, [seed, sel, id, home]] of CARDS.entries()) { if (!mine(n) || (ONLY && !(home + sel + id).includes(ONLY))) continue;
     const bad = []; let done = 0;
     for (const k of Object.keys(contexts)) { const page = await contexts[k].newPage(), errors = []; page.on('pageerror', e => errors.push(e.message)); const tap = q => (k.endsWith('touch') ? page.touchscreen.tap(q.x, q.y) : page.mouse.click(q.x, q.y));

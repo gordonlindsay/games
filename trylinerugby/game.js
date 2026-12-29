@@ -54573,7 +54573,7 @@ function hzBonds(S) {
 }
 function renderHcSheet() {
   const hc = hcJob(), f = hcAhead(hc), S = hzState(), me = f.teams[f.user], kids = hkKids();
-  const mine = hcSideFor(hc, f, S.s); clubDerbyMark('hz-derby', hcIsClub(hc) && clubDerbyNext(hc, f));
+  const mine = hcSideFor(hc, f, S.s); clubDerbyMark('hz-derby', hcIsClub(hc) && clubDerbyNext(hc, f));   // seen on Kids alone, in the room Pick For Me has (styles.css)
   $('hz-rate').textContent = `${overallOf(mine)} ${T_('V##fixture')} ${overallOf(f.teams[f.opp])}`;   // under the title on the smallest phone alone, whose head has no room for the two shirts (styles.css)
   const ti = $('hz-title'); hcTitle('hz-title', T_('v {0}', sideName(f.teams[f.opp])), hcIsClub(hc) ? '' : T_(HC_WINDOWS[hc.win]), f.label); ti.style.fontSize = '';
   ti.setAttribute('data-hfit', '14');                 // a women's nation too (vs Scozia Femminile, 25 Dec 2026); a club's long name (v Vitoria-Gasteiz) steps down to fit the head's one line; its league is on the hub
@@ -54731,7 +54731,7 @@ function hzFitAll(root) {
 /* Against whom, under Kick Off: whole or not at all, and a screen reader's either way. Once the page is up, when it has a width. */
 function hzKickFit() {
   const b = $('hz-kick'), v = b.querySelector ? b.querySelector('.hsub') : null; if (!v) return;
-  careerFit(b); if (v.scrollWidth > v.clientWidth + 1) { b.setAttribute('aria-label', T_('Kick Off') + ', ' + v.textContent); v.remove(); } else b.removeAttribute('aria-label');
+  careerFit(b); if (v.scrollWidth > v.clientWidth) { b.setAttribute('aria-label', T_('Kick Off') + ', ' + v.textContent); v.remove(); } else b.removeAttribute('aria-label');
 }
 /* Where each card goes on the pitch, from its size, in three rows since the panel stands beside it (the owner, 25 Dec 2026; until then the
    backs were one row under the forwards, the pitch the screen's width): the front row side by side as the scrum, the half-backs behind,
