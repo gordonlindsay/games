@@ -451,7 +451,7 @@ function cpuSprintWant(t, S, dt) {                         // the AI side's poli
 }
 function sprintWant(t, dt) {
   const S = M.spr[t];
-  if (isHuman(t) && (!inputOf(t).cDown || (inputOf(t).edge && S.m >= 0.5))) S.spent = false;   // letting go clears the spent latch whatever the phase: a release during a ruck counts. A thumb kept on the stick's edge gets another at half
+  if (isHuman(t) && (!inputOf(t).cDown || (inputOf(t)?.edge && S.m >= 0.5))) S.spent = false;   // letting go clears the spent latch whatever the phase: a release during a ruck counts. A thumb kept on the stick's edge gets another at half
   if (M.phase !== 'play') return null;
   if (!isHuman(t)) return cpuSprintWant(t, S, dt);
   return S.spent || !inputOf(t).cDown ? null : ctrlOf(t);

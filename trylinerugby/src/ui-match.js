@@ -39,7 +39,7 @@ function say(text, size, team, grade, low, who) {   // who: the named man's name
   if (who) { const sr = document.createElement('span'), n = document.createElement('span'); sr.className = 'sr'; sr.textContent = ': '; n.className = 'who'; n.textContent = who; m.appendChild(sr); m.appendChild(n); }   // read out as "Try: Smith", seen as TRY over SMITH
   el.appendChild(m);
   if (langCode !== 'en' && size !== 'coach') m.style.whiteSpace = 'nowrap';   // another language's banner on one line, as the English always is, then smaller to fit
-  langFit(m, 18, () => { const o = el.getBoundingClientRect(), x = o.left + (el.clientWidth - m.offsetWidth)/2, r = { left:x, right:x + m.offsetWidth, top:o.top + m.offsetTop, bottom:o.top + m.offsetTop + m.offsetHeight, width:m.offsetWidth }; return m.offsetWidth <= el.clientWidth - 32 && r.bottom <= innerHeight - 4 && !['btnA', 'btnB', 'btnC', 'btnM', 'stick'].some(id => { const c = $(id); return c && !c.hidden && langMeet(r, c.getBoundingClientRect()); }); });   /* measured as laid out, not as the pop animation has it scaled */   // a long word in another language: smaller, inside the screen and clear of the controls (src/lang.js)
+  langFit(m, 18, () => { const o = el.getBoundingClientRect(), x = o.left + (el.clientWidth - m.offsetWidth)/2, r = { left:x, right:x + m.offsetWidth, top:o.top + m.offsetTop, bottom:o.top + m.offsetTop + m.offsetHeight, width:m.offsetWidth }; return m.offsetWidth <= el.clientWidth - 32 && r.bottom <= innerHeight - 4 && !['btnA', 'btnB', 'btnM', 'stick'].some(id => { const c = $(id); return c && !c.hidden && langMeet(r, c.getBoundingClientRect()); }); });   /* measured as laid out, not as the pop animation has it scaled */   // a long word in another language: smaller, inside the screen and clear of the controls (src/lang.js)
   if (langCode === 'en' && /^big/.test(size || '')) {      // the big letters stay on one line too: Golden Try broke in two on a small phone and TRY ran off the bottom
     m.style.whiteSpace = 'nowrap'; const room = el.clientWidth - 32, w = m.offsetWidth; if (w > room && room > 0) m.style.fontSize = Math.floor(parseFloat(getComputedStyle(m).fontSize)*room/w) + 'px';
   }
@@ -165,6 +165,24 @@ function fmtClock() {
   const mm = Math.floor(mins), ss = Math.floor((mins-mm)*60);
   return String(mm).padStart(2,'0') + ':' + String(ss).padStart(2,'0');
 }
+/* With a key or a controller in use there are no buttons on the screen (handsOff, src/input-touch.js), and this small line has their corner: the energy left
+   for a sprint; and a button's job, with the key for it, only when it is worth a look: every one in a close-up or a Skill Game, whose jobs are its own, and
+   in open play Offload, Maul, Drop Goal, a Switch that helps, and a pass or a kick as it is held, filling up. The hint card's own chips (chipHtml) */
+const NOW_PLAIN = new Set(['Pass', 'Tackle', 'Kick', 'Switch']);
+let nowKey = '';
+function nowLine(la, lb, o) {
+  const el = $('now'), demo = demoOn(), on = handsOff() && (!demo || o.sprint); if (el.hidden === on) el.hidden = !on;
+  if (!on) { nowKey = ''; return; }
+  const plain = w => NOW_PLAIN.has(String(w).split('##')[0]), a = !demo && !!la && o.aOn && (o.own || o.a || o.pass > 0 || !plain(la)), b = !demo && !!lb && o.bOn && (o.own || o.b || o.kick > 0 || !plain(lb));
+  const key = [lastDev, langCode, a ? la : '', b ? lb : '', o.sprint, o.on, seatScheme(0)].join('|');
+  if (key !== nowKey) {
+    nowKey = key; const chip = (act, w) => chipHtml(0, { act, label:T_(w), at:padPlace(act, w) });
+    $('now-a').hidden = !a; $('now-a').innerHTML = a ? chip('a', la) : ''; $('now-b').hidden = !b; $('now-b').innerHTML = b ? chip('b', lb) : '';
+    $('now-s').hidden = !o.sprint; $('now-s').classList.toggle('dry', !o.on); $('now-k').innerHTML = lastDev === 'pad' ? padGlyph('c') : keycapsFor(0, 'c');
+  }
+  $('now-s').classList.toggle('lit', demo && !!input.cDown); $('now-a').classList.toggle('cue', !!o.a); $('now-b').classList.toggle('cue', !!o.b);
+  $('now-a').style.setProperty('--f', o.pass.toFixed(3)); $('now-b').style.setProperty('--f', o.kick.toFixed(3)); $('now-s').style.setProperty('--s', o.s.toFixed(3));
+}
 function updateHud() {
   if (!playing()) return;
   const sub = M.golden ? '<span class="lp">' + T_('Golden Try') + '</span>' : M.hooter ? '<span class="lp">' + T_('Last Play') + '</span>' : (M.phaseCount > 0 ? T_('Phase {0}', M.phaseCount) : (M.half === 1 ? T_('1st Half') : T_('2nd Half')));
@@ -195,11 +213,11 @@ function updateHud() {
   else if (ours && proCalling(ht)) { la = K_('Call for Ball'); lb = null; cueA = cueB = false; aAct = play && proCanCall(); bAct = false; }   // Pro Mode: a teammate has it (career-pro.js)
   else if (ours) { const carrying = b.state === 'held' && b.carrier === ctrl, maul = held && maulCan(k); la = held && canOffload(k) ? K_('Offload') : passLong ? K_('Long##pass') : K_('Pass'); lb = ctrl ? kickLabel(M.ctrl.team) : K_('Kick'); if (maul) lb = K_('Maul'); cueA = la === 'Offload'; cueB = maul; aAct = play && carrying && (!held || cueA); bAct = play && carrying && (!held || maul); }   // held with a man near, B is the Maul (src/maul.js); the kick label is still read, as before   // own pass in flight: neither action can act; held in a tackle, only an available Offload lights Pass
   else { const tagging = practice && practice.tagOnly; la = tagging ? K_('Pull Tag') : K_('Tackle'); lb = proPinned(ht) ? null : K_('Switch'); cueA = false; cueB = switchUseful(ht); aAct = play && (tagging ? drillCanPull(ctrl) : canDive(ctrl)); bAct = play; }   // Tackle (Pull Tag for the youngest's drills) lights up only when a press would act now. Switch pulses when the man in the ring can still meet the ball and yours is behind it
-  const S = M.spr[ht], sprOn = D ? !!D.cOn : !cut && sprintOn(ht), sprCue = sprOn && S.cue > 0;   // Sprint: dim exactly when a press would do nothing (the same test the press makes)
+  const S = M.spr[ht], sprOn = D ? !!D.cOn : !cut && sprintOn(ht) && (lastDev !== 'touch' || sprintable(ctrl)), sprCue = sprOn && S.cue > 0;   // Sprint: dim exactly when it would do nothing (the same test the press makes; a thumb's sprint is always the ringed man's, stickSprints)
   const duel = cut && M.cut.duel;
   const mvOn = !D && !cut && play && ours && runMoves() && b.state === 'held' && b.carrier === ctrl, mvOff = mvOn && (!!ctrl.bind || runCooling(ctrl));   // Skill: your man has the ball in open play. Dimmed while one would do nothing: he is held, or his last is cooling
   const mvUp = !cut && runMoves() && (!D || !!(D.a && D.b && D.c));   // its place holds without the ball, faded (the owner, 27 Dec 2026: "so that the layout remains familiar"). In a close-up, or a Skill Game with buttons of its own, it goes as Sprint does
-  const mvName = TAPS.on && mvOn ? skillName(skillNow()) : '';   // one tap: the button says what it would be now
+  const mvName = mvOn ? skillName(skillNow()) : '';   // one tap: the button says what it would be now
   const bk = mvName + la + '|' + lb + aAct + bAct + cueA + cueB + (duel ? M.cut.kind + (M.cut.after ? 1 : 0) : '') + gs + '|' + (cut ? 'h' : sprOn ? 'r' : 'i') + sprCue + (passLong ? 'L' : '') + (D ? (D.c ? 'C' : 'c') : '') + (mvOn ? (mvOff ? 'n' : 'm') : mvUp ? 'o' : '');
   if (bk !== lastBtn) {
     lastBtn = bk;
@@ -207,29 +225,25 @@ function updateHud() {
     $('lb').textContent = T_(lb || '');
     $('btnA').hidden = !la;
     $('btnB').hidden = !lb;
-    $('btnC').hidden = TAPS.on || !!cut || !!(D && !D.c);                                // Sprint is hidden in every close-up and stays in place otherwise, so nothing on screen moves
     $('btnA').classList.toggle('cue', cueA);
     $('btnB').classList.toggle('cue', cueB);
-    $('btnC').classList.toggle('cue', sprCue);
     $('btnB').classList.toggle('two', lb === 'Drop Goal');   // two lines inside the small button
     $('btnA').classList.toggle('two', la === 'Call for Ball');   // and inside the big one
     if (!mvOn) moveDrop();
     $('btnM').hidden = !mvUp; $('btnM').classList.toggle('off', mvUp && !mvOn); $('btnM').classList.toggle('idle', mvOff);
-    if (TAPS.on || tapsNamed) { tapsNamed = mvName; $('lm').textContent = T_(mvName || 'Skill##button'); $('btnM').classList.toggle('two', !!mvName && mvName !== 'Dummy'); }
+    { tapsNamed = mvName; $('lm').textContent = T_(mvName || 'Skill##button').replace(/^(グース|ハンド)/, '$1\u200b'); $('btnM').classList.toggle('two', !!mvName && mvName !== 'Dummy'); }
     $('pa').innerHTML = padDots(padPlace('a', la)); $('pb').innerHTML = padDots(padPlace('b', lb));   // a controller's badge: the button's place for the job it has now
-    $('btnA').langFit = $('btnB').langFit = $('btnC').langFit = $('btnM').langFit = null;          // fitted again for the new words, once they can be measured (actFit below)
+    $('btnA').langFit = $('btnB').langFit = $('btnM').langFit = null;          // fitted again for the new words, once they can be measured (actFit below)
     $('plates').hidden = !(duel && M.cut.kind === 'past' && !M.cut.after);
     $('btnA').classList.toggle('idle', !aAct); $('btnB').classList.toggle('idle', !bAct);
-    $('btnC').classList.toggle('idle', !sprOn); $('btnC').classList.toggle('ready', sprOn);
     $('hud').classList.toggle('gk', !!goal);   // the clock line hides under a goal close-up
   }
   $('btnB').style.setProperty('--c', S0.charging ? S0.charge.toFixed(3) : goal && gs === 'hold' ? M.cut.g.m.toFixed(3) : 0);   // the ring shows the charge, or a drop's meter
-  if (TAPS.on) { stickEdge(true); stick.style.setProperty('--s', S.m.toFixed(3)); stick.classList.toggle('dry', !sprOn); stick.classList.toggle('still', !!cut || !!(D && !D.c)); }
-  $('btnC').style.setProperty('--s', S.m.toFixed(3));        // the Sprint ring is the meter
+  { stickEdge(true); stick.style.setProperty('--s', S.m.toFixed(3)); stick.classList.toggle('dry', !sprOn); stick.classList.toggle('still', !!cut || !!(D && !D.c)); }
   $('btnA').classList.toggle('hold', passCharge > 0);
   $('btnA').style.setProperty('--p', passCharge.toFixed(3)); // the Pass ring fills while a long pass charges
-  actFit($('btnA'), $('la')); actFit($('btnB'), $('lb')); actFit($('btnC'), $('lc')); actFit($('btnM'), $('lm'));
-  moveNames();
+  actFit($('btnA'), $('la')); actFit($('btnB'), $('lb')); actFit($('btnM'), $('lm'));
+  nowLine(la, lb, { a:cueA, b:cueB, aOn:aAct, bOn:bAct, own:!!cut || !!D, sprint:!cut && (!D || !!D.c), on:sprOn, s:S.m, pass:passCharge, kick:S0.charging ? S0.charge : goal && gs === 'hold' ? M.cut.g.m : 0 });
   syncHints(la, lb);
   coachTick();
   statusSync();

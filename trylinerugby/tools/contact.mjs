@@ -324,7 +324,7 @@ begin('ruck control');
   T.update(STEP); T.debug.updateHud();
   ok(M().phase === 'set' && M().ball.state === 'dead' && M().ctrl === mate && !M().side[0].pass && !M().side[0].charging, 'Pass, Kick and Tackle do nothing while the ruck is down');
   ok((M().stats.passes || 0) === passes && (M().stats.kicks || 0) === kicks && M().stats.tackles === tackles, 'and they add no pass, kick or tackle');
-  ok($('btnA').classList.contains('idle') && $('btnB').classList.contains('idle') && $('btnC').classList.contains('idle'), 'and all three buttons are dim');
+  ok($('btnA').classList.contains('idle') && $('btnB').classList.contains('idle') && $('stick').classList.contains('dry'), 'and Pass, Kick and the stick\'s outer ring are dim');
   inp.aDown = inp.bDown = inp.cDown = false; inp.jx = inp.jy = 0; T.debug.setMode('menu');
   // stick let go: he runs to the mark, and he is the one who takes the ball
   let kept = false;
@@ -846,26 +846,26 @@ begin('sprint');
   q.boostMul = 1.14; q.boost = 2.5; M().surge = { team:0, t:2 };
   ok(near(C.maxSpeed(q), base*Math.max(SPRINT.mul[1], 1.14*1.08), 1e-9), `a sprint with a Perfect BURST and a surge gives max(${SPRINT.mul[1]}, 1.14 x 1.08), never the product (${(C.maxSpeed(q)/base).toFixed(3)})`);
   q.boost = 0; q.boostMul = 1; M().surge = null;
-  // the Sprint button: --s is the meter, ready / idle / hidden
+  // the stick's outer ring: --s is the meter; dry when it can do nothing; still, and gone, where there is no sprint
   far(); T.debug.setMode('match'); S.m = 0.6; T.debug.updateHud();
-  ok($('btnC').style.getPropertyValue('--s') === '0.600' && $('btnC').classList.contains('ready') && !$('btnC').classList.contains('idle') && !$('btnC').hidden, 'the Sprint ring shows the meter and the button is ready while a hold would act');
+  ok($('stick').style.getPropertyValue('--s') === '0.600' && !$('stick').classList.contains('dry') && !$('stick').classList.contains('still'), 'the outer ring shows the meter and is lit while a sprint would act');
   inp.cDown = false; steps(1); S.m = SPRINT.floor - 0.05; T.debug.updateHud();
-  ok($('btnC').classList.contains('idle') && !$('btnC').classList.contains('ready'), 'it is dim under the floor');
+  ok($('stick').classList.contains('dry'), 'it is dim under the floor');
   const pk0 = M().stats.sprintPick || 0, ctrl0 = M().ctrl; inp.cPressed = true; T.update(STEP);
   ok(M().ctrl === ctrl0 && (M().stats.sprintPick || 0) === pk0 && !q.sprinting, 'and a press on the dim button does nothing: the ring stays where it was and nobody sprints');
   S.m = 1; q.down = 1; T.debug.updateHud();
   const alt = C.sprintPick(0);
-  ok(!!alt && alt !== q && alt.team === 0 && !$('btnC').classList.contains('idle'), 'while your man is down the button stays lit, because a press would move the ring to a chaser who can sprint');
+  ok(!!alt && alt !== q && alt.team === 0 && $('stick').classList.contains('dry'), 'while your man is down it is dim, because the stick sprints the man it steers and nobody else, though a key\'s press would move to a chaser');
   inp.cPressed = true; inp.cDown = true; T.update(STEP);
   ok(M().ctrl === alt && (M().stats.sprintPick || 0) === pk0 + 1 && alt.sprinting, 'and the press does move it to him, and he sprints');
   inp.cDown = false; steps(1); M().ctrl = q; for (const p of M().players) if (p.team === 0 && p !== q) p.down = 1;
   T.debug.updateHud();
-  ok($('btnC').classList.contains('idle') && !C.sprintPick(0), 'it is dim when nobody of yours could sprint');
+  ok($('stick').classList.contains('dry') && !C.sprintPick(0), 'it is dim when nobody of yours could sprint');
   inp.cPressed = true; T.update(STEP);
   ok(M().ctrl === q && (M().stats.sprintPick || 0) === pk0 + 1, 'with the press doing nothing');
   for (const p of M().players) p.down = 0;
   M().phase = 'set'; M().set = { kind:'ruck', t:1, team:1, x:60, y:35, then:() => {} }; T.debug.updateHud();
-  ok($('btnC').classList.contains('idle'), 'and dim in a ruck');
+  ok($('stick').classList.contains('dry'), 'and dim in a ruck');
   M().phase = 'play'; M().set = null;
   // letting go during a ruck clears the spent latch, so a hold taken up again in the ruck sprints when play resumes
   far(); inp.cDown = true; steps(130);
@@ -1367,31 +1367,30 @@ begin('words');
   ok(tags.length >= 9 && tags.every(t => fixedTags.includes(t)), `every tag in the code is on the list (${[...new Set(tags)].join(', ')})`);
   ok([...labels, ...fixedTags].every(title), 'labels and tags are Title Case');
   ok(![...labels, ...fixedTags].some(s => /[←→↑↓⇐⇒➜»›]/.test(s)) && !/[←→]/.test(script.replace(/\/\/.*$/gm, '')), 'no arrow glyph in a label, a tag or the code');
-  const lc = html.match(/<span id="lc">([^<]+)<\/span>/);
-  ok(lc && lc[1] === 'Sprint', 'the third button is labelled Sprint');
+  ok(!/id="(btnC|lc)"/.test(html) && /id="now-s"><i id="now-k"><\/i><b>Sprint<\/b>/.test(html), 'no Sprint button (the stick\'s outer ring, since 28 Dec 2026), and the line for keys and a controller says Sprint');
   // re-pinned 2026-11-09: How to Play's Sprint and Offload prose rows became the picture's Sprint button and Offload on Pass's side, and the keyboard row's L
   $('b-help').click();   // renderHowTo: the keyboard row
-  ok(/<span class="ctl-b c">Sprint<\/span>/.test(html) && /<b class="ctl-j a">Offload<\/b>/.test(html) && /<kbd class="kc">L<\/kbd><\/span>Sprint<\/span>/.test($('h-kb').innerHTML), 'How to Play has the Sprint button, Offload beside Pass and L on Sprint in the keyboard row');
+  ok(/<b class="ctl-j x t"><small>Outer Ring<\/small> Sprint<\/b>/.test(html) && /<b class="ctl-j a">Offload<\/b>/.test(html) && /<kbd class="kc">L<\/kbd><\/span>Sprint<\/span>/.test($('h-kb').innerHTML), 'How to Play has Sprint on the outer ring, Offload beside Pass and L on Sprint in the keyboard row');
 }
 done('21 words');
 
-// 22. layout arithmetic from the CSS: four buttons in a diamond (1.43; three in a fan before), no overlap, gaps of 12px or more, 44px targets, clear of the stick zone and the HUD, Skill and Sprint mirror images across the middle
+// 22. layout arithmetic from the CSS: three buttons in the corner (28 Dec 2026; a diamond of four in 1.43), no overlap, gaps of 12px or more, 44px targets, clear of the stick zone and the HUD
 begin('layout');
 {
   const css = html.match(/<style>([\s\S]*)<\/style>/)[1];
   const rule = cls => { const m = css.match(new RegExp('\\.act\\.' + cls + '\\{([^}]*)\\}')); return m[1]; };
   const num = (s, re) => { const m = s.match(re); return m ? +m[1] : 0; };
   const geo = cls => { const r = rule(cls); return { w:num(r, /width:(\d+)px/), right:num(r, /right:calc\(var\(--pr\) \+ (\d+)px\)/), bottom:num(r, /bottom:calc\(var\(--pb\) \+ (\d+)px\)/) }; };
-  const A = geo('a'), B = geo('b'), Cc = geo('c'), Sk = geo('m');
-  ok(/--pr:max\(20px,calc\(env\(safe-area-inset-right,0px\) \+ 6px\)\);--pb:max\(16px,calc\(env\(safe-area-inset-bottom,0px\) \+ 4px\)\)/.test(css) && A.w === 96 && [B, Cc, Sk].every(q => q.w === 66) && [A, B, Cc, Sk].map(q => q.right + '/' + q.bottom).join() === '52/0,67/167,0/100,134/100', `the CSS offsets are the diamond's (${[A, B, Cc, Sk].map(q => q.right + '/' + q.bottom)})`);
+  const A = geo('a'), B = geo('b'), Sk = geo('m');
+  ok(/--pr:max\(14px,calc\(var\(--sar\) \+ 4px\)\);--pb:max\(14px,calc\(env\(safe-area-inset-bottom,0px\) \+ 2px\)\)/.test(css) && A.w === 74 && [B, Sk].every(q => q.w === 54) && [A, B, Sk].map(q => q.right + '/' + q.bottom).join() === '0/0,10/86,86/0', `the CSS offsets are the corner's (${[A, B, Sk].map(q => q.right + '/' + q.bottom)})`);
   for (const [W, H, insR, insB] of [[667, 375, 0, 0], [932, 430, 0, 0], [932, 430, 59, 21]]) {
-    const box = g => { const right = Math.max(20, insR + 6) + g.right, bottom = Math.max(16, insB + 4) + g.bottom; return { x0:W - right - g.w, x1:W - right, y0:H - bottom - g.w, y1:H - bottom, cx:W - right - g.w/2, cy:H - bottom - g.w/2, r:g.w/2 }; };
-    const a = box(A), b = box(B), c = box(Cc), m = box(Sk), four = [a, b, c, m], gap = (p, q) => hyp(p.cx - q.cx, p.cy - q.cy) - p.r - q.r;
+    const box = g => { const right = Math.max(14, insR + 4) + g.right, bottom = Math.max(14, insB + 2) + g.bottom; return { x0:W - right - g.w, x1:W - right, y0:H - bottom - g.w, y1:H - bottom, cx:W - right - g.w/2, cy:H - bottom - g.w/2, r:g.w/2 }; };
+    const a = box(A), b = box(B), m = box(Sk), four = [a, b, m], gap = (p, q) => hyp(p.cx - q.cx, p.cy - q.cy) - p.r - q.r;
     const tag = `${W}x${H}${insR ? ' insets' : ''}`;
-    ok(four.every((p, i) => four.every((q, k) => k <= i || gap(p, q) >= 12)), `${tag}: gaps Pass-Sprint ${gap(a, c).toFixed(1)} Pass-Skill ${gap(a, m).toFixed(1)} Kick-Sprint ${gap(b, c).toFixed(1)} Kick-Skill ${gap(b, m).toFixed(1)} (12 or more)`);
+    ok(four.every((p, i) => four.every((q, k) => k <= i || gap(p, q) >= 12)), `${tag}: gaps Pass-Kick ${gap(a, b).toFixed(1)} Pass-Skill ${gap(a, m).toFixed(1)} Kick-Skill ${gap(b, m).toFixed(1)} (12 or more)`);
     ok(four.every(bx => bx.x1 - bx.x0 >= 44 && bx.y1 - bx.y0 >= 44), `${tag}: every target is 44px or more`);
     ok(four.every(bx => bx.x0 >= 0.52*W && bx.y0 >= 67), `${tag}: nothing inside the stick zone or over the HUD (left edges ${four.map(bx => bx.x0.toFixed(0)).join(' ')}, tops ${four.map(bx => bx.y0.toFixed(0)).join(' ')})`);
-ok(near(a.cx - m.cx, c.cx - a.cx, 1) && near(m.cy, c.cy, 1) && near(a.cx, b.cx, 1), `${tag}: Kick over Pass, Skill and Sprint level and as far either side (${(m.cx - a.cx).toFixed(0)}, ${(c.cx - a.cx).toFixed(0)})`);
+    ok(near(a.cx, b.cx, 1) && near(a.y1, m.y1, 1) && m.cx < a.cx && b.cy < a.cy, `${tag}: Kick over Pass, and Skill beside it on the same foot`);
   }
   const zone = css.match(/#zone\{([^}]*)\}/)[1];
   ok(/--sal:env\(safe-area-inset-left,0px\); --sar:env\(safe-area-inset-right,0px\)/.test(css) && /left:var\(--sal\)/.test(zone) && /bottom:env\(safe-area-inset-bottom,0px\)/.test(zone) && /width:calc\(52% - var\(--sal\)\)/.test(zone) && /top:calc\(env\(safe-area-inset-top,0px\) \+ 64px\)/.test(zone), 'the stick zone starts after the notch and stops at the home indicator, and its right edge stays at 52%');
@@ -1404,20 +1403,18 @@ ok(near(a.cx - m.cx, c.cx - a.cx, 1) && near(m.cy, c.cy, 1) && near(a.cx, b.cx, 
   const capped = rest(667, 375, { t:0, r:0, b:0, l:200 });
   ok(capped.x + 62 <= 0.52*667 - 8, `a huge left inset still keeps the ring left of the buttons (x ${capped.x})`);
   const box0 = T.debug.tagBox(z), boxR = T.debug.tagBox({ t:0, r:59, b:0, l:0 });
-  ok(box0.top === 76 && box0.left === 60 && box0.right === 228, 'tags stay clear of the four buttons when the insets are 0 (28px further in than the three were: Skill has its place for good, 1.43)');
-  ok(boxR.right === 273 && boxR.top === 76, `a 59px right inset walks the tag clamp in with the buttons (${boxR.right})`);
+  ok(box0.top === 76 && box0.left === 60 && box0.right === 160, 'tags stay clear of the three buttons when the insets are 0');
+  ok(boxR.right === 205 && boxR.top === 76, `a 59px right inset walks the tag clamp in with the buttons (${boxR.right})`);
   const W = 667, H = 375, rect = (l, t, w) => ({ left:l, top:t, width:w, height:w, right:l + w, bottom:t + w });
-  // the diamond at 667x375 with no insets (1.43): Pass (547, 311) r48, Kick (547, 159), Sprint (614, 226) and Skill (480, 226) r33
-  $('btnA').rect = rect(W - 168, H - 112, 96); $('btnB').rect = rect(W - 153, H - 249, 66); $('btnC').rect = rect(W - 86, H - 182, 66); $('btnM').rect = rect(W - 220, H - 182, 66); const offM = $('btnM').hidden; $('btnM').hidden = false; $('btnM').classList.remove('off');
+  // the corner at 667x375 with no insets: Pass (616, 324) r37, Kick (616, 248) and Skill (540, 334) r27
+  $('btnA').rect = rect(W - 88, H - 88, 74); $('btnB').rect = rect(W - 78, H - 154, 54); $('btnM').rect = rect(W - 154, H - 68, 54); const offM = $('btnM').hidden; $('btnM').hidden = false; $('btnM').classList.remove('off');
   const hit = (x, y) => { const n = T.debug.nearestAct(x, y); return n && n.key; };
-  ok(hit(614, 183) === 'c' && hit(614, 180) == null, 'a tap within 12px of Sprint\'s circle is Sprint, and further out over the pitch is nothing');
-  ok(hit(570, 187) === 'b' && hit(588, 268) === 'a' && hit(594, 262) === 'c', 'a tap in a gap goes to the button whose edge is nearest: Kick, the bigger Pass, Sprint');
-  ok(hit(547, 235) === 'a' && hit(530, 222) === 'mv' && hit(560, 222) === 'c', 'and in the middle of the four too');
-  ok([[507, 262], [587, 262], [507, 187], [587, 187]].every(([x, y]) => hit(x, y)), 'nor is the outer half of a gap between two of them nobody\'s');
-  ok(hit(10, 10) == null && hit(480, 311) == null, 'a tap on the pitch, away from the four or outside them, is nothing');
-  $('btnM').classList.add('off'); ok(hit(480, 226) == null && hit(505, 230) == null && hit(516, 262) === 'a' && hit(510, 190) === 'b', 'without the ball a finger on Skill is on nothing, and one in the gap beside it is its neighbour\'s'); $('btnM').classList.remove('off'); $('btnM').rect = null; $('btnM').hidden = offM;
-  $('btnC').hidden = true; ok(hit(614, 183) == null && hit(560, 222) == null, 'Sprint hidden in a close-up takes no near miss'); $('btnC').hidden = false;
-  $('btnA').rect = $('btnB').rect = $('btnC').rect = null;
+  ok(hit(616, 211) === 'b' && hit(616, 208) == null, 'a tap within 12px of Kick\'s circle is Kick, and further out over the pitch is nothing');
+  ok(hit(616, 279) === 'b' && hit(616, 284) === 'a' && hit(570, 334) === 'mv' && hit(577, 330) === 'a', 'a tap in a gap goes to the button whose edge is nearest');
+  ok(hit(10, 10) == null && hit(540, 248) == null, 'a tap on the pitch, away from the three, is nothing');
+  $('btnM').classList.add('off'); ok(hit(540, 334) == null && hit(505, 334) == null && hit(577, 330) === 'a', 'without the ball a finger on Skill is on nothing, and one in the gap beside it is Pass\'s'); $('btnM').classList.remove('off'); $('btnM').rect = null; $('btnM').hidden = offM;
+  $('btnB').hidden = true; ok(hit(616, 211) == null, 'Kick hidden in a close-up takes no near miss'); $('btnB').hidden = false;
+  $('btnA').rect = $('btnB').rect = null;
   // each short-landscape block read to its own closing brace (2026-11-09: the old /{([\s\S]*?)\n}/ ran a one-line block on into the
   // next rules, How to Play's 26px pills among them, which sit in no media block; every block, the one-line ones too, is still read whole)
   const short = [...css.matchAll(/@media \(orientation:landscape\) and \(max-height:420px\)\{/g)].map(m => { let d = 1, i = m.index + m[0].length; const s = i; while (d && i < css.length) { const c = css[i++]; if (c === '{') d++; else if (c === '}') d--; } return css.slice(s, i - 1); }).join('\n');
@@ -1427,22 +1424,22 @@ ok(near(a.cx - m.cx, c.cx - a.cx, 1) && near(m.cy, c.cy, 1) && near(a.cx, b.cx, 
   ok(hud < hud0 - 16 && /\.bug\{font-size:18px\}/.test(short), `the scorebug band drops from ${hud0}px to ${hud}px`);
   ok(/\.pause::after\{[^}]*inset:-6px -2px -10px -10px/.test(css), 'the pause glyph stays 44px and its hit target grows inward');
   fresh(); T.debug.setMode('match'); $('controls').hidden = false;
-  $('btnC').rect = rect(W - 86, H - 182, 66);
-  $('cv').fire('pointerdown', { pointerId:11, clientX:614, clientY:183 });
-  ok(inp.cDown && $('btnC').classList.contains('press'), 'that near miss, landing on the pitch, presses Sprint');
+  $('btnB').rect = rect(W - 78, H - 154, 54);
+  $('cv').fire('pointerdown', { pointerId:11, clientX:616, clientY:211 });
+  ok(inp.bDown && $('btnB').classList.contains('press'), 'that near miss, landing on the pitch, presses Kick');
   $('cv').fire('pointerup', { pointerId:11 });
-  ok(!inp.cDown && !$('btnC').classList.contains('press'), 'letting go on the pitch lets Sprint go');
-  $('btnC').rect = null; $('controls').hidden = true;
+  ok(!inp.bDown && !$('btnB').classList.contains('press'), 'letting go on the pitch lets Kick go');
+  $('btnB').rect = null; $('controls').hidden = true;
   const stick = $('stick'), knob = $('knob');
   $('zone').fire('pointerdown', { pointerId:1, clientX:100, clientY:280 });
   $('zone').fire('pointermove', { pointerId:1, clientX:160, clientY:280 });
-  $('btnC').fire('pointerdown', { pointerId:2, clientX:700, clientY:300 });
-  ok(inp.stickId === 1 && stick.classList.contains('on') && inp.jx > 0.5 && inp.cDown && $('btnC').classList.contains('press'), 'a held stick and Sprint, before the phone turns');
+  $('btnB').fire('pointerdown', { pointerId:2, clientX:700, clientY:300 });
+  ok(inp.stickId === 1 && stick.classList.contains('on') && inp.jx > 0.5 && inp.bDown && $('btnB').classList.contains('press'), 'a held stick and Kick, before the phone turns');
   T.debug.phoneUpright();
   ok(M().paused && inp.stickId === null && !stick.classList.contains('on') && inp.jx === 0 && inp.jy === 0 && knob.style.transform === '' && stick.style.left === '96px', 'turning upright pauses and sends the stick home');
-  ok(!inp.cDown && !$('btnC').classList.contains('press') && !$('btnC')._held, 'and lets Sprint go');
-  $('zone').fire('pointercancel', { pointerId:1 }); $('btnC').fire('pointercancel', { pointerId:2 });
-  ok(inp.stickId === null && !stick.classList.contains('on') && !inp.cDown && !inp.cCancel, 'a cancel that arrives late does not bring the stick or Sprint back');
+  ok(!inp.bDown && !$('btnB').classList.contains('press') && !$('btnB')._held, 'and lets Kick go');
+  $('zone').fire('pointercancel', { pointerId:1 }); $('btnB').fire('pointercancel', { pointerId:2 });
+  ok(inp.stickId === null && !stick.classList.contains('on') && !inp.bDown && !inp.bCancel, 'a cancel that arrives late does not bring the stick or Kick back');
   T.debug.resume(); T.debug.setMode('menu');
 }
 done('22 layout');
@@ -1459,7 +1456,7 @@ begin('render');
     reseed(300 + W); fresh(1, { duels:'off' }); T.debug.setMode('match');
     const last = new Map(); let n = 0, settle = 0;
     while (n++ < 600) {
-      bot(); if (M().phase === 'play' && M().ball.state === 'held' && M().ball.carrier.team === 1 && (n % 40) < 20) { inp.cDown = true; }   // hold Sprint on and off so the trail is drawn
+      bot(); if (M().phase === 'play' && M().ball.state === 'held' && M().ball.carrier.team === 1 && (n % 40) < 20) { inp.bDown = true; }   // hold Sprint on and off so the trail is drawn
       const r0 = rndCalls(); const phase = M().phase;
       T.update(STEP);
       const r1 = rndCalls();
@@ -1477,7 +1474,7 @@ begin('render');
     }
     T.debug.setMode('menu');
   }
-  globalThis.__ctxSpy = null; T.debug.setRM(false); T.debug.view(844, 390); inp.cDown = false;
+  globalThis.__ctxSpy = null; T.debug.setRM(false); T.debug.view(844, 390); inp.bDown = false;
   ok(bad.size === 0, `no non-finite value reaches the canvas over ${frames} frames (${[...bad.entries()].map(([k, v]) => k + ' x' + v).join(', ')})`);
   ok(jumps === 0, `no drawn player jumps over 0.3m in a frame (${jumps}, worst ${maxJump.toFixed(2)}m)`);
   ok(rndIn === 0, `drawing draws no random number (${rndIn} frames did)`);

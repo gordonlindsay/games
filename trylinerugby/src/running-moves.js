@@ -190,15 +190,6 @@ function runCooling(c) {                                   // too soon after his
   const last = RUN_LIVE.get(c);
   return c.side > -0.9 || !!(last && M.dclock - last.at < MOVES.run.cd && M.dclock >= last.at);
 }
-function runNames(seat) {                                  // what a flick each way on the screen would be for this seat now: { u, d, l, r }, empty where there is none
-  const d = dirOf(Math.max(0, teamOfSeat(seat))), out = {};
-  for (const [k, v] of [['u', { x:0, y:-1 }], ['d', { x:0, y:1 }], ['l', { x:-1, y:0 }], ['r', { x:1, y:0 }]]) {
-    const w = runWay(seat, v, d);
-    out[k] = w === 'u' ? T_('Goose Step') : w === 'd' ? (runNoHand() ? '' : T_('Hand-Off')) : T_('Side Step');   // the name's place says which side
-  }
-  return out;
-}
-
 /* ---------- the keyboard ----------
    I with a direction key (one player's keys, or the lone keyboard seat's): the direction pressed while I is down, or up to RUN_KEYS.early ms
    before it, fingers being fingers. The keys go on steering him, but the one back toward his own line, which would stop him dead. */

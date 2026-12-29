@@ -30,7 +30,7 @@ function capturable(el) {
   el.hasPointerCapture = id => caps.get(id) === el;
   el.releasePointerCapture = id => { if (caps.get(id) === el) caps.delete(id); };
 }
-for (const id of ['zone', 'btnA', 'btnB', 'btnC']) capturable($(id));
+for (const id of ['zone', 'btnA', 'btnB', 'btnM']) capturable($(id));
 let clock = 1000;                                          // the events' own timeStamp: each new press is a second after the last
 const P = (id, x = 160, y = 290, o = {}) => ({ pointerId:id, pointerType:'touch', clientX:x, clientY:y, timeStamp:clock, ...o });
 const down = (el, id, x = 160, y = 290, o = {}) => {        // a press, then its touchstart (o.touch false: the touchstart comes later, by hand; o.first: before the pointerdown, as a browser might)
@@ -68,9 +68,9 @@ begin('a lift off the zone');
   ok(I.stickId === 1 && I.jx === 1, 'the thumb holds the stick and runs right');
   live.delete(1); fire('pointerup', P(1, 560, 250)); $('cv').fire('pointerup', P(1, 560, 250));
   ok(!held() && !$('stick').classList.contains('on'), 'a lift on the pitch lets go: the window hears it though the zone does not');
-  down('btnC', 2, 700, 300); down('btnB', 3, 700, 300); run();
+  down('btnM', 2, 700, 300); down('btnB', 3, 700, 300); run();
   live.delete(2); fire('pointerup', P(2, 300, 200));
-  ok(!I.cDown && !$('btnC')._held && I.bDown, 'Sprint let go by a lift heard only by the window; Kick, another finger, still held');
+  ok(!I.mvDown && !$('btnM')._held && I.bDown, 'Skill let go by a lift heard only by the window; Kick, another finger, still held');
   live.delete(3); fire('pointercancel', P(3, 300, 200));
   ok(!I.bDown && !$('btnB')._held && I.bCancel, 'a cancel heard only by the window cancels Kick');
 }
@@ -95,12 +95,12 @@ done();
 // 3. The page hidden (an app switch, the Home swipe, a call, the lock) with the thumb on the stick, and its lift never heard
 begin('the page hidden');
 {
-  fresh(); down('zone', 7); move(7, 230, 290); down('btnC', 8, 700, 300); run();
+  fresh(); down('zone', 7); move(7, 230, 290); down('btnM', 8, 700, 300); run();
   document.hidden = true; fireDoc('visibilitychange'); gone(7); gone(8);
-  ok(T.M.paused && !held() && !I.cDown && !$('btnC')._held && !$('btnC').classList.contains('press'), 'hidden: paused, the stick and Sprint let go though neither lift was heard');
+  ok(T.M.paused && !held() && !I.mvDown && !$('btnM')._held && !$('btnM').classList.contains('press'), 'hidden: paused, the stick and Skill let go though neither lift was heard');
   document.hidden = false; fireDoc('visibilitychange'); D.resume();
   run(30);
-  ok(!held() && I.world().mag === 0 && !I.cDown, 'after Resume nothing is held: no run and no Sprint with no thumb on the glass');
+  ok(!held() && I.world().mag === 0 && !I.mvDown, 'after Resume nothing is held: no run and no Skill with no thumb on the glass');
   down('zone', 9, 260, 300); move(9, 190, 300);
   ok(I.stickId === 9 && I.jx < -0.5, 'a new thumb takes the stick and steers');
   fire('pointerup', P(7)); $('zone').fire('pointerup', P(7));
@@ -146,11 +146,11 @@ begin('a live finger keeps its hold');
   up(16);
   down('zone', 18); move(18, 230, 290);
   ok(I.stickId === 18 && I.jx === 1, 'a thumb\'s own touchstart (its pointerdown came first) never lets go of its own hold');
-  down('btnC', 19, 700, 300);
-  ok(I.cDown && $('btnC')._pointerId === 19 && I.stickId === 18, 'Sprint and the stick together, as ever');
-  down('btnC', 20, 700, 300); ok($('btnC')._pointerId === 19 && I.cDown, 'a second finger on Sprint never takes it from the first');
-  up(20); ok(I.cDown, 'nor does its lift let go of the first');
-  up(19); up(18); ok(!I.cDown && !held(), 'each lift lets go of its own');
+  down('btnM', 19, 700, 300);
+  ok(I.mvDown && $('btnM')._pointerId === 19 && I.stickId === 18, 'Skill and the stick together, as ever');
+  down('btnM', 20, 700, 300); ok($('btnM')._pointerId === 19 && I.mvDown, 'a second finger on Skill never takes it from the first');
+  up(20); ok(I.mvDown, 'nor does its lift let go of the first');
+  up(19); up(18); ok(!I.mvDown && !held(), 'each lift lets go of its own');
 }
 done();
 
@@ -158,36 +158,36 @@ done();
 begin('a button\'s lift lost');
 {
   const m = fresh(); const c = T.sides.ctrlOf(0); m.ball.state = 'held'; m.ball.carrier = c;
-  down('btnC', 21, 700, 300); run(); gone(21);
-  ok(I.cDown && $('btnC')._held, 'Sprint\'s lift unheard: still held, as far as the page knows');
-  down('btnC', 22, 700, 300);
-  ok(I.cDown && I.cPressed && $('btnC')._pointerId === 22 && !I.cCancel, 'the next press on Sprint takes it, as a fresh press');
-  up(22); ok(!I.cDown, 'and its lift lets go');
+  down('btnM', 21, 700, 300); run(); gone(21);
+  ok(I.mvDown && $('btnM')._held, 'Skill\'s lift unheard: still held, as far as the page knows');
+  down('btnM', 22, 700, 300);
+  ok(I.mvDown && I.mvPressed && $('btnM')._pointerId === 22 && !I.mvCancel, 'the next press on Skill takes it, as a fresh press');
+  up(22); ok(!I.mvDown, 'and its lift lets go');
   down('btnB', 23, 700, 300); run(5); ok(m.side[0].charging, 'Kick held: charging');
   const kicks = m.stats.kicks; stale(23);
   down('zone', 24);
   ok(!I.bDown && !$('btnB')._held && I.bCancel && I.stickId === 24, 'a touchstart with no finger from before: the stale Kick is let go as cancelled, and the thumb has the stick');
   run(3); ok(m.stats.kicks === kicks && !m.side[0].charging, 'and no kick is fired from it');
   up(24);
-  // a stale Sprint, and the next finger lands on Sprint itself: the finger it turned away takes it
-  down('btnC', 25, 700, 300); stale(25); down('btnC', 26, 700, 300, { touch:false });
-  ok($('btnC')._pointerId === 25, 'a browser still claiming the old capture: Sprint still the old finger\'s at the pointerdown');
+  // a stale Skill, and the next finger lands on Skill itself: the finger it turned away takes it
+  down('btnM', 25, 700, 300); stale(25); down('btnM', 26, 700, 300, { touch:false });
+  ok($('btnM')._pointerId === 25, 'a browser still claiming the old capture: Skill still the old finger\'s at the pointerdown');
   touchstart([26], [26]);
-  ok($('btnC')._pointerId === 26 && I.cDown && !I.cCancel, 'the touchstart shows the old one gone: the new finger has Sprint');
-  up(26); ok(!I.cDown && !$('btnC')._held, 'and lets go on its own lift');
+  ok($('btnM')._pointerId === 26 && I.mvDown && !I.mvCancel, 'the touchstart shows the old one gone: the new finger has Skill');
+  up(26); ok(!I.mvDown && !$('btnM')._held, 'and lets go on its own lift');
 }
 done();
 
 // 7. A hold whose lift was lost (the browser saw it and let its capture go) lets go at any new press anywhere, before the press reaches its
 //    own target: a button as cancelled, so a stale Kick is never a kick, and a press on that same stick or button takes it fresh. A live
-//    finger still holds its capture, so it keeps its hold. (The review of 4defbcd: a stale Sprint was let go only by a press on Sprint
+//    finger still holds its capture, so it keeps its hold. (The review of 4defbcd: a stale Skill was let go only by a press on Skill
 //    itself or a touchstart with every finger new.) No touch event is heard here: the press alone must tell
 begin('any press frees a stale hold');
 {
-  fresh(); down('zone', 50); move(50, 230, 290); down('btnC', 51, 700, 300); run();
+  fresh(); down('zone', 50); move(50, 230, 290); down('btnM', 51, 700, 300); run();
   gone(51);
   down('btnA', 52, 760, 250, { touch:false });
-  ok(!I.cDown && !$('btnC')._held && !$('btnC').classList.contains('press') && I.cCancel, 'Sprint\'s lift lost, then a tap on Pass: Sprint lets go, as cancelled');
+  ok(!I.mvDown && !$('btnM')._held && !$('btnM').classList.contains('press') && I.mvCancel, 'Skill\'s lift lost, then a tap on Pass: Skill lets go, as cancelled');
   ok(I.aDown && $('btnA')._pointerId === 52 && I.stickId === 50 && I.jx === 1, 'Pass is pressed and the thumb still runs');
   run(); up(52, 'pointercancel'); up(50);
   const m = fresh(), c = T.sides.ctrlOf(0); m.ball.state = 'held'; m.ball.carrier = c;
@@ -203,37 +203,37 @@ begin('any press frees a stale hold');
   up(56, 'pointercancel'); up(54);
   fresh(); down('zone', 57); move(57, 230, 290); gone(57);
   run(3); ok(I.stickId === 57 && I.jx === 1, 'the thumb\'s lift lost with nothing heard: still running (the most the page can know)');
-  down('btnC', 58, 700, 300, { touch:false });
-  ok(!held() && I.cDown && $('btnC')._pointerId === 58, 'then a press on Sprint: the stick lets go, and Sprint is pressed');
+  down('btnM', 58, 700, 300, { touch:false });
+  ok(!held() && I.mvDown && $('btnM')._pointerId === 58, 'then a press on Skill: the stick lets go, and Skill is pressed');
   run(3); ok(I.world().mag === 0, 'no run with no thumb on the glass');
   up(58);
-  fresh(); down('zone', 59); move(59, 230, 290); down('btnC', 60, 700, 300); down('btnB', 61, 640, 330, { touch:false }); down('zone', 62, 330, 200, { touch:false });
-  ok(I.stickId === 59 && I.jx === 1 && I.cDown && $('btnC')._pointerId === 60 && I.bDown && $('btnB')._pointerId === 61, 'presses beside live fingers let go of nothing: the stick, Sprint and Kick all held, a palm on the zone ignored');
-  up(62); up(61, 'pointercancel'); up(60); up(59); ok(!held() && !I.cDown && !I.bDown, 'each lifts on its own');
+  fresh(); down('zone', 59); move(59, 230, 290); down('btnM', 60, 700, 300); down('btnB', 61, 640, 330, { touch:false }); down('zone', 62, 330, 200, { touch:false });
+  ok(I.stickId === 59 && I.jx === 1 && I.mvDown && $('btnM')._pointerId === 60 && I.bDown && $('btnB')._pointerId === 61, 'presses beside live fingers let go of nothing: the stick, Skill and Kick all held, a palm on the zone ignored');
+  up(62); up(61, 'pointercancel'); up(60); up(59); ok(!held() && !I.mvDown && !I.bDown, 'each lifts on its own');
 }
 done();
 
-// 8. The stick's lift lost while the browser still claims the dead thumb's capture, and another finger is down (Sprint held): a new
-//    thumb's touchstart lists Sprint's finger and itself but not the old thumb, so the old hold goes and the new thumb takes the stick.
-//    (The review of 4defbcd: a touchstart let go of a stale hold only when every finger on it was new, so with Sprint down it never did)
+// 8. The stick's lift lost while the browser still claims the dead thumb's capture, and another finger is down (Skill held): a new
+//    thumb's touchstart lists Skill's finger and itself but not the old thumb, so the old hold goes and the new thumb takes the stick.
+//    (The review of 4defbcd: a touchstart let go of a stale hold only when every finger on it was new, so with Skill down it never did)
 begin('a stale stick beside a live finger');
 {
-  fresh(); down('zone', 63); move(63, 230, 290); down('btnC', 64, 700, 300); run();
+  fresh(); down('zone', 63); move(63, 230, 290); down('btnM', 64, 700, 300); run();
   stale(63);
   run(5); ok(I.stickId === 63 && I.jx === 1, 'the thumb\'s lift lost, nothing heard: the run is still held (the most the page can know)');
   down('zone', 65, 260, 300);
-  ok(I.stickId === 65 && I.ox === 260 && I.jx === 0, 'a new thumb on the zone with Sprint down: its touchstart lacks the old thumb, so the new thumb takes the stick');
-  ok(I.cDown && $('btnC')._pointerId === 64, 'and Sprint, whose finger it lists, stays held');
+  ok(I.stickId === 65 && I.ox === 260 && I.jx === 0, 'a new thumb on the zone with Skill down: its touchstart lacks the old thumb, so the new thumb takes the stick');
+  ok(I.mvDown && $('btnM')._pointerId === 64, 'and Skill, whose finger it lists, stays held');
   move(65, 190, 300); ok(I.jx < -0.5, 'and steers');
-  up(65); ok(!held() && I.cDown, 'its lift lets go of the stick, not of Sprint');
+  up(65); ok(!held() && I.mvDown, 'its lift lets go of the stick, not of Skill');
   down('zone', 66); move(66, 230, 290); stale(66);
   down('cv', 67, 450, 120);
-  ok(!held() && I.cDown, 'or a finger on the pitch: its touchstart lets go of the stale stick, and Sprint stays');
+  ok(!held() && I.mvDown, 'or a finger on the pitch: its touchstart lets go of the stale stick, and Skill stays');
   up(67);
   down('zone', 68); move(68, 230, 290); down('zone', 69, 330, 200);
-  ok(I.stickId === 68 && I.jx === 1 && I.cDown, 'a live thumb beside Sprint: a palm on the zone is ignored, as ever');
+  ok(I.stickId === 68 && I.jx === 1 && I.mvDown, 'a live thumb beside Skill: a palm on the zone is ignored, as ever');
   up(69); ok(I.stickId === 68 && I.jx === 1, 'and its lift too');
-  up(68); up(64); ok(!held() && !I.cDown, 'each lifts on its own');
+  up(68); up(64); ok(!held() && !I.mvDown, 'each lifts on its own');
 }
 done();
 
@@ -243,11 +243,11 @@ done();
 begin('the glass has the last word');
 {
   const m = fresh(), c = T.sides.ctrlOf(0); m.ball.state = 'held'; m.ball.carrier = c;
-  down('zone', 70); move(70, 230, 290); down('btnC', 71, 700, 300); down('btnB', 72, 640, 330); run(5);
-  ok(I.stickId === 70 && I.cDown && m.side[0].charging, 'the stick, Sprint and Kick held, Kick charging');
+  down('zone', 70); move(70, 230, 290); down('btnM', 71, 700, 300); down('btnB', 72, 640, 330); run(5);
+  ok(I.stickId === 70 && I.mvDown && m.side[0].charging, 'the stick, Skill and Kick held, Kick charging');
   const kicks = m.stats.kicks;
   touchEnd([lose(71)]);
-  ok(!I.cDown && !$('btnC')._held && I.stickId === 70 && I.jx === 1 && I.bDown, 'Sprint\'s lift with only its touch\'s end heard: Sprint lets go; the stick and Kick, whose fingers it lists, stay');
+  ok(!I.mvDown && !$('btnM')._held && I.stickId === 70 && I.jx === 1 && I.bDown, 'Skill\'s lift with only its touch\'s end heard: Skill lets go; the stick and Kick, whose fingers it lists, stay');
   run(); touchEnd([lose(70)]);
   ok(!held() && I.bDown && $('btnB')._held && m.side[0].charging, 'the thumb\'s: the stick lets go, Kick still charging');
   run(); touchEnd([lose(72)]);
@@ -258,18 +258,18 @@ begin('the glass has the last word');
     stale(84); up(85);
     ok(!I.bDown && !$('btnB')._held && I.bCancel, 'Kick\'s finger gone from the list without its own end heard: cancelled');
     run(3); ok(m2.stats.kicks === k2 && !m2.side[0].charging, 'and no kick is fired'); }
-  fresh(); down('zone', 73); move(73, 230, 290); down('btnC', 74, 700, 300); down('btnA', 75, 760, 250);
+  fresh(); down('zone', 73); move(73, 230, 290); down('btnM', 74, 700, 300); down('btnA', 75, 760, 250);
   touchEnd([lose(73), lose(74), lose(75)], 'touchcancel');
-  ok(!held() && !I.cDown && !I.aDown && !$('btnA')._held && !$('btnC')._held, 'a touchcancel with no finger left: the stick, Sprint and Pass all let go');
-  fresh(); down('zone', 76, 160, 290, { touch:false }); move(76, 230, 290); down('btnC', 77, 700, 300, { touch:false });
+  ok(!held() && !I.mvDown && !I.aDown && !$('btnA')._held && !$('btnM')._held, 'a touchcancel with no finger left: the stick, Skill and Pass all let go');
+  fresh(); down('zone', 76, 160, 290, { touch:false }); move(76, 230, 290); down('btnM', 77, 700, 300, { touch:false });
   for (const id of [76, 77]) live.get(id).clientX += 100;  // their touches nowhere near where the pointer events put them, so nothing can name them
-  ok(I.stickId === 76 && I.cDown, 'two holds whose touchstarts were never heard');
-  down('cv', 78, 450, 120); ok(I.stickId === 76 && I.jx === 1 && I.cDown && I.stickTid === null && $('btnC')._tid === null, 'unnamed, and other fingers on the glass: kept (they may be live)');
-  stale(76); stale(77); up(78); ok(!held() && !I.cDown, 'the last finger lifts and the glass is empty: both let go');
-  fresh(); fire('pointerdown', P(79, 700, 300, { pointerType:'mouse' })); $('btnC').fire('pointerdown', P(79, 700, 300, { pointerType:'mouse' })); caps.set(79, $('btnC'));
+  ok(I.stickId === 76 && I.mvDown, 'two holds whose touchstarts were never heard');
+  down('cv', 78, 450, 120); ok(I.stickId === 76 && I.jx === 1 && I.mvDown && I.stickTid === null && $('btnM')._tid === null, 'unnamed, and other fingers on the glass: kept (they may be live)');
+  stale(76); stale(77); up(78); ok(!held() && !I.mvDown, 'the last finger lifts and the glass is empty: both let go');
+  fresh(); fire('pointerdown', P(79, 700, 300, { pointerType:'mouse' })); $('btnM').fire('pointerdown', P(79, 700, 300, { pointerType:'mouse' })); caps.set(79, $('btnM'));
   down('cv', 80, 450, 120); up(80);
-  ok(I.cDown && $('btnC')._pointerId === 79, 'a mouse\'s hold is not the glass\'s to judge: a touch\'s end with no finger left leaves it');
-  fire('pointerup', P(79, 700, 300, { pointerType:'mouse' })); $('btnC').fire('pointerup', P(79, 700, 300, { pointerType:'mouse' })); ok(!I.cDown, 'its own lift lets go');
+  ok(I.mvDown && $('btnM')._pointerId === 79, 'a mouse\'s hold is not the glass\'s to judge: a touch\'s end with no finger left leaves it');
+  fire('pointerup', P(79, 700, 300, { pointerType:'mouse' })); $('btnM').fire('pointerup', P(79, 700, 300, { pointerType:'mouse' })); ok(!I.mvDown, 'its own lift lets go');
 }
 done();
 
@@ -281,9 +281,9 @@ begin('a reused touch identifier');
   stale(86); const keep = nextTouch; nextTouch = tid; down('zone', 87, 140, 290); nextTouch = keep;
   ok(I.stickId === 87 && I.jx === 0, 'a new thumb landing with the dead touch\'s identifier takes the stick');
   move(87, 70, 290); ok(I.jx === -1, 'and steers'); up(87); ok(!held(), 'and lets go on its lift');
-  fresh(); down('btnC', 88, 700, 300); const t2 = $('btnC')._tid; down('zone', 89); move(89, 230, 290);
+  fresh(); down('btnM', 88, 700, 300); const t2 = $('btnM')._tid; down('zone', 89); move(89, 230, 290);
   stale(88); const keep2 = nextTouch; nextTouch = t2; down('btnA', 90, 760, 250); nextTouch = keep2;
-  ok(!I.cDown && !$('btnC')._held && I.stickId === 89 && I.aDown, 'a stale Sprint whose identifier comes back on Pass lets go; the live stick and the new Pass are kept');
+  ok(!I.mvDown && !$('btnM')._held && I.stickId === 89 && I.aDown, 'a stale Skill whose identifier comes back on Pass lets go; the live stick and the new Pass are kept');
 }
 done();
 
@@ -292,16 +292,16 @@ begin('each hold knows its touch');
 {
   fresh(); down('zone', 81); move(81, 230, 290);
   live.set(82, { identifier:nextTouch++, clientX:700, clientY:300 }); live.set(83, { identifier:nextTouch++, clientX:760, clientY:250 });
-  fire('pointerdown', P(82, 700, 300)); $('btnC').fire('pointerdown', P(82, 700, 300)); fire('pointerdown', P(83, 760, 250)); $('btnA').fire('pointerdown', P(83, 760, 250));
+  fire('pointerdown', P(82, 700, 300)); $('btnM').fire('pointerdown', P(82, 700, 300)); fire('pointerdown', P(83, 760, 250)); $('btnA').fire('pointerdown', P(83, 760, 250));
   touchstart([82, 83], [...live.keys()]);
-  ok(I.stickTid === live.get(81).identifier && $('btnC')._tid === live.get(82).identifier && $('btnA')._tid === live.get(83).identifier, 'two fingers in one touchstart: each hold named with its own touch, by its spot');
-  touchEnd([lose(83)]); ok(!I.aDown && I.cDown && I.stickId === 81 && I.jx === 1, 'Pass\'s touch ends: only Pass lets go');
+  ok(I.stickTid === live.get(81).identifier && $('btnM')._tid === live.get(82).identifier && $('btnA')._tid === live.get(83).identifier, 'two fingers in one touchstart: each hold named with its own touch, by its spot');
+  touchEnd([lose(83)]); ok(!I.aDown && I.mvDown && I.stickId === 81 && I.jx === 1, 'Pass\'s touch ends: only Pass lets go');
   down('btnB', 84, 640, 330, { first:true });
   ok($('btnB')._held && $('btnB')._tid === null, 'a browser that sends the touchstart first: Kick held, not yet named');
   down('cv', 85, 450, 120);
   ok($('btnB')._tid === live.get(84).identifier && I.bDown, 'named at the next touch event, by where its finger is');
-  up(85); touchEnd([lose(84)]); ok(!I.bDown && I.cDown && I.stickId === 81, 'and its touch\'s end lets go of Kick alone');
-  up(82); up(81); ok(!held() && !I.cDown, 'each lifts on its own');
+  up(85); touchEnd([lose(84)]); ok(!I.bDown && I.mvDown && I.stickId === 81, 'and its touch\'s end lets go of Kick alone');
+  up(82); up(81); ok(!held() && !I.mvDown, 'each lifts on its own');
 }
 done();
 
@@ -445,12 +445,13 @@ async function browserChecks() {
       async at(sel) { return page.evaluate(sel => { const r = document.querySelector(sel).getBoundingClientRect(); return { x:r.left + r.width/2, y:r.top + r.height/2 }; }, sel); },
       async tap(id, sel) { const c = await F.at(sel); await F.down(id, c.x, c.y); await wait(50); await F.up(id); await wait(120); },
       async thumb(id = 1) { await F.down(id, ZX, ZY); await wait(30); await F.move(id, ZX + 60, ZY); await wait(80); },   // the thumb on the stick, running right
-      state: () => page.evaluate(() => { const T = window.__tryline, I = T.input, M = T.M; return { stickId:I.stickId, jx:+I.jx.toFixed(2), jy:+I.jy.toFixed(2), aDown:I.aDown, bDown:I.bDown, cDown:I.cDown, bCancels:window.__bCancels || 0, paused:!!M.paused, tut:M.tut ? M.tut.id + ':' + M.tut.step : null, cut:M.cut ? M.cut.kind : null, phase:M.phase, pen:!document.getElementById('m-pen').hidden, clicks:window.__clicks.splice(0) }; }),
+      state: () => page.evaluate(() => { const T = window.__tryline, I = T.input, M = T.M; return { stickId:I.stickId, jx:+I.jx.toFixed(2), jy:+I.jy.toFixed(2), aDown:I.aDown, bDown:I.bDown, cDown:I.mvDown, bCancels:window.__bCancels || 0, paused:!!M.paused, tut:M.tut ? M.tut.id + ':' + M.tut.step : null, cut:M.cut ? M.cut.kind : null, phase:M.phase, pen:!document.getElementById('m-pen').hidden, clicks:window.__clicks.splice(0) }; }),
       close: () => ctx.close(),
     };
     await F.ev(o => { const T = window.__tryline, X = T.teams; T.debug.startMatch(X.CLUBS[0], X.CLUBS[1], false); if (o.seen) T.debug.settings().tut = T.debug.TUT_IDS.slice(); }, o);
     for (let i = 0; i < 100; i++) { if (await F.ev(() => { const M = window.__tryline.M; return M.phase === 'play' && !M.cut && !M.tut && !M.paused; })) break; await wait(100); }
-    return F;
+    await F.ev(() => { const T = window.__tryline, M = T.M, us = M.players.filter(p => p.team === 0), c = us[0]; const put = () => { if (M.phase !== 'play' || M.cut || M.tut) return; for (const p of M.players) if (p !== c) Object.assign(p, { down:9, bind:null }); Object.assign(c, { x:50, y:35, down:0, bind:null, hold:2, side:-1 }); M.contact = null; Object.assign(M.ball, { state:'held', carrier:c, f:null, x:50, y:35 }); T.sides.setCtrl(0, c); M.clock = 20; }; put(); setInterval(put, 8); });   // the ball in his man's hands, and nobody else on his feet: Skill is there to hold
+    await wait(80); return F;
   }
   const cardFor = async (F, kind) => {                     // a first-time moment while the thumb is on the stick
     await F.ev(k => { const T = window.__tryline, M = T.M; if (k === 'scrum') T.scrum(0, M.ball.x, 35, 'Knock-On'); else if (k === 'lineout') T.lineout(0, 60, 0, 'Into Touch'); else T.forceDuel(k); }, kind);
@@ -471,12 +472,12 @@ async function browserChecks() {
       await F.up(1); await wait(100); s = await F.state(); B(s.stickId === null && s.jx === 0, `${kind}: the thumb's lift lets go`);
       B(!F.errors.length, `${kind}: no page errors (${F.errors.join('; ')})`); await F.close();
     }
-    {                                                      // Sprint held instead, at the first lineout
-      const F = await open(); const C = await F.at('#btnC');
+    {                                                      // Skill held instead, at the first lineout
+      const F = await open(); const C = await F.at('#btnM');
       await F.down(2, C.x, C.y); await wait(100); await cardFor(F, 'lineout');
       await F.tap(22, '#tu-next'); let s = await F.state();
-      B(s.tut === 'lineout:1', `lineout: Next works with a thumb on Sprint (${s.tut})`);
-      await F.up(2); await wait(80); s = await F.state(); B(!s.cDown, 'lineout: Sprint lets go on its lift'); await F.close();
+      B(s.tut === 'lineout:1', `lineout: Next works with a thumb on Skill (${s.tut})`);
+      await F.up(2); await wait(80); s = await F.state(); B(!s.cDown, 'lineout: Skill lets go on its lift'); await F.close();
     }
     {                                                      // Pause and Resume, and the penalty card, with the thumb on the stick
       const F = await open({ seen:true });
@@ -540,14 +541,14 @@ async function browserChecks() {
         await F.up(2); await F.close();
       }
     }
-    {                                                      // multi-touch as ever: stick, Sprint and Pass at once; a palm on the zone ignored
-      const F = await open({ seen:true }); const C = await F.at('#btnC'), A = await F.at('#btnA');
+    {                                                      // multi-touch as ever: stick, Skill and Pass at once; a palm on the zone ignored
+      const F = await open({ seen:true }); const C = await F.at('#btnM'), A = await F.at('#btnA');
       await F.thumb(1); await F.down(2, C.x, C.y); await wait(60);
-      let s = await F.state(); B(s.stickId !== null && s.jx > 0.5 && s.cDown, 'the stick and Sprint together');
+      let s = await F.state(); B(s.stickId !== null && s.jx > 0.5 && s.cDown, 'the stick and Skill together');
       const id0 = s.stickId; await F.down(3, 330, 200); await F.move(3, 300, 160); await wait(60); s = await F.state();
       B(s.stickId === id0 && s.jx > 0.5, 'a palm on the zone is ignored');
       await F.up(3); await F.down(4, A.x, A.y); await wait(60); await F.up(4); await wait(60); s = await F.state();
-      B(s.stickId === id0 && s.cDown, 'a tap on Pass leaves the stick and Sprint held');
+      B(s.stickId === id0 && s.cDown, 'a tap on Pass leaves the stick and Skill held');
       await F.up(2); await F.up(1); await wait(80); s = await F.state(); B(!s.cDown && s.stickId === null, 'each lifts on its own');
       await F.close();
     }
@@ -555,42 +556,42 @@ async function browserChecks() {
     begin('browser: stale holds, any finger down');
     const claim = (F, ids) => F.ev(ids => { for (const id of ids) document.getElementById(id).hasPointerCapture = () => true; }, ids);   // a browser still claiming a dead finger's capture (an iPhone that never saw the lift)
     const countCancels = F => F.ev(() => { const I = window.__tryline.input; let v = I.bCancel; window.__bCancels = 0; Object.defineProperty(I, 'bCancel', { configurable:true, get:() => v, set:x => { if (x && !v) window.__bCancels++; v = x; } }); });   // each time Kick is let go as cancelled
-    for (const path of ['press', 'list']) {               // 7 and 9: Sprint's lift lost with the thumb on the stick, then a tap on Pass. press: its touchstart unheard, so the press alone tells; list: Sprint's capture claimed, so the touchstart's list alone tells
-      const F = await open({ seen:true }); const C = await F.at('#btnC'), A = await F.at('#btnA');
-      if (path === 'list') await claim(F, ['btnC']);
+    for (const path of ['press', 'list']) {               // 7 and 9: Skill's lift lost with the thumb on the stick, then a tap on Pass. press: its touchstart unheard, so the press alone tells; list: Skill's capture claimed, so the touchstart's list alone tells
+      const F = await open({ seen:true }); const C = await F.at('#btnM'), A = await F.at('#btnA');
+      if (path === 'list') await claim(F, ['btnM']);
       await F.thumb(1); await F.down(2, C.x, C.y); await wait(100);
       await F.ev(L => { window.__lose = new Set(L); }, LOSE); await F.up(2); await F.ev(() => { window.__lose = null; }); await wait(100);
-      let s = await F.state(); B(s.cDown && s.stickId !== null && s.jx > 0.5, `${path}: Sprint's lift lost, nothing heard: still held as far as the page knows`);
+      let s = await F.state(); B(s.cDown && s.stickId !== null && s.jx > 0.5, `${path}: Skill's lift lost, nothing heard: still held as far as the page knows`);
       if (path === 'press') await F.ev(() => { window.__lose = new Set(['touchstart']); });
       await F.down(3, A.x, A.y); await wait(60); await F.ev(() => { window.__lose = null; });
-      s = await F.state(); B(!s.cDown && s.aDown && s.stickId !== null && s.jx > 0.5, `${path}: then a tap on Pass lets go of Sprint, Pass pressed and the thumb still running (cDown ${s.cDown}, aDown ${s.aDown}, jx ${s.jx})`);
+      s = await F.state(); B(!s.cDown && s.aDown && s.stickId !== null && s.jx > 0.5, `${path}: then a tap on Pass lets go of Skill, Pass pressed and the thumb still running (cDown ${s.cDown}, aDown ${s.aDown}, jx ${s.jx})`);
       await F.up(3); await wait(80); s = await F.state(); B(!s.aDown && !s.cDown && s.stickId !== null && s.jx > 0.5, `${path}: Pass lets go on its lift, the thumb still running (jx ${s.jx})`);
       await F.up(1); await wait(80); s = await F.state(); B(s.stickId === null && s.jx === 0, `${path}: and the thumb lets go on its own`);
       B(!F.errors.length, `${path}: no page errors (${F.errors.join('; ')})`); await F.close();
     }
-    {                                                      // 8: the browser still claims the dead thumb's capture, and Sprint is down: a new thumb takes the stick at its touchstart
-      const F = await open({ seen:true }); const C = await F.at('#btnC');
+    {                                                      // 8: the browser still claims the dead thumb's capture, and Skill is down: a new thumb takes the stick at its touchstart
+      const F = await open({ seen:true }); const C = await F.at('#btnM');
       await claim(F, ['zone']);
       await F.thumb(1); await F.down(2, C.x, C.y); await wait(100);
       await F.ev(L => { window.__lose = new Set(L); }, LOSE); await F.up(1); await F.ev(() => { window.__lose = null; }); await wait(150);
-      let s = await F.state(); B(s.stickId !== null && s.jx > 0.5 && s.cDown, 'claimed capture, Sprint down: the thumb\'s lift unheard, so the run is still held (the page can\'t know yet)');
+      let s = await F.state(); B(s.stickId !== null && s.jx > 0.5 && s.cDown, 'claimed capture, Skill down: the thumb\'s lift unheard, so the run is still held (the page can\'t know yet)');
       await F.down(3, 260, 300); await wait(50); s = await F.state();
-      B(s.stickId !== null && s.jx === 0 && s.cDown, `a new thumb with Sprint down takes the stick at once (jx ${s.jx}), Sprint still held`);
+      B(s.stickId !== null && s.jx === 0 && s.cDown, `a new thumb with Skill down takes the stick at once (jx ${s.jx}), Skill still held`);
       await F.move(3, 190, 300); await wait(80); s = await F.state(); B(s.jx < -0.5, `and steers (jx ${s.jx})`);
-      await F.up(3); await wait(80); s = await F.state(); B(s.stickId === null && s.jx === 0 && s.cDown, 'its lift lets go of the stick, and Sprint is still held');
-      await F.up(2); await wait(80); s = await F.state(); B(!s.cDown, 'Sprint lets go on its own lift');
+      await F.up(3); await wait(80); s = await F.state(); B(s.stickId === null && s.jx === 0 && s.cDown, 'its lift lets go of the stick, and Skill is still held');
+      await F.up(2); await wait(80); s = await F.state(); B(!s.cDown, 'Skill lets go on its own lift');
       B(!F.errors.length, `no page errors (${F.errors.join('; ')})`); await F.close();
     }
     {                                                      // 9: every capture claimed and no pointer lift heard, only the touches' ends: each hold lets go as its finger leaves the list (Chromium's pointer ids aren't its touch identifiers either), and with none left nothing is held, Kick as cancelled
-      const F = await open({ seen:true }); const C = await F.at('#btnC'), K = await F.at('#btnB');
-      await claim(F, ['zone', 'btnA', 'btnB', 'btnC']); await countCancels(F);
+      const F = await open({ seen:true }); const C = await F.at('#btnM'), K = await F.at('#btnB');
+      await claim(F, ['zone', 'btnA', 'btnB', 'btnM']); await countCancels(F);
       await F.thumb(1); await F.down(2, C.x, C.y); await F.down(3, K.x, K.y); await wait(100);
-      let s = await F.state(); B(s.stickId !== null && s.jx > 0.5 && s.cDown && s.bDown, 'the stick, Sprint and Kick held at once');
-      const ids = await F.ev(() => ({ pointers:[window.__tryline.input.stickId, document.getElementById('btnC')._pointerId], touches:[window.__tryline.input.stickTid, document.getElementById('btnC')._tid] }));
+      let s = await F.state(); B(s.stickId !== null && s.jx > 0.5 && s.cDown && s.bDown, 'the stick, Skill and Kick held at once');
+      const ids = await F.ev(() => ({ pointers:[window.__tryline.input.stickId, document.getElementById('btnM')._pointerId], touches:[window.__tryline.input.stickTid, document.getElementById('btnM')._tid] }));
       B(ids.touches.every(t => t != null) && ids.touches.join() !== ids.pointers.join(), `each hold named with its own touch, which isn't its pointer's id (pointers ${ids.pointers}, touches ${ids.touches})`);
       await F.ev(() => { window.__lose = new Set(['pointerup', 'pointercancel', 'lostpointercapture']); });
       await F.up(2); await wait(60); s = await F.state();
-      B(!s.cDown && s.stickId !== null && s.jx > 0.5 && s.bDown, `Sprint's touch ends, its pointerup unheard: Sprint lets go; the stick and Kick, whose touches it lists, stay (cDown ${s.cDown}, jx ${s.jx}, bDown ${s.bDown})`);
+      B(!s.cDown && s.stickId !== null && s.jx > 0.5 && s.bDown, `Skill's touch ends, its pointerup unheard: Skill lets go; the stick and Kick, whose touches it lists, stay (cDown ${s.cDown}, jx ${s.jx}, bDown ${s.bDown})`);
       await F.up(1); await wait(60); s = await F.state(); B(s.stickId === null && s.jx === 0 && s.bDown, `the thumb's: the stick lets go, Kick stays (stick ${s.stickId}, bDown ${s.bDown})`);
       const c0 = s.bCancels; await F.up(3); await wait(100); s = await F.state();
       B(!s.bDown && s.bCancels === c0, `Kick's own touch ends, its pointerup unheard: nothing held, and Kick let go as a lift, not cancelled, whatever order the browser sends (bDown ${s.bDown}, cancels ${s.bCancels - c0})`);

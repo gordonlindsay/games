@@ -133,7 +133,7 @@ P.start('circle');
 ok(!$('pr-roles').hidden && $('pr-retry').hidden, 'Circle: the ready card asks Runner or Passer');
 $('pr-runner').click(); s = P.state();
 ok(s.space && s.role === 'runner' && T.M.players.length === 6 && s.circle.R === X.CIRCLE.r0 && T.M.ball.carrier === s.circle.men[0], 'Circle: a ring of six, the runner holding the ball');
-D.updateHud(); ok($('la').textContent === 'Pass' && !$('btnC').hidden, 'Circle runner: Pass to start, and Sprint');
+D.updateHud(); ok($('la').textContent === 'Pass' && !$('stick').classList.contains('still'), 'Circle runner: Pass to start, and the stick\'s outer ring');
 s = play(st => { if (st.circle.stage === 'start' && st.circle.t > 0.2) inp.aPressed = true; });   // passes, never runs
 ok(s.done && s.stars === 0 && s.circle.survived === 0 && T.M.stats.circleRounds === 1, 'Circle runner: a runner who never runs is beaten round one');
 ok(JSON.stringify(X.result(s)) === JSON.stringify({ id:'circle', stars:0, success:false, role:'runner', skill:'stamina' }), 'Circle runner: the result names the role and trains stamina');
@@ -149,7 +149,7 @@ s = play(st => { const C = st.circle; if (C.stage === 'start') { if (C.t > 0.2) 
 ok(s.done && s.circle.survived >= 2 && s.circle.survived < X.CIRCLE.rounds, 'Circle runner: without Sprint the late rounds are lost');
 P.leave();
 begin('circle', 'passer');
-D.updateHud(); ok($('btnC').hidden && $('la').textContent === 'Pass', 'Circle passer: Pass, no Sprint');
+D.updateHud(); ok($('stick').classList.contains('still') && $('la').textContent === 'Pass', 'Circle passer: Pass, and no outer ring');
 s = play(st => { const C = st.circle; if (C.stage === 'start') { if (C.t > 0.2) inp.aPressed = true; return; } if (C.hold && Math.abs(C.hold.t - C.hold.tc) < T.STEP/2 + 1e-9) inp.aPressed = true; });
 ok(s.done && s.circle.survived === X.CIRCLE.rounds && s.stars === 3 && T.M.stats.circlePerfect > 0 && !T.M.stats.circleEarly, 'Circle passer: tapping on the gold every time beats the runner every round');
 ok(X.result(s).role === 'passer' && X.result(s).skill === 'handling', 'Circle passer: trains handling');
@@ -399,7 +399,7 @@ for (const d of X.DRILLS) {
   letGo(); P.leave();
 }
 begin('tackle'); { const Tk = P.state().tackle; let seen = new Set(), threw = null, alone = null;
-  try { for (let i = 0; i < 900; i++) { if (Tk.stage === 'approach') { Tk.me.y = Tk.lane; Tk.me.vx = Tk.me.vy = 0; } stick(Tk.stage === 'head' ? Tk.safe : 0, 0); if (Tk.stage === 'side') Tk.h = 0.4; hold(Tk.stage === 'side' && Tk.d > 1.8); if (Tk.stage === 'squeeze') inp.aPressed = true; T.update(T.STEP); seen.add(Tk.stage); D.render(1/60); D.updateHud(); if (Tk.stage === 'side' && alone == null) alone = $('la').textContent === 'Tackle' && $('btnB').hidden && $('btnC').hidden; } } catch (e) { threw = e; }
+  try { for (let i = 0; i < 900; i++) { if (Tk.stage === 'approach') { Tk.me.y = Tk.lane; Tk.me.vx = Tk.me.vy = 0; } stick(Tk.stage === 'head' ? Tk.safe : 0, 0); if (Tk.stage === 'side') Tk.h = 0.4; hold(Tk.stage === 'side' && Tk.d > 1.8); if (Tk.stage === 'squeeze') inp.aPressed = true; T.update(T.STEP); seen.add(Tk.stage); D.render(1/60); D.updateHud(); if (Tk.stage === 'side' && alone == null) alone = $('la').textContent === 'Tackle' && $('btnB').hidden && $('stick').classList.contains('still'); } } catch (e) { threw = e; }
   ok(alone === true, 'Tackling: Tackle alone in the close-up');
   ok(!threw && ['head', 'side', 'lunge', 'squeeze', 'down', 'show'].every(k => seen.has(k)), 'Tackling: the front-on look and the side-on close-up draw through every stage' + (threw ? ' (' + threw.message + ')' : '')); }
 letGo(); P.leave();
@@ -425,7 +425,7 @@ for (const [W, Ht] of [[844, 390], [667, 375]]) {           // where a thumb res
 }
 D.view(844, 390);
 begin('cones'); D.updateHud();
-ok(!$('btnC').hidden && $('btnA').hidden && $('btnB').hidden, 'Cones: Sprint alone');
+ok(!$('stick').classList.contains('still') && $('btnA').hidden && $('btnB').hidden, 'Cones: the stick and its outer ring alone');
 ok((P.state().cones.pass.length === X.CONES.gates.length) && ($('dh-pips').innerHTML.match(/dh-pip/g) || []).length === X.CONES.gates.length && /ic-clock/.test($('dh-num').className), 'Cones: a pip a gate and the clock in the drill bar');
 P.leave();
 

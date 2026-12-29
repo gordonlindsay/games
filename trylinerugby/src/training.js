@@ -58,7 +58,7 @@ function drillTag(text, x, y) { M.tags.push({ text, x, y, t:0 }); while (M.tags.
 function drillTap() { const inp = inputOf(0), a = inp.aPressed; inp.aPressed = inp.bPressed = inp.cPressed = false; return a; }   // a training space reads its own presses
 const drillKey = (act, word) => (lastDev === 'pad' ? padName(act, word) : seatKey(0, act));   // what this player presses: the pad's own button once a pad is what they last used (word: the action's, which can move it), else the keyboard's key
 function drillName(word, act) { return T_(word) + (lastDev === 'touch' ? '' : ' (' + drillKey(act, word) + ')'); }   // a button's name, with its key on a keyboard or a controller: the one namer for cards, live cues and Watch How
-const drillIsKeys = () => lastDev === 'kb';
+const drillIsKeys = () => lastDev === 'kb', drillIsTouch = () => lastDev === 'touch';   // a thumb sprints with the stick itself (TAPS, src/input-touch.js)
 const drillMove = (keys, stick) => (drillIsKeys() ? keys : stick);   // a line about moving, in the words of the device in hand: the keys' or the stick's
 const drillSide = drillMove;                               // a left or right choice, the same way
 function drillCue(objective, cue) {                        // the in-play line, written only when it changes (it is a polite live region)
@@ -440,7 +440,7 @@ const drillCircle = {
   cue() {
     const C = practice.circle;
     if (C.stage !== 'start' || C.round > 1) return null;
-    return C.role === 'runner' ? [T_('Runner'), drillIsKeys() ? T_('Tap {0}, then press the way you run. {1} goes faster.', drillName(K_('Pass'), 'a'), drillName(K_('Sprint'), 'c')) : T_('Tap {0}, then push the stick the way you run. {1} goes faster.', drillName(K_('Pass'), 'a'), drillName(K_('Sprint'), 'c'))] : [T_('Passer'), T_('Tap {0} as the white ring meets the gold.', drillName(K_('Pass'), 'a'))];
+    return C.role === 'runner' ? [T_('Runner'), drillIsKeys() ? T_('Tap {0}, then press the way you run. {1} goes faster.', drillName(K_('Pass'), 'a'), drillName(K_('Sprint'), 'c')) : drillIsTouch() ? T_('Tap {0}, then push the stick the way you run. Its outer ring is a sprint.', drillName(K_('Pass'), 'a')) : T_('Tap {0}, then push the stick the way you run. {1} goes faster.', drillName(K_('Pass'), 'a'), drillName(K_('Sprint'), 'c'))] : [T_('Passer'), T_('Tap {0} as the white ring meets the gold.', drillName(K_('Pass'), 'a'))];
   },
   result() { const role = practice.role === 'passer' ? 'passer' : 'runner'; return { role, skill:role === 'runner' ? 'stamina' : 'handling' }; },
 };
@@ -450,7 +450,7 @@ const drillCircle = {
    gate adds two seconds and a clipped cone one. The Sprint meter lasts three seconds: spend it on the straights, because a
    sprinter has less grip to turn on (slide) and goes wide. A clean line through the middle of a gate is the short way round.
    Stars by time.
-   The course stays left of the Sprint button, and the finish (line) right of the touch stick's resting place at 667x375 too. */
+   The course stays left of the buttons, and the finish (line) right of the touch stick's resting place at 667x375 too. */
 const DRILL_CONES = { start:[24, 30], gates:[[32, 29], [38.5, 33], [45, 29], [51.5, 33], [58, 29], [58, 46], [49, 46], [40, 46]], out:5, turn:[66, 37], half:1.7, clip:0.5,
   hit:1, miss:2, startLine:26, line:35, box:[20, 22, 72, 52], cam:[50, 37], times:[11.5, 16], slide:6.5, clean:1.0 };
 function conesCones() {                                    // every cone: each gate's pair, then the flag

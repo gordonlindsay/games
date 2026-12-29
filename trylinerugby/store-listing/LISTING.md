@@ -71,7 +71,7 @@ Two versions, for the two ways the first version can go out (LAUNCH_CHECKLIST.md
 
 <!-- copy:apple.description -->
 ```text
-Tryline Rugby Sevens is rugby sevens for your phone. Seven a side on a full pitch, seen from above, with one stick and four buttons: Pass, Kick, Sprint and Skill. Tackles, rucks, scrums, lineouts and goal kicks are all in. The big moments cut to a close-up with a clear cue, so a new player knows what to press and when.
+Tryline Rugby Sevens is rugby sevens for your phone. Seven a side on a full pitch, seen from above, with one stick and three buttons: Pass, Kick and Skill. Tackles, rucks, scrums, lineouts and goal kicks are all in. The big moments cut to a close-up with a clear cue, so a new player knows what to press and when.
 
 Free to Play
 - Quick Match against the computer, on Minis, Juniors or Adults, with your club, the other clubs in its league and the national sides
@@ -105,7 +105,7 @@ For Parents
 
 <!-- copy:apple.description.fan -->
 ```text
-Tryline Rugby Sevens is rugby sevens for your phone. Seven a side on a full pitch, seen from above, with one stick and four buttons: Pass, Kick, Sprint and Skill. Tackles, rucks, scrums, lineouts and goal kicks are all in. The big moments cut to a close-up with a clear cue, so a new player knows what to press and when.
+Tryline Rugby Sevens is rugby sevens for your phone. Seven a side on a full pitch, seen from above, with one stick and three buttons: Pass, Kick and Skill. Tackles, rucks, scrums, lineouts and goal kicks are all in. The big moments cut to a close-up with a clear cue, so a new player knows what to press and when.
 
 Free to Play
 - Quick Match against the computer, on Minis, Juniors or Adults, with your club, the other clubs in its league and the national sides
@@ -167,7 +167,7 @@ Rugby sevens with one stick and four buttons. No ads, no tracking, no chat.
 
 <!-- copy:google.full -->
 ```text
-Tryline Rugby Sevens is rugby sevens for your phone and tablet. Seven a side on a full pitch, seen from above, with one stick and four buttons: Pass, Kick, Sprint and Skill. Tackles, rucks, scrums, lineouts and goal kicks are all in. The big moments cut to a close-up with a clear cue, so a new player knows what to press and when.
+Tryline Rugby Sevens is rugby sevens for your phone and tablet. Seven a side on a full pitch, seen from above, with one stick and three buttons: Pass, Kick and Skill. Tackles, rucks, scrums, lineouts and goal kicks are all in. The big moments cut to a close-up with a clear cue, so a new player knows what to press and when.
 
 Free to Play
 - Quick Match against the computer, on Minis, Juniors or Adults, with your club, the other clubs in its league and the national sides

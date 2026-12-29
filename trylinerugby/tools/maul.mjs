@@ -148,7 +148,7 @@ for (const tier of ['wrap', 'soft']) {
   ok(cut && cut.kind === 'maul' && cut.team === 0 && cut.k === k && M().contact == null && !c.bind && !mate.bind, `${tier}: then the close-up opens with the bind handed to it (${cut && cut.kind})`);
   ok(Math.abs(n*STEP - MAUL.join) <= 2*STEP, `${tier}: after the ${MAUL.join}s join (${(n*STEP).toFixed(3)}s)`);
   ok(K.cutTitle(cut) === 'Maul · ENG Ball' && D.cutCues(cut).length === 1 && D.cutCues(cut)[0][0] === 0, `${tier}: its title (${K.cutTitle(cut)}), and a cue for the one seat in it`);
-  D.updateHud(); ok($('la').textContent === 'Push' && $('btnB').hidden && $('btnC').hidden, `${tier}: the close-up's button is Push, alone (${$('la').textContent})`);
+  D.updateHud(); ok($('la').textContent === 'Push' && $('btnB').hidden && $('stick').classList.contains('still'), `${tier}: the close-up's button is Push, alone (${$('la').textContent})`);
   playCut(cut, [6, 0]); run(() => M().phase === 'play', 400);
 }
 { // a man 1.2m behind is too close for an offload but binds on: the cue word is the Maul's
