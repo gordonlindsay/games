@@ -468,7 +468,7 @@ function renderClubMoney() {
 /* Every line of both seasons on the screen with no scroll: a season a club was really run in has eleven to fifteen of them, and the Total was under the
    screen at 844x390 (the owner's test, 25 Dec 2026). As large as there is room for, then as it was (cm-mid), closer (cm-tight) and closer still (cm-tighter), only as far as it takes. */
 function cmFit() {
-  const s = $('s-club-money'), B = $('cm-body'), over = () => s.scrollHeight > s.clientHeight || (s.classList.contains('has-bar') && B.lastElementChild.getBoundingClientRect().bottom > $('cm-bar').getBoundingClientRect().top - 6);
+  const s = $('s-club-money'), B = $('cm-body'), over = () => s.scrollHeight > s.clientHeight || (s.classList.contains('has-bar') && !!B.lastElementChild && B.lastElementChild.getBoundingClientRect().bottom > $('cm-bar').getBoundingClientRect().top - 6);
   s.classList.remove('cm-near', 'cm-mid', 'cm-tight', 'cm-tighter'); careerFit(s);
   for (const c of ['cm-near', 'cm-mid', 'cm-tight', 'cm-tighter']) { if (!over()) break; s.classList.remove('cm-near'); s.classList.add(c); careerFit(s); }
 }

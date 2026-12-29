@@ -5339,7 +5339,7 @@ body.dev-pad .hc .hc-tick{display:none}
 .mn-end.red b{color:var(--alert)}
 .has-bar.mn-many > .wrap > .head:not(.hz-head){display:none}   /* the row says which page it is */
 .screen.has-bar:is(#s-club,#s-coach-squad,#s-club-money,#s-club-leagues,#s-club-market,#s-club-deals,#s-club-sponsors,#s-club-works,#s-club-train,#s-club-info){padding-top:calc(var(--sat) + 8px)}
-.screen.has-bar > .wrap{gap:8px}
+.screen.has-bar:not(#s-coach):not(#s-coach-run) > .wrap{gap:8px}
 @media (orientation:landscape) and (max-height:560px){
   .screen.has-bar:is(#s-club-money,#s-club-leagues,#s-club-market,#s-club-deals,#s-club-sponsors,#s-club-works,#s-club-train,#s-club-info) > .wrap{flex:1 1 0;height:auto;min-height:0;padding-bottom:8px}
   .screen.has-bar:is(#s-club-money,#s-club-leagues,#s-club-market,#s-club-deals,#s-club-sponsors,#s-club-works,#s-club-train,#s-club-info){overflow:hidden}
