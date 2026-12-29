@@ -102,6 +102,7 @@
   "look-3d.js",
   "scenes-3d.js",
   "match-3d.js",
+  "person-3d.js",
   "ground-3d.js",
   "try-replay.js",
   "ui-replay.js",
