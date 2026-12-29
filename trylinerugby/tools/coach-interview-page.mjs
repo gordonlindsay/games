@@ -171,7 +171,7 @@ const phone = async (size, n) => {
   const bad = [], held = [], went = [], come = asked[nation ? 'nation' : 'club'].filter(x => x[1] < 20);
   for (let k = 0; k < 4; k++) {
     await P.do(([[seed, g], nation]) => window.iv.upTo(seed, nation, g), [come[(3*n + k) % come.length], nation]);
-    await P.tap(nation ? '#hk-play' : '#cb-play'); await P.until(s => s.on === 's-coach-sheet'); await P.tap('#hz-how'); await P.tap('#hz-sim');
+    await P.tap(nation ? '#hk-now' : '#cb-go'); await P.until(s => s.on === 's-coach-sheet'); await P.tap('#hz-how'); await P.tap('#hz-sim');
     await P.tap('#hz-kick'); let s = await P.until(s => s.on === 's-coach-result'); if (s.step !== 'ask') { bad.push(`no question came up by itself (${s.step})`); break; }
     const next = await P.mid('#hr-go'), GAPS = [40, 150, 330, 240]; await P.again(next, GAPS[k]); s = await P.now(); if (s.step !== 'ask' || !s.asks) held.push(`a tap where Next is, ${GAPS[k]}ms after the question: ${s.step}`);
     if (!s.inert || await P.do(([x, y]) => !!document.elementFromPoint(x, y).closest('#s-coach-result'), next)) bad.push('the result under it can be pressed');
@@ -265,7 +265,7 @@ const phone = async (size, n) => {
     ok(!told.length, at + 'what an earlier answer brought, a line on the result and in Automatic, whole, read out and a moment longer, with nothing pushed off' + list(told)); }
 
   // the page loaded again with it up: the same question, in the same words, on the same result; answered there, and on to the club
-  { const out = []; await P.do(([seed, g]) => window.iv.upTo(seed, false, g), asked.club[n % asked.club.length]); await P.tap('#cb-play'); await P.until(s => s.on === 's-coach-sheet'); await P.tap('#hz-how'); await P.tap('#hz-sim'); await P.tap('#hz-kick'); let s = await P.until(s => s.on === 's-coach-result');
+  { const out = []; await P.do(([seed, g]) => window.iv.upTo(seed, false, g), asked.club[n % asked.club.length]); await P.tap('#cb-go'); await P.until(s => s.on === 's-coach-sheet'); await P.tap('#hz-how'); await P.tap('#hz-sim'); await P.tap('#hz-kick'); let s = await P.until(s => s.on === 's-coach-result');
     const card = () => P.do(() => { const q = window.__tryline.interview.up(); return JSON.stringify([q && q.q, document.getElementById('hr-title').textContent, document.getElementById('hr-score').textContent, document.getElementById('hr-news').textContent]); }), was = s.step === 'ask' ? await card() : 'nothing'; if (was === 'nothing') out.push('no question came up by itself');
     await P.load(); await P.tap('#b-manage'); await P.until(s => s.on === 's-manage'); await P.tap('#mg-club'); s = await P.until(s => s.on === 's-club' || s.on === 's-coach-result');
     if (s.on !== 's-coach-result' || s.step !== 'ask') out.push(`${s.step} on ${s.on}`); else { const is = await card(); if (is !== was) out.push(`${is} for ${was}`); out.push(...await P.do(() => window.iv.look())); await P.tap('[data-iv="0"]'); await P.until(s => s.step === 'said'); await P.tap('#iv-go'); await P.until(s => s.step === 'shut'); await P.tap('#hr-go'); s = await P.until(s => s.on === 's-club'); if (s.on !== 's-club' || s.step !== 'shut' || s.inert || s.asks) out.push(JSON.stringify(s)); }
