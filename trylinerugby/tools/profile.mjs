@@ -706,7 +706,8 @@ async function browserChecks() {
         document.querySelector('#su-opts [data-v="normal"]').click(); out.push(['club', window.__measure(), T.debug.pickMode()]);
         document.querySelector('#fl-cols [data-col="3"][data-i="0"]').click(); await (T.behind.ART.promise || Promise.resolve()); T.profile.lookOpen('setup'); out.push(['look', window.__measure(), !$('ck-body-f').hidden && document.querySelector('#s-career-look .eyebrow [aria-label]').getAttribute('aria-label')]);
         $('ck-body').children[1].click(); $('ck-style').querySelector('[data-i="11"]').click(); $('ck-tab-hair').click(); $('ck-hair').querySelector('[data-i="5"]').click();   // a Long Bob and Red, by their values: the grids are not in look.style's order (2026-12-19)
-        $('ck-done').click(); await new Promise(r => setTimeout(r, 50));
+        $('ck-done').click(); await new Promise(r => setTimeout(r, 50)); for (let i = 0; i < 400 && !T.sidesOf.personReady(); i++) await new Promise(r => setTimeout(r, 40));   // the player in 3D comes a moment after a first launch this quick (29 Dec 2026)
+        await new Promise(r => setTimeout(r, 50));
         const sh = $('my-shirt'), cv = sh.querySelector('canvas'), box = $('my-box');
         out.push(['home', window.__measure(), { me:sh.classList.contains('me'), drawn:!!cv && (() => { const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; for (let i = 3; i < d.length; i += 4) if (d[i] > 10) return true; return false; })(), inner:box.scrollHeight - box.clientHeight, fit:box.dataset.fit || '0', profile:T.profile.get(), cat:T.debug.settings().cat }]);
         $('b-my').click(); out.push(['profile', window.__measure(), !$('pf-cv').hidden]);

@@ -370,6 +370,7 @@ function artScratch() {
    M. False when the atlas is not in: the shirt beside it is all there is then. */
 function artPreview(cv, t, look, clip='idle') {
   if (!t) return false;
+  if (clip === 'idle' && look && personStanding(cv, t, look)) return true;   // the match's own player, in 3D (src/person-3d.js); what follows is for a phone that cannot
   if (!artReady()) {
     const g=cv.getContext?.('2d');
     if(!g || !g.save || !g.clearRect)return false;

@@ -986,6 +986,16 @@ python3 tools/blender/contact_sheet.py sheet.png      # a tinted contact sheet o
 - **In the close season** a club's pages open from that screen and go Back to it, with their heads as they were.
 - **Checked** by `tools/manage-bar.mjs`, and every page's own check followed it.
 
+**The player you make, in 3D (2026-12-29, 1.48).** The owner: "player creation on v22 seems like the older style graphics"; of what to do, "Build with 3D faces" and "update all the player creation". Matches had the 3D people since 1.33; every picture of your own player was still the old one, and Your Look's faces were drawn.
+
+- **One picture everywhere** (`src/person-3d.js`): New Player, Your Look, the first-time setup, My Profile, Who's Playing? and My Team's box all ask `artPreview`, and it asks here first. The player is the match's own body, in the club's kit, with the build, skin and hair picked.
+- **Your Look's tiles** are heads of the same people. A style tied or plaited behind is turned to show it. The hair colour is the one picked: a match still lightens long dark hair off a dark shirt.
+- **All twenty-one styles in 3D.** The people's file has hair for eleven. High Ponytail and the picker's nine (Curly Top, Afro, Cornrows, Dreadlocks, Mohawk, Braids, Long Straight, Long Curly, Bald) are made on the phone, out of that hair and of twists laid on the scalp (`personHair`), so there is nothing new to download. **In a match** those nine are still drawn as their nearest (`LOOK_ART_STYLE`).
+- **Up close** the head has a whole skull behind, brows, and smaller pupils (`uFace`, set for these pictures only). The match, the replay and the close-ups are drawn as before.
+- **Ready in the quiet.** The file and the shaders are made a few milliseconds at a time from when a picture is first wanted; its place waits empty till then, and a match that follows finds them done. A pick redraws only what it changes.
+- **Without it** (no WebGL 2, no file within six seconds, or a failure) the pictures of before stand. `PERSON3D={"on":false}` in the source is the game before it.
+- **Checked** by `tools/person-3d.mjs` in Chrome, about half a minute. **Not measured:** how long the first picture takes on a real iPhone.
+
 **Three buttons for everyone, and none with a keyboard or a controller (2026-12-28, 1.46).** The owner, of the diamond on his phone: "Right hand side controls are too large, spread out and need a rethink. The skill button with flick doesn't work on mobile". Of three sketches he chose "A", and having tried it behind a link in 1.44: "Three button for mobile app pleas / Then if keyboard or controller selected the buttons disappear off the screen". The link and the diamond are gone.
 
 - **Pass, Kick and Skill** in the corner: 74px and two of 54, 12px apart, in about 155 by 155px where the diamond took 220 by 250.

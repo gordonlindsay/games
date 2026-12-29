@@ -42,7 +42,7 @@ jobs:
           - { name: 'browser: watch', suites: 'coach-watch coach-calls coach-decisions-page coach-youth skip-time play-tactics' }
           - { name: 'browser: coach and career', suites: 'coach career career-season pad-setup' }
           - { name: 'browser: home (1)', suites: 'home:1/2 players' }
-          - { name: 'browser: home (2)', suites: 'home:2/2 locker howto offline-ui links cups world' }
+          - { name: 'browser: home (2)', suites: 'home:2/2 locker howto offline-ui links cups world person-3d' }
           - { name: 'browser: team picker (1)', suites: 'picker:1/2' }
           - { name: 'browser: team picker (2)', suites: 'picker:2/2 profile' }
           - { name: 'browser: match', suites: 'controls calls maul kits stick results-game ground-3d look-3d look-people' }
