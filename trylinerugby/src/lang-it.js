@@ -3044,4 +3044,13 @@ LANG_WORDS.it = {
   "{0} looks heavy-legged.":"{0} ha le gambe pesanti.",
   "Who do you take aside?":"Chi prendi in disparte?",
   "Say Nothing":"Non dire nulla",
+  "Target: {0} or Better##a place in the league":"Obiettivo: {0} o meglio",
+  "On Target":"In linea",
+  "In the Red":"In rosso",
+  "{0} Place Short":"{0} posto sotto",
+  "{0} Places Short##of the board’s target":"{0} posti sotto",
+  "{0} Place Clear":"{0} posto sopra",
+  "{0} Places Clear##of the board’s target":"{0} posti sopra",
+  "Out##out of position, on a small card":"Fuori",
+  "Since Season {0}##a warning":"Dalla stagione {0}",
 };

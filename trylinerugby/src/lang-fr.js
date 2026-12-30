@@ -3044,4 +3044,13 @@ LANG_WORDS.fr = {
   "{0} looks heavy-legged.":"{0} a les jambes lourdes.",
   "Who do you take aside?":"Qui prends-tu à part ?",
   "Say Nothing":"Ne rien dire",
+  "Target: {0} or Better##a place in the league":"Objectif : {0} ou mieux",
+  "On Target":"Dans les temps",
+  "In the Red":"Dans le rouge",
+  "{0} Place Short":"{0} place de retard",
+  "{0} Places Short##of the board’s target":"{0} places de retard",
+  "{0} Place Clear":"{0} place d’avance",
+  "{0} Places Clear##of the board’s target":"{0} places d’avance",
+  "Out##out of position, on a small card":"Hors",
+  "Since Season {0}##a warning":"Depuis la saison {0}",
 };

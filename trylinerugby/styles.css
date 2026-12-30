@@ -1087,8 +1087,7 @@ body:has(#m-pause.cam-preview:not([hidden])) :is(#controls,#b-pause,#banner,.hc,
 .hz-bond > span{position:relative;padding:1px 6px;border-radius:7px;background:var(--panel);border:1px solid var(--chalk-dim);color:var(--chalk);font:800 10px/9px var(--body);letter-spacing:.04em;white-space:nowrap}
 .hz-bond.b2::before{border-color:var(--fresh)}
 .hz-bond.b2 > span{background:var(--fresh);border-color:var(--fresh);color:var(--night)}
-.hz-bond:is(.left,.right) > span{position:absolute;left:24%;transform:translateX(-50%)}   /* clear of the captain's word on the card under it */
-.hz-bond.right > span{left:80%}
+.hz-bond.right > span{position:absolute;left:80%;transform:translateX(-50%)}   /* clear of the captain's word on the card under it */
 .hz-bond.right[data-k="f"] > span{left:85%}
 .hk-km .hz-bond.key{position:static;height:auto}
 .hz-bond.key::before{display:none}
@@ -4508,24 +4507,11 @@ marker.tc-run path{fill:var(--chalk)}
 .hz-pitch.short .hz-pl.hz-face{padding-right:5px;column-gap:4px}
 .hz-pitch.short .hz-pl.hz-face:has(.hz-armb) .hz-tags{justify-content:flex-end}   /* the kicker's boot and form's arrow beside the rating, clear of the captain's word over the card's edge */
 .hz-pitch.short .hz-face .sq-face{width:min(calc(var(--h)*.54),calc(var(--c)*.32))}   /* a small phone: the names have the room (Colquhoun) */
-.hz-no{position:absolute;left:4px;bottom:5px;min-width:17px;padding:1px 3px;border-radius:0 5px 0 5px;background:var(--night);color:var(--chalk);font:900 14px/1 var(--display);text-align:center;font-variant-numeric:tabular-nums}
 .hz-pitch.short .hz-pl{column-gap:4px;row-gap:0}
-/* Out of position (the owner, 26 Dec 2026): a band along the card's foot with the words, how tired he is at its start */
-.hz-pitch .hz-pl.oop .hz-marks{position:absolute;grid-area:auto;left:0;right:0;bottom:0;height:16px;padding:0 6px;border-top:1px solid var(--rule-hi);border-radius:0 0 6px 6px;background:var(--night)}
-.hz-pitch .hz-pl.oop .hz-fit{flex:none}
-.hz-pitch.slim .hz-pl.oop .hz-fit > span{display:none}   /* a card with no room for both: the bars and their colour, the words' room to Out of Position */
-.hz-pitch.tiny .hz-pl.oop .hz-marks{padding:0 3px;gap:3px}
-.hz-pitch.tiny .hz-oo{letter-spacing:-.02em}
-.oop:has(.hz-badge) .hz-oo{visibility:hidden}   /* a place's badge has the corner meanwhile */
-.hz-oo{flex:1 1 0;min-width:0;overflow:hidden;font:700 11px/1.2 var(--body);text-align:right;white-space:nowrap}
-.hz-pitch .hz-pl.oop .sq-face{height:calc(var(--h) - 23px)}
-.hz-pl.oop .hz-no{bottom:18px}
 .hz-pitch.short .hz-pl .hz-fit{letter-spacing:0;text-transform:none}
 .hz-pitch.short .hz-pl.cand .hz-fit > span{display:none}   /* a lit place on a small phone: the bars and their colour, the badge where the word was */
-.hz-pitch.short .hz-badge{right:3px;bottom:-5px}
 .hz-note .hz-leads{gap:6px}
 .hz-note:has(.hz-undo) .hz-say{gap:2px}
-.hz-note .hz-lead{flex:0 1 64px;flex-wrap:wrap;align-content:center;gap:2px 5px;max-height:none;min-height:44px;padding:3px 6px;font-size:11px}
 .hz-note .hz-lead b{flex:1 1 100%}
 .btn.hz-undo{min-height:44px;min-width:64px}
 @media (orientation:landscape) and (max-width:700px){
@@ -4782,7 +4768,6 @@ nav.mbar{container:mbar / inline-size;position:sticky;top:0;min-height:calc(var(
 .hk-target.cb-tile.cb-big{position:relative;display:flex;flex-direction:row;align-items:center;gap:10px;min-height:44px;padding:4px 16px;border:1.5px solid var(--rule);border-radius:8px;background:var(--panel)}
 .cb-lbl{flex:none;color:var(--chalk);font:700 16px/1.2 var(--body);white-space:nowrap}
 .hk-target.cb-big b,.hk-target.cb-big b:last-child{flex:1 1 0;min-width:0;margin:0;overflow:clip visible;font:900 25px/1.05 var(--display);text-align:right;text-transform:uppercase;white-space:nowrap}
-.cb-dot{flex:none;width:9px;height:9px;border-radius:50%;background:var(--flood)}   /* something here needs you: what, the words beside it say */
 @media (orientation:landscape) and (max-height:430px){ .cb-wrap{gap:10px;padding-bottom:10px} }
 @media (max-width:740px){
   .cb-next{padding:9px 12px}
@@ -5438,3 +5423,52 @@ body.dev-pad .hc .hc-tick{display:none}
 }
 #s-coach-squad.hq-view.has-bar .hq-col .hq-head.hq-find{margin-top:-8px}   /* all of it under the bar, for a thumb */
 #s-coach-sheet:has(#hz-auto:not([hidden])) #hz-derby{display:none}   /* a derby is said on the Club page; here it has the room on Kids */
+/* ===== The team page in the formation's shape, and the Club page's rows (the owner, 30 Dec 2026) ===== */
+/* Along each card's foot the shirt and its position, and in red where he plays out of his own */
+.hz-pitch{--ft:19px}
+.hz-pitch.short{--ft:17px}
+.hz-pitch .hz-pl{padding-bottom:calc(var(--ft) + 2px)}
+.hz-foot{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:4px;height:var(--ft);padding:0 6px;border-top:1px solid var(--rule-hi);border-radius:0 0 6px 6px;background:var(--night);font:700 12px/1 var(--body);white-space:nowrap}
+.hz-ps,.hz-oo{flex:none;line-height:1.2}
+.hz-ps b{font-weight:900}
+.hz-oo{color:var(--alert)}
+.hz-pitch .hz-foot.small.small{padding:0 2px;font-size:11px;letter-spacing:-.03em}   /* too wide for its card (hzFootFit) */
+.hz-pitch.tiny .hz-foot{padding:0 4px;gap:2px;font-size:11px;letter-spacing:-.01em}
+.hz-pitch .hz-pl.hz-face .sq-face{height:min(calc(var(--h) - var(--ft) - 11px),calc(var(--c)*.42))}
+.hz-pitch.tiny .hz-pl.hz-face .hz-fit > span{overflow:visible}
+.hz-note .hz-leads{flex-direction:row}
+#hz-note .hz-leads{flex-direction:row}
+#hz-note .btn.hz-lead{flex:1 1 0;width:auto;min-height:44px;margin:0;padding:3px 6px;font-size:13px}
+.hz-note .hz-say{flex-direction:row;align-items:center;gap:8px}
+/* Home, at the bar's very left */
+.btn.mb-home[aria-current]{box-shadow:inset 0 -3px 0 var(--flood);color:var(--chalk)}
+@container mbar (max-width:700px){ .btn.mb-tab{min-width:66px} .btn.mb-tab[data-sec="home"]{min-width:78px} .btn.mb-tab[data-sec="fin"]{min-width:75px} .btn.mb-cog{width:46px} }
+@container mbar (max-width:640px){ .btn.mb-tab{min-width:58px} .btn.mb-tab[data-sec="home"]{min-width:52px} .btn.mb-tab[data-sec="fin"]{min-width:68px} .btn.mb-cog{width:44px} .mb-w1 > .mb-dot{left:calc(100% + 1px);width:6px;height:6px} }   /* a dot inside its tab */
+/* The Club page: a name with a line under it, and what it stands at with one under that */
+.cb-l,.cb-r{display:flex;flex-direction:column;gap:5px;min-width:0}
+.cb-l{flex:1 1 auto;text-align:left}
+.cb-r{flex:0 0 auto;align-items:flex-end;margin-left:auto}
+.cb-r:not(:has(b:not(:empty))){display:none}
+.cb-tile :is(.cb-under,.cb-more){color:var(--chalk-dim);font:700 13px/1.15 var(--body);letter-spacing:0;text-transform:none;white-space:nowrap}
+.cb-tile .cb-under{white-space:normal}
+.cb-tile .cb-r b{flex:none;line-height:1}
+.cb-side{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0}
+.cb-at{margin-top:3px;color:var(--chalk);font:900 20px/1 var(--display)}
+.cb-form{display:flex;gap:4px;margin:0;padding:0;list-style:none}
+.cb-form .fm{width:22px;height:22px;border-radius:5px;font:800 12px/1 var(--body)}
+.cb-side:has(.cb-form) .jersey{width:84px!important;height:84px!important}
+.cb-vs:not(:has(+ .cb-foot[hidden])) .cb-side:has(.cb-form) .jersey{width:62px!important;height:62px!important}
+@media (max-width:740px){ :root:lang(ja) #cb-table#cb-table .cb-r b{font-size:17px} .cb-form .fm{width:19px;height:19px;font-size:11px} .cb-tile :is(.cb-under,.cb-more){font-size:12px} .cb-l,.cb-r{gap:3px} }
+@media (orientation:landscape) and (max-height:350px){
+  .cb-side{gap:5px}
+  .cb-at{font-size:17px}
+  .cb-form .fm{width:19px;height:19px;font-size:11px}
+  .cb-side:has(.cb-form) .jersey{width:60px!important;height:60px!important}
+  .cb-vs:not(:has(+ .cb-foot[hidden])) .cb-side:has(.cb-form){gap:4px}
+  .cb-vs:not(:has(+ .cb-foot[hidden])) .cb-at{margin-top:5px}
+  .cb-vs:not(:has(+ .cb-foot[hidden])) .cb-side:has(.cb-form) .jersey{width:44px!important;height:44px!important}
+}
+@media (max-width:620px){ .cb-form{gap:3px} .cb-vs{gap:12px} }
+.oop:has(.hz-badge) .hz-oo{visibility:hidden}   /* a place's badge has the corner meanwhile */
+.hz-pitch.slim .hz-badge{right:4px;bottom:calc(var(--ft) + 1px)}   /* over the foot, whose position it leaves */
+@media (orientation:landscape) and (max-height:350px){ .cb-vs:has(+ .cb-foot[hidden]) .cb-side{gap:8px} }

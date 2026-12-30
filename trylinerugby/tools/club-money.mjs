@@ -216,11 +216,11 @@ const MENU_PRE = { 's-club':'cb', 's-coach':'hk', 's-coach-squad':'hq', 's-coach
 const menu = id => { const $ = q => document.getElementById(q), bare = q => q.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim(), s = $(id), end = { hidden:true, innerHTML:'' };
   const tab = k => { const dot = { hidden:true }, pg = { textContent:'', style:{} }, a = {}; return { k, dot, pg, a, dataset:{ sec:k }, querySelector:q => (q === '.mb-dot' ? dot : pg), setAttribute(n, v) { a[n] = v; }, removeAttribute(n) { delete a[n]; } }; }, tabs = ['home', 'squad', 'team', 'fin'].map(tab), one = s.querySelector, all = s.querySelectorAll;
   s.querySelector = q => (q === '.mn-end' ? end : null); s.querySelectorAll = q => (q === '.mb-tab[data-sec]' ? tabs : []); C.menuDraw(id); s.querySelector = one; s.querySelectorAll = all;
-  const lit = tabs.find(t => t.a['aria-current'] === 'page'); let html = '';
-  if (lit && lit.a['aria-haspopup']) { const was = Object.keys(MENU_PRE).map(q => [$(q), $(q).hidden]), list = $('mn-list'), card = $('m-pages'); for (const [q] of was) q.hidden = q !== s; list.innerHTML = ''; list.querySelector = () => null; card.querySelector = () => ({ style:{}, offsetWidth:200 }); card.hidden = true;
-    $(MENU_PRE[id] + '-' + (lit.k === 'team' && /^(cb|hk)$/.test(MENU_PRE[id]) ? 'play' : lit.k)).click(); if (!card.hidden) { html = list.innerHTML; $('mn-listx').click(); } for (const [q, h] of was) q.hidden = h; }
+  const lit = tabs.find(t => t.a['aria-current'] === 'page'), from = lit || tabs.find(t => t.k === 'home' && !t.hidden); let html = '';   // on Home no tab is lit (30 Dec 2026): Club's list, its first
+  if (from && from.a['aria-haspopup']) { const was = Object.keys(MENU_PRE).map(q => [$(q), $(q).hidden]), list = $('mn-list'), card = $('m-pages'); for (const [q] of was) q.hidden = q !== s; list.innerHTML = ''; list.querySelector = () => null; card.querySelector = () => ({ style:{}, offsetWidth:200 }); card.hidden = true;
+    $(MENU_PRE[id] + '-' + (from.k === 'team' && /^(cb|hk)$/.test(MENU_PRE[id]) ? 'play' : from.k)).click(); if (!card.hidden) { html = list.innerHTML; $('mn-listx').click(); } for (const [q, h] of was) q.hidden = h; }
   const rows = [...html.matchAll(/<button class="btn" data-page="(\w+)"( aria-current="page")?><span>([\s\S]*?)<\/span>([\s\S]*?)<\/button>/g)].map(([, k, on, name, why]) => ({ k, on:!!on, name:bare(name), why:/class="mb-dot"/.test(why) ? bare(why) || '?' : bare(why) && 'no dot: ' + bare(why) }));
-  return { pages:Object.fromEntries(rows.map(r => [r.k, r.why && `${r.name}: ${r.why}`])), names:rows.map(r => r.name).join(), at:rows.filter(r => r.on).map(r => r.k).join(), under:lit ? lit.pg.textContent : '', end:end.hidden ? '' : bare(end.innerHTML), endHtml:end.hidden ? '' : end.innerHTML, bar:Object.fromEntries(tabs.filter(t => !t.hidden).map(t => [t.k, t.dot.hidden ? '' : t.a['aria-label'] || '?'])) }; };
+  return { pages:Object.fromEntries(rows.map(r => [r.k, r.why && `${r.name}: ${r.why}`])), names:rows.map(r => r.name).join(), at:rows.filter(r => r.on).map(r => r.k).join(), lit:lit ? lit.k : '', under:lit ? lit.pg.textContent : '', end:end.hidden ? '' : bare(end.innerHTML), endHtml:end.hidden ? '' : end.innerHTML, bar:Object.fromEntries(tabs.filter(t => !t.hidden).map(t => [t.k, t.dot.hidden ? '' : t.a['aria-label'] || '?'])) }; };
 
 // 8. by age group
 {
@@ -231,7 +231,7 @@ const menu = id => { const $ = q => document.getElementById(q), bare = q => q.re
   ok(j.funds === f0 && net(j.ledger) === 0 && !o.red && o.money == null, 'Minis: a season books nothing, and the board never looks at money');
   ok(C.ending(j).every(m => m.rn > 0), 'Minis: run-out contracts renew themselves');
   const card = () => document.getElementById('cb-card').innerHTML;
-  C.newSeason(); C.hubOpen(); ok(card().length > 100 && !/Ovals/.test(card()) && !('fin' in menu('s-club').bar) && Object.keys(menu('s-club').pages).join() === 'home,leagues,board', 'Minis: no money on the Club page, no Finances in the bar, no Staff & Ground');
+  C.newSeason(); C.hubOpen(); ok(card().length > 100 && !/Ovals/.test(card()) && !('fin' in menu('s-club').bar) && Object.keys(menu('s-club').pages).join() === 'leagues,board', 'Minis: no money on the Club page, no Finances in the bar, no Staff & Ground');
   setAge('adult'); settings.kids = true; settings.diff = 0;
   ok(C.band(j) === 'none', 'the Kids level: no money either');
   settings.kids = false; settings.diff = 1; setAge('junior');
@@ -644,7 +644,7 @@ await (async () => {
     await load();
     // Finances, one job and both: the club's, never on the nation's page
     await go(CLUB + ' for (let g = 0; g < 3; g++) H.sim(); C.hubOpen();');
-    ok(await page.locator('#cb-fin').isVisible() && await tap('#cb-fin') === 's-club' && await tap(list('money')) === 's-club-money' && !await page.locator('#cm-back').isVisible() && await tap('#cm-home') === 's-club-money' && await tap(list('home')) === 's-club', at + 'Finances in the bar has Money in its list, and Club beside it is the way back');
+    ok(await page.locator('#cb-fin').isVisible() && await tap('#cb-fin') === 's-club' && await tap(list('money')) === 's-club-money' && !await page.locator('#cm-back').isVisible() && await tap('#cm-hm') === 's-club', at + 'Finances in the bar has Money in its list, and Home, first in the bar, is the way back');
     await page1('#cb-fin', 'money'); await wait(600); await page.keyboard.press('Escape'); await wait(150); ok(await on() === 's-club', at + 'and so is Escape');
     await go(TWO + " H.hub();"); ok(await on() === 's-coach' && await page.locator('#hk-play').isVisible() && await page.locator('#s-coach .mbar').getByText('Finances', { exact:true }).count() === 0, at + 'with both jobs none on the nation\'s page');
     // a double tap on what opens Money or Contracts changes nothing there (what a tap on a contract does: tools/club-deals.mjs)

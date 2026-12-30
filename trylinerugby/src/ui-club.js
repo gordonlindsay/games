@@ -211,11 +211,20 @@ function clubHubOpen(advanced = false) {
    their own page, and what needs you there is a dot on its tab. Contracts, transfers and the rest in the close season: clubDeskHtml. */
 function clubTilesHtml(job) {
   const mood = clubMood(job), t = job.board && job.board.target, place = clubGames(job) ? clubPlaceNow(job) : 0, N = clubNews(job), out = [];
-  const row = (id, lbl, v, { cls = '', dot = false, say = v } = {}) => out.push(`<button class="hk-target cb-tile cb-big${cls}" id="cb-${id}" aria-label="${esc([lbl, say].filter(Boolean).join(', '))}"><span class="cb-lbl" data-hfit="12">${esc(lbl)}</span><b data-hfit="11">${v}</b>${dot ? '<i class="cb-dot" aria-hidden="true"></i>' : ''}</button>`);
-  row('table', clubLeague(job), place ? ordinal(place) : '');
-  row('info', T_('Board'), T_(CLUB_MOOD[mood]), { cls:` cb-mood ${mood}`, dot:mood !== 'happy' && !clubKindBoard(job), say:T_(CLUB_MOOD[mood]) + (t ? ', ' + T_('Target: {0}', clubTargetText(t)) : '') });
+  const small = (s, cls) => (s ? `<small class="${cls}">${esc(s)}</small>` : '');
+  const row = (id, lbl, v, { cls = '', under = '', more = '', say = [v, under, more].filter(Boolean).join(', ') } = {}) => out.push(`<button class="hk-target cb-tile cb-big${cls}" id="cb-${id}" aria-label="${esc([lbl, say].filter(Boolean).join(', '))}"><span class="cb-l"><span class="cb-lbl" data-hfit="12">${esc(lbl)}</span>${small(under, 'cb-under')}</span><span class="cb-r"><b data-hfit="11">${v}</b>${small(more, 'cb-more')}</span></button>`);
+  const L = clubYour(job), n = L < 0 ? 0 : job.chain[L].ids.length, mine = place && L >= 0 ? clubTable(job, L, clubLastRound(job))[place - 1] : null;   // your place of how many, and the points; before a ball is kicked how many clubs there are
+  row('table', clubLeague(job), place ? T_('{0} of {1}##a place in the table', ordinal(place), n) : n ? TN_(n, '{0} Club', '{0} Clubs') : '', { more:mine ? T_('{0} Pts', mine.Pts) : '' });
+  // against the board's target (the owner, 30 Dec 2026: "some more detail on how they compare versus the board objective")
+  row('info', T_('Board'), T_(CLUB_MOOD[mood]), { cls:` cb-mood ${mood}`, under:t ? (t.place === 1 ? T_('Target: {0}', ordinal(1)) : T_('Target: {0} or Better##a place in the league', ordinal(t.place))) : '', more:clubBoardStand(job) });
   if (N.list.length) row('news', T_('News'), N.fresh ? esc(T_('{0} New##pieces of news not read yet', N.fresh)) : '');
   return `<div class="cb-desk cb-tiles">${out.join('')}</div>`;
+}
+/* A side of the next match: its shirt, its place in your league and its last five results there, oldest first, in the chips of the home's My Team (.fm). The shirt alone
+   for a side from outside your league, a nation, and with nothing played yet (the owner, 30 Dec 2026: "form on the bottom underneath the team jersey as simple icons W/L/D"). */
+function clubFormSide(job, i, id, T, shirt) {
+  const at = id ? T.findIndex(x => x.id === id) + 1 : 0, last = at ? clubForm(job, i, id) : [];
+  return `<div class="cb-side">${shirt}${at ? `<span class="cb-at">${ordinal(at)}</span><ul class="cb-form" ${last.length ? `aria-label="${last.length === 1 ? T_('Last Result') : TN_(last.length, 'Last Result', 'Last {0} Results')}"` : 'aria-hidden="true"'}>${last.map(x => `<li class="fm ${x.toLowerCase()}"><span aria-hidden="true">${T_(FORM_LETTER[x])}</span><span class="sr">${T_(FORM_WORD[x])}</span></li>`).join('')}${'<li class="fm none" aria-hidden="true"></li>'.repeat(FORM_LAST - last.length)}</ul>` : ''}</div>`;
 }
 /* The next match, as one card: which round and where, against whom, and the two shirts with their ratings. With both jobs the nation's step where that is first,
    and whose it is. Under them the nation you coach as well, and the transfer window while it is open. */
@@ -226,7 +235,8 @@ function clubNextCard(job) {
   $('cb-off').textContent = off; $('cb-off').hidden = !off;
   $('cb-opp').textContent = f ? listName(f.teams[f.opp]) : !N ? T_('Season Over') : hc.stage === 'squad' ? T_('Squad Day') : hcFix(hc);
   clubDerbyMark('cb-derby', clubDerbyNext(job, f));
-  $('cb-vs').innerHTML = jerseyRated((due ? hcSevenSide(hc) : clubSevenSide(job)) || me) + (f ? `<span class="fx-v">${T_('V##fixture')}</span>${jerseyRated(f.teams[f.opp])}` : '');
+  const L = due || !f ? -1 : clubYour(job), ids = L < 0 ? [] : job.chain[L].ids, opp = L < 0 ? null : clubOppId(job, L), T = L >= 0 && clubGames(job) ? clubTable(job, L, clubLastRound(job)) : [];
+  $('cb-vs').innerHTML = clubFormSide(job, L, ids.includes(job.id) ? job.id : null, T, jerseyRated((due ? hcSevenSide(hc) : clubSevenSide(job)) || me)) + (f ? `<span class="fx-v">${T_('V##fixture')}</span>${clubFormSide(job, L, f.kind !== 'world' && ids.includes(opp) ? opp : null, T, jerseyRated(f.teams[f.opp]))}` : '');
   // the nation, and when its next step comes, unless that is what the card shows already; with the two jobs apart, its window
   const B = $('cb-jnat'), has = !!headCoach && !!hcNation(headCoach); B.hidden = !has;
   if (has) { const w = clubLinked() ? clubNatWhen(job, headCoach) : { when:T_(HC_WINDOWS[headCoach.win] || HC_WINDOWS.champ), more:T_('Year {0}', headCoach.year) }; clubFootSay(B, listName(hkMe(headCoach)), w.when, [T_('Nation'), sideName(hkMe(headCoach)), w.more, w.when]); }

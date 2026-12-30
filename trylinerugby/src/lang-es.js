@@ -3044,4 +3044,13 @@ LANG_WORDS.es = {
   "{0} looks heavy-legged.":"A {0} le pesan las piernas.",
   "Who do you take aside?":"¿Con quién hablas aparte?",
   "Say Nothing":"No decir nada",
+  "Target: {0} or Better##a place in the league":"Objetivo: {0} o mejor",
+  "On Target":"En el objetivo",
+  "In the Red":"En números rojos",
+  "{0} Place Short":"A {0} puesto",
+  "{0} Places Short##of the board’s target":"A {0} puestos",
+  "{0} Place Clear":"{0} puesto de margen",
+  "{0} Places Clear##of the board’s target":"{0} puestos de margen",
+  "Out##out of position, on a small card":"Fuera",
+  "Since Season {0}##a warning":"Desde la temporada {0}",
 };
