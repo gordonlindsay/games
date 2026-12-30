@@ -54209,7 +54209,6 @@ const hcHome = advanced => (hcClubMode || (typeof clubLinked === 'function' && c
 const hcHubBack = () => (hkNatHub && clubLinked() ? hcHubOpen() : hcHome());   // Back: the job's own page
 /* Manage's bar: src/ui-manage-nav.js. */
 /* The first tab's name: the nation's where its page was the last of the two up, or there is no club. */
-const mbarHome = () => (hkNatHub || (!hcClubMode && !clubLinked()) ? T_('Nation') : T_("Club##the club's own page"));
 /* A tab: held by the page's own hold alone, which goes by place (tapUp, src/career-life.js): the second of a double tap does nothing on the page it brought up, and
    a quick tap on another tab counts. */
 const barTap = (id, f) => $(id).addEventListener('click', () => f());
@@ -54804,14 +54803,14 @@ function hzSay0(m, n, S) {
    net positive") is a tap away, in the player's panel (hzOutSay): the change in rating points, or Cover where nobody who plays there is free. */
 function hzOut(n, S) {
   if (!S.out.has(n)) return '';
-  return `<span class="hz-oo" data-hfit="drop" data-hfloor="11" data-short="${esc(T_('Out##out of position, on a small card'))}">${T_('Out of Position')}</span>`;
+  return `<span class="hz-oo"><span class="w">${T_('Out of Position')}</span><span class="s">${T_('Out##out of position, on a small card')}</span></span>`;
 }
 const hzOutSay = d => (d == null ? T_('Cover##a player out of position, with nobody else for the shirt') : T_('{0} for the side##by a player out of position', hzSign(d)));
 const hzWorn = m => m.knock || (!hkKids() && m.fit > 0);   // Tired, Spent or a Knock: a player who is fresh has nothing to say on the pitch ("make the UI cleaner", 27 Dec 2026). The panel says Fresh
 function hzCard(m, n, S, me) {
   const out = hzOut(n, S), cls = `hz-pl f${m.knock ? 3 : hkKids() ? 0 : clamp(m.fit, 0, 2)}${out ? ' oop' : ''}`, star = (S.stars.get(n) || []).length ? hkStar : '', kick = S.s.k === m.id ? `<span class="hz-boot">${hkBoot}</span>` : '';
   const photo = SQUAD_SHEET.pitch && squadFacesOn();     // his photo in the shirt's place, his number on it; the shirt for children, as in the list
-  const inner = `${photo ? squadFace(m, me, n) : careerShirt(me, n)}<span class="hz-tags">${kick}${star}${hkForm(m)}</span><span class="hz-rt">${hcRating(m, n)}</span><span class="hz-nm" data-hfit="11">${esc(hcName(m))}</span><span class="hz-marks">${hzWorn(m) ? hzFit(m) : ''}</span><span class="hz-foot"><span class="hz-ps" data-hfit="11"><b>${n}</b> ${esc(hqShirt(n))}</span>${out}</span>${S.s.c === m.id ? `<span class="hk-arm hz-armb" aria-hidden="true">${T_('Captain')}</span>` : ''}`;
+  const inner = `${photo ? squadFace(m, me, n) : careerShirt(me, n)}<span class="hz-tags">${kick}${star}${hkForm(m)}</span><span class="hz-rt">${hcRating(m, n)}</span><span class="hz-nm" data-hfit="11">${esc(hcName(m))}</span><span class="hz-marks">${hzWorn(m) ? hzFit(m) : ''}</span><span class="hz-foot"><span class="hz-ps"><b>${n}</b> <span class="w">${esc(hqShirt(n))}</span></span>${out}</span>${S.s.c === m.id ? `<span class="hk-arm hz-armb" aria-hidden="true">${T_('Captain')}</span>` : ''}`;
   return `<button class="${cls}${photo ? ' hz-face' : ''}" data-id="${m.id}" data-n="${n}" aria-label="${esc(hzSay0(m, n, S))}"${hkKids() ? '' : ' aria-pressed="false"'}>${inner}</button>`;
 }
 /* A club's partnerships (src/club-pairs.js), a link under the cards of the front row and of the half-backs with its word on it. None yet, none drawn. */
@@ -54975,6 +54974,16 @@ function hzFitAll(root) {
     if (short && short !== el.textContent) { if (el.dataset.full == null) el.dataset.full = el.textContent; el.textContent = short; el.style.fontSize = ''; shrink(); }
     if (over()) el.style.display = 'none';
   }
+  hzFootFit(root);
+}
+/* A card's foot: its place, and Out of Position. Where both are too wide the mark takes its short word, then both 11px, and at the last the place is its
+   number alone: the mark is never dropped, as nothing else on the card says it. */
+function hzFootFit(root) {
+  for (const f of root.querySelectorAll ? root.querySelectorAll('.hz-foot') : []) {
+    const over = () => f.scrollWidth > f.clientWidth + 0.5;
+    f.classList.remove('f1', 'f2', 'f3');
+    for (const c of ['f1', 'f2', 'f3']) if (over()) f.classList.add(c);
+  }
 }
 /* Against whom, under Kick Off: whole or not at all, and a screen reader's either way. Once the page is up, when it has a width. */
 function hzKickFit() {
@@ -55008,7 +55017,7 @@ function hzLayout() {
     el.classList.toggle('right', cap(f ? 4 : 6));
   }
   P.style.setProperty('--line', (ys[0] + hh + 4) + 'px'); P.classList.toggle('linked', bonds.some(e => e.dataset.k === 'f'));
-  const N = $('hz-note'); if (N) { const top = ys[1] + 2*step + hh + 6; N.style.left = x0 + c + g + 'px'; N.style.right = x0 + 'px'; N.style.top = top + 'px'; N.style.height = ys[2] + step + hh - top + 'px'; }
+  const N = $('hz-note'); if (N) { const top = ys[1] + hh + Math.max(2*step + 6, bonds.some(e => e.dataset.k === 'h') ? step + 16 : 0); N.style.left = x0 + c + g + 'px'; N.style.right = x0 + 'px'; N.style.top = top + 'px'; N.style.height = ys[2] + step + hh - top + 'px'; }
   hzFitAll($('s-coach-sheet'));
 }
 window.addEventListener('resize', () => { if (!$('s-coach-sheet').hidden) hzLayout(); });
@@ -57436,7 +57445,7 @@ function clubTilesHtml(job) {
    for a side from outside your league, a nation, and with nothing played yet (the owner, 30 Dec 2026: "form on the bottom underneath the team jersey as simple icons W/L/D"). */
 function clubFormSide(job, i, id, T, shirt) {
   const at = id ? T.findIndex(x => x.id === id) + 1 : 0, last = at ? clubForm(job, i, id) : [];
-  return `<div class="cb-side">${shirt}${at ? `<span class="cb-at">${ordinal(at)}</span><ul class="cb-form" aria-label="${last.length === 1 ? T_('Last Result') : TN_(last.length, 'Last Result', 'Last {0} Results')}">${last.map(x => `<li class="fm ${x.toLowerCase()}"><span aria-hidden="true">${T_(FORM_LETTER[x])}</span><span class="sr">${T_(FORM_WORD[x])}</span></li>`).join('')}${'<li class="fm none" aria-hidden="true"></li>'.repeat(FORM_LAST - last.length)}</ul>` : ''}</div>`;
+  return `<div class="cb-side">${shirt}${at ? `<span class="cb-at">${ordinal(at)}</span><ul class="cb-form" ${last.length ? `aria-label="${last.length === 1 ? T_('Last Result') : TN_(last.length, 'Last Result', 'Last {0} Results')}"` : 'aria-hidden="true"'}>${last.map(x => `<li class="fm ${x.toLowerCase()}"><span aria-hidden="true">${T_(FORM_LETTER[x])}</span><span class="sr">${T_(FORM_WORD[x])}</span></li>`).join('')}${'<li class="fm none" aria-hidden="true"></li>'.repeat(FORM_LAST - last.length)}</ul>` : ''}</div>`;
 }
 /* The next match, as one card: which round and where, against whom, and the two shirts with their ratings. With both jobs the nation's step where that is first,
    and whose it is. Under them the nation you coach as well, and the transfer window while it is open. */
@@ -59496,7 +59505,7 @@ function mnOn(id) {
   if (MN_CLUB.includes(id)) return !!clubJob && mbarUp(clubJob);
   return !!hcJob() && mbarUp(hcJob()) && (id !== 's-coach-squad' || hkSquadMode !== 'pick');
 }
-/* Whose pages: a club's, or a nation's. With both jobs a nation's Squad and Tactics keep the first tab they came from (mbarHome). */
+/* Whose pages: a club's, or a nation's. With both jobs a nation's Squad and Tactics have a Nation tab, for its own page. */
 const mnNation = id => id === 's-coach' || (!MN_CLUB.includes(id) && id !== 's-club' && !hcIsClub(hcJob()));
 /* Where a page is: [its section, itself]. */
 const mnAt = id => ({ 's-club':['home', 'home'], 's-coach':['home', 'home'], 's-club-leagues':['home', 'leagues'], 's-club-works':wkView === 'works' ? ['home', 'works'] : ['fin', wkView], 's-club-info':['home', 'board'],
@@ -59525,8 +59534,8 @@ function mnSquad() { const id = mnUpNow(); hzClear(); hcSquadOpen(id === 's-coac
 /* Is the next thing a team sheet, with its three views: not Squad Day's picking, nor Kids. */
 const mnTacs = () => !hkKids() && (clubLinked() ? (clubNationDue() ? headCoach : clubJob) : hcJob()).stage === 'tests';
 function mnTeam(v) { if ($('s-coach-sheet').hidden) manageTeam(); if (!$('s-coach-sheet').hidden) hzViewSet(v); }   // a club's question may come first (clubNextGo)
-/* Home: the club's page, or a nation's where that is the only job. */
-const mnTop = id => { if (!mnNation(id) || clubLinked()) clubHubOpen(); else hcHubOpen(); }, mnTopIs = id => id === 's-club' || (id === 's-coach' && !clubLinked());
+/* Home: the club's page, or a nation's where that is the only job (a nation and a club each begun by itself are two jobs, joined or not). */
+const mnTop = id => { if (!mnNation(id) || clubJob) clubHubOpen(); else hcHubOpen(); }, mnTopIs = id => id === 's-club' || (id === 's-coach' && !clubJob);
 const mnUpNow = () => MN_ALL.find(id => $(id).hidden === false) || '';
 
 /* The bar drawn for a page: called as any screen comes up (showScreen, src/ui-match.js), and when what a dot or the bar's end says has changed. */
@@ -59541,7 +59550,7 @@ function mnDraw(id = mnUpNow()) {
   }
   for (const b of s.querySelectorAll ? s.querySelectorAll('.mb-tab[data-sec]') : []) {
     const k = b.dataset.sec, all = mnPages(k, nat), lit = k === sec && !mnTopIs(id), here = lit && all.find(p => p[0] === page), dot = !nat && (k !== 'fin' || mnMoney()) && mnNeeds(k, nat, lit ? page : ''), pg = b.querySelector('.mb-pg');
-    b.hidden = k === 'fin' ? nat || !mnMoney() : k === 'home' && nat && !clubLinked(); if (lit) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    b.hidden = k === 'fin' ? nat || !mnMoney() : k === 'home' && nat && !clubJob; if (lit) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     if (all.length > 1) { b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-expanded', 'false'); } else { b.removeAttribute('aria-haspopup'); b.removeAttribute('aria-expanded'); }
     pg.textContent = here && all.length > 1 ? here[1]() : ''; pg.style.fontSize = ''; if (pg.scrollWidth > pg.clientWidth) pg.style.fontSize = '11px'; if (pg.scrollWidth > pg.clientWidth) pg.textContent = '';   // too long for the smallest phone: whole or not at all
     b.querySelector('.mb-dot').hidden = !dot; const name = [mnName(k, nat), here && all.length > 1 ? here[1]() : ''].filter(Boolean).join(', ');

@@ -224,7 +224,7 @@ function clubTilesHtml(job) {
    for a side from outside your league, a nation, and with nothing played yet (the owner, 30 Dec 2026: "form on the bottom underneath the team jersey as simple icons W/L/D"). */
 function clubFormSide(job, i, id, T, shirt) {
   const at = id ? T.findIndex(x => x.id === id) + 1 : 0, last = at ? clubForm(job, i, id) : [];
-  return `<div class="cb-side">${shirt}${at ? `<span class="cb-at">${ordinal(at)}</span><ul class="cb-form" aria-label="${last.length === 1 ? T_('Last Result') : TN_(last.length, 'Last Result', 'Last {0} Results')}">${last.map(x => `<li class="fm ${x.toLowerCase()}"><span aria-hidden="true">${T_(FORM_LETTER[x])}</span><span class="sr">${T_(FORM_WORD[x])}</span></li>`).join('')}${'<li class="fm none" aria-hidden="true"></li>'.repeat(FORM_LAST - last.length)}</ul>` : ''}</div>`;
+  return `<div class="cb-side">${shirt}${at ? `<span class="cb-at">${ordinal(at)}</span><ul class="cb-form" ${last.length ? `aria-label="${last.length === 1 ? T_('Last Result') : TN_(last.length, 'Last Result', 'Last {0} Results')}"` : 'aria-hidden="true"'}>${last.map(x => `<li class="fm ${x.toLowerCase()}"><span aria-hidden="true">${T_(FORM_LETTER[x])}</span><span class="sr">${T_(FORM_WORD[x])}</span></li>`).join('')}${'<li class="fm none" aria-hidden="true"></li>'.repeat(FORM_LAST - last.length)}</ul>` : ''}</div>`;
 }
 /* The next match, as one card: which round and where, against whom, and the two shirts with their ratings. With both jobs the nation's step where that is first,
    and whose it is. Under them the nation you coach as well, and the transfer window while it is open. */

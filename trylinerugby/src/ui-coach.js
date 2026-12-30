@@ -58,7 +58,6 @@ const hcHome = advanced => (hcClubMode || (typeof clubLinked === 'function' && c
 const hcHubBack = () => (hkNatHub && clubLinked() ? hcHubOpen() : hcHome());   // Back: the job's own page
 /* Manage's bar: src/ui-manage-nav.js. */
 /* The first tab's name: the nation's where its page was the last of the two up, or there is no club. */
-const mbarHome = () => (hkNatHub || (!hcClubMode && !clubLinked()) ? T_('Nation') : T_("Club##the club's own page"));
 /* A tab: held by the page's own hold alone, which goes by place (tapUp, src/career-life.js): the second of a double tap does nothing on the page it brought up, and
    a quick tap on another tab counts. */
 const barTap = (id, f) => $(id).addEventListener('click', () => f());
@@ -653,14 +652,14 @@ function hzSay0(m, n, S) {
    net positive") is a tap away, in the player's panel (hzOutSay): the change in rating points, or Cover where nobody who plays there is free. */
 function hzOut(n, S) {
   if (!S.out.has(n)) return '';
-  return `<span class="hz-oo" data-hfit="drop" data-hfloor="11" data-short="${esc(T_('Out##out of position, on a small card'))}">${T_('Out of Position')}</span>`;
+  return `<span class="hz-oo"><span class="w">${T_('Out of Position')}</span><span class="s">${T_('Out##out of position, on a small card')}</span></span>`;
 }
 const hzOutSay = d => (d == null ? T_('Cover##a player out of position, with nobody else for the shirt') : T_('{0} for the side##by a player out of position', hzSign(d)));
 const hzWorn = m => m.knock || (!hkKids() && m.fit > 0);   // Tired, Spent or a Knock: a player who is fresh has nothing to say on the pitch ("make the UI cleaner", 27 Dec 2026). The panel says Fresh
 function hzCard(m, n, S, me) {
   const out = hzOut(n, S), cls = `hz-pl f${m.knock ? 3 : hkKids() ? 0 : clamp(m.fit, 0, 2)}${out ? ' oop' : ''}`, star = (S.stars.get(n) || []).length ? hkStar : '', kick = S.s.k === m.id ? `<span class="hz-boot">${hkBoot}</span>` : '';
   const photo = SQUAD_SHEET.pitch && squadFacesOn();     // his photo in the shirt's place, his number on it; the shirt for children, as in the list
-  const inner = `${photo ? squadFace(m, me, n) : careerShirt(me, n)}<span class="hz-tags">${kick}${star}${hkForm(m)}</span><span class="hz-rt">${hcRating(m, n)}</span><span class="hz-nm" data-hfit="11">${esc(hcName(m))}</span><span class="hz-marks">${hzWorn(m) ? hzFit(m) : ''}</span><span class="hz-foot"><span class="hz-ps" data-hfit="11"><b>${n}</b> ${esc(hqShirt(n))}</span>${out}</span>${S.s.c === m.id ? `<span class="hk-arm hz-armb" aria-hidden="true">${T_('Captain')}</span>` : ''}`;
+  const inner = `${photo ? squadFace(m, me, n) : careerShirt(me, n)}<span class="hz-tags">${kick}${star}${hkForm(m)}</span><span class="hz-rt">${hcRating(m, n)}</span><span class="hz-nm" data-hfit="11">${esc(hcName(m))}</span><span class="hz-marks">${hzWorn(m) ? hzFit(m) : ''}</span><span class="hz-foot"><span class="hz-ps"><b>${n}</b> <span class="w">${esc(hqShirt(n))}</span></span>${out}</span>${S.s.c === m.id ? `<span class="hk-arm hz-armb" aria-hidden="true">${T_('Captain')}</span>` : ''}`;
   return `<button class="${cls}${photo ? ' hz-face' : ''}" data-id="${m.id}" data-n="${n}" aria-label="${esc(hzSay0(m, n, S))}"${hkKids() ? '' : ' aria-pressed="false"'}>${inner}</button>`;
 }
 /* A club's partnerships (src/club-pairs.js), a link under the cards of the front row and of the half-backs with its word on it. None yet, none drawn. */
@@ -824,6 +823,16 @@ function hzFitAll(root) {
     if (short && short !== el.textContent) { if (el.dataset.full == null) el.dataset.full = el.textContent; el.textContent = short; el.style.fontSize = ''; shrink(); }
     if (over()) el.style.display = 'none';
   }
+  hzFootFit(root);
+}
+/* A card's foot: its place, and Out of Position. Where both are too wide the mark takes its short word, then both 11px, and at the last the place is its
+   number alone: the mark is never dropped, as nothing else on the card says it. */
+function hzFootFit(root) {
+  for (const f of root.querySelectorAll ? root.querySelectorAll('.hz-foot') : []) {
+    const over = () => f.scrollWidth > f.clientWidth + 0.5;
+    f.classList.remove('f1', 'f2', 'f3');
+    for (const c of ['f1', 'f2', 'f3']) if (over()) f.classList.add(c);
+  }
 }
 /* Against whom, under Kick Off: whole or not at all, and a screen reader's either way. Once the page is up, when it has a width. */
 function hzKickFit() {
@@ -857,7 +866,7 @@ function hzLayout() {
     el.classList.toggle('right', cap(f ? 4 : 6));
   }
   P.style.setProperty('--line', (ys[0] + hh + 4) + 'px'); P.classList.toggle('linked', bonds.some(e => e.dataset.k === 'f'));
-  const N = $('hz-note'); if (N) { const top = ys[1] + 2*step + hh + 6; N.style.left = x0 + c + g + 'px'; N.style.right = x0 + 'px'; N.style.top = top + 'px'; N.style.height = ys[2] + step + hh - top + 'px'; }
+  const N = $('hz-note'); if (N) { const top = ys[1] + hh + Math.max(2*step + 6, bonds.some(e => e.dataset.k === 'h') ? step + 16 : 0); N.style.left = x0 + c + g + 'px'; N.style.right = x0 + 'px'; N.style.top = top + 'px'; N.style.height = ys[2] + step + hh - top + 'px'; }
   hzFitAll($('s-coach-sheet'));
 }
 window.addEventListener('resize', () => { if (!$('s-coach-sheet').hidden) hzLayout(); });

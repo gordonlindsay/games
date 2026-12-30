@@ -1087,8 +1087,7 @@ body:has(#m-pause.cam-preview:not([hidden])) :is(#controls,#b-pause,#banner,.hc,
 .hz-bond > span{position:relative;padding:1px 6px;border-radius:7px;background:var(--panel);border:1px solid var(--chalk-dim);color:var(--chalk);font:800 10px/9px var(--body);letter-spacing:.04em;white-space:nowrap}
 .hz-bond.b2::before{border-color:var(--fresh)}
 .hz-bond.b2 > span{background:var(--fresh);border-color:var(--fresh);color:var(--night)}
-.hz-bond:is(.left,.right) > span{position:absolute;left:24%;transform:translateX(-50%)}   /* clear of the captain's word on the card under it */
-.hz-bond.right > span{left:80%}
+.hz-bond.right > span{position:absolute;left:80%;transform:translateX(-50%)}   /* clear of the captain's word on the card under it */
 .hz-bond.right[data-k="f"] > span{left:85%}
 .hk-km .hz-bond.key{position:static;height:auto}
 .hz-bond.key::before{display:none}
@@ -4769,7 +4768,6 @@ nav.mbar{container:mbar / inline-size;position:sticky;top:0;min-height:calc(var(
 .hk-target.cb-tile.cb-big{position:relative;display:flex;flex-direction:row;align-items:center;gap:10px;min-height:44px;padding:4px 16px;border:1.5px solid var(--rule);border-radius:8px;background:var(--panel)}
 .cb-lbl{flex:none;color:var(--chalk);font:700 16px/1.2 var(--body);white-space:nowrap}
 .hk-target.cb-big b,.hk-target.cb-big b:last-child{flex:1 1 0;min-width:0;margin:0;overflow:clip visible;font:900 25px/1.05 var(--display);text-align:right;text-transform:uppercase;white-space:nowrap}
-.cb-dot{flex:none;width:9px;height:9px;border-radius:50%;background:var(--flood)}   /* something here needs you: what, the words beside it say */
 @media (orientation:landscape) and (max-height:430px){ .cb-wrap{gap:10px;padding-bottom:10px} }
 @media (max-width:740px){
   .cb-next{padding:9px 12px}
@@ -5431,9 +5429,11 @@ body.dev-pad .hc .hc-tick{display:none}
 .hz-pitch.short{--ft:17px}
 .hz-pitch .hz-pl{padding-bottom:calc(var(--ft) + 2px)}
 .hz-foot{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:4px;height:var(--ft);padding:0 6px;border-top:1px solid var(--rule-hi);border-radius:0 0 6px 6px;background:var(--night);font:700 12px/1 var(--body);white-space:nowrap}
-.hz-ps{flex:0 1 auto;min-width:0;overflow:hidden;line-height:1.2}
+.hz-ps,.hz-oo{flex:none;line-height:1.2}
 .hz-ps b{font-weight:900}
-.hz-oo{flex:0 1 auto;min-width:0;overflow:hidden;color:var(--alert);line-height:1.2}
+.hz-oo{color:var(--alert)}
+.hz-foot:not(.f1) .hz-oo .s,.hz-foot.f1 .hz-oo .w,.hz-foot.f3 .hz-ps .w{display:none}   /* too wide for its card (hzFootFit) */
+.hz-foot.f2{font-size:11px}
 .hz-pitch.tiny .hz-foot{padding:0 4px;gap:2px;font-size:11px;letter-spacing:-.01em}
 .hz-pitch .hz-pl.hz-face .sq-face{height:min(calc(var(--h) - var(--ft) - 11px),calc(var(--c)*.42))}
 .hz-pitch.tiny .hz-pl.hz-face .hz-fit > span{overflow:visible}
@@ -5443,8 +5443,8 @@ body.dev-pad .hc .hc-tick{display:none}
 .hz-note .hz-say{flex-direction:row;align-items:center;gap:8px}
 /* Home, at the bar's very left */
 .btn.mb-home[aria-current]{box-shadow:inset 0 -3px 0 var(--flood);color:var(--chalk)}
-@container mbar (max-width:700px){ .btn.mb-tab{min-width:66px} .btn.mb-tab[data-sec="home"]{min-width:80px} .btn.mb-cog{width:46px} }
-@container mbar (max-width:640px){ .btn.mb-tab{min-width:58px} .btn.mb-tab[data-sec="home"]{min-width:52px} .btn.mb-tab[data-sec="fin"]{min-width:66px} .btn.mb-cog{width:44px} }
+@container mbar (max-width:700px){ .btn.mb-tab{min-width:66px} .btn.mb-tab[data-sec="home"]{min-width:78px} .btn.mb-tab[data-sec="fin"]{min-width:75px} .btn.mb-cog{width:46px} }
+@container mbar (max-width:640px){ .btn.mb-tab{min-width:58px} .btn.mb-tab[data-sec="home"]{min-width:52px} .btn.mb-tab[data-sec="fin"]{min-width:66px} .btn.mb-cog{width:44px} .mb-w1 > .mb-dot{left:100%;width:6px;height:6px} }   /* a dot inside its tab */
 /* The Club page: a name with a line under it, and what it stands at with one under that */
 .cb-l,.cb-r{display:flex;flex-direction:column;gap:5px;min-width:0}
 .cb-l{flex:1 1 auto;text-align:left}

@@ -24,7 +24,7 @@ function mnOn(id) {
   if (MN_CLUB.includes(id)) return !!clubJob && mbarUp(clubJob);
   return !!hcJob() && mbarUp(hcJob()) && (id !== 's-coach-squad' || hkSquadMode !== 'pick');
 }
-/* Whose pages: a club's, or a nation's. With both jobs a nation's Squad and Tactics keep the first tab they came from (mbarHome). */
+/* Whose pages: a club's, or a nation's. With both jobs a nation's Squad and Tactics have a Nation tab, for its own page. */
 const mnNation = id => id === 's-coach' || (!MN_CLUB.includes(id) && id !== 's-club' && !hcIsClub(hcJob()));
 /* Where a page is: [its section, itself]. */
 const mnAt = id => ({ 's-club':['home', 'home'], 's-coach':['home', 'home'], 's-club-leagues':['home', 'leagues'], 's-club-works':wkView === 'works' ? ['home', 'works'] : ['fin', wkView], 's-club-info':['home', 'board'],
@@ -53,8 +53,8 @@ function mnSquad() { const id = mnUpNow(); hzClear(); hcSquadOpen(id === 's-coac
 /* Is the next thing a team sheet, with its three views: not Squad Day's picking, nor Kids. */
 const mnTacs = () => !hkKids() && (clubLinked() ? (clubNationDue() ? headCoach : clubJob) : hcJob()).stage === 'tests';
 function mnTeam(v) { if ($('s-coach-sheet').hidden) manageTeam(); if (!$('s-coach-sheet').hidden) hzViewSet(v); }   // a club's question may come first (clubNextGo)
-/* Home: the club's page, or a nation's where that is the only job. */
-const mnTop = id => { if (!mnNation(id) || clubLinked()) clubHubOpen(); else hcHubOpen(); }, mnTopIs = id => id === 's-club' || (id === 's-coach' && !clubLinked());
+/* Home: the club's page, or a nation's where that is the only job (a nation and a club each begun by itself are two jobs, joined or not). */
+const mnTop = id => { if (!mnNation(id) || clubJob) clubHubOpen(); else hcHubOpen(); }, mnTopIs = id => id === 's-club' || (id === 's-coach' && !clubJob);
 const mnUpNow = () => MN_ALL.find(id => $(id).hidden === false) || '';
 
 /* The bar drawn for a page: called as any screen comes up (showScreen, src/ui-match.js), and when what a dot or the bar's end says has changed. */
@@ -69,7 +69,7 @@ function mnDraw(id = mnUpNow()) {
   }
   for (const b of s.querySelectorAll ? s.querySelectorAll('.mb-tab[data-sec]') : []) {
     const k = b.dataset.sec, all = mnPages(k, nat), lit = k === sec && !mnTopIs(id), here = lit && all.find(p => p[0] === page), dot = !nat && (k !== 'fin' || mnMoney()) && mnNeeds(k, nat, lit ? page : ''), pg = b.querySelector('.mb-pg');
-    b.hidden = k === 'fin' ? nat || !mnMoney() : k === 'home' && nat && !clubLinked(); if (lit) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    b.hidden = k === 'fin' ? nat || !mnMoney() : k === 'home' && nat && !clubJob; if (lit) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     if (all.length > 1) { b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-expanded', 'false'); } else { b.removeAttribute('aria-haspopup'); b.removeAttribute('aria-expanded'); }
     pg.textContent = here && all.length > 1 ? here[1]() : ''; pg.style.fontSize = ''; if (pg.scrollWidth > pg.clientWidth) pg.style.fontSize = '11px'; if (pg.scrollWidth > pg.clientWidth) pg.textContent = '';   // too long for the smallest phone: whole or not at all
     b.querySelector('.mb-dot').hidden = !dot; const name = [mnName(k, nat), here && all.length > 1 ? here[1]() : ''].filter(Boolean).join(', ');
