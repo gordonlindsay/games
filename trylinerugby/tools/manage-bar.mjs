@@ -103,6 +103,11 @@ const FULL = SECTIONS, ALL = 'Club,Squad,Tactics,Finances', THREE = SECTIONS.tea
   { const bad = []; for (const [s, k] of EVERY.filter(p => p[0] !== 'team')) { hub(); if (k !== 'home') to(s, k); tab('squad'); const has = list().pages; if (list().on !== 'players') page('players'); else tab('squad'); if (has !== SECTIONS.squad.join() || on() !== 's-coach-squad' || !mine() || view().tabs !== ALL) bad.push(`${k}, then Squad: ${has}, the ${mine() ? 'club' : 'nation'}'s, ${view().tabs}`); } ok(!bad.length, `and from every page of the club's Squad is still the club's${few(bad)}`); }
   C.job = j; C.mode = true;
 }
+{ // a club and a nation each begun by itself, never joined, are two jobs too: from the nation's page the tab Nation is there and Home is the club; the club gone, Home is the nation's and the tab with it
+  const bad = [], j = club(); C.mode = false; H.start({ nat:'WAL', cat:'women', seed:6 }); H.announce(H.squadPick(H.get()));
+  for (const [s, k] of [HOME, ['squad', 'players'], ...THREE.map(k => ['team', k])]) { const open = () => { C.mode = false; H.hub(); if (k !== 'home') to(s, k); }; open(); const V = view(); if (V.at !== `${s}/${k}` || V.tabs !== 'Nation,Squad,Tactics' || V.home) bad.push(`${k}: ${V.at}, ${V.tabs}, ${V.home}`); if (tab('home') !== 's-coach' || card()) bad.push(`${k}, then Nation: ${on()} ${card()}`); open(); if (homeTap() !== 's-club' || !view().home || C.job !== j) bad.push(`${k}, then Home: ${on()}`); }
+  C.job = null; C.mode = false; H.hub(); const V = view(); if (!V.home || V.tabs !== 'Squad,Tactics' || homeTap() !== 's-coach') bad.push(`the club gone: ${V.tabs}, ${V.home}, ${on()}`); ok(!bad.length, `a nation and a club never joined: Nation is its own page and Home the club's, from five of its pages${few(bad)}`);
+}
 
 /* ---------- 2. where the bar is and is not, and the summer ---------- */
 {
