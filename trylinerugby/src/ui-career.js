@@ -230,20 +230,23 @@ function renderCareerLook() {                        // the picks change in plac
    picked. Each button's name says its row and itself, in the language now set. Nothing here where the page has no canvas (the tools' stand-in). */
 function renderCareerPicks(L) {
   const club = lookClub(), kit = { shirt:club.kit, trim:club.trim };
+  const heads = [];
   const each = (id, key, names, row, draw) => [...$(id).children].forEach(b => {
     const v = Number(b.dataset.i), name = T_(names[v]), label = row ? T_(row, name) : name;
     b.setAttribute('aria-pressed', String(v === L[key])); b.setAttribute('aria-label', label); b.title = name;
     const cv = draw && b.querySelector && b.querySelector('canvas'), g = cv && cv.getContext && cv.getContext('2d');
-    if (g) draw(g, cv.width, v);
+    if (g && !$(id).hidden) { heads.push({ cv, look:{ ...L, [key]:v }, was:() => { cv.tag = ''; g.clearRect(0, 0, cv.width, cv.height); g.save(); g.translate((cv.width - cv.height)/2, 0); draw(g, cv.height, v); g.restore(); } }); }
   });
   each('ck-style', 'style', CAREER_STYLE_NAMES, K_('Hair Style: {0}'), (g, w, v) => lookPortrait(g, w, { ...L, style:v }, kit));
   each('ck-hair', 'hair', CAREER_HAIR_NAMES, K_('Hair Colour: {0}'), null);
   each('ck-skin', 'skin', CAREER_SKIN_NAMES, null, (g, w, v) => lookPortrait(g, w, { ...L, skin:v }, kit));   // Skin 1 to Skin 6 name their row already
+  if (heads.length && !personHeads(heads, club, lookNumber(), () => { if (lookDraft() && !$('s-career-look').hidden) renderCareerLook(); })) for (const h of heads) h.was();   // heads of the match's own people (src/person-3d.js), or the drawn faces
 }
+const lookNumber = () => (lookFor === 'career' && careerDraft ? careerDraft.num : PROFILE_NUM);
 const careerLock = h => `--k:${h};--hi:${artMix(h, luma(h) < 0.16 ? '#a08468' : '#ffffff', luma(h) < 0.16 ? 0.34 : 0.38)};--lo:${artMix(h, '#0b0806', 0.4)}`;   // a lock of hair: its colour, its sheen and its shade (styles.css, .ck-lock)
-$('ck-style').innerHTML = CAREER_STYLE_ORDER.map(i => `<button class="ck-tile" data-i="${i}"><canvas width="144" height="144" aria-hidden="true"></canvas></button>`).join('');
+$('ck-style').innerHTML = CAREER_STYLE_ORDER.map(i => `<button class="ck-tile" data-i="${i}"><canvas width="480" height="240" aria-hidden="true"></canvas></button>`).join('');
 $('ck-hair').innerHTML = CAREER_HAIR_ORDER.map(i => `<button class="ck-tile ck-lock" data-i="${i}" style="${careerLock(LOOK_HAIR[i])}"></button>`).join('');
-$('ck-skin').innerHTML = LOOK_SKIN.map((h, i) => `<button class="ck-tile" data-i="${i}" style="--k:${h}"><canvas width="144" height="144" aria-hidden="true"></canvas></button>`).join('');
+$('ck-skin').innerHTML = LOOK_SKIN.map((h, i) => `<button class="ck-tile" data-i="${i}" style="--k:${h}"><canvas width="480" height="240" aria-hidden="true"></canvas></button>`).join('');
 $('ck-body').innerHTML = PROFILE_BODIES.map(n => `<button>${n}</button>`).join('');   // the profile's Body row: built here, as the grids are
 for (const [id, key, of] of [['ck-build', 'b', i => CAREER_BUILDS[i]], ['ck-body', 'g', i => i]])
   [...$(id).children].forEach((b, i) => b.addEventListener('click', () => careerLookSet(key, of(i))));
