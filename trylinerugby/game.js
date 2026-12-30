@@ -54803,14 +54803,14 @@ function hzSay0(m, n, S) {
    net positive") is a tap away, in the player's panel (hzOutSay): the change in rating points, or Cover where nobody who plays there is free. */
 function hzOut(n, S) {
   if (!S.out.has(n)) return '';
-  return `<span class="hz-oo"><span class="w">${T_('Out of Position')}</span><span class="s">${T_('Out##out of position, on a small card')}</span></span>`;
+  return `<span class="hz-oo" data-short="${esc(T_('Out##out of position, on a small card'))}">${T_('Out of Position')}</span>`;
 }
 const hzOutSay = d => (d == null ? T_('Cover##a player out of position, with nobody else for the shirt') : T_('{0} for the side##by a player out of position', hzSign(d)));
 const hzWorn = m => m.knock || (!hkKids() && m.fit > 0);   // Tired, Spent or a Knock: a player who is fresh has nothing to say on the pitch ("make the UI cleaner", 27 Dec 2026). The panel says Fresh
 function hzCard(m, n, S, me) {
   const out = hzOut(n, S), cls = `hz-pl f${m.knock ? 3 : hkKids() ? 0 : clamp(m.fit, 0, 2)}${out ? ' oop' : ''}`, star = (S.stars.get(n) || []).length ? hkStar : '', kick = S.s.k === m.id ? `<span class="hz-boot">${hkBoot}</span>` : '';
   const photo = SQUAD_SHEET.pitch && squadFacesOn();     // his photo in the shirt's place, his number on it; the shirt for children, as in the list
-  const inner = `${photo ? squadFace(m, me, n) : careerShirt(me, n)}<span class="hz-tags">${kick}${star}${hkForm(m)}</span><span class="hz-rt">${hcRating(m, n)}</span><span class="hz-nm" data-hfit="11">${esc(hcName(m))}</span><span class="hz-marks">${hzWorn(m) ? hzFit(m) : ''}</span><span class="hz-foot"><span class="hz-ps"><b>${n}</b> <span class="w">${esc(hqShirt(n))}</span></span>${out}</span>${S.s.c === m.id ? `<span class="hk-arm hz-armb" aria-hidden="true">${T_('Captain')}</span>` : ''}`;
+  const inner = `${photo ? squadFace(m, me, n) : careerShirt(me, n)}<span class="hz-tags">${kick}${star}${hkForm(m)}</span><span class="hz-rt">${hcRating(m, n)}</span><span class="hz-nm" data-hfit="11">${esc(hcName(m))}</span><span class="hz-marks">${hzWorn(m) ? hzFit(m) : ''}</span><span class="hz-foot"><span class="hz-ps"><b>${n}</b> ${esc(hqShirt(n))}</span>${out}</span>${S.s.c === m.id ? `<span class="hk-arm hz-armb" aria-hidden="true">${T_('Captain')}</span>` : ''}`;
   return `<button class="${cls}${photo ? ' hz-face' : ''}" data-id="${m.id}" data-n="${n}" aria-label="${esc(hzSay0(m, n, S))}"${hkKids() ? '' : ' aria-pressed="false"'}>${inner}</button>`;
 }
 /* A club's partnerships (src/club-pairs.js), a link under the cards of the front row and of the half-backs with its word on it. None yet, none drawn. */
@@ -54980,9 +54980,11 @@ function hzFitAll(root) {
    number alone: the mark is never dropped, as nothing else on the card says it. */
 function hzFootFit(root) {
   for (const f of root.querySelectorAll ? root.querySelectorAll('.hz-foot') : []) {
-    const over = () => f.scrollWidth > f.clientWidth + 0.5;
-    f.classList.remove('f1', 'f2', 'f3');
-    for (const c of ['f1', 'f2', 'f3']) if (over()) f.classList.add(c);
+    const over = () => f.scrollWidth > f.clientWidth + 0.5, p = f.querySelector('.hz-ps'), o = f.querySelector('.hz-oo'), w = p.lastChild, put = (e, k, to) => { if (e.dataset.full == null) e.dataset.full = k.data; k.data = to; };
+    f.classList.remove('small'); for (const [e, k] of [[p, w], ...(o ? [[o, o.firstChild]] : [])]) if (e.dataset.full != null) k.data = e.dataset.full;   // drawn again at another size
+    if (over() && o) put(o, o.firstChild, o.dataset.short);
+    if (over()) f.classList.add('small');
+    if (over() && o) put(p, w, ' ');
   }
 }
 /* Against whom, under Kick Off: whole or not at all, and a screen reader's either way. Once the page is up, when it has a width. */

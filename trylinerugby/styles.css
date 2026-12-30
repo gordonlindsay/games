@@ -5432,8 +5432,7 @@ body.dev-pad .hc .hc-tick{display:none}
 .hz-ps,.hz-oo{flex:none;line-height:1.2}
 .hz-ps b{font-weight:900}
 .hz-oo{color:var(--alert)}
-.hz-foot:not(.f1) .hz-oo .s,.hz-foot.f1 .hz-oo .w,.hz-foot.f3 .hz-ps .w{display:none}   /* too wide for its card (hzFootFit) */
-.hz-foot.f2{font-size:11px}
+.hz-foot.small{font-size:11px}   /* too wide for its card (hzFootFit) */
 .hz-pitch.tiny .hz-foot{padding:0 4px;gap:2px;font-size:11px;letter-spacing:-.01em}
 .hz-pitch .hz-pl.hz-face .sq-face{height:min(calc(var(--h) - var(--ft) - 11px),calc(var(--c)*.42))}
 .hz-pitch.tiny .hz-pl.hz-face .hz-fit > span{overflow:visible}
