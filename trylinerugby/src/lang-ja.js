@@ -2519,7 +2519,7 @@ LANG_WORDS.ja = {
   "Hall of Fame":"殿堂",
   "Club##the club’s own records":"クラブ",
   "Finished##a place in the table":"最終順位",
-  "{0} of {1}##a place in the table":"{0}（{1}チーム中）",
+  "{0} of {1}##a place in the table":"{0}/{1}チーム",
   "Top Player":"最優秀選手",
   "New Record":"新記録",
   "Left the Club##a player who has gone":"退団",

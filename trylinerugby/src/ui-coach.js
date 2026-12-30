@@ -830,10 +830,12 @@ function hzFitAll(root) {
 function hzFootFit(root) {
   for (const f of root.querySelectorAll ? root.querySelectorAll('.hz-foot') : []) {
     const over = () => f.scrollWidth > f.clientWidth + 0.5, p = f.querySelector('.hz-ps'), o = f.querySelector('.hz-oo'), w = p.lastChild, put = (e, k, to) => { if (e.dataset.full == null) e.dataset.full = k.data; k.data = to; };
-    f.classList.remove('small'); for (const [e, k] of [[p, w], ...(o ? [[o, o.firstChild]] : [])]) if (e.dataset.full != null) k.data = e.dataset.full;   // drawn again at another size
+    f.classList.remove('small'); f.style.right = '3px';     // a picked card's border is thicker: fitted with that to spare
+    for (const [e, k] of [[p, w], ...(o ? [[o, o.firstChild]] : [])]) if (e.dataset.full != null) k.data = e.dataset.full;   // drawn again at another size
     if (over() && o) put(o, o.firstChild, o.dataset.short);
     if (over()) f.classList.add('small');
     if (over() && o) put(p, w, ' ');
+    f.style.right = '';
   }
 }
 /* Against whom, under Kick Off: whole or not at all, and a screen reader's either way. Once the page is up, when it has a width. */
