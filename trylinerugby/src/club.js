@@ -248,6 +248,26 @@ function clubMood(job) {
   const i = clubYour(job), place = clubPlaceNow(job, i);
   return place > t.place ? 'watching' : 'happy';
 }
+/* How that compares, in a few words beside the mood: the red, your place against the target's, or the warning that stands from before. Nothing before a game. */
+function clubBoardStand(job) {
+  const b = job.board || {}, t = b.target, kind = clubKindBoard(job);
+  if (!kind && clubMoneyBand(job) === 'full' && job.funds < 0 && job.stage === 'tests') return T_('In the Red');
+  const d = !t || !clubGames(job) || job.stage !== 'tests' ? null : t.place - clubPlaceNow(job);
+  if (d < 0) return TN_(-d, '{0} Place Short', '{0} Places Short##of the board’s target');
+  if (clubMood(job) === 'warning') return b.since === job.year - 1 ? T_('From Last Season##a warning') : T_('Still Standing##a warning');
+  return d === null ? '' : d ? TN_(d, '{0} Place Clear', '{0} Places Clear##of the board’s target') : T_('On Target');
+}
+/* A club's last five results in your league i, oldest first, to the round the table counts. */
+function clubForm(job, i, id) {
+  const fx = clubFixtures(job, i), out = [];
+  for (let r = clubLastRound(job) - 1; r >= 0 && out.length < FORM_LAST; r--) fx[r].forEach((p, f) => {
+    if (p[0] !== id && p[1] !== id) return;
+    const m = clubResult(job, i, r, f, fx); out.unshift(m.h === id ? formRes(m.hs, m.as) : formRes(m.as, m.hs));
+  });
+  return out;
+}
+/* Whom your club plays next in the league, by id; null past the last. */
+const clubOppId = (job, i) => { const g = clubYourGames(job)[clubGames(job)]; return g ? (g.p[0] === job.id ? g.p[1] : g.p[0]) : null; };
 const clubOwn = job => !!(job.made && job.made.id === job.id);   // a club of your own: its board never sacks you
 /* The places that would move your club at a season's end: the first so many go up (none from the top league), the last so many go down. From the lowest
    league of the chain nobody of yours can (clubSeasonEnd: its last two are swapped for others, never you), though the board minds the last two there. */

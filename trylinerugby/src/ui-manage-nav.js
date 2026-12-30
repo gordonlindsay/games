@@ -2,8 +2,11 @@
    Manage's menu (the owner, 29 Dec 2026: "I feel like we need to have club, squad, tactics, finances, something like that as top line menus"; of the first
    build, which had this bar at the foot and a row of pages at the top, "that's duplicating the menu on the top. So you can get rid of that", and "You might
    need a settings cog there as well"; then wireframe A, "Build A"). One line along the top of every page of Manage, and no other way about:
-   - Club (or Nation), Squad, Tactics and Finances (no Finances where there is no money), each always in its place, the one you are in lit with its page's name
-     under it. A tap on one brings its pages down under it (MN_PAGES); one with a single page opens it. With both jobs the nation's own page has Club before them.
+   - Home, a house at the very left (the owner, 30 Dec 2026: "management game needs a home icon top left continually"): the Club page, or with a nation alone the
+     nation's, one tap from anywhere. Lit on it, and in no tab's list.
+   - Club, Squad, Tactics and Finances (no Finances where there is no money), each always in its place, the one you are in lit with its page's name
+     under it. A tap on one brings its pages down under it (MN_PAGES); one with a single page opens it. With both jobs a nation's pages have Nation in Club's
+     place, which is its own page; a nation alone has none, as Home is that.
      A dot on a tab is something on a page there that needs you; in the list the page it is on says what: a bid, a contract ending, a sponsor's place free.
    - The cog: Help with This Page (what its ? was), Settings and Main Menu.
    - At the right only what the page itself needs: Skip Ahead and Pick Team on Club, Pick For Me, Play, Watch or Instant and Kick Off on Tactics, the money where
@@ -29,8 +32,7 @@ const mnAt = id => ({ 's-club':['home', 'home'], 's-coach':['home', 'home'], 's-
   's-club-money':['fin', 'money'], 's-club-sponsors':['fin', 'sponsors'] }[id]);
 /* A section's pages: [its name here, its words, is it there, what needs you on it, how it opens]. */
 const MN_PAGES = {
-  home:[['home', () => T_('Home##the club page, first of its pages'), () => true, () => false, () => clubHubOpen()],
-    ['leagues', () => T_('Leagues'), () => true, () => false, () => clubLeaguesOpen()],
+  home:[['leagues', () => T_('Leagues'), () => true, () => false, () => clubLeaguesOpen()],
     ['works', () => T_('Staff & Ground##a tile'), mnMoney, () => (clubJob.ready || []).length > 0 || (clubWanted(clubJob) && !clubBuildWhy(clubJob, 'cap')), () => clubWorksOpen()],
     ['board', () => T_('Board'), () => true, () => false, () => clubInfoOpen()]],   // how it feels is on Home
   squad:[['players', () => T_('Players'), () => true, () => false, () => mnSquad()],
@@ -51,6 +53,8 @@ function mnSquad() { const id = mnUpNow(); hzClear(); hcSquadOpen(id === 's-coac
 /* Is the next thing a team sheet, with its three views: not Squad Day's picking, nor Kids. */
 const mnTacs = () => !hkKids() && (clubLinked() ? (clubNationDue() ? headCoach : clubJob) : hcJob()).stage === 'tests';
 function mnTeam(v) { if ($('s-coach-sheet').hidden) manageTeam(); if (!$('s-coach-sheet').hidden) hzViewSet(v); }   // a club's question may come first (clubNextGo)
+/* Home: the club's page, or a nation's where that is the only job. */
+const mnTop = id => { if (!mnNation(id) || clubLinked()) clubHubOpen(); else hcHubOpen(); }, mnTopIs = id => id === 's-club' || (id === 's-coach' && !clubLinked());
 const mnUpNow = () => MN_ALL.find(id => $(id).hidden === false) || '';
 
 /* The bar drawn for a page: called as any screen comes up (showScreen, src/ui-match.js), and when what a dot or the bar's end says has changed. */
@@ -59,15 +63,18 @@ function mnDraw(id = mnUpNow()) {
   const s = $(id), on = mnOn(id), [sec, page] = mnAt(id), nat = mnNation(id), end = s.querySelector ? s.querySelector('.mn-end') : null;
   s.classList.toggle('has-bar', on); if (!on) return;
   if (end) { const [html, cls] = mnEnd(id); end.hidden = !html; end.innerHTML = html; end.className = 'mn-end' + cls; }
-  for (const p of Object.keys(MN_PRE)) if (MN_PRE[p] === id && id !== 's-club' && id !== 's-coach') $(p + '-homew').textContent = MN_CLUB.includes(id) ? T_("Club##the club's own page") : mbarHome();
+  for (const p of Object.keys(MN_PRE)) if (MN_PRE[p] === id) {
+    if (id !== 's-club' && id !== 's-coach') $(p + '-homew').textContent = mnName('home', nat);
+    const h = $(p + '-hm'); if (mnTopIs(id)) h.setAttribute('aria-current', 'page'); else if (h.removeAttribute) h.removeAttribute('aria-current');
+  }
   for (const b of s.querySelectorAll ? s.querySelectorAll('.mb-tab[data-sec]') : []) {
-    const k = b.dataset.sec, all = mnPages(k, nat), lit = k === sec, here = lit && all.find(p => p[0] === page), dot = !nat && (k !== 'fin' || mnMoney()) && mnNeeds(k, nat, lit ? page : ''), pg = b.querySelector('.mb-pg');
-    b.hidden = k === 'fin' && (nat || !mnMoney()); if (lit) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    const k = b.dataset.sec, all = mnPages(k, nat), lit = k === sec && !mnTopIs(id), here = lit && all.find(p => p[0] === page), dot = !nat && (k !== 'fin' || mnMoney()) && mnNeeds(k, nat, lit ? page : ''), pg = b.querySelector('.mb-pg');
+    b.hidden = k === 'fin' ? nat || !mnMoney() : k === 'home' && nat && !clubLinked(); if (lit) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     if (all.length > 1) { b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-expanded', 'false'); } else { b.removeAttribute('aria-haspopup'); b.removeAttribute('aria-expanded'); }
     pg.textContent = here && all.length > 1 ? here[1]() : ''; pg.style.fontSize = ''; if (pg.scrollWidth > pg.clientWidth) pg.style.fontSize = '11px'; if (pg.scrollWidth > pg.clientWidth) pg.textContent = '';   // too long for the smallest phone: whole or not at all
     b.querySelector('.mb-dot').hidden = !dot; const name = [mnName(k, nat), here && all.length > 1 ? here[1]() : ''].filter(Boolean).join(', ');
     if (dot || (here && !pg.textContent && all.length > 1)) b.setAttribute('aria-label', dot ? T_('{0}: {1}##a label and what it holds', name, T_('Needs You##something to see to')) : name); else b.removeAttribute('aria-label');
-    if (lit) s.setAttribute('aria-label', name);       // the page's heading is a screen reader's by this: its head is away
+    if (lit || (k === 'home' && mnTopIs(id))) s.setAttribute('aria-label', mnTopIs(id) ? T_('Home##the club page') : name);       // the page's heading is a screen reader's by this: its head is away
   }
 }
 const mnName = (sec, nat) => (sec === 'home' ? (nat ? T_('Nation') : T_("Club##the club's own page")) : { squad:T_('Squad'), team:T_('Tactics'), fin:T_('Finances') }[sec]);
@@ -80,11 +87,12 @@ function mnEnd(id) {
   if (id !== 's-club-deals') return ['', ''];
   return [`<span>${T_('Wages')}</span> <b>${clubCoin(clubBill(j, j.stage === 'close')) + (clubMoneyBand(j) === 'full' ? ' / ' + esc(clubMoneyNum(clubWageCap(j))) : '')}</b>`, ''];
 }
-function mnGo(sec, page) { const p = (MN_PAGES[sec] || []).find(x => x[0] === page); if (!p) return false; if (sec !== 'squad' || page !== 'train') if (!mnNation(mnUpNow())) hcClubMode = true; p[4](); return true; }
+function mnGo(sec, page) { if (page === 'home') { mnTop(mnUpNow()); return true; } const p = (MN_PAGES[sec] || []).find(x => x[0] === page); if (!p) return false; if (sec !== 'squad' || page !== 'train') if (!mnNation(mnUpNow())) hcClubMode = true; p[4](); return true; }
 
 /* The tabs: each is held by its own place alone, as they were (barTap). */
 const MN_PRE = { cb:'s-club', hk:'s-coach', hq:'s-coach-squad', hz:'s-coach-sheet', cm:'s-club-money', lg:'s-club-leagues', mk:'s-club-market', dl:'s-club-deals', sp:'s-club-sponsors', wk:'s-club-works', tn:'s-club-train', ci:'s-club-info' };
-const MN_GO = { home:id => { if (MN_CLUB.includes(id) || id === 's-club') clubHubOpen(); else hcHubBack(); }, squad:() => mnSquad(), team:() => manageTeam(), fin:() => clubMoneyShow() };
+const MN_GO = { home:() => hcHubOpen(), squad:() => mnSquad(), team:() => manageTeam(), fin:() => clubMoneyShow() };
+for (const [p, id] of Object.entries(MN_PRE)) barTap(p + '-hm', () => { mnShut(false); if (!mnTopIs(id)) mnTop(id); });
 for (const [p, id] of Object.entries(MN_PRE)) for (const sec of ['home', 'squad', 'team', 'fin']) {
   const b = $(p + '-' + (sec === 'team' && (p === 'cb' || p === 'hk') ? 'play' : sec)); if (!b) continue;
   barTap(b.id, () => {
@@ -94,7 +102,6 @@ for (const [p, id] of Object.entries(MN_PRE)) for (const sec of ['home', 'squad'
     if (!nat) hcClubMode = true; MN_GO[sec](id);
   });
 }
-barTap('hk-club', () => clubHubOpen());
 
 /* ---------- the cards that come down from the bar: a tab's pages, the cog's, and Play, Watch or Instant ----------
    Each hangs under what brought it, and the bar over it stays live: another tab changes the list, the same one puts it away. */

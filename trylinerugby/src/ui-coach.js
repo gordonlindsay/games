@@ -243,7 +243,6 @@ function renderHc() {
   $('hk-line').textContent = line;
   mbarGo('hk-now', !hkWaits() ? (squad ? T_('Pick Squad') : T_('Pick Team')) : clubJob.stage === 'sacked' ? T_('Find a New Club') : clubJob.stage === 'tests' ? T_('Club Game First') : T_('Back to Club##the club’s hub'));   // both jobs (Club 3): the club's step comes first in the calendar, and Team is that
   $('hk-next').innerHTML = f ? careerFixtureHtml(f).replace(/data-fit>([^<]*)</g, (x, n) => `data-fit="wrap">${hkWbr(n)}<`) : '';   // smaller on one line first, イングランド whole, then two lines (at 女子 only, hkWbr)
-  $('hk-club').hidden = !clubLinked();                 // both jobs: this page is a step in from the club's
   $('hk-table').textContent = hcTableName(hc); hkResignOff();
 }
 function hkResignOff() { hkLeaving = false; for (const id of ['hk-resign', 'hy-resign']) { $(id).textContent = T_('Resign##leave the job of coaching a nation'); $(id).classList.remove('warn'); } }
@@ -654,14 +653,14 @@ function hzSay0(m, n, S) {
    net positive") is a tap away, in the player's panel (hzOutSay): the change in rating points, or Cover where nobody who plays there is free. */
 function hzOut(n, S) {
   if (!S.out.has(n)) return '';
-  return `<span class="hz-oo" data-hfit="drop" data-hfloor="11" data-short="${esc(T_('Out of Pos.##Out of Position, where it does not fit'))}">${T_('Out of Position')}</span>`;
+  return `<span class="hz-oo" data-hfit="drop" data-hfloor="11" data-short="${esc(T_('Out##out of position, on a small card'))}">${T_('Out of Position')}</span>`;
 }
 const hzOutSay = d => (d == null ? T_('Cover##a player out of position, with nobody else for the shirt') : T_('{0} for the side##by a player out of position', hzSign(d)));
 const hzWorn = m => m.knock || (!hkKids() && m.fit > 0);   // Tired, Spent or a Knock: a player who is fresh has nothing to say on the pitch ("make the UI cleaner", 27 Dec 2026). The panel says Fresh
 function hzCard(m, n, S, me) {
   const out = hzOut(n, S), cls = `hz-pl f${m.knock ? 3 : hkKids() ? 0 : clamp(m.fit, 0, 2)}${out ? ' oop' : ''}`, star = (S.stars.get(n) || []).length ? hkStar : '', kick = S.s.k === m.id ? `<span class="hz-boot">${hkBoot}</span>` : '';
   const photo = SQUAD_SHEET.pitch && squadFacesOn();     // his photo in the shirt's place, his number on it; the shirt for children, as in the list
-  const inner = `${photo ? squadFace(m, me, n) + `<span class="hz-no" aria-hidden="true">${n}</span>` : careerShirt(me, n)}<span class="hz-tags">${kick}${star}${photo || out ? hkForm(m) : ''}</span><span class="hz-rt">${hcRating(m, n)}</span><span class="hz-nm" data-hfit="11">${esc(hcName(m))}</span><span class="hz-marks">${hzWorn(m) ? hzFit(m) : ''}${photo || out ? '' : hkForm(m)}${out}</span>${S.s.c === m.id ? `<span class="hk-arm hz-armb" aria-hidden="true">${T_('Captain')}</span>` : ''}`;
+  const inner = `${photo ? squadFace(m, me, n) : careerShirt(me, n)}<span class="hz-tags">${kick}${star}${hkForm(m)}</span><span class="hz-rt">${hcRating(m, n)}</span><span class="hz-nm" data-hfit="11">${esc(hcName(m))}</span><span class="hz-marks">${hzWorn(m) ? hzFit(m) : ''}</span><span class="hz-foot"><span class="hz-ps" data-hfit="11"><b>${n}</b> ${esc(hqShirt(n))}</span>${out}</span>${S.s.c === m.id ? `<span class="hk-arm hz-armb" aria-hidden="true">${T_('Captain')}</span>` : ''}`;
   return `<button class="${cls}${photo ? ' hz-face' : ''}" data-id="${m.id}" data-n="${n}" aria-label="${esc(hzSay0(m, n, S))}"${hkKids() ? '' : ' aria-pressed="false"'}>${inner}</button>`;
 }
 /* A club's partnerships (src/club-pairs.js), a link under the cards of the front row and of the half-backs with its word on it. None yet, none drawn. */
@@ -841,24 +840,24 @@ function hzLayout() {
   if (hzView !== 'players') { if (hzView === 'formation') hzTacDraw(); hzFitAll($('s-coach-sheet')); return; }
   const w = P.clientWidth, h = P.clientHeight; if (!w || !h) return;
   const bonds = [...P.querySelectorAll('.hz-bond')], g = 6, pad = h < 220 ? 6 : 8, step = h < 220 ? 3 : 5, gap = bonds.length ? 14 : 9, low = bonds.some(e => e.dataset.k === 'h') ? gap + step : gap;   // a club's partnerships: room for the front row's link and the half-backs' between the rows
-  const c = Math.max(60, Math.min(184, Math.floor((w - 2*pad - 2*g)/3))), hh = Math.max(36, Math.min(86, Math.floor((h - 2*pad - gap - low - step)/3)));
+  const c = Math.max(60, Math.min(184, Math.floor((w - 2*pad - 2*g)/3))), hh = Math.max(36, Math.min(98, Math.floor((h - 2*pad - gap - low - step)/3)));
   const st = $('s-coach-sheet').style, sm = hh < 66 || c < 120;   // a small card, or a narrow one: on the smallest phone they are deep since the bar went from the foot
  
-  for (const [k, v] of [['--c', c], ['--h', hh], ['--sh', sm ? 18 : 26], ['--nm', sm ? 15 : 19], ['--rt', sm ? 17 : 22], ['--pd', sm ? 2 : 4]]) st.setProperty(k, v + 'px');
+  for (const [k, v] of [['--c', c], ['--h', hh], ['--sh', sm ? 18 : hh < 78 ? 20 : 26], ['--nm', sm ? 15 : 19], ['--rt', sm ? 17 : 22], ['--pd', sm ? 2 : 4]]) st.setProperty(k, v + 'px');
   P.classList.toggle('short', sm); P.classList.toggle('slim', c < 150); P.classList.toggle('tiny', c < 120);   // what a card has room for (Out of Position)
   const x0 = Math.floor((w - 3*c - 2*g)/2), y1 = Math.max(pad, Math.floor((h - 3*hh - gap - low - step)/2)), ys = [y1, y1 + hh + gap, y1 + 2*hh + gap + low];
-  for (const el of hzCards(P)) {
-    const n = +el.dataset.n, row = n <= 3 ? 0 : n <= 5 ? 1 : 2, col = row ? n % 2 : n - 1;
-    el.style.left = x0 + col*(c + g) + 'px'; el.style.top = ys[row] + (row ? col*step : 0) + 'px';
-  }
+  /* Where each stands in Formation, to the nearest third (the owner, 30 Dec 2026: "show the team selection in a similar format to the formation"): the scrum-half behind the hooker,
+     the fly-half to his left and a little deeper, the winger out to the right and deeper again, the centre behind the fly-half. */
+  const AT = { 1:[0, 0, 0], 2:[1, 0, 0], 3:[2, 0, 0], 4:[1, 1, 0], 5:[0, 1, step], 7:[2, 1, 2*step], 6:[0, 2, step] };
+  for (const el of hzCards(P)) { const [col, row, down] = AT[+el.dataset.n]; el.style.left = x0 + col*(c + g) + 'px'; el.style.top = ys[row] + down + 'px'; }
   for (const el of bonds) {                            // from the middle of its first card to the middle of its last
     const f = el.dataset.k === 'f', a = x0 + c/2;
     el.style.left = a + 'px'; el.style.width = (f ? 2 : 1)*(c + g) + 'px'; el.style.top = ys[f ? 0 : 1] + hh + (f ? 0 : step) + 'px';
     const cap = n => !!P.querySelector(`.hz-pl[data-n="${n}"] .hz-armb`);   // the captain under it: the armband's word is where this one would be, so this one makes way
-    el.classList.toggle('right', cap(f ? 5 : 6)); el.classList.toggle('left', !f && cap(7));
+    el.classList.toggle('right', cap(f ? 4 : 6));
   }
   P.style.setProperty('--line', (ys[0] + hh + 4) + 'px'); P.classList.toggle('linked', bonds.some(e => e.dataset.k === 'f'));
-  const N = $('hz-note'); if (N) { N.style.left = x0 + 2*(c + g) + 'px'; N.style.right = x0 + 'px'; N.style.top = ys[1] + 'px'; N.style.height = 2*hh + low + step + 'px'; }
+  const N = $('hz-note'); if (N) { const top = ys[1] + 2*step + hh + 6; N.style.left = x0 + c + g + 'px'; N.style.right = x0 + 'px'; N.style.top = top + 'px'; N.style.height = ys[2] + step + hh - top + 'px'; }
   hzFitAll($('s-coach-sheet'));
 }
 window.addEventListener('resize', () => { if (!$('s-coach-sheet').hidden) hzLayout(); });

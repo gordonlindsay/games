@@ -3269,6 +3269,16 @@ LANG_WORDS.fr = {
   "{0} looks heavy-legged.":"{0} a les jambes lourdes.",
   "Who do you take aside?":"Qui prends-tu à part ?",
   "Say Nothing":"Ne rien dire",
+  "Target: {0} or Better##a place in the league":"Objectif : {0} ou mieux",
+  "On Target":"Dans les temps",
+  "In the Red":"Dans le rouge",
+  "{0} Place Short":"{0} place de retard",
+  "{0} Places Short##of the board’s target":"{0} places de retard",
+  "{0} Place Clear":"{0} place d’avance",
+  "{0} Places Clear##of the board’s target":"{0} places d’avance",
+  "Out##out of position, on a small card":"Hors",
+  "From Last Season##a warning":"Depuis la saison dernière",
+  "Still Standing##a warning":"Toujours en vigueur",
 };
 /* Spanish. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -6316,6 +6326,16 @@ LANG_WORDS.es = {
   "{0} looks heavy-legged.":"A {0} le pesan las piernas.",
   "Who do you take aside?":"¿Con quién hablas aparte?",
   "Say Nothing":"No decir nada",
+  "Target: {0} or Better##a place in the league":"Objetivo: {0} o mejor",
+  "On Target":"En el objetivo",
+  "In the Red":"En números rojos",
+  "{0} Place Short":"A {0} puesto",
+  "{0} Places Short##of the board’s target":"A {0} puestos",
+  "{0} Place Clear":"{0} puesto de margen",
+  "{0} Places Clear##of the board’s target":"{0} puestos de margen",
+  "Out##out of position, on a small card":"Fuera",
+  "From Last Season##a warning":"De la temporada pasada",
+  "Still Standing##a warning":"Sigue en pie",
 };
 /* Italian. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -9363,6 +9383,16 @@ LANG_WORDS.it = {
   "{0} looks heavy-legged.":"{0} ha le gambe pesanti.",
   "Who do you take aside?":"Chi prendi in disparte?",
   "Say Nothing":"Non dire nulla",
+  "Target: {0} or Better##a place in the league":"Obiettivo: {0} o meglio",
+  "On Target":"In linea",
+  "In the Red":"In rosso",
+  "{0} Place Short":"{0} posto sotto",
+  "{0} Places Short##of the board’s target":"{0} posti sotto",
+  "{0} Place Clear":"{0} posto sopra",
+  "{0} Places Clear##of the board’s target":"{0} posti sopra",
+  "Out##out of position, on a small card":"Fuori",
+  "From Last Season##a warning":"Dalla scorsa stagione",
+  "Still Standing##a warning":"Ancora valido",
 };
 /* Japanese. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -12410,6 +12440,16 @@ LANG_WORDS.ja = {
   "{0} looks heavy-legged.":"{0}の足が重い。",
   "Who do you take aside?":"誰と話しますか？",
   "Say Nothing":"何も言わない",
+  "Target: {0} or Better##a place in the league":"目標：{0}以上",
+  "On Target":"目標どおり",
+  "In the Red":"赤字",
+  "{0} Place Short":"あと{0}つ",
+  "{0} Places Short##of the board’s target":"あと{0}つ",
+  "{0} Place Clear":"{0}つ上",
+  "{0} Places Clear##of the board’s target":"{0}つ上",
+  "Out##out of position, on a small card":"外",
+  "From Last Season##a warning":"昨シーズンから",
+  "Still Standing##a warning":"継続中",
 };
 /* ---------- each union's For Grown-Ups ----------
    The union (Settings, src/lang.js) shows its own rules on For Grown-Ups: when contact starts, the heading over the contact Skill Games and
@@ -12479,7 +12519,7 @@ let practice = null;
    Since 1.12 it goes up by one with every change that goes live, so whoever is testing can say which copy they have (the owner, 26 Dec 2026:
    "Version number is ok"; tools/version.mjs holds a pull request to it). The app's store version (app/package.json, 1.0.0) is the app's, and
    apart from this. */
-const GAME_VERSION = '1.48';
+const GAME_VERSION = '1.49';
 
 /* =========================================================
    Data
@@ -30200,6 +30240,26 @@ function clubMood(job) {
   const i = clubYour(job), place = clubPlaceNow(job, i);
   return place > t.place ? 'watching' : 'happy';
 }
+/* How that compares, in a few words beside the mood: the red, your place against the target's, or the warning that stands from before. Nothing before a game. */
+function clubBoardStand(job) {
+  const b = job.board || {}, t = b.target, kind = clubKindBoard(job);
+  if (!kind && clubMoneyBand(job) === 'full' && job.funds < 0 && job.stage === 'tests') return T_('In the Red');
+  const d = !t || !clubGames(job) || job.stage !== 'tests' ? null : t.place - clubPlaceNow(job);
+  if (d < 0) return TN_(-d, '{0} Place Short', '{0} Places Short##of the board’s target');
+  if (clubMood(job) === 'warning') return b.since === job.year - 1 ? T_('From Last Season##a warning') : T_('Still Standing##a warning');
+  return d === null ? '' : d ? TN_(d, '{0} Place Clear', '{0} Places Clear##of the board’s target') : T_('On Target');
+}
+/* A club's last five results in your league i, oldest first, to the round the table counts. */
+function clubForm(job, i, id) {
+  const fx = clubFixtures(job, i), out = [];
+  for (let r = clubLastRound(job) - 1; r >= 0 && out.length < FORM_LAST; r--) fx[r].forEach((p, f) => {
+    if (p[0] !== id && p[1] !== id) return;
+    const m = clubResult(job, i, r, f, fx); out.unshift(m.h === id ? formRes(m.hs, m.as) : formRes(m.as, m.hs));
+  });
+  return out;
+}
+/* Whom your club plays next in the league, by id; null past the last. */
+const clubOppId = (job, i) => { const g = clubYourGames(job)[clubGames(job)]; return g ? (g.p[0] === job.id ? g.p[1] : g.p[0]) : null; };
 const clubOwn = job => !!(job.made && job.made.id === job.id);   // a club of your own: its board never sacks you
 /* The places that would move your club at a season's end: the first so many go up (none from the top league), the last so many go down. From the lowest
    league of the chain nobody of yours can (clubSeasonEnd: its last two are swapped for others, never you), though the board minds the last two there. */
@@ -54338,7 +54398,6 @@ function renderHc() {
   $('hk-line').textContent = line;
   mbarGo('hk-now', !hkWaits() ? (squad ? T_('Pick Squad') : T_('Pick Team')) : clubJob.stage === 'sacked' ? T_('Find a New Club') : clubJob.stage === 'tests' ? T_('Club Game First') : T_('Back to Club##the club’s hub'));   // both jobs (Club 3): the club's step comes first in the calendar, and Team is that
   $('hk-next').innerHTML = f ? careerFixtureHtml(f).replace(/data-fit>([^<]*)</g, (x, n) => `data-fit="wrap">${hkWbr(n)}<`) : '';   // smaller on one line first, イングランド whole, then two lines (at 女子 only, hkWbr)
-  $('hk-club').hidden = !clubLinked();                 // both jobs: this page is a step in from the club's
   $('hk-table').textContent = hcTableName(hc); hkResignOff();
 }
 function hkResignOff() { hkLeaving = false; for (const id of ['hk-resign', 'hy-resign']) { $(id).textContent = T_('Resign##leave the job of coaching a nation'); $(id).classList.remove('warn'); } }
@@ -54749,14 +54808,14 @@ function hzSay0(m, n, S) {
    net positive") is a tap away, in the player's panel (hzOutSay): the change in rating points, or Cover where nobody who plays there is free. */
 function hzOut(n, S) {
   if (!S.out.has(n)) return '';
-  return `<span class="hz-oo" data-hfit="drop" data-hfloor="11" data-short="${esc(T_('Out of Pos.##Out of Position, where it does not fit'))}">${T_('Out of Position')}</span>`;
+  return `<span class="hz-oo" data-hfit="drop" data-hfloor="11" data-short="${esc(T_('Out##out of position, on a small card'))}">${T_('Out of Position')}</span>`;
 }
 const hzOutSay = d => (d == null ? T_('Cover##a player out of position, with nobody else for the shirt') : T_('{0} for the side##by a player out of position', hzSign(d)));
 const hzWorn = m => m.knock || (!hkKids() && m.fit > 0);   // Tired, Spent or a Knock: a player who is fresh has nothing to say on the pitch ("make the UI cleaner", 27 Dec 2026). The panel says Fresh
 function hzCard(m, n, S, me) {
   const out = hzOut(n, S), cls = `hz-pl f${m.knock ? 3 : hkKids() ? 0 : clamp(m.fit, 0, 2)}${out ? ' oop' : ''}`, star = (S.stars.get(n) || []).length ? hkStar : '', kick = S.s.k === m.id ? `<span class="hz-boot">${hkBoot}</span>` : '';
   const photo = SQUAD_SHEET.pitch && squadFacesOn();     // his photo in the shirt's place, his number on it; the shirt for children, as in the list
-  const inner = `${photo ? squadFace(m, me, n) + `<span class="hz-no" aria-hidden="true">${n}</span>` : careerShirt(me, n)}<span class="hz-tags">${kick}${star}${photo || out ? hkForm(m) : ''}</span><span class="hz-rt">${hcRating(m, n)}</span><span class="hz-nm" data-hfit="11">${esc(hcName(m))}</span><span class="hz-marks">${hzWorn(m) ? hzFit(m) : ''}${photo || out ? '' : hkForm(m)}${out}</span>${S.s.c === m.id ? `<span class="hk-arm hz-armb" aria-hidden="true">${T_('Captain')}</span>` : ''}`;
+  const inner = `${photo ? squadFace(m, me, n) : careerShirt(me, n)}<span class="hz-tags">${kick}${star}${hkForm(m)}</span><span class="hz-rt">${hcRating(m, n)}</span><span class="hz-nm" data-hfit="11">${esc(hcName(m))}</span><span class="hz-marks">${hzWorn(m) ? hzFit(m) : ''}</span><span class="hz-foot"><span class="hz-ps" data-hfit="11"><b>${n}</b> ${esc(hqShirt(n))}</span>${out}</span>${S.s.c === m.id ? `<span class="hk-arm hz-armb" aria-hidden="true">${T_('Captain')}</span>` : ''}`;
   return `<button class="${cls}${photo ? ' hz-face' : ''}" data-id="${m.id}" data-n="${n}" aria-label="${esc(hzSay0(m, n, S))}"${hkKids() ? '' : ' aria-pressed="false"'}>${inner}</button>`;
 }
 /* A club's partnerships (src/club-pairs.js), a link under the cards of the front row and of the half-backs with its word on it. None yet, none drawn. */
@@ -54936,24 +54995,24 @@ function hzLayout() {
   if (hzView !== 'players') { if (hzView === 'formation') hzTacDraw(); hzFitAll($('s-coach-sheet')); return; }
   const w = P.clientWidth, h = P.clientHeight; if (!w || !h) return;
   const bonds = [...P.querySelectorAll('.hz-bond')], g = 6, pad = h < 220 ? 6 : 8, step = h < 220 ? 3 : 5, gap = bonds.length ? 14 : 9, low = bonds.some(e => e.dataset.k === 'h') ? gap + step : gap;   // a club's partnerships: room for the front row's link and the half-backs' between the rows
-  const c = Math.max(60, Math.min(184, Math.floor((w - 2*pad - 2*g)/3))), hh = Math.max(36, Math.min(86, Math.floor((h - 2*pad - gap - low - step)/3)));
+  const c = Math.max(60, Math.min(184, Math.floor((w - 2*pad - 2*g)/3))), hh = Math.max(36, Math.min(98, Math.floor((h - 2*pad - gap - low - step)/3)));
   const st = $('s-coach-sheet').style, sm = hh < 66 || c < 120;   // a small card, or a narrow one: on the smallest phone they are deep since the bar went from the foot
  
-  for (const [k, v] of [['--c', c], ['--h', hh], ['--sh', sm ? 18 : 26], ['--nm', sm ? 15 : 19], ['--rt', sm ? 17 : 22], ['--pd', sm ? 2 : 4]]) st.setProperty(k, v + 'px');
+  for (const [k, v] of [['--c', c], ['--h', hh], ['--sh', sm ? 18 : hh < 78 ? 20 : 26], ['--nm', sm ? 15 : 19], ['--rt', sm ? 17 : 22], ['--pd', sm ? 2 : 4]]) st.setProperty(k, v + 'px');
   P.classList.toggle('short', sm); P.classList.toggle('slim', c < 150); P.classList.toggle('tiny', c < 120);   // what a card has room for (Out of Position)
   const x0 = Math.floor((w - 3*c - 2*g)/2), y1 = Math.max(pad, Math.floor((h - 3*hh - gap - low - step)/2)), ys = [y1, y1 + hh + gap, y1 + 2*hh + gap + low];
-  for (const el of hzCards(P)) {
-    const n = +el.dataset.n, row = n <= 3 ? 0 : n <= 5 ? 1 : 2, col = row ? n % 2 : n - 1;
-    el.style.left = x0 + col*(c + g) + 'px'; el.style.top = ys[row] + (row ? col*step : 0) + 'px';
-  }
+  /* Where each stands in Formation, to the nearest third (the owner, 30 Dec 2026: "show the team selection in a similar format to the formation"): the scrum-half behind the hooker,
+     the fly-half to his left and a little deeper, the winger out to the right and deeper again, the centre behind the fly-half. */
+  const AT = { 1:[0, 0, 0], 2:[1, 0, 0], 3:[2, 0, 0], 4:[1, 1, 0], 5:[0, 1, step], 7:[2, 1, 2*step], 6:[0, 2, step] };
+  for (const el of hzCards(P)) { const [col, row, down] = AT[+el.dataset.n]; el.style.left = x0 + col*(c + g) + 'px'; el.style.top = ys[row] + down + 'px'; }
   for (const el of bonds) {                            // from the middle of its first card to the middle of its last
     const f = el.dataset.k === 'f', a = x0 + c/2;
     el.style.left = a + 'px'; el.style.width = (f ? 2 : 1)*(c + g) + 'px'; el.style.top = ys[f ? 0 : 1] + hh + (f ? 0 : step) + 'px';
     const cap = n => !!P.querySelector(`.hz-pl[data-n="${n}"] .hz-armb`);   // the captain under it: the armband's word is where this one would be, so this one makes way
-    el.classList.toggle('right', cap(f ? 5 : 6)); el.classList.toggle('left', !f && cap(7));
+    el.classList.toggle('right', cap(f ? 4 : 6));
   }
   P.style.setProperty('--line', (ys[0] + hh + 4) + 'px'); P.classList.toggle('linked', bonds.some(e => e.dataset.k === 'f'));
-  const N = $('hz-note'); if (N) { N.style.left = x0 + 2*(c + g) + 'px'; N.style.right = x0 + 'px'; N.style.top = ys[1] + 'px'; N.style.height = 2*hh + low + step + 'px'; }
+  const N = $('hz-note'); if (N) { const top = ys[1] + 2*step + hh + 6; N.style.left = x0 + c + g + 'px'; N.style.right = x0 + 'px'; N.style.top = top + 'px'; N.style.height = ys[2] + step + hh - top + 'px'; }
   hzFitAll($('s-coach-sheet'));
 }
 window.addEventListener('resize', () => { if (!$('s-coach-sheet').hidden) hzLayout(); });
@@ -57368,11 +57427,20 @@ function clubHubOpen(advanced = false) {
    their own page, and what needs you there is a dot on its tab. Contracts, transfers and the rest in the close season: clubDeskHtml. */
 function clubTilesHtml(job) {
   const mood = clubMood(job), t = job.board && job.board.target, place = clubGames(job) ? clubPlaceNow(job) : 0, N = clubNews(job), out = [];
-  const row = (id, lbl, v, { cls = '', dot = false, say = v } = {}) => out.push(`<button class="hk-target cb-tile cb-big${cls}" id="cb-${id}" aria-label="${esc([lbl, say].filter(Boolean).join(', '))}"><span class="cb-lbl" data-hfit="12">${esc(lbl)}</span><b data-hfit="11">${v}</b>${dot ? '<i class="cb-dot" aria-hidden="true"></i>' : ''}</button>`);
-  row('table', clubLeague(job), place ? ordinal(place) : '');
-  row('info', T_('Board'), T_(CLUB_MOOD[mood]), { cls:` cb-mood ${mood}`, dot:mood !== 'happy' && !clubKindBoard(job), say:T_(CLUB_MOOD[mood]) + (t ? ', ' + T_('Target: {0}', clubTargetText(t)) : '') });
+  const small = (s, cls) => (s ? `<small class="${cls}">${esc(s)}</small>` : '');
+  const row = (id, lbl, v, { cls = '', under = '', more = '', say = [v, under, more].filter(Boolean).join(', ') } = {}) => out.push(`<button class="hk-target cb-tile cb-big${cls}" id="cb-${id}" aria-label="${esc([lbl, say].filter(Boolean).join(', '))}"><span class="cb-l"><span class="cb-lbl" data-hfit="12">${esc(lbl)}</span>${small(under, 'cb-under')}</span><span class="cb-r"><b data-hfit="11">${v}</b>${small(more, 'cb-more')}</span></button>`);
+  const L = clubYour(job), n = L < 0 ? 0 : job.chain[L].ids.length, mine = place && L >= 0 ? clubTable(job, L, clubLastRound(job))[place - 1] : null;   // your place of how many, and the points; before a ball is kicked how many clubs there are
+  row('table', clubLeague(job), place ? T_('{0} of {1}##a place in the table', ordinal(place), n) : n ? TN_(n, '{0} Club', '{0} Clubs') : '', { more:mine ? T_('{0} Pts', mine.Pts) : '' });
+  // against the board's target (the owner, 30 Dec 2026: "some more detail on how they compare versus the board objective")
+  row('info', T_('Board'), T_(CLUB_MOOD[mood]), { cls:` cb-mood ${mood}`, under:t ? (t.place === 1 ? T_('Target: {0}', ordinal(1)) : T_('Target: {0} or Better##a place in the league', ordinal(t.place))) : '', more:clubBoardStand(job) });
   if (N.list.length) row('news', T_('News'), N.fresh ? esc(T_('{0} New##pieces of news not read yet', N.fresh)) : '');
   return `<div class="cb-desk cb-tiles">${out.join('')}</div>`;
+}
+/* A side of the next match: its shirt, its place in your league and its last five results there, oldest first, in the chips of the home's My Team (.fm). The shirt alone
+   for a side from outside your league, a nation, and with nothing played yet (the owner, 30 Dec 2026: "form on the bottom underneath the team jersey as simple icons W/L/D"). */
+function clubFormSide(job, i, id, T, shirt) {
+  const at = id ? T.findIndex(x => x.id === id) + 1 : 0, last = at ? clubForm(job, i, id) : [];
+  return `<div class="cb-side">${shirt}${at ? `<span class="cb-at">${ordinal(at)}</span><ul class="cb-form" aria-label="${last.length === 1 ? T_('Last Result') : TN_(last.length, 'Last Result', 'Last {0} Results')}">${last.map(x => `<li class="fm ${x.toLowerCase()}"><span aria-hidden="true">${T_(FORM_LETTER[x])}</span><span class="sr">${T_(FORM_WORD[x])}</span></li>`).join('')}${'<li class="fm none" aria-hidden="true"></li>'.repeat(FORM_LAST - last.length)}</ul>` : ''}</div>`;
 }
 /* The next match, as one card: which round and where, against whom, and the two shirts with their ratings. With both jobs the nation's step where that is first,
    and whose it is. Under them the nation you coach as well, and the transfer window while it is open. */
@@ -57383,7 +57451,8 @@ function clubNextCard(job) {
   $('cb-off').textContent = off; $('cb-off').hidden = !off;
   $('cb-opp').textContent = f ? listName(f.teams[f.opp]) : !N ? T_('Season Over') : hc.stage === 'squad' ? T_('Squad Day') : hcFix(hc);
   clubDerbyMark('cb-derby', clubDerbyNext(job, f));
-  $('cb-vs').innerHTML = jerseyRated((due ? hcSevenSide(hc) : clubSevenSide(job)) || me) + (f ? `<span class="fx-v">${T_('V##fixture')}</span>${jerseyRated(f.teams[f.opp])}` : '');
+  const L = due || !f ? -1 : clubYour(job), ids = L < 0 ? [] : job.chain[L].ids, opp = L < 0 ? null : clubOppId(job, L), T = L >= 0 && clubGames(job) ? clubTable(job, L, clubLastRound(job)) : [];
+  $('cb-vs').innerHTML = clubFormSide(job, L, ids.includes(job.id) ? job.id : null, T, jerseyRated((due ? hcSevenSide(hc) : clubSevenSide(job)) || me)) + (f ? `<span class="fx-v">${T_('V##fixture')}</span>${clubFormSide(job, L, f.kind !== 'world' && ids.includes(opp) ? opp : null, T, jerseyRated(f.teams[f.opp]))}` : '');
   // the nation, and when its next step comes, unless that is what the card shows already; with the two jobs apart, its window
   const B = $('cb-jnat'), has = !!headCoach && !!hcNation(headCoach); B.hidden = !has;
   if (has) { const w = clubLinked() ? clubNatWhen(job, headCoach) : { when:T_(HC_WINDOWS[headCoach.win] || HC_WINDOWS.champ), more:T_('Year {0}', headCoach.year) }; clubFootSay(B, listName(hkMe(headCoach)), w.when, [T_('Nation'), sideName(hkMe(headCoach)), w.more, w.when]); }
@@ -59409,8 +59478,11 @@ function hxMiddle(v, was) {
    Manage's menu (the owner, 29 Dec 2026: "I feel like we need to have club, squad, tactics, finances, something like that as top line menus"; of the first
    build, which had this bar at the foot and a row of pages at the top, "that's duplicating the menu on the top. So you can get rid of that", and "You might
    need a settings cog there as well"; then wireframe A, "Build A"). One line along the top of every page of Manage, and no other way about:
-   - Club (or Nation), Squad, Tactics and Finances (no Finances where there is no money), each always in its place, the one you are in lit with its page's name
-     under it. A tap on one brings its pages down under it (MN_PAGES); one with a single page opens it. With both jobs the nation's own page has Club before them.
+   - Home, a house at the very left (the owner, 30 Dec 2026: "management game needs a home icon top left continually"): the Club page, or with a nation alone the
+     nation's, one tap from anywhere. Lit on it, and in no tab's list.
+   - Club, Squad, Tactics and Finances (no Finances where there is no money), each always in its place, the one you are in lit with its page's name
+     under it. A tap on one brings its pages down under it (MN_PAGES); one with a single page opens it. With both jobs a nation's pages have Nation in Club's
+     place, which is its own page; a nation alone has none, as Home is that.
      A dot on a tab is something on a page there that needs you; in the list the page it is on says what: a bid, a contract ending, a sponsor's place free.
    - The cog: Help with This Page (what its ? was), Settings and Main Menu.
    - At the right only what the page itself needs: Skip Ahead and Pick Team on Club, Pick For Me, Play, Watch or Instant and Kick Off on Tactics, the money where
@@ -59436,8 +59508,7 @@ const mnAt = id => ({ 's-club':['home', 'home'], 's-coach':['home', 'home'], 's-
   's-club-money':['fin', 'money'], 's-club-sponsors':['fin', 'sponsors'] }[id]);
 /* A section's pages: [its name here, its words, is it there, what needs you on it, how it opens]. */
 const MN_PAGES = {
-  home:[['home', () => T_('Home##the club page, first of its pages'), () => true, () => false, () => clubHubOpen()],
-    ['leagues', () => T_('Leagues'), () => true, () => false, () => clubLeaguesOpen()],
+  home:[['leagues', () => T_('Leagues'), () => true, () => false, () => clubLeaguesOpen()],
     ['works', () => T_('Staff & Ground##a tile'), mnMoney, () => (clubJob.ready || []).length > 0 || (clubWanted(clubJob) && !clubBuildWhy(clubJob, 'cap')), () => clubWorksOpen()],
     ['board', () => T_('Board'), () => true, () => false, () => clubInfoOpen()]],   // how it feels is on Home
   squad:[['players', () => T_('Players'), () => true, () => false, () => mnSquad()],
@@ -59458,6 +59529,8 @@ function mnSquad() { const id = mnUpNow(); hzClear(); hcSquadOpen(id === 's-coac
 /* Is the next thing a team sheet, with its three views: not Squad Day's picking, nor Kids. */
 const mnTacs = () => !hkKids() && (clubLinked() ? (clubNationDue() ? headCoach : clubJob) : hcJob()).stage === 'tests';
 function mnTeam(v) { if ($('s-coach-sheet').hidden) manageTeam(); if (!$('s-coach-sheet').hidden) hzViewSet(v); }   // a club's question may come first (clubNextGo)
+/* Home: the club's page, or a nation's where that is the only job. */
+const mnTop = id => { if (!mnNation(id) || clubLinked()) clubHubOpen(); else hcHubOpen(); }, mnTopIs = id => id === 's-club' || (id === 's-coach' && !clubLinked());
 const mnUpNow = () => MN_ALL.find(id => $(id).hidden === false) || '';
 
 /* The bar drawn for a page: called as any screen comes up (showScreen, src/ui-match.js), and when what a dot or the bar's end says has changed. */
@@ -59466,15 +59539,18 @@ function mnDraw(id = mnUpNow()) {
   const s = $(id), on = mnOn(id), [sec, page] = mnAt(id), nat = mnNation(id), end = s.querySelector ? s.querySelector('.mn-end') : null;
   s.classList.toggle('has-bar', on); if (!on) return;
   if (end) { const [html, cls] = mnEnd(id); end.hidden = !html; end.innerHTML = html; end.className = 'mn-end' + cls; }
-  for (const p of Object.keys(MN_PRE)) if (MN_PRE[p] === id && id !== 's-club' && id !== 's-coach') $(p + '-homew').textContent = MN_CLUB.includes(id) ? T_("Club##the club's own page") : mbarHome();
+  for (const p of Object.keys(MN_PRE)) if (MN_PRE[p] === id) {
+    if (id !== 's-club' && id !== 's-coach') $(p + '-homew').textContent = mnName('home', nat);
+    const h = $(p + '-hm'); if (mnTopIs(id)) h.setAttribute('aria-current', 'page'); else if (h.removeAttribute) h.removeAttribute('aria-current');
+  }
   for (const b of s.querySelectorAll ? s.querySelectorAll('.mb-tab[data-sec]') : []) {
-    const k = b.dataset.sec, all = mnPages(k, nat), lit = k === sec, here = lit && all.find(p => p[0] === page), dot = !nat && (k !== 'fin' || mnMoney()) && mnNeeds(k, nat, lit ? page : ''), pg = b.querySelector('.mb-pg');
-    b.hidden = k === 'fin' && (nat || !mnMoney()); if (lit) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    const k = b.dataset.sec, all = mnPages(k, nat), lit = k === sec && !mnTopIs(id), here = lit && all.find(p => p[0] === page), dot = !nat && (k !== 'fin' || mnMoney()) && mnNeeds(k, nat, lit ? page : ''), pg = b.querySelector('.mb-pg');
+    b.hidden = k === 'fin' ? nat || !mnMoney() : k === 'home' && nat && !clubLinked(); if (lit) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     if (all.length > 1) { b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-expanded', 'false'); } else { b.removeAttribute('aria-haspopup'); b.removeAttribute('aria-expanded'); }
     pg.textContent = here && all.length > 1 ? here[1]() : ''; pg.style.fontSize = ''; if (pg.scrollWidth > pg.clientWidth) pg.style.fontSize = '11px'; if (pg.scrollWidth > pg.clientWidth) pg.textContent = '';   // too long for the smallest phone: whole or not at all
     b.querySelector('.mb-dot').hidden = !dot; const name = [mnName(k, nat), here && all.length > 1 ? here[1]() : ''].filter(Boolean).join(', ');
     if (dot || (here && !pg.textContent && all.length > 1)) b.setAttribute('aria-label', dot ? T_('{0}: {1}##a label and what it holds', name, T_('Needs You##something to see to')) : name); else b.removeAttribute('aria-label');
-    if (lit) s.setAttribute('aria-label', name);       // the page's heading is a screen reader's by this: its head is away
+    if (lit || (k === 'home' && mnTopIs(id))) s.setAttribute('aria-label', mnTopIs(id) ? T_('Home##the club page') : name);       // the page's heading is a screen reader's by this: its head is away
   }
 }
 const mnName = (sec, nat) => (sec === 'home' ? (nat ? T_('Nation') : T_("Club##the club's own page")) : { squad:T_('Squad'), team:T_('Tactics'), fin:T_('Finances') }[sec]);
@@ -59487,11 +59563,12 @@ function mnEnd(id) {
   if (id !== 's-club-deals') return ['', ''];
   return [`<span>${T_('Wages')}</span> <b>${clubCoin(clubBill(j, j.stage === 'close')) + (clubMoneyBand(j) === 'full' ? ' / ' + esc(clubMoneyNum(clubWageCap(j))) : '')}</b>`, ''];
 }
-function mnGo(sec, page) { const p = (MN_PAGES[sec] || []).find(x => x[0] === page); if (!p) return false; if (sec !== 'squad' || page !== 'train') if (!mnNation(mnUpNow())) hcClubMode = true; p[4](); return true; }
+function mnGo(sec, page) { if (page === 'home') { mnTop(mnUpNow()); return true; } const p = (MN_PAGES[sec] || []).find(x => x[0] === page); if (!p) return false; if (sec !== 'squad' || page !== 'train') if (!mnNation(mnUpNow())) hcClubMode = true; p[4](); return true; }
 
 /* The tabs: each is held by its own place alone, as they were (barTap). */
 const MN_PRE = { cb:'s-club', hk:'s-coach', hq:'s-coach-squad', hz:'s-coach-sheet', cm:'s-club-money', lg:'s-club-leagues', mk:'s-club-market', dl:'s-club-deals', sp:'s-club-sponsors', wk:'s-club-works', tn:'s-club-train', ci:'s-club-info' };
-const MN_GO = { home:id => { if (MN_CLUB.includes(id) || id === 's-club') clubHubOpen(); else hcHubBack(); }, squad:() => mnSquad(), team:() => manageTeam(), fin:() => clubMoneyShow() };
+const MN_GO = { home:() => hcHubOpen(), squad:() => mnSquad(), team:() => manageTeam(), fin:() => clubMoneyShow() };
+for (const [p, id] of Object.entries(MN_PRE)) barTap(p + '-hm', () => { mnShut(false); if (!mnTopIs(id)) mnTop(id); });
 for (const [p, id] of Object.entries(MN_PRE)) for (const sec of ['home', 'squad', 'team', 'fin']) {
   const b = $(p + '-' + (sec === 'team' && (p === 'cb' || p === 'hk') ? 'play' : sec)); if (!b) continue;
   barTap(b.id, () => {
@@ -59501,7 +59578,6 @@ for (const [p, id] of Object.entries(MN_PRE)) for (const sec of ['home', 'squad'
     if (!nat) hcClubMode = true; MN_GO[sec](id);
   });
 }
-barTap('hk-club', () => clubHubOpen());
 
 /* ---------- the cards that come down from the bar: a tab's pages, the cog's, and Play, Watch or Instant ----------
    Each hangs under what brought it, and the bar over it stays live: another tab changes the list, the same one puts it away. */
