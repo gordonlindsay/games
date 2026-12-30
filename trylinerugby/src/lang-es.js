@@ -3052,6 +3052,5 @@ LANG_WORDS.es = {
   "{0} Place Clear":"{0} puesto de margen",
   "{0} Places Clear##of the board’s target":"{0} puestos de margen",
   "Out##out of position, on a small card":"Fuera",
-  "From Last Season##a warning":"De la temporada pasada",
-  "Still Standing##a warning":"Sigue en pie",
+  "Since Season {0}##a warning":"Desde la temporada {0}",
 };

@@ -254,7 +254,7 @@ function clubBoardStand(job) {
   if (!kind && clubMoneyBand(job) === 'full' && job.funds < 0 && job.stage === 'tests') return T_('In the Red');
   const d = !t || !clubGames(job) || job.stage !== 'tests' ? null : t.place - clubPlaceNow(job);
   if (d < 0) return TN_(-d, '{0} Place Short', '{0} Places Short##of the board’s target');
-  if (clubMood(job) === 'warning') return b.since === job.year - 1 ? T_('From Last Season##a warning') : T_('Still Standing##a warning');
+  if (clubMood(job) === 'warning') return T_('Since Season {0}##a warning', b.since);
   return d === null ? '' : d ? TN_(d, '{0} Place Clear', '{0} Places Clear##of the board’s target') : T_('On Target');
 }
 /* A club's last five results in your league i, oldest first, to the round the table counts. */

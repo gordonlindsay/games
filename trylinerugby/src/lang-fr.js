@@ -3052,6 +3052,5 @@ LANG_WORDS.fr = {
   "{0} Place Clear":"{0} place d’avance",
   "{0} Places Clear##of the board’s target":"{0} places d’avance",
   "Out##out of position, on a small card":"Hors",
-  "From Last Season##a warning":"Depuis la saison dernière",
-  "Still Standing##a warning":"Toujours en vigueur",
+  "Since Season {0}##a warning":"Depuis la saison {0}",
 };

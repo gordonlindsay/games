@@ -3052,6 +3052,5 @@ LANG_WORDS.ja = {
   "{0} Place Clear":"{0}つ上",
   "{0} Places Clear##of the board’s target":"{0}つ上",
   "Out##out of position, on a small card":"外",
-  "From Last Season##a warning":"昨シーズンから",
-  "Still Standing##a warning":"継続中",
+  "Since Season {0}##a warning":"シーズン{0}から",
 };

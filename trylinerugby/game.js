@@ -3277,8 +3277,7 @@ LANG_WORDS.fr = {
   "{0} Place Clear":"{0} place d’avance",
   "{0} Places Clear##of the board’s target":"{0} places d’avance",
   "Out##out of position, on a small card":"Hors",
-  "From Last Season##a warning":"Depuis la saison dernière",
-  "Still Standing##a warning":"Toujours en vigueur",
+  "Since Season {0}##a warning":"Depuis la saison {0}",
 };
 /* Spanish. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -6334,8 +6333,7 @@ LANG_WORDS.es = {
   "{0} Place Clear":"{0} puesto de margen",
   "{0} Places Clear##of the board’s target":"{0} puestos de margen",
   "Out##out of position, on a small card":"Fuera",
-  "From Last Season##a warning":"De la temporada pasada",
-  "Still Standing##a warning":"Sigue en pie",
+  "Since Season {0}##a warning":"Desde la temporada {0}",
 };
 /* Italian. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -9391,8 +9389,7 @@ LANG_WORDS.it = {
   "{0} Place Clear":"{0} posto sopra",
   "{0} Places Clear##of the board’s target":"{0} posti sopra",
   "Out##out of position, on a small card":"Fuori",
-  "From Last Season##a warning":"Dalla scorsa stagione",
-  "Still Standing##a warning":"Ancora valido",
+  "Since Season {0}##a warning":"Dalla stagione {0}",
 };
 /* Japanese. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -12448,8 +12445,7 @@ LANG_WORDS.ja = {
   "{0} Place Clear":"{0}つ上",
   "{0} Places Clear##of the board’s target":"{0}つ上",
   "Out##out of position, on a small card":"外",
-  "From Last Season##a warning":"昨シーズンから",
-  "Still Standing##a warning":"継続中",
+  "Since Season {0}##a warning":"シーズン{0}から",
 };
 /* ---------- each union's For Grown-Ups ----------
    The union (Settings, src/lang.js) shows its own rules on For Grown-Ups: when contact starts, the heading over the contact Skill Games and
@@ -30246,7 +30242,7 @@ function clubBoardStand(job) {
   if (!kind && clubMoneyBand(job) === 'full' && job.funds < 0 && job.stage === 'tests') return T_('In the Red');
   const d = !t || !clubGames(job) || job.stage !== 'tests' ? null : t.place - clubPlaceNow(job);
   if (d < 0) return TN_(-d, '{0} Place Short', '{0} Places Short##of the board’s target');
-  if (clubMood(job) === 'warning') return b.since === job.year - 1 ? T_('From Last Season##a warning') : T_('Still Standing##a warning');
+  if (clubMood(job) === 'warning') return T_('Since Season {0}##a warning', b.since);
   return d === null ? '' : d ? TN_(d, '{0} Place Clear', '{0} Places Clear##of the board’s target') : T_('On Target');
 }
 /* A club's last five results in your league i, oldest first, to the round the table counts. */

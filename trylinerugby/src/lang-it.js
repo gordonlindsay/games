@@ -3052,6 +3052,5 @@ LANG_WORDS.it = {
   "{0} Place Clear":"{0} posto sopra",
   "{0} Places Clear##of the board’s target":"{0} posti sopra",
   "Out##out of position, on a small card":"Fuori",
-  "From Last Season##a warning":"Dalla scorsa stagione",
-  "Still Standing##a warning":"Ancora valido",
+  "Since Season {0}##a warning":"Dalla stagione {0}",
 };
